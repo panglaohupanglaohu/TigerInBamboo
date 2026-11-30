@@ -1,3 +1,13 @@
+## 2026-11-27T13:00+08:00 · 第 57 批：原版新增 36 个模块全部迁入 + 5 项部分覆盖补完 + pixprobe 量帧工具
+
+- 范围：REACode 2026-11-26/27 新增、此前未登记的 36 个模块（弹道查表、绑定链、作业时钟、命令旗、血迹/贴花场、瀑布/冰缘/潮滩/水线/距离等值线/星球大气/天空膜、建造动画/蜡烛/后院/意式电线/灯帽/高脚柱/木构/L 系统、暗轮廓/边缘线/草边/草地块/颜料斑块/视图模式/环着色、网格合并/模块普查/占用掩码/四边 MC/立方体球/贴图槽/体素调试/调色板）。每个模块都有落点代码、实验页、node 测试和 registry 能力，分 6 组提交（8dae7ce5f 脚手架 · 0d044456c lines · 0048dcdbf water · 7d4d6c7ac grid · 4eb0b86ff build · 97c46c8bf combat · 6371b695c partial）。
+- 部分覆盖 6→3：outline 新增笔触法线线源（render.stroke-lines）；spritepack 填充率 0.48→0.538/0.575（asset.uv-tight-pack）；flowfield 锁定默认开（quad 95.5%/mixed 83.8%）。islandpasses 补完整环追踪（quad 997/997、mixed 560/560），terraceladder 补四拍攀爬（world.ladder-climb）。剩下 combatfx 美术、floatprobe 多 GPU、spheretown 几何下界三项，在本仓库内无法消除。
+- 修了原版 bug：orderbadge 的 layoutBadges 重叠（4 对→0）、occmask 位集字数越界、viewmodes isRock 漏传层号、looptint 捏点误报。
+- 工具：tools/pixprobe.mjs 移植为 node 版（src/tools/pixprobe-core.js 纯函数 + zlib PNG），去掉写死的 Chrome 路径；tests/pixprobe.mjs 通过。
+- 总账：coverage.json 206 模块 = 162 已验证 / 41 静态确认 / 3 部分；能力库重生成，原版文件 missingTargets 48→0（学习流程工具与总览页的落点写进 TigerMessenger/tools/refactor/reacode-target-aliases.json）。
+- 验收：`node tools/test-capabilities.mjs` 显示全部 53 个能力通过；本批 41 个新测试全部 PASS；各组实验页在 headless Chromium 中零报错。
+- 证据：artifacts/coverage/r57-new-modules.md、artifacts/coverage/r57-partial-gaps.md；状态表 MODULE-REFACTOR-STATUS.md、GAP-PRIORITIES.md 已同步。
+
 ## 2026-11-27T09:08+08:00 · 第 256 轮：`commandRibbon` 多点过渡（窗口按楼梯进深自适应）+ 8769 自愈守护（serve.py backlog） + 2 条 partial 读数复算
 
 - 新增 0 条转 done、3 条重核 + 1 条工具项（改码 1 条、工具 1 条、只复算 2 条）。总账：done **221** / partial **27** / ref 15 / na 22（285/285）。

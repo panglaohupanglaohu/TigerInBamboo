@@ -1,8 +1,10 @@
-# REACode 170 个模块在 REACodeRefactoring 里的重构状态（2026-11-10，第 55 批后）
+# REACode 206 个模块在 REACodeRefactoring 里的重构状态（2026-11-27，第 57 批后）
+
+第 57 批（2026-11-27）：原版 2026-11-26/27 新增的 36 个模块全部迁入（每个都有模块、实验页、node 测试与 registry 能力，见 artifacts/coverage/r57-new-modules.md）；outline 线源、spritepack 填充率、flowfield 默认开由部分覆盖升为已验证，islandpasses 环追踪/倒角与 terraceladder 攀爬补完（见 artifacts/coverage/r57-partial-gaps.md）。
 
 来源 learn/coverage.json。相似度 = 去注释后原版与最接近目标 js 的 difflib 比值（第 50 轮测得，≥0.9 ≈ 照搬）。第 55 批起浏览器验收用 VM 内 headless Chromium（SwiftShader WebGL，tools/shot.py），截图在 artifacts/coverage/shots-r55/。
 
-## A. 已重构并验证（123）
+## A. 已重构并验证（162）
 
 | REACode 模块 | 重构版落点 | 相似度 | 说明 / 缺口 |
 |---|---|---|---|
@@ -64,7 +66,7 @@
 | `src/holenav.js` | `src/world/fine-portals.js`<br>`src/world/battle-navigation.js`<br>`navigation.html` | 0.021 | （第 55 批，浏览器验收）同 fine-portals：身高超拱顶封门，绕无顶缺口。 |
 | `src/housekit.js` | `src/core/house-kit.js`<br>`src/build/village.js`<br>`building-kit-r55.html` | 0.051 | （第 55 批，浏览器验收）8 档坡度池 + 程序化分层茅草 + scatterVillage 撒村写 World。 |
 | `src/infograph.js` | `src/badnorth/info-graph.js`<br>`src/badnorth/battle.js` | 0.01 | （第 53 批）动态节点图（距离 / 同层 / 视线，每跳 ×0.55、≤2 跳），真实 Battle 中按同伴转告追击。 |
-| `src/islandpasses.js` | `src/core/terrace-edges.js`<br>`src/world/terrace-edges.js` | 0.021 | （第 55 批，浏览器验收）finalSegments 与网格同一采样，台地边线与最终倒角零误差（3 模式×软坡×两网格）。 |
+| `src/islandpasses.js` | `src/core/terrace-edges.js`<br>`src/world/terrace-edges.js`<br>`src/core/terrace-final-rings.js`<br>`terrace-final-rings.html` | 0.021 | （第 55 批，浏览器验收）finalSegments 与网格同一采样，台地边线与最终倒角零误差（3 模式×软坡×两网格）。 （第 57 批）补完整环追踪 + 最终倒角一致性：每层闭合环放到最终网格，逐条核对环边命中，quad 997/997、mixed soft tops 560/560 缺失 0（洞穴/拱处单独计数）；能力 terrain.final-rings。 |
 | `src/levelflora.js` | `src/life/flora-species.js`<br>`src/core/level-flora.js` | 0.019 | （第 55 批，浏览器验收）六种物种程序化几何，?fx=levelflora 每级台地形状可辨（无原素材）。 |
 | `src/lighting.js` | `src/light/voxel-field.js`<br>`src/light/bake.js`<br>`src/world/view-shading.js` | 0.066 | （第 55 批，浏览器验收）分层场浮点纹理在 GPU 顶点着色器采样（已在 WebGL2 跑）+ 体素软法线写回主网格；与 G2 softnormals 勿同开。 |
 | `src/march.js` | `src/core/contour.js`<br>`contour.html`<br>`grids.html` | 0 | 不规则网格 marching squares 完整迁移并实测（跨格端点重合 / 无蝴蝶结 / 鞍点决断 / 多层级）；岸线绘制仍是另一套。 |
@@ -108,7 +110,7 @@
 | `src/surfacedeco.js` | `src/core/surface-decoration.js`<br>`src/build/buildings.js` | 0.028 | （第 55 批，浏览器验收）门墙段并入长立面、立面绕拐角、archCutout 真挖拱洞。 |
 | `src/surfaceshadow.js` | `src/light/surface-shadow.js`<br>`src/world/view-shading.js` | 0.049 | （第 55 批，浏览器验收）墙接收窄条、洞内地面射线阴影、贴形变顶面接进 View；洞内只有浏览器度量（205 纹素中 152 被挡）无清晰截图。 |
 | `src/terracecliff.js` | `src/core/terrace-profile.js`<br>`src/terrain/soft-tops.js` | 0.04 | （第 55 批，浏览器验收）softTops 提供连续场；meshSlopeProfile 在真实网格上量平/软/陡。 |
-| `src/terraceladder.js` | `src/world/battle-navigation.js`<br>`src/badnorth/battle-g3.js` | 0.035 | （第 55 批，浏览器验收）寻路避薄平台 + 按横档的攀爬动画。 |
+| `src/terraceladder.js` | `src/world/battle-navigation.js`<br>`src/badnorth/battle-g3.js`<br>`src/core/ladder-climb-pose.js`<br>`ladder-climb.html` | 0.035 | （第 55 批，浏览器验收）寻路避薄平台 + 按横档的攀爬动画。 （第 57 批）补攀爬动作：右手→左脚→左手→右脚四拍、始终三点接触，真实岛 quad≥3/mixed 68 架（含 2 架薄悬平台）落点误差<1e-9；薄悬平台与端点体积接触第 55 批已有。能力 world.ladder-climb。 |
 | `src/texelsnap.js` | `src/core/texel-skip.js`<br>`textures.html`<br>`src/core/leaf-atlas.js`<br>`src/life/leaf-surface.js`<br>`src/life/vegetation.js`<br>`leaf-surface.html` | 0.019 | 新增128²/32²植物保留区、连续texel采样及实际球冠/灌木接入；完整bakeAtlas/audit/植物素材、全场景一张atlas及一般mipmap仍待迁移。对象球面经度导数绕缝、区域边界半texel夹紧和远处均值淡出仅本地近似。 |
 | `src/tileforce.js` | `src/core/module-patch.js`<br>`src/core/wfc.js`<br>`prefab.html` | 0.05 | （第 55 批，浏览器验收）spliceModulePatch 缝进已有网格（Euler=1）+ 两层 3D prefab 带 W/D/R/S socket。 |
 | `src/tileplace.js` | `src/core/wfc.js`<br>`src/build/tile-assembly.js`<br>`assembly.html` | 0.008 | （第 55 批，浏览器验收）加权香农熵（默认关时逐字节一致）+ View 播放的拼装动画。 |
@@ -129,17 +131,53 @@
 | `src/walkreach.js` | `src/terrain/walk-reach.js` | 0.039 | 共享 World 可走分量 + 沿路线补台阶 / 削台；加高可能切断低侧格与更低邻格的连接，个别图全岛可达比例下降；未接生成器默认流程。 |
 | `src/wind.js` | `src/world/view-post-extras.js`<br>`src/life/atmosphere.js` | 0.046 | （第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。 |
 | `src/wobbletex.js` | `src/core/sediment.js`<br>`src/terrain/terrainmesh.js`<br>`src/world/view.js`<br>`sediment.html` | 0.013 | 新增可精确逆Y剪切/世界坐标层理、岩壁专用mask及实际GPU验收，保留旧窄条。原作坐标场/完整纹样未知，通用3D逆场、原CPU曲率/面积漂移/缝差指标接口未逐一迁移，反射/阴影/轮廓仍旧几何近似。 |
+| `engine/outline.js` | `src/world/outline-pass.js`<br>`src/world/view-post-extras.js`<br>`src/render/stroke-line-source.js`<br>`stroke-lines.html` | 0.071 | （第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。 （第 57 批）补笔触法线反差/亮度反差/深度差三种线源，一像素线宽；平地几何法线 0 像素、笔触法线图出线（tests/stroke-line-source.mjs），能力 render.stroke-lines、显示层 strokelines。原片笔触贴图本身无出处，用程序化法线图。 |
+| `engine/spritepack.js` | `src/core/uv-charts.js`<br>`src/core/uv-bake.js`<br>`uv-bake.html`<br>`src/core/chart-tight-pack.js`<br>`chart-tight-pack.html` | 0.021 | （第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。 （第 57 批）图块先转最小外接矩形方向再紧排，填充率 0.538（测试）/0.575（页面）、零重叠；显示层 uvtightbake 接共享 View，能力 asset.uv-tight-pack。紧排为工程补法，非原作算法。 |
+| `src/flowfield.js` | `src/world/navmesh-flow.js`<br>`src/world/battle-navigation.js`<br>`tests/r57-flowfield-default.mjs` | 0.062 | （第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。 （第 57 批）"默认关"已过时：第 115 轮起主战斗默认开；新测试锁住默认开、流向采用率 quad 95.5%/mixed 83.8%、可手动关。底层导航类单独构造仍缺省关（兼容）。 |
+| `src/ballisticlut.js` | `src/core/ballistic-lut.js`<br>`src/core/trajectory-fan.js`<br>`ballistic-lut.html` | 0.832 | （第 57 批，node 测试 + 浏览器冒烟）弹道查表与轨迹扇复用 trajectory-fan；新增出射角读法，箭头平均误差 57°→10°（单支≤13° 残差）。能力 combat.ballistic-lut。 |
+| `src/bindchain.js` | `src/core/bind-chain.js`<br>`bind-chain.html` | 0.872 | （第 57 批，node 测试 + 浏览器冒烟）绑定链求值/插值完整迁移，到位取终点值；能力 ui.bind-chain。注：node-graph-runtime 的 OnFalse 默认符号与原作不一致，未改。 |
+| `src/bloodfield.js` | `src/badnorth/blood-field.js`<br>`blood-field.html` | 0.693 | （第 57 批，node 测试 + 浏览器冒烟）血迹场累积与显示层；能力 effects.blood-field。显示层为静态，未做增长动画。 |
+| `src/buildanim.js` | `src/build/build-anim.js`<br>`build-anim.html` | 0.923 | （第 57 批，node 测试 + 浏览器冒烟）建造生长动画；能力 build.buildanim。 |
+| `src/candleprops.js` | `src/life/candle-props.js`<br>`candle-props.html` | 0.961 | （第 57 批，node 测试 + 浏览器冒烟）蜡烛道具摆放；能力 build.candles。 |
+| `src/cascades.js` | `src/water/cascades.js`<br>`src/water/coast-edges.js`<br>`cascades.html` | 0.791 | （第 57 批，node 测试 + 浏览器冒烟）岸边瀑布/冰帘条带接共享 World 海岸边；能力 water.cascades。原版冰帘覆盖率 14% 超片中 4.5–11%，如实复现。 |
+| `src/courtyard.js` | `src/build/backyard.js`<br>`src/core/courtyards.js`<br>`backyard.html` | 0.819 | （第 57 批，node 测试 + 浏览器冒烟）围合后院复用 classifyCourtyards，写 World 且遵守 ctx.allowed；能力 build.backyard。 |
+| `src/darkcontour.js` | `src/core/darkcontour.js`<br>`darkcontour.html` | 0.861 | （第 57 批，node 测试 + 浏览器冒烟）暗轮廓描线，覆盖 11.3%、线宽中位 1px；能力 lines.dark-contour。3D 剪影用开放边近似。 |
+| `src/decalfield.js` | `src/core/decal-field.js`<br>`decal-field.html` | 0.635 | （第 57 批，node 测试 + 浏览器冒烟）贴花沸腾场与显示层；能力 effects.decal-boil。16 格重复处有接缝。 |
+| `src/distcontour.js` | `src/core/distcontour.js`<br>`src/core/distance-isolines.js`<br>`distcontour.html` | 0.754 | （第 57 批，node 测试 + 浏览器冒烟）距离场等值线；能力 grid.distcontour。世界边界也会出等值线。 |
+| `src/grassedge.js` | `src/core/grassedge.js`<br>`grassedge.html` | 0.904 | （第 57 批，node 测试 + 浏览器冒烟）草边抖动遮挡（0.010 对 0.041）；能力 lines.grass-edge。只迁沿边草卡。 |
+| `src/grassplot.js` | `src/build/grassplot.js`<br>`grassplot.html` | 0.861 | （第 57 批，node 测试 + 浏览器冒烟）草地块（37 块）；能力 lines.grass-plot。 |
+| `src/icefringe.js` | `src/water/icefringe.js`<br>`icefringe.html` | 0.801 | （第 57 批，node 测试 + 浏览器冒烟）冰缘条带；能力 water.icefringe。相邻崖边交界处条带断开。 |
+| `src/italianwires.js` | `src/life/italian-wires.js`<br>`src/core/wire-route.js`<br>`italian-wires.html` | 0.878 | （第 57 批，node 测试 + 浏览器冒烟）意式晾衣/电线复用 planWire；能力 build.italian-wires。 |
+| `src/jobclock.js` | `src/core/job-clock.js`<br>`job-clock.html` | 0.797 | （第 57 批，node 测试 + 浏览器冒烟）作业时钟调度与显示层；能力 debug.job-clock。 |
+| `src/lightcap.js` | `src/build/light-cap.js`<br>`light-cap.html` | 0.937 | （第 57 批，node 测试 + 浏览器冒烟）灯帽；能力 build.lightcap。 |
+| `src/looptint.js` | `src/core/looptint.js`<br>`src/core/halfedge.js`<br>`looptint.html` | 0.818 | （第 57 批，node 测试 + 浏览器冒烟）半边环着色，按 halfedge 口径算顶点环；能力 lines.loop-tint。 |
+| `src/lsystem.js` | `src/build/lsystem-dragon.js`<br>`lsystem-dragon.html` | 0.944 | （第 57 批，node 测试 + 浏览器冒烟）L 系统生长，写 World 且遵守 ctx.allowed；能力 build.lsystem-dragon。 |
+| `src/meshmerge.js` | `src/core/meshmerge.js`<br>`mesh-merge.html` | 0.547 | （第 57 批，node 测试 + 浏览器冒烟）网格合并；能力 build.mesh-merge。 |
+| `src/modulecensus.js` | `src/build/module-census.js`<br>`module-census.html` | 0.492 | （第 57 批，node 测试 + 浏览器冒烟）模块普查；能力 build.module-census。 |
+| `src/occmask.js` | `src/core/occmask.js`<br>`occ-mask.html` | 0.709 | （第 57 批，node 测试 + 浏览器冒烟）占用位集掩码，修正原版位集字数越界；能力 world.occupancy-mask。 |
+| `src/orderbadge.js` | `src/badnorth/order-badge.js`<br>`order-badge.html` | 0.640 | （第 57 批，node 测试 + 浏览器冒烟）小队命令旗布局，修掉原 layoutBadges 挤压重叠（4 对→0）；能力 ui.order-badge。 |
+| `src/paintblotch.js` | `src/terrain/paintblotch.js`<br>`paintblotch.html` | 0.940 | （第 57 批，node 测试 + 浏览器冒烟）颜料斑块，贴图与像素计算逐像素一致；能力 lines.paint-blotch。3D 层无扇贝珠。 |
+| `src/paletteauthor.js` | `src/core/palette-author.js`<br>`palette-author.html` | 0.814 | （第 57 批，node 测试 + 浏览器冒烟）调色板编辑；能力 build.palette-author。色带残差 σ 约为片中 75%。 |
+| `src/planetatmo.js` | `src/sphere/planet-atmo.js`<br>`planetatmo.html` | 0.640 | （第 57 批，node 测试 + 浏览器冒烟）星球大气散射壳；能力 effects.planetatmo。 |
+| `src/quadmc.js` | `src/core/quadmc.js`<br>`quad-mc.html` | 0.916 | （第 57 批，node 测试 + 浏览器冒烟）四边形 surface nets；能力 terrain.quad-surface-nets。只处理 4 边交汇格角，3 边格角未做。 |
+| `src/quadsphere.js` | `src/sphere/quadsphere.js`<br>`quad-sphere.html` | 0.876 | （第 57 批，node 测试 + 浏览器冒烟）立方体球；能力 world.cube-sphere。 |
+| `src/rimline.js` | `src/core/rimline.js`<br>`rimline.html` | 0.945 | （第 57 批，node 测试 + 浏览器冒烟）海岸边缘线闭环 ≥90%；能力 lines.rim。内收改为深度偏移。 |
+| `src/skyfilm.js` | `src/core/skyfilm.js`<br>`skyfilm.html` | 0.869 | （第 57 批，node 测试 + 浏览器冒烟）天空膜层；能力 effects.skyfilm。 |
+| `src/stilts.js` | `src/build/stilts.js`<br>`stilts.html` | 0.903 | （第 57 批，node 测试 + 浏览器冒烟）悬挑高脚柱；能力 build.stilts。共享测试岛无悬挑，效果在专用场景验证。 |
+| `src/textureslots.js` | `src/core/texture-slots.js`<br>`texture-slots.html` | 0.455 | （第 57 批，node 测试 + 浏览器冒烟）贴图槽位；能力 build.texture-slots。32px 槽位为 96px÷3 推算。 |
+| `src/tideflat.js` | `src/water/tideflat.js`<br>`tideflat.html` | 0.735 | （第 57 批，node 测试 + 浏览器冒烟）潮滩带；能力 water.tideflat。 |
+| `src/timberframe.js` | `src/build/timber-frame.js`<br>`timber-frame.html` | 0.936 | （第 57 批，node 测试 + 浏览器冒烟）木构框架；能力 build.timberframe。 |
+| `src/viewmodes.js` | `src/core/viewmodes.js`<br>`viewmodes.html` | 0.902 | （第 57 批，node 测试 + 浏览器冒烟）调试视图模式（墙根 AO 0.70<0.86），修 isRock 漏传层号；能力 lines.view-modes。 |
+| `src/voxdebug.js` | `src/render/voxdebug.js`<br>`vox-debug.html` | 0.852 | （第 57 批，node 测试 + 浏览器冒烟）体素调试视图，环半径比 0.300（片中 0.297）；能力 effects.vox-debug。 |
+| `src/waterline.js` | `src/water/waterline.js`<br>`waterline.html` | 0.710 | （第 57 批，node 测试 + 浏览器冒烟）水线描边接共享 World；能力 water.waterline。屏幕定宽 2px 在 3D 中按世界单位近似。 |
 
-## B. 已重构、仍有缺口（6）
+## B. 已重构、仍有缺口（3）
 
 | REACode 模块 | 重构版落点 | 相似度 | 说明 / 缺口 |
 |---|---|---|---|
-| `engine/outline.js` | `src/world/outline-pass.js`<br>`src/world/view-post-extras.js` | 0.071 | （第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。 |
-| `engine/spritepack.js` | `src/core/uv-charts.js`<br>`src/core/uv-bake.js`<br>`uv-bake.html` | 0.021 | （第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。 |
-| `src/combatfx.js` | `src/core/melee-sweep.js`<br>`src/badnorth/battle-g3.js`<br>`src/badnorth/battle.js` | 0.034 | （第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 |
-| `src/floatprobe.js` | `src/world/float-advect-gpu.js`<br>`float.html` | 0.211 | （第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 |
-| `src/flowfield.js` | `src/world/navmesh-flow.js`<br>`src/world/battle-navigation.js` | 0.062 | （第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。 |
-| `src/spheretown.js` | `src/sphere/planet.js`<br>`planet.html` | 0.019 | （第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 |
+| `src/combatfx.js` | `src/core/melee-sweep.js`<br>`src/badnorth/battle-g3.js`<br>`src/badnorth/battle.js` | 0.034 | （第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。 |
+| `src/floatprobe.js` | `src/world/float-advect-gpu.js`<br>`float.html` | 0.211 | （第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。 |
+| `src/spheretown.js` | `src/sphere/planet.js`<br>`planet.html` | 0.019 | （第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。 |
 
 ## C. 只按职责合并、未验证（41）
 

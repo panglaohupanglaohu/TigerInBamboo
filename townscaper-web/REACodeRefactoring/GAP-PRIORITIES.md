@@ -1,6 +1,8 @@
 # 与原版能力差距（按实际验收，非完成率）
 
-170模块（第 55 批后）：123增强、6部分、41静态确认、0未覆盖。剩 6 个部分覆盖：outline 笔触线源、floatprobe 多 GPU 矩阵、flowfield 默认开取舍、combatfx 原作动作美术、spheretown 宽高原几何下界、spritepack 填充率 <0.5。静态对应不算运行通过。
+206模块（第 57 批后，2026-11-27）：162增强、3部分、41静态确认、0未覆盖。剩 3 个部分覆盖，都无法在本仓库内消除：combatfx 原作动作美术（版权资产）、floatprobe 多 GPU 矩阵（本机只有 SwiftShader）、spheretown 宽高原几何下界。第 57 批已补完 outline 笔触线源、spritepack 填充率（0.538/0.575）、flowfield 默认开锁定、islandpasses 完整环追踪/最终倒角、terraceladder 攀爬动作，并迁入原版 11-26/27 新增的 36 个模块（证据 artifacts/coverage/r57-new-modules.md、r57-partial-gaps.md）。静态对应不算运行通过。
+
+- 第 57 批各新模块的已知近似（不影响能力可用，按需再补）：ballistic-lut 单支箭头≤13° 残差；node-graph-runtime OnFalse 默认符号与原作相反（−226.9 / +226.9）未改；decal-field 16 格重复处接缝、blood-field 静态；icefringe 交界断开、waterline 2px 线宽为世界单位近似、distcontour 世界边界出线；rimline 内收改深度偏移、grassedge 只迁沿边草卡、paintblotch 3D 无扇贝珠、darkcontour 剪影用开放边近似；quadmc 未处理 3 边格角、paletteauthor σ≈片中 75%、textureslots 32px 为推算；stilts/timberframe/backyard 共享测试岛无匹配，只在专用场景验证。
 
 - src/surfacedeco.js：六类墙饰接实际建筑墙段：空/普通窗/长窗/门/装饰拱门/百叶，复用共享WFC并独立检查角色与邻窗规则；按墙宽用1–3槽，百叶只在相邻窗实际画出后绘制。双网格168/167墙段零求解失败，实绘217/300件，World不变与关闭恢复通过。旧505帧不重计，173/285；跨格整立面、真实拱洞及完整原接口仍缺。
 
@@ -18,10 +20,10 @@
 
 - 河网重建最新：河网重建局部接入：迁移原版汇水累计策略，改用Priority-Flood出口树处理洼地；重新开槽并替换真实World河标记，平床导航读有效下游。双网格3种子共6组河格106/313/333和99/267/298，出口连通/单调/恢复通过。旧片不重计，173/285；完整球面坍缩/BFS缓坡、湖水和洞穴联合重建仍缺。 仅连续岩柱可重建，建筑/洞穴拒绝；首页更多能力有入口。
 
-- 原版并行新增 `src/islandpasses.js`（1669315384619540487）与 `src/terraceladder.js`（781957658597269506/1669315384619540487）：当前明确未覆盖，下一批先读实际算法/素材，不能仅凭已有等高线和楼梯命名标完成。
+- 原版并行新增 `src/islandpasses.js`（1669315384619540487）与 `src/terraceladder.js`（781957658597269506/1669315384619540487）：当前明确未覆盖，下一批先读实际算法/素材，不能仅凭已有等高线和楼梯命名标完成。（第 57 批已补完，见下两条末尾。）
 
-- islandpasses最新：原版新增islandpasses局部迁入：台地层界/顶面线框/格边岸界共用真实World多边形端点和当前笼形变，双网格616/488层界段、2005/1454线框段、166/117岸界段，逐点投影/只读/编辑刷新通过。复用649帧不重计，175/285；完整环追踪/最终倒角一致性仍缺，木梯模块尚未迁移。
+- islandpasses最新：原版新增islandpasses局部迁入：台地层界/顶面线框/格边岸界共用真实World多边形端点和当前笼形变，双网格616/488层界段、2005/1454线框段、166/117岸界段，逐点投影/只读/编辑刷新通过。复用649帧不重计，175/285；完整环追踪/最终倒角一致性仍缺，木梯模块尚未迁移。 **第 57 批补完**：src/core/terrace-final-rings.js 每层闭合环逐边核对最终倒角，quad 997/997、mixed 560/560 缺失 0（能力 terrain.final-rings）。
 
-- 跨层木梯最新：跨层梯长策略接真实共享导航几何：梯脚/台沿来自当前笼形变，按3D锚点长度画双梁与等距踏棍，可切回旧台阶。1000逻辑例及双网格84/96把实际木梯、有限坐标/World和导航不变/关闭恢复通过。旧109帧不重计，175/285；原薄悬平台、端点体积接触和攀爬动作仍缺。
+- 跨层木梯最新：跨层梯长策略接真实共享导航几何：梯脚/台沿来自当前笼形变，按3D锚点长度画双梁与等距踏棍，可切回旧台阶。1000逻辑例及双网格84/96把实际木梯、有限坐标/World和导航不变/关闭恢复通过。旧109帧不重计，175/285；原薄悬平台、端点体积接触和攀爬动作仍缺。 **第 57 批补完**：src/core/ladder-climb-pose.js 四拍三点接触攀爬，quad/mixed 68 架落点误差<1e-9（能力 world.ladder-climb）；薄悬平台/端点接触第 55 批已有。
 
 - 第 46 轮（2026-11-10）：refactoring-audit「部分实现（历史登记）」4→0。纯纹理灌木（src/terrain/shrub-texture.js，开关 shrubtex，能力 terrain.shrub-texture）、多格 tile 三维 WFC + 顶点体素 AO（src/build/multitile-wfc.js · multitile.html）、导航面内连续流场 + 百人（src/world/navmesh-flow.js · navmesh-flow.html）均为 node 验收；浏览器运行 / GLSL 编译未验，navmesh-flow 未接 battle.js，multitile 未接共享 World。

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-10T19:06:30+08:00",
+  "updatedAt": "2026-11-27T12:00:00+08:00",
   "scope": "原版 src + engine 的全部 JS；vendor、页面内联脚本与工具另列后续范围。",
   "modules": [
     {
@@ -523,7 +523,7 @@
         "src/badnorth/battle.js"
       ],
       "status": "部分覆盖",
-      "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。",
+      "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。",
       "clips": [
         "870296307889573889",
         "903647529203634176",
@@ -903,7 +903,7 @@
         "float.html"
       ],
       "status": "部分覆盖",
-      "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。",
+      "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。",
       "clips": [
         "1664565063552847873"
       ],
@@ -940,10 +940,11 @@
       "source": "src/flowfield.js",
       "targets": [
         "src/world/navmesh-flow.js",
-        "src/world/battle-navigation.js"
+        "src/world/battle-navigation.js",
+        "tests/r57-flowfield-default.mjs"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。 （第 57 批）\"默认关\"已过时：第 115 轮起主战斗默认开；新测试锁住默认开、流向采用率 quad 95.5%/mixed 83.8%、可手动关。底层导航类单独构造仍缺省关（兼容）。",
       "clips": [
         "816748103193817088"
       ],
@@ -958,7 +959,7 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G3-nav-battle.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "src/foliageblob.js",
@@ -1400,10 +1401,12 @@
       "source": "src/islandpasses.js",
       "targets": [
         "src/core/terrace-edges.js",
-        "src/world/terrace-edges.js"
+        "src/world/terrace-edges.js",
+        "src/core/terrace-final-rings.js",
+        "terrace-final-rings.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）finalSegments 与网格同一采样，台地边线与最终倒角零误差（3 模式×软坡×两网格）。",
+      "gap": "（第 55 批，浏览器验收）finalSegments 与网格同一采样，台地边线与最终倒角零误差（3 模式×软坡×两网格）。 （第 57 批）补完整环追踪 + 最终倒角一致性：每层闭合环放到最终网格，逐条核对环边命中，quad 997/997、mixed soft tops 560/560 缺失 0（洞穴/拱处单独计数）；能力 terrain.final-rings。",
       "clips": [
         "1669315384619540487"
       ],
@@ -1423,7 +1426,7 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G4-terrain-build.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "src/learnpanel.js",
@@ -2843,7 +2846,7 @@
         "planet.html"
       ],
       "status": "部分覆盖",
-      "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。",
+      "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。",
       "clips": [
         "1768627849529893109",
         "1338825080844021760",
@@ -3134,10 +3137,12 @@
       "source": "src/terraceladder.js",
       "targets": [
         "src/world/battle-navigation.js",
-        "src/badnorth/battle-g3.js"
+        "src/badnorth/battle-g3.js",
+        "src/core/ladder-climb-pose.js",
+        "ladder-climb.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）寻路避薄平台 + 按横档的攀爬动画。",
+      "gap": "（第 55 批，浏览器验收）寻路避薄平台 + 按横档的攀爬动画。 （第 57 批）补攀爬动作：右手→左脚→左手→右脚四拍、始终三点接触，真实岛 quad≥3/mixed 68 架（含 2 架薄悬平台）落点误差<1e-9；薄悬平台与端点体积接触第 55 批已有。能力 world.ladder-climb。",
       "clips": [
         "781957658597269506",
         "1669315384619540487"
@@ -3154,7 +3159,7 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G3-nav-battle.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "src/terrainmesh.js",
@@ -4400,10 +4405,12 @@
       "source": "engine/outline.js",
       "targets": [
         "src/world/outline-pass.js",
-        "src/world/view-post-extras.js"
+        "src/world/view-post-extras.js",
+        "src/render/stroke-line-source.js",
+        "stroke-lines.html"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。 （第 57 批）补笔触法线反差/亮度反差/深度差三种线源，一像素线宽；平地几何法线 0 像素、笔触法线图出线（tests/stroke-line-source.mjs），能力 render.stroke-lines、显示层 strokelines。原片笔触贴图本身无出处，用程序化法线图。",
       "clips": [
         "1482011744843223042",
         "1017355723171344385"
@@ -4420,7 +4427,7 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G2-post-atmos.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "engine/props.js",
@@ -4664,10 +4671,12 @@
       "targets": [
         "src/core/uv-charts.js",
         "src/core/uv-bake.js",
-        "uv-bake.html"
+        "uv-bake.html",
+        "src/core/chart-tight-pack.js",
+        "chart-tight-pack.html"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。 （第 57 批）图块先转最小外接矩形方向再紧排，填充率 0.538（测试）/0.575（页面）、零重叠；显示层 uvtightbake 接共享 View，能力 asset.uv-tight-pack。紧排为工程补法，非原作算法。",
       "clips": [
         "1593215065423245313",
         "1852334860137849222",
@@ -4690,7 +4699,7 @@
         "uv-bake.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G5-grid-sphere.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "engine/surface.js",
@@ -4910,11 +4919,1174 @@
       ],
       "frameReview": true,
       "evidence": "artifacts/coverage/r55-G5-grid-sphere.md"
+    },
+    {
+      "source": "src/ballisticlut.js",
+      "targets": [
+        "src/core/ballistic-lut.js",
+        "src/core/trajectory-fan.js",
+        "ballistic-lut.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）弹道查表与轨迹扇复用 trajectory-fan；新增出射角读法，箭头平均误差 57°→10°（单支≤13° 残差）。能力 combat.ballistic-lut。",
+      "clips": [
+        "816332161036984320"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "integrate",
+        "apexAnalytic",
+        "apexSim",
+        "resampleEven",
+        "buildLUT",
+        "nearestTangent",
+        "elevationField",
+        "drawTrajectories",
+        "drawArrowField"
+      ],
+      "idReferences": [
+        "ballistic-lut.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.832,
+      "tests": [
+        "tests/ballistic-lut.mjs"
+      ]
+    },
+    {
+      "source": "src/bindchain.js",
+      "targets": [
+        "src/core/bind-chain.js",
+        "bind-chain.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）绑定链求值/插值完整迁移，到位取终点值；能力 ui.bind-chain。注：node-graph-runtime 的 OnFalse 默认符号与原作不一致，未改。",
+      "clips": [
+        "1724449858369568780"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "DERIVED",
+        "FloatSelectNode",
+        "FloatLerpTowardsNode",
+        "Vector2ComposeNode",
+        "Vector2EventNode",
+        "buildChain",
+        "buildExponential",
+        "settleTimeAt"
+      ],
+      "idReferences": [
+        "bind-chain.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.872,
+      "tests": [
+        "tests/bind-chain.mjs"
+      ]
+    },
+    {
+      "source": "src/jobclock.js",
+      "targets": [
+        "src/core/job-clock.js",
+        "job-clock.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）作业时钟调度与显示层；能力 debug.job-clock。",
+      "clips": [
+        "1670064751181791233"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "ClockCell",
+        "Pace",
+        "Refiner",
+        "drawWire",
+        "deriveStepsPerSecond"
+      ],
+      "idReferences": [
+        "job-clock.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.797,
+      "tests": [
+        "tests/job-clock.mjs"
+      ]
+    },
+    {
+      "source": "src/orderbadge.js",
+      "targets": [
+        "src/badnorth/order-badge.js",
+        "order-badge.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）小队命令旗布局，修掉原 layoutBadges 挤压重叠（4 对→0）；能力 ui.order-badge。",
+      "clips": [
+        "827561690896162816"
+      ],
+      "sourceExports": [
+        "BADGE",
+        "GLYPHS",
+        "badgeSize",
+        "naiveSize",
+        "layoutBadges",
+        "shieldPath",
+        "drawBadge",
+        "drawBadgeLayer",
+        "measureBadges"
+      ],
+      "idReferences": [
+        "order-badge.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.64,
+      "tests": [
+        "tests/order-badge.mjs"
+      ]
+    },
+    {
+      "source": "src/bloodfield.js",
+      "targets": [
+        "src/badnorth/blood-field.js",
+        "blood-field.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）血迹场累积与显示层；能力 effects.blood-field。显示层为静态，未做增长动画。",
+      "clips": [
+        "912691357440978945"
+      ],
+      "sourceExports": [
+        "BLOOD",
+        "GROUND",
+        "BloodField",
+        "mulberry32",
+        "scatterFight"
+      ],
+      "idReferences": [
+        "blood-field.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.693,
+      "tests": [
+        "tests/blood-field.mjs"
+      ]
+    },
+    {
+      "source": "src/decalfield.js",
+      "targets": [
+        "src/core/decal-field.js",
+        "decal-field.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）贴花沸腾场与显示层；能力 effects.decal-boil。16 格重复处有接缝。",
+      "clips": [
+        "1427721874490933250"
+      ],
+      "sourceExports": [
+        "makeStamp",
+        "DecalField",
+        "boil",
+        "seamStep",
+        "audit"
+      ],
+      "idReferences": [
+        "decal-field.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.635,
+      "tests": [
+        "tests/decal-field.mjs"
+      ]
+    },
+    {
+      "source": "src/cascades.js",
+      "targets": [
+        "src/water/cascades.js",
+        "src/water/coast-edges.js",
+        "cascades.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）岸边瀑布/冰帘条带接共享 World 海岸边；能力 water.cascades。原版冰帘覆盖率 14% 超片中 4.5–11%，如实复现。",
+      "clips": [
+        "1007587828992266240"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "fallColor",
+        "halfWidth",
+        "makeCascade",
+        "paintCascade",
+        "cascadeSet",
+        "probeFall"
+      ],
+      "idReferences": [
+        "cascades.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.791,
+      "tests": [
+        "tests/cascades.mjs"
+      ]
+    },
+    {
+      "source": "src/icefringe.js",
+      "targets": [
+        "src/water/icefringe.js",
+        "icefringe.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）冰缘条带；能力 water.icefringe。相邻崖边交界处条带断开。",
+      "clips": [
+        "1007587825024425984",
+        "1007587828992266240"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "iceColor",
+        "makeFringe",
+        "paintFringe",
+        "probeFringe"
+      ],
+      "idReferences": [
+        "icefringe.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.801,
+      "tests": [
+        "tests/icefringe.mjs"
+      ]
+    },
+    {
+      "source": "src/tideflat.js",
+      "targets": [
+        "src/water/tideflat.js",
+        "tideflat.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）潮滩带；能力 water.tideflat。",
+      "clips": [
+        "1007587817021636609",
+        "1007587821220229120",
+        "1007587825024425984",
+        "1007587828992266240"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "makeApron",
+        "makeFoam",
+        "paintApron",
+        "paintWater",
+        "probeFoam"
+      ],
+      "idReferences": [
+        "tideflat.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.735,
+      "tests": [
+        "tests/tideflat.mjs"
+      ]
+    },
+    {
+      "source": "src/waterline.js",
+      "targets": [
+        "src/water/waterline.js",
+        "waterline.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）水线描边接共享 World；能力 water.waterline。屏幕定宽 2px 在 3D 中按世界单位近似。",
+      "clips": [
+        "1305948413872267265",
+        "1666429884208381953"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "waterAt",
+        "shadowAt",
+        "ringNormals",
+        "offsetRing",
+        "strokeShore",
+        "drawFlatWater",
+        "lcg",
+        "foamFlecks",
+        "drawFlecks",
+        "dropShadowRing"
+      ],
+      "idReferences": [
+        "waterline.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.71,
+      "tests": [
+        "tests/waterline.mjs"
+      ]
+    },
+    {
+      "source": "src/distcontour.js",
+      "targets": [
+        "src/core/distcontour.js",
+        "src/core/distance-isolines.js",
+        "distcontour.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）距离场等值线；能力 grid.distcontour。世界边界也会出等值线。",
+      "clips": [
+        "902103473365417984",
+        "913407568730615808",
+        "978194866520944641"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "chamfer",
+        "sampleField",
+        "marchingSquares",
+        "isoLines",
+        "drawContours",
+        "totalLength"
+      ],
+      "idReferences": [
+        "distcontour.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.754,
+      "tests": [
+        "tests/distcontour.mjs"
+      ]
+    },
+    {
+      "source": "src/planetatmo.js",
+      "targets": [
+        "src/sphere/planet-atmo.js",
+        "planetatmo.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）星球大气散射壳；能力 effects.planetatmo。",
+      "clips": [
+        "768886648625061889"
+      ],
+      "sourceExports": [
+        "ATMO",
+        "haloAlpha",
+        "haloColor",
+        "cloudField",
+        "smoothstep",
+        "terrainColor",
+        "sphereShade"
+      ],
+      "idReferences": [
+        "planetatmo.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.64,
+      "tests": [
+        "tests/planetatmo.mjs"
+      ]
+    },
+    {
+      "source": "src/skyfilm.js",
+      "targets": [
+        "src/core/skyfilm.js",
+        "skyfilm.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）天空膜层；能力 effects.skyfilm。",
+      "clips": [
+        "1243228419162341379"
+      ],
+      "sourceExports": [
+        "FILM",
+        "noise3",
+        "cloudDensity",
+        "skyRGB",
+        "renderSky",
+        "probeDrift",
+        "autocorrHalfWidth",
+        "lumStats"
+      ],
+      "idReferences": [
+        "skyfilm.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.869,
+      "tests": [
+        "tests/skyfilm.mjs"
+      ]
+    },
+    {
+      "source": "src/buildanim.js",
+      "targets": [
+        "src/build/build-anim.js",
+        "build-anim.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）建造生长动画；能力 build.buildanim。",
+      "clips": [
+        "802496920790777856",
+        "806856212260278272",
+        "818857408848130048"
+      ],
+      "sourceExports": [
+        "PASSES",
+        "MEASURED",
+        "INTERIOR",
+        "INTERIOR_DARK",
+        "FOAM",
+        "PALETTES",
+        "WEIGHT",
+        "makeTown",
+        "planBuild",
+        "calibrate",
+        "createBuild",
+        "passIndexOf",
+        "isOpenTop",
+        "foamVisible",
+        "stepBuild",
+        "areaPct",
+        "compareCurve",
+        "curveOf",
+        "mixPalette"
+      ],
+      "idReferences": [
+        "build-anim.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.923,
+      "tests": [
+        "tests/build-anim.mjs"
+      ]
+    },
+    {
+      "source": "src/candleprops.js",
+      "targets": [
+        "src/life/candle-props.js",
+        "candle-props.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）蜡烛道具摆放；能力 build.candles。",
+      "clips": [
+        "1022855252574437376"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "makeCandles",
+        "paintCandle",
+        "paintCandles",
+        "probeCandle",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "candle-props.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.961,
+      "tests": [
+        "tests/candle-props.mjs"
+      ]
+    },
+    {
+      "source": "src/courtyard.js",
+      "targets": [
+        "src/build/backyard.js",
+        "src/core/courtyards.js",
+        "backyard.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）围合后院复用 classifyCourtyards，写 World 且遵守 ctx.allowed；能力 build.backyard。",
+      "clips": [
+        "1238474550511308800"
+      ],
+      "sourceExports": [
+        "STAGES",
+        "YARD",
+        "detectInterior",
+        "depthFromWalls",
+        "RING_PTS",
+        "pointInRing",
+        "exampleRing",
+        "planBackyard"
+      ],
+      "idReferences": [
+        "backyard.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.819,
+      "tests": [
+        "tests/backyard.mjs"
+      ]
+    },
+    {
+      "source": "src/italianwires.js",
+      "targets": [
+        "src/life/italian-wires.js",
+        "src/core/wire-route.js",
+        "italian-wires.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）意式晾衣/电线复用 planWire；能力 build.italian-wires。",
+      "clips": [
+        "1259838941299183619"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "strand",
+        "makeSpan",
+        "paintSpan",
+        "probeSag"
+      ],
+      "idReferences": [
+        "italian-wires.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.878,
+      "tests": [
+        "tests/italian-wires.mjs"
+      ]
+    },
+    {
+      "source": "src/lightcap.js",
+      "targets": [
+        "src/build/light-cap.js",
+        "light-cap.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）灯帽；能力 build.lightcap。",
+      "clips": [
+        "1331905048801144836"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "ISO",
+        "capPlan",
+        "capFor",
+        "resolveCaps",
+        "onEdit",
+        "drawColumn",
+        "probeCap"
+      ],
+      "idReferences": [
+        "light-cap.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.937,
+      "tests": [
+        "tests/light-cap.mjs"
+      ]
+    },
+    {
+      "source": "src/stilts.js",
+      "targets": [
+        "src/build/stilts.js",
+        "stilts.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）悬挑高脚柱；能力 build.stilts。共享测试岛无悬挑，效果在专用场景验证。",
+      "clips": [
+        "1205416648397721601",
+        "1205420678859632640",
+        "1205422438437273601",
+        "1209519206233968641"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "HOLIDAY",
+        "rgbCss",
+        "legShade",
+        "makePost",
+        "reflectionRamp",
+        "postsForFootprint",
+        "ghostFill",
+        "ghostEdge",
+        "solveAlpha",
+        "paintWater",
+        "paintPost",
+        "paintIsoBox",
+        "footprintFloorY"
+      ],
+      "idReferences": [
+        "stilts.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.903,
+      "tests": [
+        "tests/stilts.mjs"
+      ]
+    },
+    {
+      "source": "src/timberframe.js",
+      "targets": [
+        "src/build/timber-frame.js",
+        "timber-frame.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）木构框架；能力 build.timberframe。",
+      "clips": [
+        "1257213678056857600"
+      ],
+      "sourceExports": [
+        "RATIO",
+        "STAGE",
+        "buildFrame",
+        "drawFrame",
+        "verify"
+      ],
+      "idReferences": [
+        "timber-frame.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.936,
+      "tests": [
+        "tests/timber-frame.mjs"
+      ]
+    },
+    {
+      "source": "src/lsystem.js",
+      "targets": [
+        "src/build/lsystem-dragon.js",
+        "lsystem-dragon.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）L 系统生长，写 World 且遵守 ctx.allowed；能力 build.lsystem-dragon。",
+      "clips": [
+        "1195463004919357443"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "dragon",
+        "makeCam",
+        "stackHouses",
+        "drawBeams",
+        "drawHouse",
+        "drawTown",
+        "countRoofs",
+        "countTerminal"
+      ],
+      "idReferences": [
+        "lsystem-dragon.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.944,
+      "tests": [
+        "tests/lsystem-dragon.mjs"
+      ]
+    },
+    {
+      "source": "src/darkcontour.js",
+      "targets": [
+        "src/core/darkcontour.js",
+        "darkcontour.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）暗轮廓描线，覆盖 11.3%、线宽中位 1px；能力 lines.dark-contour。3D 剪影用开放边近似。",
+      "clips": [
+        "1707497006640365880"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "lcg",
+        "makeCam",
+        "rasterize",
+        "contourPixels",
+        "paintContour",
+        "normalOf",
+        "creaseSegments",
+        "makeIsland",
+        "islandFaces",
+        "houseFaces",
+        "measureContourWidth"
+      ],
+      "idReferences": [
+        "darkcontour.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.861,
+      "tests": [
+        "tests/darkcontour.mjs"
+      ]
+    },
+    {
+      "source": "src/rimline.js",
+      "targets": [
+        "src/core/rimline.js",
+        "rimline.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）海岸边缘线闭环 ≥90%；能力 lines.rim。内收改为深度偏移。",
+      "clips": [
+        "1022855252574437376",
+        "1410697531424714752",
+        "837027901853810688",
+        "877995885250138119",
+        "984703192465330176",
+        "995034777756536833"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "makeCam",
+        "lipSegments",
+        "chainLoops",
+        "smoothLoop",
+        "paintRim",
+        "makeIsland",
+        "paintPlate",
+        "platePoly",
+        "paintIsland",
+        "probeWidth",
+        "maxDeviation",
+        "STATS"
+      ],
+      "idReferences": [
+        "rimline.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.945,
+      "tests": [
+        "tests/rimline.mjs"
+      ]
+    },
+    {
+      "source": "src/grassedge.js",
+      "targets": [
+        "src/core/grassedge.js",
+        "grassedge.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）草边抖动遮挡（0.010 对 0.041）；能力 lines.grass-edge。只迁沿边草卡。",
+      "clips": [
+        "1590674061092212738"
+      ],
+      "sourceExports": [
+        "buildContrastField",
+        "bladeOutline",
+        "occlusionOutline",
+        "audit"
+      ],
+      "idReferences": [
+        "grassedge.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.904,
+      "tests": [
+        "tests/grassedge.mjs"
+      ]
+    },
+    {
+      "source": "src/grassplot.js",
+      "targets": [
+        "src/build/grassplot.js",
+        "grassplot.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）草地块（37 块）；能力 lines.grass-plot。",
+      "clips": [
+        "1178731576982724611"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "makeCam",
+        "plotEdges",
+        "insetLoop",
+        "paintPlot",
+        "probeRing"
+      ],
+      "idReferences": [
+        "grassplot.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.861,
+      "tests": [
+        "tests/grassplot.mjs"
+      ]
+    },
+    {
+      "source": "src/paintblotch.js",
+      "targets": [
+        "src/terrain/paintblotch.js",
+        "paintblotch.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）颜料斑块，贴图与像素计算逐像素一致；能力 lines.paint-blotch。3D 层无扇贝珠。",
+      "clips": [
+        "1480635131614355459",
+        "1707490932017279035"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "blotchField",
+        "beadEdge",
+        "blotchTexture",
+        "PRESETS",
+        "presetTexture",
+        "fanIsland",
+        "islandPath",
+        "paintTextured",
+        "paintFlat",
+        "measureEdgeRoughness",
+        "measureBeadPeriod"
+      ],
+      "idReferences": [
+        "paintblotch.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.94,
+      "tests": [
+        "tests/paintblotch.mjs"
+      ]
+    },
+    {
+      "source": "src/viewmodes.js",
+      "targets": [
+        "src/core/viewmodes.js",
+        "viewmodes.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）调试视图模式（墙根 AO 0.70<0.86），修 isRock 漏传层号；能力 lines.view-modes。",
+      "clips": [
+        "1298689301488775169"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "LIGHT",
+        "PALETTE",
+        "buildTower",
+        "cornerAO",
+        "toneFor",
+        "paintTower",
+        "boxFaces",
+        "makeCam",
+        "probeFrame",
+        "probePatch",
+        "probeFlatness",
+        "diffPair"
+      ],
+      "idReferences": [
+        "viewmodes.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.902,
+      "tests": [
+        "tests/viewmodes.mjs"
+      ]
+    },
+    {
+      "source": "src/looptint.js",
+      "targets": [
+        "src/core/looptint.js",
+        "src/core/halfedge.js",
+        "looptint.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）半边环着色，按 halfedge 口径算顶点环；能力 lines.loop-tint。",
+      "clips": [
+        "1458921394855718917",
+        "1459169210752507904"
+      ],
+      "sourceExports": [
+        "TINT",
+        "SEEN",
+        "hueOfLoop",
+        "MIN_GAP",
+        "tintLoops",
+        "tintEdges",
+        "tintStats",
+        "growthTrace",
+        "makePatch",
+        "selfTest"
+      ],
+      "idReferences": [
+        "looptint.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.818,
+      "tests": [
+        "tests/looptint.mjs"
+      ]
+    },
+    {
+      "source": "src/meshmerge.js",
+      "targets": [
+        "src/core/meshmerge.js",
+        "mesh-merge.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）网格合并；能力 build.mesh-merge。",
+      "clips": [
+        "1401145625572425728",
+        "1430224300003545091"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "mergeGeometries",
+        "moduleGeometry",
+        "toBufferGeometry",
+        "townLayout"
+      ],
+      "idReferences": [
+        "mesh-merge.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.547,
+      "tests": [
+        "tests/mesh-merge.mjs"
+      ]
+    },
+    {
+      "source": "src/modulecensus.js",
+      "targets": [
+        "src/build/module-census.js",
+        "module-census.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）模块普查；能力 build.module-census。",
+      "clips": [
+        "1189109278361165825",
+        "1279107097108635649"
+      ],
+      "sourceExports": [
+        "RING",
+        "EDGE",
+        "N",
+        "D4",
+        "transformMask",
+        "canonMask",
+        "maskOrbits",
+        "census",
+        "maskLabel",
+        "sampleTowns"
+      ],
+      "idReferences": [
+        "module-census.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.492,
+      "tests": [
+        "tests/module-census.mjs"
+      ]
+    },
+    {
+      "source": "src/occmask.js",
+      "targets": [
+        "src/core/occmask.js",
+        "occ-mask.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）占用位集掩码，修正原版位集字数越界；能力 world.occupancy-mask。",
+      "clips": [
+        "794993371261665280"
+      ],
+      "sourceExports": [
+        "OccMask",
+        "buildSetMirror",
+        "bench",
+        "makeIsland"
+      ],
+      "idReferences": [
+        "occ-mask.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.709,
+      "tests": [
+        "tests/occ-mask.mjs"
+      ]
+    },
+    {
+      "source": "src/quadmc.js",
+      "targets": [
+        "src/core/quadmc.js",
+        "quad-mc.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）四边形 surface nets；能力 terrain.quad-surface-nets。只处理 4 边交汇格角，3 边格角未做。",
+      "clips": [
+        "1163836000688365571"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "lcg",
+        "makeLattice",
+        "islandField",
+        "surfaceNets",
+        "makeCam",
+        "bowedLine",
+        "drawLattice",
+        "shadeColor",
+        "fanTriangles",
+        "drawSolid",
+        "faceNormal",
+        "drawBlocky",
+        "redCoverage"
+      ],
+      "idReferences": [
+        "quad-mc.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.916,
+      "tests": [
+        "tests/quad-mc.mjs"
+      ]
+    },
+    {
+      "source": "src/quadsphere.js",
+      "targets": [
+        "src/sphere/quadsphere.js",
+        "quad-sphere.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）立方体球；能力 world.cube-sphere。",
+      "clips": [
+        "1768627849529893109"
+      ],
+      "sourceExports": [
+        "PALETTE",
+        "pointOnSphere",
+        "pointLatLon",
+        "buildSphereGrid",
+        "distortionReport",
+        "latLonReport",
+        "displace",
+        "RELIEF"
+      ],
+      "idReferences": [
+        "quad-sphere.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.876,
+      "tests": [
+        "tests/quad-sphere.mjs"
+      ]
+    },
+    {
+      "source": "src/textureslots.js",
+      "targets": [
+        "src/core/texture-slots.js",
+        "texture-slots.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）贴图槽位；能力 build.texture-slots。32px 槽位为 96px÷3 推算。",
+      "clips": [
+        "1430227487376781317"
+      ],
+      "sourceExports": [
+        "SLOTS",
+        "ATLAS",
+        "makeAtlas",
+        "TextureSlots"
+      ],
+      "idReferences": [
+        "texture-slots.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.455,
+      "tests": [
+        "tests/texture-slots.mjs"
+      ]
+    },
+    {
+      "source": "src/voxdebug.js",
+      "targets": [
+        "src/render/voxdebug.js",
+        "vox-debug.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）体素调试视图，环半径比 0.300（片中 0.297）；能力 effects.vox-debug。",
+      "clips": [
+        "1151152046055272449"
+      ],
+      "sourceExports": [
+        "VOXHUD",
+        "iso",
+        "drawLattice",
+        "drawSurfaceWire",
+        "drawHUD",
+        "measureCanvas",
+        "VoxGrid"
+      ],
+      "idReferences": [
+        "vox-debug.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.852,
+      "tests": [
+        "tests/vox-debug.mjs"
+      ]
+    },
+    {
+      "source": "src/paletteauthor.js",
+      "targets": [
+        "src/core/palette-author.js",
+        "palette-author.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）调色板编辑；能力 build.palette-author。色带残差 σ 约为片中 75%。",
+      "clips": [
+        "1710031224838771027",
+        "1712088611934371876",
+        "1714613599035863191"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "bilinear",
+        "buildVolume",
+        "rasterize",
+        "truncReadout",
+        "byteFloat",
+        "rgbToHsl",
+        "hslToRgb",
+        "readChannels"
+      ],
+      "idReferences": [
+        "palette-author.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.814,
+      "tests": [
+        "tests/palette-author.mjs"
+      ]
     }
   ],
   "counts": {
-    "已迁移/增强（本轮验证）": 123,
+    "已迁移/增强（本轮验证）": 162,
     "已合并/迁移（静态确认）": 41,
-    "部分覆盖": 6
+    "部分覆盖": 3
   }
 }
