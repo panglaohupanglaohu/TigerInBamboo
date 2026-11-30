@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>重构 · 原版台地岛（第 58 批 c1）</title>
+<style>
+  body { margin: 0; background: #dfe7ea; color: #20343c; font: 14px system-ui; overflow: hidden; }
+  header { position: absolute; left: 0; top: 0; right: 0; padding: 8px 12px; background: #fffc; z-index: 2; }
+  header label { margin-right: 10px; white-space: nowrap; }
+  #report { position: absolute; left: 12px; bottom: 10px; background: #fffd; padding: 6px 10px; font: 12px ui-monospace, monospace; white-space: pre; z-index: 2; }
+  canvas { display: block; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<header>
+  <b>原版台地岛 · engine/ 十四模块实跑</b>
+  <a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a>
+  <span style="margin-left:12px">
+    <label>地形 <select id="gen"><option value="mesa">台地 mesa</option><option value="terrace">梯田 terrain</option></select></label>
+    <label>种子 <input id="seed" type="number" value="7" style="width:4em"></label>
+    <label><input id="relax" type="checkbox" checked>面积松弛 relax</label>
+    <label><input id="smooth" type="checkbox" checked>法线平滑 normalsmooth</label>
+    <label><input id="backlit" type="checkbox" checked>逆光外壳 backlit</label>
+    <label><input id="sun" type="checkbox">看向太阳</label>
+  </span>
+</header>
+<div id="report"></div>
+<script type="module">
+// 第 58 批 c1：原版 REACode engine/world.html 的流程，全部改用 R 移植：
+// mesa-classic / terrace-classic（地形）→ cell-area-relax（1007587812462530561 同岛松弛）→ 河 → WorldMesh →
+// normal-smooth → roof-gable(+wall-props) → backlit-rim（1751945034851570056）→ waterfall-ribbons（1007587812462530561）→
+// birds-orbit（1244892370392489989）→ butterflies-orbit（1273520600221433857）→ splash-rings（1258421104756097029）→ meshcheck。
+import * as THREE from 'three';
+import { buildQuadGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { World } from './src/core/world.js';
+import { carveRivers } from './src/terrain/generate.js';
+import { generateMesaClassic, MESA_PALETTE } from './src/terrain/mesa-classic.js';
+import { generateTerracedTerrain, TERRAIN_PALETTE } from './src/terrain/terrace-classic.js';
+import { relaxCellAreas } from './src/core/cell-area-relax.js';
+import { smoothTerrainNormals } from './src/core/normal-smooth.js';
+import { checkMesh, formatMeshReport } from './src/core/meshcheck.js';
+import { buildHouseRoofs } from './src/build/roof-gable.js';
+import { createBacklitRim } from './src/world/outline.js';
+import { WorldMesh } from './src/world/worldmesh.js';
+import { createWaterfalls } from './src/water/waterfall-ribbons.js';
+import { createBirds } from './src/life/birds-orbit.js';
+import { createButterflies } from './src/life/butterflies-orbit.js';
+import { createSplash } from './src/life/splash-rings.js';
+
+const L = 0.42;   // 原版 world.html 的层高
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#cfdde3');
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 400);
+camera.position.set(22, 18, 26);
+// 简易环绕相机：拖动转方位角/俯仰，滚轮缩放
+const orbit = { az: 0.7, el: 0.55, dist: 30, target: new THREE.Vector3(0, 1.5, 0) };
+const controls = { update() { const c = Math.cos(orbit.el); camera.position.set(Math.sin(orbit.az) * c, Math.sin(orbit.el), Math.cos(orbit.az) * c).multiplyScalar(orbit.dist).add(orbit.target); camera.lookAt(orbit.target); } };
+let drag = null;
+renderer.domElement.onpointerdown = (e) => { drag = [e.clientX, e.clientY]; };
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', (e) => { if (!drag) return; orbit.az -= (e.clientX - drag[0]) * 0.005; orbit.el = Math.min(1.4, Math.max(0.05, orbit.el + (e.clientY - drag[1]) * 0.005)); drag = [e.clientX, e.clientY]; });
+renderer.domElement.onwheel = (e) => { orbit.dist = Math.min(90, Math.max(8, orbit.dist * (1 + Math.sign(e.deltaY) * 0.08))); };
+const sunDir = new THREE.Vector3(0.5, 0.7, 0.5).normalize();
+scene.add(new THREE.HemisphereLight('#ffffff', '#8a8f9a', 1.1));
+const sun = new THREE.DirectionalLight('#fff3df', 1.6); sun.position.copy(sunDir).multiplyScalar(40); scene.add(sun);
+const sea = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshLambertMaterial({ color: '#6f97a6' }));
+sea.rotation.x = -Math.PI / 2; sea.position.y = -0.01; scene.add(sea);
+
+const $ = (id) => document.getElementById(id);
+let live = [], splash = null, sites = [], nextDrop = 0, clock = 0;
+window.classicWorld = {};
+
+function build() {
+  for (const o of live) { o.group?.parent?.remove(o.group); o.mesh?.parent?.remove(o.mesh); o.dispose?.(); }
+  live = []; splash?.dispose();
+  const seed = +$('seed').value || 7;
+  const grid = decorateCells(buildQuadGrid({ radius: 19, hexSize: 0.46 * 1.76 }));
+  const world = new World(grid);
+  const terrace = $('gen').value === 'terrace';
+  const extent = Math.max(...grid.cells.map((c) => Math.hypot(c.cx, c.cz)));
+  const radius = extent / (15.379 / (19 * 0.46)) / 0.46;
+  let houses = [];
+  if (terrace) { generateTerracedTerrain(world, { seed, radius, hexSize: 0.46 }); world.palette = TERRAIN_PALETTE; }
+  else { houses = generateMesaClassic(world, { seed, radius, hexSize: 0.46, towers: 4, caves: 3, houses: 6 }).houses; world.palette = MESA_PALETTE; }
+  if ($('relax').checked) relaxCellAreas(grid, (c) => world.top(c), { passes: 3, strength: 0.18 });
+  carveRivers(world, { seed, count: 3 });
+  const wm = new WorldMesh(world, { levelHeight: L }); wm.bake = false; wm.rebuild();
+  if ($('smooth').checked) smoothTerrainNormals(wm.geometry, { radius: 0.7, blend: 0.95, hardLo: 0.28, hardHi: 0.72 });
+  const land = new THREE.Mesh(wm.geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  scene.add(land); live.push({ mesh: land, dispose: () => land.material.dispose() });
+  if (houses.length) {
+    const roofs = new THREE.Mesh(buildHouseRoofs(world, houses, { levelHeight: L }), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    scene.add(roofs); live.push({ mesh: roofs, dispose: () => { roofs.geometry.dispose(); roofs.material.dispose(); } });
+  }
+  const rim = createBacklitRim(land, { width: 0.03, strength: 2.1, sunDir });
+  rim.mesh.visible = $('backlit').checked; scene.add(rim.mesh); live.push(rim);
+  const rivers = { cells: grid.cells.filter((c) => world.river[c.id]).map((c) => c.id) };
+  const falls = createWaterfalls(world, grid, rivers, { minDrop: 2, levelHeight: L, width: 0.17 });
+  scene.add(falls.group); live.push(falls);
+  const birds = createBirds({ world, houses, count: 16, seed: seed + 3, levelHeight: L });
+  scene.add(birds.group); live.push(birds);
+  const flies = createButterflies({ town: world, grid, count: 16, seed: seed + 9, avoid: houses, groundAt: (c) => world.top(c) * L });
+  scene.add(flies.group); live.push(flies);
+  splash = createSplash(scene, { waterY: 0 });
+  sites = falls.sites.filter((s) => s.bottomY === 0);
+  if (!sites.length) sites = grid.cells.filter((c) => world.top(c) === 0 && c.edgeNeighbors.some((n) => n >= 0 && world.top(grid.cells[n]) > 0)).slice(0, 40).map((c) => ({ x: c.cx, z: c.cz }));
+  const mc = checkMesh(wm.geometry);
+  $('report').textContent = [
+    `${terrace ? '梯田' : '台地'} · 种子 ${seed} · ${grid.cells.length} 格 · 陆地 ${grid.cells.filter((c) => world.top(c) > 0).length} · 房子 ${houses.length}`,
+    `瀑布 ${falls.stats().falls} 处 · 海鸥 16 · 蝴蝶 ${flies.stats().count} · 水花落点 ${sites.length}`,
+    formatMeshReport(mc).split('\n')[0],
+  ].join('\n');
+  Object.assign(window.classicWorld, { world, houses, falls: falls.stats(), mesh: mc, birds, flies, splash, rim });
+}
+
+for (const id of ['gen', 'seed', 'relax', 'smooth']) $(id).onchange = build;
+$('backlit').onchange = () => { window.classicWorld.rim.mesh.visible = $('backlit').checked; };
+$('sun').onchange = () => { if ($('sun').checked) { orbit.az = Math.atan2(-sunDir.x, -sunDir.z); orbit.el = 0.25; } else { orbit.az = 0.7; orbit.el = 0.55; } };
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+build();
+
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  for (const o of live) o.update?.(dt, clock);
+  if (sites.length && clock >= nextDrop) { const s = sites[(Math.random() * sites.length) | 0]; splash.impact({ x: s.x, z: s.z }); nextDrop = clock + 0.6 + Math.random() * 0.6; }
+  splash.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  window.classicWorld.frames = (window.classicWorld.frames || 0) + 1;
+});
+</script>
+</body>
+</html>
