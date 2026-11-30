@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>逐格贴花 boil · 实验页</title><link rel="icon" href="data:,"><style>
+body{margin:24px;background:#eef3f6;color:#20323c;font:15px/1.6 system-ui,"PingFang SC"}
+h1{font-size:20px;margin:0 0 6px}p.lead{margin:0 0 14px;color:#3c5760;max-width:1080px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(32,50,60,.12)}
+figure{margin:0}figcaption{font-size:13px;color:#4a656e;margin-top:6px}
+canvas{display:block;border-radius:8px;max-width:100%}
+label{font:inherit;margin-right:16px;white-space:nowrap}input[type=range]{vertical-align:middle;width:180px}
+#stats{font-size:13px;color:#3c5760;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#stats b{color:#123}code{background:#e8eef2;padding:1px 5px;border-radius:4px}
+a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 8px;border-bottom:1px solid #e3eaee;text-align:right}
+</style>
+<h1>逐格贴花：每帧微抖 = 黏土动画的 boil</h1>
+<p class="lead">对照片子 1427721874490933250：地面每格叠一层软边贴花，每帧都随机加几张、把旧的轻轻抖一下，画面像定格黏土那样"沸腾"；原文提醒格边要留 padding，否则看得见接缝。<code>src/core/decal-field.js</code> 重构自 REACode <code>decalfield.js</code>，加了纯软件光栅（Node 可测）。 <a href="pipeline.html" target="_top">管线</a></p>
+<div>
+  <label>帧率 <input id="fps" type="range" min="2" max="30" step="1" value="12"><span id="fpsOut"></span></label>
+  <label>抖动 <input id="jit" type="range" min="0" max="0.3" step="0.01" value="0.09"><span id="jitOut"></span></label>
+  <label>边缘 <input id="edge" type="range" min="0.1" max="0.95" step="0.01" value="0.62"><span id="edgeOut"></span></label>
+  <label>pad <select id="pad"><option value="0">0（裁格）</option><option value="2" selected>2（出血）</option></select></label>
+  <label>渲染 <select id="be"><option value="canvas">canvas（原作）</option><option value="buffer">软件光栅</option></select></label>
+  <label><input id="seams" type="checkbox"> 标出格线</label>
+</div>
+<div id="stats"></div>
+<div class="row">
+  <figure class="card"><canvas id="cv" width="512" height="384"></canvas><figcaption>8×6 格，每格 64px；贴花存格内相对坐标（格子挪了它跟着走）</figcaption></figure>
+  <div class="card" style="max-width:320px"><b>量测（12 帧，软件光栅）</b><table id="au"></table></div>
+</div>
+<script type="module">
+import { DecalField, audit, boil } from './src/core/decal-field.js';
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let field, prev = null, last = -Infinity, lastBoil = 0;
+function make() { field = new DecalField({ jitter: +$('jit').value, edge: +$('edge').value, maxDecals: 1500 }); for (let i = 0; i < 40; i++) field.step(); prev = null; }
+function paint() {
+  const pad = +$('pad').value;
+  if ($('be').value === 'buffer') { const b = field.renderToBuffer({ pad }); ctx.putImageData(new ImageData(b.data, b.width, b.height), 0, 0); }
+  else field.render(ctx, { pad, showSeams: false });
+  if ($('seams').checked) { ctx.strokeStyle = 'rgba(255,80,80,.55)'; for (let i = 1; i < field.cols; i++) { ctx.beginPath(); ctx.moveTo(i * 64 + .5, 0); ctx.lineTo(i * 64 + .5, field.h); ctx.stroke(); } for (let j = 1; j < field.rows; j++) { ctx.beginPath(); ctx.moveTo(0, j * 64 + .5); ctx.lineTo(field.w, j * 64 + .5); ctx.stroke(); } }
+  const cur = ctx.getImageData(0, 0, cv.width, cv.height);
+  if (prev) lastBoil = boil(prev, cur).movedPct;
+  prev = cur;
+}
+function tick(now) {
+  const fps = +$('fps').value;
+  if (now - last >= 1000 / fps) { last = now; field.jitter = +$('jit').value; field.step(); paint(); $('stats').innerHTML = '帧 <b>' + field.frame + '</b> · 贴花 <b>' + field.decals.length + '</b> · 本帧 boil（变动像素）<b>' + lastBoil.toFixed(2) + '%</b>'; }
+  requestAnimationFrame(tick);
+}
+function measure() {
+  const a = audit({ frames: 12, jitter: +$('jit').value, backend: 'buffer' });
+  $('au').innerHTML = [['boil 平均变动', a.boilMovedPct.toFixed(2) + '%'], ['接缝梯度比 pad=0', a.seamRaw.ratio.toFixed(2)], ['接缝梯度比 pad=2', a.seamPadded.ratio.toFixed(2)], ['覆盖', a.coverPct.toFixed(1) + '%'], ['贴花数', a.decals]].map((r) => '<tr><th style="text-align:left">' + r[0] + '</th><td>' + r[1] + '</td></tr>').join('');
+}
+for (const id of ['fps', 'jit', 'edge']) $(id).addEventListener('input', () => { $(id + 'Out').textContent = $(id).value; });
+$('edge').addEventListener('change', make); $('jit').addEventListener('change', measure);
+for (const id of ['fps', 'jit', 'edge']) $(id + 'Out').textContent = $(id).value;
+make(); measure(); requestAnimationFrame(tick);
+</script>

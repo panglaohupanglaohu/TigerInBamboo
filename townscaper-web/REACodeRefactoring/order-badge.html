@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>小队命令旗 · 实验页</title><link rel="icon" href="data:,"><style>
+body{margin:24px;background:#eef3f6;color:#20323c;font:15px/1.6 system-ui,"PingFang SC"}
+h1{font-size:20px;margin:0 0 6px}p.lead{margin:0 0 14px;color:#3c5760;max-width:1080px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(32,50,60,.12)}
+figure{margin:0}figcaption{font-size:13px;color:#4a656e;margin-top:6px}
+canvas{display:block;border-radius:8px;max-width:100%}
+label{font:inherit;margin-right:16px;white-space:nowrap}input[type=range]{vertical-align:middle;width:180px}
+#stats{font-size:13px;color:#3c5760;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#stats b{color:#123}code{background:#e8eef2;padding:1px 5px;border-radius:4px}
+a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 8px;border-bottom:1px solid #e3eaee;text-align:right}
+button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid #9bb;background:#fff;cursor:pointer}
+</style>
+<h1>小队命令旗：屏幕定尺 26×34 + 竖向避让</h1>
+<p class="lead">对照片子 827561690896162816：等待下令的小队头顶一面蓝底白边、顶上一道深色横杆的盾形「!」旗。相机拉远拉近旗都不缩放（屏幕定尺），挤在一起时往上叠开。<code>src/badnorth/order-badge.js</code> 重构自 REACode <code>orderbadge.js</code>；3D 显示层用 Sprite（sizeAttenuation:false）+ 软件光栅贴图。 <a href="pipeline.html" target="_top">管线</a></p>
+<div>
+  <label>相机距离 <input id="depth" type="range" min="0.4" max="3" step="0.01" value="1"><span id="depthOut"></span></label>
+  <label><input id="pack" type="checkbox" checked> 避让</label>
+  <label><input id="naive" type="checkbox"> 反例：按世界尺寸缩放</label>
+  <button id="shuffle">重新撒小队</button>
+</div>
+<div id="stats"></div>
+<div class="row">
+  <figure class="card"><canvas id="cv" width="640" height="420"></canvas>
+    <figcaption>圆点 = 小队包围盒顶中点（随相机距离缩放）；旗 = 定尺 26×34。状态：! 待命（实测）/ × 溃败 / + 集合（推断）</figcaption></figure>
+  <div class="card"><b>软件光栅（3D 贴图同源，scale 2）</b><canvas id="tex" width="250" height="90" style="margin-top:8px;background:#ccd"></canvas>
+    <p style="font-size:13px;color:#4a656e;max-width:260px">与原模块差异：原 layoutBadges 的 <code>b.by -= need</code> 会把旗挪到 2·b.by − a.by − h − gap，挤一处时仍有重叠；本仓改为自下而上逐面顶到已放旗之上，测试里 6 个挤一处的小队零重叠。</p></div>
+</div>
+<script type="module">
+import { BADGE, GLYPHS, naiveSize, layoutBadges, overlaps, drawBadge, shieldPath, rasterBadge, measureBadges } from './src/badnorth/order-badge.js';
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let squads = [];
+const states = Object.keys(GLYPHS).concat(['none']);
+function shuffle() {
+  squads = [];
+  for (let k = 0; k < 4; k++) { const cx = 120 + Math.random() * 400, cy = 120 + Math.random() * 220; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) squads.push({ wx: cx + (Math.random() - 0.5) * 50, wy: cy + (Math.random() - 0.5) * 30, state: states[Math.random() < 0.6 ? 0 : (Math.random() * states.length) | 0] }); }
+  draw();
+}
+function draw() {
+  const depth = +$('depth').value; $('depthOut').textContent = depth.toFixed(2);
+  ctx.fillStyle = '#7f9b7a'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2, cy = cv.height / 2;
+  const sq = squads.map((s) => ({ x: cx + (s.wx - cx) / depth, y: cy + (s.wy - cy) / depth, state: s.state }));
+  for (const s of sq) { ctx.fillStyle = '#334'; ctx.beginPath(); ctx.arc(s.x, s.y + 8 / depth, 6 / depth, 0, 7); ctx.fill(); }
+  let placed;
+  if ($('naive').checked) {
+    const n = naiveSize(depth);
+    placed = sq.filter((s) => s.state !== 'none').map((s) => ({ ...s, bx: s.x - n.w / 2, by: s.y - n.h * 1.45 }));
+    for (const b of placed) { ctx.save(); ctx.translate(b.bx, b.by); ctx.scale(n.w / BADGE.w, n.h / BADGE.h); drawBadge(ctx, 0, 0, b.state); ctx.restore(); }
+  } else {
+    placed = $('pack').checked ? layoutBadges(sq) : sq.filter((s) => s.state !== 'none').map((s) => ({ ...s, bx: s.x - BADGE.w / 2, by: s.y - BADGE.h * 1.45 }));
+    for (const b of placed) drawBadge(ctx, b.bx, b.by, b.state);
+  }
+  const img = ctx.getImageData(0, 0, cv.width, cv.height);
+  const boxes = measureBadges(img, cv.width, cv.height);
+  const hs = boxes.map((b) => b.h);
+  $('stats').innerHTML = '旗 <b>' + placed.length + '</b> 面 · 互相重叠 <b>' + ($('naive').checked ? '—' : overlaps(placed)) + '</b> 对 · 画布像素里量到旗面 ' + boxes.length + ' 块，高度 ' + (hs.length ? Math.min(...hs) + '–' + Math.max(...hs) : '—') + ' px（定尺时应与相机距离无关）';
+}
+function drawTex() {
+  const g = $('tex').getContext('2d'); let x = 4;
+  for (const st of Object.keys(GLYPHS)) { const r = rasterBadge(st, { scale: 2 }); g.putImageData(new ImageData(r.data, r.width, r.height), x, 4); x += r.width + 6; }
+}
+for (const id of ['depth', 'pack', 'naive']) $(id).addEventListener('input', draw);
+$('shuffle').onclick = shuffle;
+drawTex(); shuffle();
+</script>

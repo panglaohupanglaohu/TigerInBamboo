@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>血迹密度场 · 实验页</title><link rel="icon" href="data:,"><style>
+body{margin:24px;background:#eef3f6;color:#20323c;font:15px/1.6 system-ui,"PingFang SC"}
+h1{font-size:20px;margin:0 0 6px}p.lead{margin:0 0 14px;color:#3c5760;max-width:1080px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(32,50,60,.12)}
+figure{margin:0}figcaption{font-size:13px;color:#4a656e;margin-top:6px}
+canvas{display:block;border-radius:8px;max-width:100%}
+label{font:inherit;margin-right:16px;white-space:nowrap}input[type=range]{vertical-align:middle;width:180px}
+#stats{font-size:13px;color:#3c5760;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#stats b{color:#123}code{background:#e8eef2;padding:1px 5px;border-radius:4px}
+a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 8px;border-bottom:1px solid #e3eaee;text-align:right}
+button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid #9bb;background:#fff;cursor:pointer}
+.sw{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:middle;margin:0 4px;border:1px solid #0002}
+</style>
+<h1>血迹：乘性密度场，只增不减</h1>
+<p class="lead">对照片子 912691357440978945：战斗后岩台上留下偏紫的血迹，两档颜色量得 中档 #805070、核心 #3b1248，从不淡出。<code>src/badnorth/blood-field.js</code> 重构自 REACode <code>bloodfield.js</code>：密度场 × 逐通道 gamma 的乘性因子，绿通道掉得最快所以发紫。3D 显示层把同一场按 UV 采样、MultiplyBlending 贴到岛面。 <a href="pipeline.html" target="_top">管线</a></p>
+<div>
+  <button id="fight">再打一场</button> <button id="clear">清空</button>
+  <label>每场滩数 <input id="n" type="range" min="5" max="120" step="1" value="40"><span id="nOut"></span></label>
+  <label><input id="dens" type="checkbox"> 看密度（灰度）</label>
+</div>
+<div id="stats"></div>
+<div class="row">
+  <figure class="card"><canvas id="cv" width="600" height="400"></canvas><figcaption>点画布任意处 = 在那里打一场（高斯散布，主盘 + 7 个卫星点）</figcaption></figure>
+  <div class="card" style="max-width:320px"><b>两档颜色自检</b><table id="audit"></table></div>
+</div>
+<script type="module">
+import { BloodField, scatterFight, GROUND } from './src/badnorth/blood-field.js';
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const field = new BloodField(cv.width, cv.height, { seed: 912691 });
+const rgb = (c) => '<span class="sw" style="background:rgb(' + c.join(',') + ')"></span>' + c.join(',');
+function render() {
+  const img = ctx.createImageData(cv.width, cv.height);
+  for (let i = 0, p = 0; i < field.d.length; i++, p += 4) {
+    if ($('dens').checked) { const v = 255 - field.d[i] * 255; img.data[p] = img.data[p + 1] = img.data[p + 2] = v; }
+    else { const n = ((i * 2654435761) >>> 24) / 255 * 10 - 5; img.data[p] = GROUND[0] + n; img.data[p + 1] = GROUND[1] + n; img.data[p + 2] = GROUND[2] + n; }
+    img.data[p + 3] = 255;
+  }
+  if (!$('dens').checked) field.applyTo(img);
+  ctx.putImageData(img, 0, 0);
+  const a = field.audit();
+  $('audit').innerHTML = [['地面', rgb(a.ground), ''], ['中档 还原', rgb(a.mid), ''], ['中档 实测', rgb(a.targetMid), '误差 ' + a.errMid], ['核心 还原', rgb(a.core), ''], ['核心 实测', rgb(a.targetCore), '误差 ' + a.errCore]].map((r) => '<tr><th style="text-align:left">' + r[0] + '</th><td style="text-align:left">' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('');
+  $('stats').innerHTML = '覆盖率 <b>' + (a.coverage * 100).toFixed(2) + '%</b> · 记录滩数 <b>' + a.stamps + '</b>（上限 ' + field.cfg.maxStamps + '，淘汰只删记录、不淡化密度）';
+}
+const fight = (cx, cy) => { scatterFight(field, +$('n').value, cx == null ? {} : { cx, cy }); render(); };
+$('fight').onclick = () => fight(0.2 + field.rng() * 0.6, 0.25 + field.rng() * 0.5);
+$('clear').onclick = () => { field.clear(); render(); };
+$('dens').onchange = render;
+$('n').oninput = () => { $('nOut').textContent = $('n').value; };
+cv.onclick = (e) => { const r = cv.getBoundingClientRect(); fight((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+$('nOut').textContent = $('n').value;
+fight();
+</script>

@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>弹道查找表 · 实验页</title><link rel="icon" href="data:,"><style>
+body{margin:24px;background:#eef3f6;color:#20323c;font:15px/1.6 system-ui,"PingFang SC"}
+h1{font-size:20px;margin:0 0 6px}p.lead{margin:0 0 14px;color:#3c5760;max-width:1080px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(32,50,60,.12)}
+figure{margin:0}figcaption{font-size:13px;color:#4a656e;margin-top:6px}
+canvas{display:block;border-radius:8px;max-width:100%}
+label{font:inherit;margin-right:16px;white-space:nowrap}input[type=range]{vertical-align:middle;width:180px}
+#stats{font-size:13px;color:#3c5760;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#stats b{color:#123}code{background:#e8eef2;padding:1px 5px;border-radius:4px}
+a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 8px;border-bottom:1px solid #e3eaee;text-align:right}
+</style>
+<h1>弹道查找表：Euler 烘表 → 一格一箭头</h1>
+<p class="lead">对照片子 816332161036984320（"Avoid your ballistics homework by making a lookup table"）：Inspector 只有 Start Speed 6.7 / Drag 0.83；抛物线族从 (35,241) 收束，背后是 43×44px 的箭头网格。<code>src/core/ballistic-lut.js</code> 重构自 REACode 的 <code>ballisticlut.js</code>，解析解交叉核对复用 <code>trajectory-fan.js</code>（<a href="trajectory-fan.html" target="_top">扇面页</a>）。 <a href="pipeline.html" target="_top">管线</a></p>
+<div>
+  <label>Start Speed <input id="speed" type="range" min="3" max="12" step="0.05" value="6.7"><span id="speedOut"></span></label>
+  <label>Drag <input id="drag" type="range" min="0" max="2" step="0.01" value="0.83"><span id="dragOut"></span></label>
+  <label>箭头语义 <select id="mode"><option value="launch">出射角（打中格点，本次补）</option><option value="elev">最近轨迹切线（原作）</option><option value="normal">到最近轨迹的法线（原作候选）</option></select></label>
+  <label><input id="samples" type="checkbox" checked> 叠加 9 支实测箭头</label>
+</div>
+<div id="stats"></div>
+<div class="row">
+  <figure class="card"><canvas id="cv" width="490" height="486"></canvas>
+    <figcaption>青线 = 19 条 Euler 轨迹（90°→0° 每 5°，dt=1/60）；白箭头 = 当前语义；橙箭头 = f008 实测仰角</figcaption></figure>
+  <div class="card" style="max-width:380px">
+    <b>三种箭头语义 vs 实测（9 支，取最近格点）</b>
+    <table id="fit"></table>
+    <b style="display:block;margin-top:10px">Euler vs 解析（同一线性阻力模型）</b>
+    <table id="cc"></table>
+    <p style="font-size:13px;color:#4a656e">原作卡点：最近切线规则拟合失败（mean 58.9°）。补上的"出射角"读法把平均误差压到 ≈10°，但逐支仍有 ≤13° 残差，未完全闭合。</p>
+  </div>
+</div>
+<script type="module">
+import { MEASURED, buildLUT, elevationField, fitAgainstSamples, crossCheckAnalytic, drawTrajectories, drawArrowField } from './src/core/ballistic-lut.js';
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+function draw() {
+  const speed = +$('speed').value, drag = +$('drag').value, mode = $('mode').value;
+  $('speedOut').textContent = speed.toFixed(2); $('dragOut').textContent = drag.toFixed(2);
+  const t0 = performance.now();
+  const lut = buildLUT({ speed, drag });
+  const field = elevationField(lut);
+  const ms = performance.now() - t0;
+  ctx.fillStyle = '#2c3a44'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(MEASURED.origin[0], 0); ctx.lineTo(MEASURED.origin[0], cv.height); ctx.stroke(); ctx.setLineDash([]);
+  drawTrajectories(ctx, lut);
+  drawArrowField(ctx, field, { mode });
+  if ($('samples').checked) {
+    const f = { cells: MEASURED.elevSample.map((s) => ({ x: s.x, y: s.y, elev: s.e })) };
+    drawArrowField(ctx, f, { color: 'rgba(255,170,60,.95)', width: 2 });
+  }
+  const fit = fitAgainstSamples(field);
+  const row = (k, n, v) => '<tr><th style="text-align:left">' + n + '</th><td>' + (v ? v.mean.toFixed(1) + '°' : '—') + '</td><td>' + (v ? v.median.toFixed(1) + '°' : '') + '</td><td>' + (v ? v.max.toFixed(1) + '°' : '') + '</td></tr>';
+  $('fit').innerHTML = '<tr><th></th><th>mean</th><th>median</th><th>max</th></tr>' + row('launch', '出射角', fit.launch) + row('elev', '切线', fit.tangent) + row('normal', '法线', fit.normal);
+  const cc = crossCheckAnalytic({ speed, drag });
+  $('cc').innerHTML = '<tr><th>角度</th><th>Euler 射程</th><th>解析</th><th>差</th></tr>' + cc.rows.map((r) => '<tr><td>' + r.angleDeg + '°</td><td>' + r.eulerRange.toFixed(3) + '</td><td>' + r.analyticRange.toFixed(3) + '</td><td>' + r.err.toFixed(3) + '</td></tr>').join('') + '<tr><td>顶点</td><td>' + cc.apex.euler.toFixed(3) + '</td><td>' + cc.apex.analytic.toFixed(3) + '</td><td>' + cc.apex.err.toFixed(3) + '</td></tr>';
+  $('stats').innerHTML = '烘表 + 箭头场 <b>' + ms.toFixed(1) + ' ms</b> · 19 条 × 平均 ' + Math.round(lut.table.reduce((s, t) => s + t.length, 0) / 19) + ' 点 · 格点 ' + field.cells.length + '，够得着 ' + field.cells.filter((c) => c.launch != null).length;
+}
+for (const id of ['speed', 'drag', 'mode', 'samples']) $(id).addEventListener('input', draw);
+draw();
+</script>
