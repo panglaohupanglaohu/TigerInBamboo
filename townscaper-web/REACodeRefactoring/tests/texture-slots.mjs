@@ -1,0 +1,37 @@
+// 图集换贴图只换像素（1430227487376781317 "you can change the in-game textures now! ... 'moddable'"）
+import assert from 'node:assert/strict';
+import { SLOTS, ATLAS, MOD_SLOTS, slotUV, makeAtlasData, makeAtlas, atlasPixels, diffOutsideSlots, TextureSlots, worldSlots } from '../src/core/texture-slots.js';
+import { buildQuadGrid } from '../src/core/grid.js';
+import { decorateCells } from '../src/core/spatial.js';
+import { World } from '../src/core/world.js';
+import { generateTerrain } from '../src/terrain/generate.js';
+assert.equal(SLOTS.length, 6); assert.equal(ATLAS.cell * ATLAS.cols, ATLAS.size);
+assert.deepEqual(slotUV('stone'), [0, 0, 0.125, 0.125]);
+const A = makeAtlasData('default'), B = makeAtlasData('mod');
+assert.deepEqual(makeAtlasData('default').data, A.data, '确定性');
+const d = diffOutsideSlots(A, B);
+assert.equal(d.outside, 0, 'mod 只改 stone + plaster（屋瓦等必须逐像素一致）');
+assert.ok(d.bySlot.stone > 500 && d.bySlot.plaster > 500);
+assert.equal(diffOutsideSlots(A, B, ['stone']).outside, d.bySlot.plaster, '少放行一个槽就会被抓到');
+assert.equal(makeAtlas('mod', { createCanvas: () => null }).kind, 'mod', '无 DOM 时退化为像素');
+const ts = new TextureSlots(A);
+ts.buildGeometry();
+const uvBefore = SLOTS.map(slotUV);
+const avgA = ts.slotAvg('stone');
+ts.setAtlas(B, { dirty: MOD_SLOTS });
+assert.deepEqual(ts.stats, { version: 2, swaps: 1, geometryBuilds: 1 }, '换贴图不重建几何');
+assert.deepEqual(SLOTS.map(slotUV), uvBefore, 'UV 不变');
+const avgB = ts.slotAvg('stone');
+assert.ok(avgB[2] > avgB[0] && avgA[0] > avgA[2], '墙从暖白变蓝');
+assert.deepEqual(ts.slotAvg('roof', A), ts.slotAvg('roof', B));
+assert.notEqual(ts.idOf(A), ts.idOf(B), '缓存按图集身份分桶');
+assert.deepEqual(ts.dirtySlots, MOD_SLOTS);
+assert.equal(atlasPixels(A), A);
+const grid = decorateCells(buildQuadGrid({ radius: 10, hexSize: 1 }));
+const w = new World(grid); generateTerrain(w, { seed: 3 });
+let n = 0; for (const c of grid.cells) { const t = w.top(c); if (t >= 1 && t <= 2 && c.id % 5 === 0 && n < 20) { w.setSolid(c, t + 1, true); w.setSolid(c, t + 2, true); n++; } }
+const s = worldSlots(w);
+assert.equal(s.counts.roof, n, '每栋楼一个屋顶');
+assert.ok(s.counts.grass > 0 && s.counts.stone > 0 && s.counts.wood > 0);
+assert.ok(s.faces.every((f) => SLOTS.includes(f.slot)));
+console.log('PASS texture-slots', { changed: d.inside, outside: d.outside, counts: s.counts });

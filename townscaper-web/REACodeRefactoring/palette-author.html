@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>调色板体积 · REACode 重构版（第 57 批 grid）</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; }
+  #c { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 14px; top: 14px; width: 360px; max-height: calc(100vh - 28px); overflow: auto; background: rgba(255,255,255,.93); color: #1d2f36; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #ui h1 { font-size: 15px; margin: 0 0 4px; } #ui p { margin: 3px 0; font-size: 12px; color: #4d6369; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  #ui button, #ui select { font: inherit; font-size: 12px; border: 1px solid #c9d8d7; border-radius: 7px; background: #fff; padding: 3px 8px; cursor: pointer; }
+  #ui a { color: #2f7f8a; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+  #inset { position: fixed; right: 14px; top: 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); background: #fff; }
+  #inset[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="inset" width="120" height="360"></canvas>
+<div id="ui">
+  <h1>调色板体积（四角色标 + 抖动色带）</h1>
+  <p>1712088611934371876「define the whole color possibility space for each feature」＋ 1710031224838771027 ＋ 1714613599035863191：四角色标双线性 + 三角面每顶点标量抖动（幅度 = 3σ 片中残差）。建筑顶按位置（横向）与高度（越高越"人造"）从体积取色。右上为体积色带。</p>
+  <p>原型：<code>REACode/src/paletteauthor.js</code> · 能力 <code>build.palette-author</code> · 显示层 <code>paletteauthor</code> · <a href="pipeline.html">管线</a> · <a href="index.html">主页</a></p>
+  <div class="row"><button id="reseed">换抖动种子</button></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { labIsland, makeStage, layerHost } from './src/render/r57-grid-lab.js';
+import { FACTORIES } from './src/capabilities/r57-grid-layers.js';
+const q = new URLSearchParams(location.search);
+const statEl = document.getElementById('stat');
+const inset = document.getElementById('inset');
+const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 16), seed: Number(q.get('seed') ?? 3) });
+const stage = makeStage(document.getElementById('c'));
+stage.setWorld(world);
+const layer = FACTORIES.paletteauthor(layerHost(stage, world, index));
+layer.refresh(world);
+stage.onFrame((dt) => layer.update(dt));
+window.__lab = { layer, world, stage };
+import { buildVolume, rasterize, rasterizeData, stripStats, MEASURED, truncReadout } from './src/core/palette-author.js';
+const ctx = inset.getContext('2d');
+let seed = 7;
+function draw() {
+  const vol = buildVolume({ seed });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, inset.width, inset.height);
+  rasterize(ctx, vol, { x: 16, y: 16, w: 88, h: 328 });
+  const st = stripStats(rasterizeData(vol, { w: 88, h: 328 }));
+  window.__lab.stats = { seed, tops: layer.count, sd: st.sd, mean: st.mean };
+  statEl.textContent = `种子 ${seed}  建筑顶取色 ${layer.count} 格\n色带残差 σ（RGB）${st.sd.map((v) => v.toFixed(1)).join(' / ')}\n片中实测 σ ${MEASURED.residSD.join(' / ')}（重构约为其 75%）\n读数截断示例 ${truncReadout(0.123456789)}`;
+}
+document.getElementById('reseed').onclick = () => { seed++; layer.setSeed(seed); draw(); };
+draw();
+window.__lab.ready = true;
+</script>
+</body>
+</html>

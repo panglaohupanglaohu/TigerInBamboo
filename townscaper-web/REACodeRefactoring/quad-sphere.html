@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>岛贴到立方球 · REACode 重构版（第 57 批 grid）</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; }
+  #c { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 14px; top: 14px; width: 360px; max-height: calc(100vh - 28px); overflow: auto; background: rgba(255,255,255,.93); color: #1d2f36; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #ui h1 { font-size: 15px; margin: 0 0 4px; } #ui p { margin: 3px 0; font-size: 12px; color: #4d6369; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  #ui button, #ui select { font: inherit; font-size: 12px; border: 1px solid #c9d8d7; border-radius: 7px; background: #fff; padding: 3px 8px; cursor: pointer; }
+  #ui a { color: #2f7f8a; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+  #inset { position: fixed; right: 14px; top: 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); background: #fff; }
+  #inset[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="inset" hidden></canvas>
+<div id="ui">
+  <h1>岛贴到立方球（cube-sphere）</h1>
+  <p>1768627849529893109「I’ve gone and put this on a sphere」：6 面 × n² 的 tan 变形立方球，没有极点汇聚；把共享岛按等距方位投影贴到北半球，高度 = 层数映到 +20% R，海用 −8% R。小行星悬在岛旁慢转。</p>
+  <p>原型：<code>REACode/src/quadsphere.js</code> · 能力 <code>world.cube-sphere</code> · 显示层 <code>quadsphere</code> · <a href="pipeline.html">管线</a> · <a href="index.html">主页</a></p>
+  <div class="row"><button id="focus">对准球</button> <button id="isl">对准岛</button></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { labIsland, makeStage, layerHost } from './src/render/r57-grid-lab.js';
+import { FACTORIES } from './src/capabilities/r57-grid-layers.js';
+const q = new URLSearchParams(location.search);
+const statEl = document.getElementById('stat');
+const inset = document.getElementById('inset');
+const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 16), seed: Number(q.get('seed') ?? 3) });
+const stage = makeStage(document.getElementById('c'));
+stage.setWorld(world);
+const layer = FACTORIES.quadsphere(layerHost(stage, world, index));
+layer.refresh(world);
+stage.onFrame((dt) => layer.update(dt));
+window.__lab = { layer, world, stage };
+import { distortionReport, latLonReport, RELIEF } from './src/sphere/quadsphere.js';
+const mesh = stage.scene.getObjectByName('r57-quadsphere').children[0];
+const warp = distortionReport({ n: 12, warp: true }), bare = distortionReport({ n: 12, warp: false }), ll = latLonReport({ rows: 12, cols: 24 });
+const home = { ...stage.orbit, target: stage.orbit.target.clone() };
+document.getElementById('focus').onclick = () => { stage.orbit.target.copy(mesh.position); stage.orbit.dist = mesh.scale.x * 5; stage.place(); };
+stage.orbit.target.lerp(mesh.position, 0.4); stage.orbit.dist *= 1.3; stage.place();
+document.getElementById('isl').onclick = () => { Object.assign(stage.orbit, { ...home, target: home.target.clone() }); stage.place(); };
+if (q.get('focus')) document.getElementById('focus').onclick();
+const f = (r) => `边长比 ${r.edgeRatio > 1e6 ? '∞（极点退化）' : r.edgeRatio.toFixed(2)}  面积比 ${r.areaRatio.toFixed(2)}  最小格 ${(r.areaMinRel * 100).toFixed(0)}%`;
+window.__lab.stats = { quads: layer.count, warp, bare, latlon: ll };
+statEl.textContent = `球面格 ${layer.count}（6×24²）  起伏 ${RELIEF.min * 100}% … +${RELIEF.max * 100}% R\ntan 变形 n=12：${f(warp)}\n裸归一化 n=12：${f(bare)}\n经纬 12×24：${f(ll)}`;
+window.__lab.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+// cube-sphere（1768627849529893109 "For reasons I will not be explaining at this point I've gone and put this on a sphere"）
+import assert from 'node:assert/strict';
+import { PALETTE, pointOnSphere, pointLatLon, buildSphereGrid, distortionReport, latLonReport, displace, RELIEF, worldHeightFn, heightColor } from '../src/sphere/quadsphere.js';
+import { buildQuadGrid } from '../src/core/grid.js';
+import { decorateCells } from '../src/core/spatial.js';
+import { World } from '../src/core/world.js';
+import { generateTerrain } from '../src/terrain/generate.js';
+const close = (a, b, e = 0.01) => Math.abs(a - b) < e;
+assert.ok(close(Math.hypot(...pointOnSphere(2, 0.3, -0.7)), 1, 1e-9));
+assert.ok(close(pointLatLon(0, 0, 12, 24)[1], -1, 1e-9));
+const q = buildSphereGrid({ n: 12 }); assert.equal(q.length, 864);
+const t = distortionReport({ n: 12 }), raw = distortionReport({ n: 12, warp: false }), ll = latLonReport();
+assert.ok(close(t.edgeRatio, 1.41) && close(t.areaRatio, 1.32) && close(t.areaMinRel, 0.886), 'tan 变形实测');
+assert.ok(close(raw.edgeRatio, 2.0, 0.02) && close(raw.areaRatio, 4.26) && close(raw.areaMinRel, 0.436), '裸归一化');
+assert.ok(ll.edgeRatio > 1e6, '经纬映射极点边长 → 0');
+const close4 = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+assert.ok(close4(q[0].corners[1], q[1].corners[0]), '相邻格共享顶点');
+const d = displace(q, () => 0.1); assert.ok(close(Math.hypot(...d[0].corners[0]), 1.1, 1e-9));
+assert.equal(RELIEF.baseRadiusPx, 254); assert.deepEqual(PALETTE.land, [96, 176, 128]);
+// 共享 World：岛贴到 +Y 半球，下半球全是海，最高格 = RELIEF.max
+const grid = decorateCells(buildQuadGrid({ radius: 10, hexSize: 1 }));
+const w = new World(grid); generateTerrain(w, { seed: 3 });
+const hf = worldHeightFn(w);
+const hs = displace(q, hf);
+assert.ok(hs.filter((x) => x.center[1] < 0).every((x) => x.height < 0), '下半球是海');
+const land = hs.filter((x) => x.height > 0); assert.ok(land.length > 20);
+assert.ok(land.every((x) => x.height <= RELIEF.max + 1e-9) && land.some((x) => close(x.height, RELIEF.max, 0.05)));
+const top = hf.cellOf([0, 1, 0]); assert.ok(top && Math.hypot(top.cx, top.cz) < 2, '北极 = 岛中心');
+assert.deepEqual(heightColor(-0.05), PALETTE.lake); assert.deepEqual(heightColor(0.2), PALETTE.land);
+console.log('PASS quad-sphere', { edgeRatio: +t.edgeRatio.toFixed(3), areaRatio: +t.areaRatio.toFixed(3), land: land.length });
