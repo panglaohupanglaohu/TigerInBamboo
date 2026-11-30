@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>场景调试叠层：直线 / 半边 / 三角四边混合 / 体素壳（第 58 批 c3）</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; }
+  #c { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 14px; top: 14px; width: 380px; max-height: calc(100vh - 28px); overflow: auto; background: rgba(255,255,255,.93); color: #1d2f36; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #ui h1 { font-size: 15px; margin: 0 0 4px; } #ui p { margin: 3px 0; font-size: 12px; color: #4d6369; }
+  #ui .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  #ui a { color: #2f7f8a; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>场景调试叠层（第 58 批 c3）</h1>
+  <p>原版 <code>REACode/src/scene.js</code>（半边箭头、混合网格线框、体素壳）与 <code>src/trace.js</code>（直线贯通）在 R 中的落点：<code>src/core/halfedge-debug.js</code>、<code>src/core/trace-runs.js</code>、<code>src/core/grid.js</code> buildMixedGrid、<code>src/badnorth/voxel-nav.js</code>，经显示层工厂 <code>src/capabilities/r58-c3-layers.js</code> 接入。实跑对照 <code>tests/r58-scene.mjs</code> / <code>r58-trace.mjs</code> / <code>r58-c3-layers.mjs</code>。</p>
+  <p>帖子：1384958097542819845 · 1458921394855718917 · 1584623053061099520 · 1447494168448753667 · 931196707236392960 · 926903893866541057 · 1447488323845509121 · <a href="pipeline.html">管线</a> · <a href="index.html">主页</a></p>
+  <div class="row" id="toggles"></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import { labIsland, makeStage, layerHost } from './src/render/r57-grid-lab.js';
+import { createLayer } from './src/capabilities/layers.js';
+import { CAPS } from './src/capabilities/r58-c3.js';
+const q = new URLSearchParams(location.search);
+const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 12), seed: Number(q.get('seed') ?? 3) });
+const stage = makeStage(document.getElementById('c'));
+stage.setWorld(world);
+const host = layerHost(stage, world, index);
+const layers = {}, statEl = document.getElementById('stat'), box = document.getElementById('toggles');
+const on = new Set((q.get('on') ?? 'c3traceruns,c3halfedge').split(','));
+function report() {
+  statEl.textContent = Object.entries(layers).map(([k, l]) => `${k}: ${l ? l.count : '关'}${l?.stats ? ' ' + JSON.stringify(l.stats) : ''}`).join('\n');
+}
+function set(name, enabled) {
+  if (layers[name]) { layers[name].dispose(); layers[name] = null; }
+  if (enabled) { layers[name] = createLayer(name, host); layers[name].refresh(world); }
+  report();
+}
+for (const cap of CAPS) {
+  const name = cap.meta.layer3d;
+  const lab = document.createElement('label');
+  lab.innerHTML = `<input type="checkbox" ${on.has(name) ? 'checked' : ''}/> ${cap.meta.name ?? cap.meta.id}`;
+  lab.title = cap.meta.id;
+  lab.firstChild.onchange = (e) => set(name, e.target.checked);
+  box.appendChild(lab);
+  layers[name] = null;
+  if (on.has(name)) set(name, true);
+}
+stage.onFrame((dt) => { for (const l of Object.values(layers)) l?.update(dt); });
+window.__lab = { ready: true, layers, set, world };
+</script>
+</body>
+</html>

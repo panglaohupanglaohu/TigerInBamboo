@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>重复打散：同一张贴图四套参数混合</title>
+<style>
+body{margin:0;background:#11161a;color:#d8e0e6;font:13px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+header{padding:10px 16px;border-bottom:1px solid #26323a}
+header a{color:#8fd0ff}
+main{padding:12px 16px}
+canvas{background:#0b1013;border:1px solid #26323a;display:block;margin:8px 0}
+pre{background:#0b1013;border:1px solid #26323a;padding:8px;white-space:pre-wrap}
+button{background:#203038;color:#d8e0e6;border:1px solid #3a4d57;border-radius:4px;padding:3px 10px;cursor:pointer}
+b{color:#fff} i{color:#9fe0a0;font-style:normal} s{color:#e08a8a}
+</style>
+</head>
+<body>
+<header><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <b>重复打散：同一张贴图四套参数混合</b>
+<div style="color:#8a98a2">原版 src/repeatbreak.js → src/core/repeat-break.js（第 58 批 c3，实跑对照 tests/r58-repeatbreak.mjs）· 1061229717582475264 / 1061227418961219585</div></header>
+<main>
+
+<canvas id="cv" width="760" height="420"></canvas>
+<pre id="hud"></pre>
+<script type="module">
+import { audit, makePeriodicTexture, tileField, tileSingle } from './src/core/repeat-break.js';
+function toCanvas(img) {
+  const t = document.createElement('canvas'); t.width = img.w; t.height = img.h;
+  const id = t.getContext('2d').createImageData(img.w, img.h);
+  for (let i = 0; i < img.w * img.h; i++) { const v = Math.max(0, Math.min(1, img.data[i])) * 255; id.data.set([v, v, v, 255], i * 4); }
+  t.getContext('2d').putImageData(id, 0, 0); return t;
+}
+const tex = makePeriodicTexture({ size: 64, period: 16 });
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const w = cv.width, h = cv.height, half = Math.floor(w / 2) - 6, size = Math.min(half, h - 76);
+g.fillStyle = '#0b1013'; g.fillRect(0, 0, w, h);
+g.imageSmoothingEnabled = false;
+g.drawImage(toCanvas(tileSingle(tex, { w: 96, h: 96, worldW: 4 })), 10, 46, size, size);
+g.drawImage(toCanvas(tileField(tex, { w: 96, h: 96, worldW: 4 })), half + 2, 46, size, size);
+g.fillStyle = '#7f9aa1'; g.font = '12px ui-monospace, Menlo, monospace';
+g.fillText('单套', 10, 36); g.fillText('四套（同贴图）', half + 2, 36);
+const r = audit({});
+document.getElementById('hud').innerHTML =
+  `自相关峰 <b>${r.rows[0].peak}</b> (lag ${r.rows[0].lag}) → <i>${r.rows[1].peak}</i> (lag ${r.rows[1].lag})` +
+  ` —— 强周期峰被摊掉 · 低频结构 std ${r.rows[0].std} → ${r.rows[1].std}（还在）`;
+window.__lab = { ready: true, audit: r };
+</script>
+</main>
+</body>
+</html>

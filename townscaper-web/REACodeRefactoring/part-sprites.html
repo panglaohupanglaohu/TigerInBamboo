@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>部件精灵：1 张图集组装 32 种变体</title>
+<style>
+body{margin:0;background:#11161a;color:#d8e0e6;font:13px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+header{padding:10px 16px;border-bottom:1px solid #26323a}
+header a{color:#8fd0ff}
+main{padding:12px 16px}
+canvas{background:#0b1013;border:1px solid #26323a;display:block;margin:8px 0}
+pre{background:#0b1013;border:1px solid #26323a;padding:8px;white-space:pre-wrap}
+button{background:#203038;color:#d8e0e6;border:1px solid #3a4d57;border-radius:4px;padding:3px 10px;cursor:pointer}
+b{color:#fff} i{color:#9fe0a0;font-style:normal} s{color:#e08a8a}
+</style>
+</head>
+<body>
+<header><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <b>部件精灵：1 张图集组装 32 种变体</b>
+<div style="color:#8a98a2">原版 src/partsprites.js → src/ui/part-sprites.js（第 58 批 c3，实跑对照 tests/r58-partsprites.mjs）· 847717312912211970</div></header>
+<main>
+
+<canvas id="cv" width="900" height="560"></canvas>
+<pre id="hud"></pre>
+<script type="module">
+import { assemble, allVariants, atlasIdentity, buildAtlas, CELL, VARIANTS } from './src/ui/part-sprites.js';
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const w = cv.width, h = cv.height;
+g.fillStyle = '#4b4e55'; g.fillRect(0, 0, w, h);
+const all = allVariants();
+const cols = 8, gapX = w / cols, rowsN = Math.ceil(all.length / cols);
+const bodyH = Math.min(gapX * 0.86, (h * 0.62) / rowsN), top = h * 0.06;
+let draws = 0;
+all.forEach((v, i) => {
+  const cx = (i % cols) * gapX + gapX * 0.5;
+  const cy = top + Math.floor(i / cols) * bodyH * 1.22 + bodyH;
+  draws += assemble(g, v.variant, cx, cy, 1, { bodyH, flipX: i % 2 === 1 }).draws;
+});
+const atlas = buildAtlas();
+const as = Math.min((w * 0.5) / atlas.w, (h * 0.2) / atlas.h);
+const ax = 14, ay = h - atlas.h * as - 12;
+g.fillStyle = 'rgba(20,22,26,.5)'; g.fillRect(ax - 6, ay - 6, atlas.w * as + 12, atlas.h * as + 12);
+g.imageSmoothingEnabled = false;
+g.drawImage(atlas.canvas, ax, ay, atlas.w * as, atlas.h * as);
+g.strokeStyle = 'rgba(255,255,255,.22)'; g.font = '9px ui-monospace, monospace';
+for (const [k, c] of Object.entries(CELL)) {
+  g.strokeRect(ax + c.x * as, ay + c.y * as, c.w * as, c.h * as);
+  g.fillStyle = 'rgba(230,236,242,.75)'; g.fillText(k, ax + c.x * as + 2, ay + c.y * as + 9);
+}
+const id = atlasIdentity();
+document.getElementById('hud').innerHTML =
+  `变体 <b>${all.length}</b>（2^${VARIANTS.length - 1}，body 恒在）· 本帧 drawImage <b>${draws}</b>\n` +
+  `图集 1 张 ${id.w}×${id.h}（${(id.bytes / 1024).toFixed(1)}KB，${id.cells} 格）· 每个变体引用同一张图集`;
+window.__lab = { ready: true, variants: all.length, draws, atlas: id };
+</script>
+</main>
+</body>
+</html>

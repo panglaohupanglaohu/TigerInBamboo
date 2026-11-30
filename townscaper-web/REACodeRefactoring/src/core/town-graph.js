@@ -136,3 +136,53 @@ export function regionSummary(town) {
   }
   return { regions: regions.length, walkways, buildings, largest };
 }
+
+/*
+ * 第 58 批 c3 补齐（原版 town.js 里 R 没有同口径的三样，向后兼容追加，不改上面的 Town）：
+ *   · TOWN_TERRAIN：原版城镇配色（「Colours lifted from the reference capture: cream plaster, warm grey-brown roofs,
+ *     grey masonry quay, and the pavement of the walkways」）。core/palette.js 的 TERRAIN 是台地岛岩沙苔配色，键完全不同。
+ *   · decorateCellsTown：原版 size = 两条对角线半长的均值（core/spatial.js 用「角到格心平均距离 × 0.7」），外加 edgeLength(i)。
+ *   · buildCellIndexTown：原版桶 4、查询返回周围 3×3 桶的全部格子（core/spatial.js 桶 2、只查本桶）。
+ */
+export const TOWN_TERRAIN = {
+  plaster: '#e9dcc6', roofBare: '#ad9580', pavement: '#cfc6b2', pavementAlt: '#c4bba6',
+  quay: '#b9b09b', quayDark: '#9d9380', mortar: '#9a907c', grass: '#8fae5f', grassDark: '#7a9a52',
+  trunk: '#8a6b4f', metal: '#3b4148', timber: '#4a4038', glass: '#41525c', frame: '#f7f3e8',
+};
+
+/** 原版 decorateCells：四边格的 size（对角线半长均值）、edgeLength(i)、包围盒。 */
+export function decorateCellsTown(grid) {
+  for (const cell of grid.cells) {
+    const [a, b, c, d] = cell.pts;
+    const w = Math.hypot(c.x - a.x, c.z - a.z) * 0.5;
+    const hgt = Math.hypot(d.x - b.x, d.z - b.z) * 0.5;
+    cell.size = (w + hgt) * 0.5;
+    cell.edgeLength = (i) => { const p = cell.pts[i], q = cell.pts[(i + 1) % 4]; return Math.hypot(q.x - p.x, q.z - p.z); };
+    cell.minX = Math.min(a.x, b.x, c.x, d.x); cell.maxX = Math.max(a.x, b.x, c.x, d.x);
+    cell.minZ = Math.min(a.z, b.z, c.z, d.z); cell.maxZ = Math.max(a.z, b.z, c.z, d.z);
+  }
+  return grid;
+}
+
+/** 原版 buildCellIndex：桶 4，at(x, z) 返回周围 3×3 桶的候选格（需先 decorateCellsTown / decorateCells 补包围盒）。 */
+export function buildCellIndexTown(grid) {
+  const bucket = 4, map = new Map(), key = (ix, iz) => `${ix},${iz}`;
+  for (const cell of grid.cells) {
+    for (let ix = Math.floor(cell.minX / bucket); ix <= Math.floor(cell.maxX / bucket); ix++) {
+      for (let iz = Math.floor(cell.minZ / bucket); iz <= Math.floor(cell.maxZ / bucket); iz++) {
+        const k = key(ix, iz);
+        let list = map.get(k);
+        if (list === undefined) map.set(k, (list = []));
+        list.push(cell);
+      }
+    }
+  }
+  return {
+    bucket,
+    at(x, z) {
+      const ix = Math.floor(x / bucket), iz = Math.floor(z / bucket), near = [];
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const list = map.get(key(ix + dx, iz + dz)); if (list) near.push(...list); }
+      return near;
+    },
+  };
+}

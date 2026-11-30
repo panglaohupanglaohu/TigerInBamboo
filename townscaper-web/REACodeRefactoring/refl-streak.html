@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>水面倒影：镜像降采样 + 竖向拉丝</title>
+<style>
+body{margin:0;background:#11161a;color:#d8e0e6;font:13px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+header{padding:10px 16px;border-bottom:1px solid #26323a}
+header a{color:#8fd0ff}
+main{padding:12px 16px}
+canvas{background:#0b1013;border:1px solid #26323a;display:block;margin:8px 0}
+pre{background:#0b1013;border:1px solid #26323a;padding:8px;white-space:pre-wrap}
+button{background:#203038;color:#d8e0e6;border:1px solid #3a4d57;border-radius:4px;padding:3px 10px;cursor:pointer}
+b{color:#fff} i{color:#9fe0a0;font-style:normal} s{color:#e08a8a}
+</style>
+</head>
+<body>
+<header><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <b>水面倒影：镜像降采样 + 竖向拉丝</b>
+<div style="color:#8a98a2">原版 src/reflstreak.js → src/water/refl-streak.js（第 58 批 c3，实跑对照 tests/r58-reflstreak.mjs）· 1758250248483278925 · R 无 bouncegi.renderRay，本页用 2D 画布合成一座岛作底图</div></header>
+<main>
+
+<canvas id="cv" width="1110" height="320"></canvas>
+<pre id="hud"></pre>
+<script type="module">
+import { buildComparison, kernelExtent } from './src/water/refl-streak.js';
+// 合成底图：天空 + 岛 + 彩色房子，水面以下留给镜像
+function render(field, light, { w, h }) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#a9d4e6'); sky.addColorStop(1, '#e8f1ec');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const wy = Math.round(h * 0.58);
+  g.fillStyle = '#7a8a6a'; g.beginPath(); g.ellipse(w / 2, wy, w * 0.36, h * 0.12, 0, Math.PI, 0); g.fill();
+  const cols = ['#dd6a5f', '#eec463', '#85b780', '#6f9dc6', '#ac91c9', '#e8a377', '#ecdfc4'];
+  for (let i = 0; i < 14; i++) {
+    const x = w * 0.2 + i * w * 0.043, bh = 20 + ((i * 37) % 45), bw = w * 0.036;
+    g.fillStyle = cols[i % cols.length]; g.fillRect(x, wy - h * 0.06 - bh, bw, bh);
+    g.fillStyle = '#c0583a'; g.beginPath(); g.moveTo(x - 2, wy - h * 0.06 - bh); g.lineTo(x + bw / 2, wy - h * 0.06 - bh - 12); g.lineTo(x + bw + 2, wy - h * 0.06 - bh); g.fill();
+    g.fillStyle = '#2a3440'; g.fillRect(x + bw * 0.35, wy - h * 0.06 - bh * 0.6, bw * 0.3, bh * 0.3);
+  }
+  g.fillStyle = '#2f5b6b'; g.fillRect(0, wy, w, h - wy);
+  const id = g.getImageData(0, 0, w, h);
+  return { w, h, data: id.data };
+}
+const cmp = buildComparison(render, null, null, { w: 360, h: 300 });
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+[cmp.base, cmp.mirrored, cmp.streaked].forEach((img, i) => {
+  const id = g.createImageData(img.w, img.h); id.data.set(img.data); g.putImageData(id, 10 + i * (img.w + 10), 10);
+});
+const k = kernelExtent(), n = cmp.numbers;
+document.getElementById('hud').innerHTML =
+  `左：底图 · 中：镜像 1/4 降采样（各向同性模糊）· 右：再竖向拉丝（各向异性）\n` +
+  `拉丝核 <b>${k.kernelY}×${k.kernelX}</b>（纵横比 <i>${k.aspect}</i>）· 水面竖向梯度 ${n.gradYBefore} → <i>${n.gradYAfter}</i>，横向 ${n.gradXBefore} → ${n.gradXAfter}`;
+window.__lab = { ready: true, numbers: n, kernel: k };
+</script>
+</main>
+</body>
+</html>
