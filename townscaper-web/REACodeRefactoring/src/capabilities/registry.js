@@ -13,9 +13,16 @@ import { arch, overhang, seastack, tunnel, ledge } from './terrain.js';
 import { lighthouse, assembly } from './build.js';
 import { LAYER_CAPS } from './layers-meta.js';
 import { pickSpread } from './ops.js';
+import { CAPS as R57_COMBAT } from './r57-combat.js';
+import { CAPS as R57_WATER } from './r57-water.js';
+import { CAPS as R57_BUILD } from './r57-build.js';
+import { CAPS as R57_LINES } from './r57-lines.js';
+import { CAPS as R57_GRID } from './r57-grid.js';
+import { CAPS as R57_PARTIAL } from './r57-partial.js';
 
 export const REGISTRY_VERSION = 1;
-export const CAPABILITIES = [arch, overhang, seastack, tunnel, ledge, lighthouse, assembly, ...LAYER_CAPS];
+export const CAPABILITIES = [arch, overhang, seastack, tunnel, ledge, lighthouse, assembly, ...LAYER_CAPS,
+  ...R57_COMBAT, ...R57_WATER, ...R57_BUILD, ...R57_LINES, ...R57_GRID, ...R57_PARTIAL];
 const byId = new Map(CAPABILITIES.map((c) => [c.meta.id, c]));
 export const getCapability = (id) => byId.get(id);
 
