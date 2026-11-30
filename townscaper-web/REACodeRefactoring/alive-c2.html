@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>海鸟 · 草卡片 · 完美环支撑 · REACode 重构版（第 58 批 c2）</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; }
+  #c { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 14px; top: 14px; width: 380px; max-height: calc(100vh - 28px); overflow: auto; background: rgba(255,255,255,.93); color: #1d2f36; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #ui h1 { font-size: 15px; margin: 0 0 4px; } #ui p { margin: 3px 0; font-size: 12px; color: #4d6369; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  #ui button { font: inherit; font-size: 12px; border: 1px solid #c9d8d7; border-radius: 7px; background: #fff; padding: 3px 8px; cursor: pointer; }
+  #ui a { color: #2f7f8a; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>海鸟 · 草卡片 · 完美环支撑（第 58 批 c2 三个显示层）</h1>
+  <p><b>海鸟</b>：<code>REACode/src/birds.js</code> → <code>src/life/birds.js</code>（能力 <code>effects.birds</code> / 层 <code>birds</code>）——屋脊上停、受惊起飞、绕圈后回落。</p>
+  <p><b>草卡片</b>：<code>REACode/src/grasscards.js</code> → <code>src/core/grass-cards.js</code>（能力 <code>life.grass-cards</code> / 层 <code>grass-cards</code>）——沿草地边缘插卡片，按视线夹角淡出（地板 0.22），随风摆。</p>
+  <p><b>完美环</b>：<code>REACode/src/looptown.js</code> → <code>src/build/loop-support.js</code>（能力 <code>build.loop-support</code> / 层 <code>loop-support</code>）——悬空整圈有环 → 绿色"环底"免腿；有缺口 → 红腿落到海面。</p>
+  <p><a href="pipeline.html">管线</a> · <a href="index.html">主页</a> · 左键拖转、滚轮缩放</p>
+  <div class="row"><button id="ring">加悬空整圈</button><button id="gap">加悬空缺口圈</button><button id="reset">重置</button></div>
+  <div class="row"><label><input id="lb" type="checkbox" checked /> 海鸟</label><label><input id="lg" type="checkbox" checked /> 草卡片</label><label><input id="ll" type="checkbox" checked /> 环/腿</label></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import { labIsland, makeStage, layerHost } from './src/render/r57-grid-lab.js';
+import { FACTORIES } from './src/capabilities/r58-c2-layers.js';
+import { townView } from './src/capabilities/r58-c2.js';
+import { analyse, audit as loopAudit } from './src/build/loop-support.js';
+import { audit as grassAudit } from './src/core/grass-cards.js';
+const q = new URLSearchParams(location.search);
+const seed = Number(q.get('seed') ?? 3);
+let lab = labIsland({ radius: Number(q.get('radius') ?? 18), seed });
+const stage = makeStage(document.getElementById('c'));
+const host = layerHost(stage, lab.world, lab.index);
+const layers = { birds: FACTORIES.birds(host), grass: FACTORIES['grass-cards'](host), loop: FACTORIES['loop-support'](host) };
+const statEl = document.getElementById('stat');
+let showBirds = true;
+let rings = [];
+const refresh = () => {
+  host.world = lab.world; host.index = lab.index;
+  stage.setWorld(lab.world);
+  for (const [k, l] of Object.entries(layers)) if (k !== 'birds' || showBirds) l.refresh(lab.world);
+  const a = analyse(townView(lab.world), lab.world.grid, { loopRule: true, maxLevel: 11 });
+  const b = analyse(townView(lab.world), lab.world.grid, { loopRule: false, maxLevel: 11 });
+  window.__lab.stats = { birds: layers.birds.count, cards: layers.grass.count, loopMarks: layers.loop.count, floating: a.floatingComps, loops: a.loopComps, legs: a.legs, legsNoRule: b.legs };
+  statEl.textContent = `海鸟 ${layers.birds.count} 只  草卡片 ${layers.grass.count} 张\n悬空组 ${a.floatingComps}（带环 ${a.loopComps}）  要腿 ${a.legs} 根 / 总长 ${a.legLength}\n关掉环规则：要腿 ${b.legs} 根 / 总长 ${b.legLength}\n原版体检（整圈 vs 缺口）：${JSON.stringify(window.__lab.loopAudit)}\n草卡片原版体检：${JSON.stringify(window.__lab.grassAudit)}`;
+};
+const addRing = (gap) => {
+  // 原版 looptown 按"柱"判支撑（bottom/top），所以悬空圈要放在海面上空（下方整柱为空），不能叠在地形柱上
+  const w = lab.world, cells = w.grid.cells;
+  const near = (ctr, r) => cells.filter((c) => Math.hypot(c.cx - ctr.cx, c.cz - ctr.cz) <= r);
+  const used = new Set(rings.map((r) => r.id));
+  const ctr = cells.filter((c) => !used.has(c.id) && near(c, 2.6).every((n) => w.top(n) === 0) && near(c, 2.6).length > 12)
+    .sort((a, b) => Math.hypot(a.cx, a.cz) - Math.hypot(b.cx, b.cz))
+    .find((c) => rings.every((r) => Math.hypot(c.cx - r.cx, c.cz - r.cz) > 6));
+  if (!ctr) return;
+  rings.push(ctr);
+  for (const c of near(ctr, 2.1)) {
+    if (Math.hypot(c.cx - ctr.cx, c.cz - ctr.cz) < 1.15) continue;
+    if (gap && Math.abs(Math.atan2(c.cz - ctr.cz, c.cx - ctr.cx)) < 0.42) continue;
+    w.setSolid(c, 3, true); w.color[c.id] = gap ? 1 : 3;
+  }
+  refresh();
+};
+window.__lab = { layers, stage, loopAudit: null, grassAudit: null };
+{
+  const la = loopAudit({ grid: lab.world.grid });
+  window.__lab.loopAudit = { closedLegs: la.closed.legs, closedNoRuleLegs: la.closedNoRule.legs, openLegs: la.open.legs, enclosedCells: la.enclosedCells };
+  const ga = grassAudit({ town: townView(lab.world), grid: lab.world.grid, levelHeight: stage.levelHeight });
+  window.__lab.grassAudit = Object.fromEntries(Object.entries({ ...ga.stats, alphaSpread: ga.alphaSpread, rawSpread: ga.rawSpread, triangles: ga.triangles }).filter(([, v]) => typeof v !== 'object').map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(3) : v]));
+}
+document.getElementById('ring').onclick = () => addRing(false);
+document.getElementById('gap').onclick = () => addRing(true);
+document.getElementById('reset').onclick = () => { lab = labIsland({ radius: Number(q.get('radius') ?? 18), seed }); rings = []; refresh(); };
+document.getElementById('lb').onchange = (e) => { showBirds = e.target.checked; if (showBirds) layers.birds.refresh(lab.world); else layers.birds.dispose(); };
+for (const [id, name] of [['lg', 'grass-cards-layer'], ['ll', 'loop-support-layer']]) document.getElementById(id).onchange = (e) => {
+  stage.scene.traverse((o) => { if (o.name === name) o.visible = e.target.checked; });
+};
+stage.onFrame((dt) => { for (const l of Object.values(layers)) l.update(dt); });
+refresh();
+if (q.get('ring')) addRing(false);
+if (q.get('gap')) addRing(true);
+window.__lab.ready = true;
+</script>
+</body>
+</html>

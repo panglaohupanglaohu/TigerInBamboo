@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>反差场（逐边松弛） · REACode 重构版（第 58 批 c2）</title>
+<style>
+  body { margin: 0; padding: 14px 18px; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; background: #f4f1ea; color: #1d2f36; }
+  h1 { font-size: 16px; margin: 0 0 4px; } p { margin: 3px 0; color: #4d6369; } a { color: #2f7f8a; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; } canvas { border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,.2); background: #5f97a8; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>反差场：随机起点 → 反差边推开、平边拉近</h1>
+<p>原型：<code>REACode/src/contrast.js</code>（1482346496460828674）→ <code>src/core/contrast-cells.js</code>（第 58 批逐行移植，tests/r58-contrast.mjs 逐值对照）· <a href="pipeline.html">管线</a> · <a href="textures.html">纹理页</a></p>
+<p>反差边 = 两格顶高不同或一格有房一格没房；色相 = 求解出的 0..1 值落 9 个调色桶。左：迭代前（随机）；右：迭代后。</p>
+<div class="row">遍数 <input id="passes" type="range" min="0" max="200" value="80" /> <span id="pv">80</span> · 种子 <input id="seed" type="number" value="1" style="width:60px" /></div>
+<div class="row"><canvas id="a" width="420" height="420"></canvas><canvas id="b" width="420" height="420"></canvas></div>
+<div id="stat"></div>
+<script type="module">
+import { buildQuadGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { World } from './src/core/world.js';
+import { generateTerrain } from './src/terrain/generate.js';
+import { contrastField, bucketSpread } from './src/core/contrast-cells.js';
+const grid = decorateCells(buildQuadGrid({ radius: 13, hexSize: 1 }));
+const w = new World(grid); generateTerrain(w, { seed: 3 });
+for (const c of grid.cells) { const t = w.top(c); if (t >= 1 && t <= 3 && (Math.abs(Math.floor(c.cx / 3) * 73856093 ^ Math.floor(c.cz / 3) * 19349663) % 100) < 40) { w.setSolid(c, t + 1, true); w.color[c.id] = c.id % 6; } }
+const isContrasted = (a, b) => w.top(a) !== w.top(b) || (w.color[a.id] >= 0) !== (w.color[b.id] >= 0);
+const land = grid.cells.filter((c) => w.top(c) > 0);
+let R = 0; for (const c of grid.cells) R = Math.max(R, Math.hypot(c.cx, c.cz));
+const draw = (cv, val) => {
+  const g = cv.getContext('2d'), s = cv.width / (2 * R + 1), o = cv.width / 2;
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (const c of land) {
+    const v = val(c); g.beginPath(); c.pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, o + p.x * s, o + p.z * s)); g.closePath();
+    g.fillStyle = `hsl(${(v * 300).toFixed(0)},55%,${72 - w.top(c) * 3}%)`; g.fill(); g.strokeStyle = 'rgba(0,0,0,.12)'; g.stroke();
+  }
+};
+const run = () => {
+  const passes = +document.getElementById('passes').value, seed = +document.getElementById('seed').value;
+  document.getElementById('pv').textContent = passes;
+  const t0 = performance.now();
+  const start = contrastField(grid, { isContrasted, cells: land, seed, passes: 0 });
+  const f = contrastField(grid, { isContrasted, cells: land, seed, passes });
+  const ms = performance.now() - t0;
+  const pal0 = start.paletteOf(), pal = f.paletteOf();
+  draw(document.getElementById('a'), (c) => pal0.get(c.id) / 8);
+  draw(document.getElementById('b'), (c) => pal.get(c.id) / 8);
+  const spread = bucketSpread(f, grid, isContrasted);
+  window.__lab = { before: f.before, after: f.after, history: f.history, spread, ready: true };
+  document.getElementById('stat').textContent = `边 ${f.edges}（反差 ${f.contrastedEdges}）\n迭代前：反差均差 ${f.before.contrastedMean} 平边均差 ${f.before.plainMean} 分离度 ${f.before.separation}\n迭代后：反差均差 ${f.after.contrastedMean} 平边均差 ${f.after.plainMean} 分离度 ${f.after.separation}\n每 10 遍分离度：${f.history.join(' ')}\n相邻反差格调色桶差 ${spread}   ${ms.toFixed(1)} ms`;
+};
+document.getElementById('passes').oninput = run; document.getElementById('seed').onchange = run;
+run();
+</script>
+</body>
+</html>

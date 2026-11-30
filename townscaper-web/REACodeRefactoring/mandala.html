@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>曼陀罗花纹（从中心往外长） · REACode 重构版（第 58 批 c2）</title>
+<style>
+  body { margin: 0; padding: 14px 18px; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; background: #1f3a40; color: #e6eef0; }
+  h1 { font-size: 16px; margin: 0 0 4px; } p { margin: 3px 0; color: #b6cbd0; } a { color: #8fd0d8; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; } canvas { border-radius: 8px; background: #2b4d55; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #9fe0e6; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>曼陀罗花纹（同心环 × 象限对称 × 簇状节点，半径往外长）</h1>
+<p>原型：<code>REACode/src/mandala.js</code> → <code>src/core/mandala.js</code>（第 58 批逐行移植，tests/r58-mandala.mjs 逐值对照）· <a href="pipeline.html">管线</a> · <a href="textures.html">纹理页</a></p>
+<div class="row">种子 <input id="seed" type="number" value="7" style="width:60px" /> 对称 <select id="sym"><option>4</option><option>6</option><option>8</option></select>
+  进度 <input id="p" type="range" min="0" max="100" value="100" /> <button id="play">生长</button></div>
+<canvas id="c" width="520" height="520"></canvas>
+<div id="stat"></div>
+<script type="module">
+import { buildMandala, drawMandala } from './src/core/mandala.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let m = null;
+const build = () => { m = buildMandala({ seed: +document.getElementById('seed').value, symmetry: +document.getElementById('sym').value }); draw(); };
+const draw = () => {
+  const progress = +document.getElementById('p').value / 100;
+  drawMandala(g, { w: cv.width, h: cv.height, mandala: m, progress });
+  window.__lab = { stats: m.stats, progress, ready: true };
+  document.getElementById('stat').textContent = JSON.stringify(m.stats, null, 1).replace(/\n\s*/g, ' ');
+};
+document.getElementById('seed').onchange = build; document.getElementById('sym').onchange = build;
+document.getElementById('p').oninput = draw;
+let raf = 0;
+document.getElementById('play').onclick = () => {
+  cancelAnimationFrame(raf); const t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / 2400); document.getElementById('p').value = k * 100; draw(); if (k < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+};
+build();
+</script>
+</body>
+</html>

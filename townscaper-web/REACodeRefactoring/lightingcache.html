@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>光照体素场增量缓存 · REACode 重构版（第 58 批 c2）</title>
+<style>
+  body { margin: 0; padding: 14px 18px; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; background: #f4f1ea; color: #1d2f36; }
+  h1 { font-size: 16px; margin: 0 0 4px; } p { margin: 3px 0; color: #4d6369; } a { color: #2f7f8a; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; } canvas { border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,.2); image-rendering: pixelated; cursor: crosshair; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>共享体素场的增量缓存（改一格只重投影 + 重模糊脏矩形）</h1>
+<p>原型：<code>REACode/src/lightingcache.js</code>（931196707236392960 / 1168571866405097472）→ <code>src/light/lighting-cache.js</code>（第 58 批移植 + reblurRect；tests/r58-lightingcache.mjs 与原版逐值对照）。主场景单 World 的分层缓存另见 <code>src/light/field-cache.js</code>。· <a href="pipeline.html">管线</a></p>
+<p>点格子 = 加一层（Shift+点 = 减一层）。图 = 所选层的模糊后占据场（亮 = 空，暗 = 被遮），色调取体素颜色场。"修邻格"关掉 = 原版行为（擦掉脏格时邻格共享边界纹素被清零且不补投影）。</p>
+<div class="row">层 <input id="layer" type="range" min="0" max="10" value="2" /> <span id="lv"></span> <label><input id="fix" type="checkbox" checked /> 修邻格（restampNeighbours）</label> <button id="diff">与全量重建对比</button></div>
+<canvas id="c"></canvas>
+<div id="stat"></div>
+<script type="module">
+import { buildQuadGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { World } from './src/core/world.js';
+import { generateTerrain } from './src/terrain/generate.js';
+import { LightingCache } from './src/light/lighting-cache.js';
+import { buildVoxelField } from './src/light/voxel-light.js';
+const $ = (id) => document.getElementById(id);
+const grid = decorateCells(buildQuadGrid({ radius: 9, hexSize: 1 }));
+const w = new World(grid); generateTerrain(w, { seed: 3 });
+const PAL = [{ r: .9, g: .85, b: .8 }, { r: .8, g: .3, b: .25 }, { r: .3, g: .5, b: .8 }, { r: .9, g: .8, b: .3 }, { r: .4, g: .7, b: .4 }, { r: .7, g: .5, b: .8 }];
+const sets = () => [{ world: w, colorOf: (c, lv) => (w.isRock(c, lv) ? { r: .55, g: .55, b: .5 } : PAL[((w.color[c.id] | 0) % 6 + 6) % 6]) }];
+const opts = { grid, levelHeight: 0.5, res: 0.12, pad: 0.9, blurRadius: 3, blurPasses: 2 };
+let cache = null, res = null, log = [];
+const SC = 3;
+const cv = $('c'), g = cv.getContext('2d');
+const draw = () => {
+  const f = res.field, layer = Math.min(+$('layer').value, f.L - 1); $('layer').max = f.L - 1; $('lv').textContent = layer;
+  cv.width = f.W * SC; cv.height = f.H * SC;
+  const img = g.createImageData(f.W, f.H);
+  for (let j = 0; j < f.H; j++) for (let i = 0; i < f.W; i++) {
+    const k = layer * f.size + j * f.W + i, o = (j * f.W + i) * 4, a = 1 - Math.min(1, f.occ[k] * 1.4);
+    const n = Math.max(f.occ[k], 1e-3);
+    img.data[o] = 255 * (0.3 + 0.7 * a) * (1 + (Math.min(1, f.cr[k] / n) - 1) * Math.min(1, f.occ[k] * 2));
+    img.data[o + 1] = 255 * (0.3 + 0.7 * a) * (1 + (Math.min(1, f.cg[k] / n) - 1) * Math.min(1, f.occ[k] * 2));
+    img.data[o + 2] = 255 * (0.3 + 0.7 * a) * (1 + (Math.min(1, f.cb[k] / n) - 1) * Math.min(1, f.occ[k] * 2));
+    img.data[o + 3] = 255;
+  }
+  const tmp = new OffscreenCanvas(f.W, f.H); tmp.getContext('2d').putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(tmp, 0, 0, f.W * SC, f.H * SC);
+};
+const show = (extra = '') => {
+  const l = cache.last;
+  log.unshift(`${l.mode.padEnd(11)} 脏格 ${String(l.dirty).padStart(3)}  ${l.ms.toFixed(2)} ms`); log = log.slice(0, 8);
+  window.__lab = { last: { ...l }, field: { W: res.field.W, H: res.field.H, L: res.field.L }, ready: true };
+  $('stat').textContent = `场 ${res.field.W}×${res.field.H}×${res.field.L}\n` + log.join('\n') + extra;
+};
+const reset = () => { cache = new LightingCache({ ...opts, restampNeighbours: $('fix').checked }); res = cache.update(sets()); log = []; draw(); show(); };
+const cellAt = (x, z) => grid.cells.find((c) => { let inside = false; const P = c.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].z > z) !== (P[j].z > z) && x < (P[j].x - P[i].x) * (z - P[i].z) / (P[j].z - P[i].z) + P[i].x) inside = !inside; return inside; });
+cv.onclick = (e) => {
+  const f = res.field, r = cv.getBoundingClientRect();
+  const x = f.minX + (e.clientX - r.left) / SC * f.res, z = f.minZ + (e.clientY - r.top) / SC * f.res;
+  const c = cellAt(x, z); if (!c) return;
+  const t = w.top(c);
+  if (e.shiftKey) { if (t > 0) w.setSolid(c, t, false); } else if (t < 9) { w.setSolid(c, t + 1, true); if (w.color[c.id] < 0) w.color[c.id] = c.id % 6; }
+  res = cache.update(sets()); draw(); show();
+};
+$('diff').onclick = () => {
+  const ref = buildVoxelField({ ...opts, sets: sets() }); let m = 0, bad = 0;
+  for (const k of ['occ', 'cr', 'cg', 'cb']) for (let i = 0; i < ref[k].length; i++) { const d = Math.abs(ref[k][i] - res.field[k][i]); if (d > m) m = d; if (d > 1e-6) bad++; }
+  window.__lab.diff = { max: m, bad };
+  show(`\n与全量重建：最大差 ${m.toFixed(4)}  不同纹素 ${bad}`);
+};
+$('layer').oninput = draw; $('fix').onchange = reset;
+reset();
+</script>
+</body>
+</html>
