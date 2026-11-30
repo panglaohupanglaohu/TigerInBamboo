@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>地形 / 水 / 建筑缺口补齐 · 第 58 批 · REACode重构版</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>body{margin:0;background:#2f3133;color:#eef2ef;font:14px/1.5 system-ui}header{padding:10px 18px;background:#26282a}a{color:#9fd8e8}section{padding:6px 18px}h3{margin:10px 0 4px}table{border-collapse:collapse}td,th{padding:2px 8px;border-bottom:1px solid #444;text-align:left}.ok{color:#9be09b}.bad{color:#ff8a8a}</style>
+<header><b>第 58 批 terra 组：地形 / 水 / 建筑缺口实跑</b>
+· 云影：<a href="index.html?scene=town">主场景</a>（场景能力面板勾「高耸积云与云影」）
+· 精度矩阵：<a href="float-precision.html">float-precision.html</a>
+· 球面收分：<a href="planet.html?solver=taper">planet.html?solver=taper</a>
+· <a href="multitile.html">multitile.html</a><br>
+<small>本页在浏览器里直接跑新增接口，数值与 tests/r58-terra-*.mjs 同口径。</small></header>
+<section id="out">计算中…</section>
+<script type="module">
+import { World } from './src/core/world.js';
+import { buildQuadGrid, buildMixedGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { generateTerrain } from './src/terrain/generate.js';
+import { buildScene } from './src/world/scenes.js';
+import { PALETTES } from './src/core/palette.js';
+import * as DG from './src/terrain/depfill-grid.js';
+import { fillTerrainDepressions, liveLakes } from './src/terrain/drainage.js';
+import { rebuildRiverNetwork } from './src/terrain/river-network.js';
+import * as S from './src/build/surfacedeco-api.js';
+import { solveMultitile } from './src/build/multitile-wfc.js';
+import { multitileIntoWorld, multitileIntoWorldLocal } from './src/build/multitile-world.js';
+import { verifyCandidate } from './src/capabilities/verify.js';
+
+const out = document.getElementById('out'), report = {};
+const table = (title, rows) => {
+  const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+  return `<h3>${title}</h3><table><tr>${keys.map((k) => `<th>${k}</th>`).join('')}</tr>${rows.map((r) => `<tr>${keys.map((k) => `<td>${r[k] ?? ''}</td>`).join('')}</tr>`).join('')}</table>`;
+};
+const GRIDS = { quad: () => buildQuadGrid({ radius: 14, hexSize: 1 }), mixed: () => buildMixedGrid({ radius: 22, hexSize: 0.62 }) };
+const NB8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+let html = '';
+
+// 1. depfill 方格原规则
+{
+  const rows = [];
+  for (const seed of [7, 3, 11]) {
+    const m = DG.measure(seed, { original: true }), H = m.H ?? null;
+    const rec = { seed, lakes: m.lakes.length };
+    if (H) {
+      const N = H.length, flat = (F) => { let k = 0; for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (F[y][x] - H[y][x] > 4e-4 && !NB8.some(([dx, dy]) => F[y + dy][x + dx] < F[y][x])) k++; return k; };
+      rec['无出水湖格 默认→original'] = `${flat(DG.priorityFlood(H))}→${flat(DG.priorityFlood(H, { original: true }))}`;
+      const e = DG.erodeGrid(H, { passes: 4 }); rec['侵蚀削低格'] = e.lowered; rec['侵蚀+填洼后极小'] = e.minimaAfterFill;
+    }
+    rows.push(rec);
+  }
+  report.depfill = rows; html += table('1. depfill：连续微坡 / 8 邻湖 / 侵蚀', rows);
+}
+// 1b + 2. 湖水 + 河道重算；带建筑/洞穴的联合重建
+{
+  const rows = [];
+  for (const kind of ['quad', 'mixed']) {
+    const mk = () => { const w = new World(decorateCells(GRIDS[kind]())); generateTerrain(w, { seed: 7, basins: 1, rivers: 2 }); return w; };
+    const w0 = mk(); fillTerrainDepressions(w0, { lakes: 'water' });
+    const w = mk(); fillTerrainDepressions(w, { lakes: 'water', rivers: 'replan', riverOptions: { threshold: 6 } });
+    const count = (x) => x.cells.filter((c) => x.river[c.id]).length;
+    const j = mk(); fillTerrainDepressions(j, { lakes: 'water' });
+    const land = j.cells.filter((c) => j.ground(c) >= 3);
+    for (let i = 0; i < land.length; i += 9) { const c = land[i], g = j.ground(c); j.setSolid(c, g + 1, true); j.setSolid(c, g + 2, true); }
+    for (let i = 4; i < land.length; i += 13) { const c = land[i]; if (!j.isBuilt(c, j.ground(c) + 1)) j.setSolid(c, 1, false); }
+    let refused = false; try { rebuildRiverNetwork(j); } catch { refused = true; }
+    const r = rebuildRiverNetwork(j, { joint: true, threshold: 6 });
+    rows.push({ grid: kind, '湖': w.lakes?.lakes.length ?? 0, 'live 湖': liveLakes(w).length, '河格 补前→replan': `${count(w0)}→${count(w)}`,
+      '默认重建拒绝': refused ? '是（旧行为）' : '否', 'joint 河格': r.riverCells, '保留建筑': r.keptBuilt, '保留洞腔': r.keptGaps,
+      '建筑/洞穴完好': `<span class="${r.builtPreserved && r.cavesPreserved ? 'ok' : 'bad'}">${r.builtPreserved && r.cavesPreserved}</span>`, '湖 live': `${r.lakesLive}/${r.lakesBefore}` });
+  }
+  report.rivers = rows; html += table('1b/2. 湖水 + 河道重算；建筑 + 洞穴联合重建', rows);
+}
+// 4. surfacedeco 跨格整立面
+{
+  const rows = [];
+  for (const kind of ['quad', 'mixed']) {
+    const w = new World(decorateCells(kind === 'quad' ? buildQuadGrid({ radius: 14, hexSize: 1 }) : buildMixedGrid({ radius: 22, hexSize: 0.62 })));
+    w.palette = PALETTES.town; buildScene(w, 'town', 7);
+    const runs = S.worldFacadeRuns(w), d = S.decorateWorldRuns(w, { runs });
+    rows.push({ grid: kind, 'run 补前→补后': `0→${runs.length}`, '跨格 run': d.stats.crossCell, '最长跨格': d.stats.maxCells, '失败': d.stats.fails, '左右规则违例': d.stats.violations });
+  }
+  report.surfacedeco = rows; html += table('4. surfacedeco：跨格整立面（拱洞几何见 tests/r58-terra-surfacedeco.mjs）', rows);
+}
+// 5. multitile 写共享 World
+{
+  const grid = decorateCells(buildQuadGrid({ radius: 28, hexSize: 1 }));
+  const base = new World(grid); generateTerrain(base, { seed: 3 });
+  let b = 0; for (const c of grid.cells) { const t = base.top(c); if (t >= 1 && t <= 2 && c.id % 37 === 0 && b < 25) { base.setSolid(c, t + 1, true); base.setSolid(c, t + 2, true); b++; } }
+  const fresh = () => { const w = new World(grid); w.restore(base.snapshot()); return w; };
+  const anchor = grid.cells.find((c) => base.isBuilt(c, base.top(c)) && grid.cells.filter((o) => Math.hypot(o.cx - c.cx, o.cz - c.cz) < 3 && base.ground(o) >= 1).length > 20);
+  const index = { cellAt: (x, z) => { let best = null, bd = .6; for (const c of grid.cells) { const d = Math.hypot(c.cx - x, c.cz - z); if (d < bd) { bd = d; best = c; } } return best; } };
+  const res = solveMultitile({ size: [5, 6, 5], seed: 3 });
+  const allowed = new Uint8Array(grid.cells.length); for (const c of grid.cells) if (Math.hypot(c.cx - anchor.cx, c.cz - anchor.cz) < 3.4 && c.cx >= anchor.cx - .1) allowed[c.id] = 1;
+  const fails = (v) => v.checks.filter((c) => c.status === 'fail').map((c) => c.id).join(',') || '无';
+  const rows = [];
+  { const w = fresh(); multitileIntoWorld(res, w, index, { center: { x: anchor.cx, z: anchor.cz } }); const v = verifyCandidate(fresh(), w, { allowed, touchesBuilt: true });
+    rows.push({ 路径: '补前：旧清场写入', 改动格: v.changedCells.length, 越界: v.checks[0].value, 失败检查: fails(v) }); }
+  { const w = fresh(), r = multitileIntoWorldLocal(res, w, anchor, { allowed }); const v = verifyCandidate(fresh(), w, { allowed, touchesBuilt: true });
+    rows.push({ 路径: '补后：局部写入 + allowed', 改动格: v.changedCells.length, 越界: v.checks[0].value, 写入体素: r.voxels, 跳过列: JSON.stringify(r.skip), 失败检查: fails(v), verify: v.status }); }
+  report.multitile = rows; html += table('5. multitile：写共享 World，遵守 ctx.allowed', rows);
+}
+out.innerHTML = html; window.r58Terra = report;
+</script>

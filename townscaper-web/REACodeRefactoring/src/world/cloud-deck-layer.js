@@ -98,6 +98,7 @@ export class CloudDeckLayer {
     this.seed = seed;
     this.rings = [];
     this.shadowStrength = .46;
+    this.penumbra = .045; this.blurY = .06;   // 世界单位：每单位射线长度的半影扩散 / 每单位云高的层模糊
     // 程序化云影图集：64² 椭圆软斑（alpha），CloudShadow 着色器按 smoothstep(.05,.55,a) 读
     const N = 64, px = new Uint8Array(N * N * 4);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -189,6 +190,8 @@ export class CloudDeckLayer {
     u.uCloudRect.value.set(0, 0, 1, 1);
     u.uCloudSun.value.copy(v.sunDir);
     u.uCloudStrength.value = this.shadowStrength;
+    // 第 58 批 terra：三层云影各带自己的模糊（∝ 云高 = 原版「blur ∝ depth」）+ 随云到接收面距离变宽的半影。
+    if (u.uCloudPenumbra) { u.uCloudPenumbra.value = this.penumbra; u.uCloudBlurY.value = this.blurY; }
     this.stats = { shadowPuffs: n, farPuffs: u.uCloudCountFar.value, rings: this.rings.length, layers: CLOUD_DECK_LAYERS.map((l) => l.depth) };
   }
 
