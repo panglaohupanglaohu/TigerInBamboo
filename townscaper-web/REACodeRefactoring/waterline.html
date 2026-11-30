@@ -254,7 +254,7 @@ const show = (on) => {
   wrap.style.display = on ? 'block' : 'none'; btn.classList.toggle('on', on);
   if (on && !pv) {
     pv = mountPreview(document.getElementById('r3dcv'), 'waterline', { palette: undefined });
-    info.textContent = `硬水线（waterline） · 四边形网格岛 seed 3 · 该层对象数 ${pv.layer.count}（帖子 1666429884208381953）`;
+    info.textContent = `硬水线（waterline） · 四边形网格岛 seed 3 · 该层对象数 ${pv.layer.count}（帖子 1666429884208381953） · 白沫核/外扩/暗缝按屏幕像素定宽（第 58 批：着色器里按像素偏移，相机远近都是 2px）`;
     window.__r3d = pv;
   }
 };

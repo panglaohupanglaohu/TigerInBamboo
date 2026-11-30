@@ -79,20 +79,67 @@ assert.ok(list.every(({ edge }) => edge.top >= 2 && !edge.built));
 const cov = IC.fringeCoverage(list);
 assert.ok(cov.width > 0.4 && cov.width < 0.8, '条宽覆盖 ' + cov.width.toFixed(2));
 assert.ok(cov.area > 0.1 && cov.area < 0.45, '面积覆盖 ' + cov.area.toFixed(2));
-for (const { edge, mesh } of list) {
+/** 点到崖带最近那段的有符号距离（水侧为正） */
+function sideOf(chain, x, z) {
+  let best = Infinity, sd = 0;
+  for (const g of chain.segs) {
+    const dx = g.b.x - g.a.x, dz = g.b.z - g.a.z, t = Math.max(0, Math.min(1, ((x - g.a.x) * dx + (z - g.a.z) * dz) / (dx * dx + dz * dz)));
+    const d = Math.hypot(x - g.a.x - dx * t, z - g.a.z - dz * t);
+    if (d < best - 1e-12) { best = d; sd = (x - g.a.x) * g.edge.nx + (z - g.a.z) * g.edge.nz; }
+  }
+  return sd;
+}
+for (const { edge, edges, chain, mesh } of list) {
+  assert.ok(edges.length >= 1 && edges.every((e) => e.top === edge.top && e.height === edge.height), '同一崖带同高');
   assert.ok(Math.abs(mesh.pxToWorld - edge.height / IC.FACE_PX) < 1e-12);
   const P = mesh.strips.positions;
   for (let k = 0; k < P.length; k += 3) {
     assert.ok(P[k + 1] <= edge.height + 3 * mesh.pxToWorld && P[k + 1] >= -0.04 * edge.height, '冰帘在崖面高度范围内（落地条可略入水 ≤4%）');
-    assert.ok((P[k] - edge.mx) * edge.nx + (P[k + 2] - edge.mz) * edge.nz > 0, '冰帘贴在崖面水一侧');
+    assert.ok(sideOf(chain, P[k], P[k + 2]) > 0, '冰帘贴在崖面水一侧（拐角处也是）');
   }
   // 落地那几条脚下有白，短条没有
   if (mesh.fringe.items.some((it) => it.reachesWater && it.y1 > IC.FACE_PX - 4)) assert.ok(mesh.foam.indices.length > 0);
 }
 
+
+// ④ 第 58 批：相邻崖边交界处连续。补前逐边排：交界处 = 上一条边剩尾（最多 ~27px）+ 下一条贴边起头，
+// 三座岛交界缺口最大 22.4/23.9/24.5px、超过普通缝上限 14.4px 的 5/6/6 处；补后崖带整条排，交界缺口 ≤ 普通缝上限
+const gapCap = M.gapMax * 0.72 + 1e-6;
+const isles = [[28, 3, world], [20, 3], [24, 7]].map(([radius, seed, w]) => {
+  if (!w) { w = new World(decorateCells(buildQuadGrid({ radius, hexSize: 1 }))); generateTerrain(w, { seed }); }
+  return w;
+});
+let spanned = 0, oldOver = 0, newJ = 0;
+for (const w of isles) {
+  const L2 = IC.fringesForWorld(w), chains = L2.map((f) => f.chain);
+  const after = IC.junctionGaps(chains, L2), before = IC.junctionGaps(chains, IC.fringesForWorld(w, { perEdge: true }));
+  assert.ok(after.gaps.length >= 15, '岛上有足够多交界：' + after.gaps.length);
+  newJ += after.gaps.length;
+  assert.ok(Math.max(...after.gaps) <= gapCap, '交界缺口不超过普通缝上限：' + Math.max(...after.gaps).toFixed(2));
+  assert.ok(after.inner.every((g) => g <= gapCap + 1e-6), '普通缝仍在 3–20px×0.72 内');
+  oldOver += before.gaps.filter((g) => g > gapCap).length;
+  const mean = (a) => a.reduce((p, q) => p + q, 0) / a.length;
+  assert.ok(mean(after.gaps) < mean(before.gaps) * 0.7, `交界平均缺口 ${mean(before.gaps).toFixed(2)} → ${mean(after.gaps).toFixed(2)}`);
+  // 跨角条带在角点上有一列顶点（网格折过去而不是两段各画各的）
+  for (const { chain, mesh } of L2) {
+    const px = mesh.pxToWorld, P = mesh.strips.positions;
+    for (let k = 1; k < chain.segs.length; k++) {
+      const c = chain.segs[k].s0 / px, cp = chain.segs[k].a;
+      if (!mesh.fringe.items.some((it) => c > it.x - it.w / 2 + 1e-3 && c < it.x + it.w / 2 - 1e-3)) continue;
+      spanned++;
+      let hit = false;
+      for (let q = 0; q < P.length && !hit; q += 3) hit = Math.hypot(P[q] - cp.x, P[q + 2] - cp.z) < 0.03;
+      assert.ok(hit, '跨角条带在角点有顶点');
+    }
+  }
+}
+assert.ok(oldOver >= 10, '补前逐边排的交界缺口确实超限（量测口径有效）：' + oldOver);
+assert.ok(spanned >= 10, '有条带跨过拐角：' + spanned);
+assert.ok(list.some((f) => f.chain.closed), '测试岛上有闭环崖带（接口也按普通缝）');
+
 const m = checkCapability('water.icefringe', 'icefringe', '1007587825024425984');
-assert.equal(m.targets[0].cells.length, new Set(list.map((f) => f.edge.cell)).size);
+assert.equal(m.targets[0].cells.length, new Set(list.flatMap((f) => f.edges.map((e) => e.cell))).size);
 const L1 = checkLayer('icefringe');
 assert.equal(L1.count, list.reduce((s, f) => s + f.mesh.fringe.items.length, 0));
 checkLayer('icefringe', { legacy: true, minCount: 0 });
-console.log(JSON.stringify({ ok: true, edges: list.length, strips: L1.count, cover: cov }));
+console.log(JSON.stringify({ ok: true, chains: list.length, edges: list.reduce((s, f) => s + f.edges.length, 0), junctions: newJ, cornerSpans: spanned, strips: L1.count, cover: cov }));

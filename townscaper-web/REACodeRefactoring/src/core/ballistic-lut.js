@@ -20,6 +20,17 @@
  *   ≈10.2°，都远好于切线/法线的 ≈57°——"查找表 = 每格存发射角"是目前最可信的读法；但仍有 ≤13° 的逐支残差，
  *   未逐支吻合，所以另两种保留作对照。
  *
+ * 第 58 批（approxa）补正——残差来源已查明（同帖 f02 帧 490×486 逐支重量 77 支箭头）：
+ *   ① 箭头尾端是格点上的小方块、无三角头；旧量法把"宽端"当头，方向整体反了 180°。
+ *   ② 真格点 = 原点 (35,233) 起 42.2×41.8px 方阵，x=35 那列是真箭头（原模块当成坐标轴虚线丢了）；
+ *      旧 elevationField 的 79+43c / 154+44r 偏了半格，elevSample 记的是箭头中点不是尾端。
+ *   ③ 77 支实测角全部落在 90−8k（k=0..22，共 23 条轨迹）上，±0.5° 内聚成簇——
+ *      查找表存的是"离散轨迹族的出射角索引"，不是切线、也不是连续解出来的出射角。
+ *      旧 launch 读法（solveLaunch 连续解）天然带 ±4° 量化差，再叠上格点偏移，才有平均 ≈10° / 单支 ≤13°。
+ *   ④ 烘表方式按"轨迹逐采样点写格子、后写覆盖先写"复现：Unity 式速度衰减（v·=1−drag·dt，先加重力）、
+ *      dt=1/30、表格边长 0.3325 世界单位 = 一个箭头格；Inspector 真参数 Start Speed 7.61 / Drag 0.83。
+ *   见 bakeCellLUT / lutArrowField / fitAgainstArrows。
+ *
  * 为什么 Euler 而不是解析解：片子是烘表，表里就是 Euler 的轨迹；代价是 dt 决定误差，必须报偏差。
  * 为什么按弧长等距重采样：按时间等距会让顶点附近点密，"最近点"系统性偏向顶点。
  * 为什么不建空间哈希：19 条 × 200 点线性扫只要 4k 次比较，比建哈希还快。
@@ -48,6 +59,22 @@ export const MEASURED = Object.freeze({
     { x: 253, y: 143, e: 42.8 },
   ],
   fitError: { mean: 58.9, median: 19.7, p90: 166.2, note: '最近切线规则未通过' },
+});
+
+/**
+ * 第 58 批：f02 帧逐支实测（816332161036984320，490×486）。arrows = [i, j, 仰角°]，
+ * i 为原点右数第几列、j 为原点下数第几行（负 = 上方），仰角按"尾在格点"量、向上为正。
+ */
+export const MEASURED_F02 = Object.freeze({
+  ref: [490, 486],
+  startSpeed: 7.61,          // f00/f02 Inspector 原文（f05 为 7.74）
+  drag: 0.83,
+  origin: [35, 233],         // 原点本身也是格点
+  lattice: [42.2, 41.8],     // 尾端格点间距 px
+  family: Object.freeze(Array.from({ length: 23 }, (_, k) => 90 - 8 * k)), // 实测角聚类：90−8k
+  arrows: Object.freeze([[0,-4,81.9],[1,-4,73.9],[2,-4,65.7],[3,-4,57.8],[4,-4,57.9],[5,-4,58.7],[0,-3,74.3],[1,-3,65.9],[2,-3,57.9],[3,-3,49.9],[4,-3,49.3],[5,-3,50.3],[6,-3,49.8],[0,-2,74.4],[1,-2,58.3],[2,-2,42.1],[3,-2,42.3],[4,-2,34.6],[5,-2,35.1],[6,-2,34.3],[7,-2,42],[0,-1,50.3],[1,-1,33.7],[2,-1,26.2],[3,-1,25.9],[4,-1,25.9],[5,-1,26.7],[6,-1,25.8],[7,-1,33.5],[8,-1,34.6],[1,0,0.4],[2,0,9.8],[3,0,9.6],[4,0,9.4],[5,0,17.8],[6,0,17.7],[7,0,17.2],[8,0,26.1],[9,0,33.3],[0,1,-86.1],[1,1,-37.5],[2,1,-21.7],[3,1,-5.5],[4,1,-5.9],[5,1,3.3],[6,1,10.5],[7,1,10.3],[8,1,19],[9,1,18.9],[0,2,-86.5],[1,2,-53.8],[2,2,-29.9],[3,2,-22.4],[4,2,-13.7],[5,2,-6.3],[6,2,2.4],[7,2,2.5],[8,2,10],[9,2,17.6],[0,3,-86.1],[1,3,-62.3],[2,3,-46.2],[3,3,-30.5],[4,3,-22.8],[5,3,-14.9],[6,3,-6.6],[7,3,-6.2],[8,3,0.3],[9,3,9],[0,4,-86.1],[1,4,-69.8],[2,4,-54.1],[3,4,-37.6],[0,5,-86.1],[1,5,-70.1],[2,5,-53.8],[3,5,-45.7]].map(Object.freeze)),
+  // 补正前（旧 launch 读法 = solveLaunch 连续解，9 支 elevSample 取最近格点）：平均 ≈10.2°、单支 ≤13°
+  before: Object.freeze({ mean: 10.2, max: 13 }),
 });
 
 /** 屏幕 px / 米：原模块由 apexRise=201 反解得 118（lab 里有推导） */
@@ -160,6 +187,48 @@ export function elevationField(lut, opt = {}) {
   return { cols, rows, cells, pitchX: px, pitchY: py };
 }
 
+/**
+ * 第 58 批：原作烘表口径（816332161036984320）——离散轨迹族逐采样点写进方格，后写覆盖先写；
+ * 运行时格点直接读格子里存的出射角（不积分、不插值）。积分为 Unity 式：先 vy −= g·dt，再 v ·= (1 − drag·dt)。
+ * 返回 { cell, angles, get(i, k) }，i/k 为格子索引（世界 y 向上）。
+ */
+export function bakeCellLUT({ speed = MEASURED_F02.startSpeed, drag = MEASURED_F02.drag, g = 9.8,
+  dt = 1 / 30, cell = 0.3325, seconds = 6, floorY = -30, angles = MEASURED_F02.family } = {}) {
+  const map = new Map();
+  const damp = Math.max(0, 1 - drag * dt);
+  for (const a of angles) {
+    const r = a * Math.PI / 180;
+    let x = 0, y = 0, vx = speed * Math.cos(r), vy = speed * Math.sin(r);
+    map.set('0,0', a);
+    for (let t = 0; t < seconds; t += dt) {
+      vy -= g * dt; vx *= damp; vy *= damp;
+      x += vx * dt; y += vy * dt;
+      map.set(Math.floor(x / cell) + ',' + Math.floor(y / cell), a);
+      if (y < floorY) break;
+    }
+  }
+  return { cell, angles: [...angles], params: { speed, drag, g, dt }, get: (i, k) => map.get(i + ',' + k) ?? null, size: map.size };
+}
+
+/** 第 58 批：按 f02 真格点（原点起 42.2×41.8px，尾在格点）生成箭头场，lut = 格子里存的出射角；够不着 = null。 */
+export function lutArrowField(lutCells = bakeCellLUT(), opt = {}) {
+  const [ox, oy] = opt.origin ?? MEASURED_F02.origin;
+  const [px, py] = opt.lattice ?? MEASURED_F02.lattice;
+  const i0 = opt.i0 ?? 0, i1 = opt.i1 ?? 10, j0 = opt.j0 ?? -5, j1 = opt.j1 ?? 5;
+  const cells = [];
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    cells.push({ i, j, x: ox + i * px, y: oy + j * py, lut: lutCells.get(i, -j) });
+  }
+  return { cells, pitchX: px, pitchY: py };
+}
+
+/** 第 58 批：读法 readout(i, j) → 角度，对 MEASURED_F02.arrows 逐支比对；返回 mean/max/逐支误差。 */
+export function fitAgainstArrows(readout, arrows = MEASURED_F02.arrows) {
+  const errs = arrows.map(([i, j, e]) => { const v = readout(i, j); return v == null ? 180 : angleDiff(v, e); });
+  const s = [...errs].sort((a, b) => a - b);
+  return { mean: errs.reduce((a, b) => a + b, 0) / errs.length, median: s[s.length >> 1], max: s[s.length - 1], errs, n: errs.length };
+}
+
 /** 角度差（度，0..180），比对实测仰角用。 */
 export const angleDiff = (a, b) => { const d = Math.abs(((a - b) % 360 + 540) % 360 - 180); return d; };
 
@@ -213,7 +282,7 @@ export function drawTrajectories(ctx, lut, opt = {}) {
   ctx.restore();
 }
 
-/** 画箭头场：尾巴落在格点，长 len，三角头宽 head；opt.mode = 'elev'（切线，缺省）| 'normal' | 'launch'（出射角，够不着的格点只画点）；opt.useNormal 为旧写法。 */
+/** 画箭头场：尾巴落在格点，长 len，三角头宽 head；opt.mode = 'elev'（切线，缺省）| 'normal' | 'launch'（出射角，够不着的格点只画点）| 'lut'（第 58 批烘表读法，配 lutArrowField）；opt.useNormal 为旧写法。 */
 export function drawArrowField(ctx, field, opt = {}) {
   const len = opt.len ?? MEASURED.arrowLen;
   const head = opt.head ?? MEASURED.arrowHead;

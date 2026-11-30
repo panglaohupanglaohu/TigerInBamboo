@@ -101,11 +101,13 @@ export function sampleField(F, w, h, x, y) {
  * 返回线段数组 [[x0,y0,x1,y1]]（格坐标，未乘格子尺寸）。
  * 4 个格角的 16 种组合全部覆盖，鞍点（5/10）用中心值决定走向。
  */
-export function marchingSquares(F, w, h, iso) {
+export function marchingSquares(F, w, h, iso, valid = null) {
   const segs = [];
   const grab = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : F[y * w + x]);
   for (let y = 0; y < h - 1; y++) {
     for (let x = 0; x < w - 1; x++) {
+      // valid（第 58 批）：四角有一个在世界外就不出线 —— 世界边界不是等值线的来源
+      if (valid && !(valid[y * w + x] && valid[y * w + x + 1] && valid[(y + 1) * w + x] && valid[(y + 1) * w + x + 1])) continue;
       const a = grab(x, y), b = grab(x + 1, y), c = grab(x + 1, y + 1), d = grab(x, y + 1);
       let idx = 0;
       if (a >= iso) idx |= 1;
@@ -150,7 +152,7 @@ export function isoLines(F, w, h, opt = {}) {
   const from = opt.from ?? interval;
   const out = [];
   for (let lv = from; lv <= max; lv += interval) {
-    const segs = marchingSquares(F, w, h, lv);
+    const segs = marchingSquares(F, w, h, lv, opt.valid ?? null);
     if (segs.length) out.push({ level: lv, segs });
   }
   return out;
@@ -210,17 +212,25 @@ export function totalLength(lines) {
 
 /* ── 重构补充：接到 R 的世界（格网 → 栅格 → 距离场 → 世界坐标等值线）───────────── */
 
+/* 第 58 批（approxa）：世界边界不出线。
+ * 原版（REACode/distcontourlab.html）的源只有岛（occ=inIsland），画幅边既不是源、也不画线。
+ * 补前 R 的 worldRaster 把"世界外（栅格里不属于任何格的 pad 区）"也记成源 → 陆地碰到世界边缘处长出一排平行于
+ * 世界边界的等值线（距边界 1、2、3… 格）；source='built' 时 pad 区还会从建筑一路往世界外扩线；
+ * edt 口径则把画幅外一圈当源。补后：世界外不当源（boundary:'none'，默认），marching squares 跳过任一角在世界外
+ * 的方格（valid），edt 走 distanceField(frame:false)。boundary:'source' 保留补前口径只作对照。
+ */
+
 /**
  * 距离场二选一：
  *   'chamfer'（默认，原帖口径）—— 整格量化，45° 方向不抖台阶；边界外不当源。
- *   'edt'     —— 复用 core/distance-isolines.distanceField 的精确 EDT（注意它把画幅外一圈当成距离 0 的源，
- *                所以图边也会长出一圈等值线；原帖说过 EDT 斜边会抖，这里只作对照）。
+ *   'edt'     —— 复用 core/distance-isolines.distanceField 的精确 EDT（frame 默认 true 时把画幅外一圈当成距离 0 的源，
+ *                图边也会长出一圈等值线；worldContours 传 frame:false。原帖说过 EDT 斜边会抖，这里只作对照）。
  * @param {ArrayLike<number>} occ 1 = 实心（距离 0）
  */
-export function distanceGrid(occ, w, h, { method = 'chamfer' } = {}) {
+export function distanceGrid(occ, w, h, { method = 'chamfer', frame = true } = {}) {
   if (method === 'edt') {
     const mask = Array.from(occ, (v) => !v);
-    return distanceField(mask, { w, h }).dist;
+    return distanceField(mask, { w, h, frame }).dist;
   }
   return chamfer(occ, w, h);
 }
@@ -231,9 +241,10 @@ const topOf = (world, id) => { const m = world.solid[id]; return m === 0 ? 0 : 3
  * 把 R 的 World 栅格化成 occ + 高度图。res = 每世界单位多少栅格。
  * 帖子 902103473365417984 是"到边界多远"：默认 source='shore' —— 水格/岛外是 0，等值线一圈圈往岛内走；
  * source='built' 则以"有建筑的格"为源，等值线在空地上往外扩（同一批调试屏的另一种读法）。
- * @returns {{w,h,res,x0,z0,occ:Uint8Array,top:Uint8Array,cellOf:Int32Array}}
+ * boundary：'none'（默认，第 58 批）世界外不当源；'source' 补前口径（世界外也是距离 0 的源，只作对照）。
+ * @returns {{w,h,res,x0,z0,occ:Uint8Array,top:Uint8Array,cellOf:Int32Array,valid:Uint8Array}}  valid = 栅格点在世界格内
  */
-export function worldRaster(world, { res = 2, source = 'shore', pad = 1 } = {}) {
+export function worldRaster(world, { res = 2, source = 'shore', pad = 1, boundary = 'none' } = {}) {
   const cells = world.grid.cells;
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const c of cells) for (const p of c.pts) { x0 = Math.min(x0, p.x); z0 = Math.min(z0, p.z); x1 = Math.max(x1, p.x); z1 = Math.max(z1, p.z); }
@@ -256,9 +267,11 @@ export function worldRaster(world, { res = 2, source = 'shore', pad = 1 } = {}) 
   for (let i = 0; i < w * h; i++) {
     const c = cellOf[i], t = top[i];
     if (source === 'built') occ[i] = c >= 0 && t > 0 && ((world.rock[c] >> (t - 1)) & 1) === 0 ? 1 : 0;
-    else occ[i] = c < 0 || t === 0 ? 1 : 0;
+    else occ[i] = (c < 0 ? boundary === 'source' : t === 0) ? 1 : 0;
   }
-  return { w, h, res, x0, z0, occ, top, cellOf };
+  const valid = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) valid[i] = cellOf[i] >= 0 ? 1 : 0;
+  return { w, h, res, x0, z0, occ, top, cellOf, valid };
 }
 
 /**
@@ -267,12 +280,13 @@ export function worldRaster(world, { res = 2, source = 'shore', pad = 1 } = {}) 
  * @returns {{raster, field:Float32Array, lines:Array<{level:number,segs:number[][]}>, segments:Float32Array, levels:number[], length:number}}
  *   segments：每 6 个数一段 (x,y,z,x,y,z)，直接喂 LineSegments。length 以世界单位计。
  */
-export function worldContours(world, { res = 2, interval = 1, maxLevel = 12, source = 'shore', method = 'chamfer', levelHeight = 0.5, lift = 0.03 } = {}) {
-  const raster = worldRaster(world, { res, source });
+export function worldContours(world, { res = 2, interval = 1, maxLevel = 12, source = 'shore', method = 'chamfer', levelHeight = 0.5, lift = 0.03, boundary = 'none' } = {}) {
+  const raster = worldRaster(world, { res, source, boundary });
   const { w, h, x0, z0, top } = raster;
-  const field = distanceGrid(raster.occ, w, h, { method });
+  const legacy = boundary === 'source';
+  const field = distanceGrid(raster.occ, w, h, { method, frame: legacy });
   // 距离场单位是"栅格"，换成世界单位再取等值（res 改了，线距不变）
-  const lines = isoLines(field, w, h, { interval: interval * res, max: maxLevel * res, from: interval * res });
+  const lines = isoLines(field, w, h, { interval: interval * res, max: maxLevel * res, from: interval * res, valid: legacy ? null : raster.valid });
   const pts = [];
   let length = 0;
   const yAt = (gx, gy) => {

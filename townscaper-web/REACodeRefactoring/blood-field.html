@@ -13,19 +13,21 @@ button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid #9bb;bac
 .sw{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:middle;margin:0 4px;border:1px solid #0002}
 </style>
 <h1>血迹：乘性密度场，只增不减</h1>
-<p class="lead">对照片子 912691357440978945：战斗后岩台上留下偏紫的血迹，两档颜色量得 中档 #805070、核心 #3b1248，从不淡出。<code>src/badnorth/blood-field.js</code> 重构自 REACode <code>bloodfield.js</code>：密度场 × 逐通道 gamma 的乘性因子，绿通道掉得最快所以发紫。3D 显示层把同一场按 UV 采样、MultiplyBlending 贴到岛面。 <a href="pipeline.html" target="_top">管线</a></p>
+<p class="lead">对照片子 912691357440978945：战斗后岩台上留下偏紫的血迹，两档颜色量得 中档 #805070、核心 #3b1248，从不淡出。<code>src/badnorth/blood-field.js</code> 重构自 REACode <code>bloodfield.js</code>：密度场 × 逐通道 gamma 的乘性因子，绿通道掉得最快所以发紫。3D 显示层把同一场按 UV 采样、MultiplyBlending 贴到岛面。第 58 批补了时间演化：一场仗的血按片子节奏（90 滩 / 23.3s）一摊摊落下，主盘 2.4s 渗开到 1.42 倍、0.335s 上色、7 个卫星滴错开鼓出，原版无淡出，放完与一次性铺满逐像素相同。 <a href="pipeline.html" target="_top">管线</a></p>
 <div>
   <button id="fight">再打一场</button> <button id="clear">清空</button>
   <label>每场滩数 <input id="n" type="range" min="5" max="120" step="1" value="40"><span id="nOut"></span></label>
   <label><input id="dens" type="checkbox"> 看密度（灰度）</label>
+  <label><input id="timed" type="checkbox" checked> 按时间落下（第 58 批）</label>
 </div>
 <div id="stats"></div>
 <div class="row">
   <figure class="card"><canvas id="cv" width="600" height="400"></canvas><figcaption>点画布任意处 = 在那里打一场（高斯散布，主盘 + 7 个卫星点）</figcaption></figure>
-  <div class="card" style="max-width:320px"><b>两档颜色自检</b><table id="audit"></table></div>
+  <div class="card" style="max-width:320px"><b>两档颜色自检</b><table id="audit"></table>
+    <b style="display:block;margin-top:10px">覆盖率随时间</b><canvas id="curve" width="300" height="120"></canvas></div>
 </div>
 <script type="module">
-import { BloodField, scatterFight, GROUND } from './src/badnorth/blood-field.js';
+import { BloodField, scatterFight, GROUND, BLOOD } from './src/badnorth/blood-field.js';
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const field = new BloodField(cv.width, cv.height, { seed: 912691 });
@@ -41,14 +43,38 @@ function render() {
   ctx.putImageData(img, 0, 0);
   const a = field.audit();
   $('audit').innerHTML = [['地面', rgb(a.ground), ''], ['中档 还原', rgb(a.mid), ''], ['中档 实测', rgb(a.targetMid), '误差 ' + a.errMid], ['核心 还原', rgb(a.core), ''], ['核心 实测', rgb(a.targetCore), '误差 ' + a.errCore]].map((r) => '<tr><th style="text-align:left">' + r[0] + '</th><td style="text-align:left">' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('');
-  $('stats').innerHTML = '覆盖率 <b>' + (a.coverage * 100).toFixed(2) + '%</b> · 记录滩数 <b>' + a.stamps + '</b>（上限 ' + field.cfg.maxStamps + '，淘汰只删记录、不淡化密度）';
+  $('stats').innerHTML = '覆盖率 <b>' + (a.coverage * 100).toFixed(2) + '%</b> · 记录滩数 <b>' + a.stamps + '</b>（上限 ' + field.cfg.maxStamps + '，淘汰只删记录、不淡化密度）' + ' · t <b>' + field.time.toFixed(1) + 's</b> · 演化中 <b>' + (field.live ? field.live.length : 0) + '</b> 滩（主盘 ' + BLOOD.growSeconds + 's 渗开 ×' + BLOOD.growScale + '，' + BLOOD.inkSeconds + 's 上色，无淡出）';
 }
-const fight = (cx, cy) => { scatterFight(field, +$('n').value, cx == null ? {} : { cx, cy }); render(); };
+const RATE = 90 / 23.3, hist = [];
+let tLast = null;
+function curve() {
+  const c = $('curve').getContext('2d'), W = 300, H = 120;
+  c.fillStyle = '#f6f9fb'; c.fillRect(0, 0, W, H);
+  if (hist.length < 2) return;
+  const t0 = hist[0][0], t1 = Math.max(t0 + 1, hist[hist.length - 1][0]), cm = Math.max(0.01, ...hist.map((h) => h[1]));
+  c.strokeStyle = '#7a1f4a'; c.lineWidth = 2; c.beginPath();
+  hist.forEach(([t, v], i) => { const x = (t - t0) / (t1 - t0) * (W - 8) + 4, y = H - 6 - v / cm * (H - 16); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+  c.stroke(); c.fillStyle = '#3c5760'; c.font = '11px system-ui';
+  c.fillText((t1 - t0).toFixed(1) + 's · 峰 ' + (cm * 100).toFixed(2) + '%', 6, 12);
+}
+function tick(now) {
+  const dt = tLast == null ? 0 : Math.min(0.1, (now - tLast) / 1000); tLast = now;
+  if (field.live && field.live.length) { field.advance(dt); render(); hist.push([field.time, field.coverage()]); if (hist.length > 2000) hist.shift(); curve(); }
+  requestAnimationFrame(tick);
+}
+const fight = (cx, cy) => {
+  const o = cx == null ? {} : { cx, cy };
+  if ($('timed').checked) { const t0 = field.time; o.at = (i) => t0 + i / RATE; if (!field.live || !field.live.length) hist.length = 0; }
+  scatterFight(field, +$('n').value, o);
+  if ($('timed').checked) field.advance(0);
+  render();
+};
 $('fight').onclick = () => fight(0.2 + field.rng() * 0.6, 0.25 + field.rng() * 0.5);
-$('clear').onclick = () => { field.clear(); render(); };
+$('clear').onclick = () => { field.clear(); hist.length = 0; curve(); render(); };
 $('dens').onchange = render;
 $('n').oninput = () => { $('nOut').textContent = $('n').value; };
 cv.onclick = (e) => { const r = cv.getBoundingClientRect(); fight((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
 $('nOut').textContent = $('n').value;
 fight();
+requestAnimationFrame(tick);
 </script>

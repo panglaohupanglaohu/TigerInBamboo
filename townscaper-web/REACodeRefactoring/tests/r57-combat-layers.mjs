@@ -16,6 +16,7 @@ const { createLayer, LAYER_NAMES } = await import('../src/capabilities/layers.js
 const { describeCapabilities, runPlan } = await import('../src/capabilities/registry.js');
 const { BADGE } = await import('../src/badnorth/order-badge.js');
 const { DERIVED } = await import('../src/core/bind-chain.js');
+const { tileSeam } = await import('../src/core/decal-field.js');
 
 const world = new World(decorateCells(buildQuadGrid({ radius: 20, hexSize: 1 })));
 generateTerrain(world, { seed: 3 });
@@ -94,9 +95,24 @@ const objCount = (scene) => { let n = 0; scene.traverse(() => n++); return n; };
   const mesh = scene.getObjectByName('r57-blood-field');
   assert.equal(mesh.material.blending, THREE.MultiplyBlending);
   const col = mesh.geometry.getAttribute('color').array;
-  let min = 1; for (const v of col) { assert.ok(v >= 0 && v <= 1); min = Math.min(min, v); }
+  // 第 58 批：显示层随 update(dt) 演化（补前一 refresh 就是终态）。开战时干净 → 中途部分 → 放完与静态终态逐值相同
+  const minOf = () => { let m = 1; for (const v of mesh.geometry.getAttribute('color').array) { assert.ok(v >= 0 && v <= 1); m = Math.min(m, v); } return m; };
+  const darkPx = () => mesh.geometry.getAttribute('color').array.reduce((n, v) => n + (v < 0.5 ? 1 : 0), 0);
+  assert.ok(minOf() > 0.999, '开战时地面无血：' + minOf().toFixed(3));
+  for (let t = 0; t < 6; t += 1 / 60) layer.update(1 / 60);
+  const mid = darkPx();
+  assert.ok(mid > 0, '6s 时已有血');
+  for (let t = 0; t < 30; t += 1 / 30) layer.update(1 / 30);
+  assert.ok(layer.settled && darkPx() > mid * 1.5, `覆盖随时间涨：6s ${mid} → 终 ${darkPx()}`);
+  const min = minOf();
   assert.ok(min < 0.2, '有接近核心档的深色：' + min.toFixed(3));
+  const animated = Array.from(mesh.geometry.getAttribute('color').array);
   layer.dispose(); assert.equal(objCount(scene), 1);
+  const st = mk('bloodfield', { animate: false });
+  const sc = st.scene.getObjectByName('r57-blood-field').geometry.getAttribute('color').array;
+  assert.equal(sc.length, animated.length);
+  assert.ok(animated.every((v, i) => Math.abs(v - sc[i]) < 1e-6), '放完 = 静态终态');
+  st.layer.dispose();
 }
 // 贴花 boil：按 12fps 定格 step，贴图在变（boil），数量封顶
 {
@@ -111,6 +127,8 @@ const objCount = (scene) => { let n = 0; scene.traverse(() => n++); return n; };
   assert.ok(snap.some((v, i) => v !== now[i]), '贴图像素在变');
   for (let i = 0; i < 300; i++) layer.update(1 / 12);
   assert.ok(layer.field.decals.length <= 900, '贴花数封顶');
+  // 第 58 批：贴图按 16 格 RepeatWrapping 重复，图边首尾相接处不能出线（周期边界渲染）
+  assert.ok(tileSeam(mesh.material.map.image).ratio < 1.5, '16 格重复处无缝：' + tileSeam(mesh.material.map.image).ratio.toFixed(2));
   layer.dispose(); assert.equal(objCount(scene), 1);
 }
 console.log('✓ r57-combat 六个显示层：登记 / 不改体素 / refresh / update / dispose 全部通过');

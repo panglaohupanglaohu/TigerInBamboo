@@ -276,19 +276,32 @@ export const FACTORIES = {
   /**
    * 912691357440978945 血迹密度场：worldBloodField 在岛包围盒上叠出密度，裸露地面顶按格心扇形三角化，
    * 顶点色 = factor(密度)（逐顶点采样，格与格之间连续），MultiplyBlending 乘到地面上。
+   * 第 58 批：不再一次性铺满——同参数的场按 battleSeconds（片子 23.3s）把每滩排时间落下，update(dt) 推进
+   * field.advance（主盘 2.4s 渗开、0.335s 上色、卫星滴错开鼓出；原版无淡出），每 1/15s 重算顶点色；
+   * 几何按终态染血格建，放够久后颜色与静态版逐值相同。host.animate=false 退回静态终态；host.battleSeconds 可改时长。
    */
   bloodfield(host) {
+    const battleSeconds = host.battleSeconds ?? 23.3, recolorHz = 15;
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
     mesh.name = 'r57-blood-field'; mesh.renderOrder = 3; mesh.frustumCulled = false;
     host.scene.add(mesh);
     const f = new BloodField(1, 1);
-    let stained = 0, result = null;
+    const animate = host.animate !== false;
+    let stained = 0, result = null, timed = null, xz = [], acc = 0, settled = true;
+    const recolor = () => {
+      const col = mesh.geometry.getAttribute('color');
+      if (!col || !timed) return;
+      const a = col.array;
+      for (let v = 0; v < xz.length; v += 2) { const c = linear(...f.factor(densityAt(timed, xz[v], xz[v + 1]))); a[v / 2 * 3] = c[0]; a[v / 2 * 3 + 1] = c[1]; a[v / 2 * 3 + 2] = c[2]; }
+      col.needsUpdate = true;
+    };
     return {
       refresh(w) {
         result = worldBloodField(asCapWorld(w));
+        timed = animate ? worldBloodField(asCapWorld(w), { battleSeconds }) : null;
         const pos = [], col = [], lh = lhOf(host);
-        stained = 0;
+        stained = 0; xz = []; acc = 0; settled = !timed;
         const colorAt = (x, z) => linear(...f.factor(densityAt(result, x, z)));
         for (const c of cellsOf(w)) {
           const t = topOf(w, c.id);
@@ -301,17 +314,29 @@ export const FACTORIES = {
             const p = c.pts[i], q = c.pts[(i + 1) % c.pts.length];
             pos.push(c.cx, y, c.cz, q.x, y, q.z, p.x, y, p.z);
             col.push(...cc, ...colorAt(q.x, q.z), ...colorAt(p.x, p.z));
+            xz.push(c.cx, c.cz, q.x, q.z, p.x, p.z);
           }
         }
         mesh.geometry.dispose();
         mesh.geometry = new THREE.BufferGeometry();
         mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        if (timed) { timed.field.advance(0); recolor(); }
       },
-      update() {},
+      update(dt = 0) {
+        if (settled || !timed) return;
+        acc += dt;
+        if (acc < 1 / recolorHz) return;
+        const active = timed.field.advance(acc); acc = 0;
+        recolor();
+        if (!active && timed.field.time >= battleSeconds) settled = true;
+      },
       dispose() { host.scene.remove(mesh); mesh.geometry.dispose(); mat.dispose(); },
       get count() { return stained; },
       get result() { return result; },
+      get timed() { return timed; },
+      get time() { return timed ? timed.field.time : Infinity; },
+      get settled() { return settled; },
     };
   },
 
@@ -323,7 +348,7 @@ export const FACTORIES = {
     const field = new DecalField({ cols: tiles, rows: tiles, tilePx, stampSize: 24, scale: 0.55, maxDecals });
     for (let i = 0; i < warmup; i++) field.step();
     const buf = { width: field.w, height: field.h, data: new Uint8ClampedArray(field.w * field.h * 4) };
-    field.renderToBuffer({ pad: 2, out: buf });
+    field.renderToBuffer({ pad: 2, out: buf, wrap: true });
     const tex = new THREE.DataTexture(buf.data, field.w, field.h, THREE.RGBAFormat);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
@@ -355,7 +380,7 @@ export const FACTORIES = {
         if (acc < 1 / fps) return;
         acc %= 1 / fps;
         field.step();
-        field.renderToBuffer({ pad: 2, out: buf });
+        field.renderToBuffer({ pad: 2, out: buf, wrap: true });
         tex.needsUpdate = true;
       },
       dispose() { host.scene.remove(mesh); mesh.geometry.dispose(); mat.dispose(); tex.dispose(); },

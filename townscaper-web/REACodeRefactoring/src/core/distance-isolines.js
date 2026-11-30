@@ -78,15 +78,16 @@ export function polygonDistance(x, y, poly) {
  *   格心落在多边形内 → 距离 0（等于多了一个源）；多边形外取到边界的精确距离，
  *   与 EDT 的格心距离取 min —— 斜边占地不再退化成一格一格的方块。
  */
-export function distanceField(mask, { w, h, obstacles = [] } = {}) {
+export function distanceField(mask, { w, h, obstacles = [], frame = true } = {}) {
   if (!Array.isArray(mask) && !mask?.length) throw new TypeError('mask 需要可索引的格子数组');
   if (!Number.isInteger(w) || !Number.isInteger(h) || w < 2 || h < 2) throw new RangeError('w/h 必须是 ≥2 的整数');
   if (mask.length !== w * h) throw new RangeError(`mask 长度 ${mask.length} ≠ ${w}×${h}`);
   const polys = obstacles.map(normalizePolygon);
   // 四周补一圈「外面」= 距离 0 的源，边界格的距离才是 1 而不是无穷。
-  const W = w + 2, H = h + 2, f = new Float64Array(W * H).fill(0);
+  // frame:false（第 58 批，distcontour 用）：画幅外不当源 —— 902103473365417984 原版只从岛上量距离，图边不出线。
+  const W = w + 2, H = h + 2, f = new Float64Array(W * H).fill(frame ? 0 : Infinity);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (mask[y * w + x]) f[(y + 1) * W + (x + 1)] = Infinity;
+    f[(y + 1) * W + (x + 1)] = mask[y * w + x] ? Infinity : 0;
   }
   const tmp = new Float64Array(Math.max(W, H)), out = new Float64Array(Math.max(W, H)), v = new Int32Array(Math.max(W, H) + 1), z = new Float64Array(Math.max(W, H) + 1);
   const grid = new Float64Array(W * H);

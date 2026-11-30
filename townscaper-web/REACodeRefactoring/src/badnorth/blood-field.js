@@ -15,6 +15,17 @@
  *   · src/badnorth/ground-stain.js —— 整岛乘性泛粉（全局进度，不分位置）。
  *   · 本文件 —— 912691357440978945 的**逐像素密度场**（同一块地只有一个标量），并提供 worldBloodField()
  *     把密度场铺到共享 World 的格子上（岸边→岛心那条路聚集），供显示层乘到地面上。
+ *
+ * 第 58 批（approxa）：补时间演化（原来显示层一次性铺满、静态）。
+ *   · 原版 REACode/src/bloodfield.js 只给"终态"：min(1,Σ) 累加、23.3s 全程无淡出、只做记录上限淘汰；
+ *     片子 912691357440978945 里血是**一摊一摊随打斗落下**的（覆盖率随时间单调涨），落地后往外渗开。
+ *   · 渗开曲线沿用本仓已从片子量过的口径，不另拍：
+ *       主盘 —— 984813819280191488（battle.js poolGrow）：2.4s 内 ease-out 扩到 1.42 倍 → 这里半径从 1/1.42 涨到 1；
+ *       墨色 —— battle-c01 BLOOD.aging 0.335s（鲜血→定色）→ 这里密度从 0 ease-out 涨到满；
+ *       卫星滴 —— 912691357440978945 第 56 批 battle-c02 #satellites：错开 0.15+k·0.35s 起步、2s 内从 0.35 倍距离鼓到 1 倍、
+ *       大小 0→1（前沿是一瓣瓣鼓出去的，不是整圈等比放大）。
+ *   · 淡出：原版量过 23.3s 无淡出 → 默认 fadeAfter=Infinity（不淡）；需要时可传 fadeAfter/fadeSpan 线性淡到 0。
+ *   · 终态与原版逐像素一致：每滩随机量在 spawn 时按 splat 同序取，age ≥ settleSeconds 时按满半径/满强度落进底图。
  */
 // 只读 World 的位掩码（solid/rock），游戏副本与库里的 World 都能用；不反向依赖 capabilities/
 const top = (w, id) => { const m = w.solid[id]; return m === 0 ? 0 : 32 - Math.clz32(m); };
@@ -27,7 +38,28 @@ export const BLOOD = Object.freeze({
   satellites: 7,                                 // 一滩 = 1 主盘 + 7 卫星点（边缘是碎的）
   maxStamps: 240,
   edgeSoftness: 1.6,                             // 主盘衰减指数
+  // 第 58 批时间演化（来源见文件头）
+  growSeconds: 2.4, growScale: 1.42,             // 984813819280191488 poolGrow
+  inkSeconds: 0.335,                             // battle-c01 BLOOD.aging
+  satDelay: 0.15, satStagger: 0.35, satLife: 2,  // 912691357440978945 第 56 批卫星滴
+  settleSeconds: 4.6,                            // ≥ 卫星最晚完成 0.15+6·0.35+2=4.25s，之后落进底图
+  fadeAfter: Infinity, fadeSpan: 20,             // 原版 23.3s 无淡出 → 默认不淡
 });
+
+const easeOut = (k) => { const c = k <= 0 ? 0 : k >= 1 ? 1 : k; return 1 - (1 - c) * (1 - c); };
+
+/**
+ * 一滩血在 age 秒时的演化系数（纯函数，测试直接用）：
+ *   kr 主盘半径系数（1/growScale → 1）、ks 强度系数（墨色 ease-out × 淡出）、sat(s) 第 s 颗卫星的展开度 0..1。
+ */
+export function bloodEvolution(age, cfg = BLOOD) {
+  if (age < 0) return { kr: 0, ks: 0, sat: () => 0 };
+  const g = easeOut(age / cfg.growSeconds);
+  const kr = (1 + (cfg.growScale - 1) * g) / cfg.growScale;
+  let ks = easeOut(age / cfg.inkSeconds);
+  if (Number.isFinite(cfg.fadeAfter) && age > cfg.fadeAfter) ks *= Math.max(0, 1 - (age - cfg.fadeAfter) / cfg.fadeSpan);
+  return { kr, ks, sat: (s) => easeOut((age - (cfg.satDelay + s * cfg.satStagger)) / cfg.satLife) };
+}
 
 /** 空地颜色（f018 岩台） */
 export const GROUND = Object.freeze([157, 145, 160]);
@@ -57,25 +89,42 @@ export class BloodField {
     this.cfg = { ...BLOOD, ...opts };
     this.stamps = [];
     this.rng = mulberry32(opts.seed ?? 0x5eed);
+    this.time = 0; this.base = null; this.live = null;   // 第 58 批时间演化状态
   }
 
   clear() {
     this.d.fill(0);
     this.stamps.length = 0;
+    this.base = null; this.live = null; this.time = 0;
   }
 
-  /** 叠一滩：椭圆主盘（随机偏心/旋转）+ 卫星点；strength=1 为满密度核心。 */
-  splat(cx, cy, r, strength = 1) {
-    const { w, h, d, cfg } = this;
+  /** 按 splat 同样的顺序取一滩的随机量（主盘偏心/旋转 + 卫星点），不落笔 */
+  _shape(cx, cy, r, strength) {
+    const ax = r * (0.82 + this.rng() * 0.4);
+    const ay = r * (0.82 + this.rng() * 0.4);
+    const rot = this.rng() * Math.PI;
+    const sats = [];
+    for (let s = 0; s < this.cfg.satellites; s++) {
+      const ang = this.rng() * Math.PI * 2;
+      const dist = r * (0.75 + this.rng() * 0.55);
+      const rr = r * (0.06 + this.rng() * 0.16);
+      sats.push({ ang, dist, rr });
+    }
+    return { cx, cy, r, strength, ax, ay, ca: Math.cos(rot), sa: Math.sin(rot), sats };
+  }
+
+  /** 把一滩画进 target（min(1,·) 累加）；ev 为 bloodEvolution 结果，缺省 = 终态 */
+  _raster(sh, target, ev = null) {
+    const { w, h, cfg } = this;
     const g = cfg.edgeSoftness;
+    const { cx, cy, ca, sa } = sh;
+    const kr = ev ? ev.kr : 1, strength = ev ? sh.strength * ev.ks : sh.strength;
+    if (strength <= 0) return;
+    const r = sh.r * kr, ax = sh.ax * kr, ay = sh.ay * kr;
     const x0 = Math.max(0, Math.floor(cx - r * 1.25));
     const x1 = Math.min(w - 1, Math.ceil(cx + r * 1.25));
     const y0 = Math.max(0, Math.floor(cy - r * 1.25));
     const y1 = Math.min(h - 1, Math.ceil(cy + r * 1.25));
-    const ax = r * (0.82 + this.rng() * 0.4);
-    const ay = r * (0.82 + this.rng() * 0.4);
-    const rot = this.rng() * Math.PI;
-    const ca = Math.cos(rot), sa = Math.sin(rot);
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const dx = x - cx, dy = y - cy;
@@ -85,16 +134,18 @@ export class BloodField {
         if (t >= 1) continue;
         const a = strength * Math.pow(1 - t, g);
         const i = y * w + x;
-        const nv = d[i] + a;
-        d[i] = nv > 1 ? 1 : nv;
+        const nv = target[i] + a;
+        target[i] = nv > 1 ? 1 : nv;
       }
     }
-    for (let s = 0; s < cfg.satellites; s++) {
-      const ang = this.rng() * Math.PI * 2;
-      const dist = r * (0.75 + this.rng() * 0.55);
-      const rr = r * (0.06 + this.rng() * 0.16);
-      const sx = cx + Math.cos(ang) * dist;
-      const sy = cy + Math.sin(ang) * dist * 0.75;
+    for (let s = 0; s < sh.sats.length; s++) {
+      const e = ev ? ev.sat(s) : 1;
+      if (e <= 0) continue;
+      const { ang, dist } = sh.sats[s];
+      const off = ev ? dist * (0.35 + 0.65 * e) : dist;
+      const rr = ev ? sh.sats[s].rr * e : sh.sats[s].rr;
+      const sx = cx + Math.cos(ang) * off;
+      const sy = cy + Math.sin(ang) * off * 0.75;
       const ss = Math.max(1, Math.ceil(rr));
       for (let y = Math.max(0, sy - ss | 0); y <= Math.min(h - 1, sy + ss); y++) {
         for (let x = Math.max(0, sx - ss | 0); x <= Math.min(w - 1, sx + ss); x++) {
@@ -102,15 +153,62 @@ export class BloodField {
           const t = dx * dx + dy * dy;
           if (t >= 1) continue;
           const i = y * w + x;
-          const nv = d[i] + strength * 0.7 * (1 - t);
-          d[i] = nv > 1 ? 1 : nv;
+          const nv = target[i] + strength * 0.7 * (1 - t);
+          target[i] = nv > 1 ? 1 : nv;
         }
       }
     }
+  }
+
+  _record(cx, cy, r, strength) {
     this.stamps.push({ cx, cy, r, strength });
     // 上限淘汰：血从不淡出，淘汰是"挪掉最老那滩的记录"而不是淡化
-    while (this.stamps.length > cfg.maxStamps) this.stamps.shift();
+    while (this.stamps.length > this.cfg.maxStamps) this.stamps.shift();
+  }
+
+  /** 叠一滩（立即到终态）：椭圆主盘（随机偏心/旋转）+ 卫星点；strength=1 为满密度核心。 */
+  splat(cx, cy, r, strength = 1) {
+    const sh = this._shape(cx, cy, r, strength);
+    this._raster(sh, this.d);
+    if (this.base) this._raster(sh, this.base);
+    this._record(cx, cy, r, strength);
     return this;
+  }
+
+  /**
+   * 第 58 批：在时刻 t（缺省 = 当前时间）落一滩，之后随 advance(dt) 渗开/上色；随机量与 splat 同序，
+   * 所以同种子下"全部 spawn 再放够久"与"全部 splat"逐像素相同。
+   */
+  spawn(cx, cy, r, strength = 1, t = this.time) {
+    if (!this.base) { this.base = this.d.slice(); this.live = []; }
+    const sh = this._shape(cx, cy, r, strength);
+    sh.birth = t;
+    this.live.push(sh);
+    this._record(cx, cy, r, strength);
+    return this;
+  }
+
+  /** 推进 dt 秒并重算密度：已落定的滩在底图里，演化中的按 bloodEvolution 现画。返回演化中的滩数。 */
+  advance(dt = 0) {
+    this.time += dt;
+    if (!this.live) return 0;
+    const { cfg } = this, fades = Number.isFinite(cfg.fadeAfter), keep = [];
+    for (const sh of this.live) {
+      const age = this.time - sh.birth;
+      if (!fades && age >= cfg.settleSeconds) this._raster(sh, this.base);
+      else if (fades && age >= cfg.fadeAfter + cfg.fadeSpan) continue;
+      else keep.push(sh);
+    }
+    this.live = keep;
+    this.d.set(this.base);
+    let active = 0;
+    for (const sh of keep) {
+      const age = this.time - sh.birth;
+      if (age < 0) continue;
+      active++;
+      this._raster(sh, this.d, bloodEvolution(age, cfg));
+    }
+    return active;
   }
 
   at(x, y) {
@@ -175,6 +273,7 @@ export class BloodField {
 /**
  * 一场仗的落点：血集中在岸边到岛心那条路上（高斯散布，Box-Muller），空地几乎没有。
  * opts.cx/cy/spread 为相对坐标（0..1）。
+ * 第 58 批：opts.at = (i) => 秒 时改用 spawn 按时刻落下（随机序列与 splat 相同），否则立即到终态。
  */
 export function scatterFight(field, n, opts = {}) {
   const { w, h } = field;
@@ -188,7 +287,8 @@ export function scatterFight(field, n, opts = {}) {
     const x = cx + g * spread;
     const y = cy + g * spread * 0.55;
     if (x < 0 || y < 0 || x >= w || y >= h) continue;
-    field.splat(x, y, w * (0.012 + field.rng() * 0.022), 0.45 + field.rng() * 0.55);
+    const r = w * (0.012 + field.rng() * 0.022), st = 0.45 + field.rng() * 0.55;
+    if (opts.at) field.spawn(x, y, r, st, opts.at(i)); else field.splat(x, y, r, st);
   }
   return field;
 }
@@ -197,8 +297,10 @@ export function scatterFight(field, n, opts = {}) {
  * 共享 World 接入：在岛的包围盒上建密度场（res 像素/格），从若干岸格沿直线朝岛心各打一场（fights），
  * 每格取格心密度。返回 { field, bounds, cellDensity: Float32Array, fights:[{from,to}] }。
  * 只算裸露地面（建筑顶不染）；纯函数，Worker/Node 都可跑。
+ * 第 58 批：battleSeconds > 0 时不立即铺满，而是把 fights×perFight 滩按序均匀排到 [0, battleSeconds) 落下
+ * （片子 23.3s 打完），field.advance(dt) 推进；cellDensity 仍给终态（与不排时间逐像素相同）。
  */
-export function worldBloodField(world, { res = 4, fights = 3, perFight = 40, seed = 912691 } = {}) {
+export function worldBloodField(world, { res = 4, fights = 3, perFight = 40, seed = 912691, battleSeconds = 0 } = {}) {
   const cells = world.grid.cells;
   const land = cells.filter((c) => top(world, c.id) > 0);
   const cellDensity = new Float32Array(cells.length);
@@ -216,8 +318,14 @@ export function worldBloodField(world, { res = 4, fights = 3, perFight = 40, see
     const from = coast[Math.floor(rng() * coast.length)];
     // 落点沿"岸 → 岛心"直线高斯聚集（scatterFight 的中心取这条路的 40% 处）
     const tx = from.cx + (mx - from.cx) * 0.4, tz = from.cz + (mz - from.cz) * 0.4;
-    scatterFight(field, perFight, { cx: (tx - x0) / (x1 - x0), cy: (tz - z0) / (z1 - z0), spread: 0.06 });
+    const at = battleSeconds > 0 ? ((ff) => (i) => ((ff * perFight + i) / (fights * perFight)) * battleSeconds)(f) : null;
+    scatterFight(field, perFight, { cx: (tx - x0) / (x1 - x0), cy: (tz - z0) / (z1 - z0), spread: 0.06, at });
     out.push({ from: from.id, to: [tx, tz] });
+  }
+  if (battleSeconds > 0) {
+    // 终态 = 同参数立即铺满的那张场（逐像素相同），cellDensity 与 finalField 都取它
+    const fin = worldBloodField(world, { res, fights, perFight, seed });
+    return { field, finalField: fin.field, bounds: { x0, z0, x1, z1 }, cellDensity: fin.cellDensity, fights: out, battleSeconds };
   }
   for (const c of land) {
     if (topIsBuilt(world, c.id)) continue;

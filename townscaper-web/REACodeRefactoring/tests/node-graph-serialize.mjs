@@ -37,7 +37,7 @@ ok(same, '恢复后 90 帧轨迹与原图逐帧一致');
 const lerpNode = json.nodes.find((n) => n.id === 'lerp');
 ok(lerpNode.type === 'lerpTowards' && lerpNode.params.speed === 20, `lerp 参数存了 speed=${lerpNode.params.speed}`);
 const selectNode = json.nodes.find((n) => n.id === 'select');
-ok(selectNode.params.onTrue === -33.8 && selectNode.params.onFalse === -226.9, 'select 的两个分支值都在');
+ok(selectNode.params.onTrue === -33.8 && selectNode.params.onFalse === 226.9, 'select 的两个分支值都在');
 
 // ---------- 3. includeState:false 时不带 state ----------
 const bare = a.graph.serialize({ includeState: false });

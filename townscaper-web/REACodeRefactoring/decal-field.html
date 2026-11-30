@@ -24,9 +24,10 @@ a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 
 <div class="row">
   <figure class="card"><canvas id="cv" width="512" height="384"></canvas><figcaption>8×6 格，每格 64px；贴花存格内相对坐标（格子挪了它跟着走）</figcaption></figure>
   <div class="card" style="max-width:320px"><b>量测（12 帧，软件光栅）</b><table id="au"></table></div>
+  <figure class="card"><canvas id="tile" width="528" height="256"></canvas><figcaption>第 58 批：显示层 16×16 格整图 2×2 平铺。左 = 图边裁掉（重复处一条线），右 = wrap 周期边界（无缝）</figcaption></figure>
 </div>
 <script type="module">
-import { DecalField, audit, boil } from './src/core/decal-field.js';
+import { DecalField, audit, boil, tileSeam } from './src/core/decal-field.js';
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 let field, prev = null, last = -Infinity, lastBoil = 0;
@@ -45,9 +46,23 @@ function tick(now) {
   if (now - last >= 1000 / fps) { last = now; field.jitter = +$('jit').value; field.step(); paint(); $('stats').innerHTML = '帧 <b>' + field.frame + '</b> · 贴花 <b>' + field.decals.length + '</b> · 本帧 boil（变动像素）<b>' + lastBoil.toFixed(2) + '%</b>'; }
   requestAnimationFrame(tick);
 }
+function tilePreview() {
+  const tf = new DecalField({ cols: 16, rows: 16, tilePx: 16, stampSize: 24, scale: 0.55, maxDecals: 900, jitter: +$('jit').value });
+  for (let i = 0; i < 100; i++) tf.step();
+  const tc = $('tile').getContext('2d'), off = document.createElement('canvas');
+  off.width = tf.w; off.height = tf.h;
+  const res = [false, true].map((wrap, k) => {
+    const b = tf.renderToBuffer({ pad: 2, wrap });
+    off.getContext('2d').putImageData(new ImageData(b.data, b.width, b.height), 0, 0);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) tc.drawImage(off, k * 272 + i * 128, j * 128, 128, 128);
+    return tileSeam(b).ratio;
+  });
+  return res;
+}
 function measure() {
   const a = audit({ frames: 12, jitter: +$('jit').value, backend: 'buffer' });
-  $('au').innerHTML = [['boil 平均变动', a.boilMovedPct.toFixed(2) + '%'], ['接缝梯度比 pad=0', a.seamRaw.ratio.toFixed(2)], ['接缝梯度比 pad=2', a.seamPadded.ratio.toFixed(2)], ['覆盖', a.coverPct.toFixed(1) + '%'], ['贴花数', a.decals]].map((r) => '<tr><th style="text-align:left">' + r[0] + '</th><td>' + r[1] + '</td></tr>').join('');
+  const ts = tilePreview();
+  $('au').innerHTML = [['整图平铺接缝比 不取模', ts[0].toFixed(2)], ['整图平铺接缝比 wrap', ts[1].toFixed(2)], ['boil 平均变动', a.boilMovedPct.toFixed(2) + '%'], ['接缝梯度比 pad=0', a.seamRaw.ratio.toFixed(2)], ['接缝梯度比 pad=2', a.seamPadded.ratio.toFixed(2)], ['覆盖', a.coverPct.toFixed(1) + '%'], ['贴花数', a.decals]].map((r) => '<tr><th style="text-align:left">' + r[0] + '</th><td>' + r[1] + '</td></tr>').join('');
 }
 for (const id of ['fps', 'jit', 'edge']) $(id).addEventListener('input', () => { $(id + 'Out').textContent = $(id).value; });
 $('edge').addEventListener('change', make); $('jit').addEventListener('change', measure);

@@ -17,7 +17,7 @@ const path = require('path');
 
   const report = {}, problems = [];
   try {
-    await p.goto('http://localhost:8769/node-graph.html', { waitUntil: 'load' });
+    await p.goto('http://localhost:' + (process.env.PORT || 8769) + '/node-graph.html', { waitUntil: 'load' });
     await p.waitForFunction(() => window.nodeGraph && window.nodeGraph.ready, null, { timeout: 15000 });
     await p.waitForTimeout(300);
 
@@ -58,7 +58,7 @@ const path = require('path');
     if (Math.abs(after.y - before.y) > 0.5) problems.push(`载入后位置跳变：${before.y} → ${after.y}`);
 
     // 5. 载入后新 speed 真的生效（1 帧 dt=0.1 最多走 0.4，旧 speed 20 会走 2）
-    await p.evaluate(() => window.nodeGraph.set(false));   // 目标 -226.9
+    await p.evaluate(() => window.nodeGraph.set(false));   // 目标 226.9（第 58 批更正为正值）
     const y0 = (await p.evaluate(() => window.nodeGraph.position())).y;
     await p.evaluate(() => window.nodeGraph.tick(0.1));
     const y1 = (await p.evaluate(() => window.nodeGraph.position())).y;

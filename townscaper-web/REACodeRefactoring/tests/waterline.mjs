@@ -37,9 +37,9 @@ function checkCapability(id, layer3d, source) {
 }
 
 /** 工厂：建 → refresh → count>0 → update → dispose 后场景清空；宿主可以是没有 rock/top() 的旧 World 副本 */
-function checkLayer(name, { legacy = false, minCount = 1, ticks = [0.016] } = {}) {
+function checkLayer(name, { legacy = false, minCount = 1, ticks = [0.016], host: extra = {} } = {}) {
   const w = legacy ? { grid: world.grid, solid: world.solid, get cells() { return world.grid.cells; }, version: 1 } : world;
-  const scene = new THREE.Scene(), host = { scene, world: w, levelHeight: 0.5, uTime: { value: 0 }, uNight: { value: 0 }, chimneys: () => [] };
+  const scene = new THREE.Scene(), host = { scene, world: w, levelHeight: 0.5, uTime: { value: 0 }, uNight: { value: 0 }, chimneys: () => [], ...extra };
   const layer = createLayer(name, host); layer.refresh(w);
   for (const dt of ticks) layer.update(dt);
   assert.ok(layer.count >= minCount, name + ' count=' + layer.count);
@@ -89,9 +89,73 @@ const mid = [(f0[0] + f0[3]) / 2, (f0[2] + f0[5]) / 2], r0 = d.rings[0][0];
 const outward = (mid[0] - r0[0]) * nm[0][0] + (mid[1] - r0[1]) * nm[0][1];
 assert.ok(outward > 1.5 * p && outward < 3.5 * p, '白沫外扩 ~2px：' + (outward / p).toFixed(2));
 
+// ⑥ 第 58 批：白沫核真正屏幕定宽。同一相机方向、距离 ×0.5/×1/×2：
+//   补前世界宽 0.05 投到屏幕粗细跟着变；补后（screen 带，着色器同式 screenBandVertex）始终 foamCore=2px
+const W = 1280, H = 720, dpr = 1;
+const widths = (cam, proj) => {
+  cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const vp = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  const segs = new Map();
+  for (let r = 0; r < d.rings.length; r++) {
+    const n = d.rings[r].length, A = [], B = [];
+    for (let i = 0; i < n; i++) { A.push(proj(r, i * 2, vp)); B.push(proj(r, i * 2 + 1, vp)); }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, a = A[i], a2 = A[j], b = B[i], b2 = B[j];
+      if (!a || !a2 || !b || !b2 || [a, a2, b, b2].some((q) => q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H)) continue;
+      const tx = a2[0] - a[0], ty = a2[1] - a[1], l = Math.hypot(tx, ty);
+      // 平均宽 = 带子屏幕面积 / 中线屏幕长
+      const q = [a, a2, b2, b];
+      segs.set(r + ':' + i, {
+        per: l >= 4 ? Math.abs((b[0] - a[0]) * ty - (b[1] - a[1]) * tx) / l : null,
+        area: Math.abs(q.reduce((s2, p0, k) => { const p1 = q[(k + 1) % 4]; return s2 + p0[0] * p1[1] - p1[0] * p0[1]; }, 0)) / 2,
+        len: Math.hypot((a2[0] + b2[0] - a[0] - b[0]) / 2, (a2[1] + b2[1] - a[1] - b[1]) / 2),
+      });
+    }
+  }
+  return segs;
+};
+/** 只统计三档缩放下都在画面内的同一批岸线段 */
+const summarize = (maps) => {
+  const keys = [...maps[0].keys()].filter((key) => maps.every((m) => m.has(key)));
+  return maps.map((m) => {
+    let area = 0, len = 0; const per = [];
+    for (const key of keys) { const g = m.get(key); area += g.area; len += g.len; if (g.per !== null) per.push(g.per); }
+    return { per: per.sort((x, y) => x - y), mean: area / len, n: keys.length };
+  });
+};
+const clipOK = (vp, x, y, z) => vp[3] * x + vp[7] * y + vp[11] * z + vp[15] > 0.5;
+const projScreen = (r, v, vp) => { const P = d.screen.foam[r].positions; return clipOK(vp, P[v * 3], P[v * 3 + 1], P[v * 3 + 2]) ? WL.screenBandVertex(d.screen.foam[r], v, vp, W, H, dpr) : null; };
+const projWorld = (r, v, vp) => {
+  const P = d.foam[r].positions, x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
+  if (!clipOK(vp, x, y, z)) return null;
+  const c = new THREE.Vector4(x, y, z, 1).applyMatrix4(new THREE.Matrix4().fromArray(vp));
+  return [W / 2 + c.x / c.w * W / 2, H / 2 - c.y / c.w * H / 2];
+};
+const zooms = [0.5, 1, 2], cams = zooms.map((k) => {
+  const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 900);
+  cam.position.set(Math.cos(0.7) * 44 * k, 28 * k, Math.sin(0.7) * 44 * k); cam.lookAt(0, 0.8, 0);
+  return cam;
+});
+const SW = summarize(cams.map((c) => widths(c, projScreen))), WW = summarize(cams.map((c) => widths(c, projWorld)));
+const wl = { screen: SW.map((x) => +x.mean.toFixed(2)), world: WW.map((x) => +x.mean.toFixed(2)), segs: SW[0].n };
+zooms.forEach((k, z) => {
+  const sw = SW[z];
+  assert.ok(sw.n > 40 && sw.per.length > 40, '三档缩放都在画面里的岸线段够多：' + sw.n);
+  // 斜接在屏幕上转角 >126° 的尖刺处夹到 0.45（防长刺），其余逐段恰为 2px
+  const exact = sw.per.filter((x) => Math.abs(x - M.foamCore) < 0.02).length / sw.per.length;
+  assert.ok(exact > 0.9 && sw.per[0] > 1.5, `×${k} 白沫核逐段屏幕宽 2px：${(exact * 100).toFixed(1)}%，最小 ${sw.per[0].toFixed(2)}`);
+  assert.ok(Math.abs(sw.mean - M.foamCore) < 0.15, `×${k} 白沫核平均屏幕宽 ${sw.mean.toFixed(3)}px`);
+});
+assert.ok(wl.world[0] / wl.world[2] > 3, '补前世界宽近似随缩放变化（量测口径有效）：' + wl.world.join('/'));
+// 暗缝墙顶边带 upPx、底边 0；屏幕带内外两圈 offPx = foamOffset ∓ foamCore/2
+assert.ok(d.screen.seam.every((b) => b.upPx.every((u, i) => (i % 2 ? Math.abs(u - (M.seamWidth[0] + M.seamWidth[1]) / 2) < 1e-9 : u === 0))));
+assert.ok(d.screen.foam.every((b) => b.offPx.every((o, i) => o === (i % 2 ? M.foamOffset + M.foamCore / 2 : M.foamOffset - M.foamCore / 2))));
+
 const m = checkCapability('water.waterline', 'waterline', '1666429884208381953');
 assert.equal(m.count, d.rings.length);
 const L1 = checkLayer('waterline');
 assert.equal(L1.count, d.rings.length);
 checkLayer('waterline', { legacy: true });
-console.log(JSON.stringify({ ok: true, rings: d.rings.length, flecks: d.flecks.length, shadow: d.shadow.length, objects: L1.objs }));
+const Lw = checkLayer('waterline', { host: { waterlineScreen: false } });
+assert.equal(Lw.count, d.rings.length, 'waterlineScreen:false 退回补前世界宽（兼容）');
+console.log(JSON.stringify({ ok: true, foamPxMean: wl, rings: d.rings.length, flecks: d.flecks.length, shadow: d.shadow.length, objects: L1.objs }));

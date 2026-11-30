@@ -1,6 +1,6 @@
 // 逐格贴花 boil（decal-field.js）纯算法测试。来源：1427721874490933250（每帧微抖贴花 = claymation 手感；格边不 pad 会看到接缝）。
 import assert from 'node:assert/strict';
-import { DecalField, stampMask, boil, seamStep, coverPct, audit, hexRgb, mulberry32 } from '../src/core/decal-field.js';
+import { DecalField, stampMask, boil, seamStep, tileSeam, coverPct, audit, hexRgb, mulberry32 } from '../src/core/decal-field.js';
 
 assert.deepEqual(hexRgb('#d8d27a'), [216, 210, 122]);
 const r1 = mulberry32(5), r2 = mulberry32(5);
@@ -52,4 +52,22 @@ assert.ok(au.coverPct > 10 && au.coverPct < 90, `覆盖 ${au.coverPct.toFixed(1)
 const still = audit({ frames: 12, jitter: 0 });
 assert.ok(still.boilMovedPct < au.boilMovedPct, `无抖动 boil ${still.boilMovedPct.toFixed(2)}% < 有抖动 ${au.boilMovedPct.toFixed(2)}%`);
 assert.ok(seamStep(A, { tilePx: 32, cols: 4 }).ratio > 0);
+// 第 58 批：显示层 16×16 格整图 RepeatWrapping 重复——不取模时图边贴花被裁，重复处出一条线；
+// wrap=true 周期边界后，平铺边界两侧像素差与内部相邻像素差同级（1427721874490933250 "padding for the seams"）
+const tiled = [];
+for (const seed of [1427721, 7, 99]) {
+  const tf = new DecalField({ cols: 16, rows: 16, tilePx: 16, stampSize: 24, scale: 0.55, maxDecals: 900, seed });
+  for (let i = 0; i < 100; i++) tf.step();
+  const raw = tileSeam(tf.renderToBuffer({ pad: 2 })), wr = tileSeam(tf.renderToBuffer({ pad: 2, wrap: true }));
+  assert.ok(raw.ratio > 4, `不取模：重复处差/内部差 ${raw.ratio.toFixed(2)} 明显可见`);
+  assert.ok(wr.ratio < 1.5, `周期平铺：重复处差/内部差 ${wr.ratio.toFixed(2)} 与内部同级`);
+  assert.ok(Math.abs(wr.innerDiff - raw.innerDiff) / raw.innerDiff < 0.15, '内部纹理统计不变');
+  tiled.push(`${raw.ratio.toFixed(1)}→${wr.ratio.toFixed(2)}`);
+}
+// wrap 不改默认路径：缺省调用与显式 wrap:false 逐像素一致
+{
+  const tf = new DecalField({ cols: 4, rows: 4, tilePx: 16, seed: 3 }); for (let i = 0; i < 5; i++) tf.step();
+  assert.deepEqual(tf.renderToBuffer({ pad: 2 }).data, tf.renderToBuffer({ pad: 2, wrap: false }).data);
+}
+console.log(`✓ decal-field：平铺接缝 ${tiled.join(' / ')}；`);
 console.log(`✓ decal-field：笔刷软硬 / 上限淘汰 / 确定性 / 格内裁剪 / boil ${au.boilMovedPct.toFixed(1)}% / 接缝 ${au.seamRaw.ratio.toFixed(1)}→${au.seamPadded.ratio.toFixed(1)}`);

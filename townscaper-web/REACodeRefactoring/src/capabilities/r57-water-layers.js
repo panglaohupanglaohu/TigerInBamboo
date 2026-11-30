@@ -74,6 +74,58 @@ function pxLineSet(positions, color, offs, { opacity = 1, additive = false, rend
 }
 const addAll = (group, objs) => { for (const o of objs) if (o) group.add(o); };
 
+/* 第 58 批（approxa）：硬水线真正屏幕定宽（1666429884208381953：相机在推、白沫核始终 2px）。
+ * 顶点里存岸线基点 + 前后邻点 + 水法线 + 像素偏移，着色器投到屏幕后按斜接法线平移 aOff 像素；
+ * 竖墙（暗缝）按"世界 +y 一单位 = 屏幕几像素"抬 aUp 像素。uRes/uPx 每次绘制前从 renderer 取（onBeforeRender），
+ * 与 src/water/waterline.js 的 screenBandVertex 同一算式。 */
+const SCREEN_VS = `
+attribute vec3 aPrev; attribute vec3 aNext; attribute vec2 aNrm; attribute float aOff; attribute float aUp;
+uniform vec2 uRes; uniform float uPx;
+vec2 toS(vec4 c){ return c.xy / c.w * 0.5 * uRes; }
+vec2 nz(vec2 v, vec2 f){ float l = length(v); return l > 1e-5 ? v / l : f; }
+void main(){
+  mat4 M = projectionMatrix * modelViewMatrix;
+  vec4 c = M * vec4(position, 1.0);
+  vec2 s = toS(c);
+  if (aUp > 0.0) {
+    float k = length(toS(M * vec4(position + vec3(0.0, 1.0, 0.0), 1.0)) - s);
+    gl_Position = M * vec4(position + vec3(0.0, aUp * uPx / max(k, 1e-4), 0.0), 1.0);
+    return;
+  }
+  if (aOff == 0.0 && aUp == 0.0 && aNrm == vec2(0.0)) { gl_Position = c; return; }
+  vec2 sp = toS(M * vec4(aPrev, 1.0)), sn = toS(M * vec4(aNext, 1.0));
+  vec2 t2r = nz(sn - s, vec2(1.0, 0.0)), t1 = nz(s - sp, t2r), t2 = nz(sn - s, t1);
+  vec2 n1 = vec2(-t1.y, t1.x), n2 = vec2(-t2.y, t2.x);
+  vec2 m = nz(n1 + n2, n1);
+  float sc = 1.0 / max(0.45, dot(m, n1));
+  vec2 sw = toS(M * vec4(position + vec3(aNrm.x, 0.0, aNrm.y) * 0.01, 1.0)) - s;
+  if (dot(sw, m) < 0.0) m = -m;
+  s += m * (aOff * uPx * sc);
+  gl_Position = vec4(s / (0.5 * uRes) * c.w, c.z, c.w);
+}`;
+const _bufSize = new THREE.Vector2();
+/** 屏幕定宽带/墙网格（数据来自 waterline.js 的 ringScreenBand / ringScreenWall）。 */
+function screenMesh(arr, color, { opacity = 1, renderOrder = 2 } = {}) {
+  if (!arr || !arr.indices.length) return null;
+  const n = arr.positions.length / 3, geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(arr.positions, 3));
+  geo.setAttribute('aPrev', new THREE.Float32BufferAttribute(arr.prev || arr.positions, 3));
+  geo.setAttribute('aNext', new THREE.Float32BufferAttribute(arr.next || arr.positions, 3));
+  geo.setAttribute('aNrm', new THREE.Float32BufferAttribute(arr.normal || new Float32Array(n * 2), 2));
+  geo.setAttribute('aOff', new THREE.Float32BufferAttribute(arr.offPx || new Float32Array(n), 1));
+  geo.setAttribute('aUp', new THREE.Float32BufferAttribute(arr.upPx || new Float32Array(n), 1));
+  geo.setIndex(new THREE.BufferAttribute(arr.indices, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: rgb(color) }, uA: { value: opacity }, uRes: { value: new THREE.Vector2(1280, 720) }, uPx: { value: 1 } },
+    vertexShader: SCREEN_VS,
+    fragmentShader: 'uniform vec3 uColor; uniform float uA; void main(){ gl_FragColor = vec4(uColor, uA); }',
+    transparent: opacity < 1, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = renderOrder; m.frustumCulled = false;
+  m.onBeforeRender = (renderer) => { renderer.getDrawingBufferSize(_bufSize); mat.uniforms.uRes.value.copy(_bufSize); mat.uniforms.uPx.value = renderer.getPixelRatio(); };
+  return m;
+}
+
 export const FACTORIES = {
   /** 小瀑布：每挂 ribbon / notch / fan 三张网格 + 一条暗缝线 */
   cascades(host) {
@@ -154,8 +206,16 @@ export const FACTORIES = {
           ring.forEach(([x, z], i) => positions.set([x, 0.012, z], i * 3));
           addAll(L.group, [flatMesh({ positions, indices: new Uint32Array(tris.flat()) }, WL.shadow, { opacity: 0.45, renderOrder: 1 })]);
         }
+        // 第 58 批：默认屏幕定宽（host.waterlineScreen === false 退回补前的世界宽近似，只作对照）
+        const screen = host.waterlineScreen !== false;
+        if (screen) {
+          const name = (o, n) => { if (o) o.name = n; return o; };
+          for (const b of d.screen.seam) addAll(L.group, [name(screenMesh(b, WL.seam, { renderOrder: 2 }), 'seam')]);
+          for (const b of d.screen.foamAA) addAll(L.group, [name(screenMesh(b, WL.foam, { opacity: 0.55, renderOrder: 3 }), 'foamAA')]);
+          for (const b of d.screen.foam) addAll(L.group, [name(screenMesh(b, WL.foam, { renderOrder: 4 }), 'foam')]);
+        }
         const seamH = ((WL.seamWidth[0] + WL.seamWidth[1]) / 2) * p;
-        for (const ring of d.rings) {
+        if (!screen) for (const ring of d.rings) {
           const r = offsetRing(ring, 0.004), n = r.length, positions = new Float32Array(n * 6), idx = [];
           for (let i = 0; i < n; i++) {
             positions.set([r[i][0], 0, r[i][1], r[i][0], y + seamH, r[i][1]], i * 6);
@@ -163,8 +223,8 @@ export const FACTORIES = {
           }
           addAll(L.group, [flatMesh({ positions, indices: new Uint32Array(idx) }, WL.seam, { renderOrder: 2 })]);
         }
-        for (const b of d.foamAA) addAll(L.group, [flatMesh(b, WL.foam, { opacity: 0.55, renderOrder: 3 })]);
-        for (const b of d.foam) addAll(L.group, [flatMesh(b, WL.foam, { renderOrder: 4 })]);
+        if (!screen) for (const b of d.foamAA) addAll(L.group, [flatMesh(b, WL.foam, { opacity: 0.55, renderOrder: 3 })]);
+        if (!screen) for (const b of d.foam) { const o = flatMesh(b, WL.foam, { renderOrder: 4 }); if (o) o.name = 'foam'; addAll(L.group, [o]); }
         if (d.flecks.length) {
           const positions = new Float32Array(d.flecks.length * 12), idx = [];
           d.flecks.forEach((f, k) => {

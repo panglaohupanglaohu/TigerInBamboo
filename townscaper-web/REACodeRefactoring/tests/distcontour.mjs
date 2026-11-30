@@ -83,9 +83,50 @@ assert.ok(ys.size >= 2 && [...ys].every((y) => y >= 1), '线贴在各层顶面�
 const { raster } = a; let land = 0; for (const v of raster.occ) if (!v) land++;
 assert.ok(land > 0);
 
+// ⑦ 第 58 批：世界边界不出线（原版 distcontourlab 的源只有岛，画幅边不是源也不画线）
+const { distanceField } = await import('../src/core/distance-isolines.js');
+const segAudit = (wd, c, src) => {
+  const ref = DC.worldRaster(wd, { res: 2, source: src });
+  // 只以世界内的源量的精确 EDT：线若是"距世界边界 k 格"长出来的，它的级数与这里的距离对不上
+  const T = distanceField(Array.from(ref.occ, (v) => !v), { w: ref.w, h: ref.h, frame: false }).dist;
+  let total = 0, wrong = 0, outside = 0;
+  for (const L of c.lines) for (const sg of L.segs) {
+    const l = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]) / 2; total += l;
+    const mx = (sg[0] + sg[2]) / 2, my = (sg[1] + sg[3]) / 2;
+    // 端点落在两栅格点之间的边上：夹住它的栅格点都得在世界内
+    const inWorld = (x, y) => [Math.floor(x), Math.ceil(x)].every((gx) => [Math.floor(y), Math.ceil(y)].every((gy) => ref.valid[gy * ref.w + gx]));
+    if (!inWorld(sg[0], sg[1]) || !inWorld(sg[2], sg[3])) { outside += l; continue; }
+    const d = DC.sampleField(T, ref.w, ref.h, mx, my) / 2, lv = L.level / 2;
+    if (!(Math.abs(d - lv) <= 0.1 * lv + 0.75)) wrong += l;
+  }
+  return { total: +total.toFixed(1), wrong: +wrong.toFixed(1), outside: +outside.toFixed(1) };
+};
+const mini = () => new World(decorateCells(buildQuadGrid({ radius: 12, hexSize: 1 })));
+// 满岛 + 中央小湖：陆地处处碰到世界边缘
+const lake = mini();
+for (const c of lake.grid.cells) if (Math.hypot(c.cx, c.cz) >= 3) lake.fillColumn ? lake.fillColumn(c, 1) : lake.setSolid(c, 1, true, { rock: true });
+const lakeOld = segAudit(lake, DC.worldContours(lake, { res: 2, boundary: 'source' }), 'shore');
+const lakeNew = segAudit(lake, DC.worldContours(lake, { res: 2 }), 'shore');
+assert.ok(lakeOld.wrong > 0.4 * lakeOld.total, '补前：一大半线是平行世界边界的假线 ' + JSON.stringify(lakeOld));
+assert.ok(lakeNew.total > 100 && lakeNew.wrong === 0 && lakeNew.outside === 0, '补后：只剩湖的同心圈 ' + JSON.stringify(lakeNew));
+// 满岩 + 靠边一栋楼（source=built）：补前距离一路扩到世界外的 pad 区、在那里画线
+const built = mini();
+for (const c of built.grid.cells) built.setSolid(c, 1, true, { rock: true });
+const edge = built.grid.cells.reduce((a, c) => (c.cx > a.cx ? c : a));
+built.setSolid(edge, 2, true);
+const bOld = segAudit(built, DC.worldContours(built, { res: 2, source: 'built', boundary: 'source' }), 'built');
+const bNew = segAudit(built, DC.worldContours(built, { res: 2, source: 'built' }), 'built');
+assert.ok(bOld.outside > 1, '补前：世界外也有线 ' + JSON.stringify(bOld));
+assert.ok(bNew.total > 10 && bNew.outside === 0 && bNew.wrong === 0, '补后：世界外没线 ' + JSON.stringify(bNew));
+// 内部不变：海岛不碰世界边界的世界，新旧逐段相同
+for (const [r, sd] of [[28, 3], [20, 3], [24, 7]]) {
+  const wd = new World(decorateCells(buildQuadGrid({ radius: r, hexSize: 1 }))); generateTerrain(wd, { seed: sd });
+  assert.deepEqual(Array.from(DC.worldContours(wd).segments), Array.from(DC.worldContours(wd, { boundary: 'source' }).segments), `内部线不变 ${r}/${sd}`);
+}
+
 const m = checkCapability('grid.distcontour', 'distcontour', '902103473365417984');
 assert.ok(m.targets[0].cells.length > 100);
 const L1 = checkLayer('distcontour');
 assert.equal(L1.count, a.lines.length);
 checkLayer('distcontour', { legacy: true });
-console.log(JSON.stringify({ ok: true, levels: a.levels, segs: a.segments.length / 6, length: +a.length.toFixed(1) }));
+console.log(JSON.stringify({ ok: true, levels: a.levels, segs: a.segments.length / 6, length: +a.length.toFixed(1), lake: { before: lakeOld, after: lakeNew }, built: { before: bOld, after: bNew } }));

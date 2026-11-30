@@ -190,8 +190,9 @@ export function dropShadowRing(ring, dx, dy, squash = 1) {
 /* ── 重构补充：R 世界里的硬水线 ─────────────────────────────────────────────
  * 环来自 core/shore-loops.traceShoreLoops（陆在左、法线指水），与 ringNormals 的 [dy,-dx] 同口径，
  * 所以 offsetRing(ring, +d) 在世界 xz 上同样是往水里扩。
- * 片子里线宽是"屏幕定宽 2px"；3D 里没有屏幕像素，这里用 pxToWorld 把 2px 换成世界宽度
- * （默认 0.025：R 的默认相机下一格约 40–80px，2px ≈ 0.025–0.05 格）。
+ * 片子里线宽是"屏幕定宽 2px"。waterlineForWorld 的 seam/foam/foamAA 仍是旧的世界宽近似（pxToWorld 把 2px 换成
+ * 世界宽度，默认 0.025）留作兼容/对照；显示层改用结果里的 screen（第 58 批，见文件尾：着色器里按像素偏移）。
+ * 碎沫与岛影仍按世界单位（碎沫是散在水里的点状物，离岸距离跟着相机缩放才对得上岸形）。
  * 结论① 浅水带 0px —— 本层不画任何离岸渐变，水面颜色交给场景水体本身。
  */
 import { shoreRings } from './coast-edges.js';
@@ -266,5 +267,79 @@ export function waterlineForWorld(world, { pxToWorld = 0.025, y = 0.02, seed = 7
   const areas = rings.map(area);
   const big = areas.reduce((m, a) => (Math.abs(a) > Math.abs(m) ? a : m), 0);
   const sh = shadow ? rings.filter((_, i) => Math.sign(areas[i]) === Math.sign(big)).map((r) => dropShadowRing(r, shadow[0], shadow[1], 1)) : [];
-  return { rings, seam, foam, foamAA, flecks: fl, shadow: sh, pxToWorld: p };
+  return { rings, seam, foam, foamAA, flecks: fl, shadow: sh, pxToWorld: p, screen: screenBandsForRings(rings, { y }) };
+}
+
+/* ── 第 58 批（approxa）：真正的屏幕定宽 ─────────────────────────────────────────
+ * 补前：上面 waterlineForWorld 把 2px 按 pxToWorld=0.025 折成世界宽 0.05 → 相机一推一拉线就粗细跟着变
+ *   （浏览器读数 tests/waterline-browser.cjs：r57-water-preview 默认相机 ×0.5/×1/×2 距离，白沫核 1.59/1.00/0.47px）。
+ * 片中（1666429884208381953）相机在推、白沫核始终 2px、外扩始终 2px、暗缝 1–3px。
+ * 补后：带子的顶点只存"岸线上的基点 + 前后邻点 + 水法线 + 像素偏移 offPx"，真正的偏移在顶点着色器里
+ *   做：基点和前后邻点各投到屏幕，取屏幕切线的斜接法线（朝水那侧由世界水法线的投影定），按 offPx 像素
+ *   平移 —— 任何缩放下核宽都是 foamCore 像素。暗缝是贴岸竖墙：着色器按"世界 +y 一单位投到屏幕几像素"
+ *   把墙抬到 upPx 像素高。screenBandVertex 是同一算式的 JS 版（测试与 lab 读数用）。
+ *   补后同一读数 2.03/2.02/2.00px；斜接在屏幕上转角 >126° 的尖刺处夹到 0.45 倍防长刺（逐段 >90% 恰 2px）。
+ */
+
+/** 屏幕定宽带的顶点数据：每个岸线点出两个顶点（offPx 为 px0 / px1，向水为正）。 */
+export function ringScreenBand(ring, px0, px1, y) {
+  const n = ring.length, nm = ringNormals(ring);
+  const positions = new Float32Array(n * 6), prev = new Float32Array(n * 6), next = new Float32Array(n * 6);
+  const normal = new Float32Array(n * 4), offPx = new Float32Array(n * 2), indices = [];
+  for (let i = 0; i < n; i++) {
+    const p = ring[i], a = ring[(i - 1 + n) % n], b = ring[(i + 1) % n];
+    for (let s = 0; s < 2; s++) {
+      const v = i * 2 + s;
+      positions.set([p[0], y, p[1]], v * 3); prev.set([a[0], y, a[1]], v * 3); next.set([b[0], y, b[1]], v * 3);
+      normal.set(nm[i], v * 2); offPx[v] = s ? px1 : px0;
+    }
+    const j = (i + 1) % n;
+    indices.push(i * 2, j * 2, j * 2 + 1, i * 2, j * 2 + 1, i * 2 + 1);
+  }
+  return { positions, prev, next, normal, offPx, indices: new Uint32Array(indices) };
+}
+
+/** 贴岸竖墙（暗缝）：底边 y0、顶边 y1 再往上抬 upPx 像素（着色器里按屏幕竖向像素折算）。 */
+export function ringScreenWall(ring, { out = 0.004, y0 = 0, y1 = 0.02, upPx = 2 } = {}) {
+  const r = offsetRing(ring, out), n = r.length, positions = new Float32Array(n * 6), up = new Float32Array(n * 2), indices = [];
+  for (let i = 0; i < n; i++) {
+    positions.set([r[i][0], y0, r[i][1], r[i][0], y1, r[i][1]], i * 6);
+    up[i * 2 + 1] = upPx;
+    const j = (i + 1) % n; indices.push(i * 2, j * 2, j * 2 + 1, i * 2, j * 2 + 1, i * 2 + 1);
+  }
+  return { positions, upPx: up, indices: new Uint32Array(indices) };
+}
+
+/** 全部岸线环的屏幕定宽带：暗缝墙 / 白沫 AA（含两侧 1px）/ 白沫核（外扩 foamOffset、宽 foamCore） */
+export function screenBandsForRings(rings, { y = 0.02 } = {}) {
+  const M = MEASURED, off = M.foamOffset, fw = M.foamCore, aa = M.foamAA;
+  const sw = (M.seamWidth[0] + M.seamWidth[1]) / 2;
+  return {
+    seam: rings.map((r) => ringScreenWall(r, { y1: y, upPx: sw })),
+    foamAA: rings.map((r) => ringScreenBand(r, off - fw / 2 - aa, off + fw / 2 + aa, y + 0.001)),
+    foam: rings.map((r) => ringScreenBand(r, off - fw / 2, off + fw / 2, y + 0.002)),
+  };
+}
+
+/**
+ * 顶点着色器的 JS 版：带上第 v 个顶点投到屏幕后的像素坐标 [sx, sy]（y 向下）。
+ * viewProj = 列主序 16 元（THREE 的 camera.projectionMatrix × matrixWorldInverse 的 elements），W×H 绘制缓冲像素，
+ * dpr 像素比（offPx 是 CSS 像素，乘 dpr 换成缓冲像素，与着色器的 uPx 同口径）。
+ */
+export function screenBandVertex(band, v, viewProj, W, H, dpr = 1) {
+  const m = viewProj;
+  const clip = (x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[3] * x + m[7] * y + m[11] * z + m[15]];
+  const toS = (c) => [c[0] / c[2] * 0.5 * W, c[1] / c[2] * 0.5 * H];
+  const P = band.positions, A = band.prev, B = band.next, i = v * 3;
+  const c = clip(P[i], P[i + 1], P[i + 2]), s = toS(c), sp = toS(clip(A[i], A[i + 1], A[i + 2])), sn = toS(clip(B[i], B[i + 1], B[i + 2]));
+  const nz = (x, y, fx, fy) => { const l = Math.hypot(x, y); return l > 1e-5 ? [x / l, y / l] : [fx, fy]; };
+  const t2r = nz(sn[0] - s[0], sn[1] - s[1], 1, 0), t1 = nz(s[0] - sp[0], s[1] - sp[1], t2r[0], t2r[1]), t2 = nz(sn[0] - s[0], sn[1] - s[1], t1[0], t1[1]);
+  const n1 = [-t1[1], t1[0]], n2 = [-t2[1], t2[0]];
+  let mm = nz(n1[0] + n2[0], n1[1] + n2[1], n1[0], n1[1]);
+  const sc = 1 / Math.max(0.45, mm[0] * n1[0] + mm[1] * n1[1]);
+  const nx = band.normal[v * 2], nzw = band.normal[v * 2 + 1];
+  const sw = toS(clip(P[i] + nx * 0.01, P[i + 1], P[i + 2] + nzw * 0.01));
+  if ((sw[0] - s[0]) * mm[0] + (sw[1] - s[1]) * mm[1] < 0) mm = [-mm[0], -mm[1]];
+  const o = band.offPx[v] * dpr * sc;
+  return [W / 2 + s[0] + mm[0] * o, H / 2 - (s[1] + mm[1] * o)];
 }

@@ -93,27 +93,33 @@ assert.throws(() => wrong.link('a:out', 'b:nope'), /no input/);
 assert.throws(() => wrong.add('a', constant(1)), /duplicate/);
 assert.throws(() => wrong.link('zzz:out', 'b:in'), /missing node/);
 
-// 6. 完整链：按一下按钮，位置从 -226.9 滑到 -33.8，速度 20/s，约 9.7s 到位
+// 6. 完整链：按一下按钮，位置从 226.9 滑到 -33.8，速度 20/s，13.035s 到位
+// 第 58 批：1724449858369568780 Inspector 原文 On False = 226.9（正值，REACode/src/bindchain.js 同），缺省必须是 +226.9
 const chain = buildToggleChain();
-assert.equal(chain.position.y, -226.9, '初始在下面');
+assert.equal(chain.position.y, 226.9, '初始在上面（OnFalse = +226.9，不是 −226.9）');
+assert.equal(chain.graph.get('select'), 226.9);
 assert.equal(chain.position.x, -5);
-// 9.655s 走 (226.9-33.8)=193.1 / 20 = 9.655s
+// 13.035s 走 (226.9+33.8)=260.7 / 20 = 13.035s
 for (let i = 0; i < 8; i++) chain.graph.tick(1);
 chain.toggle();
 assert.equal(chain.graph.get('select'), -33.8, '按下之后 select 立刻切到真分支');
 for (let i = 0; i < 8; i++) chain.graph.tick(1);
-assert.ok(Math.abs(chain.position.y - (-226.9 + 20 * 8)) < 1e-9, `8 秒 × speed 20 应该走 160，实际 ${chain.position.y}`);
+assert.ok(Math.abs(chain.position.y - (226.9 - 20 * 8)) < 1e-9, `8 秒 × speed 20 应该走 160，实际 ${chain.position.y}`);
 assert.equal(chain.settled, false, '8 秒还没到位');
-chain.graph.tick(2);
+chain.graph.tick(5);
+assert.equal(chain.settled, false, '13 秒还差 0.035s（行程 260.7 不是 193.1）');
+chain.graph.tick(0.1);
 assert.equal(chain.position.y, -33.8, '到位后精确停在目标上');
 assert.equal(chain.settled, true);
 assert.equal(chain.position.x, -5, 'X 全程不变（截图里 In0 一直是 -5）');
 // 再按一下回下面
 chain.toggle();
-assert.equal(chain.graph.get('select'), -226.9);
+assert.equal(chain.graph.get('select'), 226.9);
 chain.graph.tick(100);
-assert.equal(chain.position.y, -226.9);
-assert.deepEqual(chain.moved.value, { x: -5, y: -226.9 }, 'sink 收到最后一次的位置');
+assert.equal(chain.position.y, 226.9);
+assert.deepEqual(chain.moved.value, { x: -5, y: 226.9 }, 'sink 收到最后一次的位置');
+// 显式传参的旧调用方不受影响：onFalse 传 −226.9 时 initial 跟随
+assert.equal(buildToggleChain({ onFalse: -226.9 }).position.y, -226.9);
 
 // 7. 快照给 Inspector 用
 const snap = chain.graph.snapshot();

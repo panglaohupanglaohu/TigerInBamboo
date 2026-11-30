@@ -1,6 +1,6 @@
 // 血迹密度场（blood-field.js）纯算法测试。来源：912691357440978945（乘性血迹，两档实测色 #805070 / #3b1248，血不淡出）。
 import assert from 'node:assert/strict';
-import { BLOOD, GROUND, TARGET_MID, TARGET_CORE, BloodField, scatterFight, worldBloodField, densityAt } from '../src/badnorth/blood-field.js';
+import { BLOOD, GROUND, TARGET_MID, TARGET_CORE, BloodField, scatterFight, worldBloodField, densityAt, bloodEvolution } from '../src/badnorth/blood-field.js';
 import { buildQuadGrid } from '../src/core/grid.js';
 import { decorateCells } from '../src/core/spatial.js';
 import { World } from '../src/core/world.js';
@@ -64,4 +64,50 @@ assert.equal(built.cellDensity[c0.id], 0, '建筑顶不染');
 assert.deepEqual(Array.from(built.field.d), Array.from(r.field.d));
 assert.equal(worldBloodField(new World(decorateCells(buildQuadGrid({ radius: 4, hexSize: 1 })))).field, null, '空岛不建场');
 assert.equal(BLOOD.maxStamps, 240);
-console.log(`✓ blood-field：两档色还原（mid 误差 ${au.errMid} / core ${au.errCore}）/ 叠加封顶 / 不淡出 / 乘性 / World 接入（染 ${stained} 格）`);
+
+// 第 58 批：时间演化（补前显示层静态 = 一落地就是终态）。
+// ① 单滩：面积 ≈ kr²（984813819280191488 2.4s 渗开到 1.42 倍）、中心密度 = ks（0.335s 上色），2.4s 后到终态
+{
+  const one = new BloodField(160, 160, { seed: 5, satellites: 0 }); one.spawn(80, 80, 30, 1, 0);
+  const fin = new BloodField(160, 160, { seed: 5, satellites: 0 }); fin.splat(80, 80, 30, 1);
+  const A = fin.coverage(0.012);
+  let prevArea = -1;
+  for (const t of [0.1, 0.335, 0.6, 1.2, 2.4]) {
+    one.advance(t - one.time);
+    const ev = bloodEvolution(t), area = one.coverage(0.012) / A;
+    assert.ok(Math.abs(area - ev.kr ** 2) < 0.03, `t=${t} 面积比 ${area.toFixed(3)} vs kr² ${(ev.kr ** 2).toFixed(3)}`);
+    assert.ok(Math.abs(one.at(80, 80) - ev.ks) < 1e-6, `t=${t} 中心密度 = ks`);
+    assert.ok(area > prevArea, '面积随时间单调涨（往外渗开）'); prevArea = area;
+  }
+  assert.ok(Math.abs(bloodEvolution(0.6).kr ** 2 - 0.695) < 0.01 && bloodEvolution(0.1).ks < 0.6, '0.6s 面积≈终态 70%，0.1s 墨色未满');
+  assert.deepEqual(Array.from(one.d), Array.from(fin.d), '渗开结束 = splat 终态');
+}
+// ② 一场仗：90 滩按 23.3s 排时间落下；覆盖率单调不减、全程不淡出（原版量过），放够久与全 splat 逐像素相同
+{
+  const a = scatterFight(new BloodField(200, 200, { seed: 42 }), 90, { cx: 0.58, cy: 0.66 });
+  const b = scatterFight(new BloodField(200, 200, { seed: 42 }), 90, { cx: 0.58, cy: 0.66, at: (i) => i / 90 * 23.3 });
+  assert.equal(b.coverage(), 0, '开战时地面干净');
+  const covs = [];
+  for (const t of [0.5, 2, 4, 8, 12, 16, 20, 23.3, 28]) { b.advance(t - b.time); covs.push(b.coverage()); }
+  for (let i = 1; i < covs.length; i++) assert.ok(covs[i] >= covs[i - 1], `覆盖率单调：${covs.map((c) => (c * 100).toFixed(2)).join(' ')}`);
+  assert.ok(covs[0] > 0 && covs[2] < a.coverage() * 0.5 && covs[4] < a.coverage(), '血是一摊摊随时间落下的，不是一开始就满');
+  assert.deepEqual(Array.from(b.d), Array.from(a.d), '终态与原版 splat 逐像素相同');
+  assert.equal(b.live.length, 0, '全部落定进底图');
+}
+// ③ 淡出：默认不淡（fadeAfter=Infinity）；显式给 fadeAfter/fadeSpan 时线性淡到 0
+{
+  assert.equal(BLOOD.fadeAfter, Infinity);
+  const k = new BloodField(80, 80, { seed: 1, fadeAfter: 5, fadeSpan: 10 }); k.spawn(40, 40, 12, 1, 0);
+  k.advance(4); const c4 = k.coverage(); k.advance(6); const c10 = k.at(40, 40); k.advance(6);
+  assert.ok(c4 > 0 && Math.abs(c10 - 0.5) < 1e-6 && k.coverage() === 0, `淡出：t=10 中心 ${c10}，t=16 覆盖 ${k.coverage()}`);
+}
+// ④ World 接入的时间轴：cellDensity 仍是终态（与不排时间相同），field 从空开始
+{
+  const tl = worldBloodField(world, { fights: 4, perFight: 60, battleSeconds: 23.3 });
+  const st = worldBloodField(world, { fights: 4, perFight: 60 });
+  assert.deepEqual(Array.from(tl.cellDensity), Array.from(st.cellDensity));
+  assert.equal(tl.field.coverage(), 0);
+  tl.field.advance(40);
+  assert.deepEqual(Array.from(tl.field.d), Array.from(st.field.d), '时间轴放完 = 静态场');
+}
+console.log(`✓ blood-field：两档色还原（mid 误差 ${au.errMid} / core ${au.errCore}）/ 叠加封顶 / 不淡出 / 乘性 / World 接入（染 ${stained} 格）/ 第 58 批时间演化（渗开 kr²、上色 ks、单调覆盖、终态逐像素一致）`);

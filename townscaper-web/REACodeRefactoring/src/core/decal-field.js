@@ -300,8 +300,11 @@ export class DecalField {
    * 纯软件渲染（与 render 同语义）：返回/写入 {width,height,data:Uint8ClampedArray RGBA}。
    * 每张贴花：目标像素逆旋转回笔刷坐标、双线性取 alpha，a = mask·alpha，source-over 混合；
    * pad=0 时裁到所在格的矩形。
+   * wrap=true（第 58 批补）：整张图当成**周期平铺**的一块（显示层 RepeatWrapping 每 cols 格重复一次），
+   *   贴花出了图边就从对边接着画（坐标取模），平铺边界两侧像素来自同一批贴花 → 无缝。
+   *   这正是原帖 1427721874490933250 "you'd need some padding for the seams" 在"整图重复"这一层的补法。
    */
-  renderToBuffer({ pad = 0, out } = {}) {
+  renderToBuffer({ pad = 0, out, wrap = false } = {}) {
     const { w, h, tilePx, stampSize: S } = this;
     const img = out ?? { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
     const px = img.data;
@@ -322,7 +325,10 @@ export class DecalField {
       const ox = d.cx * tilePx + d.u * tilePx, oy = d.cz * tilePx + d.v * tilePx;
       const half = d.size * 0.7072;
       let bx0 = Math.floor(ox - half), bx1 = Math.ceil(ox + half), by0 = Math.floor(oy - half), by1 = Math.ceil(oy + half);
-      if (pad > 0) {
+      if (pad > 0 && wrap) {
+        // 周期边界：不裁，写入时取模；包围盒最多一整幅，避免大贴花自己叠自己
+        bx1 = Math.min(bx1, bx0 + w - 1); by1 = Math.min(by1, by0 + h - 1);
+      } else if (pad > 0) {
         bx0 = Math.max(0, bx0); by0 = Math.max(0, by0); bx1 = Math.min(w - 1, bx1); by1 = Math.min(h - 1, by1);
       } else {
         bx0 = Math.max(d.cx * tilePx, bx0); by0 = Math.max(d.cz * tilePx, by0);
@@ -336,7 +342,7 @@ export class DecalField {
           const ly = (dx * sa + dy * ca) * k + S / 2 - 0.5;
           const a = sampleMask(lx, ly) * d.alpha;
           if (a <= 0.002) continue;
-          const p = (y * w + x) * 4;
+          const p = wrap ? ((((y % h) + h) % h) * w + (((x % w) + w) % w)) * 4 : (y * w + x) * 4;
           px[p] = px[p] + (col[0] - px[p]) * a;
           px[p + 1] = px[p + 1] + (col[1] - px[p + 1]) * a;
           px[p + 2] = px[p + 2] + (col[2] - px[p + 2]) * a;
@@ -385,6 +391,23 @@ export function seamStep(src, { tilePx, cols } = {}) {
   }
   const b = gb / Math.max(1, nb), i2 = gi / Math.max(1, ni);
   return { boundaryGrad: b, innerGrad: i2, ratio: b / Math.max(1e-6, i2) };
+}
+
+/**
+ * 第 58 批：整图平铺接缝（显示层 RepeatWrapping，每 cols×rows 格重复一次）。
+ * 把图首尾相接：边界差 = 第 w−1 列与第 0 列（以及第 h−1 行与第 0 行）相邻像素的亮度差均值；
+ * 内部差 = 图内所有相邻像素对的亮度差均值。ratio ≈1 无缝；明显 >1 = 重复处能看见一条线。
+ */
+export function tileSeam(src) {
+  const w = src.width, h = src.height, d = pixels(src);
+  const lum = (x, y) => { const i = (y * w + x) * 4; return 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; };
+  let eb = 0, nb = 0, ei = 0, ni = 0;
+  for (let y = 0; y < h; y++) { eb += Math.abs(lum(w - 1, y) - lum(0, y)); nb++; }
+  for (let x = 0; x < w; x++) { eb += Math.abs(lum(x, h - 1) - lum(x, 0)); nb++; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w - 1; x++) { ei += Math.abs(lum(x + 1, y) - lum(x, y)); ni++; }
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) { ei += Math.abs(lum(x, y + 1) - lum(x, y)); ni++; }
+  const b = eb / nb, i2 = ei / ni;
+  return { boundaryDiff: b, innerDiff: i2, ratio: b / Math.max(1e-6, i2) };
 }
 
 /** 覆盖率：与背景色距离 > 30 的像素占比（%） */

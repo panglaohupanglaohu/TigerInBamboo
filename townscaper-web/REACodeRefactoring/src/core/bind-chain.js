@@ -13,7 +13,7 @@
  *
  * 与本仓 src/core/node-graph-runtime.js 的分工：
  *   · node-graph-runtime —— 通用"端口 + 连边 + 拓扑序全量求值"运行时（可序列化、节点编辑器用）。
- *     注意它的 buildToggleChain 缺省 onFalse = −226.9（另一帧读数），本文件保留原模块的 +226.9。
+ *     第 58 批起它的 buildToggleChain 缺省 onFalse 已更正为原作的 +226.9（此前误为 −226.9），两边缺省一致。
  *   · 本文件 —— 原模块的**拉取 + 脏传播**口径：bool 一翻只有下游被标脏、链外节点一次都不跑，
  *     并逐节点计数 evals 以验证；crossCheckRuntime() 用同参数跑一遍 node-graph-runtime，证明两者落位一致。
  * 为什么定速（MoveTowards）而非指数逼近：指数逼近永远到不了位、到位时间随帧率变，13.035s 无从谈起；

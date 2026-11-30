@@ -1,6 +1,7 @@
 // 弹道查找表（ballistic-lut.js）纯算法测试。来源：816332161036984320（f008 抛物线族 + 箭头场）。
 import assert from 'node:assert/strict';
-import { MEASURED, PX_PER_M, integrate, apexAnalytic, apexSim, resampleEven, buildLUT, nearestTangent, elevationField, fitAgainstSamples, crossCheckAnalytic, angleDiff } from '../src/core/ballistic-lut.js';
+import { solveLaunch } from '../src/core/trajectory-fan.js';
+import { MEASURED, MEASURED_F02, bakeCellLUT, lutArrowField, fitAgainstArrows, PX_PER_M, integrate, apexAnalytic, apexSim, resampleEven, buildLUT, nearestTangent, elevationField, fitAgainstSamples, crossCheckAnalytic, angleDiff } from '../src/core/ballistic-lut.js';
 
 // 建表：缺省 90→0 每 5° 共 19 条，每条按弧长等距重采样
 const lut = buildLUT();
@@ -47,8 +48,30 @@ assert.ok(fit.tangent.mean > 40 && fit.normal.mean > 40, '最近切线规则未�
 assert.ok(fit.launch && fit.launch.n >= 8, '大部分样本格点够得着');
 assert.ok(fit.launch.mean < 12 && fit.launch.mean * 4 < fit.tangent.mean, `launch 平均误差 ${fit.launch.mean.toFixed(1)}° vs 切线 ${fit.tangent.mean.toFixed(1)}°`);
 
+// 第 58 批：烘表读法（离散 23 条轨迹 90−8k，逐采样点写格子、后写覆盖）vs f02 逐支实测 77 支
+assert.equal(MEASURED_F02.arrows.length, 77);
+// 实测角确实聚在 90−8k 上（不是连续量）：≥90% 的箭头离最近档 <1.5°
+const offQ = MEASURED_F02.arrows.map(([, , e]) => Math.abs(e - (90 - 8 * Math.round((90 - e) / 8))));
+assert.ok(offQ.filter((d) => d < 1.5).length >= 70, '实测角量化于 90−8k');
+const cellLut = bakeCellLUT();
+const after = fitAgainstArrows((i, j) => cellLut.get(i, -j));
+// 补正前：第 57 批连续出射角读法（solveLaunch，PX_PER_M 换算）在同 77 支上 —— 缺口重现时下面的断言必失败
+const wpt = (i, j) => [i * MEASURED_F02.lattice[0] / PX_PER_M, -j * MEASURED_F02.lattice[1] / PX_PER_M];
+const before = fitAgainstArrows((i, j) => { const [x, y] = wpt(i, j); if (x <= 0) return null; const s = solveLaunch({ speed: MEASURED_F02.startSpeed, drag: MEASURED_F02.drag, gravity: 9.81, x, y }); return s ? s.angleDeg : null; });
+assert.ok(before.mean > 10, `补正前 77 支平均 ${before.mean.toFixed(1)}°`);
+assert.ok(after.mean < 3, `烘表读法平均 ${after.mean.toFixed(2)}° < 3°`);
+assert.ok(after.median < 1, `烘表读法中位 ${after.median.toFixed(2)}° < 1°`);
+// 单支：≥90% 在 1.5° 内；其余只允许"恰差一档"（8°±2，分界格子），不允许任何其他量级的残差
+assert.ok(after.errs.filter((e) => e <= 1.5).length >= 69, `≤1.5° 的 ${after.errs.filter((e) => e <= 1.5).length}/77`);
+for (const e of after.errs) assert.ok(e <= 2.5 || Math.abs(e - 8) <= 2, `单支残差 ${e.toFixed(1)}° 只能是 ≈0 或恰差一档`);
+// 旧格点（79+43c / 154+44r）、反向箭头都会把它打回原形：方向反 180° 时平均误差 > 90°
+assert.ok(fitAgainstArrows((i, j) => { const v = cellLut.get(i, -j); return v == null ? null : v + 180; }).mean > 90);
+const lf = lutArrowField(cellLut);
+assert.equal(lf.cells.length, 11 * 11);
+assert.ok(lf.cells.every((c) => c.lut == null || MEASURED_F02.family.includes(c.lut)), '格点只取离散族角度');
+
 // resampleEven 不丢首尾
 const raw = integrate({ angleDeg: 30 });
 const ev = resampleEven(raw, 0.1);
 assert.deepEqual(ev[0].slice(0, 2), raw[0].slice(0, 2));
-console.log(`✓ ballistic-lut：建表 / 顶点 / 解析交叉 / 最近切线 / 箭头场三语义（切线 ${fit.tangent.mean.toFixed(1)}° · 法线 ${fit.normal.mean.toFixed(1)}° · 出射角 ${fit.launch.mean.toFixed(1)}°）`);
+console.log(`✓ ballistic-lut：建表 / 顶点 / 解析交叉 / 最近切线 / 箭头场三语义（切线 ${fit.tangent.mean.toFixed(1)}° · 法线 ${fit.normal.mean.toFixed(1)}° · 出射角 ${fit.launch.mean.toFixed(1)}°）· 烘表读法 f02×77 平均 ${before.mean.toFixed(1)}°→${after.mean.toFixed(2)}°、中位 ${after.median.toFixed(2)}°`);
