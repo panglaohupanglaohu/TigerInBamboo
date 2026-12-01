@@ -18,7 +18,7 @@ import { beginSweep } from './melee-sweep.js';
 
 export const smooth = (k) => k * k * (3 - 2 * k);
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
-const CHANNELS = ['lean', 'roll', 'crouch', 'lift', 'fwd', 'raise'];
+const CHANNELS = ['lean', 'roll', 'crouch', 'lift', 'fwd', 'raise', 'topple'];
 
 export const POSE_CLIPS = Object.freeze({
   slash: Object.freeze({ twistGain: .45, trailSpan: .35, keys: Object.freeze([
@@ -37,6 +37,15 @@ export const POSE_CLIPS = Object.freeze({
     { k: 0, name: 'impact', lean: 0, roll: 0, crouch: 0 },
     { k: .2, name: 'recoil', lean: -.38, roll: .18, crouch: .01 },
     { k: 1, name: 'recover', lean: 0, roll: 0, crouch: 0 }]) }),
+  // 第 59 批：倒地（死亡那一帧起 .45 s）—— topple 0→1 的进度（battle-g3 用它在"站姿 → 尸体姿"两个四元数间 slerp，
+  // 末端与 battle 的尸体矩阵同一朝向，交接无跳变）；impact 段略过冲再落回（一次回弹）
+  death: Object.freeze({ duration: .45, keys: Object.freeze([
+    { k: 0, name: 'buckle', topple: 0, crouch: 0 },
+    { k: .3, name: 'buckle', topple: .12, crouch: .02 },
+    { k: .78, name: 'impact', topple: 1.06, crouch: .01 },
+    { k: 1, name: 'rest', topple: 1, crouch: 0 }]) }),
+  // 第 59 批：僵直（stunRemaining > 0）—— 后仰 + 下沉 + 与旧渲染同频（28 rad/s）的左右晃；包络在最后 .15 s 收回
+  stun: Object.freeze({ lean: -.14, crouch: .008, roll: .13, freq: 28, release: .15 }),
 });
 
 /** 关键帧采样：通道缺省 0；两键之间 smoothstep 过渡；key = 当前所在段起点的关键帧名。 */
@@ -83,9 +92,9 @@ export function thrustPose(thrust, recovery) {
 export class CombatPoseDriver {
   constructor({ instantAge = .45 } = {}) {
     this.instantAge = instantAge; this.state = new Map();
-    this.stats = { frames: 0, posed: 0, slash: 0, thrust: 0, block: 0, hit: 0, visualSlash: 0, trails: 0 };
+    this.stats = { frames: 0, posed: 0, slash: 0, thrust: 0, block: 0, hit: 0, visualSlash: 0, trails: 0, death: 0, stun: 0 };
   }
-  #st(u) { let s = this.state.get(u); if (!s) { s = { hp: u.hp, shield: u.shieldReadyAt, hit: null, block: null, visual: null }; this.state.set(u, s); } return s; }
+  #st(u) { let s = this.state.get(u); if (!s) { s = { hp: u.hp, shield: u.shieldReadyAt, hit: null, block: null, visual: null, death: null, dead: !!u.dead, stunT: 0 }; this.state.set(u, s); } return s; }
   noteMelee(u, foe, { big = false } = {}) {
     if (u.sweep) return null;
     const sw = beginSweep(u, Math.atan2(foe.x - u.x, foe.z - u.z), { reach: big ? .42 : .3, arc: big ? Math.PI * 1.1 : Math.PI * .8, duration: big ? .34 : .24, side: (u.uid & 1) ? 1 : -1 });
@@ -99,7 +108,18 @@ export class CombatPoseDriver {
     const out = new Map(); this.stats.frames++;
     for (const u of units) {
       const s = this.#st(u);
-      if (u.dead) { s.hit = s.block = s.visual = null; s.hp = u.hp; continue; }
+      if (u.dead) {
+        s.hit = s.block = s.visual = null; s.hp = u.hp;
+        // 第 59 批：死亡那一帧起播倒地；船上 / 溺水 / 被打飞的尸体由 battle 自己的锚点 / 下沉 / 翻滚路径接管
+        if (!s.dead) { s.dead = true; if (!u.onBoat && !u.drowned && !u.drown && !u.fall) { s.death = { t: 0 }; this.stats.death++; } }
+        if (s.death) {
+          const k = Math.min(1, s.death.t / POSE_CLIPS.death.duration), c = sampleClip(POSE_CLIPS.death, k);
+          out.set(u, { clip: 'death', ...c, twist: 0 }); this.stats.posed++;
+          if (k >= 1) s.death = null; else s.death.t += dt;   // 末帧必采在 k=1（topple=1 = 尸体姿），下一帧 battle 接管
+        }
+        continue;
+      }
+      s.dead = false;
       if (u.hp < s.hp) { s.hit = { t: 0 }; this.stats.hit++; }
       if (u.shieldReadyAt !== s.shield && u.shieldReadyAt != null) { s.block = { t: 0 }; this.stats.block++; }
       s.hp = u.hp; s.shield = u.shieldReadyAt;
@@ -109,12 +129,17 @@ export class CombatPoseDriver {
       else if (s.block && s.block.t <= POSE_CLIPS.block.duration) pose = { clip: 'block', ...sampleClip(POSE_CLIPS.block, s.block.t / POSE_CLIPS.block.duration), twist: 0 };
       else if (u.sweep || s.visual) pose = slashPose(u.sweep ?? s.visual);
       else if (u.thrust || u.spearRecovery) pose = thrustPose(u.thrust, u.spearRecovery);
+      else if (u.stunRemaining > 0) {
+        const S = POSE_CLIPS.stun, env = smooth(clamp01(u.stunRemaining / S.release)); s.stunT += dt;
+        pose = { clip: 'stun', key: 'stagger', k: env, lean: S.lean * env, roll: Math.sin(s.stunT * S.freq) * S.roll, crouch: S.crouch * env, lift: 0, fwd: 0, raise: 0, topple: 0, twist: 0 };
+      }
+      if (!(u.stunRemaining > 0)) s.stunT = 0;
       if (s.hit) { s.hit.t += dt; if (s.hit.t > POSE_CLIPS.hit.duration) s.hit = null; }
       if (s.block) { s.block.t += dt; if (s.block.t > POSE_CLIPS.block.duration) s.block = null; }
       if (s.visual && s.visual.age >= s.visual.duration) s.visual = null;
       if (!pose) continue;
       out.set(u, pose); this.stats.posed++;
-      if (pose.clip === 'slash') { this.stats.slash++; this.stats.trails++; } else if (pose.clip === 'thrust') this.stats.thrust++;
+      if (pose.clip === 'slash') { this.stats.slash++; this.stats.trails++; } else if (pose.clip === 'thrust') this.stats.thrust++; else if (pose.clip === 'stun') this.stats.stun++;
     }
     for (const u of this.state.keys()) if (!units.includes(u)) this.state.delete(u);
     return out;

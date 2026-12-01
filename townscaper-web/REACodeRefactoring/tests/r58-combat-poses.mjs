@@ -68,6 +68,21 @@ assert.throws(() => sampleClip(POSE_CLIPS.hit, NaN), RangeError);
   assert.ok(Math.abs(n / 60 - POSE_CLIPS.block.duration) < 2 / 60, `举盾 ${n} 帧`);
 }
 
+// 第 59 批：倒地 / 僵直关键帧
+{
+  const D = POSE_CLIPS.death; assert.equal(sampleClip(D, 0).topple, 0); assert.equal(sampleClip(D, 1).topple, 1, '倒地末端 = 尸体姿');
+  const peak = Math.max(...Array.from({ length: 101 }, (_, i) => sampleClip(D, i / 100).topple)); assert.ok(peak > 1.03 && peak < 1.1, `回弹过冲 ${peak}`);
+  const drv = new CombatPoseDriver(), u = { uid: 1, x: 0, z: 0, y: 0, hp: 3, face: 0, stunRemaining: 0 }, seen = [];
+  drv.step([u], 1 / 30); u.stunRemaining = .5; u.hp = 3;
+  for (let f = 0; f < 12; f++) { const P = drv.step([u], 1 / 30).get(u); seen.push(P?.clip); u.stunRemaining = Math.max(0, u.stunRemaining - 1 / 30); }
+  assert.ok(seen.every((c) => c === 'stun'), `僵直姿态 ${seen}`);
+  u.dead = true; u.hp = 0; u.corpseRot = 1; const toppled = [];
+  for (let f = 0; f < 20; f++) { const P = drv.step([u], 1 / 30).get(u); toppled.push(P ? +P.topple.toFixed(3) : null); }
+  assert.ok(toppled[0] === 0 && toppled.includes(1) && toppled.at(-1) === null && drv.stats.death === 1, `倒地只播一次 ${toppled}`);
+  const boat = { uid: 2, x: 0, z: 0, y: 0, hp: 3, face: 0 }; drv.step([boat], 1 / 30); boat.dead = true; boat.onBoat = {};
+  assert.equal(drv.step([boat], 1 / 30).size, 0, '船上尸体交给锚点路径'); report.deathFrames = toppled.filter((x) => x != null).length;
+}
+
 // ③ 真实双网格 Battle
 const { makeIsland, Battle, THREE } = await import('./fixtures/g5-battle.mjs');
 function seed(s) { Math.random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
@@ -76,7 +91,7 @@ const run = (kind, poses, meleeFx) => {
   seed(7919); const { world, view } = makeIsland(kind, 7); if (poses) view.combatPoses = true;
   const b = new Battle(view); b.start(world); b.nextWave = 0; if (meleeFx) b.g3.set('meleeFx', true);
   assert.equal(b.combatPoses, poses, '缺省关');
-  const clips = { slash: 0, thrust: 0, block: 0, hit: 0, recover: 0 }; let maxPosed = 0, trailQuads = 0, matrixChecked = 0, sweepChecked = 0;
+  const clips = { slash: 0, thrust: 0, block: 0, hit: 0, recover: 0, death: 0, stun: 0 }; let deathChecked = 0; let maxPosed = 0, trailQuads = 0, matrixChecked = 0, sweepChecked = 0;
   const M = new THREE.Matrix4(), P3 = new THREE.Vector3(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(), E = new THREE.Euler();
   for (let f = 0; f < 1500; f++) {
     b.update(1 / 30);
@@ -88,11 +103,17 @@ const run = (kind, poses, meleeFx) => {
       if (u.sweep && P.clip === 'slash') { assert.equal(P.bladeYaw, u.sweep.angle, '真扫掠：刃角 = 判定角'); sweepChecked++; }
       if (u.climb || !idx.has(u)) continue;
       b.mBody.getMatrixAt(idx.get(u), M); M.decompose(P3, Q, S3); E.setFromQuaternion(Q, 'YXZ');
+      if (P.clip === 'death') {
+        // 倒地：身体四元数 = slerp(站姿, 尸体姿, topple)；topple=1 时与 battle 的尸体朝向一致（交接无跳变）
+        const qs = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, u.face ?? 0, 0, 'YXZ')), qc = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, u.corpseRot ?? 0, 0));
+        assert.ok(Math.abs(Math.abs(Q.dot(qs.clone().slerp(qc, P.topple))) - 1) < 1e-6, '倒地姿 = 站姿→尸体姿 slerp');
+        deathChecked++; continue;
+      }
       assert.ok(Math.abs(E.x - P.lean) < 1e-4 && Math.abs(E.z - P.roll) < 1e-4, `身体实例矩阵带姿态 lean ${E.x} vs ${P.lean}`); matrixChecked++;
     }
   }
   const alive = b.units.map((u) => [u.uid, +u.x.toFixed(9), +u.z.toFixed(9), u.hp, !!u.dead]);
-  return { alive, clips, maxPosed, trailQuads, matrixChecked, sweepChecked, stats: b.g3.poses.stats };
+  return { alive, clips, maxPosed, trailQuads, matrixChecked, sweepChecked, deathChecked, stats: b.g3.poses.stats };
 };
 let sweepTotal = 0;
 // 进程内首局有模块级惰性缓存（与本组无关）会让第一局与后续局分叉：先各热身一局再比较
@@ -102,10 +123,11 @@ for (const kind of ['quad', 'mixed']) {
   assert.deepEqual(on.alive, off.alive, `${kind}: 纯显示，不改战局`);
   assert.ok(on.clips.slash > 0 && on.clips.hit > 10 && on.trailQuads > 0 && on.matrixChecked > 50, `${kind}: ${JSON.stringify(on.clips)} trail ${on.trailQuads}`);
   assert.ok(on.stats.visualSlash > 0, 'meleeFx 关：只画不判挥砍');
+  assert.ok(on.clips.death > 0 && on.deathChecked > 0 && on.stats.death > 0 && on.clips.stun > 0, `${kind}: 第 59 批倒地 / 僵直动作 ${JSON.stringify(on.clips)}`);
   const fx = run(kind, true, true), fxOff = run(kind, false, true);
   assert.deepEqual(fx.alive, fxOff.alive, `${kind}: meleeFx 下同样纯显示`);
   assert.ok(fx.stats.visualSlash === 0, 'meleeFx 开：不再补只画挥砍'); sweepTotal += fx.sweepChecked;
-  report[kind] = { clips: on.clips, trailQuads: on.trailQuads, maxPosed: on.maxPosed, visualSlash: on.stats.visualSlash, fx: { clips: fx.clips, sweepChecked: fx.sweepChecked } };
+  report[kind] = { deathChecked: on.deathChecked, clips: on.clips, trailQuads: on.trailQuads, maxPosed: on.maxPosed, visualSlash: on.stats.visualSlash, fx: { clips: fx.clips, sweepChecked: fx.sweepChecked } };
 }
 assert.ok(sweepTotal > 0, `真扫掠姿态逐帧刃角 = 判定角 ${sweepTotal}`); report.sweepChecked = sweepTotal;
 Math.random = rnd0;

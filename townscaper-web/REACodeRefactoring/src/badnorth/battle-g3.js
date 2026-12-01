@@ -199,6 +199,14 @@ export class BattleG3 {
     for (const [u, P] of poses) {
       const i = idx.get(u); if (i === undefined || u.climb) continue;
       const bs = u.bodyScale ?? 1, y0 = u.y + vo(u.x, u.z), yaw = (P.clip === 'slash' ? P.dir : u.face ?? 0) + P.twist;
+      if (P.clip === 'death') {
+        // 第 59 批：站姿（YXZ 偏航 = face）→ 尸体姿（battle 同式 XYZ (π/2, corpseRot, 0)）四元数 slerp，topple>1 = 回弹过冲；
+        // 末端 = 尸体矩阵，倒地播完 battle 接管无跳变
+        e.set(0, u.face ?? 0, 0, 'YXZ'); q.setFromEuler(e); this._qCorpse ??= new THREE.Quaternion();
+        this._qCorpse.setFromEuler(e.set(Math.PI / 2, u.corpseRot ?? 0, 0, 'XYZ')); q.slerp(this._qCorpse, P.topple);
+        m.compose(p.set(u.x, y0 + .05 * bs * Math.min(1, P.topple) - P.crouch * bs, u.z), q, s.setScalar(bs));
+        b.mBody.setMatrixAt(i, m); b.mHead.setMatrixAt(i, m); b.mShield.setMatrixAt(i, m); continue;
+      }
       e.set(P.lean, yaw, P.roll, 'YXZ'); q.setFromEuler(e);
       m.compose(p.set(u.x, y0 - P.crouch * bs, u.z), q, s.setScalar(bs));
       b.mBody.setMatrixAt(i, m); b.mHead.setMatrixAt(i, m);

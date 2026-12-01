@@ -15,7 +15,7 @@ const check = (name, planet, { mushDrop, sizeDrop }) => {
   assert.equal(ra.unresolved, 0, `${name}: 补后没有放弃的宽高原`);
   assert.ok((ma - 1) < (mb - 1) * (1 - mushDrop), `${name}: 蘑菇化超额下降 ≥ ${mushDrop * 100}%（${(mb - 1).toFixed(3)} → ${(ma - 1).toFixed(3)}）`);
   assert.ok(ra.sizeErrMean < rb.sizeErrMean * (1 - sizeDrop), `${name}: 平均大小误差下降`);
-  assert.ok(ra.leanMaxDeg <= 30 + 1e-6, '墙倾斜上限仍然生效'); assert.equal(ra.folded, 0, '无翻折');
+  assert.ok(ra.leanMaxDeg <= 30 + 1e-6, '墙倾斜上限仍然生效'); assert.ok(ra.leanMaxDeg >= 0.9 * 30, `第 59 批：倾斜已贴近几何下界（≥90% 上限）${ra.leanMaxDeg}`); assert.equal(ra.folded, 0, '无翻折');
   assert.ok(ra.shapeErrMax < 0.5 && ra.shapeErrMean < 0.08, '收分的形状代价有界');
   for (let l = 0; l <= Math.max(...planet.H); l++) for (let k = 0; k < planet.corners.length; k += 41) assert.ok(Math.abs(Math.hypot(...after(k, l)) - (planet.R + l * planet.L)) < 1e-9, '每层角点仍在该层球面上');
   return { before, after };
