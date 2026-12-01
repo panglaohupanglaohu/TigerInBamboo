@@ -76,7 +76,8 @@ import { requestStoryboard } from "./story/storyLLM.js";
 import { createStoryboardPanel } from "./story/storyboardPanel.js";
 import { createMapEditor } from "./core/mapEditor.js";
 import { createCitadelEditorPanel } from "./ui/citadelEditorPanel.js?v=edit-toggle-r1";
-import { createCitadelSceneEdit, citadelEditCellLocalPosition } from "./ui/citadelSceneEdit.js?v=morris-editor-block-r58";
+import { createCitadelSceneEdit } from "./ui/citadelSceneEdit.js?v=morris-editor-block-r58";
+import { createCitadelMountainSculptPanel } from "./ui/citadelMountainSculptPanel.js";
 import { createCrystalCityEditorPanel } from "./ui/crystalCityEditorPanel.js";
 import {
   rebuildCitadelTown,
@@ -820,7 +821,7 @@ const devPanel = createDevPanel({
   onCamDist: (d) => cameraRig.setDist(d),
   onOpenMap: () => mapEditor.setOpen(true),
   // 面板本体在后文装配；回调只会在开局后由用户点击，届时已完成初始化。
-  onOpenCitadel: () => citadelEditorPanel?.open(),
+  onOpenCitadel: () => citadelSculptPanel?.open(),
   onOpenStoryboard: () => storyboardPanel.setOpen(true),
   onOpenShotHarness: () => shotHarnessPanel?.setOpen(true),
   onOpenCityReview:()=>{
@@ -1359,20 +1360,25 @@ const getCitadelTarget = () => {
   return t ? t.get() : null;
 };
 
-const citadelEditorPanel = messenger?.landmarks?.odysseyCitadel
+// 2026-12-01 用户：高山圣城去掉「古堡 · 搭建」菜单，改用山形笔刷（citadelMountainSculptPanel）；
+// 逐格构建器只留给运河交汇古堡（开了运河交汇时才有面板），打开时临时把目标切到运河古堡，关闭切回高山圣城。
+const citadelEditableTargets = citadelTargets.filter((t) => t.id !== null);
+const setCitadelTargetId = (id) => { if ((id ?? null) === citadelTargetId) return; citadelTargetId = id ?? null; citadelSupportCache.clear(); citadelObstacle = null; };
+const getPanelCitadel = () => (citadelEditableTargets.find((t) => t.id === citadelTargetId) ?? citadelEditableTargets[0])?.get() ?? null;
+const citadelEditorPanel = citadelEditableTargets.length
   ? createCitadelEditorPanel({
       toast: showToast,
-      onOpen: () => setCitadelDesignBirdsHidden(true),
-      onClose: () => setCitadelDesignBirdsHidden(false),
+      onOpen: () => { setCitadelTargetId(citadelTargetId ?? citadelEditableTargets[0].id); setCitadelDesignBirdsHidden(true); },
+      onClose: () => { setCitadelTargetId(null); setCitadelDesignBirdsHidden(false); },
       onLayerVisibility: applyTownLayerVisibility,
       onViewAction: citadelViewAction,
       getSupportLevel: citadelSupportAt,
-      getInstanceId: () => citadelTargetId,
-      getCitadelTarget: () => getCitadelTarget(),
-      getLatestDesign: () => getCitadelTarget()?.userData?.highlandLatestDesign === true,
-      getLatestUnits: () => getCitadelTarget()?.userData?.highlandLatestDesignRoot?.userData?.castleUnits ?? [],
+      getInstanceId: () => citadelTargetId ?? citadelEditableTargets[0].id,
+      getCitadelTarget: () => getPanelCitadel(),
+      getLatestDesign: () => getPanelCitadel()?.userData?.highlandLatestDesign === true,
+      getLatestUnits: () => getPanelCitadel()?.userData?.highlandLatestDesignRoot?.userData?.castleUnits ?? [],
       onHighlandUnitEdit: (patch) => {
-        const citadel = getCitadelTarget();
+        const citadel = getPanelCitadel();
         if (!citadel?.userData?.highlandLatestDesign) return { ok: false, error: "not-latest-highland-citadel" };
         const result = citadel.userData.highlandLatestDesignRoot?.userData?.editCastleUnit?.(patch.id, patch);
         if (result?.ok) {
@@ -1384,7 +1390,7 @@ const citadelEditorPanel = messenger?.landmarks?.odysseyCitadel
         return result || { ok: false, error: "latest-unit-editor-unavailable" };
       },
       getTargets: () =>
-        citadelTargets.map((t) => ({
+        citadelEditableTargets.map((t) => ({
           id: t.id,
           name: t.name,
           floors: t.get()?.userData?.floors ?? t.floors,
@@ -1401,7 +1407,7 @@ const citadelEditorPanel = messenger?.landmarks?.odysseyCitadel
         );
       },
       onTerrainChange: (contour) => {
-        const citadel = getCitadelTarget();
+        const citadel = getPanelCitadel();
         rebuildCitadelTerrain(citadel, contour);
         // 高山实例才接护城河/梯湖/运河（第二实例是平地运河畔，无圣城水系）
         if (!citadelTargetId) {
@@ -1418,16 +1424,16 @@ const citadelEditorPanel = messenger?.landmarks?.odysseyCitadel
         }
       },
       onTerrainObjectsChange: (objects) => {
-        rebuildCitadelTerrainObjects(getCitadelTarget(), objects);
+        rebuildCitadelTerrainObjects(getPanelCitadel(), objects);
         citadelObstacle = null;
         lightingDirector.invalidateShadowFit(); // 地形件变了，V5 阴影下帧重拟合
         // K3：地形件 dirty → 体素 AO 只重栅格受影响切片（与体积求交，交不上即跳过）
-        voxelAo?.markWorldDirty(new THREE.Box3().setFromObject(getCitadelTarget()));
+        voxelAo?.markWorldDirty(new THREE.Box3().setFromObject(getPanelCitadel()));
       },
       onApply: (layout) => {
         // 编辑器提交的是 v2 五台地布局对象（{ terraces: [...] }），不能再包进
         // 旧版单城堡的 `levels` 字段；否则归一化时会得到五座空城堡。
-        const citadel = getCitadelTarget();
+        const citadel = getPanelCitadel();
         // G30-A（2026-08-26）：布局 diff → 增量重建（只重建 dirty 邻域）。
         // 无差异/差异过多/失败时回退全量 rebuild，保证编辑器行为不降级。
         let stats;
@@ -1566,23 +1572,18 @@ function citadelViewAction(action) {
 // 场景 3D 直编辑：面板打开（已开局）时，点块顶面叠块 / 侧面改色 /
 // 当前层空地加块 / 右键删块，悬停出幽灵块（townscaper.html 同款交互）。
 // Selection and editing share the same nearest-visible-instance decision.
-function selectCitadelAtPointer(e, { waterFallback = false } = {}) {
+function selectCitadelAtPointer(e) {
   const ray = new THREE.Raycaster();ray.layers.enable(1);
   const rect = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
   const morrisRoot=messenger?.morrisIsland?.root;
   if(morrisInspection?.active)return null;
   const blockers=morrisRoot?[morrisRoot]:[];
-  let selected=nearestCitadelTarget(ray,citadelTargets,blockers)?.target;
-  if(!selected&&waterFallback){
-    const steps=scene.getObjectByName('citadel-pilgrimage-water-steps');
-    if(steps)selected=nearestCitadelTarget(ray,[{...citadelTargets[0],pick:()=>[steps]}],blockers)?.target;
-  }
+  // 高山圣城不再点选进构建器（改用山形笔刷），只有运河交汇古堡可点选
+  const selected=nearestCitadelTarget(ray,citadelEditableTargets,blockers)?.target;
   if(!selected)return null;
-  if((selected.id??null)!==citadelTargetId){
-    citadelEditorPanel.switchTarget(()=>{
-      citadelTargetId=selected.id??null;citadelSupportCache.clear();citadelObstacle=null;return true;
-    });
+  if((selected.id??null)!==(citadelTargetId??citadelEditableTargets[0]?.id)){
+    citadelEditorPanel.switchTarget(()=>{setCitadelTargetId(selected.id);return true;});
   }
   return selected;
 }
@@ -1613,11 +1614,41 @@ let citadelSceneEdit = citadelEditorPanel
   renderer.domElement.addEventListener('pointerup',e=>{
     const down=pendingCitadelClick;pendingCitadelClick=null;
     if(!isCitadelClick(down,e)||!gameStarted||isCitadelUiEvent(e)||citadelEditorPanel.isOpen())return;
-    const selected=selectCitadelAtPointer(e,{waterFallback:true});if(!selected)return;
+    const selected=selectCitadelAtPointer(e);if(!selected)return;
     showToast(`已选中「${selected.name}」· 搭建面板已打开`,2.2);citadelEditorPanel.open();
   });
   renderer.domElement.addEventListener('pointercancel',()=>{pendingCitadelClick=null;});
 }
+
+// 高山圣城 · 山形笔刷：改信使踩的原山面（旧城 / 新城建筑与台面锁定），松手后重建体素外观并刷新行走缓存。
+// 笔刷核心在山体减面完成后装上（见 citadelWindBanners 装配处），开局先回放存档再体素化。
+let citadelMountainSculpt = null;
+function refreshCitadelTerrainConsumers() {
+  if (!player.riding && citadelMountainSculpt?.liftBuried(player.position, player.position)) {
+    player.velocity.set(0, 0, 0); player.onGround = true; player.groundR = player.position.length();
+  }
+  citadelSupportCache.clear();
+  citadelObstacle = null;
+  if (targetCityPlayerNavigation) {
+    try { targetCityPlayerNavigation.prepareTerrainRefresh().commit(); }
+    catch (e) { console.warn("[citadelSculpt] navigation transaction", e); try { targetCityPlayerNavigation.refresh(); } catch { /* 下次重建 */ } }
+  }
+  lightingDirector.invalidateShadowFit();
+  const citadel = messenger?.landmarks?.odysseyCitadel;
+  if (citadel) voxelAo?.markWorldDirty(new THREE.Box3().setFromObject(citadel));
+}
+const citadelSculptPanel = messenger?.landmarks?.odysseyCitadel
+  ? createCitadelMountainSculptPanel({
+      dom: renderer.domElement,
+      camera,
+      scene,
+      getSculpt: () => citadelMountainSculpt,
+      canEdit: () => gameStarted && !morrisInspection?.active,
+      toast: showToast,
+      onOpen: () => { citadelEditorPanel?.close?.(); setCitadelDesignBirdsHidden(true); },
+      onClose: () => setCitadelDesignBirdsHidden(false),
+    })
+  : null;
 
 // [V] 进入/退出飞行器驾驶舱
 window.addEventListener("keydown", (e) => {
@@ -1641,7 +1672,7 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keydown", (e) => {
   handleAirshipSummonShortcut(e, {
     activeElement: document.activeElement,
-    panels: [citadelEditorPanel, crystalCityEditorPanel],
+    panels: [citadelEditorPanel, citadelSculptPanel, crystalCityEditorPanel],
     restoreView: () => targetCityInspection?.restore?.(),
     summon: () => {
       if (!gameStarted) {
@@ -2365,7 +2396,7 @@ function animate() {
   citadelDuskGrade.update(camera.position,P.timeOfDay);
   citadelFarMountains.update(camera.position);
   citadelRockStrata.update();
-  if(!citadelWindBanners){const now=performance.now();if(now-citadelWindBannerTry>5000){citadelWindBannerTry=now;const wb=installWindBanners({scene,castle:messenger?.landmarks?.odysseyCitadel,radius:PLANET_RADIUS});if(wb.count){citadelWindBanners=wb;const pl=installCitadelPathLanterns({scene,castle:messenger?.landmarks?.odysseyCitadel});if(pl.count)citadelPathLanterns=pl;simplifyCitadelTerrain(messenger?.landmarks?.odysseyCitadel).catch(e=>console.warn("[citadelTerrainLod]",e)).finally(()=>import("./world/citadel/citadelVoxelMountain.js").then(m=>{const r=m.installCitadelVoxelMountain(messenger?.landmarks?.odysseyCitadel);console.info("[citadelVoxel]",r);}).catch(e=>console.warn("[citadelVoxel]",e)));   // 山体减面 14.5 万 → 约 3.3 万（meshoptimizer，误差 ≤12 cm）
+  if(!citadelWindBanners){const now=performance.now();if(now-citadelWindBannerTry>5000){citadelWindBannerTry=now;const wb=installWindBanners({scene,castle:messenger?.landmarks?.odysseyCitadel,radius:PLANET_RADIUS});if(wb.count){citadelWindBanners=wb;const pl=installCitadelPathLanterns({scene,castle:messenger?.landmarks?.odysseyCitadel});if(pl.count)citadelPathLanterns=pl;simplifyCitadelTerrain(messenger?.landmarks?.odysseyCitadel).catch(e=>console.warn("[citadelTerrainLod]",e)).finally(()=>Promise.all([import("./world/citadel/citadelMountainSculpt.js"),import("./world/citadel/citadelVoxelMountain.js")]).then(([sculpt,m])=>{const castle=messenger?.landmarks?.odysseyCitadel;try{citadelMountainSculpt=sculpt.attachCitadelMountainSculpt(castle,{onTerrainChanged:refreshCitadelTerrainConsumers});console.info("[citadelSculpt]",citadelMountainSculpt?.report);if(citadelMountainSculpt?.report.restored)refreshCitadelTerrainConsumers();}catch(e){console.warn("[citadelSculpt]",e);}const r=m.installCitadelVoxelMountain(castle);console.info("[citadelVoxel]",r);citadelSculptPanel?.refresh();}).catch(e=>console.warn("[citadelVoxel]",e)));   // 先回放山形笔刷存档，再体素化   // 山体减面 14.5 万 → 约 3.3 万（meshoptimizer，误差 ≤12 cm）
 try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odysseyCitadel});if(ink.count)citadelInk=ink;}catch(e){console.warn("[citadelInk]",e);}}}}
   else citadelWindBanners.update(dt,camera);
   citadelWindowGlow.update(dayNight.getPhase?.() ?? P.timeOfDay, citadelDuskGrade.weight);
@@ -2816,15 +2847,8 @@ function fleetSelfCheck() {
 
 // Castle / crystal-city editors join the build menu's 构建对象 dropdown (same 构建 editor group as the lake and the apostles).
 morrisViewer.buildEditors=[
- citadelEditorPanel&&{id:'editor:citadel',sceneId:'citadel',name:'高山圣城 · 古堡搭建',open:()=>citadelEditorPanel.open(),close:()=>citadelEditorPanel.close(),save:()=>citadelEditorPanel.save(),editToggle:{isOn:()=>citadelEditorPanel.editEnabled?.()!==false,set:v=>citadelEditorPanel.setEditEnabled?.(v)!==false},
-  // 取景框=可编辑区（shelf 承重带的 Townscaper 格），不框整场景——默认场景盒含大湖会把镜头带偏
-  frameTarget:()=>{const cit=messenger.landmarks.odysseyCitadel,box=new THREE.Box3(),v=new THREE.Vector3(),lv=new THREE.Vector3();const floors=cit?.userData?.floors??5;let n=0;
-   cit?.updateWorldMatrix?.(true,true);
-   for(let t=0;t<floors;t++)for(let ix=0;ix<25;ix++)for(let iz=0;iz<25;iz++){
-    if(!citadelEditorPanel.supportsCell?.(ix,iz,t))continue;
-    if(!citadelEditCellLocalPosition(cit,t,{ix,iy:0,iz},lv))continue;
-    box.expandByPoint(cit.localToWorld(v.copy(lv)));n++;}
-   return n?{root:cit,box}:{root:cit,dir:null};}},
+ citadelSculptPanel&&{id:'editor:citadel',sceneId:'citadel',name:'高山圣城 · 山形笔刷',open:()=>citadelSculptPanel.open(),close:()=>citadelSculptPanel.close(),save:()=>citadelSculptPanel.save()},
+ citadelEditorPanel&&{id:'editor:canal-citadel',name:'运河交汇古堡 · 搭建',open:()=>citadelEditorPanel.open(),close:()=>citadelEditorPanel.close(),save:()=>citadelEditorPanel.save(),editToggle:{isOn:()=>citadelEditorPanel.editEnabled?.()!==false,set:v=>citadelEditorPanel.setEditEnabled?.(v)!==false}},
  crystalCityEditorPanel&&{id:'editor:crystal',sceneId:'crystal',name:'水晶城 · 搭建',open:()=>crystalCityEditorPanel.open(),close:()=>crystalCityEditorPanel.close(),save:()=>crystalCityEditorPanel.save()},
  {id:'editor:map',name:'地图 · 物件放置',open:()=>mapEditor.setOpen(true),close:()=>mapEditor.setOpen(false),save:()=>mapEditor.save()}
 ].filter(Boolean);
@@ -2884,9 +2908,11 @@ window.__tm = {
   platforms,
   hills,
   mapEditor,
-  citadelEditorPanel, // 圣城搭建面板（验收/调试用）
+  citadelEditorPanel, // 运河交汇古堡搭建面板（只在开了运河交汇时存在）
   get citadelSceneEdit() { return citadelSceneEdit; }, // 3D 直编辑状态（isEditing 调试）
   isGameStarted: () => gameStarted,
+  citadelSculptPanel, // 高山圣城山形笔刷面板
+  get citadelMountainSculpt() { return citadelMountainSculpt; },
   storyEngine, // 故事板引擎（验收/调试用）
   storyboardPanel,
   get robotOperations(){return robotOperations;},

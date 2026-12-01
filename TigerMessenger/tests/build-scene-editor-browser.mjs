@@ -12,7 +12,7 @@ try{
  report.mouseCandidates=candidates.length;for(const p of candidates){await page.mouse.click(p.x,p.y);if(await page.evaluate(before=>JSON.stringify(morrisState())!==JSON.stringify(before),report.before)){report.mouseEdit=p;break;}}
  if(!report.mouseEdit)throw Error('real scene mouse edit did not change Morris voxels');
  await page.locator('#build-save-scene').click();await page.waitForFunction(()=>document.querySelector('#build-scene-status').textContent.includes('已保存'));report.morrisSave=await page.evaluate(()=>localStorage.getItem('morris-townscaper-refactor-v1'));if(!report.morrisSave)throw Error('Morris save missing');await page.screenshot({path:out+'/morris-edit.png'});save();
- report.scenes=[];for(const [id,panel]of [['apostles',null],['editor:citadel','#citadel-editor'],['editor:crystal','#crystal-city-editor'],['editor:map','#map-editor']]){
+ report.scenes=[];for(const [id,panel]of [['apostles',null],['editor:citadel','#citadel-sculpt-panel'],['editor:crystal','#crystal-city-editor'],['editor:map','#map-editor']]){
   await page.locator('#morris-town-target').selectOption(id);await page.waitForFunction(id=>document.querySelector('#morris-townscaper-hud').dataset.buildScene===id,id);if(panel)await page.locator(panel).waitFor({state:'visible'});
   await page.locator('#build-save-scene').click();await page.waitForFunction(()=>document.querySelector('#build-scene-status').textContent.includes('已保存'));report.scenes.push({id,saved:true,owner:await page.evaluate(()=>builder.planetCamera)});await page.screenshot({path:out+'/'+id.replace(':','-')+'.png'});save();
  }

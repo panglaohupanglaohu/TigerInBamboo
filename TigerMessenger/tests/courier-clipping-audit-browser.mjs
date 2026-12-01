@@ -4,7 +4,7 @@
 //   before：?courierMeshCollide=0（只测量不推）   after：默认开启
 // 运行：cd TigerMessenger && $NODE tests/courier-clipping-audit-browser.mjs [before|after|both]
 //   环境变量：TM_TEST_URL（默认 http://127.0.0.1:8977/TigerMessenger/）、CLIP_REGIONS=bookshop,citadel
-//            CLIP_OUT（输出目录）、CLIP_STARTS（每区起点数，默认 24）、CLIP_SECONDS（每条行走秒数，默认 4）
+//            CLIP_OUT（输出目录）、CLIP_STARTS（每区起点数，默认 24）、CLIP_SECONDS（每条行走秒数，默认 4）、CLIP_QUERY（追加 URL 参数，如 &citadelVoxelFollow=0）
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,7 @@ async function frames(page, n) {
 async function openGame(browser, label, errors = []) {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
   page.on('pageerror', (e) => errors.push(e.message));
-  const q = label === 'before' ? '&courierMeshCollide=0&mossyCourierGround=0' : '';
+  const q = (label === 'before' ? '&courierMeshCollide=0&mossyCourierGround=0' : '') + (process.env.CLIP_QUERY || '');
   await page.goto(`${base}?autostart=1&timeOfDay=0.4${q}`, { timeout: 300000 });
   await page.waitForFunction(() => window.__tm?.stepPlayerPhysics && document.getElementById('intro')?.classList.contains('hidden'), null, { timeout: 300000 });
   await frames(page, 10);

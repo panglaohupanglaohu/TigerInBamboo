@@ -1,3 +1,7 @@
+## 2026-12-01 高山圣城体素跟随＋山形笔刷检查点
+
+体素山顶在步道 8–16 m 内跟随行走面（细分 1.5 m，`?citadelVoxelFollow=0` 关）；高度场改径向精确求交（原局部线性插值在大三角形上高估约 1.6 m，是跟随后反而下沉的根因）。审计同起点：高山圣城下沉 781→93、悬空 347→208、穿模 0；旧港下沉 349→20、悬空 144→0、穿模 3（既有街面）。高山圣城去掉「古堡 · 搭建」面板，换「高山圣城 · 山形笔刷」（`citadelMountainSculpt.js` / `citadelMountainSculptPanel.js`）：旧城 / 新城建筑与台面锁定，其余可抬 / 压 / 抹平 / 找平，Rivara 局部细分、坡度上限 58.4°、埋入信使自动抬回、localStorage 回放。逐格构建器只留运河交汇古堡。详情见 TODOS 同日条目；证据 `artifacts/pipeline/courier-clipping-20261130/voxel-follow/`。未发布。
+
 ## 2026-12-01 信使穿模全系统修复检查点
 
 新增通用可见网格胶囊碰撞 `src/world/courierMeshCollision.js`（名称/材质分类：树干、墙、护栏、码头墙、船体实心；树叶、灌木、草、水、特效可穿；矮台 0.02–0.5 m 自动踏上；移动工人逐帧推出；骑乘不受影响；`?courierMeshCollide=0` 关闭）。`main.js` 抽出 `stepPlayerPhysics()` 并接入；苔丘地面 `sampleMossyTerrainRadius`（`?mossyCourierGround=0` 关闭）；`collision.js` 兼容 `minR/maxR`；镜头 `setOccluderRaycast` 用同一套网格避障。审计 `tests/courier-clipping-audit-browser.mjs`：9 区穿模采样 2634 → 10，书店镇 609→4、高山圣城 437→0，页面错误 0；证据 `artifacts/pipeline/courier-clipping-20261130/`。详情见 TODOS 同日条目。
