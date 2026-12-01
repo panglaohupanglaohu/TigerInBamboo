@@ -137,7 +137,7 @@ const kinds = ['mixed', 'quad'];
           noise, restored, mirCells: mir.size, explained,
           tested, waterHit, notWater, badPx, freeHit: waterHit, freeTested: tested, occLeak: notWater, occTested: tested,
           rtt: { w: tex.width, h: tex.height, cover: +((rttCov / (tex.width * tex.height)) * 100).toFixed(1), ms: pr.stats.ms },
-          skirt: { radNarrow, radWide, ratio: +(radWide / radNarrow).toFixed(3) },
+          skirt: { radNarrow, radWide, ratio: +(radWide / radNarrow).toFixed(3), contact: view.shoreContact !== false },
           versionUnchanged: world.version === ver,
           strength: view.waterUniforms.uReflStrength.value,
         };
@@ -165,7 +165,9 @@ const kinds = ['mixed', 'quad'];
       // 非水面泄漏只允许岸线抗锯齿边（实测 1.4%，阈值 2%）；水下/岛体上一律 0 容忍
       if (!(r.occLeak / Math.max(r.occTested, 1) < 0.02)) fail.push(`reflection on non-water pixels ${r.occLeak}/${r.occTested}`);
       if (!(r.waterHit / Math.max(r.tested, 1) > 0.95)) fail.push(`water share ${r.waterHit}/${r.tested}`);
-      if (!(r.skirt.ratio > 1.55 && r.skirt.ratio < 1.65)) fail.push(`skirt ratio ${r.skirt.ratio}`);
+      // 旧淡青 halo 1.35d → 比值≈1.6；REACode 第 51 轮 contact 档收窄到 0.45d 后，固定 rim 偏移 + haloField 行进占比变大，比值落 [1.45,1.85]
+      const [lo, hi] = r.skirt.contact ? [1.45, 1.85] : [1.55, 1.65];
+      if (!(r.skirt.ratio > lo && r.skirt.ratio < hi)) fail.push(`skirt ratio ${r.skirt.ratio} (contact=${r.skirt.contact})`);
       if (!r.versionUnchanged) fail.push('World mutated');
       if (!r.rtt.w || r.rtt.cover <= 0) fail.push('reflection RT empty');
       r.fail = fail;

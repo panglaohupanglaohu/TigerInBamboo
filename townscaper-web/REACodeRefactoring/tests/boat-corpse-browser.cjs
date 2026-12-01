@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),fs=require('fs');
   await p.goto('http://localhost:8769/index.html?scene=badnorth&grid='+grid);await p.waitForFunction(()=>window.rea?.battle?.running);
   reports.push({grid,...await p.evaluate(async()=>{
    const T=await import('three'),b=rea.battle,error=(a,c)=>Math.max(...a.elements.map((v,i)=>Math.abs(v-c.elements[i])));
-   b.paused=true;b.t=4;b.nextWave=3;b.update(0);const boat=b.boats[0],u=boat.crew[0];
+   b.paused=true;/* 视锥裁剪 LOD 会压缩实例下标，测逐下标姿态时关掉 */b.unitLodEnabled=false;b.t=4;b.nextWave=3;b.update(0);const boat=b.boats[0],u=boat.crew[0];
    b.group.position.set(2,1,-3);b.group.rotation.y=.4;b.group.scale.setScalar(1.2);b.group.updateMatrixWorld(true);
    const arrow=(target,x,y,z)=>{const mesh=new T.Object3D();b.group.add(mesh);const a={mesh,t:1,dur:1,from:[x,y,z],to:[x,y,z],shot:{v:3,th:Math.PI/2},target,stuck:false};b.arrows.push(a);b.update(0);return a};
    u.hp=1;arrow(u,u.x,u.y+.08,u.z);

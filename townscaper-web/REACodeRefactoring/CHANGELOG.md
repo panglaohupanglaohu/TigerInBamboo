@@ -1,3 +1,10 @@
+## 2026-12-02T22:00:00+08:00 · 第 61 批 d：全量浏览器回归 + 全页冒烟修复
+
+- 浏览器全量 374 项：首轮失败项全部修复后单独复跑通过。真实缺口 4 个：garden C07 摘要缺 plotSizes/bigPlots/links 且 gardenRules 未传入 planGardenC07（build/buildings.js）；gridpatch.html 编辑命中外圈 patch → 改选最内圈；squad-hud.html 首个 rAF 时间戳早于 performance.now() 致 dt<0 抛错 → 钳 0；core/rectbin-c08.js churn 从 c0 起编号与存活块重名 → 跳过已占键（tests/rectbin-c08.mjs 加回归断言）。
+- 其余为判据/夹具过期：shore-skirt-field 反向档加 contact:false；snow-windaround 判据改相对噪声；shrub-wide-band 加 enhance=0 避开默认场景组合；ao-directional-tint、atlas、blotch(-soft)、boat-corpse、fire、flag-pause、grid-thick、house-fire-slope、merge-bench、mixed-persp-main、node-editor-drag、outline-thickness、reflection-projection、spear(-sweep) 对齐当前默认；ao-stages.html 转发 roofband 参数。
+- 冒烟加载 R 全部 232 个 html：230 页无报错；compare.html（../REACode/Townscaper.html 在服务根外）与 learn.html（42 张 learn/thumbs 早于本批即缺）为环境/资产原因。
+- node 530 个 .mjs 全过；serve-guard（需 8799 空闲）过；能力自检 95/95。
+
 ## 2026-12-02T18:00:00+08:00 · 第 61 批 b：原作 234fee3ab 的 22 个模块 / 16 个 lab 迁入并接管线；登记扩到 230 模块 + 150 页
 
 - 22 个新模块迁入（badnorth/blood-decal、melee-blood、hit-fx；life/butterfly-flock、butterfly-orbit；build/church-porch、tower-crown、terrace-wall、pipe-frame、lighthouse-tower、multitile-ao；terrain/cliff-rock、cliff-tex-shade、field-stripes、ground-patches、plaza-patch、shore-foam；core/palette15；ui/lang-switch、portrait-card、undo-stack；tools/obj-town-export）+ 16 个 lab，与原作 ✓/✗ 数逐页相等。

@@ -62,7 +62,8 @@ export function churn(bin, { steps = 600, seed = 3, pRemove = .45, minSize = 2, 
     if (bin.placed.size && rnd() < pRemove) { const keys = [...bin.placed.keys()]; bin.remove(keys[Math.floor(rnd() * keys.length)]); }
     else {
       const w = minSize + Math.floor(rnd() * (maxSize - minSize + 1)), h = minSize + Math.floor(rnd() * (maxSize - minSize + 1));
-      if (!bin.place('c' + (n++), w, h, { attempts, rng: rnd })) fails++;
+      let key = 'c' + (n++); while (bin.placed.has(key)) key = 'c' + (n++);   // 同一个 bin 上可多次 churn：跳过仍存活的旧键
+      if (!bin.place(key, w, h, { attempts, rng: rnd })) fails++;
     }
     if (i % 10 === 9 || i === steps - 1) { const r = bin.report(); curve.push({ step: i + 1, fill: r.fill, largestShare: r.largestShare, freeLeaves: r.freeLeaves, leaves: r.leaves, placed: r.placed, fails }); }
   }

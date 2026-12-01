@@ -71,7 +71,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.waitForFunction(() => { const t = document.querySelector('#status').textContent; return t !== '__pending__' && /提交比/.test(t); }, null, { timeout: 120000 });
     const status = await p.textContent('#status');
     assert.ok(/整片重建 \d/.test(status), '状态栏应报整片重建耗时：' + status);
-    assert.ok(/小网格 330 个/.test(status), '按钮默认 trisPerMesh=64 时四边格应是 330 个小网格：' + status);
+    // 小网格数 = Σ ceil(块三角/64)，落在 [T/64, T/64+块数]（屋顶瓦带等后续批次加三角后不再是固定 330）
+    { const N = +status.match(/小网格 (\d+) 个/)?.[1], m = status.match(/(\d+) 块 (\d+) 三角/), C = +m?.[1], T = +m?.[2];
+      assert.ok(N >= T / 64 && N <= T / 64 + C, `按钮默认 trisPerMesh=64：小网格 ${N} 应在 [${T}/64, +${C}]：` + status); }
     await p.locator('#scene').screenshot({ path: 'artifacts/coverage/save-mesh-bench-panel-r148.png' });
 
     assert.deepEqual(errors, []);

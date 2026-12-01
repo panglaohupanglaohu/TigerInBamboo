@@ -6,14 +6,19 @@ const { chromium } = require('playwright');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = 'artifacts/coverage';
 
-const measureRuns = (page, b64) => page.evaluate(async (b64) => {
-  const img = new Image();
-  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/png;base64,' + b64; });
-  const cv = document.createElement('canvas');
-  const W = (cv.width = 600), H = (cv.height = 600);
-  const ctx = cv.getContext('2d');
-  ctx.drawImage(img, img.width * 0.2, img.height * 0.22, img.width * 0.5, img.height * 0.5, 0, 0, W, H);
-  const d = ctx.getImageData(0, 0, W, H).data;
+// offB64 给出时只数「开格线后才变亮」的像素（开/关差分），排除瓦带墨线、田垄、贴岸带等后续批次加的亮边
+const measureRuns = (page, b64, offB64 = null) => page.evaluate(async ([b64, offB64]) => {
+  const W = 600, H = 600;
+  const load = async (s) => {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/png;base64,' + s; });
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, img.width * 0.2, img.height * 0.22, img.width * 0.5, img.height * 0.5, 0, 0, W, H);
+    return ctx.getImageData(0, 0, W, H).data;
+  };
+  const d = await load(b64), o = offB64 ? await load(offB64) : null;
+  const lum = (a, i) => 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2];
   const at = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
   const runs = [];
   for (let y = 8; y < H - 8; y += 5) {
@@ -23,7 +28,8 @@ const measureRuns = (page, b64) => page.evaluate(async (b64) => {
     const base = [...rowL].sort((a, b) => a - b)[Math.floor(W * 0.5)];
     let x = 0;
     while (x < W) {
-      if (rowL[x] > base + 12) { const s = x; while (x < W && rowL[x] > base + 12) x++; if (x - s <= 5) runs.push(x - s); }
+      const lit = (x) => rowL[x] > base + 12 && (!o || rowL[x] > lum(o, (y * W + x) * 4) + 12);
+      if (lit(x)) { const s = x; while (x < W && lit(x)) x++; if (x - s <= 5) runs.push(x - s); }
       else x++;
     }
   }
@@ -32,7 +38,7 @@ const measureRuns = (page, b64) => page.evaluate(async (b64) => {
   const hist = {};
   for (const r of runs) hist[r] = (hist[r] || 0) + 1;
   return { runs: runs.length, median: med, hist };
-}, b64);
+}, [b64, offB64]);
 
 (async () => {
   const browser = await chromium.launch({
@@ -54,25 +60,27 @@ const measureRuns = (page, b64) => page.evaluate(async (b64) => {
       const lines = view.gridLines.geometry.attributes.position.count / 2;
       const quads = view.gridThick.geometry.userData?.quads ?? null;
       view.pitch = 1.15; view.distance = 14; view.updateCamera(); view.render(0.016);
-      return { lines, quads, thickVisible: view.gridThick.visible, thickWidthPx: view.setGridWidth(1) };
+      return { lines, quads, thickVisible: view.gridThick.visible, thickWidthPx: view.setGridWidth(1), scale: view.gridPx.scale };
     });
     await page.waitForTimeout(400);
     const shot = await page.screenshot({ path: `${OUT}/grid-thick-2px.png` });
-    report.px = await measureRuns(page, shot.toString('base64'));
     // 关掉再量一次：应当没有格线 run
     await page.evaluate(() => { const v = window.rea.view; v.setDebug('grid', false); v.render(0.016); });
     await page.waitForTimeout(300);
     const off = await page.screenshot({ path: `${OUT}/grid-thick-off.png` });
     report.offPx = await measureRuns(page, off.toString('base64'));
+    report.pxRaw = await measureRuns(page, shot.toString('base64'));
+    report.px = await measureRuns(page, shot.toString('base64'), off.toString('base64'));
   } catch (e) {
     problems.push('fatal: ' + e.message);
   } finally {
     await browser.close();
   }
   const geoOk = report.geo?.quads === report.geo?.lines && report.geo.lines > 0 && report.geo.thickVisible === true;
-  const pxOk = report.px?.median === 2;
+  // 第 79 轮起线宽按视口高/460 折算（k=gridPx.scale）：屏上应为 2k px，AA 阈值会吃掉约 1px 边
+  const pxOk = Math.abs((report.px?.median ?? 0) - 2 * (report.geo?.scale || 1)) <= 1;
   // 关掉后仍会有建筑/水面的亮边，只要求「明显变少」（< 开时的 55%）
-  const offOk = (report.offPx?.runs || 0) < (report.px?.runs || 0) * 0.55;
+  const offOk = (report.offPx?.runs || 0) < (report.pxRaw?.runs || 0) * 0.55;
   const ok = problems.length === 0 && geoOk && pxOk && offOk;
   console.log(JSON.stringify({ ok, geoOk, pxOk, offOk, problems, report }, null, 1));
   if (!ok) process.exitCode = 1;

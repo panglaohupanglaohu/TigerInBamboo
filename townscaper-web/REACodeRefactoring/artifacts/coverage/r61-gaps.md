@@ -29,3 +29,9 @@ churchporch / cliffrock / clifftexshade / pipeframe / palette15 / multitile(→m
 ## 仍与原作不同（如实）
 
 - hitfx 未替换主战斗命中反馈；churchporch 未接 buildings 教堂门自动生成；cliffrock 未替换共享地形悬崖着色——原作同样只在 lab 用，非缺口但可作为后续增强。
+
+## r61d 全量回归
+
+- 浏览器 374 项全过（含单独复跑）；冒烟 232 页，2 页环境/资产原因（compare 跨服务根、learn 缺 42 张缩略图）；node 530 + serve-guard + 能力 95/95 全过。
+- 修复真实缺口 4 个：garden C07 摘要/规则、gridpatch 编辑选最内圈、squad-hud 负 dt、rectbin-c08 churn 重名键。
+- 剩余：受阻 3 项（combatfx 版权美术、floatprobe 真机多 GPU、spheretown 几何下界 95%）+ lab-only 增强 3 项（hitfx、churchporch、cliffrock）；无待重构批次。

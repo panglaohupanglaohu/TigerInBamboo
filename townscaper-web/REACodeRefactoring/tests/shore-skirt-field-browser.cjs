@@ -91,7 +91,7 @@ const measure = () => {
         const { buildShore } = await import('./src/water/shore.js');
         const { view, world, grid } = rea;
         const shore = buildShore(view.town, grid, view.index, {
-          posts: view.worldMesh.posts, shape: view.worldMesh.shape, skirtWidth: view.skirtWidth ?? 1, haloField: false,
+          posts: view.worldMesh.posts, shape: view.worldMesh.shape, skirtWidth: view.skirtWidth ?? 1, haloField: false, contact: false,   // 旧档 = 1.35d 淡青 halo（第 51 轮 contact 收到 0.45d 后几乎不翻面，复现不了对照）
         });
         const g = shore.skirt, pos = g.attributes.position.array, idx = g.index.array;
         const signs = [];

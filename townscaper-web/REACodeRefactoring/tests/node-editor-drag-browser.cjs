@@ -224,7 +224,8 @@ const LAYOUT = {
       return { v0, v1, v2, delta: v1 - v0, target: g.nodes.get('select').out.out, calls: sinkState.calls, last: sinkState.last, transform: mover.style.transform, valueText: document.querySelector('#value').textContent };
     });
     samples.step = step;
-    if (Math.abs(step.delta - 10) > 1e-6) fail(`speed 40 × dt 0.25 应走 10，实得 ${step.delta}`);
+    // r58 按原作改正 OnTrue=-33.8 / OnFalse=226.9：按下后朝目标（更小）走 10
+    if (Math.abs(step.delta - 10 * Math.sign(step.target - step.v0)) > 1e-6) fail(`speed 40 × dt 0.25 应朝目标走 10，实得 ${step.delta}`);
     if (step.v2 !== step.target) fail('tick(100) 后应停在目标值');
     if (!/translate/.test(step.transform)) fail('sink 触发后预览块应被移动（transform 为空）');
 

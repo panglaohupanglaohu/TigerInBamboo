@@ -30,4 +30,6 @@ for (const n of nodes.filter((n) => n.leaf && n.used)) assert.ok(live.some((r) =
 for (const k of [...b.placed.keys()]) assert.ok(b.remove(k));
 assert.equal(b.report().leaves, 1); assert.equal(b.report().fill, 0);
 console.log({ meanFillLate: +meanFill.toFixed(3), freeLeaves: rep.freeLeaves, largestShare: +rep.largestShare.toFixed(3), merges: rep.merges, splits: rep.splits, crossLeaf: live.filter((r) => r.leaves > 1).length });
+// rectbin-c08.html 会在同一个 bin 上多次 churn：键不能与仍存活的旧块重名
+{ const r = new RectBin(64, 64); churn(r, { steps: 200, seed: 3, pRemove: .25 }); assert.doesNotThrow(() => churn(r, { steps: 200, seed: 4, pRemove: .5 })); }
 console.log('PASS rectbin-c08');

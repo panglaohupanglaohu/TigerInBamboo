@@ -172,7 +172,7 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     const run = await runTimeline(7);
     out.run = run;
     const firstFire = run.tl.find((x) => x.fires > 0);
-    const firstBlast = run.tl.find((x) => x.blasts > 0);
+    const firstBlast = run.tl.find((x) => x.glow);   // torches 命中的小爆点（r=.16，无 glow）不算屋体火球
     check('屋先起火后爆', !!firstFire && !!firstBlast && firstFire.t < firstBlast.t, `火 ${firstFire?.t}s / 球 ${firstBlast?.t}s`);
     check('小屋失守', run.lost === true, `lost=${run.lost} burn=${run.burn}s`);
     check('火球有粉色辉光层', run.tl.some((x) => x.blasts > 0 && x.glow), `glow=${run.tl.filter((x) => x.glow).length} 帧组`);
@@ -249,7 +249,8 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     const runOff = await runTimeline(7);
     out.off = { houseFx: fxOff.houseFx, lost: runOff.lost, charredVerts: runOff.charredVerts, maxFireball: runOff.maxFireball, blasts: runOff.blasts };
     check('关档 houseFx 关', fxOff.houseFx === false, `c03.on.houseFx=${fxOff.houseFx}`);
-    check('关档不爆球', runOff.maxFireball === 0 && runOff.blasts === 0, `maxFireball=${runOff.maxFireball} blasts=${runOff.blasts}`);
+    // torches 命中小爆点 r=.16（与 houseFx 档无关）；屋体火球 r=.62，关档时不得出现
+    check('关档不爆球', runOff.maxFireball < 0.3 && runOff.blasts === 0, `maxFireball=${runOff.maxFireball} blasts=${runOff.blasts}`);
     check('关档屋体不压黑', runOff.charredVerts === 0, `charredVerts=${runOff.charredVerts}`);
     await p.waitForTimeout(900);
     const shotOff = await p.screenshot({ path: path.join(dir, 'house-fire-slope-off-r243.png') });

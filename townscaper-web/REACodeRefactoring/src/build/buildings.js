@@ -196,7 +196,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
       if (!cur || k < cur.k) door.set(house[c.id], { k, key: c.id + ':' + i });
     }
   }
-  const gardenC07 = world.gardenPlots ? planGardenC07(world, yardComps, door, nbr, path) : null;   // r56 C07（默认关）
+  const gardenC07 = world.gardenPlots ? planGardenC07(world, yardComps, door, nbr, path, world.gardenRules || undefined) : null;   // gardenRules：?bigplot= / A/B 档（bigField 等）   // r56 C07（默认关）
 
   /* r55 piercefloor: lintel block above an opening (world.lintels). Thickness ≤ the slab budget
    * (world.archSlab, default .05) and the block never crosses the storey line above. */
@@ -998,5 +998,6 @@ function gardenC07Summary(g, comps, path) {
   if (!g) return null;
   const paths = [];
   for (const comp of comps) for (const c of comp) if (path[c.id]) paths.push(c.id);
-  return { stats: g.stats, plots: g.plots.length, plotCells: g.plotOf.size, paths, doors: [...g.doorCells.keys()], hubs: [...g.hubs] };
+  return { stats: g.stats, plots: g.plots.length, plotCells: g.plotOf.size, plotSizes: g.stats.plotSizes, bigPlots: g.stats.bigPlots,
+    paths, doors: [...g.doorCells.keys()], hubs: [...g.hubs], links: [...g.links].map(([id, es]) => [id, [...es]]) };
 }

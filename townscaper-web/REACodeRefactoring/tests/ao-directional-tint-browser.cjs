@@ -68,7 +68,7 @@ const STAGES = ['flat', 'up', 'voxel', 'directional'];
     // 本机静态服务在并发拉 ES module 时偶发 ERR_CONNECTION_RESET（ThreadingHTTPServer 的 backlog=5）→ 失败重载
     let loaded = false;
     for (let i = 0; i < 4 && !loaded; i++) {
-      await p.goto('http://127.0.0.1:8769/ao-stages.html?baked=1&grid=quad&stage=flat', { timeout: 60000 });
+      await p.goto('http://127.0.0.1:8769/ao-stages.html?baked=1&grid=quad&stage=flat&roofband=0', { timeout: 60000 });
       for (let k = 0; k < 40 && !loaded; k++) {
         await p.waitForTimeout(500);
         loaded = await p.evaluate(() => { const r = window.aoStageReport && window.aoStageReport(); return !!r && !r.rebuilding; });

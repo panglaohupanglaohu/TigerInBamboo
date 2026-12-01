@@ -7,7 +7,7 @@ const{chromium}=require('playwright'),fs=require('fs');
   let samples=0;const field=rea.view.atmosphere,original=field.sample;field.sample=function(...args){samples++;return original.apply(this,args)};
   try{b.paused=false;for(let i=0;i<30;i++)b.update(1/60)}finally{b.paused=true;field.sample=original}
   const moving=snapshot(),motion=Math.max(...after.map((v,i)=>Math.abs(v-moving[i])));if(motion<1e-5||samples<flags.length*30)throw Error('shared wind/animation did not resume');
-  let disposed=0;for(const f of flags){const c=f.userData.cloth,m=c.material;if(m.alphaTest!==.5||m.color.getHex()!==0xffffff||!m.map?.userData.banner||c.geometry.attributes.uv.count!==22)throw Error('banner not integrated');for(const r of [c.geometry,m,m.map])r.addEventListener('dispose',()=>disposed++);f.traverse(o=>{if(o.geometry)o.geometry.addEventListener('dispose',()=>disposed++);if(o.material)o.material.addEventListener('dispose',()=>disposed++)})}window.bannerDisposals=()=>disposed;
+  let disposed=0,expected=0;for(const f of flags){const c=f.userData.cloth,m=c.material;if(m.alphaTest!==.5||m.color.getHex()!==0xffffff||!m.map?.userData.banner||c.geometry.attributes.uv.count!==22)throw Error('banner not integrated');for(const r of [c.geometry,m,m.map]){r.addEventListener('dispose',()=>disposed++);expected++}f.traverse(o=>{if(o.geometry){o.geometry.addEventListener('dispose',()=>disposed++);expected++}if(o.material){o.material.addEventListener('dispose',()=>disposed++);expected++}})}window.bannerDisposals=()=>disposed;window.bannerExpected=expected;/* 第 60 批旗徽等子网格加入后不再是固定 15：每个注册过的资源都要释放 */
   let curveError=0,constraintError=0;
   for(const f of flags){const top=f.position.clone();top.y+=.58;const P=f.userData.parts,a=f.userData.cloth.geometry.attributes.position,seg=f.userData.SEG;let prev=top;
    for(const p of P){constraintError=Math.max(constraintError,Math.abs(p.distanceTo(prev)-.075));prev=p}
@@ -21,7 +21,7 @@ const{chromium}=require('playwright'),fs=require('fs');
    if(!hits.length){visibleAngle={flagIndex,yaw,pitch};break search;}
   }
   if(!visibleAngle)throw Error('no unobstructed flag fixture camera');window.reviewFlags=flags;return{flags:flags.length,pauseDrift,motion,windSamples:samples,curveError,constraintError,visibleAngle};});
-  reports.push({grid,...report});await p.screenshot({path:`artifacts/coverage/flag-pause-${grid}.png`});await p.evaluate(()=>rea.loadScene('town'));await p.waitForFunction(()=>!rea.battle.running);await p.evaluate(()=>{for(const f of reviewFlags)if(f.parent||f.userData.cloth.parent)throw Error('flag retained after scene stop');if(bannerDisposals()!==15)throw Error('banner resource cleanup '+bannerDisposals())});
+  reports.push({grid,...report});await p.screenshot({path:`artifacts/coverage/flag-pause-${grid}.png`});await p.evaluate(()=>rea.loadScene('town'));await p.waitForFunction(()=>!rea.battle.running);await p.evaluate(()=>{for(const f of reviewFlags)if(f.parent||f.userData.cloth.parent)throw Error('flag retained after scene stop');if(bannerDisposals()!==window.bannerExpected||bannerExpected<15)throw Error('banner resource cleanup '+bannerDisposals())});
  }
  if(errors.length)throw Error(errors.join('\n'));fs.writeFileSync('artifacts/coverage/flag-pause-browser.json',JSON.stringify({reports,errors},null,2));console.log('PASS actual Battle flags: pause, shared wind, Bezier, constraints and scene removal',reports);
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
