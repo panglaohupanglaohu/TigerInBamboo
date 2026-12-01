@@ -1,7 +1,7 @@
 // 第 58 批 nav：REACode src/boxtest.js 余项——时间参数化扫掠调度（到达时间错开）、船体岸礁 / 泊位区让行死锁、原版二维规划。
 // ① scheduleDeparture 纯逻辑：同一母船出发、与离港船相向 → 零延迟有冲突，选出的延迟用独立裁剪面积逐 0.05s 复核为零；
 // ② planRaid2D 逐格对账原版 planRaid（23/45 站、裁剪面积 13.63）；岸礁拒绝后没有一格压陆地；
-// ③ 真实 Battle（种子化，母船出发）：boatSchedule 关 → 四边岛单船在空海面让行死锁（hold 帧 > 600）；开 → 0；
+// ③ 真实 Battle（种子化，母船出发）：旧口径（legacyBerthCheck）→ 四边岛单船在空海面让行死锁（hold 帧 > 600）；开 / r59 默认 → 0；
 // ④ 密集来袭（每 7s 一波）：关 → 实际船体重叠帧 > 0；开 → 0，且调度真推迟过出发。
 import assert from 'node:assert/strict';
 import { scheduleDeparture, boatTrack, sweptConflicts, hullFootprint, hullReef, planRaid2D, auditRaid } from '../src/badnorth/landing-plan.js';
@@ -62,14 +62,14 @@ import { makeIsland, stripWorld, Battle } from './fixtures/g5-battle.mjs';
 }
 
 /* ③④ 真实 Battle */
-function run(grid, seed, on, frames, gap) {
+function run(grid, seed, on, frames, gap, legacy = true) {
   let s = seed; const saved = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   try {
     const { world, view } = makeIsland(grid, 7);
     let cx = 0, cz = 0; for (const c of world.cells) { cx += c.cx; cz += c.cz; } cx /= world.cells.length; cz /= world.cells.length;
     const far = world.cells.filter((c) => world.top(c) === 0).sort((a, b) => Math.hypot(b.cx - cx, b.cz - cz) - Math.hypot(a.cx - cx, a.cz - cz))[0];
     view.boatOrigins = () => [{ x: far.cx, z: far.cz }];
-    view.boatSchedule = on; view.trafficAudit = true;
+    view.boatSchedule = on; view.trafficAudit = true; view.legacyBerthCheck = legacy;
     const b = new Battle(view); b.start(world); b.nextWave = 0;
     let lw = 0;
     for (let k = 0; k < frames; k++) { b.update(1 / 30); if (gap && b.wave !== lw) { lw = b.wave; b.nextWave = b.t + gap; } }
@@ -81,6 +81,8 @@ function run(grid, seed, on, frames, gap) {
   assert.ok(off.holdFrames > 600, `关：单船泊位区邻岸格误判 → 空海面停船 ${off.holdFrames} 帧`);
   assert.equal(on.holdFrames, 0, '开（berthClear .8）：不再死锁');
   assert.equal(on.reefFrames, 0, '且船体不压岸礁');
+  const def = run('quad', 104729, false, 900, 0, false);
+  assert.equal(def.holdFrames, 0, `r59：默认路径（不开 boatSchedule）也用 berthClear .8，不再死锁（${def.holdFrames}）`);
   console.log(`PASS ③ 四边岛母船出发：hold 帧 ${off.holdFrames} → ${on.holdFrames}，压礁帧 ${off.reefFrames} → ${on.reefFrames}`);
 }
 {

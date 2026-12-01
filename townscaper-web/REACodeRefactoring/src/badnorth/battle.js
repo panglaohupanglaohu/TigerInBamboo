@@ -85,6 +85,8 @@ export class Battle {
     //   flowMode      'vertex'（顶点距离场连续流）| 'poly'（面级流场 + 通口 + 漏斗 + 视线捷径），见 battle-navigation.flowAim
     const q58 = new URLSearchParams(globalThis.location?.search ?? ''), opt58 = (k) => view[k] === true || q58.get(k) === '1';
     this.crowdFluid = opt58('crowdFluid'); this.boatSchedule = opt58('boatSchedule'); this.ballisticDrag = opt58('ballisticDrag'); this.trafficAudit = opt58('trafficAudit'); this.combatPoses = opt58('combatPoses');
+    //   legacyBerthCheck  复现旧口径：岸礁查到泊位前沿（berthClear 0）——单船会在空海面让行死锁（r58 berth 测试 / r59 种子扫描：约 1/7 局首船 26 s 不靠岸）。默认关 = berthClear .8
+    this.legacyBerthCheck = opt58('legacyBerthCheck');
     // flowMode 缺省 'vertex'（实测取舍，tests/r58-poly-flow.mjs）：'poly' 在四边 / 混合各 3 局种子化 1200 帧里卡步 12278→10735 / 3176→2909、
     //   四边采纳率 .833→.876、步行总长 1312→1285，无人走出分层图；但会让 C01 成列行军到达后的方块落位挤到 0.019（tests/battle-c01.mjs
     //   要求 0.1–0.2），所以不默认开。?flowMode=poly / view.flowMode='poly' 开
@@ -920,7 +922,7 @@ export class Battle {
       if (b.state === 'in') {
         if (b.delay > 0) { b.delay -= dt; b.hold = false; b.x = b.from[0]; b.z = b.from[1]; }   // [opt-in boatSchedule] 母船处候发，不占让行
         else {
-        const st = steerBoat(b, this.boats, bi, { world: this.world, except: [b.land], berthClear: this.boatSchedule ? 0.8 : 0 });
+        const st = steerBoat(b, this.boats, bi, { world: this.world, except: [b.land], berthClear: this.legacyBerthCheck && !this.boatSchedule ? 0 : 0.8 });
         b.hold = st.hold; this.trafficStats.holdFrames += st.hold ? 1 : 0; this.trafficStats.sidestepFrames += st.offset ? 1 : 0;
         b.avoid = (b.avoid || 0) + ((st.hold ? b.avoid || 0 : st.offset) - (b.avoid || 0)) * Math.min(1, dt * 3);
         if (!st.hold) {
@@ -933,7 +935,7 @@ export class Battle {
       } else if (b.state === 'unload') {
         b.hold = false;
         b.wait += dt;
-        for (const u of b.crew) if (u.onBoat && !u.dead && b.wait > 0.3 + u.seat * 0.25) { u.onBoat = null; u.x = b.land.cx + (Math.random() - 0.5) * 0.3; u.z = b.land.cz + (Math.random() - 0.5) * 0.3; }
+        for (const u of b.crew) if (u.onBoat && !u.dead && b.wait > 0.3 + u.seat * 0.25) { u.onBoat = null; u.x = b.land.cx + (Math.random() - 0.5) * 0.3; u.z = b.land.cz + (Math.random() - 0.5) * 0.3; if (this.#cellAt(u.x, u.z) !== b.land) { u.x = b.land.cx; u.z = b.land.cz; } }   // r59：小格 / 窄滩上 ±.15 抖动会落到邻海格（navFloor 仍是登陆层 → 出分层图），落出登陆格就回格心
         if (b.crew.every((u) => !u.onBoat || u.dead) && b.wait > 4) { b.state = 'out'; b.t = 0; }
       } else {
         const st = steerBoat(b, this.boats, bi);
