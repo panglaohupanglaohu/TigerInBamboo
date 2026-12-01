@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T14:30:00+08:00",
+  "updatedAt": "2026-12-01T18:00:00+08:00",
   "scope": "原版 src + engine 的全部 JS；vendor、页面内联脚本与工具另列后续范围。",
   "modules": [
     {
@@ -2000,7 +2000,7 @@
         "src/terrain/terrainmesh.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）terrainmesh 层连续软坡（world.softTops，无裂缝）+ 形变侧壁碰撞 pushOut/heightAt；Battle 单位尚未调用。",
+      "gap": "（第 55 批，浏览器验收）terrainmesh 层连续软坡（world.softTops，无裂缝）+ 形变侧壁碰撞 pushOut/heightAt；Battle 单位尚未调用。（第 60 批）Battle 单位接入：?terrainCollide=1 时单位脚点对形变侧壁 pushOut、高度取 heightAt 并缓动（关时逐位旧路径，tests/r60-battle-arch-terrain.mjs）。",
       "clips": [
         "1671808851895627776",
         "1447488323845509121"
@@ -2228,7 +2228,7 @@
         "src/world/navgraph.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）过梁几何 + 拱下精确净空 + buildNav underArches；Battle 运行时尚未接。",
+      "gap": "（第 55 批，浏览器验收）过梁几何 + 拱下精确净空 + buildNav underArches；Battle 运行时尚未接。（第 60 批）Battle 运行时接入：?archNav=1 / view.archNav 时 BattleNavigation 用当前 worldMesh 的 archBudgets 调 buildNav underArches，拱下净空不足的格层 canStep 拦截（tests/r60-battle-arch-terrain.mjs）。",
       "clips": [
         "802496920790777856"
       ],
@@ -2414,7 +2414,7 @@
         "grids.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "buildInfinite 支持 origin 任意块中心开窗口、windowSeam 实测重叠区 raw/patch/blend 逐位一致；页面里未加平移窗口的交互。",
+      "gap": "buildInfinite 支持 origin 任意块中心开窗口、windowSeam 实测重叠区 raw/patch/blend 逐位一致；页面里未加平移窗口的交互。（第 60 批核对）上条说明已过时：infinite-stream.html 已有 origin 平移窗口交互。",
       "clips": [
         "1151137783785771008"
       ],
@@ -2478,7 +2478,7 @@
         "src/world/space-visibility.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）逐格穿行射线（薄墙不漏）+ 整楼明暗烘焙 + 灰点叠加层；未写入地形顶点色。",
+      "gap": "（第 53 批）逐格穿行射线（薄墙不漏）+ 整楼明暗烘焙 + 灰点叠加层；未写入地形顶点色。（第 60 批）写入地形顶点色：world.rayvisTint / 环境面板「开阔度压暗地面」把整楼开阔度按顶点平均乘进 WorldMesh 颜色，只压暗、关闭逐位复原（tests/r60-rayvis-tint.mjs）。",
       "clips": [
         "798580832906739712"
       ],
@@ -2893,7 +2893,7 @@
         "wfc.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "diagnoseTiles：多边形网格 AC 传播找死 tile 与无人接的接口；页面未显示诊断结果。",
+      "gap": "diagnoseTiles：多边形网格 AC 传播找死 tile 与无人接的接口；页面未显示诊断结果。（第 60 批核对）上条说明已过时：wfc.html 已显示 diagnoseTiles 诊断结果。",
       "clips": [
         "1164926304640229376"
       ],
@@ -3083,7 +3083,7 @@
         "src/core/corner-footprint.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）cornerCutPlan 二分着色切角 + footprintMetrics（与原 runMetrics 一致）+ islandFootprints；只读未接 WorldMesh。",
+      "gap": "（第 53 批）cornerCutPlan 二分着色切角 + footprintMetrics（与原 runMetrics 一致）+ islandFootprints；只读未接 WorldMesh。（第 60 批）接 WorldMesh：world.cornerFootprint / 环境面板「切角顶面」把切角轮廓细分进地形顶面扇形，面积守恒无洞，角缝压暗；混合网格退回 alt（tests/r60-squarehex-terrain.mjs）。",
       "clips": [
         "1471817524148940807"
       ],
@@ -3775,7 +3775,7 @@
         "ui.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "等墨量线宽接进共享工具栏；徽记只做折数闭合检查，未画徽记图形。",
+      "gap": "等墨量线宽接进共享工具栏；徽记只做折数闭合检查，未画徽记图形。（第 60 批）徽记图形：emblemSvg 皇冠/六边底片/月桂/放射三角/内芯五层，ui.html 图标页 0°/90° 两枚并读回（tests/icon-ink.mjs、r50-page-entries-browser.cjs）。",
       "clips": [
         "1201179450668441600",
         "1024679338292256769"
@@ -4050,7 +4050,7 @@
         "src/life/atmosphere.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。",
+      "gap": "（第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。（第 60 批）旗面法线随风向旋转与弯曲（重心切线解析导数，含原波与风抖波），浏览器 ?fx=windflag 编译渲染无错（tests/view-post-extras.mjs）。",
       "clips": [
         "926903893866541057",
         "926890207298899969"
@@ -5042,7 +5042,7 @@
         "ao-stages.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）逐顶点体素太阳阴影进 bakeLighting（与 AO 同一占用场），分块烘焙按影长加边；未接 View 太阳 UI、未目视。",
+      "gap": "（第 53 批）逐顶点体素太阳阴影进 bakeLighting（与 AO 同一占用场），分块烘焙按影长加边；未接 View 太阳 UI、未目视。（第 60 批）View 环境面板「烘焙太阳阴影」(setDebug bakesun) 按当前太阳方位重烘，换方位跟随、关闭逐位复原（tests/r60-bake-sun-view.mjs）。",
       "clips": [
         "1190191289922465793"
       ],

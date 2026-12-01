@@ -1,3 +1,16 @@
+## 2026-12-01T18:00+08:00 · 第 60 批：模块 gap 说明里剩下的 7 个代码缺口接进运行时
+
+JEV 把 206 个模块 gap 分成 144 项已完成、62 项需要动手。逐条核对后确认 7 个真缺口，全部改为 opt-in 实现，默认路径逐位不变；另有 2 条说明已过时（quadinf、socketrock）。
+
+- piercefloor → Battle：开关 ?archNav=1。BattleNavigation 读取当前 worldMesh 的 archBudgets 走 buildNav underArches，拱下净空不足的格层由 canStep 拦截。
+- overhangterrain → Battle：开关 ?terrainCollide=1。单位脚点对形变侧壁调用 pushOut，高度取 heightAt。
+- voxelshadow → View：环境面板新增「烘焙太阳阴影」，换太阳方位后重新烘焙。
+- uidecor：徽记五层 SVG 图形，ui.html 图标页展示。
+- wind：旗面法线跟随风向旋转和弯曲。
+- squarehex → WorldMesh：world.cornerFootprint，环境面板「切角顶面」。
+- rayvis → 地形顶点色：world.rayvisTint，环境面板「开阔度压暗地面」。
+- 全量：能力测试 73/73，node 测试 528 个全部 PASS；证据见 artifacts/coverage/r60-gaps.md。
+
 ## 2026-12-01T14:30+08:00 · 第 59 批：小残差收尾 + 3 个部分项推到上限，REACode 复比无遗漏
 
 - flowfield（73c8fdc6b）：默认泊位让行死锁修复（berthClear 0.8，旧检查 legacyBerthCheck opt-in），卸船偏移落海退回登陆格中心；r57-flowfield-default 用 mulberry32 种子，41 种子 0 失败。

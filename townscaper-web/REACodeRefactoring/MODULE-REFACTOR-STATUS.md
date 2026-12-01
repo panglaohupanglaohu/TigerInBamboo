@@ -30,7 +30,7 @@
 | `engine/surface.js` | `src/terrain/surface-pattern.js`<br>`src/world/view-shading.js` | 0.019 | （第 55 批，浏览器验收）surface 层（格线/层理/砂砾）挂到 View 共享材质地形面；浏览器对照已看。 |
 | `engine/surfaceshadow.js` | `src/light/surface-shadow.js`<br>`src/world/view-shading.js` | 0.048 | （第 55 批，浏览器验收）竖面窄带（0.28 倍）在 View 着色器生效，屋顶排除；浏览器对照已看。 |
 | `engine/vertexlight.js` | `src/core/cube-height.js`<br>`src/light/cube-height.js`<br>`src/sphere/planet.js`<br>`planet.html` | 0.149 | 273帧复核，真实6面低分辨率高度CubeTexture、顶点单次查询及球面实验通过；本地高度暗化解释不等同原作光照/投射阴影，游戏共享World球面融合未接入。 |
-| `engine/voxelshadow.js` | `src/light/bake.js`<br>`src/world/worldmesh.js`<br>`ao-stages.html` | 0.036 | （第 53 批）逐顶点体素太阳阴影进 bakeLighting（与 AO 同一占用场），分块烘焙按影长加边；未接 View 太阳 UI、未目视。 |
+| `engine/voxelshadow.js` | `src/light/bake.js`<br>`src/world/worldmesh.js`<br>`ao-stages.html` | 0.036 | （第 53 批）逐顶点体素太阳阴影进 bakeLighting（与 AO 同一占用场），分块烘焙按影长加边；未接 View 太阳 UI、未目视。 （第 60 批）View 环境面板「烘焙太阳阴影」(setDebug bakesun) 按当前太阳方位重烘，换方位跟随、关闭逐位复原（tests/r60-bake-sun-view.mjs）。 |
 | `engine/watervol.js` | `src/water/watervol.js`<br>`src/water/land-distance.js`<br>`src/core/voxel-distance.js` | 0.059 | 保留已有平面叠层，补level1陆地/各向异性2D中心距离、版本缓存、空场无残影和8资源释放，pipeline补真实开关。仅本地浅水近似，不是一般SDF/完整反射；形变后mask与原作效果仍缺，原版createWaterVolume同名API未保留。 |
 | `engine/waves.js` | `src/water/shore.js`<br>`src/core/wave-cycle.js`<br>`waves.html` | 0.128 | 保留进退方向/独立周期，新增闭环分段浪峰及宽度，可在实际View开关对照。局部谐波是本地美术近似；全局泡沫mask、窄湾交叠和原版同名API仍缺。 |
 | `engine/worldmap.js` | `src/sphere/worldmap.js`<br>`src/sphere/worldmap-material.js`<br>`planet.html` | 0.021 | （第 55 批，浏览器验收）512×256 等距贴图四表面混合上星球，无经度接缝，与格子海陆一致 97%（?map=1）。 |
@@ -80,18 +80,18 @@
 | `src/mountainlight.js` | `src/core/mountain-bake.js`<br>`src/world/view-shading.js` | 0.03 | （第 55 批，浏览器验收）山体烘焙图集接进 View 岩壁，运行时 0 次法线采样；「球面混合」核实原模块没有（已过时）；真 GPU 性能未测。 |
 | `src/navgraph.js` | `src/world/save.js`<br>`river-nav.html` | 0.038 | （第 55 批，浏览器验收）riverFlow 写进存档可选尾段，旧码逐字节兼容，读档 91 段一致。 |
 | `src/navribbon.js` | `src/core/path-samples.js`<br>`src/world/battle-navigation.js`<br>`src/badnorth/battle.js` | 0.036 | （第 53 批）命令路径 Catmull-Rom（不出可站区）、弧长等距、贴地含楼梯、净距带状格；尘粒 AO 是另一片。 |
-| `src/overhangterrain.js` | `src/terrain/soft-tops.js`<br>`src/terrain/terrain-collide.js`<br>`src/terrain/terrainmesh.js` | 0.04 | （第 55 批，浏览器验收）terrainmesh 层连续软坡（world.softTops，无裂缝）+ 形变侧壁碰撞 pushOut/heightAt；Battle 单位尚未调用。 |
+| `src/overhangterrain.js` | `src/terrain/soft-tops.js`<br>`src/terrain/terrain-collide.js`<br>`src/terrain/terrainmesh.js` | 0.04 | （第 55 批，浏览器验收）terrainmesh 层连续软坡（world.softTops，无裂缝）+ 形变侧壁碰撞 pushOut/heightAt；Battle 单位尚未调用。 （第 60 批）Battle 单位接入：?terrainCollide=1 时单位脚点对形变侧壁 pushOut、高度取 heightAt 并缓动（关时逐位旧路径，tests/r60-battle-arch-terrain.mjs）。 |
 | `src/paintnormal.js` | `src/core/paint-normal.js`<br>`src/world/view-shading.js` | 0.043 | （第 55 批，浏览器验收）大笔触法线图主轴投影、切线空间扰动接进 View；浏览器对照已看。 |
 | `src/palette.js` | `src/core/palette.js`<br>`src/world/app.js`<br>`wall-palette.html`<br>`src/core/qa-replay.js`<br>`qa-replay.html` | 0.075 | 保留已有墙色预设/固定屋顶成果；本轮524帧后补独立色槽更新、真实World重建和还原。原PNG热更新、多行贴图、最短色相跨调色板渐变/QA及完整原接口仍待补。172732仅可作配色外观参考，实际主题是拖抹，已移至smear映射。 本批200帧复核后补本地最短色相HSL滑杆、无彩色端点处理；不从画面推导原公式/过渡时长，PNG、QA和持久化仍待补。 本批814帧纠正QA误归：视频为复杂建筑编辑，不证明随机模块色；新增16步编辑/检查/异常恢复为本地回放，完整原作QA和PNG仍未覆盖。 |
 | `src/patchblend.js` | `src/terrain/patch-blend.js`<br>`src/world/view-shading.js` | 0.018 | （第 55 批，浏览器验收）岸带手工 UV + 高度混合接进 View；贴图为程序化替身，只画陆侧（水侧是海面材质）。 |
 | `src/patchcluster.js` | `src/core/infinite.js` | 0.015 | （第 53 批）createInfiniteStream 按需流式（3/7 块簇均实跑，无缝）+ quadDual；原 consensus 对照未迁。 |
 | `src/penumbra.js` | `src/world/penumbra-terrain.js`<br>`src/light/penumbra.js` | 0.056 | （第 55 批，浏览器验收）?fx=penumbra3d 地形与悬挑接收面体素半影；开启时非 World 物体（树）不再投 PCF 影。 |
-| `src/piercefloor.js` | `src/core/arch-floor-budget.js`<br>`src/build/buildings.js`<br>`src/world/navgraph.js` | 0.01 | （第 55 批，浏览器验收）过梁几何 + 拱下精确净空 + buildNav underArches；Battle 运行时尚未接。 |
+| `src/piercefloor.js` | `src/core/arch-floor-budget.js`<br>`src/build/buildings.js`<br>`src/world/navgraph.js` | 0.01 | （第 55 批，浏览器验收）过梁几何 + 拱下精确净空 + buildNav underArches；Battle 运行时尚未接。 （第 60 批）Battle 运行时接入：?archNav=1 / view.archNav 时 BattleNavigation 用当前 worldMesh 的 archBudgets 调 buildNav underArches，拱下净空不足的格层 canStep 拦截（tests/r60-battle-arch-terrain.mjs）。 |
 | `src/portrait.js` | `src/ui/slot-portrait.js`<br>`ui.html` | 0.008 | （第 55 批，浏览器验收）ui.html ?portrait=slots 按 PORTRAIT_SLOTS 画程序化头像，IoU 0.994（无原素材）。 |
 | `src/propanim.js` | `src/world/prop-anim-layer.js`<br>`src/core/prop-anim.js`<br>`src/world/app.js` | 0.037 | （第 55 批，浏览器验收）合并道具网格逐顶点 slot 属性 + shader 弹簧，只上传变化槽位；?propanim=1。 |
 | `src/propframe.js` | `src/core/opening-footprint.js`<br>`src/build/buildings.js` | 0.013 | （第 53 批）贪心刚性框道具接进 World 后院（yardProps 开关），零重叠；道具是简单盒子。 |
-| `src/quadinf.js` | `src/core/infinite.js`<br>`grids.html` | 0.01 | buildInfinite 支持 origin 任意块中心开窗口、windowSeam 实测重叠区 raw/patch/blend 逐位一致；页面里未加平移窗口的交互。 |
-| `src/rayvis.js` | `src/core/space-visibility.js`<br>`src/core/vertex-openness.js`<br>`src/world/space-visibility.js` | 0.086 | （第 53 批）逐格穿行射线（薄墙不漏）+ 整楼明暗烘焙 + 灰点叠加层；（56 批）逐顶点烘 + c04 灰度材质；（57 批）三角网格光学 LOS + indoorAt 谓词 + 能力库 world.openness 层。 |
+| `src/quadinf.js` | `src/core/infinite.js`<br>`grids.html` | 0.01 | buildInfinite 支持 origin 任意块中心开窗口、windowSeam 实测重叠区 raw/patch/blend 逐位一致；页面里未加平移窗口的交互。 （第 60 批核对）上条说明已过时：infinite-stream.html 已有 origin 平移窗口交互。 |
+| `src/rayvis.js` | `src/core/space-visibility.js`<br>`src/core/vertex-openness.js`<br>`src/world/space-visibility.js` | 0.086 | （第 53 批）逐格穿行射线（薄墙不漏）+ 整楼明暗烘焙 + 灰点叠加层；（56 批）逐顶点烘 + c04 灰度材质；（57 批）三角网格光学 LOS + indoorAt 谓词 + 能力库 world.openness 层。 （第 60 批）写入地形顶点色：world.rayvisTint / 环境面板「开阔度压暗地面」把整楼开阔度按顶点平均乘进 WorldMesh 颜色，只压暗、关闭逐位复原（tests/r60-rayvis-tint.mjs）。 |
 | `src/rectpack.js` | `src/core/atlas.js` | 0.013 | （第 53 批）recursiveFill / 90° 旋转 / shelfPack 基线 / 手指数两口径；非最优、不自动压缩同原作。 |
 | `src/save.js` | `src/world/save.js`<br>`src/world/app.js`<br>`save-mesh.html` | 0.153 | 321帧复核后修复坏输入原子拒绝、游程越界/尾随垃圾与空列元数据，北境场景身份可往返；兼容旧v5合法串。原作位格式、跨平台拓扑身份、自定义配色及天气/玩法状态仍未覆盖。 |
 | `src/savestring.js` | `src/world/save.js`<br>`src/world/app.js`<br>`save-mesh.html` | 0.049 | 321帧复核后修复坏输入原子拒绝、游程越界/尾随垃圾与空列元数据，北境场景身份可往返；兼容旧v5合法串。原作位格式、跨平台拓扑身份、自定义配色及天气/玩法状态仍未覆盖。 |
@@ -101,12 +101,12 @@
 | `src/smear.js` | `src/world/view-post-extras.js`<br>`src/core/camera-motion.js` | 0.015 | （第 55 批，浏览器验收）?fx=smear 解析切向拖影接进渲染循环，与历史叠加并存；转动时外圈 p95 梯度 17.2→9.7，静止不变。 |
 | `src/smokefx.js` | `src/core/smoke-order.js`<br>`src/life/effects.js` | 0.079 | （第 53 批）火焰卡片噪声 / UV 滚动 / mip 随龄 / cutoff 亮边 + 随火量 PointLight；透明穿插近似。 |
 | `src/snapshot64.js` | `src/world/island-snapshot.js` | 0.021 | （第 53 批）World 剪影真值 64² 存储、crisp 着色器 CPU 孪生、IoU/edgeEnergy/peakGradient/bandPixels/rmse 对照、GPU 读回接口。 |
-| `src/socketrock.js` | `src/core/wfc.js`<br>`wfc.html` | 0.045 | diagnoseTiles：多边形网格 AC 传播找死 tile 与无人接的接口；页面未显示诊断结果。 |
+| `src/socketrock.js` | `src/core/wfc.js`<br>`wfc.html` | 0.045 | diagnoseTiles：多边形网格 AC 传播找死 tile 与无人接的接口；页面未显示诊断结果。 （第 60 批核对）上条说明已过时：wfc.html 已显示 diagnoseTiles 诊断结果。 |
 | `src/spherefusion.js` | `src/sphere/planet-town.js`<br>`planet.html` | 0.021 | （第 55 批，浏览器验收）planet.html ?fusion=1 星球作为共享 World 显示，页面验收零错误。 |
 | `src/spherehouse.js` | `src/sphere/planet-town.js`<br>`planet.html` | 0.011 | （第 55 批，浏览器验收）1–3 层房子按各层松弛角点变形（?floors=mixed），程序化模块。 |
 | `src/splice.js` | `src/build/splice.js`<br>`src/core/world.js`<br>`src/world/save.js`<br>`src/world/app.js` | 0.032 | （第 55 批，浏览器验收）嵌入的房子进存档尾段、快照撤销、编辑器工具（?tool=splice / I 键）。 |
 | `src/squadbanner.js` | `src/badnorth/squad-standard.js`<br>`src/badnorth/battle-g3.js` | 0.028 | （第 55 批，浏览器验收）竖旗横杆金球、金边燕尾旗、金饰盾纹替换 Battle 旗（standards 默认关），程序化。 |
-| `src/squarehex.js` | `src/core/corner-footprint.js` | 0.071 | （第 53 批）cornerCutPlan 二分着色切角 + footprintMetrics（与原 runMetrics 一致）+ islandFootprints；只读未接 WorldMesh。 |
+| `src/squarehex.js` | `src/core/corner-footprint.js` | 0.071 | （第 53 批）cornerCutPlan 二分着色切角 + footprintMetrics（与原 runMetrics 一致）+ islandFootprints；只读未接 WorldMesh。 （第 60 批）接 WorldMesh：world.cornerFootprint / 环境面板「切角顶面」把切角轮廓细分进地形顶面扇形，面积守恒无洞，角缝压暗；混合网格退回 alt（tests/r60-squarehex-terrain.mjs）。 |
 | `src/squigglefield.js` | `src/core/ornament-field.js`<br>`src/ui/ornament.js`<br>`ornament.html` | 0.02 | （第 55 批，浏览器验收）ornament.html 换用卷草场：四折镜像、扭动动画、扫光（?squiggle=1）。 |
 | `src/storydatum.js` | `src/core/story-datum.js` | 0.05 | （第 53 批）共享 World 整数层下楼层线偏差 0；非整数塔基 datum 规则与 measureFacade/windowRows 已迁并测。 |
 | `src/surfacedeco.js` | `src/core/surface-decoration.js`<br>`src/build/buildings.js` | 0.028 | （第 55 批，浏览器验收）门墙段并入长立面、立面绕拐角、archCutout 真挖拱洞。 （第 58 批）surfacedeco-api.js 原接口逐槽对拍 480 组；跨格整立面 quad 0→35、mixed 0→39，几何拱洞 quad 0→2、mixed 0→3。 |
@@ -122,7 +122,7 @@
 | `src/traffic.js` | `src/world/battle-navigation.js`<br>`src/world/layerednav.js` | 0.028 | （第 53 批）L 弯 / T 岔 / 直廊对穿压测全到无死锁，体型重路由；分离仍软约束。 |
 | `src/triGraph.js` | `src/core/trigraph.js`<br>`trigraph.html` | 0.018 | locate / edgeMap / clone / flip / legalize 迁入并实测；浮点谓词无精确算术。 |
 | `src/triflowfield.js` | `src/world/navmesh-flow.js`<br>`navmesh-flow.html` | 0.082 | 面级流场 + 通口 + 漏斗 + 视线捷径接到共享导航面；未接 battle.js，未做方格流场对照页。 （第 58 批）接入 battle.js（flowMode:'poly'），方格/面级对照页 r58-flow-compare.html；卡步 quad 2884/2900（差 0.5%）、mixed 0/0；显示层 nav.poly-flow。 |
-| `src/uidecor.js` | `src/ui/icon-ink.js`<br>`src/ui/icon-toolbar.js`<br>`ui.html` | 0.295 | 等墨量线宽接进共享工具栏；徽记只做折数闭合检查，未画徽记图形。 |
+| `src/uidecor.js` | `src/ui/icon-ink.js`<br>`src/ui/icon-toolbar.js`<br>`ui.html` | 0.295 | 等墨量线宽接进共享工具栏；徽记只做折数闭合检查，未画徽记图形。 （第 60 批）徽记图形：emblemSvg 皇冠/六边底片/月桂/放射三角/内芯五层，ui.html 图标页 0°/90° 两枚并读回（tests/icon-ink.mjs、r50-page-entries-browser.cjs）。 |
 | `src/uikit.js` | `src/badnorth/battle-g3.js`<br>`src/core/playful-layout.js` | 0.053 | （第 55 批，浏览器验收）俏皮指令条 + 每队单 Move 目标 + 地面标记，hold/retreat 真改小队目标（commands 默认关）。 |
 | `src/unitbatch.js` | `src/badnorth/unit-batch-lod.js`<br>`src/badnorth/battle.js` | 0.014 | （第 53 批）原缺口过时（早已实例化）；补视锥剔除 + 小于 9px 简化显示（有渲染器时默认开）。 |
 | `src/unitsnap.js` | `src/world/battle-navigation.js`<br>`src/core/unit-ground-height.js`<br>`src/badnorth/battle.js` | 0.026 | （第 53 批）楼梯踏面脚高接进每帧缓动 + 逐人悬空 / 埋入统计（停下均为 0）。 |
@@ -131,7 +131,7 @@
 | `src/voxelnav.js` | `src/world/fine-portals.js`<br>`src/world/layerednav.js`<br>`src/world/battle-navigation.js` | 0.033 | （第 55 批，浏览器验收）同 fine-portals：portal.width 让体型分档避开窄门。 |
 | `src/wake.js` | `src/core/wake-sampling.js`<br>`src/life/boats.js` | 0.016 | （第 53 批）Wake/Ship 粒子：舷侧泡沫、淡雾、船头水花、Kelvin 角 19.39°，接进 Boats。 |
 | `src/walkreach.js` | `src/terrain/walk-reach.js` | 0.039 | 共享 World 可走分量 + 沿路线补台阶 / 削台；加高可能切断低侧格与更低邻格的连接，个别图全岛可达比例下降；未接生成器默认流程。 |
-| `src/wind.js` | `src/world/view-post-extras.js`<br>`src/life/atmosphere.js` | 0.046 | （第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。 |
+| `src/wind.js` | `src/world/view-post-extras.js`<br>`src/life/atmosphere.js` | 0.046 | （第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。 （第 60 批）旗面法线随风向旋转与弯曲（重心切线解析导数，含原波与风抖波），浏览器 ?fx=windflag 编译渲染无错（tests/view-post-extras.mjs）。 |
 | `src/wobbletex.js` | `src/core/sediment.js`<br>`src/terrain/terrainmesh.js`<br>`src/world/view.js`<br>`sediment.html` | 0.013 | 新增可精确逆Y剪切/世界坐标层理、岩壁专用mask及实际GPU验收，保留旧窄条。原作坐标场/完整纹样未知，通用3D逆场、原CPU曲率/面积漂移/缝差指标接口未逐一迁移，反射/阴影/轮廓仍旧几何近似。 |
 | `engine/outline.js` | `src/world/outline-pass.js`<br>`src/world/view-post-extras.js`<br>`src/render/stroke-line-source.js`<br>`stroke-lines.html` | 0.071 | （第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。 （第 57 批）补笔触法线反差/亮度反差/深度差三种线源，一像素线宽；平地几何法线 0 像素、笔触法线图出线（tests/stroke-line-source.mjs），能力 render.stroke-lines、显示层 strokelines。原片笔触贴图本身无出处，用程序化法线图。 |
 | `engine/spritepack.js` | `src/core/uv-charts.js`<br>`src/core/uv-bake.js`<br>`uv-bake.html`<br>`src/core/chart-tight-pack.js`<br>`chart-tight-pack.html` | 0.021 | （第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。 （第 57 批）图块先转最小外接矩形方向再紧排，填充率 0.538（测试）/0.575（页面）、零重叠；显示层 uvtightbake 接共享 View，能力 asset.uv-tight-pack。紧排为工程补法，非原作算法。 |
