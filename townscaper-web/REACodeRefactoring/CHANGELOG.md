@@ -1,3 +1,25 @@
+## 2026-12-01T08:30+08:00 · 第 58 批：C 节 41 模块实跑验证 + r57 近似 17 项 + 旧缺口 9 项补完，能力 68→73
+
+- C 节 41 个"只按职责合并"模块全部实跑：engine 14 个（c1 fe64092b9）、src 27 个（c3 22e5abe33、c2 30311df15），每个模块一个 node 测试，和原版逐值/逐像素对拍；coverage.json 改为 203 已验证 / 3 部分 / 0 静态。证据见 artifacts/coverage/r58-c-section.md。
+- r57 近似分两组：
+  - approxa（37bb06efc）：ballistic-lut 平均误差 10.2°→1.08°；OnFalse 符号；decal 接缝；blood 随时间演化；icefringe 交界超限 →0；waterline 屏幕定宽 2.0 px；distcontour 假线 →0。
+  - approxb（bdfcc2de0）：rimline 改几何内收；草卡补全；扇贝珠；真剪影边；quadmc 三价角；palette σ 校准；texture-slots 128 纹素图集；stilts/timberframe/backyard 在共享岛匹配 12/60/39。
+- 地形组 terra（ee9c68480）：
+  - depfill 补原规则湖/侵蚀；河网改为带建筑/洞穴/球面 collapse 重建；
+  - 云影补半影和远云模糊，水与植被也接收；
+  - surfacedeco 补跨格立面和拱洞；multitile 写入共享 World；
+  - floatprobe 加 7 种精度路径仿真；spheretown 加 taper。
+- nav 组（d93d463ca）：
+  - 人群流体 crowdFluid、面级流场 flowMode:'poly'、泊位调度 boatSchedule、原版弹道表与 Validity ballisticDrag、近战姿态 combatPoses，都已接入 Battle；
+  - 新增 5 个能力和 5 个显示层：导航网把建筑当障碍，目标取最大连通块。
+- 验收：
+  - `node tools/test-capabilities.mjs` 全部 73 个能力通过；
+  - r58-* 测试与导航/战斗相关旧测试全部通过；
+  - r57-flowfield-default 偶发失败，10 次里 1 次。
+- 剩余：
+  - 3 项部分覆盖：combatfx 美术是版权资产；floatprobe 缺多 GPU；spheretown 是几何下界 1.07–1.43。
+  - 小残差见 GAP-PRIORITIES.md，证据见 artifacts/coverage/r58-gaps.md。
+
 ## 2026-11-27T13:00+08:00 · 第 57 批：原版新增 36 个模块全部迁入 + 5 项部分覆盖补完 + pixprobe 量帧工具
 
 - 范围：REACode 2026-11-26/27 新增、此前未登记的 36 个模块（弹道查表、绑定链、作业时钟、命令旗、血迹/贴花场、瀑布/冰缘/潮滩/水线/距离等值线/星球大气/天空膜、建造动画/蜡烛/后院/意式电线/灯帽/高脚柱/木构/L 系统、暗轮廓/边缘线/草边/草地块/颜料斑块/视图模式/环着色、网格合并/模块普查/占用掩码/四边 MC/立方体球/贴图槽/体素调试/调色板）。每个模块都有落点代码、实验页、node 测试和 registry 能力，分 6 组提交（8dae7ce5f 脚手架 · 0d044456c lines · 0048dcdbf water · 7d4d6c7ac grid · 4eb0b86ff build · 97c46c8bf combat · 6371b695c partial）。
