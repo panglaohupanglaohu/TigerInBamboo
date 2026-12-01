@@ -180,7 +180,15 @@ export function createAirshipRide({
   getObstacle = null, // () => ({ dir, topRadial, angularRadius }) 建筑净空区（圣城）
   playerGroup = null, // 驾驶员视角时隐藏角色模型，避免挡视野
   groundRadius = null, // (position) => 该处地面/步道的球面半径（与玩家物理同一套采样）
+  waterRadius = null, // (position) => 该处海面的球面半径；无海面返回 null。索降承接面取地面与海面中较高者
 }) {
+  // 2026-12-02 用户：从飞艇索降到海上，不该沉到海床（海床比海面低 0.7–3 米）——海面也是承接面。
+  const catchRadius = (position) => {
+    let g = null; try { g = groundRadius?.(position); } catch { g = null; }
+    let w = null; try { w = waterRadius?.(position); } catch { w = null; }
+    if (!Number.isFinite(w)) return g;
+    return Number.isFinite(g) ? Math.max(g, w) : w;
+  };
   /** @type {'idle'|'climbing'|'flying'|'descending'} */
   let state = "idle";
   /** @type {'passenger'|'pilot'} 舱外跟拍 / 驾驶员第一人称 */
@@ -456,11 +464,11 @@ export function createAirshipRide({
    * 返回从绳顶沿绳到承接面的距离；探不到返回 null。
    */
   function landingSpan(top, axis, side) {
-    if (!groundRadius) return null;
+    if (!groundRadius && !waterRadius) return null;
     const feet = new THREE.Vector3();
     const gap = (h) => {
       feet.copy(top).addScaledVector(axis, h).addScaledVector(side, -0.3);
-      let g = null; try { g = groundRadius(feet.clone()); } catch { g = null; }
+      const g = catchRadius(feet.clone());
       return Number.isFinite(g) ? feet.length() - g : null;
     };
     let prevH = 1.0;
@@ -595,8 +603,7 @@ export function createAirshipRide({
     viewMode = "passenger";
     player.riding = false;
     if (a) { a.userData.flying = false; a.visible = true; }
-    let g = null;
-    try { g = groundRadius?.(player.position); } catch { g = null; }
+    const g = catchRadius(player.position);
     if (Number.isFinite(g) && player.position.length() < g + 0.05) player.position.setLength(g + 0.05);
     if (playerGroup) playerGroup.visible = true;
     player.velocity.set(0, 0, 0);

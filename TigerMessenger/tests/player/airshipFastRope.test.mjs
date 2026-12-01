@@ -54,3 +54,17 @@ test('landing is decided by the receiving surface, not the rope end: a walkway t
   assert.ok(Math.abs(player.position.length()-163.05)<.1,`stands on the walkway, not the canyon floor: ${player.position.length()}`);
   assert.ok(Math.abs(ship.userData.rope.getWorldPosition(new T.Vector3()).length()-163)<.35,'rope end rests on the walkway');
 });
+
+test('rappelling over the sea stops on the sea surface, not on the seabed below it',()=>{
+  listeners.length=0;
+  const forward=new T.Vector3(0,0,1);
+  const player={position:new T.Vector3(0,160,0),forward,facing:forward.clone(),velocity:new T.Vector3(),onGround:true,riding:false};
+  const ship=createMoebiusAirship();ship.scale.setScalar(1.25);
+  const cam={dist:5,setDist(d){this.dist=d;},getDist(){return this.dist;},setFirstPerson(){},setFov(){},getFov(){return 60;}};
+  const ride=createAirshipRide({player,getAirship:()=>ship,planetRadius:160,keys:{},playerGroup:{visible:true},cameraRig:cam,groundRadius:()=>157.6,waterRadius:()=>160.5});
+  ride.summon();press('KeyF');for(let i=0;i<120&&ride.getState()!=='flying';i++)ride.update(1/30);
+  for(let i=0;i<60;i++){ride.update(1/30);ship.updateMatrixWorld(true);}
+  press('KeyF');for(let i=0;i<900&&ride.getState()==='descending';i++){ride.update(1/30);ship.updateMatrixWorld(true);}
+  assert.equal(ride.getState(),'idle');
+  assert.ok(Math.abs(player.position.length()-160.55)<.1,`stands at the sea surface: ${player.position.length()}`);
+});

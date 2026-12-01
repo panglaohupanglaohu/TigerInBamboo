@@ -25,7 +25,12 @@ function buildOccupancy(scene,root,R,skip){
  root.updateWorldMatrix(true,false);inv.copy(root.matrixWorld).invert();
  const centre=root.localToWorld(new THREE.Vector3(0,0,-26));
  const project=p=>{const dy=p.y+G,len=Math.hypot(p.x,dy,p.z);if(dy<G*.45)return null;const x=p.x*G/dy,z=p.z*G/dy;if(x<MINX-20||x>MINX+N+20||z<MINZ-20||z>MINZ+N+20)return null;return [x,z,len-G-bookshopRaiseFlat(x,z)];};
- const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
+ // The tram group stays invisible until the east crossing commits (support.commit() in main.js),
+ // which happens after this pass. Its sleepers/piers/rails are real infrastructure that will be
+ // revealed, so rasterize through the group's own invisibility — but still respect hidden
+ // subgroups (railFree-freed spans), whose cells are meant to stay open ground.
+ const tramRoot=scene.getObjectByName('christchurch-tram-system');
+ const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible&&p!==tramRoot)return false;return true;};
  const cell=(x,z)=>{const i=Math.floor(x-MINX),j=Math.floor(z-MINZ);return i<0||j<0||i>=N||j>=N?-1:j*N+i;};
  const tri=(a,b,c,grid)=>{
   const x0=Math.floor(Math.min(a[0],b[0],c[0])),x1=Math.ceil(Math.max(a[0],b[0],c[0])),z0=Math.floor(Math.min(a[1],b[1],c[1])),z1=Math.ceil(Math.max(a[1],b[1],c[1]));

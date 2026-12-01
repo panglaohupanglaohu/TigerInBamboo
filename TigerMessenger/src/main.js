@@ -129,7 +129,7 @@ import { simplifyCitadelTerrain } from "./world/citadelTerrainSimplify.js";
 import { installBookshopJakubPass } from "./world/bookshopJakubPass.js";
 import { bookshopRaiseAtWorld, BOOKSHOP_TERRACE } from "./world/bookshopTownSite.js";
 import { createTramRide } from "./player/tramRide.js";
-import { createAirshipRide } from "./player/airshipRide.js?v=airship-down15-20261025";
+import { createAirshipRide } from "./player/airshipRide.js?v=airship-catch-20261202";
 import { handleAirshipSummonShortcut } from "./player/airshipSummonShortcut.js";
 import { createAircraftRide } from "./player/aircraftRide.js";
 import { createScoutAircraftRide } from "./player/scoutAircraftRide.js";
@@ -1144,6 +1144,7 @@ const airshipRide = createAirshipRide({
   getObstacle: getCitadelObstacle,
   playerGroup, // 驾驶员视角隐藏角色，避免挡视野
   groundRadius: (position) => playerSupportRadius(position), // 下艇落点不低于步道/地面
+  waterRadius: (position) => swampOwnsPhysics(position) ? null : PLANET_RADIUS + batianOceanLevelAt(position), // 海上索降停在海面（湖沼坑里没有外海面）
 });
 
 // ---------- 水晶城巡逻飞行器 · 第一人称驾驶舱（[V] 进入/退出） ----------
@@ -2293,8 +2294,36 @@ function samplePlayerLocalGround(position){
   // Other authored regions have older radial support providers. They must not
   // fill the lake excavation after a lower tread passes below their height.
   if(swampOwnsPhysics(position))return sampleSwampStairGround(swampGroundZone,position) ?? sampleSwampAuthoredGround(swampGroundZone,position) ?? sampleSwampGround(position) ?? -Infinity;
-  return mountainGroundOverride(position, targetCityPlayerNavigation?.ground(position) ?? highlandGateRuntime?.userData.sampleGroundRadius?.(position) ?? sampleSwampStairGround(swampGroundZone,position) ?? sampleSwampAuthoredGround(swampGroundZone,position) ?? swampWalkAidGround(position) ?? sampleSwampRimGround(swampGroundZone,position) ?? messenger?.landmarks?.moebius?.v7Shores?.userData.sampleGroundRadius(position) ?? junctionPlayerSupport.ground(position) ?? gatePlayerGround(position) ?? (targetCityPlayerNavigation ? null : citadelPlayerGround?.(position)) ?? sampleSwampGround(position));
+  const base=mountainGroundOverride(position, targetCityPlayerNavigation?.ground(position) ?? highlandGateRuntime?.userData.sampleGroundRadius?.(position) ?? sampleSwampStairGround(swampGroundZone,position) ?? sampleSwampAuthoredGround(swampGroundZone,position) ?? swampWalkAidGround(position) ?? sampleSwampRimGround(swampGroundZone,position) ?? messenger?.landmarks?.moebius?.v7Shores?.userData.sampleGroundRadius(position) ?? junctionPlayerSupport.ground(position) ?? gatePlayerGround(position) ?? (targetCityPlayerNavigation ? null : citadelPlayerGround?.(position)) ?? sampleSwampGround(position));
+  if(base===-Infinity)return base;
+  const deck=sampleRailDeckGround(position);
+  return deck==null?base:base==null?deck:Math.max(base,deck);
 }
+// 2026-12-02 用户：飞艇索降到海上铁轨，应落在铁轨台面，不是穿过台面掉进海里。
+// 圣城双层桥下层铁轨台面（targetDoubleDeckBridge 'lower-track-deck'）原先不在任何地面链里；
+// 按可见台面顶面射线取高，只认脚下（≤ 脚底 + 0.75 迈步高差）的台面，桥下海里的信使不会被吸上去。?railDeckGround=0 关闭。
+const sampleRailDeckGround=(()=>{
+  if(new URLSearchParams(location.search).get('railDeckGround')==='0')return()=>null;
+  let decks=[],nextLookup=0;const ray=new THREE.Raycaster(),up=new THREE.Vector3(),hits=[],n=new THREE.Vector3();
+  const attached=o=>{for(let p=o;p;p=p.parent)if(p===scene)return true;return false;};
+  const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
+  return position=>{
+    if(!decks.length||!decks.every(attached)){
+      const now=performance.now();if(now<nextLookup&&!decks.length)return null;
+      if(now>=nextLookup){nextLookup=now+2000;decks=[];scene.traverse(o=>{if(o.isMesh&&o.userData?.doubleDeckStructuralRole==='lower-track-deck')decks.push(o);});}
+      decks=decks.filter(attached);if(!decks.length)return null;
+    }
+    up.copy(position).normalize();
+    ray.set(up.clone().multiplyScalar(position.length()+.75),up.clone().negate());ray.far=60;
+    let best=null;
+    for(const m of decks){
+      if(!visible(m))continue;
+      hits.length=0;m.raycast(ray,hits);
+      for(const h of hits){if(!h.face)continue;n.copy(h.face.normal).transformDirection(m.matrixWorld);if(n.dot(up)<=.5)continue;const r=h.point.length();if(best==null||r>best)best=r;}
+    }
+    return best;
+  };
+})();
 function sampleSwampGround(position) {
   return swampGroundZone?.userData?.sampleGroundRadius(position) ?? null;
 }
