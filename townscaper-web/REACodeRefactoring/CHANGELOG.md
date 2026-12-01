@@ -1,3 +1,10 @@
+## 2026-12-02T18:00:00+08:00 · 第 61 批 b：原作 234fee3ab 的 22 个模块 / 16 个 lab 迁入并接管线；登记扩到 230 模块 + 150 页
+
+- 22 个新模块迁入（badnorth/blood-decal、melee-blood、hit-fx；life/butterfly-flock、butterfly-orbit；build/church-porch、tower-crown、terrace-wall、pipe-frame、lighthouse-tower、multitile-ao；terrain/cliff-rock、cliff-tex-shade、field-stripes、ground-patches、plaza-patch、shore-foam；core/palette15；ui/lang-switch、portrait-card、undo-stack；tools/obj-town-export）+ 16 个 lab，与原作 ✓/✗ 数逐页相等。
+- 接管线：岸线暗色接触带、铺地按块同色默认开；ButterflyFlock（?butterflyFlock=1 / 面板）、血迹贴图（?bloodTex=1）opt-in；r61 能力组 21 条 + 6 个显示层（scene-overlays.html?group=r61）。
+- 修复：ButterflyFlock 在 mixed 网格非四边形格越界（13 个浏览器测试的 pageerror）；C07 quayyards 开关接进 classifyCourtyards 并暴露 quaySealed / gardenC07 摘要。
+- 登记：coverage.json / MODULE-REFACTOR-STATUS / MODULE-MAP 扩到原作全部 230 个 JS（227 已验证、3 部分）；新增 learn/lab-map.json + artifacts/coverage/lab-map.md，原作 150 个 html 页全部对应到 R 页。证据 artifacts/coverage/r61-gaps.md。
+
 ## 2026-12-02T12:00:00+08:00 · 第 61 批 a：屋顶瓦带默认开（REACode rooftileband + roofband3d）
 
 - 新增 `src/build/roof-band.js`：原版 2D 瓦带（ROOF 量测常量、flatMid 抽象平色中点、paintSlope、roofStats）与 3D 切片（BAND3D、bandCuts、emitBandedTri 两次半平面裁剪）同源迁入。

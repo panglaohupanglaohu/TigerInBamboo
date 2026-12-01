@@ -6377,10 +6377,607 @@
       "frameReview": false,
       "evidence": "artifacts/coverage/r61-gaps.md",
       "similarity": 0.0
+    },
+    {
+      "source": "src/blooddecal.js",
+      "targets": [
+        "src/badnorth/blood-decal.js",
+        "src/badnorth/battle.js",
+        "hit-fx.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）三层血迹贴图（16 档方向缓存）；battle.js ?bloodTex=1 接入（原作主战斗同为圆片，仅 combatlab 用）。",
+      "clips": [],
+      "sourceExports": [
+        "bloodTexture",
+        "bloodTextureCached",
+        "disposeBloodTextures"
+      ],
+      "idReferences": [
+        "hit-fx.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/meleeblood.js",
+      "targets": [
+        "src/badnorth/melee-blood.js",
+        "src/badnorth/battle.js",
+        "hit-fx.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）核心团/外沿碎团/卫星点结构与 1.6× 拉长量测；喂 blood-decal。",
+      "clips": [
+        "1022573208590057472"
+      ],
+      "sourceExports": [
+        "MELEE",
+        "rng",
+        "bloodDecal",
+        "formation",
+        "drawUnit",
+        "bloodStats"
+      ],
+      "idReferences": [
+        "hit-fx.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/hitfx.js",
+      "targets": [
+        "src/badnorth/hit-fx.js",
+        "hit-fx.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）命中特效（闪白/火花/顿帧）纯函数 + hit-fx lab，与原作 combatlab 同口径；主战斗 battle.js 命中反馈未切换到它。",
+      "clips": [
+        "1092709665199345664"
+      ],
+      "sourceExports": [
+        "FLASH",
+        "luma",
+        "flashTint",
+        "flashAmount",
+        "DUST",
+        "dustDiameter",
+        "drawDustPuff",
+        "applyHit",
+        "DEMO_UNITS"
+      ],
+      "idReferences": [
+        "hit-fx.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/butterflyflock.js",
+      "targets": [
+        "src/life/butterfly-flock.js",
+        "src/world/view.js",
+        "src/ui/environment-panel.js",
+        "scene-overlays.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）View 接入（?butterflyFlock=1 / 面板开关，默认关以免与 atmosphere 蝴蝶翻倍）；mixed 非四边形格点内判定已修。",
+      "clips": [
+        "1273520600221433857",
+        "1270725616430530566"
+      ],
+      "sourceExports": [
+        "BFLY3D",
+        "ButterflyFlock"
+      ],
+      "idReferences": [
+        "scene-overlays.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/butterflyorbit.js",
+      "targets": [
+        "src/life/butterfly-orbit.js",
+        "src/life/butterfly-flock.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）绕落点椭圆轨道 + 换点漂移；由 butterfly-flock 驱动。",
+      "clips": [
+        "1270725616430530566",
+        "1273520600221433857"
+      ],
+      "sourceExports": [
+        "valueNoise",
+        "BFLY",
+        "Butterfly",
+        "Swarm"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/churchporch.js",
+      "targets": [
+        "src/build/church-porch.js",
+        "church-porch.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）门廊几何 + lab；未接入 buildings 教堂门自动生成（R 教堂门洞已有独立实现）。",
+      "clips": [
+        "1275089608758484992",
+        "1205422438437273601"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "clamp",
+        "lerp",
+        "mix",
+        "rgb",
+        "lum",
+        "pitchFromRise",
+        "archScreen",
+        "porchOutline",
+        "courses",
+        "blockJoints",
+        "fanlight",
+        "soffitShade",
+        "drawPorch",
+        "nicheMeanLum"
+      ],
+      "idReferences": [
+        "church-porch.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/cliffrock.js",
+      "targets": [
+        "src/terrain/cliff-rock.js",
+        "cliff-rock.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）台地 buildTerraces/石块纯函数 + lab；共享地形悬崖仍走 R 既有 cliff 着色。",
+      "clips": [
+        "1239901715266244609"
+      ],
+      "sourceExports": [
+        "CLIFF",
+        "ISO_Y",
+        "buildTerraces",
+        "drawTerraces",
+        "layerStats",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "cliff-rock.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/clifftexshade.js",
+      "targets": [
+        "src/terrain/cliff-tex-shade.js",
+        "cliff-rock.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）悬崖纹理明暗分档纯函数，供 cliff-rock lab。",
+      "clips": [
+        "1708815475801505819",
+        "1707490932017279035"
+      ],
+      "sourceExports": [
+        "CLIFF",
+        "rng",
+        "makeCliff",
+        "drawCliff",
+        "cliffStats"
+      ],
+      "idReferences": [
+        "cliff-rock.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/fieldstripes.js",
+      "targets": [
+        "src/terrain/field-stripes.js",
+        "src/capabilities/r61-layers.js",
+        "field-stripes.html",
+        "scene-overlays.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）田地人字纹（glyph 模式）显示层 fieldstripes，?group=r61 可见。",
+      "clips": [
+        "1798310423554658732"
+      ],
+      "sourceExports": [
+        "FIELD",
+        "strokeColor",
+        "lattice",
+        "buildStripes",
+        "drawStripes",
+        "clipToPoly",
+        "demoIsland",
+        "runStats",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "field-stripes.html",
+        "scene-overlays.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/groundpatches.js",
+      "targets": [
+        "src/terrain/ground-patches.js",
+        "src/capabilities/r61-layers.js",
+        "ground-patches.html",
+        "scene-overlays.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）后院色斑显示层 groundpatches。",
+      "clips": [
+        "1671840905957978113"
+      ],
+      "sourceExports": [
+        "PATCH",
+        "buildPatches",
+        "drawPatches",
+        "seamStats",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "ground-patches.html",
+        "scene-overlays.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/lighthouse.js",
+      "targets": [
+        "src/build/lighthouse-tower.js",
+        "src/capabilities/r61.js",
+        "src/capabilities/r61-layers.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）灯塔几何 + 选址（岸线格∧top≥3 最高者，同分取离陆地质心最远，STUDY-INDEX 第 51 轮）显示层 lighthousetower。",
+      "clips": [
+        "1371191380773629956"
+      ],
+      "sourceExports": [
+        "LH",
+        "drawLighthouse",
+        "drawHouse"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/multitile.js",
+      "targets": [
+        "src/build/multitile-ao.js",
+        "multitile-ao.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）多格 tile AO lab（重名改 multitile-ao；R 既有 build/multitile 多格塔不变）。",
+      "clips": [],
+      "sourceExports": [
+        "AO_STEP",
+        "MODULES",
+        "createWorld",
+        "buildTower",
+        "verify"
+      ],
+      "idReferences": [
+        "multitile-ao.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/objexport.js",
+      "targets": [
+        "src/tools/obj-town-export.js",
+        "obj-town-export.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）整镇 OBJ 导出（重名改 obj-town-export），lab 下载。",
+      "clips": [
+        "1370772056279805953"
+      ],
+      "sourceExports": [
+        "buildTownMesh",
+        "toObj",
+        "toMtl",
+        "parseObj",
+        "meshHash",
+        "bbox",
+        "renderMesh",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "obj-town-export.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/palette15.js",
+      "targets": [
+        "src/core/palette15.js",
+        "palette15.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）15 色调色板纯数据 + lab。",
+      "clips": [
+        "1466059785703460870",
+        "1200520827898343425",
+        "1237293295887319040"
+      ],
+      "sourceExports": [
+        "PALETTE15",
+        "STRIP",
+        "toRgb",
+        "hexToRgb",
+        "roundRect",
+        "drawStrip",
+        "nearest",
+        "groupCounts"
+      ],
+      "idReferences": [
+        "palette15.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/pipeframe.js",
+      "targets": [
+        "src/build/pipe-frame.js",
+        "pipe-frame.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）管线框架几何 + lab。",
+      "clips": [
+        "1995813566344011807"
+      ],
+      "sourceExports": [
+        "FRAME",
+        "buildFrame",
+        "project",
+        "fitView",
+        "drawFrame"
+      ],
+      "idReferences": [
+        "pipe-frame.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/plazapatch.js",
+      "targets": [
+        "src/terrain/plaza-patch.js",
+        "src/build/buildings.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）铺地按块同色 + 块缝，buildings 铺装路径默认开（world.plazaBlock=false 关）。",
+      "clips": [
+        "1671840905957978113"
+      ],
+      "sourceExports": [
+        "PLAZA",
+        "blockOf",
+        "blockTone",
+        "onSeam",
+        "plazaShade",
+        "toneCensus"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/portraitcard.js",
+      "targets": [
+        "src/ui/portrait-card.js",
+        "portrait-card.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）单位头像卡 UI + lab。",
+      "clips": [
+        "1010979395719319552"
+      ],
+      "sourceExports": [
+        "PLAQUE",
+        "FACTIONS",
+        "plaquePath",
+        "drawPlaque",
+        "drawBackdrop",
+        "HEADGEAR",
+        "makeFace",
+        "drawFace",
+        "compose",
+        "selfTest"
+      ],
+      "idReferences": [
+        "portrait-card.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/shorefoam.js",
+      "targets": [
+        "src/terrain/shore-foam.js",
+        "src/water/shore.js",
+        "shore-foam.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）贴岸暗色接触带接入 water/shore.js（默认开，?shoreContact=0 关）+ 泡沫 lab。",
+      "clips": [
+        "1991099314714902634"
+      ],
+      "sourceExports": [
+        "FOAM",
+        "resample",
+        "buildFoam",
+        "castShadow",
+        "drawFoam",
+        "measureRuns",
+        "isFoamPixel",
+        "demoIsland"
+      ],
+      "idReferences": [
+        "shore-foam.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/terracewall.js",
+      "targets": [
+        "src/build/terrace-wall.js",
+        "src/capabilities/r61-layers.js",
+        "terrace-wall.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）挡土墙脚散石板显示层 terraceslabs。",
+      "clips": [
+        "1489193847422865410"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "clamp",
+        "lerp",
+        "rgbOf",
+        "lumOf",
+        "rng",
+        "wallCourses",
+        "wallFaces",
+        "scatterSlabs",
+        "slabQuad",
+        "drawTerrace"
+      ],
+      "idReferences": [
+        "terrace-wall.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/towercrown.js",
+      "targets": [
+        "src/build/tower-crown.js",
+        "src/capabilities/r61-layers.js",
+        "tower-crown.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）塔冠显示层 towercrown（局部最高柱）。",
+      "clips": [
+        "1174406613031170049"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "clamp",
+        "lerp",
+        "crownProfile",
+        "merlons",
+        "wirePoints",
+        "drawTower"
+      ],
+      "idReferences": [
+        "tower-crown.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/langswitch.js",
+      "targets": [
+        "src/ui/lang-switch.js",
+        "lang-switch.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）中英切换 UI + lab。",
+      "clips": [
+        "1277554535297236994"
+      ],
+      "sourceExports": [
+        "LANGS",
+        "FRAME",
+        "PILL_RATIO",
+        "cycle",
+        "fitText",
+        "makeTable",
+        "DEMO_ROWS"
+      ],
+      "idReferences": [
+        "lang-switch.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/undostack.js",
+      "targets": [
+        "src/ui/undo-stack.js",
+        "undo-stack.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）撤销栈纯函数 + lab（原作同为独立 lab）。",
+      "clips": [
+        "1260586697538113537"
+      ],
+      "sourceExports": [
+        "KEY_EVERY",
+        "makeCommand",
+        "createStack",
+        "scriptLog",
+        "verify"
+      ],
+      "idReferences": [
+        "undo-stack.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
     }
   ],
   "counts": {
-    "已迁移/增强（本轮验证）": 205,
+    "已迁移/增强（本轮验证）": 227,
     "部分覆盖": 3
   }
 }

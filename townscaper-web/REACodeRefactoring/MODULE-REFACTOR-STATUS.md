@@ -1,4 +1,6 @@
-# REACode 206 个模块在 REACodeRefactoring 里的重构状态（2026-12-01，第 58 批后）
+# REACode 230 个模块在 REACodeRefactoring 里的重构状态（2026-12-02，第 61 批后）
+
+第 61 批（2026-12-02）：合并原作提交 234fee3ab（第 44–51 轮学习新增 22 个模块 + 16 个 lab + scene/shore/townmesh/combatlab 改动）。屋顶瓦带默认开（build/roof-band.js）；22 个模块全部迁入并登记（A 节 227），其中岸线暗色接触带、铺地按块同色默认接进共享管线，蝴蝶群（?butterflyFlock=1）、血迹贴图（?bloodTex=1，原作仅 combatlab 用）为 opt-in，塔冠/台地石板/田纹/色斑/灯塔为 r61 显示层（scene-overlays.html?group=r61）。原作 150 个 html 页逐一对应到 R 页（artifacts/coverage/lab-map.md）。证据 artifacts/coverage/r61-gaps.md。
 
 第 58 批（2026-11-28..12-01）：C 节 41 个"只按职责合并"模块全部实跑验证（逐值/逐像素对拍原版，每个有 node 测试，证据 artifacts/coverage/r58-c-section.md），并入 A 节；第 57 批已知近似 17 项、旧缺口 9 项补完或给出可测近似（见 artifacts/coverage/r58-gaps.md）；B 节 3 项各推进一步，剩余为硬件/版权/几何下界。
 
@@ -6,7 +8,7 @@
 
 来源 learn/coverage.json。相似度 = 去注释后原版与最接近目标 js 的 difflib 比值（第 50 轮测得，≥0.9 ≈ 照搬）。第 55 批起浏览器验收用 VM 内 headless Chromium（SwiftShader WebGL，tools/shot.py），截图在 artifacts/coverage/shots-r55/。
 
-## A. 已重构并验证（205）
+## A. 已重构并验证（227）
 
 | REACode 模块 | 重构版落点 | 相似度 | 说明 / 缺口 |
 |---|---|---|---|
@@ -215,6 +217,28 @@
 | `src/triisland.js` | `src/terrain/tri-island.js`<br>`src/core/delaunay-2d.js`<br>`tri-island.html` | 0.037 | （第 58 批，实跑验证）三角岛 152 点 278 三角、最小角中位 48.95°、14 塔，算法逐值一致（色板改用 R 墙色板）。 |
 | `src/rooftileband.js` | `src/build/roof-band.js`<br>`src/build/buildings.js`<br>`index.html` | — | （第 61 批，node 测试 + 浏览器冒烟）屋顶瓦带（横向分带 + 瓦缝墨线 + 抽象平色中点）常量与 2D paintSlope 逐字迁入 build/roof-band.js；主管线 buildRoofs 默认开（world.roofBands=false / reaPaint.roofBand=false / ?roofband=0 关）。测试 tests/r61-roof-band.mjs：关档同几何、开档投影面积守恒、墨线面积 9.4–9.6%（理论 0.12/5×4=9.6%）、脊亮檐暗；index.html 截图开/关差 15.2% 像素，与原作 screenshot-r50-roofband.png 同形。 |
 | `src/roofband3d.js` | `src/build/roof-band.js`<br>`src/build/buildings.js` | — | （第 61 批，node 测试 + 浏览器冒烟）emitBandedTri 沿坡向 t=离檐距离/cap 把屋顶三角切成 5 带 + 4 层 ×0.55 墨线窄板（Sutherland–Hodgman 两次裁剪），轮廓不变；接 R buildRoofs 主坡顶路径（四坡 hipRoofs / skeleton / flatRoofs 路径不切）。建筑网格顶点 +70~82%。 |
+| `src/blooddecal.js` | `src/badnorth/blood-decal.js`<br>`src/badnorth/battle.js`<br>`hit-fx.html` | — | （第 61 批，node 测试 + 浏览器冒烟）三层血迹贴图（16 档方向缓存）；battle.js ?bloodTex=1 接入（原作主战斗同为圆片，仅 combatlab 用）。 |
+| `src/meleeblood.js` | `src/badnorth/melee-blood.js`<br>`src/badnorth/battle.js`<br>`hit-fx.html` | — | （第 61 批，node 测试 + 浏览器冒烟）核心团/外沿碎团/卫星点结构与 1.6× 拉长量测；喂 blood-decal。 |
+| `src/hitfx.js` | `src/badnorth/hit-fx.js`<br>`hit-fx.html` | — | （第 61 批，node 测试 + 浏览器冒烟）命中特效（闪白/火花/顿帧）纯函数 + hit-fx lab，与原作 combatlab 同口径；主战斗 battle.js 命中反馈未切换到它。 |
+| `src/butterflyflock.js` | `src/life/butterfly-flock.js`<br>`src/world/view.js`<br>`src/ui/environment-panel.js`<br>`scene-overlays.html` | — | （第 61 批，node 测试 + 浏览器冒烟）View 接入（?butterflyFlock=1 / 面板开关，默认关以免与 atmosphere 蝴蝶翻倍）；mixed 非四边形格点内判定已修。 |
+| `src/butterflyorbit.js` | `src/life/butterfly-orbit.js`<br>`src/life/butterfly-flock.js` | — | （第 61 批，node 测试 + 浏览器冒烟）绕落点椭圆轨道 + 换点漂移；由 butterfly-flock 驱动。 |
+| `src/churchporch.js` | `src/build/church-porch.js`<br>`church-porch.html` | — | （第 61 批，node 测试 + 浏览器冒烟）门廊几何 + lab；未接入 buildings 教堂门自动生成（R 教堂门洞已有独立实现）。 |
+| `src/cliffrock.js` | `src/terrain/cliff-rock.js`<br>`cliff-rock.html` | — | （第 61 批，node 测试 + 浏览器冒烟）台地 buildTerraces/石块纯函数 + lab；共享地形悬崖仍走 R 既有 cliff 着色。 |
+| `src/clifftexshade.js` | `src/terrain/cliff-tex-shade.js`<br>`cliff-rock.html` | — | （第 61 批，node 测试 + 浏览器冒烟）悬崖纹理明暗分档纯函数，供 cliff-rock lab。 |
+| `src/fieldstripes.js` | `src/terrain/field-stripes.js`<br>`src/capabilities/r61-layers.js`<br>`field-stripes.html`<br>`scene-overlays.html` | — | （第 61 批，node 测试 + 浏览器冒烟）田地人字纹（glyph 模式）显示层 fieldstripes，?group=r61 可见。 |
+| `src/groundpatches.js` | `src/terrain/ground-patches.js`<br>`src/capabilities/r61-layers.js`<br>`ground-patches.html`<br>`scene-overlays.html` | — | （第 61 批，node 测试 + 浏览器冒烟）后院色斑显示层 groundpatches。 |
+| `src/lighthouse.js` | `src/build/lighthouse-tower.js`<br>`src/capabilities/r61.js`<br>`src/capabilities/r61-layers.js` | — | （第 61 批，node 测试 + 浏览器冒烟）灯塔几何 + 选址（岸线格∧top≥3 最高者，同分取离陆地质心最远，STUDY-INDEX 第 51 轮）显示层 lighthousetower。 |
+| `src/multitile.js` | `src/build/multitile-ao.js`<br>`multitile-ao.html` | — | （第 61 批，node 测试 + 浏览器冒烟）多格 tile AO lab（重名改 multitile-ao；R 既有 build/multitile 多格塔不变）。 |
+| `src/objexport.js` | `src/tools/obj-town-export.js`<br>`obj-town-export.html` | — | （第 61 批，node 测试 + 浏览器冒烟）整镇 OBJ 导出（重名改 obj-town-export），lab 下载。 |
+| `src/palette15.js` | `src/core/palette15.js`<br>`palette15.html` | — | （第 61 批，node 测试 + 浏览器冒烟）15 色调色板纯数据 + lab。 |
+| `src/pipeframe.js` | `src/build/pipe-frame.js`<br>`pipe-frame.html` | — | （第 61 批，node 测试 + 浏览器冒烟）管线框架几何 + lab。 |
+| `src/plazapatch.js` | `src/terrain/plaza-patch.js`<br>`src/build/buildings.js` | — | （第 61 批，node 测试 + 浏览器冒烟）铺地按块同色 + 块缝，buildings 铺装路径默认开（world.plazaBlock=false 关）。 |
+| `src/portraitcard.js` | `src/ui/portrait-card.js`<br>`portrait-card.html` | — | （第 61 批，node 测试 + 浏览器冒烟）单位头像卡 UI + lab。 |
+| `src/shorefoam.js` | `src/terrain/shore-foam.js`<br>`src/water/shore.js`<br>`shore-foam.html` | — | （第 61 批，node 测试 + 浏览器冒烟）贴岸暗色接触带接入 water/shore.js（默认开，?shoreContact=0 关）+ 泡沫 lab。 |
+| `src/terracewall.js` | `src/build/terrace-wall.js`<br>`src/capabilities/r61-layers.js`<br>`terrace-wall.html` | — | （第 61 批，node 测试 + 浏览器冒烟）挡土墙脚散石板显示层 terraceslabs。 |
+| `src/towercrown.js` | `src/build/tower-crown.js`<br>`src/capabilities/r61-layers.js`<br>`tower-crown.html` | — | （第 61 批，node 测试 + 浏览器冒烟）塔冠显示层 towercrown（局部最高柱）。 |
+| `src/langswitch.js` | `src/ui/lang-switch.js`<br>`lang-switch.html` | — | （第 61 批，node 测试 + 浏览器冒烟）中英切换 UI + lab。 |
+| `src/undostack.js` | `src/ui/undo-stack.js`<br>`undo-stack.html` | — | （第 61 批，node 测试 + 浏览器冒烟）撤销栈纯函数 + lab（原作同为独立 lab）。 |
 
 ## B. 已重构、仍有缺口（3）
 

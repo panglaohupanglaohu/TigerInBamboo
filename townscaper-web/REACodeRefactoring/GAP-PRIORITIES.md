@@ -1,6 +1,6 @@
 # 与原版能力差距（按实际验收，非完成率）
 
-206 模块（第 60 批后，2026-12-01）：203 已验证、3 部分、0 静态确认、0 未覆盖。第 58 批把 C 节 41 个"只按职责合并"模块全部实跑验证（证据 artifacts/coverage/r58-c-section.md、r58-gaps.md）；第 59 批收掉小残差并把 3 个部分项推到本仓库内可达的上限（证据 artifacts/coverage/r59-gaps.md）。重新比对 REACode 最新提交与 206 模块 / 89 个 lab，无遗漏。第 60 批把模块 gap 说明里剩下的 7 个代码缺口（piercefloor/overhangterrain 接 Battle、voxelshadow 接 View、uidecor 徽记图形、wind 旗面法线、squarehex 接 WorldMesh、rayvis 写地形顶点色）全部以 opt-in 接进运行时（证据 artifacts/coverage/r60-gaps.md）。
+230 模块（第 61 批后，2026-12-02）：227 已验证、3 部分、0 静态确认、0 未覆盖；原作 150 个 html 页全部有 R 对应页（artifacts/coverage/lab-map.md）。第 61 批合并原作 234fee3ab 的 22 个新模块 / 16 个 lab，屋顶瓦带、岸线接触带、铺地按块同色默认进共享管线（证据 artifacts/coverage/r61-gaps.md）。此前：第 58 批 C 节 41 个模块实跑验证；第 59 批收小残差；第 60 批 7 个代码缺口以 opt-in 接进运行时。
 
 剩 3 个部分覆盖，本仓库内无法再推进：combatfx 原作动作美术（版权资产；程序化劈/刺/格挡/受击 + 第 59 批倒地/僵直已补）、floatprobe 真实多 GPU 矩阵（第 59 批已有跨设备报告导入与汇总矩阵，缺的只是真机数据；本机 SwiftShader 实测与仿真一致）、spheretown 宽高原蘑菇化几何下界（墙倾斜 28.4°/30°，已达下界 95%）。
 
