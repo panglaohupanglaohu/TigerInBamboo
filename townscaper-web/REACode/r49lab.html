@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>round-49 lab — 红瓦带 / 悬崖纹理 / 蝴蝶轨道 / 血溅贴花 / 灯塔分节</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:12px; padding:12px; align-items:flex-start; }
+  .grid { display:grid; grid-template-columns:repeat(3, 300px); gap:10px; }
+  .cell { background:#171c21; border-radius:6px; padding:6px; }
+  .cell canvas { background:#000; border-radius:4px; display:block; }
+  .cap { font:11px/1.4 ui-monospace,Menlo,monospace; color:#9fb0bd; padding-top:4px; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:11.5px/1.5 ui-monospace,Menlo,monospace; color:#cfd8dc; width:430px; margin:0; white-space:pre-wrap; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="grid">
+    <div class="cell"><canvas id="c1" width="300" height="300"></canvas><div class="cap">① rooftileband — 红瓦带（12px 层 + 2px 墨线）</div></div>
+    <div class="cell"><canvas id="c2" width="300" height="300"></canvas><div class="cap">② clifftexshade — 低面数崖 + 竖向岩纹 + 软投影</div></div>
+    <div class="cell"><canvas id="c3" width="300" height="300"></canvas><div class="cap">③ butterflyorbit — 松轨道 + 换点（无 boid）</div></div>
+    <div class="cell"><canvas id="c4" width="300" height="300"></canvas><div class="cap">④ meleeblood — 静态血溅贴花 + 7×2 队形</div></div>
+    <div class="cell"><canvas id="c5" width="300" height="300"></canvas><div class="cap">⑤ lighthouse — 4 节塔身 / 8 格蓝窗 / 橙锥顶</div></div>
+    <div class="cell"><canvas id="c6" width="300" height="300"></canvas><div class="cap">③b 蝴蝶 4× 放大（看翅形 / 身体线）</div></div>
+  </div>
+  <pre id="out">measuring…</pre>
+</div>
+<script type="module">
+import { ROOF, paintSlope, flatMid, roofStats, pixelDiff, rgb } from './src/rooftileband.js';
+import { CLIFF, makeCliff, drawCliff, cliffStats } from './src/clifftexshade.js';
+import { Swarm, BFLY } from './src/butterflyorbit.js';
+import { MELEE, bloodDecal, formation, drawUnit, bloodStats, rng } from './src/meleeblood.js';
+import { LH, drawLighthouse, drawHouse } from './src/lighthouse.js';
+
+const W = 300;
+const get = (id) => {
+  const cv = document.getElementById(id);
+  return [cv, cv.getContext('2d', { willReadFrequently: true })];
+};
+
+/* ---------------- ① 红顶 ---------------- */
+const [cv1, x1] = get('c1');
+function paintRoof(withBands) {
+  x1.fillStyle = 'rgb(38,58,92)';   // f020 天空深蓝
+  x1.fillRect(0, 0, W, W);
+  // 素材里红顶占 42.17%，因为整座镇子都是红顶 —— 布景必须让坡面占满画幅才可比。
+  // band/ink 按 300/512 等比缩，否则 12px 层在同画幅下是素材的 1.7 倍粗。
+  const sc = 300 / 512;
+  // 坡长刻意压到 60–90px（带 7px → 9–12 层）：素材一栋屋顶 4–6 层，
+  // 上一版坡长 200px 铺出 20+ 层，层密到读成"百叶"（红 68.6%、墨 5.84%）。
+  const quads = [
+    [[10, 150], [120, 96], [200, 150], [90, 205]],
+    [[130, 240], [250, 180], [310, 232], [190, 292]],
+    [[140, 96], [250, 66], [300, 110], [190, 140]],
+    [[-40, 250], [60, 210], [130, 258], [30, 296]],
+  ];
+  for (const q of quads) {
+    if (withBands) {
+      paintSlope(x1, q, { scale: sc });
+    } else {
+      x1.beginPath();
+      q.forEach(([x, y], i) => (i ? x1.lineTo(x, y) : x1.moveTo(x, y)));
+      x1.closePath();
+      x1.fillStyle = rgb(flatMid());
+      x1.fill();
+    }
+    // 墙体（洋红）挂在坡面下沿
+    x1.save();
+    x1.beginPath();
+    x1.moveTo(q[3][0], q[3][1]); x1.lineTo(q[2][0], q[2][1]);
+    x1.lineTo(q[2][0], q[2][1] + 60); x1.lineTo(q[3][0], q[3][1] + 60);
+    x1.closePath();
+    x1.fillStyle = 'rgb(178,32,58)';
+    x1.fill();
+    x1.restore();
+  }
+  return x1.getImageData(0, 0, W, W);
+}
+const d1on = paintRoof(true);
+const s1 = roofStats(d1on.data);
+const d1off = paintRoof(false);
+const diff1 = pixelDiff(d1off.data, d1on.data);
+paintRoof(true); // 坑：A/B 之后把"开"版画回画布，否则截图看到的是 A 版
+
+/* ---------------- ② 悬崖 ---------------- */
+const [cv2, x2] = get('c2');
+function paintCliff(tex, shadow) {
+  x2.fillStyle = `rgb(${CLIFF.bg.join(',')})`;
+  x2.fillRect(0, 0, W, W);
+  const c = makeCliff(11, 150, 140);
+  drawCliff(x2, c, { cx: 150, cy: 120, scale: 1, tex, shadow });
+  return x2.getImageData(0, 0, W, W);
+}
+paintCliff(1, 1);
+const s2 = cliffStats(x2.getImageData(0, 0, W, W).data);
+const d2off = paintCliff(0, 0);
+const d2on = paintCliff(1, 1);  // A/B 之后必须把"开"版画回来
+const diff2 = pixelDiff(d2off.data, d2on.data);
+
+/* ---------------- ③ 蝴蝶 ---------------- */
+const [cv3, x3] = get('c3');
+const [cv6, x6] = get('c6');
+const rand = rng(99);
+const bounds = { x0: 20, y0: 20, x1: 280, y1: 280 };
+const swarm = new Swarm(112, bounds, rand, { size: 1.4, radius: [10, 34], noiseAmp: 7 });
+// 背景：草地 + 一圈屋顶（对应素材：中庭草坪被屋顶包围）
+function paintBflyBg(ctx) {
+  ctx.fillStyle = '#4f7f63';
+  ctx.fillRect(0, 0, W, W);
+  ctx.fillStyle = 'rgba(70,110,86,0.55)';
+  for (let i = 0; i < 260; i++) {
+    const x = rand() * W, y = rand() * W;
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+  ctx.strokeStyle = 'rgb(214,120,80)';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(-8, -8, W + 16, W + 16);
+}
+for (let i = 0; i < 90; i++) swarm.update(1 / 30);   // 预热 3s
+function paintBfly(ctx, mode) {
+  // mode: 'normal' | 'zoom'
+  ctx.save();
+  if (mode === 'zoom') {
+    // zoom 分支必须先铺满底色：setTransform 之后画 rect 只覆盖世界坐标那一块，
+    // 上一版整格是黑的（只有左上角一块绿）。
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#2b4436';
+    ctx.fillRect(0, 0, W, W);
+    // 上一版写的是 translate(crop)+scale 且 draw 内部又乘 scale → 双重缩放，整格空白。
+    // 这里改成单一变换：世界坐标 → 画布坐标只经过 setTransform 这一次。
+    const S = 2.4, cx = 138, cy = 132;  // 蝶群重心附近，2.4× 才在一格里装得下 10+ 只
+    ctx.setTransform(S, 0, 0, S, -cx * S, -cy * S);
+    ctx.fillStyle = '#4f7f63';
+    ctx.fillRect(cx - 60, cy - 60, 120, 120);
+    ctx.fillStyle = 'rgba(70,110,86,0.55)';
+    for (let i = 0; i < 80; i++) ctx.fillRect(cx - 60 + (i * 7) % 120, cy - 60 + (i * 13) % 120, 1.6, 1.6);
+    swarm.draw(ctx, 1);
+  } else {
+    paintBflyBg(ctx);
+    swarm.draw(ctx, 1);
+  }
+  ctx.restore();
+}
+paintBfly(x3, 1, null);
+paintBfly(x6, 'zoom');
+const coh = swarm.coherence();
+const dcoh = swarm.driftCoherence();
+
+/* ---------------- ④ 近战 ---------------- */
+const [cv4, x4] = get('c4');
+function paintMelee(withBlood) {
+  // 地面：草绿台地 + 白色崖面（血迹画在白面上，和素材一致）
+  x4.fillStyle = 'rgb(120,150,116)';
+  x4.fillRect(0, 0, W, W);
+  x4.fillStyle = 'rgb(226,232,224)';
+  x4.beginPath();
+  x4.moveTo(170, 0); x4.lineTo(W, 0); x4.lineTo(W, 190); x4.lineTo(196, 170);
+  x4.closePath(); x4.fill();
+  x4.fillStyle = 'rgba(180,196,168,0.5)';
+  x4.beginPath();
+  x4.moveTo(196, 170); x4.lineTo(W, 190); x4.lineTo(W, 210); x4.lineTo(200, 186);
+  x4.closePath(); x4.fill();
+  // 两队
+  const teamA = formation(7, 2, 13);
+  const teamB = formation(7, 2, 13);
+  const u = 11;
+  for (const p of teamA) drawUnit(x4, 105 + p.x * 1.25, 200 + p.y * 1.25, u, { team: 'blue', spear: true });
+  for (const p of teamB) drawUnit(x4, 205 + p.x * 1.25, 150 + p.y * 1.25, u, { team: 'blue', spear: true });
+  if (withBlood) {
+    bloodDecal(x4, { x: 252, y: 84, r: 50, dir: 2.6, seed: 8, alpha: 1 });
+    bloodDecal(x4, { x: 234, y: 148, r: 24, dir: 3.0, seed: 21, alpha: 0.75 });
+  }
+  return x4.getImageData(0, 0, W, W);
+}
+const d4on = paintMelee(true);
+const s4 = bloodStats(d4on.data);
+const d4off = paintMelee(false);
+const diff4 = pixelDiff(d4off.data, d4on.data);
+paintMelee(true); // 同上
+
+/* ---------------- ⑤ 灯塔 ---------------- */
+const [cv5, x5] = get('c5');
+x5.fillStyle = `rgb(${LH.water.join(',')})`;
+x5.fillRect(0, 0, W, W);
+// 水面粼光
+for (let i = 0; i < 60; i++) {
+  const x = rand() * W, y = 120 + rand() * 160;
+  x5.fillStyle = 'rgba(150,196,198,0.35)';
+  x5.fillRect(x, y, 6 + rand() * 10, 1);
+}
+// 岛基
+x5.fillStyle = 'rgb(96,120,110)';
+x5.beginPath(); x5.ellipse(150, 268, 118, 26, 0, 0, Math.PI * 2); x5.fill();
+// 三栋红屋
+drawHouse(x5, { x: 92, y: 268, w: 78, h: 62 });
+drawHouse(x5, { x: 206, y: 268, w: 78, h: 62 });
+drawHouse(x5, { x: 150, y: 286, w: 88, h: 70 });
+// 塔（塔脚在屋子后面）
+drawLighthouse(x5, { x: 150, y: 250, s: 22, h: 190 });
+const d5 = x5.getImageData(0, 0, W, W);
+
+/* ---------------- 汇总 ---------------- */
+const ok = (v, lo, hi) => (v >= lo && v <= hi ? `<span class="ok">OK</span>` : `<span class="bad">跑偏</span>`);
+const fm = flatMid();
+document.getElementById('out').innerHTML = `<b>① rooftileband（1210969316071477248）</b>
+  flatMid rgb(${fm.join(',')})  ← 实测均值 rgb(224,98,107)
+  红顶 ${s1.red.toFixed(2)}% ${ok(s1.red, 30, 55)}   墨线 ${s1.ink.toFixed(2)}% ${ok(s1.ink, 2, 6)}
+  目标（f020 同判据）红 42.17% / 墨 3.64%
+  A/B 开/关瓦带 ${diff1.toFixed(2)}% 像素变化
+
+<b>② clifftexshade（1708815475801505819）</b>
+  草 ${s2.grass.toFixed(1)}% / 岩 ${s2.rock.toFixed(1)}% / 影 ${s2.shadow.toFixed(1)}%
+  素材 f010：草 20.3% / 岩 12.4% / 影 2.5%（背景 63.4% 不在这里算）
+  A/B 纹理+影子 开/关 ${diff2.toFixed(2)}%
+
+<b>③ butterflyorbit（1270725616430530566）</b>
+  只数 ${swarm.list.length}（素材可见白块 112 个）
+  单只 ${BFLY.size}px @512 → 本页 ${(BFLY.size * 300 / 512).toFixed(2)}px
+  朝向一致度 ${coh.toFixed(3)} / 漂移一致度 ${dcoh.toFixed(3)}（无 boid，靠世界噪声；0=散乱 1=全同向）
+
+<b>④ meleeblood（1022573208590057472）</b>
+  血迹覆盖 ${s4.toFixed(2)}%   主团 r=${MELEE.mainR}×画幅
+  队形 7×2（素材两排各 7 人）
+  A/B 有/无贴花 ${diff4.toFixed(2)}%
+
+<b>⑤ lighthouse（1371191380773629956）</b>
+  塔身 ${LH.segs} 节 / 腰线 ${LH.bandW}px+缝 ${LH.bandGap}px / 灯室 1.57× 塔宽 / 8 格蓝窗
+  素材比例：塔宽 6.8%W、塔高 60.5%H、h/w ≈ 8.86（本页 s=22 → h=190，比 8.64）
+
+<b>已知估计值（量不到）</b>
+  瓦层 12px 取自 col330 局部极小间距；条纹间距 9–14px 为目测中位；
+  蝶翅频率 9Hz 为经验值（512px 下不可测）；腰线宽 3px 为像素目测。
+
+<b>落点</b>
+  rooftileband → housekit/hiproof 的坡面填充；clifftexshade → terracecliff 台地断崖；
+  butterflyorbit → levelflora 生物群；meleeblood → combatfx 受击贴花；
+  lighthouse → lighthousecap（塔顶）补塔身分节。`;
+
+window.__lab = { s1, s2, s4, diff1, diff2, diff4, coh, dcoh, fm };
+document.title = `r49 ${s1.red.toFixed(1)} ${s1.ink.toFixed(2)} ${s2.shadow.toFixed(1)} ${s4.toFixed(2)} coh${coh.toFixed(2)}/dcoh${dcoh.toFixed(2)}`;
+</script>
+</body>
+</html>

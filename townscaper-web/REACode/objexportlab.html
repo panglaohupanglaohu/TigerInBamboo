@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>objexport lab — 城镇导出 .obj（往返无损校验）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; }
+  canvas { background:#3f6f6b; border-radius:4px; display:block; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; width:430px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+  .col { display:flex; flex-direction:column; gap:10px; }
+  .cap { font:11px ui-monospace,Menlo,monospace; color:#8a9aa5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <canvas id="a" width="520" height="380"></canvas>
+    <div class="cap">↑ 原网格（内存里直接渲）</div>
+    <canvas id="b" width="520" height="380"></canvas>
+    <div class="cap">↑ 导出 .obj 文本 → 重新 parse 出来的网格</div>
+  </div>
+  <pre id="out">exporting…</pre>
+</div>
+<script type="module">
+import { buildTownMesh, toObj, toMtl, parseObj, meshHash, bbox, renderMesh, pixelDiff } from './../src/objexport.js';
+
+const W = 520, H = 380;
+
+/** 一座小镇：地台 + 6×6 的屋群 + 中间一条拱（空两层） */
+function makeTown() {
+  const cells = [];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) cells.push({ i, j, k: 0, type: 'ground' });
+  const h = [2, 3, 2, 4, 2, 3, 3, 4, 2, 2, 2, 3, 2, 3, 4, 2, 2, 3, 3, 2, 4, 2, 3, 2, 2, 3, 3, 2, 2, 3, 3, 2, 2, 3, 2, 2];
+  let n = 0;
+  for (let i = 0; i < 6; i++) {
+    for (let j = 0; j < 6; j++) {
+      const hh = h[n++];
+      // 中间 (2..3, 2..3) 留空 → 形成一条可以穿过去的拱
+      const arch = (i === 2 || i === 3) && (j === 2 || j === 3);
+      if (arch) {
+        cells.push({ i, j, k: 3, type: 'roof' });
+        continue;
+      }
+      for (let k = 1; k <= hh; k++) cells.push({ i, j, k, type: k === hh ? 'roof' : 'wall' });
+    }
+  }
+  return cells;
+}
+
+const cells = makeTown();
+const mesh = buildTownMesh(cells);
+const obj = toObj(mesh, { name: 'TownscaperTestExport' });
+const mtl = toMtl();
+const back = parseObj(obj);
+
+const hA = meshHash(mesh);
+const hB = meshHash(back);
+const bbA = bbox(mesh);
+const bbB = bbox(back);
+
+const cam = { yaw: Math.PI / 4, pitch: 0.6, scale: 42, ox: 0, oy: -30 };
+const pal = { wall: [0.93, 0.89, 0.78], roof: [0.80, 0.40, 0.32], ground: [0.62, 0.68, 0.45] };
+
+const ca = document.getElementById('a');
+const cb = document.getElementById('b');
+const ga = ca.getContext('2d', { willReadFrequently: true });
+const gb = cb.getContext('2d', { willReadFrequently: true });
+for (const g of [ga, gb]) {
+  g.fillStyle = 'rgb(63,111,107)';
+  g.fillRect(0, 0, W, H);
+}
+renderMesh(ga, mesh, cam, W, H, { pal });
+renderMesh(gb, back, cam, W, H, { pal });
+const diff = pixelDiff(ga.getImageData(0, 0, W, H).data, gb.getImageData(0, 0, W, H).data);
+
+// 不焊接的对照：每个盒子各出 8 顶点（这是"没做焊接"的代价）
+const naiveVerts = mesh.tris.length * 3;
+
+const kb = (s) => (new TextEncoder().encode(s).length / 1024).toFixed(1);
+const ok = (c) => (c ? '<span class="ok">OK</span>' : '<span class="bad">不通过</span>');
+
+document.getElementById('out').innerHTML = `<b>格子 → 网格</b>
+  格 ${mesh.cells}   顶点 ${mesh.verts.length}   法线 ${mesh.normals.length}   三角形 ${mesh.tris.length}
+  分组 ${Object.entries(mesh.groups).map(([k, v]) => `${k}:${v}`).join('  ')}
+  bbox x[${bbA.mn[0]},${bbA.mx[0]}] y[${bbA.mn[1]},${bbA.mx[1]}] z[${bbA.mn[2]},${bbA.mx[2]}]
+
+<b>导出文件</b>
+  .obj ${kb(obj)} KB   .mtl ${kb(mtl)} KB   （${obj.split('\n').length} 行）
+  墙面剔除内部面 + 顶点焊接：若无焊接需 ${naiveVerts} 顶点，实际 ${mesh.verts.length}（省 ${(100 - (100 * mesh.verts.length) / naiveVerts).toFixed(1)}%）
+
+<b>往返校验（写出去 → parse 回来）</b>
+  顶点 ${mesh.verts.length} → ${back.verts.length}  ${ok(mesh.verts.length === back.verts.length)}
+  三角形 ${mesh.tris.length} → ${back.tris.length}  ${ok(mesh.tris.length === back.tris.length)}
+  bbox 一致 ${ok(bbA.mn.every((v, i) => Math.abs(v - bbB.mn[i]) < 1e-3) && bbA.mx.every((v, i) => Math.abs(v - bbB.mx[i]) < 1e-3))}
+  按坐标排序后的指纹 ${hA} vs ${hB}  ${ok(hA === hB)}
+
+<b>同机位渲染差异（原网格 vs 读回网格）</b>
+  ${diff.toFixed(2)}% 像素变化  ${ok(diff === 0)}
+
+<b>原文依据</b>
+  1370772056279805953 画面里只有 Windows 另存对话框：
+  路径 "… > Exports"，文件名 TownscaperTestExport.obj，列名 "Namn"（瑞典语）。
+  → 能确定的只有「导出 OBJ 到 Exports/ 目录」这一件事，参数一个都没有；
+    顶点焊接/分组/法线这些都是"导出器该有的实现"，不是从画面量出来的，
+    所以上面每个数字都是**本实现自己测出来的**，不是复原值。
+
+<b>落点</b>
+  Townscaper.html 的导出按钮 → buildTownMesh(voxels) → toObj/toMtl → Blob 下载
+  （文件名沿用 TownscaperTestExport.obj，目录名 Exports）；导入侧用 parseObj 做校验。`;
+
+window.__lab = { mesh, back, hA, hB, diff, objLen: obj.length };
+</script>
+</body>
+</html>

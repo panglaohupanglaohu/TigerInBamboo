@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>fieldstripes lab — 田地人字纹（暗条 W9 / L27 / ±45° / ×0.928）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; }
+  canvas { background:#000; border-radius:4px; display:block; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; width:420px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+  .col { display:flex; flex-direction:column; gap:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <canvas id="c" width="640" height="640"></canvas>
+    <canvas id="zoom" width="300" height="300"></canvas>
+  </div>
+  <pre id="out">measuring…</pre>
+</div>
+<script type="module">
+import { FIELD, strokeColor, buildStripes, drawStripes, clipToPoly, demoIsland, runStats, pixelDiff, lattice } from './../src/fieldstripes.js';
+
+const W = 640, H = 640;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const poly = demoIsland(320, 320, 238, 48, 9);
+
+const baseCol = FIELD.base;
+const strokeCol = strokeColor();
+
+/** 画一版：withStripes=false 时只有亮底（A/B 的 A） */
+function paint(mode, withStripes, tune = {}) {
+  ctx.save();
+  ctx.fillStyle = 'rgb(74,122,118)';   // f016 海色取样
+  ctx.fillRect(0, 0, W, H);
+  // 白色沙岸（f016 岸带实测 rgb(229,222,219)）
+  ctx.beginPath();
+  poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.fillStyle = 'rgb(229,222,219)';
+  ctx.strokeStyle = 'rgb(229,222,219)';
+  ctx.lineWidth = 16;
+  ctx.stroke();
+  ctx.fill();
+  // 陆地亮底
+  ctx.beginPath();
+  poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.fillStyle = `rgb(${baseCol.join(',')})`;
+  ctx.fill();
+  if (withStripes) {
+    ctx.save();
+    clipToPoly(ctx, poly);
+    const { strokes } = buildStripes({ x0: 0, y0: 0, x1: W, y1: H }, { mode, ...tune });
+    drawStripes(ctx, strokes);
+    ctx.restore();
+  }
+  ctx.restore();
+  return ctx.getImageData(0, 0, W, H);
+}
+
+const T = FIELD.target;
+const err = (o) => Math.abs(o.darkMedian - T.darkMedian) + Math.abs(o.lightMedian - T.lightMedian);
+
+// ---------- 先扫 (du,dv)：亮游程 13px 比目标 20px 少 35%，说明条要留缝 ----------
+const sweep = [];
+for (const sx of [34, 38, 43, 48, 54]) {
+  for (const sy of [19, 23, 27]) {
+    paint('glyph', true, { sx, sy });
+    const s = runStats(ctx.getImageData(0, 0, W, H));
+    sweep.push({ sx, sy, ...s });
+  }
+}
+const best = sweep.slice().sort((a, b) => err(a) - err(b))[0];
+
+// ---------- 用最优格点跑两种铺法 ----------
+const res = {};
+for (const mode of ['glyph', 'chevron']) {
+  paint(mode, true, { sx: best.sx, sy: best.sy });
+  res[mode] = runStats(ctx.getImageData(0, 0, W, H));
+}
+const offData = paint('glyph', false).data;
+const onData = paint('glyph', true, { sx: best.sx, sy: best.sy });
+const diff = pixelDiff(offData, onData.data);
+
+// 放大看：把 (280,430)-(380,530) 3 倍放大，对照 f016 的 mask
+const zc = document.getElementById('zoom').getContext('2d');
+zc.imageSmoothingEnabled = false;
+zc.drawImage(cv, 250, 250, 100, 100, 0, 0, 300, 300);
+
+const ok = (v, lo, hi) => (v >= lo && v <= hi ? `<span class="ok">OK</span>` : `<span class="bad">跑偏</span>`);
+const fmt = (o) => `  暗 ${String(o.darkMedian).padStart(2)}px (n=${o.darkN})   亮 ${String(o.lightMedian).padStart(2)}px (n=${o.lightN})`;
+
+document.getElementById('out').innerHTML = `<b>实测常量（f016.png 640×640）</b>
+  亮底 rgb(${baseCol.join(',')})  暗条 rgb(${strokeCol.join(',')})  = 底 × ${FIELD.darken}
+  条宽 W ${FIELD.w}px（水平暗游程 13 ÷ √2）  条长 L ${FIELD.l}px = 3W  夹角 ±45°
+
+<b>字形格点扫描（glyph，15 组）</b>
+${sweep.map((s) => `  sx${String(s.sx).padStart(2)} sy${String(s.sy).padStart(2)}  暗${String(s.darkMedian).padStart(2)} 亮${String(s.lightMedian).padStart(2)}  err${err(s).toFixed(0)}${s === best ? '  ← 取' : ''}`).join('\n')}
+  取 sx=${best.sx} sy=${best.sy}
+
+<b>目标（f016 同判据游程）</b>
+  暗 ${T.darkMedian}px   亮 ${T.lightMedian}px
+
+<b>glyph（独立 Λ 字 + 格点）</b>
+${fmt(res.glyph)}
+  暗 ${ok(res.glyph.darkMedian, 10, 17)}   亮 ${ok(res.glyph.lightMedian, 16, 25)}
+
+<b>chevron（连续之字链，对照）</b>
+${fmt(res.chevron)}
+  暗 ${ok(res.chevron.darkMedian, 10, 17)}   亮 ${ok(res.chevron.lightMedian, 16, 25)}
+
+<b>A/B 同机位差异（开/关条带）</b>
+  ${diff.toFixed(2)}% 像素变化
+
+<b>观感校验</b>
+  左下 3× 放大块应看到一枚枚 ±45° 的 Λ 字，字与字之间留亮底；
+  条必须比底暗（若看到亮条压暗底，是 strokeColor 的系数写反了）。
+
+<b>落点</b>
+  ground 层（src/terrain 类）在铺完亮底后、植被之前调用
+  buildStripes + clipToLand + drawStripes，只在"田地"标记的地块上开。`;
+
+window.__lab = { res, diff, FIELD, strokeCol, sweep, best };
+</script>
+</body>
+</html>

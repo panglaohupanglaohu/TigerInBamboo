@@ -211,15 +211,25 @@ export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves =
     for (let i = 1; i < N; i++) arc[i] = arc[i - 1] + Math.hypot(shore[i].x - shore[i - 1].x, shore[i].z - shore[i - 1].z);
     const seed = hash01(N * 7919 + Math.round(shore[0].x * 100));
 
-    // ---- static skirt: [rim inner, rim outer, halo outer]
+    // ---- static skirt: [rim inner, rim outer, contact inner, contact outer]
+    //
+    // 第 51 轮改的是 halo（第 50 轮交接说"rim 宽 2.2 倍，收到 +0.06"—— 那条是**几何宽度**，
+    // 不是渲染像素）：`makeSkirtMaterial` 里 alpha 是平方后再乘，0.18d 的几何只显出 1–2px 白，
+    // `tools/foamline.mjs` 逐行差分量到 rim/岛宽 = 0.40% 中位 / 0.61% 均值，
+    // 而片子里同口径 0.55% → **rim 本来是对的，不能再收**。
+    // 真正错的是 halo：它把 #9fd0d3 的淡青以 alpha 0.42 铺到 1.35d 外，
+    // 差分图（/tmp/halo-diff.png）里是一条 20–40px 宽的亮带，占画幅 7.7%；
+    // 而片子沿同一条扫描线（640² f008 y=470）是：白线 2px（L 0.69→0.78）
+    //   → 紧贴 1px 暗边 L 0.21 → 水 L 0.233（远处才抬到 0.287）。
+    // 也就是**靠岸的水比外海更暗**，我们却更亮 → 符号反了。据此改成暗色接触带 + 收窄到 0.45d。
     const base = sv;
     for (let i = 0; i < N; i++) {
       const s = shore[i], b = sea[i];
       const dx = b.x - s.x, dz = b.z - s.z;
       sPos.push(s.x - dx * 0.06, 0.006, s.z - dz * 0.06); sA.push(0.95);
       sPos.push(s.x + dx * 0.12, 0.006, s.z + dz * 0.12); sA.push(0.0);
-      sPos.push(s.x + dx * 0.04, 0.004, s.z + dz * 0.04); sA.push(-0.42);   // halo: negative = tint
-      sPos.push(s.x + dx * 1.35, 0.004, s.z + dz * 1.35); sA.push(-0.0);
+      sPos.push(s.x + dx * 0.02, 0.004, s.z + dz * 0.02); sA.push(-0.20);   // contact: negative = darken
+      sPos.push(s.x + dx * 0.45, 0.004, s.z + dz * 0.45); sA.push(-0.0);
       sv += 4;
     }
     for (let i = 0; i < N; i++) {
@@ -297,23 +307,30 @@ export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves =
   return { skirt, waves: wavesGeo, shoreLine: lines(yLine), seaLine: lines(bLine) };
 }
 
-export function makeSkirtMaterial(waterTint) {
+/**
+ * @param waterTint 水色（调色板给的）。接触暗带由它压暗得到，所以换代配色时不会串色。
+ * @param shade     显式指定接触暗带颜色（默认 waterTint × 0.45）。
+ */
+export function makeSkirtMaterial(waterTint, shade = null) {
+  const uShade = shade ? shade.clone() : waterTint.clone().multiplyScalar(0.45);
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uFoam: { value: new THREE.Color('#f7fbfa') }, uTint: { value: waterTint } },
+    uniforms: { uFoam: { value: new THREE.Color('#f7fbfa') }, uShade: { value: uShade } },
     vertexShader: /* glsl */ `
       attribute float aA;
       varying float vA;
       void main() { vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uFoam;
-      uniform vec3 uTint;
+      uniform vec3 uShade;
       varying float vA;
       void main() {
-        // positive: foam rim; negative: the pale halo ("the skirt stretches further")
+        // positive: foam rim; negative: the contact shade just off the stone.
+        // 片子（1991099314714902634 f008）靠岸的水比外海暗 19%，所以这里是**压暗**，
+        // 不是早期那版把水洗成淡青的 tint。
         if (vA >= 0.0) gl_FragColor = vec4(uFoam, vA * vA);
-        else gl_FragColor = vec4(uTint, -vA);
+        else gl_FragColor = vec4(uShade, -vA);
         #include <colorspace_fragment>
       }`,
   });

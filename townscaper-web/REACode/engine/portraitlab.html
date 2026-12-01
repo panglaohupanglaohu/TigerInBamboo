@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>Engine — 头像牌：双段切角 + 三层描边 + 参数化脸（1010979395719319552）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1a1a; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  canvas { display: block; }
+  #hud {
+    color: #e8ebef; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33; min-width: 430px;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .bad { color: #e8796b; }
+  #hud .dim { color: #8b94a3; }
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="460"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * portraitlab.html — src/portraitcard.js 的验证页。
+ *
+ * 三个区域：
+ *   左：一张 178px 的卡（和片子同尺寸，1:1 比对）
+ *   右上：12 张随机脸（用同一个 makeFace 种子序列）看变化范围
+ *   右下：像素级自检 —— 把**我们自己渲染的**结果重新量一遍，
+ *         和片子里量到的四个数对比。不是拿模型测模型。
+ */
+import { compose, makeFace, selfTest, PLAQUE, FACTIONS } from '../src/portraitcard.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const hud = document.getElementById('hud');
+
+ctx.fillStyle = '#4a4544';           // 片子背景实测 (74,69,68)
+ctx.fillRect(0, 0, cv.width, cv.height);
+
+// ── 左：1:1 大卡
+const S = 178;
+const BIGX = 30, BIGY = 96;
+const big = compose(ctx, BIGX, BIGY, S, makeFace(7, { headgear: 'coneHelmet' }));
+// 不画 bbox 辅助线：那会在 x=24 留一条竖线，把下面的"角部剖面"量成全 0（本轮踩过）
+
+// ── 右上：24 张（6 列 × 4 行，随机种子固定）
+const gx = 250, gy = 26, cell = 60, gap = 8;
+for (let i = 0; i < 24; i++) {
+  const col = i % 6, row = (i / 6) | 0;
+  const size = 52;
+  compose(ctx, gx + col * (cell + gap), gy + row * (cell + gap), size, makeFace(11 + i * 37));
+}
+
+/* ── 像素自检：从画布里把几何重新量出来 ───────────────────────────────── */
+const img = ctx.getImageData(0, 0, cv.width, cv.height);
+const W = img.width, px = img.data;
+
+const at = (x, y) => {
+  const i = (y * W + x) * 4;
+  return [px[i], px[i + 1], px[i + 2]];
+};
+const near = (c, t, tol = 10) => Math.abs(c[0] - t[0]) <= tol && Math.abs(c[1] - t[1]) <= tol && Math.abs(c[2] - t[2]) <= tol;
+
+// ① 白边框厚：沿大卡的中间水平线，从外往里数白色像素
+let whiteRun = 0, whiteStart = -1;
+const midY = Math.round(BIGY + big.h / 2);
+for (let x = BIGX; x < BIGX + S; x++) {
+  const c = at(x, midY);
+  if (near(c, [216, 214, 212], 12)) {
+    if (whiteStart < 0) whiteStart = x;
+    whiteRun++;
+  } else if (whiteStart >= 0) break;
+}
+// ② 圆角：底边左上角逐行找最左的非背景像素，得到"每行内缩多少"
+const bgc = [74, 69, 68];
+const bottom = Math.round(BIGY + big.h);
+const prof = [];
+// 注意：包含 bottom 那一行会读到"卡下面"的背景（本轮踩过：最底行给出 inset=73）
+for (let y = bottom - 30; y < bottom; y++) {
+  let left = -1;
+  for (let x = BIGX; x < BIGX + S; x++) {
+    const c = at(x, y);
+    if (!near(c, bgc, 6)) { left = x; break; }
+  }
+  if (left >= 0) prof.push([y - bottom, left - BIGX]);
+}
+// 剖面已经是 [离底距离(<=0), 该行内缩 px]；拟合圆弧半径：
+// 圆角在"离底 t 行"处的内缩 = r - sqrt(r² - (r-t)²)，对 r 做网格搜索最小二乘。
+// 切角拟合不出好半径（残差大），所以"残差"本身就是形状判据。
+const tRows = prof.map(([dy, inset]) => [-dy, inset]).filter(([, ins]) => ins > 0);
+let radiusPx = 0, sseBest = Infinity;
+for (let r = 6; r <= 44; r += 0.25) {
+  let sse = 0;
+  for (const [t, ins] of tRows) {
+    const tt = Math.min(t, r);
+    const pred = r - Math.sqrt(Math.max(0, r * r - (r - tt) * (r - tt)));
+    sse += (pred - ins) ** 2;
+  }
+  if (sse < sseBest) { sseBest = sse; radiusPx = r; }
+}
+const rmsErr = Math.sqrt(sseBest / Math.max(1, tRows.length));
+
+// ③ 牌面占比：大卡内容区里皮肤/暗部/腮红
+// 必须取整：内容框是 33.78 这种小数，直接喂给 at(x,y) 会得到 px[非整数] = undefined，
+// 所有比较都为假 → 皮肤/暗部全量成 0（本轮最贵的一个坑）
+const bx = Math.round(big.box.x) + 2, by = Math.round(big.box.y) + 2;
+const bw2 = Math.round(big.box.w) - 4, bh2 = Math.round(big.box.h) - 4;
+let nSkin = 0, nDark = 0, nBlush = 0, n = 0;
+const blushPx = [];
+for (let y = by; y < by + bh2; y++) {
+  for (let x = bx; x < bx + bw2; x++) {
+    const c = at(x, y); n++;
+    if (c[0] > 225 && c[1] > 205 && c[2] > 190) nSkin++;
+    if (Math.max(...c) < 70) nDark++;
+    if (c[0] - c[1] > 45 && c[0] > 150 && c[0] < 255) { nBlush++; blushPx.push(c); }
+  }
+}
+const med = (arr) => {
+  if (!arr.length) return [0, 0, 0];
+  const s = [...arr].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return s[(s.length / 2) | 0];
+};
+const blushMed = med(blushPx);
+
+const st = selfTest(S);
+const T = st.targets;
+const pct = (v) => (v * 100).toFixed(1) + '%';
+const ok = (a, b, tol) => (Math.abs(a - b) <= tol ? 'ok' : 'DIFF');
+
+const rows = [
+  ['自检：白边宽', `${whiteRun}px / ${((whiteRun / S) * 100).toFixed(2)}%W`, `${T.whitePx}px / ${T.whitePctW}%W`, ok(whiteRun, T.whitePx, 1)],
+  ['      圆角半径', `${radiusPx}px / ${((radiusPx / S) * 100).toFixed(1)}%W`, `${T.radiusPx}px / ${T.radiusPctW}%W`, ok(radiusPx, T.radiusPx, 3)],
+  ['      圆弧拟合残差', `${rmsErr.toFixed(2)}px`, '< 1.5px（直线切角拟合不上）', rmsErr < 1.5 ? 'ok' : 'DIFF'],
+  ['      皮肤占比', pct(nSkin / n), '16.6%（10.7–21.6）', ok((nSkin / n) * 100, 16.6, 6)],
+  ['      暗部占比', pct(nDark / n), '30.6%（22.8–36.9）', ok((nDark / n) * 100, 30.6, 7)],
+  ['      腮红中位', `rgb(${blushMed.join(',')})`, 'rgb(222,149,158)', Math.abs(blushMed[0] - 222) < 22 && Math.abs(blushMed[1] - 149) < 26 ? 'ok' : 'DIFF'],
+  ['几何：牌匾', `${st.size}×${st.height}`, '178×174', ok(st.height, 174, 2)],
+  ['      分层', `外${st.outerPx} 白${st.whitePx} 内${st.innerPx}`, '1 / 7 / 2', '—'],
+];
+
+hud.innerHTML =
+  `<b>portraitcard.js</b>  <span class="dim">片 1010979395719319552（24 帧 = 24 张卡）</span>\n` +
+  `────────────────────────────────────────\n` +
+  rows.map(([k, v, t, s]) =>
+    `${k.padEnd(14, ' ')} ${String(v).padEnd(24, ' ')} <span class="dim">片 ${t}</span>  ` +
+    (s === 'ok' ? '<b>ok</b>' : s === 'DIFF' ? '<span class="bad">DIFF</span>' : '<span class="dim">—</span>')
+  ).join('\n') +
+  `\n────────────────────────────────────────\n` +
+  `<span class="dim">大卡 ${S}px 1:1；右上 24 张 = makeFace(11+i*37)\n` +
+  `圆角 r/S = ${(PLAQUE.radius * 100).toFixed(1)}%（逐行曲率拟合，非切角）\n` +
+  `派系底色 ${FACTIONS.length} 个（从 8 张卡角部采中位）</span>`;
+
+window.__lab = { st, whiteRun, radiusPx, rmsErr, nT: tRows.length, skin: nSkin / n, dark: nDark / n, blushMed };
+</script>
+</body>
+</html>
