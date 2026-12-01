@@ -79,7 +79,7 @@ const addAll = (group, objs) => { for (const o of objs) if (o) group.add(o); };
  * 竖墙（暗缝）按"世界 +y 一单位 = 屏幕几像素"抬 aUp 像素。uRes/uPx 每次绘制前从 renderer 取（onBeforeRender），
  * 与 src/water/waterline.js 的 screenBandVertex 同一算式。 */
 const SCREEN_VS = `
-attribute vec3 aPrev; attribute vec3 aNext; attribute vec2 aNrm; attribute float aOff; attribute float aUp;
+attribute vec3 aPrev; attribute vec3 aNext; attribute vec2 aNrm; attribute float aOff; attribute float aUp; attribute vec2 aCorner; attribute float aDist;
 uniform vec2 uRes; uniform float uPx;
 vec2 toS(vec4 c){ return c.xy / c.w * 0.5 * uRes; }
 vec2 nz(vec2 v, vec2 f){ float l = length(v); return l > 1e-5 ? v / l : f; }
@@ -90,6 +90,12 @@ void main(){
   if (aUp > 0.0) {
     float k = length(toS(M * vec4(position + vec3(0.0, 1.0, 0.0), 1.0)) - s);
     gl_Position = M * vec4(position + vec3(0.0, aUp * uPx / max(k, 1e-4), 0.0), 1.0);
+    return;
+  }
+  if (aDist > 0.0 || aCorner != vec2(0.0)) {   // 第 59 批：碎沫（锚点沿水法线屏幕方向 aDist px + 角点）/ 岛影（整体平移）
+    if (aDist > 0.0) s += nz(toS(M * vec4(position + vec3(aNrm.x, 0.0, aNrm.y) * 0.01, 1.0)) - s, vec2(0.0)) * aDist * uPx;
+    s += vec2(aCorner.x, -aCorner.y) * uPx;
+    gl_Position = vec4(s / (0.5 * uRes) * c.w, c.z, c.w);
     return;
   }
   if (aOff == 0.0 && aUp == 0.0 && aNrm == vec2(0.0)) { gl_Position = c; return; }
@@ -114,6 +120,8 @@ function screenMesh(arr, color, { opacity = 1, renderOrder = 2 } = {}) {
   geo.setAttribute('aNrm', new THREE.Float32BufferAttribute(arr.normal || new Float32Array(n * 2), 2));
   geo.setAttribute('aOff', new THREE.Float32BufferAttribute(arr.offPx || new Float32Array(n), 1));
   geo.setAttribute('aUp', new THREE.Float32BufferAttribute(arr.upPx || new Float32Array(n), 1));
+  geo.setAttribute('aCorner', new THREE.Float32BufferAttribute(arr.corner || new Float32Array(n * 2), 2));
+  geo.setAttribute('aDist', new THREE.Float32BufferAttribute(arr.distPx || new Float32Array(n), 1));
   geo.setIndex(new THREE.BufferAttribute(arr.indices, 1));
   const mat = new THREE.ShaderMaterial({
     uniforms: { uColor: { value: rgb(color) }, uA: { value: opacity }, uRes: { value: new THREE.Vector2(1280, 720) }, uPx: { value: 1 } },
@@ -199,7 +207,17 @@ export const FACTORIES = {
         const d = waterlineForWorld(world);
         items = d.rings.length;
         const y = 0.02, p = d.pxToWorld;
-        for (const ring of d.shadow) {
+        // 第 59 批：默认屏幕定像素（碎沫 / 岛影）；host.waterlineScreen === false 退回世界单位对照
+        const screen = host.waterlineScreen !== false;
+        if (screen && d.screen.shadow) for (const ring of d.screen.shadow.rings) {
+          const tris = THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []);
+          const positions = new Float32Array(ring.length * 3), corner = new Float32Array(ring.length * 2);
+          ring.forEach(([x, z], i) => { positions.set([x, d.screen.shadow.y, z], i * 3); corner.set(d.screen.shadow.shiftPx, i * 2); });
+          const o = screenMesh({ positions, corner, indices: new Uint32Array(tris.flat()) }, WL.shadow, { opacity: 0.45, renderOrder: 1 });
+          if (o) o.name = 'shadow';
+          addAll(L.group, [o]);
+        }
+        if (!screen) for (const ring of d.shadow) {
           const contour = ring.map(([x, z]) => new THREE.Vector2(x, z));
           const tris = THREE.ShapeUtils.triangulateShape(contour, []);
           const positions = new Float32Array(ring.length * 3);
@@ -207,7 +225,6 @@ export const FACTORIES = {
           addAll(L.group, [flatMesh({ positions, indices: new Uint32Array(tris.flat()) }, WL.shadow, { opacity: 0.45, renderOrder: 1 })]);
         }
         // 第 58 批：默认屏幕定宽（host.waterlineScreen === false 退回补前的世界宽近似，只作对照）
-        const screen = host.waterlineScreen !== false;
         if (screen) {
           const name = (o, n) => { if (o) o.name = n; return o; };
           for (const b of d.screen.seam) addAll(L.group, [name(screenMesh(b, WL.seam, { renderOrder: 2 }), 'seam')]);
@@ -225,7 +242,8 @@ export const FACTORIES = {
         }
         if (!screen) for (const b of d.foamAA) addAll(L.group, [flatMesh(b, WL.foam, { opacity: 0.55, renderOrder: 3 })]);
         if (!screen) for (const b of d.foam) { const o = flatMesh(b, WL.foam, { renderOrder: 4 }); if (o) o.name = 'foam'; addAll(L.group, [o]); }
-        if (d.flecks.length) {
+        if (screen) for (const f of d.screen.flecks) { const o = screenMesh(f, WL.foam, { opacity: 0.75, renderOrder: 4 }); if (o) o.name = 'flecks'; addAll(L.group, [o]); }
+        if (!screen && d.flecks.length) {
           const positions = new Float32Array(d.flecks.length * 12), idx = [];
           d.flecks.forEach((f, k) => {
             const ux = Math.cos(f.ang) * f.len / 2, uz = Math.sin(f.ang) * f.len / 2, vx = -Math.sin(f.ang) * f.w / 2, vz = Math.cos(f.ang) * f.w / 2;

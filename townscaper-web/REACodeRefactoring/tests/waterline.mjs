@@ -151,6 +151,35 @@ assert.ok(wl.world[0] / wl.world[2] > 3, '补前世界宽近似随缩放变化�
 assert.ok(d.screen.seam.every((b) => b.upPx.every((u, i) => (i % 2 ? Math.abs(u - (M.seamWidth[0] + M.seamWidth[1]) / 2) < 1e-9 : u === 0))));
 assert.ok(d.screen.foam.every((b) => b.offPx.every((o, i) => o === (i % 2 ? M.foamOffset + M.foamCore / 2 : M.foamOffset - M.foamCore / 2))));
 
+// ⑦ 第 59 批：碎沫 / 岛影屏幕定像素。三档缩放下：碎沫长 = meta.len px、离岸 = meta.distPx、岛影平移恒为 SHADOW_SHIFT_PX；
+//   对照：世界单位碎沫（worldFlecks）投屏长度随缩放变化
+const fk = { screenLen: [], screenDist: [], worldLen: [], shadow: [] };
+cams.forEach((cam) => {
+  cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const vp = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  let errL = 0, errD = 0, nk = 0, wl2 = 0, nw = 0;
+  d.screen.flecks.forEach((F) => F.meta.forEach((mt, k) => {
+    const P = F.positions; if (!clipOK(vp, P[k * 12], P[k * 12 + 1], P[k * 12 + 2])) return;
+    const q = [0, 1, 2, 3].map((c) => WL.screenPointVertex(F, k * 4 + c, vp, W, H, dpr));
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], len = Math.hypot(...[0, 1].map((t) => mid(q[1], q[2])[t] - mid(q[0], q[3])[t]));
+    const anchor = WL.screenPointVertex({ positions: P.subarray(k * 12, k * 12 + 3) }, 0, vp, W, H, dpr), ctr = mid(q[0], q[2]);
+    errL = Math.max(errL, Math.abs(len - mt.len)); errD = Math.max(errD, Math.abs(Math.hypot(ctr[0] - anchor[0], ctr[1] - anchor[1]) - mt.distPx)); nk++;
+  }));
+  for (const f of d.flecks.slice(0, 200)) {
+    const pj = (x, z) => { const c = new THREE.Vector4(x, 0.02, z, 1).applyMatrix4(new THREE.Matrix4().fromArray(vp)); return [c.x / c.w * W / 2, c.y / c.w * H / 2]; };
+    const ux = Math.cos(f.ang) * f.len / 2, uz = Math.sin(f.ang) * f.len / 2, a = pj(f.x - ux, f.z - uz), b = pj(f.x + ux, f.z + uz);
+    wl2 += Math.hypot(a[0] - b[0], a[1] - b[1]); nw++;
+  }
+  const R = d.screen.shadow.rings[0], sh = { positions: new Float32Array([R[3][0], 0.012, R[3][1]]) };
+  const s0 = WL.screenPointVertex(sh, 0, vp, W, H, dpr), s1 = WL.screenPointVertex(sh, 0, vp, W, H, dpr, d.screen.shadow.shiftPx);
+  fk.screenLen.push(+errL.toFixed(4)); fk.screenDist.push(+errD.toFixed(4)); fk.worldLen.push(+(wl2 / nw).toFixed(2)); fk.shadow.push([+(s1[0] - s0[0]).toFixed(3), +(s1[1] - s0[1]).toFixed(3)]);
+  assert.ok(nk > 20, '画面内碎沫够多：' + nk);
+});
+assert.ok(fk.screenLen.every((e) => e < 0.01) && fk.screenDist.every((e) => e < 0.01), '碎沫长 / 离岸距离三档缩放恒等于像素设定：' + JSON.stringify(fk));
+assert.ok(fk.worldLen[0] / fk.worldLen[2] > 3, '对照：世界单位碎沫投屏长度随缩放变 ' + fk.worldLen.join('/'));
+assert.ok(fk.shadow.every(([x, y]) => Math.abs(x - 9) < 1e-6 && Math.abs(y - 19 * 0.94) < 1e-6), '岛影屏幕平移恒为 (9, 17.86)px（REACode waterlinelab）');
+assert.ok(d.screen.flecks.reduce((n, f) => n + f.meta.length, 0) === d.flecks.length, '屏幕碎沫与世界碎沫同数');
+
 const m = checkCapability('water.waterline', 'waterline', '1666429884208381953');
 assert.equal(m.count, d.rings.length);
 const L1 = checkLayer('waterline');
@@ -158,4 +187,4 @@ assert.equal(L1.count, d.rings.length);
 checkLayer('waterline', { legacy: true });
 const Lw = checkLayer('waterline', { host: { waterlineScreen: false } });
 assert.equal(Lw.count, d.rings.length, 'waterlineScreen:false 退回补前世界宽（兼容）');
-console.log(JSON.stringify({ ok: true, foamPxMean: wl, rings: d.rings.length, flecks: d.flecks.length, shadow: d.shadow.length, objects: L1.objs }));
+console.log(JSON.stringify({ ok: true, foamPxMean: wl, flecksPx: fk, rings: d.rings.length, flecks: d.flecks.length, shadow: d.shadow.length, objects: L1.objs }));

@@ -192,7 +192,8 @@ export function dropShadowRing(ring, dx, dy, squash = 1) {
  * 所以 offsetRing(ring, +d) 在世界 xz 上同样是往水里扩。
  * 片子里线宽是"屏幕定宽 2px"。waterlineForWorld 的 seam/foam/foamAA 仍是旧的世界宽近似（pxToWorld 把 2px 换成
  * 世界宽度，默认 0.025）留作兼容/对照；显示层改用结果里的 screen（第 58 批，见文件尾：着色器里按像素偏移）。
- * 碎沫与岛影仍按世界单位（碎沫是散在水里的点状物，离岸距离跟着相机缩放才对得上岸形）。
+ * 碎沫与岛影：第 59 批起 screen.flecks / screen.shadow 也是屏幕定像素（离岸 10–80px、长 4–10px、宽 1–2px；岛影平移
+ *   (9, 19×0.94)px = REACode/waterlinelab.html 的 dropShadowRing(ring, 9, 19, 0.94)）；上面的 flecks/shadow 世界单位版留作对照。
  * 结论① 浅水带 0px —— 本层不画任何离岸渐变，水面颜色交给场景水体本身。
  */
 import { shoreRings } from './coast-edges.js';
@@ -267,7 +268,11 @@ export function waterlineForWorld(world, { pxToWorld = 0.025, y = 0.02, seed = 7
   const areas = rings.map(area);
   const big = areas.reduce((m, a) => (Math.abs(a) > Math.abs(m) ? a : m), 0);
   const sh = shadow ? rings.filter((_, i) => Math.sign(areas[i]) === Math.sign(big)).map((r) => dropShadowRing(r, shadow[0], shadow[1], 1)) : [];
-  return { rings, seam, foam, foamAA, flecks: fl, shadow: sh, pxToWorld: p, screen: screenBandsForRings(rings, { y }) };
+  const screen = screenBandsForRings(rings, { y });
+  // 第 59 批：碎沫 / 岛影也屏幕定像素（显示层默认用这两项；上面世界单位的 flecks / shadow 留作对照）
+  screen.flecks = flecks ? rings.map((r, i) => screenFlecks(r, { seed: seed + i * 17, y: y + 0.002 })) : [];
+  screen.shadow = shadow ? { rings: rings.filter((_, i) => Math.sign(areas[i]) === Math.sign(big)), shiftPx: SHADOW_SHIFT_PX.slice(), y: 0.012 } : null;
+  return { rings, seam, foam, foamAA, flecks: fl, shadow: sh, pxToWorld: p, screen };
 }
 
 /* ── 第 58 批（approxa）：真正的屏幕定宽 ─────────────────────────────────────────
@@ -342,4 +347,57 @@ export function screenBandVertex(band, v, viewProj, W, H, dpr = 1) {
   if ((sw[0] - s[0]) * mm[0] + (sw[1] - s[1]) * mm[1] < 0) mm = [-mm[0], -mm[1]];
   const o = band.offPx[v] * dpr * sc;
   return [W / 2 + s[0] + mm[0] * o, H / 2 - (s[1] + mm[1] * o)];
+}
+
+/* ── 第 59 批：碎沫 / 岛影屏幕定像素 ─────────────────────────────────────────────
+ * 补前：worldFlecks 把 10–80px 离岸距离、4–10px 长、1–2px 宽都按 pxToWorld=0.025 折成世界尺寸，岛影平移 (.18,.38) 世界单位
+ *   → 相机一推一拉碎沫跟着胖瘦、岛影跟着远近（与第 58 批前的白沫同病）。
+ * 补后：碎沫四个顶点都存岸线锚点 + 水法线，着色器把锚点投到屏幕后沿「世界水法线的屏幕方向」平移 distPx，再按
+ *   corner（以碎沫中心为原点、屏幕像素、y 向下）展开；岛影顶点就是外环原位，着色器整体平移 SHADOW_SHIFT_PX。
+ *   screenPointVertex 是同一算式的 JS 版（tests/waterline.mjs ⑦ 读三档缩放）。
+ */
+export const SHADOW_SHIFT_PX = [9, 19 * 0.94];
+
+/** 一个环的屏幕定像素碎沫：count 按参考比例 refPxToWorld 折算（同一批碎沫，任何缩放下都是这些个）。 */
+export function screenFlecks(ring, { refPxToWorld = 0.025, seed = 7, y = 0.022 } = {}) {
+  const rnd = lcg(seed), F = MEASURED.fleck, nm = ringNormals(ring), n = ring.length;
+  let per = 0; const cum = [0];
+  for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); cum.push(per); }
+  const count = Math.round(((per / refPxToWorld) * 70 / 1000) * F.per1000 * 0.5);
+  const positions = new Float32Array(count * 12), normal = new Float32Array(count * 8), distPx = new Float32Array(count * 4), corner = new Float32Array(count * 8), indices = [];
+  const meta = [];
+  for (let k = 0; k < count; k++) {
+    const s = rnd() * per;
+    let i = 0; while (i < n - 1 && cum[i + 1] < s) i++;
+    const f = (s - cum[i]) / Math.max(1e-9, cum[i + 1] - cum[i]), a = ring[i], b = ring[(i + 1) % n];
+    const x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
+    const d = 10 + 70 * (1 - Math.sqrt(1 - rnd())), len = F.min + rnd() * (F.max - F.min), ang = rnd() * Math.PI, w = F.width[0] + rnd();
+    const ux = Math.cos(ang) * len / 2, uy = Math.sin(ang) * len / 2, vx = -Math.sin(ang) * w / 2, vy = Math.cos(ang) * w / 2;
+    const cs = [[-ux - vx, -uy - vy], [ux - vx, uy - vy], [ux + vx, uy + vy], [-ux + vx, -uy + vy]];
+    for (let c = 0; c < 4; c++) {
+      const v = k * 4 + c;
+      positions.set([x, y, z], v * 3); normal.set(nm[i], v * 2); distPx[v] = d; corner.set(cs[c], v * 2);
+    }
+    indices.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3);
+    meta.push({ distPx: d, len, w, ang });
+  }
+  return { positions, normal, distPx, corner, indices: new Uint32Array(indices), meta };
+}
+
+/**
+ * 碎沫 / 岛影顶点着色器的 JS 版：第 v 个顶点的屏幕像素坐标 [sx, sy]（y 向下）。
+ * 锚点投屏 → 沿水法线屏幕方向平移 distPx → 加 corner/shift（屏幕像素，y 向下）。dpr 同 screenBandVertex。
+ */
+export function screenPointVertex(mesh, v, viewProj, W, H, dpr = 1, shiftPx = null) {
+  const m = viewProj, P = mesh.positions, i = v * 3;
+  const clip = (x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[3] * x + m[7] * y + m[11] * z + m[15]];
+  const toS = (c) => [c[0] / c[2] * 0.5 * W, c[1] / c[2] * 0.5 * H];
+  let s = toS(clip(P[i], P[i + 1], P[i + 2]));
+  if (mesh.distPx) {
+    const nx = mesh.normal[v * 2], nz = mesh.normal[v * 2 + 1], sw = toS(clip(P[i] + nx * 0.01, P[i + 1], P[i + 2] + nz * 0.01));
+    const dx = sw[0] - s[0], dy = sw[1] - s[1], l = Math.hypot(dx, dy) || 1, o = mesh.distPx[v] * dpr;
+    s = [s[0] + dx / l * o, s[1] + dy / l * o];
+  }
+  const c = shiftPx || (mesh.corner ? [mesh.corner[v * 2], mesh.corner[v * 2 + 1]] : [0, 0]);
+  return [W / 2 + s[0] + c[0] * dpr, H / 2 - s[1] + c[1] * dpr];
 }
