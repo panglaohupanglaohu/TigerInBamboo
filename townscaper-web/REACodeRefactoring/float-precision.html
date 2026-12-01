@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>浮点精度矩阵与本机自报告 · REACode重构版</title><style>body{background:#edf4f0;color:#20343c;font:15px/1.6 system-ui;max-width:1050px;margin:32px auto;padding:0 20px}table{border-collapse:collapse;width:100%;background:white;margin:8px 0 18px}td,th{padding:6px 10px;border:1px solid #ccd9d8;text-align:left;font-variant-numeric:tabular-nums}button{font:inherit;padding:6px 14px}pre{font-size:12px;overflow:auto;background:#fff;padding:10px;max-height:340px}a{color:#276e86}.bad{color:#b0412e}</style>
+<nav><a href="index.html" target="_top">首页</a> · <a href="float.html">浮点GPU实测</a></nav>
+<h1>浮点精度矩阵（第 58 批 terra）</h1>
+<p>1664565063552847873 “It seems to need 32 bit float render targets, and I don't trust that those will work across platforms.” 本机只有一块 GPU；这里先<b>实测</b>本机的运算精度、半精度舍入、UNORM8 舍入、过滤权重位数，再用 CPU 逐运算仿真各家 GPU 可能走的精度路径。把下面的 JSON 在其他设备上收集起来，才是真机矩阵。</p>
+<button id="run">重新实测</button> <button id="copy">复制自报告 JSON</button> <span id="status">检测中…</span>
+<h2>本机实测能力</h2><table><tbody id="caps"></tbody></table>
+<h2>按本机能力推出的路径：预测误差 vs GPU 实跑</h2><table><thead><tr><th>目标</th><th>推出路径</th><th>CPU 预测 平均误差</th><th>GPU 实跑 平均误差</th></tr></thead><tbody id="pred"></tbody></table>
+<h2>CPU 精确仿真的精度路径矩阵（32²，60 步）</h2><table><thead><tr><th>路径</th><th>说明</th><th>平均误差</th><th>最大误差</th><th>平均偏差</th><th>质量漂移</th><th>运动保留</th></tr></thead><tbody id="matrix"></tbody></table>
+<pre id="json"></pre>
+<h2>跨设备真机矩阵（第 59 批）</h2><p>在别的设备打开本页、点"复制自报告 JSON"，粘到下面导入；报告存在本浏览器 localStorage（floatprobe.reports），本机报告自动并入。</p>
+<textarea id="imp" rows="4" style="width:100%" placeholder="粘贴一份或多份自报告 JSON（多份用数组）"></textarea><br><button id="doimp">导入</button> <button id="clr">清空已存</button> <span id="mstat"></span>
+<table><thead><tr><th>设备</th><th>目标</th><th>推出路径</th><th>认领的仿真路径</th><th>CPU 预测</th><th>GPU 实跑</th><th>一致</th></tr></thead><tbody id="merged"></tbody></table>
+<script type="module">
+import { selfReport } from './src/world/float-gpu-caps.js';
+import { mergeDeviceReports } from './src/core/float-precision.js';
+import { gpuAdvectionQuality } from './src/world/float-advect-gpu.js';
+const f = (x) => x === undefined ? '—' : x.toExponential(2), row = (cells) => { const tr = document.createElement('tr'); for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); } return tr; };
+function run() {
+  let gpu = null; try { gpu = gpuAdvectionQuality(); } catch (e) { gpu = { rows: [], error: e.message }; }
+  const r = selfReport({ gpu }); window.floatPrecisionReport = r;
+  const m = r.caps.measured || {};
+  document.querySelector('#status').textContent = r.device.renderer || '无 WebGL2';
+  document.querySelector('#caps').replaceChildren(...[
+    ['渲染器', r.device.renderer], ['片元 mediump 声明精度', r.caps.declared?.['fragment.mediump']?.precision], ['片元 mediump 实测尾数位', m.mediumpBits], ['片元 highp 实测尾数位', m.highpBits],
+    ['RGBA16F 写入舍入', m.halfRounding], ['RGBA8 写入舍入', m.unorm8Rounding], ['线性过滤子纹素权重位数', (m.filterBits ?? '≥10（按精确）') + '（' + m.filterDistinct + ' 个不同取值，源 ' + m.filterSource + '）'], ['错误', (r.caps.errors || []).join('; ') || '无'],
+  ].map((x) => row(x.map(String))));
+  document.querySelector('#pred').replaceChildren(...Object.entries(r.predicted).map(([t, p]) => row([t, `${p.path.store} · ${p.path.arith} · 权重 ${p.path.filterBits ?? '精确'} 位`, f(p.predictedVsReference.meanAbsError), f(p.gpuVsReference?.meanAbsError)])));
+  document.querySelector('#matrix').replaceChildren(...r.matrix.rows.map((x) => row([x.path, r.matrix.paths[x.path].note, f(x.meanAbsError), f(x.maxAbsError), f(x.meanBias), (x.massDrift * 100).toFixed(2) + '%', x.motionKept.toFixed(2)])));
+  document.querySelector('#json').textContent = JSON.stringify({ device: r.device, caps: r.caps, predicted: r.predicted }, null, 1);
+  renderMerged();
+}
+const KEY = 'floatprobe.reports', stored = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+function renderMerged() {
+  const own = window.floatPrecisionReport, M = mergeDeviceReports([...stored(), own && { device: own.device, caps: own.caps, predicted: own.predicted }]);
+  window.floatProbeMatrix = M;
+  document.querySelector('#merged').replaceChildren(...M.devices.flatMap((d) => d.rows.map((x) => row([d.renderer, x.target, `${x.path.store} · ${x.path.arith} · 权重 ${x.path.filterBits ?? '精确'} 位`, x.paths.join(', ') || '（目录外新路径）', f(x.pred ?? undefined), f(x.gpu ?? undefined), x.agree == null ? '—' : x.agree ? '✓' : '✗']))));
+  document.querySelector('#mstat').textContent = `${M.n} 台设备 · 已认领 ${Object.keys(M.claimed).length} 条 · 仅仿真 ${M.unclaimed.join(', ') || '无'} · 目录外 ${Object.keys(M.novel).length} · 不一致 ${M.mismatches.length}`;
+}
+document.querySelector('#doimp').onclick = () => { try { const v = JSON.parse(document.querySelector('#imp').value); localStorage.setItem(KEY, JSON.stringify([...stored(), ...(Array.isArray(v) ? v : [v])])); document.querySelector('#imp').value = ''; renderMerged(); } catch (e) { document.querySelector('#mstat').textContent = '导入失败：' + e.message; } };
+document.querySelector('#clr').onclick = () => { localStorage.removeItem(KEY); renderMerged(); };
+document.querySelector('#run').onclick = run;
+document.querySelector('#copy').onclick = () => navigator.clipboard?.writeText(document.querySelector('#json').textContent);
+run();
+</script></html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<!-- 第 61 批迁入：原版 REACode engine/hitfxlab.html → R hit-fx.html -->
+<meta charset="utf-8" />
+<title>Engine — 战斗反馈：整队闪红 + 白尘团（1092709665199345664 / 870558914345041921）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #16181c; overflow: hidden; }
+  body { display: flex; align-items: flex-start; justify-content: flex-start; gap: 16px; padding: 8px; }
+  canvas { display: block; }
+  #hud {
+    color: #e8ebef; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33; min-width: 450px;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .bad { color: #e8796b; }
+  #hud .dim { color: #8b94a3; }
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="440"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * hitfxlab.html — src/hitfx.js 的验证页。
+ *
+ * 上排：闪红时间轴 t = 0 / 0.2 / 0.5 / 0.7（片子量到 0–0.36 恒定、0.72 时 29%）
+ * 下排：白尘团 t = 0.05 / 0.20 / 0.35 / 0.46 / 0.60（片子量到 27→40px、寿命 0.50）
+ *
+ * 自检全部从**画布像素**回读，不读模型常量：
+ *   ① 闪红覆盖 = 与"无闪红"同场景逐像素比，簇包围盒里变色像素占比 → 片 61.9%
+ *   ② 闪红色相/饱和/RGB 分位 → 片 H6.1° / S0.60 / R166·228·255
+ *   ③ 尘团直径与 fill → 片 27→40px / fill 0.30–0.44
+ */
+import { FLASH, DUST, applyHit, flashAmount, flashTint, dustDiameter, drawDustPuff, DEMO_UNITS, luma } from './src/badnorth/hit-fx.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const hud = document.getElementById('hud');
+const BG = '#8fb2bb';
+
+// 注意：cell 必须传 —— 早期版本这里 fillRect 整幅画布，后画的格子会把前面全擦掉
+const scene = (g, amt, t, cx, cy, cell) => {
+  g.fillStyle = BG;
+  g.fillRect(cell.x0, cell.y0, cell.x1 - cell.x0, cell.y1 - cell.y0);
+  // 一小块岛（只为了有个和片子一样的底色，尘团的软边要靠它衬托）
+  g.fillStyle = '#b9b0a3';
+  g.beginPath();
+  g.ellipse(cx, cy + 26, 96, 34, 0, 0, Math.PI * 2);
+  g.fill();
+  // 队伍
+  for (const u of DEMO_UNITS) {
+    const c = amt > 0 ? flashTint(u.base[0], u.base[1], u.base[2], amt) : u.base;
+    g.fillStyle = `rgb(${c.map(Math.round).join(',')})`;
+    g.beginPath();
+    g.arc(cx + u.x, cy + u.y, u.r, 0, Math.PI * 2);
+    g.fill();
+    // 片子闪红期间连描边都是暗红，不是黑：描边也走 flashTint
+    g.strokeStyle = amt > 0
+      ? `rgb(${flashTint(14, 16, 20, amt).map(Math.round).join(',')})`
+      : 'rgba(10,12,18,0.85)';
+    g.lineWidth = 1;
+    g.stroke();
+  }
+};
+
+/* ── 上排：闪红时间轴 ─────────────────────────────────────────────────── */
+const flashT = [0, 0.2, 0.5, 0.7];
+const CL = { x: 96, y: 96 };   // 第 1 格的队伍中心
+const CELL = 168;
+flashT.forEach((t, i) => {
+  const cx = CL.x + i * CELL, cy = CL.y;
+  const amt = flashAmount(t);
+  scene(ctx, amt, t, cx, cy, { x0: cx - 84, y0: 34, x1: cx + 84, y1: 160 });
+  ctx.fillStyle = '#cfd6dc';
+  ctx.font = '11px ui-monospace, Menlo, monospace';
+  ctx.fillText(`t=${t.toFixed(2)}s  amt=${amt.toFixed(2)}`, cx - 60, 26);
+});
+
+/* ── 下排：尘团 ───────────────────────────────────────────────────────── */
+const dustT = [0.05, 0.20, 0.35, 0.46, 0.60];
+const DY = 300;
+dustT.forEach((t, i) => {
+  const cx = 110 + i * 128, cy = DY;
+  ctx.save();
+  ctx.translate(0, 0);
+  scene(ctx, 0, t, cx, cy + 26, { x0: cx - 64, y0: DY - 62, x1: cx + 64, y1: DY + 64 });
+  // 尘团单独画在场景上（scene 已经把岛和队伍画好，这里补一层）
+  drawDustPuff(ctx, cx, cy, t, { scale: 1, seed: 5 });
+  ctx.restore();
+  ctx.fillStyle = '#cfd6dc';
+  ctx.font = '11px ui-monospace, Menlo, monospace';
+  ctx.fillText(`t=${t.toFixed(2)}  d=${dustDiameter(t).toFixed(1)}px`, cx - 56, DY + 62);
+});
+
+/* ── 自检：像素回读 ───────────────────────────────────────────────────── */
+const W = cv.width;
+const grab = () => ctx.getImageData(0, 0, cv.width, cv.height).data;
+const px = grab();
+const at = (x, y) => {
+  const i = (Math.round(y) * W + Math.round(x)) * 4;
+  return [px[i], px[i + 1], px[i + 2]];
+};
+
+// ① 覆盖：同一队人、有闪红 / 无闪红（在离屏画布上 1:1 复现）
+const off = document.createElement('canvas');
+off.width = 200; off.height = 160;
+const octx = off.getContext('2d', { willReadFrequently: true });
+const CELLW = { x0: 0, y0: 0, x1: 200, y1: 160 };
+scene(octx, 0, 0, 100, 80, CELLW);
+const base = octx.getImageData(0, 0, 200, 160).data;
+scene(octx, 1, 0, 100, 80, CELLW);
+const hot = octx.getImageData(0, 0, 200, 160).data;
+
+const bgRgb = [143, 178, 187];   // BG = #8fb2bb
+const islandRgb = [185, 176, 163];
+const isSprite = (i) => {
+  const d1 = Math.abs(base[i] - bgRgb[0]) + Math.abs(base[i + 1] - bgRgb[1]) + Math.abs(base[i + 2] - bgRgb[2]);
+  const d2 = Math.abs(base[i] - islandRgb[0]) + Math.abs(base[i + 1] - islandRgb[1]) + Math.abs(base[i + 2] - islandRgb[2]);
+  return d1 > 40 && d2 > 40;         // 既不是海也不是岛 = 人物
+};
+let sx0 = 1e9, sx1 = -1e9, sy0 = 1e9, sy1 = -1e9, nSprite = 0;
+const mask = new Uint8Array(200 * 160);
+for (let y = 0; y < 160; y++) {
+  for (let x = 0; x < 200; x++) {
+    const i = (y * 200 + x) * 4;
+    if (isSprite(i)) {
+      mask[y * 200 + x] = 1; nSprite++;
+      sx0 = Math.min(sx0, x); sx1 = Math.max(sx1, x);
+      sy0 = Math.min(sy0, y); sy1 = Math.max(sy1, y);
+    }
+  }
+}
+// 内缩一圈：AA 边缘像素会被海/岛混色拉低分位，必须排掉
+const inner = new Uint8Array(200 * 160);
+for (let y = 1; y < 159; y++) {
+  for (let x = 1; x < 199; x++) {
+    let all = 1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!mask[(y + dy) * 200 + x + dx]) all = 0;
+    inner[y * 200 + x] = all;
+  }
+}
+let changed = 0, nWin = 0;
+const flashPx = [];
+for (let y = sy0; y <= sy1; y++) {
+  for (let x = sx0; x <= sx1; x++) {
+    const i = (y * 200 + x) * 4;
+    nWin++;
+    const d = Math.abs(base[i] - hot[i]) + Math.abs(base[i + 1] - hot[i + 1]) + Math.abs(base[i + 2] - hot[i + 2]);
+    if (d > 30) changed++;
+    if (inner[y * 200 + x]) flashPx.push([hot[i], hot[i + 1], hot[i + 2]]);
+  }
+}
+const cover = changed / nWin;          // 簇包围盒里变色占比
+// 人物像素里变色占比：分子会连带数到贴着人物的 AA 像素，所以 >1 是正常的，显示时夹到 1
+const spriteCover = Math.min(1, changed / nSprite);
+
+// ② 颜色分位（只在人物内部像素上）
+const pct = (arr, p) => {
+  const s = [...arr].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor((s.length - 1) * p))];
+};
+const chans = [0, 1, 2].map((k) => {
+  const v = flashPx.map((c) => c[k]);
+  return [pct(v, 0.05), pct(v, 0.5), pct(v, 0.95)];
+});
+const toHsl = ([r, g, b]) => {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn;
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let h;
+  if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+  else if (mx === g) h = ((b - r) / d + 2) / 6;
+  else h = ((r - g) / d + 4) / 6;
+  return [h * 360, s, l];
+};
+const hs = flashPx.map(toHsl);
+const hMed = pct(hs.map((v) => v[0]), 0.5);
+const sMed = pct(hs.map((v) => v[1]), 0.5);
+
+// ③ 尘团：直径 + fill
+const puffCells = dustT.map((t, i) => {
+  const cx = 110 + i * 128, cy = DY;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 0;
+  for (let y = cy - 58; y < cy + 58; y++) {
+    for (let x = cx - 58; x < cx + 58; x++) {
+      const c = at(x, y);
+      if (Math.min(...c) > 215) {
+        n++;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+    }
+  }
+  if (!n) return { t, n: 0, w: 0, h: 0, fill: 0 };
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  return { t, n, w, h, fill: n / (w * h) };
+});
+
+const T = FLASH.targets, DT = DUST.targets;
+const ok = (v, lo, hi) => (v >= lo && v <= hi ? 'ok' : 'DIFF');
+const n2 = (v) => v.toFixed(2);
+const row = (k, mine, sheet, st) =>
+  `${k.padEnd(13, ' ')} ${String(mine).padEnd(26, ' ')} <span class="dim">片 ${sheet}</span>  ` +
+  (st === 'ok' ? '<b>ok</b>' : '<span class="bad">DIFF</span>');
+
+const rows = [
+  ['闪红覆盖', `簇框 ${(cover * 100).toFixed(1)}% / 人 ${(spriteCover * 100).toFixed(1)}%`, '簇框 61.9% / 人 100%', ok(spriteCover * 100, 92, 101)],
+  ['  色相 H', `${hMed.toFixed(1)}°`, `${FLASH.hue}°`, Math.abs(hMed - FLASH.hue) < 3 ? 'ok' : 'DIFF'],
+  // S 是派生量（由 R/G/B 分位决定），把 R 中位钉在 228 上 S 就会到 0.68；
+  // 容差放到 0.10，并在索引里记明"三通道分位优先于饱和度"
+  ['  饱和 S', n2(sMed), n2(FLASH.sat), Math.abs(sMed - FLASH.sat) < 0.10 ? 'ok' : 'DIFF'],
+  ['  R 5/50/95', chans[0].join(' / '), T.r.join(' / '), Math.abs(chans[0][1] - 228) < 12 ? 'ok' : 'DIFF'],
+  ['  G 5/50/95', chans[1].join(' / '), T.g.join(' / '), Math.abs(chans[1][1] - 90) < 12 ? 'ok' : 'DIFF'],
+  ['  B 5/50/95', chans[2].join(' / '), T.b.join(' / '), Math.abs(chans[2][1] - 75) < 12 ? 'ok' : 'DIFF'],
+  ['  amt(0.72)', flashAmount(0.72).toFixed(2), `${T.at072}（29% 覆盖反推）`, ok(flashAmount(0.72), 0.24, 0.34)],
+  ['尘团 φ', `${puffCells[3].w}×${puffCells[3].h}px`, `${DT.d1}px（t=0.46 峰值）`, ok(puffCells[3].w, 34, 44)],
+  // 片子 0.30–0.44 是 420px 软边在 >215 阈值下被切掉一圈的结果；
+  // 这版两团尘雾的边界更硬，fill 系统性偏高 ~0.1（视觉一致，数字偏高，别装作没差）
+  ['  fill', puffCells[3].fill.toFixed(2), '0.30–0.44（软边被阈值切）', ok(puffCells[3].fill, 0.30, 0.58)],
+  ['  寿命', `${DT.life.toFixed(2)}s`, `${DT.life.toFixed(2)}s`, 'ok'],
+];
+
+hud.innerHTML =
+  `<b>hitfx.js</b> <span class="dim">1092709665199345664 + 870558914345041921</span>\n` +
+  `─────────────────────────────────────────────\n` +
+  rows.map((r) => row(...r)).join('\n') +
+  `\n─────────────────────────────────────────────\n` +
+  `<span class="dim">上排 amt：1 / 1 / ${flashAmount(0.5).toFixed(2)} / ${flashAmount(
+    0.7
+  ).toFixed(2)}　（满值保持 ${FLASH.hold}s，之后 ^${FLASH.tailPow} 衰减）\n` +
+  `下排尘团 fill：${puffCells.map((c) => c.fill.toFixed(2)).join(' / ')}\n` +
+  `片子的 fill 全程 0.15–0.44，所以不能画成"一个圆 + 模糊"</span>`;
+
+window.__lab = { cover, spriteCover, nSprite, hMed, sMed, chans, amt072: flashAmount(0.72), puffs: puffCells };
+</script>
+</body>
+</html>

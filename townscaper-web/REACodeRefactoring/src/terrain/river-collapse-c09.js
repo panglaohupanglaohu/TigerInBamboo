@@ -33,8 +33,10 @@ const len = (a) => Math.sqrt(dot(a, a));
  */
 export function collapseRiversFirst(world, {
   seed = 1, rivers = 14, riverShare = 0.24, run = 7, wiggle = 0.7, cliffChance = 0.04,
-  maxLevel = Math.min(MAX_LEVEL, 10), land = null, target = null, minMouthGap = 4,
+  maxLevel = Math.min(MAX_LEVEL, 10), land = null, target = null, minMouthGap = 4, fixed = null,
 } = {}) {
+  // 第 58 批 terra：fixed[i] ≥ 0 = 这一格不参与坍缩（建筑/洞穴/湖床/湖岸），高度钉在 fixed[i]，河不长进去；
+  // 写回只改未钉格的岩柱 —— 1795831296952041691 联合重建时不再把整张 World 清空。null = 原行为。
   const rng = makeRng(seed * 7919 + 17);
   const cells = world.cells, n = cells.length;
   const isLand = land ?? Uint8Array.from(cells, (c) => (world.ground(c) > 0 ? 1 : 0));
@@ -45,6 +47,7 @@ export function collapseRiversFirst(world, {
   /* ---------- 1) 河道：深度优先坍缩 ---------- */
   const H = new Int32Array(n).fill(-1);            // -1 = 未坍缩
   for (let i = 0; i < n; i++) if (!isLand[i]) H[i] = 0;
+  if (fixed) { if (fixed.length !== n) throw new RangeError('fixed length'); for (let i = 0; i < n; i++) if (fixed[i] >= 0) H[i] = fixed[i]; }
   const river = new Uint8Array(n), flowTo = new Int32Array(n).fill(-1), depth = new Int32Array(n).fill(-1);
   const landCount = isLand.reduce((s, v) => s + v, 0), budget = Math.floor(landCount * riverShare);
   let riverCells = 0;
@@ -60,7 +63,7 @@ export function collapseRiversFirst(world, {
   const blocked = new Uint8Array(n);
   for (const m of coast) {
     if (mouths.length >= rivers) break;
-    if (blocked[m]) continue;
+    if (blocked[m] || (fixed && fixed[m] >= 0)) continue;
     // 河口要有一个纯内陆邻居可以往里长
     if (!nbs(cells[m]).some((o) => isLand[o] && !coastal(o))) continue;
     mouths.push(m);
@@ -105,7 +108,8 @@ export function collapseRiversFirst(world, {
 
   /* ---------- 2) 其余陆地：广度优先坍缩 ---------- */
   const q = [], parent = new Int32Array(n).fill(-1);
-  for (let i = 0; i < n; i++) if (H[i] >= 0) q.push(i);   // 海 + 全部河格
+  const pinned = (i) => fixed && fixed[i] >= 0;
+  for (let i = 0; i < n; i++) if (H[i] >= 0 && !pinned(i)) q.push(i);   // 海 + 全部河格（钉住的格不当种子，也不夹邻居）
   let cliffs = 0, forcedSteep = 0;
   for (let h = 0; h < q.length; h++) {
     const pid = q[h];
@@ -113,7 +117,7 @@ export function collapseRiversFirst(world, {
       if (H[id] >= 0 || !isLand[id]) continue;
       // 已坍缩邻居（不含海）：缓坡约束 |Δ|≤1
       let lo = -Infinity, hi = Infinity;
-      for (const o of nbs(cells[id])) if (H[o] >= 0 && isLand[o]) { lo = Math.max(lo, H[o] - 1); hi = Math.min(hi, H[o] + 1); }
+      for (const o of nbs(cells[id])) if (H[o] >= 0 && isLand[o] && !pinned(o)) { lo = Math.max(lo, H[o] - 1); hi = Math.min(hi, H[o] + 1); }
       const base = Math.max(1, H[pid]);
       let step = river[pid] ? 1 : (tgt[id] > base ? (rng() < 0.55 ? 1 : 0) : 0);   // 河岸高出河床一层
       if (!river[pid] && tgt[id] > base + 1 && rng() < cliffChance) { step = 2 + (rng() < 0.4 ? 1 : 0); cliffs++; }
@@ -125,8 +129,12 @@ export function collapseRiversFirst(world, {
   for (let i = 0; i < n; i++) if (H[i] < 0) H[i] = isLand[i] ? 1 : 0;   // 孤立陆地兜底
 
   /* ---------- 3) 写回 World ---------- */
-  world.solid.fill(0); world.rock.fill(0); world.river.fill(0);
-  for (const c of cells) { if (H[c.id] > 0) world.fill(c, H[c.id], { rock: true }); world.river[c.id] = river[c.id]; }
+  if (fixed) {
+    for (const c of cells) { if (fixed[c.id] < 0) world.fill(c, H[c.id], { rock: true }); world.river[c.id] = river[c.id]; }
+  } else {
+    world.solid.fill(0); world.rock.fill(0); world.river.fill(0);
+    for (const c of cells) { if (H[c.id] > 0) world.fill(c, H[c.id], { rock: true }); world.river[c.id] = river[c.id]; }
+  }
   world.touch();
   world.riverFlow = { flowTo, paths, mouths: mouths.slice(), version: world.version, source: 'collapse-c09' };
   return { heights: H, river, flowTo, depth, parent, mouths, paths, riverCells, confluences, cliffs, forcedSteep, landCount };

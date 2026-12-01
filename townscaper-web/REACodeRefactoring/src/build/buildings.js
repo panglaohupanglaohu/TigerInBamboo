@@ -3,6 +3,8 @@ import {solveWallDecoration,solveFacadeDecoration} from '../core/surface-decorat
 import { archProfile, archVoussoirs, deformedArchError } from '../core/arch-profile.js';
 import { buildingComponents } from '../core/building-components.js';
 import { hipRoof, regionRings, skeletonRoof } from '../core/hip-roof.js';
+import { blockTone, plazaShade } from '../terrain/plaza-patch.js';
+import { emitBandedTri } from './roof-band.js';   // 第 61 批：屋顶瓦带（REACode rooftileband + roofband3d），默认开
 import { seatChimney, PITCHES, THATCH } from '../core/house-kit.js';
 import { offsetRing } from '../core/straight-skeleton.js';
 import { openingFootprint, OPENING_FRAME, WINDOW_SILL_SCALE, placeProps } from '../core/opening-footprint.js';
@@ -468,10 +470,13 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
         } else if (yard[c.id]) {
           w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, hash01(c.id * 5) < 0.5 ? K.lawn : K.lawnAlt, 0.97 + 0.06 * hash01(c.id));
         } else {
-          const pc = hash01(c.id * 5) < 0.5 ? K.paving : K.pavingAlt;
+          // REACode plazapatch（1671840905957978113）：地面按整块（3×3 格）同色铺、块间留缝，而不是逐格掷硬币（读成雪花）。
+          // 关：world.plazaBlock === false 或 reaPaint.plazaBlock === false → 原逐格两色逐位不变。
+          const blocky = world.plazaBlock !== false && globalThis.reaPaint?.plazaBlock !== false;
+          const pc = blocky ? (blockTone(c.cx, c.cz) ? K.pavingAlt : K.paving) : (hash01(c.id * 5) < 0.5 ? K.paving : K.pavingAlt);
           w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, pc, 0.78);           // 砖缝
           const ins = c.pts.map((p) => [mix(p.x, c.cx, 0.07), y + 0.003, mix(p.z, c.cz, 0.07)]);
-          w.poly(ins, UP, pc, 0.97 + 0.08 * hash01(c.id));
+          w.poly(ins, UP, pc, (0.97 + 0.08 * hash01(c.id)) * (blocky ? plazaShade(c.cx, c.cz) : 1));
         }
         for (let i = 0; i < c.n; i++) {
           const nb = nbr(c, i);
@@ -759,6 +764,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       for (const [a, b] of eaves) best = Math.min(best, segDist(p.x, p.z, a.x, a.z, b.x, b.z));
       const d = eaves.length ? best : 0.3;
       p.y = base + Math.min(d, cap) * slopeR;
+      p.d = d;
       if (p.onEdge) {
         const l = Math.hypot(p.nx, p.nz) || 1;
         p.ox = p.x + (p.nx / l) * overhang;
@@ -776,6 +782,13 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       roofStats.hipAudit.push({ h, cells: region.cells.length, gables, eaveLo: lo, eaveHi: hi, base });
     }
 
+    // 第 61 批瓦带（1210969316071477248 / REACode rooftileband.js + roofband3d.js）：坡面按「离最近檐口距离 / cap」
+    // 的坡向坐标 t（0 檐 → 1 脊）切成 5 条横带，明度 0.86→1.04 连续，带间一层窄板 ×0.55 = 瓦缝墨线。
+    // 关：world.roofBands === false 或 globalThis.reaPaint.roofBand === false（A/B 截图用）→ 原单色三角逐位不变。
+    const banded = world.roofBands !== false && globalThis.reaPaint?.roofBand !== false;
+    const bandStats = (roofStats.bands ??= { cells: 0, tris: 0 });
+    const tOf = (p) => (cap > 1e-6 ? Math.min(1, Math.max(0, (p.d ?? cap) / cap)) : 1);
+    const btri = (a, b, c2, dir, col, s0, s1, s2) => w.tri(a, b, c2, dir, col, s0, s1, s2);
     for (const c of region.cells) {
       w.at?.(c);
       const { cs, ms, ctr } = lat.get(c.id);
@@ -796,8 +809,14 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
         for(const face of hip.faces)for(let i=1;i<face.length-1;i++){w.tri(map(face[0]),map(face[i]),map(face[i+1]),UP,roof,shade);if(dbg?.parts)dbg.onRoof(1);roofTris.get(c.id).push([map(face[0]),map(face[i]),map(face[i+1])]);}
         ctr.y=base-.02+rise;
       } else for (let i = 0; i < c.n; i++) {
-        w.tri(P(cs[i]), P(ms[i]), P(ctr), UP, roof, shade);
-        w.tri(P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n]), UP, roof, shade);
+        if (banded) {
+          bandStats.tris += emitBandedTri(btri, [P(cs[i]), P(ms[i]), P(ctr)], [tOf(cs[i]), tOf(ms[i]), tOf(ctr)], UP, roof, shade);
+          bandStats.tris += emitBandedTri(btri, [P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n])], [tOf(cs[i]), tOf(ctr), tOf(ms[(i + c.n - 1) % c.n])], UP, roof, shade);
+          bandStats.cells++;
+        } else {
+          w.tri(P(cs[i]), P(ms[i]), P(ctr), UP, roof, shade);
+          w.tri(P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n]), UP, roof, shade);
+        }
         if (dbg?.parts) dbg.onRoof(2);
         roofTris.get(c.id).push([P(cs[i]), P(ms[i]), P(ctr)], [P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n])]);
       }
@@ -999,4 +1018,13 @@ function segDist(px, pz, ax, az, bx, bz) {
   if (len2 < 1e-12) return Math.hypot(px - ax, pz - az);
   const t = clamp(((px - ax) * dx + (pz - az) * dz) / len2, 0, 1);
   return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+}
+
+// C07 地块账（测试/面板读）：plots/plotCells 为计数，paths/doors/hubs 为院内格 id 列表
+function gardenC07Summary(g, comps, path) {
+  if (!g) return null;
+  const paths = [];
+  for (const comp of comps) for (const c of comp) if (path[c.id]) paths.push(c.id);
+  return { stats: g.stats, plots: g.plots.length, plotCells: g.plotOf.size, plotSizes: g.stats.plotSizes, bigPlots: g.stats.bigPlots,
+    paths, doors: [...g.doorCells.keys()], hubs: [...g.hubs], links: [...g.links].map(([id, es]) => [id, [...es]]) };
 }

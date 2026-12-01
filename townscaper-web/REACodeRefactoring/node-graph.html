@@ -26,7 +26,7 @@ a{color:#16626f}
 <main>
 <section>
   <h1>节点式数据绑定：bool 资产 → 节点链 → UI 位置</h1>
-  <p style="margin:0 0 10px;color:#3c5158">1724449858369568780 的 Inspector 里那条链：按钮翻一个 ScriptableObject 的 bool，<code>FloatSelectNode</code> 在 −226.9 / −33.8 之间选，<code>FloatLerpTowardsNode</code>（Speed 20）慢慢逼近，<code>Vector2ComposeNode</code> 拼成 (x,−5 + y)，<code>Vector2EventNode</code> 的 UnityEvent 写回 <code>rect.anchoredPosition</code>。</p>
+  <p style="margin:0 0 10px;color:#3c5158">1724449858369568780 的 Inspector 里那条链：按钮翻一个 ScriptableObject 的 bool，<code>FloatSelectNode</code> 在 226.9 / −33.8 之间选（第 58 批更正为原作正值：false 在上，按下往下滑），<code>FloatLerpTowardsNode</code>（Speed 20）慢慢逼近，<code>Vector2ComposeNode</code> 拼成 (x,−5 + y)，<code>Vector2EventNode</code> 的 UnityEvent 写回 <code>rect.anchoredPosition</code>。</p>
   <div id="scene">
     <button id="toggle" class="off">Toggle</button>
     <div class="mover" id="mover">Moving!</div>
@@ -43,7 +43,7 @@ a{color:#16626f}
     <header>Moving</header>
     <div id="nodes"></div>
   </div>
-  <div><button id="settle">立刻到位</button><button id="back">回下面</button></div>
+  <div><button id="settle">立刻到位</button><button id="back">回上面</button></div>
   <div id="stats" style="background:#fff;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums">…</div>
   <small>运行时在 <code>src/core/node-graph-runtime.js</code>：端口求值按拓扑序、lerp 每帧最多走 speed·dt 且不冲过目标、sink 只在值变化时回调。</small>
 </aside>
@@ -55,13 +55,13 @@ const chain = buildToggleChain();
 const mover = document.getElementById('mover');
 const scene = document.getElementById('scene');
 const btn = document.getElementById('toggle');
-// Unity 的 anchoredPosition 坐标系：y 越小越靠上，这里映射成屏幕像素
-const BASE_Y = 330;
-const OFFSET = -226.9; // 截图里的初始值（正好落在屏幕下方）
+// Unity 的 anchoredPosition 坐标系：y 向上；OnFalse = 226.9 是顶位（1724449858369568780），按下后往下滑到 −33.8
+const TOP_Y = 40;
+const OFFSET = 226.9; // 截图里的初始值（顶位）
 
 function sync() {
   const p = chain.position;
-  const screenY = BASE_Y - (p.y - OFFSET);
+  const screenY = TOP_Y + (OFFSET - p.y);
   mover.style.top = screenY + 'px';
   btn.classList.toggle('off', !chain.graph.state('button').value);
 }
@@ -80,7 +80,7 @@ function paintInspector() {
   const row = (k, val, hi) => `<div class="row ${hi ? 'changed' : ''}"><span>${k}</span><b>${val}</b></div>`;
   document.getElementById('nodes').innerHTML = [
     `<div class="node"><div class="name">FloatSelectNode</div>`,
-    row('On False', '-226.9'), row('On True', '-33.8'),
+    row('On False', '226.9'), row('On True', '-33.8'),
     row('Condition', v.condition ? '✓' : '☐', v.condition),
     row('Output', v.select.toFixed(2)), `</div>`,
     `<div class="node"><div class="name">FloatLerpTowardsNode</div>`,

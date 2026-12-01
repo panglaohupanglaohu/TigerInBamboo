@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-10T19:06:30+08:00",
+  "updatedAt": "2026-12-03T12:00:00+08:00",
   "scope": "原版 src + engine 的全部 JS；vendor、页面内联脚本与工具另列后续范围。",
   "modules": [
     {
@@ -91,7 +91,7 @@
         "ballistics.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）Cost/Valid 表达式分开编译 + 带阻力烘表 + 候选轨迹；Battle 默认仍用无阻力表。",
+      "gap": "（第 53 批）Cost/Valid 表达式分开编译 + 带阻力烘表 + 候选轨迹；Battle 默认仍用无阻力表。 （第 58 批）原版 Cost/Valid 表达式表 createOriginalBallisticTable + 独立 validity 逐弧拒绝原因 + drag 2 积分（对解析解最差误差 0.276%）；Battle ballisticDrag 开关用阻力变体表，fidelity 135 个目标落空 37→0；候选弧页 r58-ballistic-candidates.html，显示层 combat.ballistic-candidates。",
       "clips": [
         "987267068495003648"
       ],
@@ -146,10 +146,11 @@
     {
       "source": "src/birds.js",
       "targets": [
-        "src/life/birds.js"
+        "src/life/birds.js",
+        "alive-c2.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）屋脊栖息/受惊起飞/绕圈回落 17 条与原版对照；补 ridgeGeometryFromWorld，能力 effects.birds，实跑 96 只。",
       "clips": [
         "1244892370392489989",
         "1215644531221311488"
@@ -166,7 +167,12 @@
         "reflection.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-birds.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.968
     },
     {
       "source": "src/blobrelax.js",
@@ -287,7 +293,7 @@
         "src/badnorth/landing-plan.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）穿透深度、俯视 2D、裁剪面积真值、航道避礁石陆地、换车道；无动态避让（原版同为静态）。",
+      "gap": "（第 53 批）穿透深度、俯视 2D、裁剪面积真值、航道避礁石陆地、换车道；无动态避让（原版同为静态）。 （第 58 批）泊位动态调度 scheduleDeparture 接 Battle boatSchedule 开关：种子 104729 死锁 hold 800→0 帧，混合岛船体重叠 260→0、推迟 2 船共 24 s；页 r58-berth-schedule.html，显示层 nav.berth-schedule。",
       "clips": [
         "974325184525201409"
       ],
@@ -316,12 +322,11 @@
     {
       "source": "src/campaignmap.js",
       "targets": [
-        "src/campaign/campaign.js",
-        "src/core/campaign-graph.js",
-        "campaign.html"
+        "src/campaign/campaign-map.js",
+        "campaignmap.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "本次目录重扫补录同职责文件。原版scatter/cull/walk/branches/extras在重构战役页/共享图管线有对应，图连通修复已有旧运行证据；保留原版kNN与重构Delaunay+近邻的算法差异，未逐个导出兼容、不声称917405214638006273已全帧。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）战役地图撒点/裁边/游走/支线逐行移植，26 条逐值一致；修原版 bandHalf 比例被当像素的崩溃。",
       "clips": [
         "1042732450730913793",
         "1078792665980915714",
@@ -350,17 +355,20 @@
         "campaign.html"
       ],
       "frameReview": false,
-      "evidence": "artifacts/coverage/campaign-graph-review.md"
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "tests": [
+        "tests/r58-campaignmap.mjs"
+      ],
+      "similarity": 0.99
     },
     {
       "source": "src/cavepath.js",
       "targets": [
-        "src/world/battle-navigation.js",
-        "src/world/layerednav.js",
-        "navigation.html"
+        "src/core/cave-route.js",
+        "cavepath.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "分层导航路线天然带层号，测试确认穿洞 / 翻越分层；未做弧长重采样与法向偏移的可视化。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）洞穴路径 CFG/measure/routeThrough/routeOver/archHead 等逐行移植，984 条逐值一致。",
       "clips": [
         "906416813810049025",
         "890611046435627008"
@@ -383,7 +391,11 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r50-reacode-unmapped-modules.md"
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "tests": [
+        "tests/r58-cavepath.mjs"
+      ],
+      "similarity": 1.0
     },
     {
       "source": "src/cheesenav.js",
@@ -425,7 +437,7 @@
         "src/core/cloud-depth.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）?fx=clouddeck 三圈高耸积云带视差 + 云影投到地形屋顶；水面不读云影。",
+      "gap": "（第 55 批，浏览器验收）?fx=clouddeck 三圈高耸积云带视差 + 云影投到地形屋顶；水面不读云影。 （第 58 批）cloud-shadow 加 cloudEdge 半影与 uCloudBlurY 远云模糊，水面/植被/倒影共用云影；远/近模糊比 1.92（原版约 2.36，残差）。 （第 59 批）cloud-shadow cloudLayerBlur 按层高分段模糊，远/近模糊比 1.92→2.431（原 2.364）；clouddeck 打开即 update，cloud-receiver-browser 修复后 PASS。",
       "clips": [
         "1243228419162341379"
       ],
@@ -456,10 +468,11 @@
     {
       "source": "src/colorgamut.js",
       "targets": [
-        "textures.html"
+        "src/core/color-gamut.js",
+        "colorgamut.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）textures.html 原未实现；补 HSV 盒、Lab ΔE、separation/flatPalette/audit，28 条逐值一致。",
       "clips": [
         "1710031224838771027"
       ],
@@ -482,7 +495,12 @@
         "textures.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-colorgamut.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/colorvolume.js",
@@ -520,10 +538,15 @@
       "targets": [
         "src/core/melee-sweep.js",
         "src/badnorth/battle-g3.js",
-        "src/badnorth/battle.js"
+        "src/badnorth/battle.js",
+        "src/core/anim-clips.js",
+        "src/core/keyframe-rig.js",
+        "src/badnorth/rig-figure.js",
+        "src/badnorth/battle-hitfx.js",
+        "anim-rig.html"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。 （第 58 批）src/core/combat-poses.js 程序化劈/刺/格挡/受击姿态接 Battle combatPoses 开关，显示层 combat.melee-poses；原作动作美术仍不补。 （第 59 批）combat-poses 加倒地 death（0.45s，站姿→尸体姿四元数 slerp，回弹过冲 1.056，末帧与 battle 尸体矩阵零跳变）与僵直 stun（受 stunRemaining 驱动的晃动）；实战 quad/mixed 均触发。原作动作美术仍为版权资产。 （第 62 批，原创自创完成）不再以\"版权资产\"为由搁置：自行设计骨骼关键帧动作 src/core/anim-clips.js（14 片段 idle/walk/run/slash/thrust/block/hit/death/stun/fall/drown/climb/aim/shoot，17 通道缓动）+ keyframe-rig.js（步态相位锁步幅、支撑脚零打滑、上身动作叠下身、交叉淡化、正向运动学）+ badnorth/rig-figure.js；主战斗 battle-g3 默认开（?animRig=0 关），受击整队闪红 + 白尘 battle-hitfx.js 默认开（?hitFx=0 关）。tests/r62-keyframe-rig.mjs、r62-hitfx-battle.mjs；anim-rig.html。",
       "clips": [
         "870296307889573889",
         "903647529203634176",
@@ -565,10 +588,11 @@
     {
       "source": "src/contrast.js",
       "targets": [
-        "textures.html"
+        "src/core/contrast-cells.js",
+        "contrast-cells.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）逐边 Gauss-Seidel 反差场，15 条逐值一致；分离度 ≈0→0.35（与 Jacobi 版 contrast-field.js 并存）。",
       "clips": [
         "1482346496460828674"
       ],
@@ -582,7 +606,12 @@
         "textures.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-contrast.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/contrasttex.js",
@@ -644,10 +673,11 @@
     {
       "source": "src/demo.js",
       "targets": [
-        "src/world/townDemo.js"
+        "src/world/townDemo.js",
+        "demo.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）补 generateDemo（legacy），5 种子 solid/colors 与原版逐格一致。",
       "clips": [
         "1197909675443916803",
         "1215642481162887168",
@@ -665,7 +695,12 @@
         "shoreloops.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-demo.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.938
     },
     {
       "source": "src/depfill.js",
@@ -676,7 +711,7 @@
         "terrain-r55.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）水位填洼写 World.lakes，terrainmesh 画湖面多边形；整数 stream-power + 崩塌侵蚀。湖面为平面河色，非独立水 shader。",
+      "gap": "（第 55 批，浏览器验收）水位填洼写 World.lakes，terrainmesh 画湖面多边形；整数 stream-power + 崩塌侵蚀。湖面为平面河色，非独立水 shader。 （第 58 批）depfill-grid.js original:true（EPS 微坡链/8 邻湖/原规则统计/erodeGrid）；对原版最大差 3e-4→0，无出水湖格 94/79/88→0，drainage lakes:'water' + rivers:'replan' 河格 quad 17→177、mixed 51→152。",
       "clips": [
         "1447488323845509121",
         "1442695040888963407"
@@ -709,10 +744,11 @@
     {
       "source": "src/dfgrow.js",
       "targets": [
-        "textures.html"
+        "src/core/df-grow.js",
+        "dfgrow.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）SDF 逐层生长/擦除时间线移植，44 条逐值一致，墨量峰值 15.56%。",
       "clips": [
         "1105131621391495176",
         "1104771432440049664"
@@ -735,7 +771,12 @@
         "ornament.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-dfgrow.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/dirsprites.js",
@@ -900,10 +941,14 @@
       "source": "src/floatprobe.js",
       "targets": [
         "src/world/float-advect-gpu.js",
-        "float.html"
+        "float.html",
+        "src/core/float-precision.js",
+        "src/world/float-gpu-caps.js",
+        "tools/float-backends.cjs",
+        "float-precision.html"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。 （第 58 批）src/core/float-precision.js 7 种精度路径逐运算仿真 + float-gpu-caps.js 自报告：预测与 GPU 实测 32F 3.53e-8/3.55e-8、16F/8 位一致；真实多 GPU 矩阵仍无硬件。 （第 59 批）mergeDeviceReports 跨设备报告汇总（按渲染器去重、按存储/算术认领仿真路径、novel/mismatch 标记）+ float-precision.html 导入/本地存储矩阵表；float-matrix-browser 实跑 PASS。仍缺真机多 GPU 数据。 （第 62 批，真机实测）tools/float-backends.cjs 让 Chrome 走 SwiftShader / ANGLE-Metal（Apple M5 Max 真 GPU）/ ANGLE-GL / 有头默认 4 种后端，得 2 个真实渲染器 × 3 目标 6 行，CPU 预测与 GPU 实跑全部一致（artifacts/coverage/floatprobe-devices/matrix.json）。真机发现并修正：Metal fast-math 把 (a+b)-a 化简（尾数探针改独立 uniform，23 位）；Metal 着色器写 RGBA16F 截断，但 16F 线性过滤单元按 RTE 输出半精度 → 新增 halfFilterRounding 探针，pathFromCaps 以它为准（Metal 16F 预测 7.708e-4 vs 实测 7.748e-4）。tests/r62-floatprobe-devices.mjs。",
       "clips": [
         "1664565063552847873"
       ],
@@ -940,10 +985,11 @@
       "source": "src/flowfield.js",
       "targets": [
         "src/world/navmesh-flow.js",
-        "src/world/battle-navigation.js"
+        "src/world/battle-navigation.js",
+        "tests/r57-flowfield-default.mjs"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。 （第 57 批）\"默认关\"已过时：第 115 轮起主战斗默认开；新测试锁住默认开、流向采用率 quad 95.5%/mixed 83.8%、可手动关。底层导航类单独构造仍缺省关（兼容）。 （第 58 批）导航面内连续人群流体 stepCrowd（密度压力 + 坡高）接 Battle crowdFluid 开关，显示层 nav.crowd-fluid 在共享岛上 90 步 0 个掉出网格。 （第 59 批）默认泊位让行死锁修复（berthClear 0.8，legacyBerthCheck opt-in）、卸船落海退回登陆格中心；r57-flowfield-default 改种子随机，41 种子 0 失败。",
       "clips": [
         "816748103193817088"
       ],
@@ -958,7 +1004,7 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G3-nav-battle.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "src/foliageblob.js",
@@ -1061,12 +1107,11 @@
     {
       "source": "src/grasscards.js",
       "targets": [
-        "src/life/vegetation.js",
-        "src/life/leaf-surface.js",
-        "leaf-surface.html"
+        "src/core/grass-cards.js",
+        "alive-c2.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。 本轮611帧复核仅补近景球冠/灌木纹理alpha；远景impostor/草卡片未接同一叶纹，原有实现保留，不升级为整模块运行通过。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）沿草地边插卡、视线夹角淡出（地板 0.22）、随风摆，21 条逐值一致；能力 life.grass-cards，实跑 3095 张。",
       "clips": [
         "1590669875869286400",
         "1707490274425884929",
@@ -1095,15 +1140,20 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/leaf-surface-review.md"
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "tests": [
+        "tests/r58-grasscards.mjs"
+      ],
+      "similarity": 1.0
     },
     {
       "source": "src/grid.js",
       "targets": [
-        "src/core/grid.js"
+        "src/core/kite-grid.js",
+        "kitegrid.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）风筝格网格生成与坏格体检/修复，21 条逐值一致（与主网格 buildQuadGrid 并存）。",
       "clips": [
         "1302686201401442309"
       ],
@@ -1116,7 +1166,12 @@
         "grids.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-grid.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/gridmodes.js",
@@ -1400,10 +1455,12 @@
       "source": "src/islandpasses.js",
       "targets": [
         "src/core/terrace-edges.js",
-        "src/world/terrace-edges.js"
+        "src/world/terrace-edges.js",
+        "src/core/terrace-final-rings.js",
+        "terrace-final-rings.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）finalSegments 与网格同一采样，台地边线与最终倒角零误差（3 模式×软坡×两网格）。",
+      "gap": "（第 55 批，浏览器验收）finalSegments 与网格同一采样，台地边线与最终倒角零误差（3 模式×软坡×两网格）。 （第 57 批）补完整环追踪 + 最终倒角一致性：每层闭合环放到最终网格，逐条核对环边命中，quad 997/997、mixed soft tops 560/560 缺失 0（洞穴/拱处单独计数）；能力 terrain.final-rings。",
       "clips": [
         "1669315384619540487"
       ],
@@ -1423,21 +1480,27 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G4-terrain-build.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "src/learnpanel.js",
       "targets": [
-        "src/ui/learnpanel.js"
+        "src/ui/learnpanel.js",
+        "index.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）补 learnStats/statsHtml/findFeature，28 条与原版一致；首页恢复\"学习进度（原版口径）\"折叠区。",
       "clips": [],
       "sourceExports": [
         "mountLearnPanel"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-learnpanel.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.715
     },
     {
       "source": "src/levelflora.js",
@@ -1522,10 +1585,11 @@
     {
       "source": "src/lightingcache.js",
       "targets": [
-        "src/world/worldmesh.js"
+        "src/light/lighting-cache.js",
+        "lightingcache.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）多集合增量 LightingCache + reblurRect，restampNeighbours:false 时 80 条逐纹素一致；默认修复原版擦格清零邻格边界纹素缺陷（差 0.15/900 纹素→0）。",
       "clips": [
         "931196707236392960",
         "1168571866405097472"
@@ -1545,15 +1609,21 @@
         "src/light/voxel-field.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-lightingcache.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.847
     },
     {
       "source": "src/looptown.js",
       "targets": [
-        "src/build/buildings.js"
+        "src/build/loop-support.js",
+        "alive-c2.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）空心环豁免支撑腿，27 条逐值一致；整圈 0 腿（关规则 47 腿）；能力 build.loop-support。",
       "clips": [
         "1313837640366596096"
       ],
@@ -1568,15 +1638,21 @@
         "loop-lift.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-looptown.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.976
     },
     {
       "source": "src/mandala.js",
       "targets": [
-        "textures.html"
+        "src/core/mandala.js",
+        "mandala.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）曼陀罗格移植，16 条逐值一致（ringRatio 实测 1.57，原注释 1.73 为原版偏差）。",
       "clips": [
         "1490068909042642944"
       ],
@@ -1590,7 +1666,12 @@
         "refactoring-audit.html",
         "grid-graph.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-mandala.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/march.js",
@@ -1764,12 +1845,11 @@
     {
       "source": "src/mixedwfc.js",
       "targets": [
-        "src/core/wfc.js",
-        "src/core/grid.js",
-        "wfc.html"
+        "src/core/mixed-wfc.js",
+        "mixedwfc.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "真实三角 / 四边形混合格直接求解；未做「方格 = 4 三角捆绑」的表示与 MODULES 对照。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）三角/方形混排 WFC，47 条逐值一致（保留原版 sqModuleOK=0）。",
       "clips": [
         "1447494168448753667"
       ],
@@ -1794,7 +1874,11 @@
         "joint3d.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r50-reacode-unmapped-modules.md"
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "tests": [
+        "tests/r58-mixedwfc.mjs"
+      ],
+      "similarity": 1.0
     },
     {
       "source": "src/mountainlight.js",
@@ -1852,10 +1936,11 @@
     {
       "source": "src/navgrid.js",
       "targets": [
-        "src/world/navgraph.js"
+        "src/badnorth/voxel-nav.js",
+        "voxel-nav.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）VILLAGE/buildSolid/NavGrid/Squad 原样移植，寻路、可走面、小队推进逐值一致。",
       "clips": [
         "797119718477991936",
         "807135253215199233",
@@ -1876,7 +1961,12 @@
         "refactoring-audit.html",
         "navigation.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-navgrid.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/navribbon.js",
@@ -1919,7 +2009,7 @@
         "src/terrain/terrainmesh.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）terrainmesh 层连续软坡（world.softTops，无裂缝）+ 形变侧壁碰撞 pushOut/heightAt；Battle 单位尚未调用。",
+      "gap": "（第 55 批，浏览器验收）terrainmesh 层连续软坡（world.softTops，无裂缝）+ 形变侧壁碰撞 pushOut/heightAt；Battle 单位尚未调用。（第 60 批）Battle 单位接入：?terrainCollide=1 时单位脚点对形变侧壁 pushOut、高度取 heightAt 并缓动（关时逐位旧路径，tests/r60-battle-arch-terrain.mjs）。",
       "clips": [
         "1671808851895627776",
         "1447488323845509121"
@@ -2018,10 +2108,11 @@
     {
       "source": "src/partsprites.js",
       "targets": [
-        "ui.html"
+        "src/ui/part-sprites.js",
+        "part-sprites.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）128×96 图集组装 32 种变体，drawImage 调用日志与原版一致。",
       "clips": [
         "847717312912211970"
       ],
@@ -2037,7 +2128,12 @@
       "idReferences": [
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-partsprites.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/patchblend.js",
@@ -2141,7 +2237,7 @@
         "src/world/navgraph.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）过梁几何 + 拱下精确净空 + buildNav underArches；Battle 运行时尚未接。",
+      "gap": "（第 55 批，浏览器验收）过梁几何 + 拱下精确净空 + buildNav underArches；Battle 运行时尚未接。（第 60 批）Battle 运行时接入：?archNav=1 / view.archNav 时 BattleNavigation 用当前 worldMesh 的 archBudgets 调 buildNav underArches，拱下净空不足的格层 canStep 拦截（tests/r60-battle-arch-terrain.mjs）。",
       "clips": [
         "802496920790777856"
       ],
@@ -2167,10 +2263,12 @@
     {
       "source": "src/piperepair.js",
       "targets": [
-        "src/core/infinite.js"
+        "src/core/pipe-repair.js",
+        "src/ui/pipe-repair-draw.js",
+        "pipe-repair.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）管道修复算法与绘制拆分移植：5 种子漏口 11→0，generate/repair 逐值一致。",
       "clips": [
         "793806535898136576"
       ],
@@ -2195,7 +2293,12 @@
         "src/core/wfc.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-piperepair.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.744
     },
     {
       "source": "src/portrait.js",
@@ -2284,10 +2387,11 @@
       "source": "src/quadgrid.js",
       "targets": [
         "src/core/grid.js",
+        "src/core/trace-runs.js",
         "grids.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "1068帧已复核；三角合并/共享边中点/细分与松弛主体保留，已有重构不重做。本批未新增完整生成动画、6度顶点启发式或无限拼接运行验收；signedArea/isConvex辅助导出和质量接口待核。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）buildQuadGrid/buildMixedGrid 与原版四边形网格 31 条性质对照通过。",
       "clips": [
         "1147881669350891521",
         "1151770831619534848",
@@ -2306,7 +2410,11 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/topoline-quad-review.md"
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "tests": [
+        "tests/r58-quadgrid.mjs"
+      ],
+      "similarity": 0.219
     },
     {
       "source": "src/quadinf.js",
@@ -2315,7 +2423,7 @@
         "grids.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "buildInfinite 支持 origin 任意块中心开窗口、windowSeam 实测重叠区 raw/patch/blend 逐位一致；页面里未加平移窗口的交互。",
+      "gap": "buildInfinite 支持 origin 任意块中心开窗口、windowSeam 实测重叠区 raw/patch/blend 逐位一致；页面里未加平移窗口的交互。（第 60 批核对）上条说明已过时：infinite-stream.html 已有 origin 平移窗口交互。",
       "clips": [
         "1151137783785771008"
       ],
@@ -2339,10 +2447,11 @@
     {
       "source": "src/quadtex.js",
       "targets": [
-        "textures.html"
+        "src/core/quad-tex.js",
+        "quad-tex.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）四边形贴图：两片相似度 uniform 1.00→offset/flow 0.023，R 网格上 offset 模式 85% 边撕开。",
       "clips": [
         "1015149712469524480",
         "999185422403055616"
@@ -2364,7 +2473,12 @@
         "src/badnorth/battle.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-quadtex.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/rayvis.js",
@@ -2373,7 +2487,7 @@
         "src/world/space-visibility.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）逐格穿行射线（薄墙不漏）+ 整楼明暗烘焙 + 灰点叠加层；未写入地形顶点色。",
+      "gap": "（第 53 批）逐格穿行射线（薄墙不漏）+ 整楼明暗烘焙 + 灰点叠加层；未写入地形顶点色。（第 60 批）写入地形顶点色：world.rayvisTint / 环境面板「开阔度压暗地面」把整楼开阔度按顶点平均乘进 WorldMesh 颜色，只压暗、关闭逐位复原（tests/r60-rayvis-tint.mjs）。",
       "clips": [
         "798580832906739712"
       ],
@@ -2425,10 +2539,11 @@
     {
       "source": "src/reflstreak.js",
       "targets": [
-        "src/world/view.js"
+        "src/water/refl-streak.js",
+        "refl-streak.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）镜像降采样 + 竖向拉丝（核 33×5），竖向梯度 1.81→1.07；底图用 2D 合成岛（R 无 bouncegi 渲染器）。",
       "clips": [
         "1758250248483278925"
       ],
@@ -2444,15 +2559,21 @@
         "reflection.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-reflstreak.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/repeatbreak.js",
       "targets": [
-        "textures.html"
+        "src/core/repeat-break.js",
+        "repeat-break.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）四参混合去重复：自相关峰 1.000→0.315，低频结构保留。",
       "clips": [
         "1061229717582475264",
         "1061227418961219585"
@@ -2469,7 +2590,12 @@
         "textures.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-repeatbreak.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.984
     },
     {
       "source": "src/save.js",
@@ -2519,10 +2645,12 @@
     {
       "source": "src/scene.js",
       "targets": [
-        "src/world/view.js"
+        "src/core/halfedge-debug.js",
+        "src/core/trace-runs.js",
+        "scene-overlays.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）半边风车/边界环/混合线框/体素壳/直线追踪调试层，labIsland halfedge 337 条 ok；能力 grid.halfedge-arrows、grid.mixed-tri-quad、world.voxel-shell。",
       "clips": [
         "926903893866541057",
         "1215644531221311488",
@@ -2576,7 +2704,13 @@
         "refactoring-audit.html",
         "joint3d.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-scene.mjs",
+        "tests/r58-c3-layers.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.055
     },
     {
       "source": "src/shore.js",
@@ -2768,7 +2902,7 @@
         "wfc.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "diagnoseTiles：多边形网格 AC 传播找死 tile 与无人接的接口；页面未显示诊断结果。",
+      "gap": "diagnoseTiles：多边形网格 AC 传播找死 tile 与无人接的接口；页面未显示诊断结果。（第 60 批核对）上条说明已过时：wfc.html 已显示 diagnoseTiles 诊断结果。",
       "clips": [
         "1164926304640229376"
       ],
@@ -2840,10 +2974,11 @@
       "source": "src/spheretown.js",
       "targets": [
         "src/sphere/planet.js",
-        "planet.html"
+        "planet.html",
+        "src/sphere/planet-taper.js"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。 （第 58 批）src/sphere/planet-taper.js wide:'taper'：蘑菇化比 1.631→1.287、1.296→1.073、1.704→1.430，不可解组件 6→0，倾斜 ≤30°；剩余为几何下界 1.07–1.43。 （第 59 批）复核：墙最大倾斜 28.4°/上限 30°，已达约束下几何下界 95%，测试加 ≥90% 断言；不再改算法。 （第 62 批，原创）复核推翻\"几何下界\"：28.4° 来自窄高原，宽高原岸墙瓶颈是防折叠系数 0.3 与平滑削幅。新增 wide:'guard' 护栏收分（planet-taper.js taperGuarded：大预算满额收分 → 逐格查翻折与相似误差 >0.3 回退 ×0.7，末轮退回 taper）：蘑菇化超额 0.287→0.128、0.073→0.033、0.430→0.355、0.123→0.041，0 翻折、倾斜 ≤30°、最大形状误差 <0.5；planet.html 解法「宽高原护栏收分」。tests/r62-spheretown-guard.mjs。",
       "clips": [
         "1768627849529893109",
         "1338825080844021760",
@@ -2958,7 +3093,7 @@
         "src/core/corner-footprint.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）cornerCutPlan 二分着色切角 + footprintMetrics（与原 runMetrics 一致）+ islandFootprints；只读未接 WorldMesh。",
+      "gap": "（第 53 批）cornerCutPlan 二分着色切角 + footprintMetrics（与原 runMetrics 一致）+ islandFootprints；只读未接 WorldMesh。（第 60 批）接 WorldMesh：world.cornerFootprint / 环境面板「切角顶面」把切角轮廓细分进地形顶面扇形，面积守恒无洞，角缝压暗；混合网格退回 alt（tests/r60-squarehex-terrain.mjs）。",
       "clips": [
         "1471817524148940807"
       ],
@@ -3054,7 +3189,7 @@
         "src/build/buildings.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）门墙段并入长立面、立面绕拐角、archCutout 真挖拱洞。",
+      "gap": "（第 55 批，浏览器验收）门墙段并入长立面、立面绕拐角、archCutout 真挖拱洞。 （第 58 批）surfacedeco-api.js 原接口逐槽对拍 480 组；跨格整立面 quad 0→35、mixed 0→39，几何拱洞 quad 0→2、mixed 0→3。",
       "clips": [
         "1181464374839521280"
       ],
@@ -3134,10 +3269,12 @@
       "source": "src/terraceladder.js",
       "targets": [
         "src/world/battle-navigation.js",
-        "src/badnorth/battle-g3.js"
+        "src/badnorth/battle-g3.js",
+        "src/core/ladder-climb-pose.js",
+        "ladder-climb.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）寻路避薄平台 + 按横档的攀爬动画。",
+      "gap": "（第 55 批，浏览器验收）寻路避薄平台 + 按横档的攀爬动画。 （第 57 批）补攀爬动作：右手→左脚→左手→右脚四拍、始终三点接触，真实岛 quad≥3/mixed 68 架（含 2 架薄悬平台）落点误差<1e-9；薄悬平台与端点体积接触第 55 批已有。能力 world.ladder-climb。",
       "clips": [
         "781957658597269506",
         "1669315384619540487"
@@ -3154,15 +3291,17 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G3-nav-battle.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "src/terrainmesh.js",
       "targets": [
-        "src/terrain/terrainmesh.js"
+        "src/terrain/stepped-terrain.js",
+        "src/world/stepped-terrain-mesh.js",
+        "stepped-terrain.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）阶梯地形 position/color/aGlow/normal 与原版逐字节一致（软坡 1584 三角/179 坡/117 崖）；能力 terrain.stepped-soft-slopes（主地形仍为 soft-tops）。",
       "clips": [
         "1447488323845509121",
         "1063115611289645057"
@@ -3181,7 +3320,12 @@
         "src/terrain/soft-tops.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-terrainmesh.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.834
     },
     {
       "source": "src/texelsnap.js",
@@ -3363,10 +3507,12 @@
     {
       "source": "src/town.js",
       "targets": [
-        "src/core/world.js"
+        "src/core/town-graph.js",
+        "src/core/world.js",
+        "town-graph.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）Town 体素/颜色/区域/快照与原版一致，补 TOWN_TERRAIN/decorateCellsTown/buildCellIndexTown。",
       "clips": [],
       "sourceExports": [
         "MAX_HEIGHT",
@@ -3378,7 +3524,12 @@
         "pointInQuad"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-town.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.282
     },
     {
       "source": "src/townmesh.js",
@@ -3440,10 +3591,11 @@
     {
       "source": "src/trace.js",
       "targets": [
-        "src/world/app.js"
+        "src/core/trace-runs.js",
+        "scene-overlays.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）不规则格直线贯通逐值一致，labIsland 112 条（平均 10.54、最长 34）；能力 grid.straight-runs。",
       "clips": [
         "1384958097542819845"
       ],
@@ -3458,7 +3610,12 @@
         "grids.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-trace.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.958
     },
     {
       "source": "src/traffic.js",
@@ -3518,10 +3675,11 @@
     {
       "source": "src/triflow.js",
       "targets": [
-        "src/badnorth/flowfield.js"
+        "src/badnorth/tri-flow.js",
+        "tri-flow.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）TriField/FlowField/Crowd 三角流场与人群移动逐值一致。",
       "clips": [
         "810157485638189056",
         "816743289500106752"
@@ -3539,7 +3697,12 @@
         "navmesh-flow.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-triflow.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/triflowfield.js",
@@ -3548,7 +3711,7 @@
         "navmesh-flow.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "面级流场 + 通口 + 漏斗 + 视线捷径接到共享导航面；未接 battle.js，未做方格流场对照页。",
+      "gap": "面级流场 + 通口 + 漏斗 + 视线捷径接到共享导航面；未接 battle.js，未做方格流场对照页。 （第 58 批）接入 battle.js（flowMode:'poly'），方格/面级对照页 r58-flow-compare.html；卡步 quad 2884/2900（差 0.5%）、mixed 0/0；显示层 nav.poly-flow。",
       "clips": [
         "972829402873716737"
       ],
@@ -3578,10 +3741,12 @@
     {
       "source": "src/triisland.js",
       "targets": [
-        "src/terrain/generate.js"
+        "src/terrain/tri-island.js",
+        "src/core/delaunay-2d.js",
+        "tri-island.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）三角岛 152 点 278 三角、最小角中位 48.95°、14 塔，算法逐值一致（色板改用 R 墙色板）。",
       "clips": [
         "1654401054828638214",
         "1447483550257799171",
@@ -3605,7 +3770,12 @@
         "refactoring-audit.html",
         "stroke-reveal.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-triisland.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "src/uidecor.js",
@@ -3615,7 +3785,7 @@
         "ui.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "等墨量线宽接进共享工具栏；徽记只做折数闭合检查，未画徽记图形。",
+      "gap": "等墨量线宽接进共享工具栏；徽记只做折数闭合检查，未画徽记图形。（第 60 批）徽记图形：emblemSvg 皇冠/六边底片/月桂/放射三角/内芯五层，ui.html 图标页 0°/90° 两枚并读回（tests/icon-ink.mjs、r50-page-entries-browser.cjs）。",
       "clips": [
         "1201179450668441600",
         "1024679338292256769"
@@ -3890,7 +4060,7 @@
         "src/life/atmosphere.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。",
+      "gap": "（第 55 批，浏览器验收）?fx=windflag 旗子 shader 采风场纹理，随风向转弯垂抖；小瑕疵：法线未随转。（第 60 批）旗面法线随风向旋转与弯曲（重心切线解析导数，含原波与风抖波），浏览器 ?fx=windflag 编译渲染无错（tests/view-post-extras.mjs）。",
       "clips": [
         "926903893866541057",
         "926890207298899969"
@@ -3947,10 +4117,12 @@
     {
       "source": "engine/backlit.js",
       "targets": [
-        "src/world/outline.js"
+        "src/core/backlit-rim.js",
+        "src/world/outline.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）逆光外壳着色器原样移植 + JS backlitRimTerm 对照（正对 0.959/背向 1/掠射 0.011），convertSRGB 选项复原原版换色；能力 effects.backlit-rim。同原版无阴影图遮罩。",
       "clips": [
         "1751945034851570056"
       ],
@@ -3963,21 +4135,32 @@
         "src/world/outline.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-backlit.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.247
     },
     {
       "source": "engine/birds.js",
       "targets": [
-        "src/life/birds.js"
+        "src/life/birds-orbit.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）原版环绕海鸥移植，900 帧实例矩阵与原版逐位一致；能力 life.birds-orbit（与 life/birds.js 栖息鸟并存）。",
       "clips": [],
       "sourceExports": [
         "createBirds"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-engine-birds.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.99
     },
     {
       "source": "engine/blotch.js",
@@ -4050,10 +4233,11 @@
     {
       "source": "engine/butterflies.js",
       "targets": [
-        "src/life/decor.js"
+        "src/life/butterflies-orbit.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）蝴蝶环绕 600 帧实例矩阵与原版逐位一致；能力 life.butterflies-orbit。",
       "clips": [
         "1273520600221433857"
       ],
@@ -4065,7 +4249,12 @@
         "src/life/decor.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-butterflies.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "engine/cage.js",
@@ -4218,10 +4407,12 @@
     {
       "source": "engine/islands.js",
       "targets": [
-        "src/badnorth/island.js"
+        "src/terrain/bn-island-field.js",
+        "src/badnorth/island.js",
+        "bn-island-field.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）bn-island-field.js 全部导出与原版 engine/islands.js 逐位对照（h/mat/slope/walkable/findPath/几何）。",
       "clips": [],
       "sourceExports": [
         "MATERIAL",
@@ -4231,7 +4422,13 @@
         "buildIslandGeometry"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-islands.mjs",
+        "tests/bn-island-referee.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.916
     },
     {
       "source": "engine/lightvol.js",
@@ -4291,10 +4488,11 @@
     {
       "source": "engine/mesa.js",
       "targets": [
-        "src/terrain/generate.js"
+        "src/terrain/mesa-classic.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）原版台地生成移植为 mesa-classic.js，数值与原版一致，classic-world.html 可切换；独立于主生成器 generate.js。",
       "clips": [],
       "sourceExports": [
         "MESA_PALETTE",
@@ -4303,15 +4501,21 @@
         "buildMesa"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-mesa.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.103
     },
     {
       "source": "engine/meshcheck.js",
       "targets": [
+        "src/core/meshcheck.js",
         "grids.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）网格体检移植，报告格式与原版一致；实测 R 测试世界非流形边 106、边界边 40022（体检读数，非缺陷修复）。",
       "clips": [
         "1677242779162877952"
       ],
@@ -4323,15 +4527,20 @@
         "src/core/trigraph.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-meshcheck.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "engine/noise.js",
       "targets": [
         "src/core/noise.js"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）R 噪声为原版超集，400 采样逐位一致。",
       "clips": [],
       "sourceExports": [
         "valueNoise",
@@ -4342,15 +4551,21 @@
         "smoothstep"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-noise.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.825
     },
     {
       "source": "engine/normalsmooth.js",
       "targets": [
+        "src/core/normal-smooth.js",
         "src/terrain/shape.js"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）法线平滑移植：252 顶点平滑 248、焊接 1208，与原版一致。",
       "clips": [
         "1062374549407350790",
         "929417420921556993"
@@ -4364,7 +4579,12 @@
         "src/light/voxel-field.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-normalsmooth.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "engine/ornament.js",
@@ -4400,10 +4620,12 @@
       "source": "engine/outline.js",
       "targets": [
         "src/world/outline-pass.js",
-        "src/world/view-post-extras.js"
+        "src/world/view-post-extras.js",
+        "src/render/stroke-line-source.js",
+        "stroke-lines.html"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）屏幕空间描边接进渲染循环（?fx=outline），零报错、修掉云卡/水面假墨线；缺原片程序化笔触法线图 / 反差贴图作线源。 （第 57 批）补笔触法线反差/亮度反差/深度差三种线源，一像素线宽；平地几何法线 0 像素、笔触法线图出线（tests/stroke-line-source.mjs），能力 render.stroke-lines、显示层 strokelines。原片笔触贴图本身无出处，用程序化法线图。",
       "clips": [
         "1482011744843223042",
         "1017355723171344385"
@@ -4420,15 +4642,16 @@
         "refactoring-audit.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G2-post-atmos.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "engine/props.js",
       "targets": [
+        "src/core/wall-props.js",
         "src/build/buildings.js"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）墙面小物件移植，420/76 计数与原版一致。",
       "clips": [
         "1205416648397721601",
         "1205422438437273601",
@@ -4447,7 +4670,12 @@
         "opening-punch.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-props.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.993
     },
     {
       "source": "engine/reflection.js",
@@ -4472,10 +4700,11 @@
     {
       "source": "engine/relax.js",
       "targets": [
-        "src/sphere/planet.js"
+        "src/core/cell-area-relax.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）格面积松弛移植，2 轮移动 20456 点与原版一致；classic-world.html 开关（未替换主网格松弛）。",
       "clips": [
         "1769641473895432220"
       ],
@@ -4488,7 +4717,12 @@
         "planet.html",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-relax.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "engine/rivers.js",
@@ -4498,7 +4732,7 @@
         "planet-rivers-r55.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）relaxRiverSlopes BFS 缓坡坍缩 + 湖洞联合重建（全入海、无环、不逆流），球面 World 同管线。",
+      "gap": "（第 55 批，浏览器验收）relaxRiverSlopes BFS 缓坡坍缩 + 湖洞联合重建（全入海、无环、不逆流），球面 World 同管线。 （第 58 批）rebuildRiverNetwork joint + method:'collapse'：带建筑/洞穴不再抛错，quad 河 184/保留建筑 106/洞腔 54/湖 7，mixed 144/88/47/6，球面 collapse 河 409；能力 terrain.river-joint-rebuild。",
       "clips": [
         "1769691526924292506"
       ],
@@ -4519,10 +4753,11 @@
     {
       "source": "engine/roofs.js",
       "targets": [
-        "src/build/buildings.js"
+        "src/build/roof-gable.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）两坡屋顶几何移植，8 项与原版一致。",
       "clips": [
         "1205416648397721601"
       ],
@@ -4535,7 +4770,12 @@
         "src/build/buildings.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-roofs.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.992
     },
     {
       "source": "engine/shorefield.js",
@@ -4642,10 +4882,11 @@
     {
       "source": "engine/splash.js",
       "targets": [
-        "src/life/effects.js"
+        "src/life/splash-rings.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）落水水花环移植：外环峰值半径 2.325、泡沫冠 0.633 s 消失；能力 effects.splash-rings。",
       "clips": [
         "1258421104756097029"
       ],
@@ -4657,17 +4898,24 @@
         "src/build/buildings.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-splash.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 1.0
     },
     {
       "source": "engine/spritepack.js",
       "targets": [
         "src/core/uv-charts.js",
         "src/core/uv-bake.js",
-        "uv-bake.html"
+        "uv-bake.html",
+        "src/core/chart-tight-pack.js",
+        "chart-tight-pack.html"
       ],
-      "status": "部分覆盖",
-      "gap": "（第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 55 批）填充率 0.158→0.31/0.48、零重叠，bakeChartPage 进共享 Atlas 并贴回；仍 <0.5（需墙带展开/图块合并），未接主场景 View。 （第 57 批）图块先转最小外接矩形方向再紧排，填充率 0.538（测试）/0.575（页面）、零重叠；显示层 uvtightbake 接共享 View，能力 asset.uv-tight-pack。紧排为工程补法，非原作算法。",
       "clips": [
         "1593215065423245313",
         "1852334860137849222",
@@ -4690,7 +4938,7 @@
         "uv-bake.html"
       ],
       "frameReview": true,
-      "evidence": "artifacts/coverage/r55-G5-grid-sphere.md"
+      "evidence": "artifacts/coverage/r57-partial-gaps.md"
     },
     {
       "source": "engine/surface.js",
@@ -4754,17 +5002,23 @@
     {
       "source": "engine/terrain.js",
       "targets": [
-        "src/terrain/generate.js"
+        "src/terrain/terrace-classic.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）原版梯田地形移植，数值与原版一致，classic-world.html 可切换。",
       "clips": [],
       "sourceExports": [
         "TERRAIN_PALETTE",
         "buildTerrain"
       ],
       "idReferences": [],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-terrain.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.114
     },
     {
       "source": "engine/vertexlight.js",
@@ -4798,7 +5052,7 @@
         "ao-stages.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 53 批）逐顶点体素太阳阴影进 bakeLighting（与 AO 同一占用场），分块烘焙按影长加边；未接 View 太阳 UI、未目视。",
+      "gap": "（第 53 批）逐顶点体素太阳阴影进 bakeLighting（与 AO 同一占用场），分块烘焙按影长加边；未接 View 太阳 UI、未目视。（第 60 批）View 环境面板「烘焙太阳阴影」(setDebug bakesun) 按当前太阳方位重烘，换方位跟随、关闭逐位复原（tests/r60-bake-sun-view.mjs）。",
       "clips": [
         "1190191289922465793"
       ],
@@ -4816,10 +5070,11 @@
     {
       "source": "engine/waterfall.js",
       "targets": [
-        "src/water/waterfall.js"
+        "src/water/waterfall-ribbons.js",
+        "classic-world.html"
       ],
-      "status": "已合并/迁移（静态确认）",
-      "gap": "按职责合并到目标模块；保留已有重构成果，具体行为等价性按学习任务验收。",
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 58 批，实跑验证）瀑布带移植：原版经典世界 89 处位置与几何一致，R 世界 57 处；能力 water.waterfall-ribbons。",
       "clips": [
         "1007587812462530561"
       ],
@@ -4831,7 +5086,12 @@
         "src/world/view.js",
         "refactoring-audit.html"
       ],
-      "frameReview": false
+      "frameReview": false,
+      "tests": [
+        "tests/r58-waterfall.mjs"
+      ],
+      "evidence": "artifacts/coverage/r58-c-section.md",
+      "similarity": 0.994
     },
     {
       "source": "engine/watervol.js",
@@ -4910,11 +5170,1823 @@
       ],
       "frameReview": true,
       "evidence": "artifacts/coverage/r55-G5-grid-sphere.md"
+    },
+    {
+      "source": "src/ballisticlut.js",
+      "targets": [
+        "src/core/ballistic-lut.js",
+        "src/core/trajectory-fan.js",
+        "ballistic-lut.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）弹道查表与轨迹扇复用 trajectory-fan；新增出射角读法，箭头平均误差 57°→10°（单支≤13° 残差）。能力 combat.ballistic-lut。 （第 58 批）按格烘焙 LUT 读角（同原版）：77 支平均 10.2°→1.08°，中位 0.30°，69/77 ≤1.5°；7 支差一个 8° 量化台阶（原版写入顺序未知）。 （第 59 批）约 1400 种烘表变体穷举（speed/g/dt/cell/顺序/取整/首写后写/超采样），当前参数最优 69/77≤1.5°、均 1.08°；余 8 支均为格界恰差一档，不可再降。",
+      "clips": [
+        "816332161036984320"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "integrate",
+        "apexAnalytic",
+        "apexSim",
+        "resampleEven",
+        "buildLUT",
+        "nearestTangent",
+        "elevationField",
+        "drawTrajectories",
+        "drawArrowField"
+      ],
+      "idReferences": [
+        "ballistic-lut.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.832,
+      "tests": [
+        "tests/ballistic-lut.mjs"
+      ]
+    },
+    {
+      "source": "src/bindchain.js",
+      "targets": [
+        "src/core/bind-chain.js",
+        "bind-chain.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）绑定链求值/插值完整迁移，到位取终点值；能力 ui.bind-chain。注：node-graph-runtime 的 OnFalse 默认符号与原作不一致，未改。",
+      "clips": [
+        "1724449858369568780"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "DERIVED",
+        "FloatSelectNode",
+        "FloatLerpTowardsNode",
+        "Vector2ComposeNode",
+        "Vector2EventNode",
+        "buildChain",
+        "buildExponential",
+        "settleTimeAt"
+      ],
+      "idReferences": [
+        "bind-chain.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.872,
+      "tests": [
+        "tests/bind-chain.mjs"
+      ]
+    },
+    {
+      "source": "src/jobclock.js",
+      "targets": [
+        "src/core/job-clock.js",
+        "job-clock.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）作业时钟调度与显示层；能力 debug.job-clock。",
+      "clips": [
+        "1670064751181791233"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "ClockCell",
+        "Pace",
+        "Refiner",
+        "drawWire",
+        "deriveStepsPerSecond"
+      ],
+      "idReferences": [
+        "job-clock.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.797,
+      "tests": [
+        "tests/job-clock.mjs"
+      ]
+    },
+    {
+      "source": "src/orderbadge.js",
+      "targets": [
+        "src/badnorth/order-badge.js",
+        "order-badge.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）小队命令旗布局，修掉原 layoutBadges 挤压重叠（4 对→0）；能力 ui.order-badge。",
+      "clips": [
+        "827561690896162816"
+      ],
+      "sourceExports": [
+        "BADGE",
+        "GLYPHS",
+        "badgeSize",
+        "naiveSize",
+        "layoutBadges",
+        "shieldPath",
+        "drawBadge",
+        "drawBadgeLayer",
+        "measureBadges"
+      ],
+      "idReferences": [
+        "order-badge.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.64,
+      "tests": [
+        "tests/order-badge.mjs"
+      ]
+    },
+    {
+      "source": "src/bloodfield.js",
+      "targets": [
+        "src/badnorth/blood-field.js",
+        "blood-field.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）血迹场累积与显示层；能力 effects.blood-field。显示层为静态，未做增长动画。 （第 58 批）显示层随时间演化：0→1 s 0.53%、2 s 1.14%、8 s 2.83%、23.3 s 4.23%（update(dt)）。",
+      "clips": [
+        "912691357440978945"
+      ],
+      "sourceExports": [
+        "BLOOD",
+        "GROUND",
+        "BloodField",
+        "mulberry32",
+        "scatterFight"
+      ],
+      "idReferences": [
+        "blood-field.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.693,
+      "tests": [
+        "tests/blood-field.mjs"
+      ]
+    },
+    {
+      "source": "src/decalfield.js",
+      "targets": [
+        "src/core/decal-field.js",
+        "decal-field.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）贴花沸腾场与显示层；能力 effects.decal-boil。16 格重复处有接缝。 （第 58 批）环绕采样平铺，接缝像素差 7.8→1.28、5.1→0.85、7.6→1.12。",
+      "clips": [
+        "1427721874490933250"
+      ],
+      "sourceExports": [
+        "makeStamp",
+        "DecalField",
+        "boil",
+        "seamStep",
+        "audit"
+      ],
+      "idReferences": [
+        "decal-field.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.635,
+      "tests": [
+        "tests/decal-field.mjs"
+      ]
+    },
+    {
+      "source": "src/cascades.js",
+      "targets": [
+        "src/water/cascades.js",
+        "src/water/coast-edges.js",
+        "cascades.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）岸边瀑布/冰帘条带接共享 World 海岸边；能力 water.cascades。原版冰帘覆盖率 14% 超片中 4.5–11%，如实复现。",
+      "clips": [
+        "1007587828992266240"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "fallColor",
+        "halfWidth",
+        "makeCascade",
+        "paintCascade",
+        "cascadeSet",
+        "probeFall"
+      ],
+      "idReferences": [
+        "cascades.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.791,
+      "tests": [
+        "tests/cascades.mjs"
+      ]
+    },
+    {
+      "source": "src/icefringe.js",
+      "targets": [
+        "src/water/icefringe.js",
+        "icefringe.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）冰缘条带；能力 water.icefringe。相邻崖边交界处条带断开。 （第 58 批）按崖边链接合，交界最大缺口 ~24 px→~14 px，超限交界 5/6/6→0。",
+      "clips": [
+        "1007587825024425984",
+        "1007587828992266240"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "iceColor",
+        "makeFringe",
+        "paintFringe",
+        "probeFringe"
+      ],
+      "idReferences": [
+        "icefringe.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.801,
+      "tests": [
+        "tests/icefringe.mjs"
+      ]
+    },
+    {
+      "source": "src/tideflat.js",
+      "targets": [
+        "src/water/tideflat.js",
+        "tideflat.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）潮滩带；能力 water.tideflat。",
+      "clips": [
+        "1007587817021636609",
+        "1007587821220229120",
+        "1007587825024425984",
+        "1007587828992266240"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "makeApron",
+        "makeFoam",
+        "paintApron",
+        "paintWater",
+        "probeFoam"
+      ],
+      "idReferences": [
+        "tideflat.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.735,
+      "tests": [
+        "tests/tideflat.mjs"
+      ]
+    },
+    {
+      "source": "src/waterline.js",
+      "targets": [
+        "src/water/waterline.js",
+        "waterline.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）水线描边接共享 World；能力 water.waterline。屏幕定宽 2px 在 3D 中按世界单位近似。 （第 58 批）shader 屏幕空间定宽：三档缩放 1.59/1.00/0.47 px→2.03/2.02/2.00 px（tests/waterline-browser.cjs）；斑点/阴影仍按世界单位。 （第 59 批）碎沫斑点与岛影改屏幕空间（按像素尺度），浏览器实跑通过。",
+      "clips": [
+        "1305948413872267265",
+        "1666429884208381953"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "waterAt",
+        "shadowAt",
+        "ringNormals",
+        "offsetRing",
+        "strokeShore",
+        "drawFlatWater",
+        "lcg",
+        "foamFlecks",
+        "drawFlecks",
+        "dropShadowRing"
+      ],
+      "idReferences": [
+        "waterline.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.71,
+      "tests": [
+        "tests/waterline.mjs"
+      ]
+    },
+    {
+      "source": "src/distcontour.js",
+      "targets": [
+        "src/core/distcontour.js",
+        "src/core/distance-isolines.js",
+        "distcontour.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）距离场等值线；能力 grid.distcontour。世界边界也会出等值线。 （第 58 批）世界外不作距离源，假线 180.3/336.5→0，边界线长 104.8→0。",
+      "clips": [
+        "902103473365417984",
+        "913407568730615808",
+        "978194866520944641"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "chamfer",
+        "sampleField",
+        "marchingSquares",
+        "isoLines",
+        "drawContours",
+        "totalLength"
+      ],
+      "idReferences": [
+        "distcontour.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.754,
+      "tests": [
+        "tests/distcontour.mjs"
+      ]
+    },
+    {
+      "source": "src/planetatmo.js",
+      "targets": [
+        "src/sphere/planet-atmo.js",
+        "planetatmo.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）星球大气散射壳；能力 effects.planetatmo。",
+      "clips": [
+        "768886648625061889"
+      ],
+      "sourceExports": [
+        "ATMO",
+        "haloAlpha",
+        "haloColor",
+        "cloudField",
+        "smoothstep",
+        "terrainColor",
+        "sphereShade"
+      ],
+      "idReferences": [
+        "planetatmo.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.64,
+      "tests": [
+        "tests/planetatmo.mjs"
+      ]
+    },
+    {
+      "source": "src/skyfilm.js",
+      "targets": [
+        "src/core/skyfilm.js",
+        "skyfilm.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）天空膜层；能力 effects.skyfilm。",
+      "clips": [
+        "1243228419162341379"
+      ],
+      "sourceExports": [
+        "FILM",
+        "noise3",
+        "cloudDensity",
+        "skyRGB",
+        "renderSky",
+        "probeDrift",
+        "autocorrHalfWidth",
+        "lumStats"
+      ],
+      "idReferences": [
+        "skyfilm.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.869,
+      "tests": [
+        "tests/skyfilm.mjs"
+      ]
+    },
+    {
+      "source": "src/buildanim.js",
+      "targets": [
+        "src/build/build-anim.js",
+        "build-anim.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）建造生长动画；能力 build.buildanim。",
+      "clips": [
+        "802496920790777856",
+        "806856212260278272",
+        "818857408848130048"
+      ],
+      "sourceExports": [
+        "PASSES",
+        "MEASURED",
+        "INTERIOR",
+        "INTERIOR_DARK",
+        "FOAM",
+        "PALETTES",
+        "WEIGHT",
+        "makeTown",
+        "planBuild",
+        "calibrate",
+        "createBuild",
+        "passIndexOf",
+        "isOpenTop",
+        "foamVisible",
+        "stepBuild",
+        "areaPct",
+        "compareCurve",
+        "curveOf",
+        "mixPalette"
+      ],
+      "idReferences": [
+        "build-anim.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.923,
+      "tests": [
+        "tests/build-anim.mjs"
+      ]
+    },
+    {
+      "source": "src/candleprops.js",
+      "targets": [
+        "src/life/candle-props.js",
+        "candle-props.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）蜡烛道具摆放；能力 build.candles。",
+      "clips": [
+        "1022855252574437376"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "makeCandles",
+        "paintCandle",
+        "paintCandles",
+        "probeCandle",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "candle-props.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.961,
+      "tests": [
+        "tests/candle-props.mjs"
+      ]
+    },
+    {
+      "source": "src/courtyard.js",
+      "targets": [
+        "src/build/backyard.js",
+        "src/core/courtyards.js",
+        "backyard.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）围合后院复用 classifyCourtyards，写 World 且遵守 ctx.allowed；能力 build.backyard。 （第 58 批）build.backyard 在共享岛上匹配：补前 0 → 39 处。",
+      "clips": [
+        "1238474550511308800"
+      ],
+      "sourceExports": [
+        "STAGES",
+        "YARD",
+        "detectInterior",
+        "depthFromWalls",
+        "RING_PTS",
+        "pointInRing",
+        "exampleRing",
+        "planBackyard"
+      ],
+      "idReferences": [
+        "backyard.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.819,
+      "tests": [
+        "tests/backyard.mjs"
+      ]
+    },
+    {
+      "source": "src/italianwires.js",
+      "targets": [
+        "src/life/italian-wires.js",
+        "src/core/wire-route.js",
+        "italian-wires.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）意式晾衣/电线复用 planWire；能力 build.italian-wires。",
+      "clips": [
+        "1259838941299183619"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "strand",
+        "makeSpan",
+        "paintSpan",
+        "probeSag"
+      ],
+      "idReferences": [
+        "italian-wires.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.878,
+      "tests": [
+        "tests/italian-wires.mjs"
+      ]
+    },
+    {
+      "source": "src/lightcap.js",
+      "targets": [
+        "src/build/light-cap.js",
+        "light-cap.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）灯帽；能力 build.lightcap。",
+      "clips": [
+        "1331905048801144836"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "ISO",
+        "capPlan",
+        "capFor",
+        "resolveCaps",
+        "onEdit",
+        "drawColumn",
+        "probeCap"
+      ],
+      "idReferences": [
+        "light-cap.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.937,
+      "tests": [
+        "tests/light-cap.mjs"
+      ]
+    },
+    {
+      "source": "src/stilts.js",
+      "targets": [
+        "src/build/stilts.js",
+        "stilts.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）悬挑高脚柱；能力 build.stilts。共享测试岛无悬挑，效果在专用场景验证。 （第 58 批）共享岛上直接匹配：补前 0 → 12 处。",
+      "clips": [
+        "1205416648397721601",
+        "1205420678859632640",
+        "1205422438437273601",
+        "1209519206233968641"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "HOLIDAY",
+        "rgbCss",
+        "legShade",
+        "makePost",
+        "reflectionRamp",
+        "postsForFootprint",
+        "ghostFill",
+        "ghostEdge",
+        "solveAlpha",
+        "paintWater",
+        "paintPost",
+        "paintIsoBox",
+        "footprintFloorY"
+      ],
+      "idReferences": [
+        "stilts.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.903,
+      "tests": [
+        "tests/stilts.mjs"
+      ]
+    },
+    {
+      "source": "src/timberframe.js",
+      "targets": [
+        "src/build/timber-frame.js",
+        "timber-frame.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）木构框架；能力 build.timberframe。 （第 58 批）共享岛上直接匹配：补前 0 → 60 处。",
+      "clips": [
+        "1257213678056857600"
+      ],
+      "sourceExports": [
+        "RATIO",
+        "STAGE",
+        "buildFrame",
+        "drawFrame",
+        "verify"
+      ],
+      "idReferences": [
+        "timber-frame.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.936,
+      "tests": [
+        "tests/timber-frame.mjs"
+      ]
+    },
+    {
+      "source": "src/lsystem.js",
+      "targets": [
+        "src/build/lsystem-dragon.js",
+        "lsystem-dragon.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）L 系统生长，写 World 且遵守 ctx.allowed；能力 build.lsystem-dragon。",
+      "clips": [
+        "1195463004919357443"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "dragon",
+        "makeCam",
+        "stackHouses",
+        "drawBeams",
+        "drawHouse",
+        "drawTown",
+        "countRoofs",
+        "countTerminal"
+      ],
+      "idReferences": [
+        "lsystem-dragon.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.944,
+      "tests": [
+        "tests/lsystem-dragon.mjs"
+      ]
+    },
+    {
+      "source": "src/darkcontour.js",
+      "targets": [
+        "src/core/darkcontour.js",
+        "darkcontour.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）暗轮廓描线，覆盖 11.3%、线宽中位 1px；能力 lines.dark-contour。3D 剪影用开放边近似。 （第 58 批）3D 剪影改真轮廓边（视线法向变号），立方柱测得 10 条。",
+      "clips": [
+        "1707497006640365880"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "lcg",
+        "makeCam",
+        "rasterize",
+        "contourPixels",
+        "paintContour",
+        "normalOf",
+        "creaseSegments",
+        "makeIsland",
+        "islandFaces",
+        "houseFaces",
+        "measureContourWidth"
+      ],
+      "idReferences": [
+        "darkcontour.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.861,
+      "tests": [
+        "tests/darkcontour.mjs"
+      ]
+    },
+    {
+      "source": "src/rimline.js",
+      "targets": [
+        "src/core/rimline.js",
+        "rimline.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）海岸边缘线闭环 ≥90%；能力 lines.rim。内收改为深度偏移。 （第 58 批）几何内收替代深度偏移。",
+      "clips": [
+        "1022855252574437376",
+        "1410697531424714752",
+        "837027901853810688",
+        "877995885250138119",
+        "984703192465330176",
+        "995034777756536833"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "makeCam",
+        "lipSegments",
+        "chainLoops",
+        "smoothLoop",
+        "paintRim",
+        "makeIsland",
+        "paintPlate",
+        "platePoly",
+        "paintIsland",
+        "probeWidth",
+        "maxDeviation",
+        "STATS"
+      ],
+      "idReferences": [
+        "rimline.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.945,
+      "tests": [
+        "tests/rimline.mjs"
+      ]
+    },
+    {
+      "source": "src/grassedge.js",
+      "targets": [
+        "src/core/grassedge.js",
+        "grassedge.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）草边抖动遮挡（0.010 对 0.041）；能力 lines.grass-edge。只迁沿边草卡。 （第 58 批）补全草卡（不止沿边）。",
+      "clips": [
+        "1590674061092212738"
+      ],
+      "sourceExports": [
+        "buildContrastField",
+        "bladeOutline",
+        "occlusionOutline",
+        "audit"
+      ],
+      "idReferences": [
+        "grassedge.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.904,
+      "tests": [
+        "tests/grassedge.mjs"
+      ]
+    },
+    {
+      "source": "src/grassplot.js",
+      "targets": [
+        "src/build/grassplot.js",
+        "grassplot.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）草地块（37 块）；能力 lines.grass-plot。",
+      "clips": [
+        "1178731576982724611"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "makeCam",
+        "plotEdges",
+        "insetLoop",
+        "paintPlot",
+        "probeRing"
+      ],
+      "idReferences": [
+        "grassplot.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.861,
+      "tests": [
+        "tests/grassplot.mjs"
+      ]
+    },
+    {
+      "source": "src/paintblotch.js",
+      "targets": [
+        "src/terrain/paintblotch.js",
+        "paintblotch.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）颜料斑块，贴图与像素计算逐像素一致；能力 lines.paint-blotch。3D 层无扇贝珠。 （第 58 批）3D 层补扇贝珠。",
+      "clips": [
+        "1480635131614355459",
+        "1707490932017279035"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "blotchField",
+        "beadEdge",
+        "blotchTexture",
+        "PRESETS",
+        "presetTexture",
+        "fanIsland",
+        "islandPath",
+        "paintTextured",
+        "paintFlat",
+        "measureEdgeRoughness",
+        "measureBeadPeriod"
+      ],
+      "idReferences": [
+        "paintblotch.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.94,
+      "tests": [
+        "tests/paintblotch.mjs"
+      ]
+    },
+    {
+      "source": "src/viewmodes.js",
+      "targets": [
+        "src/core/viewmodes.js",
+        "viewmodes.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）调试视图模式（墙根 AO 0.70<0.86），修 isRock 漏传层号；能力 lines.view-modes。",
+      "clips": [
+        "1298689301488775169"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "rgbCss",
+        "LIGHT",
+        "PALETTE",
+        "buildTower",
+        "cornerAO",
+        "toneFor",
+        "paintTower",
+        "boxFaces",
+        "makeCam",
+        "probeFrame",
+        "probePatch",
+        "probeFlatness",
+        "diffPair"
+      ],
+      "idReferences": [
+        "viewmodes.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.902,
+      "tests": [
+        "tests/viewmodes.mjs"
+      ]
+    },
+    {
+      "source": "src/looptint.js",
+      "targets": [
+        "src/core/looptint.js",
+        "src/core/halfedge.js",
+        "looptint.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）半边环着色，按 halfedge 口径算顶点环；能力 lines.loop-tint。",
+      "clips": [
+        "1458921394855718917",
+        "1459169210752507904"
+      ],
+      "sourceExports": [
+        "TINT",
+        "SEEN",
+        "hueOfLoop",
+        "MIN_GAP",
+        "tintLoops",
+        "tintEdges",
+        "tintStats",
+        "growthTrace",
+        "makePatch",
+        "selfTest"
+      ],
+      "idReferences": [
+        "looptint.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.818,
+      "tests": [
+        "tests/looptint.mjs"
+      ]
+    },
+    {
+      "source": "src/meshmerge.js",
+      "targets": [
+        "src/core/meshmerge.js",
+        "mesh-merge.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）网格合并；能力 build.mesh-merge。",
+      "clips": [
+        "1401145625572425728",
+        "1430224300003545091"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "mergeGeometries",
+        "moduleGeometry",
+        "toBufferGeometry",
+        "townLayout"
+      ],
+      "idReferences": [
+        "mesh-merge.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.547,
+      "tests": [
+        "tests/mesh-merge.mjs"
+      ]
+    },
+    {
+      "source": "src/modulecensus.js",
+      "targets": [
+        "src/build/module-census.js",
+        "module-census.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）模块普查；能力 build.module-census。",
+      "clips": [
+        "1189109278361165825",
+        "1279107097108635649"
+      ],
+      "sourceExports": [
+        "RING",
+        "EDGE",
+        "N",
+        "D4",
+        "transformMask",
+        "canonMask",
+        "maskOrbits",
+        "census",
+        "maskLabel",
+        "sampleTowns"
+      ],
+      "idReferences": [
+        "module-census.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.492,
+      "tests": [
+        "tests/module-census.mjs"
+      ]
+    },
+    {
+      "source": "src/occmask.js",
+      "targets": [
+        "src/core/occmask.js",
+        "occ-mask.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）占用位集掩码，修正原版位集字数越界；能力 world.occupancy-mask。",
+      "clips": [
+        "794993371261665280"
+      ],
+      "sourceExports": [
+        "OccMask",
+        "buildSetMirror",
+        "bench",
+        "makeIsland"
+      ],
+      "idReferences": [
+        "occ-mask.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.709,
+      "tests": [
+        "tests/occ-mask.mjs"
+      ]
+    },
+    {
+      "source": "src/quadmc.js",
+      "targets": [
+        "src/core/quadmc.js",
+        "quad-mc.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）四边形 surface nets；能力 terrain.quad-surface-nets。只处理 4 边交汇格角，3 边格角未做。 （第 58 批）补 3 边交汇格角。",
+      "clips": [
+        "1163836000688365571"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "lcg",
+        "makeLattice",
+        "islandField",
+        "surfaceNets",
+        "makeCam",
+        "bowedLine",
+        "drawLattice",
+        "shadeColor",
+        "fanTriangles",
+        "drawSolid",
+        "faceNormal",
+        "drawBlocky",
+        "redCoverage"
+      ],
+      "idReferences": [
+        "quad-mc.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.916,
+      "tests": [
+        "tests/quad-mc.mjs"
+      ]
+    },
+    {
+      "source": "src/quadsphere.js",
+      "targets": [
+        "src/sphere/quadsphere.js",
+        "quad-sphere.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）立方体球；能力 world.cube-sphere。",
+      "clips": [
+        "1768627849529893109"
+      ],
+      "sourceExports": [
+        "PALETTE",
+        "pointOnSphere",
+        "pointLatLon",
+        "buildSphereGrid",
+        "distortionReport",
+        "latLonReport",
+        "displace",
+        "RELIEF"
+      ],
+      "idReferences": [
+        "quad-sphere.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.876,
+      "tests": [
+        "tests/quad-sphere.mjs"
+      ]
+    },
+    {
+      "source": "src/textureslots.js",
+      "targets": [
+        "src/core/texture-slots.js",
+        "texture-slots.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）贴图槽位；能力 build.texture-slots。32px 槽位为 96px÷3 推算。 （第 58 批）按片校准为 128 纹素图集。",
+      "clips": [
+        "1430227487376781317"
+      ],
+      "sourceExports": [
+        "SLOTS",
+        "ATLAS",
+        "makeAtlas",
+        "TextureSlots"
+      ],
+      "idReferences": [
+        "texture-slots.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.455,
+      "tests": [
+        "tests/texture-slots.mjs"
+      ]
+    },
+    {
+      "source": "src/voxdebug.js",
+      "targets": [
+        "src/render/voxdebug.js",
+        "vox-debug.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）体素调试视图，环半径比 0.300（片中 0.297）；能力 effects.vox-debug。",
+      "clips": [
+        "1151152046055272449"
+      ],
+      "sourceExports": [
+        "VOXHUD",
+        "iso",
+        "drawLattice",
+        "drawSurfaceWire",
+        "drawHUD",
+        "measureCanvas",
+        "VoxGrid"
+      ],
+      "idReferences": [
+        "vox-debug.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.852,
+      "tests": [
+        "tests/vox-debug.mjs"
+      ]
+    },
+    {
+      "source": "src/paletteauthor.js",
+      "targets": [
+        "src/core/palette-author.js",
+        "palette-author.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）调色板编辑；能力 build.palette-author。色带残差 σ 约为片中 75%。 （第 58 批）σ 按片校准为 (12.45, 4.0, 4.8)。",
+      "clips": [
+        "1710031224838771027",
+        "1712088611934371876",
+        "1714613599035863191"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "bilinear",
+        "buildVolume",
+        "rasterize",
+        "truncReadout",
+        "byteFloat",
+        "rgbToHsl",
+        "hslToRgb",
+        "readChannels"
+      ],
+      "idReferences": [
+        "palette-author.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r57-new-modules.md",
+      "similarity": 0.814,
+      "tests": [
+        "tests/palette-author.mjs"
+      ]
+    },
+    {
+      "source": "src/rooftileband.js",
+      "targets": [
+        "src/build/roof-band.js",
+        "src/build/buildings.js",
+        "index.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）屋顶瓦带（横向分带 + 瓦缝墨线 + 抽象平色中点）常量与 2D paintSlope 逐字迁入 build/roof-band.js；主管线 buildRoofs 默认开（world.roofBands=false / reaPaint.roofBand=false / ?roofband=0 关）。测试 tests/r61-roof-band.mjs：关档同几何、开档投影面积守恒、墨线面积 9.4–9.6%（理论 0.12/5×4=9.6%）、脊亮檐暗；index.html 截图开/关差 15.2% 像素，与原作 screenshot-r50-roofband.png 同形。",
+      "clips": [
+        "1210969316071477248",
+        "1215644531221311488"
+      ],
+      "sourceExports": [
+        "ROOF",
+        "flatMid",
+        "paintSlope",
+        "roofStats",
+        "pixelDiff",
+        "rgb"
+      ],
+      "idReferences": [
+        "index.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/roofband3d.js",
+      "targets": [
+        "src/build/roof-band.js",
+        "src/build/buildings.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）emitBandedTri 沿坡向 t=离檐距离/cap 把屋顶三角切成 5 带 + 4 层 ×0.55 墨线窄板（Sutherland–Hodgman 两次裁剪），轮廓不变；接 R buildRoofs 主坡顶路径（四坡 hipRoofs / skeleton / flatRoofs 路径不切）。建筑网格顶点 +70~82%。",
+      "clips": [
+        "1210969316071477248"
+      ],
+      "sourceExports": [
+        "BAND3D",
+        "heightRange",
+        "bandShade",
+        "emitBandedRoof",
+        "bandProfile",
+        "bandCuts",
+        "emitBandedTri",
+        "midRamp"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/blooddecal.js",
+      "targets": [
+        "src/badnorth/blood-decal.js",
+        "src/badnorth/battle.js",
+        "hit-fx.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）三层血迹贴图（16 档方向缓存）；battle.js ?bloodTex=1 接入（原作主战斗同为圆片，仅 combatlab 用）。",
+      "clips": [],
+      "sourceExports": [
+        "bloodTexture",
+        "bloodTextureCached",
+        "disposeBloodTextures"
+      ],
+      "idReferences": [
+        "hit-fx.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/meleeblood.js",
+      "targets": [
+        "src/badnorth/melee-blood.js",
+        "src/badnorth/battle.js",
+        "hit-fx.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）核心团/外沿碎团/卫星点结构与 1.6× 拉长量测；喂 blood-decal。",
+      "clips": [
+        "1022573208590057472"
+      ],
+      "sourceExports": [
+        "MELEE",
+        "rng",
+        "bloodDecal",
+        "formation",
+        "drawUnit",
+        "bloodStats"
+      ],
+      "idReferences": [
+        "hit-fx.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/hitfx.js",
+      "targets": [
+        "src/badnorth/hit-fx.js",
+        "hit-fx.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）命中特效（闪白/火花/顿帧）纯函数 + hit-fx lab，与原作 combatlab 同口径；主战斗 battle.js 命中反馈未切换到它。",
+      "clips": [
+        "1092709665199345664"
+      ],
+      "sourceExports": [
+        "FLASH",
+        "luma",
+        "flashTint",
+        "flashAmount",
+        "DUST",
+        "dustDiameter",
+        "drawDustPuff",
+        "applyHit",
+        "DEMO_UNITS"
+      ],
+      "idReferences": [
+        "hit-fx.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/butterflyflock.js",
+      "targets": [
+        "src/life/butterfly-flock.js",
+        "src/world/view.js",
+        "src/ui/environment-panel.js",
+        "scene-overlays.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）View 接入（?butterflyFlock=1 / 面板开关，默认关以免与 atmosphere 蝴蝶翻倍）；mixed 非四边形格点内判定已修。",
+      "clips": [
+        "1273520600221433857",
+        "1270725616430530566"
+      ],
+      "sourceExports": [
+        "BFLY3D",
+        "ButterflyFlock"
+      ],
+      "idReferences": [
+        "scene-overlays.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/butterflyorbit.js",
+      "targets": [
+        "src/life/butterfly-orbit.js",
+        "src/life/butterfly-flock.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）绕落点椭圆轨道 + 换点漂移；由 butterfly-flock 驱动。",
+      "clips": [
+        "1270725616430530566",
+        "1273520600221433857"
+      ],
+      "sourceExports": [
+        "valueNoise",
+        "BFLY",
+        "Butterfly",
+        "Swarm"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/churchporch.js",
+      "targets": [
+        "src/build/church-porch.js",
+        "church-porch.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）门廊几何 + lab；未接入 buildings 教堂门自动生成（R 教堂门洞已有独立实现）。",
+      "clips": [
+        "1275089608758484992",
+        "1205422438437273601"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "clamp",
+        "lerp",
+        "mix",
+        "rgb",
+        "lum",
+        "pitchFromRise",
+        "archScreen",
+        "porchOutline",
+        "courses",
+        "blockJoints",
+        "fanlight",
+        "soffitShade",
+        "drawPorch",
+        "nicheMeanLum"
+      ],
+      "idReferences": [
+        "church-porch.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/cliffrock.js",
+      "targets": [
+        "src/terrain/cliff-rock.js",
+        "cliff-rock.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）台地 buildTerraces/石块纯函数 + lab；共享地形悬崖仍走 R 既有 cliff 着色。",
+      "clips": [
+        "1239901715266244609"
+      ],
+      "sourceExports": [
+        "CLIFF",
+        "ISO_Y",
+        "buildTerraces",
+        "drawTerraces",
+        "layerStats",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "cliff-rock.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/clifftexshade.js",
+      "targets": [
+        "src/terrain/cliff-tex-shade.js",
+        "cliff-rock.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）悬崖纹理明暗分档纯函数，供 cliff-rock lab。",
+      "clips": [
+        "1708815475801505819",
+        "1707490932017279035"
+      ],
+      "sourceExports": [
+        "CLIFF",
+        "rng",
+        "makeCliff",
+        "drawCliff",
+        "cliffStats"
+      ],
+      "idReferences": [
+        "cliff-rock.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/fieldstripes.js",
+      "targets": [
+        "src/terrain/field-stripes.js",
+        "src/capabilities/r61-layers.js",
+        "field-stripes.html",
+        "scene-overlays.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）田地人字纹（glyph 模式）显示层 fieldstripes，?group=r61 可见。",
+      "clips": [
+        "1798310423554658732"
+      ],
+      "sourceExports": [
+        "FIELD",
+        "strokeColor",
+        "lattice",
+        "buildStripes",
+        "drawStripes",
+        "clipToPoly",
+        "demoIsland",
+        "runStats",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "field-stripes.html",
+        "scene-overlays.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/groundpatches.js",
+      "targets": [
+        "src/terrain/ground-patches.js",
+        "src/capabilities/r61-layers.js",
+        "ground-patches.html",
+        "scene-overlays.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）后院色斑显示层 groundpatches。",
+      "clips": [
+        "1671840905957978113"
+      ],
+      "sourceExports": [
+        "PATCH",
+        "buildPatches",
+        "drawPatches",
+        "seamStats",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "ground-patches.html",
+        "scene-overlays.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/lighthouse.js",
+      "targets": [
+        "src/build/lighthouse-tower.js",
+        "src/capabilities/r61.js",
+        "src/capabilities/r61-layers.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）灯塔几何 + 选址（岸线格∧top≥3 最高者，同分取离陆地质心最远，STUDY-INDEX 第 51 轮）显示层 lighthousetower。",
+      "clips": [
+        "1371191380773629956"
+      ],
+      "sourceExports": [
+        "LH",
+        "drawLighthouse",
+        "drawHouse"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/multitile.js",
+      "targets": [
+        "src/build/multitile-ao.js",
+        "multitile-ao.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）多格 tile AO lab（重名改 multitile-ao；R 既有 build/multitile 多格塔不变）。",
+      "clips": [],
+      "sourceExports": [
+        "AO_STEP",
+        "MODULES",
+        "createWorld",
+        "buildTower",
+        "verify"
+      ],
+      "idReferences": [
+        "multitile-ao.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/objexport.js",
+      "targets": [
+        "src/tools/obj-town-export.js",
+        "obj-town-export.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）整镇 OBJ 导出（重名改 obj-town-export），lab 下载。",
+      "clips": [
+        "1370772056279805953"
+      ],
+      "sourceExports": [
+        "buildTownMesh",
+        "toObj",
+        "toMtl",
+        "parseObj",
+        "meshHash",
+        "bbox",
+        "renderMesh",
+        "pixelDiff"
+      ],
+      "idReferences": [
+        "obj-town-export.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/palette15.js",
+      "targets": [
+        "src/core/palette15.js",
+        "palette15.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）15 色调色板纯数据 + lab。",
+      "clips": [
+        "1466059785703460870",
+        "1200520827898343425",
+        "1237293295887319040"
+      ],
+      "sourceExports": [
+        "PALETTE15",
+        "STRIP",
+        "toRgb",
+        "hexToRgb",
+        "roundRect",
+        "drawStrip",
+        "nearest",
+        "groupCounts"
+      ],
+      "idReferences": [
+        "palette15.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/pipeframe.js",
+      "targets": [
+        "src/build/pipe-frame.js",
+        "pipe-frame.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）管线框架几何 + lab。",
+      "clips": [
+        "1995813566344011807"
+      ],
+      "sourceExports": [
+        "FRAME",
+        "buildFrame",
+        "project",
+        "fitView",
+        "drawFrame"
+      ],
+      "idReferences": [
+        "pipe-frame.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/plazapatch.js",
+      "targets": [
+        "src/terrain/plaza-patch.js",
+        "src/build/buildings.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）铺地按块同色 + 块缝，buildings 铺装路径默认开（world.plazaBlock=false 关）。",
+      "clips": [
+        "1671840905957978113"
+      ],
+      "sourceExports": [
+        "PLAZA",
+        "blockOf",
+        "blockTone",
+        "onSeam",
+        "plazaShade",
+        "toneCensus"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/portraitcard.js",
+      "targets": [
+        "src/ui/portrait-card.js",
+        "portrait-card.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）单位头像卡 UI + lab。",
+      "clips": [
+        "1010979395719319552"
+      ],
+      "sourceExports": [
+        "PLAQUE",
+        "FACTIONS",
+        "plaquePath",
+        "drawPlaque",
+        "drawBackdrop",
+        "HEADGEAR",
+        "makeFace",
+        "drawFace",
+        "compose",
+        "selfTest"
+      ],
+      "idReferences": [
+        "portrait-card.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/shorefoam.js",
+      "targets": [
+        "src/terrain/shore-foam.js",
+        "src/water/shore.js",
+        "shore-foam.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）贴岸暗色接触带接入 water/shore.js（默认开，?shoreContact=0 关）+ 泡沫 lab。",
+      "clips": [
+        "1991099314714902634"
+      ],
+      "sourceExports": [
+        "FOAM",
+        "resample",
+        "buildFoam",
+        "castShadow",
+        "drawFoam",
+        "measureRuns",
+        "isFoamPixel",
+        "demoIsland"
+      ],
+      "idReferences": [
+        "shore-foam.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/terracewall.js",
+      "targets": [
+        "src/build/terrace-wall.js",
+        "src/capabilities/r61-layers.js",
+        "terrace-wall.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）挡土墙脚散石板显示层 terraceslabs。",
+      "clips": [
+        "1489193847422865410"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "clamp",
+        "lerp",
+        "rgbOf",
+        "lumOf",
+        "rng",
+        "wallCourses",
+        "wallFaces",
+        "scatterSlabs",
+        "slabQuad",
+        "drawTerrace"
+      ],
+      "idReferences": [
+        "terrace-wall.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/towercrown.js",
+      "targets": [
+        "src/build/tower-crown.js",
+        "src/capabilities/r61-layers.js",
+        "tower-crown.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）塔冠显示层 towercrown（局部最高柱）。",
+      "clips": [
+        "1174406613031170049"
+      ],
+      "sourceExports": [
+        "MEASURED",
+        "clamp",
+        "lerp",
+        "crownProfile",
+        "merlons",
+        "wirePoints",
+        "drawTower"
+      ],
+      "idReferences": [
+        "tower-crown.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/langswitch.js",
+      "targets": [
+        "src/ui/lang-switch.js",
+        "lang-switch.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）中英切换 UI + lab。",
+      "clips": [
+        "1277554535297236994"
+      ],
+      "sourceExports": [
+        "LANGS",
+        "FRAME",
+        "PILL_RATIO",
+        "cycle",
+        "fitText",
+        "makeTable",
+        "DEMO_ROWS"
+      ],
+      "idReferences": [
+        "lang-switch.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/undostack.js",
+      "targets": [
+        "src/ui/undo-stack.js",
+        "undo-stack.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）撤销栈纯函数 + lab（原作同为独立 lab）。",
+      "clips": [
+        "1260586697538113537"
+      ],
+      "sourceExports": [
+        "KEY_EVERY",
+        "makeCommand",
+        "createStack",
+        "scriptLog",
+        "verify"
+      ],
+      "idReferences": [
+        "undo-stack.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
     }
   ],
   "counts": {
-    "已迁移/增强（本轮验证）": 123,
-    "已合并/迁移（静态确认）": 41,
-    "部分覆盖": 6
+    "已迁移/增强（本轮验证）": 230
   }
 }

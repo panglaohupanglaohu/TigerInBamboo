@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>跨层梯攀爬动作（四拍三点接触）· REACode 重构版</title>
+<style>:root{color-scheme:light}body{margin:0;background:#eef3f1;color:#203b42;font:14px/1.5 system-ui}header{padding:10px 16px}main{padding:0 16px 16px}canvas{width:min(100%,860px);height:auto;display:block;background:#dfe9e6;border-radius:8px}label{margin-right:12px}#status{font-variant-numeric:tabular-nums}a{color:#147b88}small{display:block;color:#5a6e72}</style>
+<header><nav><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <a href="nav-walk.html">导航行走</a></nav>
+<b>781957658597269506 / src/terraceladder.js 缺口：攀爬动作——真实岛上可用跨层梯（climbChannels：导航跨层边 ∩ 端点体积接触 / 薄悬平台过滤）上，右手→左脚→左手→右脚四拍、始终三点接触，爬完两脚踏上台沿</b>
+<div><label>网格 <select id="grid"><option value="quad">四边形 r12</option><option value="mixed">混合 r14</option></select></label>
+<label>梯子 <select id="ladder"></select></label><label>进度 t <input id="t" type="range" min="0" max="1000" value="0"> <span id="tv">0.000</span></label><label><input id="play" type="checkbox" checked> 播放</label></div>
+<div id="status" role="status">计算中…</div>
+<small>左：正视（横档方向 × 高度），右：侧视（离墙方向 × 高度）。棕 = 梯身与横档，深蓝 = 躯干 / 头，蓝 = 手，绿 = 脚；正在挪动的那一肢画橙色（至多一肢），抓住的横档高亮。</small></header>
+<main><canvas id="c" width="860" height="520"></canvas></main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import { World } from './src/core/world.js';
+import { buildQuadGrid, buildMixedGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { generateTerrain } from './src/terrain/generate.js';
+import { shapeTerrain } from './src/terrain/shape.js';
+import { climbPose, ladderFrame, gripError, reachRatio } from './src/core/ladder-climb-pose.js';
+import { climbChannels } from './src/capabilities/r57-partial.js';
+const $ = (s) => document.querySelector(s), qs = new URLSearchParams(location.search), L = 0.5;
+if (qs.has('grid')) $('#grid').value = qs.get('grid');
+if (qs.get('play') === '0') $('#play').checked = false;
+if (qs.has('t')) $('#t').value = Math.round(+qs.get('t') * 1000);
+let chans = [];
+function load() {
+  const kind = $('#grid').value, grid = kind === 'quad' ? buildQuadGrid({ radius: 12, hexSize: 1 }) : buildMixedGrid({ radius: 14, hexSize: 0.7 });
+  const w = new World(decorateCells(grid)); generateTerrain(w, { seed: 7 });
+  const shape = shapeTerrain(w); chans = climbChannels(w, { at: (p, k) => shape.at(p, k), L });
+  $('#ladder').innerHTML = chans.map((ch, i) => `<option value="${i}">#${i} 格 ${ch.stair.low.id}→${ch.stair.high.id} · ${ch.h} 层 · ${ch.profile.rungs.length} 档${ch.contact.thinPlatform ? ' · 薄悬平台' : ''}</option>`).join('');
+  if (qs.has('ladder')) $('#ladder').value = qs.get('ladder');
+  draw();
+}
+function draw() {
+  const ch = chans[+$('#ladder').value || 0], cv = $('#c'), g = cv.getContext('2d');
+  g.fillStyle = '#dfe9e6'; g.fillRect(0, 0, cv.width, cv.height);
+  if (!ch) { $('#status').textContent = '没有可用梯'; window.ladderClimb = { state: { ladders: 0 } }; return; }
+  const pr = ch.profile, F = ladderFrame(pr), t = +$('#t').value / 1000, pose = climbPose(pr, t);
+  $('#tv').textContent = t.toFixed(3);
+  const rel = (p) => ({ s: (p.x - pr.foot.x) * F.side.x + (p.y - pr.foot.y) * F.side.y + (p.z - pr.foot.z) * F.side.z, a: (p.x - pr.foot.x) * F.away.x + (p.z - pr.foot.z) * F.away.z, h: p.y - pr.foot.y });
+  const H = pr.head.y - pr.foot.y + 0.6, sc = (cv.height - 60) / H;
+  const views = [{ ox: cv.width * 0.25, u: (r) => r.s, name: '正视' }, { ox: cv.width * 0.72, u: (r) => r.a - (rel(pr.lip).a) * 0.5, name: '侧视' }];
+  for (const v of views) {
+    const P = (p) => { const r = rel(p); return [v.ox + v.u(r) * sc, cv.height - 30 - r.h * sc]; }, line = (a, b, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); };
+    g.fillStyle = '#20343c'; g.font = '13px system-ui'; g.fillText(v.name, v.ox - 20, 18);
+    // 下层台面 / 上层台沿
+    g.strokeStyle = '#8aa196'; g.lineWidth = 3; g.beginPath(); g.moveTo(v.ox - 160, P(pr.foot)[1]); g.lineTo(v.ox + 160, P(pr.foot)[1]); g.stroke();
+    const lp = P(pr.lip); g.beginPath(); g.moveTo(lp[0] - 80, lp[1]); g.lineTo(lp[0] + 80, lp[1]); g.stroke();
+    for (const r of pr.rails) line(r.a, r.b, '#7a5230', 3);
+    const held = new Set(Object.values(pose.limbs).filter((l) => l.grip === 'rung').map((l) => l.rung));
+    pr.rungs.forEach((r, i) => line(r.a, r.b, held.has(i) ? '#e0a020' : '#9b6c40', held.has(i) ? 3 : 2));
+    line(pose.pelvis, pose.shoulder, '#1d3557', 4); line(pose.shoulder, pose.head, '#1d3557', 3);
+    const [hx, hy] = P(pose.head); g.fillStyle = '#1d3557'; g.beginPath(); g.arc(hx, hy, 0.06 * sc, 0, Math.PI * 2); g.fill();
+    for (const [name, l] of Object.entries(pose.limbs)) line(name.endsWith('Hand') ? pose.shoulder : pose.pelvis, l.pos, l.moving ? '#f08a24' : name.endsWith('Hand') ? '#3b82c4' : '#3f9b5a', 3);
+  }
+  const state = { ladders: chans.length, ladder: +$('#ladder').value || 0, t, d: +pose.d.toFixed(3), moving: pose.moving, planted: pose.planted, onTop: pose.onTop, gripError: gripError(pr, pose), reach: +reachRatio(pose).toFixed(3), rungs: pr.rungs.length, thin: !!ch.contact.thinPlatform };
+  const gr = Object.entries(pose.limbs).map(([n, l]) => `${{ rightHand: '右手', leftHand: '左手', leftFoot: '左脚', rightFoot: '右脚' }[n]}:${l.grip === 'rung' ? '档' + l.rung : l.grip === 'ground' ? '台面' : l.grip === 'lip' ? '台沿' : '挪动中'}`).join(' ');
+  $('#status').textContent = `${chans.length} 架可用梯 · 进度 ${t.toFixed(2)} · 沿梯 ${state.d} · ${gr} · 接触 ${pose.planted} 点 · 落点误差 ${state.gripError.toExponential(1)} · 伸展比 ${state.reach}${pose.onTop ? ' · 已登顶' : ''}`;
+  window.ladderClimb = { state, pose, channel: ch };
+}
+let last = performance.now();
+function frame(now) { if ($('#play').checked) { const v = (+$('#t').value + (now - last) * 0.12) % 1001; $('#t').value = v; draw(); } last = now; requestAnimationFrame(frame); }
+$('#grid').onchange = load; $('#ladder').onchange = draw; $('#t').oninput = () => { $('#play').checked = false; draw(); };
+load(); requestAnimationFrame(frame);
+</script></html>

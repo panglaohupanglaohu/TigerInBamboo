@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<!-- 第 61 批迁入：原版 REACode engine/multitilelab.html → R multitile-ao.html -->
+<meta charset="utf-8" />
+<title>Engine — multi tiles + 顶点体素 AO（793545297376972801）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1418; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  canvas { display: block; border-radius: 4px; }
+  #hud {
+    color: #e8ebef; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .bad { color: #e8796b; }
+  #hud .dim { color: #8b94a3; }
+</style>
+</head>
+<body>
+<canvas id="c" width="700" height="440"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * multitilelab.html — src/multitile.js 的验证页。
+ *
+ * 左：关 AO／右：开 AO。两块都是同一份占位数据、同一个相机、同一段代码画的，
+ * 所以像素差只可能来自 AO 那一行开关。
+ * HUD 里另外给"单格挖除把三格墙劈成几段"——那条是 multi tile 的真正代价。
+ */
+import { createWorld, buildTower, AO_STEP, verify } from './src/build/multitile-ao.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const hud = document.getElementById('hud');
+const W = cv.width, H = cv.height;
+
+const PANEL = 348;
+const HW = 26, HH = 13, CH = 22;
+const OX = PANEL / 2 - 6, OY = 300;   // 面板内相机原点
+const PROJ = (gx, gy, gz) => [
+  OX + gx * HW - gz * HW,
+  OY + gx * HH + gz * HH - gy * CH,
+];
+
+const SHADE_TOP = [216, 224, 212];
+const SHADE_X = [188, 198, 188];
+const SHADE_Z = [162, 174, 166];
+
+const world = createWorld();
+buildTower(world);
+
+function drawPanel(g, dx, useAO) {
+  const rg = g.createRadialGradient(dx + PANEL / 2, 200, 40, dx + PANEL / 2, 200, 330);
+  rg.addColorStop(0, '#4b4842');
+  rg.addColorStop(1, '#2a2925');
+  g.fillStyle = rg;
+  g.fillRect(dx, 0, PANEL, H);
+
+  const cells = [...world.cells.keys()].map((k) => k.split(',').map(Number));
+  cells.sort((a, b) => (a[1] - b[1]) || ((a[0] + a[2]) - (b[0] + b[2])) || (a[0] - b[0]));
+
+  for (const [x, y, z] of cells) {
+    const ao = world.topFaceAO(x, y, z);
+    const p000 = PROJ(x, y, z), p100 = PROJ(x + 1, y, z);
+    const p110 = PROJ(x + 1, y, z + 1), p010 = PROJ(x, y, z + 1);
+
+    const at = (u, v) => [
+      dx + p000[0] + (p100[0] - p000[0]) * u + (p010[0] - p000[0]) * v,
+      p000[1] + (p100[1] - p000[1]) * u + (p010[1] - p000[1]) * v,
+    ];
+
+    // 顶面：底色先按四角均值压一档，再让每个角从角点往中间淡出到底色。
+    // （一开始只画四个角的径向暗斑，结果脸的中间没被压到，反而像"发光的斑"）
+    const meanStep = useAO
+      ? (AO_STEP[ao[0]] + AO_STEP[ao[1]] + AO_STEP[ao[2]] + AO_STEP[ao[3]]) / 4
+      : 1;
+    const q = [at(0, 0), at(1, 0), at(1, 1), at(0, 1)];
+    g.beginPath();
+    g.moveTo(q[0][0], q[0][1]);
+    for (let k = 1; k < 4; k++) g.lineTo(q[k][0], q[k][1]);
+    g.closePath();
+    g.fillStyle = `rgb(${SHADE_TOP.map((c) => Math.round(c * meanStep)).join(',')})`;
+    g.fill();
+
+    if (useAO) {
+      const corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      const diag = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) / 2 + 4;
+      for (let i = 0; i < 4; i++) {
+        const lvl = ao[i];
+        if (!lvl) continue;
+        const c = at(corners[i][0], corners[i][1]);
+        const cc = SHADE_TOP.map((v) => Math.round(v * AO_STEP[lvl]));
+        const grd = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], diag);
+        grd.addColorStop(0, `rgba(${cc.join(',')},1)`);
+        grd.addColorStop(1, `rgba(${cc.join(',')},0)`);
+        g.save();
+        g.beginPath();
+        g.moveTo(q[0][0], q[0][1]);
+        for (let k = 1; k < 4; k++) g.lineTo(q[k][0], q[k][1]);
+        g.closePath();
+        g.clip();
+        g.fillStyle = grd;
+        g.fillRect(dx, 0, PANEL, H);
+        g.restore();
+      }
+    }
+
+    // 两个可见侧面
+    for (const [ddx, ddz] of [[1, 0], [0, 1]]) {
+      if (world.solid(x + ddx, y, z + ddz)) continue;
+      const b0 = ddx ? p100 : p010;
+      const b1 = p110;
+      const m = useAO ? AO_STEP[Math.min(3, ao[ddx ? 1 : 0] + 1)] : 1;
+      const col = ddx ? SHADE_X : SHADE_Z;
+      g.beginPath();
+      g.moveTo(dx + b0[0], b0[1]);
+      g.lineTo(dx + b1[0], b1[1]);
+      g.lineTo(dx + b1[0], b1[1] + CH);
+      g.lineTo(dx + b0[0], b0[1] + CH);
+      g.closePath();
+      g.fillStyle = `rgb(${col.map((c) => Math.round(c * m)).join(',')})`;
+      g.fill();
+      g.strokeStyle = 'rgba(44,52,48,0.30)';
+      g.lineWidth = 0.7;
+      g.stroke();
+    }
+  }
+}
+
+function renderOff(useAO) {
+  const off = document.createElement('canvas');
+  off.width = PANEL; off.height = H;
+  drawPanel(off.getContext('2d'), 0, useAO);
+  return off;
+}
+
+const A = renderOff(false), B = renderOff(true);
+ctx.drawImage(A, 0, 0);
+ctx.drawImage(B, PANEL + 4, 0);
+ctx.strokeStyle = '#2b333a';
+ctx.beginPath(); ctx.moveTo(PANEL + 2, 0); ctx.lineTo(PANEL + 2, H); ctx.stroke();
+ctx.fillStyle = 'rgba(255,255,255,0.92)';
+ctx.font = '12px ui-monospace, Menlo, monospace';
+ctx.fillText('AO off（flat）', 16, 24);
+ctx.fillText('AO on（顶点体素 AO）', PANEL + 20, 24);
+
+// 同机位逐像素 A/B
+const pa = A.getContext('2d').getImageData(0, 0, PANEL, H).data;
+const pb = B.getContext('2d').getImageData(0, 0, PANEL, H).data;
+let diff = 0, tot = 0, sumDelta = 0, maxDelta = 0;
+for (let i = 0; i < pa.length; i += 4) {
+  tot++;
+  const la = 0.2126 * pa[i] + 0.7152 * pa[i + 1] + 0.0722 * pa[i + 2];
+  const lb = 0.2126 * pb[i] + 0.7152 * pb[i + 1] + 0.0722 * pb[i + 2];
+  const d = la - lb;
+  if (Math.abs(d) > 3) diff++;
+  sumDelta += d;
+  if (d > maxDelta) maxDelta = d;
+}
+
+const v = verify();
+const n = v.aoHist.reduce((a, b) => a + b, 0);
+const pct = (k) => (v.aoHist[k] / n * 100).toFixed(1);
+
+hud.innerHTML =
+  `<span class="dim">multitile.js / 793545297376972801</span>\n` +
+  `多格模块   <b>${v.modules}</b> 个 / <b>${v.cells}</b> 格\n` +
+  `三格墙一次占 <b>${v.wall3Cells}</b> 格（3×1×2）\n` +
+  `挖 1 格 → ${v.carve1Left} 格 / <b>${v.carve1Parts}</b> 段\n` +
+  `同列再挖 1 格 → ${v.carve2Left} 格 / <b class="${v.carve2Parts > 1 ? 'bad' : ''}">${v.carve2Parts}</b> 段\n` +
+  `点 1 格删模块 → 连带 <b class="${v.removeCascade > 1 ? 'bad' : ''}">${v.removeCascade}</b> 格消失\n` +
+  `\n` +
+  `顶面 ${v.topFaces} 张 × 4 角 = ${n} 个 AO 值\n` +
+  `  0 开阔 ${pct(0)}%   1 单边 ${pct(1)}%\n` +
+  `  2 边+对角 ${pct(2)}%   3 三面围 ${pct(3)}%\n` +
+  `  乘子均值 <b>${v.aoMean.toFixed(3)}</b>\n` +
+  `  <span class="dim">片子内凹角 ≈0.86 → 第 1 档（估计值）</span>\n` +
+  `\n` +
+  `A/B 同机位：变暗像素 <b>${(diff / tot * 100).toFixed(2)}%</b>\n` +
+  `  平均 ${(sumDelta / tot).toFixed(2)} 级/像素，最深 <b>${maxDelta.toFixed(0)}</b> 级\n` +
+  `\n` +
+  `<span class="dim">注意 1→2 跳档：两条正交边都被挡时对角不计，\n所以"墙角"直接落到第 3 档，没有第 1 档的过渡</span>`;
+</script>
+</body>
+</html>

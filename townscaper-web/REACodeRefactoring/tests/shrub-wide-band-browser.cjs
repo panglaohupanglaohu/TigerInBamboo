@@ -46,7 +46,8 @@ const OUT = 'artifacts/coverage';
   page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text().slice(0, 300)); });
   try {
-    await page.goto('http://127.0.0.1:8769/index.html?scene=terrain', { waitUntil: 'load' });
+    // enhance=0：默认「场景组合」会 setShrubStyle 成 #b7a16a 细带（与草顶同色），本测量的是默认橙色宽档
+    await page.goto('http://127.0.0.1:8769/index.html?scene=terrain&enhance=0', { waitUntil: 'load' });
     await page.waitForFunction(() => window.rea?.view?.renderer?.info?.render?.calls > 0, null, { polling: 200, timeout: 90000 });
     await page.waitForFunction(() => (window.rea?.world?.cells?.length || 0) > 200, null, { polling: 200, timeout: 90000 });
 

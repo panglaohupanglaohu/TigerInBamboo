@@ -7,26 +7,38 @@ import{portalAim}from'../core/portal-aim.js';
 import {buildLayeredNav} from './layerednav.js';
 import {buildNav} from './navgraph.js';
 import {samplePath, smoothRoutedPath, ribbonCells} from '../core/path-samples.js';
-import {navMeshFromLayeredGraph, buildVertexField, buildFaceDirs, flowAt, buildPolyField, guardedFlowAt} from './navmesh-flow.js';
+import {navMeshFromLayeredGraph, buildVertexField, buildFaceDirs, flowAt, buildPolyField, guardedFlowAt, funnelPath} from './navmesh-flow.js';
 import {buildFinePortals, UNIT_HEIGHT} from './fine-portals.js';
 /** 楼梯几何与 world/navlayer.js 画的一致：低格贴墙一侧 rise·3 级，每级进深 0.11，宽 min(0.36, 0.6·边长)。 */
 export const STAIR_STEP_DEPTH=.11,STAIR_STEPS_PER_LEVEL=3,LADDER_RUNG=.08;
+export const FLOW_MODES=['vertex','poly'];
 export class BattleNavigation {
-  constructor(world,index,{levelHeight=.5,radius=.055,doorCost=1.35,continuousFlow=false,finePortals=false,unitHeight=UNIT_HEIGHT}={}){if(!Number.isFinite(radius)||radius<0)throw new RangeError('Invalid unit radius');if(!Number.isFinite(doorCost)||doorCost<1)throw new RangeError('Invalid door cost');this.radius=radius;
+  constructor(world,index,{levelHeight=.5,radius=.055,doorCost=1.35,continuousFlow=false,finePortals=false,unitHeight=UNIT_HEIGHT,flowMode='vertex',underArches=null}={}){if(!Number.isFinite(radius)||radius<0)throw new RangeError('Invalid unit radius');if(!FLOW_MODES.includes(flowMode))throw new RangeError('Invalid flow mode');if(!Number.isFinite(doorCost)||doorCost<1)throw new RangeError('Invalid door cost');this.radius=radius;
     // 906425294533394432 / REACode holenav：穿拱洞/洞道（头顶还有实心层）的边加价——窄门要排队，绕另一个门可能更优
     this.doorCost=doorCost;
     // 816748103193817088（G5）：开了以后同层移动按导航面内连续流向前视（world/navmesh-flow.js），失败回退通口前视
     this.continuousFlow=continuousFlow;this.flowAgree=.5;
+    // 第 58 批 nav（972829402873716737 / REACode triflowfield）：连续流的两种来源。'vertex' = 顶点距离场梯度与通口前视各半（G5 旧路径）；
+    // 'poly' = 面级流场的出口链 → 通口序列 → 漏斗拉直 → 同层视线捷径，直接对准最远可直达拐点。
+    // 缺省仍 'vertex'（库与 Battle 都是）：tests/r58-poly-flow.mjs 实测 poly 卡步少 12–15%，但 C01 成列落位会挤（见 battle.js 注释）。
+    this.flowMode=flowMode;
     // 第 55 批 G3：格内精细门户 + 形变侧壁（world/fine-portals.js），默认关；切换后下一次 refresh 重建
-    this.finePortals=finePortals;this.unitHeight=unitHeight;this.world=world;this.index=index;this.L=levelHeight;this.version=-1;this.trees=new Map();}
+    this.finePortals=finePortals;this.unitHeight=unitHeight;
+    // 第 60 批 piercefloor → Battle（opt-in，缺省 null = 旧行为）：underArches() 返回当前 World 版本的 buildings.js archBudgets；
+    // 拱下格只有「画出来的拱腹」按 unitHeight × radius 放得下人时才走得通（core/arch-floor-budget.archPassage），否则该（格, 拱底层）节点不进图。
+    this.underArches=underArches;this.world=world;this.index=index;this.L=levelHeight;this.version=-1;this.trees=new Map();}
   refresh(){
-    if(this.version===this.world.version&&this._fineBuilt===!!this.finePortals&&this._thinBuilt===!!this.avoidThinLadders)return;
-    this._thinBuilt=!!this.avoidThinLadders;
-    const world=this.world,surface=buildNav(world),covered=n=>n.floor<world.top(n.cell);
+    const arches=this.underArches?.()??null,archKey=arches?arches.length:-1;
+    if(this.version===this.world.version&&this._fineBuilt===!!this.finePortals&&this._thinBuilt===!!this.avoidThinLadders&&this._archKey===archKey)return;
+    this._thinBuilt=!!this.avoidThinLadders;this._archKey=archKey;
+    const world=this.world,surface=buildNav(world,arches?{underArches:{archBudgets:arches,height:this.unitHeight,radius:this.radius}}:{}),covered=n=>n.floor<world.top(n.cell);
+    const archBlocked=new Set();for(const p of surface.underArches)if(!p.ok)archBlocked.add(p.cell+':'+p.floorLevel);
+    this.archPass={checked:surface.underArches.length,open:surface.underArches.filter(p=>p.ok).length,blocked:archBlocked.size};this.archBlocked=archBlocked;
     // 第 55 批 G3（terraceladder）：梯子模式下，搭在薄悬平台上的梯子（上层下面没有足够实心层可靠，ladderContact.thinPlatform）不进图
     const thin=new Set();if(this.avoidThinLadders)for(const st of surface.stairs){const h=surface.hgt[st.low.id],rise=st.rise||1;let depth=0;for(let lv=h+rise;lv>=1&&world.isSolid(st.high,lv);lv--)depth++;if(depth<rise)thin.add(st.low.id+':'+st.high.id);}
     this.thinLadders=thin;
     this.graph=buildLayeredNav(world,{maxStep:2,canStep:(a,b)=>{
+      if(archBlocked.size&&(archBlocked.has(a.cell.id+':'+a.floor)||archBlocked.has(b.cell.id+':'+b.floor)))return false;
       if(a.floor===b.floor)return true;
       if(thin.size&&(thin.has(a.cell.id+':'+b.cell.id)||thin.has(b.cell.id+':'+a.cell.id)))return false;
       if(a.floor===world.top(a.cell)&&b.floor===world.top(b.cell))return Number.isFinite(surface.cost(a.cell,b.cell));
@@ -48,7 +60,7 @@ export class BattleNavigation {
     this.flowMesh=null;this.flowFields=new Map();
     // 816748103193817088：连续流向的可观测量。steer = 走过 flowAim 分支的次数；used = 流向前视被采纳；
     // rejected = 与图的下一步偏差过大 / 扫掠放不下（回退通口前视）；mesh = 自动生成的导航面规模。
-    this.flowStats={steer:0,used:0,rejected:0};
+    this.flowStats={steer:0,used:0,rejected:0,funnel:0,shortcut:0};
   }
   pick(cell,y,{tolerance=.22}={}){
     this.refresh();if(!cell||!Number.isFinite(y))return null;
@@ -215,14 +227,18 @@ export class BattleNavigation {
     if(!this.flowMesh)this.flowMesh=navMeshFromLayeredGraph(this.graph,{levelHeight:this.L});
     let f=this.flowFields.get(plan.goal.id);
     if(!f){const field=buildVertexField(this.flowMesh,{goalPolys:[plan.goal.id]});f={field,dirs:buildFaceDirs(this.flowMesh,field),pf:buildPolyField(this.flowMesh,plan.goal.id)};this.flowFields.set(plan.goal.id,f);}
+    const bx=base.x-unit.x,bz=base.z-unit.z,bl=Math.hypot(bx,bz);let dx,dz,ahead=Math.min(bl||Infinity,Math.max(.12,(unit.radius??this.radius)*3));
+    // 最后一跳（下一格就是目标格）仍走顶点场 + 通口前视：落位点（C01 方块槽位等）在目标格内，漏斗终点只是面心
+    if(this.flowMode==='poly'&&plan.next.id!==plan.goal.id){const d=this.polyFlowDir(unit,plan,f);if(!d)return null;[dx,dz]=d;
+      if(bl>1e-6&&dx*bx+dz*bz<0)return null;}      // 漏斗拐点在图的下一步背后（面级流场与图的代价分歧）→ 听图的
+    else{
     // 第 55 批 G3：鞍点守卫——连续流向要出的边是墙 / 树距离不降时改走面级树出口（navmesh-flow.guardedFlowAt）
-    let [dx,dz]=guardedFlowAt(this.flowMesh,f.field,plan.from.id,unit.x,unit.z,f.dirs,f.pf);if(!dx&&!dz)return null;
+    [dx,dz]=guardedFlowAt(this.flowMesh,f.field,plan.from.id,unit.x,unit.z,f.dirs,f.pf);if(!dx&&!dz)return null;
     // 连续流向 + 通口前视各占一半：面内方向逐点连续（片中人群过面边界是平滑的），通口项保证不会被
     // 顶点距离场的鞍点/墙角困住（纯 stepCrowd 在实际岛上 24 人里仍有 1–2 人卡在鞍点，见 tests/layered-continuous-flow.mjs）
-    const bx=base.x-unit.x,bz=base.z-unit.z,bl=Math.hypot(bx,bz);
     if(bl>1e-6){if(dx*bx+dz*bz<this.flowAgree*bl)return null;   // 与图的下一步偏差超过 acos(flowAgree)（两条路代价相近的鞍点 / 图的代价与几何距离不一致）→ 听图的
-      dx+=bx/bl;dz+=bz/bl;const l=Math.hypot(dx,dz);if(l<1e-6)return null;dx/=l;dz/=l;}
-    const ahead=Math.min(bl||Infinity,Math.max(.12,(unit.radius??this.radius)*3)),x=unit.x+dx*ahead,z=unit.z+dz*ahead,c=this.index.cellAt(x,z);
+      dx+=bx/bl;dz+=bz/bl;const l=Math.hypot(dx,dz);if(l<1e-6)return null;dx/=l;dz/=l;}}
+    const x=unit.x+dx*ahead,z=unit.z+dz*ahead,c=this.index.cellAt(x,z);
     if(!c||(c.id!==plan.from.cell.id&&c.id!==plan.next.cell.id))return null;
     const node=c.id===plan.next.cell.id?plan.next:plan.from;
     // 第 55 批 G3：整段扫掠都要放得下（只查终点时，转角处流向前视常被 move 拒掉，单位原地停一帧）
@@ -232,12 +248,39 @@ export class BattleNavigation {
       if(!this.discFits(pc.id===plan.next.cell.id?plan.next:plan.from,px,pz,r))return null;}
     return {x,z};
   }
+  /** 第 58 批 nav（972829402873716737 triflowfield 接 Battle）：面级流场出口链 → 通口 → 漏斗 → 视线捷径，返回单位方向。
+   *  出口链从 plan.from.id 起走（不用 2D locate —— 分层面上 locate 会认错层），遇换层 / 到目标 / 走满 maxFaces 停；
+   *  第一步必须与图的 plan.next 一致（面级流场按面心距离，图按门洞加价，分歧时不替图做主）。 */
+  polyFlowDir(unit,plan,f,{maxFaces=8}={}){
+    const mesh=this.flowMesh,pf=f.pf,floor=plan.from.floor,r=unit.radius??this.radius,P=[[[unit.x,unit.z],[unit.x,unit.z]]],faces=[plan.from.id];
+    if(pf.exitTo[plan.from.id]!==plan.next.id&&!plan.arrived)return null;
+    let p=plan.from.id,end=null;
+    for(let k=0;k<maxFaces&&p!==plan.goal.id;k++){
+      const e=pf.exitEdge[p],q=pf.exitTo[p];if(e<0||q<0)return null;
+      const poly=mesh.polys[p],a=mesh.verts[poly.vs[e]],b=mesh.verts[poly.vs[(e+1)%poly.vs.length]],A=[a.x,a.z],B=[b.x,b.z],c1=mesh.polys[q];
+      const cr=(B[0]-A[0])*(c1.cz-poly.cz)-(B[1]-A[1])*(c1.cx-poly.cx);
+      if(this.graph.nodes[q].floor!==floor){end=[(A[0]+B[0])/2,(A[1]+B[1])/2];break;}   // 换层：漏斗只到楼梯口
+      // 通口两端各让出身体半径（贴着墙角的拐点会被 discFits 拒掉）；窄于身体的通口收成中点
+      const w=Math.hypot(B[0]-A[0],B[1]-A[1]),t=Math.min(.5,(r+.01)/(w||1)),A2=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],B2=[B[0]+(A[0]-B[0])*t,B[1]+(A[1]-B[1])*t];
+      P.push(cr>0?[A2,B2]:[B2,A2]);p=q;faces.push(q);
+    }
+    end??=[mesh.polys[p].cx,mesh.polys[p].cz];P.push([end,end]);
+    const pts=funnelPath(P);this.flowStats.funnel++;
+    // 视线捷径（triflowfield shortcutPath 的分层版）：从单位往后找最远的、整段同层、逐格相邻且身体放得下的拐点
+    const clear=(t)=>{const n=Math.max(1,Math.ceil(Math.hypot(t[0]-unit.x,t[1]-unit.z)/.05));let prev=plan.from;
+      for(let k=1;k<=n;k++){const x=unit.x+(t[0]-unit.x)*k/n,z=unit.z+(t[1]-unit.z)*k/n,c=this.index.cellAt(x,z);if(!c)return false;
+        let node=prev;if(c.id!==prev.cell.id){const id=this.graph.at(c,floor);node=this.graph.nodes[id];if(!node||!this.graph.adj[prev.id].some(e=>e.to===node.id))return false;}
+        if(!this.discFits(node,x,z,r))return false;prev=node;}return true;};
+    let j=1;for(let i=pts.length-1;i>1;i--)if(clear(pts[i])){j=i;this.flowStats.shortcut++;break;}
+    const dx=pts[j][0]-unit.x,dz=pts[j][1]-unit.z,l=Math.hypot(dx,dz);if(l<1e-6)return null;
+    return [dx/l,dz/l];
+  }
   /** 816748103193817088 验收口径：一次读齐「导航面是否自动生成 / 连续流被采纳多少 / 与图的偏差多少」。
    *  导航面来自共享 World 的分层图（navMeshFromLayeredGraph(this.graph)），不是手搓的规则地形。 */
   flowSummary(){
     const mesh=this.flowMesh,poly=mesh?.polys?.length??0,vert=mesh?.verts?.length??0;
     const s=this.flowStats??{steer:0,used:0,rejected:0};
-    return {continuousFlow:!!this.continuousFlow,flowAgree:this.flowAgree,polys:poly,verts:vert,
+    return {continuousFlow:!!this.continuousFlow,flowMode:this.flowMode,funnel:s.funnel??0,shortcut:s.shortcut??0,flowAgree:this.flowAgree,polys:poly,verts:vert,
       links:mesh?.links?.length??0,goals:this.flowFields?.size??0,graphNodes:this.graph?.nodes?.length??0,
       portals:this.graph?.portals?.length??0,steer:s.steer,used:s.used,rejected:s.rejected,
       adopted:s.steer?s.used/s.steer:null};

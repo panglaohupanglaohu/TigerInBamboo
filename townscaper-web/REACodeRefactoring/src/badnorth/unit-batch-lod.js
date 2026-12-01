@@ -61,7 +61,11 @@ export class UnitBatchLod {
     compactInstances(body, keep, { extra: [battle.aSoak] });
     compactInstances(battle.mHead, keep);
     compactInstances(battle.mShield, keep);
-    if (small) { let w = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < n; i++) { if (!keep[i]) continue; if (lod[i]) battle.mShield.setMatrixAt(w, zero); w++; } battle.mShield.instanceMatrix.needsUpdate = true; }
+    // 第 62 批 animRig：骨架部件与身体同下标
+    const rigParts = (battle.rigParts ?? []).filter((mm) => mm.count === n);
+    for (const mm of rigParts) compactInstances(mm, keep);
+    if (small) { let w = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < n; i++) { if (!keep[i]) continue; if (lod[i]) { battle.mShield.setMatrixAt(w, zero); for (const mm of rigParts) mm.setMatrixAt(w, zero); } w++; } battle.mShield.instanceMatrix.needsUpdate = true; }
+    for (const mm of rigParts) mm.instanceMatrix.needsUpdate = true;
     // 矛：杆与矛头同下标；视锥外或太小（< lodPx）都退掉
     const spearKeep = new Uint8Array(battle.mSpear.count);
     for (let i = 0; i < spearKeep.length; i++) {
@@ -72,7 +76,7 @@ export class UnitBatchLod {
     const starKeep = new Uint8Array(battle.mStun.count);
     for (let i = 0; i < starKeep.length; i++) { battle.mStun.getMatrixAt(i, _m); _p.setFromMatrixPosition(_m); _s.center.copy(_p); _s.radius = .05 + this.margin; starKeep[i] = _f.intersectsSphere(_s) && this.pixelHeight(camera, _p, this.unitHeight, viewportHeight) >= this.lodPx ? 1 : 0; }
     const stars = compactInstances(battle.mStun, starKeep);
-    const parts = [battle.mBody, battle.mHead, battle.mShield, battle.mSpear, battle.mSpearTip, battle.mStun];
+    const parts = [battle.mBody, battle.mHead, battle.mShield, battle.mSpear, battle.mSpearTip, battle.mStun, ...rigParts];
     this.stats = { instances: n, culled, lod: small, kept: n - culled, spears, stars, drawCalls: parts.filter((m) => m.count > 0).length };
     return this.stats;
   }

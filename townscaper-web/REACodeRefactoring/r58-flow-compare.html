@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>方格流场 vs 面级流场对照 · 第 58 批 · REACode重构版</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#2f3133;color:#eef2ef;font:14px/1.5 system-ui}header{padding:10px 18px;background:#26282a}a{color:#9fd8e8}button,select,input{font:inherit;margin:2px 4px}canvas{display:block;margin:6px auto;cursor:crosshair}table{margin:4px auto;border-collapse:collapse}td,th{padding:2px 10px;border-bottom:1px solid #444;text-align:right}small{opacity:.75}</style>
+<header><b>方格流场 vs 面级流场</b>（<a href="gifs/972829402873716737.mp4">972829402873716737</a>「the triangular flow fields we use for pathfinding and combat」；原版 REACode src/triflowfield.js measure）
+· <a href="navmesh-flow.html">导航面连续流</a> · <a href="pipeline.html">管线</a><br>
+<label>箭头 <select id="arrows"><option value="tri">三角面（漏斗第一拐点）</option><option value="mid">三角面（原版出口边中点）</option><option value="sq8">方格 8 邻接</option><option value="sq4">方格 4 邻接</option><option value="none">不画</option></select></label>
+<label>坡高代价 SLOW <input id="slow" type="range" min="0" max="5" step=".1" value="2.2"><span id="slowv">2.2</span></label>
+<label><input type="checkbox" id="tris" checked> 面级用三角（关 = 原四边面）</label> 左键设起点、右键设终点。<br>
+<small>同一块台地 + 坡道地形：灰度 = 高度，黑 = 墙。<span style="color:#ffd36b">黄</span> = 面级（出口链 → 通口 → 漏斗 → 视线捷径），<span style="color:#ff8a8a">红</span> = 原版逐边中点锯齿路，<span style="color:#7fc6e0">蓝</span> = 方格 8 邻接梯度下降，<span style="color:#b48ae0">紫</span> = 方格 4 邻接。战斗里用 <code>?flowMode=poly</code> 打开面级流场（battle.html）。</small></header>
+<canvas id="c" width="768" height="512"></canvas>
+<table id="t"></table>
+<script type="module">
+import { compareFlows, compareTerrain } from './src/world/flow-compare.js';
+import { funnelPath, portalsAlong } from './src/world/navmesh-flow.js';
+const T = compareTerrain(), S = 32, c = document.querySelector('#c'), ctx = c.getContext('2d'), $ = (s) => document.querySelector(s);
+let start = [2, 2], goal = [19, 13], R = null;
+const X = (x) => x * S, Z = (z) => z * S;
+function line(pts, color, w) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Z(p[1])) : ctx.moveTo(X(p[0]), Z(p[1]))); ctx.stroke(); }
+function arrow(x, z, dx, dz, color) { const l = Math.hypot(dx, dz) || 1, ux = dx / l * .38, uz = dz / l * .38; ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(x - ux * .5), Z(z - uz * .5)); ctx.lineTo(X(x + ux * .5), Z(z + uz * .5)); ctx.lineTo(X(x + ux * .5 - (ux + uz * .6) * .35), Z(z + uz * .5 - (uz - ux * .6) * .35)); ctx.stroke(); }
+function draw() {
+  try { R = compareFlows(T, { start, goal, slow: +$('#slow').value, triangles: $('#tris').checked }); } catch (e) { $('#t').innerHTML = `<tr><td>${e.message}</td></tr>`; return; }
+  ctx.fillStyle = '#111'; ctx.fillRect(0, 0, c.width, c.height);
+  for (let j = 0; j < T.nz; j++) for (let i = 0; i < T.nx; i++) { const lv = T.levelAt(i, j); if (lv == null) continue; const h = (lv + (T.rampAt(i, j) ? .5 : 0)); const g = 110 + h * 70; ctx.fillStyle = `rgb(${g},${g + 6},${g - 8})`; ctx.fillRect(i * S, j * S, S, S); }
+  const m = R.mesh; ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1;
+  for (const p of m.polys) { ctx.beginPath(); p.vs.forEach((v, k) => k ? ctx.lineTo(X(m.verts[v].x), Z(m.verts[v].z)) : ctx.moveTo(X(m.verts[v].x), Z(m.verts[v].z))); ctx.closePath(); ctx.stroke(); }
+  const mode = $('#arrows').value;
+  if (mode === 'tri' || mode === 'mid') for (const p of m.polys) {
+    const e = R.F.exitEdge[p.id]; if (e < 0) continue;
+    if (mode === 'mid') { const a = m.verts[p.vs[e]], b = m.verts[p.vs[(e + 1) % p.vs.length]]; arrow(p.cx, p.cz, (a.x + b.x) / 2 - p.cx, (a.z + b.z) / 2 - p.cz, '#3a3a3a'); }
+    else { const P = portalsAlong(m, R.F, [p.cx, p.cz], R.goal); const f = P && funnelPath(P); if (f && f.length > 1) arrow(p.cx, p.cz, f[1][0] - p.cx, f[1][1] - p.cz, '#3a3a3a'); }
+  }
+  if (mode === 'sq8' || mode === 'sq4') { const F = R[mode].field; for (let k = 0; k < F.dist.length; k++) { if (!Number.isFinite(F.dist[k]) || k === F.goal) continue; const i = k % F.nx, j = Math.floor(k / F.nx); let bn = -1, bd = F.dist[k]; for (const [di, dj] of F.NB) { const n = (i + di) + F.nx * (j + dj); if (i + di < 0 || j + dj < 0 || i + di >= F.nx || j + dj >= F.nz) continue; if (F.dist[n] < bd) { bd = F.dist[n]; bn = n; } } if (bn >= 0) arrow(i + .5, j + .5, (bn % F.nx) - i, Math.floor(bn / F.nx) - j, '#3a3a3a'); } }
+  line(R.sq4.path, '#b48ae0', 2); line(R.sq8.path, '#7fc6e0', 2.5); line(R.route.midpoint, '#ff8a8a', 1.5); line(R.route.shortcut, '#ffd36b', 3);
+  for (const [p, col] of [[R.start, '#fff'], [R.goal, '#ffd36b']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(p[0]), Z(p[1]), 6, 0, 7); ctx.fill(); }
+  const f = (v, d = 3) => v == null ? '—' : (+v).toFixed(d);
+  const rows = [['面级（漏斗 + 捷径）', R.poly.ratio, R.poly.shortcut.turns, R.poly.dirs, R.poly.errDeg], ['面级（原版出口边中点）', R.poly.midpoint.length / R.straight, R.poly.midpoint.turns, R.poly.midDirs, R.poly.midErrDeg], ['方格 8 邻接', R.sq8.ratio, R.sq8.stats.turns, R.sq8.dirs, R.sq8.errDeg], ['方格 4 邻接', R.sq4.ratio, R.sq4.stats.turns, R.sq4.dirs, R.sq4.errDeg]];
+  $('#t').innerHTML = '<tr><th style="text-align:left">方法</th><th>路径长 / 直线</th><th>拐弯（>5°）</th><th>方向分辨率</th><th>可见面方向误差°</th></tr>' + rows.map((r) => `<tr><td style="text-align:left">${r[0]}</td><td>${f(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${f(r[4], 1)}</td></tr>`).join('');
+  window.__flowCompare = { poly: R.poly.ratio, sq8: R.sq8.ratio, sq4: R.sq4.ratio, dirs: R.poly.dirs };
+}
+c.addEventListener('contextmenu', (e) => e.preventDefault());
+c.addEventListener('mousedown', (e) => { const r = c.getBoundingClientRect(), p = [Math.floor((e.clientX - r.left) / S), Math.floor((e.clientY - r.top) / S)]; if (T.levelAt(p[0], p[1]) == null) return; if (e.button === 2) goal = p; else start = p; draw(); });
+for (const id of ['#arrows', '#slow', '#tris']) $(id).addEventListener('input', () => { $('#slowv').textContent = $('#slow').value; draw(); });
+draw();
+</script>

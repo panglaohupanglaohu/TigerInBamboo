@@ -1,0 +1,277 @@
+{
+ "device": {
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+ },
+ "caps": {
+  "webgl2": true,
+  "scope": "current-browser-gpu-only",
+  "renderer": "WebKit WebGL",
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "declared": {
+   "vertex.lowp": {
+    "rangeMin": 127,
+    "rangeMax": 127,
+    "precision": 23
+   },
+   "vertex.mediump": {
+    "rangeMin": 127,
+    "rangeMax": 127,
+    "precision": 23
+   },
+   "vertex.highp": {
+    "rangeMin": 127,
+    "rangeMax": 127,
+    "precision": 23
+   },
+   "vertex.highInt": {
+    "rangeMin": 31,
+    "rangeMax": 30,
+    "precision": 0
+   },
+   "fragment.lowp": {
+    "rangeMin": 127,
+    "rangeMax": 127,
+    "precision": 23
+   },
+   "fragment.mediump": {
+    "rangeMin": 127,
+    "rangeMax": 127,
+    "precision": 23
+   },
+   "fragment.highp": {
+    "rangeMin": 127,
+    "rangeMax": 127,
+    "precision": 23
+   },
+   "fragment.highInt": {
+    "rangeMin": 31,
+    "rangeMax": 30,
+    "precision": 0
+   }
+  },
+  "measured": {
+   "mediumpBits": 23,
+   "highpBits": 23,
+   "halfValues": [
+    1,
+    -1,
+    1
+   ],
+   "halfRounding": "rtz",
+   "unorm8Value": 101,
+   "unorm8Rounding": "rte",
+   "filterDistinct": 257,
+   "filterBits": 8,
+   "filterSource": "RGBA32F",
+   "halfFilterValues": [
+    0,
+    1
+   ],
+   "halfFilterRounding": "rte"
+  },
+  "extensions": {
+   "EXT_color_buffer_float": true,
+   "EXT_color_buffer_half_float": true,
+   "OES_texture_float_linear": true,
+   "EXT_float_blend": true,
+   "OES_texture_half_float_linear": false
+  },
+  "errors": [],
+  "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "unmaskedVendor": "Google Inc. (Apple)",
+  "maxTextureSize": 16384
+ },
+ "predicted": {
+  "RGBA32F": {
+   "path": {
+    "store": "f32",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "由本机实测推出（RGBA32F）"
+   },
+   "predictedVsReference": {
+    "meanAbsError": 0.0006622580371259796,
+    "maxAbsError": 0.0062338369681042005
+   },
+   "gpuVsReference": {
+    "meanAbsError": 0.0006622618076334414,
+    "maxAbsError": 0.006233658154169874,
+    "nonFinite": 0
+   }
+  },
+  "RGBA16F": {
+   "path": {
+    "store": "f16-rte",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "由本机实测推出（RGBA16F）"
+   },
+   "predictedVsReference": {
+    "meanAbsError": 0.0007708022015094963,
+    "maxAbsError": 0.012599309652146395
+   },
+   "gpuVsReference": {
+    "meanAbsError": 0.0007748419116111176,
+    "maxAbsError": 0.012599309652146395,
+    "nonFinite": 0
+   }
+  },
+  "RGBA8": {
+   "path": {
+    "store": "u8-rte",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "由本机实测推出（RGBA8）"
+   },
+   "predictedVsReference": {
+    "meanAbsError": 0.005287123115871406,
+    "maxAbsError": 0.021439252215525673
+   },
+   "gpuVsReference": {
+    "meanAbsError": 0.005287123115871406,
+    "maxAbsError": 0.021439252215525673,
+    "nonFinite": 0
+   }
+  }
+ },
+ "matrix": {
+  "steps": 60,
+  "dt": 0.02,
+  "spin": 0.35,
+  "sizes": [
+   32
+  ],
+  "rows": [
+   {
+    "path": "fp32",
+    "size": 32,
+    "meanAbsError": 3.5289156607311886e-8,
+    "maxAbsError": 4.799111389397481e-7,
+    "meanBias": 7.416210355963078e-9,
+    "massDrift": -0.0034628664567384186,
+    "motionKept": 0.9999969618863929,
+    "nonFinite": 0
+   },
+   {
+    "path": "fp32-filter8",
+    "size": 32,
+    "meanAbsError": 0.0006622580371259796,
+    "maxAbsError": 0.0062338369681042005,
+    "meanBias": 0.000005249846899911934,
+    "massDrift": -0.00342281449658206,
+    "motionKept": 1.0002368047804842,
+    "nonFinite": 0
+   },
+   {
+    "path": "fp16-rte",
+    "size": 32,
+    "meanAbsError": 0.0007708022015094963,
+    "maxAbsError": 0.012599309652146395,
+    "meanBias": -0.00011341033442353696,
+    "massDrift": -0.004329373521574268,
+    "motionKept": 1.01349655546122,
+    "nonFinite": 0
+   },
+   {
+    "path": "fp16-rtz",
+    "size": 32,
+    "meanAbsError": 0.002561690670848521,
+    "maxAbsError": 0.017959274070311726,
+    "meanBias": -0.002561512793735023,
+    "massDrift": -0.023032778099600748,
+    "motionKept": 1.3629639152342465,
+    "nonFinite": 0
+   },
+   {
+    "path": "unorm8",
+    "size": 32,
+    "meanAbsError": 0.005287123115871406,
+    "maxAbsError": 0.021439252215525673,
+    "meanBias": 0.000444877852803292,
+    "massDrift": -0.00006407416814038853,
+    "motionKept": 0.13303836774329042,
+    "nonFinite": 0
+   },
+   {
+    "path": "unorm8-rtz",
+    "size": 32,
+    "meanAbsError": 0.07639335744131405,
+    "maxAbsError": 0.22626771463403722,
+    "meanBias": -0.07639335744131405,
+    "massDrift": -0.5871051092772926,
+    "motionKept": 14.731332445538015,
+    "nonFinite": 0
+   },
+   {
+    "path": "mediump",
+    "size": 32,
+    "meanAbsError": 0.002093851720481969,
+    "maxAbsError": 0.030177434652146395,
+    "meanBias": 0.0002548294893052627,
+    "massDrift": -0.0015160360410515273,
+    "motionKept": 1.0229575941671258,
+    "nonFinite": 0
+   }
+  ],
+  "paths": {
+   "reference": {
+    "store": "f64",
+    "arith": "f64",
+    "filterBits": null,
+    "note": "f64 参考"
+   },
+   "fp32": {
+    "store": "f32",
+    "arith": "highp",
+    "filterBits": null,
+    "note": "RGBA32F + highp + 精确权重"
+   },
+   "fp32-filter8": {
+    "store": "f32",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "RGBA32F + 8 位子纹素权重（典型硬件过滤单元）"
+   },
+   "fp16-rte": {
+    "store": "f16-rte",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "RGBA16F 就近偶数（桌面 / 主流移动）"
+   },
+   "fp16-rtz": {
+    "store": "f16-rtz",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "RGBA16F 向零截断（部分移动 GPU 的半精度转换）"
+   },
+   "unorm8": {
+    "store": "u8-rte",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "RGBA8 就近（无浮点目标时的退路）"
+   },
+   "unorm8-rtz": {
+    "store": "u8-rtz",
+    "arith": "highp",
+    "filterBits": 8,
+    "note": "RGBA8 截断"
+   },
+   "mediump": {
+    "store": "f16-rte",
+    "arith": "mediump",
+    "filterBits": 8,
+    "note": "RGBA16F + mediump 着色器（移动端真半精度运算）"
+   }
+  },
+  "scope": "cpu-exact-emulation of per-op GPU precision paths; not measured on other GPUs"
+ },
+ "scope": "本机实测能力 + CPU 精确仿真；跨设备矩阵需在其他设备打开 float-precision.html 收集 JSON",
+ "backend": "angle-metal",
+ "chromeArgs": [
+  "--use-gl=angle",
+  "--use-angle=metal",
+  "--enable-gpu",
+  "--ignore-gpu-blocklist"
+ ]
+}

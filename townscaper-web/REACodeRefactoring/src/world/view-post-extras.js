@@ -68,7 +68,7 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
   const size = new THREE.Vector2();
 
   /* ---- 风场纹理 → 旗子（src/wind.js） ---- */
-  const windU = { uWindField: { value: null }, uWindGrid: { value: new THREE.Vector4(0, 0, 1, view.levelHeight) }, uWindDims: { value: new THREE.Vector3(2, 2, 2) }, uWindTexOn: { value: 0 } };
+  const windU = { uWindField: { value: null }, uWindGrid: { value: new THREE.Vector4(0, 0, 1, view.levelHeight) }, uWindDims: { value: new THREE.Vector3(2, 2, 2) }, uWindTexOn: { value: 0 }, uWindNormal: { value: 1 } };
   const flagMat = view.decor?.flagMat;
   if (flagMat) {
     const prev = flagMat.onBeforeCompile, prevKey = flagMat.customProgramCacheKey;
@@ -76,7 +76,7 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
       prev?.call(flagMat, sh, rr);
       Object.assign(sh.uniforms, windU);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\n' + windFieldGLSL + '\nuniform float uWindTexOn;')
+        .replace('#include <common>', '#include <common>\n' + windFieldGLSL + '\nuniform float uWindTexOn;\nuniform float uWindNormal;')
         .replace('#include <project_vertex>', `
           if (uWindTexOn > .5) {
             // 926903893866541057 "wind vectors ... used by all kinds of systems, including shaders"：
@@ -97,6 +97,25 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
             t2.y -= (1. - min(1., gust)) * .045 * u2 * u2;               // 风弱：下垂
             t2.z += sin(u2 * 9. - uTime * 9. * gust) * .01 * u2 * gust;   // 风强：抖得快
             transformed = vec3(t2.x * c2 + t2.z * s2, t2.y, -t2.x * s2 + t2.z * c2);
+            // 第 60 批：法线随弯曲转（旗面 = 局部 xy 平面，原法线 +z）。转前坐标系里沿 x 的切线
+            //   T = (1, ·, dz/dx − x·da/dx)：dz/dx 含 decor 原波（7 / 7.5 / .016，按同式重算）与本段风抖波，
+            //   da/dx 是转向角沿旗长的变化（bendA·.6/.13）；N = (−T.z, 0, 1) 再绕 y 转 a2，与位置同一个旋转。
+            {
+              float kx = 1. / .13;
+              vec3 org0 = (instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
+              float phB = u2 * 7. - uTime * 7.5 + org0.x * 3., phW = u2 * 9. - uTime * 9. * gust;
+              float dzdx = (cos(phB) * 7. * u2 + sin(phB)) * .016 * kx + (cos(phW) * 9. * u2 + sin(phW)) * .01 * gust * kx
+                         - t2.x * bendA * .6 * kx * uWindNormal;
+              vec3 nl = normalize(vec3(-dzdx * uWindNormal, 0., 1.));
+              nl = vec3(nl.x * c2 + nl.z * s2, nl.y, -nl.x * s2 + nl.z * c2);
+              #ifndef FLAT_SHADED
+              vec3 tnw = normalMatrix * (mat3(instanceMatrix) * nl);
+              #ifdef FLIP_SIDED
+              tnw = -tnw;
+              #endif
+              vNormal = normalize(tnw);
+              #endif
+            }
           }
           #include <project_vertex>`);
     };
@@ -283,7 +302,7 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
     switch (name) {
       case 'outline': case 'outlinepaint': ensureOutline(); if(name==='outlinepaint'&&!on){paintedMap?.dispose();paintedMap=null;} break;
       case 'smear': if (on) ensureSmear(); break;
-      case 'clouddeck': deck ??= new CloudDeckLayer(view); deck.setEnabled(on); if (!on) view.cloudShadow.update(); break;
+      case 'clouddeck': deck ??= new CloudDeckLayer(view); deck.setEnabled(on); if (on) deck.update(); else view.cloudShadow.update(); view.changed?.(); break;   // 第 59 批：开启当场喂一轮影子团块/uniform，不等下一帧（软光栅下一帧可达 ~0.7s）
       case 'penumbra3d': pen ??= new PenumbraTerrain(view); pen.setEnabled(on); stats.penumbra3d = pen.stats; break;
       case 'softnormals': syncSoft(); break;
       case 'windflag': flagMat && (flagMat.needsUpdate = true); syncWind(); break;

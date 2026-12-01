@@ -502,3 +502,32 @@ export class Birds {
     for (const m of [this.sit, this.sitOutline, this.fly, this.sitRef, this.flyRef]) m.material.dispose();
   }
 }
+
+/**
+ * 第 58 批 c2 补：没有烘好的城镇网格时（能力管线 / 实验页 / node 测试），按 World 的屋顶格造一份
+ * 最小屋顶几何喂给 findRoofPerches：四边形格 = 两坡顶（屋脊从 0-1 边中点到 2-3 边中点，各向格心收 15%），
+ * 其他格 = 尖顶（格心一点）。只读 World.top / topIsBuilt，不改 World。
+ */
+export function ridgeGeometryFromWorld(world, { levelHeight = 0.5, rise = 0.6 } = {}) {
+  const pos = [];
+  const tri = (a, b, c) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  for (const c of world.grid.cells) {
+    const t = world.top(c);
+    if (t < 2 || (world.topIsBuilt && !world.topIsBuilt(c))) continue;
+    const y0 = t * levelHeight, y1 = y0 + rise * levelHeight;
+    const P = c.pts.map((p) => [p.x, y0, p.z]);
+    const cx = c.cx ?? P.reduce((s, p) => s + p[0], 0) / P.length, cz = c.cz ?? P.reduce((s, p) => s + p[2], 0) / P.length;
+    if (P.length === 4) {
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2];
+      const r = (m) => [m[0] + (cx - m[0]) * 0.15, y1, m[1] + (cz - m[1]) * 0.15];
+      const r0 = r(mid(P[0], P[1])), r1 = r(mid(P[2], P[3]));
+      tri(P[0], P[1], r0); tri(P[1], P[2], r1); tri(P[1], r1, r0); tri(P[2], P[3], r1); tri(P[3], P[0], r0); tri(P[3], r0, r1);
+    } else {
+      const apex = [cx, y1, cz];
+      for (let i = 0; i < P.length; i++) tri(P[i], P[(i + 1) % P.length], apex);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return g;
+}

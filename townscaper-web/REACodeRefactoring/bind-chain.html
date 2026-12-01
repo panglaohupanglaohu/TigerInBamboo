@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>节点链绑定 · 实验页</title><link rel="icon" href="data:,"><style>
+body{margin:24px;background:#eef3f6;color:#20323c;font:15px/1.6 system-ui,"PingFang SC"}
+h1{font-size:20px;margin:0 0 6px}p.lead{margin:0 0 14px;color:#3c5760;max-width:1080px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(32,50,60,.12)}
+figure{margin:0}figcaption{font-size:13px;color:#4a656e;margin-top:6px}
+canvas{display:block;border-radius:8px;max-width:100%}
+label{font:inherit;margin-right:16px;white-space:nowrap}input[type=range]{vertical-align:middle;width:180px}
+#stats{font-size:13px;color:#3c5760;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#stats b{color:#123}code{background:#e8eef2;padding:1px 5px;border-radius:4px}
+a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 8px;border-bottom:1px solid #e3eaee;text-align:right}
+button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid #9bb;background:#fff;cursor:pointer}
+</style>
+<h1>节点链绑定：Select → LerpTowards → Compose → Event</h1>
+<p class="lead">对照片子 1724449858369568780：一个 bool 被写，<code>FloatSelect</code>（OnFalse 226.9 / OnTrue −33.8）同帧换值，<code>FloatLerpTowards</code> 以 20/s 定速逼近，<code>Vector2Compose</code>（In0 = −5）拼坐标，<code>Vector2Event</code> 只在值变了才写 RectTransform。<code>src/core/bind-chain.js</code> 重构自 REACode <code>bindchain.js</code>；与 <code>node-graph-runtime.js</code>（<a href="node-graph.html" target="_top">节点图页</a>）逐帧交叉一致。 <a href="pipeline.html" target="_top">管线</a></p>
+<div>
+  <button id="tg">Toggle（写 bool）</button>
+  <label>播放速度 <input id="rate" type="range" min="1" max="20" step="1" value="6"><span id="rateOut"></span>×</label>
+  <label>模拟帧率 <select id="fps"><option>24</option><option>30</option><option selected>60</option><option>144</option></select></label>
+</div>
+<div id="stats"></div>
+<div class="row">
+  <figure class="card" style="max-width:444px"><canvas id="cv" width="420" height="620"></canvas>
+    <figcaption>左：定速链（片子口径，到位 13.035s 与帧率无关）；右：指数 lerp(a,b,k·dt) 对照（永远差一点、到位时间随帧率漂）。虚线是 f020 那一帧 Lerp=210.8688 的位置</figcaption></figure>
+  <div class="card" style="max-width:360px">
+    <b>派生量</b><table id="der"></table>
+    <b style="display:block;margin-top:10px">各帧率到位时间</b><table id="fpsTab"></table>
+    <p style="font-size:13px;color:#4a656e">第 58 批起 node-graph-runtime 的默认 OnFalse 已更正为原模块与片子的 +226.9，两边缺省一致。</p>
+  </div>
+</div>
+<script type="module">
+import { MEASURED, DERIVED, buildChain, buildExponential, settleTimeAt, lerpValueAt, screenY, crossCheckRuntime } from './src/core/bind-chain.js';
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let on = false, chain = buildChain(), expo = buildExponential(), acc = 0, last = performance.now(), simT = 0, toggledAt = 0;
+$('tg').onclick = () => { on = !on; chain.toggle(on); expo.toggle(on); toggledAt = simT; };
+const cc = crossCheckRuntime();
+$('der').innerHTML = [['行程 span', DERIVED.span.toFixed(1)], ['全程耗时', DERIVED.travel.toFixed(3) + ' s'], ['f020 已走', DERIVED.elapsed.toFixed(4) + ' s'], ['推出 toggle 时刻', DERIVED.toggleAt.toFixed(4) + ' s'], ['lerpValueAt(已走)', lerpValueAt(DERIVED.elapsed).toFixed(4)], ['画布缩放', DERIVED.canvasScale.toFixed(4)], ['与 runtime 逐帧最大差', cc.maxDiff]].map(([a, b]) => '<tr><th style="text-align:left">' + a + '</th><td>' + b + '</td></tr>').join('');
+$('fpsTab').innerHTML = '<tr><th>fps</th><th>定速</th><th>指数(±0.5)</th></tr>' + [15, 30, 60, 144].map((f) => '<tr><td>' + f + '</td><td>' + settleTimeAt(f).toFixed(3) + ' s</td><td>' + buildExponential().settleTime(f).toFixed(3) + ' s</td></tr>').join('');
+const plate = (x, y, col, label) => { ctx.fillStyle = col; ctx.fillRect(x - 60, y - 22, 120, 44); ctx.fillStyle = '#fff'; ctx.font = '14px system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, x, y + 5); };
+function frame(now) {
+  const rate = +$('rate').value, fps = +$('fps').value; $('rateOut').textContent = rate;
+  acc += Math.min(0.25, (now - last) / 1000) * rate; last = now;
+  const dt = 1 / fps;
+  while (acc >= dt) { chain.tick(dt); expo.tick(dt); acc -= dt; simT += dt; }
+  ctx.fillStyle = '#26323a'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(255,255,255,.2)'; for (const y of [MEASURED.screenTopCy, MEASURED.screenBotCy]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,200,80,.6)'; const fy = screenY(MEASURED.lerpOutputAtFrame); ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(cv.width, fy); ctx.stroke(); ctx.setLineDash([]);
+  plate(110, screenY(chain.lerp.out), '#3f8fb0', 'Moving ' + chain.lerp.out.toFixed(1));
+  plate(310, screenY(expo.value), '#8a6fb0', '指数 ' + expo.value.toFixed(1));
+  $('stats').innerHTML = 'bool=<b>' + on + '</b> · toggle 后 ' + (simT - toggledAt).toFixed(2) + ' s · Lerp 步数 <b>' + chain.lerpSteps + '</b> · Event 发出 <b>' + chain.event.fires + '</b> 次 · Compose 重算 ' + chain.compose.evals + ' 次 · ' + (chain.settled ? '已到位（静止不再发 Event）' : '移动中') + ' · 位置 (' + chain.pos.map((v) => v.toFixed(2)).join(', ') + ')';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>

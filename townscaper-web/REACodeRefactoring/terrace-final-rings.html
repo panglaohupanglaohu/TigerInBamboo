@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>台阶完整环追踪 · 最终倒角一致性 · REACode 重构版</title>
+<style>:root{color-scheme:light}body{margin:0;background:#eef3f1;color:#203b42;font:14px/1.5 system-ui}header{padding:10px 16px}main{padding:0 16px 16px}canvas{width:min(100%,720px);height:auto;display:block;background:#5d8fa0;border-radius:8px}label{margin-right:12px}#status{font-variant-numeric:tabular-nums}a{color:#147b88}small{display:block;color:#5a6e72}</style>
+<header><nav><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <a href="island-stages-c09.html">岛屿分阶段</a></nav>
+<b>1669315384619540487 / src/islandpasses.js 缺口：每层台阶闭合环整条放到最终倒角网格上——3D 首尾相接，每条环边逐条核对是网格里真画出来的水平边</b>
+<div><label>网格 <select id="grid"><option value="quad">四边形 r12</option><option value="mixed">混合 r16</option></select></label>
+<label>平滑 <select id="mode"><option value="hierarchical">层级</option><option value="dumb">简单</option><option value="none">无</option></select></label>
+<label><input id="soft" type="checkbox"> soft tops（角高改坡 → 环断开）</label><label>种子 <input id="seed" type="number" value="7" style="width:4em"></label></div>
+<div id="status" role="status">计算中…</div>
+<small>俯视：每条环按层着色（高层更亮），实线 = 已核对命中网格的环边；虚线灰 = hollow（该层本格非岩石：洞穴 / 拱，网格那层本来就没有墙沿）；橙 = soft 断开；红粗线 = 缺失（应为 0）。</small></header>
+<main><canvas id="c" width="720" height="720"></canvas></main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import { World } from './src/core/world.js';
+import { buildQuadGrid, buildMixedGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { generateTerrain } from './src/terrain/generate.js';
+import { buildTerrain } from './src/terrain/terrainmesh.js';
+import { shapeTerrain } from './src/terrain/shape.js';
+import { MeshWriter } from './src/core/meshwriter.js';
+import { softCorners } from './src/terrain/soft-tops.js';
+import { finalRings, meshEdgeIndex, auditFinalRings } from './src/core/terrace-final-rings.js';
+const $ = (s) => document.querySelector(s), qs = new URLSearchParams(location.search), L = 0.5;
+for (const k of ['grid', 'mode', 'seed']) if (qs.has(k)) $('#' + k).value = qs.get(k);
+if (qs.get('soft') === '1') $('#soft').checked = true;
+function run() {
+  const t0 = performance.now(), kind = $('#grid').value, soft = $('#soft').checked;
+  const grid = kind === 'quad' ? buildQuadGrid({ radius: 12, hexSize: 1 }) : buildMixedGrid({ radius: 16, hexSize: 0.62 });
+  const w = new World(decorateCells(grid)); generateTerrain(w, { seed: +$('#seed').value || 7, softSlopes: true });
+  const shape = shapeTerrain(w, { mode: $('#mode').value });
+  w.softTops = soft; w.terrainCollide = true; buildTerrain(new MeshWriter(), w, { L, shape });
+  const fr = finalRings(w, { at: (p, s) => shape.at(p, s), L, soft: soft ? softCorners(w, { L }) : null });
+  const audit = auditFinalRings(fr, meshEdgeIndex(w.terrainSurface));
+  const miss = new Set(audit.missing.map((m) => `${m.level}:${m.cell}:${m.edge}`));
+  const cv = $('#c'), g = cv.getContext('2d'), xs = w.cells.flatMap((c) => c.pts.map((p) => p.x)), zs = w.cells.flatMap((c) => c.pts.map((p) => p.z));
+  const x0 = Math.min(...xs), z0 = Math.min(...zs), s = (cv.width - 20) / Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0), P = (v) => [10 + (v[0] - x0) * s, 10 + (v[2] - z0) * s];
+  g.setLineDash([]); g.fillStyle = '#5d8fa0'; g.fillRect(0, 0, cv.width, cv.height);
+  const maxK = fr.levels.length || 1;
+  for (const lv of fr.levels) for (const r of lv.rings) for (const e of r.edges) {
+    const [ax, ay] = P(e.a), [bx, by] = P(e.b), bad = miss.has(`${r.level}:${e.s.cell}:${e.s.edge}`), t = r.level / maxK;
+    g.setLineDash(e.hollow ? [4, 3] : []); g.lineWidth = bad ? 4 : 1.6;
+    g.strokeStyle = bad ? '#e0231b' : e.soft ? '#f08a24' : e.hollow ? '#b9c3c6' : `hsl(${95 - 60 * t},${45 + 20 * t}%,${30 + 45 * t}%)`;
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+  }
+  const state = { grid: kind, mode: $('#mode').value, soft, rings: fr.rings, closed: fr.closed, closed3: fr.closed3, softBreaks: fr.softBreaks, segments: fr.segments, checked: audit.checked, matched: audit.matched, hollow: audit.hollow, missing: audit.missing.length, ms: Math.round(performance.now() - t0) };
+  $('#status').textContent = `${state.rings} 条环（xz 闭合 ${state.closed} · 3D 首尾相接 ${state.closed3}）· ${state.segments} 条环边 · 核对 ${state.checked} 条命中 ${state.matched} · hollow ${state.hollow} · soft 断开 ${state.softBreaks} · 缺失 ${state.missing} · ${state.ms} ms`;
+  window.terraceFinalRings = { state, fr, audit };
+}
+for (const id of ['grid', 'mode', 'soft', 'seed']) $('#' + id).onchange = run;
+run();
+</script></html>

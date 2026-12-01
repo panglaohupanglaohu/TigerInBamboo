@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>共享时钟 job · 实验页</title><link rel="icon" href="data:,"><style>
+body{margin:24px;background:#eef3f6;color:#20323c;font:15px/1.6 system-ui,"PingFang SC"}
+h1{font-size:20px;margin:0 0 6px}p.lead{margin:0 0 14px;color:#3c5760;max-width:1080px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(32,50,60,.12)}
+figure{margin:0}figcaption{font-size:13px;color:#4a656e;margin-top:6px}
+canvas{display:block;border-radius:8px;max-width:100%}
+label{font:inherit;margin-right:16px;white-space:nowrap}input[type=range]{vertical-align:middle;width:180px}
+#stats{font-size:13px;color:#3c5760;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#stats b{color:#123}code{background:#e8eef2;padding:1px 5px;border-radius:4px}
+a{color:#276e86}table{border-collapse:collapse;font-size:13px}td,th{padding:2px 8px;border-bottom:1px solid #e3eaee;text-align:right}
+button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid #9bb;background:#fff;cursor:pointer}
+</style>
+<h1>共享时钟：job 按时间而不是按帧推进</h1>
+<p class="lead">对照片子 1670064751181791233：主线程每帧把 Time.time 写进一块 <code>static NativeArray</code>，job 自己读时钟决定这一帧细分几步——线框（#aeb573）的生长速度不随帧率变。<code>src/core/job-clock.js</code> 重构自 REACode <code>jobclock.js</code>；地形管线里的 job 调度见 <code>pipeline-job-c08.js</code>（<a href="job-c08.html" target="_top">job-c08 页</a>）。 <a href="pipeline.html" target="_top">管线</a></p>
+<div>
+  <label>每秒步数 <input id="sps" type="range" min="0.5" max="20" step="0.1" value="2.2"><span id="spsOut"></span></label>
+  <label>右图模拟帧率 <select id="fps"><option>15</option><option selected>30</option><option>60</option><option>120</option></select></label>
+  <label><input id="shared" type="checkbox"> SharedArrayBuffer（跨线程可读）</label>
+  <button id="reset">重来</button>
+</div>
+<div id="stats"></div>
+<div class="row">
+  <figure class="card"><canvas id="a" width="320" height="320"></canvas><figcaption>时钟驱动（Pace 读 ClockCell）</figcaption></figure>
+  <figure class="card"><canvas id="b" width="320" height="320"></canvas><figcaption>帧驱动对照（每帧固定 1 步，节流到所选帧率）</figcaption></figure>
+  <div class="card" style="max-width:300px"><b>10 秒模拟：步数 vs 帧率</b><table id="sim"></table>
+  <p style="font-size:13px;color:#4a656e">2.2 步/秒是拟合值：原模块推导过仅凭覆盖率无法唯一反推（纯重心细分会得到 k≈243）。</p></div>
+</div>
+<script type="module">
+import { MEASURED, ClockCell, Pace, Refiner, drawWire, simulate } from './src/core/job-clock.js';
+const $ = (id) => document.getElementById(id);
+const poly = [[20, 300], [300, 300], [300, 20], [20, 20]];
+let cell, pace, ra, rb, t0, lastB = 0;
+function reset() {
+  cell = new ClockCell({ shared: $('shared').checked });
+  t0 = performance.now() / 1000; cell.write(0);
+  pace = new Pace(cell, { stepPerSec: +$('sps').value });
+  ra = new Refiner(poly); rb = new Refiner(poly); lastB = 0;
+}
+$('reset').onclick = reset; $('shared').onchange = reset;
+$('sps').oninput = () => { pace.stepPerSec = +$('sps').value; renderSim(); };
+function renderSim() {
+  const sps = +$('sps').value;
+  $('sim').innerHTML = '<tr><th>fps</th><th>时钟驱动</th><th>帧驱动</th></tr>' + [15, 30, 60, 120, 144].map((f) => { const r = simulate(Array.from({ length: f * 10 + 1 }, (_, i) => i / f), { stepPerSec: sps }); return '<tr><td>' + f + '</td><td>' + r.clocked + '</td><td>' + r.framed + '</td></tr>'; }).join('');
+}
+const paint = (id, r) => { const g = $(id).getContext('2d'); g.fillStyle = 'rgb(' + MEASURED.bg.join(',') + ')'; g.fillRect(0, 0, 320, 320); drawWire(g, r); };
+function frame() {
+  const now = performance.now() / 1000 - t0;
+  cell.write(now);
+  const n = pace.advance();
+  for (let i = 0; i < n; i++) { ra.splitOnce(); cell.bumpStep(); }
+  const fps = +$('fps').value;
+  if (now - lastB >= 1 / fps) { rb.splitOnce(); lastB = now; }
+  paint('a', ra); paint('b', rb);
+  $('spsOut').textContent = (+$('sps').value).toFixed(1);
+  $('stats').innerHTML = '时钟 <b>' + now.toFixed(2) + ' s</b> · 时钟驱动 <b>' + cell.steps() + '</b> 步（期望 ' + Math.floor(now * pace.stepPerSec) + '）· 帧驱动 <b>' + rb.step + '</b> 步 · 边数 ' + ra.edges().length + ' / ' + rb.edges().length + ' · 跨线程 ' + (cell.crossThread ? '是' : '否（同线程退化）') + ' · generation ' + cell.generation();
+  requestAnimationFrame(frame);
+}
+reset(); renderSim(); requestAnimationFrame(frame);
+</script>

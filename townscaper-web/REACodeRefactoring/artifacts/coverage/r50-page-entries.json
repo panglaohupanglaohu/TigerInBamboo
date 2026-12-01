@@ -77,6 +77,21 @@
     "cvRaw": 0.2956,
     "cvFit": 0.1987,
     "cvEq": 0.0369,
-    "svgs": 8
+    "svgs": 8,
+    "emblem": {
+      "svgs": 2,
+      "leaves": 36,
+      "closed": [
+        "放射三角",
+        "内芯"
+      ],
+      "open": [
+        "皇冠",
+        "六边底片",
+        "月桂"
+      ],
+      "order": 1,
+      "mono": true
+    }
   }
 }

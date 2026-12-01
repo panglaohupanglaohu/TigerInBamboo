@@ -13,9 +13,26 @@ import { arch, overhang, seastack, tunnel, ledge } from './terrain.js';
 import { lighthouse, assembly } from './build.js';
 import { LAYER_CAPS } from './layers-meta.js';
 import { pickSpread } from './ops.js';
+import { CAPS as R57_COMBAT } from './r57-combat.js';
+import { CAPS as R57_WATER } from './r57-water.js';
+import { CAPS as R57_BUILD } from './r57-build.js';
+import { CAPS as R57_LINES } from './r57-lines.js';
+import { CAPS as R57_GRID } from './r57-grid.js';
+import { CAPS as R57_PARTIAL } from './r57-partial.js';
+import { CAPS as R58_C1 } from './r58-c1.js';
+import { CAPS as R58_C2 } from './r58-c2.js';
+import { CAPS as R58_C3 } from './r58-c3.js';
+import { CAPS as R58_APPROXA } from './r58-approxa.js';
+import { CAPS as R58_APPROXB } from './r58-approxb.js';
+import { CAPS as R58_NAV } from './r58-nav.js';
+import { CAPS as R58_TERRA } from './r58-terra.js';
+import { CAPS as R61 } from './r61.js';
+import { CAPS as R62 } from './r62.js';
 
 export const REGISTRY_VERSION = 1;
-export const CAPABILITIES = [arch, overhang, seastack, tunnel, ledge, lighthouse, assembly, ...LAYER_CAPS];
+export const CAPABILITIES = [arch, overhang, seastack, tunnel, ledge, lighthouse, assembly, ...LAYER_CAPS,
+  ...R57_COMBAT, ...R57_WATER, ...R57_BUILD, ...R57_LINES, ...R57_GRID, ...R57_PARTIAL,
+  ...R58_C1, ...R58_C2, ...R58_C3, ...R58_APPROXA, ...R58_APPROXB, ...R58_NAV, ...R58_TERRA, ...R61, ...R62];
 const byId = new Map(CAPABILITIES.map((c) => [c.meta.id, c]));
 export const getCapability = (id) => byId.get(id);
 

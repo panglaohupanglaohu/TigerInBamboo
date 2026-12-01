@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<title>原创骨骼关键帧动作 · REACode重构版</title>
+<style>
+  html,body{margin:0;height:100%;background:#e9eef0;color:#20272b;font:13px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif;overflow:hidden}
+  header{padding:10px 16px 4px}h1{margin:0 0 3px;font-size:14.5px}header p{margin:0;color:#5f6f75;font-size:12px;max-width:150ch}
+  #view{position:fixed;left:12px;top:92px;right:300px;bottom:70px;border-radius:9px;border:1px solid #d9e0df;background:#f6f2ea}
+  #panel{position:fixed;right:12px;top:92px;width:276px;bottom:8px;background:#fff;border:1px solid #d9e0df;border-radius:9px;padding:9px 11px;overflow:auto}
+  #panel h2{margin:4px 0;font-size:11px;color:#5f6f75}
+  #clips button{margin:2px;padding:2px 7px;border:1px solid #c9d3d2;border-radius:6px;background:#f8faf9;cursor:pointer;font-size:12px}
+  #clips button.on{background:#9c4720;color:#fff;border-color:#9c4720}
+  .row{display:flex;justify-content:space-between;font-size:11.5px;color:#5f6f75;font-variant-numeric:tabular-nums}.row b{color:#20272b}
+  #timeline{position:fixed;left:12px;right:300px;bottom:8px;height:56px}
+  #timeline canvas{width:100%;height:100%;border-radius:9px;border:1px solid #d9e0df;background:#fff}
+  a{color:#1d6a7a}
+</style>
+</head>
+<body>
+<header>
+  <h1>原创骨骼关键帧动作 —— 14 个片段，四肢 + 武器，零打滑步态，上下身分层 + 交叉淡化</h1>
+  <p>原作的手做骨骼动画只在游戏和帖子视频里，这里按帖子讲的思路自己设计关键帧（<b>不复制原作资产</b>）：
+  <code>src/core/anim-clips.js</code> 存数据，<code>keyframe-rig.js</code> 做采样 / 正向运动学，主战斗 <code>battle-g3</code> 默认开（<code>?animRig=0</code> 关）。
+  <a href="pipeline.html" target="_top">管线</a> · <a href="index.html?scene=badnorth" target="_top">真实战斗</a></p>
+</header>
+<div id="view"></div>
+<div id="timeline"><canvas id="tl" width="1200" height="112"></canvas></div>
+<div id="panel">
+  <h2>片段</h2><div id="clips"></div>
+  <h2>武器</h2><div id="weapons"></div>
+  <h2>状态</h2>
+  <div class="row">关键帧<b id="key">-</b></div>
+  <div class="row">k<b id="k">-</b></div>
+  <div class="row">循环 / 时长<b id="dur">-</b></div>
+  <div class="row">步态<b>零打滑（tests/r62-keyframe-rig）</b></div>
+  <h2>通道</h2><div id="chs"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { ANIM_CLIPS, CHANNELS, sampleAnim } from './src/core/keyframe-rig.js';
+import { RigFigure } from './src/badnorth/rig-figure.js';
+
+const params = new URLSearchParams(location.search);
+const names = Object.keys(ANIM_CLIPS);
+let clip = params.get('clip') && ANIM_CLIPS[params.get('clip')] ? params.get('clip') : 'slash';
+let weapon = params.get('weapon') || 'sword';
+const fixedK = params.has('k') ? +params.get('k') : null;
+
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.shadowMap.enabled = true;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#f6f2ea');
+const cam = new THREE.PerspectiveCamera(30, 1, .01, 20);
+cam.position.set(.55, .32, .62); cam.lookAt(0, .09, 0);
+scene.add(new THREE.HemisphereLight('#fff7ea', '#8a8f7a', 1.6));
+const sun = new THREE.DirectionalLight('#ffffff', 1.8); sun.position.set(1, 2, .6); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -.4, right: .4, top: .4, bottom: -.4 }); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(.5, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#cfc6a8', roughness: 1 }));
+ground.receiveShadow = true; scene.add(ground);
+// 地面刻度：行走打滑肉眼可见
+for (let i = -5; i <= 5; i++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(.5, .004).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#b4ab8d' })); t.position.set(0, .0005, i * .04); scene.add(t); }
+
+let fig = null;
+const build = () => { if (fig) { scene.remove(fig.group); fig.dispose(); } fig = new RigFigure({ weapon }); scene.add(fig.group); };
+build();
+
+const mkButtons = (el, list, cur, on) => {
+  el.innerHTML = '';
+  for (const n of list) { const b = document.createElement('button'); b.textContent = n; b.className = n === cur ? 'on' : ''; b.onclick = () => on(n); el.appendChild(b); }
+};
+const refreshUI = () => {
+  mkButtons(document.getElementById('clips'), names, clip, (n) => { clip = n; T = 0; refreshUI(); });
+  mkButtons(document.getElementById('weapons'), ['sword', 'axe', 'bow', 'none'], weapon, (n) => { weapon = n; build(); refreshUI(); });
+};
+refreshUI();
+
+const durOf = (n) => { const c = ANIM_CLIPS[n]; return c.loop ? (c.period ?? .8) : (c.duration ?? .5); };
+const stats = { frames: 0, clip, finite: true, parts: 0 };
+window.animRigLab = stats;
+let T = 0, last = performance.now();
+const tl = document.getElementById('tl'), g = tl.getContext('2d');
+
+function drawTimeline(k) {
+  const W = tl.width, H = tl.height; g.clearRect(0, 0, W, H);
+  const keys = ANIM_CLIPS[clip].keys, pad = 48;
+  g.strokeStyle = '#d9e0df'; g.beginPath(); g.moveTo(pad, H / 2); g.lineTo(W - pad, H / 2); g.stroke();
+  g.font = '20px system-ui'; g.textAlign = 'center';
+  for (const key of keys) {
+    const x = pad + key.k * (W - 2 * pad);
+    g.fillStyle = '#9c4720'; g.beginPath(); g.arc(x, H / 2, 7, 0, Math.PI * 2); g.fill();
+    if (key.name) { g.fillStyle = '#20272b'; g.fillText(key.name, x, H / 2 - 16); }
+  }
+  const x = pad + k * (W - 2 * pad); g.strokeStyle = '#1d6a7a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, H - 8); g.stroke(); g.lineWidth = 1;
+}
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  const c = ANIM_CLIPS[clip], dur = durOf(clip);
+  const k = fixedK ?? (c.loop ? (T / dur) % 1 : Math.min(1, (T % (dur + .6)) / dur));
+  const ch = sampleAnim(clip, k);
+  const M = fig.pose(ch, { base: new THREE.Matrix4() });
+  stats.frames++; stats.clip = clip; stats.k = k; stats.key = ch.key;
+  stats.finite = stats.finite && Object.values(M).every((a) => !a || a.every(Number.isFinite));
+  stats.parts = Object.values(fig.parts).filter((p) => p.visible).length;
+  document.getElementById('key').textContent = ch.key; document.getElementById('k').textContent = k.toFixed(2);
+  document.getElementById('dur').textContent = `${c.loop ? '循环' : '单次'} · ${dur.toFixed(2)} s`;
+  document.getElementById('chs').innerHTML = CHANNELS.map((n) => `<div class="row">${n}<b>${ch[n].toFixed(3)}</b></div>`).join('');
+  drawTimeline(k);
+  const w = host.clientWidth, h = host.clientHeight;
+  if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

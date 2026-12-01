@@ -153,3 +153,18 @@ assert.deepEqual(GP.insetPolygon([[0, 0], [0, 1], [1, 1], [1, 0]], [0.1, 0.1, 0.
 assert.deepEqual([...parseC07('?c07=townskin,splash,nope')], ['townskin', 'splash']);
 assert.equal(parseC07('').size, 0); assert.equal(C07_KEYS.length, 8);   // r194 修历史遗留：sungizmo 早在 C07_KEYS 里，这里是旧计数
 console.log('c07-look ok', { slots: skinA.colors.length, vertices: rec.vertices });
+
+// 第 61 批：buildSkinMips({filter}) opt-in 走 light/mip-chain.js（REACode mipcustom）：缺省逐位不变；
+// 棋盘 0/255 色格在 sRGB box 下 1 级 = 128（发灰），线性空间平均 ≈ 188（人眼亮度一半）。
+{
+  const at = TS.buildSkinAtlas([{ r: .5, g: .5, b: .5 }]);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = (y * 128 + x) * 4, v = (x + y) & 1 ? 255 : 0; at[o] = at[o + 1] = at[o + 2] = v; }
+  const box = TS.buildSkinMips(at), same = TS.buildSkinMips(at, { filter: null }), lin = TS.buildSkinMips(at, { filter: 'linear' });
+  assert.deepEqual(same, box, '缺省 filter=null 与旧调用逐位一致');
+  assert.equal(box[0], 128, 'sRGB box：棋盘平均 128');
+  assert.ok(Math.abs(lin[0] - 188) <= 1, `线性空间：棋盘平均 ≈188（实际 ${lin[0]}）`);
+  assert.equal(lin[3], box[3], 'alpha 仍 box');
+  assert.throws(() => TS.buildSkinMips(at, { filter: 'nope' }), RangeError);
+  const k = TS.buildSkinMips(at, { filter: 'kaiser' }); assert.ok(k[0] > 150, 'kaiser 也在线性空间');
+  console.log('PASS town-skin 色格 mip 可选线性/Kaiser/锐化（mip-chain 接入）', { box: box[0], linear: lin[0], kaiser: k[0] });
+}

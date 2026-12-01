@@ -22,7 +22,7 @@ const cells = Array.from({ length: 8 }, (_, id) => ({ id, n: 4, cx: id, cz: 0, p
 const world = new World({ cells }); for (const c of cells) if (c.id) world.fill(c, 1, { rock: true });
 const index = { cellAt(x, z) { return Math.abs(z) <= .5 ? cells.find((c) => Math.abs(x - c.cx) <= .5) ?? null : null; } };
 const mkView = () => ({ scene: new THREE.Group(), levelHeight: .5, index, mesh: new THREE.Mesh(new THREE.BufferGeometry()), worldMesh: { chimneys: [], builtVersion: 0 }, navLayer: null, effects: { fireSources: [], showFire() {} }, smoke: { sources: [] }, atmosphere: { sample: () => new THREE.Vector3(1, 0, 0) }, camera: new THREE.PerspectiveCamera(), debugState: {}, goreOff: false });
-const view = mkView();
+const view = mkView(); view.animRig = false; view.hitFx = false;   // 闪红会盖住浸血红度；锁旧头部通道的同矩阵语义；骨架下的 headRoll 叠加见 r62-keyframe-rig
 const b = new Battle(view); b.start(world); b.nextWave = 1e9;
 const squad = { id: 0, pike: false, members: [], alive: true, flag: new THREE.Group(), goal: cells[1], goalFloor: 1 };
 squad.flag.userData = { cloth: new THREE.Mesh(), SEG: 1 };

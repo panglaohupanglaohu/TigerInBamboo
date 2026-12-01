@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>图集槽位换贴图 · REACode 重构版（第 57 批 grid）</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; }
+  #c { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 14px; top: 14px; width: 360px; max-height: calc(100vh - 28px); overflow: auto; background: rgba(255,255,255,.93); color: #1d2f36; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #ui h1 { font-size: 15px; margin: 0 0 4px; } #ui p { margin: 3px 0; font-size: 12px; color: #4d6369; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  #ui button, #ui select { font: inherit; font-size: 12px; border: 1px solid #c9d8d7; border-radius: 7px; background: #fff; padding: 3px 8px; cursor: pointer; }
+  #ui a { color: #2f7f8a; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+  #inset { position: fixed; right: 14px; top: 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); background: #fff; }
+  #inset[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="inset" width="256" height="256"></canvas>
+<div id="ui">
+  <h1>图集槽位换贴图（moddable）</h1>
+  <p>1430227487376781317「you can change the in-game textures now」：一张 256² 图集 6 个 32px 槽；体素面按槽取 UV。换图集只换像素，几何只建一次；mod 版只动墙槽（石 / 灰泥）。右上是当前图集。</p>
+  <p>原型：<code>REACode/src/textureslots.js</code> · 能力 <code>build.texture-slots</code> · 显示层 <code>textureslots</code> · <a href="pipeline.html">管线</a> · <a href="index.html">主页</a></p>
+  <div class="row"><button id="swap">换图集（default ⇄ mod）</button></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { labIsland, makeStage, layerHost } from './src/render/r57-grid-lab.js';
+import { FACTORIES } from './src/capabilities/r57-grid-layers.js';
+const q = new URLSearchParams(location.search);
+const statEl = document.getElementById('stat');
+const inset = document.getElementById('inset');
+const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 16), seed: Number(q.get('seed') ?? 3) });
+const stage = makeStage(document.getElementById('c'));
+stage.setWorld(world);
+const layer = FACTORIES.textureslots(layerHost(stage, world, index));
+layer.refresh(world);
+stage.onFrame((dt) => layer.update(dt));
+window.__lab = { layer, world, stage };
+import { makeAtlasData, diffOutsideSlots, SLOTS, FILM_ATLAS as ATLAS, MEASURED } from './src/core/texture-slots.js';
+stage.base.visible = false;
+const ctx = inset.getContext('2d');
+const A = { default: makeAtlasData('default', { layout: ATLAS }), mod: makeAtlasData('mod', { layout: ATLAS }) };
+const diff = diffOutsideSlots(A.default, A.mod);
+function draw() {
+  const a = A[layer.kind]; ctx.clearRect(0, 0, inset.width, inset.height); ctx.save(); ctx.scale(2, 2); ctx.imageSmoothingEnabled = false; const tmp = document.createElement('canvas'); tmp.width = a.width; tmp.height = a.height; tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.data), a.width, a.height), 0, 0); ctx.drawImage(tmp, 0, 0); ctx.restore();
+  ctx.strokeStyle = '#fff'; ctx.font = '10px system-ui'; ctx.fillStyle = '#fff';
+  SLOTS.forEach((s) => { const [cx, cy] = ATLAS.rect[s]; const C = ATLAS.cell * 2; ctx.strokeRect(cx * C + .5, cy * C + .5, C - 1, C - 1); ctx.fillText(s, cx * C + 3, cy * C + 14); });
+  const st = layer.stats;
+  window.__lab.stats = { ...st, kind: layer.kind, faces: layer.count, outsidePct: diff.outsidePct };
+  statEl.textContent = `当前图集 ${layer.kind}  换图 ${st.swaps} 次  version ${st.version}\n几何构建次数 ${st.geometryBuilds}（换图不重建）  面 ${layer.count}\nmod 与 default 差异：槽内 ${diff.inside} px  槽外 ${diff.outside} px（${diff.outsidePct.toFixed(2)}%）\n图集 ${ATLAS.size} 纹素 / 槽 ${ATLAS.cell} 纹素：片中实测（显示 ${MEASURED.film.atlasPx}px ÷ 200% 缩放，录屏 1:1；右上块 ${MEASURED.film.cornerBlock.join('×')}；窗模块宽 ${MEASURED.film.windowW}）· 插图按 200% 显示`;
+}
+document.getElementById('swap').onclick = () => { layer.swap(); draw(); };
+if (q.get('mod')) layer.swap();
+draw();
+window.__lab.ready = true;
+</script>
+</body>
+</html>

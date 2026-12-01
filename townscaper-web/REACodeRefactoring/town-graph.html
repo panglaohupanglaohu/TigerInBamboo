@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Town 体素图：柱高 / 区域 / 颜色</title>
+<style>
+body{margin:0;background:#11161a;color:#d8e0e6;font:13px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+header{padding:10px 16px;border-bottom:1px solid #26323a}
+header a{color:#8fd0ff}
+main{padding:12px 16px}
+canvas{background:#0b1013;border:1px solid #26323a;display:block;margin:8px 0}
+pre{background:#0b1013;border:1px solid #26323a;padding:8px;white-space:pre-wrap}
+button{background:#203038;color:#d8e0e6;border:1px solid #3a4d57;border-radius:4px;padding:3px 10px;cursor:pointer}
+b{color:#fff} i{color:#9fe0a0;font-style:normal} s{color:#e08a8a}
+</style>
+</head>
+<body>
+<header><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <b>Town 体素图：柱高 / 区域 / 颜色</b>
+<div style="color:#8a98a2">原版 src/town.js → src/core/town-graph.js（第 58 批 c3，实跑对照 tests/r58-town.mjs）· R 的 Town 与 World 共用体素</div></header>
+<main>
+
+<canvas id="cv" width="720" height="720"></canvas>
+<div><button id="regen">换一座</button></div>
+<pre id="hud"></pre>
+<script type="module">
+import { Town, regionSummary, decorateCellsTown } from './src/core/town-graph.js';
+import { buildQuadGrid } from './src/core/grid.js';
+const grid = buildQuadGrid({ radius: 7, seed: 5 });
+decorateCellsTown(grid);
+const town = new Town(grid);
+let seed = 1;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+function regen() {
+  town.reset();
+  for (const c of grid.cells) {
+    if (rnd() < 0.55) { town.fill(c, 1 + Math.floor(rnd() * rnd() * 5)); town.setColor(c, Math.floor(rnd() * 15)); }
+  }
+  draw();
+}
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+function draw() {
+  const { regions, regionOf } = town.regions();
+  let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+  for (const p of grid.verts ?? grid.vertices) { mnx = Math.min(mnx, p[0] ?? p.x); mxx = Math.max(mxx, p[0] ?? p.x); mny = Math.min(mny, p[1] ?? p.z ?? p.y); mxy = Math.max(mxy, p[1] ?? p.z ?? p.y); }
+  const s = 680 / Math.max(mxx - mnx, mxy - mny), X = (x) => 20 + (x - mnx) * s, Y = (y) => 20 + (y - mny) * s;
+  g.fillStyle = '#0b1013'; g.fillRect(0, 0, cv.width, cv.height);
+  g.font = '10px ui-monospace, monospace'; g.textAlign = 'center';
+  for (const c of grid.cells) {
+    const pts = c.pts ?? c.verts.map((i) => (grid.verts ?? grid.vertices)[i]);
+    g.beginPath(); pts.forEach((p, i) => { const x = X(p[0] ?? p.x), y = Y(p[1] ?? p.z ?? p.y); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
+    const h = town.top(c), r = regionOf[c.id];
+    g.fillStyle = h === 0 ? '#1b2a33' : town.palette.colors[town.color(c)] ?? '#888';
+    g.globalAlpha = h === 0 ? 1 : 0.35 + h * 0.13; g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = '#2b363b'; g.stroke();
+    if (h) { const cx = pts.reduce((a, p) => a + X(p[0] ?? p.x), 0) / pts.length, cy = pts.reduce((a, p) => a + Y(p[1] ?? p.z ?? p.y), 0) / pts.length; g.fillStyle = '#fff'; g.fillText(`${h}·r${r}`, cx, cy + 3); }
+  }
+  const sum = regionSummary(town);
+  document.getElementById('hud').textContent = `格子 ${grid.cells.length} · 区域 ${regions.length} · 摘要 ${JSON.stringify(sum)}`;
+  window.__lab = { ready: true, regions: regions.length, summary: sum };
+}
+document.getElementById('regen').onclick = regen;
+regen();
+</script>
+</main>
+</body>
+</html>

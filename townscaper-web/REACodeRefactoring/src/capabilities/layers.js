@@ -11,6 +11,21 @@ import { ContourOverlay } from '../world/contour-overlay.js';
 import { SpaceVisibilityOverlay } from '../world/space-visibility.js';
 import { top as topOf } from './ops.js';
 import { BLOTCH_GLSL } from '../terrain/blotch-pattern.js';
+import { FACTORIES as R57_COMBAT } from './r57-combat-layers.js';
+import { FACTORIES as R57_WATER } from './r57-water-layers.js';
+import { FACTORIES as R57_BUILD } from './r57-build-layers.js';
+import { FACTORIES as R57_LINES } from './r57-lines-layers.js';
+import { FACTORIES as R57_GRID } from './r57-grid-layers.js';
+import { FACTORIES as R57_PARTIAL } from './r57-partial-layers.js';
+import { FACTORIES as R58_C1 } from './r58-c1-layers.js';
+import { FACTORIES as R58_C2 } from './r58-c2-layers.js';
+import { FACTORIES as R58_C3 } from './r58-c3-layers.js';
+import { FACTORIES as R58_APPROXA } from './r58-approxa-layers.js';
+import { FACTORIES as R58_APPROXB } from './r58-approxb-layers.js';
+import { FACTORIES as R58_NAV } from './r58-nav-layers.js';
+import { FACTORIES as R58_TERRA } from './r58-terra-layers.js';
+import { FACTORIES as R61 } from './r61-layers.js';
+import { FACTORIES as R62 } from './r62-layers.js';
 import { SHRUB_LAYER_VERT, SHRUB_LAYER_FRAG, SHRUB_DEFAULT_STYLE } from '../terrain/shrub-texture.js';
 
 const FACTORIES = {
@@ -73,6 +88,10 @@ const FACTORIES = {
     };
   },
 };
+
+// 第 57 批各组显示层工厂（REACode 新增模块重构）
+Object.assign(FACTORIES, R57_COMBAT, R57_WATER, R57_BUILD, R57_LINES, R57_GRID, R57_PARTIAL);
+Object.assign(FACTORIES, R58_C1, R58_C2, R58_C3, R58_APPROXA, R58_APPROXB, R58_NAV, R58_TERRA, R61, R62);
 
 export function createLayer(name, host) {
   const f = FACTORIES[name];

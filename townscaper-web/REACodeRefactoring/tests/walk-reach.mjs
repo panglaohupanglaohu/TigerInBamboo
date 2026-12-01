@@ -25,3 +25,23 @@ for (const [name, mk] of [['quad', () => buildQuadGrid({ radius: 10 })], ['mixed
 }
 assert.ok(sawBlocked >= 1, '至少一张图「图连通但走不到」（原片要解决的就是这个）');
 console.log('PASS 可走连通 + 沿路线补台阶（共享 World 真实地形）', JSON.stringify(out));
+
+// 第 61 批：生成器默认流程 opt-in（generateTerrain({reach})）——默认关时体素逐位不变；开时主可走分量占比上升。
+{
+  const vox = (w) => w.cells.map((c) => w.top(c)).join(',');
+  const rep = {};
+  let improved = 0;
+  for (const seed of [3, 7, 11, 19]) {
+    const mk = () => new World(decorateCells(buildMixedGrid({ radius: 14 })));
+    const a = mk(), b = mk(), c = mk();
+    generateTerrain(a, { seed }); generateTerrain(b, { seed, reach: false }); generateTerrain(c, { seed, reach: true });
+    assert.equal(vox(a), vox(b), '默认关：与不传 reach 逐位一致');
+    assert.equal(a.reachReport, null);
+    const r = c.reachReport;
+    assert.ok(r && r.after.share >= r.before.share - 1e-9, `seed ${seed} 开 reach 后主分量占比不降`);
+    if (r.after.share > r.before.share + 1e-6) improved++;
+    rep[seed] = [+r.before.share.toFixed(3), +r.after.share.toFixed(3), r.raised];
+  }
+  assert.ok(improved >= 1, '至少一张图主分量占比提高');
+  console.log('PASS generateTerrain({reach}) 生成器内可走修补', JSON.stringify(rep));
+}

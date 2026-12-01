@@ -1978,6 +1978,94 @@
 - 时间账：09:43 开跑、11:36 收尾（113 分钟，超 90 分钟硬线 —— 只做完这 1 条整轮条目，剩余 3 条额度留给下一轮）。
 - 证据：`artifacts/coverage/1459169210752507904-review-r258.md`。
 
+## 2026-12-03T12:00:00+08:00 · 第 62 批：自创批，原"受阻"3 项全部完成（230/0/0）
+
+- combatfx：原创骨骼关键帧动作，包括 anim-clips（14 片段）、keyframe-rig（步态零打滑、上下身分层、交叉淡化）和 rig-figure，默认进主战斗（?animRig=0 关）；battle-hitfx 整队闪红 + 白尘默认开（?hitFx=0 关）。
+- floatprobe：tools/float-backends.cjs 用本机 Chrome 4 种后端实测，SwiftShader 与 Apple M5 Max Metal 两台真实设备共 6 行，预测与 GPU 实测全部一致。修正两处探针：Metal fast-math 化简；新增 16F 过滤舍入 halfFilterRounding 探针。
+- spheretown：wide:'guard' 护栏收分，蘑菇化超额再降 17–67%，0 翻折，倾斜 ≤30°；planet.html 增加对应解法选项。
+- churchporch 量测接进教堂龛（3 级台阶、栏杆、石缝、门宽、龛内明暗）；cliffrock 白崖接成 Bad North 主题 chalk，存档主题字段可扩展，旧存档逐位不变。
+- 能力登记 98/98；coverage / STATUS / MODULE-MAP 更新为 230 已验证。证据见 artifacts/coverage/r62-original.md。
+
+## 2026-12-02T22:00:00+08:00 · 第 61 批 d：全量浏览器回归 + 全页冒烟修复
+
+- 浏览器全量 374 项：首轮失败项全部修复后单独复跑通过。真实缺口 4 个：garden C07 摘要缺 plotSizes/bigPlots/links 且 gardenRules 未传入 planGardenC07（build/buildings.js）；gridpatch.html 编辑命中外圈 patch → 改选最内圈；squad-hud.html 首个 rAF 时间戳早于 performance.now() 致 dt<0 抛错 → 钳 0；core/rectbin-c08.js churn 从 c0 起编号与存活块重名 → 跳过已占键（tests/rectbin-c08.mjs 加回归断言）。
+- 其余为判据/夹具过期：shore-skirt-field 反向档加 contact:false；snow-windaround 判据改相对噪声；shrub-wide-band 加 enhance=0 避开默认场景组合；ao-directional-tint、atlas、blotch(-soft)、boat-corpse、fire、flag-pause、grid-thick、house-fire-slope、merge-bench、mixed-persp-main、node-editor-drag、outline-thickness、reflection-projection、spear(-sweep) 对齐当前默认；ao-stages.html 转发 roofband 参数。
+- 冒烟加载 R 全部 232 个 html：230 页无报错；compare.html（../REACode/Townscaper.html 在服务根外）与 learn.html（42 张 learn/thumbs 早于本批即缺）为环境/资产原因。
+- node 530 个 .mjs 全过；serve-guard（需 8799 空闲）过；能力自检 95/95。
+
+## 2026-12-02T18:00:00+08:00 · 第 61 批 b：原作 234fee3ab 的 22 个模块 / 16 个 lab 迁入并接管线；登记扩到 230 模块 + 150 页
+
+- 22 个新模块迁入（badnorth/blood-decal、melee-blood、hit-fx；life/butterfly-flock、butterfly-orbit；build/church-porch、tower-crown、terrace-wall、pipe-frame、lighthouse-tower、multitile-ao；terrain/cliff-rock、cliff-tex-shade、field-stripes、ground-patches、plaza-patch、shore-foam；core/palette15；ui/lang-switch、portrait-card、undo-stack；tools/obj-town-export）+ 16 个 lab，与原作 ✓/✗ 数逐页相等。
+- 接管线：岸线暗色接触带、铺地按块同色默认开；ButterflyFlock（?butterflyFlock=1 / 面板）、血迹贴图（?bloodTex=1）opt-in；r61 能力组 21 条 + 6 个显示层（scene-overlays.html?group=r61）。
+- 修复：ButterflyFlock 在 mixed 网格非四边形格越界（13 个浏览器测试的 pageerror）；C07 quayyards 开关接进 classifyCourtyards 并暴露 quaySealed / gardenC07 摘要。
+- 登记：coverage.json / MODULE-REFACTOR-STATUS / MODULE-MAP 扩到原作全部 230 个 JS（227 已验证、3 部分）；新增 learn/lab-map.json + artifacts/coverage/lab-map.md，原作 150 个 html 页全部对应到 R 页。证据 artifacts/coverage/r61-gaps.md。
+
+## 2026-12-02T12:00:00+08:00 · 第 61 批 a：屋顶瓦带默认开（REACode rooftileband + roofband3d）
+
+- 新增 `src/build/roof-band.js`：原版 2D 瓦带（ROOF 量测常量、flatMid 抽象平色中点、paintSlope、roofStats）与 3D 切片（BAND3D、bandCuts、emitBandedTri 两次半平面裁剪）同源迁入。
+- `src/build/buildings.js` buildRoofs 主坡顶路径默认把每个屋顶三角沿坡向（离檐距离 / cap）切成 5 带 + 4 条 ×0.55 墨线窄板，轮廓不变；`world.roofBands=false`、`globalThis.reaPaint.roofBand=false` 或 `?roofband=0` 关回原单色三角。`roofStats.bands` 记格数/三角数。
+- 测试 `tests/r61-roof-band.mjs`（quad/mixed：关档同几何、投影面积守恒、墨线面积 9.4–9.6%、脊亮檐暗）；`flat-terraces` 的护墙增量改与无瓦带坡顶比。
+- 浏览器：index.html 小镇页开/关像素差 15.2%，截图 artifacts/coverage/shots-r61/roof-on.png、roof-off.png，与原作 screenshot-r50-roofband.png 同形（红顶横带 + 深色瓦缝）。
+- 同批先前提交：walkreach 接生成器（?reach=1）、town skin mip-chain 滤波（?mipfilter=）、弓手 LOS（archerLos）。
+
+## 2026-12-01T18:00+08:00 · 第 60 批：模块 gap 说明里剩下的 7 个代码缺口接进运行时
+
+JEV 把 206 个模块 gap 分成 144 项已完成、62 项需要动手。逐条核对后确认 7 个真缺口，全部改为 opt-in 实现，默认路径逐位不变；另有 2 条说明已过时（quadinf、socketrock）。
+
+- piercefloor → Battle：开关 ?archNav=1。BattleNavigation 读取当前 worldMesh 的 archBudgets 走 buildNav underArches，拱下净空不足的格层由 canStep 拦截。
+- overhangterrain → Battle：开关 ?terrainCollide=1。单位脚点对形变侧壁调用 pushOut，高度取 heightAt。
+- voxelshadow → View：环境面板新增「烘焙太阳阴影」，换太阳方位后重新烘焙。
+- uidecor：徽记五层 SVG 图形，ui.html 图标页展示。
+- wind：旗面法线跟随风向旋转和弯曲。
+- squarehex → WorldMesh：world.cornerFootprint，环境面板「切角顶面」。
+- rayvis → 地形顶点色：world.rayvisTint，环境面板「开阔度压暗地面」。
+- 全量：能力测试 73/73，node 测试 528 个全部 PASS；证据见 artifacts/coverage/r60-gaps.md。
+
+## 2026-12-01T14:30+08:00 · 第 59 批：小残差收尾 + 3 个部分项推到上限，REACode 复比无遗漏
+
+- flowfield（73c8fdc6b）：默认泊位让行死锁修复（berthClear 0.8，旧检查 legacyBerthCheck opt-in），卸船偏移落海退回登陆格中心；r57-flowfield-default 用 mulberry32 种子，41 种子 0 失败。
+- waterline（91e204814）：碎沫斑点和岛影改屏幕空间。
+- clouddeck（367c92473）：cloudLayerBlur 按层高分段模糊，远/近比 1.92→2.431（原 2.364）；打开 clouddeck 即 update，修复 cloud-receiver-browser 在 SwiftShader 下的既有失败。
+- ballistic-lut：穷举约 1400 种烘表变体，当前参数已最优（69/77≤1.5°，均 1.08°），不改代码。
+- floatprobe（66db6fd8a）：mergeDeviceReports 跨设备报告汇总 + float-precision.html 导入/矩阵表，新增 tests/float-matrix-browser.cjs。
+- combatfx（61f14b049）：combat-poses 加倒地 death / 僵直 stun，倒地末帧与 battle 尸体矩阵零跳变（修 Euler 顺序沿用 YXZ 的坑）。
+- spheretown：测试加倾斜 ≥90% 上限断言（实测 28.4°/30°）。
+- 全量回归修复 2 个既有失败：module-parts-color（r189 部位分色在 buildings.js 中的实现缺失 → 补 partSigs + sigColorFor 屋顶族 977 / 基座族 613、山墙归墙族、moduleParts 统计，默认档零改动；module-catalog-parts-browser 12 项 PASS）；bary-prep（冻结基线按 areaPull=0 生成，测试显式传入，偏差 5e-15）。serve-guard 失败仅因 8799 端口被占，释放后 PASS。
+- 全量：能力测试 73/73，tests/*.mjs 524 个全 PASS；浏览器 waterline / float-matrix / cloud-receiver / module-catalog-parts PASS。
+- REACode 复比：工作区干净，206 模块全在 coverage.json，最新提交 fc6aee562 的 8 个 lab 能力均已覆盖，无遗漏。统计仍为 203 / 3 / 0。证据 artifacts/coverage/r59-gaps.md。
+
+## 2026-12-01T08:30+08:00 · 第 58 批：C 节 41 模块实跑验证 + r57 近似 17 项 + 旧缺口 9 项补完，能力 68→73
+
+- C 节 41 个"只按职责合并"模块全部实跑：engine 14 个（c1 fe64092b9）、src 27 个（c3 22e5abe33、c2 30311df15），每个模块一个 node 测试，和原版逐值/逐像素对拍；coverage.json 改为 203 已验证 / 3 部分 / 0 静态。证据见 artifacts/coverage/r58-c-section.md。
+- r57 近似分两组：
+  - approxa（37bb06efc）：ballistic-lut 平均误差 10.2°→1.08°；OnFalse 符号；decal 接缝；blood 随时间演化；icefringe 交界超限 →0；waterline 屏幕定宽 2.0 px；distcontour 假线 →0。
+  - approxb（bdfcc2de0）：rimline 改几何内收；草卡补全；扇贝珠；真剪影边；quadmc 三价角；palette σ 校准；texture-slots 128 纹素图集；stilts/timberframe/backyard 在共享岛匹配 12/60/39。
+- 地形组 terra（ee9c68480）：
+  - depfill 补原规则湖/侵蚀；河网改为带建筑/洞穴/球面 collapse 重建；
+  - 云影补半影和远云模糊，水与植被也接收；
+  - surfacedeco 补跨格立面和拱洞；multitile 写入共享 World；
+  - floatprobe 加 7 种精度路径仿真；spheretown 加 taper。
+- nav 组（d93d463ca）：
+  - 人群流体 crowdFluid、面级流场 flowMode:'poly'、泊位调度 boatSchedule、原版弹道表与 Validity ballisticDrag、近战姿态 combatPoses，都已接入 Battle；
+  - 新增 5 个能力和 5 个显示层：导航网把建筑当障碍，目标取最大连通块。
+- 验收：
+  - `node tools/test-capabilities.mjs` 全部 73 个能力通过；
+  - r58-* 测试与导航/战斗相关旧测试全部通过；
+  - r57-flowfield-default 偶发失败，10 次里 1 次。
+- 剩余：
+  - 3 项部分覆盖：combatfx 美术是版权资产；floatprobe 缺多 GPU；spheretown 是几何下界 1.07–1.43。
+  - 小残差见 GAP-PRIORITIES.md，证据见 artifacts/coverage/r58-gaps.md。
+
+## 2026-11-27T13:00+08:00 · 第 57 批：原版新增 36 个模块全部迁入 + 5 项部分覆盖补完 + pixprobe 量帧工具
+
+- 范围：REACode 2026-11-26/27 新增、此前未登记的 36 个模块（弹道查表、绑定链、作业时钟、命令旗、血迹/贴花场、瀑布/冰缘/潮滩/水线/距离等值线/星球大气/天空膜、建造动画/蜡烛/后院/意式电线/灯帽/高脚柱/木构/L 系统、暗轮廓/边缘线/草边/草地块/颜料斑块/视图模式/环着色、网格合并/模块普查/占用掩码/四边 MC/立方体球/贴图槽/体素调试/调色板）。每个模块都有落点代码、实验页、node 测试和 registry 能力，分 6 组提交（8dae7ce5f 脚手架 · 0d044456c lines · 0048dcdbf water · 7d4d6c7ac grid · 4eb0b86ff build · 97c46c8bf combat · 6371b695c partial）。
+- 部分覆盖 6→3：outline 新增笔触法线线源（render.stroke-lines）；spritepack 填充率 0.48→0.538/0.575（asset.uv-tight-pack）；flowfield 锁定默认开（quad 95.5%/mixed 83.8%）。islandpasses 补完整环追踪（quad 997/997、mixed 560/560），terraceladder 补四拍攀爬（world.ladder-climb）。剩下 combatfx 美术、floatprobe 多 GPU、spheretown 几何下界三项，在本仓库内无法消除。
+- 修了原版 bug：orderbadge 的 layoutBadges 重叠（4 对→0）、occmask 位集字数越界、viewmodes isRock 漏传层号、looptint 捏点误报。
+- 工具：tools/pixprobe.mjs 移植为 node 版（src/tools/pixprobe-core.js 纯函数 + zlib PNG），去掉写死的 Chrome 路径；tests/pixprobe.mjs 通过。
+- 总账：coverage.json 206 模块 = 162 已验证 / 41 静态确认 / 3 部分；能力库重生成，原版文件 missingTargets 48→0（学习流程工具与总览页的落点写进 TigerMessenger/tools/refactor/reacode-target-aliases.json）。
+- 验收：`node tools/test-capabilities.mjs` 显示全部 53 个能力通过；本批 41 个新测试全部 PASS；各组实验页在 headless Chromium 中零报错。
+- 证据：artifacts/coverage/r57-new-modules.md、artifacts/coverage/r57-partial-gaps.md；状态表 MODULE-REFACTOR-STATUS.md、GAP-PRIORITIES.md 已同步。
+
 ## 2026-11-27T09:08+08:00 · 第 256 轮：`commandRibbon` 多点过渡（窗口按楼梯进深自适应）+ 8769 自愈守护（serve.py backlog） + 2 条 partial 读数复算
 
 - 新增 0 条转 done、3 条重核 + 1 条工具项（改码 1 条、工具 1 条、只复算 2 条）。总账：done **221** / partial **27** / ref 15 / na 22（285/285）。

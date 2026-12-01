@@ -21,10 +21,10 @@ const fs=require('fs');
         thick:o.thickness??1, visible:o.ink.visible};
     });
     const at540=await probe();
-    await p.setViewportSize({width:1920,height:1080}); await p.waitForTimeout(500);
+    await p.setViewportSize({width:1920,height:1080}); await p.waitForFunction((h)=>rea.view.renderer.domElement.height===h&&Math.abs(rea.view.outline.inkMat.uniforms.uWidth.value-1.4)<1e-6,1080,{timeout:30000}); await p.waitForTimeout(200);
     const at1080=await probe();
     await p.screenshot({path:'artifacts/coverage/outline-thickness-1080.png'});
-    await p.setViewportSize({width:3840,height:2160}); await p.waitForTimeout(700);
+    await p.setViewportSize({width:3840,height:2160}); await p.waitForFunction((h)=>rea.view.renderer.domElement.height===h,2160,{timeout:30000}); await p.waitForTimeout(200);
     const at2160=await probe();
     await p.screenshot({path:'artifacts/coverage/outline-thickness-2160.png'});
     // thickness=2（代码里的「粗描边」路径，view.setLayer('thickoutline', true)）

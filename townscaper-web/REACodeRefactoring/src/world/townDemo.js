@@ -33,7 +33,13 @@ const SCHEMES = [
   [0, 3, 1, 2, 5, 13],
 ];
 
+/**
+ * opts.legacy（第 58 批 c2）：true = 原版 REACode/src/demo.js generateDemo 的逐行行为——
+ * 内院只取「核心 + 一圈」、核心要求恰好 4 条边邻、直行不判 c.n。默认 false 保持本仓口径
+ * （内院扩两圈以铺花园小径，1290997501332525056）。
+ */
 export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex = -1, opts = {}) {
+  const legacy = !!opts.legacy;
   const rnd = mulberry32(seed);
   const cells = town.grid.cells;
   town.reset();
@@ -76,11 +82,11 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
 
   // ---- 2. a closed courtyard: a patch ringed by houses ---------------------
   {
-    const inner = [...quay].map((id) => cells[id]).filter((c) => near(c) < 3.2 && neighbours(c).length === c.n);
+    const inner = [...quay].map((id) => cells[id]).filter((c) => near(c) < 3.2 && neighbours(c).length === (legacy ? 4 : c.n));
     const core = pick(inner.length ? inner : [centre]);
     // 两圈：够大才铺得下花园小径（1290997501332525056）
     const patch = new Set([core.id, ...neighbours(core).map((c) => c.id)]);
-    for (const id of [...patch]) for (const nb of neighbours(cells[id])) if (quay.has(nb.id) || near(nb) < 3.6) patch.add(nb.id);
+    if (!legacy) for (const id of [...patch]) for (const nb of neighbours(cells[id])) if (quay.has(nb.id) || near(nb) < 3.6) patch.add(nb.id);
     const ring = new Set();
     for (const id of patch) {
       const c = cells[id];
@@ -115,7 +121,7 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
       let next = null;
       if (prev) {
         const inEdge = cur.edgeNeighbors.indexOf(prev.id);
-        const straight = cur.n === 4 && inEdge >= 0 ? cur.edgeNeighbors[(inEdge + 2) % 4] : -1;
+        const straight = legacy ? cur.edgeNeighbors[(inEdge + 2) % 4] : (cur.n === 4 && inEdge >= 0 ? cur.edgeNeighbors[(inEdge + 2) % 4] : -1);
         if (straight >= 0 && onQuay(cells[straight]) && rnd() < 0.8) next = cells[straight];
       }
       if (!next && opts.length) next = pick(opts);
@@ -161,4 +167,9 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
   for (const c of cells) if (town.top(c) >= 2 && town.color[c.id] < 0) paint(c);
   town.touch();
   return town;
+}
+
+/** 原版 demo.js 的导出名（第 58 批 c2 补）：与 REACode generateDemo 同种子同结果（tests/r58-demo.mjs 逐格对照）。 */
+export function generateDemo(town, seed = (Math.random() * 1e9) | 0, schemeIndex = -1) {
+  return generateTown(town, seed, schemeIndex, { legacy: true });
 }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>距离场生长纹饰 · REACode 重构版（第 58 批 c2）</title>
+<style>
+  body { margin: 0; padding: 14px 18px; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; background: #f4f1ea; color: #1d2f36; }
+  h1 { font-size: 16px; margin: 0 0 4px; } p { margin: 3px 0; color: #4d6369; } a { color: #2f7f8a; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; } canvas { border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,.2); }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>距离场生长纹饰（逐层错开长出、整体擦除）</h1>
+<p>原型：<code>REACode/src/dfgrow.js</code> → <code>src/core/df-grow.js</code>（第 58 批逐行移植，tests/r58-dfgrow.mjs 逐值对照）· <a href="pipeline.html">管线</a> · <a href="textures.html">纹理页</a></p>
+<p>每件是一个 SDF；阈值从 −radius 长到 0，描边与内部同源，所以生长中描边始终贴着形状。</p>
+<div class="row"><button id="play">播放</button> 时间 <input id="t" type="range" min="0" max="1520" value="900" style="width:320px" /> <span id="tv"></span> ms</div>
+<canvas id="c" width="520" height="320"></canvas>
+<div id="stat"></div>
+<script type="module">
+import { buildOrnament, makeTimeline, renderFrame, inkCoverage, audit } from './src/core/df-grow.js';
+const orn = buildOrnament();
+const tl = makeTimeline(orn);
+const slider = document.getElementById('t'); slider.max = tl.total;
+const g = document.getElementById('c').getContext('2d');
+const a = audit({ samples: 12 });
+const show = (t) => {
+  const img = renderFrame(orn, tl, t);
+  g.putImageData(new ImageData(img.data, img.w, img.h), 0, 0);
+  document.getElementById('tv').textContent = t.toFixed(0);
+  const ink = inkCoverage(img);
+  window.__lab = { t, ink, audit: a, ready: true };
+  document.getElementById('stat').textContent = `件 ${orn.pieces.length}  层 ${tl.maxLayer + 1}  生长 ${tl.growMs} ms / 停 ${tl.holdMs} / 擦 ${tl.eraseMs}\n当前墨量 ${ink.toFixed(1)}%\n体检：${JSON.stringify(a, (k, v) => (typeof v === 'number' ? +v.toFixed(2) : v))}`;
+};
+slider.oninput = () => show(+slider.value);
+let raf = 0;
+document.getElementById('play').onclick = () => {
+  cancelAnimationFrame(raf); const t0 = performance.now();
+  const step = (now) => { const t = now - t0; slider.value = Math.min(t, tl.total); show(+slider.value); if (t < tl.total) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+};
+show(+slider.value);
+</script>
+</body>
+</html>

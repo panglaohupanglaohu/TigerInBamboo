@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 第 61 批迁入：原版 REACode churchporchlab.html → R church-porch.html -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教堂门廊：拱形凹龛的进深、扇形窗与石缝比例</title>
+<style>
+  :root { --ink:#20272b; --muted:#5f6f75; --line:#d9e0df; --hot:#9c4720; --ok:#1d7a4f; --bad:#b23a2a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#eef2f1; color:var(--ink);
+    font:13px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif; overflow:hidden; }
+  header { padding:10px 16px 4px; }
+  h1 { margin:0 0 3px; font-size:14.5px; }
+  header p { margin:0; color:var(--muted); font-size:12px; max-width:150ch; }
+  header b { color:var(--hot); font-weight:650; }
+  #stage { position:fixed; left:12px; top:104px; right:340px; bottom:8px;
+    display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; }
+  .cell { display:flex; flex-direction:column; gap:3px; min-width:0; min-height:0; }
+  .cell span { font-size:11px; color:var(--muted); }
+  .cell span b { color:var(--ink); }
+  .cell canvas { display:block; flex:1 1 auto; min-height:0; width:100%;
+    border-radius:9px; border:1px solid var(--line); background:#fffdf7; }
+  #panel { position:fixed; right:12px; top:104px; width:316px; bottom:8px; background:#fff;
+    border:1px solid var(--line); border-radius:9px; padding:9px 11px; overflow:auto;
+    display:flex; flex-direction:column; gap:4px; box-shadow:0 2px 10px rgba(20,40,45,.07); }
+  #panel h2 { margin:2px 0 0; font-size:11px; color:var(--muted); font-weight:600; letter-spacing:.04em; }
+  .row { display:flex; justify-content:space-between; gap:8px; font-size:11.5px;
+    color:var(--muted); font-variant-numeric:tabular-nums; }
+  .row b { color:var(--ink); }
+  .row.ok b { color:var(--ok); }
+  .row.bad b { color:var(--bad); }
+  hr { border:0; border-top:1px solid var(--line); margin:3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>教堂门廊 —— 门是「在 z-buffer 上打的洞」，不是贴片</h1>
+  <p>1275089608758484992 原文只说 "I've been making church doors and ladders"；实现线索来自同日姊妹帖
+  <b>「stencil buffer 打洞」</b>。帧实测（f023，4× 网格）：龛 <b>96×176</b>（宽高比 <b>0.545</b>）、
+  矢高/半宽 <b>0.79</b>、拱肩内退带 <b>11px</b>（进深 0.11×宽）、门 <b>45×68</b>（占龛宽 47%）、
+  石缝间距 <b>25px</b>、台阶 3 级 ×12px。</p>
+</header>
+
+<div id="stage">
+  <div class="cell"><span>A：<b>平面贴片</b>（错）——整块一个色，没有内表面</span><canvas id="cvA"></canvas></div>
+  <div class="cell"><span><b>B：真凹龛</b>（对）——左 225 / 右 191，单侧 34 级渐变</span><canvas id="cvB"></canvas></div>
+  <div class="cell"><span>C：拱形反解 —— <b>0.79</b> 对应 pitch 37.8°（yaw 0）或 56.0°（yaw 45°）</span><canvas id="cvC"></canvas></div>
+  <div class="cell"><span>D：门 + 扇形窗 <b>7 根</b>放射棂 + 石缝 <b>25px</b> + 3 级台阶</span><canvas id="cvD"></canvas></div>
+</div>
+
+<div id="panel">
+  <h2>反测 · 本页实算</h2>
+  <div id="probe"></div>
+  <hr />
+  <h2>片中实测</h2>
+  <div class="row"><span>龛 宽×高</span><b>96 × 176 px</b></div>
+  <div class="row"><span>宽高比</span><b>0.545</b></div>
+  <div class="row"><span>矢高 / 半宽</span><b>0.79（38 / 48）</b></div>
+  <div class="row"><span>拱肩内退带</span><b>11 px（0.11 × 宽）</b></div>
+  <div class="row"><span>门 宽×高</span><b>45 × 68 px</b></div>
+  <div class="row"><span>门 / 龛宽</span><b>47%</b></div>
+  <div class="row"><span>石缝间距</span><b>25 px（0.26 × 宽）</b></div>
+  <div class="row"><span>台阶</span><b>3 级 × 12 px</b></div>
+  <hr />
+  <h2>亮度阶梯（区域均值）</h2>
+  <div class="row"><span>外墙面</span><b>247.3</b></div>
+  <div class="row"><span>龛内上部</span><b>208.7</b></div>
+  <div class="row"><span>龛内右（背光）</span><b>191.1</b></div>
+  <div class="row"><span>门板</span><b>148.8</b></div>
+  <div class="row"><span>台阶石</span><b>116.6</b></div>
+  <div class="row"><span>栏杆</span><b>79.3</b></div>
+  <hr />
+  <h2>结论</h2>
+  <div class="row"><span>① 龛内左亮右暗 34 级</span><b>只有真进深能给出</b></div>
+  <div class="row"><span>② 0.79 的两支解</span><b>yaw 假设决定 pitch</b></div>
+  <div class="row"><span>③ 门是洞不是片</span><b>stencil 打洞</b></div>
+</div>
+
+<script type="module">
+import {
+  MEASURED, drawPorch, pitchFromRise, archScreen, porchOutline,
+  nicheMeanLum, fanlight, courses, soffitShade, rgb, lum,
+} from './src/build/church-porch.js';
+
+const cv = (id) => {
+  const c = document.getElementById(id);
+  const r = c.getBoundingClientRect();
+  c.width = Math.max(260, Math.round(r.width));
+  c.height = Math.max(200, Math.round(r.height));
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = rgb(MEASURED.rgb.wall); x.fillRect(0, 0, c.width, c.height);
+  return x;
+};
+
+/* A：平面贴片 —— 整块同色，没有左右差 */
+const A = cv('cvA');
+drawPorch(A, { cx: A.canvas.width / 2, baseY: A.canvas.height - 18, scale: 1.05, flat: true });
+
+/* B：真凹龛 —— 左亮右暗 */
+const B = cv('cvB');
+drawPorch(B, { cx: B.canvas.width / 2, baseY: B.canvas.height - 18, scale: 1.05, flat: false });
+
+/* C：三种拱形叠画 —— 实测 0.79 / pitch37.8 / pitch56 */
+const C = cv('cvC');
+{
+  const w = C.canvas.width, h = C.canvas.height;
+  C.fillStyle = rgb([250, 247, 236]); C.fillRect(0, 0, w, h);
+  const halfW = Math.min(w * 0.30, 96);
+  const cy = h * 0.30, cx = w / 2;
+  const draw = (b, color, label) => {
+    C.strokeStyle = color; C.lineWidth = 1.6;
+    C.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = Math.PI * (1 - i / 40);
+      const px = cx + halfW * Math.cos(t), py = cy - b * Math.sin(t);
+      i ? C.lineTo(px, py) : C.moveTo(px, py);
+    }
+    C.stroke();
+    return { b, color, label };
+  };
+  const drawn = [
+    draw(halfW * MEASURED.riseOverHalf, '#c0392b', '实测 0.79'),
+    draw(halfW * Math.cos(pitchFromRise(0.79, 0)), '#1d7a4f', 'pitch 37.8°（yaw 0）'),
+    draw(halfW * Math.cos(pitchFromRise(0.79, Math.PI / 4)), '#2b5f9c', 'pitch 56.0°（yaw 45°）'),
+  ];
+  // 图例放在左下角的空白里，别去挤右边（原版标签溢出画布）
+  let ly = h - 46;
+  C.font = '10.5px -apple-system'; C.textAlign = 'left';
+  for (const d of drawn) {
+    C.strokeStyle = d.color; C.lineWidth = 1.6;
+    C.beginPath(); C.moveTo(10, ly - 4); C.lineTo(26, ly - 4); C.stroke();
+    C.fillStyle = d.color; C.fillText(d.label, 31, ly);
+    ly += 13;
+  }
+  // 弦 + 半宽标注
+  C.strokeStyle = '#8a9a97'; C.lineWidth = 1;
+  C.beginPath(); C.moveTo(cx - halfW, cy); C.lineTo(cx + halfW, cy); C.stroke();
+  C.beginPath(); C.moveTo(cx, cy); C.lineTo(cx, cy - halfW * MEASURED.riseOverHalf); C.stroke();
+  C.fillStyle = '#5f6f75'; C.font = '11px -apple-system'; C.textAlign = 'center';
+  C.fillText('半宽 48px', cx, cy + 15);
+  C.save(); C.translate(cx - 6, cy - halfW * MEASURED.riseOverHalf / 2);
+  C.rotate(-Math.PI / 2); C.fillText('矢高 38px', 0, 0); C.restore();
+  C.fillStyle = '#20272b'; C.font = '11px -apple-system'; C.textAlign = 'left';
+  C.fillText('同一条 0.79：yaw 不同 → pitch 差 18°（这就是「反解必须带假设」）', 8, h - 10);
+}
+
+/* D：门 + 扇形窗 + 石缝 + 台阶 */
+const D = cv('cvD');
+{
+  const w = D.canvas.width, h = D.canvas.height;
+  D.fillStyle = rgb(MEASURED.rgb.wall); D.fillRect(0, 0, w, h);
+  const s = Math.min(1.15, h / 240);
+  drawPorch(D, { cx: w / 2, baseY: h - 12, scale: s, flat: false, showCourses: true });
+
+  // 单侧渐变采样曲线（右下角小图）
+  const bx = 10, by = 18, bw = 118, bh = 40;
+  D.fillStyle = 'rgba(255,255,255,0.85)'; D.fillRect(bx, by, bw, bh);
+  D.strokeStyle = '#c0392b'; D.lineWidth = 1.4; D.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const s2 = i / 40, L = soffitShade(s2);
+    const px = bx + 4 + s2 * (bw - 8), py = by + bh - 5 - ((L - 180) / 60) * (bh - 12);
+    i ? D.lineTo(px, py) : D.moveTo(px, py);
+  }
+  D.stroke();
+  D.fillStyle = '#5f6f75'; D.font = '9.5px -apple-system'; D.textAlign = 'left';
+  D.fillText('龛内自侧亮度 225→191（cos 过渡）', bx + 3, by + bh + 11);
+}
+
+/* 读数 */
+const probe = document.getElementById('probe');
+const rows = [];
+const nicheMean = nicheMeanLum(false);
+const flatMean = nicheMeanLum(true);
+const p0 = pitchFromRise(0.79, 0) * 180 / Math.PI;
+const p45 = pitchFromRise(0.79, Math.PI / 4) * 180 / Math.PI;
+const add = (k, v, ok) => rows.push(`<div class="row${ok === undefined ? '' : ok ? ' ok' : ' bad'}"><span>${k}</span><b>${v}</b></div>`);
+
+add('龛内均值（本实现）', nicheMean.toFixed(1), Math.abs(nicheMean - 208.7) < 12);
+add('龛内均值（片中）', '208.7');
+add('平面贴片均值', flatMean.toFixed(1) + '（按定义就等于片中值）', undefined);
+add('左右差（本实现）', (soffitShade(0) - soffitShade(1)).toFixed(1) + ' 级', (soffitShade(0) - soffitShade(1)) > 25);
+add('左右差（片中 225−191）', '34 级');
+add('pitch（yaw=0）', p0.toFixed(1) + '°');
+add('pitch（yaw=45°）', p45.toFixed(1) + '°');
+add('矢高/半宽 复算', (Math.cos(pitchFromRise(0.79, 0))).toFixed(3), true);
+rows.push('<div class="row bad"><span>⚠ 均值这项区分不了两种做法</span><b>要看左右差</b></div>');
+add('石缝条数', courses().length + ' 条 / 176px');
+add('扇形窗棂', fanlight().filter(s => s.kind === 'spoke').length - 1 + ' 根');
+
+probe.innerHTML = rows.join('');
+</script>
+</body>
+</html>

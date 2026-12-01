@@ -2,7 +2,9 @@
  * node-graph-runtime.js — 节点式数据绑定（Unity ScriptableObject 节点组件那一套的网页等价物）。
  *
  * 1724449858369568780 的编辑器截图里读得出来整条链：
- *   按钮 → 一个 bool 资产（ScriptableObject）→ FloatSelectNode（On False -226.9 / On True -33.8）
+ *   按钮 → 一个 bool 资产（ScriptableObject）→ FloatSelectNode（On False 226.9 / On True -33.8）
+ *   （第 58 批更正：Inspector 原文 "On False = 226.9 … Output = 226.9"、Lerp Output 210.8688，
+ *    与 REACode/src/bindchain.js 一致，是正值；早先误抄成 −226.9。y 向上：false 在上、按下滑到 −33.8。）
  *        → FloatLerpTowardsNode（Speed 20，朝目标慢慢逼近，没有回弹）
  *        → Vector2ComposeNode（X 取 -5、Y 取上面的输出）
  *        → Vector2EventNode 的 UnityEvent → RectTransform.anchoredPosition
@@ -300,7 +302,7 @@ export const NODE_REGISTRY = {
  * 截图里那条完整链：bool → select → lerpTowards → compose2 → sink。
  * 返回 { graph, toggle(), values() }，页面和测试都用它。
  */
-export function buildToggleChain({ onFalse = -226.9, onTrue = -33.8, speed = 20, x = -5, initial = -226.9 } = {}) {
+export function buildToggleChain({ onFalse = 226.9, onTrue = -33.8, speed = 20, x = -5, initial = onFalse } = {}) {
   let graph = new NodeGraph();
   const bool = boolSource(false);
   const moved = { value: null };

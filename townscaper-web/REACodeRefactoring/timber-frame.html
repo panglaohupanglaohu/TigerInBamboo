@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>R57 · Engine — 木框架吊脚楼：墩→柱→梁撑→墙→顶（1257213678056857600）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #10161a; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  canvas { display: block; border-radius: 4px; }
+  #hud {
+    color: #e8ebef; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .bad { color: #e8796b; }
+  #hud .dim { color: #8b94a3; }
+</style>
+<link rel="icon" href="data:,">
+<script type="module">import{mountLab}from'./src/build/r57-build-lab.js';mountLab();</script>
+</head>
+<body>
+<nav class="r57nav">R57 重构 · 原模块 <code>timberframe.js</code> → <code>src/build/timber-frame.js</code> · 能力 <code>build.timberframe</code> · <a href="pipeline.html">管线</a><button id="r57btn">接入 World</button></nav>
+
+<canvas id="c" width="640" height="420"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * timberlab.html — src/timberframe.js 的验证页。
+ *
+ * 照片子 1257213678056857600 的建造顺序，把 5 个阶段并排画出来：
+ *   0 墩 → 1 柱（墙还是空的，能看穿）→ 2 梁/斜撑/栏杆 → 3 墙 → 4 屋顶
+ * 片子里最反直觉的一点就在 1→2：**框架先立完才填墙**，所以中途能看到"空架子"。
+ * 这里把五个阶段同时画出来，就是为了让这个顺序一眼可查；HUD 里给的是比例反测。
+ */
+import { buildFrame, drawFrame, verify, RATIO, STAGE } from './src/build/timber-frame.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const hud = document.getElementById('hud');
+
+const W = cv.width, H = cv.height;
+const stages = [0, 1, 2, 3, 4];
+const labels = ['墩', '柱', '梁/撑/栏杆', '墙', '屋顶'];
+
+// 水色底（片子背景是青绿水面，带一条浅水线）
+const g = ctx.createLinearGradient(0, 0, 0, H);
+g.addColorStop(0, '#9fc4c4');
+g.addColorStop(1, '#7fa9ad');
+ctx.fillStyle = g;
+ctx.fillRect(0, 0, W, H);
+
+const SPAN = 96;              // 每架房子的跨度（px）
+const f = buildFrame(SPAN);
+const baseY = H - 96;         // 框架底（墩顶）—— 留出墩和水面的位置
+
+stages.forEach((s, i) => {
+  const ox = 64 + i * 124;
+  drawFrame(ctx, f, ox, baseY, { stage: s });
+  ctx.fillStyle = '#26323a';
+  ctx.font = '11px ui-monospace, Menlo, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(s + ' ' + labels[i], ox, H - 12);
+});
+
+// 水线：压在墩高的 0.85 处（墩脚被水挡住，片子里就是这样）
+const waterY = baseY + SPAN * 0.30 * 0.85;
+ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(0, waterY);
+ctx.lineTo(W, waterY);
+ctx.stroke();
+
+const v = verify(185);
+const ok = (a, b, tol) => (Math.abs(a - b) <= tol ? '<b>OK</b>' : '<span class="bad">✗</span>');
+hud.innerHTML = [
+  '<b>片子(f015)   模型</b>',
+  `柱宽/跨度  ${v.film.postW}   ${v.postWRatio}  ${ok(v.postWRatio, v.film.postW, 0.006)}`,
+  `框高/跨度  ${v.film.frameH}   ${v.frameHRatio}  ${ok(v.frameHRatio, v.film.frameH, 0.02)}`,
+  `栏杆/跨度  ${v.film.railH}   ${v.railHRatio}  ${ok(v.railHRatio, v.film.railH, 0.02)}`,
+  `栏杆立柱   10     ${v.balusters - 1}  ${ok(v.balusters - 1, 10, 2)}`,
+  `斜撑       2      ${v.braces}  ${ok(v.braces === 2, true, 0)}`,
+  '',
+  '<span class="dim">───────────────</span>',
+  '<span class="dim">建造顺序（片子里数出来的）</span>',
+  '<span class="dim">墩 → 柱 → 梁/撑/栏杆 → 墙 → 顶</span>',
+  '<span class="dim">f06–f13 墙是空的，能看穿</span>',
+  '<span class="dim">f18 起墙才填进来，把柱子挡掉一半</span>',
+  '<span class="dim">斜撑 1px（114 级 vs 水 150 级）</span>',
+  '<span class="dim">端点按惯例取，角度是估计值</span>',
+].join('\n');
+window.__v = v;
+</script>
+<section class="r57world" id="r57"><h2>R57 · 接进共享 World：陆上悬挑下面的木框架</h2>
+<p><code>worldFrames</code> 找「顶部实心段下面是空、再往下是陆地」的格，在空当里立一架 <code>buildFrame(格距)</code>，竖向按空当高度缩放（<code>sy</code>）；显示层 <code>timber-frame</code> 按 墩 → 柱 → 梁撑 → 墙 → 顶 每 0.8 s 推进一阶。右边按原版 <code>drawFrame</code> 画每架的正立面。</p>
+<div class="row"><canvas id="r57cv" width="420" height="420"></canvas><canvas id="r57c2" width="520" height="300" style="background:#cfe0ea"></canvas><div class="st" id="r57st"></div></div></section>
+<script type="module">
+import { worldFrames, buildFrame, drawFrame } from './src/build/timber-frame.js';
+import { scenarioWorld, drawTopDown } from './src/build/r57-build-lab.js';
+const w = scenarioWorld('frame'), fr = worldFrames(w, { pitch: 0.46 });
+drawTopDown(document.getElementById('r57cv'), w, { fit: (c) => Math.hypot(c.cx, c.cz) < 3, hi: new Set(fr.map((f) => f.cell)) });
+const c2 = document.getElementById('r57c2'), ctx = c2.getContext('2d');
+let stage = 0;
+setInterval(() => {
+  ctx.fillStyle = '#cfe0ea'; ctx.fillRect(0, 0, c2.width, c2.height);
+  fr.forEach((f, i) => drawFrame(ctx, buildFrame(140), 90 + i * 170, 240, { stage }));
+  stage = (stage + 1) % 6;
+}, 800);
+document.getElementById('r57st').textContent = fr.map((f) => `格 ${f.cell}：底 ${f.baseY} → 顶 ${f.topY}，竖向缩放 ${f.sy.toFixed(2)}`).join('\n');
+</script>
+
+</body>
+</html>

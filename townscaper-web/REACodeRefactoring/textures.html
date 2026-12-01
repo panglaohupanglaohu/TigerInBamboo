@@ -116,10 +116,12 @@ const SKIN_COLORS = [
   { r: .40, g: .47, b: .50 }, { r: .24, g: .66, b: .62 }, { r: .90, g: .80, b: .42 }, { r: .42, g: .52, b: .74 },
 ];
 let skin = null;
+// ?mipfilter=linear|kaiser|sharp：色格 mip 改走 light/mip-chain.js（REACode mipcustom），缺省仍 sRGB box。
+const MIPFILTER = ['linear', 'kaiser', 'sharp'].includes(new URLSearchParams(location.search).get('mipfilter')) ? new URLSearchParams(location.search).get('mipfilter') : null;
 function makeSkin() {
   if (skin) return skin;
   const level0 = buildSkinAtlas(SKIN_COLORS);
-  const packed = buildSkinMips(level0);
+  const packed = buildSkinMips(level0, { filter: MIPFILTER });
   const up = (data) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);

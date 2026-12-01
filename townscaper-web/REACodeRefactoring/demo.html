@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>首屏演示镇 · REACode 重构版（第 58 批 c2）</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; }
+  #c { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 14px; top: 14px; width: 360px; background: rgba(255,255,255,.93); color: #1d2f36; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #ui h1 { font-size: 15px; margin: 0 0 4px; } #ui p { margin: 3px 0; font-size: 12px; color: #4d6369; }
+  #ui .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  #ui button, #ui select, #ui input { font: inherit; font-size: 12px; }
+  #ui a { color: #2f7f8a; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>首屏演示镇：石码头 → 内院 → 成排房子 → 塔 → 拱 → 水上钢腿房</h1>
+  <p>原型：<code>REACode/src/demo.js</code> → <code>src/world/townDemo.js</code>。<code>generateDemo</code> = 原版逐格行为（第 58 批补，tests/r58-demo.mjs 与原版 solid/colors 逐值相同）；<code>generateTown</code> = 本仓默认口径（内院两圈）。</p>
+  <p><a href="pipeline.html">管线</a> · <a href="index.html">主页</a> · 左键拖转、滚轮缩放</p>
+  <div class="row"><select id="mode"><option value="demo">generateDemo（原版）</option><option value="town">generateTown（本仓）</option></select>
+    种子 <input id="seed" type="number" value="20261031" style="width:90px" /> 配色 <input id="scheme" type="number" value="0" min="-1" max="7" style="width:44px" /></div>
+  <div id="stat"></div>
+</div>
+<script type="module">
+import { makeStage } from './src/render/r57-grid-lab.js';
+import { buildQuadGrid } from './src/core/grid.js';
+import { decorateCells } from './src/core/spatial.js';
+import { World } from './src/core/world.js';
+import { generateTown, generateDemo } from './src/world/townDemo.js';
+import * as THREE from 'three';
+import { worldModules, mergeGeometries, toBufferGeometry } from './src/core/meshmerge.js';
+const PAL = [0xe8d9b5, 0xd9826a, 0x7fa7c9, 0xe6c35c, 0x8fbf84, 0xb69ad1, 0xe7a0a8, 0x9fd0c8];
+let colored = null;
+const paint = (w) => {
+  if (colored) { stage.scene.remove(colored); colored.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  colored = new THREE.Group();
+  const groups = new Map();
+  for (const m of worldModules(w, { L: stage.levelHeight, builtOnly: false })) {
+    const key = ((w.rock[m.cell] >> (m.lv - 1)) & 1) ? 'rock' : (w.color[m.cell] >= 0 ? w.color[m.cell] % PAL.length : 'plain');
+    if (!groups.has(key)) groups.set(key, []); groups.get(key).push(m);
+  }
+  for (const [key, list] of groups) colored.add(new THREE.Mesh(toBufferGeometry(THREE, mergeGeometries(list)), new THREE.MeshLambertMaterial({ color: key === 'rock' ? 0xb9c48a : key === 'plain' ? 0xf1ece0 : PAL[key] })));
+  stage.scene.add(colored);
+};
+const $ = (id) => document.getElementById(id);
+const grid = decorateCells(buildQuadGrid({ radius: 14, hexSize: 1 }));
+const stage = makeStage($('c'));
+const run = () => {
+  const fn = $('mode').value === 'demo' ? generateDemo : generateTown;
+  const t0 = performance.now();
+  const w = fn(new World(grid), +$('seed').value, +$('scheme').value);
+  const ms = performance.now() - t0;
+  stage.setWorld(w, { show: false }); paint(w);
+  const cells = grid.cells;
+  const st = { mode: $('mode').value, quay: cells.filter((c) => w.top(c) >= 1).length, houses: cells.filter((c) => w.top(c) >= 2).length,
+    towers: cells.filter((c) => w.top(c) >= 4).length, floating: cells.filter((c) => w.isSolid(c, 3) && !w.isSolid(c, 2) && !w.isSolid(c, 1)).length, ms: +ms.toFixed(1) };
+  window.__lab = { stats: st, ready: true };
+  $('stat').textContent = `码头格 ${st.quay}  房子格 ${st.houses}  塔(≥4层) ${st.towers}  悬空格 ${st.floating}  ${st.ms} ms`;
+};
+for (const id of ['mode', 'seed', 'scheme']) $(id).onchange = run;
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>四边形贴图：随机偏移 / 流动 UV 打散重复</title>
+<style>
+body{margin:0;background:#11161a;color:#d8e0e6;font:13px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+header{padding:10px 16px;border-bottom:1px solid #26323a}
+header a{color:#8fd0ff}
+main{padding:12px 16px}
+canvas{background:#0b1013;border:1px solid #26323a;display:block;margin:8px 0}
+pre{background:#0b1013;border:1px solid #26323a;padding:8px;white-space:pre-wrap}
+button{background:#203038;color:#d8e0e6;border:1px solid #3a4d57;border-radius:4px;padding:3px 10px;cursor:pointer}
+b{color:#fff} i{color:#9fe0a0;font-style:normal} s{color:#e08a8a}
+</style>
+</head>
+<body>
+<header><a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <b>四边形贴图：随机偏移 / 流动 UV 打散重复</b>
+<div style="color:#8a98a2">原版 src/quadtex.js → src/core/quad-tex.js（第 58 批 c3，实跑对照 tests/r58-quadtex.mjs）· 1015149712469524480 / 999185422403055616</div></header>
+<main>
+
+<canvas id="cv" width="760" height="420"></canvas>
+<pre id="hud"></pre>
+<script type="module">
+import { buildCards, cardUV, makeNoise, audit } from './src/core/quad-tex.js';
+import { buildQuadGrid } from './src/core/grid.js';
+const noise = makeNoise(7, 8);
+const cards = buildCards(12, { seed: 11, period: 1 });
+const rep = audit({ cards: 24, seed: 11, period: 1, cells: buildQuadGrid({ radius: 9, seed: 5 }).cells });
+const MODES = ['uniform', 'offset', 'flow'];
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+let t = 0;
+function render() {
+  const w = cv.width, h = cv.height;
+  g.clearRect(0, 0, w, h);
+  const stripH = (h - 44) / MODES.length;
+  for (let s = 0; s < MODES.length; s++) {
+    const cardW = Math.min((w - 84) / 6, stripH / 2 + 30);
+    for (let i = 0; i < 6; i++) {
+      const x0 = 74 + i * (cardW + 8), y0 = 34 + s * stripH, n = 14;
+      for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+        const [u, v] = cardUV(cards[i], (k + 0.5) / n, (j + 0.5) / n, t, MODES[s]);
+        const c = Math.round(30 + noise(u, v) * 190);
+        g.fillStyle = `rgb(${c},${Math.round(c * 0.62)},${Math.round(c * 0.3)})`;
+        g.fillRect(x0 + (k * cardW) / n, y0 + (j * cardW) / n, cardW / n + 1, cardW / n + 1);
+      }
+      g.strokeStyle = '#2b363b'; g.strokeRect(x0, y0, cardW, cardW);
+    }
+  }
+  g.fillStyle = '#7f9aa1'; g.font = '10px ui-monospace, Menlo, monospace';
+  MODES.forEach((m, i) => g.fillText(m, 12, 34 + i * stripH + 10));
+}
+const at10 = rep.stretch.find((r) => r.pitch === 10), sim = rep.similarity;
+document.getElementById('hud').innerHTML =
+  `两片卡片相似度：uniform <s>${sim[0].mean.toFixed(2)}</s> → offset <b>${sim[1].mean.toFixed(2)}</b> → flow(t=2.5) <b>${rep.flowAtT2_5.mean.toFixed(2)}</b>\n` +
+  `世界 UV 在 10° 掠射角被拉伸 <s>${at10.world.toFixed(1)}×</s> → fwidth 混合后 <i>${at10.blended.toFixed(1)}×</i>` +
+  ` · 代价：R 四边形网格上 <b>${(rep.seam.share * 100).toFixed(0)}%</b> 的边被撕开（${rep.seam.seams}/${rep.seam.edges}）`;
+let last = performance.now();
+function tick(now) { t += Math.min(0.05, (now - last) / 1000) * 0.5; last = now; render(); requestAnimationFrame(tick); }
+render(); requestAnimationFrame(tick);
+window.__lab = { ready: true, audit: rep };
+</script>
+</main>
+</body>
+</html>

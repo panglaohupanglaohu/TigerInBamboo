@@ -1,5 +1,6 @@
-import {planLanding,corridorBlocked,steerBoat} from './landing-plan.js';
-import { PROJECTILE_GRAVITY, defaultBallisticTable, createBallisticTable, createShotContract, pickBallisticShot, projectileState } from '../core/ballistic-table.js';
+import {planLanding,corridorBlocked,steerBoat,scheduleDeparture,hullFootprint,hullReef} from './landing-plan.js';
+import {convexDepthXZ} from '../core/obb.js';
+import { PROJECTILE_GRAVITY, defaultBallisticTable, createBallisticTable, createShotContract, pickBallisticShot, projectileState, battleDragBallisticTable } from '../core/ballistic-table.js';
 import { samplePath } from '../core/path-samples.js';
 import { atHouseDoor } from '../core/house-door-presence.js';
 import { easeUnitGroundHeight, easeUnitToHeight } from '../core/unit-ground-height.js';
@@ -48,9 +49,15 @@ import { BattleC02 } from './battle-c02.js';  // 第 56 批 C02：不规则血�
  */
 
 import * as THREE from 'three';
+import { bloodTextureCached } from './blood-decal.js';   // 第 61 批：血迹贴花贴图（?bloodTex=1 开，原作仅 combatlab 用）
+import { BattleHitFx } from './battle-hitfx.js';   // 第 62 批：hitfx（整队闪红 + 命中白尘）接主战斗，默认开（?hitFx=0 关）
 import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
+import { terrainCollider } from '../terrain/terrain-collide.js';
 import { buildLayeredFlowField } from './flowfield.js';
+import { castNavVisibility } from '../core/nav-visibility.js';
+import { castWorldRay } from '../core/space-visibility.js';   // 第 61 批：archerLos（engine/los.js → 弓手 AI，opt-in）
+import { crowdFluidStep, crowdMetrics } from '../world/navmesh-flow.js';   // 第 58 批 nav：群体流体（opt-in crowdFluid）
 
 /**
  * 弹道查找表（987267068495003648 "live tweak the cost function of my projectile trajectory lookup tables"）：
@@ -79,6 +86,31 @@ export class Battle {
     //   推水判定 / 空中翻滚 / 溺水下沉 / 水花 / drownStats；缺省走旧路径（击退 0.05、落水只标记死亡），库侧行为不变。
     this.knockoff = view.knockoffWater === true;
     this.splashes = []; this.splashGeo = new THREE.RingGeometry(0.82, 1, 24); this.drownStats = { knocked: 0, drowned: 0, vik: 0, def: 0 };
+    // 第 58 批 nav（opt-in，缺省全关 = 旧行为）：view.<名> === true 或 URL `?<名>=1`
+    //   crowdFluid    群体流体：密度压力 + 速度对齐叠加在 localSeparation 上（816743289500106752，world/navmesh-flow.crowdFluidStep）
+    //   boatSchedule  长船按到达时间错开：时间参数化扫掠盒与在航船冲突就推迟出发（boxtest，landing-plan.scheduleDeparture；trafficAudit 记实际船体重叠帧 / 压陆地帧）
+    //   ballisticDrag 阻力弹道：原版 Cost 表达式 + drag=2 的烘焙表（987267068495003648 / ballistic.js，ballistic-table.BATTLE_DRAG_BALLISTIC），飞行按烘焙弧
+    //   combatPoses   程序化动作姿态关键帧（挥砍 / 突刺 / 举盾 / 受击）+ 刃迹拖尾（combatfx 动作美术近似，core/combat-poses.js，由 battle-g3 画）
+    //   flowMode      'vertex'（顶点距离场连续流）| 'poly'（面级流场 + 通口 + 漏斗 + 视线捷径），见 battle-navigation.flowAim
+    const q58 = new URLSearchParams(globalThis.location?.search ?? ''), opt58 = (k) => view[k] === true || q58.get(k) === '1';
+    this.crowdFluid = opt58('crowdFluid'); this.boatSchedule = opt58('boatSchedule'); this.ballisticDrag = opt58('ballisticDrag'); this.trafficAudit = opt58('trafficAudit'); this.combatPoses = opt58('combatPoses');
+    //   animRig（第 62 批，默认开；view.animRig === false 或 ?animRig=0 关）：原创骨骼关键帧——双臂 / 双脚 / 剑斧 / 弓 + 零打滑步态 + 片段 crossfade（core/keyframe-rig.js，由 battle-g3 画）
+    this.animRig = view.animRig !== false && q58.get('animRig') !== '0';
+    //   legacyBerthCheck  复现旧口径：岸礁查到泊位前沿（berthClear 0）——单船会在空海面让行死锁（r58 berth 测试 / r59 种子扫描：约 1/7 局首船 26 s 不靠岸）。默认关 = berthClear .8
+    this.legacyBerthCheck = opt58('legacyBerthCheck');
+    // 第 60 批（opt-in，缺省关 = 旧行为）：view.<名> === true 或 URL `?<名>=1`
+    //   archNav        piercefloor → 导航：拱下格按画出来的拱腹净空（archPassage × 身高/半径）判可走，过不去的拱下节点不进图
+    //   terrainCollide overhangterrain → 单位：WorldMesh 记录形变地形面（world.terrainSurface），接地单位被形变侧壁推出、脚高贴形变顶面
+    this.archNav = opt58('archNav'); this.terrainCollide = opt58('terrainCollide');
+    // 第 61 批（opt-in）archerLos：engine/los.js → 弓手 AI。只射分层导航图上「门户角度采样可见」的敌人（core/nav-visibility
+    //   castNavVisibility，按 (节点, 图版本) 缓存），门户不通时再走体素光学射线（space-visibility castWorldRay，崖顶往下射）；
+//   最近敌人被挡就改射射程内最近的可见者，都不可见则不放箭。
+    //   这是导航图可见性，不是三角网格光学遮挡（810878197134950401 原话 "approximate line of sight on a nav mesh"）。
+    this.archerLos = opt58('archerLos'); this.losStats = { checks: 0, nav: 0, optical: 0, blocked: 0, retarget: 0 };
+    // flowMode 缺省 'vertex'（实测取舍，tests/r58-poly-flow.mjs）：'poly' 在四边 / 混合各 3 局种子化 1200 帧里卡步 12278→10735 / 3176→2909、
+    //   四边采纳率 .833→.876、步行总长 1312→1285，无人走出分层图；但会让 C01 成列行军到达后的方块落位挤到 0.019（tests/battle-c01.mjs
+    //   要求 0.1–0.2），所以不默认开。?flowMode=poly / view.flowMode='poly' 开
+    this.flowMode = view.flowMode ?? q58.get('flowMode') ?? 'vertex';
     this.group = new THREE.Group();
     view.scene.add(this.group);
     const mk = (geo, color) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), MAX); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); m.castShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; };
@@ -168,8 +200,15 @@ export class Battle {
     this.dropPoints.frustumCulled = false; this.dropPoints.renderOrder = 6;
     this.group.add(this.dropPoints);
     // 血：贴地的扁圆（累积，不消失 —— 环境叙事）
-    const splat = new THREE.CircleGeometry(1, 9); splat.rotateX(-Math.PI / 2);
-    this.blood = new THREE.InstancedMesh(splat, new THREE.MeshBasicMaterial({ color: '#8e1f24', transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 600);
+    // 第 61 批（REACode blooddecal + meleeblood）：血用三层结构贴图（核心团/外沿碎团/卫星点，沿喷溅向拉长 1.6×）。
+    // 原作只在 combatlab 用它、主战斗仍是纯色圆片（且 C02 bloodShape 另有不规则贴图档）→ 这里同口径：
+    // ?bloodTex=1 或 view.bloodTex=true 才开，默认圆片不变。
+    this.bloodTex = (view.bloodTex === true || q58.get('bloodTex') === '1') && typeof document !== 'undefined';
+    const splat = this.bloodTex ? new THREE.PlaneGeometry(2, 2) : new THREE.CircleGeometry(1, 9); splat.rotateX(-Math.PI / 2);
+    const bloodMat = this.bloodTex
+      ? new THREE.MeshBasicMaterial({ map: bloodTextureCached(1, -0.6), color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+      : new THREE.MeshBasicMaterial({ color: '#8e1f24', transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    this.blood = new THREE.InstancedMesh(splat, bloodMat, 600);
     this.blood.count = 0; this.blood.frustumCulled = false; this.blood.renderOrder = 5;
     this.group.add(this.blood);
     // 箭：细长条
@@ -253,6 +292,7 @@ export class Battle {
     this.showPassages=true;
     // 903647529203634176：挨打时被真正打到的那个单位头顶跳「+4」（白色带阴影、屏幕正立、不同单位不合并）
     this.damageNumbers=[];this.damageSprites=[];this.damageTexCache=new Map();
+    this.hitFx = new BattleHitFx(this.group, { enabled: view.hitFx !== false && new URLSearchParams(globalThis.location?.search ?? '').get('hitFx') !== '0' });
     this.damageStats={spawned:0,live:0,lastValue:0,lastUnit:-1,hitSet:0,merged:0,kills:0,lastKind:'damage',thrustFrames:0,lastThrustHits:0,lastThrustPopups:0,lastThrustKills:0};
     // [opt-in] 击杀升级（827215002448846848 残差）：view.unitPromotion=true 或 ?unitPromotion=1。
     // 本地最小机制（非原作复现）：击杀数 → 等级 → 头盔/盾色阶；库侧缺省关，缺省行为不变。
@@ -303,7 +343,9 @@ export class Battle {
     // 902069261304287232 / 901842167508992000（第 115 轮）：主战斗默认走「导航面内连续流向」——
     // 原片里人群是在导航面内连续地流，不是排成一列走格心；逐面常量只剩 fallback。
     // 关掉仍可用 battle.g3.set('continuousFlow', false) 或 URL `?continuousFlow=0`。
-    this.navigation = new BattleNavigation(world,this.view.index,{levelHeight:this.L,continuousFlow:true});
+    if (this.terrainCollide && !world.terrainCollide) { world.terrainCollide = true; this.view.worldMesh?.invalidate?.(); }
+    this.navigation = new BattleNavigation(world,this.view.index,{levelHeight:this.L,continuousFlow:true,flowMode:this.flowMode,underArches:this.archNav?()=>this.#archBudgets():null});
+    this.crowdStats = { samples: 0, overlaps: 0, peakRho: 0, alignSum: 0, alignN: 0 };
     // 906425294533394432 / 797119718477991936：洞口占用表随开局重建（跨单位状态，不能挂在一棵树上）。
     this.doors = this.doorsOn ? new DoorOccupancy() : null;
     this.doorStats = { waits: 0, waitFrames: 0, lastDenied: null };
@@ -311,12 +353,13 @@ export class Battle {
     this.t = 0; this.scale = 1; this.paused = false; this.wave = 0; this.nextWave = 3; this.selected = null;
     this.units = []; this.squads = []; this.boats = []; this.arrows = []; this.houses = [];
     // 974325184525201409：动态避让/岸礁接线的运行计数（hold/侧偏按帧计，originBlocked 按发船次计）
-    this.trafficStats = { holdFrames: 0, sidestepFrames: 0, originBlocked: 0 };
+    this.trafficStats = { holdFrames: 0, sidestepFrames: 0, originBlocked: 0, scheduled: 0, delayed: 0, delaySum: 0, predicted0: 0, predicted: 0, hullOverlapFrames: 0, reefFrames: 0, maxReef: 0 };
     this.blood.count = 0;
     this.poolGrow = [];
     this.drops = []; this.dropPoints.geometry.setDrawRange(0, 0);
     this.damageNumbers = [];
     for (const sp of this.damageSprites) sp.visible = false;
+    this.hitFx?.reset();
     this.damageStats = { spawned: 0, live: 0, lastValue: 0, lastUnit: -1, hitSet: 0, merged: 0, kills: 0, lastKind: 'damage', thrustFrames: 0, lastThrustHits: 0, lastThrustPopups: 0, lastThrustKills: 0 };
     this.promotionStats = { credited: 0, promoted: 0, last: null };   // [opt-in] unitPromotion 计数随新开局重置
     this.navCache = new Map();
@@ -415,9 +458,36 @@ export class Battle {
       depthMin:+(Number.isFinite(minDepth)?minDepth:0).toFixed(2),depthMax:+maxDepth.toFixed(2),
       dots:n,pixelRatio:pr};
   }
+  /** 第 60 批 archNav：当前 World 版本对应的 buildings.js archBudgets（网格还没按此版本重建时为 null → 导航退回旧口径）。 */
+  #archBudgets() {
+    const wm=this.view.worldMesh;
+    return wm&&this.world&&wm.builtVersion===this.world.version?(wm.buildStats?.archBudgets??null):null;
+  }
+  #underArchesOpt() { const ab=this.archNav?this.#archBudgets():null; return ab?{archBudgets:ab,height:this.navigation?.unitHeight??.18,radius:this.navigation?.radius??0}:null; }
+  /** 第 60 批 terrainCollide：当前 World 版本的形变地形碰撞器（world.terrainSurface 由 WorldMesh 重建时记录；没有就 null）。 */
+  #terrainCol() {
+    if (!this.terrainCollide || !this.world) return null;
+    const surf = this.world.terrainSurface;
+    if (!surf || surf.version !== this.world.version) return null;
+    if (this._tcol?.surf !== surf) this._tcol = { surf, col: terrainCollider(this.world, surf), pushes: 0, snaps: 0 };
+    return this._tcol.col;
+  }
+  /**
+   * 接地单位：在身体中段高度把圆柱推出形变侧壁（只接受仍在同一格内的推移，导航图的格归属不变），
+   * 脚高取形变顶面——只在它与导航脚高相差不到半层时采用（在建筑楼面/楼梯上时地形顶面在脚下更低处，不能拿来贴）。
+   */
+  #terrainFoot(u, col) {
+    const nav = this.navigation.footHeight ? this.navigation.footHeight(u) : (u.navFloor ?? Math.round(u.y / this.L)) * this.L;
+    const r = u.radius ?? this.navigation.radius ?? .055, c0 = this.view.index.cellAt(u.x, u.z);
+    const p = col.pushOut(u.x, nav + .06, u.z, r);
+    if ((p.x !== u.x || p.z !== u.z) && c0 && this.view.index.cellAt(p.x, p.z) === c0) { u.x = p.x; u.z = p.z; this._tcol.pushes++; }
+    const h = col.heightAt(u.x, u.z, nav + this.L * .45);
+    u.terrainFootY = h && Math.abs(h.y - nav) < this.L * .5 ? h.y : null;
+    if (u.terrainFootY != null) this._tcol.snaps++;
+  }
   refreshPassages() {
     if(!this.world||this.view.worldMesh.builtVersion!==this.world.version)return;
-    const nav=buildNav(this.world), markers=passageMarkers(this.world,nav,{levelHeight:this.L});
+    const nav=buildNav(this.world,{underArches:this.#underArchesOpt()}), markers=passageMarkers(this.world,nav,{levelHeight:this.L});
     // Project once onto the rendered deformed terrain / stair geometry. Linear
     // height interpolation otherwise buries dots inside a stepped cliff.
     // 台阶：射线下会先打到台阶上方的高台/挑檐，所以要取**最接近插值高度**的那个水平面，
@@ -502,7 +572,7 @@ export class Battle {
   }
   #nav(goal) {
     let n = this.navCache.get(goal.id);
-    if (!n) { n = buildNav(this.world, { start: goal }); this.navCache.set(goal.id, n); }
+    if (!n) { n = buildNav(this.world, { start: goal, underArches: this.#underArchesOpt() }); this.navCache.set(goal.id, n); }
     return n;
   }
   #cellAt(x, z) { return this.view.index.cellAt(x, z); }
@@ -792,6 +862,8 @@ export class Battle {
     mesh.scale.setScalar(bs);   // [opt-in]
     this.group.add(mesh);
     const boat = { mesh, from, stop: berth, dir, t: 0, state: 'in', land, crew: [], stains: [], trail: [], x: from[0], z: from[1], avoid: 0, inDur: origins.length ? Math.max(9, Math.hypot(from[0] - berth[0], from[1] - berth[1]) / 1.5) : 9 };
+    // [opt-in 第 58 批 boatSchedule] 时间参数化扫掠调度：整段生命期与在航船同刻船体矩形无冲突的最小出发延迟（boxtest）
+    if (this.boatSchedule) { const s = scheduleDeparture(boat, this.boats, { bs }); boat.delay = s.delay; const ts = this.trafficStats; ts.scheduled++; ts.delayed += s.delay > 0 ? 1 : 0; ts.delaySum += s.delay; ts.predicted0 += s.conflicts0; ts.predicted += s.conflicts; }
     const n = 6 + Math.min(6, this.wave * 2);
     for (let k = 0; k < n; k++) { const u = this.#spawn(TEAM.VIK, land, null, k, { x: from[0], z: from[1], y: 0.05 }, this.wave >= 3 && k === 0 ? 'big' : 'small'); u.onBoat = boat; u.seat = k; boat.crew.push(u); }
     this.boats.push(boat);
@@ -961,7 +1033,9 @@ export class Battle {
     for (let bi = 0; bi < this.boats.length; bi++) {
       const b = this.boats[bi];
       if (b.state === 'in') {
-        const st = steerBoat(b, this.boats, bi, { world: this.world, except: [b.land] });
+        if (b.delay > 0) { b.delay -= dt; b.hold = false; b.x = b.from[0]; b.z = b.from[1]; }   // [opt-in boatSchedule] 母船处候发，不占让行
+        else {
+        const st = steerBoat(b, this.boats, bi, { world: this.world, except: [b.land], berthClear: this.legacyBerthCheck && !this.boatSchedule ? 0 : 0.8 });
         b.hold = st.hold; this.trafficStats.holdFrames += st.hold ? 1 : 0; this.trafficStats.sidestepFrames += st.offset ? 1 : 0;
         b.avoid = (b.avoid || 0) + ((st.hold ? b.avoid || 0 : st.offset) - (b.avoid || 0)) * Math.min(1, dt * 3);
         if (!st.hold) {
@@ -970,10 +1044,11 @@ export class Battle {
           b.x = b.from[0] + (b.stop[0] - b.from[0]) * e; b.z = b.from[1] + (b.stop[1] - b.from[1]) * e;
           if (b.t >= 1) { b.state = 'unload'; b.wait = 0; b.avoid = 0; }
         }
+        }
       } else if (b.state === 'unload') {
         b.hold = false;
         b.wait += dt;
-        for (const u of b.crew) if (u.onBoat && !u.dead && b.wait > 0.3 + u.seat * 0.25) { u.onBoat = null; u.x = b.land.cx + (Math.random() - 0.5) * 0.3; u.z = b.land.cz + (Math.random() - 0.5) * 0.3; }
+        for (const u of b.crew) if (u.onBoat && !u.dead && b.wait > 0.3 + u.seat * 0.25) { u.onBoat = null; u.x = b.land.cx + (Math.random() - 0.5) * 0.3; u.z = b.land.cz + (Math.random() - 0.5) * 0.3; if (this.#cellAt(u.x, u.z) !== b.land) { u.x = b.land.cx; u.z = b.land.cz; } }   // r59：小格 / 窄滩上 ±.15 抖动会落到邻海格（navFloor 仍是登陆层 → 出分层图），落出登陆格就回格心
         if (b.crew.every((u) => !u.onBoat || u.dead) && b.wait > 4) { b.state = 'out'; b.t = 0; }
       } else {
         const st = steerBoat(b, this.boats, bi);
@@ -997,6 +1072,14 @@ export class Battle {
       // 粘在船上的血：跟着船移动
       for (const st of b.stains) this.blood.setMatrixAt(st.i, resolvePlatformAnchor(b.mesh.matrix, st.local));
       if (b.stains.length) this.blood.instanceMatrix.needsUpdate = true;
+    }
+    // [第 58 批] trafficAudit：实际船体两两俯视重叠帧 + 在航船体压陆地帧（泊位贴岸格除外；卸货中、船头仍在泊位区（距泊位 < 0.8 + 半船长 0.74）时不计——泊位区贴岸是规划期 seawayBox 放行的）——boatSchedule 补前→补后对账用
+    if (this.trafficAudit) {
+      const ts = this.trafficStats, live = this.boats.filter((b) => !(b.delay > 0)), hulls = live.map((b) => hullFootprint(b.x, b.z, b.dir, this.boatScale));
+      let ov = false; for (let i = 0; i < hulls.length && !ov; i++) for (let j = i + 1; j < hulls.length; j++) if (Math.hypot(live[i].x - live[j].x, live[i].z - live[j].z) < 2 * this.boatScale && convexDepthXZ(hulls[i], hulls[j]) > 1e-6) { ov = true; break; }
+      if (ov) ts.hullOverlapFrames++;
+      let reef = false; for (const b of live) { if (b.state === 'unload' || Math.hypot(b.x - b.stop[0], b.z - b.stop[1]) < 1.54 * this.boatScale) continue; const r = hullReef(this.world, b.x, b.z, b.dir, this.boatScale, { except: [b.land] }); if (r.depth > 1e-6) { reef = true; ts.maxReef = Math.max(ts.maxReef, r.depth); } }
+      if (reef) ts.reefFrames++;
     }
     // 984813819280191488：刚流下来的地面血泊还在往外渗（约 2.4s 铺到 1.42 倍），之后定型。
     if (this.poolGrow.length) {
@@ -1036,6 +1119,9 @@ export class Battle {
     }
     // 单位
     const alive = this.units.filter((u) => !u.dead);
+    // 第 58 批 nav：群体流体的对齐项要「上一帧」的速度 —— 先记帧初位置，循环后统一写 vx/vz（不受循环顺序影响）
+    const fluid0 = this.crowdFluid && dt > 0 ? alive.map((u) => [u.x, u.z]) : null;
+    const tcol = this.#terrainCol();
     for (const u of alive) {
       const stunned = stepStun(u, dt);
       if (this.c03.step(u, dt)) continue;   // C03：Plunge 跃起中
@@ -1055,6 +1141,8 @@ export class Battle {
       // 828984794407170048（G5）：逐人取脚下真实地面（楼梯上是那一级踏面），不只是整层高度。
       // 所有接地单位每帧都向脚高缓动一次 —— 近战/横扫/刺击/眩晕/待命时层高变化也不许冻在半空；
       // 坠落/船上/跃起各有自己的 y（上面 continue 掉），dt=0（暂停/零步长）时公式自然冻结。
+      if (tcol) this.#terrainFoot(u, tcol); else if (u.terrainFootY != null) u.terrainFootY = null;
+      if (u.terrainFootY != null) u.y = easeUnitToHeight(u.y, u.terrainFootY, dt); else
       u.y = this.navigation.footHeight ? easeUnitToHeight(u.y, this.navigation.footHeight(u), dt) : easeUnitGroundHeight(u.y, u.navFloor ?? Math.max(0, Math.round(u.y / this.L)), this.L, dt);
       if (stunned) { u.thrust = u.spearRecovery = null; continue; } // Getting hit interrupts the thrust.
       u.cd -= dt;
@@ -1109,8 +1197,8 @@ export class Battle {
         continue;
       }
       if (archer && foe && foe.team === TEAM.VIK && fd < 4.5 && u.cd <= 0) {
-        u.cd = 1.6 + Math.random() * 0.6;
-        this.#shoot(u, foe);
+        const tgt = this.archerLos ? this.#losTarget(u, foe, alive) : foe;
+        if (tgt) { u.cd = 1.6 + Math.random() * 0.6; this.#shoot(u, tgt); }
       }
       // 走：守军走向小队目标，维京人走向最近的小屋（站在门口）
       let goal = null, goalFloor = null;
@@ -1179,11 +1267,19 @@ export class Battle {
         const s = Math.min(d, speed * dt) / d;
         // Local overlap separation supplements the stable lane target above.
         const separation = localSeparation(u,alive,dt,{heightTolerance:this.L*.6});
+        if (this.crowdFluid) { const fl = crowdFluidStep(u, alive, dt, { heightTolerance: this.L * .6 }); separation.x += fl.x; separation.z += fl.z; }
         this.#step(u, dx * s, dz * s, separation, plan);
         u.face = Math.atan2(dx, dz);
       }
       // 828984794407170048：层高缓动已上移到本循环前段 —— 落地/近战/待命所有接地状态共用同一处，
       // 走路分支不再单写一遍（写两遍会让移动单位每帧缓动两次、等效速率翻倍，不是已验收的 exp(-10) 解析曲线）。
+    }
+    if (fluid0) {
+      alive.forEach((u, i) => { u.vx = (u.x - fluid0[i][0]) / dt; u.vz = (u.z - fluid0[i][1]) / dt; });
+      if ((this.crowdStats.frame = (this.crowdStats.frame ?? 0) + 1) % 10 === 0) {
+        const m = crowdMetrics(alive, { heightTolerance: this.L * .6 }), cs = this.crowdStats;
+        cs.samples++; cs.overlaps += m.overlaps; cs.peakRho = Math.max(cs.peakRho, m.peakRho); if (m.align !== null) { cs.alignSum += m.align * m.pairs; cs.alignN += m.pairs; }
+      }
     }
     // 洞口占用收尾：死者/消失者的占用与排队要立刻摘掉，否则后面的人会白等一个 ttl。
     if (this.doors) this.doors.sweep((id) => this.units.some((u) => u.uid === id && !u.dead), this.t);
@@ -1245,6 +1341,7 @@ export class Battle {
     if (this.knockoff) { for (const u of this.units) if (u.drown) u.drown.t += dt; stepSplashes(this.splashes, dt); }
     // 血滴：抛物线落地 → 一小摊血
     this.#updateDamageNumbers(dt);
+    this.hitFx.update(this.t, this.view.camera);
     for (const d of this.drops) { d.vy -= 5 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; const gy = this.#groundY(d.x, d.z); if (d.y <= gy) { d.done = true; this.#bleed(d.x, gy, d.z, 0.02 + Math.random() * 0.02); } }
     this.drops = this.drops.filter((d) => !d.done);
     // 把还在飞的血滴画出来（落地那一下才变成贴地血斑）
@@ -1586,7 +1683,7 @@ export class Battle {
     if (by && !v.onBoat && !v.dead) {
       // [opt-in] knockoffWater：长矛沿矛轴「顶着走」0.12（knockoff-water.hitShove），其余同原值 0.05
       const shove = this.knockoff ? hitShove(v, by, thrust) : (() => { const dx = v.x - by.x, dz = v.z - by.z, d = Math.hypot(dx, dz) || 1; return { nx: dx / d, nz: dz / d, dist: 0.05, spear: false }; })();
-      const nx = shove.nx, nz = shove.nz;
+      const nx = shove.nx, nz = shove.nz, ox = v.x, oz = v.z;
       v.x += nx * shove.dist; v.z += nz * shove.dist;
       for (let k = 0; k < 4; k++) this.drops.push({ x: v.x, y: v.y + 0.12, z: v.z, vx: nx * (0.5 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.3, vy: 0.2 + Math.random() * 0.35, vz: nz * (0.5 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.3 });
       // 崖边：往后一步就比脚下低 ≥ 2 层 → 被打下去
@@ -1600,12 +1697,15 @@ export class Battle {
         beginKnockoff(v, shove, v.navFloor ?? (here ? w.top(here) : 0), shove.spear ? 2.2 : 1.6);
         this.drownStats.knocked++;
       }
+      // 第 58 批 nav：没被打下崖 / 落水时，击退后的位置必须仍在分层图里、身体圆盘放得下 —— 否则退回原地
+      // （实测 quad 岛约 1/6 局有守军被推进 3 层高的实心格，navFloor 2 却站在 top 3 的格里，走出分层图）
+      if (!v.fall && !v.drown) { const node = this.navigation.unitNode(v); if (!node || !this.navigation.discFits(node, v.x, v.z, v.radius ?? this.navigation.radius)) { v.x = ox; v.z = oz; } }
     }
     const hpBefore = v.hp;
     damageCombatUnit(v);
     // 只给真的掉了血的单位跳数字（打空 / 已死都不给）
     const dmg = damageValue(hpBefore, v.hp);
-    if (dmg > 0) this.#damagePopup(v, dmg);
+    if (dmg > 0) { this.#damagePopup(v, dmg); this.hitFx.onHit(v, this.t, v.bodyScale ?? 1, this.view.visualOffset ? this.view.visualOffset(v.x, v.z) : 0); }
     v.thrust = v.spearRecovery = null;
     if (v.hp > 0) stunUnit(v);
     else v.stunRemaining = 0;
@@ -1733,7 +1833,31 @@ export class Battle {
       blockedAt: (x, y, z) => { const c = this.#cellAt(x, z); return !!(c && y >= 0 && this.world.isSolid(c, Math.floor(y / L) + 1)); },
       groundAt: (x, z) => { const c = this.#cellAt(x, z); return c ? this.world.top(c) * L : null; } });
   }
+  /** archerLos：u 所在导航节点出发的门户可见节点集（按图对象 + 节点缓存）。 */
+  #losVisible(u) {
+    const g = this.navigation.graph, n = this.navigation.unitNode(u); if (!g || !n) return null;
+    if (this._losGraph !== g) { this._losGraph = g; this._losCache = new Map(); }
+    let v = this._losCache.get(n.id);
+    if (!v) { let r = null; try { r = castNavVisibility(g, n.id, { rays: 64, maxRange: 4.6, maxFloorDelta: 2 }); } catch { r = null; } v = r?.ok ? new Set(r.visibleNodes) : 'all'; this._losCache.set(n.id, v); }
+    return v;
+  }
+  #losTarget(u, foe, alive) {
+    const vis = this.#losVisible(u); this.losStats.checks++;
+    // 先查导航门户可见（engine/los）；跨楼层 / 崖顶往下看时门户图不连通，再用体素光学射线（core/space-visibility castWorldRay）补判。
+    const eye = { x: u.x, y: (u.y ?? 0) + .3, z: u.z };
+    const clear = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz); if (d < 1e-6) return true; return castWorldRay(this.world, this.view.index, a, { x: dx / d, y: dy / d, z: dz / d }, { maxDist: d, levelHeight: this.L }) >= d - 1e-6; };
+    // 直线视线，或抛射弧（中点抬高 0.3·水平距）两段都不穿体素——崖顶弓手往崖下抛射。
+    const optical = (f) => { const t = { x: f.x, y: (f.y ?? 0) + .2, z: f.z }, h = Math.hypot(t.x - eye.x, t.z - eye.z), apex = { x: (eye.x + t.x) / 2, y: Math.max(eye.y, t.y) + .3 * h, z: (eye.z + t.z) / 2 }; return clear(eye, t) || (clear(eye, apex) && clear(apex, t)); };
+    const seen = (f) => { if (f.onBoat) return true; const n = this.navigation.unitNode(f); if (vis && vis !== 'all' && n && vis.has(n.id)) { this.losStats.nav++; return true; } if (optical(f)) { this.losStats.optical++; return true; } return false; };
+    if (seen(foe)) return foe;
+    this.losStats.blocked++;
+    let best = null, bd = 4.5;
+    for (const v of alive) { if (v === foe || v.team !== TEAM.VIK || v.dead) continue; const d = Math.hypot(v.x - u.x, v.z - u.z); if (d < bd && seen(v)) { bd = d; best = v; } }
+    if (best) this.losStats.retarget++;
+    return best;
+  }
   #shoot(u, foe) {
+    u.shotAt = this.t;   // 第 62 批 animRig：放箭事件（弓手 shoot 片段）
     const m = new THREE.Mesh(this.arrowGeo, this.arrowMat);
     this.group.add(m);
     const lead = 0.25;
@@ -1741,7 +1865,9 @@ export class Battle {
     const from = [u.x, u.y + 0.15*(u.bodyScale??1), u.z];
     const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
     const contract = this.shotContract;
-    const shot = pickBallisticShot(this.projectileTable??defaultBallisticTable, dist, to[1] - from[1],
+    // 第 58 批 ballisticDrag：未显式装表时换原版 drag=2 + 原 Cost 表达式的烘焙表（BATTLE_DRAG_BALLISTIC），箭按烘焙折线飞
+    const table = this.projectileTable ?? (this.ballisticDrag ? battleDragBallisticTable() : defaultBallisticTable);
+    const shot = pickBallisticShot(table, dist, to[1] - from[1],
       contract ? (s) => contract.validate(from, to, s, G).ok : null);
     if (!shot) { this.group.remove(m); return; }   // 查表没有解或契约全拒：够不着/不合法
     // 轨迹线：从出箭点到箭当前位置，随箭一起长；落定就收掉
@@ -1763,6 +1889,7 @@ export class Battle {
     let n = 0, nSpear = 0, nStun = 0;
     for (const u of this.units) {
       if (n >= MAX) break;
+      let fa = 0;
       if (u.drown && u.drown.t > DROWN_SINK_SEC) continue;   // [opt-in] 沉下去了，不再画
       if (u.dead && this.view.goreOff && !u.drown) continue;
       if (u.drown) {
@@ -1792,6 +1919,8 @@ export class Battle {
         col.copy(u.bodyColor ?? (u.team === TEAM.DEF ? (u.squad?.archer ? COL.defArcher : COL.def) : COL.vik));   // [opt-in] u.bodyColor：单位衣色覆盖（龙纛队黄金战衣 / 罗马红）
         // 血量改由皮肤空间的血斑表达（aSoak），整体只略微发红（goreOff 时连这层也不画）
         if (gore) col.lerp(new THREE.Color('#9e1f24'), u.soak * 0.15);
+        fa = this.hitFx.amount(u, this.t);   // 第 62 批 hitfx：整队闪红（衣 / 头盔 / 盾一起）
+        this.hitFx.tint(col, fa);
       }
       s.setScalar(this.spriteBatch.enabled && !u.dead ? 0 : u.bodyScale??1);
       q.setFromEuler(e);
@@ -1811,8 +1940,8 @@ export class Battle {
         if (u.headYaw) this._headRot.multiply(this._headRotY.makeRotationY(u.headYaw));
         this.mHead.setMatrixAt(n, this._headMat.copy(m).multiply(this._headRot));
       } else this.mHead.setMatrixAt(n, m);
-      this.mHead.setColorAt(n, appearance ? col.set(appearance.helmet) : u.team === TEAM.DEF ? COL.shieldD : COL.cream);
-      this.mShield.setMatrixAt(n, m); this.mShield.setColorAt(n, appearance ? col.set(appearance.shield) : u.team === TEAM.DEF ? COL.shieldD : COL.shieldV);
+      this.mHead.setColorAt(n, fa > 0 ? this.hitFx.tint(col.set(appearance ? appearance.helmet : u.team === TEAM.DEF ? COL.shieldD : COL.cream), fa) : appearance ? col.set(appearance.helmet) : u.team === TEAM.DEF ? COL.shieldD : COL.cream);
+      this.mShield.setMatrixAt(n, m); this.mShield.setColorAt(n, fa > 0 ? this.hitFx.tint(col.set(appearance ? appearance.shield : u.team === TEAM.DEF ? COL.shieldD : COL.shieldV), fa) : appearance ? col.set(appearance.shield) : u.team === TEAM.DEF ? COL.shieldD : COL.shieldV);
       if (u.squad?.pike && !u.dead && !this.spriteBatch.enabled) {
         const phase = u.thrust ?? u.spearRecovery, idle = .32;
         const length = u.thrust ? u.thrust.length*u.thrust.age/u.thrust.duration :

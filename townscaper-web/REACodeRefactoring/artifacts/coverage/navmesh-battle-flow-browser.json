@@ -39,6 +39,9 @@
     "team": 0,
     "flow": {
       "continuousFlow": false,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,
@@ -71,6 +74,9 @@
     "team": 0,
     "flow": {
       "continuousFlow": true,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,
@@ -115,6 +121,9 @@
     "visible": true,
     "flow": {
       "continuousFlow": true,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,

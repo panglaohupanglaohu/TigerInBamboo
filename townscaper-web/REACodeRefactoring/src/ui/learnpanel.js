@@ -167,6 +167,7 @@ export function mountLearnPanel(view, town, { getScene = () => '', loadScene = (
         ${GUIDE_RULES.map(([t, d], i) => `<div class="lp-row" style="grid-template-columns:18px 1fr"><b style="color:#2f7f8a">${i + 1}</b><span><b>${t}</b><small>${d}</small></span></div>`).join('')}
         <p class="lp-note" style="margin-top:6px">流程：选题（路线里的一步）→ 读原文 → 抽帧看画面 → 定落点与可复用接口 → 实现 → 截图验证 → 加 setDebug 开关并在 pipeline.js 写 toggle → 登记三处。</p>
       </details>
+      ${statsHtml(L, esc)}
       <details open>
         <summary>其他页面<em>${flow}</em></summary>
         <div style="margin-top:4px">${PAGES.map(([href, name, desc]) => `<a class="lp-page" href="${href}"><b>${name} →</b><small>${desc}</small></a>`).join('')}</div>
@@ -270,14 +271,50 @@ function archHtml() {
     </details>`;
 }
 
+/**
+ * 第 58 批 c2 补回原版 src/learnpanel.js 的「逆向进度」口径（原版 STATS 闭包，逐行照搬为纯函数）：
+ * 进度只从 learn/data.js 派生、不另存；已学 = game+engine+both，待学 = partial+todo，不用学 = na+ref，
+ * pct = round(已学/总数·100)，recent = 已学且有落点、按日期倒序前 3 条。
+ */
+export function learnStats(items = []) {
+  const by = {};
+  for (const it of items) by[it.status] = (by[it.status] || 0) + 1;
+  const doneKeys = ['game', 'engine', 'both'];
+  const done = doneKeys.reduce((n, k) => n + (by[k] || 0), 0);
+  const partial = by.partial || 0;
+  const todo = by.todo || 0;
+  const na = (by.na || 0) + (by.ref || 0);
+  const total = items.length || 1;
+  const recent = items
+    .filter((it) => doneKeys.includes(it.status) && it.where)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, 3);
+  return { by, done, partial, todo, na, total, pct: Math.round((done / total) * 100), recent };
+}
+
+/** 原版「逆向进度」卡（收起的 details，放在「其他页面」前）。 */
+function statsHtml(L, esc) {
+  if (!L?.items) return '';
+  const S = learnStats(L.items);
+  return `<details class="lp-stats">
+      <summary>学习进度（原版口径）<em>${S.done}/${S.total} · ${S.pct}%</em></summary>
+      <div style="margin:6px 4px;font-size:11.5px">
+        <div style="height:6px;background:rgba(30,60,70,.12);border-radius:3px;margin:4px 0 6px;overflow:hidden"><div style="height:100%;width:${S.pct}%;background:linear-gradient(90deg,#3f8f7a,#8fe0c2)"></div></div>
+        已用于城镇 <b>${S.by.game || 0}</b>　引擎实现 <b>${S.by.engine || 0}</b>　两边都用 <b>${S.by.both || 0}</b>　部分 <b>${S.by.partial || 0}</b>
+        <small class="lp-np">待学：半成品 ${S.partial} + 没做 ${S.todo} · 不用学 ${S.na}</small>
+        ${S.recent.map((it) => `<small class="lp-np">· ${it.date} <code>${esc((it.where || '').split(' / ')[0])}</code></small>`).join('')}
+      </div>
+    </details>`;
+}
+
 function flash(btn, msg) {
   const old = btn.textContent;
   btn.textContent = msg;
   setTimeout(() => { btn.textContent = old; }, 1200);
 }
 
-/** Find a cell that shows the requested feature in the current town. */
-function findFeature(kind, town) {
+/** Find a cell that shows the requested feature in the current town.（第 58 批 c2：导出，供实验页 / node 测试直接调） */
+export function findFeature(kind, town) {
   const cells = town.grid.cells;
   const nb = (c, i) => (c.edgeNeighbors[i] >= 0 ? cells[c.edgeNeighbors[i]] : null);
   const L = 0.5;

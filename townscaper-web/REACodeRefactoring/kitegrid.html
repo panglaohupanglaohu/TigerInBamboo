@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>风筝格网格与坏格体检 · REACode 重构版（第 58 批 c2）</title>
+<style>
+  body { margin: 0; padding: 14px 18px; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; background: #f4f1ea; color: #1d2f36; }
+  h1 { font-size: 16px; margin: 0 0 4px; } p { margin: 3px 0; color: #4d6369; } a { color: #2f7f8a; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; } canvas { border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,.2); background: #fff; }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>六边形 → 三角 → 合并成四边 → 细分 → 松弛（原版 grid.js 口径）</h1>
+<p>原型：<code>REACode/src/grid.js</code> → <code>src/core/kite-grid.js</code>（第 58 批逐行移植，tests/r58-grid.mjs 逐值对照；R 主网格仍是 <code>src/core/grid.js</code> 的 buildQuadGrid）· <a href="pipeline.html">管线</a></p>
+<p>红色 = 体检抓到的坏格（反绕 / 凹 / 塌缩）；关掉"修复"可看到原文 bug 里反转格塌成一团的样子。</p>
+<div class="row">半径 <input id="r" type="number" value="8" min="3" max="14" style="width:50px" /> 抖动 <input id="j" type="range" min="0" max="60" value="22" /> <span id="jv"></span>
+  松弛 <input id="rp" type="number" value="6" min="0" max="20" style="width:50px" /> <label><input id="san" type="checkbox" checked /> 修复坏格</label></div>
+<canvas id="c" width="560" height="560"></canvas>
+<div id="stat"></div>
+<script type="module">
+import { buildGrid, auditCells, cellIsBad } from './src/core/kite-grid.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const run = () => {
+  const jitter = +$('j').value / 100; $('jv').textContent = jitter.toFixed(2);
+  const t0 = performance.now();
+  const grid = buildGrid({ radius: +$('r').value, jitter, relaxPasses: +$('rp').value, sanitize: $('san').checked });
+  const ms = performance.now() - t0;
+  const au = auditCells(grid.cells);
+  let R = 0; for (const c of grid.cells) for (const p of c.pts) R = Math.max(R, Math.hypot(p.x, p.z));
+  const s = cv.width / (2 * R + 1), o = cv.width / 2;
+  g.clearRect(0, 0, cv.width, cv.height);
+  const sides = new Map();
+  for (const c of grid.cells) {
+    sides.set(c.pts.length, (sides.get(c.pts.length) || 0) + 1);
+    g.beginPath(); c.pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, o + p.x * s, o + p.z * s)); g.closePath();
+    g.fillStyle = cellIsBad(c, au.medianArea, 0.18, 0.05) ? '#e0574a' : c.pts.length === 4 ? '#e9f1ee' : '#f5e3c8'; g.fill(); g.strokeStyle = '#7a9a9e'; g.lineWidth = 0.8; g.stroke();
+  }
+  window.__lab = { cells: grid.cells.length, health: grid.health, audit: au, ready: true };
+  document.getElementById('stat').textContent = `格 ${grid.cells.length}（边数分布 ${[...sides].map(([k, v]) => k + '边×' + v).join(' ')}）  ${ms.toFixed(1)} ms\n建网格体检：${JSON.stringify(grid.health)}\n事后再查：坏格 ${au.caught}  ${JSON.stringify(au.kinds)}  比例 ${(au.badRatio * 100).toFixed(2)}%`;
+};
+for (const id of ['r', 'j', 'rp', 'san']) $(id).oninput = run;
+run();
+</script>
+</body>
+</html>

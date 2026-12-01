@@ -97,5 +97,348 @@
    "src/core/palette.js"
   ],
   "reason": "R64：Town / MAX_HEIGHT 嫁接到 core/town-graph.js（落在共享 World 上）；pointInQuad / decorateCells / buildCellIndex 早在 core/spatial.js（decorateCells 的 size 口径、buildCellIndex 桶大小不同），PALETTES 在 core/palette.js（颜色相同）；原版 TERRAIN 是城镇材质色，重构库同名 TERRAIN 是地形色——同名不同物，见 catalog/parity/town.json。"
+ },
+ "ballisticlab.html": {
+  "targets": [
+   "ballistic-lut.html",
+   "src/core/ballistic-lut.js",
+   "tests/ballistic-lut.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/ballisticlut.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "bindchainlab.html": {
+  "targets": [
+   "bind-chain.html",
+   "src/core/bind-chain.js",
+   "tests/bind-chain.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/bindchain.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "bloodfieldlab.html": {
+  "targets": [
+   "blood-field.html",
+   "src/badnorth/blood-field.js",
+   "tests/blood-field.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/bloodfield.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "blotchpaintlab.html": {
+  "targets": [
+   "paintblotch.html",
+   "src/terrain/paintblotch.js",
+   "tests/paintblotch.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/paintblotch.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "buildanimlab.html": {
+  "targets": [
+   "build-anim.html",
+   "src/build/build-anim.js",
+   "tests/build-anim.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/buildanim.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "candlelab.html": {
+  "targets": [
+   "candle-props.html",
+   "src/life/candle-props.js",
+   "tests/candle-props.mjs",
+   "rimline.html",
+   "src/core/rimline.js",
+   "tests/rimline.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/candleprops.js、src/rimline.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "courtyardlab.html": {
+  "targets": [
+   "backyard.html",
+   "src/build/backyard.js",
+   "tests/backyard.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/courtyard.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "darkcontourlab.html": {
+  "targets": [
+   "darkcontour.html",
+   "src/core/darkcontour.js",
+   "tests/darkcontour.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/darkcontour.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "decalboillab.html": {
+  "targets": [
+   "decal-field.html",
+   "src/core/decal-field.js",
+   "tests/decal-field.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/decalfield.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "distcontourlab.html": {
+  "targets": [
+   "distcontour.html",
+   "src/core/distcontour.js",
+   "tests/distcontour.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/distcontour.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "grassplotlab.html": {
+  "targets": [
+   "grassplot.html",
+   "src/build/grassplot.js",
+   "tests/grassplot.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/grassplot.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "italianwireslab.html": {
+  "targets": [
+   "italian-wires.html",
+   "src/life/italian-wires.js",
+   "tests/italian-wires.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/italianwires.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "jobclocklab.html": {
+  "targets": [
+   "job-clock.html",
+   "src/core/job-clock.js",
+   "tests/job-clock.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/jobclock.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "lighthousecaplab.html": {
+  "targets": [
+   "light-cap.html",
+   "src/build/light-cap.js",
+   "tests/light-cap.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/lightcap.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "lsystemlab.html": {
+  "targets": [
+   "lsystem-dragon.html",
+   "src/build/lsystem-dragon.js",
+   "tests/lsystem-dragon.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/lsystem.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "meshmergelab.html": {
+  "targets": [
+   "mesh-merge.html",
+   "src/core/meshmerge.js",
+   "tests/mesh-merge.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/meshmerge.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "modulecensuslab.html": {
+  "targets": [
+   "module-census.html",
+   "src/build/module-census.js",
+   "tests/module-census.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/modulecensus.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "occmasklab.html": {
+  "targets": [
+   "occ-mask.html",
+   "src/core/occmask.js",
+   "tests/occ-mask.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/occmask.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "orderbadgelab.html": {
+  "targets": [
+   "order-badge.html",
+   "src/badnorth/order-badge.js",
+   "tests/order-badge.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/orderbadge.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "paletteauthorlab.html": {
+  "targets": [
+   "palette-author.html",
+   "src/core/palette-author.js",
+   "tests/palette-author.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/paletteauthor.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "planetatmolab.html": {
+  "targets": [
+   "planetatmo.html",
+   "src/sphere/planet-atmo.js",
+   "tests/planetatmo.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/planetatmo.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "quadmclab.html": {
+  "targets": [
+   "quad-mc.html",
+   "src/core/quadmc.js",
+   "tests/quad-mc.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/quadmc.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "quadspherelab.html": {
+  "targets": [
+   "quad-sphere.html",
+   "src/sphere/quadsphere.js",
+   "tests/quad-sphere.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/quadsphere.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "rimlinelab.html": {
+  "targets": [
+   "rimline.html",
+   "src/core/rimline.js",
+   "tests/rimline.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/rimline.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "shorelab.html": {
+  "targets": [
+   "cascades.html",
+   "src/water/cascades.js",
+   "tests/cascades.mjs",
+   "icefringe.html",
+   "src/water/icefringe.js",
+   "tests/icefringe.mjs",
+   "tideflat.html",
+   "src/water/tideflat.js",
+   "tests/tideflat.mjs",
+   "stilts.html",
+   "src/build/stilts.js",
+   "tests/stilts.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/cascades.js、src/icefringe.js、src/tideflat.js、src/stilts.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "stiltslab.html": {
+  "targets": [
+   "stilts.html",
+   "src/build/stilts.js",
+   "tests/stilts.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/stilts.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "textureslotlab.html": {
+  "targets": [
+   "texture-slots.html",
+   "src/core/texture-slots.js",
+   "tests/texture-slots.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/textureslots.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "viewmodeslab.html": {
+  "targets": [
+   "viewmodes.html",
+   "src/core/viewmodes.js",
+   "tests/viewmodes.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/viewmodes.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "waterlinelab.html": {
+  "targets": [
+   "waterline.html",
+   "src/water/waterline.js",
+   "tests/waterline.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/waterline.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "engine/skylab.html": {
+  "targets": [
+   "skyfilm.html",
+   "src/core/skyfilm.js",
+   "tests/skyfilm.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/skyfilm.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "engine/timberlab.html": {
+  "targets": [
+   "timber-frame.html",
+   "src/build/timber-frame.js",
+   "tests/timber-frame.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/timberframe.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "engine/voxdebug.html": {
+  "targets": [
+   "vox-debug.html",
+   "src/render/voxdebug.js",
+   "tests/vox-debug.mjs"
+  ],
+  "reason": "第 57 批：已读原实验页及其导入的 src/voxdebug.js；重构版实验页复刻原画布/探针并加共享 World 接入，node 测试与浏览器冒烟通过。逐像素视觉等价未声明。"
+ },
+ "tools/pixprobe.mjs": {
+  "targets": [
+   "tools/pixprobe.mjs",
+   "src/tools/pixprobe-core.js",
+   "tests/pixprobe.mjs"
+  ],
+  "reason": "第57批移植：foam/badge/area/color/crop 五模式同阈值；算法拆为纯函数，PNG 用 node zlib 解编码，去掉写死 Chrome/playwright 路径与 /tmp 宿主页；tests/pixprobe.mjs 合成图与 PNG 往返验证。"
+ },
+ "Townscaper.html": {
+  "targets": [
+   "index.html",
+   "src/core/grid.js",
+   "src/core/world.js"
+  ],
+  "reason": "原单文件 4008 行小镇构建器已拆分为 index.html + src/core 网格/世界/建模模块；整体交互等价由各模块实验页与 test-capabilities 分项验证。"
+ },
+ "overview.html": {
+  "targets": [
+   "architecture.html",
+   "coverage.html",
+   "pipeline.html"
+  ],
+  "reason": "原成果总览页由系统全局、原版→重构映射、管线图三页取代；数据改读 learn/coverage.json 与 capability registry，不再手写卡片。"
+ },
+ "oldclips.html": {
+  "targets": [
+   "learn.html",
+   "learn/data.js"
+  ],
+  "reason": "老片清单是学习流程页：R 的 learn/data.js 收齐原版 285 条（含 48 条无原文老片），learn.html 统一浏览；原页 localStorage 标记功能属个人笔记，不迁移。"
+ },
+ "tools/add.mjs": {
+  "targets": [
+   "tools/record-review.mjs",
+   "learn/data.js"
+  ],
+  "reason": "补登记老片的数据维护脚本；条目已全部并入 R 的 learn/data.js，后续写回走 record-review.mjs（带帧数/证据校验）。原脚本写死本机绝对路径。"
+ },
+ "tools/batch.mjs": {
+  "targets": [
+   "tools/extract-review-frames.py"
+  ],
+  "reason": "批量抽帧+总表的学习工具；R 改用 extract-review-frames.py 逐帧解码并出 contact sheet（帧号+时间戳），不再依赖 Chrome 会话。"
+ },
+ "tools/batch-ids.mjs": {
+  "targets": [
+   "tools/extract-review-frames.py"
+  ],
+  "reason": "按 id 抽帧版 batch.mjs；R 的 extract-review-frames.py 直接接受 id 列表。"
+ },
+ "tools/player.html": {
+  "targets": [
+   "tools/extract-review-frames.py"
+  ],
+  "reason": "batch.mjs 的浏览器抽帧宿主页；R 抽帧改用 OpenCV，不需要宿主页。"
+ },
+ "tools/posters.mjs": {
+  "targets": [
+   "learn.html",
+   "learn/data.js"
+  ],
+  "reason": "给老片抽封面；R 的 learn/thumbs 已有 243 张缩略图供 learn.html 使用。原脚本依赖写死的 playwright 路径。"
+ },
+ "tmp/cap/bsheet.html": {
+  "targets": [
+   "tools/extract-review-frames.py"
+  ],
+  "reason": "tmp 下的一次性抽帧总表页（引用 tmp/cap 帧图），由 extract-review-frames.py 的 sheet-NN.jpg 取代。"
+ },
+ "tmp/cap/bsheet2.html": {
+  "targets": [
+   "tools/extract-review-frames.py"
+  ],
+  "reason": "同 bsheet.html，一次性临时总表页。"
  }
 }

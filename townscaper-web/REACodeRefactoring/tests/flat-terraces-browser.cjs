@@ -9,7 +9,7 @@
  * （原文的"成群紫点"是树冠，r200 已撤销「群体寻路」这个前提。）
  *
  * 本轮给 `src/build/buildings.js` 加 `world.flatRoofs` 平顶平台档（默认关）。本测在真主场景的
- * 多层塔夹具（`?multitile=3&mth=6`）上量：关档无 flatTerraces 账、开档出平台/护墙/烟囱、
+ * 多层塔夹具（`?multitile=3&mth=6&roofband=0`）上量：关档无 flatTerraces 账、开档出平台/护墙/烟囱、
  * 开关像素差落在塔身、同状态噪声 0、关回去几何逐顶点相同、`?flatroof=1` 真的写进 world。
  */
 const { chromium } = require('playwright');
@@ -62,6 +62,8 @@ function imgDiff(A, B) {
 }
 
 const BASE = 'http://localhost:8769';
+// 瓦带（r61 默认开）把坡顶三角切成多条带，坡顶顶点远多于平台护墙：这里比的是“平台档多出护墙几何”，关掉瓦带同口径比
+
 
 (async () => {
   const browser = await chromium.launch({
@@ -76,7 +78,7 @@ const BASE = 'http://localhost:8769';
     page.setDefaultTimeout(180000);
     page.on('pageerror', (e) => { errors.push(e.message); console.log('PAGEERROR', e.message); });
     page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); console.log('CONSOLE', m.text()); } });
-    await page.goto(`${BASE}/index.html?scene=town&grid=mixed&multitile=3&mth=6`);
+    await page.goto(`${BASE}/index.html?scene=town&grid=mixed&multitile=3&mth=6&roofband=0`);
     await page.waitForFunction(() => window.rea?.multitile && window.rea.view.worldMesh.build && window.rea.view.worldMesh.build.roofStats, null, { timeout: 180000 });
     await page.waitForTimeout(400);
 
@@ -172,7 +174,7 @@ const BASE = 'http://localhost:8769';
     assert.ok(png.n > 300, `截图差分够大（实际 ${png.n} px）`);
 
     // ---- ④ URL 档 `?flatroof=1` 真的读进 world ----
-    await page.goto(`${BASE}/index.html?scene=town&grid=mixed&multitile=3&mth=6&flatroof=1`);
+    await page.goto(`${BASE}/index.html?scene=town&grid=mixed&multitile=3&mth=6&flatroof=1&roofband=0`);
     await page.waitForFunction(() => window.rea?.multitile && window.rea.view.worldMesh.build?.roofStats, null, { timeout: 180000 });
     await page.waitForTimeout(500);
     const url = await read();

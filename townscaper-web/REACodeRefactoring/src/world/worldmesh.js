@@ -24,6 +24,8 @@ import { shapeTerrain } from '../terrain/shape.js';
 import { buildBuildings } from '../build/buildings.js';
 import { bakeLighting, AO_MODES, normalizeSunShadow } from '../light/bake.js';
 import { applyCaveLight } from '../light/cave-light.js';
+import { buildCellIndex } from '../core/spatial.js';
+import { bakeWorldVisibility, tintByVisibility } from '../core/space-visibility.js';
 
 const CHUNK = 2.5;        // 块边长（世界单位）：越小，一次编辑重烘焙的范围越小
 const AO_REACH = 0.7;     // 体素变化影响多远的烘焙（模糊半径 + 采样偏移 + 余量）
@@ -247,7 +249,18 @@ export class WorldMesh {
     this.geometry?.dispose();
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(cat('pos', 3), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(cat('col', 3), 3));
+    const colArr = cat('col', 3);
+    // 第 60 批 · rayvis → 地形顶点色：world.rayvisTint = true | { strength=.4, count=32, maxDist=4 }（未设 = 旧色逐位不变）。
+    //   烘焙按 world.version 缓存；只改拼好的颜色副本，块缓存里的原色不动（关掉即复原）。
+    this.rayvisTintStats = null;
+    if (world.rayvisTint) {
+      const o = world.rayvisTint === true ? {} : world.rayvisTint, count = o.count ?? 32, maxDist = o.maxDist ?? 4;
+      this._rvIndex ??= buildCellIndex(world.grid);
+      const bk = `${world.version}|${count}|${maxDist}`;
+      if (this._rvBakeKey !== bk) { this._rvBake = bakeWorldVisibility(world, this._rvIndex, { count, maxDist, levelHeight: L }); this._rvBakeKey = bk; }
+      this.rayvisTintStats = { ...tintByVisibility(cat('pos', 3), colArr, world, this._rvIndex, this._rvBake, { L, strength: o.strength ?? 0.4 }), samples: this._rvBake.stats.samples };
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
     g.setAttribute('aField', new THREE.BufferAttribute(cat('field', 3), 3));
     g.setAttribute('aGlow', new THREE.BufferAttribute(cat('glow', 1), 1));
     g.setAttribute('aEdge', new THREE.BufferAttribute(cat('edge', 1), 1));   // 1707490932017279035 纯纹理灌木：到崖边距离
@@ -280,6 +293,7 @@ export class WorldMesh {
       dirtyChunks: dirtyCount,
       changedCells: full ? 'all' : changed.length,
       terrainCells: terrain.cells,
+      cornerFootprint: terrain.cornerFootprint,   // 第 60 批：squarehex 切角顶面（world.cornerFootprint，未设 = null）
       yards: build.yards,
       quaySealed: build.quaySealed,   // r319：?c07=quayyards 真的生效时 >0
       posts: build.posts.length,

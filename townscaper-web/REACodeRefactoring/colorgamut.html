@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>特征色域盒 · REACode 重构版（第 58 批 c2）</title>
+<style>
+  body { margin: 0; padding: 14px 18px; font: 13px/1.5 system-ui, "PingFang SC", sans-serif; background: #f4f1ea; color: #1d2f36; }
+  h1 { font-size: 16px; margin: 0 0 4px; } p { margin: 3px 0; color: #4d6369; } a { color: #2f7f8a; }
+  .row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .row b { width: 64px; } canvas { border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  #stat { font: 11.5px/1.45 ui-monospace, Menlo, monospace; color: #2f7f8a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>特征色域盒（每种地物一个 HSV 盒，Lab ΔE 体检）</h1>
+<p>原型：<code>REACode/src/colorgamut.js</code> → <code>src/core/color-gamut.js</code>（第 58 批逐行移植，tests/r58-colorgamut.mjs 与原版逐值对照）· <a href="pipeline.html">管线</a> · <a href="textures.html">纹理页</a></p>
+<p>每行：左 = 盒内 8×4 网格取色（横 = 色相、纵 = 明度，饱和度取中值）；右 = 平涂单色（盒中心）。</p>
+<div id="rows"></div>
+<div id="stat"></div>
+<script type="module">
+import { FEATURES, grid, audit, flatPalette } from './src/core/color-gamut.js';
+const rows = document.getElementById('rows');
+for (const f of FEATURES) {
+  const row = document.createElement('div'); row.className = 'row';
+  const label = document.createElement('b'); label.textContent = f.name; row.append(label);
+  const c = document.createElement('canvas'); c.width = 8 * 22; c.height = 4 * 14; const g = c.getContext('2d');
+  grid(f, 8, 4).forEach((s, k) => { g.fillStyle = `rgb(${s.rgb})`; g.fillRect((k % 8) * 22, Math.floor(k / 8) * 14, 22, 14); });
+  const flat = document.createElement('canvas'); flat.width = 40; flat.height = 56;
+  const fg = flat.getContext('2d'); fg.fillStyle = `rgb(${flatPalette([f]).colors[0]})`; fg.fillRect(0, 0, 40, 56);
+  row.append(c, flat); rows.append(row);
+}
+const a = audit();
+window.__lab = { audit: a, ready: true };
+document.getElementById('stat').textContent =
+  a.rows.map((r) => `${r.name.padEnd(4, '　')} 体量 ΔE ${r.extentDE.toFixed(1)}`).join('\n') +
+  `\n盒间最小 ΔE ${a.separation.minDE.toFixed(1)}（${a.separation.pair.join('↔')}）  平均 ${a.separation.meanDE.toFixed(1)}` +
+  `\n平涂色板最小 ΔE ${a.flat.minDE.toFixed(1)}（${a.flat.pair.join('↔')}）  平均盒体量 ${a.meanExtent.toFixed(1)}  ${a.ms.toFixed(1)} ms`;
+</script>
+</body>
+</html>

@@ -54,6 +54,7 @@ const hard = (pr, ms) => Promise.race([Promise.resolve(pr).catch(() => {}), new 
         ['aGlow', 1, [0]],
         ['aVox', 1, [0]],
         ['aBorn', 1, [-100]],
+        ['aEdge', 1, [1]],   // 后续批次灌木沿口层按 aEdge<1 判边，合成平面需标成非边缘
       ]) g.setAttribute(name, new THREE.Float32BufferAttribute(Array.from({ length: n }, () => values).flat(), size));
       scene.add(new THREE.Mesh(g, view.material));
 
@@ -124,6 +125,9 @@ const hard = (pr, ms) => Promise.race([Promise.resolve(pr).catch(() => {}), new 
         };
       };
 
+      // 云影 / 表面阴影随世界位置投影，会给平面加额外色阶：测期间关掉，只量色斑本身
+      const muted = [view.cloudShadow?.uniforms?.uCloudStrength, view.groundSurfaceShadow?.strength].filter(Boolean).map((u) => [u, u.value]);
+      for (const [u] of muted) u.value = 0;
       try {
         view.setBlotchStyle({ mode: 0, strength: 1 });
         const legacy = stats(draw(true, 0));
@@ -164,6 +168,7 @@ const hard = (pr, ms) => Promise.race([Promise.resolve(pr).catch(() => {}), new 
         if (world.version !== version || geometry !== view.worldMesh.geometry) throw Error('World drift');
         return { legacy, soft, changed: onCount, zeroError, levelHeight: view.blotchLevel.value };
       } finally {
+        for (const [u, v0] of muted) u.value = v0;
         renderer.setRenderTarget(oldTarget);
         view.blotchOn.value = oldOn;
         view.blotchStyleMode.value = oldMode;

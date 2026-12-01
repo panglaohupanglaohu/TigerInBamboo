@@ -16,6 +16,7 @@
 import { TriGraph } from '../core/trigraph.js';
 import { makeRng, fbm } from '../core/noise.js';
 import { fitModuleGroup, moduleConflictReport } from './module-group-fit.js';
+import { taperComponent, taperGuarded } from './planet-taper.js';
 
 /** 球面三角网：返回 { pts:[[x,y,z]], tris:[[a,b,c]], steps } */
 export function buildSphere({ n = 900, seed = 3, spacing = 40, relax = 30, history = false } = {}) {
@@ -157,7 +158,7 @@ export function buildPlanet(sphere, { seed = 3, R = 4, L = 0.32, maxH = 6 } = {}
  * relax = true：有东西的格子把角点往"期望大小"拉（1769641473895432220）。
  * 返回 at(cornerId, level) → [x, y, z]
  */
-export function cornerPositions(planet, { relax = true, iters = 40, moduleCells = null, solver = 'spring', maxLean = 30, moduleGroups = null, edgeTol = Infinity, moduleCheck = false, minimax = true, minimaxIters = 60, modulePriority = 3 } = {}) {
+export function cornerPositions(planet, { relax = true, iters = 40, moduleCells = null, solver = 'spring', maxLean = 30, moduleGroups = null, edgeTol = Infinity, moduleCheck = false, minimax = true, minimaxIters = 60, modulePriority = 3, wide = 'none' } = {}) {
   const { cells, corners, H, R, L } = planet;
   if (!Number.isFinite(R) || R <= 0 || !Number.isFinite(L) || L < 0 ||
       !Number.isInteger(iters) || iters < 0 || iters > 1000 || H.length !== cells.length ||
@@ -167,6 +168,8 @@ export function cornerPositions(planet, { relax = true, iters = 40, moduleCells 
   // null preserves the historical all-land proxy. [] means no module constraints.
   if (moduleCells !== null && !Array.isArray(moduleCells)) throw new TypeError('moduleCells must be cell IDs');
   if (!['spring', 'shape', 'joint'].includes(solver) || !(maxLean >= 0 && maxLean < 90)) throw new RangeError('Invalid relax solver');
+  // 第 58 批 terra：宽高原（farAng > 1.2）的处理。'none' = 历史行为（不缩、标 unresolved）；'taper' = 岸墙收分 + 调和延拓（planet-taper.js）
+  if (!['none', 'taper', 'guard'].includes(wide)) throw new RangeError('Invalid wide-plateau mode');
   // 'joint' 的模块组划分：每组一格 id 列表、互不重叠（1769641473895432220 多格模块联合拟合）。
   if (moduleGroups !== null) {
     if (!Array.isArray(moduleGroups)) throw new TypeError('moduleGroups must be arrays of cell ids');
@@ -206,7 +209,7 @@ export function cornerPositions(planet, { relax = true, iters = 40, moduleCells 
   for (let l = 0; l <= maxH; l++) {
     let D = corners.map((d) => d.slice());
     if (relax && l > 0 && solver === 'joint') D = jointGroupLevel(planet, cells, corners, pos[l - 1], (id) => active(id, l), l, { iters, maxLean, moduleGroups, edgeTol, minimax, minimaxIters, modulePriority });
-    else if (relax && l > 0 && solver === 'shape') D = componentScaleLevel(cells, corners, pos[l - 1], (id) => active(id, l), R, L, l, maxLean);
+    else if (relax && l > 0 && solver === 'shape') D = componentScaleLevel(cells, corners, pos[l - 1], (id) => active(id, l), R, L, l, maxLean, wide);
     else if (relax && l > 0) {
       const r = R + l * L, s = R / r;   // 期望：这一层的格子和海平面一样大 → 单位球上的边长缩 s 倍
       // 弹簧：至少一侧是"有东西的格子"的边；只碰到空格子的角点钉住不动
@@ -353,7 +356,7 @@ function geoScale(c, p, f) {
   return norm([c[0] * Math.cos(a) + t[0] * Math.sin(a), c[1] * Math.cos(a) + t[1] * Math.sin(a), c[2] * Math.cos(a) + t[2] * Math.sin(a)]);
 }
 const ringArea = (ring) => { let s2 = 0; for (let i = 1; i + 1 < ring.length; i++) s2 += len(cross(sub(ring[i], ring[0]), sub(ring[i + 1], ring[0]))) / 2; return s2; };
-function componentScaleLevel(cells, base, prev, isActive, R, L, l, maxLean) {
+function componentScaleLevel(cells, base, prev, isActive, R, L, l, maxLean, wide = 'none') {
   const D = prev.map((d) => d.slice()), r = R + l * L, seen = new Uint8Array(cells.length), cap = Math.tan(maxLean * Math.PI / 180) * L;
   const comps = [];
   for (const c0 of cells) {
@@ -369,6 +372,12 @@ function componentScaleLevel(cells, base, prev, isActive, R, L, l, maxLean) {
     const farAng = far / r;
     // a plateau wider than ~70° cannot shrink as one similarity on a sphere (geodesic scaling
     // blows up toward the antipode): left unscaled and reported as unresolved
+    if (farAng > 1.2 && (wide === 'taper' || wide === 'guard')) {
+      // 第 58 批 terra：宽高原不再原样放着 —— 岸墙按倾斜上限收分，内部取调和延拓（planet-taper.js）
+      const t = wide === 'guard' ? taperGuarded(cells, base, prev, D, comp, { r, R, cap }) : taperComponent(cells, base, prev, D, comp, { r, R, cap });
+      comps.push({ level: l, cells: comp.length, want, f: 1, farAng, capped: t.inward >= cap - 1e-12, unresolved: false, tapered: true, inward: t.inward, moved: t.moved });
+      continue;
+    }
     const f = farAng > 1.2 ? 1 : far > 1e-12 ? Math.max(want, 1 - cap / far) : 1;   // wall lean cap wins over size
     for (const k of ks) D[k] = geoScale(ctr, prev[k], f);
     comps.push({ level: l, cells: comp.length, want, f, farAng, capped: f > want + 1e-9, unresolved: farAng > 1.2 });

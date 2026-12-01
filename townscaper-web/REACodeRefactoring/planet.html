@@ -38,7 +38,7 @@
   </div>
   <div class="row">
     <button id="stagesbtn">阶段动画</button><button id="floorsbtn">多层房子</button><button id="mapbtn">世界贴图</button><button id="focusbtn">看房子</button>
-    <label>解法 <select id="solver"><option value="spring">边弹簧（旧）</option><option value="shape">整片相似收缩（r55）</option><option value="joint">多格联合拟合（r207）</option></select></label>
+    <label>解法 <select id="solver"><option value="spring">边弹簧（旧）</option><option value="shape">整片相似收缩（r55）</option><option value="joint">多格联合拟合（r207）</option><option value="taper">整片收缩 + 宽高原收分（r58）</option><option value="guard">宽高原护栏收分（r62 原创）</option></select></label>
   </div>
   <div id="stagelabel" style="font-size:12.5px;color:#2f7f8a"></div>
   <p>784847933686575104 / 784847588893814785：球壳不是一次出现的——一小片起，沿前沿铺满整球。下列滑杆控制装配进度；「起点：点格」亮起后点球面任一处，最近的陆地格成为新起点（也可用 ?root=<格id>）。</p>
@@ -107,7 +107,7 @@ cubeLight.attach(mat);
 document.getElementById('cube-light').onclick=e=>{const on=cubeLight.uniforms.uCubeHeightStrength.value===0;cubeLight.uniforms.uCubeHeightStrength.value=on?1:0;e.target.classList.toggle('on',on)};
 window.planetLighting={cubeLight,planet,get land(){return land},renderer,scene,camera};
 
-let moduleCells=null, sizeReport, currentAt, solver = ['shape', 'joint'].includes(Q.get('solver')) ? Q.get('solver') : 'spring', conflict = null;
+let moduleCells=null, sizeReport, currentAt, solver = ['shape', 'joint', 'taper', 'guard'].includes(Q.get('solver')) ? Q.get('solver') : 'spring', conflict = null;
 // 1769641473895432220 残差的运行入口：?groups=N（默认 0=不开）把「最高格 + 它的 N-1 个最高相邻格」
 // 声明成一个多格模块组，交给 solver=joint 做整组联合拟合，并逐层记 moduleGroupReport 的边长误差。
 let groupsOn = Math.max(0, parseInt(Q.get('groups') || '0', 10) || 0), groups = null, groupReport = null;
@@ -132,7 +132,7 @@ let order = assemblyOrder(planet, { mode: 'frontier', seed: 7, root: asmRoot });
 let asm = 1, clayOn = false, shellOn = false, playing = false, onlyNow = null;
 function buildLand(relax) {
   groups = groupsOn >= 2 ? [autoGroup(groupsOn)] : null;
-  const at = cornerPositions(planet, { relax, moduleCells, solver, moduleGroups: solver === 'joint' ? groups : null });currentAt=at;
+  const at = cornerPositions(planet, { relax, moduleCells, solver: solver === 'taper' || solver === 'guard' ? 'shape' : solver, wide: solver === 'taper' || solver === 'guard' ? solver : 'none', moduleGroups: solver === 'joint' ? groups : null });currentAt=at;
   if (groups) {
     const lv = [], top = Math.min(...groups[0].map((id) => planet.H[id]));
     for (let l = 1; l <= top; l++) {
@@ -175,7 +175,7 @@ let fusionOn = Q.get('fusion') === '1', fusionGroup = null, floors = Q.get('floo
 const HOUSE_RGB = { wall: [0.94, 0.9, 0.83], plinth: [0.55, 0.56, 0.58], trim: [0.97, 0.95, 0.91], window: [0.24, 0.29, 0.35], door: [0.36, 0.29, 0.23], roof: [0.88, 0.48, 0.32] };
 function buildFusion() {
   const pw = planetWorld(planet); const rivers = planetRivers(pw, { threshold: 8 });
-  const f = planetFusion(pw, planet, { density: .6, seed: 5, floors, maxFloors: 3, solver });
+  const f = planetFusion(pw, planet, { density: .6, seed: 5, floors, maxFloors: 3, solver: solver === 'taper' || solver === 'guard' ? 'shape' : solver, wide: solver === 'taper' || solver === 'guard' ? solver : 'none' });
   const builtBits = pw.cells.reduce((n, c) => n + (pw.top(c) - pw.ground(c)), 0);
   fusionInfo = { houses: f.houses.placed.length, rivers: rivers.channels, floors: f.houses.placed.map((h) => h.floors), builtBits, regions: pw.regions().regions.length, tris: f.houses.part.length, parts: [...new Set(f.houses.part)], placed: f.houses.placed };
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(f.terrain.position, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(f.terrain.color, 3)); tg.computeVertexNormals();
@@ -239,7 +239,7 @@ function show() {
     `高台（≥4 层）格子面积 / 海平面面积：relax 关 <b>${ratio.off.toFixed(2)}</b> → 开 <b>${ratio.on.toFixed(2)}</b>（仅面积汇总，不能代表每格形状）<br>` +
     `当前约束${sizeReport.count}格 · 单格面积比范围 ${sizeReport.minAreaRatio.toFixed(3)}–${sizeReport.maxAreaRatio.toFixed(3)} · 最差边长误差 ${(100*sizeReport.maxEdgeError).toFixed(1)}%<br>` +
     `装配 ${onlyNow ? onlyNow.size : order.length}/${order.length} 格（${onlyNow ? '生长中' : '已铺满'} · 起点格 #${order[0]}${clayOn ? ' · 白模' : ''}${shellOn ? ' · 薄壳（无海核）' : ''}）<br>` +
-    `多格约束冲突（${solver === 'shape' ? '整片相似收缩' : '边弹簧'}）：共享角点分歧 均 ${conflict.disagreeMean.toFixed(3)} / 最大 ${conflict.disagreeMax.toFixed(2)} 边长 · 形状误差 ${conflict.shapeErrMean.toFixed(3)} · 大小误差 ${conflict.sizeErrMean.toFixed(2)} · 墙倾斜 ≤${conflict.leanMaxDeg.toFixed(0)}° · 翻折 ${conflict.folded}` +
+    `多格约束冲突（${solver === 'shape' ? '整片相似收缩' : solver === 'taper' ? '整片收缩 + 宽高原收分' : solver === 'guard' ? '宽高原护栏收分' : '边弹簧'}）：共享角点分歧 均 ${conflict.disagreeMean.toFixed(3)} / 最大 ${conflict.disagreeMax.toFixed(2)} 边长 · 形状误差 ${conflict.shapeErrMean.toFixed(3)} · 大小误差 ${conflict.sizeErrMean.toFixed(2)} · 墙倾斜 ≤${conflict.leanMaxDeg.toFixed(0)}° · 翻折 ${conflict.folded}` +
     (fusionOn && fusionInfo ? `<br>World 融合：${fusionInfo.houses} 栋（层数 ${[...new Set(fusionInfo.floors)].sort().join('/')}）· BUILT 位 ${fusionInfo.builtBits} · 建筑区 ${fusionInfo.regions} · 河道 ${fusionInfo.rivers} 格` : '') +
     (mapUniforms ? `<br>世界贴图 ${worldTex.map.w}×${worldTex.map.h} · 陆地 ${worldTex.map.stats.landPct}% · 海岸 ${worldTex.map.stats.coastPx}px · 坡 ${worldTex.colors.roles.slope}px` : '');
   if(window.planetDemo)Object.assign(window.planetDemo,{conflict,solver,groupsOn,groups,groupReport,fusionOn,fusionInfo,floors,stageFrame:stageFrame&&{stage:stageFrame.stage,label:stageFrame.label,tris:stageFrame.tris.length,red:stageFrame.red.length,green:stageFrame.green.length,faces:stageFrame.faces},mapOn:!!(mapUniforms&&mapUniforms.uMapMix.value),worldMap:worldTex&&{w:worldTex.map.w,h:worldTex.map.h,stats:worldTex.map.stats,roles:worldTex.colors.roles},land,at:currentAt,sizeReport,moduleCells,relaxOn,step,stagePoints:stagePoints(),topology,asm,order,only:onlyNow,clayOn,shellOn});

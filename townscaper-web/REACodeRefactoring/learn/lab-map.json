@@ -1,0 +1,1106 @@
+{
+ "updatedAt": "2026-12-02",
+ "source": "townscaper-web/REACode/*.html + engine/*.html",
+ "count": 150,
+ "labs": {
+  "Townscaper.html": {
+   "pages": [
+    "index.html"
+   ],
+   "via": "—",
+   "note": "独立单页版 → R 主管线 index.html"
+  },
+  "alivelab.html": {
+   "pages": [
+    "alive-c2.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "archvoidlab.html": {
+   "pages": [
+    "architecture.html",
+    "build-r56.html",
+    "building-kit-r55.html",
+    "module-catalog-r56.html"
+   ],
+   "via": "src/archvoid.js",
+   "note": "按原作 import 模块映射"
+  },
+  "ballisticlab.html": {
+   "pages": [
+    "ballistics.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "bindchainlab.html": {
+   "pages": [
+    "bind-chain.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "blobshadowlab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/blobshadow.js",
+   "note": "按原作 import 模块映射"
+  },
+  "bloodfieldlab.html": {
+   "pages": [
+    "blood-field.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "blotchpaintlab.html": {
+   "pages": [
+    "paintblotch.html"
+   ],
+   "via": "src/paintblotch.js",
+   "note": "按原作 import 模块映射"
+  },
+  "bouncelab.html": {
+   "pages": [
+    "refl-streak.html"
+   ],
+   "via": "src/bouncegi.js, src/paintnormal.js, src/reflstreak.js",
+   "note": "按原作 import 模块映射"
+  },
+  "buildanimlab.html": {
+   "pages": [
+    "build-anim.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "campaignmaplab.html": {
+   "pages": [
+    "campaignmap.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "candlelab.html": {
+   "pages": [
+    "candle-props.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "cavepathlab.html": {
+   "pages": [
+    "cavepath.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "churchporchlab.html": {
+   "pages": [
+    "church-porch.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "cliffrocklab.html": {
+   "pages": [
+    "cliff-rock.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "clouddecklab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/clouddeck.js",
+   "note": "按原作 import 模块映射"
+  },
+  "colorvolumelab.html": {
+   "pages": [
+    "color-volume-lab.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "combatlab.html": {
+   "pages": [
+    "r58-combat-poses.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "compare.html": {
+   "pages": [
+    "compare.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "contrasttexlab.html": {
+   "pages": [
+    "color-lab.html",
+    "refactoring-audit.html"
+   ],
+   "via": "src/contrasttex.js",
+   "note": "按原作 import 模块映射"
+  },
+  "courtyardlab.html": {
+   "pages": [
+    "backyard.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "darkcontourlab.html": {
+   "pages": [
+    "darkcontour.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "decalboillab.html": {
+   "pages": [
+    "decal-field.html"
+   ],
+   "via": "src/decalfield.js",
+   "note": "按原作 import 模块映射"
+  },
+  "decolab.html": {
+   "pages": [
+    "float.html",
+    "grids.html",
+    "prefab.html",
+    "quad-tex.html"
+   ],
+   "via": "src/floatprobe.js, src/quadgrid.js, src/quadtex.js, src/surfacedeco.js, src/tileforce.js",
+   "note": "按原作 import 模块映射"
+  },
+  "depfilllab.html": {
+   "pages": [
+    "terrain-r55.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "distcontourlab.html": {
+   "pages": [
+    "distcontour.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/aoviz.html": {
+   "pages": [
+    "ao-stages.html",
+    "classic-world.html"
+   ],
+   "via": "engine/mesa.js, src/voxelao.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/atlasorder.html": {
+   "pages": [
+    "chart-tight-pack.html",
+    "uv-bake.html"
+   ],
+   "via": "engine/spritepack.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/badnorth.html": {
+   "pages": [
+    "kitegrid.html"
+   ],
+   "via": "engine/bnbrush.js, engine/bncanopy.js, src/grid.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/ballistic.html": {
+   "pages": [
+    "ballistics.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/barycentric.html": {
+   "pages": [
+    "assembly.html",
+    "build-r56.html",
+    "building-kit-r55.html",
+    "chart-tight-pack.html"
+   ],
+   "via": "src/barycentric.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/blendlab.html": {
+   "pages": [
+    "patch-blend.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/blobs.html": {
+   "pages": [
+    "atlas-live.html",
+    "impostor-planet-c09.html",
+    "refactoring-audit.html"
+   ],
+   "via": "src/blobrelax.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/border.html": {
+   "pages": [
+    "campaign.html"
+   ],
+   "via": "src/borderpath.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/boxtest.html": {
+   "pages": [
+    "r58-berth-schedule.html",
+    "refactoring-audit.html"
+   ],
+   "via": "src/boxtest.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/cavenav.html": {
+   "pages": [
+    "refactoring-audit.html",
+    "visibility.html"
+   ],
+   "via": "src/voxelnav.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/cheese.html": {
+   "pages": [
+    "navigation.html"
+   ],
+   "via": "src/cheesenav.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/demo.html": {
+   "pages": [
+    "demo.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/fitlab.html": {
+   "pages": [
+    "adjacency.html",
+    "wfc.html"
+   ],
+   "via": "src/adjacency.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/frontier.html": {
+   "pages": [
+    "frontier-c08.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/gridmodes.html": {
+   "pages": [
+    "joint3d.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/hallway.html": {
+   "pages": [
+    "doodle-hallway.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/hitfxlab.html": {
+   "pages": [
+    "hit-fx.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/infograph.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/infograph.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/langswitchlab.html": {
+   "pages": [
+    "lang-switch.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/mandala.html": {
+   "pages": [
+    "mandala.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/mipfilter.html": {
+   "pages": [
+    "textures.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/mixedpersp.html": {
+   "pages": [
+    "mixed-perspective.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/multitilelab.html": {
+   "pages": [
+    "multitile-ao.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/navflow.html": {
+   "pages": [
+    "classic-world.html",
+    "planet-rivers-r55.html",
+    "river-nav.html",
+    "terrain-r55.html"
+   ],
+   "via": "engine/mesa.js, engine/rivers.js, src/flowfield.js, src/navgraph.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/navgrid.html": {
+   "pages": [
+    "voxel-nav.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/ornament.html": {
+   "pages": [
+    "ornament.html",
+    "textures.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/piperepair.html": {
+   "pages": [
+    "pipe-repair.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/portrait.html": {
+   "pages": [
+    "ui.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/portraitlab.html": {
+   "pages": [
+    "ui.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/props.html": {
+   "pages": [
+    "candle-props.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/rayvis.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/rayvis.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/repair.html": {
+   "pages": [
+    "pipe-repair.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/skylab.html": {
+   "pages": [
+    "skyfilm.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/sphere.html": {
+   "pages": [
+    "planet.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/splash.html": {
+   "pages": [
+    "classic-world.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/splice.html": {
+   "pages": [
+    "splice-c09.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/terrain.html": {
+   "pages": [
+    "classic-world.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/texlab.html": {
+   "pages": [
+    "megatexture-gi.html",
+    "quad-tex.html",
+    "texture-slots.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/tileplace.html": {
+   "pages": [
+    "assembly.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/timberlab.html": {
+   "pages": [
+    "timber-frame.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/traffic.html": {
+   "pages": [
+    "refactoring-audit.html",
+    "visibility.html"
+   ],
+   "via": "src/traffic.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/triflow.html": {
+   "pages": [
+    "tri-flow.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/trigraph.html": {
+   "pages": [
+    "trigraph.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/triisland.html": {
+   "pages": [
+    "tri-island.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/undostacklab.html": {
+   "pages": [
+    "undo-stack.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/unitbatch.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/unitbatch.js",
+   "note": "按原作 import 模块映射"
+  },
+  "engine/units.html": {
+   "pages": [
+    "unit-shadows.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/voxdebug.html": {
+   "pages": [
+    "vox-debug.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/world.html": {
+   "pages": [
+    "classic-world.html",
+    "sphere-world.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "engine/worldmap.html": {
+   "pages": [
+    "planet.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "fieldstripeslab.html": {
+   "pages": [
+    "field-stripes.html",
+    "scene-overlays.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "flow.html": {
+   "pages": [
+    "flow.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "foliagebloblab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/foliageblob.js",
+   "note": "按原作 import 模块映射"
+  },
+  "fusion.html": {
+   "pages": [
+    "index.html?scene=fusion"
+   ],
+   "via": "—",
+   "note": "地形+房子共用体素场 → index ?scene=fusion"
+  },
+  "game.html": {
+   "pages": [
+    "index.html"
+   ],
+   "via": "—",
+   "note": "游戏主页 → R 主管线"
+  },
+  "grassedgelab.html": {
+   "pages": [
+    "grassedge.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "grassplotlab.html": {
+   "pages": [
+    "grassplot.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "gridpatchlab.html": {
+   "pages": [
+    "gridpatch.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "groundpatcheslab.html": {
+   "pages": [
+    "ground-patches.html",
+    "scene-overlays.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "hiprooflab.html": {
+   "pages": [
+    "building-kit-r55.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "housekitlab.html": {
+   "pages": [
+    "building-kit-r55.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "index.html": {
+   "pages": [
+    "index.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "islandpasseslab.html": {
+   "pages": [
+    "terrace-final-rings.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "italianwireslab.html": {
+   "pages": [
+    "italian-wires.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "jobclocklab.html": {
+   "pages": [
+    "job-clock.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "learn.html": {
+   "pages": [
+    "learn.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "learned.html": {
+   "pages": [
+    "learn.html"
+   ],
+   "via": "—",
+   "note": "学习台账 → R 学习工坊"
+  },
+  "levelfloralab.html": {
+   "pages": [
+    "level-flora.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "lighthousecaplab.html": {
+   "pages": [
+    "light-cap.html"
+   ],
+   "via": "src/lightcap.js",
+   "note": "按原作 import 模块映射"
+  },
+  "looptintlab.html": {
+   "pages": [
+    "looptint.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "lsystemlab.html": {
+   "pages": [
+    "lsystem-dragon.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "megatexlab.html": {
+   "pages": [
+    "megatexture-gi.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "meshmergelab.html": {
+   "pages": [
+    "mesh-merge.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "mirrordecorlab.html": {
+   "pages": [
+    "mirror.html",
+    "ornament.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "mixedwfclab.html": {
+   "pages": [
+    "mixedwfc.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "modulecensuslab.html": {
+   "pages": [
+    "module-census.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "navribbonlab.html": {
+   "pages": [
+    "refactoring-audit.html",
+    "route-preview.html"
+   ],
+   "via": "src/navribbon.js",
+   "note": "按原作 import 模块映射"
+  },
+  "objexportlab.html": {
+   "pages": [
+    "obj-town-export.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "occmasklab.html": {
+   "pages": [
+    "occ-mask.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "oldclips.html": {
+   "pages": [
+    "learn.html"
+   ],
+   "via": "—",
+   "note": "老片清单 → R 学习工坊（learn/data.js）"
+  },
+  "orderbadgelab.html": {
+   "pages": [
+    "order-badge.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "overhangterrainlab.html": {
+   "pages": [
+    "architecture.html",
+    "cage.html",
+    "chart-tight-pack.html",
+    "fields.html"
+   ],
+   "via": "src/overhangterrain.js",
+   "note": "按原作 import 模块映射"
+  },
+  "overview.html": {
+   "pages": [
+    "learn.html"
+   ],
+   "via": "—",
+   "note": "成果总览 → R 学习工坊"
+  },
+  "palette15lab.html": {
+   "pages": [
+    "palette15.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "paletteauthorlab.html": {
+   "pages": [
+    "palette-author.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "patchclusterlab.html": {
+   "pages": [
+    "grids.html",
+    "infinite-stream.html",
+    "refactoring-audit.html"
+   ],
+   "via": "src/patchcluster.js",
+   "note": "按原作 import 模块映射"
+  },
+  "penumbralab.html": {
+   "pages": [
+    "penumbra.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "piercefloorlab.html": {
+   "pages": [
+    "architecture.html",
+    "build-r56.html",
+    "building-kit-r55.html",
+    "module-catalog-r56.html"
+   ],
+   "via": "src/piercefloor.js",
+   "note": "按原作 import 模块映射"
+  },
+  "pipeframelab.html": {
+   "pages": [
+    "pipe-frame.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "pipeline.html": {
+   "pages": [
+    "pipeline.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "planetatmolab.html": {
+   "pages": [
+    "planetatmo.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "plantlab.html": {
+   "pages": [
+    "dfgrow.html",
+    "garden.html",
+    "leaf-surface.html",
+    "repeat-break.html"
+   ],
+   "via": "src/bouncegi.js, src/dfgrow.js, src/edgeplant.js, src/repeatbreak.js, src/texelsnap.js",
+   "note": "按原作 import 模块映射"
+  },
+  "propframelab.html": {
+   "pages": [
+    "architecture.html",
+    "build-r56.html",
+    "building-kit-r55.html",
+    "module-catalog-r56.html"
+   ],
+   "via": "src/propframe.js",
+   "note": "按原作 import 模块映射"
+  },
+  "quadinflab.html": {
+   "pages": [
+    "grids.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "quadmclab.html": {
+   "pages": [
+    "quad-mc.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "quadspherelab.html": {
+   "pages": [
+    "quad-sphere.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "r49lab.html": {
+   "pages": [
+    "r49-looks.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "rimlinelab.html": {
+   "pages": [
+    "rimline.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "shorefoamlab.html": {
+   "pages": [
+    "shore-foam.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "shorelab.html": {
+   "pages": [
+    "shoreloops.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "shrubcardlab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/shrubcard.js",
+   "note": "按原作 import 模块映射"
+  },
+  "slotsolvelab.html": {
+   "pages": [
+    "slots.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "smokelab.html": {
+   "pages": [
+    "smoke.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "snapshot64lab.html": {
+   "pages": [
+    "refactoring-audit.html",
+    "snapshot.html"
+   ],
+   "via": "src/snapshot64.js",
+   "note": "按原作 import 模块映射"
+  },
+  "socketrocklab.html": {
+   "pages": [
+    "wfc.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "spherefusion.html": {
+   "pages": [
+    "planet.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "squadbannerlab.html": {
+   "pages": [
+    "squad-banners.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "squarehexlab.html": {
+   "pages": [
+    "corner-cuts.html",
+    "refactoring-audit.html"
+   ],
+   "via": "src/squarehex.js",
+   "note": "按原作 import 模块映射"
+  },
+  "squigglefieldlab.html": {
+   "pages": [
+    "ornament.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "stiltslab.html": {
+   "pages": [
+    "stilts.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "storydatumlab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/storydatum.js",
+   "note": "按原作 import 模块映射"
+  },
+  "terraceclifflab.html": {
+   "pages": [
+    "refactoring-audit.html",
+    "terrace-final-rings.html",
+    "terraces.html",
+    "terrain-r55.html"
+   ],
+   "via": "src/terracecliff.js",
+   "note": "按原作 import 模块映射"
+  },
+  "terraceladderlab.html": {
+   "pages": [
+    "ladder-climb.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "terracewalllab.html": {
+   "pages": [
+    "terrace-wall.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "textureslotlab.html": {
+   "pages": [
+    "texture-slots.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "towercrownlab.html": {
+   "pages": [
+    "tower-crown.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "triflowfieldlab.html": {
+   "pages": [
+    "navmesh-flow.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "uidecorlab.html": {
+   "pages": [
+    "ui.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "uikitlab.html": {
+   "pages": [
+    "refactoring-audit.html",
+    "ui.html"
+   ],
+   "via": "src/uikit.js",
+   "note": "按原作 import 模块映射"
+  },
+  "unitsnaplab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/unitsnap.js",
+   "note": "按原作 import 模块映射"
+  },
+  "viewmodeslab.html": {
+   "pages": [
+    "viewmodes.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "wakelab.html": {
+   "pages": [
+    "wake-fog.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  },
+  "walkreachlab.html": {
+   "pages": [
+    "refactoring-audit.html"
+   ],
+   "via": "src/walkreach.js",
+   "note": "按原作 import 模块映射"
+  },
+  "waterlinelab.html": {
+   "pages": [
+    "waterline.html"
+   ],
+   "via": "",
+   "note": "同名/模块直映"
+  }
+ }
+}

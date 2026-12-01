@@ -34,6 +34,7 @@ import { shrubEdgeFlags } from './shrub-edges-c09.js';
 import { shrubBandMul } from './shrub-band.js';
 import { SHRUB_DEFAULT_STYLE } from './shrub-texture.js';
 import { prepareFootprintSplices, emitFootprintSplices } from '../build/splice-polygon-c09.js';
+import { cornerCutPlan } from '../core/corner-footprint.js';
 
 // r411 · 墙面记录的两套语义必须分开命名：
 //   `q`  —— **碰撞弦**：四角（两条角列 × 上下两行）围成的四边形，terrain/terrain-collide.js 的
@@ -121,6 +122,20 @@ export function buildTerrain(w, world, { L, shape = null }) {
 
   // r56 C09 · 1584623053061099520：world.spliceFootprintsC09（任意轮廓占地）→ 跳过被重网格的扇形三角，循环后写新三角 + 房子；未设 = null
   const fpSpl = prepareFootprintSplices(world, { L, at });
+  // 第 60 批 · 1471817524148940807「Square, yet hex」（REACode/squarehex.js）接进顶面扇形：world.cornerFootprint
+  //   = true | { cut=.25, mode='plan'|'alt'|'all', joint=.78 }。四边形陆地顶面按切角轮廓分成「占地」与「角缝」两种三角，
+  //   仍然铺满原格（无洞、拓扑/寻路不变），角缝只压暗颜色。plan = cornerCutPlan 二分着色（每个共享顶点要么各侧都切、
+  //   要么都不切）；非二分网格（有三角格）自动退回 alt（每格隔角切）。未设 = null，逐位等于旧网格。
+  const cfp = (() => {
+    const o = world.cornerFootprint;
+    if (!o) return null;
+    const opt = o === true ? {} : o, cut = opt.cut ?? 0.25, mode = opt.mode ?? 'plan';
+    if (!(cut > 0 && cut <= 0.5)) throw new RangeError('cornerFootprint.cut must be in (0,.5]');
+    if (!['plan', 'alt', 'all'].includes(mode)) throw new RangeError('cornerFootprint.mode must be plan, alt or all');
+    const plan = mode === 'plan' ? cornerCutPlan(grid) : null;
+    const used = plan && !plan.bipartite ? 'alt' : mode;
+    return { cut, mode: used, plan: used === 'plan' ? plan : null, joint: opt.joint ?? 0.78, cells: 0, corners: 0, jointTris: 0, footTris: 0 };
+  })();
   for (const c of cells) {
     const g = world.ground(c);
     if (!g) continue;
@@ -312,6 +327,33 @@ export function buildTerrain(w, world, { L, shape = null }) {
     //   `world.shrubBandPerEdge === false` 时退回 1（逐位等于旧画面），用于截图对照。
     const bandOn = world.shrubBandPerEdge !== false;
     let bandN = 0;
+    // 第 60 批 · 切角扇形：扇形三角 (ctr, R_i, R_j) 用重心坐标细分 —— A_i/B_j 是边上距角 cut 的点，S_i 是辐条 ctr→R_i 上
+    //   参数 cut 的点（平行四边形里正好是切角弦与辐条的交点；相邻两个扇形三角共用同一个 S_i，所以无裂缝）。
+    //   颜色与灌木距离值都按同一重心线性插值，与不切时整三角插值处处相等；角缝三角颜色再乘 joint。
+    const cuts = cfp && c.n === 4 && me.kind !== 'river' && !c.pts.some((p) => soft?.has(c.id, p.id)) && ![0, 1, 2, 3].some((k) => fpSpl?.skip.has(c.id * 64 + k))
+      ? c.pts.map((p, k) => (cfp.mode === 'all' ? true : cfp.mode === 'plan' ? cfp.plan.cut.has(p.id) : k % 2 === 1)) : null;
+    const cornerFan = (C0, Ri, Rj, c0, ci, cj, cutI, cutJ, i) => {
+      const e0 = w.edgeTri || [1, 1, 1], t = cfp.cut;
+      const V = (a, b, d) => ({
+        p: [C0[0] * a + Ri[0] * b + Rj[0] * d, C0[1] * a + Ri[1] * b + Rj[1] * d, C0[2] * a + Ri[2] * b + Rj[2] * d],
+        c: { r: c0.r * a + ci.r * b + cj.r * d, g: c0.g * a + ci.g * b + cj.g * d, b: c0.b * a + ci.b * b + cj.b * d },
+        e: e0[0] * a + e0[1] * b + e0[2] * d,
+      });
+      const dark = (v) => ({ ...v, c: { r: v.c.r * cfp.joint, g: v.c.g * cfp.joint, b: v.c.b * cfp.joint } });
+      const emit = (a, b, d) => {
+        w.edgeTri = [a.e, b.e, d.e];
+        w.triC(a.p, b.p, d.p, UP, a.c, b.c, d.c);
+        rec?.tops.push({ cell: c.id, edge: i, level: g, t: [a.p, b.p, d.p] });
+      };
+      const O = V(1, 0, 0), RI = V(0, 1, 0), RJ = V(0, 0, 1);
+      const SI = cutI ? V(t, 1 - t, 0) : RI, AI = cutI ? V(0, 1 - t, t) : null;
+      const SJ = cutJ ? V(t, 0, 1 - t) : RJ, BJ = cutJ ? V(0, t, 1 - t) : null;
+      if (cutI) { emit(dark(RI), dark(AI), dark(SI)); cfp.jointTris++; }
+      if (cutJ) { emit(dark(RJ), dark(SJ), dark(BJ)); cfp.jointTris++; }
+      const ringPts = [SI, AI, BJ, SJ].filter(Boolean);
+      for (let k = 0; k < ringPts.length - 1; k++) { emit(O, ringPts[k], ringPts[k + 1]); cfp.footTris++; }
+      w.edgeTri = e0;
+    };
     for (let i = 0; i < c.n; i++) {
       const j = (i + 1) % c.n;
       if (fpSpl?.skip.has(c.id * 64 + i)) continue;
@@ -322,6 +364,7 @@ export function buildTerrain(w, world, { L, shape = null }) {
       // 整面档不吃逐三角倍率（那一档根本不走宽度阈值，宽度无意义）。
       w.bandTri = bandOn && ce >= 0 ? shrubBandMul(c.id, i, g) : 1;
       if (w.bandTri !== 1) bandN++;
+      if (cuts) { cornerFan(ctr, ring[i], ring[j], me.color, cc[i], cc[j], cuts[i], cuts[j], i); continue; }
       // 顶沿 B 样条：弯边把扇形底边 J→M→J 拆成两个三角（软坡角点高度不在整数层上的边不拆，防穿插）
       const mid = ring[i][1] === y && ring[j][1] === y && shape?.edgeMid ? shape.edgeMid(c.pts[i].id, c.pts[j].id, g) : null;
       if (mid) {
@@ -337,6 +380,7 @@ export function buildTerrain(w, world, { L, shape = null }) {
         rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, ring[i], ring[j]] });
       }
     }
+    if (cuts) { cfp.cells++; cfp.corners += cuts.filter(Boolean).length; }
     if (bandOn) drapeStats.bandTris = (drapeStats.bandTris || 0) + bandN;
     }
     w.edgeTri = null;
@@ -442,5 +486,6 @@ export function buildTerrain(w, world, { L, shape = null }) {
   return { cells: count, splices, lakes: lakes.length, lakeCells, softVertices: soft?.vertices ?? 0, softGroups: soft?.groups ?? 0,
     drapeShrub: drapeStats.shrub, drapeGrass: drapeStats.grass,
     drapeShrubMaxDepth: +drapeStats.shrubMaxDepth.toFixed(4), drapeGrassMaxDepth: +drapeStats.grassMaxDepth.toFixed(4),
-    shrubFullFaceEdges: drapeStats.fullFace };
+    shrubFullFaceEdges: drapeStats.fullFace,
+    cornerFootprint: cfp ? { mode: cfp.mode, cut: cfp.cut, cells: cfp.cells, corners: cfp.corners, jointTris: cfp.jointTris, footTris: cfp.footTris } : null };
 }

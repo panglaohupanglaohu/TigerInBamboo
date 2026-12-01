@@ -1,0 +1,102 @@
+[
+ {
+  "id": "swiftshader",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "measured": {
+   "mediumpBits": 23,
+   "highpBits": 23,
+   "halfValues": [
+    1.0009765625,
+    -1.0009765625,
+    1
+   ],
+   "halfRounding": "rte",
+   "unorm8Value": 101,
+   "unorm8Rounding": "rte",
+   "filterDistinct": 1024,
+   "filterBits": null,
+   "filterSource": "RGBA32F",
+   "halfFilterValues": [
+    0.25,
+    0.75
+   ],
+   "halfFilterRounding": "none"
+  },
+  "errs": []
+ },
+ {
+  "id": "angle-metal",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "measured": {
+   "mediumpBits": 23,
+   "highpBits": 23,
+   "halfValues": [
+    1,
+    -1,
+    1
+   ],
+   "halfRounding": "rtz",
+   "unorm8Value": 101,
+   "unorm8Rounding": "rte",
+   "filterDistinct": 257,
+   "filterBits": 8,
+   "filterSource": "RGBA32F",
+   "halfFilterValues": [
+    0,
+    1
+   ],
+   "halfFilterRounding": "rte"
+  },
+  "errs": []
+ },
+ {
+  "id": "angle-gl",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "measured": {
+   "mediumpBits": 23,
+   "highpBits": 23,
+   "halfValues": [
+    1.0009765625,
+    -1.0009765625,
+    1
+   ],
+   "halfRounding": "rte",
+   "unorm8Value": 101,
+   "unorm8Rounding": "rte",
+   "filterDistinct": 1024,
+   "filterBits": null,
+   "filterSource": "RGBA32F",
+   "halfFilterValues": [
+    0.25,
+    0.75
+   ],
+   "halfFilterRounding": "none"
+  },
+  "errs": []
+ },
+ {
+  "id": "headful-default",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "measured": {
+   "mediumpBits": 23,
+   "highpBits": 23,
+   "halfValues": [
+    1,
+    -1,
+    1
+   ],
+   "halfRounding": "rtz",
+   "unorm8Value": 101,
+   "unorm8Rounding": "rte",
+   "filterDistinct": 257,
+   "filterBits": 8,
+   "filterSource": "RGBA32F",
+   "halfFilterValues": [
+    0,
+    1
+   ],
+   "halfFilterRounding": "rte"
+  },
+  "errs": []
+ }
+]

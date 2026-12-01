@@ -16,6 +16,8 @@
  */
 
 import * as THREE from 'three';
+// 第 58 批 c1：原版 engine/backlit.js 的逆光反向外壳（1751945034851570056）并列导出，实现在 core/backlit-rim.js。
+export { createBacklitRim, backlitRimTerm, BACKLIT } from '../core/backlit-rim.js';
 
 const VERT = /* glsl */ `
 attribute vec3 aOutline;
