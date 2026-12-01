@@ -233,3 +233,92 @@ html[data-theme] body>header :is(button,.conn,[class*="status"]){border-radius:8
 html[data-theme="dark"] .ar-actions button.primary{color:#fff!important;background:color-mix(in srgb,var(--sys) 30%,#0f1a1f)!important;border-color:color-mix(in srgb,var(--sys) 70%,transparent)!important}
 html[data-theme="dark"] .ar-chip{color:#fff!important;border-color:color-mix(in srgb,var(--sys) 70%,transparent)!important;background:color-mix(in srgb,var(--sys) 18%,transparent)!important}
 html[data-theme] button.primary:not(:disabled):not(.ar-actions *),html[data-theme] .ar-chip.on,html[data-theme] .top-nav button[aria-pressed=true],html[data-theme] #system-workshop button[data-layer][aria-pressed="true"],html[data-theme="dark"] #open-radar-btn{color:#fff!important}
+/* ===== R14 晨光工作室：侧窗晨光 + 建筑阴影；亚光金属 / 原木；柯达低饱和；徕卡 28mm 正常视距 =====
+   实景（操作空间）是视觉主角：在系统工坊里排在状态带之后、管线之前，约占视口面积三分之一。只改样式与 CSS 顺序，DOM / ID / 事件不变。 */
+:root{--wood-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.2' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.33 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.9 -0.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");--film-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.032'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--serif:"Iowan Old Style","Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif}
+html[data-theme="light"]{--bg:#ece7df;--panel:#f8f5ef;--line:#dcd4c7;--muted:#665d52;--ink:#2b2621;--accent:#5b7381;--r-brand:linear-gradient(120deg,#8f6a48 0%,#5b7381 100%);--r-glass:rgba(244,241,235,.9);--r-card:#fbf9f5;--r-card-hi:#f2ece2;--r-amber:#a8773f;--r-ok:#6c8b66;--r-warn:#b3844a;--r-bad:#ad5547;--r-ring:rgba(91,115,129,.3);--r-shadow:inset 0 1px 0 rgba(255,253,248,.95),inset 1px 0 0 rgba(255,240,218,.55),0 1px 2px rgba(68,54,38,.07),14px 22px 42px -26px rgba(46,58,70,.34);
+  --btn-bg:linear-gradient(180deg,#fcfbf8 0%,#efece6 100%);--btn-ink:#302a24;--btn-line:#d3ccc1;--btn-hover:linear-gradient(180deg,#ffffff 0%,#f3efe8 100%);--btn-cy:#7c919e;--btn-cy-ink:#3f525d;--btn-glow:rgba(124,145,158,.2);--btn-p-bg:linear-gradient(180deg,#45413c 0%,#34312d 100%);--btn-p-ink:#f6f1e8;--btn-off-bg:#eeeae3;--btn-off-ink:#9f978b;--btn-p1:#5b7381;--btn-p2:#34312d;
+  --oak:linear-gradient(180deg,#dcc3a0 0%,#c9a87e 100%);--oak-ink:#2a1d10;--oak-edge:#a9875e;--oak-soft:linear-gradient(180deg,#efe4d3 0%,#e4d4bb 100%);--oak-soft-ink:#3b2d1f;--rim-warm:#c9a57a;
+  --bezel:#d9d6d0;--bezel-edge:#b9b4ab;--stage-glow:rgba(214,170,120,.28);--stage-shadow:rgba(44,56,68,.42);
+  --light-ray:rgba(255,238,212,.34);--arch-shadow:rgba(58,74,90,.055);--vignette:rgba(52,42,32,.075)}
+html[data-theme="dark"]{--bg:#181715;--panel:#211f1d;--line:#36332f;--muted:#a59d91;--ink:#ece6dc;--accent:#a3b6c1;--r-brand:linear-gradient(120deg,#d2ae84 0%,#9fb3bf 100%);--r-glass:rgba(30,29,27,.9);--r-card:#25231f;--r-card-hi:#2c2925;--r-amber:#d0a26c;--r-ok:#93b08b;--r-warn:#d0a26c;--r-bad:#cf7d6e;--r-ring:rgba(163,182,193,.3);--r-shadow:inset 0 1px 0 rgba(255,228,196,.07),inset 1px 0 0 rgba(255,228,196,.04),0 1px 2px rgba(0,0,0,.35),14px 24px 44px -24px rgba(0,0,0,.72);
+  --btn-bg:linear-gradient(180deg,#2c2a27 0%,#252320 100%);--btn-ink:#e4ddd2;--btn-line:#403c37;--btn-hover:linear-gradient(180deg,#34312d 0%,#2a2825 100%);--btn-cy:#93a8b4;--btn-cy-ink:#c4d3db;--btn-glow:rgba(147,168,180,.18);--btn-p-bg:linear-gradient(180deg,#5a554e 0%,#48443e 100%);--btn-p-ink:#fbf6ee;--btn-off-bg:#1d1c1a;--btn-off-ink:#6e675e;--btn-p1:#9fb3bf;--btn-p2:#48443e;
+  --oak:linear-gradient(180deg,#bc9a72 0%,#a3815a 100%);--oak-ink:#1d140b;--oak-edge:#7d6142;--oak-soft:linear-gradient(180deg,#3a3027 0%,#2f2720 100%);--oak-soft-ink:#efe2cf;--rim-warm:#d6b088;
+  --bezel:#3a3834;--bezel-edge:#4b4741;--stage-glow:rgba(214,166,112,.16);--stage-shadow:rgba(0,0,0,.75);
+  --light-ray:rgba(255,214,168,.035);--arch-shadow:rgba(0,0,0,.16);--vignette:rgba(0,0,0,.28)}
+html[data-theme="light"] body{background:radial-gradient(90vw 70vh at -8% -12%,#f8f1e6 0%,transparent 62%),linear-gradient(180deg,#eee9e1 0%,#e8e3da 100%) fixed}
+html[data-theme="dark"] body{background:radial-gradient(80vw 60vh at -8% -12%,#24211d 0%,transparent 60%),#181715}
+body{font-family:-apple-system,"PingFang SC","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* 侧窗晨光：左上窗光 + 斜向窗棂阴影 + 轻微暗角 + 胶片颗粒；不覆盖实景画面 */
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--film-grain),linear-gradient(116deg,transparent 0 57%,var(--arch-shadow) 57% 58.6%,transparent 58.6% 73%,var(--arch-shadow) 73% 74.6%,transparent 74.6%),linear-gradient(104deg,var(--light-ray) 0%,transparent 46%,var(--arch-shadow) 100%),radial-gradient(ellipse 120% 100% at 42% 40%,transparent 62%,var(--vignette) 100%);background-size:180px 180px,auto,auto,auto}
+
+/* 顶栏：拉丝亚光金属 */
+html[data-theme] body>header{background:repeating-linear-gradient(0deg,transparent 0 2px,color-mix(in srgb,var(--ink) 2.5%,transparent) 2px 3px),linear-gradient(180deg,color-mix(in srgb,var(--panel) 96%,#fff) 0%,color-mix(in srgb,var(--panel) 88%,var(--bg)) 100%)!important;border-bottom:1px solid var(--line)!important;box-shadow:inset 0 -1px 0 color-mix(in srgb,#fff 35%,transparent),0 10px 24px -20px var(--stage-shadow)}
+html[data-theme="dark"] body>header{box-shadow:inset 0 -1px 0 rgba(255,228,196,.05),0 10px 24px -18px rgba(0,0,0,.8)}
+body>header>a b{letter-spacing:.32em;font-family:var(--serif);font-weight:600}
+#connection{background:color-mix(in srgb,var(--ink) 5%,transparent)!important;color:var(--muted)}
+
+/* 版式：杂志感衬线标题 + 宽字距小标签 */
+.pipeline-head h2,.inspector h2,#viewer-title,.sys-library>.section-title h2,.object-heading h2,.tier-pane h2{font-family:var(--serif);font-weight:600;letter-spacing:.02em}
+.pipeline-head small,.inspector>small{letter-spacing:.24em;color:var(--muted)}
+.sys-library>.section-title h2{background:var(--r-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 按钮：亚光金属（默认）/ 原木（主操作）/ 石墨（选中） */
+html[data-theme] :is(#system-workshop,#learning-workshop,#auto-assemble,body>header,body>main,.sys-main) button:not(.primary):not(.cap-help):not(.cap-add):not(.ar-chip):not(.focus-tab):not(.recent-item):not(.on):not([aria-pressed="true"]):not([aria-selected="true"]):not(.tc-node):not(.learning-tabs button):not(#open-radar-btn):not(.node *):not(:disabled){box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 1px 1px color-mix(in srgb,var(--stage-shadow) 18%,transparent)!important}
+html[data-theme="dark"] :is(#system-workshop,#learning-workshop,#auto-assemble,body>header,body>main,.sys-main) button:not(.primary):not(.cap-help):not(.cap-add):not(.ar-chip):not(.focus-tab):not(.recent-item):not(.on):not([aria-pressed="true"]):not([aria-selected="true"]):not(.tc-node):not(.learning-tabs button):not(#open-radar-btn):not(.node *):not(:disabled){box-shadow:inset 0 1px 0 rgba(255,232,204,.06),0 1px 1px rgba(0,0,0,.4)!important}
+html[data-theme] body button.primary:not(:disabled):not(.ar-actions *),html[data-theme] body #learning-workshop .learning-tabs button.primary{background:var(--wood-grain),var(--oak)!important;background-size:320px 80px,auto!important;color:var(--oak-ink)!important;border:1px solid var(--oak-edge)!important;box-shadow:inset 0 1px 0 rgba(255,246,230,.55),inset 0 -1px 0 rgba(80,52,24,.18),0 6px 14px -10px rgba(90,60,30,.55)!important;text-shadow:0 1px 0 rgba(255,240,220,.35)}
+html[data-theme] body button.primary:not(:disabled):not(.ar-actions *):hover{filter:brightness(1.04);box-shadow:inset 0 1px 0 rgba(255,246,230,.6),0 0 0 3px color-mix(in srgb,var(--rim-warm) 30%,transparent),0 8px 18px -10px rgba(90,60,30,.6)!important}
+html[data-theme] body .top-nav button[aria-pressed=true],html[data-theme] body #system-workshop button[data-layer][aria-pressed="true"],html[data-theme] body .pipe-tabs button[role=tab][aria-selected=true],html[data-theme] body .ar-chip.on{background:var(--btn-p-bg)!important;color:var(--btn-p-ink)!important;border:1px solid color-mix(in srgb,var(--btn-p2) 80%,#000)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 var(--rim-warm)!important}
+html[data-theme] body .pipe-tabs button[role=tab]{border-radius:8px!important}
+html[data-theme] body #open-radar-btn{color:var(--ink)!important;border-color:color-mix(in srgb,var(--rim-warm) 60%,var(--btn-line))!important;background:var(--btn-bg)!important}
+html[data-theme] #open-radar-btn::after{background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--rim-warm) 22%,transparent) 50%,transparent 70%)}
+html[data-theme] .top-nav{background:color-mix(in srgb,var(--ink) 5%,var(--panel))!important;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--stage-shadow) 18%,transparent)}
+html[data-theme] .cap-item.runnable{border-left-color:var(--rim-warm)!important}
+html[data-theme] .cap-item.cap-set{border-left-color:var(--accent)!important}
+
+/* 纸面卡片：边缘轮廓光 + 侧窗方向（左上→右下）的长投影 */
+.pipe-region,#auto-assemble,.sys-main>#nightly-report,.sys-main>#defaults-strip,.sys-main>#recent-additions,.viewer-side #scene-object-browser,.viewer-side .studio-docks>details,.viewer-side .studio-docks>section,.viewer-side>section,.viewer-side>details{border-radius:12px!important;border-color:var(--line)!important;background:var(--panel)!important;box-shadow:var(--r-shadow)!important}
+.sys-library{background:color-mix(in srgb,var(--panel) 70%,var(--bg))!important;border-right:1px solid var(--line)!important;box-shadow:inset -1px 0 0 color-mix(in srgb,#fff 30%,transparent)}
+
+/* 操作空间（实景）= 主角：状态带之后立刻出现，约占视口面积三分之一 */
+.sys-main{--stage-h:clamp(440px,calc(100vh - 340px),600px)}
+.sys-main>#nightly-report,.sys-main>#defaults-strip,.sys-main>#recent-additions{order:-2}
+.sys-main>.viewer-region{order:-1}
+.viewer-region{padding:16px 14px 8px!important}
+.viewer-main .viewport-bar{border-top:0;padding:4px 2px 12px}
+.viewer-main .viewport-bar #viewer-title{font-size:16px}
+.viewer-main .viewport{height:var(--stage-h)!important;border-radius:14px!important;border:1px solid var(--bezel-edge)!important;background:#c9c4bb;box-shadow:0 0 0 5px var(--bezel),0 0 0 6px var(--bezel-edge),inset 0 0 0 1px rgba(255,255,255,.08),-18px -10px 60px -30px var(--stage-glow),22px 34px 60px -28px var(--stage-shadow)!important;margin:6px 6px 0;position:relative;z-index:2}
+html[data-theme="dark"] .viewer-main .viewport{background:#24221f}
+.viewer-main .viewport-label{border-radius:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.viewer-main>.bottom{margin:16px 0 0;padding:8px 12px;border-radius:10px;background:var(--wood-grain),var(--oak-soft);background-size:320px 80px,auto;color:var(--oak-soft-ink);border:1px solid color-mix(in srgb,var(--oak-edge) 45%,transparent);box-shadow:inset 0 1px 0 rgba(255,246,230,.35),0 8px 18px -14px rgba(70,48,24,.45)}
+.viewer-main>.bottom #status{color:var(--oak-soft-ink)!important;background:transparent!important}
+.viewer-side{max-height:calc(var(--stage-h) + 96px)!important}
+@media(min-width:1101px){#system-workshop:not([hidden]){grid-template-columns:280px minmax(0,1fr)}.viewer-region{grid-template-columns:minmax(0,1fr) 320px!important;gap:18px!important}}
+@media(max-width:1100px){.sys-main{--stage-h:clamp(320px,56vh,560px)}}
+
+/* ── R15 顶部收成气泡 · 实景台面去木纹 · 能力库标题加重（2026-12-01 用户反馈）──────────── */
+html[data-theme="light"]{--title-ink:#1c1813}
+html[data-theme="dark"]{--title-ink:#f7f1e7}
+html[data-theme] .sys-main{grid-template-columns:auto auto minmax(0,1fr);column-gap:8px;--stage-h:clamp(440px,calc(100vh - 300px),680px)}
+html[data-theme] .sys-main>#nightly-report,html[data-theme] .sys-main>#defaults-strip{align-self:center;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:10px 0 0!important}
+html[data-theme] .sys-main>#nightly-report{margin-left:14px!important;z-index:8}
+html[data-theme] .sys-main>#nightly-report::after,html[data-theme] .sys-main>#defaults-strip::after{display:none}
+html[data-theme] .sys-main>#nightly-report:hover,html[data-theme] .sys-main>#defaults-strip:hover,html[data-theme] .sys-main>#nightly-report:focus-within,html[data-theme] .sys-main>#defaults-strip:focus-within{box-shadow:none!important}
+html[data-theme] .sys-main>#recent-additions{max-height:46px}
+html[data-theme] #nightly-report .nr-bubble,html[data-theme] #defaults-strip .du-badge{height:30px;padding:0 13px!important;border-radius:999px!important;border:1px solid var(--btn-line)!important;background:var(--btn-bg)!important;color:var(--ink)!important;font-size:12px;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),0 1px 2px color-mix(in srgb,var(--stage-shadow) 22%,transparent)!important}
+html[data-theme="dark"] #nightly-report .nr-bubble,html[data-theme="dark"] #defaults-strip .du-badge{box-shadow:inset 0 1px 0 rgba(255,232,204,.06),0 1px 2px rgba(0,0,0,.4)!important}
+html[data-theme] #nightly-report .nr-bubble:hover,html[data-theme] #defaults-strip .du-badge:hover{border-color:color-mix(in srgb,var(--rim-warm) 60%,var(--btn-line))!important}
+html[data-theme] #nightly-report .nr-bubble b,html[data-theme] #defaults-strip .du-badge b{font-weight:600}
+html[data-theme] #nightly-report .nr-bubble span,html[data-theme] #defaults-strip .du-badge span{color:var(--muted)}
+html[data-theme] #nightly-report .nr-more{height:24px;padding:0 9px!important;font-size:11px!important}
+html[data-theme] #nightly-report .nr-pop{background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink);box-shadow:0 22px 48px -22px var(--stage-shadow)!important}
+html[data-theme] .sys-main>#nightly-report>.dock-loading,html[data-theme] .sys-main>#defaults-strip>.dock-loading{margin:0;font-size:12px;color:var(--muted)}
+html[data-theme] .viewer-main>.bottom{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 88%,#fff),var(--panel))!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 50%,transparent),0 8px 18px -16px var(--stage-shadow)!important}
+html[data-theme="dark"] .viewer-main>.bottom{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,#fff),var(--panel))!important;box-shadow:inset 0 1px 0 rgba(255,232,204,.05),0 8px 18px -16px rgba(0,0,0,.6)!important}
+html[data-theme] .viewer-main>.bottom #status{color:var(--ink)!important}
+html[data-theme] .sys-library .section-title h2{background:none!important;-webkit-text-fill-color:var(--title-ink)!important;color:var(--title-ink)!important;font-weight:700!important}
+html[data-theme] .sys-library .cap-sets>summary>span,html[data-theme] .sys-library .cap-item-head>b,html[data-theme] .sys-library .cap-line>summary>b{color:var(--title-ink)!important;font-weight:700!important}
+html[data-theme] .sys-library .cap-sets>summary>span{font-size:13px}
+@media(max-width:1100px){html[data-theme] .sys-main{grid-template-columns:auto minmax(0,1fr);--stage-h:clamp(320px,56vh,560px)}html[data-theme] .sys-main>#recent-additions{grid-column:1/-1}}
+/* R16 光影层放到内容背后：原 z-index:1 盖在文字上，左侧光束把能力库标题洗灰约 34%。 */
+html[data-theme] body::before{z-index:-1}

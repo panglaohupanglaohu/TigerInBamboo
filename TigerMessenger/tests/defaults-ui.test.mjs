@@ -37,5 +37,5 @@ test('defaults-panel.js + pipeline.html：总栏挂载点、du- 前缀 request�
   assert.match(p, /'du-' \+ \(\+seq\)|'du-'/);
   assert.match(p, /UNADOPT_COMMANDS = Object\.freeze\(\{ mountain: 'mountain\.unadopt', building: 'building\.unadopt', battle: 'battle\.unadopt' \}\)/);
   assert.match(h, /id="defaults-summary"/);
-  assert.match(h, /defaults-panel\.js\?v=defaults-r2/);
+  assert.match(h, /defaults-panel\.js\?v=defaults-r3/);
 });

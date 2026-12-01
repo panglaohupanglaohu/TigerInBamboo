@@ -1,6 +1,6 @@
 // R40 端到端：管线页「夜间晨报」面板（src/scene-authoring/nightly-panel.js 读 artifacts/nightly/latest.json）。
 //   同一个隔离上下文开三页：A 拦截 latest.json 回 404 → 面板降级成一行提示（含 run-nightly.mjs）；
-//   B 拦截回一份固定晨报 → 面板显示日期、「新增能力 2」「线升级 1」、单元 9/10 · 1 红，点「明细」列出新增能力与红的测试，链接指向 morning-report.md；
+//   B 拦截回一份固定晨报 → 面板显示日期、「新增能力 2」「线升级 1」、单元 9/10 · 1 红，气泡链接 nightly.html，弹层留 morning-report.md 链接，点「明细」列出新增能力与红的测试；
 //   C 不拦截 → 读真实文件（Kiro 跑过 run-nightly.mjs 才有），有就 ready、没有就 missing，两种都记下来。
 //   截图：A-missing.png、B-ready.png、B-detail.png、C-real.png（只截面板 + 整页各一张）。不写任何数据。
 // 运行：cd TigerMessenger && $NODE tests/nightly-panel-browser.mjs   （需要 8931 服务）
@@ -34,7 +34,8 @@ try {
   report.steps.B = await panel(B); await B.locator('#nightly-report').screenshot({ path: path.join(out, 'B-ready.png') }); await B.screenshot({ path: path.join(out, 'B-page.png') });
   expect(report.steps.B.state === 'ready' && report.steps.B.date === '2026-11-24', '固定晨报没显示：' + JSON.stringify(report.steps.B));
   for (const s of ['新增能力 2', '线升级 1', '单元 9/10 · 1 红', '⚙ 27/27 线 · 前沿 0']) expect(report.steps.B.text.includes(s), '面板缺「' + s + '」：' + report.steps.B.text);
-  expect(report.steps.B.href === FIXTURE.report, '晨报链接不对：' + report.steps.B.href);
+  expect(report.steps.B.href === 'nightly.html', '晨报气泡应在新标签页打开独立晨报页：' + report.steps.B.href);
+  expect(await B.evaluate((u) => !!document.querySelector(`#nightly-report a[href="${u}"]`), FIXTURE.report), '弹层里缺原始 Markdown 链接');
   await B.locator('#nightly-report button', { hasText: '明细' }).click(); await B.waitForTimeout(300);
   report.steps.Bdetail = await panel(B); await B.locator('#nightly-report').screenshot({ path: path.join(out, 'B-detail.png') });
   expect(report.steps.Bdetail.items.some((x) => /fx\.fire/.test(x)) && report.steps.Bdetail.items.some((x) => /红：某个红了的用例/.test(x)), '明细缺内容：' + report.steps.Bdetail.items.join(' | '));

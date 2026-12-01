@@ -3,13 +3,15 @@
 // 只删登记并在行内注明）。自带迷你 request：id 用 'du-N' 字符串前缀，不会和 studio.js 的数字 id 撞车。
 // 只读登记 + 调既有撤销命令；不写场景存档。
 import { mountDefaultsSummary } from '../system-workshop/defaults-ui.js?v=defaults-r2';
-import { defaultStorage, setDefault, clearDefault } from '../system-workshop/defaults.js?v=defaults-r2';
+import { defaultStorage, setDefault, clearDefault, listAll } from '../system-workshop/defaults.js?v=defaults-r2';
 import { seedPendingDefaults } from '../system-workshop/pending-defaults.js?v=defaults-r2';
 
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 const CSS = `.defaults-summary{margin:8px 0 0;padding:6px 10px;border:1px solid var(--line,#2c3440);border-radius:8px;background:var(--panel,#141a22);font-size:12px;max-height:220px;overflow:auto}
 .defaults-summary table{width:100%;border-collapse:collapse}.defaults-summary td,.defaults-summary th{padding:2px 6px;border-bottom:1px solid var(--line,#2c3440);text-align:left;font-weight:normal}
-.defaults-summary .du-none{opacity:.6}.defaults-summary button{font-size:11px;padding:1px 8px}`;
+.defaults-summary .du-none{opacity:.6}.defaults-summary button{font-size:11px;padding:1px 8px}
+.defaults-strip .du-badge{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.defaults-strip .du-dot{width:7px;height:7px;border-radius:50%;background:rgba(127,155,179,.7)}.defaults-strip .du-dot.pend{background:#e8a33d}`;
 
 /** 层 → 撤销默认的桥接命令（没有 = 只有登记可删）。 */
 export const UNADOPT_COMMANDS = Object.freeze({ mountain: 'mountain.unadopt', building: 'building.unadopt', battle: 'battle.unadopt' });
@@ -81,13 +83,40 @@ export function rowActions(scene, layer, rec) {
   return acts;
 }
 
+/** 顶部「默认 N · 待决定 M」小徽标（R41 取代原先整行的 #defaults-strip 占位）：点一下滚到下方「当前默认」表；表变了就重数。 */
+export function countDefaults(all) {
+  const recs = Object.values(all || {});
+  const pending = recs.filter((r) => r?.status && r.status !== 'active').length;
+  return { active: recs.length - pending, pending };
+}
+export function mountBadge(host = document.getElementById('defaults-strip'), table = document.getElementById('defaults-summary')) {
+  if (!host) return null;
+  const btn = el('button', undefined, 'du-badge'); btn.type = 'button'; btn.title = '滚到下方「当前默认」表（撤回 / 去处理都在那里）';
+  const draw = () => {
+    let all = {}; try { all = listAll(defaultStorage()); } catch { /* 读不了就显示 0 */ }
+    const { active, pending } = countDefaults(all);
+    btn.replaceChildren(el('i', '', 'du-dot' + (pending ? ' pend' : '')), el('b', `默认 ${active}`), el('span', `· 待决定 ${pending}`));
+    host.dataset.state = 'ready'; host.dataset.active = String(active); host.dataset.pending = String(pending);
+  };
+  btn.onclick = () => {
+    if (!table) return;
+    table.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    table.style.outline = '2px solid #e8a33d'; table.style.outlineOffset = '2px';
+    setTimeout(() => { table.style.outline = ''; table.style.outlineOffset = ''; }, 2200);
+  };
+  host.replaceChildren(btn); draw();
+  if (table) new MutationObserver(draw).observe(table, { childList: true, subtree: true });
+  window.addEventListener('storage', (e) => { if (!e.key || e.key === 'tm.defaults.v1') draw(); });
+  return { button: btn, refresh: draw };
+}
+
 export function mount() {
   const host = document.getElementById('defaults-summary');
   if (!host) return null;
   const style = el('style', CSS); style.id = 'defaults-panel-css'; document.head.append(style);
   // R-A5：首次进管线页把 docs/PENDING_USER_DECISIONS.md 的待决定登记补进 tm.defaults.v1（只写缺失 key，幂等）。
   try { seedPendingDefaults(defaultStorage()); } catch { /* 登记失败不挡面板 */ }
-  return mountDefaultsSummary({
+  const summary = mountDefaultsSummary({
     host, nameOf: (id) => id, onAction: rowActions,
     onClear: (scene, layer, rec) => {
       // pending 记录只是待决定追踪：撤回 = 删登记，不存在层采用记录，不该发 unadopt 命令。
@@ -97,6 +126,8 @@ export function mount() {
       if (cmd) duRequest(cmd, { id: currentSceneId() }).catch(() => {});
     },
   });
+  mountBadge(document.getElementById('defaults-strip'), host);
+  return summary;
 }
 
 if (typeof document !== 'undefined') {

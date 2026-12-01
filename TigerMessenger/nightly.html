@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>夜间晨报</title><link rel="icon" href="favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tm.theme.v1')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
+<style>
+:root{--serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif}
+html[data-theme="light"]{--bg:#ece7df;--panel:#f8f5ef;--line:#d9d1c4;--ink:#2b2621;--muted:#665d52;--accent:#8f6a48;--good:rgba(110,140,96,.22);--bad:rgba(196,92,80,.2);--code:#efe9df}
+html[data-theme="dark"]{--bg:#181614;--panel:#211e1b;--line:#3a342e;--ink:#ece6dc;--muted:#a59d91;--accent:#c9a27a;--good:rgba(143,174,127,.22);--bad:rgba(232,98,90,.22);--code:#2a2622}
+body{margin:0;background:radial-gradient(90vw 70vh at -8% -12%,color-mix(in srgb,var(--panel) 80%,#fff3e0),transparent 70%),var(--bg);color:var(--ink);font:14px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 28px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:var(--muted);font-size:12px;letter-spacing:.12em}.top a{color:inherit}
+#nightly-page{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 28px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 24px 50px -30px rgba(40,30,20,.4)}
+.nr-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}.nr-head b{font:600 20px/1.4 var(--serif);margin-right:6px}
+.nr-chip{padding:1px 8px;border-radius:9px;background:color-mix(in srgb,var(--muted) 14%,transparent);font-size:12px;white-space:nowrap}.nr-chip.good{background:var(--good)}.nr-chip.bad{background:var(--bad)}
+.nr-dim{color:var(--muted)}a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.35;margin:1.4em 0 .5em}h1{font-size:24px}h2{font-size:18px;padding-top:.6em;border-top:1px solid var(--line)}h3{font-size:15px}
+blockquote{margin:.6em 0;padding:6px 14px;border-left:3px solid var(--accent);color:var(--muted);background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:0 8px 8px 0}
+code{font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:.6em 0;display:block;overflow-x:auto}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600;white-space:nowrap}
+ul{padding-left:20px}li{margin:2px 0}
+</style></head><body><main>
+<div class="top"><span>TIGER · 系统工坊</span><span>/</span><span>夜间晨报</span><span style="flex:1"></span><a href="pipeline.html">返回系统工坊</a></div>
+<section id="nightly-page" data-state="loading"><p class="nr-dim">正在读取 artifacts/nightly/latest.json…</p></section>
+</main>
+<script type="module">import { mountNightlyPage } from './src/scene-authoring/nightly-panel.js?v=nightly-r2'; mountNightlyPage();</script>
+</body></html>
