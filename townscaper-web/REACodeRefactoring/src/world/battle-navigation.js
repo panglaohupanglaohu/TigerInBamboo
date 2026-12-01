@@ -13,7 +13,7 @@ import {buildFinePortals, UNIT_HEIGHT} from './fine-portals.js';
 export const STAIR_STEP_DEPTH=.11,STAIR_STEPS_PER_LEVEL=3,LADDER_RUNG=.08;
 export const FLOW_MODES=['vertex','poly'];
 export class BattleNavigation {
-  constructor(world,index,{levelHeight=.5,radius=.055,doorCost=1.35,continuousFlow=false,finePortals=false,unitHeight=UNIT_HEIGHT,flowMode='vertex'}={}){if(!Number.isFinite(radius)||radius<0)throw new RangeError('Invalid unit radius');if(!FLOW_MODES.includes(flowMode))throw new RangeError('Invalid flow mode');if(!Number.isFinite(doorCost)||doorCost<1)throw new RangeError('Invalid door cost');this.radius=radius;
+  constructor(world,index,{levelHeight=.5,radius=.055,doorCost=1.35,continuousFlow=false,finePortals=false,unitHeight=UNIT_HEIGHT,flowMode='vertex',underArches=null}={}){if(!Number.isFinite(radius)||radius<0)throw new RangeError('Invalid unit radius');if(!FLOW_MODES.includes(flowMode))throw new RangeError('Invalid flow mode');if(!Number.isFinite(doorCost)||doorCost<1)throw new RangeError('Invalid door cost');this.radius=radius;
     // 906425294533394432 / REACode holenav：穿拱洞/洞道（头顶还有实心层）的边加价——窄门要排队，绕另一个门可能更优
     this.doorCost=doorCost;
     // 816748103193817088（G5）：开了以后同层移动按导航面内连续流向前视（world/navmesh-flow.js），失败回退通口前视
@@ -23,15 +23,22 @@ export class BattleNavigation {
     // 缺省仍 'vertex'（库与 Battle 都是）：tests/r58-poly-flow.mjs 实测 poly 卡步少 12–15%，但 C01 成列落位会挤（见 battle.js 注释）。
     this.flowMode=flowMode;
     // 第 55 批 G3：格内精细门户 + 形变侧壁（world/fine-portals.js），默认关；切换后下一次 refresh 重建
-    this.finePortals=finePortals;this.unitHeight=unitHeight;this.world=world;this.index=index;this.L=levelHeight;this.version=-1;this.trees=new Map();}
+    this.finePortals=finePortals;this.unitHeight=unitHeight;
+    // 第 60 批 piercefloor → Battle（opt-in，缺省 null = 旧行为）：underArches() 返回当前 World 版本的 buildings.js archBudgets；
+    // 拱下格只有「画出来的拱腹」按 unitHeight × radius 放得下人时才走得通（core/arch-floor-budget.archPassage），否则该（格, 拱底层）节点不进图。
+    this.underArches=underArches;this.world=world;this.index=index;this.L=levelHeight;this.version=-1;this.trees=new Map();}
   refresh(){
-    if(this.version===this.world.version&&this._fineBuilt===!!this.finePortals&&this._thinBuilt===!!this.avoidThinLadders)return;
-    this._thinBuilt=!!this.avoidThinLadders;
-    const world=this.world,surface=buildNav(world),covered=n=>n.floor<world.top(n.cell);
+    const arches=this.underArches?.()??null,archKey=arches?arches.length:-1;
+    if(this.version===this.world.version&&this._fineBuilt===!!this.finePortals&&this._thinBuilt===!!this.avoidThinLadders&&this._archKey===archKey)return;
+    this._thinBuilt=!!this.avoidThinLadders;this._archKey=archKey;
+    const world=this.world,surface=buildNav(world,arches?{underArches:{archBudgets:arches,height:this.unitHeight,radius:this.radius}}:{}),covered=n=>n.floor<world.top(n.cell);
+    const archBlocked=new Set();for(const p of surface.underArches)if(!p.ok)archBlocked.add(p.cell+':'+p.floorLevel);
+    this.archPass={checked:surface.underArches.length,open:surface.underArches.filter(p=>p.ok).length,blocked:archBlocked.size};this.archBlocked=archBlocked;
     // 第 55 批 G3（terraceladder）：梯子模式下，搭在薄悬平台上的梯子（上层下面没有足够实心层可靠，ladderContact.thinPlatform）不进图
     const thin=new Set();if(this.avoidThinLadders)for(const st of surface.stairs){const h=surface.hgt[st.low.id],rise=st.rise||1;let depth=0;for(let lv=h+rise;lv>=1&&world.isSolid(st.high,lv);lv--)depth++;if(depth<rise)thin.add(st.low.id+':'+st.high.id);}
     this.thinLadders=thin;
     this.graph=buildLayeredNav(world,{maxStep:2,canStep:(a,b)=>{
+      if(archBlocked.size&&(archBlocked.has(a.cell.id+':'+a.floor)||archBlocked.has(b.cell.id+':'+b.floor)))return false;
       if(a.floor===b.floor)return true;
       if(thin.size&&(thin.has(a.cell.id+':'+b.cell.id)||thin.has(b.cell.id+':'+a.cell.id)))return false;
       if(a.floor===world.top(a.cell)&&b.floor===world.top(b.cell))return Number.isFinite(surface.cost(a.cell,b.cell));

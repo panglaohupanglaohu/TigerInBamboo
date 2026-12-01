@@ -49,6 +49,7 @@ import { BattleC02 } from './battle-c02.js';  // 第 56 批 C02：不规则血�
 import * as THREE from 'three';
 import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
+import { terrainCollider } from '../terrain/terrain-collide.js';
 import { buildLayeredFlowField } from './flowfield.js';
 import { crowdFluidStep, crowdMetrics } from '../world/navmesh-flow.js';   // 第 58 批 nav：群体流体（opt-in crowdFluid）
 
@@ -87,6 +88,10 @@ export class Battle {
     this.crowdFluid = opt58('crowdFluid'); this.boatSchedule = opt58('boatSchedule'); this.ballisticDrag = opt58('ballisticDrag'); this.trafficAudit = opt58('trafficAudit'); this.combatPoses = opt58('combatPoses');
     //   legacyBerthCheck  复现旧口径：岸礁查到泊位前沿（berthClear 0）——单船会在空海面让行死锁（r58 berth 测试 / r59 种子扫描：约 1/7 局首船 26 s 不靠岸）。默认关 = berthClear .8
     this.legacyBerthCheck = opt58('legacyBerthCheck');
+    // 第 60 批（opt-in，缺省关 = 旧行为）：view.<名> === true 或 URL `?<名>=1`
+    //   archNav        piercefloor → 导航：拱下格按画出来的拱腹净空（archPassage × 身高/半径）判可走，过不去的拱下节点不进图
+    //   terrainCollide overhangterrain → 单位：WorldMesh 记录形变地形面（world.terrainSurface），接地单位被形变侧壁推出、脚高贴形变顶面
+    this.archNav = opt58('archNav'); this.terrainCollide = opt58('terrainCollide');
     // flowMode 缺省 'vertex'（实测取舍，tests/r58-poly-flow.mjs）：'poly' 在四边 / 混合各 3 局种子化 1200 帧里卡步 12278→10735 / 3176→2909、
     //   四边采纳率 .833→.876、步行总长 1312→1285，无人走出分层图；但会让 C01 成列行军到达后的方块落位挤到 0.019（tests/battle-c01.mjs
     //   要求 0.1–0.2），所以不默认开。?flowMode=poly / view.flowMode='poly' 开
@@ -297,7 +302,8 @@ export class Battle {
     // 902069261304287232 / 901842167508992000（第 115 轮）：主战斗默认走「导航面内连续流向」——
     // 原片里人群是在导航面内连续地流，不是排成一列走格心；逐面常量只剩 fallback。
     // 关掉仍可用 battle.g3.set('continuousFlow', false) 或 URL `?continuousFlow=0`。
-    this.navigation = new BattleNavigation(world,this.view.index,{levelHeight:this.L,continuousFlow:true,flowMode:this.flowMode});
+    if (this.terrainCollide && !world.terrainCollide) { world.terrainCollide = true; this.view.worldMesh?.invalidate?.(); }
+    this.navigation = new BattleNavigation(world,this.view.index,{levelHeight:this.L,continuousFlow:true,flowMode:this.flowMode,underArches:this.archNav?()=>this.#archBudgets():null});
     this.crowdStats = { samples: 0, overlaps: 0, peakRho: 0, alignSum: 0, alignN: 0 };
     // 906425294533394432 / 797119718477991936：洞口占用表随开局重建（跨单位状态，不能挂在一棵树上）。
     this.doors = this.doorsOn ? new DoorOccupancy() : null;
@@ -410,9 +416,36 @@ export class Battle {
       depthMin:+(Number.isFinite(minDepth)?minDepth:0).toFixed(2),depthMax:+maxDepth.toFixed(2),
       dots:n,pixelRatio:pr};
   }
+  /** 第 60 批 archNav：当前 World 版本对应的 buildings.js archBudgets（网格还没按此版本重建时为 null → 导航退回旧口径）。 */
+  #archBudgets() {
+    const wm=this.view.worldMesh;
+    return wm&&this.world&&wm.builtVersion===this.world.version?(wm.buildStats?.archBudgets??null):null;
+  }
+  #underArchesOpt() { const ab=this.archNav?this.#archBudgets():null; return ab?{archBudgets:ab,height:this.navigation?.unitHeight??.18,radius:this.navigation?.radius??0}:null; }
+  /** 第 60 批 terrainCollide：当前 World 版本的形变地形碰撞器（world.terrainSurface 由 WorldMesh 重建时记录；没有就 null）。 */
+  #terrainCol() {
+    if (!this.terrainCollide || !this.world) return null;
+    const surf = this.world.terrainSurface;
+    if (!surf || surf.version !== this.world.version) return null;
+    if (this._tcol?.surf !== surf) this._tcol = { surf, col: terrainCollider(this.world, surf), pushes: 0, snaps: 0 };
+    return this._tcol.col;
+  }
+  /**
+   * 接地单位：在身体中段高度把圆柱推出形变侧壁（只接受仍在同一格内的推移，导航图的格归属不变），
+   * 脚高取形变顶面——只在它与导航脚高相差不到半层时采用（在建筑楼面/楼梯上时地形顶面在脚下更低处，不能拿来贴）。
+   */
+  #terrainFoot(u, col) {
+    const nav = this.navigation.footHeight ? this.navigation.footHeight(u) : (u.navFloor ?? Math.round(u.y / this.L)) * this.L;
+    const r = u.radius ?? this.navigation.radius ?? .055, c0 = this.view.index.cellAt(u.x, u.z);
+    const p = col.pushOut(u.x, nav + .06, u.z, r);
+    if ((p.x !== u.x || p.z !== u.z) && c0 && this.view.index.cellAt(p.x, p.z) === c0) { u.x = p.x; u.z = p.z; this._tcol.pushes++; }
+    const h = col.heightAt(u.x, u.z, nav + this.L * .45);
+    u.terrainFootY = h && Math.abs(h.y - nav) < this.L * .5 ? h.y : null;
+    if (u.terrainFootY != null) this._tcol.snaps++;
+  }
   refreshPassages() {
     if(!this.world||this.view.worldMesh.builtVersion!==this.world.version)return;
-    const nav=buildNav(this.world), markers=passageMarkers(this.world,nav,{levelHeight:this.L});
+    const nav=buildNav(this.world,{underArches:this.#underArchesOpt()}), markers=passageMarkers(this.world,nav,{levelHeight:this.L});
     // Project once onto the rendered deformed terrain / stair geometry. Linear
     // height interpolation otherwise buries dots inside a stepped cliff.
     // 台阶：射线下会先打到台阶上方的高台/挑檐，所以要取**最接近插值高度**的那个水平面，
@@ -497,7 +530,7 @@ export class Battle {
   }
   #nav(goal) {
     let n = this.navCache.get(goal.id);
-    if (!n) { n = buildNav(this.world, { start: goal }); this.navCache.set(goal.id, n); }
+    if (!n) { n = buildNav(this.world, { start: goal, underArches: this.#underArchesOpt() }); this.navCache.set(goal.id, n); }
     return n;
   }
   #cellAt(x, z) { return this.view.index.cellAt(x, z); }
@@ -1008,6 +1041,7 @@ export class Battle {
     const alive = this.units.filter((u) => !u.dead);
     // 第 58 批 nav：群体流体的对齐项要「上一帧」的速度 —— 先记帧初位置，循环后统一写 vx/vz（不受循环顺序影响）
     const fluid0 = this.crowdFluid && dt > 0 ? alive.map((u) => [u.x, u.z]) : null;
+    const tcol = this.#terrainCol();
     for (const u of alive) {
       const stunned = stepStun(u, dt);
       if (this.c03.step(u, dt)) continue;   // C03：Plunge 跃起中
@@ -1027,6 +1061,8 @@ export class Battle {
       // 828984794407170048（G5）：逐人取脚下真实地面（楼梯上是那一级踏面），不只是整层高度。
       // 所有接地单位每帧都向脚高缓动一次 —— 近战/横扫/刺击/眩晕/待命时层高变化也不许冻在半空；
       // 坠落/船上/跃起各有自己的 y（上面 continue 掉），dt=0（暂停/零步长）时公式自然冻结。
+      if (tcol) this.#terrainFoot(u, tcol); else if (u.terrainFootY != null) u.terrainFootY = null;
+      if (u.terrainFootY != null) u.y = easeUnitToHeight(u.y, u.terrainFootY, dt); else
       u.y = this.navigation.footHeight ? easeUnitToHeight(u.y, this.navigation.footHeight(u), dt) : easeUnitGroundHeight(u.y, u.navFloor ?? Math.max(0, Math.round(u.y / this.L)), this.L, dt);
       if (stunned) { u.thrust = u.spearRecovery = null; continue; } // Getting hit interrupts the thrust.
       u.cd -= dt;
