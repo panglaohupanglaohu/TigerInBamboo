@@ -88,7 +88,7 @@ const { makeIsland, Battle, THREE } = await import('./fixtures/g5-battle.mjs');
 function seed(s) { Math.random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
 const rnd0 = Math.random;
 const run = (kind, poses, meleeFx) => {
-  seed(7919); const { world, view } = makeIsland(kind, 7); if (poses) view.combatPoses = true;
+  seed(7919); const { world, view } = makeIsland(kind, 7); if (poses) view.combatPoses = true; view.animRig = false;   // 第 62 批骨架另测（r62-keyframe-rig）
   const b = new Battle(view); b.start(world); b.nextWave = 0; if (meleeFx) b.g3.set('meleeFx', true);
   assert.equal(b.combatPoses, poses, '缺省关');
   const clips = { slash: 0, thrust: 0, block: 0, hit: 0, recover: 0, death: 0, stun: 0 }; let deathChecked = 0; let maxPosed = 0, trailQuads = 0, matrixChecked = 0, sweepChecked = 0;

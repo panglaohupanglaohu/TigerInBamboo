@@ -13,7 +13,18 @@ import * as THREE from 'three';
 import { buildStandardMesh, orientStandard, ShieldFaces } from './squad-standard.js';
 import { beginSweep, stepSweep, shieldBlock } from '../core/melee-sweep.js';
 import { CombatPoseDriver } from '../core/combat-poses.js';
+import { KeyframeRigDriver, rigMatrices } from '../core/keyframe-rig.js';
+import { DROWN_SINK_SEC } from '../core/knockoff-water.js';
 import { layoutList, colorFor, hueFor, GLYPHS } from '../core/playful-layout.js';
+
+/** 武器局部缩放（大个子的斧：更宽更长）。 */
+/** three 建对象时用 Math.random 生成 uuid：骨架网格在私有随机源里建，不推移全局随机流（种子化战局与第 62 批之前逐位相同）。 */
+let rigSeed = 0x2f6b1;
+function withPrivateRandom(fn) {
+  const g = Math.random; let s = rigSeed; Math.random = () => { s = (Math.imul(s, 48271) + 1) >>> 0; return s / 4294967296; };
+  try { return fn(); } finally { rigSeed = s; Math.random = g; }
+}
+const mat4Scale = (m, sx, sy) => { const o = m.slice(); for (let r = 0; r < 3; r++) { o[r] *= sx; o[4 + r] *= sy; } return o; };
 
 export const G3_FLAGS = ['finePortals', 'continuousFlow', 'standards', 'meleeFx', 'ladders', 'shadowFit', 'commands'];
 const COMMANDS = [{ key: 'move', label: '移动', glyph: 'wand' }, { key: 'hold', label: '原地坚守', glyph: 'grid' }, { key: 'retreat', label: '退回小屋', glyph: 'hammer' }];
@@ -40,19 +51,36 @@ export class BattleG3 {
     tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TV * 3), 3)); tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TV * 3), 3)); tg.setDrawRange(0, 0);
     this.trail = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     this.trail.frustumCulled = false; this.trail.renderOrder = 5; this.group.add(this.trail);
-    this.stats = { sweeps: 0, sweepHits: 0, multiHits: 0, sweepBlockedByWall: 0, shieldBlocks: 0, shieldPushes: 0, climbing: 0, maxClimbing: 0, commands: 0, markers: 0, thinLadders: 0, fitted: 0, posed: 0, trailQuads: 0 };
+    // 第 62 批 animRig（battle.animRig，默认开；?animRig=0 关）：原创骨骼关键帧（core/anim-clips.js）——双臂 / 双脚 / 手中剑斧 / 弓
+    //   六个实例批与 battle 身体同下标（未上骨架的槽位写零矩阵），UnitBatchLod 用同一保留掩码压实（battle.rigParts）
+    this.rig = new KeyframeRigDriver(); this.lastRig = new Map();
+    this.rigMeshes = withPrivateRandom(() => {
+      const rm = (geo, color, tint = false) => {
+        const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: tint ? 0xffffff : color, roughness: .85, flatShading: true }), 260);
+        if (tint) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(260 * 3), 3);
+        m.count = 0; m.frustumCulled = false; m.castShadow = true; this.group.add(m); return m;
+      };
+      const armGeo = new THREE.BoxGeometry(.017, .058, .017).translate(0, -.029, 0), footGeo = new THREE.BoxGeometry(.02, .012, .034).translate(0, .006, 0);
+      const blade = new THREE.BoxGeometry(.008, .078, .005).translate(0, -.045, 0);
+      // 弓：半个圆环，握把在手心，弓梢弯回射手一侧（臂局部 −y = 手指向，+z = 臂前摆时的上方）
+      const bowGeo = new THREE.TorusGeometry(.045, .0035, 4, 12, Math.PI).applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)).translate(0, .045, 0);
+      return { armL: rm(armGeo, 0, true), armR: rm(armGeo.clone(), 0, true), footL: rm(footGeo, '#3b3129'), footR: rm(footGeo.clone(), '#3b3129'), weapon: rm(blade, '#dcd8cf'), bow: rm(bowGeo, '#8a5a32') };
+    });
+    battle.rigParts = Object.values(this.rigMeshes);
+    this.stats = { sweeps: 0, sweepHits: 0, multiHits: 0, sweepBlockedByWall: 0, shieldBlocks: 0, shieldPushes: 0, climbing: 0, maxClimbing: 0, commands: 0, markers: 0, thinLadders: 0, fitted: 0, posed: 0, trailQuads: 0, rigged: 0, rigClips: {} };
     this.panel = null;
   }
   set(name, value) {
     if (!G3_FLAGS.includes(name)) throw new RangeError('unknown G3 flag ' + name);
     this.on[name] = !!value; this.#apply(); return this.on[name];
   }
-  start() { this.poses.reset(); this.stats = { ...this.stats, sweeps: 0, sweepHits: 0, multiHits: 0, sweepBlockedByWall: 0, shieldBlocks: 0, shieldPushes: 0, commands: 0 }; this.#apply(); }
+  start() { this.poses.reset(); this.rig.reset(); this.stats = { ...this.stats, sweeps: 0, sweepHits: 0, multiHits: 0, sweepBlockedByWall: 0, shieldBlocks: 0, shieldPushes: 0, commands: 0 }; this.#apply(); }
   stop() {
     for (const s of this.standards.values()) this.group.remove(s); this.standards.clear();
     for (const m of this.markers.values()) this.group.remove(m); this.markers.clear();
     this.shieldFaces.clear(); this.blades.count = 0; this.panel?.remove(); this.panel = null;
     this.poses.reset(); this.lastPoses = new Map(); this.trail.geometry.setDrawRange(0, 0);
+    this.rig.reset(); this.lastRig = new Map(); this.#rigClear();
   }
   #apply() {
     const b = this.b, nav = b.navigation; if (!nav) return;
@@ -71,7 +99,7 @@ export class BattleG3 {
   #shielded(u) { return this.on.meleeFx && !u.dead && (u.team === 1 ? !(u.bodyScale > 1.2 || u.kind === 'big') : !u.squad?.archer && !u.squad?.pike); }
   /** 近战出手。返回 true = 已由扫掠 / 盾接管（battle 不再直接 #hit）。 */
   melee(u, foe, alive) {
-    if (this.b.combatPoses && !this.on.meleeFx) this.poses.noteMelee(u, foe, { big: u.kind === 'big' || u.bodyScale > 1.2 });   // 只画不判的挥砍
+    if ((this.b.combatPoses || this.b.animRig) && !this.on.meleeFx) this.poses.noteMelee(u, foe, { big: u.kind === 'big' || u.bodyScale > 1.2 });   // 只画不判的挥砍
     if (!this.on.meleeFx) return false;
     const big = u.kind === 'big' || u.bodyScale > 1.2, infantry = u.team === 0 && !u.squad?.archer && !u.squad?.pike;
     if (big || infantry) {
@@ -154,7 +182,7 @@ export class BattleG3 {
   /** 身体矩阵与 battle #draw 一致：位置 (x,y,z)，绕 Y 转 face，缩放 bodyScale。 */
   bodyMatrix(u) { return new THREE.Matrix4().compose(new THREE.Vector3(u.x, u.y, u.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, u.face ?? 0, 0)), new THREE.Vector3().setScalar(u.bodyScale ?? 1)); }
   /** #draw 的实例顺序（与 battle 同一过滤），用于在 LOD 压实前改写个别实例。 */
-  #instanceIndex() { const out = new Map(); let n = 0; for (const u of this.b.units) { if (n >= 260) break; if (u.dead && this.b.view.goreOff) continue; out.set(u, n++); } return out; }
+  #instanceIndex() { const out = new Map(); let n = 0; for (const u of this.b.units) { if (n >= 260) break; if (u.drown && u.drown.t > DROWN_SINK_SEC) continue; if (u.dead && this.b.view.goreOff && !u.drown) continue; out.set(u, n++); } return out; }
   #climbPose(on) {
     const b = this.b, nav = b.navigation; let climbing = 0;
     if (!on) { this.stats.climbing = 0; return; }
@@ -177,7 +205,7 @@ export class BattleG3 {
   }
   #blades() {
     let n = 0; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
-    if (this.on.meleeFx && !this.b.combatPoses) for (const u of this.b.units) {
+    if (this.on.meleeFx && !this.b.combatPoses && !this.b.animRig) for (const u of this.b.units) {
       if (!u.sweep || u.dead || n >= 260) continue;
       const bs = u.bodyScale ?? 1; e.set(0, u.sweep.angle, 0); q.setFromEuler(e);
       m.compose(p.set(u.x, u.y + .1 * bs, u.z), q, s.set(bs, bs, u.sweep.reach)); this.blades.setMatrixAt(n++, m);
@@ -187,10 +215,13 @@ export class BattleG3 {
   /** 第 58 批 combatPoses：按 CombatPoseDriver 的姿态改写身体 / 头 / 盾实例矩阵（同 #climbPose 的 LOD 前改写），画刃与刃迹。 */
   #poses(dt) {
     const b = this.b, geo = this.trail.geometry; geo.setDrawRange(0, 0);
-    if (!b.combatPoses) { this.stats.posed = 0; return; }
+    const rigOn = !!b.animRig;
+    if (!b.combatPoses && !rigOn) { this.stats.posed = 0; this.stats.rigged = 0; this.#rigClear(); return; }
     const poses = this.lastPoses = this.poses.step(b.units, dt);
     this.stats.posed = poses.size; this.stats.trailQuads = 0;
-    if (b.spriteBatch.enabled) return;
+    if (b.spriteBatch.enabled) { this.#rigClear(); return; }
+    if (rigOn) this.#rig(poses, dt); else { this.#rigClear(); this.stats.rigged = 0; }
+    if (!b.combatPoses) { this.blades.count = 0; return; }
     const idx = this.#instanceIndex(), vo = b.view.visualOffset ? (x, z) => b.view.visualOffset(x, z) : () => 0;
     const m = new THREE.Matrix4(), sm = new THREE.Matrix4(), tr = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
     const P3 = geo.attributes.position.array, C3 = geo.attributes.color.array, maxV = P3.length / 3;
@@ -199,21 +230,24 @@ export class BattleG3 {
     for (const [u, P] of poses) {
       const i = idx.get(u); if (i === undefined || u.climb) continue;
       const bs = u.bodyScale ?? 1, y0 = u.y + vo(u.x, u.z), yaw = (P.clip === 'slash' ? P.dir : u.face ?? 0) + P.twist;
-      if (P.clip === 'death') {
+      if (rigOn) {   // 骨架已写身体 / 头 / 盾、手里有剑：这里只补刃迹
+        if (P.clip !== 'slash') continue;
+      } else if (P.clip === 'death') {
         // 第 59 批：站姿（YXZ 偏航 = face）→ 尸体姿（battle 同式 XYZ (π/2, corpseRot, 0)）四元数 slerp，topple>1 = 回弹过冲；
         // 末端 = 尸体矩阵，倒地播完 battle 接管无跳变
         e.set(0, u.face ?? 0, 0, 'YXZ'); q.setFromEuler(e); this._qCorpse ??= new THREE.Quaternion();
         this._qCorpse.setFromEuler(e.set(Math.PI / 2, u.corpseRot ?? 0, 0, 'XYZ')); q.slerp(this._qCorpse, P.topple);
         m.compose(p.set(u.x, y0 + .05 * bs * Math.min(1, P.topple) - P.crouch * bs, u.z), q, s.setScalar(bs));
         b.mBody.setMatrixAt(i, m); b.mHead.setMatrixAt(i, m); b.mShield.setMatrixAt(i, m); continue;
+      } else {
+        e.set(P.lean, yaw, P.roll, 'YXZ'); q.setFromEuler(e);
+        m.compose(p.set(u.x, y0 - P.crouch * bs, u.z), q, s.setScalar(bs));
+        b.mBody.setMatrixAt(i, m); b.mHead.setMatrixAt(i, m);
+        b.mShield.setMatrixAt(i, sm.copy(m).multiply(tr.makeTranslation(0, P.lift, P.fwd)));
+        if (P.clip !== 'slash') continue;
       }
-      e.set(P.lean, yaw, P.roll, 'YXZ'); q.setFromEuler(e);
-      m.compose(p.set(u.x, y0 - P.crouch * bs, u.z), q, s.setScalar(bs));
-      b.mBody.setMatrixAt(i, m); b.mHead.setMatrixAt(i, m);
-      b.mShield.setMatrixAt(i, sm.copy(m).multiply(tr.makeTranslation(0, P.lift, P.fwd)));
-      if (P.clip !== 'slash') continue;
       const hy = y0 + .1 * bs, dirOf = (yw, r) => [Math.sin(yw) * Math.cos(r), Math.sin(r), Math.cos(yw) * Math.cos(r)];
-      if (nb < 260) { e.set(-P.raise, P.bladeYaw, 0, 'YXZ'); q.setFromEuler(e); m.compose(p.set(u.x, hy, u.z), q, s.set(bs, bs, P.reach)); this.blades.setMatrixAt(nb++, m); }
+      if (nb < 260 && !rigOn) { e.set(-P.raise, P.bladeYaw, 0, 'YXZ'); q.setFromEuler(e); m.compose(p.set(u.x, hy, u.z), q, s.set(bs, bs, P.reach)); this.blades.setMatrixAt(nb++, m); }
       for (let k = 0; k + 1 < P.trail.length && nv + 6 <= maxV; k++) {
         const A = P.trail[k], B = P.trail[k + 1], da = dirOf(A.yaw, A.raise), db = dirOf(B.yaw, B.raise), r0 = .4 * P.reach, r1 = P.reach;
         const a0 = [u.x + da[0] * r0, hy + da[1] * r0, u.z + da[2] * r0], a1 = [u.x + da[0] * r1, hy + da[1] * r1, u.z + da[2] * r1];
@@ -225,6 +259,46 @@ export class BattleG3 {
     for (const mesh of [b.mBody, b.mHead, b.mShield]) mesh.instanceMatrix.needsUpdate = true;
     this.blades.count = nb; this.blades.instanceMatrix.needsUpdate = true;
     geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true; geo.setDrawRange(0, nv); if (nv) geo.computeBoundingSphere();
+  }
+  #rigClear() { for (const mm of Object.values(this.rigMeshes)) { mm.count = 0; mm.instanceMatrix.needsUpdate = true; } }
+  /**
+   * 第 62 批 animRig：每个单位的底矩阵 ×（骨架局部矩阵）。底矩阵：
+   *   倒地片段 = 站姿 → 尸体姿 slerp（同第 59 批）；尸体 / 溺水 / 被打飞 / 爬梯 / 僵直 = battle 已写的身体矩阵（躺倒、下沉、翻滚、贴梯、晃动）；
+   *   其余 = 站立底座（挥砍时朝出手方向，躯干再随刃扭转 P.twist）。
+   */
+  #rig(poses, dt) {
+    const b = this.b, idx = this.#instanceIndex(), n = b.mBody.count, R = this.rigMeshes, vo = b.view.visualOffset ? (x, z) => b.view.visualOffset(x, z) : () => 0;
+    const units = []; for (const u of b.units) if (idx.has(u)) units.push(u);
+    const out = this.lastRig = this.rig.step(units, dt, { poses, t: b.t ?? 0 });
+    const parts = Object.values(R);
+    for (const mm of parts) { mm.count = n; mm.instanceMatrix.array.fill(0, 0, n * 16); }
+    const base = new THREE.Matrix4(), loc = new THREE.Matrix4(), w = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
+    const put = (mesh, i, arr) => { if (arr) mesh.setMatrixAt(i, w.multiplyMatrices(base, loc.fromArray(arr))); };
+    const clips = {}; let rigged = 0;
+    for (const [u, r] of out) {
+      const i = idx.get(u); if (i === undefined || i >= n) continue;
+      const P = r.pose, bs = u.bodyScale ?? 1; let extraTwist = 0;
+      if (P?.clip === 'death' && !u.drown) {
+        e.set(0, u.face ?? 0, 0, 'YXZ'); q.setFromEuler(e); this._qCorpse ??= new THREE.Quaternion();
+        this._qCorpse.setFromEuler(e.set(Math.PI / 2, u.corpseRot ?? 0, 0, 'XYZ')); q.slerp(this._qCorpse, P.topple);
+        base.compose(p.set(u.x, u.y + vo(u.x, u.z) + .05 * bs * Math.min(1, P.topple), u.z), q, s.setScalar(bs));
+      } else if (u.dead || u.drown || u.fall || u.climb || P?.clip === 'stun') b.mBody.getMatrixAt(i, base);
+      else {
+        const slash = P?.clip === 'slash'; extraTwist = slash ? P.twist : 0;
+        e.set(0, slash ? P.dir : u.face ?? 0, 0, 'YXZ'); q.setFromEuler(e);
+        base.compose(p.set(u.x, u.y + vo(u.x, u.z), u.z), q, s.setScalar(bs));
+      }
+      const lag = b.headLag && u.stunRemaining > 0 ? Math.sin((b.t ?? 0) * 28 - 0.9) * 0.10 : 0;
+      const M = rigMatrices(r.ch, { extraTwist, weapon: r.weapon, headYaw: u.headYaw || 0, headRoll: (u.headRoll || 0) + lag });
+      put(b.mBody, i, M.torso); put(b.mHead, i, M.head); put(b.mShield, i, r.weapon === 'bow' ? M.torso : M.shield);
+      put(R.armL, i, M.armL); put(R.armR, i, M.armR); put(R.footL, i, M.footL); put(R.footR, i, M.footR);
+      if (r.weapon === 'bow') put(R.bow, i, M.hand);
+      else if (M.hand) put(R.weapon, i, r.weapon === 'axe' ? [...mat4Scale(M.hand, 1.6, 1.25)] : M.hand);
+      if (b.mBody.instanceColor) { b.mBody.getColorAt(i, col); R.armL.setColorAt(i, col); R.armR.setColorAt(i, col); }
+      rigged++; clips[r.clip] = (clips[r.clip] ?? 0) + 1;
+    }
+    for (const mm of [...parts, b.mBody, b.mHead, b.mShield]) { mm.instanceMatrix.needsUpdate = true; if (mm.instanceColor) mm.instanceColor.needsUpdate = true; }
+    this.stats.rigged = rigged; this.stats.rigClips = clips;
   }
   #drawStandards() {
     const b = this.b, cam = b.view.camera, defenders = [];

@@ -48,6 +48,7 @@ import { BattleC02 } from './battle-c02.js';  // 第 56 批 C02：不规则血�
 
 import * as THREE from 'three';
 import { bloodTextureCached } from './blood-decal.js';   // 第 61 批：血迹贴花贴图（?bloodTex=1 开，原作仅 combatlab 用）
+import { BattleHitFx } from './battle-hitfx.js';   // 第 62 批：hitfx（整队闪红 + 命中白尘）接主战斗，默认开（?hitFx=0 关）
 import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
 import { terrainCollider } from '../terrain/terrain-collide.js';
@@ -89,6 +90,8 @@ export class Battle {
     //   flowMode      'vertex'（顶点距离场连续流）| 'poly'（面级流场 + 通口 + 漏斗 + 视线捷径），见 battle-navigation.flowAim
     const q58 = new URLSearchParams(globalThis.location?.search ?? ''), opt58 = (k) => view[k] === true || q58.get(k) === '1';
     this.crowdFluid = opt58('crowdFluid'); this.boatSchedule = opt58('boatSchedule'); this.ballisticDrag = opt58('ballisticDrag'); this.trafficAudit = opt58('trafficAudit'); this.combatPoses = opt58('combatPoses');
+    //   animRig（第 62 批，默认开；view.animRig === false 或 ?animRig=0 关）：原创骨骼关键帧——双臂 / 双脚 / 剑斧 / 弓 + 零打滑步态 + 片段 crossfade（core/keyframe-rig.js，由 battle-g3 画）
+    this.animRig = view.animRig !== false && q58.get('animRig') !== '0';
     //   legacyBerthCheck  复现旧口径：岸礁查到泊位前沿（berthClear 0）——单船会在空海面让行死锁（r58 berth 测试 / r59 种子扫描：约 1/7 局首船 26 s 不靠岸）。默认关 = berthClear .8
     this.legacyBerthCheck = opt58('legacyBerthCheck');
     // 第 60 批（opt-in，缺省关 = 旧行为）：view.<名> === true 或 URL `?<名>=1`
@@ -267,6 +270,7 @@ export class Battle {
     this.showPassages=true;
     // 903647529203634176：挨打时被真正打到的那个单位头顶跳「+4」（白色带阴影、屏幕正立、不同单位不合并）
     this.damageNumbers=[];this.damageSprites=[];this.damageTexCache=new Map();
+    this.hitFx = new BattleHitFx(this.group, { enabled: view.hitFx !== false && new URLSearchParams(globalThis.location?.search ?? '').get('hitFx') !== '0' });
     this.damageStats={spawned:0,live:0,lastValue:0,lastUnit:-1,hitSet:0,merged:0,kills:0,lastKind:'damage',thrustFrames:0,lastThrustHits:0,lastThrustPopups:0,lastThrustKills:0};
     // [opt-in] 击杀升级（827215002448846848 残差）：view.unitPromotion=true 或 ?unitPromotion=1。
     // 本地最小机制（非原作复现）：击杀数 → 等级 → 头盔/盾色阶；库侧缺省关，缺省行为不变。
@@ -333,6 +337,7 @@ export class Battle {
     this.drops = []; this.dropPoints.geometry.setDrawRange(0, 0);
     this.damageNumbers = [];
     for (const sp of this.damageSprites) sp.visible = false;
+    this.hitFx?.reset();
     this.damageStats = { spawned: 0, live: 0, lastValue: 0, lastUnit: -1, hitSet: 0, merged: 0, kills: 0, lastKind: 'damage', thrustFrames: 0, lastThrustHits: 0, lastThrustPopups: 0, lastThrustKills: 0 };
     this.promotionStats = { credited: 0, promoted: 0, last: null };   // [opt-in] unitPromotion 计数随新开局重置
     this.navCache = new Map();
@@ -1266,6 +1271,7 @@ export class Battle {
     if (this.knockoff) { for (const u of this.units) if (u.drown) u.drown.t += dt; stepSplashes(this.splashes, dt); }
     // 血滴：抛物线落地 → 一小摊血
     this.#updateDamageNumbers(dt);
+    this.hitFx.update(this.t, this.view.camera);
     for (const d of this.drops) { d.vy -= 5 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; const gy = this.#groundY(d.x, d.z); if (d.y <= gy) { d.done = true; this.#bleed(d.x, gy, d.z, 0.02 + Math.random() * 0.02); } }
     this.drops = this.drops.filter((d) => !d.done);
     // 把还在飞的血滴画出来（落地那一下才变成贴地血斑）
@@ -1582,7 +1588,7 @@ export class Battle {
     damageCombatUnit(v);
     // 只给真的掉了血的单位跳数字（打空 / 已死都不给）
     const dmg = damageValue(hpBefore, v.hp);
-    if (dmg > 0) this.#damagePopup(v, dmg);
+    if (dmg > 0) { this.#damagePopup(v, dmg); this.hitFx.onHit(v, this.t, v.bodyScale ?? 1, this.view.visualOffset ? this.view.visualOffset(v.x, v.z) : 0); }
     v.thrust = v.spearRecovery = null;
     if (v.hp > 0) stunUnit(v);
     else v.stunRemaining = 0;
@@ -1734,6 +1740,7 @@ export class Battle {
     return best;
   }
   #shoot(u, foe) {
+    u.shotAt = this.t;   // 第 62 批 animRig：放箭事件（弓手 shoot 片段）
     const m = new THREE.Mesh(this.arrowGeo, this.arrowMat);
     this.group.add(m);
     const lead = 0.25;
@@ -1765,6 +1772,7 @@ export class Battle {
     let n = 0, nSpear = 0, nStun = 0;
     for (const u of this.units) {
       if (n >= MAX) break;
+      let fa = 0;
       if (u.drown && u.drown.t > DROWN_SINK_SEC) continue;   // [opt-in] 沉下去了，不再画
       if (u.dead && this.view.goreOff && !u.drown) continue;
       if (u.drown) {
@@ -1794,6 +1802,8 @@ export class Battle {
         col.copy(u.bodyColor ?? (u.team === TEAM.DEF ? (u.squad?.archer ? COL.defArcher : COL.def) : COL.vik));   // [opt-in] u.bodyColor：单位衣色覆盖（龙纛队黄金战衣 / 罗马红）
         // 血量改由皮肤空间的血斑表达（aSoak），整体只略微发红（goreOff 时连这层也不画）
         if (gore) col.lerp(new THREE.Color('#9e1f24'), u.soak * 0.15);
+        fa = this.hitFx.amount(u, this.t);   // 第 62 批 hitfx：整队闪红（衣 / 头盔 / 盾一起）
+        this.hitFx.tint(col, fa);
       }
       s.setScalar(this.spriteBatch.enabled && !u.dead ? 0 : u.bodyScale??1);
       q.setFromEuler(e);
@@ -1813,8 +1823,8 @@ export class Battle {
         if (u.headYaw) this._headRot.multiply(this._headRotY.makeRotationY(u.headYaw));
         this.mHead.setMatrixAt(n, this._headMat.copy(m).multiply(this._headRot));
       } else this.mHead.setMatrixAt(n, m);
-      this.mHead.setColorAt(n, appearance ? col.set(appearance.helmet) : u.team === TEAM.DEF ? COL.shieldD : COL.cream);
-      this.mShield.setMatrixAt(n, m); this.mShield.setColorAt(n, appearance ? col.set(appearance.shield) : u.team === TEAM.DEF ? COL.shieldD : COL.shieldV);
+      this.mHead.setColorAt(n, fa > 0 ? this.hitFx.tint(col.set(appearance ? appearance.helmet : u.team === TEAM.DEF ? COL.shieldD : COL.cream), fa) : appearance ? col.set(appearance.helmet) : u.team === TEAM.DEF ? COL.shieldD : COL.cream);
+      this.mShield.setMatrixAt(n, m); this.mShield.setColorAt(n, fa > 0 ? this.hitFx.tint(col.set(appearance ? appearance.shield : u.team === TEAM.DEF ? COL.shieldD : COL.shieldV), fa) : appearance ? col.set(appearance.shield) : u.team === TEAM.DEF ? COL.shieldD : COL.shieldV);
       if (u.squad?.pike && !u.dead && !this.spriteBatch.enabled) {
         const phase = u.thrust ?? u.spearRecovery, idle = .32;
         const length = u.thrust ? u.thrust.length*u.thrust.age/u.thrust.duration :

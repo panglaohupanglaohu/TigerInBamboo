@@ -30,6 +30,7 @@ import { labIsland, makeStage, layerHost } from './src/render/r57-grid-lab.js';
 import { createLayer } from './src/capabilities/layers.js';
 import { CAPS as C3 } from './src/capabilities/r58-c3.js';
 import { CAPS as R61 } from './src/capabilities/r61.js';
+import { CAPS as R62 } from './src/capabilities/r62.js';
 const q = new URLSearchParams(location.search);
 const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 12), seed: Number(q.get('seed') ?? 3) });
 const stage = makeStage(document.getElementById('c'));
@@ -37,9 +38,11 @@ stage.setWorld(world);
 const host = layerHost(stage, world, index);
 const layers = {}, statEl = document.getElementById('stat'), box = document.getElementById('toggles');
 // ?group=r61 切到第 61 批显示层组（塔冠 / 石板 / 田纹 / 色斑 / 灯塔 / 蝴蝶群），默认仍是 r58-c3
-const r61 = q.get('group') === 'r61';
-if (r61) document.querySelector('h1').textContent = '场景显示层（第 61 批：REACode 234fee3ab 新模块）';
-const CAPS = (r61 ? R61 : C3).filter((c) => c.meta.layer3d);
+// ?group=r62 切到第 62 批（自创批：原创骨骼关键帧对打演示）
+const grp = q.get('group'), r61 = grp === 'r61' || grp === 'r62';
+if (grp === 'r61') document.querySelector('h1').textContent = '场景显示层（第 61 批：REACode 234fee3ab 新模块）';
+if (grp === 'r62') document.querySelector('h1').textContent = '场景显示层（第 62 批：原创骨骼关键帧）';
+const CAPS = (grp === 'r62' ? R62 : grp === 'r61' ? R61 : C3).filter((c) => c.meta.layer3d);
 const on = new Set((q.get('on') ?? (r61 ? CAPS.map((c) => c.meta.layer3d).join(',') : 'c3traceruns,c3halfedge')).split(','));
 function report() {
   statEl.textContent = Object.entries(layers).map(([k, l]) => `${k}: ${l ? l.count : '关'}${l?.stats ? ' ' + JSON.stringify(l.stats) : ''}`).join('\n');
