@@ -75,11 +75,11 @@
    "start": {
     "n": 28,
     "y": 3.276,
-    "vy": 2.152
+    "vy": 1.779
    },
    "late": {
-    "y": 3.963,
-    "vy": -0.28,
+    "y": 3.679,
+    "vy": -0.653,
     "drawRange": 28,
     "t": 0.76
    }
@@ -98,38 +98,38 @@
   "scorches": 1
  },
  "diff": {
-  "noiseGlobal": 92,
+  "noiseGlobal": 85,
   "fireball": {
-   "changed": 34816,
+   "changed": 34800,
    "box": [
-    399,
+    400,
     119,
-    374,
+    373,
     484
    ],
    "mean": [
-    228.2,
-    226.1,
-    203.3
+    228.4,
+    225.6,
+    202.9
    ],
-   "boxPx": 181016,
-   "noiseInBox": 91
+   "boxPx": 180532,
+   "noiseInBox": 83
   },
   "scorch": {
-   "changed": 9288,
+   "changed": 12700,
    "box": [
     378,
     98,
-    395,
-    499
+    400,
+    500
    ],
    "mean": [
-    199.5,
-    174,
-    144.3
+    197.8,
+    172.4,
+    143
    ],
-   "boxPx": 197105,
-   "noiseInBox": 92
+   "boxPx": 200000,
+   "noiseInBox": 85
   },
   "banner": {
    "changed": 2764,
@@ -147,7 +147,7 @@
    "boxPx": 2884,
    "noiseInBox": 0
   },
-  "redOn": 41120,
-  "redOffScorch": 40334
+  "redOn": 40435,
+  "redOffScorch": 39496
  }
 }

@@ -23,22 +23,25 @@
   "off": {
     "on": false,
     "units": 8,
-    "steps": 2898,
-    "turnSamples": 2890,
+    "steps": 11203,
+    "turnSamples": 11195,
     "turn": {
-      "median": 0.294,
-      "p90": 3.22,
-      "p99": 46.551,
-      "max": 103.518
+      "median": 52.603,
+      "p90": 172.23,
+      "p99": 172.433,
+      "max": 172.554
     },
-    "arrived": 7,
-    "maxRemain": 4.928,
+    "arrived": 8,
+    "maxRemain": 0.243,
     "cells": 17,
-    "floorStable": false,
+    "floorStable": true,
     "planned": true,
     "team": 0,
     "flow": {
       "continuousFlow": false,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,
@@ -55,22 +58,25 @@
   "on": {
     "on": true,
     "units": 8,
-    "steps": 2921,
-    "turnSamples": 2913,
+    "steps": 11218,
+    "turnSamples": 11210,
     "turn": {
-      "median": 0.393,
-      "p90": 4.423,
-      "p99": 41.73,
-      "max": 106.97
+      "median": 52.598,
+      "p90": 172.231,
+      "p99": 172.434,
+      "max": 172.556
     },
-    "arrived": 7,
-    "maxRemain": 4.928,
+    "arrived": 8,
+    "maxRemain": 0.233,
     "cells": 17,
-    "floorStable": false,
+    "floorStable": true,
     "planned": true,
     "team": 0,
     "flow": {
       "continuousFlow": true,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,
@@ -78,10 +84,10 @@
       "goals": 3,
       "graphNodes": 395,
       "portals": 1102,
-      "steer": 4941,
-      "used": 2205,
-      "rejected": 2736,
-      "adopted": 0.44626593806921677
+      "steer": 2877,
+      "used": 2478,
+      "rejected": 399,
+      "adopted": 0.8613138686131386
     }
   },
   "layer": {
@@ -106,13 +112,18 @@
     "clouds": 0,
     "arcs": 0,
     "footprints": 0,
-    "passagePx": 0,
+    "passagePx": 7,
+    "passagePxNear": 7,
+    "passageClamped": 173,
     "navPolys": 395,
     "navLinks": 92,
     "arcsNow": 0,
     "visible": true,
     "flow": {
       "continuousFlow": true,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,
@@ -120,10 +131,10 @@
       "goals": 3,
       "graphNodes": 395,
       "portals": 1102,
-      "steer": 4942,
-      "used": 2205,
-      "rejected": 2737,
-      "adopted": 0.4461756373937677
+      "steer": 2877,
+      "used": 2478,
+      "rejected": 399,
+      "adopted": 0.8613138686131386
     }
   },
   "errors": []

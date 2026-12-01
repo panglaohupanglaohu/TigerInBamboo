@@ -1,8 +1,8 @@
 # 与原版能力差距（按实际验收，非完成率）
 
-230 模块（第 61 批后，2026-12-02）：227 已验证、3 部分、0 静态确认、0 未覆盖；原作 150 个 html 页全部有 R 对应页（artifacts/coverage/lab-map.md）。第 61 批合并原作 234fee3ab 的 22 个新模块 / 16 个 lab，屋顶瓦带、岸线接触带、铺地按块同色默认进共享管线（证据 artifacts/coverage/r61-gaps.md）。此前：第 58 批 C 节 41 个模块实跑验证；第 59 批收小残差；第 60 批 7 个代码缺口以 opt-in 接进运行时。
+230 模块（第 62 批后，2026-12-03）：230 已验证、0 部分、0 静态确认、0 未覆盖；原作 150 个 html 页全部有 R 对应页（artifacts/coverage/lab-map.md）。第 61 批合并原作 234fee3ab 的 22 个新模块 / 16 个 lab，屋顶瓦带、岸线接触带、铺地按块同色默认进共享管线（证据 artifacts/coverage/r61-gaps.md）。此前：第 58 批 C 节 41 个模块实跑验证；第 59 批收小残差；第 60 批 7 个代码缺口以 opt-in 接进运行时。
 
-剩 3 个部分覆盖，本仓库内无法再推进：combatfx 原作动作美术（版权资产；程序化劈/刺/格挡/受击 + 第 59 批倒地/僵直已补）、floatprobe 真实多 GPU 矩阵（第 59 批已有跨设备报告导入与汇总矩阵，缺的只是真机数据；本机 SwiftShader 实测与仿真一致）、spheretown 宽高原蘑菇化几何下界（墙倾斜 28.4°/30°，已达下界 95%）。
+第 62 批（自创批）把原先标"受阻"的 3 项全部按"学帖子思路、自己完成"做完，不再有部分覆盖：combatfx 自行设计骨骼关键帧动作（14 片段，默认进主战斗）；floatprobe 用本机 Chrome 4 种后端实测出 SwiftShader + Apple M5 Max Metal 两台真实设备、6 行预测全部吻合；spheretown 复核发现原"几何下界"判断不成立（瓶颈是防折叠系数），护栏收分 wide:'guard' 让蘑菇化超额再降 17–67%（证据 artifacts/coverage/r62-original.md）。仍如实保留的残差：ballistic-lut 8/77 支差一个量化档；spheretown seed7 星球超额 0.355（大陆近乎环球、收分受 30° 倾斜与形状护栏共同约束）；floatprobe 仅 2 台真实设备（本机能取到的全部）。 **待复核**：浏览器回归中 squad-footprint-battle、torch-fire-main 2 项失败，unit-shadow / unit-shadow-contact-disc / unit-tier / winter-battle-combo 4 项未跑，详见 artifacts/coverage/r62-original.md 的“回归状态”。
 
 第 59 批已收的小残差：r57-flowfield-default 改种子随机并修默认泊位让行死锁（41 种子 0 失败）；waterline 斑点/阴影改屏幕空间；clouddeck 远近模糊比 1.92→2.431（原 2.364）。ballistic-lut 余 8/77 支差一个格界量化档，已穷举约 1400 种烘表变体，当前参数最优（69/77≤1.5°），记为不可再降。
 

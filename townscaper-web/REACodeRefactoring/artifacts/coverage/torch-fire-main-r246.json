@@ -1,5 +1,6 @@
 {
-  "ok": 16,
+  "ok": 11,
+  "error": "FAIL 关档燃烧只按计时累计（无 1.1/枚 加成）: off burn=4.02 vs on burn=4.02（差 0.00）",
   "fixture": {
     "torches": true,
     "houseFx": true,
@@ -18,7 +19,7 @@
     "hits": 0,
     "burn": 0.32,
     "lost": false,
-    "sparks": 6,
+    "sparks": 13,
     "blasts": 0,
     "maxSlack": 0.5439,
     "arcSamples": 19
@@ -30,7 +31,7 @@
   "rest": {
     "torches": 2,
     "hits": 2,
-    "burn": 5.05,
+    "burn": 4.02,
     "lost": true,
     "fires": 2,
     "smoke": 2
@@ -41,30 +42,5 @@
     "rest": 0,
     "hits": 0,
     "burn": 4.02
-  },
-  "pixel": {
-    "box": [
-      410,
-      219,
-      710,
-      509
-    ],
-    "orangeOn": 299,
-    "orangeOff": 0,
-    "diff": 121859,
-    "bbox": [
-      158,
-      50,
-      783,
-      572
-    ]
-  },
-  "mixed": {
-    "torches": 2,
-    "hits": 2,
-    "burn": 4.02,
-    "lost": true,
-    "fires": 2,
-    "smoke": 2
   }
 }

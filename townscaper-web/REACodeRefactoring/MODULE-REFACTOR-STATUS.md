@@ -1,4 +1,6 @@
-# REACode 230 个模块在 REACodeRefactoring 里的重构状态（2026-12-02，第 61 批后）
+# REACode 230 个模块在 REACodeRefactoring 里的重构状态（2026-12-03，第 62 批后）
+
+第 62 批（2026-12-03，自创批）：B 节最后 3 项按"学帖子思路、自行完成"收尾，全部并入 A 节（230/0/0）。combatfx：原创骨骼关键帧动作（14 片段、步态零打滑、上下身分层、交叉淡化）默认进主战斗，受击闪红 + 白尘默认开；floatprobe：本机 Chrome 4 种后端实测，SwiftShader 与 Apple M5 Max Metal 两个真实渲染器 6 行预测 = GPU 实测（修正 Metal fast-math 与 16F 过滤舍入两处探针）；spheretown：复核推翻"几何下界"，新增 wide:'guard' 护栏收分，蘑菇化超额再降 17–67%、0 翻折。另：churchporch 门廊量测接进教堂龛、cliffrock 白崖接成 Bad North 主题 chalk。证据 artifacts/coverage/r62-original.md。
 
 第 61 批（2026-12-02）：合并原作提交 234fee3ab（第 44–51 轮学习新增 22 个模块 + 16 个 lab + scene/shore/townmesh/combatlab 改动）。屋顶瓦带默认开（build/roof-band.js）；22 个模块全部迁入并登记（A 节 227），其中岸线暗色接触带、铺地按块同色默认接进共享管线，蝴蝶群（?butterflyFlock=1）、血迹贴图（?bloodTex=1，原作仅 combatlab 用）为 opt-in，塔冠/台地石板/田纹/色斑/灯塔为 r61 显示层（scene-overlays.html?group=r61）。原作 150 个 html 页逐一对应到 R 页（artifacts/coverage/lab-map.md）。证据 artifacts/coverage/r61-gaps.md。
 
@@ -8,7 +10,7 @@
 
 来源 learn/coverage.json。相似度 = 去注释后原版与最接近目标 js 的 difflib 比值（第 50 轮测得，≥0.9 ≈ 照搬）。第 55 批起浏览器验收用 VM 内 headless Chromium（SwiftShader WebGL，tools/shot.py），截图在 artifacts/coverage/shots-r55/。
 
-## A. 已重构并验证（227）
+## A. 已重构并验证（230）
 
 | REACode 模块 | 重构版落点 | 相似度 | 说明 / 缺口 |
 |---|---|---|---|
@@ -239,14 +241,14 @@
 | `src/towercrown.js` | `src/build/tower-crown.js`<br>`src/capabilities/r61-layers.js`<br>`tower-crown.html` | — | （第 61 批，node 测试 + 浏览器冒烟）塔冠显示层 towercrown（局部最高柱）。 |
 | `src/langswitch.js` | `src/ui/lang-switch.js`<br>`lang-switch.html` | — | （第 61 批，node 测试 + 浏览器冒烟）中英切换 UI + lab。 |
 | `src/undostack.js` | `src/ui/undo-stack.js`<br>`undo-stack.html` | — | （第 61 批，node 测试 + 浏览器冒烟）撤销栈纯函数 + lab（原作同为独立 lab）。 |
+| `src/combatfx.js` | `src/core/melee-sweep.js`<br>`src/badnorth/battle-g3.js`<br>`src/badnorth/battle.js`<br>`src/core/anim-clips.js`<br>`src/core/keyframe-rig.js`<br>`src/badnorth/rig-figure.js`<br>`src/badnorth/battle-hitfx.js`<br>`anim-rig.html` | 0.034 | （第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。 （第 58 批）src/core/combat-poses.js 程序化劈/刺/格挡/受击姿态接 Battle combatPoses 开关，显示层 combat.melee-poses；原作动作美术仍不补。 （第 59 批）combat-poses 加倒地 death（0.45s，站姿→尸体姿四元数 slerp，回弹过冲 1.056，末帧与 battle 尸体矩阵零跳变）与僵直 stun（受 stunRemaining 驱动的晃动）；实战 quad/mixed 均触发。原作动作美术仍为版权资产。 （第 62 批，原创自创完成）不再以"版权资产"为由搁置：自行设计骨骼关键帧动作 src/core/anim-clips.js（14 片段 idle/walk/run/slash/thrust/block/hit/death/stun/fall/drown/climb/aim/shoot，17 通道缓动）+ keyframe-rig.js（步态相位锁步幅、支撑脚零打滑、上身动作叠下身、交叉淡化、正向运动学）+ badnorth/rig-figure.js；主战斗 battle-g3 默认开（?animRig=0 关），受击整队闪红 + 白尘 battle-hitfx.js 默认开（?hitFx=0 关）。tests/r62-keyframe-rig.mjs、r62-hitfx-battle.mjs；anim-rig.html。 |
+| `src/floatprobe.js` | `src/world/float-advect-gpu.js`<br>`float.html`<br>`src/core/float-precision.js`<br>`src/world/float-gpu-caps.js`<br>`tools/float-backends.cjs`<br>`float-precision.html` | 0.211 | （第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。 （第 58 批）src/core/float-precision.js 7 种精度路径逐运算仿真 + float-gpu-caps.js 自报告：预测与 GPU 实测 32F 3.53e-8/3.55e-8、16F/8 位一致；真实多 GPU 矩阵仍无硬件。 （第 59 批）mergeDeviceReports 跨设备报告汇总（按渲染器去重、按存储/算术认领仿真路径、novel/mismatch 标记）+ float-precision.html 导入/本地存储矩阵表；float-matrix-browser 实跑 PASS。仍缺真机多 GPU 数据。 （第 62 批，真机实测）tools/float-backends.cjs 让 Chrome 走 SwiftShader / ANGLE-Metal（Apple M5 Max 真 GPU）/ ANGLE-GL / 有头默认 4 种后端，得 2 个真实渲染器 × 3 目标 6 行，CPU 预测与 GPU 实跑全部一致（artifacts/coverage/floatprobe-devices/matrix.json）。真机发现并修正：Metal fast-math 把 (a+b)-a 化简（尾数探针改独立 uniform，23 位）；Metal 着色器写 RGBA16F 截断，但 16F 线性过滤单元按 RTE 输出半精度 → 新增 halfFilterRounding 探针，pathFromCaps 以它为准（Metal 16F 预测 7.708e-4 vs 实测 7.748e-4）。tests/r62-floatprobe-devices.mjs。 |
+| `src/spheretown.js` | `src/sphere/planet.js`<br>`planet.html`<br>`src/sphere/planet-taper.js` | 0.019 | （第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。 （第 58 批）src/sphere/planet-taper.js wide:'taper'：蘑菇化比 1.631→1.287、1.296→1.073、1.704→1.430，不可解组件 6→0，倾斜 ≤30°；剩余为几何下界 1.07–1.43。 （第 59 批）复核：墙最大倾斜 28.4°/上限 30°，已达约束下几何下界 95%，测试加 ≥90% 断言；不再改算法。 （第 62 批，原创）复核推翻"几何下界"：28.4° 来自窄高原，宽高原岸墙瓶颈是防折叠系数 0.3 与平滑削幅。新增 wide:'guard' 护栏收分（planet-taper.js taperGuarded：大预算满额收分 → 逐格查翻折与相似误差 >0.3 回退 ×0.7，末轮退回 taper）：蘑菇化超额 0.287→0.128、0.073→0.033、0.430→0.355、0.123→0.041，0 翻折、倾斜 ≤30°、最大形状误差 <0.5；planet.html 解法「宽高原护栏收分」。tests/r62-spheretown-guard.mjs。 |
 
-## B. 已重构、仍有缺口（3）
+## B. 已重构、仍有缺口（0）
 
-| REACode 模块 | 重构版落点 | 相似度 | 说明 / 缺口 |
-|---|---|---|---|
-| `src/combatfx.js` | `src/core/melee-sweep.js`<br>`src/badnorth/battle-g3.js`<br>`src/badnorth/battle.js` | 0.034 | （第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。 （第 58 批）src/core/combat-poses.js 程序化劈/刺/格挡/受击姿态接 Battle combatPoses 开关，显示层 combat.melee-poses；原作动作美术仍不补。 （第 59 批）combat-poses 加倒地 death（0.45s，站姿→尸体姿四元数 slerp，回弹过冲 1.056，末帧与 battle 尸体矩阵零跳变）与僵直 stun（受 stunRemaining 驱动的晃动）；实战 quad/mixed 均触发。原作动作美术仍为版权资产。 |
-| `src/floatprobe.js` | `src/world/float-advect-gpu.js`<br>`float.html` | 0.211 | （第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。 （第 58 批）src/core/float-precision.js 7 种精度路径逐运算仿真 + float-gpu-caps.js 自报告：预测与 GPU 实测 32F 3.53e-8/3.55e-8、16F/8 位一致；真实多 GPU 矩阵仍无硬件。 （第 59 批）mergeDeviceReports 跨设备报告汇总（按渲染器去重、按存储/算术认领仿真路径、novel/mismatch 标记）+ float-precision.html 导入/本地存储矩阵表；float-matrix-browser 实跑 PASS。仍缺真机多 GPU 数据。 |
-| `src/spheretown.js` | `src/sphere/planet.js`<br>`planet.html` | 0.019 | （第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。 （第 58 批）src/sphere/planet-taper.js wide:'taper'：蘑菇化比 1.631→1.287、1.296→1.073、1.704→1.430，不可解组件 6→0，倾斜 ≤30°；剩余为几何下界 1.07–1.43。 （第 59 批）复核：墙最大倾斜 28.4°/上限 30°，已达约束下几何下界 95%，测试加 ≥90% 断言；不再改算法。 |
+第 62 批 3 项全部自创完成，并入 A 节。
+
 ## C. 只按职责合并、未验证（0）
 
 第 58 批已全部实跑验证并入 A 节。

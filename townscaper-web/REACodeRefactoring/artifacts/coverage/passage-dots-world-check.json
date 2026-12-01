@@ -13,15 +13,15 @@
     "rawNear": 7,
     "rawFar": 7,
     "dots": 173,
-    "blobs": 76,
+    "blobs": 78,
     "diamMed": 5.97,
-    "diamP90": 6.48,
+    "diamP90": 6.58,
     "diamMax": 6.86,
-    "cv": 0.205,
+    "cv": 0.212,
     "read": {
       "measured": 173,
-      "medianContrast": 40,
-      "readableShare": 0.682,
+      "medianContrast": 40.8,
+      "readableShare": 0.688,
       "peakMedian": 225.6
     }
   },
@@ -39,14 +39,14 @@
   "screen": {
     "mode": "screen",
     "rawNear": 7,
-    "blobs": 76,
+    "blobs": 78,
     "diamMed": 5.97,
-    "diamP90": 6.48,
-    "cv": 0.207,
+    "diamP90": 6.58,
+    "cv": 0.214,
     "read": {
       "measured": 173,
-      "medianContrast": 40,
-      "readableShare": 0.682,
+      "medianContrast": 40.8,
+      "readableShare": 0.688,
       "peakMedian": 225.6
     }
   },
@@ -54,7 +54,7 @@
     "pixelRatio": 2,
     "floorCss": 7,
     "floorPx": 14,
-    "blobs": 64,
+    "blobs": 67,
     "diamMed": 11.28,
     "overWide": 1.89
   }

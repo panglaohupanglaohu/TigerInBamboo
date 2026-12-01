@@ -25,6 +25,7 @@ import { FACTORIES as R58_APPROXB } from './r58-approxb-layers.js';
 import { FACTORIES as R58_NAV } from './r58-nav-layers.js';
 import { FACTORIES as R58_TERRA } from './r58-terra-layers.js';
 import { FACTORIES as R61 } from './r61-layers.js';
+import { FACTORIES as R62 } from './r62-layers.js';
 import { SHRUB_LAYER_VERT, SHRUB_LAYER_FRAG, SHRUB_DEFAULT_STYLE } from '../terrain/shrub-texture.js';
 
 const FACTORIES = {
@@ -90,7 +91,7 @@ const FACTORIES = {
 
 // 第 57 批各组显示层工厂（REACode 新增模块重构）
 Object.assign(FACTORIES, R57_COMBAT, R57_WATER, R57_BUILD, R57_LINES, R57_GRID, R57_PARTIAL);
-Object.assign(FACTORIES, R58_C1, R58_C2, R58_C3, R58_APPROXA, R58_APPROXB, R58_NAV, R58_TERRA, R61);
+Object.assign(FACTORIES, R58_C1, R58_C2, R58_C3, R58_APPROXA, R58_APPROXB, R58_NAV, R58_TERRA, R61, R62);
 
 export function createLayer(name, host) {
   const f = FACTORIES[name];

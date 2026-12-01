@@ -1,5 +1,5 @@
 {
-  "url": "http://localhost:8769/index.html?scene=badnorth&flow=1&flowunit=1",
+  "url": "http://localhost:8799/index.html?scene=badnorth&flow=1&flowunit=1",
   "setup": {
     "start": {
       "id": 133,
@@ -33,15 +33,18 @@
       "hz": 30,
       "steps": 540,
       "simSeconds": 18,
-      "ms": 36,
-      "arrived": 7,
+      "ms": 213,
+      "arrived": 8,
       "onGraph": 8,
-      "maxRemain": 1.94,
-      "offGoalFloor": 1,
+      "maxRemain": 0.308,
+      "offGoalFloor": 0,
       "cells": 15,
       "planned": true,
       "flow": {
         "continuousFlow": true,
+        "flowMode": "vertex",
+        "funnel": 0,
+        "shortcut": 0,
         "flowAgree": 0.5,
         "polys": 395,
         "verts": 682,
@@ -49,10 +52,10 @@
         "goals": 3,
         "graphNodes": 395,
         "portals": 1102,
-        "steer": 1650,
-        "used": 1167,
-        "rejected": 483,
-        "adopted": 0.7072727272727273
+        "steer": 1262,
+        "used": 1200,
+        "rejected": 62,
+        "adopted": 0.9508716323296355
       }
     },
     {
@@ -60,15 +63,18 @@
       "hz": 60,
       "steps": 1080,
       "simSeconds": 18,
-      "ms": 48,
-      "arrived": 7,
+      "ms": 348,
+      "arrived": 8,
       "onGraph": 8,
-      "maxRemain": 1.948,
-      "offGoalFloor": 1,
+      "maxRemain": 0.312,
+      "offGoalFloor": 0,
       "cells": 15,
       "planned": true,
       "flow": {
         "continuousFlow": true,
+        "flowMode": "vertex",
+        "funnel": 0,
+        "shortcut": 0,
         "flowAgree": 0.5,
         "polys": 395,
         "verts": 682,
@@ -76,10 +82,10 @@
         "goals": 3,
         "graphNodes": 395,
         "portals": 1102,
-        "steer": 3349,
-        "used": 2349,
-        "rejected": 1000,
-        "adopted": 0.7014034040011944
+        "steer": 2554,
+        "used": 2436,
+        "rejected": 118,
+        "adopted": 0.9537979639780736
       }
     },
     {
@@ -87,15 +93,18 @@
       "hz": 120,
       "steps": 2160,
       "simSeconds": 18,
-      "ms": 87,
-      "arrived": 6,
+      "ms": 681,
+      "arrived": 8,
       "onGraph": 8,
-      "maxRemain": 1.933,
-      "offGoalFloor": 2,
+      "maxRemain": 0.308,
+      "offGoalFloor": 0,
       "cells": 15,
       "planned": true,
       "flow": {
         "continuousFlow": true,
+        "flowMode": "vertex",
+        "funnel": 0,
+        "shortcut": 0,
         "flowAgree": 0.5,
         "polys": 395,
         "verts": 682,
@@ -103,10 +112,10 @@
         "goals": 3,
         "graphNodes": 395,
         "portals": 1102,
-        "steer": 8179,
-        "used": 4562,
-        "rejected": 3617,
-        "adopted": 0.5577698985206015
+        "steer": 5170,
+        "used": 4922,
+        "rejected": 248,
+        "adopted": 0.9520309477756286
       }
     }
   ],
@@ -115,15 +124,18 @@
     "hz": 60,
     "steps": 1080,
     "simSeconds": 18,
-    "ms": 40,
-    "arrived": 7,
+    "ms": 335,
+    "arrived": 8,
     "onGraph": 8,
-    "maxRemain": 1.916,
-    "offGoalFloor": 1,
+    "maxRemain": 0.307,
+    "offGoalFloor": 0,
     "cells": 15,
     "planned": true,
     "flow": {
       "continuousFlow": false,
+      "flowMode": "vertex",
+      "funnel": 0,
+      "shortcut": 0,
       "flowAgree": 0.5,
       "polys": 395,
       "verts": 682,
@@ -182,11 +194,11 @@
     ],
     "sources": 24,
     "wisp": {
-      "near": 0.273,
+      "near": 0.272,
       "far": 0.52,
       "nearN": 29,
-      "farN": 63,
-      "distRef": 5.6
+      "farN": 64,
+      "distRef": 6.28
     }
   },
   "errors": []

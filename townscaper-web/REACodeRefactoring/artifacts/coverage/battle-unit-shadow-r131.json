@@ -3,7 +3,7 @@
   "enabled": true,
   "count": 24,
   "visible": true,
-  "drawRange": 1077,
+  "drawRange": 1086,
   "stats": {
    "pieces": 52,
    "multiCell": 19,
@@ -37,41 +37,41 @@
    },
    {
     "floor": 2,
-    "tris": 9,
-    "area": 0.02997,
-    "fill": 0.6625,
+    "tris": 12,
+    "area": 0.038867,
+    "fill": 0.8592,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.03252,
+    "offXZ": 0.01259,
     "expectOff": 0
    },
    {
     "floor": 2,
     "tris": 11,
-    "area": 0.037499,
-    "fill": 0.8289,
+    "area": 0.035325,
+    "fill": 0.7809,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.01571,
+    "offXZ": 0.02061,
     "expectOff": 0
    },
    {
     "floor": 2,
     "tris": 10,
-    "area": 0.03001,
-    "fill": 0.6634,
+    "area": 0.02851,
+    "fill": 0.6302,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.0263,
+    "offXZ": 0.02809,
     "expectOff": 0
    },
    {
@@ -89,15 +89,15 @@
    },
    {
     "floor": 2,
-    "tris": 18,
-    "area": 0.044079,
-    "fill": 0.9744,
+    "tris": 16,
+    "area": 0.044085,
+    "fill": 0.9745,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.00002,
+    "offXZ": 0,
     "expectOff": 0
    },
    {
@@ -232,15 +232,15 @@
    },
    {
     "floor": 2,
-    "tris": 10,
-    "area": 0.035502,
-    "fill": 0.7848,
+    "tris": 12,
+    "area": 0.03857,
+    "fill": 0.8526,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.02022,
+    "offXZ": 0.01327,
     "expectOff": 0
    },
    {
@@ -324,14 +324,14 @@
    {
     "floor": 2,
     "tris": 15,
-    "area": 0.036421,
-    "fill": 0.8051,
+    "area": 0.038798,
+    "fill": 0.8576,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.01786,
+    "offXZ": 0.01235,
     "expectOff": 0
    }
   ],
@@ -538,14 +538,14 @@
   "onOff": {
    "w": 1280,
    "h": 900,
-   "diffPx": 9228,
-   "meanA": 144.66,
-   "meanB": 165.73,
+   "diffPx": 8197,
+   "meanA": 146.55,
+   "meanB": 165.93,
    "box": [
-    446,
-    397,
-    615,
-    609
+    452,
+    398,
+    621,
+    610
    ]
   },
   "restored": {
@@ -556,7 +556,7 @@
    "meanB": 0,
    "box": null
   },
-  "drop": 21.07
+  "drop": 19.38
  },
  "off": {
   "enabled": false,

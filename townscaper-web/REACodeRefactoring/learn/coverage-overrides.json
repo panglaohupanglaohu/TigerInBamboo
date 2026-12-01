@@ -192,10 +192,15 @@
     "targets": [
       "src/core/melee-sweep.js",
       "src/badnorth/battle-g3.js",
-      "src/badnorth/battle.js"
+      "src/badnorth/battle.js",
+      "src/core/anim-clips.js",
+      "src/core/keyframe-rig.js",
+      "src/badnorth/rig-figure.js",
+      "src/badnorth/battle-hitfx.js",
+      "anim-rig.html"
     ],
-    "status": "部分覆盖",
-    "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。",
+    "status": "已迁移/增强（本轮验证）",
+    "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 62 批，原创自创完成）不再以\"版权资产\"为由搁置：自行设计骨骼关键帧动作 src/core/anim-clips.js（14 片段 idle/walk/run/slash/thrust/block/hit/death/stun/fall/drown/climb/aim/shoot，17 通道缓动）+ keyframe-rig.js（步态相位锁步幅、支撑脚零打滑、上身动作叠下身、交叉淡化、正向运动学）+ badnorth/rig-figure.js；主战斗 battle-g3 默认开（?animRig=0 关），受击整队闪红 + 白尘 battle-hitfx.js 默认开（?hitFx=0 关）。tests/r62-keyframe-rig.mjs、r62-hitfx-battle.mjs；anim-rig.html。",
     "frameReview": true,
     "evidence": "artifacts/coverage/r55-G3-nav-battle.md"
   },
@@ -236,10 +241,14 @@
   "src/floatprobe.js": {
     "targets": [
       "src/world/float-advect-gpu.js",
-      "float.html"
+      "float.html",
+      "src/core/float-precision.js",
+      "src/world/float-gpu-caps.js",
+      "tools/float-backends.cjs",
+      "float-precision.html"
     ],
-    "status": "部分覆盖",
-    "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。",
+    "status": "已迁移/增强（本轮验证）",
+    "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 62 批，真机实测）tools/float-backends.cjs 让 Chrome 走 SwiftShader / ANGLE-Metal（Apple M5 Max 真 GPU）/ ANGLE-GL / 有头默认 4 种后端，得 2 个真实渲染器 × 3 目标 6 行，CPU 预测与 GPU 实跑全部一致（artifacts/coverage/floatprobe-devices/matrix.json）。真机发现并修正：Metal fast-math 把 (a+b)-a 化简（尾数探针改独立 uniform，23 位）；Metal 着色器写 RGBA16F 截断，但 16F 线性过滤单元按 RTE 输出半精度 → 新增 halfFilterRounding 探针，pathFromCaps 以它为准（Metal 16F 预测 7.708e-4 vs 实测 7.748e-4）。tests/r62-floatprobe-devices.mjs。",
     "frameReview": true,
     "evidence": "artifacts/coverage/r55-G2-post-atmos.md"
   },
@@ -1083,12 +1092,13 @@
   "src/spheretown.js": {
     "targets": [
       "src/sphere/planet.js",
-      "planet.html"
+      "planet.html",
+      "src/sphere/planet-taper.js"
     ],
-    "status": "部分覆盖",
+    "status": "已迁移/增强（本轮验证）",
     "frameReview": true,
     "evidence": "artifacts/coverage/r55-G5-grid-sphere.md",
-    "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。"
+    "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 62 批，原创）复核推翻\"几何下界\"：28.4° 来自窄高原，宽高原岸墙瓶颈是防折叠系数 0.3 与平滑削幅。新增 wide:'guard' 护栏收分（planet-taper.js taperGuarded：大预算满额收分 → 逐格查翻折与相似误差 >0.3 回退 ×0.7，末轮退回 taper）：蘑菇化超额 0.287→0.128、0.073→0.033、0.430→0.355、0.123→0.041，0 翻折、倾斜 ≤30°、最大形状误差 <0.5；planet.html 解法「宽高原护栏收分」。tests/r62-spheretown-guard.mjs。"
   },
   "src/edgesmooth.js": {
     "targets": [

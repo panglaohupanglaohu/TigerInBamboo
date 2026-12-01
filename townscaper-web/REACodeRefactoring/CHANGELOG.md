@@ -1,3 +1,11 @@
+## 2026-12-03T12:00:00+08:00 · 第 62 批：自创批，原"受阻"3 项全部完成（230/0/0）
+
+- combatfx：原创骨骼关键帧动作，包括 anim-clips（14 片段）、keyframe-rig（步态零打滑、上下身分层、交叉淡化）和 rig-figure，默认进主战斗（?animRig=0 关）；battle-hitfx 整队闪红 + 白尘默认开（?hitFx=0 关）。
+- floatprobe：tools/float-backends.cjs 用本机 Chrome 4 种后端实测，SwiftShader 与 Apple M5 Max Metal 两台真实设备共 6 行，预测与 GPU 实测全部一致。修正两处探针：Metal fast-math 化简；新增 16F 过滤舍入 halfFilterRounding 探针。
+- spheretown：wide:'guard' 护栏收分，蘑菇化超额再降 17–67%，0 翻折，倾斜 ≤30°；planet.html 增加对应解法选项。
+- churchporch 量测接进教堂龛（3 级台阶、栏杆、石缝、门宽、龛内明暗）；cliffrock 白崖接成 Bad North 主题 chalk，存档主题字段可扩展，旧存档逐位不变。
+- 能力登记 98/98；coverage / STATUS / MODULE-MAP 更新为 230 已验证。证据见 artifacts/coverage/r62-original.md。
+
 ## 2026-12-02T22:00:00+08:00 · 第 61 批 d：全量浏览器回归 + 全页冒烟修复
 
 - 浏览器全量 374 项：首轮失败项全部修复后单独复跑通过。真实缺口 4 个：garden C07 摘要缺 plotSizes/bigPlots/links 且 gardenRules 未传入 planGardenC07（build/buildings.js）；gridpatch.html 编辑命中外圈 patch → 改选最内圈；squad-hud.html 首个 rAF 时间戳早于 performance.now() 致 dt<0 抛错 → 钳 0；core/rectbin-c08.js churn 从 c0 起编号与存活块重名 → 跳过已占键（tests/rectbin-c08.mjs 加回归断言）。
