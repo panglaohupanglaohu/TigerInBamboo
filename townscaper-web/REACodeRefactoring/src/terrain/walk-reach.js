@@ -60,3 +60,24 @@ export function repairReach(world, from, to, { maxStep = 1, maxRaise = 400 } = {
   const after = snap();
   return { ok: after.reachable, raised, before, after };
 }
+
+/**
+ * 生成器默认流程用（generateTerrain({reach})）：以最大可走分量为主，把其余分量（按大小，最多 maxComponents 个、
+ * 每个 ≥ minCells 格）各取一格离主分量最近的代表，沿路线 repairReach 接回。返回 { before, after, repaired, raised }。
+ */
+export function ensureReach(world, { maxStep = 1, maxComponents = 8, minCells = 2, maxRaise = 120 } = {}) {
+  const share = () => { const { comp, count } = walkComponents(world, { maxStep }), size = new Array(count).fill(0); let land = 0; for (const c of world.cells) if (comp[c.id] >= 0) { land++; size[comp[c.id]]++; } const main = size.indexOf(Math.max(0, ...size)); return { comp, size, main, count, share: land ? (size[main] ?? 0) / land : 0 }; };
+  const s0 = share(); let s = s0; const repaired = []; let raised = 0;
+  if (s0.main < 0) return { before: { count: 0, share: 0 }, after: { count: 0, share: 0 }, repaired, raised };
+  for (let k = 0; k < maxComponents; k++) {
+    const others = s.size.map((n, i) => ({ i, n })).filter((o) => o.i !== s.main && o.n >= minCells).sort((a, b) => b.n - a.n);
+    const tgt = others[0]; if (!tgt) break;
+    const mains = world.cells.filter((c) => s.comp[c.id] === s.main), outs = world.cells.filter((c) => s.comp[c.id] === tgt.i);
+    let best = null, bd = Infinity; for (const a of outs) for (const b of mains) { const d = Math.hypot(a.cx - b.cx, a.cz - b.cz); if (d < bd) { bd = d; best = [b, a]; } }
+    const r = repairReach(world, best[0], best[1], { maxStep, maxRaise });
+    raised += r.raised.length; repaired.push({ cells: tgt.n, ok: r.ok, raised: r.raised.length });
+    if (!r.ok && !r.raised.length) break;
+    s = share();
+  }
+  return { before: { count: s0.count, share: s0.share }, after: { count: s.count, share: s.share }, repaired, raised };
+}

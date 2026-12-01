@@ -172,12 +172,13 @@ function buildSceneBar() {
   }
 }
 
+let terrainOpts = {};
 function loadScene(name, record) {
   if (replaying) return;
   if (record) pushUndo(world.snapshot());
   sceneStart = undoStack.length;
   scene = name;
-  buildScene(world, name, seed);
+  buildScene(world, name, seed, terrainOpts);
   view.changed();
   view.frameTown();
   buildSceneBar();
@@ -525,11 +526,12 @@ function syncBadNorth() {
 
 /* ---- 启动 ---------------------------------------------------------------- */
 const params = new URLSearchParams(location.search);
+terrainOpts = params.get('reach') === '1' ? { reach: true } : {};
 let restored = false;
 if (location.hash.length > 1) {
   try { scene = decodeWorld(decodeURIComponent(location.hash.slice(1)), world); applySaveMeta(world.saveMeta); restored = true; } catch (err) { console.warn('存档读取失败：', err.message); }
 }
-if (!restored) { scene = SCENES[params.get('scene')] ? params.get('scene') : 'town'; buildScene(world, scene, seed); }
+if (!restored) { scene = SCENES[params.get('scene')] ? params.get('scene') : 'town'; buildScene(world, scene, seed, terrainOpts); }
 view.changed();
 view.frameTown();
 buildPalette();

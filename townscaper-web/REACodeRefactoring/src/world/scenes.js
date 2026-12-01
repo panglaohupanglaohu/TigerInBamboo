@@ -25,19 +25,20 @@ export const SCENES = {
 
 const SCHEMES = [[0, 1, 3, 2, 7], [0, 7, 9, 1], [3, 13, 7, 1], [2, 12, 7, 11], [4, 14, 5, 7], [0, 3, 1, 2, 5, 13]];
 
-export function buildScene(world, name, seed = 7) {
+// terrainOpts：URL 透传的地形 opt-in（如 index.html?reach=1 → generateTerrain({reach})），缺省为空，场景逐位不变。
+export function buildScene(world, name, seed = 7, terrainOpts = {}) {
   if (name === 'town') return generateTown(world, seed, 0);
-  if (name === 'terrain') return generateTerrain(world, { seed });
+  if (name === 'terrain') return generateTerrain(world, { seed, ...terrainOpts });
   if (name === 'badnorth') return generateBadNorth(world, seed);
   // 管线示例用：融合场景那座岛的"只有地形"版本（同一个种子、同一组参数），房子之后再拼进来
-  if (name === 'fusion-terrain') return generateTerrain(world, FUSION_TERRAIN(seed));
-  return generateFusion(world, seed);
+  if (name === 'fusion-terrain') return generateTerrain(world, { ...FUSION_TERRAIN(seed), ...terrainOpts });
+  return generateFusion(world, seed, terrainOpts);
 }
 
 const FUSION_TERRAIN = (seed) => ({ seed, rivers: 1, caves: 1, towers: 2 });
 
-export function generateFusion(world, seed = 7) {
-  generateTerrain(world, FUSION_TERRAIN(seed));
+export function generateFusion(world, seed = 7, terrainOpts = {}) {
+  generateTerrain(world, { ...FUSION_TERRAIN(seed), ...terrainOpts });
   const rng = makeRng(seed * 31 + 7);
   const cells = world.cells;
   const nb = (c, i) => world.neighbor(c, i);

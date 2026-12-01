@@ -51,6 +51,8 @@ import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
 import { terrainCollider } from '../terrain/terrain-collide.js';
 import { buildLayeredFlowField } from './flowfield.js';
+import { castNavVisibility } from '../core/nav-visibility.js';
+import { castWorldRay } from '../core/space-visibility.js';   // 第 61 批：archerLos（engine/los.js → 弓手 AI，opt-in）
 import { crowdFluidStep, crowdMetrics } from '../world/navmesh-flow.js';   // 第 58 批 nav：群体流体（opt-in crowdFluid）
 
 /**
@@ -92,6 +94,11 @@ export class Battle {
     //   archNav        piercefloor → 导航：拱下格按画出来的拱腹净空（archPassage × 身高/半径）判可走，过不去的拱下节点不进图
     //   terrainCollide overhangterrain → 单位：WorldMesh 记录形变地形面（world.terrainSurface），接地单位被形变侧壁推出、脚高贴形变顶面
     this.archNav = opt58('archNav'); this.terrainCollide = opt58('terrainCollide');
+    // 第 61 批（opt-in）archerLos：engine/los.js → 弓手 AI。只射分层导航图上「门户角度采样可见」的敌人（core/nav-visibility
+    //   castNavVisibility，按 (节点, 图版本) 缓存），门户不通时再走体素光学射线（space-visibility castWorldRay，崖顶往下射）；
+//   最近敌人被挡就改射射程内最近的可见者，都不可见则不放箭。
+    //   这是导航图可见性，不是三角网格光学遮挡（810878197134950401 原话 "approximate line of sight on a nav mesh"）。
+    this.archerLos = opt58('archerLos'); this.losStats = { checks: 0, nav: 0, optical: 0, blocked: 0, retarget: 0 };
     // flowMode 缺省 'vertex'（实测取舍，tests/r58-poly-flow.mjs）：'poly' 在四边 / 混合各 3 局种子化 1200 帧里卡步 12278→10735 / 3176→2909、
     //   四边采纳率 .833→.876、步行总长 1312→1285，无人走出分层图；但会让 C01 成列行军到达后的方块落位挤到 0.019（tests/battle-c01.mjs
     //   要求 0.1–0.2），所以不默认开。?flowMode=poly / view.flowMode='poly' 开
@@ -1107,8 +1114,8 @@ export class Battle {
         continue;
       }
       if (archer && foe && foe.team === TEAM.VIK && fd < 4.5 && u.cd <= 0) {
-        u.cd = 1.6 + Math.random() * 0.6;
-        this.#shoot(u, foe);
+        const tgt = this.archerLos ? this.#losTarget(u, foe, alive) : foe;
+        if (tgt) { u.cd = 1.6 + Math.random() * 0.6; this.#shoot(u, tgt); }
       }
       // 走：守军走向小队目标，维京人走向最近的小屋（站在门口）
       let goal = null, goalFloor = null;
@@ -1694,6 +1701,29 @@ export class Battle {
     return createShotContract({ minRange, maxRange, landingTolerance, samples,
       blockedAt: (x, y, z) => { const c = this.#cellAt(x, z); return !!(c && y >= 0 && this.world.isSolid(c, Math.floor(y / L) + 1)); },
       groundAt: (x, z) => { const c = this.#cellAt(x, z); return c ? this.world.top(c) * L : null; } });
+  }
+  /** archerLos：u 所在导航节点出发的门户可见节点集（按图对象 + 节点缓存）。 */
+  #losVisible(u) {
+    const g = this.navigation.graph, n = this.navigation.unitNode(u); if (!g || !n) return null;
+    if (this._losGraph !== g) { this._losGraph = g; this._losCache = new Map(); }
+    let v = this._losCache.get(n.id);
+    if (!v) { let r = null; try { r = castNavVisibility(g, n.id, { rays: 64, maxRange: 4.6, maxFloorDelta: 2 }); } catch { r = null; } v = r?.ok ? new Set(r.visibleNodes) : 'all'; this._losCache.set(n.id, v); }
+    return v;
+  }
+  #losTarget(u, foe, alive) {
+    const vis = this.#losVisible(u); this.losStats.checks++;
+    // 先查导航门户可见（engine/los）；跨楼层 / 崖顶往下看时门户图不连通，再用体素光学射线（core/space-visibility castWorldRay）补判。
+    const eye = { x: u.x, y: (u.y ?? 0) + .3, z: u.z };
+    const clear = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz); if (d < 1e-6) return true; return castWorldRay(this.world, this.view.index, a, { x: dx / d, y: dy / d, z: dz / d }, { maxDist: d, levelHeight: this.L }) >= d - 1e-6; };
+    // 直线视线，或抛射弧（中点抬高 0.3·水平距）两段都不穿体素——崖顶弓手往崖下抛射。
+    const optical = (f) => { const t = { x: f.x, y: (f.y ?? 0) + .2, z: f.z }, h = Math.hypot(t.x - eye.x, t.z - eye.z), apex = { x: (eye.x + t.x) / 2, y: Math.max(eye.y, t.y) + .3 * h, z: (eye.z + t.z) / 2 }; return clear(eye, t) || (clear(eye, apex) && clear(apex, t)); };
+    const seen = (f) => { if (f.onBoat) return true; const n = this.navigation.unitNode(f); if (vis && vis !== 'all' && n && vis.has(n.id)) { this.losStats.nav++; return true; } if (optical(f)) { this.losStats.optical++; return true; } return false; };
+    if (seen(foe)) return foe;
+    this.losStats.blocked++;
+    let best = null, bd = 4.5;
+    for (const v of alive) { if (v === foe || v.team !== TEAM.VIK || v.dead) continue; const d = Math.hypot(v.x - u.x, v.z - u.z); if (d < bd && seen(v)) { bd = d; best = v; } }
+    if (best) this.losStats.retarget++;
+    return best;
   }
   #shoot(u, foe) {
     const m = new THREE.Mesh(this.arrowGeo, this.arrowMat);
