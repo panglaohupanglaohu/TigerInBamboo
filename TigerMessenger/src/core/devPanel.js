@@ -154,7 +154,7 @@ export function createDevPanel({
   }
   html += `<div class="dev-group">地图 / 故事板</div>`;
   html += `<button type="button" id="dev-open-map" class="dev-action">🗺️ 打开地图编辑</button>`;
-  html += `<button type="button" id="dev-open-citadel" class="dev-action">🏰 打开古堡搭建</button>`;
+  html += `<button type="button" id="dev-open-citadel" class="dev-action">⛰ 高山圣城 · 山形笔刷</button>`;
   html += `<button type="button" id="dev-open-storyboard" class="dev-action">🎬 打开故事板工作台</button>`;
   html += `<button type="button" id="dev-open-shot-harness" class="dev-action">📸 打开 OskSta A/B 工作台</button>`;
   if(onOpenCityReview)html += `<button type="button" id="dev-city-review" class="dev-action">圣城检查镜头（不移动信使）</button>`;

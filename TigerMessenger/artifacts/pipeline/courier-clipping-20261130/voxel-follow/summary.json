@@ -1,0 +1,56 @@
+{
+ "note": "同一代码、同一起点；off=?citadelVoxelFollow=0（体素不跟随行走面），on=默认（步道附近体素顶跟随，跟随权重≥0.5 细分到1.5 m，精确径向高度场）。sink=可见地面高于脚>0.12 m；float=脚高于脚盘下最高地面>0.25 m。",
+ "regions": {
+  "citadel": {
+   "starts": 25,
+   "samples": 7603,
+   "off": {
+    "clip": 0,
+    "sink": 781,
+    "float": 347,
+    "sinkRate": 0.1027,
+    "floatRate": 0.0456
+   },
+   "on": {
+    "clip": 0,
+    "sink": 93,
+    "float": 208,
+    "sinkRate": 0.0122,
+    "floatRate": 0.0274
+   }
+  },
+  "old-port": {
+   "starts": 21,
+   "samples": 6547,
+   "off": {
+    "clip": 3,
+    "sink": 349,
+    "float": 144,
+    "sinkRate": 0.0533,
+    "floatRate": 0.022
+   },
+   "on": {
+    "clip": 3,
+    "sink": 20,
+    "float": 0,
+    "sinkRate": 0.0031,
+    "floatRate": 0
+   }
+  }
+ },
+ "static": {
+  "note": "步道附近（跟随权重≥0.5）体素顶 vs 行走面",
+  "off": {
+   "sink": 0.484,
+   "float": 0.484,
+   "meanAbs_m": 2.82,
+   "voxelTris": 16400
+  },
+  "on": {
+   "sink": 0.066,
+   "float": 0.084,
+   "meanAbs_m": 0.33,
+   "voxelTris": 65600
+  }
+ }
+}

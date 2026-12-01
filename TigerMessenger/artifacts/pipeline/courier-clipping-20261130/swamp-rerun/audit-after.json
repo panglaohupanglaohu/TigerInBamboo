@@ -1,0 +1,308 @@
+{
+ "label": "after",
+ "url": "http://127.0.0.1:8977/TigerMessenger/",
+ "regions": {
+  "swamp": {
+   "id": "swamp",
+   "starts": 16,
+   "surfaceMeshes": 265,
+   "walkMeshes": 88,
+   "floorMismatch": 10,
+   "mismatches": [
+    {
+     "mesh": "v7-quay-arch5.003",
+     "path": "v7-quay-arch5.003 < crystal-v7-shores",
+     "delta": -1.3,
+     "at": [
+      -53.955,
+      -85.612,
+      -91.422
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-1",
+     "path": "v7-quay-course-0-1 < crystal-v7-shores",
+     "delta": 0.66,
+     "at": [
+      -75.375,
+      -106.944,
+      -49.7
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.32,
+     "at": [
+      -78.302,
+      -112.476,
+      -50.615
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -15.01,
+     "at": [
+      -97.346,
+      -76.899,
+      -74.089
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.58,
+     "at": [
+      -81.196,
+      -111.239,
+      -47.67
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -14.69,
+     "at": [
+      -97.524,
+      -77.88,
+      -72.203
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-0",
+     "path": "v7-quay-course-0-0 < crystal-v7-shores",
+     "delta": 0.69,
+     "at": [
+      -83.606,
+      -104.337,
+      -34.635
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-0",
+     "path": "v7-quay-course-0-0 < crystal-v7-shores",
+     "delta": 0.79,
+     "at": [
+      -72.306,
+      -106.446,
+      -49.597
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.59,
+     "at": [
+      -84.98,
+      -111.861,
+      -39.063
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-1-1",
+     "path": "v7-quay-course-1-1 < crystal-v7-shores",
+     "delta": 0.67,
+     "at": [
+      -53.512,
+      -84.254,
+      -89.835
+     ]
+    }
+   ],
+   "walks": 64,
+   "samples": 3614,
+   "clipSamples": 1,
+   "clipWalks": 1,
+   "sinkSamples": 199,
+   "floatSamples": 89,
+   "resets": 9,
+   "progress": 0.706,
+   "maxDepth": 0.026,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 139,
+     "max": 1.193,
+     "at": [
+      -83.43,
+      -107.795,
+      -35.596
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 60,
+     "max": 2.652,
+     "at": [
+      -111.747,
+      -96.093,
+      -34.775
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 17,
+     "max": 2.274,
+     "at": [
+      -70.06,
+      -119.334,
+      -47.529
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-bank-rock-1 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-1",
+     "count": 12,
+     "max": 2.615,
+     "at": [
+      -65.606,
+      -69.122,
+      -81.988
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-bank-rock-1 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-1",
+     "count": 37,
+     "max": 0.643,
+     "at": [
+      -45.185,
+      -83.841,
+      -76.987
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-course-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-0-1",
+     "count": 17,
+     "max": 1.2,
+     "at": [
+      -64.326,
+      -115.943,
+      -41.696
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-hall-hill-terrace",
+     "count": 6,
+     "max": 1.081,
+     "at": [
+      -84.249,
+      -108.606,
+      -45.579
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.026,
+     "at": [
+      -69.227,
+      -117.863,
+      -31.656
+     ]
+    }
+   ],
+   "worst": [
+    [
+     -69.227,
+     -117.863,
+     -31.656
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 122,
+    "sweepMs": 4.400000095367432,
+    "nearEntries": 1060,
+    "candidates": 7,
+    "pushes": 5291,
+    "pushByMesh": {
+     "tram-static-sector": 361,
+     "v7-cypress-trunk.003": 3,
+     "v7-tower-crystal-buttress": 12,
+     "v7-tower-crystal-buttress.002": 54,
+     "crystal-v7-shores": 557,
+     "v7-bank-rock-2": 1215,
+     "gate-site-GateSite_stone-solid": 1,
+     "v7-quay-course-1-1": 1070,
+     "v7-bank-rock-1": 1247,
+     "v7-quay-coping-1-0": 3,
+     "v7-island-stair-1-18": 1,
+     "v7-island-stair-1-17": 2,
+     "v7-island-stair-1-16": 5,
+     "v7-island-stair-1-15": 5,
+     "v7-island-stair-1-14": 5,
+     "v7-island-stair-1-13": 3,
+     "v7-island-stair-0-25": 3,
+     "v7-island-stair-0-24": 4,
+     "v7-island-stair-0-23": 5,
+     "v7-island-stair-0-22": 4,
+     "v7-island-stair-0-21": 25,
+     "v7-quay-coping-0-1": 7,
+     "v7-quay-course-0-1": 1081,
+     "v7-island-stair-0-38": 146,
+     "v10-low-planted-islet": 146,
+     "v7-swamp-outer-embankment": 20,
+     "v7-tower-plinth-0": 209,
+     "moebius-green-hill-body": 244,
+     "v9-crystal-prism": 61
+    },
+    "stepUps": 371,
+    "bvhBuilt": 531,
+    "bvhMs": 106.69999885559082,
+    "lastPush": 0.0021651274758092342,
+    "resolveMs": 1230.9999980926514,
+    "resolveCalls": 22438
+   },
+   "label": "湖沼",
+   "shots": [
+    {
+     "file": "swamp-1-after.png",
+     "pos": [
+      -65.85,
+      -116.231,
+      -45.187
+     ],
+     "m": {
+      "depth": 0.3452192454245392,
+      "mesh": "Mesh",
+      "path": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+      "instanceId": null,
+      "point": [
+       -66.46,
+       -117.31,
+       -45.6
+      ]
+     }
+    },
+    {
+     "file": "swamp-2-after.png",
+     "pos": [
+      -58.637055586737084,
+      -69.70156339850271,
+      -97.1711341036233
+     ],
+     "m": null
+    }
+   ]
+  }
+ },
+ "errors": [],
+ "startedAt": "2026-12-01T13:31:07.042Z",
+ "seconds": 839
+}

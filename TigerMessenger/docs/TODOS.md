@@ -1,3 +1,63 @@
+## 2026-12-01 高山圣城 / 旧港体素山顶跟随行走面＋山形笔刷取代「古堡 · 搭建」
+
+用户决定（续信使穿模修复）：① 体素山顶与隐藏行走面高差，采用「让步道附近体素顶跟随行走面（只改局部）」，在高山圣城和旧港落实并重跑审计；② 高山圣城去掉原「古堡 · 搭建」编辑菜单，保留旧城与新城建筑，山形只锁新城与旧城下的台面，其他都可编辑。
+
+体素跟随（`src/world/citadel/citadelVoxelMountain.js`）：
+- `buildWalkwayMask`：收集贴地步道 / 街面 / 台阶网格，生成邻域权重 `weightAt`（≤8 m 为 1，16 m 外为 0，平滑过渡）；`voxelizeMountain` 按权重把体素顶向行走面插值，权重 ≥0.5 的顶面 `subdivideTops` 细分到 1.5 m 再逐点跟随，远处保持原 7.5 m 级台阶造型。
+- 根因修正：`buildHeightField.heightAt` 原来在贴球局部坐标里线性插值，而原山面三角形在世界空间是平的，10–100 m 大三角形中部会高估（50 m 弦约 1.6 m），体素贴到高估值上反而下沉。现改为从球心径向射线与世界三角形精确求交（Möller–Trumbore，局部分桶只做候选），188 点误差 1e-12 m，建场 12 ms；笔刷的底高也用它。
+- 开关：`?citadelVoxelFollow=0` 关跟随；`?citadelVoxelFollowNear=` / `Far=` 调半径；`__tmCitadelVoxel.rebuild()` / `weightAt()`。
+- 静态（步道附近体素顶 vs 行走面）：下沉 48.4%→6.6%，悬空 48.4%→8.4%，平均差 2.82→0.33 m；体素三角形 1.64 万→6.56 万。
+- 审计（同代码、同起点，off=`CLIP_QUERY='&citadelVoxelFollow=0'`）：高山圣城 25 起点 7603 采样，下沉 781→93（10.3%→1.2%），悬空 347→208，穿模 0→0；旧港 21 起点 6547 采样，下沉 349→20（5.3%→0.3%），悬空 144→0，穿模 3→3（旧 `old-outer-ring-street` 残留）。证据 `artifacts/pipeline/courier-clipping-20261130/voxel-follow/`（off/、on/、summary.json）。
+- `tests/courier-clipping-audit-browser.mjs` 新增 `CLIP_QUERY`（追加 URL 参数）。注意每次可接受起点数随“承托差 ≤0.3 m”过滤而变，跨代码比较用每采样比率。
+
+山形笔刷（新增 `src/world/citadel/citadelMountainSculpt.js`、`src/ui/citadelMountainSculptPanel.js`）：
+- 高山圣城不再出现「古堡 · 搭建」面板、点选弹出和场景内叠块 / 删块；逐格构建器（含「山体地形」叠块模式）只留给运河交汇古堡（开运河时才有，打开时临时切目标、关闭切回）。「山体地形」是叠体素块，不是连续山形，笔刷不复用它；构建场景编辑器 id 仍为 `editor:citadel`（devPanel 标签改「⛰ 高山圣城 · 山形笔刷」）。剩下的构建器面板标题改为「运河交汇古堡 · 搭建」，右上 `ce-target` 下拉只列运河古堡；场景选择、下拉、点选都打不开高山圣城的逐格构建器。分支已 rebase 到 main `34eddfbbe`（合并 main 新增的「鼠标编辑」开关：只挂在运河古堡项上）。
+- 编辑对象是信使真正踩的原山面 `citadel-oskar-grid-mountain-surface`：贴球局部 1 m 位移网格 D，抬升 / 压低 / 抹平 / 找平四种笔刷，半径 4–40 m、力度 1–12；松手重建体素外观并刷新行走 / 支撑缓存（`refreshCitadelTerrainConsumers`）。
+- 锁定：旧城、新城建筑 / 街面 / 台阶 / 广场 / 台面（`LOCK_ROOTS`）水平投影＋缓冲区，D 恒 0；面板可显示红点锁定区。实测笔画不改锁定区（0 m）。
+- 分辨率：原山面是减面后的大三角形，笔刷前按 Rivara 最长边二分把笔刷圈内三角形细到 ≤2.5 m（新点放在世界弦中点，形状不变、不开裂；首笔 3.3 万→3.8 万三角形，21 ms）。
+- 坡度上限：笔刷改过的格子与邻格高差 ≤ max(1.15 m/格, 原山同处高差)，对角最陡 58.4° < 信使可站 60°；原坡已接近上限时抬升幅度受限，不再堆出站不住的陡壁。
+- 抬高脚下山面时，信使被埋进山里会在刷新时抬回新山面（`liftBuried`，只处理非锁定且有改动的格子），不再直落海面。
+- 存档：稀疏 D 存 localStorage `tm.citadel.mountain-sculpt.v1`，开局在体素化之前回放；Ctrl+Z / Ctrl+Y / Ctrl+S；「恢复原山形」保存后生效。
+- 测试：`tests/build-scene-editor-browser.mjs` 选择器改 `#citadel-sculpt-panel`。
+
+遗留：
+- 远离步道（权重 <0.5）的体素台阶与行走面差保持原样（造型所需），审计中高山圣城残余悬空 183 采样（最大 3.0 m）都在这类远区。
+- 笔刷改过的坡上植被不跟随，可能悬空 / 埋入；坡上找平会在圈边留下陡坎（受坡度上限约束）。
+- 原山面减面留下的细长三角形 / 缝（如局部 x≈-100,z=-28）个别点地面射线为空，属既有。
+- 未发布。
+
+## 2026-12-01 信使穿模全系统修复（通用可见网格胶囊碰撞＋审计）
+
+用户反馈：信使行走中大量穿模，书店镇、高山圣城最严重，要求全系统扫一遍并解决。
+
+根因：
+- 信使碰撞只认手登记的 assetColliders 圆柱 / platforms 平台；大量可见几何（书店镇街墙、货箱、栈桥护栏、圣城护栏 / 墙帽、水晶城码头墙、门户岸石等）没有任何碰撞体，信使直接走穿。
+- 地面链只认已登记的承托面，可见的矮台 / 平板高于地面 0.1–0.5 m 时信使半身陷入（“下沉”穿模）。
+- `resolveAssetColliders` 只读 `minRadius/maxRadius`，书店镇 Jakub 碰撞体写的是 `minR/maxR`，等于没生效。
+- 苔庭苔丘（mossyGround 的 `mossy-terrain`，高出星面 0.6–1.4 m）没有信使地面提供者，信使埋在丘里。
+- 镜头避障只查手列 occluder，镜头会穿进墙里。
+
+修复（全部可回退）：
+- 新增 `src/world/courierMeshCollision.js`：按名称 / 材质自动分类可见网格（树干、墙、桥、船体实心；树叶、灌木、草、花、水、雾、鸟群、特效、墨线外壳可穿），BVH 胶囊（脚上 0.85–1.31 m，半径 0.35）对陡面水平推出，每子步最多 0.6 m；可见矮台 0.02–0.5 m 自动踏上（stepUps）。名称取网格自身名（父级区域名不再连坐），结构词与植被 / 水词冲突时取“中心词”（`gate-reference-foliage-batch` 可穿，`door-leaf`/`track-beam` 实心）。移动工人、拖车、吊机等每帧取当前矩阵，一并推出；骑乘（马、飞机、气泡舱、船、电车、飞艇）不走步行物理，不受影响。`?courierMeshCollide=0` 关闭（只测量）。
+- `src/main.js`：步行物理抽成 `stepPlayerPhysics()`（游戏循环与审计共用），末尾接网格碰撞；苔丘地面采样 `sampleMossyTerrainRadius`（只抬不降，`?mossyCourierGround=0` 关闭）；`window.__tm` 暴露 `courierMeshCollision`/`stepPlayerPhysics`。
+- `src/world/collision.js`：`resolveAssetColliders` 兼容 `minR/maxR`。
+- `src/core/camera.js`：新增 `setOccluderRaycast`，镜头对同一套实心网格射线避障。
+- 新增 `tests/courier-clipping-audit-browser.mjs`：9 个区域，在可见可走面（面积加权）与地形网格上取起点，每起点 4 向脚本行走 3 s，与游戏同一物理链；统计穿模（胶囊与实心网格重叠）、下沉（>0.12 m）、悬空（>0.25 m），出 before/after JSON 与最差点截图；页面崩溃自动重开。
+
+验证（CLIP_STARTS=14 CLIP_SECONDS=3，before = `?courierMeshCollide=0&mossyCourierGround=0`）：
+- 穿模采样 2634 → 10，穿模行走 246 → 5；页面错误 0。
+- 分区穿模：书店镇 609→4（最深 0.05 m）、高山圣城 437→0、十二门徒 154→0、旧港 335→3、湖沼 281→1、月湖 20→0、门户 516→0、水晶城 282→2。
+- 下沉：书店镇 1669→55、十二门徒 538→2、门户 199→7；苔庭 before 因信使在星面以下被判为水下无起点，after 6 起点 0 穿模 0 下沉。
+- 每次 resolve 约 0.08 ms；书店镇入口步道开 / 关网格碰撞行走结果一致（停在书店既有碰撞体前，非回归）。
+- `tools/test_bookshop_path.mjs` 是入口石材渲染对比，非行走测试；node 单测因 worktree 无 `three` 包，基线同样失败。Jev 批量分类：N/A（规则分类，未用 Jev）。
+- 证据：`artifacts/pipeline/courier-clipping-20261130/`（a/、b/、swamp-rerun/ 下 audit-before/after.json、summary.json、各区 before/after 截图）。
+
+遗留：
+- 高山圣城 / 旧港体素山（`citadel-voxel-mountain`，7.5 m 级、6 m 格）按 2026-11-10“建筑下基础平面不动”隐藏了平滑行走面之上的体素顶，信使相对体素顶悬空最多约 2.6 m / 下沉约 1.2 m。这是设计冲突，不是碰撞缺失；需要用户决定：缩小体素级高 / 格宽，或让步道附近体素顶跟随行走面。
+- 墙、护栏、码头墙、移动工人现在真实阻挡，脚本直行的“走得通比例”下降（如书店镇 0.75→0.65、门户 0.74→0.53），属预期；如发现某条设计路线被可见装饰误挡，用 `userData.courierSolid=false` 单独放行。
+- 旧港 `old-outer-ring-street` 一处可见街面比物理地面高 >0.5 m（超出自动踏上），残留 3 个浅穿模采样；湖沼 / 水晶城 `planet-surface` 与物理地面在坑缘差 1–2.7 m 的悬空 / 下沉为既有地面链差异，未改。
+- 未发布。
+
 ## 2026-11-16 维京远征主战场改十二门徒（代码接完，浏览器未验）
 
 用户决定：维京人战争从苔庭改到十二门徒（apostles 场景已有 deploySceneBattle 实测与 battle-apostles e2e，霸天出征顺序本就先打 apostles，窗口更顺）。改动只在 src/ 游戏侧：

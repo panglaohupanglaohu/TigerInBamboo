@@ -513,8 +513,8 @@ export function createCitadelEditorPanel({
   panel.innerHTML = `
     <div id="ce-head" style="display:flex;align-items:center;gap:6px;padding:7px 10px;
       background:#2a2b2d;color:#fff;border-radius:10px 10px 0 0;">
-      <strong style="flex:1;font-size:13px;">古堡 · 搭建</strong>
-      <select id="ce-target" title="切换要编辑的古堡实例（高山圣城 / 运河交汇古堡等）"
+      <strong style="flex:1;font-size:13px;">运河交汇古堡 · 搭建</strong>
+      <select id="ce-target" title="切换要编辑的古堡实例（高山圣城改用山形笔刷，不在此列）"
         style="font:12px/1.2 -apple-system,'PingFang SC',sans-serif;color:#2a2b2d;border-radius:4px;padding:2px 4px;max-width:180px;"></select>
       <button type="button" id="ce-collapse" title="收起/展开"
         style="background:none;border:none;color:#fff;cursor:pointer;font-size:13px;">▾</button>

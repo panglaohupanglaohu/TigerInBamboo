@@ -1,0 +1,54 @@
+{
+ "samples": {
+  "before": 13336,
+  "after": 3614
+ },
+ "clipSamples": {
+  "before": 1099,
+  "after": 1
+ },
+ "clipWalks": {
+  "before": 131,
+  "after": 1
+ },
+ "sinkSamples": {
+  "before": 684,
+  "after": 199
+ },
+ "floatSamples": {
+  "before": 443,
+  "after": 89
+ },
+ "resets": {
+  "before": 42,
+  "after": 9
+ },
+ "walks": {
+  "before": 240,
+  "after": 64
+ },
+ "regions": {
+  "swamp": {
+   "clip": [
+    281,
+    1
+   ],
+   "sink": [
+    191,
+    199
+   ],
+   "float": [
+    179,
+    89
+   ],
+   "progress": [
+    0.86,
+    0.706
+   ]
+  }
+ },
+ "errors": {
+  "before": 0,
+  "after": 0
+ }
+}

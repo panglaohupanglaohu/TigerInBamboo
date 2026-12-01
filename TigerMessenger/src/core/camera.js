@@ -66,6 +66,7 @@ export function createCameraRig(camera, player, opts = {}) {
   const _ray = new THREE.Vector3();
   const getColliders = typeof opts.colliders === 'function' ? opts.colliders : null;
   let getOccluderMeshes = typeof opts.occluderMeshes === 'function' ? opts.occluderMeshes : null;
+  let occluderRaycast = null;
   const _camRay = new THREE.Raycaster();
   _camRay.layers.enableAll();
   let occlusionEnabled = true;
@@ -260,6 +261,12 @@ export function createCameraRig(camera, player, opts = {}) {
             if (hits.length && hits[0].distance < free) free = hits[0].distance;
           }
         }
+        // Generic visible-mesh pass (courier BVH layer) so any house/wall between the courier
+        // and the camera pulls the camera in, not only hand-listed occluders.
+        if (occluderRaycast) {
+          const d = occluderRaycast(lookAtPoint, _ray, Math.min(free, rayLen));
+          if (Number.isFinite(d) && d < free) free = d;
+        }
         if (free < rayLen) {
           const pulled = Math.max(OCCLUDER_MIN_DIST, free - OCCLUDER_PAD);
           camDesired.copy(lookAtPoint).addScaledVector(_ray, pulled);
@@ -323,6 +330,7 @@ export function createCameraRig(camera, player, opts = {}) {
     getOrbit: () => ({ yaw: camOrbit, pitch: camPitch }), // 验收用
     setOcclusionEnabled: (on) => { occlusionEnabled = !!on; },
     setOccluderMeshes: (fn) => { getOccluderMeshes = typeof fn === 'function' ? fn : null; },
+    setOccluderRaycast: (fn) => { occluderRaycast = typeof fn === 'function' ? fn : null; },
     isOcclusionEnabled: () => occlusionEnabled,
     getOcclusionDist: () => lastOcclusionDist, // 验收用：null=本帧无遮挡
     setCloseup,
