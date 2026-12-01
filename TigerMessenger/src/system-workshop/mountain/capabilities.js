@@ -199,7 +199,7 @@ export const mountainTerrace = {
   meta: { id: 'mountain.terrace', name: '台地断层', domain: 'mountain', line: 'terrain', requires: ['mountain.protect'],
     does: '可塑陆地量化成偶数台地：层界 ≥2 级收成断崖，每层到上一层只留少量「门」当台阶口；轮廓多数票修圆。维京人 / 龙纛只能在门处上下。',
     keywords: ['台地', '台阶', '断层', '断崖', '门', 'terrace', 'cliff', '量化'], related: ['1579478470098243584', '1670720537662836736', '1671808851895627776'],
-    sources: [], modules: ['src/terrain/generate.js', 'src/terrain/soft-tops.js'], ideas: [LIB + 'src/terrain/generate.js（偶数层量化 + sparseSteps 门禁）', LIB + 'src/terrain/shape.js（轮廓平滑）'],
+    sources: [], modules: ['src/terrain/generate.js', 'src/terrain/soft-tops.js'], ideas: [LIB + 'src/terrain/generate.js', LIB + 'src/terrain/shape.js'],   // generate.js：偶数层量化 + sparseSteps 门禁；shape.js：轮廓平滑
     reads: ['heightfield', 'protectMask'], writes: ['heightfield'], preserves: ['buildingBuffer', 'railClearance', 'coastline'],
     params: {
       level:  { label: '台阶高（米）', min: 2, max: 10, step: 0.5, default: 4 },   // 1 级；断崖 = 2 级 = 2×level
@@ -282,7 +282,7 @@ export const mountainTerrace = {
       if (!land[q] || qW[q] <= 0) continue;
       const odd = gates.has(q) && qW[q] >= 0.5;
       const snapped = (odd ? lv[q] + 1 : lv[q]) * L;
-      h[q] = h0[q] + (snapped - h0[q]) * qW[q];
+      h[q] = Math.max(h0[q] + (snapped - h0[q]) * qW[q], Math.min(h0[q], SEA + 0.3));   // 最低一层不压进海里：海岸线不变
       terr++; if (odd) gateC++;
     }
     site.plan.terrace = { ...params, comps: nComp, zones: zones.size, gateCells: gateC };
@@ -301,7 +301,7 @@ export const mountainPathway = {
   meta: { id: 'mountain.pathway', name: '栈道走廊', domain: 'mountain', line: 'terrain', requires: ['mountain.terrace'],
     does: '在台地山形里凿一条海岸 → 山顶的单调台阶走廊：每步最多 1 级，爬升均匀分布在路线全长上；其余方向仍是断崖。',
     keywords: ['栈道', '台阶', '走廊', '上山', '登岛', 'path', 'stairs'], related: ['1671808851895627776'],
-    sources: [], modules: ['src/terrain/walk-reach.js'], ideas: [LIB + 'src/terrain/walk-reach.js（repairReach 沿路线补台阶）', LIB + 'src/terrain/generate.js'],
+    sources: [], modules: ['src/terrain/walk-reach.js'], ideas: [LIB + 'src/terrain/walk-reach.js', LIB + 'src/terrain/generate.js'],   // walk-reach.js：repairReach 沿路线补台阶
     reads: ['heightfield', 'protectMask'], writes: ['heightfield', 'route'], preserves: ['buildingBuffer', 'railClearance', 'coastline'],
     params: {
       level:  { label: '台阶高（米，走廊细步；导航 1 级 = 1.75 m）', min: 1, max: 10, step: 0.25, default: 4 },
@@ -349,7 +349,7 @@ export const mountainPathway = {
     for (let i = 0; i < len; i++) {
       const q = path[i], f = Math.pow(i / Math.max(1, len - 1), params.climb < 0.5 ? 1.6 : 1);
       const target = lv0 + Math.round(rise * f);
-      const snap = target * L;
+      const snap = land[q] ? Math.max(target * L, Math.min(h0[q], SEA + 0.3)) : target * L;
       if (h[q] !== snap) { h[q] = snap; carved++; }
       route.push([+((q % n) * step - half).toFixed(2), +snap.toFixed(2), +(((q / n) | 0) * step - half).toFixed(2)]);
     }

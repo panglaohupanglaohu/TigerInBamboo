@@ -4,7 +4,7 @@
 
 有落点/有局部证据不等于完整重构验收；本轮通过仅对应明确交付范围，保留扩展差距。
 
-共 361 文件：{'.html': 138, '.js': 211, '.mjs': 12}。
+共 405 文件：{'.html': 154, '.js': 235, '.mjs': 16}。
 
 | 原文件 | 类别 | 当前状态 | 重构落点 |
 |---|---|---|---|
@@ -21,6 +21,8 @@
 | campaignmaplab.html | 页面/内联代码 | 待页面核验 | campaign.html、src/campaign/campaign.js、src/core/campaign-graph.js |
 | candlelab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | cavepathlab.html | 页面/内联代码 | 待页面核验 | navigation.html、src/world/battle-navigation.js、src/world/layerednav.js |
+| churchporchlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| cliffrocklab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | clouddecklab.html | 页面/内联代码 | 待页面核验 | src/core/cloud-depth.js、src/world/cloud-deck-layer.js |
 | colorvolumelab.html | 页面/内联代码 | 待页面核验 | src/core/color-volume.js、src/ui/shading-panel.js、src/world/view-shading.js |
 | combatlab.html | 页面/内联代码 | 待页面核验 | src/badnorth/battle-g3.js、src/badnorth/battle.js、src/core/melee-sweep.js |
@@ -58,9 +60,11 @@
 | engine/frontier.html | 页面/内联代码 | 待页面核验 | src/core/frontier-candidates.js、src/core/grid.js |
 | engine/gridmodes.html | 页面/内联代码 | 待页面核验 | joint3d.html、src/core/grid.js、src/core/wfc.js |
 | engine/hallway.html | 页面/内联代码 | 待页面核验 | doodle.html、src/build/doodle-wall.js、src/core/doodle-layout.js、src/world/doodle-overlay.js |
+| engine/hitfxlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | engine/impostor.js | 核心模块 | 已迁移待完整核验 | src/life/impostor.js、src/world/view-post-extras.js |
 | engine/infograph.html | 页面/内联代码 | 待页面核验 | src/badnorth/battle.js、src/badnorth/info-graph.js |
 | engine/islands.js | 核心模块 | 待运行验收 | src/badnorth/island.js |
+| engine/langswitchlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | engine/lightvol.js | 核心模块 | 已迁移待完整核验 | lightvolume.html、src/core/voxel-ray.js、src/light/lightvolume.js、src/world/view.js |
 | engine/los.js | 核心模块 | 已迁移待完整核验 | src/core/nav-visibility.js、src/world/view.js、src/world/visibility.js、visibility.html |
 | engine/mandala.html | 页面/内联代码 | 待页面核验 | textures.html |
@@ -68,15 +72,17 @@
 | engine/meshcheck.js | 核心模块 | 待运行验收 | grids.html |
 | engine/mipfilter.html | 页面/内联代码 | 本轮代码验证通过 | mip-ground.html |
 | engine/mixedpersp.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| engine/multitilelab.html | 页面/内联代码 | 待页面核验 | multitile.html |
 | engine/navflow.html | 页面/内联代码 | 待页面核验 | planet-rivers-r55.html、river-nav.html、src/terrain/generate.js、src/world/battle-navigation.js、src/world/navmesh-flow.js、src/world/save.js、terrain-r55.html |
 | engine/navgrid.html | 页面/内联代码 | 待页面核验 | src/world/navgraph.js |
 | engine/noise.js | 核心模块 | 待运行验收 | src/core/noise.js |
 | engine/normalsmooth.js | 核心模块 | 待运行验收 | src/terrain/shape.js |
 | engine/ornament.html | 页面/内联代码 | 待页面核验 | ornament.html、src/core/ornament-field.js、src/core/ui-reveal.js、src/ui/ornament.js、textures.html |
 | engine/ornament.js | 核心模块 | 已迁移待完整核验 | ornament.html、src/core/ornament-field.js、src/core/ui-reveal.js、src/ui/ornament.js、textures.html |
-| engine/outline.js | 核心模块 | 本轮代码验证通过 | outline-painted.html、src/world/outline-painted-normal.js、src/world/outline-pass.js、src/world/view-post-extras.js |
+| engine/outline.js | 核心模块 | 本轮代码待复验 | outline-painted.html、src/world/outline-painted-normal.js、src/world/outline-pass.js、src/world/view-post-extras.js |
 | engine/piperepair.html | 页面/内联代码 | 待页面核验 | src/core/infinite.js |
 | engine/portrait.html | 页面/内联代码 | 待页面核验 | src/ui/slot-portrait.js、ui.html |
+| engine/portraitlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | engine/props.html | 页面/内联代码 | 待页面核验 | src/build/buildings.js |
 | engine/props.js | 核心模块 | 待运行验收 | src/build/buildings.js |
 | engine/rayvis.html | 页面/内联代码 | 待页面核验 | src/core/space-visibility.js、src/world/space-visibility.js |
@@ -106,6 +112,7 @@
 | engine/triflow.html | 页面/内联代码 | 待页面核验 | src/badnorth/flowfield.js |
 | engine/trigraph.html | 页面/内联代码 | 待页面核验 | src/core/trigraph.js、trigraph.html |
 | engine/triisland.html | 页面/内联代码 | 待页面核验 | qa-replay.html、src/core/palette.js、src/core/qa-replay.js、src/terrain/generate.js、src/world/app.js、wall-palette.html |
+| engine/undostacklab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | engine/unitbatch.html | 页面/内联代码 | 待页面核验 | src/badnorth/battle.js、src/badnorth/unit-batch-lod.js |
 | engine/units.html | 页面/内联代码 | 待页面核验 | sprites.html、src/badnorth/battle.js、src/core/sprite-ambiguity.js、src/life/unit-sprites.js、ui.html |
 | engine/vertexlight.js | 核心模块 | 已迁移待完整核验 | planet.html、src/core/cube-height.js、src/light/cube-height.js、src/sphere/planet.js |
@@ -117,6 +124,7 @@
 | engine/world.html | 页面/内联代码 | 待页面核验 | ao-stages.html、banners.html、cage.html、contour.html、grids.html、lightvolume.html、overhang.html、planet-rivers-r55.html、planet.html、reflection.html、river-nav.html、save-mesh.html、snapshot.html、src/badnorth/battle.js、src/build/buildings.js、src/campaign/campaign.js、src/core/banner.js、src/core/contour.js、src/core/cube-height.js、src/core/deformation-guard.js、src/core/fog-envelope.js、src/core/grid.js、src/core/meshwriter.js、src/core/nav-visibility.js、src/core/vertex-dual.js、src/core/voxel-distance.js、src/core/voxel-ray.js、src/core/wave-cycle.js、src/core/wind-flow.js、src/life/atmosphere.js、src/life/banner.js、src/life/birds.js、src/life/decor.js、src/life/flora-species.js、src/life/impostor.js、src/light/bake.js、src/light/cube-height.js、src/light/lightvolume.js、src/light/surface-shadow.js、src/sphere/planet.js、src/terrain/blotch-atlas.js、src/terrain/generate.js、src/terrain/shape.js、src/terrain/surface-pattern.js、src/terrain/terrainmesh.js、src/tools/mesh-audit.js、src/water/land-distance.js、src/water/reflection.js、src/water/shore.js、src/water/waterfall.js、src/water/watervol.js、src/world/contour-overlay.js、src/world/island-snapshot.js、src/world/outline-pass.js、src/world/outline.js、src/world/save.js、src/world/view-post-extras.js、src/world/view-shading.js、src/world/view.js、src/world/visibility.js、src/world/worldmesh.js、terrain-r55.html、visibility.html、waves.html |
 | engine/worldmap.html | 页面/内联代码 | 待页面核验 | planet.html、src/sphere/worldmap-material.js、src/sphere/worldmap.js |
 | engine/worldmap.js | 核心模块 | 已迁移待完整核验 | planet.html、src/sphere/worldmap-material.js、src/sphere/worldmap.js |
+| fieldstripeslab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | flow.html | 页面/内联代码 | 待页面核验 | flow.html、src/life/atmosphere.js、src/world/view-post-extras.js |
 | foliagebloblab.html | 页面/内联代码 | 待页面核验 | src/core/canopy.js、src/life/vegetation.js |
 | fusion.html | 页面/内联代码 | 待页面核验 | src/build/buildings.js、src/build/multicell.js、src/world/scenes.js |
@@ -124,6 +132,7 @@
 | grassedgelab.html | 页面/内联代码 | 待页面核验 | grids.html、leaf-surface.html、src/core/grid.js、src/core/world.js、src/life/leaf-surface.js、src/life/vegetation.js |
 | grassplotlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | gridpatchlab.html | 页面/内联代码 | 待页面核验 | gridpatch.html、src/core/radial-patch.js |
+| groundpatcheslab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | hiprooflab.html | 页面/内联代码 | 待页面核验 | building-kit-r55.html、src/build/buildings.js、src/core/hip-roof.js、src/core/straight-skeleton.js |
 | housekitlab.html | 页面/内联代码 | 待页面核验 | building-kit-r55.html、src/build/village.js、src/core/house-kit.js |
 | index.html | 页面/内联代码 | 待页面核验 | index.html、src/core/snapshot-replay.js、src/tools/objexport.js、src/world/app.js |
@@ -146,15 +155,18 @@
 | mixedwfclab.html | 页面/内联代码 | 待页面核验 | src/core/grid.js、src/core/wfc.js、wfc.html |
 | modulecensuslab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | navribbonlab.html | 页面/内联代码 | 待页面核验 | src/badnorth/battle.js、src/core/path-samples.js、src/world/battle-navigation.js |
+| objexportlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | occmasklab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | oldclips.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | orderbadgelab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | overhangterrainlab.html | 页面/内联代码 | 待页面核验 | src/terrain/soft-tops.js、src/terrain/terrain-collide.js、src/terrain/terrainmesh.js |
 | overview.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| palette15lab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | paletteauthorlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | patchclusterlab.html | 页面/内联代码 | 待页面核验 | src/core/infinite.js |
 | penumbralab.html | 页面/内联代码 | 待页面核验 | src/light/penumbra.js、src/world/penumbra-terrain.js |
 | piercefloorlab.html | 页面/内联代码 | 待页面核验 | src/build/buildings.js、src/core/arch-floor-budget.js、src/world/navgraph.js |
+| pipeframelab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | pipeline.html | 页面/内联代码 | 待页面核验 | pipeline.html |
 | planetatmolab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | plantlab.html | 页面/内联代码 | 待页面核验 | garden.html、leaf-surface.html、src/build/buildings.js、src/core/edge-inset.js、src/core/garden-paths.js、src/core/leaf-atlas.js、src/core/texel-skip.js、src/life/leaf-surface.js、src/life/vegetation.js、src/light/surface-bounce.js、src/world/view-shading.js、textures.html |
@@ -162,7 +174,9 @@
 | quadinflab.html | 页面/内联代码 | 待页面核验 | grids.html、src/core/infinite.js |
 | quadmclab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | quadspherelab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| r49lab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | rimlinelab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| shorefoamlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | shorelab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | shrubcardlab.html | 页面/内联代码 | 待页面核验 | src/life/vegetation.js、src/world/view-post-extras.js |
 | slotsolvelab.html | 页面/内联代码 | 待页面核验 | slots.html、src/core/wfc.js |
@@ -183,16 +197,22 @@
 | src/birds.js | 核心模块 | 待运行验收 | src/life/birds.js |
 | src/blobrelax.js | 核心模块 | 已迁移待完整核验 | src/core/canopy.js、src/life/impostor.js、src/life/vegetation.js |
 | src/blobshadow.js | 核心模块 | 已迁移待完整核验 | src/badnorth/battle-g3.js、src/life/unit-shadow-batch.js |
+| src/blooddecal.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/bloodfield.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/borderpath.js | 核心模块 | 已迁移待完整核验 | campaign.html、src/campaign/frontier-overlay.js |
 | src/bouncegi.js | 核心模块 | 已迁移待完整核验 | src/light/surface-bounce.js、src/world/view-shading.js |
 | src/boxtest.js | 核心模块 | 已迁移待完整核验 | src/badnorth/landing-plan.js、src/core/obb.js |
 | src/buildanim.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/butterflyflock.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/butterflyorbit.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/campaignmap.js | 核心模块 | 待运行验收 | campaign.html、src/campaign/campaign.js、src/core/campaign-graph.js |
 | src/candleprops.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/cascades.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/cavepath.js | 核心模块 | 待运行验收 | navigation.html、src/world/battle-navigation.js、src/world/layerednav.js |
 | src/cheesenav.js | 核心模块 | 已迁移待完整核验 | navigation.html、src/world/battle-navigation.js、src/world/fine-portals.js |
+| src/churchporch.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/cliffrock.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/clifftexshade.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/clouddeck.js | 核心模块 | 已迁移待完整核验 | src/core/cloud-depth.js、src/world/cloud-deck-layer.js |
 | src/colorgamut.js | 核心模块 | 待运行验收 | textures.html |
 | src/colorvolume.js | 核心模块 | 已迁移待完整核验 | src/core/color-volume.js、src/ui/shading-panel.js、src/world/view-shading.js |
@@ -212,6 +232,7 @@
 | src/dual.js | 核心模块 | 已迁移待完整核验 | src/core/vertex-dual.js、src/life/flora-species.js |
 | src/edgeplant.js | 核心模块 | 已迁移待完整核验 | garden.html、src/build/buildings.js、src/core/edge-inset.js、src/core/garden-paths.js、src/life/vegetation.js |
 | src/edgesmooth.js | 核心模块 | 已迁移待完整核验 | edge-smooth.html、src/terrain/edge-square-relax.js |
+| src/fieldstripes.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/floatprobe.js | 核心模块 | 已迁移待跨GPU验收 | float.html、src/world/float-advect-gpu.js |
 | src/flowdemo.js | 核心模块 | 已迁移待完整核验 | src/life/atmosphere.js、src/world/view-post-extras.js |
 | src/flowfield.js | 核心模块 | 已迁移待集成/性能验收 | src/world/battle-navigation.js、src/world/navmesh-flow.js |
@@ -225,9 +246,11 @@
 | src/gridmodes.js | 核心模块 | 已迁移待完整核验 | joint3d.html、src/core/wfc.js |
 | src/gridpatch.js | 核心模块 | 已迁移待完整核验 | gridpatch.html、src/core/radial-patch.js |
 | src/gridwfc.js | 核心模块 | 已迁移待完整核验 | src/core/wfc.js、wfc.html |
+| src/groundpatches.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/grouping.js | 核心模块 | 已迁移待完整核验 | campaign.html、src/campaign/campaign.js、src/core/campaign-graph.js、src/core/region-groups.js |
 | src/halfedge.js | 核心模块 | 已迁移待完整核验 | src/core/grid.js、src/core/halfedge.js |
 | src/hiproof.js | 核心模块 | 已迁移待完整核验 | building-kit-r55.html、src/build/buildings.js、src/core/hip-roof.js、src/core/straight-skeleton.js |
+| src/hitfx.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/holenav.js | 核心模块 | 已迁移待完整核验 | navigation.html、src/world/battle-navigation.js、src/world/fine-portals.js |
 | src/housekit.js | 核心模块 | 已迁移待完整核验 | building-kit-r55.html、src/build/village.js、src/core/house-kit.js |
 | src/icefringe.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
@@ -235,9 +258,11 @@
 | src/islandpasses.js | 核心模块 | 已迁移待完整核验 | src/core/terrace-edges.js、src/world/terrace-edges.js |
 | src/italianwires.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/jobclock.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/langswitch.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/learnpanel.js | 核心模块 | 待运行验收 | src/ui/learnpanel.js |
 | src/levelflora.js | 核心模块 | 已迁移待完整核验 | src/core/level-flora.js、src/life/flora-species.js |
 | src/lightcap.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/lighthouse.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/lighting.js | 核心模块 | 已迁移待完整核验 | src/light/bake.js、src/light/voxel-field.js、src/world/view-shading.js |
 | src/lightingcache.js | 核心模块 | 待运行验收 | src/world/worldmesh.js |
 | src/looptint.js | 页面/内联代码 | 待页面核验 | src/core/grid.js、src/core/halfedge.js |
@@ -246,6 +271,7 @@
 | src/mandala.js | 核心模块 | 待运行验收 | textures.html |
 | src/march.js | 核心模块 | 已迁移待完整核验 | contour.html、grids.html、src/core/contour.js |
 | src/megatex.js | 核心模块 | 已迁移待完整核验 | src/core/atlas.js、src/light/texel-owner.js |
+| src/meleeblood.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/mesh.js | 核心模块 | 已迁移待完整核验 | save-mesh.html、src/core/meshwriter.js、src/tools/mesh-audit.js、src/world/worldmesh.js |
 | src/meshmerge.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/mipcustom.js | 核心模块 | 已迁移待完整核验 | src/light/mip-chain.js、textures.html |
@@ -254,24 +280,30 @@
 | src/mixedwfc.js | 核心模块 | 待运行验收 | src/core/grid.js、src/core/wfc.js、wfc.html |
 | src/modulecensus.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/mountainlight.js | 核心模块 | 已迁移待完整核验 | src/core/mountain-bake.js、src/world/view-shading.js |
+| src/multitile.js | 页面/内联代码 | 待页面核验 | multitile.html |
 | src/navgraph.js | 核心模块 | 已迁移待完整核验 | river-nav.html、src/world/save.js |
 | src/navgrid.js | 核心模块 | 待运行验收 | src/world/navgraph.js |
 | src/navribbon.js | 核心模块 | 已迁移待完整核验 | src/badnorth/battle.js、src/core/path-samples.js、src/world/battle-navigation.js |
+| src/objexport.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/occmask.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/orderbadge.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/overhangterrain.js | 核心模块 | 已迁移待完整核验 | src/terrain/soft-tops.js、src/terrain/terrain-collide.js、src/terrain/terrainmesh.js |
 | src/paintblotch.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/paintnormal.js | 核心模块 | 已迁移待完整核验 | src/core/paint-normal.js、src/world/view-shading.js |
 | src/palette.js | 核心模块 | 已迁移待完整核验 | qa-replay.html、src/core/palette.js、src/core/qa-replay.js、src/world/app.js、wall-palette.html |
+| src/palette15.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/paletteauthor.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/partsprites.js | 核心模块 | 待运行验收 | ui.html |
 | src/patchblend.js | 核心模块 | 已迁移待完整核验 | src/terrain/patch-blend.js、src/world/view-shading.js |
 | src/patchcluster.js | 核心模块 | 已迁移待完整核验 | src/core/infinite.js |
 | src/penumbra.js | 核心模块 | 已迁移待完整核验 | src/light/penumbra.js、src/world/penumbra-terrain.js |
 | src/piercefloor.js | 核心模块 | 已迁移待完整核验 | src/build/buildings.js、src/core/arch-floor-budget.js、src/world/navgraph.js |
+| src/pipeframe.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/piperepair.js | 核心模块 | 待运行验收 | src/core/infinite.js |
 | src/planetatmo.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/plazapatch.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/portrait.js | 核心模块 | 已迁移待完整核验 | src/ui/slot-portrait.js、ui.html |
+| src/portraitcard.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/propanim.js | 核心模块 | 已迁移待完整核验 | src/core/prop-anim.js、src/world/app.js、src/world/prop-anim-layer.js |
 | src/propframe.js | 核心模块 | 已迁移待完整核验 | src/build/buildings.js、src/core/opening-footprint.js |
 | src/quadgrid.js | 核心模块 | 待运行验收 | grids.html、src/core/grid.js |
@@ -284,10 +316,13 @@
 | src/reflstreak.js | 核心模块 | 待运行验收 | src/world/view.js |
 | src/repeatbreak.js | 核心模块 | 待运行验收 | textures.html |
 | src/rimline.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/roofband3d.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
+| src/rooftileband.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/save.js | 核心模块 | 已迁移待完整核验 | save-mesh.html、src/world/app.js、src/world/save.js |
 | src/savestring.js | 核心模块 | 已迁移待完整核验 | save-mesh.html、src/world/app.js、src/world/save.js |
 | src/scene.js | 核心模块 | 待运行验收 | src/world/view.js |
 | src/shore.js | 核心模块 | 已迁移待完整核验 | shoreloops.html、src/core/shore-loops.js、src/core/shore-profile.js、src/water/shore.js |
+| src/shorefoam.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/shrubcard.js | 核心模块 | 已迁移待完整核验 | src/life/vegetation.js、src/world/view-post-extras.js |
 | src/skyfilm.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/slotsolve.js | 核心模块 | 已迁移待完整核验 | slots.html、src/core/wfc.js |
@@ -308,6 +343,7 @@
 | src/surfaceshadow.js | 核心模块 | 已迁移待完整核验 | src/light/surface-shadow.js、src/world/view-shading.js |
 | src/terracecliff.js | 核心模块 | 已迁移待完整核验 | src/core/terrace-profile.js、src/terrain/soft-tops.js |
 | src/terraceladder.js | 核心模块 | 已迁移待完整核验 | src/badnorth/battle-g3.js、src/world/battle-navigation.js |
+| src/terracewall.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/terrainmesh.js | 核心模块 | 待运行验收 | src/terrain/terrainmesh.js |
 | src/texelsnap.js | 核心模块 | 已迁移待完整核验 | leaf-surface.html、src/core/leaf-atlas.js、src/core/texel-skip.js、src/life/leaf-surface.js、src/life/vegetation.js、textures.html |
 | src/textureslots.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
@@ -317,6 +353,7 @@
 | src/tilerepair.js | 核心模块 | 已迁移待完整核验 | src/core/wfc.js、wfc.html |
 | src/timberframe.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/topoline.js | 核心模块 | 已迁移待完整核验 | grids.html、src/core/grid.js |
+| src/towercrown.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/town.js | 核心模块 | 待运行验收 | src/core/world.js |
 | src/townmesh.js | 核心模块 | 已迁移待完整核验 | garden.html、src/build/buildings.js、src/core/courtyards.js、src/world/worldmesh.js |
 | src/trace.js | 核心模块 | 待运行验收 | src/world/app.js |
@@ -327,6 +364,7 @@
 | src/triisland.js | 核心模块 | 待运行验收 | src/terrain/generate.js |
 | src/uidecor.js | 核心模块 | 已迁移待完整核验 | src/ui/icon-ink.js、src/ui/icon-toolbar.js、ui.html |
 | src/uikit.js | 核心模块 | 已迁移待完整核验 | src/badnorth/battle-g3.js、src/core/playful-layout.js |
+| src/undostack.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | src/unitbatch.js | 核心模块 | 已迁移待完整核验 | src/badnorth/battle.js、src/badnorth/unit-batch-lod.js |
 | src/unitsnap.js | 核心模块 | 已迁移待完整核验 | src/badnorth/battle.js、src/core/unit-ground-height.js、src/world/battle-navigation.js |
 | src/viewmodes.js | 页面/内联代码 | 待页面核验 | 待建立落点 |
@@ -343,14 +381,17 @@
 | storydatumlab.html | 页面/内联代码 | 待页面核验 | src/core/story-datum.js |
 | terraceclifflab.html | 页面/内联代码 | 待页面核验 | src/core/terrace-profile.js、src/terrain/soft-tops.js |
 | terraceladderlab.html | 页面/内联代码 | 待页面核验 | src/badnorth/battle-g3.js、src/world/battle-navigation.js |
+| terracewalllab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | textureslotlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | tmp/cap/bsheet.html | 临时原型 | 待原型归档判定 | 待建立落点 |
 | tmp/cap/bsheet2.html | 临时原型 | 待原型归档判定 | 待建立落点 |
 | tools/ab.mjs | 开发工具 | 待工具/数据核验 | tools/shot-ab.py |
+| tools/abfresh.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/add.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/batch-ids.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/batch.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/contact-sheet.mjs | 开发工具 | 待工具/数据核验 | tools/extract-review-frames.py |
+| tools/foamline.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/mark.mjs | 开发工具 | 待工具/数据核验 | tools/record-review.mjs |
 | tools/measure.html | 页面/内联代码 | 待页面核验 | tools/measure.html |
 | tools/measure.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
@@ -358,8 +399,11 @@
 | tools/player.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | tools/posters.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/report.mjs | 开发工具 | 待工具/数据核验 | tools/gen-pipeline-md.mjs |
+| tools/scanline.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/shot.mjs | 开发工具 | 待工具/数据核验 | tools/shot.py |
+| tools/shotfresh.mjs | 开发工具 | 待工具/数据核验 | 待建立落点 |
 | tools/video-frames.mjs | 开发工具 | 待工具/数据核验 | tools/extract-review-frames.py |
+| towercrownlab.html | 页面/内联代码 | 待页面核验 | 待建立落点 |
 | triflowfieldlab.html | 页面/内联代码 | 待页面核验 | navmesh-flow.html、src/world/navmesh-flow.js |
 | uidecorlab.html | 页面/内联代码 | 待页面核验 | src/ui/icon-ink.js、src/ui/icon-toolbar.js、ui.html |
 | uikitlab.html | 页面/内联代码 | 待页面核验 | src/badnorth/battle-g3.js、src/core/playful-layout.js |

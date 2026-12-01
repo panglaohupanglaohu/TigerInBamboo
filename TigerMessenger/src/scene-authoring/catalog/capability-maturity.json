@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-25T15:28:31.259Z",
+ "generatedAt": "2026-12-01T20:38:58.791Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -94,7 +94,7 @@
    "seen": 39,
    "basis": "当前工坊（默认场景层）里能拖进管线的 ⚙ 能力，按能力 ID 去重；不含球系统层、物件层。来源：场景管线节点（mode 为 editor / live / code，含启动时登记的重构库能力代码）+ 通用场景 + 战役 + 山形 + 表现层。浏览器本机的「归属调配」会改变它。",
    "code": "TigerMessenger/src/system-workshop/capability-sidebar.js renderLineage() 末尾 items.size（工坊分区视图是各分区 runnable 之和）；能力清单来自 studio.js 的 sources.scene",
-   "value": 49
+   "value": 51
   },
   {
    "id": "lineage",
@@ -102,7 +102,7 @@
    "seen": 55,
    "basis": "computeLineage 登记的可执行能力条目：重构库能力注册表（按场景层）+ 通用场景 + 球系统 + 物件 + 战役 + 山形 + 表现层。不含场景管线里的 editor / live 节点。条目不去重。",
    "code": "TigerMessenger/tools/refactor/build-capability-lineage.mjs computeLineage() → REACodeRefactoring/src/core/capability-lineage.js loop.executables = execRows.length",
-   "value": 85
+   "value": 87
   },
   {
    "id": "tree-script",
@@ -110,7 +110,7 @@
    "seen": 64,
    "basis": "对 27 条能力线逐条数可执行能力再求和。一个能力按来源帖子 / 模块归到几条线就算几次，所以比能力个数大。",
    "code": "REACodeRefactoring/src/core/capability-tree.js buildCapabilityTree() summary.executables = Σ nodes[线].executables.length（输入：computeLineage 的能力清单）",
-   "value": 151
+   "value": 155
   },
   {
    "id": "tree-page",
@@ -118,7 +118,7 @@
    "seen": 105,
    "basis": "与上一行同一个按线求和，但输入是页面 studio.js getExecutables()：多了场景管线的 editor / live / code 节点，它们的来源帖子多、归线多、重复也多。R23 起顶栏改显示去重数，按线求和只留在提示里。",
    "code": "TigerMessenger/src/scene-authoring/studio.js getExecutables → REACodeRefactoring/src/ui/capability-tree.js 顶栏 S.executables（R23 前）",
-   "value": 151
+   "value": 154
   },
   {
    "id": "unique",
@@ -127,21 +127,21 @@
    "primary": true,
    "basis": "以上所有来源按能力 ID 合并去重，每个能力只数一次；等于 capability-maturity.json 的行数。对外、文档、汇报一律用这个数。",
    "code": "TigerMessenger/tools/refactor/build-capability-maturity.mjs（rows.length）；页面：能力树顶栏 summary.executablesUnique、左栏括号里的「全系统去重」",
-   "value": 95
+   "value": 97
   }
  ],
  "countsDetail": {
   "sidebarByTier": {
-   "scene": 49,
+   "scene": 51,
    "planet": 22,
    "object": 4
   },
-  "lineageEntries": 85,
-  "lineageUnique": 85,
-  "pageEntries": 86,
-  "pageUnique": 86,
-  "treeScriptLinkedUnique": 85,
-  "treePageLinkedUnique": 86,
+  "lineageEntries": 87,
+  "lineageUnique": 87,
+  "pageEntries": 88,
+  "pageUnique": 88,
+  "treeScriptLinkedUnique": 87,
+  "treePageLinkedUnique": 88,
   "onlyInPage": [
    "animals.birds",
    "building.edit",
@@ -168,7 +168,7 @@
   "sceneNodesRead": true
  },
  "distribution": {
-  "total": 95,
+  "total": 97,
   "byLevel": {
    "0": 0,
    "1": 0,
@@ -176,7 +176,7 @@
    "3": 0,
    "4": 0,
    "5": 0,
-   "6": 1,
+   "6": 3,
    "7": 94,
    "8": 0,
    "9": 0
@@ -185,7 +185,7 @@
    "0": 3,
    "1": 3,
    "2": 9,
-   "3": 14,
+   "3": 16,
    "4": 0,
    "5": 0,
    "6": 1,
@@ -194,12 +194,12 @@
    "9": 0
   },
   "reachedBy": {
-   "1": 92,
-   "2": 90,
-   "3": 84,
+   "1": 94,
+   "2": 92,
+   "3": 86,
    "4": 77,
-   "5": 95,
-   "6": 95,
+   "5": 97,
+   "6": 97,
    "7": 94,
    "8": 0,
    "9": 0
@@ -208,7 +208,7 @@
    "1": 3,
    "2": 5,
    "3": 11,
-   "4": 18
+   "4": 20
   },
   "missingEverywhere": [
    8,
@@ -252,8 +252,9 @@
    "missing": [],
    "label": "L7",
    "by": "apostles.palette",
-   "count": 19,
+   "count": 21,
    "counts": {
+    "6": 2,
     "7": 19
    }
   },
@@ -304,10 +305,10 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "grid.contours",
-   "count": 22,
+   "by": "life.wind",
+   "count": 19,
    "counts": {
-    "7": 22
+    "7": 19
    }
   },
   "shadows": {
@@ -409,9 +410,9 @@
    "missing": [],
    "label": "L7",
    "by": "fx.sediment",
-   "count": 2,
+   "count": 1,
    "counts": {
-    "7": 2
+    "7": 1
    }
   },
   "projectiles": {
@@ -526,9 +527,9 @@
    "missing": [],
    "label": "L7",
    "by": "animals.birds",
-   "count": 7,
+   "count": 12,
    "counts": {
-    "7": 7
+    "7": 12
    }
   },
   "combat": {
@@ -539,9 +540,9 @@
    "missing": [],
    "label": "L7",
    "by": "battle.navFooting",
-   "count": 5,
+   "count": 6,
    "counts": {
-    "7": 5
+    "7": 6
    }
   },
   "water-effects": {
@@ -1893,7 +1894,7 @@
    "lineName": "网格",
    "lines": [
     "grid",
-    "light"
+    "animals"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -2284,7 +2285,8 @@
    "lineName": "阴影",
    "lines": [
     "shadows",
-    "light"
+    "light",
+    "animals"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -3202,7 +3204,8 @@
    "lineName": "配色",
    "lines": [
     "palette",
-    "light"
+    "light",
+    "animals"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -3788,7 +3791,7 @@
    "lineName": "共享风",
    "lines": [
     "wind",
-    "light"
+    "animals"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -4562,7 +4565,8 @@
    "lineName": "地形",
    "lines": [
     "terrain",
-    "animals"
+    "animals",
+    "combat"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -4659,8 +4663,7 @@
    "lineName": "地形",
    "lines": [
     "terrain",
-    "sphere",
-    "sediment"
+    "sphere"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -4904,7 +4907,7 @@
    "lines": [
     "shore",
     "reflection",
-    "light"
+    "animals"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -5133,6 +5136,98 @@
     "date": "2026-11-25",
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "mountain.pathway",
+   "name": "栈道走廊",
+   "tier": "scene",
+   "layer": "mountain",
+   "origin": "mountain",
+   "file": "TigerMessenger/src/system-workshop/mountain/capabilities.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain"
+   ],
+   "level": 6,
+   "strictLevel": 3,
+   "label": "L6（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1671808851895627776",
+    "2": "townscaper-web/REACode/src/walkreach.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/walk-reach.js",
+    "5": "TigerMessenger/tests/capability-tree.test.mjs#mountain.pathway",
+    "6": "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/report.json#mountain.pathway"
+   },
+   "basis": {
+    "2": "静态对账：这个原版文件的重构落点含本能力调用的模块（不代表行为等价）",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "目录名 mountain-views-e2e → mountain 层整层覆盖"
+   },
+   "added": {
+    "date": "2026-11-30",
+    "basis": "workshop-log",
+    "label": "工坊日志首次提到（2026-11-30 圣城台地山 + 港口扶手栈道（用户：栈道修到港口，维京人上）"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "mountain.terrace",
+   "name": "台地断层",
+   "tier": "scene",
+   "layer": "mountain",
+   "origin": "mountain",
+   "file": "TigerMessenger/src/system-workshop/mountain/capabilities.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain"
+   ],
+   "level": 6,
+   "strictLevel": 3,
+   "label": "L6（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579478470098243584",
+    "2": "townscaper-web/REACode/engine/mesa.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
+    "5": "TigerMessenger/tests/capability-tree.test.mjs#mountain.terrace",
+    "6": "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/report.json#mountain.terrace"
+   },
+   "basis": {
+    "2": "静态对账：这个原版文件的重构落点含本能力调用的模块（不代表行为等价）",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "目录名 mountain-views-e2e → mountain 层整层覆盖"
+   },
+   "added": {
+    "date": "2026-11-30",
+    "basis": "workshop-log",
+    "label": "工坊日志首次提到（2026-11-30 圣城台地山 + 港口扶手栈道（用户：栈道修到港口，维京人上）"
    },
    "inPage": true,
    "inLineage": true

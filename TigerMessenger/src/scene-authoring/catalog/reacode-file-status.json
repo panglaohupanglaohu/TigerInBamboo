@@ -1,20 +1,21 @@
 {
-  "generatedAt": "2026-11-27T00:43:49.725195+00:00",
+  "generatedAt": "2026-12-01T20:38:56.142073+00:00",
   "sourceRoot": "townscaper-web/REACode",
   "scope": "所有.js/.mjs/.html文件；不含artifacts/.git/node_modules/.workbuddy；原件只读。",
   "warning": "有落点/有局部证据不等于完整重构验收；本轮通过仅对应明确交付范围，保留扩展差距。",
-  "total": 361,
+  "total": 405,
   "extensions": {
-    ".html": 138,
-    ".js": 211,
-    ".mjs": 12
+    ".html": 154,
+    ".js": 235,
+    ".mjs": 16
   },
   "states": {
-    "待页面核验": 171,
+    "待页面核验": 211,
     "待运行验收": 41,
     "已迁移待完整核验": 122,
-    "本轮代码验证通过": 4,
-    "待工具/数据核验": 16,
+    "本轮代码验证通过": 3,
+    "本轮代码待复验": 1,
+    "待工具/数据核验": 20,
     "待补动作/美术": 1,
     "已迁移待跨GPU验收": 1,
     "已迁移待集成/性能验收": 1,
@@ -23,11 +24,11 @@
     "保留第三方": 1
   },
   "kinds": {
-    "页面/内联代码": 172,
+    "页面/内联代码": 212,
     "核心模块": 170,
     "学习界面/数据": 4,
     "临时原型": 2,
-    "开发工具": 12,
+    "开发工具": 16,
     "第三方依赖": 1
   },
   "rows": [
@@ -73,7 +74,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "leaf-surface.html",
@@ -83,7 +84,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/camera-motion.js",
@@ -93,7 +94,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/prop-anim.js",
@@ -118,12 +119,12 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         },
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "src/world/prop-anim-layer.js",
@@ -133,7 +134,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         },
         {
           "path": "textures.html",
@@ -167,7 +168,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/arch-profile.js",
@@ -312,7 +313,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": []
@@ -354,12 +355,12 @@
         {
           "path": "campaign.html",
           "exists": true,
-          "sha256": "b9934a840906ff85a33e1b35049e60ee2b20e0099b3b71b041046f3744138c50"
+          "sha256": "7e56069a9db0bc89815754bd8f1322d814a5181a1918db7027eb6e49fa3949f8"
         },
         {
           "path": "src/campaign/campaign.js",
           "exists": true,
-          "sha256": "e5417aae0f9ead404263eea24116f4581d8638ea9c35bcc175611cf95c810076"
+          "sha256": "f3045fb0891d29a434b9b86476a30b0b75f1b22755844606712f82cd7454492b"
         },
         {
           "path": "src/core/campaign-graph.js",
@@ -412,7 +413,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/layerednav.js",
@@ -420,6 +421,40 @@
           "sha256": "dde230ab0727f07bc139a6f69e0feea2b850d79de832aa603f68e9afb95786a2"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "churchporchlab.html",
+      "sha256": "edf4a3bae8680c406a94c198fef3702dd11ee03f5448878d6391cd733b1808fe",
+      "bytes": 9594,
+      "lines": 193,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/churchporch.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "cliffrocklab.html",
+      "sha256": "0a3db1ac50f867f61da1eaee287b63337e79d17901f3d1184554c715aeca7ec0",
+      "bytes": 5152,
+      "lines": 109,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -487,9 +522,9 @@
     },
     {
       "source": "combatlab.html",
-      "sha256": "6d4f652a5182e62e0e223355eb127a635d9f05a146811582d2459fb4ffbcea8c",
-      "bytes": 18701,
-      "lines": 453,
+      "sha256": "4ecd3ea38673cb0390c51f52ebf18d4ea84fd0952755df393ab627abd601b4ea",
+      "bytes": 19683,
+      "lines": 464,
       "kind": "页面/内联代码",
       "state": "待页面核验",
       "verifiedDelivery": false,
@@ -497,6 +532,7 @@
       "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
       "clips": [],
       "dependencies": [
+        "src/blooddecal.js",
         "src/combatfx.js"
       ],
       "inlineScripts": 2,
@@ -509,7 +545,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/melee-sweep.js",
@@ -652,22 +688,22 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "prefab.html",
           "exists": true,
-          "sha256": "3c33d13c2dee2fbee30b027e370b793b1a1bd8941feda669f1d8ae6ce1e77718"
+          "sha256": "a00aed2774d8ee78bdfb65cf006f7d31d089d8e5433ba6fb312f9985f513a258"
         },
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/module-patch.js",
@@ -726,7 +762,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         },
         {
           "path": "terrain-r55.html",
@@ -789,12 +825,12 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": []
@@ -888,7 +924,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/life/impostor.js",
@@ -898,7 +934,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         },
         {
           "path": "src/world/view-shading.js",
@@ -927,17 +963,17 @@
         {
           "path": "ballistics.html",
           "exists": true,
-          "sha256": "b6aa3b022a41252be964e3b58eab6e16ddd8f15b1bfb5b2db1c0f49445c338bf"
+          "sha256": "9b0f79a2d05ed62e802eff8a48832bd40f5cd41b9047a48e34e0af219001b30a"
         },
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/ballistic-table.js",
           "exists": true,
-          "sha256": "12362d2accccb3081ba1cf95584126a080173202ba0da31b5a8f279eadbe2397"
+          "sha256": "dd6794810bb1f326c6ee106dbd175269a88585024a4e7b7d6400dd6935853b31"
         }
       ],
       "evidence": []
@@ -985,7 +1021,7 @@
         {
           "path": "src/life/birds.js",
           "exists": true,
-          "sha256": "0f2cd63f63139446a0ee14109053ad366affc5f742c1d20fb60c67d3877b24a2"
+          "sha256": "ccc7837fedbcab3af4c4a7238e9e134a9167ed862677af8de439779252d27ab6"
         }
       ],
       "evidence": []
@@ -1035,7 +1071,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": []
@@ -1142,7 +1178,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": [
@@ -1172,7 +1208,7 @@
         {
           "path": "campaign.html",
           "exists": true,
-          "sha256": "b9934a840906ff85a33e1b35049e60ee2b20e0099b3b71b041046f3744138c50"
+          "sha256": "7e56069a9db0bc89815754bd8f1322d814a5181a1918db7027eb6e49fa3949f8"
         },
         {
           "path": "src/campaign/frontier-overlay.js",
@@ -1230,7 +1266,7 @@
         {
           "path": "src/life/decor.js",
           "exists": true,
-          "sha256": "a8b4ec46becb715b18df6b17f1df7e026b87b41abaabb34742c7ecc358e28403"
+          "sha256": "f6ca6e118287a6e0dfacb8d146df93d30aa378a382e188d57ba40b9ef9940a4d"
         }
       ],
       "evidence": []
@@ -1261,7 +1297,7 @@
         {
           "path": "overhang.html",
           "exists": true,
-          "sha256": "65098893b38afed38f6fd22412079847e7a3a5ebb3bef3d5ad28ed255c73c81c"
+          "sha256": "6f8a8adfc678333a92dd02fb1fe817ca7d7a347c95dbc399e4ef40f3937ea704"
         },
         {
           "path": "src/core/deformation-guard.js",
@@ -1271,17 +1307,17 @@
         {
           "path": "src/terrain/shape.js",
           "exists": true,
-          "sha256": "9b3f1847098c047ba073ab974c43651f5a33b59fb83c35406db995d64a4a6478"
+          "sha256": "68a915473c5132921fbec1dc6176f8334c5615ec00fef7ce5bc8e356ddfe2dfc"
         },
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         },
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": [
@@ -1311,7 +1347,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -1350,7 +1386,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -1396,7 +1432,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": [
@@ -1426,7 +1462,7 @@
         {
           "path": "src/badnorth/island.js",
           "exists": true,
-          "sha256": "74d215b3014a1500e985e330536349312ecce66d8bb5feff36e20184af1a8728"
+          "sha256": "adf3c8b4f5903797e0aee6bdd9682f5ae70f687abccf743eea78ac75e2c81d62"
         }
       ],
       "evidence": []
@@ -1488,17 +1524,17 @@
         {
           "path": "banners.html",
           "exists": true,
-          "sha256": "6e7f2e963f1e15b5d8ed3b9c6518de26f5256b451ff59927783a22df63476101"
+          "sha256": "b309e9fb2f741beae86238a0c1d8ec1653d1a0ab9d523568de6716bf3d8f8b9f"
         },
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/banner.js",
           "exists": true,
-          "sha256": "e7f9917fd525ee1cebe097266d0d362c8e4b99a283580ffb4d46e49696398a4e"
+          "sha256": "41202259a470b2f5f81f227da2b821dee7cda3dcba433ac8428c4f2bdb3342ea"
         },
         {
           "path": "src/life/banner.js",
@@ -1508,7 +1544,7 @@
         {
           "path": "src/life/decor.js",
           "exists": true,
-          "sha256": "a8b4ec46becb715b18df6b17f1df7e026b87b41abaabb34742c7ecc358e28403"
+          "sha256": "f6ca6e118287a6e0dfacb8d146df93d30aa378a382e188d57ba40b9ef9940a4d"
         }
       ],
       "evidence": [
@@ -1543,7 +1579,7 @@
         {
           "path": "src/life/atmosphere.js",
           "exists": true,
-          "sha256": "d451bb8e92f99298ba8941d793fb8996a9fdfa55d787f6209cea96fc9154d0ff"
+          "sha256": "b3ae74bb63627d49df422dca011016f6b1b301ffc0d026bf6b32462ba761969c"
         }
       ],
       "evidence": [
@@ -1579,7 +1615,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         }
       ],
       "evidence": []
@@ -1609,7 +1645,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/wfc.js",
@@ -1659,6 +1695,24 @@
       "evidence": []
     },
     {
+      "source": "engine/hitfxlab.html",
+      "sha256": "c794dbb137a8403f5638fb32d83cdc9e12e558ad13bdb05948ff0eaa04f4e6b2",
+      "bytes": 11082,
+      "lines": 241,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/hitfx.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "engine/impostor.js",
       "sha256": "4d32700db0498e369889fb5cfdc1f2b173c7d8fce2f969fa429759d4724d8fe7",
       "bytes": 21225,
@@ -1690,7 +1744,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -1720,7 +1774,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/badnorth/info-graph.js",
@@ -1749,9 +1803,27 @@
         {
           "path": "src/badnorth/island.js",
           "exists": true,
-          "sha256": "74d215b3014a1500e985e330536349312ecce66d8bb5feff36e20184af1a8728"
+          "sha256": "adf3c8b4f5903797e0aee6bdd9682f5ae70f687abccf743eea78ac75e2c81d62"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "engine/langswitchlab.html",
+      "sha256": "b3704e250f024247d2761f68c0f16458505f4371001c74aa17d7dcddcde8f5fd",
+      "bytes": 6266,
+      "lines": 162,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/langswitch.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -1793,7 +1865,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": [
@@ -1828,7 +1900,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         },
         {
           "path": "src/world/visibility.js",
@@ -1894,7 +1966,7 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         }
       ],
       "evidence": []
@@ -1918,7 +1990,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         }
       ],
       "evidence": []
@@ -1970,6 +2042,30 @@
       "evidence": []
     },
     {
+      "source": "engine/multitilelab.html",
+      "sha256": "b53558cc17ee5134d2c272c39996827844713b0d688559ba423fdde07c6b1982",
+      "bytes": 7110,
+      "lines": 187,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/multitile.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [
+        {
+          "path": "multitile.html",
+          "exists": true,
+          "sha256": "944f393fdcd1f70b50321bb4862ce326d3be8c4da2b074a7262fd271a6eeffba"
+        }
+      ],
+      "evidence": []
+    },
+    {
       "source": "engine/navflow.html",
       "sha256": "c0421aefcd45c0b55d6aadd351a1c7bb26a4656bfe4799bea84429f449881e88",
       "bytes": 7549,
@@ -2001,12 +2097,12 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/navmesh-flow.js",
@@ -2092,7 +2188,7 @@
         {
           "path": "src/terrain/shape.js",
           "exists": true,
-          "sha256": "9b3f1847098c047ba073ab974c43651f5a33b59fb83c35406db995d64a4a6478"
+          "sha256": "68a915473c5132921fbec1dc6176f8334c5615ec00fef7ce5bc8e356ddfe2dfc"
         }
       ],
       "evidence": []
@@ -2131,7 +2227,7 @@
         {
           "path": "src/ui/ornament.js",
           "exists": true,
-          "sha256": "f91b77f5fac6aea463bd374831b52cb1c756c99622873d6ca592d054ed79ada5"
+          "sha256": "2897600ed2b4e1776502c13bc5b8a41665d84334f6190a40e0f8d0df581ef6ea"
         },
         {
           "path": "textures.html",
@@ -2177,7 +2273,7 @@
         {
           "path": "src/ui/ornament.js",
           "exists": true,
-          "sha256": "f91b77f5fac6aea463bd374831b52cb1c756c99622873d6ca592d054ed79ada5"
+          "sha256": "2897600ed2b4e1776502c13bc5b8a41665d84334f6190a40e0f8d0df581ef6ea"
         },
         {
           "path": "textures.html",
@@ -2199,8 +2295,8 @@
       "bytes": 11265,
       "lines": 268,
       "kind": "核心模块",
-      "state": "本轮代码验证通过",
-      "verifiedDelivery": true,
+      "state": "本轮代码待复验",
+      "verifiedDelivery": false,
       "scope": "原描边pass保留几何模式；接共享程序笔触法线图作为主World法线缓冲线源，开关/异常恢复/双网格GLSL运行验证。",
       "gap": "原片美术/UV图块与远景投影接缝尚非精确复现。",
       "clips": [
@@ -2228,7 +2324,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -2293,6 +2389,24 @@
       "evidence": []
     },
     {
+      "source": "engine/portraitlab.html",
+      "sha256": "7932d8f6ab12440a14f4e4af54259c4930215810021754d4f9295ee357ace238",
+      "bytes": 7381,
+      "lines": 159,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/portraitcard.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "engine/props.html",
       "sha256": "868ef67116a0d7d92704bec34b5a086d92caea58234ccf2d6c09b6bd78b59e1d",
       "bytes": 9835,
@@ -2311,7 +2425,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         }
       ],
       "evidence": []
@@ -2337,7 +2451,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         }
       ],
       "evidence": []
@@ -2401,7 +2515,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": [
@@ -2491,7 +2605,7 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "terrain-r55.html",
@@ -2528,7 +2642,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         }
       ],
       "evidence": []
@@ -2613,17 +2727,17 @@
         {
           "path": "snapshot.html",
           "exists": true,
-          "sha256": "2a891874148d92c58d48103c62efa0428ab070da42d0c22a17c04697e340284e"
+          "sha256": "0a48b6fad3f4c4f8a13925f0310a6b23ff7ed65b304025d3e67c4882344203a3"
         },
         {
           "path": "src/campaign/campaign.js",
           "exists": true,
-          "sha256": "e5417aae0f9ead404263eea24116f4581d8638ea9c35bcc175611cf95c810076"
+          "sha256": "f3045fb0891d29a434b9b86476a30b0b75f1b22755844606712f82cd7454492b"
         },
         {
           "path": "src/world/island-snapshot.js",
           "exists": true,
-          "sha256": "5354339de52760401172454227bf97dbc1ff5959147a5221128173e4dc58596f"
+          "sha256": "d23df51ea1fc0143c471ee91904676b38e500689cc2fdd742a44055e40c2fc10"
         }
       ],
       "evidence": [
@@ -2660,7 +2774,7 @@
         {
           "path": "src/life/atmosphere.js",
           "exists": true,
-          "sha256": "d451bb8e92f99298ba8941d793fb8996a9fdfa55d787f6209cea96fc9154d0ff"
+          "sha256": "b3ae74bb63627d49df422dca011016f6b1b301ffc0d026bf6b32462ba761969c"
         }
       ],
       "evidence": [
@@ -2824,12 +2938,12 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "src/world/save.js",
@@ -2982,12 +3096,12 @@
         {
           "path": "src/core/meshwriter.js",
           "exists": true,
-          "sha256": "ce730bb510f0791ae7298ffec7ffffca4d086a42f26cb3aa6ff590c0daac6ea7"
+          "sha256": "a87d58c424ade111adae347b87c4a6bdf6a15b2fc7576851116b02c7355439af"
         },
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "src/tools/mesh-audit.js",
@@ -2997,7 +3111,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": []
@@ -3023,7 +3137,7 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         }
       ],
       "evidence": []
@@ -3050,7 +3164,7 @@
         {
           "path": "sediment.html",
           "exists": true,
-          "sha256": "9acc9f4a0547bd0474702126e9c476e4ddba164e686e299b5f0bfd92045469a9"
+          "sha256": "c6e1862833eec9f671e578e7a4fc6be0475207c9f0ab414928624e48782049e9"
         },
         {
           "path": "src/core/mountain-bake.js",
@@ -3060,7 +3174,7 @@
         {
           "path": "src/core/sediment.js",
           "exists": true,
-          "sha256": "7944e8930cc43426e0332e1a2a6d80b6c0dc9ad1cdd57dec59e15ed90ff5f108"
+          "sha256": "0618a2b5c760c7712aad047557b411c6bceaac85a435fbb3d9b14ec5b8b82464"
         },
         {
           "path": "src/light/surface-shadow.js",
@@ -3075,7 +3189,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         },
         {
           "path": "src/world/view-shading.js",
@@ -3085,7 +3199,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": []
@@ -3161,7 +3275,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/layerednav.js",
@@ -3249,7 +3363,7 @@
         {
           "path": "src/core/palette.js",
           "exists": true,
-          "sha256": "071d45dd79b426d63a611c93fa3576ec3e92f1db2a360dd2108ca59ad02fb9e4"
+          "sha256": "dd47857c82c2669bd17d49fcaf260e23156cb03082020f4648ed39bf3152b6de"
         },
         {
           "path": "src/core/qa-replay.js",
@@ -3259,12 +3373,12 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "wall-palette.html",
@@ -3272,6 +3386,24 @@
           "sha256": "0213387732498374ac8d723825166d2152008167d786e442768d5c7f8a54b7f3"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "engine/undostacklab.html",
+      "sha256": "d526c2ac591edc0ce95fda171107e741e04f6da3167306ad6a89bfa22bca35b3",
+      "bytes": 6714,
+      "lines": 195,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/undostack.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -3293,7 +3425,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/badnorth/unit-batch-lod.js",
@@ -3328,7 +3460,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/sprite-ambiguity.js",
@@ -3440,7 +3572,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": [
@@ -3470,7 +3602,7 @@
         {
           "path": "src/water/waterfall.js",
           "exists": true,
-          "sha256": "71c7bd4d0b12934a0e248e1de1a16d238a01bc09b0c5eb38ee43dc11ccc994bc"
+          "sha256": "2c4c797ba1c833cfed90e36468fee25dc02069baf511a8e1927c473771e6b341"
         }
       ],
       "evidence": []
@@ -3616,7 +3748,7 @@
         {
           "path": "banners.html",
           "exists": true,
-          "sha256": "6e7f2e963f1e15b5d8ed3b9c6518de26f5256b451ff59927783a22df63476101"
+          "sha256": "b309e9fb2f741beae86238a0c1d8ec1653d1a0ab9d523568de6716bf3d8f8b9f"
         },
         {
           "path": "cage.html",
@@ -3631,7 +3763,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "lightvolume.html",
@@ -3641,7 +3773,7 @@
         {
           "path": "overhang.html",
           "exists": true,
-          "sha256": "65098893b38afed38f6fd22412079847e7a3a5ebb3bef3d5ad28ed255c73c81c"
+          "sha256": "6f8a8adfc678333a92dd02fb1fe817ca7d7a347c95dbc399e4ef40f3937ea704"
         },
         {
           "path": "planet-rivers-r55.html",
@@ -3671,27 +3803,27 @@
         {
           "path": "snapshot.html",
           "exists": true,
-          "sha256": "2a891874148d92c58d48103c62efa0428ab070da42d0c22a17c04697e340284e"
+          "sha256": "0a48b6fad3f4c4f8a13925f0310a6b23ff7ed65b304025d3e67c4882344203a3"
         },
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/campaign/campaign.js",
           "exists": true,
-          "sha256": "e5417aae0f9ead404263eea24116f4581d8638ea9c35bcc175611cf95c810076"
+          "sha256": "f3045fb0891d29a434b9b86476a30b0b75f1b22755844606712f82cd7454492b"
         },
         {
           "path": "src/core/banner.js",
           "exists": true,
-          "sha256": "e7f9917fd525ee1cebe097266d0d362c8e4b99a283580ffb4d46e49696398a4e"
+          "sha256": "41202259a470b2f5f81f227da2b821dee7cda3dcba433ac8428c4f2bdb3342ea"
         },
         {
           "path": "src/core/contour.js",
@@ -3716,12 +3848,12 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/meshwriter.js",
           "exists": true,
-          "sha256": "ce730bb510f0791ae7298ffec7ffffca4d086a42f26cb3aa6ff590c0daac6ea7"
+          "sha256": "a87d58c424ade111adae347b87c4a6bdf6a15b2fc7576851116b02c7355439af"
         },
         {
           "path": "src/core/nav-visibility.js",
@@ -3756,7 +3888,7 @@
         {
           "path": "src/life/atmosphere.js",
           "exists": true,
-          "sha256": "d451bb8e92f99298ba8941d793fb8996a9fdfa55d787f6209cea96fc9154d0ff"
+          "sha256": "b3ae74bb63627d49df422dca011016f6b1b301ffc0d026bf6b32462ba761969c"
         },
         {
           "path": "src/life/banner.js",
@@ -3766,12 +3898,12 @@
         {
           "path": "src/life/birds.js",
           "exists": true,
-          "sha256": "0f2cd63f63139446a0ee14109053ad366affc5f742c1d20fb60c67d3877b24a2"
+          "sha256": "ccc7837fedbcab3af4c4a7238e9e134a9167ed862677af8de439779252d27ab6"
         },
         {
           "path": "src/life/decor.js",
           "exists": true,
-          "sha256": "a8b4ec46becb715b18df6b17f1df7e026b87b41abaabb34742c7ecc358e28403"
+          "sha256": "f6ca6e118287a6e0dfacb8d146df93d30aa378a382e188d57ba40b9ef9940a4d"
         },
         {
           "path": "src/life/flora-species.js",
@@ -3816,12 +3948,12 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         },
         {
           "path": "src/terrain/shape.js",
           "exists": true,
-          "sha256": "9b3f1847098c047ba073ab974c43651f5a33b59fb83c35406db995d64a4a6478"
+          "sha256": "68a915473c5132921fbec1dc6176f8334c5615ec00fef7ce5bc8e356ddfe2dfc"
         },
         {
           "path": "src/terrain/surface-pattern.js",
@@ -3831,7 +3963,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         },
         {
           "path": "src/tools/mesh-audit.js",
@@ -3856,7 +3988,7 @@
         {
           "path": "src/water/waterfall.js",
           "exists": true,
-          "sha256": "71c7bd4d0b12934a0e248e1de1a16d238a01bc09b0c5eb38ee43dc11ccc994bc"
+          "sha256": "2c4c797ba1c833cfed90e36468fee25dc02069baf511a8e1927c473771e6b341"
         },
         {
           "path": "src/water/watervol.js",
@@ -3871,7 +4003,7 @@
         {
           "path": "src/world/island-snapshot.js",
           "exists": true,
-          "sha256": "5354339de52760401172454227bf97dbc1ff5959147a5221128173e4dc58596f"
+          "sha256": "d23df51ea1fc0143c471ee91904676b38e500689cc2fdd742a44055e40c2fc10"
         },
         {
           "path": "src/world/outline-pass.js",
@@ -3891,7 +4023,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         },
         {
           "path": "src/world/view-shading.js",
@@ -3901,7 +4033,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         },
         {
           "path": "src/world/visibility.js",
@@ -3911,7 +4043,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         },
         {
           "path": "terrain-r55.html",
@@ -4006,6 +4138,22 @@
       ]
     },
     {
+      "source": "fieldstripeslab.html",
+      "sha256": "2aa69e58ab1ae305d7a8f6122935dd28e611ccd84c3f6f4f9d248a87262e7162",
+      "bytes": 5210,
+      "lines": 130,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "flow.html",
       "sha256": "8992f5d39511e96fa6537269cd1a27cd8acdd226e7587777b20e320724d51c5b",
       "bytes": 2723,
@@ -4029,12 +4177,12 @@
         {
           "path": "src/life/atmosphere.js",
           "exists": true,
-          "sha256": "d451bb8e92f99298ba8941d793fb8996a9fdfa55d787f6209cea96fc9154d0ff"
+          "sha256": "b3ae74bb63627d49df422dca011016f6b1b301ffc0d026bf6b32462ba761969c"
         },
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": []
@@ -4063,7 +4211,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": []
@@ -4087,7 +4235,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/build/multicell.js",
@@ -4097,7 +4245,7 @@
         {
           "path": "src/world/scenes.js",
           "exists": true,
-          "sha256": "d55c4dd400f232e500ccf8ab64dbd8b137a186ce68256bbae6fc1ec948e12508"
+          "sha256": "d48105f9b62211ca7072dfa8da067e891d0b2429dc3c6bc823e604e1fbed5504"
         }
       ],
       "evidence": []
@@ -4140,7 +4288,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "leaf-surface.html",
@@ -4150,7 +4298,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/world.js",
@@ -4165,7 +4313,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": []
@@ -4207,7 +4355,7 @@
         {
           "path": "gridpatch.html",
           "exists": true,
-          "sha256": "6b01b1d3120b3d0be7ff01fc18e6a1d3d8a9941282482faa43896958d06dfd44"
+          "sha256": "918a975bc7456a6af2cdbb148028120d5103fc9f0531ddd1b237c4b4baddc793"
         },
         {
           "path": "src/core/radial-patch.js",
@@ -4215,6 +4363,22 @@
           "sha256": "a506a1ae43d86156bb6baf433f9716863295863313e4a919fa61d2b08eb97d68"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "groundpatcheslab.html",
+      "sha256": "18847d8c8df79e363bf2669905fefb5ec709256f9c4028dd2e7da79c12528fa3",
+      "bytes": 5008,
+      "lines": 110,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -4241,7 +4405,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/hip-roof.js",
@@ -4326,7 +4490,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         }
       ],
       "evidence": []
@@ -4413,7 +4577,7 @@
         {
           "path": "learn/data.js",
           "exists": true,
-          "sha256": "5dbcd0b665dc63a97d425b344996884d5bcf82121a5d4a870a74db00599db9e3"
+          "sha256": "5d5dd96e670f2f63881d2912a3e8e5b9df27b8b2b794581701d5ca270280429c"
         }
       ],
       "evidence": []
@@ -4435,7 +4599,7 @@
         {
           "path": "learn/data.js",
           "exists": true,
-          "sha256": "5dbcd0b665dc63a97d425b344996884d5bcf82121a5d4a870a74db00599db9e3"
+          "sha256": "5d5dd96e670f2f63881d2912a3e8e5b9df27b8b2b794581701d5ca270280429c"
         }
       ],
       "evidence": []
@@ -4479,7 +4643,7 @@
         {
           "path": "learn/pipeline.js",
           "exists": true,
-          "sha256": "8793d4fa59210439a9674c84bc50e3bf67e470a9bdc3e9c5642b266d00820dad"
+          "sha256": "dabeef9476356f59e8a69019f22457861c5f2ffbfe2fd044bc333be86ca2b41e"
         }
       ],
       "evidence": []
@@ -4591,7 +4755,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/halfedge.js",
@@ -4705,7 +4869,7 @@
         {
           "path": "src/ui/ornament.js",
           "exists": true,
-          "sha256": "f91b77f5fac6aea463bd374831b52cb1c756c99622873d6ca592d054ed79ada5"
+          "sha256": "2897600ed2b4e1776502c13bc5b8a41665d84334f6190a40e0f8d0df581ef6ea"
         }
       ],
       "evidence": []
@@ -4729,7 +4893,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/wfc.js",
@@ -4781,7 +4945,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/path-samples.js",
@@ -4791,9 +4955,25 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "objexportlab.html",
+      "sha256": "6cc92c9b3ddbfeeef99ed6e49ad51c5cfe65d52d408796d53125f7b8c2aa20d5",
+      "bytes": 5284,
+      "lines": 116,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -4869,7 +5049,7 @@
         {
           "path": "src/terrain/soft-tops.js",
           "exists": true,
-          "sha256": "d6d60ee9836fe286ad4566794d07e76da99714368878dafaff3a89ae590b65f3"
+          "sha256": "534a8129855bdfa4577bd1b2405116833ccf4c7def06df3626be20199f23ee95"
         },
         {
           "path": "src/terrain/terrain-collide.js",
@@ -4879,7 +5059,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         }
       ],
       "evidence": []
@@ -4898,6 +5078,22 @@
       "dependencies": [
         "learn/data.js"
       ],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "palette15lab.html",
+      "sha256": "91ea7011e5405cd674f974358aec2b817b9a6257a004de02a578a1743ea18b11",
+      "bytes": 3548,
+      "lines": 89,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
       "inlineScripts": 1,
       "targets": [],
       "evidence": []
@@ -4992,7 +5188,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/arch-floor-budget.js",
@@ -5005,6 +5201,22 @@
           "sha256": "ee981274d9be2580b9ec7fa77b7dc887c24f92488b8e5558a4f3d4b6f6b59949"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "pipeframelab.html",
+      "sha256": "1d5288995eafbc23ba959031aa517e26a339cd8e87877205516021628262c8e3",
+      "bytes": 4400,
+      "lines": 99,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -5085,7 +5297,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/edge-inset.js",
@@ -5115,7 +5327,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         },
         {
           "path": "src/light/surface-bounce.js",
@@ -5154,7 +5366,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/opening-footprint.js",
@@ -5183,7 +5395,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "src/core/infinite.js",
@@ -5230,6 +5442,28 @@
       "evidence": []
     },
     {
+      "source": "r49lab.html",
+      "sha256": "0f27e5b66a19cf5a410b0e25bbafa0f2e65468701eda65654479fa57e1e306ba",
+      "bytes": 11129,
+      "lines": 244,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/butterflyorbit.js",
+        "src/clifftexshade.js",
+        "src/lighthouse.js",
+        "src/meleeblood.js",
+        "src/rooftileband.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "rimlinelab.html",
       "sha256": "e8720cb4af2d074ffad11992f99dce0d6a6d05873e69857f21e055e697bfdd12",
       "bytes": 8978,
@@ -5243,6 +5477,22 @@
       "dependencies": [
         "src/rimline.js"
       ],
+      "inlineScripts": 1,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "shorefoamlab.html",
+      "sha256": "5f3eab5fa7babd4a44a7767083b46384067ac2c3140ce817bccf9bc47206e425",
+      "bytes": 5615,
+      "lines": 114,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
       "inlineScripts": 1,
       "targets": [],
       "evidence": []
@@ -5287,12 +5537,12 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         },
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": []
@@ -5316,7 +5566,7 @@
         {
           "path": "slots.html",
           "exists": true,
-          "sha256": "525b94675c759de3e44ee0e6f1c10353032ecf37ac8aa4941ece7bef90fa00e1"
+          "sha256": "26317fd4206a0965e4d5ee42dc53a6c7e93919bcd97998ca5d14c27d6f405eec"
         },
         {
           "path": "src/core/wfc.js",
@@ -5374,7 +5624,7 @@
         {
           "path": "src/world/island-snapshot.js",
           "exists": true,
-          "sha256": "5354339de52760401172454227bf97dbc1ff5959147a5221128173e4dc58596f"
+          "sha256": "d23df51ea1fc0143c471ee91904676b38e500689cc2fdd742a44055e40c2fc10"
         }
       ],
       "evidence": []
@@ -5399,12 +5649,12 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/wfc.js",
@@ -5530,7 +5780,7 @@
         {
           "path": "src/ui/ornament.js",
           "exists": true,
-          "sha256": "f91b77f5fac6aea463bd374831b52cb1c756c99622873d6ca592d054ed79ada5"
+          "sha256": "2897600ed2b4e1776502c13bc5b8a41665d84334f6190a40e0f8d0df581ef6ea"
         }
       ],
       "evidence": []
@@ -5612,7 +5862,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         }
       ],
       "evidence": [
@@ -5643,7 +5893,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/arch-profile.js",
@@ -5678,17 +5928,17 @@
         {
           "path": "ballistics.html",
           "exists": true,
-          "sha256": "b6aa3b022a41252be964e3b58eab6e16ddd8f15b1bfb5b2db1c0f49445c338bf"
+          "sha256": "9b0f79a2d05ed62e802eff8a48832bd40f5cd41b9047a48e34e0af219001b30a"
         },
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/ballistic-table.js",
           "exists": true,
-          "sha256": "12362d2accccb3081ba1cf95584126a080173202ba0da31b5a8f279eadbe2397"
+          "sha256": "dd6794810bb1f326c6ee106dbd175269a88585024a4e7b7d6400dd6935853b31"
         }
       ],
       "evidence": [
@@ -5784,7 +6034,7 @@
         {
           "path": "src/life/birds.js",
           "exists": true,
-          "sha256": "0f2cd63f63139446a0ee14109053ad366affc5f742c1d20fb60c67d3877b24a2"
+          "sha256": "ccc7837fedbcab3af4c4a7238e9e134a9167ed862677af8de439779252d27ab6"
         }
       ],
       "evidence": []
@@ -5818,7 +6068,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": [
@@ -5867,6 +6117,24 @@
       ]
     },
     {
+      "source": "src/blooddecal.js",
+      "sha256": "cff3dd6b222356177c0080a50b3c9cb842bc53e9d55b6024f78b9e64e6aaa9b8",
+      "bytes": 3343,
+      "lines": 67,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/meleeblood.js"
+      ],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/bloodfield.js",
       "sha256": "cb63f2a0990b521930bc76ddba30dea72cbdbe8f1e9776b869d728b95078c7e4",
       "bytes": 8406,
@@ -5903,7 +6171,7 @@
         {
           "path": "campaign.html",
           "exists": true,
-          "sha256": "b9934a840906ff85a33e1b35049e60ee2b20e0099b3b71b041046f3744138c50"
+          "sha256": "7e56069a9db0bc89815754bd8f1322d814a5181a1918db7027eb6e49fa3949f8"
         },
         {
           "path": "src/campaign/frontier-overlay.js",
@@ -6006,6 +6274,40 @@
       "evidence": []
     },
     {
+      "source": "src/butterflyflock.js",
+      "sha256": "78c59ff49317f83b8c0f1cd3681ff937f611e61aa75f0ae62ef36404c9c94dfe",
+      "bytes": 9893,
+      "lines": 230,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/butterflyorbit.js"
+      ],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "src/butterflyorbit.js",
+      "sha256": "d10324374cf39308bd6de433df81c79067c70376ec607cf6f09c9d4ea4f7e64e",
+      "bytes": 9066,
+      "lines": 181,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/campaignmap.js",
       "sha256": "f93a786927fa7abd11c71fcddb6945d1d3c89dd84cffa0e736e8d980458b0fa1",
       "bytes": 13860,
@@ -6026,12 +6328,12 @@
         {
           "path": "campaign.html",
           "exists": true,
-          "sha256": "b9934a840906ff85a33e1b35049e60ee2b20e0099b3b71b041046f3744138c50"
+          "sha256": "7e56069a9db0bc89815754bd8f1322d814a5181a1918db7027eb6e49fa3949f8"
         },
         {
           "path": "src/campaign/campaign.js",
           "exists": true,
-          "sha256": "e5417aae0f9ead404263eea24116f4581d8638ea9c35bcc175611cf95c810076"
+          "sha256": "f3045fb0891d29a434b9b86476a30b0b75f1b22755844606712f82cd7454492b"
         },
         {
           "path": "src/core/campaign-graph.js",
@@ -6104,7 +6406,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/layerednav.js",
@@ -6146,7 +6448,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -6161,6 +6463,54 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/churchporch.js",
+      "sha256": "c9b2b32dc4500089b05340f57d7e631fc56f44aaa77f95560dc1e7de7289b9ea",
+      "bytes": 15163,
+      "lines": 341,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "src/cliffrock.js",
+      "sha256": "9fe0d67c56892c5751a5c991950ffd4300ff083d6c2272a2c8e2fa2c5344d66a",
+      "bytes": 7737,
+      "lines": 175,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "src/clifftexshade.js",
+      "sha256": "d3bc6618ec440a65b5e49cdcc2d86cbf5da191c32678f14d304a0bf51c0e38c8",
+      "bytes": 8951,
+      "lines": 205,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/clouddeck.js",
@@ -6295,7 +6645,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/melee-sweep.js",
@@ -6474,7 +6824,7 @@
         {
           "path": "src/world/townDemo.js",
           "exists": true,
-          "sha256": "bff7742dc1b58a0304194e75caae977483f5182bd36d072230d2946987bcf91a"
+          "sha256": "3c983a75b4a59769ae7373776ad082a574fb70ebd6e9c06f96a9a1ff9cbad74f"
         }
       ],
       "evidence": []
@@ -6509,7 +6859,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         },
         {
           "path": "terrain-r55.html",
@@ -6574,7 +6924,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/sprite-ambiguity.js",
@@ -6723,7 +7073,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/edge-inset.js",
@@ -6738,7 +7088,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": [
@@ -6784,6 +7134,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/fieldstripes.js",
+      "sha256": "cd59e1c32aa09a2927f05fa09ec30bc7eb462c7330d811391189b1f21485a9df",
+      "bytes": 10909,
+      "lines": 257,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/floatprobe.js",
@@ -6847,12 +7213,12 @@
         {
           "path": "src/life/atmosphere.js",
           "exists": true,
-          "sha256": "d451bb8e92f99298ba8941d793fb8996a9fdfa55d787f6209cea96fc9154d0ff"
+          "sha256": "b3ae74bb63627d49df422dca011016f6b1b301ffc0d026bf6b32462ba761969c"
         },
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -6882,7 +7248,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/navmesh-flow.js",
@@ -6922,7 +7288,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": [
@@ -6992,7 +7358,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/build/multicell.js",
@@ -7002,7 +7368,7 @@
         {
           "path": "src/world/scenes.js",
           "exists": true,
-          "sha256": "d55c4dd400f232e500ccf8ab64dbd8b137a186ce68256bbae6fc1ec948e12508"
+          "sha256": "d48105f9b62211ca7072dfa8da067e891d0b2429dc3c6bc823e604e1fbed5504"
         }
       ],
       "evidence": [
@@ -7045,7 +7411,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "evidence": [
@@ -7109,7 +7475,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         }
       ],
       "evidence": []
@@ -7170,7 +7536,7 @@
         {
           "path": "gridpatch.html",
           "exists": true,
-          "sha256": "6b01b1d3120b3d0be7ff01fc18e6a1d3d8a9941282482faa43896958d06dfd44"
+          "sha256": "918a975bc7456a6af2cdbb148028120d5103fc9f0531ddd1b237c4b4baddc793"
         },
         {
           "path": "src/core/radial-patch.js",
@@ -7222,6 +7588,22 @@
       ]
     },
     {
+      "source": "src/groundpatches.js",
+      "sha256": "e9d4f8cacc0382dc5a231e53729874fcae48187212ee8f7590b695b8cb14f6a1",
+      "bytes": 7245,
+      "lines": 204,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/grouping.js",
       "sha256": "6b056bb6d53d5f4db8317023205135f73cd2a63f2df3a0a88f87ef416f71a190",
       "bytes": 8289,
@@ -7241,12 +7623,12 @@
         {
           "path": "campaign.html",
           "exists": true,
-          "sha256": "b9934a840906ff85a33e1b35049e60ee2b20e0099b3b71b041046f3744138c50"
+          "sha256": "7e56069a9db0bc89815754bd8f1322d814a5181a1918db7027eb6e49fa3949f8"
         },
         {
           "path": "src/campaign/campaign.js",
           "exists": true,
-          "sha256": "e5417aae0f9ead404263eea24116f4581d8638ea9c35bcc175611cf95c810076"
+          "sha256": "f3045fb0891d29a434b9b86476a30b0b75f1b22755844606712f82cd7454492b"
         },
         {
           "path": "src/core/campaign-graph.js",
@@ -7288,7 +7670,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/halfedge.js",
@@ -7328,7 +7710,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/hip-roof.js",
@@ -7348,6 +7730,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/hitfx.js",
+      "sha256": "220806597d1473587e19a544a9a286a5a5f2f9dfa39f1fee5dd33eccc2ac98b8",
+      "bytes": 11570,
+      "lines": 228,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/holenav.js",
@@ -7374,7 +7772,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -7465,7 +7863,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/badnorth/info-graph.js",
@@ -7551,6 +7949,22 @@
       "evidence": []
     },
     {
+      "source": "src/langswitch.js",
+      "sha256": "85d8cc05a4091a9990cb74020b5ec4fc1b1c1220533172e96c5ebcf760b9dd8b",
+      "bytes": 5093,
+      "lines": 104,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/learnpanel.js",
       "sha256": "7e095e2588678a94c8dda2a1a5617062019902addfd94932c7cb04213fb3e7ac",
       "bytes": 19625,
@@ -7612,6 +8026,22 @@
       "sha256": "55470e6d94ad616678f858e99521c93579c311b33c83a0e6d592ea716d2e5c44",
       "bytes": 19278,
       "lines": 406,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "src/lighthouse.js",
+      "sha256": "4d7a254b1cfa8b93fc529d79dfdbb0cb6905415ff1472e10542912e9e8722cd1",
+      "bytes": 8279,
+      "lines": 234,
       "kind": "页面/内联代码",
       "state": "待页面核验",
       "verifiedDelivery": false,
@@ -7693,7 +8123,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": []
@@ -7717,7 +8147,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/halfedge.js",
@@ -7748,7 +8178,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         }
       ],
       "evidence": []
@@ -7817,7 +8247,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "src/core/contour.js",
@@ -7869,6 +8299,22 @@
       ]
     },
     {
+      "source": "src/meleeblood.js",
+      "sha256": "cf01dd6bfd16aef8c46d0daac866cd1d62a08c59a2570e6b0de18fe42ab6f0d9",
+      "bytes": 6984,
+      "lines": 171,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/mesh.js",
       "sha256": "cc89d56db5e4bb7680cf77a6748b116bf97f48092140635f41d8c77bd8e6e089",
       "bytes": 28312,
@@ -7894,7 +8340,7 @@
         {
           "path": "src/core/meshwriter.js",
           "exists": true,
-          "sha256": "ce730bb510f0791ae7298ffec7ffffca4d086a42f26cb3aa6ff590c0daac6ea7"
+          "sha256": "a87d58c424ade111adae347b87c4a6bdf6a15b2fc7576851116b02c7355439af"
         },
         {
           "path": "src/tools/mesh-audit.js",
@@ -7904,7 +8350,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": [
@@ -8045,7 +8491,7 @@
         {
           "path": "src/ui/ornament.js",
           "exists": true,
-          "sha256": "f91b77f5fac6aea463bd374831b52cb1c756c99622873d6ca592d054ed79ada5"
+          "sha256": "2897600ed2b4e1776502c13bc5b8a41665d84334f6190a40e0f8d0df581ef6ea"
         }
       ],
       "evidence": [
@@ -8075,7 +8521,7 @@
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         },
         {
           "path": "src/core/wfc.js",
@@ -8146,6 +8592,28 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/multitile.js",
+      "sha256": "f86971b7fb555e193db69b244d7dfc77b0f0235aa1cf27242bce788d955eb088",
+      "bytes": 8693,
+      "lines": 231,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [
+        {
+          "path": "multitile.html",
+          "exists": true,
+          "sha256": "944f393fdcd1f70b50321bb4862ce326d3be8c4da2b074a7262fd271a6eeffba"
+        }
+      ],
+      "evidence": []
     },
     {
       "source": "src/navgraph.js",
@@ -8229,7 +8697,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/path-samples.js",
@@ -8239,7 +8707,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         }
       ],
       "evidence": [
@@ -8249,6 +8717,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/objexport.js",
+      "sha256": "b090c548dd6dd358451a980b4301af87a2235273048fbfeda0e7f25b367c1512",
+      "bytes": 9775,
+      "lines": 240,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/occmask.js",
@@ -8302,7 +8786,7 @@
         {
           "path": "src/terrain/soft-tops.js",
           "exists": true,
-          "sha256": "d6d60ee9836fe286ad4566794d07e76da99714368878dafaff3a89ae590b65f3"
+          "sha256": "534a8129855bdfa4577bd1b2405116833ccf4c7def06df3626be20199f23ee95"
         },
         {
           "path": "src/terrain/terrain-collide.js",
@@ -8312,7 +8796,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         }
       ],
       "evidence": [
@@ -8402,7 +8886,7 @@
         {
           "path": "src/core/palette.js",
           "exists": true,
-          "sha256": "071d45dd79b426d63a611c93fa3576ec3e92f1db2a360dd2108ca59ad02fb9e4"
+          "sha256": "dd47857c82c2669bd17d49fcaf260e23156cb03082020f4648ed39bf3152b6de"
         },
         {
           "path": "src/core/qa-replay.js",
@@ -8412,7 +8896,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "wall-palette.html",
@@ -8427,6 +8911,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/palette15.js",
+      "sha256": "98273fca4766af9737ed3c5b9556372825a94e87692623d85378364964b3dc84",
+      "bytes": 6038,
+      "lines": 130,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/paletteauthor.js",
@@ -8589,7 +9089,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/arch-floor-budget.js",
@@ -8609,6 +9109,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/pipeframe.js",
+      "sha256": "778f13abcc7417e0573a319c3abbbc7d8ebe34073cfe5da4b60ba63548394c5a",
+      "bytes": 8768,
+      "lines": 220,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/piperepair.js",
@@ -8651,6 +9167,24 @@
       "evidence": []
     },
     {
+      "source": "src/plazapatch.js",
+      "sha256": "2f276011df9e626337d7140c5eb2116e058cbd01cf02b7285e4f538ab5b4d1c1",
+      "bytes": 4571,
+      "lines": 100,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/groundpatches.js"
+      ],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/portrait.js",
       "sha256": "3d14eb907d895d2eda788a2f36d7c8236e72da00d1e21da9fce77e74538e81fe",
       "bytes": 16527,
@@ -8687,6 +9221,22 @@
       ]
     },
     {
+      "source": "src/portraitcard.js",
+      "sha256": "914e391475a7dab48f3ee71e05e135652472bfb92f592ff99b99b2d0bde08288",
+      "bytes": 18111,
+      "lines": 436,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/propanim.js",
       "sha256": "170dc9a77618340a3abc4718d97451a8e77b5231311738ed782826686f2d507b",
       "bytes": 8130,
@@ -8710,7 +9260,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "src/world/prop-anim-layer.js",
@@ -8745,7 +9295,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/opening-footprint.js",
@@ -8782,12 +9332,12 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         }
       ],
       "evidence": [
@@ -8817,7 +9367,7 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "src/core/infinite.js",
@@ -8977,7 +9527,7 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": []
@@ -9026,6 +9576,40 @@
       "evidence": []
     },
     {
+      "source": "src/roofband3d.js",
+      "sha256": "9fbcfdd10d1074556d47b1673c76109153970f12bcdf3aa1ffd1feac26cce3ad",
+      "bytes": 12237,
+      "lines": 279,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/rooftileband.js"
+      ],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
+      "source": "src/rooftileband.js",
+      "sha256": "d3f9b3633ed01f355ad3ec45b98e1635bf169969f75fc9c70938667cbb91c359",
+      "bytes": 6192,
+      "lines": 146,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/save.js",
       "sha256": "571988e321d12d7fbfa6f97375b6095262ed76b3baab9e94407cae1cee1f7722",
       "bytes": 3904,
@@ -9049,7 +9633,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "src/world/save.js",
@@ -9089,7 +9673,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "src/world/save.js",
@@ -9107,9 +9691,9 @@
     },
     {
       "source": "src/scene.js",
-      "sha256": "28d62166230f76f4f9121299f9f4c7aaa293ce5968a5b4deaf98c8eb97872eab",
-      "bytes": 31072,
-      "lines": 727,
+      "sha256": "d61d4a6af71914721ffd3030644955fa4b1d6e3fa6dfdfd2f898b4bbc5e80846",
+      "bytes": 32007,
+      "lines": 740,
       "kind": "核心模块",
       "state": "待运行验收",
       "verifiedDelivery": false,
@@ -9134,6 +9718,7 @@
       ],
       "dependencies": [
         "src/birds.js",
+        "src/butterflyflock.js",
         "src/halfedge.js",
         "src/shore.js",
         "src/town.js",
@@ -9145,16 +9730,16 @@
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": []
     },
     {
       "source": "src/shore.js",
-      "sha256": "f231a8fe14381377f603d2be4756fa77eaf4f236f7e0c497588089ad922863d3",
-      "bytes": 15180,
-      "lines": 379,
+      "sha256": "02d06af0a0de9a6014b07ddcf263cbefb731bafc6fe2438339a0a5698e1f45d2",
+      "bytes": 16588,
+      "lines": 396,
       "kind": "核心模块",
       "state": "已迁移待完整核验",
       "verifiedDelivery": false,
@@ -9203,6 +9788,22 @@
       ]
     },
     {
+      "source": "src/shorefoam.js",
+      "sha256": "e8d19d0536aeeee97e36458f3b2219ea3d3509a368c163ed79b5069c6b176b0b",
+      "bytes": 9019,
+      "lines": 230,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/shrubcard.js",
       "sha256": "69a69810e2554765da4039314da851cc227471ea7eac1bbbfd45f4d4b0c5b1b1",
       "bytes": 5358,
@@ -9221,12 +9822,12 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         },
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -9272,7 +9873,7 @@
         {
           "path": "slots.html",
           "exists": true,
-          "sha256": "525b94675c759de3e44ee0e6f1c10353032ecf37ac8aa4941ece7bef90fa00e1"
+          "sha256": "26317fd4206a0965e4d5ee42dc53a6c7e93919bcd97998ca5d14c27d6f405eec"
         },
         {
           "path": "src/core/wfc.js",
@@ -9313,7 +9914,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -9385,7 +9986,7 @@
         {
           "path": "src/world/island-snapshot.js",
           "exists": true,
-          "sha256": "5354339de52760401172454227bf97dbc1ff5959147a5221128173e4dc58596f"
+          "sha256": "d23df51ea1fc0143c471ee91904676b38e500689cc2fdd742a44055e40c2fc10"
         }
       ],
       "evidence": [
@@ -9576,7 +10177,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         },
         {
           "path": "src/world/save.js",
@@ -9686,7 +10287,7 @@
         {
           "path": "src/ui/ornament.js",
           "exists": true,
-          "sha256": "f91b77f5fac6aea463bd374831b52cb1c756c99622873d6ca592d054ed79ada5"
+          "sha256": "2897600ed2b4e1776502c13bc5b8a41665d84334f6190a40e0f8d0df581ef6ea"
         }
       ],
       "evidence": [
@@ -9763,7 +10364,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/surface-decoration.js",
@@ -9835,12 +10436,12 @@
         {
           "path": "src/core/terrace-profile.js",
           "exists": true,
-          "sha256": "202564c742d8c24827aba824ad57004f2ffaa909b91bcff5f3d69f78bd3b88cd"
+          "sha256": "56397f5efc00dabfcf068b36c260d3a93168783a264e373b0d86b0f479e1e69e"
         },
         {
           "path": "src/terrain/soft-tops.js",
           "exists": true,
-          "sha256": "d6d60ee9836fe286ad4566794d07e76da99714368878dafaff3a89ae590b65f3"
+          "sha256": "534a8129855bdfa4577bd1b2405116833ccf4c7def06df3626be20199f23ee95"
         }
       ],
       "evidence": [
@@ -9876,7 +10477,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         }
       ],
       "evidence": [
@@ -9886,6 +10487,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/terracewall.js",
+      "sha256": "32e1f58367c1ca1745137575c457fbc047a1a74c2f55c4064b67c75ed7ebca7d",
+      "bytes": 10255,
+      "lines": 224,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/terrainmesh.js",
@@ -9909,7 +10526,7 @@
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         }
       ],
       "evidence": []
@@ -9955,7 +10572,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         },
         {
           "path": "textures.html",
@@ -10026,7 +10643,7 @@
         {
           "path": "prefab.html",
           "exists": true,
-          "sha256": "3c33d13c2dee2fbee30b027e370b793b1a1bd8941feda669f1d8ae6ce1e77718"
+          "sha256": "a00aed2774d8ee78bdfb65cf006f7d31d089d8e5433ba6fb312f9985f513a258"
         },
         {
           "path": "src/core/module-patch.js",
@@ -10162,12 +10779,12 @@
         {
           "path": "grids.html",
           "exists": true,
-          "sha256": "8c6d356118db564e1ca2297d48409cf5573fd71369ce8359e3a9e32c368d6855"
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
         },
         {
           "path": "src/core/grid.js",
           "exists": true,
-          "sha256": "b4141368100f444adddf34b0d0cd600b250bbfe9bb262ddab785a8f0008f48ef"
+          "sha256": "c45e4ab861db082c712e21dfc3abdd3735a826840850eec9fc716049a9ebaa87"
         }
       ],
       "evidence": [
@@ -10177,6 +10794,22 @@
           "exists": true
         }
       ]
+    },
+    {
+      "source": "src/towercrown.js",
+      "sha256": "39197e3e67084fb9a607d948d285913260ac47507dea3eb1ead15eda277b15a7",
+      "bytes": 7982,
+      "lines": 180,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
     },
     {
       "source": "src/town.js",
@@ -10204,9 +10837,9 @@
     },
     {
       "source": "src/townmesh.js",
-      "sha256": "047d0d0b7618a0d2ebd33059b2a32ba4962b6b01733c5e0a8cd5d8759cfae01d",
-      "bytes": 40479,
-      "lines": 873,
+      "sha256": "b29fd22df1f673852a2c4ed2153c3ec8de285331812e8c360719f170b0f27ab7",
+      "bytes": 42298,
+      "lines": 900,
       "kind": "核心模块",
       "state": "已迁移待完整核验",
       "verifiedDelivery": false,
@@ -10231,6 +10864,8 @@
       "dependencies": [
         "src/lighting.js",
         "src/lightingcache.js",
+        "src/plazapatch.js",
+        "src/roofband3d.js",
         "src/town.js"
       ],
       "inlineScripts": 0,
@@ -10243,7 +10878,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "1f318b6839748c5cf59b15422d0acfd1f14cc56c3d0764909673db6cf6306367"
         },
         {
           "path": "src/core/courtyards.js",
@@ -10253,7 +10888,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": [
@@ -10283,7 +10918,7 @@
         {
           "path": "src/world/app.js",
           "exists": true,
-          "sha256": "073f4749ff2ead9de9fd5ed96d8320d4e63041535dacee90c09ceb0f467c54ba"
+          "sha256": "7e5a760406fb1ee72fce7a0631e9578859b97eec6f6fa5e2de32201bb88fe722"
         }
       ],
       "evidence": []
@@ -10309,7 +10944,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/layerednav.js",
@@ -10443,7 +11078,7 @@
         {
           "path": "src/terrain/generate.js",
           "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
+          "sha256": "bdc63f3a111a458a3540dbea794946cdaa9bb7e922868b1c4039aa840c599e21"
         }
       ],
       "evidence": []
@@ -10528,6 +11163,22 @@
       ]
     },
     {
+      "source": "src/undostack.js",
+      "sha256": "029b4316362c66327e6469d52688ac8663fd6b784f697875304545c962194098",
+      "bytes": 8263,
+      "lines": 226,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "src/unitbatch.js",
       "sha256": "d7ae09bc5d53d334c0837989571e55d232086ec9961bc56dc450002af1cedc07",
       "bytes": 10710,
@@ -10546,7 +11197,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/badnorth/unit-batch-lod.js",
@@ -10582,7 +11233,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/unit-ground-height.js",
@@ -10592,7 +11243,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         }
       ],
       "evidence": [
@@ -10669,7 +11320,7 @@
         {
           "path": "src/world/worldmesh.js",
           "exists": true,
-          "sha256": "7167634390d78ed7fffe5734aa99e0e829364eabea76b7f8bd9c4182acf0e822"
+          "sha256": "30d9c6ffd7b46f3ebb2f037b33b9c7ec878d334fedfc0b41b001488485a458df"
         }
       ],
       "evidence": [
@@ -10708,7 +11359,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -10739,7 +11390,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -10784,7 +11435,7 @@
         {
           "path": "src/life/boats.js",
           "exists": true,
-          "sha256": "4115e3538ebfb2c06722db9df9affb7a2e0d8c489261ef3b4159aba93a30a0c3"
+          "sha256": "3425875e487a836101843e64920df2313dfe7edbb3af999d24d7248e03b7095e"
         }
       ],
       "evidence": [
@@ -10814,7 +11465,7 @@
         {
           "path": "src/terrain/walk-reach.js",
           "exists": true,
-          "sha256": "838f426207d7776ce341e353a74ad15dc5a18bfa4b4990974b951ac5f05a7e32"
+          "sha256": "b47d5c0300ead149be5ce1467a63612463627d6eb08e687d1dac411a81a4cdee"
         }
       ],
       "evidence": [
@@ -10861,12 +11512,12 @@
         {
           "path": "src/life/atmosphere.js",
           "exists": true,
-          "sha256": "d451bb8e92f99298ba8941d793fb8996a9fdfa55d787f6209cea96fc9154d0ff"
+          "sha256": "b3ae74bb63627d49df422dca011016f6b1b301ffc0d026bf6b32462ba761969c"
         },
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "68b9a7c1f27531a507e4e51c9335017295288fa17d91ca51d0e9b932754c2c18"
         }
       ],
       "evidence": [
@@ -10897,22 +11548,22 @@
         {
           "path": "sediment.html",
           "exists": true,
-          "sha256": "9acc9f4a0547bd0474702126e9c476e4ddba164e686e299b5f0bfd92045469a9"
+          "sha256": "c6e1862833eec9f671e578e7a4fc6be0475207c9f0ab414928624e48782049e9"
         },
         {
           "path": "src/core/sediment.js",
           "exists": true,
-          "sha256": "7944e8930cc43426e0332e1a2a6d80b6c0dc9ad1cdd57dec59e15ed90ff5f108"
+          "sha256": "0618a2b5c760c7712aad047557b411c6bceaac85a435fbb3d9b14ec5b8b82464"
         },
         {
           "path": "src/terrain/terrainmesh.js",
           "exists": true,
-          "sha256": "84449de475fc9965c39663bcb1d8982d1ffbb0363ef1838b172530fd559d1525"
+          "sha256": "60e425b6c0ea93b7fe81442e32a9583b13c10fa9638926d22a18255322486dcc"
         },
         {
           "path": "src/world/view.js",
           "exists": true,
-          "sha256": "0fb4fa72cea2361301133f28546e79f0ae57e2762d3a194b98f737bb668febfc"
+          "sha256": "1e8bc9c27ff89ecd04bdddf57a3ccf3822daea1b68a483644c27b5dd9831682a"
         }
       ],
       "evidence": [
@@ -10984,12 +11635,12 @@
         {
           "path": "src/core/terrace-profile.js",
           "exists": true,
-          "sha256": "202564c742d8c24827aba824ad57004f2ffaa909b91bcff5f3d69f78bd3b88cd"
+          "sha256": "56397f5efc00dabfcf068b36c260d3a93168783a264e373b0d86b0f479e1e69e"
         },
         {
           "path": "src/terrain/soft-tops.js",
           "exists": true,
-          "sha256": "d6d60ee9836fe286ad4566794d07e76da99714368878dafaff3a89ae590b65f3"
+          "sha256": "534a8129855bdfa4577bd1b2405116833ccf4c7def06df3626be20199f23ee95"
         }
       ],
       "evidence": []
@@ -11018,9 +11669,27 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "terracewalllab.html",
+      "sha256": "9e71172555899bdee1defc65d203082f40158febe6ce8a4da1e4a44b64043dde",
+      "bytes": 7279,
+      "lines": 135,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/terracewall.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -11096,6 +11765,22 @@
       "evidence": []
     },
     {
+      "source": "tools/abfresh.mjs",
+      "sha256": "dc8800cda3a6ba0fdf57432eea51aee30931cd1dfcee0c5373e51ba6dd8b85c7",
+      "bytes": 3303,
+      "lines": 74,
+      "kind": "开发工具",
+      "state": "待工具/数据核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "仅列候选职责替代；原脚本的本机路径/端口/输出契约尚未逐项验证。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "tools/add.mjs",
       "sha256": "bb330880be1cea48aae14841700d6b1f16fc0d2c467cd20f9a238c270b06d686",
       "bytes": 2125,
@@ -11163,6 +11848,22 @@
           "sha256": "25767db7a8cc3c856741229a3410ed00563cd20d06f59216a187a61a6d5f451f"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "tools/foamline.mjs",
+      "sha256": "4ddd476d9c35a9009fd3ff9424910bda66ae6d21be8fc0656524a729254f723f",
+      "bytes": 6214,
+      "lines": 124,
+      "kind": "开发工具",
+      "state": "待工具/数据核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "仅列候选职责替代；原脚本的本机路径/端口/输出契约尚未逐项验证。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
       "evidence": []
     },
     {
@@ -11296,6 +11997,22 @@
       "evidence": []
     },
     {
+      "source": "tools/scanline.mjs",
+      "sha256": "f1ca997ee1a89ed1d6700305480289d9757008d81dd6e37a90200178575d280f",
+      "bytes": 2912,
+      "lines": 58,
+      "kind": "开发工具",
+      "state": "待工具/数据核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "仅列候选职责替代；原脚本的本机路径/端口/输出契约尚未逐项验证。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "tools/shot.mjs",
       "sha256": "6663f21d69a07f28f89ee70ae7bd839caade2b16891d27d4d9f5203c8a280f62",
       "bytes": 1587,
@@ -11318,6 +12035,22 @@
       "evidence": []
     },
     {
+      "source": "tools/shotfresh.mjs",
+      "sha256": "99db1ed84b0d2fea951658baa1f77547001ce1139dccaf2d839c515e9976add0",
+      "bytes": 1808,
+      "lines": 44,
+      "kind": "开发工具",
+      "state": "待工具/数据核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "仅列候选职责替代；原脚本的本机路径/端口/输出契约尚未逐项验证。",
+      "clips": [],
+      "dependencies": [],
+      "inlineScripts": 0,
+      "targets": [],
+      "evidence": []
+    },
+    {
       "source": "tools/video-frames.mjs",
       "sha256": "2da086d963f50e30bdd5830f788356d2f9bd3fa72265973247a09390b9db8574",
       "bytes": 2879,
@@ -11337,6 +12070,24 @@
           "sha256": "25767db7a8cc3c856741229a3410ed00563cd20d06f59216a187a61a6d5f451f"
         }
       ],
+      "evidence": []
+    },
+    {
+      "source": "towercrownlab.html",
+      "sha256": "312e6db106e888b04386bc800a503523172528ddfa9d27babc810fb8eda2e920",
+      "bytes": 9556,
+      "lines": 183,
+      "kind": "页面/内联代码",
+      "state": "待页面核验",
+      "verifiedDelivery": false,
+      "scope": "",
+      "gap": "静态候选关联，尚未证明页面内联控制器/交互行为已迁移；不能用依赖模块完成替代页面完成。",
+      "clips": [],
+      "dependencies": [
+        "src/towercrown.js"
+      ],
+      "inlineScripts": 1,
+      "targets": [],
       "evidence": []
     },
     {
@@ -11450,7 +12201,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "e72029bdfe28a44879c9cd064c5f3084993b080a66b73a51130d2c227b357756"
+          "sha256": "45153c11e6ec37e0f61a2b2638b35a489c8019c4c5e62f9a9bf25b5c16bfeba6"
         },
         {
           "path": "src/core/unit-ground-height.js",
@@ -11460,7 +12211,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "d1f225eb6cb7fd43d7de66803b63573b5e5123001d5d3d553202a7bdd78a69d4"
+          "sha256": "d640f5370d37280fff724fb3700166638c24d5775694b00e3394a10a6418de38"
         }
       ],
       "evidence": []
@@ -11529,7 +12280,7 @@
         {
           "path": "src/life/boats.js",
           "exists": true,
-          "sha256": "4115e3538ebfb2c06722db9df9affb7a2e0d8c489261ef3b4159aba93a30a0c3"
+          "sha256": "3425875e487a836101843e64920df2313dfe7edbb3af999d24d7248e03b7095e"
         }
       ],
       "evidence": []
@@ -11553,7 +12304,7 @@
         {
           "path": "src/terrain/walk-reach.js",
           "exists": true,
-          "sha256": "838f426207d7776ce341e353a74ad15dc5a18bfa4b4990974b951ac5f05a7e32"
+          "sha256": "b47d5c0300ead149be5ce1467a63612463627d6eb08e687d1dac411a81a4cdee"
         }
       ],
       "evidence": []

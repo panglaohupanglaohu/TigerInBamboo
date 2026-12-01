@@ -36,7 +36,7 @@ test('同一场景的判定：网格一致、陆地 / 建筑 / 轨道格数各�
 
 test('游戏接线：main.js 启动时调自动部署；采用写 v2；有「回到原山形」；不碰存档与湖区', () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), mc = fs.readFileSync(new URL('../src/world/rea/mountainCandidate.js', import.meta.url), 'utf8');
-  assert.match(main, /mountainCandidate\.js\?v=[\w.-]+'\)\.then\(m=>m\.autoDeployAdoptedMountain\(/);
+  assert.match(main, /mountainCandidate\.js\?v=[\w.-]+'\)\.then\(m=>\{?(?:globalThis\.__tmMountainEdit=m\.editMountainTerrain;)?m\.autoDeployAdoptedMountain\(/);
   assert.match(mc, /export function autoDeployAdoptedMountain\(/); assert.match(mc, /export function unadoptMountain\(/); assert.match(mc, /export function adoptedState\(/);
   assert.match(mc, /rec = adoptRecord\(plan,/, '采用时写 v2 记录');
   const auto = mc.slice(mc.indexOf('export function autoDeployAdoptedMountain'), mc.indexOf('export function paletteMountain'));
