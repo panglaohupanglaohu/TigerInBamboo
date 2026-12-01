@@ -74,7 +74,9 @@ for (const kind of ['quad', 'mixed']) {
     assert.equal(st.flatCells, st.flatTerraces.reduce((s, r) => s + r.cells, 0));
     assert.equal(st.flatRimSegments, st.flatTerraces.reduce((s, r) => s + r.rimSegments, 0));
     assert.ok(Math.abs(st.flatDeckArea - st.flatTerraces.reduce((s, r) => s + r.deckArea, 0)) < 1e-9);
-    assert.ok(flat.verts > off.verts, `${kind}/${scene}: 平台档多了护墙/腰线几何（${off.verts} → ${flat.verts}）`);
+    // 第 61 批起坡顶默认带瓦带切片（三角更多），护墙/腰线增量与「无瓦带坡顶」比
+    const plain = perCell(w, { roofBands: false });
+    assert.ok(flat.verts > plain.verts, `${kind}/${scene}: 平台档多了护墙/腰线几何（${plain.verts} → ${flat.verts}）`);
     assert.equal(off.r.roofStats.flatChimneys, undefined);
 
     // ②③ 逐区核对

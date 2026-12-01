@@ -600,6 +600,8 @@ if (params.get('multitile')) import('../build/multitile-world.js').then((m) => {
 // r201 · 807256278154301441 平顶平台档（多层砖塔每层顶面 = 平台 + 临空矮护墙 + 檐下白腰线 + 坐地烟囱）：
 // 片内没有一处坡顶/山墙，默认关（默认档几何与本档逐字节无关），?flatroof=1 打开
 if (params.get('flatroof') && params.get('flatroof') !== '0') { world.flatRoofs = true; world.touch(); view.worldMesh?.invalidate?.(); }
+// 第 61 批 · 1210969316071477248 屋顶瓦带（build/roof-band.js，REACode rooftileband + roofband3d）：默认开，?roofband=0 关（A/B 对照）
+if (params.get('roofband') === '0') { world.roofBands = false; world.touch(); view.worldMesh?.invalidate?.(); }
 if (params.get('crabs')) import('../life/crab-swarm.js').then((m) => { window.rea.crabs = m.attachCrabSwarm(view, world); });
 // 1246074663546916873 道具出现/消失弹簧动画（world/prop-anim-layer.js）：默认关，?propanim=1 打开
 if (params.get('propanim')) import('./prop-anim-layer.js').then((m) => { window.rea.propAnim = m.attachPropAnim(view, world); });

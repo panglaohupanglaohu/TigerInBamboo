@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T18:00:00+08:00",
+  "updatedAt": "2026-12-02T12:00:00+08:00",
   "scope": "原版 src + engine 的全部 JS；vendor、页面内联脚本与工具另列后续范围。",
   "modules": [
     {
@@ -6323,10 +6323,64 @@
       "tests": [
         "tests/palette-author.mjs"
       ]
+    },
+    {
+      "source": "src/rooftileband.js",
+      "targets": [
+        "src/build/roof-band.js",
+        "src/build/buildings.js",
+        "index.html"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）屋顶瓦带（横向分带 + 瓦缝墨线 + 抽象平色中点）常量与 2D paintSlope 逐字迁入 build/roof-band.js；主管线 buildRoofs 默认开（world.roofBands=false / reaPaint.roofBand=false / ?roofband=0 关）。测试 tests/r61-roof-band.mjs：关档同几何、开档投影面积守恒、墨线面积 9.4–9.6%（理论 0.12/5×4=9.6%）、脊亮檐暗；index.html 截图开/关差 15.2% 像素，与原作 screenshot-r50-roofband.png 同形。",
+      "clips": [
+        "1210969316071477248",
+        "1215644531221311488"
+      ],
+      "sourceExports": [
+        "ROOF",
+        "flatMid",
+        "paintSlope",
+        "roofStats",
+        "pixelDiff",
+        "rgb"
+      ],
+      "idReferences": [
+        "index.html"
+      ],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
+    },
+    {
+      "source": "src/roofband3d.js",
+      "targets": [
+        "src/build/roof-band.js",
+        "src/build/buildings.js"
+      ],
+      "status": "已迁移/增强（本轮验证）",
+      "gap": "（第 61 批，node 测试 + 浏览器冒烟）emitBandedTri 沿坡向 t=离檐距离/cap 把屋顶三角切成 5 带 + 4 层 ×0.55 墨线窄板（Sutherland–Hodgman 两次裁剪），轮廓不变；接 R buildRoofs 主坡顶路径（四坡 hipRoofs / skeleton / flatRoofs 路径不切）。建筑网格顶点 +70~82%。",
+      "clips": [
+        "1210969316071477248"
+      ],
+      "sourceExports": [
+        "BAND3D",
+        "heightRange",
+        "bandShade",
+        "emitBandedRoof",
+        "bandProfile",
+        "bandCuts",
+        "emitBandedTri",
+        "midRamp"
+      ],
+      "idReferences": [],
+      "frameReview": false,
+      "evidence": "artifacts/coverage/r61-gaps.md",
+      "similarity": 0.0
     }
   ],
   "counts": {
-    "已迁移/增强（本轮验证）": 203,
+    "已迁移/增强（本轮验证）": 205,
     "部分覆盖": 3
   }
 }

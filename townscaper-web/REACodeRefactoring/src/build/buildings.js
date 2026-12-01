@@ -3,6 +3,7 @@ import {solveWallDecoration,solveFacadeDecoration} from '../core/surface-decorat
 import { archProfile, archVoussoirs, deformedArchError } from '../core/arch-profile.js';
 import { buildingComponents } from '../core/building-components.js';
 import { hipRoof, regionRings, skeletonRoof } from '../core/hip-roof.js';
+import { emitBandedTri } from './roof-band.js';   // 第 61 批：屋顶瓦带（REACode rooftileband + roofband3d），默认开
 import { seatChimney, PITCHES, THATCH } from '../core/house-kit.js';
 import { offsetRing } from '../core/straight-skeleton.js';
 import { openingFootprint, OPENING_FRAME, WINDOW_SILL_SCALE, placeProps } from '../core/opening-footprint.js';
@@ -734,6 +735,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       for (const [a, b] of eaves) best = Math.min(best, segDist(p.x, p.z, a.x, a.z, b.x, b.z));
       const d = eaves.length ? best : 0.3;
       p.y = base + Math.min(d, cap) * slopeR;
+      p.d = d;
       if (p.onEdge) {
         const l = Math.hypot(p.nx, p.nz) || 1;
         p.ox = p.x + (p.nx / l) * overhang;
@@ -751,6 +753,13 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       roofStats.hipAudit.push({ h, cells: region.cells.length, gables, eaveLo: lo, eaveHi: hi, base });
     }
 
+    // 第 61 批瓦带（1210969316071477248 / REACode rooftileband.js + roofband3d.js）：坡面按「离最近檐口距离 / cap」
+    // 的坡向坐标 t（0 檐 → 1 脊）切成 5 条横带，明度 0.86→1.04 连续，带间一层窄板 ×0.55 = 瓦缝墨线。
+    // 关：world.roofBands === false 或 globalThis.reaPaint.roofBand === false（A/B 截图用）→ 原单色三角逐位不变。
+    const banded = world.roofBands !== false && globalThis.reaPaint?.roofBand !== false;
+    const bandStats = (roofStats.bands ??= { cells: 0, tris: 0 });
+    const tOf = (p) => (cap > 1e-6 ? Math.min(1, Math.max(0, (p.d ?? cap) / cap)) : 1);
+    const btri = (a, b, c2, dir, col, s0, s1, s2) => w.tri(a, b, c2, dir, col, s0, s1, s2);
     for (const c of region.cells) {
       w.at?.(c);
       const { cs, ms, ctr } = lat.get(c.id);
@@ -772,8 +781,14 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
         for(const face of hip.faces)for(let i=1;i<face.length-1;i++){w.tri(map(face[0]),map(face[i]),map(face[i+1]),UP,roof,shade);roofTris.get(c.id).push([map(face[0]),map(face[i]),map(face[i+1])]);}
         ctr.y=base-.02+rise;
       } else for (let i = 0; i < c.n; i++) {
-        w.tri(P(cs[i]), P(ms[i]), P(ctr), UP, roof, shade);
-        w.tri(P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n]), UP, roof, shade);
+        if (banded) {
+          bandStats.tris += emitBandedTri(btri, [P(cs[i]), P(ms[i]), P(ctr)], [tOf(cs[i]), tOf(ms[i]), tOf(ctr)], UP, roof, shade);
+          bandStats.tris += emitBandedTri(btri, [P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n])], [tOf(cs[i]), tOf(ctr), tOf(ms[(i + c.n - 1) % c.n])], UP, roof, shade);
+          bandStats.cells++;
+        } else {
+          w.tri(P(cs[i]), P(ms[i]), P(ctr), UP, roof, shade);
+          w.tri(P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n]), UP, roof, shade);
+        }
         roofTris.get(c.id).push([P(cs[i]), P(ms[i]), P(ctr)], [P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n])]);
       }
     }

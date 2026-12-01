@@ -6,7 +6,7 @@
 
 来源 learn/coverage.json。相似度 = 去注释后原版与最接近目标 js 的 difflib 比值（第 50 轮测得，≥0.9 ≈ 照搬）。第 55 批起浏览器验收用 VM 内 headless Chromium（SwiftShader WebGL，tools/shot.py），截图在 artifacts/coverage/shots-r55/。
 
-## A. 已重构并验证（203）
+## A. 已重构并验证（205）
 
 | REACode 模块 | 重构版落点 | 相似度 | 说明 / 缺口 |
 |---|---|---|---|
@@ -213,6 +213,8 @@
 | `src/trace.js` | `src/core/trace-runs.js`<br>`scene-overlays.html` | 0.01 | （第 58 批，实跑验证）不规则格直线贯通逐值一致，labIsland 112 条（平均 10.54、最长 34）；能力 grid.straight-runs。 |
 | `src/triflow.js` | `src/badnorth/tri-flow.js`<br>`tri-flow.html` | 0.025 | （第 58 批，实跑验证）TriField/FlowField/Crowd 三角流场与人群移动逐值一致。 |
 | `src/triisland.js` | `src/terrain/tri-island.js`<br>`src/core/delaunay-2d.js`<br>`tri-island.html` | 0.037 | （第 58 批，实跑验证）三角岛 152 点 278 三角、最小角中位 48.95°、14 塔，算法逐值一致（色板改用 R 墙色板）。 |
+| `src/rooftileband.js` | `src/build/roof-band.js`<br>`src/build/buildings.js`<br>`index.html` | — | （第 61 批，node 测试 + 浏览器冒烟）屋顶瓦带（横向分带 + 瓦缝墨线 + 抽象平色中点）常量与 2D paintSlope 逐字迁入 build/roof-band.js；主管线 buildRoofs 默认开（world.roofBands=false / reaPaint.roofBand=false / ?roofband=0 关）。测试 tests/r61-roof-band.mjs：关档同几何、开档投影面积守恒、墨线面积 9.4–9.6%（理论 0.12/5×4=9.6%）、脊亮檐暗；index.html 截图开/关差 15.2% 像素，与原作 screenshot-r50-roofband.png 同形。 |
+| `src/roofband3d.js` | `src/build/roof-band.js`<br>`src/build/buildings.js` | — | （第 61 批，node 测试 + 浏览器冒烟）emitBandedTri 沿坡向 t=离檐距离/cap 把屋顶三角切成 5 带 + 4 层 ×0.55 墨线窄板（Sutherland–Hodgman 两次裁剪），轮廓不变；接 R buildRoofs 主坡顶路径（四坡 hipRoofs / skeleton / flatRoofs 路径不切）。建筑网格顶点 +70~82%。 |
 
 ## B. 已重构、仍有缺口（3）
 

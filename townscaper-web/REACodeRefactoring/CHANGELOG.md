@@ -1,3 +1,11 @@
+## 2026-12-02T12:00:00+08:00 · 第 61 批 a：屋顶瓦带默认开（REACode rooftileband + roofband3d）
+
+- 新增 `src/build/roof-band.js`：原版 2D 瓦带（ROOF 量测常量、flatMid 抽象平色中点、paintSlope、roofStats）与 3D 切片（BAND3D、bandCuts、emitBandedTri 两次半平面裁剪）同源迁入。
+- `src/build/buildings.js` buildRoofs 主坡顶路径默认把每个屋顶三角沿坡向（离檐距离 / cap）切成 5 带 + 4 条 ×0.55 墨线窄板，轮廓不变；`world.roofBands=false`、`globalThis.reaPaint.roofBand=false` 或 `?roofband=0` 关回原单色三角。`roofStats.bands` 记格数/三角数。
+- 测试 `tests/r61-roof-band.mjs`（quad/mixed：关档同几何、投影面积守恒、墨线面积 9.4–9.6%、脊亮檐暗）；`flat-terraces` 的护墙增量改与无瓦带坡顶比。
+- 浏览器：index.html 小镇页开/关像素差 15.2%，截图 artifacts/coverage/shots-r61/roof-on.png、roof-off.png，与原作 screenshot-r50-roofband.png 同形（红顶横带 + 深色瓦缝）。
+- 同批先前提交：walkreach 接生成器（?reach=1）、town skin mip-chain 滤波（?mipfilter=）、弓手 LOS（archerLos）。
+
 ## 2026-12-01T18:00+08:00 · 第 60 批：模块 gap 说明里剩下的 7 个代码缺口接进运行时
 
 JEV 把 206 个模块 gap 分成 144 项已完成、62 项需要动手。逐条核对后确认 7 个真缺口，全部改为 opt-in 实现，默认路径逐位不变；另有 2 条说明已过时（quadinf、socketrock）。
