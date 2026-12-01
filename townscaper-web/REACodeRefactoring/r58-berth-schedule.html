@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>长船到达时间错开 + 原版二维规划 · 第 58 批 · REACode重构版</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#22313a;color:#eef2ef;font:14px/1.5 system-ui}header{padding:10px 18px;background:#1b262d}a{color:#9fd8e8}button,select,input{font:inherit;margin:2px 4px}main{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px}canvas{display:block;background:#2e5468}table{margin:4px auto;border-collapse:collapse}td,th{padding:2px 10px;border-bottom:1px solid #3c4b55;text-align:right}small{opacity:.75}figure{margin:0}figcaption{text-align:center}</style>
+<header><b>长船到达时间错开 + 原版二维规划</b>（<a href="gifs/974325184525201409.mp4">974325184525201409</a>「our beautiful viking raid planner」；原版 REACode src/boxtest.js satDepth / clipArea / planRaid / auditPlan）
+· <a href="index.html?scene=badnorth&amp;boatSchedule=1&amp;trafficAudit=1">战斗（boatSchedule 开）</a> · <a href="pipeline.html">管线</a><br>
+<label>来袭间隔 <input id="gap" type="range" min="1" max="8" step=".5" value="1"><span id="gapv">1</span>s</label>
+<label>船数 <input id="n" type="range" min="2" max="8" step="1" value="6"><span id="nv">6</span></label>
+<label><input type="checkbox" id="sched" checked> 时间参数化调度（关 = 一到就发）</label>
+<label>时间 <input id="time" type="range" min="0" max="60" step=".1" value="8"><span id="timev">8</span>s</label> <button id="play">播放</button>
+<label><input type="checkbox" id="reef" checked> 规划查岸礁</label><br>
+<small>左：同一艘母船（顶部白点）派船去海岸 6 个泊位；每艘按 battle.js 长船运动（进港 9s 缓动 → 卸货 4s → 离港 16/14 格/秒）。调度开：发船前把整段生命期与已在航船逐 0.1s 做船体俯视 SAT（间隙 ≥ 0.4，泊位船之间贴边可），选最小无冲突出发延迟。红框 = 此刻相交。右：原版 planRaid（5 车道 × {−.35,0,.35}、aspect 7.6、stepT .022）在 XZ 凸多边形上重做，灰块 = 礁石。</small></header>
+<main>
+<figure><canvas id="a" width="520" height="520"></canvas><figcaption id="ac"></figcaption></figure>
+<figure><canvas id="b" width="520" height="520"></canvas><figcaption id="bc"></figcaption></figure>
+</main>
+<table id="t"></table>
+<script type="module">
+import { boatTrack, sweptConflicts, hullFootprint, planRaid2D, auditRaid } from './src/badnorth/landing-plan.js';
+import { convexDepthXZ, clipAreaXZ } from './src/core/obb.js';
+const $ = (s) => document.querySelector(s);
+const MOTHER = [0, 13];
+/** 绝对时间轴上的一条船：出发 D、轨迹 tr（相对出发时刻）。 */
+function shifted(tr, D) { return { life: Infinity, at: (T) => T < D ? { x: MOTHER[0], z: MOTHER[1], phase: 'wait' } : tr.at(T - D) } }
+function plan(n, gap, sched) {
+  const boats = [];
+  for (let i = 0; i < n; i++) {
+    const stop = [-5 + 10 * i / Math.max(1, n - 1), 0.3], dx = MOTHER[0] - stop[0], dz = MOTHER[1] - stop[1], l = Math.hypot(dx, dz), dir = [dx / l, dz / l];
+    const cand = { from: MOTHER, stop, dir, inDur: Math.max(9, l / 1.5) }, tr = boatTrack({ ...cand, state: 'in', t: 0 }), L = i * gap;
+    let D = L, conflicts0 = 0, best = Infinity;
+    if (sched) for (let d = 0; d <= 30; d += .5) {
+      let c = 0;
+      for (const o of boats) { const a = shifted(tr, L + d), b = shifted(o.tr, o.D); const pa = { at: (t) => a.at(L + t), life: d + tr.life }, pb = { at: (t) => b.at(L + t), life: o.D + o.tr.life - L }; c += sweptConflicts(pa, pb, { clear: .4, dirA: dir, dirB: o.dir, horizon: Math.min(pa.life, pb.life) }).count; }
+      if (d === 0) conflicts0 = c;
+      if (c < best) { best = c; D = L + d; }
+      if (c === 0) break;
+    }
+    boats.push({ ...cand, tr, L, D, conflicts0 });
+  }
+  // 对账：绝对时间轴逐 0.1s，任意两船船体裁剪面积 > 1e-6（不信 SAT）
+  let frames = 0, end = Math.max(...boats.map((b) => b.D + b.tr.life));
+  for (let T = 0; T < end; T += .1) {
+    const P = boats.map((b) => { const p = T >= b.D ? b.tr.at(T - b.D) : null; return p && hullFootprint(p.x, p.z, b.dir) });
+    let hit = false; for (let i = 0; i < P.length && !hit; i++) for (let j = i + 1; j < P.length; j++) if (P[i] && P[j] && clipAreaXZ(P[i], P[j]) > 1e-6) { hit = true; break; }
+    frames += hit ? 1 : 0;
+  }
+  return { boats, frames, end, delay: boats.reduce((s, b) => s + b.D - b.L, 0) };
+}
+const A = $('#a'), actx = A.getContext('2d'), SA = 30, ax = (x) => A.width / 2 + x * SA, az = (z) => A.height - 50 - z * SA;
+function poly(ctx, P, X, Z, fill, stroke) { ctx.beginPath(); P.forEach((p, k) => k ? ctx.lineTo(X(p.x), Z(p.z)) : ctx.moveTo(X(p.x), Z(p.z))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
+let P = null;
+function drawA() {
+  const T = +$('#time').value; $('#timev').textContent = T.toFixed(1);
+  actx.fillStyle = '#2e5468'; actx.fillRect(0, 0, A.width, A.height);
+  actx.fillStyle = '#8a9a6a'; actx.fillRect(0, az(-.4), A.width, A.height);
+  actx.fillStyle = '#fff'; actx.beginPath(); actx.arc(ax(MOTHER[0]), az(MOTHER[1]), 6, 0, 7); actx.fill();
+  const hulls = [];
+  for (const [i, b] of P.boats.entries()) {
+    actx.strokeStyle = 'rgba(255,255,255,.15)'; actx.beginPath(); actx.moveTo(ax(MOTHER[0]), az(MOTHER[1])); actx.lineTo(ax(b.stop[0]), az(b.stop[1])); actx.stroke();
+    const p = T >= b.D ? b.tr.at(T - b.D) : null; if (!p) { hulls.push(null); continue; }
+    const h = hullFootprint(p.x, p.z, b.dir); hulls.push(h);
+    poly(actx, h, ax, az, `hsl(${i * 57},55%,${p.phase === 'unload' ? 40 : 58}%)`, null);
+  }
+  for (let i = 0; i < hulls.length; i++) for (let j = i + 1; j < hulls.length; j++) if (hulls[i] && hulls[j] && convexDepthXZ(hulls[i], hulls[j]) > 1e-6) { actx.lineWidth = 3; poly(actx, hulls[i], ax, az, null, '#ff4a4a'); poly(actx, hulls[j], ax, az, null, '#ff4a4a'); actx.lineWidth = 1; }
+  $('#ac').textContent = `船体相交帧（0.1s 采样，裁剪面积复核）${P.frames}；总推迟 ${P.delay.toFixed(1)}s；全部离场 ${P.end.toFixed(1)}s`;
+}
+function rebuild() {
+  const n = +$('#n').value, gap = +$('#gap').value; $('#nv').textContent = n; $('#gapv').textContent = gap;
+  const off = plan(n, gap, false), on = plan(n, gap, true); P = $('#sched').checked ? on : off;
+  $('#time').max = Math.ceil(Math.max(off.end, on.end));
+  $('#t').innerHTML = '<tr><th style="text-align:left">船</th><th>到达 L</th><th>调度出发 D</th><th>零延迟预测冲突样本</th></tr>' + on.boats.map((b, i) => `<tr><td style="text-align:left">#${i + 1}</td><td>${b.L.toFixed(1)}</td><td>${b.D.toFixed(1)}</td><td>${b.conflicts0}</td></tr>`).join('') + `<tr><td style="text-align:left">船体相交帧</td><td colspan="3">关 ${off.frames} → 开 ${on.frames}</td></tr>`;
+  window.__berth = { off: off.frames, on: on.frames, delay: on.delay, raid: window.__berth?.raid };
+  drawA();
+}
+// 右：原版二维规划
+const B = $('#b'), bctx = B.getContext('2d'), SB = 52, bx = (x) => B.width / 2 + x * SB, bz = (z) => B.height / 2 - z * SB;
+function route() { let s = 5 * 31 + 7; const r = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const pts = []; for (let i = 0; i < 12; i++) { const t = i / 11, w = Math.sin(t * Math.PI) * 2.4; pts.push({ x: -4 + t * 8 + (r() - .5) * .35, z: Math.cos(t * 5.1) * w * .55 + (r() - .5) * .2 }); } return pts; }
+const ROUTE = route(), sq = (x, z, h = .45) => [{ x: x - h, z: z - h }, { x: x + h, z: z - h }, { x: x + h, z: z + h }, { x: x - h, z: z + h }];
+const ROCKS = [sq(-1.2, 1.1), sq(1.6, -0.9), sq(2.6, -0.4, .35)], WORLD = { cells: ROCKS.map((pts) => ({ pts })), top: () => 1 };
+function drawB() {
+  const R = planRaid2D(ROUTE, { world: $('#reef').checked ? WORLD : null }), a = auditRaid(R.boxes);
+  bctx.fillStyle = '#2e5468'; bctx.fillRect(0, 0, B.width, B.height);
+  for (const r of ROCKS) poly(bctx, r, bx, bz, '#7b7f78', null);
+  bctx.strokeStyle = '#ffd36b'; bctx.beginPath(); ROUTE.forEach((p, k) => k ? bctx.lineTo(bx(p.x), bz(p.z)) : bctx.moveTo(bx(p.x), bz(p.z))); bctx.stroke();
+  const cols = ['#e8c07a', '#9fd8e8', '#c8a0e8', '#a6e0a0'];
+  for (const b of R.boxes) { const hit = ROCKS.some((r) => clipAreaXZ(b.poly, r) > 1e-6); poly(bctx, b.poly, bx, bz, cols[b.group] + 'b0', hit ? '#ff4a4a' : '#1b262d'); }
+  const hits = R.boxes.filter((b) => ROCKS.some((r) => clipAreaXZ(b.poly, r) > 1e-6)).length;
+  $('#bc').textContent = `放下 ${R.boxes.length}/${R.stations} 站，拒 ${R.rejected}；裁剪对账坏 ${a.bad}/${a.checked}；覆盖 ${a.coveredArea}；压礁格 ${hits}（岸礁拒 ${R.reef}）`;
+  window.__berth = { ...(window.__berth || {}), raid: { boxes: R.boxes.length, bad: a.bad, reefHits: hits } };
+}
+for (const id of ['gap', 'n', 'sched']) $('#' + id).addEventListener('input', rebuild);
+$('#time').addEventListener('input', drawA); $('#reef').addEventListener('input', drawB);
+let playing = false; $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? '暂停' : '播放'; };
+let last = performance.now(); (function tick(now) { if (playing) { const t = $('#time'); t.value = (+t.value + (now - last) / 1000 * 3) % +t.max; drawA(); } last = now; requestAnimationFrame(tick); })(last);
+drawB(); rebuild();
+</script>

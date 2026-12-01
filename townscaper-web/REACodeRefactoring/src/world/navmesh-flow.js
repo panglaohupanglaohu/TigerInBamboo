@@ -65,10 +65,12 @@ export const heightAt = (mesh, poly, x, z) => { const pl = mesh.polys[poly].plan
  * 顶点距离场（多源 Dijkstra）：目标 = 圆（x, z, r）内的顶点，或多边形 goalPolys 的顶点。
  * 边：每个多边形内两两顶点（面内直线可达），代价 = 三维长度。
  */
-export function buildVertexField(mesh, { goal = null, goalPolys = [] } = {}) {
+export function buildVertexField(mesh, { goal = null, goalPolys = [], slow = 0 } = {}) {
+  if (!(slow >= 0)) throw new RangeError('Invalid slope slow');
   const V = mesh.verts, n = V.length, dist = new Float64Array(n).fill(Infinity), adj = Array.from({ length: n }, () => new Map());
+  // 第 58 批 nav（972829402873716737 原版 triflowfield.js：speed = 1/(1+SLOW·dh)，SLOW=2.2）：坡高代价 = 长度 × (1 + slow·|Δy|)；slow=0 即旧行为
   for (const p of mesh.polys) for (let i = 0; i < p.vs.length; i++) for (let j = i + 1; j < p.vs.length; j++) {
-    const a = p.vs[i], b = p.vs[j], d = Math.hypot(V[a].x - V[b].x, V[a].y - V[b].y, V[a].z - V[b].z);
+    const a = p.vs[i], b = p.vs[j], d = Math.hypot(V[a].x - V[b].x, V[a].y - V[b].y, V[a].z - V[b].z) * (1 + slow * Math.abs(V[a].y - V[b].y));
     if (!adj[a].has(b) || adj[a].get(b) > d) { adj[a].set(b, d); adj[b].set(a, d); }
   }
   // G5：跨层连接（台阶口两侧的顶点副本）由 mesh.links 显式给出 [a, b, cost]
@@ -185,28 +187,89 @@ export function guardedFlowAt(mesh, field, poly, x, z, fd, pf, { margin = 0.08 }
  * 群体：agents[{x,z,y,poly,vx,vz}]；每步：期望 = 流向 × speed，加分离，限速，移动后约束回导航面。
  * 返回统计 {left: 走出导航面的次数（应为 0）, maxDy: 单步最大高度跳变}。
  */
-export function stepCrowd(mesh, field, agents, dt, { speed = 1.2, radius = 0.18, sep = 1.6, accel = 6, faceDirs = null, polyField = null } = {}) {
+export function stepCrowd(mesh, field, agents, dt, { speed = 1.2, radius = 0.18, sep = 1.6, accel = 6, faceDirs = null, polyField = null, align = 0, pressure = 0, rest = CROWD_FLUID.rest, slow = 0 } = {}) {
   const cell = radius * 2.5, hash = new Map(), key = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
   for (const a of agents) { const k = key(a.x, a.z); if (!hash.has(k)) hash.set(k, []); hash.get(k).push(a); }
-  let left = 0, maxDy = 0, guarded = 0;
+  const near = (a, f) => { const gx = Math.floor(a.x / cell), gz = Math.floor(a.z / cell); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of hash.get((gx + i) + ',' + (gz + j)) || []) if (b !== a) f(b); };
+  // 第 58 批 nav：群体流体（816743289500106752「3 groups of 100 soldiers」里人群像流体一样收窄 / 摊开）——
+  // 先一遍求 SPH 式局部密度 ρ（核 (1-d/h)²，h = 2.5r），压力项把人从 ρ > rest 的地方推向稀处；对齐项把期望速度
+  // 拉向邻居平均速度（同向流动不互相顶）。align = pressure = 0 时与旧版逐位一致。
+  const fluid = align > 0 || pressure > 0;
+  if (fluid) for (const a of agents) { let rho = 0; near(a, (b) => { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < cell) rho += (1 - d / cell) ** 2; }); a.rho = rho; }
+  let left = 0, maxDy = 0, guarded = 0, peakRho = 0;
   for (const a of agents) {
     if (a.poly < 0) continue;
     const [fx, fz, gd] = polyField ? guardedFlowAt(mesh, field, a.poly, a.x, a.z, faceDirs, polyField) : flowAt(mesh, field, a.poly, a.x, a.z, faceDirs);
     if (gd) guarded++;
-    let dx = fx * speed, dz = fz * speed, sx = 0, sz = 0;
-    const gx = Math.floor(a.x / cell), gz = Math.floor(a.z / cell);
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of hash.get((gx + i) + ',' + (gz + j)) || []) {
-      if (b === a) continue; const ox = a.x - b.x, oz = a.z - b.z, d = Math.hypot(ox, oz);
+    // 坡高：沿流向的面坡度越陡越慢（原版 triflowfield speed = 1/(1+SLOW·dh)），只减上坡
+    let sp = speed;
+    if (slow > 0) { const pl = mesh.polys[a.poly].plane, up = pl.a * fx + pl.b * fz; if (up > 0) sp = speed / (1 + slow * up); }
+    let dx = fx * sp, dz = fz * sp, sx = 0, sz = 0, px = 0, pz = 0, avx = 0, avz = 0, nv = 0;
+    near(a, (b) => {
+      const ox = a.x - b.x, oz = a.z - b.z, d = Math.hypot(ox, oz);
       if (d < 2 * radius && d > 1e-6) { const k = (2 * radius - d) / (2 * radius); sx += ox / d * k; sz += oz / d * k; }
-    }
+      if (!fluid || d >= cell) return;
+      if (pressure > 0 && d > 1e-6) { const pr = (Math.max(0, a.rho - rest) + Math.max(0, b.rho - rest)) / 2 * (1 - d / cell); px += ox / d * pr; pz += oz / d * pr; }
+      if (align > 0) { const w = 1 - d / cell; avx += (b.vx || 0) * w; avz += (b.vz || 0) * w; nv += w; }
+    });
     dx += sx * sep * speed; dz += sz * sep * speed;
+    if (pressure > 0) { dx += px * pressure * speed; dz += pz * pressure * speed; }
+    if (align > 0 && nv > 0) { dx += (avx / nv - dx) * Math.min(1, align); dz += (avz / nv - dz) * Math.min(1, align); }
+    peakRho = Math.max(peakRho, a.rho ?? 0);
     const m = Math.hypot(dx, dz); if (m > speed * 1.3) { dx *= speed * 1.3 / m; dz *= speed * 1.3 / m; }
     a.vx = (a.vx || 0) + (dx - (a.vx || 0)) * Math.min(1, accel * dt); a.vz = (a.vz || 0) + (dz - (a.vz || 0)) * Math.min(1, accel * dt);
     const y0 = a.y;
     moveOnMesh(mesh, a, a.vx * dt, a.vz * dt);
     if (a.poly < 0) left++; else { a.y = heightAt(mesh, a.poly, a.x, a.z); maxDy = Math.max(maxDy, Math.abs(a.y - y0)); }
   }
-  return { left, maxDy, guarded };
+  return { left, maxDy, guarded, peakRho };
+}
+
+/** 第 58 批 nav 群体流体默认参数（MEASURED：tests/r58-crowd-fluid.mjs 在 60 人窄口 + 真实双网格 Battle 上实测选定）。 */
+export const CROWD_FLUID = { rest: 1.2, pressure: 0.6, align: 0.35, slow: 2.2 };
+
+/**
+ * 第 58 批 nav：给「每人一个对象、没有导航面 poly」的战斗单位用的群体流体项（Battle 的 crowdFluid 开关）。
+ * 返回一帧的附加位移 {x, z}（与 traffic.localSeparation 同量纲，可直接相加）和该单位的局部密度 rho。
+ *   密度：核 (1-d/h)²，h = hScale × 身体半径之和；压力：ρ 超过 rest 的部分沿两人连线推开；
+ *   对齐：把本帧位移拉向邻居上一帧平均速度（unit.vx/vz，由调用方记录），速度差 × align × dt。
+ */
+export function crowdFluidStep(unit, neighbors, dt, { heightTolerance = 0.3, hScale = 2.5, rest = CROWD_FLUID.rest, pressure = CROWD_FLUID.pressure, align = CROWD_FLUID.align, maxSpeed = 0.6 } = {}) {
+  if (![dt, heightTolerance, hScale, rest, pressure, align, maxSpeed].every(Number.isFinite) || dt < 0) throw new RangeError('Invalid crowd fluid parameters');
+  let x = 0, z = 0, rho = 0, avx = 0, avz = 0, wv = 0;
+  if (dt === 0) return { x, z, rho };
+  const r = unit.radius ?? 0.055, h = hScale * 2 * r, list = [];
+  for (const o of neighbors) {
+    if (o === unit || o.dead || o.onBoat || o.fall || Math.abs(o.y - unit.y) > heightTolerance) continue;
+    const ox = unit.x - o.x, oz = unit.z - o.z, d = Math.hypot(ox, oz);
+    if (d >= h) continue;
+    const w = 1 - d / h; rho += w * w; list.push([ox, oz, d, w]);
+    if (o.team === unit.team && Number.isFinite(o.vx)) { avx += o.vx * w; avz += o.vz * w; wv += w; }
+  }
+  const p = Math.max(0, rho - rest) * pressure;
+  if (p > 0) for (const [ox, oz, d, w] of list) if (d > 1e-6) { x += ox / d * p * w * h * dt; z += oz / d * p * w * h * dt; }
+  if (align > 0 && wv > 0 && Number.isFinite(unit.vx)) { x += (avx / wv - unit.vx) * align * dt; z += (avz / wv - unit.vz) * align * dt; }
+  const l = Math.hypot(x, z), lim = maxSpeed * dt; if (l > lim) { x *= lim / l; z *= lim / l; }
+  return { x, z, rho };
+}
+
+/** 群体量度：重叠对数（身体相交且同层）、局部密度峰值、相邻移动者速度方向一致度（cos 均值）。 */
+export function crowdMetrics(units, { heightTolerance = 0.3, hScale = 2.5 } = {}) {
+  let overlaps = 0, peak = 0, cosSum = 0, cosN = 0;
+  const live = units.filter((u) => !u.dead && !u.onBoat && !u.fall);
+  for (let i = 0; i < live.length; i++) {
+    const a = live[i], ra = a.radius ?? 0.055; let rho = 0;
+    for (let j = 0; j < live.length; j++) {
+      if (i === j) continue; const b = live[j]; if (Math.abs(a.y - b.y) > heightTolerance) continue;
+      const d = Math.hypot(a.x - b.x, a.z - b.z), rb = b.radius ?? 0.055, h = hScale * (ra + rb);
+      if (j > i && d < (ra + rb) * 0.8) overlaps++;
+      if (d < h) rho += (1 - d / h) ** 2;
+      const va = Math.hypot(a.vx || 0, a.vz || 0), vb = Math.hypot(b.vx || 0, b.vz || 0);
+      if (j > i && d < h && a.team === b.team && va > 0.05 && vb > 0.05) { cosSum += (a.vx * b.vx + a.vz * b.vz) / (va * vb); cosN++; }
+    }
+    peak = Math.max(peak, rho);
+  }
+  return { units: live.length, overlaps, peakRho: peak, align: cosN ? cosSum / cosN : null, pairs: cosN };
 }
 
 /** 在导航面上移动：跨边进邻面；碰到边界就把位移投影到边上滑行（不穿出）。 */
@@ -273,7 +336,8 @@ export function navMeshFromTerraces({ nx = 16, nz = 12, size = 1, L = 0.6, level
  * ------------------------------------------------------------------------------------------- */
 
 /** 面级流场：以 goalPoly 为源按面心距离 Dijkstra；exitEdge[p] = 往目标走要穿的边序号，exitTo[p] = 下一面。 */
-export function buildPolyField(mesh, goalPoly, goal = null) {
+export function buildPolyField(mesh, goalPoly, goal = null, { slow = 0 } = {}) {
+  if (!(slow >= 0)) throw new RangeError('Invalid slope slow');
   const n = mesh.polys.length, dist = new Float64Array(n).fill(Infinity), exitEdge = new Int32Array(n).fill(-1), exitTo = new Int32Array(n).fill(-1);
   const C = mesh.polys.map((p) => [p.cx, heightAt(mesh, p.id, p.cx, p.cz), p.cz]);
   const heap = [[0, goalPoly]]; dist[goalPoly] = 0;
@@ -283,7 +347,8 @@ export function buildPolyField(mesh, goalPoly, goal = null) {
     const P = mesh.polys[p];
     for (let i = 0; i < P.nb.length; i++) {
       const q = P.nb[i]; if (q < 0) continue;
-      const w = Math.hypot(C[p][0] - C[q][0], C[p][1] - C[q][1], C[p][2] - C[q][2]);
+      // 第 58 批 nav：坡高代价（原版 triflowfield SLOW=2.2：step/speed，speed = 1/(1+SLOW·dh)）
+      const w = Math.hypot(C[p][0] - C[q][0], C[p][1] - C[q][1], C[p][2] - C[q][2]) * (1 + slow * Math.abs(C[p][1] - C[q][1]));
       if (d + w < dist[q]) { dist[q] = d + w; exitTo[q] = p; exitEdge[q] = mesh.polys[q].nb.indexOf(p); heap.push([dist[q], q]); }
     }
   }
@@ -291,7 +356,7 @@ export function buildPolyField(mesh, goalPoly, goal = null) {
   // goal 给了点（x,z）时，改用顶点测地距离场（buildVertexField，面内两两顶点连边 ≈ 直线）挑出口：
   // 每面从「两端点距离均值」最小、且比本面更近的那条边出去；没有更近的边才退回面心 Dijkstra 的选择。
   if (goal) {
-    const vf = buildVertexField(mesh, { goal: { x: goal[0], z: goal[1], r: 1e-6 } }), vd = vf.dist;
+    const vf = buildVertexField(mesh, { goal: { x: goal[0], z: goal[1], r: 1e-6 }, slow }), vd = vf.dist;
     const polyD = mesh.polys.map((P) => P.vs.reduce((s2, v) => s2 + vd[v], 0) / P.vs.length);
     for (const P of mesh.polys) {
       if (P.id === goalPoly) continue;

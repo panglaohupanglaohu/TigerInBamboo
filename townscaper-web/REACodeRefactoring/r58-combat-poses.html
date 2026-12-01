@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>程序化近战姿态关键帧 + 刃迹 · 第 58 批 · REACode重构版</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#22313a;color:#eef2ef;font:14px/1.5 system-ui}header{padding:10px 18px;background:#1b262d}a{color:#9fd8e8}button,select,input{font:inherit;margin:2px 4px}main{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px}canvas{display:block;background:#2e5468}small{opacity:.75}figure{margin:0}figcaption{text-align:center;font-variant-numeric:tabular-nums}</style>
+<header><b>程序化近战姿态关键帧 + 刃迹拖尾</b>（combatfx 旧缺口：原作手做骨骼动画是版权资产，这里是仓库内最佳近似；<a href="gifs/1022573208590057472.mp4">1022573208590057472</a>「basic meat and potato melee combat」· 984813819280191488 stun · 903647529203634176 矛；原版 REACode src/combatfx.js）
+· <a href="index.html?scene=badnorth&amp;combatPoses=1&amp;meleeFx=1">战斗（combatPoses + meleeFx）</a> · <a href="index.html?scene=badnorth&amp;combatPoses=1">战斗（combatPoses，只画不判挥砍）</a><br>
+<label>动作 <select id="clip"><option>slash</option><option>thrust</option><option>block</option><option>hit</option></select></label>
+<label><input type="checkbox" id="side" checked> 右手起刀（side = 1）</label>
+<label><input type="checkbox" id="wall"> 墙卡刃（blockedAt = 出手方向 − .2）</label>
+<label>慢放 <input type="range" id="speed" min=".05" max="1" step=".05" value=".25"></label>
+<button id="pause">暂停</button><br>
+<small>左：俯视（刃 = 当前扫掠角，淡色扇面 = 最近 trailSpan .35 的刃迹，躯干朝向 = 出手方向 + 扭转）；中：侧视刚体姿态（前倾 lean、下蹲 crouch、盾 lift/fwd、刃仰角 raise）；右：关键帧时间线（白 = 刃角 −出手方向，青 = lean，橙 = raise，竖线 = 命名关键帧，红点 = 当前 k）。挥砍刃角与 melee-sweep 判定角同式，contact 落在 k = .5。</small></header>
+<main><figure><canvas id="top" width="320" height="320"></canvas><figcaption>俯视</figcaption></figure>
+<figure><canvas id="sideV" width="260" height="320"></canvas><figcaption>侧视</figcaption></figure>
+<figure><canvas id="tl" width="460" height="320"></canvas><figcaption id="cap"></figcaption></figure></main>
+<script type="module">
+import { beginSweep, stepSweep } from './src/core/melee-sweep.js';
+import { beginSpearThrust, stepSpearThrust } from './src/core/spear-thrust.js';
+import { POSE_CLIPS, sampleClip, slashPose, sweepAngleAt, thrustPose } from './src/core/combat-poses.js';
+const $ = (s) => document.querySelector(s);
+const top = $('#top').getContext('2d'), sv = $('#sideV').getContext('2d'), tl = $('#tl').getContext('2d');
+const DIR = .5, stat = window.__poses = { frames: 0, maxErr: 0, keys: new Set(), clip: 'slash' };
+let act = null, t = 0, paused = false;
+function begin() {
+  const c = $('#clip').value, u = { x: 0, z: 0, y: 0 }; t = 0; stat.clip = c;
+  if (c === 'slash') act = { c, sw: beginSweep(u, DIR, { arc: Math.PI * .8, duration: .24, side: $('#side').checked ? 1 : -1 }) };
+  else if (c === 'thrust') act = { c, th: beginSpearThrust(u, { x: Math.sin(DIR), z: Math.cos(DIR) }), rec: null };
+  else act = { c, dur: POSE_CLIPS[c].duration };
+}
+function pose(dt) {
+  if (act.c === 'slash') {
+    const sw = act.sw; if (sw.done) return null;
+    stepSweep(sw, [], dt, $('#wall').checked ? { clear: (a, b) => sw.side * (Math.atan2(b.x - a.x, b.z - a.z) - (DIR - sw.side * .2)) < 0 } : undefined);
+    const P = slashPose(sw); stat.maxErr = Math.max(stat.maxErr, Math.abs(P.bladeYaw - sweepAngleAt(sw, sw.age / sw.duration)), Math.abs(P.bladeYaw - sw.angle)); return P;
+  }
+  if (act.c === 'thrust') {
+    if (act.th && !act.th.done) { stepSpearThrust(act.th, [], dt); if (act.th.done) { act.th = null; act.rec = { remaining: .12, duration: .12 }; } }
+    else if (act.rec) { act.rec.remaining -= dt; if (act.rec.remaining <= 0) return null; }
+    return { ...thrustPose(act.th, act.rec), dir: DIR };
+  }
+  t += dt; if (t > act.dur) return null;
+  return { clip: act.c, ...sampleClip(POSE_CLIPS[act.c], t / act.dur), twist: 0, dir: DIR };
+}
+const S = 300;
+function drawTop(P) {
+  const g = top, cx = 160, cy = 170, W = (yaw, r) => [cx + Math.sin(yaw) * r * S, cy - Math.cos(yaw) * r * S];
+  g.clearRect(0, 0, 320, 320); g.fillStyle = '#3d6b4f'; g.fillRect(0, 0, 320, 320);
+  g.strokeStyle = 'rgba(255,255,255,.25)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(...W(DIR, .42)); g.stroke(); g.setLineDash([]);
+  if ($('#wall').checked && act.c === 'slash') { g.strokeStyle = '#d9c9a8'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...W(DIR - act.sw.side * .2, .45)); g.stroke(); }
+  const body = (P.clip === 'slash' ? P.dir : DIR) + (P.twist ?? 0);
+  g.save(); g.translate(cx, cy); g.rotate(body); g.fillStyle = '#c94f3d'; g.fillRect(-.05 * S, -.03 * S - (P.lean ?? 0) * 20, .1 * S, .06 * S); g.fillStyle = '#8a6a3c';
+  g.fillRect(-.06 * S, -.045 * S - (P.fwd ?? 0) * S, .03 * S, .03 * S); g.restore();
+  if (P.clip === 'slash') {
+    for (let i = 0; i + 1 < P.trail.length; i++) {
+      const A = P.trail[i], B = P.trail[i + 1]; g.fillStyle = `rgba(245,240,230,${.6 * B.fade})`; g.beginPath();
+      g.moveTo(...W(A.yaw, .4 * P.reach * Math.cos(A.raise))); g.lineTo(...W(A.yaw, P.reach * Math.cos(A.raise))); g.lineTo(...W(B.yaw, P.reach * Math.cos(B.raise))); g.lineTo(...W(B.yaw, .4 * P.reach * Math.cos(B.raise))); g.fill();
+    }
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...W(P.bladeYaw, P.reach * Math.cos(P.raise))); g.stroke(); g.lineWidth = 1;
+  } else if (P.clip === 'thrust' || P.clip === 'recover') {
+    g.strokeStyle = '#e7d6a8'; g.lineWidth = 3; g.beginPath(); g.moveTo(...W(DIR, .05)); g.lineTo(...W(DIR, .05 + .44 * P.extend)); g.stroke(); g.lineWidth = 1;
+  }
+}
+function drawSide(P) {
+  const g = sv, fx = 110, fy = 260; g.clearRect(0, 0, 260, 320); g.fillStyle = '#3d6b4f'; g.fillRect(0, fy, 260, 60);
+  g.save(); g.translate(fx, fy + (P.crouch ?? 0) * 2000); g.rotate(P.lean ?? 0);
+  g.fillStyle = '#c94f3d'; g.fillRect(-18, -90, 36, 90); g.fillStyle = '#e9c9a0'; g.beginPath(); g.arc(0, -108, 16, 0, 7); g.fill(); g.fillStyle = '#ddd'; g.fillRect(-17, -126, 34, 10);
+  g.fillStyle = '#8a6a3c'; g.fillRect(14 + (P.fwd ?? 0) * 900, -70 - (P.lift ?? 0) * 900, 10, 46);
+  if (P.clip === 'slash') { g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(10, -60); g.lineTo(10 + Math.cos(P.raise) * 90, -60 - Math.sin(P.raise) * 90); g.stroke(); }
+  if (P.clip === 'thrust' || P.clip === 'recover') { g.strokeStyle = '#e7d6a8'; g.lineWidth = 4; g.beginPath(); g.moveTo(-10, -55); g.lineTo(30 + P.extend * 80, -55); g.stroke(); }
+  g.restore(); g.fillStyle = '#eef2ef'; g.fillText(`${P.clip} · ${P.key}`, 10, 18);
+}
+function drawTL(P, k) {
+  const g = tl, X = (kk) => 30 + kk * 410, Y = (v) => 170 - v * 90; g.clearRect(0, 0, 460, 320);
+  g.strokeStyle = '#3c4b55'; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(1), Y(0)); g.stroke();
+  const clip = POSE_CLIPS[act.c === 'thrust' ? 'thrust' : act.c];
+  g.fillStyle = '#9fd8e8'; for (const key of clip.keys) { g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(X(key.k), 20); g.lineTo(X(key.k), 300); g.stroke(); g.fillText(key.name, X(key.k) + 2, 30); }
+  const line = (f, c) => { g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 100; i++) g[i ? 'lineTo' : 'moveTo'](X(i / 100), Y(f(i / 100))); g.stroke(); g.lineWidth = 1; };
+  if (act.c === 'slash') line((kk) => sweepAngleAt(act.sw, kk) - DIR, '#fff');
+  line((kk) => sampleClip(clip, kk).lean * 2, '#89e5db'); line((kk) => sampleClip(clip, kk).raise ?? 0, '#f0a35e');
+  g.fillStyle = '#ff5a4a'; g.beginPath(); g.arc(X(k), Y(act.c === 'slash' ? P.bladeYaw - DIR : P.lean * 2), 5, 0, 7); g.fill();
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000) * Number($('#speed').value); last = now;
+  if (!paused) {
+    let P = pose(dt); if (!P) { begin(); P = pose(1e-6); }
+    const k = act.c === 'slash' ? act.sw.age / act.sw.duration : act.c === 'thrust' ? (act.th ? act.th.age / act.th.duration : 1) : t / act.dur;
+    stat.frames++; stat.keys.add(P.key); drawTop(P); drawSide(P); drawTL(P, k);
+    $('#cap').textContent = `k ${k.toFixed(3)} · ${P.key}` + (act.c === 'slash' ? ` · 刃角 ${P.bladeYaw.toFixed(3)} · 扭转 ${P.twist.toFixed(3)} · 刃角−判定角最大误差 ${stat.maxErr.toExponential(1)}` : '');
+  }
+  requestAnimationFrame(frame);
+}
+for (const id of ['#clip', '#side', '#wall']) $(id).onchange = () => { stat.maxErr = 0; stat.keys.clear(); begin(); };
+$('#pause').onclick = () => { paused = !paused; $('#pause').textContent = paused ? '继续' : '暂停'; };
+begin(); requestAnimationFrame(frame);
+</script>

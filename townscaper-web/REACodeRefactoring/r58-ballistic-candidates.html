@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>原版弹道表候选轨迹 · Cost / Validity / Drag · 第 58 批 · REACode重构版</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#22313a;color:#eef2ef;font:14px/1.5 system-ui}header{padding:10px 18px;background:#1b262d}a{color:#9fd8e8}button,select,input{font:inherit;margin:2px 4px}main{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px}canvas{display:block;background:#2e5468;cursor:crosshair}table{margin:4px auto;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:1px 8px;border-bottom:1px solid #3c4b55;text-align:right}tr.ok td{color:#9be0c8}tr.best td{color:#fff;font-weight:600}tr.bad td{opacity:.55}small{opacity:.75}figure{margin:0}figcaption{text-align:center}</style>
+<header><b>原版弹道表候选轨迹</b>（<a href="gifs/987267068495003648.mp4">987267068495003648</a>「Using inspector expressions, I can live tweak the cost function of my projectile trajectory lookup tables」；原版 REACode src/ballistic.js bakeLUT / pickArc / validateIntegrator）
+· <a href="index.html?scene=badnorth&amp;ballisticDrag=1">战斗（ballisticDrag 开）</a> · <a href="ballistics.html">G5 表达式页</a> · <a href="pipeline.html">管线</a><br>
+<label>Cost <input id="cost" size="30" value="minDist + time * impactSpeed"></label>
+<label>Valid <input id="valid" size="18" value="minDist &lt; 0.2"></label>
+<label><input type="checkbox" id="drag" checked> Drag 2（关 = 0）</label>
+<label>Gravity <input id="gravity" size="3" value="9.8"></label>
+<label>Max Valid Radius <input id="radius" size="3" value="5.5"></label>
+<label>仰角档数 <input id="angles" size="2" value="3"></label>
+<button id="reset">原版参数</button><br>
+<small>点画布移动目标（原版地面系：出射点在 y = Start Offset 0.1）。全部弧淡画；进入 Max Valid Radius 的候选按 Validity 着色（青 = 合法，橙 = Valid 表达式拒，灰 = 半径外），白粗线 = Cost 最低的合法弧，红点 = 它离目标最近的点。虚框 = 原版 Bounds（minY −3 / maxY 3 / maxZ 7），越界弧只标脏不扔。下表 = 前 24 条 ranked 候选。</small></header>
+<main><figure><canvas id="c" width="760" height="420"></canvas><figcaption id="cap"></figcaption></figure></main>
+<table id="t"></table>
+<script type="module">
+import { createOriginalBallisticTable, validateBallisticIntegrator, ORIGINAL_BALLISTIC } from './src/core/ballistic-table.js';
+const $ = (s) => document.querySelector(s), cv = $('#c'), g = cv.getContext('2d');
+const S = 95, ox = 40, oy = 300, X = (z) => ox + z * S, Y = (y) => oy - y * S;
+let table = null, target = { z: 3, y: .5 }, err = '';
+const opts = () => ({ costExpr: $('#cost').value, validExpr: $('#valid').value, drag: $('#drag').checked ? 2 : 0, gravity: Number($('#gravity').value), maxValidRadius: Number($('#radius').value), angleSteps: Math.max(1, Math.min(19, Math.round(Number($('#angles').value) || 3))) });
+function rebuild() { try { table = createOriginalBallisticTable(opts()); err = ''; } catch (e) { err = e.message; } draw(); }
+function draw() {
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#3d6b4f'; g.fillRect(0, Y(0), cv.width, cv.height - Y(0));
+  const b = ORIGINAL_BALLISTIC.bounds; g.setLineDash([5, 4]); g.strokeStyle = '#c8d3d8'; g.strokeRect(X(b.minZ), Y(b.maxY), (b.maxZ - b.minZ) * S, (b.maxY - b.minY) * S); g.setLineDash([]);
+  if (!table) { $('#cap').textContent = '表达式错误：' + err; return; }
+  const o = table.startOffset, path = (arc) => { g.beginPath(); arc.pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p.h), Y(p.y + o))); g.stroke(); };
+  g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.08)'; for (const a of table.arcs) path(a);
+  const V = table.validity(target.z, target.y - o), pick = table.pickArc(target);
+  for (const v of V.arcs) { if (v.reason === 'radius') continue; g.strokeStyle = v.ok ? 'rgba(137,229,219,.8)' : 'rgba(240,163,94,.55)'; g.lineWidth = 1.2; path(table.arcs[v.arcId]); }
+  if (pick.best) { g.strokeStyle = '#fff'; g.lineWidth = 3; path(pick.best.arc); const arc = pick.best.arc, c = pick.best.c, a = arc.pts[c.i], bb = arc.pts[c.i + 1] ?? a; g.fillStyle = '#ff5a4f'; g.beginPath(); g.arc(X(a.h + (bb.h - a.h) * c.u), Y(a.y + (bb.y - a.y) * c.u + o), 4, 0, 7); g.fill(); }
+  g.fillStyle = '#ffd34f'; g.beginPath(); g.arc(X(target.z), Y(target.y), 6, 0, 7); g.fill();
+  g.fillStyle = '#eef2ef'; g.beginPath(); g.arc(X(0), Y(o), 4, 0, 7); g.fill();
+  $('#cap').textContent = `目标 (${target.z.toFixed(2)}, ${target.y.toFixed(2)}) · 弧 ${table.stats.arcs} · 射程上限 ${table.stats.maxRange.toFixed(2)} · 越界弧 ${table.stats.outOfBounds} · Validity 合法 ${V.ok} / 半径外 ${V.reasons.radius} / Valid 拒 ${V.reasons.expr} / Cost 非有限 ${V.reasons.cost}` + (pick.best ? ` · 最优 v ${pick.best.speed.toFixed(1)} · ${pick.best.angleDeg.toFixed(0)}° · cost ${pick.best.cost.toFixed(3)}` : ' · 无合法弧');
+  const rows = pick.ranked.slice(0, 24);
+  $('#t').innerHTML = '<tr><th>#</th><th>arc</th><th>speed</th><th>angle°</th><th>minDist</th><th>time</th><th>impactSpeed</th><th>cost</th><th>Valid</th><th>inBounds</th></tr>' + rows.map((r, i) => `<tr class="${r === pick.best ? 'best' : r.ok ? 'ok' : 'bad'}"><td>${i + 1}</td><td>${r.arc.id}</td><td>${r.speed.toFixed(2)}</td><td>${r.angleDeg.toFixed(1)}</td><td>${r.minDist.toFixed(3)}</td><td>${r.time.toFixed(3)}</td><td>${r.impactSpeed.toFixed(2)}</td><td>${Number.isFinite(r.cost) ? r.cost.toFixed(3) : 'NaN'}</td><td>${r.ok ? '✓' : '✗'}</td><td>${r.arc.inBounds ? '' : '越界'}</td></tr>`).join('');
+  globalThis.__ballistic = { arcs: table.stats.arcs, maxRange: +table.stats.maxRange.toFixed(2), drag: table.drag, valid: V.ok, reasons: V.reasons, best: pick.best ? pick.best.arc.id : null, ranked: pick.ranked.length, integratorWorstPct: integ };
+}
+const integ = +validateBallisticIntegrator().worstPct.toFixed(3);
+cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(); target = { z: Math.max(0, (e.clientX - r.left - ox) / S), y: (oy - (e.clientY - r.top)) / S }; draw(); });
+for (const id of ['cost', 'valid', 'drag', 'gravity', 'radius', 'angles']) $('#' + id).addEventListener('input', rebuild);
+$('#reset').onclick = () => { $('#cost').value = ORIGINAL_BALLISTIC.costExpr; $('#valid').value = ORIGINAL_BALLISTIC.validExpr; $('#drag').checked = true; $('#gravity').value = 9.8; $('#radius').value = 5.5; $('#angles').value = 3; rebuild(); };
+rebuild();
+</script>

@@ -1,5 +1,6 @@
-import {planLanding,corridorBlocked,steerBoat} from './landing-plan.js';
-import { PROJECTILE_GRAVITY, defaultBallisticTable, createBallisticTable, createShotContract, pickBallisticShot, projectileState } from '../core/ballistic-table.js';
+import {planLanding,corridorBlocked,steerBoat,scheduleDeparture,hullFootprint,hullReef} from './landing-plan.js';
+import {convexDepthXZ} from '../core/obb.js';
+import { PROJECTILE_GRAVITY, defaultBallisticTable, createBallisticTable, createShotContract, pickBallisticShot, projectileState, battleDragBallisticTable } from '../core/ballistic-table.js';
 import { samplePath } from '../core/path-samples.js';
 import { atHouseDoor } from '../core/house-door-presence.js';
 import { easeUnitGroundHeight, easeUnitToHeight } from '../core/unit-ground-height.js';
@@ -49,6 +50,7 @@ import * as THREE from 'three';
 import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
 import { buildLayeredFlowField } from './flowfield.js';
+import { crowdFluidStep, crowdMetrics } from '../world/navmesh-flow.js';   // 第 58 批 nav：群体流体（opt-in crowdFluid）
 
 /**
  * 弹道查找表（987267068495003648 "live tweak the cost function of my projectile trajectory lookup tables"）：
@@ -75,6 +77,18 @@ export class Battle {
     //   推水判定 / 空中翻滚 / 溺水下沉 / 水花 / drownStats；缺省走旧路径（击退 0.05、落水只标记死亡），库侧行为不变。
     this.knockoff = view.knockoffWater === true;
     this.splashes = []; this.splashGeo = new THREE.RingGeometry(0.82, 1, 24); this.drownStats = { knocked: 0, drowned: 0, vik: 0, def: 0 };
+    // 第 58 批 nav（opt-in，缺省全关 = 旧行为）：view.<名> === true 或 URL `?<名>=1`
+    //   crowdFluid    群体流体：密度压力 + 速度对齐叠加在 localSeparation 上（816743289500106752，world/navmesh-flow.crowdFluidStep）
+    //   boatSchedule  长船按到达时间错开：时间参数化扫掠盒与在航船冲突就推迟出发（boxtest，landing-plan.scheduleDeparture；trafficAudit 记实际船体重叠帧 / 压陆地帧）
+    //   ballisticDrag 阻力弹道：原版 Cost 表达式 + drag=2 的烘焙表（987267068495003648 / ballistic.js，ballistic-table.BATTLE_DRAG_BALLISTIC），飞行按烘焙弧
+    //   combatPoses   程序化动作姿态关键帧（挥砍 / 突刺 / 举盾 / 受击）+ 刃迹拖尾（combatfx 动作美术近似，core/combat-poses.js，由 battle-g3 画）
+    //   flowMode      'vertex'（顶点距离场连续流）| 'poly'（面级流场 + 通口 + 漏斗 + 视线捷径），见 battle-navigation.flowAim
+    const q58 = new URLSearchParams(globalThis.location?.search ?? ''), opt58 = (k) => view[k] === true || q58.get(k) === '1';
+    this.crowdFluid = opt58('crowdFluid'); this.boatSchedule = opt58('boatSchedule'); this.ballisticDrag = opt58('ballisticDrag'); this.trafficAudit = opt58('trafficAudit'); this.combatPoses = opt58('combatPoses');
+    // flowMode 缺省 'vertex'（实测取舍，tests/r58-poly-flow.mjs）：'poly' 在四边 / 混合各 3 局种子化 1200 帧里卡步 12278→10735 / 3176→2909、
+    //   四边采纳率 .833→.876、步行总长 1312→1285，无人走出分层图；但会让 C01 成列行军到达后的方块落位挤到 0.019（tests/battle-c01.mjs
+    //   要求 0.1–0.2），所以不默认开。?flowMode=poly / view.flowMode='poly' 开
+    this.flowMode = view.flowMode ?? q58.get('flowMode') ?? 'vertex';
     this.group = new THREE.Group();
     view.scene.add(this.group);
     const mk = (geo, color) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), MAX); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); m.castShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; };
@@ -281,7 +295,8 @@ export class Battle {
     // 902069261304287232 / 901842167508992000（第 115 轮）：主战斗默认走「导航面内连续流向」——
     // 原片里人群是在导航面内连续地流，不是排成一列走格心；逐面常量只剩 fallback。
     // 关掉仍可用 battle.g3.set('continuousFlow', false) 或 URL `?continuousFlow=0`。
-    this.navigation = new BattleNavigation(world,this.view.index,{levelHeight:this.L,continuousFlow:true});
+    this.navigation = new BattleNavigation(world,this.view.index,{levelHeight:this.L,continuousFlow:true,flowMode:this.flowMode});
+    this.crowdStats = { samples: 0, overlaps: 0, peakRho: 0, alignSum: 0, alignN: 0 };
     // 906425294533394432 / 797119718477991936：洞口占用表随开局重建（跨单位状态，不能挂在一棵树上）。
     this.doors = this.doorsOn ? new DoorOccupancy() : null;
     this.doorStats = { waits: 0, waitFrames: 0, lastDenied: null };
@@ -289,7 +304,7 @@ export class Battle {
     this.t = 0; this.scale = 1; this.paused = false; this.wave = 0; this.nextWave = 3; this.selected = null;
     this.units = []; this.squads = []; this.boats = []; this.arrows = []; this.houses = [];
     // 974325184525201409：动态避让/岸礁接线的运行计数（hold/侧偏按帧计，originBlocked 按发船次计）
-    this.trafficStats = { holdFrames: 0, sidestepFrames: 0, originBlocked: 0 };
+    this.trafficStats = { holdFrames: 0, sidestepFrames: 0, originBlocked: 0, scheduled: 0, delayed: 0, delaySum: 0, predicted0: 0, predicted: 0, hullOverlapFrames: 0, reefFrames: 0, maxReef: 0 };
     this.blood.count = 0;
     this.poolGrow = [];
     this.drops = []; this.dropPoints.geometry.setDrawRange(0, 0);
@@ -732,6 +747,8 @@ export class Battle {
     mesh.scale.setScalar(bs);   // [opt-in]
     this.group.add(mesh);
     const boat = { mesh, from, stop: berth, dir, t: 0, state: 'in', land, crew: [], stains: [], trail: [], x: from[0], z: from[1], avoid: 0, inDur: origins.length ? Math.max(9, Math.hypot(from[0] - berth[0], from[1] - berth[1]) / 1.5) : 9 };
+    // [opt-in 第 58 批 boatSchedule] 时间参数化扫掠调度：整段生命期与在航船同刻船体矩形无冲突的最小出发延迟（boxtest）
+    if (this.boatSchedule) { const s = scheduleDeparture(boat, this.boats, { bs }); boat.delay = s.delay; const ts = this.trafficStats; ts.scheduled++; ts.delayed += s.delay > 0 ? 1 : 0; ts.delaySum += s.delay; ts.predicted0 += s.conflicts0; ts.predicted += s.conflicts; }
     const n = 6 + Math.min(6, this.wave * 2);
     for (let k = 0; k < n; k++) { const u = this.#spawn(TEAM.VIK, land, null, k, { x: from[0], z: from[1], y: 0.05 }, this.wave >= 3 && k === 0 ? 'big' : 'small'); u.onBoat = boat; u.seat = k; boat.crew.push(u); }
     this.boats.push(boat);
@@ -901,7 +918,9 @@ export class Battle {
     for (let bi = 0; bi < this.boats.length; bi++) {
       const b = this.boats[bi];
       if (b.state === 'in') {
-        const st = steerBoat(b, this.boats, bi, { world: this.world, except: [b.land] });
+        if (b.delay > 0) { b.delay -= dt; b.hold = false; b.x = b.from[0]; b.z = b.from[1]; }   // [opt-in boatSchedule] 母船处候发，不占让行
+        else {
+        const st = steerBoat(b, this.boats, bi, { world: this.world, except: [b.land], berthClear: this.boatSchedule ? 0.8 : 0 });
         b.hold = st.hold; this.trafficStats.holdFrames += st.hold ? 1 : 0; this.trafficStats.sidestepFrames += st.offset ? 1 : 0;
         b.avoid = (b.avoid || 0) + ((st.hold ? b.avoid || 0 : st.offset) - (b.avoid || 0)) * Math.min(1, dt * 3);
         if (!st.hold) {
@@ -909,6 +928,7 @@ export class Battle {
           const e = 1 - (1 - b.t) * (1 - b.t);
           b.x = b.from[0] + (b.stop[0] - b.from[0]) * e; b.z = b.from[1] + (b.stop[1] - b.from[1]) * e;
           if (b.t >= 1) { b.state = 'unload'; b.wait = 0; b.avoid = 0; }
+        }
         }
       } else if (b.state === 'unload') {
         b.hold = false;
@@ -937,6 +957,14 @@ export class Battle {
       // 粘在船上的血：跟着船移动
       for (const st of b.stains) this.blood.setMatrixAt(st.i, resolvePlatformAnchor(b.mesh.matrix, st.local));
       if (b.stains.length) this.blood.instanceMatrix.needsUpdate = true;
+    }
+    // [第 58 批] trafficAudit：实际船体两两俯视重叠帧 + 在航船体压陆地帧（泊位贴岸格除外；卸货中、船头仍在泊位区（距泊位 < 0.8 + 半船长 0.74）时不计——泊位区贴岸是规划期 seawayBox 放行的）——boatSchedule 补前→补后对账用
+    if (this.trafficAudit) {
+      const ts = this.trafficStats, live = this.boats.filter((b) => !(b.delay > 0)), hulls = live.map((b) => hullFootprint(b.x, b.z, b.dir, this.boatScale));
+      let ov = false; for (let i = 0; i < hulls.length && !ov; i++) for (let j = i + 1; j < hulls.length; j++) if (Math.hypot(live[i].x - live[j].x, live[i].z - live[j].z) < 2 * this.boatScale && convexDepthXZ(hulls[i], hulls[j]) > 1e-6) { ov = true; break; }
+      if (ov) ts.hullOverlapFrames++;
+      let reef = false; for (const b of live) { if (b.state === 'unload' || Math.hypot(b.x - b.stop[0], b.z - b.stop[1]) < 1.54 * this.boatScale) continue; const r = hullReef(this.world, b.x, b.z, b.dir, this.boatScale, { except: [b.land] }); if (r.depth > 1e-6) { reef = true; ts.maxReef = Math.max(ts.maxReef, r.depth); } }
+      if (reef) ts.reefFrames++;
     }
     // 984813819280191488：刚流下来的地面血泊还在往外渗（约 2.4s 铺到 1.42 倍），之后定型。
     if (this.poolGrow.length) {
@@ -976,6 +1004,8 @@ export class Battle {
     }
     // 单位
     const alive = this.units.filter((u) => !u.dead);
+    // 第 58 批 nav：群体流体的对齐项要「上一帧」的速度 —— 先记帧初位置，循环后统一写 vx/vz（不受循环顺序影响）
+    const fluid0 = this.crowdFluid && dt > 0 ? alive.map((u) => [u.x, u.z]) : null;
     for (const u of alive) {
       const stunned = stepStun(u, dt);
       if (this.c03.step(u, dt)) continue;   // C03：Plunge 跃起中
@@ -1109,11 +1139,19 @@ export class Battle {
         const s = Math.min(d, speed * dt) / d;
         // Local overlap separation supplements the stable lane target above.
         const separation = localSeparation(u,alive,dt,{heightTolerance:this.L*.6});
+        if (this.crowdFluid) { const fl = crowdFluidStep(u, alive, dt, { heightTolerance: this.L * .6 }); separation.x += fl.x; separation.z += fl.z; }
         this.#step(u, dx * s, dz * s, separation, plan);
         u.face = Math.atan2(dx, dz);
       }
       // 828984794407170048：层高缓动已上移到本循环前段 —— 落地/近战/待命所有接地状态共用同一处，
       // 走路分支不再单写一遍（写两遍会让移动单位每帧缓动两次、等效速率翻倍，不是已验收的 exp(-10) 解析曲线）。
+    }
+    if (fluid0) {
+      alive.forEach((u, i) => { u.vx = (u.x - fluid0[i][0]) / dt; u.vz = (u.z - fluid0[i][1]) / dt; });
+      if ((this.crowdStats.frame = (this.crowdStats.frame ?? 0) + 1) % 10 === 0) {
+        const m = crowdMetrics(alive, { heightTolerance: this.L * .6 }), cs = this.crowdStats;
+        cs.samples++; cs.overlaps += m.overlaps; cs.peakRho = Math.max(cs.peakRho, m.peakRho); if (m.align !== null) { cs.alignSum += m.align * m.pairs; cs.alignN += m.pairs; }
+      }
     }
     // 洞口占用收尾：死者/消失者的占用与排队要立刻摘掉，否则后面的人会白等一个 ttl。
     if (this.doors) this.doors.sweep((id) => this.units.some((u) => u.uid === id && !u.dead), this.t);
@@ -1469,7 +1507,7 @@ export class Battle {
     if (by && !v.onBoat && !v.dead) {
       // [opt-in] knockoffWater：长矛沿矛轴「顶着走」0.12（knockoff-water.hitShove），其余同原值 0.05
       const shove = this.knockoff ? hitShove(v, by, thrust) : (() => { const dx = v.x - by.x, dz = v.z - by.z, d = Math.hypot(dx, dz) || 1; return { nx: dx / d, nz: dz / d, dist: 0.05, spear: false }; })();
-      const nx = shove.nx, nz = shove.nz;
+      const nx = shove.nx, nz = shove.nz, ox = v.x, oz = v.z;
       v.x += nx * shove.dist; v.z += nz * shove.dist;
       for (let k = 0; k < 4; k++) this.drops.push({ x: v.x, y: v.y + 0.12, z: v.z, vx: nx * (0.5 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.3, vy: 0.2 + Math.random() * 0.35, vz: nz * (0.5 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.3 });
       // 崖边：往后一步就比脚下低 ≥ 2 层 → 被打下去
@@ -1483,6 +1521,9 @@ export class Battle {
         beginKnockoff(v, shove, v.navFloor ?? (here ? w.top(here) : 0), shove.spear ? 2.2 : 1.6);
         this.drownStats.knocked++;
       }
+      // 第 58 批 nav：没被打下崖 / 落水时，击退后的位置必须仍在分层图里、身体圆盘放得下 —— 否则退回原地
+      // （实测 quad 岛约 1/6 局有守军被推进 3 层高的实心格，navFloor 2 却站在 top 3 的格里，走出分层图）
+      if (!v.fall && !v.drown) { const node = this.navigation.unitNode(v); if (!node || !this.navigation.discFits(node, v.x, v.z, v.radius ?? this.navigation.radius)) { v.x = ox; v.z = oz; } }
     }
     const hpBefore = v.hp;
     damageCombatUnit(v);
@@ -1624,7 +1665,9 @@ export class Battle {
     const from = [u.x, u.y + 0.15*(u.bodyScale??1), u.z];
     const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
     const contract = this.shotContract;
-    const shot = pickBallisticShot(this.projectileTable??defaultBallisticTable, dist, to[1] - from[1],
+    // 第 58 批 ballisticDrag：未显式装表时换原版 drag=2 + 原 Cost 表达式的烘焙表（BATTLE_DRAG_BALLISTIC），箭按烘焙折线飞
+    const table = this.projectileTable ?? (this.ballisticDrag ? battleDragBallisticTable() : defaultBallisticTable);
+    const shot = pickBallisticShot(table, dist, to[1] - from[1],
       contract ? (s) => contract.validate(from, to, s, G).ok : null);
     if (!shot) { this.group.remove(m); return; }   // 查表没有解或契约全拒：够不着/不合法
     // 轨迹线：从出箭点到箭当前位置，随箭一起长；落定就收掉
