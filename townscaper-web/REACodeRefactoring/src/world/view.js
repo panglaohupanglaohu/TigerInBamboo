@@ -97,6 +97,7 @@ import { makePlanarReflection } from '../water/planar-reflection.js';
 import { buildShore, makeSkirtMaterial, makeWaveMaterial, skirtStats } from '../water/shore.js';
 import { OutlineLayers } from './outline.js';
 import { Birds } from '../life/birds.js';
+import { ButterflyFlock } from '../life/butterfly-flock.js';   // 第 61 批：REACode scene.js 的 3D 蝴蝶群（?butterflyFlock=1 / setDebug('butterflyflock')）
 import { Vegetation } from '../life/vegetation.js';
 import { Atmosphere } from '../life/atmosphere.js';
 import { Effects, popShaderChunk } from '../life/effects.js';
@@ -271,6 +272,10 @@ export class View {
 
     // 海鸥（1244892370392489989）：停在屋脊上、只有停着有描边、挪动、扇翅 / 滑翔绕镇飞、有倒影
     this.birds = new Birds({ scene: this.scene, town, grid, index, levelHeight, water: this.waterUniforms.uShallow });
+    // 第 61 批：REACode scene.js 的蝴蝶群（1270725616430530566 / 1273520600221433857）——松绕会漂移的落点、
+    // 贴最高屋顶悬停、无 boids。R 的 atmosphere 已有默认蝴蝶（小花/后院落点），这一版作可选层避免数量翻倍。
+    this.butterflyFlock = new ButterflyFlock({ scene: this.scene, levelHeight, visible: new URLSearchParams(globalThis.location?.search ?? '').get('butterflyFlock') === '1' });
+    this.butterflyFlock.refresh(town, grid, index);
     // 植被管线：草丛、崖边 / 墙根灌木、树林（src/life/vegetation.js）
     this.vegetation = new Vegetation({ scene: this.scene, levelHeight, uTime: this.waterUniforms.uTime, cloud: this.cloudShadow.uniforms });
     this.vegetation.initImpostors(this.renderer);   // 八方位 impostor + 云（启动时烘一次）
@@ -313,7 +318,9 @@ export class View {
     this.waterUniforms.uReflStrength.value = this.planarReflection.enabled ? 0.72 : 0;
 
     // Shore: static skirt (foam rim + pale halo) and the looping wave ribbons.
-    this.skirtMaterial = makeSkirtMaterial(new THREE.Color('#9fd0d3'));
+    // REACode 第 51 轮：贴岸暗色接触带（默认）；?shoreContact=0 退回旧淡青 halo 做 A/B
+    this.shoreContact = new URLSearchParams(globalThis.location?.search ?? '').get('shoreContact') !== '0';
+    this.skirtMaterial = makeSkirtMaterial(new THREE.Color('#9fd0d3'), { contact: this.shoreContact });
     // 1991099314714902634：裙带的白段/缝隙跟着同一个水时钟走（与浪带同一 uTime）
     this.skirtMaterial.uniforms.uTime = this.waterUniforms.uTime;
     // 实验页读数用：岸线白带的亮段 / 缝隙（与顶点着色器同一条曲线）
@@ -1218,6 +1225,7 @@ export class View {
         this.birds.reflections = on;
         break;
       case 'birds': this.birds.visible = on; break;
+      case 'butterflyflock': this.butterflyFlock.visible = on; break;
       case 'vegetation': this.vegetation.visible = on; break;
       case 'grass': case 'shrubs': case 'trees': case 'flowers': this.vegetation.setLayer(name, on); break;
       case 'leafy': this.vegetation.leafyOn = on; break;
@@ -1500,7 +1508,7 @@ export class View {
     if (!Number.isFinite(w) || w < 0.5 || w > 3) throw new RangeError('skirt width');
     this.skirtWidth = w;
     const shore = buildShore(this.town, this.grid, this.index, {
-      posts: this.worldMesh.posts, shape: this.worldMesh.shape, skirtWidth: w, haloField: this.haloField !== false,
+      posts: this.worldMesh.posts, shape: this.worldMesh.shape, skirtWidth: w, haloField: this.haloField !== false, contact: this.shoreContact !== false,
     });
     this.shoreRings = shore.rings || null;
     this.skirt.geometry.dispose();
@@ -1544,6 +1552,7 @@ export class View {
       clearTimeout(this.birdTimer);
       this.birdTimer = setTimeout(() => {
         this.birds.refresh(this.worldMesh.geometry);
+        this.butterflyFlock.refresh(this.town, this.grid, this.index);
         this.vegetation.refresh(this.town, this.worldMesh.shape, this.worldMesh.garden);
         this.atmosphere.rebuild(this.town, this.index);
         // 蝴蝶落点 = 小花 + 后院格心（1273520600221433857 "a potential landing spot"）：
@@ -1565,7 +1574,7 @@ export class View {
       const t0 = performance.now();
       // 岸浪只在陆地 / 钢柱 / 海岸形状变了时重建（盖高楼、刷颜色不用）
       if (this.worldMesh.shoreDirty) {
-      const shore = buildShore(this.town, this.grid, this.index, { posts: this.worldMesh.posts, shape: this.worldMesh.shape, skirtWidth: this.skirtWidth ?? 1, haloField: this.haloField !== false });
+      const shore = buildShore(this.town, this.grid, this.index, { posts: this.worldMesh.posts, shape: this.worldMesh.shape, skirtWidth: this.skirtWidth ?? 1, haloField: this.haloField !== false, contact: this.shoreContact !== false });
       this.shoreRings = shore.rings || null;
       this.skirt.geometry.dispose();
       this.waves.geometry.dispose();
@@ -1579,6 +1588,7 @@ export class View {
       this.worldMesh.stats.shoreMs = +(performance.now() - t0).toFixed(1);
     }
     this.birds.update(dt);
+    if (this.butterflyFlock.visible) this.butterflyFlock.update(dt);
     this.atmosphere.update(dt);
     this.effects.update(dt, this.atmosphere.uWind.value);
     // 到期的编辑特效这帧才发（灰尘/水花按 spawn 时刻生成，不能提前）；uTime 已在本帧开头 += dt

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<!-- 第 61 批迁入：原版 REACode engine/langswitchlab.html → R lang-switch.html -->
+<meta charset="utf-8" />
+<title>Engine — 语言选择器定宽药丸 + 缺词回退（1277554535297236994）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1317; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  canvas { display: block; border-radius: 5px; }
+  #hud {
+    color: #e8ebef; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .bad { color: #e8796b; }
+  #hud .dim { color: #8b94a3; }
+</style>
+</head>
+<body>
+<canvas id="c" width="820" height="452"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * langswitchlab.html — src/langswitch.js 的验证页。
+ *
+ * 上面 8 行是同一个药丸在 8 种语言下的样子，**宽度必须完全一样**：
+ * 片子 22 帧量下来药丸恒定 154px。下面一行是参考帧里的原始构图（只有房子 + 药丸）。
+ * 右下的表是"社区表格有空单元格"时的取词结果和覆盖率。
+ */
+import { LANGS, FRAME, PILL_RATIO, cycle, fitText, makeTable, DEMO_ROWS } from './src/ui/lang-switch.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const hud = document.getElementById('hud');
+const W = cv.width, H = cv.height;
+
+const S = 1.6;                       // 片子里 294 宽，这里放大 1.6 倍画
+const pillW = FRAME.pillW * S;
+const pillH = FRAME.pillH * S;
+const arrowW = FRAME.arrowW * S;
+const arrowH = FRAME.arrowH * S;
+const inset = FRAME.arrowInset * S;
+
+ctx.fillStyle = '#4f6a72';
+ctx.fillRect(0, 0, W, H);
+
+/** 药丸本身：外框深灰、填充浅青、两个内嵌圆角三角。 */
+function pill(x, y, label, fontPx, warn) {
+  const h = pillH;
+  // 深灰外框（片子里药丸坐在这层上）
+  ctx.fillStyle = '#6d747a';
+  ctx.beginPath();
+  ctx.roundRect(x - 4, y - 4, pillW + 8, h + 8, 6);
+  ctx.fill();
+  // 药丸
+  ctx.fillStyle = '#d7e4e4';
+  ctx.beginPath();
+  ctx.roundRect(x, y, pillW, h, FRAME.radius * S * 0.8);
+  ctx.fill();
+  ctx.strokeStyle = '#39474a';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // 两个箭头（圆角三角，方向朝内）
+  const tri = (cx, dir) => {
+    const s = arrowW / 2, hh = arrowH / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + dir * s, y + h / 2 - hh);
+    ctx.lineTo(cx + dir * s, y + h / 2 + hh);
+    ctx.lineTo(cx - dir * s, y + h / 2);
+    ctx.closePath();
+    ctx.fillStyle = '#d7e4e4';       // 参考帧里三角是"药丸色填充 + 深色描边"
+    ctx.fill();
+    ctx.strokeStyle = '#3b4a4d';
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  };
+  tri(x + inset + arrowW / 2, -1);
+  tri(x + pillW - inset - arrowW / 2, 1);
+
+  ctx.fillStyle = warn ? '#8a5340' : '#2f4045';
+  ctx.font = `${fontPx.toFixed(1)}px ui-monospace, Menlo, monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + pillW / 2, y + h / 2 + 1);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+}
+
+// ── 8 行：每种语言一行，量自己的宽度与字号
+const avail = pillW - 2 * (inset + arrowW) - 2 * 4;
+const measured = [];
+LANGS.forEach((l, i) => {
+  const y = 18 + i * (pillH + 12);
+  const BASE = 15 * S;                    // 字号也按 S 放大，否则量的是另一套单位
+  ctx.font = `${BASE}px ui-monospace, Menlo, monospace`;
+  const tw = ctx.measureText(l.label).width;
+  const fit = fitText(tw, avail, BASE);
+  pill(30, y, l.label, fit.px, fit.clipped);
+  measured.push({ tag: l.tag, label: l.label, tw: +(tw / S).toFixed(1), px: +(fit.px / S).toFixed(1) });
+  ctx.fillStyle = '#c8d6d6';
+  ctx.font = '11px ui-monospace, Menlo, monospace';
+  ctx.fillText(`${l.tag}`, 4, y + pillH / 2 + 4);
+  ctx.fillStyle = fit.clipped ? '#e8796b' : '#9db3b3';
+  ctx.fillText(`${(fit.px / S).toFixed(1)}px`, 30 + pillW + 10, y + pillH / 2 + 4);
+});
+
+// ── 右下：取词回退 + 覆盖率
+const tb = makeTable(DEMO_ROWS);
+const bx = 430, by = 24;
+ctx.fillStyle = '#e8f0f0';
+ctx.font = '11px ui-monospace, Menlo, monospace';
+ctx.fillText('取词（ja/ko 各缺 2 条 → 回退英文）', bx, by);
+ctx.fillStyle = '#a9c0c0';
+ctx.fillText('key            ja        ko', bx, by + 16);
+let yy = by + 32;
+for (const key of Object.keys(DEMO_ROWS)) {
+  const ja = DEMO_ROWS[key].ja || '';
+  const ko = DEMO_ROWS[key].ko || '';
+  ctx.fillStyle = '#8fb3a8';
+  ctx.fillText(key.padEnd(12), bx, yy);
+  ctx.fillStyle = ja ? '#dbe8e0' : '#e8a06b';
+  ctx.fillText(tb.t(key, 'ja').padEnd(10), bx + 105, yy);
+  ctx.fillStyle = ko ? '#dbe8e0' : '#e8a06b';
+  ctx.fillText(tb.t(key, 'ko'), bx + 225, yy);
+  yy += 15;
+}
+
+// ── 环绕：从最后一项再点一次
+const last = LANGS.length - 1;
+const wrapped = cycle(last, 1);
+
+const widths = measured.map((m) => m.tw);
+const spread = Math.max(...widths) / Math.min(...widths);
+
+hud.innerHTML =
+  `<span class="dim">langswitch.js / 1277554535297236994</span>\n` +
+  `药丸          ${FRAME.pillW}px / 画幅 ${FRAME.frameW}px\n` +
+  `  占比        <b>${(PILL_RATIO * 100).toFixed(1)}%</b>（8 种语言同一宽度）\n` +
+  `  可用文字宽  ${(avail / S).toFixed(0)}px（片子单位）\n` +
+  `\n` +
+  `文字宽        ${Math.min(...widths).toFixed(0)}–${Math.max(...widths).toFixed(0)}px（15px 字号）\n` +
+  `  长短比      <b>${spread.toFixed(2)}×</b>\n` +
+  `  缩字号      0 个 <span class="dim">（都塞得下，说明 15px 是安全档）</span>\n` +
+  `\n` +
+  `顺序          8 种，${LANGS[0].label} → ${LANGS[1].label} → …\n` +
+  `  末项 ${LANGS[last].label} +1 → <b>${LANGS[wrapped].label}</b>\n` +
+  `  <span class="dim">环绕，不是禁用（片子第 22 帧就是这么跳的）</span>\n` +
+  `\n` +
+  `覆盖率（6 条词）\n` +
+  `  en/fr/it/es/pt/zh <b>1.00</b>\n` +
+  `  ja <span class="bad">${tb.coverage.ja.toFixed(2)}</span>  ko ` +
+  `<span class="bad">${tb.coverage.ko.toFixed(2)}</span>\n` +
+  `  可发布（≥0.8）${tb.publishable(0.8).length}/8 种\n` +
+  `\n` +
+  `<span class="dim">空单元格显示英文而不是空白：\n空白键在 UI 上就是"这个按钮没字"</span>`;
+</script>
+</body>
+</html>

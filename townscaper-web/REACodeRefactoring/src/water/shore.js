@@ -104,7 +104,7 @@ function distanceField(town, grid, index, ptsOf, res = 0.07, pad = 2.5) {
 /**
  * @returns {{skirt: THREE.BufferGeometry, waves: THREE.BufferGeometry}}
  */
-export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves = 2, foot = 0.075, shape = null, skirtWidth = 1, haloField = true } = {}) {
+export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves = 2, foot = 0.075, shape = null, skirtWidth = 1, haloField = true, contact = true } = {}) {
   if (![reach, foot].every(Number.isFinite) || reach <= 0 || foot < 0 || !Number.isInteger(waves) || waves < 0 || waves > 32) throw new RangeError('shore options');
   // 1215644531221311488 "(Also, the wave skirt stretches further this time)"：
   // 裙带宽度是**尺度**参数（片内那圈三角裙伸到约一个建筑进深），默认 1 = 旧窄带，原片宽档约 1.6。
@@ -179,7 +179,9 @@ export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves =
     // 湾内相邻法线收敛时它就会自己翻过去（实测 halo 三角 30/806 反向）。
     // 这里改成沿「平滑后的外推方向」在场上 march 到固定真距离；march 不到
     // （细到没有水的内港）才退回旧等比点，保证不出现超远点。
-    const haloK = 1.35 * skirtWidth;
+    // REACode 第 51 轮（234fee3ab shore.js）：片子里靠岸的水比外海暗 19%（白线 2px → 1px 暗边 L 0.21 → 水 L 0.233），
+    // 旧 halo 把淡青以 0.42 铺到 1.35d 外是符号反了 → contact 档改成暗色接触带、收窄到 0.45d。
+    const haloK = (contact ? 0.45 : 1.35) * skirtWidth;
     haloTarget = (reach + foot) * haloK;
     const haloOffsets = new Float32Array(N);
     const hDir = new Float64Array(N * 2), hd = new Float64Array(N);
@@ -226,7 +228,7 @@ export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves =
       const u = arc[i] / Math.max(perimeter, 1e-9) * Math.PI * 2;
       sPos.push(s.x - vx * 0.06 * skirtWidth, 0.006, s.z - vz * 0.06 * skirtWidth); sA.push(0.95); sArc.push(u);
       sPos.push(s.x + vx * 0.12 * skirtWidth, 0.006, s.z + vz * 0.12 * skirtWidth); sA.push(0.0); sArc.push(u);
-      sPos.push(s.x + vx * 0.04 * skirtWidth, 0.004, s.z + vz * 0.04 * skirtWidth); sA.push(-0.42); sArc.push(u);   // halo: negative = tint
+      sPos.push(s.x + vx * 0.04 * skirtWidth, 0.004, s.z + vz * 0.04 * skirtWidth); sA.push(contact ? -0.20 : -0.42); sArc.push(u);   // halo/contact: negative = tint（contact 档为压暗色）
       hd[i] = Math.max(hd[i], 0.05 * (reach + foot) * skirtWidth);
       haloOffsets[i] = hd[i]; haloAll.push(hd[i]);
       sPos.push(s.x + hDir[i * 2] * hd[i], 0.004, s.z + hDir[i * 2 + 1] * hd[i]); sA.push(-0.0); sArc.push(u);
@@ -327,11 +329,16 @@ export function buildShore(town, grid, index, { posts = [], reach = 0.7, waves =
   return {
     skirt, waves: wavesGeo, shoreLine: lines(yLine), seaLine: lines(bLine),
     // 裙带外圈离岸距离账（1664566546683899905）：场落点时 cv→0，等比外推时 cv 大
-    rings: { haloField, haloTarget, haloOffsets: haloAll, halo: stat(haloAll), haloMarched, haloFallback },
+    rings: { contact, haloField, haloTarget, haloOffsets: haloAll, halo: stat(haloAll), haloMarched, haloFallback },
   };
 }
 
-export function makeSkirtMaterial(waterTint) {
+/**
+ * @param waterTint 水色。contact 档（默认，REACode 第 51 轮）里负 alpha 段画的是由它压暗（×0.45）得到的接触暗带，
+ *   换代配色时不串色；contact=false 退回旧淡青 halo。shade 可显式指定暗带色。
+ */
+export function makeSkirtMaterial(waterTint, { contact = true, shade = null } = {}) {
+  const uTint = contact ? (shade ? shade.clone() : waterTint.clone().multiplyScalar(0.45)) : waterTint;
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -340,7 +347,7 @@ export function makeSkirtMaterial(waterTint) {
     side: THREE.DoubleSide,
     uniforms: {
       uFoam: { value: new THREE.Color('#f7fbfa') },
-      uTint: { value: waterTint },
+      uTint: { value: uTint },
       uTime: { value: 0 },
       uSkirtBreak: { value: 1 },     // 1 = 岸段分段（片内形制）；0 = 沿全岸常亮的旧档
       uSkirtDrift: { value: 0.35 },  // 缝隙沿岸扫过的角速度（弧度/秒）

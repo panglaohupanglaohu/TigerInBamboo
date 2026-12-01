@@ -3,6 +3,7 @@ import {solveWallDecoration,solveFacadeDecoration} from '../core/surface-decorat
 import { archProfile, archVoussoirs, deformedArchError } from '../core/arch-profile.js';
 import { buildingComponents } from '../core/building-components.js';
 import { hipRoof, regionRings, skeletonRoof } from '../core/hip-roof.js';
+import { blockTone, plazaShade } from '../terrain/plaza-patch.js';
 import { emitBandedTri } from './roof-band.js';   // 第 61 批：屋顶瓦带（REACode rooftileband + roofband3d），默认开
 import { seatChimney, PITCHES, THATCH } from '../core/house-kit.js';
 import { offsetRing } from '../core/straight-skeleton.js';
@@ -122,7 +123,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   };
 
   /* ---- 后院：地面层（顶=1 的码头格）连通块碰不到水 / 网格边 ------------------- */
-  const courtyard = classifyCourtyards(world, { tops });
+  const courtyard = classifyCourtyards(world, { tops, quayWalls: !!world.quayYards });   // C07 quayyards：临水边按码头护墙封边
   const yard = courtyard.mask;
   const yardComps = courtyard.components;
   const path = new Uint8Array(n);
@@ -467,10 +468,13 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
         } else if (yard[c.id]) {
           w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, hash01(c.id * 5) < 0.5 ? K.lawn : K.lawnAlt, 0.97 + 0.06 * hash01(c.id));
         } else {
-          const pc = hash01(c.id * 5) < 0.5 ? K.paving : K.pavingAlt;
+          // REACode plazapatch（1671840905957978113）：地面按整块（3×3 格）同色铺、块间留缝，而不是逐格掷硬币（读成雪花）。
+          // 关：world.plazaBlock === false 或 reaPaint.plazaBlock === false → 原逐格两色逐位不变。
+          const blocky = world.plazaBlock !== false && globalThis.reaPaint?.plazaBlock !== false;
+          const pc = blocky ? (blockTone(c.cx, c.cz) ? K.pavingAlt : K.paving) : (hash01(c.id * 5) < 0.5 ? K.paving : K.pavingAlt);
           w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, pc, 0.78);           // 砖缝
           const ins = c.pts.map((p) => [mix(p.x, c.cx, 0.07), y + 0.003, mix(p.z, c.cz, 0.07)]);
-          w.poly(ins, UP, pc, 0.97 + 0.08 * hash01(c.id));
+          w.poly(ins, UP, pc, (0.97 + 0.08 * hash01(c.id)) * (blocky ? plazaShade(c.cx, c.cz) : 1));
         }
         for (let i = 0; i < c.n; i++) {
           const nb = nbr(c, i);
@@ -645,7 +649,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   const yardWalls = world.yardWalls ? drawYardWalls(w, world, planYardWalls(world, { components: yardComps, path }), { L, K }) : null;
   const yardCells = new Set(), pathCells = new Set();
   for (let i = 0; i < n; i++) { if (yard[i]) yardCells.add(i); if (path[i]) pathCells.add(i); }
-  return { canalBridges, churchDoors: churchDoorLog, openings: openingLog, steel, yardWalls, lintels, archHoles, archCuts, facadeRuns: facadeRunList,yardProps,roofStats,grassPlan,archBudgets,archWedges,archVoussoirLog,decoPlacements,decoDrawn,decoDropped,decoSolved,decoFailures,archCount,archSegments,decorationGroups: decoration.components.length, posts, yards, yardCells, pathCells, yardOpenings: courtyard.openComponents, chimneys, modules: moduleSigs.size, moduleParts: { wall: debugModules ? moduleSigs.size : 0, roof: partSigs.roof.size, base: partSigs.base.size, modules: moduleSigs.size, quads: { ...partQuads } }, doors: door.size };
+  return { canalBridges, churchDoors: churchDoorLog, openings: openingLog, steel, yardWalls, lintels, archHoles, archCuts, facadeRuns: facadeRunList,yardProps,roofStats,grassPlan,archBudgets,archWedges,archVoussoirLog,decoPlacements,decoDrawn,decoDropped,decoSolved,decoFailures,archCount,archSegments,decorationGroups: decoration.components.length, posts, yards, yardCells, pathCells, yardOpenings: courtyard.openComponents, quaySealed: courtyard.quaySealed, gardenC07: gardenC07Summary(gardenC07, yardComps, path), chimneys, modules: moduleSigs.size, moduleParts: { wall: debugModules ? moduleSigs.size : 0, roof: partSigs.roof.size, base: partSigs.base.size, modules: moduleSigs.size, quads: { ...partQuads } }, doors: door.size };
 }
 
 /**
@@ -987,4 +991,12 @@ function segDist(px, pz, ax, az, bx, bz) {
   if (len2 < 1e-12) return Math.hypot(px - ax, pz - az);
   const t = clamp(((px - ax) * dx + (pz - az) * dz) / len2, 0, 1);
   return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+}
+
+// C07 地块账（测试/面板读）：plots/plotCells 为计数，paths/doors/hubs 为院内格 id 列表
+function gardenC07Summary(g, comps, path) {
+  if (!g) return null;
+  const paths = [];
+  for (const comp of comps) for (const c of comp) if (path[c.id]) paths.push(c.id);
+  return { stats: g.stats, plots: g.plots.length, plotCells: g.plotOf.size, paths, doors: [...g.doorCells.keys()], hubs: [...g.hubs] };
 }

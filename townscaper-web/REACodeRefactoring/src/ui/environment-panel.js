@@ -9,7 +9,7 @@ export function mountEnvironmentPanel(view, { getScene }) {
   const host = document.getElementById('environment-panel');
   if (!host) return;
   host.querySelector('summary').textContent='场景能力 · 天气、水、生命与渲染';
-  const toggles = [['shrubtex', '纯纹理灌木'], ['wind', '风场箭头'], ['snow', '飘雪与表面积雪'], ['fog', '岛周薄雾'], ['clouds', '流动云层'], ['cloudshadow', '近云投影'], ['moody', '远景阴云'], ['shadows', '柔和投影'], ['lightonly', '只看光照'], ['textureonly', '只看贴图'], ['aomesh', 'AO 烘焙网格'], ['bakesun', '烘焙太阳阴影'], ['squarehex', '切角顶面'], ['rayvistint', '开阔度压暗地面'], ['flags', '迎风旗帜'], ['waves', '岸浪'], ['waterfalls', '瀑布'], ['birds', '海鸥'], ['butterflies', '蝴蝶群'], ['modules', '模块签名配色']];
+  const toggles = [['shrubtex', '纯纹理灌木'], ['wind', '风场箭头'], ['snow', '飘雪与表面积雪'], ['fog', '岛周薄雾'], ['clouds', '流动云层'], ['cloudshadow', '近云投影'], ['moody', '远景阴云'], ['shadows', '柔和投影'], ['lightonly', '只看光照'], ['textureonly', '只看贴图'], ['aomesh', 'AO 烘焙网格'], ['bakesun', '烘焙太阳阴影'], ['squarehex', '切角顶面'], ['rayvistint', '开阔度压暗地面'], ['flags', '迎风旗帜'], ['waves', '岸浪'], ['waterfalls', '瀑布'], ['birds', '海鸥'], ['butterflies', '蝴蝶群'], ['butterflyflock', '屋顶蝴蝶群（贴顶悬停）'], ['modules', '模块签名配色']];
   host.insertAdjacentHTML('beforeend', `<div class="environment-body">
     <p class="environment-note">场景可用 · 控制当前岛屿，无需跳转实验页</p>
     <div class="environment-toggles">${toggles.map(([key, label]) => `<label><input type="checkbox" data-environment="${key}">${label}</label>`).join('')}</div>
@@ -57,7 +57,7 @@ export function mountEnvironmentPanel(view, { getScene }) {
   function sync() {
     for (const box of boxes) {
       const k = box.dataset.environment;
-      const actual = { wind: view.atmosphere.arrows.visible, snow: view.atmosphere.snow.visible, fog: view.atmosphere.fog.visible, clouds: view.vegetation.cloudField?.mesh.visible, moody: view.vegetation.backdrop?.mesh.visible, cloudshadow: view.cloudShadow.enabled, shadows: view.sun.castShadow, lightonly: view.lightOnlyOn, textureonly: !!view.textureOnlyOn.value, flags: view.decor.flags.visible, waves: view.waves.visible, waterfalls: view.waterfalls.group.visible, birds: view.birds.visible, butterflies: view.decor.butterflies.visible, modules: view.worldMesh.debugModules };
+      const actual = { wind: view.atmosphere.arrows.visible, snow: view.atmosphere.snow.visible, fog: view.atmosphere.fog.visible, clouds: view.vegetation.cloudField?.mesh.visible, moody: view.vegetation.backdrop?.mesh.visible, cloudshadow: view.cloudShadow.enabled, shadows: view.sun.castShadow, lightonly: view.lightOnlyOn, textureonly: !!view.textureOnlyOn.value, flags: view.decor.flags.visible, waves: view.waves.visible, waterfalls: view.waterfalls.group.visible, birds: view.birds.visible, butterflies: view.decor.butterflies.visible, butterflyflock: !!view.butterflyFlock?.visible, modules: view.worldMesh.debugModules };
       box.checked = !!(actual[k] ?? view.debugState?.[k]);
     }
     time.value = view.timeOfDay;

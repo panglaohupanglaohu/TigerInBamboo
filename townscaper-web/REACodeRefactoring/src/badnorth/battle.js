@@ -47,6 +47,7 @@ import { BattleC02 } from './battle-c02.js';  // 第 56 批 C02：不规则血�
  */
 
 import * as THREE from 'three';
+import { bloodTextureCached } from './blood-decal.js';   // 第 61 批：血迹贴花贴图（?bloodTex=1 开，原作仅 combatlab 用）
 import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
 import { terrainCollider } from '../terrain/terrain-collide.js';
@@ -179,8 +180,15 @@ export class Battle {
     this.dropPoints.frustumCulled = false; this.dropPoints.renderOrder = 6;
     this.group.add(this.dropPoints);
     // 血：贴地的扁圆（累积，不消失 —— 环境叙事）
-    const splat = new THREE.CircleGeometry(1, 9); splat.rotateX(-Math.PI / 2);
-    this.blood = new THREE.InstancedMesh(splat, new THREE.MeshBasicMaterial({ color: '#8e1f24', transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 600);
+    // 第 61 批（REACode blooddecal + meleeblood）：血用三层结构贴图（核心团/外沿碎团/卫星点，沿喷溅向拉长 1.6×）。
+    // 原作只在 combatlab 用它、主战斗仍是纯色圆片（且 C02 bloodShape 另有不规则贴图档）→ 这里同口径：
+    // ?bloodTex=1 或 view.bloodTex=true 才开，默认圆片不变。
+    this.bloodTex = (view.bloodTex === true || q58.get('bloodTex') === '1') && typeof document !== 'undefined';
+    const splat = this.bloodTex ? new THREE.PlaneGeometry(2, 2) : new THREE.CircleGeometry(1, 9); splat.rotateX(-Math.PI / 2);
+    const bloodMat = this.bloodTex
+      ? new THREE.MeshBasicMaterial({ map: bloodTextureCached(1, -0.6), color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+      : new THREE.MeshBasicMaterial({ color: '#8e1f24', transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    this.blood = new THREE.InstancedMesh(splat, bloodMat, 600);
     this.blood.count = 0; this.blood.frustumCulled = false; this.blood.renderOrder = 5;
     this.group.add(this.blood);
     // 箭：细长条

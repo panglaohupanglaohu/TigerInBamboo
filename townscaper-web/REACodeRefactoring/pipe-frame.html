@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<!-- 第 61 批迁入：原版 REACode pipeframelab.html → R pipe-frame.html -->
+<meta charset="utf-8">
+<title>pipeframe lab — 管架（rung 0.106H / hook 0.119H / 45° 斜撑）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:16px; padding:14px; align-items:flex-start; }
+  canvas { background:#e9e7ee; border-radius:4px; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; min-width:380px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="640" height="640"></canvas>
+  <pre id="out">measuring…</pre>
+</div>
+<script type="module">
+import { FRAME, buildFrame, drawFrame, project, fitView } from './src/build/pipe-frame.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const f = buildFrame({ bays: 3, bayW: 1.0 });
+
+const VIEW = fitView(f, 640, 640, 46);
+function paint() {
+  ctx.fillStyle = '#e9e7ee';
+  ctx.fillRect(0, 0, 640, 640);
+  drawFrame(ctx, f, VIEW);
+}
+paint();
+
+// ---- 自检 1：比例是否落回实测（以柱高为 1）----
+const H = 1;
+const rungN = f.rungs.length / (f.posts.length / 2);
+const rungPitchNorm = H / (rungN + 1);
+const hookPitchNorm = (f.hooks[3].x - f.hooks[1].x) / 1;
+
+// ---- 自检 2：顶梁下净空 vs 床垫（原文硬约束）----
+const c = f.check;
+
+// ---- 自检 3：每根立柱都真的画出来了（等轴投影里"顶梁行"不是一行，不能按行扫）----
+const img = ctx.getImageData(0, 0, 640, 640).data;
+const dark = (x, y) => { const p = (y * 640 + x) * 4; return img[p] < 110 && img[p + 1] < 110; };
+let darkPx = 0;
+for (let y = 0; y < 640; y += 2) for (let x = 0; x < 640; x += 2) if (dark(x, y)) darkPx++;
+
+// 对每根立柱：在它投影出的中段取 3px 宽的竖条，数暗像素
+let inked = 0;
+const miss = [];
+for (const p of f.posts) {
+  const m = project({ x: p.x, y: (p.y0 + p.y1) / 2, z: p.z }, VIEW.ox, VIEW.oy, VIEW.s);
+  let n = 0;
+  for (let dy = -12; dy <= 12; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const X = Math.round(m.x + dx), Y = Math.round(m.y + dy);
+    if (X >= 0 && Y >= 0 && X < 640 && Y < 640 && dark(X, Y)) n++;
+  }
+  if (n >= 8) inked++; else miss.push([p.x.toFixed(2), p.z.toFixed(2), n]);
+}
+// 顶梁画出来了没有：数顶梁投影端点处的暗像素
+let beamInk = 0;
+for (const bm of f.beams) {
+  const a = project(bm.a, VIEW.ox, VIEW.oy, VIEW.s);
+  if (dark(Math.round(a.x), Math.round(a.y))) beamInk++;
+}
+const cols = inked;
+
+document.getElementById('out').innerHTML = `<b>比例（归一化到柱高 = 1）</b>
+  rungPitch   ${FRAME.rungPitch}   实测 55/520 = 0.106
+  hookPitch   ${FRAME.hookPitch}   实测 62/520 = 0.119
+  postGap     ${FRAME.postGap}     实测 78/520 = 0.150
+  tube        ${FRAME.tube}        估计（掩码分割失败：视口线混在管里）
+  braceAngle  ${(FRAME.braceAngle * 180 / Math.PI).toFixed(0)}°    实测
+
+<b>取景</b>
+  fitView → ox ${VIEW.ox.toFixed(1)} oy ${VIEW.oy.toFixed(1)} s ${VIEW.s.toFixed(1)}
+
+<b>生成结果</b>
+  立柱 ${f.posts.length}   横档 ${f.rungs.length}（每塔 ${rungN}）  顶梁 ${f.beams.length}
+  挂钩 ${f.hooks.length}（${c.hookCount} 个位置 × 前后 2）  斜撑 ${f.braces.length}  软垫 ${f.cushions.length}
+  回读 rungPitch ${rungPitchNorm.toFixed(3)}（目标 0.106）${Math.abs(rungPitchNorm - 0.106) < 0.02 ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}
+  回读 hookPitch ${hookPitchNorm.toFixed(3)}（目标 0.119）${Math.abs(hookPitchNorm - 0.119) < 0.02 ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}
+
+<b>硬约束：原文"mattress you can slide under the monkey bars"</b>
+  挂钩下沿 y ${c.barY}
+  床垫顶   y ${c.mattressTop}
+  净空     ${c.free}   需要 ≥ ${c.need}
+  ${c.ok ? '<span class="ok">✓ 能滑进去</span>' : '<span class="bad">✗ 卡住 —— 调 H 或降 mattressH</span>'}
+
+<b>画面回读</b>
+  暗像素 ${darkPx}
+  立柱有墨 ${cols}/${f.posts.length} ${cols === f.posts.length ? '<span class="ok">✓ 一根没丢</span>' : '<span class="bad">✗ ' + JSON.stringify(miss) + '</span>'}
+  顶梁端点有墨 ${beamInk}/${f.beams.length}
+`;
+window.__lab = { f, cols, beamInk, miss };
+</script>
+</body>
+</html>

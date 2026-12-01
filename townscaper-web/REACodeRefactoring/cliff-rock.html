@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<!-- 第 61 批迁入：原版 REACode cliffrocklab.html → R cliff-rock.html -->
+<meta charset="utf-8">
+<title>cliffrock lab — 白石灰岩台地（面 L247 / 草 L200 / 唇 1.5px）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; }
+  canvas { background:#000; border-radius:4px; display:block; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; width:430px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+  .col { display:flex; flex-direction:column; gap:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <canvas id="c" width="400" height="288"></canvas>
+    <canvas id="zoom" width="400" height="288"></canvas>
+  </div>
+  <pre id="out">drawing…</pre>
+</div>
+<script type="module">
+import { CLIFF, buildTerraces, drawTerraces, layerStats, pixelDiff } from './src/terrain/cliff-rock.js';
+
+const W = 400, H = 288;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+
+// f000 的岛：一个主峰（左上）+ 一片低台地（右），所以用两组半径
+function paint(withTerraces, tune = {}) {
+  ctx.fillStyle = `rgb(${CLIFF.water.join(',')})`;
+  ctx.fillRect(0, 0, W, H);
+  if (!withTerraces) return ctx.getImageData(0, 0, W, H);
+  const lipPx = tune.lipPx ?? CLIFF.target.lipPx;
+  const basePx = tune.basePx ?? CLIFF.target.basePx;
+  // 主岛：底半径 120，往上是 96/70/46，立面 5/6/7px（实测 3–10px）
+  // f000 左侧是一整片高白崖（高 20–40px），右侧才是低台地：
+  // 面占比 12.4% / 草 40.9% 就是靠这面高崖撑起来的，全做成 5–7px 的薄台阶只有 3.1%
+  const main = buildTerraces(150, 140, [150, 116, 84, 56], [24, 14, 11, 9], {
+    seed: 3, jitter: 0.13,
+    offsets: [{ x: 0, y: 0 }, { x: 14, y: -6 }, { x: 30, y: -10 }, { x: 44, y: -12 }],
+  });
+  drawTerraces(ctx, main, { lipPx, basePx });
+  // 右边低台地（f000 右侧那片平台）
+  const side = buildTerraces(300, 190, [92, 66], [8, 6], { seed: 9, jitter: 0.1 });
+  drawTerraces(ctx, side, { lipPx, basePx });
+  return ctx.getImageData(0, 0, W, H);
+}
+
+const T = CLIFF.target;
+const err = (s) => Math.abs(s.faceL - T.faceL) + Math.abs(s.grassL - T.grassL);
+
+const sweep = [];
+for (const lipPx of [1, 1.5, 2.5]) {
+  for (const basePx of [1, 1.5, 2.5]) {
+    paint(true, { lipPx, basePx });
+    const s = layerStats(ctx.getImageData(0, 0, W, H));
+    sweep.push({ lipPx, basePx, ...s });
+  }
+}
+const best = sweep.slice().sort((a, b) => err(a) - err(b))[0];
+
+const onData = paint(true, { lipPx: best.lipPx, basePx: best.basePx });
+const stats = layerStats(ctx.getImageData(0, 0, W, H));
+const offData = paint(false).data;
+const diff = pixelDiff(offData, onData.data);
+// 截图前重画"开"的版本（offData 那一步会把画布刷成纯海）
+paint(true, { lipPx: best.lipPx, basePx: best.basePx });
+
+const zc = document.getElementById('zoom').getContext('2d');
+zc.imageSmoothingEnabled = false;
+zc.drawImage(cv, 120, 120, 130, 100, 0, 0, 400, 288);
+
+const ok = (v, lo, hi) => (v >= lo && v <= hi ? '<span class="ok">OK</span>' : '<span class="bad">跑偏</span>');
+
+document.getElementById('out').innerHTML = `<b>实测（f000.png 400×288，逐像素分类）</b>
+  崖面 rgb(${CLIFF.face.join(',')})  L=${T.faceL}（比草顶亮 47）
+  草顶 rgb(${CLIFF.grass.join(',')})  L=${T.grassL}
+  唇 ${CLIFF.lip.join(',')} ${T.lipPx}px   底部暗线 ${CLIFF.base.join(',')} ${T.basePx}px
+  海 rgb(${CLIFF.water.join(',')})
+
+<b>唇/暗线宽度扫描（9 组）</b>
+${sweep.map((s) => `  唇${String(s.lipPx).padStart(4)} 线${String(s.basePx).padStart(4)}  面L${String(s.faceL).padStart(5)} 草L${String(s.grassL).padStart(5)}  面${s.facePct}% 草${s.grassPct}%  err${err(s).toFixed(1)}${s === best ? '  ← 取' : ''}`).join('\n')}
+  取 唇=${best.lipPx}px 暗线=${best.basePx}px
+
+<b>最终一版</b>
+  面 L ${stats.faceL}  ${ok(stats.faceL, 240, 252)}     草 L ${stats.grassL}  ${ok(stats.grassL, 194, 206)}
+  面占比 ${stats.facePct}%  草占比 ${stats.grassPct}%  最亮 ${stats.lipMax}
+  目标 f000 同判据：面 12.4% / 草 40.9%  ${ok(stats.facePct, 9, 16)} ${ok(stats.grassPct, 34, 48)}
+
+<b>A/B 同机位差异（开/关台地）</b>
+  ${diff.toFixed(2)}% 像素变化
+
+<b>三件套（缺一条就塌）</b>
+  ① 立面近白偏青（不是灰）—— 灰会让整岛显脏
+  ② 顶部亮唇 1.5px 近 255 —— 台阶之间的"折页"全靠它
+  ③ 立面底部 1.5px 暗线 —— 没它就分不出层级
+  另：立面颜色要**竖向渐变**（顶端 face → 底端 faceDeep），平涂会变成一片塑料白。
+
+<b>落点</b>
+  Bad North 风格的地形（src/terrain / 岛生成）在 extrude 台地时调用：
+  buildTerraces(每层半径, 每层立面高) → drawTerraces；不要给崖面贴任何纹理，
+  这条片子里崖面上**没有一个可辨的纹理像素**（逐列只有 W/M 两档）。`;
+
+window.__lab = { sweep, best, stats, diff };
+</script>
+</body>
+</html>
