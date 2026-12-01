@@ -1,6 +1,6 @@
 ## 2026-12-01 高山圣城体素跟随＋山形笔刷检查点
 
-体素山顶在步道 8–16 m 内跟随行走面（细分 1.5 m，`?citadelVoxelFollow=0` 关）；高度场改径向精确求交（原局部线性插值在大三角形上高估约 1.6 m，是跟随后反而下沉的根因）。审计同起点：高山圣城下沉 781→93、悬空 347→208、穿模 0；旧港下沉 349→20、悬空 144→0、穿模 3（既有街面）。高山圣城去掉「古堡 · 搭建」面板，换「高山圣城 · 山形笔刷」（`citadelMountainSculpt.js` / `citadelMountainSculptPanel.js`）：旧城 / 新城建筑与台面锁定，其余可抬 / 压 / 抹平 / 找平，Rivara 局部细分、坡度上限 58.4°、埋入信使自动抬回、localStorage 回放。逐格构建器只留运河交汇古堡。详情见 TODOS 同日条目；证据 `artifacts/pipeline/courier-clipping-20261130/voxel-follow/`。未发布。
+体素山顶在步道 8–16 m 内跟随行走面（细分 1.5 m，`?citadelVoxelFollow=0` 关）；高度场改径向精确求交（原局部线性插值在大三角形上高估约 1.6 m，是跟随后反而下沉的根因）。审计同起点：高山圣城下沉 781→93、悬空 347→208、穿模 0；旧港下沉 349→20、悬空 144→0、穿模 3（既有街面）。高山圣城去掉「古堡 · 搭建」面板，换「高山圣城 · 山形笔刷」（`citadelMountainSculpt.js` / `citadelMountainSculptPanel.js`）：旧城 / 新城建筑与台面锁定，其余可抬 / 压 / 抹平 / 找平，Rivara 局部细分、坡度上限 58.4°、埋入信使自动抬回、localStorage 回放。逐格构建器只留运河交汇古堡（面板标题改「运河交汇古堡 · 搭建」，下拉不含高山圣城）；已 rebase 到 main `34eddfbbe`。详情见 TODOS 同日条目；证据 `artifacts/pipeline/courier-clipping-20261130/voxel-follow/`。未发布。
 
 ## 2026-12-01 信使穿模全系统修复检查点
 
