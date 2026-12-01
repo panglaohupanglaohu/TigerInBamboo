@@ -105,7 +105,11 @@ export function pathFromCaps(caps, { target = 'RGBA16F' } = {}) {
   const fragMed = caps?.measured?.mediumpBits ?? 23, filterBits = caps?.measured?.filterBits ?? null;
   const arith = fragMed <= 11 ? 'mediump' : 'highp';
   let store = 'f32';
-  if (target === 'RGBA16F') store = caps?.measured?.halfRounding === 'rtz' ? 'f16-rtz' : 'f16-rte';
+  if (target === 'RGBA16F') {
+    // 平流只把线性过滤结果原样写回：过滤单元若已输出半精度（halfFilterRounding=rte/rtz），写入不再舍入，以过滤舍入为准（第 62 批 Metal 实测）
+    const fr = caps?.measured?.halfFilterRounding;
+    store = fr === 'rte' || fr === 'rtz' ? 'f16-' + fr : caps?.measured?.halfRounding === 'rtz' ? 'f16-rtz' : 'f16-rte';
+  }
   else if (target === 'RGBA8') store = caps?.measured?.unorm8Rounding === 'rtz' ? 'u8-rtz' : 'u8-rte';
   return { store, arith, filterBits: filterBits && filterBits < 20 ? filterBits : null, note: `由本机实测推出（${target}）` };
 }

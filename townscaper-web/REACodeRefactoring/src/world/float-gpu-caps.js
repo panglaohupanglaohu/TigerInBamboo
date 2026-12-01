@@ -47,10 +47,11 @@ export function probeGpuPrecision() {
     if (colorFloat) {
       const t32 = target(gl.RGBA32F, gl.FLOAT, 1, 1); gl.viewport(0, 0, 1, 1);
       for (const prec of ['mediump', 'highp']) {
-        const p = program(`precision highp float;uniform ${prec} float a, b;out highp vec4 o;void main(){${prec} float s = a + b; ${prec} float d = s - a; o = vec4(d, 0., 0., 1.);}`);
+        // 第 62 批：减数用独立 uniform c（=a 但编译器不知道）。Apple Metal 的 fast-math 会把 (a+b)-a 化简成 b，原写法测成上限 30 位。
+        const p = program(`precision highp float;uniform ${prec} float a, b, c;out highp vec4 o;void main(){${prec} float s = a + b; ${prec} float d = s - c; o = vec4(d, 0., 0., 1.);}`);
         gl.useProgram(p); let bits = 0;
         for (let k = 4; k <= 30; k++) {
-          gl.uniform1f(gl.getUniformLocation(p, 'a'), 1); gl.uniform1f(gl.getUniformLocation(p, 'b'), 2 ** -k);
+          gl.uniform1f(gl.getUniformLocation(p, 'a'), 1); gl.uniform1f(gl.getUniformLocation(p, 'c'), 1); gl.uniform1f(gl.getUniformLocation(p, 'b'), 2 ** -k);
           gl.bindFramebuffer(gl.FRAMEBUFFER, t32.f); gl.drawArrays(gl.TRIANGLES, 0, 3);
           if (readF(t32)[0] !== 0) bits = k; else break;
         }
@@ -82,6 +83,20 @@ export function probeGpuPrecision() {
       // 取值数饱和（≥ 采样点数）说明权重精度 ≥ 10 位，按精确插值处理（SwiftShader 即如此）
       out.measured.filterBits = vals.size >= N - 1 ? null : Math.round(Math.log2(Math.max(1, vals.size - 1)));
       out.measured.filterSource = linear ? 'RGBA32F' : 'RGBA16F';
+      // 第 62 批（M5 Max Metal 真机发现）：RGBA16F 线性过滤单元的输出精度。2×1 纹理 [1, 1+2^-10]（相邻两个半精度），
+      // 在权重 0.25 / 0.75 处采样写进 RGBA32F：fp32 输出 → 1+0.25ulp / 1+0.75ulp；半精度 RTE → 1 / 1+ulp；RTZ → 1 / 1。
+      // Metal 上着色器写 RGBA16F 是截断（halfRounding=rtz），但过滤单元已按 RTE 输出半精度，平流只把采样值原样写回，
+      // 所以实际路径是 f16-rte —— 只看写入舍入会把 RGBA16F 预测错 3.3 倍（2.56e-3 vs 实测 7.75e-4）。
+      const ulp = 2 ** -10, h2 = target(gl.RGBA16F, gl.FLOAT, 2, 1, new Float32Array([1, 0, 0, 1, 1 + ulp, 0, 0, 1]), gl.LINEAR);
+      {   // 源纹理只采样不渲染，不要求 RGBA16F 可渲染
+        const d2 = target(gl.RGBA32F, gl.FLOAT, 2, 1); gl.viewport(0, 0, 2, 1);
+        const p2 = program('precision highp float;uniform highp sampler2D s;out highp vec4 o;void main(){float w = gl_FragCoord.x < 1. ? .25 : .75; o = vec4(texture(s, vec2((.5 + w) / 2., .5)).r, 0., 0., 1.);}');
+        gl.useProgram(p2); gl.bindTexture(gl.TEXTURE_2D, h2.t); gl.uniform1i(gl.getUniformLocation(p2, 's'), 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, d2.f); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const px = readF(d2), lo = (px[0] - 1) / ulp, hi = (px[4] - 1) / ulp;
+        out.measured.halfFilterValues = [lo, hi];
+        out.measured.halfFilterRounding = lo === 0 && hi === 1 ? 'rte' : lo === 0 && hi === 0 ? 'rtz' : Math.abs(lo - 0.25) < 0.02 && Math.abs(hi - 0.75) < 0.02 ? 'none' : 'other';
+      }
     }
     const err = gl.getError(); if (err) out.errors.push('GL error ' + err);
   } catch (e) { out.errors.push(e.message); }
