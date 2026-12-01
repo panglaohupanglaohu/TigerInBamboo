@@ -42,7 +42,7 @@ const VERSION = 5;
 const SCENE_IDS = ['town', 'terrain', 'fusion', 'badnorth'];
 const PALETTE_IDS = ['town', 'pastel', 'dusk'];            // core/palette.js PALETTES 键序（存档写序号）
 const TIME_IDS = ['day', 'dusk', 'night', 'bn'];           // app.js TIMES + 北境主题光照（view.timeOfDay）
-const BN_THEME_IDS = ['summer', 'dawn', 'rain', 'dusk', 'night', 'winter', 'autumn'];   // badnorth/theme.js BN_PAL 键序
+const BN_THEME_IDS = ['summer', 'dawn', 'rain', 'dusk', 'night', 'winter', 'autumn', 'chalk'];   // badnorth/theme.js BN_PAL 键序（第 8 个起需 metaVer 1 的 4 位主题字段）
 const WORLD_FLAGS = ['flatRoofs', 'churchDoors', 'canalBridges', 'steelFrame', 'yardWalls'];   // app.js ?flag= 世界开关
 const TOOL_IDS = ['build', 'erase', 'paint', 'select', 'splice'];   // index.html data-tool + ?tool=splice
 const HISTORY_MAX = 8;                    // 分享串最多带最近 8 条撤销 + 8 条重做（整快照入档的体量取舍）
@@ -88,7 +88,8 @@ export function encodeWorld(world, scene, meta = world.saveMeta) {
       if (metaBlk || uiBlk) {
         push(metaBlk ? 1 : 0, 1);
         if (metaBlk) {
-          push(0, 3);                                   // metaVer = 0，未来扩展换代
+          const metaVer = metaBlk.state?.theme > 7 ? 1 : 0;   // r62：主题 id 超 3 位才换代，旧存档逐位不变
+          push(metaVer, 3);
           if (metaBlk.palette) {
             push(1, 1);
             if (metaBlk.palette.preset) push(metaBlk.palette.preset, 2);
@@ -99,7 +100,7 @@ export function encodeWorld(world, scene, meta = world.saveMeta) {
           } else push(0, 1);
           if (metaBlk.state) {
             push(1, 1);
-            push(metaBlk.state.tod, 2); push(metaBlk.state.theme, 3); push(metaBlk.state.flags, 5);
+            push(metaBlk.state.tod, 2); push(metaBlk.state.theme, metaVer ? 4 : 3); push(metaBlk.state.flags, 5);
             if (metaBlk.state.weather) {
               const w = metaBlk.state.weather;
               push(1, 1); push(w.snow ? 1 : 0, 1); push(w.fog ? 1 : 0, 1); push(w.op, 5); push(w.sp, 5); push(w.deg, 9);
@@ -200,7 +201,8 @@ export function decodeWorld(str, world) {
   }
   let palette = null, st = null;
   if (bits[p++] === 1) {
-    if (read(3) !== 0) throw new Error('存档扩展段版本不对');
+    const metaVer = read(3);
+    if (metaVer > 1) throw new Error('存档扩展段版本不对');
     if (read(1)) {
       const mode = read(2);
       if (mode === 0) {
@@ -212,15 +214,17 @@ export function decodeWorld(str, world) {
       } else palette = PALETTES[PALETTE_IDS[mode - 1]];
     }
     if (read(1)) {
-      const timeOfDay = TIME_IDS[read(2)], themeV = read(3), flags = read(5);
+      const timeOfDay = TIME_IDS[read(2)], themeV = read(metaVer ? 4 : 3), flags = read(5);
       let weather = null;
       if (read(1)) {
         const snow = !!read(1), fog = !!read(1), op = read(5), sp = read(5), deg = read(9);
         if (op > 20 || sp > 20 || deg > 359) throw new Error('天气参数越界');
         weather = { snow, fog, fogOpacity: op / 20, fogSpeed: sp / 10, windDeg: deg };
       }
+      if (themeV > BN_THEME_IDS.length || (metaVer && themeV <= 7)) throw new Error('北境主题越界或非规范');
       st = { timeOfDay, bnTheme: themeV ? BN_THEME_IDS[themeV - 1] : null, flags, weather };
     }
+    if (metaVer && !st) throw new Error('存档扩展段版本不对');
     if (!palette && !st) throw new Error('存档扩展段为空');   // 编码器不产空 meta 段，非规范输入拒收
     padFrom = p;
   }

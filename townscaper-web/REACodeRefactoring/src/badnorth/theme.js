@@ -23,6 +23,9 @@ export const BN_PAL = {
   // 第 56 批 C03 · 943230620242796544 冬季宣传片（帧 0250 取色）：台面与屋顶被雪盖成近白，崖面仍是紫灰，海面灰蓝、岸线白。
   winter: { name: '冬（推断 · 943230620242796544）', sky: '#c4c7cb', skyTop: '#d6d8db', sea: ['#bfc3c8', '#9aa1aa'], cliff: ['#a497a3', '#94879a', '#7c6f84', '#5d5166'], grass: ['#eceef0', '#d3d6db'], sand: '#e6e3e3', shore: '#ffffff', wall: '#f3f1ee', roof: '#eef0f3', reflect: '#675f75' },
   autumn: { name: '秋（推断）', sky: '#b8b2a2', skyTop: '#cbc4b2', sea: ['#b4b0a3', '#949488'], cliff: ['#b3a29c', '#a28f8c', '#8a7676', '#6b5860'], grass: ['#c09a58', '#86683c'], sand: '#dccbb0', shore: '#e9b88f', wall: '#f2eadc', roof: '#b0864e', reflect: '#665a62' },
+  // 第 62 批：cliffrock（1239901715266244609 推广帧 f000 量色）白崖台地——崖面近白偏青、草顶鼠尾草绿、顶沿亮唇、底线青灰；
+  // 量色见 terrain/cliff-rock.js CLIFF（face/faceDeep/lip/base/grass/water）。崖色四档 = 亮面 / 渐暗面 / 过渡 / 底线。
+  chalk: { name: '白崖（cliffrock 实测）', sky: '#c9dcdc', skyTop: '#dde9e8', sea: ['#a7c3c8', '#8cadb4'], cliff: ['#ecfcf8', '#e6f6f2', '#c2d4d0', '#96aca8'], grass: ['#b4deac', '#8fbf88'], sand: '#e6eee6', lip: '#f6fffa', shore: '#ffffff', wall: '#f6f3ec', roof: '#c4826a', reflect: '#6f8288' },
 };
 
 const saved = { TERRAIN: { ...TERRAIN }, BUILD: { ...BUILD } };
@@ -44,7 +47,7 @@ export function applyBadNorthTheme(view, name) {
   Object.assign(TERRAIN, {
     rock: P.cliff[1], rockShade: P.cliff[2], rockPale: P.cliff[0], rockDark: P.cliff[3], strata: P.cliff[3],
     sand: P.sand, sandBright: P.sand, moss: P.grass[0], mossDeep: P.grass[0], grass: P.grass[0], grassDeep: P.grass[1],
-    lip: P.sand, river: P.sea[1], riverBank: P.sand,
+    lip: P.lip ?? P.sand, river: P.sea[1], riverBank: P.sand,
   });
   Object.assign(BUILD, { roof: P.roof, roofAlt: P.roof, roofTrim: P.grass[1], plaster: P.wall, chimney: P.wall });
   view.bnTheme = P;

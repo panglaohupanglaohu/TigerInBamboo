@@ -49,7 +49,8 @@ const W = 1200, H = 900, L = 0.5;
       if (!(b.diamondY + b.diamondHalf <= n.top)) throw new Error('菱形窗顶出龛：' + JSON.stringify(b));
       if (!(b.doorHalf > 0 && b.fanRadius === b.doorHalf)) throw new Error('扇窗半径应等于门半宽：' + JSON.stringify(b));
       if (!(b.doorHalf < n.width / 2)) throw new Error('门比龛还宽：' + JSON.stringify(b));
-      if (s.count !== 2) throw new Error('台阶不是两级：' + s.count);
+      if (s.count !== (n.porch ? 3 : 2)) throw new Error('台阶级数不对（porch 3 / 旧龛 2）：' + s.count);
+      if (n.porch && !(n.porch.rail && n.porch.rail.posts === 2 && n.porch.courses >= 2)) throw new Error('porch 栏杆/石缝缺失：' + JSON.stringify(n.porch));
       if (!(Math.abs(s.base - (L + 0.006)) < 1e-9 && s.top === n.bottom && s.rise > 0)) throw new Error('台阶没落到码头面：' + JSON.stringify(s));
       if (!(s.halfWidth > n.width / 2)) throw new Error('台阶没比门洞宽：' + JSON.stringify(s));
       order.push({ cell: n.cell, width: +n.width.toFixed(3), bottom: n.bottom, top: n.top, depth: n.depth,
