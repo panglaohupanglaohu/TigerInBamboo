@@ -110,6 +110,11 @@ assert.equal(origFlagPatched, 1); assert.match(sh.vertexShader, /ORIGINAL-WAVE/)
 assert.match(sh.vertexShader, /sampleWind\(pole\)/); assert.ok(sh.vertexShader.indexOf('sampleWind(pole)') < sh.vertexShader.indexOf('#include <project_vertex>'));
 assert.ok('uWindField' in sh.uniforms && 'uWindTexOn' in sh.uniforms);
 assert.match(flagMat.customProgramCacheKey(), /windtex/);
+// 第 60 批：旗面法线与位置同一旋转/弯曲，覆盖在 normal_vertex 之后、project_vertex 之前
+assert.match(sh.vertexShader, /vNormal = normalize\(tnw\)/);
+assert.ok(sh.vertexShader.indexOf('#include <normal_vertex>') < sh.vertexShader.indexOf('vNormal = normalize(tnw)'));
+assert.ok(sh.vertexShader.indexOf('vNormal = normalize(tnw)') < sh.vertexShader.indexOf('#include <project_vertex>'));
+assert.match(sh.vertexShader, /uniform float uWindNormal/);
 api.set('windflag', true); renderer.render(scene, camera);
 assert.equal(sh.uniforms.uWindTexOn.value, 0, 'Atmosphere 未建好时不开（不抛错）');
 view.atmosphere.windTexture = () => ({ texture: 'TEX', uniforms: { uWindGrid: { value: new THREE.Vector4(1, 2, .5, .5) }, uWindDims: { value: new THREE.Vector3(4, 5, 6) } } });

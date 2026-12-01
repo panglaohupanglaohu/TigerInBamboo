@@ -71,14 +71,16 @@
   <div class="pane" id="p-menu"><div id="menu"></div></div>
   <div class="pane" id="p-icons"><div id="icons"></div>
     <p class="ink-cap">等墨量对照（<code>src/ui/icon-ink.js</code> 的描边路径集 <code>DEFAULT_ICONS</code>）：同一组图标按「路径长 × 线宽」反解线宽，压平墨量；上面那排是原片式内联 SVG，下面这排是同一工具栏吃 <code>item.paths</code> 的结果。</p>
-    <div id="ink-row"></div><div id="ink-stat" class="ink-stat"></div></div>
+    <div id="ink-row"></div><div id="ink-stat" class="ink-stat"></div>
+    <p class="ink-cap">徽记（<code>emblemSvg</code>，原 uidecor 六层同心）：左 0°、右转 90°——只有放射三角(24)与内芯(4)闭合，皇冠跑到右边。</p>
+    <div id="emblem-row" style="display:flex;gap:18px;align-items:center"></div><div id="emblem-stat" class="ink-stat"></div></div>
 <div id="ui-status" role="status" aria-live="polite"></div></div>
 <script type="module">
 import {withRandomState,mirroredRandom,partSeed,PORTRAIT_SLOTS,sampleSlots,portraitSilhouette,silhouetteDiversity} from "./src/core/part-random.js";
 import {drawSlotPortrait,drawSlotSilhouette} from "./src/ui/slot-portrait.js";
 import {playfulJitter} from "./src/core/playful-layout.js";
 import {mountIconToolbar} from "./src/ui/icon-toolbar.js";
-import {DEFAULT_ICONS,inkBalance} from "./src/ui/icon-ink.js";
+import {DEFAULT_ICONS,inkBalance,emblemSvg,emblemMetrics} from "./src/ui/icon-ink.js";
 let iconToolbar=null, selectedTool="select";
 let disposePopup=()=>{}, menuSeed=7;
 
@@ -361,6 +363,10 @@ function buildInk() {
   const btns=[...host.querySelectorAll('button')],widths=btns.map(b=>+b.dataset.inkWidth),W=inkBalance(DEFAULT_ICONS);
   Object.assign(inkState,{buttons:btns.length,widths,cvRaw:+W.cvRaw.toFixed(4),cvFit:+W.cvFit.toFixed(4),cvEq:+W.cvEq.toFixed(4),svgs:btns.filter(b=>b.querySelector('svg')).length});window.inkReview=inkState;
   document.getElementById('ink-stat').textContent=`等墨量 ${btns.length} 个：线宽 ${Math.min(...widths).toFixed(2)}–${Math.max(...widths).toFixed(2)} · 墨量离散度 ${W.cvRaw.toFixed(3)} → ${W.cvFit.toFixed(3)} → ${W.cvEq.toFixed(3)}（原始 → 统一光学框 → 等墨量）`;
+  const er=document.getElementById('emblem-row'),EM=emblemMetrics();
+  if(er){er.innerHTML=emblemSvg({size:120})+emblemSvg({size:120,rot:Math.PI/2});
+    inkState.emblem={svgs:er.querySelectorAll('svg').length,leaves:er.querySelectorAll('[data-layer=leaf]').length,closed:EM.closed,open:EM.open,order:EM.order,mono:EM.mono};
+    document.getElementById('emblem-stat').textContent=`徽记 ${EM.layers.length} 层 · 90° 闭合：${EM.closed.join('、')} · 不闭合：${EM.open.join('、')} · 整图对称阶 ${EM.order}`;}
 }
 
 const NOTES = {

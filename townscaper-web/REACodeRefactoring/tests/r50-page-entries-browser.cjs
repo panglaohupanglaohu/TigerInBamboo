@@ -104,6 +104,8 @@ const OUT = 'artifacts/coverage';
       for (const w of k.widths) assert.ok(w >= 1.55 && w <= 2.45, `线宽夹在上下限内（${w}）`);
       assert.ok(new Set(k.widths).size > 1, '线宽按路径长逐个反解（不是整组同一个数）');
       assert.ok(k.cvEq < k.cvFit && k.cvFit < k.cvRaw, `墨量离散度 ${k.cvRaw} → ${k.cvFit} → ${k.cvEq}`);
+      // 第 60 批：uidecor 徽记图形（0° / 90° 两枚，月桂叶层、90° 闭合层与原式一致）
+      assert.equal(k.emblem?.svgs, 2, '徽记两枚 SVG'); assert.ok(k.emblem.leaves > 0, '月桂叶层已绘制'); assert.ok(k.emblem.closed.length > 0 && k.emblem.open.length > 0);
       assert.deepEqual(errors, []);
       await page.screenshot({ path: `${OUT}/ui-ink.png` });
       out.ink = k;
