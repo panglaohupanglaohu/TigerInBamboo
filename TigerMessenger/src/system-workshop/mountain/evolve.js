@@ -3,8 +3,8 @@
  * 纯数据（Worker 与 Node 共用）。每个候选都过独立验证；硬检查不过的照样显示，但不能留种、不能采用。
  * 思路来自交互式进化（人当选择压力）与 AlphaEvolve 式「提出 → 评分 → 留优」循环；这里变异的是参数，不是代码。
  */
-import { MOUNTAIN_CAPABILITIES, runPlan } from './capabilities.js?v=mountain-r26t';
-import { verifyMountain } from './verify.js?v=mountain-r25';
+import { MOUNTAIN_CAPABILITIES, runPlan } from './capabilities.js?v=mountain-r27';
+import { verifyMountain } from './verify.js?v=mountain-r26';
 
 export const EVOLVE_VERSION = 1;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

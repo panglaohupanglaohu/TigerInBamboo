@@ -1,0 +1,140 @@
+{
+  "out": "/Users/panglaohu/Downloads/TigerInBamboo/TigerMessenger/artifacts/dragon-banner-citadel-e2e/run-1795835233449",
+  "steps": {
+    "campaign": "apostles",
+    "phase@0s": "muster",
+    "phase@199s": "sail-apostles",
+    "phase@202s": "hold-apostles",
+    "phase@262s": "apostles",
+    "phase@277s": "sail-citadel",
+    "phase@279s": "citadel",
+    "dragonStart": {
+      "total": 36,
+      "alive": 36,
+      "cx": 6.299468767348355,
+      "cz": -0.5712567954739174,
+      "withPlan": 36
+    },
+    "track": [
+      {
+        "t": 11,
+        "morale": 93,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 1,
+          "of": 5
+        },
+        "cx": 2.89,
+        "cz": 0.94,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 22,
+        "morale": 85,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 2,
+          "of": 5
+        },
+        "cx": 2.03,
+        "cz": 1.88,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 32,
+        "morale": 85,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 2,
+          "of": 5
+        },
+        "cx": 0.24,
+        "cz": 2.04,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 42,
+        "morale": 69,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 3,
+          "of": 5
+        },
+        "cx": -2.24,
+        "cz": 1.9,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 52,
+        "morale": 18,
+        "kills": 0,
+        "result": "dragon",
+        "dragon": {
+          "step": 4,
+          "of": 5
+        },
+        "cx": -4.66,
+        "cz": 1.86,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 53,
+        "morale": 18,
+        "kills": 0,
+        "result": "dragon",
+        "dragon": {
+          "step": 4,
+          "of": 5
+        },
+        "cx": -4.67,
+        "cz": 1.84,
+        "alive": 36,
+        "noPlan": 0
+      }
+    ],
+    "logTail": [
+      "守军：长矛 12（原地接管） · 盾剑 12（原地接管） · 长弓 4（原地接管）",
+      "龙纛路线：导航可达 65 格（沿导航）",
+      "龙纛出旧城",
+      "龙纛推进到第 2 段（站稳）",
+      "旧城补兵 @20s",
+      "龙纛推进到第 3 段（站稳）",
+      "龙纛推进到第 4 段（站稳）",
+      "旧城补兵 @40s",
+      "龙纛推进到第 5 段（站稳）",
+      "龙纛破阵：击杀 0 人，维京人溃退回船",
+      "维京人全部回船"
+    ],
+    "movedCells": 11.23,
+    "final": {
+      "result": "dragon",
+      "morale": 18,
+      "dragonKills": 0,
+      "done": true,
+      "vikAlive": 0,
+      "defAlive": 80,
+      "landedTotal": 8,
+      "noPlan": 0,
+      "log": [
+        "龙纛推进到第 2 段（站稳）",
+        "旧城补兵 @20s",
+        "龙纛推进到第 3 段（站稳）",
+        "龙纛推进到第 4 段（站稳）",
+        "旧城补兵 @40s",
+        "龙纛推进到第 5 段（站稳）",
+        "龙纛破阵：击杀 0 人，维京人溃退回船",
+        "维京人全部回船"
+      ]
+    }
+  },
+  "errors": []
+}

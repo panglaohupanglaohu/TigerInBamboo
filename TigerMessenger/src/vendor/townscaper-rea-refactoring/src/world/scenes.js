@@ -27,17 +27,25 @@ const SCHEMES = [[0, 1, 3, 2, 7], [0, 7, 9, 1], [3, 13, 7, 1], [2, 12, 7, 11], [
 
 export function buildScene(world, name, seed = 7) {
   if (name === 'town') return generateTown(world, seed, 0);
-  if (name === 'terrain') return generateTerrain(world, { seed });
+  // 地形示例也上同款配方：softSlopes+softRelax 缓坡省连成坡面、setback+shoreSoft 海岸环全坡、
+  // riverRelax 河床 1 级连坡、world.softTops 渲染连续斜面——否则层高全量化成偶数、高差 ≥2 全是崖，
+  // 出来就是满岛方块台阶（1447488323845509121 soft slopes + sharp cliffs）。
+  if (name === 'terrain') { const r = generateTerrain(world, { seed, softSlopes: true, softRelax: true, setback: 2, shoreSoft: 4, riverRelax: true, gateSteps: 2, steepen: 1.5 }); world.softTops = true; return r; }
   if (name === 'badnorth') return generateBadNorth(world, seed);
   // 管线示例用：融合场景那座岛的"只有地形"版本（同一个种子、同一组参数），房子之后再拼进来
-  if (name === 'fusion-terrain') return generateTerrain(world, FUSION_TERRAIN(seed));
+  // softSlopes + softRelax + world.softTops：1447488323845509121 原片 "seamless soft slopes + distinct sharp cliffs"——
+  // 缓坡省逐格 1 级、terrainmesh 连成连续坡面（山坡脊线是弧线）；陡崖省仍是 2 级方块崖。
+  if (name === 'fusion-terrain') { const r = generateTerrain(world, { ...FUSION_TERRAIN(seed), softSlopes: true, softRelax: true, setback: 2, shoreSoft: 4, riverRelax: true, gateSteps: 2, steepen: 1.5 }); world.softTops = true; return r; }
   return generateFusion(world, seed);
 }
 
 const FUSION_TERRAIN = (seed) => ({ seed, rivers: 1, caves: 1, towers: 2 });
 
 export function generateFusion(world, seed = 7) {
-  generateTerrain(world, FUSION_TERRAIN(seed));
+  // 与 fusion-terrain 同款 softSlopes + softRelax + softTops：缓坡省连成弧面坡，陡崖省仍是方块崖；
+  // 房子锚在台地顶层格不受影响（1447488323845509121 soft slopes + sharp cliffs）。
+  generateTerrain(world, { ...FUSION_TERRAIN(seed), softSlopes: true, softRelax: true, setback: 2, shoreSoft: 4, riverRelax: true, gateSteps: 2, steepen: 1.5 });
+  world.softTops = true;
   const rng = makeRng(seed * 31 + 7);
   const cells = world.cells;
   const nb = (c, i) => world.neighbor(c, i);

@@ -1,5 +1,5 @@
 /** 山形管线 · 独立验证（纯数据）。不信任改造 Worker 的中间状态：只拿原始采样 field 和产出 plan 重算。 */
-import { protectMask, SEA } from './capabilities.js?v=mountain-r26t';
+import { protectMask, SEA } from './capabilities.js?v=mountain-r27';
 import { auditGround } from './ground.js?v=ground-r25';
 /** 山形指标：自由陆地上的坡度分布与峰高。平顶 / 竖崖多 = 方台；中等坡多、有主峰 = 山。 */
 export function shapeStats(h, n, step, mask) {

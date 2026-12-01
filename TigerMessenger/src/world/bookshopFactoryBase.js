@@ -22,8 +22,11 @@ export function buildBookshopFactoryBase({root,districts,R,colliders}){
  const dock=new THREE.Group();dock.name='bookshop-parts-quayside';root.add(dock);seatTownObject(root,dock,grandFreighter?-120.159400:-55,grandFreighter?-2.448781:43,grandFreighter?Math.PI/2-1.85:0,R);
  const quay=grandFreighter?townSurfaceMesh(dock,-10,27,-18,18,stone,R,.93,24):townSurfaceMesh(root,-60,-50,27,54,stone,R,.93,20);quay.name='bookshop-freighter-quay';
  // Waterside cantilever reaches the freighter, then traverses to the receiving yard.
+ // 2026-12-06 用户截图裁决：卸货吊机的悬臂/撑杆远看是悬空的"棕灰色条"，删掉整组（撑杆、小车、吊货、缆绳都不再建）。
+ const SHOW_HARBOR_CRANE=false;
  const boomMin=grandFreighter?-39:-26;
- const harborCrane=new THREE.Group();harborCrane.name='harbor-unloading-crane';dock.add(harborCrane);
+ const harborCrane=new THREE.Group();harborCrane.name='harbor-unloading-crane';if(SHOW_HARBOR_CRANE)dock.add(harborCrane);
+ if(SHOW_HARBOR_CRANE){
  for(const x of[-3.6,-1.6])for(const z of[-1.2,1.2]){box(harborCrane,.22,10.6,.22,x,5.3,z,iron);for(let y=.4;y<9.8;y+=1.3)beam(harborCrane,[x,y,-1.2],[x,y+1.3,1.2],.05,brass);}
  for(const z of[-1.1,1.1]){for(const y of[10.1,11.2])beam(harborCrane,[boomMin,y,z],[1.5,y,z],.12,iron);for(let x=boomMin;x<1;x+=1.5)beam(harborCrane,[x,10.1,z],[x+1.5,11.2,z],.05,brass);}
  for(let x=boomMin;x<1.5;x+=1.5)beam(harborCrane,[x,10.1,-1.1],[x,10.1,1.1],.06,iron);
@@ -42,6 +45,7 @@ export function buildBookshopFactoryBase({root,districts,R,colliders}){
  const cargo=new THREE.Group();cargo.name='harbor-suspended-cargo';harborTrolley.add(cargo);crate(cargo,0,0,0,1.2);for(const x of[-.45,.45])beam(cargo,[x,1.2,0],[0,1.9,0],.025,iron);
  const cables=[];for(const x of[-.38,.38]){const cable=cyl(harborTrolley,.025,1,x,5,0,iron);cables.push(cable);}
  moving.push({type:'unloading',o:harborTrolley,cargo,cables});
+ }
  const shed=new THREE.Group();dock.add(shed);for(let i=0;i<18;i++)crate(shed,(i%3)*1.1-1,0,4+Math.floor(i/3)*1.15,.85);mergeStaticGroup(shed);
  // Cargo ship sits in the water, independently of the land surface.
  // 2026-11-08 主人要求：李白号（LeeBai）全长缩到 50 米（原 5 倍时实测 91.5 米，船模型本身长 18.3）。靠码头一侧的船舷位置不变（船宽 5 → 半宽 2.5×倍数），船心往外海挪。
@@ -77,7 +81,7 @@ export function buildBookshopFactoryBase({root,districts,R,colliders}){
  }
  for(let i=0;i<10;i++)crate(ship,(i%2)*2-1,.3,1+Math.floor(i/2)*1.3,.95);
  for(const s of[-1,1]){for(let z=-7;z<=5.5;z+=2)beam(ship,[s*2.5,.3,z],[s*2.5,1.1,z],.035,brass);beam(ship,[s*2.5,1.1,-7],[s*2.5,1.1,5.5],.035,brass);}
- moving.push({o:ship,type:'ship',y:ship.position.y});const unloading=moving.find(m=>m.type==='unloading');if(grandFreighter){ship.updateWorldMatrix(true,true);const pickup=dock.worldToLocal(ship.localToWorld(new THREE.Vector3(1.1,.55,0)));unloading.pickupX=pickup.x;unloading.pickupY=pickup.y;}else{unloading.pickupX=ship.position.x;unloading.pickupY=ship.position.y+.25;}
+ moving.push({o:ship,type:'ship',y:ship.position.y});const unloading=moving.find(m=>m.type==='unloading');if(unloading){if(grandFreighter){ship.updateWorldMatrix(true,true);const pickup=dock.worldToLocal(ship.localToWorld(new THREE.Vector3(1.1,.55,0)));unloading.pickupX=pickup.x;unloading.pickupY=pickup.y;}else{unloading.pickupX=ship.position.x;unloading.pickupY=ship.position.y+.25;}}
  const harborDetails=detailBookshopHarbor({ship,dock,R});
  installLeeBaiHullNames(ship,hullDepth,harborDetails.deck);
  const tractor=new THREE.Group();tractor.name='bookshop-moving-steam-freight';root.add(tractor);box(tractor,1.2,.7,2,0,.8,0,iron);cyl(tractor,.35,1.3,0,1.3,.5,copper);cyl(tractor,.12,1.1,0,2.1,.5,iron);for(const x of[-.70,.70])for(const z of[-.65,.65]){const w=cyl(tractor,.36,.2,x,.4,z,iron);w.rotation.z=Math.PI/2;}const freightCrates=[];for(let i=0;i<2;i++){box(tractor,1.4,.22,1.7,0,.45,-2.3-i*2,iron);const first=tractor.children.length;crate(tractor,0,.6,-2.3-i*2,1);freightCrates.push(...tractor.children.slice(first));}tractor.userData.freightCrates=freightCrates;root.userData.plazaRescueTrain=tractor;plume(tractor,0,2.7,.5);

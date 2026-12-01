@@ -78,7 +78,7 @@ export const LAYERS = [
   { layer: 'mountain', label: '山形', ownPanel: '山形验收台 R28 已有 30 种子面板（实景采样）；这里是同一套算法在擂台岛上的 Node 版',
     inputLabel: '擂台测试岛 arenaIsland(20261123)', seedMeaning: 'massif.seed = s、rolling.seed = 37s mod 1000，其余默认（同 R28）',
     load: async () => {
-      const [S, A] = await Promise.all([import('./mountain/seeds.js?v=seeds-r28'), import('./mountain/arena.js?v=arena-r26')]);
+      const [S, A] = await Promise.all([import('./mountain/seeds.js?v=seeds-r29'), import('./mountain/arena.js?v=arena-r27')]);
       return { metrics: S.SEED_METRICS, fixture: () => A.arenaIsland(A.ARENA_SEED), runSeed: (field, seed) => { const [r] = [...S.runSeeds(field, { count: 1, from: seed })]; return r; } };
     } },
   { layer: 'lightlife', label: '光影与生命', inputLabel: '合成岛 syntheticSite(s)（28×28 格，地形 + 房子 + 植物）', seedMeaning: '合成岛种子 s；9 个能力默认参数全跑',

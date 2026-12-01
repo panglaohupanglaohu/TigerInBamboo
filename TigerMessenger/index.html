@@ -1617,7 +1617,25 @@
     @media (max-width: 640px) {
       #minimap-panel { display: none; }
     }
-  </style>
+  
+#quest-war{margin-top:10px;padding-top:8px;border-top:1px solid rgba(80,60,40,.18);display:flex;flex-direction:column;gap:6px;font-size:12px}
+#quest-war label{color:#8a6b3f;font-weight:600}
+#quest-war select{width:100%;padding:5px 6px;border-radius:6px;border:1px solid rgba(80,60,40,.3);background:#fffaf0;color:#3a2c1a;font:inherit}
+#quest-war .war-row{display:flex;gap:6px}
+#quest-war .war-row button{flex:1;padding:6px 8px;border-radius:6px;border:1px solid #9a3b2a;background:#b84a35;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#quest-war .war-row button#quest-war-back{background:#f4ecdd;color:#5a4630;border-color:rgba(80,60,40,.3)}
+#quest-war-cam{padding:5px 8px;border-radius:6px;border:1px solid #5a6b7a;background:#e6edf2;color:#22313d;font:inherit;cursor:pointer}
+#battle-cam-bar{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:240;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 360px);padding:7px 10px;border-radius:14px;background:rgba(18,28,38,.78);backdrop-filter:blur(8px);color:#e8f0f5;font:13px/1.2 system-ui,-apple-system,"PingFang SC",sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#battle-cam-bar .bcb-title{font-weight:700;letter-spacing:.04em;margin-right:2px}
+#battle-cam-bar button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}
+#battle-cam-bar button:hover{background:rgba(255,255,255,.18)}
+#battle-cam-bar button.on{background:#e3b341;border-color:#e3b341;color:#1d1a10;font-weight:700}
+#battle-cam-bar .bcb-exit{background:rgba(240,120,100,.2);border-color:rgba(240,140,120,.5)}
+#battle-cam-bar .bcb-info{min-width:84px;color:#ffd77a;font-weight:600}
+#battle-cam-bar .bcb-hint{opacity:.7;font-size:12px}
+#quest-war-viking{padding:6px 8px;border-radius:6px;border:1px solid #7a5a1f;background:#d9a441;color:#2d1f08;font:inherit;font-weight:600;cursor:pointer}
+#quest-war-status{color:#6b5a44;min-height:1em;white-space:pre-line}
+</style>
 </head>
 <body>
   <!-- HUD 层 -->
@@ -1635,6 +1653,17 @@
         <ul id="letter-list"></ul>
         <div id="score-badge">本局 <span id="score-num">0</span> / <span id="score-total">0</span></div>
         <button type="button" id="journal-toggle" title="信使记忆（L）">信袋</button>
+        <div id="quest-war">
+          <label for="quest-war-target">场景战争</label>
+          <select id="quest-war-target"></select>
+          <div class="war-row">
+            <button type="button" id="quest-war-go">发动攻击</button>
+            <button type="button" id="quest-war-back">召回</button>
+          </div>
+          <button type="button" id="quest-war-viking" title="维京远征直奔高山圣城登陆战，龙纛下压">直达圣城战（维京＋龙纛）</button>
+          <button type="button" id="quest-war-cam" title="圣城战时镜头自动盯住登陆与龙纛下压的交战处；再点一次回到跟随玩家">观战镜头：开</button>
+          <div id="quest-war-status"></div>
+        </div>
       </div>
     </div>
     <div id="journal-panel" class="panel" aria-label="信使记忆">
@@ -1834,7 +1863,7 @@
           // localhost keeps source iteration unless ?bundle is asked for.
           const localHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
           const release = !localHost || new URLSearchParams(location.search).has("bundle");
-          const entry = release ? "./runtime/game-3cba052e234a.js" : "./src/main.js?v=authoring-entry-mountain-r28";
+          const entry = release ? "./runtime/game-3cba052e234a.js" : "./src/main.js?v=authoring-entry-mountain-r43";
           console.info("[TigerMessenger] entry:", entry);
           await import(entry);
         }

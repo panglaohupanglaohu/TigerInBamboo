@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>龙纛队形象预览（按 citadelBattle.js 现有配色）</title>
+<style>html,body{margin:0;background:#1d2a30;overflow:hidden}#cap{position:fixed;left:14px;top:12px;color:#e9f2f0;font:14px/1.5 -apple-system,"PingFang SC",sans-serif;background:rgba(0,0,0,.35);padding:8px 12px;border-radius:8px}</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="cap">龙纛队（新配色）：金盔金盾 + 深红漆片胸甲 · 明黄「龍」字燕尾纛 ×2.5 · 对照：蓝色守军小队</div>
+<script type="module">
+import * as THREE from 'three';
+
+const GOLD = new THREE.Color("#d9b44a");
+const LAC = { pike: new THREE.Color("#8a2a20"), foot: new THREE.Color("#7a221a"), bow: new THREE.Color("#5e1a14") };
+const HELMET = new THREE.Color('#e9d37b');
+const SHIELD = new THREE.Color('#d3bc61');
+const BLUE = new THREE.Color('#3f5f8f');
+const BLUE_SHIELD = new THREE.Color('#d9e2ec');
+
+// 与 citadelBattle.js 的 dragonBannerTexture 同一套画法
+function dragonBannerTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#f2c230'; g.fillRect(0, 0, 256, 128);
+  g.strokeStyle = '#a3241c'; g.lineWidth = 8; g.strokeRect(6, 6, 244, 116);
+  g.fillStyle = '#a3241c'; g.font = 'bold 92px "Songti SC","STSong","Noto Serif CJK SC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('龍', 104, 68);
+  g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(256, 0); g.lineTo(205, 64); g.lineTo(256, 128); g.closePath(); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#a9c9cf');
+scene.add(new THREE.HemisphereLight('#ffffff', '#7a6a50', 1.6));
+const sun = new THREE.DirectionalLight('#fff4da', 1.4); sun.position.set(-6, 10, 8); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({ color: '#b9a57a', roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+const man = (color, helmet, shield, shieldCol, x, z, kind) => {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.9, 8), new THREE.MeshStandardMaterial({ color, roughness: .8, flatShading: true }));
+  body.position.y = 0.75; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshStandardMaterial({ color: helmet, roughness: .4, metalness: .6 }));
+  head.position.y = 1.5; g.add(head);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 12), new THREE.MeshStandardMaterial({ color: shieldCol, roughness: .5, metalness: .3 }));
+  sh.rotation.z = Math.PI / 2; sh.position.set(0.3, 1.0, 0); g.add(sh);
+  if (kind === 'pike') {
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 5), new THREE.MeshStandardMaterial({ color: '#e2a59c' }));
+    shaft.position.set(0.4, 2.0, 0); shaft.rotation.z = -0.25; g.add(shaft);
+  }
+  if (kind === 'bow') {
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.02, 4, 12, Math.PI), new THREE.MeshStandardMaterial({ color: '#5a4a3a' }));
+    bow.position.set(0.5, 1.2, 0); bow.rotation.y = Math.PI / 2; g.add(bow);
+  }
+  g.position.set(x, 0, z); scene.add(g); return g;
+};
+
+// 龙纛队：三队 40 人前压（矛 16 在前、盾刀 12 居中、弓 12 在后）
+for (let i = 0; i < 16; i++) man(LAC.pike, HELMET, SHIELD, SHIELD, -2.6 + (i % 8) * 0.7, 3.0 + Math.floor(i / 8) * 0.8, 'pike');
+for (let i = 0; i < 12; i++) man(LAC.foot, HELMET, SHIELD, SHIELD, -2.6 + (i % 6) * 0.9, 0.6 + Math.floor(i / 6) * 0.8, 'sword');
+for (let i = 0; i < 12; i++) man(LAC.bow, HELMET, SHIELD, SHIELD, -2.6 + (i % 6) * 0.9, -1.8 + Math.floor(i / 6) * 0.8, 'bow');
+// 纛手 + 龙纛
+const bannerMat = new THREE.MeshStandardMaterial({ map: dragonBannerTexture(), side: THREE.DoubleSide, alphaTest: .5, color: '#ffffff' });
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 6.0, 6), new THREE.MeshStandardMaterial({ color: '#6e5443' }));
+pole.position.set(0, 3.0, 0.6); scene.add(pole);
+const cloth = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.1), bannerMat);
+cloth.position.set(1.2, 5.6, 0.6); scene.add(cloth);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshStandardMaterial({ color: '#d9b44a', metalness: .8, roughness: .3 }));
+ball.position.set(0, 6.1, 0.6); scene.add(ball);
+
+// 对照：一支蓝色常规守军（scale 参照）
+for (let i = 0; i < 8; i++) man(BLUE, BLUE, BLUE_SHIELD, BLUE_SHIELD, 5 + (i % 4) * 0.8, 1 + Math.floor(i / 4) * 0.8, 'sword');
+const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.45), new THREE.MeshStandardMaterial({ color: '#7fc6e0', side: THREE.DoubleSide }));
+flag.position.set(5.7, 2.4, 1.6); scene.add(flag);
+
+const cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .1, 100);
+cam.position.set(4.5, 6.8, 15); cam.lookAt(0.5, 2.6, 1.2);
+renderer.render(scene, cam);
+window.__done = true;
+</script>
+</body>
+</html>

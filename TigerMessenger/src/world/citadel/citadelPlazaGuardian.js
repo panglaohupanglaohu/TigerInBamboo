@@ -8,7 +8,7 @@ const live=o=>{if(!o?.parent||o.userData.dead||o.userData.downed||isAircraftKnoc
 function localBounds(root){const b=new T.Box3(),inv=root.matrixWorld.clone().invert();root.traverse(o=>{if(o.isMesh&&!o.userData.isOutline){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)));}});return b;}
 function isUnder(o,parent){for(let p=o;p;p=p.parent)if(p===parent)return true;return false;}
 /** Same original statue, horse and fleet. No substitute actors or arbitrary global weather writes. */
-export function createCitadelPlazaGuardian({scene,castle,statue,horse,nightInfiltration=null,getFleet,getAssault=()=>null,getPlayerAircraft=()=>null,getListenerPosition,sampleSupport,thunder,stormFactory=createCitadelGuardianStorm,damage=1200,strikeInterval=3.2,triggerRadius=70,releaseRadius=88}={}){
+export function createCitadelPlazaGuardian({scene,castle,statue,horse,nightInfiltration=null,getFleet,getAssault=()=>null,getPlayerAircraft=()=>null,getListenerPosition,sampleSupport,thunder,stormFactory=createCitadelGuardianStorm,damage=1200,strikeInterval=1.2,triggerRadius=70,releaseRadius=88}={}){
  const rig=statue?.userData.heroRig,riderSeat=horse?.userData.ridingAnchors?.seat;
  if(!scene||!castle||!rig?.bodyRoot||!riderSeat||typeof getFleet!=='function')throw new TypeError('Guardian requires installed original statue rig, horse seat and fleet provider');
  scene.updateMatrixWorld(true);const body=rig.bodyRoot,horseRest={position:horse.position.clone(),quaternion:horse.quaternion.clone(),scale:horse.scale.clone()},bodyRestWorld=body.getWorldPosition(new T.Vector3()),bodyRestQ=body.getWorldQuaternion(new T.Quaternion()),bodyRestScale=body.getWorldScale(new T.Vector3());

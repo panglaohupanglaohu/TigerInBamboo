@@ -91,10 +91,11 @@ export function steerBoat(me,others,i,{clear=.9,ahead=2.6,side=[0,.55,-.55,1.1,-
  }
  return{offset:me.avoid||0,hold:true};
 }
-export function planLanding(world,boats,{random=Math.random,angles=LANE_ANGLES,terrain=true}={}){
- const cells=world.cells,landings=cells.filter(c=>{const t=world.top(c);return t>=1&&t<=2&&t===world.ground(c)&&c.edgeNeighbors.some(id=>id>=0&&world.top(cells[id])===0);});
+export function planLanding(world,boats,{random=Math.random,angles=LANE_ANGLES,terrain=true,focus=null,ok=null}={}){
+ const cells=world.cells,landings=cells.filter(c=>{const t=world.top(c);return t>=1&&t<=2&&t===world.ground(c)&&c.edgeNeighbors.some(id=>id>=0&&world.top(cells[id])===0)&&(!ok||ok(c));});   // [TM] ok：外部可达性过滤（别登到走不出去的孤滩）
  if(!landings.length)return null;
- const start=Math.min(landings.length-1,Math.max(0,Math.floor(random()*landings.length)));
+ if(focus)landings.sort((a,b)=>Math.hypot(a.cx-focus.x,a.cz-focus.z)-Math.hypot(b.cx-focus.x,b.cz-focus.z));   // [TM] 指定登陆点：由近及远选可泊的滩
+ const start=focus?0:Math.min(landings.length-1,Math.max(0,Math.floor(random()*landings.length)));
  const reserved=boats.map(b=>berthBox(b.stop,b.dir)),approaches=boats.map(b=>approachBox(b.stop,b.dir));   // 离港也走同一条航道，所以整段航道一直占着
  for(let k=0;k<landings.length;k++){
   const land=landings[(start+k)%landings.length];

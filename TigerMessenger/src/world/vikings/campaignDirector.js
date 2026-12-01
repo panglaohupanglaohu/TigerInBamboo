@@ -13,9 +13,10 @@
 import * as THREE from 'three';
 import { createWarshipWaterRoutes } from '../warshipWaterRoutes.js';
 import { planBookshopToSite, planVoyageAstar, findAnchorage, createShipPilot, createVoyageObstacles, VOYAGE_TIMING, BOOKSHOP_TO_MOSS_ROUTE, estimateSiteBattleEtaSec, scheduleBeforeBattle, resolveVikingSite } from './vikingVoyage.js';
-import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js';
-import { createCitadelBattle } from './citadelBattle.js';
+import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=ringstreet-r5';
+import { createCitadelBattle } from './citadelBattle.js?v=spectator-r9';
 import { romanizeMossDefenders } from './mossDefenders.js';
+import { createVikingWarshipBoat } from './vikingWarshipBoat.js';
 import { createVikingBatianAttack } from './mossBatianAttack.js';
 import { saihojiBattleTrigger } from '../saihojiBattleTrigger.js';
 
@@ -75,6 +76,12 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
     })().catch((e) => { console.warn('[vikingVoyage]', e); planning = false; routeMeta = { ok: false, site: SITE, error: String(e) }; });
   }
 
+  // 新城前港（highland-west-city 本地 (54,0,110) = 前港码头）：维京人在此登陆、直攻新城
+  function newCityHarborDir() {
+    const city = scene.getObjectByName('highland-west-city'); if (!city) return null;
+    city.updateWorldMatrix(true, false);
+    return city.localToWorld(new THREE.Vector3(54, 0, 110)).normalize();
+  }
   function sailTo(id) {
     const centre = dirOf(id); if (!centre) return false;
     // 主战场：用预计算；圣城：现算（同样可跨铁轨）
@@ -102,10 +109,17 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
           plan = await planBookshopToSite(solver, from, anch, { site: id, shipId: s.id === 'duke' ? 'duke' : 'lee', obstacles, speed: cruiseSpeed() });
         } else {
           const clearance = s.id === 'duke' ? 7 : 9;
-          plan = await planVoyageAstar(solver, from, anch, { step: 8, band: 220, clearance, obstacles, maxNodes: 100000 });
-          plan.speed = VOYAGE_TIMING.dashSpeedMps;
+          // 2026-11-25 用户：李白号 / Duke 号运维京人走十二门徒航线，别在山体间钻来钻去——书店镇 → 十二门徒锚地 → 圣城旧港，分两段 A* 再接起来
+          const apo = dirOf('apostles');
+          const via = apo && (findAnchorage(solver, apo, from, { minDist: 48 + k * 16, margin, obstacles: berthObstacles }) || findAnchorage(solver, apo, from, { minDist: 80, maxDist: 260, margin: Math.max(3, margin - 3), obstacles: berthObstacles }));
+          const opt = { step: 8, band: 220, clearance, obstacles, maxNodes: 100000 };
+          let leg1 = null, leg2 = null;
+          if (via) { leg1 = await planVoyageAstar(solver, from, via, opt); leg2 = leg1.ok ? await planVoyageAstar(solver, via, anch, opt) : null; }
+          if (leg1?.ok && leg2?.ok) plan = { ok: true, points: [...leg1.points, ...leg2.points.slice(1)], length: leg1.length + leg2.length, visits: leg1.visits + leg2.visits, source: 'via-apostles', viaIndex: leg1.points.length - 1 };
+          else { plan = await planVoyageAstar(solver, from, anch, { ...opt, band: 220 }); plan.source = plan.ok ? 'astar' : 'astar-failed'; }
+          plan.speed = Math.max(VOYAGE_TIMING.dashSpeedMps, cruiseSpeed());
           plan.sailSec = (plan.length || 0) / plan.speed;
-          plan.source = plan.ok ? 'astar' : 'astar-failed';
+          log.push({ phase: 'route-citadel', note: `${s.id}: ${plan.source} ${Math.round(plan.length || 0)}m ${plan.points.length}点`, at: performance.now() });
         }
         s.plan = plan; s.anchorage = anch;
         out.push(createShipPilot(s, plan.points, { speed: plan.speed || VOYAGE_TIMING.dashSpeedMps }));
@@ -141,7 +155,7 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
     const q = new URLSearchParams(location.search), PRE = SITE_PRESETS[SITE] || SITE_PRESETS.moss;
     const S = Math.max(2, Number(q.get('vikingBattleScale')) || Number(q.get('mossScale')) || PRE.scale);   // ?vikingBattleScale= 通用；?mossScale= 兼容苔庭战役
     const gridRadius = Math.max(4, Number(q.get('vikingBattleRadius')) || (SITE === 'moss' && q.get('mossScale') ? Math.ceil(36 / S) : PRE.gridRadius));
-    stage = new ReaBattleStage({ scene, dir, camera, name: `viking-${SITE}-battle`, scale: S, gridRadius, unitHeightM: SOLDIER_HEIGHT_M }).start();
+    stage = new ReaBattleStage({ scene, dir, camera, name: `viking-${SITE}-battle`, scale: S, gridRadius, unitHeightM: SOLDIER_HEIGHT_M, boatFactory: createVikingWarshipBoat }).start();
     lastWave = 0; landing = []; seenBoats = new WeakSet();
     if (SITE === 'moss') {
       roman = romanizeMossDefenders(stage, scene.getObjectByName('saihoji-phalanx-battle'));
@@ -175,6 +189,17 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
       const snap = fleet?.snapshot?.();
       return estimateSiteBattleEtaSec(snap, targets(), VOYAGE_TIMING, SITE);
     },
+    // 验收入口：跳过集结与主战场，两船直接开往高山圣城，到后开圣城之战（龙纛）
+    jumpToCitadel() {
+      if (phase === 'citadel' || phase === 'sail-citadel') return false;
+      for (const s of ships) s.count = Math.max(s.count, 24);
+      if (!boarding.departed) boarding.depart();
+      batianAttack?.dispose(); batianAttack = null;
+      if (stage) { stage.dispose(); stage = null; globalThis.__tmVikingBattleStage = null; globalThis.__tmVikingMossStage = null; }
+      if (!sailTo('citadel')) return false;
+      say('sail-citadel', '直达圣城');
+      return true;
+    },
     estimateMossEta() { return api.estimateSiteEta(); },   // 兼容苔庭战役时期的调用名
     update(dt) {
       t += dt;
@@ -189,7 +214,7 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
         for (const p of pilots) p.update(dt);
         if (pilots.every((p) => p.done)) {
           if (phase === SAIL) { holdReady = false; say(HOLD, '锚地待命 · 等待主战场开战窗口'); }
-          else { citadel = createCitadelBattle({ scene, camera, dir: dirOf('citadel'), oldCity: scene.getObjectByName('citadel-target-old-city'), fleet: scene.userData.batianFleet, takeFromShips, giveToShips, pool, motherShips: ships }); globalThis.__tmVikingCitadel = citadel; say('citadel'); }
+          else { citadel = createCitadelBattle({ scene, camera, dir: dirOf('citadel'), oldCity: scene.getObjectByName('citadel-target-old-city'), portDir: newCityHarborDir() || dirOf('old-port'), fleet: scene.userData.batianFleet, takeFromShips, giveToShips, pool, motherShips: ships }); globalThis.__tmVikingCitadel = citadel; say('citadel'); }
         }
         return;
       }

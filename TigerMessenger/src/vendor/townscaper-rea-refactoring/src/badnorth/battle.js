@@ -58,7 +58,7 @@ import { buildLayeredFlowField } from './flowfield.js';
  */
 const G = PROJECTILE_GRAVITY;
 
-const MAX = 260;
+const MAX = 420;   // [opt-in] 260 → 420：龙纛队 + 守军 + 维京人同屏时不被截断
 const TEAM = { DEF: 0, VIK: 1 };
 const COL = { hullWood: new THREE.Color('#6a4a52'), hullBlood: new THREE.Color('#7a1c22'), spearShaft: new THREE.Color('#e2a59c'), spearTip: new THREE.Color('#f7f4ee'), def: new THREE.Color('#3f5f8f'), defArcher: new THREE.Color('#4d6fa0'), vik: new THREE.Color('#8e3b3b'), cream: new THREE.Color('#e8dcc0'), shieldV: new THREE.Color('#f0a35e'), shieldD: new THREE.Color('#d9e2ec'), corpse: new THREE.Color('#5a4048'), boatCorpse: new THREE.Color('#efe9dd') };
 const FLAG = ['#7fc6e0', '#f0a35e', '#9be0c8'];
@@ -690,7 +690,8 @@ export class Battle {
 
   /* ------------------------------------------------------------ 维京长船 */
   #launchWave() {
-    let plan=planLanding(this.world,this.boats);
+    const focus=this.view.landingFocus?.()||null;   // [TM] opt-in：指定登陆点（旧港口）
+    let plan=planLanding(this.world,this.boats,{focus,ok:this.view.landingOk||null});
     this.lastLandingPlan=plan?'reserved':'blocked';
     if(!plan)return;
     this.wave++;
@@ -700,7 +701,7 @@ export class Battle {
     //   十次采样全压陆地就退回标准直线走廊（plan/from/dir 不改），并记 trafficStats.originBlocked。
     const origins=this.view.boatOrigins?.()||[];
     let {land,dir,stop,from}=plan;
-    if(origins.length){
+    if(origins.length&&!focus){
       const o=origins[(this.wave-1)%origins.length],far=(p)=>Math.hypot(p.stop[0]-o.x,p.stop[1]-o.z);
       let best=null,bestD=Infinity;
       for(let k=0;k<10;k++){const p=planLanding(this.world,this.boats);if(!p)break;
@@ -710,8 +711,9 @@ export class Battle {
       else this.trafficStats.originBlocked++;
     }
     const bs=this.boatScale;
+    if(focus&&origins.length){const o=origins[(this.wave-1)%origins.length];from=[o.x,o.z];const dx=o.x-stop[0],dz=o.z-stop[1],l=Math.hypot(dx,dz)||1;if(!corridorBlocked(this.world,[stop[0]+dir[0]*.8,stop[1]+dir[1]*.8],[o.x,o.z],{except:[land]}))dir=[dx/l,dz/l];else from=plan.from;}
     const berth = bs === 1 ? stop : [stop[0] + dir[0] * 0.64 * (bs - 1), stop[1] + dir[1] * 0.64 * (bs - 1)];   // [opt-in] 船放大后往海里退半个船长，船头不扎进岸
-    const mesh = this.#longship();
+    const mesh = this.view.boatFactory ? this.view.boatFactory(this) : this.#longship();
     mesh.scale.setScalar(bs);   // [opt-in]
     this.group.add(mesh);
     const boat = { mesh, from, stop: berth, dir, t: 0, state: 'in', land, crew: [], stains: [], trail: [], x: from[0], z: from[1], avoid: 0, inDur: origins.length ? Math.max(9, Math.hypot(from[0] - berth[0], from[1] - berth[1]) / 1.5) : 9 };
@@ -912,6 +914,13 @@ export class Battle {
       b.mesh.position.set(b.x, 0.02 + bob, b.z);
       b.mesh.rotation.set(0, -ang, Math.sin(this.t * 1.5) * 0.03);
       b.mesh.updateMatrixWorld();
+      // 自定义船模型（view.boatFactory，如 warshipV6 划桨战舰）：划桨动画 + 靠岸放跳板
+      const warship = b.mesh.userData.warship?.userData?.warshipV6;
+      if (warship) {
+        b.ramp = THREE.MathUtils.clamp((b.ramp ?? 0) + (b.state === 'unload' ? dt : -dt), 0, 1);
+        warship.setBoarding(b.ramp);
+        warship.update(dt, b.state !== 'unload' && !b.hold);
+      }
       // 尾迹：船尾撒白点，慢慢散开（901469409579061248）
       if (b.state !== 'unload' && !b.hold && Math.random() < 0.9) b.trail.push({ x: b.x - Math.cos(-b.mesh.rotation.y) * 0.55 * this.boatScale, z: b.z - Math.sin(-b.mesh.rotation.y) * 0.55 * this.boatScale, a: 0, s: Math.random() < 0.5 ? 1 : -1 });   // [opt-in] 尾迹随船放大；让行停船不撒
       for (const p of b.trail) { p.a += dt; const px = -Math.sin(-b.mesh.rotation.y) * p.s, pz = Math.cos(-b.mesh.rotation.y) * p.s; p.x += px * dt * 0.12; p.z += pz * dt * 0.12; }
@@ -1038,7 +1047,7 @@ export class Battle {
         if (!goal && this.infoSharing !== false) { const k = (this.infoGraph ??= new InfoGraph()).goalFor(u, this, alive); if (k) { goal = k.cell; goalFloor = k.floor; } }
         if (!goal && open.length) goal = open.reduce((a, h) => (Math.hypot(h.door.cx - u.x, h.door.cz - u.z) < Math.hypot(a.door.cx - u.x, a.door.cz - u.z) ? h : a)).door;
       }
-      if (u.tmGoal && u.team === TEAM.VIK && !(foe && fd < 0.6 && foe.team === TEAM.DEF)) { goal = u.tmGoal; goalFloor = w.top(goal); }   // [opt-in] 外部导航目标（苔庭：扑向霸天重甲兵），近身守军仍优先
+      if (u.tmGoal && (u.team === TEAM.VIK || u.tmViking) && !(foe && fd < 0.6 && foe.team !== u.team)) { goal = u.tmGoal; goalFloor = w.top(goal); }   // [opt-in] 外部导航目标（苔庭：扑向霸天重甲兵），近身守军仍优先
       if (!goal) continue;
       const plan=this.navigation.plan(u,goal,goalFloor??w.top(goal));
       if(!plan)continue; // Never fall back to a straight line through blocked voxels.
@@ -1053,12 +1062,12 @@ export class Battle {
       // 编队偏移：同一小队在目标格周围围一圈
       const off = u.team === TEAM.DEF ? 0.16 : 0.12;
       const near = plan.arrived;
-      if (near) { const a = (u.k / 8) * Math.PI * 2; tx += Math.cos(a) * off * (1 + (u.k % 2)); tz += Math.sin(a) * off * (1 + (u.k % 2)); }
+      if (near) { if (u.tmSlot) { tx += u.tmSlot.x; tz += u.tmSlot.z; } else { const a = (u.k / 8) * Math.PI * 2; tx += Math.cos(a) * off * (1 + (u.k % 2)); tz += Math.sin(a) * off * (1 + (u.k % 2)); } }   // [TM] tmSlot：阵型站位（取代围圈）
       // 816743289500106752（第 173 轮）：列队同时给速度倍率 —— 拐角处按「转角 + 离拐点远近」降速（内圈更慢）。
       let steerK = 1;
       if (this.c01.on.column) { const st = this.c01.steer(u, plan, tx, tz, near); tx = st.tx; tz = st.tz; steerK = st.speed ?? 1; }
       const dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz);
-      const speed = (u.team === TEAM.DEF ? 0.9 : 0.75) * steerK;
+      const speed = (u.team === TEAM.DEF && !u.tmViking ? 0.9 : 0.75) * steerK;   // [opt-in] tmViking（龙纛）与维京人同速
       if (d > 0.02) {
         const s = Math.min(d, speed * dt) / d;
         // Local overlap separation supplements the stable lane target above.
@@ -1111,7 +1120,7 @@ export class Battle {
         if (a.trail) a.trail.visible = false;   // 落定后轨迹线收掉，只留插在地上的箭
         const tg = a.target;
         const bodyScale = tg.bodyScale ?? 1;
-        if (!tg.dead && Math.hypot(tg.x - x, tg.y+.08*bodyScale-y, tg.z - z) < 0.18*bodyScale) { this.#hit(tg, null); if (tg.dead) this.#creditKill(tg, a.shooter); a.mesh.visible = false; }
+        if (!tg.dead && Math.hypot(tg.x - x, tg.y+.08*bodyScale-y, tg.z - z) < 0.18*bodyScale) { this._arrowAura = a.shooter?.tmAura ? 1.25 : 1; this.#hit(tg, null); this._arrowAura = 1; if (tg.dead) this.#creditKill(tg, a.shooter); a.mesh.visible = false; }
         else {
           // 射空：落在船上 → 粘在船上随船走（946660607008403456）；否则插在地上
           const boat = this.boats.find((b) => Math.hypot(b.mesh.position.x - x, b.mesh.position.z - z) < 0.6);
@@ -1387,6 +1396,7 @@ export class Battle {
   /** 每帧推进：位置上升、淡出、按相机距离缩放（屏幕上恒 ~15px 高，不随远近变）。 */
   #updateDamageNumbers(dt) {
     const snap = stepDamageNumbers(this.damageNumbers, dt);
+    if (this.view.hideDamageNumbers !== false) { for (const sp of this.damageSprites) sp.visible = false; return; }   // [TM] 默认隐藏伤害飘字（用户要求：屏幕上不出 +N 数字）；个别场景要显示时显式 view.hideDamageNumbers=false
     const cam = this.view.camera;
     let used = 0;
     for (let i = 0; i < snap.length; i++) {
@@ -1437,7 +1447,7 @@ export class Battle {
       }
     }
     const hpBefore = v.hp;
-    damageCombatUnit(v);
+    damageCombatUnit(v, by?.tmAura ? 1.25 : (this._arrowAura ?? 1));   // [opt-in] 望纛：龙纛光环内的守军伤害 ×1.25（箭矢经 _arrowAura 传入）
     // 只给真的掉了血的单位跳数字（打空 / 已死都不给）
     const dmg = damageValue(hpBefore, v.hp);
     if (dmg > 0) this.#damagePopup(v, dmg);
@@ -1446,7 +1456,7 @@ export class Battle {
     else v.stunRemaining = 0;
     this.#bleed(v.x, v.y, v.z, 0.04 + Math.random() * 0.03, v.onBoat);
     if (v.hp <= 0 && !v.dead) {
-      v.dead = true;
+      v.dead = true; v.killer = by ?? null;
       this.#creditKill(v, by);   // [opt-in] unitPromotion：击杀记账 → 等级 → 装备档位
       // 第 60 轮：击杀奖励 +10 与伤害数字共用同一套 Sprite 池（原先只有 squad-hud 页另画一套）
       this.#damagePopup(v, KILL_VALUE, 'kill');
@@ -1596,8 +1606,10 @@ export class Battle {
     this.unitShadows.update(this.world,this.units,this.navigation,this.L);
     this.spriteBatch.update(this.units, this.view.camera, {gore});
     let n = 0, nSpear = 0, nStun = 0;
-    for (const u of this.units) {
+    // [opt-in] 活兵先画、尸体排后：槽位紧时截掉的是尸体，不是活着的队伍
+    for (const u of [...this.units.filter((x) => !x.dead), ...this.units.filter((x) => x.dead)]) {
       if (n >= MAX) break;
+      if (u.tmRig) continue;   // [TM] 挂了外部可见模型（龙纛队罗马金甲），方块不画
       if (u.drown && u.drown.t > DROWN_SINK_SEC) continue;   // [opt-in] 沉下去了，不再画
       if (u.dead && this.view.goreOff && !u.drown) continue;
       if (u.drown) {

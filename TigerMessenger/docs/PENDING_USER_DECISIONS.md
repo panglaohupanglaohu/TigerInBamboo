@@ -46,6 +46,10 @@
 - **怎么看对照**：`pipeline.html#mountain` → 山形验收台「R28 采用 · 30 种子分布」：采用状态、「跑 30 个种子」的分布直方图与最好 / 最典型 / 最差三张缩略图（实景截图在 `TigerMessenger/artifacts/mountain-seeds-e2e/latest/`，由 Kiro 跑 `tests/mountain-adopt-browser.mjs` 生成）；固定机位原样 vs 候选在 `artifacts/mountain-views-e2e/run-1795447380939/R26-{front,side,top,oblique}-{0-original,1-candidate}.png`（Kiro 已看，2026-11-23）、`R26-eye-1-candidate.png`（玩家视角）、`R26-arena-panel.png`（擂台面板）。
 - **不动时的现状**：没点采用 = 原山形；点了采用 = 本机自动换上；「回到原山形（删除采用记录）」或网址 `?mountainAdopted=0` 一键回原。不改存档、不碰湖上建筑。
 
+- **✅ 已定（2026-11-30，用户：『你帮我采用吧，我就不点了』）**：选方案 2 **设为默认**——采用计划连同栈道走廊烤进 `src/world/rea/mountainDefaultCitadel.js`（protect→massif→erode→rolling→talus→terrace→pathway→lowpoly 配方在实景采样生成，栈道 25 格爬 11 级）；`adoptedMountain` 在无本机采用记录时回落到这份烘焙默认，进游戏自动换上台地山 + 港口扶手栈道。仍保留 `?mountainAdopted=0` 看原样；「回到原山形」写 removed 标记压住默认（可重新采用恢复）。空 localStorage 无头浏览器实测 `__tmMountainAuto=deployed`、`adoptedState.baked=true`。
+
+- **重烘焙（2026-12-06，用户：『用 8766 端口的地形管线优化 8931 高山圣城山型』+ 浮空轨道『删除吧』）**：默认山形换成**真体素管线版**——渲染改走 `mountainVoxel.js`（vendor 8766：体素层 → Taubin 轮廓平滑 → 笼形变形 → B 样条顶沿 → 逐层墙面细分），级高 7 m（峰 70 m = 10 层 < 12 上限），走廊改 1.75 m 细步（= 1 导航级，仍是唯一可爬路线）；配方加 `protect.railFree:1`，按旧山形修的浮空轨道随部署隐藏（49 件）。空浏览器实测 `deployed · 58366 tris · capped 0`。
+
 ## P-R28-02 要不要放宽山体可改范围（峰高）
 
 - **编号**：P-R28-02（Quick 写码，2026-11-23，NOT_RUN）

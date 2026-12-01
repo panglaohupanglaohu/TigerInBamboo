@@ -7,7 +7,7 @@
 // 只是胶水：战斗、长船、寻路、旗、血、箭全是 REA 原逻辑。
 import * as THREE from 'three';
 export const REA_UNIT_HEIGHT = 0.18;   // REA battle.js 单位：身体 0–0.12 + 头球心 0.145 半径 0.035
-export const SOLDIER_HEIGHT_M = 1.7;
+export const SOLDIER_HEIGHT_M = 1.2;   // 与罗马纸士兵实测身高一致（harbor.js 包围盒 1.2 m）；原 1.7 m 在圣城建筑前过大
 import { buildQuadGrid } from '../../vendor/townscaper-rea-refactoring/src/core/grid.js';
 import { decorateCells, buildCellIndex } from '../../vendor/townscaper-rea-refactoring/src/core/spatial.js';
 import { World, MAX_LEVEL } from '../../vendor/townscaper-rea-refactoring/src/core/world.js';
@@ -18,6 +18,9 @@ import { P } from '../../core/params.js';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';
 
 const SKIP = /tram|rail|wire|cable|catenary|pine|tree|shrub|leaf|leaves|bush|flower|grass|tuft|cloud|beam|water|sea|ocean|foam|wave|eye|shine|particle|smoke|banner|lantern|glow|halo|shadow|ring/i;
+// 2026-11-29：可走街面白名单——SKIP 里的 tree 会误中 s·tree·t、ring 会误中 ring-street，圣城旧城内外环街 / 放射街 / 轴街都没采到，
+// 龙纛甲士按下面的老地面画、埋在街面下约 5 m（观战镜头里只看到矛尖）。只放行街面本身，街边填充房 / 灯 / 机位照旧跳过
+const WALK_STREET = /(?:ring|axial|radial|wing|waterfront|public|side|cross)-streets?(?:-\d+)?$/i;   // 只看网格自己的名字
 const HOUSE = /house|hall|temple|shrine|pavilion|hut|tower|gate|building|roof|tea/i;
 
 // 大网格（星球表面等）只截出离舞台中心 r 以内的三角形，做一个临时世界坐标网格给射线用（原网格不动）
@@ -44,7 +47,7 @@ export class ReaBattleStage {
    * @param {number} [o.scale] 舞台 1 单位 = 多少米（REA 一格约 1 单位）
    * @param {number} [o.gridRadius] REA 网格半径（格）
    */
-  constructor({ scene, site = scene, dir, camera, scale = 3.5, gridRadius = 14, levelHeight = 0.5, name = 'rea-battle', houseFilter = HOUSE, sampleRadius = null, unitHeightM = null }) {
+  constructor({ scene, site = scene, dir, camera, scale = 3.5, gridRadius = 14, levelHeight = 0.5, name = 'rea-battle', houseFilter = HOUSE, sampleRadius = null, unitHeightM = null, boatFactory = null }) {
     this.name = name; this.scale = scale; this.L = levelHeight; this.site = site; this.camera = camera;
     this.gridRadiusN = gridRadius; this.unitHeightM = unitHeightM;
     const up = dir.clone().normalize();
@@ -81,16 +84,17 @@ export class ReaBattleStage {
       effects: { fireSources: [], showFire() {} }, smoke: { sources: [], setFireCoupling() {}, ignite() {} },
       atmosphere: { sample: () => { const a = THREE.MathUtils.degToRad(P.windDir ?? 45), s = 0.6 + (P.windSpeed ?? 0.8); return wind.set(Math.cos(a) * s, 0, Math.sin(a) * s); } },
       camera, debugState: {}, goreOff: false, flowDebug: false,
+      boatFactory,   // 自定义登陆艇模型（如 warshipV6 罗马战舰），null = vendor 低模长船
       // 击退落水（opt-in，core/knockoff-water.js）：矛轴推 0.12、推到水边必掉、上抛翻滚、入水溺水 + 水花 / drownStats
       knockoffWater: true,
-      // 2026-11-10 用户：士兵按真实身高画（默认 1.7 m）。REA 单位高 0.18 格 → 放大倍数 = 身高 /(0.18 × scale)；长船同倍放大
+      // 2026-11-10 用户：士兵按真实身高画（默认 1.2 m，与罗马纸士兵一致）。REA 单位高 0.18 格 → 放大倍数 = 身高 /(0.18 × scale)；长船同倍放大
       unitScale: unitHeightM ? unitHeightM / (REA_UNIT_HEIGHT * scale) : 1,
       // 画单位 / 旗时的高度修正：实景地面高 − REA 层高（圣城一层 4 m，取整后人会埋进地面或悬空；只改画的位置，不改战斗逻辑）
       // 2026-11-10：再细到每个人脚下（细网格双线性，四点都有才用；否则退回格心高度）
       visualOffset: (x, z) => { const c = this.index.cellAt(x, z); if (!c) return 0; const top = this.world.top(c); if (!top) return 0;
         // R36（只在作战计划打开 footing 且拱洞已挖空时）：站在洞底的人按洞底的实景高度画——细网格采的是拱顶，照旧算会把人画进拱里 / 地下
         if (this.archesOn && this.footing) { const a = this.archByCell?.get(c.id); if (a) { const u = this.#unitAt(x, z); if (u && (u.navFloor ?? top) < top) return a.groundY - u.navFloor * levelHeight; } }
-        const f = this.fineAt(x, z), ty = f ?? this.trueY.get(c.id); return ty == null ? 0 : ty - top * levelHeight; },
+        const f = this.fineAt(x, z), ty0 = f ?? this.trueY.get(c.id), e = this.exactAt?.(x, z), ty = e != null && ty0 != null && Math.abs(e - ty0) < 0.75 ? e : ty0; return ty == null ? 0 : ty - top * levelHeight; },
     };
     this.battle = new Battle(this.view);
     this.battle.hud.style.top = '128px';
@@ -121,12 +125,13 @@ export class ReaBattleStage {
       bc.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
       if (bc.distanceTo(centre) - g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > radius) return;
       const big = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > radius;
-      for (let p = o; p; p = p.parent) if (!p.visible || p.userData.reaBattleStage || p.userData.reaIgnore) return;   // reaIgnore：远征大船等临时物体   // 不采别的战场舞台里的船 / 兵
+      for (let p = o; p; p = p.parent) if ((!p.visible && !p.userData.distanceCulled) || p.userData.reaBattleStage || p.userData.reaIgnore) return;   // reaIgnore：远征大船等临时物体   // 不采别的战场舞台里的船 / 兵
       const path = `${o.name}<${o.parent?.name || ''}`;
-      if (SKIP.test(path)) return;
+      if (SKIP.test(path) && !WALK_STREET.test(o.name)) return;
       // 2026-11-10 用户截图「红袍为何站在空中」：圣城双层轨桥 / 高架被采成了地面。一格 8 m 只取格心一个高度，
       // 格心落在桥面上 → 整格都是桥面高 → 站在格子靠桥外那部分的兵就悬在半空。桥 / 高架不是战场地面，不采。
-      if (isCrossableRailOrTram(o) || /bridge|viaduct|double-deck|aqueduct/i.test(path)) return;
+      // 步行桥（independent-short-walk-bridge 等可走的桥面）要采样进导航；轨桥 / 高架仍跳过
+      if (isCrossableRailOrTram(o) || (/bridge|viaduct|double-deck|aqueduct/i.test(path) && !/walk/i.test(path))) return;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if (!m || m.transparent || m.visible === false) return;
       if (big) { const clip = clipToStage(o, centre, radius + 6); if (clip) meshes.push(clip); return; }   // 星球表面那种大网格：只截舞台范围内的三角形
@@ -199,6 +204,10 @@ export class ReaBattleStage {
       if (hit.house) houses.push({ c, lv });
     }
     this.sampleTris = nt / 10;
+    // 2026-11-29 画单位用的精确地面高：细网格 4 m 一格，窄的抬高街面（圣城旧城内环街，宽约 3 m、比广场高 3.6 m）会被漏掉 → 人埋进街面。
+    // 按单位所在位置直接查三角形（0.1 舞台单位量化缓存）；只在和细网格高差 0.75 以内时采用，免得把人画到头顶的步行桥上
+    const exactCache = new Map();
+    this.exactAt = (x, z) => { const key = Math.round(x * 10) * 100003 + Math.round(z * 10); let v = exactCache.get(key); if (v === undefined) { const h = heightAt(Math.round(x * 10) / 10, Math.round(z * 10) / 10); v = h && h.y * this.scale >= 0.25 ? h.y : null; if (exactCache.size > 50000) exactCache.clear(); exactCache.set(key, v); } return v; };
     // 画单位用的细网格地面高（每 0.5 舞台单位一个点，圣城 = 4 m）：一格只有格心一个高度，格子边缘（崖边、桥边）的人会悬空 / 埋地。
     // 只在陆地格的包围盒里采，点数约陆地格数 × 4；没采到（空洞 / 海）就退回格心高度。
     const FS = 0.5; this.fineStep = FS; this.fineY = new Map();

@@ -105,7 +105,11 @@ export function createSceneDistanceCulling(THREE_, {
       // 迟滞：已显示的物体给 10% 缓冲，避免边缘抖动
       const threshold = entry.mesh.visible ? cullDist * 1.1 : cullDist;
       const show = dist < threshold;
-      if (entry.mesh.visible !== show) entry.mesh.visible = show;
+      if (entry.mesh.visible !== show) {
+        entry.mesh.visible = show;
+        // 标记为“仅因距离隐藏”，让地面采样等逻辑仍把它当作存在的几何
+        entry.mesh.userData.distanceCulled = !show;
+      }
       if (show) visibleCount += 1;
     }
     lastVisibleCount = visibleCount;

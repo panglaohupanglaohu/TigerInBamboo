@@ -5,11 +5,11 @@
  *   验证 Worker 独立重算：保护区、轨道净空、海岸线、山形指标；
  *   预览 = mountain.preview：隐藏原地形换 low poly 山体，玩家地面随之重建（R25）；放弃恢复原样；采用存本机，之后进游戏自动换上（R28）。
  */
-import { describeMountainCapabilities } from './mountain/capabilities.js?v=contract-r2';
-import { mountTierWorkshop } from './tier-workshop.js?v=preload-r2';
+import { describeMountainCapabilities } from './mountain/capabilities.js?v=mountain-r27';
+import { mountTierWorkshop } from './tier-workshop.js?v=preload-r3';
 import { mountDefaultsControl } from './defaults-ui.js?v=defaults-r2';
-import { mountMountainEvolve } from './mountain-evolve.js?v=evolve-r25';
-import { mountMountainAccept } from './mountain-accept.js?v=accept-r28';
+import { mountMountainEvolve } from './mountain-evolve.js?v=evolve-r26';
+import { mountMountainAccept } from './mountain-accept.js?v=accept-r29';
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
 export function mountMountainWorkshop({ host, sideHost, request, openSource, status, sceneId, sceneLabel }) {
@@ -27,7 +27,7 @@ export function mountMountainWorkshop({ host, sideHost, request, openSource, sta
     scopeText: () => (sceneLabel?.() || '') + ' · 地形',
     agentConfig: {
       experienceKey: 'mountain',
-      transformUrl: new URL('./mountain/transform-worker.js?v=mountain-r26t', import.meta.url), verifyUrl: new URL('./mountain/verify-worker.js?v=mountain-r25', import.meta.url),
+      transformUrl: new URL('./mountain/transform-worker.js?v=mountain-r27', import.meta.url), verifyUrl: new URL('./mountain/verify-worker.js?v=mountain-r26', import.meta.url),
       sceneId,
       hooks: {
         input: async () => {

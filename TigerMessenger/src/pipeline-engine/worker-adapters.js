@@ -18,7 +18,7 @@ export async function createWorkerEngine(kind){
   const m=await import('../system-workshop/fx/capabilities.js?v=fx-meta-r1');return new PipeLineEngine({id:'fx',catalog:()=>catalog(m.FX_CAPABILITIES,'src/system-workshop/fx/capabilities.js',c=>typeof c.run==='function',m.describeFxCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});
  }
  if(kind==='mountain'){
-  const m=await import('../system-workshop/mountain/capabilities.js?v=contract-r2');return new PipeLineEngine({id:'mountain',catalog:()=>catalog(m.MOUNTAIN_CAPABILITIES,'src/system-workshop/mountain/capabilities.js',c=>typeof c.run==='function',m.describeMountainCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});
+  const m=await import('../system-workshop/mountain/capabilities.js?v=mountain-r27');return new PipeLineEngine({id:'mountain',catalog:()=>catalog(m.MOUNTAIN_CAPABILITIES,'src/system-workshop/mountain/capabilities.js',c=>typeof c.run==='function',m.describeMountainCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});
  }
  if(kind==='building'){
   const m=await import('../system-workshop/building/capabilities.js?v=building-r2');return new PipeLineEngine({id:'building',catalog:()=>catalog(m.BUILDING_CAPABILITIES,'src/system-workshop/building/capabilities.js',c=>typeof c.run==='function',m.describeBuildingCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});

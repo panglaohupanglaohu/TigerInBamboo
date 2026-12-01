@@ -6,8 +6,8 @@
  *   最好 = 过硬检查里分数最高；最差 = 全部里分数最低（没过硬检查的 = −1，最差）；
  *   最典型 = 过硬检查里，各指标离中位数的标准化距离（÷ p90−p10）平方和最小的一座。
  */
-import { defaultGenome, evaluate } from './evolve.js?v=evolve-r25';
-import { terrainMetrics } from './arena.js?v=arena-r26';
+import { defaultGenome, evaluate } from './evolve.js?v=evolve-r26';
+import { terrainMetrics } from './arena.js?v=arena-r27';
 export const SEEDS_VERSION = 1;
 export const SEED_METRICS = [
   { key: 'mid', label: '中等坡', unit: '%', better: 'higher' }, { key: 'cliff', label: '竖崖', unit: '%', better: 'lower' },

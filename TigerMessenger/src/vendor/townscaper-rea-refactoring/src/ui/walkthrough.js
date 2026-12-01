@@ -19,7 +19,7 @@ const STEPS = [
     title: '体素：地形高度场', lane: '地形管线', color: '#4f7fb8',
     id: '1447488323845509121',
     quote: 'Properly combine seamless soft slopes with distinct sharp cliffs',
-    what: '扭曲 fbm + 脊线噪声 → 偶数层量化 → 塔柱 → 峡谷 → 河流（深度优先下山）→ 洞窟。写进 World 的 rock 位：这时候还是一级级方块台阶。',
+    what: '扭曲 fbm + 脊线噪声 → 偶数层量化 → 塔柱 → 峡谷 → 河流（深度优先下山）→ 洞窟。softSlopes：缓坡省逐格 1 级、连成连续坡面（脊线是弧线），陡崖省仍是方块崖——原片的 soft slopes + sharp cliffs。',
     code: 'src/terrain/generate.js · generateTerrain() → src/core/world.js',
     scene: 'fusion-terrain', toggles: { grid: true },
   },

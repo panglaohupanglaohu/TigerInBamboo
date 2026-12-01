@@ -1,5 +1,5 @@
 import {ENGINE_NAME,ENGINE_VERSION} from './PipeLineEngine.js';
-import {createWorkerEngine} from './worker-adapters.js?v=light-r65';
+import {createWorkerEngine} from './worker-adapters.js?v=light-r66';
 /** Existing Worker transport/heartbeats stay compatible with WorkerSlot and Watchdog. */
 export function installPipeLineWorker(kind){
  const engine=createWorkerEngine(kind);engine.catch(()=>{});let busy=false;

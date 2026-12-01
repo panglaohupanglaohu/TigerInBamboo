@@ -1,5 +1,5 @@
 // R28 山形多种子分布 Worker：30 个种子逐个算、逐个回传（行里不带 plan），最后回传分布、三张代表（带 plan，给缩略图和实景预览）。
-import { runSeeds, distribution, pickThree } from './seeds.js?v=seeds-r28';
+import { runSeeds, distribution, pickThree } from './seeds.js?v=seeds-r29';
 self.onmessage = (e) => {
   const { runId, field, count = 30 } = e.data || {};
   try {

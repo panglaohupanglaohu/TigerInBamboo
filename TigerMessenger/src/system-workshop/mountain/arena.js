@@ -13,9 +13,9 @@
  *   mid ≥ 上一代 − 0.005，cliff ≤ 上一代 + 0.005，drain ≥ 上一代 − 0.005，hardEdge ≤ 上一代 + 0.05 m；
  *   并且至少一项好过上一代超过同样的容差。任何一项退步超过容差 = 没赢。
  */
-import { runPlan, protectMask, SEA, MOUNTAIN_CAPABILITIES } from './capabilities.js?v=mountain-r26t';
-import { shapeStats } from './verify.js?v=mountain-r25';
-import { rng32 } from './evolve.js?v=evolve-r25';
+import { runPlan, protectMask, SEA, MOUNTAIN_CAPABILITIES } from './capabilities.js?v=mountain-r27';
+import { shapeStats } from './verify.js?v=mountain-r26';
+import { rng32 } from './evolve.js?v=evolve-r26';
 
 export const ARENA_VERSION = 1;
 export const ARENA_SEED = 20261123;
@@ -43,6 +43,7 @@ export function arenaIsland(seed = ARENA_SEED) {
 export const ARENA_GENERATIONS = [
   { id: 'terrain.mountain.g1', label: '上一代：隆起 + 侵蚀 + 岩屑坡', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.talus', 'mountain.lowpoly'] },
   { id: 'terrain.mountain.g2', label: '这一代：+ 连绵圆润（mountain.rolling）', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.rolling', 'mountain.talus', 'mountain.lowpoly'] },
+  { id: 'terrain.mountain.g3', label: '台地世代：+ 断层 / 栈道走廊（8766 法）', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.rolling', 'mountain.talus', 'mountain.terrace', 'mountain.pathway', 'mountain.lowpoly'] },
 ];
 
 /** 四项指标（只看产出）。field = 原始采样（h0），plan = 产出（plan.h、plan.protect）。 */

@@ -13,10 +13,12 @@ export function fieldSignature(field) {
   for (let q = 0; q < N; q++) { const v = field.h[q]; if (v != null && Number.isFinite(v) && v > 0.3) land++; if (field.cls[q] === 1) structure++; else if (field.cls[q] === 2) rail++; }
   return { n: field.n, step: field.step, land, structure, rail };
 }
-/** 两次采样的指纹是否算同一个场景：网格一致，陆地 / 建筑 / 轨道格数各差 ≤ 1%（采样里浮点边界会有个别格出入） */
+/** 两次采样的指纹是否算同一个场景：网格一致，陆地 / 建筑 / 轨道格数各差 ≤ 3%。
+ *  旧阈值 1%：圣城后来加了 11 格建筑（470→481）默认山形就永远换不上、游戏里一直是旧山（2026-11-30 实测）。
+ *  建筑 / 轨道格换装时一律按实景现高（mountainCandidate.previewMountain 的 live protect），小幅漂移不会把新建筑埋进山里。 */
 export function sameSite(a, b) {
   if (!a || !b || a.n !== b.n || a.step !== b.step) return false;
-  return ['land', 'structure', 'rail'].every((k) => Math.abs((a[k] || 0) - (b[k] || 0)) <= Math.max(2, Math.ceil(Math.max(a[k] || 0, b[k] || 0) * 0.01)));
+  return ['land', 'structure', 'rail'].every((k) => Math.abs((a[k] || 0) - (b[k] || 0)) <= Math.max(2, Math.ceil(Math.max(a[k] || 0, b[k] || 0) * 0.03)));
 }
 export function adoptRecord(plan, field, at = Date.now()) {
   if (!plan || !Array.isArray(plan.h) || plan.h.length !== field.n * field.n) throw new TypeError('山形计划与采样网格不一致');
@@ -26,6 +28,7 @@ export function adoptRecord(plan, field, at = Date.now()) {
 export function shouldAutoDeploy(record, { search = '', sig = null } = {}) {
   const q = new URLSearchParams(search);
   if (q.get('mountainAdopted') === '0') return { deploy: false, reason: '网址带 ?mountainAdopted=0：本次不换，看原山形' };
+  if (record?.removed) return { deploy: false, reason: '用户已回到原山形（压住了代码发布的默认山形）；工坊重新「采用」可恢复' };
   if (!record) return { deploy: false, reason: '没有采用记录：游戏里是原山形' };
   if (record.v !== ADOPT_VERSION || record.autoDeploy !== true) return { deploy: false, reason: '旧版采用记录（R25 之前）只存档、不自动部署；在工坊里重新点一次「采用山形」即可' };
   if (!record.plan || !Array.isArray(record.plan.h)) return { deploy: false, reason: '采用记录里没有山形计划' };

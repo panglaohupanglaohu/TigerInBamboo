@@ -4,7 +4,7 @@
  * 留过种的基因记在本机（tm.mountain.taste.v1），下次第一代会掺入——系统记住你的口味。
  */
 import { PALETTES } from './mountain/palettes.js';
-import { describeGenome } from './mountain/evolve.js?v=evolve-r25';
+import { describeGenome } from './mountain/evolve.js?v=evolve-r26';
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 const TASTE_KEY = 'tm.mountain.taste.v1', SEA = 0.3, pc = (v) => Math.round(v * 100) + '%';
 const CSS = `
@@ -100,7 +100,7 @@ export function mountMountainEvolve({ request, status, sceneId }) {
       await probe();
       const ranked = pop.filter((c) => c.score >= 0).sort((a, b) => b.score - a.score), parents = generation ? (seeds.size ? [...seeds.values()] : ranked.slice(0, 2)).map((c) => c.genome) : [];
       generation++; pop = []; seeds.clear(); wall.replaceChildren(); count.textContent = `第 ${generation} 代 · 计算中`;
-      worker ||= new Worker(new URL('./mountain/evolve-worker.js?v=evolve-r25', import.meta.url), { type: 'module' });
+      worker ||= new Worker(new URL('./mountain/evolve-worker.js?v=evolve-r26', import.meta.url), { type: 'module' });
       const id = ++runId;
       await new Promise((resolve, reject) => {
         worker.onerror = (e) => reject(Error(e.message || '进化 Worker 出错'));

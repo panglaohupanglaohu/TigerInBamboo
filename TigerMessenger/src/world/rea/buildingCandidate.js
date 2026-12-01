@@ -7,11 +7,11 @@
 //   building.probe / preview / compare / revert / commit / unadopt / camera / state（pipeline-bridge）
 import * as THREE from 'three';
 import { morrisViewer } from '../morrisViewer.js';
-import { ReaBattleStage } from './reaBattleStage.js';
+import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
 import { canyonOffsetDir } from '../canyon.js';
 import { WORLD_RADIUS } from '../worldScale.js';
-import { probeMountain, currentMountain } from './mountainCandidate.js?v=mountain-r28';
+import { probeMountain, currentMountain } from './mountainCandidate.js?v=mountain-r33';
 import { buildingBoxes, crystalField, heightSig, adoptKey, adoptRecord } from './building-geom.js?v=building-r1';
 
 export const BUILDING_SCENES = ['citadel', 'crystal'];

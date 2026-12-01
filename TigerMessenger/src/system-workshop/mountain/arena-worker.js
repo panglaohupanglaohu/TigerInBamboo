@@ -1,5 +1,5 @@
 // R26 地形线擂台 Worker：固定种子测试岛上按默认参数跑各代，回传四项指标、原样指标与比较判定（plan 只给缩略图用）。
-import { ARENA_GENERATIONS, ARENA_SEED, arenaIsland, runArenaGeneration, compareGenerations, terrainMetrics } from './arena.js?v=arena-r26';
+import { ARENA_GENERATIONS, ARENA_SEED, arenaIsland, runArenaGeneration, compareGenerations, terrainMetrics } from './arena.js?v=arena-r27';
 self.onmessage = (e) => {
   const { runId } = e.data || {};
   try {

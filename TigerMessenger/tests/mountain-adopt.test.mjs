@@ -27,10 +27,10 @@ test('自动部署的闸门：只有 v2 采用记录 + 场景对得上才换', (
   assert.equal(d.deploy, false, '场景里多了建筑：不换，免得山压到新建筑上'); assert.match(d.reason, /场景和采用时不一样/);
 });
 
-test('同一场景的判定：网格一致、陆地 / 建筑 / 轨道格数各差 ≤ max(2, 1%)', () => {
+test('同一场景的判定：网格一致、陆地 / 建筑 / 轨道格数各差 ≤ max(2, 3%)', () => {
   assert.ok(sameSite(sig, { ...sig })); assert.ok(sameSite(sig, { ...sig, land: sig.land + 2 }));
   assert.ok(!sameSite(sig, { ...sig, n: sig.n + 1 })); assert.ok(!sameSite(sig, { ...sig, step: 2 }));
-  assert.ok(!sameSite(sig, { ...sig, rail: sig.rail + Math.max(3, Math.ceil(sig.rail * 0.01) + 1) }));
+  assert.ok(!sameSite(sig, { ...sig, rail: sig.rail + Math.max(3, Math.ceil(sig.rail * 0.05) + 1) }));
   assert.ok(!sameSite(null, sig)); assert.ok(!sameSite(sig, undefined));
 });
 

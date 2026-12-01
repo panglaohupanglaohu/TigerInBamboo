@@ -21,7 +21,7 @@
 //   traffic      每队 heavyShare 的人换成 heavyRadius 的大个子体型（窄门放不进就重新选路）
 //   footing      洞底的人按洞底实景高度画（只改画的位置）
 import * as THREE from 'three';
-import { ReaBattleStage, SOLDIER_HEIGHT_M } from './reaBattleStage.js';
+import { ReaBattleStage, SOLDIER_HEIGHT_M } from './reaBattleStage.js?v=ringstreet-r5';
 
 // 各场景的舞台尺度：岩群柱子直径约二三十米，苔庭是低平小岛，圣城是密集城郭
 const PRESETS = {

@@ -7,7 +7,7 @@
  *   命令行报告（tools/refactor/seed-report.mjs 写的 artifacts/seed-report/<层>/latest.json）存在时，面板顶上并排一句摘要，标明是 Node 跑的。
  * 不写浏览器本地存储、不改任何场景数据：分布只是看。
  */
-import { seedLayerFor } from './seed-layers.js?v=seeds-r61';
+import { seedLayerFor } from './seed-layers.js?v=seeds-r62';
 import { formatMetric, summarizeReport, DEFAULT_SEED_COUNT } from './seed-report.js?v=seeds-r61';
 
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -82,7 +82,7 @@ export function mountSeedReportPanel({ host, layer, input = null }) {
   async function run() {
     if (L?.notRun) return null;
     const count = Math.max(3, Math.min(60, Number(cnt.value) || DEFAULT_SEED_COUNT)), my = ++runId;
-    worker?.terminate(); worker = new Worker(new URL('./seed-report-worker.js?v=seeds-r62', import.meta.url), { type: 'module' });
+    worker?.terminate(); worker = new Worker(new URL('./seed-report-worker.js?v=seeds-r63', import.meta.url), { type: 'module' });
     let live = null; try { live = typeof input === 'function' ? await input() : input; } catch { live = null; }
     root.dataset.state = 'running'; go.disabled = true; prog.textContent = `0 / ${count}`;
     return new Promise((resolve) => {

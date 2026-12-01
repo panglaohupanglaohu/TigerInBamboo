@@ -7,10 +7,14 @@
 // R26 固定机位 mountain.camera；R27 实景换配色 mountain.palette；R28 采用记录 v2 + 进游戏自动换上（autoDeployAdoptedMountain）+ 一键回原（mountain.unadopt）。
 import { PALETTES } from '../../system-workshop/mountain/palettes.js';
 import { createHeightfieldGround } from '../../system-workshop/mountain/ground.js?v=ground-r25';
-import { adoptKey, adoptRecord, fieldSignature, shouldAutoDeploy } from '../../system-workshop/mountain/adopt.js?v=adopt-r28';
+import { adoptKey, adoptRecord, fieldSignature, shouldAutoDeploy } from '../../system-workshop/mountain/adopt.js?v=adopt-r30';
 import { morrisViewer } from '../morrisViewer.js';
 import * as THREE from 'three';
-import { ReaBattleStage } from './reaBattleStage.js';
+import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
+import { buildMountainPathway } from './mountainPathway.js?v=pathway-r3';
+import { buildVoxelMesh } from './mountainVoxel.js?v=voxel-r5';
+import { softenPlan } from './mountainSoftField.js?v=soft-r4';
+import bakedCitadel from './mountainDefaultCitadel.js?v=default-r2';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
 
@@ -140,32 +144,136 @@ function buildMesh(c, plan, palette = plan.style?.palette ?? 0) {
   mesh.name = `mountain-candidate-${c.id}`; mesh.userData.mountainCandidate = true; mesh.receiveShadow = true; mesh.castShadow = true;
   return mesh;
 }
-/** 植被跟着地面走：按所在格的高差沿当地「上」方向平移（InstancedMesh 逐实例） */
-function moveVegetation(c, plan) {
-  const { n, step, half, chart } = c, w = new THREE.Vector3(), s = new THREE.Vector3(), m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), moved = [];
-  const delta = (world) => { chart.worldToStage(world, s); const i = Math.round((s.x + half) / step), j = Math.round((s.z + half) / step); if (i < 0 || j < 0 || i >= n || j >= n) return 0; const q = j * n + i; return Number.isFinite(c.h[q]) && plan.h[q] != null ? plan.h[q] - c.h[q] : 0; };
-  for (const o of c.meshes.veg) {
-    if (o.isInstancedMesh) {
-      const keep = o.instanceMatrix.array.slice(); let any = false; inv.copy(o.matrixWorld).invert();
-      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); w.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); const d = delta(w); if (Math.abs(d) < 0.05) continue; const lp = w.clone().addScaledVector(w.clone().normalize(), d).applyMatrix4(inv); m4.setPosition(lp); o.setMatrixAt(i, m4); any = true; }
-      if (any) { o.instanceMatrix.needsUpdate = true; moved.push({ o, keep }); }
-    } else {
-      const g = o.geometry; w.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); const d = delta(w); if (Math.abs(d) < 0.05 || !o.parent) continue;
-      const keep = o.position.clone(), base = o.getWorldPosition(new THREE.Vector3()), target = base.clone().add(w.clone().normalize().multiplyScalar(d));
-      o.position.copy(o.parent.worldToLocal(target)); o.updateMatrixWorld(true); moved.push({ o, position: keep });
+/** 显示山面高（场地米制）：软坡山读网格真实顶面，否则读计划高度场 */
+function surfaceAt(c, plan, x, z) {
+  if (c.voxelGround) { const v = c.voxelGround(x, z); if (v != null) return v; }
+  return bilinear(plan.h, c, x, z);
+}
+function bilinear(h, { n, step, half }, x, z) {
+  const u = (x + half) / step, v = (z + half) / step, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+  let acc = 0, wsum = 0;
+  for (const [a, b, w] of [[0, 0, (1 - fu) * (1 - fv)], [1, 0, fu * (1 - fv)], [0, 1, (1 - fu) * fv], [1, 1, fu * fv]]) {
+    const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= n || jj >= n || w <= 0) continue;
+    const y = h[jj * n + ii]; if (!Number.isFinite(y)) continue; acc += y * w; wsum += w;
+  }
+  return wsum > 0.5 ? acc / wsum : null;
+}
+/**
+ * 植被重排：每棵树（实例 / 合并网格的连通块）按「新显示山面 − 原山面」在它自己的 xz 上沿当地上方向平移——
+ * 树冠与树干同 xz 同位移，不再整块网格按包围球心一刀切（那会让大片树悬空 / 埋地）。
+ * 只动自由地形格（cls 0）；建筑 / 轨道格上的盆栽、屋顶花园不动；落在栈道上的树清掉（缩到 0 / 塌成一点）。
+ */
+/** 网格朝上三角 → 场地米制分桶；fn(x,z) = 该点最高朝上面高度（三角精确插值），无覆盖返回 null */
+function stageSurface(meshes, { n, step, half, chart }) {
+  const bins = new Map(), T = [], a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), sa = new THREE.Vector3(), sb = new THREE.Vector3(), sd = new THREE.Vector3();
+  const key = (i, j) => j * (n + 2) + i;
+  for (const o of meshes) {
+    const g = o.geometry, pos = g?.getAttribute('position'); if (!pos) continue; o.updateWorldMatrix(true, false);
+    const idx = g.index, tc = idx ? idx.count : pos.count, at = (k) => (idx ? idx.getX(k) : k);
+    for (let t = 0; t + 2 < tc; t += 3) {
+      a.fromBufferAttribute(pos, at(t)).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(pos, at(t + 1)).applyMatrix4(o.matrixWorld); d.fromBufferAttribute(pos, at(t + 2)).applyMatrix4(o.matrixWorld);
+      chart.worldToStage(a, sa); chart.worldToStage(b, sb); chart.worldToStage(d, sd);
+      const ux = sb.x - sa.x, uy = sb.y - sa.y, uz = sb.z - sa.z, vx = sd.x - sa.x, vy = sd.y - sa.y, vz = sd.z - sa.z;
+      const ny = uz * vx - ux * vz, len = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx); if (!(len > 1e-9) || Math.abs(ny) / len < 0.2) continue;
+      const ti = T.length; T.push(sa.x, sa.y, sa.z, sb.x, sb.y, sb.z, sd.x, sd.y, sd.z);
+      const i0 = Math.floor((Math.min(sa.x, sb.x, sd.x) + half) / step), i1 = Math.floor((Math.max(sa.x, sb.x, sd.x) + half) / step), j0 = Math.floor((Math.min(sa.z, sb.z, sd.z) + half) / step), j1 = Math.floor((Math.max(sa.z, sb.z, sd.z) + half) / step);
+      if (i1 < -1 || j1 < -1 || i0 > n || j0 > n || (i1 - i0) * (j1 - j0) > 64) continue;
+      for (let j = Math.max(-1, j0); j <= Math.min(n, j1); j++) for (let i = Math.max(-1, i0); i <= Math.min(n, i1); i++) { const k = key(i + 1, j + 1); let l = bins.get(k); if (!l) bins.set(k, l = []); l.push(ti); }
     }
   }
+  return (x, z) => {
+    const l = bins.get(key(Math.floor((x + half) / step) + 1, Math.floor((z + half) / step) + 1)); if (!l) return null;
+    let best = null;
+    for (const t of l) {
+      const ax = T[t], ay = T[t + 1], az = T[t + 2], bx = T[t + 3], by = T[t + 4], bz = T[t + 5], cx = T[t + 6], cy = T[t + 7], cz = T[t + 8];
+      const dd = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(dd) < 1e-12) continue;
+      const l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / dd, l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / dd, l3 = 1 - l1 - l2;
+      if (l1 < -1e-5 || l2 < -1e-5 || l3 < -1e-5) continue;
+      const y = l1 * ay + l2 * by + l3 * cy; if (best == null || y > best) best = y;
+    }
+    return best;
+  };
+}
+function moveVegetation(c, plan) {
+  const oldS = stageSurface(c.meshes.terrain, c), newS = c.mesh ? stageSurface([c.mesh], c) : null;
+  const { n, step, half, chart } = c, w = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(), m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), moved = [];
+  const route = Array.isArray(plan.pathway?.route) ? plan.pathway.route : [], clear = 2.7 / 2 + 1.1;
+  const onPath = (x, z) => { for (let k = 1; k < route.length; k++) { const [ax, , az] = route[k - 1], [bx, , bz] = route[k], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < clear) return true; } return false; };
+  const stats = { instances: 0, pieces: 0, shifted: 0, cleared: 0, kept: 0 };
+  /** 世界点 → { d 位移米, clear 是否清掉 } ；null = 不动 */
+  const nowAt = (x, z) => (newS && newS(x, z)) ?? surfaceAt(c, plan, x, z);
+  /** base=true：world 是树根（实例原点）；建筑 / 轨道格上只有「种在原山面上」(离原面 ≤0.5 m) 的树跟着走，盆栽 / 屋顶花园不动 */
+  const plan2 = (world, base) => {
+    chart.worldToStage(world, s);
+    const i = Math.round((s.x + half) / step), j = Math.round((s.z + half) / step); if (i < 0 || j < 0 || i >= n || j >= n) return null;
+    const q = j * n + i; if (!Number.isFinite(c.h[q])) return null;
+    const was = oldS(s.x, s.z) ?? bilinear(c.h, c, s.x, s.z);
+    if (c.cls[q] !== 0 && !(base && was != null && s.y - was < 0.5 && s.y - was > -0.3)) return null;
+    if (onPath(s.x, s.z)) return { clear: true };
+    const now = nowAt(s.x, s.z);
+    if (was == null || now == null) return null;
+    // 新山面的崖沿（±0.9 m 内高差 >1.6 m）：树根一半悬空一半埋，清掉不种
+    let lo = now, hi = now; for (const [ox, oz] of [[0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]]) { const v = nowAt(s.x + ox, s.z + oz); if (v == null) continue; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    if (hi - lo > 1.6) return { clear: true };
+    return { d: now - was };
+  };
+  for (const o of c.meshes.veg) {
+    o.updateWorldMatrix(true, false);
+    if (o.isInstancedMesh) {
+      const keep = o.instanceMatrix.array.slice(); let any = false; inv.copy(o.matrixWorld).invert();
+      for (let i = 0; i < o.count; i++) {
+        stats.instances++; o.getMatrixAt(i, m4); w.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld);
+        const r = plan2(w, true); if (!r) { stats.kept++; continue; }
+        if (r.clear) { m4.makeScale(0, 0, 0); o.setMatrixAt(i, m4); any = true; stats.cleared++; continue; }
+        if (Math.abs(r.d) < 0.03) continue;
+        up.copy(w).normalize(); const lp = w.clone().addScaledVector(up, r.d).applyMatrix4(inv); m4.setPosition(lp); o.setMatrixAt(i, m4); any = true; stats.shifted++;
+      }
+      if (any) { o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere?.(); moved.push({ o, keep }); }
+      continue;
+    }
+    // 合并网格：按三角 + 同位顶点并查集拆成连通块（一棵树 / 一丛草），每块按块心位移
+    const g = o.geometry, pos = g.getAttribute('position'), N = pos.count, par = new Int32Array(N).map((_, k) => k);
+    const find = (k) => { while (par[k] !== k) { par[k] = par[par[k]]; k = par[k]; } return k; }, uni = (a2, b2) => { a2 = find(a2); b2 = find(b2); if (a2 !== b2) par[a2] = b2; };
+    const idx = g.index;
+    if (idx) for (let t = 0; t + 2 < idx.count; t += 3) { uni(idx.getX(t), idx.getX(t + 1)); uni(idx.getX(t), idx.getX(t + 2)); }
+    else for (let t = 0; t + 2 < N; t += 3) { uni(t, t + 1); uni(t, t + 2); }
+    const seen = new Map(); for (let k = 0; k < N; k++) { const key = `${pos.getX(k).toFixed(3)},${pos.getY(k).toFixed(3)},${pos.getZ(k).toFixed(3)}`; const o2 = seen.get(key); if (o2 == null) seen.set(key, k); else uni(k, o2); }
+    const comp = new Map(); for (let k = 0; k < N; k++) { const r = find(k); let e = comp.get(r); if (!e) comp.set(r, e = { ks: [], x: 0, y: 0, z: 0 }); e.ks.push(k); e.x += pos.getX(k); e.y += pos.getY(k); e.z += pos.getZ(k); }
+    const keep = pos.array.slice(); let any = false; inv.copy(o.matrixWorld).invert();
+    for (const e of comp.values()) {
+      stats.pieces++; w.set(e.x / e.ks.length, e.y / e.ks.length, e.z / e.ks.length).applyMatrix4(o.matrixWorld);
+      const r = plan2(w); if (!r) { stats.kept++; continue; }
+      if (r.clear) { const lc = w.clone().applyMatrix4(inv); for (const k of e.ks) pos.setXYZ(k, lc.x, lc.y, lc.z); any = true; stats.cleared++; continue; }
+      if (Math.abs(r.d) < 0.03) continue;
+      up.copy(w).normalize().multiplyScalar(r.d);
+      for (const k of e.ks) { const v = new THREE.Vector3(pos.getX(k), pos.getY(k), pos.getZ(k)).applyMatrix4(o.matrixWorld).add(up).applyMatrix4(inv); pos.setXYZ(k, v.x, v.y, v.z); }
+      any = true; stats.shifted++;
+    }
+    if (any) { pos.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox?.(); moved.push({ o, geoKeep: keep }); }
+  }
+  moved.stats = stats;
   return moved;
 }
 /** R25 玩家地面：自由地形格（cls 0）按新山面回答；建筑 / 轨道格先用原地面链（base），原链没答案时才用山面（保护区里山面 = 原高）。对照原样时让回原地面。 */
 function installGround(c, plan) {
   const g = createHeightfieldGround(plan, { half: c.half }), s = new THREE.Vector3(), { n, step, half, chart } = c; let queries = 0, used = 0;
+  // 体素管线（plan.terrace）：非走廊格的真实台面是 level 的整数倍，双线性插值在层界会算出悬空半层——取整到台面；
+  // 走廊格（plan.pathway.route ±1）是细步凿的坡道，保留原始插值（+ 踏步实体本来就在那）
+  const Lv = plan.terrace?.level, corr = new Set();
+  if (Lv && Array.isArray(plan.pathway?.route)) for (const [x, , z] of plan.pathway.route) {
+    const i = Math.round((x + half) / step), j = Math.round((z + half) / step);
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = (j + b) * n + i + a; if (q >= 0 && q < n * n) corr.add(q); }
+  }
   const fn = (position, base) => {
     if (cur !== c || !c.mesh || c.comparing || !position?.isVector3) return base;
     queries++; chart.worldToStage(position, s);
     const i = Math.round((s.x + half) / step), j = Math.round((s.z + half) / step); if (i < 0 || j < 0 || i >= n || j >= n) return base;
     if (c.cls[j * n + i] !== 0 && base != null) return base;
-    const y = g.heightAt(s.x, s.z); if (y == null) return base;
+    let y;
+    // 软地面（地形高度场 softTops）：非走廊格按体素同一组软角点取高——走在斜面上，不再取整到台阶
+    if (c.voxelGround) y = c.voxelGround(s.x, s.z);
+    else { y = g.heightAt(s.x, s.z); if (y != null && Lv && !corr.has(j * n + i)) y = Math.round(y / Lv) * Lv; }
+    if (y == null) return base;
     used++; return chart.seaR + y * chart.scale;
   };
   globalThis.__tmMountainGround = fn; c.ground = { g, fn, stats: () => ({ queries, used }) };
@@ -174,24 +282,82 @@ function uninstallGround(c) { if (c?.ground && globalThis.__tmMountainGround ===
 function clearPreview() {
   const c = cur; if (!c) return;
   uninstallGround(c);
-  if (c.mesh) { c.mesh.removeFromParent(); c.mesh.geometry.dispose(); c.mesh.material.dispose(); c.mesh = null; }
+  if (c.mesh) { if (c.scene?.userData.citadelGroundMesh === c.mesh) delete c.scene.userData.citadelGroundMesh; c.mesh.removeFromParent(); c.mesh.geometry.dispose(); c.mesh.material.dispose(); c.mesh = null; }
+  if (c.pathway) { c.pathway.dispose(); c.pathway = null; }
   for (const o of c.hidden) o.visible = true; c.hidden = [];
-  for (const m of c.moved) { if (m.keep) { m.o.instanceMatrix.array.set(m.keep); m.o.instanceMatrix.needsUpdate = true; } else { m.o.position.copy(m.position); m.o.updateMatrixWorld(true); } } c.moved = [];
+  for (const m of c.moved) {
+    if (m.keep) { m.o.instanceMatrix.array.set(m.keep); m.o.instanceMatrix.needsUpdate = true; m.o.computeBoundingSphere?.(); }
+    else if (m.geoKeep) { const p = m.o.geometry.getAttribute('position'); p.array.set(m.geoKeep); p.needsUpdate = true; m.o.geometry.computeBoundingSphere(); }
+    else { m.o.position.copy(m.position); m.o.updateMatrixWorld(true); }
+  } c.moved = [];
 }
 export function previewMountain({ scene, id = 'citadel', plan } = {}) {
   const r = probeMountain({ scene, id }); if (!r.ok) return r;
   const c = cur;
   if (!plan || !Array.isArray(plan.h) || plan.h.length !== c.n * c.n) return { ok: false, reason: '山形计划与采样网格不一致，请重新扫描后执行' };
   clearPreview();
-  c.palette = null; c.mesh = buildMesh(c, plan); scene.add(c.mesh); c.scene = scene;
+  // live protect：建筑格（cls 1）一律按实景现高——采用后新加的建筑不会被旧计划的山体埋住 / 架空
+  if (c.cls.some((k, q) => k === 1 && Number.isFinite(c.h[q]) && plan.h[q] !== c.h[q])) plan = { ...plan, h: plan.h.map((v, q) => (c.cls[q] === 1 && Number.isFinite(c.h[q]) ? c.h[q] : v)) };
+  // 地形高度场：7 m 台阶计划 → 连续高度场 + 细层高（建筑 / 走廊钉住；?citadelSoft=0 关）
+  plan = softenPlan(c, plan);
+  // plan 里带 mountain.terrace → 走 8766 真体素管线（层级平滑+笼形变形+B 样条顶沿+逐层墙面细分）；否则回落高度场三角化
+  c.palette = null; c.voxelGround = null; c.mesh = buildVoxelMesh(c, plan) ?? buildMesh(c, plan); scene.add(c.mesh); c.scene = scene;
+  scene.userData.citadelGroundMesh = c.mesh; // 3D 直编辑的落块/捏地形拾取面（体素山没有 contour-step 面）
+  c.pathway = buildMountainPathway(c, plan, { ground: c.voxelGround }); if (c.pathway) scene.add(c.pathway.group);
   for (const o of [...c.meshes.terrain, ...c.meshes.overlay]) if (o.visible) { o.visible = false; c.hidden.push(o); }
-  c.moved = moveVegetation(c, plan); c.plan = plan; c.comparing = false; c.auto = false;
+  // protect.railFree 只放开轨道带的地形改动，不再隐藏任何轨道实体：rail 分类里实际是双层桥下层台面 / 拱 / 墩，
+  // tram-crossing-retained-global-supports 里是整条跨海轨道的高架台面——之前一并隐藏，铁轨就悬空只剩柱子。
+  c.moved = moveVegetation(c, plan); globalThis.__tmMountainVeg = { stats: c.moved.stats, moved: c.moved, terrain: c.meshes.terrain, c }; c.plan = plan; c.corridorSet = null; c.comparing = false; c.auto = false;
   installGround(c, plan);
-  return { ok: true, id, triangles: c.mesh.geometry.attributes.position.count / 3, hiddenMeshes: c.hidden.map((o) => o.name), vegetationMoved: c.moved.length, ground: true };
+  return { ok: true, id, triangles: c.mesh.geometry.attributes.position.count / 3, hiddenMeshes: c.hidden.map((o) => o.name), vegetationMoved: c.moved.length, vegetation: c.moved.stats || null, ground: true, pathway: c.pathway?.report || null };
+}
+/** 地形捏塑编辑写回采用记录的防抖（每次点击 264KB JSON stringify 没必要，停手 0.8s 后再落盘）。 */
+let persistTimer = 0;
+function schedulePersist(c) {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    try { if (cur === c && c.auto && adoptedState(c.id).adopted) commitMountain(c.id, c.plan); } catch {}
+  }, 800);
+}
+/**
+ * 场景内鼠标捏地形（圣城搭建面板「山体地形」模式）：世界坐标点 → 体素格 ±1 层 → 原地重建。
+ * 只改 plan.h 一个顶点后重跑整条 8766 管线（shape ~66ms + 网格化，点击粒度可接受）；
+ * 网格对象原地换 geometry，悬停/地面链/拾取引用不失效。
+ */
+export function editMountainTerrain(worldPoint, dLv = 1) {
+  const c = cur;
+  if (!c?.mesh || !c.plan?.terrace) return { ok: false, reason: '当前山形不是体素管线（山形工坊跑含 mountain.terrace 的计划后才能捏地形）' };
+  const { n, step, half, chart } = c, s = new THREE.Vector3();
+  chart.worldToStage(worldPoint, s);
+  const i = Math.round((s.x + half) / step), j = Math.round((s.z + half) / step);
+  if (i < 0 || j < 0 || i >= n || j >= n) return { ok: false, reason: '超出山体范围' };
+  const q = j * n + i;
+  if (c.cls?.[q] === 1) return { ok: false, reason: '建筑保护区：先挪走建筑再改地形' };
+  if (c.cls?.[q] === 2) return { ok: false, reason: '轨道保护区' };
+  let corridor = c.corridorSet;
+  if (!corridor) {
+    corridor = c.corridorSet = new Set();
+    if (Array.isArray(c.plan.pathway?.route)) for (const [x, , z] of c.plan.pathway.route) {
+      const ci2 = Math.round((x + half) / step), cj2 = Math.round((z + half) / step);
+      if (ci2 >= 0 && cj2 >= 0 && ci2 < n && cj2 < n) corridor.add(cj2 * n + ci2);
+    }
+  }
+  if (corridor.has(q)) return { ok: false, reason: '扶手栈道走廊：改了楼梯会被岩体埋住' };
+  const L = Math.max(1, c.plan.terrace.level || 7);
+  const oldLv = Number.isFinite(c.plan.h[q]) ? Math.round(c.plan.h[q] / L) : 0;
+  const top = c.plan.terrace.soft ? 15 : 12, nl = Math.max(0, Math.min(top, oldLv + dLv));
+  if (nl === oldLv) return { ok: false, reason: dLv > 0 ? `已到 ${top} 层上限` : '已到海面' };
+  c.plan.h[q] = nl * L;
+  const r = buildVoxelMountain(c, c.plan);
+  if (!r) { c.plan.h[q] = oldLv * L; return { ok: false, reason: '地形重建失败，已回退' }; }
+  c.mesh.geometry.dispose(); c.mesh.geometry = r.geometry; c.mesh.userData.voxel = r.stats; c.voxelGround = r.ground;
+  // 已采用（含烘焙默认自动部署）→ 停手后改写采用记录，刷新也是捏过的山
+  if (c.auto) schedulePersist(c);
+  return { ok: true, level: nl, delta: nl - oldLv, persist: c.auto === true };
 }
 export function compareMountain(on) {
   const c = cur; if (!c?.mesh) return { ok: false, reason: '没有正在预览的山形候选' };
-  c.mesh.visible = !on; for (const o of c.hidden) o.visible = !!on; c.comparing = !!on;
+  c.mesh.visible = !on; if (c.pathway) c.pathway.group.visible = !on; for (const o of c.hidden) o.visible = !!on; c.comparing = !!on;
   return { ok: true, original: !!on };
 }
 export function revertMountain() { if (!cur) return { reverted: false }; clearPreview(); cur = null; return { reverted: true }; }
@@ -209,14 +375,20 @@ export function commitMountain(id, plan) {
 }
 /** R28 一键回原：删掉采用记录 + 撤下正在显示的山形（原地形、植被、地面全部恢复） */
 export function unadoptMountain(id = 'citadel') {
-  let removed = false; try { removed = localStorage.getItem(ADOPT_KEY(id)) != null; localStorage.removeItem(ADOPT_KEY(id)); } catch {}
+  let removed = false; try {
+    removed = adoptedMountain(id) != null && adoptedMountain(id).removed !== true;
+    // 有代码发布的默认山形时写 removed 标记压住它；没有就删掉记录（本来就没有默认要压）
+    if (BAKED[id]) localStorage.setItem(ADOPT_KEY(id), JSON.stringify({ v: 2, removed: true, at: Date.now() }));
+    else localStorage.removeItem(ADOPT_KEY(id));
+  } catch {}
   const reverted = !!cur?.mesh; if (cur) revertMountain();
   if (globalThis.__tmMountainAuto?.id === id) Object.assign(globalThis.__tmMountainAuto, { status: 'removed', reason: '用户回到原山形', at: Date.now() });
   return { ok: true, id, removed, reverted, note: removed ? '已回到原山形：采用记录已删除，下次进游戏也是原山形。' : '本来就没有采用记录；实景已是原山形。' };
 }
 export function adoptedState(id = 'citadel') {
   const rec = adoptedMountain(id);
-  return { id, adopted: !!rec, v: rec?.v ?? null, at: rec?.at ?? null, autoDeploy: rec?.autoDeploy === true, sig: rec?.sig || null, palette: rec?.plan?.style?.palette ?? null,
+  let hasLocal = false; try { hasLocal = localStorage.getItem(ADOPT_KEY(id)) != null; } catch {}
+  return { id, adopted: !!rec && rec.removed !== true, v: rec?.v ?? null, at: rec?.at ?? null, autoDeploy: rec?.autoDeploy === true, sig: rec?.sig || null, palette: rec?.plan?.style?.palette ?? null, removed: rec?.removed === true, baked: !hasLocal && !!BAKED[id],
     gate: shouldAutoDeploy(rec, { search: globalThis.location?.search || '' }), auto: globalThis.__tmMountainAuto || null, deployedNow: !!(cur?.id === id && cur.mesh && cur.auto) };
 }
 /**
@@ -249,6 +421,8 @@ export function autoDeployAdoptedMountain({ getScene = () => globalThis.__tm?.sc
 export function paletteMountain(palette) {
   const c = cur; if (!c?.mesh || !c.plan) return { ok: false, reason: '没有正在预览的山形候选' };
   const p = palette == null ? null : Number(palette); if (p != null && !PALETTES[p]) return { ok: false, reason: '没有这套配色' };
+  // 体素管线（plan.terrace）的配色由 8766 TERRAIN 调色板按岩层烘焙，三套游戏配色表不适用——换配色会先回落旧网格，这里拒绝
+  if (c.plan.terrace) return { ok: false, reason: '体素管线山形用 8766 岩层配色，不支持这三套配色表' };
   const old = c.mesh, mesh = buildMesh(c, c.plan, p ?? c.plan.style?.palette ?? 0); mesh.visible = old.visible;
   old.parent?.add(mesh); old.removeFromParent(); old.geometry.dispose(); old.material.dispose(); c.mesh = mesh; c.palette = p;
   return { ok: true, palette: p ?? c.plan.style?.palette ?? 0, override: p != null };
@@ -321,7 +495,9 @@ export function walkCheck({ placePlayer = false, readPlayer = false } = {}) {
     const [i, j] = free[k], x = i * step - half + step * 0.37, z = j * step - half + step * 0.29, y = g.heightAt(x, z); count++;
     if (y == null) { holes++; continue; }
     chart.toWorld(x, y + 25, z, W); U.copy(W).normalize();
-    if (typeof chain === 'function') { const r = chain(W.clone()); if (r == null || !Number.isFinite(r)) nulls++; else { const e = r - (seaR + y); if (Math.abs(e) <= 0.05) agree++; else if (e > 0) higher++; else lower++; maxChainErr = Math.max(maxChainErr, Math.abs(e)); } }
+    // 体素计划：地面函数把插值取整到台地级，|差| ≤ L/2 就是取整本身，不算错误
+    const tol = plan.terrace ? plan.terrace.level / 2 + 0.05 : 0.05;
+    if (typeof chain === 'function') { const r = chain(W.clone()); if (r == null || !Number.isFinite(r)) nulls++; else { const e = r - (seaR + y); if (Math.abs(e) <= tol) agree++; else if (e > 0) higher++; else lower++; maxChainErr = Math.max(maxChainErr, Math.abs(e)); } }
     ray.set(W, U.clone().negate()); ray.far = 80; const hit = ray.intersectObject(c.mesh, false)[0]; if (hit) maxMeshErr = Math.max(maxMeshErr, Math.abs(hit.point.length() - (seaR + y)));
   }
   out.samples = { count, holes, chainAgree: agree, chainHigher: higher, chainLower: lower, chainNull: nulls, maxChainErr: +maxChainErr.toFixed(3), maxMeshErr: +maxMeshErr.toFixed(3) };
@@ -334,13 +510,23 @@ export function walkCheck({ placePlayer = false, readPlayer = false } = {}) {
   for (let t = -half; t <= half; t += 1.5) { const x = dx * t, z = dz * t, i = Math.round((x + half) / step), j = Math.round((z + half) / step); if (i < 0 || j < 0 || i >= n || j >= n || c.cls[j * n + i] !== 0 || !(c.h[j * n + i] > 0.3)) { prev = null; continue; }
     steps++; const y = g.heightAt(x, z); if (y == null) { pHoles++; prev = null; continue; } if (prev != null) maxJump = Math.max(maxJump, Math.abs(y - prev)); prev = y; }
   out.path = { steps, holes: pHoles, maxJump: +maxJump.toFixed(2), through: [+tx.toFixed(1), +tz.toFixed(1)] };
-  out.pass = holes === 0 && pHoles === 0 && out.recheck.railDiff <= 0.011 && out.recheck.structureDiff <= 0.011 && maxMeshErr <= 0.05 && (!out.chainAvailable || (agree > 0 && lower === 0 && nulls === 0));
+  // 体素计划（plan.terrace）：台面量化 + 断崖是设计结果——meshErr / 横断面 maxJump / 轨道格高差不作为判据；建筑格仍须零差
+  const voxel = !!plan.terrace;
+  out.pass = holes === 0 && pHoles === 0 && out.recheck.structureDiff <= 0.011
+    && (voxel || (out.recheck.railDiff <= 0.011 && maxMeshErr <= 0.05 && maxJump <= 5))
+    && (!out.chainAvailable || (agree > 0 && lower === 0 && nulls === 0));
   return out;
 }
-export function adoptedMountain(id) { try { return JSON.parse(localStorage.getItem(ADOPT_KEY(id)) || 'null'); } catch { return null; } }
+const BAKED = { citadel: bakedCitadel };
+/** 采用记录：localStorage 优先；没有时回落到代码发布的默认山形（P-R28-01 用户批准，mountainDefaultCitadel.js） */
+export function adoptedMountain(id) {
+  try { const s = localStorage.getItem(ADOPT_KEY(id)); if (s != null) return JSON.parse(s); } catch {}
+  return BAKED[id] || null;
+}
 export function mountainState() {
   const c = cur; if (!c) return { active: false, auto: globalThis.__tmMountainAuto || null };
   return { active: true, id: c.id, previewing: !!c.mesh, comparing: !!c.comparing, triangles: c.mesh ? c.mesh.geometry.attributes.position.count / 3 : 0, hidden: c.hidden.length, vegetationMoved: c.moved.length,
     ground: c.ground ? { installed: globalThis.__tmMountainGround === c.ground.fn, active: !!c.mesh && !c.comparing, ...c.ground.stats() } : null,
+    pathway: c.pathway?.report || null,
     palette: c.mesh ? c.palette ?? c.plan?.style?.palette ?? 0 : null, paletteOverride: c.palette != null, autoDeployed: !!c.auto, auto: globalThis.__tmMountainAuto || null };
 }

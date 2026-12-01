@@ -1,0 +1,89 @@
+{
+  "out": "/Users/panglaohu/Downloads/TigerInBamboo/TigerMessenger/artifacts/dragon-banner-citadel-e2e/run-1795831404130",
+  "steps": {
+    "campaign": "apostles",
+    "phase@0s": "muster",
+    "phase@350s": "sail-apostles",
+    "phase@353s": "hold-apostles",
+    "phase@379s": "apostles",
+    "phase@411s": "sail-citadel",
+    "phase@413s": "citadel",
+    "dragonStart": {
+      "total": 36,
+      "alive": 36,
+      "cx": 6.299468767348355,
+      "cz": -0.5712567954739174,
+      "withPlan": 36
+    },
+    "track": [
+      {
+        "t": 11,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 2.79,
+        "cz": 1.08,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 22,
+        "morale": 100,
+        "kills": 0,
+        "result": "dragon",
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.48,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 28,
+        "morale": 100,
+        "kills": 0,
+        "result": "dragon",
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      }
+    ],
+    "logTail": [
+      "守军：长矛 12（原地接管） · 盾剑 12（原地接管） · 长弓 4（原地接管）",
+      "龙纛路线：可达 1 格（沿导航）",
+      "龙纛出旧城",
+      "龙纛破阵：击杀 0 人，维京人溃退回船",
+      "维京人全部回船"
+    ],
+    "movedCells": 6.16,
+    "final": {
+      "result": "dragon",
+      "morale": 100,
+      "dragonKills": 0,
+      "done": true,
+      "vikAlive": 0,
+      "defAlive": 64,
+      "landedTotal": 8,
+      "noPlan": 0,
+      "log": [
+        "守军：长矛 12（原地接管） · 盾剑 12（原地接管） · 长弓 4（原地接管）",
+        "龙纛路线：可达 1 格（沿导航）",
+        "龙纛出旧城",
+        "龙纛破阵：击杀 0 人，维京人溃退回船",
+        "维京人全部回船"
+      ]
+    }
+  },
+  "errors": []
+}

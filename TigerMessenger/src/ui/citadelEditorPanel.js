@@ -304,6 +304,8 @@ export function createCitadelEditorPanel({
   let undoStack = [];
   let redoStack = [];
   let open = false;
+  let terrainMode = false; // 鼠标搭建模式：false=城堡（默认）· true=山体地形（捏体素山）
+  let editEnabled = true; // 鼠标场景编辑总开关：false 时 3D 直编辑完全不响应（纯看镜头）
   let dirty = false; // 有未保存改动（编辑实时进 3D，保存才落盘）
   let applyFailure = null;
   let draftTargetId = getInstanceId() ?? null;
@@ -520,6 +522,12 @@ export function createCitadelEditorPanel({
         style="background:none;border:none;color:#fff;cursor:pointer;font-size:13px;">✕</button>
     </div>
     <div id="ce-body" style="padding:10px 12px 12px;max-height:calc(100vh - 118px);overflow-y:auto;">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+        <strong style="font-size:12px;color:#4a5560;">鼠标搭建</strong>
+        <button type="button" id="ce-mode-castle" title="场景 3D 直编辑：左键点块顶面叠块 / 侧面改色 / 空地加块 · 右键删块">城堡</button>
+        <button type="button" id="ce-mode-terrain" title="山体捏塑（体素山形）：场景里点山面，左键抬一层、右键降一层；建筑/轨道/栈道保护区不可改">山体地形</button>
+        <span id="ce-mode-hint" style="font:10px monospace;color:#71808a;"></span>
+      </div>
       <div id="ce-terrain-section">
       <div style="font-weight:700;margin-bottom:5px;">1）台地层 · 地形地貌</div>
       <div id="ce-terrace-tabs" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;"></div>
@@ -663,6 +671,19 @@ export function createCitadelEditorPanel({
   const latestMapCtx = latestMapEl?.getContext("2d");
   const latestBandEl = panel.querySelector("#ce-latest-band");
   const latestBandTotalEl = panel.querySelector("#ce-latest-band-total");
+  const modeCastleBtn = panel.querySelector("#ce-mode-castle");
+  const modeTerrainBtn = panel.querySelector("#ce-mode-terrain");
+  const modeHintEl = panel.querySelector("#ce-mode-hint");
+  function setTerrainMode(on) {
+    terrainMode = !!on;
+    const styleOn = "background:#2a5d8a;color:#fff;border-color:#2a5d8a;";
+    modeCastleBtn.style.cssText = terrainMode ? "" : styleOn;
+    modeTerrainBtn.style.cssText = terrainMode ? styleOn : "";
+    modeHintEl.textContent = terrainMode ? "点山面：左键抬一层 · 右键降一层" : "点块顶面叠块 · 侧面改色 · 右键删块";
+  }
+  modeCastleBtn.onclick = () => setTerrainMode(false);
+  modeTerrainBtn.onclick = () => setTerrainMode(true);
+  setTerrainMode(false);
   const latestSaveBtn = panel.querySelector("#ce-latest-save");
   const latestPaletteEl = panel.querySelector("#ce-latest-palette");
   const latestPaletteButtons = [];
@@ -2511,8 +2532,13 @@ export function createCitadelEditorPanel({
       hideAbove,
       dropToGround,
       terrainObjectTool,
+      terrainMode,
       applyFailed: !!applyFailure,
     }),
+    terrainMode: () => terrainMode,
+    /** 鼠标场景编辑开关：建城菜单的「鼠标编辑」按钮驱动；false = 纯浏览镜头，场景点击不编辑 */
+    editEnabled: () => editEnabled,
+    setEditEnabled: (v) => { editEnabled = !!v; return editEnabled; },
     applySceneEdit,
     applyJunctionEdit(cell,mode){const result=junctionEditor()?.edit(cell,mode,activeChar);if(result?.ok){markDirty();statsEl.textContent=`交汇城堡模块 · 修订 ${result.revision} · 未保存`;}else if(result?.error){statsEl.textContent=result.error;toast(result.error,4);}return result;},
     applyHighlandAction,

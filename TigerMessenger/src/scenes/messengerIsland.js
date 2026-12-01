@@ -2,7 +2,7 @@ import {moonLakePreservedRegion} from '../world/morrisPreservedRegions.js';
 import {installMainIslandEdgeCleanup} from '../world/mainIslandEdgeCleanup.js';
 import {prepareMorrisElderEnsemble,moveMorrisElderEnsemble,installMorrisGroundOwnership,applyMorrisSeaPalette} from '../world/morrisElderPlacement.js?v=morris-live-r42';
 import {sfxMorrisBird,getMorrisBirdAudioStatus} from '../audio/worldSfx.js';
-import {createMorrisIsland} from '../world/morrisIsland.js?v=apostles-r4';
+import {createMorrisIsland} from '../world/morrisIsland.js?v=apostles-r5';
 import {finishStartupSteps} from '../core/startupTasks.js';
 import {applyTargetLandscapePalette} from '../world/citadel/targetLandscapePalette.js';
 import {applyTownscaperTargetMaterials} from '../world/citadel/townscaperTargetMaterials.js';
@@ -12,7 +12,7 @@ import {applyCityColourStudy} from '../world/citadel/cityColourStudy.js';
 import {applyCitadelBayLayout} from '../world/citadel/bayLayout.js';
 import {placeBookshopTown} from '../world/bookshopTownSite.js';
 import {removeRequestedGateMountains} from '../world/gateMeetingConnection.js';
-import {installBookshopRobots} from '../world/bookshopRobotBase.js';
+import {installBookshopRobots} from '../world/bookshopRobotBase.js?v=robot-base-r1';
 import {relocateCrystalCore} from '../world/crystalCorePlacement.js';
 import {installSwampBridgeClearance} from '../world/swampBridgeClearance.js';
 import {installHighlandGate} from '../world/citadel/highlandGate.js';
@@ -429,11 +429,12 @@ export const messengerIslandScene = {
       const screeGroup = new THREE.Group();
       screeGroup.name = "saihoji-shore-stones";
       screeGroup.userData.presentationOnly = true;
+      const STONE_SCALE = 3.5; // 主人要求：岸石放大 3–4 倍（2026-12-19）
       for (const row of shoreStones.rocks) {
         const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0),
           new THREE.MeshStandardMaterial({ color: `#${row.color}`, roughness: 1, flatShading: true }));
         rock.position.fromArray(row.position);
-        rock.scale.fromArray(row.scale);
+        rock.scale.fromArray(row.scale.map(v => v * STONE_SCALE));
         rock.rotation.y = row.yaw;
         rock.castShadow = true;
         screeGroup.add(rock);

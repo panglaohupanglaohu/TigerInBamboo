@@ -1,5 +1,5 @@
 import {listSceneObjects,getSceneObject,describeSceneObject} from './scene-objects.js';
-import {setGroup,setCaptureMode,isCaptureMode} from '../ui/uiLayers.js?v=ui-layers-r5-scenejump';
+import {setGroup,setCaptureMode,isCaptureMode} from '../ui/uiLayers.js?v=ui-layers-r6-joystick';
 import {validateRecipe,effectiveSettings} from './pipeline-model.js';
 import {createVersionStore} from './store.js';
 import {playtestSceneId} from './playtest-target.js?v=playtest-r1';
@@ -124,29 +124,29 @@ export function mountPipelineBridge(plugin){
  case 'fx.camera.fly':{const plan=payload?.plan&&typeof payload.plan==='object'?structuredClone(payload.plan):null;result=import('../world/rea/fxLive.js?v=fxe-r3').then(m=>m.startCameraFlight({id:String(payload?.id||activeScene),plan,seconds:payload?.seconds==null?null:Number(payload.seconds),autoRestore:!!payload?.autoRestore}));break;}
  case 'fx.camera.stop':{result=import('../world/rea/fxLive.js?v=fxe-r3').then(m=>m.stopCameraFlight());break;}
  case 'fx.camera.state':{result=import('../world/rea/fxLive.js?v=fxe-r3').then(m=>m.cameraFlightState());break;}
- case 'mountain.probe':{const id=String(payload?.id||activeScene);result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');return m.probeMountain({scene:globalThis.__tm.scene,id});});break;}
- case 'mountain.preview':{const plan=payload?.plan;if(!plan||typeof plan!=='object'||!Array.isArray(plan.h)||plan.h.length>400000)throw Error('山形计划无效');result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');const r=m.previewMountain({scene:globalThis.__tm.scene,id:String(payload?.id||activeScene),plan});if(!r.ok)throw Error(r.reason||'山形预览失败');return r;});break;}
- case 'mountain.compare':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.compareMountain(!!payload?.on));break;}
- case 'mountain.revert':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.revertMountain());break;}
- case 'mountain.commit':{const plan=payload?.plan;if(!plan||!Array.isArray(plan.h))throw Error('山形计划无效');result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>{const r=m.commitMountain(String(payload?.id||activeScene),plan);if(!r.ok)throw Error(r.reason);return r;});break;}
- case 'mountain.state':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.mountainState());break;}
+ case 'mountain.probe':{const id=String(payload?.id||activeScene);result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');return m.probeMountain({scene:globalThis.__tm.scene,id});});break;}
+ case 'mountain.preview':{const plan=payload?.plan;if(!plan||typeof plan!=='object'||!Array.isArray(plan.h)||plan.h.length>400000)throw Error('山形计划无效');result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');const r=m.previewMountain({scene:globalThis.__tm.scene,id:String(payload?.id||activeScene),plan});if(!r.ok)throw Error(r.reason||'山形预览失败');return r;});break;}
+ case 'mountain.compare':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.compareMountain(!!payload?.on));break;}
+ case 'mountain.revert':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.revertMountain());break;}
+ case 'mountain.commit':{const plan=payload?.plan;if(!plan||!Array.isArray(plan.h))throw Error('山形计划无效');result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{const r=m.commitMountain(String(payload?.id||activeScene),plan);if(!r.ok)throw Error(r.reason);return r;});break;}
+ case 'mountain.state':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.mountainState());break;}
  // R25–R28 山形验收：走一圈检验 / 固定机位 / 实景换配色 / 当前计划 / 回原山形 / 采用状态（与 main.js 同一个 ?v，保证是同一份模块状态）
- case 'mountain.walk':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.walkCheck({placePlayer:!!payload?.placePlayer,readPlayer:!!payload?.readPlayer}));break;}
- case 'mountain.camera':{const view=String(payload?.view||'front');if(!/^(front|side|top|oblique|eye|free)$/.test(view))throw Error('没有这个机位');result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.cameraView({view}));break;}
- case 'mountain.palette':{const p=payload?.palette;if(p!=null&&![0,1,2].includes(Number(p)))throw Error('没有这套配色');result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.paletteMountain(p==null?null:Number(p)));break;}
- case 'mountain.current':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.currentMountain());break;}
- case 'mountain.unadopt':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.unadoptMountain(String(payload?.id||activeScene)));break;}
- case 'mountain.adopted':{result=import('../world/rea/mountainCandidate.js?v=mountain-r28').then(m=>m.adoptedState(String(payload?.id||activeScene)));break;}
+ case 'mountain.walk':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.walkCheck({placePlayer:!!payload?.placePlayer,readPlayer:!!payload?.readPlayer}));break;}
+ case 'mountain.camera':{const view=String(payload?.view||'front');if(!/^(front|side|top|oblique|eye|free)$/.test(view))throw Error('没有这个机位');result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.cameraView({view}));break;}
+ case 'mountain.palette':{const p=payload?.palette;if(p!=null&&![0,1,2].includes(Number(p)))throw Error('没有这套配色');result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.paletteMountain(p==null?null:Number(p)));break;}
+ case 'mountain.current':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.currentMountain());break;}
+ case 'mountain.unadopt':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.unadoptMountain(String(payload?.id||activeScene)));break;}
+ case 'mountain.adopted':{result=import('../world/rea/mountainCandidate.js?v=mountain-r33').then(m=>m.adoptedState(String(payload?.id||activeScene)));break;}
  // R57–R60 建筑管线（world/rea/buildingCandidate.js）：probe 采高度网格（圣城复用山形采样，山形候选在预览时用候选高度）；preview 加一组独立网格；revert 删掉；commit 只记 tm.building.adopted.v1:<场景>，不改已有建筑和存档
- case 'building.probe':{const id=String(payload?.id||activeScene);result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');return m.probeBuilding({scene:globalThis.__tm.scene,id});});break;}
- case 'building.preview':{const layout=payload?.layout;if(!layout||typeof layout!=='object'||!Array.isArray(layout.placements)||layout.placements.length>2000)throw Error('建筑群计划无效');result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');const r=m.previewBuilding({scene:globalThis.__tm.scene,id:String(payload?.id||activeScene),layout:structuredClone(layout)});if(!r.ok)throw Error(r.reason||'建筑预览失败');return r;});break;}
- case 'building.compare':{result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>m.compareBuilding(!!payload?.on));break;}
- case 'building.revert':{result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>m.revertBuilding());break;}
- case 'building.commit':{const layout=payload?.layout;if(!layout||!Array.isArray(layout.placements))throw Error('建筑群计划无效');result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>{const r=m.commitBuilding(String(payload?.id||activeScene),structuredClone(layout));if(!r.ok)throw Error(r.reason);return r;});break;}
- case 'building.unadopt':{result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>m.unadoptBuilding(String(payload?.id||activeScene)));break;}
- case 'building.adopted':{result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>({record:m.adoptedBuilding(String(payload?.id||activeScene))}));break;}
- case 'building.camera':{const view=String(payload?.view||'oblique');if(!/^(oblique|top|free)$/.test(view))throw Error('没有这个机位');result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>m.buildingCamera({view}));break;}
- case 'building.state':{result=import('../world/rea/buildingCandidate.js?v=building-r1').then(m=>m.buildingState());break;}
+ case 'building.probe':{const id=String(payload?.id||activeScene);result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');return m.probeBuilding({scene:globalThis.__tm.scene,id});});break;}
+ case 'building.preview':{const layout=payload?.layout;if(!layout||typeof layout!=='object'||!Array.isArray(layout.placements)||layout.placements.length>2000)throw Error('建筑群计划无效');result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>{if(!globalThis.__tm?.scene)throw Error('游戏场景尚未就绪');const r=m.previewBuilding({scene:globalThis.__tm.scene,id:String(payload?.id||activeScene),layout:structuredClone(layout)});if(!r.ok)throw Error(r.reason||'建筑预览失败');return r;});break;}
+ case 'building.compare':{result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>m.compareBuilding(!!payload?.on));break;}
+ case 'building.revert':{result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>m.revertBuilding());break;}
+ case 'building.commit':{const layout=payload?.layout;if(!layout||!Array.isArray(layout.placements))throw Error('建筑群计划无效');result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>{const r=m.commitBuilding(String(payload?.id||activeScene),structuredClone(layout));if(!r.ok)throw Error(r.reason);return r;});break;}
+ case 'building.unadopt':{result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>m.unadoptBuilding(String(payload?.id||activeScene)));break;}
+ case 'building.adopted':{result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>({record:m.adoptedBuilding(String(payload?.id||activeScene))}));break;}
+ case 'building.camera':{const view=String(payload?.view||'oblique');if(!/^(oblique|top|free)$/.test(view))throw Error('没有这个机位');result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>m.buildingCamera({view}));break;}
+ case 'building.state':{result=import('../world/rea/buildingCandidate.js?v=building-r2').then(m=>m.buildingState());break;}
  // REA 地形候选（world/rea/reaTerrainCandidate.js）：库的方法重建地形——采样→细胞网格层化→台地几何
  // 轨道 / 桥采样时天然排除，净空保留；probe 只审不画，preview 藏原地形换候选，revert 拆回原样
  // 十二门徒地形候选（world/rea/apostlesLookProbe.js，R29–R32）：只读采样与检查；view 只动编辑镜头。外观切换走网址参数重载，这里不写任何存档 / localStorage

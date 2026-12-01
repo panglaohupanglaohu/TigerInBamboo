@@ -8,10 +8,10 @@
  *       （本页画的地形缩略图；e2e 拍的实景截图在 artifacts/mountain-seeds-e2e/latest/，有就并排显示）。
  * 只读请求游戏（pipeline-bridge 的 mountain.*）；不改存档、不设默认。
  */
-import { drawRelief } from './mountain-evolve.js?v=evolve-r25';
+import { drawRelief } from './mountain-evolve.js?v=evolve-r26';
 import { compareCandidates, PALETTE_RULES } from './mountain/palette-check.js?v=palette-r27';
-import { ARENA_LABELS, ARENA_BETTER, ARENA_TOLERANCE } from './mountain/arena.js?v=arena-r26';
-import { SEED_METRICS } from './mountain/seeds.js?v=seeds-r28';
+import { ARENA_LABELS, ARENA_BETTER, ARENA_TOLERANCE } from './mountain/arena.js?v=arena-r27';
+import { SEED_METRICS } from './mountain/seeds.js?v=seeds-r29';
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 const btn = (text, cls) => { const b = el('button', text, cls); b.type = 'button'; return b; };
 const pc = (v) => (v == null ? '—' : Math.round(v * 1000) / 10 + '%');
@@ -94,7 +94,7 @@ export function mountMountainAccept({ host, request, status, sceneId }) {
   let arenaWorker = null, arenaRun = 0;
   arenaBtn.onclick = () => {
     arenaBtn.disabled = true; arenaOut.textContent = '擂台计算中（两代 × 101×101 格）…'; arenaOut.className = 'ma-out';
-    arenaWorker ||= new Worker(new URL('./mountain/arena-worker.js?v=arena-r26', import.meta.url), { type: 'module' }); const id = ++arenaRun;
+    arenaWorker ||= new Worker(new URL('./mountain/arena-worker.js?v=arena-r27', import.meta.url), { type: 'module' }); const id = ++arenaRun;
     arenaWorker.onmessage = (e) => { const m = e.data; if (m.runId !== id) return; arenaBtn.disabled = false;
       if (m.error) { arenaOut.textContent = '擂台失败：' + m.error; arenaOut.className = 'ma-out fail'; return; }
       s26.dataset.arena = JSON.stringify({ beats: m.compare.beats, rows: m.compare.rows, original: m.original, ms: m.ms });
@@ -147,7 +147,7 @@ export function mountMountainAccept({ host, request, status, sceneId }) {
   seedsBtn.onclick = async () => {
     seedsBtn.disabled = true; hist.replaceChildren(); three.replaceChildren(); seedsOut.className = 'ma-out';
     let field; try { const r = await ask('mountain.probe', { id: sceneId?.() }); if (!r.ok) throw Error(r.reason); field = r.field; } catch (e) { seedsOut.textContent = '采样失败：' + e.message; seedsBtn.disabled = false; return; }
-    seedsWorker ||= new Worker(new URL('./mountain/seeds-worker.js?v=seeds-r28', import.meta.url), { type: 'module' }); const id = ++seedsRun, rows = [];
+    seedsWorker ||= new Worker(new URL('./mountain/seeds-worker.js?v=seeds-r29', import.meta.url), { type: 'module' }); const id = ++seedsRun, rows = [];
     seedsWorker.onmessage = (e) => { const m = e.data; if (m.runId !== id) return;
       if (m.error) { seedsOut.textContent = '分布失败：' + m.error; seedsOut.className = 'ma-out fail'; seedsBtn.disabled = false; return; }
       if (m.row) { rows.push(m.row); seedsOut.textContent = `计算中：${rows.length} / 30 座（${rows.filter((r) => r.score >= 0).length} 座过硬检查）`; return; }

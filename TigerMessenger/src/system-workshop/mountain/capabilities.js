@@ -25,11 +25,11 @@ export function fieldState(site) {
   for (let q = 0; q < N; q++) { h0[q] = f.h[q] == null ? NaN : f.h[q]; land[q] = h0[q] > SEA ? 1 : 0; }
   return (site._f = { n: f.n, step: f.step, N, h0, h: Float64Array.from(h0), land, cls: f.cls, keep: null, dist: null });
 }
-export function protectMask(F, band, railBand) {
+export function protectMask(F, band, railBand, railFree = false) {
   const { n, N, step, cls, land } = F, keep = new Uint8Array(N), dist = new Float64Array(N).fill(Infinity), near = new Float64Array(N).fill(Infinity);
   const grow = (k, r) => { const R = Math.ceil(r / step); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (cls[j * n + i] === k) for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const x = i + a, z = j + b; if (x >= 0 && z >= 0 && x < n && z < n && a * a + b * b <= R * R) keep[z * n + x] = 1; } };
-  grow(1, band); grow(2, railBand);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i; if (!land[q] || i === 0 || j === 0 || i === n - 1 || j === n - 1) keep[q] = 1; if (keep[q]) dist[q] = 0; if (cls[q] === 2) near[q] = 0; }
+  grow(1, band); if (!railFree) grow(2, railBand);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i; if (!land[q] || i === 0 || j === 0 || i === n - 1 || j === n - 1) keep[q] = 1; if (keep[q]) dist[q] = 0; if (cls[q] === 2 && !railFree) near[q] = 0; }
   const sweep = (d) => { const pass = (i, j, a, b, w) => { const x = i + a, z = j + b; if (x >= 0 && z >= 0 && x < n && z < n) d[j * n + i] = Math.min(d[j * n + i], d[z * n + x] + w * step); };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { pass(i, j, -1, 0, 1); pass(i, j, 0, -1, 1); pass(i, j, -1, -1, 1.414); pass(i, j, 1, -1, 1.414); }
     for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) { pass(i, j, 1, 0, 1); pass(i, j, 0, 1, 1); pass(i, j, 1, 1, 1.414); pass(i, j, -1, 1, 1.414); } };
@@ -44,10 +44,10 @@ export const mountainProtect = {
     does: '建筑、轨道、海岸线及其外扩保护带不动；其余陆地才交给后面的山形能力。',
     keywords: ['保护', '轨道', '净空', '建筑', '海岸'], related: ['1120036868966502401'], sources: [], modules: ['src/core/voxel-distance.js'], ideas: [LIB + 'src/core/region-boundary.js'],
     reads: ['heightfield', 'landMask', 'buildingMask', 'railMask', 'coastline'], writes: ['protectMask'], preserves: ['userBuildings', 'buildingBuffer', 'railClearance', 'coastline', 'userSaves'],
-    params: { band: { label: '建筑保护带（米）', min: 3, max: 15, step: 1, default: 6 }, railBand: { label: '轨道保护带（米）', min: 6, max: 20, step: 1, default: 8 } } },
+    params: { band: { label: '建筑保护带（米）', min: 3, max: 15, step: 1, default: 6 }, railBand: { label: '轨道保护带（米）', min: 6, max: 20, step: 1, default: 8 }, railFree: { label: '轨道带也交给山形（只放开地形，不隐藏轨道/台面）', min: 0, max: 1, step: 1, default: 0 } } },
   match(site) { const F = fieldState(site); let s = 0, r = 0; for (let q = 0; q < F.N; q++) { if (F.cls[q] === 1) s++; else if (F.cls[q] === 2) r++; } return s + r ? [{ id: 'protected', cells: [], score: s + r, reason: `建筑 ${s} 格 · 轨道 ${r} 格` }] : []; },
-  run(site, { params }) { const F = fieldState(site); Object.assign(F, protectMask(F, params.band, params.railBand), { band: params.band, railBand: params.railBand }); site.plan.protect = { band: params.band, railBand: params.railBand };
-    return { applied: ['protected'], changed: [`保护 ${F.N - freeCount(F)} 格，可塑陆地 ${freeCount(F)} 格（${Math.round(freeCount(F) * F.step * F.step)} m²）`] }; },
+  run(site, { params }) { const F = fieldState(site); Object.assign(F, protectMask(F, params.band, params.railBand, params.railFree), { band: params.band, railBand: params.railBand }); site.plan.protect = { band: params.band, railBand: params.railBand, railFree: params.railFree };
+    return { applied: ['protected'], changed: [`保护 ${F.N - freeCount(F)} 格，可塑陆地 ${freeCount(F)} 格（${Math.round(freeCount(F) * F.step * F.step)} m²）${params.railFree ? ' · 轨道带已放开' : ''}`] }; },
 };
 
 export const mountainMassif = {
@@ -188,7 +188,177 @@ export const mountainLowpoly = {
   },
 };
 
-export const MOUNTAIN_CAPABILITIES = [mountainProtect, mountainMassif, mountainErode, mountainRolling, mountainTalus, mountainLowpoly];
+/**
+ * mountain.terrace — 台地断层（用户 2026-11-30："按 8766 的方法改 8931 的山形"）。
+ * 8766 库的方法在高度场上的对应：可塑陆地量化成「偶数层」——层界天然 ≥2 级差 = 断崖；
+ * 每个层界只留 ≤gates 处「门」（中间一层 = 1 级台阶带，能上能下）；
+ * 层界轮廓按邻域多数票修圆（8766 的 B 样条轮廓在高程网格上的近似：化掉毛刺不缩面积）；
+ * 台顶原样压平，保护区按 dist 渐变换回原始山面（建筑 / 轨道旁不生硬切断）。
+ */
+export const mountainTerrace = {
+  meta: { id: 'mountain.terrace', name: '台地断层', domain: 'mountain', line: 'terrain', requires: ['mountain.protect'],
+    does: '可塑陆地量化成偶数台地：层界 ≥2 级收成断崖，每层到上一层只留少量「门」当台阶口；轮廓多数票修圆。维京人 / 龙纛只能在门处上下。',
+    keywords: ['台地', '台阶', '断层', '断崖', '门', 'terrace', 'cliff', '量化'], related: ['1579478470098243584', '1670720537662836736', '1671808851895627776'],
+    sources: [], modules: ['src/terrain/generate.js', 'src/terrain/soft-tops.js'], ideas: [LIB + 'src/terrain/generate.js（偶数层量化 + sparseSteps 门禁）', LIB + 'src/terrain/shape.js（轮廓平滑）'],
+    reads: ['heightfield', 'protectMask'], writes: ['heightfield'], preserves: ['buildingBuffer', 'railClearance', 'coastline'],
+    params: {
+      level:  { label: '台阶高（米）', min: 2, max: 10, step: 0.5, default: 4 },   // 1 级；断崖 = 2 级 = 2×level
+      rounds: { label: '轮廓修圆轮数', min: 0, max: 8, step: 1, default: 3 },
+      gates:  { label: '每段层界的门数', min: 0, max: 4, step: 1, default: 2 },
+      gateW:  { label: '门宽（格）', min: 1, max: 4, step: 1, default: 2 },
+      reach:  { label: '保护区渐变（米）', min: 0, max: 30, step: 2, default: 8 },
+      snap:   { label: '量化强度', min: 0.3, max: 1, step: 0.05, default: 1 } } },
+  match(site) { const F = need(site), c = freeCount(F); return c > 50 ? [{ id: 'free-land', cells: [], score: c, reason: `可塑陆地 ${c} 格量化成台地` }] : []; },
+  run(site, { params }) {
+    const F = need(site), { n, N, step, h, h0, keep, land, dist } = F, L = params.level;
+    const lv = new Int16Array(N);                       // 偶数层（单位 = L）：2 级差起跳 → 层界全是崖
+    const qW = new Float64Array(N);                     // 量化权重：保护区边界渐变
+    for (let q = 0; q < N; q++) {
+      if (!land[q]) continue;
+      qW[q] = keep[q] ? 0 : Math.min(1, Math.pow(smoothstep(0, params.reach, dist[q]), 0.7) * params.snap + (1 - params.snap));
+      lv[q] = Math.round(h[q] / (2 * L)) * 2;
+    }
+    // 轮廓修圆：边界格按邻居层级的加权均值回化（多数票 = 8766 轮廓 Taubin 的栅格版）
+    for (let r = 0; r < params.rounds; r++) {
+      const src = Int16Array.from(lv);
+      for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+        const q = j * n + i; if (!land[q] || qW[q] < 0.5) continue;
+        let boundary = false; const cnt = new Map();
+        for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+          const p = (j + b) * n + i + a; if (!land[p]) continue;
+          if (src[p] !== src[q]) boundary = true;
+          cnt.set(src[p], (cnt.get(src[p]) || 0) + 1);
+        }
+        if (!boundary) continue;
+        let best = src[q], bestN = cnt.get(src[q]) || 0;
+        for (const [v, c2] of cnt) if (c2 > bestN) { best = v; bestN = c2; }
+        lv[q] = best;
+      }
+    }
+    // 门禁：逐「层界接触带」挑 ≤gates 个尽量分开的门心，门内格升半层（1 级台阶）
+    const comp = new Int32Array(N).fill(-1); let nComp = 0;
+    for (let s = 0; s < N; s++) {
+      if (!land[s] || comp[s] >= 0) continue;
+      const st = [s]; comp[s] = nComp;
+      while (st.length) { const q = st.pop(); for (const p of [q - 1, q + 1, q - n, q + n]) if (p >= 0 && p < N && land[p] && comp[p] < 0 && lv[p] === lv[s]) { comp[p] = nComp; st.push(p); } }
+      nComp++;
+    }
+    const gates = new Set();
+    const zones = new Map();   // key: compLo|compHi → {lo, hi, cells:[lower-side 接触格]}
+    if (params.gates > 0) {
+      // 层界接触带 = 同一对 (低区, 高区) 共享的一串相邻接触点；逐带独立留门
+      for (let q = 0; q < N; q++) {
+        if (!land[q] || qW[q] < 0.5) continue;
+        for (const p of [q - 1, q + 1, q - n, q + n]) {
+          if (p < 0 || p >= N || !land[p] || comp[p] === comp[q]) continue;
+          const [lo, hi] = lv[q] < lv[p] ? [q, p] : [p, q];
+          if (lv[hi] - lv[lo] !== 2) continue;               // 只给 2 级差层界开门（更大的留全崖）
+          const key = comp[lo] + '|' + comp[hi];
+          if (!zones.has(key)) zones.set(key, { lo, hi, cells: new Set() });
+          zones.get(key).cells.add(lo);
+        }
+      }
+      for (const z of zones.values()) {
+        if (z.cells.size <= params.gates * params.gateW) { for (const c of z.cells) gates.add(c); continue; }
+        const arr = [...z.cells], k = Math.min(params.gates, Math.max(1, Math.round(arr.length / 8)));
+        const picked = [arr[Math.floor(hash01(arr.length * 7 + params.seed * 13) * arr.length)]];
+        while (picked.length < k) {
+          let best = -1, bestD = -1;
+          for (const c of arr) { let d = Infinity; for (const p of picked) d = Math.min(d, Math.abs((c % n) - (p % n)) + Math.abs(((c / n) | 0) - ((p / n) | 0))); if (d > bestD) { bestD = d; best = c; } }
+          picked.push(best);
+        }
+        for (const g2 of picked) {   // 门心周围的格都成台阶（门宽 gateW）
+          const gx = g2 % n, gz = (g2 / n) | 0, R = params.gateW - 1;
+          for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) {
+            const x = gx + a, z2 = gz + b; if (x < 0 || z2 < 0 || x >= n || z2 >= n) continue;
+            const c = z2 * n + x; if (z.cells.has(c) || (land[c] && lv[c] === lv[g2])) gates.add(c);
+          }
+        }
+      }
+    }
+    // 落笔：门 = 奇数层（上下各 1 级）；其余 = 偶数层顶；按 qW 混回原高
+    let terr = 0, gateC = 0;
+    for (let q = 0; q < N; q++) {
+      if (!land[q] || qW[q] <= 0) continue;
+      const odd = gates.has(q) && qW[q] >= 0.5;
+      const snapped = (odd ? lv[q] + 1 : lv[q]) * L;
+      h[q] = h0[q] + (snapped - h0[q]) * qW[q];
+      terr++; if (odd) gateC++;
+    }
+    site.plan.terrace = { ...params, comps: nComp, zones: zones.size, gateCells: gateC };
+    return { applied: ['free-land'], changed: [`台地化 ${terr} 格 · ${zones.size} 段层界 · 门内台阶 ${gateC} 格`] };
+  },
+};
+
+/**
+ * mountain.pathway — 栈道走廊（用户 2026-11-30："旧城带扶手的栈道修到港口，
+ * 维京人沿着栈道向上，龙纛沿着栈道向下攻击；这个地形必须变化"）。
+ * 台地量化后大部分层界是 ≥2 级断崖——必须有一条单调 +1 级的走廊贯通海岸到山顶，
+ * 导航才走得上。A* 找「需凿最少」的路线，再把沿线格逐格改写成均匀爬升的台阶；
+ * 走廊写进 plan.pathway.route（场地网格坐标），给后续实景修栈道几何用。
+ */
+export const mountainPathway = {
+  meta: { id: 'mountain.pathway', name: '栈道走廊', domain: 'mountain', line: 'terrain', requires: ['mountain.terrace'],
+    does: '在台地山形里凿一条海岸 → 山顶的单调台阶走廊：每步最多 1 级，爬升均匀分布在路线全长上；其余方向仍是断崖。',
+    keywords: ['栈道', '台阶', '走廊', '上山', '登岛', 'path', 'stairs'], related: ['1671808851895627776'],
+    sources: [], modules: ['src/terrain/walk-reach.js'], ideas: [LIB + 'src/terrain/walk-reach.js（repairReach 沿路线补台阶）', LIB + 'src/terrain/generate.js'],
+    reads: ['heightfield', 'protectMask'], writes: ['heightfield', 'route'], preserves: ['buildingBuffer', 'railClearance', 'coastline'],
+    params: {
+      level:  { label: '台阶高（米，走廊细步；导航 1 级 = 1.75 m）', min: 1, max: 10, step: 0.25, default: 4 },
+      climb:  { label: '爬升分布（0 集中在前段 · 1 均匀）', min: 0, max: 1, step: 0.05, default: 0.8 },
+      from:   { label: '起点选海侧（0 最低岸点 · 1 离目标最近岸点）', min: 0, max: 1, step: 1, default: 1 } } },
+  match(site) { const F = need(site), c = freeCount(F); return c > 50 ? [{ id: 'corridor', cells: [], score: c, reason: '台地间凿单调台阶走廊' }] : []; },
+  run(site, { params }) {
+    const F = need(site), { n, N, step, h, h0, keep, land } = F, L = params.level;
+    const lvOf = (q) => land[q] ? Math.round(h[q] / L) : -999;
+    // 起终点：岸点 = 自由陆地且贴着海；终点 = 自由陆地最高格（山顶方向）
+    let goal = -1, goalH = -Infinity;
+    for (let q = 0; q < N; q++) if (land[q] && !keep[q] && h[q] > goalH) { goalH = h[q]; goal = q; }
+    const shore = [];
+    for (let q = 0; q < N; q++) {
+      if (!land[q] || keep[q]) continue;
+      for (const p of [q - 1, q + 1, q - n, q + n]) if (p >= 0 && p < N && !land[p]) { shore.push(q); break; }
+    }
+    if (goal < 0 || !shore.length) return { applied: [], changed: ['没有可用的岸点 / 山顶'] };
+    let start = shore[0];
+    if (params.from) { let bd = Infinity; for (const q of shore) { const d = Math.abs((q % n) - (goal % n)) + Math.abs(((q / n) | 0) - ((goal / n) | 0)); if (d < bd) { bd = d; start = q; } } }
+    else { let bh = Infinity; for (const q of shore) if (h[q] < bh) { bh = h[q]; start = q; } }
+    // A*：代价 = 步长 + 跨级惩罚（|Δlv|>1 的边贵 8×——找本来就接近可走的路线，少凿）
+    const gx = goal % n, gz = (goal / n) | 0, INF = 1e18;
+    const cost = new Float64Array(N).fill(INF), prev = new Int32Array(N).fill(-1);
+    const heap = [[0, start]]; cost[start] = 0;
+    const heur = (q) => (Math.abs((q % n) - gx) + Math.abs(((q / n) | 0) - gz));
+    while (heap.length) {
+      let bi = 0; for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[bi][0]) bi = i;
+      const [, q] = heap.splice(bi, 1)[0];
+      if (q === goal) break;
+      for (const p of [q - 1, q + 1, q - n, q + n]) {
+        if (p < 0 || p >= N || !land[p]) continue;
+        const dl = Math.abs(lvOf(p) - lvOf(q));
+        const w = 1 + (dl > 1 ? dl * 8 : 0) + (keep[p] ? 6 : 0);
+        const nc = cost[q] + w;
+        if (nc < cost[p]) { cost[p] = nc; prev[p] = q; heap.push([nc + heur(p), p]); }
+      }
+    }
+    if (prev[goal] < 0 && goal !== start) return { applied: [], changed: ['找不到连到山顶的路线'] };
+    const path = []; for (let q = goal; q >= 0; q = prev[q]) path.push(q); path.reverse();
+    // 沿路径匀布爬升：第 i 格的目标层 = lv0 + round(totalRise * f(i))，f 由 climb 参数在 0..1 间弯
+    const lv0 = lvOf(start), rise = Math.max(0, lvOf(goal) - lv0), len = path.length, half = (n - 1) * step / 2;
+    let carved = 0;
+    const route = [];
+    for (let i = 0; i < len; i++) {
+      const q = path[i], f = Math.pow(i / Math.max(1, len - 1), params.climb < 0.5 ? 1.6 : 1);
+      const target = lv0 + Math.round(rise * f);
+      const snap = target * L;
+      if (h[q] !== snap) { h[q] = snap; carved++; }
+      route.push([+((q % n) * step - half).toFixed(2), +snap.toFixed(2), +(((q / n) | 0) * step - half).toFixed(2)]);
+    }
+    site.plan.pathway = { ...params, route, len, rise, carved };
+    return { applied: ['corridor'], changed: [`栈道 ${len} 格 · 爬 ${rise} 级 · 凿平 ${carved} 格`] };
+  },
+};
+
+export const MOUNTAIN_CAPABILITIES = [mountainProtect, mountainMassif, mountainErode, mountainRolling, mountainTalus, mountainTerrace, mountainPathway, mountainLowpoly];
 const byId = new Map(MOUNTAIN_CAPABILITIES.map((c) => [c.meta.id, c]));
 export function describeMountainCapabilities() { return MOUNTAIN_CAPABILITIES.map(({ meta }) => ({ ...meta, params: meta.params || {}, executable: true })); }
 const defaults = (meta, params = {}) => Object.fromEntries(Object.entries(meta.params || {}).map(([k, p]) => [k, clamp(+(params[k] ?? p.default), p.min ?? -Infinity, p.max ?? Infinity)]));

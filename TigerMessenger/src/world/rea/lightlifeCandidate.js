@@ -9,7 +9,7 @@
 //   lightlife.probe / preview / compare / revert / state / camera（pipeline-bridge）
 import * as THREE from 'three';
 import { morrisViewer } from '../morrisViewer.js';
-import { ReaBattleStage } from './reaBattleStage.js';
+import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
 import { shadeFactor, posesFor, frameAt, puffAt, POSE_ORDER } from './lightlife-shade.js?v=light-r66';
 

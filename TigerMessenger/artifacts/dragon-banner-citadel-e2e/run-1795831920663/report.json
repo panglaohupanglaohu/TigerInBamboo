@@ -1,0 +1,222 @@
+{
+  "out": "/Users/panglaohu/Downloads/TigerInBamboo/TigerMessenger/artifacts/dragon-banner-citadel-e2e/run-1795831920663",
+  "steps": {
+    "campaign": "apostles",
+    "phase@0s": "muster",
+    "phase@200s": "sail-apostles",
+    "phase@203s": "hold-apostles",
+    "phase@264s": "apostles",
+    "phase@280s": "sail-citadel",
+    "phase@282s": "citadel",
+    "dragonStart": {
+      "total": 36,
+      "alive": 36,
+      "cx": 6.257843689895161,
+      "cz": -0.5553544467680561,
+      "withPlan": 36
+    },
+    "track": [
+      {
+        "t": 11,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 2.77,
+        "cz": 1.12,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 22,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 32,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 42,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 52,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 62,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 72,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 82,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 93,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 103,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.46,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 113,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      },
+      {
+        "t": 123,
+        "morale": 100,
+        "kills": 0,
+        "result": null,
+        "dragon": {
+          "step": 0,
+          "of": 1
+        },
+        "cx": 0.47,
+        "cz": 1.41,
+        "alive": 36,
+        "noPlan": 0
+      }
+    ],
+    "logTail": [
+      "守军：长矛 12（原地接管） · 盾剑 12（原地接管） · 长弓 4（原地接管）",
+      "龙纛路线：可达 1 格（沿导航）",
+      "龙纛出旧城",
+      "旧城补兵 @20s",
+      "旧城补兵 @40s",
+      "旧城补兵 @60s",
+      "旧城补兵 @80s",
+      "旧城补兵 @100s",
+      "旧城补兵 @120s"
+    ],
+    "movedCells": 6.11,
+    "final": {
+      "result": "time",
+      "morale": 69,
+      "dragonKills": 0,
+      "done": true,
+      "vikAlive": 0,
+      "defAlive": 124,
+      "landedTotal": 78,
+      "noPlan": 0,
+      "log": [
+        "旧城补兵 @60s",
+        "旧城补兵 @80s",
+        "旧城补兵 @100s",
+        "旧城补兵 @120s",
+        "旧城补兵 @140s",
+        "旧城补兵 @301s",
+        "时限到：维京人未被破阵（未算龙纛胜）",
+        "维京人全部回船"
+      ]
+    }
+  },
+  "errors": []
+}

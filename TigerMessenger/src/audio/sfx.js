@@ -15,6 +15,29 @@ const updateBatianMusic = createBatianBgm(bgmOwnership, bgmAudio, () => stopAmbi
 export const setBatianBattleBgm = active => updateBatianMusic(active, muted);
 export const getBgmOwnershipSnapshot = () => bgmOwnership.snapshot();
 
+// 龙纛下压战斗 BGM：独占全部音乐（最高优先级）——电车 / 八音盒 / 老人 / 湖沼等其它音乐与环境点缀一律暂停，战斗结束后释放并恢复环境音
+const CITADEL_WAR_BGM_URL = new URL('../../music/Aoife%20Ni%20Fhearraigh-The%20Best%20Is%20Yet%20To%20Come.mp3', import.meta.url).href;
+let citadelWarEl = null, citadelWarActive = false;
+export function setCitadelWarBgm(active) {
+  active = !!active;
+  if (active === citadelWarActive && (!active || (citadelWarEl && !citadelWarEl.paused))) return;
+  citadelWarActive = active;
+  if (!active) {
+    bgmOwnership.request('citadelWar', false);
+    if (citadelWarEl) citadelWarEl.pause();
+    if (!muted) resumeDefaultAmbience();
+    return;
+  }
+  if (muted) return;
+  if (isMusicBoxPlaying()) stopMusicBox();
+  bgmOwnership.request('citadelWar', true);
+  if (!citadelWarEl) { citadelWarEl = bgmAudio('citadelWar', CITADEL_WAR_BGM_URL); citadelWarEl.loop = true; citadelWarEl.preload = 'auto'; }
+  citadelWarEl.volume = 0.6;
+  try { citadelWarEl.currentTime = 0; } catch {}
+  stopAmbienceNodes();
+  citadelWarEl.play().catch(() => { citadelWarActive = false; });
+}
+
 export function updateBgmListenerContext(context) {
   bgmOwnership.setContext(context);
   updateCitadelElderBgm(context);

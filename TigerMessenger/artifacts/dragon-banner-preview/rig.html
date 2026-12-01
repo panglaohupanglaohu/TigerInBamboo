@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>龙纛队士兵（明代凤翅银盔扎甲）</title>
+<style>html,body{margin:0;background:#1d2a30;overflow:hidden}#cap{position:fixed;left:14px;top:12px;color:#e9f2f0;font:14px/1.5 -apple-system,"PingFang SC",sans-serif;background:rgba(0,0,0,.35);padding:8px 12px;border-radius:8px}</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="cap">龙纛队：银灰鳞甲 · 红锦镶边 · 金扣金凤翅盔 · 左起 长矛 / 盾刀 / 长弓</div>
+<script type="module">
+import * as THREE from 'three';
+import { createDragonSoldier } from '../../src/world/vikings/dragonSoldier.js';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#a9c9cf');
+scene.add(new THREE.HemisphereLight('#ffffff', '#7a6a50', 1.4));
+const sun = new THREE.DirectionalLight('#fff4da', 2.2); sun.position.set(-4, 8, 6); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(20, 48), new THREE.MeshStandardMaterial({ color: '#b9a57a', roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+['pike', 'foot', 'bow'].forEach((k, i) => { const s = createDragonSoldier(k); s.position.set((i - 1) * 1.6, 0, 0); s.rotation.y = 0.3; scene.add(s); });
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 100);
+cam.position.set(0.4, 3.0, 9.5); cam.lookAt(0, 1.4, 0);
+renderer.render(scene, cam); window.__done = true;
+</script>
+</body>
+</html>

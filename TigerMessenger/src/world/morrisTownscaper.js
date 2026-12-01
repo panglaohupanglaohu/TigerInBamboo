@@ -3,7 +3,7 @@ import {resolveObjectHit,describeSceneObject} from '../scene-authoring/scene-obj
 import {styleMat} from '../style/materials.js';
 import {validateRecipe,effectiveSettings,DEFAULT_SETTINGS} from '../scene-authoring/pipeline-model.js';
 import {resolveSceneVersion} from '../scene-authoring/store.js';
-import {mountSceneWorkbench} from '../scene-authoring/workbench.js';
+import {mountSceneWorkbench} from '../scene-authoring/workbench.js?v=wb-r1';
 import {createCapabilityRuntime} from '../scene-authoring/capability-runtime.js?v=cap-r1';
 import {createObjectEditor} from '../scene-authoring/object-edits.js?v=sys-r1';
 import {createGenericScene} from '../scene-authoring/generic-scene.js?v=viewport-r1';
@@ -23,7 +23,7 @@ import {mountMorrisTownMenu} from './morrisTownscaperMenu.js?v=viewport-r1';
 import {createMorrisTownLighting} from './morrisTownscaperLighting.js?v=reacode-refactor-r2';
 import {migrateLegacyTown} from './morrisTownscaperLegacy.js?v=reacode-refactor-r1';
 import {morrisViewer} from './morrisViewer.js';
-import {onUiLayersChange} from '../ui/uiLayers.js?v=ui-layers-r5-scenejump';
+import {onUiLayersChange} from '../ui/uiLayers.js?v=ui-layers-r6-joystick';
 import {P} from '../core/params.js';
 const STORAGE='morris-townscaper-refactor-v1',SAVES='morris-townscaper-refactor-saves-v1';
 const LEGACY_STORAGE='morris-townscaper-rea-v1',LEGACY_SAVES='morris-townscaper-saves-v1';
@@ -111,6 +111,10 @@ export function installMorrisTownscaper({root,terrain,water,edge}){
  const sceneSave=document.createElement('button');sceneSave.id='build-save-scene';sceneSave.type='button';sceneSave.textContent='保存当前场景';targetRow.after(sceneSave);
  const sceneNote=document.createElement('p');sceneNote.id='build-scene-status';sceneNote.setAttribute('role','status');sceneNote.style.cssText='font-size:12px;max-width:290px;line-height:1.5';sceneSave.after(sceneNote);
  sceneSave.onclick=()=>{const ed=(morrisViewer.buildEditors||[]).find(e=>e.id===selectedBuild);try{const ok=ed?ed.save():persist();sceneNote.textContent=ok===true?'已保存当前场景到本机':'保存未完成，请查看场景保存提示或导出备份';}catch(error){sceneNote.textContent='保存失败：'+error.message;}};
+ // 「鼠标编辑」显式开关：编辑器的 editToggle 能力存在时显示；关 = 场景点击纯浏览不编辑
+ const editToggle=document.createElement('button');editToggle.id='build-edit-toggle';editToggle.type='button';editToggle.style.display='none';editToggle.style.marginLeft='6px';sceneSave.after(editToggle);
+ const syncEditToggle=()=>{const ed=(morrisViewer.buildEditors||[]).find(e=>e.id===selectedBuild);const cap=ed?.editToggle;editToggle.style.display=cap?'':'none';if(cap)editToggle.textContent='鼠标编辑：'+(cap.isOn()?'开':'关');};
+ editToggle.onclick=()=>{const ed=(morrisViewer.buildEditors||[]).find(e=>e.id===selectedBuild);const cap=ed?.editToggle;if(!cap)return;const on=cap.set(!cap.isOn());editToggle.textContent='鼠标编辑：'+(on?'开':'关');sceneNote.textContent=on?'鼠标编辑已开：左键加块 · 右键删块 · 编辑面板里可切「山体地形」捏山':'鼠标编辑已关：场景里点击只做镜头操作，不再编辑';};
  const refreshTargets=()=>{const list=[{id:'morris',name:'莫西斯湖'},...(morrisViewer.apostles?[{id:'apostles',name:'十二门徒'}]:[])],editors=morrisViewer.buildEditors||[],key=[...list,...editors].map(t=>t.id).join('|');if(key===listed)return;listed=key;targetSelect.replaceChildren();
   const add=(parent,t)=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;parent.append(o);};for(const t of list)add(targetSelect,t);
   if(editors.length){const g=document.createElement('optgroup');g.label='场景编辑器';for(const t of editors)add(g,t);targetSelect.append(g);}
@@ -119,10 +123,10 @@ export function installMorrisTownscaper({root,terrain,water,edge}){
   const editors=morrisViewer.buildEditors||[],editor=editors.find(t=>t.id===id);
   for(const ed of editors)if(ed!==editor)ed.close?.();
   if(editor){if(active)toggle.click();selectedBuild=id;menu.hud.dataset.buildScene=id;targetSelect.value=id;menu.hud.classList.add('native-build-target');body.hidden=true;toggle.hidden=true;saveToggle.hidden=true;saveMenu.hidden=true;
-   if(editor.sceneId)frameScene(editor.sceneId);editor.open();sceneNote.textContent='正在编辑：'+editor.name+'。在场景或编辑面板中用鼠标操作，完成后保存当前场景。';return;}
+   let ft=null;try{ft=editor.frameTarget?.();}catch(error){console.warn('[build-menu] frameTarget 计算失败',error);}if(ft?.root){try{frameRootBox(ft,editor.sceneId||editor.id);}catch(error){console.warn('[build-menu] 编辑器自定义取景失败，回落场景取景',error);if(editor.sceneId)frameScene(editor.sceneId);}}else if(editor.sceneId)frameScene(editor.sceneId);editor.open();syncEditToggle();sceneNote.textContent='正在编辑：'+editor.name+'。在场景或编辑面板中用鼠标操作，完成后保存当前场景。';return;}
   const next=id==='morris'?morrisTarget:id==='apostles'?morrisViewer.apostles?.root:morrisViewer.apostles?.target(id);if(!next){targetSelect.value=selectedBuild;return;}
   if(next!==target){stroke=null;target.updateHover(null);target.setEditing(false);target=next;target.setEditing(active);}
-  selectedBuild=id;menu.hud.dataset.buildScene=id;menu.hud.classList.remove('native-build-target');toggle.hidden=false;saveToggle.hidden=target!==morrisTarget;if(target!==morrisTarget)saveMenu.hidden=true;
+  selectedBuild=id;menu.hud.dataset.buildScene=id;menu.hud.classList.remove('native-build-target');toggle.hidden=false;saveToggle.hidden=target!==morrisTarget;if(target!==morrisTarget)saveMenu.hidden=true;editToggle.style.display='none';
   if(!active)toggle.click();body.hidden=false;menu.redrawPalette();status.textContent='正在编辑：'+target.name;targetSelect.value=id;
   if(id==='apostles')frameScene('apostles');else menu.view.frameTown();
   sceneNote.textContent='左键点选/划动建造，Shift或右键点击删块；右键拖动旋转，中键平移，滚轮缩放。改动会自动保存，也可点击保存当前场景。';
@@ -208,15 +212,17 @@ export function installMorrisTownscaper({root,terrain,water,edge}){
  const frameScene=(id,{preserveCamera=false}={})=>{if(preserveCamera&&(morrisViewer.planetCamera?.scene===id||morrisViewer.planetCamera?.object===id)){const row=listScenes().find(x=>x.id===id);if(row)return {...row,preserved:true};}if(id==='morris-lake'){morrisViewer.planetCamera=null;restorePlanetFog();selectTarget('morris');menu.view.frameTown();return {id,edit:'workbench'};}
   const row=listScenes().find(x=>x.id===id);if(!row)throw Error('找不到场景 '+id);const t=sceneTargets().find(x=>x.id===id);
   if(!t){const ed=(morrisViewer.buildEditors||[]).find(e=>e.id===row.edit);if(ed){ed.open();return {...row,camera:false};}throw Error('这个场景没有可定位的对象');}
-  const camera=morrisViewer.camera;if(!camera)throw Error('游戏镜头未就绪');clearObjectFocus(false);menu.view.updateCamera();
-  const box=sceneBox(t),c=box.isEmpty()?t.dir.clone().multiplyScalar(160):box.getCenter(new T.Vector3());
+  return {...row,...frameRootBox(t,id)};};
+ // 取景盒落到轨道镜头的共用实现：frameScene（场景目标）与编辑器自定义 frameTarget 都走这里
+ const frameRootBox=(t,id)=>{const camera=morrisViewer.camera;if(!camera)throw Error('游戏镜头未就绪');clearObjectFocus(false);menu.view.updateCamera();
+  const box=t.box||sceneBox(t),c=box.isEmpty()?(t.dir?.clone?.()||t.root.getWorldPosition(new T.Vector3()).normalize()).multiplyScalar(160):box.getCenter(new T.Vector3());
   const up=c.clone().normalize(),side=new T.Vector3(0,1,0).cross(up);if(side.lengthSq()<1e-4)side.set(1,0,0);side.normalize();
   const d=Math.max(45,Math.min(260,box.isEmpty()?90:box.getSize(new T.Vector3()).length()*.75));
   // 场景镜头：绕场景中心环绕（右键拖动旋转、滚轮远近），初始视角与原来一致
   const st={yaw:0,pitch:Math.atan2(.72,.7),dist:Math.hypot(.72,.7)*d},dirV=new T.Vector3();
   const apply=()=>{dirV.copy(side).applyAxisAngle(up,st.yaw).multiplyScalar(Math.cos(st.pitch)).addScaledVector(up,Math.sin(st.pitch));camera.position.copy(c).addScaledVector(dirV,st.dist);camera.up.copy(up);camera.lookAt(c);camera.fov=40;camera.far=Math.max(camera.far,st.dist*8);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);};
   apply();const orbit=createViewportOrbit({camera,target:c,minDistance:12,maxDistance:900});morrisViewer.orbitInput=orbit;
-  morrisViewer.planetCamera={scene:id};removeFog();morrisViewer.applyTownCamera=orbit.apply;return {...row,distance:Math.round(d)};};
+  morrisViewer.planetCamera={scene:id};removeFog();morrisViewer.applyTownCamera=orbit.apply;return {id,distance:Math.round(d)};};
  const framePlanet=({yaw=.6,pitch=.35,distance=720}={})=>{const camera=morrisViewer.camera;if(!camera)throw Error('游戏镜头未就绪');clearObjectFocus(false);menu.view.updateCamera();removeFog();const v={yaw:+yaw||0,pitch:Math.max(-1.45,Math.min(1.45,+pitch||0)),distance:Math.max(220,Math.min(2400,+distance||720))};morrisViewer.planetCamera=v;const apply=()=>{const cp=Math.cos(v.pitch);camera.position.set(Math.sin(v.yaw)*cp*v.distance,Math.sin(v.pitch)*v.distance,Math.cos(v.yaw)*cp*v.distance);camera.up.set(0,1,0);camera.lookAt(0,0,0);camera.fov=30;camera.far=Math.max(camera.far,v.distance*3);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);};apply();morrisViewer.applyTownCamera=apply;
   // 整颗星球：右键 / 中键拖动绕球心旋转，滚轮远近；同步给工坊的镜头按钮
   const notify=()=>{try{window.parent!==window&&window.parent.postMessage({type:'tm.planet.camera',yaw:v.yaw,pitch:v.pitch,distance:v.distance},location.origin);}catch{}};

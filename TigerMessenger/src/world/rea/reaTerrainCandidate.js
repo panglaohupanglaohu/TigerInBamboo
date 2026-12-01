@@ -7,7 +7,7 @@
 //   terrain.rea.revert   拆候选，恢复原地形
 //   terrain.rea.state    当前候选状态与审计
 import * as THREE from 'three';
-import { ReaBattleStage } from './reaBattleStage.js';
+import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';
 
 // 候选网格要覆盖整城：半径 ~32 格 × 5 m = 160 m，层高 2.25 m

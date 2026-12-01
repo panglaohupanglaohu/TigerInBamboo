@@ -15,7 +15,7 @@
 export const EDIT_GROUPS=[
  {id:'build',name:'构建',note:'莫西斯湖 · 十二门徒 · 高山圣城 · 水晶城 · 地图',selectors:['#morris-townscaper-hud','#lp-dlg','#citadel-editor','#ce-io','#crystal-city-editor','#map-editor']},
  {id:'story',name:'剧情 · 镜头',note:'故事板 · 截图工作台 · 景区巡览',selectors:['#storyboard-toggle','#storyboard-panel','#sb-level-config','#shot-harness-panel','#morris-live-review','#moon-lake-live-review','#citadel-live-city']},
- {id:'gameplay',name:'玩法调试',note:'霸天舰队 · 机器人作业',selectors:['#batian-hud','#robot-ops','#robot-ops-toggle']},
+ {id:'gameplay',name:'玩法调试',note:'机器人作业',selectors:['#robot-ops','#robot-ops-toggle']},
  {id:'params',name:'参数',note:'开发者菜单（移动 · 光照 · 天空 · 场景开关）',selectors:['#dev-toggle','#dev-panel']},
 ];
 export const MONITOR_SELECTORS=['#tm-perf-probe','#voxel-ao-probe','#morris-live-audit','#moon-lake-live-audit','#citadel-runtime-status','#dev-wfc-failure'];
@@ -67,6 +67,8 @@ html[data-edit-group="build"] #morris-townscaper{bottom:136px!important}
 html[data-edit-group="build"] #morris-town-topright{right:96px!important}
 html[data-edit-group="build"] #learnpanel{top:96px!important;max-height:calc(100vh - 176px)!important}
 html[data-edit-group="build"] #morris-town-collapse{display:none!important}
+/* the move joystick owns the bottom-left corner (≈12–160px): editor panels sit to its right while the pad is open */
+html:has(#touch-pad:not([hidden])) #morris-townscaper,html:has(#touch-pad:not([hidden])) #morris-town-tools{left:176px!important}
 /* the castle / crystal-city build panels take the right edge: the Townscaper learning panel steps aside while one is open */
 html:has(#citadel-editor[style*="display: block"]) #learnpanel,html:has(#crystal-city-editor[style*="display: block"]) #learnpanel{display:none!important}
 /* monitor stats sit bottom-right above the dock, clear of the player HUD */

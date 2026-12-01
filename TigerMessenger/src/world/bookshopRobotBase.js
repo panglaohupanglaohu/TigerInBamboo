@@ -9,7 +9,7 @@ import {buildBookshopBaseServices} from './bookshopBaseServices.js';
 import {buildBookshopAirshipDock} from './bookshopAirshipDock.js';
 import {buildBookshopFreightSpurs} from './bookshopFreightSpurs.js';
 import {createBookshopFactoryCompound} from '../assets/bookshopFactoryCompounds.js';
-import {buildBookshopFactoryBase} from './bookshopFactoryBase.js';
+import {buildBookshopFactoryBase} from './bookshopFactoryBase.js?v=crane-off-r1';
 import {bookshopTownPose,buildBookshopTownGround,townSurfacePoint,townSurfaceMesh,seatTownObject,BOOKSHOP_RAISE} from './bookshopTownSite.js';
 import * as THREE from 'three';
 import {BOOKSHOP_ROBOT_FACTORIES} from '../assets/bookshopRobots.js';

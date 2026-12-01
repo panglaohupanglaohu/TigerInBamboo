@@ -1921,3 +1921,22 @@ steps: []（浏览器加载 pipeline.html 时立刻崩溃，0 步截图）
 - **R7–R8（互动 SVG 能力星图 + 智能体资产雷达）**：新增 `tech-constellation.js`（27 节点 / 34 条依赖弧，悬停高亮上下游传导链路并同步选中能力树）与 `asset-radar-view.js`（七维覆盖/缺口雷达图、系统筛选、四步重构蓝图交互与一键复制智能体指令，顶栏 `#open-radar-btn` 直达）。
 - **R9–R10（学习工坊浅色适配 + 科技感按钮统一 + 验收）**：补齐学习工坊 4 个视图浅色变量；按用户反馈将按钮统一为「发丝边 + 墨色底青色扫描线 + 深底一律白字」的清爽科技风格（`studio-refresh.css?v=tech-r13`）。
 - **验证**：`tests/refresh-dnd-browser.mjs` 全项绿（浅色派生、磁吸拖放、`＋ 加入`、雷达 30 卡/筛选、星图悬停、暗色持久化），`tests/asset-radar.test.mjs` 绿；`test_workshops.py --skip-browser` 其余 4 套全绿（`unit` 仅存 1 条既有 `relief-evidence-registry` 数据漂移失败，与本次 UI 无关）；前后对比截图存档于 `artifacts/jev-10rounds/after/`。
+
+## 2026-11-30 圣城台地山 + 港口扶手栈道（用户：栈道修到港口，维京人上 / 龙纛下，地形必须变）
+- **新能力** `mountain.terrace`（台地断层）+ `mountain.pathway`（栈道走廊），挂进 MOUNTAIN_CAPABILITIES 与擂台 g3 世代；移植 8766 库的偶数层量化 / sparseSteps 门禁 / repairReach 思路到实景高度场。
+- **新模块** `src/world/rea/mountainPathway.js`：沿 plan.pathway.route 铺实体栈道——石踏步（每格一级）+ 外侧木扶手（立柱 + 上下双横杆，仅悬空侧立杆）+ 转角平台 + 入口埠头；命名避开采样黑名单（rail/ring/gate/bridge）。
+- **集成**：previewMountain 建 plan.pathway 时自动铺栈道；采用记录存 route → autoDeploy 重建；battle 舞台把踏步当地面采样（不透明不跳过）。
+- **修复**：route 坐标半格偏移（(i−n/2)·step → i·step−half）。
+- **实测（8931 同会话）**：plan 台地化 1469 格/68 层界/156 门阶 + 走廊 25 格爬 11 级；preview tris 12444、栈道 93 件（踏步25/扶手25/横杆28/平台14/埠头1）；commit→reload→autoDeploy「deployed」指纹通过；ReaBattleStage 实采导航：走廊格 6→12 级可爬链、侧向 4/12 为 ≥2 级崖。
+- **残差**：走廊末 4 格（峰顶侧）超舞台 60 m 采样上限不入导航（舞台原有限制）；8 m 导航格量 3 m 走廊个别位置出 ±2 级跳（可调 climb 分布）；采用记录按浏览器 localStorage——用户需在自己浏览器工坊里点一次「采用」。
+
+## 2026-12-06 圣城山形换 8766 真体素管线（用户：「用 8766 端口的地形管线优化 8931 高山圣城山型」+ 删浮空轨道）
+- **新模块 `src/world/rea/mountainVoxel.js`**：plan.h → 四边形 cell 体素层（vendor World.fill rock 柱）→ `shape.js` Taubin 层级轮廓平滑 + 笼形变形（taper/topRelief/wobble/twist/footBulge）+ B 样条顶沿（`edgeAt`）→ `terrainmesh.js` 逐层三角化（弯边横分墙/台顶扇/崖脚裙边/亮边/沉积线）→ MeshWriter.toGeometry → ×step → chart.toWorld 贴球。plan.terrace 存在即启用，否则回落旧高度场三角化 buildMesh。
+- **层高取舍**：体素 MAX_LEVEL=12 → 级高须 ≥峰高/12。实测自由陆地计划峰 70 m → L=7（10 层，capped 0）。崖 14 m、台阶口 7 m（导航 maxStep=2 级=3.5 m 全爬不上）；**走廊改用 1.75 m 细步**（pathway.level 下限放宽到 1）= 正好 1 导航级 → 唯一可爬路线就是扶手栈道。
+- **填充规则**：走廊格 `floor(h/7)`（台面压在踏步下，楼梯不被岩体埋）+ 踏步下自动垫石墩到台面（mountainPathway.js，本次 40 墩）；其他格 `round(h/7)`（建筑底座嵌进岩体 ±3.5 m 内）。
+- **玩家地面**：非走廊格 heightAt 取整到台地级（round），走廊格保留坡道插值；placePlayer 实测 aboveGround=0。
+- **删浮空轨道**（用户确认）：`mountain.protect` 新参 `railFree`——轨道带放开给山形；preview/autoDeploy 时 rail 分类网格一并隐藏（本次 49 件：newShore/central/oldShore 双层高架+廊道件）。
+- **重烘焙** `mountainDefaultCitadel.js`（266 KB）：新配方 protect(railFree:1)→massif→erode→rolling→talus→terrace(7)→pathway(1.75)→lowpoly + 新指纹（轨道格数仍计在内）。
+- **实测（空 localStorage 新浏览器）**：autoDeploy `deployed · tries 1 · 58366 tris`（体素 stats L7/1866 cells/capped 0/shape 66 ms），栈道 388 件（57 踏步/90 立柱/166 横杆/34 平台/40 石墩/埠头），hidden 49，植被抬 8。侧视截图：台地草顶 + 鼓凸扭转崖壁 + 沉积分带，8766 观感。
+- **walkCheck**：chainAgree 对体素取整误差容忍 ±L/2；railDiff/maxMeshErr/maxJump 对台地计划不再作判据（均为设计结果）；structureDiff 0.005 仍硬检查。
+- **残差**：① 旧 plan（level≠7 或没有 terrace）仍走旧三角网格——正常回落；② 体素配色固定用 TERRAIN 岩层调色板，三套游戏配色表对体素山禁用（paletteMountain 拒绝）；③ 浮空轨道只是隐藏非删除（对照/回原可恢复），要物理移除需动场景生成器；④ 5/554 采样格地面洞（海陆交界的场顶点 null，旧行为遗留）。

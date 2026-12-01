@@ -40,7 +40,8 @@ export function updateCourierLookAt(player, root, dt) {
   const headTargetX = -ty * THREE.MathUtils.degToRad(25); // 上下俯仰 pitch
 
   const bodyTargetY = -tx * THREE.MathUtils.degToRad(20);
-  const bodyTargetX = -ty * THREE.MathUtils.degToRad(10);
+  // 跑动时躯干微前倾（疾跑更明显），注视俯仰叠加其上
+  const bodyTargetX = -ty * THREE.MathUtils.degToRad(10) + (sprinting ? 0.10 : speed > 0.5 ? 0.03 : 0);
 
   u.head.rotation.y = THREE.MathUtils.lerp(u.head.rotation.y, headTargetY, blend);
   u.head.rotation.x = THREE.MathUtils.lerp(u.head.rotation.x, headTargetX, blend);
@@ -86,11 +87,13 @@ export function animateHumanCourier(player, root, dt, moving) {
     pose(u.kneeL, 0.45, 0, 0);
     pose(u.kneeR, 0.65, 0, 0);
   } else {
-    // 行走 / 跑步
+    // 行走 / 跑步：膝屈峰值对摆动中期（max(0,cos) 只在腿从后向前的半个周期为正，
+    // 脚跟着地 / 支撑中期自然伸直），而不是腿落后时才弯——真步态相位
+    const kf = running ? 0.85 : 0.62, cos = Math.cos(phase);
     pose(u.legL, swing, 0, 0);
     pose(u.legR, -swing, 0, 0);
-    pose(u.kneeL, Math.max(0, -swing) * (running ? 1.45 : 1.18), 0, 0);
-    pose(u.kneeR, Math.max(0, swing) * (running ? 1.45 : 1.18), 0, 0);
+    pose(u.kneeL, 0.08 + kf * Math.max(0, cos), 0, 0);
+    pose(u.kneeR, 0.08 + kf * Math.max(0, -cos), 0, 0);
   }
 
   // 手臂与手肘
@@ -109,14 +112,14 @@ export function animateHumanCourier(player, root, dt, moving) {
     pose(u.elbowR, -0.72, 0.12, 0);
     pose(u.handR, 0.22, 0, 0);
   } else if (walk) {
-    // 行走自然对向摆臂与手腕惯性延迟（Discourse 4247 & 人体解剖动力学）
-    const armSwingAmp = running ? 0.82 : 0.62;
-    pose(u.armL, -swing * armSwingAmp, 0, 0.05);
-    pose(u.armR, swing * armSwingAmp, 0, -0.05);
-    pose(u.elbowL, -0.18 - Math.max(0, -swing) * 0.26, 0, 0);
-    pose(u.elbowR, -0.18 - Math.max(0, swing) * 0.26, 0, 0);
-    if (u.handL) pose(u.handL, -Math.sin(phase - 0.42) * (running ? 0.26 : 0.16), 0, 0);
-    if (u.handR) pose(u.handR, Math.sin(phase - 0.42) * (running ? 0.26 : 0.16), 0, 0);
+    // 行走自然对向摆臂：手臂滞后腿 ~0.5 rad（惯性），肘屈在臂后摆时微增（Discourse 4247 & 人体解剖动力学）
+    const armSwingAmp = running ? 0.8 : 0.55, armSwing = Math.sin(phase - 0.5) * strideAmp;
+    pose(u.armL, -armSwing * armSwingAmp, 0, 0.05);
+    pose(u.armR, armSwing * armSwingAmp, 0, -0.05);
+    pose(u.elbowL, -0.16 - Math.max(0, -armSwing) * (running ? 0.5 : 0.32), 0, 0);
+    pose(u.elbowR, -0.16 - Math.max(0, armSwing) * (running ? 0.5 : 0.32), 0, 0);
+    if (u.handL) pose(u.handL, -Math.sin(phase - 0.95) * (running ? 0.26 : 0.16), 0, 0);
+    if (u.handR) pose(u.handR, Math.sin(phase - 0.95) * (running ? 0.26 : 0.16), 0, 0);
   } else {
     // 待机自然呼吸微摆与重心微律动
     const breath = Math.sin(phase * 1.5);

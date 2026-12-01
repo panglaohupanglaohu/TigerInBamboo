@@ -1162,3 +1162,38 @@ export function sfxShipWhistle(pos, { pitch = 1, dur = 3.4, id = "ship-whistle" 
   }
   chain(v, noise(v, "white", t0, dur + 0.5), filt(v, "bandpass", 1800 * pitch, 1.4), hold(0.08, t0, 0.15, dur - 0.1, 0.45));   // 蒸汽气声
 }
+
+// 龙纛出阵 / 破阵号角（尧山战 BGM 同一个 D–A 五声主题的号角层）
+export function sfxDragonHorn(pos, { pitch = 1, dur = 2.2 } = {}) {
+  const v = voice({ id: "dragon-horn", cat: "event", prio: 72, maxInst: 2, cd: 1.5, maxDist: 420, ref: 40, gain: 0.8, dur: dur + 0.6 }, pos);
+  if (!v) return;
+  const { t0, ctx } = v;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(0.5, t0 + 0.18);
+  g.gain.setValueAtTime(0.5, t0 + dur - 0.3);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.4);
+  for (const [f, amp] of [[293.66, 0.5], [440.0, 0.35], [587.33, 0.22]]) {
+    const o = ctx.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(f * pitch * 0.94, t0);
+    o.frequency.exponentialRampToValueAtTime(f * pitch, t0 + 0.2);   // 号角起音上滑
+    const og = ctx.createGain(); og.gain.value = amp;
+    o.connect(og);
+    o.start(t0); o.stop(t0 + dur + 0.5);
+    chain(v, og, filt(v, "lowpass", 1600 * pitch, 1.1), g);
+  }
+}
+
+// 前压战鼓：每次龙纛压上一段时敲一下（低频音高下滑 + 击皮噪声）
+export function sfxWarDrumBeat(pos, { amp = 0.9 } = {}) {
+  const v = voice({ id: "war-drum", cat: "event", prio: 66, maxInst: 2, cd: 0.25, maxDist: 300, ref: 30, gain: 0.9, dur: 0.9 }, pos);
+  if (!v) return;
+  const { t0, ctx } = v;
+  const o = ctx.createOscillator(); o.type = "sine";
+  o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + 0.3);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(amp, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.7);
+  o.start(t0); o.stop(t0 + 0.75);
+  chain(v, o, g);
+  chain(v, noise(v, "white", t0, 0.12), filt(v, "bandpass", 900, 0.8), env(v, 0.25 * amp, t0, 0.005, 0.12));
+}

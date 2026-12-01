@@ -260,6 +260,7 @@ export function createCitadelSceneEdit({
   canEdit,
   isUiEvent,
   toast = () => {},
+  terrainEditAt = null, // (worldPoint, dLv) => {ok, level?, reason?} — 山体地形捏塑入口（mountainCandidate）
 }) {
   const CELL = CITADEL_TOWN_SPEC.cellSize;
   const CELL_H = CITADEL_TOWN_SPEC.cellHeight;
@@ -319,7 +320,16 @@ export function createCitadelSceneEdit({
   }
 
   function editing() {
-    return panel.isOpen() && canEdit();
+    return panel.isOpen() && canEdit() && panel.editEnabled?.() !== false;
+  }
+
+  // 死点反馈节流：编辑态点到不可建位置（水面/天空/网格外山体）时给提示而不是静默。
+  let deadHintAt = 0;
+  function deadHint(msg) {
+    const now = performance.now();
+    if (now - deadHintAt < 2200) return;
+    deadHintAt = now;
+    toast(msg, 2.4);
   }
 
   /**
@@ -346,6 +356,29 @@ export function createCitadelSceneEdit({
     );
     raycaster.setFromCamera(ndc, camera);
     return raycaster;
+  }
+
+  /**
+   * 山体地表拾取：体素山（userData.isCitadelGround / scene.userData.citadelGroundMesh）
+   * 或旧版山体网格。返回最近一个朝上面的命中（法线偏竖直才算可承托面）。
+   * 3D 直编辑的落块面 + 「山体地形」模式的捏塑点都从这里来——
+   * 体素管线替换旧山后 contour-step 拾取面已不存在。
+   */
+  function castGroundHit(e) {
+    const ray = castRay(e);
+    if (!ray) return null;
+    const roots = [];
+    const tagged = scene.userData?.citadelGroundMesh;
+    if (tagged?.visible) roots.push(tagged);
+    const legacy = scene.getObjectByName?.("citadel-oskar-grid-mountain-surface");
+    if (legacy?.visible && legacy !== tagged) roots.push(legacy);
+    if (!roots.length) return null;
+    for (const hit of ray.intersectObjects(roots, true)) {
+      if (!hit.face) continue;
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (normal.y > 0.25) return { point: hit.point, hit };
+    }
+    return null;
   }
 
   /** 最新山谷城专用拾取：不经过旧台地/体素坐标换算。 */
@@ -475,6 +508,28 @@ export function createCitadelSceneEdit({
         else resolved = top || pool;
       }
     }
+    // 体素山没有 contour-step 拾取面：台地/梯湖全接不住时回落到山体地表网格，
+    // 用命中点定 x/z，台地按 townBaseYs 就近归层（Townscaper 网格模式固定归台地 0）。
+    if (!resolved) {
+      const g = castGroundHit(e);
+      if (g) {
+        const gridTownscaper = frame.citadel.userData?.skipOuterTerrain === true
+          || (frame.citadel.userData?.highlandTownscaperGrid === true && !isOldCityShelves(frame.citadel.userData?.townSpec));
+        if (gridTownscaper) {
+          resolved = { terraceIndex: 0, point: g.point };
+        } else {
+          frame.citadel.worldToLocal(tmpV.copy(g.point));
+          const baseYs = frame.citadel.userData?.townBaseYs ?? [];
+          let ti = 0, bd = Infinity;
+          for (let t = 0; t < baseYs.length; t++) {
+            if (!Number.isFinite(baseYs[t])) continue;
+            const d = Math.abs(tmpV.y - baseYs[t]);
+            if (d < bd) { bd = d; ti = t; }
+          }
+          resolved = { terraceIndex: ti, point: g.point };
+        }
+      }
+    }
     if (!resolved) return null;
     frame.citadel.worldToLocal(tmpV.copy(resolved.point));
         tmpV.sub(new THREE.Vector3(...(frame.citadel.userData.compositionOffset ?? [0, 0, 0]))).applyAxisAngle(new THREE.Vector3(0,1,0),-(frame.citadel.userData.oldCityYaw??0));
@@ -559,6 +614,7 @@ export function createCitadelSceneEdit({
       if (!editing()) ghost.visible = false;
       return;
     }
+    if (panel.terrainMode?.()) { ghost.visible = false; return; }
     if (getCitadel()?.userData.junctionEditor) { showJunctionGhost(e); return; }
     if (panel.usesHighlandUnitMap?.()) {
       // 山谷建筑不是正交体素，不显示会误导位置的旧格网幽灵块。
@@ -574,8 +630,26 @@ export function createCitadelSceneEdit({
     downButton = -1;
     const moved = Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY);
     if (moved > CLICK_SLOP_PX || !editing() || isUiEvent(e)) return;
+    // 山体地形模式：点山面捏体素层（左键 +1 层 / 右键 −1 层），不经过城堡目标选择
+    if (panel.terrainMode?.()) {
+      const g = castGroundHit(e);
+      if (!g) return;
+      const dLv = button === 2 ? -1 : +1;
+      const r = terrainEditAt?.(g.point, dLv);
+      if (r?.ok) {
+        toast(dLv > 0 ? `山体抬到 ${r.level} 层` : `山体降到 ${r.level} 层`, 1.2);
+      } else if (r?.reason) {
+        toast(r.reason, 1.8);
+      }
+      return;
+    }
     // Switch only after a confirmed click, never during a camera drag.
-    if (selectTargetAt(e) === null) return;
+    // 点到山体地表时也算选中当前目标（体素山的台面就是可建地面）——
+    // 否则 selectTargetAt 对纯地形永远 null，castPlane 的地面回落根本到不了。
+    if (selectTargetAt(e) === null && !castGroundHit(e)) {
+      deadHint("点到水面或空处了——点城堡体块或山体台面才能搭建");
+      return;
+    }
     const junction=getCitadel()?.userData.junctionEditor;
     if(junction){
       const ray=castRay(e), hit=ray&&junction.pick(ray);
@@ -650,6 +724,9 @@ export function createCitadelSceneEdit({
         // 运河交汇锁在台地 0；高山则对齐当前选中台地
         const terraceIndex = gridTownscaper ? 0 : panel.getState().activeTerrace;
         editAt({ ...target, terraceIndex }, "place");
+      } else {
+        // 落在山体但不在可建网格内（shelf 承重带之外）：给提示而不是静默
+        deadHint("此处不在可建台面内——点城堡体块、台地台面，或切「山体地形」捏山");
       }
     }
     showGhost(pickTarget(e)); // 重建后立刻刷新预览
