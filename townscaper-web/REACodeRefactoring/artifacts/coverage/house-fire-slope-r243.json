@@ -1,9 +1,10 @@
 {
-  "ok": 20,
+  "ok": 25,
   "fixture": {
     "houseFx": true,
-    "floor": 2,
-    "cell": 1192,
+    "torches": false,
+    "floor": 5,
+    "cell": 1107,
     "charred0": 0,
     "blasts0": 0,
     "fires0": 0
@@ -700,7 +701,7 @@
         "blasts": 1,
         "scale": 0.409,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -711,7 +712,7 @@
         "blasts": 1,
         "scale": 0.617,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -722,7 +723,7 @@
         "blasts": 1,
         "scale": 0.575,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -733,7 +734,7 @@
         "blasts": 1,
         "scale": 0.532,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -744,7 +745,7 @@
         "blasts": 1,
         "scale": 0.49,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -755,7 +756,7 @@
         "blasts": 1,
         "scale": 0.447,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -766,7 +767,7 @@
         "blasts": 1,
         "scale": 0.405,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       },
       {
@@ -777,40 +778,63 @@
         "blasts": 1,
         "scale": 0.362,
         "glow": true,
-        "charred": 206,
+        "charred": 195,
         "smoke": 2
       }
     ],
     "lost": true,
     "burn": 4.02,
     "maxFireball": 0.618,
-    "charredVerts": 206,
+    "charredVerts": 195,
     "smoke": 2,
     "blasts": 1,
-    "blastsOn": true
+    "blastsOn": true,
+    "torches": 0
   },
   "housePx": {
     "x": 559.9999999999998,
-    "y": 389.68543096599296,
-    "houseTop": 3
+    "y": 389.68543096599285,
+    "houseTop": 6
   },
   "slope": {
     "stair": {
-      "hi": 6,
-      "lo": 4,
-      "rise": 2,
-      "lowCell": 1624,
-      "highCell": 1839
+      "hi": 10,
+      "lo": 9,
+      "rise": 1,
+      "lowCell": 963,
+      "highCell": 2183
     },
-    "y0": 3,
-    "y1": 2.0001,
-    "maxErr": 0.7944,
-    "maxLag": 0.7944,
-    "sink": 0,
-    "settleErr": 0.001,
-    "midY": 12,
-    "treadLevels": 4,
-    "go": true
+    "stairsCount": 248,
+    "geom": {
+      "cellW": 0.456,
+      "stepDepth": 0.33,
+      "edgeToCenter": 0.268
+    },
+    "b1": {
+      "deep": {
+        "cell": 964,
+        "floor": 8,
+        "hops": 1
+      },
+      "y0": 5,
+      "y1": 4.5,
+      "drop": 0.5,
+      "maxLag": 0.8825,
+      "dip": -0.0499,
+      "dipFrames": 0,
+      "burialFrames": 0,
+      "settleErr": 0,
+      "settleSink": 0,
+      "treadLevels": 8,
+      "nfEnd": 8
+    },
+    "b2": {
+      "y0": 5,
+      "y1": 5,
+      "sink": 0,
+      "settleErr": 0,
+      "treadLevels": 1
+    }
   },
   "off": {
     "houseFx": false,
@@ -820,15 +844,15 @@
     "blasts": 0
   },
   "pixel": {
-    "diff": 71144,
+    "diff": 100196,
     "bbox": [
-      298,
-      84,
-      737,
-      518
+      283,
+      74,
+      755,
+      579
     ],
-    "near": 70648,
-    "frac": 0.993,
+    "near": 100184,
+    "frac": 1,
     "housePx": [
       560,
       390

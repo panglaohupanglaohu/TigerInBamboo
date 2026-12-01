@@ -8,12 +8,12 @@
   {
    "name": "开档真的压暗了顶点",
    "ok": true,
-   "detail": "changed=157 shadedVerts=157"
+   "detail": "changed=469 shadedVerts=469"
   },
   {
    "name": "面朝向判据挡掉了顶点（不是没算）",
    "ok": true,
-   "detail": "faceRejected=73"
+   "detail": "faceRejected=130"
   },
   {
    "name": "被压暗的顶点全在洞体格内、且法线朝向与所在面一致",
@@ -23,7 +23,7 @@
   {
    "name": "洞内地面与侧壁都被覆盖（两族都有）",
    "ok": true,
-   "detail": "{\"floorUp\":34,\"ceilDown\":24,\"wall\":99}"
+   "detail": "{\"floorUp\":34,\"ceilDown\":24,\"wall\":411}"
   },
   {
    "name": "洞口系数=1、洞身最暗=1−strength（渐变两端）",
@@ -33,7 +33,7 @@
   {
    "name": "系数落在 [0.5, 1)（一档多，不是全黑）",
    "ok": true,
-   "detail": "f∈[0.54, 0.949]"
+   "detail": "f∈[0.54, 0.997]"
   },
   {
    "name": "再开一次颜色逐位一致（重建幂等）",
@@ -43,12 +43,12 @@
   {
    "name": "洞内机位开档压暗、关档不压暗",
    "ok": true,
-   "detail": "157 / 0"
+   "detail": "469 / 0"
   },
   {
    "name": "洞内机位开/关差分够大",
    "ok": true,
-   "detail": "diffPx=99974（32.5%）mean|Δ|=7.65"
+   "detail": "diffPx=73888（24.1%）mean|Δ|=7.96"
   },
   {
    "name": "洞内机位开→关→开回位无噪声",
@@ -58,12 +58,12 @@
   {
    "name": "差分均值 5–45 级（一档多，不是全黑）",
    "ok": true,
-   "detail": "mean|Δ|=7.65"
+   "detail": "mean|Δ|=7.96"
   },
   {
    "name": "洞口外机位射线覆盖到洞内与洞外两类点",
    "ok": true,
-   "detail": "outside=2 inside=17"
+   "detail": "outside=2 inside=19"
   },
   {
    "name": "洞外表面像素开/关逐位不变（外立面不再被压暗）",
@@ -73,7 +73,7 @@
   {
    "name": "洞内表面像素确实变了（对照）",
    "ok": true,
-   "detail": "changed=16/17"
+   "detail": "changed=18/19"
   }
  ],
  "geo": {
@@ -97,22 +97,22 @@
     "hw": 0.447
    }
   ],
-  "verts": 21714,
-  "changed": 157,
+  "verts": 35232,
+  "changed": 469,
   "bad": [],
   "badN": 0,
   "faceKinds": {
    "floorUp": 34,
    "ceilDown": 24,
-   "wall": 99
+   "wall": 411
   },
   "fMin": 0.54,
-  "fMax": 0.949,
-  "gapVerts": 24,
-  "maxGap": 0.078,
+  "fMax": 0.997,
+  "gapVerts": 140,
+  "maxGap": 0.087,
   "idemMismatch": 0,
-  "shadedVerts": 157,
-  "rejected": 73,
+  "shadedVerts": 469,
+  "rejected": 130,
   "report": {
    "tunnels": 3,
    "strength": 0.46,
@@ -157,14 +157,14 @@
  },
  "readings": {
   "shadedVerts": {
-   "insideOn": 157,
+   "insideOn": 469,
    "insideOff": 0,
-   "insideOn2": 157,
-   "outsideOn": 157
+   "insideOn2": 469,
+   "outsideOn": 469
   },
   "faceRejected": {
-   "insideOn": 73,
-   "outsideOn": 73
+   "insideOn": 130,
+   "outsideOn": 130
   },
   "cam": {
    "inside": [
@@ -184,9 +184,9 @@
    -1.901
   ],
   "diffInside": {
-   "n": 99974,
-   "pct": 32.5,
-   "mean": 7.65
+   "n": 73888,
+   "pct": 24.1,
+   "mean": 7.96
   },
   "diffInsideRecovery": {
    "n": 0,
@@ -194,27 +194,27 @@
    "mean": 0
   },
   "diffOutside": {
-   "n": 152845,
-   "pct": 49.8,
-   "mean": 12.98
+   "n": 138733,
+   "pct": 45.2,
+   "mean": 16.96
   },
   "bandsInsideOn": [
-   143.52,
-   152.87,
-   161.14
+   149.28,
+   157.76,
+   163.16
   ],
   "bandsInsideOff": [
-   149.31,
-   156.33,
-   162.77
+   151.07,
+   159.86,
+   165.45
   ],
   "outsideRays": {
    "total": 37,
-   "allIn": 17,
+   "allIn": 19,
    "noneIn": 2,
-   "partial": 18,
+   "partial": 16,
    "outsideChanged": 0,
-   "insideChanged": 16
+   "insideChanged": 18
   },
   "r240OutsideBaseline": 148839
  },

@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    24,
+    36
+  ],
+  "total": 12,
+  "bad": 0,
+  "results": [
+    {
+      "f": "leaf-shadow-impostor-browser.cjs",
+      "code": 0,
+      "ms": 46153,
+      "tail": "PASS leaf-shadow-impostor browser {\"trees\":79,\"depth\":[true,true,true],\"threshold\":25.275,\"near\":40,\"far\":39,\"meshCounts\":[13,18,9],\"farCounts\":[23,9,7],\"farVisible\":true,\"sharedAtlas\":true,\"programs\":[\"lambert,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,fals"
+    },
+    {
+      "f": "leaf-surface-browser.cjs",
+      "code": 0,
+      "ms": 65234,
+      "tail": "    sourceInstances: 40 |   } | ]"
+    },
+    {
+      "f": "leaf-view-angle-browser.cjs",
+      "code": 0,
+      "ms": 60028,
+      "tail": "PASS 叶面：树冠 79 株/ 3 物种 · 俯仰可调 16.934/23.404/27.308 · 线框 edge 15000 → 29896 实心 101394 → 101982 → 复原 true · 近景 atlas/solid 图不同 true {\"green\":38779,\"mid\":13698} {\"green\":39586,\"mid\":11811}"
+    },
+    {
+      "f": "ledge-knock-browser.cjs",
+      "code": 0,
+      "ms": 15544,
+      "tail": "  \"cz\": -1.81 | } | PASS ledge knock: 6 层 → 2 层（跨 4 层）/ 下坠 50 帧 / 水平位移 1.02 / 摔死 / 血 +13"
+    },
+    {
+      "f": "lightvolume-directional-browser.cjs",
+      "code": 0,
+      "ms": 64266,
+      "tail": "    sunChange: 9228.800039291382 |   } | ]"
+    },
+    {
+      "f": "lightvolume-point-browser.cjs",
+      "code": 0,
+      "ms": 59383,
+      "tail": "    } |   } | ]"
+    },
+    {
+      "f": "loop-lift-browser.cjs",
+      "code": 0,
+      "ms": 1550,
+      "tail": "PASS 飞岛页： {\"loops\":3,\"cells\":119,\"legs\":11,\"area\":8.993,\"spanLow\":154,\"spanHigh\":364,\"hull\":38397,\"darkHigh\":2586,\"darkDense\":3129}"
+    },
+    {
+      "f": "melee-feel-browser.cjs",
+      "code": 0,
+      "ms": 46821,
+      "tail": "  } | } | PASS melee feel: 扣血+推开 100mm / 飞行血滴 8 点 / soak 0.33 / 落地血斑 +10 / 尸体 ok"
+    },
+    {
+      "f": "module-patch-browser.cjs",
+      "code": 0,
+      "ms": 53004,
+      "tail": "  }, |   { kind: 'quad', cells: 4, verts: 660, finite: true, sameWorld: true } | ]"
+    },
+    {
+      "f": "module-volume-browser.cjs",
+      "code": 0,
+      "ms": 2193,
+      "tail": "PASS WorldMesh placement, undo and rejection"
+    },
+    {
+      "f": "mountain-bake-browser.cjs",
+      "code": 0,
+      "ms": 51473,
+      "tail": "  unchanged: true | } | PASS shared World normal bake attribute, flat/baked/runtime GPU, baked rock stable under changed scene light, original mode restoration, atomic invalid modes, both grids"
+    },
+    {
+      "f": "multicell-browser.cjs",
+      "code": 0,
+      "ms": 74555,
+      "tail": "  { kind: 'mixed', count: 6, regions: [ 2, 2, 2, 2, 2, 2 ] }, |   { kind: 'quad', count: 6, regions: [ 2, 2, 2, 2, 2, 2 ] } | ]"
+    }
+  ]
+}

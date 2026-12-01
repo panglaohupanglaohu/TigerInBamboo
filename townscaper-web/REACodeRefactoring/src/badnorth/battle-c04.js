@@ -5,6 +5,9 @@
  *    片子（227 帧）：一队人从塔门洞里走出、绕基座左转，脚下扬起灰白尘团；门洞里 / 贴墙的尘团明显更暗，走到开阔地变亮。
  *    → 单位移动时脚下冒尘（软圆点），每粒尘按所在位置的共享 World 体素遮挡算 AO（周围 14 个方向两圈半径的实心比例 +
  *      离地高度接触项），再乘到颜色上。只读 World，不另建体积。
+ *    尘团形制（第 265 轮按片重定）：片内 puff 不是「每帧按概率撒的小点」，而是**按行走距离**每约 0.7 世界单位落一颗、
+ *    直径从 0.30 长到 1.10 世界单位（≈片内脚下 6px 小团长成崖脚 20px 大团，按单位身高归一：0.4→1.5 倍身高），
+ *    相邻 puff 互相叠住连成一条带 —— 即 dense 档（默认）。`?dustdense=0` 回到旧的概率撒点（r264 口径，对照用）。
  * ② hexslots — 815236105079398400「irregular is the new hex」
  *    片子（185 帧）：下命令时地面亮出几块**不规则六边形**（白描边 + 浅色填充），小队就落在这些格里；它们是三角/四边网格的
  *    顶点对偶格（每个网格顶点一块，邻接 ~6 → "不规则的 hex"）。
@@ -56,6 +59,9 @@ export class BattleC04 {
     // 尘粒
     this.p = new Float32Array(DUST_N * 3).fill(-99); this.v = new Float32Array(DUST_N * 3); this.life = new Float32Array(DUST_N); this.span = new Float32Array(DUST_N);
     this.shade = new Float32Array(DUST_N).fill(1); this.alpha = new Float32Array(DUST_N); this.size = new Float32Array(DUST_N); this.next = 0; this.rand = 0x2a;
+    // dense 档：按行走距离落颗（间距 emitSpacing）+ 更大的 puff 尺寸曲线；?dustdense=0 回旧档
+    this.dense = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('dustdense') === '0');
+    this.emitSpacing = .7; this.travel = new Map();
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('aShade', new THREE.BufferAttribute(this.shade, 1));
     g.setAttribute('aAlpha', new THREE.BufferAttribute(this.alpha, 1)); g.setAttribute('aSize', new THREE.BufferAttribute(this.size, 1));
@@ -71,13 +77,16 @@ export class BattleC04 {
   }
   #rnd() { this.rand = (Math.imul(this.rand, 1664525) + 1013904223) >>> 0; return this.rand / 4294967296; }
   occupied = (x, y, z) => { if (y < 0) return true; const c = this.view.index.cellAt(x, z); return !!(c && this.view.town.isSolid(c, Math.floor(y / this.L) + 1)); };
-  setDust(on) { this.dustOn = !!on; this.dust.visible = this.dustOn; if (!on) { this.life.fill(0); this.p.fill(-99); this.last.clear(); } }
+  setDust(on) { this.dustOn = !!on; this.dust.visible = this.dustOn; if (!on) { this.life.fill(0); this.p.fill(-99); this.last.clear(); this.travel.clear(); } }
   setHex(on) { this.hexOn = !!on; if (!on) { for (const h of this.hexes) this.#dropHex(h); this.hexes = []; this.goals.clear(); } }
   emit(x, y, z, vx, vz) {
     const i = this.next++ % DUST_N, r = () => this.#rnd() - .5;
-    this.p.set([x + r() * .06, y + .02, z + r() * .06], i * 3); this.v.set([vx * -.25 + r() * .12, .1 + this.#rnd() * .14, vz * -.25 + r() * .12], i * 3);
-    this.life[i] = this.span[i] = .9 + this.#rnd() * .7; this.stats.emitted++;
+    const spread = this.dense ? .16 : .06;
+    this.p.set([x + r() * spread, y + .02, z + r() * spread], i * 3);
+    this.v.set([vx * -.25 + r() * (this.dense ? .34 : .12), (this.dense ? .05 : .1) + this.#rnd() * (this.dense ? .1 : .14), vz * -.25 + r() * (this.dense ? .34 : .12)], i * 3);
+    this.life[i] = this.span[i] = (this.dense ? 1.3 : .9) + this.#rnd() * (this.dense ? .8 : .7); this.stats.emitted++;
   }
+  setDustDense(on) { this.dense = !!on; this.travel.clear(); }
   update(dt, battle) {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('Invalid C04 timestep');
     dt = Math.min(dt, .05);
@@ -91,11 +100,19 @@ export class BattleC04 {
   }
   #updateDust(dt, battle) {
     if (battle?.units) for (const u of battle.units) {
-      if (u.dead || u.onBoat || u.fall) { this.last.delete(u); continue; }
+      if (u.dead || u.onBoat || u.fall) { this.last.delete(u); this.travel.delete(u); continue; }
       const prev = this.last.get(u); this.last.set(u, { x: u.x, z: u.z });
       if (!prev || dt <= 0) continue;
       const vx = (u.x - prev.x) / dt, vz = (u.z - prev.z) / dt, sp = Math.hypot(vx, vz);
-      if (sp > .12 && this.#rnd() < Math.min(1, sp * 6 * dt)) this.emit(u.x, u.y, u.z, vx, vz);
+      const step = Math.hypot(u.x - prev.x, u.z - prev.z);
+      if (this.dense) {
+        // 按行走距离落颗：走够 emitSpacing 就落一颗（在上一格与这一格之间按余量插值，间距才不会被帧长拉花）
+        if (sp > .12) {
+          let acc = (this.travel.get(u) ?? 0) + step;
+          while (acc >= this.emitSpacing) { this.emit(u.x, u.y, u.z, vx, vz); acc -= this.emitSpacing; }
+          this.travel.set(u, acc);
+        } else this.travel.set(u, 0);
+      } else if (sp > .12 && this.#rnd() < Math.min(1, sp * 6 * dt)) this.emit(u.x, u.y, u.z, vx, vz);
     }
     let live = 0, mn = 1, mx = 0;
     for (let i = 0; i < DUST_N; i++) {
@@ -103,12 +120,13 @@ export class BattleC04 {
       live++; this.life[i] -= dt; const age = 1 - Math.max(0, this.life[i]) / this.span[i];
       for (let a = 0; a < 3; a++) { this.p[i * 3 + a] += this.v[i * 3 + a] * dt; this.v[i * 3 + a] *= 1 - 1.6 * dt; }
       if (this.occupied(this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2])) { this.p[i * 3 + 1] += this.L * .25; this.v[i * 3 + 1] = Math.abs(this.v[i * 3 + 1]); }
-      this.size[i] = .05 + .16 * Math.sqrt(age); this.alpha[i] = .75 * (1 - age) * Math.min(1, age * 8);
+      this.size[i] = this.dense ? .30 + .80 * Math.sqrt(age) : .05 + .16 * Math.sqrt(age);
+      this.alpha[i] = this.dense ? .5 * (1 - age) * Math.min(1, age * 6) : .75 * (1 - age) * Math.min(1, age * 8);
       // AO 每帧轮流更新 1/4，粒子慢，看不出延迟
       if (dt === 0 || (i + this.stats.emitted) % 4 === 0 || this.shade[i] === 1) this.shade[i] = this.dustAO ? particleAO(this.occupied, this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2], { levelHeight: this.L }) : 1;
       mn = Math.min(mn, this.shade[i]); mx = Math.max(mx, this.shade[i]);
     }
-    Object.assign(this.stats, { dust: live, aoMin: +mn.toFixed(3), aoMax: +mx.toFixed(3) });
+    Object.assign(this.stats, { dust: live, aoMin: +mn.toFixed(3), aoMax: +mx.toFixed(3), dense: this.dense, spacing: this.emitSpacing });
     const a = this.dust.geometry.attributes; for (const k of ['position', 'aShade', 'aAlpha', 'aSize']) a[k].needsUpdate = true;
   }
   #ensureDual() { const w = this.view.town; if (!this.dual || this.dualVersion !== w.version) { this.dual = gridVertexDual(w.grid); this.dualVersion = w.version; } return this.dual; }

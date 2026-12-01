@@ -27,6 +27,7 @@
  */
 
 import * as THREE from 'three';
+import { attachRenderMode } from '../core/render-mode.js';
 import { pointInQuad } from '../core/spatial.js';
 
 /* ---------------------------------------------------------------- 几何 */
@@ -130,7 +131,7 @@ function wingMaterial(base, { reflect = false, water = null } = {}) {
       .replace('#include <project_vertex>', '#include <project_vertex>\nvDepth = -(modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y;');
     patchFragment(shader, reflect);
   };
-  return m;
+  return attachRenderMode(m);
 }
 
 function patchFragment(shader, reflect) {
@@ -161,7 +162,7 @@ function sittingMaterial({ reflect = false, water = null } = {}) {
     if (reflect) patchFragment(shader, true);
     else shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDepth;');
   };
-  return m;
+  return attachRenderMode(m);
 }
 
 /** 停着的鸟的轮廓：反向外壳，沿法线外扩固定世界宽度。 */

@@ -1,0 +1,106 @@
+{
+  "reports": [
+    {
+      "grid": "mixed",
+      "extra": "",
+      "routes": 2,
+      "pairs": 2,
+      "hist": {
+        "1": 2
+      },
+      "gapBad": [],
+      "perPairMode": null,
+      "tierGaps": [
+        0.69
+      ],
+      "samples": 186,
+      "hitSamples": 0,
+      "worldVersion": 346,
+      "wireVertices": 222,
+      "shot": {
+        "yaw": 0,
+        "pitch": 0.95,
+        "distance": 4.6,
+        "fallback": true
+      },
+      "tag": "default"
+    },
+    {
+      "grid": "quad",
+      "extra": "",
+      "routes": 8,
+      "pairs": 5,
+      "hist": {
+        "1": 2,
+        "2": 3
+      },
+      "gapBad": [],
+      "perPairMode": null,
+      "tierGaps": [
+        0.69
+      ],
+      "samples": 744,
+      "hitSamples": 0,
+      "worldVersion": 341,
+      "wireVertices": 876,
+      "shot": {
+        "yaw": 0,
+        "pitch": 1,
+        "distance": 4.5
+      },
+      "tag": "default"
+    },
+    {
+      "grid": "quad",
+      "extra": "&wiresPerPair=1",
+      "routes": 5,
+      "pairs": 5,
+      "hist": {
+        "1": 5
+      },
+      "gapBad": [],
+      "perPairMode": 1,
+      "tierGaps": [
+        0.69
+      ],
+      "samples": 465,
+      "hitSamples": 0,
+      "worldVersion": 341,
+      "wireVertices": 558,
+      "shot": {
+        "yaw": 0,
+        "pitch": 0.95,
+        "distance": 4.6,
+        "fallback": true
+      },
+      "tag": "single"
+    },
+    {
+      "grid": "mixed",
+      "extra": "&wiresPerPair=1",
+      "routes": 2,
+      "pairs": 2,
+      "hist": {
+        "1": 2
+      },
+      "gapBad": [],
+      "perPairMode": 1,
+      "tierGaps": [
+        0.69
+      ],
+      "samples": 186,
+      "hitSamples": 0,
+      "worldVersion": 346,
+      "wireVertices": 222,
+      "shot": {
+        "yaw": 0,
+        "pitch": 0.95,
+        "distance": 4.6,
+        "fallback": true
+      },
+      "tag": "single"
+    }
+  ],
+  "errors": [],
+  "gapWu": 0.345
+}

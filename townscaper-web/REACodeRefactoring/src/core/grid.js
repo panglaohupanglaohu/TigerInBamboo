@@ -117,11 +117,24 @@ export function buildQuadGrid({ radius = 14, hexSize = 1.0, seed = 1337, mergeRa
  * 和 Townscaper 网格的区别只有一处：合并完不再细分。剩下的三角形就是三角格，合并出的菱形就是方格；
  * 松弛时三角格趋向正三角形、方格趋向正方形 —— 边长一致，所以"方，又带着六边形的味道"（1471817524148940807）。
  */
-export function buildMixedGrid({ radius = 22, hexSize = 0.62, seed = 1337, mergeRate = 0.55, relaxPasses = 90, rigid = 0, square = 0 } = {}) {
-  const { verts, polys } = latticeAndMerge({ radius, hexSize, seed, mergeRate, rigid });
+export function buildMixedGrid({ radius = 22, hexSize = 0.62, seed = 1337, mergeRate = 0.55, relaxPasses = 90, rigid = 0, square = 0, stitch = 1, align = 0, weld = 0.5, edge = 0, weldCluster = 1, probe = 0, snapCap = 0, flipPasses = 8, needleProbe = 0, flipMaxEdge = 0, slitWeld = 0, stripSub = 0, phase = 0 } = {}) {
+  let { verts, polys } = latticeAndMerge({ radius, hexSize, seed, mergeRate, rigid });
   for (const p of polys) if (signedArea(p) < 0) p.reverse();
   relaxPolygons(polys, verts, relaxPasses);
-  const sq = Number.isFinite(square) && square > 0 ? unshearPatches(polys, verts, { pull: Math.min(1, square) }) : null;
+  /* 第 258 轮：方形档默认走「私有顶点 + 缝带」（stitchPatchSeams）。
+   * stitch=0 退回老路径（共享顶点 + 等比收缩），只用于对照实验，别再当默认。 */
+  let sq = null;
+  if (Number.isFinite(square) && square > 0) {
+    if (stitch) {
+      const st = stitchPatchSeams(polys, verts, { pull: Math.min(1, square), align, weld, edge, weldCluster, probe, snapCap, flipPasses, needleProbe, flipMaxEdge, slitWeld, stripSub, phase });
+      polys = st.polys;
+      verts = st.verts;
+      sq = { ...st.info, stitched: 1 };
+    } else {
+      sq = unshearPatches(polys, verts, { pull: Math.min(1, square) });
+      sq.stitched = 0;
+    }
+  }
   const grid = finishGrid(polys, verts, { radius, hexSize, kind: 'mixed', triangles: polys.filter((p) => p.length === 3).length });
   if (Number.isFinite(rigid) && rigid > 0) {
     // cell.family 记的是**生成期点阵轴向**（0/30/60 的精确值），松弛只允许在这个轴向上找正方形。
@@ -153,11 +166,18 @@ export function buildMixedGrid({ radius = 22, hexSize = 0.62, seed = 1337, merge
  *   仍翻面时整块补丁绕自身形心等比收缩（等比缩放不改角度 → 还是正方形），最多 6 次。
  * 只在 rigid>0（补丁已聚成大块）时有意义；rigid=0 的逐格碎片不做。
  */
-export function unshearPatches(polys, verts, { pull = 1 } = {}) {
+/**
+ * 补丁分组 + 每块的整数格点基（第 258 轮抽出，`unshearPatches` 与 `stitchPatchSeams` 共用）。
+ *
+ * 补丁 = 同族 + 共边的四边格连通块（与 grid-wireframe.patchLayout 同口径）；
+ * 每块再求自己的整数方向对 → 单模反解 (i,j) → 正交等长基 (a,b)。
+ * **这里只算位置，不碰任何顶点**：位移由调用方决定（老路径按 claimed 挪共享顶点，
+ * 新路径给每块补丁造私有顶点）。
+ */
+function patchLatticeBlocks(polys) {
   const quad = polys.filter((p) => p.length === 4 && p.family != null);
-  if (quad.length === 0) return { patches: 0, applied: 0, flips: 0, scale: 1, maxMove: 0, roundErr: 0 };
+  if (quad.length === 0) return { blocks: [], roundErr: 0 };
 
-  // 补丁 = 同族 + 共边的四边格连通块（与 grid-wireframe.patchLayout 同口径）
   const key = (a, b) => (a.id < b.id ? a.id * 1e6 + b.id : b.id * 1e6 + a.id);
   /* 每格自己的两条**整数边方向**（无向、归一）。合并方向不同的块可能落在同一个
    * familyDeg 上（轴向 mod 90 会把不同方向折叠成同一族），那样的连通块不是一张单一点阵，
@@ -199,12 +219,8 @@ export function unshearPatches(polys, verts, { pull = 1 } = {}) {
     groups.get(r).push(p);
   });
 
-  /** 每块补丁：求它自己的整数方向对 → 单模反解 (i,j) → 放到正交基上。 */
   const blocks = [];
   let roundErr = 0;
-  /* 顶点归属：大补丁先占（跨补丁共角只落一个位置），另一侧由缝上的三角格吸收。
-   * 第 232 轮量过两条替代路径都不成立，见文件末「r232 试错账」。 */
-  const claimed = new Set();
   const ordered = [...groups.values()].sort((a, b) => b.length - a.length);
   for (const cells of ordered) {
     if (cells.length < 4) continue;   // 单格碎片没有"行列"可言，不做
@@ -261,17 +277,34 @@ export function unshearPatches(polys, verts, { pull = 1 } = {}) {
     vs.forEach((v, n) => { mi += ij[n][0]; mj += ij[n][1]; mx0 += v.x; mz0 += v.z; });
     mi /= vs.length; mj /= vs.length; mx0 /= vs.length; mz0 /= vs.length;
     roundErr = Math.max(roundErr, ...ij.map(([i, j]) => Math.max(Math.abs(i - Math.round(i)), Math.abs(j - Math.round(j)))));
+    blocks.push({ cells, vs, ij, mi, mj, mx0, mz0, a, b });
+  }
+  return { blocks, roundErr };
+}
+
+export function unshearPatches(polys, verts, { pull = 1 } = {}) {
+  const { blocks: lattice, roundErr } = patchLatticeBlocks(polys);
+
+  /** 每块补丁：求它自己的整数方向对 → 单模反解 (i,j) → 放到正交基上。 */
+  const blocks = [];
+  /* 顶点归属：大补丁先占（跨补丁共角只落一个位置），另一侧由缝上的三角格吸收。
+   * 第 232 轮量过两条替代路径都不成立，见文件末「r232 试错账」。
+   * **这是老路径的根因**：共享顶点只跟一块补丁走，另一块补丁的第一圈格子被剪歪 →
+   * 第 258 轮起改走 `stitchPatchSeams`（私有顶点 + 缝带），本函数只留作对照。 */
+  const claimed = new Set();
+  for (const bl of lattice) {
+    const { cells, vs, ij, mi, mj, a, b } = bl;
     const targets = [];
     for (let n = 0; n < vs.length; n++) {
       const v = vs[n];
       if (claimed.has(v)) continue;   // 已被更大的补丁占位
       claimed.add(v);
-      const tx = mx0 + (ij[n][0] - mi) * a.x + (ij[n][1] - mj) * b.x;
-      const tz = mz0 + (ij[n][0] - mi) * a.z + (ij[n][1] - mj) * b.z;
+      const tx = bl.mx0 + (ij[n][0] - mi) * a.x + (ij[n][1] - mj) * b.x;
+      const tz = bl.mz0 + (ij[n][0] - mi) * a.z + (ij[n][1] - mj) * b.z;
       targets.push({ v, x: v.x + (tx - v.x), z: v.z + (tz - v.z) });
     }
     if (targets.length === 0) continue;
-    blocks.push({ cells, targets, cx: mx0, cz: mz0 });
+    blocks.push({ cells, targets, cx: bl.mx0, cz: bl.mz0 });
   }
   if (blocks.length === 0) return { patches: 0, applied: 0, flips: 0, scale: 1, maxMove: 0, roundErr };
   const sign = new Map();
@@ -356,6 +389,649 @@ export function unshearPatches(polys, verts, { pull = 1 } = {}) {
     patches: blocks.length, applied: k, flips: countFlips(), scale: +scale.toFixed(3),
     smooth, maxMove: +maxMove.toFixed(4), roundErr: +roundErr.toFixed(3),
   };
+}
+
+/**
+ * 补丁缝的**独立过渡顶点表**（1459169210752507904「And another」第 258 轮）。
+ *
+ * 老路径（`unshearPatches`）的根因不是位移量，是**共享顶点表**：一块顶点只能落一个位置，
+ * 跨补丁共角按「大补丁先占」定，另一块补丁的第一圈格子就被剪歪 —— 第 244 轮把整条收缩曲线
+ * 跑到 0.545（内缩 45%）仍有 3 格反向，就是这条的证据。
+ *
+ * 这里换掉那个前提：
+ *   1. 每块补丁给自己**全部顶点**各造一份副本，落在本补丁的整数格点上（正交基 + 整数吸附，
+ *      所以补丁内每一格都是精确正方，没有任何"抢顶点"的冲突）；
+ *   2. 三角格、非补丁四边格、外圈钉点**一个都不动**（原顶点对象保留）；
+ *   3. 两侧顶点表不同 → 缝上出现**裂口**，按「每条原始边两侧的副本」补一条**三角带**：
+ *      裂口多边形 = 本侧边 + 对侧反向边（A′B′ + B″A″），四边拆两三角，取**两片最小面积更大**
+ *      的那条对角线（避免细长针；不能按"短对角线"选，r191 已经栽过）；
+ *   4. 补丁↔补丁（无三角格）的缝同样走第 3 步 —— 通用按边裂口补洞，不按类型分叉。
+ *
+ * 返回新的 `{ polys, verts }`（**不改入参**），由 `finishGrid` 重算 edgeNeighbors/edgeTwins。
+ * 拓扑会变（顶点 +副本、三角 +缝带），这是本条要的正解，不是副作用；
+ * `pull` < 1 只用于调试（副本按比例插值，裂口随之变小）。
+ */
+export function stitchPatchSeams(polys, verts, { pull = 1, align = 0, weld = 0.5, edge = 0, weldCluster = 1, probe = 0, snapCap = 0, flipPasses = 8, needleProbe = 0, flipMaxEdge = 0, slitWeld = 0, stripSub = 0, phase = 0 } = {}) {
+  /* bandWidth*（第 259 轮）：缝带**宽度**才是片里的判据（frame-0200 的绿带只有 1 格宽），
+   * 而 r258 只记了 maxMove（顶点位移），位移 ≠ 缝宽 —— 记下按格计的读数，下一轮不必再猜。
+   * bandDrop：会被 3 个以上面共用的缝带三角（非流形）不入网，改记数。
+   * weld*（第 267 轮）：**贴合级裂口直接焊死**。r267 把缝带三角拆开量过：中位三角最长边 1.26 格、
+   * 厚度只有 0.30 格、2210 片里 387 片面积 < 0.05 格² —— 「一片凌乱细针」不是带宽造成的，
+   * 是位移沿缝**差分**（一端 0、一端 1 格）被填成了薄楔子。片内那条绿带是格级三角，不是针。
+   * 所以：同一原始顶点上各侧落点若相差 ≤ weld 格，就认为两侧本来就是同一条缝，合成一个顶点
+   * （位置取均值），不再补带；只有真裂口（> weld 格）才走三角带。weld=0 关掉，回到 r259 行为。 */
+  const info = { patches: 0, applied: 0, flips: 0, splitVerts: 0, bandCells: 0, bandEdges: 0, patchedQuads: 0, maxMove: 0, roundErr: 0, slivers: 0, alignDeg: 0, alignScale: 0, cellSize: 0, bandWidth: null, bandAspect: null, bandDrop: 0, weldVerts: 0, weldEdges: 0, weldTol: 0, edge: 0, edgeVerts: 0, edgeRelief: 0, weldGroups: 0, weldCluster: 0, seamCross: 0, snapCap: 0, snapCapped: 0, snapMaxBefore: 0, snapMaxAfter: 0, snapWorst: 0, degenerate: 0, slitWelded: 0, stripFills: 0, phaseBlocks: 0, phaseShift: 0 };
+  const { blocks: lattice, roundErr } = patchLatticeBlocks(polys);
+  info.roundErr = roundErr;
+  const k = Math.min(1, Math.max(0, pull));
+  const snapCapCell = Math.max(0, snapCap);
+  info.snapCap = +snapCapCell.toFixed(2);
+  info.applied = k;
+  if (lattice.length === 0 || k <= 0) return { polys, verts, info };
+  info.patches = lattice.length;
+
+  let nextId = 0;
+  for (const v of verts) if (Number.isFinite(v.id) && v.id >= nextId) nextId = v.id + 1;
+
+  /* ① 每块补丁一份私有顶点 → ② 把它的四边格整格改指向副本 */
+  const mapped = new Map();
+  const sidesAt = new Map();   // 原始顶点 → [{obj, x, z}]，各块补丁把它放到了哪（第 267 轮）
+  const phaseRef = new Map();  // 原始顶点 → 已落位补丁给它的位置（第 327 轮相位对齐用）
+  /* edge*（第 268 轮）：**带宽**这一条的取舍实验。缝宽 = 补丁边界顶点的位移量（原片只有 1 格），
+   * 而位移是"把整块补丁按正交基重新排布"的代价 —— 边界顶点按 edge 比例保留原位置
+   * （edge=1 → 边界一格不挪、补丁内部仍是精确正方）。默认 0 = r267 行为，一行不变。
+   * 需要「这个顶点在补丁内被几个格用到 / 全网格被几个格用到」来判边界：patch 内部顶点=4 格，
+   * 边界顶点 <4 格或被别的补丁/非补丁格共用。 */
+  const globalOcc = new Map();
+  for (const p of polys) for (const v of p) globalOcc.set(v, (globalOcc.get(v) || 0) + 1);
+  const edgeK = Math.max(0, Math.min(1, edge));
+  info.edge = +edgeK.toFixed(3);
+  let blockNo = 0;
+  for (const bl of lattice) {
+    const { cells, vs, ij, mi, mj } = bl;
+    /* 刚体对齐（第 258 轮补）：正交基只定"形状"，锚点原来取补丁形心 → 补丁证到格点上时
+     * 边缘最多要挪 4 个单位，缝带就跟着宽到 2–3 格并互相穿插（首版实测 maxMove 3.93/页面 2.86）。
+     * 这里只在**保持正方**的自由度里找：绕形心旋转 θ，使 Σ|p − R(θ)u|² 最小（二维 Procrustes，
+     * 旋转不改角长 → 正方形一格不歪）；旋转后的残差才是真需要缝带吸收的量。 */
+    const un = vs.map((v, n) => [
+      (ij[n][0] - mi),
+      (ij[n][1] - mj),
+    ]);
+    const uW = un.map(([i, j]) => [i * bl.a.x + j * bl.b.x, i * bl.a.z + j * bl.b.z]);
+    let dot = 0, crs = 0;
+    for (let n = 0; n < vs.length; n++) {
+      const px = vs[n].x - bl.mx0, pz = vs[n].z - bl.mz0;
+      dot += uW[n][0] * px + uW[n][1] * pz;
+      crs += uW[n][0] * pz - uW[n][1] * px;
+    }
+    const useAlign = align > 0;
+    const th = useAlign ? Math.atan2(crs, dot) : 0;   // u → p 的最优旋转（align=0 时关掉）
+    const cs = Math.cos(th), sn = Math.sin(th);
+    /* 再给一个**均匀缩放**（等比缩放不改角度 → 还是正方形）：松弛后的补丁实际格距和
+     * L=√(平均面积) 差一档时，光转不平移不掉的残差会全砸到缝上。s 由最小二乘定，
+     * 夹在 0.7–1.4 之间（不许靠缩放把补丁撑成两倍去"盖住"缝）。 */
+    let num = 0, den = 0;
+    for (let n = 0; n < vs.length; n++) {
+      const rx = uW[n][0] * cs - uW[n][1] * sn;
+      const rz = uW[n][0] * sn + uW[n][1] * cs;
+      num += rx * (vs[n].x - bl.mx0) + rz * (vs[n].z - bl.mz0);
+      den += rx * rx + rz * rz;
+    }
+    const sc = useAlign && den > 1e-12 ? Math.min(1.4, Math.max(0.7, num / den)) : 1;
+    if (useAlign) info.alignScale = Math.max(info.alignScale, Math.abs(sc - 1));
+    const A = { x: (bl.a.x * cs - bl.a.z * sn) * sc, z: (bl.a.x * sn + bl.a.z * cs) * sc };
+    const B = { x: (bl.b.x * cs - bl.b.z * sn) * sc, z: (bl.b.x * sn + bl.b.z * cs) * sc };
+    if (useAlign) info.alignDeg = Math.max(info.alignDeg, (Math.abs(th) * 180) / Math.PI);
+    /* r267 试过「整数相位对齐」：按块内平均残差在 (A,B) 基里取整平移。实测 phase 恒为 0 ——
+     * 形心锚定（mx0,mz0 取块内均值、ij 也去掉均值）已经把平均平移吃掉，均值里没有相位信息。
+     * 要真做相位得按「与邻块缝上的对应点」求，属另一件事，本轮不做（别留死代码）。 */
+    const copy = new Map();
+    /* 块内每个顶点被几个格用到（四边格内部点恒为 4；边界点 ≤3 或与块外共用） */
+    const occIn = new Map();
+    for (const c of cells) for (const v of c) occIn.set(v, (occIn.get(v) || 0) + 1);
+    /* 第 327 轮：**整数相位对齐**（`phase` = 搜索半径，0 关）。
+     * 病根不是填法也不是位移封顶，而是**相位**：每块补丁各自把形心锚到自己的正交基上，
+     * 两块补丁沿公共方向差了几格整数，缝上的同一个原始顶点就被放到隔 2.8–3.7 格的位置。
+     * r323 的 `slitWeld` 量到「刀片」三边 3.75/2.78/1.00、面积 0.36 格² —— 那就是两条共线边
+     * 沿缝错开 3 格的零宽长缝，任何填法都只能填出薄片。r267 注释里「要真做相位得按缝上对应点
+     * 求」说的就是这里，本轮补上：整格平移**不改角度**（格点还是格点，正方一格不歪），
+     * 所以是纯收益 —— 代价只在"补丁整体挪几格"，而锚点本来就任意。 */
+    let phaseI = 0, phaseJ = 0;
+    const phaseRad = Math.max(0, Math.round(phase));
+    if (phaseRad > 0 && phaseRef.size > 0) {
+      const bnd = [];
+      for (let n = 0; n < vs.length; n++) {
+        const v = vs[n];
+        const inside = occIn.get(v) || 0;
+        if (!(inside < 4 || (globalOcc.get(v) || 0) > inside)) continue;
+        const r = phaseRef.get(v);
+        if (r) bnd.push([n, r]);
+      }
+      if (bnd.length > 0) {
+        let best = Infinity;
+        for (let di = -phaseRad; di <= phaseRad; di++) {
+          for (let dj = -phaseRad; dj <= phaseRad; dj++) {
+            let c = 0;
+            for (const [n, r] of bnd) {
+              const tx = bl.mx0 + (un[n][0] + di) * A.x + (un[n][1] + dj) * B.x;
+              const tz = bl.mz0 + (un[n][0] + di) * A.z + (un[n][1] + dj) * B.z;
+              c += (tx - r.x) ** 2 + (tz - r.z) ** 2;
+              if (c >= best) break;
+            }
+            if (c < best) { best = c; phaseI = di; phaseJ = dj; }
+          }
+        }
+        info.phaseBlocks++;
+        info.phaseShift = Math.max(info.phaseShift, Math.hypot(phaseI, phaseJ));
+      }
+    }
+    const offX = phaseI * A.x + phaseJ * B.x;
+    const offZ = phaseI * A.z + phaseJ * B.z;
+    /* 第 274 轮：**先算整块的目标位置，再按块封顶位移**。
+     * 病根（见 `snapCap` 注释）：个别补丁被整数格点吸附到离原位 3–4.5 格的地方，缝上就出现
+     * 「两条边共线、沿缝错开 3 格」的**零宽长缝**，任何三角剖分都只能填出面积为 0 的针。
+     * 位移是块级量，所以先取全块最大位移，超限就整块按比例收（`pull` 的块级语义），
+     * 而不是逐点夹（逐点夹会把方块捏歪）。 */
+    const tgt = [];
+    let maxFull = 0;
+    for (let n = 0; n < vs.length; n++) {
+      const tx = bl.mx0 + un[n][0] * A.x + un[n][1] * B.x + offX;
+      const tz = bl.mz0 + un[n][0] * A.z + un[n][1] * B.z + offZ;
+      tgt.push([tx, tz]);
+      maxFull = Math.max(maxFull, Math.hypot(tx - vs[n].x, tz - vs[n].z));
+    }
+    const cellBlk = Math.hypot(A.x, A.z) || 1;
+    let kBlk = k;
+    if (snapCapCell > 0 && maxFull > snapCapCell * cellBlk) {
+      kBlk = k * ((snapCapCell * cellBlk) / maxFull);
+      info.snapCapped++;
+      info.snapMaxBefore = Math.max(info.snapMaxBefore, +(maxFull / cellBlk).toFixed(3));
+      info.snapMaxAfter = Math.max(info.snapMaxAfter, +((maxFull * (kBlk / k)) / cellBlk).toFixed(3));
+    }
+    info.snapWorst = Math.max(info.snapWorst, +(maxFull / cellBlk).toFixed(3));
+    /* 相位锚：把本块**边界顶点**的目标位置登记下来，供后续块对齐（先落位的块当基准，
+     * 大补丁先来 → 锚点稳定；只登记边界点，内部点邻居用不到）。 */
+    if (phaseRad > 0) {
+      for (let n = 0; n < vs.length; n++) {
+        const v = vs[n];
+        const inside = occIn.get(v) || 0;
+        if (!(inside < 4 || (globalOcc.get(v) || 0) > inside)) continue;
+        if (!phaseRef.has(v)) phaseRef.set(v, { x: tgt[n][0], z: tgt[n][1] });
+      }
+    }
+    for (let n = 0; n < vs.length; n++) {
+      const v = vs[n];
+      const [tx, tz] = tgt[n];
+      /* 边界折中（第 268 轮，默认关）：边界顶点只挪 (1-edge) 的比例，缝宽随之等比收窄 */
+      let kk = kBlk;
+      if (edgeK > 0) {
+        const inside = occIn.get(v) || 0;
+        const isEdge = inside < 4 || (globalOcc.get(v) || 0) > inside;
+        if (isEdge) { kk = kBlk * (1 - edgeK); info.edgeVerts++; }
+      }
+      const x = v.x + (tx - v.x) * kk, z = v.z + (tz - v.z) * kk;
+      const d = Math.hypot(x - v.x, z - v.z);
+      info.maxMove = Math.max(info.maxMove, d);
+      const full = Math.hypot(tx - v.x, tz - v.z);
+      info.edgeRelief = Math.max(info.edgeRelief, full - d);
+      let obj = v;
+      if (d >= 1e-9) {
+        obj = { id: nextId++, x, z, q: v.q, r: v.r };
+        info.splitVerts++;
+      }
+      copy.set(v, obj);
+      /* 第 267 轮：记下「同一原始顶点被各块补丁放到了哪」——焊接判定要按顶点看，不能按边看
+       * （按边焊会在顶点处掐出非流形）。 */
+      const rec = sidesAt.get(v);
+      if (rec) rec.push({ obj, x, z }); else sidesAt.set(v, [{ obj, x, z }]);
+    }
+    for (const c of cells) {
+      const pts = c.map((v) => copy.get(v) || v);
+      /* 顶点一个都没动的格子也要带上块号：否则 `patchLayout` 会把「没位移的那几格」
+       * 当成另一块补丁（读数虚高）。 */
+      pts.familyDeg = c.familyDeg;    // patchLayout 按这个字段分组，副本格必须带上
+      /* 第 259 轮：缝带把「四边↔四边」的直接邻接切断了，`patchLayout` 靠共边连通分组会
+       * 把一块补丁读成两块（r258 实测 6→12）。这里把生成期的块号写在格上，读侧优先用它。 */
+      pts.patchBlock = blockNo;
+      const moved = pts.some((p, i) => p !== c[i]);
+      mapped.set(c, pts);
+      if (moved) info.patchedQuads++;
+    }
+    // 格距读数：|a| = L（面积守恒的单格边长），bandWidth 用它的均值折成「格」
+    info.cellSize = (info.cellSize * blockNo + Math.hypot(A.x, A.z)) / (blockNo + 1);
+    blockNo++;
+  }
+  if (mapped.size === 0) return { polys, verts, info };
+  /* 没换基的格子也要**拷数组**：后面压实会改写元素，不能动到入参 */
+  const out = polys.map((p) => {
+    const m = mapped.get(p);
+    if (m) return m;
+    const c = p.slice();
+    c.familyDeg = p.familyDeg;
+    return c;
+  });
+
+  /* ②b 焊接贴合级裂口（第 267 轮）：
+   * 同一原始顶点上，各块补丁的落点若相差 ≤ weld 格，就合成一个顶点（取均值）——两侧本来就是
+   * 同一条缝，不需要三角带。按**顶点**判、不按边判：按边焊会让顶点处只剩一半邻边被合并，
+   * 掐出非流形。留在外面的（没换基的三角格/四边格）仍用原始位置，所以原始位置也算一侧。 */
+  const weldMap = new Map();
+  const tol = Math.max(0, weld) * (info.cellSize || 0);
+  if (tol > 0) {
+    info.weldTol = +tol.toFixed(4);
+    const outside = new Set();
+    polys.forEach((p, pi) => { if (!mapped.has(p)) for (const v of p) outside.add(v); });
+    for (const [v, sides] of sidesAt) {
+      /* 每个落点都带**顶点对象**（第 270 轮）：旧版把"原始位置"只当坐标点塞进来，
+       * 焊接时按「全体两两最大间距 ≤ tol」一刀切 —— 一个顶点只要有一侧离得远就整组不焊，
+       * 另外两侧明明贴在一起也留着缝 → 那条缝填出来的就是一根针（一侧端帽厚度 ≈0）。
+       * 改成**按距离聚类**：贴在一起的先焊，离群的各自留着，各自与本侧做缝带。 */
+      const pts = sides.map((s) => ({ obj: s.obj, x: s.x, z: s.z }));
+      if (outside.has(v)) pts.push({ obj: v, x: v.x, z: v.z });
+      if (pts.length < 2) continue;
+      if (!weldCluster) {
+        /* 旧口径（r267）：全体两两最大间距 ≤ tol 才焊，否则整组留缝 —— 只作对照档 */
+        let spread = 0;
+        for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+          spread = Math.max(spread, Math.hypot(pts[i].x - pts[j].x, pts[i].z - pts[j].z));
+        }
+        if (spread > tol) continue;
+        let ax = 0, az = 0;
+        for (const p of pts) { ax += p.x; az += p.z; }
+        const W = { id: nextId++, x: ax / pts.length, z: az / pts.length, q: v.q, r: v.r };
+        weldMap.set(v, W);
+        for (const s of sides) weldMap.set(s.obj, W);
+        info.weldVerts++;
+        continue;
+      }
+      /* 连通分量（并查集）：两两距离 ≤ tol 即同组 */
+      const par = pts.map((_, i) => i);
+      const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        if (Math.hypot(pts[i].x - pts[j].x, pts[i].z - pts[j].z) > tol) continue;
+        const a = find(i), b = find(j);
+        if (a !== b) par[b] = a;
+      }
+      const groups = new Map();
+      for (let i = 0; i < pts.length; i++) {
+        const g = find(i);
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(pts[i]);
+      }
+      if (weldCluster) info.weldGroups++;
+      for (const g of groups.values()) {
+        if (g.length < 2) continue;
+        /* 并查集链式合并会让「A≈B、B≈C、A 离 C 远」也焊成一点 → 超 tol 的组退化成整组均值，
+         * 只在该组直径确实 ≤ tol 时才焊（簇不能跨过缝宽） */
+        let dia = 0;
+        for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
+          dia = Math.max(dia, Math.hypot(g[i].x - g[j].x, g[i].z - g[j].z));
+        }
+        if (dia > tol) continue;
+        let ax = 0, az = 0;
+        for (const p of g) { ax += p.x; az += p.z; }
+        const W = { id: nextId++, x: ax / g.length, z: az / g.length, q: v.q, r: v.r };
+        for (const p of g) weldMap.set(p.obj, W);
+        info.weldVerts++;
+      }
+    }
+  }
+  const res = (p) => weldMap.get(p) || p;
+  info.weldEdges = 0;
+  info.weldCluster = weldCluster ? 1 : 0;
+
+  /* ③ 按原始边找裂口：同一 key 的两侧现在可能用不同顶点对象 */
+  const ekey = (a, b) => {
+    const ra = res(a), rb = res(b);
+    return ra.id < rb.id ? ra.id * 1e6 + rb.id : rb.id * 1e6 + ra.id;
+  };
+  const sidesOf = new Map();
+  polys.forEach((p, pi) => {
+    const np = out[pi];
+    for (let i = 0; i < p.length; i++) {
+      const j = (i + 1) % p.length;
+      const kk = ekey(p[i], p[j]);
+      const rec = { a: np[i], b: np[j], oa: p[i], ob: p[j] };
+      const list = sidesOf.get(kk);
+      if (list) list.push(rec); else sidesOf.set(kk, [rec]);
+    }
+  });
+  const area2 = (a, b, c) => (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
+  const triArea = (p) => Math.abs(area2(p[0], p[1], p[2])) / 2;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const band = [];
+  const tags = [];      // 与 band 平行：这条缝带三角来自哪种裂口（诊断用）
+  const widths = [];    // 每条裂口两侧对应点的间距（世界单位），bandWidth 用
+  let slivers = 0;
+  /* 第 274 轮诊断档（probe=N 时记前 N 条四边裂口的真实形状）：r270 把病根写成
+   * 「长 1 格 / 厚 0.07 格、端帽 1.556 vs 0.446」的扭结平行四边形，但那是**单个样本**；
+   * 要定解（插点方向 / 插几点 / 要不要修边）必须知道全体四边裂口的四条边到底长什么样。
+   * 只读，默认 0 不花任何代价。 */
+  const probes = [];
+  const rungCache = new Map();   // 横档细分点缓存（key = 顶点对），相邻裂口共用同一批点
+  const segCross = (p1, p2, p3, p4) => {
+    const d = (a, b, c) => (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
+    const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4);
+    return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+  };
+  info.seamCross = 0;
+  for (const list of sidesOf.values()) {
+    if (list.length !== 2) continue;                    // 边界/外圈：单侧，没有裂口
+    const [s0, s1] = list;
+    /* 焊接后两侧可能已经是同一个顶点对象 → 这条缝就是「焊死的」，不进 band */
+    const a0 = res(s0.a), b0 = res(s0.b), a1 = res(s1.a), b1 = res(s1.b);
+    const raw = [a0, b0, a1, b1];                       // 与 s0 的边向一致
+    /* 焊接前这条边是否真有裂口（两侧顶点本来就不同）。只有「真裂口被焊死」才计入 weldEdges，
+     * 否则「本来就没裂、只是顶点对象被合并」也会被算进去（r267 首版就这样虚报成 851 条）。 */
+    const gapBefore = s0.a !== s1.b || s0.b !== s1.a;
+    const ring = [];
+    for (const v of raw) if (ring[ring.length - 1] !== v) ring.push(v);
+    while (ring.length > 1 && ring[0] === ring[ring.length - 1]) ring.pop();
+    const uniq = new Set(ring);
+    if (uniq.size < 3) {
+      if (gapBefore) info.weldEdges++;
+      continue;
+    }
+    info.bandEdges++;
+    const crossed = segCross(a0, b0, a1, b1);
+    if (crossed) info.seamCross++;
+    const tag = (ring.length === 3 ? 'tri' : 'quad') + (crossed ? '-x' : '');
+    /* 缝宽 = s1 是 s0 的反向边 → 对应关系是 (s0.a ↔ s1.b, s0.b ↔ s1.a)。 */
+    widths.push(Math.max(dist(a0, b1), dist(b0, a1)));
+    if (ring.length === 3) {
+      const t = [ring[0], ring[1], ring[2]];
+      if (triArea(t) < 1e-9) { slivers++; continue; }
+      if (area2(t[0], t[1], t[2]) < 0) t.reverse();     // polys 约定正面积
+      band.push(t); tags.push(tag);
+      continue;
+    }
+    /* 近共线退化（第 274 轮）：4 点鞋带面积 < 0.02 格² → 两侧边在同一条直线上、只沿缝错开，
+     * 中间没有面积可填。这种缝填出来的两片面积≈0（隐形），记数即可，不做特殊处理。 */
+    let degenShoe = Infinity;
+    {
+      const cs = info.cellSize > 1e-9 ? info.cellSize : 1;
+      let sh = 0;
+      for (let i = 0; i < 4; i++) {
+        const p = ring[i], q = ring[(i + 1) % 4];
+        sh += (p.x - ring[0].x) * (q.z - ring[0].z) - (q.x - ring[0].x) * (p.z - ring[0].z);
+      }
+      degenShoe = Math.abs(sh) / 2 / cs / cs;
+      if (degenShoe < 0.02) info.degenerate++;
+    }
+    /* 第 278 轮取舍实验（`slitWeld` 格，默认 0 关）：**区域本身没有面积，就别硬填**。
+     * 实测背景：r276 之后剩下的 66 片可见针量下来是「刀片」形（三边 3.75/2.78/1.00 格、面积
+     * 0.36 格²、厚 0.32 格），而 `flipMaxEdge` 限制翻转只会更多更差（66→123/205/288）——
+     * 说明针不是填法/翻法造成的，是**退化缝（两侧边共线、只沿缝错开 2–3 格）本身**被硬填成薄片。
+     * 做法：退化缝若**一端帽已贴合（≤ slitWeld 格）**，就把这对同源顶点焊成一个，该缝**不补带**。
+     * 区域面积为 0 → 屏幕上无洞；剩下的那一端仍是 2–3 格的共线裂缝（零宽，视觉不可见）。
+     * 这里只登记焊点（进 weldMap），真正的顶点合并在末尾压实阶段完成，拓扑不变形。 */
+    let weldedSlit = false;
+    if (slitWeld > 0 && degenShoe < 0.02 && ring.length === 4) {
+      const cs = info.cellSize > 1e-9 ? info.cellSize : 1;
+      const capA = dist(ring[0], ring[3]), capB = dist(ring[1], ring[2]);
+      const pair = capA <= capB ? [ring[0], ring[3]] : [ring[1], ring[2]];
+      if (Math.min(capA, capB) <= slitWeld * cs && !weldMap.has(pair[0]) && !weldMap.has(pair[1])) {
+        const W = { id: nextId++, x: (pair[0].x + pair[1].x) / 2, z: (pair[0].z + pair[1].z) / 2, q: pair[0].q, r: pair[0].r };
+        weldMap.set(pair[0], W); weldMap.set(pair[1], W);
+        weldedSlit = true;
+        info.slitWelded++;
+      }
+    }
+    if (weldedSlit) continue;   // 零面积区不补带
+    /* 四边裂口：两条对角线里取「两片较小面积更大」的那条，避开针状三角 */
+    const d1 = { t: [[ring[0], ring[1], ring[2]], [ring[0], ring[2], ring[3]]] };
+    const d2 = { t: [[ring[0], ring[1], ring[3]], [ring[1], ring[2], ring[3]]] };
+    const score = (d) => Math.min(...d.t.map((t) => triArea(t)));
+    const pick = score(d1) >= score(d2) ? d1 : d2;
+    if (probe && probes.length < probe) {
+      const cs = info.cellSize > 1e-9 ? info.cellSize : 1;
+      const o = ring[0];
+      let shoelace = 0;
+      for (let i = 0; i < 4; i++) {
+        const p = ring[i], q = ring[(i + 1) % 4];
+        shoelace += (p.x - o.x) * (q.z - o.z) - (q.x - o.x) * (p.z - o.z);
+      }
+      probes.push({
+        c: ring.map((v) => [+((v.x - o.x) / cs).toFixed(3), +((v.z - o.z) / cs).toFixed(3)]),
+        /* 原始顶点 id 对照：判断两侧到底是「同一条边反向」还是「配对错了」 */
+        oid: [s0.oa.id, s0.ob.id, s1.oa.id, s1.ob.id],
+        og: [[s0.oa.q, s0.oa.r], [s0.ob.q, s0.ob.r], [s1.oa.q, s1.oa.r], [s1.ob.q, s1.ob.r]],
+        w0: +(dist(a0, b1) / cs).toFixed(3),
+        w1: +(dist(b0, a1) / cs).toFixed(3),
+        x: crossed ? 1 : 0,
+        capA: +(dist(ring[0], ring[3]) / cs).toFixed(3),
+        capB: +(dist(ring[1], ring[2]) / cs).toFixed(3),
+        e0: +(dist(ring[0], ring[1]) / cs).toFixed(3),
+        e1: +(dist(ring[2], ring[3]) / cs).toFixed(3),
+        rung: +(Math.min(dist(ring[1], ring[2]), dist(ring[3], ring[0])) / cs).toFixed(3),
+        shoe: +(Math.abs(shoelace) / 2 / cs / cs).toFixed(4),
+        pick: +(score(pick) / cs / cs).toFixed(4),
+      });
+    }
+    /* 第 278 轮取舍实验（`stripSub` 格，默认 0 关）：**宽缝沿缝细分**，不整块硬填。
+     * 本轮把剩下的 66 片可见针量到底（`needleProbe`）：三边 3.75/2.78/1.00 格、面积 0.36 格²，
+     * 而 `probe` 里对应的裂口是一条**1.0 × 3.7 格的歪平行四边形**（两边 1.02/1.00 格近乎平行，
+     * 两条横档 3.75/3.61 格，夹角 21°）—— 也就是说针不是「零宽退化缝」（那批只有 24 条、`slitWeld`
+     * 焊到 2 格也只减 4 片），而是**宽缝的两片斜三角形之一与另一条边几乎共线**（2.78 + 1.00 = 3.78 ≈ 3.75）。
+     * 对策：横档（rung，同源顶点两侧的连线）长度超过 `stripSub` 格时，把两条横档各按 ≈1 格细分，
+     * 沿缝拉成一条**拉链带**（zipper），每片三角都回到格级；**补丁顶点一个都不动**（角偏差不会变）。
+     * 横档细分点按「顶点对」缓存 → 相邻两条裂口共用同一批点，不会出 T 型接点。 */
+    const rungOf = (u, v) => {
+      const key = u.id < v.id ? `${u.id}:${v.id}` : `${v.id}:${u.id}`;
+      let arr = rungCache.get(key);
+      if (!arr) {
+        const cs = info.cellSize > 1e-9 ? info.cellSize : 1;
+        const n = Math.max(1, Math.round(dist(u, v) / cs));
+        arr = [];
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          arr.push(i === 0 ? u : i === n ? v
+            : { id: nextId++, x: u.x + (v.x - u.x) * t, z: u.z + (v.z - u.z) * t, q: u.q, r: u.r });
+        }
+        rungCache.set(key, arr);
+      }
+      return arr[0] === u ? arr : [...arr].reverse();
+    };
+    const rA = (stripSub > 0 && ring.length === 4) ? dist(ring[1], ring[2]) : 0;   // 横档 b0↔a1
+    const rB = (stripSub > 0 && ring.length === 4) ? dist(ring[3], ring[0]) : 0;   // 横档 a0↔b1
+    if (stripSub > 0 && Math.max(rA, rB) > stripSub * (info.cellSize || 1)) {
+      const A = rungOf(ring[1], ring[2]);   // b0 → a1
+      const B = rungOf(ring[0], ring[3]);   // a0 → b1
+      const nA = A.length - 1, nB = B.length - 1;
+      let i = 0, j = 0;
+      while (i < nA || j < nB) {
+        const ta = (i + 1) / nA, tb = (j + 1) / nB;
+        let t;
+        if (j >= nB || (i < nA && ta <= tb)) { t = [A[i], B[j], A[i + 1]]; i++; }
+        else { t = [A[i], B[j], B[j + 1]]; j++; }
+        if (triArea(t) < 1e-9) continue;
+        if (area2(t[0], t[1], t[2]) < 0) t.reverse();
+        band.push(t); tags.push(tag);
+      }
+      info.stripFills++;
+      continue;
+    }
+    /* 第 270 轮：试过「针状裂口绕形心扇成 4 片」，**实测更差**（p90 35.68 → 50.72、
+     * max 2747 → 38387，缝带 1608 → 1730 片）：薄四边形的形心就落在「腰」上，扇出来的
+     * 三角反而更细。已回滚，别再走这条。真正的病根见下面 needleSample 的读数。 */
+    for (const t of pick.t) {
+      if (triArea(t) < 1e-9) { slivers++; continue; }
+      if (area2(t[0], t[1], t[2]) < 0) t.reverse();
+      band.push(t); tags.push(tag);
+    }
+  }
+  /* ③b 非流形守卫（第 259 轮）：相邻裂口补出的三角会共用一条边，r258 实测 7 条边被
+   * 3–4 个面共用。逐条收，某条边已满 2 面就整片丢（记 bandDrop），不为「补满」留非流形。 */
+  const ecount = new Map();
+  for (const p of out) for (let i = 0; i < p.length; i++) {
+    const kk = ekey(p[i], p[(i + 1) % p.length]);
+    ecount.set(kk, (ecount.get(kk) || 0) + 1);
+  }
+  const kept = [];
+  const keptTags = [];
+  for (let ti = 0; ti < band.length; ti++) {
+    const t = band[ti];
+    const ks = [ekey(t[0], t[1]), ekey(t[1], t[2]), ekey(t[2], t[0])];
+    if (ks.some((kk) => (ecount.get(kk) || 0) >= 2)) { info.bandDrop++; continue; }
+    for (const kk of ks) ecount.set(kk, (ecount.get(kk) || 0) + 1);
+    kept.push(t); keptTags.push(tags[ti]);
+  }
+  /* ③c 缝带内部 Lawson 边翻转（第 276 轮）。
+   * 为什么换到这里：r274/r276 把两个旋钮都量到头了 —— 位移封顶 `snapCap>0` 一律把补丁内角
+   * 从 0° 打到 19–24°，`weld` 0.5→1.5 只把可见针 341→313 却让角偏差 p90 0°→10.7°。
+   * 病根是**每一条裂口各自独立填两片三角**：邻接两条裂口的填法互不相干，两条填出来的三角
+   * 共用一条边时那条边可能是个烂对角线（r274 看到的「放射状长针扇形」就是这么来的）。
+   * 缝带内部的边只要两侧都是缝带三角，就是**自由的**：翻这条边不增删顶点、不动补丁格、
+   * 不产生 T 型接点，只能改这两片三角的形状 —— 于是按 Lawson（每次翻到最小角变大）迭代。
+   * 只翻「两侧都是缝带」的内部边：碰补丁格/单侧的边一律不动（那是边界，翻了会改外轮廓）。*/
+  if (flipPasses > 0) {
+    const minAngleDeg = (t) => {
+      const A = dist(t[1], t[2]), B = dist(t[0], t[2]), C = dist(t[0], t[1]);
+      const ang = (x, y, z) => {
+        const c = (y * y + z * z - x * x) / (2 * y * z);
+        return (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI;
+      };
+      return Math.min(ang(A, B, C), ang(B, A, C), ang(C, A, B));
+    };
+    let totalFlips = 0;
+    for (let pass = 0; pass < flipPasses; pass++) {
+      /* 每次重算「边 → 面」，因为上一轮翻动会改连通关系 */
+      const faceOf = new Map();
+      for (let i = 0; i < kept.length; i++) {
+        const t = kept[i];
+        for (let e = 0; e < 3; e++) {
+          const kk = ekey(t[e], t[(e + 1) % 3]);
+          const arr = faceOf.get(kk);
+          if (arr) arr.push(i); else faceOf.set(kk, [i]);
+        }
+      }
+      let flips = 0;
+      for (const [kk, faces] of faceOf) {
+        if (faces.length !== 2) continue;
+        const i0 = faces[0], i1 = faces[1];
+        const t0 = kept[i0], t1 = kept[i1];
+        /* 找共用边两端 a,b 与两侧的对顶点 p,q */
+        let a = null, b = null;
+        for (let e = 0; e < 3; e++) {
+          if (ekey(t0[e], t0[(e + 1) % 3]) === kk) { a = t0[e]; b = t0[(e + 1) % 3]; break; }
+        }
+        if (!a) continue;
+        /* 同一轮里前面的翻转会换掉 `kept[i]` 的内容，`faceOf` 是轮初快照 → 索引可能已经
+         * 指向别的三角。必须确认两个面**都真的含这条边**，否则 p/q 会取错，翻出重叠三角
+         * （第 276 轮首版就这样把非流形边从 0 顶到 23）。 */
+        if (!t1.includes(a) || !t1.includes(b)) continue;
+        const inEdge = (v) => v === a || v === b;
+        const p = t0.find((v) => !inEdge(v));
+        const q = t1.find((v) => !inEdge(v));
+        if (!p || !q || p === q) continue;
+        /* 新对角线不能已存在（否则那条边会被 3 个面共用） */
+        if ((ecount.get(ekey(p, q)) || 0) >= 1) continue;
+        /* 两个新三角都必须正面积（凸四边形），且绕序与 t0 一致 */
+        const sign = Math.sign(area2(t0[0], t0[1], t0[2])) || 1;
+        let n1 = [b, p, q], n2 = [p, a, q];
+        if (Math.sign(area2(n1[0], n1[1], n1[2])) !== sign) n1 = [b, q, p];
+        if (Math.sign(area2(n2[0], n2[1], n2[2])) !== sign) n2 = [p, q, a];
+        const ar1 = area2(n1[0], n1[1], n1[2]) * sign, ar2 = area2(n2[0], n2[1], n2[2]) * sign;
+        if (ar1 <= 1e-12 || ar2 <= 1e-12) continue;
+        /* 第 278 轮：**翻转不许把三角拉长到跨两三条缝**。r276 的 Lawson 只按最小角判，
+         * 而零宽退化缝的原始两片三角最小角 ≈0°，翻完之后哪怕是一根「长 3 格、厚 0.3 格」的
+         * 刀片也算「变好」→ 66 片可见针里 35 片是这么来的（实测样本 3.75/2.775/1.0、面积 0.36 格²）。
+         * 片内那条绿带全是**格级**三角（最长边 ≈1 格），所以给新三角加一条最长边上限：
+         * 超过 `flipMaxEdge` 格一律不翻。默认 0 = 关（r276 行为不变）。 */
+        if (flipMaxEdge > 0) {
+          const lim = flipMaxEdge * (info.cellSize > 1e-9 ? info.cellSize : 1);
+          const longest = (t) => Math.max(dist(t[0], t[1]), dist(t[1], t[2]), dist(t[2], t[0]));
+          if (longest(n1) > lim || longest(n2) > lim) continue;
+        }
+        const before = Math.min(minAngleDeg(t0), minAngleDeg(t1));
+        const after = Math.min(minAngleDeg(n1), minAngleDeg(n2));
+        if (!(after > before + 1e-6)) continue;
+        kept[i0] = n1; kept[i1] = n2;
+        keptTags[i0] = 'flip'; keptTags[i1] = 'flip';
+        ecount.set(kk, (ecount.get(kk) || 2) - 2);
+        ecount.set(ekey(p, q), 2);
+        flips++; totalFlips++;
+      }
+      if (!flips) break;
+    }
+    info.flipsBand = totalFlips;
+  }
+  const aspects = [];
+  info.needleByTag = {};
+  /* 第 274 轮：针状度**必须按面积分开看**。实测最差的那批裂口是 4 点近共线
+   * （sin 0.0013、面积 0.0032 格²）的**零宽长缝**——两侧边同一条直线上、沿缝错开 2–3 格，
+   * 中间根本没有面积。这种缝填出来的针面积≈0，屏幕上不可见，但会把 aspect 统计顶到几百。
+   * 真正影响观感的是「有面积 + 细长」的三角，所以分开记：
+   *   visible = aspect > 8 且面积 ≥ 0.05 格²（能看到一根薄片）
+   *   slit    = aspect > 8 且面积 < 0.05 格²（隐形缝，拓扑需要但视觉为 0） */
+  info.needleVisible = 0;
+  info.needleSlit = 0;
+  /* 第 278 轮只读诊断（`needleProbe=N`，默认 0）：r276 把可见针压到 66 片后，只剩「几何楔子」一句
+   * 结论，但**楔子的形状没人量过** —— 是「一端宽一端 0 的三角形」还是「两腰近乎平行、被拉长 3 格
+   * 的薄平行四边形」，决定下一步该不该动顶点。这里把前 N 片可见针的三边（按格）与面积记下来，
+   * 只读，不改任何几何。 */
+  const needleSamples = [];
+  const cellA = (info.cellSize > 1e-9 ? info.cellSize : 1) ** 2;
+  for (let ti = 0; ti < kept.length; ti++) {
+    const t = kept[ti];
+    /* 针状度 = 最长边 ÷ 该边上的高（正三角 1.15；>8 就是一根针） */
+    const e = [dist(t[0], t[1]), dist(t[1], t[2]), dist(t[2], t[0])];
+    const lg = Math.max(...e);
+    const A2 = triArea(t) * 2;
+    const asp = A2 > 1e-12 ? lg / (A2 / lg) : 999;
+    aspects.push(asp);
+    if (asp > 8) {
+      const tg = keptTags[ti];
+      info.needleByTag[tg] = (info.needleByTag[tg] || 0) + 1;
+      if (triArea(t) >= 0.05 * cellA) info.needleVisible++;
+      else info.needleSlit++;
+      if (needleProbe && triArea(t) >= 0.05 * cellA && needleSamples.length < needleProbe) {
+        const cs = info.cellSize > 1e-9 ? info.cellSize : 1;
+        const es = e.map((x) => +(x / cs).toFixed(3)).sort((a, b) => b - a);
+        needleSamples.push({ e: es, a: +(triArea(t) / cellA).toFixed(4), asp: +asp.toFixed(2), tag: tg });
+      }
+    }
+  }
+  band.length = 0;
+  for (const t of kept) band.push(t);
+  const pct = (arr, q) => {
+    if (arr.length === 0) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1)))];
+  };
+  const cell = info.cellSize > 1e-9 ? info.cellSize : 1;
+  info.bandWidth = widths.length
+    ? { p50: +(pct(widths, 0.5) / cell).toFixed(3), p90: +(pct(widths, 0.9) / cell).toFixed(3), max: +(Math.max(...widths) / cell).toFixed(3), cells: widths.length }
+    : null;
+  info.bandAspect = aspects.length
+    ? { p50: +pct(aspects, 0.5).toFixed(2), p90: +pct(aspects, 0.9).toFixed(2), max: +Math.max(...aspects).toFixed(2) }
+    : null;
+  info.cellSize = +cell.toFixed(4);
+  info.bandCells = band.length;
+  info.slivers = slivers;
+  if (probe) info.probe = probes;
+  if (needleProbe) info.needleSamples = needleSamples;
+
+  const all = band.length ? out.concat(band) : out;
+  /* ④ 压实顶点表：只留**被引用到**的对象，id 按首次出现重编 0..n-1（数组下标 === id，
+   * 有些模块直接拿 id 当下标用，别留空洞）。 */
+  const seen = new Map();
+  const finalVerts = [];
+  for (const p of all) {
+    for (let i = 0; i < p.length; i++) {
+      const v = res(p[i]);          // 焊死的顶点在这里落到同一个对象上
+      let nv = seen.get(v);
+      if (!nv) {
+        nv = { id: finalVerts.length, x: v.x, z: v.z, q: v.q, r: v.r };
+        seen.set(v, nv);
+        finalVerts.push(nv);
+      }
+      p[i] = nv;
+    }
+  }
+  info.verts = finalVerts.length;
+  for (const p of all) if (signedArea(p) < -1e-9) info.flips++;   // 反向格（应当为 0）
+  return { polys: all, verts: finalVerts, info };
 }
 
 /** 四边格第一条边的方向，折到 0–90°（与 grid-wireframe.cellAxisDeg 同式）。 */
@@ -449,6 +1125,7 @@ function finishGrid(polys, verts, { radius, hexSize, kind, triangles }) {
     return {
       id, n, pts, cx: cx / n, cz: cz / n,
       family: pg.familyDeg,
+      patchBlock: pg.patchBlock,   // 第 259 轮：缝带切断邻接后 patchLayout 靠它认块
       edges: new Array(n).fill(null),
       edgeNeighbors: new Array(n).fill(-1),
       edgeTwins: new Array(n).fill(-1),

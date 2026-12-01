@@ -3,7 +3,9 @@
     "seed": 1337,
     "radius": 14,
     "mergeRate": 0.85,
-    "root": 0
+    "root": 0,
+    "rigid": 0,
+    "square": 0
   },
   "stats": {
     "mode": "type",
@@ -26,6 +28,10 @@
     "patchCount": 153,
     "largestPatch": 34,
     "maxSpreadDeg": 14.989061767507053,
+    "rigid": 0,
+    "rigidBlock": 0,
+    "square": 0,
+    "squareInfo": null,
     "families": [
       {
         "family": 60,
@@ -73,7 +79,7 @@
   "radialPix": {
     "total": 409600,
     "ink": 106665,
-    "orange": 1723,
+    "orange": 1720,
     "cyan": 3133,
     "bright": 21
   },
@@ -98,6 +104,10 @@
     "patchCount": 178,
     "largestPatch": 28,
     "maxSpreadDeg": 14.874629447250612,
+    "rigid": 0,
+    "rigidBlock": 0,
+    "square": 0,
+    "squareInfo": null,
     "families": [
       {
         "family": 30,
@@ -155,6 +165,10 @@
     "patchCount": 178,
     "largestPatch": 28,
     "maxSpreadDeg": 14.874629447250612,
+    "rigid": 0,
+    "rigidBlock": 0,
+    "square": 0,
+    "squareInfo": null,
     "families": [
       {
         "family": 30,

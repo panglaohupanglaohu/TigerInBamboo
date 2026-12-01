@@ -1,0 +1,174 @@
+{
+ "total": 28,
+ "bad": 3,
+ "results": [
+  {
+   "f": "adjacency-browser.cjs",
+   "code": 0,
+   "ms": 66422,
+   "tail": "    detectedBoundaryMismatch: 1 |   } | ]"
+  },
+  {
+   "f": "arch-budget-browser.cjs",
+   "code": 0,
+   "ms": 28378,
+   "tail": "    restored: true |   } | ]"
+  },
+  {
+   "f": "arch-profile-browser.cjs",
+   "code": 0,
+   "ms": 45421,
+   "tail": "    restored: true |   } | ]"
+  },
+  {
+   "f": "backlit-rim-browser.cjs",
+   "code": 0,
+   "ms": 47021,
+   "tail": "  { deg: 180, rimPixels: 1978, max: 186, align: 0.417, width: 3.2 }, |   { deg: 270, rimPixels: 3264, max: 252, align: 0.909, width: 3.2 } | ]"
+  },
+  {
+   "f": "birds-better-browser.cjs",
+   "code": 1,
+   "ms": 13605,
+   "tail": "  operator: '==', |   diff: 'simple' | }"
+  },
+  {
+   "f": "blotch-browser.cjs",
+   "code": 1,
+   "ms": 17215,
+   "tail": "    at eval (eval at evaluate (:290:30), <anonymous>:6:746) |     at async <anonymous>:316:30 |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/blotch-browser.cjs:5:22"
+  },
+  {
+   "f": "blotch-soft-browser.cjs",
+   "code": 1,
+   "ms": 14135,
+   "tail": "    at eval (eval at evaluate (:290:30), <anonymous>:77:38) |     at async <anonymous>:316:30 |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/blotch-soft-browser.cjs:21:31"
+  },
+  {
+   "f": "blotch-style-browser.cjs",
+   "code": 0,
+   "ms": 47761,
+   "tail": "    vertices: 49848 |   } | ]"
+  },
+  {
+   "f": "bounce-light-browser.cjs",
+   "code": 0,
+   "ms": 14559,
+   "tail": "PASS coloured bounce onto white walls {\"nearRed\":{\"n\":84,\"meanRB\":0.2264},\"control\":{\"n\":108,\"meanRB\":0.1891},\"nearBlue\":{\"n\":72,\"meanRB\":0.1286},\"warmJump\":0.0373,\"coolJump\":-0.0605}"
+  },
+  {
+   "f": "building-components-browser.cjs",
+   "code": 0,
+   "ms": 45748,
+   "tail": "    restored: true |   } | ]"
+  },
+  {
+   "f": "butterfly-orbit-browser.cjs",
+   "code": 0,
+   "ms": 16484,
+   "tail": "模块签名数 buildStats.modules: 27  顶点色 hash 前/后: -263859395 -1741983411  量化色数: 159  顶点: 12185 | modules 开关生效: true / true  截图字节: 538847 550896 | PASS butterfly-orbit / module-signature colors"
+  },
+  {
+   "f": "canopy-browser.cjs",
+   "code": 0,
+   "ms": 62600,
+   "tail": "  { scene: 'fusion', stats: [ [Object], [Object], [Object] ] }, |   { scene: 'badnorth', stats: [ [Object], [Object], [Object] ] } | ]"
+  },
+  {
+   "f": "facade-decoration-browser.cjs",
+   "code": 0,
+   "ms": 44747,
+   "tail": "    painted: 300 |   } | ]"
+  },
+  {
+   "f": "gore-toggle-browser.cjs",
+   "code": 0,
+   "ms": 17703,
+   "tail": "{\"armed\":{\"blood\":63,\"dead\":1,\"alive\":31,\"target\":[-1.7186732443552168,0.8680010750180199,-3.1310721843961686],\"spread\":1,\"distance\":7.4},\"on\":{\"bloodVisible\":true,\"bodies\":16,\"heads\":16,\"goreOff\":false,\"dead\":1,\"bloodCount\":63},\"off\":{\"bloodVisible\":false,\"bodies\":15,\"heads\":15,\"goreOff\":true,\"dead\":1,\"bloodCount\":63},\"droppedBodies\":1,\"errors\":[]}"
+  },
+  {
+   "f": "head-blood-browser.cjs",
+   "code": 0,
+   "ms": 14714,
+   "tail": "  } | } | PASS head blood: 头 0→144 px，身体 0→180 px（soak 由 aSoak 实例属性驱动）"
+  },
+  {
+   "f": "infinite-grid-view-browser.cjs",
+   "code": 0,
+   "ms": 2997,
+   "tail": "  ] | } | PASS infinite-grid-view"
+  },
+  {
+   "f": "lighthouse-browser.cjs",
+   "code": 0,
+   "ms": 9701,
+   "tail": "  \"png\": \"<omitted>\" | } | PASS lighthouse"
+  },
+  {
+   "f": "module-audit-browser.cjs",
+   "code": 0,
+   "ms": 1998,
+   "tail": "  observedHitShare: 0.5, |   scope: 'finite-topology-sample-not-wfc-probability' | }"
+  },
+  {
+   "f": "nav-walk-browser.cjs",
+   "code": 0,
+   "ms": 18820,
+   "tail": "  } | } | PASS nav walk graph: 388 个可走格 / 708 条边（跨台阶 183）统一黄色，切回最短路树 322 色"
+  },
+  {
+   "f": "normals-blend-browser.cjs",
+   "code": 0,
+   "ms": 45851,
+   "tail": "  \"diffBlendSmooth\": 10781 | } | PASS normals blend: 折边跃变 全硬 55628 / 0.8 54670 / 全平滑 54596；全硬 vs 全平滑差异像素 56567"
+  },
+  {
+   "f": "opening-punch-browser.cjs",
+   "code": 0,
+   "ms": 2295,
+   "tail": "PASS stencil-punched openings vs decal: interior visible through holes, wall untouched, deterministic; {\"mode\":\"interior→mask→wall→decal\",\"analyticHolePixels\":44236.8,\"measuredHolePixels\":44032,\"holePixelsError\":-0.46,\"interiorVisibleSharePunch\":1,\"interiorVisibleShareDecal\":0,\"wallDriftPixels\":0,\"repeatDriftPixels\":0,\"meanLumaPunch\":79.33,\"meanLumaDecal\":65.22,\"openings\":11,\"doors\":2,\"arches\":0,\""
+  },
+  {
+   "f": "palette-slots-browser.cjs",
+   "code": 0,
+   "ms": 19247,
+   "tail": "PASS 15 wall colour slots {\"ui\":{\"count\":15,\"unique\":15},\"presets\":[{\"name\":\"粉彩\",\"count\":15,\"unique\":15},{\"name\":\"暮色\",\"count\":15,\"unique\":15},{\"name\":\"小镇\",\"count\":15,\"unique\":15}],\"paint\":{\"slots\":15,\"colors\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]},\"swap\":{\"changed\":48864,\"preset\":\"粉彩\"}}"
+  },
+  {
+   "f": "render-modes-browser.cjs",
+   "code": 0,
+   "ms": 26347,
+   "tail": "  } | } | PASS render-modes"
+  },
+  {
+   "f": "snapshot-browser.cjs",
+   "code": 0,
+   "ms": 30582,
+   "tail": "    fringes: [ [Object], [Object] ] |   } | ]"
+  },
+  {
+   "f": "squad-hud-browser.cjs",
+   "code": 0,
+   "ms": 4544,
+   "tail": "  截图 artifacts/coverage/squad-footprint.png 36913B |   截图 artifacts/coverage/squad-footprint-12.png 37304B | PASS squad-hud-browser：16 项断言全过"
+  },
+  {
+   "f": "visibility-browser.cjs",
+   "code": 0,
+   "ms": 53473,
+   "tail": "  { scene: 'terrain', ok: true, rays: 96, current: true }, |   { scene: 'fusion', ok: true, rays: 96, current: true } | ]"
+  },
+  {
+   "f": "voxel-shadow-browser.cjs",
+   "code": 0,
+   "ms": 15733,
+   "tail": "{\"stats\":{\"verts\":36555,\"ms\":97},\"lit\":34124,\"shadowed\":2431,\"back\":16953,\"changed\":12248,\"darker\":12248,\"maxDrop\":118,\"worldUnchanged\":true} | PASS per-vertex voxel shadows { verts: 36555, ms: 97 } darker 12248"
+  },
+  {
+   "f": "wfc-repair-browser.cjs",
+   "code": 0,
+   "ms": 49950,
+   "tail": "    exteriorUnchanged: true |   } | ]"
+  }
+ ]
+}

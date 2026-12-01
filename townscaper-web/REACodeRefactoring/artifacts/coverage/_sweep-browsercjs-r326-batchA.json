@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    null,
+    null
+  ],
+  "total": 12,
+  "bad": 0,
+  "results": [
+    {
+      "f": "confirm-popup-browser.cjs",
+      "code": 0,
+      "ms": 17228,
+      "tail": "  PASS Select 改选别队 — {\"sel\":1,\"s2id\":1,\"pending\":false} |   PASS 无页面错误 —  | PASS confirm-popup-browser 17 项"
+    },
+    {
+      "f": "contour-browser.cjs",
+      "code": 0,
+      "ms": 57081,
+      "tail": "  { scene: 'terrain', updated: true, hidden: true, segments: 131 }, |   { scene: 'fusion', updated: true, hidden: true, segments: 137 } | ]"
+    },
+    {
+      "f": "contour-select-browser.cjs",
+      "code": 0,
+      "ms": 49706,
+      "tail": "  \"ratio\": 2.45 |  } | }"
+    },
+    {
+      "f": "contrast-shading-browser.cjs",
+      "code": 0,
+      "ms": 16508,
+      "tail": "mapShape {\"pairs\":39568,\"jumps\":1163,\"jumpFrac\":0.0294} | screen   {\"px\":307200,\"changed\":26805,\"changeFrac\":0.0873,\"ink\":3941,\"noise\":0,\"restored\":0} shaderWired true uniformAfterOff 0 | PASS contrast-shading browser acceptance {\"tris\":10064,\"minDE\":14.13,\"ink\":3941,\"changeFrac\":0.0873}"
+    },
+    {
+      "f": "corner-footprint-browser.cjs",
+      "code": 0,
+      "ms": 784,
+      "tail": "PASS corner footprint Canvas/UI 213926"
+    },
+    {
+      "f": "courtyards-browser.cjs",
+      "code": 0,
+      "ms": 53000,
+      "tail": "  { grid: 'mixed', states: [ [Object], [Object], [Object], [Object] ] }, |   { grid: 'quad', states: [ [Object], [Object], [Object], [Object] ] } | ]"
+    },
+    {
+      "f": "damage-kick-browser.cjs",
+      "code": 0,
+      "ms": 16120,
+      "tail": "} |  | ALL PASS 9/9"
+    },
+    {
+      "f": "damage-numbers-browser.cjs",
+      "code": 0,
+      "ms": 29304,
+      "tail": "  } |  ] | }"
+    },
+    {
+      "f": "deco-panels-browser.cjs",
+      "code": 0,
+      "ms": 46869,
+      "tail": "deco-panels-browser PASS · 对称差分 0.0 · 8 向唯一 8 · 三套设置 59093/55553/49130 · 宽度 77/230/461 · 同一张 48px 贴图 · 面板 1/3/6 格宽 → 重复 1/3/6 次"
+    },
+    {
+      "f": "deformation-browser.cjs",
+      "code": 0,
+      "ms": 50328,
+      "tail": "    blend: 0.25 |   } | ]"
+    },
+    {
+      "f": "depression-fill-browser.cjs",
+      "code": 0,
+      "ms": 46910,
+      "tail": "    idempotent: true |   } | ]"
+    },
+    {
+      "f": "grid-shared-edge-browser.cjs",
+      "code": 0,
+      "ms": 12762,
+      "tail": "  } |  ] | }"
+    }
+  ]
+}

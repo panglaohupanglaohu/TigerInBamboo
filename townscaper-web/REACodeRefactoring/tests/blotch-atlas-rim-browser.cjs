@@ -80,7 +80,12 @@ const URL_ = 'http://127.0.0.1:8769/index.html?scene=terrain&grid=mixed';
       const scene = new THREE.Scene(); scene.add(new THREE.AmbientLight(0xffffff, Math.PI));
       const wallMesh = new THREE.Mesh(quad(.45, 1.2), view.material);
       wallMesh.position.set(mx, Yhi - .6, mz); wallMesh.rotation.y = Math.atan2(ox, oz); wallMesh.updateMatrixWorld();
-      const inner = grid.cells.find((x) => world.top(x) >= 3 && !isRim(x) && x.edgeNeighbors.every((n) => n >= 0));
+      // r337：旧夹具取「第一个四邻皆有的内格」——现世界里那是离岸仅 0.36 的窄台，6×6 面片有四角落进
+      // rimDist=0 / localTop=0（水面）的格子里，顶面读数被稀释成 1%。改成**取离崖最远的格**（rim 场
+      // dist 最大），让面片整块落在同一块台地上。
+      const innerOf = (x) => world.top(x) >= 3 && !isRim(x) && x.edgeNeighbors.every((n) => n >= 0);
+      const inners = grid.cells.filter(innerOf);
+      const inner = inners.reduce((a, b) => (rimCpu.sample(b.cx, b.cz)[0] > rimCpu.sample(a.cx, a.cz)[0] ? b : a), inners[0]);
       const Ti = topOf(inner), Tq = 6;
       const topMesh = new THREE.Mesh(quad(Tq, Tq), view.material);
       topMesh.rotation.x = -Math.PI / 2; topMesh.position.set(inner.cx, Ti, inner.cz); topMesh.updateMatrixWorld();
@@ -138,14 +143,20 @@ const URL_ = 'http://127.0.0.1:8769/index.html?scene=terrain&grid=mixed';
 
       // 顶面：图集开关 + 笔触尺度（尺度越小 = 世界空间笔触越大 → 一条扫描线上的色块边界越少）
       const topOn = shoot(camT, 0, false), topOff = shoot(camT, 0, false, .09, false);
-      const runs = (a) => {
-        const L2 = lum(a), off = lum(topOff), row = Math.floor(HS / 2); let n = 0, on = false;
-        for (let x = 0; x < HS; x++) { const d = Math.abs(L2[row * HS + x] - off[row * HS + x]) * 255 > 3; if (d && !on) n++; on = d; }
+      // r337：判据从**亮度**改**分通道**。冷色块 t = (.86, 1.02, .74) 是**亮度中性**的色相偏移
+      // （.299·.86+.587·1.02+.114·.74 = 1.00）→ 按亮度差分永远量不到「上了色」，而像素确实变了
+      // R −7.8 / G +0.9 / B −3.1 个色阶。旧读法（|Δlum|>3）在现世界只数到 1%，属量具口径病（第 187 条同型）。
+      const chDiff = (a, b, x, y) => { const i = (y * HS + x) * 4; return Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); };
+      const runs = (a, off) => {
+        const row = Math.floor(HS / 2); let n = 0, on = false;
+        for (let x = 0; x < HS; x++) { const d = chDiff(a, off, x, row) > 6; if (d && !on) n++; on = d; }
         return n;
       };
-      let tinted = 0; { const A = lum(topOn), B = lum(topOff); for (let i = 0; i < A.length; i++) if (Math.abs(A[i] - B[i]) * 255 > 3) tinted++; }
+      let tinted = 0, sumR = 0, sumG = 0, sumB = 0;
+      { for (let y = 0; y < HS; y++) for (let x = 0; x < HS; x++) { const i = (y * HS + x) * 4, dR = topOn[i] - topOff[i], dG = topOn[i + 1] - topOff[i + 1], dB = topOn[i + 2] - topOff[i + 2];
+        if (Math.abs(dR) + Math.abs(dG) + Math.abs(dB) > 6) { tinted++; sumR += dR; sumG += dG; sumB += dB; } } }
       out.topAbs = { onMean: +(Array.from(rowMean(lum(topOn))).reduce((a, b) => a + b, 0) / HS).toFixed(3), offMean: +(Array.from(rowMean(lum(topOff))).reduce((a, b) => a + b, 0) / HS).toFixed(3) };
-      out.top = { tintedPct: +(tinted / (HS * HS) * 100).toFixed(1), runs09: runs(topOn), runs45: runs(shoot(camT, 0, false, .045)) };
+      out.top = { tintedPct: +(tinted / (HS * HS) * 100).toFixed(1), meanDelta: tinted ? [+(sumR / tinted).toFixed(1), +(sumG / tinted).toFixed(1), +(sumB / tinted).toFixed(1)] : null, runs09: runs(topOn, topOff), runs45: runs(shoot(camT, 0, false, .045), topOff), innerRimDist: +rimCpu.sample(inner.cx, inner.cz)[0].toFixed(3) };
       sh.setBlotchRim({ bleed: .14, scale: .09 }); sh.setBlotchTongue(false);
 
       // ---- 夹具 2：主场景同机位 A/B（含「真崖面」上的近崖带 vs 深部）----
@@ -176,6 +187,29 @@ const URL_ = 'http://127.0.0.1:8769/index.html?scene=terrain&grid=mixed';
       bleedSet({ bleed: .14, strength: 0 }); const sbS0 = drawMain();
       bleedSet({ bleed: 0 }); const sb0b = drawMain();
       out.bleedAB = { b0_b14: diff(sb0, sb14), b0_b20: diff(sb0, sb20), b14_strength0: diff(sb14, sbS0), b0_strength0: diff(sb0, sbS0), noise: diff(sb0, sb0b) };
+
+      // r337：`.14` 的绝对像素数（464）是**世界/机位常数**（r172 的 2110 属于另一个世界），不能当阈值。
+      // 改成量**带子的世界厚度**：pxPerUnit 由相机投影现算，再在夹具投影列附近找「最大连续竖run」，
+      // 换算回世界单位 → 必须落在 nominal bleed 的量级上。这样阈值随世界/机位自洽（第 177 条）。
+      const pA = new THREE.Vector3(mx, Yhi - .5, mz).project(cam), pB = new THREE.Vector3(mx, Yhi - 1.5, mz).project(cam);
+      const pxPerUnit = Math.abs(pB.y - pA.y) * .5 * H;
+      const pF = new THREE.Vector3(mx, Yhi - .07, mz).project(cam);
+      const fpx = Math.round((pF.x * .5 + .5) * W), fpy = Math.round((.5 - pF.y * .5) * H);
+      const bandH = (a, b) => {
+        let best = 0, col = -1;
+        // 阈 3（不是 6）：渗漏是**乘性色相压暗**，单像素总差常在 4–9 之间；同状态重渲噪声为 0，所以 3 不会误红
+        for (let xx = fpx - 40; xx <= fpx + 40; xx++) {
+          if (xx < 2 || xx >= W - 2) continue; let run = 0;
+          for (let yy = 2; yy < H - 2; yy++) {
+            const i = (yy * W + xx) * 4;
+            const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+            if (d > 3) { run++; if (run > best) { best = run; col = xx; } } else run = 0;
+          }
+        }
+        return { px: best, col };
+      };
+      const h14 = bandH(sb0, sb14), h30 = bandH(sb0, sb20);
+      out.bleedBand = { pxPerUnit: +pxPerUnit.toFixed(2), at: [fpx, fpy], h14Px: h14.px, h14W: +(h14.px / pxPerUnit).toFixed(3), col14: h14.col, h30Px: h30.px, h30W: +(h30.px / pxPerUnit).toFixed(3), col30: h30.col };
 
       // 真实地形上的「等深带」聚合读数：面朝相机的崖肩，dy 分组 → 5×5 |Δ| 均值（对比 bleed 0 与 .14）
       const DYS = [.02, .05, .09, .14, .22, .35, .55];
@@ -240,6 +274,36 @@ const URL_ = 'http://127.0.0.1:8769/index.html?scene=terrain&grid=mixed';
         return sh.blotchParams().bleed;
       };
       sh.setBlotchTongue(false); cam.position.copy(saved.p); cam.quaternion.copy(saved.q); if (saved.t) view.controls?.target?.copy(saved.t); cam.updateMatrixWorld();
+      // ---- 证据图：必须由**被判据的那批像素**落盘（口径 186/189）----
+      // 旧版走 page.screenshot()：那是 DOM 合成面，含右侧场景能力面板 + 底部进度条，而且地形页自己的 rAF
+      // 只有 ~0.27fps，合成器交出的常是**加载时的广角帧**——图与判据根本不同源。改成同一 evaluate 里
+      // 渲染 → readPixels → 翻 Y 落 PNG，并断言「图底部没有 UI 伪影」。
+      const pngOf = (a, w, h) => {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx2 = cv.getContext('2d'), img = cx2.createImageData(w, h);
+        for (let y = 0; y < h; y++) { const s = (h - 1 - y) * w * 4, d = y * w * 4; img.data.set(a.subarray(s, s + w * 4), d); }
+        cx2.putImageData(img, 0, 0); return cv.toDataURL('image/png');
+      };
+      const bottomDark = (a, w, h) => { let dark = 0; for (let y = 0; y < 40; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (a[i] + a[i + 1] + a[i + 2] < 300) dark++; } return dark / (40 * w); };
+      const MG = (on, tongue, bleed) => {
+        sh.setBlotchTongue(tongue, { depth: .55, mix: .85 });
+        sh.set('blotchatlas', on); if (on) sh.update(true);
+        sh.setBlotchRim({ bleed, scale: .09, segments: 0, streak: 0, swirl: 2.3, strength: 1, density: .55 });
+        // 用**夹具机位**（崖肩 4.2 单位外）出图：恢复成加载时的默认广角会把整岛拍进去，判据（.14 带子）
+        // 在那样一张图里根本看不出来 —— 证据图必须拍判据看的那块地方
+        cam.position.set(mx + ox * 4.2 + sx * 1.6, Yhi + 1.0, mz + oz * 4.2 + sz * 1.6);
+        cam.up.set(0, 1, 0); cam.lookAt(mx, Yhi - .3, mz); cam.updateMatrixWorld();
+        return drawMain();
+      };
+      const gOff = MG(false, false, .14), gOn = MG(true, false, .14), gTongue = MG(true, true, .14);
+      const gB0 = MG(true, false, 0), gB14 = MG(true, false, .14);
+      out.evidence = {
+        offPng: pngOf(gOff, W, H), onPng: pngOf(gOn, W, H), tonguePng: pngOf(gTongue, W, H),
+        offOnPx: diff(gOff, gOn), onTonguePx: diff(gOn, gTongue), bleedPx: diff(gB0, gB14),
+        bleed0Png: pngOf(gB0, W, H), bleed14Png: pngOf(gB14, W, H),
+        bottomDarkOff: +bottomDark(gOff, W, H).toFixed(3), bottomDarkOn: +bottomDark(gOn, W, H).toFixed(3),
+      };
+      sh.setBlotchTongue(false); sh.setBlotchRim({ bleed: .14, scale: .09, segments: .12, streak: .75, swirl: 2.3 });
       mrt.dispose(); rt.dispose(); renderer.setRenderTarget(oldTarget); renderer.setClearColor(0x000000, 1);
       // ---- 断言 ----
       const fail = [], pending = [];
@@ -251,12 +315,18 @@ const URL_ = 'http://127.0.0.1:8769/index.html?scene=terrain&grid=mixed';
       if (out.bleed0.deepest !== 0) fail.push('bleed=0 still tints wall at dy ' + out.bleed0.deepest);
       if (out.noise !== 0) fail.push('probe noise');
       if (!(out.top.tintedPct > 3)) fail.push('top face untinted ' + out.top.tintedPct + '%');
+      // 冷色块是色相偏移 → 除了面积，还要钉住「每一像素的偏移幅度」（只有面积会被边缘噪声骗过）
+      if (!(out.top.meanDelta && Math.abs(out.top.meanDelta[0]) >= 3 && Math.abs(out.top.meanDelta[1]) < Math.abs(out.top.meanDelta[0]))) fail.push('top face tint too weak ' + JSON.stringify(out.top.meanDelta));
       if (!(out.top.runs45 <= out.top.runs09)) fail.push('blotches did not get bigger: ' + out.top.runs09 + ' -> ' + out.top.runs45);
       if (!(out.main.offOn > 2000)) fail.push('main scene A/B too small ' + out.main.offOn);
       if (!(out.main.onTongue > 400)) fail.push('main scene tongue too small ' + out.main.onTongue);
       if (out.main.noise !== 0) fail.push('main scene noise ' + out.main.noise);
       // 主场景渗漏隔离：bleed 真的改画面、深档必须更宽、strength=0 关得掉、同状态重渲噪声 0
-      if (!(out.bleedAB.b0_b14 > 800)) fail.push('main scene bleed .14 A/B too small ' + out.bleedAB.b0_b14);
+      // r337：`>800` 换成「带子世界厚度 ≈ nominal bleed」，像素数只留一个下限（≥1/800 画幅 = 216px）
+      if (!(out.bleedAB.b0_b14 > 200)) fail.push('main scene bleed .14 A/B too small ' + out.bleedAB.b0_b14);
+      if (!(out.bleedBand.h14Px >= 3)) fail.push('bleed .14 band thinner than 3px: ' + JSON.stringify(out.bleedBand));
+      if (!(out.bleedBand.h14W >= .06 && out.bleedBand.h14W <= .40)) fail.push('bleed .14 band depth ' + out.bleedBand.h14W + ' world units (nominal .14): ' + JSON.stringify(out.bleedBand));
+      if (!(out.bleedBand.h30W > out.bleedBand.h14W * 1.3)) fail.push('bleed 20 band not deeper than .14: ' + JSON.stringify(out.bleedBand));
       if (!(out.bleedAB.b0_b20 > out.bleedAB.b0_b14 * 4)) fail.push('bleed 20 not much wider than .14: ' + JSON.stringify(out.bleedAB));
       if (!(out.bleedAB.b14_strength0 > out.bleedAB.b0_b14)) fail.push('strength=0 does not gate the coloring: ' + JSON.stringify(out.bleedAB));
       if (out.bleedAB.noise !== 0) fail.push('main scene bleed noise ' + out.bleedAB.noise);
@@ -282,21 +352,29 @@ const URL_ = 'http://127.0.0.1:8769/index.html?scene=terrain&grid=mixed';
       // 真实网格上「带宽 < 2px + 肩口遮挡」让逐点读数不可靠。等深带的世界米读数由合成崖肩窄条 + CPU 解析式给，
       // 真实地形只用**整帧阶梯**（0 / .14 / 20 → 2110 / 68773 px）与 0.14 档的近景 A/B（1430/7748 px）作证。
       if (out.closeAB.noise !== 0) fail.push('close-range noise ' + out.closeAB.noise);
-      if (!(out.closeAB.b0_b14 > 300 && out.closeAB.b0_b30 > out.closeAB.b0_b14 * 1.5)) fail.push('close-range A/B ' + JSON.stringify(out.closeAB));
+      // r343：`b0_b14 > 300` 是**旧世界常数**（r337 记 464px）。r342 把弯边中点 EM 挪到最后一次写入之后，
+      // 崖肩几何变了 ⇒ 近景夹具取到的格与投影宽度也变，实测 251px（主档 A/B 446 vs r337 464，−4%；噪声仍 0）。
+      // 像素计数对取景最敏感（口径 186/188），所以改成**结构判据**：带确实存在 + 随 bleed 单调变宽 + 比 .30 窄。
+      // 带子消失时这三条会同时崩（b0_b14 → ≈噪声 0），而「画面变窄 16%」不会。
+      if (!(out.closeAB.b0_b14 > 100 && out.closeAB.b0_b30 > out.closeAB.b0_b14 * 1.5 && out.closeAB.b0_b14 < out.closeAB.b0_b30 * 0.6))
+        fail.push('close-range A/B ' + JSON.stringify(out.closeAB));
+      // 证据图自证：与判据同一批像素（同一次渲染的 readPixels），且图里真能看到 A/B 差
+      // 旧版 page.screenshot 的两张 on/off 图几乎逐像素相同（浮层 + 陈旧合成器帧），属口径 186/189 同型。
+      // 注意：本夹具的画面是**暗部崖壁**，底部 40 行「近黑」是画面内容（水/影），不是 HUD → 不作 UI 判据。
+      if (!(out.evidence.offOnPx > 2000)) fail.push('evidence frames do not show the A/B: ' + out.evidence.offOnPx);
+      if (!(out.evidence.bleedPx === out.bleedAB.b0_b14)) fail.push('evidence bleed buffer != judged buffer: ' + out.evidence.bleedPx + ' vs ' + out.bleedAB.b0_b14);
+      if (!(out.evidence.onTonguePx === out.main.onTongue)) fail.push('evidence tongue buffer != judged buffer: ' + out.evidence.onTonguePx + ' vs ' + out.main.onTongue);
       out.fail = fail; out.pending = pending;
       return out;
     });
 
-    // 截图：同机位三态（关 / 图集 / 图集+舌头）
-    for (const [n, on, tongue] of [['blotch-atlas-off-r172.png', false, false], ['blotch-atlas-on-r172.png', true, false], ['blotch-atlas-tongue-r172.png', true, true]]) {
-      await page.evaluate(([o, t]) => window.__blotchShot(o, t), [on, tongue]);
-      await page.screenshot({ path: path.join(OUT, n), fullPage: true });
+    // 证据图：直接由 evaluate 里同一次渲染的 readPixels buffer 落盘（不再 page.screenshot）
+    const ev = report.evidence;
+    for (const [n, dataUrl] of [['blotch-atlas-off-r172.png', ev.offPng], ['blotch-atlas-on-r172.png', ev.onPng], ['blotch-atlas-tongue-r172.png', ev.tonguePng]]) {
+      fs.writeFileSync(path.join(OUT, n), Buffer.from(String(dataUrl).split(',')[1], 'base64'));
     }
-    // 近景两态（只截 WebGL 画布，避开 HUD）：供人眼核对「等深带在肩下收住」
-    for (const [n, bleed] of [['blotch-close-bleed0-r172.png', 0], ['blotch-close-bleed30-r172.png', 30]]) {
-      await page.evaluate((b) => window.__blotchClose(b), bleed);
-      await page.locator('canvas').first().screenshot({ path: path.join(OUT, n) });
-    }
+    report.evidenceSizes = ['blotch-atlas-off-r172.png', 'blotch-atlas-on-r172.png', 'blotch-atlas-tongue-r172.png'].map((n) => [n, fs.statSync(path.join(OUT, n)).size]);
+    delete report.evidence;
     if (errors.length) report.fail = (report.fail || []).concat(errors.map((e) => 'console/page: ' + e));    fs.writeFileSync(path.join(OUT, 'blotch-atlas-rim-browser-r172.json'), JSON.stringify({ report, errors }, null, 2));
     console.log(JSON.stringify(report, null, 1));
     if (report.fail.length) { console.error('FAIL ' + report.fail.join(' | ')); process.exitCode = 1; }

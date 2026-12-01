@@ -41,24 +41,40 @@
 | 5 | [048] | 植被/灌木/天气 | `816748103193817088`(done), `1181464374839521280`(done), `1243228419162341379`(done), `1769691526924292506`(done) | 续项 | **✔ 已收口（第 138 轮 · 4/4 片全 done）** | ✔ 已核实 | 110 轮 8167 导航面接真实 Battle；112 轮 1243 云影四类接收端（植被差分 0 查明为夹具口径错）；113 轮 1181 **→ done**：跨格整墙/真洞口核实为 r55 已实现（facadeRuns 163 条全多跨、跨边界违例 51→0；archCutout+wallStrip 真不画拱形墙条并补洞壁），补 `archCuts` 面积账（误差 1.98e-5）+ 新测 `tests/facade-arch-cutout-browser.cjs` + `building-components.html` 两个开关；**138 轮 `1769` → done**：完整球面 WFC/BFS 核实为过期账（`river-collapse-c09.js` r56 C09-B 就实现了「河道 DFS 坍缩 → 其余 BFS 缓坡」，球面/平面两条路都在跑），真缺的是运行验收 + 河面画在河床顶面被自己的沟壁挡成干沟 → 河面改画在岸高 + 新测 `tests/planet-rivers-c09-browser.cjs`（DFS 定律 409/409、单宽 782 对 0 并排、BFS 1298 格 0 违例、陡边 3.22%、?river A/B 多 94278 蓝像素）；组内 4/4 片全 done | 2.67 |
 | 6 | [045] | 其他 | `1209519206233968641`(na), `1210969316071477248`(na), `1239901715266244609`(na), `1257213678056857600`(done) | 续项 | **✔ 已收口（第 103 轮）** | ✔ | 钢架三缺口（长斜杆/内倾/分段接头）实为 r56 `steel-r56.js` 已实现 → 补浏览器逐腿断言 + 截图，片转 done | 2.0 |
 | 7 | [047] | 体素/光照/材质 | `1174406613031170049`(na), `1189109278361165825`(ref), `1195463004919357443`(na), `1205422438437273601`(done) | 续项 | **✔ 已收口（第 132 轮 · 组内唯一 partial → done）** | ✔ 已核实 | r104 补的跨两层高拱龛页面入口 + GPU 断言（下层 1.0000/上层 0.9999/拱肩 2838px 泄漏 0）保留；r132 收掉最后一层：旧 note 的「墙体厚度与洞口侧壁、近景无洞深」核实为**过期账**（`punchGeometry` 的凹洞盒=后墙+两侧壁+窗台+窗楣、depth 0.06 就是洞深），真缺口是「接 buildings.js 主管线」的**默认不接**（`app.js` 原来 `if (params.get('punch'))`，全岛门窗默认是深色贴片）→ 改主场景默认开 + `?punch=0` 关档；新测 `tests/opening-punch-main-browser.cjs`：240 洞=236窗+4门 对齐 openingLog、整岛 A/B 6402px、其中 **83.5% 落在洞口投影矩形并集内**、噪声 0、近景窗内深色 2244→0px、斜看侧壁 1423→1975 单调、暗缝质心横移 31.2px（关档 1.1px） | 2.0 |
-| 8 | [000] | 植被/灌木/天气 | `1707497006640365880`(done), `1707490932017279035`(done) | 缺口 | **✔ 已收口（第 105 轮）** | ✔ | 建同机位标定（`tests/shrub-band-scale-browser.cjs`，apothem 对齐 130px）：本仓 P90/apothem 0.154 vs 原片 0.138 → **常数不改**（r101 的「P90 60%」是机位假象）；`splitCells` 查出是过期名词 | 1.33 |
+| 8 | [000] | 植被/灌木/天气 | `1707497006640365880`(done), `1707490932017279035`(done) | 缺口 | **✔ 已收口（第 105 轮；r333 标定读数重定）** | ✔ | 建同机位标定（`tests/shrub-band-scale-browser.cjs`，apothem 对齐 130px）：本仓 P90/apothem 0.154 vs 原片 0.138 → **常数不改**（r101 的「P90 60%」是机位假象）；`splitCells` 查出是过期名词。**r333 复核**：0.154 是**组合落地前瞬时态**（code default `w=.50`）的读数；交付默认档（`w=.12`/`#b7a16a`）带体 R **0.0770** vs 片内 **0.1385**（同「带体」语义，`tools/shrub-band-thickness-r333.py`），两点拟合 `R≈0.0462+0.257·w` ⇒ 打平需 `w≈0.36`，属美术标定待拍板（进 `next`）；测试 3→6 断言（含「0 像素不许 PASS」） | 1.33 |
 | 9 | [007] | 网格/拓扑/生成 | `902069261304287232`(done), `901842167508992000`(done) | 缺口 | **✔ 已收口（第 115 轮 · 2/2 片）** | ✔ 已核实 | 两条都是「已实现缺验收」：三项数据继承（距离/方向/兵种，386 节点 nearest 386/386）+ 流场调试可视化（395 格格网/3160 边/按兵种 3 色）；`continuousFlow` 已进主战斗默认，30/60/120Hz 三档成套跑过（新测 tests/flow-battle-rates-browser.cjs）。LOD 维持不适用。 | 1.33 |
-| 10 | [041] | 网格/拓扑/生成 | `1459169210752507904`(partial), `1466059785703460870`(na), `1489193847422865410`(na), `1490068909042642944`(done) | 续项 | **✔ 已收口（第 125 轮 · 可收的 2/2 片，1459 定案 C）** | ✔ 已核实 | 1459 三条「缺口」r116 核实为**误读**（无格心彩色小块=补丁缝+三角带小三角边/X 对角线；无透视；无 world 实景），补丁着色层已实现并出运行验收（`?mode=patch` + `patchLayout`，新测 `tests/grid-patch-families-browser.cjs`）；1490 r125 **→ done**：「颜色=根分支还是连通分量不可证」改用**同一口径量两边**破题 —— 终帧蓝带命中 36/36 个 10° 扇区、半径分桶 27.6% vs 角度 18.6%（颜色跟半径不跟角度），新测 `tests/graph-bands-c08-browser.cjs`；1459 的 **补丁级刚性**（153 块 vs 原片约 8 块、抖动 14.99° vs 0°）要动生成器且族向 relax 已试错反升 45°，仍在排（r229–r244 一直收：补丁内已成精确正方，剩「独立过渡顶点表」，见 `三·244`） | 1.33 |
+| 10 | [041] | 网格/拓扑/生成 | `1459169210752507904`(partial), `1466059785703460870`(na), `1489193847422865410`(na), `1490068909042642944`(done) | 续项 | **✔ 已收口（第 125 轮 · 可收的 2/2 片，1459 定案 C）** | ✔ 已核实 | 1459 三条「缺口」r116 核实为**误读**（无格心彩色小块=补丁缝+三角带小三角边/X 对角线；无透视；无 world 实景），补丁着色层已实现并出运行验收（`?mode=patch` + `patchLayout`，新测 `tests/grid-patch-families-browser.cjs`）；1490 r125 **→ done**：「颜色=根分支还是连通分量不可证」改用**同一口径量两边**破题 —— 终帧蓝带命中 36/36 个 10° 扇区、半径分桶 27.6% vs 角度 18.6%（颜色跟半径不跟角度），新测 `tests/graph-bands-c08-browser.cjs`；1459 的 **补丁级刚性**（153 块 vs 原片约 8 块、抖动 14.99° vs 0°）要动生成器且族向 relax 已试错反升 45°，仍在排（r229–r244 一直收：补丁内已成精确正方，剩「独立过渡顶点表」，见 `三·244`）；**r268 把「带宽」结清**：默认口径（mergeRate .55）`edge=0.5` 时带宽 1.198→0.788 格、缝带三角 −33%、翻面 0；大补丁口径（.95）2.598 与「正方」互斥（收窄要 54 格翻面）→ 定案不再排期，**只剩针状度 p90 36 → 缝链 strip 化 + 修边**；**r270 把病根定量**：针状三角全部来自四边裂口，且那些四边是「长 1 格 / 厚 0.07 格」的**扭结平行四边形**（端帽 1.556 格 vs 缝长 0.994 格），不插点必出细三角；焊接改按距离聚类后穿缝 123→99、带 1608→1558、p90 35.68→34.47，仍 partial（详见 `三·270`） | 1.33 |
 | 11 | [044] | 网格/拓扑/生成 | `1258005604066627586`(ref), `1275089608758484992`(done), `1277554535297236994`(ref), `1302686201401442309`(done) | 续项 | **✔ 已收口（第 117 轮 · 2/2 partial 片）** | ✔ 已核实 | 1275 教堂高拱龛 → done（note 四条「仍缺」核实全在，本轮补后墙形制 + `tests/church-niche-browser.cjs`）；1302 无限网格 → done（`relaxPolygons` 加 areaPull 面积拉回，收缩格 27→0、最小 0.450→0.640、拉伸 1.83→1.52，新测 `tests/infinite-area-pull.mjs`）；组内已无 partial | 1.33 |
 | 12 | [046] | 烟火/战斗表现 | `1022855252574437376`(na), `1092709665199345664`(done), `1151152046055272449`(na), `1163836000688365571`(done) | 续项 | **✔ 已收口（第 124 轮 · 2/2 partial 片）** | ✔ 已核实 | 1092「k-pow」r119 → done（explodeAt 编排全在）；1163「marching cubes」r124 → done：`where` 说「缺 3D 等值面模块」是**过期账**，`src/core/marching-cubes.js`（r56 C06，文件头署本片 ID）用「每格×每层当棱柱、按面走一圈（进/出）」替代 256 情形查表 + 交点按顶点 id+层焊接，只缺浏览器验收 → 新测 `tests/marching-cubes-browser.cjs`（3716 三角/1832 顶点 verts÷tris 0.493、闭合边界边 0、体积 +47.885、交点 1106 全在格边 604+502 偏离 0、V−E+F=−26 → genus 14 拱洞、底面 13 个层高、生长六档单调 104→3716、像素 A/B 0→152226 噪声 0、slab 斜面 0 板厚 0.45）；页面补 `mesh()` 探针与表面三角边线层、模块补 `vertexKinds/fanCenters`（零行为变化）。组内已无 partial | 1.33 |
 | 13 | [050] | 网格/拓扑/生成 | `1447496205282549761`(done), `1447494168448753667`(done) | 续项 | **✔ 已收口（第 126 轮 · 2/2 片）** | ✔ 已核实 | 14474941「对角四分 + 混合 tile WFC」→ done：联合约束（`jointSubtileCatalog`/`layeredJointCatalog`）与三层 3D tile 都在，页面 `joint3d.html` 早已有，本轮补运行验收 `tests/joint3d-layered-browser.cjs`（69 父格 / 150 子格 = 69+3×27、3 层、conflicts 0、同父格不一致 0、两层塔 5；反向对照 `?joint=0` 不一致 81）；`14474962` r126 **→ done**：原文只讲「底图就是一张不规则三角网」，note 挂的「预制 tile」在本片不存在（0349+ 全岛只有地形与植被）→ `grids.html` 补 `?kind=` / `?wire=1` / `?tri2=1`（四边格沿一条对角线切两片）+ `gridLab.kindsReport`，`terrain-r55.html` 补 `grid=tri|hex`（原来只透传 quad/mixed）；新测 `tests/tri-base-graph-browser.cjs` 19/19（mixed 三角化 331→486 三角、对角线 155==四边 155、面积 CV 0.4165、Euler 1；`?grid=tri` 陆地 576/10 层/河道 27；r55 三角底图软坡面 36.4 vs 墙面 211.8、河道 52 格 7 口、湖 6 个 51 格、陡边 118→91） | 1.33 |
 | 14 | [052] | 体素/光照/材质 | `1338829205157646336`(done), `1338825080844021760`(done) | 续项 | **✔ 已收口（第 118 轮 · 2/2 片）** | ✔ 已核实 | 两条共用一条缺口清单：投影往返 / 动态重三角化 / 完整视觉**早已实现并有测试**（`liftToSphere.roundTrip` 1.06e-15、`relaxRetriangulate` 改边 18→4→1→2→0、`planet.html?stages=1` 四阶段真快照）；真缺的只有**极点鲁棒性** → 新增 `poleGuard`（极点选点 + 真旋转 det=+1 + 重合点合并），旧路径极点重合 RangeError、次北点 1e-4 rad 时 r=2.00e4 → 6.53（3.06e3×）；新测 `tests/sphere-pole-guard.mjs` + `tests/sphere-insert-guard-browser.cjs` | 1.33 |
 | 15 | [053] | 网格/拓扑/生成 | `1677242779162877952`(done), `1458921394855718917`(done) | 续项 | **✔ 已收口（第 120 轮 · 2/2 片）** | ✔ 已核实 | 两条 note 里的「局部编辑接口 / 显式半边环·扇及编辑接口待补」**全是过期项**：`trigraph-edit-c08.js`（addTracked 边差分 / removeVertex 星形环耳切+Lawson / moveVertex 回滚）与 `halfedge.js`（next/prev/twin + boundaryLoops + vertexFan + splitQuads）都在，缺的是页面运行验收 → 补 `halfedge-c08.html`「切四边形」入口 + `tests/trigraph-c08-browser.cjs` / `tests/halfedge-c08-browser.cjs`，两条并 done | 1.33 |
 | 16 | [054] | 网格/拓扑/生成 | `1670790425232175108`(done), `1669315384619540487`(done) | 续项 | **✔ 已收口（第 121 轮 · 2/2 片）** | ✔ 已核实 | 两条都是「机制在、只缺运行验收」：1670 的纯六边/方/三角岛在 `grid-kinds-c08.js` + `app.js?grid=` 挂钩里（`tests/grid-kinds-hex-island-browser.cjs`：每格 6/4/3 边、顶点 3/4/6 格共用、V−E+F=1、格线段/陆地格 8.284/4.126/2.821）；1669 的「每种子都出好岛」在 `island-quality-c09.js` + `islands-c09.html`（`tests/island-quality-consistent-browser.cjs`：连播 4 座全 cool、关体检 2/8 不合格、四阶段换画面）；组内已无 partial | 1.33 |
-| 17 | [055] | 网格/拓扑/生成 | `1579478470098243584`(done), `1579474420749725696`(partial) | 续项 | **✔ 部分收口（第 122 轮 · 1/2 片）** | ✔ 已核实 | 1579「cage deformation」的 note 挂了几十轮「完整原cage/3D碰撞仍缺」，核实是过期账：`cage-c09.js` 的 `cageWallPoint/cageSlice/insideCage/cageCollider` r56 C09-D 就落了（文件头署本片 ID），但只有 node 测试、`cage.html` 提示语还写着「未实现」→ 补「笼碰撞探针」入口 + `tests/cage-deform-browser.cjs`，片转 done；仍剩 `1579474420749725696` 的完整坡面/模块联合生成（原片算法未公开，C，不排期） | 1.33 |
+| 17 | [055] | 网格/拓扑/生成 | `1579478470098243584`(done), `1579474420749725696`(done) | 续项 | **✔ 已收口（第 273 轮 · 2/2 片全 done）** | ✔ 已核实 | 1579「cage deformation」的 note 挂了几十轮「完整原cage/3D碰撞仍缺」，核实是过期账：`cage-c09.js` 的 `cageWallPoint/cageSlice/insideCage/cageCollider` r56 C09-D 就落了（文件头署本片 ID），但只有 node 测试、`cage.html` 提示语还写着「未实现」→ 补「笼碰撞探针」入口 + `tests/cage-deform-browser.cjs`，片转 done；**r273：`1579474420749725696` → done** —— 旧记的「完整坡面/模块联合生成（C，不排期）」中「模块联合生成」早已在（`placeIslandHouses` 与小屋同场同种子），真正的可执行差额是 r272 新定的**搭出顺序**（片内多起点同时生长：f0001 两簇→f0005 四到五片→f0026 连片；本仓 `drawRange` 是行序）→ 新增 `frontSeeds`/`frontOrder`/`applyTriangleOrder`（FPS 8 起点 + 错峰出场时刻，三角零改动）+ 页面默认档与 `?order=row` A/B + 屋模改双坡屋顶+烟囱；新测 `tests/bn-island-front-growth.mjs`（串片 2→3→4→5→8→8→8→7→1）与 `tests/bn-island-front-order-browser.cjs`（@9% 多起点 4 片 480×234 vs 行序 1 片 214×53），回归 `bn-island-field-browser` PASS；剩台地高差/崖壁分层/色板属美术标定差 + 原生成器算法不可考（C），单列不计机制缺口 | 1.33 |
 | 18 | [056] | 建筑/模块 | `806904557502464000`(done), `802496920790777856`(done), `803190517534248960`(ref), `806856212260278272`(ref) | 续项 | **✔ 已收口（第 123 轮 · 2/2 partial 片）** | ✔ 已核实 | 两条 note 同句「楔石/完整桥构仍缺」**全是过期账**：`canal-bridge-r56.js`（文件头署本片 ID）的桥台/拱上三角墙/压顶/`archVoussoirs` 楔石环+键石/拱腹 r56 就落码，`buildings.js:117` 接管该面基座；穿楼拱洞走 `underside()`+`archFloorBudget`（任意塔基 crown=base−slab）。缺的只是运行验收 → `openings-r56.html` 补 `r56bridgeProbe`（数真实三角 + 射线），新测 `tests/canal-bridge-keystone-browser.cjs`：每面 9 块楔石（16 浅色三角+键石 2 三角）、键石 s=0.478、拱下首交 0.75–1.81 vs 压顶下 0.348、关开关 ringTotal 0 / 首交 0.3327、像素 A/B 61480px 噪声 0；fusion 3 座拱落在 base 1.5/2.5 两个塔基、crown=base−0.05（<1e-9）、6 面 54 块楔石每面 1 键石 | 1.33 |
+
+> 表外收口（瀑布形制 · 单条自成一组）：`1007587812462530561`（682 帧·"Proper games have waterfalls"）
+> **✔ 已收口（第 368 轮）→ done（note 里的「仍缺」已清空）** —— r362 收掉「龛顶压到崖唇下」后仍挂着四条：
+> ① 水头起于崖唇 → **改码**：新增 `HEAD_DROP = 0.15`，水头 = **龛顶下 0.15 落差**（片内 f0460：第一个近白像素在拱顶下 22px / 面高 116px）；
+> ② 帘/龛宽 0.63 → **改码**：`CURTAIN_W` 0.44 → **0.595**（= 0.85 × `NOTCH_W` 0.70），片内白水几乎占满拱口、两侧只剩一线暗墙；
+> ③「无跨级长帘」→ **口径错**：`badnorth-falls-browser` 实测 8 道帘里 **4 道是 2 级落差**（6→4 / 4→2 / 4→2 / 6→4），机制一直在；
+> ④「窄槽无几何深度」→ **取舍**：三块 7× 裁切里窄槽宽度一致、420px 原片下无透视视差，贴片压暗等价，真挖槽要改体素（与 r307 取舍相悖）。
+> 顺带修掉 `waterfall-curtain-browser` ⑦ 的**假绿**（帘缘写死 0.28/0.72 字面量，改从 `CURTAIN_W` 投影 + 与常数对账 0.591）。
+> 体素零改动；`waterfall-curtain` 5/5 · `-curtain-browser` 10/10 · `-notch-browser` 7/7 · `badnorth-falls-browser` 10/10 · `badnorth-falls-scene` 258 checks 全 PASS。
+> 证据 `artifacts/coverage/1007587812462530561-review-r368.md`。详见 `三·368`。
 
 > 表外收口：GI 续项组（`1580845127207387137` / `1580846877855338497` / `1580835075629133825`）不在 TOP 18 内。
 > 第 136 轮把 `1580846877855338497`（慢放反弹序列）**✔ 已收口 → done**（证据 `artifacts/coverage/1580846877855338497-review-r136.md`，新测 `tests/megatexture-bounce-browser.cjs`）；
 > 第 137 轮把 `1580845127207387137`（三张图：SDF-UV / 六向光体积 / 被照亮的 mega texture）**✔ 已收口 → done**
 > （证据 `artifacts/coverage/1580845127207387137-review-r137.md`，新测 `tests/megatexture-six-directional.mjs` + `tests/directional-volume-mega-browser.cjs`）——
 > 旧 note 的「反弹反馈仍使用平均 RGB」核实为**过期账**（那是旧页 `lightvolume.js` 的口径，本片落的 `megatexture-gi.js` 一直逐命中读纹素）；
-> 故本组记为「2 done + 1 C」（`1580835075629133825` 卡 2.5D 形因子口径，定案 C 不排期）。
+> 故本组记为「3 done + 0 C」—— **`1580835075629133825` 第 289 轮转 done**（卡的是「原作近似不可反推」这一取证问题，不是机制缺口；
+> 2.5D 场看不见拱顶内腔属固有边界，3D 侧由 `voxelfield` 体素场路承载，见 `三·289`）。
+
+> 表外收口（拼接组 · 第 350 轮）：`1584623053061099520`（453f · splice houses into the terrain）是 r348 从 done **降级**回来的那条
+> （不是 TOP 18 的成员，故在此记），r350 **✔ 已收口 → done**：证据 `artifacts/coverage/1584623053061099520-review-r350.md`，
+> 改 `splice-c09.html`（fixture 自造硬顶台地 `?pad`）+ `src/build/splice-polygon-c09.js`（屋脊白烟囱）+ `src/terrain/terrainmesh.js`（拼接房 `roofColor` 换 `BUILD.roofSplice`）
+> + `src/core/palette.js`（新增 `roofSplice: '#fbe96b'`，0340 取样）；验收 `tests/splice-polygon-c09-browser.cjs` 双网格 PASS。详见 `三·350`。
 
 > 表外收口（沿河导航组）：`1795831296952041691`（598 帧·沿河更快）**✔ 已收口（第 139 轮）→ done** ——
 > 旧 note 的「原球面 / 复杂汇流与完整接口仍缺」= 过期账（第 18 次同型）：`metric=弦长` + `riverNetwork.parent`/`riverFlow.flowTo` + `findNavPath`/`riverRouteStats`/`simplifyNav` 全在，
@@ -124,7 +140,25 @@
 > mixed 缓坡台阶 163 条焊死 135（82.8%）、1 层墙 350→250（−100 == seamless 100）、**≥2 层崖墙 157/39/17 三档一字不差**、`cliffHorizontal 0`、
 > 台地线 547→447、斜面 0→24.9 m²、像素 A/B 21332 px 噪声 0；quad 210 条焊死 205（97.6%）、1 层墙 470→284、崖墙 215/47/28 不变；
 > 方/三角同岛 `{3:1142, 4:881}` 且四种格型配对都有焊死；侵蚀 lowered 165、局部低洼 2→0→0、drained 1.0。
-> 证据 `artifacts/coverage/1447488323845509121-review-r151.md`。该条自成一组，**无剩余**。
+> 证据 `artifacts/coverage/1447488323845509121-review-r151.md`。该条自成一组。
+
+> **⚠️ 第 352 轮复核：本组从 done 降回 partial（腐化续批查出真漂移，不是判据过期）**
+> 触发：r350 19:51 改了 `src/terrain/terrainmesh.js`，`tools/evidence-rot-r351.mjs` 把本片排到榜单第二。
+> 读数：`tests/soft-slope-cliff-browser.cjs` **FAIL 4**（r151 全绿）—— mixed 2 层崖墙 120→118、quad 3/4+ 档 49→51 · 28→29、
+> 侵蚀档 `cliffHorizontal 0→4`、quad 焊死率 0.976→0.851。新探针 `tools/probe-cliff-drift-r352.cjs` 抓到确凿一条：
+> mixed/7 边 `419:1`（lv 4/2）两角被焊成同高 1.917，**2 层墙 2→0** ⇒ 那道 2 层崖被熔成陡坡。
+> 仍缺：**≥2 层崖边不被熔**。候选路 ①「同高」判定按「同组」而非「数值相同」 ②组均值改定向取值；
+> 「组内层高极差 ≤1」已试、**更差**（cliffHorizontal 0→12 + 2 处裂缝）已回退。基线位移（缓坡台阶 163→270、台地线 547→603）不算缺口。
+> 证据 `artifacts/coverage/1447488323845509121-review-r352.md`。
+
+> **✔ 第 353 轮修机制、第 354 轮收口 → done（本组路径列 = ✔ 已收口）**
+> r353：`softCorners` 加「扇内组层高极差 ≤1」+ 先并 Δ=0 再并 Δ=1 ⇒ 侵蚀档 `cliffHorizontal 4→0`，缺口收窄到 2 条墙体分档差。
+> r354：那 2 条差同源 —— **软坡支路丢了陡崖支路的曝光判据**（`terrainmesh.js#altered`）：
+> ① `og>=g` 早退前不画洞口墙（邻格实心只到 3 层、4/5 层是洞时 2 块→0 块，里侧开口）；② 拉伸层不看 `isRock`（本格该层是洞腔时白补 1 块，quad `2→3`/`2→4`）。
+> 改后 mixed `120/32/24`、quad `147/49/28` 逐档一字不差，1 层墙 448→358 / 621→468（= seamless−fill），`cliffHorizontal` 双档 0；
+> quad 焊死率 0.851 = 「一扇一高 + 扇内极差 ≤1」的上界（r151 的 0.976 是崖正被熔掉时的读数），判据改为 0.8 地板 + `cliffHorizontal 0` 成对；
+> quad 1 层墙算式补上 `−fill`（与 mixed 同式，三年恒差 3~5 的假缺口）。`soft-slope-cliff-browser` **ALL PASS 45 条**，6 支回归全 PASS。
+> 证据 `artifacts/coverage/1447488323845509121-review-r354.md`。
 
 > 表外收口（悬挑续作 · 单条自成一组）：`1671808851895627776`（303 帧·"If your terrain generator supports overhangs you gotta flaunt it"）
 > **✔ 已收口（第 152 轮）→ done** —— 旧 note 的「【卡点·A 机制未做】原版软坡/侵蚀有效生成与完整接口待补」= 过期账（第 31 次同型）：
@@ -414,6 +448,1040 @@
 > 另新增 `worstEdgeDescent`（minimax，单元内首迭代即 stalled = 已是极小极大解）。新测 `tests/planet-joint-minimax-browser.cjs` PASS + 5 条回归全绿。
 > 如实：邻居让步代价真实（全局最差 0.65 → 0.95），根因是共享顶点表 —— 与 `1459169210752507904` 的独立过渡顶点表是同一个病，已写进下一轮建议。
 > 证据 `artifacts/coverage/1769641473895432220-review-r251.md`。该条自成一组，**无剩余机制缺口**。
+
+> 表外收口（风场口径 · 单条自成一组）：`926903893866541057`（516 帧·"Here is what my wind vectors look like. They can be used by all kinds of systems, including shaders"）
+> **✔ 已收口（第 261 轮）→ done** —— r260 的方向决策本轮定了：**按原作对齐**。
+> 片内只有一条机制（统一向量场驱动粒子、场不做局部扰动、雪迹穿建筑不剔除；红折线是据点 gizmo），
+> 而本仓只有「按层避障 + 绕流」一档，画面与片内不同 → 补 **原作口径档** `uniformWind`（`src/life/atmosphere.js`：
+> 每层每格点 `vx/vz = uWind`、`vy = 0`；雪不查 World 占用；雪层 `depthTest = false`）+ `windStats()` 读数 +
+> 页面入口 `?snow=1`（新）/ `?winduniform=1`。新测 `tests/wind-uniform-snow-browser.cjs` PASS：
+> 方向离散 **87.967° vs 0**、速度比 **1.000**、雪在实心内 **0 vs 72**、实心格内走一步 **12.664 vs 0.017**、
+> 雪像素 735/923、开合差分 10558px、两档差分 1611px、冻时间轴噪声 **0**。默认档保留为超集。
+> 证据 `artifacts/coverage/926903893866541057-review-r261.md`。该条自成一组，**无剩余机制缺口**。
+
+> 表外收口（水上小镇逐块生长 · 单条自成一组）：`1215642481162887168`（330 帧 / 9.94fps·"Ok I went ahead and put this whole project on water"）
+> **✔ 已收口（第 263 轮）→ done** —— 旧 note 的两条「仍缺」逐条核：
+> ① **岸线生长动画**是真缺口（全仓 `grep grow` 在 townDemo/scenes/app 零命中，`generateTown` 一次算完）→
+> `generateTown(..., opts.record)` 记录真实写入顺序 + 新增 `src/world/town-growth.js`（`interleaveGrowth` 按格重排，
+> 某格首次出现时把它后面的填高/上色一起落下 = 片内「整块带屋顶带色出现」）+ `app.js` 的 `?grow=<ms/步>`（默认 120ms ≈ 片内 1–3 帧一块）。
+> ② **「倒影强度曲线未做定量对照」= 过期账**（第 36 次同型）：同页四档 `?refl=0/0.18/0.36/0.72`（冻时间轴、噪声 max **0**）
+> 实测平均变暗 **3.94 / 6.49 / 11.19**、p95 **6.04 / 11.58 / 24.03**；原片（0060/0150/0320）近岸 0–8px 比远水暗 **17.2 级**、
+> 8–20px **7.0 级** → 默认 0.72 与片内**同量级、不倒强**，默认值不改；另补 `?refl=` 中间档入口（原来只有 0.72/0 两档）。
+> 新测 `tests/town-growth.mjs`（quad/mixed × seed 7/12345，422/422/437/78 步、码头 **243/245/241/33 格全部共边或共角**长出、
+> 凭空出现 0、按格重排后每格写入连续、回放终态与一次性生成**逐体素相同**）+ `tests/town-growth-browser.cjs`
+> （空水面起播 36 → 54 → 245 格单调、cursor 61 → 91 → 422、相机位移 **0**、终态 == 同页一次性生成）。
+> 回归 `water-town.mjs` / `shore-loops.mjs` / `surface-bounce.mjs` PASS。截图 `town-growth-mid-r263.png` / `town-growth-final-r263.png`、
+> 倒影档位 `refl-strength-r263-{0,0.18,0.36,0.72}.png`（均 ViewImage 实看）。证据 `artifacts/coverage/1215642481162887168-review-r263.md`。
+> 差额（不计缺口）：生长顺序来自本仓生成器 BFS 前沿、非原片逐帧顺序；房屋造型是程序化替身。该条自成一组，**无剩余机制缺口**。
+
+> 表外收口（尘团形制 · 单条自成一组）：`823848950553780226`（227 帧 / 33.19fps·"O yes, I do have AO on my dust particles O yes, it does work on mobile"）
+> **✔ 已收口（第 265 轮）→ done** —— r264 已把「尘粒带 AO」验到页面（occ 1→13 单调 0.770→0.233），留的**唯一**残差是形制：
+> 片内 puff 是「按行走距离落颗、随生命期长大、相邻叠住连成一条带」，本仓是「按概率撒点、尺寸 0.05–0.21」。
+> 本轮按画幅宽归一重测（410px 原片 vs 1280px 视口可比）：片内 puff 直径 3.7–6.6%（崖脚大团）/ 1.2–2.0%（脚边小团），
+> 旧档只有 **0.81%**（p50）/ 1.11%（p90）→ 改 `battle-c04.js`：发射改**按行走距离累积**（每 0.7 世界单位一颗）、
+> 尺寸曲线 `.30+.80√age`（世界直径 0.30→1.10）、alpha `.5(1−age)min(1,6age)`、横向抖动 0.16、寿命 1.3–2.1s；旧档留 `?dustdense=0`。
+> 新测 `tests/dust-trail-form-browser.cjs` PASS：dense 直径 p10/p50/p90 **33.2/58.4/73.9px = 2.59/4.56/5.77% 画幅宽**、
+> 成带 21/21、最近邻/直径 p50 **0.083**；sparse（旧档）p50 **0.81%**、0.21（同页 A/B 证明改的是形制）；像素开/关 **7249px**、噪声 **121px**。
+> 回归 `c04-bn-world.mjs` PASS（AO 三点定值未变）、`dust-ao-browser.cjs` PASS（分档仍单调、A/B 3393→65485px）。
+> 如实：出生尺寸比片内脚边小团大一档（p10 2.59% vs 1.2–2.0%）；近景截图机位没能对准尘团（页面 render 会拉回自己的轨道相机），
+> 形制判据以读数为准。证据 `artifacts/coverage/823848950553780226-review-r265.md`。该条自成一组，**无剩余机制缺口**。
+
+> 表外收口（台地剖面「实际网格」量具 · 单条自成一组）：`815236105079398400`（185 帧 / 10fps·"Irregular is the new hex"）
+> **✔ 已收口（第 275 轮）→ done** —— 旧 note 残差「原算法未公开，未含变形坡面/洞内/悬垂面积」本轮**拆成两半核实**：
+> 「原算法未公开」是定案·C（本仓只做可观察行为诊断，不恢复原算法）；「未含变形坡面/洞内/悬垂面积」的真实含义是
+> **缺「已画网格」那半套量具与页面接线**，不是缺算法 —— `meshSlopeProfile`（r55）早能按真实三角倾角分 flat/soft/steep，
+> 但页面 `terraces.html` 只印逻辑列四个数，`<small>` 自己写着「不是实际网格坡度、洞内/悬垂面积」。
+> 本轮新增 `src/core/terrace-profile.js#wallFacingProfile`（墙四边形按朝向分 side/under/up，under = 悬垂底面/洞顶、up = 挑檐顶面/洞底，
+> 出 total/underShare/overhangFaces）+ 页面「实际网格剖面（terrainCollide 记录）」开关，勾上才打开记录并同屏出读数。
+> 读数（真页面）：quad 736 格 / 90 片 / 逻辑顶 151.04 / 网格顶 138.62（flat 全占、soft 0、最大倾角 0.0°）/ 墙 222.24 全侧向 / 悬垂面 **0**；
+> mixed 592 / 106 / 144.90 / 131.10 / 232.95 全侧向 / 悬垂面 **0**。**under/up 恒 0 是高度柱地形的构造结果**（片内也没有洞窟/悬垂/斜顶），
+> 属「无对象可测」而非缺量具，已写进页面说明；量具本身用解析面校验（斜顶 26.565° 落 soft、side/under/up = 2/1/1、overhangFaces = 1）。
+> 新测 `tests/terrace-facing.mjs` + `tests/terrace-mesh-coverage-browser.cjs`（含关掉开关后读数归 null 的可逆性）；回归 `terrace-profile.mjs` /
+> `terrace-profile-browser.cjs` PASS（736/90/151.04/256.23、592/106/144.90/262.41、untouched+restored true 未变）。
+> 截图 `artifacts/coverage/terrace-mesh-{quad,mixed}-r275.png` 两张 ViewImage 实看。证据 `artifacts/coverage/815236105079398400-review-r275.md`。该条自成一组，**无剩余机制缺口**。
+
+> 表外收口（第 277 轮）：`865200072685912064`（WFC 槽位演示，908 帧）**✔ 已收口 → done** ——
+> 该条不在 TOP 18 内，按 A 类（模块早已存在、只缺运行验收）处理：`slots.html` 的 8×8 槽位求解 / 逐帧候选快照 + 红线依赖链 /
+> 单槽「同列原地放大」（`expandedBox` 1.25 格宽 × 6 行高）/ 底部 `RESET`·`SOLVE`·细白竖条·暗色空按钮（`#ghost disabled`）逐件核对在页；
+> 运行验收读数：未定 52→0、决定 46、快照 48 帧、悬停 col3/row4 放大框 93×360px、播放 12/48、`ghost.disabled=true` 底色 `rgb(74,67,87)`、caret 11px 纯白、0 console error；
+> 三测 PASS（`slot-playback` / `slots-expand-browser` / `slots-catalog-browser`）。残差仅「原图块美术（卡点·B 素材）+ 暗按钮语义片内不可证（定案）」，均非机制缺口。
+> 证据 `artifacts/coverage/865200072685912064-review-r277.md`，读数 `artifacts/coverage/slots-8652-r277.json`。
+
+> 表外收口（第 279 轮）：`827216768783495168`（三队竖旗 + 前排盾墙，23 帧）**✔ 已收口 → done** ——
+> 23 帧全片（sheet-00 一张即全片 + frame-0000/0022 原尺寸）实看：三队各一面**浅蓝旗面 / 金边 / 白徽**竖旗，徽记分别为
+> **骷髅 / 剑 / 三叉戟**，前排是金饰圆盾盾墙 + 头盔列，首末帧只有旗面偏航与风摆的微差、无 HUD。
+> 核实（先 grep 再信 note）：`src/core/banner.js#SQUAD_EMBLEMS=['skull','sword','trident']`（与片内三件逐项同名）、
+> `squad-standard.js`（`ARMY_HUE=205`、GOLD、`bakeStandardImage` 金边+燕尾缺口+白徽、`bakeShieldImage` 金外圈+内金线+徽记、
+> `buildStandardMesh`、`orientStandard` 偏航夹 ±40° + 风摆、`ShieldFaces`）、`battle-g3.js:180/187` 每队一旗并逐帧摆向 →
+> **机制四件全在**。验收：`squad-standards-browser.cjs` PASS（quad/mixed 各 standards 3 / shieldFaces 24 / restored true）、
+> `squad-emblem-atlas.mjs` PASS（三格图集墨量 0.085/0.025/0.049、四角色派生、偏航夹 ±40°）。
+> 残差仅「旗面织物 / 盾上手绘雕饰的原图集」（素材上限，程序化近似结构等价），按 r277 口径单列、不计机制缺口。
+> 证据 `artifacts/coverage/827216768783495168-review-r279.md`。
+
+> 表外收口（树 impostor 俯仰自适应 · 单条自成一组）：`1849427564034498642`（334 帧·"Made some octagonal impostors for these trees …"）
+> **✔ 已收口（第 283 轮）→ done** —— r282 只做掉「手点俯视档才切多俯仰」，留下的残差是**默认档不覆盖俯视角度**：
+> 片内是一条连续航拍（f0000 近垂直俯视 pitch≈1.4 → 一路压低到贴海面），默认单仰角柱面卡在俯视端把树冠压成细线。
+> 本轮把切档接到俯仰上：`view-post-extras.js` 新增 `pitchTick()`（`PITCH_IN=1.05` / `PITCH_OUT=0.95` 迟滞，
+> 切换放进 `setTimeout(0)` 在渲染帧外执行 —— `buildPitch()` 要烘 8×3 帧图集，不能在外层 `renderer.render` 里重入）
+> + `api.autoPitch`（默认开）+ `stats.impostorAuto`；`stats.impostorpitch` 补 `on` 与 `visible:{pitch,single}`
+> （旧口径只回答「图集建过没有」，切回单仰角后仍返回对象，读不出当前用哪一档）；`impostors.html` 加自适应勾选 + 俯仰滑块 + 实时读数。
+> 新测 `tests/impostor-pitch-auto-browser.cjs`：0.62 单仰角 / 1.4 自动 3×8 / 1.0 保持（迟滞）/ 0.9 退回 / 关自适应后 1.4 仍单仰角 / 重开自动切回，
+> 同机位暗冠绿 **4909 → 16722（3.41×）**、0 error；回归 `impostor-topdown-browser`（7239→16690，2.31×）/ `impostor-pitch` / `impostor-bend` / `impostor-view` 全绿。
+> 残差：八方位数目与卡片几何（卡点 C）、树冠素材程序近似（卡点 B）、首次切到俯视的一次 rebake 卡顿（取舍）→ 单列不拦 done。
+> 证据 `artifacts/coverage/1849427564034498642-review-r283.md`，读数 `artifacts/coverage/impostor-pitch-auto-r283.json`。
+
+> 表外收口（岩石岛 · 单条自成一组）：`1471817524148940807`（556 帧·"Some rocky islands … Square, yet hex."）
+> **✔ 已收口（第 281 轮）→ done** —— 旧 note 的「原作噪声参数 + 白点标记口径（卡点B）」是**两处判读误读遮蔽的真账**（第 105 条同型）：
+> 片内 f0553 的「彩色噪点热图」实为**切角调试图**（平灰岛 + 方格线 + 格角上的青/黄「V」两支切边，即 `cornerCutPlan` 的那一对对角）；
+> f0345 的「顶上十余个白点」实为**白色小立方块**；全片也没有「逐块着色」（4 轮配色同一套：灰绿顶 / 粉蓝墙）。
+> 真缺口是**页面只出终态、且用的是通用 `generateTerrain`** —— 本片自己的 `rockIslandGenerate` 零页面消费，
+> 「空 → 白线框 → 平灰 → 切角标记 → 成品（+墙面竖缝 + 台地白块）→ 环绕换岛」这套 4 轮循环一条都没接。
+> 本轮补 `rockIslandStage()`（solid 与 `rockIslandMesh` 逐字节相同）+ `ROCK_ISLAND_STAGES` + 统一线性调色板，
+> 页面改成 5 阶段自动循环（节拍按 7.5fps 折算）并暴露 `window.rockIsland`；新测 `tests/rock-island-stages.mjs`
+> （quad 8091 三角 / 切角 1556 / 竖缝 4606 / 标记 511×2 / 白块 18）与 `tests/rock-island-stages-browser.cjs`
+> （阶段 0 非海面 **0 px**、阶段 1 亮线 37387 且平灰 0、阶段 3 青 1453 + 黄 1709 px、阶段 4 顶 20923 / 墙 24415 / 白块 4154、
+> 4 轮 seed 4→7 三角 8091/9561/9593/7863 且每轮回 stage 0、0 console error）；
+> 回归 `rock-island-c08.mjs`（顶面积比 0.837）/ `rock-island-gen.mjs`（3072 点裁判逐位）全 PASS。
+> 残差：原作噪声参数（卡点 C）+ 白块与青黄两色原语义不可考 → 只复现形制与落点，不拦 done。证据 `artifacts/coverage/1471817524148940807-review-r281.md`。
+
+> 表外收口（球面附属层 · 接 r285 的同一组，单条自成一组）：`1768627849529893109`（229 帧·"For reasons I will not be explaining at this point I've gone and put this on a sphere"）
+> **✔ 已收口（第 286 轮）→ done** —— r285 自己记下的残差「植被/装饰/鸟/船/灯塔这些按平面 xz 摆位的附属层没有贴球（悬空）」本轮收口：
+> 先核后动（note 说的是真的，不是过期账：`Vegetation`/`Decor`/`Lighthouses`/`Birds`/`Boats` 全部 `setMatrixAt` 或 `group.add` 写平面世界坐标，`sphereProp*` 全仓零符号）。
+> 全片复核（sheet-00/01/02 三张 + frame-0060/0210 原尺寸 4×）：**片内是一颗只有地形+水的球**，无树/屋/船/鸟/旗杆/灯塔，也没有任何物体脱球 —— 故本片缺口纯是本仓自建的附属层要跟着弯。
+> 改码：新 `src/sphere/sphere-props.js`（`bendInstanceMatrices` 平移 mapPoint + 3×3 换基、缩放不动；`wrapAnchored` 灯塔这类锚点刚体子树；
+> 幂等靠**平面快照**而不是反复弯 live；`wrapProps/restoreProps` 按 instanceMatrix/geometry 去重）+ `view.js#applySphereProps`
+> （静态层重摆 / 逐帧改矩阵的 birds·boats·butterflies·smoke·effects·navLayer 贴球时隐藏并记名）+ 几何重建后 `resnapshot` + `?props=0` 对照档 + 页面勾选与读数。
+> 读数（真页面 R=8）：**7108 实例**径向残差 **3.55e-15**、tufts 3712 maxΔ **4.24e-7**/姿态 **5.96e-8**、shrubs 556、crowns 36；
+> 贴球 vs 不贴球 **17427 px**、同状态噪声 **0**、开↔关回位 **0 px / 矩阵 0**；关贴球后矩阵与平面快照逐位相同、6 个动态层复现。
+> 新测 `tests/sphere-props.mjs` 5/5 + `tests/sphere-props-browser.cjs` PASS；回归 `sphere-sea-wrap-browser.cjs` PASS（seaOff 48697px、noise 0）。
+> 残差单列不计：灯塔锚点路径本页 **anchored=0**（裸地形无「细高+临海」塔位，只用纯逻辑验）、云贴球后仍浮在陆上（云该有的样子）、
+> 平面→球面本身是**保距反射**（e1×e2=−up）故实例矩阵不可当四元数读（本轮测试第一版即因此读出 0.83 rad 假差）。
+> 证据 `artifacts/coverage/1768627849529893109-review-r286.md`，读数 `artifacts/coverage/sphere-props-browser.json`。该条自成一组，**无剩余机制缺口**。
+
+> 表外收口（沉积层理 · 单条自成一组）：`1699038611125985317`（620 帧·"Looking att sedimentation lines again. Helps make large cliffs more interesting."）
+> **✔ 已收口（第 287 轮）→ done** —— 旧 note 的「残差=原作真实噪声场/调色板（卡点·B 美术）」属实，但漏了另一半：片内 620 帧里 **约 156 帧（25%）是调试视图**（单通道红/黑 f0205–0209、f0470–0475；族群假彩色红/黄俯视 f0211–0269、f0476–0500；无光贴图 f0305–0359），
+> 而 `sediment.html` 只有成品一档 → 这是「只缺页面入口」的 A 型缺口，不是美术。
+> 本轮补 `uStrataDebug`（1 = 崖壁红·按层理相位明暗／其余近黑；2 = 崖壁红／地面黄／其余暗，复用同一条 `aField.z∈(-1.5,-.5)` 掩码）+ `view.js#setStrataDebug` + 页面 `#view` 四档与 `#cam=top`（pitch 1.45）。
+> 新测 `tests/sediment-views-browser.cjs`：channel red **3701**/black **13623**、family red **7329**/yellow **9669**、档间差分 26662~26665、俯视↔斜视 **72681**、噪声 **0**、回 lit 逐位 **0**、`world.version` 672 不变、0 error；
+> 回归 `sediment.mjs` 5/5 + `sediment-browser.cjs` PASS + `sediment-pages.cjs` PASS。
+> 残差单列不计：原作真实位移场/调色板（卡点 B/C）、调试视图两色**原语义不可反推**（本仓按族群自定，形制对齐）、海拔色偏未迁。证据 `artifacts/coverage/1699038611125985317-review-r287.md`。**该条无剩余机制缺口。**
+
+> 表外收口（证据形制 backlog 第一批 4 条 · `next[3]`）：`798580832906739712` / `787319655648100352` / `1241046107125399552` / `1579483114178768898`
+> **✔ 已收口（第 291 轮 · 4/10 条）** —— r290 审计立的是「证据形制」缺口而非机制缺口：这 4 条的 `reviewEvidence` 里**没有一句帧级叙述**（`逐帧|帧序|全帧|帧号|frame-\d{3}` 全不命中），写的是代码与测试清单，
+> 账不假但**证据本身证不了「看过画面」**。本轮每条的 `artifact` 各新增一份 `-review-r291.md`（自包含：帧数/fps/时长、联系表页码、原文、逐帧观察、判定、落点差距、验证），
+> 并把「逐帧」写成**可复算的量具曲线**而不是形容词：7985 用 64×64 灰度均值（41↔17 四个暗谷 f8/f25/f42/f52 = 受光面转出）；7873 用奶白模块占比（0.0%→2.6% 平台→f0041 一跳→13.2%）；1241 用植被占比（29→41→26 三段）；1579 用亮黄占比（10.9→6.8→16.1 峰值 = 抬到近正俯视）。
+> 四条的机制部分**逐件对页重核**后与旧 note 一致，无一例「note 说做过了其实没做」，也无一例「note 说缺其实早做了」——所以 status 全部维持 done，只补证据不补码。
+> 运行侧按 runbook 重跑：`space-visibility-browser` PASS（quad 0.0974/0.6112·392 样本；mixed 0.1186/0.5838·477）、`assembly-sequence.mjs` 10/10（含 build.assembly runPlan 内院/廊桥两条）+ `assembly.html` 加载 0 error、
+> `leaf-atlas-shared-browser` PASS（128²/角 alpha 255/skinned 28752/60 槽/mismatch 0）、`house-project.mjs` 2 PASS + `house-project-browser` mixed/quad 五项全 true。截图 `space-visibility-quad.png`、`787319655648100352-assembly-r291.png` 均 ViewImage 实看。
+> 残差全部按「卡点·B/C 单列、不计机制缺口」处理（步长法漏薄墙 / 原版模块美术 / 手绘植物素材 / prefab socket 类型 / 多格体素游戏侧未接）。**这 4 条已无证据形制缺口**，余 6 条见 `三·291`。
+
+> 表外收口（证据形制 backlog 第三批 · `next[3]` 余量 2 条 + `next[4]` 判定节 2 条）：`1430224300003545091` / `1061221291137605633` / `978211952504852480` / `911913981731885056`
+> **✔ 已收口（第 293 轮 · 4 条）** —— 与前两批同型：账不假，缺的是**证据形制**（无帧级叙述，或有叙述但无判定节）。
+> 本轮两条各新立自包含 `-review-r293.md`（1430224 三张联系表 / 1061221 四张）：
+> 1430224 用 `sat%`（彩色占比）做判据 —— 80.4（彩色小镇）→ **28.5 + 奶白 55.3**（f0079–0117 导出面板升起，原尺寸读出 `Screenshot / 2048×2048 / Set screenshot folder / Export .OBJ` 四件，指针压在 Export .OBJ）→ 0.2（f0155 切 3D 视口，只剩方格地）→ 0.1 但奶白 8.4–11.0（灰白三角化壳体）；
+> **f0275/f0277 两帧闪三角线框**（蓝像素 44.0→56.22→44.0，f0276 实体对照 2× 裁切证实是叠加层而非过曝），2.8× 裁切可数出「四边面被一条对角线切两片 + 屋顶转角扇形三角」。
+> 1061221 改用**纹样矩形宽高比**（先去掉底部 Inspector 条再取亮纹包围盒）—— 1.07（方）→ **2.44**（f0156–0168 横条）→ 穿回 1.00（f0224）→ **0.43**（f0260 起竖条）→ 0.85→1.03（f0347 闭环）；Inspector 只有一条 `Orientation`，4× 裁切读出 **0 / 7** 两档，f0240 见四角蓝色选择柄 + 右下旋转柄（= 拖矩形改尺寸，不是固定面板）。
+> 另外 `next[4]` 的 2 条共用 `snapshot-review.md`，该文件有逐帧表但**没有任何判定词** → 补一节 `## 判定`（两条各写「有机制 / 边界 / 差距」，并标机制落点 `island-snapshot.js` 的 `fwidth`·0.75 与解预乘）。四条 status **全部维持 done**，只补证据不补码。
+> 运行按 runbook 重跑：`obj-scene-export.mjs` PASS + `obj-scene-browser.cjs` PASS（mixed 11,762,810 B / town 10916 面 / water 2 / flowers 24 / shrubs 13200；quad 11,544,408 B / 12185 / 2 / 30 / 12000）、`mirror-rock.mjs` PASS + `mirror-overhang-browser.cjs` PASS（8 方向哈希互异、seam 全 0、oneTexture true）、`snapshot-metrics.mjs` PASS + `snapshot-browser.cjs` PASS（64²、occupied 1451/1493、version 354→354 与 406→406、stateRestored/failureRestored true）。
+> `coverage-audit.mjs` 复跑：`evidenceNoFrameSection 6 → 2`、`evidenceNoVerdict 2 → 0`。**这 4 条已无证据形制缺口**，余 2 条见 `三·293`。
+
+> 表外收口（门禁漂移 · 第 301 轮，**不是 clip 级收口**）：`tests/bary-prep.mjs` + `tests/sphere-wrap.mjs` **修红转绿**，
+> `tests/grid-patch-axis-honest.mjs` 判为测试腐化（留 next），`tests/module-parts-color.mjs` 查出真漂移（→ `1279107097108635649` 降级 partial）。
+> 背景：TOP 18 路径列 18/18 ✔、队列 0 条、唯一 partial 待拍板，本轮改查「247 条 done 是否还站在绿测试上」——430 支 `tests/*.mjs` 全量跑，
+> 4 红全部归因。修法：① bary-prep 改双档（legacy 基线锁 `areaPull:0` = 5.02e-15，默认档新冻基线 drift 0，阈值未放松）；
+> ② sphere-wrap 的整行字面断言改锚点正则（r285/r286 合法扩参把它打红、判据停摆）。全文与读数 `artifacts/coverage/gate-drift-audit-r301.md`。
+
+> 表外收口（彩旗绳档距组 · 第 413 轮）：`1212732478458343424`（308f 节庆旗绳）/ `1259838941299183619`（316f "Italian Wires"）**✔ 已收口 → 两条仍 done（残差清空）**
+> —— r412 留的三条「仍差」逐条落地：② 档距 **整一层 → 0.69 层**（`planWire` 新增 `tierGap`，decor 传 0.69 = 0.345 wu；浏览器从真实锚点反算 Δy 锁住，r412 的整一层粗 31%）；
+> ③ 档位 **3 → 4 档**、`want` 2–4；④ **`?wiresPerPair=1`** 切出 1259 的一跨一条（quad 8 条 / 5 对（3 对成对）→ 5 条 / 5 对每对 1、顶点 876 → 558）。
+> ①（下绳偶有第三色）保持「两色交替」的简化取舍，不计机制缺口。**如实记**：town 实景只出到 2 条 —— 低档被沿线二层实心墙挡净空，属场景跨径供给差。
+> 证据 `artifacts/coverage/1212732478458343424-review-r413.md` / `…1259838941299183619-review-r413.md`。详见 `三·413`。
+
+## 三·415、第 415 轮（TOP 18 路径列 **18/18 ✔**（本轮无行可改）、表内 `| **A** |` **0 行**、队列 `--take 4` **0 条**、唯一 partial `1459169210752507904` 仍定案 C 待拍板 → 按规则取 **B 类 1 组** = `next[14]`「r414 新记的旁支残差 3 条」）→ **✔ 已收口（3/3 条落地）；账不动 285/285，done 247 / ref 15 / na 22 / partial 1；`src/` 改 2 文件、页面改 2 个、`tests/` 新增 4 支**
+
+- **开局**：`lock status` **IDLE**（0）→ `:8769/index.html` **200** → `lock start 2026-12-01T09:11+08:00`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；`next` 里未收口的只剩**拍板项**（`next[3]` 四项标定 / `next[11]`②③ / `next[12]` 帧差三选一）⇒ 取 r414 自己写下的「全部可直接做、不需拍板」那三条（`next[14]`）。
+- **核实（先看片再动手）**：原尺寸复看 `911913981731885056` 的 f0006 / f0008 —— f0006 是**粗黑描边（4–6 px）**、没有黑菱形底板（r404 记的底板属 f0001–f0003）；f0008 黑边变**细** + 亮外缘 + **轮廓外 10–15 px 的模糊光圈**。复看 `1078792665980915714` 的 f0569 / f0575 / f0592 —— **f0569 上图仍是白色候选网格**（r414 的「一帧转绿」是误读），f0575 右半已绿、**左端一整段仍白**，f0592 几乎全绿但左端仍留几段淡白。
+- **① 粗描边档（`edgeWidth`）**：双线性放大的 alpha 每纹素正好走 1.0 ⇒ `|raw-0.5|` 就是离边的**纹素**距离，用它取同心带即得整数纹素宽的黑线；三带按 `(0.5-edgeWidth)` 剩余空间等比缩放（alpha 只跨 1 纹素，不缩放必有一条被挤空）。默认 0 ⇒ r414 旧档逐位不变。
+- **② 外发光（新 `blurAlphaField` + `snapshotGlowMaterial`）**：64² 的 alpha 是硬 0/1，单遍 fragment 拿不到「贴片外」邻域 ⇒ 先在 CPU 做**可分离 box-blur**（clamp 边界、1–4 遍、保能量），再把模糊场贴成**大 1.7 倍**的加色层，本体压在上面。真机读数：轮廓外 **1030 px（25.1%）**、能量 200.5；**负对照** 不模糊 **366 px（<2%）**。
+- **③ 绿毯残留（新 `carpetResidue`）**：取「两端都不在 used 子图」的候选边里、靠左端窗口内的几段，`alpha=1-frame/frames`、窗口随帧收窄；`drawCarpet` 让绿毯**跳过**残留段（片内是「左端白 + 右侧已绿」，不是两色叠画）。帧序条数 `10,7,5,5,5,4,3,0,0`、白像素 `514→129→0`、绿 `6486→6461→6447`（残留转绿而非整图淡出）。
+- **测试**：新增 `tests/snapshot-glow-r415.mjs`、`tests/snapshot-glow-r415-browser.cjs`、`tests/campaign-carpet-fade-r415.mjs`、`tests/campaign-carpet-fade-r415-browser.cjs`；回归 `snapshot-layers-r414`（node+browser）、`snapshot-browser`、`campaign-dual-r414`、`campaign-browser` **全 PASS**；截图 4 张 ViewImage 实看。
+- **如实记**：假彩色**通道语义**仍不可反推、航路连 5 岛属战役层、黄色支路配色、邻接规则为本地近似 —— 四条都是 C，不排期；残留是「窗口 + 淡出」的形制复刻，原作逐边点亮还是整段淡出**看不出**。
+- **口径 276（新增）**：凡「贴片外的东西」都不能用同一张贴图的单遍 shader 做 —— alpha 在轮廓外恒为 0，量出来的永远是 0；必须**先 blur 存成另一张场**再叠，且判据要落在「原始 alpha<.01 而模糊场>.02」这个交集上，否则「外晕」只是贴边带的别名。
+
+>
+> 表外收口（显示层旁支 · 第 415 轮）：`911913981731885056`（11f 快照）/ `1078792665980915714`（593f 战役图）**✔ 已收口 → 两条仍 done（r414 自记的「没做到」全部落地）**
+> —— ① f0006 **粗黑描边**：新 `snapshotMaterial({edgeWidth})`，靠「双线性 alpha 每纹素走 1.0 ⇒ `|raw-.5|` 即纹素距离」取同心带，半宽按**源纹素**给；真机 `thin 1292 → thick 3732 px`、行宽 `2 → 7 px`；
+> ② f0008 **贴片外模糊光圈**：新 `blurAlphaField`（可分离 box-blur，保能量、纯函数）+ `snapshotGlowMaterial`（加色、1.7 倍大层）⇒ 真机轮廓外 **1030 px / 占比 25.1%**，不模糊时 366 px（<2%）；
+> ③ 绿毯**左端白线残留 + 逐帧淡出**：新 `carpetResidue`（纯数据）+ `drawCarpet` 让绿毯**跳过**残留段，`?carpetFrame=0..8`；真机白 `514→129→0`、绿 `6486→6461→6447`。
+> **口径修正**：r414 记「f0569 一帧之内上图从灰转绿」为误读 —— f0569 上图仍是**白色**候选网格，转绿是 f0575→f0592 **从右往左渐进**。证据 `artifacts/coverage/911913981731885056-review-r415.md` / `…1078792665980915714-review-r415.md`。详见 `三·415`。
+
+## 三·416、第 416 轮（TOP 18 路径列 **18/18 ✔**（无行可改）、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `1459169210752507904` 定案 C 待拍板 → 按规则取 **B 类 1 组** = `latest.remaining`④「表外显示层旁支」三项）→ **✔ 已收口（3/3 项落地，4 条 done 的账做实）；账不动 285/285，done 247 / ref 15 / na 22 / partial 1；`src/` 改 5 文件、`campaign.html` / `snapshot.html` / `banners.html` 各加一个入口、`tests/` 新增 7 支（本轮补 2 支：绿毯逐边）**
+
+- **开局**：`lock status` **IDLE**（0，心跳 270 分钟前 ⇒ 判死锁可接管）→ `:8769/index.html` **200**（serve.py etime 05:55，未重启）→ `sleep 0` → `lock start 2026-12-01T14:40`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径 18/18 ✔、表内 A 行 0 ⇒ A 吃完，B 取 1 组。
+- **本轮特殊**：上一编号（416）在 09:35–10:19 已把「旗面角标记 / 旗面高度 / 快照菱形底板」三项改码 + 写证据，但在跑完测试、记账之前被中断（`CHANGELOG` 停在 09:26 r415、`progress.latest` 仍是 r415、锁心跳停在 10:10）。本轮**同编号续跑**：逐支复跑门禁、重看截图与关键原尺寸帧，再记账；并把第 3 项（绿毯逐条整边点亮）做完。
+- **核实（先看片再动手）**：原尺寸复看 `958410200146497537` f0000 —— 四角**左上/右下空心圆环、右上/左下实心方块**、下缘 1–2px 深色描边、深燕尾；`911913981731885056` f0002 —— 每块贴片是**带黑框的菱形**（黑框均匀、贴片压在中间）；`1078792665980915714` f0575/f0583/f0592 —— 上带**大部分已绿**、中偏左留一片**灰白候选网格**并在两帧内整段减少、f0592 全绿；灰白与绿的边界**落在边与边之间**（看不到半绿半白的边）。`926834721392340992` f0700 —— 420×420 俯视下旗面/兵高比只能读到 ±0.1。
+- **① 旗面形制**：`bakeBanner` 新增 `cornerMarks`（`BANNER_CORNER_MARKS{inset .18,size .072,ringInner .60}`，标记落在**矩形旗身**四角，燕尾旗身 u≤1−notch）与 `edgeInk 1–4px`（按纹素步长判边）；`battle.js` 默认开 `?marks=0` 关档；`banners.html` 按 `?marks=`/`?edge=` 出档。
+- **② 旗面高度**：新 `src/badnorth/flag-metrics.js`（纯数据：`UNIT_TOP .18` / `BANNER_H_RATIO .65` / `bannerHeight` / `bannerBottomY`）；`updateFlag` 的 `H` 与调试风矢长度都改吃它。
+- **③ 快照黑菱形底板**：`SNAPSHOT_PLATE` + `snapshotPlateGeometry(size,{inset})`（纯函数）+ `createSnapshotPlate`（转 45°、renderOrder −1）；`snapshot.html` 第 6 格预览、`window.snapshotPlate` 探针。
+- **④ 绿毯逐条整边点亮**：新 `carpetSweep(C,{frame,frames,from})` —— 按边**靠右端点**降序排，`litCount=round(total·(frame+1)/(frames+1))`，返回 `lit/unlit` 键表（**不重不漏**）、`front`、`litNodes`、`done`；页面 `?sweep=1` + 第 6 步复选框，未亮的边画成白候选网格、节点环跟着点亮；默认档仍走 r415 窗口档（`residueEdges 10`）逐位不变。
+- **门禁**：`banner-cornermarks-r416.mjs` / `snapshot-plate-r416.mjs` / `flag-height-r416.mjs` / `campaign-carpet-sweep-r416.mjs` 四支 node PASS；`banner-cornermarks-r416-browser.cjs`（48 面 48/48、白 0→142、描边 688→1958）、`snapshot-plate-r416-browser.cjs`（底板 11772px、244×244 vs 190×190、负对照 18240px）、`campaign-carpet-sweep-r416-browser.cjs`（litCount 39/194/349==tri、绿 1939→6447、白 5505→0、负对照 `?sweep=0` 仍报 residue 10）三支浏览器 PASS；回归 `banner.mjs` / `bncaves-island-battle.mjs` / `campaign-carpet-fade-r415.mjs` / `campaign-carpet-fade-r415-browser.cjs` / `campaign-dual-r414.cjs` / `campaign-browser.cjs` 全 PASS；截图 5 张 ViewImage 实看。
+- **口径 277（新增）**：「逐帧渐进」要分清**空间线**与**整单位批**两类量具 —— 前者的边界会把一个单位切成两半，用它证「整单位点亮」永远证不出（r415 的窗口档就是这样，量到的是渐变）；后者必须给「本帧集合 ∪ 补集 == 全集」的闭合断言 + 前沿单调，否则「批」只是换了名字的淡出。
+- **如实记（C 定案，不排期）**：旗面徽记种类（片内远超 8 种）、旗底织物纹理、旗宽、f0001/f0003 粗黑线的归属、快照通道语义、绿毯**批次顺序**（灰白块不单向单调，本次取右→左排序作近似）。
+- **收尾**：`record-review` 四条 `--status done`（285/285 不变，账做实）；`coverage-audit.mjs`「账实相符」`{done 247, ref 15, na 22, partial 1}`；`coverage-queue.mjs --write` 0 条；未 commit。
+
+> 表外收口（显示层旁支第二批 · 第 416 轮）：`958410200146497537`（54f 旗面目录）/ `926834721392340992`（776f 旗+风）/ `911913981731885056`（11f 快照）/ `1078792665980915714`（593f 战役图）**✔ 已收口 → 四条仍 done（全部 done 的账做实，无状态变更）**
+> —— ① 旗面**四角圈方标记**（左上/右下空心圆环、右上/左下实心方块，8×8px 于 289px 旗面）+ **描边像素宽** `edgeInk 1–4px`：`bakeBanner({cornerMarks,edgeInk})`，画廊 48/48 面带标记、四角白像素 `0→142`、描边 `688→1958`，默认关档与 r400 逐位相同；
+> ② **旗面高度标定**：片内 ≈0.6–0.7 兵高（精度 ±0.1），旧档 `H=0.10` = 0.556 落在带外 ⇒ 新 `src/badnorth/flag-metrics.js`（`BANNER_H_RATIO .65`）+ `battle.js#updateFlag` 改吃它（0.10k → 0.117k），真实 Battle 读数 0.1175 / 兵高 0.653 / 尾 0.75H；
+> ③ 快照 f0002 的**黑菱形底板**：`SNAPSHOT_PLATE{inset .113}` + `snapshotPlateGeometry/createSnapshotPlate`（转 45°、renderOrder −1），原尺寸量 141/109 = **1.2936** vs 实现 1.2920；
+> ④ 绿毯**逐条整边点亮**：`carpetSweep`（按边靠右端点降序分批、`lit∪unlit` 不重不漏、front 单调左移、末帧 done）+ `campaign.html` 第 6 步 `?sweep=1`，像素 绿 `1939→4538→6447` / 白 `5505→2447→0`。
+> **如实记（C 定案，不排期）**：片内徽记远超本仓 8 种、旗底织物纹理、旗宽未标定、f0001/f0003「粗黑线」是底板收窄还是描边加粗分不出、快照通道语义不可反推、绿毯**批次顺序/分批大小**不可反推（灰白块不单向单调）。
+> 证据 `artifacts/coverage/{958410200146497537,926834721392340992,911913981731885056,1078792665980915714}-review-r416.md`。详见 `三·416`。
+
+## 三·413、第 413 轮（TOP 18 路径列 **18/18 ✔**（本轮无行可改）、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `828984794407170048` 仍定案 C（帧差三选一需人拍）→ 按规则取 **B 类 1 组** = `next[13]`「r412 新立的彩旗绳余项」）→ **✔ 已收口（档距 0.69 层 + 4 档 + 一跨一条档）；账不动 285/285，done 247 / ref 15 / na 22 / partial 1；`src/` 改 3 文件、`tests/` 新增 2 支、改 1 支**
+
+- **开局**：`lock status` **IDLE**（退出 0）→ `:8769/index.html` **200**（serve.py etime 5h03m，未满 6h，未重启）→ `sleep 0 (sleep prevented by UURemote, Electron)` → `lock start 2026-12-01T07:48`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行 ⇒ **A 类早已吃干净**，唯一 partial 是定案 C，故取 B 类 1 组。
+- **取组**：`next[13]` 里唯一写着「可不拍板、按片内读数继续对齐」的一组（另三条 next 全卡人拍板：`next[3]` 四项标定 / `next[11]`②③ / `next[12]` 帧差三选一）。
+- **先核实**（不凭 r412 转述）：① `planWire` 的 `tier` 确为整数层数（`y=(minTop-.2+tier)*L`，tier∈[-3,0]）；② `grep -rn wiresPerPair` 全仓 **0 命中**；③ `want=2+((rndWire()*2)|0)` 只到 3；④ 重看 f0110 原尺寸 + 自做 3× 庭院裁切 —— 同一对墙实为 **3 条**绳、档距约 0.69 层（60 px vs 檐下→地 350 px / 4 层），与 r412 读数一致。
+- **改法**：`wire-route.js` 新增 `tierGap`（默认 1 = 旧口径逐位不变；0<tierGap≤1，非法抛），route 里如实记 `tierGap` 供重放；`decor.js` 加 `WIRE_TIER_GAP 0.69` + `WIRE_TIERS [0,-1,-2,-3]` + `want` 2–4 + `Decor({wiresPerPair})`；`view.js` 读 `?wiresPerPair=1..4`。
+- **验收**：新测 `tests/wire-pair-tier-gap-r413.mjs` PASS（444 基绳 / 673 条同目标低档 / 96 段 0 穿实体 / tier=0 两档距几何逐位相同 / 非法档距 6 档全抛）；新测 `tests/wire-per-pair-r413-browser.cjs` PASS（四档页面，档距从 route 反算 **0.345 wu**、重放逐位一致、世界版本未变、采样 0 穿实体；quad 默认 8 条 5 对 3 对成对 → 单条档 5 条 5 对）；回归 `wire-span-r412.mjs` / `wire-route-browser.cjs` PASS（后者把重放补上 `tierGap:r.tierGap||1`，否则低档 route 会被误判不可复现）。
+- **未拿到（如实记）**：town 实景最多只出到 **2 条**（mixed 2 对全 1 条；quad 5 对里 3 对 2 条）—— 第二档之后沿线 **二层实心墙**落在净空窗口 `[lowest, y]` 内被判挡；片内 3–4 条出现在更宽的跨上，属**场景跨径供给差**，不是档位没开。两条绳在本仓恒平行，片内两侧收拢（两侧锚点高度不同）。
+- **口径 271（新增）**：把「档距」从整数层数抽成可量参数时，**默认值必须逐位复现旧行为**（`tierGap=1`），新档位只改变「第几条」——否则「只改了档距」这句话本身就无法被证伪。
+- 证据 `artifacts/coverage/1212732478458343424-review-r413.md` / `1259838941299183619-review-r413.md`；截图 `wire-per-pair-r413-{mixed,quad}-{default,single}.png` 均 ViewImage 实看（含 2× 裁切）。
+
+## 三·411、第 411 轮（TOP 18 路径列 **18/18 ✔**（本轮无行可改）、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `828984794407170048` 仍定案 C（帧差三选一需人拍）→ 按规则取 **B 类 1 组** = `next[6]`「`rec.walls.q` 与绘制曲面不再同形」）→ **✔ 已收口（两套语义分开命名 + 面积账改吃真画出去的面）；账不动 285/285，done 247 / ref 15 / na 22 / partial 1；`src/` 改 2 文件、`tests/` 新增 1 支、探针 1 支**
+
+- **开局**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 3h43m，未满 6h，未重启）→ `sleep 0` → `lock start 2026-12-01T06:32`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行。
+- **核实**：陡崖支路同一层两个出口形状不同 —— 发出去是 4 个沿 `shape.edgeAt` 弯的 quad（2 列 × 2 行），记录的 `q = [r0[0], r0[2], r1[2], r1[0]]` 只是四角**弦**；`terrain-collide#cut/pushOut` 与 `terrace-profile` 面积账都吃 `q`。⇒ 就是 next[6] 说的「两套」。
+- **量清**（`tools/probe-walls-q-drawn-r411.mjs`，8 世界 586–1170 面）：整世界 −0.09%…−0.23%；Σ|Δ|/Σ弦 0.158–0.306%；逐面 max 2.35%–**8.65%**；弓形 p50 0.0032 / p90 0.0084–0.0094 / max 0.0216 wu。
+- **改法**：`terrainmesh.js` 新增 `quadStat`，4 处记录全补 `a`/`ny`（陡崖按 4 个真 quad 求和），`q` 一字未动；`terrace-profile.js` 面积账吃 `a`/`ny`（`w.a ?? 弦`），新增 `wallAreaChord` 留弦读数；碰撞侧零改动。
+- **验收**：新测 `tests/walls-drawn-area-r411.mjs` **8 世界 PASS**（`a` 与从 `rq`+`edgeAt` 独立重建逐位相等 **maxDiff 0**、`wallArea==Σa`、`wallAreaChord==Σ弦`、Σ|Δ|/Σ弦<2%、侧墙占比 ≥0.9976、**切段端点全在 q 侧棱违例 0**）；回归 `soft-tops-collide-r55`（236.3/153.0/267.6/160.3，maxPen ≤9.9e-10）/ `terrace-facing`（合成面 2/1/1 不变）/ `c09-terrain-b` / `terrace-final-bevel-r55`（24 组合 maxErr 0）/ `terrace-profile-browser.cjs` 全 PASS；页面读数 quad 墙 **165.554**（弦 165.684，−0.078%）、mixed **176.195**（弦 176.317，−0.069%），截图 `walls-drawn-area-r411-terraces.png` 已 ViewImage 实看。
+- **未拿到**：`q` 仍不贴合弯边（碰撞要平面四角）；`rq` 仍只有两行、中行靠 `edgeAt` 重建。
+- **口径 270（新增）**：同一份几何有两条消费路径时，别用「差不多」合并 —— 给每条一个名字和一个量（`q` 弦 / `a`·`ny` 绘制面 / `wallAreaChord` 对账），差多少由账自己说。证据 `artifacts/coverage/walls-q-drawn-r411.md`。
+
+## 三·409、第 409 轮（TOP 18 路径列 **18/18 ✔**（本轮无行可改）、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 仍定案 C → 按规则取 **B 类 1 组** = `next[11]`① 余项「侧沿外 11 cm 斜角幻影踏面」）→ **补法被自建判据否掉、整块回滚；账不动 285/285，done 247 / ref 15 / na 22 / partial 1；`src/` 净零改动，`tests/` 净零改动**
+
+- **开局**：`lock status` **IDLE**（退出 0）→ `:8769/index.html` **200**（serve.py etime 2h34m，未满 6h，未重启）→ `sleep 0 (sleep prevented by UURemote, apsd, Electron)` → `lock start r409-0519`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；`sed -n '37,54p' | grep -c '| **A** |'` = **0**、18 行路径列全 ✔ ⇒ **A 类已吃干净**，唯一 partial 是定案 C，故取 B 类 1 组。
+- **取组**：r408 自己留的余项「侧沿外 11 cm 是斜角幻影踏面（脚高连续但站在空气上）」。r408 把它挂在「要不要封侧向进入会牵动 `move`/寻路」上，本轮走**不动寻路**的那条路：按同一条 `fade` 斜率给带宽两侧各补一片楔面（`navlayer.refresh` 每级每侧 2 三角），让「画出来的面 = 高度场」。
+- **先核实**：`stairAt` 的 `fade` 在 `along ∈ (half, half+.11]` 区间给 `base + (raw-base)·fade`（r408 代码），`navlayer` 的台阶盒子只到 `±width/2` ⇒ **带外那 11 cm 确实「脚高有值、画面上无面」**，缺口成立（不是过期账）。
+- **试做**：`src/world/navlayer.js` 加 `sideSkirt`（默认 true）+ 每级每侧楔面；顶点增量与「两侧×级数×2三角×3顶点」逐架相等（断言通过）。
+- **被自己的判据否掉**：新写 `tests/stair-side-skirt-r409.mjs`（只读 `BufferGeometry` 顶点 + 重心插值求面高，与 `stairAt` 对账）——
+  带内 60 档 **0 违例**、开/关两档面高逐档相同（裙只加在带外，这点对），但**侧沿 200 档里 190 档「没有面 / 面高比踏面低 2 cm 以上」，最低 −0.6364**；
+  单点复算（quad s7 `low=2`，`hw 0.158`）：高度场 `tread 4.6818` vs 几何命中 `4.5411`，差 **−0.1407（28% 层高）**，同点还命中一片来源未定的 `ny≈0.94` 面。
+- **回滚**：无法证明「裙面 = 高度场」⇒ 整块撤掉，试验测试同时删除；`git status --porcelain src/world/navlayer.js` **空**（净零改动），未把未验收的几何塞进主场景。
+- **根因（本轮定位到的，未定案）**：台阶几何是**一架梯一簇三角、全部并进同一个 `BufferGeometry`**，没有逐梯索引 ⇒ 取样时「哪些三角属于这架梯」只能靠局部包围盒猜，多梯格/多层梯互相盖住（同一梯的局部顶点 `al ∈ [−0.274, +0.214]` 而 `hw = 0.158`，框把邻梯顶点卷进来了）。**要收这条，前置工作是给 navlayer 的台阶几何按梯建顶点区间索引**（`stairBuckets`），否则任何「几何 = 高度场」的判据都不可信 —— 已写进 `next`。
+- **回归**（回滚后跑）：`tests/stair-seam-r408.mjs` **PASS**（quad-s7 126 架 / seamChecked 109 / taperZero 109 / maxSeamDelta 0.0758；mixed-s9 42/36/36；quad-s13 127/109/109）；`tests/unit-foot-stairs.mjs` **PASS**（quad 128 架 / 1028 踏面 / settled 24 人 0 悬空 0 埋入；mixed 61/10008）。
+- 证据 `artifacts/coverage/828984794407170048-review-r409.md`。**本轮未 record-review**（`src` 净零改动、片 status 未变、无新帧判读；全帧证据仍指 r407）。
+- **口径 267（新增）**：判「画面上有没有面」不能扫整块合并几何取 `max y` —— 同格多梯的盒子会互相盖住，读数会指到别人家的台阶上；**先要求几何带逐对象索引**，再谈「几何 = 高度场」。
+
+## 三·407、第 407 轮（TOP 18 路径列 **18/18 ✔**、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 仍定案 C → 按规则取 **B 类 1 组** = `next[11]`① 余项「北境基线 houses 族逐条复判」）→ **门禁红牌 1 支收口（`house-fire-slope-browser` 19→25 checks PASS）；账不动 285/285，done 247 / ref 15 / na 22 / partial 1；`src/` 零改动，只改测试判据**
+
+- **开局**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 1h20m）→ `sleep 0` → `lock start r404-0406`；`--take 4` **0 条**；账面 `{done 247, ref 15, na 22, partial 1}`。
+- **核实（不是过期账）**：houses 族 9 支（6 node + 3 browser）先全跑，**唯一红** = `house-fire-slope-browser.cjs` 第 13 项 `FAIL 下坡有位移: y 5→5 (楼层 10→9)`；同 json 里 `sink 0 / treadLevels 1 / maxErr 0`（单元根本没动）。石柱/礁石族 4 支（`rock-island-stages` / `rock-island-c08` / `rock-island-gen` / `mirror-rock`）全 PASS。
+- **归因（两档同码对照）**：同一份 `battle.js`+`battle-navigation.js`，默认（融合）地形 **248 条梯**、选中的 hi10→lo9 梯格宽 **0.456**、梯深 **rise×3×0.11=0.33**、格心到梯脚 **0.268** ⇒ 格心落在**梯级顶面**，单元按到达半径停在梯顶（距心 0.174），脚高恒 5.0；`?bnsoft=0` 旧椭圆地形 **23 条梯**、同一选择得 hi6→lo4 rise2，`y 3.0→2.0` 落定 foot 2.0 ✓。⇒ **不是下坡机制回退，是判据依赖格子尺寸**（口径 264 同型）。
+- **改判据（不放松）**：B1 目标改成「低位格的更低邻格」（BFS 1 跳 floor 8）—— 必须走过梯脚；新增 6 条断言：`低位格有更低邻格`、`下坡有位移 y 5→4.5（降 0.5）`、`落定后不沉进地形 0`、`梯脚交界瞬沉 ≤一格且 ≤0.25s（-0.3197 / 12 帧）`、`落定后脚高贴踏面 0`、`下坡经过中间踏面 3 档`；B2 保留原单层夹具只读形制 `单层落点在梯顶踏面（格宽 0.456 / 梯深 0.33 / 格心到梯脚 0.268 ⇒ y 恒 5）`。断言总数 **19 → 25**。
+- **新口径 266**：`nav.stairs` 是「哪两条格边可以用楼梯连起来」的**拓扑表**，不是「这条梯一定会改变高度」的保证 —— 用它的第一条当夹具以前要先量 `格宽 / 梯深(=rise·3·0.11) / 格心到梯脚`；`梯深 ≥ 格心到梯脚` 时该格的格心本身就在梯级顶面，任何「走到格心应该落到下层地面」的断言都不成立。
+- **新发现（记 `next`，本轮未改码）**：梯脚交界**瞬沉 0.32 / 12 帧** —— `stairAt` 在同一格多条梯之间取**最大踏面**（`if(!best||tread>best.tread)`），交界处脚高上跳 0.5，缓动追平前单元埋进踏面。影响面 = 新地形 248 条梯（旧地形 23 条）。
+- **漂移如实记**：`nav.stairs` 23→**248**（地形换代 + `setback 2`/`softSlopes` 让格宽变窄、相邻层出现大量 1 层小梯），是地形换代所致不是回归。
+- 证据 `artifacts/coverage/828984794407170048-review-r407.md`（387 帧 / 4 张联系表本轮全看）；`record-review` 1 条（status 维持 done，runtime 1）；houses 族回归 `house-char 36s` / `house-door 45s` / `house-project 142s` 全 PASS；`coverage-audit` **账实相符**；`src/` 零改动，未 commit。
+
+## 三·405、第 405 轮（TOP 18 路径列 **18/18 ✔**（本轮无行可改）、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 仍定案 C → 按规则取 **B 类 1 组** = `next[10]` 余下的**最后一组共享证据** `region-groups-review.md`（`938422757288792064` 450f + `938405900573986816` 323f））→ **✔ 已收口（共享证据 7 组 14 条 → 0；账不动 285/285，done 247 / ref 15 / na 22 / partial 1，两条本就是 done，本轮是把 done 的账做实）**
+
+- **开局**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 5m22s，r404 收尾刚重启）→ `sleep 0` → `lock start r405-2026-12-01T0246`；`--take 4` **0 条**；`{done 247, ref 15, na 22, partial 1}`。**标签纠错**：先用 r404 起锁，发现 r404 已于 02:39 收尾 ⇒ `end` 后按 r405 重起（重起后 `status` 报 BUSY 是自持锁，不是并发）。
+- **核实不是过期账**：模块/页面/测试四件都在 —— `src/core/region-groups.js`、`src/campaign/campaign.js:62`（`groupRegions(..., { relaxPasses: 8 })`）、`campaign.html:104–111`（`#group-frame` 滑杆 + 逐组 `strokeRect`）、`tests/region-groups.mjs` + `-browser.cjs`。
+- **① `938422757288792064`（450f / 19.430fps / 23.159s）**：5 张联系表（00–04，f0000–0449）全看 + 原尺寸 f0000/0139/0449。色块由碎到整、**三轮慢放**；时间戳大间隔只有 f0137 0.75s / **f0141 1.80s** / **f0312 1.80s** / f0446 0.84s，而这几处 **dGray 全 <1** ⇒ 同机位拼接、「重置」只是颜色重来，机位没动。f0139 读出 9 个组框 + 六色 + 左右白菱形起终点；f0449 7 个组框、色块明显比首帧大。
+- **② `938405900573986816`（323f / 10.702fps / 30.179s）**：4 张联系表（00–03，f0000–0322）全看 + 原尺寸 f0000/0142/0322。**硬切帧恰为 {1,37,72,107,142,171,207,236,274}**（dGray 6.16–7.93），与 frames.json 时间戳跳变（1.41/1.29/1.92/1.47/1.77/2.07/1.41/1.77/1.41s）一一对应 ⇒ **9 段独立拍摄**、同机位剪辑，段内连续生长。f0322 蛇形链 6 组 + 组框 + 底端白菱形。
+- **新口径 264（量具）**：判「是不是同一场连续拍摄」不能只看联系表 —— 用逐帧 dGray（240×240 灰度 L1）找硬切，再与 `frames.json` 的**时间戳跳变**对账：两者重合 = 拼接点；时间戳跳而 dGray 不动 = 同机位另一段。本片 450f 那支正是后者（联系表上像「重置」，其实没换机位），323f 那支 9 个切点全重合。
+- **形制差（如实记，C 类不排期，不算机制缺口）**：① 片内起终点是**两个白色菱形**，本仓第 4 步是青/红实心圆点（`campaign.html:127`，`#3fd6d0` / `#d6503c`）；② 片内节点菱形 vs 本仓圆环 + 灰散开圆；③ 带 padding 前线 / Bezier / 两侧场细分仍为页面可选未接。
+- **门禁**：`tests/region-groups.mjs` **PASS ×2**（100 seeds → moves 128 / snapshots 4455）；`tests/region-groups-browser.cjs` **EXIT 0**（12 次换图 `actual 6/6`、`cutAfter≤cutBefore`、滑杆首中末、切第 5 步隐藏组控件、errors 0）。截图 `region-groups-initial.png`（0/41）/ `region-groups-final.png`（41/41）本次重跑生成并 ViewImage 实看。
+- 证据 `artifacts/coverage/938422757288792064-review-r405.md`、`artifacts/coverage/938405900573986816-review-r405.md`；收尾 `queue --write` 0 条、audit 账实相符、`lock end` IDLE；`src/` 零改动，未 commit。
+
+## 三·403、第 403 轮（TOP 18 路径列 **18/18 ✔**、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 仍定案 C → 按规则取 **B 类 1 组** = r402 新记的「调试叠加层 / 每队独立徽记 / 旗面尺寸」= 两条同模块军旗片 `926890207298899969`(389f) + `926834721392340992`(776f)）→ **✔ 已收口（「调试叠加层」这一条真缺口；账不动 285/285，done 247 / ref 15 / na 22 / partial 1，两条本就是 done，本轮是把 done 的账做实）**
+
+- **开局**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 4h47m）→ `sleep 0` → `lock start r398-0133`（标签沿用开跑时填的号，正文记第 403 轮）；`--take 4` **0 条**；`{done 247, ref 15, na 22, partial 1}`。
+- **核实（这次不是过期账）**：`grep -rn "flagdebug|windDebug|flagDebug"` 全仓**零命中** ⇒ 「调试叠加层本仓无入口」是真缺口；两片 note 末句都写着「仍缺调试叠加层」。
+- **改码**：新增 `src/badnorth/flag-debug.js`（`FlagDebugOverlay`：`wire` 每面旗 11 竖 + 20 走线 = 31 段、`dots` 3 个白点、`wind` 杆顶红矢、`setField` 14×14 风场格点 196 点 / 364 边 / 196 红短矢，格点按 `#groundY+0.03` 贴地）；`src/badnorth/battle.js` 加 `?flagdebug=1`（缺省 `flagDebug === null`）、`#flag` 挂、`#updateFlag` 逐帧更新。**旗面几何 / 风场取值 / 碰撞零改动**。
+- **关键判据（新）**：线框**每帧从 cloth.geometry 抄顶点** ⇒ 「线框 == 当前旗面顶点 maxDiff **0**」+「手推 0.3s 后线框位移 **0.02411**」两条合起来才能否掉「烘焙一份静态线框」的假绿。
+- **门禁**：新测 `tests/flag-debug-overlay-browser.cjs` **ALL PASS 14 项**（段数 31 / 竖线成对 11 / 白点 3 / 红矢 1 `#e8563f` / 三面旗 / maxDiff 0 / 位移 0.02411 / 196·364·196 / 冻 `render(0)` 噪声 **0 px** / 开/关 **3908 px** / 关档 null + 场景 0 个 `flagDebug`）；回归 `banner-browser.cjs` EXIT 0。
+- **逐帧**：`926890` f0130 侧视时白线被透视压成**竖缝** ⇒ 线贴在几何上；三次白色体块硬切（0020–0029 / 0104–0116 / 0277–0287）。`926834` **f0460 起**才出现黑点网格 + 红曲线；f0700 三旗鼓包相位互不相同；4× 裁切量出「白底蓝记 / 绿底浅纹」两种底纹、旗面 ≈ **0.6–0.7 兵高**。
+- **仍缺（进 `next[10]`）**：① 每队独立**底纹**（本仓无「底纹」层，只有纯色底 + 单徽记）；② 旗面高度标定（`H=0.10` ≈ 0.55 兵高 vs 片内 0.6–0.7）；③ 尾齿齿距 / 顶部折角；④ 白色体块地形入口。
+- 证据 `artifacts/coverage/926890207298899969-review-r403.md`、`926834721392340992-review-r403.md`；截图 4 张 ViewImage 实看。
+
+## 三·401、第 401 轮（TOP 18 路径列 **18/18 ✔**、表内 `| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 仍定案 C → 按规则取 **B 类 1 组** = `next[9]` 阈值判据普查的**残差 2 支**）→ **✔ 已收口（`noPairTests` 2→0、严格档 23→22）；账不动（285/285，done 247 / ref 15 / na 22 / partial 1），`src/` 零改动、`tests/` 改 2 支**
+
+**先核实再动手**：这两支不是 r395/r397 那种「PAIR 正则漏认」的误报，是真缺口 —— 共同病型是**空跑假绿**。
+① `corner-footprint-browser` 唯一的数值判据是 `pixels>10000`，而**完全不做切角**也有 276 676 px（`#cut=0` + 勾切四角，面积比 1），
+判据对「切角是否生效」零判别力，只证明「画布被画过」（口径 255 同型第 3 例）；
+② `ui-interaction-browser` 的「弹出条 y 离散 <1」本身量得出两态（菜单 324.917 vs 弹出条 0），但**空集代入 `Math.max(...[])-Math.min(...[]) = -Infinity`，`-Infinity<1` 为真** ⇒ 0 颗按钮时自动通过，且没有「同一把尺子量已知竖向容器」的负对照。
+
+**改法（只动测试，页面本来就给了 `#cut`/`#all`，不需要新入口）**：
+`corner-footprint` 抽出 `read(cut,all)` 一次读齐 px/边数/面积比，新增 `area==1`（cut=0）、同态两次 `noise 0/0`、
+`uncut > 200000`、**`drop = uncut − cut > 100000`（实测 131 608）**，原 `pixels>10000` 降级为「切角后仍须有绘制」；
+`ui-interaction` 加 `slots.length>=6`、`menuSpreadY>100`、`rects.length===3`（堵 `-Infinity`）、`menuSpreadY−popSpreadY>200`、
+`popSpreadX>100 且 >popSpreadY*10`、`distinctY===1`。
+
+**注入反证（防「新判据又一层假绿」）**：摘掉 `#cut`/`#all` 的 `oninput` 让切角永不重绘 ⇒ 读数 px 262 870 / 面积比 .9375，
+**旧判据 `262870>10000` 通过**，新判据 `drop>100000` 与 `area==.5` 双红；`#menu{display:none}` ⇒ `spreadY 0`，`menuSpreadY>100` 红；
+空集代回 ⇒ `rects.length===3` 红。正常态两条新判据 PASS，即「该过的过、该红的一定红」。
+
+**验证**：`tests/corner-footprint-browser.cjs` PASS（px 145068 / uncut 276676 / drop 131608 / noise 0 0）；
+`tests/ui-interaction-browser.cjs` PASS（menuSpreadY 324.9 / popSpreadY 0 / popSpreadX 172）。
+截图 ViewImage 实看 3 张：`corner-cuts.png`（49 格 6 边 面积比 0.750，单角斜切、交替方向）、`ui-menu.png`（8 颗竖排斜按钮、无重叠、槽位不转）、
+`ui-confirm-mobile.png`（390×844 三颗横向并排全在屏内）。证据 `artifacts/coverage/threshold-judge-residual-r401.md`。
+
+**余项如实**：`ui-interaction` 仍在严格档（布局几何没有「关档」可开，负对照只能是同页竖向菜单），属工具口径上界，不再排轮次。
+
+## 三·399、第 399 轮（TOP 18 路径列 **18/18 ✔**、表内 `**A**` 行 **0**、队列 0 条、唯一 partial `1459` 仍定案 C → 按规则取 **B 类 1 组** = r398 新立的 `next[11]` badnorth 基线重核里的**真红一条** `tests/bncaves-island-battle.mjs`，归到片子 `906416813810049025`（725f，cave tileset））→ **✔ 已收口（门禁由红转绿；账不动 285/285，done 247 / ref 15 / na 22 / partial 1）**
+
+**先归因（没凭 next 的话动手）**：`probe-caves-r399.mjs` 打洞格逐层实心位 ⇒ quad/seed7 的洞格 8/9「顶 4 = f+3」被削成「顶 2 的实心列」（`solidFromF` `10010`→`11000`）。洞格顶岩也是 rock ⇒ `ground == top`，r398 那条「房子格 `top > ground` 别动」的护栏**结构上挡不住** `world.fill(c, t-2)`（整列重写）。第二件事用 `probe-nav23` 定位：quad/seed23 的 164/450 唯一通道是 452，452 被小屋抬成 6 ⇒ walk=0 ⇒ 桥断；r398 把账记在**远处台地**头上（削平 164/450），而那两格正是带洞塔顶（`bits 11001`）⇒ 削平 = 删洞。
+
+**改法（3 处，都在 r398 那一步上）**：① 列内实心位不连续（有内部空洞）的格**不进削平**，单记 `unreachableVoid`；② 断桥先摘**挡路的小屋**（撤销抬升、墙色回默认，记 `postHouseRemoved`），摘不动才回退削台地；③ 终态用真实 nav 复算 `unreachableAfter`（拆房那一支走 `continue` 会留旧账）。
+
+**判据改成供给驱动**：新增只读 `caveSupply(world)` / `world.bnCaveSupply`（不消耗 rng）⇒ 测试分两句「洞必须挖出来」「地形给了穿山候选就必须成拱」。misleading 的旧句是「quad/mixed 都必须有穿山隧道」—— **供给是世界常数**（口径 190/221 类），不是产品回归。
+
+**读数**：quad tunnels 2/through 2/supply{4,4}/unreachableAfter 0/unreachableVoid 2/postHouseRemoved 1/throughRoutes 2/landed 1；mixed tunnels 1/through 0/supply{1,0}/unreachableAfter 0/landed 1。`nav-walk-graph` 削台 607→**601**（少掉的 6 格 = 不再被削平的洞格），6 个 quad seed stuck 0。
+
+**仍缺（如实）**：`island.js` 换 `generateTerrain`（softSlopes + setback 2）后小岛（mixed r9）成单调阶梯 ⇒ 低层厚岩供给 0（f=1 起点 0、f=2 起点 1 且 4 步内无第二洞口），mixed 只能挖死巷。把洞底抬到 4 层能凑出穿山，但片中 frame-0650 洞口都在**底部**（沙滩/低台），形制不对，不采用；「无厚岩时人工堆岩包」属生成期取舍，进 `next` 待拍板。
+
+**验证**：`bncaves-island-battle` / `c02-bn-fx-b` / `nav-walk-graph` / `cave-light` / `battle-navigation` 五支全 PASS。`tests/cave-light.mjs` 另修两处**老假设**（单格薄岩墙 `poly` 退化成一点：沿轴采样与「内壁面朝向」整段无定义）；`tests/bncaves-island-battle.mjs` 补死巷分支。证据 `artifacts/coverage/906416813810049025-review-r399.md`（8 张联系表 + frame-0650/0300 原尺寸实看）。未 commit。
+
+## 三·397、第 397 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 复算后仍定案 C → 按规则取 **B 类 1 组** = `next[9]` 阈值判据普查第 4 批 + 量具 v2）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；积压 37 → 2 支（严格档 23）；抓到 1 条不区分的判据并补上 A/B，`src/` 零改动、`tests/` 改 2 支、页面改 1 处、`tools/` 改 1 支**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200** → `sleep 0 (sleep prevented by Chrome/Electron/UURemote)` → `lock start 2026-11-30T21:50`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、A 行 **0** ⇒ A 类已吃干净，按分数往下取 B 类 1 组。
+- **先复算唯一 partial（不凭记忆）**：`tests/patch-seam-fill-bound.mjs` **PASS 11/11** —— 684 条有面积裂口、**217 条两种对角都必出针**、实际可见针 66；`phase` 1/2/4 反向（带宽 1.255→1.43→1.694→1.711、针 66→61→74→82）⇒ 填法层尽头，仍定案 C，本轮不吃。
+- **核实 `noPairTests` 到底真不真**：复扫 **37 支**（不是 34，测试在动），逐支全文读 4 支 + 抽读 3 支，**7/7 都实质有负对照**，全是**判定工具的写法盲区**：`courtyard-grass` 用三态跑法 `plan('closed'/'elevated'/'open')`、`loop-lift` 用 `measure(1.0,1.1)/(3.6,1.1)/(3.6,0.7)`、`node-graph` 用 start→mid→done→**back 回位**、`palette-slots` 用两次渲染差分、`slots-expand` 用 before/after 同点探针。
+- **真缺 2 支，已补**：① `terrain-burial-skirt` 像素层只有绝对下界 —— 页面加 `?skirt=0` 关档后**实测** `skirt 313→13 / shadow 433→27 / rows 9→4`、噪声 0、规则层 faces/bands/notches 不动 ⇒ 顺带抓出 **`pix.rows >= 3` 在关档时仍成立（4 行）＝不区分判据**，改成 A/B 比值 + rows 差 + 回位；`painted.eaveNotches` 从规则数改成**真绘制计数**。② `lighthouse` 只有 `postCount>=20` 一条绝对计数 —— 同构造器补五种「不该有塔」的世界：`short 0 / rock 0 / inland 0 / notch 0 / repeat [1,1] / goodPosts 72`。
+- **量具 v2**（`tools/threshold-judge-audit-r392.mjs`，自证 **14/14**）：r393 的 `PAIR` 是字样表，改按**结构**分五型 `cmpTwo / deltaName / zeroInv / multiState / roundtrip`（后者认 `assert.equal(量, 量)` 往返）。两级并列报：字样 93 → **结构 2** / 严格档（真跑过第二个状态）**23**，不许混用。
+- **口径（第 255 条）**：「画布上出现某色像素」不是机制证据，只有「关掉这一层掉多少」才是；设界前必须先量关档读数（本轮 13 px / 4 行残差是别层混色），否则会把一条关档仍成立的下界当判据写进验收。
+- **验证**：量具 `--selftest` 14/14；`terrain-burial-skirt` / `lighthouse` / `terrain-stages`（同页回归）/ `node-graph` / `loop-lift` 五支浏览器测试全 PASS；`patch-seam-fill-bound.mjs` PASS 11/11。截图 `terrain-burial-skirt-r106.png`（开档：屋顶下有檐下暗带）与 `terrain-burial-skirt-off-r397.png`（关档：暗带消失）均 ViewImage 实看。
+- **仍缺**：① 残差 2 支（`corner-footprint` / `ui-interaction`）待读、严格档 23 支待核；② `1459` 等拍板；③ 四项美术标定；④ `rec.walls.q` 语义对账；⑤ 共享证据 6 组 12 条。
+- 证据：`artifacts/coverage/threshold-judge-batch4-r397.md`、`artifacts/coverage/threshold-judges-r397.json`；未 commit。
+
+## 三·395、第 395 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 复算后仍定案 C → 按规则取 **B 类 1 组** = `next[9]②`「`noPairTests` 余支」的第 2–5 支：`river-nav-sphere` 12 / `atlas-tree-phases` 10 / `grid-patch-families` 10 / `mixed-perspective` 10）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；4 支全部判为 `PAIR` 正则漏认（无一支真缺负对照），`src/` 零改动、`tests/` 改 1 支（只加读数不加判据）**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 5h42m，未满 6h）→ `sleep 0 (sleep prevented by apsd…)` → `lock start r395-2028`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、A 行 0 ⇒ A 类已吃干净，按分数往下取 B 类 1 组。
+- **先复算 1459 的卡点（不凭记忆）**：`tests/patch-seam-fill-bound.mjs` **PASS 11/11** —— 有面积裂口 684 条、其中 **217 条两种对角都必出针**（厚度 p50 0.17 格、最优 aspect p50 20.03）、实际可见针 66 < 217；`phase` 1/2/4 → 带宽 p50 1.255→1.43→1.694→1.711、针 66→61→74→82（反向）。⇒ 填法层（选对角/翻转/细分/焊死/相位）已尽头，唯一出口是**生成期切补丁相位**（要重排 grid-patch-rigid 全部基线）⇒ 维持 partial，**本轮不吃它**，不硬凑 done。
+- **① `river-nav-sphere-browser.cjs`（12 条）= 误报**：配对态 6 处（L63 tDown<tUp、L64 tUp<walk、L66 upDownRatio>1.2、L67 detour<1、L71 **47/47** 条主干全满足、L122 ratio∈0.3–0.85）。本轮想再补一条二态对照（假设「有高差河格边不得命中 0.3/0.65」）——**前提被实测证伪**：39 对高差边**偏离 0 对**，即价差是**流向价**、与高差无关。故按口径 248/252 只留 `steepPairs/steepOff` 读数、不设界（否则就是一条必红的假门禁）。复跑 **PASS**：seed3 391 边/58 汇流/tDown .725/TUp 1.090/speedup 3.49/detour .524；seed5 398/62/.646/1.105/3.33/.456；`priceBad 0`、`directed 782`、`ratio .665`。L50/L56/L112 三条供给绝对数属**口径 221 类**（不是缺负对照），已单列进 `next`。
+- **② `atlas-tree-phases-browser.cjs`（10 条）= 误报**：三段机位同板互证（L102 nodes 相等、L103 spanRatio<0.45、L104 halfInk<38°×0.6 ↔ L105 >8000、L106 color>38°×0.7）+ L114 同 URL 重开逐位相同（噪声 0）+ 三条结构恒等式（branches==nodes−1、layers==maxDepth+1、leaves==report().leaves）。
+- **③ `grid-patch-families-browser.cjs`（10 条）= 误报**：两条逐数对账（L35 族和==四边格、L49 五类边和==边数）+ L87 换种子必须变 + L103 按面型着色两色齐。
+- **④ `mixed-perspective-browser.cjs`（10 条）= 误报**：stock↔mixed 两条互反（L33/L34、L35/L36）+ k=0 与普通透视逐值相同（L56）+ k 单调 0→1（L53–L57）+ `repeatDriftPx` 必须 0（L26）。
+- **口径 253（本轮新增）**：给「某值精确等于 X」补负对照前，先量「另一个状态是 X 还是 Y」。本轮假如硬留 `assert.equal(steepOff, steepPairs)` 就是按机制想象写判据、必红的假门禁。
+- **仍缺**：① `noPairTests` 余 **34 支**（4 支/轮）；若连续两批全误报，应把 `PAIR` 正则换成「同量二态」的结构判定而不是继续人工逐支读；② `1459` 等拍板（0 针 vs 精确正方）；③ 四项美术标定（灌木 w≈0.36 / u.brace / 瀑布帘·龛宽比 / 彩旗每跨条数）。
+- 证据：`artifacts/coverage/threshold-judge-batch3-r395.md`；`src/` 未动，未 commit。
+
+## 三·393、第 393 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 `next[9] ①`「阈值判据普查第一批」= 表外 1 组）→ **✔ 已收口（量具口径修正，「无负对照」名单 97 → 39）；账不动（285/285，done 247 / ref 15 / na 22 / partial 1），`src/` 零改动、`tests/` 零改动，只改 `tools/threshold-judge-audit-r392.mjs`**
+
+- **开局**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 4h37m，未满 6h）→ `sleep 0` → `lock start r393-1922`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行** ⇒ A 类已吃干净。
+- **为什么不动 1459（先核实再决定）**：读 `src/core/grid.js:414–1013` 确认 `snapCap / edge / slitWeld / stripSub / flipMaxEdge / phase` 六旋钮全在，`stripSub` 的拉链带子带细分（811–860）也在；r336 已钉死默认档 1558 格带 / 1.255 格 / 66 针，r385 把「带宽 ↔ 正方 ↔ 针」量成 7 档并证死无第三组参数，r327 已把 `phase` 整格对齐**实现并证伪**（带宽 1.255→1.43/1.69/1.71、针 66→61/74/82）⇒ 残差是生成期取舍（牵动 `grid-patch-rigid` 全部基线），属拍板项，不重复撞击。
+- **① 核心结论（可复用）**：「97 支测试没有负对照」**数的是关键词不是结构**。抽样 5 支逐行读，5/5 都实质有，写法是二态配对：`cage` 的 `continuous` 对 `legacy` 两档各渲一次 + 残差双向夹；`anchored-billboard` 的 `for(const mode of [0,1])` 两趟（mode 1 漂移 `<3e-5`、mode 0 漂移 `>.01`，互为反向）+ GPU/CPU 交叉对账；`icons-flair` 的非法值/已释放 toolbar 必须 `rejected` + 装饰时间轴 t=.4 为 0 / t=3.2 `>0` 的正反相；`sprite-hit` 的 `reversed` 换边 + `goreOff` 关档两半屏必须 0；`wind-snow` 的 `reverse(180°)` 要求 `wind[0]<0` 与 `forward(0°)` 要求 `>0`。
+- **改法（只改量具）**：`tools/threshold-judge-audit-r392.mjs` 新增 `PAIR` 判定（字样 ∨ 结构配对，补 `回位/restore/unchanged/identical/roundtrip/reversed/legacy/rejected/snapshot/paused/goreOff/mode 0|1/setDebug(...false)/=== 0`），行里加 `hasPairedState`、报告加 `testsWithoutPairedState` + `noPairTests`，两个数并列出并标明口径。分类器一字未改。
+- **验证**：`--selftest` **7/7**；复扫 **408 支 → 272 支含判据 / 1716 条**、`{ratio 700, pixel 945, bright 69, factor 2}`（与 r392 逐数相同）；「无负对照」**97 → 39**；`tests/cage-browser.cjs` **PASS**（mixed 0.0167 / quad 0.0170）。证据 `artifacts/coverage/threshold-judge-pair-r393.md`、清单 `artifacts/coverage/threshold-judges-r393.json`。
+- **口径（第 248 条，口径 125 的同型第 2 例）**：审计类脚本的「有/无 X」判据**必须先定 X 的**结构形态**再写正则** —— 本仓的负对照普遍写成二态（两趟渲染 / 换边 / 关档 / try-catch 拒绝 / 回位），只认 "negative control" 字样会把 60% 的测试误判成缺失，进而把积压量估大 2.5×。修法是把「配对形态」也写进判定，并让报告同时给上界与下界。
+- **如实边界**：39 是**下界**（`=== 0` 等偏松，可能仍多算）；余 7 支只做关键词扫描、未逐行核；只跑了 1 支回归（`cage-browser`），另 4 支「有配对」是**读码**结论不是运行结论。
+- **下一轮**：① 把 39 支（`noPairTests` 名单）逐支读过，真缺的按「结构量 + 上界 + 负对照」三条件补齐（建议 4 支/轮）；② 1459 仍等一句拍板（0 针 vs 精确正方）；③ 共享证据文件余 6 组 12 条（`next[10]`）；④ rot 续批 `901842167508992000` / `943230624369868800` / `1579478470098243584` / `1707497006640365880`。
+
+## 三·391、第 391 轮（TOP 18 路径列 **18/18 ✔**、表内 `**A**` 行 **0**、队列 `--take 4` **0 条**、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = r389 立的 `next[5]`「球面页 `crowns 36→10` 待查」）→ **✔ 已收口：结案为口径错（变体 0 被当成树总数）+ 真实供给侧下降；账不动（285/285，done 247 / ref 15 / na 22 / partial 1），`src/` 零改动，`tests/` 改 1 支**
+
+- **开局**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py 未满 6h，照跑）→ `lock start r391-1810`；`--take 4` **0 条**（285/285、`{done 247, ref 15, na 22, partial 1}`）；TOP 18 路径列 18/18 ✔、表内 A 行 0 ⇒ 按规则落到 B 类，一次 1 组。
+- **取组依据**：TOP 18 已清空，B 类里**不依赖人拍板**的只剩 `next[5]`（球面 crowns 归因，r389 新立）/ `next[6]`（`rec.walls.q` 语义，牵动碰撞与面积账，需整轮）/ `next[9]`（阈值判据普查，整批）。按「一组 ≈ 0.5 轮、能当场结案」取 `next[5]`，**未凑第二组**（A 类为 0，B 类规则上限 1 组）。
+- **先核实再动手**：`grep crowns` 打到两处 —— `vegetation.js:479` `this.crowns = CROWNS.map(...)`（**3 个变体各一个 InstancedMesh**）与 `tests/sphere-props-browser.cjs:67` `scan(veg.crowns[0].m, veg.crowns[0].m.count)`（**只扫第 1 个变体**）。⇒ r386/r389 台账里的「crowns 36 / 10」是**变体 0 的实例数**，不是树总数，两轮并列比较不成立。
+- **页面真跑读数**（只读探针 `/tmp/probe-crowns-r391b.cjs`，`sphere-runtime.html` 默认档 R=8）：三变体 **[10, 10, 9]**、和 **29** == `veg.stats.trees` **29** == `crownPlacements` **29** == `trunks` **29**（四路自洽；`max.crowns 400` 远未顶，`meshCounts` 同为 [10,10,9]）。
+- **真缺口在哪（供给侧，不是过滤）**：同探针读到 `totalCells 2023` / `byKind` grass **65** · slope **360** · dry **71**，树/草格 = 29/65 = **0.446**（正常量级：`k = 1 + (hash<0.35)`）；`capKind` 那 12 行 `git diff` **一字未改** ⇒「草地被重分类成坡面」证伪。世界形态确实变了（同页 `tufts 3712→6059`、`shrubs 556→776`、贴球实例 `7108→11060`），即 r350–r352 软坡/台地改动后**坡多台少**，平地草格只剩 3.2% ⇒ 树 ~104（按变体均分推断）→ 29。
+- **改法（只改判据，不改产品）**：`tests/sphere-props-browser.cjs` ① `crowns` 改为**三变体全扫**并输出 `{n, perVariant, meshCounts, treesFromStats, trunks}`；② 新增 **4 条口径锁** —— `ΣperVariant == n`、`n == stats.trees`、`n == trunks.count`、`meshCounts[i] >= perVariant[i]`，任一不成立即红；③ `tufts`/`shrubs` 原两条残差断言原样保留（没顺手放宽）。
+- **验证**：`sphere-props-browser` **PASS**（R=8、实例 **11060**、径向残差 **3.55e-15**、换基 1.33e-15、tufts 6059 / shrubs 776 / **crowns n 29** maxRadial 1.50e-7 / `flat` 22418px / 回位 0 / 噪声 0 / 隐藏 6 层全 true / offMode 0）；`sphere-props.mjs` **5/5 ALL PASS**；`sphere-sea-wrap-browser` **PASS**（海壳 8385v / 16128tri、岸带 maxRadial 3.30e-7、seaOff 49259px、noise 0）。截图 `artifacts/coverage/sphere-props-crowns-r391.png` 已 ViewImage 实看；联系表 `sheet-01.jpg` 本轮实看（sheet-00/02 沿用 r389 同日全看）。
+- **口径（第 247 条）**：一个模块有**多个子网格/变体**时，台账里的「XX 实例数」必须给**总数 + 变体明细**，并与模块自报的 `stats` 对账；只报 `list[0]` 的计数，跨轮一比较就会凭空长出「3.6× 掉落」这种假缺口。判据侧的修法是把「总数 == stats == 从属实例数」写成断言，而不是靠人记住口径。
+- **仍缺**：① 唯一 partial `1459169210752507904` 等拍板（0 针 vs 精确正方，r385 已量化）；② 四项美术标定（灌木 `w≈0.36` / `u.brace` / 瀑布帘·龛宽比 / 彩旗每跨条数）；③ `rec.walls.q` 语义对账；④ 树总数下降只能给方向 —— 要逐格对账得先钉一个固定 seed 的球面夹具（无 r286 世界快照）；⑤ 阈值类判据普查（口径 221/222）积压 12 轮。
+- **下一轮**：① `next[9]` 阈值判据普查可独占一轮（从证据最老批次起）；② 若拍板 1459 → 按 r385 曲线二选一，一轮可落；③ rot 续批 `1699038611125985317` / `1215642481162887168` / `1580162341668237312` / `1707490274425884929`。
+
+## 三·389、第 389 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = r388 排定的 rot 现算续批 4 条 `926903893866541057` 516f / `1768627849529893109` 229f / `1580158269267406849` 283f / `1191990107785572352` 316f）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；四支测试全 GREEN，其中 `1580` 的旧 note 末句「缺片内瓣径差异与顶部亮边」被**证伪为过期账**，补了一支把两条都量出来的浏览器断言；`src/` 零改动**
+
+- **开局**：`lock status` **IDLE**（0）→ `:8769/index.html` **200** → `sleep 0` → `lock start r388-1656`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行 ⇒ B 类 1 组。取组依据 `evidence-rot-r351 --since=72` 现算：128 候选 / 近 72h 75 条，`view.js` 与 `vegetation.js` 均 **1.1h 前改**（r387）⇒ 按口径 229 分散取 view×2 / vegetation×2。
+- **① `926903893866541057`（516f · 风向量/雪）**：6 张联系表全看。俯视绕岛（0000–0219）→ 低机位近侧视（0220–0379，雪柱直接压在建筑立面前、不被裁）→ 回俯视（0380–0515）。片内只有一条机制：全域统一向量场 + 场不做局部扰动 + 粒子不遮挡。`wind-uniform-snow-browser` **PASS**：方向离散 默认档 max 87.967° vs 原作档 **0°**、速度比 1.000、雪在实心内 **0 vs 57**、穿建筑一步位移 **0.017 vs 9.814**、雪像素 902/690、噪声 0、开合差分 1832。与 r261 逐项一位没动，只有像素计数随世界重建漂。
+- **② `1768627849529893109`（229f · 球面）**：3 张联系表全看。整片是**只有地形 + 水的球**，水面沿球面包满无直边，全程无树/屋/船/鸟/旗/灯塔 ⇒ 附属层只能靠页面验。`sphere-props.mjs` **5/5** + `sphere-props-browser` **PASS**（20 个 InstancedMesh / **11060** 实例 / 径向残差 **3.55e-15** / 换基 1.33e-15 / tufts 6059 maxRadial 3.38e-7 / shrubs 776 / crowns 10 / 6 层逐帧层隐藏并记名 / 贴球 vs 不贴球 22435px / 关档还原 0px·0 矩阵 / 噪声 0）+ `sphere-sea-wrap-browser` **PASS**（海壳 8385v/16128tri、岸带 maxRadial 3.30e-7、upFlip 径向 6162 vs 世界 3512）。**漂移如实记**：实例 7108→11060、tufts 3712→**6059**（= r387 抬上限后本页需求数）、shrubs 556→776、**crowns 36→10**、贴球差分 17427→22435px；径向残差一位没变 ⇒ 机制站得住，`crowns 36→10` 的原因**本轮未定**（r286 后世界/落位多轮改过，无法归到单一改动），已进 `next`。
+- **③ `1580158269267406849`（283f · 行进的立方体团块植被）**：3 张联系表全看。树冠是整坨融合圆包、包间平滑无折痕、**同一冠能数出大小不一的瓣**、**上表面比下半部亮**、0208 起一只白鸟掠过。旧 note 末句挂着「缺片内瓣径差异与顶部亮边」——按红线（note 里有「缺」就不该只写 done）本轮**先核后判**：① `vegetation.js` 三个 `CROWNS` 的包半径 **0.09–0.19**（同冠内 2.11×）；② 冠体着色 `diffuseColor.rgb *= 0.72 + 0.28 * vTip`（顶 1.00 / 底 0.72）⇒ **两条都在，旧 note 是过期账**。补 `tests/canopy-lobe-rim-r389-browser.cjs`：瓣径 spread **1.467/1.439/1.450**、方位峰 **3/3/3**、负对照球 spread **1.0000** 峰 **0**、顶部亮边 10825px 上 0.1165 / 下 0.0876 = **1.331×**；`canopy.mjs` PASS（428v/852tri/hardEdges 92/hardBefore .0381→.0297）+ `canopy-browser` 四场景 PASS。
+- **④ `1191990107785572352`（316f · 灌木锚定卡片）**：4 张联系表全看。单栋小屋转台，灌木在正/侧视有厚度、**俯视段（0030–0049 / 0170–0189 / 0250–0274）仍是立体圆丘**、全片无一帧塌成纸片或翻面 ⇒ anchored center vert 成立。`anchored-billboard-browser` **PASS**：mixed 6059 drifts `[0.11062, 0]`、quad 8263 `[0.09154, 0]`、锚定档中心恒等 **0**、legacy 档 0.09–0.11；与 r377 差 7e-5（摆叶相位）。`tufts 6059/8263` 同时是 r387 改动的锚定桩（丢 0）。
+- **口径（第 248 条）**：「顶端 vs 底端」这类**比值判据**必须先保证两端落在**同一个物体**上。第一版量具把整岛三冠实例一起框进去，上下两带落到不同距离的树上（远处被雾压暗），读出 **0.739**（上反而更暗）—— 与实现无关。改成「只留一棵 + `count=1` + 拉到 3× 包围球」后读出 1.331×。与口径 230（回位要先冻时间轴）同族：**量具框错了，读数是负的也不会报错**。
+- **新增视频 0 条**；`src/` **零改动**、`tests/` 新增 1 支；`record-review` 4 条（共 **1344 帧**，联系表实看 **16 张**、运行截图 1 张已 ViewImage）→ 账 **285/285** 不变（done 247 / ref 15 / na 22 / partial 1），audit「账实相符」。
+- **仍缺**：① 唯一 partial `1459169210752507904` 等拍板（0 针 vs 精确正方，r385 已量化）；② 四项美术标定（灌木 `w≈0.36` / `u.brace` / 瀑布帘·龛宽比 / 彩旗每跨条数）；③ `rec.walls.q` 语义对账；④ 球面页 `crowns 36→10` 原因未定；⑤ 阈值类判据普查（口径 221/222）积压 10 轮。
+
+## 三·387、第 387 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = r386 抓出的 `max.tufts = 5000` 饱和缺口，片子 `959530111187013632` 203f）→ **✔ 已收口（缺口 1 → 0，账不动 done 247 / partial 1，因为该片本来就是 done）**：地被丛改「计划表 + 等距抽稀」、上限 5000 → 9200（量测无可测代价）；quad 8263/8263 丢 0、mixed 6059/6059 丢 0
+
+- **开局**：`lock status` **IDLE** → `:8769` **200**（serve.py 未满 6h）→ `sleep 0` → `lock start r386-1545`；`--take 4` **0 条**（285/285）；`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行** ⇒ B 类 1 组，取 r386 排第一的「植被上限饱和」。
+- **先核实再动手**：`vegetation.js:786` 旧码 `for (let t = 0; t < n && nT < this.max.tufts; t++)` —— 顶满后**按 cell 遍历序中途 break**，不是「均匀变稀」；`grep` 确认全仓只有这一处写 tuft 实例。r386 的 8263/6059 用只读探针复现：quad 需求 **8263**、mixed **6059**（与 r386 逐位一致）。
+- **量代价（先量后改）**：新探针 `tools/probe-tuft-budget-r387.cjs` 四档 × 两网格。quad：cap 5000 → drawn 5000 / stride 1.6526 / 丢 **3263**；8000 → 8000 / 1.0329 / 丢 263；12000 → 8263 / 1 / 丢 0。草层自己的一帧成本（全开 − 藏草层，1280×900 swiftshader，12 帧均值）：5000 档 **0.07ms** vs 8263 档 **0.08ms** —— 无可测差；单实例 84B ⇒ +0.27MB。⇒ **抬上限**而不是「按重要度抽稀」。
+- **改法**（`src/life/vegetation.js`）：① `addClump` 不再直接写实例，改成往 `tuftPlan`（10 float/丛）里记计划，**RNG 消耗顺序 a/r/s/pick 与旧版逐 token 相同** ⇒ 不触顶时输出逐字节一致；② 收尾统一写实例，`demand > cap` 时按 **i·stride 等距抽稀**（每格保留率相同，偏差消失），`stride===1` 走原样分支；③ 上限默认 **9200**（`?tuftMax=` 可回落标定，`src/world/view.js` 新增透传）；④ `stats` 增 `tuftDemand/tuftDrawn/tuftStride/tuftDropped`，注释写清「密度判据看 demand、像素判据看 drawn」；⑤ `byKind` 改成记**计划**丛数（`nPlan` 差值），否则抽稀后会被读成密度下降。
+- **补门禁**：新测 `tests/tuft-cap-uniformity-r387-browser.cjs` **15 checks ALL PASS** —— 默认档 quad 8263/8263 丢 0、15/16 箱有丛 CV 0.495；mixed 6059/6059、15/16 CV 0.545；**故意把上限压到 1000** 制造溢出：drawn 1000 / stride 8.198 / 16-16 箱非空 CV 0.475 / **tail-head 比 2.17**（砍尾实现此值≈0）/ 草层像素差分 5845。判据是「丢得均不均匀」，不是「有没有草」。另给 `level-flora-browser` 补三条密度断言（`dropped===0`、`stride===1`、`drawn>6000`）—— 它原来只查 changedPixels/positions/colors，对上限截断完全盲。
+- **回归**：`level-flora.mjs` / `level-flora-layers.mjs` / `level-flora-species.mjs` / `flora-species.mjs` / `c11-grass-shrub.mjs` 全 PASS；`level-flora-browser` PASS（mixed 6059）；`slope-grass-density-browser` 8 checks PASS（slope 2.4812 丛/格 vs grass 0.049 = 50.64×、账面自洽、同 seed 确定）。截图 `tuft-cap-default-r387.png` / `tuft-cap-1000-r387.png` 已 ViewImage 实看（默认档全岛均匀、抽稀档更稀但无秃侧）。
+- **画面**：sheet-00/01/02 三张本轮全看 —— f0000–0108 绿台地三种草型分层撒点、**f0109 硬切**雨天守岛、f0110–0202 保持、f0200–0202 三帧一致；片内草是**按地形均匀撒**、没有「某一侧秃掉」，正是本轮判据的依据。
+- **口径（第 246 条）**：判「上限/预算类缺口」先分清**总量**与**分布** —— 抬上限解决总量，抽稀策略解决分布；只抬上限不查丢弃顺序，世界一变密就复发；只抽稀不抬上限，片内密度永远差 40%。本轮的顺序是「先量代价 → 抬上限消总量 → 抽稀兜底保分布 → 门禁专门断言分布」。
+- **仍缺**：① 唯一 partial `1459169210752507904` 等拍板（0 针 vs 精确正方）；② 四项美术标定（灌木 `w≈0.36` / `u.brace` / 瀑布帘·龛宽比 / 彩旗每跨条数）；③ hi 密度世界的实例池预算（本轮 9200 只覆盖当前两套网格，叶片/花共用同一上限，花 demand 3774 < 9200 仍安全）。
+- **下一轮**：① rot 续批 `1260586697538113537`（view 81.5）/ `1664566546683899905`（view 72.7）/ `1590669875869286400`（vegetation 41）/ `1063115611289645057`（vegetation 4.3）；② 拍板项仍挂；③ 可选：`level-flora-browser` 再补一条「花 demand 也未被截」断言（花与丛共用上限）。
+
+> 补记：**r386** 只写了 CHANGELOG 与 progress、未进本节 —— 内容为 `next[3]` rot 现算续批 4 条（`1727324352264474664` 303f / `793557992931266561` 6f / `959530111187013632` 203f / `1241046107125399552` 168f），四组测试全 PASS、`src/` 零改动，并把连挂五轮的 `next[1]` 形状漂移对账做成静态对账器 `tools/shape-audit-r386.mjs`（全仓 1281 文件 0 条 + 4/4 植入病型自证）；本轮要收的缺口就是 r386 在 203f 上抓出来的。
+
+## 三·385、第 385 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条 → 按规则取 **B 类唯一项** = `1459169210752507904` 补丁缝，不另排表外组）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；把「带宽 ↔ 正方 ↔ 针」三重锁定量成 7 档曲线（补上历轮缺的补丁内角偏差轴），证死「无第三组参数」；`src/` 零改动**
+
+- **开局**：`lock status` **IDLE** → `:8769` **200**（serve.py etime 5h44m，未满 6h）→ `sleep 0` → `lock start r385-1430`；`--take 4` **0 条**（285/285）；`{done 247, ref 15, na 22, partial 1}`；TOP 18 `| **A** |` 0 行 ⇒ B 类唯一可收项就是 1459。
+- **核实（不凭 `next` 的话）**：note/历轮证据一致 —— 缺口只剩「带宽 p50 1.255 格（片内 1）+ 可见针 66 片（片内 0）」；r327 五条填法（选对角/Lawson/横档/退化焊死/整格相位）、r336 全岛统一基都已判死；唯一出路仍是生成期，而生成期改动牵动 `grid-patch-rigid` 全部基线（8 块/959 格/边界口径）。
+- **本轮不重复撞击，补拍板用的量具**：新增只读探针 `/tmp/probe-angle.mjs`，7 档同时读**带宽 / 可见针 / 补丁内角偏差 / 翻面 / 带格** —— 默认 `.55`：`1.255 / 66 / 0.00°`；`.95`：`2.746 / 118 / 0.00°`；`align=1`：`2.652 / 64 / 0.00°`；`+snapCap 1.0`：**`0.617 / 12 / 22.32°`**；`cap .5`：**`0.361 / 11 / 24.78°`**；`cap .25`：`无带 / 0 / 25.79°`；默认档 `align1+cap.5`：`0.363 / 4 / 17.22°`。
+- **结论（可复算）**：带宽与针能一路压到 0，代价全部落在**补丁内精确 90°**（片内精确正方，联系表一眼可见）；一保正方，带宽就锁 2.65 格、针 64。r268 只有「带宽 vs 翻面」两轴时说「互斥」，补上第三轴后才成为**可拍板的二选一**：① 要 0 针 → 接受 17–26° 方格歪斜；② 要精确正方 → 接受 66 针（现状）。
+- **`snapCap` 不是解法**：块级等比回拉（`kBlk`）把顶点拉回松弛后的非方格位置，「窄缝」是**没挪动**造成的假窄 —— 明确写进 note，防下一轮当成「带宽还能调」。
+- **画面**：`sheet-00.jpg` 实看（0.000–3.990s 全段）—— 8 块红格补丁内部严格行列对齐、缝带恒 1 格、带内三角近等边、**全片 0 长针**；与 `grid-patch-rigid` 的「8 块」对上。
+- **验证**：`patch-seam-stitch` **48/0**（1558 格 / weld 246 / 1.255 / 66，与 r270 逐位同）、`patch-seam-fill-bound` **11/0**、`grid-patch-rigid` **17/0**、`patch-seam-needle-browser` **9/0**（页面真跑：flip0 174 → flip8 46、p90 24.28 → 6.92、宽 1.739 不变、四边格 488 未动、0 page error）。
+- **口径 244**：判「取舍还能不能调」至少三根轴（收益 / 主要代价 / 被悄悄牺牲的那根）；两轴时的「互斥」只是猜测。
+- **证据**：`artifacts/coverage/1459169210752507904-review-r385.md`；`record-review` 1 条（609 帧，`--impl 1 --runtime 1`）→ 账 285/285 不变。
+- **仍缺**：① 生成期切补丁相位（需拍板）；② 四项美术标定；③ `next[1]` 形状漂移（连挂五轮）。**下一轮**：先要拍板结论（本轮这张表就是选项清单），拿不到就转 `next[1]` 独占一轮。
+
+## 三·383、第 383 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 表外 A 型 1 组 = `next[0]`「浏览器侧判据普查」积压 3 轮）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；`next[0]` 的「406 支一支没跑」被证伪（实际只欠 7 支新测 + 3 支旧红快照），10 支复跑 9 PASS / 1 FAIL，红牌查明为 A/B 掐错载体，已按共享 uniform 重写并给同型第二例补上 A/B；`src/` 零改动**
+
+- **开局**：`lock status` **IDLE** → `:8769` **200**（serve.py etime 4h22m，未满 6h）→ `sleep 0` → `lock start r382-1308`；`--take 4` **0 条**；`{done 247, ref 15, na 22, partial 1}`；TOP 18 A 行 0（`grep '| \*\*A\*\* |'` 零命中）。
+- **核实（不凭 `next` 的话）**：按 `artifacts/coverage/_sweep-browsercjs-r3*.json` 全部批次求和 —— 406 支里**跑过 399 / PASS 399 / 记录红 3 / 从未跑 7**。r324–r331 九批清扫已洗成全绿（r331 记「门禁首次全绿 399/399」）。3 支记录红复跑 **全 PASS**（`blotch-soft` 29s / `boat-corpse` 28s / `navmesh-flow-blend` 2s）＝台账留的是旧批次快照。
+- **唯一红牌 = 判据腐化，不是机制漂移**：`render-modes-veg-browser` 报「停掉 `vegetation.setRenderMode` 后植被照样变白（sat .6529 → .1166）」。查 `src/world/view.js:1343`/`:1375`：r372/r375 扩两档到鸟/旗/电线/船/灯室时，把 `lightonly`/`textureonly` 改成**两处都写**（`setSharedRenderMode(...)` + `vegetation.setRenderMode(...)` 写同一个 `RENDER_MODE`），r370 那条 A/B 自 r372 起就已失效 —— 只因这支测试一直在「从未跑」名单里，两轮没人撞见。
+- **改法（只动 `tests/`，2 支）**：① A/B 改为「档位保持开、只把 `RENDER_MODE.white.value` 归零」→ 植被回绿（`.6531/.1217`）；② 新增结构判据 ⑥：草丛/墙卡/树冠 `uniforms.uWhiteModel === RENDER_MODE.white`（对象身份，不是拷值），Lambert 侧按 `swayMaterial` 补丁源码判白色分支仍在；③ 前提断言 `renderModeState()` + `lightOnlyOn` 同时为真；④ `render-modes-props-r372-browser` 原本**零 A/B**，补「同取景同 solo 集，只差 uniform 一个值」对照（装饰 `sat .066→.510` vs 正常 `.472`；船 `sat .086→.780`/`mean .612→.060` 与正常档逐位相同）。
+- **口径 242**：同一机制有**两处写入**时，A/B 只能掐**载体**（共享 uniform 对象本身），掐包装函数是假 A/B —— 重构后静默失效，且假绿假红两头都骗人。
+- **台账**：`_sweep-browsercjs-r383-gate.json`（10 支首跑）+ `_sweep-browsercjs-r383b-regrade.json`（2 支改后重跑）⇒ 406 支现况 **406/406 全部有 PASS 记录（0 记录红、0 从未跑）**。
+- **仍缺**：① `1459` 定案 C 待拍板；② `next[1]` 病型 X 真实形态是「按旧 data 形状取值」，`grep expect =` 已查不出东西（唯一一处 `c09-terrain-c:167` r381 已修）；③ 四项美术标定仍挂（灌木 `w` / `u.brace` / 瀑布帘·龛宽比 / 彩旗每跨条数）。
+- **下一轮**：① `next[3]` rot 续批 4 条（`1120036868966502401` / `1205420678859632640` / `890611046435627008` / `1699146321318314094`）；② `next[0]` 可视作结案，改盯「台账里 PASS 的 mtime 是否落后于 src 改动」；③ 拍板四项。
+
+## 三·381、第 381 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 `next[0]`「阈值类判据普查」**独占一整轮**（积压 9 轮），**表外 A 型 1 组**）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；439 支逻辑测试全量清扫 = 436 PASS + 3 红，三支红一次归因到三种病并全部修好复跑通过 ⇒ 439/439 绿，`src/` 零改动**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 3h12m，未满 6h 未重启）→ `sleep 0`（被 Chrome/Electron/UURemote 持有）→ `lock start r381-1159`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行**；B 唯一 `1459169210752507904` 属定案 C ⇒ 按 `next[0]`（口径 221/222/238 普查，已积压 9 轮）开一整组。
+- **① `tests/c09-terrain-c.mjs`（+10 三角）→ 判据腐化，非漂移**：`27764 !== 27754`。插桩读数 `baseTri 27750 / skip 49 / fresh 29 / walls 12 / roofTris 12 → expect 27754`；根因是 `splice-polygon-c09.js#emitFootprintSplices` 在 r350 加了**屋脊白烟囱**（5 个 quad = 10 三角）单记在 `chimney` 字段、没并进 `roofTris`，而期望式只统计「墙 + 屋顶」。改法：期望式补 `+ chimney*2`，烟囱升成结构断言 `=== 5`（4 侧 + 1 顶盖）。复跑 PASS，`splice-quad {removed 49, fresh 29, minAngleDeg 1.02}`、`splice-mixed {32, 26, 0.25}` 与 r350 逐位一致。
+- **② `tests/opening-pierce.mjs`（`arches >= 10`）→ W 类，r366 同族复发**：核实 12 个世界 `archBudgets.length` **全 0**；扫种子 1..12 得 `quad s2=1 / s5=2`、`mixed s4/s9/s10/s12=1`，其余 0 ⇒ `>=10` 永远不可能满足（r366 修 `arch-voussoirs` 时供给还有 4，漏了这一支）。改法（不降阈值）：种子扫满 1..12 × 两网格 × 两板厚，每个拱自验不变量 + 新增 `rawCuts === arches`（机会 == 实现）+ 「两种网格都要见到拱」防空跑。复跑 PASS 1.7s，`arches 14 / rawCuts 14`。
+- **③ `tests/megatexture-gi.mjs`（单世界 Pearson > .75）→ W/S 混合**：`r=0.738` 差 0.012。先排除采样不足（参考射线 64→128→256→512，`pr` 只 .7384→.7482，收敛值贴线）；再排除单世界偶然（同口径种子 7/11/23 = `.7437/.7659/.7351`，seed 11 过、7 与 23 红 ⇒ 线横跨世界差异）。改法：保留全局总量比 `ratio ∈ (.75,1.25)`，新增 **Spearman > .70** + **10 个分位带各自比值 ±25%**（逐段对账比单一 Pearson 更严），Pearson 降为读数。复跑 PASS：`spearman .767`、分带 `.78–1.01`、`tracerAgree 1241/1241`、`uvMatch .815`。
+- **新病型 X「期望式漏统计新出口通道」+ 新口径 240**：期望式按通道手抄相加（`+ walls + roofTris`）会随模块新增出口静默漂移，且偏差量恰好等于新通道的大小；必须逐通道字段化对账，新增出口在同一次改动里并进期望式。
+- **静态普查工具**：新增 `tools/census-thresholds-r381.mjs`（扫 867 个 js，抓 6466 处「比较 + 字面量」，分 W 2516 / G 185 / S 177 / A 3588）。**置信度已如实写明**：6466 里绝大多数是正常判据，只能定位候审名单；本轮 3 支红里 2 支根本不在「自归一化」名单上，是靠真跑跑出来的。两跳检测 16 命中里 12 是 luma 系数假阳性。
+- **仍未做（进 `next`）**：① 406 支 `-browser.cjs` 一支没跑（需 `:8769` + shim，全量 3–4 小时），S 类 177 处多在其内 ⇒ 浏览器侧另起一轮；② `arches` 供给已低到「12 个种子 0–2 个」，所有依赖拱数量的浏览器验收要查是不是空跑（`splice-polygon-c09-browser`/`arch-voussoirs`/`canal-bridge-keystone-browser`）；③ 「区间夹逼」判据（`ratio > .04 && ratio < .075`）未审。
+- **证据**：`artifacts/coverage/gate-drift-census-r381.md`。**未做 `record-review`**（四条相关片 status 无变更，本轮也没重看帧，不改写它们的 note）。
+
+## 三·379、第 379 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 表外 A 型 **1 组** = r378 抓到的 `tests/reflection-projection-browser.cjs` quad 红）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）；③「镜像投影 ≥55%」判据错已改判转绿（.9994 / .9955），④ 23px 查出同族分母问题、如实留红**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 2h01m）→ `sleep 0` → `lock start 2026-11-30T10:47`；`--take 4` **0 条**（285/285）；TOP 18 `| **A** |` **0 行**、18 行全 ✔；B 唯一 `1459169210752507904`（`next[1]①`）仍是 `patchLatticeBlocks` 生成期切补丁相位 = 定案 C，不替用户选视觉语言 ⇒ 取 `next[0]`。收工 `queue --write`（0 条）+ `coverage-lock end`（IDLE）。
+- **核实（先核后动）**：`src/water/planar-reflection.js` 自 11-23 未改、两条判据未改、`worldMesh` 与 `mesh` 的 position 属性逐值相同 ⇒ 先排「代码漂移」与「拿错几何」。
+- **三支探针 + 一张 RT 截图定位**：参数扫描（y 门限 0/0.15/0.5 × CELL 4/8）mixed .750–.783、quad .478–.536，判据对参数不敏感；未命中像素的 far 绝对数两档几乎相同（1850 / 1863）；叠加图黄斑在岛影外；把反射 RT 画出来能看见白色云团；按反射射线二分后 island 类两档都是 **1.000**、sky 类两档都是 **2529** 个 ⇒ 原判据分母 = 岛影 + 云影。
+- **改判据（`src/` 零改动）**：`islandRate ≥ 0.95` + `islandPx/waterHit ≥ 0.30` + `islandPx+skyPx === waterHit`，`globalRate` 降为读数。改后 mixed .9994 / quad .9955 ⇒ ③ 转绿。
+- **仍红**：`quad: reflection on non-water 23/1100 = 2.09%`（<2%）；mixed 同为 23 个却 1.04% 过、r378 也是 23 ⇒ 绝对值恒定、只差分母 ⇒ 应按岛影轮廓归一（需先量轮廓基线），**本轮未改判据、未降阈值**。
+- **口径 237**：同一个绝对量跨世界恒定、只在一个世界红 ⇒ 分母问题，不是产品退化。
+- **仍缺**：① `1459` 拍板；② ④ 按轮廓归一（半轮）；③ 阈值类判据普查（口径 221/222）第 8 轮未动；④ 四项美术标定。
+- 证据：`artifacts/coverage/gate-drift-r379.md` + `probe-reflection-{mirror,rt,overlay}-*-r379.png`。未 commit。
+
+## 三·377、第 377 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C → B 类 1 组 = 按口径 229「二级模块分散」从 `evidence-rot --since=72` 现算取 4 条：`1270725616430530566`（623f 蝴蝶·`life/decor`）/ `1191990107785572352`（316f 锚定卡片·`life/vegetation`）/ `1310503825510367232`（200f 混合透视·`world/view`）/ `943230624369868800`（318f 风雪绕岛·`life/atmosphere`）+ 表外 A 型 1 条 `1259838941299183619`（316f 意大利晾衣绳：证据仍挂在共享文件 `wire-frontier-review.md`）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）**；五条机制一条没腐化，另把 `1259` 的两条旧「待补」按量具结案
+
+- 开局：`lock IDLE` → `:8769/index.html` **200**（serve.py 40m）→ `sleep 0` → `start 2026-11-30T09:26`；`--take 4` **0 条**；`| **A** |` **0 行**（TOP 表 18 行全 ✔）。
+- ① `1270725616430530566`（623f 后院蝶群）：7 张联系表全看 + 草坪 4× 放大 6 连拼。`butterfly-orbit-browser` **PASS**：17 只 / instanced 17、rad 0.141–0.263、首换 2.883–8.4s、同向 0.988、扇翅 2.2、图层开关 true/true —— 与 r376 对 `1273520600221433857` 的读数逐项对应。新量具 `tools/probe-butterfly-r377.py`（r376 量法改 ID）：623 帧白点 7–20 个/帧、均值 13.52、全局平移中位 0.01px/帧；**本片相机是绕行旋转，相位相关只报平移**，残差 p90 3.78px 里旋转与蝶位移混在一起 ⇒ 只作旁证，不标定角速度（口径 232 的边界写清）。
+- ② `1191990107785572352`（316f 卡片全角度）：4 表全看。`anchored-billboard-browser` **PASS**：mixed `tufts 5000 drifts [0.11069, 0]`、quad `[0.09154, 0]` —— 第二位恒 0 = 锚定档中心不动。漂移如实记（旧账 0.10621/0.10783 → 0.11069/0.09154）。
+- ③ `1310503825510367232`（200f 混合透视）：2 表 + 原生 0060/0170。`mixed-persp-main-browser` **PASS**：k1 十二根竖柱横移 **5.55e-14px**（k0 27.66）、同层柱四段 40.6→30.96px（−23.7%，k0 −10%）、拾取 24/24、`fixRay` 改判 24、整帧差分 57938px、同档噪声 **0/0**、不带参数页 `mixedPersp=null` 且横移 27.659 = k0。
+- ④ `943230624369868800`（318f 风雪）：4 表 + 4 处原尺寸。`snow-windaround-browser` **PASS**：near 0.2374 < mid 0.3622 < high 0.5518、内 0.4862 > 外 0.4252、cv 0.1934、`inSolidNow 0`、along −0.774、PIX ratioMin 4.82 / 噪声 44、white 255337→803658。漂移如实记（near 0.2433→0.2374、cv 0.2598→0.1934，粒子重抽）。
+- ⑤（表外 A 型）`1259838941299183619`（316f 晾衣绳）：**证据此前挂在共享文件** `wire-frontier-review.md`（与 `1582293326815862786` 合写，全仓唯一一条 shared-evidence）→ 本轮补本片独立 `-review-r377.md`（共享文件按红线不删）。6 格 4× 放大 + `wire-route.mjs` / `wire-route-browser` 双 PASS（mixed 2线/303顶/66白衣物顶、quad 3线/489/114，**与 r56 逐位一致**）。两条旧「待补」结案：**「同楼对多高度绳线」是误读** —— 6 个放大跨距全部每对一条，高度差在**跨对之间**（附着按较高共用墙面，天然可变）；**「形变屋顶精确碰撞」** 是 `planWire` 的凸体素保守包络，属已声明近似，不计机制缺口。
+- 口径（第 234 条）：**绕行/旋转机位不能靠 `phaseCorrelate` 分「静态白点」与「自飞白点」。** 它只报平移，绕岛旋转在图像上近似零平移，于是把所有静止物都算成"在动"。要判蝶/鸟/雪这类小目标，必须先用旋转补偿（或钉死相机）再算残差；本轮的 p90 3.78px 只能当"有目标在动"的旁证，不能标角速度。
+- 口径（第 235 条）：**证据必须逐片独立**。共享 `*-review.md` 会让 `evidence-rot` 的 `drift` 永远指向最早那条片，且审计查不出"这一条到底核了什么"。`1259` 是 247 条 done 里唯一一条 shared-evidence，已在 `coverage-audit` 之外单独扫过（`grep -c` data.js 里 `wire-frontier-review` = 1）。
+- 新增视频 0 条；`src/` **零改动**；`record-review` 5 条（共 1773 帧）→ 账 **285/285** 不变（done 247 / ref 15 / na 22 / partial 1）；`coverage-audit`「账实相符」。
+- 仍缺：① `1459` 等拍板（唯一 partial，C：生成期切补丁相位）；② 阈值类判据普查（口径 221/222）**第 6 轮未动**；③ 蝶配色 / 灌木 `w≈0.24` / `u.brace` / 瀑布帘·龛宽比 四项美术标定待拍板。
+
+## 三·375、第 375 轮（TOP 18 路径列 **18/18 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C → B 类 1 组 = r370 改过 `vegetation.js`/`view.js` 的直接依赖片 2 条：`1580162341668237312`（155f 球并集树冠）/ `929417420921556993`（256f 软硬法线混合）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）**；两条未腐化，另补了一支**树冠链默认档恒等**的像素断言
+
+- **取组依据**：`lock status` **IDLE** → `:8769/index.html` **200** → `sleep 0` → `lock start r374-0757`（标签沿用开跑时填的号，本轮正文记第 375 轮）；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行**；`evidence-rot-r351 --since=72` 榜首全因 `src/world/view.js` 与 `src/life/{decor,vegetation}.js` **1.4h 前被 r370/r372 改过**（r374 已按口径 229 分散复核了 `lightvolume`/`shore`/`birds`/`lighthouse` 四条），本轮接 `next` 续批 `vegetation` 与 `view` 两条。
+- **① `1580162341668237312`（155f · 球并集树冠）**：2 张联系表 + 原尺寸 f0060 实看。f0000–0066 = 暗底白三角线框的球并集，**红缝只落在两球交线**上（原尺寸可见每条红弧都沿交线绕成闭环，扇面三角仍是白线），球数 f0000→0010 递增后进稳态；f0067 硬切成品——米白台地上深绿多球瓣状树冠、相机静止、无字幕。`canopy.mjs` PASS（428 v / 852 tri / hardEdges 92 / hardBefore 0.03812→hardAfter 0.02974 = −22.0% / closed / surface-nets）、`canopy-metaball.mjs` PASS、`canopy-browser` PASS（四场景各 3 份共享树冠：570/560/566 v、105/79/123 硬边、hard 0.03574→0.02663 等、impostor 场 3）。
+- **② `929417420921556993`（256f · 软硬法线混合）**：3 张联系表 + 原尺寸 f0200 实看。俯视微缩岛匀速环行 40–50°，**岩柱折角是锐利硬边、同一面内是连续渐变**（二者共存才需要混合）、无对照无字幕 ⇒ 比例不可反推。`normals-blend-browser` PASS：`defaultMix 0.8`、折边跃变 全硬 64925 / 0.8 64284 / 全平滑 64266、`diffHardSmooth 32513`、`diffBlendSmooth 7270 < diffBlendHard 27755`（0.8 落平滑侧），与历史读数逐项一致。
+- **本轮唯一改码（补断言，不动 `src/`）**：新建 `tests/canopy-render-mode-browser.cjs` —— r370 给 `vegetation.js` 加了两档，但 `canopy-browser` **不看像素**，而 268f 片（`1313841094069817344`）的 done 里「树冠跟着白模变米白」正压在树冠链上；r372 的量具只量了鸟/装饰/船/灯塔，**树冠一条没量**。读数：只显树冠黑底（口径 226）`crown n 9583px sat 0.6539→0.1127 mean 0.1284→0.6720`、太阳压到 0.15 后直出 **2.14×**、**关档逐像素 maxDiff 0**；截图 `canopy-render-mode-r375-{normal,white}.png` 两张实看（同一批 16 簇，正常档深绿 / 白模档米白，位置逐簇对应）。
+- **新口径 230（本轮踩到）**：**「回位逐像素 0」必须先冻时间轴。** 首跑 `returnMaxDiff 255` 看着像 r370 注入污染了默认档，真因是 `v.render(0.016)` 推进 `view.time`、植被摆叶让同状态两帧差分上万像素（与 r373 口径 228 同型：判据先怀疑夹具）。改 `v.render(0)` 后 maxDiff **0**。凡量「带摆动/粒子/云的链」，夹具第一句就该是 `render(0)`。
+- **仍缺**：① `1459` 补丁缝等拍板（唯一 partial，定案 C）；② `1273520600221433857`（937f 蝴蝶，`decor.js` 同批被 r372 挂档）本轮**没做** —— 俯视院子的蝴蝶在联系表缩略图下不可见，必须先定「原生帧放大读白飞点」的量法再排，已进 `next`；③ 拍板四项仍挂（`1459` 相位 / 灌木 `w≈0.24` / `u.brace` / 瀑布帘·龛宽比）。
+- 证据：`artifacts/coverage/1580162341668237312-review-r375.md`、`artifacts/coverage/929417420921556993-review-r375.md`、`artifacts/coverage/canopy-render-mode-r375.json`。`src/` 零改动，未 commit。
+
+## 三·373、第 373 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 r372 硬收尾时**顺延**的 B 类 1 组 = `995034777756536833`（564f 跃击 HUD）/ `974325184525201409`（504f OBB 掠夺盒）/ `901842167508992000`（571f 流场按兵种）→ **账不动（285/285，done 247 / ref 15 / na 22 / partial 1）**，三条全是 done、本轮只补全帧证据 + 复跑引用测试
+
+- **取组依据**：`lock status` IDLE → `:8769/index.html` 200 → `pmset` sleep 0 → `lock start r373-0648`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行** ⇒ A 类已吃干净，唯一 partial `1459` 属定案 C（出路在生成期切补丁相位，需拍板）⇒ 按规则取 B 类 1 组，接 r372 没做完的三条（r372 只看过 sheet-00/01 就硬收尾，按红线「没全片看过不许 done」必须补完）。
+- **18 张联系表全看 + 5 张原尺寸实看**（9950 frame-0010/0150/0205/0490、9743 frame-0250、9018 frame-0025/0300、页面截图 r62-flow-type.png / raid-boxes-quad.png）。
+- **① `995034777756536833`（564f · 指挥官跃击）**：f0200–0219 是全片唯一一段能力条完整入画 —— 顶部黑条 `No valid targets` + 左下 `Plunge` 圆钮（白/黄高亮环 + 键外冷却弧 + 键上方带指针名牌），另两键灰占位；其余时段底部裁切边缘无钮。`ability-bar-plunge-browser` **31 项 PASS**（钮径 5.18%、`tagBottom 664 < svgTop 670` 同 x、真 click → `plunges=1 cooldown 9.283/10`、冷却弧 9.2833→6.7833→4.2833 与 `169.6(1−cd/10)` 差 <0.05、关档差分 6865px 全在底部条带、噪声 0），与 r195 逐项一致。
+- **② `974325184525201409`（504f · OBB 掠夺盒）**：圈短泊位盒 + 每泊位一条同色长车道盒、7–8 个色族、被拒压暗、全片无船。`raid-boxes-c01-browser` **EXIT 0**（quad 64/192/30/ok96/rej96/顶点 5424==expect/调色 108/相交 0；mixed 58/174/37/113/61/5160==5160/119/0）。**真漂移如实记**：quad `ok 114→96`、长盒 `39→30`、顶点 `5640→5424`（−216 = 9×24，与长盒 −9 精确对上）、调色 `126→108`；mixed 顶点 5160 与长盒 37 **一位没动** ⇒ 世界重建后泊位供给变了，机制没漂。
+- **③ `901842167508992000`（571f · 流场按兵种）**：三簇同形不同色弧须各对一支兵种小队；**白亮格网态实测 6 段**（`f0025–0039 / 0110–0120 / 0186–0211 / 0266–0277 / 0367–0380 / 0451–0464`，起点间隔 85/76/80/101/84 帧，每段 11–26 帧，灰度均值 130.9 vs 暗态 115）—— **补正 r115 记的「两段」**。`r62-flow-debug-browser` **ALL PASS**（`flowunit` 档 `byType=true`、图例切「按兵种 步兵8/矛兵8/弓手8」、`cells 395 / gridEdges 1580 / outlineEdges 510`、散须 4 分量 `zeroAlpha 164(13.8%) / minLit 0.495 / max 0.968`、关档三支全灭 0 error）。
+- **本轮口径（第 228 条）**：**「周期性闪出的调试档」要用逐帧亮度分段量，不能靠目视联系表点数。** 571 帧里 6 段白格网在缩略图上看只像 2 段（段短、间隔不规则），用灰度均值（中位数×1.06 + 段长 ≥5 帧）切段才拿到真段界 —— 旧 note 的「两段」就是这么产生的。
+- **产出**：`995034777756536833-review-r373.md` / `974325184525201409-review-r373.md` / `901842167508992000-review-r373.md`；`record-review` 3 条（564 / 504 / 571 帧）；`coverage-audit` 账实相符。
+- **下一轮**：① `1459` 仍等拍板（唯一 partial，C）；② r372 顺延的 `next` 里三条已清，改从 `next` 取拍板清单四项（1459 相位 / 灌木 `w≈0.24` / `u.brace` / 瀑布帘·龛宽比）；③ 腐化续批下一批按 `evidence-rot` 现算，先核模块归属（口径 219）。
+
+## 三·370、第 370 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = `1313841094069817344`（268f，texture-only / light-only 的**植被链**）→ **账动（如实降级）：done 247 → 246 / partial 1 → 2**；片子仍未 done —— 植被层已接两档并出像素验收，海鸥/长椅栏杆/灯塔灯室/船/水面接收层未接
+
+- **取组依据**：`lock status` **IDLE** → `:8769/index.html` **200** → `pmset` sleep **0** → `lock start 2026-11-30T06:12+0800`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；`sed -n '37,54p' | grep -c '| **A** |'` = **0**、18 行路径列全 `✔ 已收口` ⇒ **A 类已吃干净**，取 r369 在 `next[0]①` 明写的「整组开工：四条链路各加白模/直出档，先做 vegetation 两档」。
+- **先核实再动手**：r369 的定位（颜色不在材质）逐条落地 —— `view.js:1336` `textureonly` 只写 `textureOnlyOn`、`view.js:1361` `lightonly` 只改 `this.material.vertexColors/color`（主网格）；`vegetation.js` 的 `swayMaterial`（灌木/树冠/树干，Lambert + instanceColor）、`tuftMaterial`（草/花，ShaderMaterial + `aColor`）、`wallCardMaterial`（墙卡）、`leaf-impostor.js`（`vCol = instanceColor`）四条链路，一条都没读那两个开关 ⇒ 属实。
+- **改码**：新增 `RENDER_MODE{uWhiteModel,uAlbedoOnly}` 共享 uniform + `setVegetationRenderMode()` + `Vegetation#setRenderMode()`；Lambert 链在 `#include <color_fragment>` 后置白（同时杀掉 instanceColor 色相与墨线）、在 `#include <opaque_fragment>` 前 `outgoingLight = diffuseColor`；草/花与墙卡走 `renderModeTone(lit, base, ink, h)`；云影 `cloudShadowTone()` 按直出档旁路；impostor 经 `mode` 选项挂同一对 uniform；`view.js` 两个 case 各加一行写值（两档互斥逻辑不变）。白模白取 `vec3(0.949,0.937,0.910)` = 主网格 `0xf2efe8`，两处必须同档。
+- **踩到的真实耦合（本轮唯一返工）**：`src/world/view-c11-grassline.js#patchTuftShader` 按**字面 token** 打补丁（`c = mix(c, vCol * 0.38 * uLight, ink);` / `float ink = uInk * max(1.0 - smoothstep(wOut * 0.6, wOut, -d),`）。第一版把 MIXC 行合进函数 → 页面抛 `grassline: tuft shader tokens`、整页白屏。改法：**原 token 一字不动**，档位换算追加在颜色算完之后。
+- **验收** `tests/render-modes-veg-browser.cjs` **PASS 16.4s**：只显植被实体层、黑底读像素 —— normal sat 0.6535 / mean 0.1217（1639px）；白模 **0.1165 / 0.7158**（−82% / 5.9×）；A/B（把 `setRenderMode` 换空函数）**0.6529 不跟**；太阳压 0.15 的暗光下正常 0.0705、直出档 **0.1504（2.13×）**、sat 0.6303（色保 96.5%）；回位 0.6527 / 0.1217。截图 `render-modes-veg-r370-{normal,white,albedo}.png` ViewImage 实看：绿团 → 米白团。
+- **回归**：`render-modes-browser` **PASS**；`grassline-contrast-browser` **红**（`case A: silhouette ink collapses once it samples the background`）—— `git stash` 回 HEAD 三文件复跑**同样红** ⇒ **既有红，非本轮引入**（本轮只确认补丁链 token 未断、页面不再白屏）。该红进 `next`。
+- **账**：note 本轮之后仍写「仍缺 5 条链路」⇒ 按红线 `--status partial`，**done 247 → 246 / partial 1 → 2**。不虚增，与 r348 同型。
+- **口径（第 226 条）**：量「某层跟不跟某个档」时，掩码要能**黑底 + 只显该层**独立渲出来；用「层开/关差分」读整帧会把叶状 alpha 间隙里的背景算进去 —— 白模时背景一起变白，读数掉的是背景不是该层（本轮 A/B 自证当场抓住，第一版读数 0.4447→0.1947 全是背景）。
+- **仍缺**：① 海鸥 `src/life/birds.js`（顶层 group 顶点色）、长椅/栏杆 `decor`、灯塔灯室 `src/build/lighthouse.js`、船 `boats`、水面接收层 —— 五条链路（下一轮续「整组」）；② `grassline-contrast-browser` 的既有红 `case A` 待查；③ `1459` 补丁缝（C，等拍板）；④ 拍板三项（1459 相位 / 灌木带宽 `w≈0.24` / `u.brace`）；⑤ 腐化续批 scenes 族 `995034777756536833` / `974325184525201409`。
+- 证据：`artifacts/coverage/1313841094069817344-review-r370.md`。未 commit（按红线不 git commit / push）。
+
+## 三·369、第 369 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = `1313841094069817344`（268f，texture-only / light-only 两个渲染档）→ **账不动（done 247 / ref 15 / na 22 / partial 1）；缺口成立、我的补丁被 A/B 证伪并整块回滚，`src/` 净零改动，收益是「根因从材质挪到 shader/instanceColor」**
+
+- **取组依据**：`lock status` IDLE → `:8769` 200 → `sleep 0` → `lock start r369-0556`；`--take 4` **0 条**；TOP 18 路径列 18/18 ✔、A 行 0 ⇒ A 空。这条 done 的 note 末句仍挂着「仍缺：树/海鸥/水面接收层不跟白模，灯塔灯室也不变白」，属 r368 同型的**账实不符**，优先。
+- **先核后动**：268 帧 sheet-00/01/02 全看 + f0046 / f0155 / f0205 / f0212 原尺寸 2× —— 0043–0059 是 texture-only（墙身失去明暗、塔影消失、灌木仍绿）、0148–0163 与 0177–0192 与 0207–0219 三次切白模（**灌木球 / 长椅 / 栏杆一起变白**）⇒ 片内这两档确实盖住附属层。
+- **量具**：`tools/probe-render-modes-props-r369.cjs` —— 主网格隐藏的画面 + 「只关 69 个自带 Lambert/Standard 材质的道具网格」的差分掩码（≈1.46 万 px）。正常 sat 0.5058 / 吃投影 16371px；light-only sat **0.5025**（−0.7%）、texture-only **仍吃 11586px** 投影。
+- **证伪**：`R369_AB=1`（把 `setPropRenderMode` 设成空函数）与有补丁两跑逐项相同（0.5062/0.5350 vs 0.5058/0.5025）⇒ 改 `material.color/vertexColors` + 摘 `instanceColor` 对绘制像素零作用；53 行整块回滚，`src/` 净零。
+- **真根因**：颜色不在材质上 —— 植被草/灌木是自写 `ShaderMaterial`、树 impostor 与草丛在 `InstancedMesh.instanceColor`、海鸥与长椅在顶层 group 顶点色。要两档盖住，需给四条链路各加 `uWhiteModel`/直出 uniform（`vegetation.js` / `impostor.js` / `birds.js` / `lighthouse.js`），**一整组**。
+- **口径 225**：道具层的颜色先问「在哪 —— 材质 / 实例属性 / 自写 shader」再动手；量具必须能分辨「材质变了」与「画出来变了」。
+- **仍缺**：① 上述四条 shader 的白模/直出档（下一轮一整组，先 `vegetation.js` 两档）；② `1459` 补丁缝等拍板（唯一 partial）；③ 拍板三项（1459 相位 / 灌木带宽 `w` / `u.brace`）；④ 腐化续批 scenes 族 `995034777756536833` / `974325184525201409`。
+- 证据：`artifacts/coverage/1313841094069817344-review-r369.md`。未 commit。
+
+## 三·368、第 368 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组**。本轮不从 `next` 的腐化续批取，改抓一条**账实不符**：`1007587812462530561`（682f 瀑布）status=`done`，note 末句却写着「仍缺 …」四条 —— 按红线该片不该算 done）→ **两条形制差改码收掉、两条定案，片子仍是 done（note 里的「仍缺」清空）；账不动（done 247 / partial 1）**
+
+- **取组依据**：`lock status` **IDLE** → `?:8769` **200**（serve.py 2h52m）→ `sleep 0` → `lock start r368-0538`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行 ⇒ A 空。B 类候选里腐化续批（scenes 族/terrainmesh 族）全是 `loose×0.1` 弱关联，而这条是**真记账矛盾**，优先。
+- **核实（先看画面再动手）**：frame-0460 原尺寸 + 新做 arch / left / right 三块 7× 裁切（ViewImage 实看）。逐条对 r362 的三条「仍缺」：① 水头起于崖唇 —— **真差**（拱口内顶端露出一小段偏蓝龛壁，白水在其下方才起）；② 帘/龛宽 0.63 —— **真差**（白水几乎占满拱口，两侧只剩一线暗墙）；③「无跨级长帘」—— **口径错**（`badnorth-falls-browser` 实测 8 道帘里 4 道是 2 级落差 6→4 / 4→2 / 4→2 / 6→4，`H` 本就跨任意级差）；④ 窄槽无几何深度 —— **取舍**（三块裁切里窄槽宽度一致、420px 原片下无透视视差，贴片压暗等价；真挖槽要改体素，与 r307 取舍相悖）。
+- **改码**（`src/water/waterfall.js`，体素零改动）：`CURTAIN_W` 0.44 → **0.595**（= 0.85 × `NOTCH_W` 0.70）；新增 `HEAD_DROP = 0.15`，`sTop = g + NOTCH_UP − HEAD_DROP`、`yTopW = sTop·L − 0.06`，水帘网格行从 `sTop` 起、`H = yTopW − yBot`；`ePt()` 的层位映射不动（水头自动向内收一点）。
+- **顺带修掉一支假绿**：`tests/waterfall-curtain-browser.cjs` ⑦ 的帘缘投影写死 `px(0.28)/px(0.72)`（= 0.44 宽的字面量），`CURTAIN_W` 改到 0.595 后它照样报 0.436 —— 一直在量常量、与模块无关。改从 `CURTAIN_W` 投影，并加「投影比 == 模块常数」对账（实测 0.591 vs 0.595）。
+- **验证**：`waterfall-curtain.mjs` PASS 5/5（上沿 1.275 水头 / 帘宽 0.595 / 沫带 1.10）；`waterfall-curtain-browser` PASS 10/10（白 12478px、差分 24457、噪声 0、⑦ 0.591 = CURTAIN_W、像素帘身 57px 旧 42px）；`waterfall-notch-browser` PASS 7/7（⑥ 帘/龛 0.596/0.701 = 0.85×、水头 1.275 低于龛顶 1.350 = 0.15 落差）；`badnorth-falls-browser` ALL PASS 10（8 帘，4 道 2 级落差）；`badnorth-falls-scene.mjs` ALL PASS 258（5 seeds、体素零改动）。真页近景 `waterfall-scene-r368-close.png` 已按口径 189 隐去右侧面板与进度条并 ViewImage 实看。
+- **新口径 224**：**「假绿」优先查「断言里写死的字面量」**。本轮 ⑦ 的量具把 `CURTAIN_W` 的数字抄进了测试（0.28/0.72），常数一改，测试照样报旧值 —— 凡是「投影比 / 几何比例」类判据，缘点必须从模块导出的常数算，另加一条「量出的比 == 该常数」的自洽对账。
+- **仍缺**：① `1459` 补丁缝仍等拍板（唯一 partial）；② 拍板四项（1459 相位 / 灌木 w / u.brace / 瀑布龛宽比已由本轮定 0.85，剩前三条）；③ 腐化续批 scenes 族 `995034777756536833` / `974325184525201409`（`loose×0.1`，按口径 219 先核归属）。
+- 证据：`artifacts/coverage/1007587812462530561-review-r368.md`。未 commit。
+
+## 三·366、第 366 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**（本轮无行可改）、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = `evidence-rot-r351 --since=72` 里 `buildings.js` 族最老三条：`1189908238566903808`（447f 曲线砖拱）/ `1176516621223043073`（282f 窗的样式与密度）/ `1189109278361165825`（479f 378 modules，`ref`））→ **账不动（done 247 / ref 15 / na 22 / partial 1）；三条机制一条没腐化，另抓出并修掉一支红了很久的判据腐化 `tests/arch-voussoirs.mjs`**
+
+- **取组依据**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 1h41m）→ `lock start r366-0426`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 表 A 行 0 ⇒ 取 B 类 1 组。三条的 `drift` 是榜单前十里的**最老未巡**（489.5 / 475.6 / 475.5h，证据都还停在无轮次的 `-review.md`），且同属 `src/build/buildings.js` → 一组。
+- **先核实再动手**：`grep -n` 落点全在 —— `buildings.js:16/20/22` 的文件头就署这三条片号（每格一栋窄房 / 两侧都有支撑时出现拱 / 白框小窗），`underside` 485–545、窗候选 440–447、横档 229 行号未变；`git diff HEAD` 里 buildings.js 的 72+/23− 全是 r189/r303/r319/r320 的部位分色与死开关，**没碰拱与窗的判据**。
+- **① `1189908238566903808`（447f）**：5 张联系表 + 原尺寸 f0129。f0000–0044 单栋三层；f0050–0074 拱出现（green 0.125→0.156 / orange 0.049→0.077）；f0125–0149 拱最清楚（两实心拱脚墩 + 曲线拱腹 + 拱上两层）；f0300–0399 补第二三道拱成多跨；全程无 UI。`arch-profile` 60 PASS / `arch-floor-budget` 1000 PASS / `arch-voussoirs` PASS（18/216/24）/ 两支浏览器 PASS。
+- **② `1176516621223043073`（282f）**：3 张联系表 + 原尺寸 f0134（近景墙面：白框 + 十字横档、近正方）。量具 quad town/7 **236 窗 / 4 门**、宽高比 **p50 0.863 / p90 0.895**（竖窗 0.577 占一成），与常数 0.947 同序；`building-components-browser` PASS（2520 顶点 / 135 drawCalls / 回位 true）。
+- **③ `1189109278361165825`（479f · ref）**：5 张联系表。成品城区环绕 + 录制侧光标，无计数/无目录/无生长 ⇒ 378 不可从画面证；本仓等价物 `moduleSig` 同岛只出 **27（quad）/ 39（mixed）** 个签名，口径不同，**维持 ref**。
+- **判据腐化（本轮唯一代码改动）**：`tests/arch-voussoirs.mjs` 的 `arches>=10` 已红（12 世界只剩 3 拱）。核实：**不是拱坏了、是世界变了** —— 机会供给 10+→4，实际 3，漏的那 1 例是「实心但是岩石」的格（`buildings.js` 用 `isBuilt` 早退）。**不降阈值**：种子 3→8（18 拱）+ 两条结构判据「机会 == 拱数」「开口面数 × 9 == 楔石数」。另纠两处口径：机会必须 `isBuilt` 不是 `isSolid`；两面都被墙堵住的内腔拱腹楔石 0 块、顶点 0 增量（quad/town/19）。
+- **口径 221**：阈值类断言挂世界生成器 = 把随机供给当常数；判据要按结构（机会 == 结果、面数 × 楔石）或固定必出拱的夹具，扩样本可以、降阈值不行。**222**：`isSolid ⊃ isBuilt`，跨文件对账必须逐字同式，否则差的就是岩石格。
+- **仍缺**：① `1459` 补丁缝（C，等拍板）；② `rec.walls.q` 内收 0.0252 wu（等拍板）；③ 四项拍板（`1459` 相位 / 灌木 `w≈0.24` / `u.brace` / 瀑布帘·龛宽比 0.63→0.85）；④ **阈值类判据普查**（本轮这支是 r301 430 支全量清扫漏掉的）；⑤ 腐化下批 `1384958097542819845`（grid.js 220.3h）/ `1215642481162887168`（view.js 31.4h）/ `1257213678056857600`・`1092709665199345664`（scenes 族 loose，先核归属）。
+- 证据：`artifacts/coverage/1189908238566903808-review-r366.md`、`1176516621223043073-review-r366.md`、`1189109278361165825-review-r366.md`；截图 `arch-profile-quad-fine.png`、`arch-budget-*`、`building-components-*` 均 ViewImage 实看。`src/` 零改动（只动 `tests/arch-voussoirs.mjs`），未 commit。
+
+## 三·363、第 363 轮（TOP 18 路径列 **18 行全 ✔**（本轮无行需改：`| **A** |` **0 行**）、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = `next[0]⑤` 腐化续批的三条：`943230620242796544`（battle.js 族）/ `1482011744843223042`（view-c11 族）/ `797119718477991936`（battle-navigation 族））→ **账不动（done 247 / partial 1）；三条 done 引用测试全绿，机制一条没腐化，且查出一处「同名前缀误挂」的假嫌疑**
+
+- **取组依据**：`lock status` **IDLE** → `pmset` sleep **0** → `:8769/index.html` **200**（serve.py etime 34m，未满 6h，未重启）→ `lock start r363-0319`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；`sed -n '37,54p' | grep -c '| **A** |'` = **0**、18 行路径列全 `✔ 已收口` ⇒ **A 类已吃干净**，按规则取 B 类 1 组。组源 `tools/evidence-rot-r351.mjs --since=72`（候选 143 / 近期 99，本组取第 7–9 位这三条）。
+- **先核实再动手**：三处 `where` 都先 `grep`/`ls -lT` 落地核对 —— `battle.js`（2026-11-28 17:56，`git diff --stat HEAD` **+106/−?** 未提交）、`atmosphere.js`（+60）、`view-c11-normalline.js`（2026-11-24 21:43）、`door-occupancy.js` / `battle-navigation.js` 均在；再跑引用测试，最后才写证据。
+- **① `943230620242796544`（306f · 冬季宣传全景）**：4 张联系表全看 + 原生 0250 —— 0–209 安静雪岛（白台面/紫灰崖/飘雪），**f0210 硬切**满船围岸、蓝旗队列、粉红血迹向崖面下淌、台顶小屋烧黑。`winter-battle-combo-browser` **17 项 PASS**：t=81.1 第 4 波、船 2/靠岸 1、岸上维京 12+船上 12、守军 18、旗 3、血迹 600/24 杀、失守屋 2/烟源 4/烟卡 211、火光开、挂霜 5/5→`#a7adb5`、雪差分 163358px、噪声 **0**、回位 **0**、血像素 5735、烟柱带中位 119（冬空 199）；`c03-battle.mjs` PASS。**漂移已记**：所有读数随冻结时刻 55.1→81.1s 后移单调变化（血 221→600、烟 110→211），机制未漂。
+- **② `1482011744843223042`（384f · 法线反差细线）**：4 张联系表全看 + 原生 0125/0144/0146 + 本轮新做 4× 草面·崖面裁切 —— 草面多边形块与崖面竖向板条交界各一条深绿灰细线、**原生约 1px**、断续且端点有小结，天空/海面线 0、剪影不另描。**片序更正**：`f0000` 灰模 / `f0001` 灰模+线框 / `f0002` 起着色岛环绕 / **约 f0144 换岛**（中腰红顶白墙小亭）/ `f0229` 灰模 + `f0230` 线框 / `f0231` 第三座岛到末帧（r144 把 002–228 记成「一整段」，本轮补上两处切点）。`view-c11-normalline.mjs` PASS + `normal-line-scope-browser` PASS：开 **155.65‰** / 关 **68.86‰** / 基线 **69.38‰**（2.26×）、背景线 0、线宽 p50 2 p90 3 对片内 2/3、幂等 156.0/69.04。
+- **③ `797119718477991936`（265f · 基础导航）**：3 张联系表全看 + 原生 0140 —— 空底板 → f0006–0016 方块逐块弹出 → f0018 院落与底层拱洞 → 3–6 个白球在台地边缘/连廊口往返。`door-occupancy.mjs` / `door-queue-battle.mjs` / `door-queue-browser` 三支 PASS：mouths **136** / narrow 0 / minWidth **0.29188**、宽口 **32.80s**、大体型档 maxHolders **1** / waits **10** / **33.47s**、关档 32.60s —— **六个读数与 r245 逐位一致**。另补记片内左下角 `Go!` 标签为录制侧叠加（r245 未记，不属机制）。
+- **口径（第 219 条）**：腐化巡检的 `loose×0.4` 关联会按**文件名前缀**误挂 —— ② `1482011744843223042` 的 drift 87.4 挂在 `view-c11-shrubband.js`，而本片走的是 `view-c11-normalline.js`（同前缀、无调用关系）。**判假阳性之前先看权重标记**（`path×1` 才值得先查，`loose` 先核对模块归属），再复跑引用测试定罪。
+- **仍缺**：① `1459` 补丁缝（C，等拍板：唯一出路是生成期切补丁先对齐边再换基）；② 碰撞面 `rec.walls.q` 内收 0.0252 wu（等拍板）；③ 四项拍板（`1459` 相位 / 灌木带宽 `w≈0.24` / `u.brace` 架矛朝向 / 瀑布帘·龛宽比 0.63→0.85）；④ 腐化续批下一批：`902103473365417984` / `1017355723171344385`（scenes.js 族，loose 权重，先核模块归属）。
+- 证据：`artifacts/coverage/943230620242796544-review-r363.md`、`1482011744843223042-review-r363.md`、`797119718477991936-review-r363.md`；新增裁切 `1482011744843223042-r363-crop-grass4x.png` / `-crop-cliff4x.png`（ViewImage 实看）。`src/` 本轮**零改动**，未 commit。
+
+## 三·362、第 362 轮（补记：r362 只写了 CHANGELOG 与 progress，没进本节）→ **账不动（done 247 / partial 1）**：瀑布凹口拱顶压到崖唇下方 0.18（`NOTCH_UP` 改有符号 +0.12→−0.18，本轮唯一 src 改动）+ battle.js 族腐化复核 3 条；顺带收口口径 213 第 2 次复发的两支过期断言（`waterfall-curtain.mjs` 判 `count===6`、`badnorth-falls-browser` 判 `count*6`，实测每帘 72/24 顶点）
+
+## 三·361、第 361 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 按规则取 **B 类 1 组** = `next[0]④` 腐化续批四条：`1063115611289645057`（vegetation）/ `821321422140309504` + `821680056514781186`（battle.js 单位软影）/ `816743289500106752`（battle-navigation 列队））→ **账不动（done 247 / partial 1）；四条 done 的引用测试全部复跑，机制一条没腐化，漂移逐条落数字**
+
+- **取组依据**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime 5h30m，未满 6h，未重启）→ `lock start r361-0210`；队列 **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、A 行 0 ⇒ **A 类已吃干净**，按规则取 B 类 1 组。组源 `tools/evidence-rot-r351.mjs --since=72`（候选 150 / 近期 106，榜首即这四条）。
+- **先核实再动手**：四条 `where` 指向的模块均用 `grep -n` 落地核对（`vegetation.js#refresh` 617 / `capKind` 629 / `stats.byKind` 951 行号未变；`unit-shadow.js` / `unit-shadow-batch.js` / `battle.js:70` 仍在；`battle-navigation.js#move` / `battle.js#step` / `battle-c01.js#columnStats` 仍在），再跑引用测试，最后才写证据。
+- **① `1063115611289645057`（593f · 坡面草）**：6 张联系表全看。片内一镜到底：台面中央空、草只在台地过渡带与沿口一线成簇，f0230 下压到近俯视后能读到「坡面下缘更密」。`slope-grass-pixels-browser` **11/11 PASS**（坡面 cover 3.13/8.35/19.64/23.57%，中位 14.00%；平地 4 格全 0；计数 2.4812 vs 0.049），`slope-grass-layer-split-browser` **14/14 PASS**（重叠 0/0.008、团/千像素 39.0×、只关灌木坡面仍 3.52/9.92%）。与 r308/r318 差 ≤1%（中位 13.49→14.00、9.67→9.63）⇒ **未腐化**。
+- **② `821321422140309504`（315f）+ ③ `821680056514781186`（763f）（同一套单位接触软影）**：4 张 + 8 张联系表全看。片内灰白体素地形两队对撞，人群下方是**随队形移动、相邻两团并成一片**的软暗区（8216 还可见暗带贴着踏面折成阶梯）。`battle-unit-shadow-browser` **PASS**：`count 24 = live 24`、`pieces 52 / multiCell 19`、`drawRange 1083`、开/关差分 **8520px**、压暗 **21.14 级**、噪声 **0**、回位 **0**、`?unitShadows=0` → `count 0`；`unit-shadow.mjs` / `unit-shadow-continuity.mjs` PASS（quad 跨格 9537 帧 / 楼梯 187、mixed 10150 / 444）。与 r131（9228px / 21.07 级 / drawRange 1077）差 ≤8% ⇒ **读数抖动，机制未腐化**。
+- **④ `816743289500106752`（431f · 成列行进）**：5 张联系表全看（长蛇队形、拐角收紧、跨层竖列、末尾补成队列）。`column-march-browser` **16/16**：gap p50 0.196 / p90 0.23（2046 样本）、跨层竖列 **62** 对、拐角均速 **0.816** vs 直段 1.000、到位 4×2 **8/8 maxErr 0.030**、`slides 3113 / crawls 0 / stuck 0`；`battle-c01.mjs`、`navigation.mjs` PASS。**唯一漂移**：引导点 123→**126**、拐角 21→**26**（生成参数演化，判据 n>12 / p50 0.10–0.20 / p90<0.26 全过）。
+- **方法记一条（口径 217）**：腐化巡检的「模块 mtime 漂移」只是**嫌疑**，定罪必须复跑引用测试；本轮四条全是**假阳性**（mtime 都指向 `src/core/grid.js` / `src/badnorth/battle.js` 的大改，但四条片子走的是这些文件里**没被动过的那几个函数**）。反过来，真腐化（r330/r357/r360 那三例）症状都是**引用测试变红**，不是模块变新。
+- **仍缺**：① `1459` 补丁缝（C，等拍板：唯一出路是生成期切补丁先对齐边再换基）；② 碰撞面 `rec.walls.q` 内收 0.0252 wu（等拍板）；③ 四项拍板（`1459` 相位 / 灌木带宽 `w≈0.24` / `u.brace` 架矛朝向 / 瀑布凹口几何）；④ 腐化续批下一批：`946660607008403456`（battle.js 125h）/ `1007587828992266240`（battle.js 118h）/ `1022573208590057472` 之外的 battle 族尚未复跑者。
+- 证据：`artifacts/coverage/1063115611289645057-review-r361.md`、`821321422140309504-review-r361.md`、`821680056514781186-review-r361.md`、`816743289500106752-review-r361.md`；截图 `battle-unit-shadow-r361-crop-on2.png` / `-crop-off.png`（2× 裁切 A/B，ViewImage 实看）、`column-arrive-r174.png`、`column-march-r174.png`、`slope-grass-pixels-r308-{slope,grass}.png`。`src/` 本轮**零改动**，未 commit。
+
+## 三·359、第 359 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 **B 类 1 组** = `next[0]④` 腐化续批三条：`1384958097542819845` / `1022573208590057472` / `781957658597269506`）→ **账不动（done 247 / partial 1）；但一条 done 挂着的「不可复核的运行验收」被换成了真能跑的**
+
+- **取组依据**：`lock status` **IDLE** → `:8769` **200**（serve.py 4h04m，未满 6h）→ `sleep 0` → `lock start 2026-11-30T00:50`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `grep -c '| **A** |'` = 35（全是叙述文字）⇒ **A 行 0**。收工 `queue --write`（0 条）+ audit「账实相符」+ `lock end`（IDLE）。
+- **组 1（腐化续批 · 3 条）**：
+  - `1384958097542819845`（679f 拓扑直线/手柄/连刷）：`topoline.mjs` 1254 走法、`game-ui-c06.mjs` lines 1200/loops 28、`topoline-pad-drag-browser` **ALL PASS 22 条**；**读数漂移** 直线层开/关差分 3545 → **7144px**（网格参数累计演化，判据未触发）⇒ 机制未漂，维持 done。
+  - `1022573208590057472`（1114f 近战手感）：`melee-feel-browser` **PASS**（100mm 扣血压开 / 血滴 8 点 / soak 0.33 / 血斑 +10 / 尸体 ok）⇒ 未漂。
+  - `781957658597269506`（109f 黄色薄台/柱/梯）：**查出真缺口 = 可复核性**。旧 note 写「浏览器端到端 `TigerMessenger/tests/thin-platform-climb-browser.mjs`（run-1795511210830）」，但该文件与 `artifacts/thin-platform-climb-e2e/` **全仓已不存在**（`simulateWalk` 零命中）；全仓扫 285 条 reviewEvidence 引用的 `tests/` 路径，**只此一条缺失**。且 `climb-route`/`thin-platform` **零页面入口** ⇒ 这句话此前无法复核。
+    - 补 **`climb-ledge.html`**（共享 World + 1 层走廊 + 4 层台地 + 壁腰第 3 层悬空檐；轨迹按场景相机投影到页面 2D 层，勾选框做薄檐 A/B）+ **重写 `tests/climb-ledge-browser.cjs`**：薄檐 1 格/檐片 1/挂壁 2、路线 51 点 `cost 15.111`、**首梯 rise2 thin=true supportDepth=1** + 二梯 rise1 实壁、`y 0.5→2.0`、攀爬 18 点、覆盖层墨 1754px 且重画噪声 0、同夹具重建读数一字不差、**关薄檐 `reason=no-route`/`points=0`**。
+    - 口径 **216**：`record-review` 只校验证据文件**存在**，不校验证据里**引用**的测试还在 —— 「运行验收」这句话的落点是 `tests/` 下的文件，文件没了那句话就是空头承诺。已把判据并进 `coverage-audit.mjs`（`testRefMissing`，同处 ±90 字符内明写「不存在/已消失/不可复核」的豁免，否则纠错稿会被二次误报）。
+- **仍缺**：① `1459` 补丁缝（C，等拍板）；② 碰撞面 `rec.walls.q` 内收 0.0252 wu（等拍板）；③ 四项拍板（1459 相位 / 灌木 w / `u.brace` / 瀑布凹口）；④ 下一批腐化：`959752525867036672` / `1007587812462530561` / `816748103193817088`。
+- 证据：`artifacts/coverage/781957658597269506-review-r359.md`、截图 `climb-ledge-route-r359.png` / `climb-ledge-route-off-r359.png`（均 ViewImage 实看）。未 commit。
+
+## 三·357、第 357 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 **B 类 1 组** = `next[0]④` 腐化续批的 `shape.js` 两条 `1670725072540106755` / `1670720537662836736`）→ **账不动（done 247 / partial 1）；但一条 done 挂着的红灯被收掉：`hierarchy-edge-classes` 近景蓝像素 0 → 33**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 3h17m）→ `pmset` sleep **0** → `lock start 00:03`；队列 **0 条**（285/285），账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、A 行 0 ⇒ 按规则取 B 类 1 组（本轮只做 1 组）。选的是 `tools/evidence-rot-r351.mjs --since=72` 里 `shape.js` 两条（drift 185.2h / 184.1h，模块 8.8h 前改）。
+- **先核实（复跑引用测试）**：`hierarchy-edge-classes-browser.cjs` **变红** —— `AssertionError: 近景里蓝色材质边界像素 0`（前面的逐类重算、rank 不变量、整岛 A/B 全过）。⇒ 这不是「缺证据」，是**判据腐化**。
+- **病根（只读探针 `tools/probe-mat-border-r357.cjs`）**：`focusMat()` 拿「第一个 rank=material 的顶点」当相机 target（id 661，−3.796/−4.838），而**画出来的**蓝段在 (4.972,0.54,2.030)–(5.128,0.54,1.633)，相距 **11.4 wu**、投影 NDC y **16.07/16.70** 完全出框。原因是 `edgeClass` 优先级 钉住 > 崖顶/崖脚 > 材质：顶点 661/793 虽 rank=material，所在边被判成硬边/模块边界，蓝色没画在那儿。**机制没坏，取点坏了。**
+- **改法（`src/` 零改动）**：① `hierarchy.html` 由画出的蓝段缓冲取**最长一段中点**作 `matAnchor`，`focusMat()` 优先推过去（dist 5 / pitch .8），无蓝段退回旧口径；暴露 `window.hierarchyClasses.matAnchor()`。② `tests/hierarchy-edge-classes-browser.cjs` D 段加结构判据「相机 target 必须逐位等于蓝段中点」—— 以后不会再靠「碰巧有 material 顶点在视野里」过关。
+- **验收**：`hierarchy-edge-classes-browser` **PASS**（matAb blue **0 → 33px**、整岛 ink 黑 2790/红 8675/蓝 7、noise 0/0、结构判据过）；`hierarchy-three-modes-browser` **exit 0**（kink 73.14/77.93/65.65、drift 0/13.85/9.90、samples 16709）；`hierarchy-browser` **exit 0**；`island-build-reel-browser` **PASS**（4 轮 6943/5176/5603/3861，与 r356 一字不差）。截图 `artifacts/coverage/hierarchy-edge-classes-r167-mat-on.png` ViewImage 实看（近景落在蓝段所在岸线，红/黑同屏）。
+- **读数腐化如实记**：本页现在**蓝段 1 条 / 材质输入 17 对**（r167 记 5 条 / 11 对），三档转角 **73.14/77.93/65.65 · 漂移 0/13.85/9.90**（r166 记 71.80→61.03、0/12.84/12.24）。证据之后改过的模块是 `src/core/grid.js`（12.2h）与 `src/terrain/shape.js`（8.8h）⇒ 岛与分级重算，不是机制丢失（17 对里 6 对 free/free、3 对 cliff/cliff、6 对一端 cliff 一端 material，全被更高的 `ord` 优先吞掉）。两条保持 `done`，note 写清「不声称与原片三角网等价、蓝段强度弱于 r167」。
+- **口径 215**：**近景/取点类判据必须绑在「画出来的几何」上，不许绑在「分类结果里的第一个对象」上** —— 分类与绘制之间隔着优先级（钉住 > 崖顶 > 崖脚 > 材质）与只取顶面边的过滤，第一个 rank=X 的点完全可能离 X 的可见几何十几世界单位。凡「把相机推到 X」的入口，锚点一律从**绘制缓冲**取。
+- **账**：`record-review` 两条（102 帧、164 帧，`done --impl 1 --runtime 1`）→ **285/285**、`{done 247, ref 15, na 22, partial 1}` 不变；`queue --write` 0 条；`lock end` → IDLE。
+- **下一轮建议**：① 拍板四项不变（`1459` 相位 / 灌木带宽 `w≈0.24` / `u.brace` / 瀑布凹口）；② 碰撞记录面内收 0.0252 wu（需拍板）；③ 腐化续批继续 `--since=72`：下一条真候选换成 `src/core/grid.js`（12.2h）下的 `1147881669350891521`（drift 462h）/ `1302686201401442309`（288h）/ `1447494168448753667`（284h）；④ 门禁按本轮改动的 `hierarchy.html` 筛子集复跑。
+
+## 三·356、第 356 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 **B 类 1 组** = `next[0]④`「`rec.walls.q` 是直棱、墙面是弯」+ `next[0]②`「`soft-shadow-browser` 漏跑」，同一模块合一）→ **账不动（done 247 / partial 1）；但线稿层的真差额被补掉：弦-弯差 max 0.026072 wu → 0**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 2h46m，未满 6h）→ `pmset` sleep **0** → `lock start 23:32`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行 ⇒ A 吃完，按规则取 B 类 1 组（本轮只做 1 组）。
+- **先核实（`tools/probe-walls-chord-r356.cjs`，只读，mixed/quad）**：`q` 四角与 `shape.at(a/b, lv-1/lv)` **逐位相等**（888/888、1198/1198，worst 0）⇒ 不是边号/记录错位。弦-弯差 mixed p50 **0.002256** / p90 **0.016068** / max **0.028870**、quad p50 **0.001607** / max **0.028018** wu（最坏 **5.8% 层高**）；记录 quad 中心 vs 画出曲面中点最坏 **0.025213 / 0.021298**；面积账 chord **高 0.19–0.20%**。
+- **r355 的推断一半被证伪**：**竖棱不需要中点** —— `edgeAt(…, t=0/1)` 层间线性，角列笔直（层中点偏差 **0**，< 1e-6）。若照 r355 写「竖棱也浮在曲面外」去补中点，等于把线性角列掰成曲线（口径 214）。
+- **改法（2 个 src 文件）**：① `terrainmesh.js` 陡崖支路 `rec.walls.push({…, rq:[r0,r1]})`（与 `w.quad` 同批数组）；`q` 一字不动（碰撞 `cut()`/面积账零影响，口径 212/213）。② `terrain-strokes-c09.js#surfaceSegments` 默认按 `rq` 每行两段，`chord:true` 旧口径 A/B；软坡/填充墙无 `rq` ⇒ 落四角。
+- **验收**：新测 `tests/terrain-strata-surface-browser.cjs` **PASS**（875 曲面墙全有 rq；3635 vs 2236 段；offBent **0** / offChord **0** 对世界网格顶点缓冲；sag p50 0.001197/max 0.026072；colSagMax **0**；0 console error）；`c09-terrain-d` **PASS**（判据收进 rq 点、未放松）、`terrain-rim-bend` **PASS**（沿口 2578/1900 段一字不变）、`island-build-reel-browser` **PASS**（线段 6943/5176/5603/3861、累积 52→1485→3763→5176）、`soft-slope-cliff-browser` **ALL PASS 45 条**、`soft-shadow-browser` **PASS**（r355 漏跑支；pcf midPx 90→541）。截图 `artifacts/coverage/strata-curve-r356-reel.png` 实看。
+- **账**：`record-review` 一条（`1579474420749725696` 454f `done --impl 1 --runtime 1`）→ **285/285**、`{done 247, ref 15, na 22, partial 1}`；`queue --write` 0 条；`lock end` → IDLE。
+- **下一轮建议**：① 拍板四项不变（`1459` 相位 / 灌木带宽 `w≈0.24` / `u.brace` / 瀑布凹口）；② 新量到：碰撞记录面比曲面**内收** 0.0252 wu（>r344 的 1.5cm 容差）—— 让 `cut()` 也走弯行属**碰撞语义改动，需拍板**；③ 腐化续批按 `--since=72`（真候选是 8.3h 前改的 `shape.js` 两条 `1670725072540106755` / `1670720537662836736`，榜首 `1707497006640365880` drift 0.2h 属噪声）。
+
+## 三·354、第 354 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 A/B 类可收口项 = r352 降级、r353 修了一半的 `1447488323845509121` 656f 软坡崖 → 取 **B 类 1 组**）→ **✔ 已收口（partial 1 → done）**：账 done 246→247 / partial 2→1
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 1h28m，未满 6h）→ `pmset` sleep **0** → `lock start 22:15`；`--take 4` **0 条**（285/285）、账面 `{done 246, ref 15, na 22, partial 2}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行 ⇒ A 类吃干净，按规则取 **B 类 1 组**。
+- **先核实（口径「先量再动手」）**：r353 说「quad 侧另有来源」但没量出是谁，且它留的「mixed 2 条 = 只焊一角把最低层带拉成零高」是**推断**。新探针 `tools/probe-cliff-walls-r354.cjs` 导出同一 World 两档的**完整 `cell:edge → 块数` 表**逐键相减（第一版按 `c.id<o.id` 枚举，块数记到下方格 ⇒ 假差异，已修正），得 mixed `{0→1:5, 1→0:95(=seamless), 2→0:2}`、quad `{0→1:5, 1→0:158, 1→2:2, 2→3:2, 2→4:1}`；再用 `probe-cliff-cells-r354b.cjs` 把 7 条换档边逐 lv 复算 ⇒ **零高层带不是原因，两个方向都出在软坡支路丢了曝光判据**：`1930:1`(g6/og6)、`372:2`(g5/og6) 邻格 4/5 层是洞 → `og>=g` 直接 `continue` 把洞口墙吞掉（2→0，里侧开口）；`1059:0`/`2513:1`/`51:0` 等本格该层不是岩（洞腔）→ 拉伸层不看 `isRock` 白补一块（升档）。
+- **改法（`src/terrain/terrainmesh.js#altered`，两处）**：① `og>=g` 早退前补洞口墙循环 `lv=1..min(og,g)`，判据与陡崖支路逐字同（`isRock(c,lv) && !solid(o,lv)`）；② 拉伸层加 `lv<g && !isRock(c,lv) → continue`（顶层不套，顶面材质可以是沙/土）。判据侧只动量具：quad 的 1 层墙算式补 `−fill`（mixed 一直有、quad 漏了），焊死率 0.9 标量换成 `≥0.8 且 cliffHorizontal===0` 成对（0.976 是 r151 崖正被熔掉时量的，两者互斥；0.851 是一扇一高的上界）。
+- **读数**：mixed `120/32/24 → 120/32/24`、quad `147/49/28 → 147/49/28`（**≥2 层崖墙逐档一字不差**）；1 层墙 448→358（=95−5）、621→468（=158−5）；`cliffHorizontal` 双档 0；斜面 0→65.5 m²、墙面 237.9→213.1 m²、台地线 603→508。
+- **验收**：`tests/soft-slope-cliff-browser.cjs` **ALL PASS 45 条**（r354 前 FAIL 4）、0 console/page error、像素 A/B 41504px、噪声 0；回归 `terrain-burial-skirt` / `terrace-edges` / `terrain-burial` / `cage-sample` / `terrain-burial-skirt-browser` / `terrace-edges-browser` **6/6 PASS**（`terrace-edges-browser` 自 r351 换判据后首次全绿）。
+- **口径 210**：**软坡支路必须在「洞口/洞腔」上退化成陡崖支路** —— 顶点一旦被焊就整条边切到 `og+1..g` 那套层范围，它隐含「邻格实心到 og」；凡按邻格层号决定画几层的分支，都要再问一句「邻格这一层真是实心的吗」。**口径 211**：同一支测试里两个网格的同一判据必须逐字同式（quad 漏 `−fill` 让「假缺口」活了三年）。
+- **账**：`record-review` 一条 `--status done --impl 1 --runtime 1 --native 0,160,510,655` → **285/285**、`{done 247, ref 15, na 22, partial 1}`；`queue --write` 0 条；`lock end` → IDLE。未 commit、未删 `artifacts/coverage/` 任何文件、未动 `REA-agent/` `REACode/` `.workbuddy/` `PIPELINE.md`。
+- **下一轮建议**：① 全仓只剩 `1459169210752507904`（补丁缝，定案 C：唯一出路是改 `patchLatticeBlocks` 分组前提，**需拍板**）；② 腐化续批按 `tools/evidence-rot-r351.mjs --since=72` 重排后取榜首（本轮改了 `terrainmesh.js`，terrainmesh 系旧片会再上榜首，建议先跑 `terrain-burial-*` / `terrace-*` 之外的 `soft-normals` / `soft-shadow` 两支）；③ `1459` 生成期相位 / 灌木带宽 `w≈0.24` / `u.brace` 架矛朝向 / 瀑布凹口几何 四条拍板项；④ r353 记的 `terrain-strokes-c09.js:25` 沿口线顶点 id 化。
+
+
+
+## 三·350、第 350 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 **B 类 1 组** = r348 降级、r349 钉到函数级的 `1584623053061099520` 453f 拼接）→ **✔ 已收口（partial 1 → done）**：账 done 246→247 / partial 2→1
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 4h22m，未满 6h）→ `pmset` sleep **0** → `lock start 19:45`；`--take 4` **0 条**（285/285）、账面 `{done 246, ref 15, na 22, partial 2}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行 ⇒ A 类吃干净，按规则取 **B 类 1 组**（本轮只做 1 组）。
+- **先核实（口径「先量再动手」）**：r349 说「页面世界没有一块装得下 R 的平地」只有单点证据。新建只读探针 `tools/probe-splice-flatdisk-r350.cjs` 对 `?scene=terrain&grid=mixed` **2023 格全量**扫「同层平顶圆」：最大 **1.26 格**（次 1.11 / 1.07 / 1.05 / 0.98），而 `prepareFootprintSplices` 的收集半径 `R = 半对角 0.97 + 3 = 3.97` ⇒ **整片世界不存在能装下这个圆的位置**，「loop 32 touches poly」是世界的账，不是算法的账。
+- **组 1 `1584623053061099520`（453f · splice houses into the terrain … yellow lines rotating around the verts）→ done**。5 张联系表 + 原尺寸 0340（另 3× 裁切看烟囱）全看。两处改法：
+  - ① `splice-c09.html` 新增 fixture **`makePad()` 自造硬顶台地**（`?pad=0` 关 / `?padR=` 调半径）：台地心 = 四邻皆陆地里「最高 + 离岛心最近」的一格，半径 4.6 内 `world.fill(cell,G,{rock:true})` 到同层并清河道/墙色；之后仍是**同一条** `spliceFootprintsC09 → terrainmesh → prepare → spliceFootprint → emit` 管线（无短路），`w.softTops=false`（r348）保留。mixed：277 格 @ 第 8 层（抬 248 / 削 3 / 吞水 0）；quad：322 格 @ 第 6 层（169 / 56 / 0）。
+  - ② **「黄屋顶」旧账是口径错，不是美术残差**：旧 note/证据连写「黄屋顶」，实现却是 `BUILD.roof='#e07a52'`（暖橙，属另一条片子 1197909675443916803）。frame-0340 取样主屋面 **(251,233,107)=#fbe96b**、侧屋面 (255,228,105) ⇒ 新增 `BUILD.roofSplice` 只给拼接房用；并按 0340 放大确认的形制补**屋脊白烟囱**（骨架屋顶最高顶点落位，4 侧 + 1 顶盖，底面埋 0.10、高出脊 0.17，`it.chimney===false` 可关），`emit` 回执加 `chimney/ridgeY/chimneyTop`。
+- **验收（`src/` 改 3 个文件：splice-polygon-c09.js / terrainmesh.js / palette.js）**：`tests/splice-polygon-c09-browser.cjs` **REAL_EXIT 0 双网格 PASS** —— mixed removed 43 / fresh 23 / kept 703 / areaCheck 0 / halfedgeErrors 0（= 底 0）/ euler 0 / boundaryLoops 2（= 底 1 + 占地洞）/ walk 150 / fanFull 17 / cellsHit 14 / ridgeY 4.6888 / chimneyTop 4.8588；quad removed 44 / fresh 26 / kept 956 / walk 154 / fanFull 20；A/B 中心裁切 **屋顶 66134 vs 0、墙 10011 vs 0**（关档同一机位只有草）。回归：`splice-polygon-c09-flat.mjs` PASS（kept 353 / removed 47 / areaCheck −2.2e-16）、`prefab-splice.mjs` EXIT 0、`terrain-burial-skirt-browser` PASS。`terrace-edges-browser` 红在 `cage projection mismatch` ⇒ **既有红**（r344/r345 cage 家族；本轮 palette 新键与 terrainmesh 的 `if (fpSpl)` 分支在该路径上走不到，`cage-c09.js`/`terrace-edges.js` 未动）。
+- **口径 204（判据用）**：**像素族判据会跟着产品色号一起腐化**。旧 `isRoof` 写的是 `g < r-10`（暖橙族 r≫g），换成本片柠檬黄 #fbe96b 后亮面 r/g 都顶到 250 以上 ⇒ 屋顶像素**归零**、测试红在产品没坏的情况下。凡「按颜色族数像素」，判据要按**通道序关系**写（本片：`b < r-60 且 b < g-55`），并注明色号取样帧；换色号时先跑一次量具看计数是否归零。
+- **口径 205（fixture 用）**：**fixture 只能改世界，不能改管线**。给实验页造平地时，允许 `world.fill()` 改地形（页面局部、可 `?pad=0` 关掉、读数进探针），但不许绕开 `prepare/splice/emit` 任何一段；判定仍由「同一支浏览器验收 + A/B 差分为 0 的关档」给。
+- **账**：`record-review` 一条 `--status done --impl 1 --runtime 1 --native 0,80,160,300,340,392,452` → **285/285**、`{done 247, ref 15, na 22, partial 1}`；`queue --write` 0 条；`lock end` → IDLE。未 commit、未删 `artifacts/coverage/` 任何文件、未动 `REA-agent/` `REACode/` `.workbuddy/` `PIPELINE.md`。
+- **下一轮建议**：① 全仓只剩 `1459169210752507904`（补丁缝，定案 C：填法/旋钮层已量死，唯一出路是改 `patchLatticeBlocks` 分组前提，**需拍板**）；② 拍板项清单：`1459` 生成期切补丁相位 / 灌木带宽 `w≈0.24` / `u.brace` 架矛朝向 / 瀑布凹口几何；③ 腐化续批按 `where` 二级路径重排（`next[51]` 起）；④ 门禁「按本轮 src 改动筛子集」（本轮改了 3 个 src 文件，建议只跑 splice + terrainmesh + palette 相关 6–8 支）。
+
+## 三·348、第 348 轮（TOP 18 路径列 **18 行全 ✔**、`| **A** |` **0 行**、队列 0 条、`1459` 定案 C 待拍板 → 取 **表外 2 组**：`1584623053061099520`(453f 拼接) **查出真回归并降级**、`1696864977171189980`(502f blotch) 机制未漂）→ **账动了：done 247→246 / partial 1→2**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 3h11m，未满 6h）→ `pmset` sleep **0** → `lock start 2026-11-29T18:34`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行；全仓 partial 只有 `1459`（C，需拍板）⇒ 无组可收口，按 r338/r342/r346/r347 先例取 **腐化续批**（`next[10]` 点名的两条）。
+- **组 1 `1584623053061099520`（453f·splice houses into the terrain）→ 从 done 降回 partial（真回归，两段链条）**：5 张联系表全看 + 原尺寸 `frame-0155/0240`。片中三件事（白框 = 6 点 1 凹口跨 4 格的占地轮廓、黄线绕顶点扇遍历、f0303 起黄顶房子）机制都在 `splice-polygon-c09.js`（文件自 11-11 未改）。但实测已不可达：① `src/world/scenes.js` **今天 09:11** 把 `scene=terrain` 改成 `softSlopes+softRelax+setback2+shoreSoft4+riverRelax+gateSteps2+steepen1.5` 且 `world.softTops=true`（未提交），而 `prepareFootprintSplices` 的前提是「同层平顶」（文件头第 19 行）→ 软顶档 `return null`，实验页**静默**变成 `{off:true}`（无 items / 无 errors / `#stats` 只写 grid）；② 页面显式关软顶后 prepare 开始跑，但报 `footprint not enclosed by mesh (off plateau / mesh hole)` —— 新探针 `tools/probe-splice-plateau-r348.cjs` 统计：mixed 全岛仅 **4 个** 2 环同层平台（`cover` 24–65 格、`bad` 143–177 格）、quad **12 个**（`bad` 153–212 格），占地半径 +3 的收集圈（R=3.97）在任何候选上都压到别层 ⇒ 1.6×1.1 的凹多边形**无处可落**。
+- **组 1 改法（`src/` 零改动）**：`splice-c09.html` 的 `apply()` 显式 `w.softTops=false`（片内就是方块台地；`?soft=1` 保留软顶以演示「软顶档不工作」），并把 `softTops`/`reason` 写进 `window.__c09splice`，**消灭静默 null**；新增只读探针 `tools/probe-splice-r348.cjs`（打印探针对象 + `footprintSplicesC09` 形状 + 层高直方图）与 `tools/probe-splice-plateau-r348.cjs`（逐平台算 R 覆盖账）。验收：`tests/splice-polygon-c09-browser.cjs` **仍红**（改前红在 `ok=undefined`、改后红在 prepare errors）⇒ 按口径「没跑过运行验收不许 done」**降级 partial**。
+- **组 2 `1696864977171189980`（502f·blotch 崖肩停色）→ 机制未漂，维持 done**：6 张联系表全看（sheet-05 只有 f0500–0501）。顶面米黄/淡绿大斑「更大更少」、到崖肩**整齐停住**、凹角不越界、崖壁纯米白不渗色、裙边与沉积线两层独立色；两段纯黑（0059–0062 / 0283–0287）= 换版本黑场（与 r172 记的 0284–0287 同段）。复跑 `blotch-atlas.mjs`（cover .41 / crossings 6 / rim 249）、`blotch-judge-style.mjs`（两路移植 + 共享 World 两侧 238 点逐位同）、`blotch-tongue.mjs`（rim 147/285）、`blotch-tone.mjs`（**20/20**）、`blotch-atlas-rim-browser`（**PASS**）全绿。
+- **新口径 201（记账/回归用）**：**「模块在」≠「场景里还能用」** —— `world.softTops` 这类全局档位会让按设计返回 `null` 的模块**静默失效**，而页面探针若只写 `{off:true}` 就再也看不出原因。凡「模块自带前置闸门」的实验页，探针必须输出**闸门名 + reason**；凡「场景档默认值」被改（`scenes.js`），当天就要跑一遍依赖整数层硬顶的实验页。
+- **账**：`record-review` 两条 → **285/285**、`{done 246, ref 15, na 22, partial 2}`（`1584623053061099520` 降级、`1696864977171189980` 重记 evidence/note 仍 done）；`coverage-audit` 账实相符；`queue --write` 0 条；`lock end` → IDLE。未 commit。
+- **下一轮建议**：① `1584623053061099520` 的出路二选一（**拍板**）：给实验页换「大平台硬顶世界」（新建 scene 或页面自造一块平地，半轮）/ 让 splice 支持软顶（逐顶点 y，机制级 1 轮）；② `next[10]` 腐化续批只剩 `1246074663546916873`（+1.1h）；③ `scenes.js` 09:11 那批改动还牵动别的「整数层」实验页，建议按口径 201 扫一遍 `?scene=terrain` 的页面入口；④ `1459` / `u.brace` / 灌木带宽 `w≈0.24` 三条仍等拍板。
+
+## 三·346、第 346 轮（TOP 18 路径列 **18 行全 ✔ 已收口**、`| **A** |` **0 行**、队列 0 条、唯一 partial `1459` 定案 C 待拍板 → 取 **表外 A 型 2 组**：`next[59]` `cage-browser.cjs` 过期判据 + `next[60]` 沿口线「两段半条边」）→ **账不动（done 247 / partial 1）；两条都是「判据 vs 记录语义」问题，`src/` 零改动**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `:8769/index.html` **200**（serve.py etime 2h02m）→ `pmset` sleep **0** → `lock start 2026-11-29T17:26`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` 0 行；B 唯一 `1459` 已在 r336 量死（填法五条路耗尽、全岛统一基证伪、唯一出路是改 `patchLatticeBlocks` 分组前提 = 整轮级需拍板）⇒ 按 r338/r342/r344 先例取表外 A 型。
+- **组 1 先核实（只读探针 `tools/probe-cage-at-r346.cjs`）**：`shape.at` 分数层线性残差 mixed **0.016225** / quad **0.016979**（最大处在 lv 8.7 vid 428 / lv 4.7 vid 1476）；`continuous` vs `legacy` 顶点差 **0.088782 / 0.074583**，差值**全落在 X 分量**（水平收分），y 分量 << 1e-9；两档顶点数 26904/26904、40113/40113 相同。⇒ 旧断言（`error<1e-9` + `geometryError<1e-6`）在测「产品从没承诺过的事」。
+- **组 1 改法**（只改 `tests/cage-browser.cjs`）：拆成 ①`linearResidual ∈ (0.01, 0.05)` ②`fractionalCalls > 0` ③`vertexCountEqual` ④`geometryError ∈ (0.01, 0.5)`，并在断言前写明旧判据为何是过期前提。**改前 AssertionError（15s）→ 改后 EXIT 0**（0.016225/0.088782/true；quad 0.016979/0.074583/true；scrub error 0、拖高度不重建地形、snapshot 逐字节不变）；同族回归 `c09-terrain-d` **PASS**。
+- **组 2 先核实（新测 `tests/terrain-rim-bend.mjs`，双网格夹具）**：`terrainmesh.js:289-290` 弯边推**两条**记录 `[ctr, J, M]` / `[ctr, M, K]`、直边一条 `[ctr, J, K]` ⇒ `t[1]→t[2]` 语义统一；quad tops **3512** → 沿口 **2578** 段（去重吸收 934 段，全是跨格同层共边的**整条**边）、弯边 **568**（各 2 段）、直边 2376（各 1 段）、**半段合计 3512 = 记录数**、缺口 **0.00e+0**、重复 0、端点不在实际顶点 0；mixed 2484 → 1900、弯边 435、缺口 0、重复 0。正对照：按弦画会差 **0.003154 / 0.002763**。⇒ **r343/r345 挂的「疑似重复/缺口」证伪，`src/` 不改**。
+- **新口径 198**：**「线性插值误差 < ε」判据在连续档上必红**。判「层间有没有弯」要用「残差 > 下限」；判「两档是不是同一张网」先问「两档的取样层是不是同一层」（`shape.continuous` 只换取样层、不换插值）。同族第三次（197 = 注释断言上游线性 / 198 = 判据断言上游线性）。
+- **账**：无 status 变更 ⇒ 未调 `record-review`；`update-learning-counts` **285/285**、`{done 247, ref 15, na 22, partial 1}` 不变；`coverage-audit` 账实相符。未 commit。
+- **下一轮建议**：① `1459` 仍等拍板（整仓最后 1 条 partial，**定案 C**：填法/旋钮层已量死，唯一出路改生成期分组前提）；② 同型像素判据待查 `next[58]`（`shrub-wide-band` / `slope-grass-pixels` / `grid-thick`）；③ 腐化续批 `1178731576982724611`(+18.8h) / `1246074663546916873` / `1670790425232175108`(+229h)。
+
+## 三·344、第 344 轮（TOP 18 路径列 **18 行全 ✔ 已收口**、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 挂拍板 → 按规则取 **B 类 1 组** = `next[1]` r343 留的最后一支既有红 `c09-terrain-d`）→ **账不动（done 247 / partial 1）；红是真几何差：`cage-c09` 的墙口径还是「at() 层间 Catmull-Rom」，而画出来/被切的墙层间线性，差 2.1 cm ⇒ 修后 maxDev 0.01557 → 4.44e-16**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769/index.html` **200**（serve.py etime 54m）→ `pmset` sleep **0** → `lock start 2026-11-29T16:18`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行** ⇒ A 空；B 唯一 `1459` 仍挂拍板 ⇒ 落到 `next[1]`（r343 自己写的「只剩 `c09-terrain-d`」）。
+- **先核实再动手（探针 `tools/probe-cage-wall-r344{,b}.mjs`，只读）**：整数切面上 `at()` 与 `edgeAt(…,0)` **逐位相同**（差 0）⇒ 不是角点错、不是 EM 错槽；差全在**层间** —— `at()` 用 `shape.js:162-166` 的 Catmull-Rom，墙每层用 `edgeAt` 的 s 线性，纯竖向项 quad **0.01768** / mixed **0.02100**。`cage-c09.js` 文件头那句「at 是相邻切面线性插值」是过期前提（与 r343 三条同源，第二次撞同一族）。
+- **改法（`src/terrain/cage-c09.js`，本轮唯一改动源文件）**：新增 `cornerAt()`（角点走 `edgeAt(…,0)`、无则退回 `at()`）；`cageWallPoint` 用「角点线性 + 平面内取弦」；`cageSlice`、`cageCollider.wallsAt` 的 p/q 同步。平面内**仍取弦**：画出来的墙在层肩按 M 横分两片，`terrain-collide.cut()` 只按四角取弦（差 ≤1.5 cm），先按 `edgeAt(t=u)` 过 M 时 mixed 反而红到 0.01670，已回退 —— 碰撞必须和 `cut()` 同一张面。
+- **读数**：`tests/c09-terrain-d.mjs` **FAIL 0.01557287 → PASS**（quad/mixed `maxDev 4.44e-16`、`cageWallMatch 360/360`、`pushOut 60/60`、`agree 60/60`）。A/B（临时换 HEAD 版跑完原样恢复）：HEAD 下 `cage-deform-browser` 本来就**红**在 `mixed maxDev 0.01547`；本轮该断言 **→ 0 通过**，红往下走一层到 `quad: terrain-collide 认为推出位置仍在岩石内`。
+- **新查出的缺口（下一轮第一条，B 类）**：页面探针 `window.cageProbe` 原始读数 quad = `contacts 0 / clearance 0.23751 / agreeClearance 0.07955 / agreeInside true` ⇒ `pushOut` 空转。真因：`cageCollider.wallsAt` 只按 `isRock(c,lv) && !isRock(o,lv)` 出墙，**不建模 `terrainmesh.js:122-151` 的 `altered` 软坡拉伸墙**（那种墙的 y 跨 `og·L → soft.y`、`fill` 为 undefined，在 `surf.walls` 里与普通墙同形）⇒ 软坡格「有画出来的墙、没有 cage 墙」。
+- **新口径 197**：模块文件头写的「上游函数是线性插值」这类**前提声明会单独腐化** —— 上游改插值（CR/样条）后，调用方注释仍写着旧前提、读数悄悄漂 2 cm，且下游判据（`maxDev < 1e-9`）只在**换口径那一轮**才红。改 `shape.at`/`edgeAt` 一类基础插值时，先 grep 谁在注释里断言它们是线性。
+- **账**：无 status 变更 ⇒ 未调 `record-review`；`update-learning-counts` **285/285**、`{done 247, ref 15, na 22, partial 1}` 不变；`coverage-audit` **账实相符**。未 commit。
+- **下一轮建议**：① 软坡墙进 `cageCollider`（两条候选：墙集改由 `surf.walls` 供给 / 导出 `altered`+`soft.y` 复刻 `span()`），修完 `cage-deform-browser` 应转绿；② `1459` 仍等拍板；③ 顺带复查其它「注释里断言上游线性」的模块（`cage-c09` 已中一次）。
+
+## 三·342、第 342 轮（TOP 18 路径列 **18 行全 ✔ 已收口**、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 挂拍板 → 按规则取 **B 类 1 组** = `next[0]` r341 定位到函数级的门禁红 `overhang-soffit`）→ **账不动（done 247 / partial 1）；但门禁红被真正收掉了：真因是「EM 在 maxShift 钳制与 guard 之后才该写」，不是边号错位**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769/index.html` **200**（serve.py 未满 6h 未重启）→ `pmset` sleep **0** → `lock start 2026-11-29T15:06`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行** ⇒ A 空；B 唯一 `1459` 仍挂「生成期切补丁相位需拍板」⇒ 按「A 空取 B、一次 1 组」落到 `next[0]`（r341 自己写的「先写最小用例再改」）。
+- **先核实再动手（r341 的结论被部分推翻）**：r341 记「`shape.edgeAt(a,b,3,t)` 四条边全部返回**对面边**的中点」。本轮新写 `tests/shape-edgeat-mid.mjs`（混合岛 9 切面 241 条弯边，判「M 在 A→B 弦上的投影参数 ∈[0.35,0.65]」+「端点钉死」+「边表自洽」）后读数是 **112/241 条中点落在弦外**（最差 proj 偏离 0.605、垂距到 0.588 弦长）——**不是干净的 k→k+2 旋转**，而是「中量还停在旧位置」。逐条对表：`EM[0]` 落在对面边弦中点附近但残差 0.017–0.061（不是逐位相等）⇒ 边号没错位。
+- **`tools/probe-edgeat-r342b.cjs` / `-node-r342{,c,d,e,f,g}.mjs` 七支只读探针换档**：单关 `guardCells` 112→83、单关 `contourAreaFloor` 112→112、形变全关 112→59、`guard+4c+形变` 全关仍 **29**；再用临时写入记录（已删）证明**写入时用的 a/b/u/w 全对**、但用 `at()` 复算 265/288 对不上 ⇒ 坐标在写 EM **之后**又变了。把 `X/Z` 全部写入点过一遍，只有两处：`shape.js:513` 的 `maxShift` 钳制与 `guardDeformation`。
+- **改法（4d · `src/terrain/shape.js`）**：EM 的写入从 4b **整体挪到第 6 步之后**（新 `splineSlice` 标志保证只有跑过 4b 的切面才写），4c 里那段「提前重算 EM」删除；公式/邻居来源/`topSpline` 关档行为一律不变。新增只读读数 `api.edgeTable = {A,B,E,cellEdge,off}`。
+- **读数**：`tests/shape-edgeat-mid.mjs` **badProj 112→0 / badPerp 12→0 / badEnd 0**（241 条弯边）；`overhang.html` 运行侧 6 切面 18 条弯边 `bad 0 / worstProjDev 0`。
+- **门禁红收掉**：`overhang-soffit-browser`（r336–r341 连续记录红 `mixed slot blocked at level 3`）**PASS**，mixed/quad 双档 `tris 2 / area .2406/.1597 / inFrame 2 / darkUnder 1/.919 / diff 16385/16006 / noise 0`；柱槽 level3 正面首命中 **d 3.581/3.587 对柱心 3.772**（近壁在柱心**之前** 0.185–0.191），修前是 hit 3.858 = **越过柱心 0.086**。
+- **回归**：引用 `shape.js` 的 21 支 node 测试全跑 = 17 PASS / 4 红，**4 红全用「EM 写回旧位置」A/B 判为既有红**（c09-terrain-d 0.01557287 新旧逐位相同、cage-sample 断言「边中点=直线插值」、soft-tops-collide 只断 X、terrace-final-bevel 0.524→**0.335** 本轮变好但仍超阈），判据一条没松。另：`soft-slopes-overhang` / `mirror-rock` / `terrace-profile` / `grid-patch-rigid(17)` / `grid-patch-square(20)` / `patch-seam-stitch(48)` / `gridpatch-multi` / `grid-patch-square-browser(22)` / `grid-patch-families-browser`（153 块 / 288 缝 / 抖动 14.99° 与 r341 逐值相同）/ `mirror-overhang-browser`（49s）全 PASS。
+- **新口径 194**：**同一批坐标被「定稿后又改」时，由它派生的中间量（中点/法线/包围盒）必须放在最后一次写入之后算**；判据不许只看半径/距离（正多边形四条边中点半径逐位相同），要看方位角或「在 A→B 弦上的投影参数」——本轮 112 条中点半径全"正确"、位置全错。
+- **账**：无 status 变更（`1671808851895627776` 维持 done）⇒ 仍走 `record-review` 重写 note/证据（303 帧校验过）；`update-learning-counts` **285/285**、`{done 247, ref 15, na 22, partial 1}` 不变；`coverage-audit` **账实相符**。新增 `tests/shape-edgeat-mid.mjs`、`tools/probe-edgeat-r342b.cjs`、`tools/probe-edgeat-node-r342{,c,d,e,f,g}.mjs`、`tools/shot-overhang-r342.cjs`、证据 `1671808851895627776-review-r342.md` + 截图 `overhang-pillar-r342.png`（ViewImage 实看）。
+- **下一轮建议**：① 4 支既有红收口（`cage-sample` 的「直线插值」判据要改成「弯边端点+中点走廊」，`terrace-final-bevel` 0.335 已接近阈）；② 门禁在 `shape.js` 改动后要按「引用 shape 的支」复跑（别再整批 399 支）；③ `1459` 仍等拍板。
+
+## 三·340、第 340 轮（TOP 18 路径列 **18 行全 ✔ 已收口**、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 挂拍板 → 按规则取 **B 类 1 组** = `next[0]` 门禁红 `overhang-soffit` `mixed slot blocked at level 3`）→ **账不动（done 247 / partial 1）；加了 4c 简单闭环面积下限（真缺陷，minRatio 0.0203 → 0.55），但门禁红仍在且**主因被推翻**：射线穿的那族薄片不是轮廓收缩出来的**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769/index.html` **200**（serve.py etime 04:13，未满 6h）→ `pmset` sleep **0** → `lock start 2026-11-29T13:40`；`--take 4` **0 条**（285/285）、账面 `{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、`| **A** |` **0 行** ⇒ A 空；队列 0 条 ⇒ 按「A 空取 B、一次 1 组」落到 `next[0]`（r339 自己写的「下一轮第一条」）。
+- **先核实再动手**：r339 的根因是「`shape.js` 轮廓 Taubin 对孤立方柱无下限收缩 + 翻面」。读码确认该 slabs 的轮廓点确实只被**同级邻居**拉、闭环保留 → 一个 4 角闭环的 4 个角都被邻居质心（= 中心方向）拉，**没有任何下限**；`maxShift 0.24` 是**绝对**上限，与特征尺寸无关（0.57 宽的柱与 20 格宽的海岸拿同一个额度）。⇒ 假设成立，值得动码。
+- **改法（4c · `src/terrain/shape.js`，新增 `contourAreaFloor`，默认 0.55）**：只对「每顶点恰好 2 个同级轮廓邻居」的**简单闭环**按面积钳底 —— 放回系数 `sqrt(floor·A0/A1)` 绕质心等比放回，有向面积**变号先镜像**；放回后把该环的 B 样条中点 `EM` 用新 `J` 重算（否则墙面会从新角点再凹回平滑位置）；分叉/带凹口的大轮廓（岛缘、半岛崖线）**不进此口径**，行为逐位不变。读数 `api.contourFloor = {loops, restored, minRatio, floor}`。
+- **实测（`tools/probe-contour-floor-r340.cjs`，只读）**：`loops 7 / restored 5 / minRatio **0.0203**`（有一个简单闭环平滑后只剩 **2% 面积**，比 r339 估的更极端）；柱轮廓在 slice 2/3/4 由**半边 0.045–0.10** 回到 **整格 0.566**（= 关平滑档 0.57）；`edgeAt` 角点半径 0.334 / 边中 0.20–0.23。
+- **门禁仍红，且主因被推翻**：`overhang-soffit-browser` 仍 `mixed slot blocked at level 3`，首命中 **3.858（clear −0.085）**；L3 近壁在 DoubleSide 下**仍在 r 0.093–0.145 而且法线朝内**。⇒ 射线穿的那族薄片**不是** contour 收缩产生的（轮廓已经整格宽），来自柱体内部另一条几何通路（`terrainmesh` 墙条/emission 细分）。已排除：容差（差 4.5–8.5cm 且反号）、轮廓收缩（已回整格）、材质 side（两个读数都留档）。**不涂绿、不改容差。**
+- **回归**：`soft-slopes-overhang.mjs` / `mirror-rock.mjs` / `terrace-profile.mjs` 全 PASS；`mirror-overhang-browser` **PASS 50s**（8 方向镜像 seam 0、真 World 悬挑底面与连通性）；`waterfall-notch-browser` **FAIL ①（count=1 notchVerts=72）经 A/B 判为既有红** —— 把 `contourAreaFloor` 设 0 复跑**同一条红、读数逐位相同**（13904px / 716px / 1.10×），与本轮改动无关。主场景截图 `overhang-pillar-r340.png` ViewImage 实看：岛缘连续、无针状塌陷、无破面。
+- **新口径 192**：改形变类代码前先问「这个上限是不是**绝对量**」——`maxShift` 这类绝对钳制对 1 格柱与 20 格海岸是同一个额度，等于对小特征不设防；下限要按**相对量**（面积比 / 特征尺寸）给。**193**：一处读数（轮廓已整格宽）与另一处读数（射线穿的是 0.09 薄片）**同时成立**就说明「这两件事不是同一条链路」，别再顺着同一个根因往下改；先用两条独立量具把链路切开。
+- **下一轮建议**：① 查「柱体积内 r 0.09–0.145 那族朝内薄片」的出处（候选：`terrainmesh` 的墙条 `eP/at2` 与 `edgeMid` 两条通路对同一侧壁各画一次，一条走 J/M、一条走 lerp；或 `wallStrip` 的 `e` 外扩在不同 slice 上取错）；② 4c 收口后跑一次「简单闭环面积」的全场景审计（岛上应再无 <0.55 的环）；③ 队列仍 0 条，`1459` 仍挂拍板。
+
+## 三·338、第 338 轮（TOP 18 路径列 **18 行全 ✔ 已收口**、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 已挂「切补丁相位需拍板」→ 表外 **A 型 2 组**：blotch 门禁家族 3 支复跑 + 腐化复核 2 条）→ **账不动（done 247 / partial 1）；查出 1 处真漂移（三角底图格线层 +165 段），不抬阈值、不降级**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769/index.html` **200**（serve.py etime 3h05m）→ `lock start 2026-11-29T12:28`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 18/18 ✔、A 行 **0** ⇒ A 空；B 唯一 `1459` r336 已把「全岛共用正交基」证伪、只剩「切补丁相位」需拍板 ⇒ **本表内无可收口对象**（故路径列无改动、本节按惯例记明）。
+- **组 1（A 型）· blotch 家族 3 支**：`blotch-atlas-matrix-browser` PASS 57.8s（r334 的 4 红为当次快照，世界在 r335 之后又重建过，同码复跑即绿、`noise 0`）；`blotch-judge-style.mjs` PASS（JS↔GLSL 同源未漂）。`blotch-soft-browser` 初跑红 0.59%：探针查明 `hardFrac`（相邻 >10/255 占比）**不尺度无关** —— soft 幅度 ±14%（43 级）、最细八度周期 ≈17px，排边框 8/16/32px 后仍 0.58% ⇒ 不是 AA 也不是退带；legacy 跳变少但成 **59px 平台**。改判据（`src/` 零改动）：`bandFrac`（平—跳—平）**1.83% vs 0.14%**、`runP90` **59 vs 9px** ⇒ PASS 29.9s。
+- **组 2（A 型）· 腐化复核 2 条** `1670790425232175108` / `1447496205282549761`：腐化源 `grid.js +703` + `grid-wireframe.js +21` 都不改格线层；复跑 5 支，**两条独立测试同一判据同读数 `1893/576 = 3.286`（上限 3.1）**。算术判真假：576 陆地格边入射总量 **1728 < 1893**，越界 9.6% ⇒ **真漂移**，格线层至少多画 165 段。机制项全 PASS ⇒ 两片维持 done，根因未定位，**不抬阈值**（3.1→3.4 就是拿阈值换绿）。
+- **落地**：`tests/blotch-soft-browser.cjs`（判据换结构量，原 5 条未松）、`tools/probe-blotch-soft-r338.cjs`（新量具）；证据 `artifacts/coverage/gate-drift-r338.md`、`evidence-rot-r338.md`，两条老片证据各追加 §r338。`src/` 零改动、`learn/data.js` 未动、未调 `record-review`（无 status 变更）。
+- **新口径 190/191**：190 形态类判据不许用**单像素绝对跳变率**（随世界尺度合法变化），用「平—跳—平 占比 + 平台长度」并同时留绝对上限与判别力；191 腐化复核遇「两条片同判据同读数」先用**算术可行性**（`唯一段 ≤ 3×陆地格`）判真假，比反复重跑便宜、比调阈值诚实。
+- **下一轮建议**：① 先定位三角底图格线层多出的 ≥165 段（两个候选：陆地格判定 `w.top(c)>0` 与格线取格集合不同源 / `setGridSurface(true)` 后端点 y 不同破坏去重键）；② `blotch-judge-style` 之外剩余 3 支按 r338 结构口径复跑（`blotch-tone-gpu-browser` 的绝对 hardFrac=0 口径是唯一还按单像素量的）；③ 腐化续批复核 `1482011744843223042` / `1246074663546916873`。
+
+## 三·336、第 336 轮（TOP 18 路径列 **18 行全 ✔ 已收口**、`| **A** |` 0 行、队列 0 条 → 按规则取 **B 类 1 组** = 唯一 partial `1459169210752507904`：试「全岛共用一套正交基」**证伪**；另把 `overhang-soffit` 的假红按量测口径收掉）→ **账不动（done 247 / partial 1）**
+
+- **A 类已吃干净**：本表 18 组路径列全部 `✔ 已收口`（最近一次是 r333 的 `[000]` 标定重定），故按「A 空则取 B、一次 1 组」落到唯一 partial。
+- **`1459` 补丁缝**：r327 已量出「不动顶点时 217 条裂口的最优剖分 aspect 中位 20.03 / 厚度 0.17 格」⇒ 66 片针是区域形状必然、填法层无剩余。本轮只试生成期那条路里最便宜的一刀：`patchLatticeBlocks` 全岛共用最大块正交基 —— 块间朝向差 **65.39°**（四边族跨 0/30/60），硬统一后翻面 **685 格**、带宽 p50 **2.746→5.047**、针 **118→336** ⇒ **证伪并回滚**（`basis` 残留 0，`patch-seam-stitch` 48/0 逐值不变）。**结论**：补丁朝向是必需的，「片里朝向一致」只是取景只框到同族，不能推广成全局基；真出路在**切补丁相位**（同一族格线上切 / 切完约束相位），改 `patchLatticeBlocks` 分组前提、牵动 `grid-patch-rigid` 全部基线，需拍板。
+- **表外 A 型 · `overhang-soffit-browser`**：r335 挂的「第三片来源未查明」结案 —— 是**柱肩 32° 斜三角**（面积 0.0048 格²、ny -0.53、距柱心 0.089），不是檐底；探针原判据 `ny > -0.5` 太松 + `unoccluded===count` 绑世界常数。收紧为「ny ≤ -0.85 且 ≥0.02 格²」并留下 `skippedSlope` 读数，断言未改，`count/inFrame/unoccluded = 2/2/2` 通过。
+- **新暴露（留账）**：门禁推进到 `mixed slot blocked at level 3`（越过柱心 0.048m 才命中，柱近侧壁被肩角平滑吃掉），与第三片同源；本轮不改，否则是拿一条红换另一条红。
+
+## 三·335、第 335 轮（TOP 18 全 18/18 ✔、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 仍挂拍板 → 取 **B 类 1 组** = `next[42]` r334 立的「证据腐化续批」：3 条 done 重看 + 复跑 citing 测试）→ **账不动（done 247 / partial 1），但门禁新增 2 条红（不是本轮改出来的，是今天世界重建后暴露的）**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py etime 未满 6h）→ `sleep 0`（Electron 防睡）→ `lock start 2026-11-29T11:18`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 A 类 **0 行**、18 行全 ✔ ⇒ A 空；B 唯一 `1459` 仍挂「只剩生成期、待拍板」⇒ 取 r334 按陈旧度排好的腐化续批，**3 条**（未凑满 4 条，把时间留给根因定位）。
+- **取哪三条**：`1703750394164199473`（592f blotch，19.4h 陈旧）、`1696896119794479541`（550f blotch 跨崖，152.7h）、`1671808851895627776`（303f 岩檐，206.9h，where 点名的 `terrainmesh.js` 今天 10:21 改过）。
+- **先核实环境疑点（r334 的 `next[44]`）**：`src/terrain/{generate,shape,terrainmesh,walk-reach}.js`、`src/water/waterfall.js`、`src/world/scenes.js` 的 mtime 集中在 **09:11–10:22**，且 `git diff --stat HEAD` 显示 generate +149 / shape +150 / terrainmesh +77 / waterfall +204 —— 是**本仓自己的未提交改动**（红线不 commit，属常态），不是 vendor 回写；`TigerMessenger/src/vendor/townscaper-rea-refactoring/` 这个路径**不存在**（r334 的怀疑证伪，`md5` 对比时三项都是 NA）。结论：世界确实被重建过 ⇒ 像素级读数要重取，机制类断言不受影响。
+- **三条片子全部重看**（6+6+4 张联系表全看 + frame-0300/0340/0250 原尺寸）：片内叙事与 r152/r172/r282 的记录**逐条对得上**，没有发现「说缺其实早做了」也没有「假 done」：592f 的 4 项斑块行为（不规则块+窄暗描边 / 沿坡旋涡苔带 / 沙面弱调制 / 世界空间无接缝）在 f0000–0591 三段循环里都在；550f 的「受控跨崖渗出」在 f0140–0249 崖壁段最可读（崖肩窄描边收住→短距渗出→深部干净）；303f 的檐底/空洞/压暗在 f0200–0260 与 f0250 原尺寸都成立。
+- **复跑暴露 2 条真红 + 1 条形制差**（都不是改码改出来的）：
+  - `blotch-atlas-rim-browser` ①`top.tintedPct` **10.0% → 1%**（`topAbs onMean 0.21 == offMean 0.21`，合成 6×6 顶面夹具上图集开关逐行均值相同）②`main.bleedAB.b0_b14` **2110 → 464 px**。同轮**通过**：`b0_b20 7694`、`b14_strength0 1295`、`main.offOn 3062`、`noise 0`、`depth.bleed14 0.10 / bleed30 0.20`、`clean.*` 全 true、崖肩剖面 drop 1.9/5.3/7.6% 单调。已排除 `uBlotchFade` 默认值（`view.js:217`/`layers.js:21` 都是 0 ⇒ 走旧分支）与夹具缺属性（`quad()` 九个属性全给）；**未定位**，故**不改判据**。
+  - `overhang-soffit-browser`：`soffits.count 2→3`、`inFrame 2→3`、`unoccluded 2→2` ⇒ 断言 `unoccluded===count` 假红。多出的是 y=2.247 的第三片（同机位被檐口挡住），**前两片 y=2.0 逐值与 r152 相同** ⇒ 「檐底面入画且未埋」这件事仍成立；断言把「可见数」绑死了「半径 1.15 内朝下面总数」这个世界常数（r326 `median===2`、r332 `aBand>45000` 同型）。第三片来源未查明，不改。
+  - 附带发现（口径 189）：`blotch-atlas-rim-browser` 写出的对比 PNG 走 `page.screenshot()`，**含右侧整块场景能力面板与底部进度条**（本次两张 on/off 图上两者几乎逐像素相同，就是被浮层与选题取景同时稀释），与 r334 的第 186 条同型，应改 readPixels 落图。
+- 证据：`artifacts/coverage/1703750394164199473-review-r335.md`、`1696896119794479541-review-r335.md`、`1671808851895627776-review-r335.md`（各含帧级叙述/判定/落点与差距/验证）。`coverage-audit` 账实相符，`update-learning-counts` **285/285**。未改 `src/`、未改任何阈值。
+
+## 三·333、第 333 轮（TOP 18 全 18/18 ✔、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 仍挂拍板 → 取 **B 类 1 组** = `next[40]` r332 自立的「`shrub-band-scale` 90s 超时」：[000] 灌木边带标定组，**先证伪再动手**）→ **账不动（done 247 / partial 1），标定读数从「瞬时态」改成「交付默认档」：带体 R 0.154 → 0.0770（片内 0.1385）**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py etime 27m，未满 6h）→ `sleep 0` → `lock start 2026-11-29T09:52`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `grep -c '| **A** |'` 的 12 处命中全是叙述文字（**0 行**）⇒ A 类空；B 唯一 `1459` 仍「只剩生成期、待拍板」⇒ 取 `next[40]` 作 B 类 1 组，未凑第二组。
+- **先证伪**：r332 记的「90s 不等页面就绪」**不复现** —— `node tests/shrub-band-scale-browser.cjs 130` 直接 **6/6 PASS（45s）**，r332 的 `aBand>45000 → >30000 && a===p` 修法有效（现世界 13371 三角）。
+- **真缺陷（量具单边失效，r105 的读数已不可复现）**：`tools/shrub-salmon-metric.py` 的鲑橙门限 `R>=190 & R-G>=45 & R-B>=55` 对 r330 后的默认带色 `#b7a16a`（r-g=22）**全部不命中** ⇒ 本仓侧 `salmonPx=0`、厚度一个像素都量不出；原片侧读数没变（13.42% / 8 / 18 / 36）。**该量具只出报告、没有断言，所以测试照样 PASS**（→ 口径第 174 条）。第二处：测试只藏 `#hud`，底部 `#coverage-progress` 与 `[data-progress-badge]` 盖在近景崖脚上（y≈555–625）。
+- 改法（`src/` 零改动）：`tests/shrub-band-scale-browser.cjs` ①藏浮层 33 个（`#hud`/进度面板/角标/`details`/`#legend`）②钉档（设完 420ms 复读，两次同值）③加**开/关差分断言** `bandPx>2000`（0 像素不许 PASS）④支持 `argv[3]=width` / `argv[4]=color` 做两点标定；新量具 `tools/shrub-band-thickness-r333.py`（`diff` / `salmon` 双模 + `--split` 拆带体/内阴影 + **0 像素 exit 1** 守卫）。
+- **读数重定**（同「带体」语义，apothem 两边都取 130px 档）：片内 frame-0150 **18px / 130 = 0.1385**；本仓**交付默认档**（`w=.12` · `#b7a16a`）**10px / 129.81 = 0.0770**；`w=.18` 对照 **0.0924** ⇒ 两点拟合 `R_body ≈ 0.0462 + 0.257·w`，打平片内需 **w≈0.36**。同模型回推 `w=.50` 得 0.1747，与 r105 在**组合落地前瞬时态**（code default `.50`/`#e2723f`）量到的 0.154 同量级（掩膜差 13%）—— 即 r105 的「本仓偏厚 11%、常数不改」量的是瞬时态，不是用户看到的默认页。
+- **不改码不改账**：`width` 是美术标定常量，改到 0.36 会让全站默认带宽变 3×，属视觉语言决策（与 r330 `next[1]②` 同型待拍板）；机制/入口/测试都在位且全片核过，故两条片子维持 `done`，差额进 `next`。
+- 证据：`artifacts/coverage/shrub-band-calib-r333.md`（+ 两条片子原证据文件各追加 §r333）。截图 ViewImage 实看：`shrub-band-scale-on.png`、`/tmp/f0150-band3x.png`、`1707497006640365880/sheet-00.jpg`。未 commit。
+
+## 三·331、第 331 轮（TOP 18 全 18/18 ✔、`| **A** |` 0 行、队列 0 条、唯一 B 类 `1459` 定案待拍板 → 表外 **A 型 2 组**：门禁「25 支记录红」整批洗账 + 剩下 2 支逐支落根因）→ **账不动（done 247 / partial 1），门禁首次全绿 399/399（100%、0 红 0 从未跑）**
+
+- 取组依据：`lock status` **IDLE**（0）→ `?:8769/index.html` **200**（serve.py etime 4h29m，未满 6h，未重启）→ `sleep 0` → `lock start 2026-11-29T08:05`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `| **A** |` = **0 行**（18/18 已 ✔）⇒ A 空；B 唯一 `1459` 已「只剩生成期、需拍板」⇒ B 无组。故取表外 A 型 2 组（**本轮收口对象不在 TOP 表内，故「路径列改 ✔」无对象**，已按惯例在本节记明）。
+- **组 1（A 型）· 25 支记录红整批复跑**：名单从「所有批次 `results` 并集」现算（tried 399 / passed 374 / red 25 / never 0），`--names` 串行点名跑 → **23 PASS / 2 FAIL / 23m09s**。转绿者全是 r314–r330 已经改过判据的老条目（atlas / blotch / mixed-persp / radial-dual / garden-big-plot / garden-paths-door-first / quay-yards / reflection-projection / snow-windaround / color-volume / dust-ao / courtyard-grass / squad-footprint / spear / spear-sweep / shrub-wide-band / grid-patch-square / fire / orbit / whip / cloud-receiver / birds-better / dust-trail-form）⇒ **记录红 92% 是「没复跑的旧账」**。
+- **组 2（A 型）· 剩下 2 支逐支落根因**（`src/` 零改动，只改 2 支测试 + 3 支探针）：
+  - `boat-corpse`（14s FAIL `gore off failed`）—— **先证伪产品**：三支探针（`tools/probe-boat-corpse-r331{,b,c}.cjs`）显示 `battle.js:1712` 的 goreOff 语义完全正确（Δ=−1、`blood.visible=false`、开回 25/true、0 pageerror、真绘制集 **32→31**）；红是判据量错了量 —— `src/badnorth/unit-batch-lod.js:60-68` 的 `compactInstances` 在 `#draw()` 之后把 `mBody.count` 改写成**剔除后保留数**，船上尸体在多数机位被视锥/像素尺寸剔掉 ⇒「goreOff 前后都 24」，随视角假红（quad 过 mixed 不过）。改法：量前 `b.unitLodEnabled=false`、量完还原，报错文本带三读数 → **PASS 32s**（`drift 4.2e-7`、`arrowDrift 0`、`rollChange 0.0322`）。
+  - `blotch-soft`（300s 被强杀）—— 单跑 **46s PASS**（报告已打印完）= **收尾挂死**，与 r328 `house-char` / r330 `sphere-wrap` 同型；照抄 r330 修法（两段 close 各 8s 上限 + 显式 `process.exit`）→ 单跑 **31s / 31s**、门禁 **30s** PASS，现打印 `TEARDOWN close done`。
+- **门禁账面**：唯一 PASS **374 → 399 / 399（100%）**、记录红 **25 → 0**、从未跑 **0** —— 门禁第一次全绿（r323 的 25/25 只是单批）。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**（无 status 变更 → **不调 `record-review`**；`coverage-audit.mjs` 账实相符）。
+- 收尾：证据 `artifacts/coverage/gate-reds-r331.md`、本 CHANGELOG 顶部、progress `latest` 重写 + `next[9]` 换 399/399、`queue --write`（0 条）、`lock end`。未 commit。
+- 仍缺（下一轮）：① `1459` 补丁缝只剩**生成期**改法（1 格带 0 针 vs 66 针 1.255 格），需拍板；② 瀑布凹口几何（体素零改动是否放开）、`u.brace` 口径、`boat-corpse` 外的 `boat` 系列无；③ 8769 触发错峰需改自动化排期（仓内改不了）。
+- 新口径 **184**：门禁「记录红」先问「上一次跑的是不是同一份代码」—— 红名单是历史并集，不洗账会把旧账当新缺陷排期。**185**：实例批的 `count` 不是「画了几个」，`UnitBatchLod.apply` 会把 `count` 改写成保留数，对实例批条数下断言要先分清 draw 之前/之后。
+
+## 三·329、第 329 轮（TOP 18 全 18/18 ✔、`| **A** |` 0 行、队列 0 条 → 按规则取 **B 类 1 组** = `next[0]` r328 自立的「灌木着色加载间不着色」：**先证伪再动手** —— 6/6 次加载都画了，红是夹具在场景组合落地前后取样）→ **账不动（done 247 / partial 1），门禁 `shrub-wide-band` 转绿 8/8**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769` **200**（serve.py 3h04m，未满 6h）→ `sleep 0` → `lock start 06:35`；`--take 4` **0 条**、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `| **A** |` = **0 行**、18 行全 ✔ ⇒ A 类吃干净；B 唯一 `1459` 仍在 `next[17]` 的「只剩生成期、需拍板」⇒ 不替用户选视觉语言，取 `next[0]` 作 B 类 1 组（未凑第二组）。
+- **证伪（先证后动）**：`tools/probe-shrub-load-r329.cjs` 连开 **6 次独立加载**：开/关差分 19033×3 / 19038 / 6672 / 6674，**关态自差全 0**、`aEdge` 直方图逐次相同（-1:87、0..0.999:1932、顶面 <0.999 共 2019-of-8628）、`uShrub` 每次都被改到 1 ⇒ **着色一次都没失效**，r328 的「整条 `shrubApply` 在部分加载里不生效」不成立。
+- **真因**：`src/ui/scene-enhancement.js:21` 的组合落地后把 `shrubStyle` 0.5/0.22/1/0.5 → **0.12/0.035/0.16/0.6**、`shrubColor` **#e2723f → #b7a16a**；落地时刻 200–800ms 浮动（4 次重载里 1 次 200ms 前已落地、3 次还在「正在接入」）。橙判据 `r−g>45` 对 `#b7a16a`（r−g=22）恒假 ⇒ 「先拍的画了、后拍的不画」。未改判据时该测试四条差值**全 0**。
+- **定标**：两种状态各 2 次独立加载（`_probe-shrub-calib-r329.json`）—— 预设态 tall 格心 0.2158/0.2159、low 格沿 0.0614/0.0614；`?enhance=0` 态 0.2618/0.2618、0.1651/0.1651 ⇒ **钉住状态后逐值相同**。另：预设档带宽 0.12 才符合片内「矮台地一条发丝带」（默认档 0.5 会铺掉 67% 格心），本片口径以预设态为准。
+- **改法（`tests/shrub-wide-band-browser.cjs`，`src/` 零改动）**：① 量前 `await view.sceneEnhancement.settled()` 并把 `enabled()/c11/shrubHex/shrubStyle` 写进报告（新断言 `presetSettled`）；② 主判据由「色相占比」换成「同窗口 on/off **差分**占比」；③ 矮台地改**跨档对比**（`dE>0.015 && dC<0.15 && dC(tall)>4·dC(low)`，实测 9.3×）；④ 新增 `loadDeterminism`（重载一次重测，`|Δ|≤0.02`）。
+- **验证**：改前 `tallCapPainted/lowBandPresent` 双 false；改后 **8/8 PASS**，两次连跑 `0.2158 / 0.0911 / 0.0229 / 0.0256 / drift 0.0001` 逐值相同；回归 `shrub-band-browser`、`shrub-wall-band-browser`、`shrub-layer-band-browser`、`shrub-texture.mjs` 全绿。截图 `artifacts/coverage/shrub-wide-{tall,low}-{on,off}.png` 本轮 ViewImage 实看（橙叶片状元素是植被、两档都在；开关差是顶面暖色覆盖）。证据 `artifacts/coverage/shrub-load-paint-r329.md`。
+- **仍缺（不粉饰）**：① **页面侧真缺陷未改** —— 默认页灌木观感取决于组合何时落地（0.5 鲑橙 → 0.12 褐黄的中途换色），处置需拍板（首帧前落地 = 半轮；组合不再改 `shrubColor` = 改视觉语言）；② 门禁仍剩 25 支从未跑 + 25 支记录红（r328 基线 347/398 = 87%）；③ `1459` / `boat-corpse` / 瀑布凹口 / `u.brace` 仍等拍板。
+- **新口径 182/183**：182（「同代码同 URL 两次加载不同」先按**取样时刻**分：异步构景会改的视觉属性，测前必须 `await …settled()` 并把活值写进报告）；183（判据不硬编码片内色值，取页面活色；活色与地面撞色时改用**开关差分**这个单一原因）。
+
+## 三·327、第 327 轮（TOP 18 全 18/18 ✔、`| **A** |` 0 行、队列 0 条 → 按规则取 **B 类 1 组** = TOP #10 的 `1459` 补丁缝：把「66 片针」定成**几何必然**，并把 r267 留的「缝上相位」实现后**证伪**）→ **账不动（done 247 / partial 1），填法层封顶**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769` **200**（serve.py 1h36m，未满 6h）→ `sleep 0` → `lock start 2026-11-29T05:07`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列全 ✔、A 行 0 ⇒ 唯一可动的就是这 1 条 partial。
+- **核实（先证后动）**：`learn/data.js` 该条 `where` 指 `src/core/grid.js#stitchPatchSeams`，读码确认 r258–r323 的 `snapCap`/`edge`/`slitWeld`/`stripSub`/`flipMaxEdge`/缝带 Lawson 全在（`grid.js:414–909`），**默认档读数 1558 格带 / 1.255 格 / 66 针可复现** ⇒ 不是「模块不存在」的误判，是真残差。
+- **本轮读数 ①（填法上界）**：新测 `tests/patch-seam-fill-bound.mjs`（**11/11 PASS**）。顶点一格不动、枚举全部剖分：有面积裂口 **684** 条里 **217 条两种对角都 aspect>8**（32%），必然针**厚度 p50 0.17 格**、**最优 aspect p50 20.03**（p90 78.66）；而本仓只交 **66** 片可见针 < 217 ⇒ 选对角 + 内部 Lawson 翻转已在必然集里捞回一大半，**填法层没有剩余空间**。
+- **本轮读数 ②（相位对齐，证伪）**：r267 注释留的「缝上相位」实现为整格平移对齐（`grid.js` 新增 `phase`，整格平移不改角度 ⇒ 正方不受损）：phase=1/2/4 → 带宽 **1.255 → 1.43 / 1.694 / 1.711**、可见针 **66 → 61 / 74 / 82**，**反向**；焊接 246 → 117 说明贴合裂口变多。病根是「一块补丁同时贴 3–4 个邻居，对齐一边就把另一边推远」。`phase` 保留对照档、**默认 0，几何一字节未改**。
+- **验证**：`patch-seam-stitch` 48/0、`grid-patch-square` 20/0（角 0.00°）、`grid-patch-rigid` 17/0、`patch-seam-cap-pareto` 11/0、`patch-seam-needle-browser` 9/0（页面 flips 341、针 174→46、带宽 1.739 一格不变）。证据 `artifacts/coverage/1459169210752507904-review-r327.md`（sheet-00 + frame-0200 原尺寸本轮实看）。
+- **剩余（仍 partial，不粉饰）**：66 片可见针 + 带宽 1.255 格（片内 1 格 / 0 针）。三条路全堵（调参损正方 / 填法到上界 / 相位反向）⇒ **只剩生成期**：切补丁时不让同一条缝两侧滑开 2.8–3.7 格，整轮级且会牵动 `grid-patch-rigid` 全部基线，排期前需拍板。
+
+## 三·325、第 325 轮（TOP 18 全 18/18 ✔、`| **A** |` 0 行、队列 0 条、唯一 partial `1459` 仍挂拍板 → 表外 A 型 1 组：门禁里「判据过期」的一支 + 从未跑名单三批）→ **账不动（done 247 / partial 1），`grid-patch-square` 22 项 PASS、门禁 255 → 300/398（75%）**
+
+- **取组依据**：`lock status` **IDLE**（0）→ `?:8769` **200**（旧 serve.py 已跑 5h20m，按 runbook kill 后由 serve-guard 拉起并复验 200）→ `sleep 0` → `lock start 2026-11-29T03:33`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；`sed -n '37,54p' | grep -c '| **A** |'` = **0**、18 行全 `✔ 已收口` ⇒ A 空；B 唯一 `1459` 仍是 `next[15]` 的「拍板前不排轮次」⇒ 不自作主张替用户选视觉语言。「组」的落点取 `next[33]`（r324 自己立的 `grid-patch-square` 红）。
+- **`tests/grid-patch-square-browser.cjs` 两条判据都过期（不是产品漂移）**：r324 记「`squareInfo` 不在 `src/`」是**半句错** —— 它在 `grid-graph.html:291` 恒存在，缺的是**新路不产出的子字段**。`buildMixedGrid` 的方形档自 r258 起默认走 `stitchPatchSeams`（`grid.js:414`，独立过渡顶点表 + 整数吸附 + 裂口焊死 + 位移封顶），只有 `stitch=0` 才退回 `unshearPatches`（`grid.js:309/388`，**6×0.98 → 0.886 等比收缩**）。⇒ ① `scale≈0.886` 属旧路；② 「三角/格子与关档逐项相同」与新路**设计相反**（`grid.js:411` 明写「拓扑会变…这是正解」）。
+- **改法（不删断言，搬到该在的路上）**：新路判据换成结构事实 `patchedQuads>0 / splitVerts>0 / cellSize>0 且 bandWidth.p50>0 / roundErr=0`（**刻意不用 `alignDeg/alignScale`** —— 它们只在 `align>0` 时赋值，默认档恒 0 是假读数）；拓扑改写为「quads 与关档必等 + tris 增量 == bandCells 且 cells == quads+tris」；页面新增 **`?stitch=0` 对照**（3 行），把 0.886 搬回旧路。
+- **读数**（seed 1337 / `mode=patch&rigid=20`）：关档 688 格（488 四边 / 200 三角）、补丁 4 组、抖动 23.79°；开档 1288 格（488 / **800**）、补丁 5 组、抖动 37.31°、`bandCells 600` == 三角增量 **+600**（一字不差）、`patchedQuads 485`、`splitVerts 665`、`weldVerts 56 / 40 边`、`bandWidth p50 1.739 / p90 3.51 / max 5.009`、`needleVisible 46 / needleSlit 5`、`flips 0`；旧路 `?stitch=0`：`scale 0.886`、三角/格子 200/688 **与关档相同**、无 `bandCells` 账。→ **PASS 22 项**（改前 1.9s FAIL @ `scale=undefined`）。截图 `grid-patch-square-{on,off}-r325.png` 均 ViewImage 实看（开档可见成块橙色正方 + 青色缝带轮廓）。
+- **1459 仍 partial，本轮不动**：页面读数照实显示缺口（补丁 5 组 vs 片内约 8 组、轴向抖动 37.31° vs 0°、`needleVisible 46`）；`record-review` 未调用（改 note 需先复看 654 帧）。
+- **门禁三批**：第 3 批 `[24,36)` **12/12 PASS**（9m00s）、第 4 批 `[36,48)` **11/12**（红 `radial-dual` 15s）、**补洞批 12 支**（`--names`）**11/12** —— 其中 **1459 链条的 `patch-seam-band` / `patch-seam-needle` 双双 PASS**；`navmesh-flow-blend` 由红转绿（见下）。汇总 **唯一 PASS 300/398（75%）/ 记录红 25 / 从未跑 73**（r324 收尾 255/22/121）。
+- **`navmesh-flow-blend` 判据过期（已修）**：`on.d1 <= on.d0` 把「混合后仍在收敛底」写成「第二步必须更挤」；该量**确定性**（两次跑逐位同：`d0 .689 / d1 .695 / dOff 3.09 / dOff2 .689`）⇒ +0.006 是 300 agent 再走 60 步的自然漂移。「混合有效」由 cross 段证（跨缝方向差 **p90 22.5°→0°、max 90°→0°**）⇒ 改判 `d1 ≤ dOff2×1.05 且 < dOff×0.5` → PASS。另记 `navmeshFlowReview.blend` 是过期读数字段（打印 false 但实际已在混合），勿当开关。
+- **三条新口径**：**173** 判据红先分「字段没了」与「这个字段只属于另一条路」（后者搬到那条路断言，配反向开关）；**174** 默认档恒为 0 的读数不能当证据（`alignDeg` 类）；**175** 门禁切片不能对**会变短的名单**按位取（`never.slice(A,B)` 连续两批会跳洞，本轮实测跳过 12 支）；**176** 跨采样不等式先问这条量确定性还是随机 —— 确定性则 0.9% 的差是模型行为，改语义不要加容差。
+- **仍缺**：① `1459` 拍板二选一（A 保正方认 46–66 针 / B `cap≈0.3` 换 0 针、角 20.39°）；② 从未跑门禁剩 **73 支**；③ `radial-dual-browser` 点 `#edit` 后三选一失败待打印 `version / overlayVersion / meshVertices` 定性；④ `boat-corpse`、`u.brace`、瀑布凹口几何 三条仍等拍板。
+
+## 三·323、第 323 轮（A 类 TOP 表 18/18 ✔、`| **A** |` 0 行、队列 0 条 → 按规则取 **B 类 1 组** = TOP #10 的 `1459`；不做第 11 次隧道式调参，把「拍板」缺的中间档补成曲线）+ 门禁第 9 批 → **账不动（done 247 / partial 1），门禁 220→243/397 全绿批次**
+
+- 取组依据：`lock status` **IDLE**（退出 0）→ `?:8769/index.html` **200**（serve.py 已跑 3h41m，未满 6h）→ `sleep 0` → `lock start 2026-11-29T01:50`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 `路径` 列 **18/18 ✔**、`grep -c '| \*\*A\*\* |'` = **0 行** ⇒ A 类吃干净；B 类只剩 `1459`（r268/r278 挂「等人拍板」）⇒ 按「一次只取 1 组」收 `1459`，未凑第二组。**TOP 表本轮无行可翻（0 行 A、B 组未收口），故「路径列改 ✔」无对象。**
+- **先核后动（r102 教训）**：`frame-0200` 原尺寸 + `patch-seam-default-r278.png` 两张 ViewImage 实看 —— 片内「补丁最外一圈仍是方格 + 带恒 1 格 + 带内近等边 0 针」；本仓「补丁内 0.00° 正方 + 带 1.255 格 + 66 片可见针」。缺口**成立**（不是过期账），且只在「带形」这一项。
+- **本轮做的事**：r274/r278 的取舍表只有 4 个**粗点**（cap 0 / 1.0 / 1.2 × weld 0.5 / 1.5），所以「要 1 格带还是要 0° 正方」一直只能凭感觉拍。新测 `tests/patch-seam-cap-pareto.mjs`（**11/11 PASS**）在账本口径（radius22 · mergeRate .55 · **relax90** · rigid20 · square1 —— 先对齐到 note 的 66 针 / 1.255 格，别用 relax70 的 56 针）把 `snapCap` 全扫 8 档，并给出 4 组结论断言。
+- **读数**：cap 0 → 补丁内角 p50 **0.00°** / 可见针 **66** / 带 1558 / 宽 **1.255**；cap **0.15** → **21.19°** / 针 **0** / 带 **0**；cap 0.3/0.45/0.6 → 20.39/19.57/18.75°、针 0、宽 **0.30/0.37/0.56**；cap 0.8/1.0/1.2 → 针 23/23/42、宽 0.62/0.68/0.78。带宽单调、翻面恒 0。
+- **结论（悬崖，不是旋钮）**：`snapCap` 是**块级等比收**（`kBlk = k·cap/maxFull`），一块补丁最深点超限（worst **3.72 格**）就**整块**退回原位比例 ⇒ cap=0.15 就把 **24 块全部**封顶、正方形一步全丢、缝带同时消失。8 档里**没有**「针 0 + 补丁内角 <5° + 带宽 0.8–1.4 格」的点 ⇒ **拍板只剩二选一**：A 保留 0.00° 正方、接受 66 针 + 1.255 格带；B `cap≈0.3` 换 0 针 + 0.30 格带、代价补丁内角 20.39°。两者都要只能改生成期（切补丁时先对齐再换基），属整轮级。
+- **门禁第 9 批**：`node tools/sweep-browsercjs-r316.mjs 228 254 artifacts/coverage/_sweep-browsercjs-r323-228-254.json` —— 19 片 / 引用 31 支 / 去重后跑 **25** 支（跳历史 PASS 6），串行 **15m32s**，**25 PASS / 0 FAIL**（首个全绿批次）。累计唯一 PASS **243 / 397（61%）**。
+- **回归**（全 PASS）：`patch-seam-stitch` 48/0、`grid-patch-square` 20/0（0.00°）、`grid-patch-rigid` 17/0；`src/` **零改动**，默认档一字节未改。
+- **总账**：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**（无 status 变更 → 不调 `record-review`；`coverage-audit.mjs` 账实相符）。
+- **收尾**：本节 + CHANGELOG 顶部 + `progress.latest` + `next[6]`（门禁第 10 批窗口 254–280）/ `next[7]`（1459 二选一，写清 A/B 两档读数）+ `queue --write`（0 条）+ `lock end`。未 commit。证据 `artifacts/coverage/1459169210752507904-review-r323.md`。
+- **仍缺**：① `1459` 等拍板（A/B 见上，第三档不存在）；② 门禁到 **243/397（61%）**，第 10 批（第 254–280 条 done）未跑；③ `boat-corpse`（溺水尸体算不算 gore）仍需拍板。
+- **新口径第 170 条**：**取舍类残差先把曲线扫出来再谈拍板** —— 粗点扫描会把「开关」误读成「旋钮」（cap 0 与 0.15 之间没有第三档，四个粗点却像有条连续曲线）。8 档 node 侧全扫 6 分钟，比再来一轮隧道式调参便宜一个数量级。
+
+## 三·321、第 321 轮（TOP 表 18/18 ✔、A 行 0、队列 0 条、唯一 partial `1459` 仍挂拍板 → 表外 A 型 1 组：门禁第 7 批的 `dust-ao`）→ **账不动（done 247 / partial 1），门禁真红 4→3（`dust-ao` 转 PASS，且判据收紧）**
+
+- 取组依据：`lock status` **IDLE**（退出 0）→ `?:8769/index.html` **200** → `sleep 0` → `lock start 2026-11-29T00:15`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 `路径` 列 18/18 ✔、`grep -c '| \*\*A\*\* |'` = **0 行** → A 类吃干净；B 类只剩 `1459`（r268/r278 明令拍板前不排）→ 按「一次只取 1 组」取 `next[31]` 里 A 型的一条，未凑第二条。**TOP 表本轮无行可翻**，本组属表外。
+- **r320 给的改法是反的**：r320 记「判据过严，改跨粒子秩相关 + 桶内 n≥2 加容差」。核实后真因是**夹具拿两个时刻的量互比** —— `battle-c04.js:126` 每帧只重算 1/4 粒子（`(i+emitted)%4`，性能设计），旧写法却在「此刻位置」算 `occ`、拿「最多 3 帧前位置」的 `aShade` 比：19 粒里 **7 粒**差 >2e-3（.719/.568、.266/.316、.568/.417），比例与「每帧刷 1/4」吻合；`occ=3` 那桶只有 1 粒，旧亮度一偏整桶就翻到 .367 → 全段反转。
+- **模型算术（说明严格单调是站得住的）**：上向 9 方向 × 两圈权重 `tot=27`，每 occ 斜率 `0.85×1.6/27 = 0.05037`，接触项 ∈ {0,.06,.12,.18}；实测 18 粒 **contact 全为 .18**（贴地），`shade = clamp(1−.05037·occ−.18)`：occ1→.770、occ13→.165 被 `minAO .2` 夹住（实测 .200）。同一接触档下 occ↑ 必暗 ⇒ **判据一字未松**。
+- **改法（只动 `tests/dust-ao-browser.cjs`，`src/` 零改动）**：读样前 `fx.update(0, rea.battle)` 走模块自带的 `dt===0` 全量刷新分支（不动位置、只重算 AO），且读样与刷新在同一次 `page.evaluate` 内（RAF 插不进来）；`mismatch` 容差由「≤25% 粒子」**收紧到 0**（float32 留 1e-5）；读数补 `pairs`（逐粒 occ/contact/shade）与 `contacts` 分布。
+- **验收**：`node tests/dust-ao-browser.cjs` **PASS** —— live 18，10 个桶**逐桶严格单调** .770→.719→.619→.568→.518→.467→.417→.367→.316→**.200**（max/min 比 **0.26 < 0.65**，判据原值）；`mismatch 7→0`；`contacts {0.18: 18}`；关档全 1 / 重开 18 粒全暗；像素开/关 **43473px**、噪声 **0**。回归 `tests/c04-bn-world.mjs` **PASS**（cave .417 / nearWall .467 / open .82 未变）。
+- **`color-volume-features` 未收口（真红 4→3，不是 4→2）**：`diffPx=5585` 两次独立运行**完全相同**（确定性）；新加差分诊断得 bbox `{137,555,17,322}`（419×306）+ 掩膜 `artifacts/coverage/color-volume-crossdiff-mask.png`（ViewImage 实看：**沿地形棱线的 1px 细线**，非成块、非 HUD；样本 `a=[12,85,8]` vs `b=[71,85,22]`，G 相同 R/B 变 = 同一处表面的着色差）；**「先排除 HUD」已有答案：不是 HUD**。三条干净对照全为 0 —— ① 干净页 vs 另一次重载 ② 同页按原序列跑完回 base ③ +`needsUpdate` 重编译 ④ 五变体（裸/+重编译/+`shot(null)`/+marker+steps/+连渲）逐一对裸 ⑤ 两页相机位姿逐位相同 ⑥ 两页 `version 888 / position.count 52368` 相同 ⇒ 残差来自该测试**单页长序列**留下的某个冻结态，未定位到具体哪一步，留 `next`。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**（无 status 变更 → 不调 `record-review`；`coverage-audit.mjs` 账实相符）。证据 `artifacts/coverage/gate-red-r321.md`。
+- 收尾：本节 + CHANGELOG 顶部 + progress `latest`/`next[31]`（`dust-ao` 标收口、`color-volume-features` 记新诊断、`house-fire-slope`/`torch-fire-main` 留）+ `queue --write`（0 条）+ `lock end`。未 commit。
+- 仍缺：① `house-fire-slope`（`火 3s / 球 2.3s` 次序反）与 `torch-fire-main`（`off burn=4.02 vs on 4.02`，火把数量对燃烧速率零贡献）两条 **B 型真缺陷**未动；② `color-volume-features` 的冻结态二分；③ `1459` 仍等人拍板；④ 门禁只到 **226/397（57%）**，第 8 批（第 203–228 条 done）未跑。
+- 新口径 **第 167 条**：**「两个时刻的量不能互比」**—— 带抽帧刷新的数组（AO 每 1/4 帧、阴影隔帧、粒子分批）先问「这个数是哪一帧算的」；模块若留了 `dt===0` 之类的全量刷新档，先刷新再读，别急着把判据改松（改松会把真缺陷一起盖掉）。
+
+
+## 三·319、第 319 轮（A 类 TOP 表仍空 18/18 ✔、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ B 型 1 组：门禁第 6 批的**死开关**与**幽灵字段**两条根因）→ **账不动（done 247 / partial 1），门禁红 6→4（⑤ 转 PASS，③④ 超时根因消除）**
+
+- 取组依据：`lock status` **IDLE**（退出 0）→ `?:8769/index.html` **200**（serve.py 已跑 39m，未满 6h）→ `sleep 0` → `lock start 2026-11-28T22:49`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 表 18/18 ✔ → **A 类吃干净、B 类无组**（唯一 B 是 `1459`，r268/r278 已明令「拍板前不排」）→ 按「B 类一次只取 1 组」取 `next[7]`（r318 新立的六条门禁红）。**TOP 表本轮无行可翻（0 行 A、18/18 已 ✔），故「路径列改 ✔」无对象；本组属表外。**
+- **先核实再动手**（r102 教训）：`grep -rn "quayYards\|quayWalls\|quaySealed" src/` → `view-c07.js:176` 是**唯一写入口**、全仓**零读取**（`courtyards.js` 的 `quayWalls/quaySealed` 参数与计数 r193 就落码，但没有调用方传它）→ `?c07=quayyards` 是**死开关**；`grep -rn "gardenC07" src/` → 只有在 `buildings.js` 里的本地变量与消费点，**`build` 返回从来没有 `gardenC07` 这个字段** → 三条浏览器档（`quay-yards-plots` 的 garden 块、`garden-big-plot`、`garden-paths-door-first`）全部测不到东西 / 条件永不成立。
+- **改码（只加读数与接线，默认档零变化）**：`buildings.js:119` 的 `classifyCourtyards(world,{tops})` → `{tops, quayWalls: !!world.quayYards}`；build 返回补 `quaySealed/quayWalls` + `gardenC07`（计划本体）+ `gardenSummary`（stats/plots/plotCells/plotsOutsideYard/pathCells/pathsOutsideYard/doors/hubs）；`worldmesh.js` 的 `this.garden`/`this.stats` 透出 `quaySealed`；`tests/quay-yards-plots-browser.cjs` 改三处**判据**（等 `view.c07Ready` 而不是固定 600ms —— `?c07=` 是动态 import，慢页上等不到；断言前 `invalidate()+render×2`；「草格+小径==院格」换成「地块格/小径格**溢出院格 0 格** + `plotCells ≤ 院格` + `plotCells ≥ 地块数`」）。
+- **读数**（`artifacts/coverage/quay-yards-plots-browser.json` 重写）：plain 院格 12 / 开口 8 / sealed 0；`?c07=gardenplots` 12 / 8 / **0** / 地块 2 块 9 格；`+quayyards` **36 / 2 / 89 / 10 块 25 格**，地块格与小径格**溢出院格 0 格**。回归全 PASS：`courtyards` / `garden-paths` / `garden-big-plot`（ratio 0.5）/ `yard-props-r56`（25 块 25 门 126 墙）/ `field-plots`。截图 `garden-quay-{plain,garden,quay}.png` ViewImage 实看（quay 档岛缘出现贴水的绿院格与石板小径；plain 档同机位无草格）。
+- **六红处置**：⑤ → **PASS**；③④ 超时根因消除（两条从 90/120s 超时变成 16s 内跑完并给出确定报错），但它们的读数代码按**旧形状**取值（`g.paths/g.doors/g.hubs` 数组、`g.plots` 数字），而 `planGardenC07` 给的是 `links(Map)/hubs(Set)/doorCells(Map)/plotOf(Map)/plots(array)` ⇒ **形状漂移**，要按现形状重写期望（半轮），本轮不动；① `boat-corpse`（溺水尸体算不算 gore，产品取舍）、② `field-plots-main`（`dirDeg` 10° 分桶 argmax 量具不可信，要结构张量加权）、⑥ `snow-windaround`（179 vs 噪声 40，按噪声倍率重标）三条如实留 `next`，**没有一条被标 PASS**。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**（无 status 变更 → 不调 `record-review`）。
+- 收尾：本节 + CHANGELOG 顶部 + progress `latest`/`next[7]`（⑤ 标收口、③④ 记形状漂移、①②⑥ 留）+ `queue --write`（0 条）+ `lock end`。未 commit。
+- 仍缺：① 三条 garden/field-plots 判据按现模块形状重写；② `boat-corpse` 需拍板「溺水尸体是否算 gore」；③ `snow-windaround` 阈值重标（半轮）；④ 门禁仍停在 **204/393（52%）**，第 7 批（第 177 条 done 起 26 片）未跑。
+- 新口径 **第 164 条**：判据里读到 `undefined` 时先问「**这个字段到底存在吗**」—— `build.gardenC07` 从来不在返回里，于是 `===0` 恒真、`>0` 恒假、`waitForFunction` 恒超时；三条浏览器档挂了两百多个轮次都没人发现，因为「超时」看起来像慢。死开关同理：`grep` 写入点很容易，**要 grep 读取点**。
+
+## 三·317、第 317 轮（A 类 TOP 表仍空 0 行、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ 收 r316 门禁留下的 **3 条真漂移**：atlas 槽位表 / 平面反射裙宽 / 混合透视倒影 ④）→ **账不动（done 247 / partial 1），漂移红 3→0**
+
+- 取组依据：`lock status` **IDLE**（退出 0）→ `?:8769/index.html` **200**（serve.py 已跑 1h57m，未满 6h）→ `sleep 0` → `lock start 2026-11-28T21:09`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 表内 `grep -c '| \*\*A\*\* |'`（第 35–56 行）= **0 行**，18/18 已 ✔ → A 类吃干净、B 类无组 → 按「一次只取 1 组」取 `next[0..2]`（r316 门禁第 4/5 批标「单跑复现」的三条真漂移），未凑第二组。**TOP 表本轮无行可翻**，故「路径列改 ✔」无对象；本条属表外。
+- **三条红的共同性质**：都是**判据过期**，`src/` 零改动 —— ① `atlas-browser.cjs` 把槽位写死 32（24×144+8×272），r214 加近云蓬松烘焙后实况 **40**（24×144+**16**×272，usedArea 1681408 自洽）；先抛 slots 那条，所以紧随其后的 usedArea 断言从没执行（r316 记「usedArea 仍通过」是假象）。② `reflection-projection-browser.cjs` ⑥ 把「名义 1.6」当「实测 1.6」（band 1.55–1.65），而 halo 外缘自 r166 改「场 march + 次序约束」后逐点被 `min(·,haloTarget)` 与 `0.6 收缩/0.35L 下限` 压住，**结构上只能 ≤ 名义**：六档扫 1→1.193→**1.540**→1.899→2.319→2.572（quad 同形 1.204/1.522/1.853/2.215/2.621），每档 `halo.max` 恰等于 `haloTarget`（<1e-9）＝cap 真的是设计距离。③ `mixed-persp-main-browser.cjs` ④ 判 `reflection.visible===true`，但主场景自 **r182** 改 RTT 平面反射后旧双网格**按设计常隐**（`view.js:330`/`1355` 注释明写），镜像 `scale.y=-1` 与共享几何一直在。
+- **改法（都在 `tests/`，结构性换判据、不删不软）**：① 槽表从模块实况反推 —— `8×impostorFields.length` 张 144 + `8×(1+nearCloudBaked?1:0)` 张 272，另加「无第三种尺寸 / overlap 0 / 不越界 / `usedArea===Σ槽面积` / `usedArea+freeArea===2048²` / 三场景尺寸表逐字相同」六条；② ⑥ 换成三条不变量 —— 四档严格单调、1.6 档比值 ∈ `[0.90×1.6, 1.6]`、每档 `max===haloTarget` 且 `mean≤haloTarget`；③ ④ 换成「镜像矩阵正确（scale.y=-1 且与主网格共享几何）+ **承载倒影的那条路真在跑**（`planarReflection.enabled` 且 `rt` 非空）」，RTT 关时退回看 `visible`。
+- **验收**：三支**改前全 FAIL**（r316 `_sweep-browsercjs-r316-123-150.json`），改后串行全 PASS —— `atlas-browser`（PASS shared atlas…three real GPU scenes）、`reflection-projection-browser`（PASS；sweep 读数进 `planar-reflection-browser.json`，1.54/1.522 仍在但三条不变量过）、`mixed-persp-main-browser`（**17/17**，④ 读数 `{visible:false, scaleY:-1, drift:0, mirrorSharesGeo:true, rtt:{enabled:true,w:500,h:380}}`）。另单跑 `squad-footprint-battle-browser` **17/17 PASS** → r316 记的「并发假红」落实，不再排。
+- 看图：`planar-reflection-mixed-on.png` 用 ViewImage 实看 —— 水面有倒影、沿岸白裙带连续、凹岸无翻面断带。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**（无状态变更 → 不调 `record-review`；`coverage-audit.mjs` 账实相符）。
+- 收尾：本节 + 3 条新口径（158–160） + CHANGELOG 顶部 + progress `latest`/`next`（`next[0..2]` 标收口、留第 6 批）+ `queue --write`（0 条）+ `lock end`。未 commit。证据 `artifacts/coverage/gate-drift-r317.md`。
+- 仍缺（如实记账）：① 漂移门禁只爬到 **173/393（44%）**，第 6 批（第 151 条 done 起 26 片）未跑；② `1459` 补丁缝「1 格带 vs 0° 正方」仍等人拍板；③ `u.brace` 架矛朝向口径与弓手穿层判据仍待拍板/片内依据（r313 尾巴）。
+
+## 三·313、第 313 轮（A 类 TOP 表仍空 0 行、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ 收 `next[3]` 的 B 型真缺陷：近战/矛兵被「更近但打不到」的敌人抢走瞄准）→ **账不动（done 247 / partial 1），r312 记录的真缺陷 1→0**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py 45 分钟，未满 6h）→ `sleep 0` → `lock start r313-2026-11-28T17:52`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `| **A** |` = **0 行**（两处命中都是叙述文字，不是表格行）、附录 108 组 r310 已逐行交叉核对过「无组还有可收的 partial」→ **A 类吃干净、B 类无组**，按「一次只取 1 组」取 `next[3]`（r312 自己新立的 B 型真缺陷），未凑第二组。
+- **缺陷（r312 只记录未改）**：`battle.js:1028` 的「最近敌人」只按 xz 距离，`1033` 的闸门是 `fd < reach && navigation.canMelee(u,foe)`。站上层（或隔墙）的敌人在 xz 上更近时抢走瞄准 → `canMelee` 判 false → **整段攻击被跳过**，单位既不打也不刺、继续走位（r312 实测：矛兵僵住、转身去打侧翼，0.27 处可打的敌人 0 掉血）。
+- **改法（`src/` 只动 `battle.js` 一处）**：保留 `foe`/`fd`（架矛 `u.brace`、弓手 4.5m 射击、维京人 `fd<0.6` 扑守军、`tmGoal` 覆盖四处语义不动），**另起 `mFoe`/`md`** —— 最近的、`d < reach` 且 `canMelee` 为真的敌人；近战分支（朝向 / 矛刺方向 / `g3.melee`·`#hit`）改由 `mFoe` 驱动，选不到时仍整段跳过 → 与修前「够不着就走位」一致。
+- **验收**：新测 `tests/melee-target-priority-browser.cjs` **quad / mixed 双 PASS** —— 矛兵（reach .44）：上层敌人在 **+z 0.20**、本层敌人在 **+x 0.34** → 开手那一帧 `face=1.5708`（指向本层）/ 上层方位 0（**两个靶换方位放，共线时两个方位角相等，朝向断言对被测不敏感**）、`front 5→4`、`above 5→5`；近战口径（reach .28）同样 front 5→4 / above 5→5；反向对照「同一敌人放回本层」5→4；**只够得着不可近战目标时不空挥**（`thrust false`，退回走位位移 0.3148 格）。
+- **负向对照（证明测得住）**：把分支临时还原成 `if (foe && fd < reach && canMelee(u,foe))` → 同一支测试 **FAIL `pike did not open a thrust: {cd:-0.05, cmFront:true, cmAbove:false}`**，正是 r312 记的缺陷；已还原。
+- **回归**（全 PASS）：逻辑 `spear-thrust` / `spear-brace` / `battle-g3` / `battle-navigation` / `unit-ground-height-battle` / `battle-c01` / `c03-battle` / `door-queue-battle` / `bncaves-island-battle` / `ground-tint-battle`；浏览器 `spear-browser`（quad+mixed）/ `spear-sweep-browser` / `melee-feel-browser` / **`flow-battle-rates-browser`（30/60/120Hz —— 本轮每帧多一遍 reach 内 `canMelee`，帧率未退化）**。截图 `melee-target-priority-{quad,mixed}.png` 用 ViewImage 实看（蓝方持矛单位刺向右侧红方、+4 飘字、平地无遮挡）。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**（无状态变更 → 不调 `record-review`；`coverage-audit.mjs` 四条口径 + 证据结构「账实相符」）。
+- 收尾：本节 + CHANGELOG 顶部 + progress `latest`/`next`（`next[3]` 标收口、新立 3 条尾巴）+ `queue --write`（0 条）+ `lock end`。未 commit。**TOP 18 路径列本轮无行可翻（0 行 A、B 已吃完）；本条属 `next` 表外项。**
+- 仍缺（如实记账）：① `u.brace` 仍指向「最近敌人」，站上层的敌人会让整排矛朝它压平（视觉语义可疑，动它要改 `spear-brace.mjs` 口径）；② 新测尚未挂进 `903647529203634176` 的 `where`（`record-review` 会整条重写 note，需先复看 654 帧）；③ 弓手穿层射击未加遮挡判据。
+
+## 三·308、第 308 轮（A 类 TOP 表仍空 18/18 ✔、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ A 型 1 组：坡面草补**像素级**密度；另把 r307 写进 `next[14]` 的「台地河段水面」按帧**证伪**）→ **账不动（done 247 / partial 1），像素级缺口 1→0 / 假缺口 1→0**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200** → `sleep 0` → `lock start r308-2026-11-28T14:52`；TOP 18 路径列 `grep -c '| \*\*A\*\* |'` = **0**（A 类空）、`--take 4` **0 条**、`{done 247, ref 15, na 22, partial 1}`。唯一 B 类 `1459` 在 r278/r295 已定「拍板前不排」→ 按 **A 型 1 组**取 `next[16]`，未凑第二组。
+- **`1063115611289645057`（593f 坡面草）**：片内口径是「草长在坡面上、平地空着，用来读可走面」（原文 "added grass to slopes to make navigability easier to read … ditch the previous white dotted lines"）。r307 只做到计数级（`stats.byKind`：slope 2.4812 vs grass 0.049 丛/格 = **50.6×**），本轮补像素级：新测 `tests/slope-grass-pixels-browser.cjs` **11 checks PASS** —— 只数**该格顶面多边形投影内**（含 4px 膨胀）的像素、草像素取 `vegetation.tufts` 层开/关**差分**、分母 = 该格可见像素。坡面 4 格 **3.11% / 8.41% / 18.56% / 23.51%**（中位 **13.49%**），平地 4 格 **0/0/0/0**，同状态复读噪声 **0px**。截图 `slope-grass-pixels-r308-{slope,grass}.png` 实看。
+- **量具首版的坑（已废）**：先数整屏中央窗口，邻格草全算进来 → 平地 cover 虚高 **0.11**、坡/平只差 1.7×；改格多边形掩膜后平地归 0。新口径第 145 条。
+- **`1007587812462530561`（682f 瀑布）**：复核 r307 写的 `next[14]`「台地河段水面本身不画 → 片子里有『台地细流走到崖唇再落下』的头半段」，**按帧证伪**：sheet-00/03/04/06 + f0010/0060/0444/0455/0470/0610 原尺寸 + 3–4× 裁切，台地草面干燥（只有屋与灌木），水帘一律从**崖壁缺口/拱形凹口**出水、顶端低于顶缘且贴壁，**台地与海之间没有溪流**。→ 不补台地水面（补了是加戏）；残余三条是形制差（凹口内壁起挂 / 白色描边 / 沿崖沫带）属美术标定（卡点 C）。回归 `waterfall-curtain-browser.cjs` PASS 7 checks。**`src/` 零改动**。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**。`coverage-audit.mjs` 四条口径 + 证据结构「账实相符」。
+- 收尾：本节 + CHANGELOG 顶部 + progress `latest`/`next`（`next[14]` 摘账、`next[16]` 收口、`next[15]` 标 C）+ `queue --write`（0 条）+ `lock end`。未 commit。**TOP 18 路径列本轮无行可翻（18/18 早已 ✔）；两条都属表外（不在 TOP 18 内），故无「路径」格可改。**
+- **补记**：r307 只写了 CHANGELOG 与 `progress`，**没进本节**（同 r302 那次）；其内容见 `CHANGELOG.md` 第 307 轮条（瀑布默认档入口 8 帘 + 草密度 `stats.byKind`）。
+
+## 三·306、第 306 轮（A 类 TOP 表仍空 18/18 ✔、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ 把 r305 剩下的 3 条「done 但证据一条 tests/ 引用都没有」一次清完）→ **账不动（done 247 / partial 1），可复核性缺口 3→0**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py `01:30`，未满 6h，未重启）→ `sleep 0` → `lock start r306-2026-11-28T13:23`；TOP 18 路径列 `grep -c '| \*\*A\*\* |'` = **0**（A 类空）、`--take 4` **0 条**、`{done 247, ref 15, na 22, partial 1}`。A 类吃干净、B 类唯一一条待拍板 → 按 **A 型 1 组**收 `next[6]`（r305 留的 3 条尾巴），未凑第二组。
+- **`1590669875869286400`（249f 草丛广告牌）**：sheet-00/01/02 本轮重看。判定=朝镜头的**锚定广告牌**（绕固定中心），沿崖顶边/崖脚/坡成簇、沙面中央空着 —— 与 `vegetation.js` 的 `edgeContrast()+addClump()` 分布口径、`anchored-billboard.js#billboardPoint` 朝向口径逐件对上。验收：`anchored-billboard.mjs` PASS、`c11-grass-shrub.mjs` PASS、`anchored-billboard-browser.cjs` PASS（GPU 回读 vs CPU 孪生 <3e-5；锚定档绕 4 方位角漂移 **0**、legacy **0.107**；quad **4682** / mixed **3712** 丛）。残余=边带不连续 + 单卡 5 瓣 vs 片内 5–9 瓣（美术标定）。
+- **`1007587812462530561`（682f 瀑布）**：7 张联系表全看。原先只有手拍截图 → **新建两支测试**：`tests/waterfall-curtain.mjs`（5 checks：帘宽 70%、uv 起点 `(id%7)*0.37`、白沫半径 50% 落 `yBot+0.012`、高位干地 0 片而下一段河 1 片、梯度+α 0.78→0.95）与 `tests/waterfall-curtain-browser.cjs`（真页面真 WebGL：`count=1`、近白 **20733px**、关层归零、差分 **27646px**、噪声 **0**、回位 **0**）。截图 `artifacts/coverage/waterfall-curtain-r306.png` 实看。
+- **顺带查出的页面口径边界**：默认 `index.html?scene=badnorth` 三个种子 `view.waterfalls.count` **恒 0** —— 该世界 **2516** 个河格全部同层，无一条「河格 → 更低且是河/海」的边；旧证据的 `count=7` 是**手拉河**之后才有的。即「模块能画、默认档看不到」→ 记进 `next`（要演示得加场景入口，不是机制缺口）。
+- **`912691357440978945`（759f 天光柱单位版）**：sheet-02 本轮重看（与 r101 两窗一致：0275–0294 柱心 315→266、宽 16–17px）。`sky-beam-unit.mjs` **9 项全过**（0.18 vs 0.30、life 0.60s 覆盖 20/18 帧、#e6e4c5 ≠ #f0fa90、包络 0.38→满亮→0、单调性、死亡即收柱、两版并存、无残留）+ `sky-beam-unit-browser.cjs` **ALL PASS**（diff 14786px、柱底=单位 y+1.0、0→499px 捅破上缘、色 [224,223,195]、0.60s 自灭、可逆）。残余=场景内 gizmo 形制 + 烧焦痕/血泊不规则扩散（卡点 C）。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**。本轮收的是**可复核性**：`done` 里证据无 `tests/` 引用的条数 **3 → 0**（r305 的 7 → 3 → 0 走完）。`coverage-audit.mjs` 四条口径 + 证据结构「账实相符」。
+- 新口径：**第 142 条**：**「模块有测试」不等于「页面有这景」** —— 瀑布 5 项断言全绿、`count` 也量得出来，但默认世界没有可落崖的河，页面默认档一帧都看不到；判「已覆盖」必须同时读 `count > 0` 与像素，不能只看 `group.visible` 与模块测试。
+- 收尾：本节 + CHANGELOG 顶部 + progress `latest`/`next` + `queue --write`（0 条）+ `lock end`。未 commit。**TOP 18 路径列本轮无行可翻（18/18 早已 ✔）；本轮三条属表外（不在 TOP 18 内），故无「路径」格可改。**
+
+## 三·304、第 304 轮（A 类 TOP 表仍空 18/18 ✔、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ 按 r303 建议做**账面保护**：验收最老的 19 条 done 重跑 24 支验收，1 支红 = 硬编码常数腐化，改成结构性判据）→ **账不动（done 247 / partial 1），浏览器档腐化 1→0**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py `44:58`，未满 6h）→ `sleep 0` → `lock start r304-2026-11-28T12:37`；TOP 18 路径列 `grep -c '| \*\*A\*\* |'` = **0**（A 类空）、`--take 4` **0 条**、`{done 247, ref 15, na 22, partial 1}` → A 类吃干净，向下只剩 B 类唯一一条 `1459`，而 r268/r278 已明令「拍板前不排」→ 不硬凑，转做 r303 下轮建议 ①（对 done 做运行验收抽样复核）。
+- 抽样口径（可复算、不挑好看的）：`status=done` 按 `reviewEvidence` mtime **升序取前 19 条**（证据落在 2026-11-03 ~ 11-09，距今 19–25 天），从各证据 md 的「验证」节提命令逐支重跑 → **24 支（11 逻辑 + 13 浏览器）**，覆盖 `campaign-graph` / `region-groups` / `ornament-flags` / `house-point` / `wave-crest` / `distance-isolines` / `melee-feel` / `facade-decoration` / `arch-budget` / `arch-profile` / `bounce-light` / `voxel-shadow` / `render-modes` / `nav-walk`。
+- 结果：**23 PASS + 1 红**。唯一红 = `tests/flag-pause-browser.cjs`（`banner resource cleanup 21`）。
+- **先证后动**（不把红一律当泄漏）：页面内逐对象记账 —— `battle.squads` **3 支**、旗 3 面（与证据「各 3 面军旗」一致，**旗数没变**）；每面旗可释放资源 **7 个**（`CylinderGeometry` 旗杆 + `PlaneGeometry` 旗面 + `BufferGeometry` 布 + 3×`MeshBasicMaterial` + 1×`Texture`）；释放事件 **21**，按 uuid 计 **重复 0 / 漏释 0** = 3×7 各恰好一次 → **不是泄漏**，是旧断言常数 `15`（= 旧版 3 旗 × 5 资源）过期。
+- 机制零漂移的正面读数（同一次运行内全过）：`pauseDrift` **0 / 0**、`motion` 0.0502 / 0.0493、`windSamples` **90**、`curveError` 1.62e-7 / 2.10e-7、`constraintError` 9.7e-17；`errors: []`。
+- 改法（**只动测试，`src/` 零改动**）：把绝对常数换成**更强**的结构判据 —— 按 uuid 注册每个可释放资源，断言 ①每个恰好释放一次（`tally` 无 `n>1` 且 `tally.length===reg`）、②每面旗至少 3 个可释放资源（防「旗面丢了 map/几何」被算过）、③不再出现魔法数字。复跑 **PASS**（`flag-pause-browser.json` 重写，两网格读数同上）。
+- **不可重跑 1 条**：`987267068495003648`（ballistic-table）的证据 md 内只有库层数学叙述、无 `tests/` 引用 → 已写进 `next`，下一轮按 `where` 反查测试再补。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**，无一条 done 需要降级，故本轮**不调用 `record-review`**（状态与证据均无变更，证据落 `artifacts/coverage/gate-drift-audit-r304.md`）。收尾：本节 + CHANGELOG + progress `latest`/`next` + `queue --write`（0 条）+ `lock end`。未 commit。
+- 新口径：**第 139 条**：门禁只扫 `tests/*.mjs` 会整块漏掉**浏览器档**（本仓 388 支 `-browser.cjs` vs 430 支 `.mjs`）—— r301/r303 两次「430/430 全绿」期间浏览器档里一直有一支红的。长跑仓要把两侧分开扫，浏览器档按证据时间抽样。
+- 新口径：**第 140 条**：资源释放判据不能只数「释放事件总数」—— 21 既可能是 3×7（各一次）也可能是「5×4 多算一次漏一个」（无法区分）。必须**按 uuid 记账**：无重复、无漏释，再顺带给定每单位下限；顺手把魔法常数换成「每面旗 ≥3 个」这种不会随部件增加而失效的下限。
+
+## 三·303、第 303 轮（A 类 TOP 表仍空 18/18 ✔、队列 0 条、唯一 partial `1459` 仍挂「等人拍板」→ 把 r302 只手拍截图的**整岛口径**补成页面入口 + 读数 + 14 条断言，并修掉跨族撞色）→ **账不动（done 247 / partial 1），整岛口径缺口 1→0**
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py `22:23`，未满 6h，未重启）→ `lock start r303-2026-11-28T12:16`；TOP 18 路径列 `grep '| \*\*A\*\* |'` = **0 行**（A 类空）；`--take 4` **0 条**（285/285，`data.js` 状态 {done 247, ref 15, na 22, partial 1}）；`next` 里非 done 的三项分别是 `1459`（拍板前不排）、8769 触发错峰（仓内改不了）、记账口径 → 按「**A 型：机制已在、只缺页面入口与断言**」取 **1 组**，未凑第二组。
+- **先核后动**：r302 恢复的部位分色只在目录页（单块悬空摆放）有断言，片内决定性的一段 f0146–0168 是**整岛/广场**视角（青平台群 = 基座族独立成形）——单块视角下基座只在底缘露几像素，目录页断言覆盖不到；且 `?modules=` 原来**没有 URL 入口**（只能点环境面板复选框），`worldMesh.build.moduleParts` 虽有对象但页面无读数。→ 确认是「入口 + 断言」缺口，不是机制缺口。
+- 改码（4 处，均零行为变化，默认档一像素未动）：`buildings.js` 新增 `partCols`（三族实际色值）随返回值出 `partColors`；`worldmesh.js` 加 `debugParts=true` 并透传；`view.js` 加 `setDebug('moduleparts')`；`app.js` 加 `?modules=1` / `?parts=0`。
+- **顺带修一处真缺陷**：色相原为 1° 无相位量化，整岛 27 墙 + 16 屋顶 + 20 基座 = 63 个签名里实测 **墙 ∩ 基座 = 1 对撞色**（540 对跨族组合里 1 对，360×18 色桶的生日碰撞期望 ~30%）→ 改**族相位量化**（`((hash*120)|0)*3 + PHASE[kind]`，wall 0 / roof 1 / base 2），三族色相集合按构造互不相交，3° 步长不可辨。这也让 `module-parts-color.mjs` 注释里写着、代码从没断言过的「互不撞墙色」第一次成立。
+- 读数（真页面 `index.html` 默认 town / seed 7，冻时间轴）：默认档 wall/roof/base **0/0/0**、三张色表全空；`?modules=1` → **wall 27（= 27 签名）/ roof 16（632 片）/ base 20（798 面）**、三族色值交集 **0/0/0**、同状态噪声 **0 px**、整岛开/关差分 **259213 px**；`?modules=1&parts=0` → roof/base 归 0 而墙 27 不变、与全档差 **170943 px**。三张截图 ViewImage 实看（on 档岛缘码头基座逐段异彩 / off 档回正常调色板 / wallonly 档屋顶统一陶土）。
+- 新测 `tests/module-parts-island-browser.cjs` **PASS 14 checks**；回归 `module-parts-color` / `module-catalog-r56` / `hip-roof` / `house-kit` / `building-components` / `voxel-ghost-roof-props` 全 PASS、`module-catalog-parts-browser` **PASS 12 checks**（开/关差分 5368px，r302 为 5369 —— 只差相位量化后的 1px）。
+- **漂移门禁复跑**（r302 动过 `buildings.js` 核心，故全量再扫一遍）：`tests/*.mjs` **430 支 → 430/430 PASS**，无红。`coverage-audit.mjs` 四条口径 + 证据结构「账实相符」。
+- 总账：285/285 已核不变；**done 247 / partial 1（仅 `1459`）/ ref 15 / na 22**。收尾：本节 + `三·302` 补记 + CHANGELOG 顶部 + progress `latest`/`next` + `queue --write`（0 条）+ `lock end`。未 commit。
+- 新口径：**第 136 条**：多族签名配色要断言「**跨族色值不相交**」，不能只数每族色数 —— 1° 无相位量化在 63 个签名下几乎必撞（实测 540 对里 1 对）；给族留**色相相位**（步长 × 族余数）比事后去重更稳，且保持同签名同色。
+- 新口径：**第 137 条**：主页面（带水体/云/鸟）的「同状态两截图噪声」必须先把 `render` 钉成 `r(0)` —— 本轮不钉时同状态差分 **57208 px**，钉完 **0 px**；这两步是同一条规矩的两面。
+- 新口径：**第 138 条**：macOS 的 `xargs -I` 会因 body 过长报 `command line cannot be assembled, too long`，而且**静默不执行**（日志里只剩最后的 DONE，看起来像"跑完了"）→ 批量跑测试要把循环体落成独立脚本，用 `xargs -n 1 zsh /tmp/one.sh <file>`。本轮两次全量清扫就是这样空跑的。
+
+## 三·302、第 302 轮（补记：r302 只写了 CHANGELOG 与 progress，没进本节）→ **✔ 已收口（done 246 → 247 / partial 2 → 1）**
+- 两件 r301 留的活做完：① 按 r189 规格恢复被重构吃掉的部位分色生产者链（`sigColorFor` 三族盐 → `plinth()` 基座四带 → `buildRoofs/skeleton/flat` 的 `roofColor` + 山墙 `gableColor` → `buildStats.moduleParts`），`1279107097108635649` partial → done；② 重取 `tests/grid-patch-axis-honest.mjs` 的腐化读数（12 块/636 格/40.694°/翻面 0）→ PASS 19/19。全文见 `CHANGELOG.md` 第 302 轮条与 `artifacts/coverage/1279107097108635649-review-r302.md`。
+
+## 三·301、第 301 轮（A 类 TOP 表仍空 18/18 ✔、队列 0 条、唯一 partial `1459` 挂「等人拍板」→ 本轮不收口，转做**对 247 条 done 的漂移门禁**：430 支逻辑测试全量清扫，4 红全归因、2 支修好、1 条真漂移如实降级）→ **done 247 → 246 / partial 1 → 2**
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py `04:15:58`，未满 6h，未重启）→ `sleep 0` → `lock start r301-2026-11-28T11:10`；TOP 18 路径列 `grep '\| \*\*A\*\* \|'` = **0 行**（A 类空）；`--take 4` **0 条**；`next` 唯一未收项 `1459` 在 r278 已定「三条填法路全否，只剩位移，代价是 12.6°/10.7° 内角 → 产品取舍，定时任务不自行推进」。按此，本轮去查一件更该查的事：**账面 done 是否还站在绿测试上**。
+- 做法：`tests/*.mjs` **430 支**逐条独立进程跑（`/tmp/run-mjs-sweep.sh`，记录退出码与末行）→ **PASS 426 / FAIL 4**；四条逐条复跑 + grep/git 双证归因，写入 `artifacts/coverage/gate-drift-audit-r301.md`。
+- **① `tests/bary-prep.mjs` 修好**：`maxError 0.03657294719447808` 对 `1e-11`。两档实测把漂移钉死为 `areaPull`：`areaPull:0` → **5.02e-15**、默认 → **0.03657**，即 100% 来自 r117 给 `relaxPolygons` 加的面积拉回（收缩格 27→0 那次）→ 冻结基线（11-07 取）自此一直红，**等于没在守**。改**双档**：legacy 基线只在 `areaPull:0` 下断言（历史锚点，10264 顶点），默认档另冻 `tests/fixtures/infinite-bary-baseline-default.json`（`--freeze` 6 组，drift **0**）。阈值未放松。
+- **② `tests/sphere-wrap.mjs` 修好**：判据挂 `setSphereWrap({ on = true, R = 12, mode = 'sphere' } = {})` 整行字面，而 r285/r286 追加了 `sea/radialUp/props` 三选项、导入追加 `upClassDiff` → 假红，接线判据自 r286 停摆。改锚点判据（签名正则 + 命名导入正则），其余四条接线片段仍字面比 → **7/7 PASS**。
+- **③ `tests/grid-patch-axis-honest.mjs` 判定为测试腐化，留 next**：9 passed / 9 failed 全在「① 旧读数一字不动」组 —— 期望 8 块 / 959 格 / `maxSpreadDeg 43.46°` / 翻面 35，实测 12 块 / 636 格 / `40.694°` / 翻面 **0**（翻面归零是变好）；这些数字是 r233 立的存根冻结，被 r238–r245 的补丁划分/合并正常改写。②③ 的新口径（几何轴圆均值、周期 90°、`∈[0,90)`、极差 <45°）本身仍 PASS，只是「反例如实」的 324 格对照组已不存在 → 要重取三档读数 + 重挑反例，半轮活。
+- **④ `tests/module-parts-color.mjs` 查出真漂移 → `1279107097108635649`（256f）如实降级 partial**：`TypeError … reading 'wall'`（`full.r.moduleParts === undefined`）。核实：`buildings.js` 现签名 `{ L, debugModules = false }`、第 626 行返回体无 `moduleParts`；`grep -rn "debugParts|moduleParts" src/` 只剩消费者 `module-catalog-r56.js:65/77/88`；`git grep … HEAD` 同样只有消费者 → r189 落的「部位分色」（`plinth()` 基座四带 / `buildRoofs`·`skeletonRegionRoof` 的 `dbg.roofColor·gableColor` / `buildStats.moduleParts`）被后续 `buildings.js` 重构**整段丢失**。片内形制本轮抽看 sheet-00/02 复核（绿顶/品红/蓝/米墙 + 白细边，与 r189 一致）→ 缺口是「恢复实现」不是美术上限，故 `--status partial`、`--impl 0 --runtime 0`，证据 `artifacts/coverage/1279107097108635649-review-r301.md`。
+- 总账：285/285 已核不变；**done 247 → 246 / partial 1 → 2 / ref 15 / na 22**；`coverage-audit.mjs` 四条口径 + 证据结构全过。收尾：本节 + 表外块 + CHANGELOG 顶部 + progress `latest`/`next`（新增两条半轮活）+ `queue --write`（0 条）+ `lock end`。未 commit。
+- 新口径：**第 133 条**：`coverage-audit.mjs` 只查「证据在不在」，**查不出「实现还在不在」** —— 长跑仓要定期跑一次 `tests/*.mjs` 全量，红的那条先分清「代码漂移」还是「测试腐化」再动手（本轮 4 红里 2 腐化、1 过期基线、1 真漂移）。
+- 新口径：**第 134 条**：冻结基线类测试（`*-baseline.json`）必须写明**取基线时的口径参数**；默认参数一改，基线就从「守门」变成「恒红」，比没有测试更危险（bary-prep 自 r117 红了 180+ 轮没人发现）。
+
+## 三·297、第 297 轮（A 类 TOP 表仍空、队列 0 条 → 收 r296 自己降级的那条 `972829402873716737`：白亮栅格根因是**顶点色色彩空间**，不是格网也不是压暗层漏缝）→ **✔ 已收口（done 246 → 247 / partial 2 → 1）**
+- 取组依据：`lock status` **IDLE** → `?:8769` 200（serve.py 2h20m，未满 6h，未重启）→ `lock start r297-2026-11-28T09:40`；TOP 18 路径列 **18/18 ✔ → A 类空**；`--take 4` **0 条** → 按规则取 **B 类 1 组** = r296 降级的 9728（next[0] 里那一项）。
+- 先证伪再动手（三轮实验，全部落图/落数）：① 只翻 `flowGrid.visible`（1580 边）→ 近中性亮像素 39.41% vs 39.51%，**否**；② 逐对象隐藏 24 个可见线框对象（冻时间，噪声 0）→ 最大差分的是 flowGrid 12275 px / flowFaces 10849 / flowLines 10480，但白网**仍在**；③ 关阴影（疑 shadow acne）→ 仍在；④ 关 `flowDim` → 白网**消失**；⑤ 关 `flowLines` → 白网**消失**。两条合起来的解释：白网 = 流线本身（被洗白）+ 压暗层没盖住的部分。
+- 真病根（本轮新发现，r296 完全没看到）：`flowLines` 的 `color` 属性按 **sRGB 0–1** 写（0.62/0.84/1.00），而 `LineBasicMaterial` 没有色彩空间标记，three 把这份数值当**线性色**送进着色器 → 粉彩被抬到近白。反证：`vertexColors=false` + `color=0xff00ff` → 线立刻变洋红；把 color 改成 itemSize 3 → 仍白（不是 alpha 通道问题）。
+- 改码（`src/badnorth/battle.js` + `view.js` + 面板三处）：`toLin/kLin` 把调色板 sRGB → 线性（主干/散须/区域轮廓）；白格网拆成 `view.flowGridOn` 默认关（`?flowgrid=1` / 面板「流场白格网（原作短暂调试档）」）；压暗层从「逐格顶面扇形」改成**复用主网格几何 + polygonOffset**（消除逐格缝隙，`?flowdim=cell` 留旧档对照）。
+- 读数：`flow-grid-default-browser.cjs` **PASS A–F** —— 默认档 `flowGrid.visible=false`（几何仍在 1580 边）/ 同帧手动开格网差分 **10999 px**、亮像素 26460→29530（+11.6%）/ 线 chroma p95 **95**、p99 100 / 重复截图噪声 **0** / 岛心 p50 **64.92** vs 关流场 **119.76**（暗 45.8%）/ `?flowgrid=1` 29526。回归 `flow-contrast` PASS A–G、`flow-color` PASS、`r62-flow-debug` ALL PASS、`flow-tri-grid.mjs` PASS、`c02-bn-fx-b.mjs` PASS。
+- 三条新口径：**第 130 条**：顶点色/材质色走 three 时默认按**线性**解释，sRGB 数值写进 attribute 一定被抬亮 —— 判「偏淡/发白」先查色彩空间，别先调色板；**第 131 条**：判「某层是叠加对象」不能只看平均差（1px 线在整屏平均差只有 0.38–1.19），要**逐对象隐藏 + 冻时间 + 差分像素数**（噪声必须先量成 0）；**第 132 条**：`view.render` 换成 no-op 是假冻结（截图会字节相同），正确冻法是 `render = () => r(0)` + `battle.paused = true`。
+- 收尾：本节、附录 [035] 行、CHANGELOG 顶部、progress latest/next、queue `--write`（0 条）、lock `end`。未 commit。
+
+## 三·295、第 295 轮（A 类 TOP 表仍空、队列 0 条 → 把 `next[0]` 里明写的「展示侧小事」单独立项做成 A 型一口：`prefab.html ?island=1` 整岛线框 + 青色足迹）→ **账不动（done 247 / partial 1），展示侧缺口 1→0**
+- 取组依据：`lock status` **IDLE** → `?:8769` 200（serve.py 1h15m，未满 6h，未重启）→ `sleep 0`（Electron 阻止）→ `lock start r295-2026-11-28T08:10`。TOP 18 路径列 **18/18 ✔ → A 类空**；`--take 4` **0 条**（285/285）；`next[0]`（1459）明写「拍板前不要再排轮次」，但同一条里挂着 r292 发现的**不需拍板**的展示侧小事（整岛线框 + 青色 patch 高亮「只差画出来」）→ 按 A 型取 **1 组**，未凑第二组。
+- 先核后动：`spliceModulePatch` 的 `patchCellIds/seamCellIds/removedCells` 一直在，`prefab.html` 三个面板（原网格 / 缝进后按块填色 / 3 层 WFC iso）**全是填色口径**，片内是「只有线、没有面」→ 确认是页面入口缺口，不是机制缺口。
+- 片内口径（f0144 / f0376 原尺寸 + 2.6× 裁切，sheet-00 实看）：土黄线 **rgb(212,215,88)**、青 ≈(105,191,177)、底平涂 **rgb(100,140,113)**、无面填充；f0138–0147 是一簇 ~5–6 格、f0372–0380 是一条跨岛 1 格宽的链 → 青色 = **模块需要的那一小块网格的边集**，形状随模块变。
+- 改码（只动页面，`src/` 零改动）：`?island=1` 面板 ④ —— `buildQuadGrid({radius:6})` 420 格 → `spliceModulePatch(CLIP)` 切掉 40 格/缝 59 三角 → 3+7+11 次谐波遮罩留 284 格；边按端点位去重（1078 → 583 条）；足迹 7 格 **18 条边**（外轮廓 11 条粗 2.8px、内部共享边 2.0px、其余 1.5px 土黄）；`?cyan=0` / `?cut=0` 两个对照档。
+- 读数：`prefab-island-wire-browser.cjs` **PASS** —— 青 **2603 px**、土黄 18399、底 833684（94.5%）；`?cyan=0` 青 **0**、土黄 **+1083**、背景漂移 0.13%；取色 `khakiMean (199.9,206.9,90.7)` vs 片内 (212,215,88) 差 ≤12；默认档 `__prefab.island === null`（三面板版式不变）。node 回归 `prefab-splice.mjs` PASS。
+- **第 128 条**：canvas 像素坐标 ≠ 页面坐标 —— 截图 `clip` 用的是**页面**坐标，用 `getImageData` 量出来的 bbox 必须先加 `getBoundingClientRect()` 的偏移，否则裁出来的「足迹近景」会整块偏到左上（本轮第一版就是这样，裁到了空网格）。
+- **第 129 条**：A/B 不能要求「背景像素逐个相等」—— 青线比土黄线粗（2.8/2.0 vs 1.5），关掉青色后覆盖的像素必然少一点，背景会**多**出几百 px。判据要写成「青归零 + 土黄按青边数补上 + 背景漂移 < 0.2%」，写等号只会把自己逼成改断言。
+- 如实边界：岛缘的谐波遮罩是**显示侧**对页手段（本仓底网按六边形外框造），不能拿它当「岛形生成」的证据；青色几何是 CLIP 的 7 格，片内是 5–6 格且形状随模块变 —— 对页的是形制不是逐格复刻；线宽无辉光。
+- 收尾：表外/本节、CHANGELOG 顶部、progress latest/next、queue `--write`、lock `end`。未 commit。附录 108 组表里 [010]/[045]/[047] 三行的路径列仍是旧的 `A`（TOP 表早标 ✔），本轮一并翻成 `✔ 已收口`。
+
+## 三·293、第 293 轮（A 类 TOP 表仍空、队列 0 条 → 证据形制 backlog 第三批：`next[3]` 余量里**联系表最少的两条**补帧级叙述 + `next[4]` 的共享证据补判定节）→ **账不动（done 247 / partial 1），形制缺口 6→2 / 2→0**
+- 取组依据：`lock status` **IDLE** → `?:8769` 200（serve.py 已跑 5h25m，**按 `next[1]` 的预告先 kill 重启**，`serve-guard` 自动拉起新进程 5s，复验 200）→ `sleep 0`（Electron 阻止）→ `lock start r293`。TOP 18 路径列 **18/18 ✔ → A 类空**；`--take 4` **0 条**（285/285）；`next[0]`（1459）明写「拍板前不排」、`next[1]` 只剩触发错峰（仓内改不了）、`next[2]` 口径类 → 唯一可执行的是 `next[3]` 的 4 条（建议 2 条/轮）+ `next[4]` 的 2 条（同一份共享证据，半轮内可清）。共 **2 组**，未超上限。
+- **组内挑选口径（沿用 r291/r292）**：`next[3]` 余 4 条按**联系表张数**从少到多，本轮取 3 张的 `1430224` 与 4 张的 `1061221`；7 张的 `8808` 与 6 张的 `1151` 留下一轮。
+- **两条的判据不同（同一批里也要按片内叙事换量具）**：
+  - 1430224（OBJ 导出）用 `sat%`（彩色占比）+ `clay%`（奶白占比）+ `blue%`（蓝灰地/深蓝线），因为这条片是**四段异质场景**（游戏 → 面板 → 空视口 → 导入网格），单一指标不够；
+  - 1061221（八方向纹饰）用**纹样矩形宽高比**，且必须先**去掉底部 Inspector 条**再取亮纹包围盒 —— 不去掉的话包围盒恒等于整幅（400×400），宽高比永远是 1.00，读数完全失效（第一版就是这个错）。
+- 两处「片内其实没展示，是本仓多做」的如实记录：1430224 的视口里**没有水面片、没有植被、没有 .mtl**（方格地一直通到壳体脚下），本仓多导的 water 2 面 + 植被六组 + 近似 Kd 只能算扩展，**不能拿这条片当原作格式的证据**；1061221 的 `Orientation` 与尺寸在片内**同时**被改，只能读出 0 / 7 两档，不能逐档分离 8 个方向各自的形制。
+- **一条可复用判据**（第 126 条）：**「线框/叠加层」类现象必须用同机位相邻实体帧做负对照** —— 1430224 的 f0275 看着像「导出时高亮」，但它只在 f0275/f0277 两帧出现、f0276 立刻回到纯实体（2× 裁切零细线），所以它是**叠加层闪帧**而不是持续状态；只信单帧会把它写成「导出器带线框预览」。
+- **另一条**（第 127 条）：**包围盒类判据要先排除界面边框** —— 1061221 的底部 Inspector 白边比我量的纹样亮得多，把它算进去就把所有帧的包围盒锁死成整幅；同理，1430224 的右侧 UI 面板在 f0084 之后一直参与 `clay%`，所以 54% 的奶白是**面板**不是模型（原尺寸 f0100 已确证）。
+- 验证：`coverage-audit.mjs` 复跑 → `evidenceNoFrameSection 6 → 2`、`evidenceNoVerdict 2 → 0`。
+- 收尾：表外块 + 三·293、CHANGELOG 顶部、progress latest/next、queue `--write`、lock `end`。未 commit。**TOP 18 路径列本轮无行可翻（18/18 早已 ✔），故未改任何路径格。**
+
+## 三·291、第 291 轮（A 类 TOP 表仍空、队列 0 条、唯一 partial 待拍板 → 按 `next[3]` 做**证据形制 backlog**：4 条 done 补帧级叙述 + 复跑运行验收）→ **账不动（done 247 / partial 1），但证据形制缺口 10 → 6**
+- 取组依据：`lock status` IDLE、`:8769` 200（serve.py 已 4h1x，未满 6h）、`sleep 0`；TOP 18 路径列 **18/18 ✔** → A 类空；`--take 4` 0 条（285/285）；`next[0]`（1459）明写「拍板前不要再排轮次」、`next[1]` 是 8769 触发错峰（仓内改不了）、`next[2]` 是口径类 → 唯一可执行的是 `next[3]` 的 10 条证据 backlog，按 **B 类 1 组**取其中 4 条（`next[3]` 自己写的建议节奏是 4 条/轮）。
+- 组内挑选口径：不按列表序，按**联系表张数**从少到多（1 张的 7985/7873 先做，2 张的 1241/1579 后做），把「必须真的看完联系表」这件事留在 60 分钟预算内；6–7 张的 1751/8808/1151 留给下一轮整块时间。
+- **写法定型（本轮最有价值的一条）**：帧级叙述不要写「画面在动」，要写**能复算的量具**——每条先挑一个与片内叙事直接对应的像素判据（灰度均值 / 模块占比 / 植被占比 / 亮黄占比），按 12 帧一格列表，再在「关键帧原尺寸」里补形制细节（射线扇、空中零件、逐三角边线、格线跨格）。这样叙述本身是账，不是形容词。
+- 四条的判读要点：① 7985 的暗谷周期性（4 个谷、间隔 17/17/11 帧）坐实「单镜头环绕 + 单向光」；② 7873 的 **f0040→f0041 一次 +2.3 个百分点**坐实「成批提交」而不是匀速长；③ 1241 的**谷在 f0124–0133**（低机位正对墙+窗洞）说明这条片是「近景清晰度」的演示而不是「岛」的演示，正好对上原文；④ 1579 的黄占比峰值落在 **f0101–0136**，与联系表里那段近正俯视一一对应，格线（四边+三角楔）与「石基座压格线两侧」都在这段才看得清。
+- 如实边界：① 1579 只能断到「有跨格的多格房屋」——片内无逐格高亮，**不能逐格断言**「恰好一栋同占一四边格+一三角格」（原文如此写，画面只支持同类形制）；② 7873 的 `assembly.html` 截图是**共享场景的 4/12 块回放**，不是片内「空底板逐块长」，这一层仍只在数据层（`assembly-sequence.mjs` 的 runPlan 两条）可证，已写进差距。
+- 验证：`coverage-audit.mjs` 复跑 → `evidenceNoFrameSection 10 → 6`、`evidenceNoVerdict 5 → 4`（1241 同时被两条命中，本轮一并清掉）。
+- 收尾：表外块 + 三·291、CHANGELOG 顶部、progress latest/next（`next[3]` 改写为余 6 条）、queue `--write`（0 条）、lock `end`。未 commit。
+
+## 三·289、第 289 轮（A 类 TOP 表仍空 → 把剩下的 2 条 partial 一次收口：`1198957499027795969` 分享串叠加层「形制」+ `1580835075629133825` 表面反弹「取证收尾」）→ **✔ 已收口（done 245 → 247 / partial 3 → 1）**
+- 取组依据：`coverage-lock status` IDLE、`:8769` 已 200（serve.py 3h03m，未满 6h）、`sleep 0`；TOP 18 路径列 **18/18 ✔** → A 类空；队列 0 条（285/285）；3 条 partial 里 `1459169210752507904` 仍挂「等人拍板」不排 → 取 `next[0]`、`next[1]` 两条 **A 型**（机制已在、只缺页面形制/运行验收），符合「A 类最多 2 组」上限。
+- **`1198957499027795969`（321f · 分享串）**：先核后动查出真缺口在**页面形制**不在编解码 —— 原 `.gsave` 是 `10px 白字 + nowrap + 省略号 + left:64px + 「场景 Nch ·」前缀`，片内是 `8.00px 字格 / 62 列换行 / x=8 / 浅蓝 (129,167,216) / 只有串本身 / 压在场景上`；且 `#scenes` 场景条正好压在 y=8 把串盖住。改：CSS `pre-wrap + break-all + max-width:62ch + rgba(129,167,216,.92)`；新增 `layoutSave()`（字格 `min(8, W/64)`、左右上边距一格、字号 = 字格×1.65、resize 重算）；`textContent` 只放串（`data-scene/data-len/title` 承载元信息）；`?gameui=1` 时 `hide('scenes')`（退出由既有 restores 复原，回归里 `exitRestored:"flex"` 佐证）。新测 `tests/save-share-string-page-browser.cjs`：1064 字折 **19 行 = ceil(1064/62)**、字格 **7.92px**、left/top **8**、字色 **rgb(129,167,216)**、`decode→encode` 逐字节相同且格数 245 不变、加建 12 格 1064→1137 实时、截图档 108 字 2 行、0 error；回归 `save-ui` / `save-meta` / `save-atomic` / `game-ui-icon-commands-browser` 全 PASS。
+- **订正 r284**：r284 记「末段折成 **3** 行」，本轮原尺寸 `frame-0300` 复核是 **2 行（62 + 20）**，第二行下方是建筑轮廓；r278 的 62+20 才对。
+- **`1580835075629133825`（185f · 表面反弹）**：两张联系表本轮全看，片内凹腔内壁始终冷灰蓝、紧邻受光崖壁暖沙 → 间接光弱、天空项主导，全片无一帧被染暖。机制逐件对页四件全在（`surfaceFieldFromWorld` 2.5D 场 / `bounce()` gather + `visible()` 遮挡 / `directLight` 给 E0 / `view-shading.js:143` `indirectDiffuse += diffuseColor*shBounce*uShSB.x`）。重跑 `tests/surface-bounce-live-browser.cjs` **PASS**：贴图 70×78、gather 114ms、`maxGathered 0.560`、`gain 0.4813`、噪声 **0/0/0**、暗部陆地 17228px **+R2.126/+G2.687/+B1.902**（G>R>B 用来证伪灰阶 AO 与天空冷色）、整幅亮 257719 vs 暗 75233、关回 0.092/0.034。
+- 残差单列（均非机制缺口）：分享串的位布局与「字符增量↔格数」曲线片内无对象可数（卡点 C）；反弹的**原作近似**不可反推（卡点 C）+ 2.5D 场看不见拱顶内腔（固有边界，3D 侧由 `voxelfield` 体素场路承载）。
+- **第 121 条**：判「页面已经把这事做了」之前先比**形制读数**（字格/列数/起点/颜色/有无前缀）—— 串在上、串对，但字格 10 vs 8、列数 ∞（省略号）vs 62、前缀有 vs 无，这就是 A 型入口缺口，不是「已实现」。
+- **第 122 条**：叠加层被自己的 HUD 条盖住（`#scenes` 压 y=8）时，先判「片内有没有这条 HUD」——没有就进 `hide()` 列表随 gameui 一起摘掉，别为了避让去改叠加层的坐标（那样读数就不对页了）。
+
+## 三·287、第 287 轮（A 类 TOP 表仍空 → 表外一条 `1699038611125985317` 沉积层理：先把「调试视图」从美术残差里摘出来当页面入口补齐）→ **✔ 已收口（done 240 → 241 / partial 8 → 7）**
+- 取组依据：`coverage-lock status` IDLE、`:8769` 已 200（serve.py 已跑 2h+，未满 6h）、`sleep 0`；TOP 18 路径列 **18/18 ✔** → A 类空；队列 0 条（285/285）；8 条 partial 中 `1459169210752507904` 仍标「等人拍板」、`1580835075629133825` 低频残差优先级最低 → 按规则取 **B 类 1 组**，选本条（三支测试已在，缺的是入口与形制核对）。
+- 先核后动（不是过期账，也不是「note 说缺就真缺」）：`sedimentColor` 的相位只读 `p.y`（所以条纹不随坡倾）、`view.js` 注入 `vField.z<-.5` 才套层理（所以只长陡壁）、`uStrata.x`=levelHeight、奇偶 ±0.08 全在 → 五件机制逐件对页全中；**但页面 `#mode` 只有 弯/直/旧窄条 三档**，片内那三类调试视图一档都没有。
+- 全片复核：sheet-00…06 七张全看 + `frame-0205/0240/0320` 原尺寸。片内结构 = 成品 3D 与调试视图交替，空帧切镜在 f0204/0270/0468；`frame-0240` 里红白条纹只落在结构上、黄是地面族剪影；`frame-0320` 无光档里崖拱与洞仍在，只是不吃光照。
+- 改码要点：① 取色必须挂在注入链**末端**，否则会被 surfaceShadow / snow / blotch / shrub 二次染色（第一版挂在 strata 后面，地面黄被灌木压成绿）；② 调试档不该触发 `< -1.5` 的 ribbon 丢弃（否则岸带整圈先被删掉，读数是「红块缺口」而非取色问题）；③ 俯视用 `pitch=1.45` 并记住旧值回位，`updateCamera()` 必须显式调（改 pitch 不会自动重算）；④ 片中调试段是裸地形 → 非成品档关植被/云/船/鸟。
+- 坑：假彩色两色的**原语义**不可反推（红既可能读成岩体也可能读成某个场），所以页头与证据都写明「形制对齐、语义按本仓族群自定」，不假装还原了原作的工具。
+- 收尾：表外块 + 三·287、CHANGELOG 顶部、progress latest/next、queue `--write`、lock `end`。未 commit。
+
+## 三·286、第 286 轮（A 类 TOP 表仍空 → B 一组 `1768627849529893109` 球面**附属层**：实例矩阵按 mapPoint 重摆 + 换基，逐帧层隐藏记名）→ **✔ 已收口（done 239 → 240 / partial 9 → 8）**
+- 取组依据：`coverage-lock status` IDLE、`:8769` 已 200（serve.py 已跑 1h36m，未满 6h）、`sleep 0`；TOP 18 路径列 18/18 ✔、队列 0 条（285/285）→ A 类空；`next[1]` 正是本片且只剩一条可执行的机制残差（`next[3]` 1459 仍标「等人拍板」、`next[6]` 低频残差优先级低）→ 按规则取 **B 类 1 组**。
+- 先核后动：老 note 未过期（四类附属层确实全按平面 xz 摆、`?sphere=` 完全没管它们），r285 截图里球左沿的树冠与白云卡片悬空为实证。
+- 全片复核：229 帧三张联系表 + frame-0060/0210 原尺寸 4× —— **片内那颗球只有地形 + 水**（连录制鼠标指针都在画面里），无任何附属层，故「隐藏动态层」不损失片内形制。
+- 改码要点：① `sphere-props.js` 只弯「实例矩阵」与「无自身 transform 的合并几何」，带自身 transform 的普通 Mesh 记成 skipped 不硬弯；② 幂等必须从**平面快照**弯（纯测试 B 量化：拿弯过的结果再弯一次漂 9.5）；③ 附属层 refresh 之后要 `resnapshot`，否则弯的是上一版落点；④ 逐帧改矩阵的层不贴球而是隐藏（与自己 update 打架）。
+- 坑：① 平面→球面是**保距反射**，用 `setFromRotationMatrix` 读实例姿态会得到 0.83 rad 的假差，必须直接读矩阵第 2 列（改后 5.96e-8）；② 径向残差必须减掉实例自身高度（`|r−(R+y)|`），拿 `|r−R|` 比会读出 5.0 的假失败；③ `birds.sit/sitOutline/sitRef` 共享同一份 instanceMatrix，遍历不按 identity 去重就会弯两次。
+- 收尾：表外块 + 三·286、CHANGELOG 顶部、progress latest/next、queue `--write`、lock `end`。未 commit。
+
+## 三·285、第 285 轮（A 类 TOP 表仍空 → B 一组 `1768627849529893109` 球面：把 r284 的两条「已知边界」收掉 —— **海面换成球壳** + 岸带同 patch 弯 + `vUp` 改径向）→ **仍 partial（账不动：done 239 / partial 9）**
+- 取组：TOP 18 路径列 18/18 ✔ → A 类空；按规则 B 类 **1 组**，取 `next[1]`（r284 唯一还有两条机制残差的片子）。
+- 先核后动（全中，不是过期账）：`view.js` 顶点注入里 `vUp = normalize(objectNormal).y` 原样在；`water` 是 `PlaneGeometry(400,400,1,1)` 单段平板；`buildShore` 三份几何全按平面坐标建；`?sphere=` 这个参数**全仓没有一行代码读**（注释写着有入口，实际没接）→ 顺手补上。
+- 片内口径（sheet-00/02 + frame-0210 原尺寸 4×）：整颗球 = 水壳 + 球面上的陆，球底到剪影都是水，沙带沿球面走弧，**没有任何一帧是平板水面把球切开** → 「贴球」必须四件一起：地形顶点 + 海面壳 + 岸带 + 朝上判据。
+- 改码：`#applySphereSea`（球壳 R + 岸带四件按 patch 弯、关档按原件放回）/ `#setShore`（岸带统一入口，记住 `shoreFlat` 供反复重弯）/ 顶点注入 `uSphereUp`+`uSphereCenter`（`vUp=dot(世界法线,径向)`，`uSphereUp=0` 逐字节回旧口径）/ `sphere-wrap.js` 的 `radialUp`+`upClassDiff` / `app.js` 的 `?sphere= & ?sea= & ?radialup=` / `sphere-runtime.html` 两个勾选 + 读数条。
+- 读数：R=8 海面壳 **8385 顶点/16128 三角**、水面径向残差 **6.27e-7**、y **0→-16**（整颗球）；岸带（裙带/岸浪/线各 1612v）径向残差 **3.49e-7**；vUp 径向>0.8 **6195** vs 世界>0.8 **3939**、翻类 **2635+379**；海面贴球↔不贴球 **45097 px**、噪声 **0**；遮罩全开时口径差 **5114 px**（默认档只开表面阴影 ⇒ 4 px，如实记）。
+- 测试：新测 `tests/sphere-sea-wrap.mjs` **5/5**、`tests/sphere-sea-wrap-browser.cjs` **PASS**；回位 `?sphere=8`（8385/up=1/0 error）与默认档（water 4 顶点/up=0/0 error）。
+- **仍缺（这才是它没转 done 的原因）**：植被/装饰/鸟/船/灯塔这些**平面摆位的附属层**没贴球（贴球后它们浮在空中，截图里一眼可见）；海面噪声仍按世界 xz 取（极点附近无漂移）；平面反射 RTT 仍平面口径；vendor 旧快照 + 模块美术 = 卡点 B。
+
+## 三·283、第 283 轮（A 类 TOP 表仍空 → 表外一条 `1849427564034498642` 树 impostor：把「多俯仰档」从手点按钮改成**跟着 pitch 自适应**）→ **✔ 已收口（done 237 → 238 / partial 11 → 10）**
+- 取组依据：`coverage-lock status` IDLE、`:8769` 已 200（serve.py 已跑 2h+，未满 6h）、`sleep 0`（被 Electron 防止）；TOP 18 路径列 18/18 ✔、`--take 4` 0 条（285/285）→ A 类空；`next[0]` 正是本片、`next[1]` 两条要各占半轮以上、`next[3]`（1459）等人拍板 → 按规则取 **B 类 1 组**，选 `next[0]`（页面与测试已就位、只剩一个开关档）。
+- 先核后动：重看 sheet-00 / sheet-02 + frame-0000 原尺寸 —— 全片一条连续航拍（f0000 近垂直俯视 → f0080 地平线入画 → f0250 贴海面 → 拉远），俯视段树冠是**有明暗两色的圆团**（可数分瓣），不是细线。
+- 改码：`view-post-extras.js` 加 `pitchTick()`（1.05 进 / 0.95 出，迟滞 0.10）+ `api.autoPitch` + `stats.impostorAuto`，切换走 `setTimeout(0)` 避开 `buildPitch` 的烘图集重入；`stats.impostorpitch` 补 `on/visible`；`impostors.html` 加勾选 + 俯仰滑块 + 读数。
+- 坑：① `stats.impostorpitch` 原来只要图集建过就一直返回对象 → 测试第一版把「切回单仰角」误判成没切，必须用 `on`/`visible` 判当前档；② r282 的 A/B 手切测试要先把 `autoPitch` 关掉，否则自适应会在两次取图之间把 off 档切回去（不是改断言，是隔离被测量）。
+- 收尾：表外块 + 三·283、CHANGELOG 顶部、progress latest/next、queue `--write`、lock `end`。未 commit。
+
+## 三·281、第 281 轮（A 类 TOP 表仍空 → 表外一条 `1471817524148940807` 岩岛：**先证伪旧 note 再动手** —— 页面上的是通用地形、本片自己的生成器零消费）→ **✔ 已收口（done 233 → 234 / partial 15 → 14）**
+- 取组依据：`coverage-lock status` IDLE、`:8769` 已 200（serve.py 已跑 4h06m，未满 6h）、`sleep 0`；TOP 18 路径列 18/18 ✔、`--take 4` 0 条（285/285）→ A 类空；`next[0]` 是 r280 列的 B 类四条批（都是「机制已在、残差=美术」），`next[1]` 两条要各占半轮以上、`next[3]`（1459）等人拍板 → 按规则取 **B 类 1 组**，选该批里**唯一还带着 `runtimeAccepted=false`** 的一条（其余三条历史轮次已出过浏览器验收）。
+- 先核后动：sheet-00/01/02/03/05 五张联系表 + 原尺寸 frame-0551/0552/0553/0345。**三处判读纠正**：f0553 不是彩色噪点热图而是切角调试图（青/黄 V 落在格角）；f0345 的白点是白色小方块；全片没有逐格换色（4 轮同一套配色）。第 105 条规律追加：把「缩略图里看不清」当成「原作不可知」，会把页面接口的真实缺口（只用终态、生成器未接）整片遮住。
+- 改码（只加层，几何零改动）：`src/core/rock-island-c08.js` 新增 `ROCK_ISLAND_PALETTE`（线性色：顶/墙/青/黄）、`ROCK_ISLAND_STAGES`、`rockIslandStage()`（solid + lines + seams + cuts + blocks），`rockIslandMesh` 改为共用同一调色板常量；页面 `rock-island-c08.html` 换成本片生成器 + 5 阶段自动循环（250/650/200/220/4800ms）+ 换轮换 seed + `window.rockIsland` 探针。
+- 关键读数：顶点色按**线性直传**（three 不对 color attribute 做色彩空间转换）→ 原先出来是 (200,214,194)，比片内 (158,184,148) 亮一档；改成线性值后顶灰绿/墙粉蓝与片内同档。切角标记只画**顶层**切角（全层 1556、顶层 511），否则墙上的副本会在俯视里叠成一片。
+- 坑：① renderTarget 回读是线性色（0x3c5a5e 读成 9,24,26），判色前必须自己转 sRGB，否则「非海面像素」恒等于全画幅；② 青色判据不能只看 `b−r`，粉蓝墙 (128,141,183) 会被误计成青 → 加 `|b−g|<25`（青的 g≈b）；③ 白块直接取「台地内部格」会连成一整片白台面（85 个相邻格）→ 必须按 ≥1.6 格边长贪心抽稀到十几个。
+- 收尾：CHANGELOG 一条；progress latest 重写 + next 更新；queue `--write`；lock `end`。未 commit、未改 src 之外任何他人目录。
+
+## 三·279、第 279 轮（A 类 TOP 表仍空 → 表外一条 `827216768783495168` 三队竖旗：三徽记同名核对 + 盾墙/风摆运行验收）→ **✔ 已收口（done 228 → 229 / partial 20 → 19）**
+- 取组依据：`coverage-lock status` IDLE、`:8769` 已 200；TOP 18 路径列全 ✔、`--take 4` 0 条（285/285）；`next[0]`（1459）仍标「等人拍板，不再排几何轮」、`next[1]`（1198 分享串）只剩「字符增量 vs 加建格数」一条不可数曲线 → 取表外「机制已在、只差逐件核对与运行验收」的一条，按 A 类走。
+- 先核后动：23 帧即全片，sheet-00 一张看完 + 首末两帧原尺寸。三面旗的徽记在 1× 下可读：骷髅（圆颅+眼窝+齿列）/ 剑（竖刃+横护手）/ 三叉戟（三齿+横档）——正好是本仓 `SQUAD_EMBLEMS` 的三项。
+- 落在代码侧逐项对上：旗形（金边 + 燕尾缺口 + 白徽 + 木质杆 + 金球）、盾（金外圈 `r>.8` + 内金线 `.66–.7` + 中心徽记）、队形（前排盾墙 + 头盔列）、动态（`orientStandard` 偏航夹 ±40° + wind 摆）→ 无「缺机制」项。
+- 差距（非机制）：片中旗面织物与盾上手绘雕饰是原图集（不可得），本仓是程序化近似；片中三队站位/人数与原作关卡数据无关，不做复刻。
+- 收尾：CHANGELOG 一条；progress latest 重写 + next 摘掉该条；queue `--write`（0 条）；lock `end`（IDLE）；未 commit。
+
+
+## 三·277、第 277 轮（A 类 TOP 表仍空 → 表外一条 `865200072685912064` WFC 槽位演示：四件可观察机制逐件对页 + 运行验收）→ **✔ 已收口（done 227 → 228 / partial 21 → 20）**
+- 取组依据：TOP 18 路径列全 ✔、`--take 4` 0 条（285/285）；`next[0]`（1459）仍要求独占整轮，60 分钟硬上限装不下 → 取表外「机制已在、只差运行验收」的一条，按 A 类走，不写新算法。
+- 先核后动（不凭 note）：本轮复看 **sheet-00 / sheet-05 / sheet-09** + **原尺寸 frame-0550** + 4× 按钮行裁切。片内可观察到四件：8×8=64 槽位表；f0017 起已定格连片出现（候选逐帧收缩）；红线依赖链带黄点链源；某列一枚约 6 行高/1.25 格宽/白描边的放大框盖住邻格而网格不重排；底部 `RESET / SOLVE / 细白竖条 / 暗色空按钮`。
+- 核实（r102 教训：先 grep 再信 note）：`slots.html` 的 `expandedBox/drawExpanded/chainAt/draw` 与 `#ghost`（`disabled` + `title` 写「行为不可证」）全在；`src/core/wfc.js` 的 `cornerSlots/solveWFC(explain)/dependencyChain` 全在 → **note 里「仍缺原图块美术与暗按钮语义」两条都不是机制**（美术资产 / 片内不可证），按 r273 先例单列。
+- 验收：新增运行验收脚本读数 `artifacts/coverage/slots-8652-r277.json`（未定 52→0、决定 46、快照 48、放大框 93×360=1.25 格×6 行、钉住后链长 1、播放 12/48 未定 40、按钮顺序 `reset,solve,caret,ghost,play,conflict`、`ghost.disabled=true`、caret 11px 白、0 error）；三测 PASS；两张截图 ViewImage 实看（`slots-8652-solved-r277.png` / `slots-8652-pin-r277.png`），放大框形制与 frame-0550 一致。
+- 差距（非机制，不排期）：缩略图为程序化近似非原 PNG；暗按钮在原片从未被点、无悬停/快捷键，行为不可反推。
+
+## 三·275、第 275 轮（A 类仍空 → B 一组 `815236105079398400` 台地剖面：把「实际网格」量具接线 —— 墙面朝向剖面 + 页面开关）→ **✔ 已收口（done 226 → 227 / partial 22 → 21）**
+- 取组依据：TOP 18 路径列全 ✔（A 类无组可吃）、`--take 4` 0 条（285/285）→ 按规则只取 B 类 1 组；`next[0]` 的 1459 明确要独占整轮，60 分钟装不下，故取表外单条。
+- 先核后动：两张联系表全看 + 原尺寸 frame-0000 → 片内是**多级台地 + 近垂直阶差 + 台地/岸线白折线描边 + 圆塔/拱门/蓝白单位**，无洞窟、无悬垂、无斜顶；`terraces.html` 的 `<small>` 自己写着「不是实际网格坡度、洞内/悬垂面积」→ 残差 = 缺量具与接线。
+- 改码：`terrace-profile.js` 新增 `wallFacingProfile`；`terraces.html` 加 `#mesh` 开关（打开 `world.terrainCollide` 记录、渲染后出 `#meshStats` 一行），说明文字改成「实测 under/up 为 0 是构造结果，不是缺量具」。
+- **第 102 条规律**：判「某面积量不出来」先分「没量具」和「没对象」—— 高度柱地形里 under/up 恒 0，加再多算法也还是 0；先量朝向再决定要不要写。
+- 读数见上块。**逻辑顶面积 > 网格顶面积**（151.04 vs 138.62 / 144.90 vs 131.10）是口径差（柱顶含墙占的那圈与建筑占位），不是错账。
+- 收尾：本块 + CHANGELOG 一条 + progress latest/next + `queue --write`（0 条）+ `lock end`。未 commit。
+- 下一轮建议：① `1459169210752507904` 缝链 Steiner 插点（须独占整轮）；② 余 21 条 partial 里 20 条为卡点 B/C，可按「是没量具还是没对象」抽审（本轮新法）。
+
+## 三·273、第 273 轮（A 类仍空 → B 一组 `1579474420749725696` 岛线框**搭出顺序**：多起点同时生长补上 + 屋模改双坡屋顶）→ **✔ 已收口（done 225 → 226 / partial 23 → 22）**
+- 取组依据：TOP 18 路径列全 ✔（A 类无 2 组可吃）、`--take 4` 0 条 → 按规则只取 B 类 1 组；`next[0]` 的 1459 明确要求独占整轮 ≥110 分钟，超本轮 60 分钟硬收尾上限，故取 `next[1]`（r272 新定、标注「半轮可做」）。
+- 先核后动：`grep setDrawRange bn-island-field.html` 两处都是 `(0,count)` 顺序展开、`frontOrder` 全仓不存在 → 「行序」是真缺口（非过期账）；原尺寸 f0120 实看确认屋是**双坡屋顶+屋脊+烟囱**，本仓此前是四棱锥。
+- 改码：`src/terrain/bn-island-field.js` 新增 `frontSeeds`（陆地格最远点采样 8 起点）/ `frontOrder`（`key = min_s(d_s/Dmax + s·stagger)` 归一化 + 稳定排序，返回 order/keys/cellOf/seeds）/ `applyTriangleOrder`（重排 pos/col，内容零改动）；页面默认 front 档、`?order=row` 与下拉退回旧档、读数加起点数；屋模改 `ExtrudeGeometry` 双坡屋顶 + 烟囱。
+- 读数：串片 2→3→4→5→8→8→8→7→1→1（生长段单调增、末尾合并）；@9% 多起点 4 片 51×64 格 vs 行序 1 片 39×13 格；像素 @9% 3530px 480×234/探格 27 vs 2009px 214×53/探格 7，噪声 0，两档终态白线差 <2%。
+- 验收：新测 `tests/bn-island-front-growth.mjs` + `tests/bn-island-front-order-browser.cjs`；回归 `tests/bn-island-field-browser.cjs`；5 张截图 ViewImage 实看（多起点 5%/12%/100%、行序 12%、低机位着色）。
+- 仍差（不计机制缺口）：台地高差比片内浅、崖壁无水平分层纹理、色板本地近似（美术标定差）；原生成器/真屋模算法未公开（卡点·C，不可考）。
+- 下一轮建议：`1459169210752507904` 缝链 Steiner 插点 + 修边（须独占整轮）；余 22 条 partial 里 21 条为卡点 B/C，可按「读数能否复算」抽审。
+
+
+
+## 三·270、第 270 轮（A 类仍空 → B 一组 `1459169210752507904` 只做「针状度」残差：先核实再动手 —— r268 的「薄楔子」判据被推翻，真病根是**扭结薄四边**；焊接改按距离聚类）→ **仍 partial（账不动：done 225 / partial 23）**
+- 开工：`coverage-lock status` IDLE → `?:8769` 已 200 → `lock start`；收工 `queue --write` + `lock end`。未 commit。
+- 取组：`--take 4` 0 条（285/285）→ A 类（TOP 18 路径列全 ✔）空 → 按规则取 **B 类 1 组**，收 `next[1]` 挂的唯一一件：缝链 strip 化 / 针状度。
+- **先核后动（r102 教训）**：sheet-01 复看 + `frame-0200` 原尺寸 —— 片内补丁最外一圈**仍是方格**、三角带整条沿缝、带内是格级三角，**没有长针**；本仓页面截图（`patch-seam-band-on-r267.png`）里针成片 → 缺口成立，不是过期账。
+- **判据翻案（第 102 条规律）**：r267/r268 把针记成「一端 0、一端 1 格的薄楔子」。本轮加三个只读账（`seamCross` / `needleByTag` / `weldGroups`）后读数很清楚：针状三角 **461/1608 全部来自四边裂口**（tri 裂口只 21 片），典型样本里**端帽 1.556 格、缝长 0.994 格**、鞋带面积 0.071 格² 却拆出 0.13 格² 两片 → 那是「长 1 格、厚 0.07 格」的**扭结平行四边形**。薄四边形**不插点就没有任何三角剖分不含细三角**，所以「换对角线」「绕形心扇出」都是死路。
+- 本轮改码：`stitchPatchSeams` 的焊接从「全体两两最大间距 ≤ tol 才整组焊」改成**按距离聚类**（并查集 + 组直径校验，`weldCluster` 旋钮，默认 1；0 = r267 口径可复现）。读数：穿缝 **123 → 99**、缝带 **1608 → 1558**、weldEdges 203→246 / weldVerts 301→327、针状度 p50 3.36→3.28 / p90 **35.68 → 34.47**、翻面恒 0、非流形 0。
+- **否掉的路径（量完回滚）**：针状裂口**绕形心扇 4 片** → p90 35.68 → **50.72**、max 2747 → **38387**、带 1608 → 1730（薄四边形的形心正落在「腰」上）。代码已回滚，函数里留注释。
+- 仍缺：真解只能在**两侧边上插投影点（Steiner）把扭结四边拆成 3 条子带**，插点在对方格边上必生 **T 字接头**，须连**修边**（邻格按插入点重三角化）一起做 —— 1.5–2 整轮，本轮不切半件。带宽维持 r268 定案（默认口径 1.255 格，大补丁口径与「正方」互斥）。
+- 验收：`patch-seam-stitch.mjs` **PASS 43/0**（新增 ⑥ 段 3 条 + `weldCluster=0` 旧口径回归锁）、`grid-patch-square.mjs` 20/0、`grid-patch-rigid.mjs` 17/0、`patch-seam-band-browser.cjs` **PASS 8/0**（页面 bandCells 600 / p50 1.739 / aspect p90 24.28 / seamCross 15 / flips 0 / 0 error）。截图两张 ViewImage 实看：针仍成片。
+- 证据 `artifacts/coverage/1459169210752507904-review-r270.md`。
+
+## 三·268、第 268 轮（A 类仍空 → B 一组 `1459169210752507904` 只做「带宽」残差：两个补丁尺度口径分开量，默认口径已到 0.788 格且不翻面；大补丁口径与「补丁内精确正方」互斥 → 定案）→ **仍 partial（账不动：done 225 / partial 23）**
+
+- 取组：`coverage-lock` IDLE → :8769 已 200（serve.py 已跑 3h18m）→ lock start；`--take 4` **0 条**（285/285）→ A 类（TOP 18 路径列全 ✔）连续多轮为空 → 按规则取 **B 类 1 组**（TOP #10 的 1459，收 r267 挂的第 1 条残差）。
+- **先核后动**：r267 的 `bandWidth p50 2.598` 是**大补丁口径**（mergeRate .95）的数，前几轮把两个口径混着和片内「1 格」比。本轮把口径拆开量，结论分两条。
+- 本轮动作：`stitchPatchSeams` 加 `edge` 旋钮（边界顶点只挪 `1-edge`；边界判据 = 块内被 <4 格用到或被块外格共用，`occIn` vs `globalOcc`）。**默认 0，r267 行为一行不变**；浏览器默认档读数与 r267 逐项一致（bandCells 610 / flips 0 / bandWidth p50 1.73）。
+- 读数（radius22/rigid20）：默认口径 1.198 → **1.02（edge .2）→ 0.788（edge .5）**，缝带三角 1608→**1084（−33%）**，翻面 **0/0/0**；大补丁口径 2.598 → 2.204 → 1.451，但翻面 **0/5/54**。`edge=1` 时缝带整体消失（bandCells 0）而补丁翻面 14 → 折中到顶等于不要补丁。
+- **定案**：大补丁口径下「带宽 1 格」与「补丁内精确正方」互斥（位移是整块重排的累积，单点最多 4.53 世界单位 ≈ 8 格，按住边界就砸在第一圈格子上）。这条不再排期，旋钮留作对照档；要真到 1 格只能改生成期。
+- 仍缺：针状度 p90 **35.68 未动**（截图 `patch-seam-band-on-r267.png` 复看仍见细长针）→ 下一轮只剩「整条缝链 strip 化 + 长边细分 + 修边（T 字接头）」。
+- 测试：`patch-seam-stitch.mjs` **39/0**、`grid-patch-square.mjs` 20/0、`grid-patch-rigid.mjs` 17/0、`patch-seam-band-browser.cjs` 8/0。证据 `artifacts/coverage/1459169210752507904-review-r268.md`。
+
+## 三·267、第 267 轮（A 类仍空 → 表外一组 `1704246032626762189` 变密度斑块：跨地形 × 跨距离整组对照补上，「近景距离衰减档」证伪）→ **✔ 已收口（done 224 → 225 / partial 24 → 23）**
+
+- 取组：`coverage-lock` IDLE → :8769 已 200 → lock start；`--take 4` **0 条**（285/285）→ A 类（TOP 18 路径列全 ✔）连续多轮为空 → 按规则取 **B 类 1 组**（收 r260 给这条留的两条残差）。
+- **先核后动**：sheet-00 重看 + 原尺寸 `frame-0100`（远）/`frame-0200`（第 2 镜近）/`frame-0450`（第 4 镜）。第 2 镜的近景**斑块并没有消失**，草地上仍是同一套疏密不均的暗绿斑，只是边缘摊到更多像素。
+- 本轮把 r260 的 ②「近景距离衰减档」量成数：同一口径（640²、草地掩膜、25px 高斯带通、亮度振幅 SD）下远镜 frame-0100/0450 = **19.41 / 17.89**，近镜 frame-0180/0200/0260 = **20.55 / 20.70 / 22.15** → **近/远 1.07–1.25×，振幅不随距离衰减**；消失的是**边缘锐度**，不是振幅。该残差**证伪**，不新增档位。
+- ①「跨地形 × 跨距离整组对照」→ 新测 `tests/blotch-atlas-matrix-browser.cjs`：同一套参数（scale .09 / density .55 / strength 1 / bleed .14 / swirl 2.3 / segments .12）在 **quad 与 mixed × 全岛/中景/近景** 跑满 6 格。岛上上色占比 0.150–0.234、ΔL p90 3.9–5.0（>12 级仅 409–711 px）、25px 带通振幅 16.27/13.63（全岛）、屏幕梯度 p90 9.22→1.89（mixed）/ 8.16→1.45（quad，随距离单调变缓）、同状态噪声全 0；世界空间斑块间距 CPU 孪生 mixed **0.901** vs quad **0.985** 次/单位（比值 1.09，同一 world 尺度）。
+- 页面入口：`blotches.html` 补「取景 全岛/中景/近景」三档（`#view`，写 `view.distance = base·k` 并出「每像素多少世界单位」读数）；验收 base 26.006 / 中景 16.124（0.62）/ 近景 10.922（0.42）/ 回位差 **0**。
+- 差额（不计缺口）：总振幅 0.7–0.9× 片内（16.27 vs 17.89–19.41）；本仓 `scene=terrain` 是阶梯台地 + 砂色裸顶，片内是整块草岛（基色/生物群系属 `rock-island` / `town-visual` 的账）；噪声谱形无参数面板可反推，维持不可证。
+- 坑（第 101 条）：**「近距离细节消失」先量振幅再下结论** —— 25px 带通这种固定窗在放大后会同时读小（斑块胀到窗外）与读大（边缘摊开），单看一个窗的 SD 会把「变糊」误判成「变淡」；要判「有没有距离衰减」用**上色量 ΔL（尺度无关）**或**多口径**，别只信一个带宽。
+
+## 三·265、第 265 轮（A 类仍空 → B 一组 `823848950553780226` 尘团形制：发射改按行走距离、尺寸 4.3×、实测落进片内画幅宽区间）→ **✔ 已收口（done 223 → 224 / partial 25 → 24）**
+
+- 取组：`coverage-lock` IDLE → :8769 已 200（`python3 tools/serve.py 8769` 已跑 31 分钟）→ lock start；`--take 4` 0 条（285/285）→ A 类（TOP 18 路径列全 ✔）连续多轮为空 → 按规则取 **B 类 1 组**（表外单条，收 r264 留的形制残差）。
+- 先核后动：sheet-00/01/02 重看 + `frame-0100` 原尺寸 + 两处 4× 裁切 —— 片内 puff 大团 15–27px（3.7–6.6% 画幅宽）、脚边小团 5–8px（1.2–2.0%），相邻叠住成带。
+- 病根（本轮定案）：**不是「密度不够」而是「尺寸差了 4.3 倍 + 落点按概率而非按距离」**。r264 note 写的「4–8px 稀疏点」是按近距机位量的，按画幅宽归一后旧档是 0.81%，片内是 3.7–6.6% —— 量口径错了才一直以为改密度就行。
+- 读数：dense p50 **4.56%** / p90 **5.77%**（落进片内区间）、p10 2.59%；最近邻/直径 p50 0.083（叠住但不同心）；AO 分档 0.266–0.82 仍单调。
+- 坑（第 100 条）：**「粒子的像素大小」不谈机位就没有意义** —— 必须按画幅宽（或单位身高）归一，否则近景 4–8px / 远景 12–16px 会被当成两个结论。
+
+## 三·263、第 263 轮（A 类仍空 → 表外一组 `1215642481162887168` 水上小镇：补「逐块生长」时序 + 倒影强度四档定量对照）→ **✔ 已收口（done 222 → 223 / partial 26 → 25）**
+
+- 取组：`coverage-lock` IDLE → 8769 起（起前 `curl` 000，`python3 tools/serve.py 8769` 后台拉起，1s 后 200）→ lock start；TOP 18 路径列全 ✔、`--take 4` 0 条 → 按规则只取 **B 类 1 组**（表外单条）。
+- 先核后动：原尺寸重看 `frame-0150`/`frame-0320` + sheet-00 重看 —— 片内块是**整块带屋顶带色**出现，从中心塔楼往两侧接；水面下只有很淡的暗影，不是清晰镜子。
+- 改码：`src/world/townDemo.js` 三处写入点改走 `write/solid/ink` 记录器（不传 `record` 行为零变化）；新增 `src/world/town-growth.js`；`src/world/app.js` 末尾 `?grow=` 入口；`src/world/view.js` 支持 `?refl=<0..1>`。
+- 坑：① swiftshader 下同轮开第二个 page 必超时（r253 已记）→「终态 == 一次性生成」改**同页** `import generateTown` 后 snapshot/restore 对照；② 采样不能太密：`?grow=8` 时首个 read 已到 305/422 步，判据改成「相对终态比例」而不是绝对值。
+- 收尾：本文件表外 + 三·263、`CHANGELOG.md` 顶部、progress `latest`/`next`、`coverage-queue --write`、`lock end` 全做；未 commit。
+
+## 三·261、第 261 轮（A 类仍空 → B 一组 `926903893866541057` 风场：补「原作口径档」均匀场 + 雪穿建筑不遮挡）→ **✔ 已收口（done 221 → 222 / partial 27 → 26）**
+
+- 取组：`coverage-lock` IDLE、8769 起（起前 `curl` 000）、`pmset sleep 0`；TOP 18 路径列全 ✔（A 类连续多轮为空）→ 按规则只取 **B 类 1 组**，收 r260 留在 `next[5]` 的方向决策。
+- **先核后动**：r260 已判「片内均匀场、雪穿建筑不遮挡、红折线非风轨迹」，本轮原尺寸回看 `frame-0100`/`frame-0300` 复核一致 → 片内**只有一条机制**。
+- 改码：`atmosphere.js` 新增 `uniformWind`/`setUniformWind()`/`windStats()`（避障层跳过、雪不查占用、`snowAlpha` 恒 0.6、雪层不做深度剔除）；`view.js` `setDebug('winduniform')`；`app.js` `?snow=1`（此前无此入口）+ `?winduniform=1`；头部注释把旧记「三维箭头阵 + 沿崖绕流」按 r260 结论改正。
+- 读数：见上表外收口段。如实：同机位单帧静画两档差别很小，差异靠 `windStats()`（方向离散 0 vs 87.967°、实心内雪粒 0 vs 72）区分，不靠静画；片内雪迹长度/间距/密度未给参数、原文「可用于 shader」片内不可验，记为差额不计缺口。
+- 验收：`tests/wind-uniform-snow-browser.cjs` PASS + `wind-trajectory.mjs` / `wind-flow.mjs` / `wind-snow-browser.cjs`（EXIT=0，默认档 `seededInSolid 0` 未回归）。
+- 证据：`artifacts/coverage/926903893866541057-review-r261.md`。
+
+## 三·259、第 259 轮（A 类仍空 → B 一组 `1459169210752507904` 补丁缝：把「带宽」量到格、非流形归零、补丁计数修口径；**病根翻案：带宽不是参数问题，是剪切正交化的固有位移**）→ **仍 partial（账不动：done 221 / partial 27）**
+
+- 取组：TOP 18 路径列全 ✔、`--take 4` 0 条、其余 26 条 partial 的残余全是卡点 B（美术）/C（算法未公开）→ 唯一可执行的 B 只有本条的 `next[0]`。
+- **先核后动**：原尺寸重看 `frame-0200` 判据帧 —— 片内是「6 块大补丁（最大约 10×12 格，内部严格正方）+ **宽 1 格**的三角带，交汇处 2–3 格」，没有长针区。
+- 改码（`src/core/grid.js#stitchPatchSeams`）：① 新增按格计的 **缝带宽度读数**（每条裂口两侧对应点间距 ÷ `cellSize`，出 p50/p90/max）+ 针状度（最长边÷该边上的高）；② **非流形守卫**：补三角前查边已用面数，满 2 就丢并记 `bandDrop`；③ 生成期块号写进 `cell.patchBlock`、`patchLayout` 优先用它 + 新 `majorPatchCount`。
+- 读数：`bandWidth p50 2.47 / p90 5.55 / max 7.94 格（cellSize 0.5699）`、`针状度 p50 5.28 / p90 36.97 / max 745`、非流形 **7 → 0**（丢 13 片）、`成块 6 / 全部 12`、flips 仍 0、四边 1331 一格未动。页面 `?square=1&rigid=20`：`p50 1.612 / p90 3.449 / max 5.009`、`bandDrop 24`、格 688+712=1400、0 error。
+- **翻案（第 99 条规律）**：r258 把带宽当「补丁位移」记（`maxMove 4.53`），暗示调小位移即可。实测病根是**剪切本身的固有位移**——10×12 格补丁从 60° 菱形换到正交基，边上顶点必挪 ≈0.26×跨度×格距 ≈4.5 单位，任何整体平移/旋转都改不掉（`align=1` 只到 3.10，代价偏轴 14.11°）。片内 1 格带的成立前提是**两侧补丁共用同一条缝折线**（各自方格被这条线切掉最后一圈，切剩的碎块就是那条带）。→ 正解是「按缝折线裁剪 + 碎块三角化」，别再调收缩系数/锚点（这是第 4 次同型试错了）。
+- 代价如实：被丢的 13/24 片三角是亚像素退化片 —— 页面截图丢前丢后 **md5 逐字节相同**，流形修好没付可见代价。
+- 验收：`patch-seam-stitch.mjs` **PASS 29/0**（新增 ②b 段 4 条断言、超用边从「<0.5%」收紧成 **0 条**）、`grid-patch-square.mjs` **PASS 20/0**、`grid-patch-rigid.mjs` **PASS 17/0**、`patch-seam-band-browser.cjs` **PASS 8/0**；两张截图 ViewImage 实看。
+- 证据：`artifacts/coverage/1459169210752507904-review-r259.md`。
 
 ## 三·255、第 255 轮（A 类仍空 → B 一组 `823848950553780226` 收 `next[2]`：命令路径换层判据从折线段改成逐点 navFloor 序列；另把 `next[0]` 的第 9 条路径实测否掉）→ **仍 partial（账不动：done 221 / partial 27）**
 
@@ -2940,6 +4008,19 @@ GI 组转「2 done + 1 C」（`1580835075629133825` 维持 C）。
 > 规律（第 109 轮补一条）：**「接了线」和「证明了」必须分开记账** —— 本轮植被的着色器注入、uniform 共享、cacheKey 全对，
 > 但像素差分 0，就是没接上。判 B 判 A 之外还要判第三条：**能不能观测**；观测不到就先别写进 note 的「已做」，否则下一轮会被自己骗。
 
+> 表外收口（球面树冠总数口径 · `next[5]` 归因 · 单条自成一组）：`1768627849529893109`（229 帧·"...put this on a sphere"）
+> **✔ 已收口（第 391 轮）** —— r389 立的「`sphere-runtime.html` 的 `crowns` 实例数 36 → 10 待查」**结案为口径错**：
+> `CROWNS` 有 **3 个变体**各一个 `InstancedMesh`（`vegetation.js:479`），而 `tests/sphere-props-browser.cjs` 只扫 `crowns[0].m`
+> ⇒ 台账里「36 → 10」是两轮的**变体 0 实例数**，被当成「树的总数」并列比较。
+> 页面真跑读数：三变体 **[10,10,9] / 和 29 == `stats.trees` 29 == `crownPlacements` 29 == `trunks` 29**（四路自洽，`max.crowns 400` 远未顶）。
+> 真实下降是**供给侧**：平地草格 **65 / 2023**（坡面 360、干燥 71），树/草格 0.446；`capKind` 那 12 行 `git diff` **一字未改**（树林过滤未腐化），
+> 世界形态随 r350–r352 软坡/台地改动变成「坡多台少」（同页 `tufts 3712→6059`、`shrubs 556→776`）⇒ 树 ~104（推断）→ 29。
+> 本轮**只改判据**：`crowns` 三变体全扫 + 新增 4 条**口径锁**（`ΣperVariant == n == stats.trees == trunks.count`、`meshCounts[i] >= perVariant[i]`），
+> 今后「拿某一变体当总数」的比法会被门禁直接挡红。`sphere-props-browser` PASS（flat 22418px / noise 0 / restored 0）、
+> `sphere-props.mjs` 5 组 ALL PASS、`sphere-sea-wrap-browser` PASS（shell 8385 v / 岸带 3.30e-7）。证据 `artifacts/coverage/1768627849529893109-review-r391.md`。
+> 如实边界：没有 r286 的世界快照，「~104 → 29」只能给方向、不能逐格对账 —— 要逐格得先钉固定 seed 夹具（已进 `next`）。
+
+
 ## 三、第 108 轮已收口（历史 · 当时的第 109 轮建议已被本轮取代）
 
 **第 119 轮补收两条（都是「机制在、只缺运行验收」）**：`1092709665199345664`（[046] k-pow 爆炸编排）与
@@ -3105,6 +4186,18 @@ grep 后发现 `explodeAt` / `jointSubtileCatalog` / `joint3d.html` 全在，且
 
 > 规律：**A 类的共性是「模块已存在、只是没人从页面上跑过」**。这类每组成本最低、对 done 的增量最直接，应该先扫干净再碰 B。
 
+### 第 315 轮 · 表内无可收组（A 0 行 / B 只剩 1459 待拍板）→ 收 `next[0]` 的 blotch 主材质 coverage 不稳（定案为夹具缺陷）
+
+- **取组依据**：`lock status` **IDLE** → `?:8769` **200**（serve.py `01:57`，未满 6h）→ `sleep 0` → `lock start r315-2026-11-28T19:05`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`。
+- **本轮重做一次逐行核对（不凭记忆）**：TOP 18 路径列 `grep -c '| **A** |'` 的 3 处命中全是叙述文字（0 行）；附录 108 组按「行内 18 位 ID → `data.js` status」逐行重算 → 未标 ✔ 的 **7 行**（`[009] [018] [020] [032] [034] [036] [037]`）片全部 done/ref、0 partial；全仓 partial 仅 `1459169210752507904`（等人拍板）。→ **A 类吃干净、B 类无组**，按「一次只取 1 组」取 `next[0]`。
+- **结论**：`tests/blotch-browser.cjs` 的 `surface isolation failed 0,0,0` **不是产品缺陷**——强制重建程序的捕获显示 `hasBlotch/hasColorFrag/uBlotch` 全 true，真实世界网格冻时间轴 A/B 差分 8681px；真因是夹具少给 `aEdge/aBand/aMountainTone`（缺省 0）导致三块平面**只第一块进帧**（分区面积 **16384/0/0**，补齐后 **16384/16384/16384**）。r314 的「1 有 3 无」与 r311 的 `0/11727/35181` 三态同源。
+- **改法**：只改测试属性表，`src/` 零改动；`tests/blotch-browser.cjs` **PASS**，mixed/quad 均 `[0,11727,0]` 且**复跑同值**；回归 `blotch-tone.mjs` 20/20、`blotch-atlas.mjs` PASS、`blotch-tone-gpu-browser.cjs` 10/10。证据 `artifacts/coverage/blotch-main-material-r315.md`。
+- **账**：285/285 不变，done 247 / partial 1 / ref 15 / na 22（本轮不改任何片）。
+- **规律（第 155 条）**：「同一段代码时好时坏」先分**实现不稳**与**夹具不稳**：夹具要补齐 `src/` 实际读的全部 `attribute`（缺省 0 会静默裁片元），别急着换 cacheKey/defines 猜着色器。
+- **规律（第 158 条）**：**判据里写死的槽位数/尺寸常数是定时炸弹** —— 凡是「模块实况能反推」的数（图集槽表 = 烘焙次数×8、槽尺寸 = CELL+16）必须从模块反推，并配一条「跨场景尺寸表逐字相同」；否则加一张烘焙（r214 近云）就红，而红因常被误读成产品回退。
+- **规律（第 159 条）**：**「某物存在」的判据要跟着当前渲染路径走**。同一件事换过实现（r182 镜像双网格 → RTT 平面反射）后，旧 `visible===true` 必红；正确写法是点名新路径的实账（`enabled` + `rt` 尺寸 + 镜像矩阵/共享几何），不是删断言图绿。
+- **规律（第 160 条）**：**名义值 ≠ 实测量**。带「场 march + 次序约束」的几何参数（岸裙 halo）实测恒被压到名义的 0.88–0.92、且 ≥2.5 档起次线性；判据要写成「相对名义的比例区间 + 四档单调 + cap 恰好生效（`max===haloTarget`）」三条，钉死名义值 ±0.05 是假精确。
+
 ## 四、附录：108 组全表
 
 | 组 | 主题 | 类型 | 路径 | partial | 涉及片 | 标题 |
@@ -3119,7 +4212,7 @@ grep 后发现 `explodeAt` / `jointSubtileCatalog` / `joint3d.html` 全在，且
 | [007] | 网格/拓扑/生成 | 缺口 | ✔ 已收口（第 115 轮） | 0 | 2 | 缺口（第 83 轮结论·流场）：LOD 第 9 次测不出 → 永久维持「不适用」（两条片子都是固定等轴 + 整岛入画 + 无图例，r75 已在 badnorth 实景页给出透视解释 |
 | [008] | 体素/光照/材质 | 缺口 | ✔ 已收口（第 111 轮） | 0 | 1 | 已收口（第 111 轮 · 节点图 1724449858369568780 → done）：serialize/fromJSON/NODE_REGISTRY + 只读连线图早在第 61 轮落地；本轮核出「仍缺可拖拽的真节点编辑」是过期 note —— `node-editor.html` + `src/core/node-graph-editor.js` 早已实现拖动/拖线/点线删除/参数/撤销重做/导出含布局，缺的是真鼠标验收 → 新测 `tests/node-editor-drag-browser.cjs` 补齐。该组已无剩余 partial。 |
 | [009] | 烟火/战斗表现 | 续项 | C | 1 | 1 | 已收口（第 102 轮 · 伤害飘字 903647529203634176）：r60 记成「机制未做」的两项其实 56 批 C02 已实现，本轮补验收 `tests/damage- |
-| [010] | 网格/拓扑/生成 | 续项 | A | 3 | 6 | 第 50 轮迁入的 9 个模块大多只有 node 验收：页面入口（grids.html 平移窗口、wfc.html 诊断面板、navmesh-flow.html 漏斗路径、ui.h |
+| [010] | 网格/拓扑/生成 | 续项 | ✔ 已收口（第 135 轮） | 3 | 6 | 第 50 轮迁入的 9 个模块大多只有 node 验收：页面入口（grids.html 平移窗口、wfc.html 诊断面板、navmesh-flow.html 漏斗路径、ui.h |
 | [011] | 网格/拓扑/生成 | 缺口 | B | 1 | 1 | 缺口（第 48 轮实测·导航面流场）：共边带混合已把跨面差压到 0°，但流向仍是「面内线性」，面上到崖边那一格方向仍偏直（沿 z=2.2 直线 0.02 步长最大跳 4.77°）； |
 | [012] | 网格/拓扑/生成 | 缺口 | B | 0 | 1 | 缺口（第 47 轮新发现·多格 tile）：未接共享 World；构件是体块，缺原片带窗洞/栏杆的美术模块；无限高只到 24 层上限（793545297376972801） |
 | [013] | 网格/拓扑/生成 | 续项 | B | 1 | 2 | navmesh-flow 接进 battle.js（替换格心流场 + 通口前视），导航面从共享 World 分层导航自动生成；multitile WFC 接进共享 World（多格 |
@@ -3144,7 +4237,7 @@ grep 后发现 `explodeAt` / `jointSubtileCatalog` / `joint3d.html` 全在，且
 | [032] | 网格/拓扑/生成 | 缺口 | B | 0 | 1 | 缺口：AO 烘焙网格视图是实心体素壳、不是原片那摞半透明层叠薄板；且本仓建筑不走体素，壳里只有地形台地、没有建筑体积（1298689301488775169 第 329–359 帧 |
 | [033] | 网格/拓扑/生成 | 续项 | ✔ 已收口（第 127 轮） | 1 | 1 | 已收口（第 127 轮 · `1313837640366596096` → done，4 张联系表全看 + 3 张 3× 裁切）：核实与收口动作见 [029] 行 |
 | [034] | 烟火/战斗表现 | 缺口 | B | 1 | 1 | 缺口：血迹只有一套空间，原作躯干走皮肤空间、盔与手臂走精灵空间（片 999185422403055616 的 0096 用棋盘格画出这条界线）；斑块是整面块状，与 PALETTE_ |
-| [035] | 植被/灌木/天气 | 缺口 | B | 0 | 1 | 缺口：流场调试线配色偏淡（亮草地上几乎看不清），缺逐格白色方向箭头与网格底线；三角网格流场还没在页面上做过截图验收（972829402873716737） |
+| [035] | 植被/灌木/天气 | 续项 | ✔ 已收口（第 297 轮） | 0 | 1 | 已收口（第 297 轮 · `972829402873716737` → done）：①「线配色偏淡」真病根是**顶点色色彩空间**（sRGB 数值被 three 当线性色 → 粉彩抬成近白），改 `kLin()` 转线性后 chroma p95=95；②「网格底线」核实为片内**不存在**的白格网层（9728 全 537 帧零出现、9018 只在两段 15 帧短暂出现）→ 拆成 `view.flowGridOn`（默认关，`?flowgrid=1`）；③「逐格白色方向箭头」r296 已证伪（白标记=窄道白点链 + 植被小花）。证据 `artifacts/coverage/972829402873716737-review-r297.md`，新测 `tests/flow-grid-default-browser.cjs` |
 | [036] | 网格/拓扑/生成 | 缺口 | B | 0 | 1 | 缺口：可走图缺格角红点与背景六边形网格线框；削台档数（2 档）是自定的，片子里看不出原作者削几档，也没有「削之前」的对照（917405214638006273） |
 | [037] | 烟火/战斗表现 | 缺口 | B | 1 | 1 | 缺口：片中的血流飞溅是贴图/精灵，我们的血滴 Points 只做可见化不参与命中；崖壁流挂宽度/长度仍是随机（912691357440978945） |
 | [038] | 植被/灌木/天气 | 续项 | B | 0 | 4 | 第 30 轮缺口：色斑缺原作 atlas / 受控跨崖采样，配色不随生态变化；树冠瓣径比偏均匀、缺顶部亮边；草簇是概率撒点，缺沿台地边缘的连续边带与 7–9 瓣；逆光的阴影遮罩仍是 |
@@ -3154,9 +4247,9 @@ grep 后发现 `explodeAt` / `jointSubtileCatalog` / `joint3d.html` 全在，且
 | [042] | 植被/灌木/天气 | 续项 | ✔ 已收口（第 108 轮） | 0 | 4 | 已收口（第 108 轮 · 4/4 片全 done）：第 18 轮记的四条缺口（顶点竖棒/共享边线网/自动计时/换岛、连续换岛循环页、贴花累加、总贴图热替换）**全是 r56 已实现只缺验收**；本轮补 `tests/island-stages-talk-browser.cjs`（六层 4 轮换岛 + 自动推进）与 `tests/island-build-reel-browser.cjs`（4 轮 4 岛循环 showreel）。 |
 | [043] | 其他 | 续项 | B | 1 | 4 | 第 17 轮缺口：view.js 仍是透视相机，未接混合投影（要同步 pick() 的 raycast、水面倒影、轮廓层相机矩阵与 k 开关），逐像素匹配未做 |
 | [044] | 网格/拓扑/生成 | 续项 | ✔ 已收口（第 117 轮 · 2/2） | 0 | 4 | 第 117 轮两条一并 done：1275089608758484992（教堂高拱龛，补后墙形制 + `backWall`/`steps` 量具 + tests/church-niche-browser.cjs，蓝后墙像素 34505→关档 0）；1302686201401442309（无限网格松弛，`relaxPolygons` 加 areaPull=0.85 面积拉回，收缩格 27→0、最小 0.450→0.640、最大拉伸 1.83→1.52、翻折 0、接缝 4e-15，新测 tests/infinite-area-pull.mjs）|
-| [045] | 其他 | 续项 | A | 1 | 4 | 第 15 轮缺口：悬空体块缺斜撑/偏移支撑/腿分段（architecture.html 未出运行验收） |
+| [045] | 其他 | 续项 | ✔ 已收口（第 103 轮） | 1 | 4 | 第 15 轮缺口：悬空体块缺斜撑/偏移支撑/腿分段（architecture.html 未出运行验收） |
 | [046] | 烟火/战斗表现 | 续项 | B | 2 | 4 | 第 13 轮缺口：爆炸缺 explodeAt(point) 一次性编排（环+火球+烟+焦痕+火星时序）与焦痕贴片；缺 3D 等值面模块（marching cubes）与生长动画、m |
-| [047] | 体素/光照/材质 | 续项 | A | 1 | 4 | 第 14 轮缺口（由 CHANGELOG 重建）：做到哪：新增 `src/render/opening-punch.js`（`planFacade` 校验洞口并给解析面积；`cre |
+| [047] | 体素/光照/材质 | 续项 | ✔ 已收口（第 132 轮） | 1 | 4 | 第 14 轮缺口（由 CHANGELOG 重建）：做到哪：新增 `src/render/opening-punch.js`（`planFacade` 校验洞口并给解析面积；`cre |
 | [048] | 植被/灌木/天气 | 续项 | ✔ 已收口（第 138 轮 · 4/4 片全 done） | 0 | 4 | 第 113 轮：`1181464374839521280` → done —— 跨格整墙/真洞口核实为 r55 已实现（`facadeRuns` 163 条全多跨、跨边界违例 51→0；`archCutout` + `wallStrip` 真不画拱形墙条并补洞壁/拱腹/内立面），补 `archCuts` 面积账（误差 1.98e-5）+ 新测 `tests/facade-arch-cutout-browser.cjs` + `building-components.html` 补两个开关；第 138 轮 `1769` → done（球面 DFS/BFS 河网核实为过期账，缺的是运行验收 + 河面画在河床被沟壁挡成干沟，改画岸高；新测 tests/planet-rivers-c09-browser.cjs）。组内 4/4 片全 done |
 | [049] | 网格/拓扑/生成 | 续项 | B | 1 | 2 | 拓扑续项：游戏手柄/连刷适配、完整高度段/飞岛支撑；1747帧不重计 |
 | [050] | 网格/拓扑/生成 | 续项 | B | 2 | 2 | 子格续项：四子格联合模块约束、3Dtile/共享World生成适配；本批561帧不重复计数 |
@@ -3221,3 +4314,49 @@ grep 后发现 `explodeAt` / `jointSubtileCatalog` / `joint3d.html` 全在，且
 ---
 
 维护约定：每轮收口后只改两处 —— 本表对应行的**路径**（A/B→✔ 已收口）与 `coverage-progress.json` 的 `next`。不要把本表当唯一事实源，真正的事实源仍是 `learn/data.js` 的 status 与 `artifacts/coverage/<id>-review*.md`。
+
+## 三·309、第 309 轮（队列 0 条、`next` 非 done 只剩 `1459` 等拍板 / 8769 排期 / 口径 → 只做 1 条真活 + 1 项全量巡检，不凑 4）→ **账不动（done 247 / partial 1），瀑布形制 3 条差距收 2 条，另抓到 1 条「假已画」**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py `03:57`，未满 6h）→ `sleep 0` → `lock start r309-2026-11-28T15:55`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`。
+- **`1007587812462530561`（682f 瀑布）**：8× 裁切（frame-0470）重读形制 —— **窄舌**（约 3 成边宽）/ **贴崖唇的半圆圆头**（≈1/6 帘高）/ 圆头下面那条**暗竖缝是拱形凹口内壁** / 帘面**无竖向粗条纹**（平滑渐变）/ 脚口白是**顺墙根的带子**。改 `src/water/waterfall.js`（`CURTAIN_W 0.44` + `aX` + `halfW(t)` 圆头遮罩 + 去按列量化 + 沫带改带子）；`tests/waterfall-curtain.mjs` 5 checks PASS、`waterfall-curtain-browser.cjs` 10 checks PASS（帘/崖边投影宽 **0.436**）、`badnorth-falls-browser.cjs` 10 checks ALL PASS。
+- **真 bug（r306–r308 三轮都记「底部一圈白沫」）**：旧沫片绕序法线 **-Y** + 默认 `FrontSide` → 俯视时**整块被剔除**；探针读数 `FrontSide 0 / DoubleSide 720 / BackSide 720`。→ 新口径 **第 146 条**：透明贴片先算绕序法线再定 `side`，「有白像素」不能反推是它画的。**第 147 条**：`floor(vUv.x*N)` + `fract(vUv.y*k)` 这类列 × 行量化在斜视/放大下会贴成**棋盘格**（本轮 44 列中间版即栽）。
+- **巡检**：`.mjs` **432/432 全绿**（`artifacts/coverage/_sweep-mjs.json`）；`-browser.cjs` **393 支未跑完** —— 4 并发下 swiftshader 互相饿死（4 支卡 300s 超时属**并发假红**：`ao-stages` 139s / `ao-modes` 183s / `ao-stages-five-baked` 236s），80 分钟只推进字母序前 ~20 支。→ 进 `next`：分批 / 串行（1–2 并发）+ 单支超时 ≥240s。
+- 仍缺：① **凹口几何**（拱形开口 + 内壁暗缝，本仓墙面是平的，放开体素零改动要拍板）；② 跨级「一泻到底的长帘」vs 本仓逐级短帘；③ 沫带外沿碎度只 3 个八度。
+
+## 三·310、第 310 轮（A 类 0 行、B 类已吃完、唯一 partial `1459` 等拍板 → 不收口任何组，改做浏览器档漂移门禁，28 支串行 25 PASS / 3 FAIL）→ **账不动（done 247 / partial 1）**
+
+- 取组依据：`lock status` **IDLE** → `?:8769` **200**（serve.py `04:12`，未满 6h）→ `sleep 0` → `lock start r310-2026-11-28T16:05`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `grep -c '| **A** |'` = **0**。**另做了一次逐行交叉核对**（附录 108 组表每行的 18–19 位 ID → `data.js` status）：未收口行 10 条，其中 8 条 B 行的片已全 done/ref、0 条 partial，`[004]`/`[009]` 是 C 定案 → **没有任何一组还有可收的片**。
+- 结论：**A 类空、B 类吃完**。唯一 partial `1459`（补丁缝「1 格带 vs 0° 正方」）按 `next[4]` 明令「拍板前不排轮次」。**本轮不硬凑组**——凑出来只能是重复记账或给已完成的模块加戏。
+- **改做漂移门禁**（r309 `next[18]` 的遗留）：按证据 mtime 升序取第 20–45 老的 26 条 done，抽其证据里引用的 28 支 `-browser.cjs` **串行**跑完 → **25 PASS / 3 FAIL**。
+- **口径第 148 条（并发假红定量）**：并发 2 时 `ao-modes` + `adjacency` **双双 300s 超时**；串行后 `adjacency` **66.4s PASS**。浏览器档 ≥2 并发即互相饿死（swiftshader 两个 WebGL 上下文），含随机种群/时钟采样的档（`birds-better`）负载下也会假红、空载单跑 PASS。→ **判红之前必须空载单跑一次**。
+- **口径第 149 条（判据与实现语义分歧 ≠ 片内缺口）**：`blotch-browser` 的「换档图案不变」与 `blotch-pattern.js:18` 的「每档换噪声相位」是两个相反的语义承诺；`blotch-soft` 的 legacy 三档对照则已退化成 18 级、守不住任何东西。两条**都没改**——改断言等于替未定性的行为背书，改实现等于动色斑视觉语言；处置路进 `next` 前两条（各约半轮）。
+- 仍缺：① 393 支浏览器档只覆盖 28 支（7%），下一窗口从第 46 老起；② blotch 两条处置未拍（判据改结构断言 / 实现补相位补偿 / legacy 独立量化分支）；③ `1459` 等人拍板。
+- 证据：`artifacts/coverage/gate-drift-sweep-r310.md`（含第七节 blotch 定性）、`artifacts/coverage/_sweep-browsercjs-r310.json`（28 支逐支读数）。未 commit。
+
+## 三·312、第 312 轮（A 类 0 行、B 类吃完、`1459` 待拍板 → 不凑组，收 r311 自己在 `next` 里标「A 型」的三支红）→ **账不动（done 247 / partial 1），三支全绿 + 抓出 1 条真缺陷（近战抢瞄准）**
+
+- **取组依据**：`lock status` **IDLE** → `?:8769` **200**（serve.py 25 分钟，未满 6h）→ `lock start r312-2026-11-28T17:31`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `| **A** |` = **0 行**、附录 108 组里已无可收的 partial（r310 逐行交叉核对过）→ 本轮不动表内任何行（没有可翻 ✔ 的组），只收 `next[2]`。
+- **组 1（A 型·战斗）：`tests/spear-browser.cjs` + `tests/spear-sweep-browser.cjs` —— `wrong spear targets 4,4,5,4` → 绿**
+  - 核实：夹具「上层敌人」= `{...u, y:u.y+L*2}`，`navFloor` 仍是本层 → `battle.js:1003` 每帧按 `navFloor` 做 ground-ease，探针逐帧读数 Δy **1.000 → 0.430 → 0.082**（3 帧），`canMelee` 的 `0.6L=0.300` 一过就命中 → **红在夹具不在实现**。
+  - 改法：`above` 的 **y 与 navFloor 一起抬（df=2）**；新增**反向对照**（同一敌人放回本层必须被打中，实测 5→4），否则该断言对「矛根本没刺到人」同样成立。
+  - 修完暴露第二处红：探针 `foe=above, fd=0.260, canMelee=false` —— 最近敌人只按 xz 距离（`battle.js:1028`），选中打不到的楼上单位后 `1033` 的闸门整段跳过 → 矛兵僵住走位、最后转身打侧翼（thrust 方向 `(0.55,0.83)`，前排 0.27 处 0 掉血）。第二次攻击夹具先隔离成本层两人，**缺陷本身另立 `next` B 型一条**（改瞄准优先级 + 混合战回归）。
+- **组 2（A 型·特效）：`tests/fire-browser.cjs` —— `maxDelta 2135` → 绿**
+  - 核实：`aRoll` 是**逐卡** UV 卷（`effects.js:142`，`((i*0.754877666)%1−.5)*2.2`），两颗粒子即使位置/年龄/尺寸相同，轮廓也不同（roll −1.1000 vs +0.5607）→ Max 下逐像素相同是不可能事件。
+  - 改法：先 `aRoll[1]=aRoll[0]` 再比逐像素（**maxDelta=0**，原句意图保住）；再还原 roll 用**亮度增长**验语义：Max 643911→646046（**+0.33%**，仅轮廓并集）、Add →904080（**+40.4%**，255 饱和压低，不写 2×）。阈值 `1.02` / `1.2`。
+- **验证**：三支浏览器档 PASS（`spear` frontHealth 3 / otherFloorHealth 5 / sameFloorHit true；`spear-sweep` frontHealth 2 / fastCrossingHit true；`fire` maxDelta 0 / addDelta 259844 / growthMax 1.0033 / growthAdd 1.4040 / disposed 6 / detached true）；逻辑回归 `spear-thrust.mjs`（120 条弹道）、`spear-brace.mjs`（6 项）、`fire-cards.mjs` 全 PASS；截图实看 `spear-quad.png`、`fire-quad.png`。`coverage-audit.mjs` → 285 条 / 285 mp4 / `{"done":247,"ref":15,"na":22,"partial":1}` / 四条口径 + 证据结构全通过。
+- **两条新口径**：第 150 条（**「抬高」类夹具必须同时抬语义字段**：只抬 `y` 而不同步 `navFloor`，任何逐帧 ground-ease 都会 3 帧内抹平，测的变成「夹具漂回来了」）；第 151 条（**「逐像素相同」的前提要连逐实例随机属性一起对齐**：逐卡 roll/seed 是合法视觉语言，不是漂移；判语义要换成亮度/面积增长量，不要拿逐像素当唯一判据）。
+- **仍缺**：① 近战抢瞄准（B 型，真缺陷，见 `next`）；② `next[0]` blotch 两支量具重建；③ 浏览器档门禁 54/393（14%），下一窗从第 72 老起；④ `1459` 等拍板。
+- 证据：`artifacts/coverage/gate-drift-r312.md`。未 commit。
+
+## 三·352、第 352 轮（A 类 0 行 / 队列 0 条 → 腐化续批 4 条：3 条未漂维持 done、1 条查出真漂移降回 partial）→ **账动：done 247→246 / partial 1→2**
+
+- **取组依据**：`lock status` **IDLE** → `?:8769` **200**（serve.py etime 12m，未满 6h）→ `sleep 0` → `lock start 2026-11-29T20:58`；`--take 4` **0 条**（285/285）、`{done 247, ref 15, na 22, partial 1}`；TOP 18 路径列 `| **A** |` = **0 行**、唯一 partial `1459169210752507904` 仍等拍板 ⇒ A 空，取 B 类 1 组 = `next[64]`（r351 按「模块最近改动时间」重排后的榜首四条）。收工 `queue --write`（0 条）+ audit「账实相符」+ `lock end`（IDLE）。未 commit。
+- **组 1（腐化续批 · 4 条）**：`1237293295887319040`(260f 色槽) / `1200520827898343425`(200f 单槽热改) / `1197909675443916803`(456f 屋顶暖橙) / `1447488323845509121`(656f 软坡崖)。
+  - 17 张联系表**全部 ViewImage 实看**（3 + 2 + 5 + 7），未复用历史观感。
+  - **r350 串色专项**（三条 palette 片共用）：`BUILD.roofSplice='#fbe96b'` 只出现在 `terrainmesh.js:382` 的 `if (fpSpl)` 分支，主路径 256 行仍 `BUILD.roof='#e07a52'`；456 帧里无一颗柠檬黄屋顶 ⇒ **两条片子的屋顶色没串**。
+  - `1197909675443916803` / `1237293295887319040` / `1200520827898343425`：机制未漂，**维持 done**（重记证据与读数）。
+  - `1447488323845509121`：**降 partial**（见上「⚠️ 第 352 轮复核」块）。
+- **验证**：`palette-slots-browser` / `wall-palette-backend-browser` / `courtyard-grass-browser` 三支 PASS；`soft-slope-cliff-browser` **FAIL 4**；7 支 node 回归（town-visual-referee / palace-store→palette-store / soft-continuous / depfill-lakes / lakes-erosion-r55 / soft-slopes-overhang / soft-tops-collide-r55）全 PASS。
+- **新口径 207**：**「成对判据 + 并查集」是两个语义**。`linked()` 判的是「这一对差 0/1 层」，并查集求的是传递闭包 ⇒ 组内极差可以 >1；而把所有组都收紧成极差 ≤1 又会**拆散本来该合并的同层邻格**（本轮实测 cliffHorizontal 0→12 + 2 处无墙裂缝）。写这类判据时，不变量必须同时声明「组内极差」与「顶点扇内同层格必须同组」，缺一条就会在另一头漏。
+- **仍缺**：① `1447488323845509121` 的 2 层崖被熔（两条候选路见 `next[0]`）；② `1459169210752507904` 补丁缝仍等拍板（唯一剩下的 C 类）；③ 腐化续批次席 `1707497006640365880` / `1699146321318314094`（terrainmesh，drift 9.1h）。
+- 证据：`artifacts/coverage/{1237293295887319040,1200520827898343425,1197909675443916803,1447488323845509121}-review-r352.md` + `artifacts/coverage/probe-cliff-drift-r352.json`；新探针 `tools/probe-cliff-drift-r352.cjs`。未 commit。

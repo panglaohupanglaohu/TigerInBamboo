@@ -1,47 +1,103 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>岩岛 · Square, yet hex（r56 C08）</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>岩岛 · Square, yet hex（r56 C08 · 阶段流水线 r281）</title>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
-<style>body{margin:0;background:#3c5a5e;font:13px/1.5 system-ui,"PingFang SC",sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#ui{position:fixed;left:12px;top:12px;max-width:380px;background:rgba(255,255,255,.93);color:#1d2f36;border-radius:12px;padding:10px 12px}#ui p{margin:3px 0;font-size:12px;color:#3e5a5e}button{border:1px solid #c9d8d7;background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;font:inherit}button.on{background:#2f7f8a;color:#fff}#stat{font-size:12px;color:#2f7f8a;white-space:pre-wrap}</style>
+<style>body{margin:0;background:#3c5a5e;font:13px/1.5 system-ui,"PingFang SC",sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#ui{position:fixed;left:12px;top:12px;max-width:400px;background:rgba(255,255,255,.93);color:#1d2f36;border-radius:12px;padding:10px 12px}#ui p{margin:3px 0;font-size:12px;color:#3e5a5e}button{border:1px solid #c9d8d7;background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;font:inherit}button.on{background:#2f7f8a;color:#fff}#stat{font-size:12px;color:#2f7f8a;white-space:pre-wrap}</style>
 <canvas id="c"></canvas>
 <div id="ui"><a href="index.html">← 首页</a> · <a href="corner-cuts.html">2D 切角轮廓</a>
 <h3 style="margin:4px 0">岩岛：Square, yet hex（1471817524148940807）</h3>
-<p>共享四边形 World（grid.js + generateTerrain）→ 共享 corner-footprint.js 的二分着色切角方案，逐层只切该层区域边界上的着色顶点：顶面仍是方格（深色格线），崖边一折一折呈六边形感；墙逐层按该层轮廓挤出。World/导航不变，只读几何。</p>
-<button id="cut" class="on">切角</button> <button id="grid">四边形 / 正方格</button> <button id="seed">换种子</button> <button id="spin" class="on">旋转</button>
+<p>阶段流水线照片内 556 帧的节拍循环 4 轮：空场景 → 纯白线框（轮廓+内部三角网）→ 平灰实心 → 灰实心 + 方格线 + 切角青/黄「V」→ 顶灰绿 / 墙粉蓝 + 墙面竖缝 + 台地白块 → 环绕换岛。生成走本片自己的 <code>rockIslandGenerate</code>（岛掩码公式逐点移植），切角走共享 <code>corner-footprint.js</code>。</p>
+<button id="play" class="on">自动循环</button> <button id="next">下一阶段</button> <button id="cut" class="on">切角</button> <button id="grid" class="on">四边形盘</button> <button id="seed">换岛</button> <button id="spin" class="on">旋转</button>
 <div id="stat"></div></div>
 <script type="module">
 import * as THREE from 'three';
 import { buildQuadGrid, buildSquareGrid } from './src/core/grid.js';
 import { World } from './src/core/world.js';
-import { generateTerrain } from './src/terrain/generate.js';
-import { rockIslandMesh } from './src/core/rock-island-c08.js';
+import { rockIslandGenerate, rockIslandStage, ROCK_ISLAND_STAGES } from './src/core/rock-island-c08.js';
 const Q = new URLSearchParams(location.search);
-let kind = Q.get('grid') || 'quad', seed = Number(Q.get('seed') || 4), cutOn = Q.get('cut') !== '0', spin = !Q.has('still');
+let quad = Q.get('grid') !== 'square', seed = Number(Q.get('seed') || 4), cutOn = Q.get('cut') !== '0';
+let spin = !Q.has('still'), auto = Q.get('auto') !== '0', pinned = Q.has('stage') ? Number(Q.get('stage')) : -1;
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x3c5a5e);
-const camera = new THREE.PerspectiveCamera(30, 1, .1, 200); camera.position.set(0, 11, 14); camera.lookAt(0, 0, 0);
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 300); camera.position.set(0, 16, 24); camera.lookAt(0, 1, 0);
 const group = new THREE.Group(); scene.add(group);
-const sea = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshBasicMaterial({ color: 0x35565a })); sea.rotation.x = -Math.PI / 2; sea.position.y = -.02; scene.add(sea);
-let info = null;
+const sea = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshBasicMaterial({ color: 0x35565a })); sea.rotation.x = -Math.PI / 2; sea.position.y = -.02; scene.add(sea);
+const L = .18;
+const DUR = [250, 650, 200, 220, 4800];   // 片内节拍（7.5fps）：空 2 帧 / 线框 5 帧 / 平灰 1–2 帧 / 标记 1–2 帧 / 环绕 ~36 帧
+let stage = 0, rounds = 0, stageAt = performance.now(), info = null, layers = {};
+const mat = (opt) => new THREE.LineBasicMaterial(opt);
+function clear() { for (const k in layers) { group.remove(layers[k]); layers[k].geometry?.dispose?.(); layers[k].material?.dispose?.(); } layers = {}; }
 function build() {
-  group.clear();
-  const g = kind === 'square' ? buildSquareGrid({ radius: 12, cellSize: .8 }) : buildQuadGrid({ radius: 8, hexSize: 1, seed: 1337 }), w = new World(g);
-  generateTerrain(w, { seed, maxLevels: 3 });
-  const m = rockIslandMesh(w, { cut: cutOn ? .5 : 0, L: .3 });
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(m.position, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(m.color, 3));
-  group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(m.lines, 3));
-  group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x2d3d3a, transparent: true, opacity: .55 })));
-  const land = g.cells.filter((c) => w.ground(c) > 0).length;
-  info = { kind, seed, cells: g.cells.length, land, cutCorners: m.cutCorners, walls: m.walls, levels: m.levels, tris: m.position.length / 9, cut: cutOn };
-  document.getElementById('stat').textContent = `${kind === 'square' ? '正方格' : 'Townscaper 四边形'} · ${g.cells.length} 格 · 陆地 ${land} · ${m.levels} 层\n切角 ${m.cutCorners} 个（只在各层区域边界）· 墙段 ${m.walls} · 三角 ${info.tris}`;
-  window.rockIslandC08 = info;
+  clear();
+  const g = quad ? buildQuadGrid({ radius: 8, hexSize: 1, seed: 1337 }) : buildSquareGrid({ radius: 12, cellSize: .8 });
+  const w = new World(g);
+  const rep = rockIslandGenerate(w, { seed });
+  const st = rockIslandStage(w, { cut: cutOn ? .5 : 0, L });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(st.solid.position, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(st.solid.color, 3));
+  layers.solid = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  layers.flat = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x6f7d74, side: THREE.DoubleSide }));
+  layers.wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo), mat({ color: 0xdfe9e6, transparent: true, opacity: .8 }));
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(st.lines, 3));
+  layers.lines = new THREE.LineSegments(lg, mat({ color: 0x26362f, transparent: true, opacity: .5 }));
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(st.seams, 3));
+  layers.seams = new THREE.LineSegments(sg, mat({ color: 0x2b3b38, transparent: true, opacity: .45 }));
+  const cg = new THREE.BufferGeometry();
+  cg.setAttribute('position', new THREE.Float32BufferAttribute(st.cuts.position, 3));
+  cg.setAttribute('color', new THREE.Float32BufferAttribute(st.cuts.color, 3));
+  layers.cuts = new THREE.LineSegments(cg, mat({ vertexColors: true, transparent: true, opacity: .95 }));
+  const bw = .45 * (quad ? 1 : .8);
+  const box = new THREE.BoxGeometry(bw, bw * .8, bw);
+  const im = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0xe8eef0 }), Math.max(1, st.blocks.length));
+  const m4 = new THREE.Matrix4();
+  st.blocks.forEach((b, i) => { m4.makeTranslation(b.x, b.y + bw * .4, b.z); im.setMatrixAt(i, m4); });
+  im.count = st.blocks.length; layers.blocks = im;
+  for (const k in layers) group.add(layers[k]);
+  info = {
+    grid: quad ? 'quad' : 'square', seed, cells: g.cells.length, land: rep.land, water: rep.water, histogram: rep.histogram,
+    tris: st.solid.position.length / 9, levels: st.levels, cut: cutOn ? .5 : 0,
+    cutCorners: st.cutCorners, cutTop: st.cutTop, marks: st.marks, seams: st.seams.length / 6, walls: st.walls, blocks: st.blocks.length,
+  };
+  setStage(pinned >= 0 ? pinned : Math.min(stage, ROCK_ISLAND_STAGES.length - 1));
 }
+function setStage(k) {
+  k = Math.max(0, Math.min(ROCK_ISLAND_STAGES.length - 1, k >>> 0));
+  stage = k; stageAt = performance.now();
+  const on = (name, v) => { if (layers[name]) layers[name].visible = v; };
+  on('solid', k === 4); on('flat', k === 2 || k === 3); on('wire', k === 1);
+  on('lines', k === 3 || k === 4); on('seams', k === 4); on('cuts', k === 3); on('blocks', k === 4);
+  const s = info || {};
+  document.getElementById('stat').textContent =
+    `阶段 ${k + 1}/5 · ${ROCK_ISLAND_STAGES[k]} · 第 ${rounds + 1} 轮 · seed ${s.seed} · ${s.grid === 'square' ? '正方格' : 'Townscaper 四边形'}\n` +
+    `${s.cells} 格 · 陆地 ${s.land} · 水 ${s.water} · ${s.levels} 层 · 三角 ${s.tris}\n` +
+    `切角 ${s.cutCorners}（顶层 ${s.cutTop}）· 墙段 ${s.walls} · 墙面竖缝 ${s.seams} · 切角标记 ${s.marks}×2 支 · 台地白块 ${s.blocks}`;
+  return k;
+}
+window.rockIsland = {
+  get stage() { return stage; }, get rounds() { return rounds; }, get stats() { return info; }, stages: ROCK_ISLAND_STAGES,
+  setStage, setAuto: (v) => { auto = !!v; document.getElementById('play').classList.toggle('on', auto); }, setSpin: (v) => { spin = !!v; },
+  setCut: (v) => { cutOn = !!v; build(); }, setGrid: (v) => { quad = v !== 'square'; build(); }, nextSeed: () => { seed++; build(); },
+  cycle: () => { rounds++; seed++; build(); setStage(0); },
+  setView: (rot, pitch) => { group.rotation.y = rot; camera.position.set(0, 16 * (pitch ?? 1), 24); camera.lookAt(0, 1, 0); },
+  api: { scene, camera, renderer, group },
+};
 build();
+document.getElementById('play').onclick = (e) => { auto = !auto; e.target.classList.toggle('on', auto); };
+document.getElementById('next').onclick = () => setStage((stage + 1) % ROCK_ISLAND_STAGES.length);
 document.getElementById('cut').onclick = (e) => { cutOn = !cutOn; e.target.classList.toggle('on', cutOn); build(); };
-document.getElementById('grid').onclick = () => { kind = kind === 'square' ? 'quad' : 'square'; build(); };
+document.getElementById('grid').onclick = (e) => { quad = !quad; e.target.classList.toggle('on', quad); build(); };
 document.getElementById('seed').onclick = () => { seed++; build(); };
 document.getElementById('spin').onclick = (e) => { spin = !spin; e.target.classList.toggle('on', spin); };
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 group.rotation.y = Number(Q.get('rot') || .6);
-renderer.setAnimationLoop(() => { if (spin) group.rotation.y += .003; renderer.render(scene, camera); });
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = now - last; last = now;
+  if (spin && stage === 4) group.rotation.y += Math.min(dt, 50) * .00022;
+  if (auto && pinned < 0) {
+    if (now - stageAt > DUR[stage]) { if (stage === ROCK_ISLAND_STAGES.length - 1) { rounds++; seed++; build(); setStage(0); } else setStage(stage + 1); }
+  }
+  renderer.render(scene, camera);
+  window.rockIslandReady = true;
+});
 </script></html>

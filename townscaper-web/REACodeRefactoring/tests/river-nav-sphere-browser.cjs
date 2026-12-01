@@ -96,13 +96,17 @@ const LAUNCH = {
       let finiteEdges = 0, badEdges = 0, directed = 0;
       for (const e of sim.edges) { if (Number.isFinite(e.cost) && Number.isFinite(e.reverseCost)) finiteEdges++; else badEdges++; if (Math.abs(e.cost - e.reverseCost) > 1e-9) directed++; }
       // 价格确实是活的：平床河格边上 顺流/逆流 必须精确等于 0.3/0.65
-      const d = window.__c09river; let flatPairs = 0, priceBad = 0;
+      /* 平床对（同高）必须恰好 0.3/0.65；**有高差的河格对**必须走坡度价、不得命中 0.3/0.65 ——
+       * 这是同一个量的二态对照：没有它，「0.3/0.65 全对」也可能只是价差被无条件套在每条边上的假绿。 */
+      const d = window.__c09river; let flatPairs = 0, priceBad = 0, steepPairs = 0, steepOff = 0;
       for (let i = 0; i < d.cells; i++) {
         const pid = d.flowTo[i]; if (pid < 0 || !d.river[i]) continue;
-        const a = w.cells[i], b = w.cells[pid]; if (nav.hgt[a.id] !== nav.hgt[b.id]) continue;
-        flatPairs++; if (Math.abs(nav.cost(a, b) / nav.cost(b, a) - 0.3 / 0.65) > 1e-9) priceBad++;
+        const a = w.cells[i], b = w.cells[pid];
+        const q = nav.cost(a, b) / nav.cost(b, a);
+        if (nav.hgt[a.id] !== nav.hgt[b.id]) { steepPairs++; if (Math.abs(q - 0.3 / 0.65) > 1e-9) steepOff++; continue; }
+        flatPairs++; if (Math.abs(q - 0.3 / 0.65) > 1e-9) priceBad++;
       }
-      return { pathCost: found.cost, pathSteps: found.path.length - 1, treeTime: r.tDown, steps: r.steps, nodes: sim.nodes.length, walkable: sim.walkable, compression: sim.compression, finiteEdges, badEdges, directed, flatPairs, priceBad };
+      return { pathCost: found.cost, pathSteps: found.path.length - 1, treeTime: r.tDown, steps: r.steps, nodes: sim.nodes.length, walkable: sim.walkable, compression: sim.compression, finiteEdges, badEdges, directed, flatPairs, priceBad, steepPairs, steepOff };
     });
     assert.ok(iface.pathSteps > 3, `findNavPath 在球面上出路径 ${iface.pathSteps} 步`);
     assert.ok(Math.abs(iface.pathCost - iface.treeTime) <= 1e-9, `findNavPath 代价 ${iface.pathCost.toFixed(6)} == 树上时间 ${iface.treeTime.toFixed(6)}`);
@@ -111,6 +115,11 @@ const LAUNCH = {
     assert.ok(iface.directed > 0, `简化图里有向价差边 ${iface.directed} 条（河段顺/逆不同价）`);
     assert.ok(iface.flatPairs > 50, `平床河格边 ${iface.flatPairs} 对（这些边没有高差可用，方向只能来自 carve 顺序）`);
     assert.equal(iface.priceBad, 0, `平床河格 顺/逆 价格比全部精确 = 0.3/0.65（坏 ${iface.priceBad}/${iface.flatPairs}）`);
+    /* r395：本想用「有高差的河格边不得命中 0.3/0.65」当负对照 —— **前提被实测证伪**：
+     * 39/39 条有高差边同样精确等于 0.3/0.65。说明这个价差是**流向价**（基价里带坡度，
+     * 两个方向同时缩放 → 比值不变），不是「平床专属」。故只作读数，不设界（口径 253）。 */
+    console.log(`  读数 · 有高差河格边 ${iface.steepPairs} 对，其中**偏离** 0.3/0.65 的 ${iface.steepOff} 对`
+      + `（0 偏离 ⇒ 价差与高差无关，是流向价；平床 ${iface.flatPairs} 对）`);
 
     /* ---------- 3) 反证：整段往返的时间比必须明显 < 1 ----------
        主干两端的最短路会借一段陆地缓坡（1.25）绕行，所以整段比值天然被稀释到 0.5–0.8；

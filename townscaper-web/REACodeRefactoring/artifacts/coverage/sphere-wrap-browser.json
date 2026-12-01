@@ -1,0 +1,105 @@
+{
+  "report": {
+    "vertices": 43812,
+    "maxRadialError": 4.80012108283745e-7,
+    "maxNormalError": 4.358805316684311e-8,
+    "sharedVertices": 28567,
+    "seamMismatch": 0,
+    "radius": 8,
+    "triangles": 14604,
+    "mode": "sphere",
+    "upRadialAbove": 6195,
+    "upWorldAbove": 3961,
+    "upFlipAbove": 2635,
+    "upFlipBelow": 401,
+    "upMeanRadial": 0.2136552370536804,
+    "sea": {
+      "shellVertices": 8385,
+      "shellTriangles": 16128,
+      "skirtVertices": 1612,
+      "wavesVertices": 1612,
+      "lineVertices": 1612,
+      "shoreMaxRadialError": 3.0497705871823655e-7,
+      "skirtOnSphere": 0
+    },
+    "props": {
+      "layers": {
+        "vegetation": {
+          "instancedMeshes": 20,
+          "instances": 7096,
+          "mergedMeshes": 0,
+          "vertices": 0,
+          "skipped": [],
+          "dupes": 0,
+          "maxRadialError": 3.552713678800501e-15,
+          "maxUpDotError": 1.2212453270876722e-15,
+          "radialMin": 0.7005307078361493,
+          "radialMax": 8.250631332397461,
+          "moved": 7096
+        },
+        "flags": {
+          "instancedMeshes": 1,
+          "instances": 0,
+          "mergedMeshes": 0,
+          "vertices": 0,
+          "skipped": [],
+          "dupes": 0,
+          "maxRadialError": 0,
+          "maxUpDotError": 0,
+          "radialMin": 0,
+          "radialMax": 0,
+          "moved": 0
+        },
+        "poles": {
+          "instancedMeshes": 1,
+          "instances": 0,
+          "mergedMeshes": 0,
+          "vertices": 0,
+          "skipped": [],
+          "dupes": 0,
+          "maxRadialError": 0,
+          "maxUpDotError": 0,
+          "radialMin": 0,
+          "radialMax": 0,
+          "moved": 0
+        },
+        "wires": {
+          "instancedMeshes": 0,
+          "instances": 0,
+          "mergedMeshes": 1,
+          "vertices": 0,
+          "skipped": [],
+          "dupes": 0,
+          "maxRadialError": 0,
+          "maxUpDotError": 0,
+          "radialMin": 0,
+          "radialMax": 0,
+          "moved": 0
+        },
+        "lighthouses": {
+          "anchored": 0,
+          "maxRadialError": 0,
+          "radialMin": 0,
+          "radialMax": 0,
+          "maxRh": 0
+        }
+      },
+      "hidden": [
+        "birds",
+        "boats",
+        "butterflies",
+        "smoke",
+        "effects",
+        "navLayer"
+      ],
+      "instances": 7096,
+      "anchored": 0,
+      "maxRadialError": 3.552713678800501e-15,
+      "resnapshot": false
+    },
+    "changedPixels": 76686,
+    "radiusOnSphere": 354,
+    "maxRadialFromBuffer": 4.80012108283745e-7
+  },
+  "errors": []
+}

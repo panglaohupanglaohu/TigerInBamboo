@@ -53,7 +53,7 @@
   {
    "name": "花层开/关在画面上可分",
    "ok": true,
-   "detail": "494 px（1440×1000）"
+   "detail": "520 px（1440×1000）"
   },
   {
    "name": "差分像素落在花点投影附近（不是全屏亮度漂移）",
@@ -68,12 +68,12 @@
   {
    "name": "船上单位被击杀 → 捕获贴船姿态",
    "ok": true,
-   "detail": "{\"dead\":true,\"anchor\":true,\"err\":7.502364383071836e-7}"
+   "detail": "{\"dead\":true,\"anchor\":true,\"err\":6.918637573960496e-7}"
   },
   {
    "name": "船横摇后尸体仍贴船（逐元素 <1e-6）",
    "ok": true,
-   "detail": "roll Δ 0.0322 / pose Δ 4.40e-8"
+   "detail": "roll Δ 0.0322 / pose Δ 8.80e-7"
   },
   {
    "name": "射空的箭 attach 到 boat.mesh 且零漂移",
@@ -83,7 +83,7 @@
   {
    "name": "甲板血池随 gore 铺开（24 段带子、opacity↑）",
    "ok": true,
-   "detail": "{\"segs\":24,\"o\":[0,0.384],\"sx\":[0.26,0.522]}"
+   "detail": "{\"segs\":24,\"o\":[0,0.327],\"sx\":[0.26,0.483]}"
   },
   {
    "name": "无 console error",
@@ -102,8 +102,8 @@
   "onOff": {
    "w": 1440,
    "h": 1000,
-   "diffPx": 494,
-   "onFlower": 494,
+   "diffPx": 520,
+   "onFlower": 520,
    "ratio": 1
   },
   "restored": {
@@ -210,8 +210,8 @@
  "attachments": {
   "dead": true,
   "hasAnchor": true,
-  "poseErr0": 7.502364383071836e-7,
-  "poseErr": 4.404290265824784e-8,
+  "poseErr0": 6.918637573960496e-7,
+  "poseErr": 8.803840181315081e-7,
   "rollChange": 0.03219250086144229,
   "arrowParented": true,
   "arrowDrift": 0,
@@ -221,11 +221,11 @@
    "segs": 24
   },
   "poolAfter": {
-   "opacity": 0.384354702966661,
-   "sx": 0.5216686817797028,
+   "opacity": 0.32708914226174957,
+   "sx": 0.48268228805179914,
    "segs": 24
   },
-  "gore": 0.3074837623733288,
+  "gore": 0.2616713138093997,
   "boatState": "in"
  },
  "errors": []

@@ -39,7 +39,7 @@
 </div>
 <script type="module">
 import { buildMixedGrid, buildQuadGrid, buildSquareGrid, traceStraightReport } from './src/core/grid.js';
-import { buildInfinite, verify, windowSeam, patchStep } from './src/core/infinite.js';
+import { buildInfinite, verify, windowSeam, patchStep, quadDual } from './src/core/infinite.js';
 import { baryPrep } from './src/core/spatial.js';
 import { Atlas } from './src/core/atlas.js';
 
@@ -74,6 +74,10 @@ const get = (k) => cache[k] || (cache[k] = grids[k]());
 let inf = null, infStats = null, infRings = 2;
 // 1332410042784641026 片中的调试视图：点阵（顶点圆点）+ 单块高亮 + 一处红色标记
 let infDots = false, infHighlight = -1;
+/* 1151770831619534848「the black and the white grid are *dual* to each other」的页面入口：
+ *   ?white=1 白线深底（片内口径，不按块上色）；?dual=1 叠黑网（每个主格中心一个对偶顶点）。
+ * 片子末帧就是这个组合：白线四边形网 + 落在白面中心的黑网 + 一圈圆形焦点环。 */
+let infWhite = Q0.get('white') === '1', infDual = Q0.get('dual') === '1', infDualFaces = 0;
 // 1151137783785771008「拖到哪就长到哪」：窗口中心可在块点阵上任意平移（origin），
 // 平移后与上一窗口的重叠顶点必须逐位相同，才叫"真无限、无缝"（第 103 轮补的页面入口）。
 let infOrigin = [0, 0], infSeam = null;
@@ -91,6 +95,8 @@ function setTab(t) {
     if (!inf) { const t0 = performance.now(); inf = buildInfinite({ N: 4, L: 1, rings: infRings, origin: infOrigin }); infStats = { ms: performance.now() - t0 }; }
     for (const [k, l] of [['raw', '未松弛'], ['patch', '只按块'], ['cluster', '只按簇'], ['blend', '块 + 两簇插值']]) add(l, infMode === k, () => (infMode = k));
     add('顶点圆点', infDots, () => (infDots = !infDots));
+    add('白线（片内口径）', infWhite, () => (infWhite = !infWhite));
+    add('黑网（对偶）', infDual, () => (infDual = !infDual));
     add(infHighlight < 0 ? '高亮 1 块' : '取消高亮', infHighlight >= 0, () => (infHighlight = infHighlight < 0 ? 0 : -1));
     // 平移窗口（1151137783785771008「拖到哪就长到哪」）：origin 沿 6 个块方向各走一步，
     // 每次都与上一窗口量重叠顶点的位置差 —— 差 ~0 才叫同一个无限网格。
@@ -175,7 +181,15 @@ function draw() {
     const at = inf.versions[infMode];
     V = view(boundsOf(inf.verts.map((v) => [v.x0, v.z0])));
     const pal = ['#cfe2d6', '#e3d7b8', '#d6d3e8', '#e6cfcf', '#cde0e6', '#e0e3c6', '#d9cce0'];
-    for (const P of inf.patches) for (const qd of P.quads) poly(qd.map((v) => V.P(...inf.versionAt(v,P.id,infMode))), pal[(P.q * 7 + P.r * 3 + 1000) % pal.length], '#2a3238', 0.9);
+    for (const P of inf.patches) for (const qd of P.quads) poly(qd.map((v) => V.P(...inf.versionAt(v,P.id,infMode))), infWhite ? null : pal[(P.q * 7 + P.r * 3 + 1000) % pal.length], infWhite ? '#eef3f1' : '#2a3238', infWhite ? 1.25 : 0.9);
+    // 黑网（对偶）：一主格中心一个对偶顶点，绕每个内部主顶点连成一圈 → 白网每条边被黑网跨过
+    infDualFaces = 0;
+    if (infDual) {
+      const dual = quadDual(inf.quads, at);
+      infDualFaces = dual.faces.length;
+      // 只画黑网线、不填黑：片内是「白线四边形 + 黑线跨过白边」的画法，填黑会把白边压死
+      for (const f of dual.faces) poly(f.pts.map((p) => V.P(...p)), null, '#0b1013', 1.15);
+    }
     // 单块高亮：片中那块比周围亮一档，用来盯住"同一块松弛前后 / 边界是否被邻居拉走"
     if (infHighlight >= 0 && inf.patches[infHighlight]) {
       for (const qd of inf.patches[infHighlight].quads) poly(qd.map((v) => V.P(...inf.versionAt(v,infHighlight,infMode))), '#f6f2e6', '#fffdf6', 1.4);
@@ -185,7 +199,8 @@ function draw() {
       ctx.fillStyle = '#12181c';
       for (const v of inf.verts) { const [x, y] = V.P(...inf.versionAt(v, v.patches[0] ?? 0, infMode)); ctx.beginPath(); ctx.arc(x, y, 1.35, 0, 6.2832); ctx.fill(); }
     }
-    // 块边界：只属于一块的边且两端都在边界上
+    // 块边界：只属于一块的边且两端都在边界上（白线口径下不画，片内没有这道红边）
+    if (!infWhite) {
     ctx.strokeStyle = '#d6503c'; ctx.lineWidth = 2;
     for (const qd of inf.quads) for (let i = 0; i < 4; i++) {
       const a = qd[i], b = qd[(i + 1) % 4];
@@ -195,8 +210,9 @@ function draw() {
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
     for (const C of inf.clusters) poly(C.patches.map((i) => V.P(...inf.patches[i].center)), null, 'rgba(255,255,255,.6)', 1.2);
     ctx.setLineDash([]);
+    }
     const vr = verify(inf, infMode);
-    st.textContent = `${inf.patches.length} 块 · ${inf.clusters.length} 簇 · ${vr.quads} 格 · 翻折 ${vr.flipped} / 非法 ${vr.invalid} · 拉伸最大 ${vr.maxStretch.toFixed(2)}× 最小 ${vr.minShrink.toFixed(2)}×（相对原始点阵，超 ${vr.stretchLimit}× 的 ${vr.stretched} 格）· 高亮 ${infHighlight < 0 ? '关' : '块 ' + infHighlight} · 点阵 ${infDots ? '开' : '关'} · 块边界点 ${vr.border} 个，全部${vr.comparisons}对表示最大差 ${vr.seam.toExponential(1)} · 重心预计算 ${inf.barycentricStats.prepared} / 查询 ${inf.barycentricStats.queries} · ${infStats.ms.toFixed(0)} ms · 窗口 origin (${infOrigin[0]},${infOrigin[1]}) · 平移接缝 ${infSeam ? `${infSeam.compared} 顶点最大差 ${infSeam.max.toExponential(1)}` : '未平移'}`;
+    st.textContent = `${inf.patches.length} 块 · ${inf.clusters.length} 簇 · ${vr.quads} 格 · 翻折 ${vr.flipped} / 非法 ${vr.invalid} · 拉伸最大 ${vr.maxStretch.toFixed(2)}× 最小 ${vr.minShrink.toFixed(2)}×（相对原始点阵，超 ${vr.stretchLimit}× 的 ${vr.stretched} 格）· 高亮 ${infHighlight < 0 ? '关' : '块 ' + infHighlight} · 点阵 ${infDots ? '开' : '关'} · 白线 ${infWhite ? '开' : '关'} · 黑网 ${infDual ? `开（${infDualFaces} 面）` : '关'} · 块边界点 ${vr.border} 个，全部${vr.comparisons}对表示最大差 ${vr.seam.toExponential(1)} · 重心预计算 ${inf.barycentricStats.prepared} / 查询 ${inf.barycentricStats.queries} · ${infStats.ms.toFixed(0)} ms · 窗口 origin (${infOrigin[0]},${infOrigin[1]}) · 平移接缝 ${infSeam ? `${infSeam.compared} 顶点最大差 ${infSeam.max.toExponential(1)}` : '未平移'}`;
   } else if (tab === 'lines') {
     const g = get('townscaper');
     const hl = new Map();
@@ -299,7 +315,7 @@ function kindsReport(kind = sub) {
     quads: forked, triangles: g.cells.length - forked, diagonals: tri2 ? forked : 0, tris: g.cells.length - forked + (tri2 ? forked * 2 : 0), wire, tri2,
   };
 }
-window.gridLab = { get kindsReport() { return kindsReport(sub); }, reportOf: kindsReport, setWire(v) { wire = !!v; draw(); }, setTri2(v) { tri2 = !!v; draw(); }, get viewMode() { return { wire, tri2, kind: sub }; }, get infiniteReview(){return inf?{mode:infMode,report:verify(inf,infMode),barycentric:{...inf.barycentricStats},patches:inf.patches.length,clusters:inf.clusters.length,origin:infOrigin.slice(),seam:infSeam}:null}, panInfinite, selectLineCell(id){if(tab!=='lines')setTab('lines');const g=get('townscaper');picked=g.cells.find(c=>c.id===id);draw();}, setTab, atlasStep, resetAtlas, pauseAtlas(){atlasState.running=false;stopAtlas();if(tab==='atlas')setTab('atlas')}, get selectedGrid(){return tab==='kinds'?get(sub):null}, get gridKind(){return sub}, get atlas(){return atlasState.atlas}, get atlasLive(){return atlasState.live.slice()} };
+window.gridLab = { get kindsReport() { return kindsReport(sub); }, reportOf: kindsReport, setWire(v) { wire = !!v; draw(); }, setTri2(v) { tri2 = !!v; draw(); }, get viewMode() { return { wire, tri2, kind: sub }; }, get infiniteReview(){return inf?{mode:infMode,report:verify(inf,infMode),barycentric:{...inf.barycentricStats},patches:inf.patches.length,clusters:inf.clusters.length,origin:infOrigin.slice(),seam:infSeam}:null}, get infiniteDual(){return {white:infWhite,dual:infDual,faces:infDualFaces,quads:inf?inf.quads.length:0}}, panInfinite, selectLineCell(id){if(tab!=='lines')setTab('lines');const g=get('townscaper');picked=g.cells.find(c=>c.id===id);draw();}, setTab, atlasStep, resetAtlas, pauseAtlas(){atlasState.running=false;stopAtlas();if(tab==='atlas')setTab('atlas')}, get selectedGrid(){return tab==='kinds'?get(sub):null}, get gridKind(){return sub}, get atlas(){return atlasState.atlas}, get atlasLive(){return atlasState.live.slice()} };
 </script>
 </body>
 </html>

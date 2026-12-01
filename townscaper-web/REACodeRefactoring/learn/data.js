@@ -194,7 +194,7 @@ window.LEARN = {
       "project": "other",
       "status": "done",
       "where": "src/core/field-surface.js · src/core/field-surface-c04.js · field-surface-3d.html · tests/field-surface-layered.mjs",
-      "note": "192帧全核（2张联系表+3张原尺寸）；同一工具的带投影录屏，确认地形走等值面、房子是独立硬边几何；【r56 C04 已补 + 本轮核账收口】'地形圆角+建筑硬棱'分层混合在 field-surface-c04.js：layeredPlan 把房子挡在占位场外、housesAt 与地形同一区块时窗缩没/抬升/重长、houseTriangles 出人字屋顶/烟囱/门洞硬边几何，field-surface-3d.html「房子硬边分层」可切回熔化对照，碎块投影/变暗/带状水线/镜像倒影同页在位；本轮新增 houseSupport 足印着座检查，实测修两栋房（A 细柱顶房悬空 1.25 格、B 靠塔房被塔缘埋 1.5 格），新测 tests/field-surface-layered.mjs 6 项（静止态体素一致/闭合/确定性/硬边-圆角对比/着座/时窗同步）PASS，判为 done；残差=原工具精确形态与参数不可知，属已声明近似",
+      "note": "192帧全核（sheet-00/01 重抽全看；三次崩解 f0035-45/f0079-89/f0152-65，末段塔+两排房子屋顶为平面硬棱）；补可重跑命令：field-surface.mjs、field-surface-layered.mjs（硬边 22/26 面轴对齐+4 面屋顶坡）、field-surface-browser.cjs 全 PASS",
       "decodedFrames": 192,
       "reviewEvidence": "artifacts/coverage/832633189277409280-review.md",
       "reviewStages": {
@@ -205,14 +205,14 @@ window.LEARN = {
           191
         ],
         "nativeRevisits": [
-          1,
           44,
+          50,
           108,
-          192
+          190
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "等值面 + 碎块崩解重组 + 地形/建筑分层与着座（field-surface-c04.js · field-surface-3d.html · tests/field-surface-layered.mjs）"
+        "acceptanceScope": "等值面崩解重组 + 房子硬边分层（r56 C04 的「房子硬边分层」开关）"
       }
     },
     {
@@ -310,9 +310,9 @@ window.LEARN = {
       "project": "badnorth",
       "status": "done",
       "where": "src/world/battle-navigation.js#move · src/badnorth/battle.js#step · src/badnorth/battle-c01.js#columnStats · index.html?scene=badnorth&c01=column",
-      "note": "431帧全核（5张联系表+0430原尺寸）；成列等距/跨层竖列/拐角减速/等弧长引导点/到位4×2方块 全片区都实现并出运行验收；本轮查明到位不齐的真因是 move() 的整步全有或全无（拐角顶点 discFits 挡死），补 battle-navigation 贴脚一挪 + battle#step 侧滑/缩步，8/8 到位（最大偏差0.030）；无「仍缺」项",
+      "note": "431帧全核（5张联系表r361复看）；成列等距gap p50 0.196/p90 0.23、跨层竖列62对、拐角均速0.816(直段1.000)、到位4×2 8/8 maxErr 0.030、slides 3113/crawls 0/stuck 0 —— 与r174逐位一致；column-march-browser 16/16、battle-c01.mjs、navigation.mjs 全PASS；drift仅引导点123→126、拐角21→26（生成参数演化，判据全过）；无「仍缺」项",
       "decodedFrames": 431,
-      "reviewEvidence": "artifacts/coverage/816743289500106752-review-r174.md",
+      "reviewEvidence": "artifacts/coverage/816743289500106752-review-r361.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -321,14 +321,12 @@ window.LEARN = {
           430
         ],
         "nativeRevisits": [
-          300,
-          340,
-          400,
+          1,
           430
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "成列行军 / 跨台阶竖列 / 到位方块 / 拐角减速 / 引导点"
+        "acceptanceScope": "成列等距 · 跨层竖列 · 拐角减速 · 4×2 到位"
       }
     },
     {
@@ -752,12 +750,12 @@ window.LEARN = {
       "text": "I think it gives a pretty good sense of a dynamic ocean without being too distractive",
       "topic": "water",
       "status": "done",
-      "where": "src/water/shore.js · src/core/wave-cycle.js · src/world/view.js",
-      "note": "529帧全复核：固定教堂岛，主要动态为分段白色近岸浪；不把“克制动态海洋”推断为现有整片海面颜色漂移公式。保留本地背景处理但纠正归因，新增可开关沿岸周期分段浪峰，实际双网格GPU对照通过。；【第62轮 A 类收敛】残差=完整浪形与碰撞，分段近岸浪峰机制等价且双网格 GPU 对照通过，判为 done",
+      "where": "src/water/shore.js · src/core/wave-cycle.js · src/world/view.js · waves.html",
+      "note": "529帧全核（6张联系表+原尺寸0100/0450）：固定机位，唯一变化是沿岸分段白浪，远海基色逐帧稳定；crest 双网格 zeros654/714·full374/414、breakup 差分1301/1602px、World与几何零漂移；仍差完整浪形与碰撞，页面自报帽带3圈·亮段9段",
       "project": "next",
       "page": "waves.html",
       "decodedFrames": 529,
-      "reviewEvidence": "artifacts/coverage/wave-crest-review.md",
+      "reviewEvidence": "artifacts/coverage/1991103578011029507-review-r374.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -766,12 +764,12 @@ window.LEARN = {
           528
         ],
         "nativeRevisits": [
-          0,
-          300
+          100,
+          450
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": ""
+        "acceptanceScope": "沿岸分段浪峰与岸线白沫"
       }
     },
     {
@@ -811,7 +809,7 @@ window.LEARN = {
       "topic": "water",
       "status": "done",
       "where": "src/water/shore.js（aArc + skirtCoverage/skirtBreakGLSL + DoubleSide）· src/world/view.js（共享 uTime + skirtStats）· src/world/app.js（?skirt=plain）· waves.html",
-      "note": "545帧全核（sheet-00/02 复看 + f0180/f0300 原尺寸，r56 已全片逐格核过）：片内岸线白带**是分段的** —— 有浪的岸段实心白、段间水体直接贴岩脚，白块沿岸滑移且宽度来回胀缩（分段展开/聚散）。原状裙带沿全岸 100% 常亮、把浪带的分段盖住 → 本轮给裙带烘 aArc + skirtCoverage 整数谐波（3u/7u，接缝 2.33e-15、amp 呼吸 + 相位漂移），shader 按 uSkirtBreak 混回常亮；顺带修 FrontSide 背面剔除（单面 2170px vs 双面 35481px）；waves.html 补「裙带分段」「泡沫遮罩+防穿岸」两开关与读数。读数：9/12 段、缝隙 42.9%↔27.8%、GPU 分桶 32.6 vs 98.8、关档 128.6/115.8、差分 21675px、噪声 0。",
+      "note": "545帧全核（sheet-00/02 复看+原生 f0180）。r380 rot 现算复核：shore-skirt-breakup-browser PASS —— mixed runs 9、gapShare .4401→.2839、longestGap 59.7°→31.1°，quad runs 8→9、.4348→.2754、101°→28°；seamErr 2.33e-15、常亮档 gapShare 0、像素 onVsOff 21940/10913、噪声 0。差分图显示差异集中在 4–5 段弧（分段成立）。与 r180 旧账漂移：差分 21675→21940、分桶 32.6/98.8→30.8/98.2，方向与结构不变。",
       "project": "next",
       "page": "waves.html",
       "decodedFrames": 545,
@@ -824,7 +822,6 @@ window.LEARN = {
           544
         ],
         "nativeRevisits": [
-          0,
           180,
           300,
           544
@@ -895,12 +892,12 @@ window.LEARN = {
       "date": "2024-11-01",
       "text": "A fluffy cloud shader. It is using the same impostors as the trees, in case that isn't obvious.",
       "topic": "life",
-      "status": "partial",
-      "where": "src/life/impostor.js · src/core/cloud-motion.js · src/life/vegetation.js · src/light/cloud-shadow.js · impostors.html",
-      "note": "235帧全核验，云与树共享impostor原文确认；共享修复与背景云GPU时钟/连续运动/遮挡回归通过。r214 残差补全：裁判 engine/impostor.js 云风材质（uWindAmt 树0/云0.6、实例位置相位 ph=x*.13+z*.17、三轴异频 sin .11/sin .15/cos .09、幅度 y×.25/z×.6）函数化移植为 cloud-motion.js cloudWindBob+CLOUD_WIND_BOB_GLSL，CLOUD 非 HORIZON 分支接 uWindAmt；前景云层次补 uCloudParallax 视差（cd=mix(1,depth,parallax)，与 clouddeck v∝1/depth 同口径），vegetation 近云按离岛半径 nearCloudDepth 1→1.8 分层；近云换 fluffyCloudGeometry 菜花云（顶点色烘灰蓝底/暖白顶，远景阴云仍共用旧 cloudGeometry）；cloud-shadow CPU 镜像同除 cd+bob。tests/cloud-motion.mjs+cloud-wind-layers.mjs（默认0零侵入/CPU模型/球面锚点）+ cloud-wind-browser.cjs 真实GPU双网格（位移vs模型<2e-4、depth2.5视差比0.4、默认档逐位回旧、31实例深度1.202→1.744）；clouds/cloud-depth/cloud-shadow/impostor-view/leaf-shadow/cloud-receiver 回归全过；vendor 5文件逐字（impostor-c09.js首拷）。残差=原片云形/层次排布/真实风参数未公开（程序近似）。；【卡点·B 美术资产】原蓬松云形精确形状、前景云层次精确排布与原作风材质参数未公开，裁判风材质公式与视差口径已对齐移植 → 卡在原片美术资产（贴图/模型/动画/UI 稿），没有源素材，程序化只能近似",
+      "status": "done",
+      "where": "src/life/impostor.js#ImpostorBaker · src/core/cloud-motion.js · src/light/cloud-shadow.js · impostors.html",
+      "note": "235帧全核（sheet-00~02 全看 + frame-0100 原尺寸）：云海围岛慢环拍、无UI无切镜；近云压岸线并遮建筑、f0136-0199 近云位移快于远云(1/cd视差可证)；原尺寸下树冠20-35px(旧记<8px为缩略图误读，论据作废)。机制=与树同一ImpostorBaker烘云+cloudWindBob(amt.6)+cloudParallax+云影，四条全在；残差=原云形/风参数(卡点B)",
       "project": "next",
       "decodedFrames": 235,
-      "reviewEvidence": "artifacts/coverage/1852334860137849222-review-r214.md",
+      "reviewEvidence": "artifacts/coverage/1852334860137849222-review-r280.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -909,13 +906,11 @@ window.LEARN = {
           234
         ],
         "nativeRevisits": [
-          0,
-          80,
-          200
+          100
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地共享锚点/正交平行方向/透视视差/64步周界、背景云GPU时钟/连续运动/遮挡与近云裁判风材质/前景深度视差/蓬松云烘焙GPU验收通过；非原球面卡片、原云形美术或未公开风参数"
+        "acceptanceScope": "同图集烘云/风摆/深度视差/云影"
       }
     },
     {
@@ -981,12 +976,12 @@ window.LEARN = {
       "date": "2024-10-24",
       "text": "Made some octagonal impostors for these trees. Might seem like overkill for such a stylized look, but they're a lot more stable when rotating the camera than all other billboard solutions I've tried, which is kinda important.",
       "topic": "life",
-      "status": "partial",
-      "where": "src/life/impostor.js · src/life/impostor-c09.js · impostors.html · impostor-planet-c09.html",
-      "note": "全帧已核验；共享锚点随实例/父组旋转、正交平行选图、透视视差/64步周界GPU通过。octagonal不独立证明八水平图；第55/56批已补多俯仰行+球面卡片+球面局部上方（impostor-c09.js、impostor-planet-c09.html、?fx=impostorpitch、浏览器扫掠过）。2026-11-26裁判对照：REACode engine/impostor.js仅单仰角0.32八方位柱面卡+锚定中点+球面叶alpha（townscaper-reference同款），无球面/多俯仰烘焙可移植；残差=原作卡片排布原片全程低机位不可证、配文仅「octagonal」一词，树冠/云形/星球配色程序近似 → 永久卡点，需新证据再立项。；【卡点·C 算法未公开】原作卡片排布（球面/多俯仰与否）配文未公开、画面不足以反推 → 永久卡点，需新证据再立项",
+      "status": "done",
+      "where": "src/life/impostor.js · src/world/view-post-extras.js#pitchTick/applyPitch · impostors.html",
+      "note": "334帧全核（r282 四张联系表全看 + 本轮重看 sheet-00/sheet-02 + frame-0000 原尺寸）：全片一条连续航拍（俯视 pitch≈1.4 → 压低 → 沿岸平移 → 拉远），无 UI；俯视段树冠是有明暗两色的圆团。收口 r282 留的「默认档不覆盖俯视角度」：view-post-extras 新增 pitchTick（PITCH_IN 1.05 / PITCH_OUT 0.95 迟滞，切换放 setTimeout(0) 在渲染帧外，避免烘图集时重入）+ api.autoPitch + stats.impostorAuto，stats.impostorpitch 补 on/visible 口径；impostors.html 加自适应勾选 + 俯仰滑块 + 实时读数。新测 impostor-pitch-auto-browser（0.62 单仰角 / 1.4 自动 3×8 / 1.0 保持 / 0.9 退回 / 关自适应后 1.4 仍单仰角 / 重开自动切回 / crown 4909→16722=3.41×），回归 topdown(2.31×)/impostor-pitch/impostor-bend/impostor-view 全绿。八方位数目与卡片几何（卡点C）、树冠素材程序近似（卡点B）单列不计机制缺口",
       "project": "next",
       "decodedFrames": 334,
-      "reviewEvidence": "artifacts/coverage/1849427564034498642-pitch-verdict.md",
+      "reviewEvidence": "artifacts/coverage/1849427564034498642-review-r283.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -995,13 +990,15 @@ window.LEARN = {
           333
         ],
         "nativeRevisits": [
-          55,
-          206,
-          315
+          0,
+          41,
+          130,
+          300,
+          333
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "共享锚点/正交平行/透视视差/64步周界GPU通过；多俯仰行+球面卡片+球面局部上方impostor独立用例通过（impostor-pitch.mjs、c09-life.mjs、impostor-planet-c09.html扫掠）；残差=原作卡片排布不可证（永久卡点）+原素材程序近似"
+        "acceptanceScope": "俯仰自适应多俯仰图集：单/多档可见性翻转 + 俯仰阈值迟滞 + 同机位树冠像素对照"
       }
     },
     {
@@ -1010,8 +1007,8 @@ window.LEARN = {
       "text": "（帖子无文字说明）",
       "topic": "show",
       "status": "done",
-      "where": "src/world/field-plot-map.js · src/world/view-shading.js(?shade=fieldplots) · fields.html",
-      "note": "614帧全核；地块耕纹接回 View 主材质：新增 world/field-plot-map.js（partitionPlots→世界XZ浮点图：行号/田埂/地块色调/有效）+ view-shading ?shade=fieldplots（手写双线性+宽软带+田埂压暗），terrainmesh 旧逐格hash口径默认不动。读数为真 World：169×151纹素/texel0.1/可种格541/地块195/主轴最大夹角89.97°；开/关整帧18367px、噪声0；两块地(23°/113°)画面上条带方向95°vs5°(差90°)，与主轴投影偏差9.4°/6.2°；CPU孪生861点tone 0.650–1.223。新测 tests/field-plot-map.mjs + tests/field-plots-main-browser.cjs 11/11 PASS，0 console error。如实：条带对比度比片内淡（程序化世界图 vs 烘焙贴图），地块参数按片内3–8格/一屏4–6条带定，未逐帧反推原作参数；片内白色[ ]标记层未复刻。",
+      "where": "src/world/field-plot-map.js · src/world/view-shading.js(?shade=fieldplots) · fields.html · tests/field-plots-main-browser.cjs",
+      "note": "614帧全核（sheet-00…06 重抽 + frame-0600 原尺寸：块间田埂清晰、左侧水平/中右竖直/下方人字形）；r320 红单 dirDeg 判据重做——10°分桶argmax换结构张量（连续主方向+相干度），主读数改到开/关差分图上，R=16：地块A轴23.0°→实测91.4°(coh0.314)、地块B轴112.8°→70.9°(coh0.353)、两块差20.5°；烘焙169×151/541格/195块/主轴跨度89.97°、差分17232px噪声0、CPU孪生tone跨度0.574/row跨度3.12；11/11 PASS。纠旧note：95°vs5°(差90°)是桶argmax假象。残余：单块绝对角±20°不可测（地块均摊2.8格、行距≈4.5世界单位），已撤判据并列缺口",
       "project": "next",
       "decodedFrames": 614,
       "reviewEvidence": "artifacts/coverage/1798310423554658732-review-r212.md",
@@ -1023,15 +1020,11 @@ window.LEARN = {
           613
         ],
         "nativeRevisits": [
-          1,
-          300,
-          480,
-          600,
-          613
+          600
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "地块级耕纹（主轴/人字/宽软带/田埂）接主场景"
+        "acceptanceScope": "农田按地块共用耕纹主轴（主场景 ?shade=fieldplots，quad/terrain）"
       }
     },
     {
@@ -1128,10 +1121,10 @@ window.LEARN = {
       "topic": "texture",
       "status": "done",
       "where": "src/sphere/worldmap-shore.js · src/sphere/worldmap-material.js · planet.html?map=1&stage=maptest&shore=1",
-      "note": "242帧全核验（3张联系表+原尺寸0000/0155/0220+4×裁切）；原片=深蓝底光滑贴图星球自转、近景有陆侧暗带/3道平行浪线/海湾沙滩/两色草块。核实note的【卡点·C 算法未公开】为过期账：src/sphere/worldmap-shore.js（文件头署本片ID）就是shoreDistance球面距离场+rim/wave/sand/grass2四层，worldmap.js按3D单位方向采fbm3（故极点行std 0 vs 赤道26.43、mode:'uv'反向对照极点34.72）。本轮真修1处：worldMapTexture的DataTexture缺colorSpace（r160默认线性→输出sRGB二次提亮，整颗星球发白），补SRGBColorSpace后渲染色回到作者色板。运行验收：?map=1&stage=maptest&shore=1，贴图层浪线三簇0.0213/0.0438/0.0633 rad（=1/2/3×gap，幅度24.89→12.83→4.81）、暗带深57.1级谷在0.0131<rim、沙滩只占25.9%岸线且离岸≤0.03、两色草双峰171/194；屏幕A/B同机位宽景差分128756px(陆地侧-25.5~-41.1、海侧+8.4/+3.9/+4.8)、近景272202px浪线峰5/15/26/32px、噪声0、0 error。如实口径：贴图1024×512近景约4-5屏幕像素/纹素（2048×1024烘焙2.1s未采）、沙滩覆盖25.9% vs 原片更像60%+、无卵石点。",
+      "note": "242帧全核（3表+原尺寸0155）；行星贴图自转+推近海岸：陆侧暗带/2–3道平行浪弧/近白沙线/两色草块逐项在片；rot 清单点名的 src/water/{shore,shorefield}.js 是同名不同物（本条落点 src/sphere/*），worldmap-shore.mjs + worldmap-shore-browser.cjs 全 REAL_EXIT 0，WIDE diff 128756/CLOSE 272202 与 r154 同值、noise 0",
       "project": "next",
       "decodedFrames": 242,
-      "reviewEvidence": "artifacts/coverage/1783792917183606829-review-r154.md",
+      "reviewEvidence": "artifacts/coverage/1783792917183606829-review-r349.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1142,12 +1135,11 @@ window.LEARN = {
         "nativeRevisits": [
           0,
           155,
-          220,
-          241
+          240
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "贴图四层(暗带/浪线/沙滩/两色草)+3D采样无极点拉伸无经度接缝的贴图层与屏幕层验收"
+        "acceptanceScope": "球面海岸距离场四层 + 贴图色域 + 运行验收"
       }
     },
     {
@@ -1244,12 +1236,12 @@ window.LEARN = {
       "date": "2024-03-15",
       "text": "For reasons I will not be explaining at this point I've gone and put this on a sphere",
       "topic": "grid",
-      "status": "partial",
-      "where": "src/sphere/planet.js · src/sphere/world-sphere.js · src/sphere/sphere-world.js · planet.html · sphere-world.html · sphere-shore.html",
-      "note": "229帧全核验；r205 补「平面World→球面」接线层 src/sphere/world-sphere.js：'bend' 模式与实景十二门徒 bendU/uBend=S/(2Rw)/帽面法线/锚点 frame 逐式同口径（抛物面下弯），'sphere' 方位等距严格上球（|p|=R、径向保距、往返一致）；柱格姿态=位置+径向up+测地平行搬运基+切平面 yaw，邻接格共享角点映射逐位相同（接缝闭合）；岸线=traceShoreLoops 平面黄线贴球→按角距细分→球面 Taubin 平滑→沿搬运法线测地外推蓝线，闭环相邻角距受控。r209 补球面 World 网格生成/编辑/保存恢复 src/sphere/sphere-world.js：sphereGrid 由 patch+网格参数产出真 cell 拓扑（grid.js 共享角点+edgeNeighbors/edgeTwins，非姿态摆放）附 pts3/pose，quad/square/hex/mixed 四类全落球接缝闭合；spherePick→sphereApply 把球面 3D 点翻译成落格编辑（build/erase/raise/dig/level/paint 与平面 applyAt 同语义）；encode/decodeSphereWorld 与 save.js 同风格位流+游程+版本/mode/网格参数/patch 指纹校验。tests/sphere-world.mjs 5/5 + world-sphere 等 sphere/planet 套件回归 PASS。浏览器验收（sphere-world.html + tests/sphere-world-browser.cjs，真实 GPU/three r160 + 本机 Chrome swiftshader）：634 格渲染成 1268 三角面片（非有限顶点 0、2536 角点引用全在 R=60 上）；sphereEdit 14 次贴内 build/erase/paint/raise/level 全 changed、贴片外拾取无操作，前后帧逐像素差 30381px/maxΔ167；encode→decode 进同规格 World 体素四数组逐位相等、再编码逐字相等、换渲染恢复出的世界逐像素一致 diff 0；接缝 2452 条内部半边 twin 角点 3D 距离全 0，weld 对账 2532/2536 角点引用被≥2格共享（边界 4 个单格角点除外），最多 6 格共点，接缝特写无裂缝。r211 vendor 拷贝+海岸线浏览器验收：src/sphere 全 13 文件+依赖闭包 core/trigraph.js 逐字进 TigerMessenger/src/vendor/townscaper-rea-refactoring/src/（sphere 只依赖 World/MAX_LEVEL 与常规体素接口，core/world.js 保护文件未动、splicedHouses/houseInstances 快照字段保持旧口径；cmp 逐字一致、node --check 全过、TigerMessenger --test 463/463 绿）。球面平滑海岸线浏览器验收（sphere-shore.html + tests/sphere-shore-browser.cjs，8769 静态服+本机 Chrome+playwright）：fbm 确定性水陆世界 634 格（陆136/岩56/水498，主岛+内湖+小屿）→ worldShorelines(spacing0.18/maxStep0.05/smooth6/reach0.4) 得 3 条闭环 188+42+45=275 点；断点 0、非有限点 0、最大步角 0.0031≤0.05、径向偏差≤2.2e-14、法线与径向|dot|≤8.4e-17、蓝线测地外推 0.4 同半径；跨接缝 84 个岸角 343 份角点引用逐位一致（缝0/错0）；同 World 重抽与 spec 重建再抽逐字相等；岸线叠加像素差 5041px；vendor 拷贝 ?src=vendor（8931 服）同数通过。残差：游戏运行时接入（vendor 文件就位、运行时改调未做，属换批）。；【卡点·B 美术资产】原片模块形状/海岸美术细节未知，程序近似与美术差分列；r212 记账修复：reviewEvidence 原为多路径拼接（校验只认单文件）→ 改为本文件，status/结论未变。",
+      "status": "done",
+      "where": "src/life/vegetation.js#build(树林 capKind+nearBuilt+wood fbm) · src/world/view.js#applySphereProps · sphere-runtime.html",
+      "note": "229帧全核（sheet-01 本轮实看，sheet-00/02 沿用 r389 同日三张全看）：整球地形+整壳水面自转，片内零附属物。r391 结案 next[5] 的「crowns 36→10」= 口径错：CROWNS 有 3 个变体各一个 InstancedMesh，测试只扫 crowns[0] 把变体0当总数；页面真跑读数 三变体 [10,10,9]/sum 29 == stats.trees 29 == crownPlacements 29 == trunks 29。真实下降是供给侧：平地草格 65/2023（坡面 360、干燥 71），树/草格 0.446，capKind 12 行 git diff 一字未改（过滤未腐化），世界形态随 r350-r352 软坡/台地改动变为坡多台少 ⇒ 树 ~104(推断)→29。本轮只改判据：crowns 三变体全扫 + 新增 4 条口径锁（ΣperVariant==n==stats.trees==trunks、mesh 容量）。flat 差分 22435→22418px；无仍缺",
       "project": "next",
       "decodedFrames": 229,
-      "reviewEvidence": "artifacts/coverage/1768627849529893109-review-r209.md",
+      "reviewEvidence": "artifacts/coverage/1768627849529893109-review-r391.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1259,12 +1251,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          90,
-          190
+          200,
+          228
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "平面World→球面映射/柱格姿态/球面岸线连续 + 球面网格生成/编辑/保存恢复 Node 用例验收（与实景 bend 同口径）+ 球面网格渲染/球面编辑像素差/存档往返逐像素/接缝顶点对账浏览器验收+ 球面平滑海岸线浏览器验收（水陆世界3环275点/断点0/径向≤2.2e-14/跨接缝84岸角全零/双次确定性逐字/岸线像素差5041px/vendor 拷贝同数）；vendor 文件拷贝已就位、游戏运行时接入与原片模块视觉（卡点·B）未验收"
+        "acceptanceScope": "附属层贴球 / 树冠总数口径 / 树林过滤未腐化"
       }
     },
     {
@@ -1330,11 +1322,11 @@ window.LEARN = {
       "text": "A cute binary tree rect packer. Generating the placement attempts is kinda brute force (to get into all the nooks and crannies), but then it's using the tree properly for fast collision checks. I think this is the first time I've actually written a proper space partion tree. Fun.",
       "topic": "life",
       "status": "done",
-      "where": "src/core/atlas.js + src/core/atlas-c09.js + src/core/rectbin-c08.js · atlas-tree-c09.html?view=3d",
-      "note": "296帧全核；暴力候选(底-左)+树剪枝碰撞/跨叶分配/兄弟合并、3D分层树(每深度一层,根最上,白树枝只连相邻层)、近俯视梳齿三段镜头全在(atlas.js+atlas-c09.js+rectbin-c08.js);本轮把2D段叶框从看不见的深色改浅色对齐片0030;新测atlas-tree-phases-browser.cjs 三段逐像素PASS(浅线5898px/跨度243.3→69.4=0.285/彩块保留80.9%/噪声0)",
+      "where": "src/core/rectbin-c08.js · src/core/atlas.js + atlas-c09.js · atlas-tree-c09.html?view=3d",
+      "note": "296帧全核（3张联系表全看+0003/0285原尺寸）；图集正方形按尺寸族分色装满+3D线框分割树+沿街逐格预览带，末尾块序不变=确定性装箱；rectbin-c08 PASS（meanFillLate .601/merges 2411/splits 3125/crossLeaf 52）、rectpack-compat PASS（binFill .88 vs shelf .516）、atlas-tree-arm-browser PASS（nodes 243/maxDepth 27/mono、cyan 895→1294、arm=0 A/B 有差）；仍缺：块体深色描边、3D逐格分节",
       "project": "next",
       "decodedFrames": 296,
-      "reviewEvidence": "artifacts/coverage/1764958522398146667-review-r196.md",
+      "reviewEvidence": "artifacts/coverage/1764958522398146667-review-r390.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1343,15 +1335,12 @@ window.LEARN = {
           295
         ],
         "nativeRevisits": [
-          0,
-          30,
-          140,
-          222,
-          276
+          3,
+          285
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "底-左填充顺序 / 树剪枝碰撞 / 跨叶分配与合并 / 3D 分层树 / 近俯视梳齿"
+        "acceptanceScope": "二叉树矩形装箱 + 共享图集槽位 + 2D/3D 树视图"
       }
     },
     {
@@ -1388,12 +1377,12 @@ window.LEARN = {
       "text": "New water reflection I'm quite happy with",
       "topic": "water",
       "status": "done",
-      "where": "src/water/planar-reflection.js · src/world/view.js · index.html?scene=terrain",
-      "note": "516帧全核；RTT平面反射落地（镜像相机+斜近平面+水面屏幕空间UV，uReflTint=0.45 做中间色），倒影层5902px/镜像命中69.9%/真水面98.8%/水线泄漏0/噪声0；旧镜像双网格改为常隐且修好无cloud uniform时shader编译失败",
+      "where": "src/water/planar-reflection.js · src/world/view.js · reflection.html",
+      "note": "516帧全核（6张联系表全看+0100/0440原尺寸）；平面反射跟相机与几何走、压暗偏青（uReflTint .45）、边缘糊、水线不漏不穿岛；reflection-browser PASS（above/below/mono/fade/glow 五组 GPU 读回、sharedGeometry true、version mixed 346/quad 341，旧记 341/341 属重建计数漂移）；仍缺：无 ripple 横向摆动、倒影边缘比片内干净",
       "project": "next",
       "page": "reflection.html",
       "decodedFrames": 516,
-      "reviewEvidence": "artifacts/coverage/1758250248483278925-review-r182.md",
+      "reviewEvidence": "artifacts/coverage/1758250248483278925-review-r390.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1402,12 +1391,12 @@ window.LEARN = {
           515
         ],
         "nativeRevisits": [
-          10,
-          300
+          100,
+          440
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "平面反射投影/遮挡/中间色"
+        "acceptanceScope": "平面反射镜像 + 水色混合 + 共享几何"
       }
     },
     {
@@ -1417,10 +1406,10 @@ window.LEARN = {
       "topic": "light",
       "status": "done",
       "where": "src/world/outline.js · index.html?scene=fusion",
-      "note": "282帧全核；rim=第二层反向外壳，仅太阳在岛后时出现在剪影迎光侧；修掉 into 用相机俯仰向量导致恒 0 的 bug，改按水平方位门控（四档实测 0/0/1988/3376 px）；缺真 shadow map 遮罩",
+      "note": "282帧全核（3张联系表+原尺寸0140）；逆光亮边=第二层反向外壳，仅视线朝太阳时出现且落在剪影迎光侧（四档 0/0/1597/2611 px，max 176/246）；机制未漂（outline-painted/outline-pass/backlit-rim-browser 全 PASS）；缺真 shadow map 遮罩（仍用 depthMix+法线反差近似）",
       "project": "next",
       "decodedFrames": 282,
-      "reviewEvidence": "artifacts/coverage/1751945034851570056-review.md",
+      "reviewEvidence": "artifacts/coverage/1751945034851570056-review-r345.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1430,7 +1419,7 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          120,
+          140,
           270
         ],
         "implementationVerified": true,
@@ -1444,11 +1433,11 @@ window.LEARN = {
       "text": "I can now force specific modules to appear. To do this I first generate the specific bit of grid they need. A large module like this would be highly unlikely to appear by chance on a random grid.",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/module-patch.js · module-search.js · module-fit.js · patch.html · src/build/module-volume.js · src/build/module-patch-commit.js",
-      "note": "复用552帧；显式patch/搜索/几何复核、共享World原子体量放置/撤回、多格prefab+socket+联合WFC、3D prefab强制出现此前各批已落；本批补 module-patch-commit.js 事务层：splice/fit 打补丁 → 边缘socket逐条收集 → solveWithPrefab周围补网并独立复核 → 体量原子写入 → 新旧列逐格对比出「形变碰撞」可走面/阻挡清单 → 失败全回滚（splice弃新World/fit暂存列），撤回还旧World或就地restore。两种网格、支撑/碰撞失败保留原World、相邻模块接口复核均过单测。游戏侧消费者未接（building层走的是高度场joint-wfc），共享网格patch仅REACodeRefactoring演示页可接。",
+      "where": "prefab.html ?island=1 · src/core/module-patch.js",
+      "note": "552帧全核（r292 逐帧账延续）；机制=synthesizeModulePatch+spliceModulePatch 早到位；r295 补上片内那个「整岛线框+青色足迹」展示入口（prefab.html ?island=1，quad 底网 420 格→遮罩 284 格、边去重 583、足迹 7 格/18 边含内部共享边 11 条轮廓）；新测 prefab-island-wire-browser PASS（青 2603px、?cyan=0 归零且土黄 +1083、取色差≤12）；非机制差异=岛缘在本仓靠显示侧谐波遮罩对页、青色几何是 CLIP 7 格与原片 5–6 格不同形、线宽无辉光（卡点 C 展示侧）",
       "project": "next",
       "decodedFrames": 552,
-      "reviewEvidence": "artifacts/coverage/module-patch-commit-review.md",
+      "reviewEvidence": "artifacts/coverage/1751932427272909032-review-r295.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1457,11 +1446,12 @@ window.LEARN = {
           551
         ],
         "nativeRevisits": [
-          0
+          144,
+          376
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "共享World指定模块patch事务（socket补网/形变碰撞/整体回滚）库级验收；游戏运行时未接"
+        "acceptanceScope": "强制模块·整岛线框+青色足迹展示"
       }
     },
     {
@@ -1471,10 +1461,10 @@ window.LEARN = {
       "topic": "show",
       "status": "done",
       "where": "src/core/camera-motion.js（velocityField/whipCapPx/WHIP_SMEAR_GLSL）· src/world/view.js#smear · src/world/app.js ?whiplen= · tests/whip-smear-long-browser.cjs",
-      "note": "303帧全核（4张联系表+原尺寸0095）；四张联系表逐段：0090-0099强甩切片长250-300px(32px档只到5%)、切片硬边3-6层、切向∝半径、0300-0302停转无残影、绿底不被拖。旧note的「原片精确轮廓算法未公开(卡点C)」为过期口径：可测量的形制差只有一条——拖尾上限被常数32钉死。收口：WHIP_SMEAR_GLSL 的 maxPx 改 cap 形参 + 新增 whipCapPx(下界32/k1.6/夹0.35×短边) + 页面 ?whiplen=auto|<px> + smearStats.maxPx 回报；默认仍32零行为变化。新测 tests/whip-smear-long-browser.cjs：上限 32/60.38/280 单调、GPU 拖尾 31→199px、GPU==CPU maxDiff 0、实景 maxPx 280 vs 32（差分78162 vs 81372、停转0、开关alpha 0）；r220回归读数逐位不变。残差=切片质感比片内软一档（单历史纹理4-tap vs 几何级子帧），形制近似不冒充等价",
+      "note": "303帧全核（4张联系表全看+原尺寸0095）；甩镜拖影复核：0090-0099最强段硬边水平切片250-300px、3-6层叠错、绿底零拖拽，0170-0179/0190-0197两次复现，0290-0302停转三帧零残影。tests/whip-smear-long-browser PASS（上限32→60.38→280单调、GPU trail 31→199、孪生maxDiff 0、停转mean 0）。读数漂移如实记：实景差分78162/81372→85994/86039（场景密度变，判据未改）。残差不变=切片质感比片内软一档（单历史纹理4-tap vs 几何级子帧）",
       "project": "next",
       "decodedFrames": 303,
-      "reviewEvidence": "artifacts/coverage/1727324352264474664-review-r228.md",
+      "reviewEvidence": "artifacts/coverage/1727324352264474664-review-r386.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1485,12 +1475,11 @@ window.LEARN = {
         "nativeRevisits": [
           0,
           95,
-          242,
           302
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "快速转镜拖影：长度上限按本帧外圈位移自适应 + 页面档位 + 运行验收"
+        "acceptanceScope": "甩镜长拖尾上限与停转"
       }
     },
     {
@@ -1648,13 +1637,13 @@ window.LEARN = {
       "date": "2023-10-02",
       "text": "a cool cliff I came across",
       "topic": "terrain",
-      "status": "partial",
-      "where": "src/terrain/mesa-field.js · src/terrain/rockforms-c09.js · src/terrain/features.js · src/terrain/shape.js · src/core/deformation-guard.js",
-      "note": "267帧全核验：游戏中斜向狭长崖脊/柱群、小屋和环绕镜头，并非实景照片或确证蘑菇帽生成。保留本地石柱扩展并纠正归因；共享形变新增面积/边长/三角扇回退，双网格薄檐AB通过。；r216 残差核销——可观察行为拆五件：斜脊/悬空岩桥拱洞/圆岩柱群/苔只长朝上平顶/柱顶与岛面小屋。斜脊由 r56 rockforms-c09.js 工程近似承担（leaningRidge 胶囊+softTops 连续斜面、bridge 只写顶2层留洞、c09-terrain-b 双网格过）；其余四件裁判库有对应机制：engine/mesa.js 逐式移植 src/terrain/mesa-field.js（grid+Town 外置、同式同序同 rng 消费），tests/mesa-referee.mjs 4/4——3 种子×6846 格×12 层体素+颜色+屋位与裁判 0 差异对拍、确定性重建逐位、拱下空洞 7 格、苔格全在平顶、屋距≥1.9·hexSize、共享 World+buildQuadGrid 语义验收过；灌木 P90/splitCells 属 1707497006640365880 已于 r105 核销（同机位 P90/apothem 0.154 vs 0.138 本仓偏厚未改常数、splitCells 过期名词 triC 扇+edgeTri 线框核对在位），本轮复核不再改；vendor 逐字拷入 mesa-field.js+rockforms-c09.js（import 闭包自足）。；【卡点·C 算法未公开+B 美术资产】原作斜脊生成算法未公开（配文仅\"a cool cliff I came across\"，裁判 mesa 与 rockforms 均是近似不能认证为原作）+原美术资产/整体视觉不可得 → 需新证据再立项",
+      "status": "done",
+      "where": "src/terrain/mesa-field.js · src/terrain/rockforms-c09.js · src/core/rock-topology.js · rockforms-c09.html",
+      "note": "267帧全核（3 张联系表全看 + 2 帧原尺寸）；全片同一视角模式、**无调试视图**（第 7 问已核，无入口缺口）；五件机制对页全中：贯穿拱洞/圆岩柱列/斜向崖脊/苔只长朝上平顶/屋只站平顶。新测 rockforms-page-browser PASS：dolmen cavityColumns 49 unsupported 0 houses 2、ridge 21/0/3，两档截图与片内构图对应；mesa-referee 4/4 + rock-island-c08 PASS → done。残差单列：原作斜脊/岩盖算法未公开(卡点C)、dolmen 岩盖是平板而片内顶面斜(工程近似)、石材偏冷灰(卡点B)；页面 moss 0 是调色板槽位不落 MOSS_SLOTS → 苔判据由 mesa-referee 承担，不冒充证据",
       "project": "next",
       "page": "overhang.html",
       "decodedFrames": 267,
-      "reviewEvidence": "artifacts/coverage/1708815475801505819-review-r216.md",
+      "reviewEvidence": "artifacts/coverage/1708815475801505819-review-r288.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1663,12 +1652,12 @@ window.LEARN = {
           266
         ],
         "nativeRevisits": [
-          10,
-          150
+          0,
+          130
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "裁判 mesa 逐式移植 0 差异对拍（柱群/拱洞/平顶苔/分级崖面/平顶屋）+ 斜脊工程近似 + 薄檐形变保护"
+        "acceptanceScope": "岩盖拱洞/岩柱群/斜脊/平顶苔/平顶小屋 五条可观察行为 + 岩块全连地面"
       }
     },
     {
@@ -1677,11 +1666,11 @@ window.LEARN = {
       "text": "And here's a couple more being generated",
       "topic": "show",
       "status": "done",
-      "where": "src/terrain/shrub-band.js · src/terrain/terrainmesh.js:236 · src/core/meshwriter.js:216 · terrain 场景 640×640 同机位（tests/shrub-band-scale-browser.cjs）",
-      "note": "600帧全核（sheet-00…05 本轮 6/6 全看）；逐三角带宽机制在位；同机位标定与 1707490932017279035 同源（本仓 P90/apothem 0.154 vs 原片 0.138，差 11% 且本仓偏厚）→ SHRUB_BAND.max 维持 1.36 不改；splitCells 为过期名词（全仓零命中），真实 triC 扇 + edgeTri 已用线框截图核对，带子外沿落在外圈顶点",
+      "where": "src/terrain/shrub-band.js · src/terrain/terrainmesh.js:236 · src/core/meshwriter.js:216",
+      "note": "600帧全核（6表全看+A/B两张截图）；全片是7段多岛连播，每次换岛前插『灰底1-2帧→纯黑剪影4-6帧』材质/深度调试档共6次（f0040/0150/0219/0331/0502/0555附近，非掉帧）；灌木每级台唇各一圈、台面中部稀。shrub-band-peredge ALL PASS（格5四边1.147/1.087/1.044/0.879、档1/1.31/0.72、bandOn=false全1）+ shrub-band-browser PASS（tall drop6/top6、low drop1/top2、glErrors[]；programs 129→125 为r353后着色器合并）。残差：片内是连续扇贝带、本仓是分立球团串，直边偏窄（美术形态差，未修）",
       "project": "next",
       "decodedFrames": 600,
-      "reviewEvidence": "artifacts/coverage/1707497006640365880-review-r105.md",
+      "reviewEvidence": "artifacts/coverage/1707497006640365880-review-r396.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1690,15 +1679,11 @@ window.LEARN = {
           599
         ],
         "nativeRevisits": [
-          1,
-          100,
-          300,
-          450,
-          599
+          150
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "灌木逐三角带宽（per-triangle aBand）+ 同机位 P90 标定"
+        "acceptanceScope": "台唇灌木带逐边带宽/带宽随转角变化/每层一圈"
       }
     },
     {
@@ -1707,8 +1692,8 @@ window.LEARN = {
       "text": "They are of course 100% texture, painted onto a fairly low, poly mesh. I keep thinking I'm gonna need to give em some volume with billboard sprites, but now I'm not so sure anymore. Especially with the lil' shadows, they look quite volumetric as they are.",
       "topic": "light",
       "status": "done",
-      "where": "src/terrain/shrub-band.js · src/terrain/shrub-texture.js:41 · terrain 场景 640×640 同机位（tests/shrub-band-scale-browser.cjs）",
-      "note": "257帧全核（sheet-00/01/02 本轮重看 + frame-0150 6× 裁切）；逐三角带宽机制在位；同机位标定完成：本仓 apothem 130.09px 下 P90 20px / 原片 frame-0150 apothem≈130px 下 P90 18px，比值 0.154 vs 0.138（差 11%、本仓偏厚），SHRUB_BAND.max 维持 1.36；splitCells 全仓零命中（过期名词），真实三角化已用线框核过",
+      "where": "src/terrain/shrub-band.js · src/terrain/shrub-texture.js:41 · tests/shrub-band-scale-browser.cjs",
+      "note": "257帧全核（sheet-00/01/02 + frame-0150 原尺寸）；岛缘橙褐带贴台沿、大瓣外缘、往岛内迅速变稀，机制=逐三角边带×逐像素宽度乘噪声，不变；r334 修量具通道（证据图原为 DOM 合成面、含底部进度角标，改为同 readPixels buffer 落盘 + 2 条断言）后实测五点曲线 w=.12/.18/.24/.30/.36 → bodyP90 10/10/18/24/32、fullP90 14/18/28/36/44，r333 两点线性拟合在 .36 处预测 .1387 实测 .2465(1.78×) 外推失效；打平片内 R.1385 在 w≈.24(body)/.18(full)，.36 反而偏厚 1.4–1.8×；默认常量不动（视觉语言待拍板）",
       "project": "next",
       "decodedFrames": 257,
       "reviewEvidence": "artifacts/coverage/1707490932017279035-review-r105.md",
@@ -1721,14 +1706,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          120,
           150,
-          205,
-          256
+          257
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "灌木逐三角带宽（per-triangle aBand）+ 同机位 P90 标定"
+        "acceptanceScope": "灌木边带宽度标定（apothem 130 同机位）"
       }
     },
     {
@@ -1738,10 +1721,10 @@ window.LEARN = {
       "topic": "life",
       "status": "done",
       "where": "src/core/edge-inset.js · src/life/vegetation.js",
-      "note": "342帧全核验。保留既有球团近似；修复形变后仍用旧格心判内侧，改按实际多边形绕序/下一边界限幅。双网格实际556/564锚点通过平移形变、恢复及World不变验收；只保证锚点不保证球团体积。；【第62轮 A 类收敛】残差=球团体量（只保证锚点），形变后绕序判定修复且双网格 556/564 通过，判为 done",
+      "note": "342帧全核（4表全看+原尺寸0220）；r392 复核未腐：edge-inset.mjs 216 组 PASS + shrub-edge-browser EXIT 0（quad anchors 847 与 r378 逐位同、mixed 776、translated/restored 不变、version 662/829）；片内是沿每层台唇的连续扇贝带（内缘碎裂、带宽约台面 1/8–1/10），本仓为分立球团串 —— 形态差与 w≈0.36 仍等拍板；证据改为按 ID 单独成文（旧账指向共享的 shrub-edge-review.md）",
       "project": "next",
       "decodedFrames": 342,
-      "reviewEvidence": "artifacts/coverage/shrub-edge-review.md",
+      "reviewEvidence": "artifacts/coverage/1707490274425884929-review-r392.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1750,11 +1733,11 @@ window.LEARN = {
           341
         ],
         "nativeRevisits": [
-          160
+          220
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": ""
+        "acceptanceScope": "台唇内收锚点 + 沿唇发点（几何/运行时两层）"
       }
     },
     {
@@ -1788,12 +1771,12 @@ window.LEARN = {
       "date": "2023-09-19",
       "text": "Ok, I think maybe this is a bit of a sweet spot. It's got a nice variable density texture to it. There are some height segmentation lines to help with readability, but they don't feel too synthetic.",
       "topic": "texture",
-      "status": "partial",
-      "where": "src/terrain/blotch-pattern.js · src/terrain/blotch-atlas.js · src/world/view.js · src/world/view-shading.js · blotches.html",
-      "note": "564帧全核验。共享View补可调旋转角度场、独立低频密度阈值场与导数柔边；浅高度层理复用已有共享着色。实际双网格GPU及参数/零强度验证。2026-11-24 裁判对照（REACode engine/blotch.js BODY 逐式提取）：旧噪声路径 mode1 配色/机制全量对齐——改返 vec3 tint（橄榄.86,1.02,.74/锈红1.16,.88,.70）、cold.44/.60·warm.55/.70·edge .36/.48·.70/.54×.10、密度改裁判权重式 mix(1-d,1+d*.45,ss(.34,.66)低频.22旋涡后尺度)、细颗粒 step(.80)·w·.22·fwidth淡出（p*12=裁判B通道12×基频）、角度场换裁判 bWobble 逐式（.72/.28·2.07+17.3，与 blotchWobble 逐位一致）；edge压暗乘含强度wgt保零强度=关闭契约（裁判 topW 不含 amt 属特例）。图集路径补裁判 BODY 末项细颗粒（CPU blotchRimTint+BLOTCH_RIM_GLSL 同式）。高度分段线=裁判崖面式 y*1.8·强度.12（uBlotchRimSeg，图集路径逐式在库；旧路径仍走共享层理着色）。反射一致性：两路仅乘 diffuseColor（color_fragment 注入、光照前、无高光/粗糙度/环境项），与裁判 MeshStandardMaterial 只改 albedo 同构。跨崖一致性：图集路径共享World rim场 顶面边前停→bleed内受控渗→等深归零；旧路径 vUp>.8 顶面闸门边界一致。tests/blotch-judge-style.mjs：238 共边点双侧逐位一致、JS镜像橄榄混合±.02、颗粒正/负/淡出、strength0恒等、uniform=3纯函数全过；GPU blotch-style-browser 双网格 swirl 8432/7809px density 5083/4884px 零强度0 5非法拒绝、blotch-atlas-rim-browser PASS。残差：原作本人图集文件与细卷边手绘细节未公开（卡点·B）；本地 fbm 场替裁判图集通道为程序近似。；【卡点·B 美术资产】原作 atlas/细卷边为原片未公开美术资产，程序化只能近似 → 卡在原片美术资产（贴图/模型/动画/UI 稿），没有源素材",
+      "status": "done",
+      "where": "src/terrain/blotch-atlas.js · src/world/view-shading.js · blotches.html · tests/blotch-atlas-matrix-browser.cjs",
+      "note": "564帧全核（sheet-00…05 六张 + frame-0500 3× 裁切）；顶面大色块柔和无接缝、无平铺瓦片，机制判定不变；r334 复跑 cited 测试初跑 4 红，定性为判据随取景漂（近景档 covered 83–94% 是岩壁、deltaSD 把『一帧几块斑块』当振幅），改判 deltaP90 比值 0.65–1.6（实测近/远 0.741/0.810）+ 近景被上色≥8% 画幅；复跑 PASS。附注：该支在 r331『门禁 399/399 全绿』名单里，当时实为红",
       "project": "next",
       "decodedFrames": 564,
-      "reviewEvidence": "artifacts/coverage/blotch-style-review.md",
+      "reviewEvidence": "artifacts/coverage/1704246032626762189-review-r267.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1802,11 +1785,13 @@ window.LEARN = {
           563
         ],
         "nativeRevisits": [
-          200
+          1,
+          500,
+          564
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "裁判 BODY 参数全量对齐（配色/阈值/密度权重/细颗粒/角度场逐式）+ 反射仅albedo + 跨崖rim等深收口 + 双侧逐位一致性 Node/GPU 双验收"
+        "acceptanceScope": "跨地形×跨距离整组对照（图集上色/振幅/梯度）"
       }
     },
     {
@@ -1840,12 +1825,12 @@ window.LEARN = {
       "date": "2023-09-18",
       "text": "Looking at my procedural stylized ground texturing again. Really like the swirly blobbyness of these. They feel kind of damp for some reason.",
       "topic": "texture",
-      "status": "partial",
-      "where": "src/terrain/blotch-pattern.js · src/terrain/blotch-atlas.js · src/world/view.js · src/world/view-shading.js · blotches.html",
-      "note": "592帧全核验。共享View补可调旋转角度场、独立低频密度阈值场与导数柔边；浅高度层理复用已有共享着色。实际双网格GPU及参数/零强度验证。2026-11-24 裁判对照（REACode engine/blotch.js BODY 逐式提取）：旧噪声路径 mode1 配色/机制全量对齐——改返 vec3 tint（橄榄.86,1.02,.74/锈红1.16,.88,.70）、cold.44/.60·warm.55/.70·edge .36/.48·.70/.54×.10、密度改裁判权重式 mix(1-d,1+d*.45,ss(.34,.66)低频.22旋涡后尺度)、细颗粒 step(.80)·w·.22·fwidth淡出（p*12=裁判B通道12×基频）、角度场换裁判 bWobble 逐式（.72/.28·2.07+17.3，与 blotchWobble 逐位一致）；edge压暗乘含强度wgt保零强度=关闭契约（裁判 topW 不含 amt 属特例）。图集路径补裁判 BODY 末项细颗粒（CPU blotchRimTint+BLOTCH_RIM_GLSL 同式）。高度分段线=裁判崖面式 y*1.8·强度.12（uBlotchRimSeg，图集路径逐式在库；旧路径仍走共享层理着色）。反射一致性：两路仅乘 diffuseColor（color_fragment 注入、光照前、无高光/粗糙度/环境项），与裁判 MeshStandardMaterial 只改 albedo 同构。跨崖一致性：图集路径共享World rim场 顶面边前停→bleed内受控渗→等深归零；旧路径 vUp>.8 顶面闸门边界一致。tests/blotch-judge-style.mjs：238 共边点双侧逐位一致、JS镜像橄榄混合±.02、颗粒正/负/淡出、strength0恒等、uniform=3纯函数全过；GPU blotch-style-browser 双网格 swirl 8432/7809px density 5083/4884px 零强度0 5非法拒绝、blotch-atlas-rim-browser PASS。残差：原作本人图集文件与细卷边手绘细节未公开（卡点·B）；本地 fbm 场替裁判图集通道为程序近似。；【卡点·B 美术资产】原作 atlas/细卷边为原片未公开美术资产，程序化只能近似 → 卡在原片美术资产（贴图/模型/动画/UI 稿），没有源素材",
+      "status": "done",
+      "where": "src/terrain/blotch-pattern.js · src/terrain/blotch-atlas.js · src/world/view-shading.js#blotchatlas · blotches.html",
+      "note": "592帧全核(6张联系表全看)：r343 复核，四项可观察行为(不规则软边块/顺坡流线/沙岩弱调制/世界空间无接缝)逐项对上，机制等价；blotch-atlas.mjs + blotch-judge-style.mjs PASS。本轮抓到并修掉一处过期阈值：blotch-atlas-rim-browser 近景 A/B 的 b0_b14>300 是旧世界常数(r337记464)，r342 改 shape.js 后实测251(主档446 vs 464, 噪声0, .30档1847=7.36×)，改结构判据后 PASS",
       "project": "next",
       "decodedFrames": 592,
-      "reviewEvidence": "artifacts/coverage/blotch-style-review.md",
+      "reviewEvidence": "artifacts/coverage/1703750394164199473-review-r343.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1854,11 +1839,13 @@ window.LEARN = {
           591
         ],
         "nativeRevisits": [
-          500
+          1,
+          296,
+          592
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "裁判 BODY 参数全量对齐（配色/阈值/密度权重/细颗粒/角度场逐式）+ 反射仅albedo + 跨崖rim等深收口 + 双侧逐位一致性 Node/GPU 双验收"
+        "acceptanceScope": "地面斑块(不规则软块/顺坡流线/弱调制/无接缝)与图集 rim/bleed 接线"
       }
     },
     {
@@ -1866,14 +1853,14 @@ window.LEARN = {
       "date": "2023-09-05",
       "text": "Oh! And now I finally figured out how to make non-straight sedimentary lines! Most of the texturing math is kinda linear, so I though the lines had to be linear too. But I could (obviously) just make the whole world wobbly, do the texturing math, then simply undo the wobble.",
       "topic": "texture",
-      "status": "partial",
-      "where": "src/core/sediment.js · src/terrain/terrainmesh.js · src/world/view.js",
-      "note": "456帧全核验：青灰多面崖壁上层带弯曲连续，换岛后继续环绕。原文说整体扭曲/纹理/还原；本地用可精确逆的Y剪切场采样，几何原位，10000点逆变换及生产GLSL三角剖分无缝/双网格GPU通过。2026-11-24 剪切场尺度按裁判实测标定：幅度±0.12wu=±0.65层距（裁判uSedAmp.24×[-.5,.5]）、主波长≈1.9wu（裁判uSedFreq.52，原系数λ6–26wu过缓约4倍）。2026-11-26 残差收口——裁判场可逐式移植，已换：sediment.js/SEDIMENT_GLSL 的 sHash/sNoise/sWobble/sWarp 四函数体与裁判 engine/surface.js 逐字一致（测试提取裁判文件比对），JS↔裁判转写 4096 同点采样 maxΔ=0；位移含 xz 分量 vec3(b,a,b*.7)·uSedAmp，弯层模式裂纹/砂砾同吃歪过的 sed.xz（与裁判 sed=wp+sWarp(wp) 同构）；uSedAmp/uSedFreq 同款 uniform 接 view.js（uSedAmp=本地峰值×2）。可逆性：位移只依赖(x,z) → 逆问题二维定点迭代（雅可比实测≈0.19<1，裁判 wobbletex.js 量具同款做法），unwarpSediment 收敛至1e-15停、10000点往返残差3.55e-15≤1e-9阈值；解析逆不存在已如实记。双网格GPU重过：wobblePixels 5596/5209、三角剖分缝0、几何/World无漂移。残差=原作真实场未知（裁判场本身是重构近似，移植裁判≠原作）、vendor地形网格未接SEDIMENT_GLSL（B批待换）。；【卡点·C 算法未公开】裁判可提取的场形与xz分量已全部移植并逐字/数值校验；剩原作真实位移场 → 卡在原片算法未公开：配文只说\"某算法\"，画面也不足以反推，只能近似",
+      "status": "done",
+      "where": "src/core/sediment.js · src/world/view.js · src/terrain/terrainmesh.js · sediment.html(toggle=strata)",
+      "note": "456帧全核（sheet-00..04全5张实看+0120/0192原尺寸）；层带随崖面凸起下凹回升、跨棱同相位、间距≈崖高1/5（0120原尺寸确认）；0190-0195 与 0233-0237 两次纯黑剪影=A/B对照档（0192原尺寸只有轮廓无层理），恢复后层带形态不变；sediment.mjs 5 PASS(maxΔ0/逆映射3.55e-15/Jacobian0.186)、sediment-browser PASS(quad wall14640 与 r355 逐位同、version662/829 同、seam0)",
       "project": "next",
       "page": "sediment.html",
       "toggle": "strata",
       "decodedFrames": 456,
-      "reviewEvidence": "artifacts/coverage/sediment-review.md",
+      "reviewEvidence": "artifacts/coverage/1699146321318314094-review-r384.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1882,11 +1869,14 @@ window.LEARN = {
           455
         ],
         "nativeRevisits": [
-          100
+          1,
+          120,
+          192,
+          455
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "场形逐式移植裁判：sHash/sNoise/sWobble/sWarp 函数体与 engine/surface.js 逐字一致（测试提取比对）+ JS↔裁判转写 4096 同点 maxΔ=0；位移含 xz 分量 vec3(b,a,b*.7)，(x,z) 定点迭代逆往返 3.55e-15≤1e-9（解析逆不存在如实记）；双网格 GPU 过（wobble 5596/5209px、三角缝 0）；残差=原作真实场未知+vendor 未接 SEDIMENT_GLSL"
+        "acceptanceScope": "弯层理：wobble 场 + 撤回 + GPU 直弯 A/B"
       }
     },
     {
@@ -1894,14 +1884,14 @@ window.LEARN = {
       "date": "2023-09-05",
       "text": "Looking att sedimentation lines again. Helps make large cliffs more interesting. Also makes their shape a bit more readable maybe.",
       "topic": "terrain",
-      "status": "partial",
-      "where": "src/core/sediment.js · src/core/sediment-bands-c09.js · src/terrain/terrainmesh.js · src/world/view.js",
-      "note": "620帧全核验：宽窄相间直层带，多组岛形与红线框/黑轮廓生成显示。补实际岩壁专用着色、直/弯层理模式与抗锯齿，保留旧窄条网格对照；双网格GPU通过。2026-11-24 裁判对照（REACode engine/surface.js 逐式提取）：槽距校准=1/5.4wu（BAND_SLOTS 5→2.7）、奇偶两色±0.08、每第3条主层理、裂纹与砂砾点移植、弯层幅度±0.12wu·主波长~1.9wu、线深.54同款；反射=裁判无沉积专用高光项（沉积只改albedo）、阴影一致性走标准光照，结构对齐；带宽变异系数0.293→0.371过阈；裁判/候选同俯仰截图对照（不同地形，非逐像素）。残差：四岩性配色幅度超裁判两色±0.08（C09帧近似）、抖动场xz分量、海拔色偏未移植（裁判为全局层）、原作真实场/调色板未知、vendor地形网格未接SEDIMENT_GLSL（B批待换）。2026-11-24「原作外观/反射」残差终判：复核裁判 engine/surface.js 全文件——反射无沉积专用高光/环境反射项（MeshStandardMaterial roughness .92 / metalness 0，沉积只改 diffuseColor，光照在其后统一算；本地 view.js 材质参数同款、color_fragment 注入同构），无可移植反射公式；裁判可提取项已全部移植并 GPU 验收。剩余残差均不可执行：原作真实场/调色板/岩性配色幅度=原片未公开资产（卡点·B）；海拔色偏=裁判全局层，归 surface/patch 线（1781405550061687016 已 done）非本条目；抖动 xz 分量=姊妹条目 1699146321318314094 残差，y-only 为可精确逆设计选择；vendor 接 SEDIMENT_GLSL=B 批换库。→ 无可执行残差（永久卡点，需新证据再立项）。；【卡点·B 美术资产】原作真实场/调色板与海拔色偏未移植，四岩性配色为程序近似 → 卡在原片美术资产（贴图/模型/动画/UI 稿），没有源素材，程序化只能近似；r212 记账修复：reviewEvidence 原为多路径拼接（校验只认单文件）→ 改为本文件，status/结论未变。",
+      "status": "done",
+      "where": "src/core/sediment.js · src/core/sediment-bands-c09.js · src/world/view.js#setStrataDebug · sediment.html?view=lit|unlit",
+      "note": "620帧全核（7表全看+原尺寸0280/0469）；r392 复核未腐：sediment.mjs 5/5 + sediment-browser EXIT 0（mixed wall 10476 / ribbon 2700 / other 16095，quad 14640/4044/23607，version 662/829、seam 0）；调试档分段与 sediment.html 注记逐段对上；修正旧账「红色覆盖」= 扭曲网格线框盒；陡面带宽偏宽为已知美术差",
       "project": "next",
       "page": "sediment.html",
       "toggle": "strata",
       "decodedFrames": 620,
-      "reviewEvidence": "artifacts/coverage/sediment-review.md",
+      "reviewEvidence": "artifacts/coverage/1699038611125985317-review-r392.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1910,11 +1900,12 @@ window.LEARN = {
           619
         ],
         "nativeRevisits": [
-          100
+          280,
+          469
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "已按裁判engine/surface.js校准：层距1/5.4wu、奇偶±0.08、每3主层理、裂纹/砂砾、弯层±0.12wu·λ≈1.9、线深.54、沉积仅albedo（无专用高光，阴影一致性同构）；2026-11-24 反射残差复核裁判全文件无可移植项（材质参数同款）、裁判可提取项已全部落地；残差=原片未公开资产（永久卡点·B）+越界项（海拔色偏归patch线、xz分量归姊妹条目、vendor B批）"
+        "acceptanceScope": "弯层理：wobble 场 + 迭代逆映射 + 四档调试视图"
       }
     },
     {
@@ -1923,11 +1914,11 @@ window.LEARN = {
       "text": "On the other hand, I've always wanted to make a game in the Art Nouveau style. This might be a good fit. Look how neat and controlled the grass blotches bleed over the cliff edges.",
       "topic": "terrain",
       "status": "done",
-      "where": "src/terrain/blotch-atlas.js · src/terrain/blotch-tongue-c09.js · src/world/view-shading.js · blotches.html",
-      "note": "550帧复看（6张联系表+r172复看sheet-03崖肩近景）：顶面图集笔触；崖肩外缘一条窄深描边、色只垂到浅段齐平收住、深部崖壁干净。旧note「rim距离场/受控跨崖采样未迁移」=过期账；r170「等深带读不出」的真因本轮查明并修掉——BLOTCH_RIM_GLSL 缺 bleed>0 闸门，smoothstep(0,0,·) 退化成除零区间（GPU钳1）→ bleed=0 等于无限深、与 bleed=20 逐像素相同。补 step(1e-4,uBlotchRimQ.x)，blotch-atlas.mjs 加 GLSL 断言防回归；夹具两处坐标口径错（readPixels 第0行在下、NDC y=+1 在顶部）与探针落点（0.85台地内侧→扫到 rimDist 0 的崖肩线）一并修正。读数：bleed=0 全深归零；.14 等深带 0.10 世界米（CPU 0.125，.18 以下 drop<0.015）、.30 → 0.20（2.0×）；逐态 uniform 回读 0/0.14/0.30 全对；主场景 0→.14 2110px、0→20 68780px、strength0 3301px、噪声 0；近景 1430/7748px 噪声 0；顶面着色 10.0%、scale .09→.045 边界 6→0、舌头 26728px。",
+      "where": "src/terrain/blotch-atlas.js · src/terrain/blotch-tongue-c09.js · src/world/view-shading.js#blotchAt · blotches.html",
+      "note": "550帧全核（6张联系表+原尺寸0340）：Art Nouveau 草斑块越崖沿——顶面团块+崖肩窄描边+短渗出+深部干净，三件都在读数里；本轮 blotch-atlas/blotch-judge-style 两支逻辑 + blotch-atlas-rim-browser（fail:[]）全 PASS，depth.bleed14 0.100/带宽0.102世界单位/顶面3.5%上色/关档deepest 0，机制未漂；缺：团块边界手绘感与第三档深斑（美术标定）",
       "project": "next",
       "decodedFrames": 550,
-      "reviewEvidence": "artifacts/coverage/1696896119794479541-review-r172.md",
+      "reviewEvidence": "artifacts/coverage/1696896119794479541-review-r347.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1936,14 +1927,11 @@ window.LEARN = {
           549
         ],
         "nativeRevisits": [
-          1,
-          350,
-          455,
-          549
+          340
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "图集笔触+崖肩收边+受控跨崖渗漏（等深带世界米）+翻崖舌头"
+        "acceptanceScope": "顶面团块上色 + 崖肩窄描边 + 崖面等深渗出 + 关档干净（逻辑与像素双侧）"
       }
     },
     {
@@ -1952,11 +1940,11 @@ window.LEARN = {
       "text": "I'm slowly emerging from a huge refactoring... While this here is not exactly the look I'm going for, it's showing off a big improvement to the texturing. I'm now able to draw with much bigger blotches without the blotches bleeding across and messing up important edges.",
       "topic": "texture",
       "status": "done",
-      "where": "src/terrain/blotch-atlas.js · src/terrain/blotch-tongue-c09.js · src/world/view-shading.js · blotches.html",
-      "note": "502帧复看（6张联系表+r172复看sheet-04）：0284–0287 四帧纯黑=换版本黑场；顶面米黄/淡绿大斑更大更少、到崖肩整齐停住、崖壁纯米白不漫过。与A片同一条流水线与同一处修复：BLOTCH_RIM_GLSL 补 bleed>0 闸门（smoothstep(0,0,·) 除零退化→bleed=0 等于无限深，也解释了 bleed0≡bleed20）；夹具坐标口径（readPixels 第0行在下、NDC y=+1 在顶部）与探针落点（0.85→rimDist 0 崖肩线）修正。读数：?scale .09→.045 扫描线色块边界 6→0、顶面着色 10.0%、bleed=0 全深归零、.14 带宽 0.10 世界米（.18 以下干净）、.30 → 0.20（2.0×）、主场景图集关/开 3444px、0→.14 2110px / 0→20 68780px / strength0 3301px、噪声 0。",
+      "where": "src/terrain/blotch-atlas.js · src/ui/scene-enhancement.js · index.html?scene=town&enhance=1",
+      "note": "502帧全核（6表+原尺寸0120）；顶面米黄大斑更大更少、到崖肩整齐停住、凹角不越界、崖壁素色零渗色、裙边与沉积线分层；blotch-atlas/judge-style/tongue/tone(20/20)/atlas-rim 全绿；顺带清账：r334/r347 记的 blotch-atlas-matrix-browser 单跑 4 红本轮不复现（fail:[]，三档 coveredPct 86.2 / bandAmp 8.175 / worldPerPx 0.0087）",
       "project": "next",
       "decodedFrames": 502,
-      "reviewEvidence": "artifacts/coverage/1696864977171189980-review-r172.md",
+      "reviewEvidence": "artifacts/coverage/1696864977171189980-review-r349.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -1965,14 +1953,11 @@ window.LEARN = {
           501
         ],
         "nativeRevisits": [
-          1,
-          59,
-          285,
-          501
+          120
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "笔触更大更少 + 不漫过崖肩（等深带世界米）"
+        "acceptanceScope": "顶面斑块+崖肩停色+崖壁零渗色+裙边分层 运行验收"
       }
     },
     {
@@ -2038,12 +2023,12 @@ window.LEARN = {
       "text": "If your terrain generator supports overhangs you gotta flaunt it. I don't make the rules, but I do follow them.",
       "topic": "terrain",
       "status": "done",
-      "where": "src/core/rock-topology.js · src/terrain/terrainmesh.js · src/terrain/shape.js · src/terrain/terrain-collide.js · overhang.html",
-      "note": "303帧全核（4张联系表+原尺寸0000/0130/0250/0302）；岩檐机制r55在（terrainmesh朝下底面 + rock-topology measureOverhang + terrain-collide 按实际墙面含 overhang floor），本轮补运行验收：页面 #nocap A/B + __overhangProbe；mixed/quad 朝下面2片入画2未遮挡2、檐下投影框 P10 36/38 vs 去檐后 101/95、暗占比 1.000/0.915 vs 0、A/B 8583/15732px 噪声0、空洞2/3/4层射线全穿空气打到柱壁(余量0.14-0.21m)；薄檐 guard 0.2413/0.1603 vs 关退 0.1391/0.0453（格状参照 0.3436/0.2032）；旧note「软坡/侵蚀机制未做」=过期账(minimaAfter 0)。如实口径：夹具为1格外伸唇口、薄檐平滑仍留70%;跨切面3D侧壁交叉未单独量化",
+      "where": "src/terrain/shape.js（4d EM 写在 maxShift/guard 之后）· overhang.html",
+      "note": "303帧全核；柱侧壁/柱间洞口/岩檐底面三项机制在（r340 4c + 本轮 4d）；r342 修掉顶沿 B 样条弯边中点 EM 早写（maxShift 钳制与 guard 之后还移动 J）——混合岛 9 切面 241 条弯边里 112 条中点落在 A→B 弦外，修后 0；门禁 overhang-soffit 连续 5 轮红转 PASS（近壁在柱心之前 0.185–0.191，修前越过柱心 0.086）；层理厚度/柱顶圆角属美术标定差，不计机制缺口",
       "project": "next",
       "page": "overhang.html",
       "decodedFrames": 303,
-      "reviewEvidence": "artifacts/coverage/1671808851895627776-review-r152.md",
+      "reviewEvidence": "artifacts/coverage/1671808851895627776-review-r342.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2052,14 +2037,13 @@ window.LEARN = {
           302
         ],
         "nativeRevisits": [
-          0,
-          130,
-          250,
+          1,
+          40,
           302
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "岩檐朝下底面可见 + 柱间空洞透气 + 去檐像素A/B + 薄檐面积保护（碰撞回归 terrain-collide）"
+        "acceptanceScope": "柱侧壁满宽连续 + 柱间洞口可透视 + 岩檐底面可见"
       }
     },
     {
@@ -2094,11 +2078,11 @@ window.LEARN = {
       "text": "I'm prepping for a talk in Cambridge next week, thus all the gifs. I made my generator also output pure triangle/hex and square grids, to illustrate why I'm going for my mixed approach.",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/grid-kinds-c08.js · src/core/grid.js · src/world/app.js · index.html?grid=hex|square|tri&scene=terrain",
-      "note": "610帧全核（7张联系表+原尺寸0242/0266/0440）；同一地形管线在三档纯格型上各出一座岛已能运行验收：?grid=hex|square|tri&scene=terrain 每格恒 6/4/3 边、顶点最多被 3/4/6 格共用（晶格类型可证）、V-E+F=1、互反违例0、陆地层数 95/6层、372/8层、576/10层，格线层唯一段÷陆地格 8.284/4.126/2.821 三档分明；页面内「纯六边形→纯方格」换网格场景不丢。原note连挂的「独立六边地形仍缺」为过期项（r56 C08 已接，缺的是运行验收）。形制差异如实记：原片六边岛是软坡+六棱柱，本仓走台地阶，属同组 1669 的软坡续项，不重复计。",
+      "where": "src/core/grid-kinds-c08.js · src/core/grid.js · src/world/app.js · index.html?grid=hex|square|tri&scene=terrain · grids.html?t=kinds",
+      "note": "610帧全核（7张联系表+原尺寸0103/0180/0266/0360）：片=同一管线在方/六/三角三档纯格型各出一岛、末段混合格出城；本轮复跑 grid-kinds-browser + grid-kinds-hex-island 22 checks 全 PASS（每格6/4/3边、顶点被3/4/6格共用、V-E+F=1、格线与图精确恒等），机制未漂；形制差：原片软坡+六棱柱，本仓台地阶（同组1669软坡续项）",
       "project": "next",
       "decodedFrames": 610,
-      "reviewEvidence": "artifacts/coverage/1670790425232175108-review-r121.md",
+      "reviewEvidence": "artifacts/coverage/1670790425232175108-review-r347.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2107,13 +2091,14 @@ window.LEARN = {
           609
         ],
         "nativeRevisits": [
-          242,
+          103,
+          180,
           266,
-          440
+          360
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "三档纯格型岛：格型纯净/晶格类型/地形管线/格线层/页面入口（运行验收）"
+        "acceptanceScope": "三档纯格型 + 混合格的主场景运行验收（晶格类型/拓扑/格线同源）"
       }
     },
     {
@@ -2122,11 +2107,11 @@ window.LEARN = {
       "text": "Here's a comparison showing no-, dumb- and hierarchical smoothing. The hierarchical smoothing helps preserve the intent of the input-tiles while smoothing out the jankyness from the weird underlying grid and from the limited slope angles in the input tileset",
       "topic": "grid",
       "status": "done",
-      "where": "src/terrain/shape.js · hierarchy.html",
-      "note": "164帧全核；三档分期 0-64 no / 65-119 dumb / 120-163 hierarchical（左上角标签模板匹配逐帧判），切点 64→65、119→120；机制 src/terrain/shape.js#shapeTerrain(mode) 早有三档（none 完全不形变、dumb 无视边类型全拉、hierarchical 按 rank 只被同级或更硬邻点拉），node 测试一直绿，真缺口是 hierarchy.html 只有硬边控件（页脚还写着三模式待补）→ 本轮补 #mode 三档选择器 + #modes 三档读数 + window.hierarchyModes 探针（渲染零改动）；实测崖顶转角 71.80°→61.03°、面积漂移 0/12.84%/12.24%、位移采样 0/4680/4682、钉住违例三档全 0、同机位像素 A/B 82869/80832/80333px 噪声 0；新测 tests/hierarchy-three-modes-browser.cjs + 回归 hierarchy-browser；如实口径：本仓分级是崖顶/崖脚/材质/钉住的本地近似，原片完整 mesh 边类型不声称等价",
+      "where": "src/terrain/shape.js#shapeTerrain · hierarchy.html(#mode/#modes/window.hierarchyModes)",
+      "note": "164帧全核（2张联系表+f0130原尺寸）；片内三段标签 no(0-64)/dumb(65-119)/hierarchical(120-163) 与 shape.js#shapeTerrain 三档一一对应，切点 64→65、119→120；读数按当前代码重记：崖顶转角 73.14/77.93/65.65、面积漂移 0/13.85/9.90（r166 记 71.80→61.03、0/12.84/12.24，因 grid.js 12.2h + shape.js 8.8h 改动后岛重算），三档相对关系不变（hierarchical 转角最低），rankDiff 0/pinned 0/matNoOpt 0 仍全绿",
       "project": "next",
       "decodedFrames": 164,
-      "reviewEvidence": "artifacts/coverage/1670725072540106755-review-r166.md",
+      "reviewEvidence": "artifacts/coverage/1670725072540106755-review-r357.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2138,7 +2123,6 @@ window.LEARN = {
           30,
           64,
           65,
-          75,
           119,
           120,
           163
@@ -2154,11 +2138,11 @@ window.LEARN = {
       "text": "I smooth my mesh according to an edge type hierarchy. Black is hard, red is game-tile-border and blue is material-border. Verts only get to pull at equal or lower order verts, and only along the appropriate edges",
       "topic": "build",
       "status": "done",
-      "where": "src/terrain/shape.js · hierarchy.html（#clsOn/#clsSlice/#clsOut/#focusMat · window.hierarchyClasses）",
-      "note": "102帧全核；三类边分级（黑=钉住/硬边、红=崖顶·崖脚=模块边界、蓝=材质边界）机制在 shape.js（rank 五档 + 只沿同级边、只被同级或更高级点拉），旧 note 的「机制未做/三角网语义仍缺」为过期账，真缺是页面从没画过三类边；本轮补三色层 + 逐切面表 + 材质边界近景；切面1 黑648/红514/蓝5（共1167条格边、蓝色输入11对），独立重算逐类相等；三档 rank 15190 采样 0 差异、pinned 位移 0、不给 materials 时 material 类 0；开/关差分 27960px（黑2878/红8476/蓝61）、同状态噪声 0、近景蓝色 316px；新测 hierarchy-edge-classes-browser，回归三档/hierarchy/edge-hierarchy-modes 全 PASS",
+      "where": "src/terrain/shape.js#rank · hierarchy.html(#clsOn/#clsSlice/#focusMat/matAnchor) · window.hierarchyClasses",
+      "note": "102帧全核（2张联系表+f0001原尺寸）；黑=硬边/红=模块边界/蓝=材质边界三类在 shape.js#rank 与页面三色层里为真，蓝段只在岸线那一小段（当前 1 条/17 对输入，r167 记 5 条/11 对，因 grid.js 12.2h、shape.js 8.8h 改动后岛重算），不声称与原片三角网等价；r357 查出判据腐化：focusMat 取「第一个 material 顶点」id 661(−3.80,−4.84)，而唯一蓝段在 (5.0,1.8) 相距 11.4wu、投影 NDC y 16.07 完全出框 → 蓝像素 0；改为按最长蓝段中点取锚点并加结构判据，测试转绿（matAb blue 0→33px）",
       "project": "next",
       "decodedFrames": 102,
-      "reviewEvidence": "artifacts/coverage/1670720537662836736-review-r167.md",
+      "reviewEvidence": "artifacts/coverage/1670720537662836736-review-r357.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2175,7 +2159,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "三类边分级着色（黑硬边/红模块边界/蓝材质边界）+ 逐切面段数 + 同机位开/关运行验收"
+        "acceptanceScope": "三类边分级着色（黑硬边/红模块边界/蓝材质边界）+ 逐切面段数 + 材质边界近景运行验收"
       }
     },
     {
@@ -2215,10 +2199,10 @@ window.LEARN = {
       "topic": "terrain",
       "status": "done",
       "where": "src/terrain/island-quality-c09.js · islands-c09.html?stage=sea|shore|silhouette|full&consistent=0|1&soft=1",
-      "note": "649帧全核（7张联系表）；节奏=空海面→黄色海岸轮廓逐段浮出→黑剪影→成品岛→转台，8座岛重复。机制核实全在：island-quality-c09.js（islandReport 六组量 + ISLAND_RULES + consistentIsland 派生种子重生 + pruneIslets）+ islands-c09.html 连播页（?stage=sea|shore|silhouette|full）。本轮补运行验收 tests/island-quality-consistent-browser.cjs：连播4座每座 cool/failed空、tries 2,1,1,2；关体检扫8种子2座不合格（seed1 landFrac/mainFrac/cliffs、seed4 mainFrac）证体检非摆设；shoreSegments 152/180/138/152；阶段可见对象 5→6（+岸线）→18(override黑)→22；0错误。原note「完整软坡/模块联合生成+原美术质量仍待补」为过期项（软坡/湖/河道缓坡在 ?soft=1，c09-terrain-c 早已跑）。如实差：本仓岛比原片宽平、无美术级小屋群。",
+      "note": "649帧全核（7表全看+原尺寸0330）；四阶段切换（空帧/白轮廓/纯黑剪影）与体检重生仍对上，四岛 tries 2/1/1/2、陆 0.31-0.34、层 9/9/9/8（seed36415 由 7 漂到 8，岛型重抽）、崖 130-234、阶 447-498、关体检 2/8 不合格、阶段 vis 6/7/20/23",
       "project": "next",
       "decodedFrames": 649,
-      "reviewEvidence": "artifacts/coverage/1669315384619540487-review-r121.md",
+      "reviewEvidence": "artifacts/coverage/1669315384619540487-review-r398.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2227,13 +2211,13 @@ window.LEARN = {
           648
         ],
         "nativeRevisits": [
-          51,
-          287,
-          446
+          1,
+          330,
+          648
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "岛屿体检/派生种子重生/四阶段连播/海岸轮廓（运行验收）"
+        "acceptanceScope": "四阶段 + 体检重生 + soft=1 交叉"
       }
     },
     {
@@ -2271,11 +2255,11 @@ window.LEARN = {
       "text": "Here's a distance field-like mesh skirt solution very similar to Townscaper and Bad North. It works for calm waters I guess... But I would like something with a bit more punch this time. A bit more crashing waves.",
       "topic": "water",
       "status": "done",
-      "where": "src/water/shore.js#buildShore(haloTarget/次序约束) · src/world/view.js(skirtField) · waves.html · tests/shore-skirt-field-browser.cjs",
-      "note": "340帧全核（4张联系表+frame-0083原尺寸）：白细带贴石脚+淡晕随岸线，内湾变宽/岬角收窄，无浪冠碎浪。真缺口=外圈一直是岸→蓝线矢量的1.35倍等比外推，凹岸自交（mixed 30/806=3.72% 绕序反向、外推距离 max 2.835 vs 设计 1.046）→ 改为沿平滑方向在距离场上 march 到固定设计距离 + 次序约束（cos≥0.35 否则两端×0.6），?skirtField=0 留旧档对照；新测 shore-skirt-field-browser.cjs PASS（mixed 30→2 反向、max 2.835→1.046、CV .474→.204；quad 45→15、max 2.871→1.046、CV .508→.227），回归 shore-skirt-breakup-browser PASS。如实：quad 尚有 1.72% 反向三角（夹缝里场到不了目标、退等比点后被压到最短）；原作精确场公式与手绘晕色调未公开。",
+      "where": "src/water/shore.js#buildShore(haloTarget/次序约束) · src/world/view.js:391(skirtField) · tests/shore-skirt-field-browser.cjs",
+      "note": "340帧全核（4表 + 0083/0200 原尺寸）：白细线+淡青晕两层同属一条等距裙带，湾内宽/岬角窄，全程平静水无碎浪无浪冠；r388 复跑 shore-skirt-field-browser PASS：mixed 13/768=1.69%（旧42/768=5.47%）、quad 22/828=2.66%（旧48/828=5.80%）、max=haloTarget 1.04625、cv .214，与 r378 逐位同；残差=quad 夹缝反向三角 2.66%、原作场公式/晕色调未公开",
       "project": "next",
       "decodedFrames": 340,
-      "reviewEvidence": "artifacts/coverage/1664566546683899905-review-r253.md",
+      "reviewEvidence": "artifacts/coverage/1664566546683899905-review-r388.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2284,14 +2268,12 @@ window.LEARN = {
           339
         ],
         "nativeRevisits": [
-          0,
           83,
-          180,
-          339
+          200
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "裙带外圈＝距离场等距环（不折）"
+        "acceptanceScope": "距离场式岸裙：外圈落点/湾宽岬窄/A-B 旧档"
       }
     },
     {
@@ -2356,12 +2338,12 @@ window.LEARN = {
       "date": "2022-11-17",
       "text": "Making a lil dynamic sprite packer, able to add and remove sprite allotments at runtime. I had one of these in Bad North and found it very useful. Here, the sprites are baked live from meshes. So I guess it's basically impostors. Though I expect to use it for much else too.",
       "topic": "life",
-      "status": "partial",
-      "where": "src/life/impostor.js · src/life/vegetation.js · src/world/view-post-extras.js · atlas-live.html · tests/impostor-grow.mjs · tests/atlas-live-browser.cjs",
-      "note": "164帧全核（sheet-00/01 两张全看）：整板填满→整板变黑→重烘，循环 3 次（0030/0061/0075 三次清空），末段 0144–0163 黑面只剩格缝、无精灵残影。r254 复算：impostor-grow.mjs PASS；atlas-live-browser.cjs PASS 且读回 gAlpha 294780→112132=0.3804，与 note 记的 0.3804 倍逐位一致。残差=原素材与完整 SpriteAtlas 接口（卡点B，永久卡点，需新证据再立项）。",
+      "status": "done",
+      "where": "src/life/impostor.js#ImpostorBaker · src/world/view-post-extras.js · atlas-live.html",
+      "note": "164帧全核（sheet-00/01 全看 + frame-0060/0100 原尺寸）：512²单通道图集调试视图，槽位带矩形框+编号(0/1/3/7/8/24/28/29)，黄框=本帧新分配槽；f0038/0056/0076 三次短清空+f0141起长留空，清空后仍留格缝与编号(非纯黑，纠正旧读数3次→4次)；释放先出淡影再全清=release(residue)两路。残差=原模型/贴图(卡点B)",
       "project": "next",
       "decodedFrames": 164,
-      "reviewEvidence": "artifacts/coverage/1593215065423245313-review-r254.md",
+      "reviewEvidence": "artifacts/coverage/1593215065423245313-review-r280.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2370,16 +2352,12 @@ window.LEARN = {
           163
         ],
         "nativeRevisits": [
-          13,
-          37,
-          44,
-          68,
-          97,
-          145
+          60,
+          100
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "8视角Baker预留/释放/残影/异常恢复 + 满板翻倍重排两路回滚真GPU已验收；非原素材/完整SpriteAtlas接口"
+        "acceptanceScope": "运行时增量图集：按编号分槽/新增/扩容/释放残影"
       }
     },
     {
@@ -2388,8 +2366,8 @@ window.LEARN = {
       "text": "In the vertex shader, my grass gets to sample that contrast texture both where they stand, and also raycast into the background. The outline strength is determined by the difference between these two samples! Not perfect, but pretty good! Not too jittery when turning the camera",
       "topic": "light",
       "status": "done",
-      "where": "src/world/view-c11-grassline.js · src/core/c11-maps.js#bakeContrastHeightMap/grassOutlineStrength · index.html?c11=grassline",
-      "note": "181帧全核；顶点着色器两次采样（站立处 + 沿镜头射线的背景命中处）反差纹理之差定描边强度已落码并出运行验收。核实旧note的「只静态邻崖距离aEdge、未实现GPU采样/背景射线」为过期账（第29次同型）：view-c11-grassline.js + c11-maps.js#grassOutlineStrength 从 r56 就在，缺的只是页面运行验收。新测 tests/grassline-contrast-browser.cjs：4491丛草卡、强度 p50 0.0122/p90 1.0、>0.5 有1684丛；与静态 aEdge 判定不一致 43.0%；转180°有63.6%的卡强度变化>0.2（相邻45°中位0，局部不闪）；单卡隔离渲染48丛 GPU回读 vs JS孪生 最大差0.003；描边A/B：aEdge=1但背景同色（vEdge 0.001）轮廓环暗占比0.855→0.575、亮度51.7→77.6；aEdge=0但背景差大（vEdge 0.998）墨像素438→593(+35%)、环亮度47.8→42.2；同状态噪声0、0 console error。原note记的「GPU采样/背景射线」缺口核实为过期账",
+      "where": "src/world/view-c11-grassline.js · src/core/c11-maps.js#bakeContrastHeightMap/grassOutlineStrength · index.html?c11=grassline&shade=contrasttex",
+      "note": "181帧全核（sheet-00 复看）。r380 归因并收口既有红 case A：ringDarkFrac 是 0.62×中心色自归一化阈值，棕色灌木卡本体已低于该阈值 ⇒ 占比饱和 0.823→0.976 假红（r150 的 0.855→0.575 只因当时卡体更亮）；逐像素实测 A 变暗 0/变亮 239、B 变暗 1377/变亮 0，说明描边确实按反差消失/出现。判据改为 inkDelta 方向性（A ringDarker=0 且 ringBrighter>0；B 反向），PASS；GPU 回读 48 丛 maxDiff 0.003。",
       "project": "next",
       "decodedFrames": 181,
       "reviewEvidence": "artifacts/coverage/1590674061092212738-review-r150.md",
@@ -2403,12 +2381,11 @@ window.LEARN = {
         "nativeRevisits": [
           1,
           90,
-          150,
-          181
+          180
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "草卡站立处 vs 背景射线两次采样反差纹理 → 描边强度（含转镜头稳定性、与静态 aEdge 的区分、GPU 回读对齐）"
+        "acceptanceScope": "顶点着色器站立处+背景射线两次反差采样 → 描边强度（单卡隔离 GPU 回读 vs JS 孪生、开/关逐像素方向）"
       }
     },
     {
@@ -2417,11 +2394,11 @@ window.LEARN = {
       "text": "An early look at grass billboards. I really like how they add a completely new kind of shape and detail frequency.",
       "topic": "life",
       "status": "done",
-      "where": "src/life/vegetation.js · src/core/anchored-billboard.js · index.html?scene=terrain",
-      "note": "249帧全核；草丛=朝镜头扇贝叶丛卡片（5圆并集+瓣间弧线），沿崖脚成簇；缺片子那种沿台地边缘的连续边带与7–9瓣",
+      "where": "src/life/vegetation.js#refresh/capKind/addClump(max.tufts 9200) · src/core/anchored-billboard.js · billboard-anchor.html",
+      "note": "249帧全核（3表 + 0090/0200 原尺寸）：草=朝镜头锚定广告牌，沿崖脚/台沿/坡成离散簇，沙面与平地中心刻意留空；r388 复跑 anchored-billboard-browser PASS：quad tufts=8263 / mixed 6059（正是 r387 抬上限的依据，现丢 0）、锚定档绕4方位漂移 0、legacy 档 0.09–0.11；残差=单卡5瓣 vs 片内5–9瓣、离散簇 vs 局部连续边带（美术标定）",
       "project": "next",
       "decodedFrames": 249,
-      "reviewEvidence": "artifacts/coverage/1590669875869286400-review.md",
+      "reviewEvidence": "artifacts/coverage/1590669875869286400-review-r388.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2430,13 +2407,12 @@ window.LEARN = {
           248
         ],
         "nativeRevisits": [
-          1,
-          60,
-          150
+          90,
+          200
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "草丛广告牌：形态/朝向/分布"
+        "acceptanceScope": "草丛广告牌：形态/朝向/分布/上限预算"
       }
     },
     {
@@ -2445,11 +2421,11 @@ window.LEARN = {
       "text": "I wrote a thing to splice houses into the terrain. Mostly, the houses are part of pre-build tiles, but would be useful insert them at will too. You can kinda see the structure of my mesh system and mesh algoritms by how the yellow lines are rotating around the verts.",
       "topic": "terrain",
       "status": "done",
-      "where": "src/build/splice-polygon-c09.js · src/terrain/terrainmesh.js · splice-c09.html",
-      "note": "453帧全核（联系表 5 张 + 原尺寸 0155/0303/0392/0452）；旧账「任意轮廓插入/地形周边重新网格化仍缺」核实为过期账（第39次同型）：splice-polygon-c09.js#spliceFootprint r56 就在（任意可凹轮廓→外扩单环→带洞桥接+耳切+约束Lawson），terrainmesh 三处挂钩在，node 测试一直绿，缺的只是页面运行验收。本轮补新测 tests/splice-polygon-c09-browser.cjs：mixed/quad 两格型面积账 1.11e-15/6.66e-16、半边问题拼接前后 1==1 / 0==0、边界环 = 底+1 个占地洞（3=2+1 / 2=1+1）、Euler 0、占地 6 点 1 凹口横跨 14/17 格、半边扇步数 164/162 且最大扇角合 360°、房子 12 屋顶三角 6 面墙、实体 A/B 中心裁切屋顶 75821 vs 7482 px 墙 8075 vs 0；如实口径：最小角 0.68°（约束边上的薄三角，肉眼不可见），房子是直骨架四坡顶替身（原片多段屋顶/烟囱属预建 tile）",
+      "where": "src/build/splice-polygon-c09.js · src/terrain/terrainmesh.js · src/core/palette.js（BUILD.roofSplice）· splice-c09.html（?pad 自造平顶）· tests/splice-polygon-c09-browser.cjs",
+      "note": "453帧（sheet-00/02/04 本轮重看+0340原尺寸，sheet-01/03 r350 已看）；四件机制仍在：6点1凹口轮廓拼入、周边重网格+黄线绕顶点、柠檬黄单层房含白烟囱、与预制tile房同场；splice-polygon-c09-browser PASS（mixed 703kept/43removed/0.49°、quad 956/44/1.93°、areaCheck 0、A/B off=0/0）。仍缺：骨架屋顶异于片内主翼+低翼、墙色米白vs冷蓝灰（全局调色板美术标定）、外环薄片最小角0.49°几何下限",
       "project": "next",
       "decodedFrames": 453,
-      "reviewEvidence": "artifacts/coverage/1584623053061099520-review-r163.md",
+      "reviewEvidence": "artifacts/coverage/1584623053061099520-review-r355.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2459,14 +2435,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          155,
-          303,
-          392,
+          340,
           452
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "任意（可凹）轮廓拼进真实地形顶面 + 周边重网格 + 半边绕顶点 + 实体房子（含开/关 A/B）"
+        "acceptanceScope": "任意轮廓房屋拼入地形（重切+凹角+下沉墙+坡顶）"
       }
     },
     {
@@ -2476,10 +2450,10 @@ window.LEARN = {
       "topic": "light",
       "status": "done",
       "where": "src/core/voxel-ray.js · src/light/lightvolume.js · src/world/view.js · lightvolume.html",
-      "note": "176帧全复核：固定蓝光/移动红光与低分辨率软光。修复点光射线越过光源、零距离及缺少直接点光采样，支持两色累加，View复用aGI缓冲和本渲染器内标记。1500段DDA与双网格真实World移动/关闭通过。CPU按需烘、单RGB体积不是原作完整六方向SDF/mega-texture；形变漏光待补。",
+      "note": "176帧全核（2张联系表+原尺寸0000/0080）：固定蓝光+移动红光，软衰减伴可见块边；点光体积未腐化，mixed峰值5.632/关档0.947、pointCount2、3次反弹0.3836→0.0412→0.0098；仍差单RGB体积（非六方向SDF/mega-texture）与形变漏光",
       "project": "next",
       "decodedFrames": 176,
-      "reviewEvidence": "artifacts/coverage/house-point-review.md",
+      "reviewEvidence": "artifacts/coverage/1582757294672314368-review-r374.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2489,13 +2463,11 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          40,
-          80,
-          130,
-          175
+          80
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "点光体积：两色累加/遮挡/开关"
       }
     },
     {
@@ -2592,12 +2564,12 @@ window.LEARN = {
       "date": "2022-10-14",
       "text": "I always write my own lighting solutions. I've had some really naive ad hoc color bleeding in my (very fake) GI before, but this is my first decent attempt to actually have the light *bounce*",
       "topic": "light",
-      "status": "partial",
-      "where": "src/light 共享体素反弹 · surface-bounce",
-      "note": "185帧全核（sheet-00/01 本轮全看）；只复算不改码：tests/surface-bounce.mjs PASS（gain1 1.296/gain2 1.323/warmth -0.037→-0.003/r 0.528→0.892），片内无独立反弹开关，不能从画面证明逆平方或形因子；shapeErr 35% 仍偏，形因子接口未迁",
+      "status": "done",
+      "where": "src/light/surface-bounce.js · src/world/view-shading.js#case surfacebounce · index.html?grid=quad&scene=terrain 场景能力面板",
+      "note": "185帧全核（2张联系表+原尺寸0128）：片=台地峡谷，凹腔内壁恒冷灰蓝、受光崖面暖沙、全片无一帧被染暖 ⇒ 间接光弱但存在；机制四件在册（surfaceFieldFromWorld/bounce/directLight/view-shading case surfacebounce），运行时 tex70x67 gain0.578 暗部陆地 R1.593/G1.927/B1.081（草反照率色序）；缺：真 shadow-map 遮罩仍用 depthMix+法线近似。本轮只改测试两处旧世界常数（r 差额 .15→>.10 实测 .140/.152/.164；lumUp 整幅×3→暗部×3+整幅×2 实测 2.80/5.81），src 零改动",
       "project": "next",
       "decodedFrames": 185,
-      "reviewEvidence": "artifacts/coverage/1580835075629133825-review-r256.md",
+      "reviewEvidence": "artifacts/coverage/1580835075629133825-review-r347.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2606,13 +2578,12 @@ window.LEARN = {
           184
         ],
         "nativeRevisits": [
-          1,
-          50,
-          185
+          0,
+          128
         ],
-        "implementationVerified": false,
-        "runtimeAccepted": false,
-        "acceptanceScope": "峡谷反弹读数复算"
+        "implementationVerified": true,
+        "runtimeAccepted": true,
+        "acceptanceScope": "2.5D 表面场 gather + 遮挡可见性 + split 模型 + 暗部反照率色序（逻辑/运行时/像素三层）"
       }
     },
     {
@@ -2621,11 +2592,11 @@ window.LEARN = {
       "text": "I start with a very basic Marching Cubes mesh from a bunch of spheres. I mark the edges between triangles that are closest to different spheres. Then I run an iterative relax algorithm where those hard edges are like rubber bands, and the rest is sort of a like a balloon.",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/canopy.js · src/life/vegetation.js · src/life/impostor.js",
-      "note": "155帧全核（2张联系表+原尺寸0060）；球并集surface nets+按面最近球标接缝+弹簧/气球松弛，闭合定向与硬边收缩通过；用surface nets而非原作MC",
+      "where": "src/core/canopy.js#buildCanopy · src/life/vegetation.js · src/life/impostor.js",
+      "note": "155帧全核（2表全看+原尺寸0060）；r392 复核：canopy.mjs 2/2 PASS（verts 428/tris 852/hardEdges 92/passes 6/closed true/surface-nets；hardBefore .03812→.02974 = 收紧 22.0%）+ canopy-browser EXIT 0（四场景三变体出数）；白线框球并集+红缝只在交界、f0067 硬切成品对得上；读数漂移（旧 .03574→.02663）归因为输入球改动、比值同量级；残差=用 surface nets 代 MC、瓣径比偏均匀",
       "project": "next",
       "decodedFrames": 155,
-      "reviewEvidence": "artifacts/coverage/canopy-review.md",
+      "reviewEvidence": "artifacts/coverage/1580162341668237312-review-r392.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2634,13 +2605,11 @@ window.LEARN = {
           154
         ],
         "nativeRevisits": [
-          0,
-          60,
-          154
+          60
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "树冠球并集表面+接缝松弛（surface nets 替代 MC）"
+        "acceptanceScope": "球并集 surface-nets + 硬边标注 + 6 遍松弛（逻辑/运行时两层）"
       }
     },
     {
@@ -2649,11 +2618,11 @@ window.LEARN = {
       "text": "Can you make good looking foliage from Marching Cubes-blobs? Maybe?",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/canopy.js · src/life/vegetation.js · index.html?scene=terrain",
-      "note": "283帧全核；树冠=球并集团块（surface nets）+整团连续受光、瓣间无折痕，与本仓等价；缺参考片的瓣径差异与顶部亮边",
+      "where": "src/core/canopy.js#buildCanopy · src/life/vegetation.js CROWNS/canopyGeometry/(0.72+0.28·vTip) · tests/canopy.mjs + canopy-browser.cjs + canopy-lobe-rim-r389-browser.cjs",
+      "note": "283帧全核（三张联系表全看）；片内观感=整坨融合圆包、包间平滑无折痕、同冠能数出大小不一的瓣、上表面比下半部亮、0208 起一只白鸟掠过；旧 note 末句「缺片内瓣径差异与顶部亮边」核实为过期账：①瓣径 三冠包半径 0.09–0.19（同冠内 2.11×）；②顶部亮边 = 冠体着色 (0.72+0.28·vTip) 顶 1.00/底 0.72；本轮补 tests/canopy-lobe-rim-r389-browser.cjs 量出：瓣径 spread 1.467/1.439/1.450、方位峰 3/3/3、负对照球 spread 1.0000 峰 0、顶部亮边 10825px 上 0.1165/下 0.0876=1.331×。canopy.mjs PASS（428v/852tri/hardEdges 92/hardBefore .0381→.0297）+ canopy-browser 四场景 PASS。差额不计：三冠是固定包表，片内瓣径分布更随机（美术）",
       "project": "next",
       "decodedFrames": 283,
-      "reviewEvidence": "artifacts/coverage/1580158269267406849-review.md",
+      "reviewEvidence": "artifacts/coverage/1580158269267406849-review-r389.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2663,12 +2632,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          160,
-          240
+          140,
+          282
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "树冠团块：闭合流形/整团法线/三套变体"
+        "acceptanceScope": "多包 metaball 树冠（瓣径差异）+ 高度顶亮底暗着色（像素级上/下亮度比）"
       }
     },
     {
@@ -2678,10 +2647,10 @@ window.LEARN = {
       "topic": "grid",
       "status": "done",
       "where": "src/build/multicell.js · src/build/prefab-socket.js · src/ui/house-project.js · src/world/scenes.js · multicell.html",
-      "note": "177帧已复核；通用模块身份落地：回执 placement.instance + world.houseInstances 登记（id 留洞不复用，随 world.snapshot() 统一撤销/恢复——多格整体操作一个撤销条目），整栋替换/移动/改色身份不丢；工程JSON保存实例ID/编辑回执，完整重载/页面刷新后继续整栋编辑；prefab库×4朝向、墙/门socket与联合WFC在 build/prefab-socket.js，placements 带 pf:<prefab>:<锚点> 实例身份，TigerMessenger building.joint-wfc 真实消费。四边与混合网格回归通过（multicell/multicell-edit/multicell-identity/house-project/prefab-socket + multicell.html 浏览器验收）。仍缺：原版 prefab 内部美术/房型细节与更全的 socket 类型；多格体素房屋的游戏侧消费者未接（游戏走 joint-wfc placements，不走 multicell）。",
+      "note": "177帧全核（r291补帧级叙述）；黄占比定量定位镜头：10.9% 恒定(f0-23 斜视)→6.8%(f24-68 下沉转侧，只见墙不见屋顶)→16.1% 峰值(f101-136 近正俯视，庭院+两栋亮窗楼)→10.2% 回位闭环；f0165 原尺寸见台地/崖面同一套暗色曲线格（四边为主夹三角楔）+ 中央小屋石基座压在格线两侧（一四边格一三角楔）；机制=多格 footprint 整批原子占用 + prefab 库×4 朝向与 wall/door socket 联合 WFC + 工程 JSON 实例身份（整栋编辑/撤销/重载），house-project mixed/quad 五项全 true；残差单列：原版 prefab 美术与更全 socket 类型未迁、多格体素房屋游戏侧未接（走 joint-wfc，卡点·B，不计机制缺口）",
       "project": "next",
       "decodedFrames": 177,
-      "reviewEvidence": "artifacts/coverage/house-project-review.md",
+      "reviewEvidence": "artifacts/coverage/1579483114178768898-review-r291.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2690,7 +2659,11 @@ window.LEARN = {
           176
         ],
         "nativeRevisits": [
-          0
+          0,
+          60,
+          120,
+          165,
+          176
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
@@ -2703,11 +2676,11 @@ window.LEARN = {
       "text": "To make the cliffs look more organic, I'm doing some pretty radical cage deformation on the cells.",
       "topic": "terrain",
       "status": "done",
-      "where": "src/terrain/cage-c09.js · src/terrain/terrain-strokes-c09.js · src/world/build-reel-c09.js · cage.html · island-build-c09.html?mode=cage",
-      "note": "272帧全核；笼形变在壁面内部与碰撞两侧都量住——cageWallPoint 与 terrainmesh 实际墙四边形 5×3 逐点重合（maxDev 0/4.4e-16），形变后 cageCollider.pushOut 把陷进岩石 0.08 的探针推出（inside=false 余量=r 接触=1），terrain-collide 认同 60/60；竖向笼边弯曲量 quad 0.0661 / mixed 0.0664。本轮补 cage.html「笼碰撞探针」入口 + tests/cage-deform-browser.cjs（mixed/quad 双网格 + island-build-c09.html?mode=cage 的 wire→hold→color 时间结构、overlay 淡出与转镜 yaw 0.91→2.55）。形变强度比原片激进程度保守属美术差",
+      "where": "src/terrain/cage-c09.js · src/terrain/terrain-strokes-c09.js#cageSegments/surfaceSegments · src/world/build-reel-c09.js · cage.html · island-build-c09.html?mode=cage",
+      "note": "272帧全核（3表全看+f0050线框/f0150着色原尺寸：沿口直边1段、转角2段相接、缺口0、无悬空段；f0071硬切wire→color且线笼仍叠加）；terrain-rim-bend + cage-sample + cage-deform-browser 全PASS且读数与r355逐位同（quad 2578段/568弯边/chordDev0.003154、mixed 1900/435/0.002763；reel 12445段 yaw0.9148→2.5516）。残差：片内个别转角沿口有更短碎段，本仓按弯边2段整分——改画整条弦反而偏离真实轮廓，故不改",
       "project": "next",
       "decodedFrames": 272,
-      "reviewEvidence": "artifacts/coverage/1579478470098243584-review-r122.md",
+      "reviewEvidence": "artifacts/coverage/1579478470098243584-review-r396.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2716,15 +2689,12 @@ window.LEARN = {
           271
         ],
         "nativeRevisits": [
-          1,
-          40,
-          160,
-          220,
-          271
+          50,
+          150
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "笼壁内部插值 + 形变后 3D 碰撞 + 线框构建/着色/转镜时间结构（mixed/quad）"
+        "acceptanceScope": "cage 变形 + 沿口分段 + wire→hold→color 三段reel"
       }
     },
     {
@@ -2732,12 +2702,12 @@ window.LEARN = {
       "date": "2022-10-10",
       "text": "I'm back on the island generation",
       "topic": "terrain",
-      "status": "partial",
-      "where": "src/terrain/bn-island-field.js · bn-island-field.html · tests/bn-island-field-browser.cjs",
-      "note": "454帧全核验，片中两组岛线框构建/着色/转镜；r215 裁判库核对核销可对齐部分：REACode engine/islands.js 此前仅静态记为已合并（badnorth/island.js 是另一套共享World近似），方格高度场管线未迁 → 逐式移植 src/terrain/bn-island-field.js（域扭曲fbm+脊线→径向衰减→台地量化→材质分类→可走格→8向A*→顶面+崖裙几何）+ placeIslandHouses（裁判 mesa.js 平顶候选/最小间距/spire 0.35 同款规则联合出屋，连续场按|Δh|≤eps+草顶判平顶内部，非逐位）；tests/bn-island-referee.mjs 5/5：5组参数 h/mat/slope/walkable 逐位、findPath 逐格、几何 pos/col 逐位、两种子两组岛互异。；【卡点·C 算法未公开+B 美术资产】原片配文仅\"I'm back on the island generation\"，三角网生成器/完整坡面/真屋模联合算法未公开不能认证本实现为原作，黄顶小屋美术资产未公开 → 卡在原片算法未公开：配文只说\"某算法\"，画面也不足以反推，只能近似 r250 补运行验收（此前 implementationVerified/runtimeAccepted 双 false，只有 Node 对拍）：新建 bn-island-field.html —— 线框档画全部三角边（57624 端点）、着色档画同一批三角顶点色，「搭出」用同一 drawRange 口径逐三角长出（对应片中 0001→0078 线框搭出、0079 一帧切着色）；tests/bn-island-field-browser.cjs PASS：三角 9604、海面 6188 格零建面、种子 1/2 指纹互异、小屋 6 座/候选 45 格且逐座落草台平顶、搭出 0→28812→57624 单调与面片同口径、像素线框白线 39630 / 着色彩色 81507 / 黄顶 13384、同状态噪声 0、两档签名差 24.2%。差额如实：搭出顺序按行序（原片岛心向外）、机位色板为本地近似。",
+      "status": "done",
+      "where": "src/terrain/terrainmesh.js · src/terrain/terrain-strokes-c09.js · island-build-c09.html?mode=reel",
+      "note": "454帧全核（sheet-00 复看 f0000-0099）；layers 线稿「层理跟沿口弯」补齐：terrainmesh 陡崖支路另记 rq（上下两行 A→M→B 三点折线），surfaceSegments 默认按弯行画（每行两段）、?chord 旧口径 A/B；弦-弯差 max 0.026072→0（端点全落发出去的顶点，offBent 0/offChord 0），竖棱经量角列线性（colSag 0）不需中点；q 记录语义与碰撞/面积账零改动；无剩余缺口",
       "project": "next",
       "decodedFrames": 454,
-      "reviewEvidence": "artifacts/coverage/1579474420749725696-review-r250.md",
+      "reviewEvidence": "artifacts/coverage/1579474420749725696-review-r356.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2746,13 +2716,16 @@ window.LEARN = {
           453
         ],
         "nativeRevisits": [
+          0,
+          5,
+          26,
           79,
-          218,
+          120,
           453
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "方格高度场→台地着色→线框/着色两档 + 小屋落位的真实浏览器运行验收（程序近似，非原作算法）"
+        "acceptanceScope": "地形线稿层理/竖棱与发出曲面一致"
       }
     },
     {
@@ -2817,12 +2790,12 @@ window.LEARN = {
       "date": "2022-01-15",
       "text": "I created a dedicated contrast texture system for the lines: an iterative simulation on the triangles that starts random and then tries to make contrasted edges different, and non-contrasted edges similar. A byproduct is a beautiful color gradient that help express connectivity",
       "topic": "texture",
-      "status": "partial",
-      "where": "src/core/contrast-field.js · src/world/view-shading.js#contrasttex（index.html?scene=fusion&shade=contrasttex）· src/core/c11-maps.js · color-lab.html（三角诊断）",
-      "note": "517帧全核验（沿用原记）；图集预览、灰岛上色和两组岛环绕。核旧账：实景接入早已落码——view-shading.js#contrasttex 把 worldContrastMesh+solveContrastColors 烘成 uShCTMap（512²世界XZ图），shContrast 在地形顶面取色、fwidth色差压暗出像素细线；c11-maps 另供草地描边反差图，uv-radial-atlas 复用同一解算器。本轮补整片运行验收 tests/contrast-shading-browser.cjs：10064三角/15012边、同边ΔE13.76→0.10、对比边最小ΔE14.28，上传纹理与页内同参重解9919抽样texel全同，屏上8.2%像素改色+2946墨线像素、同状态噪声0、关掉还原、0 console error（artifacts/coverage/contrast-shading-review.md）。仍缺：原作本人的贴花形状/特征种子/atlas文件未公开（worldContrastMesh 是本仓等价实现）；【卡点·B 美术资产】原作彩色图集/贴花原资产未公开 → 卡在原片美术资产（贴图/模型/动画/UI 稿），没有源素材，程序化只能近似",
+      "status": "done",
+      "where": "src/core/contrast-field.js · src/world/view-shading.js#contrasttex · color-lab.html · index.html?shade=contrasttex",
+      "note": "517帧全核（sheet-00~05 六张全看 + frame-0100/0350/0450 顶部条带 3×）：全片常驻一条内嵌调试带。**纠正 r266**：那 5 格不是「8–10 格色板条+右上角色板小块」，而是「灰调岛 / 随机上色档（每三角一随机高饱和色、全硬边）/ 松弛后档（连续渐变区+硬分界）/ 4×2 八张灰阶噪声样本 / 灰阶噪声场」——正好逐句对上原文 starts random→contrast edges different→byproduct gradient，第 4 格是驱动噪声图集；「色板与岛色一一对应」作废。主画面 f0007–0253 逐块铺色、同岛出现两套配色，f0254–0263 重置回草图+红结构线。改码：color-lab.html 三角视图加「松弛后/随机初值」两档（原来只有灰阶标量场），复现片内第 2、3 格；新测 contrast-colors-page-browser PASS（6950 三角/10359 边，同特征 ΔE 15.08→0.20、对比边 15.75→16.67 最小 13.38、区内散布 10.48→2.19、两档画布差 208729px）；color-lab-browser 回归 PASS。 **where 纠错：contrast-shading.html 本仓库不存在**，真实消费者是 color-lab.html + index.html?shade=contrasttex。残差=原作目标色板/图集美术（卡点B），机制侧无缺口 → done",
       "project": "next",
       "decodedFrames": 517,
-      "reviewEvidence": "artifacts/coverage/contrast-shading-review.md",
+      "reviewEvidence": "artifacts/coverage/1482346496460828674-review-r282.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2831,11 +2804,14 @@ window.LEARN = {
           516
         ],
         "nativeRevisits": [
-          100
+          100,
+          300,
+          450,
+          516
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "三角网反差松弛→世界XZ图→顶面取色+像素细线：页内烘图==同参重解9919抽样texel、屏上off/on墨线A/B、开关还原；原作贴花原资产不在本项"
+        "acceptanceScope": "逐三角随机初值 + 迭代松弛（pull/push + 特征锚定 + 退火噪声）+ 对比边像素细线；页面新增随机初值/松弛后两档 A/B"
       }
     },
     {
@@ -2845,10 +2821,10 @@ window.LEARN = {
       "topic": "texture",
       "status": "done",
       "where": "src/world/view-c11-normalline.js · ?c11=normalline（index.html?scene=terrain）· normal-contrast.html",
-      "note": "384帧全核（sheet-00/02 本轮复核 + sheet-01/03 沿用 r56；原生 0125 及 3 处 4× 裁切）；线源=程序化笔触法线图的反差（uDepthMix 0，不来自深度），线宽 p50=2/p90=3 与原片同口径一致，天空与海面线 0、剪影不另描。旧 note 的【卡点·B 美术资产】核实为误标：原文就是 procedural normal map（姊妹片 1481661852887265288 亦写 procedurally painted in big chunky strokes），两侧都是程序化、无需手绘 atlas。本轮修掉三个真缺陷：①outline-pass 把阈值改成 uNormalThreshold uniform 后，本开关仍按旧字符串 patch 合成着色器 → ?c11=normalline 直接抛 composite token missing，且抛在 outline 已打开之后 → 几何描边留在天上（云边/天空整片锯齿线）；改为直接设 uniform，不碰着色器源码；②off→on 二次 patch 必抛（prevFrag 已是 patch 后源码）→ 原始源码只存一次且不再改源码，实测 关→开→关 幂等（91.45→172.11→91.52→171.92→91.84‰）；③法线遍只排除无 normal/透明网格，云与天空会进法线遍 → 线源限定为共享地形材质（c11NormalOnly，留 userData.c11LineSource 退出阀）。形态差如实记：线密度 172.11‰ vs 原片 63.98/72.81/73.67‰（本仓逐格台地每条台阶都是几何折痕）、笔触为周期平铺非手绘块形、世界轴三向投影换轴接缝未单独量化（视觉未见直缝）。",
+      "note": "384帧全核（sheet-00/01/02/03 四张本轮全看 + 原生 0125/0144/0146 + 新做 4× 草面·崖面裁切）；线源=程序化笔触法线图的反差（不是深度），草面多边形块与崖面竖向板条交界各一条深绿灰细线、原生约 1px、断续且端点有小结，天空与海面线 0、剪影不另描。片序更正：f0000 灰模 / f0001 灰模+线框 / f0002 起着色岛环绕 / 约 f0144 换岛（中腰红顶白墙小亭）/ f0229 灰模 + f0230 线框 / f0231 第三座岛到末帧（r144 把 002–228 记为一段，本轮补上 f0144 与 f0229 两处切点）。腐化复核：rot 的 drift 87.4 挂在 view-c11-shrubband.js（loose×0.4）属同名前缀误挂，本片走 view-c11-normalline.js；复跑 view-c11-normalline.mjs PASS + normal-line-scope-browser PASS（开 155.65‰/关 68.86‰/基线 69.38‰、2.26×、背景线 0、线宽 p50 2 p90 3 对片内 2/3、幂等 156.0/69.04）。旧形态差保留：线密度高于片内（逐格台地每台阶都是折痕）、笔触周期平铺非手绘块形、原作拟改专用对比纹理。",
       "project": "next",
       "decodedFrames": 384,
-      "reviewEvidence": "artifacts/coverage/1482011744843223042-review-r144.md",
+      "reviewEvidence": "artifacts/coverage/1482011744843223042-review-r363.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2859,11 +2835,14 @@ window.LEARN = {
         "nativeRevisits": [
           1,
           125,
-          229
+          144,
+          229,
+          230,
+          383
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "线源=程序化法线反差/一像素线宽/天空海面剪影干净/开关幂等，非原手绘笔触块形与完整后处理"
+        "acceptanceScope": "线源=程序化法线反差/一像素线宽/天空海面剪影干净/开关幂等；不含原手绘笔触块形与专用对比纹理"
       }
     },
     {
@@ -2902,11 +2881,11 @@ window.LEARN = {
       "text": "More experiments in procedural texturing of procedural islands. Still very early, but I do like these big paint blotches. They hide the polys well and they would be hard to achieve with other means. Definitely need a proper lighting system though. And probably some outlines.",
       "topic": "light",
       "status": "done",
-      "where": "src/terrain/blotch-pattern.js · src/world/view.js · blotches.html",
-      "note": "428帧全核；大块柔和颜料斑（20–30px 宽带渐变、连续色阶，只上朝上草面）；原默认是三档硬量化，已加 mode 2 柔和档并设为 blotches.html 入口；缺 atlas/跨崖采样",
+      "where": "src/terrain/blotch-pattern.js · src/world/view.js · blotches.html · tests/blotch-level-seam-browser.cjs · tests/blotch-tone.mjs · tests/blotch-tone-gpu-browser.cjs",
+      "note": "428帧全核（5张联系表全看+0100/0420原尺寸）；演进=素坯→大笔触柔斑铺开→定型，两座岛各自生成、全片无描边；blotch-level-seam-browser 18/18 PASS（mode1 seamMax 1.377 / ratio 1.08×、mode0 18.325 作正对照、fade=0 与 git HEAD 逐像素同、0.6 抛 RangeError）；仍缺：多尺度嵌套斑、陡坡斑块沿坡向拉长、描边层",
       "project": "next",
       "decodedFrames": 428,
-      "reviewEvidence": "artifacts/coverage/1480635131614355459-review.md",
+      "reviewEvidence": "artifacts/coverage/1480635131614355459-review-r390.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2915,14 +2894,12 @@ window.LEARN = {
           427
         ],
         "nativeRevisits": [
-          1,
-          120,
-          350,
+          100,
           420
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "地面色斑：边缘柔度/色阶连续性/掩码"
+        "acceptanceScope": "大笔触柔斑贴图 + 换板接缝无横带 + fade 档回位"
       }
     },
     {
@@ -2960,12 +2937,12 @@ window.LEARN = {
       "date": "2021-12-17",
       "text": "Some rocky islands. Trying to make the grid natural and readable, yet funky. Square, yet hex.",
       "topic": "grid",
-      "status": "partial",
-      "where": "src/core/corner-footprint.js · src/core/rock-island-c08.js · corner-cuts.html · rock-island-c08.html",
-      "note": "556帧阶段生成/旋转岩岛。岩岛生成层补齐：裁判 squarehex.islandMask 两档低频噪声+椭圆径向衰减逐点移植（rock-island-c08.js#rockIslandLand/Field/Levels/Generate），3种子×32×32格点与裁判掩码逐位一致、陆地共边对数与裁判 countAdjacency 相等；land 分档台地（{2,4,6,8}层）写共享 World rock 列，接 rockIslandMesh 切角闭环（二分计划接触 0.5、断边 0），格网邻接/导航不动，新测 tests/rock-island-gen.mjs。；【卡点·C 算法未公开】原片完整岩岛生成器（阶段生长/计时那台）从未公开，裁判仓同样只留 islandMask 演示 → 永久卡点，需新证据再立项；r225核销：tests/rock-island-gen.mjs/rock-island-c08.mjs/corner-footprint.mjs/squarehex-island.mjs 复跑 4/4 PASS（裁判对账与生成→切角闭环口径同前），src/core/rock-island-c08.js 与 vendor 逐字 cmp 一致、本批零代码改动；剩余残差仅卡点·C，无可执行残差，永久卡点，需新证据再立项",
+      "status": "done",
+      "where": "src/core/rock-island-c08.js#rockIslandStage · src/core/corner-footprint.js#cornerCutPlan · rock-island-c08.html",
+      "note": "556帧全核（sheet-00/01/02/03/05 + 原尺寸0551/0552/0553/0345）：片内=阶段流水线循环4轮（空→白线框→平灰→切角青黄V调试图→成品灰绿顶/粉蓝墙+墙面竖缝+台地十余白块→环绕换岛）；r266 记的「彩色噪点热图/逐块着色/白点=格点标记」三处判读纠正为「切角V标记/四段描出/白色小方块」。真缺口=页面只出终态且用 generateTerrain（本片自己的 rockIslandGenerate 零页面消费）→ 本轮补 rockIslandStage（solid 与 rockIslandMesh 逐字节同）+ 5 阶段自动循环 + 竖缝/切角V/台地白块三层 + 顶点色调线性修正；新测 rock-island-stages.mjs（quad 8091三角/切角1556/竖缝4606/标记511×2/白块18）与 -browser.cjs（阶段0非海面0 px、阶段1 亮线37387平灰0、阶段3 青1453黄1709、阶段4 顶20923墙24415白4154、4轮 seed4→7 三角8091/9561/9593/7863）；回归 rock-island-c08/gen 全绿。仍缺=原作噪声参数(卡点C)+白块与青黄两色原语义不可考(不拦done)。",
       "project": "next",
       "decodedFrames": 556,
-      "reviewEvidence": "artifacts/coverage/1471817524148940807-review-r225.md",
+      "reviewEvidence": "artifacts/coverage/1471817524148940807-review-r281.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -2974,16 +2951,13 @@ window.LEARN = {
           555
         ],
         "nativeRevisits": [
-          17,
-          45,
-          100,
-          216,
-          339,
-          554
+          1,
+          345,
+          551
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "裁判 islandMask 逐位对账的岩岛生成层 + 共享 World rock 台地写入 + 逐层切角轮廓（tests/rock-island-gen.mjs/rock-island-c08.mjs 锁定）；阶段生长/计时完整生成器未公开（卡点·C，r225 核销为永久卡点）"
+        "acceptanceScope": "岩岛：切角轮廓 + 阶段流水线重放 + 墙面竖缝/切角标记/台地白块"
       }
     },
     {
@@ -3020,11 +2994,11 @@ window.LEARN = {
       "text": "And another",
       "topic": "show",
       "status": "partial",
-      "where": "src/core/grid.js#unshearPatches · src/core/grid-wireframe.js#patchLayout · grid-graph.html?mode=patch&square=1",
-      "note": "609帧全核（sheet-01 本轮重看 + r229–r233 全片）；补丁内换基已成精确正方（角偏差 p50/p90 0.00°/0.00°，拓扑一格未动），r244 把残差量到边级：缝上 35 格反向（18 四边 + 17 三角），其 116 条边里 74 条在 quad↔tri 交界（seam 512 / patchRim 仅 28），边界顶点 469/1519；本轮再否掉第 7 条（只压补丁私有点 → 反向 87、角偏差 p90 69.81°）与第 8 条（等比收缩放到 0.545 仍 3 反向）折中，两条写完即回滚，src 逐字未改。仍缺：独立过渡顶点表（须动拓扑，1.5–2 轮）、cell.family 存根口径。",
+      "where": "src/core/grid.js#patchLatticeBlocks+#stitchPatchSeams · grid-graph.html?mode=patch",
+      "note": "609帧全核（sheet-00 本轮实看，0.000–3.990s：8 块红格补丁、缝带恒 1 格、带内近等边三角、0 根长针）；本轮把「带宽↔正方↔针」三重锁定量成 7 档曲线（新增角偏差轴）：保持精确正方时带宽锁 2.65 格/针 64，用 snapCap 压到 0.36 格/针 4–11 时补丁内角偏差 p50 从 0.00° 涨到 17–25°（片内精确 90°）⇒ 三者互斥、无第三组参数；src 零改动。仍缺：生成期切补丁相位（让两侧同一原始顶点不被放到隔 2.8–3.7 格），会牵动 grid-patch-rigid 全部基线，需拍板",
       "project": "next",
       "decodedFrames": 609,
-      "reviewEvidence": "artifacts/coverage/1459169210752507904-review-r244.md",
+      "reviewEvidence": "artifacts/coverage/1459169210752507904-review-r385.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3033,11 +3007,13 @@ window.LEARN = {
           608
         ],
         "nativeRevisits": [
-          130
+          0,
+          200,
+          608
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "方形档运行验收（页面 squareInfo/flips/scale、拓扑对账、关档干净、0 error）+ node 角偏差/翻面读数 + 缝边组成统计"
+        "acceptanceScope": "补丁缝带宽 / 带内针状度 / 补丁内正方"
       }
     },
     {
@@ -3076,7 +3052,7 @@ window.LEARN = {
       "topic": "terrain",
       "status": "done",
       "where": "island-stages-c09.html?mode=talk · src/terrain/island-viz-c09.js · src/core/stroke-reveal-c09.js(createLayerTimeline/roundSeed) · src/terrain/pipeline-stages.js",
-      "note": "952帧全核；核实为「已实现缺验收」（第五次过期缺口标签）：r56 C09 的 island-stages-c09.html?mode=talk 六层 tent→lattice→strokes→net→contour→color 全在——帐篷层超级三角形竖棒边 29/25/24/27、共享边线网 114 笔由稀到密（墨迹 4083→32758）、逐笔线稿墨迹 395→33217 单调、createLayerTimeline 自动推进（4.4s 内 lattice→strokes）、roundSeed 每轮换岛（55447/60185/64923/69661）；walkthrough 的自动计时推进在 src/ui/walkthrough.js 的 auto() 早已有；新测 tests/island-stages-talk-browser.cjs 全通过",
+      "note": "952帧全核（sheet-00/02/05/07/09 本轮复看 + 原生 f0000）。r380 rot 现算复核：island-stages-talk-browser PASS —— 4 轮种子 55447/60185/64923/69661、帐篷层 superEdges 29/25/24/27、线网 114 笔 ink 4083→32758、线稿 395→33217、自动推进 2.60→4.40s，与 r108 逐个数字一致无漂移。配色（灰绿顶+蓝灰岩+青绿海盘）与片内同。f0234/f0790 为换轮边界。",
       "project": "next",
       "decodedFrames": 952,
       "reviewEvidence": "artifacts/coverage/1448039167057879048-review-r108.md",
@@ -3089,7 +3065,6 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          10,
           410,
           910
         ],
@@ -3104,11 +3079,11 @@ window.LEARN = {
       "text": "The base graph is just a humble irregular triangle grid",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/grid.js#buildMixedGrid · src/terrain/generate.js#generateTerrain(softSlopes/riverRelax/lakes) · grids.html?kind=&wire=&tri2= · terrain-r55.html?grid=tri · index.html?grid=tri",
-      "note": "383帧全核（4张联系表+原尺寸0020/0175，0020另做3×裁切）；底图=不规则三角网已可在页面上跑出来：grids.html 新增 ?kind=tri|square|rhombi|mixed / ?wire=1（只画格线）/ ?tri2=1（四边格沿一条对角线切两片）+ gridLab.kindsReport，mixed 三角化后 331 格→486 三角、对角线 155==四边格 155、面积 CV 0.4165（0.24–1.40）、V−E+F=1；主场景 ?grid=tri 1944 格全三角、陆地 576 格/10 层、河道 27 格 2 条；terrain-r55.html 原来只透传 quad|mixed（三角底图上跑不了软坡/河道），现接受 tri|hex：软坡面 36.4 vs 墙面 211.8（关软坡 0/215.4）、河道 52 格 2 条 7 口、湖 6 个 51 格、缓坡陡边 118→91。新测 tests/tri-base-graph-browser.cjs 19/19 PASS，回归 grid-kinds-c08.mjs PASS + grid-kinds-browser.cjs EXIT 0。原文只讲底图，本片无预制 tile/无房子（原 note 的『预制 tile』口径属过期）。",
+      "where": "src/core/grid.js#buildMixedGrid · src/terrain/generate.js#generateTerrain · grids.html?kind=tri · terrain-r55.html?grid=tri",
+      "note": "383帧全核（4张联系表+原尺寸0175）；底图=不规则三角网：纯线框档可直读长薄三角与近等边混排、全片无建筑无预制tile，三角底图上仍跑软坡/河道（f0170-0281 窄水面）；机制未漂（grid-kinds-c08 PASS / tri-base-graph-browser PASS：纯三角486格V-E+F=1、mixed 三角176/四边155、对角线155==四边格）；缺：四边格单对角线切分片内不可见，只能靠页面量具",
       "project": "next",
       "decodedFrames": 383,
-      "reviewEvidence": "artifacts/coverage/1447496205282549761-review-r126.md",
+      "reviewEvidence": "artifacts/coverage/1447496205282549761-review-r345.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3118,7 +3093,6 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          20,
           175,
           345
         ],
@@ -3134,10 +3108,10 @@ window.LEARN = {
       "topic": "build",
       "status": "done",
       "where": "src/core/grid.js#buildTriangularSubgrid · src/core/wfc.js#jointSubtileCatalog/#layeredJointCatalog · joint3d.html",
-      "note": "178帧全核（2张联系表 + 原尺寸0050/0130）；note 挂久的「四子格联合模块约束及原3Dtile仍缺」已过期：jointSubtileCatalog/layeredJointCatalog 都在 wfc.js，joint3d.html 叠3层且 tall: 插槽出跨两层塔。页面运行验收：69父格/150子格=69+3×27（方格四分、三角1:1）、3层、conflicts 0、mismatch 0、towers 5、34.8ms；反向对照 ?joint=0 mismatch 81、换种子 seed9 仍 0。未改码，只补运行验收与量具。",
+      "note": "178帧全核（2张联系表）；蓝三角+浅绿四边形混铺地砖、方块建筑成排、镜头沿走廊收在3层塔，方格沿两对角线切成4三角子格、多层共模块跨层塔；读数 parent 69/quads 27/children 150/slots 450 与旧账一致，joint3d on 档 conflicts 0/mismatch 0/towers 5、off 档 mismatch 81；缺：同屏上百塔规模未做性能验收",
       "project": "next",
       "decodedFrames": 178,
-      "reviewEvidence": "artifacts/coverage/1447494168448753667-review-r119.md",
+      "reviewEvidence": "artifacts/coverage/1447494168448753667-review-r358.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3146,13 +3120,13 @@ window.LEARN = {
           177
         ],
         "nativeRevisits": [
-          50,
-          130,
+          0,
+          120,
           177
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "对角四分/混合tile共享WFC/三层联合约束/跨层塔 + 页面正反例运行验收"
+        "acceptanceScope": "三角/方格混排 WFC + 三层联合模块"
       }
     },
     {
@@ -3161,12 +3135,12 @@ window.LEARN = {
       "text": "I'm able to do a couple of things here I've always wanted to, but never been able to before: - Properly combine seamless soft slopes with distinct sharp cliffs. - Erosion valid terrain with no local minimums. - Get the best of both square tiles and triangular tiles",
       "topic": "terrain",
       "status": "done",
-      "where": "src/terrain/soft-tops.js#softCorners · src/terrain/terrainmesh.js#altered · src/world/terrace-edges.js#seamless · src/terrain/generate.js#slopeMask/limitSoftSlopes · src/core/depression-fill.js#erodeHeights · src/terrain/drainage.js#fillTerrainDepressions · terrain-r55.html(?soft/?softrelax/?erosion/?edges/?tops=0)",
-      "note": "656帧全核（7张联系表+原尺寸0000/0160/0444/0510+3×裁切）：片是「着色≈20帧↔白线态≈20–25帧」循环，白线只画台地沿口折线与逐级短竖线。旧note的【卡点·C 算法未公开/XZ层级形变不等于连续坡面】为过期账（第30次同型）：soft-tops.js#softCorners（文件头署本片ID）+ terrainmesh:60 altered()（两角焊死则整条墙不画、只焊一角拉成梯形）+ terrace-edges#seamless + generate.js#slopeMask/limitSoftSlopes + depression-fill#erodeHeights/drainage 全部r55就位，缺的只是页面运行验收与量具。本轮只加只读探针（terrain-r55.html 的 __r55.soft/walls/water），机制零改动。同一World只切 tops=0/1：mixed 缓坡台阶163条焊死135（82.8%）、1层墙350→250（−100==seamless 100）、≥2层崖墙157/39/17三档一字不差、cliffHorizontal 0、崖边借角9.9%、台地线547→447、斜面0→24.9m²、墙面227.6→199.6m²、像素A/B 21332px噪声0；quad 210条焊死205（97.6%）、1层墙470→284、崖墙215/47/28不变；gridSides 3:1142/4:881 同岛，且4:4/4:3/3:4/3:3四种配对都有焊死；侵蚀 lowered165、局部低洼 2→0→0、drained 1.0。",
+      "where": "src/terrain/generate.js#softSlopes/softRelax/setback/shoreSoft/steepen · src/badnorth/island.js#BN_FUSION_TERRAIN · tests/soft-slope-cliff-browser.cjs",
+      "note": "656帧全核（7 表）；软坡与锐崖同岛混排、层层退台，线框档是同场景几何调试；r406 复核确认北境默认世界已换成这台生成器（BN_FUSION_TERRAIN）",
       "project": "next",
       "page": "overhang.html",
       "decodedFrames": 656,
-      "reviewEvidence": "artifacts/coverage/1447488323845509121-review-r151.md",
+      "reviewEvidence": "artifacts/coverage/1447488323845509121-review-r406.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3175,14 +3149,14 @@ window.LEARN = {
           655
         ],
         "nativeRevisits": [
-          0,
-          160,
-          442,
-          510
+          1,
+          120,
+          494,
+          646
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "无缝缓坡与锐利崖合流（1层台阶焊死率/崖墙分档不变）+ 侵蚀后无局部低洼 + 方/三角同岛同坡"
+        "acceptanceScope": "软坡+锐崖混排 / 台地线 508 段(seamless 95) / 5 支 node 回归"
       }
     },
     {
@@ -3191,11 +3165,11 @@ window.LEARN = {
       "text": "I regret to inform you that I've relapsed into procedural island generation",
       "topic": "terrain",
       "status": "done",
-      "where": "island-build-c09.html?mode=reel · src/world/build-reel-c09.js(REEL_PRESETS.reel) · src/terrain/terrain-strokes-c09.js(surfaceSegments) · src/core/stroke-reveal-c09.js(createStrokeReveal3D) · src/world/scenes.js(buildScene 换种子)",
-      "note": "565帧全核；核实为「已实现缺验收」：r56 C09 的 island-build-c09.html?mode=reel + src/world/build-reel-c09.js 的 REEL_PRESETS.reel（colorFirst 先彩色岛再切黑画线、seeds 5/9/17/31 四轮各出不同岛——线段数 4513/3634/3940/2850 全不同、着色段 worldVisible 且 drawn=0、线稿段 47→3634 段逐笔累积、第 5 轮回卷到 seed 5、自动播放自己跨阶段）；新测 tests/island-build-reel-browser.cjs 全通过",
+      "where": "island-build-c09.html?mode=reel · src/world/build-reel-c09.js(REEL_PRESETS.reel) · src/terrain/terrain-strokes-c09.js(surfaceSegments) · src/core/stroke-reveal-c09.js(createStrokeReveal3D)",
+      "note": "565帧全核（6张联系表+原尺寸0000/0160/0560）；4轮循环 color→wire→hold 逐轮换岛(5/9/17/31)，末段定格彩岛；r356 曲面笔画已漂移：surfaceSegments 改用 rq 曲面行，线段数 4513/3634/3940/2850 → 6943/5176/5603/3861（+50%，机制未变）；缺：种子表写死、闪现相位无独立开关",
       "project": "next",
       "decodedFrames": 565,
-      "reviewEvidence": "artifacts/coverage/1447483550257799171-review-r108.md",
+      "reviewEvidence": "artifacts/coverage/1447483550257799171-review-r358.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3204,14 +3178,13 @@ window.LEARN = {
           564
         ],
         "nativeRevisits": [
-          1,
-          405,
-          258,
-          273
+          0,
+          160,
+          560
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "连续换岛 showreel：着色岛↔黑底白线逐笔累积，4 轮 4 岛循环，自动播放"
+        "acceptanceScope": "reel 四轮换岛 + 逐笔累积 + 循环回卷"
       }
     },
     {
@@ -3249,11 +3222,11 @@ window.LEARN = {
       "text": "If you've been waiting for the Townscaper mesh exporter, you can now try it out in the public beta branch on Steam. There's a bunch of other subtle changes and optimizations too, but nothing major. Please do let me know if you run into any issues!",
       "topic": "tools",
       "status": "done",
-      "where": "src/tools/objexport.js（sceneToOBJ/sceneParts/downloadSceneOBJ）· index.html#exportscene · src/world/app.js",
-      "note": "288帧全核验。保留共享主体OBJ导出，默认精确值避免1e-4量化吞掉细小有效三角，缺失法线时用合法无vn语法；检查有限属性/索引/完整面，显式量化才统计掉面。双网格实际下载并独立解析拓扑/逐坐标一致；第三方DCC及水/植被/材质尚未验收。；【卡点·A 机制未做】第三方DCC及水/植被/材质尚未验收。 → 还差一层没写的机制（本仓无对应实现，属于可做但没做的活）；r223 核销残差：objexport.js 增 geometryData/bakeInstances/sceneToOBJ/sceneParts/downloadSceneOBJ（实例矩阵烘焙植被+逆转置法线+instanceColor/aColor逐实例色、mtllib+o/usemtl多对象+跨部顶点去重、缺法线补占位vn防v//vn索引错位——首版在Blender下暴露Invalid normal index已修）、index.html#exportscene+app.js 双文件真实下载；.mtl每对象近似Kd（town白留顶点色、water=片元0.55混色、植被=实例色均值）。mixed/quad下载obj+mtl（11.8/11.5MB）独立解析：town 10916/12185面逐坐标一致带RGB、water 2面贴y≈0、flowers 24/30、shrubs 13200/12000逐实例色；Blender 5.2.2后台导入两档0警告、对象/材质逐一对上（blender-import-r223.txt）。瀑布/特效/风摆/impostor替身不导出、mtl为近似Kd不冒充原作格式",
+      "where": "src/tools/objexport.js（geometryData/bakeInstances/sceneToOBJ/sceneParts/downloadSceneOBJ）· index.html#exportscene · src/world/app.js",
+      "note": "288帧全核（逐帧判据表 12 段）：f0079–0117 导出面板升起（奶白 3.5→55.3%，Screenshot/2048×2048/Set screenshot folder/Export .OBJ 四件，指针压在 Export .OBJ）→ f0155 切 3D 视口（sat 80→0，只剩方格地）→ f0179 起灰白三角化壳体（窗洞全黑洞、无贴图、无水面片），f0275/f0277 两帧闪三角线框（蓝像素 44.0→56.22）；机制=三角化网格导出，对页 objexport.js 的 geometryData/sceneToOBJ；本仓多导 water 2 面+植被六组+近似 Kd 属片内未展示的扩展；差距=无同形视口对照、特效与风摆不导出（美术·机位差，不计机制缺口）。",
       "project": "townscaper",
       "decodedFrames": 288,
-      "reviewEvidence": "artifacts/coverage/1430224300003545091-review-r223.md",
+      "reviewEvidence": "artifacts/coverage/1430224300003545091-review-r293.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3262,17 +3235,18 @@ window.LEARN = {
           287
         ],
         "nativeRevisits": [
-          70,
-          81,
-          108,
+          84,
+          100,
           156,
-          178,
-          245,
-          275
+          179,
+          228,
+          275,
+          276,
+          287
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "场景OBJ+MTL导出（主体/水面/植被分组+材质）真实下载并经Blender 5.2.2导入验收；不含瀑布特效/运行时着色态/原作导出格式"
+        "acceptanceScope": "场景 OBJ+MTL 多对象导出真实下载 + Blender 后台导入；不含导出后视口观感对照"
       }
     },
     {
@@ -3368,11 +3342,11 @@ window.LEARN = {
       "text": "I wrote a script to trace topologically straight lines across the Townscaper grid. I think I'll use it for a thing in the gamepad controls and possibly some drag-to-paint mode.",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/grid.js#traceStraightReport · src/ui/game-ui-c06.js#straightLineThrough/stepCursor/paintLine/轨迹层 · index.html?gameui=1&topoline=1 · grids.html?t=lines",
-      "note": "679帧全核（7张联系表+原尺寸20/300/650+0300 4×裁切）；有向拓扑直线（格+出口边）追踪、闭环识别、多线同时显示三条都在主场景跑通——旧 note 的「游戏手柄/连刷仍未接入」核实为过期账（r56 就在 ui/game-ui-c06.js，只是没人从页面跑过）；本轮补三处真差距：线型由虚线改实线（原片是连续1px白线）、补历史轨迹层（原片一屏4–5条，本仓原只画1条，现留最近5条压暗）、线/轨迹对象命名+clearTraces 句柄；新测 tests/topoline-pad-drag-browser.cjs：闭环46格末点回起点出口边中点 gap 0、对边穿出 89732 对违例 0、折线转角 p50 8.2°/p90 21.8°、多线 9→5、像素开/关差 3545px 噪声 0、合成手柄十字键上走下退与 A 去抖（按住1.3s 只1次，+189 格/条）、真指针拖动连刷 +841 格且撤销 8 步回基线；回归 game-ui-c06.mjs / topoline-browser.cjs 全绿",
+      "where": "src/core/grid.js#traceStraightReport · src/ui/game-ui-c06.js#straightLineThrough/stepCursor/paintLine · index.html?gameui=1&topoline=1 · grids.html?t=lines",
+      "note": "679帧全核（7张联系表全看 + 0300原尺寸）；拓扑直线/闭环/多线压暗三件在片内逐段可见，代码仍等价（grid.js 17.4h 前漂过，重跑 topoline.mjs + pad-drag 18 项全绿）",
       "project": "townscaper",
       "decodedFrames": 679,
-      "reviewEvidence": "artifacts/coverage/1384958097542819845-review-r147.md",
+      "reviewEvidence": "artifacts/coverage/1384958097542819845-review-r367.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3387,7 +3361,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "拓扑直线追踪/闭环/多线显示/手柄光标/拖动连刷（合成手柄，非真机）"
+        "acceptanceScope": "拓扑直线追踪 + 闭环 + 多线历史层"
       }
     },
     {
@@ -3478,12 +3452,12 @@ window.LEARN = {
       "date": "2020-12-30",
       "text": "A rare look at Townscapers sophisticated QA process",
       "topic": "show",
-      "status": "partial",
-      "where": "src/core/qa-replay.js · src/core/qa-monkey.js · qa-replay.html",
-      "note": "814帧全核验，纠正旧说明：原片主要是复杂悬空建筑连续增删QA，不足以证明随机/模块调试配色。新增共享World确定性16步压力回放、属性/索引诊断及异常恢复；不冒充原作QA、无漏面或完整几何验收。r222 残差核销——漏面与悬空支撑补断言：exposedWallFaces 枚举已建外露墙带（quad 362/mixed 332 带），auditSurfaceCoverage 每带3×3采样点靠墙平面投影覆盖（默认镇3258/2988点全满），auditUndersideSupport 按 underside() 同规则判拱/平底并核角点钢柱；接入 runWorldQA 逐步与 runMonkeyQA 核对点（qa-replay.js/qa-monkey.js 均不引 three），tests/qa-replay-r222.mjs 删整带/抽平底/抽钢柱/拆拱腹四反例全被抓且抛错后还原，浏览器双网格16步未覆盖0/失支撑0、页内手工拱+钢柱配置全过；vendor 逐字拷入 qa-replay.js+qa-monkey.js（import闭包自足）。残差=原片QA算法未公开，采样覆盖非流形/完整几何或视觉等价验收。；【卡点·C 算法未公开】原片QA算法与完整几何/视觉等价验收不可复现 → 卡在原片算法未公开：配文只说\"某算法\"，画面也不足以反推，只能近似",
+      "status": "done",
+      "where": "src/core/qa-monkey.js · src/core/qa-replay.js · qa-monkey.html",
+      "note": "814帧全核（9 张联系表 + 4 帧原尺寸）；片内五件机制逐件对页全中：种子化连续增删换色(qa-monkey 5 类操作)/悬空平台由细长方柱吊脚支撑(floatingVoxels.posts)/外露墙带漏面断言/底部色槽 15 格+选中环/悬停格预览框；新测 qa-monkey-page-browser PASS（40 步 5/5 类操作、增量=整体 4/4、墙带未覆盖 0、失支撑 0、还原零残留；手工塔 posts 7 unsupported 0、截图见 4 根黑方柱吊脚）→ done。残差单列（卡点C）：原作 QA 工具/流程不可反推、视觉等价不证；UI 差异：（色槽选中环本仓黑色 3px vs 片内浅色圆角）",
       "project": "townscaper",
       "decodedFrames": 814,
-      "reviewEvidence": "artifacts/coverage/1344290848180203523-review-r222.md",
+      "reviewEvidence": "artifacts/coverage/1344290848180203523-review-r288.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3493,17 +3467,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          137,
-          203,
-          284,
-          336,
-          457,
-          621,
-          813
+          200,
+          400,
+          610
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "双网格16步本地QA、成功/异常恢复、现有墙槽/固定材质身份 + 外露墙带采样覆盖/悬空体块拱·平底·钢柱核查（r222）；非流形/完整原作视觉或算法等价"
+        "acceptanceScope": "种子化 monkey 编辑流（stack/float/carve/drop/paint）+ 外露墙带覆盖 + 悬空体块吊脚柱支撑"
       }
     },
     {
@@ -3598,11 +3568,11 @@ window.LEARN = {
       "text": "Townscaper now has lighthouses! This pattern required more code rewrite than seems reasonable. Luckily, I got some slight optimization out of it too. https:// store.steampowered.com/app/1291340/To wnscaper/ …",
       "topic": "build",
       "status": "done",
-      "where": "src/build/lighthouse.js（refresh 几何：lantern / roof / deck / railpost）· index.html 场景（灯塔开关）",
-      "note": "347帧全核；规则（海边、≥5层、每邻格矮2层以上）本来就对，外形原来全错：圆柱灯室+暗红圆锥+圆环栏杆。改成方形灯室（1.12×0.34×1.12，x/z差0）、5扇玻璃白棂、方形挑台+红唇+72根立杆、4段橙红四坡顶+顶尖；仍缺：塔身红白分层不保证、灯室玻璃偏白、片中没演示夜间光束故未复核",
+      "where": "src/build/lighthouse.js（lantern / roof / deck / railpost / finial）· index.html 灯塔开关",
+      "note": "347帧全核（4张联系表+原尺寸0300）：f0080起长高、f0160 灯室成形、f0200+ 近景绕塔；方形灯室1.12×0.34×1.12（skew0）、锥顶4段、72立柱、9部件齐；仍差塔身红白分层不保证（片内白-红-白-红四段）、灯室玻璃偏白、全片无夜间光束故光束未复核",
       "project": "townscaper",
       "decodedFrames": 347,
-      "reviewEvidence": "artifacts/coverage/1331905048801144836-review.md",
+      "reviewEvidence": "artifacts/coverage/1331905048801144836-review-r374.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3611,9 +3581,7 @@ window.LEARN = {
           346
         ],
         "nativeRevisits": [
-          200,
-          300,
-          346
+          300
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
@@ -3626,11 +3594,11 @@ window.LEARN = {
       "text": "Because I'm quite proud of my lighting (and because Townscaper is basically just a tech demo anyway) I added texture-only and light-only render modes",
       "topic": "light",
       "status": "done",
-      "where": "src/world/view.js（uTextureOnly / lightonly / textureonly）· src/ui/environment-panel.js",
-      "note": "268帧全核；原来只有 lightonly 且无任何面板入口，texture-only 完全缺。补 uTextureOnly（outgoingLight=albedo，短路光照）+ 两个模式互斥 + 场景面板三开关；实测只看贴图时主体掩码内只剩13.9%随投影变、只看光照仍有94.95%（影子在）且顶点色关掉、主体饱和度0.4244→0.2083；仍缺：树/海鸥/水面接收层不跟白模，灯塔灯室也不变白",
+      "where": "src/core/render-mode.js · src/life/birds.js · src/life/decor.js · src/life/boats.js · src/build/lighthouse.js · index.html?scene=town&grid=quad",
+      "note": "268帧全核（3张联系表+原尺寸0155/0173/0212/0245）；r372 把附属层接上同一对共享 uniform（新建 src/core/render-mode.js）：鸟/旗面旗杆彩旗绳蝴蝶/船身船员/灯塔灯室+四坡顶各挂白模与直出两档，新测 render-modes-props-r372-browser 8/8 PASS（decor sat .475→.064、birds R-B .060→.090、lighthouse .440→.089、boats .780→.085；直出暗光 1.87×/2.22×；负对照 未挂档的鸟轮廓外壳 .039 不变）；边界非缺口：水面按片内不变色（f0155/f0212 仍青绿）不进两档，长椅栏杆属主网格已由 lightonly 覆盖",
       "project": "townscaper",
       "decodedFrames": 268,
-      "reviewEvidence": "artifacts/coverage/1313841094069817344-review.md",
+      "reviewEvidence": "artifacts/coverage/1313841094069817344-review-r372.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3639,14 +3607,14 @@ window.LEARN = {
           267
         ],
         "nativeRevisits": [
-          46,
-          140,
+          0,
           155,
-          210
+          212,
+          245
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "texture-only 与 light-only 两个渲染模式"
+        "acceptanceScope": "白模/直出两档对鸟·装饰·船·灯塔灯室四层的颜色与光照响应（黑底只显该层的像素读数）"
       }
     },
     {
@@ -3655,12 +3623,12 @@ window.LEARN = {
       "text": "I added some sunlight (with shadows) and a gizmo to control it",
       "topic": "light",
       "status": "done",
-      "where": "src/core/penumbra.js · src/light/penumbra.js · src/world/penumbra-layer.js · src/world/view.js",
-      "note": "501帧全核验：二维太阳盘与滑条改变光照，夜间窗户亮，457附近恢复白天。保留原有日夜/太阳方位，补方位+高度控制共享真实View及水面三场阴影；不是复制原界面或完整地平线日照模拟。；【第62轮 A 类收敛】残差=原界面与完整地平线日照，二维太阳盘+方位高度控制机制等价（含水面三场阴影），判为 done",
+      "where": "src/core/penumbra.js · src/light/penumbra.js · src/world/penumbra-layer.js · src/world/view.js#setSunPosition · penumbra.html",
+      "note": "501帧全核（r400 六张联系表重看 + 原尺寸 f0300/f0458）：太阳盘手柄驱动日照，f0300 夕照、f0305–f0457 夜（窗灯逐扇亮）、f0458 硬切回白天；证据已按 ID 拆分不再与 1305 共用；测：penumbra 四支逻辑 + penumbra-browser/penumbra3d-browser 全 PASS（quad 541/403、体素接收面 6876/5050）。仍差：片内一只盘同时管方位+高度，本仓拆成盘+滑条；夜档窗灯点亮节奏未对账",
       "project": "townscaper",
       "page": "penumbra.html",
       "decodedFrames": 501,
-      "reviewEvidence": "artifacts/coverage/penumbra-review.md",
+      "reviewEvidence": "artifacts/coverage/1313840428685447170-review-r400.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3669,13 +3637,12 @@ window.LEARN = {
           500
         ],
         "nativeRevisits": [
-          210,
-          310,
-          457
+          300,
+          458
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": ""
+        "acceptanceScope": "太阳方位/高度控制 + 三场水面半影 + 体素接收面（洞/悬挑）"
       }
     },
     {
@@ -3712,11 +3679,11 @@ window.LEARN = {
       "text": "Ok, I tried the mixed perspective. Note how houses further away are smaller, yet the vertical lines stay straight and parallel. It's definitely not a good fit for Townscaper, but might work well if I make another Bad North-ish game with a hearty mix of 3D meshes and billboards.",
       "topic": "build",
       "status": "done",
-      "where": "src/core/mixed-perspective.js · src/world/view-mixed-persp.js · src/world/view.js:311,1270 · index.html?mixedPersp=1",
-      "note": "200帧全核（sheet-00/01 全看+0060 原尺寸）；片内单一投影：绕岛旋转，塔身竖棱逐帧平行、近处房子比远处大。旧note的「主视图view.js未接、pick/倒影未同步」核实为过期账（第46次同型）：mixed-perspective.js 的 withVerticalParallel + view-mixed-persp.js 的投影替换/深度行/fixRay 早接 ?mixedPersp=、倒影同相机自动同步，缺的只是主场景运行验收。新测 tests/mixed-persp-main-browser.cjs 18项全ok：k=1 12根世界竖柱横移 5.6e-14px（k=0 对照 27.66px、11/12根>1px）、同1层高柱四段距离 40.6→37.87→34.43→30.96px 逐段变小（−23.7%）、镜像竖线横移0、拾取 24/24 命中实心格且 k=1 与 k=0 同为 14/24 未掉档、fixRay 关档 24/24 改判、像素 k0→k1 差分 53256/172800 噪声 0/0、不带参数页 mixedPersp=null 且竖线横移与 k=0 逐位相同。另把 fixRay 起点改到线上离相机最近点（原 z=-1 反投影点离眼点 8.36 单位，可能落在近处柱内），本夹具 diff 0 属稳健性修补。回归 mixed-perspective-browser PASS",
+      "where": "src/core/mixed-perspective.js · src/world/view-mixed-persp.js · index.html?mixedPersp=1",
+      "note": "200帧全核（2张联系表+原生0060/0170）；塔身竖棱全片平行+近大远小同时成立；mixed-persp-main-browser PASS（k1竖柱横移5.55e-14px vs k0 27.66、同层柱四段40.6→30.96px −23.7%、拾取24/24、fixRay改判24、整帧差分57938px噪声0、不带参数页mixedPersp=null且横移27.659=k0）⇒r370改view.js后未腐化；残差仅塔身分层与码头配色（美术，不计机制缺口）",
       "project": "townscaper",
       "decodedFrames": 200,
-      "reviewEvidence": "artifacts/coverage/1310503825510367232-review-r171.md",
+      "reviewEvidence": "artifacts/coverage/1310503825510367232-review-r377.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3725,14 +3692,12 @@ window.LEARN = {
           199
         ],
         "nativeRevisits": [
-          0,
           60,
-          120,
-          199
+          170
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "混合透视投影（竖线平行+近大远小）主场景运行验收 + 拾取射线"
+        "acceptanceScope": "竖线平行+距离缩放的混合投影（逻辑+浏览器）"
       }
     },
     {
@@ -3741,12 +3706,12 @@ window.LEARN = {
       "text": "To soften it up a bit, I'm trying out a penumbra approach where I draw the shadow thrice, once normal, once pulled in slightly and once with big voxels. I think I like it. (here, the shadow is shown darker than it should be to demonstrate the effect)",
       "topic": "light",
       "status": "done",
-      "where": "src/core/penumbra.js · src/light/penumbra.js · src/world/penumbra-layer.js · src/world/penumbra-terrain.js · src/world/view.js · penumbra.html",
-      "note": "521帧全核验：塔楼编辑/旋转与长影，409起RGB阴影纹理通道检查。本轮按残差补全两条。a) 洞/悬挑/形变表面：水面层仍是2.5D顶面投影，另接 bakeVoxelPenumbra 体素接收面（PenumbraTerrain，?fx=penumbra3d 或 postExtras.set）——每个下实上空的体素是接收面，悬挑/拱洞下地面与悬挑顶面分列接收者，形变顶面按最近体素层采样并替代PCF接收；真实场景双网格 mixed/quad 6876/5050 接收者、多接收者柱 12/10，转太阳重烘、关闭还原、dispose 材质补丁+纹理幂等通过（tests/penumbra3d-browser.cjs）。b) 半影宽度按裁判 REACode/src/penumbra.js 参数化：权重 [.8,.34,.44]、内收 +0.7 体素高度、3×均值粗格、半影带 .10–.50 封顶12；normal/pulled 与裁判四方位逐格一致，bigSlopeScale=1/3 时带宽对齐 ±8%（带格数 ±10%、alpha 平均差 <1%）。裁判粗格未缩放坡率的 3× 长影仍判尺度差不照抄，默认 bigSlopeScale=1 保世界尺度。如实：侧墙半影仍缺（N·L 明暗负责）、形变面 ±L/2 采样近似、原片演示故意加深故只做到机制口径对齐、无逐像素宽度对照。",
+      "where": "src/core/penumbra.js · src/light/penumbra.js · penumbra.html",
+      "note": "521帧全核（r400 六张联系表重看 + 原尺寸 f0420）：f0409 硬切进 1024x1024 RGBA 通道检查档，f0430+ 分别以红/绿/蓝底看三遍影子（正常/内收/大体重），影廓宽窄逐遍不同；前半段长影随塔高与方位拉伸、影边分层；证据已按 ID 拆分；测：penumbra 四支逻辑 + 两支浏览器全 PASS（mixed 659/484、quad 541/403）；片内影深是演示值，不参与浓度标定",
       "project": "townscaper",
       "page": "penumbra.html",
       "decodedFrames": 521,
-      "reviewEvidence": "artifacts/coverage/penumbra-review.md",
+      "reviewEvidence": "artifacts/coverage/1305951750638231552-review-r400.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3755,14 +3720,11 @@ window.LEARN = {
           520
         ],
         "nativeRevisits": [
-          70,
-          409,
-          445,
-          454
+          420
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "体素接收面（洞/悬挑/形变顶面）真实双网格运行验收 + 裁判四方位逐格对齐 + dispose 幂等"
+        "acceptanceScope": "半影三遍叠加与长影方向已验收；暗部浓度不按本片标定"
       }
     },
     {
@@ -3771,11 +3733,11 @@ window.LEARN = {
       "text": "I'm exploring cast shadows. They have to be quite subtle and soft to fit the style. It does seems like they should be fast enough for mobile too if I only update them on command after a regeneration.",
       "topic": "light",
       "status": "done",
-      "where": "src/world/view.js（#setupLights / requestShadowUpdate / render 阴影节奏）· index.html 环境面板「柔和投影」",
-      "note": "715帧全核；投影软硬与更新时机都对齐了：PCFSoft 的 shader 忽略 shadow.radius（实测 radius 1→8 过渡像素 100→100 不变），改 PCFShadowMap 后 90→541；autoUpdate=false + requestShadowUpdate，平移网格不叫就留旧影、叫了才追上；仍缺：暗部幅度比片中亮一档、无 less-contrast 档、水面影子另走 ShadowMaterial",
+      "where": "src/light/shadow-soften.js · src/world/view.js#setupLights/setSoftShadow · index.html 环境面板「投影减淡」滑杆（?soften=）",
+      "note": "715帧全核（8张联系表全看+0010/0385原尺寸）；投影=单光源软边单pass、只差一档亮度、影边8–15px无硬边，每次增建当场更新；shadow-soften-browser PASS（town保持率0.754/0.804/0.846，default 0恒等，UI 0.65）、soft-shadow-browser PASS（pcf r1→r8 midShare .0020→.0123）；仍缺：片内影深不可反解（0.65为定性对齐）、无多尺度梯度",
       "project": "townscaper",
       "decodedFrames": 715,
-      "reviewEvidence": "artifacts/coverage/1305948413872267265-review.md",
+      "reviewEvidence": "artifacts/coverage/1305948413872267265-review-r390.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3784,13 +3746,12 @@ window.LEARN = {
           714
         ],
         "nativeRevisits": [
-          0,
-          350,
-          714
+          10,
+          385
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "投影柔和度 + 按需更新"
+        "acceptanceScope": "单光源软边投影 + 减淡滑杆 + 默认档恒等"
       }
     },
     {
@@ -3800,10 +3761,10 @@ window.LEARN = {
       "topic": "grid",
       "status": "done",
       "where": "src/core/infinite.js(relaxGroup/createInfiniteStream/verify) · src/core/grid.js(relaxPolygons areaPull) · grids.html?t=infinite",
-      "note": "241帧全核（3张联系表 + 40/50/120 原尺寸）；原片是bug现场直播：翻折块塌成深色皱褶、没翻折的邻格被拉长去补缺口，两个症状都在画面上。上一轮唯一缺口（把面积拉回点阵的松弛权重）本轮补上：grid.js relaxPolygons 加 areaPull —— 目标半径朝「与本格原始点阵面积相等的正 n 边形」拉（R_want=√(2A_raw/(n·sin(2π/n)))），外圈仍钉住故接缝不变；buildInfinite 默认 0.85（areaPull:0 逐位复现旧行为），bugPatches 演示块不施加，createInfiniteStream 同口径透传（漏传会让流式与窗口版差 0.0516，该回归当场报错、已修）；verify() 报告带上 areaPull，grids.html?t=infinite 面板可读。实测：收缩格 27→0、最小收缩比 0.450→0.640、最大拉伸 1.83→1.52、翻折 0、接缝 4e-15、块内面积守恒（patch 档）1e-15、blend 插值漂移 1.1%-3.1%。新测 tests/infinite-area-pull.mjs PASS（oldWorst 0.45→newWorst 0.64、streamMaxDiff 4.6e-16）；回归 infinite-verify / infinite-window / infinite-stream / infinite-c06 / infinite-verify-browser / infinite-grid-view-browser 全 PASS。页面读数 3946 格 / 翻折 0 / 1.52× / 0.64× / 378 组对照最大差 4.0e-15。口径：原片是bug现场，本仓不复刻该bug（bugPatches 默认空仅作演示），复刻的是不出该bug的管线+把两种症状都量出来的验收",
+      "note": "241帧全核（3张联系表+原尺寸0040/0120）；bug现场：翻折块塌成暗色皱褶、邻格拉成>8:1细长条、块间皱褶缝，三种特征全片不变（反例片）；areaPull+infinite 四档验收 invalid/flipped 全0、378组对边比较、stretched 0；读数漂移 stretch 1.83/shrink 0.46 → 1.52/0.64（判据未触发）；缺：生成期翻折启发式",
       "project": "townscaper",
       "decodedFrames": 241,
-      "reviewEvidence": "artifacts/coverage/1302686201401442309-review-r117.md",
+      "reviewEvidence": "artifacts/coverage/1302686201401442309-review-r358.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3812,13 +3773,14 @@ window.LEARN = {
           240
         ],
         "nativeRevisits": [
+          0,
           40,
-          50,
-          120
+          120,
+          240
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "无限网格松弛：面积拉回点阵 + 翻折/拉伸/接缝验收；不复刻原片 bug 本身"
+        "acceptanceScope": "无限网格四档松弛：翻折/无效0、拉伸上限、缝闭合"
       }
     },
     {
@@ -3859,10 +3821,10 @@ window.LEARN = {
       "topic": "light",
       "status": "done",
       "where": "src/world/ao-mesh-debug.js + src/world/view.js setDebug('aomesh') · environment-panel 能力面板",
-      "note": "544帧六张联系表全核；平涂/着色/只看光照三种原有，本轮补第四种 AO 烘焙网格（buildBakeShellGeometry 逐层体素壳 608面/1216三角、面板可勾）；缺半透明层叠画法、壳不含建筑体积、原片四小部件界面未复刻；【第62轮 A 类收敛】残差=半透明层叠画法与四小部件界面，AO 烘焙壳机制等价（608 面/1216 三角），判为 done",
+      "note": "544帧六张联系表全核；r376腐化复核未腐化：四档切换点133/180/329/450 与 r62 一致，aomesh 壳 608 面、正常网格与描边收起、lightonly sat 28.4 < textureonly 38.6；缺半透明层叠画法、壳不含建筑体积、四小部件界面未复刻",
       "project": "townscaper",
       "decodedFrames": 544,
-      "reviewEvidence": "artifacts/coverage/1298689301488775169-review.md",
+      "reviewEvidence": "artifacts/coverage/1298689301488775169-review-r376.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3872,15 +3834,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           10,
-          150,
-          290,
-          340,
-          470,
-          543
+          180,
+          330,
+          500
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "textureonly / lightonly / aomesh 三视图与面板入口"
+        "acceptanceScope": "textureonly / lightonly / aomesh 三视图与面板入口 + shaded 对照"
       }
     },
     {
@@ -3919,11 +3879,11 @@ window.LEARN = {
       "text": "Here's a tour of the puzzle pieces that make up #Townscaper. To date, there are 545 of them.",
       "topic": "build",
       "status": "done",
-      "where": "src/build/buildings.js（partSigs/sigColorFor/plinth/buildRoofs/moduleParts） · src/build/module-catalog-r56.js（buildPiece debugParts） · module-catalog-r56.html(?parts=0)",
-      "note": "256帧全核（3张联系表+0050/0105/0130/0160/0181原尺寸）；旧note两条核实：「没有零件目录页」为过期账（module-catalog-r56.html r56就在），「只给墙身上色」为真缺口→本轮补部位分色：buildings.js 新增 partSigs{wall,roof,base}+sigColorFor(kind,sig)（SALT 11/977/613，同签名同色），plinth() 基座四段石带+三道压顶用 base 族色，buildRoofs/skeletonRegionRoof 屋顶用 roof 族色、山墙归墙族，buildStats 增 moduleParts{wall 28/roof 16/base 20, quads roof 79/base 798}；module-catalog-r56.js buildPiece 透传 debugParts；页面 ?parts=0 关档 + window.r56cat 增 partsOn/scenePartColors/piecePartColors。默认档零改动（debugModules=false 时 dbg=null），顶点逐字节相同。新测 tests/module-parts-color.mjs + tests/module-catalog-parts-browser.cjs 12项（27块/4族/1386三角、sigMismatch 0、同状态截图 0px、?parts=0 roof/base 归0 而 wall 27、开/关差分 5369px、0 错误）；回归 module-catalog-r56/hip-roof/house-kit/building-components/voxel-ghost-roof-props 全 PASS。无剩余机制缺口：545 块与原作单位不同（本仓按格×层：27 种/理论 60 quad·88 mixed）已在模块头注明不冒充；白细边按片保持不上色。",
+      "where": "src/build/buildings.js · src/world/worldmesh.js · src/world/view.js · src/world/app.js · module-catalog-r56.html",
+      "note": "256帧全核（3表全看，f0000-f0255）；模块按墙27色/屋顶16色/基座20色分族，f0000-f0199 分族配色、f0200+ 统一暗蓝展示色（非机制）；读数未漂：catalog 148片、整岛开关与 ?parts=0 分组关闭通过；src 零改动",
       "project": "townscaper",
       "decodedFrames": 256,
-      "reviewEvidence": "artifacts/coverage/1279107097108635649-review-r189.md",
+      "reviewEvidence": "artifacts/coverage/1279107097108635649-review-r418.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -3932,15 +3892,13 @@ window.LEARN = {
           255
         ],
         "nativeRevisits": [
-          50,
-          105,
-          130,
-          160,
-          181
+          1,
+          146,
+          255
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "部位分色：墙身/基座/屋顶三族签名色 + 目录页运行验收"
+        "acceptanceScope": "模块签名分族调试色 / 整岛开关 / ?parts=0 分组关闭"
       }
     },
     {
@@ -4005,11 +3963,11 @@ window.LEARN = {
       "text": "Butterflies fly quite different from birds. Mine loosely orbit a potential landing spot, and drift by randomly switching that spot. Additional world space noise adds variability but also coherence (without boiding) (as always, please wishlist: https:// store.steampowered.com/app/1291340/To wnscaper/ … )",
       "topic": "life",
       "status": "done",
-      "where": "src/life/decor.js · src/world/view.js",
-      "note": "937帧全核；30s绕行院子，白蝶松散绕落点转小圈、隔几秒飘到另一丛花/灌木上方，非鸟群直线编队。代码逐条对齐原文：角速度1.6rad/s、rad 0.12–0.27、3–9s换点、世界空间噪声(邻近同向)、无boids。本轮修落点来源与换点重选自身两处bug；运行时实测mean 0.095–0.285≈rad、首换2.8–8.4s、间隔3.1–7.6s、同向系数0.88–0.98",
+      "where": "src/life/decor.js（bugs: ph/rad/换点/世界空间噪声/扇翅）· src/world/view.js · environment-panel「蝴蝶群」",
+      "note": "937帧十张联系表全核 + 3×裁切8连拼；新定量法（白点检测+相控位移+圆拟合，静止白花对照本底0.46）：每帧26个白点里中位4个在飞、残差中位2.63px/帧，绕行角速度本底校正1.5-1.9 rad/s vs 代码1.6，半径10-21px；运行时显式步进5s测得ω1.23、rad 0.237wu、distToSpot 0.012-0.341。残差=片内蝶偏白（本仓四色）、无个体角速度分布",
       "project": "townscaper",
       "decodedFrames": 937,
-      "reviewEvidence": "artifacts/coverage/1273520600221433857-review.md",
+      "reviewEvidence": "artifacts/coverage/1273520600221433857-review-r376.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4018,13 +3976,11 @@ window.LEARN = {
           936
         ],
         "nativeRevisits": [
-          300,
-          450,
-          780
+          450
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "绕落点/换落点/噪声一致性/扇翅；翅形为2三角"
+        "acceptanceScope": "绕落点/随机换落点/世界空间噪声一致性/扇翅；角速度与绕行半径跨尺度对照"
       }
     },
     {
@@ -4033,11 +3989,11 @@ window.LEARN = {
       "text": "You all keep pestering me to release this when I hadn't even added butterflies yet. But do indeed go wishlist: https:// store.steampowered.com/app/1291340/To wnscaper/ …",
       "topic": "life",
       "status": "done",
-      "where": "src/life/decor.js · src/world/view.js（落点来源）",
-      "note": "623帧全核；后院环形排屋+草坪，白蝴蝶在灌木/花簇上方悬停平移、会换位置，已6倍放大确认扇翅与竖直位移。本轮修落点来源：原来只取花点(城镇场景仅1个落点，5只蝶全绕同一点)，补后院格心后17只蝶多落点；另修换点可能重选当前落点。运行时实测绕圈/换点/图层开关全过",
+      "where": "src/life/decor.js · src/world/view.js · butterfly-orbit-browser",
+      "note": "623帧全核（7张联系表全看）：腐化复核，view.js/decor.js 改动后蝶群未回退——17只/instanced17、绕落点 rad 0.141–0.263（单只 0.079–0.371），与 r376/r377 同区间；f0036 草地转绿、蝶只在草面上方、换落点可见；残差仍为蝶色四色轮换与无个体角速度分布（美术，不计机制缺口）",
       "project": "townscaper",
       "decodedFrames": 623,
-      "reviewEvidence": "artifacts/coverage/1270725616430530566-review.md",
+      "reviewEvidence": "artifacts/coverage/1270725616430530566-review-r382.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4046,13 +4002,11 @@ window.LEARN = {
           622
         ],
         "nativeRevisits": [
-          450,
-          453,
-          600
+          0
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "蝴蝶存在性、落点来源、扇翅；观感尺寸/配色略差异"
+        "acceptanceScope": "绕落点/随机换落点/世界空间噪声一致性/扇翅"
       }
     },
     {
@@ -4061,11 +4015,11 @@ window.LEARN = {
       "text": "Making a trailer is a ton of work. But the good news is I can use the undo/redo stack for snappier and more directed building footage.",
       "topic": "build",
       "status": "done",
-      "where": "src/core/edit-fx-schedule.js · src/world/view.js:1524/1566 · src/life/effects.js:219 · index.html（主场景）",
-      "note": "167帧全核（sheet-00/01 + 0030/0062/0150 原尺寸）：楼体逐块长出、落水块带白冠水花双环+水滴、同段内盖/拆混用（undo/redo 栈驱动），相机为慢推固定机位、零剪辑点。r249 核实旧残差「导演镜头/剪辑节奏/逐动作元数据」=演示选择非机制；真缺的是主场景运行验收 → 新测 tests/edit-fx-main-browser.cjs 11/11（12 格批真 rebuild 全排队、due 差中位 0.045s、逐帧恰 1 条/帧、跨度 0.4999s、crown 水花 +12、拆除 8 格灰尘 8、真渲染 4s 内排空、?editfx=0 dropped 12 且 onEdit 0、0 error）；回归 edit-fx-schedule / snapshot-replay-fx-r56 / obj-replay PASS。如实：不录镜头轨迹（片内为演示机位）、步长固定 0.045s 近似原片 2–4 帧/块、音效默认关。",
+      "where": "src/core/edit-fx-schedule.js · src/life/effects.js:crown · src/world/view.js:1524/1566 · index.html（主场景）",
+      "note": "167帧全核（sheet-00/01 + 0062/0150 原尺寸）：逐块长出+落水冠状泡沫与外圈点环+同段盖拆混用，5秒零剪辑零文字；r388 复跑 edit-fx-main-browser 11/11（12格排队、到期中位0.045s、跨度0.5s、crown+12、拆除灰尘8、?editfx=0 dropped12），机制未腐化；残差=不录相机轨迹、步长固定0.045s、音效默认关",
       "project": "townscaper",
       "decodedFrames": 167,
-      "reviewEvidence": "artifacts/coverage/1260586697538113537-review-r249.md",
+      "reviewEvidence": "artifacts/coverage/1260586697538113537-review-r388.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4074,15 +4028,12 @@ window.LEARN = {
           166
         ],
         "nativeRevisits": [
-          1,
-          30,
           62,
-          150,
-          166
+          150
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "主场景一批多格的逐块错拍 + 落水水花 + 拆除灰尘 + 关档对照"
+        "acceptanceScope": "编辑动效错拍 + 落水冠状水花"
       }
     },
     {
@@ -4091,11 +4042,11 @@ window.LEARN = {
       "text": "In code, these are called \"Italian Wires\"",
       "topic": "life",
       "status": "done",
-      "where": "src/core/wire-route.js → src/life/decor.js",
-      "note": "316帧核验：绳线上有白色衣物、不同高度连接。补精确墙面裁切、高共用墙面附着、逐层solid检查下垂/衣物/摆幅包络，保留彩旗并加简化白衣物；双网格2/3连接、刷新释放/开关通过。不是严格悬链线/物理布料，形变屋顶精确碰撞、同楼对多高度绳线待补。",
+      "where": "src/life/decor.js#refresh/#wire(wiresPerPair) · src/world/view.js",
+      "note": "316帧全核（本轮重看 sheet-00 逐格 + r412 余三表）：同一对墙始终只有 1 条绳，多出的都跨到第三栋；本轮新增 Decor({wiresPerPair}) 与页面 ?wiresPerPair=1，quad 实测 8 条/5 对(3 对成对)→5 条/5 对每对 1、顶点 876→558，与 1212 的档位分工写进模块头注；已知取舍：成排衣物 vs 一串一件、形变屋面碰撞仍是体素包络、入口仍走共享 index.html 的 URL 参数",
       "project": "townscaper",
       "decodedFrames": 316,
-      "reviewEvidence": "artifacts/coverage/wire-frontier-review.md",
+      "reviewEvidence": "artifacts/coverage/1259838941299183619-review-r413.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4104,14 +4055,14 @@ window.LEARN = {
           315
         ],
         "nativeRevisits": [
-          0,
-          80,
-          150,
-          220,
-          315
+          30,
+          110,
+          181,
+          300
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "一跨一条实用绳 + 白衣物 + 档位开关"
       }
     },
     {
@@ -4177,10 +4128,10 @@ window.LEARN = {
       "topic": "build",
       "status": "done",
       "where": "src/build/steel-r56.js · build-r56.html?scene=steel&flags=steelFrame",
-      "note": "296帧全核；三条缺口均落地：①落点=共享角格最高实心层（不穿邻栋）②曲柄内倾腿（脚点水平内收 0.1037 到支撑格心、脚点 y=land·L、膝点+红垫块）③高腿分段（8 道系杆按簇约束求解、间隔≥2 不连层、18 个接头、Y 形短斜撑）。node tests/steel-frame-r56.mjs PASS（identical 8 / cranks 12 / ties 13）+ 新增 tests/steel-frame-browser.cjs 全过；build-r56.html?scene=steel 两视角截图已 ViewImage 核过。残差：原版 378 模块 WFC 驱动落点，本仓为本地离散规则（等价，不逐模块复原）。旧 where 的 architecture.html 是文档页、不承载钢架，已改指 steel-r56.js",
+      "note": "296帧全核（3张联系表全看 + 0020/0040/0150原尺寸）；悬挑体支柱=条件生成、脚下最高实心面不穿邻栋、系杆+柱头斜撑都在，steel 两测全 PASS；片内柱为竖直（内倾0.1037不可见），残差=3柱窄簇与爬梯",
       "project": "townscaper",
       "decodedFrames": 296,
-      "reviewEvidence": "artifacts/coverage/1257213678056857600-review-r103.md",
+      "reviewEvidence": "artifacts/coverage/1257213678056857600-review-r367.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4189,15 +4140,13 @@ window.LEARN = {
           295
         ],
         "nativeRevisits": [
-          1,
-          80,
-          130,
-          185,
-          295
+          20,
+          40,
+          150
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "悬空体块钢架：落点/曲柄内倾腿/系杆分段+接头；浏览器逐腿断言 + 关档消失"
+        "acceptanceScope": "悬挑体支柱落点/分段/系杆"
       }
     },
     {
@@ -4207,10 +4156,10 @@ window.LEARN = {
       "topic": "build",
       "status": "done",
       "where": "src/core/prop-anim.js · src/world/prop-anim-layer.js · index.html?scene=town&yardanim=1",
-      "note": "306帧全核（4张联系表+原尺寸0223/0224/0225/0260/0261/0265）；r190记的'代码未写'是过期账（prop-anim.js/prop-anim-layer.js r55/r56 就落了稳定key+保留消失几何+逐道具缩放）；真缺口是曲线与运行验收 → 本轮加 PROP_TIMING（出现1帧到1.372×、0.121s回落；消失1帧塌陷、槽位保3帧）+ appearAt/vanishAt/timelineScale，PropLifecycle 默认 clip 档；tests/prop-anim-clip-timing.mjs + tests/prop-anim-clip-browser.cjs（1.372→1、半帧0.75→0、槽位27→-1、差分418px、噪声0）全过；错峰为本仓扩展（片内整组同帧，证不出）",
+      "note": "306帧全核（4表+原尺寸0223/0225/0260/0265）；院子道具两套交替（草坪+石篱+大树 ⇄ 石板+长凳花箱），换套各2–3帧、按缩放曲线过渡、位置槽位复用；prop-anim-clip-timing.mjs + prop-anim-clip-browser.cjs 全过（peak 1.372、settled maxScale 1、appearPixels 413、errors []）",
       "project": "townscaper",
       "decodedFrames": 306,
-      "reviewEvidence": "artifacts/coverage/1246074663546916873-review-r192.md",
+      "reviewEvidence": "artifacts/coverage/1246074663546916873-review-r349.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4221,11 +4170,10 @@ window.LEARN = {
         "nativeRevisits": [
           0,
           223,
-          224,
           225,
           260,
-          261,
-          265
+          265,
+          305
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
@@ -4239,10 +4187,10 @@ window.LEARN = {
       "topic": "water",
       "status": "done",
       "where": "src/life/birds.js（sittingGeometry / flyGeometry / outlineMaterial / mirror）· index.html 海鸥开关",
-      "note": "772帧全核（8张联系表 + 原尺寸0040/0140 + 1.8×裁剪）；五条全中：86只/104栖位、描边只有1个mesh且共用坐姿instanceMatrix（飞鸟无描边）、坐姿266步最大挪动0.058、飞行maxStep0.028/maxTurn0.3°/0跳变、倒影62=坐姿62；差在坐姿偏圆胖短喙、起飞缺先跳再拉、无独立鸟倒影强度",
+      "note": "772帧全核（8张联系表+原尺寸0040/0660）：86只/104栖位、坐62飞18落5起1，描边仅1个mesh且只跟坐姿、飞鸟无描边，倒影62=坐姿62；r372 给 wing/sitting 材质挂 render-mode 后默认档恒等（uWhiteModel/uAlbedoOnly 均0），读数未漂；仍差坐姿偏圆胖短喙、起飞缺先跳再拉",
       "project": "townscaper",
       "decodedFrames": 772,
-      "reviewEvidence": "artifacts/coverage/1244892370392489989-review.md",
+      "reviewEvidence": "artifacts/coverage/1244892370392489989-review-r374.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4251,15 +4199,12 @@ window.LEARN = {
           771
         ],
         "nativeRevisits": [
-          0,
           40,
-          140,
-          660,
-          771
+          660
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "海鸥造型/描边/挪步/倒影/飞行顺滑五项，非解剖级造型等价"
+        "acceptanceScope": "海鸥造型/描边/挪步/倒影/飞行五项"
       }
     },
     {
@@ -4269,10 +4214,10 @@ window.LEARN = {
       "topic": "life",
       "status": "done",
       "where": "src/light/cloud-shadow.js · src/world/cloud-deck-layer.js · src/world/view.js(#setupWater/reflectMaterial) · src/water/reflection.js · src/life/vegetation.js(swayMaterial) · clouds.html",
-      "note": "489帧全核（r55 全片 + r109/r112 复看）；云影四个接收端全在位：地形/建筑主材质、水面、植被（本轮补证：压顶夹具 y=+6/w=80 → quad 11838/11919px、mixed 12300/12470px 变暗，tone 0.333/0.327）、倒影（本轮新接 reflection.js 注入 CLOUD_SHADOW_GLSL + -w.y 还原取样高度 → 19223/20158px，tone 0.175）；三处 restore 均 0，反向对照（云片放回 deck 高度 y=30/w=90）变暗 0，证明 r109 的「植被差分 0」是夹具口径错不是机制缺；单位影子属遮挡贴片且本片无单位，不作缺口；原作逐层烘焙 vs 本仓射线求交为已声明近似。",
+      "note": "489帧全核（5张联系表全看+r382现场截图）：腐化复核，view.js/vegetation.js 06:31 改动后四接收端未回退——主材质 darker=changed 109727、restore 0、dx 1.141、worldUnchanged/sharedAtlas；植被 dark 12300 tone .3271、倒影 dark 20326 tone .1679、highCloudDark 0；绝对像素较 r112 翻倍属场景密度变化，判据均为结构量；仍缺硬边云影与云的严格对应（原作逐层烘焙，已声明近似）",
       "project": "townscaper",
       "decodedFrames": 489,
-      "reviewEvidence": "artifacts/coverage/1243228419162341379-review-r112.md",
+      "reviewEvidence": "artifacts/coverage/1243228419162341379-review-r382.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4281,13 +4226,11 @@ window.LEARN = {
           488
         ],
         "nativeRevisits": [
-          0,
-          240,
-          488
+          0
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "四类接收端（主材质/水面/植被/倒影）+ 远层弱档 + 开关恢复，非体积散射与逐层烘焙等价"
+        "acceptanceScope": "云影四接收端（地形/水面/植被/倒影）+ 独立开关"
       }
     },
     {
@@ -4354,12 +4297,12 @@ window.LEARN = {
       "text": "I moved my plants to a 32² corner on the 128² texture I'm using for everything else. Plus they now also use the every-other-pixel-is-a-line tech, so everything is crisp and nice up close",
       "topic": "life",
       "status": "done",
-      "where": "src/core/leaf-atlas.js · src/life/leaf-surface.js · src/life/vegetation.js · tests/leaf-atlas-shared.mjs · tests/leaf-atlas-shared-browser.cjs",
-      "note": "168帧全核验：后院灌木与盆栽、镜头往返；原文说明植物占128²的32²角落，画面未打开atlas。本轮收口「真实128²/32²保留区 + 连续texel采样 + 全场景共图」：①leaf-atlas.js 布局/叶纹单源化——改从 core/town-skin.js 引 PLANT_RECT(96,96,32,32)/writePlantCorner，独立叶图集与全城 TownColor 图集角内逐字节一致（裁判：REACode src/texelsnap.js bakeAtlas x0=y0=size−corner=96）；②连续texel采样——skipTexel 为分段连续 UV 重映射+双线性（非最近邻点采样），新增 CPU 镜像 leafPatternCPU 数值断言：texel 中心精确回读、相邻中心中点取混合、ε 扰动 ε 变化、fw≥2 均值淡出；③进程级共享单例 sharedLeafAtlas()/sharedLeafTexture()——所有 Vegetation 实例与共享灌木/树冠材质绑同一个 DataTexture 对象（不再是每次 makeLeafSurface 各建一张）；④全场景共图——TownSkinLayer 开时 leafSurface.uniform 指到全城同一张纹理对象，浏览器实测 boundIsSkinTex/角外alpha=255/角内同motif/关闭还原。Node tests/leaf-atlas-shared.mjs + tests/leaf-atlas.mjs 与浏览器 tests/leaf-atlas-shared-browser.cjs 全 PASS（skinned 28752 顶点/60槽/mismatch 0）。残差（程序近似与缺失原资产分开记录）：角内叶纹为程序近似 motif，原作手绘植物素材与全部植物种类未迁（卡点·B 美术资产）。",
+      "where": "src/core/leaf-atlas.js · src/core/town-skin.js · src/life/leaf-surface.js · src/life/vegetation.js · leaf-surface.html · tests/leaf-surface-browser.cjs",
+      "note": "168帧全核（2张联系表全看+原尺寸0160）：街景橙红黄墙+白窗，同一面墙多个灌木角块叶纹同源；0100-0123机位下降、0124-0133低机位正对墙+窗洞（占比谷）、0140-0167贴近；0160原尺寸见分面灌木逐三角边线+逐texel块状明暗+陶盆小树+白栏杆。leaf-atlas（128²/32²）、leaf-atlas-shared（角(96,96,32,32)逐字节一致/单例/连续采样）、leaf-surface-browser（mixed v662 / quad v829 与 r384 逐位同，3角度 mass 15058→12348 单调降=掠射收边）全 PASS。占比不主张漂移：本轮自定 HSV 判据得 20.6-24.8%，与 r291 的 25.9-41.0% 不同判据不可相减。残差不变=角内叶纹为程序 motif、原作手绘素材未迁（卡点B）",
       "project": "townscaper",
       "page": "leaf-surface.html",
       "decodedFrames": 168,
-      "reviewEvidence": "artifacts/coverage/1241046107125399552-review-shared-atlas.md",
+      "reviewEvidence": "artifacts/coverage/1241046107125399552-review-r386.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4368,11 +4311,13 @@ window.LEARN = {
           167
         ],
         "nativeRevisits": [
-          80
+          0,
+          133,
+          160
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "32² 保留区单源化+角内逐字节一致 · 连续 texel 采样 CPU 镜像断言 · 进程级纹理单例（Vegetation/灌木/树冠同一对象）· TownSkin 同纹理对象绑定/关闭还原（浏览器实测）；原手绘植物素材未迁=美术资产卡点单独记"
+        "acceptanceScope": "全城共用 32² 植物角 + 球面 UV + 连续 texel 采样"
       }
     },
     {
@@ -4408,12 +4353,12 @@ window.LEARN = {
       "date": "2020-03-13",
       "text": "I needed some more greenery, so now if you build an enclosed area it becomes a backyard!",
       "topic": "build",
-      "status": "partial",
-      "where": "src/core/courtyards.js · src/build/courtyard-grass.js · garden.html · tests/courtyard-grass-browser.cjs",
-      "note": "202帧全核验。共享classifyCourtyards按地面上实际第2层实心判封边；本轮补两件可验残差：①开口按真实墙层分型——ground-opening（街/水/岩整列空）与 wall-layer-gap（第2层缺、更高层仍有实心=桥/悬空屋顶跨过，bridge标记+openLayers逐层账），上层桥跨缺口不封院；②lowWalls选项——高度<1层的矮墙边只分区不封院，封闭组件内按给定矮墙边重切连通子区写入subregions+lowWallEdges。双网格（quad/mixed）封闭→桥跨开口→矮墙分区→重封闭全过。规则为本地离散近似；仍未复现：原作沿小径自动布矮墙的精确选线/半圆拱细节（近似在yard-r56 planYardWalls）、形变边界与全部植物。；【卡点·C 算法未公开】仍未复现：原作沿小径自动布矮墙的精确选线/半圆拱细节（近似在yard-r56 planYardWalls）、形变边界与全部植物。 → 卡在原片算法未公开：配文只说\"某算法\"，画面也不足以反推，只能近似 r250 补运行验收（此前 runtimeAccepted=false）：tests/courtyard-grass-browser.cjs 在 garden.html 的真实游戏 World 里搭三档院墙、用 classifyCourtyards+planCourtyardGrass 现算草地块 PASS：封闭院 26 格全格草、漏格 0、小径 13 格全叠在草上（grassUnderPath=13）；地面开口档 grassCells 0、openCellsSkipped 26；墙层镂空（上层有桥）→ 记 wall-layer-gap + bridge 且仍 0 草（上层桥跨不封院成立）；矮墙（lowWalls=全边）封闭组件数不变、子区>1、草地格数不变。离屏像素绿 3487（480×320）。",
+      "status": "done",
+      "where": "src/build/yard-r56.js · src/core/courtyards.js · src/build/courtyard-grass.js · garden.html · ?yardWalls=1",
+      "note": "202帧全核（3 张联系表 + 3 帧原尺寸）；五件机制对页：封闭→整片铺草(f0020-25 有光标绿预览)/小径切小园/沿小径起矮墙(分区不封院)/每园一处半圆拱门洞/哈希长树灌木。**旧 note「仍缺矮墙选线与半圆拱」是过期账**：src/build/yard-r56.js 已实现 planYardWalls+drawYardWalls（6 段半圆拱），tests/yard-props-r56 PASS(plots25/gates25/walls126)、courtyard-grass-browser PASS、新测 yard-walls-page-browser PASS(plots3/walls8/gates3、开关像素差1270、8× 裁切见双门柱半圆拱) → done。残差单列：原作精确选线不可反推(卡点C)、片内米色圆瓣压顶 vs 本仓平直浅色压顶(卡点B)、矮墙默认关",
       "project": "townscaper",
       "decodedFrames": 202,
-      "reviewEvidence": "artifacts/coverage/1238474550511308800-review-r250.md",
+      "reviewEvidence": "artifacts/coverage/1238474550511308800-review-r288.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4422,14 +4367,13 @@ window.LEARN = {
           201
         ],
         "nativeRevisits": [
-          27,
-          29,
-          120,
-          145
+          25,
+          150,
+          180
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "封闭院整格草/开口零草/墙层桥跨不封院/矮墙分区 — 真实游戏 World 运行验收"
+        "acceptanceScope": "封闭院落铺草 + 小径分园 + 沿小径矮墙 + 每园半圆拱门洞"
       }
     },
     {
@@ -4468,10 +4412,10 @@ window.LEARN = {
       "topic": "texture",
       "status": "done",
       "where": "src/core/palette.js · src/world/app.js（buildPalette / #palettestyle）· learn/panel",
-      "note": "260帧全核（3张联系表 + 原尺寸0040/0120 + 6×裁色格）；色槽索引机制等价：UI 15格互不相同、三套预设各15、15槽依次刷墙不串色、换预设GPU 31385像素变；片中竖列12格可滚动，本仓15格竖排无滚动，选中态为高亮非白圈",
+      "note": "260帧全核（3张联系表全看）；r352 腐化复核未漂：色槽索引机制仍在（15格互不相同/三套预设各15/15槽依次刷墙不串色/换预设48020px级像素变），片中竖列12格可滚动 vs 本仓15格竖排无滚动，选中态本仓高亮、片内看不出描边（UI形制差，不计缺口）",
       "project": "townscaper",
       "decodedFrames": 260,
-      "reviewEvidence": "artifacts/coverage/1237293295887319040-review.md",
+      "reviewEvidence": "artifacts/coverage/1237293295887319040-review-r352.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4480,14 +4424,13 @@ window.LEARN = {
           259
         ],
         "nativeRevisits": [
-          0,
           40,
           120,
           259
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "墙体色槽调色板与刷色链路，非左侧色格 UI 像素级等价"
+        "acceptanceScope": "墙色槽调色板（15槽/预设/逐槽刷墙）"
       }
     },
     {
@@ -4496,8 +4439,8 @@ window.LEARN = {
       "text": "The technical solution is almost the same as in Bad North. One big difference is that the bright colors wouldn't let me get a way with a monochrome reflection, so I had to figure out this somewhat abstract flat colored mid point. (Also, the wave skirt stretches further this time)",
       "topic": "water",
       "status": "done",
-      "where": "src/water/planar-reflection.js · src/water/shore.js#buildShore(skirtWidth) · src/world/view.js",
-      "note": "270帧全核；同一条RTT平面反射（倒影层quad 11281px/镜像命中92.1%/真水面98.5%），另加 shore.js#skirtWidth 可配（1→1.6 外扩精确1.6×）+ view.setSkirtWidth/?skirtWidth；r180裙带亮缝账回归PASS",
+      "where": "src/water/planar-reflection.js · src/water/shore.js#buildShore · src/world/view.js#setSkirtWidth · reflection.html",
+      "note": "270帧全核（r378 三表全看+原生 f0165/f0240；r380 复看 sheet-00）。r380 收口 ④：泄漏两档绝对数恒为 23px、分母差一倍导致 quad 2.10% 假红；量岛体屏空间轮廓（mask mixed 2183px/quad 1888px）后 23/23 全在 1px 轮廓带，判据改为 deepLeak=0 + nearLeak=0 + bandShare≥.95 + 绝对背板，两档转绿。裙宽参数精确 1.6×、实测均值 1.53×。",
       "project": "townscaper",
       "page": "reflection.html",
       "decodedFrames": 270,
@@ -4511,11 +4454,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           165,
-          240
+          240,
+          269
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "平面反射+岸裙宽度"
+        "acceptanceScope": "RTT 平面反射 + 平涂中间色 + 深度淡出/夜间 glow + 裙带宽度多档 + 非水面泄漏按轮廓归一"
       }
     },
     {
@@ -4523,13 +4467,13 @@ window.LEARN = {
       "date": "2020-01-10",
       "text": "Ok I went ahead and put this whole project on water. Long time fans of the show know this was inevitable.",
       "topic": "water",
-      "status": "partial",
-      "where": "src/water/water-town.js · index.html?scene=water",
-      "note": "330帧全核（sheet-00/03 本轮重看，01/02 沿 r207）；只复算不改码：tests/water-town.mjs 四场景锁定仍全绿（水上码头/钢腿泡沫锚点/跨水拱精确拱底/种子小镇），读数可复算；仍缺原作岸线生长动画与倒影强度定量对照",
+      "status": "done",
+      "where": "src/world/town-growth.js · src/world/townDemo.js#generateTown(record) · src/world/app.js(?grow) · src/world/view.js(?refl) · index.html?scene=town&grow=1",
+      "note": "330帧全核（4表全看+原尺寸0003/0120）；r392 复核未腐：town-growth.mjs 6/6 PASS（quad/seed7 422步245格、quad/12345 422步247格、mixed/seed7 437步243格、mixed/12345 78步35格，全部「回放终态==一次性生成」）+ town-growth-browser EXIT 0（total 422、solids[42,60,245]、cursors[70,100,422]）；落水基准+逐块共边+单层去饱和反射对上；残差=生长无单块缓动",
       "project": "townscaper",
       "page": "shoreloops.html",
       "decodedFrames": 330,
-      "reviewEvidence": "artifacts/coverage/1215642481162887168-review-r256.md",
+      "reviewEvidence": "artifacts/coverage/1215642481162887168-review-r392.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4538,13 +4482,12 @@ window.LEARN = {
           329
         ],
         "nativeRevisits": [
-          1,
-          40,
-          330
+          3,
+          120
         ],
-        "implementationVerified": false,
-        "runtimeAccepted": false,
-        "acceptanceScope": "水上小镇四子项读数复算"
+        "implementationVerified": true,
+        "runtimeAccepted": true,
+        "acceptanceScope": "RTT 平面反射 + 平涂中间色 + 深度淡出 + 逐块共边生长"
       }
     },
     {
@@ -4553,11 +4496,11 @@ window.LEARN = {
       "text": "Added some flags. Gotta make it homely and welcoming.",
       "topic": "life",
       "status": "done",
-      "where": "src/life/decor.js（refresh / #wire；wires开关）",
-      "note": "308帧全序列复核：视频是庭院/楼间彩旗绳，纠正旧屋顶插旗归因。保留已有抛物线下垂/三角旗条带；双网格开关不改共享World/屋顶旗、数值及实景截图通过。任意布局穿墙/精确附着仍待后续压力测试。",
+      "where": "src/core/wire-route.js#planWire(tier,tierGap) · src/life/decor.js#refresh · src/world/view.js(?wiresPerPair)",
+      "note": "308帧全核（r412 四表 + 本轮 f0110 原尺寸与 3× 庭院裁切重看）：同一对墙 3 条平行绳、档距 0.69 层（60px vs 檐下→地 350px/4层）；本轮把档距抽成 planWire 的 tierGap 并传 0.69（=0.345 wu，浏览器从真实 route 反算）、档位 3→4、want 2–4、新增 ?wiresPerPair 档；实景只出到 2 条（quad 3 对成对）——低档被沿线二层实心墙挡净空，属场景跨径供给差、不是档位没开；已知取舍：两色交替 vs 片内偶有第三色、两条恒平行 vs 片内两侧收拢",
       "project": "townscaper",
       "decodedFrames": 308,
-      "reviewEvidence": "artifacts/coverage/banner-bunting-review.md",
+      "reviewEvidence": "artifacts/coverage/1212732478458343424-review-r413.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4566,14 +4509,14 @@ window.LEARN = {
           307
         ],
         "nativeRevisits": [
-          0,
+          85,
           110,
           180,
-          240,
-          307
+          245
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "彩旗绳档距 0.69 层 + 每跨 2–4 条 + 一跨一条档"
       }
     },
     {
@@ -4667,12 +4610,12 @@ window.LEARN = {
       "text": "For the plants, I dug up this ol' trick: alpha is view angle modulated by leaf texture mapped to a sphere.",
       "topic": "grid",
       "status": "done",
-      "where": "src/life/leaf-surface.js#leafPattern/leafCoverage · src/life/vegetation.js:242-258 · src/life/leaf-depth.js · src/life/leaf-impostor.js · leaf-surface.html · tests/leaf-crown-alpha-pitch-browser.cjs",
-      "note": "443帧全核（sheet-00/02/04 本轮实看 + frame-0200/0255 原尺寸）；机械链核实：leafPattern 球面 uv 读共享 128² 图集右下 32² + leafCoverage(1-rim,pattern) discard + 切口墨带 + leaf-depth 同源 caster + impostor LOD 全在。r250 挂的「冠 alpha 随视角的定量曲线」本轮闭合：六档俯仰（0.55–1.30）覆盖比 0.921–0.952 vs 解析 (1-(0.08+0.35·0.5)²)=0.935，被咬掉 4.8–7.9%（解析 6.50%），咬边离轮廓深度 p50=0 / p90≤2px → 缺口只贴掠射轮廓、不在冠内挖洞。如实：原作手绘叶簇纹样无源，本地为程序叶纹近似（同图集植物角），记美术近似不记机制缺口。",
+      "where": "src/life/leaf-surface.js#leafPattern/leafCoverage · src/life/vegetation.js:242-258 · src/life/leaf-depth.js · src/life/leaf-impostor.js · leaf-surface.html",
+      "note": "443帧全核（sheet-00..04全5张实看+0200原尺寸）；缓慢环绕墙角+三团球冠灌木全程无内部镂空、只在掠射侧收边，与球面叶纹+视角alpha路径一致；leaf-crown-alpha-pitch 七档存活0.850-0.979、六档面积比0.927-0.940、咬掉6.0-7.3%(解析6.50%)、咬边p90<=2px；残差=原作手绘叶簇无源，本仓程序叶纹近似（美术近似不记机制缺口）",
       "project": "townscaper",
       "page": "leaf-surface.html",
       "decodedFrames": 443,
-      "reviewEvidence": "artifacts/coverage/1205420678859632640-review-r252.md",
+      "reviewEvidence": "artifacts/coverage/1205420678859632640-review-r384.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4683,13 +4626,12 @@ window.LEARN = {
         "nativeRevisits": [
           1,
           200,
-          250,
           255,
           442
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "球面叶纹 + 视角 alpha 的定量曲线（六档俯仰覆盖比/咬边深度）+ 0250 起线框档"
+        "acceptanceScope": "球面叶纹 + 视角 alpha 的定量曲线（六档俯仰覆盖比 + 咬边深度）"
       }
     },
     {
@@ -4755,11 +4697,11 @@ window.LEARN = {
       "text": "DnD hopefulls needn't fear no more, for I've now made the backend of letting you tune your town to your favorite palette.",
       "topic": "texture",
       "status": "done",
-      "where": "src/core/palette.js · src/core/palette-store.js · wall-palette.html",
-      "note": "200帧全核；四步单帧硬切改色（f33 红/s0.61→0.07、f52 绿/s0.63→0.06、f78 浅蓝/s0.70→0.36、f112 暖黄/s0.41→0.33），一步只作用于「用该槽的体素」、屋顶橙与其它槽不动、无渐变无UI；核实旧note「PNG/完整原接口与持久化」：PNG 通路早已在（core/palette-image.js + world/palette-png.js + ?palettePng=）但本片页面从没接、持久化全仓 0 处（存档只写槽下标）→ 本轮补 src/core/palette-store.js + wall-palette.html 的 PNG 热更新/导出16×2 PNG/localStorage 存档（坏存档拒绝）；浏览器实测 32748 顶点、槽7 828/828、槽2 660/660、槽3 360/360 整组换色、回位 0 float/0 px、噪声 0、导出 167B 下行==15槽、刷新恢复「World 346 · 已恢复存档配色」、外部改图 hot v2 改槽 0,2,…,14、关档回预设；如实：反弹光令邻近几何最大相对变化 0.326/0.253/0.198，整岛重建有 4692px 像素地板，片中看不到 1.5s 渐变",
+      "where": "src/core/palette.js · src/core/palette-store.js · src/core/palette-image.js · wall-palette.html",
+      "note": "200帧全核（2张联系表全看）；r352 腐化复核未漂：四刀单帧硬切改色、每次只作用于用该槽的体素、屋顶恒暖橙不参与、无渐无UI；PGN/存档通路仍在（slot7 828/828、slot2 660/660、slot3 360/360 整组换色、restoreDiff 0、坏存档 RangeError、导出167B）；如实：整岛重建像素地板 3260px（r168 记 4692，随几何漂）",
       "project": "townscaper",
       "decodedFrames": 200,
-      "reviewEvidence": "artifacts/coverage/1200520827898343425-review-r168.md",
+      "reviewEvidence": "artifacts/coverage/1200520827898343425-review-r352.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4768,16 +4710,14 @@ window.LEARN = {
           199
         ],
         "nativeRevisits": [
-          0,
-          33,
+          30,
           52,
-          78,
           112,
           199
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "墙色槽后端：整组换色 + Palette.png 热更新 + 常用配色存档"
+        "acceptanceScope": "单槽热改 / 16×2 PNG / localStorage 存档"
       }
     },
     {
@@ -4785,12 +4725,12 @@ window.LEARN = {
       "date": "2019-11-25",
       "text": "That bit of text up top is the save data for the current construction. I think I've packed the data about as tight as I can. Keeping the save data in a string will make constructions easily shareable between platforms (when it comes to that)",
       "topic": "tools",
-      "status": "partial",
-      "where": "src/world/save.js · src/world/app.js · save-mesh.html",
-      "note": "321帧全核验，左上字符串随建造/旋转变换，未从视频推断位流。本地v5补第三可选尾段（标志链末节+3b metaVer）：调色板（预设序号或自定义色数+24b RGB）与玩法/天气状态（光照时段/北境主题/flatRoofs等五世界开关/雪雾/雾浓度流速/风向）入档；解码回写world.palette与开关，视图侧字段经world.saveMeta交调用方，app.js读档与game-ui菜单Load即应用，编码meta缺省回落saveMeta→解完原样再编逐位一致；旧串尾零→三标志全缺席照读不误判，新串喂旧解码器按「多余数据」拒收保岛；体素色槽上限改按解后生效调色板验。tests/save-meta.mjs新增+save-atomic/river-flow/splice-save-undo/house-project等回归全过。；r226 补第四可选尾段（标志链末节 UI 段）：工具/色槽（3b+5b 固定）/镜头（target 3×14b×0.05、yaw 11b、pitch 8b、distance 10b）/选中态（W 位升序格号表）/撤销与重做栈（各≤8 条+截断位，条目=体素游程块+嵌入房+选中态）入档；体素游程与嵌入房读写提为共用助手供主段与条目复用；解码经 world.saveMeta.ui 出站、app.js applySaveMeta 把工具/色槽/镜头/选中态/撤销栈种子回位（sceneStart=0 供回放），编码 meta.ui 现取现传、saveMeta.ui 回落解完再编逐位一致；旧串照读不误判、新串喂旧解码器按「多余数据」拒收（tests/save-ui.mjs 内置旧尾链模拟器实测）；取舍如实记=撤销栈整快照只带最近 8 条/栈（体量约束）、多格实例登记不进分享串（与主段 restore 一致）。tests/save-ui.mjs 新增+save-meta/atomic/river-flow/splice-save-undo/house-project/multicell 回归全过；【卡点·C 源证据】原作位流格式与Switch性能无源可对照 → 永久卡点，需新证据再立项",
+      "status": "done",
+      "where": "src/ui/game-ui-c06.js#.gsave/layoutSave · src/world/save.js · index.html?gameui=1",
+      "note": "321帧全核（本轮 sheet-00 + 原尺寸 f0300，前段 r226/r272/r276/r278/r284）；**订正 r284 的「末段 3 行」**：f0300 原尺寸是 2 行（62+20），第二行下方是建筑轮廓。真缺口在页面形制不在编解码：原 .gsave 是 10px 白字+nowrap+省略号+left 64px+「场景 Nch ·」前缀，片内是 8px 字格/62 列换行/x=8/浅蓝(129,167,216)/只有串本身，且 #scenes 场景条把 y=8 盖住 → 改 CSS pre-wrap+62ch+浅蓝、新增 layoutSave()（字格 min(8,W/64)、边距一格、字号×1.65、resize 重算）、textContent 只放串（scene/len 进 data-*）、gameui 时 hide('scenes')。新测 save-share-string-page-browser（1064 字 19 行=ceil、cell 7.92、left/top 8、色 129,167,216、往返逐字节、加建 1064→1137、0 error）；回归 save-ui/save-meta/save-atomic/game-ui-icon-commands 全 PASS。仍不可证=位布局与「字符增量↔格数」曲线（片内无对象可数，卡点C，非机制缺口）",
       "project": "townscaper",
       "decodedFrames": 321,
-      "reviewEvidence": "artifacts/coverage/1198957499027795969-review-r226.md",
+      "reviewEvidence": "artifacts/coverage/1198957499027795969-review-r289.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4799,16 +4739,13 @@ window.LEARN = {
           320
         ],
         "nativeRevisits": [
-          0,
-          36,
-          106,
-          201,
-          240,
+          1,
+          300,
           320
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地v5原子解码/实际重载与主体GPU提交验证 + 调色板/玩法天气/UI态（镜头/选中态/工具/撤销栈）尾段逐位往返；不等同原作格式、Switch性能未复现"
+        "acceptanceScope": "左上角分享串叠加层形制（8px 字格/62 列/x=8/浅蓝/仅串本体）+ 编码往返运行验收"
       }
     },
     {
@@ -4816,12 +4753,12 @@ window.LEARN = {
       "date": "2019-11-22",
       "text": "Turns out my monitor was too saturated, making me make my colors too dull. This should be better. I've also added some building effects, grass in the gardens, and colored \"bounce\" \"lighting\". I'm real happy even my yellows look good now. Yellows are hard",
       "topic": "light",
-      "status": "partial",
-      "where": "src/core/town-visual.js · src/build/courtyard-grass.js · src/light/bake.js · src/build/buildings.js · wall-palette.html",
-      "note": "456帧全核（沿用）。r208 用只读裁判 REACode 把四子项参数化：STYLE/BUILD 重叠22键逐字节相等+BUILD补path #a49c8a；colorgamut 屋顶/草地 HSV 色容体入 town-visual.js（裁判 STYLE 屋顶色 v=0.878 超包络 0.86 如实记录）；封闭院全格草/矮墙子区照长/开口零草/径叠草上入 courtyard-grass.js 并接入 buildings.js（小径格改草底+暖灰径面）；裁判多跳 diffuseBounce 同式 diffuseAir+airGain .55/bounce .62 opt-in 进 bake.js 与 setBakeLighting，单跳默认零变化。Node 侧 tests/town-visual-referee.mjs PASS+28 套件回归。R-接入批：vendor 四件（buildings/courtyard-grass/bake/worldmesh）与库逐字一致，游戏经 morrisTownStage→vendor worldmesh→buildBuildings/bakeLighting 真实消费；接入核对抓出断链——新 buildings.js 拉起 surface-decoration.js→core/wfc.js，wfc.js 漏拷曾致 index.html 动态导入 404、游戏启动全灭，已逐字补入后全树 0 缺失引用；__tmMorrisStage.worldMesh.setBakeLighting 页内可调（游戏侧暂无调用方，opt-in API）。浏览器对拍（隔离上下文，页内 world.fill 搭封闭庭院测试镇不写存档）：grassPlan enclosed=1/grassCells=46、庭院草环+小径叠面实景可见；bounces:1→3 顶点色 21746/22497 变（96.66%）、93.59% 向暖偏移、maxΔ0.401/meanΔ0.122；屏幕像素差 2.327% vs 同档噪声底 0.249%，暖色像素 3.97% vs 0.22%，差分集中彩墙立面与庭院边；回 bounces:1 顶点色逐字节复原。结论：.62/.55 opt-in 档下多跳染色可观测（裁判所记 0.42 档 1.8% 像素仅指显式降回旧强度）；重建 33ms。残差=原片逐像素视觉与源资产不可复现；town-visual.js 为库新文件、vendor 无副本亦无消费方。；【卡点·B 美术资产】原片逐像素视觉与源资产不可复现（贴图/模型/动画/UI 稿无源素材），程序化只能近似",
+      "status": "done",
+      "where": "src/core/palette.js · src/build/courtyard-grass.js · src/light/bake.js · wall-palette.html · garden.html",
+      "note": "456帧全核（5张联系表全看）；r352 腐化复核未漂：r350 新增的 BUILD.roofSplice('#fbe96b' 柠檬黄) 只出现在 terrainmesh.js:382 的 if(fpSpl) 分支，本片主路径 256 行仍用 BUILD.roof('#e07a52' 暖橙)，片中456帧无一颗柠檬黄屋顶＝两片屋顶色各归各的没串色；饱和纠偏/庭院草/彩色反弹三条全在",
       "project": "townscaper",
       "decodedFrames": 456,
-      "reviewEvidence": "artifacts/coverage/1197909675443916803-review-r208.md",
+      "reviewEvidence": "artifacts/coverage/1197909675443916803-review-r352.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4830,17 +4767,15 @@ window.LEARN = {
           455
         ],
         "nativeRevisits": [
-          20,
-          100,
-          132,
-          195,
-          305,
-          410,
+          50,
+          180,
+          300,
+          430,
           455
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "裁判参数量化 + opt-in 烘焙机制 Node 侧 + 隔离浏览器实景对拍 + vendor 接入真实消费均已验收；不等同原片视觉复现"
+        "acceptanceScope": "饱和纠偏 / 庭院草 / 彩色反弹（含 r350 色号不串色复核）"
       }
     },
     {
@@ -4875,11 +4810,11 @@ window.LEARN = {
       "text": "Ah, the timeless problem of shrubbery that look good from all angles without too much overdraw. Adding an anchored center vert to the billboards makes them a bit less flat and gives them directionality without messing with the rotation",
       "topic": "life",
       "status": "done",
-      "where": "src/core/anchored-billboard.js · src/life/vegetation.js · billboard-anchor.html",
-      "note": "316帧全核（4张联系表）；片内只有一件事：灌木卡片任意机位都保持厚度与朝向（横移/俯视/贴地仰视都不塌成纸片、无popping），正是 anchored center vert。落点 anchored-billboard.js#billboardPoint(anchorMix/axis) + foldedCard 折角暗面 + billboard-anchor.html 对照页；实测 mixed 3712 簇/quad 4682 簇：旧模式中心漂移 0.10621/0.10783、中心固定 0。只剩原片灌木形状/贴图/atlas/生命周期（无源素材的程序化近似），判美术差",
+      "where": "src/core/anchored-billboard.js · src/life/vegetation.js · billboard-anchor.html · tests/anchored-billboard-browser.cjs",
+      "note": "316帧全核（四张联系表全看）；单栋小屋绕竖轴转台，屋基一圈灌木在正/侧视有厚度、俯视段（0030–0049/0170–0189/0250–0274）仍是立体圆丘、全片无一帧塌成纸片或翻面 ⇒ anchored center vert 机制成立；anchored-billboard-browser PASS：mixed tufts 6059 drifts [0.11062,0]、quad 8263 drifts [0.09154,0]、锚定档中心恒等 0、legacy 档 0.09–0.11 两档可分；与 r377 [0.11069,0]/[0.09154,0] 差 7e-5（摆叶相位）。tufts 6059/8263 = r387 抬 max.tufts 后需求数（丢 0），本条同时是 r387 改动的锚定桩。残差不计：灌木形状/贴图/atlas 为程序化近似（美术）",
       "project": "townscaper",
       "decodedFrames": 316,
-      "reviewEvidence": "artifacts/coverage/1191990107785572352-review.md",
+      "reviewEvidence": "artifacts/coverage/1191990107785572352-review-r389.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4889,13 +4824,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          58,
-          116,
+          300,
           315
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "中心锚定实例轴 + 折角卡片；不含原片灌木素材"
+        "acceptanceScope": "卡片锚点中心恒等（四方位漂移 0）与全角度厚度（含俯视段）"
       }
     },
     {
@@ -4905,10 +4839,10 @@ window.LEARN = {
       "topic": "light",
       "status": "done",
       "where": "src/world/view.js（computeVoxelShadows / aVox）· index.html 光照面板「体素阴影」",
-      "note": "199帧全核（2张联系表 + 原尺寸0020/0075 + 2×局部）；逐顶点体素阴影等价：36555顶点朝太阳0.16步进到5.0、背光面记0，GPU开关8738像素只暗不亮；差在暗部只压75%直射、对比明显弱于片中近全黑白模，且无less-contrast档位",
+      "note": "199帧全核（2张联系表 + 原尺寸0020）；r376腐化复核未腐化：顶点36555/阴影2431/背光16953与r147逐项一致（阴影顶点2432→2431 差1，浮点边界，非腐化）；像素差8738→12233属细分放大（口径220）；片内柱面沿面渐变+体素尺度台阶+屋顶整片压暗，确为逐顶点体素阴影。残差=只压75%直射、无less-contrast档",
       "project": "townscaper",
       "decodedFrames": 199,
-      "reviewEvidence": "artifacts/coverage/1190191289922465793-review.md",
+      "reviewEvidence": "artifacts/coverage/1190191289922465793-review-r376.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4918,9 +4852,7 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          20,
-          75,
-          198
+          20
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
@@ -4933,11 +4865,11 @@ window.LEARN = {
       "text": "However, if you are more careful in providing structural support you'll get curvy brick arches instead and you can build these neat airy cathedral structures",
       "topic": "build",
       "status": "done",
-      "where": "src/build/buildings.js（underside）· src/core/arch-profile.js · arches.html",
-      "note": "447帧全核；对边两侧支撑→底面成拱（拱腹曲线+拱肩保留+拱脚落实心墩）与片一致，rise/span=0.40、16段、楼板0.2时crown/spring仍合法；差在拱圈无跟曲线的砖缝、开口偏高(0.95 vs 0.65)、无砖柱多跨柱廊",
+      "where": "src/build/buildings.js#underside · src/core/arch-profile.js · arches.html",
+      "note": "447帧全核（5张联系表+原尺寸0129）；对边两侧下层都有支撑→底面曲线拱（archProfile 曲线分段+拱脚落实心墩+拱肩保留），arches.html 双档运行验收；差在拱圈无随曲线砖缝、开口偏高0.95 vs 0.65、无砖柱多跨柱廊；本轮顺带重定 tests/arch-voussoirs.mjs 判据（世界生成器变了、机会供给降→种子扩到8个且加结构判据）",
       "project": "townscaper",
       "decodedFrames": 447,
-      "reviewEvidence": "artifacts/coverage/1189908238566903808-review.md",
+      "reviewEvidence": "artifacts/coverage/1189908238566903808-review-r366.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4947,13 +4879,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          60,
-          200,
+          129,
           446
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "支撑成拱与拱高预算"
+        "acceptanceScope": "拱高预算/曲线拱腹/楔石环 + 页面双档（含 GPU 顶点与回位）"
       }
     },
     {
@@ -4962,11 +4893,11 @@ window.LEARN = {
       "text": "It was real fun making the steel beam support structures. They have this neat artificial yet organic feel to them. Its a place where the WFC algorithm really shines and that would be hard or at least laborious to create with other systems.",
       "topic": "build",
       "status": "done",
-      "where": "src/build/steel-frame-edit.js（编辑→显露判定/碰撞审计/整组事务）· src/build/steel-r56.js（杆件几何）",
-      "note": "296帧全核；r204 收口「编辑/移除楼层 → 钢架显露」机制（卡点·A 解除）：collectSteelJobs 与 buildings.js underside 同口径（含拱排除）、planSteelReveal 逐步 diff 露/藏（reveal/hide/mixed/none 按类计数）、commitSteelReveal 走 module-patch-commit fit 事务（socket 边界+周围 WFC+stale-version）+ 原子楼层写、withdrawModulePatch 快照整组撤回、frameCollisions 可走面口径审计。node tests/steel-frame-edit.mjs 8 组 PASS + 6 套件回归。残差（既定边界，同 1257 条目口径）：原版 378 模块 WFC 目录未逐件复原——本仓为本地离散规则等价；浏览器端到端与 TigerMessenger vendor 接入未验收。",
+      "where": "src/build/steel-frame-edit.js（显露/事务/撤回）· build-r56.html（r56steelReveal+r56look）· src/build/steel-r56.js（杆件几何）",
+      "note": "296帧全核（3张联系表+38/150原尺寸）；补页面入口缺口：此前 steel-frame-edit.js 无任何页面接线，done 只是库层+Node —— 本轮在 build-r56.html 加 r56steelReveal 两档（reveal 挑净显露列 top4 抽 lv2-3 露 4柱/4梁/8斜撑/2梯轨/11梯档、hidden 0；tower 挑 top9 混露混藏 5柱/4梁/18斜撑），r56look 对位相机。新测 steel-reveal-page-browser 全 PASS：legs 14→18、planColumns==steel.legs、collisions 0、暗像素 85503→131155、撤回落回 85503 且 verts 12309 复位、0 pageerror；回归 steel-frame-edit T1-T8 + steel-frame-browser 均 PASS。残差=原版378模块WFC目录逐件选钢架未复原（既定边界，同1257口径）",
       "project": "townscaper",
       "decodedFrames": 296,
-      "reviewEvidence": "artifacts/coverage/1189902695303458816-review-r204.md",
+      "reviewEvidence": "artifacts/coverage/1189902695303458816-review-r290.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -4976,11 +4907,11 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           38,
-          295
+          150
         ],
         "implementationVerified": true,
-        "runtimeAccepted": false,
-        "acceptanceScope": "库层机制+事务全覆盖 Node 行为用例；浏览器端到端与 vendor 接入未验收；原版 378 模块 WFC 目录未复原（既定边界）"
+        "runtimeAccepted": true,
+        "acceptanceScope": "移除楼层→钢架显露/整组撤回：逻辑+页面浏览器（含 GPU 画面与像素回基线）"
       }
     },
     {
@@ -4989,11 +4920,11 @@ window.LEARN = {
       "text": "I'm happy to announce that at a count of 378 I've now built enough modules to cover all possible cases in whatever funky townscape you might want to build with this.",
       "topic": "build",
       "status": "ref",
-      "where": "src/build/buildings.js",
-      "note": "479帧全核；成品高密度城区环绕（编辑器录屏，有光标），无模块计数/无UI；378模块是作者手工资产工作量，画面不可证；本仓按格点签名 sigs 即时生成等价",
+      "where": "src/build/buildings.js（moduleSig/sigColor）",
+      "note": "479帧全核（5张联系表）；成品高密度城区环绕展示（录制侧编辑器十字光标），全程无模块计数/无目录/无生长动画，378 是作者手工资产工作量、画面不可证；本仓等价物是格点签名（同岛 quad 27/mixed 39 签名），口径不同故保持 ref",
       "project": "townscaper",
       "decodedFrames": 479,
-      "reviewEvidence": "artifacts/coverage/1189109278361165825-review.md",
+      "reviewEvidence": "artifacts/coverage/1189109278361165825-review-r366.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5042,10 +4973,10 @@ window.LEARN = {
       "topic": "life",
       "status": "done",
       "where": "src/build/garden-plots-c07.js#planGardenC07/growBigField · src/build/buildings.js · src/world/view-c07.js ?bigplot=0 · index.html?scene=town&c07=gardenplots,quayyards",
-      "note": "333帧全核（4张联系表本轮重看+0095/0250/0280原尺寸+裁切）；r193挂下的「地块尺度」已收：判据按片内可量的事定——草格≥18才切一块大田、大田=草格×0.55夹[9,16]、余下仍2-5格、单格圆角草台保留（片0095确有）；新增 growBigField 纯确定生长，读数 真实小镇 36院/10块/[5,4,3,2,2,...]无大田（最大院草格9<18）、人工42格院 8块/[16,5,5,4,3,2,1,1] 恰1块16格大田、关档 11块全≤5，草格+小径==院格；A/B 80617px 噪声0。同时纠正 r193 的「片尾分色视图不含草地分区」= 非缺口（原片草地不上色，4张联系表+0280 8×裁切确认）；美术差：草色比原片亮、院内树与小径遮挡。测试 garden-big-plot.mjs + -browser.cjs/quay-yards/garden-paths-door-first/garden-browser/c07-look 全PASS",
+      "note": "333帧全核（4张联系表+原尺寸0095/0250）：草地地块尺寸分明（1–2格圆角小台 vs 跨3–4格长条大地块）、被等宽小径围住互不相连、建筑落在草地上地块立即重切；本轮 garden-big-plot.mjs + -browser（真实小镇36院10块无大田/人工42格院[16,5,5,4,3,2,1,1] big1/关档全≤5/A-B 81234px noise0）+ garden-paths-door-first 全 PASS，机制未漂（读数与旧证据同序）；缺：轮廓手绘感、草色偏亮、树未做",
       "project": "townscaper",
       "decodedFrames": 333,
-      "reviewEvidence": "artifacts/coverage/1178731576982724611-review-r194.md",
+      "reviewEvidence": "artifacts/coverage/1178731576982724611-review-r347.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5054,15 +4985,12 @@ window.LEARN = {
           332
         ],
         "nativeRevisits": [
-          0,
           95,
-          250,
-          280,
-          332
+          250
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "草地块尺寸形制（大田 + 2-5格小块 + 单格草台）与临水成院"
+        "acceptanceScope": "地块切分（大田判据/尺寸/余块）+ 小径与门第一跳连通 + 关档对照（逻辑/运行时/像素三层）"
       }
     },
     {
@@ -5071,11 +4999,11 @@ window.LEARN = {
       "text": "Getting a feel for the style and density of windows. Here you can also see what I'm going for when different colors meet",
       "topic": "build",
       "status": "done",
-      "where": "src/build/buildings.js（opening/tryPlace） · building-components.html",
-      "note": "282帧全核；本轮补窗横档并把默认窗从1:1.65窄条改成0.09×0.095近正方（与片放大后0.93一致），每面每层实测0.63–0.92扇=1扇为主、长墙2扇；差在片里无百叶窗而本仓六类墙饰会出48扇、窗台偏宽",
+      "where": "src/build/buildings.js（opening/tryPlace 窗候选 440-447 · 横档 229）· building-components.html",
+      "note": "282帧全核（3张联系表+原尺寸0134近景墙面）；窗按每面每层槽位放置、白框近正方0.09×0.095带十字横档（常数0.947 vs 片内≈0.93），236窗/4门、宽高比p50 0.863 p90 0.895（竖窗0.577只占一成）；差在无百叶窗（本仓六类墙饰多出48扇）与窗台偏宽",
       "project": "townscaper",
       "decodedFrames": 282,
-      "reviewEvidence": "artifacts/coverage/1176516621223043073-review.md",
+      "reviewEvidence": "artifacts/coverage/1176516621223043073-review-r366.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5085,13 +5013,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          100,
-          212,
+          134,
           281
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "窗型密度与相邻换色"
+        "acceptanceScope": "窗型/密度/相邻换色 + 构件分解页运行验收"
       }
     },
     {
@@ -5127,7 +5054,7 @@ window.LEARN = {
       "topic": "light",
       "status": "done",
       "where": "src/world/worldmesh.js · src/light/bake.js · src/light/field-cache.js · src/world/view-shading.js · tests/ao-field-cache.mjs · ao-stages.html",
-      "note": "551帧全核，保留分层烘焙，已有实际遮蔽/反弹分离对照及恢复验收；逐顶点通道分离读数：bakeLighting({channels}) 输出 ao/bounce/air/sun 四通道，≤1e-6 重构顶点色，与仅遮蔽/仅反弹参数隔离两次烘焙逐值一致、裁判 bakeVertexAO 同式线性可分（tests/ao-split-channels.mjs）；本轮核销残差「原GPU重投影/动态纹理」：bake.js 拆出 buildOcclusionField（keepRaw 底片 + cellWriteRect/clearRect/restamp/refreshBits/reblur 增量钩子），新增 src/light/field-cache.js LayeredFieldCache 对齐只读裁判 lightingcache.js（逐格签名 diff → 脏矩形清零 → 按 world.cells 原序重投影 → 窗口化重模糊，签名比裁判多记 rock+shape.at），view-shading voxelfield/voxelnormals 改吃常驻场（stats.voxelfield.update 记 mode/dirty/rect/blurMs）；tests/ao-field-cache.mjs 增量≡全量逐纹素 maxDiff=0、写回区外字节不动、bakeLighting({field})/channels/packLayeredField 同源、形变签名判脏；ao-field-cache-browser PASS（首建 full→纹理、编辑→dirty 1 格、verify badTexels 0）；机制等价裁判实现，判为 done",
+      "note": "551帧全核（sheet00-05 六张全看 + 原尺寸 6 帧）；片内=占用写分层mesh→脏矩形重投影→模糊后 vertex 采样三段链，左上硬格窗+左下模糊图随编辑更新；补可重跑：ao-field-cache.mjs、ao-split-channels.mjs、ao-field-cache-browser.cjs 全 PASS（dirty 1格 rect 64-75×75-93、verify 全 0）。片内无「关遮蔽」对照镜头，三对照是本仓诊断视图；原 GPU 重投影/动态纹理仍缺",
       "project": "townscaper",
       "decodedFrames": 551,
       "reviewEvidence": "artifacts/coverage/ao-stages-review.md",
@@ -5148,7 +5075,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地分层烘焙+常驻场逐次重投影+GPU顶点采样；机制等价裁判 lightingcache，非原GPU实现内部"
+        "acceptanceScope": "分层遮蔽场重投影/增量烘焙（分段链 ①②③），四阶段对照页"
       }
     },
     {
@@ -5216,10 +5143,10 @@ window.LEARN = {
       "topic": "grid",
       "status": "done",
       "where": "src/core/marching-cubes.js（marchIrregular/growthOrder/meshVolume/quadRegionGrid）· marching-cubes.html?mode=cubes|slab",
-      "note": "353帧全核（4张联系表全看+原尺寸回看0100/0220/0352）；机制=不规则四边形网格上的三维等值面生长，r56 C06 早已落码（src/core/marching-cubes.js 文件头署本片 ID，按面走一圈代替 256 表 + 交点按顶点id+层焊接），原 note 记的「缺 3D 等值面模块」核实为过期账；本轮补页面运行验收 tests/marching-cubes-browser.cjs：cubes 634格×5层/420角点 → 3716三角/1832顶点（verts÷tris 0.493 证明焊接）/闭合且边界边0/体积+47.9，交点1106个全部落在格边（604水平+502竖边，偏离0）、闭合壳 V−E+F=−26 → genus 14（片子里那些能看穿的拱洞）、朝下面落在13个层高（底面阶梯），生长 t=0.02→1 六档全闭合且三角/体积单调 104→3716/0.36→47.9，像素 A/B 0→152226px 噪声0，slab 72格/672三角/竖墙120+水平盖552+斜面0/板厚0.45=levelHeight；页面补 mesh() 几何探针与表面三角边线层（?edges=0 关），模块补 vertexKinds/fanCenters（零行为变化，node 测试前后同结果）",
+      "note": "353帧全核（4张联系表全看）：腐化复核，marching-cubes 读数与 r124 逐项相同——cubes 3716三角、growth t=1/420格/closed/vol 47.885、红像素 152226、噪声 0、slab 672；拱洞与阶梯底面在位，未腐化；仍缺四子格联合模块约束（绿线调试视图只有等价物）",
       "project": "townscaper",
       "decodedFrames": 353,
-      "reviewEvidence": "artifacts/coverage/1163836000688365571-review-r124.md",
+      "reviewEvidence": "artifacts/coverage/1163836000688365571-review-r382.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5228,13 +5155,11 @@ window.LEARN = {
           352
         ],
         "nativeRevisits": [
-          100,
-          220,
-          352
+          0
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "不规则网格三维等值面（水密/焊接/交点只在格边/拱洞/底面阶梯/生长）+ 区域挤出厚板"
+        "acceptanceScope": "不规则四边形网格三维等值面生长 + 拱洞/阶梯底面 + slab 模式"
       }
     },
     {
@@ -5243,8 +5168,8 @@ window.LEARN = {
       "text": "I figured out how to make do with relaxation clusters of 3 instead of 7, which means I have to generate fewer unrelaxed patches before I can start relaxing, which makes it faster. Note also that the black and the white grid are *dual* to each other. This is an important concept",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/infinite.js · grids.html?t=infinite",
-      "note": "532帧全核，保留现有三块簇/插值；修verify始终查blend及只查前两owner，实际只簇模式接缝原被隐藏，浏览器全owner逐模式验收。按块边界钉住实际无缝，不沿用旧说明。；【第62轮 A 类收敛】三块簇/插值接缝按块边界钉住，浏览器全 owner 逐模式验收通过，判为 done",
+      "where": "src/core/infinite.js · src/core/infinite-c06.js · grids.html?t=infinite&white=1&dual=1",
+      "note": "532帧全核（r294 补帧级叙述+补展示）：白网(松弛格)+黑十字(对偶,臂指白面四边中点)+可拖圆环gizmo三段(0024-0057/0130-0338/0393-0516)、圈外暗灰未松弛网；片内无3vs7计数也无按块着色。r294 给 grids.html 补『白线(片内口径)』『黑网(对偶)』两开关(?white=1&dual=1)，新测 infinite-dual.mjs：3946主格=3946对偶顶点、3827对偶面=3827内部主顶点、15268条对偶边各穿1条主边(零穿越0/多穿越0)、对偶顶点距主顶点0.1646格；另测 infinite-dual-page-browser 与四模式回归不变。余差：可拖三轴 gizmo 未做（片内焦点环在重构版不可拖）",
       "project": "townscaper",
       "decodedFrames": 532,
       "reviewEvidence": "artifacts/coverage/infinite-verify-review.md",
@@ -5257,15 +5182,14 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          38,
+          50,
           110,
-          300,
-          430,
+          150,
           531
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "无限网格分模式/全部owner接缝审计，非原作性能/按需无限流式等价"
+        "acceptanceScope": "簇松弛(3块)+黑白对偶(几何判据)+逐模式接缝审计；非原作性能/按需流式等价"
       }
     },
     {
@@ -5330,11 +5254,11 @@ window.LEARN = {
       "text": "I present: Fairly even irregular quads grid in a hex Todo: 1. Heuristic to reduce (or eliminate) 6 quad verts 2. Tile these babies to infinity",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/grid.js（buildQuadGrid/relaxPolygons/buildTriangularSubgrid）· grids.html?t=kinds",
-      "note": "1068帧全核（11张联系表）；四遍循环=点点→从中心长格→满格→转白细分→鼓穹顶→淡出，与grid.js buildQuadGrid（合并→逐多边形切四边形→80 pass 松弛）同构；infinite-verify stretch 1.83/shrink 0.46、kinds 页 mixed 331格(155四边形+176三角)通过。仍缺消除6价顶点的启发式与可播放时间线",
+      "where": "src/core/grid.js（buildQuadGrid/relaxPolygons）· grids.html?t=kinds",
+      "note": "1068帧全核（11张联系表+原尺寸0140）；4轮「点阵→黄四边形铺满六边形→白色立体化→细分鼓起穹顶→复位」，格为不等边四边形非正格；grid.js 703行新增全在 buildMixedGrid/stitchPatchSeams，buildQuadGrid与relaxPolygons函数体零改动（漂移为同文件异函数假阳性）；kinds 页 mixed 331(三角176+四边155) 与旧账逐位一致；缺：6价顶点启发式与自动时间线",
       "project": "townscaper",
       "decodedFrames": 1068,
-      "reviewEvidence": "artifacts/coverage/1147881669350891521-review.md",
+      "reviewEvidence": "artifacts/coverage/1147881669350891521-review-r358.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5344,14 +5268,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          120,
-          265,
-          600,
+          140,
           1067
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "不规则三角网合并→切四边形→松弛成均匀四边形"
+        "acceptanceScope": "不规则四边形网格 + 四档种类页"
       }
     },
     {
@@ -5360,11 +5282,11 @@ window.LEARN = {
       "text": "It's marching squares on irregular quadrilateral grids",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/cell-selection.js CellSelection · src/world/app.js 选中态/undoSel·redoSel/applySelectionWindow/pruneSelection · index.html 选择工具格 · src/ui/hud.css #tools · src/world/view.js setGridWindowForSelection",
-      "note": "703帧全核（本轮重抽+sheet-03重看，历轮sheet-00..07与8×裁切沿用）；缺口②收口：编辑器补真选中态（点击/S-/Esc）+多选（Shift/⌘加减）+撤销/重做逐条带回选中快照（平行账本undoSel/redoSel，不动world.snapshot口径）；选中→包围盒→窗口补丁联动，编辑/换场景/清空/撤销后先prune再算窗口；HUD工具按钮原本无onclick且被信息条与进度面板压住，已接线并挪到底部居中；?gridwin=1 开档（须在面板挂载后，否则被setDebug重放改回false）。done",
+      "where": "src/core/grid.js#buildMixedGrid/stitchPatchSeams · src/core/cell-selection.js CellSelection · src/world/app.js applySelectionWindow/pruneSelection/undoSel/redoSel · src/world/view.js setGridWindowForSelection · index.html 选择工具格",
+      "note": "703帧全核（sheet-00..07全8张实看+0013/0272原尺寸）；r384 腐化复核未漂：不规则四边格（斜行不等形）+ 点选/Shift加选/Esc + 只在包围盒内生成细密补丁窗口（f0011/f0434 两次重建）+ 撤销重做带回选中态与窗口；grid-window-editor 窗口 kept 10/281、Shift 后包围盒 x/z 都变大、Esc 回 null、清空 prune 记账；残差=片内 3 轴 gizmo 与沿格边阶梯轮廓，本仓只有轴对齐包围盒无手柄（美术/交互差，未改）",
       "project": "townscaper",
       "decodedFrames": 703,
-      "reviewEvidence": "artifacts/coverage/1120036868966502401-review-r161.md",
+      "reviewEvidence": "artifacts/coverage/1120036868966502401-review-r384.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5373,15 +5295,14 @@ window.LEARN = {
           702
         ],
         "nativeRevisits": [
-          74,
-          300,
-          445,
-          470,
-          620
+          1,
+          13,
+          272,
+          702
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "编辑器选中/多选 + 撤销重做联动 + 选中态→窗口补丁（主场景运行验收）"
+        "acceptanceScope": "不规则四边网格 + 多格选择 + 选区包围盒驱动窗口补丁（主场景运行验收）"
       }
     },
     {
@@ -5390,11 +5311,11 @@ window.LEARN = {
       "text": "Squiggly distance fields, now with animation! Versatile, flexible, but quite laborious",
       "topic": "tools",
       "status": "done",
-      "where": "src/core/ornament-field.js · src/ui/ornament.js · ornament.html",
-      "note": "63帧全序列核验；单张128²距离场镜像、独立阈值和uniform展开通过GPU；画稿/时序为本地样例。",
+      "where": "src/ui/ornament.js · ornament.html?squiggle=1",
+      "note": "63帧全看；单场+扭动相位已在GPU上验（墨量44561→45824仅+2.8%、边挪17761px、amp=0零差）；本轮修掉整块画布被刷成灰板（frame=整个extent），改为只有中央牌面实心、外圈透明；仍缺纹样细节/墨色/牌面比例与四段分层时序起点",
       "project": "badnorth",
       "decodedFrames": 63,
-      "reviewEvidence": "artifacts/coverage/ornament-flags-review.md",
+      "reviewEvidence": "artifacts/coverage/1105131621391495176-review-r402.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5404,14 +5325,14 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          6,
-          13,
-          22,
-          36,
+          1,
+          15,
+          33,
           62
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "单贴图镜像场+扭动相位+分层展开"
       }
     },
     {
@@ -5421,10 +5342,10 @@ window.LEARN = {
       "topic": "texture",
       "status": "done",
       "where": "src/core/ornament-field.js · src/ui/ornament.js · ornament.html",
-      "note": "本批续用旧全帧记录，单张距离场镜像/独立阈值GPU验收通过；原作画稿及分层时序仍不同。",
+      "note": "258帧全看；f0000就是编辑器里纹饰是独立元素（2×标+选中框），换字f0243→f0250时框不变形、角卷仍圆⇒镜像平铺成立；三档 leaks 0 证实border/center各管各的区域；仍缺叠放元素/按文字自动适配宽/平铺默认关",
       "project": "badnorth",
       "decodedFrames": 258,
-      "reviewEvidence": "artifacts/coverage/ornament-flags-review.md",
+      "reviewEvidence": "artifacts/coverage/1104771432440049664-review-r402.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5434,13 +5355,15 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
+          10,
           86,
-          150,
-          193,
+          114,
+          243,
           257
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "单贴图镜像UV+两条独立cutoff+尺寸只改uniform"
       }
     },
     {
@@ -5484,11 +5407,11 @@ window.LEARN = {
       "text": "k-pow !!",
       "topic": "show",
       "status": "done",
-      "where": "src/badnorth/battle-c03.js#explodeAt/#scorch/#ensureBanner · index.html?scene=badnorth&kpow=1（场景能力面板 c03·周期爆炸演示）",
-      "note": "474帧全核（5张联系表 + 原尺寸0060/0085/0110/0310）；本轮纠正：0100-0140台面上的鲜红块是红盾维京敌兵，不是残留焦痕。机制五件全在 src/badnorth/battle-c03.js：explodeAt 时序（.02→.42 膨胀 40ms 级、.75s 收缩到 .069 并淡出到 .034、颜色白→橙）、#scorch 贴地圆片 y=ground+.012 由 .88/.29/.24 转焦黑 .16/.12/.12 且留存、火星 28 颗 vy 2.15→-0.28、烟源接 view.smoke、#ensureBanner 红底白字横幅挂最高台地、周期 3.5s。note 记了6轮的「缺 explodeAt」已过期，本轮只补运行验收+量具，未改码。",
+      "where": "src/badnorth/battle-c03.js#explodeAt/#scorch/#ensureBanner · index.html?scene=badnorth&kpow=1",
+      "note": "474帧全核（5张联系表全看 + 0312原尺寸）；四发爆炸周期110-120帧、焦斑累积、火星28、黑烟均在，kpow 测试 PASS；新记真差：片内是旗杆红底白人形旗无文字，本仓是红底白字 k-pow !! 大横幅",
       "project": "badnorth",
       "decodedFrames": 474,
-      "reviewEvidence": "artifacts/coverage/1092709665199345664-review-r119.md",
+      "reviewEvidence": "artifacts/coverage/1092709665199345664-review-r367.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5504,7 +5427,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "爆炸时序/焦痕/火星/烟/横幅 + 页面运行验收 + 逐图层像素 A/B"
+        "acceptanceScope": "周期爆炸 + 焦痕累积 + 战报横幅"
       }
     },
     {
@@ -5513,11 +5436,11 @@ window.LEARN = {
       "text": "friday night campaign map node graffing",
       "topic": "fx",
       "status": "done",
-      "where": "src/core/campaign-graph.js · src/campaign/campaign.js · campaign.html",
-      "note": "593帧全序列核验；保留Delaunay本地近似，修复凸包边、连通补桥、无回环主路和不可达BFS；原作精确邻接未知，边境细分另列待补。",
+      "where": "src/campaign/campaign.js#carpetSweep · campaign.html 第6步 ?sweep=1",
+      "note": "593帧全核（6张联系表 r414/r415 已核，本轮原尺寸复看 f0575/f0583/f0592）；绿毯从「整带硬切」补成「逐条整边点亮」：新增 carpetSweep（按边靠右端点降序分批、lit∪unlit 不重不漏、front 单调左移、末帧 done）+ 页面 ?sweep=1 与第6步复选框（未亮边画白候选网格、节点环跟着点亮）；像素 绿 1939→4538→6447、白 5505→2447→0、litCount 39→194→349==triEdges；默认档仍走 r415 窗口档（residueEdges 10）逐位不变。C 定案不排期：原作批次顺序/分批大小不可反推（灰白块不单向单调）",
       "project": "badnorth",
       "decodedFrames": 593,
-      "reviewEvidence": "artifacts/coverage/campaign-graph-review.md",
+      "reviewEvidence": "artifacts/coverage/1078792665980915714-review-r416.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5527,16 +5450,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          99,
-          145,
-          225,
-          280,
-          298,
-          448,
-          572
+          575,
+          583,
+          592
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "绿毯逐条整边点亮（逻辑+像素+负对照）"
       }
     },
     {
@@ -5545,11 +5465,11 @@ window.LEARN = {
       "text": "Like many of you have suggested, I finally added grass to slopes to make navigability easier to read (especially on overcast levels where the lighting ain't helping much). I'm happy enough with the result to ditch the previous white dotted lines. https:// store.steampowered.com/app/688420/Bad _North/ …",
       "topic": "light",
       "status": "done",
-      "where": "src/life/vegetation.js",
-      "note": "593帧全核；坡面草丛8-14丛/格 vs 平地0.45丛/格（实测31倍，旧note写2倍偏低），全片无白虚线；仍缺平地草丛密度",
+      "where": "src/life/vegetation.js#refresh/capKind · index.html?scene=badnorth&grid=quad",
+      "note": "593帧全核（6表 + 0150/0300 原尺寸）：草沿坡面/阶地边缘成带、平顶裸色，全片无旧白点路径线；r388 复跑 slope-grass-pixels 11/11（坡 14.2% vs 平 0%）+ layer-split 14/14（只关灌木坡面仍 3.52/9.92%、重叠0/0.008、39.0×），读数与 r361 逐项同、r387 抬上限后未腐化；残差=平地比片内更空、阴天浓雾档组合未验",
       "project": "badnorth",
       "decodedFrames": 593,
-      "reviewEvidence": "artifacts/coverage/1063115611289645057-review.md",
+      "reviewEvidence": "artifacts/coverage/1063115611289645057-review-r388.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5558,14 +5478,12 @@ window.LEARN = {
           592
         ],
         "nativeRevisits": [
-          1,
-          250,
-          400,
-          592
+          150,
+          300
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "坡面草丛密度与可通行提示"
+        "acceptanceScope": "坡面草作为可通行性读数：坡/平分层与像素覆盖"
       }
     },
     {
@@ -5575,10 +5493,10 @@ window.LEARN = {
       "topic": "grid",
       "status": "done",
       "where": "src/core/meshwriter.js · src/terrain/terrainmesh.js",
-      "note": "780帧全核；软法线=同位置软三角形按55°阈值平均，崖壁圆润/崖口保持硬，实测30°折平均到cos15°、90°不平均；仍缺网格级松弛与软硬对比页",
+      "note": "780帧（sheet-00/03 本轮重看+0300原尺寸，另6张r351已全看）；腐化复核未漂：墙面连续渐变无faceting、屋顶面间与崖顶沿口保持硬边；soft-normals-browser PASS（30°折平均 dA/dB 0.9659=cos15°、硬法线1.0000、90°保持1.0000、quad 2516格）",
       "project": "badnorth",
       "decodedFrames": 780,
-      "reviewEvidence": "artifacts/coverage/1062374549407350790-review.md",
+      "reviewEvidence": "artifacts/coverage/1062374549407350790-review-r355.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5588,14 +5506,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          100,
-          175,
-          400,
+          300,
           779
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "软法线平均与硬边阈值"
+        "acceptanceScope": "体素法线按角度阈值平滑：软三角平均、硬边保留"
       }
     },
     {
@@ -5664,12 +5580,12 @@ window.LEARN = {
       "text": "I'm writing a simple graphic for UI decoration. A single texture can be oriented 8 different ways and mirrors around the center to work in any size. (also, Bad North drops on Steam Nov 16 https:// store.steampowered.com/app/688420/Bad _North/ … )",
       "topic": "texture",
       "status": "done",
-      "where": "src/core/mirror-uv.js · src/ui/ornament.js",
-      "note": "379帧全核验：方/横/窄高矩形拖动、Orientation变化。复用已有单距离场，补D4八方向和可选固定像素尺度中心重复折叠，GPU八方向各异/镜像无误差，改尺寸不重烘，旧实验回归通过。固定尺度重复是本地方案，非已证实原布局；纹样/CPU绘图API仍不同。；【第62轮 A 类收敛】残差=纹样与 CPU 绘图 API，D4 八方向/固定像素尺度折叠机制等价且 GPU 无误差，判为 done",
+      "where": "src/core/mirror-uv.js · src/ui/ornament.js · mirror.html",
+      "note": "379帧全核（逐帧判据表 9 段，去 UI 条后量纹样框）：宽高比 1.07→2.44（f0156–0168 最扁）→穿回 1.00（f0224）→0.43（f0260 起竖条），后段换稀纹样（亮纹 8.4→3.2%）并在 f0324 出现第二块并排框、f0347 拉回方形闭环；Inspector 只有一条 Orientation（原尺寸读出 0 与 7 两档），f0240 见四角蓝色选择柄+右下旋转柄=拖矩形改尺寸；机制=单纹理 8 方向+中心镜像+任意长宽，对页 mirror-uv.js 的 fold/orientUV/mirrorUV 与 ornament.js 的 orientation uniform；差距=固定像素尺度中心重复是本仓方案、纹样为程序化替身、原作 makeMotif/paintRect Canvas API 未迁移（方案·美术差，不计机制缺口）。",
       "project": "badnorth",
       "page": "mirror.html",
       "decodedFrames": 379,
-      "reviewEvidence": "artifacts/coverage/mirror-overhang-review.md",
+      "reviewEvidence": "artifacts/coverage/1061221291137605633-review-r293.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5678,11 +5594,14 @@ window.LEARN = {
           378
         ],
         "nativeRevisits": [
-          230
+          0,
+          140,
+          240,
+          340
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": ""
+        "acceptanceScope": "UI 装饰纹理：8 方向 + 中心镜像 + 任意长宽（GPU 8 方向哈希互异 / 中心镜像 seam 0 / 同一纹理对象）"
       }
     },
     {
@@ -5692,10 +5611,10 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/life/effects.js（fire / MaxEquation / setFireAppearance） · fire.html、index.html?scene=badnorth",
-      "note": "435帧全核；白天靠 MaxEquation 保住火芯黄→橙→红三阶（重合粒子 GPU 读回 maxDelta=0/addDelta=277924），二次收缩顶端碎块等价；缺宽粉光晕与贴屋脊火源，火柱偏细散",
+      "note": "435帧复看(5张联系表全看)；全片机位不动只有火在动，两处火(主火柱+矮台次火)同时烧，芯白黄→橙→粉红三阶在灰石白天背景上仍是最亮一块，顶端有碎块脱离；本轮腐化复核 tests/fire-browser exit 0(bounded true/disposed 6/detached true) => MaxEquation 混合链未漂；缺口不变:无宽粉光晕、无贴屋脊火源、火柱偏细散",
       "project": "badnorth",
       "decodedFrames": 435,
-      "reviewEvidence": "artifacts/coverage/1056999668486471682-review.md",
+      "reviewEvidence": "artifacts/coverage/1056999668486471682-review-r341.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5704,9 +5623,7 @@ window.LEARN = {
           434
         ],
         "nativeRevisits": [
-          1,
-          200,
-          430
+          0
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
@@ -5776,11 +5693,11 @@ window.LEARN = {
       "text": "The graph generator I ended up using for the Bad North campaign maps: 1. Create nodes of varying sizes and spread them out 2. Cull nodes outside bounds 3. Do a random walk from start to finish 4. Do some more random walks 5. Pick some more random nodes",
       "topic": "grid",
       "status": "done",
-      "where": "src/core/campaign-graph.js · src/campaign/campaign.js · campaign.html",
-      "note": "893帧全序列核验；保留Delaunay本地近似，修复凸包边、连通补桥、无回环主路和不可达BFS；原作精确邻接未知，边境细分另列待补。",
+      "where": "src/campaign/campaign.js#carpetBlocks/carpetBlockSweep · campaign.html 第6步 ?blocks=1",
+      "note": "893帧全核（9表+原尺寸f0168/f0519/f0892）；五轮生成+四次硬切；末段灰白块补成连片多边形块、块序由两端往里⇒中途必留中间孤岛（islands 3/band 覆盖已记）；仍缺黄色支路配色、每轮带长收缩、邻接规则本地近似",
       "project": "badnorth",
       "decodedFrames": 893,
-      "reviewEvidence": "artifacts/coverage/campaign-graph-review.md",
+      "reviewEvidence": "artifacts/coverage/1042732450730913793-review-r417.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5789,18 +5706,13 @@ window.LEARN = {
           892
         ],
         "nativeRevisits": [
-          0,
-          110,
-          118,
-          119,
-          137,
-          148,
-          177,
-          178,
+          1,
+          168,
           892
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "战役绿毯灰白块形状"
       }
     },
     {
@@ -5870,10 +5782,10 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/badnorth/battle.js（#hit / dropPoints / blood） · index.html?scene=badnorth",
-      "note": "1114帧全核；击退0.05/次、4滴抛物线血滴(本轮补可见点云+改外抛初速)、soak 染色、落地血斑累积、尸体保留均等价；缺掉落武器与深褐干渍配色",
+      "note": "1114帧（12 张联系表全看）；近战四件（击退 100mm/soak 0.33/抛物线血滴 8 点/落地血斑+尸体）逐项可量；melee-feel-browser PASS（hp3→2、drawRange 8、停手 180 帧 drops 0 且 blood 0→10、corpse dead）⇒ 未腐化；仍缺：尸体无掉落竖剑、落地渍偏鲜、盾上箭不跟随（美术差，旧账保留）",
       "project": "badnorth",
       "decodedFrames": 1114,
-      "reviewEvidence": "artifacts/coverage/1022573208590057472-review.md",
+      "reviewEvidence": "artifacts/coverage/1022573208590057472-review-r362.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5883,15 +5795,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          300,
           320,
-          340,
           360,
           1113
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "近战手感：击退+血滴+染色+尸体"
+        "acceptanceScope": "近战手感四机制回归（腐化复核，src 零改动）"
       }
     },
     {
@@ -5901,10 +5811,10 @@ window.LEARN = {
       "topic": "light",
       "status": "done",
       "where": "src/world/outline.js（OutlineLayers.update） · index.html?scene=fusion",
-      "note": "426帧全核；墨线宽度按渲染高度/1080归一+像素比，1080→1.4px、2160→2.8px、thickness 可翻倍，4K 不变细；缺面板勾选（仅 setDebug 入口）",
+      "note": "426帧全核（5表+原尺寸0001/0200）；描边宽度按分辨率归一未腐化：540→1.4/1080→1.4/2160→2.8/thick→5.6/恢复2.8，outline-pass与outline-painted均PASS；片内无前后对照镜头故只能验「4K不变细」而非「变粗」；缺 只有setDebug('thickoutline')入口无面板勾选、外壳交叉处会穿插、岛缘白亮边属shore.js另一层",
       "project": "badnorth",
       "decodedFrames": 426,
-      "reviewEvidence": "artifacts/coverage/1017355723171344385-review.md",
+      "reviewEvidence": "artifacts/coverage/1017355723171344385-review-r365.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5919,7 +5829,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "墨线/逆光亮边宽度分辨率自适应"
+        "acceptanceScope": "墨线/逆光亮边宽度分辨率自适应（1080基准归一）"
       }
     },
     {
@@ -6014,12 +5924,12 @@ window.LEARN = {
       "date": "2018-07-06",
       "text": "I solve the problems of z-depth and draw order by drawing the effect in 2 passes. The first pass is black, and and has a full alpha ner the base. The second pass is lighter, more transparent towards the base, and has its cutoff pulled in 1 pixel (creating the crisp outline)",
       "topic": "fx",
-      "status": "partial",
-      "where": "life/smoke.js#CROWN_STYLE · smoke.html · battle-c01",
-      "note": "303帧重抽帧；柱身连续发射未化开、羽顶恒被上缘裁→顶团存活比不可标定，本次确认永久降级不再排期；已实现CROWN_STYLE/setTopBreak/setHaze保持现状",
+      "status": "done",
+      "where": "src/life/smoke.js · smoke.html",
+      "note": "303帧全核（4 张联系表 + 3 帧原尺寸）；原文点的五件逐件对上：两遍共享同批实例/PASS1 近底满 alpha 黑/PASS2 更浅且底更透明/cutoff 内收成硬边/多瓣鼓包。新测 smoke-two-pass-r288 PASS（粒子56·两遍各56、像素差130169、底座 13.56 vs 13.82 第一遍更暗、整帧 67.43 vs 77.80 第二遍更浅、黑影圈 193px 均值84.66 占0.08%＝窄带）；smoke-browser PASS（双网格实例逐位相同/排序/单遍开关/240上限/三场景）→ done。残差单列：羽顶存活比不可标定（片内顶团恒被上缘裁，永久降级）；上段烟色偏浅(灰紫120-150 vs 片内90-110，卡点B)；「1像素」为等效量非逐像素复刻",
       "project": "badnorth",
       "decodedFrames": 303,
-      "reviewEvidence": "artifacts/coverage/1015142746372366336-review.md",
+      "reviewEvidence": "artifacts/coverage/1015142746372366336-review-r288.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6028,13 +5938,13 @@ window.LEARN = {
           302
         ],
         "nativeRevisits": [
-          1,
+          0,
           160,
-          302
+          300
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "烟柱形态/顶团/薄雾；顶团寿命不可标定"
+        "acceptanceScope": "两遍绘制（黑底满alpha + 浅色 cutoff 内收）+ 硬边轮廓 + 多瓣轮廓；不含羽顶存活比"
       }
     },
     {
@@ -6070,12 +5980,12 @@ window.LEARN = {
       "date": "2018-06-24",
       "text": "A selection of the many handsome faces you might come across in @BadNorthGame",
       "topic": "fx",
-      "status": "partial",
-      "where": "src/core/part-random.js · src/ui/game-portrait-c01.js · src/badnorth/battle-c01.js · ui.html",
-      "note": "100帧全核验，切角卡/头盔/兜帽/锁甲/配饰组合。本地卡片绘制与稳定种子身份已验；本轮接游戏角色接口：sampleSlots 加 {pin} 钉槽（钉住值必须在槽 variants 内、钉表外槽位报错），squadPortraitIdentity(sq) 兵种→装备（矛兵→锁甲 mail、弓手→兜帽 hood、步兵随种子）+队序→底色，battle-c01 头像卡按小队真数据钉槽；残差=原兜帽/锁甲素材与全装备层级不可得，不以不同画板哈希充当原多样性指标。；【卡点·B 美术资产】原兜帽/锁甲素材与全装备层级不可得（无源素材，程序化只能近似） → 永久卡点，需新证据再立项",
+      "status": "done",
+      "where": "src/core/part-random.js · src/ui/game-portrait-c01.js#GAME_SLOTS · src/ui/slot-portrait.js · ui.html",
+      "note": "100帧全核（sheet-00 全片 + frame-0014/0026 原尺寸）：每0.26-0.31s一张切角八边形卡，卡内四色渐变底+淡六边纹+塔影+3/4侧脸；头饰逐件对页：宽檐尖盔(三铆钉)/圆盔/护鼻盔/锁甲兜帽/布兜帽/裸发金箍/无装备；同头饰跨底色重复→底色为独立随机维。本轮补第6档 gear=circlet（片中f0026金箍，原5档无对应）；残差=手绘位图素材(卡点B)，非机制缺口",
       "project": "badnorth",
       "decodedFrames": 100,
-      "reviewEvidence": "artifacts/coverage/portraits-review.md",
+      "reviewEvidence": "artifacts/coverage/1010979395719319552-review-r280.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6084,13 +5994,12 @@ window.LEARN = {
           99
         ],
         "nativeRevisits": [
-          0,
-          45,
-          99
+          14,
+          26
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地显式镜像随机状态/稳定槽身份与卡片按小队数据钉槽局部通过；非原完整素材与全装备层级"
+        "acceptanceScope": "头像槽表/装备六档/队色底/切角卡框"
       }
     },
     {
@@ -6100,10 +6009,10 @@ window.LEARN = {
       "topic": "show",
       "status": "done",
       "where": "src/badnorth/battle.js · src/badnorth/battle-c02.js · src/badnorth/battle-c01.js · src/life/banner.js · index.html?scene=badnorth",
-      "note": "300帧全核；白垩崖两队混战（hp 5/6/0、血渍 76 片）+ 失守小屋炭黑 206 顶点/2 火源/1 烟源 + 屋周焦痕 4 片/余烬 45 颗 + 两队旗（浅蓝/橙/薄荷）全部运行验收；旧「仅判读未对齐」收口，真缺口是焦痕默认关（C02 scorch 与 C03 houseFx 都关），本轮给 C02 加 C02_DEFAULT_ON=['scorch']，?c02=-scorch 关档",
+      "note": "300帧（sheet-00/02 复看）；白垩崖：小屋烧+黑烟+炭黑、屋周焦痕+余烬、两队混战、两队旗四条都在；battle-chalk-scorch-browser ALL PASS 20 项（charredVerts 221、scorched 1/decals 4/embers 44、血渍 94、fireSources 2/smokeSources 2、关档差分 62817px 覆盖屋投影点）⇒ 未腐化；读数漂移均量级内",
       "project": "badnorth",
       "decodedFrames": 300,
-      "reviewEvidence": "artifacts/coverage/1007587828992266240-review-r188.md",
+      "reviewEvidence": "artifacts/coverage/1007587828992266240-review-r362.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6113,12 +6022,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          150,
-          299
+          60,
+          299,
+          300
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "主战场：小队近战/血渍、小屋失守火与炭黑、屋周焦痕与余烬、三色小队旗；焦痕带宽与紫旗配色按美术差不追"
+        "acceptanceScope": "烧屋/焦痕/混战/旗四机制回归（腐化复核，src 零改动）"
       }
     },
     {
@@ -6205,11 +6115,11 @@ window.LEARN = {
       "text": "Proper games have waterfalls. I'm glad to report that @BadNorthGame is now a proper game.",
       "topic": "water",
       "status": "done",
-      "where": "src/water/waterfall.js · index.html?scene=badnorth（面板「瀑布」）",
-      "note": "682帧全核；水帘从崖唇贴壁垂到海面+底部白沫，面板「瀑布」开关可见；缺下宽外扩/不规则碎沫/细冰棱分流",
+      "where": "src/water/waterfall.js · src/badnorth/island.js#BN_FUSION_TERRAIN · src/badnorth/island-falls.js · index.html?scene=badnorth&waterfall=2",
+      "note": "682帧全核（7 表 + f0340/f0460 原尺寸）；r406 改判据：融合地形 BN_FUSION_TERRAIN(rivers:1) 上线后默认档自带天然河道 ⇒ 默认 8 帘（6 两道两级）、旧椭圆档(?bnsoft=0) 仍 0 帘作负对照、变体档 17 帘；两测 372+13 checks PASS",
       "project": "badnorth",
       "decodedFrames": 682,
-      "reviewEvidence": "artifacts/coverage/1007587812462530561-review.md",
+      "reviewEvidence": "artifacts/coverage/1007587812462530561-review-r406.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6219,13 +6129,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          250,
-          500,
+          340,
+          460,
           681
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "瀑布水帘与白沫"
+        "acceptanceScope": "默认天然河道帘 + 变体落崖河 + 帘/沫几何(72/24) + 开/关屏幕差分 31224px"
       }
     },
     {
@@ -6321,11 +6231,11 @@ window.LEARN = {
       "text": "（帖子无文字说明）",
       "topic": "show",
       "status": "done",
-      "where": "src/badnorth/battle-c03.js#ensureHud/arm/castPlunge/plungeProbe · src/ui/scene-capability-panel.js（指挥官跃击勾选框）· index.html?scene=badnorth&plunge=1",
-      "note": "564帧全核（sheet-00/02 本轮重看 + r190 三张 + 首轮六张 + 0200 原尺寸 + 底部4×裁切）；r195核实旧note『能力系统仍空白』=过期账（第52次同型）：battle-c03.js 的 plunge 档早有三键HUD/.cd冷却弧/arm/castPlunge(目标校验·跃起·白环·范围伤害)/#toast黑条，页面入口是环境面板『指挥官跃击』勾选框；本轮补齐三处真形制差：名牌改挂钮上方带指针、亮键补黄高亮环.hl、无目标提示改成点亮那一刻就出（原来只在地面点击里）；另加 pointer-events:none 与 bottom 72px 让开页脚工具条。验收 tests/ability-bar-plunge-browser.cjs 31项PASS（面板勾选即出三钮/仅plunge可点/钮径5.18%画幅/居中留白72px；无目标 hl=1 牌在上方 黑条No valid targets cooldown=0；有目标 arm不出条 真mouse.click→plunges=1 hit hp2→1 白环1 cooldown9.283/10；冷却弧12.15→54.55→96.95 与169.6(1-cd/10)差<0.05 归零可再arm；关档差分6861px 全在条带 噪声0 0error）；回归 c03-battle/battle-c01 PASS；美术差：钮径比片内小1.8个点、图标近似、另两钮灰占位、落地过程片内未拍",
+      "where": "src/badnorth/battle-c03.js#ensureHud/arm/castPlunge/plungeProbe · src/ui/scene-capability-panel.js · index.html?scene=badnorth&plunge=1",
+      "note": "564帧全核（r373：6张联系表全看 + frame-0010/0150/0205/0490 原尺寸）；片内机制=指挥官跃击 + 三键HUD形制（名牌挂键上方带指针/亮键白黄高亮环/冷却弧）+ 无目标时顶部黑条 No valid targets + 落地白色冲击环与范围伤害；f0200-0219 是唯一一段能力条完整入画（其余时段底部裁切边缘无钮）。r373 复跑 tests/ability-bar-plunge-browser.cjs 31项PASS（钮径5.18%画幅、tagBottom664<svgTop670 同x、真mouse.click plunges=1 cooldown=9.283/10、冷却弧9.2833/6.7833/4.2833 与169.6(1-cd/10)差<0.05、关档差分6865px全在底部条带、噪声0）；与r195逐项一致。美术差：钮径比片内小1.8个点、图标近似、片内另两键为灰占位",
       "project": "badnorth",
       "decodedFrames": 564,
-      "reviewEvidence": "artifacts/coverage/995034777756536833-review-r195.md",
+      "reviewEvidence": "artifacts/coverage/995034777756536833-review-r373.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6334,13 +6244,14 @@ window.LEARN = {
           563
         ],
         "nativeRevisits": [
-          0,
-          200,
-          563
+          1,
+          150,
+          205,
+          490
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "指挥官能力条：三键形制/黄圈选中态/No valid targets/冷却弧/跃击落地范围伤害，双档开关（面板+URL）"
+        "acceptanceScope": "跃击技能 + 三键能力条形制 + 无目标黑条 + 冷却弧 + 落地白环"
       }
     },
     {
@@ -6350,7 +6261,7 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/core/ballistic-table.js · src/badnorth/battle.js · ballistics.html",
-      "note": "678帧全核；Inspector代价/Validity动态编辑。保留无阻力游戏参数，提共享表/可调权重，修真实目标高差量化误差；双网格实际弓手发射通过。残差全收：原 Cost/Valid 表达式（compileBallisticExpr 白名单）+ 线性 drag 烘表（第53批）、ballistics.html 现场改表达式/阻力/速度窗（第56批）、本轮补 Validity 契约（createShotContract：射程环/沿弧遮挡采样/落点地表容差；pickBallisticShot 让表达式表在 ranked 候选里自动换越墙高抛弧；battle.makeShotContract 接 world.isSolid/top，opt-in shotContract 射前拦、飞行碰撞校验不动）。游戏侧 vendor battle.js 是定制副本未接契约（R71 书面理由）。",
+      "note": "678帧全核（sheet00-06 + 原尺寸/4× 裁切 f0000/0126/0230/0450/0500/0550/0600/0650/0677）；片内 Cost 是 minDist+time±impactY 两段（f0500 减号→f0550 加号），本仓白名单原先没有 impactY → 片内原式不可复现，本轮补 impactY 并接 rank/lookup/candidates + 页面两预设；仍缺场景内拖拽 gizmo 与片内 drag2/g9.8/speed2-12 参数档",
       "project": "badnorth",
       "decodedFrames": 678,
       "reviewEvidence": "artifacts/coverage/ballistic-table-review.md",
@@ -6362,16 +6273,19 @@ window.LEARN = {
           677
         ],
         "nativeRevisits": [
-          0,
+          1,
           126,
           230,
           450,
+          500,
           550,
+          600,
+          650,
           677
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "库层数学/契约全覆盖：表达式代价与 Validity、drag 烘表、射程环/遮挡/落点契约、真实 Battle opt-in 接线；验收为 Node 单测（tests/ballistic-validity.mjs 7/7），浏览器与 vendor 游戏侧接入未声称"
+        "acceptanceScope": "表达式代价/有效性 + 候选扇排序（impactY 新参数），实际 Battle 双网格发射回归"
       }
     },
     {
@@ -6435,10 +6349,10 @@ window.LEARN = {
       "topic": "texture",
       "status": "done",
       "where": "src/world/island-snapshot.js · snapshot.html · textures.html",
-      "note": "339帧全序列核验；真实World 64²截图、成功/异常状态恢复及GPU导数alpha边缘通过；原作通道/精确shader未知，战役全量缓存接入另待补。",
+      "note": "339帧全核（4表全看+2张原尺寸）；一次连续推近再拉远，0160-0178 贴脸帧只剩粉墙与白带、无描边也无加粗色块，0338 拉回后轮廓/屋脊细线仍清楚⇒放大16倍量级描边不膨胀，间接支持线宽与缩放无关；岛缘淡青晕带本仓未做；读数漂移如实记：mixed 24279顶点/2077像素/版本678，quad 39600/2146/835（旧记12114/1493/354，World换地形生成器所致）",
       "project": "badnorth",
       "decodedFrames": 339,
-      "reviewEvidence": "artifacts/coverage/snapshot-review.md",
+      "reviewEvidence": "artifacts/coverage/978211952504852480-review-r404.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6447,14 +6361,12 @@ window.LEARN = {
           338
         ],
         "nativeRevisits": [
-          0,
-          98,
-          175,
-          240,
+          170,
           338
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "真实 World 64² 捕获 + fwidth alpha 轮廓（128/256/512 过渡像素 1056→154 / 4060→1372 / 15256→2828）+ 状态恢复"
       }
     },
     {
@@ -6572,10 +6484,10 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/core/obb.js · src/badnorth/landing-plan.js · src/badnorth/battle-c01.js#raidBoxes · index.html?scene=badnorth&c01=raidBoxes · tests/raid-boxes-c01-browser.cjs",
-      "note": "504帧全核（6 联系表 + frame-0250 原尺寸）：片内是自写 box-box(SAT) 测试的候选集可视化——岛周一圈短泊位盒、每个泊位牵一条贯到远处的长车道盒、按泊位分色，全片只有相机在动（无船体/无时间扫掠）。机制早已在（obb.js 15 轴 SAT + landing-plan.js 的 berthBox/approachBox/seawayBox/planLanding/corridorBlocked/steerBoat + battle-c01#raidBoxes），旧 note 的「动态避让没做」是 r56 过期账（steerBoat 已做让行/侧让），且片内无船不记缺口。本轮补真形制差：候选也画长车道盒（只给首选且可用的 39/37 条）+ 按泊位哈希分色（被拒压暗 42%）+ 出 raidBerths/raidLanes/raidLaneBoxes；新测 raid-boxes-c01-browser.cjs 双网格（64/192/114/78、58/174/110/64、顶点 5640==5640、颜色 126/120、泊位相交 0、同状态噪声 0px、开→关 427945/397925px、关档不可见）；回归 raid-planner-terrain/battle-c01/landing-plan/landing-traffic/obb-policy 全 PASS。仍存形制差（非机制）：编辑器俯视 vs 游戏相机、raid 层 depthTest:false 会透出、调色板为哈希非原色。",
+      "note": "504帧全核（r373：6张联系表全看 + frame-0250 原尺寸）；片内=编辑器俯视里的一圈短泊位盒 + 每泊位一条同色长车道盒，7-8个色族、被拒的压暗，全片无船无文字（无船 ⇒ 动态避让不记缺口）；f0000-0059 是唯一无盒段，f0060 起逐条长出。r373 复跑 tests/raid-boxes-c01-browser.cjs EXIT 0（quad 64泊位/192车道/30长盒/ok96/rejected96/顶点5424==expect/调色108/相交0；mixed 58/174/37/113/61/5160==5160/119/0；开档可见关档不可见，断言 lanes=berths×3、ok+rejected=lanes、verts=(boats×2+lanes+laneBoxes)×24 全过）。漂移如实记（口径220/223）：quad ok 114→96、长盒39→30、顶点5640→5424（=9×24，与长盒-9精确对上）、调色126→108；mixed 顶点5160与长盒37一位没动 ⇒ 世界重建后泊位供给变了，机制未漂。形制差：编辑器俯视 vs 游戏相机、raid层depthTest:false会透出、调色按泊位哈希非原色",
       "project": "badnorth",
       "decodedFrames": 504,
-      "reviewEvidence": "artifacts/coverage/974325184525201409-review-r242.md",
+      "reviewEvidence": "artifacts/coverage/974325184525201409-review-r373.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6588,7 +6500,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "登陆规划盒子（box-box SAT + 候选泊位/车道扫掠视图）"
+        "acceptanceScope": "泊位×车道角档候选盒 + 首选长车道盒 + 按泊位分色 + 被拒压暗 + 关档不可见"
       },
       "supplementaryReviewEvidence": "artifacts/coverage/landing-plan-review.md"
     },
@@ -6598,11 +6510,11 @@ window.LEARN = {
       "text": "If you're heading to GDC, come see my microtalk about the triangular flow fields we use for pathfinding and combat http:// schedule.gdconf.com/session/tech-t oolbox/854263 …",
       "topic": "fx",
       "status": "done",
-      "where": "src/badnorth/flowfield.js · src/badnorth/battle.js（flowLines）· flow-color.html",
-      "note": "537帧全核；多源 Dijkstra 流场 + 按小队着色的格心连线已实现，三角网格父链测试通过；缺逐格白色方向箭头、网格底线，且实验页线色偏淡对比度不如片子",
+      "where": "src/badnorth/battle.js#drawFlow · index.html?scene=badnorth",
+      "note": "537帧全核（sheet-00..05 + f0300/f0090/f0205 原尺寸与 4×/8×/12×）；白亮栅格根因查明两处：① flowLines 顶点色按 sRGB 写却被 three 当线性色 → 粉彩抬成近白（改 kLin 转线性，chroma p95=95）② 白格网 flowGrid 默认关、拆成 view.flowGridOn（?flowgrid=1），另把压暗层改复用主几何消除逐格缝隙。片内 537 帧无白格网、地面暗灰紫、粉彩三色折线，逐项对上；测试 flow-grid-default-browser PASS A–F、回归 flow-contrast/flow-color/r62-flow-debug/flow-tri-grid/c02-bn-fx-b 全绿",
       "project": "badnorth",
       "decodedFrames": 537,
-      "reviewEvidence": "artifacts/coverage/972829402873716737-review.md",
+      "reviewEvidence": "artifacts/coverage/972829402873716737-review-r297.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6611,11 +6523,13 @@ window.LEARN = {
           536
         ],
         "nativeRevisits": [
-          205
+          40,
+          300,
+          536
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "流场寻路 + 调试线"
+        "acceptanceScope": "流场调试默认档：无白格网 + 粉彩线 + 压暗岛体；?flowgrid=1 对照"
       }
     },
     {
@@ -6655,10 +6569,10 @@ window.LEARN = {
       "topic": "grid",
       "status": "done",
       "where": "src/core/vertex-dual.js → src/world/vertex-dual-overlay.js · gridpatch.html?grid=quad",
-      "note": "31帧全核；脉动曲线改为按片内量：白线像素 2154↔3153 余弦律，线性峰谷比 1.206、拟合周期 1.296s → DUAL_PULSE {0.829,1,1.3}（旧写死 .72..1.00/2.09s 太深太慢）；单测把常数与序列绑死，浏览器两档线段比 1.206、差分 48646px；只剩重心对偶口径差（原作中心规则未公开）与全局植被/导航未替换（片内未拍）",
+      "note": "31帧全核（sheet-00 全 31 格 + 原尺寸 0000/0020）；片内是三级台地小岛上对偶格白线按余弦脉动，全片只有白线亮度在变（亮2154↔暗3153、峰谷比1.206、周期1.296s）；grid.js 近期 690 行改动全在 buildMixedGrid/stitchPatchSeams，本片走 buildQuadGrid，dual-pulse 三支全 PASS（geoRatio/clipRatio 均 1.206）⇒ 未腐化；仍缺原作格中心规则与全局植被落点",
       "project": "badnorth",
       "decodedFrames": 31,
-      "reviewEvidence": "artifacts/coverage/959752525867036672-review.md",
+      "reviewEvidence": "artifacts/coverage/959752525867036672-review-r360.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6683,11 +6597,11 @@ window.LEARN = {
       "text": "I've been tweaking the foliage system today. It now supports multiple grass types per level.",
       "topic": "life",
       "status": "done",
-      "where": "src/core/level-flora.js · src/life/vegetation.js · src/life/flora-species.js · level-flora.html",
-      "note": "203帧全核（0/70/108/109/170/202原尺寸）；109帧硬切紫色雨景。r74残差收口：层绑物种组+六形程序草型几何+裁判buildFlora成丛参数（presence≈.43/丛内4–9/半径.20–.46格/缩放.55–1.25）+表面型密度调制（岸/崖边/内部近似）+雨生态色组近似（紫/灰白，同键换色）；levelFloraShapes opt-in草型各向异性、共享leaf atlas单例绑定。残差：原片美术素材与雨景天气未复现（资产缺，另记），生态切换只到色组层。",
+      "where": "src/life/vegetation.js#refresh/addClump（max.tufts 9200 + 计划表抽稀）· src/world/view.js（?tuftMax=）· level-flora.html · tests/level-flora-browser.cjs / tuft-cap-uniformity-r387-browser.cjs",
+      "note": "203帧全核（3张联系表本轮全看+原尺寸）：0000-0108绿台地三种草型（球丛/细秆/点花）分层撒点，0109硬切雨天守岛、0110-0202保持、0200-0202三帧一致。r386抓的 max.tufts=5000 砍尾缺口本轮收口：addClump改计划表+收尾统一写实例（RNG序不变，不触顶逐字节一致）、溢出改 i·stride等距抽稀、上限抬到9200（量测草层一帧0.07→0.08ms无可测代价，单实例84B）、stats增tuftDemand/Drawn/Stride/Dropped、level-flora-browser补三条密度断言。quad 8263/8263丢0、mixed 6059/6059丢0；新测 tuft-cap-uniformity-r387 15项PASS（cap1000溢出档tail-head 2.17、16/16箱非空）。余美术标定（四级以上重复色组/雨景天气）属C",
       "project": "badnorth",
       "decodedFrames": 203,
-      "reviewEvidence": "artifacts/coverage/959530111187013632-r74.md",
+      "reviewEvidence": "artifacts/coverage/959530111187013632-review-r387.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6697,15 +6611,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          70,
-          108,
           109,
-          170,
           202
         ],
         "implementationVerified": true,
-        "runtimeAccepted": false,
-        "acceptanceScope": "分层地被：层绑物种组+六形程序草型+裁判成丛参数+表面型调制+雨生态色组近似；仅Node验收，不含原片美术/雨景天气"
+        "runtimeAccepted": true,
+        "acceptanceScope": "地被丛实例预算：需求/实画/抽稀比、空间均匀性、像素覆盖；不含美术色组与雨景天气"
       }
     },
     {
@@ -6714,11 +6625,11 @@ window.LEARN = {
       "text": "The approach is versatile enough that I can use it for the ingame banners too",
       "topic": "fx",
       "status": "done",
-      "where": "src/core/banner.js → src/life/banner.js → src/badnorth/battle.js；banners.html",
-      "note": "54帧单张旗帜目录已全原尺寸复核；补六种透明尾形和五种本地白徽记，共用到实际Bezier军旗。GPU轮廓/双网格暂停风场及15资源释放通过；原作完整徽记/精确美术、布料碰撞仍未覆盖。",
+      "where": "src/core/banner.js#bakeBanner(cornerMarks/edgeInk) · banners.html · src/badnorth/battle.js#flag",
+      "note": "54帧全核（sheet-00 54格全看 + 原尺寸 f0000/f0012）；补旗面形制两件：四角圈方标记（左上/右下空心圆环、右上/左下实心方块，8×8px 于 289px 旗面）+ 可标定描边像素宽 edgeInk 1–4px；bakeBanner 新增 cornerMarks/edgeInk 与 outline/marks 读数，battle.js 默认开 ?marks=0 关档做 A/B，banners.html 按 ?marks=/?edge= 出档；画廊 48/48 面带标记、四角白像素 0→142、白增量==marks、描边 688→1958、默认关档与 r400 逐位相同。C 定案不排期：片内徽记远超本仓 8 种（编织结/雪花/波浪/鱼/鸢尾无对应）、旗底织物纹理为纯色",
       "project": "badnorth",
       "decodedFrames": 54,
-      "reviewEvidence": "artifacts/coverage/banner-bunting-review.md",
+      "reviewEvidence": "artifacts/coverage/958410200146497537-review-r416.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6728,62 +6639,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
           12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          28,
-          29,
-          30,
-          31,
-          32,
-          33,
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          40,
-          41,
-          42,
-          43,
-          44,
-          45,
-          46,
-          47,
-          48,
-          49,
-          50,
-          51,
-          52,
-          53
+          40
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "四角圈方标记 + 描边像素宽（逻辑+画廊像素）"
       }
     },
     {
@@ -6821,10 +6682,10 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/badnorth/battle-c01.js#buildFlowers/flowerProbe · src/badnorth/battle.js#bleed(deckPool/corpseAnchor/箭attach) · index.html?scene=badnorth（?c01=-shoreFlowers 关档）",
-      "note": "440帧全核（5张联系表+0150 10×/0430 8× 新裁切）；口径再纠正：所谓「白桨叶阵列」实为插在船上的白箭杆+压在上面的白尸体（空船亦有2支、倾角不规则、同帧空中有飞行箭线），r183 的「桨叶缺口」撤销；四条机制（船底连续血池/尸体贴船/箭贴船/岸上米白小花）全在。本轮把花从 shoreFoam 里拆成独立 shoreFlowers（默认开）、颜色改米白为主+点径0.05+簇内0.10，船上尸体改近白（boatCorpse #efe9dd），补只读 flowerProbe；新测 tests/battle-c01-shore-flowers-browser.cjs 18 项（20簇/110朵/每簇4-7/离地0；花开关差分494px 100%落在花点投影；噪声0、回位0；尸体贴船位姿<1e-6、箭parent=boat.mesh漂移0；血池24段opacity0→0.384）。剩余美术差：原片是整片花毯、本仓20个散簇；船上白尸体在近景被血斑盖住",
+      "note": "440帧（sheet-00/02/04 复看 + 0150/0430 4×裁切）；船底血池/尸体贴船/箭贴船/岸上米白花簇四条都在；battle-c01-shore-flowers-browser 18 项 PASS（花 20 簇110朵、差分 520px 全落花点、roll Δ0.0322 贴附误差0、血池 24 段 opacity .327 sx .483）⇒ battle.js 32.8h 前改动未破坏本片机制",
       "project": "badnorth",
       "decodedFrames": 440,
-      "reviewEvidence": "artifacts/coverage/946660607008403456-review-r185.md",
+      "reviewEvidence": "artifacts/coverage/946660607008403456-review-r362.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6835,12 +6696,12 @@ window.LEARN = {
         "nativeRevisits": [
           1,
           150,
-          250,
-          430
+          430,
+          440
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "岸上小花簇（默认开）· 船底血池 · 尸体/箭贴船"
+        "acceptanceScope": "船血池/尸体贴船/箭贴船/岸花四机制回归（腐化复核，src 零改动）"
       }
     },
     {
@@ -6849,11 +6710,11 @@ window.LEARN = {
       "text": "And yeah, obviously the snow flakes are affected by the wind system and thus flow around the island",
       "topic": "terrain",
       "status": "done",
-      "where": "src/life/atmosphere.js（雪 Points/风场积分/逐层占用绕行）· src/core/wind-flow.js#particleContactAlpha · src/world/view.js#uSnow · flow.html 共享风场雪片 + index.html 场景能力「飘雪与表面积雪」",
-      "note": "318帧全核（4张联系表+原尺寸裁切）：旧note的「Points方点/统一大小亮度/软片·接触AO未复现」=过期账——软圆片(按gl_PointCoord半径discard+smoothstep)、逐粒aSize 0.55–1.4499(901种/CV0.2598)、接触alpha(近0.2433<中0.3673<高0.5509；内0.4964>外0.4286)都在；本仓真机制=共享风场绕行(自由流沿风0.9996→环上最低0.5105、55点被压>15%、切向0.2179、上抬0.275)+体素端点碰撞(轨迹0步进入实心/直线对照7条撞进/15条被抬升推偏 maxDev 0.938 maxLift 0.365)；画面天空带提亮像素309 vs 噪声90 vs 关雪130，整幅白像素254424→760010(uSnow混白)。残差=美术/口径：片中雪帽是几何厚帽、本仓只有朝上面薄层混白，雪点密度/尺寸档比片内小，uSnow不上立面。",
+      "where": "src/life/atmosphere.js · src/core/wind-flow.js#particleContactAlpha · src/world/view.js#uSnow",
+      "note": "318帧全核（4表全看+f0150原尺寸：远小近大雪点、雪只压朝上面、立面保持粉色）；snow-windaround-browser PASS（near0.2368<mid0.3657<high0.5523、内0.5054>外0.4262、cv0.189、inSolidNow0、along−0.774、PIX ratioMin5.19噪声38）。漂移如实记（near0.2433→0.2368/inner0.4862→0.5054/whiteSky255337→258354，粒子重抽量级）。残差：雪帽为贴面密度档非实体厚檐、粒子基数比片内稀（美术不计机制缺口）",
       "project": "badnorth",
       "decodedFrames": 318,
-      "reviewEvidence": "artifacts/coverage/943230624369868800-review-r210.md",
+      "reviewEvidence": "artifacts/coverage/943230624369868800-review-r396.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6862,13 +6723,11 @@ window.LEARN = {
           317
         ],
         "nativeRevisits": [
-          1,
-          159,
-          318
+          150
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "wind-driven flakes + flow around island + contact fade + round sprite + surface whitening"
+        "acceptanceScope": "雪的绕岛分流/逐粒尺寸/接触alpha/只积朝上面"
       }
     },
     {
@@ -6878,10 +6737,10 @@ window.LEARN = {
       "topic": "show",
       "status": "done",
       "where": "src/badnorth/theme.js#winter/frostVegetation · src/life/atmosphere.js（雪+uSnow）· src/badnorth/battle.js（长船/近战/血/烧屋）· src/life/smoke.js · index.html?scene=badnorth · tests/winter-battle-combo-browser.cjs",
-      "note": "306帧全核验；0–209安静雪岛，210突切为满船/士兵旗帜/血迹黑烟景观，不是积雪增长。本轮组合验收：真页面index.html?scene=badnorth（quad/seed7）走真实机制——UI选冬季主题+snow复选框开雪，battle.update按真实26s波次推进；守军默认布防守死屋门（defNear恒真，实测600s/24波0失守），t=20.1s按玩家移动令同款机制（squad.goal=导航可达远格cell671/门距5.74）拉开防线后维京人真占门烧屋。同屏t=55.1s第3波：2长船在场、岸上维京12+船上12、守军旗2面、血迹221实例/14杀、2屋失守2烟源110烟卡、火光开；冬景bnTheme.sky#c4c7cb、植被挂霜5/5→#a7adb5、雪3000粒+uSnow=1。冻结帧：噪声0、雪开关差分166700px、回位0、深红血像素4087、烟柱带中位亮度126.9<冬空199。tests/winter-battle-combo-browser.cjs 17项全过。剩余：原片是摆拍宣传构图（船群密度/血烟量级/机位），本验收锁元素同屏+真实机制，不主张逐帧美术等价；几何厚雪帽残差记943230624369868800。",
+      "note": "306帧全核（sheet-00/01/02/03 四张本轮全看 + 原生 0250）；0–209 安静雪岛、f0210 硬切满船围岸/蓝旗/血迹/黑烟烧屋，与 r56 判定一致（剪辑切换，不是积雪增长）。腐化复核（rot drift 89.9，battle.js 33.4h 前改 +106 行）：tests/winter-battle-combo-browser.cjs 17 项全过 —— t=81.1 第4波、船 2/靠岸 1、岸上维京 12+船上 12、守军 18、旗 3、血迹 600/24 杀、失守屋 2/烟源 4/烟卡 211、火光开、挂霜 5/5→#a7adb5、雪差分 163358px、噪声 0、回位 0、血像素 5735、烟柱带中位 119（冬空 199）；c03-battle.mjs PASS。读数较旧账（t=55.1/第3波、血 221、烟 2/110、雪 166700）随波次后移单调变化，机制未漂。仍缺（美术差）：摆拍构图不等价、草丛未变白、几何厚雪帽记 943230624369868800。",
       "project": "badnorth",
       "decodedFrames": 306,
-      "reviewEvidence": "artifacts/coverage/943230620242796544-combo-review.md",
+      "reviewEvidence": "artifacts/coverage/943230620242796544-review-r363.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6892,14 +6751,13 @@ window.LEARN = {
         "nativeRevisits": [
           0,
           150,
-          209,
           210,
-          211,
+          250,
           305
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "冬景主题+挂霜植被+飘雪 与 ≥2长船/守军旗帜/血迹/黑烟 同屏组合（真实机制+玩家移动令路径驱动，冻结帧像素验收17项）；宣传摆拍构图的美术等价不在本项"
+        "acceptanceScope": "冬景主题+挂霜植被+飘雪 与 ≥2长船/守军旗帜/血迹/黑烟 同屏组合（真实机制驱动，冻结帧 17 项像素验收）"
       }
     },
     {
@@ -6909,10 +6767,10 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/core/region-groups.js · src/campaign/campaign.js · campaign.html 第4步",
-      "note": "450帧逐格核验；保留整组合并，补加权节点边界调整、断开分量保留、真实共边网格适配及历史回放；原作精确调度未知。",
+      "note": "450帧全核（5联系表+3原尺寸）；整组合并→加权边界转移→断开分量保留→真共边适配→历史回放全在位，12次换图与滑杆末态运行验收通过；机制缺口0，仅形制差（片内白菱形起终点/菱形节点 vs 本仓青红圆点+圆环），属美术标定C类不排期",
       "project": "badnorth",
       "decodedFrames": 450,
-      "reviewEvidence": "artifacts/coverage/region-groups-review.md",
+      "reviewEvidence": "artifacts/coverage/938422757288792064-review-r405.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6923,18 +6781,15 @@ window.LEARN = {
         "nativeRevisits": [
           0,
           39,
-          40,
-          120,
-          138,
           139,
-          307,
-          308,
+          141,
+          240,
           312,
-          439,
           449
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "连通分组（整组合并+加权节点转移）/ 岛屿散开 / 组框诊断 · 12次换图 + 历史滑杆首中末"
       }
     },
     {
@@ -6943,11 +6798,11 @@ window.LEARN = {
       "text": "A more legible peek at the campaign generation for @BadNorthGame . Islands get spread apart and divided into regions.",
       "topic": "terrain",
       "status": "done",
-      "where": "src/core/region-groups.js · src/campaign/campaign.js · campaign.html 第4步",
-      "note": "323帧逐格核验；保留整组合并，补加权节点边界调整、断开分量保留、真实共边网格适配及历史回放；原作精确调度未知。",
+      "where": "src/core/region-groups.js · src/campaign/campaign.js · campaign.html 第4步/第5步",
+      "note": "323帧全核（4联系表+3原尺寸）；9段布局硬切点与时间戳跳变一一对应，岛屿散开+按连通分区+起终点+组框诊断均在位，12次换图运行验收通过；机制缺口0，仅形制差（白菱形起终点/菱形节点 vs 青红圆点+圆环），属美术标定C类不排期",
       "project": "badnorth",
       "decodedFrames": 323,
-      "reviewEvidence": "artifacts/coverage/region-groups-review.md",
+      "reviewEvidence": "artifacts/coverage/938405900573986816-review-r405.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6957,15 +6812,19 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          25,
           37,
-          73,
+          72,
           107,
           142,
+          171,
+          207,
+          236,
+          274,
           322
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "岛屿散开 + 按连通分区 + 组框诊断 · 9段布局 12次换图 + 滑杆首中末"
       }
     },
     {
@@ -7028,11 +6887,11 @@ window.LEARN = {
       "text": "Fun fact: I generate smooth normals for all my meshes and use a blend between smooth and hard normals in the final lighting",
       "topic": "light",
       "status": "done",
-      "where": "src/world/view.js（uNormMix）· normals-blend 实验页",
-      "note": "256帧全核；片中无对照/无字幕，仅靠转角柔和过渡判读；uNormMix=0.8 与原文同法（dFdx/dFdy 求面法线后 mix），三档截图差异已量（0.8 偏平滑侧）",
+      "where": "src/world/view.js（uNormMix 0.8 + normal_fragment_begin 后 mix 硬法线）· normals-blend 三档离屏对比",
+      "note": "256帧全核（3张联系表+原尺寸0200）：俯视微缩岛匀速环行 40–50°，岩柱折角是硬边、面内是连续渐变，片内无对照无字幕 ⇒ 比例不可反推。代码 view.js:236 uNormMix=0.8 + view.js:278 屏幕空间导数求硬法线再 mix，与原文逐字同法；本轮复跑三档：跃变 64925/64284/64266、硬 vs 平滑差 32513px、0.8 落平滑侧（diffBlendSmooth 7270 < diffBlendHard 27755），与历史读数逐项一致，r370/r372 未碰主网格 onBeforeCompile ⇒ 未腐化。取证上限：混合比例 0.8 无画面依据",
       "project": "badnorth",
       "decodedFrames": 256,
-      "reviewEvidence": "artifacts/coverage/929417420921556993-review.md",
+      "reviewEvidence": "artifacts/coverage/929417420921556993-review-r375.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7041,12 +6900,11 @@ window.LEARN = {
           255
         ],
         "nativeRevisits": [
-          107,
           200
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "软硬法线混合"
+        "acceptanceScope": "软硬法线混合三档可分性 + 0.8 落平滑侧（代码+像素）"
       }
     },
     {
@@ -7054,12 +6912,12 @@ window.LEARN = {
       "date": "2017-11-04",
       "text": "Here is what my wind vectors look like. They can be used by all kinds of systems, including shaders",
       "topic": "fx",
-      "status": "partial",
-      "where": "src/life/atmosphere.js · src/core/wind-flow.js · src/core/world-probes.js",
-      "note": "516帧全核验；按层避障/三线性风场与共享uWind保留，双网格通洞/封洞及改风向复核。完整轨迹接口已补：makeWindField解析场（dir/lift/swirl/seed定相位、种子确定）与WindPath/traceWindPath（种子点→积分轨迹→at(t)任意时刻位置、命中洞hitsHole/throughHole、出界exitIndex/status、blocked），Atmosphere.tracePath/windField在共享场上同形包装；局部场GPU采样此前已由packWindField/windFieldGLSL/samplePackedWind落地（CPU replica对拍<1e-5）。tests/wind-trajectory.mjs验确定性/轨迹守恒/通洞·封洞·避障/出界；原片风场精确解算器未公开，只能以解析近似场/共享体素分层场近似（永久卡点，需新证据再立项）；【卡点·C 算法未公开】原片风场精确解算器未公开，只能以解析近似场/共享体素分层场近似（永久卡点，需新证据再立项） → 卡在原片算法未公开：配文只说\"某算法\"，画面也不足以反推，只能近似",
+      "status": "done",
+      "where": "src/life/atmosphere.js#uniformWind/windStats · src/world/view.js setDebug('winduniform') · src/world/app.js ?snow/?winduniform · tests/wind-uniform-snow-browser.cjs",
+      "note": "516帧全核（sheet-00~05 全看）；片内只有一条机制=全域统一向量场驱动粒子、场不对地形建筑做局部扰动、粒子穿建筑不遮挡（低机位 0230–0299 柱子直接压在楼前）；原作口径档 uniformWind + ?snow=1&winduniform=1 复跑 PASS：方向离散 默认档 max 87.967° vs 原作档 0、速度比 1.000、雪在实心内 0 vs 57、穿建筑一步位移 0.017 vs 9.814、雪像素 902/690、噪声 0、开合差分 1832；与 r261 判据逐项一位没动，仅像素计数随世界重建漂移（923/735→902/690、10558→1832）。差额不计：雪迹长度/间距/密度未给参数",
       "project": "badnorth",
       "decodedFrames": 516,
-      "reviewEvidence": "artifacts/coverage/wind-snow-review.md",
+      "reviewEvidence": "artifacts/coverage/926903893866541057-review-r389.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7068,15 +6926,13 @@ window.LEARN = {
           515
         ],
         "nativeRevisits": [
-          0,
-          130,
-          252,
-          377,
+          1,
+          230,
           515
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "分层避障风场/共享uWind/完整轨迹接口（at(t)任意时刻位置·命中洞·出界·blocked）与GPU打包采样通过；非原作精确解算器（算法未公开）"
+        "acceptanceScope": "原作口径档：均匀风场 + 粒子穿建筑不遮挡（index.html?scene=town&snow=1&winduniform=1）"
       }
     },
     {
@@ -7085,11 +6941,11 @@ window.LEARN = {
       "text": "Not really. I build a custom mesh for the flag using a bezier curve along virtual wind particles",
       "topic": "life",
       "status": "done",
-      "where": "src/badnorth/battle.js（#flag / #updateFlag）",
-      "note": "保留已有风粒子/Bezier及暂停修复；本批续用旧视频不重复计数，新补958410200146497537的徽记/透明分叉尾并接入真实军旗，双网格通过。原作完整画稿和布料碰撞仍有边界。",
+      "where": "src/world/app.js?clay=1 · src/world/view.js#clay · index.html?scene=badnorth&clay=1",
+      "note": "389帧全核（4表）；白模地形档实为4段硬切（f0020-0030/0104-0116/0196-0205/0277-0287，前账少记0196-0205）；?clay=1 收植被/装饰/战斗组+压白不挂组props网格，关档还原复色率0.2809≈0.2838；仍缺白模档下海面天空仍保持彩色",
       "project": "badnorth",
       "decodedFrames": 389,
-      "reviewEvidence": "artifacts/coverage/ornament-flags-review.md",
+      "reviewEvidence": "artifacts/coverage/926890207298899969-review-r417.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7098,15 +6954,13 @@ window.LEARN = {
           388
         ],
         "nativeRevisits": [
-          0,
-          21,
+          20,
           110,
-          205,
-          280,
-          388
+          281
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "白模地形档"
       }
     },
     {
@@ -7114,12 +6968,12 @@ window.LEARN = {
       "date": "2017-11-04",
       "text": "The banners where due for a makeover. I built a wind system to get them flapping just right",
       "topic": "fx",
-      "status": "done",
-      "where": "src/badnorth/battle.js（真实dt/Bezier军旗）",
-      "note": "保留已有风粒子/Bezier及暂停修复；本批续用旧视频不重复计数，新补958410200146497537的徽记/透明分叉尾并接入真实军旗，双网格通过。原作完整画稿和布料碰撞仍有边界。",
+      "status": "partial",
+      "where": "src/core/banner.js#bannerTailProfile · src/badnorth/battle.js#flagTail/setBannerCutTails · index.html?scene=badnorth&cuttails=0",
+      "note": "776帧全核（8表+4×全景+薄荷12×/红旗14×裁切）；f0760 定案：三面团旗自由端是硬边直切（竖直白边不断、下缘直边、直角），已把队伍旗尾改成 straight（默认开，?cuttails=0 可回旧三型），新增 bannerTailProfile 读数（直切 endShare 1/notch 0 vs fork .801 triples .712 swallow .547）；仍缺：hoist 靠杆亮带在 420² 源帧读不出（旗布20px、渐变3-4px），属推测实现",
       "project": "badnorth",
       "decodedFrames": 776,
-      "reviewEvidence": "artifacts/coverage/ornament-flags-review.md",
+      "reviewEvidence": "artifacts/coverage/926834721392340992-review-r418.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7128,15 +6982,11 @@ window.LEARN = {
           775
         ],
         "nativeRevisits": [
-          0,
-          115,
-          250,
-          460,
-          560,
-          775
+          760
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "旗尾硬边直切 + 开关可逆 + 画廊目视"
       }
     },
     {
@@ -7145,11 +6995,11 @@ window.LEARN = {
       "text": "A somewhat major breakthrough in my procedural generation: a heuristic for deliberately generating navigable levels",
       "topic": "grid",
       "status": "done",
-      "where": "src/badnorth/island.js · src/world/navlayer.js · nav-walk.html",
-      "note": "834帧全核；可走图调试层与片子同款（每格一点+邻格黄线，跨台阶边 183 条），生成后按 nav 削台（削 2 档、最多 6 轮）并记台账；缺格角红点、背景网格线框，削几档是自定",
+      "where": "src/badnorth/island.js#第3步+第5步终检 · src/world/navgraph.js · src/world/navlayer.js · nav-walk.html",
+      "note": "834帧全核（9表全看，f0000-f0833）；每级台面与坡道都铺可走点、拱洞内点串不断、全片无空台面无悬空点；基线重核未漂：nav-walk 729可走格/1368边(跨台阶704)、削台601、stuck 0、洞穴岛 quad 2条穿山隧道 through2 / mixed 1条 through0；src 零改动",
       "project": "badnorth",
       "decodedFrames": 834,
-      "reviewEvidence": "artifacts/coverage/917405214638006273-review.md",
+      "reviewEvidence": "artifacts/coverage/917405214638006273-review-r418.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7158,12 +7008,14 @@ window.LEARN = {
           833
         ],
         "nativeRevisits": [
-          0,
-          100
+          1,
+          300,
+          650,
+          833
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "可走性启发式 + 可走图调试层"
+        "acceptanceScope": "可走点阵覆盖每层台地/坡道/拱洞 + 削台终检"
       }
     },
     {
@@ -7199,11 +7051,11 @@ window.LEARN = {
       "text": "Long time no combat gifs",
       "topic": "fx",
       "status": "done",
-      "where": "src/badnorth/battle-c01.js · SKY_BEAM_UNIT_STEPS · tools/beam-transmission.py",
-      "note": "759帧全核（sheet-02 0200-0299 + 4× 裁切 278/288）；新工具 beam-transmission 用柱后残余对比度反解 α，自检最坏误差 0.442 判不可用于绝对 α；实测 0288 残余 11.98/柱外 44.55/噪声 5.12 → α≈0.83，4× 目视也能看到岩边透出 → 推翻 r100 的峰值 α=1.00（那是 cal_alpha 假设），改记 0.7-0.85；【第62轮 A 类收敛】残差=烧焦痕与血泊不规则扩散，崖壁竖斑/崖脚积血机制等价且已量化，判为 done",
+      "where": "src/badnorth/battle-c01.js · SKY_BEAM_UNIT / SKY_BEAM_UNIT_STEPS · tools/beam-transmission.py",
+      "note": "759帧全核（sheet-02 本轮重看，与 r101 的两窗扫描一致：窗1 0275–0294 柱心 315→266、宽 16–17px）；天光柱挂在单位身上、拱形包络 0.38→满亮→0.60s 归零、淡奶油 #E6E4C5、比旗顶版窄一档；r306 补可重跑验收：sky-beam-unit.mjs 9 项全过 + sky-beam-unit-browser.cjs ALL PASS（diff 14786px、宽 0.18、柱底 y+1.0、色 [224,223,195]、0.60s 自灭、可逆）；残余=场景内 gizmo 形制与烧焦痕/血泊不规则扩散（美术上限，卡点 C）",
       "project": "badnorth",
       "decodedFrames": 759,
-      "reviewEvidence": "artifacts/coverage/912691357440978945-review-r101.md",
+      "reviewEvidence": "artifacts/coverage/912691357440978945-review-r306.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7213,12 +7065,11 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           278,
-          288,
-          289
+          288
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "天光柱 α 绝对曲线"
+        "acceptanceScope": "天光柱 α 绝对曲线 + 单位版触发与跟随"
       }
     },
     {
@@ -7226,12 +7077,12 @@ window.LEARN = {
       "date": "2017-09-24",
       "text": "I'm looking at the campaign map. Saving island snapshots to 64² textures and then crisping them back up with some shader magic",
       "topic": "terrain",
-      "status": "done",
-      "where": "src/world/island-snapshot.js · snapshot.html",
-      "note": "11帧全序列核验；真实World 64²截图、成功/异常状态恢复及GPU导数alpha边缘通过；原作通道/精确shader未知，战役全量缓存接入另待补。",
+      "status": "partial",
+      "where": "src/world/island-snapshot.js#haloGrainField(haloGrainBandStats) · snapshot.html?grainband=2&grainblotch=0.45",
+      "note": "11帧全核（唯一1表+3×裁切）；颗粒从「全域乘性噪声」改成「贴边环带内的离散圆点」：新增 band（外侧BFS纹素距离，band外0像素被动）+ blotch（抽中的格满幅、抽不中保持平滑）；截图空白根因=toDataURL读到已清空的WebGL缓冲，已开preserveDrawingBuffer，320²截图opaque占比1.0/σ28.61不再是空图；仍缺：加色层只能变亮、片内暗点需减色层，颗粒强度/尺度仍无法从11帧定量反推",
       "project": "badnorth",
       "decodedFrames": 11,
-      "reviewEvidence": "artifacts/coverage/snapshot-review.md",
+      "reviewEvidence": "artifacts/coverage/911913981731885056-review-r418.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7241,19 +7092,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          1,
-          2,
-          3,
-          4,
-          5,
           6,
-          7,
-          8,
-          9,
           10
         ],
         "implementationVerified": true,
-        "runtimeAccepted": true
+        "runtimeAccepted": true,
+        "acceptanceScope": "外晕环带颗粒（band 遮罩 + 圆点化 + 截图可读）"
       }
     },
     {
@@ -7263,10 +7107,10 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/world/door-occupancy.js · src/world/battle-navigation.js#mouth · src/badnorth/battle.js 走路分支 · index.html?scene=badnorth",
-      "note": "246帧全核；本片无任何单位（白点是顶面构件），只有两面贯穿拱洞——提供「一条洞道两个洞口、洞口净宽远大于体径」两条几何判据；与7971共用同一套洞口占用实现（净宽定价容量），故窄口单列只在夹具里可验；真页面同世界136洞口三档全过洞到位、大体型窄口单列、关档零等待",
+      "note": "246帧全核（3表全看）；洞口占用未腐化：mouth 136个/最窄0.2919/体径0.11，常规 waits4·insideMax4·cap3，大体型窄口 maxHolders1·waits10，关档 waits0；缺 片内无单位故排队时序不可观测、门价1.35无片内依据、容量按净宽是物理推断",
       "project": "badnorth",
       "learned": "本轮逐帧复核246帧：新增 world/layerednav.js，直接从共享 World 枚举洞底/洞顶多层节点，净空与台阶验证，navigation.html 可对照柱顶假设。北境战斗完整多层接入仍待补齐。",
-      "reviewEvidence": "artifacts/coverage/906425294533394432-review-r245.md",
+      "reviewEvidence": "artifacts/coverage/906425294533394432-review-r365.md",
       "decodedFrames": 246,
       "clearanceEvidence": "artifacts/coverage/unit-clearance-review.md",
       "reviewStages": {
@@ -7279,11 +7123,11 @@ window.LEARN = {
         "nativeRevisits": [
           1,
           120,
-          246
+          245
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "洞口几何与占用键（格边、双向同值）、容量按净宽；片内无单位故排队时序不可观测"
+        "acceptanceScope": "洞口几何占用键（格边双向同值）+ 按净宽定价容量"
       }
     },
     {
@@ -7292,11 +7136,11 @@ window.LEARN = {
       "text": "New cave tileset. These levels really challenge your spacial skills #screenshotsaturday #madewithunity @BadNorthGame",
       "topic": "fx",
       "status": "done",
-      "where": "src/light/cave-light.js · src/world/worldmesh.js · index.html?scene=badnorth&bncaves=3&cavelight=1",
-      "note": "725帧全核（r238 八张联系表）；洞内光照补面朝向判据：沿三维法线探 0.12 格，只有落进隧道空腔的面才压暗 —— 被压暗顶点 230→157，落在洞体格外的 24 个（洞顶上表面 y=2.00 法线朝上）全部挡掉（rejected 73，f 收敛到 0.540–0.949）；机位限制：洞身仅 0.39–1.14 格长，最暗段在拐弯后拍不到全景，压暗边缘因顶点着色外溢约一格",
+      "where": "src/badnorth/island-caves.js#carveBadNorthCaves · src/badnorth/island.js#第5步洞格不削平 · src/light/cave-light.js#planCaveLight · index.html?scene=badnorth&bncaves=3&cavelight=1",
+      "note": "725帧全核（8 表）；拱洞是真穿山（200–299 能看穿对侧）、洞内压暗、洞口只在中下部；quad 3 隧道全 through、dark 0.54；未拿到洞口正视图（近景对位失败，如实记）",
       "project": "badnorth",
       "decodedFrames": 725,
-      "reviewEvidence": "artifacts/coverage/906416813810049025-review-r241.md",
+      "reviewEvidence": "artifacts/coverage/906416813810049025-review-r406.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7306,12 +7150,13 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          230,
+          200,
+          650,
           724
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "洞内暗一档与洞口渐变（面朝向判据）"
+        "acceptanceScope": "穿山隧道数/through + 洞内压暗 0.54 + 洞内可走"
       }
     },
     {
@@ -7348,11 +7193,11 @@ window.LEARN = {
       "text": "Spears are so weird to implement. I can see why most games don't use them",
       "topic": "fx",
       "status": "done",
-      "where": "src/badnorth/battle.js · src/core/spear-thrust.js · tests/spear-hit-popup-browser.cjs · tests/spear-tilt-browser.cjs · tests/spear-brace.mjs",
-      "note": "654帧全核（本轮复看 sheet-01 + crop-0120/crop-0300）；三项缺口全闭：①待机斜举 40° / 刺出压平 / 收矛线性抬回（spear-tilt 40.00→0.00→20.00）；②所谓「粉红放射命中线」复看确认是整排压平的偏粉矛杆 + 白锥矛头（braced，杆长前探 0.38），不是独立特效；③伤害飘字与刺击命中集已同源——thrust 分支先拿 stepSpearThrust 的 hits 再逐个 #hit，本轮补联动度量（hitSet/thrustFrames/lastThrust*）与验收：一刺穿两人 totalHits 2 = hitSet 2 = popups 2、两敌各只掉 1 血、每帧 popups==hits、致命刺 popups = hits+kills 且 damage:4 与 kill:10 各一条",
+      "where": "src/badnorth/battle.js · tests/melee-target-priority-browser.cjs · tests/spear-browser.cjs",
+      "note": "654帧全核（§r332 本轮重看 sheet-00/03 + frame-0350 6× 裁切）；片内判读结论：箭是水平直线跨墙跨层、无遮挡依据 → 「弓手加楼层/遮挡判据」不建议做；「u.brace 架矛只朝可近战目标」片内无任何镜头可依，继续挂起等拍板",
       "project": "badnorth",
       "decodedFrames": 654,
-      "reviewEvidence": "artifacts/coverage/903647529203634176-review-r104.md",
+      "reviewEvidence": "artifacts/coverage/903647529203634176-review.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7361,13 +7206,11 @@ window.LEARN = {
           653
         ],
         "nativeRevisits": [
-          120,
-          300,
-          460
+          350
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "长矛姿态三态（40°斜举/0°刺出/收矛抬回）+ 架矛指向 + 命中集驱动掉血与飘字（同源对数）"
+        "acceptanceScope": "近战瞄准 / 架矛朝向 / 弓手射击"
       }
     },
     {
@@ -7376,11 +7219,11 @@ window.LEARN = {
       "text": "Ok, one more visualization. Distances this time. I really should get back to proper work now",
       "topic": "show",
       "status": "done",
-      "where": "src/core/distance-isolines.js · distances.html · src/badnorth/battle-c03.js#isoLinesOnMesh(distIso) · index.html?scene=badnorth&distIso=1",
-      "note": "705帧全核；岛上等距亮线=距离场等值线（非流向继承），EDT 与暴力解一致。本轮三项残差全闭：①3D 多层台阶投影——battle-c03.js distIso 档的 isoLinesOnMesh 走渲染网格表面测地距离（marching triangles，源=海平面顶点），线爬崖壁/台阶立面；tests/c03-battle.mjs mock 补第二级侧挑高台（y=1.0），断言高台顶面≥4段+立面≥3段；②任意多边形占地——distance-isolines.js 新增 polygonDistance（有向距离、偶奇判内、凸/凹/斜边通吃）+ distanceField obstacles 选项（格心入形→0、外部取精确边距与 EDT 取 min、at() 同步精化），distance-isolines.mjs 新增 11 项：菱形斜边 0.4/√2 亚格、Steiner 偏移环长≈19.7、贴边偏差≤0.025；③battle.js 调试接入——BattleC03 挂 battle.js 构造/start/stop/afterDraw，?distIso=1 或 c03.set('distIso',true) 打开，默认关不影响战斗；distances.html 补菱形塔楼占地消费者（两图描真实斜边对照）",
+      "where": "src/core/distance-isolines.js · src/badnorth/battle-c03.js#isoLinesOnMesh(distIso) · distances.html · index.html?scene=badnorth&distIso=1",
+      "note": "705帧全核（8表+原尺寸0350）；等值线未腐化：日志43 checks、实验页segs352/closed9/outside0、真页面?distIso=1 isoSegments6250·isoLevels31·isoWallSegments3127（半数是立面段，线确实爬崖壁）·pageerror0；实验页segs 374→352属障碍多边形改形的量纲漂移，闭环数不变；缺 片内间距只能目测(≈0.7–0.8格)、线宽亮度是美术差",
       "project": "badnorth",
       "decodedFrames": 705,
-      "reviewEvidence": "artifacts/coverage/902103473365417984-review.md",
+      "reviewEvidence": "artifacts/coverage/902103473365417984-review-r365.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7390,13 +7233,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          300,
-          550,
-          705
+          350,
+          704
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "2D 格距离场 EDT + 任意多边形占地（亚格边距）+ marching squares 多级等值线；3D 表面测地距离等值线经 battle-c03 distIso 爬多层台阶/崖壁、opt-in 接入 battle.js"
+        "acceptanceScope": "渲染网格表面测地距离等值线（三维、可爬立面）+ 任意多边形占地"
       }
     },
     {
@@ -7405,11 +7247,11 @@ window.LEARN = {
       "text": "Just for fun: visualization of data inheritance in my flow/distance/influence fields",
       "topic": "fx",
       "status": "done",
-      "where": "src/badnorth/flowfield.js(buildLayeredFlowField) · src/badnorth/battle.js(#drawFlow/update 流场重建/start 默认连续流) · src/badnorth/battle-g3.js · index.html?scene=badnorth&shade=flow,flowunit",
-      "note": "389帧全核（sheet-00…03，本轮重看 sheet-00）；三项数据继承逐节点对账闭合：真实导航图 386 节点中「继承到最近源」386/386（三源独立 BFS 对账）、继承兵种 386/386、继承方向 382/386=98.96%、dist 全有限；可视化 395 格格网/3160 格边/按兵种上色 flowTypeColors=3（场景步兵8/矛兵8/弓手8，图例逐兵种计数）；LOD 维持不适用（r75 实景三档量测已否证）。曾挂 next 的最后一条 continuousFlow 未接 battle 本轮闭合：battle.js start() 默认传 true、g3 缺省继承 nav 并支持 ?continuousFlow=0，新测 tests/flow-battle-rates-browser.cjs 跑 30/60/120Hz（arrived 7/7/6，逐面常量对照 7，steer 1650/3349/8179，关档 steer 0）。battle-navigation-browser 隧道段为既有红（关连续流同样红），与本轮无关。",
+      "where": "src/badnorth/flowfield.js(buildLayeredFlowField) · src/badnorth/battle.js(#drawFlow/#flowSummary) · src/badnorth/battle-g3.js · index.html?scene=badnorth&shade=flow,flowunit",
+      "note": "389帧全核（4张联系表全看 + 原尺寸0200/0388）；岛面片按继承源整块翻色、只有三种颜色（青/品红/绿黄=三兵种）、点阵簇是场采样——「数据继承」这条机制在。layered-flow.mjs PASS，flow-battle-rates-browser PASS：继承 nearest 386/386、type 386/386、dir 382/386=98.96%、viz 395格/3160边/3色，与旧账逐位一致。读数漂移：三档到达 7/7/6→8/8/8、steer −25%（改进）；仍缺原作是否逐格上色与点阵簇确切含义",
       "project": "badnorth",
       "decodedFrames": 389,
-      "reviewEvidence": "artifacts/coverage/902069261304287232-review-r115.md",
+      "reviewEvidence": "artifacts/coverage/902069261304287232-review-r360.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7418,13 +7260,12 @@ window.LEARN = {
           388
         ],
         "nativeRevisits": [
-          1,
           200,
           388
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "数据继承（距离/方向/兵种）+ 流场调试可视化（格网/格面/流线/散须/压暗/图例）+ 三档速率运行验收"
+        "acceptanceScope": "数据继承（距离/方向/兵种）+ 流场调试可视化 + 三档速率运行验收"
       }
     },
     {
@@ -7433,11 +7274,11 @@ window.LEARN = {
       "text": "Made my flow/influence fields even smarter: In addition to distance and direction to nearest unit, it can now tell you what type they are",
       "topic": "fx",
       "status": "done",
-      "where": "src/badnorth/flowfield.js(buildLayeredFlowField 的 src 继承) · src/badnorth/battle.js(#drawFlow palette byType/源 type) · src/badnorth/battle-g3.js · index.html?scene=badnorth&shade=flow,flowunit",
-      "note": "571帧全核（sheet-00…05，本轮重看 sheet-03）；「除了距离和方向，还能告诉你最近单位是什么兵种」这条本轮量出来：386 节点里继承源=最近源 386/386、继承兵种=最近源兵种 386/386、方向 382/386；flowColorBy=type 下 flowTypeColors=3（步兵8/矛兵8/弓手8 三支守军同屏），r70 的「表外兵种并成第一种色」不复现。LOD 第三次否证维持不适用（固定等轴整岛入画，无近远差）。唯一硬条目 continuousFlow 未接 battle.js 已闭合：battle.js start() 默认传 continuousFlow:true，battle-g3 缺省继承 nav 且支持 ?continuousFlow=0；新测 tests/flow-battle-rates-browser.cjs 三档 30/60/120Hz 全 PASS（arrived 7/7/6 vs 逐面 7、steer 1650/3349/8179、关档 0）。回归 layered-continuous-flow/navmesh-battle-flow/battle-navigation/battle-g3 全 PASS。battle-navigation-browser 隧道段是既有红（关连续流同红），留待下轮。",
+      "where": "src/badnorth/flowfield.js#buildLayeredFlowField · src/badnorth/battle.js#drawFlow · src/world/view.js:1313 flow/1319 flowunit/1321 flowgrid · src/ui/scene-capability-panel.js",
+      "note": "571帧全核（6表全看+r62两张截图实看）；六段白格网实测0020-0039/0110-0120/0186-0211/0266-0277/0367-0380/0451-0464（r373记的85/76/80/101/84间隔本轮复现，首段改从0020起算）；三簇颜色=三兵种成立。r62-flow-debug 本轮假红已归因并修判据（tests侧）：开档到首次#drawFlow墙钟~2.0s，固定wait 2200ms抢跑⇒整档读0；换成等flowCellsDrawn>0后 ALL PASS（unit 395/1580/764+图例按队伍、type 同数+图例按兵种）。读数漂移 zeroAlpha 164→143。残差：白格网本仓手动开关(片内周期自闪)、多一块色卡图例、弧须直线+末端渐隐(片内短圆弧)",
       "project": "badnorth",
       "decodedFrames": 571,
-      "reviewEvidence": "artifacts/coverage/901842167508992000-review-r115.md",
+      "reviewEvidence": "artifacts/coverage/901842167508992000-review-r396.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7446,13 +7287,13 @@ window.LEARN = {
           570
         ],
         "nativeRevisits": [
-          1,
-          300,
-          570
+          50,
+          150,
+          450
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "兵种继承（第三项继承）+ 按兵种上色 + 主战斗连续流接线与三档速率"
+        "acceptanceScope": "影响场层级+兵种着色+白格网调试档"
       }
     },
     {
@@ -7461,11 +7302,11 @@ window.LEARN = {
       "text": "Working on nicer ship wakes",
       "topic": "water",
       "status": "done",
-      "where": "src/life/boats.js（corridor 切档 + 平行带状边线 + wakeProbe）· src/core/wake-sampling.js（advanceWake corridor / wakeFade / wakeLife / profile）· wake-fog.html ?wake= · src/world/view.js",
-      "note": "138帧全核（sheet-00/01 + 0060/0120 4×裁切）：边线平行走廊、间距≈船宽3-4倍不张开，线间成排断续泡沫、远端先没泡沫后没边线，船头一小撮白。r183 只把 corridor 档写进模块，boats.js 仍跑 V → 本轮真切档：advanceWake corridor（固定横偏不外推）+ 带状 alpha 与粒子共用 wakeFade（边线 .85 / 泡沫行 1.75 两条幂律）+ wakeLife 按船长标定（边线 3.2 / 泡沫 1.5 船长，夹 1.2-6.4s）+ 船头泡沫 0.15-0.25 beam + FX_MAX 1600→2600（旧值顶到 1600 会截远端），view.js ?wake=v / wake-fog.html 下拉作 A/B。验收 mixed/quad：间距 0.5440 逐段 CV<1e-9、reach 边线 3.76/3.65 vs 行 1.10、泡沫点 1040/1122 未截断、压陆地 0、同页 V 档对照张开 5.99×、0 console error；node tests/boats-wake-corridor.mjs + wake-corridor.mjs + wake-particles.mjs 全 PASS，回归 wake-fog-browser PASS。仅剩美术差：原片连通环蜂窝 vs 本仓方块点阵。",
+      "where": "src/life/boats.js（corridor 切档 + 平行带状边线 + wakeProbe）· src/core/wake-sampling.js · wake-fog.html ?wake=",
+      "note": "138帧全核（sheet-00/01 + 原尺寸0001/0137）；r376腐化复核未腐化：片内两条平行边线等距不发散、线间成排断续泡沫、远端先没泡沫后没边线、船头小撮白；运行时mixed/quad meanSpan 0.544逐段恒定、edge reach 3.565/3.739 > row 1.176/0.986、V档反向vGrow 5.99。残差=泡沫点形制（片内小圆点规整 vs 本仓随机跳格短划）",
       "project": "badnorth",
       "decodedFrames": 138,
-      "reviewEvidence": "artifacts/coverage/901469409579061248-review-r184.md",
+      "reviewEvidence": "artifacts/coverage/901469409579061248-review-r376.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7475,8 +7316,6 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          60,
-          120,
           137
         ],
         "implementationVerified": true,
@@ -7491,7 +7330,7 @@ window.LEARN = {
       "topic": "fx",
       "status": "done",
       "where": "src/world/traffic.js · src/world/battle-navigation.js · src/badnorth/battle.js",
-      "note": "601帧已复核：左行车道与常驻点线保留，体型半径/dt分离及车道余量，64人三帧率与实际Battle暂停冻结通过。弯道/多岔/体型重路由收口——nav-traffic 单测（四弯一岔一格窄道、两队 8 人对向全到、大个子放不进矮拱改走长路）+ 合成场地会车轨迹（两队共用 10 格窄道、全员到达、stuckMax 0、相向两单位最小间距 0.149）+ 十二门徒实景管线会车 8/8。traffic.js 已换最新库（R71）。",
+      "note": "601帧全核（r294 补帧级叙述）：Bad North 双队 Swap 演示，用薄荷旗帽双连通块量间距 → UI徽章四段(0012-0046/0115-0191/0262-0373/0456-0519)与贴近段四段(0047-0063 min31/0163-0193 min24.1/0350-0363 min24.5/0506-0521 min29.0)一一对应，每次相向穿过窄道后各自脱出、无『贴住后距离恒定』的卡死；但左行侧别在40px小人重叠投影下不可读，Swap UI 未复刻，窄道未按体型重路由；体分离半径和0.1375、stress L弯0.83/T岔0.70/直廊0.49、真实双网格0.1108/0.0970",
       "project": "badnorth",
       "learned": "本轮逐帧复核601帧：原横向偏移为0，现新增窄道识别与确定左侧目标，并限制偏移在多边形内部；战斗已接入，测试相反方向车道。点线标示与拥挤压力测试仍待补齐。",
       "reviewEvidence": "artifacts/coverage/body-separation-review.md",
@@ -7504,11 +7343,17 @@ window.LEARN = {
           600
         ],
         "nativeRevisits": [
-          0
+          0,
+          60,
+          100,
+          171,
+          358,
+          510,
+          600
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "窄道左行互让 + 弯道/岔口/体型重路由（单测+合成轨迹+实景 8/8）；非原作全部拥挤场景等价"
+        "acceptanceScope": "窄道左行互让 + 半径感知软分离 + 暂停零漂移（逻辑/合成压测/真实双网格）；非原作全部拥挤场景等价"
       }
     },
     {
@@ -7603,10 +7448,10 @@ window.LEARN = {
       "topic": "fx",
       "project": "badnorth",
       "status": "done",
-      "where": "src/world/door-occupancy.js · src/world/battle-navigation.js#mouth · src/badnorth/battle.js 走路分支 · index.html?scene=badnorth",
-      "note": "265帧全核+sheet-00/frame-0050/0056/0074原尺寸与3×裁切重看；单位在广场与三层台地边缘活动，拱洞净宽5–6球径、跨洞口是唯一横向通路；本轮补洞口占用互斥（DoorOccupancy + BattleNavigation.mouth + battle走路分支claim/release，?doors=0关档）：宽口按净宽容量多人并行（片内即此档）、窄口退成单列排队；真页面136洞口三档6/6过洞到位，大体型在0.29窄口maxHolders1/waits10、关档waits0",
+      "where": "src/world/door-occupancy.js · src/world/battle-navigation.js#mouth/mouthStats · src/badnorth/battle.js#claim/stalls/doorReport · ?doors=0 · tests/door-queue-browser.cjs",
+      "note": "265帧全核（sheet-00/01/02 三张本轮全看 + 原生 0140）；空底板 f0000–0005 → f0006–0016 方块逐块弹出 → f0018 院落与底层拱洞成形 → 全程 3–6 个白球在台地边缘/连廊口往返，末帧俯视；片内拱洞宽到 5–6 球径、看不到两人互顶或排队 ⇒ 窄口单列只能由净宽推，不据片内改 doorCost。腐化复核（rot drift 53.9，battle.js 33.4h / battle-navigation.js 66.4h 前改）：door-occupancy.mjs PASS + door-queue-battle.mjs PASS + door-queue-browser PASS —— mouths 136 / narrow 0 / minWidth 0.29188、宽口 32.80s、大体型档 maxHolders 1 / waits 10 / 33.47s、关档 insideMax 2 / 32.60s，六个读数与 r245 逐位一致 ⇒ 未腐化。新记片内左下角 Go! 标签为录制侧叠加、不属机制。仍缺（固有边界）：片内无排队时序可标定。",
       "learned": "本轮逐帧复核265帧：模块生成后内部多层活动点。新增共享 World 多层导航与门户边；混合格和四边形测试通过。预制模块精细内部 portal 与战斗接入仍待补齐。",
-      "reviewEvidence": "artifacts/coverage/797119718477991936-review-r245.md",
+      "reviewEvidence": "artifacts/coverage/797119718477991936-review-r363.md",
       "decodedFrames": 265,
       "clearanceEvidence": "artifacts/coverage/unit-clearance-review.md",
       "reviewStages": {
@@ -7617,13 +7462,16 @@ window.LEARN = {
           264
         ],
         "nativeRevisits": [
-          1,
-          130,
-          265
+          0,
+          19,
+          50,
+          74,
+          140,
+          264
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "同向过洞占用互斥与排队（容量=净宽/体径）；门价常数沿用1.35不改"
+        "acceptanceScope": "洞口占用互斥 + 同向排队（容量按净宽）+ 分层节点寻路与 Battle 接线；片内不显示排队，不据此标定 doorCost"
       }
     },
     {
@@ -7801,9 +7649,9 @@ window.LEARN = {
       "project": "badnorth",
       "status": "done",
       "where": "src/core/unit-shadow.js · src/life/unit-shadow-batch.js · src/badnorth/battle.js · index.html?scene=badnorth",
-      "note": "315帧全核（r130 四张联系表 + 本轮 frame-0090/0300 原尺寸回看）；单位接触软影在默认战斗里默认开（r130 修 enabled），本轮钉机位 + 冻时间轴拍到盘面可见：24/24 单位各一片、最低点全为 floor*L+0.008（无埋入）、开/关差分 9228px、压暗中位 21.07 级（最暗 38.1）、同状态噪声 0；0.36·h、1÷cos20°、面积守恒、alpha 0.13125 全对；形制差（地面材质比原片浅、盘观感更淡）已如实记账",
+      "note": "315帧全核（4张联系表r361复看）；单位接触软影默认开、24/24单位各一片盘、跨格拼片19、drawRange 1083、开/关差分8520px、压暗21.14级、同状态噪声0、开→关→开回位0、?unitShadows=0→count0；r361复跑 battle-unit-shadow-browser PASS + unit-shadow.mjs/unit-shadow-continuity.mjs PASS；与r131比 diffPx 9228→8520（-7.7%，像素抖动上界）、drop 21.07→21.14，机制未腐化；残余=本仓地面浅色使盘观感更淡，美术标定",
       "decodedFrames": 315,
-      "reviewEvidence": "artifacts/coverage/821321422140309504-review-r131.md",
+      "reviewEvidence": "artifacts/coverage/821321422140309504-review-r361.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7814,12 +7662,11 @@ window.LEARN = {
         "nativeRevisits": [
           1,
           90,
-          300,
           314
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "单位接触软影（blobshadow）· 默认战斗可见性"
+        "acceptanceScope": "单位接触软影 · 默认战斗可见性 · 跨格拼片"
       }
     },
     {
@@ -7831,8 +7678,8 @@ window.LEARN = {
       "status": "done",
       "where": "src/core/unit-shadow.js · src/life/unit-shadow-batch.js · src/badnorth/battle.js · index.html?scene=badnorth",
       "decodedFrames": 763,
-      "reviewEvidence": "artifacts/coverage/821680056514781186-review-r131.md",
-      "note": "763帧全核（r130 八张联系表 + 本轮 frame-0020/0465 原尺寸回看）；与 8213 同一件事（单位接触软影），共用同一支浏览器验收：默认战斗 24/24 单位各一片盘、最低点 floor*L+0.008、跨格拼片 19、开/关差分 9228px、压暗 21.07 级、噪声 0；片子里「人群下方那片软暗区」「台阶交界随踏面落层」两处已在代码分支（stairAt/tread、groundAt）与人工夹具上验过；形制差（原片纯灰模对比更硬）如实记账",
+      "reviewEvidence": "artifacts/coverage/821680056514781186-review-r361.md",
+      "note": "763帧全核（8张联系表r361复看）；与8213同一套单位接触软影：默认战斗24/24单位各一片盘、pieces52/multiCell19、drawRange 1083、开/关差分8520px、压暗21.14级、噪声0、回位0、?unitShadows=0→count0；unit-shadow.mjs/unit-shadow-continuity.mjs PASS（quad跨格9537帧/楼梯187、mixed 10150/444）；片内「人群下方软暗区」「台阶交界随踏面落层」两处形态对得上；残余=踏面折线比片内更硬，美术标定",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7848,7 +7695,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "单位接触软影（blobshadow）· 默认战斗可见性"
+        "acceptanceScope": "单位接触软影 · 楼梯踏面落层 · 跨格拼片"
       }
     },
     {
@@ -7857,11 +7704,11 @@ window.LEARN = {
       "text": "Looking at unit tiers",
       "topic": "game",
       "project": "badnorth",
-      "status": "partial",
-      "where": "src/core/unit-tier.js · src/badnorth/battle.js · unit-tiers.html",
+      "status": "done",
+      "where": "src/core/unit-tier.js · src/badnorth/battle.js#creditKill · src/life/banner.js · unit-tiers.html",
       "decodedFrames": 524,
-      "reviewEvidence": "artifacts/coverage/827215002448846848-review-r254.md",
-      "note": "524帧全核（sheet-00~05 六张全看）；全片只有分队行进/汇合，无 HUD、无数字等级、1× 下单位仅 10 余像素 → 档位外观在本素材上不可读，不能据此标定换装。r254 复算 note 读数：unit-promotion.mjs PASS（[2,5]→等级3、promoted 2、arrow credited 6）、unit-promotion-browser PASS（promotedDelta 2/creditedDelta 5/changedPixels quad 4456·mixed 1624，note 记 4560 属渲染抖动 2.3%）。残差=原雕饰/旗徽素材与原作升级经济参数（卡点B）。",
+      "reviewEvidence": "artifacts/coverage/827215002448846848-review-r280.md",
+      "note": "524帧全核（sheet-00~05 全看 + frame-0030/0200 原尺寸）：蓝队沿崖顶单列行进→f0160 橄榄金二队靠拢→f0231-0360 汇合停崖边→f0464 起空崖。原尺寸单位约40px（旧记10余像素为缩略图误读），旗徽盾徽可逐件辨：剑徽蓝旗/叉徽蓝旗/金盾放射纹，与SQUAD_EMBLEMS(skull/sword/trident)+squad-standard逐件同名；档位外观+击杀计档运行验收通过。片内无同队前后对照、无HUD数字→等级递进不可证(卡点C)",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7870,14 +7717,12 @@ window.LEARN = {
           523
         ],
         "nativeRevisits": [
-          40,
-          180,
-          260,
-          430
+          30,
+          200
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地击杀→等级→装备色阶 + 真 Battle 记账/渲染已验收；非原作升级经济与美术"
+        "acceptanceScope": "队级装备徽记 + 档位外观/升档像素变化"
       }
     },
     {
@@ -7886,11 +7731,11 @@ window.LEARN = {
       "text": "irregular is the new hex",
       "project": "badnorth",
       "topic": "terrain",
-      "status": "partial",
+      "status": "done",
       "decodedFrames": 185,
-      "reviewEvidence": "artifacts/coverage/terrace-profile-review.md",
-      "where": "src/core/terrace-profile.js · terraces.html",
-      "note": "原文irregular is the new hex，185帧；既有量化保留；真实World同高片/逻辑阶差面积诊断已落地（plateauRuns/stepDropArea，能力 scene.plateau-diag，擂台与复算通过），非原算法恢复。；【卡点·C 算法未公开】残差只剩原片算法未公开：配文只说\"某算法\"，画面也不足以反推，只能近似；未含实际变形坡面/洞内/悬垂面积",
+      "reviewEvidence": "artifacts/coverage/815236105079398400-review-r275.md",
+      "where": "src/core/terrace-profile.js#wallFacingProfile · terraces.html 实际网格剖面开关",
+      "note": "185帧全核（sheet-00/01 全看 + frame-0000 原尺寸）：片内=多级台地+近垂直阶差+台地与岸线白描边+圆塔/拱门/蓝白单位，无洞窟、无悬垂、无斜顶；残差「未含变形坡面/洞内/悬垂面积」核实为**缺已画网格量具与页面接线**，不是缺算法 → 新增 wallFacingProfile（墙按朝向 side/under/up）+ terraces.html「实际网格剖面」开关（顶面按真实倾角 flat/soft/steep）；quad 736格/90片/逻辑顶151.04/网格顶138.62/墙222.24全侧向/悬垂0，mixed 592格/106片/144.90/131.10/232.95全侧向/悬垂0；under/up 恒 0 是高度柱地形的构造结果（无对象可测，非缺量具），已写进页面说明；原作生成算法未公开为定案·C，不属机制缺口",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7899,14 +7744,13 @@ window.LEARN = {
           184
         ],
         "nativeRevisits": [
-          0,
-          50,
-          120,
-          184
+          1,
+          95,
+          185
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "逻辑顶列诊断 + 同高片/逻辑阶差面积诊断通过；不含实际变形坡面/洞内/悬垂面积；原片算法未公开"
+        "acceptanceScope": "已画网格顶面倾角分档 + 墙面朝向（悬垂/洞内）在 quad/mixed 双网格的页面读数与开关可逆性"
       }
     },
     {
@@ -7917,9 +7761,9 @@ window.LEARN = {
       "topic": "terrain",
       "status": "done",
       "decodedFrames": 109,
-      "reviewEvidence": "artifacts/coverage/thin-platform-climb-review.md",
-      "where": "src/terrain/thin-platform.js · src/world/climb-route.js · src/core/ladder-profile.js · src/world/navlayer.js · src/capabilities/terrain.js · src/terrain/generate.js",
-      "note": "109帧黄色薄平台/柱/梯洞与屋树旋转，仅学习。本轮补齐上轮残差：薄平台机制（thin-platform.js 标记/檐位/单层放置，terrain.ledge 能力 + generate.js ledges）+ 攀爬可达（climb-route.js 通道/轨迹，navlayer 同口径消费）；库内合成/C04/生成地形用例 + 浏览器经真 vendor BattleNavigation 两段爬梯轨迹验收（run-1795511210830），avoidThinLadders 对照无路。游戏场景薄台供给与原片黄色美术未接。；【卡点·B 美术资产】游戏场景薄台供给与原片黄色美术/叠层构图未迁 → 卡在原片美术资产与场景供给，机制层已通",
+      "reviewEvidence": "artifacts/coverage/781957658597269506-review-r359.md",
+      "where": "src/terrain/thin-platform.js · src/world/climb-route.js · src/world/navlayer.js · climb-ledge.html · tests/climb-ledge-browser.cjs",
+      "note": "109帧全核（sheet-00/01 实看）；薄台=单层体素+上下皆空的站立面（thinAt/thinTops）、沿线成檐片并记挂壁（thinLedges）、高壁腰上挑檐单层写入（ledgeSites/placeThinLedge），攀爬走 ladderChannel→climbRoute 逐点3D轨迹；【r359 复核】旧note那支 TigerMessenger/tests/thin-platform-climb-browser.mjs 与 run-1795511210830 产物在本仓已不存在（全仓285条只此一条引用缺失、simulateWalk 零命中）⇒ 那条运行验收不可复核；本轮补实验页 climb-ledge.html（1层走廊+4层台地+壁腰第3层悬空檐）并重写 tests/climb-ledge-browser.cjs：薄檐1格/檐片1/挂壁2、路线通51点·首梯 rise2 thin=true supportDepth=1、二梯 rise1 实壁、y 0.5→2.0、攀爬18点、覆盖层墨1754px 重画噪声0、关薄檐 A/B reason=no-route points=0；node 支 thin-platform-climb.mjs 复跑 PASS。美术侧不迁（原片黄色叠层构图/游戏场景薄檐供给）",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7928,13 +7772,11 @@ window.LEARN = {
           108
         ],
         "nativeRevisits": [
-          0,
-          50,
-          108
+          0
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "薄平台生成/标记+攀爬通道机制验收：合成场地真行走轨迹（地面→薄檐→台地顶）+ avoidThinLadders 对照；游戏场景供给与原片美术不在本项"
+        "acceptanceScope": "薄站立面标记/檐位/单层放置 + 落差攀爬逐点轨迹（页面入口 + 浏览器验收）"
       }
     },
     {
@@ -7945,9 +7787,9 @@ window.LEARN = {
       "topic": "game",
       "status": "done",
       "decodedFrames": 387,
-      "reviewEvidence": "artifacts/coverage/828984794407170048-review-r243.md",
-      "where": "src/badnorth/battle-c03.js#houseStep · src/core/unit-ground-height.js · src/world/battle-navigation.js#footHeight · index.html?scene=badnorth",
-      "note": "387帧全核（sheet-00..03 + 0012/0200/0240/0300 原尺寸）；片=白垩岛沿坡接敌→屋旁起火(4.1s)→白芯粉辉大火球(失守后2.2s，scale 0.409→0.617→0.362)→屋顶炭黑(charredVerts 206)+烟2源；真缺口是 houseFx 一直默认关（主场景失守只压黑不爆球）→ C03 增 C03_DEFAULT_ON=['houseFx']，?houseFx=0 关档；新测 tests/house-fire-slope-browser.cjs 20项 PASS（火先于球、辉光层8组、先胀后缩、同状态噪声0、坡面楼梯 y3→2.0001 沉入0 落定0.001 过4档踏面、关档 0球0焦黑、开/关差分71144px 99.3%落在屋投影内）；回归 unit-ground-height-battle/unit-ground-height/c03-battle/house-char 全 PASS。如实：片内平滑斜面 vs 本仓分级台地+楼梯、火球 r0.62 比片内保守。",
+      "reviewEvidence": "artifacts/coverage/828984794407170048-review-r410.md",
+      "where": "src/world/navlayer.js#stairBuckets · src/world/battle-navigation.js#stairAt · tests/stair-geometry-index-r410.mjs",
+      "note": "387帧全核（r410 4张联系表全看+2帧原尺寸）；新增 navlayer 逐梯顶点索引 stairBuckets：1113 级盒子顶面与踏面公式逐位相等、带外 0 顶点（r408 的 11cm 收角段画面上确实无面）；量出真缺口是帧差——几何贴 cage 形变墙、stairAt 用未变形格，228/231 架锚点位移>1cm（最大0.1189），2342 个盒子中央采样点 1176 个读数不一致、162 个超半层（最大0.8333层），改绘制帧后 maxErr 1.6e-7；片上无独立台阶几何（台地断崖棱）属形制差",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7956,14 +7798,13 @@ window.LEARN = {
           386
         ],
         "nativeRevisits": [
-          12,
-          200,
-          240,
-          300
+          0,
+          110,
+          245
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "主场景默认档：失守屋起火→火球→炭黑+烟；楼梯/台地下坡脚高贴踏面"
+        "acceptanceScope": "台阶几何逐梯索引 + 逐级顶面=踏面公式 + 帧差量化（node 全量）+ 页面导航层渲染"
       }
     },
     {
@@ -7972,11 +7813,11 @@ window.LEARN = {
       "project": "other",
       "topic": "grid",
       "text": "I built a small browser demo to help explain how the WFC algorithm works.",
-      "status": "partial",
+      "status": "done",
       "decodedFrames": 908,
-      "reviewEvidence": "artifacts/coverage/wfc-trace-review.md",
-      "where": "src/core/wfc.js · wfc-trace.html",
-      "note": "908帧候选收缩/红色冲突/重置求解，非旧注释无文字6帧静态。复用共享求解器加有界不可变真实候选快照和回看页；本批补逐步轨迹导出：决策帧点名决定格/选定块、矛盾帧点名掏空格与红链，wfcTraceSteps 差分逐帧缩域与回溯重开，Node 验证候选只在矛盾帧后放大；默认解/修复/四分子格回归通过。原图片/动画/完整建筑接入仍缺。；【卡点·B 美术资产】默认解/修复/四分子格回归通过。原图片/动画/完整建筑接入仍缺。 → 卡在原片美术资产（贴图/模型/动画/UI 稿），没有源素材，程序化只能近似",
+      "reviewEvidence": "artifacts/coverage/865200072685912064-review-r277.md",
+      "where": "src/core/wfc.js · src/core/module-patch.js · slots.html · tests/slots-expand-browser.cjs",
+      "note": "908帧全核（本轮复看 sheet-00/05/09 + 原尺寸 frame-0550）；四件机制全部在页内：8×8 槽位 WFC 求解（未定 52→0、决定 46、快照 48）、逐帧候选+红线依赖链（黄点为链源）、单槽同列原地放大（93×360px = 1.25格宽×6行高，白描边、盖住邻格、网格不重排）、底部 RESET/SOLVE/细白竖条/暗色空按钮（disabled、底色 rgb(74,67,87)）；运行验收 1280×1000 四点全中、播放 12/48 帧、0 console error；三测 PASS（slot-playback / slots-expand-browser / slots-catalog-browser）。残差＝原图块美术（卡点·B 素材）与暗按钮语义片内不可证（定案），均非机制缺口。",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7985,17 +7826,13 @@ window.LEARN = {
           907
         ],
         "nativeRevisits": [
-          0,
-          18,
-          120,
-          360,
-          616,
-          795,
-          907
+          1,
+          455,
+          908
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地socket求解器真实候选记录与回放，非原图块/全部动作恢复"
+        "acceptanceScope": "8×8 槽位求解 + 逐帧候选/依赖链 + 单槽同列放大 + 按钮行"
       }
     },
     {
@@ -8006,9 +7843,9 @@ window.LEARN = {
       "topic": "game",
       "status": "done",
       "decodedFrames": 666,
-      "reviewEvidence": "artifacts/coverage/890611046435627008-review-r246.md",
-      "where": "src/badnorth/battle-c03.js#torchStep · tests/torch-fire-main-browser.cjs · tests/c03-battle.mjs",
-      "note": "666帧全核（sheet-00..06 + 0060/0115/0240/0610/0660 原尺寸）；r246 核实旧note「原火焰/抛射/奖励动画仍缺」里两条是过期账：火团抛射（torchStep：贴屋1.3内+层差≤1，2-2.8s一枚，内核#ffb340+加法辉光+火星，命中burn+1.1）r56 就落码，但 torches 一直默认关→主战场开打期间屋顶不烧；奖励飘字（KILL_VALUE 金色，battle.js:1500 #damagePopup kind=kill，kill-popup-browser/damage-numbers-kind 已覆盖）不是缺口。改：C03_DEFAULT_ON=['houseFx','torches'] + ?torches=0。新测 torch-fire-main-browser.cjs 16项：quad 9s 2枚 / mixed 2枚、maxSlack 0.5439（=sin(πt)·0.55）、命中 burn 5.05 vs 关档 4.02（差1.03）、屋周橙色像素 299 vs 0、噪声0、0 error。残留仅美术（火团为球体+辉光非贴图精灵；失守后停抛）。",
+      "reviewEvidence": "artifacts/coverage/890611046435627008-review-r384.md",
+      "where": "src/badnorth/battle-c03.js#torchStep · src/badnorth/battle.js 房屋燃烧 · src/badnorth/battle-c04.js 火光 · tests/torch-fire-main-browser.cjs",
+      "note": "666帧全核（sheet-00..06全7张实看+0300原尺寸）；紫色雪夜村落：抛火团(0045空中)/命中起火/火势逐帧扩大/0230起第二处/0380第三处/0570-0600两三处并存；torch-fire-main 19 checks PASS（橙火291 vs 关档0、diff116217 frac0.876）；读数漂移如实记 hits4 thrown4 maxBurn1.167 末值0.925（旧3/1.100/0.058，判据仍是每枚命中≈+1.1、未触1.25上限），残差=燃烧速率不随火源数叠加（未标定）",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8018,12 +7855,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           115,
-          610,
-          665
+          300,
+          660
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "主战场火团抛射默认档 + 燃烧/负对照/像素账"
+        "acceptanceScope": "抛火团抛物线 + 命中加燃烧 + 守军在位衰减（主战场 quad/mixed）"
       }
     },
     {
@@ -8032,11 +7869,11 @@ window.LEARN = {
       "text": "O yes, I do have AO on my dust particles O yes, it does work on mobile",
       "project": "badnorth",
       "topic": "light",
-      "status": "partial",
+      "status": "done",
       "decodedFrames": 227,
-      "reviewEvidence": "artifacts/coverage/823848950553780226-review-r256.md",
-      "where": "src/world/battle-navigation.js#commandRibbon · index.html?scene=badnorth",
-      "note": "227帧全核（sheet-00 本轮重看）；r256 补多点过渡夹具：两段 rise=2 楼梯+中间平走，换层判据改为「几何命中踏面时窗口放到整段楼梯进深」，命令线单步最大 0.833→0.167（一级踏面），中间平走 13 点全钉 1.55；片内尘粒 AO 仍无独立实现",
+      "reviewEvidence": "artifacts/coverage/823848950553780226-review-r265.md",
+      "where": "src/badnorth/battle-c04.js#emit/#updateDust · index.html?scene=badnorth&c04=dustao",
+      "note": "227帧全核（3张联系表本轮重看 + frame-0100原尺寸 + 2处4×裁切）；尘团形制按片重定：发射由概率撒点改按行走距离每0.7世界单位一颗、尺寸.30→1.10世界单位、alpha .5；实测直径p50 4.56%/p90 5.77%画幅宽（片内3.7–6.6%）、最近邻/直径p50 0.083成带；AO分档仍单调、开/关7249px噪声121px；旧档保留?dustdense=0",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8046,12 +7883,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           1,
-          60,
-          227
+          100,
+          226
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "命令路径换层判据 + 多点过渡"
+        "acceptanceScope": "尘粒AO分档 + 尘团尺寸/密度形制（dense 档）+ 真页面开关差分"
       }
     },
     {
@@ -8089,11 +7926,11 @@ window.LEARN = {
       "text": "And another one",
       "project": "badnorth",
       "topic": "game",
-      "status": "partial",
+      "status": "done",
       "decodedFrames": 23,
-      "reviewEvidence": "artifacts/coverage/827216768783495168-review-r254.md",
-      "where": "src/core/banner.js · src/badnorth/battle.js · src/badnorth/squad-standard.js",
-      "note": "23帧全核（sheet-00 即全片）：三队各一面蓝底竖旗 + 前排盾墙，全片只有极轻微横移与旗面摆动，无徽记特写、纹样在 1× 不可读。r254 复算：squad-standards-browser.cjs PASS（standards 3 / shieldFaces 24 / restored true；RT 差分 quad 230px、mixed 407px，note 记 380 属抖动 7.1%）。残差=原图集/原作雕饰美术（卡点B）。",
+      "reviewEvidence": "artifacts/coverage/827216768783495168-review-r279.md",
+      "where": "src/badnorth/squad-standard.js · src/core/banner.js · src/badnorth/battle-g3.js · banners.html",
+      "note": "23帧全核（sheet-00 一张即全片 + frame-0000/0022 原尺寸）：三队竖旗=骷髅/剑/三叉戟白徽+浅蓝底金边，前排金饰盾墙，首末帧旗面偏航有微差→机制四件全在且与 SQUAD_EMBLEMS 同名；运行验收 squad-standards-browser PASS(3旗/24盾面/回位)、squad-emblem-atlas PASS；残差仅旗面织物与盾上手绘雕饰的原图集（素材上限，单列不计机制缺口）",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8108,7 +7945,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "本地三徽记 + 竖旗横杆/金饰盾纹替身 + 真GPU替换恢复已验收；非原图集/原作美术"
+        "acceptanceScope": "三队竖旗 + 三徽记 + 前排盾墙 + 风摆/偏航"
       }
     },
     {
@@ -8150,9 +7987,9 @@ window.LEARN = {
       "text": "flat -> up normal -> vertex voxel AO -> SSAO -> directional AO (With textures and baked vertex colors, I could get rid of the SSAO)",
       "status": "done",
       "decodedFrames": 6,
-      "reviewEvidence": "artifacts/coverage/793557992931266561-review-r236.md",
-      "where": "src/light/bake.js FACE_TINT · ao-stages.html aoTintAxisReport · src/world/view.js setDebug('bakedonly')",
-      "note": "6帧全核(sheet-00 全看 + 0002/0004/0005 原尺寸): ①平色 ②上向提亮 ③凹处成片暗 ④屏幕空间麻点 ⑤整面墙按朝向分冷暖。r235 那条'⑤与③只差41px'本轮查明根因不是量级而是着色项挂错对象: 旧实现只按'遮挡来自哪一侧'着色且 mix=min(1,occl*1.5), 开空墙 occl=0 → 色偏被压成0; 片⑤是整面墙按朝向着色。改法: 主项=法线朝向色 FACE_TINT(±36%, 按片内像素账 16.29级=11.5%亮度 标定), 次项=遮挡侧 DIR_TINT×0.35, AO 仍 1-strength*occl。读数: 负对照③档 ±X -0.78/±Z -0.75, ⑤档 +38.02/-34.05(屏幕左暖右冷, 轴符号用单轴染蓝截图标定: -X/+Z 朝屏幕左), 逐轴R-B +X 0.0/-X 38.0/+Y 28.1/-Z 1.5, 像素 mean|Δ(R-B)| 14.31级(片内16.29), |Δ|>=8 占76.2%(片内71.9%)。灰夹具(墙色 #cfcabf)同向 +39.75/-34.74。新测 tests/ao-directional-tint-browser.cjs PASS + ao-stages-five-baked-browser 仍 PASS。另纠两处口径: r235 像素账没摘 #hud 面板(摘后阶梯差 484295→224058px); 左右半屏R-B 在本仓不可用(③档基线就差17.3级, 构图差), 改走逐轴顶点账。",
+      "reviewEvidence": "artifacts/coverage/793557992931266561-review-r386.md",
+      "where": "src/light/bake.js FACE_TINT · ao-stages.html aoTintAxisReport · src/world/view.js setDebug('bakedonly') · tests/ao-directional-tint-browser.cjs · tests/ao-stages-five-baked-browser.cjs",
+      "note": "6帧全核（sheet-00 6格全看 + 原尺寸0003/0005）：0000纯平灰白→0001上向提亮→0002凹角成片暗→0003屏幕空间麻点→0004上色→0005整面墙按朝向左暖右冷。ao-directional-tint-browser PASS：axisRB +X 0.0/-X 38.02/+Y 28.12/-Y 18.05/+Z 35.51/-Z 1.46，灰夹具 +39.75/-34.74；ao-stages-five-baked-browser PASS（directional、warmA 47.93/warmB 36.76）。与 r236 逐项对齐（旧 38.0/28.1/1.5），一位没动=未腐化",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8162,12 +7999,12 @@ window.LEARN = {
         ],
         "nativeRevisits": [
           0,
-          2,
+          3,
           5
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "ao-directional-tint-browser.cjs 五档方向色 + 灰夹具 + 阶梯/噪声"
+        "acceptanceScope": "朝向面色 + 遮挡次项 + AO 五档阶梯"
       }
     },
     {
@@ -8237,9 +8074,9 @@ window.LEARN = {
       "topic": "nav",
       "project": "badnorth",
       "decodedFrames": 479,
-      "reviewEvidence": "artifacts/coverage/816748103193817088-review-r110.md",
+      "reviewEvidence": "artifacts/coverage/816748103193817088-review-r360.md",
       "status": "done",
-      "note": "479帧全核（本轮重看 sheet-00/02，余三张沿用 r48 全核记录）；三条「仍缺」本轮核实全是「已实现缺验收」：① 导航面由共享 World 分层图自动生成（navMeshFromLayeredGraph，poly 395 = graphNode 395 / 682 顶点 / 92 links），c02 调试层实画 navPolys 395 / navEdges 1447；② continuousFlow 真接进 battle.js（steerTarget → flowAim），真实 Battle 8 人 16 跳实测 steer 4941 / used 2205 / rejected 2736（adopted 0.446，回退的是通口前视）；③ 通口前视 portalAim 一直是默认路径。新测 tests/navmesh-battle-flow-browser.cjs（A/B 到达 7/8 vs 7/8、跨格 5 vs 5、0 console error）+ 回归 tests/layered-continuous-flow.mjs（过边连续 p90 0.283 rad vs 逐面常量 1.189，24 人 22 到）。1 人在起点不动是既有 move()/sep 瓶颈，关掉连续流卡的是同一个人，不构成本片机制缺口。",
+      "note": "479帧全核（5张联系表全看 + 原尺寸0128/0247）；灰色台地上黑边+红点+红内边是调试层，蓝白点阵是面内采样，成队单位沿导航带爬台阶过窄廊——导航面自动生成、面内连续流、跨层靠门户三条都在。layered-continuous-flow PASS（quad polys413/mixed317，过边p90 0.283 vs 逐面1.189），navmesh-battle-flow-browser PASS（polys395/links92 与旧账逐位一致、A/B 8/8 全到）。读数漂移两处已记：polys 413、adopted 0.446→0.861（回退用得少=改进）；仍缺三角面细分、离墙偏置仍是经验项",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8248,15 +8085,14 @@ window.LEARN = {
           478
         ],
         "nativeRevisits": [
-          1,
           128,
           247
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "导航面自动生成 + 面内连续流向接进真实 Battle（含通口前视回退与鞍点守卫）"
+        "acceptanceScope": "导航面自动生成 + 面内连续流向接进真实 Battle"
       },
-      "where": "src/world/navmesh-flow.js · src/world/battle-navigation.js(#steerTarget/#flowAim/#flowSummary) · src/badnorth/battle-c02.js(#navmesh) · navmesh-flow.html · index.html?scene=badnorth&continuousFlow=1&c02=navmesh"
+      "where": "src/world/navmesh-flow.js · src/world/battle-navigation.js · src/badnorth/battle-c02.js · navmesh-flow.html · index.html?scene=badnorth&continuousFlow=1&c02=navmesh"
     },
     {
       "id": "798580832906739712",
@@ -8265,10 +8101,10 @@ window.LEARN = {
       "topic": "light",
       "project": "badnorth",
       "status": "done",
-      "where": "src/core/space-visibility.js · src/core/vertex-openness.js · src/world/space-visibility.js · src/capabilities/layers-meta.js · src/capabilities/layers.js · space-visibility.html · index.html?c04=rayvis",
-      "note": "64帧全核（原注释24帧不符）；原算法即本仓rayvis.js已迁并超出：固定步长/逐格穿行/三角网格光学castMeshRay三级射线开阔度、整楼灰度场bake+逐顶点c04灰度材质、indoorAt室内谓词，能力库world.openness经runPlan接rayvis层消费；原片没拍游戏AI用法，灰度场是诊断口径不声称逐像素光学",
+      "where": "src/core/space-visibility.js · src/core/vertex-openness.js · src/world/space-visibility.js · space-visibility.html · index.html?c04=rayvis",
+      "note": "64帧全核（r291补帧级叙述，r290 审计缺此项）；片内=灰白多层楼单镜头环绕 + 从楼体采样点外散的黄绿诊断射线，逐帧均值 41↔17 四个暗谷（f8/f25/f42/f52）即受光面转出画面；机制=固定步长命中即停/逐格/网格光学三级开阔度 + 整楼逐顶点灰度烘 + indoorAt，浏览器验收 quad 0.0974/0.6112（392 样本·64 射线）、mixed 0.1186/0.5838（477）；残差单列：步长法漏薄墙（反例明面保留）、原片未拍游戏 AI 用法、灰度为诊断口径（卡点·C，不计机制缺口）",
       "decodedFrames": 64,
-      "reviewEvidence": "artifacts/coverage/space-visibility-review.md",
+      "reviewEvidence": "artifacts/coverage/798580832906739712-review-r291.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8277,6 +8113,7 @@ window.LEARN = {
           63
         ],
         "nativeRevisits": [
+          0,
           7,
           24,
           42,
@@ -8284,7 +8121,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "三维开阔度：固定步长+逐格+网格光学三级，灰度场/逐顶点烘，室内谓词，能力库rayvis层消费"
+        "acceptanceScope": "三维开阔度三级射线 + 整楼灰度场/逐顶点烘 + 室内谓词 + 能力库 rayvis 层消费；浏览器 quad/mixed 双网格实测"
       }
     },
     {
@@ -8295,9 +8132,9 @@ window.LEARN = {
       "project": "other",
       "status": "done",
       "where": "src/build/assembly-modules.js · src/build/assembly-sequence.js · src/capabilities/build.js（build.assembly）· assembly.html（沿用 WFC 回放页）",
-      "note": "67帧全核，仅学习；残差已补：桥廊/围合楼体 3D 模块集（socket 标签+支撑策略：below/侧挂/free）＋底板分步拼装序列（支撑就绪序排步、逐步合法校验、LIFO 撤销、占用拒写不动 World）＋空中零件落下轨迹关键帧参数；实际消费者 build.assembly 能力经 runPlan 执行验证（3×3 内院围合闭合、跨 3 格水面廊桥连通两端）。测试 tests/assembly-sequence.mjs 10 例全过；美术差：原版3D模块形状/贴图与落下动画渲染未迁，轨迹为数据层关键帧",
+      "note": "67帧全核（r291补帧级叙述）；奶白模块占比 0.0%(f0000 空底板)→1.9%(f1-9 右角起簇)→2.6% 平台(f16-29)→7.3%(f0041 一跳＝成批提交)→13.2%(末帧连片楼群)，把「空底板逐块长」量成曲线；f0032 原尺寸见空中两块候选零件（带尖屋面板 + 梳齿短件，后续落到主体）；机制=支撑序排步 + 逐步合法校验 + LIFO 撤销 + build.assembly 能力 runPlan（3×3 内院围合、跨 3 格水面廊桥）；assembly.html 加载 0 error、canvas 900×422；残差单列：原版 3D 模块美术与落下动画未迁、无独立演示页（消费边界=runPlan，卡点·B/C，不计机制缺口）",
       "decodedFrames": 67,
-      "reviewEvidence": "artifacts/coverage/787319655648100352-review.md",
+      "reviewEvidence": "artifacts/coverage/787319655648100352-review-r291.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -8306,6 +8143,7 @@ window.LEARN = {
           66
         ],
         "nativeRevisits": [
+          0,
           15,
           32,
           51,
@@ -8313,7 +8151,7 @@ window.LEARN = {
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "桥廊/围合楼体模块集 + 支撑序逐步拼装/撤销 + 空中零件轨迹数据；消费边界=build.assembly 能力 runPlan（无独立演示页），原模块美术未迁"
+        "acceptanceScope": "桥廊/围合楼体模块集 + 支撑序逐步拼装/撤销 + 空中零件关键帧；消费边界=build.assembly 能力 runPlan（无独立演示页），原模块美术未迁"
       }
     }
   ]

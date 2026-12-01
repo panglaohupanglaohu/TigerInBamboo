@@ -4,6 +4,7 @@
  * 对应原作 Placemaker.Maker：每一笔拖动是一条 Action，撤销 / 重做走同一个快照路径。
  */
 
+import { makeSoftGround } from '../badnorth/soft-ground.js';
 import * as THREE from 'three';
 import { buildQuadGrid, buildMixedGrid } from '../core/grid.js';
 import { decorateCells, buildCellIndex } from '../core/spatial.js';
@@ -505,6 +506,8 @@ function scheduleHash() {
 /* ---- 北境（Bad North）：主题 + 玩法层 ------------------------------------- */
 const battle = new Battle(view);
 view.battle = battle;
+// 北境缓坡（softTops）：单位 / 尸体 / 脚印画在连续坡面上，而不是整数层台阶上（逻辑层不变）
+view.visualOffset = makeSoftGround(world, view.levelHeight, (x, z) => view.index?.cellAt?.(x, z));
 view.onFrame = (dt) => battle.update(dt);
 let bnOn = false;
 function syncBadNorth() {
@@ -592,6 +595,13 @@ mountEnvironmentPanel(view, { getScene: () => scene });
 // 会按自己的勾选状态重放一遍 setDebug，提前打开会被它们改回 false（本轮实测：debugState.grid 变回 false，
 // 格线几何在、画面上一根都没有）。
 if (params.get('gridwin')) { view.setDebug('gridregular', true); view.setDebug('grid', true); }
+// 1279107097108635649（第 303 轮）：桩片 f0146–0168 是**整岛**视角看三族分色（基座/铺地自成一族），
+// 原来只能去环境面板点复选框，浏览器验收没法直达也读不到读数 —— 补 URL 入口与本页读数
+// （`view.worldMesh.build.moduleParts` / `.partColors`）。`?parts=0` 退回「只给墙身分色」。
+if (params.get('modules') && params.get('modules') !== '0') {
+  view.setDebug('modules', true);
+  if (params.get('parts') === '0') view.setDebug('moduleparts', false);
+}
 // 第 56 批 C03 · 807256278154301441 便宜的群体寻路（紫色螃蟹点沿屋顶/台阶成群走）：默认关，?crabs=1 打开
 // 第 56 批 C03 · 793545297376972801 多格 WFC 解写进共享 World（外观交给共享建筑管线）：默认关，?multitile=<种子> 打开
 if (params.get('multitile')) import('../build/multitile-world.js').then((m) => { window.rea.multitile = m.buildMultitileTower(world, index, { seed: Number(params.get('multitile')) || 3, size: [5, Number(params.get('mth')) || 8, 5] }); view.changed(); });
@@ -617,11 +627,25 @@ if (params.get('gameui') || params.get('topoline')) import('../ui/game-ui-c06.js
 if (params.get('flying')) import('./flying-town-c06.js').then((m) => { window.rea.flying = m.attachFlyingTown(view, world, grid, { lift: Number(params.get('lift')) || 3, loop: Number(params.get('loop')) || 0 }); });
 // r56 C10：1849732997945110651 全局水面泡沫遮罩（?c10=foammask）+ 1664565063552847873 绕岛染料流（?c10=fluid）——world/view-c10.js，默认关
 if (params.get('c10')) import('./view-c10.js').then((m) => { window.rea.c10 = m.installC10(view, params.get('c10')); });
+// 1768627849529893109（r285）：`?sphere=R` 把 WorldMesh + 海面/岸带整体贴到半径 R 的球上（默认关）。
+// `?sea=0` 只贴地形不贴水面/岸带（对照用），`?radialup=0` 退回「vUp = 世界 +Y」的平面口径（对照用）。
+// r286：`?props=0` 让附属层（植被/装饰/灯塔）不贴球、逐帧层也不隐藏（对照用）。
+if (params.get('sphere')) {
+  view.setSphereWrap({ on: true, R: Number(params.get('sphere')) || 12, mode: params.get('sphereMode') || 'sphere',
+    sea: params.get('sea') !== '0', radialUp: params.get('radialup') !== '0', props: params.get('props') !== '0' });
+}
 // 1991099314714902634（545 帧·岸浪）：岸线白带**是分段的**（有浪的岸段亮、段间留缝、缝隙随时间扫过并胀缩），
 // 本仓原裙带沿全岸常亮 100% → 第 180 轮起默认分段，`?skirt=plain` 回旧档；强度/漂移可用 uniform 调
 if (params.get('skirt') === 'plain') view.skirtMaterial.uniforms.uSkirtBreak.value = 0;
 // 1260586697538113537 编辑特效层（撤销/重做/回放的弹出·水花·灰尘·音效错拍）：默认开，?editfx=0 整层关
 if (params.get('editfx') === '0') view.setDebug('editfx', false);
+// 926903893866541057（第 261 轮）：片内风场是**均匀场**、雪迹同向等距且穿建筑不遮挡。
+// `?snow=1` 开雪；`?winduniform=1` 走原作档（均匀场 + 雪穿建筑 + 雪层不做遮挡剔除）。
+if (params.get('snow')) view.setDebug('snow', true);
+// 926890207298899969（r417）：`?clay=1` = 只有地形的白模档（整片米白几何 + 阴影，无单位/植被/旗绳蝶）。
+// 片内 f0020–0029 / f0104–0116 / f0277–0287 三次硬切进这一档；关档沿用 lightonly 的旧口径。
+if (params.get('clay')) view.setDebug('clay', params.get('clay') !== '0');
+if (params.get('winduniform')) view.setDebug('winduniform', params.get('winduniform') !== '0');
 // 1727324352264474664 快速转镜拖抹：拖尾长度档。默认钉子 32px（既有像素账不变）；
 // `?whiplen=auto` 改按本帧外圈位移自适应（片内快速转镜的拖影长到画面宽 1/3，慢转几乎为零），`?whiplen=<px>` 钉死。
 if (params.get('whiplen') !== null) {
@@ -634,3 +658,14 @@ if (params.get('whiplen') !== null) {
 document.getElementById('hud').addEventListener('click', e => {
   if (replaying && !e.target.closest('#replay, [data-command="replay"]')) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
+
+// 1215642481162887168（第 263 轮）：片内小镇是**从空水面逐块长出来**的（330 帧 / 9.94fps / 33s，
+// 0000–0002 纯水面，0003 起墙身整块出现，0035 起钢腿码头往外接，0300 才稳定）——本仓原来一次算完，
+// 缺的就是这条生长时序。`?grow=1` 起播（数值=每步毫秒，默认 120 ≈ 片内 1–3 帧一块），`?grow=0` 关；
+// 回放顺序 = generateTown 的真实写入顺序（src/world/town-growth.js），window.rea.growth 出进度读数。
+if (params.get('grow') && params.get('grow') !== '0' && scene === 'town') {
+  import('./town-growth.js').then((m) => {
+    const step = Number(params.get('grow'));
+    window.rea.growth = m.startGrowth({ world, grid, view, seed, schemeIndex: 0, interval: step > 1 ? step : 120 });
+  });
+}

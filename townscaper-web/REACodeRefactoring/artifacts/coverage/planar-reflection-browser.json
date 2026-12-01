@@ -2,56 +2,106 @@
   "reports": [
     {
       "kind": "mixed",
-      "layerPx": 5902,
+      "layerPx": 8751,
       "leakAbove": 0,
       "horizon": -226.1,
       "noise": 0,
       "restored": 0,
-      "mirCells": 2387,
-      "explained": 4123,
-      "tested": 1469,
-      "waterHit": 1451,
-      "notWater": 18,
+      "mirCells": 2127,
+      "explained": 6635,
+      "tested": 2204,
+      "waterHit": 2181,
+      "notWater": 23,
       "badPx": [
         [
-          117,
-          223
-        ],
-        [
-          99,
-          231
-        ],
-        [
-          87,
-          237
-        ],
-        [
-          535,
+          537,
           279
         ],
         [
-          533,
-          281
+          303,
+          285
         ],
         [
-          521,
-          291
+          415,
+          293
+        ],
+        [
+          589,
+          313
+        ],
+        [
+          577,
+          317
+        ],
+        [
+          577,
+          319
         ]
       ],
-      "freeHit": 1451,
-      "freeTested": 1469,
-      "occLeak": 18,
-      "occTested": 1469,
+      "freeHit": 2181,
+      "freeTested": 2204,
+      "occLeak": 23,
+      "occTested": 2204,
+      "silhouette": {
+        "area": 97564,
+        "outline": 2183,
+        "bandLeak": 23,
+        "nearLeak": 0,
+        "deepLeak": 0,
+        "deepPx": [],
+        "bandShare": 1
+      },
+      "classes": {
+        "islandPx": 1558,
+        "islandExp": 1557,
+        "skyPx": 623,
+        "islandRate": 0.9994,
+        "globalRate": 0.7582
+      },
       "rtt": {
         "w": 640,
         "h": 410,
-        "cover": 34.7,
-        "ms": 0.7
+        "cover": 35.4,
+        "ms": 0.8
       },
       "skirt": {
-        "radNarrow": 1.2212,
-        "radWide": 1.954,
-        "ratio": 1.6
+        "radNarrow": 0.9574,
+        "radWide": 1.4548,
+        "ratio": 1.52,
+        "sweep": [
+          {
+            "w": 1,
+            "measured": 0.9574,
+            "haloTarget": 1.0462,
+            "mean": 0.9062,
+            "max": 1.0462,
+            "cv": 0.214
+          },
+          {
+            "w": 1.2,
+            "measured": 1.1342,
+            "haloTarget": 1.2555,
+            "mean": 1.0727,
+            "max": 1.2555,
+            "cv": 0.248
+          },
+          {
+            "w": 1.6,
+            "measured": 1.4548,
+            "haloTarget": 1.674,
+            "mean": 1.3729,
+            "max": 1.674,
+            "cv": 0.309
+          },
+          {
+            "w": 2,
+            "measured": 1.7991,
+            "haloTarget": 2.0925,
+            "mean": 1.6967,
+            "max": 2.0925,
+            "cv": 0.328
+          }
+        ]
       },
       "versionUnchanged": true,
       "strength": 0.72,
@@ -59,21 +109,17 @@
     },
     {
       "kind": "quad",
-      "layerPx": 11281,
+      "layerPx": 4323,
       "leakAbove": 0,
       "horizon": -226.1,
       "noise": 0,
       "restored": 0,
-      "mirCells": 2820,
-      "explained": 10392,
-      "tested": 2826,
-      "waterHit": 2785,
-      "notWater": 41,
+      "mirCells": 2500,
+      "explained": 2134,
+      "tested": 1096,
+      "waterHit": 1073,
+      "notWater": 23,
       "badPx": [
-        [
-          537,
-          237
-        ],
         [
           537,
           239
@@ -83,32 +129,86 @@
           241
         ],
         [
-          547,
-          261
+          533,
+          283
         ],
         [
-          547,
-          265
+          533,
+          285
         ],
         [
-          547,
-          267
+          525,
+          293
+        ],
+        [
+          521,
+          295
         ]
       ],
-      "freeHit": 2785,
-      "freeTested": 2826,
-      "occLeak": 41,
-      "occTested": 2826,
+      "freeHit": 1073,
+      "freeTested": 1096,
+      "occLeak": 23,
+      "occTested": 1096,
+      "silhouette": {
+        "area": 96771,
+        "outline": 1888,
+        "bandLeak": 23,
+        "nearLeak": 0,
+        "deepLeak": 0,
+        "deepPx": [],
+        "bandShare": 1
+      },
+      "classes": {
+        "islandPx": 449,
+        "islandExp": 447,
+        "skyPx": 624,
+        "islandRate": 0.9955,
+        "globalRate": 0.4936
+      },
       "rtt": {
         "w": 640,
         "h": 410,
-        "cover": 29.8,
-        "ms": 0.6
+        "cover": 36.8,
+        "ms": 0.7
       },
       "skirt": {
-        "radNarrow": 1.2595,
-        "radWide": 2.0152,
-        "ratio": 1.6
+        "radNarrow": 0.9625,
+        "radWide": 1.4387,
+        "ratio": 1.495,
+        "sweep": [
+          {
+            "w": 1,
+            "measured": 0.9625,
+            "haloTarget": 1.0462,
+            "mean": 0.9105,
+            "max": 1.0462,
+            "cv": 0.214
+          },
+          {
+            "w": 1.2,
+            "measured": 1.1167,
+            "haloTarget": 1.2555,
+            "mean": 1.0543,
+            "max": 1.2555,
+            "cv": 0.268
+          },
+          {
+            "w": 1.6,
+            "measured": 1.4387,
+            "haloTarget": 1.674,
+            "mean": 1.3556,
+            "max": 1.674,
+            "cv": 0.323
+          },
+          {
+            "w": 2,
+            "measured": 1.7016,
+            "haloTarget": 2.0925,
+            "mean": 1.5977,
+            "max": 2.0925,
+            "cv": 0.383
+          }
+        ]
       },
       "versionUnchanged": true,
       "strength": 0.72,

@@ -2,28 +2,30 @@
   "reports": [
     {
       "grid": "mixed",
-      "count": 303,
-      "error": 4.443059973708341e-16,
-      "fractionalCalls": 14776,
-      "geometryError": 0,
-      "vertices": 38562,
+      "count": 404,
+      "linearResidual": 0.01622510049200901,
+      "fractionalCalls": 2613,
+      "geometryError": 0.10075640678405762,
+      "vertexCountEqual": true,
+      "vertices": 29271,
       "scrub": {
         "error": 0,
         "level": 3.71,
-        "geometry": "96f76b1e-8092-43ff-8113-4d154c8e6c57"
+        "geometry": "dbe4f1a9-2350-4295-aea9-14797ed3e4b5"
       }
     },
     {
       "grid": "quad",
       "count": 404,
-      "error": 3.8882579728510553e-16,
-      "fractionalCalls": 18820,
-      "geometryError": 0,
-      "vertices": 49848,
+      "linearResidual": 0.01697889176444888,
+      "fractionalCalls": 3508,
+      "geometryError": 0.1009984016418457,
+      "vertexCountEqual": true,
+      "vertices": 42291,
       "scrub": {
         "error": 0,
         "level": 3.71,
-        "geometry": "e689bf2a-3fe1-4a8d-a0b5-5b45b31c1758"
+        "geometry": "06ee82b6-1314-4de4-9481-f12aeca5025c"
       }
     }
   ],

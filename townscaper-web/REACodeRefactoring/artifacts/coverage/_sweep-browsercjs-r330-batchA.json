@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    null,
+    null
+  ],
+  "total": 12,
+  "bad": 1,
+  "results": [
+    {
+      "f": "sphere-world-browser.cjs",
+      "code": 0,
+      "ms": 2625,
+      "tail": "PASS sphere-world browser {\"cells\":634,\"meshTris\":1268,\"seamGap\":0,\"welded\":\"2532/2536\",\"editPx\":30381,\"saveLen\":68,\"rtPx\":0}"
+    },
+    {
+      "f": "sphere-wrap-browser.cjs",
+      "code": 1,
+      "ms": 300009,
+      "tail": "PASS 球面贴球接入主渲染管线： {\"vertices\":43812,\"maxRadialError\":4.80012108283745e-7,\"maxNormalError\":4.358805316684311e-8,\"sharedVertices\":28567,\"seamMismatch\":0,\"radius\":8,\"triangles\":14604,\"mode\":\"sphere\",\"upRadialAbove\":6195,\"upWorldAbove\":3961,\"upFlipAbove\":2635,\"upFlipBelow\":401,\"upMeanRadial\":0.213655237"
+    },
+    {
+      "f": "squad-banners-browser.cjs",
+      "code": 0,
+      "ms": 45861,
+      "tail": "    drawCalls: 49 |   } | ]"
+    },
+    {
+      "f": "steel-reveal-page-browser.cjs",
+      "code": 0,
+      "ms": 3544,
+      "tail": " }, |  \"changedAfterWithdraw\": 0 | }"
+    },
+    {
+      "f": "stroke-reveal-browser.cjs",
+      "code": 0,
+      "ms": 5347,
+      "tail": "PASS stroke-reveal page: 42 笔 / 3.2s，墨迹 0 → 367 → 3047 → 10187 → 15379 → 16451"
+    },
+    {
+      "f": "stun-browser.cjs",
+      "code": 0,
+      "ms": 48037,
+      "tail": "    goreIndependent: true |   } | ]"
+    },
+    {
+      "f": "surface-bounce-live-browser.cjs",
+      "code": 0,
+      "ms": 45357,
+      "tail": "DIAG {\"tex\":\"70x78\",\"ms\":115,\"maxGathered\":0.56,\"gain\":0.4813,\"sun\":{\"dir\":[-0.329292779969071,0.7683498199278325,0.5488212999484517],\"color\":[1,0.8796223968851662,0.7156935005005721],\"intensity\":2.7},\"noise\":{\"n\":630000,\"dR\":0,\"dG\":0,\"dB\":0,\"lumUp\":0,\"lumDown\":0},\"all\":{\"n\":630000,\"dR\":1.154,\"dG\":1"
+    },
+    {
+      "f": "surface-decoration-browser.cjs",
+      "code": 0,
+      "ms": 46433,
+      "tail": "    restored: true |   } | ]"
+    },
+    {
+      "f": "surface-shadow-browser.cjs",
+      "code": 0,
+      "ms": 48593,
+      "tail": "    version: 781 |   } | ]"
+    },
+    {
+      "f": "terrace-edges-browser.cjs",
+      "code": 0,
+      "ms": 46631,
+      "tail": "    worldUnchanged: true |   } | ]"
+    },
+    {
+      "f": "terrace-profile-browser.cjs",
+      "code": 0,
+      "ms": 45421,
+      "tail": "    drawCalls: 51 |   } | ]"
+    },
+    {
+      "f": "tri-subtiles-browser.cjs",
+      "code": 0,
+      "ms": 2492,
+      "tail": "    mismatched: 0 |   } | ]"
+    }
+  ]
+}

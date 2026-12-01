@@ -1,0 +1,68 @@
+{
+  "out": {
+    "dolmen": {
+      "kind": "dolmen",
+      "grid": "quad",
+      "soft": true,
+      "parts": {
+        "legs": [
+          13,
+          11,
+          16
+        ],
+        "cap": 83,
+        "front": 23,
+        "slope": 106
+      },
+      "houses": 2,
+      "voidCells": 49,
+      "rock": {
+        "voxels": 1687,
+        "undersides": 49,
+        "cavityColumns": 49,
+        "unsupported": 0
+      },
+      "capArea": {
+        "cells": 49,
+        "ratio": 1.073,
+        "minRatio": 0.595
+      },
+      "guardedSlices": 9,
+      "moss": {
+        "moss": 0,
+        "offFlat": 0
+      }
+    },
+    "ridge": {
+      "kind": "ridge",
+      "grid": "quad",
+      "soft": true,
+      "parts": {
+        "ridge": 69,
+        "tall": 20,
+        "bridge": 46,
+        "side": 15,
+        "west": 11
+      },
+      "houses": 3,
+      "voidCells": 21,
+      "rock": {
+        "voxels": 1521,
+        "undersides": 21,
+        "cavityColumns": 21,
+        "unsupported": 0
+      },
+      "capArea": {
+        "cells": 21,
+        "ratio": 1.045,
+        "minRatio": 0.79
+      },
+      "guardedSlices": 9,
+      "moss": {
+        "moss": 0,
+        "offFlat": 0
+      }
+    }
+  },
+  "errors": []
+}

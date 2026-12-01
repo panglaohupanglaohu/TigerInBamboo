@@ -104,6 +104,7 @@ export class WorldMesh {
     this.posts = [];
     this.bake = true;
     this.debugModules = false;   // 模块签名调试色（build/buildings.js）
+    this.debugParts = true;      // 模块签名配色是否含屋顶/基座两族（?parts=0 退回「只给墙身分色」）
     this.smooth = true;   // 层级平滑 + 笼形变形（terrain/shape.js）
     this.shape = null;
     this.shapeOptions = {};
@@ -177,7 +178,7 @@ export class WorldMesh {
     const r = new ChunkRouter((c) => this.chunkKey(c));
     const terrain = buildTerrain(r, world, { L, shape });
     const tTerrain = performance.now();
-    const build = buildBuildings(r, world, { L, debugModules: this.debugModules });
+    const build = buildBuildings(r, world, { L, debugModules: this.debugModules, debugParts: this.debugParts });
     this.build = build;   // r56 C05·C：门窗记录等给 render/opening-punch-layer.js（只读）
     const tBuild = performance.now();
 
@@ -257,7 +258,7 @@ export class WorldMesh {
     g.computeBoundingSphere();
     this.geometry = g;
     this.posts = build.posts;
-    this.garden = { yards: build.yardCells, paths: build.pathCells, openings: build.yardOpenings };
+    this.garden = { yards: build.yardCells, paths: build.pathCells, openings: build.yardOpenings, quaySealed: build.quaySealed };
     this.chimneys = build.chimneys;   // 给植被层（后院灌木、小花）
     this.buildStats = { decoPlacements:build.decoPlacements,decoDrawn:build.decoDrawn,decoDropped:build.decoDropped,archBudgets:build.archBudgets, modules: build.modules, doors: build.doors, decorationGroups: build.decorationGroups, decoSolved:build.decoSolved,decoFailures:build.decoFailures,archCount:build.archCount, archSegments:build.archSegments };   // 用到几种拼图块、开了几扇门
 
@@ -280,6 +281,7 @@ export class WorldMesh {
       changedCells: full ? 'all' : changed.length,
       terrainCells: terrain.cells,
       yards: build.yards,
+      quaySealed: build.quaySealed,   // r319：?c07=quayyards 真的生效时 >0
       posts: build.posts.length,
       shapeMs: shape.ms,
       terrainMs: +(tTerrain - t0).toFixed(1),

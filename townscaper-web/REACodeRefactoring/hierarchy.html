@@ -7,6 +7,9 @@ let api,T,pair,slice,baseline,line,epoch=0,table=null;
 // 分类用单独一份 shapeTerrain（带 materials），不写进 view.worldMesh.shapeOptions → 主网格渲染零改动。
 const CLS_COLORS={hard:0x111111,tile:0xff2d2d,material:0x2f6bff};
 let clsGroup=null,clsShape=null,matPairs=[],clsSlice=1,clsCounts={hard:0,tile:0,material:0,total:0},clsBySlice=[];
+// 近景锚点：**画出来的蓝段**的中点（不是「第一个 rank=material 的顶点」—— 顶点可能被硬边/崖线优先吞掉，
+// 于是第一个 material 顶点与真正画出的蓝段可以相距十几世界单位，近景就永远框不到蓝色，见 r357）。
+let matAnchor=null;
 
 const avg=a=>{const v=a.filter(x=>x!==null&&Number.isFinite(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
 
@@ -127,6 +130,13 @@ function buildClasses(keepSlice){
   }
   clsCounts={hard:buf.hard.length/6,tile:buf.tile.length/6,material:buf.material.length/6,total:0};
   clsCounts.total=clsCounts.hard+clsCounts.tile+clsCounts.material;
+  // 近景锚点取**最长的那条蓝段**中点（并列取第一条）：保证推过去的相机里一定有蓝色可数。
+  matAnchor=null;
+  for(let i=0;i<buf.material.length;i+=6){
+    const mid=[(buf.material[i]+buf.material[i+3])/2,(buf.material[i]+buf.material[i+5])/2];
+    const len=Math.hypot(buf.material[i+3]-buf.material[i],buf.material[i+5]-buf.material[i+2]);
+    if(!matAnchor||len>matAnchor.len)matAnchor={mid,len};
+  }
   for(const k of['hard','tile','material']){
     if(!buf[k].length)continue;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(buf[k],3));
@@ -146,13 +156,19 @@ function focus(){
   v.target.set((a.x+b.x)/2,slice*.5,(a.z+b.z)/2);v.distance=8;v.pitch=.65;v.updateCamera();v.render(0);
 }
 
-/** 材质边界近景：把相机推到蓝色那一段（第一个 material 顶点的位置）。 */
+/** 材质边界近景：把相机推到**画出来的那条蓝段**的中点（r357：以前按「第一个 material 顶点」取点，
+ *  顶点被硬边/崖线优先吞掉时蓝段会在十几世界单位外，近景里 0 蓝像素）。没有蓝段时退回旧口径。 */
 function focusMat(){
   if(!api||!clsShape)return;
+  const v=api.view;
+  if(matAnchor){
+    v.target.set(matAnchor.mid[0],clsSlice*.5,matAnchor.mid[1]);v.distance=5;v.pitch=.8;v.updateCamera();v.render(0);
+    return;
+  }
   let best=null;
-  for(let s=1;s<clsShape.slices&&!best;s++)for(const v of api.grid.verts)if(clsShape.rank(v.id,s)==='material'){best={v,s};break;}
+  for(let s=1;s<clsShape.slices&&!best;s++)for(const vv of api.grid.verts)if(clsShape.rank(vv.id,s)==='material'){best={v:vv,s};break;}
   if(!best)return;
-  const q=clsShape.at(best.v,best.s),v=api.view;
+  const q=clsShape.at(best.v,best.s);
   v.target.set(q[0],best.s*.5,q[1]);v.distance=6;v.pitch=.8;v.updateCamera();v.render(0);
 }
 
@@ -184,6 +200,7 @@ function load(){
         segments:()=>clsGroup?clsGroup.children.map(l=>({name:l.name,color:l.material.color.getHex(),lines:l.geometry.getAttribute('position').count/2})):[],
         legend:()=>[...document.querySelectorAll('#clsOut,header p')].map(e=>e.textContent).join('\n'),
         shape:()=>clsShape,
+        matAnchor:()=>matAnchor?{mid:[...matAnchor.mid],len:matAnchor.len}:null,
         visible:()=>!!clsGroup?.visible,
         setVisible:v=>{if(clsGroup)clsGroup.visible=!!v;$('#clsOn').checked=!!v;api.view.render(0);return !!clsGroup?.visible;},
         setSlice:s=>{clsSlice=s;buildClasses(true);return {...clsCounts};},

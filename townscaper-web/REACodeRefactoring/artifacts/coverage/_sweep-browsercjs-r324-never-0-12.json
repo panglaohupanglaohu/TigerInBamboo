@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    0,
+    12
+  ],
+  "total": 12,
+  "bad": 0,
+  "results": [
+    {
+      "f": "assembly-candidates-browser.cjs",
+      "code": 0,
+      "ms": 18627,
+      "tail": "  \"lastEmpty\": 0 |  } | }"
+    },
+    {
+      "f": "assembly-candidates-layered-browser.cjs",
+      "code": 0,
+      "ms": 44432,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "assembly-depth-occlusion-browser.cjs",
+      "code": 0,
+      "ms": 47266,
+      "tail": "PASS E 候选铺面可见面积 ON<OFF（白格） — 近白像素 on=2816 off=6735 | PASS F 无运行时错误 — clean | ALL PASS"
+    },
+    {
+      "f": "bary-prep-browser.cjs",
+      "code": 0,
+      "ms": 1615,
+      "tail": "  { mode: 'cluster', seam: 0.33600829106386, comparisons: 378 }, |   { mode: 'blend', seam: 3.972054645195637e-15, comparisons: 378 } | ]"
+    },
+    {
+      "f": "blotch-tone-gpu-browser.cjs",
+      "code": 0,
+      "ms": 14425,
+      "tail": " | 10/10 checks PASS | PASS blotch 量具（最小 ShaderMaterial 直编 BLOTCH_GLSL，不掺主材质）"
+    },
+    {
+      "f": "bncaves-island-browser.cjs",
+      "code": 0,
+      "ms": 45609,
+      "tail": "PASS bncaves 浏览器验收 {\"tunnels\":3,\"through\":3,\"floors\":[2,2,2],\"stacked\":7,\"caves\":[{\"n\":2,\"through\":true,\"f\":2},{\"n\":2,\"through\":true,\"f\":2},{\"n\":3,\"through\":true,\"f\":2}],\"battle\":{\"sawBoat\":2,\"landedVik\":1,\"finite\":true,\"units\":42,\"wave\":2},\"pixelDiff\":711237}"
+    },
+    {
+      "f": "boat-anchor-browser.cjs",
+      "code": 0,
+      "ms": 28531,
+      "tail": "    singularRejected: true |   } | ]"
+    },
+    {
+      "f": "body-separation-browser.cjs",
+      "code": 0,
+      "ms": 29725,
+      "tail": "    bodyRadii: [ 0.0825, 0.055 ] |   } | ]"
+    },
+    {
+      "f": "camera-wall-browser.cjs",
+      "code": 0,
+      "ms": 66725,
+      "tail": "    historyReset: true |   } | ]"
+    },
+    {
+      "f": "cliff-blood-browser.cjs",
+      "code": 0,
+      "ms": 16161,
+      "tail": "  } | } | PASS cliff blood: 墙面竖斑 44（流挂 42）/ 地面圆斑 60 / 共 104 处"
+    },
+    {
+      "f": "cloud-depth-browser.cjs",
+      "code": 0,
+      "ms": 90621,
+      "tail": "    worldUnchanged: true |   } | ]"
+    },
+    {
+      "f": "clouds-browser.cjs",
+      "code": 0,
+      "ms": 93163,
+      "tail": "    worldUnchanged: true |   } | ]"
+    }
+  ]
+}

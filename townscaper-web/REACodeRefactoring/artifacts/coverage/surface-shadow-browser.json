@@ -11,13 +11,25 @@
         0,
         288
       ],
-      "changed": 3949,
+      "changed": 2859,
       "stats": {
         "res": 96,
-        "eligible": 608,
-        "hits": 380,
+        "eligible": 1418,
+        "hits": 1277,
         "version": 674,
-        "ms": 2
+        "ms": 5.200000286102295,
+        "receivers": "top",
+        "deformed": false,
+        "holeFloors": 0,
+        "holeShadowed": 0,
+        "coveragePct": 13.856336805555555,
+        "meanOcclusion": 0.1255787037037038,
+        "underRoof": 0,
+        "atEdge": 1274,
+        "elsewhere": 3,
+        "shadowed": 1277,
+        "roofShare": 0,
+        "edgeShare": 0.9976507439310884
       },
       "version": 672
     },
@@ -32,13 +44,25 @@
         0,
         288
       ],
-      "changed": 2900,
+      "changed": 2440,
       "stats": {
         "res": 96,
-        "eligible": 564,
-        "hits": 377,
+        "eligible": 1270,
+        "hits": 1144,
         "version": 783,
-        "ms": 2.299999952316284
+        "ms": 5,
+        "receivers": "top",
+        "deformed": false,
+        "holeFloors": 0,
+        "holeShadowed": 0,
+        "coveragePct": 12.413194444444445,
+        "meanOcclusion": 0.11512586805555561,
+        "underRoof": 0,
+        "atEdge": 1143,
+        "elsewhere": 1,
+        "shadowed": 1144,
+        "roofShare": 0,
+        "edgeShare": 0.9991258741258742
       },
       "version": 781
     }

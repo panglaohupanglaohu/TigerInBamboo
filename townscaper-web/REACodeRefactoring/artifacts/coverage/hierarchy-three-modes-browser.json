@@ -18,53 +18,53 @@
       "mode": "none",
       "slices": 11,
       "verts": 1519,
-      "kinkTop": 71.80051057852936,
-      "drift": 2.594886449905783e-8,
-      "regularity": 8.635759285370387,
+      "kinkTop": 73.136253565305,
+      "drift": 1.4660816377001094e-8,
+      "regularity": 8.522292081834475,
       "moved": 0,
       "maxMove": 0,
       "pinnedBad": 0,
-      "ms": 3.9
+      "ms": 5.3
     },
     "dumb": {
       "mode": "dumb",
       "slices": 11,
       "verts": 1519,
-      "kinkTop": 71.63052562557527,
-      "drift": 0.12844183531826603,
-      "regularity": 9.890017597427091,
-      "moved": 4680,
-      "maxMove": 0.21,
+      "kinkTop": 77.92605140197468,
+      "drift": 0.1384698274107333,
+      "regularity": 11.29402726317131,
+      "moved": 4716,
+      "maxMove": 0.24,
       "pinnedBad": 0,
-      "ms": 13.4
+      "ms": 14
     },
     "hierarchical": {
       "mode": "hierarchical",
       "slices": 11,
       "verts": 1519,
-      "kinkTop": 61.02503443128776,
-      "drift": 0.12241522095842143,
-      "regularity": 10.418235478180097,
-      "moved": 4682,
+      "kinkTop": 65.65424905029676,
+      "drift": 0.09900319808578754,
+      "regularity": 11.652473064046822,
+      "moved": 4717,
       "maxMove": 0.12,
       "pinnedBad": 0,
-      "ms": 7.9
+      "ms": 11.1
     },
     "diff": {
       "dumbVsNone": {
-        "n": 4680,
-        "big": 1820,
-        "max": 0.21
+        "n": 4716,
+        "big": 1967,
+        "max": 0.24
       },
       "hierVsNone": {
-        "n": 4682,
-        "big": 2287,
+        "n": 4717,
+        "big": 2482,
         "max": 0.12
       },
       "hierVsDumb": {
-        "n": 4681,
-        "big": 2166,
-        "max": 0.2919
+        "n": 4717,
+        "big": 2298,
+        "max": 0.3111
       },
       "samples": 16709
     },
@@ -112,25 +112,25 @@
   },
   "ab": {
     "noneVsDumb": {
-      "differing": 87015,
+      "differing": 91714,
       "total": 991200,
-      "pct": 8.78,
-      "maxd": 634,
-      "mean": 7.24
+      "pct": 9.25,
+      "maxd": 659,
+      "mean": 7.52
     },
     "noneVsHier": {
-      "differing": 85945,
+      "differing": 90875,
       "total": 991200,
-      "pct": 8.67,
-      "maxd": 680,
-      "mean": 7.73
+      "pct": 9.17,
+      "maxd": 660,
+      "mean": 7.74
     },
     "dumbVsHier": {
-      "differing": 85340,
+      "differing": 93546,
       "total": 991200,
-      "pct": 8.61,
-      "maxd": 667,
-      "mean": 7.19
+      "pct": 9.44,
+      "maxd": 651,
+      "mean": 7.54
     }
   }
 }

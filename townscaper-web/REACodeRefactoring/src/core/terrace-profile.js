@@ -21,15 +21,41 @@ export function terraceProfile(world,{levelHeight=1}={}){
  * bins the final top-surface triangles and wall quads recorded by terrain/terrainmesh.js (World.terrainSurface)
  * by their real slope. flat < flatDeg ≤ soft < cliffDeg ≤ steep top; walls are reported separately with their
  * area. With world.softTops the one-level soft steps become sloped top area and their wall area disappears.
+ * r411：墙面面积优先吃记录里的 `a`（terrainmesh 从**真发出去的 quad** 量的面积），没有才退回 `q`（碰撞弦）。
+ * 陡崖支路每层发 4 个沿 edgeAt 弯的 quad 而 `q` 只是角列弦 —— 旧写法量的是弦，与注释里的「drawn mesh」不符。
+ * 实测差（quad/mixed × seed 7/11，1170/766/999/603 面）：整世界 −0.15%…−0.23%，逐面 p50 −0.07%、p90 +0.16%、max +0.90%。
  */
 export function meshSlopeProfile(surface,{flatDeg=3,cliffDeg=40}={}){
  if(!surface?.tops||!surface?.walls)throw new RangeError('meshSlopeProfile needs World.terrainSurface');
  const area3=(A,B,C)=>{const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);return{a:l/2,ny:l?Math.abs(n[1])/l:1};};
  const top={flat:0,soft:0,steep:0};let maxDeg=0;const hist=new Array(9).fill(0);
  for(const t of surface.tops){const{a,ny}=area3(...t.t);if(a<1e-12)continue;const deg=Math.acos(Math.min(1,ny))*180/Math.PI;maxDeg=Math.max(maxDeg,deg);hist[Math.min(8,Math.floor(deg/10))]+=a;top[deg<flatDeg?'flat':deg<cliffDeg?'soft':'steep']+=a;}
- let wallArea=0;for(const w of surface.walls){const[A,B,C,D]=w.q;wallArea+=area3(A,B,C).a+area3(A,C,D).a;}
+ let wallArea=0,wallAreaChord=0;
+ for(const w of surface.walls){const[A,B,C,D]=w.q;const chord=area3(A,B,C).a+area3(A,C,D).a;wallAreaChord+=chord;wallArea+=typeof w.a==='number'?w.a:chord;}
  const total=top.flat+top.soft+top.steep;
- return{top,topArea:total,softShare:total?top.soft/total:0,wallArea,maxTopDeg:maxDeg,histogram10deg:hist};
+ return{top,topArea:total,softShare:total?top.soft/total:0,wallArea,wallAreaChord,maxTopDeg:maxDeg,histogram10deg:hist};
+}
+
+/** 补学 #6 续（815236105079398400 的「悬垂/洞内面积」）：把 terrainSurface 的墙四边形按**朝向**分三类，
+ * 才知道这套地形里到底有没有「朝天/朝下的面」（悬垂底面 = 洞顶，朝上面 = 洞底或挑檐顶面）。
+ *   · side  |ny| < 0.5  —— 近垂直立面（台地崖壁、台阶墙），即 terraceProfile 的「阶差面积代理」实物；
+ *   · under ny ≤ -0.5    —— 朝下的面 = 悬垂底面 / 洞顶；
+ *   · up    ny ≥ +0.5    —— 朝上的面 = 挑檐顶面 / 洞底。
+ * 高度柱地形按构造只有侧墙，under/up 应为 0；非 0 就说明确有悬垂，必须单列。面积 = 两个三角形之和。
+ * r411：面积吃 `a`、朝向吃 `ny`（同上，都来自真画出去的面）；老记录（只有 q）自动退回弦口径，读数不变。
+ */
+export function wallFacingProfile(surface){
+ if(!surface?.walls)throw new RangeError('wallFacingProfile needs World.terrainSurface');
+ const a3=(A,B,C)=>{const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],
+   n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);return{a:l/2,ny:l?n[1]/l:0};};
+ const stat=(w)=>{const[A,B,C,D]=w.q,t1=a3(A,B,C),t2=a3(A,C,D);
+  return{a:typeof w.a==='number'?w.a:t1.a+t2.a,ny:typeof w.ny==='number'?w.ny:(t1.ny+t2.ny)/2};};
+ const out={side:0,under:0,up:0};let total=0;
+ for(const w of surface.walls){const{a,ny}=stat(w);
+  total+=a;out[ny<=-0.5?'under':ny>=0.5?'up':'side']+=a;}
+ return{...Object.fromEntries(Object.entries(out).map(([k,v])=>[k,+v.toFixed(3)])),total:+total.toFixed(3),
+  underShare:total?+(out.under/total).toFixed(5):0,upShare:total?+(out.up/total).toFixed(5):0,
+  overhangFaces:surface.walls.filter(w=>stat(w).ny<=-0.5).length};
 }
 
 /** height 选项：'top' = 柱顶（岩石 + 建筑都算，World.top）；'ground' = 只看岩石地表（World.ground）；

@@ -21,21 +21,22 @@
     ],
     "steps": 0
   },
-  "mode3Effect": 91505,
-  "baselineHash": "30cb3f69b51cae1d15e70f83788bc84bda840957b88240d0b759f5d016acce02",
+  "mode3Effect": 87154,
+  "baselineHash": "6b47aa5b1f8cf759aea12e3dd8bcc2f9e811d2d0bf604a0c6b39368350ff49a5",
   "defaultState": {
     "mods": {
       "surfaceShadow": 0.55,
-      "shrubtex": 1,
-      "cloudShadow": true
+      "shrubtex": 0,
+      "cloudShadow": true,
+      "shrubband": true
     },
-    "roofChanged": 22670,
+    "roofChanged": 12440,
     "roofOutsideMask": 0
   },
   "maskPx": {
-    "ground": 35076,
-    "roof": 22670,
-    "cliff": 33759
+    "ground": 53408,
+    "roof": 12440,
+    "cliff": 21306
   },
   "maskOverlap": {
     "groundRoof": 0,
@@ -44,34 +45,34 @@
   },
   "isol": {
     "roof": {
-      "changed": 22670,
-      "maskPx": 22670,
+      "changed": 12440,
+      "maskPx": 12440,
       "outsideMask": 0,
       "leakedIntoOtherFeatureMasks": 0
     },
     "cliff": {
-      "changed": 33759,
-      "maskPx": 33759,
+      "changed": 21306,
+      "maskPx": 21306,
       "outsideMask": 0,
       "leakedIntoOtherFeatureMasks": 0
     },
     "ground": {
-      "changed": 35076,
-      "maskPx": 35076,
+      "changed": 53408,
+      "maskPx": 53408,
       "outsideMask": 0,
       "leakedIntoOtherFeatureMasks": 0
     }
   },
   "steps": {
-    "unionMaskPx": 91505,
-    "uniq0": 2614,
+    "unionMaskPx": 87154,
+    "uniq0": 4491,
     "uniq4": 35,
     "uniq4per": {
       "ground": 12,
       "roof": 13,
       "cliff": 10
     },
-    "uniq12": 221
+    "uniq12": 216
   },
   "determinism": {
     "reRender": 0,
@@ -79,5 +80,6 @@
   },
   "worldIntact": true,
   "crossPageDiffPx": 0,
-  "crossPageDiffCount": 0
+  "crossPageDiffCount": 0,
+  "crossPageDiffBox": null
 }

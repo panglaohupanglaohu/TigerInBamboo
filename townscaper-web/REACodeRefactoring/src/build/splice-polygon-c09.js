@@ -140,15 +140,20 @@ export function spliceFootprint(mesh, polyIn, { maxGrow = 6 } = {}) {
   let set = new Set(); tris.forEach((_, t) => { if (triOverlapsPoly(T(t), poly)) set.add(t); });
   if (!set.size) throw new RangeError('footprint off mesh');
   const byVert = new Map(); tris.forEach((t, ti) => { for (const k of t) { if (!byVert.has(k)) byVert.set(k, []); byVert.get(k).push(ti); } });
-  let loop = null, grown = 0;
+  let loop = null, grown = 0, why = '';
   const ok = () => {
-    loop = singleLoop(boundaryOf(tris, set)); if (!loop) return false;
+    const edges = boundaryOf(tris, set);
+    const outDeg = new Map(); for (const [u] of edges) outDeg.set(u, (outDeg.get(u) || 0) + 1);
+    let pinch = 0; for (const [, n] of outDeg) if (n > 1) pinch++;
+    loop = singleLoop(edges);
+    if (!loop) { why = `boundary ${edges.length} edges / ${[...outDeg.values()].filter((n) => n === 1).length} distinct starts / pinch ${pinch}`; return false; }
     const R = loop.map((k) => verts[k]);
-    for (let i = 0; i < loop.length; i++) for (let j = 0; j < poly.length; j++) if (segTouch(R[i], R[(i + 1) % R.length], poly[j], poly[(j + 1) % poly.length])) return false;   // poly 要严格在 R 内
-    return poly.every((p) => pointInPoly(p, R));
+    for (let i = 0; i < loop.length; i++) for (let j = 0; j < poly.length; j++) if (segTouch(R[i], R[(i + 1) % R.length], poly[j], poly[(j + 1) % poly.length])) { why = `loop ${loop.length} touches poly at edge ${i}/${j}`; return false; }   // poly 要严格在 R 内
+    if (!poly.every((p) => pointInPoly(p, R))) { why = `poly point outside loop ${loop.length}`; return false; }
+    return true;
   };
   while (!ok()) {
-    if (grown++ >= maxGrow) throw new RangeError('footprint not enclosed by mesh (off plateau / mesh hole)');
+    if (grown++ >= maxGrow) throw new RangeError(`footprint not enclosed by mesh (off plateau / mesh hole) · tris ${set.size} · ${why}`);
     const add = new Set(set); for (const t of set) for (const k of tris[t]) for (const u of byVert.get(k)) add.add(u); set = add;
   }
   const outer = loop, base = verts.length;
@@ -203,8 +208,8 @@ export function prepareFootprintSplices(world, { L, at }) {
   return { skip, items, errors, cells: new Set([...skip].map((k) => Math.floor(k / 64))) };
 }
 
-/** terrainmesh 挂钩 ③：写 R 内的新三角（本层顶面色）和房子（墙 + 直骨架四坡顶，黄屋顶）。 */
-export function emitFootprintSplices(w, spl, { cells, colorOf, wallColor, roofColor, L, UP }) {
+/** terrainmesh 挂钩 ③：写 R 内的新三角（本层顶面色）和房子（墙 + 直骨架四坡顶，黄屋顶 + 白烟囱）。 */
+export function emitFootprintSplices(w, spl, { cells, colorOf, wallColor, roofColor, chimneyColor = wallColor, capColor = wallColor, L, UP }) {
   const out = [];
   for (const it of spl.items) {
     w.at?.(cells[it.home]);
@@ -215,10 +220,27 @@ export function emitFootprintSplices(w, spl, { cells, colorOf, wallColor, roofCo
       const a = P[i], b = P[(i + 1) % P.length], nx = b[1] - a[1], nz = -(b[0] - a[0]), l = Math.hypot(nx, nz) || 1;   // CCW 外法线
       w.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [nx / l, 0, nz / l], wallColor, 0.97);
     }
-    let roofTris = 0;
-    try { const r = skeletonRoof([P.map((p) => ({ x: p[0], z: p[1] }))], { base: y1, slope: it.roof, overhang: 0.06 }); for (const q of r.tris) { w.tri(q[0], q[1], q[2], UP, roofColor, 1); roofTris++; } }
-    catch { /* 骨架失败：平顶 */ }
-    out.push({ home: it.home, fresh: res.fresh.length, removed: res.removed.length, roofTris });
+    let roofTris = 0, ridge = null;
+    try {
+      const r = skeletonRoof([P.map((p) => ({ x: p[0], z: p[1] }))], { base: y1, slope: it.roof, overhang: 0.06 });
+      for (const q of r.tris) {
+        w.tri(q[0], q[1], q[2], UP, roofColor, 1); roofTris++;
+        for (const p of q) if (!ridge || p[1] > ridge[1]) ridge = p;   // 屋脊最高点（烟囱落点）
+      }
+    } catch { /* 骨架失败：平顶 */ }
+    // r350：片内房子在屋脊上有一个近白方烟囱（frame-0340 原尺寸放大：竖方盒 + 浅灰顶盖）。
+    // 落点 = 骨架屋顶的最高顶点（L 形就是主翼屋脊顶点）；盒心压在该点上、底面埋进屋面 0.10、顶面高出屋脊 0.17。
+    let chimney = 0;
+    if (ridge && it.chimney !== false) {
+      const [hx, hy, hz] = ridge, s = 0.085, yb = hy - 0.10, yt = hy + 0.17;
+      const x0 = hx - s, x1 = hx + s, z0 = hz - s, z1 = hz + s;
+      w.quad([x0, yb, z0], [x1, yb, z0], [x1, yt, z0], [x0, yt, z0], [0, 0, -1], chimneyColor, 0.99); chimney++;
+      w.quad([x1, yb, z1], [x0, yb, z1], [x0, yt, z1], [x1, yt, z1], [0, 0, 1], chimneyColor, 0.99); chimney++;
+      w.quad([x0, yb, z1], [x0, yb, z0], [x0, yt, z0], [x0, yt, z1], [-1, 0, 0], chimneyColor, 0.99); chimney++;
+      w.quad([x1, yb, z0], [x1, yb, z1], [x1, yt, z1], [x1, yt, z0], [1, 0, 0], chimneyColor, 0.99); chimney++;
+      w.quad([x0, yt, z0], [x1, yt, z0], [x1, yt, z1], [x0, yt, z1], [0, 1, 0], capColor, 1); chimney++;
+    }
+    out.push({ home: it.home, fresh: res.fresh.length, removed: res.removed.length, roofTris, chimney, ridgeY: ridge ? +ridge[1].toFixed(4) : null, chimneyTop: ridge ? +(ridge[1] + 0.17).toFixed(4) : null });
   }
   return out;
 }

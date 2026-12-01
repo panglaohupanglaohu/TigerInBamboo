@@ -4,7 +4,7 @@
  * 1447483550257799171 / 1579474420749725696：彩色岛 ↔ 白线逐笔累积成岛轮廓，线就是岛本身的崖壁/台地边。
  * 1579478470098243584：线框阶段画的是格笼（cell cage）——每层切面的形变多边形 + 角点竖向笼边。
  *
- *   surfaceSegments(world.terrainSurface)  terrainmesh 记录的真实墙四边形 + 顶面扇形外边 → 线段
+ *   surfaceSegments(world.terrainSurface)  terrainmesh 记录的真实墙四边形/曲面采样 + 顶面扇形外边 → 线段
  *   cageSegments(world, shape)              shape.at 连续切面的格笼（竖边按分数层采样，看得出弯曲）
  *   terrainStrokes(...)                     线段去重 + 串成折线（一笔 = 一条连续线）
  *
@@ -13,14 +13,23 @@
 
 import { chainSegments, dedupeSegments } from '../core/stroke-reveal-c09.js';
 
-/** terrainSurface（world.terrainCollide 时由 terrainmesh 记录）→ 3D 线段。 */
-export function surfaceSegments(surface, { strata = true, verticals = true, rims = true } = {}) {
+/** terrainSurface（world.terrainCollide 时由 terrainmesh 记录）→ 3D 线段。
+ *
+ * r356：陡崖墙的 `q` 只是「弦包围 quad」，发出去的墙面是按 `shape.edgeAt` 横分 3 列的曲面
+ * （terrainmesh 另记 `rq` = 上下两行 A→M→B 三点折线）。默认按记录的真实曲线画（层理每行两段），
+ * `chord: true` 退回旧口径（只用 q 四角）做 A/B。竖棱仍取四角：角列在层间是线性的（实测偏离 0）。
+ * 软坡/填充墙没有 rq（画的就是直 quad），任何档都落到四角口径。 */
+export function surfaceSegments(surface, { strata = true, verticals = true, rims = true, chord = false } = {}) {
   if (!surface?.walls || !surface?.tops) throw new RangeError('surfaceSegments needs World.terrainSurface');
   const segs = [];
   for (const w of surface.walls) {
     const [A, B, C, D] = w.q;
+    const rows = !chord && Array.isArray(w.rq) ? w.rq : null;
     if (verticals) { segs.push([A, D]); segs.push([B, C]); }
-    if (strata) { segs.push([A, B]); segs.push([D, C]); }
+    if (strata) {
+      if (rows) for (const r of rows) { segs.push([r[0], r[1]]); segs.push([r[1], r[2]]); }
+      else { segs.push([A, B]); segs.push([D, C]); }
+    }
   }
   if (rims) for (const t of surface.tops) segs.push([t.t[1], t.t[2]]);   // 扇形外边 = 格边
   return dedupeSegments(segs.map((s) => [s[0].slice(), s[1].slice()]));

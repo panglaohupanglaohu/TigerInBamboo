@@ -1,0 +1,2599 @@
+{
+ "pattern": ".mjs",
+ "total": 432,
+ "bad": 0,
+ "results": [
+  {
+   "f": "adjacency.mjs",
+   "code": 0,
+   "ms": 61,
+   "tail": " samples: [] | } | ]"
+  },
+  {
+   "f": "anchored-billboard.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS fixed centers around 16 directions, legacy motion, overhead fallback and invalid input"
+  },
+  {
+   "f": "ao-field-cache.mjs",
+   "code": 0,
+   "ms": 157,
+   "tail": " dirty#3: dirty 3 rect {\"i0\":19,\"i1\":66,\"j0\":30,\"j1\":88} verify maxDiff 0.00e+0 | shape diff: dirty 16/64 cells, verify maxDiff 0.00e+0 | PASS ao-field-cache: 常驻分层场逐次重投影——增量 ≡ 全量（逐纹素 ≤1e-9，写回区外字节不动），bakeLighting({field})/channels/纹理打包同源，裁判 lightingcache 同机制。"
+  },
+  {
+   "f": "ao-split-channels.mjs",
+   "code": 0,
+   "ms": 121,
+   "tail": "referee: separable identity maxAbs 1.11e-16 | PASS ao-split-channels: 遮蔽/反弹通道读数逐值重构（Float32 通道，≤1e-6）顶点色，与参数隔离两次烘焙逐值一致；裁判同式可分离。残余仅原 GPU 重投影/动态纹理（卡点·A）。"
+  },
+  {
+   "f": "ao-stages-coverage.mjs",
+   "code": 0,
+   "ms": 134,
+   "tail": " probeWall: referee vs bake.js vertex maxAbs 0 | townDiff: verts 624, maxAbs 0.026468, meanAbs 0.000570, pearson 0.999869 | PASS ao-stages coverage: 6帧五阶段可观察行为均有本地落点（四档 aoMode + c04 SSAOPass）；裁判对照：格级事实逐值一致、探针逐值一致、整镇 pearson>0.999。残余仅为原作未公开算法本体（卡点·C）。"
+  },
+  {
+   "f": "arch-floor-budget.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS 1000 slab/headroom budgets, old default exact, invalid input"
+  },
+  {
+   "f": "arch-profile.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": "PASS 60 ellipse/chord bounds, exact endpoints/crown, clearance; max tested error 0.023766362259176853"
+  },
+  {
+   "f": "arch-voussoirs.mjs",
+   "code": 0,
+   "ms": 710,
+   "tail": "PASS voussoir ring/keystone/measure/deformed error; World { arches: 18, wedges: 216, keys: 24 }"
+  },
+  {
+   "f": "assembly-playback.mjs",
+   "code": 0,
+   "ms": 167,
+   "tail": " weighted: { air: 471, wall: 37, arch: 46, rubble: 22 }, | unweighted: { rubble: 23, air: 475, wall: 36, arch: 42 } | }"
+  },
+  {
+   "f": "assembly-sequence.mjs",
+   "code": 0,
+   "ms": 64,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 28.949958"
+  },
+  {
+   "f": "atlas-crossleaf.mjs",
+   "code": 0,
+   "ms": 108,
+   "tail": "PASS cross-leaf band reuse, stable survivors, key ownership, exact area and 9000 candidate operations"
+  },
+  {
+   "f": "atlas.mjs",
+   "code": 0,
+   "ms": 1724,
+   "tail": "PASS 24000 dynamic operations, stale/foreign handles, area conservation, disjoint stable slots, explicit fragmentation and 6000-depth traversal"
+  },
+  {
+   "f": "badnorth-falls-scene.mjs",
+   "code": 0,
+   "ms": 503,
+   "tail": "SEEDS [{\"seed\":7,\"channels\":2,\"curtains\":7,\"profile\":[\"6-4-4-2-2-1-0\",\"6-4-4-2-2-2-0\"]},{\"seed\":3,\"channels\":2,\"curtains\":8,\"profile\":[\"6-4-4-2-2-1-0\",\"6-4-4-2-1-0\"]},{\"seed\":11,\"channels\":2,\"curtains\":8,\"profile\":[\"6-4-4-2-2-1-0\",\"6-4-4-2-2-1-0\"]},{\"seed\":23,\"channels\":2,\"curtains\":8,\"profile\":[\"6-"
+  },
+  {
+   "f": "ballistic-expression.mjs",
+   "code": 0,
+   "ms": 287,
+   "tail": "PASS 表达式白名单/布尔、Cost 与 Valid 独立、阻力积分、live tweak 换弧、候选扇子、真实 Battle 带阻力命中 {\"arcs\":399,\"reach\":\"84/84\",\"best\":307,\"lob\":376,\"firstStep\":0.1182,\"lastStep\":0.0801}"
+  },
+  {
+   "f": "ballistic-table.mjs",
+   "code": 0,
+   "ms": 75,
+   "tail": " cost: 1.1052163418063112 | } | }"
+  },
+  {
+   "f": "ballistic-validity.mjs",
+   "code": 0,
+   "ms": 320,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 178.307167"
+  },
+  {
+   "f": "banner.mjs",
+   "code": 0,
+   "ms": 341,
+   "tail": "PASS six tail masks, nine emblems, exact alpha, deterministic and bounded"
+  },
+  {
+   "f": "bary-prep.mjs",
+   "code": 0,
+   "ms": 362,
+   "tail": "PASS legacy 锚点（areaPull:0） 10264 顶点 max drift 5.0242958677880805e-15 | PASS 默认档冻结（areaPull 0.85） 10264 顶点 max drift 0"
+  },
+  {
+   "f": "barycentric-3d.mjs",
+   "code": 0,
+   "ms": 87,
+   "tail": " cramerThin: NaN, | agree: 240 | } PASS 3D arbitrary-plane barycentric, projection distance, thin triangles, flagged degenerates, 2D agreement"
+  },
+  {
+   "f": "battle-c01.mjs",
+   "code": 0,
+   "ms": 2574,
+   "tail": "battle-c01 PASS {\"column\":{\"waits\":251,\"arrived\":6,\"spreadOn\":1.31,\"spreadOff\":0.64,\"nearest\":[0.117,0.123,0.131,0.131,0.117,0.123],\"toGoal\":0.023,\"routeSamples\":93,\"routeArcs\":1,\"routeCorners\":19,\"routeTrimmed\":91},\"fx\":{\"coast\":94,\"flowers\":152,\"edges\":77,\"stacked\":538,\"maxStack\":4,\"hitFlashes\":3,"
+  },
+  {
+   "f": "battle-g3.mjs",
+   "code": 0,
+   "ms": 1918,
+   "tail": "battle-g3: PASS {\"banner\":{\"ink\":[84,38,66],\"gold\":[536,536,536],\"rimShare\":0.416},\"meleeOffDeaths\":1,\"meleeOn\":{\"sweeps\":3,\"sweepHits\":3,\"multiHits\":0,\"sweepBlockedByWall\":1,\"shieldBlocks\":1,\"shieldPushes\":1,\"climbing\":0,\"maxClimbing\":0,\"commands\":0,\"markers\":0,\"thinLadders\":0,\"fitted\":0},\"standard"
+  },
+  {
+   "f": "battle-navigation.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS battle route cache, floors, picking, portal movement, blocked goals, melee clearance, projectile obstruction, landing and invalidation | PASS layered route retains directed river costs"
+  },
+  {
+   "f": "blood-spaces-gore.mjs",
+   "code": 0,
+   "ms": 125,
+   "tail": "PASS hp→体表浸血（边界/确定性/不伤走位）+ 双空间血斑（头/盾部件空间+独立姿态）+ gore 全关（体表归零往返）+ 棋盘格调试 + c01 bloodStack 变暗 {\"soakAfter3Hits\":1,\"deadSoak\":0.9,\"headSpace\":1,\"headPoseSplit\":0.4,\"stackDarken\":0.21,\"stacked\":3}"
+  },
+  {
+   "f": "blotch-atlas.mjs",
+   "code": 0,
+   "ms": 92,
+   "tail": "PASS blotch atlas (cover 0.41, crossings 6), shared-World rim field (249 rim cells, edit→rebuild), controlled isodepth bleed, swirl/density, GLSL names"
+  },
+  {
+   "f": "blotch-judge-style.mjs",
+   "code": 0,
+   "ms": 84,
+   "tail": "PASS judge-aligned blotch: vec3 tints (.86,1.02,.74 / 1.16,.88,.70), dens mix(1-d,1+d*.45), verbatim wobble (== blotchWobble), grain step(.80)·w·.22 ported to both paths, albedo-only (reflection-consistent), shared-World two-sided 238 points bitwise, cross-cliff top-stop→bleed→isodepth"
+  },
+  {
+   "f": "blotch-tongue.mjs",
+   "code": 0,
+   "ms": 84,
+   "tail": "PASS blotch tongue (amt 0.00..1.00, reach=depth·amt, rim cells 147/285, glsl uniforms)"
+  },
+  {
+   "f": "bn-island-front-growth.mjs",
+   "code": 0,
+   "ms": 124,
+   "tail": "PASS bn-island-front-growth：三角 9604 · 起点 8 · stagger 0.03 · 多起点串片 2→3→4→5→8→8→8→7→1→1 · 行序@9% 1片 39x13 · 多起点@9% 4片 51x64 · 早期最大 span 64"
+  },
+  {
+   "f": "bn-island-referee.mjs",
+   "code": 0,
+   "ms": 155,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 120.345833"
+  },
+  {
+   "f": "bncaves-island-battle.mjs",
+   "code": 0,
+   "ms": 531,
+   "tail": "PASS 洞穴岛穿山隧道·多层战斗·船只（真实岛验收） {\"quad\":{\"tunnels\":3,\"through\":3,\"deckChecks\":3,\"throughRoutes\":3,\"landed\":1},\"mixed\":{\"tunnels\":3,\"through\":3,\"deckChecks\":3,\"throughRoutes\":3,\"landed\":1}}"
+  },
+  {
+   "f": "boats-wake-corridor.mjs",
+   "code": 0,
+   "ms": 392,
+   "tail": "PASS 船头泡沫尺寸 { min: 0.149, max: 0.247 } beam | PASS 帧率无关 trail [ 110, 110, 110 ] | boats-wake-corridor: PASS · corridor 恒定间距 + 幂律长尾 + 成排断续 + 船头小泡沫"
+  },
+  {
+   "f": "body-separation.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": " { hz: 60, d: 0.13749999988148368 }, | { hz: 120, d: 0.13749999988148365 } | ]"
+  },
+  {
+   "f": "brush-atlas.mjs",
+   "code": 0,
+   "ms": 66,
+   "tail": " coherence: 0.639, | pepperCoherence: 0.218 | }"
+  },
+  {
+   "f": "building-components.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS 3D adjacency, floating separation, base ID, quay exclusion, connect/disconnect, read-only"
+  },
+  {
+   "f": "c02-bn-fx-b.mjs",
+   "code": 0,
+   "ms": 1714,
+   "tail": "PASS c02 bn-fx-b {\"blood\":{\"cv\":0.407,\"satellites\":13},\"scorch\":{\"decals\":4,\"embers\":23},\"kick\":{\"dz\":0.147,\"killLift\":0.18,\"dmgLift\":0.11},\"flow_quad\":{\"gridSegs\":2065,\"faces\":406},\"flow_mixed\":{\"gridSegs\":1197,\"faces\":312},\"tumble\":{\"maxTilt\":176.7,\"maxTumbleDeg\":554,\"dust\":1,\"splashes\":0,\"dead\":f"
+  },
+  {
+   "f": "c02-traffic-curves.mjs",
+   "code": 0,
+   "ms": 650,
+   "tail": "PASS 左行：L 弯 / Z 双弯 / T 三向岔口 × 30/60/120Hz 全到达（不卡死、不出走廊） {\"L\":[{\"dt\":0.0333,\"seconds\":24.87,\"minOpp\":0.019},{\"dt\":0.0167,\"seconds\":24.85,\"minOpp\":0.022},{\"dt\":0.0083,\"seconds\":24.84,\"minOpp\":0.023}],\"Z\":[{\"dt\":0.0333,\"seconds\":22.33,\"minOpp\":0.018},{\"dt\":0.0167,\"seconds\":22.32,\"minOpp\":0.038},{\"dt\":0"
+  },
+  {
+   "f": "c03-battle.mjs",
+   "code": 0,
+   "ms": 163,
+   "tail": "PASS battle-c03 {\"s1\":0.389,\"s2\":0.242,\"charred\":9,\"iso\":{\"levels\":47,\"segs\":146,\"wall\":28},\"plungeHits\":1}"
+  },
+  {
+   "f": "c03-crab-swarm.mjs",
+   "code": 0,
+   "ms": 129,
+   "tail": "PASS crab swarm {\"nodes\":24,\"r1\":{\"d0\":6.800000000000004,\"d1\":0,\"maxDy\":0.08926889497010604,\"near\":40},\"r2\":{\"d0\":11.800000000000008,\"d1\":0,\"maxDy\":0.06890715404985581,\"near\":40}}"
+  },
+  {
+   "f": "c03-multitile-world.mjs",
+   "code": 0,
+   "ms": 62,
+   "tail": "PASS multitile→World seed 1 {\"voxels\":90,\"multi\":11,\"archGaps\":12} | PASS multitile→World seed 3 {\"voxels\":134,\"multi\":14,\"archGaps\":13}"
+  },
+  {
+   "f": "c03-swarm-maze.mjs",
+   "code": 0,
+   "ms": 914,
+   "tail": "PASS 三角图流体寻路 {\"tris\":5578,\"r1\":{\"d0\":6.405194152050953,\"d1\":0.2744832790675601,\"left\":0,\"near\":152},\"r2\":{\"d0\":4.491483114994791,\"d1\":0.5403655300614688,\"left\":0,\"near\":146}}"
+  },
+  {
+   "f": "c03-trajectory-grid.mjs",
+   "code": 0,
+   "ms": 43,
+   "tail": "PASS 弹道查找表点阵 {\"nodes\":221,\"solved\":[195,123,84],\"direct\":18.96,\"table\":19.01}"
+  },
+  {
+   "f": "c04-bn-world.mjs",
+   "code": 0,
+   "ms": 231,
+   "tail": "{\"fieldSurface\":{\"chunks\":12,\"band\":743,\"darkMid\":87},\"openness\":[0.277,1,1],\"dust\":{\"cave\":0.417,\"nearWall\":0.467,\"open\":0.82},\"hex\":[8,4,8,8],\"dualSegments\":2544,\"mushroom-quad\":{\"caps\":[\"96/82\",\"80/66\",\"73/60\",\"64/50\"],\"ladders\":2,\"thin\":2},\"mushroom-mixed\":{\"caps\":[\"84/75\",\"65/56\",\"63/55\",\"54/45"
+  },
+  {
+   "f": "c07-look.mjs",
+   "code": 0,
+   "ms": 255,
+   "tail": "c07-look ok { slots: 20, vertices: 13716 }"
+  },
+  {
+   "f": "c09-life.mjs",
+   "code": 0,
+   "ms": 198,
+   "tail": " liveAfter2000: 39, | ghosts: 13 | }"
+  },
+  {
+   "f": "c09-terrain-b.mjs",
+   "code": 0,
+   "ms": 1790,
+   "tail": "{\"planet3\":{\"riverCells\":409,\"rivers\":16,\"branches\":41,\"confluences\":25,\"longest\":35,\"top5\":[35,35,33,31,31],\"tortuosity\":[2.22,2.98,6.11,1.84,4.07],\"landEdges\":4777,\"steepEdges\":222,\"steepShare\":0.046,\"cliffsChosen\":8,\"minima\":0,\"undrained\":0,\"riverUphill\":0,\"riverBroken\":0,\"maxLevel\":7},\"nav3\":{\"r"
+  },
+  {
+   "f": "c09-terrain-c.mjs",
+   "code": 0,
+   "ms": 918,
+   "tail": "{\"shrub-quad\":{\"flipped\":471,\"cliffTop\":598,\"cliffFoot\":440,\"houseFoot\":31,\"zeros\":[1518,2494,1622]},\"shrub-mixed\":{\"flipped\":385,\"cliffTop\":468,\"cliffFoot\":362,\"houseFoot\":23,\"zeros\":[1190,1854,1266]},\"sediment\":{\"runs\":21,\"widths\":[1,4],\"lines\":15},\"tongue\":{\"tongues\":4,\"maxJump\":0.119},\"islands-q"
+  },
+  {
+   "f": "c09-terrain-d.mjs",
+   "code": 0,
+   "ms": 512,
+   "tail": "c09-terrain-d PASS {\"A\":{\"strokes3D\":3,\"total\":15.791,\"roundLength\":17.5,\"seeds\":[55447,60185,64923,69661]},\"B\":{\"tris\":275,\"superEdgesAt20\":16,\"contours\":256,\"footAO\":0.462,\"topAO\":1,\"shadowedLow\":114,\"shadowedHigh\":7,\"cliffs\":200},\"C\":{\"quad\":{\"walls\":1124,\"lineSegs\":3867,\"strokes\":550,\"cageSegs\":"
+  },
+  {
+   "f": "c11-grass-shrub.mjs",
+   "code": 0,
+   "ms": 242,
+   "tail": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | PASS c11 grassline + shrubband {\"mid\":0,\"rim\":0.726,\"rimIn\":0,\"shore\":1,\"contrastDE\":17.2,\"sameDE\":0.08,\"maxDrop\":4} | PASS c11 mountaintex patch"
+  },
+  {
+   "f": "cage-sample.mjs",
+   "code": 0,
+   "ms": 63,
+   "tail": "{ cells: 68, queries: 1830, motion: 0.24000003547428173 } | { cells: 232, queries: 7710, motion: 0.12000002060008552 } | PASS fractional cage corner samples, continuity, integer endpoints, clamping/ranks, input validation and immutable World/grid"
+  },
+  {
+   "f": "camera-palette.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS wrapped camera velocity, zero dt, private wall slots and validation"
+  },
+  {
+   "f": "campaign-graph.mjs",
+   "code": 0,
+   "ms": 3833,
+   "tail": "PASS campaign graph: hull, disconnected repair, BFS, loop erasure, 160 seeds { total: 11476, bridges: 100 }"
+  },
+  {
+   "f": "canopy-metaball.mjs",
+   "code": 0,
+   "ms": 120,
+   "tail": "PASS metaball 树冠：闭合、单包半径不变、接缝折痕变平、两包之间鼓起相连 {\"seamUnion\":11.4,\"seamMeta\":6.7,\"waistUnion\":0,\"waistMeta\":0.08,\"tris\":1536}"
+  },
+  {
+   "f": "canopy.mjs",
+   "code": 0,
+   "ms": 84,
+   "tail": " extraction: 'surface-nets' | } 4.038082760177063 | PASS ambiguous low-resolution topology rejected; production resolution closed"
+  },
+  {
+   "f": "capability-grid-contours.mjs",
+   "code": 0,
+   "ms": 139,
+   "tail": "{\"ok\":true,\"segments\":659,\"levels\":[1,10,2,3,4,5,6,7,8,9]}"
+  },
+  {
+   "f": "cave-light.mjs",
+   "code": 0,
+   "ms": 168,
+   "tail": "PASS cave-light {\"quad/7\":{\"tunnels\":3,\"cells\":6,\"dark\":0.54,\"mid\":0.54,\"mouths\":[2,2,2]},\"quad/11\":{\"tunnels\":3,\"cells\":8,\"dark\":0.54,\"mid\":0.54,\"mouths\":[2,2,2]},\"mixed/7\":{\"tunnels\":3,\"cells\":8,\"dark\":0.54,\"mid\":0.54,\"mouths\":[2,2,2]},\"mixed/11\":{\"tunnels\":3,\"cells\":7,\"dark\":0.54,\"mid\":0.5478,\"mo"
+  },
+  {
+   "f": "cave-route-layers.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS 穿洞 / 翻越：路线点带层号；单值高度场会把穿洞路线抬 3 层 {\"tunnel\":[[0,1],[1,1],[2,1],[3,1]],\"over\":[[7,1],[6,2],[5,3],[4,4],[3,4]],\"naiveErr\":1.5}"
+  },
+  {
+   "f": "cell-selection.mjs",
+   "code": 0,
+   "ms": 25,
+   "tail": " ok ⑥ isCellId 口径 = [true,true,false,false] | | cell-selection: ALL PASS"
+  },
+  {
+   "f": "cloud-deck-layer.mjs",
+   "code": 0,
+   "ms": 101,
+   "tail": "PASS cloud-deck-layer: 3 rings outside camera, blur/parallax ∝ depth ( 3.00/4.80/9.60 ), shadow circles on deck density, receiver-height projection"
+  },
+  {
+   "f": "cloud-deck.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS cloud deck { speedRatio: '3.20', cover: [ '0.00', '0.32' ] }"
+  },
+  {
+   "f": "cloud-depth.mjs",
+   "code": 0,
+   "ms": 24,
+   "tail": "PASS immutable depth groups, repeating assignments, invalid index"
+  },
+  {
+   "f": "cloud-motion.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS cloud shared drift 1000 wrap/negative-time cases + engine wind bob mirror 1000 cases + near-cloud depth layers"
+  },
+  {
+   "f": "cloud-wind-layers.mjs",
+   "code": 0,
+   "ms": 93,
+   "tail": "PASS cloud wind material + depth parallax: uniforms default-off, engine bob CPU mirror, sphere anchors, veg/shadow wiring"
+  },
+  {
+   "f": "color-lab.mjs",
+   "code": 0,
+   "ms": 58,
+   "tail": " violations: 0 | } | }"
+  },
+  {
+   "f": "color-volume-corners.mjs",
+   "code": 0,
+   "ms": 169,
+   "tail": "PASS 8-corner volumes (oklab/srgb/linear), corner drag, 5 separated features on shared World {\"minGap\":8.8,\"extents\":[17.6,17.3,19.3,9.6,15],\"used\":{\"Roof\":1,\"Grass\":275,\"Beach\":48,\"Cliff\":49,\"Flowers\":22}}"
+  },
+  {
+   "f": "color-volume-features.mjs",
+   "code": 0,
+   "ms": 153,
+   "tail": "PASS discrete steps (12-cell strip parity), per-feature HSL volumes (ground/roof/cliff separated), referee interface (space sample/css/dE/terrain deterministic), GLSL+view wiring"
+  },
+  {
+   "f": "color-volume-hsl-panel.mjs",
+   "code": 0,
+   "ms": 82,
+   "tail": "PASS 五特征 H/S/L 面板：逐轴格数 5/3/3、分类器与掩膜归属、单特征改动零泄漏、Roof 只动色带不动地形、12 格色带"
+  },
+  {
+   "f": "combat-fall-landing.mjs",
+   "code": 0,
+   "ms": 184,
+   "tail": "PASS 落海溺水（不再卡在海面）、落差 1 硬直、落差 2 掉血、≥3 摔死、结算表 {\"stepStun\":0.18,\"hurtHp\":2}"
+  },
+  {
+   "f": "combat-profile.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS profile defaults, scaled radius, health soaking, stun distinction and validation"
+  },
+  {
+   "f": "combat-state.mjs",
+   "code": 0,
+   "ms": 25,
+   "tail": "PASS stun timing, pause, refresh and priority"
+  },
+  {
+   "f": "command-ribbon.mjs",
+   "code": 0,
+   "ms": 292,
+   "tail": "PASS 带宽按格内到封闭边净距收窄 | PASS 同层穿洞命令线钉在洞道平面（51 点、maxY 0.550、踏面 0） | PASS 多点过渡（两段楼梯 + 中间平走）：60 点、骑踏面 18、钉层 42、单步最大 0.167、平走 13 点全钉 1.55"
+  },
+  {
+   "f": "comparison-pages.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS comparison page selection, whitelist, original reference and actual target files"
+  },
+  {
+   "f": "contour-regions.mjs",
+   "code": 0,
+   "ms": 141,
+   "tail": "PASS 等值线叠层 + 沿格边的分层区域边界 {\"quad\":{\"levels\":10,\"vertices\":1820,\"loops\":26,\"branch\":25},\"mixed\":{\"levels\":10,\"vertices\":1318,\"loops\":22,\"branch\":39}}"
+  },
+  {
+   "f": "contour.mjs",
+   "code": 0,
+   "ms": 49,
+   "tail": "PASS contours mixed { segments: 26, loops: 1, openEnds: 2 } | PASS contours quad { segments: 20, loops: 1, openEnds: 2 }"
+  },
+  {
+   "f": "contrast-texture.mjs",
+   "code": 0,
+   "ms": 1256,
+   "tail": "PASS OKLab contrast relaxation on real World triangles {\"quad\":{\"tris\":5224,\"features\":10,\"before\":13.73,\"after\":0.112,\"contrastDE\":17,\"minContrastDE\":14.2},\"mixed\":{\"tris\":2046,\"features\":10,\"before\":13.79,\"after\":0.08,\"contrastDE\":17.7,\"minContrastDE\":14.7}}"
+  },
+  {
+   "f": "corner-footprint.mjs",
+   "code": 0,
+   "ms": 43,
+   "tail": "PASS 1328 quad footprints, source immutable, exact square areas"
+  },
+  {
+   "f": "coroutine.mjs",
+   "code": 0,
+   "ms": 46,
+   "tail": "PASS 60000-deep explicit recursion, budgets, reset, cancellation/finally, exception propagation and bounded history"
+  },
+  {
+   "f": "courtyards.mjs",
+   "code": 0,
+   "ms": 189,
+   "tail": "PASS enclosure at wall layer, bridge above gap, typed openings, low-wall subregions, dual grid, determinism"
+  },
+  {
+   "f": "cube-height.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS cube directions, sample counts, quantization, clamp and validation"
+  },
+  {
+   "f": "damage-numbers-kick.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": " ✓ kick 之后位置仍是有限数 | | ALL PASS 19/19"
+  },
+  {
+   "f": "damage-numbers-kind.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "PASS damage-numbers-kind：合并口径 / kind 隔离 / 横向错位 / 金色样式 全部符合"
+  },
+  {
+   "f": "damage-numbers.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS 伤害数字：只按真实掉血（1 点血=+4）、不同单位不合并、同单位连击合并成 +8、0.9s 升 0.55 并淡出"
+  },
+  {
+   "f": "deformation-guard.mjs",
+   "code": 0,
+   "ms": 132,
+   "tail": "PASS collapsed square recovery, 24 mixed/quad Worlds, bounds/pins/cache/World unchanged { guarded: 71, checked: 72 }"
+  },
+  {
+   "f": "depfill-lakes.mjs",
+   "code": 0,
+   "ms": 108,
+   "tail": "PASS depfill: micro-slope strict drainage, lakes(level/depth/spill), minima/drained diagnostics, 6 real terrains zero minima, river replan {\"mixed1\":[2,4,3],\"mixed7\":[9,11,9],\"mixed19\":[6,6,6],\"quad1\":[0,0,0],\"quad7\":[5,7,6],\"quad19\":[3,7,4]}"
+  },
+  {
+   "f": "depression-fill.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS basin spill=4, 9 raised, all outlet paths, idempotent/read-only/no-outlet"
+  },
+  {
+   "f": "distance-isolines.mjs",
+   "code": 0,
+   "ms": 35,
+   "tail": "ok 环长≈Steiner 偏移 got 19.23 | ok 楼环+岛缘两闭环 closed 2 | PASS distance-isolines 43 checks"
+  },
+  {
+   "f": "doodle-hallway.mjs",
+   "code": 0,
+   "ms": 107,
+   "tail": "PASS 走廊展开版式：转角断板/门上对称板/镜像对 402 /门位与护墙板避让/楼梯逐级+斜线/弧长参数与 cove 圆/转角共点同 uv 118 /法线朝内 {\"panels\":7,\"strips\":3,\"motifs\":845,\"verts\":17700}"
+  },
+  {
+   "f": "doodle-layout.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS stable panel-local seed, width-independent ink scale, negative seeds and invalid options"
+  },
+  {
+   "f": "door-occupancy.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": " queue: 0, | dropped: 1 | }"
+  },
+  {
+   "f": "door-queue-battle.mjs",
+   "code": 0,
+   "ms": 284,
+   "tail": " bodyDiameter: 0.11 | } | }"
+  },
+  {
+   "f": "drainage-rivers.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS raised river reach invalidation, unaffected reach kept, idempotent, building rejection atomic"
+  },
+  {
+   "f": "dual-foliage.mjs",
+   "code": 0,
+   "ms": 86,
+   "tail": " mixed: { verts: 271, sites: 69, straddle: 68, spaced: 8 }, | hex: { verts: 384, sites: 151, straddle: 146, spaced: 37 } | } PASS polygon-grid barycentric dual exact coverage; shared-World foliage sites on terraces (cliff/river/built wedges clipped), spacing/limit deterministic"
+  },
+  {
+   "f": "dual-pulse.mjs",
+   "code": 0,
+   "ms": 40,
+   "tail": " dualPulse0: 1, | dualPulseHalf: 0.829 | } PASS pulsating vertex cells calibrated to the clip"
+  },
+  {
+   "f": "edge-hierarchy-modes.mjs",
+   "code": 0,
+   "ms": 251,
+   "tail": " kinkSmoothed: 37.7 | } | } PASS no/dumb/hierarchical panels on generated terrain (outline kink, coast area drift), material-border class below cliffs, smoothing metrics"
+  },
+  {
+   "f": "edge-inset.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS translated, reversed, thin, concave edge anchors 216"
+  },
+  {
+   "f": "edge-material-c08.mjs",
+   "code": 0,
+   "ms": 108,
+   "tail": "} | { seed: 7, blue: 49, matMove: [ 0.001, 0.13 ], hard: [ 0.018, 0.142 ] } | PASS edge-material-c08"
+  },
+  {
+   "f": "edge-square-relax.mjs",
+   "code": 0,
+   "ms": 164,
+   "tail": "{\"quad3\":{\"vrank\":\"265/122/0/488\",\"regularity\":[26.8,13.7,19.5],\"free\":[26.9,12.7,14.1],\"hardShift\":[0,0.121,0.013]},\"quad7\":{\"vrank\":\"259/124/2/498\",\"regularity\":[26.4,12.8,19.1],\"free\":[26,12.4,14.1],\"hardShift\":[0,0.142,0.018]},\"mixed3\":{\"vrank\":\"96/9/0/112\",\"regularity\":[14.8,9.9,11.7],\"free\":[1"
+  },
+  {
+   "f": "edit-fx-schedule.mjs",
+   "code": 0,
+   "ms": 2174,
+   "tail": "PASS edit-fx-schedule：径向波确定序 1,2,3,4,5，大批压缩到 maxSpan；默认40吞/放宽600全发；回放 60弹出/60水花/30灰尘，finally 恢复最终态；?editfx=0 可关"
+  },
+  {
+   "f": "facade-decoration.mjs",
+   "code": 0,
+   "ms": 344,
+   "tail": "PASS 900 six-type facade walls, roles, paired shutters, mutation checks and determinism | PASS explicit domains, empty contradictions, incompatible pins and bad domain rejection"
+  },
+  {
+   "f": "facade-doors-corners.mjs",
+   "code": 0,
+   "ms": 624,
+   "tail": "PASS facade runs with doors / corners / real arch holes { doorRuns: 23, cornerRuns: 152, holes: 16 }"
+  },
+  {
+   "f": "facade-runs.mjs",
+   "code": 0,
+   "ms": 622,
+   "tail": "PASS facade runs across cells { runs: 163, crossDrawn: 119, oldBoundaryBad: 51, newBoundaryBad: 0 }"
+  },
+  {
+   "f": "field-pattern-bands.mjs",
+   "code": 0,
+   "ms": 34,
+   "tail": " period: 0.2, | range: [ 0.866, 1.157 ] | }"
+  },
+  {
+   "f": "field-plot-map.mjs",
+   "code": 0,
+   "ms": 41,
+   "tail": "border channel { edgeMin: 0, innerN: 2526 } | tone { tmin: 0.735, tmax: 1.219, n: 210 } | PASS field-plot-map：地块 ✓ 主轴改向 90° · 行号连续（跳变 0.145）· 旧口径断裂 200 处 · 田埂 0.000"
+  },
+  {
+   "f": "field-plots-c08.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "{ plotsInTile: 11, coherence: 0.978 } | PASS field-plots-c08"
+  },
+  {
+   "f": "field-plots.mjs",
+   "code": 0,
+   "ms": 35,
+   "tail": "PASS 单格地块也有合法主轴 · 129.6° | | 全部通过"
+  },
+  {
+   "f": "field-surface-layered.mjs",
+   "code": 0,
+   "ms": 130,
+   "tail": "✓ 着座：两形态 3+3 栋全 seated，悬空/被埋能被探出 | ✓ 同步：房子与地形同一区块时间窗，相位逐项一致 | field-surface-layered PASS"
+  },
+  {
+   "f": "field-surface.mjs",
+   "code": 0,
+   "ms": 67,
+   "tail": "✓ 过渡：实心格 310 → 2 → 418，中段空中 4/4 块，旧 2 新 2 | ✓ 顶点贴面：最大偏离 0.023 格 | field-surface PASS"
+  },
+  {
+   "f": "fine-portals.mjs",
+   "code": 0,
+   "ms": 593,
+   "tail": "quad {\"covered\":0,\"archNodes\":0,\"flatNodes\":0,\"sideWalls\":0,\"legs\":0,\"portals\":1164,\"narrowed\":0,\"closed\":0,\"meanNarrowing\":0,\"unitHeight\":0.18} alive 32 | mixed {\"covered\":0,\"archNodes\":0,\"flatNodes\":0,\"sideWalls\":0,\"legs\":0,\"portals\":780,\"narrowed\":0,\"closed\":0,\"meanNarrowing\":0,\"unitHeight\":0.18}"
+  },
+  {
+   "f": "fire-cards.mjs",
+   "code": 0,
+   "ms": 80,
+   "tail": "PASS flame cards + firelight { baseWidth: 95, tipWidth: 61, light: 1.695 }"
+  },
+  {
+   "f": "fire-coupling.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "ok ⑪ count=0 的层不计入 total（可关掉这团烟） · total 0 | | ALL PASS (fire-coupling)"
+  },
+  {
+   "f": "flat-terraces.mjs",
+   "code": 0,
+   "ms": 621,
+   "tail": " \"chimneys\": 149 | } | PASS flat-terraces"
+  },
+  {
+   "f": "float-advect-gpu.mjs",
+   "code": 0,
+   "ms": 58,
+   "tail": "browser rows: WebKit WebGL RGBA32F/linear ref=3.55e-8 emu=3.79e-8 | RGBA16F/linear ref=8.76e-4 emu=1.92e-6 | RGBA8/linear ref=5.29e-3 emu=0.00e+0 | RGBA32F/nearest ref=5.22e-3 emu=0.00e+0 | PASS float-advect-gpu"
+  },
+  {
+   "f": "float-advect.mjs",
+   "code": 0,
+   "ms": 52,
+   "tail": "PASS half/float/unorm storage emulation + advection quality [{\"storage\":\"f32\",\"filter\":\"linear\",\"massDrift\":-0.00346,\"meanAbsError\":1.23e-8,\"maxAbsError\":1.4843992013346963e-7,\"meanAbsMotion\":0.00522,\"nonFinite\":0},{\"storage\":\"f16\",\"filter\":\"linear\",\"massDrift\":-0.00783,\"meanAbsError\":0.000878,\"maxA"
+  },
+  {
+   "f": "flora-species.mjs",
+   "code": 0,
+   "ms": 195,
+   "tail": "PASS flora-species: 6 shapes distinct {\"dots\":0.029,\"tuft\":0.042,\"blade\":0.105,\"fan\":0.033,\"puff\":0.09,\"conifer\":0.13} | levelflora counts {\"dots\":123,\"tuft\":184,\"blade\":16,\"fan\":4,\"puff\":107,\"conifer\":87} | dual sites 224 wall 321"
+  },
+  {
+   "f": "flow-saddle-guard.mjs",
+   "code": 0,
+   "ms": 810,
+   "tail": "mixed 11 {\"bare\":{\"left\":0,\"seconds\":80,\"arrived\":23,\"guardedShare\":0},\"guard\":{\"left\":0,\"seconds\":22.6,\"arrived\":24,\"guardedShare\":0.1009}} | mixed 23 {\"bare\":{\"left\":0,\"seconds\":80,\"arrived\":21,\"guardedShare\":0},\"guard\":{\"left\":0,\"seconds\":19.4,\"arrived\":24,\"guardedShare\":0.1293}} | flow-saddle-gu"
+  },
+  {
+   "f": "flow-tri-grid.mjs",
+   "code": 0,
+   "ms": 48,
+   "tail": " \"triInherit\": 40 | } | PASS triangular flow field: 69 格（三角 42 / 四边 27）全部有流向，父链最深 11 格，两源地盘 9/60"
+  },
+  {
+   "f": "flying-town-c06.mjs",
+   "code": 0,
+   "ms": 509,
+   "tail": "PASS flying-town-c06 {\"loops\":3,\"cells\":119,\"legs\":11,\"moved\":237,\"parts\":{\"legs\":11,\"braces\":22,\"props\":6,\"blades\":24,\"cradleBays\":11,\"cradleBars\":33,\"portholes\":19,\"bandEdges\":42,\"bandTris\":84,\"rimTris\":84,\"bandH\":0.405,\"rimH\":0.06,\"bandArea\":4.6871,\"rimArea\":0.6947}}"
+  },
+  {
+   "f": "foam-clusters.mjs",
+   "code": 0,
+   "ms": 76,
+   "tail": "foam-clusters: 19 checks PASS · 簇只落在泡沫带内、定种子可回放"
+  },
+  {
+   "f": "foam-mask-c10.mjs",
+   "code": 0,
+   "ms": 1628,
+   "tail": "foam-mask-c10 ok | audit ok | clamp ok"
+  },
+  {
+   "f": "fog-wisps.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS fog wisps: rate 0 freezes, rate 2 doubles, detour + wrap counted, flat-card census"
+  },
+  {
+   "f": "frontier-candidates.mjs",
+   "code": 0,
+   "ms": 134,
+   "tail": "PASS 48 mixed/quad inputs, 184 frontier domains, bounded incomplete results, no input mutation"
+  },
+  {
+   "f": "frontier-expand.mjs",
+   "code": 0,
+   "ms": 170,
+   "tail": " terrainMatch: 0.83 | } | } PASS incremental frontier-only placement on shared grids, forward-checked, nav graph grows from two seeds and interconnects, terrain preference, budget cut"
+  },
+  {
+   "f": "frontier-fields-campaign.mjs",
+   "code": 0,
+   "ms": 804,
+   "tail": "PASS campaign frontier fields { campaigns: 12, checkedNodes: 1505 }"
+  },
+  {
+   "f": "frontier-fields.mjs",
+   "code": 0,
+   "ms": 1171,
+   "tail": "PASS frontier fields { checked: 48, multi: 16 }"
+  },
+  {
+   "f": "frontier.mjs",
+   "code": 0,
+   "ms": 4723,
+   "tail": "PASS padded triangle edge routes, rendered Bezier clearance, deterministic and bounded { success: 96, failed: [] } | PASS adaptive Bezier corner and unsafe/public budget validation"
+  },
+  {
+   "f": "game-portrait-c01.mjs",
+   "code": 0,
+   "ms": 60,
+   "tail": "PASS game-portrait-c01：pin 钉槽 / 小队身份映射 / 卡片接线 / 金冠圈六档"
+  },
+  {
+   "f": "game-ui-c06.mjs",
+   "code": 0,
+   "ms": 274,
+   "tail": "PASS game-ui-c06 {\"lines\":1200,\"loops\":28}"
+  },
+  {
+   "f": "garden-big-plot.mjs",
+   "code": 0,
+   "ms": 69,
+   "tail": "PASS garden big plot {\"lawn\":18,\"on\":[9,5,2,2],\"off\":[5,5,5,2,1],\"bigCells\":9,\"ratio\":0.5,\"smallYard\":[5]}"
+  },
+  {
+   "f": "garden-paths.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS connected paths, holes, order/scale invariance, budget/disconnected rejection 90 connected occupancy fixtures"
+  },
+  {
+   "f": "graph-bands-c08.mjs",
+   "code": 0,
+   "ms": 72,
+   "tail": " layers: 22 | } | PASS graph-bands-c08"
+  },
+  {
+   "f": "graph-layout.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS graph-layout：环图 7 环 / 链图等距 / 星图 7 分支 / minArc 撑环 / 分量拆分 / 确定性 / 退化拒绝"
+  },
+  {
+   "f": "grid-gems-c06.mjs",
+   "code": 0,
+   "ms": 178,
+   "tail": "PASS grid-gems-c06"
+  },
+  {
+   "f": "grid-hex-stats.mjs",
+   "code": 0,
+   "ms": 86,
+   "tail": "{\"hex\":{\"kind\":\"hex\",\"verts\":294,\"faces\":127,\"edges\":420,\"faceTypes\":{\"6\":127},\"majorDirs\":3,\"valence\":{\"3\":216},\"cellDegree\":{\"3\":216},\"interior\":216,\"sixPct\":null,\"angleMedian\":120,\"angleP05\":120,\"euler\":1},\"square\":{\"kind\":\"square\",\"verts\":196,\"faces\":169,\"edges\":364,\"faceTypes\":{\"4\":169},\"majorD"
+  },
+  {
+   "f": "grid-kinds-c08.mjs",
+   "code": 0,
+   "ms": 84,
+   "tail": "square { cells: 961, sides: { '4': 961 } } { land: 372, levels: 9 } | tri { cells: 1944, sides: { '3': 1944 } } { land: 576, levels: 11 } | PASS grid-kinds-c08"
+  },
+  {
+   "f": "grid-patch-axis-honest.mjs",
+   "code": 0,
+   "ms": 212,
+   "tail": " ✓ 顶点坐标未被读数改写 | | PASS · 19 passed / 0 failed"
+  },
+  {
+   "f": "grid-patch-rigid.mjs",
+   "code": 0,
+   "ms": 202,
+   "tail": " 补丁数 8 对片内约 8，最大块 959 格；片内补丁边界是折线三角带，本仓 block 边界是世界坐标方块分块。 | | PASS · 17 passed / 0 failed"
+  },
+  {
+   "f": "grid-patch-square.mjs",
+   "code": 0,
+   "ms": 449,
+   "tail": " ✓ 换种子仍能换基到正方形（角偏差 p50 < 3°） · 18 块 · 0.00° | | PASS · 20 passed / 0 failed"
+  },
+  {
+   "f": "grid-window.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "⑪ 选中格 → 包围盒：优先用格子多边形外轮廓 | ⑫ 包围盒求并（多选对象） | ⑬ 选中态 → 包围盒：三种写法可混用，null/空选中一律清"
+  },
+  {
+   "f": "grid-wireframe.mjs",
+   "code": 0,
+   "ms": 49,
+   "tail": "PASS grid-wireframe：357 格（243 四边 / 114 三角）· 边 687（四边 334 / 三角 29 / 带轮廓 264 / 岛缘 60）· 三角带 41 条，最长 29 段"
+  },
+  {
+   "f": "gridpatch-multi.mjs",
+   "code": 0,
+   "ms": 1066,
+   "tail": "{ multi: 8, migrated: 8, rejected: 24 } PASS two non-overlapping radial patches on one grid, provenance numbering, existing-World migration (copy + nearest resample), shape on migrated World"
+  },
+  {
+   "f": "gridpatch-templates.mjs",
+   "code": 0,
+   "ms": 1609,
+   "tail": "PASS gridpatch templates + holed boundary: {\"radial\":{\"ok\":16,\"tries\":94,\"tris\":0,\"holeCells\":0},\"block\":{\"ok\":16,\"tries\":22,\"tris\":6,\"holeCells\":0},\"rhombus\":{\"ok\":16,\"tries\":22,\"tris\":6,\"holeCells\":0},\"courtyard\":{\"ok\":16,\"tries\":28,\"tris\":13,\"holeCells\":263}}"
+  },
+  {
+   "f": "ground-stain.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "ground-stain: ALL PASS | ramp 点数 8 · p(0.05)=0.25 · p(6.6)=0.44 · p(10.86)=1 | tint(1) = 1.0000, 0.9340, 0.9470 = #ffeef1"
+  },
+  {
+   "f": "ground-tint-battle.mjs",
+   "code": 0,
+   "ms": 786,
+   "tail": "ground-tint-battle PASS {\"landCells\":413,\"hurtAt\":35.9}"
+  },
+  {
+   "f": "halfedge-patch-c08.mjs",
+   "code": 0,
+   "ms": 213,
+   "tail": "{ sparseForcedFlips: 0, tris: 156 } | PASS halfedge-patch-c08"
+  },
+  {
+   "f": "halfedge.mjs",
+   "code": 0,
+   "ms": 63,
+   "tail": "PASS 显式半边：一致性、Euler、边界环、顶点扇、对应共享邻接、方格切三角仍流形 {\"quad\":{\"V\":503,\"E\":968,\"F\":466,\"boundary\":72,\"split\":234},\"mixed\":{\"V\":217,\"E\":483,\"F\":267,\"boundary\":48,\"split\":55}}"
+  },
+  {
+   "f": "hierarchy.mjs",
+   "code": 0,
+   "ms": 120,
+   "tail": " guarded: 5 | } | PASS shared hard edges, all-slice pinning, cache/restore, invalid edge rejection, source topology/World immutability"
+  },
+  {
+   "f": "hip-roof-joined.mjs",
+   "code": 0,
+   "ms": 564,
+   "tail": "PASS metric hip audit (12 towers) + World multi-cell hipped blocks { joinedMulti: 94, isolated: 25 }"
+  },
+  {
+   "f": "hip-roof.mjs",
+   "code": 0,
+   "ms": 36,
+   "tail": "PASS rectangular hip ridge/axis/footprint coverage/winding/bounds"
+  },
+  {
+   "f": "hip-skeleton.mjs",
+   "code": 0,
+   "ms": 537,
+   "tail": " holes: 2, | chimneys: 57 | }"
+  },
+  {
+   "f": "house-char.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "house-char: ALL PASS {\"charred\":4,\"r\":0.044,\"g\":0.021,\"b\":0.07,\"grow\":1.3} | PASS overlapping C01/C03 char owners, both release orders, exact original restoration"
+  },
+  {
+   "f": "house-door-presence.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS same-floor burn/defend bounds, dead/boat/fall and finite inputs"
+  },
+  {
+   "f": "house-kit.mjs",
+   "code": 0,
+   "ms": 744,
+   "tail": "PASS house kit: seated chimneys / level eaves / storey window rows on World { total: 148 }"
+  },
+  {
+   "f": "house-project.mjs",
+   "code": 0,
+   "ms": 62,
+   "tail": "PASS project identity, continued whole-house edit, atomic malformed-data rejection 107 | PASS project identity, continued whole-house edit, atomic malformed-data rejection 210"
+  },
+  {
+   "f": "house-village.mjs",
+   "code": 0,
+   "ms": 349,
+   "tail": " pitches: [ 29, 32, 38, 41, 42, 44 ], | slopeChecked: 185 | }"
+  },
+  {
+   "f": "icon-ink.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS 图标等墨量（接进共享工具栏）+ 徽记折数闭合 {\"cvRaw\":0.296,\"cvFit\":0.199,\"cvEq\":0.037,\"widths\":[1.86,2.45,1.55,1.86,2.45,2.45,1.93,1.79]}"
+  },
+  {
+   "f": "impostor-bend.mjs",
+   "code": 0,
+   "ms": 70,
+   "tail": "PASS impostor centre bend { tree: 0.06, cloud: 0 }"
+  },
+  {
+   "f": "impostor-grow.mjs",
+   "code": 0,
+   "ms": 87,
+   "tail": "PASS impostor-grow: 256→512→1024 自动扩容（rt/texture 身份不变）、9 次 blit 调用序列、 存活 frames 就地改写+Field 同步、maxSize 封顶回滚、GPU 搬运失败尽力复原回滚（真实像素对拍 NOT_RUN）"
+  },
+  {
+   "f": "impostor-pitch.mjs",
+   "code": 0,
+   "ms": 85,
+   "tail": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | PASS impostor-pitch: default 1 pitch/8 frames unchanged; 3 pitches → 24 frames at 0.12/0.42/0.85 rad, no overlap; sphere card + leaf alpha shade"
+  },
+  {
+   "f": "infinite-area-pull.mjs",
+   "code": 0,
+   "ms": 1107,
+   "tail": "旧账 areaPull=0 worstMinShrink 0.450 收缩格 27 | 默认档 areaPull=0.85 worstMinShrink 0.640 [{\"N\":2,\"rings\":1,\"minShrink\":0.701,\"maxStretch\":1.372,\"maxEdgeStretch\":1.416,\"areaRel\":8.55e-16,\"blendRel\":0.0202},{\"N\":2,\"rings\":2,\"minShrink\":0.675,\"maxStretch\":1.439,\"maxEdgeStretch\":1.412,\"areaRel\":8.55e-16,\"blen"
+  },
+  {
+   "f": "infinite-c06.mjs",
+   "code": 0,
+   "ms": 1461,
+   "tail": "PASS infinite-c06 {\"bug\":{\"flipped\":45,\"stretched\":54,\"max\":4.58},\"area\":[0.64,0.812],\"walked\":287,\"maxCached\":33,\"evicted\":274,\"dual\":187}"
+  },
+  {
+   "f": "infinite-dual.mjs",
+   "code": 0,
+   "ms": 1754,
+   "tail": "PASS infinite-dual {\"quads\":3946,\"dualVerts\":3946,\"dualFaces\":3827,\"interiorPrimalVerts\":3827,\"dualEdges\":15268,\"crossings\":15268,\"minDualToPrimalVertex\":0.1646,\"nonConvex\":0}"
+  },
+  {
+   "f": "infinite-stream.mjs",
+   "code": 0,
+   "ms": 180,
+   "tail": " ratio: 2.7142857142857144 | } | } PASS on-demand infinite stream equals window build, seamless neighbours, incremental generation counters, 3-vs-7 cluster cost, black/white quad dual"
+  },
+  {
+   "f": "infinite-verify.mjs",
+   "code": 0,
+   "ms": 460,
+   "tail": " shrunk: 0 | } | ]"
+  },
+  {
+   "f": "infinite-window.mjs",
+   "code": 0,
+   "ms": 456,
+   "tail": "PASS 无限四边形网格：任意块中心开窗口、重叠区 raw/patch/blend 逐位一致 {\"dir0-raw\":433,\"dir0-patch\":433,\"dir0-blend\":433,\"dir2-raw\":429,\"dir2-patch\":429,\"dir2-blend\":429,\"dir4-raw\":431,\"dir4-patch\":431,\"dir4-blend\":431}"
+  },
+  {
+   "f": "info-graph.mjs",
+   "code": 0,
+   "ms": 163,
+   "tail": "PASS 动态边/逐跳衰减转告/断边/视线、A/B 紧凑度、真实 Battle 维京人按同伴转告扑向守军（关掉则奔小屋） {\"plain\":1.592,\"shared\":1.386,\"on\":[0.3,1.05,1.85],\"off\":[0.3,2.55,3.35],\"stats\":{\"members\":3,\"edges\":2,\"components\":1,\"sources\":2,\"informed\":1,\"avgDegree\":1.3333333333333333}}"
+  },
+  {
+   "f": "joint-subtiles.mjs",
+   "code": 0,
+   "ms": 121,
+   "tail": "{ groupsChecked: 516 } PASS joint four-subtile quad modules via spoke sockets; decoded parent assignment is a valid parent WFC solution; pins propagate to whole group"
+  },
+  {
+   "f": "ladder-contact.mjs",
+   "code": 0,
+   "ms": 202,
+   "tail": "PASS ladder anchors/contact on live cage, thin platform + blocked column detection, climb sampling, NavLayer parity {\"mixed1\":{\"ladders\":22,\"thin\":2},\"mixed7\":{\"ladders\":39,\"thin\":1},\"mixed19\":{\"ladders\":35,\"thin\":1},\"quad1\":{\"ladders\":27,\"thin\":1},\"quad7\":{\"ladders\":65,\"thin\":2},\"quad19\":{\"ladders\""
+  },
+  {
+   "f": "ladder-profile.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS 1000 real anchor rail lengths, lip on axis, equal arc rung spacing, invalid anchors"
+  },
+  {
+   "f": "lakes-erosion-r55.mjs",
+   "code": 0,
+   "ms": 1112,
+   "tail": "lakes-erosion-r55 PASS {\"quad-7\":{\"lakes\":10,\"lakeCells\":27,\"maxDepth\":2,\"eroded\":268,\"erosionVolume\":281,\"talus\":13},\"quad-11\":{\"lakes\":1,\"lakeCells\":13,\"maxDepth\":1,\"eroded\":78,\"erosionVolume\":78,\"talus\":0},\"quad-23\":{\"lakes\":7,\"lakeCells\":65,\"maxDepth\":2,\"eroded\":219,\"erosionVolume\":226,\"talus\":7"
+  },
+  {
+   "f": "landing-plan.mjs",
+   "code": 0,
+   "ms": 58,
+   "tail": "PASS reserve/block/release, same berth intersects | PASS separated berths with crossing approaches rejected; parallel lanes clear"
+  },
+  {
+   "f": "landing-traffic.mjs",
+   "code": 0,
+   "ms": 270,
+   "tail": "PASS battle wiring: origin terrain check + hold/sidestep in update | PASS landing-traffic：母船航线/离港岸礁 + steerBoat 侧让/让行/优先级/地形侧偏"
+  },
+  {
+   "f": "layered-continuous-flow.mjs",
+   "code": 0,
+   "ms": 781,
+   "tail": "PASS 分层图→导航面、跨层 link、过边连续、24 人群体流到目标（离墙偏置）、Battle 可选连续转向 {\"quad\":{\"polys\":413,\"links\":72,\"edges\":559,\"median\":0.0736,\"p90\":0.2831,\"perFaceP90\":1.1885,\"crowd\":{\"left\":0,\"seconds\":60,\"arrived\":22},\"crowdNoBias\":{\"left\":0,\"seconds\":60,\"arrived\":12},\"battleFlowSteers\":7423},\"mixed\":{\"polys\":317,\"links\":"
+  },
+  {
+   "f": "layered-flow.mjs",
+   "code": 0,
+   "ms": 45,
+   "tail": "PASS layered inheritance, directed costs, disconnected floors, empty/invalid/duplicate sources"
+  },
+  {
+   "f": "layered-nav-holes.mjs",
+   "code": 0,
+   "ms": 106,
+   "tail": "PASS 拱下多层节点 vs 单值高度图断开、头顶净空、封门不连通、门洞加价改道、导航随几何生长 {\"covered\":1,\"components\":2,\"route\":7,\"gapRoute\":9}"
+  },
+  {
+   "f": "leaf-atlas-shared.mjs",
+   "code": 0,
+   "ms": 34,
+   "tail": "PASS 1241046107125399552：32² 保留区对齐原作 (96,96,32,32)、独立/全城图集角内逐字节一致、共享单例、连续 texel 采样、确定性"
+  },
+  {
+   "f": "leaf-atlas.mjs",
+   "code": 0,
+   "ms": 33,
+   "tail": "PASS deterministic 128² atlas/32² reserved corner, finite spherical UV and poles"
+  },
+  {
+   "f": "leaf-shadow-impostor.mjs",
+   "code": 0,
+   "ms": 158,
+   "tail": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | PASS leaf-shadow-impostor: trees=17 depthCaster=3 far=17 planes=3 sharedAtlas=1"
+  },
+  {
+   "f": "level-flora-layers.mjs",
+   "code": 0,
+   "ms": 284,
+   "tail": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | PASS level-flora-layers: {\"judge\":{\"presence\":0.4,\"items\":6.68,\"radius\":0.337,\"scale\":0.897,\"spread\":0.98},\"ours\":{\"presence\":0.4,\"items\":6.49,\""
+  },
+  {
+   "f": "level-flora-species.mjs",
+   "code": 0,
+   "ms": 235,
+   "tail": " levelFromSpecies: 1, | baseline: 0.3333333333333333 | } { checked: 129 }"
+  },
+  {
+   "f": "level-flora.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS level palettes bounds, repeat policy and immutable groups"
+  },
+  {
+   "f": "lightvolume-directional.mjs",
+   "code": 0,
+   "ms": 109,
+   "tail": " 0.000022985277667878166, | 0.000003855947464231461 | ]"
+  },
+  {
+   "f": "lightvolume-distance.mjs",
+   "code": 0,
+   "ms": 176,
+   "tail": "7 PASS entire volume SDF/DDA direct+indirect parity, AO bounds and immutable World { queries: 7673, steps: 21288, fallbacks: 2012 } | 19 PASS entire volume SDF/DDA direct+indirect parity, AO bounds and immutable World { queries: 7241, steps: 19437, fallbacks: 1934 }"
+  },
+  {
+   "f": "lightvolume-point.mjs",
+   "code": 0,
+   "ms": 83,
+   "tail": "PASS 1500 finite DDA/slab references, no beyond-light shadow, true wall occlusion, exact source finite, two-color accumulation and bounded input"
+  },
+  {
+   "f": "loop-lift.mjs",
+   "code": 0,
+   "ms": 253,
+   "tail": "PASS 326 飞岛几何断言 · 环 3 个 · 最大环 119 格 / 面积 8.99 / 腿 11 条 / 船壳 0.90"
+  },
+  {
+   "f": "march-consistency.mjs",
+   "code": 0,
+   "ms": 79,
+   "tail": "PASS 不规则网格 marching squares：跨格端点重合、开放端只在外沿、无蝴蝶结、鞍点按均值决断、多层级 / 反序一致 {\"quad\":[{\"iso\":-0.5,\"segs\":100,\"paths\":4,\"open\":8},{\"iso\":0,\"segs\":121,\"paths\":3,\"open\":6},{\"iso\":0.6,\"segs\":82,\"paths\":2,\"open\":2}],\"mixed\":[{\"iso\":-0.5,\"segs\":39,\"paths\":2,\"open\":4},{\"iso\":0,\"segs\":61,\"paths\":2,\"open\":4},{\"iso\":0."
+  },
+  {
+   "f": "marching-cubes-c06.mjs",
+   "code": 0,
+   "ms": 117,
+   "tail": "PASS marching-cubes-c06 {\"frames\":12,\"slabTris\":776,\"slabVol\":18.634}"
+  },
+  {
+   "f": "megatexture-gi.mjs",
+   "code": 0,
+   "ms": 3445,
+   "tail": "PASS megatexture-gi {\"texels\":9849,\"atlas\":[175,175],\"fill\":0.322,\"charts\":927,\"tracerAgree\":\"1251/1251\",\"uvMatch\":0.829,\"relChange\":[0.9886,0.0428,0.0073,0.0017,0.0006,0.0002],\"refPearson\":0.806,\"refRatio\":0.897,\"shadowedSunTexels\":1404,\"ms\":439}"
+  },
+  {
+   "f": "megatexture-six-directional.mjs",
+   "code": 0,
+   "ms": 2156,
+   "tail": "PASS megatexture-six-directional {\"struct\":{\"lvCells\":16380,\"lvEmpty\":13736,\"raysPerLobe\":5,\"lobes\":6,\"texels\":9849},\"lobeEnergy\":[0.5794,0.6288,1.8986,1.0904,0.5799,0.6337],\"sunTurn\":{\"az20\":[0.5619,0.594,1.8981,0.9729,0.5545,0.6252],\"az110\":[0.5526,0.6362,1.8986,0.9854,0.5896,0.5807],\"vA\":[-0.0346"
+  },
+  {
+   "f": "merge-bench-c06.mjs",
+   "code": 0,
+   "ms": 113,
+   "tail": "PASS merge-bench-c06"
+  },
+  {
+   "f": "mesa-referee.mjs",
+   "code": 0,
+   "ms": 662,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 622.668875"
+  },
+  {
+   "f": "mip-chain.mjs",
+   "code": 0,
+   "ms": 52,
+   "tail": "PASS 自定义 mip：线性空间平均、远处收敛 / sharp 保中景、Kaiser、三线性、各向异性 {\"box\":{\"mean1\":0.214,\"amp1\":0,\"amp4\":0,\"last\":0.214},\"linear\":{\"mean1\":0.5,\"amp1\":0,\"amp4\":0,\"last\":0.5},\"kaiser\":{\"mean1\":0.5,\"amp1\":0.048,\"amp4\":0.001,\"last\":0.5},\"sharp\":{\"mean1\":0.5,\"amp1\":0,\"amp4\":0,\"last\":0.5},\"stripesAmp2\":{\"linear\":0.967,"
+  },
+  {
+   "f": "mip-ground.mjs",
+   "code": 0,
+   "ms": 168,
+   "tail": "PASS migrated ground consumer: LOD active, reduced far energy/shimmer, repeat addressing, immutable source, bounded inputs [{\"filter\":\"linear\",\"mode\":\"none\",\"meanAbsDelta\":5.061217948717949},{\"filter\":\"linear\",\"mode\":\"trilinear\",\"meanAbsDelta\":0.0011217948717948717},{\"filter\":\"linear\",\"mode\":\"aniso\""
+  },
+  {
+   "f": "mirror-rock.mjs",
+   "code": 0,
+   "ms": 57,
+   "tail": "PASS shared rock gap/underside/connectivity 7 23 | PASS shared rock gap/underside/connectivity 7 30 | PASS eight D4 mappings and centre folds"
+  },
+  {
+   "f": "mixed-persp-view-r56.mjs",
+   "code": 0,
+   "ms": 69,
+   "tail": "PASS mixed-persp view hook: k=0 原生逐元素相同；k=1 15 机位×5 竖线横移最大 2.22e-16，远处变小，resize 后保持；fixRay 偏差 8.23e-14（原生射线偏 1.020 NDC）；setK(0) 复原"
+  },
+  {
+   "f": "mixed-perspective.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": " { z: -6, stockW: 0.2297, mixedW: 0.2297 }, | { z: -12, stockW: 0.1833, mixedW: 0.1833 } | ]"
+  },
+  {
+   "f": "module-audit.mjs",
+   "code": 0,
+   "ms": 33,
+   "tail": "PASS exact/censored counts, budget-wide limit, no false absence and deterministic samples"
+  },
+  {
+   "f": "module-catalog-r56.mjs",
+   "code": 0,
+   "ms": 450,
+   "tail": "PASS module-catalog-r56 { pieces: 148 }"
+  },
+  {
+   "f": "module-fit.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS global rigid fit, optional scale, distortion rejection, read-only and predicate-before-dedup"
+  },
+  {
+   "f": "module-force.mjs",
+   "code": 0,
+   "ms": 109,
+   "tail": " hex6: { cells: 6, verts: 7, tries: 20 }, | clip: { cells: 7, verts: 12, tries: 14 } | } { forced: 12, rejectedFootprints: 0 } PASS adjacency-pattern synthesis with exact induced adjacency (cycles close), module forced into real grids via joint WFC sockets"
+  },
+  {
+   "f": "module-group-conflict.mjs",
+   "code": 0,
+   "ms": 997,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 818.819167"
+  },
+  {
+   "f": "module-group-fit.mjs",
+   "code": 0,
+   "ms": 871,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 680.269584"
+  },
+  {
+   "f": "module-parts-color.mjs",
+   "code": 0,
+   "ms": 437,
+   "tail": "PASS module-parts-color"
+  },
+  {
+   "f": "module-patch-commit.mjs",
+   "code": 0,
+   "ms": 655,
+   "tail": "PASS 指定模块 patch 事务：splice/fit 两种网格、边界 socket 收集、周围 WFC 补网一致、体量原子写入、形变碰撞清单、失败全回滚、撤回复原"
+  },
+  {
+   "f": "module-patch.mjs",
+   "code": 0,
+   "ms": 62,
+   "tail": "PASS shared half-edges, transforms, World, overlap/T-junction/disconnected rejection, immutable template"
+  },
+  {
+   "f": "module-search.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS induced adjacency, cycle/non-edge rejection, deduplication, budgets, stable read-only results"
+  },
+  {
+   "f": "module-volume.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS all-column preflight, atomic publication, owner/stale undo, geometry/support/river/occupancy/version rejection"
+  },
+  {
+   "f": "mountain-bake.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS 5000 normal directions, scale invariance, zero fallback, invalid inputs and source preservation; max error 5.957603144146617e-8"
+  },
+  {
+   "f": "mountain-light.mjs",
+   "code": 0,
+   "ms": 105,
+   "tail": "PASS mountain none/baked/runtime on shared World height field {\"quad\":{\"size\":[80,70],\"none\":0.094,\"baked\":0.896,\"runtime\":0.933,\"bakedStd\":0.099},\"mixed\":{\"size\":[65,56],\"none\":0.173,\"baked\":0.895,\"runtime\":0.931,\"bakedStd\":0.115}}"
+  },
+  {
+   "f": "multicell-edit.mjs",
+   "code": 0,
+   "ms": 52,
+   "tail": "PASS whole-footprint remove/replace, stale rejection, rollback, undo and v5 voxel save mixed | PASS whole-footprint remove/replace, stale rejection, rollback, undo and v5 voxel save quad"
+  },
+  {
+   "f": "multicell-identity.mjs",
+   "code": 0,
+   "ms": 77,
+   "tail": "PASS instance identity, unified undo, tombstone mint, project reload mixed | PASS instance identity, unified undo, tombstone mint, project reload quad"
+  },
+  {
+   "f": "multicell.mjs",
+   "code": 0,
+   "ms": 67,
+   "tail": " { kind: 'mixed', candidates: 124, placed: 8, footprint: [ 4, 3 ] }, | { kind: 'quad', candidates: 388, placed: 8, footprint: [ 4, 4 ] } | ]"
+  },
+  {
+   "f": "multitile-wfc.mjs",
+   "code": 0,
+   "ms": 155,
+   "tail": "PASS 多格 tile 3D WFC：部件私有面保证整块出现、承托 / 拱下悬空、同种子确定、回溯可解；顶点体素 AO 手算一致 [{\"seed\":1,\"size\":\"5×6×5\",\"multi\":11,\"solid\":98,\"backtracks\":0,\"faces\":233,\"dark\":466,\"trace\":90},{\"seed\":1,\"size\":\"4×8×4\",\"multi\":7,\"solid\":68,\"backtracks\":0,\"faces\":208,\"dark\":283,\"trace\":74},{\"seed\":2,\"size\":\"5×6×5\",\"multi\":10,\"sol"
+  },
+  {
+   "f": "nav-diagnostic-geometry.mjs",
+   "code": 0,
+   "ms": 50,
+   "tail": "PASS quad/mixed/hex, per-level corner dedup, actual shape transform, cliff heights, immutable shared World"
+  },
+  {
+   "f": "nav-visibility.mjs",
+   "code": 0,
+   "ms": 56,
+   "tail": "PASS nav visibility quad { visible: 78, edgeTests: 2620, portalCrossings: 559 } | PASS tunnel/roof separation, thin wall, range, turn, invalid input and adjacency order | PASS 0.01-wide blocker cannot be skipped"
+  },
+  {
+   "f": "nav-walk-graph.mjs",
+   "code": 0,
+   "ms": 87,
+   "tail": " } | ] | PASS navigable levels: 6 个四边网格岛全部可从沙滩走到每块台地，共削台 11 格；三角网格：无海格：岛铺满网格，可走性启发式无起点"
+  },
+  {
+   "f": "navigation.mjs",
+   "code": 0,
+   "ms": 35,
+   "tail": "PASS: layered tunnel, roof separation, clearance, closure, bidirectional steps, sea, mixed polygons, left traffic, directed flow and stairs"
+  },
+  {
+   "f": "navmesh-flow-smooth.mjs",
+   "code": 0,
+   "ms": 130,
+   "tail": "沿 z=2.2 直线采样最大跳（度） {\"逐面常量\":{\"max\":22.5,\"at\":4.02},\"共边带混合\":{\"max\":4.77,\"at\":3.02}} | 群体收敛 {\"逐面常量\":{\"t\":9.8,\"left\":0,\"maxDy\":0.0362,\"d0\":10.01,\"d1\":0.79,\"polySw\":1732},\"共边带混合\":{\"t\":9.6,\"left\":0,\"maxDy\":0.0359,\"d0\":10.01,\"d1\":0.76,\"polySw\":1513}} | PASS 导航面流向共边带混合：跨面 p90 22.50 ° → 0.000 °；max 90.00 ° →"
+  },
+  {
+   "f": "navmesh-flow.mjs",
+   "code": 0,
+   "ms": 471,
+   "tail": "PASS 导航面内连续流场：百人经坡道换层全部到达、不出面、高度连续、不重叠、流向连续 {\"polys\":202,\"A\":{\"t\":9.8,\"maxDy\":0.036,\"minSep\":0.118,\"maxTurnDeg\":180},\"B\":{\"t\":15.1,\"minSep\":0.107},\"flowJumpDeg\":22.5}"
+  },
+  {
+   "f": "navmesh-funnel.mjs",
+   "code": 0,
+   "ms": 38,
+   "tail": "PASS 导航面漏斗拉直：比逐边中点短、拐弯少、全程在面内 {\"上一层\":{\"funnel\":13.51,\"funnelTurns\":2,\"midpoint\":15.15,\"midTurns\":7,\"straight\":11.95},\"上两层\":{\"funnel\":17.56,\"funnelTurns\":4,\"midpoint\":19.49,\"midTurns\":6,\"straight\":12.8},\"同层\":{\"funnel\":12.3,\"funnelTurns\":0,\"midpoint\":13.49,\"midTurns\":2,\"straight\":12.3}}"
+  },
+  {
+   "f": "node-graph-editor.mjs",
+   "code": 0,
+   "ms": 40,
+   "tail": "PASS real graph edits, type/single-input/cycle/budget rejection atomicity, undo/redo, state/layout roundtrip,90-frame parity"
+  },
+  {
+   "f": "node-graph-runtime.mjs",
+   "code": 0,
+   "ms": 33,
+   "tail": "node-graph-runtime PASS · select/lerp/compose/sink 全部按 Unity 那条链的语义走"
+  },
+  {
+   "f": "node-graph-serialize.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "node-graph-serialize: 21 checks PASS"
+  },
+  {
+   "f": "obb-policy.mjs",
+   "code": 0,
+   "ms": 37,
+   "tail": "PASS 1000 symmetry plus touch/zero/invalid policies"
+  },
+  {
+   "f": "obj-replay.mjs",
+   "code": 0,
+   "ms": 25,
+   "tail": "PASS exact tiny OBJ faces, optional normals/colors, bad data, replay failure/cancel restoration"
+  },
+  {
+   "f": "obj-scene-export.mjs",
+   "code": 0,
+   "ms": 33,
+   "tail": "PASS scene OBJ bake/parts/mtl"
+  },
+  {
+   "f": "obj-view-c06.mjs",
+   "code": 0,
+   "ms": 88,
+   "tail": "PASS obj-view-c06"
+  },
+  {
+   "f": "okhsl.mjs",
+   "code": 0,
+   "ms": 73,
+   "tail": "PASS okhsl：参考值（红 29.23°/1/0.568）、2 万色往返 1.34e-3、s=1 贴边界 4.06e-3、cusp、短弧插值"
+  },
+  {
+   "f": "opening-footprint.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS 2000 rotated wall bounds plus real sill overrun regression"
+  },
+  {
+   "f": "opening-pierce.mjs",
+   "code": 0,
+   "ms": 678,
+   "tail": "PASS pierce budget clipped vs raw cutter (500 logic) and World arches { arches: 30, rawCuts: 30 }"
+  },
+  {
+   "f": "opening-punch.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS facade plan, analytic hole area, pixel bookkeeping, pass order, boundary/overlap rejection | PASS arch-top portal: analytic area, spring-line hit test, pixel accounting"
+  },
+  {
+   "f": "openings-c05c-r56.mjs",
+   "code": 0,
+   "ms": 449,
+   "tail": "mixed town natural bridge faces 0 | yard prop kinds {\"crate\":21,\"table\":6,\"planter\":6} | PASS openings-c05c-r56: canal bridges 2 church niches 4 openings 121"
+  },
+  {
+   "f": "orbit-smear.mjs",
+   "code": 0,
+   "ms": 61,
+   "tail": "PASS orbit smear { p95: [ 205, 189, 169 ] }"
+  },
+  {
+   "f": "ornament-field.mjs",
+   "code": 0,
+   "ms": 161,
+   "tail": "PASS single canonical distance field, quantization, deterministic and bounded"
+  },
+  {
+   "f": "outline-painted.mjs",
+   "code": 0,
+   "ms": 108,
+   "tail": "PASS mapped normal source and threshold toggles, exception-safe material/visibility/render-target restoration, texture ownership"
+  },
+  {
+   "f": "outline-pass.mjs",
+   "code": 0,
+   "ms": 130,
+   "tail": "PASS CPU 参考：剪影/折痕/平面无线、depthMix=0 只留法线反差、外圈淡出、线宽×DPR；GPU 类 uniform 换算（未做浏览器渲染） {\"width1\":6,\"width2\":12}"
+  },
+  {
+   "f": "paint-normal.mjs",
+   "code": 0,
+   "ms": 104,
+   "tail": "PASS chunky painted normals: chunk-flat, tiling, mesh perturb w/o moving vertices, World top variation {\"sameInChunk\":0.937,\"worldTopStd\":0.105,\"audit\":[[9,0.101,17.9],[16,0.106,18.1],[25,0.134,18.5],[36,0.136,18.8]]}"
+  },
+  {
+   "f": "palette-graph.mjs",
+   "code": 0,
+   "ms": 112,
+   "tail": "PASS palette-graph + color-volume-grid {\"facets\":144,\"strip\":170,\"grassStrip\":32,\"used\":{\"Beach\":28,\"Grass\":49,\"Flowers\":3,\"Cliff\":8},\"graphFacetsOnWorld\":13,\"rasterHits\":2200}"
+  },
+  {
+   "f": "palette-patch.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS palette corners, white apex, convex gamut and validation"
+  },
+  {
+   "f": "palette-png-r56.mjs",
+   "code": 0,
+   "ms": 596,
+   "tail": "PASS palette-png r56: 16×2 RGB8(96B) 下行=墙色槽；预设不变；16列/窄图/越界行；导出读回一致；热重载只在内容变时应用（3 次，含隔槽 7 槽变化），坏文件计错不中断，stop 生效"
+  },
+  {
+   "f": "palette-store.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": "PASS palette-store: 15 槽往返逐字一致、预设零污染、空存档 null、10 类坏存档全 RangeError、长度 195B"
+  },
+  {
+   "f": "palette-transition.mjs",
+   "code": 0,
+   "ms": 25,
+   "tail": "PASS endpoints, shortest hue, achromatic hue, bounds, 30/60/120Hz retention"
+  },
+  {
+   "f": "part-random-slots.mjs",
+   "code": 0,
+   "ms": 49,
+   "tail": "PASS dependency order enforced, invalid seed / slot table rejected | PASS silhouette: identity, hair 1188/1375/1756, head 1188/1410, ear 1136/1188 | PASS IoU: identity 1/0, unrelated 0/1, 24 faces diversity 0.269 meanIoU 0.731 hairs 5"
+  },
+  {
+   "f": "part-random.mjs",
+   "code": 0,
+   "ms": 44,
+   "tail": "PASS 2000 mirror streams, single consumption, temporary draw and exception restoration | PASS stable slot identities and seed range"
+  },
+  {
+   "f": "passage-roof-occlusion.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": " \"fRoof\": 0 | } | PASS passage dots occluded by roofs"
+  },
+  {
+   "f": "patch-blend.mjs",
+   "code": 0,
+   "ms": 222,
+   "tail": "PASS patch blend on shared World (4 shore loops, band 0.74); jump hard 0.2514 / height 0.0953 / alpha 0.0207; detail 0.0665/0.0506/0.0391"
+  },
+  {
+   "f": "patch-seam-refute.mjs",
+   "code": 0,
+   "ms": 675,
+   "tail": " ✓ 默认档不产出 needleSamples（诊断只读，不花代价） | | PASS · 17 passed / 0 failed"
+  },
+  {
+   "f": "patch-seam-stitch.mjs",
+   "code": 0,
+   "ms": 891,
+   "tail": " ✓ 仍有残留细针（没有全消，不粉饰） · 66 片 | | PASS · 48 passed / 0 failed"
+  },
+  {
+   "f": "path-samples-referee.mjs",
+   "code": 0,
+   "ms": 41,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 10.840917"
+  },
+  {
+   "f": "path-samples.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS 3D arclength/corners/duplicates/endpoints/immutable input/budget"
+  },
+  {
+   "f": "penumbra-referee.mjs",
+   "code": 0,
+   "ms": 78,
+   "tail": "PASS referee parity: normal/pulled cell-identical, big-pass slope quirk parameterized (bandW ±8%), deterministic, pull monotonic"
+  },
+  {
+   "f": "penumbra-terrain.mjs",
+   "code": 0,
+   "ms": 119,
+   "tail": "PASS penumbra-terrain: receivers packed per level (max err 0.0019), overhang two receivers, material chain, toggle restores PCF/water layer, dispose restores material+texture"
+  },
+  {
+   "f": "penumbra-voxel.mjs",
+   "code": 0,
+   "ms": 77,
+   "tail": "PASS mean pooling narrows band 40 -> 31 width(world) 0.303 terrain receivers, voxel overhang receivers { receivers: 1376, hard: 108, band: 47, multiReceiverColumns: 96 }"
+  },
+  {
+   "f": "penumbra.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS three masks, pulled subset, world-unit scale invariance, max pooling, water mask, empty/vertical sun; band 150"
+  },
+  {
+   "f": "pierce-lintel.mjs",
+   "code": 0,
+   "ms": 974,
+   "tail": " lintelCount: 1534, | kinds: [ 'window', 'arch', 'door' ] | }"
+  },
+  {
+   "f": "pipeline-job-c08.mjs",
+   "code": 0,
+   "ms": 44,
+   "tail": "{ roundMs: 22830, posts: 455, mode: 'shared-atomics' } | PASS pipeline-job-c08"
+  },
+  {
+   "f": "pipeline-stages.mjs",
+   "code": 0,
+   "ms": 45,
+   "tail": "pipeline-stages PASS · tris 194 · edges 300 · boundary 18 · area 267.6 · 慢放 5520ms / budget 16"
+  },
+  {
+   "f": "planet-assembly.mjs",
+   "code": 0,
+   "ms": 162,
+   "tail": " solidMin: 2.0207259421636903 | } | PASS assembly order is contiguous, deterministic, covers land, prefixes grow, full slice equals whole mesh, cut edge drops to sea level"
+  },
+  {
+   "f": "planet-relax-c08.mjs",
+   "code": 0,
+   "ms": 223,
+   "tail": " after: { red: 168, yellow: 0, cyan: 18 } | } | PASS planet-relax-c08"
+  },
+  {
+   "f": "planet-smooth-c08.mjs",
+   "code": 0,
+   "ms": 151,
+   "tail": "{ levels: 6, turning: [ '58.5', '25.2' ], folds: [ 0, 0 ] } | PASS planet-smooth-c08"
+  },
+  {
+   "f": "planet-town.mjs",
+   "code": 0,
+   "ms": 329,
+   "tail": " roles: [ 'sand', 'grass', 'sea', 'slope' ], | poleAspect: [ '7.93', '11.88' ] | }"
+  },
+  {
+   "f": "planet-wfc-c06.mjs",
+   "code": 0,
+   "ms": 1151,
+   "tail": "PASS planet-wfc-c06 {\"cells\":996,\"tubes\":{\"100\":28,\"101\":234,\"110\":226,\"111\":61,\"011\":242,\"001\":33,\"000\":142,\"010\":30},\"platesRubble\":240,\"platesPlate\":215,\"perRubble\":411,\"perPlate\":195,\"frontier\":1}"
+  },
+  {
+   "f": "playful-layout.mjs",
+   "code": 0,
+   "ms": 57,
+   "tail": "PASS 12000 deterministic layout/clearance cases and invalid options"
+  },
+  {
+   "f": "portal-aim.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS portal lookahead, corner margin, 1000 targets, narrow rejection"
+  },
+  {
+   "f": "portrait-slots.mjs",
+   "code": 0,
+   "ms": 40,
+   "tail": "PASS portrait slots { faces: 24, diversity: 0.269, meanIoU: 0.731 }"
+  },
+  {
+   "f": "prefab-socket.mjs",
+   "code": 0,
+   "ms": 197,
+   "tail": "prefab-socket ok 63 buildings 45 roads seed 7"
+  },
+  {
+   "f": "prefab-splice.mjs",
+   "code": 0,
+   "ms": 1331,
+   "tail": " forcedFound: 4, | smallQuadGridsMissingClip: 10 | }"
+  },
+  {
+   "f": "prop-anim-clip-timing.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "PASS prop-anim clip timing { peak: 1.372, midFirstFrameVanish: 0.75, springPeak: 1.095 }"
+  },
+  {
+   "f": "prop-anim-layer.mjs",
+   "code": 0,
+   "ms": 181,
+   "tail": "PASS prop-anim layer: World-derived props, slot attribute, no restart on rebuild, shrink-then-release, incremental upload { checked: 4 }"
+  },
+  {
+   "f": "prop-anim.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": " settle: 0.521, | upload: { rebuildFloats: 28800, recordFloats: 1600 } | }"
+  },
+  {
+   "f": "prop-frame.mjs",
+   "code": 0,
+   "ms": 857,
+   "tail": "PASS greedy rigid-frame props: 40 skewed quads (std 0 deg vs local sheared) + World yards { props: 99, cellsUsed: 18 }"
+  },
+  {
+   "f": "qa-monkey-r56.mjs",
+   "code": 0,
+   "ms": 6130,
+   "tail": "PASS qa-monkey r56: quad: {\"carve\":4,\"stack\":28,\"float\":12,\"drop\":9,\"paint\":7} 核对 6 次一致, 悬空 9, 退化 0 | mixed: {\"carve\":5,\"stack\":30,\"float\":11,\"paint\":7,\"drop\":7} 核对 6 次一致, 悬空 9, 退化 0 ；摘要顺序无关且敏感；同种子可复现；漏重建反例被抓住且抛错后还原"
+  },
+  {
+   "f": "qa-replay-r222.mjs",
+   "code": 0,
+   "ms": 3630,
+   "tail": "PASS qa-replay r222: quad: 墙带 362 覆盖 3258/3258 · 悬空 3(拱1/平2,柱3) · 16步核查全过 | mixed: 墙带 332 覆盖 2988/2988 · 悬空 3(拱0/平3,柱2) · 16步核查全过 | 手工: 拱 86:3 平底柱 261:4(4角) 三反例全被抓 | 猴子 60 步核对 6 次：未覆盖 0 · 失支撑 0 · 结束悬空 9"
+  },
+  {
+   "f": "qa-replay.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS QA finite attributes, bad indices, degeneracy distinction and invalid edit rejection"
+  },
+  {
+   "f": "quad-lattice-drape.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": "quad-lattice-drape PASS dropped=8 drawn=17 cliffVertical=0 yFlat=0.4"
+  },
+  {
+   "f": "quad-lattice-triangles.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": " \"yMax\": 1 | } | }"
+  },
+  {
+   "f": "quad-lattice.mjs",
+   "code": 0,
+   "ms": 65,
+   "tail": "PASS quad-regular 等距方格格网 {\"unit\":{\"edges\":71,\"corners\":42,\"vertices\":42,\"diagonals\":0,\"spacing\":{\"min\":2,\"median\":2,\"max\":2,\"spread\":0},\"degree\":{\"2\":4,\"3\":18,\"4\":20},\"interiorQuads\":20,\"y\":0,\"regular\":true,\"cols\":6,\"rows\":5,\"cells\":30,\"expectedEdges\":71,\"origin\":{\"x\":-6,\"z\":-5},\"size\":2},\"square\":{"
+  },
+  {
+   "f": "radial-dual.mjs",
+   "code": 0,
+   "ms": 472,
+   "tail": "{ accepted: 25, rejected: 23, dualCells: 640 } PASS immutable patch, exact area/twins/seams, closed dual coverage"
+  },
+  {
+   "f": "raid-planner-terrain.mjs",
+   "code": 0,
+   "ms": 366,
+   "tail": "PASS 2 万对 SAT⇔裁剪面积、穿透深度、贴边、礁石挡道换车道、真实岛双网格多船航道不压陆地且两两不交、真实 Battle {\"grazing\":16,\"hits\":9026,\"report\":{\"quad7\":{\"boats\":6,\"rotatedLanes\":1,\"naiveThroughLand\":1},\"quad11\":{\"boats\":6,\"rotatedLanes\":1,\"naiveThroughLand\":1},\"mixed7\":{\"boats\":6,\"rotatedLanes\":4,\"naiveThroughLand\":1},\"mixed11\":{\"boats\":6,\"r"
+  },
+  {
+   "f": "rectbin-c08.mjs",
+   "code": 0,
+   "ms": 101,
+   "tail": " crossLeaf: 52 | } | PASS rectbin-c08"
+  },
+  {
+   "f": "rectpack-compat.mjs",
+   "code": 0,
+   "ms": 346,
+   "tail": " shelfFill: 0.516, | binFill: 0.88 | } PASS recursive arm/fingers on shared Atlas, stable live slots, 90° rotate fallback, shelf baseline"
+  },
+  {
+   "f": "region-boundary.mjs",
+   "code": 0,
+   "ms": 57,
+   "tail": "PASS 格集合区域边界：沿格边、每段走一次、闭环 / 碰外沿开放端 / 角接捏点 {\"quad\":{\"cells\":830,\"segA\":64,\"loopsA\":2,\"openB\":1,\"branch\":1},\"mixed\":{\"cells\":410,\"segA\":40,\"loopsA\":2,\"openB\":1,\"branch\":1}}"
+  },
+  {
+   "f": "region-groups.mjs",
+   "code": 0,
+   "ms": 8877,
+   "tail": "PASS region components, weighted merges, connected node refinement and history, 100 seeds { moves: 128, snapshots: 4455 } | PASS shared mixed/quad World adapter, edge weights, cut ratio, immutable coincident spreading"
+  },
+  {
+   "f": "region-ids.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS 非法入参抛错 · 3 | | ALL PASS · 13 passed, 0 failed"
+  },
+  {
+   "f": "river-carve-flow.mjs",
+   "code": 0,
+   "ms": 236,
+   "tail": "PASS carve-order flow persisted + nav reads it (flat 54 fixed vs heuristic 11), stale invalidation, findPath/stats/simplify {\"mixed1\":{\"paths\":[3],\"nodes\":31,\"walk\":55,\"speedup\":null},\"mixed3\":{\"paths\":[9],\"nodes\":73,\"walk\":112,\"speedup\":1.9},\"mixed7\":{\"paths\":[7],\"nodes\":62,\"walk\":95,\"speedup\":5.07"
+  },
+  {
+   "f": "river-flow-save.mjs",
+   "code": 0,
+   "ms": 143,
+   "tail": "PASS riverFlow save tail: 8 terrains roundtrip, 91 river edges same direction after load, 11 edges would differ with legacy code; canonical, stale-dropped, atomic"
+  },
+  {
+   "f": "river-nav.mjs",
+   "code": 0,
+   "ms": 33,
+   "tail": "PASS river: uphill shortcut, flat downstream, closed neutral, directed BattleNavigation/flowfield parity, invalid edges"
+  },
+  {
+   "f": "river-network.mjs",
+   "code": 0,
+   "ms": 34,
+   "tail": "PASS accumulation conservation, tributary closure, monotone outlet paths, deterministic restore, cached no-op, atomic cave/building/options rejection 20 25"
+  },
+  {
+   "f": "river-relax-lakes-r55.mjs",
+   "code": 0,
+   "ms": 968,
+   "tail": "river-relax-lakes-r55 PASS {\"quad-3\":{\"relax\":{\"lowered\":73,\"steep\":\"359→232\",\"cliffsKept\":5},\"lakes\":15,\"rivers\":87,\"extended\":52,\"longest\":27},\"quad-7\":{\"relax\":{\"lowered\":24,\"steep\":\"305→270\",\"cliffsKept\":1},\"lakes\":8,\"rivers\":48,\"extended\":31,\"longest\":17},\"quad-11\":{\"relax\":{\"lowered\":10,\"steep"
+  },
+  {
+   "f": "rock-island-c08.mjs",
+   "code": 0,
+   "ms": 95,
+   "tail": " topAreaRatio: 0.837 | } | PASS rock-island-c08"
+  },
+  {
+   "f": "rock-island-gen.mjs",
+   "code": 0,
+   "ms": 100,
+   "tail": " contact: 0.5 | } | PASS rock-island-gen: referee islandMask parity (3072 points), adjacency parity, terraced World write, topology intact, generate→corner-cut pipeline"
+  },
+  {
+   "f": "rock-island-stages.mjs",
+   "code": 0,
+   "ms": 163,
+   "tail": "square: 三角 5863 · 切角 1164 · 墙 2492 · 竖缝 3402 · 标记 341×2 · 白块 11/32 · 层 8 | cut=0 对照: marks 0 ✓ | rock-island-stages PASS"
+  },
+  {
+   "f": "route-editor.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "route-editor.mjs: 37 checks ALL PASS"
+  },
+  {
+   "f": "route-preview.mjs",
+   "code": 0,
+   "ms": 35,
+   "tail": "PASS 落崖弧/圆角/等弧长/不埋点/输入不变式"
+  },
+  {
+   "f": "save-atomic.mjs",
+   "code": 0,
+   "ms": 53,
+   "tail": "PASS legacy v5 byte equivalence, 400 roundtrips, empty metadata, badnorth identity and atomic rejection"
+  },
+  {
+   "f": "save-meta.mjs",
+   "code": 0,
+   "ms": 144,
+   "tail": "PASS save meta tail: custom/preset palette + timeOfDay/bnTheme/flags/weather roundtrip bitwise, legacy reads clean, forged inputs rejected atomically, 3-section chain coexists"
+  },
+  {
+   "f": "save-ui.mjs",
+   "code": 0,
+   "ms": 154,
+   "tail": "PASS save ui tail: tool/colorIndex/camera/selection/undo+redo roundtrip bitwise, legacy reads clean, forged inputs rejected atomically, old-decoder tail check rejects new strings"
+  },
+  {
+   "f": "scene-enhancement.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS curated scene composition: serialized toggles, original state, untouched active shading, failure rollback/recovery, battle scope"
+  },
+  {
+   "f": "sediment.mjs",
+   "code": 0,
+   "ms": 67,
+   "tail": "PASS 10000 iterative-inverse roundtrip max=3.55e-15, xz-disp covers 9900 pts, iter3=4.48e-7→iter12=0.00e+0 | PASS warp Jacobian bound L≈0.186 <1 (fixed-point contraction) | PASS judge-calibrated sediment: pitch 1/5.4, parity ±0.08, major every 3rd, judge wobble field ±0.12wu / λ≈1.9 cells, xz disp +"
+  },
+  {
+   "f": "serve-guard.mjs",
+   "code": 0,
+   "ms": 5295,
+   "tail": "PASS serve-guard 自愈（并行 40 条 module 无 reset / 意外退出重建 / 满龄主动换 pid）+ serve.py backlog 256 {\"burst\":{\"requests\":40,\"failed\":0,\"bytes\":10919560},\"respawn\":{\"first\":98199,\"next\":98206,\"ms\":457},\"maxAge\":{\"pids\":[98216,98241],\"ms\":1265}}"
+  },
+  {
+   "f": "shore-loops.mjs",
+   "code": 0,
+   "ms": 89,
+   "tail": "PASS 1024 occupancy/winding cases: exact edges, no repeated vertices, deterministic order, point-touch split and hole"
+  },
+  {
+   "f": "shore-profile.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS actual-boundary sampling, finite normals, duplicated corner, bounded/failed/initial crossing"
+  },
+  {
+   "f": "shorefield-referee.mjs",
+   "code": 0,
+   "ms": 449,
+   "tail": "B local quad dual mesh: { cells: 1052, land: 266, w: 170, maxDiff: 0, n: 166464 } | D shore consumer path: { loops: 2, pts: 268, capped: 10, maxResid: 0.000011815715578067376 } | PASS referee parity: sample/march bitwise on both dual meshes, deterministic, Town-interchangeable, shore-consumer endpoi"
+  },
+  {
+   "f": "shrub-band-peredge.mjs",
+   "code": 0,
+   "ms": 103,
+   "tail": "样例（格 5，四条边，层 2）： 1.147 / 1.087 / 1.044 / 0.879 | | ALL PASS"
+  },
+  {
+   "f": "shrub-card.mjs",
+   "code": 0,
+   "ms": 204,
+   "tail": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed. | PASS shrub cards mixed { blobs: 179, cards: 123, blobsAfter: 56 }"
+  },
+  {
+   "f": "shrub-cliff-drape.mjs",
+   "code": 0,
+   "ms": 182,
+   "tail": " ], | \"triangles\": 3085 | }"
+  },
+  {
+   "f": "shrub-layer-band.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": " ✓ 叠层接 vBand 处带第 100 轮注记（便于回溯） | | ALL PASS 20/20"
+  },
+  {
+   "f": "shrub-texture.mjs",
+   "code": 0,
+   "ms": 824,
+   "tail": "PASS 纯纹理灌木：aEdge 写入（顶面崖边 0 / 格心 1 / 非顶面 1）+ CPU 同式着色只在崖边带、有断开、有内侧小阴影 {\"quadTwoScale\":{\"lobePerUnit\":3.25,\"toothPerUnit\":25.9,\"ampLobe\":0.165,\"ampTooth\":0.06},\"quadToothLod\":{\"nearPerUnit\":25.9,\"midPerUnit\":17.6,\"ampNear\":0.06,\"ampMid\":0.06,\"ampFar\":0},\"quad\":{\"vertices\":34938,\"topTris\":1580,\"edgeZer"
+  },
+  {
+   "f": "sky-beam-fade.mjs",
+   "code": 0,
+   "ms": 94,
+   "tail": "② 原片五帧逐帧对得上（0.0304s/帧） | ③ 与实测逐帧 α 比：阶梯档误差 ≈0，线性档最大偏差 ≥0.2 | ④ 边界：age<0 当 0；表尾之后归 0（不许留一条 3% 的柱子不消失）"
+  },
+  {
+   "f": "sky-beam-unit.mjs",
+   "code": 0,
+   "ms": 431,
+   "tail": "PASS start/stop 无残留 | | 9 项全过"
+  },
+  {
+   "f": "sky-beam.mjs",
+   "code": 0,
+   "ms": 367,
+   "tail": "PASS 柱底帽按帧标定 — capHeight=0.07 capWidth=1 cap=#e8f6a4 | | 9 项全过"
+  },
+  {
+   "f": "slot-playback.mjs",
+   "code": 0,
+   "ms": 47,
+   "tail": "PASS SLOTS playback data: 27-variant pool, per-frame candidate snapshots, per-frame red dependency chains, conflict chain { frames: 146, chains: 146 }"
+  },
+  {
+   "f": "slot-portrait-ui.mjs",
+   "code": 0,
+   "ms": 41,
+   "tail": " variants: 21, | hair: [ 'hood', 'receding', 'sidePart', 'buzz', 'bald' ] | }"
+  },
+  {
+   "f": "slot-variants.mjs",
+   "code": 0,
+   "ms": 70,
+   "tail": " causes: 532 | } | } { explained: 1016, chains: 394 } PASS original 27-variant corner pool, shared-grid slot tables with givens, dependency (red) chains back to decisions/pins, conflict chains"
+  },
+  {
+   "f": "smoke-c01.mjs",
+   "code": 0,
+   "ms": 120,
+   "tail": "smoke-c01 PASS {\"hidden\":32,\"drawn\":34,\"haze\":22,\"gap\":0.43,\"gapOff\":0.23,\"silentWindow\":16}"
+  },
+  {
+   "f": "smoke-order.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": "PASS far-to-near, stable depth ties, camera reversal and unchanged simulation order"
+  },
+  {
+   "f": "snapshot-metrics.mjs",
+   "code": 0,
+   "ms": 147,
+   "tail": " rBil: 0.0862, | rCrisp: 0.0638 | }"
+  },
+  {
+   "f": "snapshot-replay-fx-r56.mjs",
+   "code": 0,
+   "ms": 752,
+   "tail": "PASS snapshot-replay-fx r56: 14 帧回放 → 弹出 12 / 水花 8 / 灰尘 5，每帧 edits [4,1,1,1,1,1,1,1,1,1,1,1,1,1,0]；结束恢复最终态；?replayMs 挂钩在"
+  },
+  {
+   "f": "soak-pool-deck.mjs",
+   "code": 0,
+   "ms": 135,
+   "tail": "PASS 盾面浸血门限独立 + 船舱整片血池 + 地面血泊外渗定型 {\"shieldY0\":0.03,\"poolOpacity\":0.94,\"poolScaleX\":1,\"deckDip\":0.065,\"poolGrow\":1.42}"
+  },
+  {
+   "f": "soft-continuous.mjs",
+   "code": 0,
+   "ms": 129,
+   "tail": "PASS soft-continuous {\"quad/7\":{\"softPairs\":156,\"cliffsBefore\":37,\"cliffsKept\":175,\"lowered\":38,\"softVertices\":[54,77]},\"quad/21\":{\"softPairs\":87,\"cliffsBefore\":9,\"cliffsKept\":102,\"lowered\":7,\"softVertices\":[23,29]},\"mixed/7\":{\"softPairs\":80,\"cliffsBefore\":25,\"cliffsKept\":115,\"lowered\":27,\"softVerti"
+  },
+  {
+   "f": "soft-slopes-overhang.mjs",
+   "code": 0,
+   "ms": 148,
+   "tail": "PASS softSlopes provinces, slope classes, zero minima after fill, overhang/cave measure {\"def\":{\"soft\":245,\"cliff\":645},\"soft\":{\"soft\":353,\"cliff\":558}} {\"mixed1\":{\"soft\":[8,8],\"cliff\":[44,36],\"mask\":[0.13,0.61],\"overhang\":2,\"cave\":3},\"mixed7\":{\"soft\":[21,12],\"cliff\":[82,75],\"mask\":[0.37,0.64],\"over"
+  },
+  {
+   "f": "soft-tops-collide-r55.mjs",
+   "code": 0,
+   "ms": 685,
+   "tail": "soft-tops-collide-r55 PASS {\"quad-7\":{\"baseVerts\":54684,\"softVerts\":39552,\"softVertices\":147,\"seamless\":148,\"gapsClosed\":659,\"slopeOff\":{\"wall\":223.1},\"slopeOn\":{\"soft\":31.9,\"steep\":23.1,\"wall\":189.7},\"probes\":321,\"blocked\":1,\"maxPen\":4.718447854656915e-16,\"logicalShiftMax\":0.102,\"logicalWrong\":41,\""
+  },
+  {
+   "f": "space-visibility-bake.mjs",
+   "code": 0,
+   "ms": 176,
+   "tail": "PASS 逐格穿行（墙面/天空/屋顶/斜穿）、薄墙固定步长漏光 vs 逐格不漏、带顶房间室内暗室外亮、门口比深处亮、真实岛双网格灰度场叠加层 {\"room\":{\"samples\":91,\"indoor\":10,\"outdoor\":81,\"indoorMean\":0.21473319651940712,\"outdoorMean\":0.5288592148952492,\"contrast\":2.4628665873161912},\"report\":{\"quad\":{\"samples\":413,\"min\":0.196,\"max\":0.758},\"mixed\":{\"samples\":317,\"min\""
+  },
+  {
+   "f": "space-visibility-mesh.mjs",
+   "code": 0,
+   "ms": 136,
+   "tail": "{\"mesh\":{\"inside\":0.222,\"above\":0.906,\"slopedT\":1.8},\"indoor\":{\"inside\":0,\"outside\":0.654},\"capability\":{\"matched\":1,\"layerCount\":382}} PASS mesh-optical openness + indoorAt + world.openness capability layer"
+  },
+  {
+   "f": "space-visibility.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "PASS sphere directions, empty/full worlds, room/roof openness, deterministic/invalid budget 0.3291249999999996 0.7647499999999997 | PASS explicit coarse-step thin-wall leak documented 0.47500000000000003 1"
+  },
+  {
+   "f": "spear-brace.mjs",
+   "code": 0,
+   "ms": 118,
+   "tail": "PASS 架矛：无敌斜举 40° / 来敌压平指向敌人前探 0.38 / 刺出水平 / 敌退回斜举；粉色矛杆 + 白矛头在杆端"
+  },
+  {
+   "f": "spear-thrust.mjs",
+   "code": 0,
+   "ms": 42,
+   "tail": "PASS capsule extension, frame rates, independent hit sets, filtering and pause | PASS continuous target crossing, time-coupled tip, round caps and expiry clipping | PASS 120 seeded trajectories vs dense geometric reference"
+  },
+  {
+   "f": "sphere-insert-c06.mjs",
+   "code": 0,
+   "ms": 198,
+   "tail": "PASS sphere-insert-c06 {\"retri\":[18,4,1,2,0,1,0,0,0,0,0,0]}"
+  },
+  {
+   "f": "sphere-pole-guard.mjs",
+   "code": 0,
+   "ms": 108,
+   "tail": "PASS sphere-pole-guard"
+  },
+  {
+   "f": "sphere-props.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS D 合并几何：3 顶点 maxΔ=0.00e+0、法线单位长、北极法线仍 +Y | PASS E 退化：R=1e6↔1e9 差 3.49e-6；R=8↔1e6 差 0.495（球面确实是弯的） | ALL PASS · 5 组"
+  },
+  {
+   "f": "sphere-r55.mjs",
+   "code": 0,
+   "ms": 716,
+   "tail": " } | } | PASS r55 sphere: stages { faces: 796, bad: 2, flips: 1 } map agree 0.970 roles { sea: 21908, sand: 2522, grass: 7563, slope: 775, coast: 2402 }"
+  },
+  {
+   "f": "sphere-relax.mjs",
+   "code": 0,
+   "ms": 171,
+   "tail": " } | } | PASS explicit module constraints, untouched corners, radius, size improvement, empty selection identity, validation, pure input"
+  },
+  {
+   "f": "sphere-sea-wrap.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS D upClassDiff：radial>0.8 4 vs world>0.8 1，翻类 3+0，mean radial 1.000；R=1e7 退化为平面口径 4.0e-7 | PASS E 平顶面：5 个经度径向 up 恒 1（maxΔ=2.1e-8）；旧口径法线 Y 最低 0.0000（x=7.5 ≈ 69.6°，即被判成坡而不是顶） | ALL PASS · 5 组（岸带贴球 / 海面壳 / radialUp / upClassDiff / 退化）"
+  },
+  {
+   "f": "sphere-stages.mjs",
+   "code": 0,
+   "ms": 134,
+   "tail": "PASS 18 staged closed-sphere audits, independent pre/post snapshots, radial order map, missing/reversed/duplicate faces, invalid coordinates/options"
+  },
+  {
+   "f": "sphere-world.mjs",
+   "code": 0,
+   "ms": 80,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 46.985917"
+  },
+  {
+   "f": "sphere-wrap.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "PASS bend 模式：原点在北极，x=2 下沉 -0.166667（应 -0.166667） | PASS 坏输入：半径 0/NaN、长度非 3 倍数、非法模式、法线长度不符全部拒绝 | PASS 接线判据：view.js setSphereWrap + rebuild 重套 + 页面真实场景入口"
+  },
+  {
+   "f": "splice-house.mjs",
+   "code": 0,
+   "ms": 501,
+   "tail": "PASS splice: 50 skewed quads rect+zipper closure, real terrain (quad/mixed) sunk houses { spliced: 100, tri: 18, deformed: 100 }"
+  },
+  {
+   "f": "splice-save-undo.mjs",
+   "code": 0,
+   "ms": 623,
+   "tail": "PASS splice save/undo/editor: { houses: 108, legacyChecked: 6, undoChecked: 6 }"
+  },
+  {
+   "f": "sprite-ambiguity.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS pivot/alpha metrics, empty/invalid data, screen facing and hysteresis"
+  },
+  {
+   "f": "sprite-atlas.mjs",
+   "code": 0,
+   "ms": 71,
+   "tail": "PASS SpriteAtlas bounded grow/update/free/padding/rollback; 15 differential radial layouts match original"
+  },
+  {
+   "f": "squad-emblem-atlas.mjs",
+   "code": 0,
+   "ms": 37,
+   "tail": "PASS 三格徽记图集（墨量与旗面同源）、军色派生四角色色、公告板偏航 ±40° {\"ink\":[0.085,0.025,0.049],\"palette\":{\"body\":[57,85,116],\"shield\":[77,134,199],\"helmet\":[196,203,212],\"field\":[166,192,222]}}"
+  },
+  {
+   "f": "squad-footprint-cells.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS squad-footprint-cells：格边界环（矩形/L/U/环）、凹口保留、耳切铺满、角标辐条、去重与非法输入"
+  },
+  {
+   "f": "squad-footprint.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS squad-footprint：凸包逆时针、L 形轮廓、面积/周长、重复点去重、扇形铺满且面积为正、退化与非法输入"
+  },
+  {
+   "f": "squad-hud.mjs",
+   "code": 0,
+   "ms": 26,
+   "tail": "PASS squad-hud：槽/绿条比例、低血告警色、受击闪红窗口、近距离合并 +20、远距离另起、单调淡出与寿命移除、排序与非法输入"
+  },
+  {
+   "f": "square-grid.mjs",
+   "code": 0,
+   "ms": 89,
+   "tail": "PASS 12 square sizes, equal edges/right angles/winding, reciprocal shared vertices, boundary count, actual terrain/shape and invalid options"
+  },
+  {
+   "f": "squarehex-island.mjs",
+   "code": 0,
+   "ms": 76,
+   "tail": " cut4: { angleDev: 30, contact: 0 } | } | } PASS whole-grid bipartite corner plan, squarehex runMetrics on real cells (cut2 6-gon/0.75/0.5/20°, cut4@.5 diamond 0 contact, cut4@.25 octagon 15°), rocky-island footprints on shared World"
+  },
+  {
+   "f": "squiggle-field.mjs",
+   "code": 0,
+   "ms": 63,
+   "tail": "PASS squiggle field { nearInk: 6284, bucketShare: 0.063, rmsPx: 3.66, arc: 1.164 }"
+  },
+  {
+   "f": "squiggle-ornament.mjs",
+   "code": 0,
+   "ms": 162,
+   "tail": " ink17: 10484, | moved: 4028 | }"
+  },
+  {
+   "f": "steel-frame-edit.mjs",
+   "code": 0,
+   "ms": 666,
+   "tail": "T7 事务 + 撤回 + 失败路径 PASS | T8 计划≡渲染统计 PASS | PASS steel-frame-edit：job 同口径/拱排除、移除→显露→补回→藏、抬高复合步、动作分类、确定性、碰撞审计、fit 事务+撤回、计划≡渲染"
+  },
+  {
+   "f": "steel-frame-r56.mjs",
+   "code": 0,
+   "ms": 592,
+   "tail": " oldPierce: 12, | ladders: 5 | }"
+  },
+  {
+   "f": "story-datum.mjs",
+   "code": 0,
+   "ms": 510,
+   "tail": "PASS global storey datum: 50 synthetic terraces (datum vs local) + World towers { towers: 139, shared: 44, staggeredBases: 6 }"
+  },
+  {
+   "f": "stroke-reveal.mjs",
+   "code": 0,
+   "ms": 63,
+   "tail": "PASS stroke-reveal: 5 笔 / 总弧长 53.67 / 收尾 5.200s，单调累积、末端插值、确定性均通过"
+  },
+  {
+   "f": "stun-stars-boat-gore.mjs",
+   "code": 0,
+   "ms": 131,
+   "tail": "PASS 僵直头顶三星（随身高、结束即消失）+ 船体浸血（木色→暗红，随死伤累积） {\"r0\":0.068,\"r1\":0.088,\"r2\":0.153,\"gore\":1}"
+  },
+  {
+   "f": "surface-bounce-referee.mjs",
+   "code": 0,
+   "ms": 568,
+   "tail": "PASS referee parity: E0/bruteForce 逐位一致, gather ≤1ulp; referee canyon legacy r 0.501 -> split r 0.831 shapeErr% 90.4 -> 43.2 gain1 1.251"
+  },
+  {
+   "f": "surface-bounce.mjs",
+   "code": 0,
+   "ms": 1035,
+   "tail": "terrain island r(brute): legacy 0.542 -> split 0.817 | PASS surface bounce on World canyon: gain1 1.296 gain2 1.323 warmth -0.037 -> -0.003 r(brute) 0.528 -> 0.892 shapeErr% 35.0 fit 1.04 shadow ratio 1.10 ms 9"
+  },
+  {
+   "f": "surface-decoration.mjs",
+   "code": 0,
+   "ms": 71,
+   "tail": "PASS 480 wall constraints/determinism/door pins | PASS 360 two-dimensional walls with horizontal and vertical constraints"
+  },
+  {
+   "f": "surface-pattern.mjs",
+   "code": 0,
+   "ms": 93,
+   "tail": "PASS surface pattern: px line widths 1.62,1.62,1.62, far fade, normal blend step 0.003, curved two-tone strata, field cv 0.40, slope band, World 158 tops/158 walls, chained material API"
+  },
+  {
+   "f": "surface-shadow-casters.mjs",
+   "code": 0,
+   "ms": 121,
+   "tail": "PASS surface shadow: step excluded, cliff+eave cast, zBias independent, 3-ray soft, stats { underRoof: 354, atEdge: 198, elsewhere: 0 }"
+  },
+  {
+   "f": "terrace-edges.mjs",
+   "code": 0,
+   "ms": 47,
+   "tail": "PASS actual shared endpoints, terrace/shore counts, wire subset, order and read-only 45 152 | PASS actual shared endpoints, terrace/shore counts, wire subset, order and read-only 62 280"
+  },
+  {
+   "f": "terrace-facing.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS terrace facing/slope 量具（斜顶 26.565° 落 soft、墙面 side/under/up 解析 2/1/1、真实 World 四诊断不越界）"
+  },
+  {
+   "f": "terrace-final-bevel-r55.mjs",
+   "code": 0,
+   "ms": 577,
+   "tail": "terrace-final-bevel-r55 PASS {\"quad/hierarchical/plain/steps\":{\"segments\":714,\"seamless\":0,\"checked\":701,\"maxErr\":0},\"quad/hierarchical/plain/shore\":{\"segments\":160,\"seamless\":0,\"checked\":158,\"maxErr\":0},\"quad/hierarchical/soft/steps\":{\"segments\":557,\"seamless\":157,\"checked\":544,\"maxErr\":0},\"quad/hi"
+  },
+  {
+   "f": "terrace-profile.mjs",
+   "code": 0,
+   "ms": 34,
+   "tail": "PASS logical terrace patches/area, source unchanged, actual version, single-cell analytic result"
+  },
+  {
+   "f": "terrace-rings.mjs",
+   "code": 0,
+   "ms": 105,
+   "tail": "PASS terrace rings closed on real polygon edges, per-level length = step edges, shore = level-1 ring, midpoint contour shorter {\"mixed1\":{\"rings\":21,\"levels\":6,\"ratio\":0.732},\"mixed1s\":{\"rings\":27,\"levels\":6,\"ratio\":0.714},\"mixed7\":{\"rings\":31,\"levels\":10,\"ratio\":0.745},\"mixed7s\":{\"rings\":26,\"levels"
+  },
+  {
+   "f": "terrain-burial-skirt.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "terrain-burial-skirt PASS · 墙裙面 4 / 檐下缺口 4 · 邻格同高后中间格剩余崖面 3 · 整栋被埋墙裙 0 · 开边补 2"
+  },
+  {
+   "f": "terrain-burial.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "terrain-burial PASS · 抬地面吞建筑：屋顶保留、地面以下的层换成岩石"
+  },
+  {
+   "f": "terrain-clay-ao.mjs",
+   "code": 0,
+   "ms": 39,
+   "tail": "terrain-clay-ao PASS · AO 0.612–1.000（97 档）· 阴影 P 13% · 微调 7 点 · 台地面积 202.1 → 210.1"
+  },
+  {
+   "f": "texel-owner.mjs",
+   "code": 0,
+   "ms": 86,
+   "tail": "PASS 图集 owner 反查 + 垫边防串色（共享 Atlas） {\"pad0\":{\"placed\":150,\"checked\":450,\"edgeBleed\":1,\"mip1\":0.076,\"mip2\":0.2},\"pad2\":{\"placed\":150,\"checked\":450,\"edgeBleed\":0,\"mip1\":0,\"mip2\":0.091}}"
+  },
+  {
+   "f": "texel-skip.mjs",
+   "code": 0,
+   "ms": 37,
+   "tail": "PASS UV continuity, negative wrapping and line integral at 6 scales"
+  },
+  {
+   "f": "thin-platform-climb.mjs",
+   "code": 0,
+   "ms": 263,
+   "tail": "{\"mark\":{\"thin\":1,\"ledges\":1,\"walls\":1},\"site-quad\":{\"sites\":58,\"batch\":2},\"site-mixed\":{\"sites\":43,\"batch\":2},\"climb\":{\"points\":26,\"climbs\":[\"2*\",\"1\"],\"removedReason\":\"no-route\"},\"layer-mixed\":{\"channels\":39,\"noAnchors\":0,\"thin\":1},\"layer-quad\":{\"channels\":66,\"noAnchors\":1,\"thin\":2},\"mushroom-quad\""
+  },
+  {
+   "f": "tile-assembly.mjs",
+   "code": 0,
+   "ms": 238,
+   "tail": "PASS content-agnostic 3D tile assembly on World grids (FORT/RUIN), playback + commit { solved: 12, voxels: 182, diffSets: 6, triSites: 3 }"
+  },
+  {
+   "f": "topoline.mjs",
+   "code": 0,
+   "ms": 100,
+   "tail": "PASS 1254 real-grid directed walks, reversed storage, compatibility arrays, segment exits, budgets, true/crossed loops, malformed twins, immutable source"
+  },
+  {
+   "f": "town-growth.mjs",
+   "code": 0,
+   "ms": 194,
+   "tail": "PASS mixed/seed 12345：78 步（fill 44 / solid 4 / color 30）· 35 格 · 码头 33 格全部共边/共角生长 · 回放终态 == 一次性生成 | PASS 空水面起步：0 步 0 格 → 第 1 步 1 格 | PASS 记录开关不改变生成结果"
+  },
+  {
+   "f": "town-visual-referee.mjs",
+   "code": 0,
+   "ms": 299,
+   "tail": "PASS town-visual referee：STYLE逐键相等、屋顶在裁判色容体、墙板饱和度审计、 | 封闭→全格草/矮墙子区照长/开口零草/径叠草上、diffuseAir≡裁判diffuseBounce、 | 多跳染色变亮带色、加法非负、确定性与兼容、RangeError"
+  },
+  {
+   "f": "traffic-sight.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": " \"rampSamples\": 17 | } | PASS passage sight fade"
+  },
+  {
+   "f": "traffic-stress.mjs",
+   "code": 0,
+   "ms": 282,
+   "tail": "PASS 弯道/三岔/直走廊对穿全员到达、软分离穿插有界、暂停不漂移、体型重路由（规划+实际 Battle） {\"L弯道12对12\":{\"seconds\":6.1,\"units\":24,\"maxPenetration\":0.83,\"deepFrames\":42},\"T三岔10x3\":{\"seconds\":6.4,\"units\":30,\"maxPenetration\":0.7,\"deepFrames\":5},\"直走廊8对8\":{\"seconds\":6.4,\"units\":16,\"maxPenetration\":0.49,\"deepFrames\":0},\"small\":[0,1,2,3,4],\"l"
+  },
+  {
+   "f": "traffic.mjs",
+   "code": 0,
+   "ms": 1140,
+   "tail": " ] | } | PASS lane targets remain inside mixed polygons"
+  },
+  {
+   "f": "trajectory-drag-model.mjs",
+   "code": 0,
+   "ms": 458,
+   "tail": "matched { linRange: 3.87, kq: 0.15, worstPct: 1.89, deltaDeg: 15.95 } | trajectory-drag-model PASS"
+  },
+  {
+   "f": "trajectory-fan.mjs",
+   "code": 0,
+   "ms": 40,
+   "tail": "trajectory-fan PASS { noDrag45: '10.204', drag16: '3.687', fan: 23, ticks: 125 }"
+  },
+  {
+   "f": "trajectory-trace.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS analytic linear/no-drag parity, thin-scene collision without tunneling at30/60/120Hz, quadratic convergence, budget/input guards"
+  },
+  {
+   "f": "tri-subtiles.mjs",
+   "code": 0,
+   "ms": 60,
+   "tail": "{ parent: 69, quads: 27, children: 150, slots: 450 } | { parent: 96, quads: 0, children: 96, slots: 288 } | PASS parent ownership/area, 4 triangles per quad, source unchanged, reciprocal geometry, real World and deterministic WFC"
+  },
+  {
+   "f": "trigraph-edit-c08.mjs",
+   "code": 0,
+   "ms": 488,
+   "tail": "{ verts: 330, removed: 90, tris: 466, avgNewEdgesPerInsert: 5.96 } | PASS trigraph-edit-c08"
+  },
+  {
+   "f": "trigraph-ops.mjs",
+   "code": 0,
+   "ms": 48,
+   "tail": "PASS TriGraph locate / edgeMap / clone / flip / legalize {\"tris\":222,\"legalizeFlips\":1}"
+  },
+  {
+   "f": "trigraph.mjs",
+   "code": 0,
+   "ms": 142,
+   "tail": "PASS 450 incremental full audits; deterministic samples, immutable rejection, duplicate faces/orphans, bounded constructor"
+  },
+  {
+   "f": "ui-reveal.mjs",
+   "code": 0,
+   "ms": 34,
+   "tail": "PASS phased title/ornament bounds and empty endpoints"
+  },
+  {
+   "f": "uikit-layout.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS uikit layout { glyphs: 8, maxRot: 1.59, minGap: 1.99 }"
+  },
+  {
+   "f": "unit-batch-lod.mjs",
+   "code": 0,
+   "ms": 1831,
+   "tail": "PASS 实例批 draw call 与人数无关、视锥剔除压实（身体/头/盾/aSoak 对齐）、<9px LOD 退盾矛星、可关闭 {\"quad\":{\"all\":54,\"near\":{\"instances\":54,\"culled\":36,\"lod\":0,\"kept\":18,\"spears\":0,\"stars\":0,\"drawCalls\":3},\"far\":{\"instances\":54,\"culled\":0,\"lod\":54,\"kept\":54,\"spears\":0,\"stars\":0,\"drawCalls\":3}},\"mixed\":{\"all\":54,\"near\":{\"instances\""
+  },
+  {
+   "f": "unit-clearance.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS radius at closed edges, open portal overlap, atomic swept moves and missing-floor notch"
+  },
+  {
+   "f": "unit-foot-stairs.mjs",
+   "code": 0,
+   "ms": 791,
+   "tail": "PASS 楼梯踏面单调逐级、实际 Battle 逐人上下楼梯无整层瞬移、停下后无悬空/埋入、整队平均高度 A/B、缓动跨帧率一致 {\"quad\":{\"stairs\":18,\"treads\":328,\"maxStep\":0.283,\"settled\":{\"units\":24,\"floating\":0,\"buried\":0,\"levels\":3,\"maxGap\":2.5},\"flat\":{\"units\":8,\"floating\":4,\"buried\":4,\"levels\":2,\"maxGap\":0.33333333333333337}},\"mixed\":{\"stairs\":20,\"treads\":"
+  },
+  {
+   "f": "unit-ground-height-battle.mjs",
+   "code": 0,
+   "ms": 432,
+   "tail": "unit-ground-height-battle PASS {\"idle\":{\"floors\":[6,2],\"feet\":[3,1],\"ys\":{\"30\":[2.9999954600070238,0.9999954600070237],\"60\":[2.9999954600070238,0.9999954600070238],\"120\":[2.999995460007024,0.9999954600070238]}},\"melee\":{\"uY\":2.9999954600070238,\"vY\":3.0000045399929762,\"foot\":3},\"stun\":{\"midY\":2.99744"
+  },
+  {
+   "f": "unit-ground-height.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS per-unit floor, 30/60/120Hz analytic equality, freeze, long dt and invalid inputs"
+  },
+  {
+   "f": "unit-promotion.mjs",
+   "code": 0,
+   "ms": 437,
+   "tail": "unit-promotion: PASS {\"pure\":{\"thresholds\":[2,5],\"levels\":[1,1,2,2,3]},\"off\":{\"credited\":0},\"melee\":{\"kills\":5,\"level\":3,\"promoted\":2},\"arrow\":{\"kills\":1,\"level\":1,\"credited\":6}}"
+  },
+  {
+   "f": "unit-shadow-continuity.mjs",
+   "code": 0,
+   "ms": 627,
+   "tail": "PASS 原版指标表（偏移/浓度/半径、坡向拉长压短面积守恒）、跨格拼接完整盘、真实 Battle 阴影跨格 + 楼梯贴平均坡面 + 平地不甩到低台 {\"quad\":{\"multiCellUnitFrames\":9537,\"stairUnitFrames\":187,\"checkedShadows\":461,\"stairShadows\":6},\"mixed\":{\"multiCellUnitFrames\":10150,\"stairUnitFrames\":444,\"checkedShadows\":480,\"stairShadows\":14}}"
+  },
+  {
+   "f": "unit-shadow.mjs",
+   "code": 0,
+   "ms": 28,
+   "tail": "PASS clipped footprints/edge crossing/height plane/fade/finite/rejection; local policy, not inferred original parameters"
+  },
+  {
+   "f": "unit-tier.mjs",
+   "code": 0,
+   "ms": 27,
+   "tail": "PASS cosmetic tiers: no healing/state reset, atomic invalid input, default restore"
+  },
+  {
+   "f": "uv-bake.mjs",
+   "code": 0,
+   "ms": 5626,
+   "tail": " own: '1310/1356', | sameChart: 1356 | }"
+  },
+  {
+   "f": "uv-charts.mjs",
+   "code": 0,
+   "ms": 14809,
+   "tail": " grown: true | } | } PASS real terrain mesh → angle-bounded orthographic charts → radial size-sorted non-overlapping UV page; Atlas repack/grow with keys"
+  },
+  {
+   "f": "uv-radial-atlas.mjs",
+   "code": 0,
+   "ms": 6421,
+   "tail": "PASS uv-radial-atlas {\"tris\":1551,\"charts\":268,\"center\":0.307,\"holes\":1,\"spearman\":-0.63,\"fill\":0.343,\"sameDE\":[31.8,0.88,0.27],\"minContrastDE\":13.7,\"gradient\":0.775,\"flat\":0.136}"
+  },
+  {
+   "f": "video-cycle-metrics.mjs",
+   "code": 0,
+   "ms": 52,
+   "tail": "PASS video metrics: known 1Hz/1s, constant, grayscale, timestamps, nonfinite, work bound"
+  },
+  {
+   "f": "view-c11-normalline.mjs",
+   "code": 0,
+   "ms": 70,
+   "tail": "PASS view-c11-normalline：笔触法线进法线遍（最近邻）、阈值 uniform 化、无法线网格不进法线遍、开关逐项还原"
+  },
+  {
+   "f": "view-combinations.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS View display combinations, switching, restore and rollback on failure"
+  },
+  {
+   "f": "view-post-extras.mjs",
+   "code": 0,
+   "ms": 84,
+   "tail": "PASS view-post-extras: URL/开关默认关, 渲染接管(outline 3 遍/smear 合成/直通), GLSL 拖影 = CPU smearImage, 软法线写回与还原, 风旗链式着色器"
+  },
+  {
+   "f": "view-shading.mjs",
+   "code": 0,
+   "ms": 987,
+   "tail": " voxelfield: 25, | voxelnormals: 12 | }"
+  },
+  {
+   "f": "voxel-ao-stages.mjs",
+   "code": 0,
+   "ms": 320,
+   "tail": "PASS AO stages flat/up/vertex/directional on shared bake + World facts; WorldMesh forwarding true"
+  },
+  {
+   "f": "voxel-distance.mjs",
+   "code": 0,
+   "ms": 57,
+   "tail": "PASS exact anisotropic centre EDT 2520 and SDF/DDA ray parity 1440 empty/full finite and input guard"
+  },
+  {
+   "f": "voxel-field-normals.mjs",
+   "code": 0,
+   "ms": 56,
+   "tail": "PASS voxel soft normals write-back (edge 0.28,0.96,0.00 ) and layered texture parity 2.7755575615628914e-17"
+  },
+  {
+   "f": "voxel-ghost-ground-plants.mjs",
+   "code": 0,
+   "ms": 58,
+   "tail": "voxel-ghost-ground-plants: 29 checks PASS"
+  },
+  {
+   "f": "voxel-ghost-mesh.mjs",
+   "code": 0,
+   "ms": 38,
+   "tail": "voxel-ghost-mesh: 221 checks PASS"
+  },
+  {
+   "f": "voxel-ghost-orbit.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "voxel-ghost-orbit: 58 checks PASS · 方位角 8 档竖直棱恒竖 · 内腔/窗洞判据全绿"
+  },
+  {
+   "f": "voxel-ghost-roof-props.mjs",
+   "code": 0,
+   "ms": 59,
+   "tail": "voxel-ghost-roof-props: 46 checks PASS · 四类屋顶小件 + 进深渐变判据全绿"
+  },
+  {
+   "f": "voxel-ghost.mjs",
+   "code": 0,
+   "ms": 43,
+   "tail": "voxel-ghost: 25734 checks PASS · 塔 540 格 · t0.55 实心 203 线框 337 点 0"
+  },
+  {
+   "f": "voxel-sun-shadow.mjs",
+   "code": 0,
+   "ms": 88,
+   "tail": "PASS per-vertex voxel sun shadow: directional, ≤0.24 dark, distance falloff 0.994 0.730 chunk reach, default path unchanged, follows edits"
+  },
+  {
+   "f": "wake-corridor.mjs",
+   "code": 0,
+   "ms": 58,
+   "tail": "wake-corridor: 24 checks PASS · V 档仍 Kelvin 19.47°，corridor 档恒宽+断続行"
+  },
+  {
+   "f": "wake-fog.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS 10/30/60/120Hz emission/remainder, world-space trail after turn, bounded catchup and smooth fog edge"
+  },
+  {
+   "f": "wake-particles.mjs",
+   "code": 0,
+   "ms": 143,
+   "tail": "PASS wake angle 19.47 → 19.39 samples 597 | PASS wake angle 25.00 → 24.87 samples 597 | PASS wake particles + Boats { foam: 1170 }"
+  },
+  {
+   "f": "walk-reach.mjs",
+   "code": 0,
+   "ms": 177,
+   "tail": "PASS 可走连通 + 沿路线补台阶（共享 World 真实地形） {\"quad/3\":{\"crossings\":6,\"raised\":18,\"reachBefore\":false,\"share\":[0.19,0.255]},\"quad/7\":{\"crossings\":4,\"raised\":4,\"reachBefore\":false,\"share\":[0.034,0.541]},\"quad/19\":{\"crossings\":7,\"raised\":17,\"reachBefore\":false,\"share\":[0.005,0.508]},\"mixed/3\":{\"crossings\":5,\"rai"
+  },
+  {
+   "f": "water-distance.mjs",
+   "code": 0,
+   "ms": 31,
+   "tail": "PASS 1024 anisotropic world-distance samples vs brute reference, level1-only land, no World mutation/budget"
+  },
+  {
+   "f": "water-town.mjs",
+   "code": 0,
+   "ms": 218,
+   "tail": "water-town: 水上码头 / 水上钢腿泡沫锚点 / 跨水拱精确拱底 / 种子小镇 全部通过"
+  },
+  {
+   "f": "waterfall-curtain.mjs",
+   "code": 0,
+   "ms": 96,
+   "tail": "PASS drop-rule — 高位干地 0 / 下一段河 1（下沿 1L） | PASS shader — 梯度/α/26 列竖纹/软边/可见性 | PASS waterfall-curtain 5 checks"
+  },
+  {
+   "f": "wave-cycle.mjs",
+   "code": 0,
+   "ms": 29,
+   "tail": "PASS 720 reflected directions: magnitude, seaward normal, reversed tangent, zero span, finite guard | PASS 1000 crest ranges and closed-loop periodic seams"
+  },
+  {
+   "f": "wfc-bitset.mjs",
+   "code": 0,
+   "ms": 1242,
+   "tail": "PASS wfc-bitset {\"checked\":144,\"withBacktrack\":24,\"work\":{\"baseline\":{\"maskOps\":0,\"copiedKB\":9309,\"trailKB\":0},\"bitwise794\":{\"maskOps\":495011,\"copiedKB\":1926,\"trailKB\":0},\"fewerMasks797\":{\"maskOps\":177838,\"copiedKB\":0,\"trailKB\":282.3}},\"bench\":{\"baseline\":[64.45,1],\"bitwise794\":[26.68,2.42],\"fewerMa"
+  },
+  {
+   "f": "wfc-diagnose.mjs",
+   "code": 0,
+   "ms": 46,
+   "tail": "PASS tile 集闭合诊断：孤立接口、边界锁 / 不锁、补过渡后可放 {\"quad\":{\"dead1\":1,\"deadRockLocked\":1,\"aliveRockCap\":[89]},\"mixed\":{\"dead1\":2,\"deadRockLocked\":2,\"aliveRockCap\":[21,23]}}"
+  },
+  {
+   "f": "wfc-repair.mjs",
+   "code": 0,
+   "ms": 52,
+   "tail": "repair mixed changed 5 region 5 total 69 | repair quad changed 4 region 4 total 120 | PASS frozen exterior, edits, preferred originals, expanding repairs, budgets and rollback"
+  },
+  {
+   "f": "wfc-trace-steps.mjs",
+   "code": 0,
+   "ms": 32,
+   "tail": "PASS wfcTraceSteps: decision/contradiction cells named, red chains, shrink-only frames except post-contradiction restore { frames: 34 }"
+  },
+  {
+   "f": "wfc-trace.mjs",
+   "code": 0,
+   "ms": 33,
+   "tail": "PASS actual WFC trace domains, immutable snapshots, bounded memory and unchanged solution 27"
+  },
+  {
+   "f": "wfc-weighted-3d.mjs",
+   "code": 0,
+   "ms": 1133,
+   "tail": "PASS weighted Shannon entropy (opt-in) + 3D layered four-subtile joint modules incl. 2-storey modules { weightedShare: 0.902, solves: 9, groups: 1866, towers: 60 }"
+  },
+  {
+   "f": "wfc.mjs",
+   "code": 0,
+   "ms": 50,
+   "tail": "PASS deterministic mixed/quad constraints, reversed cells/catalog, pins, iterative unsat backtracking and budget"
+  },
+  {
+   "f": "whip-smear.mjs",
+   "code": 0,
+   "ms": 98,
+   "tail": "PASS whip smear r220: 速度场/CPU审计/轮廓加权方向拖尾（恒等·拉长·随v向·轮廓加权·maxPx·验参）"
+  },
+  {
+   "f": "wind-flow.mjs",
+   "code": 0,
+   "ms": 466,
+   "tail": " alpha: [ '0.21', '0.71' ] | } | PASS wind-flow pure"
+  },
+  {
+   "f": "wind-trajectory.mjs",
+   "code": 0,
+   "ms": 139,
+   "tail": " sharedHole: 0 | } | PASS wind-trajectory all"
+  },
+  {
+   "f": "wire-route.mjs",
+   "code": 0,
+   "ms": 30,
+   "tail": "PASS exact wall entry, low roof clearance, blocking solid layer, open tunnel and immutable routing"
+  },
+  {
+   "f": "world-probes.mjs",
+   "code": 0,
+   "ms": 43,
+   "tail": "PASS shared World probes mixed 69 | PASS shared World probes quad 120"
+  },
+  {
+   "f": "world-sphere.mjs",
+   "code": 0,
+   "ms": 50,
+   "tail": "# skipped 0 | # todo 0 | # duration_ms 17.928167"
+  },
+  {
+   "f": "worldmap-shore.mjs",
+   "code": 0,
+   "ms": 148,
+   "tail": "PASS worldmap-shore {\"sea\":21908,\"wave\":666,\"grass\":6028,\"grass2\":4832,\"rim\":2225,\"sand\":263}"
+  },
+  {
+   "f": "worldmesh-setter-guard.mjs",
+   "code": 0,
+   "ms": 58,
+   "tail": " src/terrain/terrainmesh.js:259 w.fieldFrame = … | | ALL PASS 8/8"
+  },
+  {
+   "f": "yard-props-r56.mjs",
+   "code": 0,
+   "ms": 276,
+   "tail": "PASS yard-props-r56 { plotsChecked: 25, gates: 25, walls: 126, floraChecked: 117 }"
+  }
+ ]
+}

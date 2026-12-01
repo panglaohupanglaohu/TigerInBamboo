@@ -110,6 +110,11 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
   const burnFixture = () => {
     const b = rea.battle, w = b.world;
     b.paused = true; b.scale = 1; b.wave = 2; b.nextWave = 1e9; b.t = 10;
+    // r322：本条只验 houseFx（失守 → 火球 + 焦黑 + 烟）。`torches` 自 r246 起默认开，
+    // 维京人贴屋就会抛火团、命中那一下也走 explodeAt → blasts，于是「球」会早于「失守起火」出现
+    // （实测球 1.8s / 火 3.0s 的次序红）。这不是时序缺陷，是**同一条片里两个特性互相污染夹具** ——
+    // 火把有它自己的验收（tests/torch-fire-main-browser.cjs），这里必须关掉才能量到 houseFx 的时序。
+    b.c03.on.torches = false;
     const h = b.houses.find((x) => x.door);
     const sq = b.squads.find((s) => s.alive);
     const u = sq.members.filter((m) => !m.dead)[0];
@@ -127,7 +132,7 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     cam();
     window.__fs = { h, u, floor, cam };
     return {
-      houseFx: b.c03.on.houseFx, floor, cell: h.cell.id,
+      houseFx: b.c03.on.houseFx, torches: b.c03.on.torches, floor, cell: h.cell.id,
       charred0: b.c03.stats.charredVerts, blasts0: b.c03.blasts.length,
       fires0: rea.view.effects.fireSources.length,
     };
@@ -157,6 +162,7 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
       charredVerts: b.c03.stats.charredVerts,
       smoke: rea.view.smoke?.sources?.length || 0,
       blasts: b.c03.blasts.length, blastsOn: b.c03.on.houseFx,
+      torches: b.c03.stats.torches,
     };
   }, seconds);
 
@@ -168,9 +174,11 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     out.fixture = fx;
     check('默认档 houseFx 开', fx.houseFx === true, `c03.on.houseFx=${fx.houseFx}`);
     check('起始无火无球', fx.fires0 === 0 && fx.blasts0 === 0 && fx.charred0 === 0, `fires=${fx.fires0} blasts=${fx.blasts0} charred=${fx.charred0}`);
+    check('夹具已摘掉火把干扰', fx.torches === false, `c03.on.torches=${fx.torches}（火把另有 torch-fire-main 验收）`);
 
     const run = await runTimeline(7);
     out.run = run;
+    check('本档没有火团命中（球只来自 houseFx）', run.torches === 0, `stats.torches=${run.torches}`);
     const firstFire = run.tl.find((x) => x.fires > 0);
     const firstBlast = run.tl.find((x) => x.blasts > 0);
     check('屋先起火后爆', !!firstFire && !!firstBlast && firstFire.t < firstBlast.t, `火 ${firstFire?.t}s / 球 ${firstBlast?.t}s`);
@@ -200,46 +208,100 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     check('同状态噪声 0', noise === 0, `${noise}px`);
 
     // ── B. 坡面：真楼梯/台地上下坡，脚高跟踏面，不浮不埋 ──────────────────────────
+    // r407 改判据（口径 264 同型）：地形换代后格宽 0.456、梯深 rise×3×0.11 ≥ 0.33 > 格心到梯脚边
+    // 0.268 ⇒ 「目标=低位格心」的落点在**梯顶踏面**上（脚高恒等于高位台面），y 本就不会下降 ——
+    // 那是几何正确，不是下坡失效。故 B1 目标改成「低位格的更低邻格」（必须走过梯脚），
+    // B2 保留原单层夹具只读「梯顶落点」形制，不再拿它断方位移。
     const slope = await p.evaluate(() => {
       const b = rea.battle, nav = b.navigation, w = b.world, L = b.L;
       nav.refresh();
-      const st = (nav.stairs || []).filter((s) => (s.rise || 1) >= 1 && s.low && s.high)
-        .sort((a, z) => w.top(z.high) - w.top(a.high))[0];
+      const stairs = (nav.stairs || []).filter((s) => (s.rise || 1) >= 1 && s.low && s.high);
+      const st = stairs.slice().sort((a, z) => w.top(z.high) - w.top(a.high))[0];
       if (!st) return { none: true };
       const hi = w.top(st.high), lo = w.top(st.low);
       const sq = b.squads.find((s) => s.alive), u = sq.members.find((m) => !m.dead);
-      b.houses = []; b.nextWave = 1e9; b.units = [u];
-      sq.members = [u]; sq.alive = true; u.dead = false; u.fall = null; u.onBoat = null; u.stun = 0;
-      u.team = 0; u.squad = sq; u.cd = 0;
-      u.x = st.high.cx; u.z = st.high.cz; u.navFloor = hi; u.y = hi * L;
-      sq.goal = st.low; sq.goalFloor = lo;
-      const samples = [];
-      b.paused = false;
-      for (let i = 0; i < 90; i++) {
-        b.update(1 / 60);
-        const f = nav.footHeight(u);
-        samples.push({ y: +u.y.toFixed(4), f: +f.toFixed(4), err: +(u.y - f).toFixed(4), nf: u.navFloor });
-      }
-      b.paused = true;
-      const tread = [...new Set(samples.map((s) => Math.round(s.f / (L / 4))))];
-      const tail = samples.slice(-15);
-      return {
-        stair: { hi, lo, rise: st.rise || 1, lowCell: st.low.id, highCell: st.high.id },
-        y0: samples[0].y, y1: samples[samples.length - 1].y,
-        maxErr: Math.max(...samples.map((s) => Math.abs(s.err))),
-        maxLag: Math.max(...samples.map((s) => s.err)),          // 缓动滞后（y 高于踏面）= 设计上的 1-exp(-10dt) 追平
-        sink: Math.min(...samples.map((s) => s.err)),            // 沉进地形（负值）才算真缺陷
-        settleErr: Math.max(...tail.map((s) => Math.abs(s.err))),
-        midY: samples.filter((s) => s.y > lo * L + 0.15 && s.y < hi * L - 0.15).length,
-        treadLevels: tread.length, go: !!sq.goal,
+      const arm = () => {
+        b.houses = []; b.nextWave = 1e9; b.units = [u];
+        sq.members = [u]; sq.alive = true; u.dead = false; u.fall = null; u.onBoat = null; u.stun = 0;
+        u.team = 0; u.squad = sq; u.cd = 0;
+        u.x = st.high.cx; u.z = st.high.cz; u.navFloor = hi; u.y = hi * L;
       };
+      const walk = (frames) => {
+        const s = [];
+        b.paused = false;
+        for (let i = 0; i < frames; i++) {
+          b.update(1 / 60);
+          const f = nav.footHeight(u);
+          s.push({ y: +u.y.toFixed(4), f: +f.toFixed(4), err: +(u.y - f).toFixed(4), nf: u.navFloor });
+        }
+        b.paused = true;
+        return s;
+      };
+      // 低位格的一层更低邻格（BFS，最多 3 跳内找）
+      let deep = null;
+      const start = nav.graph.at(st.low, lo);
+      const q = [[start, 0]], seen = new Set([start]);
+      while (q.length && !deep) {
+        const [n, d] = q.shift();
+        if (d > 3) continue;
+        for (const e of nav.graph.adj[n] || []) {
+          const m = e.to; if (seen.has(m)) continue; seen.add(m);
+          const nd = nav.graph.nodes[m];
+          if (nd.floor <= lo - 1) { deep = { cell: nd.cell, floor: nd.floor, hops: d + 1 }; break; }
+          q.push([m, d + 1]);
+        }
+      }
+      const stairsCount = stairs.length;
+      // B1：走到更低邻格（真下坡）
+      arm();
+      sq.goal = deep ? deep.cell : st.low; sq.goalFloor = deep ? deep.floor : lo;
+      const s1 = walk(160);
+      const tail1 = s1.slice(-20);
+      const tread1 = [...new Set(s1.map((s) => Math.round(s.f / (L / 4))))];
+      const burials = s1.map((s, i) => ({ i, e: s.err })).filter((x) => x.e < -0.05);
+      const b1 = {
+        deep: deep ? { cell: deep.cell.id, floor: deep.floor, hops: deep.hops } : null,
+        y0: s1[0].y, y1: s1[s1.length - 1].y,
+        drop: +(s1[0].y - s1[s1.length - 1].y).toFixed(4),
+        maxLag: Math.max(...s1.map((s) => s.err)),
+        dip: Math.min(...s1.map((s) => s.err)),
+        dipFrames: new Set(burials.map((x) => Math.floor(x.i / 5))).size,   // 按 5 帧一档数「沉了几档」
+        burialFrames: burials.length,
+        settleErr: Math.max(...tail1.map((s) => Math.abs(s.err))),
+        settleSink: Math.min(...tail1.map((s) => s.err)),
+        treadLevels: tread1.length,
+        nfEnd: s1[s1.length - 1].nf,
+      };
+      // B2：原单层夹具（落点在梯顶踏面）
+      arm();
+      sq.goal = st.low; sq.goalFloor = lo;
+      const s2 = walk(90);
+      const tail2 = s2.slice(-15);
+      const b2 = {
+        y0: s2[0].y, y1: s2[s2.length - 1].y,
+        sink: Math.min(...s2.map((s) => s.err)),
+        settleErr: Math.max(...tail2.map((s) => Math.abs(s.err))),
+        treadLevels: [...new Set(s2.map((s) => Math.round(s.f / (L / 4))))].length,
+      };
+      const g = (() => {
+        const c = st.low, e = st.edge, A = c.pts[e], B = c.pts[(e + 1) % c.n];
+        return { cellW: +Math.hypot(A.x - B.x, A.z - B.z).toFixed(3), stepDepth: +((st.rise || 1) * 3 * 0.11).toFixed(3), edgeToCenter: +Math.hypot(c.cx - (A.x + B.x) / 2, c.cz - (A.z + B.z) / 2).toFixed(3) };
+      })();
+      return { stair: { hi, lo, rise: st.rise || 1, lowCell: st.low.id, highCell: st.high.id }, stairsCount, geom: g, b1, b2 };
     });
     out.slope = slope;
     check('岛上有楼梯/台地', !slope.none, JSON.stringify(slope.stair));
-    check('下坡有位移', Math.abs(slope.y1 - slope.y0) > 0.4 && slope.y1 < slope.y0, `y ${slope.y0}→${slope.y1} (楼层 ${slope.stair.hi}→${slope.stair.lo})`);
-    check('从不沉进地形', slope.sink > -0.05, `min(y-footHeight)=${slope.sink}`);
-    check('落定后脚高贴踏面', slope.settleErr < 0.02, `settle|y-footHeight|=${slope.settleErr}（过程中缓动滞后 max ${slope.maxLag}）`);
-    check('下坡经过中间踏面', slope.treadLevels >= 3, `tread levels=${slope.treadLevels} 中间帧=${slope.midY}`);
+    check('低位格有更低邻格（真下坡夹具可用）', !!(slope.b1 && slope.b1.deep), JSON.stringify(slope.b1?.deep));
+    check('下坡有位移', slope.b1.drop > 0.4 && slope.b1.y1 < slope.b1.y0, `y ${slope.b1.y0}→${slope.b1.y1}（降 ${slope.b1.drop}，楼层 ${slope.stair.hi}→${slope.b1.nfEnd}）`);
+    check('落定后不沉进地形', slope.b1.settleSink > -0.05, `落定 20 帧 min(y-footHeight)=${slope.b1.settleSink}`);
+    // r408：这条判据原来是 `dip > -0.6 && burialFrames <= 15`（为了让 r407 量到的 -0.3197 / 12 帧能过）。
+    // 根因是 `stairAt` 的**侧沿硬边**（`along > width/2` 直接判不在梯上），脚高在 1 cm 内跳一整级，
+    // 缓动追不上 ⇒ err 负数十几帧。r408 给带宽外加了一个踏面进深的收角（见 tests/stair-seam-r408.mjs），
+    // 同一夹具实测 dip -0.0499 / 0 帧 ⇒ 判据收紧到「不到一个踏面（0.167）且一帧都不埋」。
+    check('梯脚交界瞬沉 ≤ 一个踏面且 0 帧', slope.b1.dip > -0.12 && slope.b1.burialFrames === 0, `瞬沉 ${slope.b1.dip}（${slope.b1.burialFrames} 帧 / ${slope.b1.dipFrames} 档）`);
+    check('落定后脚高贴踏面', slope.b1.settleErr < 0.02, `settle|y-footHeight|=${slope.b1.settleErr}（过程中缓动滞后 max ${slope.b1.maxLag}）`);
+    check('下坡经过中间踏面', slope.b1.treadLevels >= 3, `tread levels=${slope.b1.treadLevels}`);
+    check('单层落点在梯顶踏面（几何正确，不是缺陷）', slope.b2.sink > -0.02 && Math.abs(slope.b2.y1 - slope.b2.y0) < 0.02, `格宽 ${slope.geom.cellW} / 梯深 ${slope.geom.stepDepth} / 格心到梯脚 ${slope.geom.edgeToCenter} ⇒ y 恒 ${slope.b2.y0}，sink=${slope.b2.sink}`);
 
     // ── C. 关档对照：?houseFx=0 同夹具 7 s → 不爆火球、不压黑 ──────────────────────
     await p.goto('about:blank');

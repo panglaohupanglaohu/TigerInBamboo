@@ -100,10 +100,13 @@ ok('三角过渡带仍在（>100）', base.tris > 100, `${base.tris} 三角格`)
 console.log('\n② 方形档（square=1）—— 补丁内应当是正方');
 const sq0 = buildMixedGrid({ rigid: 20, mergeRate: 0.95, square: 1 });
 const sq = measure(sq0);
-ok('补丁数不变（换基不动拓扑）', sq.patches === base.patches, `${sq.patches} 块`);
-ok('四边格数不变', sq.quads === base.quads, `${sq.quads}`);
-ok('三角格数不变', sq.tris === base.tris, `${sq.tris}`);
-ok('顶点数不变（只移动、不增删）', sq.verts === base.verts && sq.vertsStable, `${sq.verts}`);
+/* r258 改了契约：**拓扑必须变**。老路径（共享顶点）靠"缩一缩"压不住翻面，
+ * 真解是给补丁造私有顶点、在 512 条 seam 边上补三角带 —— 顶点与三角格因此按设计增加。
+ * 所以这里不再要求"一格不动"，而是要求**增量能对上账**：三角格的增量必须等于缝带格数。 */
+ok('四边格数不变（只补三角，不动四边）', sq.quads === base.quads, `${sq.quads}`);
+ok('三角格增量 = 缝带格数（逐条对账，不瞒账）', sq.tris === base.tris + sq0.square.bandCells, `${base.tris} ＋ 缝带 ${sq0.square.bandCells} = ${sq.tris}`);
+ok('顶点 id 连续 0..n-1 且无重复（压实后数组下标即 id）', sq.vertsStable && sq.verts === sq0.verts.length, `${sq.verts} 个顶点 / 原 ${base.verts}`);
+ok('补丁数如实变多（缝带把四边↔四边的直接邻接切断）', sq.patches >= base.patches, `${base.patches} → ${sq.patches} 块`);
 ok('补丁内角偏差 p50 = 0°（← 26.55°）', sq.cornerP50 < 0.5, `${f2(sq.cornerP50)}°`);
 ok('补丁内角偏差 p90 < 1°（九成以上格子是精确正方）', sq.cornerP95 < 1, `${f2(sq.cornerP95)}°`);
 ok('补丁内角偏差 p50 至少降 20 倍', base.cornerP50 / Math.max(sq.cornerP50, 1e-6) >= 20, `${f2(base.cornerP50 / Math.max(sq.cornerP50, 1e-6))}×`);
@@ -116,7 +119,7 @@ const offAxis = sq0.cells.filter((c) => c.n === 4).filter((c) => {
   return Math.min(...[0, 30, 60].map((k) => { const d = Math.abs(a - k) % 90; return Math.min(d, 90 - d); })) > 5;
 }).length;
 ok('偏离三族轴向 > 5° 的四边格 < 8%（只是残留，不是块内乱转）', offAxis / sq.quads < 0.08, `${offAxis}/${sq.quads} = ${f2((100 * offAxis) / sq.quads)}%`);
-ok('三角过渡带仍在（不是把三角吃掉）', sq.tris === base.tris && sq.tris > 100, `${sq.tris} 三角格`);
+ok('三角过渡带仍在（缝带把三角带撑宽，不是把三角吃掉）', sq.tris > base.tris && sq.tris > 100, `${base.tris} → ${sq.tris} 三角格`);
 
 console.log('\n③ 方形档的返回值（如实：实际用了多大力、翻面几次、最大位移）');
 const g = buildMixedGrid({ rigid: 20, mergeRate: 0.95, square: 1 });

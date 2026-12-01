@@ -24,7 +24,21 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
       const result = await p.evaluate(async () => {
         const v = rea.view, T = await import('three');
         v.postExtras.set('clouddeck', true);
-        await new Promise((r) => setTimeout(r, 700));   // 让 rAF 跑几帧，deck 建好并喂过一轮 uniform
+        // r314：这里原来是固定 `setTimeout(700)` 等 rAF 跑几帧。SwiftShader 下页面只有 ~3.4fps
+        //（r314 实测 1.2s 只跑到 4 帧），700ms 常常一帧都没跑到，`deck.stats` 还没被
+        // preFrame→deck.update() 填上，就被读成 `{shadowPuffs:0, farPuffs:0}` 假红
+        //（第 3 批漂移门禁 `cloud-receiver-browser.cjs` 就栽在这）。改成等 stats 真的出现，
+        // 且远层团块 >0 —— 远层是否覆盖岛与 `uTime` 有关，可能还要再等一两帧。
+        const waitFor = async (fn, ms = 10000) => {
+          const t0 = performance.now();
+          while (!fn()) {
+            if (performance.now() - t0 > ms) return false;
+            await new Promise((r) => requestAnimationFrame(r));
+          }
+          return true;
+        };
+        await waitFor(() => v.postExtras.cloudDeck?.stats);
+        await waitFor(() => (v.postExtras.cloudDeck?.stats?.farPuffs ?? 0) > 0);
         const deck = v.postExtras?.cloudDeck;
         if (!deck) throw Error('no cloud deck');
         v.frameTown();

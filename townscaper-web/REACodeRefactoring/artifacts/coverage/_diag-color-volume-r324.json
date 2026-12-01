@@ -1,0 +1,71 @@
+{
+  "steps": [
+    {
+      "label": "00-bare",
+      "diffVsH0": 0,
+      "hash": "2eed84dede44"
+    },
+    {
+      "label": "01-onBeforeCompile-wrap",
+      "diffVsH0": 0,
+      "hash": "2eed84dede44"
+    },
+    {
+      "label": "02-onBeforeCompile-unwrap",
+      "diffVsH0": 4797,
+      "hash": "844476dc54de"
+    },
+    {
+      "label": "03-mask-sweep",
+      "diffVsH0": 87154,
+      "hash": "dec519dde051"
+    },
+    {
+      "label": "04-mode3-cycle",
+      "diffVsH0": 87154,
+      "hash": "a20686132504"
+    },
+    {
+      "label": "05-isolation-probes",
+      "diffVsH0": 87154,
+      "hash": "a20686132504"
+    },
+    {
+      "label": "06-textureonly-on",
+      "diffVsH0": 87154,
+      "hash": "558e2daa1a31"
+    },
+    {
+      "label": "07-textureonly-off",
+      "diffVsH0": 87154,
+      "hash": "a20686132504"
+    },
+    {
+      "label": "08-mods-restored-then-neutral",
+      "diffVsH0": 87154,
+      "hash": "6b47aa5b1f8c"
+    },
+    {
+      "label": "09-volumes-null",
+      "diffVsH0": 0,
+      "hash": "2eed84dede44"
+    },
+    {
+      "label": "10-volumes-base-again",
+      "diffVsH0": 87154,
+      "hash": "6b47aa5b1f8c"
+    }
+  ],
+  "bareReload": {
+    "hash": "a20686132504",
+    "camera": {
+      "yaw": 0.8796459430051422,
+      "pitch": 0.62
+    }
+  },
+  "camera": {
+    "yaw": 0.8796459430051422,
+    "pitch": 0.62,
+    "dist": null
+  }
+}

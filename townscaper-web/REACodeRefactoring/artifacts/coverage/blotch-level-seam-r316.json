@@ -1,0 +1,222 @@
+{
+  "hasFade": true,
+  "Level": 0.5,
+  "YSPAN": 2,
+  "H": 480,
+  "res": {
+    "m0": {
+      "boundaryRows": [
+        119,
+        239,
+        359,
+        479
+      ],
+      "seamMax": 18.325,
+      "restMax": 0,
+      "restP95": 0,
+      "withinMax": 0,
+      "seamMin": 0,
+      "ratio": 18325000,
+      "levelPerRow": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "m0fade": {
+      "boundaryRows": [
+        119,
+        239,
+        359,
+        479
+      ],
+      "seamMax": 0.421,
+      "restMax": 0.581,
+      "restP95": 0.444,
+      "withinMax": 0.581,
+      "seamMin": 0.046,
+      "ratio": 0.72,
+      "levelPerRow": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "m1": {
+      "boundaryRows": [
+        119,
+        239,
+        359,
+        479
+      ],
+      "seamMax": 1.377,
+      "restMax": 1.279,
+      "restP95": 0,
+      "withinMax": 1.279,
+      "seamMin": 0,
+      "ratio": 1.08,
+      "levelPerRow": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "m1fade": {
+      "boundaryRows": [
+        119,
+        239,
+        359,
+        479
+      ],
+      "seamMax": 1.16,
+      "restMax": 1.444,
+      "restP95": 0.146,
+      "withinMax": 1.444,
+      "seamMin": 0.017,
+      "ratio": 0.8,
+      "levelPerRow": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "m2": {
+      "boundaryRows": [
+        119,
+        239,
+        359,
+        479
+      ],
+      "seamMax": 29.333,
+      "restMax": 0,
+      "restP95": 0,
+      "withinMax": 0,
+      "seamMin": 0,
+      "ratio": 29333333.33,
+      "levelPerRow": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "m2fade": {
+      "boundaryRows": [
+        119,
+        239,
+        359,
+        479
+      ],
+      "seamMax": 0.56,
+      "restMax": 0.608,
+      "restP95": 0.504,
+      "withinMax": 0.608,
+      "seamMin": 0.046,
+      "ratio": 0.92,
+      "levelPerRow": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "oldIdentity": true,
+    "oldIdentityLegacy": true
+  },
+  "checks": [
+    {
+      "name": "换板行数 = 4（YSPAN 内跨板次数，含顶边那次）",
+      "pass": true,
+      "detail": "rows=119,239,359,479"
+    },
+    {
+      "name": "mode 0：板内一阶差分 = 0（y 只在换板时进场 → 坡面上必成横带）",
+      "pass": true,
+      "detail": "withinMax=0"
+    },
+    {
+      "name": "mode 0：换板处一阶差分 ≥ 10/255（肉眼可见色带）",
+      "pass": true,
+      "detail": "seamMax=18.325"
+    },
+    {
+      "name": "mode 1：换板处不比板内陡（ratio ≤ 3，即无可见横带）",
+      "pass": true,
+      "detail": "ratio=1.08× seamMax=1.377"
+    },
+    {
+      "name": "mode 1：换板处 < 10/255（色带判据，附注：该档 tint 振幅窄）",
+      "pass": true,
+      "detail": "seamMax=1.377"
+    },
+    {
+      "name": "mode 2：板内一阶差分 = 0（y 只在换板时进场 → 坡面上必成横带）",
+      "pass": true,
+      "detail": "withinMax=0"
+    },
+    {
+      "name": "mode 2：换板处一阶差分 ≥ 10/255（肉眼可见色带）",
+      "pass": true,
+      "detail": "seamMax=29.333"
+    },
+    {
+      "name": "mode 0：fade 0.25 后板内出现连续变化（withinMax > 0）",
+      "pass": true,
+      "detail": "withinMax=0.581"
+    },
+    {
+      "name": "mode 0：fade 0.25 后换板处不再比板内陡（ratio ≤ 3）",
+      "pass": true,
+      "detail": "ratio=0.72×"
+    },
+    {
+      "name": "mode 1：fade 0.25 后板内出现连续变化（withinMax > 0）",
+      "pass": true,
+      "detail": "withinMax=1.444"
+    },
+    {
+      "name": "mode 1：fade 0.25 后换板处不再比板内陡（ratio ≤ 3）",
+      "pass": true,
+      "detail": "ratio=0.8×"
+    },
+    {
+      "name": "mode 2：fade 0.25 后板内出现连续变化（withinMax > 0）",
+      "pass": true,
+      "detail": "withinMax=0.608"
+    },
+    {
+      "name": "mode 2：fade 0.25 后换板处不再比板内陡（ratio ≤ 3）",
+      "pass": true,
+      "detail": "ratio=0.92×"
+    },
+    {
+      "name": "fade=0 与改前 GLSL（git HEAD）逐像素相同 —— mode 2",
+      "pass": true,
+      "detail": "oldIdentity=true"
+    },
+    {
+      "name": "fade=0 与改前 GLSL（git HEAD）逐像素相同 —— mode 0",
+      "pass": true,
+      "detail": "oldIdentityLegacy=true"
+    },
+    {
+      "name": "view.blotchFade 默认 0",
+      "pass": true,
+      "detail": "before=0"
+    },
+    {
+      "name": "setBlotchFade(0.6) 抛 RangeError",
+      "pass": true,
+      "detail": "threw=RangeError"
+    },
+    {
+      "name": "setBlotchFade 0.25 → 0 可回位",
+      "pass": true,
+      "detail": "0.25 → 0"
+    }
+  ]
+}

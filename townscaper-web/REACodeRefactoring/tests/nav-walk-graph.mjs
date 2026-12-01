@@ -2,7 +2,8 @@
 // 片子：灰模上叠一层「每格一个点 + 黄线连邻格」的可走图，塔身上有竖着的连线（跨台阶的那几根）；
 //       岛一代代重新生成，每次都能从沙滩走遍所有台地。
 // 验收：四边网格多个 seed 的岛，从沙滩出发的最短路树覆盖所有 top>=2 的可走格（没有够不着的台地）；
-//       削台账（world.bnNavFix）自洽：passes<=6、lowered 等于真的被削低的 fill 次数、每次只削一道崖（2 层）。
+//       削台账（world.bnNavFix）自洽：passes<=6、lowered 等于**启发式自己**削低的 fill 次数（按调用方归因，
+//       生成期地形下调不计）、每次只削一道崖（2 层）。
 // 附记（本轮实测，写进 next 的缺口）：三角网格下岛的半径口径不匹配——R=5.4 把 radius 6 的网格铺满，
 //       整片没有 0 层海格，既无沙滩也无岸格，启发式只能空转（passes=0）。这里把它当断言固定下来，别再假装验过。
 import assert from 'node:assert/strict';
@@ -11,15 +12,34 @@ import { World } from '../src/core/world.js';
 import { generateBadNorth } from '../src/badnorth/island.js';
 import { buildNav } from '../src/world/navgraph.js';
 
+// 归因：取栈里**最内层**的 src 帧（跳过 tests/ 与 tools/）——「这次下调是谁做的」。
+const ROOT = '/REACodeRefactoring/';
+function callerFile() {
+  const stack = String(new Error().stack || '').split('\n').slice(1);
+  for (const line of stack) {
+    const m = line.match(/\(?(\/[^():]+\.(?:js|mjs)):(\d+):(\d+)\)?$/);
+    if (!m) continue;
+    if (!m[1].includes(ROOT)) continue;
+    const rel = m[1].slice(m[1].indexOf(ROOT) + ROOT.length);
+    if (rel.startsWith('tests/') || rel.startsWith('tools/')) continue;
+    return rel;
+  }
+  return 'unknown';
+}
+
 const gen = (make, seed) => {
   const world = new World(make({ radius: 6, seed }));
-  // 记账要对上「真的被削低的格」：包一层 fill，记下所有把 top 往下改的调用（只可能是第 3 步的启发式）
+  // 记账要对上「真的被削低的格」。r398：island.js 已改成先跑 generateTerrain（共享地形生成器）再叠玩法层，
+  // 生成期本身就会把某些格往低写（setback / 侵蚀回填，实测 7–27 次、差 1/2/3/5 层）。旧判据「凡是向下的
+  // fill 都是第 3 步削台」于是变成假红（quad/3 台账 163 ≠ 实际 175）。改成按调用方归因后，只有落在
+  // island.js 的才算启发式削台，生成期那几次留下来当负对照（证明归因不是空转）。
   const loweredFills = [];
   const origFill = world.fill.bind(world);
   world.fill = (c, lv, opt) => {
     const prev = world.top(c);
+    const by = lv < prev ? callerFile() : null;
     const out = origFill(c, lv, opt);
-    if (lv < prev) loweredFills.push({ id: c.id, from: prev, to: lv });
+    if (by) loweredFills.push({ id: c.id, from: prev, to: lv, by });
     return out;
   };
   generateBadNorth(world, seed);
@@ -42,9 +62,14 @@ for (const seed of [3, 7, 11, 19, 23, 31]) {
   assert.ok(fix, `quad/${seed} 应写下削台账`);
   assert.ok(fix.passes >= 1 && fix.passes <= 6, `quad/${seed} passes=${fix.passes}`);
   assert.equal(fix.unreachableAfter, 0, `quad/${seed} unreachableAfter=${fix.unreachableAfter}`);
-  assert.equal(fix.lowered, loweredFills.length, `quad/${seed} 台账 ${fix.lowered} ≠ 实际削低 ${loweredFills.length}`);
-  for (const f of loweredFills) assert.equal(f.from - f.to, 2, `quad/${seed} 格 ${f.id} 一次削了 ${f.from - f.to} 层，应只削一道崖`);
-  rows.push({ kind: 'quad', seed, terraces: terraces.length, lowered: loweredFills.length, passes: fix.passes, start: fix.start });
+  const navLowered = loweredFills.filter((f) => f.by.endsWith('badnorth/island.js'));
+  const genLowered = loweredFills.filter((f) => !f.by.endsWith('badnorth/island.js'));
+  assert.equal(navLowered.length + genLowered.length, loweredFills.length, `quad/${seed} 有 fill 归不到调用方`);
+  assert.equal(genLowered.length > 0 || fix.lowered === loweredFills.length, true,
+    `quad/${seed} 归因把生成期下调全吃了（${genLowered.length} 次），判据可疑`);
+  assert.equal(fix.lowered, navLowered.length, `quad/${seed} 台账 ${fix.lowered} ≠ 启发式削台 ${navLowered.length}（生成期另有 ${genLowered.length} 次下调，不计）`);
+  for (const f of navLowered) assert.equal(f.from - f.to, 2, `quad/${seed} 格 ${f.id} 一次削了 ${f.from - f.to} 层，应只削一道崖`);
+  rows.push({ kind: 'quad', seed, terraces: terraces.length, lowered: navLowered.length, genLowered: genLowered.length, passes: fix.passes, start: fix.start });
 }
 
 // 三角网格：固定「没有海格 → 启发式空转」这个事实（要么真的修好，要么一直报出来）

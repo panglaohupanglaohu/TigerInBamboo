@@ -1,0 +1,248 @@
+{
+  "range": [
+    176,
+    202
+  ],
+  "total": 35,
+  "bad": 6,
+  "batchIds": [
+    "1371460793032716290",
+    "1727324352264474664",
+    "793557992931266561",
+    "906416813810049025",
+    "974325184525201409",
+    "828984794407170048",
+    "797119718477991936",
+    "906425294533394432",
+    "890611046435627008",
+    "1710031224838771027",
+    "1260586697538113537",
+    "1769641473895432220",
+    "1205420678859632640",
+    "1664566546683899905",
+    "926903893866541057",
+    "1215642481162887168",
+    "823848950553780226",
+    "1704246032626762189",
+    "1579474420749725696",
+    "815236105079398400",
+    "865200072685912064",
+    "827216768783495168",
+    "1010979395719319552",
+    "1593215065423245313",
+    "1852334860137849222",
+    "827215002448846848"
+  ],
+  "results": [
+    {
+      "f": "ao-directional-tint-browser.cjs",
+      "code": 0,
+      "ms": 45367,
+      "tail": "  \"-Z\": 1.46 |  } | } | PASS ao directional tint: 逐轴左暖右冷 + 片内量级色偏 + 五档阶梯"
+    },
+    {
+      "f": "ao-stages-five-baked-browser.cjs",
+      "code": 0,
+      "ms": 46773,
+      "tail": "  \"warmB\": 36.76 |  } | } | PASS ao-stages five-stage baked ladder"
+    },
+    {
+      "f": "atlas-live-browser.cjs",
+      "code": 0,
+      "ms": 2356,
+      "tail": "PASS real GPU bake/release/zero-alpha, stable survivor pixels+UV, 512→1024 auto-grow with bit-identical pixel migration, oversize rejection, render failure rollback and renderer state, shared cross-leaf candidate page"
+    },
+    {
+      "f": "blotch-atlas-matrix-browser.cjs",
+      "code": 0,
+      "ms": 55957,
+      "tail": "  \"backDiff\": 0 |  } | } | PASS blotch atlas matrix: 跨地形(quad/mixed) × 跨距离(far/mid/near)，振幅不随距离衰减、屏幕梯度单调变缓、世界间距同量级"
+    },
+    {
+      "f": "bn-island-field-browser.cjs",
+      "code": 0,
+      "ms": 2714,
+      "tail": "PASS bn-island-field：三角 9604 · 小屋 6 / 候选 45 · 线框像素 39631 · 着色彩色像素 81566 · 黄屋顶 13492 · 噪声 0"
+    },
+    {
+      "f": "bn-island-front-order-browser.cjs",
+      "code": 0,
+      "ms": 3248,
+      "tail": "PASS bn-island-front-order：起点 8 · 最小间距 21.0 · 9% 多起点 3530px 480x234 探格27 · 9% 行序 2009px 214x53 探格7 · 终态差异 28140 · 噪声 0"
+    },
+    {
+      "f": "cave-light-pixel-browser.cjs",
+      "code": 0,
+      "ms": 14789,
+      "tail": "  \"r240OutsideBaseline\": 148839 |  } | } | PASS 15"
+    },
+    {
+      "f": "cloud-wind-browser.cjs",
+      "code": 0,
+      "ms": 72134,
+      "tail": "   \"spread\": 0.542 |   } |  } | ]"
+    },
+    {
+      "f": "color-volume-author-browser.cjs",
+      "code": 0,
+      "ms": 4092,
+      "tail": "  \"errors\": [] |  } | } | PASS 色容体作者面板：5 行×9 控件、每行 12 格色带、单特征改动零泄漏、连续档色数上升、Roof 只动色带、复位归零、0 error"
+    },
+    {
+      "f": "color-volume-features-browser.cjs",
+      "code": 1,
+      "ms": 55281,
+      "tail": "FAIL [ |   'cross-reload hash mismatch: 14898669ea8bc5d45b55fdee5eb4ab9b4b52f8a4e5efd017ba211607895126f1 vs bc9ab31f330beb361a7e882b5815e3f9e29c1a4bbd1879679f91119cad5b3103 diffPx=5585 samples=[{\"x\":397,\"y\":17,\"a\":[12,85,8],\"b\":[71,85,22]},{\"x\":398,\"y\":17,\"a\":[12,85,8],\"b\":[67,84,21]},{\"x\":399,\"y\":17,\"a\":[12,85,8],\"b\":[59,84,19]},{\"x\":400,\"y\":17,\"a\":[12,85,8],\"b\":[52,84,18]},{\"x\":402,\"y\":17,\"a\":[1"
+    },
+    {
+      "f": "door-queue-browser.cjs",
+      "code": 0,
+      "ms": 19336,
+      "tail": "  }, |   big: { waits: 10, maxHolders: 1, t: 33.47, insideMax: 2 }, |   off: { insideMax: 2, t: 32.6 } | }"
+    },
+    {
+      "f": "dust-ao-browser.cjs",
+      "code": 1,
+      "ms": 45069,
+      "tail": "   \"spacing\": 0.7 |   } |  } | }"
+    },
+    {
+      "f": "dust-trail-form-browser.cjs",
+      "code": 1,
+      "ms": 47964,
+      "tail": "  \"h\": 900 |  } | } | errors: []"
+    },
+    {
+      "f": "edit-fx-main-browser.cjs",
+      "code": 0,
+      "ms": 45534,
+      "tail": "  PASS ?editfx=0 整层关 — enabled=false · pending=0 · dropped=12 · onEdit 0 次 |   PASS 0 console error — 无 |  | PASS edit-fx-main-browser：11/11 项"
+    },
+    {
+      "f": "house-fire-slope-browser.cjs",
+      "code": 1,
+      "ms": 13542,
+      "tail": " | Error: FAIL 屋先起火后爆: 火 3s / 球 2.3s |     at check (/Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/house-fire-slope-browser.cjs:85:22) |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/house-fire-slope-browser.cjs:176:5"
+    },
+    {
+      "f": "kill-popup-browser.cjs",
+      "code": 0,
+      "ms": 15365,
+      "tail": "   \"sprites\": 3 |   } |  } | }"
+    },
+    {
+      "f": "leaf-crown-alpha-pitch-browser.cjs",
+      "code": 0,
+      "ms": 45978,
+      "tail": "READ 冠 alpha：存活率 0.904/0.944/0.939/0.954/0.959/0.952/0.956 · binN 3853/360/624/960/1666/2379/2132 · 面积比 0.55:0.936/11974 0.7:0.935/9836 0.85:0.936/7983 1:0.936/8521 1.15:0.921/9062 1.3:0.952/6393 · 咬掉 6.4%/6.5%/6.4%/6.4%/7.9%/4.8% · 咬边深度 p50/p90/max 0/1/5 0/1/6 0/1/10 0/1/9 0/2/11 0/1/8 · 解析咬掉 6.50% · R 61.74/55.95/50.41/52.08/53.71/45.11 · 对齐翻转 atlas/solid 20476/20367/8640/8259/13389 vs 20780/218"
+    },
+    {
+      "f": "palette-rows-browser.cjs",
+      "code": 0,
+      "ms": 69450,
+      "tail": "PASS palette.png multi-row {\"fixture\":{\"file\":\"palette-rows-r227.png\",\"bytes\":166,\"w\":16,\"h\":2,\"rowsDiffer\":16},\"rows\":2,\"strips\":[16,16],\"town0\":\"#dd6a5f\",\"row1\":[\"#f5d5d2\",\"#faeed3\",\"#ddebdb\"],\"row0\":[\"#ecdfc4\",\"#8b9fa6\",\"#cf5348\"],\"slotDiffRows\":15,\"vertexSplit\":{\"verts\":32748,\"onlyRow0\":23521,\"onlyRow1\":21944,\"shared\":2411}}"
+    },
+    {
+      "f": "planet-joint-groups-browser.cjs",
+      "code": 0,
+      "ms": 3528,
+      "tail": "PASS planet joint 模块组：组 [ 7, 294, 646 ] H [ 6, 6, 6 ] · joint 均 0.0408 vs spring 0.1379 · 最差边 0.2361 · lean 28.44 °· 折面 0 · 绿像素 31458"
+    },
+    {
+      "f": "planet-joint-minimax-browser.cjs",
+      "code": 0,
+      "ms": 3331,
+      "tail": "  L5 {\"l\":5,\"edges\":14,\"jacobi\":0.0335,\"minimax\":0.0335,\"sim\":0.0699,\"free\":0.0335,\"capPenalty\":0,\"mean\":0.0201,\"lean\":28.35,\"mmIters\":1,\"stalled\":true,\"pageJoint\":0.22,\"spring\":0.2398} |   L6 {\"l\":6,\"edges\":14,\"jacobi\":0.0393,\"minimax\":0.0393,\"sim\":0.0786,\"free\":0.0393,\"capPenalty\":0,\"mean\":0.0244,\"lean\":28.44,\"mmIters\":1,\"stalled\":true,\"pageJoint\":0.2361,\"spring\":0.2971} |   页面链 A/B [{\"l\":1,\"on\""
+    },
+    {
+      "f": "portrait-gear-browser.cjs",
+      "code": 0,
+      "ms": 749,
+      "tail": "PASS portrait gear 六档 [{\"gear\":\"none\",\"hash\":1438163531,\"gold\":3},{\"gear\":\"helmet\",\"hash\":3542074042,\"gold\":3},{\"gear\":\"nasal\",\"hash\":1084445906,\"gold\":3},{\"gear\":\"mail\",\"hash\":1410884188,\"gold\":3},{\"gear\":\"hood\",\"hash\":4098965830,\"gold\":2},{\"gear\":\"circlet\",\"hash\":997503133,\"gold\":380}]"
+    },
+    {
+      "f": "portraits-browser.cjs",
+      "code": 0,
+      "ms": 1497,
+      "tail": "PASS actual portrait canvas reproducibility, 24 distinct boards, invalid seeds and shared banner 4158563801 2895258314"
+    },
+    {
+      "f": "raid-boxes-c01-browser.cjs",
+      "code": 0,
+      "ms": 29433,
+      "tail": "  \"visible\": true, |   \"offVisible\": false |  } | ]"
+    },
+    {
+      "f": "shore-skirt-field-browser.cjs",
+      "code": 0,
+      "ms": 46077,
+      "tail": "PASS 裙带外圈场落点 {\"mixed\":{\"folds\":{\"tris\":806,\"neg\":2,\"pos\":804,\"share\":0.0024813895781637717},\"ring\":{\"n\":403,\"min\":0.27124999999999994,\"p50\":0.9480590820312504,\"max\":1.04625,\"mean\":0.9088458468254258,\"cv\":0.2037084679368015},\"old\":{\"n\":403,\"min\":0.5681940594626924,\"p50\":0.9223824295029575,\"max\":2.8350000000000004,\"mean\":1.1692586163010634,\"cv\":0.47418471000732604},\"oldFolds\":{\"tris\":806,\"neg\":30,\"p"
+    },
+    {
+      "f": "slots-catalog-browser.cjs",
+      "code": 0,
+      "ms": 2304,
+      "tail": "PASS slots catalog 8×8=64 {\"blocks\":64,\"ghost\":0}"
+    },
+    {
+      "f": "slots-expand-browser.cjs",
+      "code": 0,
+      "ms": 2316,
+      "tail": "PASS slots expand {\"w\":93,\"h\":360,\"col\":3,\"row\":4,\"cand\":27,\"elsewhere\":56,\"gutterAfter\":[225,199,143],\"ghost\":\"rgb(74, 67, 87)\",\"caretW\":11}"
+    },
+    {
+      "f": "sphere-joint-solver-browser.cjs",
+      "code": 0,
+      "ms": 4084,
+      "tail": "    \"tris\": 24765, |     \"fin\": true |   } | }"
+    },
+    {
+      "f": "squad-standards-browser.cjs",
+      "code": 0,
+      "ms": 47164,
+      "tail": "squad-standards-browser PASS [{\"kind\":\"quad\",\"standards\":3,\"shieldFaces\":24,\"changedPixels\":231,\"restored\":true},{\"kind\":\"mixed\",\"standards\":3,\"shieldFaces\":24,\"changedPixels\":383,\"restored\":true}]"
+    },
+    {
+      "f": "terrace-mesh-coverage-browser.cjs",
+      "code": 0,
+      "ms": 44804,
+      "tail": "   \"overhangFaces\": 0 |   } |  } | ]"
+    },
+    {
+      "f": "torch-fire-main-browser.cjs",
+      "code": 1,
+      "ms": 34598,
+      "tail": "  PASS 关档 torches 关 — c03.on.torches=false |   PASS 关档不抛火团 — torches=0 hits=0 | FAILED: FAIL 关档燃烧只按计时累计（无 1.1/枚 加成）: off burn=4.02 vs on burn=4.02（差 0.00） | errors:"
+    },
+    {
+      "f": "town-growth-browser.cjs",
+      "code": 0,
+      "ms": 45416,
+      "tail": "PASS 空水面起播 → 逐块生长 → 终态与一次性生成一致；相机不动；{\"total\":422,\"solids\":[39,58,245],\"cursors\":[65,96,422]}"
+    },
+    {
+      "f": "unit-promotion-browser.cjs",
+      "code": 0,
+      "ms": 46456,
+      "tail": "unit-promotion-browser PASS [{\"kind\":\"quad\",\"landed\":8,\"kills\":{\"kills\":5,\"level\":3,\"tier\":3,\"hp\":[3,3,0,\"small\"],\"stats\":{\"credited\":5,\"promoted\":2,\"last\":{\"uid\":1,\"level\":3}},\"promotedDelta\":2,\"creditedDelta\":5,\"uid\":1},\"instanceIdx\":0,\"changedPixels\":4451},{\"kind\":\"mixed\",\"landed\":8,\"kills\":{\"kills\":5,\"level\":3,\"tier\":3,\"hp\":[3,3,0,\"small\"],\"stats\":{\"credited\":5,\"promoted\":2,\"last\":{\"uid\":1,\"le"
+    },
+    {
+      "f": "whip-smear-browser.cjs",
+      "code": 1,
+      "ms": 23436,
+      "tail": "  expected: 0, |   operator: 'strictEqual', |   diff: 'simple' | }"
+    },
+    {
+      "f": "whip-smear-long-browser.cjs",
+      "code": 0,
+      "ms": 21567,
+      "tail": "PASS whip smear 长拖尾 r228：上限 280（慢 32 → 半速 60.37747924516226 → 快 280）、GPU cap32/200 剖面 {\"trail\":31,\"near\":171} / {\"trail\":199,\"near\":171}、孪生 maxDiff 0、实景 差分 78391 vs 81172（最远半径 1.882 vs 1.884）、停转恒等 { mean: 0, px: 125609 }"
+    },
+    {
+      "f": "wind-uniform-snow-browser.cjs",
+      "code": 0,
+      "ms": 49696,
+      "tail": "PASS wind-uniform-snow {\"默认档方向离散\":{\"p50\":0,\"max\":87.967},\"原作档方向离散\":{\"p50\":0,\"max\":0},\"原作档速度比\":{\"p50\":1,\"max\":1},\"雪在实心内\":{\"layered\":0,\"uniform\":62},\"穿建筑一步位移\":{\"uniform\":0.018,\"layered\":13.063},\"雪像素\":{\"snowPxUniform\":843,\"snowPxLayered\":575,\"snowOnDiff\":11234},\"噪声\":0,\"开合差分\":2153}"
+    }
+  ]
+}

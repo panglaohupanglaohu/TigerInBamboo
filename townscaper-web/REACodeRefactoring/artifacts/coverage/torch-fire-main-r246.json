@@ -1,5 +1,5 @@
 {
-  "ok": 16,
+  "ok": 19,
   "fixture": {
     "torches": true,
     "houseFx": true,
@@ -18,7 +18,7 @@
     "hits": 0,
     "burn": 0.32,
     "lost": false,
-    "sparks": 6,
+    "sparks": 10,
     "blasts": 0,
     "maxSlack": 0.5439,
     "arcSamples": 19
@@ -30,17 +30,201 @@
   "rest": {
     "torches": 2,
     "hits": 2,
-    "burn": 5.05,
+    "burn": 4.02,
     "lost": true,
     "fires": 2,
     "smoke": 2
+  },
+  "isoOn": {
+    "on": true,
+    "sec": 8,
+    "hits": 4,
+    "thrown": 4,
+    "maxBurn": 1.167,
+    "burnEnd": 0.925,
+    "lost": false,
+    "defenderAtDoor": true,
+    "trace": [
+      {
+        "s": 0,
+        "burn": 0,
+        "hits": 0
+      },
+      {
+        "s": 0.5,
+        "burn": 0,
+        "hits": 0
+      },
+      {
+        "s": 1,
+        "burn": 0.94,
+        "hits": 1
+      },
+      {
+        "s": 1.5,
+        "burn": 0.69,
+        "hits": 1
+      },
+      {
+        "s": 2,
+        "burn": 0.44,
+        "hits": 1
+      },
+      {
+        "s": 2.5,
+        "burn": 0.19,
+        "hits": 1
+      },
+      {
+        "s": 3,
+        "burn": 0,
+        "hits": 1
+      },
+      {
+        "s": 3.5,
+        "burn": 0.97,
+        "hits": 2
+      },
+      {
+        "s": 4,
+        "burn": 0.72,
+        "hits": 2
+      },
+      {
+        "s": 4.5,
+        "burn": 0.47,
+        "hits": 2
+      },
+      {
+        "s": 5,
+        "burn": 0.22,
+        "hits": 2
+      },
+      {
+        "s": 5.5,
+        "burn": 1.07,
+        "hits": 3
+      },
+      {
+        "s": 6,
+        "burn": 0.82,
+        "hits": 3
+      },
+      {
+        "s": 6.5,
+        "burn": 0.57,
+        "hits": 3
+      },
+      {
+        "s": 7,
+        "burn": 0.32,
+        "hits": 3
+      },
+      {
+        "s": 7.5,
+        "burn": 1.17,
+        "hits": 4
+      }
+    ]
   },
   "off": {
     "torches": false,
     "mid": 0,
     "rest": 0,
     "hits": 0,
-    "burn": 4.02
+    "burn": 4.02,
+    "iso": {
+      "on": false,
+      "sec": 8,
+      "hits": 0,
+      "thrown": 0,
+      "maxBurn": 0,
+      "burnEnd": 0,
+      "lost": false,
+      "defenderAtDoor": true,
+      "trace": [
+        {
+          "s": 0,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 0.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 1,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 1.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 2,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 2.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 3,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 3.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 4,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 4.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 5.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 6,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 6.5,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 7,
+          "burn": 0,
+          "hits": 0
+        },
+        {
+          "s": 7.5,
+          "burn": 0,
+          "hits": 0
+        }
+      ]
+    }
   },
   "pixel": {
     "box": [
@@ -49,20 +233,20 @@
       710,
       509
     ],
-    "orangeOn": 299,
+    "orangeOn": 291,
     "orangeOff": 0,
-    "diff": 121859,
+    "diff": 116217,
     "bbox": [
-      158,
-      50,
+      11,
+      84,
       783,
-      572
+      571
     ]
   },
   "mixed": {
     "torches": 2,
     "hits": 2,
-    "burn": 4.02,
+    "burn": 5,
     "lost": true,
     "fires": 2,
     "smoke": 2

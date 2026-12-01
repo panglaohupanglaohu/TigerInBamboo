@@ -62,3 +62,26 @@ View新增setSunPosition(方位,高度)与setPenumbra，太阳盘、渲染灯光
 - 裁判的 ×3 长影是其实现尺度差：默认不照抄，带宽绝对值因此不与裁判一致（机制与参数口径已对齐，宽度旋钮 bigSlopeScale 可复现）。
 - 原片演示"故意加深"，无源资产可做逐像素宽度对照；只能做到机制+参数口径对齐。
 - TigerMessenger 消费者：游戏实际跑 src/vendor/townscaper-rea-refactoring 旧副本（2026-10-31 vendored），无 penumbra 模块、view.js 仍是 PCFSoftShadowMap+ShadowMaterial 水面——本批改动要再 vendored 同步才会进游戏，本轮未同步。
+
+
+## r298 复核（2026-11-28T10:0x+08:00，仅补证据，不改码）
+
+- 抽帧复跑：`python3 tools/extract-review-frames.py 1305951750638231552` → 521 decoded 帧，6 张联系表本轮回看 **sheet-00 / 01 / 03**（sheet-02 / 04 / 05 沿用 2026-11 首次全看记录，本轮未重看，如实记）。
+- 复核结论：原文括注「here, the shadow is shown darker than it should be to demonstrate the effect」——**片内暗部是故意加深的演示值，不能当作目标色深**，所以本片不能用来标定影子浓度（与 1305948413872267265 的标定任务分开，避免拿演示值当基准）。
+- 片内仍在的机制：长影按塔高/太阳方位拉伸（sheet-01/03 投影长度随塔身增高与旋转同步变）、投影边缘是**分层半影带**（近端硬、远端散），编辑光标与白色方块手柄贯穿，均已在 `src/core/penumbra.js` / `src/light/penumbra.js` / `penumbra.html` 对上。
+- 未做项（与前次一致，不变）：侧墙半影（由 N·L 明暗承担）、形变面 ±L/2 采样近似、逐像素宽度对照。
+
+## r378 复核（2026-11-30T10:31+08:00，`src/` 零改动，只补全帧证据）
+
+- 抽帧：`python3 tools/extract-review-frames.py 1313840428685447170` → **501 decoded**，与 `data.js decodedFrames` 一致；联系表 **sheet-00 … sheet-05 六张全看**（本轮不沿用旧记录），原尺寸回看 f0210 / f0300 / f0456 / f0457 / f0460。
+- 逐帧：f0000–f0290 白天，右侧面板的**方形太阳盘 + 圆点手柄**停在盘面右上，楼体亮面朝左上、海面几乎无硬影（片内水面阴影像素极淡，只有一层灰调）；f0300 转夕照，左侧立面和屋顶被暖橙光扫过，盘面手柄已移到左下；f0310–f0456 全屏转夜，窗格逐扇点亮为暖黄，海面变深蓝，手柄停在盘面左下；**f0457 仍是夜（原生尺寸确认）**，f0458–f0459 起回到白天、手柄回盘面右上；f0460–f0500 白天环绕，楼群布局与 f0000 段一致。旧 note 写「457 附近恢复白天」，实测过渡在 **f0458**，差 1 帧，已在本轮记明。
+- 代码落点核对：`src/core/penumbra.js`（`castHeightShadow` / `threeShadow` / `penumbraStats`，世界单位高度场、三遍权重 [.8,.34,.44]）、`src/light/penumbra.js`（`bakeWaterPenumbra` 读 `view.sunDir`，`bakeVoxelPenumbra` 处理洞/悬挑双接收面）、`src/world/penumbra-layer.js`（贴水面 `PenumbraLayer`，强度随 `sun.intensity`）、`src/world/view.js:732 setSunPosition(azimuth, elevation)`；`penumbra.html` 的太阳盘 canvas（`#gizmo`）+ 方位/高度两个滑条就是片内那块面板的等价控件。片内「拖盘改日照」与本仓「拖盘/滑条改方位+高度、水面半影重烤」是同一件事。
+- 测试（全部实跑）：
+  - `node tests/penumbra.mjs` → `PASS`（三场掩码、内收真子集、世界尺度不变、max pooling）
+  - `node tests/penumbra-referee.mjs` → `PASS`（与裁判逐格一致、大体素坡率参数化、确定性、内收单调）
+  - `node tests/penumbra-terrain.mjs` → `PASS`（接收面按层打包 max err 0.0019、悬挑双接收面、材质链、关档还原）
+  - `node tests/penumbra-voxel.mjs` → `PASS`（1376 接收面 / hard 108 / band 47 / multiColumn 96）
+  - `node tests/penumbra-browser.cjs` → **REAL_EXIT 0**：mixed 65×73、水面格 659、半影带 484；quad 58×60、541 / 403；拖 `#az=-70` 后 `changed` 624 / 329 格、`sunDir.x<0`、纹理 dispose 1 次、World.version 不变；关档 disposed 3 / PCF 还原 / 层移除
+  - `node tests/penumbra3d-browser.cjs` → **REAL_EXIT 0**：体素接收面 6876（mixed）/ 5050（quad），multiColumn 12 / 10，关档全还原
+  - 截图 ViewImage 实看：`penumbra-quad-combined.png`（四联掩码 + 太阳盘 + 世界 341）、`penumbra-quad-pcf.png`（关档后 PCF 还原）、`penumbra-3d-quad.png`（体素档勾选、掩码在位）
+- 判定：**未腐化，机制等价**。`r378` 只把「457→458」这 1 帧偏差写正，不改账。

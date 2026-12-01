@@ -1,0 +1,208 @@
+{
+  "total": 29,
+  "bad": 3,
+  "batchIds": [
+    "1056992291108413446",
+    "1791049306213912823",
+    "931196707236392960",
+    "1015151731804721152",
+    "1056990611738451968",
+    "1164926304640229376",
+    "1015149712469524480",
+    "969860566322958336",
+    "863019585162932224",
+    "1015140880666300416",
+    "1147881669350891521",
+    "793545297376972801",
+    "818857408848130048",
+    "1016680972610359298",
+    "1024679338292256769",
+    "1259838941299183619",
+    "984813819280191488",
+    "1257213678056857600",
+    "903647529203634176",
+    "1707497006640365880",
+    "1707490932017279035",
+    "1671840905957978113",
+    "1654401054828638214",
+    "1427721874490933250",
+    "1430227487376781317",
+    "1448039167057879048"
+  ],
+  "results": [
+    {
+      "f": "c07-skin-decal-browser.cjs",
+      "code": 0,
+      "ms": 58290,
+      "tail": "    \"pngOk\": true |   } | }"
+    },
+    {
+      "f": "clay-ao-browser.cjs",
+      "code": 0,
+      "ms": 2397,
+      "tail": "clay-ao-browser PASS · AO 0.612–1.000（97 档）· 灰模暗像素 2594→16334 · 亮度 167.3→159.0 · 上色亮度 155.7→147.7 · 微调 7+7 点 · 台地 202.1→210.1"
+    },
+    {
+      "f": "coverage-r47-browser.cjs",
+      "code": 0,
+      "ms": 46027,
+      "tail": "  \"problems\": [] | } | PASS r47 runtime: shrubtex 着色器编译 / multitile WFC+AO / navmesh 面内流场"
+    },
+    {
+      "f": "cube-height-browser.cjs",
+      "code": 0,
+      "ms": 3307,
+      "tail": "  size: 16, |   faces: 6 | }"
+    },
+    {
+      "f": "field-surface-browser.cjs",
+      "code": 0,
+      "ms": 1388,
+      "tail": "0.34\t178\t172\t217\t7\t5008\t40 | 1\t708\t706\t859\t0\t30673\t63 | field-surface-browser PASS"
+    },
+    {
+      "f": "fire-browser.cjs",
+      "code": 1,
+      "ms": 19361,
+      "tail": "Error: {\"born\":0.10400000214576721,\"span\":0.949999988079071,\"birth\":0,\"halfAge\":0.5,\"fast\":0.026000000536441803,\"linear\":0.052000001072883606,\"expired\":true,\"invalid\":true,\"maxDelta\":2135,\"addDelta\":258034,\"deadRGB\":0,\"cleared\":true,\"bounded\":true,\"disposed\":6,\"detached\":true} |     at /Users/pangla"
+    },
+    {
+      "f": "frontier-candidates-browser.cjs",
+      "code": 0,
+      "ms": 2051,
+      "tail": "    deterministic: true |   } | ]"
+    },
+    {
+      "f": "grid-kinds-browser.cjs",
+      "code": 0,
+      "ms": 2315,
+      "tail": "  ], |   world: { cells: 169, vertices: 12174, calls: 1, changed: 45665 } | }"
+    },
+    {
+      "f": "island-stages-talk-browser.cjs",
+      "code": 0,
+      "ms": 7853,
+      "tail": "  帐篷层 superEdges 29/25/24/27 · 线网笔画 114/116/114/114 |   线网稀疏→稠密 drawn 0.12 → 0.57 → 0.99 → 1.00 / ink 4083 → 18970 → 32346 → 32758 |   线稿 ink 395 → 11352 → 27642 → 33217 · 自动推进 2.60s → 4.40s（lattice → strokes）"
+    },
+    {
+      "f": "shrub-band-browser.cjs",
+      "code": 0,
+      "ms": 47615,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "shrub-band-peredge-browser.cjs",
+      "code": 0,
+      "ms": 47344,
+      "tail": "  ✓ 截图 artifacts/coverage/shrub-band-peredge-on.png / artifacts/coverage/shrub-band-peredge-off.png（最深崖 drop=8） |  | ALL PASS 13/13"
+    },
+    {
+      "f": "shrub-band-scale-browser.cjs",
+      "code": 0,
+      "ms": 46207,
+      "tail": "APOTHEM_PX=130.09 |  | ALL PASS 3/3"
+    },
+    {
+      "f": "shrub-layer-band-browser.cjs",
+      "code": 0,
+      "ms": 20254,
+      "tail": "} |  | ALL PASS 11/11"
+    },
+    {
+      "f": "smoke-browser.cjs",
+      "code": 0,
+      "ms": 83605,
+      "tail": "    cap: true |   } | ]"
+    },
+    {
+      "f": "smoke-sampling-browser.cjs",
+      "code": 0,
+      "ms": 46492,
+      "tail": "    alignment: true |   } | ]"
+    },
+    {
+      "f": "spear-browser.cjs",
+      "code": 1,
+      "ms": 13156,
+      "tail": "    at UtilityScript.evaluate (<anonymous>:292:16) |     at UtilityScript.<anonymous> (<anonymous>:1:44) |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/spear-browser.cjs:2:551"
+    },
+    {
+      "f": "spear-hit-popup-browser.cjs",
+      "code": 0,
+      "ms": 15783,
+      "tail": "PASS spear hit-set ↔ damage popup 同源： {\"totalHits\":2,\"hitSet\":2,\"popups\":2,\"hpAfterA\":4,\"hpAfterB\":4,\"lethal\":{\"hits\":1,\"popups\":2,\"kills\":1,\"kinds\":[\"damage:4\",\"kill:10\"]}}"
+    },
+    {
+      "f": "spear-pose-browser.cjs",
+      "code": 0,
+      "ms": 46008,
+      "tail": "    spriteRoundTrip: true |   } | ]"
+    },
+    {
+      "f": "spear-sweep-browser.cjs",
+      "code": 1,
+      "ms": 13392,
+      "tail": "    at UtilityScript.evaluate (<anonymous>:292:16) |     at UtilityScript.<anonymous> (<anonymous>:1:44) |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/spear-sweep-browser.cjs:2:551"
+    },
+    {
+      "f": "spear-tilt-browser.cjs",
+      "code": 0,
+      "ms": 45634,
+      "tail": "PASS spear idle tilt [{\"grid\":\"quad\",\"idleDeg\":40,\"thrustDeg\":0,\"spearCount\":1,\"halfRecoverDeg\":20,\"tailRecoverDeg\":0},{\"grid\":\"mixed\",\"idleDeg\":40,\"thrustDeg\":0,\"spearCount\":1,\"halfRecoverDeg\":20,\"tailRecoverDeg\":0}]"
+    },
+    {
+      "f": "sprite-hit-browser.cjs",
+      "code": 0,
+      "ms": 40330,
+      "tail": "  { grid: 'quad', paused: true, goreRoundTrip: true, count: 2 }, |   { grid: 'mixed', paused: true, goreRoundTrip: true, count: 2 } | ]"
+    },
+    {
+      "f": "sprites-browser.cjs",
+      "code": 0,
+      "ms": 77000,
+      "tail": "    pool: 24 |   } | ]"
+    },
+    {
+      "f": "steel-frame-browser.cjs",
+      "code": 0,
+      "ms": 3565,
+      "tail": "ALL PASS | {\"scene\":\"steel\",\"legs\":14,\"cranks\":6,\"joints\":18,\"crankInward\":0.1037,\"footLevels\":[3,6,4],\"towerTies\":8,\"tieLevels\":[[3,5],[3],[3]],\"offSteel\":null,\"errors\":[]}"
+    },
+    {
+      "f": "terrain-burial-skirt-browser.cjs",
+      "code": 0,
+      "ms": 1246,
+      "tail": "terrain-burial-skirt-browser PASS · 墙裙面 4 · 檐下缺口 4 · 画布墙裙像素 313 · 墙裙带行数 9 · 檐影像素 433"
+    },
+    {
+      "f": "terrain-stages-browser.cjs",
+      "code": 0,
+      "ms": 1874,
+      "tail": "terrain-stages-browser PASS · tris 242 · 掩埋 peeking 3 · 屋顶像素 4997 · 台地像素 23237"
+    },
+    {
+      "f": "ui-interaction-browser.cjs",
+      "code": 0,
+      "ms": 4479,
+      "tail": "    } |   ] | }"
+    },
+    {
+      "f": "wfc-browser.cjs",
+      "code": 0,
+      "ms": 48366,
+      "tail": "  { kind: 'mixed', cells: 147, ok: true, deterministic: true }, |   { kind: 'quad', cells: 206, ok: true, deterministic: true } | ]"
+    },
+    {
+      "f": "wire-route-browser.cjs",
+      "code": 0,
+      "ms": 46842,
+      "tail": "    camera: { route: 0, yaw: 0, pitch: 0.3 } |   } | ]"
+    },
+    {
+      "f": "world-probes-browser.cjs",
+      "code": 0,
+      "ms": 80008,
+      "tail": "    closed: 0.8815162216841966 |   } | ]"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "frozenFramesIdentical": true,
+  "baseline": {
+    "legs": 14,
+    "ties": 8,
+    "verts": 12309,
+    "dark": 85503
+  },
+  "reveal": {
+    "action": "reveal",
+    "ok": true,
+    "mode": "reveal",
+    "cell": 2098,
+    "top": 4,
+    "editLevels": [
+      2,
+      3
+    ],
+    "commitMode": "fit",
+    "boundary": 4,
+    "planKind": "reveal",
+    "jobs": 5,
+    "revealedByKind": {
+      "column": 4,
+      "beam": 4,
+      "brace": 8,
+      "ladder-rail": 2,
+      "ladder-rung": 11
+    },
+    "hiddenByKind": {},
+    "planColumns": 18,
+    "legs": 18,
+    "ties": 8,
+    "collisions": 0,
+    "collisionWalkable": 0,
+    "solidAt": [
+      false,
+      false
+    ],
+    "topKept": true
+  },
+  "tower": {
+    "action": "reveal",
+    "ok": true,
+    "mode": "tower",
+    "cell": 223,
+    "top": 9,
+    "editLevels": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "commitMode": "fit",
+    "boundary": 4,
+    "planKind": "mixed",
+    "jobs": 4,
+    "revealedByKind": {
+      "column": 5,
+      "beam": 4,
+      "brace": 18,
+      "tie": 5,
+      "ladder-rail": 4,
+      "ladder-rung": 79,
+      "joint": 9
+    },
+    "hiddenByKind": {
+      "column": 5,
+      "beam": 7,
+      "brace": 26,
+      "tie": 6,
+      "ladder-rail": 2,
+      "ladder-rung": 36,
+      "joint": 7
+    },
+    "planColumns": 14,
+    "legs": 14,
+    "ties": 7,
+    "collisions": 0,
+    "collisionWalkable": 0,
+    "solidAt": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "topKept": true
+  },
+  "towerDark": 121716,
+  "changedPixels": 114874,
+  "darkPixels": {
+    "baseline": 85503,
+    "revealed": 131155,
+    "withdrawn": 85503
+  },
+  "changedAfterWithdraw": 0
+}

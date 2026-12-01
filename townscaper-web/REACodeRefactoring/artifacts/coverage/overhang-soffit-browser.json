@@ -27,7 +27,9 @@
       "eaveY": 2,
       "soffits": {
         "count": 2,
-        "area": 0.2413,
+        "skippedSlope": 0,
+        "slopeList": [],
+        "area": 0.2406,
         "yMin": 2,
         "yMax": 2,
         "inFrame": 2,
@@ -40,7 +42,7 @@
             "x": 0.81,
             "z": 0.25,
             "ndc": [
-              -0.01,
+              -0.012,
               -0.1
             ]
           },
@@ -62,24 +64,24 @@
           "level": 2,
           "y": 0.75,
           "lipSolid": 0,
-          "hit": 3.57,
-          "clear": 0.202,
+          "hit": 3.554,
+          "clear": 0.219,
           "reachesPillar": true
         },
         {
           "level": 3,
           "y": 1.25,
           "lipSolid": 0,
-          "hit": 3.57,
-          "clear": 0.202,
+          "hit": 3.581,
+          "clear": 0.191,
           "reachesPillar": true
         },
         {
           "level": 4,
           "y": 1.75,
           "lipSolid": 0,
-          "hit": 3.565,
-          "clear": 0.207,
+          "hit": 3.575,
+          "clear": 0.197,
           "reachesPillar": true
         }
       ],
@@ -93,25 +95,25 @@
       "pixels": {
         "W": 1440,
         "H": 741,
-        "diff": 8583,
+        "diff": 16385,
         "noise": 0,
         "box": [
-          710,
+          708,
           730,
           405,
           417
         ],
-        "under": 37.21,
-        "behind": 101.39,
+        "under": 37.09,
+        "behind": 100.02,
         "underP10": 36,
-        "behindP10": 101,
+        "behindP10": 100,
         "underP50": 37.07,
-        "behindP50": 101.07,
-        "underMin": 35.3,
+        "behindP50": 100,
+        "underMin": 35.1,
         "underMax": 39,
         "darkUnder": 1,
         "darkBehind": 0,
-        "px": 273
+        "px": 299
       },
       "capOff": {
         "triangles": 0,
@@ -119,8 +121,8 @@
         "columns": 0
       },
       "thin": {
-        "guardedArea": 0.2413,
-        "unguardedArea": 0.1391,
+        "guardedArea": 0.2406,
+        "unguardedArea": 0.1398,
         "flatArea": 0.3436,
         "guardedTris": 2,
         "unguardedTris": 2,
@@ -154,7 +156,9 @@
       "eaveY": 2,
       "soffits": {
         "count": 2,
-        "area": 0.1603,
+        "skippedSlope": 0,
+        "slopeList": [],
+        "area": 0.1597,
         "yMin": 2,
         "yMax": 2,
         "inFrame": 2,
@@ -164,7 +168,7 @@
             "inFrame": true,
             "unoccluded": true,
             "y": 2,
-            "x": 0.14,
+            "x": 0.13,
             "z": -0.4,
             "ndc": [
               0.011,
@@ -175,7 +179,7 @@
             "inFrame": true,
             "unoccluded": true,
             "y": 2,
-            "x": 0.31,
+            "x": 0.3,
             "z": -0.54,
             "ndc": [
               -0.007,
@@ -189,24 +193,24 @@
           "level": 2,
           "y": 0.75,
           "lipSolid": 0,
-          "hit": 3.465,
-          "clear": 0.142,
+          "hit": 3.458,
+          "clear": 0.149,
           "reachesPillar": true
         },
         {
           "level": 3,
           "y": 1.25,
           "lipSolid": 0,
-          "hit": 3.465,
-          "clear": 0.141,
+          "hit": 3.474,
+          "clear": 0.133,
           "reachesPillar": true
         },
         {
           "level": 4,
           "y": 1.75,
           "lipSolid": 0,
-          "hit": 3.461,
-          "clear": 0.145,
+          "hit": 3.469,
+          "clear": 0.138,
           "reachesPillar": true
         }
       ],
@@ -220,7 +224,7 @@
       "pixels": {
         "W": 1440,
         "H": 741,
-        "diff": 15732,
+        "diff": 16006,
         "noise": 0,
         "box": [
           712,
@@ -228,15 +232,15 @@
           404,
           416
         ],
-        "under": 48.65,
-        "behind": 95.91,
+        "under": 47.03,
+        "behind": 98.68,
         "underP10": 38,
-        "behindP10": 95.07,
+        "behindP10": 96.14,
         "underP50": 39,
-        "behindP50": 95.07,
+        "behindP50": 98.14,
         "underMin": 38,
-        "underMax": 127.7,
-        "darkUnder": 0.915,
+        "underMax": 121.6,
+        "darkUnder": 0.919,
         "darkBehind": 0,
         "px": 260
       },
@@ -246,8 +250,8 @@
         "columns": 0
       },
       "thin": {
-        "guardedArea": 0.1603,
-        "unguardedArea": 0.0453,
+        "guardedArea": 0.1597,
+        "unguardedArea": 0.0465,
         "flatArea": 0.2032,
         "guardedTris": 2,
         "unguardedTris": 2,

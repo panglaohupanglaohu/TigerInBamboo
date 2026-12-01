@@ -5,18 +5,69 @@
       "modes": [
         {
           "mode": "steps",
-          "segments": 616,
-          "version": 781
+          "softTops": true,
+          "levelHeight": 0.5,
+          "rawSegments": 863,
+          "drawnSegments": 594,
+          "seamless": 269,
+          "countIdentity": true,
+          "maxErr": 2.38e-7,
+          "maxSliceErr": 0,
+          "cornerDyMax": 0.375,
+          "cornerDyRatio": 0.75,
+          "softVerts": 125,
+          "softExpected": 125,
+          "softVertPct": 10.5,
+          "softGroups": 396,
+          "levels": [
+            1,
+            10
+          ],
+          "version": 829
         },
         {
           "mode": "wire",
-          "segments": 2005,
-          "version": 781
+          "softTops": true,
+          "levelHeight": 0.5,
+          "rawSegments": 2255,
+          "drawnSegments": 1986,
+          "seamless": 269,
+          "countIdentity": true,
+          "maxErr": 2.38e-7,
+          "maxSliceErr": 0,
+          "cornerDyMax": 0.4,
+          "cornerDyRatio": 0.8,
+          "softVerts": 890,
+          "softExpected": 890,
+          "softVertPct": 22.4,
+          "softGroups": 396,
+          "levels": [
+            1,
+            10
+          ],
+          "version": 829
         },
         {
           "mode": "shore",
-          "segments": 166,
-          "version": 781
+          "softTops": true,
+          "levelHeight": 0.5,
+          "rawSegments": 160,
+          "drawnSegments": 160,
+          "seamless": 0,
+          "countIdentity": true,
+          "maxErr": 9.5e-8,
+          "maxSliceErr": 0,
+          "cornerDyMax": 0,
+          "cornerDyRatio": 0,
+          "softVerts": 0,
+          "softExpected": 0,
+          "softVertPct": 0,
+          "softGroups": 396,
+          "levels": [
+            1,
+            6
+          ],
+          "version": 829
         }
       ],
       "cache": {
@@ -29,18 +80,69 @@
       "modes": [
         {
           "mode": "steps",
-          "segments": 488,
-          "version": 672
+          "softTops": true,
+          "levelHeight": 0.5,
+          "rawSegments": 627,
+          "drawnSegments": 477,
+          "seamless": 150,
+          "countIdentity": true,
+          "maxErr": 2.38e-7,
+          "maxSliceErr": 0,
+          "cornerDyMax": 0.416667,
+          "cornerDyRatio": 0.833,
+          "softVerts": 114,
+          "softExpected": 114,
+          "softVertPct": 11.9,
+          "softGroups": 265,
+          "levels": [
+            1,
+            10
+          ],
+          "version": 662
         },
         {
           "mode": "wire",
-          "segments": 1454,
-          "version": 672
+          "softTops": true,
+          "levelHeight": 0.5,
+          "rawSegments": 1595,
+          "drawnSegments": 1445,
+          "seamless": 150,
+          "countIdentity": true,
+          "maxErr": 2.38e-7,
+          "maxSliceErr": 0,
+          "cornerDyMax": 0.416667,
+          "cornerDyRatio": 0.833,
+          "softVerts": 672,
+          "softExpected": 672,
+          "softVertPct": 23.3,
+          "softGroups": 265,
+          "levels": [
+            1,
+            10
+          ],
+          "version": 662
         },
         {
           "mode": "shore",
-          "segments": 117,
-          "version": 672
+          "softTops": true,
+          "levelHeight": 0.5,
+          "rawSegments": 114,
+          "drawnSegments": 114,
+          "seamless": 0,
+          "countIdentity": true,
+          "maxErr": 9.5e-8,
+          "maxSliceErr": 0,
+          "cornerDyMax": 0,
+          "cornerDyRatio": 0,
+          "softVerts": 0,
+          "softExpected": 0,
+          "softVertPct": 0,
+          "softGroups": 265,
+          "levels": [
+            1,
+            6
+          ],
+          "version": 662
         }
       ],
       "cache": {

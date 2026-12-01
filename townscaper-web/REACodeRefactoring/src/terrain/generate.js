@@ -22,8 +22,8 @@ import { placeLedges, thinLedges } from './thin-platform.js';
 import { fbm, ridged, clamp01, smoothstep, makeRng } from '../core/noise.js';
 
 export function generateTerrain(world, {
-  seed = 7, maxLevels = 8, towers = 3, canyons = true, rivers = 2, caves = 2, beach = true, features = true, drainage = false, riverNetwork = false, softSlopes = false,
-  riverRelax = false, lakes = false, erosion = null, basins = 0, softRelax = false, ledges = 0,
+  seed = 7, maxLevels = 8, towers = 3, canyons = true, rivers = 2, caves = 2, beach = true, features = true, drainage = false, riverNetwork = false, softSlopes = false, setback = 0,
+  riverRelax = false, lakes = false, erosion = null, basins = 0, softRelax = false, ledges = 0, shoreSoft = 0, gateSteps = 0, steepen = 0,
 } = {}) {
   // r55: riverRelax = BFS gentle-slope collapse around carved rivers; lakes = joint lake/hole rebuild
   // (water-mode fill + every dangling river and every lake spill re-linked to the sea); erosion = stream power.
@@ -89,6 +89,23 @@ export function generateTerrain(world, {
     }
   }
 
+  // 4b) 层层退台（用户 2026-11-29：不许"上下一般粗"）：格子层级 ≤ 1 + 离低地 BFS 步数 × setback。
+  // 外圈贴着水/滩只能是低层，越往岛内才许越高 → 台地轮廓层层内缩成退缩金字塔，不是一根直柱捅到海。
+  if (setback > 0) {
+    const dist = new Int32Array(cells.length).fill(-1), q = [];
+    for (const c of cells) if (level[c.id] <= 1) { dist[c.id] = 0; q.push(c.id); }
+    for (let h = 0; h < q.length; h++) for (const id of cells[q[h]].edgeNeighbors) if (id >= 0 && dist[id] < 0) { dist[id] = dist[q[h]] + 1; q.push(id); }
+    // 陡崖侧"层与层距离拉短"（用户 2026-11-30）：陡崖省允许同距离更高 → 剖面更陡、台肩更窄
+    for (const c of cells) if (level[c.id] > 1 && dist[c.id] >= 0) {
+      const st = steepen > 1 && sharp && sharp[c.id] >= 0.5 ? setback * steepen : setback;
+      level[c.id] = Math.max(1, Math.min(level[c.id], 1 + Math.round(dist[c.id] * st)));
+    }
+    // 海岸带划入缓坡省（用户 2026-11-29："哪些阶梯需要取消掉，让士兵走斜坡"）：滩头向上 shoreSoft 环
+    // 内全算缓坡——limitSoftSlopes 把邻差压到 ≤1 层（断层取消），softTops 再把台阶渲成连续斜面。
+    // 士兵从任何滩头上岛走的都是斜坡；更靠内的陡崖省照旧保留 sharp cliffs。
+    if (sharp && shoreSoft > 0) for (const c of cells) if (dist[c.id] >= 0 && dist[c.id] <= shoreSoft) sharp[c.id] = 0;
+  }
+
   // 5) 峡谷
   if (canyons) {
     for (const c of cells) {
@@ -101,6 +118,12 @@ export function generateTerrain(world, {
 
   // 5b) 缓坡连续化（softRelax，需 softSlopes）：缓坡省里相邻两格最多差 1 层，world.softTops 才能把它们连成连续坡面
   const softLimit = sharp && softRelax ? limitSoftSlopes(cells, level, sharp, softRelax === true ? {} : softRelax) : null;
+
+  // 5c) 台阶门禁（gateSteps，用户 2026-11-30）：一层到上一层只留 1–2 处不同方向可达，
+  //     其余 1 级差的下方格塌一层变崖——多余阶梯消失、台肩同时收窄。
+  //     先收薄台肩（崖省 1 格深的窄肩环并入高区，"层与层距离拉短"），再稀疏门禁。
+  const shelves = sharp && gateSteps ? thinShelves(cells, level, sharp, { passes: 2 }) : null;
+  const gates = gateSteps ? sparseSteps(cells, level, sharp, { maxGates: gateSteps === true ? 2 : gateSteps }) : null;
 
   world.reset();
   world.lakes = null;
@@ -156,7 +179,122 @@ export function generateTerrain(world, {
   // 开凿顺序流向只在河格仍是生成时那批时有效（洞窟/特征只改非河格，填洼会清掉被抬的河段）。
   if(world.riverFlow)world.riverFlow.version=world.version;
   if(world.lakes)world.lakes.version=world.version;
-  return { relax, joint, holes, lakes: world.lakes?.lakes.length ?? 0, riverNetwork:network, drainage:world.drainage, rivers: drainage?world.river.reduce((a,b)=>a+b,0):riverCells.length, features: feat, ledges: world.ledgeReport };
+  return { relax, joint, holes, gates, shelves, lakes: world.lakes?.lakes.length ?? 0, riverNetwork:network, drainage:world.drainage, rivers: drainage?world.river.reduce((a,b)=>a+b,0):riverCells.length, features: feat, ledges: world.ledgeReport };
+}
+
+/**
+ * 薄台肩收紧（用户 2026-11-30 "陡崖侧层与层的距离拉短"）：陡崖省里 1 格深的窄肩环
+ * ——贴着 ≥+2 层高墙、且同级邻居也全部贴墙——并入高区最低邻层。崖面在薄肩处连成整墙，
+ * 一层贴一层的"蛋糕齿"消失；宽台地（内部同级邻居不贴墙的）不动。最多 passes 遍，只收薄缘。
+ */
+export function thinShelves(cells, level, sharp, { passes = 2 } = {}) {
+  let merged = 0;
+  for (let pass = 0; pass < passes; pass++) {
+    const raise = [];
+    for (const c of cells) {
+      const lv = level[c.id];
+      if (lv < 2 || (sharp && sharp[c.id] < 0.5)) continue;
+      let up = Infinity, hasUp = false, same = 0, wideSame = false;
+      for (const nb of c.edgeNeighbors) {
+        if (nb < 0) continue;
+        const l = level[nb];
+        if (l >= lv + 2) { hasUp = true; if (l < up) up = l; }
+        else if (l === lv) { same++; let nUp = false; for (const nn of cells[nb].edgeNeighbors) if (nn >= 0 && level[nn] >= lv + 2) { nUp = true; break; } if (!nUp) wideSame = true; }
+      }
+      if (hasUp && !wideSame) raise.push([c.id, up]);
+    }
+    if (!raise.length) return { merged, passes: pass };
+    for (const [id, up] of raise) { level[id] = up; merged++; }
+  }
+  return { merged, passes };
+}
+
+/**
+ * 台阶门禁稀疏化（用户 2026-11-30："从一层到上一层有一到两处不同方向可达即可；
+ * 同一层面他处可达上层，本层没必要再构建阶梯"）。
+ * 每个 lv|lv+1 区对之间，1 级差可爬边超过 maxGates 条时：挑绕低区质心方向最分散的
+ * ≤2 条留作"门"，其余低侧格塌一层（lv→lv-1）变成 2 级崖。塌落会制造新的 1 级差边，
+ * 迭代到稳定（只降不升保证终止）。滩格（lv=1）不塌——1|2 边界不参与，海岸缓坡环全保留；
+ * 门的 tread（下侧踏板格）和贴门的格保留。河流/relax 在之后跑，河道天然再补一条可达廊道。
+ */
+export function sparseSteps(cells, level, sharp, { maxGates = 2, minLevel = 2 } = {}) {
+  const n = cells.length;
+  const comp = new Int32Array(n), stack = [];
+  const regionsAt = (lv) => {
+    comp.fill(-1);
+    let nc = 0;
+    for (const c of cells) {
+      if (level[c.id] !== lv || comp[c.id] >= 0) continue;
+      comp[c.id] = nc; stack.length = 0; stack.push(c.id);
+      while (stack.length) {
+        const id = stack.pop();
+        for (const nb of cells[id].edgeNeighbors) if (nb >= 0 && level[nb] === lv && comp[nb] < 0) { comp[nb] = nc; stack.push(nb); }
+      }
+      nc++;
+    }
+    return comp.slice();
+  };
+  let collapsed = 0, residual = 0, keptGates = 0, passes = 0;
+  for (let iter = 0; iter < 40; iter++) {
+    let changed = false, top = 0;
+    for (const c of cells) top = Math.max(top, level[c.id]);
+    for (let lv = minLevel; lv < top; lv++) {
+      const up = regionsAt(lv + 1), lo = regionsAt(lv);
+      // (低区, 高区) 分组 1 级差边
+      const pairs = new Map();
+      for (const c of cells) {
+        if (level[c.id] !== lv) continue;
+        for (const nbId of c.edgeNeighbors) {
+          if (nbId < 0 || level[nbId] !== lv + 1) continue;
+          const key = lo[c.id] * 100003 + up[nbId];
+          let p = pairs.get(key);
+          if (!p) { p = { lo: lo[c.id], edges: [] }; pairs.set(key, p); }
+          p.edges.push([c.id, nbId]);
+        }
+      }
+      if (!pairs.size) continue;
+      const centroids = new Map();
+      const centroid = (rid) => {
+        let ct = centroids.get(rid);
+        if (!ct) { let x = 0, z = 0, m = 0; for (const c of cells) if (lo[c.id] === rid) { x += c.cx; z += c.cz; m++; } ct = [x / m, z / m]; centroids.set(rid, ct); }
+        return ct;
+      };
+      // 门边 = 小区对的全部边 + 大区对里贴所选 pad 的边；门边的下侧格是 tread，保护。
+      // 只有"一条门边都没有"的低侧格才塌——塌错的会把留好的门一起毁掉。
+      const protectedR = new Set(), collapseCand = [];
+      for (const p of pairs.values()) {
+        if (p.edges.length <= maxGates) { for (const [r] of p.edges) protectedR.add(r); keptGates += p.edges.length; continue; }
+        const [cx, cz] = centroid(p.lo);
+        const cand = [...new Set(p.edges.map(([, u]) => u))];
+        const ang = (id) => Math.atan2(cells[id].cz - cz, cells[id].cx - cx);
+        let g1 = cand[0], g2 = -1, best = -1;
+        for (const u of cand) for (const v of cand) {
+          if (u === v) continue;
+          let d = Math.abs(ang(u) - ang(v)); if (d > Math.PI) d = 2 * Math.PI - d;
+          if (d > best) { best = d; g1 = u; g2 = v; }
+        }
+        const pads = new Set([g1]);
+        if (g2 >= 0 && best >= Math.PI / 4) pads.add(g2);   // 方向差 ≥45° 才留第二处
+        keptGates += pads.size;
+        for (const [r, u] of p.edges) (pads.has(u) ? protectedR.add(r) : collapseCand.push(r));
+      }
+      for (const r of collapseCand) {
+        if (level[r] !== lv || level[r] <= 1) continue;
+        if (protectedR.has(r)) { residual++; continue; }
+        // 只塌"通向陡崖省"的台阶（上侧格在崖省）：纯缓坡坡面本来就是连续可走的斜坡，
+        // 塌了等于又造崖，与降陡崖密度相反。无省图时全部算崖。
+        if (sharp) {
+          let toCliff = false;
+          for (const nb of cells[r].edgeNeighbors) if (nb >= 0 && level[nb] === lv + 1 && sharp[nb] >= 0.5) { toCliff = true; break; }
+          if (!toCliff) continue;
+        }
+        level[r] = lv - 1; collapsed++; changed = true;
+      }
+    }
+    passes = iter + 1;
+    if (!changed) break;
+  }
+  return { collapsed, residual, keptGates, passes };
 }
 
 /**
@@ -256,13 +394,14 @@ export function limitSoftSlopes(cells, level, sharp, { step = 1, pinned = null }
   return { lowered, volume, step };
 }
 
-/** 0 = 缓坡省，1 = 陡崖省；阈值取本场分位数（REACode/overhangterrain p30/p58）。 */
+/** 0 = 缓坡省，1 = 陡崖省；阈值取本场分位数（REACode/overhangterrain p30/p58；
+ *  2026-11-30 用户"降陡崖密度"：p30/p58→p45/p78，陡崖省约 42%→22%，集中成零星崖块）。 */
 export function slopeMask(cells, seed) {
   let span = 0;
   for (const c of cells) span = Math.max(span, Math.hypot(c.cx, c.cz));
   const raw = cells.map((c) => fbm(c.cx / (span * 2) * 1.3 + 21.3, c.cz / (span * 2) * 1.3 + 9.4, { octaves: 3, freq: 2, seed: seed + 57 }));
   const sorted = [...raw].sort((a, b) => a - b);
-  const lo = sorted[Math.floor(sorted.length * 0.3)], hi = sorted[Math.floor(sorted.length * 0.58)];
+  const lo = sorted[Math.floor(sorted.length * 0.45)], hi = sorted[Math.floor(sorted.length * 0.78)];
   return Float32Array.from(raw, (v) => smoothstep(lo, hi, v));
 }
 

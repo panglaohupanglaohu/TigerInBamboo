@@ -1,0 +1,146 @@
+{
+  "range": [
+    202,
+    228
+  ],
+  "total": 18,
+  "bad": 1,
+  "batchIds": [
+    "1471817524148940807",
+    "1703750394164199473",
+    "1482346496460828674",
+    "1197909675443916803",
+    "1849427564034498642",
+    "1699146321318314094",
+    "1768627849529893109",
+    "1699038611125985317",
+    "1344290848180203523",
+    "1238474550511308800",
+    "1708815475801505819",
+    "1015142746372366336",
+    "1580835075629133825",
+    "1198957499027795969",
+    "1189902695303458816",
+    "959530111187013632",
+    "798580832906739712",
+    "787319655648100352",
+    "1241046107125399552",
+    "1579483114178768898",
+    "1707490274425884929",
+    "1212732478458343424",
+    "958410200146497537",
+    "1430224300003545091",
+    "1061221291137605633",
+    "978211952504852480"
+  ],
+  "results": [
+    {
+      "f": "banner-browser.cjs",
+      "code": 0,
+      "ms": 77554,
+      "tail": "  ], |   scenes: [ 'town', 'terrain', 'badnorth' ], |   errors: [] | }"
+    },
+    {
+      "f": "color-lab-browser.cjs",
+      "code": 0,
+      "ms": 49682,
+      "tail": "      violations: 0 |     } |   } | ]"
+    },
+    {
+      "f": "contrast-colors-page-browser.cjs",
+      "code": 0,
+      "ms": 46757,
+      "tail": "PASS contrast colours: 6950 tris / 10359 edges, sameDE 15.08→0.20, contrastDE 15.75→16.67 (min 13.38), spread 10.48→2.19, stageDiff 208729px"
+    },
+    {
+      "f": "courtyard-grass-browser.cjs",
+      "code": 1,
+      "ms": 300008,
+      "tail": "PASS 庭院草：封闭 26 格 / 开口 0 格 / 矮墙 0 边 ·  子区 · 绿像素 3496"
+    },
+    {
+      "f": "flag-pause-browser.cjs",
+      "code": 0,
+      "ms": 46765,
+      "tail": "    constraintError: 1.3877787807814457e-16, |     visibleAngle: { flagIndex: 0, yaw: 3.141592653589793, pitch: 0.3 } |   } | ]"
+    },
+    {
+      "f": "house-project-browser.cjs",
+      "code": 0,
+      "ms": 131720,
+      "tail": "    undoRestoresIdentity: true, |     invalidImportZeroWrites: true |   } | ]"
+    },
+    {
+      "f": "impostor-pitch-auto-browser.cjs",
+      "code": 0,
+      "ms": 49713,
+      "tail": "PASS pitch auto: 0.62 single → 1.4 multi(3×8) → 1.0 hold → 0.9 single → off@1.4 single → on auto; crown 4755 → 16641 (3.50x), 0 error"
+    },
+    {
+      "f": "impostor-topdown-browser.cjs",
+      "code": 0,
+      "ms": 16113,
+      "tail": "PASS top-down pitch=1.4: crown px 7041 -> 16563 (2.35x), changed 58806px, atlas {\"fields\":3,\"pitches\":[0.12,0.42,0.85],\"instances\":[36,27,16],\"on\":true,\"visible\":{\"pitch\":3,\"single\":0}}"
+    },
+    {
+      "f": "impostor-view-browser.cjs",
+      "code": 0,
+      "ms": 52398,
+      "tail": "PASS actual shared shader GPU anchor transform, parallel ortho rays, perspective parallax, 64-sector sweep/wrap, top-down and shared cloud atlas"
+    },
+    {
+      "f": "leaf-atlas-shared-browser.cjs",
+      "code": 0,
+      "ms": 63733,
+      "tail": "PASS 共享单例 + TownSkin 同纹理对象绑定/还原 {\"singleton\":{\"sharedFlag\":true,\"uniformIsTexture\":true,\"singletonAcrossInstances\":true,\"singletonAcrossSurfaces\":true,\"size\":[128,128],\"cornerAlpha\":255,\"outsideAlpha\":0},\"townskin\":{\"boundIsSkinTex\":true,\"notOwnAtlas\":true,\"alphaOutside\":255,\"cornerSame\":true,\"skinned\":28752,\"slots\":60,\"mismatch\":0,\"restored\":true,\"rebound\":true}}"
+    },
+    {
+      "f": "level-flora-browser.cjs",
+      "code": 0,
+      "ms": 49438,
+      "tail": "    positionsPreserved: true, |     colorsRestored: true |   } | ]"
+    },
+    {
+      "f": "obj-scene-browser.cjs",
+      "code": 0,
+      "ms": 98341,
+      "tail": "PASS scene OBJ+MTL real download [{\"grid\":\"mixed\",\"groups\":{\"town\":10916,\"water\":2,\"flowers\":24,\"shrubs\":13200},\"bytes\":11762810},{\"grid\":\"quad\",\"groups\":{\"town\":12185,\"water\":2,\"flowers\":30,\"shrubs\":12000},\"bytes\":11544408}]"
+    },
+    {
+      "f": "ornament-browser.cjs",
+      "code": 0,
+      "ms": 4300,
+      "tail": "  uniformOnlyUpdates: true, |   invalidUpdateRejected: true, |   playbackAndStop: true | }"
+    },
+    {
+      "f": "qa-monkey-page-browser.cjs",
+      "code": 0,
+      "ms": 50769,
+      "tail": "PASS {\"monkey\":{\"steps\":40,\"counts\":{\"stack\":23,\"carve\":2,\"float\":8,\"drop\":5,\"paint\":2},\"checks\":4,\"allSame\":true,\"uncovered\":0,\"unsupported\":0,\"surfaceChecks\":4,\"floating\":9,\"restored\":true,\"ops\":[\"carve\",\"drop\",\"float\",\"paint\",\"stack\"]},\"monkeyStatus\":\"通过：40 步 {\\\"stack\\\":23,\\\"carve\\\":2,\\\"float\\\":8,\\\"drop\\\":5,\\\"paint\\\":2}；增量=整体 4/4；墙带未覆盖 0 · 失支撑 0（核 4 次）；结束悬空体块 9；还原摘要一致 true\",\"stilts\":{\"cell\":189"
+    },
+    {
+      "f": "rock-island-stages-browser.cjs",
+      "code": 0,
+      "ms": 3695,
+      "tail": "stage 3 {\"nonSea\":53803,\"light\":0,\"flat\":46055,\"top\":0,\"wall\":0,\"cyan\":1453,\"yellow\":1709,\"white\":0,\"darkLine\":5} | stage 4 {\"nonSea\":54083,\"light\":0,\"flat\":0,\"top\":20923,\"wall\":24415,\"cyan\":0,\"yellow\":0,\"white\":4154,\"darkLine\":13} | cycle {\"before\":{\"seed\":4,\"tris\":8091,\"land\":474,\"top\":18},\"runs\":[{\"stage\":0,\"rounds\":1,\"seed\":5,\"tris\":9561,\"land\":493,\"cells\":830,\"blocks\":18},{\"stage\":0,\"rounds\":"
+    },
+    {
+      "f": "rockforms-page-browser.cjs",
+      "code": 0,
+      "ms": 28864,
+      "tail": "PASS {\"dolmen\":{\"kind\":\"dolmen\",\"grid\":\"quad\",\"soft\":true,\"parts\":{\"legs\":[13,11,16],\"cap\":83,\"front\":23,\"slope\":106},\"houses\":2,\"voidCells\":49,\"rock\":{\"voxels\":1687,\"undersides\":49,\"cavityColumns\":49,\"unsupported\":0},\"capArea\":{\"cells\":49,\"ratio\":1.073,\"minRatio\":0.595},\"guardedSlices\":9,\"moss\":{\"moss\":0,\"offFlat\":0}},\"ridge\":{\"kind\":\"ridge\",\"grid\":\"quad\",\"soft\":true,\"parts\":{\"ridge\":69,\"tall\":20"
+    },
+    {
+      "f": "save-share-string-page-browser.cjs",
+      "code": 0,
+      "ms": 46138,
+      "tail": "PASS save share string: {\"firstLen\":1064,\"charset\":true,\"roundtrip\":true,\"cells\":245,\"afterLen\":1137,\"added\":12,\"cell\":7.92,\"left\":8,\"top\":8,\"fontSize\":13.2,\"color\":[129,167,216],\"lines\":19,\"wantLines\":19,\"height\":313.5,\"shot\":{\"len\":295,\"added\":30,\"lines\":5,\"head\":\"eS____CW0W000G0W00080W00\"}}"
+    },
+    {
+      "f": "sediment-browser.cjs",
+      "code": 0,
+      "ms": 56241,
+      "tail": "    wobblePixels: 5331, |     triangulationMaxError: 0 |   } | ]"
+    }
+  ]
+}

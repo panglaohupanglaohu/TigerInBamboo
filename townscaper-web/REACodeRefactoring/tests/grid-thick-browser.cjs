@@ -59,7 +59,26 @@ const measureRuns = (page, b64) => page.evaluate(async (b64) => {
     await page.waitForTimeout(400);
     const shot = await page.screenshot({ path: `${OUT}/grid-thick-2px.png` });
     report.px = await measureRuns(page, shot.toString('base64'));
+    // r326：线宽是「原片 460 高口径」的 px，进 applyGridPx 后按 k=视口高/460 折算（r79 起的设计）。
+    // 原判据写死 median===2，只在 460 高成立；本测试视口 900 高 ⇒ 名义 3.91px、实测中位 3。
+    // 改为「实测中位 ≈ 折算后的名义线宽」+ 460 高回位对照（那里必须读回 2px 的原片口径）。
+    report.nominal = await page.evaluate(() => {
+      const g = window.rea.view.gridPx;
+      return { viewport: g.viewport, scale: g.scale, line: g.line };
+    });
+    await page.setViewportSize({ width: 1200, height: 460 });
+    await page.evaluate(() => { const v = window.rea.view; v.pitch = 1.15; v.distance = 14; v.updateCamera(); v.render(0.016); });
+    await page.waitForTimeout(600);
+    report.nominal460 = await page.evaluate(() => {
+      const v = window.rea.view; v.render(0.016);
+      const g = v.gridPx;
+      return { viewport: g.viewport, scale: g.scale, line: g.line };
+    });
+    const shot460 = await page.screenshot({ path: `${OUT}/grid-thick-2px-h460.png` });
+    report.px460 = await measureRuns(page, shot460.toString('base64'));
     // 关掉再量一次：应当没有格线 run
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.waitForTimeout(400);
     await page.evaluate(() => { const v = window.rea.view; v.setDebug('grid', false); v.render(0.016); });
     await page.waitForTimeout(300);
     const off = await page.screenshot({ path: `${OUT}/grid-thick-off.png` });
@@ -70,10 +89,13 @@ const measureRuns = (page, b64) => page.evaluate(async (b64) => {
     await browser.close();
   }
   const geoOk = report.geo?.quads === report.geo?.lines && report.geo.lines > 0 && report.geo.thickVisible === true;
-  const pxOk = report.px?.median === 2;
+  // 实测中位与折算后名义线宽相差 ≤1px（AA + 亮度阈值会少读，3.91 名义读成 3 属正常）
+  const pxOk = !!report.px?.median && !!report.nominal?.line && Math.abs(report.px.median - report.nominal.line) <= 1;
+  // 460 高回位：k=1，名义 2px，实测必须读回 2（第 68 轮原片口径）
+  const px460Ok = report.px460?.median === 2 && report.nominal460?.line === 2;
   // 关掉后仍会有建筑/水面的亮边，只要求「明显变少」（< 开时的 55%）
   const offOk = (report.offPx?.runs || 0) < (report.px?.runs || 0) * 0.55;
-  const ok = problems.length === 0 && geoOk && pxOk && offOk;
-  console.log(JSON.stringify({ ok, geoOk, pxOk, offOk, problems, report }, null, 1));
+  const ok = problems.length === 0 && geoOk && pxOk && px460Ok && offOk;
+  console.log(JSON.stringify({ ok, geoOk, pxOk, px460Ok, offOk, problems, report }, null, 1));
   if (!ok) process.exitCode = 1;
 })();

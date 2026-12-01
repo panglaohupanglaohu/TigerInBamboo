@@ -183,9 +183,25 @@ export function patchLayout(grid, { wireframe = null } = {}) {
   }));
   const parent = new Map(quads.map((c) => [c.id, c.id]));
   const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  /* 第 259 轮：`buildMixedGrid({square:1})` 走 `stitchPatchSeams` 后，每块补丁的四边格之间
+   * 多了一条三角缝带，共边邻接被切断 → 靠连通性分组会把 6 块补丁读成 12 块（r258 实测）。
+   * 生成期块号已经写在 `cell.patchBlock` 上，这里**优先用它**；没有该字段的老网格一字不动。 */
+  const blockOf = new Map();
+  for (const c of quads) if (c.patchBlock != null) blockOf.set(c.id, 'b' + c.patchBlock);
+  for (const c of quads) {
+    if (!blockOf.has(c.id)) continue;
+    for (const nb of c.edgeNeighbors) {
+      if (nb < 0 || !blockOf.has(nb) || blockOf.get(nb) !== blockOf.get(c.id)) continue;
+      const ra = find(c.id), rb = find(nb);
+      if (ra !== rb) parent.set(rb, ra);
+    }
+  }
+  /* 块号只覆盖「补丁内」的格子；未打标的老路径网格按共边 + 同族连通。两套并存，
+   * 打了块的格子在第一步就已经连通，第二步不会再把它们切开。 */
   for (const c of quads) {
     for (const nb of c.edgeNeighbors) {
       if (nb < 0 || !family.has(nb)) continue;
+      if (blockOf.has(c.id) !== blockOf.has(nb)) continue;
       if (family.get(nb) !== family.get(c.id)) continue;
       const ra = find(c.id), rb = find(nb);
       if (ra !== rb) parent.set(rb, ra);
@@ -244,6 +260,11 @@ export function patchLayout(grid, { wireframe = null } = {}) {
     maxSpreadGeomDeg: patches.reduce((m, p) => Math.max(m, p.spreadGeomDeg), 0),
     triangleCells: grid.cells.filter((c) => c.n === 3).map((c) => c.id),
     patchCount: patches.length,
+    /* 第 259 轮口径：缝带（`stitchPatchSeams`）把补丁之间的四边↔四边邻接切断后，靠共边连通
+     * 分组会把「同一块补丁」读成两块；块号（`cell.patchBlock`）已把这一层修好。剩下的
+     * `patchCount 12` 里真正是补丁的只有 6 块 —— 另外 6 组是 10 个散落四边格（≤3 格，
+     * `patchLatticeBlocks` 要求 ≥4 格才成块，与换基无关）。所以另给一个「成块」计数。 */
+    majorPatchCount: patches.filter((p) => p.size >= 4).length,
     largest: patches[0] ? patches[0].size : 0,
   };
 }

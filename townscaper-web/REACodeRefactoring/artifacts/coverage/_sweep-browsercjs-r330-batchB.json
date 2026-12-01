@@ -1,0 +1,90 @@
+{
+  "source": "never-run",
+  "all": 399,
+  "range": [
+    null,
+    null
+  ],
+  "total": 13,
+  "bad": 0,
+  "results": [
+    {
+      "f": "trigraph-browser.cjs",
+      "code": 0,
+      "ms": 1731,
+      "tail": "    full: true |   } | }"
+    },
+    {
+      "f": "unit-ground-height-browser.cjs",
+      "code": 0,
+      "ms": 45930,
+      "tail": "    drawCalls: 49 |   } | ]"
+    },
+    {
+      "f": "unit-shadow-browser.cjs",
+      "code": 0,
+      "ms": 66527,
+      "tail": "    filteredCases: 4 |   } | ]"
+    },
+    {
+      "f": "unit-tier-browser.cjs",
+      "code": 0,
+      "ms": 32496,
+      "tail": "    defaultRestored: true |   } | ]"
+    },
+    {
+      "f": "voxel-ghost-browser.cjs",
+      "code": 0,
+      "ms": 10647,
+      "tail": "  modes: { same: true, differ: true, stable: true, scanUp: true }, |   pointOrder: { scatter: 344, ordered: 317 } | }"
+    },
+    {
+      "f": "voxel-ghost-r61-browser.cjs",
+      "code": 0,
+      "ms": 16249,
+      "tail": " \"errors\": [] | } | PASS"
+    },
+    {
+      "f": "watervol-browser.cjs",
+      "code": 0,
+      "ms": 46229,
+      "tail": "    empty: { disposed: 8, children: 0, texture: false, field: false } |   } | ]"
+    },
+    {
+      "f": "wave-crest-browser.cjs",
+      "code": 0,
+      "ms": 61271,
+      "tail": "    worldVersion: 781 |   } | ]"
+    },
+    {
+      "f": "wfc-trace-browser.cjs",
+      "code": 0,
+      "ms": 881,
+      "tail": "PASS actual trace UI 25 slots, initial/final/reset"
+    },
+    {
+      "f": "wood-ladders-browser.cjs",
+      "code": 0,
+      "ms": 45299,
+      "tail": "    restored: true |   } | ]"
+    },
+    {
+      "f": "yard-walls-page-browser.cjs",
+      "code": 0,
+      "ms": 13263,
+      "tail": "PASS {\"plots\":3,\"walls\":8,\"gates\":3,\"drawn\":{\"segs\":11,\"gates\":3,\"plots\":3,\"walls\":8},\"diff\":14300,\"pathed\":8,\"yardCells\":12}"
+    },
+    {
+      "f": "ao-modes-browser.cjs",
+      "code": 0,
+      "ms": 46898,
+      "tail": "{\"cam\":{\"distance\":16.71,\"cells\":2516},\"stats\":{\"shaded\":{\"sat\":39.8,\"luma\":125.7,\"meshVisible\":true,\"shellVisible\":false,\"shellFaces\":0,\"outlineVisible\":true},\"textureonly\":{\"sat\":38.6,\"luma\":135.5,\"meshVisible\":true,\"shellVisible\":false,\"shellFaces\":0,\"outlineVisible\":true},\"lightonly\":{\"sat\":28.5"
+    },
+    {
+      "f": "ao-stages-browser.cjs",
+      "code": 0,
+      "ms": 44516,
+      "tail": "    invalidAtomic: true |   } | ]"
+    }
+  ]
+}

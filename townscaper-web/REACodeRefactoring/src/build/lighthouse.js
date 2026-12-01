@@ -13,6 +13,7 @@
  */
 
 import * as THREE from 'three';
+import { attachRenderMode, attachShaderRenderMode } from '../core/render-mode.js';
 
 const MIN_H = 5;
 const PANES = 5;          // 灯室正面玻璃扇数（片中数得出 5 扇）
@@ -25,11 +26,12 @@ export class Lighthouses {
     scene.add(this.group);
     this.uTime = uTime; this.uNight = uNight;
     this.list = [];
-    this.lanternMat = new THREE.ShaderMaterial({
+    // r372：灯室是自写 shader（玻璃 + 白棂），白模时整块压成米白；直出档对它无意义（本来就不吃光照）
+    this.lanternMat = attachShaderRenderMode(new THREE.ShaderMaterial({
       uniforms: { uTime, uNight },
       vertexShader: 'varying vec2 vUv; varying vec3 vN; void main() { vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */ `
-        uniform float uNight; varying vec2 vUv; varying vec3 vN;
+        uniform float uNight; uniform float uWhiteModel; varying vec2 vUv; varying vec3 vN;
         void main() {
           // 5 扇玻璃 + 白色竖横棂（片子里灯室正面就是 5 扇大玻璃，白框不是黑框）
           float fx = fract(vUv.x * ${PANES}.0);
@@ -39,10 +41,11 @@ export class Lighthouses {
           vec3 glass = mix(vec3(0.42, 0.62, 0.66), vec3(1.0, 0.87, 0.5), 0.35 + 0.65 * uNight);
           vec3 c = mix(glass, vec3(0.95, 0.94, 0.90), clamp(bars + edge, 0.0, 1.0));
           c *= 0.86 + 0.14 * max(vN.y, abs(vN.x));
+          c = mix(c, vec3(0.949,0.937,0.910), uWhiteModel);   // r372 白模
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,
-    });
+    }));
     this.beamMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       uniforms: { uNight },
@@ -54,10 +57,10 @@ export class Lighthouses {
           gl_FragColor = vec4(vec3(1.0, 0.9, 0.6) * a, 1.0);
         }`,
     });
-    this.darkMat = new THREE.MeshLambertMaterial({ color: '#2b2e31' });
-    this.capMat = new THREE.MeshLambertMaterial({ color: '#cf6a43' });   // 四坡顶：和屋顶同一种橙红，不是暗红锥
-    this.rimMat = new THREE.MeshLambertMaterial({ color: '#c2543f' });
-    this.frameMat = new THREE.MeshLambertMaterial({ color: '#f0ece1' });
+    this.darkMat = attachRenderMode(new THREE.MeshLambertMaterial({ color: '#2b2e31' }));
+    this.capMat = attachRenderMode(new THREE.MeshLambertMaterial({ color: '#cf6a43' }));   // 四坡顶：和屋顶同一种橙红，不是暗红锥
+    this.rimMat = attachRenderMode(new THREE.MeshLambertMaterial({ color: '#c2543f' }));
+    this.frameMat = attachRenderMode(new THREE.MeshLambertMaterial({ color: '#f0ece1' }));
   }
 
   set visible(on) { this.group.visible = on; }

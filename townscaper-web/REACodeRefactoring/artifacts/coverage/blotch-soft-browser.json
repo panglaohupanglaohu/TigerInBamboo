@@ -1,16 +1,26 @@
 {
   "report": {
     "legacy": {
-      "levels": 3,
-      "maxStep": 19,
+      "distinct": 62,
+      "top3": 0.9114945023148148,
+      "hardFrac": 0.02511614401858304,
+      "bandFrac": 0.018304781262098335,
+      "runP90": 59,
+      "runMax": 163,
+      "maxStep": 45,
       "total": 82944
     },
     "soft": {
-      "levels": 28,
-      "maxStep": 2,
+      "distinct": 57,
+      "top3": 0.15751591435185186,
+      "hardFrac": 0.005831397599690283,
+      "bandFrac": 0.0014638985675571041,
+      "runP90": 9,
+      "runMax": 83,
+      "maxStep": 36,
       "total": 82944
     },
-    "changed": 79912,
+    "changed": 79892,
     "zeroError": 0,
     "levelHeight": 0.5
   },

@@ -10,18 +10,25 @@ export function segmentCellInterval(A,B,pts,margin=0){
  const sign=Math.sign(signedArea(pts));if(!sign)return null;let lo=0,hi=1;
  for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length],ex=q.x-p.x,ez=q.z-p.z,g=sign*(ex*(A.z-p.z)-ez*(A.x-p.x))+margin*Math.hypot(ex,ez),d=sign*(ex*(B.z-A.z)-ez*(B.x-A.x));if(Math.abs(d)<1e-12){if(g<0)return null;continue}const t=-g/d;if(d>0)lo=Math.max(lo,t);else hi=Math.min(hi,t);if(lo>hi+1e-10)return null}return[lo,hi];
 }
-export function planWire(world,cell,edge,{levelHeight=.5,minSpan=.6,maxSpan=2.2,hem=.08,sway=.04}={}){
- if(![levelHeight,minSpan,maxSpan,hem,sway].every(Number.isFinite)||levelHeight<=0||minSpan<=0||maxSpan<minSpan||hem<0||sway<0||!Number.isInteger(edge)||edge<0||edge>=cell.n)throw new RangeError('invalid wire route');
+/* r412：`tier` = 相对「较矮那栋墙顶下 .2 层」再下移的**档数**（0 = 原来的单根档）。
+ * 片内（1212732478458343424 f0110/f0180）同一对楼之间常挂 2–4 条**平行绳**，且有一条贴近一层高，
+ * 原实现一对墙只出 1 条。tier 只是把锚点整体下移，净空/落点/朝向仍走同一套判定，
+ * 因此「下一档的那条」是独立过验收的，不是把同一条复制一份。
+ * r413：每档下移多少层由 `tierGap` 给（默认 1 = 旧口径「整一层」）。片内 f0110 3× 裁切读数：
+ * 同一对墙的相邻两条绳竖直相隔 ≈0.69 层（不是整一层），故 decor 侧传 0.69 —— 档距是**量出来的数**，
+ * 不是再拍一个常数；tier 仍为整数，`tierGap` 只改档距、不改「第几条」。 */
+export function planWire(world,cell,edge,{levelHeight=.5,minSpan=.6,maxSpan=2.2,hem=.08,sway=.04,tier=0,tierGap=1}={}){
+ if(![levelHeight,minSpan,maxSpan,hem,sway,tier,tierGap].every(Number.isFinite)||levelHeight<=0||minSpan<=0||maxSpan<minSpan||hem<0||sway<0||!Number.isInteger(tier)||tier>0||tier<-3||!(tierGap>0&&tierGap<=1)||!Number.isInteger(edge)||edge<0||edge>=cell.n)throw new RangeError('invalid wire route');
  if(world.top(cell)<3||!world.topIsBuilt(cell))return null;
  const a=cell.pts[edge],b=cell.pts[(edge+1)%cell.n],S={x:(a.x+b.x)/2,z:(a.z+b.z)/2},len=Math.hypot(b.x-a.x,b.z-a.z);if(len<1e-9)return null;let nx=-(b.z-a.z)/len,nz=(b.x-a.x)/len;if(nx*(S.x-cell.cx)+nz*(S.z-cell.cz)<0){nx=-nx;nz=-nz}const end={x:S.x+nx*maxSpan,z:S.z+nz*maxSpan};
  const relevant=[];for(const c of world.cells){if(c.id===cell.id)continue;if(Number.isFinite(c.minX)&&(c.maxX<Math.min(S.x,end.x)-sway||c.minX>Math.max(S.x,end.x)+sway||c.maxZ<Math.min(S.z,end.z)-sway||c.minZ>Math.max(S.z,end.z)+sway))continue;relevant.push(c)}
  const candidates=[];for(const c of relevant){if(world.top(c)<3||!world.topIsBuilt(c))continue;const interval=segmentCellInterval(S,end,c.pts);if(interval&&interval[1]>1e-8)candidates.push({target:c,entry:interval[0]})}candidates.sort((a,b)=>a.entry-b.entry||a.target.id-b.target.id);
  for(const {target,entry}of candidates){const span=entry*maxSpan;if(span<minSpan||span>maxSpan)continue;
- const y=(Math.min(world.top(cell),world.top(target))-.2)*levelHeight,lv=Math.floor(y/levelHeight)+1;if(!world.isBuilt(cell,lv)||!world.isBuilt(target,lv))continue;
+ const y=(Math.min(world.top(cell),world.top(target))-.2+tier*tierGap)*levelHeight,lv=Math.floor(y/levelHeight)+1;if(lv<1||!world.isBuilt(cell,lv)||!world.isBuilt(target,lv))continue;
  const A={x:S.x+nx*.006,z:S.z+nz*.006},B={x:S.x+nx*(span-.006),z:S.z+nz*(span-.006)},distance=span-.012,sag=.06+distance*.06;
  let blocked=false;for(const c of relevant){if(c.id===target.id||world.top(c)===0)continue;const interval=segmentCellInterval(A,B,c.pts,sway);if(!interval)continue;const t=Math.max(interval[0],Math.min(interval[1],.5)),lowest=y-sag*4*t*(1-t)-hem-.015;
   for(let k=1;k<=world.top(c);k++)if(world.isSolid(c,k)&&k*levelHeight>lowest&&((k-1)*levelHeight)<y+.015){blocked=true;break;}
  }
- if(blocked)continue;return{source:cell.id,target:target.id,edge,A:[A.x,y,A.z],B:[B.x,y,B.z],span:distance,sag,hem,sway};
+ if(blocked)continue;return{source:cell.id,target:target.id,edge,tier,tierGap,A:[A.x,y,A.z],B:[B.x,y,B.z],span:distance,sag,hem,sway};
  }return null;
 }

@@ -1,0 +1,107 @@
+{
+  "report": {
+    "probe": {
+      "shape": {
+        "links": true,
+        "hubs": true,
+        "doorCells": true,
+        "plots": true,
+        "plotOf": true
+      },
+      "stats": {
+        "comps": 1,
+        "doorPaths": 1,
+        "fallbackPaths": 0,
+        "plots": 2,
+        "hubs": 1,
+        "bigPlots": 0,
+        "bigCells": 0,
+        "plotSizes": [
+          5,
+          4
+        ]
+      },
+      "comps": 1,
+      "hubsN": 1,
+      "doorsN": 1,
+      "pathsN": 3,
+      "plotsN": 2,
+      "plotCells": 9,
+      "pathCellsFromBuild": 3,
+      "doorCellsOnPath": 1,
+      "doorEdgeLinks": 1,
+      "leaves": 1,
+      "leavesAreDoors": 0,
+      "leavesAreHubs": 1,
+      "leavesOutside": 0,
+      "hubsOnPath": 1,
+      "reached": 3,
+      "pathWidthRatio": 0.36,
+      "rcMin": 0.1567,
+      "rcMax": 0.2589,
+      "linksDeg": 5,
+      "uncovered": 0,
+      "plotsOutsideYard": 0
+    },
+    "aim": {
+      "hub": 2483,
+      "door": 1210
+    },
+    "ab": {
+      "W": 900,
+      "H": 640,
+      "noise": 0,
+      "onVsOff": 155000,
+      "onPaths": 3,
+      "offPaths": 7,
+      "c07Only": 0,
+      "plainOnly": 4,
+      "c07Flag": false
+    },
+    "fallback": {
+      "shape": {
+        "links": true,
+        "hubs": true,
+        "doorCells": true,
+        "plots": true,
+        "plotOf": true
+      },
+      "stats": {
+        "comps": 1,
+        "doorPaths": 0,
+        "fallbackPaths": 1,
+        "plots": 3,
+        "hubs": 1,
+        "bigPlots": 0,
+        "bigCells": 0,
+        "plotSizes": [
+          2,
+          1,
+          1
+        ]
+      },
+      "comps": 1,
+      "hubsN": 1,
+      "doorsN": 0,
+      "pathsN": 8,
+      "plotsN": 3,
+      "plotCells": 4,
+      "pathCellsFromBuild": 8,
+      "doorCellsOnPath": 0,
+      "doorEdgeLinks": 0,
+      "leaves": 4,
+      "leavesAreDoors": 0,
+      "leavesAreHubs": 0,
+      "leavesOutside": 4,
+      "hubsOnPath": 1,
+      "reached": 8,
+      "pathWidthRatio": 0.36,
+      "rcMin": 0.1516,
+      "rcMax": 0.3294,
+      "linksDeg": 14,
+      "uncovered": 0,
+      "plotsOutsideYard": 0
+    }
+  },
+  "errors": []
+}

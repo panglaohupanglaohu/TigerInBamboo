@@ -1,0 +1,51 @@
+{
+  "reports": [
+    {
+      "grid": "quad",
+      "pikeFacingExpected": 1.5707963267948966,
+      "pikeFacingAbove": 0,
+      "pikeOpened": true,
+      "pikeFacing": 1.5707963267948966,
+      "pikeFrontHp": 4,
+      "pikeAboveHp": 5,
+      "sameFloorHp": 4,
+      "loneHp": 5,
+      "loneThrust": false,
+      "loneMoved": 0.3148,
+      "swordFacingExpected": 1.5707963267948966,
+      "swordFacingAbove": 0,
+      "swordFacing": 1.5707963267948966,
+      "swordFrontHp": 4,
+      "swordAboveHp": 5,
+      "cell": {
+        "cx": -0.314,
+        "cz": -0.821,
+        "top": 6
+      }
+    },
+    {
+      "grid": "mixed",
+      "pikeFacingExpected": 1.5707963267948966,
+      "pikeFacingAbove": 0,
+      "pikeOpened": true,
+      "pikeFacing": 1.5707963267948966,
+      "pikeFrontHp": 4,
+      "pikeAboveHp": 5,
+      "sameFloorHp": 4,
+      "loneHp": 5,
+      "loneThrust": false,
+      "loneMoved": 0.3145,
+      "swordFacingExpected": 1.5707963267948966,
+      "swordFacingAbove": 0,
+      "swordFacing": 1.5707963267948966,
+      "swordFrontHp": 4,
+      "swordAboveHp": 5,
+      "cell": {
+        "cx": 3.275,
+        "cz": -0.187,
+        "top": 4
+      }
+    }
+  ],
+  "errors": []
+}

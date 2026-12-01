@@ -1,0 +1,110 @@
+{
+  "f0": {
+    "subsetMode": false,
+    "lane": "current",
+    "triEdges": 349,
+    "nodes": 134,
+    "nodeRings": 72,
+    "extraRings": 2,
+    "mainEdges": 24,
+    "used": 45,
+    "residueEdges": 10,
+    "residueAlpha": 1,
+    "residueCutPct": 30,
+    "carpetFrame": 0,
+    "carpetFrames": 8,
+    "sweep": {
+      "on": true,
+      "from": "right",
+      "total": 349,
+      "litCount": 39,
+      "unlitCount": 310,
+      "litNodes": 36,
+      "boundaryX": 2.5843,
+      "done": false,
+      "blocks": null
+    },
+    "px": {
+      "white": 5505,
+      "green": 1939,
+      "wl": 1649,
+      "wr": 3856,
+      "gl": 474,
+      "gr": 1465
+    }
+  },
+  "f4": {
+    "subsetMode": false,
+    "lane": "current",
+    "triEdges": 349,
+    "nodes": 134,
+    "nodeRings": 178,
+    "extraRings": 2,
+    "mainEdges": 24,
+    "used": 45,
+    "residueEdges": 5,
+    "residueAlpha": 0.5,
+    "residueCutPct": 15,
+    "carpetFrame": 4,
+    "carpetFrames": 8,
+    "sweep": {
+      "on": true,
+      "from": "right",
+      "total": 349,
+      "litCount": 194,
+      "unlitCount": 155,
+      "litNodes": 89,
+      "boundaryX": 0.3763,
+      "done": false,
+      "blocks": null
+    },
+    "px": {
+      "white": 2447,
+      "green": 4538,
+      "wl": 620,
+      "wr": 1827,
+      "gl": 1455,
+      "gr": 3083
+    }
+  },
+  "f8": {
+    "subsetMode": false,
+    "lane": "current",
+    "triEdges": 349,
+    "nodes": 134,
+    "nodeRings": 268,
+    "extraRings": 2,
+    "mainEdges": 24,
+    "used": 45,
+    "residueEdges": 0,
+    "residueAlpha": 0,
+    "residueCutPct": 0,
+    "carpetFrame": 8,
+    "carpetFrames": 8,
+    "sweep": {
+      "on": true,
+      "from": "right",
+      "total": 349,
+      "litCount": 349,
+      "unlitCount": 0,
+      "litNodes": 134,
+      "boundaryX": -2.9895,
+      "done": true,
+      "blocks": null
+    },
+    "px": {
+      "white": 0,
+      "green": 6447,
+      "wl": 0,
+      "wr": 0,
+      "gl": 2002,
+      "gr": 4445
+    }
+  },
+  "default415": {
+    "sweep": {
+      "on": false
+    },
+    "residueEdges": 10
+  }
+}

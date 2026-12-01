@@ -1,4 +1,4 @@
-import {installC11,C11_KEYS} from '../world/view-c11.js';
+import {installC11,C11_KEYS,parseC11} from '../world/view-c11.js';
 /** Curated display-only composition. Uses existing code; preserves all World data. */
 export const SCENE_ENHANCEMENTS=[
  {id:'cloudshadow',name:'移动云影',group:'debug',module:'src/light/cloud-shadow.js'},
@@ -17,8 +17,18 @@ export function createSceneEnhancement(view,{getScene=()=>null}={}){
  const set=on=>queue=queue.catch(()=>{}).then(async()=>{
   if(on&&getScene()==='badnorth')throw Error('北境保留独立战斗表现，请在小镇、地形或融合场景启用');
   if(on===enabled)return;
-  if(on){await view.c11Ready;if(!view.c11)await installC11(view,[]);before=SCENE_ENHANCEMENTS.map(r=>read(r));
-   try{for(const r of SCENE_ENHANCEMENTS)await apply(r,true);if(!before[5]&&view.setShrubStyle){styleBefore={value:view.shrubStyle.value.clone(),color:view.shrubColor.value.clone()};view.setShrubStyle({width:.12,ragged:.035,shadow:.16,coverage:.6,color:'#b7a16a'});}enabled=true;}catch(error){for(let i=SCENE_ENHANCEMENTS.length-1;i>=0;i--)try{await apply(SCENE_ENHANCEMENTS[i],before[i]);}catch{}restoreStyle();before=null;throw error;}
+  if(on){
+   // r330（1707490932017279035）：**视觉属性必须落在首帧之前**。原来这行在六项 await 之后，
+   // 而 app.js 的 requestAnimationFrame 在 mountEnvironmentPanel 之前就起跑 ⇒ 首帧用默认档
+   // （.5 宽鲑橙 #e2723f）画出去，组合落地时再换成窄带褐黄 #b7a16a，用户看到中途换色
+   // （实测首帧 1896ms、换色 11383ms；r329 记落地 200–800ms 浮动）。六项能力是**叠加**，晚到只是
+   // 逐项出现；这一项是**改写页面既有观感**，晚到就是画面跳变，所以只有它必须同步前置。
+   // setShrubStyle 只写 uniform（view.js:629，无重建），放在 await 之前不拖首屏。
+   // 条件与原 `!before[5]` 等价：shrubband 已开（面板点过，或 URL `?c11=` 里带它）就不覆盖样式。
+   const shrubbandOn=!!view.c11?.on.shrubband||parseC11(globalThis.location?.search).includes('shrubband');
+   if(!shrubbandOn&&view.setShrubStyle){styleBefore={value:view.shrubStyle.value.clone(),color:view.shrubColor.value.clone()};view.setShrubStyle({width:.12,ragged:.035,shadow:.16,coverage:.6,color:'#b7a16a'});}
+   await view.c11Ready;if(!view.c11)await installC11(view,[]);before=SCENE_ENHANCEMENTS.map(r=>read(r));
+   try{for(const r of SCENE_ENHANCEMENTS)await apply(r,true);enabled=true;}catch(error){for(let i=SCENE_ENHANCEMENTS.length-1;i>=0;i--)try{await apply(SCENE_ENHANCEMENTS[i],before[i]);}catch{}restoreStyle();before=null;throw error;}
   }else{for(let i=SCENE_ENHANCEMENTS.length-1;i>=0;i--)await apply(SCENE_ENHANCEMENTS[i],before[i]);restoreStyle();enabled=false;before=null;}
  });
  return{set,read,enabled:()=>enabled,settled:()=>queue};

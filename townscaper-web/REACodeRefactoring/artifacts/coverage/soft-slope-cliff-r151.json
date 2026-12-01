@@ -31,28 +31,28 @@
         "riverCells": 37,
         "riverReaches": 2,
         "riverMouths": 2,
-        "land": 591,
+        "land": 593,
         "levelCount": 10,
         "softTops": false,
         "slope": {
-          "flat": 126.9,
+          "flat": 122.7,
           "soft": 0,
           "steep": 0,
-          "wallArea": 227.6
+          "wallArea": 237.9
         },
         "walls": {
-          "edges": 563,
+          "edges": 624,
           "hist": {
-            "1": 350,
-            "2": 157,
-            "3": 39,
-            "more": 17
+            "1": 448,
+            "2": 120,
+            "3": 32,
+            "more": 24
           },
-          "quads": 863,
+          "quads": 888,
           "fill": 0
         },
         "edges": {
-          "drawn": 547,
+          "drawn": 603,
           "seamless": 0
         }
       },
@@ -82,61 +82,61 @@
         "riverCells": 37,
         "riverReaches": 2,
         "riverMouths": 2,
-        "land": 591,
+        "land": 593,
         "levelCount": 10,
         "softTops": true,
         "slope": {
-          "flat": 95.3,
-          "soft": 25,
-          "steep": 22.8,
-          "wallArea": 197.6
+          "flat": 58.2,
+          "soft": 65.5,
+          "steep": 14.1,
+          "wallArea": 213.1
         },
         "walls": {
-          "edges": 456,
+          "edges": 534,
           "hist": {
-            "1": 243,
-            "2": 157,
-            "3": 39,
-            "more": 17
+            "1": 358,
+            "2": 120,
+            "3": 32,
+            "more": 24
           },
-          "quads": 756,
-          "fill": 4
+          "quads": 798,
+          "fill": 5
         },
         "edges": {
-          "drawn": 436,
-          "seamless": 111
+          "drawn": 508,
+          "seamless": 95
         },
         "soft": {
-          "vertices": 93,
-          "groups": 93,
-          "stepEdges": 163,
-          "melted": 143,
-          "seamless": 111,
-          "stretched": 32,
-          "meltedShare": 0.877,
-          "cliffEdges": 172,
+          "vertices": 170,
+          "groups": 175,
+          "stepEdges": 270,
+          "melted": 247,
+          "seamless": 95,
+          "stretched": 152,
+          "meltedShare": 0.915,
+          "cliffEdges": 126,
           "cliffShared": 17,
           "cliffHorizontal": 0,
           "bySides": {
             "4:3": {
-              "edges": 68,
-              "melted": 57,
-              "seamless": 49
+              "edges": 95,
+              "melted": 86,
+              "seamless": 34
             },
             "4:4": {
-              "edges": 44,
-              "melted": 39,
-              "seamless": 27
+              "edges": 86,
+              "melted": 79,
+              "seamless": 34
             },
             "3:4": {
-              "edges": 23,
-              "melted": 20,
-              "seamless": 16
+              "edges": 41,
+              "melted": 37,
+              "seamless": 12
             },
             "3:3": {
-              "edges": 28,
-              "melted": 27,
-              "seamless": 19
+              "edges": 48,
+              "melted": 45,
+              "seamless": 15
             }
           }
         }
@@ -147,9 +147,9 @@
         "mean": 0
       },
       "ab": {
-        "pixels": 25782,
+        "pixels": 41298,
         "total": 630000,
-        "mean": 30.08
+        "mean": 30.89
       }
     },
     "quad": {
@@ -179,31 +179,31 @@
           "4": 2516
         },
         "cells": 2516,
-        "riverCells": 20,
+        "riverCells": 92,
         "riverReaches": 2,
         "riverMouths": 2,
         "land": 736,
-        "levelCount": 10,
+        "levelCount": 9,
         "softTops": false,
         "slope": {
-          "flat": 134.9,
+          "flat": 128.3,
           "soft": 0,
           "steep": 0,
-          "wallArea": 230.4
+          "wallArea": 238.3
         },
         "walls": {
-          "edges": 760,
+          "edges": 845,
           "hist": {
-            "1": 470,
-            "2": 215,
-            "3": 47,
+            "1": 621,
+            "2": 147,
+            "3": 49,
             "more": 28
           },
-          "quads": 1170,
+          "quads": 1198,
           "fill": 0
         },
         "edges": {
-          "drawn": 738,
+          "drawn": 823,
           "seamless": 0
         }
       },
@@ -229,49 +229,49 @@
           "4": 2516
         },
         "cells": 2516,
-        "riverCells": 20,
+        "riverCells": 92,
         "riverReaches": 2,
         "riverMouths": 2,
         "land": 736,
-        "levelCount": 10,
+        "levelCount": 9,
         "softTops": true,
         "slope": {
-          "flat": 95.2,
-          "soft": 29.8,
-          "steep": 28.7,
-          "wallArea": 192.7
+          "flat": 70.7,
+          "soft": 53.6,
+          "steep": 23.2,
+          "wallArea": 206
         },
         "walls": {
-          "edges": 574,
+          "edges": 692,
           "hist": {
-            "1": 284,
-            "2": 215,
-            "3": 47,
+            "1": 468,
+            "2": 147,
+            "3": 49,
             "more": 28
           },
-          "quads": 984,
-          "fill": 1
+          "quads": 1045,
+          "fill": 5
         },
         "edges": {
-          "drawn": 551,
-          "seamless": 187
+          "drawn": 665,
+          "seamless": 158
         },
         "soft": {
-          "vertices": 158,
-          "groups": 158,
-          "stepEdges": 210,
-          "melted": 208,
-          "seamless": 186,
-          "stretched": 22,
-          "meltedShare": 0.99,
-          "cliffEdges": 218,
-          "cliffShared": 8,
+          "vertices": 235,
+          "groups": 235,
+          "stepEdges": 342,
+          "melted": 291,
+          "seamless": 158,
+          "stretched": 133,
+          "meltedShare": 0.851,
+          "cliffEdges": 174,
+          "cliffShared": 25,
           "cliffHorizontal": 0,
           "bySides": {
             "4:4": {
-              "edges": 210,
-              "melted": 208,
-              "seamless": 186
+              "edges": 342,
+              "melted": 291,
+              "seamless": 158
             }
           }
         }
@@ -282,9 +282,9 @@
         "mean": 0
       },
       "ab": {
-        "pixels": 30993,
+        "pixels": 33436,
         "total": 630000,
-        "mean": 29.39
+        "mean": 32.4
       }
     }
   },
@@ -307,8 +307,8 @@
     "relax": null,
     "joint": null,
     "erosion": {
-      "lowered": 165,
-      "volume": 165
+      "lowered": 169,
+      "volume": 169
     },
     "minimaAfter": 0,
     "gridSides": {
@@ -323,53 +323,53 @@
     "levelCount": 10,
     "softTops": true,
     "slope": {
-      "flat": 90.5,
-      "soft": 27.8,
-      "steep": 20,
-      "wallArea": 199.6
+      "flat": 55.6,
+      "soft": 66,
+      "steep": 11.2,
+      "wallArea": 215.7
     },
     "walls": {
-      "edges": 527,
+      "edges": 586,
       "hist": {
-        "1": 331,
-        "2": 157,
-        "3": 30,
-        "more": 9
+        "1": 400,
+        "2": 146,
+        "3": 36,
+        "more": 4
       },
-      "quads": 772,
-      "fill": 4
+      "quads": 817,
+      "fill": 9
     },
     "soft": {
-      "vertices": 93,
-      "groups": 96,
-      "stepEdges": 136,
-      "melted": 120,
-      "seamless": 94,
-      "stretched": 26,
-      "meltedShare": 0.882,
-      "cliffEdges": 168,
-      "cliffShared": 37,
+      "vertices": 178,
+      "groups": 191,
+      "stepEdges": 251,
+      "melted": 228,
+      "seamless": 97,
+      "stretched": 131,
+      "meltedShare": 0.908,
+      "cliffEdges": 154,
+      "cliffShared": 56,
       "cliffHorizontal": 0,
       "bySides": {
         "4:3": {
-          "edges": 62,
-          "melted": 52,
-          "seamless": 44
+          "edges": 97,
+          "melted": 86,
+          "seamless": 34
         },
         "4:4": {
-          "edges": 32,
-          "melted": 30,
-          "seamless": 21
+          "edges": 71,
+          "melted": 65,
+          "seamless": 33
         },
         "3:4": {
-          "edges": 18,
-          "melted": 15,
-          "seamless": 12
+          "edges": 37,
+          "melted": 33,
+          "seamless": 11
         },
         "3:3": {
-          "edges": 24,
-          "melted": 23,
-          "seamless": 17
+          "edges": 46,
+          "melted": 44,
+          "seamless": 19
         }
       }
     },
@@ -379,7 +379,7 @@
       "minimaWorld": 0,
       "drainedFill": 1,
       "drainedRaw": 1,
-      "raised": 6,
+      "raised": 5,
       "invalidated": 0
     }
   },
@@ -409,61 +409,61 @@
     "riverCells": 37,
     "riverReaches": 2,
     "riverMouths": 2,
-    "land": 591,
+    "land": 593,
     "levelCount": 10,
     "softTops": true,
     "slope": {
-      "flat": 95.3,
-      "soft": 25,
-      "steep": 22.8,
-      "wallArea": 197.6
+      "flat": 58.2,
+      "soft": 65.5,
+      "steep": 14.1,
+      "wallArea": 213.1
     },
     "walls": {
-      "edges": 456,
+      "edges": 534,
       "hist": {
-        "1": 243,
-        "2": 157,
-        "3": 39,
-        "more": 17
+        "1": 358,
+        "2": 120,
+        "3": 32,
+        "more": 24
       },
-      "quads": 756,
-      "fill": 4
+      "quads": 798,
+      "fill": 5
     },
     "edges": {
-      "drawn": 436,
-      "seamless": 111
+      "drawn": 508,
+      "seamless": 95
     },
     "soft": {
-      "vertices": 93,
-      "groups": 93,
-      "stepEdges": 163,
-      "melted": 143,
-      "seamless": 111,
-      "stretched": 32,
-      "meltedShare": 0.877,
-      "cliffEdges": 172,
+      "vertices": 170,
+      "groups": 175,
+      "stepEdges": 270,
+      "melted": 247,
+      "seamless": 95,
+      "stretched": 152,
+      "meltedShare": 0.915,
+      "cliffEdges": 126,
       "cliffShared": 17,
       "cliffHorizontal": 0,
       "bySides": {
         "4:3": {
-          "edges": 68,
-          "melted": 57,
-          "seamless": 49
+          "edges": 95,
+          "melted": 86,
+          "seamless": 34
         },
         "4:4": {
-          "edges": 44,
-          "melted": 39,
-          "seamless": 27
+          "edges": 86,
+          "melted": 79,
+          "seamless": 34
         },
         "3:4": {
-          "edges": 23,
-          "melted": 20,
-          "seamless": 16
+          "edges": 41,
+          "melted": 37,
+          "seamless": 12
         },
         "3:3": {
-          "edges": 28,
-          "melted": 27,
-          "seamless": 19
+          "edges": 48,
+          "melted": 45,
+          "seamless": 15
         }
       }
     }

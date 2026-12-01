@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    36,
+    48
+  ],
+  "total": 12,
+  "bad": 1,
+  "results": [
+    {
+      "f": "qa-replay-browser.cjs",
+      "code": 0,
+      "ms": 54160,
+      "tail": "    unchanged: 101142 |   } | ]"
+    },
+    {
+      "f": "qa-replay-r222-browser.cjs",
+      "code": 0,
+      "ms": 59563,
+      "tail": "    maxDegenerate: 0 |   } | ]"
+    },
+    {
+      "f": "quad-lattice-browser.cjs",
+      "code": 0,
+      "ms": 46096,
+      "tail": "{\"regular\":true,\"diagonalsZero\":true,\"spacingSpreadZero\":true,\"oneLinePerEdge\":true,\"dotsAtEveryCorner\":true,\"drapeOn\":true,\"drapeClipsFootprint\":true,\"drapeLiftsOffPlane\":true,\"dotsOffByDefault\":true,\"dotOptIn\":true,\"surfaceHasNoDots\":true,\"breakModeNone\":true,\"rimMarked\":true,\"rimLayerVisible\":tru"
+    },
+    {
+      "f": "radial-dual-browser.cjs",
+      "code": 1,
+      "ms": 14886,
+      "tail": "Error: edit not reflected in same mesh/dual |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/radial-dual-browser.cjs:1:1716"
+    },
+    {
+      "f": "region-colors-browser.cjs",
+      "code": 0,
+      "ms": 46697,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "region-groups-browser.cjs",
+      "code": 0,
+      "ms": 3616,
+      "tail": "    snapshotsDropped: 0 |   } | ]"
+    },
+    {
+      "f": "region-palette-measured-browser.cjs",
+      "code": 0,
+      "ms": 11505,
+      "tail": "PASS  无 pageerror/console error | {\"palette\":[\"#da4728\",\"#2e4ba7\",\"#dcdf66\",\"#e8629f\",\"#a35fd8\",\"#f0902e\",\"#2fae8f\"],\"ids\":14,\"layers\":10,\"conflicts\":0} | ALL PASS"
+    },
+    {
+      "f": "region-thick-browser.cjs",
+      "code": 0,
+      "ms": 45002,
+      "tail": " \"errors\": [] | } | PASS 区域边界屏幕定宽 2px：quad=段数、1px→2px 红像素 ×1.83"
+    },
+    {
+      "f": "river-network-browser.cjs",
+      "code": 0,
+      "ms": 45573,
+      "tail": "    uiRestore: true |   } | ]"
+    },
+    {
+      "f": "save-mesh-page-browser.cjs",
+      "code": 0,
+      "ms": 54656,
+      "tail": "PASS save-mesh page: {\"len\":4215,\"cells\":617,\"tri\":11198,\"calls\":1,\"chunks\":34,\"wireSeg\":21664,\"bad\":[\"截断一半\",\"换掉中间一字符\",\"去掉首两个字符\"],\"head\":\"ij0707001G7m3q087u7u0027\"}"
+    },
+    {
+      "f": "sediment-views-browser.cjs",
+      "code": 0,
+      "ms": 46139,
+      "tail": "  } |  } | ]"
+    },
+    {
+      "f": "shore-topology-browser.cjs",
+      "code": 0,
+      "ms": 46286,
+      "tail": "    restoredLoops: 1 |   } | ]"
+    }
+  ]
+}

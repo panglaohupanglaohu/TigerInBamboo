@@ -1,0 +1,94 @@
+{
+  "out": {
+    "legacy": {
+      "top3": 1,
+      "distinct": 3,
+      "maxStep": 32,
+      "hardFrac": 0.031045581071677104,
+      "bandFrac": 0.028879610299234516,
+      "runP90": 66,
+      "runMax": 192,
+      "min": 126,
+      "max": 180
+    },
+    "soft": {
+      "top3": 0.415078125,
+      "distinct": 45,
+      "maxStep": 5,
+      "hardFrac": 0,
+      "bandFrac": 0,
+      "runP90": 5,
+      "runMax": 266,
+      "min": 133,
+      "max": 177
+    },
+    "bandSame": true,
+    "bandDiff": 0.7551605902777778,
+    "zeroSame": true
+  },
+  "checks": [
+    {
+      "name": "覆盖度：两种形态都不是空白（distinct ≥ 3）",
+      "pass": true,
+      "detail": "legacy 3 / soft 45"
+    },
+    {
+      "name": "legacy：前 3 档质量占比 ≥ 0.95（量化）",
+      "pass": true,
+      "detail": "top3=1.0000 distinct=3"
+    },
+    {
+      "name": "legacy：恰好 3 个平台",
+      "pass": true,
+      "detail": "distinct=3"
+    },
+    {
+      "name": "legacy：硬边占比 ≥ 3%",
+      "pass": true,
+      "detail": "hardFrac=3.10% maxStep=32"
+    },
+    {
+      "name": "soft：前 3 档质量占比 < 0.6（非量化）",
+      "pass": true,
+      "detail": "top3=0.4151 distinct=45"
+    },
+    {
+      "name": "soft：平—跳—平台阶占比 < 0.5%（bandFrac，结构口径）",
+      "pass": true,
+      "detail": "bandFrac=0.000% hardFrac=0.00%（仅供参考）"
+    },
+    {
+      "name": "legacy：平—跳—平台阶占比 ≥ 20× soft（判别力，不看绝对阈值）",
+      "pass": true,
+      "detail": "legacy 2.888% vs soft 0.000% = 28879610.3×"
+    },
+    {
+      "name": "soft：同值平台长度 90 分位 < 20px（量化档不会成平台）",
+      "pass": true,
+      "detail": "runP90=5px runMax=266px（legacy 66px / 192px）"
+    },
+    {
+      "name": "legacy：平台长度 90 分位 ≥ 2× soft（判别力）",
+      "pass": true,
+      "detail": "66 vs 5"
+    },
+    {
+      "name": "soft：色阶可见（平台跨度 ≥ 25/255）且不贴边",
+      "pass": true,
+      "detail": "133–177"
+    },
+    {
+      "name": "L=0.5 板内（y=0.05 与 0.45）逐像素相同",
+      "pass": true
+    },
+    {
+      "name": "L=0.5 跨板（y=0.05 → 0.55）≥50% 像素变化",
+      "pass": true,
+      "detail": "diff=75.5%"
+    },
+    {
+      "name": "strength 0 与关闭态逐像素相同",
+      "pass": true
+    }
+  ]
+}

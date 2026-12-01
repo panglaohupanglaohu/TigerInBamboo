@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-27T09:08:00+08:00",
+  "updatedAt": "2026-12-02T02:22+08:00",
   "completed": [
     "建立原版 128 个 JS 模块逐项清单、导出接口、职责落点与已知差距。",
     "配置每30分钟承接学习任务并更新首页/管线进度。",
@@ -194,54 +194,460 @@
   ],
   "next": [
     {
-      "title": "`1459169210752507904` 补丁缝：唯一剩余真机制=**独立过渡顶点表**（469 个边界顶点按补丁侧/三角侧各留一份 + 512 条 seam 边补一圈三角带，保持 edgeNeighbors/edgeTwins 可逆、外圈钉点不动）——须动拓扑，**必须整轮（≤90 分钟）**，别再切半轮。已否 9 条折中。",
+      "title": "**✔ 已收口（第 416 轮，表外显示层旁支 3/3 项）**：① 旗面**四角圈方标记 + 描边像素宽**（`bakeBanner({cornerMarks,edgeInk})`，左上/右下空心圆环、右上/左下实心方块；画廊 48/48、四角白 `0→142`、描边 `688→1958`，默认关档与 r400 逐位相同）；② **旗面高度** 0.10 → 0.117（新 `src/badnorth/flag-metrics.js`，`H/兵高 = 0.653`；片内 0.6–0.7 只能读到 ±0.1）；③ 快照 f0002 **黑菱形底板**（`snapshotPlateGeometry` 1.2920 vs 片内 1.2936）；④ 绿毯**逐条整边点亮**（`carpetSweep` + `?sweep=1`，`lit∪unlit` 闭合、front 单调、绿 1939→6447 / 白 5505→0）。",
       "clips": [
-        "1459169210752507904"
+        "958410200146497537",
+        "926834721392340992",
+        "911913981731885056",
+        "1078792665980915714"
+      ],
+      "done": true,
+      "remaining": "**✔ r417 已收口（4/4）**：军旗每队独立底纹、白模地形入口、快照光圈颗粒、绿毯连片形状。**r418 已收口（2 项）**：旗面 **hoist 档无读数**（仍缺）、旗面**旗尾硬边直切**（`battle.js#setBannerCutTails` 默认 straight、`?cuttails=0` 回旧三型；直切 notch 0 vs fork .80/triple .71/swallow .55）、快照颗粒**只在环带**（`haloGrainField` 的 band/blotch；band 外 0 像素）。**新残差**：外晕颗粒的**暗点**需减色层（加色层只能变亮）、颗粒强度/尺度仍无法从 11 帧反推、hoist 靠杆亮带无片内读数、白模档海天仍彩色、战役黄色支路配色/每轮带长收缩。"
+    },
+    {
+      "title": "**浏览器侧判据普查（r383 已结案）**：406 支 `tests/*-browser.cjs` 现况 **406/406 有 PASS 记录、0 记录红、0 从未跑**；后续只盯「台账里 PASS 的 mtime 落后于 src 改动」这一类腐化，不再整批重扫。",
+      "clips": [],
+      "done": true,
+      "remaining": "台账已在 `_sweep-browsercjs-r383-gate.json` / `-r383b-regrade.json`；腐化巡检改由 `evidence-rot-r351.mjs` 驱动（口径 229 二级模块分散）。"
+    },
+    {
+      "title": "**表外病型 X（形状漂移）—— r386 已结案**：新增静态形状对账器 `tools/shape-audit-r386.mjs`（建绑定→定形状→核成员/下标），全仓 1 281 个文件、`src/` 417 + `tests/` 867 全部 **0 条**；检测器自带回归测试（4 种植入漂移 4/4 命中、clean 文件 0 误报），故「0 条」可采信。garden / field-plots / hub 三族逐点核过（garden-paths 的 path 是 Set、消费方全用 for…of/.has/.size；hubs 是 Set；field-plots 用 Map+数组且全按 .get/下标）。",
+      "clips": [
+        "1584623053061099520"
+      ],
+      "done": true,
+      "remaining": "静态可判的那一类已清零。已知盲区（不要当「已证明无 bug」）：跨文件返回值形状不推断、函数返回的容器不判、参数被重新赋值不判 —— 这三类只能靠运行时测试兜。"
+    },
+    {
+      "title": "**已收口（第 387 轮）**：地被丛上限饱和 —— 旧实现按 cell 遍历序砍尾（quad 丢 39.5%），改为「计划表 + 收尾统一写实例 + i·stride 等距抽稀」，上限 5000→9200（覆盖 quad 8263 / mixed 6059），门禁 `tests/tuft-cap-uniformity-r387-browser.cjs` 15 项 PASS（含 cap=1000 溢出档 tail-head 2.17），`level-flora-browser` 补三条密度断言。",
+      "clips": [
+        "959530111187013632"
+      ],
+      "done": true,
+      "remaining": "花的实例与丛共用 `max.tufts`，本轮只验了 uint 侧（quad 3774 < 9200）；若未来花也顶满，同一抽稀路径已就位但没有判据。r388 反证：`anchored-billboard-browser` 直接读 `tufts`，quad 8263 / mixed 6059 与 demand 相等、stride 1 ⇒ r387 抬上限对这两套网格零丢弃（口径 247）。"
+    },
+    {
+      "title": "**拍板清单（四项，全部卡「美术标定/生成期取舍」，需要人拍）**：① `1459169210752507904` 生成期切补丁相位（唯一 partial）—— **r385 已把选项量成曲线**：默认档 带宽 1.255 / 针 66 / 角偏差 0.00°，`snapCap .5` 档 0.361 / 11 / 24.78°（默认口径 0.363 / 4 / 17.22°）⇒ 二选一：0 针 vs 精确正方；② 灌木边带厚度 `w`（片内 R 0.1385 vs 交付默认档 0.0770，打平需 `w≈0.36`）；③ `u.brace` 是否进默认档；④ 瀑布帘/龛宽比（`CURTAIN_W 0.595 / NOTCH_W 0.70`，r368 后未再动）。",
+      "clips": [
+        "1459169210752507904",
+        "1707497006640365880",
+        "1007587812462530561"
       ],
       "done": false,
-      "remaining": "r244 边级：反向 116 条边里 74 条在 quad↔tri 交界；累计否 9 条（平摊50/退三角63/合用73/不收缩89/剥壳18/一拆二0/私有点87/深缩3/三角侧柔性35）。"
+      "remaining": "① 的取舍已量化（见 title），等一句「要 0 针」或「要正方」；②③④ 仍是纯美术标定，改动量小但要人定值。 r390 未动，仍等一句拍板。 r393 复核：六个旋钮与 stripSub 拉链带全在码里，不重复撞击，仍等拍板。"
     },
     {
-      "title": "`823848950553780226` 片内真残差=**尘粒 AO**（贴脚接触影已有近似，独立尘团生命周期没有）：灰模崖口喷尘、强度随落脚位置变化，要落到共享 View 的 AO 缓冲才算本条收口。r256 已把命令路径多点过渡做掉，别再重复查换层判据。",
+      "title": "**已收口（第 388 轮）**：rot 现算续批 4 条（`1260586697538113537` 167f / `1664566546683899905` 340f / `1590669875869286400` 249f / `1063115611289645057` 593f）全部复核 PASS，`src/` 零改动；**已收口（第 389 轮）**：同一口径下一批 4 条（`926903893866541057` 516f 风向量雪 / `1768627849529893109` 229f 球面 / `1580158269267406849` 283f 团块植被 / `1191990107785572352` 316f 灌木锚定卡片）全部复核 PASS，`src/` 零改动。其中 `1580` 的旧 note「缺片内瓣径差异与顶部亮边」**已证伪**（包半径 0.09–0.19 同冠 2.11×、着色 0.72+0.28·vTip），补 `tests/canopy-lobe-rim-r389-browser.cjs`（瓣径 1.467/1.439/1.450、峰 3/3/3、负对照球 1.0000 峰 0、顶部亮边 1.331×）；`1191` 的 `tufts 6059/8263` 与 `1768` 的 `tufts 6059` 同时是 r387 抬上限的锚定桩（丢 0）。下一批（`evidence-rot --since=72` 现算、按口径 229 分散）：`1305948413872267265`（view 53）/ `1480635131614355459`（view 30.4）/ `1764958522398146667`（view 27.7）/ `1758250248483278925`（view 25.1）。 **已收口（第 390 轮）**：同一口径下一批 4 条（`1305948413872267265` 715f 软投影 / `1480635131614355459` 428f 程序化斑块 / `1764958522398146667` 296f 二叉装箱 / `1758250248483278925` 516f 水面反射）全部复核 PASS，共 1955 帧、22 张联系表全看，`src/` 零改动；两处读数漂移如实记（软影保持率 0.752/0.802/0.843 → 0.754/0.804/0.846、反射 mixed 版本 341 → 346）；**已收口（第 392 轮）**：再下一批 4 条（`1699038611125985317` 620f 弯层理 / `1215642481162887168` 330f 城镇落水 / `1580162341668237312` 155f 球并集树冠 / `1707490274425884929` 342f 台唇灌木）全部复核 PASS（1447 帧、17 表全看、7 支测试全 GREEN、`src/` 零改动）。 **已收口（第 396 轮）**：rot 再下一批 4 条（`901842167508992000` 571f 影响场兵种着色 / `943230624369868800` 318f 雪片绕岛 / `1579478470098243584` 272f cage 变形 / `1707497006640365880` 600f 台唇灌木带）全部复核，1761 帧、19 张联系表 ViewImage 全看、7 支测试全 GREEN（其中 `r62-flow-debug-browser` 首跑假红已归因：开档到首次 #drawFlow 墙钟 ≈2.0s，固定 wait 2200ms 抢跑；改条件等待后 ALL PASS），`src/` 零改动。 **已收口（第 398 轮）**：rot 再下一批 4 条（`1669315384619540487` 649f 岛型体检 / `1447488323845509121` 656f 软坡+锐崖 / `917405214638006273` 834f 可走图 / `1279107097108635649` 256f 545 模块）全部复核，2395 帧、26 张联系表 ViewImage 全看、7 支测试全 GREEN（`island-quality-consistent-browser` / `soft-slope-cliff-browser` 45 条 / `nav-walk-graph` + `nav-walk-browser` / `module-parts-island-browser` 14 条 / `battle-navigation`），`src/` 改 1 处（`island.js` 第 5 步终检）、`tests/` 改 1 支（`nav-walk-graph` 归因）。",
       "clips": [
-        "823848950553780226"
+        "1260586697538113537",
+        "1664566546683899905",
+        "1590669875869286400",
+        "1063115611289645057",
+        "926903893866541057",
+        "1768627849529893109",
+        "1580158269267406849",
+        "1191990107785572352",
+        "1305948413872267265",
+        "1480635131614355459",
+        "1764958522398146667",
+        "1758250248483278925",
+        "901842167508992000",
+        "943230624369868800",
+        "1579478470098243584",
+        "1707497006640365880",
+        "1669315384619540487",
+        "1447488323845509121",
+        "917405214638006273",
+        "1279107097108635649"
+      ],
+      "done": true,
+      "remaining": "① 落水族（r406 已收）/ houses 族（r407 已收）/ **梯脚交界瞬沉（r408 已收）**：根因不是「同格多梯取最大踏面」，是 `stairAt` 侧沿 `along > width/2` 硬边 —— 1 cm 内脚高跳整整一层（quad s7 带外 4.0/带内 5.0，mixed s9 单梯格 2.0→1.0）；带宽外一个踏面进深线性收到 base 后，格内 1 cm 最大高差 **1.0 → 0.2335**、同夹具瞬沉 **-0.3197/12 帧 → -0.0499/0 帧**，判据收紧到 `dip > -0.12 && burialFrames === 0`；遗留：侧沿外 11 cm 是斜角幻影踏面、`#ladderAt` 侧沿仍是硬边、同格多梯重叠听哪条未拍板。② 石柱/礁石（r408 已收一半）：`tests/spire-supply-r408.mjs` 锁住石柱标记（确定性 / 平顶·草顶·坡度·间距约束 / 800 样本占比 0.313 / `spireChance` 0-1 接线且不改布局），`rock-island-*`/`mirror-rock` 4 支复核 PASS；**新缺口**：主战场 `src/badnorth/island.js` 无 `spire` 分支，石柱只活在实验页 `bn-island-field.html` ⇒ 补不补需拍板。③ 小岛（mixed r9）低层厚岩供给 0（f=1 起点 0 / f=2 起点 1 且 4 步内无第二洞口），mixed 只能挖死巷；「无厚岩时人工堆岩包」或「接受小岛无穿山」需拍板（片中 frame-0650 洞口都在底部，抬到 4 层凑穿山形制不对）。"
+    },
+    {
+      "title": "**✔ 已收口（第 391 轮）**：`sphere-runtime.html` 的 `crowns 36 → 10` = **口径错** —— `CROWNS` 有 3 个变体各一个 `InstancedMesh`，`tests/sphere-props-browser.cjs` 只扫 `crowns[0].m`，把**变体 0** 当成了树总数。页面真跑三变体 **[10,10,9] / 和 29 == stats.trees 29 == crownPlacements 29 == trunks 29**。真实下降是供给侧：平地草格 65/2023（坡面 360、干燥 71），树/草格 0.446，`capKind` 12 行 git diff 一字未改 ⇒ 世界形态「坡多台少」（tufts 3712→6059、shrubs 556→776）。测试已改三变体全扫 + 4 条口径锁（ΣperVariant==n==stats.trees==trunks、mesh 容量）。",
+      "clips": [
+        "1768627849529893109"
+      ],
+      "done": true,
+      "remaining": "无读数侧残留。若要把「树 ~104→29」逐格对账，需先钉一个固定 seed 的球面夹具（无 r286 世界快照），属可选整轮项。"
+    },
+    {
+      "title": "**✔ 已收口（第 411 轮）**：`rec.walls.q` 与绘制曲面不再同形 —— 原来「q 记录语义 vs 碰撞/面积账」混用一套：陡崖支路每层发 4 个沿 `shape.edgeAt` 弯的 quad，记录的 `q` 只是四角**碰撞弦**，面积账（`meshSlopeProfile`/`wallFacingProfile`）量的是弦。本轮把两套语义**各自命名**：`q` = 碰撞弦（`terrain-collide#cut/pushOut` 继续吃它，零改动）、`a`/`ny` = 真画出去的面积与面积加权有符号法向（新增，`quadStat` 从 4 个 quad 求和）；面积账改吃 `a`/`ny` 并新增 `wallAreaChord` 保留弦读数。新测 `tests/walls-drawn-area-r411.mjs` 8 世界 PASS（`a` 与从 `rq`+`edgeAt` 独立重建逐位相等 maxDiff 0、`wallArea==Σa`、切段端点全在 q 侧棱违例 0）；量清差额：整世界 −0.09%…−0.23%、Σ|Δ|/Σ弦 0.16%–0.31%、逐面最大 2.35%…8.65%、弓形 p50 0.0032/max 0.0216 wu。",
+      "clips": [
+        "1579483114178768898",
+        "1670725072540106755"
+      ],
+      "done": true,
+      "remaining": "余项（不阻塞）：① `q` 仍不贴合弯边（碰撞要平面四角，改它会牵动 pushOut 与面积账，且逐面差已在账内显式读出）；② `rq` 只有上下两行、中行靠 `shape.edgeAt` 重建，若要逐顶点对账需再记 `rm`。证据 `artifacts/coverage/walls-q-drawn-r411.md`。"
+    },
+    {
+      "title": "**已做批次（别再排轮次）**：r375 球并集树冠 155f + 软硬法线 256f；r376 体素阴影 199f / 蝴蝶 937f / AO 四档 544f / 平行尾迹 138f；r377 蝶 623f / 锚定卡片 316f / 混合透视 200f / 风雪 318f / 晾衣绳 316f；r378 penumbra 501f / 彩旗绳 308f / 灌木带 342f / 水反射 270f；r379 reflection-projection ③ 改判；r380 reflection-projection ④ 轮廓归一 + grassline A 方向性判据 + 岸浪 545f + 岛屿演讲 952f。 r382 rot 复核 489f 云影 / 353f marching cubes / 623f 蝶群 / 256f 545 模块（四支测试 PASS，`src/` 零改动）。 r384 rot 复核 703f 不规则四边+多选 / 443f 球面叶纹 / 666f 抛火团 / 456f 弯层理（四支全 PASS，`src/` 零改动）。 r386 rot 复核 303f 甩镜拖尾 / 6f AO 五档 / 203f 台地植被 / 168f 全城植物角（四组测试全 PASS，`src/` 零改动；其中 203f 抓出 tuft 上限饱和）。",
+      "clips": [
+        "1215644531221311488",
+        "1991099314714902634",
+        "1448039167057879048"
+      ],
+      "done": true,
+      "remaining": "r378 起的复核为 B 类；r379/r380 除改判据外 `src/` 零改动。"
+    },
+    {
+      "title": "**r377 操作披露**：本轮更新 `next` 时把原 78 条整块替换成新的 3 条，已按 `learn/data.js` 现值 + `三、` 各轮记录重建为本节 6 条（历史「已做，别再排轮次」条目多为冗余，逐片残差仍在 data.js 的 note 里）。若需要逐条历史，回 `CHANGELOG.md` 与 `learn/GAP-PRIORITIES.md` 的 `三、` 小节。",
+      "clips": [],
+      "done": true,
+      "remaining": "重建后不再保留 78 条历史 bookkeeping；本轮已如实记账，未掩盖。"
+    },
+    {
+      "title": "**✔ 已收口（第 401 轮）**：阈值判据普查 —— r392 量化 97、r393 首批 39、r394/r395 两批 8 支、r397 量具换结构分型后残差 2 支，**r401 把最后 2 支收掉**（`corner-footprint` / `ui-interaction`）：共同病型是**空跑假绿** —— `pixels>10000` 在「完全不做切角」时也过（276676 px、面积比 1），`Math.max(...[])-Math.min(...[])=-Infinity` 使「y 离散<1」在 0 颗按钮时自动通过。改法只动测试：补 `drop>100000`（实测 131608）+ 同态 noise 0、`rects.length===3` / `menuSpreadY>100`（324.9 vs 弹出条 0）/ `distinctY===1`；注入反证过（摘 `oninput` 后旧判据仍过、新判据双红）。",
+      "clips": [],
+      "done": true,
+      "remaining": "`noPairTests` **2 → 0**；严格档 `noAbTests` **23 → 22**。余下 `ui-interaction-browser.cjs` 是布局几何，没有「关档」可开，负对照只能是同页竖向菜单 ⇒ 属工具口径上界，**不再当工作量排**。证据 `artifacts/coverage/threshold-judge-residual-r401.md`。"
+    },
+    {
+      "title": "**✔ 已收口（第 405 轮）**：表外共享证据文件（rot 巡检的假漂移源）—— 原 7 组 14 条共用同一份 `artifacts/coverage/*-review.md`。r392 拆 `1707490274425884929`；r400 拆 2 组 4 条（penumbra / banner-bunting）；r402 拆 ornament-flags 4 条；r404 拆 campaign-graph 2 条 + snapshot 2 条；**r405 拆掉最后一组 `region-groups` 2 条（450f+323f，9 表 + 6 原尺寸全看）⇒ 7 组 14 条全部按 ID 成文，共享证据清零**。",
+      "clips": [
+        "1313840428685447170",
+        "1305951750638231552",
+        "1212732478458343424",
+        "958410200146497537"
+      ],
+      "done": true,
+      "remaining": "拆法（r400/r402/r404/r405 已验证）：把共享 md 按条重写为该 ID 的 `-review-rNNN.md` 再 `record-review` 指过去，**拆时必须重看画面**。r405 复核：`grep -c` 两 ID 已零引用 `region-groups-review.md`；orphan 旧共享文件按红线不删。r403/r404 附记的旁支仍待（军旗：每队独立底纹 / 旗面高度标定 / 尾齿齿距 / 白模地形入口；战役片：整带转青绿地毯 / 双带上一轮参考 / 黄色支路配色；快照片：黑内轮廓+亮外缘+外晕三层 / 假彩色编码层）。"
+    },
+    {
+      "title": "**badnorth 基线重核（r399 + r406 两次收口）**：`src/badnorth/island.js` 22:02 前被外部改成先跑 `generateTerrain`（softSlopes/setback 2）+ `world.softTops`。r398 立此条时 `tests/bncaves-island-battle.mjs` 红；**r399 已查明并按根因修好 → 绿**。现在可走图 601 削台 / stuck 0、洞穴两套网格通过。",
+      "clips": [
+        "917405214638006273",
+        "1279107097108635649"
       ],
       "done": false,
-      "remaining": "r256：命令路径单步 0.833→0.167、平走 13 点钉 1.55；尘粒 AO 仍只有贴脚近似。"
+      "remaining": "**r418 复验（本条 2 个 clip 已核）**：`917405214638006273` 834f/9 表全看 ⇒ nav-walk 729 可走格 / 1368 边（跨台阶 704）/ 削台 601 / stuck 0，洞穴岛 quad 2 条穿山 through 2、mixed 1 条 through 0，基线未漂；`1279107097108635649` 256f/3 表全看 ⇒ 墙 27 / 屋顶 16 / 基座 20、catalog 148 片，分族与 `?parts=0` 未漂。① 落水族（r406 已收）/ houses 族（r407 已收）/ **梯脚交界瞬沉（r408 已收）**：`stairAt` 侧沿 `along > width/2` 硬边已改「带宽外一个踏面进深线性收到 base」，格内 1 cm 最大高差 1.0 → 0.2335、同夹具瞬沉 -0.3197/12 帧 → -0.0499/0 帧；**r409 补楔面已整块回滚**、**r410 已补上它欠的前置 `stairBuckets` 索引**（1113 级顶面=公式、带外 0 顶点）⇒ 该支余下两件事都卡拍板：帧差（见第 12 条）与侧沿补面（已判不补）。② 石柱/礁石（r408 已收一半）：`tests/spire-supply-r408.mjs` 锁住标记（确定性 / 约束 / 800 样本 0.313 / `spireChance` 接线），`rock-island-*`/`mirror-rock` 4 支 PASS；**新缺口**：主战场 `src/badnorth/island.js` 无 `spire` 分支，石柱只活在实验页 `bn-island-field.html` ⇒ 补不补需拍板。③ 小岛（mixed r9）低层厚岩供给 0，「无厚岩时人工堆岩包」或「接受小岛无穿山」需拍板。"
     },
     {
-      "title": "「读数能不能复算」审计余下 24 条 partial：逐条重跑 note 里点名的 test，**红的那条才立项**，别只读末句。r254 复算 4 条、r255 复算 2 条、r256 复算 2 条（`1215642481162887168` water-town / `1580835075629133825` surface-bounce，均绿）。",
-      "clips": [],
+      "title": "**帧差拍板（r410 新立）**：台阶几何贴的是 cage 形变后的墙（`ladderAnchors` 吃 `shape.at`），`stairAt` 用的是未变形格多边形 ⇒ 231 架梯 228 架锚点位移 > 1 cm（最大 0.1198），在几何实测的每级盒子中央取 2342 点，1176 点两边读数不一致、162 点差超半层（最大 0.8333 层）。同一套公式改用绘制帧后 maxErr 1.6e-7 ⇒ 偏差全在帧。位移分解：法向 207/231 > 1 cm、沿墙超踏面进深的只有 1 架 ⇒ 「按逻辑帧画台阶」会埋进形变墙。",
+      "clips": [
+        "828984794407170048"
+      ],
       "done": false,
-      "remaining": "已复算 8 条，仍 19 条未复算。"
+      "remaining": "三选一，需人拍：(A) **单位渲染也吃 `shape.at`**（人、地、几何同帧，改动在渲染层，`battle.js` 的实例矩阵）；(B) **取消 cage 形变**（改岛体外观）；(C) **现状 + 台阶附近容差**（接受最多 0.83 层错位）。**没拍之前别只改 `stairAt` 的帧** —— 那只把误差从台阶高度搬到人的水平位置。判据现成：`tests/stair-geometry-index-r410.mjs` + `tools/probe-stair-frame-r410-probeA.mjs`。"
     },
     {
-      "title": "8769 环境：backlog 已由 5 提到 256、守护已上（`tools/serve-guard.mjs`），但**未证明** backlog=5 在 macOS 必现 `ERR_CONNECTION_RESET`；另两条自动化与本任务整点同触发，共用一个 8769 与一把锁，双触发仍会互顶。要补：① backlog=5 的对照实验；② 触发分钟错峰（:00/:05）。",
-      "clips": [],
-      "done": false,
-      "remaining": "r256：并行 40 module 全 200、SIGKILL 454ms 重建、满龄 1258ms 换 pid；对照实验与错峰未做。"
+      "title": "**✔ 已收口（第 413 轮）**：彩旗绳余项 —— ② 档距 整一层 → **0.69 层**（`planWire` 新增 `tierGap`，默认 1 逐位复现旧口径；decor 传 0.69 = 0.345 wu，浏览器从真实锚点反算 Δy 锁住）；③ 档位 3 → **4 档**、`want` 2–4；④ **`?wiresPerPair=1`** 切出 1259（Italian Wires）的一跨一条（quad 8 条 / 5 对（3 对成对）→ 5 条 / 5 对每对 1、顶点 876 → 558）。①（下绳偶有第三色）保持两色交替的简化取舍，不计机制缺口。 r414 复核：该片另有两条**显示档**缺口（终态整带绿毯 / 双带对照）已单独收口 —— 见第 15 条。",
+      "clips": [
+        "1212732478458343424",
+        "1259838941299183619"
+      ],
+      "done": true,
+      "remaining": "**如实记**：town 实景最多只出到 2 条（mixed 2 对全 1 条；quad 5 对里 3 对 2 条）—— 低档被沿线 **二层实心墙**挡在净空窗口 [lowest, y] 内，片内 3–4 条出现在更宽的跨上，属场景跨径供给差、不是档位没开；两条绳在本仓恒平行，片内两侧收拢（两侧锚点高度不同）。若要实景出现 3–4 条，需放宽庭院跨径或改「锚点跟随对侧墙顶」——后者会牵动 planWire 的 lv 判层，属下一轮可选整轮项。判据现成：tests/wire-pair-tier-gap-r413.mjs + tests/wire-per-pair-r413-browser.cjs（每对 ≤2 的旧断言已随 ③ 放开为 ≤4）。 r414 未动 planWire/decor（旗绳本体无回归）。"
+    },
+    {
+      "title": "**✔ 已收口（第 415 轮，3/3 条）**：① 快照 f0006 粗黑描边档 —— `snapshotMaterial({edgeWidth})` 用「双线性 alpha 每纹素走 1.0 ⇒ `|raw-.5|` 即纹素距离」取同心带，半宽按源纹素；真机 `thin 1292 → thick 3732 px`、行宽 `2 → 7 px`。② f0008 贴片外模糊光圈 —— `blurAlphaField`（可分离 box-blur，保能量、纯函数）+ `snapshotFieldTexture`/`snapshotGlowMaterial`（加色、1.7 倍大层）；真机轮廓外 **1030 px / 25.1%**，负对照 不模糊 366 px（<2%）。③ 绿毯左端白线残留 + 逐帧淡出 —— `carpetResidue`（纯数据）+ `drawCarpet` **绿毯跳过残留段** + `?carpetFrame=0..8`；真机白 `514→129→0`、绿 `6486→6461→6447`。**口径修正**：r414 的「f0569 一帧转绿」为误读，f0569 上图仍是白色候选网格、转绿是 f0575→f0592 从右往左渐进。",
+      "clips": [
+        "911913981731885056",
+        "1078792665980915714"
+      ],
+      "done": true,
+      "remaining": "余下全是定案级：假彩色**通道语义**不可反推（片内无图例）、航路连 5 岛属战役层、黄色支路配色、邻接规则为本地 Delaunay 近似、绿毯**逐边点亮顺序**不可辨（本档是窗口收窄 + 线性淡出）。证据 `artifacts/coverage/911913981731885056-review-r415.md` / `…1078792665980915714-review-r415.md`。"
     }
   ],
   "validation": {
-    "framesThisBatch": 4,
-    "implementationAcceptedClipsThisBatch": 1,
-    "implementationPendingClipsThisBatch": 3,
-    "acceptanceScope": "r254 命令路径渲染修复（同层穿洞不抬升）+ 三条 B/C 卡点条目读数复算（单位等级/精灵图集/旗徽）",
-    "logic": "command-ribbon.mjs PASS（含新增同层穿洞用例 + 突变测试）、path-samples.mjs PASS、route-editor.mjs 37 checks ALL PASS、unit-promotion.mjs PASS、impostor-grow.mjs PASS",
-    "browser": "path-samples-browser.cjs 修前红 → PASS（pathMaxY 0.550/0.550、tunnelSamples 185/194、maxY 0.5）；shore-browser.cjs 修后 PASS（mixed 806/1612、quad 872/1744，maxBoundaryError ≤5.8e-8）；unit-promotion-browser.cjs PASS（4456/1624px）；atlas-live-browser.cjs PASS（gAlpha 294780→112132）；squad-standards-browser.cjs PASS（230/407px）",
-    "screenshots": [
-      "artifacts/coverage/battle-tunnel-quad.png",
-      "artifacts/coverage/battle-tunnel-mixed.png"
-    ],
-    "evidence": [
-      "artifacts/coverage/823848950553780226-review-r254.md",
-      "artifacts/coverage/827215002448846848-review-r254.md",
-      "artifacts/coverage/1593215065423245313-review-r254.md",
-      "artifacts/coverage/827216768783495168-review-r254.md",
-      "artifacts/coverage/shore-browser-r254.md"
-    ]
+    "framesThisBatch": 2069,
+    "implementationAcceptedClipsThisBatch": 2,
+    "implementationPendingClipsThisBatch": 2,
+    "acceptanceScope": "表外旁支四项：1042732450730913793（893f，9 表全看）、926834721392340992（776f，8 表 + 14× 裁切 f0760）、911913981731885056（11f，1 表 + 原尺寸 f0000/f0002/f0010）、926890207298899969（389f，4 表全看）",
+    "stairSeamR408": {
+      "probes": [
+        "tools/probe-stair-seam-r408.mjs",
+        "tools/probe-stair-cliff-detail-r408.mjs"
+      ],
+      "maxAdjacent1cmDelta": {
+        "quad-s7": {
+          "before": 1,
+          "after": 0.2335
+        },
+        "mixed-s9": {
+          "before": 1,
+          "after": 0.1924
+        },
+        "quad-s13": {
+          "before": 1,
+          "after": 0.2188
+        }
+      },
+      "houseFireSlopeDip": {
+        "before": {
+          "dip": -0.3197,
+          "burialFrames": 12
+        },
+        "after": {
+          "dip": -0.0499,
+          "burialFrames": 0
+        },
+        "checks": 25
+      },
+      "tests": [
+        "tests/stair-seam-r408.mjs",
+        "tests/spire-supply-r408.mjs",
+        "tests/unit-foot-stairs.mjs",
+        "tests/battle-g3.mjs",
+        "tests/mirror-rock.mjs",
+        "tests/rock-island-gen.mjs"
+      ]
+    },
+    "sharedEvidenceAudit": {
+      "groupsBefore": 7,
+      "itemsBefore": 14,
+      "groupsAfter": 0,
+      "itemsAfter": 0
+    },
+    "thresholdJudgeCensus": {
+      "tool": "tools/threshold-judge-audit-r392.mjs",
+      "selftest": "7/7",
+      "report": "artifacts/coverage/threshold-judges-r392.json",
+      "browserTests": 408,
+      "testsWithJudges": 272,
+      "judges": 1716,
+      "byKind": {
+        "pixel": 945,
+        "ratio": 700,
+        "bright": 69,
+        "factor": 2
+      },
+      "testsWithoutNegativeControl": 97
+    },
+    "cutPointAudit": {
+      "tool": "/tmp/probe-r405.py（逐帧 240×240 灰度 L1 + 彩色像素/色相桶）",
+      "clip938422757288792064": {
+        "decoded": 450,
+        "dGrayCuts": "[]",
+        "stampGaps": "137:0.75 / 141:1.80 / 312:1.80 / 446:0.84",
+        "verdict": "同机位拼接，机位未动"
+      },
+      "clip938405900573986816": {
+        "decoded": 323,
+        "dGrayCuts": "1,37,72,107,142,171,207,236,274",
+        "stampGaps": "1:1.41 / 37:1.29 / 72:1.92 / 107:1.47 / 142:1.77 / 171:2.07 / 207:1.41 / 236:1.77 / 274:1.41",
+        "verdict": "9 段独立拍摄，切点与时间戳一一对应"
+      }
+    },
+    "badnorthBaselineR406": {
+      "trigger": "src/badnorth/island.js 换成 generateTerrain(BN_FUSION_TERRAIN)（含 rivers:1），r306 立的「默认档 0 河格/0 帘」前提失效",
+      "probe": "tools/probe-falls-default-r406.mjs（只读，5 种子 ×4 档）",
+      "readings": {
+        "fusedDefault": {
+          "riverCells": "10–18",
+          "curtains": "5–9",
+          "twoLevel": "4–7",
+          "bnFalls": null
+        },
+        "legacyDefault_bnsoft0": {
+          "riverCells": 0,
+          "curtains": 0
+        },
+        "legacyPlusVariant": {
+          "channels": 2,
+          "curtains": "7–9"
+        },
+        "fusedPlusVariant": {
+          "channels": 2,
+          "curtains": "15–20"
+        }
+      },
+      "testsRedBefore": [
+        "tests/badnorth-falls-scene.mjs（seed7 默认 8 帘断言错）",
+        "tests/badnorth-falls-browser.cjs（boot 等 count==bnFalls.curtains 永挂，60s 超时）"
+      ],
+      "testsGreenAfter": [
+        "badnorth-falls-scene 372 checks",
+        "badnorth-falls-browser 13 checks",
+        "nav-walk-graph",
+        "nav-walk-browser",
+        "bncaves-island-browser",
+        "bncaves-island-battle",
+        "cave-light",
+        "soft-slope-cliff-browser + 5 支 node 回归"
+      ],
+      "srcUntouched": true
+    },
+    "stairIndexR410": {
+      "stairs": 231,
+      "stepBoxesChecked": 1113,
+      "sideBandVerticesOutOfBand": 0,
+      "topFaceEqualsTreadFormula": "逐位相等（<1e-5）",
+      "test": "tests/stair-geometry-index-r410.mjs"
+    },
+    "stairFrameR410": {
+      "anchorShiftOver1cm": "228/231",
+      "maxAnchorShift": 0.1198,
+      "normalComponentOver1cm": "207/231",
+      "maxNormalShift": 0.1183,
+      "alongOverStepDepth": "1/231",
+      "samples": 2342,
+      "readingsDisagree": 1176,
+      "overHalfLevel": 162,
+      "maxErrInLevels": 0.8333,
+      "optionA_drawFrame_maxErr": 1.6e-7,
+      "blocker": "人仍画在逻辑帧：battle.js 的 u.x/u.z 直接进实例矩阵，不过 shape"
+    },
+    "ladderSideR410": {
+      "stairsWithJump": "67/231",
+      "meanJump": [
+        0.0023,
+        0.0394
+      ],
+      "maxJump": 0.268,
+      "verdict": "不改，留档"
+    },
+    "wallsDrawnR411": {
+      "what": "rec.walls.q（碰撞弦）与真画出去的面（4 quad）语义分开命名；面积账改吃 a/ny",
+      "newTest": "tests/walls-drawn-area-r411.mjs（8 世界 PASS：a 与从 rq 独立重建逐位相等 maxDiff 0、wallArea==Σa、段端点全在 q 侧棱 违例 0）",
+      "biasWholeWorld": "-0.09%…-0.23%",
+      "absShare": "0.158%…0.306%（Σ|Δ|/Σ弦）",
+      "perRecordMax": "2.35%…8.65%（弯边既鼓出也切进弦）",
+      "bow": "p50 0.0032 / p90 0.0084–0.0094 / max 0.0216 wu",
+      "runtime": "terraces.html 勾「实际网格剖面」：quad 墙 165.554（弦 165.684，−0.078%）/ mixed 176.195（弦 176.317，−0.069%），截图 walls-drawn-area-r411-terraces.png 已实看",
+      "regressions": "soft-tops-collide-r55 / terrace-facing / c09-terrain-b / terrace-final-bevel-r55 / terrace-profile-browser 全 PASS"
+    },
+    "wireSpanR412": {
+      "probe": "tools/probe-wire-span-r412.mjs（只读，96 段/条）",
+      "baseline": "8 院落地形 99 条绳 → 0 条埋进实体、0 次采样命中 ⇒ 单点遮挡判定够用（不成立漏判假设）",
+      "anchor": "锚高比 A.y/(min(top)·L) 均值 0.9512–0.9614 ⇒ r400「落在窗框上沿」证伪，不改码",
+      "gate": "tests/wire-span-r412.mjs：179 条 ×96 段 0 命中；tier -1/-2 合法 199 条全 0 命中且锚点恰低整层；非法 tier 5 档全抛",
+      "retarget": "tier=-1 有 3/199 条顺延到另一面墙 ⇒ decor 必须按同 target 过滤（口径 272）",
+      "browser": "wire-route-browser：mixed 2 线 2 对；quad 8 线/5 对/3 对成对/每对 ≤2/876 顶点/whiteVertices 12/World 341 未变；refresh 连调两次计数一致（2→2 / 8→8）",
+      "clips": "1212 308f 四表+f0110·f0180 原尺寸+3×裁切（同对两条、间隔≈0.69 层）；1259 316f 四表+zoom-r377+f0150 裁切（未见同对两条）",
+      "supply": "旧写法骰子掷在 planWire 之前（供给=0.65×可行率），实测 mixed 2/1/0、quad 3/4/0 跳变；改为「先找可行路由再掷骰」（rndPick()>0.55，同一对墙只掷一次），rndWire/rndPick 各用独立流（seed^0x5bf03635 / ^0x2f6e2b1d），新增功能不再挤掉选格序列"
+    },
+    "campaignDualCarpetR414": {
+      "status": "implemented",
+      "dual": {
+        "top": 6447,
+        "bottom": 6483
+      },
+      "carpetSingle": 6447,
+      "subsetUsed": 1816,
+      "ratio": 3.55,
+      "triEdges": 349,
+      "nodes": 134,
+      "prevTri": 350,
+      "test": "tests/campaign-dual-r414.cjs",
+      "screenshot": "artifacts/coverage/campaign-dual-r414.png"
+    },
+    "snapshotLayersR414": {
+      "status": "implemented",
+      "capture64": {
+        "body": 33236,
+        "dark": 328,
+        "rim": 804,
+        "halo": 880,
+        "displaySize": 256
+      },
+      "falseColor": {
+        "blue": 368,
+        "magenta": 1096,
+        "red": 587,
+        "orange": 2045,
+        "min": 0,
+        "max": 5.003
+      },
+      "syntheticAB": {
+        "darkOff": 256,
+        "darkOn": 6656
+      },
+      "twin": {
+        "thicknessPx": 3.32,
+        "clash": 0
+      },
+      "tests": [
+        "tests/snapshot-layers-r414.mjs",
+        "tests/snapshot-layers-r414-browser.cjs"
+      ],
+      "screenshot": "artifacts/coverage/snapshot-layers-r414.png"
+    },
+    "caveatR414": "片内外发光是模糊光圈而非贴边细带；f0006 粗描边档未做；假彩色通道语义不可反推（只复刻形制）。",
+    "sideBranchR417": {
+      "carpetBlocks": {
+        "total": 323,
+        "bands": 6,
+        "islandFrames": 6,
+        "maxIslands": 4,
+        "browserIslands": 3,
+        "px": {
+          "white": 3012,
+          "green": 4659
+        }
+      },
+      "bannerPattern": {
+        "framePx": 1440,
+        "hoistPx": 1364,
+        "dotsPx": 1624,
+        "plainPx": 0,
+        "browserOn": [
+          1452,
+          1364,
+          1708
+        ],
+        "note": "hoist 无片内读数，记 partial"
+      },
+      "haloGrain": {
+        "sigmaOff": 0.00347,
+        "sigmaOn": 0.10339,
+        "lag1Off": 0.03756,
+        "lag1On": 0.09025,
+        "outside": [
+          1030,
+          957
+        ],
+        "note": "截图 508² 空白，视觉未确认，记 partial"
+      },
+      "clayTerrain": {
+        "satNormal": 0.2406,
+        "satClay": 0.1775,
+        "coloredShareNormal": 0.2838,
+        "coloredShareClay": 0.0928,
+        "backColoredShare": 0.2809,
+        "segments": [
+          [
+            20,
+            30
+          ],
+          [
+            104,
+            116
+          ],
+          [
+            196,
+            205
+          ],
+          [
+            277,
+            287
+          ]
+        ]
+      },
+      "tests": [
+        "tests/campaign-carpet-blocks-r417.mjs",
+        "tests/campaign-carpet-blocks-r417-browser.cjs",
+        "tests/banner-pattern-r417.mjs",
+        "tests/banner-pattern-r417-browser.cjs",
+        "tests/snapshot-halo-grain-r417.mjs",
+        "tests/snapshot-halo-grain-r417-browser.cjs",
+        "tests/clay-terrain-r417-browser.cjs"
+      ]
+    }
   },
-  "latest": "第 256 轮（A 类仍空、B/C 卡点续收）→ **总账不动 285/285，done 221 / partial 27 / ref 15 / na 22**：① `823848950553780226` 收 `next[0]` 的多点过渡 —— `commandRibbon` 的换层窗口从固定 ±4 样本（0.6 世界单位）改为**按楼梯进深自适应**：固定窗口比一段 rise=2 楼梯的 0.66 还短，楼梯靠里那头已在踏面上、楼层要到洞口才变，命令线于是先贴地钻进楼梯再一步跳 `rise·L`（新夹具实测 0.833）。新判据只在 `stairAt` 几何命中踏面时放大窗口，没踩踏面仍用短窗口 → 「同层穿过挂着楼梯的墙洞」不抬升（④ 仍 0 踏面）。验收：`command-ribbon.mjs` PASS（⑤ 60 点、骑踏面 18、单步最大 0.167、平走 13 点全钉 1.55；突变退回即红），`path-samples-browser.cjs` PASS（pathMaxY 0.550、tunnelSamples 185/194、errors []）。② 环境条目做掉：现场抓到 `ERR_CONNECTION_RESET`（curl 仍 200、`window.rea` 不存在），`serve.py` backlog 5→256 + 新增 `tools/serve-guard.mjs`（退出即重启/探活连败重启/满 6h 重启），`tests/serve-guard.mjs` PASS。③④ 只复算两条 partial（水上小镇 water-town 四子项全绿、峡谷反弹 surface-bounce 读数与 note 一致），均保持 partial。",
+  "latest": {
+    "at": "2026-12-02T03:40+08:00",
+    "round": 418,
+    "title": "第 418 轮 · 队列 0 条（285/285）→ 两条 partial 收窄 + 两条 done 基线重核：① 快照外晕颗粒改成「贴边环带内的离散圆点」（band 外侧 BFS 纹素距离，band 外 0 像素被动；blotch 抽签保留平滑格）+ 修掉「508² 纯白空图」根因（toDataURL 读到已清空的 WebGL 缓冲 ⇒ 开 preserveDrawingBuffer）；② 旗尾改硬边直切（片内 f0760 三面旗自由端直角，新增 bannerTailProfile + setBannerCutTails，?cuttails=0 可回旧三型）；③④ 917405214638006273 / 1279107097108635649 基线重核未漂（729/1368/704、削台601、stuck0；墙27/屋顶16/基座20）。账面 285/285 不变：done 245 / partial 3 / ref 15 / na 22",
+    "clips": [
+      "911913981731885056",
+      "926834721392340992",
+      "917405214638006273",
+      "1279107097108635649"
+    ],
+    "done": true,
+    "remaining": "① **r418 新记缺口（有片内读数、但要选型）**：外晕颗粒是**加色层**，只能变亮，片内那圈是压在亮雾上的**暗点** ⇒ 要么加一层减色/暗点几何，要么接受偏亮（需拍板）；`hoist` 靠杆亮带在 420² 源帧仍读不出（旗布 20 px、渐变 3–4 px），要更高分辨率源。② **拍板项（继续卡人）**：`next[0]`① 补丁相位（0 针 vs 正方）、`next[1]` 灌木 w≈0.36、`next[2]` u.brace、`next[3]` 瀑布帘/龛宽比、`next[5]`② 主战场 spire 分支、`next[6]` 小岛厚岩、「`next[7]` 帧差三选一」。③ 定案 C（不排期）：假彩色通道语义、航路连 5 岛、邻接规则近似、旗面徽记种类、绿毯批次顺序。"
+  },
   "learningPace": {
     "targetClipsPerHour": 4,
     "goalHours": 78,
@@ -253,8 +659,8 @@
     "reviewedClips": 285,
     "remainingClips": 0,
     "countBasis": "独立视频ID、对应全帧记录和学习证据；不等同全部代码验收通过",
-    "actualClipsPerHour": 0.46,
-    "measuredAt": "2026-11-27T09:06:54.963735+08:00"
+    "actualClipsPerHour": 0.38,
+    "measuredAt": "2026-12-02T03:35:21.649328+08:00"
   },
   "session": {
     "status": "paused",

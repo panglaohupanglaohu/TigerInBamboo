@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    null,
+    null
+  ],
+  "total": 12,
+  "bad": 2,
+  "results": [
+    {
+      "f": "grid-surface-browser.cjs",
+      "code": 0,
+      "ms": 47734,
+      "tail": "  PASS ③ 关掉回到平铺 — surface=false maxY=0.015 非 0.015 顶点=0 |   PASS ④ 开/关像素不同 — 不同像素=349622 | ALL PASS"
+    },
+    {
+      "f": "grid-thick-browser.cjs",
+      "code": 1,
+      "ms": 46603,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "grid-triangles-browser.cjs",
+      "code": 0,
+      "ms": 46494,
+      "tail": "PASS  ⑩ 坏分组报错（缺 region / min>max / 非数组） | PASS  ⑪ 清空分组回到单色档 | ALL PASS"
+    },
+    {
+      "f": "grid-window-browser.cjs",
+      "code": 0,
+      "ms": 47663,
+      "tail": "  PASS ⑭ 窗口位置 = 选中态包围盒推出的格点窗口 :: {\"minX\":-5,\"maxX\":-3.4,\"minZ\":1.2,\"maxZ\":2.8} |   PASS ⑭ 清空选中 → 窗口和选中态一起清掉（不残留上一栋） :: null | grid-window-browser 34/34 ALL PASS"
+    },
+    {
+      "f": "hip-roof-browser.cjs",
+      "code": 0,
+      "ms": 46443,
+      "tail": "    drawCalls: 177 |   } | ]"
+    },
+    {
+      "f": "house-char-browser.cjs",
+      "code": 1,
+      "ms": 300011,
+      "tail": "  PASS 差异只在屋那一小块（不是整屏） — bbox=283,247,676,527 = 0.99% |   PASS stop · 顶点色还原到炭化前的同一计数 — 极暗顶点 12（炭化前 12） |   PASS 无控制台错误 — none"
+    },
+    {
+      "f": "house-door-browser.cjs",
+      "code": 0,
+      "ms": 45993,
+      "tail": "    sameDef: 0.995 |   } | ]"
+    },
+    {
+      "f": "icons-flair-browser.cjs",
+      "code": 0,
+      "ms": 3048,
+      "tail": "  ], |   sameTexture: true | }"
+    },
+    {
+      "f": "infinite-dual-page-browser.cjs",
+      "code": 0,
+      "ms": 2218,
+      "tail": "PASS infinite-dual-page {\"faces\":3827,\"quads\":3946,\"dark\":[0,7604,25625],\"bright\":[947,601,12513]}"
+    },
+    {
+      "f": "landing-approach-browser.cjs",
+      "code": 0,
+      "ms": 30070,
+      "tail": "    units: 90 |   } | ]"
+    },
+    {
+      "f": "landing-plan-browser.cjs",
+      "code": 0,
+      "ms": 30083,
+      "tail": "    units: 90 |   } | ]"
+    },
+    {
+      "f": "shrub-edge-browser.cjs",
+      "code": 0,
+      "ms": 47473,
+      "tail": "    version: 781 |   } | ]"
+    }
+  ]
+}

@@ -21,7 +21,10 @@ export const defaultBallisticTable=createBallisticTable();
  * Battle 默认仍用上面的无阻力解析表；只有把 battle.projectileTable 换成这里的表时，箭才按烘好的折线飞
  * （projectileState 两种 shot 都认）。
  * ---------------------------------------------------------------------------------------------- */
-export const BALLISTIC_EXPR_PARAMS = Object.freeze(['minDist', 'time', 'impactSpeed', 'range', 'apex', 'speed', 'angleDeg', 'drag', 'gravity']);
+// impactY = 最近点在弧上的高度（片内 987267068495003648 的 Cost 就写成 `minDist + time + impactY`，
+// 正负号现场翻改：f0450 是 `- impactY`、f0550 起改成 `+ impactY`）。缺这个参数时片内原式会被白名单拒成
+// 「不认识的标识符」，等于原式不可复现。
+export const BALLISTIC_EXPR_PARAMS = Object.freeze(['minDist', 'time', 'impactSpeed', 'range', 'apex', 'speed', 'angleDeg', 'drag', 'gravity', 'impactY']);
 export function compileBallisticExpr(src) {
   if (typeof src !== 'string' || !src.trim()) throw new TypeError('expression string required');
   if (/[;{}\[\]=`'"\\]|=>|\bnew\b|\bthis\b/.test(src.replace(/[<>!=]=|&&|\|\|/g, ' '))) throw new Error('表达式里有不允许的语法: ' + src);
@@ -63,7 +66,7 @@ function closestOnBakedArc(arc, dx, dy) {
     if (a.h > dx + .5 && b.h > dx + .5) break;
     const l2 = vz * vz + vy * vy || 1e-12;
     const u = Math.max(0, Math.min(1, (wz * vz + wy * vy) / l2)), d = Math.hypot(wz - vz * u, wy - vy * u);
-    if (d < best.d) best = { d, t: a.t + (b.t - a.t) * u, i, u };
+    if (d < best.d) best = { d, t: a.t + (b.t - a.t) * u, i, u, y: a.y + (b.y - a.y) * u };
   }
   return best;
 }
@@ -89,7 +92,7 @@ export function createExpressionBallisticTable({
       const c = closestOnBakedArc(arc, dx, dy);
       if (c.d > maxValidRadius) continue;
       const a = arc.pts[c.i], b = arc.pts[c.i + 1] ?? a, vh = a.vh + (b.vh - a.vh) * c.u, vy = a.vy + (b.vy - a.vy) * c.u;
-      const ctx = { minDist: c.d, time: c.t, impactSpeed: Math.hypot(vh, vy), range: arc.range, apex: arc.apex, speed: arc.speed, angleDeg: arc.angleDeg, drag, gravity };
+      const ctx = { minDist: c.d, time: c.t, impactSpeed: Math.hypot(vh, vy), range: arc.range, apex: arc.apex, speed: arc.speed, angleDeg: arc.angleDeg, drag, gravity, impactY: c.y };
       const ok = valid(ctx) === true, k = cost(ctx);
       out.push({ arc, ...ctx, ok: ok && Number.isFinite(k), cost: k });
     }
@@ -105,7 +108,7 @@ export function createExpressionBallisticTable({
     costExpr, validExpr, drag, gravity, arcs,
     stats: Object.freeze({ arcs: arcs.length, samples: arcs.reduce((s, a) => s + a.pts.length, 0), maxRange: Math.max(...arcs.map((a) => a.range)) }),
     /** 候选（已按 Valid 优先、Cost 升序）：页面画扇子用；limit 截断。 */
-    candidates(dx, dy, limit = 64) { if (![dx, dy].every(Number.isFinite)) return []; return rank(dx, dy).slice(0, limit).map((r) => ({ arcId: r.arc.id, speed: r.speed, angleDeg: r.angleDeg, minDist: r.minDist, time: r.time, impactSpeed: r.impactSpeed, cost: r.cost, ok: r.ok })); },
+    candidates(dx, dy, limit = 64) { if (![dx, dy].every(Number.isFinite)) return []; return rank(dx, dy).slice(0, limit).map((r) => ({ arcId: r.arc.id, speed: r.speed, angleDeg: r.angleDeg, minDist: r.minDist, time: r.time, impactSpeed: r.impactSpeed, impactY: r.impactY, cost: r.cost, ok: r.ok })); },
     /** accept(shot)=>bool：逐条候选过滤（Validity 契约用）。缓存的是 2cm 格里的 ranked 合法弧列表；
      *  最近点按真实目标重算（弧不变，到点时间跟着目标走），重算后 Valid 仍要真过，accept 再挑第一条放得行的。 */
     lookup(dx, dy, accept) {
@@ -115,7 +118,7 @@ export function createExpressionBallisticTable({
       if (list === undefined) { list = rank(dx, dy).filter((r) => r.ok).slice(0, 16); if (cache.size > 20000) cache.clear(); cache.set(key, list); }
       for (const r of list) {
         const c = closestOnBakedArc(r.arc, dx, dy);
-        const ctx = { ...r, minDist: c.d, time: c.t };
+        const ctx = { ...r, minDist: c.d, time: c.t, impactY: c.y };
         if (valid(ctx) !== true) continue;
         const shot = toShot(ctx);
         if (accept && !accept(shot)) continue;

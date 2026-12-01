@@ -1,10 +1,153 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>真实World快照 · REACode重构版</title><style>body{margin:0;background:#edf4f0;color:#20343c;font:14px/1.5 system-ui}header{padding:12px 20px}button,input{font:inherit;margin:4px}iframe{width:100%;height:54vh;border:0}.previews{display:flex;gap:20px;padding:12px 20px;flex-wrap:wrap}canvas{width:320px;height:320px;background:#739ca5}a{color:#276e86}figure{margin:0}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><header><b>共享World真实几何 → 64²截图 → 双线性 / 导数阈值</b> · <a href="pipeline.html" target="_top">管线</a> · <a href="campaign.html">战役</a><p>截图使用当前场景真实WorldMesh几何和烘焙顶点色，不再用随机圆块替代。此处是能力验收；现有战役图标尚未全部切换。阈值只能收紧轮廓，不能恢复贴图丢失的细节，也未复现原作通道编码/内轮廓。</p><label><input id="mixed" type="checkbox" checked>混合网格</label><button id="capture" disabled>重新截图</button><label>放大尺寸 <input id="scale" type="range" min="64" max="512" value="320" step="16"></label><div id="stats">加载真实场景…</div></header><iframe id="scene" title="真实共享World北境场景"></iframe><div class="previews"><figure><figcaption>双线性</figcaption><canvas id="linear"></canvas></figure><figure><figcaption>fwidth阈值抗锯齿</figcaption><canvas id="crisp"></canvas></figure></div><script type="module">
-import * as THREE from 'three';import{createIslandSnapshot,snapshotMaterial,snapshotTexture}from'./src/world/island-snapshot.js';
-const frame=document.querySelector('#scene');let capture,texture,ready=false;
-const previews=['linear','crisp'].map((id,i)=>{const renderer=new THREE.WebGLRenderer({canvas:document.getElementById(id),alpha:true}),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);camera.position.z=2;const material=snapshotMaterial(null,{crisp:i===1}),geometry=new THREE.PlaneGeometry(2,2);scene.add(new THREE.Mesh(geometry,material));return{renderer,scene,camera,material,geometry}});
-function draw(){const size=+document.querySelector('#scale').value;for(const p of previews){p.renderer.setSize(size,size,false);p.renderer.domElement.style.width=size+'px';p.renderer.domElement.style.height=size+'px';p.material.uniforms.map.value=texture;p.renderer.render(p.scene,p.camera)}}
-function shoot(){if(!ready)return;const{world,view}=frame.contentWindow.rea,version=world.version,geometry=view.worldMesh.geometry;geometry.computeBoundingBox();const box=geometry.boundingBox,center=box.getCenter(new THREE.Vector3()),half=Math.max(box.max.x-box.min.x,box.max.z-box.min.z)*.56;const scene=new THREE.Scene(),material=new THREE.MeshBasicMaterial({vertexColors:true}),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
-try{const result=capture.capture(scene,{center,half,height:40});texture?.dispose();texture=snapshotTexture(result);let occupied=0;for(let i=3;i<result.pixels.length;i+=4)if(result.pixels[i])occupied++;draw();window.snapshotReview={ready:true,size:result.size,occupied,versionBefore:version,versionAfter:world.version,vertices:geometry.attributes.position.count,capture,previews,texture};document.querySelector('#stats').textContent=`64×64 · 有内容像素 ${occupied}/4096 · 真实顶点 ${geometry.attributes.position.count} · World版本 ${version}→${world.version}`;}finally{material.dispose()}}
-function load(){ready=false;window.snapshotReview={ready:false};capture?.dispose();capture=null;document.querySelector('#capture').disabled=true;frame.src='index.html?scene=badnorth&grid='+(document.querySelector('#mixed').checked?'mixed':'quad')}
-frame.onload=()=>{if(!frame.contentWindow.rea)return;capture=createIslandSnapshot(frame.contentWindow.rea.view.renderer);ready=true;document.querySelector('#capture').disabled=false;shoot()};document.querySelector('#mixed').onchange=load;document.querySelector('#capture').onclick=shoot;document.querySelector('#scale').oninput=()=>{if(texture)draw()};window.addEventListener('pagehide',()=>{capture?.dispose();texture?.dispose();for(const p of previews){p.material.dispose();p.geometry.dispose();p.renderer.dispose()}});load();
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>真实World快照 · REACode重构版</title><style>body{margin:0;background:#edf4f0;color:#20343c;font:14px/1.5 system-ui}header{padding:12px 20px}button,input{font:inherit;margin:4px}iframe{width:100%;height:54vh;border:0}.previews{display:flex;gap:20px;padding:12px 20px;flex-wrap:wrap}canvas{width:320px;height:320px;background:#739ca5}a{color:#276e86}figure{margin:0}figcaption{font-size:12px;color:#456}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><header><b>共享World真实几何 → 64²截图 → 双线性 / 导数阈值 / 三层轮廓 / 假彩色编码</b> · <a href="pipeline.html" target="_top">管线</a> · <a href="campaign.html">战役</a><p>截图使用当前场景真实WorldMesh几何和烘焙顶点色，不再用随机圆块替代。此处是能力验收；现有战役图标尚未全部切换。阈值只能收紧轮廓，不能恢复贴图丢失的细节。</p><label><input id="mixed" type="checkbox" checked>混合网格</label><button id="capture" disabled>重新截图</button><label><input id="layers" type="checkbox" checked>三层轮廓（黑线 + 亮边 + 外晕）</label><label><input id="falsecolor" type="checkbox" checked>假彩色编码场（高度 → 蓝/品红/红/橙）</label><label><input id="edge" type="checkbox" checked>粗描边档（f0006，3–4 px）</label><label>描边半宽 <input id="edgewidth" type="range" min="10" max="45" value="30"><output id="edgewidth-v">0.30</output></label><label><input id="glowon" type="checkbox" checked>外发光层（f0008）</label><label><input id="grain" type="checkbox" checked>光圈颗粒（f0008 边缘颗粒感 · r417）</label><label>颗粒强度 <input id="grainv" type="range" min="0" max="100" value="70"><output id="grainv-v">0.70</output></label><label>放大尺寸 <input id="scale" type="range" min="64" max="512" value="320" step="16"></label><div id="stats">加载真实场景…</div></header><iframe id="scene" title="真实共享World北境场景"></iframe><div class="previews"><figure><figcaption>双线性</figcaption><canvas id="linear"></canvas></figure><figure><figcaption>fwidth阈值抗锯齿</figcaption><canvas id="crisp"></canvas></figure><figure><figcaption>三层轮廓（911913981731885056 f0006–f0008）</figcaption><canvas id="layered"></canvas></figure><figure><figcaption>外发光（f0008 贴片外模糊光圈 · r415）</figcaption><canvas id="glow"></canvas></figure><figure id="fc-figure"><figcaption>假彩色编码场（f0000，只复刻形制）</figcaption><canvas id="falsecolor-tex"></canvas></figure><figure id="plate-figure"><figcaption>黑菱形底板（f0002 · r416，贴片整块压在上面）</figcaption><canvas id="plate"></canvas></figure></div><script type="module">
+import * as THREE from 'three';
+import{blurAlphaField,haloGrainField,haloGrainBandStats,haloGrainStats,createIslandSnapshot,createSnapshotPlate,snapshotAlpha,snapshotEdgeFields,snapshotFalseColorMaterial,snapshotFieldTexture,snapshotGlowMaterial,snapshotGlowStats,snapshotLayerFields,snapshotMaterial,snapshotPlateGeometry,snapshotTexture,upsampleBilinear}from'./src/world/island-snapshot.js';
+const frame=document.querySelector('#scene');
+let capture,texture,fcTexture=null,ready=false,lastBounds=null;
+// 911913981731885056 f0006–f0008：白体 → 细黑外缘 → 亮浅外缘 → 外部淡雾 三层；f0000：低蓝 → 中品红 → 高红 → 最高橙。
+const previews=[['linear',{crisp:false}],['crisp',{crisp:true}],['layered',{crisp:true,layers:true}],['falsecolor-tex',{crisp:false}],].map(([id,opts])=>{
+  const renderer=new THREE.WebGLRenderer({canvas:document.getElementById(id),alpha:true}),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);
+  camera.position.z=2;const material=snapshotMaterial(null,opts),geometry=new THREE.PlaneGeometry(2,2);
+  scene.add(new THREE.Mesh(geometry,material));return{id,renderer,scene,camera,material,geometry};});
+const layersOn=()=>document.querySelector('#layers').checked,fcOn=()=>document.querySelector('#falsecolor').checked;
+// r415：外发光档 —— 发光层用「CPU box-blur 后的 alpha」贴成一张大 1.7 倍的加色层，贴片本体盖在上面。
+// 单遍 fragment 拿不到贴片外邻域，所以必须是「先模糊、再叠」的独立一层（r414 记的那条缺口的正解）。
+const glowOn=()=>document.querySelector('#glowon').checked,edgeOn=()=>document.querySelector('#edge').checked;
+// r417：光圈颗粒档（`?grain=0` 关档 ⇒ 回 r415 的平滑外晕）
+const grainOn=()=>document.querySelector('#grain').checked, grainAmount=()=>+document.querySelector('#grainv').value/100;
+document.querySelector('#grainv').addEventListener('input',()=>{document.querySelector('#grainv-v').value=grainAmount().toFixed(2);draw();});
+document.querySelector('#grain').addEventListener('change',()=>draw());
+// `?grain=0` 直接关档（与 `?grainv=` 一起用于 A/B 截屏）
+if(new URLSearchParams(location.search).get('grain')==='0')document.querySelector('#grain').checked=false;
+{if(new URLSearchParams(location.search).get('grainv'))document.querySelector('#grainv').value=Math.round(Math.max(0,Math.min(1,+(new URLSearchParams(location.search).get('grainv'))))*100);}
+const edgeW=()=>+document.querySelector('#edgewidth').value/100;
+// r418：颗粒只长在贴片边缘环带（`?grainband=` 纹素，0 = 旧的全域档）、且是离散圆点（`?grainblotch=`）
+const grainNum=(k,def)=>{const v=new URLSearchParams(location.search).get(k);return v===null?def:Math.max(0,+v);};
+const grainBand=grainNum('grainband',2), grainBlotch=grainNum('grainblotch',0.45);
+const glowView=(()=>{
+  // preserveDrawingBuffer：toDataURL 在下一帧合成后读回的是被清空的缓冲（r417 的 508² 纯白空图就是这个），
+  // 这个 canvas 只用于截图验收，所以直接开保真缓冲。
+  const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('glow'),alpha:true,preserveDrawingBuffer:true});
+  const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);cam.position.z=2;
+  const glowMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),snapshotGlowMaterial(null,{gain:1.5}));
+  glowMesh.scale.setScalar(1.7);
+  const patchMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),snapshotMaterial(null,{crisp:true,layers:true,edgeWidth:.45}));
+  scene.add(glowMesh);scene.add(patchMesh);
+  return{renderer,scene,cam,glowMesh,patchMesh};
+})();
+// r416：911913981731885056 f0002 的黑菱形底板 —— 贴片（2×2 平面）与底板同转 45°，两者都成菱形，
+// 底板边长 = 2/(1-2·inset) ⇒ 包围盒比 1.292（片内 141/109 = 1.2936）。底板是独立几何层，不是描边。
+const plateView=(()=>{
+  const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('plate'),alpha:true,preserveDrawingBuffer:true});
+  const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);cam.position.z=2;
+  const PATCH=1.05;   // 相机视野 ±1：贴片转 45° 后包围盒 1.05·√2 = 1.49，底板 1.05·1.292·√2 = 1.92，都在框内
+  const plate=createSnapshotPlate({size:PATCH});
+  const patch=new THREE.Mesh(new THREE.PlaneGeometry(PATCH,PATCH),snapshotMaterial(null,{crisp:true}));
+  patch.rotation.z=Math.PI/4;patch.renderOrder=0;
+  scene.add(plate);scene.add(patch);
+  return{renderer,scene,cam,plate,patch};
+})();
+window.snapshotPlate=snapshotPlateGeometry(2);
+let glowTexture=null,glowField=null;
+function draw(){
+  const size=+document.querySelector('#scale').value;
+  for(const p of previews){
+    p.renderer.setSize(size,size,false);p.renderer.domElement.style.width=size+'px';p.renderer.domElement.style.height=size+'px';
+    const tex=p.id==='falsecolor-tex'?fcTexture:texture;
+    p.material.uniforms.map.value=tex;
+    if(p.material.uniforms.layers)p.material.uniforms.layers.value=(p.id==='layered'&&layersOn())?1:0;
+    if(p.material.uniforms.edgeWidth)p.material.uniforms.edgeWidth.value=p.id==='layered'&&edgeOn()?edgeW():0;
+    p.renderer.render(p.scene,p.camera);
+  }
+  // 外发光档：同一张贴图，发光层大一圈 + 加色，本体 1.0 倍压在上面
+  document.querySelector('#edgewidth-v').value=edgeW().toFixed(2);
+  {
+    const g=glowView,size=+document.querySelector('#scale').value;
+    g.renderer.setSize(size,size,false);g.renderer.domElement.style.width=size+'px';g.renderer.domElement.style.height=size+'px';
+    g.glowMesh.material.uniforms.map.value=glowTexture;g.glowMesh.visible=glowOn()&&!!glowTexture;
+    g.patchMesh.material.uniforms.map.value=texture;
+    g.patchMesh.material.uniforms.layers.value=layersOn()?1:0;
+    g.patchMesh.material.uniforms.edgeWidth.value=edgeOn()?edgeW():0;
+    g.renderer.render(g.scene,g.cam);
+  }
+  {
+    const v=plateView,size=+document.querySelector('#scale').value;
+    v.renderer.setSize(size,size,false);v.renderer.domElement.style.width=size+'px';v.renderer.domElement.style.height=size+'px';
+    v.patch.material.uniforms.map.value=texture;
+    v.patch.material.uniforms.layers.value=layersOn()?1:0;
+    v.patch.material.uniforms.edgeWidth.value=edgeOn()?edgeW():0;
+    v.renderer.render(v.scene,v.cam);
+  }
+  document.getElementById('fc-figure').style.display=fcOn()&&fcTexture?'':'none';
+}
+window.__snapshotDraw=draw;
+function shoot(){
+  if(!ready)return;
+  const{world,view}=frame.contentWindow.rea,version=world.version,geometry=view.worldMesh.geometry;
+  geometry.computeBoundingBox();
+  const box=geometry.boundingBox,center=box.getCenter(new THREE.Vector3()),half=Math.max(box.max.x-box.min.x,box.max.z-box.min.z)*.56;
+  const scene=new THREE.Scene(),material=new THREE.MeshBasicMaterial({vertexColors:true}),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
+  try{
+    const result=capture.capture(scene,{center,half,height:40});
+    texture?.dispose();texture=snapshotTexture(result);
+    let occupied=0;for(let i=3;i<result.pixels.length;i+=4)if(result.pixels[i])occupied++;
+    // 三层：CPU 孪生读同一份 alpha 场，给出可断言的像素计数（截图只能看形）。
+    // 注意必须先按显示侧双线性放大 —— 64² 原始 alpha 是硬边（只有 0/1），带只能出现在放大后的过渡里。
+    const alpha=snapshotAlpha(result.pixels,result.size),disp=result.size*4;
+    const L=snapshotLayerFields(upsampleBilinear(alpha,result.size,disp),disp);
+    const count=f=>{let c=0;for(const v of f)if(v>0.5)c++;return c;};
+    const layerStats={body:count(L.body),dark:count(L.dark),rim:count(L.rim),halo:count(L.halo),size:result.size,displaySize:disp};
+    // r415 ①：粗描边档 —— `edgeWidth` 是**源纹素**半宽，用放大后的场量「黑线全宽」与 r414 细档对比
+    const dispA=upsampleBilinear(alpha,result.size,disp);
+    const edgeStats=(()=>{
+      const measure=w=>{const E=snapshotEdgeFields(dispA,disp,{edgeWidth:w});const c=f=>{let n=0;for(const v of f)if(v>.5)n++;return n;};
+        // 扫描线会穿过岛两次（左右各一次）⇒ 取最长的一段连续黑线，不能拿首次/末次命中当「宽度」
+        const row=disp>>1;let best=0,run=0;for(let x=0;x<disp;x++){if(E.dark[row*disp+x]>.5){run++;if(run>best)best=run;}else run=0;}
+        return{dark:c(E.dark),rim:c(E.rim),halo:c(E.halo),rowWidthPx:best};};
+      return{thin:measure(.15),thick:measure(.45),at:edgeW(),displaySize:disp};})();
+    // r415 ②：外发光 —— 64² 硬边 alpha 先可分离 box-blur（2 遍），贴成大一圈的加色层
+    const blurRadius=3,glowF0=blurAlphaField(alpha,result.size,{radius:blurRadius,passes:2});
+    // r417：f0008 那圈雾**带颗粒**（原尺寸 44 条剖面：相邻像素平均 |Δ| 15.5，平滑斜坡只该 7）。
+    // 颗粒叠在模糊场上、只动贴片外（mask = 原始 alpha），默认开、强度走滑块；`?grain=0` 回 r415 平滑档。
+    const grainAmt=grainOn()?grainAmount():0;
+    const glowF=grainAmt>0?haloGrainField(glowF0,result.size,{grain:grainAmt,seed:911913,mask:alpha,band:grainBand,blotch:grainBlotch}):glowF0;
+    // r418：环带遮罩的读数 —— band 之外必须 0 像素被动过（这是「颗粒只在环带」的可断言形式）
+    const bandStats=haloGrainBandStats(glowF0,glowF,result.size,{band:grainBand,mask:alpha,blotch:grainBlotch});
+    const glowStats={...snapshotGlowStats(alpha,glowF0,result.size),radius:blurRadius,passes:2,
+      band:grainBand,blotch:+grainBlotch.toFixed(2),bandStats,
+      grain:{amount:+grainAmt.toFixed(2),smooth:haloGrainStats(glowF0,glowF0,result.size),grained:haloGrainStats(glowF0,glowF,result.size)}};
+    glowField=glowF;
+    glowTexture?.dispose();glowTexture=snapshotFieldTexture(glowF,result.size);
+    // 门禁用的两份场（原样 alpha / blur 后），供浏览器侧在 GPU 上做「有没有真溢出」的 A/B
+    window.__glowAlpha=alpha;window.__glowBlur=glowF;window.__glowBlurSmooth=glowF0;window.__glowGrain=glowStats.grain;window.__glowBand=glowStats.bandStats;
+    // 假彩色：同一几何、同一相机，换高度色带材质再拍一张（片中 f0000 的编码场）
+    let fcStats=null;
+    if(fcOn()){
+      const fcMat=snapshotFalseColorMaterial({min:box.min.y,max:box.max.y}),fcScene=new THREE.Scene(),fcMesh=new THREE.Mesh(geometry,fcMat);
+      fcScene.add(fcMesh);
+      try{
+        const r2=capture.capture(fcScene,{center,half,height:40});
+        fcTexture?.dispose();fcTexture=snapshotTexture(r2);
+        const hue={blue:0,magenta:0,red:0,orange:0};
+        for(let i=0;i<r2.pixels.length;i+=4){const r=r2.pixels[i],g=r2.pixels[i+1],b=r2.pixels[i+2];
+          if(r<90&&b>150)hue.blue++;else if(b>90&&r<220&&r>90)hue.magenta++;else if(r>200&&g<120)hue.red++;else hue.orange++;}
+        fcStats={...hue,min:box.min.y,max:box.max.y};
+      }finally{fcMat.dispose();}
+    }
+    draw();
+    window.snapshotReview={ready:true,size:result.size,occupied,versionBefore:version,versionAfter:world.version,vertices:geometry.attributes.position.count,capture,previews,texture,layers:layerStats,edges:edgeStats,glow:{...glowStats,checkbox:glowOn()},glowTexture,glowView,falseColor:fcStats};
+    document.querySelector('#stats').textContent=`64×64 · 有内容像素 ${occupied}/4096 · 真实顶点 ${geometry.attributes.position.count} · World版本 ${version}→${world.version} · 三层：体 ${layerStats.body} / 黑线 ${layerStats.dark} / 亮边 ${layerStats.rim} / 外晕 ${layerStats.halo} · 粗描边档 ${edgeStats.at}：黑线 ${edgeStats.thin.dark}→${edgeStats.thick.dark} px、行宽 ${edgeStats.thin.rowWidthPx}→${edgeStats.thick.rowWidthPx} px · 外发光半径 ${blurRadius}：轮廓外 ${glowStats.outside} 像素（能量 ${glowStats.outsideEnergy.toFixed(1)}）`+(fcStats?` · 假彩色 蓝${fcStats.blue}/品红${fcStats.magenta}/红${fcStats.red}/橙${fcStats.orange}`:'');
+  }finally{material.dispose();}
+}
+function load(){ready=false;window.snapshotReview={ready:false};capture?.dispose();capture=null;document.querySelector('#capture').disabled=true;frame.src='index.html?scene=badnorth&grid='+(document.querySelector('#mixed').checked?'mixed':'quad');}
+frame.onload=()=>{if(!frame.contentWindow.rea)return;capture=createIslandSnapshot(frame.contentWindow.rea.view.renderer);ready=true;document.querySelector('#capture').disabled=false;shoot();};
+document.querySelector('#mixed').onchange=load;
+document.querySelector('#capture').onclick=shoot;
+document.querySelector('#layers').onchange=draw;
+document.querySelector('#edge').onchange=draw;
+document.querySelector('#edgewidth').oninput=draw;
+document.querySelector('#glowon').onchange=draw;
+document.querySelector('#falsecolor').onchange=()=>{if(fcOn()&&!fcTexture)shoot();else draw();};
+document.querySelector('#scale').oninput=()=>{if(texture)draw();};
+window.addEventListener('pagehide',()=>{capture?.dispose();texture?.dispose();fcTexture?.dispose();glowTexture?.dispose();for(const p of previews){p.material.dispose();p.geometry.dispose();p.renderer.dispose();}glowView.glowMesh.material.dispose();glowView.glowMesh.geometry.dispose();glowView.patchMesh.material.dispose();glowView.patchMesh.geometry.dispose();glowView.renderer.dispose();});
+load();
 </script></html>

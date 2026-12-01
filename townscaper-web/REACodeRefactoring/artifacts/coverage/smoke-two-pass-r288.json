@@ -1,0 +1,42 @@
+{
+  "r": {
+    "W": 1280,
+    "H": 720,
+    "counts": {
+      "back": 57,
+      "front": 57,
+      "particles": 57
+    },
+    "backBase": {
+      "plumePx": 617253,
+      "meanLum": 13.6,
+      "darkFrac": 0.8422,
+      "edge": 2.22
+    },
+    "frontBase": {
+      "plumePx": 612494,
+      "meanLum": 13.85,
+      "darkFrac": 0.8486,
+      "edge": 2.15
+    },
+    "backAll": {
+      "plumePx": 244913,
+      "meanLum": 67.52,
+      "darkFrac": 0.0843,
+      "edge": 8.12
+    },
+    "frontAll": {
+      "plumePx": 139112,
+      "meanLum": 77.81,
+      "darkFrac": 0.1458,
+      "edge": 12.87
+    },
+    "pixDiff": 132099,
+    "rim": {
+      "px": 172,
+      "meanLum": 84.04,
+      "pctOfPlume": 0.07
+    }
+  },
+  "errors": []
+}

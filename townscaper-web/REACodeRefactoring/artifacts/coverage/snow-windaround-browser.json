@@ -52,23 +52,23 @@
         "lifted": 15
       },
       "alpha": {
-        "n": 986,
-        "min": 0.1814,
-        "max": 0.7052,
-        "cv": 0.1856,
-        "near": 0.2433,
-        "mid": 0.3673,
-        "high": 0.5509,
-        "nNear": 146,
-        "nHigh": 610,
-        "inner": 0.4964,
-        "outer": 0.4286,
-        "nInner": 493,
-        "nOuter": 493
+        "n": 984,
+        "min": 0.1798,
+        "max": 0.707,
+        "cv": 0.189,
+        "near": 0.2368,
+        "mid": 0.3657,
+        "high": 0.5523,
+        "nNear": 138,
+        "nHigh": 623,
+        "inner": 0.5054,
+        "outer": 0.4262,
+        "nInner": 492,
+        "nOuter": 492
       },
       "inSolidNow": 0,
-      "fieldVersion": 4820,
-      "worldVersion": 4820,
+      "fieldVersion": 4810,
+      "worldVersion": 4810,
       "reversed": {
         "along": -0.774,
         "forward": 0.774
@@ -81,22 +81,40 @@
           760
         ],
         "skyH": 152,
-        "skyNoise": 531,
-        "skyOn": 1011,
-        "skyOff2": 1128,
-        "skySum": 94487,
-        "fullNoise": 5348,
-        "fullOn": 615080,
-        "skyBrightOn": 309,
-        "skyBrightNoise": 90,
-        "skyBrightBack": 130,
-        "whiteSky": [
-          71506,
-          71529
+        "trials": [
+          {
+            "noise": 38,
+            "on": 230,
+            "ratio": 6.05,
+            "onDiff": 785,
+            "noiseDiff": 347,
+            "whiteSky": 72267
+          },
+          {
+            "noise": 43,
+            "on": 223,
+            "ratio": 5.19,
+            "onDiff": 777,
+            "noiseDiff": 322,
+            "whiteSky": 72276
+          },
+          {
+            "noise": 35,
+            "on": 188,
+            "ratio": 5.37,
+            "onDiff": 726,
+            "noiseDiff": 302,
+            "whiteSky": 72263
+          }
         ],
+        "onMed": 223,
+        "noiseMed": 38,
+        "ratioMin": 5.19,
+        "fullNoise": 7350,
+        "skyBrightBack": 41,
         "whiteFull": [
-          254424,
-          760010
+          258354,
+          800155
         ]
       }
     }

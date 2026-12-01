@@ -12,7 +12,12 @@ for (const kind of ['quad', 'mixed']) {
   const nav = b.navigation; nav.refresh();
   assert.ok(nav.stairs.length > 0, '岛上有楼梯');
   // ① 踏面几何：从墙脚往低格中心，一级比一级低；超出宽度或进深就是平地
-  const s = nav.stairs.find((t) => (t.rise || 1) === 1 && world.top(t.low) === nav.graph.nodes[nav.graph.at(t.low, world.top(t.low))]?.floor);
+  // r408：必须挑**单梯格**（同格只有这一条梯）。旧写法取「第一条 rise-1 且 floor 匹配的梯」，
+  // 隐含假设了低格只挂一条梯 —— 融合地形（generateTerrain）之后 fixture 岛的 0 号低格多了一条
+  // rise-2 梯，取 max 之后剖面变成「A 梯降 → B 梯升」的 V 形，本段断言就必然红。
+  // 多梯格的重叠行为改由 tests/stair-seam-r408.mjs 锁（1 cm 网格不许跳整级）。
+  const s = nav.stairs.find((t) => (t.rise || 1) === 1 && (nav.stairByLow.get(t.low.id) || []).length === 1
+    && world.top(t.low) === nav.graph.nodes[nav.graph.at(t.low, world.top(t.low))]?.floor);
   const st = nav.stairBetween(s.low, s.high), low = nav.graph.nodes[nav.graph.at(s.low, world.top(s.low))];
   const toward = { x: s.low.cx - st.mid.x, z: s.low.cz - st.mid.z }, tl = Math.hypot(toward.x, toward.z);
   // 沿墙法线（不一定指向格心）取样：用 surfaceHeight 自己的方向——在中线前方逐步后退

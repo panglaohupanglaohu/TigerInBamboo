@@ -25,18 +25,18 @@
       ],
       "noisePx": 0,
       "noiseMean": 0,
-      "signalPx": 233145,
-      "signalMean": 9.85,
-      "signalMax": 45.7,
+      "signalPx": 243359,
+      "signalMean": 9.62,
+      "signalMax": 45.6,
       "backPx": 0,
       "patches": {
-        "n": 179,
-        "meanArea": 1282.1,
-        "meanWidth": 35.81,
-        "p50Width": 6.78,
-        "maxArea": 150719
+        "n": 192,
+        "meanArea": 1247.5,
+        "meanWidth": 35.32,
+        "p50Width": 7,
+        "maxArea": 151061
       },
-      "signalShare": 0.1799
+      "signalShare": 0.1878
     },
     "mega": {
       "voxels": 113880,
@@ -55,7 +55,7 @@
       "uvHits": 83777,
       "uvMatch": 69094,
       "uvMatchRate": 0.8247370996812968,
-      "ms": 266,
+      "ms": 275,
       "bounceStats": [
         {
           "bounce": 1,

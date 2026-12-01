@@ -14,45 +14,45 @@
         "loops": 3,
         "runs": 9,
         "gaps": 9,
-        "gapShare": 0.4293,
-        "coveredShare": 0.5707,
-        "longestGapDeg": 59.8
+        "gapShare": 0.4401,
+        "coveredShare": 0.5599,
+        "longestGapDeg": 59.7
       },
       "statsT": {
         "loops": 3,
-        "runs": 12,
-        "gaps": 12,
-        "gapShare": 0.2779,
-        "coveredShare": 0.7221,
-        "longestGapDeg": 28
+        "runs": 10,
+        "gaps": 10,
+        "gapShare": 0.2839,
+        "coveredShare": 0.7161,
+        "longestGapDeg": 31.1
       },
       "alwaysOn": {
         "gapShare": 0,
         "runs": 3
       },
       "clockMoved": {
-        "disagree": 97,
-        "of": 342,
-        "share": 0.284
+        "disagree": 2,
+        "of": 8,
+        "share": 0.25
       },
       "pixel": {
         "noise": 0,
-        "onVsOff": 18636,
-        "diffShare": 0.638,
-        "diffRuns": 6,
-        "diffTotal": 362,
+        "onVsOff": 21940,
+        "diffShare": 0.612,
+        "diffRuns": 5,
+        "diffTotal": 384,
         "bucket": {
           "on": {
-            "lowN": 130,
-            "highN": 176,
-            "lowMean": 29.5,
-            "highMean": 97.9
+            "lowN": 140,
+            "highN": 185,
+            "lowMean": 30.8,
+            "highMean": 98.2
           },
           "off": {
-            "lowN": 130,
-            "highN": 176,
-            "lowMean": 128.8,
-            "highMean": 114.9
+            "lowN": 140,
+            "highN": 185,
+            "lowMean": 123.9,
+            "highMean": 113.6
           }
         }
       }
@@ -63,53 +63,53 @@
       "countMatch": true,
       "nonFinite": 0,
       "outOfRange": 0,
-      "loops": 4,
+      "loops": 3,
       "monotonic": true,
       "glslOk": true,
       "seamErr": 2.33e-15,
       "stats0": {
-        "loops": 4,
-        "runs": 12,
-        "gaps": 12,
-        "gapShare": 0.4335,
-        "coveredShare": 0.5665,
-        "longestGapDeg": 58.8
+        "loops": 3,
+        "runs": 8,
+        "gaps": 8,
+        "gapShare": 0.4348,
+        "coveredShare": 0.5652,
+        "longestGapDeg": 101
       },
       "statsT": {
-        "loops": 4,
-        "runs": 13,
-        "gaps": 13,
-        "gapShare": 0.2821,
-        "coveredShare": 0.7179,
-        "longestGapDeg": 28.2
+        "loops": 3,
+        "runs": 9,
+        "gaps": 9,
+        "gapShare": 0.2754,
+        "coveredShare": 0.7246,
+        "longestGapDeg": 28
       },
       "alwaysOn": {
         "gapShare": 0,
-        "runs": 4
+        "runs": 3
       },
       "clockMoved": {
         "disagree": 3,
-        "of": 8,
-        "share": 0.375
+        "of": 6,
+        "share": 0.5
       },
       "pixel": {
         "noise": 0,
-        "onVsOff": 17601,
-        "diffShare": 0.626,
-        "diffRuns": 6,
-        "diffTotal": 436,
+        "onVsOff": 10913,
+        "diffShare": 0.553,
+        "diffRuns": 5,
+        "diffTotal": 374,
         "bucket": {
           "on": {
-            "lowN": 156,
-            "highN": 213,
-            "lowMean": 34.7,
-            "highMean": 104.2
+            "lowN": 130,
+            "highN": 192,
+            "lowMean": 30.2,
+            "highMean": 113.3
           },
           "off": {
-            "lowN": 156,
-            "highN": 213,
-            "lowMean": 111.2,
-            "highMean": 114.9
+            "lowN": 130,
+            "highN": 192,
+            "lowMean": 110,
+            "highMean": 117.8
           }
         }
       }

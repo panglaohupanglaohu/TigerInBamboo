@@ -35,6 +35,24 @@ import { shrubBandMul } from './shrub-band.js';
 import { SHRUB_DEFAULT_STYLE } from './shrub-texture.js';
 import { prepareFootprintSplices, emitFootprintSplices } from '../build/splice-polygon-c09.js';
 
+// r411 · 墙面记录的两套语义必须分开命名：
+//   `q`  —— **碰撞弦**：四角（两条角列 × 上下两行）围成的四边形，terrain/terrain-collide.js 的
+//           cut()/pushOut 与面积账一直吃它。它是平面四边形，便宜、可解析求交。
+//   `a`/`ny` —— **真画出去的面**：陡崖支路每层发 4 个 quad（沿 shape.edgeAt 的 3 列弯边 × 2 行），
+//           面积与法向只能从这 4 个 quad 算。r356 已另记 `rq = [r0, r1]` 两行三点折线，但面积账仍在用 q。
+// 本函数返回一个平面四边形的「面积 + 面积加权有符号 ny」，用于两处口径各自取值。
+const quadStat = (A, B, C, D) => {
+  const one = (P, Q, R) => {
+    const ux = Q[0] - P[0], uy = Q[1] - P[1], uz = Q[2] - P[2];
+    const vx = R[0] - P[0], vy = R[1] - P[1], vz = R[2] - P[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz);
+    return { a: l / 2, ny: l ? ny / l : 0 };
+  };
+  const t1 = one(A, B, C), t2 = one(A, C, D), a = t1.a + t2.a;
+  return { a, ny: a > 1e-12 ? (t1.ny * t1.a + t2.ny * t2.a) / a : 0 };
+};
+
 export function buildTerrain(w, world, { L, shape = null }) {
   const cells = world.cells;
   const grid = world.grid;
@@ -122,6 +140,17 @@ export function buildTerrain(w, world, { L, shape = null }) {
       if (altered(c, a, b, o)) {
         // soft-slope corners: one quad per exposed level, stretched between the neighbour's surface (Yb) and ours (Yt)
         const og = o ? world.ground(o) : 0;
+        // r354：软坡支路不许丢「洞口墙」。`og+1..g` 的前提是「邻格实心到 og」，但岩柱下的洞 / 悬垂下的凹腔
+        // 会让邻格在 ≤og 的某层是空的 —— 陡崖支路按 `isRock(c,lv) && !solid(o,lv)` 逐层画，软坡支路原先
+        // 直接 `continue` 把整条洞口墙吞掉（mixed `1930:1`/`372:2`：2 块 → 0 块，里侧开口）。故先补同一判据。
+        for (let lv = 1; lv <= Math.min(og, g); lv++) {
+          if (!world.isRock(c, lv) || solid(o, lv)) continue;
+          const y0 = (lv - 1) * L, y1 = lv * L;
+          const col = lv === 1 ? K.rockDark : wallBase, shade = (lv % 2 ? 0.93 : 1.0) * (0.96 + 0.05 * hash01(c.id * 31 + lv));
+          const q = [WP(a, y0), WP(b, y0), WP(b, y1), WP(a, y1)];
+          w.soft = true; w.quad(...q, out, col, shade, 0, shade); w.soft = false;
+          rec?.walls.push({ cell: c.id, edge: i, lv, q, out, ...quadStat(...q) });
+        }
         if (og >= g) {
           // same-level neighbour whose corner heights differ (mixed vertex: non-plain cell stayed fixed,
           // or a different soft group): no wall would cover the gap between the two fans — fill it once.
@@ -131,7 +160,7 @@ export function buildTerrain(w, world, { L, shape = null }) {
             if (hi[0] - lo[0] > 1e-9 || hi[1] - lo[1] > 1e-9) {
               const q = [WP(a, lo[0]), WP(b, lo[1]), WP(b, hi[1]), WP(a, hi[0])];
               w.soft = true; w.quad(...q, out, wallBase, 1.0, 0, 1.0); w.soft = false;
-              rec?.walls.push({ cell: c.id, edge: i, lv: g, q, out, fill: true });
+              rec?.walls.push({ cell: c.id, edge: i, lv: g, q, out, fill: true, ...quadStat(...q) });
             }
           }
           continue;
@@ -140,32 +169,77 @@ export function buildTerrain(w, world, { L, shape = null }) {
         const Yb = [o ? soft.y(o.id, a.id) ?? og * L : 0, o ? soft.y(o.id, b.id) ?? og * L : 0];
         if (Math.abs(Yt[0] - Yb[0]) < 1e-9 && Math.abs(Yt[1] - Yb[1]) < 1e-9) continue;   // linked: seamless slope
         for (let lv = og + 1; lv <= g; lv++) {
+          // r354：与陡崖支路同一句「本层是岩」判据。格体在该层不是岩 = 背后是洞腔（`1059:0`/`2513:1` 的 3 层），
+          // 陡崖支路不画这块，软坡支路若照画就把「没墙」变成「有墙」（quad `2→3` / `2→4` 的 3 条升档）。
+          if (lv < g && !world.isRock(c, lv)) continue;
           const span = (k) => { const lo = Math.min(Yb[k], og * L), hi = Yt[k]; let y0 = lv === og + 1 ? lo : (lv - 1) * L, y1 = lv === g ? hi : lv * L; y0 = Math.max(lo, Math.min(y0, hi)); y1 = Math.max(y0, Math.min(y1, hi)); return [y0, y1]; };
           const [a0, a1] = span(0), [b0, b1] = span(1);
           if (a1 - a0 < 1e-9 && b1 - b0 < 1e-9) continue;
           const col = lv === 1 ? K.rockDark : wallBase, shade = (lv % 2 ? 0.93 : 1.0) * (0.96 + 0.05 * hash01(c.id * 31 + lv));
           const q = [WP(a, a0), WP(b, b0), WP(b, b1), WP(a, a1)];
           w.soft = true; w.quad(...q, out, col, shade, 0, shade); w.soft = false;
-          rec?.walls.push({ cell: c.id, edge: i, lv, q, out });
+          rec?.walls.push({ cell: c.id, edge: i, lv, q, out, ...quadStat(...q) });
         }
         continue;
       }
+      const og = o ? world.top(o) : 0;
       for (let lv = 1; lv <= g; lv++) {
         if (!world.isRock(c, lv) || solid(o, lv)) continue;
         const y0 = (lv - 1) * L, y1 = lv * L;
         const col = lv === 1 ? K.rockDark : wallBase;
         const shade = (lv % 2 ? 0.93 : 1.0) * (0.96 + 0.05 * hash01(c.id * 31 + lv));
+        // 崖壁垂直细分：沿平滑笼（Catmull-Rom）在层中线采一行，收分/扭动的剪影变成
+        // 连续 S 曲线（SGC 讲座圆石状崖柱），不再是逐层一条直棱。
+        // 顶沿 B 样条（2026-11-30）：每一行还沿 J→M→J 横分，崖顶/层肩剪影是弯曲线，
+        // 不是 a→b 直棱。未弯边 edgeAt 退化成直线插值，同样的代码路径。
+        const ym = (y0 + y1) / 2;
+        const eAt = (t, s) => shape?.edgeAt ? shape.edgeAt(a.id, b.id, s, t) : at(t < 0.5 ? a : b, s);
+        const row = (s, y) => [0, 0.5, 1].map((t) => { const [x, z] = eAt(t, s); return [x, y, z]; });
+        const r0 = row(lv - 1, y0), rm = row(lv - 0.5, ym), r1 = row(lv, y1);
+        const q = [r0[0], r0[2], r1[2], r1[0]];
         w.soft = true;
-        w.quad(P(a, lv - 1, y0), P(b, lv - 1, y0), P(b, lv, y1), P(a, lv, y1), out, col, shade, 0, shade);
+        // r411：真发出去的 4 个 quad（2 列 × 2 行）逐面量面积/法向 ⇒ `a`/`ny`；`q` 仍是碰撞弦，不受影响。
+        const st = quadStat(...q);
+        let dA = 0, dNy = 0;
+        for (let cc = 0; cc < 2; cc++) {
+          w.quad(r0[cc], r0[cc + 1], rm[cc + 1], rm[cc], out, col, shade, 0, shade);
+          w.quad(rm[cc], rm[cc + 1], r1[cc + 1], r1[cc], out, col, shade, 0, shade);
+          const s1 = quadStat(r0[cc], r0[cc + 1], rm[cc + 1], rm[cc]);
+          const s2 = quadStat(rm[cc], rm[cc + 1], r1[cc + 1], r1[cc]);
+          dA += s1.a + s2.a; dNy += s1.ny * s1.a + s2.ny * s2.a;
+        }
         w.soft = false;
-        rec?.walls.push({ cell: c.id, edge: i, lv, q: [P(a, lv - 1, y0), P(b, lv - 1, y0), P(b, lv, y1), P(a, lv, y1)], out });
+        // r356：`q` 只是「弦包围 quad」（碰撞 cut() 用它，改不得），而发出去的墙面按 edgeAt
+        // 横分 3 列（A→M→B）；层理线只用四角连线就成了直弦 —— 实测偏离 p50 0.0012 / p90 0.0127 /
+        // max 0.0261 wu（≤5.2% 层高）。故另记真实发出的**上下两行三点折线** `rq`。
+        // 竖棱不用另记：`edgeAt(…, t=0/1)` 在层间是线性采样，角列本身是直的（实测偏离 0）。
+        // r411：`a`/`ny` 是那 4 个 quad 的**真实面积与面积加权有符号法向**（面积账改吃它，见
+        // core/terrace-profile.js）；`q` 继续只服务碰撞。两套语义各自有名字，不再混用。
+        rec?.walls.push({ cell: c.id, edge: i, lv, q, out, rq: [r0, r1], a: dA, ny: dA > 1e-12 ? dNy / dA : st.ny });
+        // 坡脚裙边（talus apron，REACode splice 思路"把下层 mesh 拆出缓冲片"）：
+        // 最底一段崖壁的脚沿向外伸出一条碎屑坡插到下层台面上——墙脚硬折线变成
+        // 随墙体 wobble 起伏的弯曲脊线。下层角点被软坡抬起或邻河/房子时不画。
+        if (o && og >= 1 && lv === og + 1 && !world.river[o.id] && !world.splicedHouses?.get?.(o.id) &&
+            soft?.y(o.id, a.id) === undefined && soft?.y(o.id, b.id) === undefined) {
+          const run = 0.16, rise = L * 0.12, e2 = 0.006;
+          const ba = wallAt(a, lv, y0), bb = wallAt(b, lv, y0);
+          const wa = wallAt(a, lv, y0 + rise), wb = wallAt(b, lv, y0 + rise);
+          const fa = [ba[0] + nx * run, og * L + e2, ba[2] + nz * run];
+          const fb = [bb[0] + nx * run, og * L + e2, bb[2] + nz * run];
+          w.soft = true;
+          w.quad(fa, fb, wb, wa, [nx, 0.4, nz], K.rockPale, 0.92 + 0.08 * hash01(c.id * 37 + i));
+          w.soft = false;
+        }
         if (lv >= 2) {
-          // 起伏的沉积线：贴在崖面外侧一点点
+          // 起伏的沉积线：贴在崖面外侧一点点，沿 B 样条弯边横分两段跟着墙面弯
           const s2 = 0.011, e = 0.006;
           const ya = y0 + 0.5 * L + wob(a.x, a.z), yb = y0 + 0.5 * L + wob(b.x, b.z);
-          const off = (q) => [q[0] + nx * e, q[1], q[2] + nz * e];
+          const eP = (t, yy) => { const [x, z] = shape?.edgeAt ? shape.edgeAt(a.id, b.id, yy / L, t) : wallAt(t < 0.5 ? a : b, lv, yy); return [x + nx * e, yy, z + nz * e]; };
           w.fieldFrame = [0,0,-2];
-          w.quad(off(wallAt(a, lv, ya - s2)), off(wallAt(b, lv, yb - s2)), off(wallAt(b, lv, yb + s2)), off(wallAt(a, lv, ya + s2)), out, K.strata, 0.9);
+          for (let cc = 0; cc < 2; cc++) {
+            const t0 = cc * 0.5, t1 = t0 + 0.5;
+            w.quad(eP(t0, ya - s2), eP(t1, yb - s2), eP(t1, yb + s2), eP(t0, ya + s2), out, K.strata, 0.9);
+          }
           w.fieldFrame = [0,0,-1];
         }
       }
@@ -248,8 +322,20 @@ export function buildTerrain(w, world, { L, shape = null }) {
       // 整面档不吃逐三角倍率（那一档根本不走宽度阈值，宽度无意义）。
       w.bandTri = bandOn && ce >= 0 ? shrubBandMul(c.id, i, g) : 1;
       if (w.bandTri !== 1) bandN++;
-      w.triC(ctr, ring[i], ring[j], UP, me.color, cc[i], cc[j]);
-      rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, ring[i], ring[j]] });
+      // 顶沿 B 样条：弯边把扇形底边 J→M→J 拆成两个三角（软坡角点高度不在整数层上的边不拆，防穿插）
+      const mid = ring[i][1] === y && ring[j][1] === y && shape?.edgeMid ? shape.edgeMid(c.pts[i].id, c.pts[j].id, g) : null;
+      if (mid) {
+        const mq = [mid[0], y, mid[1]], cm = cc[i].clone().add(cc[j]).multiplyScalar(0.5);
+        w.edgeTri = ce < 0 ? [-1, -1, -1] : [ce, cornerOnCliff(i) ? 0 : ce, 0];
+        w.triC(ctr, ring[i], mq, UP, me.color, cc[i], cm);
+        w.edgeTri = ce < 0 ? [-1, -1, -1] : [ce, 0, cornerOnCliff(j) ? 0 : ce];
+        w.triC(ctr, mq, ring[j], UP, me.color, cm, cc[j]);
+        rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, ring[i], mq] });
+        rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, mq, ring[j]] });
+      } else {
+        w.triC(ctr, ring[i], ring[j], UP, me.color, cc[i], cc[j]);
+        rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, ring[i], ring[j]] });
+      }
     }
     if (bandOn) drapeStats.bandTris = (drapeStats.bandTris || 0) + bandN;
     }
@@ -273,8 +359,8 @@ export function buildTerrain(w, world, { L, shape = null }) {
         const depth = L * (0.12 + 0.55 * (amt - 0.42));
         const [nx, nz] = edgeOut(c, i);
         const e = 0.007;
-        const top = (u) => { const A = wallAt(a, g, g * L), B = wallAt(b, g, g * L); return [A[0] + (B[0] - A[0]) * u + nx * e, g * L + 0.002, A[2] + (B[2] - A[2]) * u + nz * e]; };
-        const at2 = (u, yy) => { const A = wallAt(a, g, yy), B = wallAt(b, g, yy); return [A[0] + (B[0] - A[0]) * u + nx * e, yy, A[2] + (B[2] - A[2]) * u + nz * e]; };
+        const top = (u) => { const [ex, ez] = shape?.edgeAt ? shape.edgeAt(a.id, b.id, g, u) : (() => { const A = wallAt(a, g, g * L), B = wallAt(b, g, g * L); return [A[0] + (B[0] - A[0]) * u, A[2] + (B[2] - A[2]) * u]; })(); return [ex + nx * e, g * L + 0.002, ez + nz * e]; };
+        const at2 = (u, yy) => { const [ex, ez] = shape?.edgeAt ? shape.edgeAt(a.id, b.id, yy / L, u) : (() => { const A = wallAt(a, g, yy), B = wallAt(b, g, yy); return [A[0] + (B[0] - A[0]) * u, A[2] + (B[2] - A[2]) * u]; })(); return [ex + nx * e, yy, ez + nz * e]; };
         // 第 69 轮：灌木边上的垂挂段改成**灌木色、且比草皮舌头短**（原片 1707490932017279035 frame-0205 放大：
         // 崖面上那层是鲑橙色、只有草舌头的四成多高，不是草皮颜色）。灌木带本身仍由顶面着色器画，这里只翻过崖沿那一段。
         const shrubEdge = !!cliff[i];
@@ -290,8 +376,8 @@ export function buildTerrain(w, world, { L, shape = null }) {
           if (shrubEdge) {
             const ds = (u) => d(u) * 0.45;
             drapeStats.shrub++; drapeStats.shrubMaxDepth = Math.max(drapeStats.shrubMaxDepth, Math.max(ds(u0), ds(u1)));
-            const topS = (u) => { const A = wallAt(a, g, g * L), B = wallAt(b, g, g * L); return [A[0] + (B[0] - A[0]) * u + nx * (e + 0.0015), g * L + 0.003, A[2] + (B[2] - A[2]) * u + nz * (e + 0.0015)]; };
-            const at2S = (u, yy) => { const A = wallAt(a, g, yy), B = wallAt(b, g, yy); return [A[0] + (B[0] - A[0]) * u + nx * (e + 0.0015), yy, A[2] + (B[2] - A[2]) * u + nz * (e + 0.0015)]; };
+            const topS = (u) => { const [ex, ez] = shape?.edgeAt ? shape.edgeAt(a.id, b.id, g, u) : (() => { const A = wallAt(a, g, g * L), B = wallAt(b, g, g * L); return [A[0] + (B[0] - A[0]) * u, A[2] + (B[2] - A[2]) * u]; })(); return [ex + nx * (e + 0.0015), g * L + 0.003, ez + nz * (e + 0.0015)]; };
+            const at2S = (u, yy) => { const [ex, ez] = shape?.edgeAt ? shape.edgeAt(a.id, b.id, yy / L, u) : (() => { const A = wallAt(a, g, yy), B = wallAt(b, g, yy); return [A[0] + (B[0] - A[0]) * u, A[2] + (B[2] - A[2]) * u]; })(); return [ex + nx * (e + 0.0015), yy, ez + nz * (e + 0.0015)]; };
             w.quad(topS(u0), topS(u1), at2S(u1, g * L - ds(u1)), at2S(u0, g * L - ds(u0)), [nx, 0, nz], shrubDrape, 1);
           }
         }
@@ -320,11 +406,24 @@ export function buildTerrain(w, world, { L, shape = null }) {
         continue;
       }
       const inw = 0.042, drop2 = 0.05;
+      // 顶沿 B 样条：弯边亮边拆两段，逐段取自己的外法线
+      const lm = shape?.edgeMid ? shape.edgeMid(c.pts[i].id, c.pts[(i + 1) % c.n].id, g) : null;
+      if (lm) {
+        for (const [p0, p1] of [[[ax, az], lm], [lm, [bx, bz]]]) {
+          let sx = p1[0] - p0[0], sz = p1[1] - p0[1];
+          const sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl;
+          let snx = -sz, snz = sx;
+          if (snx * nx + snz * nz < 0) { snx = -snx; snz = -snz; }
+          w.quad([p0[0] + snx * 0.004, y - drop2, p0[1] + snz * 0.004], [p1[0] + snx * 0.004, y - drop2, p1[1] + snz * 0.004],
+            [p1[0] - snx * inw, y + 0.002, p1[1] - snz * inw], [p0[0] - snx * inw, y + 0.002, p0[1] - snz * inw], [snx, 0.8, snz], K.lip, 1.04);
+        }
+        continue;
+      }
       w.quad([ax + nx * 0.004, y - drop2, az + nz * 0.004], [bx + nx * 0.004, y - drop2, bz + nz * 0.004],
         [bx - nx * inw, y + 0.002, bz - nz * inw], [ax - nx * inw, y + 0.002, az - nz * inw], [nx, 0.8, nz], K.lip, 1.04);
     }
   }
-  if (fpSpl) world.footprintSplicesC09 = { ...fpSpl, emitted: emitFootprintSplices(w, fpSpl, { cells, colorOf: (id) => capOf[id]?.color ?? K.grass, wallColor: w.c(BUILD.plaster), roofColor: w.c(BUILD.roof), L, UP }) };
+  if (fpSpl) world.footprintSplicesC09 = { ...fpSpl, emitted: emitFootprintSplices(w, fpSpl, { cells, colorOf: (id) => capOf[id]?.color ?? K.grass, wallColor: w.c(BUILD.plaster), roofColor: w.c(BUILD.roofSplice), chimneyColor: w.c(BUILD.chimney), capColor: w.c(BUILD.stoneDark), L, UP }) };
   else if (world.footprintSplicesC09) delete world.footprintSplicesC09;
   // r55 lakes (REACode/depfill lake surface, 1447488323845509121): World.lakes from a water-mode fill.
   // One flat water polygon per lake cell at the spill level, on the same cage slice as the rim tops.

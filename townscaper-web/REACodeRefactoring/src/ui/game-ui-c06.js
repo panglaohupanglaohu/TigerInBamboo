@@ -76,7 +76,7 @@ export function mountGameUI(api, { savestring = true, toolbar = true, menu = tru
 #gameui-c06 .gmenu button .knob.on{background:#4d6f9c}
 #gameui-c06 .gclose{position:fixed;right:calc(var(--u)*8px);top:calc(var(--u)*5px);width:calc(var(--u)*60px);height:calc(var(--u)*62px);border-radius:calc(var(--u)*12px);border:none;background:#3a3a3c;color:#fff;font-family:system-ui;font-weight:700;font-size:calc(var(--u)*26px);line-height:1;cursor:pointer;z-index:41;transition:right .12s}
 #gameui-c06.menu-open .gclose{right:calc(var(--gmw) + var(--u)*10px)}
-#gameui-c06 .gsave{position:fixed;left:64px;top:8px;right:70px;z-index:40;font:10px/1.25 monospace;color:#fffc;text-shadow:0 1px 1px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#gameui-c06 .gsave{position:fixed;left:8px;top:8px;z-index:40;font:13px/1.25 monospace;color:rgba(129,167,216,.92);text-shadow:none;white-space:pre-wrap;word-break:break-all;overflow:visible;pointer-events:none;max-width:62ch}
 #gameui-c06 .gtoast{position:fixed;right:230px;top:70px;background:#222d;color:#fff;padding:5px 9px;border-radius:6px;font:12px system-ui;z-index:41;display:none}`;
   root.append(css); document.body.append(root);
   let disposeFn = null;   // 退出按钮要用（返回对象在文件末尾才构造）
@@ -91,6 +91,7 @@ export function mountGameUI(api, { savestring = true, toolbar = true, menu = tru
   let bar = null, actButtons = null;
   if (toolbar) {
     hide('tools');
+    hide('scenes');   // 第 289 轮：片内没有场景切换条，存档串就压在画面最顶端（x=8,y=8）；不摘这条会被它盖住
     const host = document.createElement('div'); host.className = 'gtool'; root.append(host);
     // 片中四个工具格各自一种底色（玫瑰/青/橄榄/棕），未选中时图形是同色系的浅色，选中变纯白 —— 见 r133 证据
     const items = [
@@ -205,12 +206,31 @@ export function mountGameUI(api, { savestring = true, toolbar = true, menu = tru
   }
 
   /* ---- 1198957499027795969 左上角实时存档串 ---- */
+  /* 第 289 轮：按片内形制改（r278 的像素栅格读数 + r289 复核 frame-0300 原尺寸）——
+   * 字格 8.00px、左起 x=8、每行 62 列、第 63 个字符换行、浅蓝 (129,167,216) 直接压在场景上、
+   * 只有串本身（片内没有任何「场景名/长度」前缀，也没有面板底）。原先这里是 10px 白字 + nowrap + 省略号 + left 64px。 */
   let saveEl = null;
   if (savestring) { saveEl = document.createElement('div'); saveEl.className = 'gsave'; root.append(saveEl); }
+  const layoutSave = () => {
+    if (!saveEl) return;
+    const w = view.renderer?.domElement?.clientWidth || 512;
+    const cell = Math.max(6, Math.min(8, w / 64));      // 512px 画布（片内）→ 正好 8px 字格；宽窗口不放大到失去字形
+    saveEl.style.left = `${cell.toFixed(2)}px`;
+    saveEl.style.top = `${cell.toFixed(2)}px`;
+    saveEl.style.fontSize = `${(cell * 1.65).toFixed(2)}px`;   // monospace ch ≈ .6em → 1ch ≈ cell，62ch 即片内行宽
+    saveEl.style.maxWidth = '62ch';
+    state.saveCell = +cell.toFixed(2);
+  };
+  if (savestring) { layoutSave(); window.addEventListener('resize', layoutSave); }
   const refreshSave = () => {
     if (!saveEl || world.version === state.lastVersion) return;
     state.lastVersion = world.version;
-    try { state.saveText = encodeWorld(world, getScene()); state.saveUpdates++; saveEl.textContent = `${getScene()} ${state.saveText.length}ch · ${state.saveText}`; } catch (e) { saveEl.textContent = '（当前场景不能存档：' + e.message + '）'; }
+    try {
+      state.saveText = encodeWorld(world, getScene()); state.saveUpdates++;
+      saveEl.textContent = state.saveText;
+      saveEl.dataset.scene = getScene(); saveEl.dataset.len = String(state.saveText.length);
+      saveEl.title = `${getScene()} · ${state.saveText.length} ch`;
+    } catch (e) { saveEl.textContent = '（当前场景不能存档：' + e.message + '）'; }
   };
 
   /* ---- 1384958097542819845 拓扑直线 + 手柄光标 + 连刷 ---- */

@@ -40,7 +40,7 @@ import { planGardenC07, drawGardenCellC07 } from './garden-plots-c07.js';   // r
  * @param {import('../core/world.js').World} world
  * @returns {{ posts: {x:number,z:number}[], yards:number }}
  */
-export function buildBuildings(w, world, { L, debugModules = false }) {
+export function buildBuildings(w, world, { L, debugModules = false, debugParts = true }) {
   let archCount=0,archSegments=0,archWedges=0,decoSolved=0,decoFailures=0;
   const archBudgets=[],archVoussoirLog=[],decoDrawn={},decoPlacements=[];
   let decoDropped=0;
@@ -66,15 +66,30 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
     for (let i = 0; i < c.n; i++) sig = sig * 2 + (solid(nbr(c, i), lv) ? 1 : 0);
     return sig;
   };
-  const sigColor = (sig) => {
-    let col = sigs.get(sig);
+  /* r189/1279107097108635649：片里同一块拼图的**墙身、屋顶、基座是三族各自的签名色**
+   * （墙蓝/紫/粉、屋顶绿/暗红、基座绿/棕/青），白细边（框条/檐口/栏杆）保持不上色。
+   * 族间只差一个色相盐，同签名同色、定种子可复现；`debugParts=false` 退回「只给墙身分色」。 */
+  const SALT = { wall: 11, roof: 977, base: 613 };
+  /* r303：色相按**族相位**量化（3° 步长 + 族余数 0/1/2）—— 三族的色相集合因此天然互不相交，
+   * 同签名同色仍成立，且 3° 人眼不可辨（r302 用的是 1° 无相位量化，整岛 63 个签名里实测撞了 1 对：
+   * 墙 27 色 ∩ 基座 20 色 = 1，见 tests/module-parts-island-browser.cjs）。 */
+  const HUE_PHASE = { wall: 0, roof: 1, base: 2 };
+  const partSigs = { wall: new Set(), roof: new Set(), base: new Set() };
+  const partCols = { wall: new Set(), roof: new Set(), base: new Set() };   // 三族**实际取到的色值**（r303：整岛验收要能断言「三族互不混用」）
+  const partQuads = { roof: 0, base: 0 };
+  const sigColorFor = (kind, sig) => {
+    const key = kind + ':' + sig;
+    let col = sigs.get(key);
     if (!col) {
-      const hue = (hash01(sig * 2654435761 + 11) * 360) | 0, lit = 52 + ((hash01(sig + 5) * 18) | 0);
+      const hue = ((hash01(sig * 2654435761 + SALT[kind]) * 120) | 0) * 3 + HUE_PHASE[kind];
+      const lit = 52 + ((hash01(sig + SALT[kind] + 0.5) * 18) | 0);
       col = w.c(`hsl(${hue}, 62%, ${lit}%)`);
-      sigs.set(sig, col);
+      sigs.set(key, col);
     }
+    partCols[kind].add(col.getHexString());
     return col;
   };
+  const sigColor = (sig) => sigColorFor('wall', sig);
 
   const K = Object.fromEntries(Object.entries(BUILD).map(([k, v]) => [k, w.c(v)]));
 
@@ -101,7 +116,9 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
   };
 
   /* ---- 后院：地面层（顶=1 的码头格）连通块碰不到水 / 网格边 ------------------- */
-  const courtyard = classifyCourtyards(world, { tops });
+  // r319：`?c07=quayyards` 从 r193 起只写 `world.quayYards`、全仓无人读 → 判据 `quaySealed===0 / >0` 恒成立但测不到东西。
+  // 这里把开关接进判据（水侧边按码头护墙算封边），并把计数透出到 build 返回供页面断言。
+  const courtyard = classifyCourtyards(world, { tops, quayWalls: !!world.quayYards });
   const yard = courtyard.mask;
   const yardComps = courtyard.components;
   const path = new Uint8Array(n);
@@ -124,17 +141,19 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
     const [nx, nz] = edgeOut(c, i);
     const out = [nx, 0, nz];
     const rows = [[0.0, 0.085], [0.1 * L, 0.06], [0.3 * L, 0.022], [0.62 * L, 0.004], [L - 0.055, 0.0]];
+    const dbgBase = debugModules && debugParts ? sigColorFor('base', moduleSig(c, 1)) : null;
+    if (dbgBase) { partSigs.base.add(moduleSig(c, 1)); partQuads.base += rows.length + 2; }
     for (let r = 0; r < rows.length - 1; r++) {
       const [y0, f0] = rows[r];
       const [y1, f1] = rows[r + 1];
       const a0 = flare(a, f0), b0 = flare(b, f0), a1 = flare(a, f1), b1 = flare(b, f1);
       const shade = (0.86 + 0.05 * r) * (0.96 + 0.08 * hash01(c.id * 7 + i * 3 + r));
-      w.quad([a0[0], y0, a0[1]], [b0[0], y0, b0[1]], [b1[0], y1, b1[1]], [a1[0], y1, a1[1]], out, r < 2 ? K.stoneDark : K.stone, shade);
+      w.quad([a0[0], y0, a0[1]], [b0[0], y0, b0[1]], [b1[0], y1, b1[1]], [a1[0], y1, a1[1]], out, dbgBase ?? (r < 2 ? K.stoneDark : K.stone), shade);
     }
     const o = 0.012, ya = L - 0.055, yb = L + 0.006;
-    w.quad([a.x + nx * o, ya, a.z + nz * o], [b.x + nx * o, ya, b.z + nz * o], [b.x + nx * o, yb, b.z + nz * o], [a.x + nx * o, yb, a.z + nz * o], out, K.band, 1);
-    w.quad([a.x, ya, a.z], [b.x, ya, b.z], [b.x + nx * o, ya, b.z + nz * o], [a.x + nx * o, ya, a.z + nz * o], DOWN, K.band, 0.7);
-    w.quad([a.x, yb, a.z], [b.x, yb, b.z], [b.x + nx * o, yb, b.z + nz * o], [a.x + nx * o, yb, a.z + nz * o], UP, K.band, 1.05);
+    w.quad([a.x + nx * o, ya, a.z + nz * o], [b.x + nx * o, ya, b.z + nz * o], [b.x + nx * o, yb, b.z + nz * o], [a.x + nx * o, yb, a.z + nz * o], out, dbgBase ?? K.band, 1);
+    w.quad([a.x, ya, a.z], [b.x, ya, b.z], [b.x + nx * o, ya, b.z + nz * o], [a.x + nx * o, ya, a.z + nz * o], DOWN, dbgBase ?? K.band, 0.7);
+    w.quad([a.x, yb, a.z], [b.x, yb, b.z], [b.x + nx * o, yb, b.z + nz * o], [a.x + nx * o, yb, a.z + nz * o], UP, dbgBase ?? K.band, 1.05);
   };
 
   /* ---- 门窗 = 道具放置：尽量多放、互不重叠（1205416648397721601） ----------------
@@ -173,7 +192,10 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
       if (!cur || k < cur.k) door.set(house[c.id], { k, key: c.id + ':' + i });
     }
   }
-  const gardenC07 = world.gardenPlots ? planGardenC07(world, yardComps, door, nbr, path) : null;   // r56 C07（默认关）
+  // r320：`?bigplot=0` 从 r194 起只写 `view.town.gardenRules`（= world），而这里是唯一调用点却**不传 options** →
+  // 大田档在任何 URL 下都用默认值，开关写了没人读（与 r319 的 `quayyards` 同一种死开关）。这里把规则透传进去。
+  // 不传时 undefined → planGardenC07 的默认参数生效，与改前逐字等价。
+  const gardenC07 = world.gardenPlots ? planGardenC07(world, yardComps, door, nbr, path, world.gardenRules || undefined) : null;   // r56 C07（默认关）
 
   /* r55 piercefloor: lintel block above an opening (world.lintels). Thickness ≤ the slab budget
    * (world.archSlab, default .05) and the block never crosses the storey line above. */
@@ -370,6 +392,7 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
         const runStart = !world.isBuilt(c, lv - 1) || lv === 2 || solid(nb, lv - 1);
         const sig = moduleSig(c, lv);
         moduleSigs.add(sig);
+        if (debugModules) partSigs.wall.add(sig);   // 墙族色数：?parts=0 时也统计（片里墙身始终分色）
         const wc = debugModules ? sigColor(sig) : wall;
         // r55 surfacedeco: world.archCutout — an arch entry on this wall cuts a real hole, so the body waits for the slot pass.
         const cutArch = !!(world.archCutout && world.surfaceFacade && wallDeco.get(lv)?.includes('arch'));
@@ -578,7 +601,13 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
 
   /* ---- 屋顶 ---------------------------------------------------------------- */
   const chimneys = [], roofStats = { gables: 0, hipCells: 0, hipRegions: 0, eaveSpread: 0, hipAudit: [] };
-  buildRoofs(w, world, { L, tops, K, wallColor, chimneys, roofStats });
+  const dbg = debugModules ? {
+    parts: debugParts,
+    roofColor: (c) => { const s = moduleSig(c, tops[c.id]); if (debugParts) partSigs.roof.add(s); return sigColorFor('roof', s); },
+    gableColor: (c) => sigColorFor('wall', moduleSig(c, tops[c.id])),   // 山墙归墙族
+    onRoof: (n = 1) => { partQuads.roof += n; },
+  } : null;
+  buildRoofs(w, world, { L, tops, K, wallColor, chimneys, roofStats, dbg });
   const steel = world.steelFrame ? emitSteelFrame(w, world, steelJobs, { L, K, posts }) : null;
 
   /* ---- 后院的树 ------------------------------------------------------------- */
@@ -623,7 +652,24 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
   const yardWalls = world.yardWalls ? drawYardWalls(w, world, planYardWalls(world, { components: yardComps, path }), { L, K }) : null;
   const yardCells = new Set(), pathCells = new Set();
   for (let i = 0; i < n; i++) { if (yard[i]) yardCells.add(i); if (path[i]) pathCells.add(i); }
-  return { canalBridges, churchDoors: churchDoorLog, openings: openingLog, steel, yardWalls, lintels, archHoles, archCuts, facadeRuns: facadeRunList,yardProps,roofStats,grassPlan,archBudgets,archWedges,archVoussoirLog,decoPlacements,decoDrawn,decoDropped,decoSolved,decoFailures,archCount,archSegments,decorationGroups: decoration.components.length, posts, yards, yardCells, pathCells, yardOpenings: courtyard.openComponents, chimneys, modules: moduleSigs.size, doors: door.size };
+  return { canalBridges, churchDoors: churchDoorLog, openings: openingLog, steel, yardWalls, lintels, archHoles, archCuts, facadeRuns: facadeRunList,yardProps,roofStats,grassPlan,archBudgets,archWedges,archVoussoirLog,decoPlacements,decoDrawn,decoDropped,decoSolved,decoFailures,archCount,archSegments,decorationGroups: decoration.components.length, posts, yards, yardCells, pathCells, yardOpenings: courtyard.openComponents, quaySealed: courtyard.quaySealed, quayWalls: !!world.quayYards, chimneys, modules: moduleSigs.size, doors: door.size,
+    /* 部位分色统计（1279107097108635649）：三族各拿到多少种签名色 + 实际画出的屋顶片数/基座面数 */
+    moduleParts: { wall: partSigs.wall.size, roof: partSigs.roof.size, base: partSigs.base.size, quads: { roof: partQuads.roof, base: partQuads.base } },
+    /* 三族各自的色值表（r303）：默认档（debugModules=false）三表全空 —— 页面上「开了没有」可直接断言 */
+    partColors: { wall: [...partCols.wall], roof: [...partCols.roof], base: [...partCols.base] },
+    /* r319：`build.gardenC07` 一直是**不存在的字段**（三条浏览器档都等它 → garden 两条永远超时、quay 那条整块跳过），
+       这里把 C07 地块计划本体透出（links/hubs/doorCells/plotOf/plots/stats），另给一份纯数字摘要 gardenSummary。 */
+    gardenC07,
+    gardenSummary: gardenC07 ? {
+      stats: gardenC07.stats,
+      plots: gardenC07.plots.length,
+      plotCells: gardenC07.plotOf.size,
+      plotsOutsideYard: [...gardenC07.plotOf.keys()].filter((id) => !yard[id]).length,
+      pathCells: pathCells.size,
+      pathsOutsideYard: [...pathCells].filter((id) => !yard[id]).length,
+      doors: gardenC07.doorCells.size,
+      hubs: gardenC07.hubs.size,
+    } : null };
 }
 
 /**
@@ -631,7 +677,7 @@ export function buildBuildings(w, world, { L, debugModules = false }) {
  * "到檐口的距离"，屋顶高度 = 距离 × 坡度。一格宽排屋的远端、孤立格的两条短边
  * 不算檐口 → 屋脊直通到那里，补一块墙色的山墙三角。
  */
-function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats = {} }) {
+function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats = {}, dbg = null }) {
   const { regions } = world.regions();
   const slope = 1.3, cap = 0.27, overhang = 0.055, thick = 0.045;
   const nbr = (c, i) => world.neighbor(c, i);
@@ -646,8 +692,8 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
     const slopeR = spec ? Math.tan(spec.pitch * Math.PI / 180) : slope;
     // r201 flatroofs（807256278154301441）：多层砖塔每层顶面是**平挑台 + 临空矮护栏 + 檐下白腰线**，
     // 片里没有一处坡顶/山墙。默认关（world.flatRoofs 未设时走原坡顶路径，几何零变化）。
-    if (world.flatRoofs) { flatRegionRoof(w, world, region, { L, base, K, chimneys, roofStats, tops, inRegion }); continue; }
-    if (world.hipSkeleton) { skeletonRegionRoof(w, world, region, { L, base, slope: slopeR, spec, cap: world.hipSkeletonCap ?? cap, overhang, thick, K, chimneys, roofStats, inRegion }); continue; }
+    if (world.flatRoofs) { flatRegionRoof(w, world, region, { L, base, K, chimneys, roofStats, tops, inRegion, dbg }); continue; }
+    if (world.hipSkeleton) { skeletonRegionRoof(w, world, region, { L, base, slope: slopeR, spec, cap: world.hipSkeletonCap ?? cap, overhang, thick, K, chimneys, roofStats, inRegion, dbg }); continue; }
 
     // 每条边：1 = 檐口，2 = 山墙，0 = 内部 / 贴着更高的墙
     const flags = new Map();
@@ -734,7 +780,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       w.at?.(c);
       const { cs, ms, ctr } = lat.get(c.id);
       const shade = 0.96 + 0.08 * hash01(c.id * 977 + 11);
-      const roof = hash01(c.id * 13) < 0.5 ? K.roof : K.roofAlt;
+      const roof = dbg?.parts ? dbg.roofColor(c) : (hash01(c.id * 13) < 0.5 ? K.roof : K.roofAlt);
       const P = (p) => [p.ox, p.y, p.oz];
       // Optional four-eave roof on isolated quads only. Existing joined roofs stay intact.
       if ((world.hipRoofs || world.hipRoofsJoined) && c.n === 4 && flags.get(c.id).every(f => f === 1)) {
@@ -747,11 +793,12 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
           const weights=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
           return [cs.reduce((sum,p,i)=>sum+p.ox*weights[i],0),base-.02+y,cs.reduce((sum,p,i)=>sum+p.oz*weights[i],0)];
         };
-        for(const face of hip.faces)for(let i=1;i<face.length-1;i++){w.tri(map(face[0]),map(face[i]),map(face[i+1]),UP,roof,shade);roofTris.get(c.id).push([map(face[0]),map(face[i]),map(face[i+1])]);}
+        for(const face of hip.faces)for(let i=1;i<face.length-1;i++){w.tri(map(face[0]),map(face[i]),map(face[i+1]),UP,roof,shade);if(dbg?.parts)dbg.onRoof(1);roofTris.get(c.id).push([map(face[0]),map(face[i]),map(face[i+1])]);}
         ctr.y=base-.02+rise;
       } else for (let i = 0; i < c.n; i++) {
         w.tri(P(cs[i]), P(ms[i]), P(ctr), UP, roof, shade);
         w.tri(P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n]), UP, roof, shade);
+        if (dbg?.parts) dbg.onRoof(2);
         roofTris.get(c.id).push([P(cs[i]), P(ms[i]), P(ctr)], [P(cs[i]), P(ctr), P(ms[(i + c.n - 1) % c.n])]);
       }
     }
@@ -773,7 +820,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
         }
         if (f[i] === 2) {
           const a = c.pts[i], b = c.pts[(i + 1) % c.n], mid = ms[i];
-          w.tri([a.x, base, a.z], [b.x, base, b.z], [mid.x, mid.y - thick, mid.z], out, wall, 0.98);
+          w.tri([a.x, base, a.z], [b.x, base, b.z], [mid.x, mid.y - thick, mid.z], out, dbg?.parts ? dbg.gableColor(c) : wall, 0.98);
           const wy = base + (mid.y - base) * 0.32;
           const P2 = (t, y, o) => [mix(a.x, b.x, t) + nx * o, y, mix(a.z, b.z, t) + nz * o];
           if (mid.y - base > 0.16) {
@@ -818,7 +865,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
  * 护墙与腰线用 `w.beam`（闭合棱柱）而不是手写四边形：beam 不受面绕序影响，
  * 侧视/俯视都不会被背面剔除吃掉（第 56 条坑的反面用法）。
  */
-function flatRegionRoof(w, world, region, { L, base, K, chimneys, roofStats, tops, inRegion }) {
+function flatRegionRoof(w, world, region, { L, base, K, chimneys, roofStats, tops, inRegion, dbg = null }) {
   const h = region.h;
   const rimH = world.flatRimHeight ?? 0.062;
   const rimT = world.flatRimThickness ?? 0.05;
@@ -831,7 +878,8 @@ function flatRegionRoof(w, world, region, { L, base, K, chimneys, roofStats, top
   for (const c of region.cells) {
     w.at?.(c);
     const shade = 0.96 + 0.08 * hash01(c.id * 977 + 11);
-    const roof = hash01(c.id * 13) < 0.5 ? K.roof : K.roofAlt;
+    const roof = dbg?.parts ? dbg.roofColor(c) : (hash01(c.id * 13) < 0.5 ? K.roof : K.roofAlt);
+    if (dbg?.parts) dbg.onRoof(1);
     // 平台板：整格顶面（与一层院落铺面同一个 poly 口径）
     w.poly(c.pts.map((p) => [p.x, base, p.z]), UP, roof, shade);
     rec.minY = Math.min(rec.minY, base); rec.maxY = Math.max(rec.maxY, base + rimH);
@@ -888,12 +936,12 @@ function roofSpecFor(world, region) {
 /** r55 hiproof/housekit: exact straight-skeleton roof over the whole region (every edge is an
  * eave, courtyards are hole loops, valleys are reflex-vertex trajectories). Optional thatch:
  * faces cut into courses, alternating straw tones, each course's lower edge lifted with a riser. */
-function skeletonRegionRoof(w, world, region, { L, base, slope, spec, cap, overhang, thick, K, chimneys, roofStats, inRegion }) {
+function skeletonRegionRoof(w, world, region, { L, base, slope, spec, cap, overhang, thick, K, chimneys, roofStats, inRegion, dbg = null }) {
   const { rings } = regionRings(region.cells, (id) => inRegion.has(id));
   const thatch = !!spec?.thatch, course = thatch ? (world.thatchCourse ?? .06) : 0, lift = thatch ? (world.thatchLift ?? .014) : 0;
   const R = skeletonRoof(rings, { base, slope, overhang, cap, course, lift });
   const minId = Math.min(...region.cells.map(c => c.id));
-  const tile = hash01(minId * 13) < 0.5 ? K.roof : K.roofAlt, straw = THATCH.map(x => w.c(x));
+  const tile = dbg?.parts ? dbg.roofColor(region.cells[0]) : (hash01(minId * 13) < 0.5 ? K.roof : K.roofAlt), straw = THATCH.map(x => w.c(x));
   const route = (pts) => { if (!w.at) return; const x = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, z = (pts[0][2] + pts[1][2] + pts[2][2]) / 3; let best = region.cells[0], bd = Infinity; for (const c of region.cells) { const d = (c.cx - x) ** 2 + (c.cz - z) ** 2; if (d < bd) { bd = d; best = c; } } w.at(best); };
   const tris = [];
   for (let k = 0; k < R.tris.length; k++) {
@@ -901,6 +949,7 @@ function skeletonRegionRoof(w, world, region, { L, base, slope, spec, cap, overh
     const shade = m.flat ? 0.93 : 0.95 + 0.08 * hash01(minId * 31 + (m.edge?.index ?? 0) * 7 + (m.edge?.ring ?? 0) * 101);
     route(t);
     w.tri(t[0], t[1], t[2], UP, thatch ? straw[m.flat ? 0 : m.band & 1] : tile, thatch && !m.flat ? shade * (m.band & 1 ? 0.92 : 1.03) : shade);
+    if (dbg?.parts && !thatch) dbg.onRoof(1);
     tris.push(t);
   }
   let risers = 0;

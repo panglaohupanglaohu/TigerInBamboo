@@ -1,0 +1,42 @@
+{
+  "stats": {
+    "tufts": 1786,
+    "flowers": 1680,
+    "shrubs": 331,
+    "trees": 49,
+    "clumps": 393,
+    "byKind": {
+      "grass": {
+        "cells": 102,
+        "clumps": 5,
+        "tufts": 26,
+        "perCell": 0.049,
+        "tuftsPerCell": 0.2549
+      },
+      "slope": {
+        "cells": 133,
+        "clumps": 330,
+        "tufts": 1491,
+        "perCell": 2.4812,
+        "tuftsPerCell": 11.2105
+      },
+      "dry": {
+        "cells": 73,
+        "clumps": 58,
+        "tufts": 269,
+        "perCell": 0.7945,
+        "tuftsPerCell": 3.6849
+      }
+    },
+    "tuftDemand": 1786,
+    "tuftDrawn": 1786,
+    "tuftStride": 1,
+    "tuftDropped": 0,
+    "ms": 3.5
+  },
+  "cam": {
+    "cell": 1,
+    "g": 2
+  },
+  "errors": []
+}

@@ -32,7 +32,7 @@ export class MeshWriter {
     this.bandTri = 1;
     this.softTri = [];      // 每个三角形一个标记
     this.soft = false;
-    this.softAngle = 55;
+    this.softAngle = 70;   // 2026-11-29：55→70，弯崖壁更圆（视频"软法线让弯崖壁变圆"）；顶沿 ~90° 界仍硬
     this.colorCache = new Map();
   }
 

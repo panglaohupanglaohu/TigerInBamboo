@@ -59,12 +59,27 @@
     {
       "name": "③ 三角底图上有河道：river 格 > 0 且有入海口",
       "pass": true,
-      "detail": "river 27 格 · 2 条 · 2 个口"
+      "detail": "river 19 格 · 2 条 · 2 个口"
     },
     {
-      "name": "③ 格线层跟着三角格画：唯一段数 ÷ 陆地格 ≈ 2.8（每陆地格 3 边，与 r121 口径一致）",
+      "name": "③ 格线层边集与图同源：2×内部边 + 边界边 == 3×陆地格（精确恒等）",
       "pass": true,
-      "detail": "1625 段 / 576 陆地格 = 2.821"
+      "detail": "2×818 + 92 = 1728 vs 3×576 = 1728 · 图边 910 · 水平图边 910"
+    },
+    {
+      "name": "③ 每条水平边最多画 2 次，且只在两侧格顶不同高时画 2 次",
+      "pass": true,
+      "detail": "画出的水平段 1323 = Σ每条边重数 1323 · 最大重数 2 · 两侧顶高不同↔画2次 违例 0/818 · 边界边最大重数 1"
+    },
+    {
+      "name": "③ 竖墙边全部落在「有更低邻格的陆地格顶点」上（不是平白多画）",
+      "pass": true,
+      "detail": "竖边 570 根 · 落在崖顶点 570 · 其它 0"
+    },
+    {
+      "name": "③ 格线层水平图边密度落在三角格名义 1.5–2.25（3/2 加边界余量）",
+      "pass": true,
+      "detail": "910 水平图边 / 576 陆地格 = 1.580（画出的水平段 1323 + 竖边 570 = 总段 1893）"
     },
     {
       "name": "④ r55 页接受三角底图（原来只透传 quad|mixed）",
@@ -74,17 +89,17 @@
     {
       "name": "④ 三角底图上有软坡面：soft 面积 > 0 且墙面随软坡变小",
       "pass": true,
-      "detail": "软坡面 36.4 vs 墙面 211.8（关软坡：软坡面 0 / 墙面 215.4）"
+      "detail": "软坡面 52.6 vs 墙面 196.5（关软坡：软坡面 0 / 墙面 215.7）"
     },
     {
       "name": "④ 三角底图上有河道 + 湖：riverCells > 0、reaches ≥ 1、湖 > 0",
       "pass": true,
-      "detail": "river 52 格 / 2 条 / 7 口 / 湖 6（51 格）"
+      "detail": "river 88 格 / 2 条 / 10 口 / 湖 7（46 格）"
     },
     {
       "name": "④ 缓坡坍缩：河道缓坡把陡边从 118 降到 91",
       "pass": true,
-      "detail": "{\"lowered\":19,\"volume\":26,\"cliffsKept\":0,\"reached\":564,\"steepEdgesBefore\":118,\"steepEdgesAfter\":91,\"maxDepth\":24}"
+      "detail": "{\"lowered\":17,\"volume\":25,\"cliffsKept\":0,\"reached\":564,\"steepEdgesBefore\":86,\"steepEdgesAfter\":66,\"maxDepth\":23}"
     },
     {
       "name": "④ 关软坡时 softTops 关闭（反向对照口径一致）",
@@ -160,8 +175,21 @@
     },
     "land": 576,
     "levels": 10,
-    "river": 27,
-    "gridSegments": 1625,
+    "river": 19,
+    "gridSegments": 1893,
+    "hSegs": 1323,
+    "hXZ": 910,
+    "hDrawnSum": 1323,
+    "vSegs": 570,
+    "shared": 818,
+    "single": 92,
+    "edgesXZ": 910,
+    "perEdgeMaxMult": 2,
+    "multBad": 0,
+    "multChecked": 818,
+    "singleMultMax": 1,
+    "vertOnLowerVertex": 570,
+    "vertOffGraph": 0,
     "reaches": 2,
     "mouths": 2
   },
@@ -177,25 +205,25 @@
       "softSlopes": true,
       "softRelax": true
     },
-    "lakes": 6,
-    "lakeCells": 51,
+    "lakes": 7,
+    "lakeCells": 46,
     "relax": {
-      "lowered": 19,
-      "volume": 26,
+      "lowered": 17,
+      "volume": 25,
       "cliffsKept": 0,
       "reached": 564,
-      "steepEdgesBefore": 118,
-      "steepEdgesAfter": 91,
-      "maxDepth": 24
+      "steepEdgesBefore": 86,
+      "steepEdgesAfter": 66,
+      "maxDepth": 23
     },
     "joint": {
       "submerged": 0,
-      "extended": 25,
-      "spills": 6,
-      "riverCells": 52,
-      "toSea": 52,
+      "extended": 34,
+      "spills": 7,
+      "riverCells": 88,
+      "toSea": 88,
       "broken": 0,
-      "lakes": 6
+      "lakes": 7
     },
     "erosion": null,
     "minimaAfter": 0,
@@ -203,17 +231,56 @@
       "3": 1944
     },
     "cells": 1944,
-    "riverCells": 52,
+    "riverCells": 88,
     "riverReaches": 2,
-    "riverMouths": 7,
+    "riverMouths": 10,
     "land": 576,
     "levelCount": 10,
     "softTops": true,
     "slope": {
-      "flat": 99.7,
-      "soft": 36.4,
-      "steep": 18.7,
-      "wallArea": 211.8
+      "flat": 77.4,
+      "soft": 52.6,
+      "steep": 27.5,
+      "wallArea": 196.5
+    },
+    "walls": {
+      "edges": 391,
+      "hist": {
+        "1": 282,
+        "2": 70,
+        "3": 28,
+        "more": 11
+      },
+      "quads": 550,
+      "fill": 4
+    },
+    "soft": {
+      "vertices": 108,
+      "groups": 108,
+      "stepEdges": 213,
+      "melted": 180,
+      "seamless": 139,
+      "stretched": 41,
+      "meltedShare": 0.845,
+      "cliffEdges": 85,
+      "cliffShared": 9,
+      "cliffHorizontal": 0,
+      "bySides": {
+        "3:3": {
+          "edges": 213,
+          "melted": 180,
+          "seamless": 139
+        }
+      }
+    },
+    "water": {
+      "minimaBefore": 6,
+      "minimaAfter": 0,
+      "minimaWorld": 6,
+      "drainedFill": 1,
+      "drainedRaw": 0.9167,
+      "raised": 46,
+      "invalidated": 0
     }
   },
   "r55off": {
@@ -261,10 +328,30 @@
     "levelCount": 10,
     "softTops": false,
     "slope": {
-      "flat": 144.1,
+      "flat": 139.2,
       "soft": 0,
       "steep": 0,
-      "wallArea": 215.4
+      "wallArea": 215.7
+    },
+    "walls": {
+      "edges": 389,
+      "hist": {
+        "1": 223,
+        "2": 137,
+        "3": 19,
+        "more": 10
+      },
+      "quads": 604,
+      "fill": 0
+    },
+    "water": {
+      "minimaBefore": 3,
+      "minimaAfter": 0,
+      "minimaWorld": 3,
+      "drainedFill": 1,
+      "drainedRaw": 0.9861,
+      "raised": 8,
+      "invalidated": 0
     }
   }
 }

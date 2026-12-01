@@ -52,6 +52,19 @@ const RIGID = Math.max(0, Number(Q.get('rigid')) || 0);
 // ?square=1（1459169210752507904 第 230 轮）：补丁内换成正交基 → 补丁里是正方形，
 // 形变由补丁缝的三角格吸收。0 = 旧行为（60° 菱形）。
 const SQUARE = Math.max(0, Math.min(1, Number(Q.get('square')) || 0));
+// ?cap=N（第 274 轮）：**整块补丁位移封顶**（单位：格），0 = 关（默认）。
+// 实测是「少针 ↔ 不方」的交换曲线：cap 1.2 把可见针状三角 335 → 91，但补丁内角偏差
+// 1° → 23°。方形是这条片子的主判据，所以默认关；这个开关留给对照实验用。
+const CAP = Math.max(0, Number(Q.get('cap')) || 0);
+// ?flip=N（第 276 轮）：**缝带内部 Lawson 边翻转**的迭代轮数，默认 8（已饱和：8→30 读数不变）。
+// 只翻「两侧都是缝带三角」的内部边，不动补丁格、不增删顶点、不生 T 字接头。
+// 默认口径（radius22/rigid20）：可见针 335 → 66、aspect p90 34.47 → 5.44，带宽与带格数一格未变。
+// ?flip=0 退回 r274 的放射状长针档，留给对照。
+const FLIP = Q.has('flip') ? Math.max(0, Number(Q.get('flip')) || 0) : 8;
+// ?stitch=0（第 325 轮）：退回 r258 之前的**旧方形档**（`unshearPatches`：共享顶点表 + 整块等比收缩，
+// 拓扑一格不变，读数是 `scale`/`maxMove`）。默认 1 = `stitchPatchSeams`（独立过渡顶点表 + 缝带三角）。
+// 这个开关只用于对照：0.886 那条断言属于旧路，不是丢了。
+const STITCH = Q.get('stitch') === '0' ? 0 : 1;
 let mode = Q.get('mode') === 'patch' ? 'patch' : 'type';
 
 const $ = (id) => document.getElementById(id);
@@ -207,7 +220,7 @@ function drawRadial() {
 function build(seed, radius, mergeRate) {
   // ?rigid=N（1459169210752507904）：补丁级刚性 —— 同一块补丁里的合并只走同一个对角方向，
   // 补丁之间留三角过渡带。0 = 旧行为（逐格各转各的，451 块碎片）。
-  const grid = buildMixedGrid({ radius, hexSize: 0.62, seed, mergeRate, relaxPasses: 70, rigid: RIGID, square: SQUARE });
+  const grid = buildMixedGrid({ radius, hexSize: 0.62, seed, mergeRate, relaxPasses: 70, rigid: RIGID, square: SQUARE, stitch: STITCH, snapCap: CAP, flipPasses: FLIP });
   const wire = classifyWireframe(grid);
   const bands = seamBands(wire, { grid });
   const patch = patchLayout(grid, { wireframe: wire });
@@ -227,8 +240,20 @@ function build(seed, radius, mergeRate) {
     `邻接图：${layout.nodes.length} 节点 · ${layout.rings.length} 环 · 最深 ${layout.maxDepth}\n` +
     `分支 ${layout.branches.length} 段 · 同环边 ${layout.edgeKinds.same} · 跨环边 ${layout.edgeKinds.adjacent} · 跳环边 ${layout.edgeKinds.long}\n` +
     `连通分量 ${layout.components.sizes.length}（最大 ${layout.components.sizes[0]}）\n` +
-    `补丁 ${patch.patchCount} 块（最大 ${patch.largest} 格）· 族 ${patch.families.map((f) => `${f.family}°:${f.cells}`).join(' ')}\n` +
-    `补丁轴向抖动 max ${patch.maxSpreadDeg.toFixed(2)}° · 补丁缝 ${patch.edgeKinds.patchRim} 边 · 三角格 ${patch.triangleCells.length}`;
+    `补丁 ${patch.patchCount} 组（成块 ${patch.majorPatchCount} · 最大 ${patch.largest} 格）· 族 ${patch.families.map((f) => `${f.family}°:${f.cells}`).join(' ')}\n` +
+    `补丁轴向抖动 max ${patch.maxSpreadDeg.toFixed(2)}° · 补丁缝 ${patch.edgeKinds.patchRim} 边 · 三角格 ${patch.triangleCells.length}` +
+    /* 第 259 轮：缝带宽度按格计（片内 frame-0200 的绿带只有 1 格）+ 针状度 + 被丢掉的非流形三角 */
+    (grid.square && grid.square.bandWidth
+      ? `\n缝带 宽 p50 ${grid.square.bandWidth.p50} / p90 ${grid.square.bandWidth.p90} / max ${grid.square.bandWidth.max} 格` +
+        `（格距 ${grid.square.cellSize}）· 针状度 p50 ${grid.square.bandAspect?.p50} / p90 ${grid.square.bandAspect?.p90}` +
+        ` · 丢弃非流形三角 ${grid.square.bandDrop}` +
+        /* 第 274 轮：针状三角按面积分开记 —— 面积≈0 的是「两条边共线、沿缝错开」的零宽长缝，
+         * 屏幕上不可见，只会把 aspect 统数顶高；有面积的才是真能看见的薄片。 */
+        `\n针状三角 可见 ${grid.square.needleVisible} / 隐形缝 ${grid.square.needleSlit}` +
+        ` · 近共线退化缝 ${grid.square.degenerate} 条` +
+        `\n缝带内部翻转 ${grid.square.flipsBand ?? 0} 次（${FLIP} 轮上限${FLIP === 0 ? '，本轮关闭' : ''}）` +
+        (CAP > 0 ? ` · 位移封顶 ${CAP} 格（命中 ${grid.square.snapCapped} 块，最大 ${grid.square.snapMaxBefore} → ${grid.square.snapMaxAfter} 格）` : '')
+      : '');
 }
 
 function apply(keepRoot = false) {
@@ -249,7 +274,7 @@ apply();
 
 window.gridGraph = {
   ready: true,
-  config: () => ({ seed: state.seed, radius: state.radius, mergeRate: state.mergeRate, root: state.root, rigid: RIGID, square: SQUARE }),
+  config: () => ({ seed: state.seed, radius: state.radius, mergeRate: state.mergeRate, root: state.root, rigid: RIGID, square: SQUARE, stitch: STITCH }),
   stats: () => ({
     mode,
     cells: state.grid.cellCount,

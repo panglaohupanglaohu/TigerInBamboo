@@ -6,6 +6,7 @@
       "quaySealed": 89,
       "plots": 10,
       "plotCells": 25,
+      "pathCells": 11,
       "plotSizes": [
         5,
         4,
@@ -19,6 +20,7 @@
         1
       ],
       "bigPlots": 0,
+      "bigCells": 0,
       "stats": {
         "comps": 7,
         "doorPaths": 1,
@@ -40,19 +42,44 @@
           1
         ]
       },
-      "paths": 11,
-      "cellsOfPlot": [
-        2,
-        2,
-        1,
-        2,
-        4,
-        5,
-        2,
-        2,
-        2,
-        3
-      ]
+      "uncovered": 0,
+      "shape": {
+        "plots": true,
+        "links": true,
+        "hubs": true,
+        "doorCells": true,
+        "plotOf": true
+      },
+      "summary": {
+        "stats": {
+          "comps": 7,
+          "doorPaths": 1,
+          "fallbackPaths": 1,
+          "plots": 10,
+          "hubs": 2,
+          "bigPlots": 0,
+          "bigCells": 0,
+          "plotSizes": [
+            5,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        "plots": 10,
+        "plotCells": 25,
+        "plotsOutsideYard": 0,
+        "pathCells": 11,
+        "pathsOutsideYard": 0,
+        "doors": 2,
+        "hubs": 2
+      }
     },
     "carve": {
       "ok": true,
@@ -69,6 +96,7 @@
       "quaySealed": 0,
       "plots": 8,
       "plotCells": 37,
+      "pathCells": 5,
       "plotSizes": [
         16,
         5,
@@ -80,6 +108,7 @@
         1
       ],
       "bigPlots": 1,
+      "bigCells": 16,
       "stats": {
         "comps": 1,
         "doorPaths": 1,
@@ -99,23 +128,48 @@
           1
         ]
       },
-      "paths": 5,
-      "cellsOfPlot": [
-        16,
-        1,
-        4,
-        5,
-        2,
-        5,
-        3,
-        1
-      ]
+      "uncovered": 0,
+      "shape": {
+        "plots": true,
+        "links": true,
+        "hubs": true,
+        "doorCells": true,
+        "plotOf": true
+      },
+      "summary": {
+        "stats": {
+          "comps": 1,
+          "doorPaths": 1,
+          "fallbackPaths": 0,
+          "plots": 8,
+          "hubs": 1,
+          "bigPlots": 1,
+          "bigCells": 16,
+          "plotSizes": [
+            16,
+            5,
+            5,
+            4,
+            3,
+            2,
+            1,
+            1
+          ]
+        },
+        "plots": 8,
+        "plotCells": 37,
+        "plotsOutsideYard": 0,
+        "pathCells": 5,
+        "pathsOutsideYard": 0,
+        "doors": 1,
+        "hubs": 1
+      }
     },
     "ab": {
       "W": 1000,
       "H": 700,
       "noise": 0,
-      "onVsOff": 80617,
+      "onVsOff": 81234,
       "pOn": [
         16,
         5,
@@ -147,6 +201,7 @@
       "quaySealed": 89,
       "plots": 10,
       "plotCells": 25,
+      "pathCells": 11,
       "plotSizes": [
         5,
         4,
@@ -160,6 +215,7 @@
         1
       ],
       "bigPlots": 0,
+      "bigCells": 0,
       "stats": {
         "comps": 7,
         "doorPaths": 1,
@@ -181,22 +237,140 @@
           1
         ]
       },
-      "paths": 11,
-      "cellsOfPlot": [
-        2,
-        2,
-        1,
-        2,
-        4,
-        5,
-        2,
-        2,
-        2,
-        3
-      ]
+      "uncovered": 0,
+      "shape": {
+        "plots": true,
+        "links": true,
+        "hubs": true,
+        "doorCells": true,
+        "plotOf": true
+      },
+      "summary": {
+        "stats": {
+          "comps": 7,
+          "doorPaths": 1,
+          "fallbackPaths": 1,
+          "plots": 10,
+          "hubs": 2,
+          "bigPlots": 0,
+          "bigCells": 0,
+          "plotSizes": [
+            5,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        "plots": 10,
+        "plotCells": 25,
+        "plotsOutsideYard": 0,
+        "pathCells": 11,
+        "pathsOutsideYard": 0,
+        "doors": 2,
+        "hubs": 2
+      }
     },
     "rules": {
       "bigField": 0
+    },
+    "carve2": {
+      "ok": true,
+      "seed": 1923,
+      "innerCells": 42,
+      "ringCells": 45,
+      "patch": 87,
+      "cx": 0.34077927922819606,
+      "cz": 0.12559394308695648
+    },
+    "urlCarved": {
+      "yards": 42,
+      "open": 0,
+      "quaySealed": 0,
+      "plots": 11,
+      "plotCells": 37,
+      "pathCells": 5,
+      "plotSizes": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "bigPlots": 0,
+      "bigCells": 0,
+      "stats": {
+        "comps": 1,
+        "doorPaths": 1,
+        "fallbackPaths": 0,
+        "plots": 11,
+        "hubs": 1,
+        "bigPlots": 0,
+        "bigCells": 0,
+        "plotSizes": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "uncovered": 0,
+      "shape": {
+        "plots": true,
+        "links": true,
+        "hubs": true,
+        "doorCells": true,
+        "plotOf": true
+      },
+      "summary": {
+        "stats": {
+          "comps": 1,
+          "doorPaths": 1,
+          "fallbackPaths": 0,
+          "plots": 11,
+          "hubs": 1,
+          "bigPlots": 0,
+          "bigCells": 0,
+          "plotSizes": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "plots": 11,
+        "plotCells": 37,
+        "plotsOutsideYard": 0,
+        "pathCells": 5,
+        "pathsOutsideYard": 0,
+        "doors": 1,
+        "hubs": 1
+      }
     }
   },
   "errors": []

@@ -189,6 +189,17 @@ const assert = require('node:assert/strict');
     // D. 材质边界近景：蓝色那一段必须在画面上数得到
     await p.evaluate(() => { document.querySelector('#focusMat').click(); });
     await p.waitForTimeout(500);
+    // D0 结构判据（r357）：相机必须落在「画出来的那条蓝段」中点，而不是某个被硬边吞掉的 material 顶点。
+    const anchor = await p.evaluate(() => {
+      const a = window.hierarchyClasses.matAnchor();
+      const v = window.hierarchyModes.api().view;
+      return { a, target: [v.target.x, v.target.z], dist: v.distance };
+    });
+    assert.ok(anchor.a, '有蓝段时必须给出近景锚点（中点 + 长度）');
+    assert.ok(
+      Math.hypot(anchor.a.mid[0] - anchor.target[0], anchor.a.mid[1] - anchor.target[1]) < 1e-6,
+      `近景相机 target ${anchor.target} 必须等于蓝段中点 ${anchor.a.mid}`,
+    );
     await grab('matOn');
     await p.evaluate(() => window.hierarchyClasses.setVisible(false));
     await p.waitForTimeout(300);
@@ -201,6 +212,7 @@ const assert = require('node:assert/strict');
     assert.ok(matAb.differing > 200, `材质边界近景差分 ${matAb.differing} px`);
     assert.ok(matAb.ink.blue > 5, `近景里蓝色材质边界像素 ${matAb.ink.blue}`);
     report.matAb = matAb;
+    report.matAnchor = anchor;
     assert.deepEqual(errors, []);
 
     fs.writeFileSync('artifacts/coverage/hierarchy-edge-classes-browser.json', JSON.stringify(report, null, 2));

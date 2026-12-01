@@ -3,9 +3,9 @@
     {
       "kind": "mixed",
       "version": 672,
-      "vertices": 1508,
-      "periodCount": 2,
-      "nonCollinear": 1460,
+      "vertices": 1612,
+      "periodCount": 6,
+      "nonCollinear": 1540,
       "cycleSamples": [
         {
           "t": 0,
@@ -80,15 +80,15 @@
           ]
         }
       ],
-      "changedPixels": 2146,
-      "visiblePixels": 1115
+      "changedPixels": 1300,
+      "visiblePixels": 605
     },
     {
       "kind": "quad",
       "version": 781,
-      "vertices": 1612,
-      "periodCount": 6,
-      "nonCollinear": 1532,
+      "vertices": 1744,
+      "periodCount": 8,
+      "nonCollinear": 1648,
       "cycleSamples": [
         {
           "t": 0,
@@ -163,8 +163,8 @@
           ]
         }
       ],
-      "changedPixels": 2595,
-      "visiblePixels": 1359
+      "changedPixels": 1352,
+      "visiblePixels": 730
     }
   ],
   "errors": []

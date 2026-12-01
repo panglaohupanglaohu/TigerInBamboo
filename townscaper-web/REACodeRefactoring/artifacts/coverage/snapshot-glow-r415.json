@@ -1,0 +1,54 @@
+{
+  "review": {
+    "size": 64,
+    "occupied": 2077,
+    "edges": {
+      "thin": {
+        "dark": 1292,
+        "rim": 820,
+        "halo": 2112,
+        "rowWidthPx": 2
+      },
+      "thick": {
+        "dark": 3732,
+        "rim": 328,
+        "halo": 164,
+        "rowWidthPx": 7
+      },
+      "at": 0.3,
+      "displaySize": 256
+    },
+    "glow": {
+      "outside": 1030,
+      "inside": 2077,
+      "solidRatio": 0.507080078125,
+      "outsideEnergy": 200.47688897885382,
+      "outsideShare": 0.25146484375,
+      "maxOutsideGain": 0.9795918464660645,
+      "radius": 3,
+      "passes": 2,
+      "grain": {
+        "amount": 0.7,
+        "smooth": {
+          "pixels": 1405,
+          "residualSigma": 0.003471224451933491,
+          "lag1": 0.03755641622337085,
+          "energy": 209.91212461018586
+        },
+        "grained": {
+          "pixels": 1405,
+          "residualSigma": 0.07218520723853614,
+          "lag1": 0.06737261094354687,
+          "energy": 215.01799891662085
+        }
+      },
+      "checkbox": true,
+      "hasTexture": true
+    }
+  },
+  "ab": {
+    "raw": 366,
+    "blurred": 6499,
+    "patchPixels": 33236
+  }
+}

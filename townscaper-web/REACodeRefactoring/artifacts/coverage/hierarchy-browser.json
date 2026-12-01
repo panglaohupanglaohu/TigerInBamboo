@@ -3,244 +3,244 @@
     {
       "grid": "mixed",
       "pinned": {
-        "error": 2.440146064439151e-7,
-        "baseline": 0.12000061589664009,
+        "error": 4.018594466770705e-7,
+        "baseline": 0.12000081357878138,
         "bad": 0,
         "pair": [
-          106,
-          133
+          1038,
+          999
         ],
         "guard": {
           "slices": [
             {
               "slice": 0,
               "blend": 0.5,
-              "initialFailures": 11,
+              "initialFailures": 7,
               "failures": 0,
-              "minArea": 0.5194640401670794,
-              "minEdge": 0.5830653541885427,
-              "minFan": 0.5149153191873771
+              "minArea": 0.482086361034975,
+              "minEdge": 0.6228025456775746,
+              "minFan": 0.4820863610349732
             },
             {
               "slice": 1,
               "blend": 0.5,
-              "initialFailures": 6,
+              "initialFailures": 14,
               "failures": 0,
-              "minArea": 0.5993802119604976,
-              "minEdge": 0.6438880522032726,
-              "minFan": 0.5543871826462339
+              "minArea": 0.6064926956201055,
+              "minEdge": 0.6273501745078045,
+              "minFan": 0.5214938037165507
             },
             {
               "slice": 2,
               "blend": 0.5,
-              "initialFailures": 6,
+              "initialFailures": 10,
               "failures": 0,
-              "minArea": 0.5426007529558897,
-              "minEdge": 0.6833527133996454,
-              "minFan": 0.5320680487254107
+              "minArea": 0.45988903980634566,
+              "minEdge": 0.6037619546678094,
+              "minFan": 0.45988903980634466
             },
             {
               "slice": 3,
               "blend": 0.5,
-              "initialFailures": 8,
+              "initialFailures": 20,
               "failures": 0,
-              "minArea": 0.45752805845022204,
-              "minEdge": 0.627872220942269,
-              "minFan": 0.4575280584502195
+              "minArea": 0.48069897592338995,
+              "minEdge": 0.5414162456058744,
+              "minFan": 0.48069897592338917
             },
             {
               "slice": 4,
               "blend": 0.5,
-              "initialFailures": 11,
+              "initialFailures": 21,
               "failures": 0,
-              "minArea": 0.45350719736116973,
-              "minEdge": 0.6447840803846396,
-              "minFan": 0.45350719736116873
+              "minArea": 0.406994016040837,
+              "minEdge": 0.527025531527251,
+              "minFan": 0.40042703025347093
             },
             {
               "slice": 5,
               "blend": 0.5,
-              "initialFailures": 9,
+              "initialFailures": 23,
               "failures": 0,
-              "minArea": 0.5387135581054464,
-              "minEdge": 0.6137850823840493,
-              "minFan": 0.4801277114946477
+              "minArea": 0.4428660015591469,
+              "minEdge": 0.583811016424805,
+              "minFan": 0.442866001559145
             },
             {
               "slice": 6,
               "blend": 0.5,
-              "initialFailures": 9,
+              "initialFailures": 13,
               "failures": 0,
-              "minArea": 0.5265010837215637,
-              "minEdge": 0.6581341341587514,
-              "minFan": 0.5265010837215633
+              "minArea": 0.34302610216665186,
+              "minEdge": 0.4943102895830755,
+              "minFan": 0.34302610216665175
             },
             {
               "slice": 7,
               "blend": 0.5,
-              "initialFailures": 3,
+              "initialFailures": 8,
               "failures": 0,
-              "minArea": 0.581963246801315,
-              "minEdge": 0.6402898480845985,
-              "minFan": 0.5819632468013146
+              "minArea": 0.4692733131634732,
+              "minEdge": 0.5815671922359634,
+              "minFan": 0.4692733131634722
             },
             {
               "slice": 8,
               "blend": 0.5,
-              "initialFailures": 1,
+              "initialFailures": 5,
               "failures": 0,
-              "minArea": 0.6536644977624355,
-              "minEdge": 0.7402717808949347,
-              "minFan": 0.5991115278366728
+              "minArea": 0.5004115199944105,
+              "minEdge": 0.6700042308188174,
+              "minFan": 0.5004115199944102
             },
             {
               "slice": 9,
               "blend": 0.5,
-              "initialFailures": 3,
+              "initialFailures": 5,
               "failures": 0,
-              "minArea": 0.455889542487623,
-              "minEdge": 0.6172931181339824,
-              "minFan": 0.45588954248762265
+              "minArea": 0.51995756848823,
+              "minEdge": 0.6098654898776658,
+              "minFan": 0.499118181585904
             },
             {
               "slice": 10,
               "blend": 0.5,
-              "initialFailures": 2,
+              "initialFailures": 4,
               "failures": 0,
-              "minArea": 0.36153455871896806,
-              "minEdge": 0.5904080169441462,
-              "minFan": 0.3615345587189677
+              "minArea": 0.41339782734256747,
+              "minEdge": 0.5021424500622703,
+              "minFan": 0.41339782734256675
             }
           ],
           "guardedSlices": 11,
           "minBlend": 0.5
         }
       },
-      "free": 0.12000061589664009,
+      "free": 0.12000081357878138,
       "geom": {
-        "vertices": 38562,
+        "vertices": 29271,
         "finite": true
       }
     },
     {
       "grid": "quad",
       "pinned": {
-        "error": 1.9646439531997634e-7,
-        "baseline": 0.12000053807531257,
+        "error": 3.213093925363471e-7,
+        "baseline": 0.12000084128553745,
         "bad": 0,
         "pair": [
-          1125,
-          2398
+          2117,
+          2115
         ],
         "guard": {
           "slices": [
             {
               "slice": 0,
               "blend": 0.5,
-              "initialFailures": 18,
+              "initialFailures": 11,
               "failures": 0,
-              "minArea": 0.5207356701095419,
-              "minEdge": 0.6333349438721705,
-              "minFan": 0.47874899135117344
+              "minArea": 0.4554046229872802,
+              "minEdge": 0.4449448799894673,
+              "minFan": 0.34372504873452725
             },
             {
               "slice": 1,
               "blend": 0.5,
-              "initialFailures": 18,
+              "initialFailures": 25,
               "failures": 0,
-              "minArea": 0.566378796388762,
-              "minEdge": 0.6266577025745754,
-              "minFan": 0.4279718381277966
+              "minArea": 0.5228589110611203,
+              "minEdge": 0.5729959322940604,
+              "minFan": 0.38683947208945246
             },
             {
               "slice": 2,
               "blend": 0.5,
-              "initialFailures": 20,
+              "initialFailures": 29,
               "failures": 0,
-              "minArea": 0.35958090839642026,
-              "minEdge": 0.5981471682749135,
-              "minFan": 0.35752567646035704
+              "minArea": 0.541592028203761,
+              "minEdge": 0.5224866263384349,
+              "minFan": 0.38769938284826877
             },
             {
               "slice": 3,
               "blend": 0.5,
-              "initialFailures": 17,
+              "initialFailures": 43,
               "failures": 0,
-              "minArea": 0.3177966895600445,
-              "minEdge": 0.5334125239734218,
-              "minFan": 0.28941601205835865
+              "minArea": 0.4458871624799374,
+              "minEdge": 0.38616026053498204,
+              "minFan": 0.3120895569958178
             },
             {
               "slice": 4,
               "blend": 0.25,
-              "initialFailures": 24,
+              "initialFailures": 48,
               "failures": 0,
-              "minArea": 0.5893166507192497,
-              "minEdge": 0.7397835568042832,
-              "minFan": 0.5883390561748499
+              "minArea": 0.5722002149657449,
+              "minEdge": 0.7341682973158284,
+              "minFan": 0.5385740272693501
             },
             {
               "slice": 5,
               "blend": 0.5,
-              "initialFailures": 13,
+              "initialFailures": 29,
               "failures": 0,
-              "minArea": 0.3535570365837274,
-              "minEdge": 0.4473224728567267,
-              "minFan": 0.33166177613937614
+              "minArea": 0.3504117746203801,
+              "minEdge": 0.48852612018884956,
+              "minFan": 0.2390997597409082
             },
             {
               "slice": 6,
               "blend": 0.5,
               "initialFailures": 17,
               "failures": 0,
-              "minArea": 0.356557073718846,
-              "minEdge": 0.5122611975939594,
-              "minFan": 0.34317840195481897
+              "minArea": 0.38792347827129964,
+              "minEdge": 0.510090426513599,
+              "minFan": 0.3421592233351072
             },
             {
               "slice": 7,
               "blend": 0.5,
-              "initialFailures": 8,
+              "initialFailures": 13,
               "failures": 0,
-              "minArea": 0.45151523394210286,
-              "minEdge": 0.5865701758976446,
-              "minFan": 0.3864097297244488
+              "minArea": 0.45195595618133944,
+              "minEdge": 0.45888075213536383,
+              "minFan": 0.40711489851696464
             },
             {
               "slice": 8,
               "blend": 0.5,
-              "initialFailures": 11,
+              "initialFailures": 9,
               "failures": 0,
-              "minArea": 0.4116378533644613,
-              "minEdge": 0.5564051036491462,
-              "minFan": 0.3628590090011426
+              "minArea": 0.4657849431309124,
+              "minEdge": 0.5557176805076092,
+              "minFan": 0.3578524787736711
             },
             {
               "slice": 9,
-              "blend": 0.5,
-              "initialFailures": 2,
+              "blend": 0.25,
+              "initialFailures": 3,
               "failures": 0,
-              "minArea": 0.5315907072950816,
-              "minEdge": 0.6202134663625701,
-              "minFan": 0.43989192091433893
+              "minArea": 0.6823935375084613,
+              "minEdge": 0.6551531407591548,
+              "minFan": 0.6319236269998842
             },
             {
               "slice": 10,
               "blend": 0.5,
-              "initialFailures": 2,
+              "initialFailures": 4,
               "failures": 0,
-              "minArea": 0.49434497264613236,
-              "minEdge": 0.6070941135940986,
-              "minFan": 0.43777492123117684
+              "minArea": 0.44231806639085613,
+              "minEdge": 0.576725262214833,
+              "minFan": 0.4030377079408926
             }
           ],
           "guardedSlices": 11,
           "minBlend": 0.25
         }
       },
-      "free": 0.12000053807531257,
+      "free": 0.12000084128553745,
       "geom": {
-        "vertices": 49848,
+        "vertices": 42291,
         "finite": true
       }
     }

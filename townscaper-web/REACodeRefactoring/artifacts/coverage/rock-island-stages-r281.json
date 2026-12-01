@@ -1,0 +1,158 @@
+{
+  "stats": {
+    "grid": "quad",
+    "seed": 4,
+    "cells": 830,
+    "land": 474,
+    "water": 356,
+    "histogram": {
+      "2": 111,
+      "4": 101,
+      "6": 77,
+      "8": 185
+    },
+    "tris": 8091,
+    "levels": 8,
+    "cut": 0.5,
+    "cutCorners": 1556,
+    "cutTop": 511,
+    "marks": 511,
+    "seams": 4606,
+    "walls": 3316,
+    "blocks": 18
+  },
+  "shots": {
+    "0": {
+      "cls": {
+        "nonSea": 0,
+        "light": 0,
+        "flat": 0,
+        "top": 0,
+        "wall": 0,
+        "cyan": 0,
+        "yellow": 0,
+        "white": 0,
+        "darkLine": 0
+      },
+      "visible": {
+        "Mesh": false,
+        "LineSegments": false,
+        "Mesh:inst": false
+      }
+    },
+    "1": {
+      "cls": {
+        "nonSea": 37387,
+        "light": 0,
+        "flat": 0,
+        "top": 0,
+        "wall": 0,
+        "cyan": 0,
+        "yellow": 0,
+        "white": 37387,
+        "darkLine": 0
+      },
+      "visible": {
+        "Mesh": false,
+        "LineSegments": false,
+        "Mesh:inst": false
+      }
+    },
+    "2": {
+      "cls": {
+        "nonSea": 52718,
+        "light": 0,
+        "flat": 52718,
+        "top": 0,
+        "wall": 0,
+        "cyan": 0,
+        "yellow": 0,
+        "white": 0,
+        "darkLine": 0
+      },
+      "visible": {
+        "Mesh": true,
+        "LineSegments": false,
+        "Mesh:inst": false
+      }
+    },
+    "3": {
+      "cls": {
+        "nonSea": 53803,
+        "light": 0,
+        "flat": 46055,
+        "top": 0,
+        "wall": 0,
+        "cyan": 1453,
+        "yellow": 1709,
+        "white": 0,
+        "darkLine": 5
+      },
+      "visible": {
+        "Mesh": true,
+        "LineSegments": true,
+        "Mesh:inst": false
+      }
+    },
+    "4": {
+      "cls": {
+        "nonSea": 54083,
+        "light": 0,
+        "flat": 0,
+        "top": 20923,
+        "wall": 24415,
+        "cyan": 0,
+        "yellow": 0,
+        "white": 4154,
+        "darkLine": 13
+      },
+      "visible": {
+        "Mesh": false,
+        "LineSegments": false,
+        "Mesh:inst": true
+      }
+    }
+  },
+  "cycle": {
+    "before": {
+      "seed": 4,
+      "tris": 8091,
+      "land": 474,
+      "water": 356,
+      "cells": 830,
+      "top": 18
+    },
+    "runs": [
+      {
+        "stage": 0,
+        "rounds": 1,
+        "seed": 5,
+        "tris": 9561,
+        "land": 493,
+        "water": 337,
+        "cells": 830,
+        "blocks": 18
+      },
+      {
+        "stage": 0,
+        "rounds": 2,
+        "seed": 6,
+        "tris": 9593,
+        "land": 525,
+        "water": 305,
+        "cells": 830,
+        "blocks": 18
+      },
+      {
+        "stage": 0,
+        "rounds": 3,
+        "seed": 7,
+        "tris": 7863,
+        "land": 441,
+        "water": 389,
+        "cells": 830,
+        "blocks": 18
+      }
+    ]
+  }
+}

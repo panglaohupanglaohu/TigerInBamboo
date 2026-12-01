@@ -2,8 +2,11 @@
   "reports": [
     {
       "routes": 2,
-      "whiteVertices": 66,
-      "vertices": 303,
+      "pairs": 2,
+      "multiPairs": 0,
+      "maxPerPair": 1,
+      "whiteVertices": 6,
+      "vertices": 222,
       "worldVersion": 346,
       "disposed": 1,
       "camera": {
@@ -13,9 +16,12 @@
       }
     },
     {
-      "routes": 3,
-      "whiteVertices": 114,
-      "vertices": 489,
+      "routes": 8,
+      "pairs": 5,
+      "multiPairs": 3,
+      "maxPerPair": 2,
+      "whiteVertices": 12,
+      "vertices": 876,
       "worldVersion": 341,
       "disposed": 1,
       "camera": {

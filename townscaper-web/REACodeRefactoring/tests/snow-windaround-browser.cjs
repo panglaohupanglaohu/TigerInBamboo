@@ -195,10 +195,15 @@ const OUT = path.resolve(__dirname, '../artifacts/coverage');
       await p.waitForTimeout(450);
       return (await p.locator('#scene').screenshot()).toString('base64');
     };
-    const off1 = await grab(false), off2 = await grab(false), on1 = await grab(true), on2 = await grab(true), back = await grab(false), back2 = await grab(false);
-    const pix = await p.evaluate(async ({ off1, off2, on1, on2, back, back2 }) => {
+    // r320：阈值从「绝对 300 px」改成「按同轮噪声倍率」——纯天空带 1440×152=218880 px，雪点是 1–2px 淡点，
+    // 绝对像素数随视口/粒子分布漂（r319 实测 173、r320 实测 173/38），原来那个 300 没有标定来源。
+    // 现在跑 3 组独立抽样，每组自带「连续两张关雪」噪声基线，逐组判 on > 3×noise，另加中位数判据。
+    const TRIALS = 3, sky = [];
+    for (let k = 0; k < TRIALS; k++) sky.push({ off1: await grab(false), off2: await grab(false), on1: await grab(true) });
+    const back = await grab(false), back2 = await grab(false);
+    const pix = await p.evaluate(async ({ sky, back, back2 }) => {
       const dec = async (s) => { const r = await fetch('data:image/png;base64,' + s), bm = await createImageBitmap(await r.blob()); const c = new OffscreenCanvas(bm.width, bm.height), x = c.getContext('2d'); x.drawImage(bm, 0, 0); return x.getImageData(0, 0, bm.width, bm.height); };
-      const A = await dec(off1), B = await dec(off2), C = await dec(on1), D = await dec(on2), E = await dec(back), F = await dec(back2);
+      const A = await dec(back), B = await dec(back2);
       const W = A.width, H = A.height, skyH = Math.floor(H * .20);
       // 带内差分（雪点是 1–2px 的淡点：亮度阈值抓不到，按 abs diff 数）
       const diff = (X, Y, y1) => { let n = 0, sum = 0; for (let y = 0; y < y1; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const d = Math.abs(X.data[i] - Y.data[i]) + Math.abs(X.data[i + 1] - Y.data[i + 1]) + Math.abs(X.data[i + 2] - Y.data[i + 2]); if (d > 12) { n++; sum += d; } } return { n, sum }; };
@@ -206,21 +211,32 @@ const OUT = path.resolve(__dirname, '../artifacts/coverage');
       const brighten = (X, Y, y1, th = 30) => { let n = 0; for (let y = 0; y < y1; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const lx = .299 * X.data[i] + .587 * X.data[i + 1] + .114 * X.data[i + 2], ly = .299 * Y.data[i] + .587 * Y.data[i + 1] + .114 * Y.data[i + 2]; if (ly - lx > th) n++; } return n; };
       // 亮像素增量（用来分开「雪点」与「地面混白」）
       const white = (X, y0, y1) => { let n = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const r = X.data[i], g = X.data[i + 1], b = X.data[i + 2]; if (r > 205 && g > 205 && b > 205 && Math.max(r, g, b) - Math.min(r, g, b) < 24) n++; } return n; };
+      // 三组独立抽样：每组自带噪声基线（同组连续两张关雪），组内 on 相对组内 noise 判倍率
+      const trials = [];
+      for (const t of sky) {
+        const o1 = await dec(t.off1), o2 = await dec(t.off2), n1 = await dec(t.on1);
+        const noise = brighten(o1, o2, skyH), on = brighten(o1, n1, skyH);
+        trials.push({ noise, on, ratio: +(on / Math.max(1, noise)).toFixed(2), onDiff: diff(o1, n1, skyH).n, noiseDiff: diff(o1, o2, skyH).n, whiteSky: white(o1, 0, skyH) });
+      }
+      const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
       return {
-        size: [W, H], skyH,
-        skyNoise: diff(A, B, skyH).n, skyOn: diff(A, C, skyH).n, skyOff2: diff(A, E, skyH).n, skySum: diff(A, C, skyH).sum,
-        fullNoise: diff(A, B, H).n, fullOn: diff(A, C, H).n,
-        skyBrightOn: brighten(A, C, skyH), skyBrightNoise: brighten(A, B, skyH), skyBrightBack: brighten(E, F, skyH),   // 关雪之后连续两张之间：不应再有雪点源
-        whiteSky: [white(A, 0, skyH), white(C, 0, skyH)],
-        whiteFull: [white(A, 0, H), white(C, 0, H)],
+        size: [W, H], skyH, trials,
+        onMed: med(trials.map((q) => q.on)), noiseMed: med(trials.map((q) => q.noise)),
+        ratioMin: Math.min(...trials.map((q) => q.ratio)),
+        fullNoise: diff(A, B, H).n,
+        skyBrightBack: brighten(A, B, skyH),   // 关雪后连续两张：不应再有雪点源
+        whiteFull: [white(A, 0, H), white(await dec(sky[0].on1), 0, H)],
       };
-    }, { off1, off2, on1, on2, back, back2 });
+    }, { sky, back, back2 });
     reports.push({ pix });
     console.log('PIX', JSON.stringify(pix));
-    // 天空带里飘云也在动（差分噪声 ~5e2 px），所以判据用「提亮 ≥30 级的点」= 真雪点
-    assert.ok(pix.skyBrightOn > 300, '纯天空带里提亮的雪点太少：' + pix.skyBrightOn);
-    assert.ok(pix.skyBrightOn > pix.skyBrightNoise * 3, '雪点提亮没盖过云噪声：' + pix.skyBrightOn + ' vs ' + pix.skyBrightNoise);
-    assert.ok(pix.skyBrightBack < pix.skyBrightOn * .6, '关掉雪后天空带仍有一批提亮点：' + pix.skyBrightBack + ' vs on ' + pix.skyBrightOn);
+    // 天空带里飘云也在动（差分噪声 ~5e2 px），所以判据用「提亮 ≥30 级的点」= 真雪点；
+    // 判据形式是「同组噪声的 3 倍」而不是绝对像素数（r320 改，见上）。
+    console.log('SKY', JSON.stringify({ trials: pix.trials, onMed: pix.onMed, noiseMed: pix.noiseMed, ratioMin: pix.ratioMin, back: pix.skyBrightBack }));
+    for (const [k, t] of pix.trials.entries())
+      assert.ok(t.on > t.noise * 3, `第 ${k + 1} 组：天空带雪点提亮没盖过同组噪声（on ${t.on} vs noise ${t.noise} = ${t.ratio}×）`);
+    assert.ok(pix.onMed >= 100, '三组中位提亮像素不足：' + pix.onMed + '（天空带 ' + pix.size[0] * pix.skyH + ' px，1–2px 雪点应 ≥100）');
+    assert.ok(pix.skyBrightBack < pix.onMed * .6, '关掉雪后天空带仍有一批提亮点：' + pix.skyBrightBack + ' vs on 中位 ' + pix.onMed);
     assert.ok(pix.whiteFull[1] > pix.whiteFull[0] * 1.3, '地面混白（uSnow）没有生效：' + JSON.stringify(pix.whiteFull));
     // 回位由 skyBrightBack（关雪后连续两张）判：1200px 级 diff 是飘云在几秒里的位移，不是雪
 

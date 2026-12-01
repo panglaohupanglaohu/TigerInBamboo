@@ -1,0 +1,54 @@
+{
+  "thresholds": {
+    "enter": 1.05,
+    "exit": 0.95
+  },
+  "defaultPitch": 0.62,
+  "steps": {
+    "base": {
+      "on": true,
+      "pitch": 0.62,
+      "enter": 1.05,
+      "exit": 0.95,
+      "active": false
+    },
+    "top": {
+      "fields": 3,
+      "pitches": [
+        0.12,
+        0.42,
+        0.85
+      ],
+      "instances": [
+        36,
+        27,
+        16
+      ],
+      "on": true,
+      "visible": {
+        "pitch": 3,
+        "single": 0
+      }
+    },
+    "hold": true,
+    "low": false,
+    "manualOff": {
+      "on": false,
+      "pitch": 1.4,
+      "enter": 1.05,
+      "exit": 0.95,
+      "active": false
+    },
+    "restored": true
+  },
+  "crown": {
+    "single": 4755,
+    "multi": 16641,
+    "ratio": 3.5
+  },
+  "files": [
+    "artifacts/coverage/impostor-auto-single-r283.png",
+    "artifacts/coverage/impostor-auto-pitch-r283.png"
+  ],
+  "errors": []
+}

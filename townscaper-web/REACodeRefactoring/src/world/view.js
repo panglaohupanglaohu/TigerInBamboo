@@ -15,8 +15,12 @@ import {cameraAngularSpeed,smearHistoryWeight,whipCapPx,WHIP_SMEAR_GLSL} from '.
 import {makePalettePatch,PALETTE_PATCH_GLSL} from '../core/palette-patch.js';
 import {makeColorVolume,makeFeatureColorVolumes,COLOR_VOLUME_FEATURES,COLOR_VOLUME_GLSL} from '../core/color-volume.js';
 import {GroundSurfaceShadow, SURFACE_SHADOW_GLSL} from '../light/surface-shadow.js';
+// 1305948413872267265 残差：r160 没有 shadow.intensity → 自己在 shader 里把遮挡度朝 1 插值
+import {ShadowSoften, shadowSoftenStatus} from '../light/shadow-soften.js';
 import {SEDIMENT_GLSL} from '../core/sediment.js';
 import { BLOTCH_GLSL } from '../terrain/blotch-pattern.js';
+import { makeWrapPatch, wrapGeometry, upClassDiff } from '../sphere/sphere-wrap.js';
+import { wrapProps, restoreProps, wrapAnchored, restoreAnchored } from '../sphere/sphere-props.js';
 import { SHRUB_GLSL, SHRUB_DEFAULT_STYLE, SHRUB_TOOTH } from '../terrain/shrub-texture.js';
 import { FIELD_GLSL } from '../terrain/field-pattern.js';
 import { PenumbraLayer } from './penumbra-layer.js';
@@ -98,6 +102,7 @@ import { buildShore, makeSkirtMaterial, makeWaveMaterial, skirtStats } from '../
 import { OutlineLayers } from './outline.js';
 import { Birds } from '../life/birds.js';
 import { Vegetation } from '../life/vegetation.js';
+import { setRenderMode as setSharedRenderMode } from '../core/render-mode.js';   // 1313841094069817344：两档的共享 uniform
 import { Atmosphere } from '../life/atmosphere.js';
 import { Effects, popShaderChunk } from '../life/effects.js';
 import { EditFxQueue } from '../core/edit-fx-schedule.js';
@@ -149,6 +154,9 @@ export class View {
     // → 阴影图不每帧重画，只在盖完房子/改太阳/平移镜头时置 needsUpdate。
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
+    // "quite subtle and soft" 里的 subtle 一档：把遮挡度朝 1 插值（0 = 原样，1 = 投影消失）。
+    // 页面可用 ?soften=0.6 直达；运行时用 setSoftShadow(v) / setDebug('shadowsoften', v)。
+    this.shadowSoften = new ShadowSoften(Number(new URLSearchParams(globalThis.location?.search ?? '').get('soften')) || 0);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 500);
@@ -176,6 +184,8 @@ export class View {
     // light-only：不看顶点色（= 白模），只留光照与投影（case 'lightonly' 换材质颜色）。
     this.textureOnlyOn = { value: 0 };
     this.lightOnlyOn = false;
+    // 第 297 轮：流场白格网默认关（见 setDebug('flowgrid')）
+    this.flowGridOn = /[?&]flowgrid=1\b/.test(globalThis.location?.search ?? '');
     this.giOn = { value: 0 };             // 光体积 GI（1580835075629133825 等）
     this.fieldOn = { value: 0 };
     this.mountainMode = {value:0}; // 0 existing, 1 base colour, 2 local vertex bake, 3 runtime normal
@@ -185,6 +195,10 @@ export class View {
     // 裁判同款 sWarp uniforms（SEDIMENT_GLSL 逐式移植需要同名 uniform）：uSedAmp = uStrata.y*2，setStrataStyle 同步
     this.sedAmpUniform = {value:.24};
     this.sedFreqUniform = {value:.52};
+    // 1699038611125985317 残差：片内与成品交替的四类视图里，「红/黑单通道」「红/黄族群俯视」两档本仓没有
+    // → uStrataDebug 0=关 1=单通道（崖壁红·按层理相位明暗／其余黑）2=族群假彩色（崖壁红／地面黄／其余暗）。
+    // 只改 diffuseColor，是否无光照由调用方决定（setDebug('textureonly')），不碰几何与存档。
+    this.strataDebug = {value:0};
     this.palettePatchUniforms=Array.from({length:4},()=>({value:new THREE.Vector3(.5,.5,.5)}));
     this.colorVolumeOn={value:0};
     this.colorVolumeMin={value:new THREE.Vector3(.18,.2,.35)};
@@ -199,6 +213,9 @@ export class View {
     // 1243228419162341379：水与植被也接同一份云影 uniform（ShaderMaterial 的 uniforms 是同一对象，后加键即可）
     Object.assign(this.waterUniforms, this.cloudShadow.uniforms);
     this.blotchLevel = { value: levelHeight };
+    // 换板淡出（r316）：0 = 旧口径（逐字节不变）；>0 = 板边界 ±fade·L 内互插上下两块板的花纹。
+    // 连续坡面上旧口径会露出硬横带（板内沿 y 恒 0 变化、换板处跳 18–29/255），见 blotch-level-seam-r316.md。
+    this.blotchFade = { value: Math.max(0, Math.min(.499, Number(new URLSearchParams(globalThis.location?.search ?? '').get('blotchfade')) || 0)) };
     this.blotchStyleMode = { value: 0 };
     this.blotchStyle = { value: new THREE.Vector4(2.3,.55,.9,1) };
     this.blotchOn = { value: 0 };
@@ -208,6 +225,10 @@ export class View {
     // 第 72 轮：外缘齿距独立参数（每单位齿数，默认 46 = 第 67 轮标定值）
     this.shrubTooth = { value: SHRUB_DEFAULT_STYLE.tooth ?? 46 };
     this.shrubColor = { value: new THREE.Color(SHRUB_DEFAULT_STYLE.color) };         // 地面笔触（1480635131614355459 / 1703750394164199473 / 1696864977171189980）
+    // 1768627849529893109：贴球时「朝不朝上」的判据要从平面 Y 换成**径向**（片内是整颗球，
+    // 侧壁的 up 是离球心方向，不是世界 +Y）。uSphereUp=0 时逐字节回到旧口径。
+    this.sphereUp = { value: 0 };
+    this.sphereCenter = { value: new THREE.Vector3(0, 0, 0) };
     this.material.onBeforeCompile = (shader) => {
       shader.uniforms.uNight = this.nightUniform;
       shader.uniforms.uTime = this.waterUniforms.uTime;
@@ -224,6 +245,7 @@ export class View {
       shader.uniforms.uFeatVolMin=this.featVolMin;
       shader.uniforms.uFeatVolMax=this.featVolMax;
       shader.uniforms.uSurfaceShadowMap=this.groundSurfaceShadow.map;
+      shader.uniforms.uShadowSoften=this.shadowSoften.uniform;
       shader.uniforms.uSurfaceShadowXform=this.groundSurfaceShadow.xform;
       shader.uniforms.uSurfaceShadowStrength=this.groundSurfaceShadow.strength;
       shader.uniforms.uBlotch = this.blotchOn;
@@ -232,6 +254,7 @@ export class View {
       shader.uniforms.uShrubTooth = this.shrubTooth;
       shader.uniforms.uShrubColor = this.shrubColor;
       shader.uniforms.uBlotchLevel = this.blotchLevel;
+      shader.uniforms.uBlotchFade = this.blotchFade;
       shader.uniforms.uBlotchStyleMode = this.blotchStyleMode;
       shader.uniforms.uBlotchStyle = this.blotchStyle;
       shader.uniforms.uFields = this.fieldOn;
@@ -241,11 +264,14 @@ export class View {
       shader.uniforms.uStrata = this.strataUniform;
       shader.uniforms.uSedAmp = this.sedAmpUniform;
       shader.uniforms.uSedFreq = this.sedFreqUniform;
+      shader.uniforms.uStrataDebug = this.strataDebug;
       shader.uniforms.uGI = this.giOn;
+      shader.uniforms.uSphereUp = this.sphereUp;
+      shader.uniforms.uSphereCenter = this.sphereCenter;
       Object.assign(shader.uniforms, this.pop.uniforms, this.cloudShadow.uniforms);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aMountainTone;\nvarying float vMountainTone;\nattribute vec3 aField;\nvarying vec3 vField;\nattribute float aEdge;\nvarying float vEdge;\nattribute float aBand;\nvarying float vBand;\nattribute float aGlow;\nattribute float aVox;\nattribute vec3 aGI;\nvarying vec3 vGI;\nvarying float vGlow;\nvarying float vVox;\nvarying float vUp;\nvarying vec3 vWPos;\nuniform float uTime;\n' + this.pop.pars)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMountainTone=aMountainTone;\nvField = aField;\nvEdge = aEdge;\nvBand = aBand;\nvGlow = aGlow;\nvVox = aVox;\nvGI = aGI;\nvUp = normalize(objectNormal).y;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n' + this.pop.body);
+        .replace('#include <common>', '#include <common>\nattribute float aMountainTone;\nvarying float vMountainTone;\nattribute vec3 aField;\nvarying vec3 vField;\nattribute float aEdge;\nvarying float vEdge;\nattribute float aBand;\nvarying float vBand;\nattribute float aGlow;\nattribute float aVox;\nattribute vec3 aGI;\nvarying vec3 vGI;\nvarying float vGlow;\nvarying float vVox;\nvarying float vUp;\nvarying vec3 vWPos;\nuniform float uTime;\nuniform float uSphereUp;\nuniform vec3 uSphereCenter;\n' + this.pop.pars)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMountainTone=aMountainTone;\nvField = aField;\nvEdge = aEdge;\nvBand = aBand;\nvGlow = aGlow;\nvVox = aVox;\nvGI = aGI;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvUp = uSphereUp > 0.5 ? dot(normalize(mat3(modelMatrix) * objectNormal), normalize(vWPos - uSphereCenter)) : normalize(objectNormal).y;\n' + this.pop.body);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uMountainMode;\nvarying float vMountainTone;\nuniform float uFields;\nvarying vec3 vField;\nuniform float uNight;\nuniform float uSnow;\nuniform float uNormMix;\nuniform float uVoxOn;\nuniform float uTextureOnly;\nuniform float uBlotch;\nuniform float uGI;\nvarying vec3 vGI;\nvarying float vGlow;\nvarying float vVox;\nvarying float vUp;\nvarying vec3 vWPos;\n' + BLOTCH_GLSL + SHRUB_GLSL + FIELD_GLSL + SEDIMENT_GLSL + SURFACE_SHADOW_GLSL + COLOR_VOLUME_GLSL + PALETTE_PATCH_GLSL + NORMAL_CONTRAST_GLSL + CLOUD_SHADOW_GLSL)
         // 平滑法线和硬法线在最终光照里混合：硬法线由屏幕空间导数算（每个面一个），和插值来的平滑法线按 uNormMix 混
@@ -253,7 +279,7 @@ export class View {
         // 逐顶点体素阴影：顶点朝太阳在体素里走，被挡住就暗
         .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse *= 1.0 - uVoxOn * vVox * 0.75;\nreflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vGI * diffuseColor.rgb * 0.9, uGI * 0.7);')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif(uColorVolumeOn>2.5){int cvf=vField.z>.5&&vField.z<1.5?0:abs(vField.z)<.5?1:vField.z<-.5?2:-1;if(cvf>=0&&uFeatVolOn[cvf]>.5)diffuseColor.rgb=featVolumeSample(cvf,vec3(bn(vWPos.xz*.3),.5,clamp(vWPos.y/6.,0.,1.)));}\nelse if(uColorVolumeOn>.5 && vField.z>.5 && vField.z<1.5) diffuseColor.rgb=uColorVolumeOn>1.5?palettePatch(vec2(bn(vWPos.xz*.3),clamp(vWPos.y/6.,0.,1.))):colorVolumeSample(vec3(bn(vWPos.xz*.3),.5,clamp(vWPos.y/6.,0.,1.)));\nif(uStrataMode>.5 && vField.z< -1.5) discard;\nif(uStrataMode>.5 && vField.z< -.5) diffuseColor.rgb=sedimentColor(diffuseColor.rgb,vWPos);\nif(uSurfaceShadowStrength>0. && vField.z>.5 && vField.z<1.5 && vUp>.8) diffuseColor.rgb*=surfaceShadowTone(vWPos);\nif (uFields > 0.5) diffuseColor.rgb *= fieldTone(vField);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uSnow * smoothstep(0.55, 0.85, vUp));\nif (uBlotch > 0.5 && vField.z > 0.5 && vField.z < 1.5 && vUp > 0.8 && diffuseColor.g > diffuseColor.r * 0.82 && diffuseColor.g > diffuseColor.b * 1.05) diffuseColor.rgb *= blotchTone(vWPos);\nif (uShrub > 0.5 && vField.z > 0.5 && vField.z < 1.5 && vUp > 0.8 && vEdge < 0.999) diffuseColor.rgb = shrubApply(diffuseColor.rgb, vEdge, vWPos);')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif(uColorVolumeOn>2.5){int cvf=vField.z>.5&&vField.z<1.5?0:abs(vField.z)<.5?1:vField.z<-.5?2:-1;if(cvf>=0&&uFeatVolOn[cvf]>.5)diffuseColor.rgb=featVolumeSample(cvf,vec3(bn(vWPos.xz*.3),.5,clamp(vWPos.y/6.,0.,1.)));}\nelse if(uColorVolumeOn>.5 && vField.z>.5 && vField.z<1.5) diffuseColor.rgb=uColorVolumeOn>1.5?palettePatch(vec2(bn(vWPos.xz*.3),clamp(vWPos.y/6.,0.,1.))):colorVolumeSample(vec3(bn(vWPos.xz*.3),.5,clamp(vWPos.y/6.,0.,1.)));\nif(uStrataMode>.5 && uStrataDebug<.5 && vField.z< -1.5) discard;\nif(uStrataMode>.5 && vField.z< -.5) diffuseColor.rgb=sedimentColor(diffuseColor.rgb,vWPos);\nif(uSurfaceShadowStrength>0. && vField.z>.5 && vField.z<1.5 && vUp>.8) diffuseColor.rgb*=surfaceShadowTone(vWPos);\nif (uFields > 0.5) diffuseColor.rgb *= fieldTone(vField);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uSnow * smoothstep(0.55, 0.85, vUp));\nif (uBlotch > 0.5 && vField.z > 0.5 && vField.z < 1.5 && vUp > 0.8 && diffuseColor.g > diffuseColor.r * 0.82 && diffuseColor.g > diffuseColor.b * 1.05) diffuseColor.rgb *= blotchTone(vWPos);\nif (uShrub > 0.5 && vField.z > 0.5 && vField.z < 1.5 && vUp > 0.8 && vEdge < 0.999) diffuseColor.rgb = shrubApply(diffuseColor.rgb, vEdge, vWPos);\nif(uStrataDebug>.5) diffuseColor.rgb=strataChannelColor(vWPos,vField);')
         .replace('#include <opaque_fragment>', 'if(uTextureOnly>.5) outgoingLight=diffuseColor.rgb;\nif(uMountainMode>.5 && vField.z<-.5){float tone=1.;if(uMountainMode>1.5)tone=uMountainMode<2.5?vMountainTone:.66+.42*max(0.,dot(normal,normalize((viewMatrix*vec4(-.62,.62,-.48,0.)).xyz)));outgoingLight=diffuseColor.rgb*tone;}\nif(uNormalContrast.x>.5 && abs(vField.z)>.5) outgoingLight=mix(outgoingLight,vec3(.025,.045,.05),normalContrastInk(vWPos)*.85);\noutgoingLight*=cloudShadowTone(vWPos);\n#include <opaque_fragment>')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.72, 0.32) * vGlow * uNight * 1.6;');
     };
@@ -272,7 +298,13 @@ export class View {
     // 海鸥（1244892370392489989）：停在屋脊上、只有停着有描边、挪动、扇翅 / 滑翔绕镇飞、有倒影
     this.birds = new Birds({ scene: this.scene, town, grid, index, levelHeight, water: this.waterUniforms.uShallow });
     // 植被管线：草丛、崖边 / 墙根灌木、树林（src/life/vegetation.js）
-    this.vegetation = new Vegetation({ scene: this.scene, levelHeight, uTime: this.waterUniforms.uTime, cloud: this.cloudShadow.uniforms });
+    // r387：地被丛实例上限的**预算旋钮**（`?tuftMax=N` 只在标定/门禁里用；默认档见 vegetation.js = 9200）。
+    // 959530111187013632 的缺口是「上限被顶满后按遍历序尾部丢弃」，改见 vegetation.js 的缓冲+等距抽稀。
+    this.tuftMaxOverride = Number(new URLSearchParams(globalThis.location?.search ?? '').get('tuftMax')) || 0;
+    this.vegetation = new Vegetation({
+      scene: this.scene, levelHeight, uTime: this.waterUniforms.uTime, cloud: this.cloudShadow.uniforms,
+      ...(this.tuftMaxOverride > 0 ? { max: { tufts: this.tuftMaxOverride, shrubs: 1200, crowns: 400 } } : {}),
+    });
     this.vegetation.initImpostors(this.renderer);   // 八方位 impostor + 云（启动时烘一次）
     // 环境（风场、雪、雾）、建造反馈（水花、出现动画、火）、小镇装饰（旗子、彩旗绳、蝴蝶）
     this.atmosphere = new Atmosphere({ scene: this.scene, levelHeight, uTime: this.waterUniforms.uTime });
@@ -292,7 +324,10 @@ export class View {
     });
     this.smoke = new Smoke({ scene: this.scene, uTime: this.waterUniforms.uTime });   // 1015140880666300416 等四段                            // 901469409579061248   // 简化导航图 + 楼梯
     this.sound = new Sound();   // 建造音效（WebAudio 合成：咕咚入水 / 磕石头 / 啵）
-    this.decor = new Decor({ scene: this.scene, uTime: this.waterUniforms.uTime, uWind: this.atmosphere.uWind, levelHeight });
+    /* r413：`?wiresPerPair=1` = 1259838941299183619「Italian Wires」的一跨一条档；
+     * 缺省（无参数）= 1212732478458343424 节庆旗绳的每跨 2–4 条。两条片共用 decor#wire。 */
+    const wiresPerPair = (() => { const p = new URLSearchParams(globalThis.location?.search ?? '').get('wiresPerPair'); if (p === null) return null; const n = Math.round(+p); return Number.isFinite(n) && n >= 1 && n <= 4 ? n : null; })();
+    this.decor = new Decor({ scene: this.scene, uTime: this.waterUniforms.uTime, uWind: this.atmosphere.uWind, levelHeight, wiresPerPair });
 
     // Reflection: the town mirrored under the water line, flattened toward a
     // colour halfway between itself and the sea (1215644531221311488: "the
@@ -308,9 +343,17 @@ export class View {
     // 1758250248483278925 / 1215644531221311488：真平面反射（镜像相机 + 斜近平面 + 水面屏幕空间 UV）。
     // `?refl=0` 关档；`view.setDebug('reflection', false)` 同效（给 A/B 差分用）。
     this.planarReflection = makePlanarReflection({ renderer: this.renderer, scene: this.scene, size: 512 });
-    this.planarReflection.enabled = !/refl=0/.test(globalThis.location?.search || '');
+    // 1215642481162887168（第 263 轮）：`?refl=<0..1>` 给倒影强度定量对照用（原片水面下只有淡淡的暗影，
+    // 不是清晰的镜子；默认 0.72 保留，量具见 artifacts/coverage/1215642481162887168-review-r263.md）。
+    const reflArg = new URLSearchParams(globalThis.location?.search || '').get('refl');
+    const reflLevel = reflArg === null ? NaN : Number(reflArg);
+    const reflValid = Number.isFinite(reflLevel) && reflLevel >= 0;   // `?refl=abc` 这类乱值退回默认档
+    this.planarReflection.enabled = reflValid ? reflLevel > 0 : !/refl=0/.test(globalThis.location?.search || '');
     this.waterUniforms.uRefl.value = this.planarReflection.texture;
-    this.waterUniforms.uReflStrength.value = this.planarReflection.enabled ? 0.72 : 0;
+    this.waterUniforms.uReflStrength.value = this.planarReflection.enabled
+      ? (reflValid && reflLevel > 0 ? Math.min(1, reflLevel) : 0.72)
+      : 0;
+    this.reflectStrength = this.waterUniforms.uReflStrength.value;
 
     // Shore: static skirt (foam rim + pale halo) and the looping wave ribbons.
     this.skirtMaterial = makeSkirtMaterial(new THREE.Color('#9fd0d3'));
@@ -470,6 +513,9 @@ export class View {
 
     // soft cast shadows on the water
     this.shadowCatcher = new THREE.Mesh(geo.clone(), new THREE.ShadowMaterial({ opacity: 0.2, depthWrite: false }));
+    // 水面接影走的是 ShadowMaterial 的 getShadowMask()，和地形 PCF 不是同一条路径；
+    // 把同一个 uniform 接进去，两条路的"subtle"才是一个口径（否则水影比地面深，一眼就看出来）。
+    this.shadowSoften.attach(this.shadowCatcher.material);
     this.shadowCatcher.position.y = 0.002;
     this.shadowCatcher.receiveShadow = true;
     this.shadowCatcher.renderOrder = 4;
@@ -675,6 +721,14 @@ export class View {
   setBlotchStyle({mode=this.blotchStyleMode.value,swirl=this.blotchStyle.value.x,density=this.blotchStyle.value.y,scale=this.blotchStyle.value.z,strength=this.blotchStyle.value.w}={}) {
     if(!Number.isInteger(mode)||mode<0||mode>2 || ![swirl,density,scale,strength].every(Number.isFinite) || swirl<0||swirl>6||density<0||density>1||scale<.05||scale>4||strength<0||strength>1)throw new RangeError('blotch style bounds');
     this.blotchStyleMode.value=mode; this.blotchStyle.value.set(swirl,density,scale,strength);
+  }
+
+  /** 换板淡出（r316）：0 = 旧口径逐字节不变；0.25 = 板边界 ±12.5% 板高内互插。页面可用 ?blotchfade=0.25。 */
+  setBlotchFade(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > .499) throw new RangeError('blotch fade bounds');
+    this.blotchFade.value = n;
+    return n;
   }
 
   setReflectionStyle(options) { setReflectionStyle(this.reflectMaterial,options); }
@@ -1178,6 +1232,16 @@ export class View {
     return this.renderer.shadowMap.needsUpdate;
   }
 
+  /**
+   * "quite subtle and soft" 的 subtle 一档（1305948413872267265）：
+   * 0 = 原样（默认，逐位不变），1 = 投影完全消失。只改 uniform，不重编译、不重画 shadow map。
+   */
+  setSoftShadow(v) {
+    const n = Math.max(0, Math.min(1, Number(v) || 0));
+    this.shadowSoften.value = n;
+    return n;
+  }
+
   setNormalContrast({on,scale,threshold,width}={}) {
     const v=this.normalContrast.value,next=[on===undefined?v.x:on?1:0,scale??v.y,threshold??v.z,width??v.w];
     if((on!==undefined&&typeof on!=='boolean')||!next.every(Number.isFinite)||next[1]<.05||next[1]>8||next[2]<0||next[2]>2||next[3]<.5||next[3]>4)throw new RangeError('normal contrast parameters');
@@ -1218,6 +1282,8 @@ export class View {
       case 'moody': this.vegetation.moody = on; break;
       case 'wind': this.atmosphere.showArrows = on; break;
       case 'snow': this.atmosphere.showSnow = on; this.snowUniform.value = on ? 1 : 0; break;
+      // 926903893866541057 原作口径：均匀场 + 雪穿建筑不遮挡（片内就是这一档）
+      case 'winduniform': this.atmosphere.setUniformWind(on); break;
       case 'fog': this.atmosphere.showFog = on; break;
       case 'fire': this.effects.showFire = on; break;
       case 'sound': this.sound.enabled = on; break;
@@ -1254,6 +1320,8 @@ export class View {
         break;
       // 流场调试的配色键：off（默认）= 一支守军一个颜色（902069261304287232 继承树）；on = 按兵种上色（901842167508992000）
       case 'flowunit': this.flowColorBy = on ? 'type' : 'unit'; break;
+      // 第 297 轮：流场调试里的**白格网**单列一档（原作只在极少数帧出现，9728 全片没有）——默认关
+      case 'flowgrid': this.flowGridOn = !!on; if (this.battle) this.battle.flowGrid.visible = !!this.battle.view.flowDebug && !!on; break;
       case 'strata': this.strataMode.value = on ? 2 : 0; break;
       case 'fields': this.fieldOn.value = on ? 1 : 0; break;
       case 'blotch': this.blotchOn.value = on ? 1 : 0; break;
@@ -1266,13 +1334,22 @@ export class View {
       case 'motionblur': if(this.motionBlur!==on)this._smearReady=false; this.motionBlur = on; break;
       case 'gore': this.goreOff = !on; break;
       case 'modules': this.worldMesh.debugModules = on; this.worldMesh.invalidate(); break;
+      // 1279107097108635649（第 303 轮）：整岛三族分色的「只给墙身」对照档
+      case 'moduleparts': this.worldMesh.debugParts = on; this.worldMesh.invalidate(); break;
       case 'stairs': this.navLayer.showStairs = on; break;
       case 'flags': case 'wires': case 'butterflies': this.decor.setLayer(name, on); break;
       case 'shadows': this.sun.castShadow = on; this.shadowCatcher.visible = on && !this.penumbra; if(this.penumbra){this.penumbra.enabled=on;this.penumbra.mesh.visible=on;this.penumbraCatcher=on;} this.requestShadowUpdate(); break;
+      // 1305948413872267265 "quite subtle and soft"：subtle 一档（0 原样 / 0.65 = 片内那种只差一档的深度 / 1 完全无影）
+      case 'shadowsoften': this.setSoftShadow(typeof on === 'number' ? on : on ? 0.65 : 0); break;
+      // r316 换板淡出：0 = 旧口径（默认），0.25 = 板边界互插；坡面上旧口径的硬横带靠这个旋钮对照
+      case 'blotchfade': this.setBlotchFade(typeof on === 'number' ? on : on ? 0.25 : 0); break;
       case 'textureonly':
         // 1313841094069817344：只看贴图 —— 关掉光照与投影，直接把 albedo 当结果
         this.textureOnlyOn.value = on ? 1 : 0;
         if (on && this.lightOnlyOn) this.setDebug('lightonly', false);
+        // 1313841094069817344（r370/r372）：附属层不在主材质上（自写 shader + 实例色），写共享那一对 uniform
+        setSharedRenderMode(on ? 'albedo' : null);
+        this.vegetation?.setRenderMode(on ? 'albedo' : null);
         break;
       case 'ao': this.worldMesh.bake = on; this.worldMesh.invalidate(); break;
       // 1298689301488775169 第四个视图「my AO baking mesh」：把烘焙用的分层体素壳画出来
@@ -1294,6 +1371,56 @@ export class View {
       case 'smooth': this.worldMesh.smooth = on; this.worldMesh.invalidate(); break;
       case 'outline': this.outline.inkVisible = on; this.vegetation.ink = on; break;
       case 'backlit': this.outline.rimVisible = on; break;
+      // 926890207298899969（r417）：f0020–0029 / f0104–0116 / f0277–0287 是三次硬切进**只有地形的白模档** ——
+      // 整片米白几何、无贴图、无顶点色，场景里**没有单位、没有植被、没有旗绳蝶**，只留几何轮廓与投影。
+      // 本仓有 `lightonly`（白模 + 光照）但没有「只留地形」这一档：切档时把附属层一并收起，恢复时按进入前的可见性还原。
+      case 'clay': {
+        const on2 = !!on;
+        if (on2 === !!this.clayOn) break;
+        this.clayOn = on2;
+        if (on2) {
+          this.clayPrior = {
+            // vegetation 只有 setter 没有 getter（读 `.visible` 恒 undefined）⇒ 必须读 group.visible，
+            // 否则关档还原时写回 undefined ⇒ 植被永远消失（r417 实测踩到）
+            veg: this.vegetation.group.visible,
+            flags: [this.decor.flags.visible, this.decor.poles.visible],
+            wires: this.decor.wires.visible,
+            butterflies: this.decor.butterflies.visible,
+            units: this.battle ? this.battle.group.visible : null,
+          };
+          this.setDebug('lightonly', true);
+          this.vegetation.visible = false;
+          this.decor.setLayer('flags', false);
+          this.decor.setLayer('wires', false);
+          this.decor.setLayer('butterflies', false);
+          if (this.battle) this.battle.group.visible = false;
+          // 场景里还有一块独立 props 网格（badnorth 29160 顶点、材质 #bfb197）不挂在植被/装饰组下，
+          // 收组收不到它（r417 截图里剩一圈棕色针叶树）。白模档按片内「整片米白」的口径把它也压白，
+          // 关档按原色还原 —— 只动标准/朗伯材质，水面/天空是自写 shader，不受影响。
+          this.clayWhiten = [];
+          for (const child of this.scene.children) {
+            if (!child.isGroup) continue;
+            for (const o of child.children || []) {
+              const m = o?.material;
+              if (!o?.isMesh || !m || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) continue;
+              this.clayWhiten.push({ m, color: m.color.getHex(), vc: m.vertexColors });
+              m.color.setHex(0xf2efe8); m.vertexColors = false; m.needsUpdate = true;
+            }
+          }
+        } else {
+          this.setDebug('lightonly', false);
+          const p = this.clayPrior;
+          if (p) {
+            this.vegetation.visible = p.veg;
+            this.decor.flags.visible = p.flags[0]; this.decor.poles.visible = p.flags[1];
+            this.decor.wires.visible = p.wires; this.decor.butterflies.visible = p.butterflies;
+            if (this.battle && p.units !== null) this.battle.group.visible = p.units;
+            for (const w of this.clayWhiten || []) { w.m.color.setHex(w.color); w.m.vertexColors = w.vc; w.m.needsUpdate = true; }
+            this.clayWhiten = [];
+          }
+        }
+        break;
+      }
       case 'lightonly':
         // 1313841094069817344：只看光照 —— 丢掉顶点色（白模），光照/投影/AO 原样保留
         this.lightOnlyOn = on;
@@ -1301,6 +1428,10 @@ export class View {
         this.material.vertexColors = !on;
         this.material.color.set(on ? 0xf2efe8 : 0xffffff);
         this.material.needsUpdate = true;
+        // 1313841094069817344（r370/r372）：白模要盖住附属层 —— 植被 / 鸟 / 旗帜电线 / 船 / 灯室挂同一档白
+        //（片内 f0155/f0212：灌木、长椅、栏杆、塔顶灯室一起变白；水面与航迹白沫不变，见 r372 证据）
+        setSharedRenderMode(on ? 'white' : null);
+        this.vegetation?.setRenderMode(on ? 'white' : null);
         break;
       // 793557992931266561：原片五级阶梯是**只看烘焙**的对照（flat / up normal / voxel AO / directional AO），
       // 每级只差顶点色，画面里没有任何实时光照/投影/阴影。lightonly 是"白模 + 光照"（正相反），
@@ -1493,16 +1624,207 @@ export class View {
     this.waves.geometry.dispose();
     this.shoreLine.geometry.dispose();
     this.seaLine.geometry.dispose();
-    this.skirt.geometry = shore.skirt;
-    this.waves.geometry = shore.waves;
-    this.shoreLine.geometry = shore.shoreLine;
-    this.seaLine.geometry = shore.seaLine;
+    this.#setShore(shore);
     return this.skirtStats(0);
   }
 
   setStrataStyle({mode=this.strataMode.value,period=this.strataUniform.value.x,amplitude=this.strataUniform.value.y,strength=this.strataUniform.value.z}={}){    if(!Number.isInteger(mode)||mode<0||mode>4||![period,amplitude,strength].every(Number.isFinite)||period<.05||period>5||amplitude<0||amplitude>2||strength<0||strength>1)throw new RangeError('invalid sediment controls');
     this.strataMode.value=mode;this.strataUniform.value.set(period,amplitude,strength);
     this.sedAmpUniform.value=amplitude*2; // 裁判 uSedAmp 口径 = 本地峰值 ×2，sWarp 与 sedimentOffset 同源
+  }
+
+  /** 1699038611125985317：层理调试视图档（0 关 / 1 单通道红黑 / 2 族群假彩色红黄）。
+   *  片内 f0205–0209、f0470–0475 是单通道，f0211–0269、f0476–0500 是族群俯视；
+   *  本仓原先没有任何一档（只有成品着色）→ 这里只切 albedo，不动几何、不动光照开关。 */
+  setStrataDebug(kind = 0) {
+    if (!Number.isInteger(kind) || kind < 0 || kind > 2) throw new RangeError('strata debug 0|1|2');
+    this.strataDebug.value = kind;
+    return { debug: kind, lit: this.textureOnlyOn.value < .5 };
+  }
+
+  /** 1768627849529893109：把当前 WorldMesh 几何整体贴到球面（默认关，`?sphere=R` 或 setSphereWrap 打开）。
+   *  走的是同一份材质与全部 onBeforeCompile 注入（层理 / 斑块 / 灌木 / AO 顶点色都还在），
+   *  不是另写 shader 的实验室球 —— 差别在「贴球后仍旧过游戏那条渲染链路」。
+   *  r285：水面（400×400 平板）、裙带 / 岸浪 / 岸线 / 海线（buildShore 的平面几何）一并贴球，
+   *  并把 vUp 的「朝不朝上」判据从世界 +Y 换成径向（uSphereUp），见 #applySphereSea。 */
+  setSphereWrap({ on = true, R = 12, mode = 'sphere', sea = true, radialUp = true, props = true } = {}) {
+    if (!Number.isFinite(R) || R <= 0) throw new RangeError('sphere radius');
+    if (mode !== 'sphere' && mode !== 'bend') throw new RangeError('sphere mode');
+    this.sphereWrap = on ? { R, mode, sea: sea !== false, radialUp: radialUp !== false, props: props !== false } : null;
+    return this.#applySphereWrap();
+  }
+  #applySphereWrap() {
+    const g = this.worldMesh.geometry;
+    if (!this.sphereWrap) {
+      this.mesh.geometry = g; this.reflection.geometry = g; this.outline.setGeometry(g);
+      this.sphereUp.value = 0; this.sphereCenter.value.set(0, 0, 0);
+      this.#applySphereSea(null);
+      this.#applySphereProps(null);
+      this.sphereWrapStats = null;
+      return null;
+    }
+    const patch = makeWrapPatch({ R: this.sphereWrap.R });
+    // 开工早期 / 空世界：几何还没建（position 缺失或 0 顶点）→ 只记状态，render 里 rebuild 后会自动重套
+    const posAttr = g?.attributes?.position;
+    if (!posAttr || posAttr.count === 0) {
+      this.sphereUp.value = this.sphereWrap.radialUp ? 1 : 0;
+      this.sphereCenter.value.set(0, -this.sphereWrap.R, 0);
+      this.#applySphereSea(this.sphereWrap.sea ? patch : null);
+      this.#applySphereProps(this.sphereWrap.props ? patch : null);
+      this.sphereWrapStats = null;
+      return null;
+    }
+    const wrapped = wrapGeometry(g, { patch, mode: this.sphereWrap.mode });
+    const bg = g.clone();
+    bg.setAttribute('position', new THREE.BufferAttribute(wrapped.position, 3));
+    if (wrapped.normal) bg.setAttribute('normal', new THREE.BufferAttribute(wrapped.normal, 3));
+    bg.computeBoundingSphere();
+    this.mesh.geometry = bg; this.reflection.geometry = bg; this.outline.setGeometry(bg);
+    this.sphereUp.value = this.sphereWrap.radialUp ? 1 : 0;
+    this.sphereCenter.value.set(0, -this.sphereWrap.R, 0);
+    const sea = this.#applySphereSea(this.sphereWrap.sea ? patch : null);
+    // r286：附属层（植被 / 装饰 / 灯塔）按 mapPoint 重摆；逐帧改矩阵的层（飞鸟 / 船 / 蝴蝶 / 烟 / 粒子）
+    // 在贴球时隐藏并在 stats.hidden 里列名（详见 sphere-props.js 头注释的已知边界②）
+    const props = this.#applySphereProps(this.sphereWrap.props ? patch : null);
+    // 径向 up 与旧口径（换基后法线 Y）在阈值 0.8 上的分类差 —— 雪 / 灌木 / 斑块遮罩的实际受影响面
+    const up = upClassDiff(bg.attributes.position.array, bg.attributes.normal.array, { R: this.sphereWrap.R });
+    this.sphereWrapStats = {
+      ...wrapped.stats, mode: this.sphereWrap.mode, triangles: wrapped.stats.triangles,
+      upRadialAbove: up.radialAbove, upWorldAbove: up.worldAbove, upFlipAbove: up.flipAbove, upFlipBelow: up.flipBelow,
+      upMeanRadial: up.meanRadialUp,
+      sea, props,
+    };
+    return this.sphereWrapStats;
+  }
+
+  /**
+   * 海面与岸带贴球（r285）。片内的海是**剥在球壳上**的：整颗球都是水，岸线沿球面走。
+   * 平面档下 water 是一张 400×400 的单段平板、裙带/岸浪是 buildShore 的平面三角 ——
+   * 贴球时换成半径 R 的球壳（球心 (0,-R,0)），岸带几何按同一 patch 弯。
+   * 关档时逐件还原成平面几何（原始对象还在，不重建、不 dispose）。
+   * @returns {{shellVertices:number, shellTriangles:number, skirtVertices:number, wavesVertices:number,
+   *   lineVertices:number, shoreMaxRadialError:number, skirtOnSphere:number}}
+   */
+  #applySphereSea(patch) {
+    if (this.seaFlat === undefined) {
+      this.seaFlat = { water: this.water.geometry, catcher: this.shadowCatcher.geometry };
+    }
+    const restore = () => {
+      if (this.seaShell) { this.seaShell.dispose(); this.seaShell = null; this.seaShellR = 0; }
+      this.water.geometry = this.seaFlat.water; this.shadowCatcher.geometry = this.seaFlat.catcher;
+      if (this.shoreFlat) {
+        this.skirt.geometry = this.shoreFlat.skirt; this.waves.geometry = this.shoreFlat.waves;
+        this.shoreLine.geometry = this.shoreFlat.shoreLine; this.seaLine.geometry = this.shoreFlat.seaLine;
+      }
+      this.sphereSeaStats = null;
+      return null;
+    };
+    if (!patch) return restore();
+    const R = patch.R;
+    if (!this.seaShell || this.seaShellR !== R) {
+      this.seaShell?.dispose();
+      // 整颗球都是水：顶点严格在半径 R 上（球心 (0,-R,0) ⇒ 北极 (0,0,0) 与平面原点同位）
+      const shell = new THREE.SphereGeometry(R, 128, 64);
+      shell.translate(0, -R, 0);
+      this.seaShell = shell; this.seaShellR = R;
+    }
+    this.water.geometry = this.seaShell; this.shadowCatcher.geometry = this.seaShell;
+    let skirtVertices = 0, wavesVertices = 0, lineVertices = 0, shoreMaxRadialError = 0, skirtOnSphere = 0;
+    const bend = (src) => {
+      if (!src?.attributes?.position) return null;
+      const w = wrapGeometry(src, { patch, mode: this.sphereWrap.mode });
+      const g = src.clone();
+      g.setAttribute('position', new THREE.BufferAttribute(w.position, 3));
+      if (w.normal) g.setAttribute('normal', new THREE.BufferAttribute(w.normal, 3));
+      g.computeBoundingSphere();
+      return { g, pos: w.position, srcPos: src.attributes.position.array };
+    };
+    if (this.shoreFlat) {
+      const parts = [['skirt', this.skirt], ['waves', this.waves], ['shoreLine', this.shoreLine], ['seaLine', this.seaLine]];
+      for (const [key, mesh] of parts) {
+        const b = bend(this.shoreFlat[key]);
+        if (!b) continue;
+        mesh.geometry = b.g;
+        const n = b.pos.length / 3;
+        if (key === 'skirt') skirtVertices = n; else if (key === 'waves') wavesVertices = n; else lineVertices += n;
+        for (let i = 0; i < b.pos.length; i += 3) {
+          const r = Math.hypot(b.pos[i], b.pos[i + 1] + R, b.pos[i + 2]);
+          shoreMaxRadialError = Math.max(shoreMaxRadialError, Math.abs(r - (R + b.srcPos[i + 1])));
+          if (Math.abs(r - R) < 1e-4) skirtOnSphere++;
+        }
+      }
+    }
+    this.sphereSeaStats = {
+      shellVertices: this.seaShell.attributes.position.count,
+      shellTriangles: this.seaShell.index ? this.seaShell.index.count / 3 : this.seaShell.attributes.position.count / 3,
+      skirtVertices, wavesVertices, lineVertices, shoreMaxRadialError, skirtOnSphere,
+    };
+    return this.sphereSeaStats;
+  }
+
+  /**
+   * 附属层贴球（r286）。片内那颗球只有地形与水，本仓实景有植被 / 旗子 / 灯塔 / 海鸥 / 船，
+   * 贴球后它们仍按平面 (x,z) 摆 ⇒ 悬在空中（r285 截图里一眼可见的白云卡片与树冠）。
+   * 分两类处理，不混：
+   *  · **静态摆位**（实例矩阵只在 refresh 时写一次）→ 按 mapPoint 重摆 + 换基，影子跟着弯；
+   *  · **逐帧改矩阵**（飞鸟 / 船 / 蝴蝶 / 烟 / 编辑粒子 / 瀑布）→ 贴球时隐藏并在 `hidden` 里列名
+   *    （逐帧写的是平面世界坐标，硬弯会与它们自己的 update 打架；片内也没有这些层）。
+   * @returns {{layers:object, hidden:string[], instances:number, anchored:number, maxRadialError:number, restored:number}}
+   */
+  #applySphereProps(patch, { resnapshot = false } = {}) {
+    const statics = [
+      ['vegetation', this.vegetation?.group],
+      ['flags', this.decor?.flags], ['poles', this.decor?.poles], ['wires', this.decor?.wires],
+    ].filter(([, o]) => o);
+    const anchored = [['lighthouses', this.lighthouses?.group]].filter(([, o]) => o);
+    const dynamic = [
+      ['birds', this.birds?.group], ['boats', this.boats?.group], ['butterflies', this.decor?.butterflies],
+      ['smoke', this.smoke?.group], ['effects', this.effects?.group], ['navLayer', this.navLayer?.group],
+    ].filter(([, o]) => o);
+    if (!patch) {
+      let restored = 0;
+      for (const [, o] of statics) restored += restoreProps(o).restored;
+      for (const [, o] of anchored) restored += restoreAnchored(o).restored;
+      for (const [, o] of dynamic) {
+        if (o.userData.__sphereWasVisible !== undefined) { o.visible = o.userData.__sphereWasVisible; delete o.userData.__sphereWasVisible; }
+      }
+      this.spherePropStats = null;
+      return null;
+    }
+    const mode = this.sphereWrap?.mode ?? 'sphere';
+    const hidden = [];
+    for (const [name, o] of dynamic) {
+      if (o.userData.__sphereWasVisible === undefined) o.userData.__sphereWasVisible = o.visible;
+      o.visible = false;
+      hidden.push(name);
+    }
+    const layers = {};
+    let instances = 0, anchoredCount = 0, maxRadialError = 0;
+    for (const [name, o] of statics) {
+      const r = wrapProps(o, patch, { mode, resnapshot });
+      layers[name] = r;
+      instances += r.instances;
+      maxRadialError = Math.max(maxRadialError, r.maxRadialError);
+    }
+    for (const [name, o] of anchored) {
+      const r = wrapAnchored(o, patch, { mode, resnapshot });
+      layers[name] = r;
+      anchoredCount += r.anchored;
+      maxRadialError = Math.max(maxRadialError, r.maxRadialError);
+    }
+    this.spherePropStats = { layers, hidden, instances, anchored: anchoredCount, maxRadialError, resnapshot };
+    return this.spherePropStats;
+  }
+
+  /** 岸带几何统一入口：记住平面原件（贴球要按原件反复重弯），需要时立刻弯一次。 */
+  #setShore(shore) {
+    this.shoreFlat = { skirt: shore.skirt, waves: shore.waves, shoreLine: shore.shoreLine, seaLine: shore.seaLine };
+    this.skirt.geometry = shore.skirt;
+    this.waves.geometry = shore.waves;
+    this.shoreLine.geometry = shore.shoreLine;
+    this.seaLine.geometry = shore.seaLine;
+    if (this.sphereWrap?.sea) this.#applySphereSea(makeWrapPatch({ R: this.sphereWrap.R }));
+    else this.sphereSeaStats = null;
   }
 
   render(dt) {
@@ -1524,6 +1846,7 @@ export class View {
       if (this.giOn.value) { clearTimeout(this.giTimer); this.giTimer = setTimeout(() => this.bakeGI(), 600); }
       this.reflection.geometry = this.worldMesh.geometry;
       this.outline.setGeometry(this.worldMesh.geometry);
+      if (this.sphereWrap) this.#applySphereWrap();   // 重建后几何被换回平面的，贴球要重套一次
       // 1260586697538113537：edits 先排程错拍（径向波），到期在下方统一 drain —— 撤销/重做/回放同路
       if (this.worldMesh.edits?.length) this.editFx.push(this.worldMesh.edits, this.waterUniforms.uTime.value);
       // 屋顶变了：等编辑停下来再重新找屋脊（拖动时不每帧重算）
@@ -1545,6 +1868,8 @@ export class View {
         this.lighthouseCount = this.lighthouses.refresh(this.town);
         if (this.waterVol.group.visible) this.waterVol.refresh(this.town, this.index);
         this.boats.refresh((x, z) => { const c = this.index.cellAt(x, z); return !!c && this.town.top(c) > 0; }, this.span || 8);
+        // 附属层刚 refresh 过 ⇒ live 里是**新的平面矩阵**：先重拍快照再弯，否则弯的是上一版的落点
+        if (this.sphereWrap) this.#applySphereProps(makeWrapPatch({ R: this.sphereWrap.R }), { resnapshot: true });
         this.requestShadowUpdate();   // 植被 / 装饰 / 灯塔也是投影体，刷新完要再画一次阴影图
       }, this.birdsReady ? 450 : 0);
       this.birdsReady = true;
@@ -1555,12 +1880,9 @@ export class View {
       this.shoreRings = shore.rings || null;
       this.skirt.geometry.dispose();
       this.waves.geometry.dispose();
-      this.skirt.geometry = shore.skirt;
       this.shoreLine.geometry.dispose();
       this.seaLine.geometry.dispose();
-      this.shoreLine.geometry = shore.shoreLine;
-      this.seaLine.geometry = shore.seaLine;
-      this.waves.geometry = shore.waves;
+      this.#setShore(shore);
       }
       this.worldMesh.stats.shoreMs = +(performance.now() - t0).toFixed(1);
     }

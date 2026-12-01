@@ -1,0 +1,36 @@
+{
+  "m": {
+    "tris": 6950,
+    "edges": 10359,
+    "init": {
+      "contrastEdges": 499,
+      "sameEdges": 9860,
+      "contrastDE": 15.74826960440844,
+      "sameDE": 15.076403719172562,
+      "minContrastDE": 2.0035920973252694,
+      "withinFeatureSpread": 10.483382899964626
+    },
+    "before": {
+      "contrastEdges": 499,
+      "sameEdges": 9860,
+      "contrastDE": 14.799607678015597,
+      "sameDE": 13.903128099354925,
+      "minContrastDE": 1.6937340998499046,
+      "withinFeatureSpread": 9.829744641349206
+    },
+    "after": {
+      "contrastEdges": 499,
+      "sameEdges": 9860,
+      "contrastDE": 16.668224519558215,
+      "sameDE": 0.20484188276693638,
+      "minContrastDE": 13.379282479063704,
+      "withinFeatureSpread": 2.194312242720846
+    }
+  },
+  "diffPixels": 208729,
+  "errors": [],
+  "files": [
+    "artifacts/coverage/contrast-colors-initial-r282.png",
+    "artifacts/coverage/contrast-colors-relaxed-r282.png"
+  ]
+}

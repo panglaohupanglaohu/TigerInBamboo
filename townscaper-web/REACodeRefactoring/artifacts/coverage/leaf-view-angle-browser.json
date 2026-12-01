@@ -7,7 +7,7 @@
       27,
       16
     ],
-    "shrubs": 556,
+    "shrubs": 550,
     "shared": true,
     "atlasOn": 1,
     "atlasSize": 128,
@@ -38,36 +38,36 @@
   ],
   "wire": {
     "before": {
-      "line": 5024,
-      "green": 5417,
-      "edge": 15004,
-      "filled": 101655,
-      "sig": 2604840080
+      "line": 5099,
+      "green": 5364,
+      "edge": 15000,
+      "filled": 101394,
+      "sig": 783818276
     },
     "before2": {
-      "line": 5021,
-      "green": 5415,
-      "edge": 15014,
-      "filled": 101658,
-      "sig": 1160939729
+      "line": 5092,
+      "green": 5367,
+      "edge": 15056,
+      "filled": 101391,
+      "sig": 1664660767
     },
     "on": {
-      "line": 1579,
-      "green": 5222,
-      "edge": 30293,
-      "filled": 103106,
-      "sig": 475858752
+      "line": 1789,
+      "green": 5190,
+      "edge": 29896,
+      "filled": 101982,
+      "sig": 3861225265
     },
     "after": {
-      "line": 5029,
-      "green": 5416,
-      "edge": 15383,
-      "filled": 101874,
-      "sig": 4115336602
+      "line": 5099,
+      "green": 5369,
+      "edge": 15054,
+      "filled": 101389,
+      "sig": 3720778689
     },
     "noise": {
-      "line": 3,
-      "edge": 10
+      "line": 7,
+      "edge": 56
     },
     "restored": true,
     "bitwise": false,
@@ -75,12 +75,12 @@
   },
   "closeup": {
     "atlas": {
-      "green": 38356,
-      "mid": 13584
+      "green": 38779,
+      "mid": 13698
     },
     "solid": {
-      "green": 39166,
-      "mid": 11697
+      "green": 39586,
+      "mid": 11811
     },
     "diff": 1,
     "samples": 1

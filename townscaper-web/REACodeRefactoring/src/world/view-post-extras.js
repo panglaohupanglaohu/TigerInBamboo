@@ -181,6 +181,23 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
     }
   }
 
+  /* ---- 俯仰自适应（r283，1849427564034498642） ----
+   * 片内是一条连续航拍：开场近垂直俯视（pitch≈1.4，树冠 25–45px）→ 一路压低到贴海面（pitch≈0.1）。
+   * 默认单仰角柱面卡在俯视端会把树冠压成细条（r282 实测暗冠绿 7244px vs 多俯仰 16687px），
+   * 所以按 pitch 自动切档：越过 1.05 进多俯仰，回落到 0.95 以下退回单仰角（迟滞 0.10 rad 防在阈值上抖）。
+   * 切换放到渲染帧之外（setTimeout 0）：buildPitch 要烘 3 行图集（8×3 帧），不能在外层 render 里重入。 */
+  const PITCH_IN = 1.05, PITCH_OUT = 0.95;
+  let autoPitch = true, pitchTimer = 0;
+  const pitchWant = () => view.pitch > (state.impostorpitch ? PITCH_OUT : PITCH_IN);
+  function pitchTick() {
+    if (!autoPitch || pitchTimer || !veg?.crowns?.length) return;
+    if (pitchWant() === !!state.impostorpitch) return;
+    pitchTimer = setTimeout(() => {
+      pitchTimer = 0;
+      if (autoPitch && veg?.crowns?.length && pitchWant() !== !!state.impostorpitch) set('impostorpitch', pitchWant());
+    }, 0);
+  }
+
   /* ---- 拖影 ---- */
   function ensureSmear() {
     r.getDrawingBufferSize(size);
@@ -221,6 +238,7 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
     if (spin) { view.yaw += spin * dt; view.updateCamera(); }
     if (state.penumbra3d) pen.refresh();
     if (state.clouddeck) deck.update();
+    pitchTick();
     syncWind(); syncSoft();
     const omegaDt = screenOmegaDt(view.yaw, lastYaw, view.pitch, dt); lastYaw = view.yaw;
     return { dt, omegaDt };
@@ -282,9 +300,15 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
   const api = {
     set, get state() { return { ...state }; },
     get spin() { return spin; }, set spin(v) { spin = Number.isFinite(v) ? v : 0; },
+    /** 俯仰自适应：pitch 越过 PITCH_IN 自动开多俯仰图集，回落到 PITCH_OUT 以下自动退回单仰角。 */
+    get autoPitch() { return autoPitch; },
+    set autoPitch(v) { autoPitch = !!v; if (!autoPitch && pitchTimer) { clearTimeout(pitchTimer); pitchTimer = 0; } },
     stats() {
       return { ...stats, clouddeck: deck?.stats, penumbra3d: pen?.stats, flora: flora?.stats,
-        impostorpitch: pitch ? { fields: pitch.fields.length, pitches: [.12, .42, .85], instances: pitch.fields.map((f) => f.mesh.count) } : undefined,
+        impostorpitch: pitch ? { fields: pitch.fields.length, pitches: [.12, .42, .85], instances: pitch.fields.map((f) => f.mesh.count),
+          on: !!state.impostorpitch,
+          visible: { pitch: pitch.fields.filter((f) => f.mesh.visible).length, single: (veg.impostorFields || []).filter((f) => f.mesh.visible).length } } : undefined,
+        impostorAuto: { on: autoPitch, pitch: +view.pitch.toFixed(3), enter: PITCH_IN, exit: PITCH_OUT, active: !!state.impostorpitch },
         windflag: { on: windU.uWindTexOn.value, dims: windU.uWindDims.value.toArray(), flags: view.decor?.flags?.count } };
     },
     /** 软法线开着时：View 主网格（形变后）上 (x,z) 处、maxY 以下最高的表面；关时 null。 */

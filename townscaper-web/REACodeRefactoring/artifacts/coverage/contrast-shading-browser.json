@@ -4,10 +4,10 @@
     "tris": 10064,
     "edges": 15012,
     "res": 512,
-    "sameDE": 0.103,
-    "contrastDE": 17.89,
-    "minContrastDE": 14.28,
-    "beforeSameDE": 13.755
+    "sameDE": 0.075,
+    "contrastDE": 18.32,
+    "minContrastDE": 14.13,
+    "beforeSameDE": 13.771
   },
   "u": {
     "shCT_on": 1,
@@ -25,14 +25,14 @@
   },
   "mapShape": {
     "pairs": 39568,
-    "jumps": 897,
-    "jumpFrac": 0.0227
+    "jumps": 1163,
+    "jumpFrac": 0.0294
   },
   "screen": {
     "px": 307200,
-    "changed": 25133,
-    "changeFrac": 0.0818,
-    "ink": 2946,
+    "changed": 26805,
+    "changeFrac": 0.0873,
+    "ink": 3941,
     "noise": 0,
     "restored": 0
   },

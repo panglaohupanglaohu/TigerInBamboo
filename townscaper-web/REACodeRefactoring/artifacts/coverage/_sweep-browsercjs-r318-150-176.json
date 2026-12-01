@@ -1,0 +1,224 @@
+{
+  "range": [
+    150,
+    176
+  ],
+  "total": 31,
+  "bad": 6,
+  "batchIds": [
+    "946660607008403456",
+    "797844857821732864",
+    "794993371261665280",
+    "1007587828992266240",
+    "816332161036984320",
+    "1246074663546916873",
+    "1178731576982724611",
+    "995034777756536833",
+    "1764958522398146667",
+    "959752525867036672",
+    "1712088611934371876",
+    "1191990107785572352",
+    "1242824460325052417",
+    "807256278154301441",
+    "1664565063552847873",
+    "1705195380457996629",
+    "1704218784028905984",
+    "781957658597269506",
+    "906207980802252801",
+    "943230624369868800",
+    "810157485638189056",
+    "1798310423554658732",
+    "943230620242796544",
+    "784847588893814785",
+    "784847933686575104",
+    "784848286272327680"
+  ],
+  "results": [
+    {
+      "f": "ability-bar-plunge-browser.cjs",
+      "code": 0,
+      "ms": 47257,
+      "tail": "  PASS 开/关差分落在底部条带 — diff=6861px bbox=[459,672,660,725] |   PASS 同状态噪声 0 — 0px |   PASS 页面 0 error — none | PASS ability-bar-plunge-browser 31 checks"
+    },
+    {
+      "f": "anchored-billboard-browser.cjs",
+      "code": 0,
+      "ms": 61727,
+      "tail": "PASS actual shared tuft shader GPU float readback, orbit invariant center and legacy default [ |   { grid: 'mixed', tufts: 3712, drifts: [ 0.1061886781977155, 0 ] }, |   { grid: 'quad', tufts: 4682, drifts: [ 0.10783236623871888, 0 ] } | ]"
+    },
+    {
+      "f": "atlas-tree-phases-browser.cjs",
+      "code": 0,
+      "ms": 2329,
+      "tail": "  \"halfInk\": 15991, |   \"color\": 30313 |  } | }"
+    },
+    {
+      "f": "battle-c01-shore-flowers-browser.cjs",
+      "code": 0,
+      "ms": 51375,
+      "tail": "PASS 9466 运行验收（花层 / 解耦 / 尸体·箭贴船 / 甲板血池） 18 项 | {\"flowers\":{\"clusters\":20,\"points\":110,\"sizes\":{\"min\":4,\"max\":7},\"colorMix\":{\"cream\":0.6454545454545455,\"pink\":0.35454545454545455}},\"pixels\":{\"noise\":{\"w\":1440,\"h\":1000,\"diffPx\":0,\"onFlower\":0,\"ratio\":0},\"onOff\":{\"w\":1440,\"h\":1000,\"diffPx\":494,\"onFlower\":494,\"ratio\":1},\"restored\":{\"w\":1440,\"h\":1000,\"diffPx\":0,\"onFlower\":0,\"ratio\":0},\"uvPoints\":110},\""
+    },
+    {
+      "f": "battle-chalk-scorch-browser.cjs",
+      "code": 0,
+      "ms": 52086,
+      "tail": "    \"x\": 559.9999999999998, |     \"y\": 394.8675106829308 |   } | }"
+    },
+    {
+      "f": "boat-corpse-browser.cjs",
+      "code": 1,
+      "ms": 30019,
+      "tail": "page.evaluate: Error: gore off failed |     at eval (eval at evaluate (:290:30), <anonymous>:18:116) |     at async <anonymous>:316:30 |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/boat-corpse-browser.cjs:7:33"
+    },
+    {
+      "f": "boat-deck-pool-browser.cjs",
+      "code": 0,
+      "ms": 17716,
+      "tail": "PASS boat deck pool {\"gore\":1,\"poolOpacity\":0.94,\"poolScaleX\":1,\"hull\":\"#762d33\",\"crew\":8,\"dead\":6}"
+    },
+    {
+      "f": "dual-pulse-browser.cjs",
+      "code": 0,
+      "ms": 14775,
+      "tail": "PASS dual pulse peak/trough on the real World {\"peak\":{\"value\":1,\"file\":\"/Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/artifacts/coverage/dual-pulse-quad-peak.png\"},\"trough\":{\"value\":0.829,\"file\":\"/Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/artifacts/coverage/dual-pulse-quad-trough.png\"}} diff 45140 geoRatio 1.206 clipRatio 1.206"
+    },
+    {
+      "f": "field-plots-main-browser.cjs",
+      "code": 1,
+      "ms": 46585,
+      "tail": "PASS  画面条带方向 == 该地块主轴投影（沿轴或横轴，±20°）  轴 23° → 投影 104.4° / 实测 95°（差 9.4°） · 轴 113° → 投影 11.2° / 实测 95°（差 6.2°） | PASS  CPU 孪生：明暗有跨度（条带不是常数色）  861 点 · tone 0.650–1.223（跨度 0.574）· row 跨度 3.12 条 |  | 10/11 PASS"
+    },
+    {
+      "f": "flat-terraces-browser.cjs",
+      "code": 0,
+      "ms": 45169,
+      "tail": "ON {\"flatRoofs\":true,\"flatRegions\":11,\"flatCells\":16,\"flatRimSegments\":39,\"flatRimLength\":22.91,\"flatDeckArea\":4.7869,\"flatChimneys\":6,\"terraces\":[{\"h\":5,\"cells\":1,\"base\":2.5,\"minId\":9,\"rimSegments\":3,\"rimLength\":1.4751573979472425,\"deckArea\":0.10029417779210287,\"chimneys\":0,\"gables\":0,\"minY\":2.5,\"maxY\":2.562},{\"h\":6,\"cells\":1,\"base\":3,\"minId\":25,\"rimSegments\":4,\"rimLength\":2.6934951068311217,\"dec"
+    },
+    {
+      "f": "float-bands-browser.cjs",
+      "code": 0,
+      "ms": 17456,
+      "tail": "PASS  截图落盘  artifacts/coverage/float-bands-step0-r202.png 等 3 张 | PASS  0 console error  无 |  | 11/11 PASS"
+    },
+    {
+      "f": "fog-wisps-browser.cjs",
+      "code": 0,
+      "ms": 78939,
+      "tail": "PASS fog disc + wisp sheets: soft cards, wind advection, speed 0/1/2, no solid overlap, subtle low-contrast GPU A/B | {\"grid\":\"mixed\",\"count\":12,\"frozen\":0,\"one\":0.9099613759696493,\"ratio\":\"2.00\",\"align\":\"1.000\",\"layers\":10251,\"fog\":26273,\"max\":26,\"noise\":0} | {\"grid\":\"quad\",\"count\":12,\"frozen\":0,\"one\":0.9099613706925452,\"ratio\":\"2.00\",\"align\":\"1.000\",\"layers\":9966,\"fog\":25512,\"max\":25,\"noise\":0}"
+    },
+    {
+      "f": "garden-big-plot-browser.cjs",
+      "code": 1,
+      "ms": 129716,
+      "tail": "FAIL page.waitForFunction: Timeout 120000ms exceeded."
+    },
+    {
+      "f": "garden-browser.cjs",
+      "code": 0,
+      "ms": 56334,
+      "tail": "PASS shared courtyard topology, hole avoidance, deterministic rebuild, restore/rebuild and unchanged World [{\"kind\":\"mixed\",\"runs\":[{\"hole\":true,\"yards\":26,\"paths\":13,\"version\":397,\"connected\":13},{\"hole\":false,\"yards\":27,\"paths\":12,\"version\":447,\"connected\":12}]},{\"kind\":\"quad\",\"runs\":[{\"hole\":true,\"yards\":22,\"paths\":14,\"version\":392,\"connected\":14},{\"hole\":false,\"yards\":23,\"paths\":12,\"version\":4"
+    },
+    {
+      "f": "garden-paths-door-first-browser.cjs",
+      "code": 1,
+      "ms": 99379,
+      "tail": "FAIL page.waitForFunction: Timeout 90000ms exceeded."
+    },
+    {
+      "f": "ground-stain-browser.cjs",
+      "code": 0,
+      "ms": 46146,
+      "tail": "  \"dg\": 11.783712779532424, |   \"db\": 8.285690364972776 |  } | }"
+    },
+    {
+      "f": "palette-editor-browser.cjs",
+      "code": 0,
+      "ms": 57452,
+      "tail": "    restorePixels: 0, |     version: 781 |   } | ]"
+    },
+    {
+      "f": "palette-graph-editor-browser.cjs",
+      "code": 0,
+      "ms": 38832,
+      "tail": "PASS palette graph editor {\"defaults\":{\"nodes\":7,\"quads\":1,\"tris\":1,\"gradients\":1,\"facets\":144,\"div\":8,\"triDiv\":4,\"quadSpace\":\"oklab\",\"triSpace\":\"oklab\",\"gradSpace\":\"okhsl\",\"stats\":{\"nodes\":7,\"facets\":144,\"palette\":156,\"gpm\":null},\"distinctFacetColors\":144},\"strip\":{\"cssW\":168,\"w\":168,\"h\":18,\"blocks\":12,\"blockWidths\":[11,12],\"gaps\":2},\"discreteness\":{\"sameFacetEqual\":true,\"neighbourDiffers\":true,\""
+    },
+    {
+      "f": "playful-menu-main-browser.cjs",
+      "code": 0,
+      "ms": 35542,
+      "tail": "  ok   同状态差分 ≤0.5% 且全落在面板内（场景冻结；残余 = 旋转文字光栅抖动） :: 62px bbox 348,5-499,58 |   ok   0 真实 console error（swiftshader VALIDATE_STATUS 空日志为环境已知） ::  |  | ALL PASS"
+    },
+    {
+      "f": "prop-anim-clip-browser.cjs",
+      "code": 0,
+      "ms": 53123,
+      "tail": " \"bornPixels\": 189694, |  \"errors\": [], |  \"ok\": true | }"
+    },
+    {
+      "f": "quay-yards-plots-browser.cjs",
+      "code": 1,
+      "ms": 50578,
+      "tail": "  expected: 0, |   operator: 'strictEqual', |   diff: 'simple' | }"
+    },
+    {
+      "f": "route-editor-browser.cjs",
+      "code": 0,
+      "ms": 3874,
+      "tail": "PASS 读数栏输出采样点数与累积点数 | PASS 截图落盘 artifacts/coverage/route-editor-grid.png (157295 B) | PASS 控制台无错误 | route-editor-browser: ALL PASS"
+    },
+    {
+      "f": "snow-windaround-browser.cjs",
+      "code": 1,
+      "ms": 46325,
+      "tail": "  expected: true, |   operator: '==', |   diff: 'simple' | }"
+    },
+    {
+      "f": "surface-shadow-landing-browser.cjs",
+      "code": 0,
+      "ms": 55539,
+      "tail": "PASS surface shadow landing | mixed: 门槛0 覆盖 14.28%/别处 3px → 门槛.6 覆盖 5.46%/崖缘 99.8%/檐下 0.0%/别处 1px；洞内 143px；瓦檐抬高 8.83%；GPU A/B 12312px 噪声 0 | quad: 门槛0 覆盖 12.65%/别处 1px → 门槛.6 覆盖 5.46%/崖缘 99.8%/檐下 0.0%/别处 1px；洞内 65px；瓦檐抬高 7.45%；GPU A/B 8338px 噪声 0"
+    },
+    {
+      "f": "trajectory-fan-browser.cjs",
+      "code": 0,
+      "ms": 3492,
+      "tail": "trajectory-fan-browser PASS {\"reports\":[{\"drag\":0,\"model\":\"linear\",\"arcs\":23,\"tickCount\":331,\"maxRange\":8.004,\"maxApex\":2.9547,\"analytic45\":5.9094,\"groundY\":-2.473684210526316,\"reach\":null,\"speed\":7.61,\"gravity\":9.8,\"grid\":{\"nodes\":176,\"solved\":154,\"unreachable\":22,\"model\":\"linear\"}},{\"drag\":0.83,\"model\":\"linear\",\"arcs\":23,\"tickCount\":253,\"maxRange\":5.1223,\"maxApex\":2.0922,\"analytic45\":5.9094,\"gro"
+    },
+    {
+      "f": "trajectory-fan-drag-model-browser.cjs",
+      "code": 0,
+      "ms": 3490,
+      "tail": "trajectory-fan-drag-model-browser PASS {\"checks\":10,\"lin\":{\"maxRange\":5.1223,\"solved\":100,\"teal\":12134},\"quad\":{\"maxRange\":2.1699,\"solved\":34,\"unreach\":142,\"teal\":10053}}"
+    },
+    {
+      "f": "voxel-ghost-ground-plants-browser.cjs",
+      "code": 0,
+      "ms": 18149,
+      "tail": "  \"urlOff\": false, |   \"errors\": [] | } | PASS: 基座广场小树"
+    },
+    {
+      "f": "voxel-ghost-orbit-browser.cjs",
+      "code": 0,
+      "ms": 53021,
+      "tail": " }, |  \"problems\": [] | } | PASS · voxel-ghost-orbit-browser 全项通过"
+    },
+    {
+      "f": "voxel-ghost-roof-props-browser.cjs",
+      "code": 0,
+      "ms": 45537,
+      "tail": "  }, |   \"errors\": [] | } | PASS: 屋顶小件 + 室内进深渐变"
+    },
+    {
+      "f": "wind-snow-browser.cjs",
+      "code": 0,
+      "ms": 105151,
+      "tail": "    fieldVersion: 5933 |   } | ] | FINAL URL http://localhost:8769/index.html?scene=fusion"
+    },
+    {
+      "f": "winter-battle-combo-browser.cjs",
+      "code": 0,
+      "ms": 60753,
+      "tail": "PASS 943230620242796544 冬季宣传全景组合验收 17 项 | {\"combo\":{\"t\":81.1,\"wave\":4,\"boats\":2,\"boatsNearShore\":1,\"vikAshore\":10,\"vikOnBoat\":12,\"defAlive\":23,\"flagsVisible\":3,\"corpses\":21,\"blood\":600,\"kills\":21,\"smokeSrc\":4,\"smokeCards\":239,\"housesLost\":2,\"fire\":true,\"met\":true,\"redirectedAt\":{\"t\":47.5,\"cell\":671,\"doorDist\":5.74}},\"frost\":{\"emissiveMaterials\":5,\"frosted\":5,\"sample\":{\"before\":\"#0\",\"now\":\"#a7adb5\""
+    }
+  ]
+}

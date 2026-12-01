@@ -80,7 +80,7 @@ export function install(view) {
   const prevKey = mat.customProgramCacheKey;
   mat.customProgramCacheKey = () => (prevKey ? prevKey.call(mat) : '') + '+c11-shrubband';
   mat.needsUpdate = true;
-  let version = -1, stats = {}, shrubPrev = null;
+  let version = -1, stats = {};
   const bake = () => {
     const m = bakeShrubDropMap(view.town, view.index, { res: 256 });
     const tex = new THREE.DataTexture(m.data, m.res, m.res); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
@@ -90,8 +90,10 @@ export function install(view) {
   const api = {
     u, map: null,
     set(on) {
-      if (on && shrubPrev === null) { shrubPrev = view.shrubOn.value; view.shrubOn.value = 1; }
-      if (!on && shrubPrev !== null) { view.shrubOn.value = shrubPrev; shrubPrev = null; }
+      // r324：不再改写 view.shrubOn —— 本模块是 shrubApply 的**修饰器**（带宽随崖高缩放），
+      // 不该代替别人点亮整条灌木着色。旧写法把 shrubOn 强行置 1（并留 shrubPrev 快照），
+      // 任何在它之前关掉 `shrubtex` 的人（环境面板 / 验收夹具）会在 ~0.3s 后被无声改回去，
+      // 同一条片子两次加载因此落在「灌木带在 / 不在」两个状态（color-volume 跨重载 5585px 残差）。
       u.uC11SB.value = on ? 1 : 0; if (on && version !== view.town.version) bake();
     },
     update() { if (u.uC11SB.value && version !== view.town.version) bake(); },

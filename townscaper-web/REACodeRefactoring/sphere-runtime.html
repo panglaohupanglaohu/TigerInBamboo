@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>球面运行时接线 · REACode重构版</title><link rel="icon" href="data:,"><style>body{margin:0;background:#eef4f2;color:#20343c;font:14px/1.6 system-ui}header{padding:10px 22px}iframe{width:100%;height:76vh;border:0}a{color:#26758a}label{margin-right:14px}input[type=range]{width:90px}#status{color:#2f7f8a;display:block;margin-top:4px}</style><header><b>球面 World 接入主渲染管线</b> · <a href="pipeline.html" target="_top">管线</a> · <a href="artifacts/coverage/1768627849529893109-review-r285.md">证据</a><p>1768627849529893109：把已建好的平面 WorldMesh 几何整体贴到球面（<code>src/sphere/sphere-wrap.js</code>），仍然走 view.js 那一份材质与全部 onBeforeCompile 注入（层理/斑块/灌木/AO 顶点色）——不是另写 shader 的实验室球。位置按 mapPoint 贴球、法线按平面基→球面基换基；邻接格共享角点 ⇒ 接缝按构造闭合。<br>r286 补第三条：附属层（植被/装饰/灯塔）按 mapPoint 重摆、逐帧改矩阵的层（飞鸟/船/蝴蝶/烟/粒子）贴球时隐藏并记名；r285 补两条：① 海面换成半径 R 的球壳、裙带/岸浪/岸线/海线按同一 patch 弯（片内整颗球都是水，岸线沿球面走）；② vUp 的「朝不朝上」判据从世界 +Y 换成<b>径向</b>（雪/灌木/斑块遮罩在球面侧壁不再判错）。</p><label>半径 <input id="R" type="range" min="6" max="26" step="1" value="8"><b id="Rv">12</b></label><label>映射 <select id="mode"><option value="sphere">球面等距（严格在球上）</option><option value="bend">抛物面（apostles 同口径）</option></select></label><label><input id="sea" type="checkbox" checked> 海面/岸带贴球</label><label><input id="up" type="checkbox" checked> vUp 走径向</label><label><input id="props" type="checkbox" checked> 附属层贴球</label><label><input id="on" type="checkbox" checked> 贴球</label><span id="status">加载…</span></header><iframe id="scene" title="球面 World 实景"></iframe><script type="module">
+const $=s=>document.querySelector(s);let api=null;
+function frame(){ if(!api) return; const R=+$('#R').value; api.view.target.set(0,-R*0.06,0); api.view.yaw=0.85; api.view.pitch=0.46; api.view.distance=R*2.9; api.view.updateCamera(); }
+function apply(){ if(!api) return;
+  const R=+$('#R').value, mode=$('#mode').value, on=$('#on').checked, sea=$('#sea').checked, up=$('#up').checked;
+  const pr=$('#props').checked;
+  const st=on?api.view.setSphereWrap({on:true,R,mode,sea,radialUp:up,props:pr}):api.view.setSphereWrap({on:false});
+  frame();
+  const s=st?.sea;
+  $('#status').textContent= on
+    ? `R=${R} · ${st.vertices} 顶点 / ${Math.round(st.triangles)} 三角 · 径向残差 ${st.maxRadialError.toExponential(1)} · 法线误差 ${st.maxNormalError.toExponential(1)} · 共享顶点 ${st.sharedVertices} / 接缝不符 ${st.seamMismatch}`
+      + ` · 海面壳 ${s?`${s.shellVertices} 顶点 / ${Math.round(s.shellTriangles)} 三角 · 裙带 ${s.skirtVertices}v 岸浪 ${s.wavesVertices}v 线 ${s.lineVertices}v · 岸带径向残差 ${s.shoreMaxRadialError.toExponential(1)}`:'未贴球（对照档）'}`
+      + ` · vUp 径向>0.8 ${st.upRadialAbove} vs 世界>0.8 ${st.upWorldAbove}（翻类 ${st.upFlipAbove}+${st.upFlipBelow}）`
+      + ` · 附属层 ${st.props?`实例 ${st.props.instances} / 锚点 ${st.props.anchored} · 径向残差 ${st.props.maxRadialError.toExponential(1)} · 隐藏 ${st.props.hidden.join('、')}`:'未贴球（对照档）'}`
+    : `贴球已关 · World ${api.world.version} 几何回到原样`;
+  window.sphereRuntime={api,apply,stats:st,sea:s};
+}
+function load(){ api=null; window.sphereRuntime=null; $('#scene').src='index.html?scene=terrain&grid=mixed'; }
+$('#scene').onload=()=>{ const ready=()=>{ const r=$('#scene').contentWindow.rea; if(!r?.view?.worldMesh?.geometry?.attributes?.position){setTimeout(ready,100);return} api=r; apply(); }; ready(); };
+for(const id of ['R','mode','on','sea','up','props']) $('#'+id).oninput=()=>{ $('#Rv').textContent=$('#R').value; apply(); };
+load();
+</script></html>

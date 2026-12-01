@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sampleSlots } from '../src/core/part-random.js';
-import { GAME_SLOTS, drawGamePortrait, squadPortraitIdentity } from '../src/ui/game-portrait-c01.js';
+import { GAME_SLOTS, GAME_DRAWERS, drawGamePortrait, squadPortraitIdentity } from '../src/ui/game-portrait-c01.js';
 
 // recording Canvas2D stand-in（同 slot-portrait-ui.mjs）
 const rec = () => { const log = []; return new Proxy({ log }, { get: (t, k) => k in t ? t[k] : (k === 'createRadialGradient' || k === 'createLinearGradient') ? () => ({ addColorStop() {} }) : (...a) => { log.push([k, ...a]); }, set: (t, k, v) => { t[k] = v; return true; } }); };
@@ -57,4 +57,17 @@ const rec = () => { const log = []; return new Proxy({ log }, { get: (t, k) => k
   assert.match(src, /import \{ drawGamePortrait, squadPortraitIdentity \} from '..\/ui\/game-portrait-c01\.js'/);
   assert.match(src, /identity: squadPortraitIdentity\(sq\)/, '卡片按小队身份钉槽');
 }
-console.log('PASS game-portrait-c01：pin 钉槽 / 小队身份映射 / 卡片接线');
+/* ⑤ r280 补第 6 档 gear：片内 f0026 裸发 + 额前金箍 + 正中尖饰，与前五档并列；钉槽可用、绘制有输出 */
+{
+  const gear = GAME_SLOTS.find((s) => s.key === 'gear');
+  assert.deepEqual(gear.variants, ['none', 'helmet', 'nasal', 'mail', 'hood', 'circlet'], 'gear 六档');
+  assert.deepEqual(Object.keys(GAME_DRAWERS.gear), gear.variants, '每档都有绘制分支');
+  const spec = sampleSlots(101, GAME_SLOTS, { pin: { gear: 'circlet' } });
+  assert.equal(spec.parts.gear, 'circlet');
+  const ctx = rec();
+  const out = drawGamePortrait(ctx, 101, { x: 0, y: 0, w: 88, h: 88 }, { pin: { gear: 'circlet' } });
+  assert.equal(out.spec.parts.gear, 'circlet');
+  assert.ok(ctx.log.some(([k]) => k === 'fill'), '金箍真的有 fill 调用');
+  assert.throws(() => sampleSlots(101, GAME_SLOTS, { pin: { gear: 'crown' } }), /Pinned variant gear:crown/, '表外仍旧拒绝');
+}
+console.log('PASS game-portrait-c01：pin 钉槽 / 小队身份映射 / 卡片接线 / 金冠圈六档');

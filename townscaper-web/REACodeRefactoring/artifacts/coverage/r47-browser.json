@@ -3,14 +3,14 @@
     "terrain": {
       "off": {
         "on": 0,
-        "programs": 49,
-        "calls": 44
+        "programs": 123,
+        "calls": 54
       },
       "on": {
         "on": 1,
         "uniforms": 1,
-        "programs": 49,
-        "linked": 49,
+        "programs": 127,
+        "linked": 127,
         "glErrors": []
       },
       "shrubs": {
@@ -18,7 +18,31 @@
         "flowers": 2318,
         "shrubs": 564,
         "trees": 108,
-        "ms": 4.5
+        "clumps": 1043,
+        "byKind": {
+          "grass": {
+            "cells": 188,
+            "clumps": 19,
+            "tufts": 82,
+            "perCell": 0.1011,
+            "tuftsPerCell": 0.4362
+          },
+          "slope": {
+            "cells": 206,
+            "clumps": 726,
+            "tufts": 3248,
+            "perCell": 3.5243,
+            "tuftsPerCell": 15.767
+          },
+          "dry": {
+            "cells": 244,
+            "clumps": 298,
+            "tufts": 1352,
+            "perCell": 1.2213,
+            "tuftsPerCell": 5.541
+          }
+        },
+        "ms": 3.5
       }
     },
     "multitile": {
@@ -78,10 +102,12 @@
     "navmesh": {
       "live": {
         "polys": 202,
+        "verts": 251,
         "agents": 300,
         "left": 0,
         "goals": 1,
-        "info": "导航面 202 面 · 3 × 100 人 · 出面 0"
+        "blend": true,
+        "info": "导航面 202 面 · 3 × 100 人 · 出面 0 · 共边带 开 · 蓝队平均距离 8.97 · 漏斗 4 点 14.84→13.37→13.10（逐边中点→漏斗→捷径）"
       },
       "math": {
         "polys": 202,

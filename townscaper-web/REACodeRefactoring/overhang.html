@@ -3,14 +3,138 @@ import {rockTopology,measureOverhang} from './src/core/rock-topology.js';const $
 /* 只读探针（r152）：把「岩檐朝下面是否真在画面里、柱间空洞是否真透气」量成数。不改 World、不改几何。 */
 async function probe(){const {world,view}=api,L=view.levelHeight,THREE=await import('three');const m=rockTopology(world),o=measureOverhang(world);const lip=world.cells[overhangReview.lip],pillar=world.cells[overhangReview.pillar];const cam=view.camera;cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
  const g=view.worldMesh.geometry,pos=g.attributes.position,nor=g.attributes.normal,idx=g.index?g.index.array:null,tris=(idx?idx.length:pos.count)/3;const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),loop=new THREE.Vector3();
- const soffits=[];for(let t=0;t<tris;t++){const i0=idx?idx[t*3]:t*3,i1=idx?idx[t*3+1]:t*3+1,i2=idx?idx[t*3+2]:t*3+2;if((nor.getY(i0)+nor.getY(i1)+nor.getY(i2))/3>-.5)continue;A.fromBufferAttribute(pos,i0);B.fromBufferAttribute(pos,i1);C.fromBufferAttribute(pos,i2);const area=new THREE.Triangle(A,B,C).getArea();if(area<1e-7)continue;const c=loop.copy(A).add(B).add(C).multiplyScalar(1/3);if(Math.hypot(c.x-lip.cx,c.z-lip.cz)>1.15)continue;soffits.push({c:c.clone(),area});}
+ const soffits=[],slopes=[];const cellA=L*L;for(let t=0;t<tris;t++){const i0=idx?idx[t*3]:t*3,i1=idx?idx[t*3+1]:t*3+1,i2=idx?idx[t*3+2]:t*3+2;const nyA=(nor.getY(i0)+nor.getY(i1)+nor.getY(i2))/3;if(nyA>-.5)continue;A.fromBufferAttribute(pos,i0);B.fromBufferAttribute(pos,i1);C.fromBufferAttribute(pos,i2);const area=new THREE.Triangle(A,B,C).getArea();if(area<1e-7)continue;const c=loop.copy(A).add(B).add(C).multiplyScalar(1/3);if(Math.hypot(c.x-lip.cx,c.z-lip.cz)>1.15)continue;/* r336：檐底＝**近平**的朝下面。片里那片暗檐是 ny=-1、格级的平面；柱顶肩部的 32° 斜片（ny -0.53、面积 0.0048 格²）是平滑形变的肩角，不是檐底，单独记数不进判据（r328 同型：判据别绑世界常数）。 */if(nyA>-.85||area<.02*cellA){slopes.push({y:+c.y.toFixed(3),ny:+nyA.toFixed(2),area:+area.toFixed(4),dLip:+Math.hypot(c.x-lip.cx,c.z-lip.cz).toFixed(3)});continue;}soffits.push({c:c.clone(),area});}
  const rc=new THREE.Raycaster(),mesh=view.mesh;const vis=soffits.map(s=>{const ndc=s.c.clone().project(cam),inFrame=Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1&&ndc.z<1;const dir=s.c.clone().sub(cam.position),dist=dir.length();dir.normalize();rc.set(cam.position,dir);const hit=rc.intersectObject(mesh,false)[0];return{inFrame,unoccluded:!hit||hit.distance>dist-.04,y:+s.c.y.toFixed(3),x:+s.c.x.toFixed(2),z:+s.c.z.toFixed(2),ndc:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)]}});
  const out=new THREE.Vector3(lip.cx-pillar.cx,0,lip.cz-pillar.cz).normalize(),band=[];for(let lv=2;lv<=4;lv++){const y=(lv-1)*L+L/2,from=new THREE.Vector3(lip.cx+out.x*3.2,y,lip.cz+out.z*3.2),to=new THREE.Vector3(pillar.cx,y,pillar.cz),d=to.clone().sub(from),dist=d.length();d.normalize();rc.set(from,d);const hit=rc.intersectObject(mesh,false)[0];band.push({level:lv,y:+y.toFixed(2),lipSolid:world.isSolid(lip,lv),hit:hit?+hit.distance.toFixed(3):null,clear:hit?+(dist-hit.distance).toFixed(3):null,reachesPillar:!!hit&&hit.distance<dist+.01});}
  const section=[];for(let lv=1;lv<=5;lv++)section.push((world.isSolid(lip,lv)?'R':'.')+(world.isSolid(pillar,lv)?'R':'.'));
  const ground=[];for(let i=0;i<lip.n;i++){const nb=world.neighbor(lip,i);if(nb)ground.push(world.ground(nb));}
  return{topo:{rockVoxels:m.rockVoxels,undersides:m.undersides,cavityColumns:m.cavityColumns,unsupported:m.unsupported},overhang:{overhangAboveWater:o.overhangAboveWater,soffits:o.soffits,coveredAir:o.coveredAir,reachableCoveredAir:o.reachableCoveredAir,sealedAir:o.sealedAir,caveDepth:o.caveDepth},
   camera:{x:+cam.position.x.toFixed(3),y:+cam.position.y.toFixed(3),z:+cam.position.z.toFixed(3),pitch:view.pitch,distance:view.distance,fov:cam.fov},eaveY:+((5-1)*L).toFixed(3),levelHeight:L,lip:{cx:lip.cx,cz:lip.cz,groundLevel:world.ground(lip),neighborGround:ground},
-  soffits:{count:soffits.length,area:+soffits.reduce((s,x)=>s+x.area,0).toFixed(4),yMin:+Math.min(...vis.map(v=>v.y)).toFixed(3),yMax:+Math.max(...vis.map(v=>v.y)).toFixed(3),inFrame:vis.filter(v=>v.inFrame).length,unoccluded:vis.filter(v=>v.inFrame&&v.unoccluded).length,samples:vis},
+  soffits:{count:soffits.length,skippedSlope:slopes.length,slopeList:slopes,area:+soffits.reduce((s,x)=>s+x.area,0).toFixed(4),yMin:+Math.min(...vis.map(v=>v.y)).toFixed(3),yMax:+Math.max(...vis.map(v=>v.y)).toFixed(3),inFrame:vis.filter(v=>v.inFrame).length,unoccluded:vis.filter(v=>v.inFrame&&v.unoccluded).length,samples:vis},
   cavity:{band,section,triangles:tris,vertices:pos.count}}}
 window.__overhangProbe=probe;
+/* 只读诊断（r339）：level3 射线越过柱心 0.048m 才命中 —— 分三种可能量清楚：
+   ① 近壁几何真缺（同高度整条射线一个命中都没有）；
+   ② 近壁存在但是背面（正面剔除的 raycaster 跳过，DoubleSide 能看到）；
+   ③ 近壁被削角换到了别的高度（竖向扫描看哪一层开始有近壁命中）。
+   不改 World / 不改几何，只在内存里临时改 material.side 再改回来。 */
+async function slotProbe(){
+  const {world,view}=api,L=view.levelHeight,THREE=await import('three');
+  const lip=world.cells[overhangReview.lip],pillar=world.cells[overhangReview.pillar];
+  const mesh=view.mesh,rc=new THREE.Raycaster();
+  const out=new THREE.Vector3(lip.cx-pillar.cx,0,lip.cz-pillar.cz).normalize();
+  const from0=new THREE.Vector3(lip.cx+out.x*3.2,0,lip.cz+out.z*3.2);
+  const dist=Math.hypot(pillar.cx-from0.x,pillar.cz-from0.z);
+  const dir=new THREE.Vector3(pillar.cx-from0.x,0,pillar.cz-from0.z).normalize();
+  const casts=(y)=>{const from=from0.clone().setY(y);rc.set(from,dir);const hits=rc.intersectObject(mesh,false);
+    return hits.map(h=>({d:+h.distance.toFixed(3),ny:h.face?+h.face.normal.y.toFixed(2):null,back:!!(h.face&&h.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir)>0)}));};
+  const oldSide=mesh.material.side;
+  const rows=[];
+  for(let lv=2;lv<=5;lv++){
+    const m=[];const y0=(lv-1)*L;
+    for(let k=0;k<=12;k++){const y=+(y0+0.02+(L-0.04)*k/12).toFixed(3);const f=casts(y);m.push({y,first:f.length?f[0].d:null,near:f.filter(h=>h.d<=dist+.01).length,total:f.length});}
+    mesh.material.side=THREE.DoubleSide;mesh.material.needsUpdate=true;
+    const ymid=+(y0+L/2).toFixed(3);const ds=casts(ymid);
+    mesh.material.side=oldSide;mesh.material.needsUpdate=true;
+    rows.push({level:lv,ymid,dist:+dist.toFixed(3),midFront:casts(ymid),midDouble:ds,scan:m});
+  }
+  return {dist:+dist.toFixed(3),L,materialSide:{before:oldSide,after:mesh.material.side},rows};
+}
+window.__overhangSlot=slotProbe;
+/* 只读诊断（r341）：band 射线在 level3 到底命中哪几个三角。把 faceIndex / 三顶点 / 每顶点到柱心半径 /
+   每顶点最近的格心 / 三角的 y 跨度 / 面积全 dump 出来，用来判「同一个壁被两条通路各画一次」还是「中心扇被拉成竖片」。
+   不改 World、不改几何；material.side 只在内存里临时改 DoubleSide 再改回。 */
+async function hitDump(){
+  const {world,view}=api,L=view.levelHeight,THREE=await import('three');
+  const lip=world.cells[overhangReview.lip],pillar=world.cells[overhangReview.pillar];
+  const mesh=view.mesh,g=view.worldMesh.geometry,pos=g.attributes.position,idx=g.index?g.index.array:null;
+  const out=new THREE.Vector3(lip.cx-pillar.cx,0,lip.cz-pillar.cz).normalize();
+  const y=2*L+L/2;
+  const from=new THREE.Vector3(lip.cx+out.x*3.2,y,lip.cz+out.z*3.2);
+  const dir=new THREE.Vector3(pillar.cx-from.x,0,pillar.cz-from.z);const dist=dir.length();dir.normalize();
+  const rc=new THREE.Raycaster(),old=mesh.material.side;
+  rc.set(from,dir);const front=rc.intersectObject(mesh,false).slice(0,6);
+  mesh.material.side=THREE.DoubleSide;mesh.material.needsUpdate=true;
+  rc.set(from,dir);const hits=rc.intersectObject(mesh,false);
+  mesh.material.side=old;mesh.material.needsUpdate=true;
+  const V=(i)=>[+pos.getX(i).toFixed(4),+pos.getY(i).toFixed(4),+pos.getZ(i).toFixed(4)];
+  const nbrOf=(p)=>{let b=null,bd=1e9;for(const c of world.cells){const d=Math.hypot(p[0]-c.cx,p[2]-c.cz);if(d<bd){bd=d;b=c}}return [(b===pillar?'pillar':b===lip?'lip':'cell'),+bd.toFixed(3),b?String(b.id).slice(-4):null]};
+  const rows=hits.slice(0,10).map((h,k)=>{
+    const fi=h.faceIndex,i0=idx?idx[fi*3]:fi*3,i1=idx?idx[fi*3+1]:fi*3+1,i2=idx?idx[fi*3+2]:fi*3+2;
+    const P=[V(i0),V(i1),V(i2)];
+    const cen=[0,1,2].map(k=>+(P.reduce((s,p)=>s+p[k],0)/3).toFixed(4));
+    const rad=p=>+Math.hypot(p[0]-pillar.cx,p[2]-pillar.cz).toFixed(3);
+    const a=[...P[0]].map((_,k)=>P[1][k]-P[0][k]),b2=[...P[0]].map((_,k)=>P[2][k]-P[0][k]);
+    const cr=[a[1]*b2[2]-a[2]*b2[1],a[2]*b2[0]-a[0]*b2[2],a[0]*b2[1]-a[1]*b2[0]];
+    // 径向符号：法线朝外(>0) 还是朝内(<0)，相对柱心
+    const hx=h.point.x-pillar.cx,hz=h.point.z-pillar.cz,hl=Math.hypot(hx,hz)||1;
+    return {k,d:+h.distance.toFixed(3),gap:+(dist-h.distance).toFixed(3),fi,
+      n:[+h.face.normal.x.toFixed(2),+h.face.normal.y.toFixed(2),+h.face.normal.z.toFixed(2)],
+      backDot:+h.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir).toFixed(2),
+      radialDot:+(h.face.normal.x*hx/hl+h.face.normal.z*hz/hl).toFixed(2),
+      hitR:+hl.toFixed(3),area:+(0.5*Math.hypot(...cr)).toFixed(4),
+      vr:P.map(p=>rad(p)),ys:P.map(p=>p[1]),near:P.map(p=>nbrOf(p)[0]+nbrOf(p)[1])};
+  });
+  const rowsF=front.map(h=>{const fi=h.faceIndex,i0=idx?idx[fi*3]:fi*3,i1=idx?idx[fi*3+1]:fi*3+1,i2=idx?idx[fi*3+2]:fi*3+2;
+    const P=[V(i0),V(i1),V(i2)];const hx=h.point.x-pillar.cx,hz=h.point.z-pillar.cz,hl=Math.hypot(hx,hz)||1;
+    return {d:+h.distance.toFixed(3),gap:+(dist-h.distance).toFixed(3),radialDot:+(h.face.normal.x*hx/hl+h.face.normal.z*hz/hl).toFixed(2),hitR:+hl.toFixed(3),
+      n:[+h.face.normal.x.toFixed(2),+h.face.normal.y.toFixed(2),+h.face.normal.z.toFixed(2)],vr:P.map(p=>+Math.hypot(p[0]-pillar.cx,p[2]-pillar.cz).toFixed(3)),ys:P.map(p=>p[1])}});
+  return {frontRows:rowsF,y:+y.toFixed(3),from:[+from.x.toFixed(3),+y.toFixed(3),+from.z.toFixed(3)],
+    pillar:{cx:+pillar.cx.toFixed(3),cz:+pillar.cz.toFixed(3),n:pillar.n,pts:pillar.pts.length},
+    lip:{cx:+lip.cx.toFixed(3),cz:+lip.cz.toFixed(3)},
+    dist:+dist.toFixed(3),total:hits.length,rows};
+}
+window.__overhangHitDump=hitDump;
+/* r341 续：柱的四条边，边中点 edgeAt(a,b,s,0.5) 到底落在 a→b 之间的角平分线上，还是被换到了对面的边。 */
+function midCheck(){
+  const {world,view}=api,L=view.levelHeight,shape=view.worldMesh.shape;
+  const c=world.cells[overhangReview.pillar];
+  const ang=(p,q)=>{const a1=Math.atan2(p[1]-c.cz,p[0]-c.cx),a2=Math.atan2(q[1]-c.cz,q[0]-c.cx);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return +(d*180/Math.PI).toFixed(1)};
+  const rows=[];
+  for(let i=0;i<c.n;i++){
+    const a=c.pts[i],b=c.pts[(i+1)%c.n];
+    const A=shape.at(a,3),B=shape.at(b,3);            // 角点（第 3 层切面）
+    const M=shape.edgeAt(a.id,b.id,3,0.5);            // 边中点（第 3 层）
+    const M2=shape.edgeAt(b.id,a.id,3,0.5);           // 反向调用
+    rows.push({edge:i,aId:a.id%1000,bId:b.id%1000,
+      rA:+Math.hypot(A[0]-c.cx,A[1]-c.cz).toFixed(3),rB:+Math.hypot(B[0]-c.cx,B[1]-c.cz).toFixed(3),
+      rM:+Math.hypot(M[0]-c.cx,M[1]-c.cz).toFixed(3),rM2:+Math.hypot(M2[0]-c.cx,M2[1]-c.cz).toFixed(3),
+      angAM:ang(A,M),angBM:ang(B,M),angAM2:ang(A,M2),
+      sameDirInput:+Math.hypot(M[0]-M2[0],M[1]-M2[1]).toFixed(4)});
+  }
+  return {cx:+c.cx.toFixed(3),cz:+c.cz.toFixed(3),n:c.n,rows};
+}
+window.__overhangMidCheck=midCheck;
+/* r341 续 2：一条边沿参数 t 的整条走线 + 与「环上四角手算 B 样条中点」对比。 */
+function rowCheck(){
+  const {world,view}=api,shape=view.worldMesh.shape;
+  const c=world.cells[overhangReview.pillar];
+  const out=[];const ring=c.pts.map(p=>shape.at(p,3));
+  for(let i=0;i<c.n;i++){
+    const a=c.pts[i],b=c.pts[(i+1)%c.n];
+    const A=shape.at(a,3),B=shape.at(b,3);
+    const ts=[0,0.25,0.5,0.75,1].map(t=>({t,p:shape.edgeAt(a.id,b.id,3,t).map(v=>+v.toFixed(3))}));
+    // 手算：环上前一角 + 23A + 23B + 环上后一角
+    const prev=ring[(i+c.n-1)%c.n],next=ring[(i+2)%c.n];
+    const exp=[0,1].map(k=>+((prev[k]+23*A[k]+23*B[k]+next[k])/48).toFixed(3));
+    out.push({i,ringNeighbors:2,A:A.map(v=>+v.toFixed(3)),B:B.map(v=>+v.toFixed(3)),exp,ts});
+  }
+  return {ring:ring.map(r=>r.map(v=>+v.toFixed(3))),rows:out};
+}
+window.__overhangRow=rowCheck;
+/* r341 续 3：grid.cells 的 id 是否等于下标（off 按 id 索引、按迭代顺序填，两者不一致就会把边号错位到别的格）。 */
+function diag(){
+  const {world,view}=api,grid=world.grid,shape=view.worldMesh.shape;
+  const bad=[];for(let i=0;i<grid.cells.length;i++)if(grid.cells[i].id!==i)bad.push([i,grid.cells[i].id]);
+  const c=world.cells[overhangReview.pillar];
+  // 直接把同一对顶点反过来问一次，看是否对称
+  const a=c.pts[0],b=c.pts[1],b2=c.pts[2];
+  const f=(x,y,t)=>shape.edgeAt(x.id,y.id,3,t).map(v=>+v.toFixed(3));
+  return {cells:grid.cells.length,idMismatch:bad.slice(0,8),idMismatchCount:bad.length,
+    mode:shape.mode,topSpline:shape.topSpline,
+    e01:[f(a,b,0.5),f(a,b,0.25)],e03:[f(a,c.pts[3],0.5),f(a,c.pts[3],0.25)],
+    e21:[f(b2,a,0.5)],e12:[f(b,b2,0.5)],
+    hasEM:typeof shape.guard==='object'?Object.keys(shape.guard):null};
+}
+window.__overhangDiag=diag;
 </script></html>

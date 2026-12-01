@@ -1,0 +1,360 @@
+[
+ {
+  "kind": "",
+  "mask": 8755,
+  "meshInfo": {
+   "worldMesh": {
+    "count": 29271,
+    "above": 28587,
+    "below": 684,
+    "minY": 0,
+    "maxY": 5.003
+   },
+   "mesh": {
+    "count": 29271,
+    "above": 28587,
+    "below": 684,
+    "minY": 0,
+    "maxY": 5.003
+   }
+  },
+  "rows": [
+   {
+    "src": "worldMesh",
+    "yTh": 0,
+    "CELL": 4,
+    "cells": 2758,
+    "explained": 6694,
+    "of": 8755
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0,
+    "CELL": 8,
+    "cells": 1250,
+    "explained": 6851,
+    "of": 8755
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.15,
+    "CELL": 4,
+    "cells": 2614,
+    "explained": 6638,
+    "of": 8755
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.15,
+    "CELL": 8,
+    "cells": 1189,
+    "explained": 6732,
+    "of": 8755
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.5,
+    "CELL": 4,
+    "cells": 2433,
+    "explained": 6562,
+    "of": 8755
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.5,
+    "CELL": 8,
+    "cells": 1130,
+    "explained": 6732,
+    "of": 8755
+   },
+   {
+    "src": "mesh",
+    "yTh": 0,
+    "CELL": 4,
+    "cells": 2758,
+    "explained": 6694,
+    "of": 8755
+   },
+   {
+    "src": "mesh",
+    "yTh": 0,
+    "CELL": 8,
+    "cells": 1250,
+    "explained": 6851,
+    "of": 8755
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.15,
+    "CELL": 4,
+    "cells": 2614,
+    "explained": 6638,
+    "of": 8755
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.15,
+    "CELL": 8,
+    "cells": 1189,
+    "explained": 6732,
+    "of": 8755
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.5,
+    "CELL": 4,
+    "cells": 2433,
+    "explained": 6562,
+    "of": 8755
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.5,
+    "CELL": 8,
+    "cells": 1130,
+    "explained": 6732,
+    "of": 8755
+   }
+  ],
+  "missDist": {
+   "hist": {
+    "0": 896,
+    "1": 5742,
+    "2": 89,
+    "3": 80,
+    "4": 98,
+    "far": 1850
+   },
+   "farSample": [
+    [
+     50,
+     191,
+     18
+    ],
+    [
+     51,
+     191,
+     18
+    ],
+    [
+     52,
+     191,
+     17
+    ],
+    [
+     53,
+     191,
+     17
+    ],
+    [
+     54,
+     191,
+     17
+    ],
+    [
+     55,
+     191,
+     17
+    ],
+    [
+     48,
+     192,
+     18
+    ],
+    [
+     49,
+     192,
+     18
+    ]
+   ]
+  },
+  "bbox": {
+   "x0": 27,
+   "x1": 595,
+   "y0": 191,
+   "y1": 479,
+   "cx": 320.7,
+   "cy": 339.2
+  },
+  "names": []
+ },
+ {
+  "kind": "",
+  "mask": 4329,
+  "meshInfo": {
+   "worldMesh": {
+    "count": 42291,
+    "above": 41331,
+    "below": 960,
+    "minY": 0,
+    "maxY": 5.003
+   },
+   "mesh": {
+    "count": 42291,
+    "above": 41331,
+    "below": 960,
+    "minY": 0,
+    "maxY": 5.003
+   }
+  },
+  "rows": [
+   {
+    "src": "worldMesh",
+    "yTh": 0,
+    "CELL": 4,
+    "cells": 3282,
+    "explained": 2152,
+    "of": 4329
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0,
+    "CELL": 8,
+    "cells": 1340,
+    "explained": 2320,
+    "of": 4329
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.15,
+    "CELL": 4,
+    "cells": 3106,
+    "explained": 2143,
+    "of": 4329
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.15,
+    "CELL": 8,
+    "cells": 1274,
+    "explained": 2320,
+    "of": 4329
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.5,
+    "CELL": 4,
+    "cells": 2875,
+    "explained": 2071,
+    "of": 4329
+   },
+   {
+    "src": "worldMesh",
+    "yTh": 0.5,
+    "CELL": 8,
+    "cells": 1205,
+    "explained": 2312,
+    "of": 4329
+   },
+   {
+    "src": "mesh",
+    "yTh": 0,
+    "CELL": 4,
+    "cells": 3282,
+    "explained": 2152,
+    "of": 4329
+   },
+   {
+    "src": "mesh",
+    "yTh": 0,
+    "CELL": 8,
+    "cells": 1340,
+    "explained": 2320,
+    "of": 4329
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.15,
+    "CELL": 4,
+    "cells": 3106,
+    "explained": 2143,
+    "of": 4329
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.15,
+    "CELL": 8,
+    "cells": 1274,
+    "explained": 2320,
+    "of": 4329
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.5,
+    "CELL": 4,
+    "cells": 2875,
+    "explained": 2071,
+    "of": 4329
+   },
+   {
+    "src": "mesh",
+    "yTh": 0.5,
+    "CELL": 8,
+    "cells": 1205,
+    "explained": 2312,
+    "of": 4329
+   }
+  ],
+  "missDist": {
+   "hist": {
+    "0": 176,
+    "1": 1967,
+    "2": 147,
+    "3": 98,
+    "4": 78,
+    "far": 1863
+   },
+   "farSample": [
+    [
+     31,
+     183,
+     21
+    ],
+    [
+     32,
+     183,
+     20
+    ],
+    [
+     33,
+     183,
+     20
+    ],
+    [
+     34,
+     183,
+     20
+    ],
+    [
+     35,
+     183,
+     20
+    ],
+    [
+     36,
+     183,
+     19
+    ],
+    [
+     37,
+     183,
+     19
+    ],
+    [
+     38,
+     183,
+     19
+    ]
+   ]
+  },
+  "bbox": {
+   "x0": 10,
+   "x1": 559,
+   "y0": 183,
+   "y1": 469,
+   "cx": 228.2,
+   "cy": 308.1
+  },
+  "names": []
+ }
+]

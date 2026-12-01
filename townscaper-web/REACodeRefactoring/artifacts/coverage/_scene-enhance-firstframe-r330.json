@@ -1,0 +1,162 @@
+{
+ "checks": [
+  {
+   "name": "①无漏采窗口（首条状态距 rea 可读 <150ms）",
+   "ok": true,
+   "detail": "rea 6802ms / 首条 6802ms"
+  },
+  {
+   "name": "②全程只有 1 个状态取值（无中途换色）",
+   "ok": true,
+   "detail": [
+    "6802ms:#b7a16a/w0.12"
+   ]
+  },
+  {
+   "name": "②末值 = 组合档 #b7a16a / .12/.035/.16/.6",
+   "ok": true,
+   "detail": {
+    "t": 6802,
+    "color": "#b7a16a",
+    "w": 0.12,
+    "r": 0.035,
+    "s": 0.16,
+    "c": 0.6
+   }
+  },
+  {
+   "name": "②组合确实落地（enabled()===true）",
+   "ok": true,
+   "detail": "12747ms"
+  },
+  {
+   "name": "④trace 覆盖到落地之后 ≥300ms",
+   "ok": true,
+   "detail": "enh 12747ms / window 20000ms"
+  },
+  {
+   "name": "③关档全程恒定且 = 默认档 #e2723f / .5/.22/1/.5",
+   "ok": true,
+   "detail": [
+    "3937ms:#e2723f/w0.5"
+   ]
+  },
+  {
+   "name": "③关档 enabled() 恒为 false",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "④无 pageerror / console error",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "⑤启用后 = 组合档",
+   "ok": true,
+   "detail": {
+    "color": "#b7a16a",
+    "w": 0.12,
+    "r": 0.035,
+    "s": 0.16,
+    "c": 0.6,
+    "enh": true
+   }
+  },
+  {
+   "name": "⑤关闭后逐项还原到默认档（含 .5 宽 / #e2723f）",
+   "ok": true,
+   "detail": {
+    "before": {
+     "color": "#e2723f",
+     "w": 0.5,
+     "r": 0.22,
+     "s": 1,
+     "c": 0.5,
+     "enh": false
+    },
+    "after": {
+     "color": "#e2723f",
+     "w": 0.5,
+     "r": 0.22,
+     "s": 1,
+     "c": 0.5,
+     "enh": false
+    }
+   }
+  }
+ ],
+ "problems": [],
+ "report": {
+  "on": {
+   "label": "enhance-on",
+   "changes": [
+    {
+     "t": 6802,
+     "color": "#b7a16a",
+     "w": 0.12,
+     "r": 0.035,
+     "s": 0.16,
+     "c": 0.6
+    }
+   ],
+   "reaAt": 6802,
+   "enhAt": 12747,
+   "t0": 33.30000019073486,
+   "done": true,
+   "paint": {
+    "first-paint": 7948,
+    "first-contentful-paint": 7948
+   },
+   "frames": 76
+  },
+  "off": {
+   "label": "enhance-off",
+   "changes": [
+    {
+     "t": 3937,
+     "color": "#e2723f",
+     "w": 0.5,
+     "r": 0.22,
+     "s": 1,
+     "c": 0.5
+    }
+   ],
+   "reaAt": 3937,
+   "enhAt": null,
+   "t0": 26.09999990463257,
+   "done": true,
+   "paint": {
+    "first-paint": 244,
+    "first-contentful-paint": 244
+   },
+   "frames": 102
+  },
+  "toggle": {
+   "before": {
+    "color": "#e2723f",
+    "w": 0.5,
+    "r": 0.22,
+    "s": 1,
+    "c": 0.5,
+    "enh": false
+   },
+   "during": {
+    "color": "#b7a16a",
+    "w": 0.12,
+    "r": 0.035,
+    "s": 0.16,
+    "c": 0.6,
+    "enh": true
+   },
+   "after": {
+    "color": "#e2723f",
+    "w": 0.5,
+    "r": 0.22,
+    "s": 1,
+    "c": 0.5,
+    "enh": false
+   }
+  }
+ }
+}

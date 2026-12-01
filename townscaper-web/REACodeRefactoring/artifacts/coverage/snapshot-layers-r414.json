@@ -1,0 +1,41 @@
+{
+  "review": {
+    "size": 64,
+    "occupied": 2077,
+    "vertices": 24279,
+    "layers": {
+      "body": 33236,
+      "dark": 328,
+      "rim": 804,
+      "halo": 880,
+      "size": 64,
+      "displaySize": 256
+    },
+    "falseColor": {
+      "blue": 368,
+      "magenta": 1096,
+      "red": 587,
+      "orange": 2045,
+      "min": 0,
+      "max": 5.002999782562256
+    }
+  },
+  "ab": {
+    "off": {
+      "dark": 256,
+      "bright": 30720,
+      "on": 30976
+    },
+    "on": {
+      "dark": 6656,
+      "bright": 28416,
+      "on": 39936
+    },
+    "real": {
+      "dark": 1288,
+      "bright": 0,
+      "on": 35248
+    }
+  },
+  "errors": []
+}

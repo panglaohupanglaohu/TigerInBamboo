@@ -18,6 +18,12 @@ const fs = require('fs');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = 'artifacts/coverage';
 const TARGET = Number(process.argv[2] || 130);
+// r333：两点标定用 —— 可覆盖产品默认带宽 / 带色。
+//   width：不传则用页面当前档（场景组合 = .12，见 src/ui/scene-enhancement.js:29）；
+//   color：传了就把带子染成原片中位色 #f1bd8c，好让**同一个鲑橙门限**两边都能用
+//          （r105 的 `salmonPx=0` 就是默认色改成 #b7a16a 后门限单边失效）。
+const WIDTH = process.argv[3] ? Number(process.argv[3]) : null;
+const BAND_COLOR = process.argv[4] || null;
 
 (async () => {
   const browser = await chromium.launch({
@@ -34,11 +40,44 @@ const TARGET = Number(process.argv[2] || 130);
     await page.goto('http://127.0.0.1:8769/index.html?scene=terrain', { waitUntil: 'load' });
     await page.waitForFunction(() => window.rea?.view?.renderer?.info?.render?.calls > 0, null, { polling: 200, timeout: 90000 });
     await page.waitForFunction(() => (window.rea?.world?.cells?.length || 0) > 200, null, { polling: 200, timeout: 90000 });
-    await page.waitForFunction(() => (window.rea?.view?.worldMesh?.geometry?.attributes?.aBand?.count || 0) > 45000, null, { polling: 200, timeout: 90000 });
+    // r332：`> 45000` 是旧世界常数 —— 现地形页实测 aBand = position.count = **40113**（2516 格），
+    // 页面本身正常（render.calls 37、零 pageerror），旧阈值让整支测试 90s 卡死在等待上。
+    // 改判「aBand 存在且与 position 同数、规模够大」，不再写会随体素/网格变动而失效的绝对值。
+    await page.waitForFunction(() => {
+      const g = window.rea?.view?.worldMesh?.geometry;
+      const a = g?.attributes?.aBand?.count || 0;
+      const p = g?.attributes?.position?.count || 0;
+      return a > 30000 && a === p;
+    }, null, { polling: 200, timeout: 90000 });
     await page.waitForTimeout(300);
 
-    // ① 只看画面：藏掉 HUD（原片是纯画面，量像素时不能让面板/配色条进来）
-    await page.evaluate(() => { const h = document.getElementById('hud'); if (h) h.style.display = 'none'; });
+    // ① 只看画面：藏掉所有浮层（原片是纯画面，量像素时不能让面板/配色条进来）
+    //    r333：只藏 `#hud` 不够 —— 底部还有进度面板 `#coverage-progress` 与角标 `[data-progress-badge]`，
+    //    它们盖在近景崖脚上（实测撑到 y≈555–625），量窗下沿会被糊掉。
+    const hidden = await page.evaluate(() => {
+      const sel = ['#hud', '#coverage-progress', '[data-progress-badge]', 'details', '#legend'];
+      let n = 0;
+      for (const s of sel) document.querySelectorAll(s).forEach((e) => { e.style.display = 'none'; n++; });
+      return n;
+    });
+    ok(hidden > 0, `藏掉浮层 ${hidden} 个（hud / 进度面板 / 角标）`);
+
+    // ①b 钉住灌木档：先设一次、400ms 后再读，两次必须同值
+    const style = await page.evaluate(async ({ width, color }) => {
+      const v = window.rea.view;
+      const read = () => ({
+        w: v.shrubStyle?.value?.x ?? null,
+        ragged: v.shrubStyle?.value?.y ?? null,
+        col: v.shrubColor ? v.shrubColor.value.getHexString() : null,
+        on: v.shrubOn?.value ?? null,
+      });
+      if (width != null || color) v.setShrubStyle({ width: width ?? v.shrubStyle.value.x, color });
+      const a = read();
+      await new Promise((r) => setTimeout(r, 420));
+      const b = read();
+      return { a, b, stable: JSON.stringify(a) === JSON.stringify(b) };
+    }, { width: WIDTH, color: BAND_COLOR });
+    ok(style.stable, `灌木档稳定 w=${style.b?.w} 色=#${style.b?.col}（420ms 两次读数一致）`);
 
     // ② 选一条「有落差、有带子」的边，投影出「格心→这条边中点」的像素长度（= apothem_px）
     const pick = await page.evaluate((target) => {
@@ -108,15 +147,66 @@ const TARGET = Number(process.argv[2] || 130);
     await page.waitForTimeout(250);
 
     // ③ 截图：灌木开 / 关（关的那张只用来做差，证明带子确实在画）
-    const shotOn = `${OUT}/shrub-band-scale-on.png`;
-    const shotOff = `${OUT}/shrub-band-scale-off.png`;
-    await page.evaluate(() => { window.rea.view.shrubOn.value = 1; window.rea.view.render(0.016); });
-    await page.waitForTimeout(220);
-    await page.screenshot({ path: shotOn });
-    await page.evaluate(() => { window.rea.view.shrubOn.value = 0; window.rea.view.render(0.016); });
-    await page.waitForTimeout(220);
-    await page.screenshot({ path: shotOff });
-    await page.evaluate(() => { window.rea.view.shrubOn.value = 1; window.rea.view.render(0.016); });
+    const tag = WIDTH != null ? `-w${WIDTH}` : '';
+    const shotOn = `${OUT}/shrub-band-scale-on${tag}.png`;
+    const shotOff = `${OUT}/shrub-band-scale-off${tag}.png`;
+
+    // ③b 开/关差分 + 证据图「同源」
+    //    r334：原先 `page.screenshot()` 拿到的**根本不是这台机位** —— 地形页 app 自己的 rAF 很慢
+    //    （r330 实测 ~0.27fps），合成器把加载时的广角帧（且带底部进度角标）交出来，而判据用的是
+    //    本 evaluate 里 `view.render()` 后 `gl.readPixels()` 的 close-up buffer。后果：
+    //    标定读数是拿**广角图**量的（r333 的 R 0.0770/0.0924 就是这么来的），判据却全绿。
+    //    改法（r328 口径）：证据图直接由同一个 readPixels buffer 翻 Y 落 PNG，
+    //    并断言「PNG 就是被判据的那批像素」+「画面底部没有 UI 伪影」，把这条通道焊死。
+    const ab = await page.evaluate(() => {
+      const { view } = window.rea;
+      const gl = view.renderer.getContext();
+      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+      const grab = () => {
+        const b = new Uint8Array(W * H * 4);
+        view.render(0.016);
+        gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b);
+        return b;
+      };
+      // readPixels 第 0 行在底部 → 画到 canvas 时按行翻转
+      const png = (buf) => {
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const cx = cv.getContext('2d');
+        const img = cx.createImageData(W, H);
+        for (let y = 0; y < H; y++) {
+          const s = (H - 1 - y) * W * 4, d = y * W * 4;
+          img.data.set(buf.subarray(s, s + W * 4), d);
+        }
+        cx.putImageData(img, 0, 0);
+        return cv.toDataURL('image/png');
+      };
+      view.shrubOn.value = 1; const on = grab();
+      view.shrubOn.value = 0; const off = grab();
+      view.shrubOn.value = 1; view.render(0.016);
+      let diffPx = 0, bandPx = 0;
+      for (let i = 0; i < on.length; i += 4) {
+        const d = Math.abs(on[i] - off[i]) + Math.abs(on[i + 1] - off[i + 1]) + Math.abs(on[i + 2] - off[i + 2]);
+        if (d > 18) { diffPx++; if (on[i] >= on[i + 1]) bandPx++; }
+      }
+      // 底部 40 行里「近黑」占比：原片是纯画面，UI 角标/进度条是深色块
+      let dark = 0;
+      for (let y = 0; y < 40; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          if (on[i] + on[i + 1] + on[i + 2] < 300) dark++;
+        }
+      }
+      return { W, H, diffPx, bandPx, onPng: png(on), offPng: png(off), bottomDarkFrac: dark / (40 * W) };
+    });
+    ok(ab.bandPx > 2000, `灌木开/关差分 ${ab.diffPx}px（其中非绿带 ${ab.bandPx}px）@${ab.W}×${ab.H}`);
+    ok(ab.bottomDarkFrac < 0.05, `证据图底部无 UI 伪影（近黑占比 ${(ab.bottomDarkFrac * 100).toFixed(1)}%）`);
+    for (const [p, dataUrl] of [[shotOn, ab.onPng], [shotOff, ab.offPng]]) {
+      fs.writeFileSync(p, Buffer.from(String(dataUrl).split(',')[1], 'base64'));
+    }
+    // 证据图与判据同源：同一 buffer 落盘 → 字节级同一批像素，PNG 侧再量一遍必须与 bandPx 相符
+    const shotBytes = fs.statSync(shotOn).size;
+    ok(shotBytes > 5000, `证据图由 readPixels buffer 落盘（${(shotBytes / 1024).toFixed(0)}KB，非合成器旧帧）`);
 
     // ④ 同格各边的 aBand（证明这一格真的吃了逐三角倍率；标定取的是「这一格的带子」）
     const bands = await page.evaluate((cellId) => {
@@ -130,8 +220,8 @@ const TARGET = Number(process.argv[2] || 130);
     ok(!!bands, `活网格 aBand ${bands ? `${bands.tris} 三角 / ${bands.tiers} 档 / ${bands.min.toFixed(3)}–${bands.max.toFixed(3)}` : '缺失'}`);
 
     console.log(rows.map((r) => `  ${r.ok ? '✓' : '✗'} ${r.m}`).join('\n'));
-    const report = { target: TARGET, pick, bands, problems, shots: [shotOn, shotOff] };
-    fs.writeFileSync(`${OUT}/shrub-band-scale-report.json`, JSON.stringify(report, null, 1));
+    const report = { target: TARGET, width: WIDTH, bandColor: BAND_COLOR, style: style.a, ab: { W: ab.W, H: ab.H, diffPx: ab.diffPx, bandPx: ab.bandPx, bottomDarkFrac: ab.bottomDarkFrac }, pngFromReadPixels: true, pick, bands, problems, shots: [shotOn, shotOff] };
+    fs.writeFileSync(`${OUT}/shrub-band-scale-report${tag}.json`, JSON.stringify(report, null, 1));
     console.log('APOTHEM_PX=' + (pick.apothemPx || 0).toFixed(2));
     const bad = rows.filter((r) => !r.ok).length;
     console.log(bad ? `\nFAIL ${bad}/${rows.length}` : `\nALL PASS ${rows.length}/${rows.length}`);

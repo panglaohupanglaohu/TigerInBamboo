@@ -1,0 +1,39 @@
+{
+  "report": {
+    "R": 8,
+    "wrapped": {
+      "sea": {
+        "shellVertices": 8385,
+        "shellTriangles": 16128,
+        "skirtVertices": 1536,
+        "wavesVertices": 1536,
+        "lineVertices": 1536,
+        "shoreMaxRadialError": 3.304482838473177e-7,
+        "skirtOnSphere": 0
+      },
+      "waterVerts": 8385,
+      "seaMaxRadial": 6.265579504116658e-7,
+      "seaMinY": -16,
+      "seaMaxY": 0,
+      "upRadialAbove": 6162,
+      "upWorldAbove": 3512,
+      "upFlipAbove": 3139,
+      "upFlipBelow": 489
+    },
+    "seaOff": {
+      "pixels": 49259,
+      "seaStats": null
+    },
+    "upFlat": {
+      "pixels": 388
+    },
+    "upMask": {
+      "pixels": 4207,
+      "shrub": 1,
+      "surf": 1
+    },
+    "noise": 0,
+    "version": 662
+  },
+  "errors": []
+}

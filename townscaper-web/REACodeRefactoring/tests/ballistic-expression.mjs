@@ -12,6 +12,26 @@ assert.equal(compileBallisticExpr('minDist + time * impactSpeed')({ minDist: 1, 
 assert.equal(compileBallisticExpr('Math.abs(angleDeg - 45)')({ angleDeg: 30 }), 15);
 for (const bad of ['min-dist < 2', 'window.alert(1)', 'minDist; x=1', 'globalThis', '(()=>1)()']) assert.throws(() => compileBallisticExpr(bad), bad);
 
+// ①b impactY：片内 f0450/f0550 的 Cost 就是 `minDist + time ± impactY`，正负号现场翻改。
+//     以前白名单没这个标识符 → 片内原式直接报「不认识的标识符」，等于原式不可复现（r305 补）。
+assert.equal(compileBallisticExpr('minDist + time + impactY')({ minDist: 1, time: 2, impactY: .4 }), 3.4);
+assert.equal(compileBallisticExpr('minDist + time - impactY')({ minDist: 1, time: 2, impactY: .4 }), 2.6);
+assert.throws(() => compileBallisticExpr('minDist + time + impactZ'), /不认识的标识符/);
+// 构造期不再因 impactY 抛错，且候选里 impactY 是真实弧高（|impactY - dy| 受最近点容差约束）
+const pyTable = createExpressionBallisticTable({ drag: .8, speedSteps: 17, angleSteps: 19, costExpr: 'minDist + time + impactY' });
+const pyCand = pyTable.candidates(3.17, .33, 40);
+assert.ok(pyCand.length > 0 && pyCand.every((k) => Number.isFinite(k.impactY) && Math.abs(k.impactY - .33) <= 1.5 + 1e-9), 'impactY 必须是最近点的真实弧高（容差 = maxValidRadius 1.5）');
+// 符号必须真的进代价：同一条弧 cost(+impactY) - cost(-impactY) === 2*impactY
+const pyMinus = createExpressionBallisticTable({ drag: .8, speedSteps: 17, angleSteps: 19, costExpr: 'minDist + time - impactY' });
+const byId = new Map(pyMinus.candidates(3.17, .33, 40).map((k) => [k.arcId, k]));
+let shared = 0;
+for (const k of pyCand) {
+  const m = byId.get(k.arcId); if (!m) continue;
+  assert.ok(Math.abs((k.cost - m.cost) - 2 * k.impactY) < 1e-9, `符号未进代价 arc ${k.arcId}`);
+  shared++;
+}
+assert.ok(shared >= 10, '两条式子应有大量共享候选，实得 ' + shared);
+
 // ② 积分器：drag=0 对上解析射程（带落地插值误差 <1%）；drag>0 同速同角更短
 const v = 7, ang = 35, flat = bakeBallisticArc({ speed: v, angleDeg: ang, drag: 0, minY: -1e-9 });
 const exact = v * v * Math.sin(2 * ang * Math.PI / 180) / G;

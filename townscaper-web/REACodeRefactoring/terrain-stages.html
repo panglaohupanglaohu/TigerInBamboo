@@ -63,6 +63,10 @@ const $ = (s) => document.querySelector(s);
 const LEVEL_H = 0.52;
 let island = null, runner = null, playing = false, raf = 0, last = 0, useAO = true;
 let cliffArea = 0, tweakLog = [];
+// r397（口径 255）：墙裙层给一条**关档**，供运行验收做 A/B —— 只看「画布上有 #7a705f 像素」证明不了
+// 那像素来自墙裙层（岩石/屋顶/底色的混色也可能命中容差）。关档时两块（墙裙面 + 檐下暗带）都不画，
+// 规则层照算（faces/bands/notches 不变），painted.skirtFaces 如实降到 0。
+let useSkirt = new URLSearchParams(location.search).get('skirt') !== '0';
 
 function make(seed) {
   island = buildIsland({ count: 150, radius: 10, seed });
@@ -256,19 +260,19 @@ function paintBury() {
     if (ground > 0) box(c.cx, c.cz, 0, ground, '#b9b1a2', ground >= 4 ? '#e3dccb' : '#d3cabb');
     const rec = skirtByCell.get(c.id);
     if (!rec) continue;
-    for (const b of rec.bands) { quad(c, b.face, b.inset, b.y0, b.y1, '#7a705f'); skirtFaces++; }
+    if (useSkirt) for (const b of rec.bands) { quad(c, b.face, b.inset, b.y0, b.y1, '#7a705f'); skirtFaces++; }
   }
   // 第二遍：还露出地面的建筑（地面以下的部分已经被吞了）+ 檐口在墙头上压出的暗带
-  let roofs = 0;
+  let roofs = 0, drawnNotches = 0;
   for (const c of cells) {
     if (!world.topIsBuilt(c)) continue;
     const ground = world.ground(c);
     box(c.cx, c.cz, ground, world.top(c), '#e8c46a', '#f0d06a');
     const rec = skirtByCell.get(c.id);
-    if (rec) for (const n of rec.notches) quad(c, n.face, n.setback, n.y0, n.y1, 'rgba(0,0,0,.24)');
+    if (rec && useSkirt) for (const n of rec.notches) { quad(c, n.face, n.setback, n.y0, n.y1, 'rgba(0,0,0,.24)'); drawnNotches++; }
     roofs++;
   }
-  const out = { roofs, skirtFaces, eaveNotches: sk.notches.length };
+  const out = { roofs, skirtFaces, eaveNotches: drawnNotches };
   buryWorld.painted = out;   // 画了几个面 vs 规则算出的面数，浏览器验收要对这两个数
   return out;
 }
@@ -373,6 +377,7 @@ window.terrainStages = {
       depth: SKIRT_DEPTH, inset: SKIRT_INSET, setback: SKIRT_INSET + EAVE_SETBACK,
       wallColors: [...new Set(sk.bands.map((b) => b.wall))],
       painted: buryWorld.painted ? { ...buryWorld.painted } : null,
+      useSkirt,
       // 联动判据：每个墙裙面必须能配到同 cell/同 face 的缺口
       linked: sk.bands.every((b) => sk.notches.some((n) => n.cell === b.cell && n.face === b.face)),
     };
@@ -386,6 +391,8 @@ window.terrainStages = {
     heights: { min: Math.min(...island.heights), max: Math.max(...island.heights) },
   }),
   setAO: (v) => { useAO = !!v; $('#ao').checked = useAO; render(); return useAO; },
+  // r397：墙裙关档（A/B 用）。关档只影响**画**，规则层 faces/bands/notches 不动。
+  setSkirt: (v) => { useSkirt = !!v; if (buryWorld) { paintBury(); render(); } return useSkirt; },
   terrace: () => terraceArea(island.points, island.tris, island.heights),
   tweak: () => { playing = false; cancelAnimationFrame(raf); return applyTweak(); },
 };

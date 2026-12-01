@@ -52,6 +52,9 @@ export function sedimentPhase(p,opts={}){const{period,amplitude,frequency}=valid
 export const SEDIMENT_GLSL=`
 uniform float uStrataMode;
 uniform vec3 uStrata;
+// 1699038611125985317：片内与成品交替的调试视图。0=关；1=单通道（崖壁红·按层理相位明暗，其余黑）；
+// 2=族群假彩色（崖壁红／地面黄／其余暗）。只换 albedo，光照由调用方用 textureonly 决定。
+uniform float uStrataDebug;
 uniform float uSedAmp;     // 裁判同款：sWarp 位移幅度 = uStrata.y*2（view.js 同步）
 uniform float uSedFreq;    // 裁判同款：抖动噪声频率（每世界单位几个周期，默认 .52）
 
@@ -88,6 +91,18 @@ vec3 sWarp(vec3 wp) {
 // sWarp 的 y 分量读数（本地 amplitude 口径 = uSedAmp/2）
 float sedimentOffset(vec2 p,float amplitude){return (sWobble(p * uSedFreq + 3.1) - 0.5) * amplitude * 2.0;}
 ${SEDIMENT_BANDS_GLSL}
+// 调试视图取色（片内 f0205–0209 红/黑、f0211–0269 红/黄）。wall = aField.z∈(-1.5,-.5)，
+// ground = z∈(.5,1.5)；其余（屋/草/洞顶）压暗，与「层理只套崖壁」同一条掩码，不新开判据。
+vec3 strataChannelColor(vec3 wp,vec3 field){
+  float wall=(field.z<-.5&&field.z>-1.5)?1.0:0.0;
+  if(uStrataDebug<1.5){
+    float ph=(wp.y+sedimentOffset(wp.xz,uStrata.y))/uStrata.x;
+    vec3 red=vec3(.86,.20,.16)*mix(.30,1.0,step(.5,fract(ph)));
+    return mix(vec3(.05,.05,.05),red,wall);
+  }
+  vec3 other=(field.z>.5&&field.z<1.5)?vec3(.93,.82,.30):vec3(.10,.12,.12);
+  return mix(other,vec3(.86,.22,.18),wall);
+}
 vec3 sedimentColor(vec3 color,vec3 p){
   if(uStrataMode>2.5) return sedimentBandsColor(color,p);
   float phase=(p.y+(uStrataMode>1.5?sedimentOffset(p.xz,uStrata.y):0.0))/uStrata.x;

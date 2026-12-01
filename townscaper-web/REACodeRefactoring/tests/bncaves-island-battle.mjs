@@ -25,10 +25,15 @@ for (const kind of ['quad', 'mixed']) {
   const index = buildCellIndex(grid);
   const nav = new BattleNavigation(world, index, { levelHeight: L }); nav.refresh();
   const through = world.bnCaves.filter((t) => t.through);
-  assert.ok(through.length >= 1, `${kind} 至少一条穿山隧道`);
+  // r399：穿山拱是**地形供给**问题，不是 carve 漏挖 —— `island.js` 换成 generateTerrain（softSlopes + setback 2）
+  // 之后 small island（mixed r9）成了单调阶梯：f=1 起点 0 处、f=2 起点 1 处，4 步内没有第二个洞口。
+  // 供给是只读量（`world.bnCaveSupply`），所以门禁分两句：洞必须挖出来；**只要地形给了穿山候选，就必须成拱**。
+  const supply = world.bnCaveSupply || { starts: 0, through: 0 };
+  assert.ok(world.bnCaves.length >= 1, `${kind} 至少挖出一个洞（洞口供给 ${supply.starts} 处）`);
+  if (supply.through >= 1) assert.ok(through.length >= 1, `${kind} 地形供给 ${supply.through} 处穿山候选，carve 必须成一条穿山隧道（实得 0）`);
   const nodeId = (cell, floor) => nav.graph.at(world.cells[cell], floor);
   let deckChecks = 0, throughRoutes = 0;
-  for (const tn of through) {
+  for (const tn of world.bnCaves) {
     const tset = new Set(tn.cells), f = tn.floor;
     // 裁判比例账：洞底实、上挖 2 层净空、顶岩 ≥1 层、板顶高出洞底 ≥3 层（=裁判 2/1/3 层）
     for (const id of tn.cells) {
@@ -42,15 +47,16 @@ for (const kind of ['quad', 'mixed']) {
       assert.ok(a >= 0 && b >= 0, '洞内相邻格各有洞底节点');
       assert.ok(nav.graph.adj[a].some((e) => e.to === b) && nav.graph.adj[b].some((e) => e.to === a), `洞格 ${tn.cells[k]}↔${tn.cells[k + 1]} 在 ${f} 层互通`);
     }
-    // 两端洞口各接一块洞外低地（floor f），穿山路名副其实
-    const mouths = [tn.cells[0], tn.cells[tn.cells.length - 1]].map((e) =>
-      world.cells[e].edgeNeighbors.filter((o) => o >= 0 && !tset.has(o) && world.top(world.cells[o]) === f).map((o) => world.cells[o]));
-    assert.ok(mouths[0].length && mouths[1].length, '两端洞口各接洞外低地');
-    // 同格双层：洞底节点与板顶节点共存；跨层不可近战
+    // 同格双层：洞底节点与板顶节点共存；跨层不可近战（穿山拱与死巷都要有）
     const c0 = world.cells[tn.cells[0]], deck = world.top(c0);
     assert.ok(nodeId(c0.id, f) >= 0 && nodeId(c0.id, deck) >= 0 && deck > f, `格 ${c0.id} 洞底 ${f} 层 + 板顶 ${deck} 层双节点`);
     const inCave = { x: c0.cx, y: f * L, z: c0.cz }, onDeck = { x: c0.cx, y: deck * L, z: c0.cz };
     assert.equal(nav.canMelee(inCave, onDeck), false, '同格跨 3 层不可近战'); deckChecks++;
+    if (!tn.through) continue;   // 只有穿山拱才有「两端洞口」与「穿隧路线」
+    // 两端洞口各接一块洞外低地（floor f），穿山路名副其实
+    const mouths = [tn.cells[0], tn.cells[tn.cells.length - 1]].map((e) =>
+      world.cells[e].edgeNeighbors.filter((o) => o >= 0 && !tset.has(o) && world.top(world.cells[o]) === f).map((o) => world.cells[o]));
+    assert.ok(mouths[0].length && mouths[1].length, '两端洞口各接洞外低地');
     // nav.plan 以洞底层走进并穿过隧道内部格（不是绕到板顶）
     const u = { x: mouths[0][0].cx, z: mouths[0][0].cz, y: f * L, navFloor: f }, goal = world.cells[tn.cells[tn.cells.length - 1]];
     const route = [[mouths[0][0].id, f]]; let arrived = false;
@@ -66,7 +72,7 @@ for (const kind of ['quad', 'mixed']) {
   }
   // 真实 Battle 多层下令：守军小队 goal=隧道远端格、goalFloor=洞底，队员真实进洞（floor f 层）
   const view = makeView(world, index), b = new Battle(view); b.start(world); b.nextWave = 1e9;   // 先别开波次，单独验穿洞
-  const tn = through[0], tset = new Set(tn.cells), f = tn.floor;
+  const tn = through[0] || world.bnCaves[0], tset = new Set(tn.cells), f = tn.floor;
   const end = world.cells[tn.cells[tn.cells.length - 1]];
   const sq = b.squads.find((s) => s.members.some((u) => !u.dead));
   assert.ok(sq, '有守军小队');
@@ -94,6 +100,6 @@ for (const kind of ['quad', 'mixed']) {
   }
   assert.ok(sawBoat, '洞穴岛维京长船出场');
   assert.ok(landed >= 1, `长船靠岸卸人（登陆维京 ${landed}）`);
-  stats[kind] = { tunnels: world.bnCaves.length, through: through.length, deckChecks, throughRoutes, landed };
+  stats[kind] = { tunnels: world.bnCaves.length, through: through.length, supply, navFix: world.bnNavFix, deckChecks, throughRoutes, landed };
 }
 console.log('PASS 洞穴岛穿山隧道·多层战斗·船只（真实岛验收）', JSON.stringify(stats));

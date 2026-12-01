@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    null,
+    null
+  ],
+  "total": 12,
+  "bad": 1,
+  "results": [
+    {
+      "f": "shrub-ring-browser.cjs",
+      "code": 0,
+      "ms": 45511,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "shrub-tooth-browser.cjs",
+      "code": 0,
+      "ms": 46608,
+      "tail": "  \"D_note\": \"perimeter/area not monotone at this camera: {\\\"8\\\":{\\\"area\\\":22997,\\\"perim\\\":5654,\\\"ratio\\\":0.2459},\\\"20\\\":{\\\"area\\\":22924,\\\"perim\\\":5639,\\\"ratio\\\":0.246},\\\"46\\\":{\\\"area\\\":22955,\\\"perim\\\":5626,\\\"ratio\\\":0.2451}}\" |  } | }"
+    },
+    {
+      "f": "shrub-wall-band-browser.cjs",
+      "code": 0,
+      "ms": 45656,
+      "tail": "  } |  ] | }"
+    },
+    {
+      "f": "shrub-wide-band-browser.cjs",
+      "code": 1,
+      "ms": 46237,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "shrubtex-hold-browser.cjs",
+      "code": 0,
+      "ms": 45865,
+      "tail": "PASS shrubtex 粘住：关掉 1.5s 后仍 0 · 带子不越权 0 px · 主开关着色 5324 px · 双关回基准 0"
+    },
+    {
+      "f": "sky-beam-browser.cjs",
+      "code": 0,
+      "ms": 46072,
+      "tail": "  PASS 无控制台异常 — 0 条 |  | ALL PASS"
+    },
+    {
+      "f": "slope-grass-density-browser.cjs",
+      "code": 0,
+      "ms": 49705,
+      "tail": "  PASS 截图落盘 — /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/artifacts/coverage/slope-grass-density-r307.png 794967B |   PASS 零控制台 error — 0 条  | ALL PASS · 8 checks · slope 2.4812 丛/格 vs grass 0.049（50.64×）"
+    },
+    {
+      "f": "smoke-c01-native-browser.cjs",
+      "code": 0,
+      "ms": 29713,
+      "tail": "  PASS ② 关掉后无残留外挂 — shape=false |   PASS ⑤ 开/关像素不同 — dark ratio on=0.0399 off=0.041 | ALL PASS {\"px\":{\"on\":{\"dark\":8201,\"tot\":205715,\"ratio\":0.0399},\"off\":{\"dark\":8443,\"tot\":205715,\"ratio\":0.041}}}"
+    },
+    {
+      "f": "smoke-crown-browser.cjs",
+      "code": 0,
+      "ms": 18255,
+      "tail": "crown off {\"crownOn\":false,\"cards\":21,\"crownCards\":0,\"otherCards\":21,\"crownCount\":0,\"sizeCrown\":0,\"sizeOther\":0.4796,\"ratio\":0,\"yCrown\":0,\"yOther\":1.577,\"crownAbove\":0,\"ages\":[0.4591,0.1168,0.2652,0.4335,0.306,0.2969,0.4321,0.0304,0.3377,0.146,0.1605,0.2147,0.0641,0.6219,0.7861,0.7928,0.7187,0.8635,"
+    },
+    {
+      "f": "smoke-crown-life-browser.cjs",
+      "code": 0,
+      "ms": 18551,
+      "tail": "on  {\"crownOn\":true,\"stats\":{\"cards\":22,\"crown\":5,\"lifeCrown\":7.785,\"lifeShaft\":5.144,\"lifeRatio\":1.513,\"vyCrown\":0.9476,\"vyShaft\":0.8031,\"vyRatio\":1.18,\"lifeMulAvg\":1.45,\"vyMulAvg\":1.18,\"style\":{\"scale\":1.24,\"lifeMul\":1.45,\"riseMul\":1.18}},\"cards\":22,\"crownCount\":5} | off {\"crownOn\":false,\"stats\":{"
+    },
+    {
+      "f": "smoke-double-scale-browser.cjs",
+      "code": 0,
+      "ms": 18816,
+      "tail": "PASS D 两档在物理量上可分（big 间隔更长→片更少） — big=27 片 / fine=65 片 | PASS E 无运行时错误 — clean | ALL PASS"
+    },
+    {
+      "f": "smoke-haze-calib-browser.cjs",
+      "code": 0,
+      "ms": 17634,
+      "tail": "  \"ratio\": 1.17 |  } | }"
+    }
+  ]
+}

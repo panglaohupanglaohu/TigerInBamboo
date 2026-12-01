@@ -1,0 +1,63 @@
+{
+  "before": {
+    "undecided": 52,
+    "empty": 0,
+    "expanded": null
+  },
+  "solved": {
+    "ok": true,
+    "decisions": 46,
+    "frames": 48,
+    "undecided": 0,
+    "empty": 0,
+    "chain": 2
+  },
+  "hover": {
+    "cell": 35,
+    "x": 232,
+    "y": 98,
+    "w": 93,
+    "h": 360,
+    "col": 3,
+    "row": 4,
+    "variant": "4v0",
+    "candidates": 1
+  },
+  "pinned": {
+    "expanded": {
+      "cell": 35,
+      "x": 232,
+      "y": 98,
+      "w": 93,
+      "h": 360,
+      "col": 3,
+      "row": 4,
+      "variant": "4v0",
+      "candidates": 1
+    },
+    "chain": 1
+  },
+  "playing": {
+    "frame": 12,
+    "frames": 48,
+    "undecided": 40
+  },
+  "ui": {
+    "order": [
+      "reset",
+      "solve",
+      "caret",
+      "ghost",
+      "play",
+      "conflict"
+    ],
+    "ghostDisabled": true,
+    "ghostTitle": "原片为暗色空按钮（禁用/次级态），行为不可证",
+    "ghostBg": "rgb(74, 67, 87)",
+    "ghostOpacity": "1",
+    "ghostW": 132,
+    "caretW": 11,
+    "caretBg": "rgb(255, 255, 255)"
+  },
+  "errors": []
+}

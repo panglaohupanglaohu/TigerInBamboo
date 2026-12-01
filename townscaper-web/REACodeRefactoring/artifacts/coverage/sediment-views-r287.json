@@ -1,0 +1,86 @@
+{
+  "reports": [
+    {
+      "version": 672,
+      "camera": {
+        "orbitPitch": 0.62,
+        "topPitch": 1.45,
+        "distance": 26.01
+      },
+      "lit": {
+        "red": 320,
+        "black": 8085,
+        "yellow": 39,
+        "other": 68356
+      },
+      "unlit": {
+        "red": 198,
+        "black": 2642,
+        "yellow": 0,
+        "other": 73960
+      },
+      "channel": {
+        "red": 3865,
+        "black": 13344,
+        "yellow": 0,
+        "other": 59591
+      },
+      "family": {
+        "red": 7751,
+        "black": 2540,
+        "yellow": 9331,
+        "other": 57178
+      },
+      "changed": {
+        "lit_vs_unlit": 26611,
+        "lit_vs_channel": 26613,
+        "lit_vs_family": 26613,
+        "orbit_vs_top": 72627
+      },
+      "noise": 0,
+      "restore": 0,
+      "uniforms": {
+        "channel": {
+          "world": 672,
+          "view": "channel",
+          "cam": "orbit",
+          "mode": 2,
+          "debug": 1,
+          "textureOnly": 1,
+          "period": 0.5,
+          "amplitude": 0.12,
+          "pitch": 0.62,
+          "distance": 26.01,
+          "mouse": false
+        },
+        "family": {
+          "world": 672,
+          "view": "family",
+          "cam": "orbit",
+          "mode": 2,
+          "debug": 2,
+          "textureOnly": 1,
+          "period": 0.5,
+          "amplitude": 0.12,
+          "pitch": 0.62,
+          "distance": 26.01,
+          "mouse": false
+        },
+        "top": {
+          "world": 672,
+          "view": "lit",
+          "cam": "top",
+          "mode": 2,
+          "debug": 0,
+          "textureOnly": 0,
+          "period": 0.5,
+          "amplitude": 0.12,
+          "pitch": 1.45,
+          "distance": 26.01,
+          "mouse": false
+        }
+      }
+    }
+  ],
+  "errors": []
+}

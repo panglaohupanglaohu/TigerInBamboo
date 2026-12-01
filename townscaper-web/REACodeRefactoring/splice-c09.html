@@ -6,24 +6,57 @@
 <iframe id="scene"></iframe>
 <script type="module">
 /* URL: ?grid=quad|mixed&seed=7&mode=wire|solid&step=N（冻结黄线在第 N 步，截图用）&pick=K（第 K 个台地候选）&rot=弧度&clean=1
- * 占地写进 world.spliceFootprintsC09 → terrainmesh 挂钩重网格 + 盖房（src/build/splice-polygon-c09.js）；本页只加线框叠加物。 */
+ *      &pad=0（关掉自造平顶，用来看「没有平顶就拼不进去」这条边界）&padR=自造平顶半径（默认 4.6）
+ * 占地写进 world.spliceFootprintsC09 → terrainmesh 挂钩重网格 + 盖房（src/build/splice-polygon-c09.js）；本页只加线框叠加物。
+ *
+ * r350：本页自造一块硬顶台地（fixture）。原因不是模块不行，是这片世界物理上没有平顶 ——
+ *   `prepareFootprintSplices` 的收集半径 R = 占地半对角 0.97 + 3 = 3.97 格，而 ?scene=terrain 自 11-29 09:11
+ *   起是 softSlopes+softRelax 的连续斜面（关掉 softTops 后逐格 1 级台阶），全岛「同层平顶圆」最大半径只有
+ *   1.26 格（tools/probe-splice-flatdisk-r350.cjs，2023 格全量扫）⇒ 片内那种「房子坐在一整块平顶台地上」
+ *   在这片世界里不存在，拼接必然报 `loop N touches poly`。自造平顶 = 把圆盘内格子 fill 到同一层（同 rock），
+ *   之后走的是同一条 prepare → splice → 盖房 管线，没有任何短路。 */
 import{buildHalfEdge,checkHalfEdge}from'./src/core/halfedge.js';
 import{trisAsCells}from'./src/build/splice-polygon-c09.js';
 const q=new URLSearchParams(location.search),grid=q.get('grid')==='mixed'?'mixed':'quad',$=s=>document.querySelector(s);
 if(q.get('mode')==='solid')document.querySelector('input[value=solid]').checked=true;
 if(q.get('on')==='0')$('#on').checked=false;   // A/B：关掉插入 = 原地形（同机位、同种子）
 const f=$('#scene');f.src='index.html?scene=terrain&grid='+grid;
-let THREE,r,grp=null,walker=null,pick=+(q.get('pick')||0),rot=+(q.get('rot')||.35),saved=null,step=0,acc=0,last=performance.now();
+let THREE,r,grp=null,walker=null,pick=+(q.get('pick')||0),rot=+(q.get('rot')||.35),saved=null,step=0,acc=0,last=performance.now(),pad=null;
 const SHAPE=[[-0.8,-0.55],[0.8,-0.55],[0.8,0.1],[0.25,0.1],[0.25,0.55],[-0.8,0.55]];   // 带凹口的 L 形占地（片子里白框也有缺口）
 function plateaus(w){const out=[];for(const c of w.cells){const g=w.ground(c);if(g<2||w.isSolid(c,g+1)||w.river[c.id])continue;let ok=true;const ring=new Set([c.id]);
  for(let k=0;k<2&&ok;k++)for(const id of[...ring])for(const n of w.cells[id].edgeNeighbors){if(n<0){ok=false;break;}const o=w.cells[n];if(w.ground(o)!==g||w.isSolid(o,g+1)||w.river[n]){ok=false;break;}ring.add(n);}
  if(ok)out.push(c);}return out;}
+/* r350 fixture：把一块圆盘内的格子 fill 到同一层（1 个整数层硬顶），并清河道/墙色。
+ * 台地心 = 「四邻都是陆地」的格里 高度最高、离岛心最近的那个（避免把台地开到海里）。 */
+function makePad(w){
+ if(q.get('pad')==='0')return null;
+ const RP=+(q.get('padR')||4.6);
+ let sx=0,sz=0,n=0;for(const c of w.cells){if(!w.ground(c))continue;sx+=c.cx;sz+=c.cz;n++;}
+ if(!n)return null;sx/=n;sz/=n;
+ let best=null;
+ for(const c of w.cells){const g=w.ground(c);if(g<3)continue;
+  let inland=true;for(const id of c.edgeNeighbors){if(id<0||!w.ground(w.cells[id])){inland=false;break;}}
+  if(!inland)continue;
+  const score=-Math.hypot(c.cx-sx,c.cz-sz)+g*.6;
+  if(!best||score>best.score)best={c,g,score};}
+ if(!best)return null;
+ const G=best.g,list=[];let raised=0,cut=0,water=0;
+ for(const c of w.cells){if(Math.hypot(c.cx-best.c.cx,c.cz-best.c.cz)>RP)continue;const g0=w.ground(c);
+  if(!g0)water++;else if(g0<G)raised++;else if(g0>G)cut++;
+  list.push(c);w.fill(c,G,{rock:true});w.river[c.id]=0;w.color[c.id]=-1;}
+ w.touch();
+ return {id:best.c.id,g:G,cells:list.length,raised,cut,water,r:RP};
+}
 function apply(){
  const w=r.world,v=r.view,shape=v.worldMesh.shape,at=(p,s)=>shape?shape.at(p,s):[p.x,p.z],L=v.levelHeight;
- const cand=plateaus(w);if(!cand.length){$('#stats').textContent='没有足够大的平台';return;}const c=cand[pick%cand.length],g=w.ground(c);
+ const cand=plateaus(w);if(!cand.length){$('#stats').textContent='没有足够大的平台';return;}const c=pad?w.cells[pad.id]:cand[pick%cand.length],g=w.ground(c);
  const ctr=[c.pts.reduce((s,p)=>s+at(p,g)[0],0)/c.n,c.pts.reduce((s,p)=>s+at(p,g)[1],0)/c.n];
  const poly=SHAPE.map(([x,z])=>[ctr[0]+x*Math.cos(rot)-z*Math.sin(rot),ctr[1]+x*Math.sin(rot)+z*Math.cos(rot)]);
  window.__c09ctr={ctr,g,L};   // 测试用：同机位 A/B 的锚点（开/关两档都写）
+ // r348：本页要的是「同层平顶」的整数层世界（片内就是方块台地 + 三角网），而 index.html?scene=terrain 自 11-29 09:11 起
+ // 默认 world.softTops=true（软坡连续斜面）→ prepareFootprintSplices 按设计在软顶档直接返回 null，本页会静默变成「无 items」。
+ // 所以这里显式关掉软顶（?soft=1 可保留软顶，用来演示「软顶档不工作」这一条）。
+ if(q.get('soft')!=='1'&&w.softTops)w.softTops=false;
  w.spliceFootprintsC09=$('#on').checked?[{poly,stories:1}]:null;w.touch();v.changed();v.worldMesh.invalidate();
  setTimeout(()=>overlay(ctr,g,poly),900);
 }
@@ -55,8 +88,10 @@ function overlay(ctr,g,poly){
    minAngleDeg:+it.res.minAngleDeg.toFixed(2),areaCheck:+(it.res.areaR-it.res.areaNew-it.res.areaPoly).toExponential(2),halfedgeErrors:errs.length,euler:H.euler,boundaryLoops:H.boundaryLoops.length,walkSteps:seq.length,
    polyVerts:P2.length,concave,areaPoly:+it.res.areaPoly.toFixed(4),bboxW:+bw.toFixed(3),bboxD:+bd.toFixed(3),fillRatio:+(it.res.areaPoly/(bw*bd)).toFixed(3),
    cellsHit:info.cells.size,fanMinDeg:+fanMin.toFixed(2),fanMaxDeg:+fanMax.toFixed(2),fanFull,baseErrors:baseErrs.length,baseLoops:H0.boundaryLoops.length,srcTris:src.tris.length,
-   flips:it.res.flips,grown:it.res.grown,roofTris:info.emitted[0]?.roofTris??0,walls:P2.length,stories:it.stories||1,houseTop:+(y1h-g*L).toFixed(3),levelHeight:+L.toFixed(3),g};}
- else window.__c09splice={grid,off:true};
+   flips:it.res.flips,grown:it.res.grown,roofTris:info.emitted[0]?.roofTris??0,chimney:info.emitted[0]?.chimney??0,ridgeY:info.emitted[0]?.ridgeY??null,chimneyTop:info.emitted[0]?.chimneyTop??null,walls:P2.length,stories:it.stories||1,houseTop:+(y1h-g*L).toFixed(3),levelHeight:+L.toFixed(3),g,softTops:!!w.softTops,
+   pad:pad?{r:pad.r,g:pad.g,cells:pad.cells,raised:pad.raised,cut:pad.cut,water:pad.water}:null,rects:info.items.length};}
+ // r348：无 items 时必须说清为什么 —— 静默 `{off:true}` 让 splice 在软顶档死了 6 小时没人发现（测试只看到 ok=undefined）。
+ else window.__c09splice={grid,off:true,softTops:!!w.softTops,reason:w.softTops?'softTops（同层平顶不支持软顶）':(Array.isArray(w.spliceFootprintsC09)&&w.spliceFootprintsC09.length?'prepare 返回 null':'无占地')};
  $('#stats').textContent=JSON.stringify(window.__c09splice);
  setMode();if(q.get('step')!=null)drawStep(+q.get('step'));
  const vv=r.view;vv.target.set(ctr[0],g*L,ctr[1]);vv.distance=+(q.get('dist')||5.5);vv.pitch=+(q.get('pitch')||.9);if(q.get('yaw'))vv.yaw=+q.get('yaw');vv.updateCamera();
@@ -75,5 +110,6 @@ $('#move').onclick=()=>{pick++;rot+=.7;apply();};$('#on').onchange=apply;for(con
 const timer=setInterval(async()=>{r=f.contentWindow.rea;if(!r?.view?.worldMesh)return;clearInterval(timer);THREE=await f.contentWindow.eval("import('three')");r.view._c09bg=r.view.scene.background;
  for(const k of['clouds','birds','boats','butterflies','flags'])try{r.view.setDebug(k,false)}catch(e){}
  if(q.get('clean')){const st=f.contentDocument.createElement('style');st.textContent='body *{visibility:hidden!important}#view{visibility:visible!important}';f.contentDocument.head.appendChild(st);}
+ pad=makePad(r.world);r.view.changed();r.view.worldMesh.invalidate();   // r350 fixture：先自造硬顶台地再拼接
  apply();requestAnimationFrame(tick);},200);
 </script></html>

@@ -37,14 +37,19 @@ const DEFAULTS = {
   mu: -0.58,
   interior: 0.45,    // 内部点每遍向邻居平均移动的比例
   interiorPasses: 4,
-  taper: 0.055,      // 每往上一层，崖顶向内收多少
-  taperMax: 0.16,
-  wobble: 0.09,      // 笼形变形噪声幅度
+  taper: 0.075,      // 每往上一层，崖顶向内收多少（2026-11-29：0.055→0.075，崖顶内收要看得出来）
+  taperMax: 0.24,    // 0.16→0.24：高崖收分能累计到明显下宽上窄；仍在 maxShift 0.24 上限内
+  topRelief: 0.5,    // 顶部一层"面向内缩小的小一些"：顶点最高的崖顶切面 taper 回退一半，顶面不会被收得只剩尖
+  wobble: 0.11,      // 径向笼形变形噪声幅度（0.09→0.11：崖壁随高度鼓凹 S 形）
+  twist: 0.12,       // 切向噪声幅度：轮廓点沿轮廓方向扭，崖壁棱线随高度斜走（1579478470098243584 线框的斜棱）
+  footBulge: 0.10,   // 崖脚线向外鼓出的量：每层台肩底部外凸、顶部内收 → 一段段外凸"圆肩"剖面（1579478470098243584 平滑档）
+  topSpline: true,   // 顶沿 B 样条重采样：每切面 R_s 轮廓转 cubic B 样条（J=(u+4v+w)/6、边中点 M），多边形折角消失
   guardCells: true,
   minAreaRatio: .3,
   minEdgeRatio: .35,
   minFanRatio: .2,
   maxShift: 0.24,    // 总位移上限
+  contourAreaFloor: 0.55,  // 简单闭环轮廓每切面的面积下限（占平滑前面积的比例，见 4c）
 };
 
 const adjacencyCache = new WeakMap();
@@ -126,29 +131,39 @@ export function shapeTerrain(world, opts = {}) {
   const S = maxTop + 1;                       // 切面 0..maxTop
   const X = new Float32Array(n * S), Z = new Float32Array(n * S);
   const ORD = new Uint8Array(n * S), MAT = new Uint8Array(n * S);
+  const OUTX = new Float32Array(n * S), OUTZ = new Float32Array(n * S);   // 顶点级外法线（顶面 taper 回退用）
+  const EMX = new Float32Array(E * S), EMZ = new Float32Array(E * S);     // 顶沿 B 样条边中点（NaN = 该边不弯）
   const explicitMat = new Map();
   if (Array.isArray(materials)) for (const pair of materials) {
     if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(id => Number.isInteger(id) && id >= 0 && id < n) || !nbr[pair[0]].includes(pair[1])) throw new RangeError('materials must reference adjacent vertices');
     const e = eid[pair[0]][nbr[pair[0]].indexOf(pair[1])]; explicitMat.set(e, true);
   }
   for (let s = 0; s < S; s++) { X.set(BX, s * n); Z.set(BZ, s * n); }
+  EMX.fill(NaN); EMZ.fill(NaN);
 
   const api = {
     slices: S,
     continuous: true,
     explicitHardVertices: [...explicitHard].sort((a,b)=>a-b),
     guard: {slices:[],guardedSlices:0,minBlend:1},
+    // 4c 读数：简单闭环条数 / 被面积下限放回的条数 / 放回前最小面积比（1 = 没收缩）
+    contourFloor: {loops:0, restored:0, minRatio:1, floor:o.contourAreaFloor},
     enabled: opts.enabled !== false,
     // 1579478470098243584: "cage deformation on the cells".
     // Local continuous corner sampler between existing slice handles; this does
     // not interpolate the interior of a twisted wall or provide a collision SDF.
+    // 层间用 Catmull-Rom（整数切面仍精确穿过）：崖壁细分采样后，收分/扭动在垂直方向
+    // 是连续 S 曲线而不是逐层直线（SGC 讲座平滑档的圆石状崖柱剪影）。
     at(p, s) {
       if (!Number.isFinite(s)) throw new RangeError('Invalid cage slice');
       if (!api.enabled) return [p.x, p.z];
       if (!Number.isInteger(p.id) || p.id < 0 || p.id >= n) throw new RangeError('Invalid cage vertex');
       s = Math.max(0, Math.min(S - 1, s));
-      const lo=Math.floor(s), hi=Math.ceil(s), t=s-lo, a=lo*n+p.id, b=hi*n+p.id;
-      return [X[a]+(X[b]-X[a])*t, Z[a]+(Z[b]-Z[a])*t];
+      const lo=Math.floor(s), hi=Math.ceil(s), t=s-lo;
+      const i0=Math.max(0,lo-1)*n+p.id, i1=lo*n+p.id, i2=hi*n+p.id, i3=Math.min(S-1,hi+1)*n+p.id;
+      const t2=t*t, t3=t2*t;
+      const cr=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);
+      return [cr(X[i0],X[i1],X[i2],X[i3]), cr(Z[i0],Z[i1],Z[i2],Z[i3])];
     },
     // Conservative diagnostic rank over the bracketing planes.
     order(vid, s) {
@@ -161,6 +176,31 @@ export function shapeTerrain(world, opts = {}) {
       if (!Number.isInteger(vid) || vid < 0 || vid >= n || !Number.isInteger(s) || s < 0 || s >= S) throw new RangeError('Invalid rank query');
       const o = ORD[s*n+vid];
       return o === 3 ? 'pinned' : o === 2 ? 'cliff-top' : o === 1 ? 'cliff-foot' : MAT[s*n+vid] ? 'material' : 'free';
+    },
+    // 顶沿 B 样条弯边中点：边 (a,b) 在整数切面 s 上的 M，没有 = 该边此切面不弯。
+    edgeMid(aId, bId, s) {
+      if (!Number.isInteger(s)) throw new RangeError('edgeMid needs an integer slice');
+      const qi = nbr[aId].indexOf(bId);
+      if (qi < 0) return null;
+      const e = eid[aId][qi], mx = EMX[e * S + s];
+      return Number.isFinite(mx) ? [mx, EMZ[e * S + s]] : null;
+    },
+    // 边 (a,b) 在切面 s（可小数）上参数 t∈[0,1] 的位置：弯边走 J(a)→M→J(b)，直边线性。
+    // J 已烘进 X/Z，端点永远等于 at()，和顶面/墙/亮边共用同一条曲线。
+    edgeAt(aId, bId, s, t) {
+      s = Math.max(0, Math.min(S - 1, s));
+      if (!Number.isInteger(s)) {
+        const s0 = Math.floor(s), f = s - s0;
+        const p0 = api.edgeAt(aId, bId, s0, t), p1 = api.edgeAt(aId, bId, s0 + 1, t);
+        return [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f];
+      }
+      const base = s * n;
+      const ax = X[base + aId], az = Z[base + aId], bx = X[base + bId], bz = Z[base + bId];
+      const qi = nbr[aId].indexOf(bId), mx = qi >= 0 ? EMX[eid[aId][qi] * S + s] : NaN;
+      if (!Number.isFinite(mx)) return [ax + (bx - ax) * t, az + (bz - az) * t];
+      const mz = EMZ[eid[aId][qi] * S + s];
+      if (t < 0.5) { const u = t * 2; return [ax + (mx - ax) * u, az + (mz - az) * u]; }
+      const u = (t - 0.5) * 2; return [mx + (bx - mx) * u, mz + (bz - mz) * u];
     },
     mode,
     ms: 0,
@@ -177,18 +217,39 @@ export function shapeTerrain(world, opts = {}) {
   }
 
   const solidAt = (c, lv) => c !== null && (lv <= 0 ? true : world.isSolid(c, lv));
+  // 顶点最高的崖顶切面（"高处第一层"）：顶面少收在变形内部生效，guard/EM 都一致。
+  const top2 = new Int16Array(n).fill(-1);
+  if (o.topRelief > 0) {
+    for (const c of grid.cells) for (let i = 0; i < c.n; i++) {
+      const nb = c.edgeNeighbors[i] >= 0 ? grid.cells[c.edgeNeighbors[i]] : null;
+      for (let s = 1; s < S; s++) {
+        if (!solidAt(c, s) || solidAt(nb, s)) continue;
+        const a = c.pts[i].id, b = c.pts[(i + 1) % c.n].id;
+        if (s > top2[a]) top2[a] = s; if (s > top2[b]) top2[b] = s;
+      }
+    }
+  }
   const edgeOrd = new Uint8Array(E);
   const edgeA = new Int32Array(E), edgeB = new Int32Array(E);
   for (const c of grid.cells) for (let i = 0; i < c.n; i++) {
     const e = cellEdge[off[c.id] + i]; edgeA[e] = c.pts[i].id; edgeB[e] = c.pts[(i + 1) % c.n].id;
   }
+  // 只读诊断（r342）：边号 → 顶点对 / 格边 → 边号。查「EM 存在对面边的槽里」这类错位时，
+  // 只看半径和方位角看不出来（正多边形上四条边中点半径相同），必须能对着边号看配对。
+  api.edgeTable = { A: edgeA, B: edgeB, E, cellEdge, off };
   const ord = new Uint8Array(n);
   const mark = new Uint32Array(n);
   let stamp = 0;
   const outX = new Float32Array(n), outZ = new Float32Array(n);
+  const bN = new Int32Array(n * 2), bDeg = new Uint8Array(n);         // R_s 边界邻接（顶沿 B 样条）
+  const lpN = new Int32Array(n * 2), lpDeg = new Uint8Array(n), lpAll = new Uint8Array(n);
+  const lpUsed = new Uint32Array(n), lpIds = new Int32Array(4096);    // 4c 简单闭环面积下限
+  let lpStamp = 0;
+  const jx = new Float32Array(n), jz = new Float32Array(n);
 
   for (let s = 0; s < S; s++) {
     const base = s * n;
+    let splineSlice = false;      // 本切面是否跑了 4b（决定要不要在第 6 步后写 EM）
     edgeOrd.fill(0);
     ord.fill(0); outX.fill(0); outZ.fill(0);
 
@@ -213,7 +274,10 @@ export function shapeTerrain(world, opts = {}) {
         outX[a.id] += nx / l; outZ[a.id] += nz / l; outX[b.id] += nx / l; outZ[b.id] += nz / l;
       }
     }
-    // 2. 顶点分级 = 相连边的最高级；同级边超过 2 条 = 分叉点 → 钉住
+    // 2. 顶点分级 = 相连边的最高级
+    //    注：同级边 >2 条的"分叉点"不再钉死——混合网格上轮廓分叉极多，钉死=整片轮廓不平滑=锯齿；
+    //    它们照常按自己的级别被同级/更高级邻居拉（1670720537662836736 层级平滑），
+    //    拓扑安全交给第 6 步的格子回退护栏。只有显式硬点（外圈/房子/hardEdges）钉住。
     const deg = new Uint8Array(n);
     for (let e = 0; e < E; e++) {
       const k = edgeOrd[e];
@@ -224,7 +288,7 @@ export function shapeTerrain(world, opts = {}) {
     }
     const curve = [];
     for (let v = 0; v < n; v++) {
-      if (pinned[v] || (ord[v] && deg[v] > 2)) ord[v] = 3;
+      if (pinned[v]) ord[v] = 3;
       ORD[base + v] = ord[v];
       if (ord[v] === 1 || ord[v] === 2) curve.push(v);
     }
@@ -245,19 +309,10 @@ export function shapeTerrain(world, opts = {}) {
     if (mode === 'none') continue;   // panel 1: no smoothing at all
     if (!curve.length && !matCurve.length) continue;   // 这个切面没有轮廓（例如整片都是房子）
 
-    // 3. 轮廓点 Taubin：只沿同级边、只被同级或更高级的邻居拉
-    // 每个曲线点沿同级边的两个邻居（只算一次）
-    const pair = new Int32Array(curve.length * 2).fill(-1);
-    curve.forEach((v, j) => {
-      const k = ord[v], nb = nbr[v], ed = eid[v];
-      let m = 0;
-      for (let q = 0; q < nb.length; q++) {
-        if (edgeOrd[ed[q]] !== k || ord[nb[q]] < k) continue;
-        if (m < 2) pair[j * 2 + m] = nb[q];
-        m++;
-      }
-      if (m !== 2) pair[j * 2] = -1;      // 只处理简单曲线上的点
-    });
+    // 3. 轮廓点 Taubin：只沿同级边、只被同级或更高级的邻居拉。
+    //    不再要求"恰好 2 个同级邻居"：分叉点（≥3）和端点（1）同样平滑——
+    //    它们向所有同级边邻居的质心移动；端点减一半劲，别把半岛尖吃掉。
+    const cx = new Float32Array(curve.length), cz = new Float32Array(curve.length);
     // Panel 2 ("dumb"): every outline vertex is pulled by ALL its neighbours, ignoring edge classes.
     const dumbStep = (f) => {
       for (let j = 0; j < curve.length; j++) {
@@ -267,14 +322,19 @@ export function shapeTerrain(world, opts = {}) {
       }
       for (let j = 0; j < curve.length; j++) { X[base + curve[j]] = cx[j]; Z[base + curve[j]] = cz[j]; }
     };
-    const cx = new Float32Array(curve.length), cz = new Float32Array(curve.length);
     const curveStep = (f) => {
       for (let j = 0; j < curve.length; j++) {
-        const v = curve[j], u0 = pair[j * 2], u1 = pair[j * 2 + 1];
+        const v = curve[j], k = ord[v], nb = nbr[v], ed = eid[v];
+        let sx = 0, sz = 0, m = 0;
+        for (let q = 0; q < nb.length; q++) {
+          if (edgeOrd[ed[q]] !== k || ord[nb[q]] < k) continue;
+          sx += X[base + nb[q]]; sz += Z[base + nb[q]]; m++;
+        }
         cx[j] = X[base + v]; cz[j] = Z[base + v];
-        if (u0 < 0) continue;
-        cx[j] += f * ((X[base + u0] + X[base + u1]) * 0.5 - X[base + v]);
-        cz[j] += f * ((Z[base + u0] + Z[base + u1]) * 0.5 - Z[base + v]);
+        if (!m) continue;
+        const g = m === 1 ? f * 0.5 : f;
+        cx[j] += g * (sx / m - X[base + v]);
+        cz[j] += g * (sz / m - Z[base + v]);
       }
       for (let j = 0; j < curve.length; j++) { X[base + curve[j]] = cx[j]; Z[base + curve[j]] = cz[j]; }
     };
@@ -295,17 +355,113 @@ export function shapeTerrain(world, opts = {}) {
       for (let it = 0; it < o.passes; it++) { matStep(o.lambda); matStep(o.mu); }
     }
 
-    // 4. 笼形变形：沿轮廓外法线收分 + 噪声
+    // 4. 笼形变形（1579478470098243584 "radical cage deformation on the cells"）：
+    //   崖顶线内收（下宽上窄）、崖脚线外鼓（台肩圆凸）、径向噪声鼓凹、切向噪声扭转。
+    //   每条轮廓线只沿自己的外法线/切线动，不同级的线互不借用。
     for (const v of curve) {
       const k = ord[v];
       const l = Math.hypot(outX[v], outZ[v]);
       if (l < 1e-6) continue;
       const nx = outX[v] / l, nz = outZ[v] / l;
+      const tx = -nz, tz = nx;                        // 轮廓切向（逆时针 90°）
       const p = verts[v];
-      const taper = k === 2 ? -Math.min(o.taperMax, o.taper * s) : 0;
-      const wob = (fbm(p.x * 0.55 + 3.1, p.z * 0.55 + s * 0.35, { octaves: 2, freq: 1.2, seed: 41 }) - 0.5) * 2 * o.wobble;
-      X[base + v] += nx * (taper + wob);
-      Z[base + v] += nz * (taper + wob);
+      // 径向：崖顶内收 taper·s（顶点最高的崖顶切面回退 topRelief——"高处第一层面向内缩小的小一些"）；
+      //      崖脚外鼓 footBulge（台阶底部凸出 → 圆肩剖面）
+      const taperAmt = Math.min(o.taperMax, o.taper * s) * (s === top2[v] ? 1 - o.topRelief : 1);
+      const radial = (k === 2 ? -taperAmt : o.footBulge)
+        + (fbm(p.x * 0.55 + 3.1, p.z * 0.55 + s * 0.5, { octaves: 2, freq: 1.2, seed: 41 }) - 0.5) * 2 * o.wobble;
+      // 切向：崖壁扭转 —— 随切面缓慢换相的噪声，竖棱随高度斜走
+      const lean = (fbm(p.x * 0.4 + 17, p.z * 0.4 + s * 0.6, { octaves: 2, freq: 1.1, seed: 137 }) - 0.5) * 2 * o.twist;
+      OUTX[base + v] = nx; OUTZ[base + v] = nz;
+      X[base + v] += nx * radial + tx * lean;
+      Z[base + v] += nz * radial + tz * lean;
+    }
+
+    // 4b. 顶沿 B 样条重采样（用户 2026-11-30）：本切面 R_s 轮廓转成 cubic B 样条折线。
+    //    顶点接缝 J=(u+4v+w)/6 按体素边界唯一确定，共享顶点的格/墙/顶面算出来都一致；
+    //    J 直接烘回 X/Z → at() 之后的一切（墙、顶、软坡、亮边、垂草）自动走弯曲线，不裂缝。
+    //    弯边中点 M=(u+23a+23b+w)/48 存 EM，emission 沿 J→M→J 横分。分叉/端点（deg≠2）保持原样。
+    if (o.topSpline && mode === 'hierarchical') {
+      bN.fill(-1); bDeg.fill(0);
+      for (let e = 0; e < E; e++) {
+        if (edgeOrd[e] !== 2) continue;
+        const a = edgeA[e], b = edgeB[e];
+        if (bDeg[a] < 2) bN[a * 2 + bDeg[a]] = b; bDeg[a]++;
+        if (bDeg[b] < 2) bN[b * 2 + bDeg[b]] = a; bDeg[b]++;
+      }
+      for (let v = 0; v < n; v++) {
+        if (bDeg[v] !== 2 || ord[v] === 3) { jx[v] = NaN; continue; }
+        const u = bN[v * 2], w2 = bN[v * 2 + 1];
+        jx[v] = (X[base + u] + 4 * X[base + v] + X[base + w2]) / 6;
+        jz[v] = (Z[base + u] + 4 * Z[base + v] + Z[base + w2]) / 6;
+      }
+      for (let v = 0; v < n; v++) if (jx[v] === jx[v]) { X[base + v] = jx[v]; Z[base + v] = jz[v]; }
+      splineSlice = true;   // 本切面的 bN/bDeg 可用；EM 留到第 6 步之后统一写（见 4d）
+    }
+
+    // 4c. 简单闭环的截面下限（1671808851895627776 · r339 门禁红 `mixed slot blocked at level 3`）：
+    //   层级 Taubin + 顶沿 B 样条对「每个顶点恰好 2 个同级轮廓邻居」的小闭环**没有下限** ——
+    //   一根 1 格柱的 4 个角各被两个同类邻居拉向中心（方向就是指向质心），B 样条再把角点压到
+    //   0.667 倍，面积一路塌到 15%：侧壁三角翻面（法线朝内、正面剔除后柱身是空的），柱被收成针。
+    //   r339 读数：柱半边宽 0.285 → L2 0.10 / L3 0.045 / L4 0.087（片内 frame-0040 柱中段是满宽）。
+    //   这里只对**简单闭环**（全部顶点 deg=2、无钉住点）按面积钳底：闭环面积不低于平滑前的
+    //   contourAreaFloor 倍，按质心等比放回；翻面（有向面积变号）先镜像再放回。
+    //   带分叉/凹口的大轮廓（岛缘、带半岛的崖线）不在此口径内，行为逐位不变。
+    if (o.contourAreaFloor > 0 && curve.length) {
+      const useSpline = o.topSpline && mode === 'hierarchical';
+      for (const rank of [2, 1]) {
+        lpDeg.fill(0); lpAll.fill(0);
+        for (let e = 0; e < E; e++) {
+          if (edgeOrd[e] !== rank) continue;
+          const a = edgeA[e], b = edgeB[e];
+          if (ord[a] !== rank || ord[b] !== rank) continue;
+          if (lpDeg[a] < 2) lpN[a * 2 + lpDeg[a]] = b; lpDeg[a]++; lpAll[a]++;
+          if (lpDeg[b] < 2) lpN[b * 2 + lpDeg[b]] = a; lpDeg[b]++; lpAll[b]++;
+        }
+        lpStamp++;
+        for (const v0 of curve) {
+          if (ord[v0] !== rank || lpAll[v0] !== 2 || pinned[v0] || lpUsed[v0] === lpStamp) continue;
+          // 沿闭环走一圈（每个顶点恰好 2 个同级邻居 ⇒ 一定回到起点）
+          let m = 0, prev = v0, cur = lpN[v0 * 2], ok = true;
+          lpIds[m++] = v0;
+          while (cur !== v0) {
+            if (lpAll[cur] !== 2 || pinned[cur] || lpUsed[cur] === lpStamp || m >= lpIds.length) { ok = false; break; }
+            lpIds[m++] = cur;
+            const a = lpN[cur * 2], b = lpN[cur * 2 + 1];
+            const nxt = a === prev ? b : a;
+            prev = cur; cur = nxt;
+          }
+          if (!ok || m < 3) continue;
+          for (let i = 0; i < m; i++) lpUsed[lpIds[i]] = lpStamp;
+          // 有向面积（平滑前 / 平滑后）
+          let a0 = 0, a1 = 0, cx = 0, cz = 0;
+          for (let i = 0; i < m; i++) {
+            const p = lpIds[i], q = lpIds[(i + 1) % m];
+            a0 += BX[p] * BZ[q] - BX[q] * BZ[p];
+            a1 += X[base + p] * Z[base + q] - X[base + q] * Z[base + p];
+            cx += X[base + p]; cz += Z[base + p];
+          }
+          a0 *= 0.5; a1 *= 0.5; cx /= m; cz /= m;
+          const abs0 = Math.abs(a0), abs1 = Math.abs(a1);
+          if (abs0 < 1e-9) continue;
+          const ratio = abs1 / abs0;
+          api.contourFloor.loops++;
+          if (ratio < api.contourFloor.minRatio) api.contourFloor.minRatio = +ratio.toFixed(4);
+          if ((a1 < 0) !== (a0 < 0) || ratio < o.contourAreaFloor) {
+            const flip = (a1 < 0) !== (a0 < 0);
+            const k = Math.sqrt(o.contourAreaFloor * abs0 / Math.max(abs1, 1e-12));
+            for (let i = 0; i < m; i++) {
+              const p = lpIds[i];
+              let dx = X[base + p] - cx, dz = Z[base + p] - cz;
+              if (flip) { dx = -dx; dz = -dz; }
+              X[base + p] = cx + dx * k; Z[base + p] = cz + dz * k;
+            }
+            // 顶沿 B 样条中点**不在这里重算**（r342）：第 6 步的 maxShift 钳制和 guardDeformation
+            // 还会继续移动这批 J，早算一样是旧位置。统一在第 6 步之后写（见 4d）。
+            api.contourFloor.restored++;
+          }
+        }
+      }
     }
 
     // 5. 内部点：被所有邻居拉（吸收轮廓的位移，顺便抹掉网格的别扭）
@@ -349,7 +505,27 @@ export function shapeTerrain(world, opts = {}) {
       if(report.blend<1)api.guard.guardedSlices++;
       api.guard.minBlend=Math.min(api.guard.minBlend,report.blend);
     }
+
+    // 4d. 弯边中点 EM = (J_u + 23·J_a + 23·J_b + J_w)/48 —— 必须在本切面**所有**位移定稿之后才写（r342）。
+    //     r340/r341 的门禁红 `overhang-soffit` "mixed slot blocked at level 3" 就是这里错的：
+    //     EM 原先在 4b 里就写死，而第 6 步 maxShift 钳制（line 513）与 guardDeformation 之后还会再移动 J，
+    //     于是墙面拿到的是「J 是定稿值、M 还是钳制前的位置」→ 三角从 J 拉到旧 M 再拉到 J，跨过格心，
+    //     近壁成了法线朝内的薄片（正面剔除后柱身是空的）；柱的 1 格宽特征上位移钳制天天触发，所以最明显。
+    //     读数（tests/shape-edgeat-mid.mjs）：混合岛 9 个切面 241 条弯边，修前 112 条中点落在 A→B 弦外
+    //     （最差 proj 偏离 0.605），修后 0 条。
+    if (splineSlice) {
+      for (let e = 0; e < E; e++) {
+        if (edgeOrd[e] !== 2) continue;
+        const a = edgeA[e], b = edgeB[e];
+        if (bDeg[a] !== 2 || bDeg[b] !== 2) continue;
+        const u = bN[a * 2] === b ? bN[a * 2 + 1] : bN[a * 2];
+        const w2 = bN[b * 2] === a ? bN[b * 2 + 1] : bN[b * 2];
+        EMX[e * S + s] = (X[base + u] + 23 * X[base + a] + 23 * X[base + b] + X[base + w2]) / 48;
+        EMZ[e * S + s] = (Z[base + u] + 23 * Z[base + a] + 23 * Z[base + b] + Z[base + w2]) / 48;
+      }
+    }
   }
+
   api.ms = +(performance.now() - t0).toFixed(1);
   lastResult.set(world, { key, api });
   return api;

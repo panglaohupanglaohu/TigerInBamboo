@@ -1,0 +1,48 @@
+{
+  "url": "http://127.0.0.1:8769/index.html?grid=hex&scene=terrain",
+  "errs": [],
+  "rep": {
+    "cells": 271,
+    "sides": {
+      "6": 271
+    },
+    "land": 93,
+    "levels": 6,
+    "levelHist": {
+      "1": 5,
+      "2": 22,
+      "3": 37,
+      "4": 22,
+      "5": 1,
+      "6": 6
+    },
+    "L": 0.5,
+    "nseg": 757,
+    "hRaw": 465,
+    "vRaw": 292,
+    "sRaw": 0,
+    "hUniq": 465,
+    "vUniq": 292,
+    "sUniq": 0,
+    "hUniqXZ": 333,
+    "perEdgeHist": {
+      "1": 201,
+      "2": 132
+    },
+    "incidences": 279,
+    "graphEdges": 333,
+    "edgeCellShare": {
+      "shared": 225,
+      "single": 108,
+      "total": 333
+    },
+    "ratioAll": 8.14,
+    "ratioH": 3.581,
+    "gridStats": {
+      "regular": false,
+      "rims": false
+    },
+    "gridSurface": true,
+    "gridDrape": true
+  }
+}

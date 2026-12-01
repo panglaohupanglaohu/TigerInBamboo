@@ -1,0 +1,164 @@
+{
+  "camera": {
+    "DIST": 2.6,
+    "PITCH": 1.38,
+    "DILATE": 8,
+    "DIFF_T": 6,
+    "cam0": {
+      "t": [
+        0.854176089399902,
+        1.575,
+        -0.004321744281126083
+      ],
+      "d": 22.273971182017167,
+      "p": 0.62,
+      "y": 0.8796459430051422
+    }
+  },
+  "level": 6,
+  "stats": {
+    "tufts": 1786,
+    "flowers": 1680,
+    "shrubs": 331,
+    "trees": 49,
+    "clumps": 393,
+    "byKind": {
+      "grass": {
+        "cells": 102,
+        "clumps": 5,
+        "tufts": 26,
+        "perCell": 0.049,
+        "tuftsPerCell": 0.2549
+      },
+      "slope": {
+        "cells": 133,
+        "clumps": 330,
+        "tufts": 1491,
+        "perCell": 2.4812,
+        "tuftsPerCell": 11.2105
+      },
+      "dry": {
+        "cells": 73,
+        "clumps": 58,
+        "tufts": 269,
+        "perCell": 0.7945,
+        "tuftsPerCell": 3.6849
+      }
+    },
+    "tuftDemand": 1786,
+    "tuftDrawn": 1786,
+    "tuftStride": 1,
+    "tuftDropped": 0,
+    "ms": 4
+  },
+  "wide": {
+    "tuftPx": 28771,
+    "shrubPx": 5797
+  },
+  "rows": [
+    {
+      "cell": 1015,
+      "kind": "slope",
+      "g": 6,
+      "cellPx": 70331,
+      "tuftPx": 2473,
+      "shrubPx": 13490,
+      "isoPx": 2473,
+      "isoRedPx": 2473,
+      "noisePx": 0,
+      "overlap": 0,
+      "tuftPxFrame": 16462,
+      "shrubPxFrame": 34699,
+      "tuftCover": 0.0352,
+      "shrubCover": 0.1918,
+      "isoCover": 0.0352,
+      "clumpsPerCell": 2.4812,
+      "clumpsPerKpx": 0.035,
+      "files": [
+        "slope-grass-split-slope-1015-iso-on.png",
+        "slope-grass-split-slope-1015-iso-off.png",
+        "slope-grass-split-slope-1015-iso-diff.png"
+      ]
+    },
+    {
+      "cell": 1922,
+      "kind": "slope",
+      "g": 6,
+      "cellPx": 57817,
+      "tuftPx": 5570,
+      "shrubPx": 6073,
+      "isoPx": 5737,
+      "isoRedPx": 6442,
+      "noisePx": 0,
+      "overlap": 0.008,
+      "tuftPxFrame": 64048,
+      "shrubPxFrame": 51622,
+      "tuftCover": 0.0963,
+      "shrubCover": 0.105,
+      "isoCover": 0.0992,
+      "clumpsPerCell": 2.4812,
+      "clumpsPerKpx": 0.043,
+      "files": [
+        "slope-grass-split-slope-1922-iso-on.png",
+        "slope-grass-split-slope-1922-iso-off.png",
+        "slope-grass-split-slope-1922-iso-diff.png"
+      ]
+    },
+    {
+      "cell": 136,
+      "kind": "grass",
+      "g": 6,
+      "cellPx": 80048,
+      "tuftPx": 0,
+      "shrubPx": 0,
+      "isoPx": 0,
+      "isoRedPx": 0,
+      "noisePx": 0,
+      "overlap": null,
+      "tuftPxFrame": 4645,
+      "shrubPxFrame": 506,
+      "tuftCover": 0,
+      "shrubCover": 0,
+      "isoCover": 0,
+      "clumpsPerCell": 0.049,
+      "clumpsPerKpx": 0.001,
+      "files": [
+        "slope-grass-split-grass-136-iso-on.png",
+        "slope-grass-split-grass-136-iso-off.png",
+        "slope-grass-split-grass-136-iso-diff.png"
+      ]
+    },
+    {
+      "cell": 1014,
+      "kind": "grass",
+      "g": 6,
+      "cellPx": 77119,
+      "tuftPx": 0,
+      "shrubPx": 3510,
+      "isoPx": 0,
+      "isoRedPx": 3515,
+      "noisePx": 0,
+      "overlap": null,
+      "tuftPxFrame": 57206,
+      "shrubPxFrame": 53729,
+      "tuftCover": 0,
+      "shrubCover": 0.0455,
+      "isoCover": 0,
+      "clumpsPerCell": 0.049,
+      "clumpsPerKpx": 0.001,
+      "files": [
+        "slope-grass-split-grass-1014-iso-on.png",
+        "slope-grass-split-grass-1014-iso-off.png",
+        "slope-grass-split-grass-1014-iso-diff.png"
+      ]
+    }
+  ],
+  "median": {
+    "slope": 0.06575,
+    "grass": 0,
+    "slopePerKpx": 0.039,
+    "grassPerKpx": 0.001
+  },
+  "ratioPerKpx": 39,
+  "errors": []
+}

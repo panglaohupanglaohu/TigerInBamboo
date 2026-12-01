@@ -160,8 +160,12 @@ for (const kind of ['quad', 'mixed']) {
     const base = mesh(w, shape); assert.equal(w.footprintSplicesC09, undefined, '默认不写');
     w.spliceFootprintsC09 = [{ poly, stories: 1 }]; const m = mesh(w, shape), info = w.footprintSplicesC09, it = info.items[0];
     assert.deepEqual(info.errors, []); assert.ok(it && it.res.fresh.length > 0 && info.emitted[0].roofTris > 0, '重网格 + 屋顶');
-    const walls = poly.length * 2, expect = base.pos.length / 9 - info.skip.size + it.res.fresh.length + walls + info.emitted[0].roofTris;
-    assert.equal(m.pos.length / 9, expect, '三角数 = 原 − 跳过扇形 + 新三角 + 墙 + 屋顶');
+    // r381：期望式原来只统计到「墙 + 屋顶」，漏了 r350 新增的烟囱出口通道（5 个 quad = 10 三角），
+    // 于是世界一重建就红 10 —— 属判据腐化，不是三角漂移。改成逐通道对账，且烟囱按结构断言（4 侧 + 1 顶盖）。
+    const walls = poly.length * 2, chim = info.emitted[0].chimney;
+    assert.equal(chim, 5, '烟囱 = 4 侧 + 1 顶盖');
+    const expect = base.pos.length / 9 - info.skip.size + it.res.fresh.length + walls + info.emitted[0].roofTris + chim * 2;
+    assert.equal(m.pos.length / 9, expect, '三角数 = 原 − 跳过扇形 + 新三角 + 墙 + 屋顶 + 烟囱');
     assert.ok(Math.abs(it.res.areaR - it.res.areaNew - it.res.areaPoly) < 1e-9, '真实台地上面积守恒');
     const Hf = buildHalfEdge(SP.trisAsCells(it.res.verts, it.res.fresh)); assert.deepEqual(checkHalfEdge(Hf), [], '真实台地新三角半边一致'); assert.equal(Hf.boundaryLoops.length, 2);
     // 同层格的并本身可能有「两格只碰一个角」的夹点（顶点扇不全）；拼接后不能多出新的问题

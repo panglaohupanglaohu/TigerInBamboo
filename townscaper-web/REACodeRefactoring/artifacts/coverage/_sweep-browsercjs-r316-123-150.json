@@ -1,0 +1,285 @@
+{
+  "range": [
+    123,
+    150
+  ],
+  "total": 41,
+  "bad": 4,
+  "batchIds": [
+    "1765041830461055127",
+    "1781405550061687016",
+    "883447205176238083",
+    "1714613599035863191",
+    "1120036868966502401",
+    "837027901853810688",
+    "1584623053061099520",
+    "886199305522085890",
+    "1258421104756097029",
+    "1670725072540106755",
+    "1670720537662836736",
+    "1200520827898343425",
+    "1310503825510367232",
+    "1696896119794479541",
+    "1696864977171189980",
+    "816743289500106752",
+    "995043346778415104",
+    "1241096929490149376",
+    "958371606350454784",
+    "1849730611964973481",
+    "1666429884208381953",
+    "1849732997945110651",
+    "1991101097818403263",
+    "1991099314714902634",
+    "1758250248483278925",
+    "1215644531221311488",
+    "901469409579061248"
+  ],
+  "results": [
+    {
+      "f": "atlas-browser.cjs",
+      "code": 1,
+      "ms": 47132,
+      "tail": "  expected: 32, |   operator: 'strictEqual', |   diff: 'simple' | }"
+    },
+    {
+      "f": "atlas-remove-frag-browser.cjs",
+      "code": 0,
+      "ms": 2062,
+      "tail": "  \"otherAlive\": 1 |  }, |  \"stText\": \"120 块 · 占用 53.8% · 空闲叶 118/349 · 树深 32 · 本次手指 0（剪掉 0 枝，试了 0 个候选）· 近 20 次平均手指 2.20 · 删补中\" | }"
+    },
+    {
+      "f": "blotch-atlas-rim-browser.cjs",
+      "code": 0,
+      "ms": 57611,
+      "tail": " \"fail\": [], |  \"pending\": [] | } | PASS blotch atlas rim: top-face blotches, tongue ink, main-scene A/B, main-scene bleed isolation (shoulder-top field)"
+    },
+    {
+      "f": "boats-wake-corridor-browser.cjs",
+      "code": 0,
+      "ms": 130338,
+      "tail": "PASS boats corridor 运行验收 [{\"grid\":\"mixed\",\"meanSpan\":0.544,\"reach\":{\"edge\":3.669093072238069,\"row\":0.9099062642803595},\"rows\":171,\"drawn\":1052,\"vGrow\":5.99},{\"grid\":\"quad\",\"meanSpan\":0.544,\"reach\":{\"edge\":3.484316513369393,\"row\":1.0082678827626852},\"rows\":158,\"drawn\":1119,\"vGrow\":5.99},{\"mode\":\"v\",\"status\":\"船迹 v 档 · 雾浓度默认0.35\"}]"
+    },
+    {
+      "f": "column-march-browser.cjs",
+      "code": 0,
+      "ms": 45265,
+      "tail": "  \"artifacts/coverage/column-march-r174.png\", |   \"artifacts/coverage/column-arrive-r174.png\" |  ] | }"
+    },
+    {
+      "f": "field-pattern-bands-browser.cjs",
+      "code": 0,
+      "ms": 46404,
+      "tail": "RAW {\"island\":{\"maskPx\":290597,\"maskShare\":0.331,\"lumShape\":{\"mean\":100.47,\"darkShare\":0.331,\"n\":876800},\"lumLitOverIsland\":{\"n\":290597,\"mean\":135.78},\"vegPx\":19924,\"vegStillLitInShape\":0,\"diffBandsVsLit\":95075,\"diffUnlitVsLit\":240750,\"diffShapeVsLit\":290597,\"greenInsideIsland\":{\"vegOn\":{\"n\":290597,\"greenShare\":0.13},\"vegOff\":{\"n\":290597,\"greenShare\":0.068}},\"diffVegOnOff\":96533},\"per\":[{\"m\":\"stri"
+    },
+    {
+      "f": "field-pattern-browser.cjs",
+      "code": 0,
+      "ms": 47903,
+      "tail": "PASS field-pattern {\"geometry\":{\"fieldTris\":1873,\"otherTris\":10981,\"tiles\":131,\"hist\":[5,14,9,7,8,4,10,8,4,5,6,5,10,8,7,6,7,8],\"periodPx\":7.98,\"degRange\":[-176,179.9]},\"stages\":{\"shape\":{\"n\":368913,\"mean\":0,\"darkShare\":1,\"max\":0},\"unlit\":{\"n\":368913,\"mean\":154.13,\"darkShare\":0.001,\"max\":251.8},\"lit\":{\"n\":368913,\"mean\":140.32,\"darkShare\":0.002,\"max\":250.4},\"fields\":{\"n\":368913,\"mean\":140.01,\"darkSh"
+    },
+    {
+      "f": "field-plots-browser.cjs",
+      "code": 0,
+      "ms": 45985,
+      "tail": "  seamRight: 28.3, |   seamCells: [ 2, 3 ], |   seed2Plots: 19 | }"
+    },
+    {
+      "f": "fire-burst-tiers-browser.cjs",
+      "code": 0,
+      "ms": 45486,
+      "tail": "  \"F\": true, |   \"problems\": [] | } | ALL PASS (fire-burst-tiers)"
+    },
+    {
+      "f": "fire-coupling-browser.cjs",
+      "code": 0,
+      "ms": 18323,
+      "tail": "  \"G\": true, |   \"problems\": [] | } | ALL PASS (fire-coupling browser)"
+    },
+    {
+      "f": "foam-mask-shore-c10-browser.cjs",
+      "code": 0,
+      "ms": 65129,
+      "tail": "   \"pixels\": 262144 |   } |  } | ]"
+    },
+    {
+      "f": "grid-window-editor-browser.cjs",
+      "code": 0,
+      "ms": 45436,
+      "tail": "  ok   ⑥ 窗口跟着清空 :: null |   ok   ⑥ prune 记了账（不是静默吞掉） :: {\"windows\":6,\"prunes\":1,\"prunedCells\":1,\"undoRestores\":2,\"undoDepth\":2,\"redoDepth\":0} |  | grid-window-editor-browser: ALL PASS"
+    },
+    {
+      "f": "hierarchy-browser.cjs",
+      "code": 0,
+      "ms": 83201,
+      "tail": "    free: 0.12000053807531257, |     vertices: 49848 |   } | ]"
+    },
+    {
+      "f": "hierarchy-edge-classes-browser.cjs",
+      "code": 0,
+      "ms": 55524,
+      "tail": "   \"blue\": 387 |   } |  } | }"
+    },
+    {
+      "f": "hierarchy-three-modes-browser.cjs",
+      "code": 0,
+      "ms": 56681,
+      "tail": "  \"noneVsHier\": 91223, |   \"dumbVsHier\": 89691 |  } | }"
+    },
+    {
+      "f": "mixed-persp-main-browser.cjs",
+      "code": 1,
+      "ms": 48864,
+      "tail": "  ok   ⑥ 同档连画两帧噪声为 0（差分不是抖动） :: {\"offOn\":58040,\"offOnStrict\":47883,\"noiseOff\":0,\"noiseOn\":0,\"px\":172800} |   ok   ⑦ 不带参数的页面不装载混合透视（mixedPersp 为空） :: {\"mixed\":false} |   ok   ⑦ 不带参数时竖线横移与 k=0 档同量级（默认零行为变化） :: {\"vanilla\":27.659,\"k0\":27.659} | FAIL 1 项"
+    },
+    {
+      "f": "mixed-perspective-browser.cjs",
+      "code": 0,
+      "ms": 2504,
+      "tail": "PASS mixed perspective: k=1 竖边横移 0px / 上下沿等宽, k=0 与普通透视逐值相同, 近大远小保留, k 单调; {\"stock\":{\"probes\":4,\"maxAbsSpreadPct\":8.05,\"maxAbsCenterShiftPx\":16.5,\"widths\":[87,69,56,47],\"monotonicDepth\":true,\"totalRows\":301},\"mixed\":{\"probes\":4,\"maxAbsSpreadPct\":0,\"maxAbsCenterShiftPx\":0,\"widths\":[88,70,57,47],\"monotonicDepth\":true,\"totalRows\":283},\"sweep\":[{\"k\":0,\"spread\":8.05,\"shift\":16.5},{\"k\":0.25,\"spread\":5.6"
+    },
+    {
+      "f": "part-random-browser.cjs",
+      "code": 0,
+      "ms": 1261,
+      "tail": "PASS 槽位表头像：8 张/9 槽/5 发型，画布剪影 vs 掩码 IoU 0.994，24 张差异 0.269（均 IoU 0.731） | PASS 数据接口：8 张 spec 与 partSeed 重算逐字段一致，seed 身份 1181925202/2009827801/185033568/518927869/884509671/15569892/25847632/243221062 | PASS 画布：同 seed 两次截图逐字节相同（63222 字节 PNG）、换 seed 不同、切回回位；墨像素 225890（760×390） | PASS 窄屏 390：6 张 id 0,1,2,4,5,6 身份不变、IoU 0.994、画布 350px"
+    },
+    {
+      "f": "passage-dots-world-browser.cjs",
+      "code": 0,
+      "ms": 56749,
+      "tail": "PASS passage dots world-size + physical-px floor {\"pitch\":{\"note\":\"见 traffic-dots-browser.cjs 的 spacingRatio（2.21 = 片子口径）\",\"rawNear\":10.93,\"rawFar\":7},\"wide\":{\"mode\":\"world\",\"floorCss\":7,\"floorPx\":7,\"pixelRatio\":1,\"clampedShare\":1,\"rawNear\":7,\"rawFar\":7,\"dots\":173,\"blobs\":78,\"diamMed\":5.97,\"diamP90\":6.58,\"diamMax\":6.86,\"cv\":0.213,\"read\":{\"measured\":173,\"medianContrast\":40.4,\"readableShare\":0.688,\""
+    },
+    {
+      "f": "passage-overlay-browser.cjs",
+      "code": 0,
+      "ms": 6495,
+      "tail": "PASS generic passage-dot layer {\"dots\":84,\"narrow\":17,\"segments\":29,\"near\":7.49,\"nearRatio\":3.77,\"far\":4,\"farRatio\":3.93,\"screenNearRatio\":3.33,\"screenFarRatio\":2.26,\"commonRatioDelta\":0.157,\"ab\":98138,\"dotsPx\":68401,\"quadDots\":49,\"occlLow\":33,\"occlHigh\":0}"
+    },
+    {
+      "f": "patch-blend-browser.cjs",
+      "code": 0,
+      "ms": 46938,
+      "tail": "PASS patch blend：岸线环 4 / 段 112；白点 16 颗 @0.4,0.4,0.4 · 浪线 v=0.32,0.56；跨格边 p95 0.1336 vs 内部 0.1184（p50 0.0053/0.0039）；jump hard 0.2543 / alpha 0.0198 / height 0.094，细节 100%/61%/76%，softMeanPx 1.5；实景开/关 23194 px（噪声 0 / 开档噪声 0 / 回位 0）"
+    },
+    {
+      "f": "reflection-browser.cjs",
+      "code": 0,
+      "ms": 89652,
+      "tail": "      sharedGeometry: true |     } |   } | ]"
+    },
+    {
+      "f": "reflection-projection-browser.cjs",
+      "code": 1,
+      "ms": 59373,
+      "tail": "Error: FAIL | mixed: skirt ratio 1.54 | quad: skirt ratio 1.522 |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/reflection-projection-browser.cjs:179:27"
+    },
+    {
+      "f": "route-preview-battle-browser.cjs",
+      "code": 0,
+      "ms": 48161,
+      "tail": "  PASS 开→关→开 回位 — 0 px |   PASS 无 console error — 0 条  |  | PASS route-preview-battle（r175）19 项"
+    },
+    {
+      "f": "route-preview-browser.cjs",
+      "code": 0,
+      "ms": 2560,
+      "tail": "PASS 左埋 31 点 / 右埋 0 点，弧 2 圆角 4，点 89→97，长 14.06→15.31，截图 artifacts/coverage/route-preview-995043346778415104.png"
+    },
+    {
+      "f": "shore-browser.cjs",
+      "code": 0,
+      "ms": 47133,
+      "tail": "PASS actual View finite shoreline/waves and triangle/quad/concave deformed exact waterline [{\"grid\":\"mixed\",\"worldVersion\":672,\"shoreVertices\":806,\"waveVertices\":1612,\"polygons\":[{\"sides\":4,\"vertices\":148,\"maxBoundaryError\":0},{\"sides\":3,\"vertices\":140,\"maxBoundaryError\":5.782499910267186e-8},{\"sides\":5,\"vertices\":148,\"maxBoundaryError\":3.959917061968219e-8}]},{\"grid\":\"quad\",\"worldVersion\":781,\"sh"
+    },
+    {
+      "f": "shore-skirt-breakup-browser.cjs",
+      "code": 0,
+      "ms": 48880,
+      "tail": "READ mixed {\"kind\":\"mixed\",\"versionKept\":true,\"countMatch\":true,\"nonFinite\":0,\"outOfRange\":0,\"loops\":3,\"monotonic\":true,\"glslOk\":true,\"seamErr\":2.33e-15,\"stats0\":{\"loops\":3,\"runs\":9,\"gaps\":9,\"gapShare\":0.4293,\"coveredShare\":0.5707,\"longestGapDeg\":59.8},\"statsT\":{\"loops\":3,\"runs\":12,\"gaps\":12,\"gapShare\":0.2779,\"coveredShare\":0.7221,\"longestGapDeg\":28},\"alwaysOn\":{\"gapShare\":0,\"runs\":3},\"clockMoved\""
+    },
+    {
+      "f": "shore-wave-cycle-browser.cjs",
+      "code": 0,
+      "ms": 60495,
+      "tail": "READ mixed {\"kind\":\"mixed\",\"versionKept\":true,\"vertices\":1612,\"nonFinite\":0,\"baked\":{\"mirrorErr\":8.49e-8,\"inwardRatio\":0,\"meanCos\":0.9872,\"meanReach\":0.7482,\"minReach\":0.0518,\"periods\":6,\"phases\":762,\"crestRange\":[0,1]},\"cycle\":{\"seaErr\":0.00000904,\"shoreErr\":0,\"backErr\":2.78e-17,\"backPeak\":0.2197,\"distRow\":[{\"t\":0,\"d\":1,\"back\":0},{\"t\":0.25,\"d\":0.6939,\"back\":0},{\"t\":0.5,\"d\":0.1731,\"back\":0},{\"t\":0"
+    },
+    {
+      "f": "smoke-fire-joint-curve-browser.cjs",
+      "code": 0,
+      "ms": 44528,
+      "tail": " \"bumps\": 0 | } |  | ALL PASS 12/12"
+    },
+    {
+      "f": "splash-crown-browser.cjs",
+      "code": 0,
+      "ms": 47015,
+      "tail": "  \"px32\": 0 |  }, |  \"noise\": 0 | }"
+    },
+    {
+      "f": "splice-polygon-c09-browser.cjs",
+      "code": 0,
+      "ms": 65175,
+      "tail": "ABRAW on {\"roof\":75821,\"wall\":8088} off {\"roof\":7483,\"wall\":0} | AB {\"on\":{\"roof\":75821,\"wall\":8088},\"off\":{\"roof\":7483,\"wall\":0},\"box\":[240,180,760,700],\"area\":270400} | REPORT {\"mixed\":{\"grid\":\"mixed\",\"cell\":0,\"ok\":true,\"errors\":[],\"emitted\":[{\"home\":36,\"fresh\":26,\"removed\":36,\"roofTris\":12}],\"fresh\":26,\"removed\":36,\"kept\":254,\"minAngleDeg\":0.68,\"areaCheck\":1.11e-15,\"halfedgeErrors\":1,\"euler\":0,"
+    },
+    {
+      "f": "squad-footprint-battle-browser.cjs",
+      "code": 1,
+      "ms": 18397,
+      "tail": "  PASS 菱形悬在旗杆顶上方 0.74 单位 — [0.74,0.74,0.74] |   PASS 菱形永远正对相机（billboard） — [1,1,1] |   PASS 箭尾有轨迹线（2 个端点，起点=出箭点） — [-1.8008850812911987,1.149999976158142,3.494994640350342] | FAIL 轨迹线随箭一起长（飞行时可见、端点跟着箭走）: flying true grown 0.0000"
+    },
+    {
+      "f": "stain-joint-curve-browser.cjs",
+      "code": 0,
+      "ms": 24381,
+      "tail": " ] | } |  | ALL PASS 13/13"
+    },
+    {
+      "f": "texel-skip-atlas-browser.cjs",
+      "code": 0,
+      "ms": 25368,
+      "tail": "PASS 1241096929490149376 atlas 128²/60 槽+32² 植物角 · 放大 1–3px 线（最近邻 12px）· 缩小 mip 收敛（mad 0.01136→0.00564）· 主场景 skinned 36555 / A-B 6603px / 回位 0 · 0 error"
+    },
+    {
+      "f": "texture-fields-browser.cjs",
+      "code": 0,
+      "ms": 49656,
+      "tail": "  { zoom: 4, width: 0.9960784313725517, partial: 128 }, |   { zoom: 8, width: 0.9960784313725508, partial: 64 }, |   { zoom: 16, width: 0.996078431372549, partial: 32 } | ]"
+    },
+    {
+      "f": "traffic-browser.cjs",
+      "code": 0,
+      "ms": 78615,
+      "tail": "  depthMin: 19.7, |   depthMax: 27.14, |   pixelRatio: 1 | }"
+    },
+    {
+      "f": "traffic-dots-browser.cjs",
+      "code": 0,
+      "ms": 45831,
+      "tail": "PASS passage dots readable {\"color\":\"ffffff\",\"size\":0.13,\"alphaTest\":0,\"toneMapped\":false,\"dots\":173,\"segments\":85,\"measured\":173,\"medianContrast\":40.4,\"readableShare\":0.688,\"whiteShare\":0.543,\"peakMedian\":226.4,\"errors\":[],\"segPitchSamples\":85,\"spacingPx\":15.47,\"spacingRatio\":2.21,\"pitchMin\":5.83,\"pitchMax\":48.13,\"sizeAttenuation\":true,\"effPx\":7,\"floorCss\":7,\"mode\":\"world\",\"dotPxNear\":7,\"dotPxFar"
+    },
+    {
+      "f": "traffic-fade-browser.cjs",
+      "code": 0,
+      "ms": 47985,
+      "tail": "PASS passage occlusion fade {\"pts\":[[561,658,0],[551,706,1],[573,644,2],[585,630,3],[1081,478,4],[1088,502,5],[1119,533,6],[1136,540,7],[1115,525,8],[1121,516,9],[485,716,10],[472,708,11],[945,772,12],[934,785,13],[958,762,14],[973,753,15],[785,367,16],[783,388,17],[777,371,18],[758,370,19],[780,379,20],[775,370,21],[453,459,22],[463,448,23],[270,645,24],[254,639,25],[287,649,26],[305,652,27],[274"
+    },
+    {
+      "f": "wake-fog-browser.cjs",
+      "code": 0,
+      "ms": 87838,
+      "tail": "    }, |     worldUnchanged: true |   } | ]"
+    },
+    {
+      "f": "wall-palette-backend-browser.cjs",
+      "code": 0,
+      "ms": 98653,
+      "tail": "[13:02:07] wait scene A-bad | [13:02:23] wait scene C | [13:02:50] wait scene C-off | PASS wall palette backend / palette.png hot reload / persistence {\"edits\":[{\"slot\":7,\"cells\":31,\"zeroed\":828,\"recolored\":828,\"pixDiff\":16563,\"restoreDiff\":0},{\"slot\":2,\"cells\":23,\"zeroed\":660,\"recolored\":660,\"pixDiff\":10102,\"restoreDiff\":0},{\"slot\":3,\"cells\":15,\"zeroed\":360,\"recolored\":360,\"pixDiff\":7539,\"restore"
+    },
+    {
+      "f": "wave-cycle-browser.cjs",
+      "code": 0,
+      "ms": 46704,
+      "tail": "    changedPixels: 1352, |     visiblePixels: 730 |   } | ]"
+    }
+  ]
+}

@@ -14,6 +14,14 @@
  * 与片 ③ 的连续抛火/持续燃烧不符。故把 `torches` 并进 `C03_DEFAULT_ON`，`?torches=0` 关档。
  *
  * 只看真画出来的像素（截图 PNG 解回来数橙色像素），不信 exit code。
+ *
+ * r322 修正（红单 `off burn=4.02 vs on 4.02` 的定性）：**不是产品缺陷，是夹具口径**。
+ * 老旧写法拿「无守军档」的 9s 总账 burn 做 on/off 差 —— 但 `battle.js` 里「维京在门口且无守军」
+ * 本身按 1/s 涨、越过 4 就 `lost`，两档都必然撞顶到 4.02，差额结构上恒为 0。火团的 +1.1
+ * （`battle-c03.js:211`）确实在加，只是被 1/s 的计时燃烧和 lost 闸门一起淹掉了。
+ * 故新增**隔离档** `torchIsolation()`：同一门口再放一名本队守军 → `defNear` 为真 → 计时燃烧
+ * 改走 0.5/s 衰减，burn 上只剩火团命中那一下。开档实测 maxBurn 1.04–1.10、命中 2–3 枚、
+ * 末值回落；关档 maxBurn 0。
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -123,9 +131,13 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
   const torchFixture = () => {
     const b = rea.battle, w = b.world;
     b.paused = true; b.scale = 1; b.wave = 2; b.nextWave = 1e9; b.t = 10;
+    // r322：整份屋表先留档 —— 后段「守军在门的隔离档」要另挑一栋没失守的屋，而此时 b.houses 只留一栋
+    window.__tfAllHouses = b.houses.slice();
     const h = b.houses.find((x) => x.door && !x.lost);
     const sq = b.squads.find((s) => s.alive);
     const u = sq.members.filter((m) => !m.dead)[0];
+    // r322：隔离档要往同一门口塞第二名（守军）—— 此时 sq.members 会被裁成一人，先把备用单位留档
+    window.__tfSpare = sq.members.filter((m) => !m.dead)[1] || null;
     const floor = w.top(h.door);
     b.houses = [h];
     sq.members = [u]; sq.alive = true;
@@ -190,6 +202,43 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     };
   }, sec);
 
+  /**
+   * r322 隔离档：把「维京在门口且无守军」这条**计时燃烧**（battle.js 里每分钟 +1/s）摘掉，
+   * 办法是往同一门口再放一名本队守军（`defNear` 为真 → burn 走 0.5/s 衰减）。
+   * 这样 burn 上只剩火团命中那一下的 +1.1，且能被逐帧看见 —— 旧写法的 on/off 总账差
+   * 结构上不可能成立：无守军时 burn 1/s 涨、>4 即 lost，两种档都在 4.02 撞顶（第 168 条口径）。
+   */
+  const torchIsolation = (sec = 8) => p.evaluate((s) => {
+    const b = rea.battle, w = b.world, c = b.c03, L = b.L;
+    b.paused = true; b.scale = 1; b.wave = 2; b.nextWave = 1e9; b.t = 10;
+    const h = (window.__tfAllHouses || b.houses).find((x) => x.door && !x.lost);
+    const sq = b.squads.find((x) => x.alive);
+    const pool = sq.members.filter((m) => !m.dead);
+    const vik = pool[0], def = pool[1] || window.__tfSpare;
+    if (!h || !vik || !def) return { skip: 'need house + two units', h: !!h, n: pool.length };
+    const floor = w.top(h.door);
+    b.houses = [h]; h.burn = 0; h.lost = false;
+    vik.team = 1; vik.squad = null; vik.cd = 100; vik.dead = false; vik.fall = null; vik.onBoat = null;
+    vik.x = h.door.cx; vik.z = h.door.cz; vik.y = floor * L; vik.navFloor = floor; vik.torchCd = 0;
+    def.team = 0; def.cd = 100; def.dead = false; def.fall = null; def.onBoat = null;
+    def.x = h.door.cx; def.z = h.door.cz; def.y = floor * L; def.navFloor = floor;
+    sq.members = [vik, def]; sq.alive = true; b.units = [vik, def];
+    const t0 = c.stats.torches, hits0 = c.stats.torchHits;
+    let maxBurn = 0; const trace = [];
+    b.paused = false;
+    for (let i = 0; i < Math.round(s * 60); i++) {
+      b.update(1 / 60);
+      maxBurn = Math.max(maxBurn, h.burn);
+      if (i % 30 === 0) trace.push({ s: +(i / 60).toFixed(1), burn: +h.burn.toFixed(2), hits: c.stats.torchHits - hits0 });
+    }
+    b.paused = true;
+    return {
+      on: c.on.torches, sec: s, hits: c.stats.torchHits - hits0, thrown: c.stats.torches - t0,
+      maxBurn: +maxBurn.toFixed(3), burnEnd: +h.burn.toFixed(3), lost: h.lost,
+      defenderAtDoor: !!def, trace,
+    };
+  }, sec);
+
   const houseScreen = () => p.evaluate(() => {
     const b = rea.battle, c = window.__tf.h.cell, cam = rea.view.camera;
     const p3 = [c.cx, b.world.top(c) * b.L + 0.25, c.cz, 1];
@@ -227,7 +276,14 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     // 屋在 burn>4 就失守（battle.js:1127），片中失守后不再抛 —— 所以连抛只发生在失守前那 ~4s 里
     check('连续抛多枚（2–2.8s 一枚，失守前）', rest.torches >= 2, `torches=${rest.torches} / 9s（屋 ${rest.lost ? '已失守' : '未失守'}）`);
     check('命中计数与抛出资数同步', rest.hits >= 2, `hits=${rest.hits} torches=${rest.torches}`);
-    check('命中加燃烧（不是只在失守后烧）', rest.burn >= 2.0, `burn=${rest.burn}`);
+    // r322：这一档没有守军，burn 本身按 1/s 涨、>4 即失守，所以总账在两档都会撞顶到 4.02 ——
+    // 「火团加了多少燃烧」只能在隔离档（守军在门，摘掉计时燃烧）里量，不在总账里量。
+    const isoOn = await torchIsolation(8);
+    out.isoOn = isoOn;
+    check('隔离档（守军在门）抛并命中火团', isoOn.hits >= 2, `hits=${isoOn.hits} thrown=${isoOn.thrown} maxBurn=${isoOn.maxBurn}`);
+    check('每枚火团真的抬高燃烧 ≈1.1', isoOn.maxBurn >= 1.0 && isoOn.maxBurn <= 1.25, `maxBurn=${isoOn.maxBurn}（命中即 +1.1，超 1.25 说明有别的加成）`);
+    check('守军在场时抬起的燃烧会衰减', isoOn.burnEnd < isoOn.maxBurn * 0.9, `maxBurn=${isoOn.maxBurn} → 末值 ${isoOn.burnEnd}（0.5/s）`);
+    check('隔离档不靠计时燃烧失守', isoOn.lost === false, `lost=${isoOn.lost} burnEnd=${isoOn.burnEnd}`);
 
     // ── B. 关档对照：?torches=0 同夹具 12s → 一枚都不抛、燃烧不涨 ─────────────────
     await p.goto('about:blank');
@@ -236,13 +292,12 @@ const inside = (pt, box, pad = 0) => pt[0] >= box[0] - pad && pt[0] <= box[2] + 
     const fxOff = await p.evaluate(torchFixture);
     const midOff = await runToMidFlight(12);
     const restOff = await runRest(9);
-    out.off = { torches: fxOff.torches, mid: midOff.torches, rest: restOff.torches, hits: restOff.hits, burn: restOff.burn };
+    const isoOff = await torchIsolation(8);
+    out.off = { torches: fxOff.torches, mid: midOff.torches, rest: restOff.torches, hits: restOff.hits, burn: restOff.burn, iso: isoOff };
     check('关档 torches 关', fxOff.torches === false, `c03.on.torches=${fxOff.torches}`);
     check('关档不抛火团', restOff.torches === 0 && restOff.hits === 0, `torches=${restOff.torches} hits=${restOff.hits}`);
-    // battle.js:1126 里「维京人在场且无守军」本身每秒 +dt 就够 4s 失守 —— 所以关档的 burn 不是 0，
-    // 关档该证明的是「没有 1.1/枚 的火团加成」，故与开档同夹具同秒数对比差额。
-    check('关档燃烧只按计时累计（无 1.1/枚 加成）', restOff.hits === 0 && (rest.burn - restOff.burn) > 0.9,
-      `off burn=${restOff.burn} vs on burn=${rest.burn}（差 ${(rest.burn - restOff.burn).toFixed(2)}）`);
+    check('关档隔离档燃烧零贡献', isoOff.hits === 0 && isoOff.maxBurn === 0,
+      `hits=${isoOff.hits} maxBurn=${isoOff.maxBurn}（对照开档 ${isoOn.maxBurn}）`);
     await p.evaluate(() => { rea.battle.paused = true; window.__tf.cam(); });
     await p.waitForTimeout(600);
     const shotOff = await p.screenshot({ path: path.join(dir, 'torch-fire-off-quad-r246.png') });

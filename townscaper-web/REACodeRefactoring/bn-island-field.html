@@ -20,6 +20,7 @@ button{font:inherit;padding:2px 10px;margin-right:6px}
 <label>种子<select id="seed"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
 <label>阶段<input id="phase" type="range" min="0" max="1" step="1" value="0"> <span id="phaseName">线框</span></label>
 <label>搭出进度<input id="reveal" type="range" min="0" max="1000" value="1000"></label>
+<label>搭出顺序<select id="order"><option value="front">多起点</option><option value="row">行序（旧）</option></select></label>
 <label><input id="houses" type="checkbox" checked>小屋</label>
 <label><input id="spin" type="checkbox" checked>环绕镜头</label>
 <span id="status">加载…</span>
@@ -28,12 +29,15 @@ button{font:inherit;padding:2px 10px;margin-right:6px}
 <canvas id="c"></canvas>
 <script type="module">
 import * as THREE from 'three';
-import { buildIsland, buildIslandGeometry, placeIslandHouses, MATERIAL } from './src/terrain/bn-island-field.js';
+import { buildIsland, buildIslandGeometry, placeIslandHouses, frontOrder, applyTriangleOrder, MATERIAL } from './src/terrain/bn-island-field.js';
 
 // 1579474420749725696：454 帧里只有一件事 —— 同一台种子化生成器把两组岛从线框搭出，再着上台地色。
 // 本页把 bn-island-field.js 的方格高度场（域扭曲 fbm + 脊线 → 径向衰减 → 台地量化 → 材质分类）
 // 渲成同一批三角：线框档画全部三角边、着色档画同一批三角的顶点色。
-// 与原片的差别：搭出顺序按三角行序（原片是自岛心向外）、机位与配色是本地近似、原生成器算法未公开。
+// 搭出顺序（r273 补齐）：片内是**多起点同时向外长、再连成一片**（f0001 两簇 → f0005 四到五片 →
+// f0012 铺到全幅），本页默认按 frontOrder() 的「8 个最远点采样起点 + 错峰启动」次序摊开三角，
+// `?order=row` 退回旧的三角数组（行序）档以便 A/B。机位与配色仍是本地近似；
+// 原生成器/真屋模算法未公开（卡点·C），黄顶小屋美术为本地近似（卡点·B）。
 
 const CELL = 0.42, HS = 0.55;
 const cv = document.getElementById('c');
@@ -44,9 +48,11 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#2c4a49');
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
 
-const state = { seed: 1, phase: 0, reveal: 1, houses: true, spin: true, yaw: -0.6, pitch: 0.86 };
+const QS = new URLSearchParams(location.search);
+const state = { seed: 1, phase: 0, reveal: 1, houses: true, spin: true, yaw: -0.6, pitch: 0.86, order: QS.get('order') === 'row' ? 'row' : 'front' };
 let field = null, geoCache = null, surface = null, wire = null, houseGroup = null;
-const stats = { triangles: 0, wireVertices: 0, houses: 0, candidates: 0, materials: {} };
+const stats = { triangles: 0, wireVertices: 0, houses: 0, candidates: 0, materials: {}, fronts: 0, orderMode: 'front' };
+const orderInfo = { keys: null, cellOf: null, seeds: [], rowKeys: null };
 
 function fieldFor(seed) {
   const f = buildIsland({ size: 96, seed, terraces: 5, roughness: 0.55, coast: 0.78 });
@@ -71,7 +77,21 @@ function segsFromTriangles(pos) {
 function build(seed) {
   for (const o of [surface, wire, houseGroup]) if (o) { scene.remove(o); o.geometry?.dispose?.(); o.material?.dispose?.(); }
   field = fieldFor(seed);
-  const g = buildIslandGeometry(field, { cell: CELL, heightScale: HS });
+  const raw = buildIslandGeometry(field, { cell: CELL, heightScale: HS });
+  // 搭出顺序：默认「多起点同时生长」（片内形制，见 src/terrain/bn-island-field.js#frontOrder）
+  const fo = frontOrder(raw.pos, { cell: CELL, n: field.n, count: 8, stagger: 0.03 });
+  const g = state.order === 'row' ? { pos: raw.pos, col: raw.col } : applyTriangleOrder(raw, fo.order);
+  const tri = Math.floor(g.pos.length / 9);
+  const front = state.order !== 'row';
+  // 第 i 个「被画出」的三角在原始几何里的下标 + 它的出场时刻（行序档即 i/tri）
+  const srcAt = (i) => (front ? fo.order[i] : i);
+  orderInfo.keys = Float32Array.from({ length: tri }, (_, i) => (front ? fo.keys[fo.order[i]] : i / tri));
+  orderInfo.cellOf = Int32Array.from({ length: tri }, (_, i) => fo.cellOf[srcAt(i)]);
+  orderInfo.seeds = fo.seeds;
+  orderInfo.stagger = fo.stagger;
+  orderInfo.kMax = fo.kMax;
+  stats.fronts = fo.seeds.length;
+  stats.orderMode = state.order;
   geoCache = g;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
@@ -87,19 +107,31 @@ function build(seed) {
   wire.frustumCulled = false;
   scene.add(wire);
 
-  // 小屋：placeIslandHouses 的平顶候选（同一场、同一种子），箱体 + 黄色屋顶
+  // 小屋：placeIslandHouses 的平顶候选（同一场、同一种子）—— 米白箱体墙 + 黄色**坡屋顶** + 烟囱。
+  // 片内 f0080–f0217 的屋是双坡屋顶（屋脊一条线）+ 端头烟囱，不是四棱锥；r273 按原尺寸帧改。
   houseGroup = new THREE.Group();
   const off = (field.n - 1) * CELL * 0.5;
+  const wallMat = new THREE.MeshBasicMaterial({ color: 0xd9cbae });
+  const roofMat = new THREE.MeshBasicMaterial({ color: 0xe8c15a });
+  const chimMat = new THREE.MeshBasicMaterial({ color: 0xbfae94 });
   for (const hs of field.houses.houses) {
     const x = hs.x * CELL - off, z = hs.z * CELL - off, y = hs.h * HS;
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(CELL * 2.1, CELL * 1.5, CELL * 2.1),
-      new THREE.MeshBasicMaterial({ color: 0xd9cbae }));
-    wall.position.set(x, y + CELL * 0.75, z);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(CELL * 1.75, CELL * (hs.spire ? 2.2 : 1.0), 4),
-      new THREE.MeshBasicMaterial({ color: 0xe8c15a }));
-    roof.rotation.y = Math.PI / 4;
-    roof.position.set(x, y + CELL * 1.5 + CELL * (hs.spire ? 1.1 : 0.5), z);
-    houseGroup.add(wall, roof);
+    const w = CELL * 2.1, hh = CELL * 1.5 * (hs.spire ? 1.45 : 1);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, hh, w), wallMat);
+    wall.position.set(x, y + hh * 0.5, z);
+    // 双坡屋顶：三角截面沿屋脊挤出（ExtrudeGeometry），屋脊沿 x 轴
+    const rise = CELL * (hs.spire ? 1.5 : 1.0);
+    const shape = new THREE.Shape();
+    shape.moveTo(-w * 0.62, 0); shape.lineTo(w * 0.62, 0); shape.lineTo(0, rise); shape.closePath();
+    const roofGeo = new THREE.ExtrudeGeometry(shape, { depth: w * 1.16, bevelEnabled: false });
+    roofGeo.translate(0, 0, -w * 0.58);
+    roofGeo.rotateY(Math.PI / 2); // 屋脊从 z 轴转到 x 轴
+    const roof = new THREE.Mesh(roofGeo, roofMat);
+    roof.position.set(x, y + hh, z);
+    // 烟囱：靠一端、略高出屋脊
+    const chim = new THREE.Mesh(new THREE.BoxGeometry(CELL * 0.34, CELL * 0.9, CELL * 0.34), chimMat);
+    chim.position.set(x + w * 0.28, y + hh + rise * 0.72, z + w * 0.22);
+    houseGroup.add(wall, roof, chim);
   }
   scene.add(houseGroup);
 
@@ -127,6 +159,7 @@ function apply() {
     `种子 ${state.seed} · 阶段 ${state.phase ? '着色' : '线框'} · 搭出 ${(frac * 100).toFixed(0)}%` +
     ` · 三角 ${tri}（已画 ${nTriDrawn}）· 线框端点 ${stats.wireVertices}` +
     `\n小屋 ${stats.houses} 座 / 平顶候选 ${stats.candidates} 格 · 材质格数 ${JSON.stringify(stats.materials)}` +
+    `\n搭出顺序 ${stats.orderMode === 'front' ? '多起点同时生长' : '行序（旧档）'} · 起点 ${stats.fronts} 个` +
     `\n坐标：cell ${CELL} · heightScale ${HS} · 海面格 ${stats.sea}（不建面）`;
 }
 const status = document.getElementById('status');
@@ -151,10 +184,11 @@ document.getElementById('phase').oninput = (e) => {
   apply();
 };
 document.getElementById('reveal').oninput = (e) => { state.reveal = +e.target.value / 1000; apply(); };
+document.getElementById('order').onchange = (e) => { state.order = e.target.value; build(state.seed); };
 document.getElementById('houses').onchange = (e) => { state.houses = e.target.checked; apply(); };
 document.getElementById('spin').onchange = (e) => { state.spin = e.target.checked; };
 
-resize(); build(1); placeCamera();
+resize(); document.getElementById('order').value = state.order; build(1); placeCamera();
 let last = performance.now();
 renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -167,10 +201,12 @@ renderer.setAnimationLoop((now) => {
 window.islandReview = {
   api: {
     get field() { return field; }, get stats() { return stats; }, get geometry() { return geoCache; },
+    get order() { return orderInfo; },
     camera, renderer, scene,
     setPhase(p) { state.phase = p; document.getElementById('phase').value = p; apply(); },
     setReveal(t) { state.reveal = t; document.getElementById('reveal').value = Math.round(t * 1000); apply(); },
     setSeed(s) { state.seed = s; document.getElementById('seed').value = s; build(s); },
+    setOrder(mode) { state.order = mode === 'row' ? 'row' : 'front'; document.getElementById('order').value = state.order; build(state.seed); },
     setHouses(on) { state.houses = on; document.getElementById('houses').checked = on; apply(); },
     setSpin(on) { state.spin = on; document.getElementById('spin').checked = on; },
     setView(yaw, pitch) { state.yaw = yaw; state.pitch = pitch; placeCamera(); },

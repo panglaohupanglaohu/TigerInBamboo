@@ -1,0 +1,19 @@
+{
+  "source": "r326 两红复核（夹具修好后重跑）",
+  "total": 2,
+  "bad": 1,
+  "results": [
+    {
+      "f": "house-char-browser.cjs",
+      "code": 0,
+      "ms": 27338,
+      "tail": "house-char-browser: ALL PASS | {\"ok\":true,\"stages\":{\"t0\":1795905088775,\"goto\":9096,\"battle.running\":11727,\"evaluate#char\":13239,\"evaluate#diff(readPixels 1280×900)\":14954,\"screenshot\":18681},\"diff\":{\"W\":1280,\"H\":900,\"n\":11365,\"pct\":0.99,\"dR"
+    },
+    {
+      "f": "shrub-wide-band-browser.cjs",
+      "code": 1,
+      "ms": 28779,
+      "tail": " } | }"
+    }
+  ]
+}

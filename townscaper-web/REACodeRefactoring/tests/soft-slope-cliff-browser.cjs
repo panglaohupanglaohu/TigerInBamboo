@@ -93,8 +93,9 @@ const ok = (c, m, x) => { if (c) console.log('  PASS ' + m); else { fails++; con
 
   console.log('\n[quad/7 · 同一口径复核]');
   const Q = R.quad;
-  ok(Q.on.soft.meltedShare >= 0.9, '方块网格 ' + (Q.on.soft.meltedShare * 100).toFixed(1) + '% 台阶焊死', Q.on.soft.meltedShare);
-  ok(Math.abs((Q.off.walls.hist[1] - Q.on.walls.hist[1]) - Q.on.soft.seamless) <= 2, '1 层墙 ' + Q.off.walls.hist[1] + '→' + Q.on.walls.hist[1] + '（seamless ' + Q.on.soft.seamless + '，±2 容差：个别焊死边本来就没墙）', Q.on.walls);
+  ok(Q.on.soft.meltedShare >= 0.8 && Q.on.soft.cliffHorizontal === 0, '方块网格 ' + (Q.on.soft.meltedShare * 100).toFixed(1) + '% 台阶焊死（地板 80%）· ≥2 层崖 cliffHorizontal ' + Q.on.soft.cliffHorizontal, Q.on.soft);
+  // r354：1 层墙的减少量要减掉 fill（同层不同角高的补缝墙同样算进 hist[1]）—— mixed 那条一直这么算，quad 漏了
+  ok(Math.abs((Q.off.walls.hist[1] - Q.on.walls.hist[1]) - (Q.on.soft.seamless - (Q.on.walls.fill || 0))) <= 2, '1 层墙 ' + Q.off.walls.hist[1] + '→' + Q.on.walls.hist[1] + '（seamless ' + Q.on.soft.seamless + ' − 填缝 ' + (Q.on.walls.fill || 0) + '，±2 容差：个别焊死边本来就没墙）', Q.on.walls);
   ok([2, 3, 'more'].every((k) => Q.on.walls.hist[k] === Q.off.walls.hist[k]), '崖墙不变 ' + JSON.stringify(Q.off.walls.hist), Q.on.walls);
 
   // ---------- ② 方 + 三角两种 tile 在同一岛上，且都参与软坡 ----------

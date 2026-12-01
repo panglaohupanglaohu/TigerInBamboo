@@ -5,12 +5,12 @@
       "mean": 0
     },
     "boilA": {
-      "changed": 20395,
-      "mean": 11.54
+      "changed": 20611,
+      "mean": 11.34
     },
     "boilB": {
-      "changed": 31149,
-      "mean": 15.36
+      "changed": 31738,
+      "mean": 15.11
     },
     "changed": [
       499,
@@ -21,9 +21,9 @@
     "frames": 44,
     "stampedBefore": 880,
     "cover": {
-      "f0": 3717,
-      "f10": 11862,
-      "f40": 18706
+      "f0": 3541,
+      "f10": 11481,
+      "f40": 18202
     },
     "atlas": {
       "size": 64,
@@ -43,53 +43,53 @@
     "painted": 4605,
     "stats": {
       "base": {
-        "n": 134663,
+        "n": 134694,
         "mean": [
-          47.9,
-          70.6,
-          73.1
+          48.5,
+          71.4,
+          73.7
         ],
         "top": "0,2,2",
-        "topShare": 0.625
+        "topShare": 0.573
       },
       "scribble": {
-        "n": 136096,
+        "n": 136152,
         "mean": [
-          42.1,
-          69.8,
-          81.7
+          42.7,
+          70.6,
+          82.4
         ],
         "top": "0,2,2",
-        "topShare": 0.618
+        "topShare": 0.567
       },
       "hot": {
-        "n": 151357,
+        "n": 151292,
         "mean": [
-          69.2,
-          58.9,
-          89.3
+          70.5,
+          59.6,
+          90.5
         ],
         "top": "0,2,2",
-        "topShare": 0.556
+        "topShare": 0.508
       }
     },
     "diff": {
       "scribble": {
-        "changed": 12195,
-        "mean": 14.22
+        "changed": 12658,
+        "mean": 14.35
       },
       "hot": {
-        "changed": 58914,
-        "mean": 58.27
+        "changed": 65401,
+        "mean": 60.11
       }
     },
     "layer": {
       "vertices": 36555,
       "skinned": 36555,
-      "slots": 26,
+      "slots": 27,
       "overflow": 0,
       "mismatch": 0,
-      "ms": 15
+      "ms": 16
     },
     "skinOn": 1,
     "sharedLeafTexture": true,

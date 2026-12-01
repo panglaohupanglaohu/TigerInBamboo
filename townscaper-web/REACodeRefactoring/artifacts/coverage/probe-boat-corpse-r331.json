@@ -1,0 +1,55 @@
+{
+  "grids": {
+    "quad": {
+      "before": {
+        "body": 24,
+        "blood": true
+      },
+      "afterDeath": {
+        "body": 25,
+        "blood": true,
+        "inUnits": 24
+      },
+      "goreOff": {
+        "body": 24,
+        "blood": false,
+        "unitStillInUnits": 24,
+        "deadFlag": true,
+        "bodyDeltaFromBefore": 0,
+        "bodyDeltaFromDeath": -1
+      },
+      "restore": {
+        "body": 25,
+        "blood": true
+      },
+      "crew": 8,
+      "boats": 1
+    },
+    "mixed": {
+      "before": {
+        "body": 24,
+        "blood": true
+      },
+      "afterDeath": {
+        "body": 25,
+        "blood": true,
+        "inUnits": 24
+      },
+      "goreOff": {
+        "body": 24,
+        "blood": false,
+        "unitStillInUnits": 24,
+        "deadFlag": true,
+        "bodyDeltaFromBefore": 0,
+        "bodyDeltaFromDeath": -1
+      },
+      "restore": {
+        "body": 25,
+        "blood": true
+      },
+      "crew": 8,
+      "boats": 1
+    }
+  },
+  "errors": []
+}

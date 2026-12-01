@@ -1,0 +1,72 @@
+{
+  "source": "never-run",
+  "all": 406,
+  "range": [
+    null,
+    null
+  ],
+  "total": 10,
+  "bad": 1,
+  "results": [
+    {
+      "f": "butterfly-closeup-r376-browser.cjs",
+      "code": 0,
+      "ms": 46667,
+      "tail": "运行时蝶（1 号）： {\"steps\":300,\"simSeconds\":5,\"radPx\":171.8,\"fitErrPx\":15.84,\"omega\":1.38,\"spotSwitches\":0,\"distToSpot\":{\"min\":0.058,\"mean\":0.23,\"max\":0.338},\"radWU\":0.237} | PASS butterfly closeup r376"
+    },
+    {
+      "f": "canopy-render-mode-browser.cjs",
+      "code": 0,
+      "ms": 15757,
+      "tail": "PASS canopy render-mode: crown n 9583px sat 0.6539→0.1127 mean 0.1284→0.6720 dim 2.14× returnMaxDiff 0 | no trunk chain"
+    },
+    {
+      "f": "climb-ledge-browser.cjs",
+      "code": 0,
+      "ms": 19875,
+      "tail": "  ok  关薄檐对照：reason=no-route、points=0（同夹具地面 1870 → 台地 225） |   ok  0 console error | ALL PASS climb-ledge"
+    },
+    {
+      "f": "render-modes-props-r372-browser.cjs",
+      "code": 0,
+      "ms": 46235,
+      "tail": "PASS badnorth/直出（sun 0.15）: 0.036→0.080（2.22×） | PASS badnorth/负对照 鸟轮廓外壳: 0.039→0.039 · 642px | ALL PASS 28.9s"
+    },
+    {
+      "f": "render-modes-veg-browser.cjs",
+      "code": 1,
+      "ms": 15396,
+      "tail": "uLight.4+albedo {\"n\":1640,\"sat\":0.6304,\"mean\":0.1504,\"std\":0.05,\"spread\":0.1253} | back    {\"n\":1639,\"sat\":0.6525,\"mean\":0.1216,\"std\":0.066,\"spread\":0.1044} | FAIL A/B 失效：停掉 setRenderMode 后植被照样变白（sat 0.6529 → 0.1166）"
+    },
+    {
+      "f": "terrain-strata-surface-browser.cjs",
+      "code": 0,
+      "ms": 17181,
+      "tail": " \"verts\": 64497 | } | PASS terrain-strata-surface"
+    },
+    {
+      "f": "waterfall-notch-browser.cjs",
+      "code": 0,
+      "ms": 14171,
+      "tail": "  PASS ⑥ 帘宽/龛宽 ≈ 0.85、水头压在龛顶下方 0.12–0.20 落差 — 帘跨 0.596 / 龛跨 0.701 = 0.85×（1.18 龛宽）；水头 1.275 低于龛顶 1.350 共 0.075 wu = 0.15 落差（NOTCH_W=0.7 NOTCH_UP=-0.18） |   PASS ⑦ 无页面异常 — 0 条 | PASS waterfall-notch-browser 7 checks"
+    },
+    {
+      "f": "blotch-soft-browser.cjs",
+      "code": 0,
+      "ms": 29385,
+      "tail": "  levelHeight: 0.5 | } | TEARDOWN close done"
+    },
+    {
+      "f": "boat-corpse-browser.cjs",
+      "code": 0,
+      "ms": 28291,
+      "tail": "    deathPoseCaptured: true |   } | ]"
+    },
+    {
+      "f": "navmesh-flow-blend-browser.cjs",
+      "code": 0,
+      "ms": 1961,
+      "tail": " \"ok\": true | } | PASS 导航面共边带浏览器验收"
+    }
+  ]
+}

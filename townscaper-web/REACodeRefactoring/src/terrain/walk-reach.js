@@ -12,13 +12,14 @@
  */
 const standable = (world, c) => { const t = world.top(c); return t >= 1 && !world.isSolid(c, t + 1); };
 
-/** 可走连通分量（单步高差 ≤ maxStep）。返回 { comp: Int32Array（-1 = 不可站）, count }。 */
-export function walkComponents(world, { maxStep = 1 } = {}) {
+/** 可走连通分量（单步高差 ≤ maxStep；waterStep = 河对河可跨的更大落差——水路上行）。返回 { comp: Int32Array（-1 = 不可站）, count }。 */
+export function walkComponents(world, { maxStep = 1, waterStep = 0 } = {}) {
   const cells = world.cells, comp = new Int32Array(cells.length).fill(-1); let count = 0;
+  const pass = (a, b, d) => Math.abs(d) <= maxStep || (waterStep > 0 && world.river[a] && world.river[b] && Math.abs(d) <= waterStep);
   for (const s of cells) {
     if (comp[s.id] >= 0 || !standable(world, s)) continue;
     const q = [s]; comp[s.id] = count;
-    while (q.length) { const c = q.pop(), t = world.top(c); for (const nid of c.edgeNeighbors) { if (nid < 0 || comp[nid] >= 0) continue; const o = cells[nid]; if (!standable(world, o) || Math.abs(world.top(o) - t) > maxStep) continue; comp[nid] = count; q.push(o); } }
+    while (q.length) { const c = q.pop(), t = world.top(c); for (const nid of c.edgeNeighbors) { if (nid < 0 || comp[nid] >= 0) continue; const o = cells[nid]; if (!standable(world, o) || !pass(c.id, nid, world.top(o) - t)) continue; comp[nid] = count; q.push(o); } }
     count++;
   }
   return { comp, count };
@@ -32,24 +33,24 @@ export function landRoute(world, from, to) {
   const out = []; for (let id = to.id; id >= 0; id = prev[id]) out.push(cells[id]); return out.reverse();
 }
 
-/** 路线上的「崖边」（高差 > maxStep 的相邻两步）。 */
-export function cliffCrossings(world, route, { maxStep = 1 } = {}) {
-  const out = []; for (let i = 1; i < route.length; i++) { const d = world.top(route[i]) - world.top(route[i - 1]); if (Math.abs(d) > maxStep) out.push({ i, a: route[i - 1], b: route[i], drop: Math.abs(d) }); } return out;
+/** 路线上的「崖边」（高差 > maxStep 的相邻两步；waterStep 放行河对河的大落差）。 */
+export function cliffCrossings(world, route, { maxStep = 1, waterStep = 0 } = {}) {
+  const out = []; for (let i = 1; i < route.length; i++) { const d = world.top(route[i]) - world.top(route[i - 1]); if (Math.abs(d) > maxStep && !(waterStep > 0 && world.river[route[i - 1].id] && world.river[route[i].id] && Math.abs(d) <= waterStep)) out.push({ i, a: route[i - 1], b: route[i], drop: Math.abs(d) }); } return out;
 }
 
 /**
  * 修补：沿 from→to 的忽略高度路线，把每条崖边的低侧格逐层加高，直到整条路线单步可跨。
  * 返回 { ok, raised: [{cell, from, to}], before, after }，before/after = { reachable（from、to 同一可走分量）, crossings, share（全岛可站格里与 from 同分量的比例） }。
  */
-export function repairReach(world, from, to, { maxStep = 1, maxRaise = 400 } = {}) {
-  const snap = () => { const route = landRoute(world, from, to), { comp } = walkComponents(world, { maxStep }); let land = 0, same = 0; for (const c of world.cells) if (standable(world, c)) { land++; if (comp[c.id] === comp[from.id]) same++; } return { reachable: comp[from.id] >= 0 && comp[from.id] === comp[to.id], crossings: route ? cliffCrossings(world, route, { maxStep }).length : null, share: land ? same / land : 0, routeLen: route?.length ?? null }; };
+export function repairReach(world, from, to, { maxStep = 1, waterStep = 0, maxRaise = 400 } = {}) {
+  const snap = () => { const route = landRoute(world, from, to), { comp } = walkComponents(world, { maxStep, waterStep }); let land = 0, same = 0; for (const c of world.cells) if (standable(world, c)) { land++; if (comp[c.id] === comp[from.id]) same++; } return { reachable: comp[from.id] >= 0 && comp[from.id] === comp[to.id], crossings: route ? cliffCrossings(world, route, { maxStep, waterStep }).length : null, share: land ? same / land : 0, routeLen: route?.length ?? null }; };
   const before = snap(), raised = [];
   for (let guard = 0; guard < maxRaise; guard++) {
     const route = landRoute(world, from, to); if (!route) return { ok: false, reason: 'no land route', raised, before, after: snap() };
-    const cr = cliffCrossings(world, route, { maxStep }); if (!cr.length) break;
+    const cr = cliffCrossings(world, route, { maxStep, waterStep }); if (!cr.length) break;
     const { a, b } = cr[0], low = world.top(a) < world.top(b) ? a : b, high = low === a ? b : a;
     // 两种补法挑「新增断边更少」的：低侧加高一层（台阶），或高侧削低一层（REA island.js 的削台）；平局取加高。
-    const broken = (c, t) => c.edgeNeighbors.reduce((n, nid) => { if (nid < 0) return n; const o = world.cells[nid]; return n + (standable(world, o) && Math.abs(world.top(o) - t) > maxStep ? 1 : 0); }, 0);
+    const broken = (c, t) => c.edgeNeighbors.reduce((n, nid) => { if (nid < 0) return n; const o = world.cells[nid]; return n + (standable(world, o) && Math.abs(world.top(o) - t) > maxStep && !(waterStep > 0 && world.river[c.id] && world.river[nid] && Math.abs(world.top(o) - t) <= waterStep) ? 1 : 0); }, 0);
     const tl = world.top(low), th = world.top(high);
     const touched = (c, dir) => raised.some((x) => x.cell === c.id && (dir > 0 ? x.carve : !x.carve));   // 不来回改同一格（防振荡）
     const raiseCost = broken(low, tl + 1) - broken(low, tl), carveCost = th > 1 && world.isRock(high, th) && !touched(high, -1) ? broken(high, th - 1) - broken(high, th) : Infinity;

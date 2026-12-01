@@ -7,18 +7,18 @@
         true,
         true
       ],
-      "threshold": 25.24,
+      "threshold": 25.275,
       "near": 40,
       "far": 39,
       "meshCounts": [
-        12,
+        13,
         18,
-        10
+        9
       ],
       "farCounts": [
-        24,
+        23,
         9,
-        6
+        7
       ],
       "farVisible": true,
       "sharedAtlas": true,
@@ -62,7 +62,7 @@
         "basic,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,2055,514,srgb,(shader) => {\n    if (water) shader.uniforms.uWater = water;\n    shader.vertexShader = shader.vertexShader\n      .replace('#include <common>', '#include <common>\\nattribute float aSpan;\\nattribute float aWing;\\nvarying float vDepth;')\n      .replace('#include <begin_vertex>', `#include <begin_vertex>\n        float ang = aWing * smoothstep(0.0, 0.03, aSpan);\n        float sx = sign(transformed.x);\n        // 翅膀绕身体轴（z）转：外侧越远抬得越高；翅尖再多弯一点\n        float bend = ang * (1.0 + 0.6 * smoothstep(0.12, 0.21, aSpan));\n        transformed.y += sin(bend) * aSpan;\n        transformed.x = sx * (aSpan * cos(bend)) + (aSpan < 0.0001 ? transformed.x : 0.0);`)\n      .replace('#include <project_vertex>', '#include <project_vertex>\\nvDepth = -(modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y;');\n    patchFragment(shader, reflect);\n  }",
         "10,11,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,3,2560,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "basic,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,514,srgb,c01haze",
-        "12,13,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,3,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+        "12,13,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,3,2560,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "14,15,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "16,17,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "basic,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,514,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
@@ -117,8 +117,8 @@
         "31,32,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,2560,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "10,11,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,2560,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,514,srgb,c01haze",
-        "12,13,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
-        "shadow,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,514,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+        "12,13,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,2560,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+        "shadow,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,514,srgb,town-shadow-soften",
         "14,15,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "16,17,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,514,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
@@ -143,15 +143,11 @@
         "33,34,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,3,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,15,133634,srgb,(sh) => {\n      sh.vertexShader = sh.vertexShader\n        .replace('#include <common>', '#include <common>\\nattribute float aSpan;\\nattribute float aFlap;')\n        .replace('#include <begin_vertex>', `#include <begin_vertex>\n          float sx = sign(transformed.x);\n          transformed.y += sin(aFlap) * aSpan;\n          transformed.x = sx * aSpan * cos(aFlap);`);\n    }",
         "33,34,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,512,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
-        "0,1,FLOWER,0,TW,0.1400,TH,0.1650,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,133632,srgb,(sh, r) => { prev?.call(mat, sh, r); Object.assign(sh.uniforms, u); patchTuftShader(sh); }+c11-grassline",
-        "0,1,FLOWER,0,TW,0.1400,TH,0.1650,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,133632,srgb,(sh, r) => { prev?.call(mat, sh, r); Object.assign(sh.uniforms, u); patchTuftShader(sh); }+c11-grassline",
+        "35,36,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,133632,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+        "35,36,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,133632,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
         "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,133634,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
-        "35,36,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,133632,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
-        "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,2051,133634,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
-        "physical,STANDARD,,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,2051,131586,srgb,(sh, r) => { prev?.call(mat, sh, r); Object.assign(sh.uniforms, u); patchShrubShader(sh, view.levelHeight); }+view-shading-r55+c11-shrubband",
-        "37,38,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,7,133632,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
-        "physical,STANDARD,,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,2051,131586,srgb,(sh, r) => { prev?.call(mat, sh, r); Object.assign(sh.uniforms, u); patchShrubShader(sh, view.levelHeight); }+view-shading-r55+c11-shrubband",
-        "37,38,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,7,133632,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+        "37,38,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,3,133632,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+        "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,2,0,0,0,1,0,1,0,0,0,0,1,4,0,0,0,2051,133634,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
       ],
       "leafDepthCompiled": true,
       "shadowMapExists": true,

@@ -49,7 +49,12 @@ const OUT = path.join(ROOT, 'artifacts/coverage');
   if (report.off.gridVisible || report.off.facesVisible) problems.push('默认就显示了格网/格面');
 
   await p.evaluate(() => reaView.setDebug('flow', true));
-  await p.waitForTimeout(2200);
+  // 第 396 轮：原写法固定 waitForTimeout(2200) —— 实测开档后要等 battle 跑满一个流场重建周期
+  //   （flowT 0.25 模拟秒；本机 4.5fps + dt=min(dt,0.05) ⇒ 墙钟 ~2.0s）才第一次 #drawFlow，
+  //   采样点正好落在绘制之前就整档读到 0（cellsDrawn/gridEdges/legend 全 null），看似「调试层坏了」。
+  //   改成等条件成立（最多 15s），不靠墙钟猜。
+  await p.waitForFunction(() => (reaView.battle?.flowCellsDrawn || 0) > 0, null, { timeout: 15000 });
+  await p.waitForTimeout(300);
   report.unit = await stat();
   await p.screenshot({ path: path.join(OUT, 'r62-flow-unit.png') });
 

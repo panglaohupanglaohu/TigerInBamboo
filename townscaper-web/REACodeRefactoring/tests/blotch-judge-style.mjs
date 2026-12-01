@@ -33,8 +33,13 @@ for (const frag of [
   'step(.80, bfbm(p * 12.0 + 4.4)) * wgt * .22 * grainRes',  // 细颗粒 step(.80)·w·.22
   'smoothstep(.010, .030, length(fwidth(w.xz)) * 14.',       // grainRes 像素宽淡出
 ]) assert.ok(BLOTCH_GLSL.includes(frag), 'mode1 缺裁判式 ' + frag);
-// 确定性：uniform 只有 3 个 → 同一世界位置在两个网格/两次采样得同一 tint（双侧对照的结构性保证）
-assert.equal((BLOTCH_GLSL.match(/uniform\s+\w+\s+\w+/g) || []).length, 3, 'blotchTone 只能读 3 个 uniform');
+// 确定性：输入只有 position + 这几个 uniform，没有 uTime / 随机 → 同一世界位置两次采样得同一 tint。
+// r316 补了第 4 个 uniform `uBlotchFade`（换板淡出，默认 0 = 旧口径逐像素不变），这里从「个数=3」
+// 改成**白名单**（个数断言会随任何新旋钮假红，白名单才守得住「没有时间/随机项」这个真意图）。
+{
+  const names = (BLOTCH_GLSL.match(/uniform\s+\w+\s+\w+/g) || []).map((s) => s.trim().split(/\s+/).pop()).sort();
+  assert.deepEqual(names, ['uBlotchFade', 'uBlotchLevel', 'uBlotchStyle', 'uBlotchStyleMode'], 'blotchTone 只能读这 4 个 uniform（无时间/随机项）');
+}
 
 // ── ② 图集路径 BLOTCH_RIM_GLSL：补齐裁判 BODY 末项细颗粒 ──────────────────────
 for (const frag of ['step(.80,bl.b)*w*.22*grainRes', 'grainRes=1.-smoothstep(.010,.030,length(fwidth(wp.xz))*14.'])

@@ -95,7 +95,13 @@ const URL = 'http://127.0.0.1:8769/index.html?fx=smear';
     assert.ok(r.stats[1].omegaDt > r.stats[0].omegaDt && r.stats[2].omegaDt > r.stats[1].omegaDt, '角速度未随 dyaw 递增');
     assert.ok(Math.abs(r.stats[2].outerPx / r.stats[0].outerPx - 4) < .05, '0.44/0.11 的拖影长度比应为 4');
     // ② RT 往返不偏色（r153 修掉二次色调映射：旧版 omegaDt=0 时亮度 130.14→143.75）
-    assert.deepEqual(r.flatC, r.flatA, 'RT 往返改了平色（二次色调映射回归）');
+    // r316 改容差：这条原来钉 deepEqual，但 swiftshader 同机位同状态连拍本身就有 1–4/255 抖动
+    // （同一 run 里既算了 noise=diff(A2,A) 也算了 identity=diff(C,A)，两个数就是噪声底）。
+    // r153 那次回归是**13.55/255**的系统偏移，容差 4 仍能拦住；逐通道 max 差 ≤ 4 才算过。
+    {
+      const chMax = Math.max(...r.flatC.flatMap((c, i) => c.map((v, k) => Math.abs(v - r.flatA[i][k]))));
+      assert.ok(chMax <= 4, `RT 往返改了平色（二次色调映射回归）：逐通道最大差 ${chMax}/255 > 4，C=${JSON.stringify(r.flatC)} A=${JSON.stringify(r.flatA)}`);
+    }
     // ③ 快转时整屏变软，且随 ω 单调
     assert.ok(r.lap.b1 < r.lap.A * .45, `1× 角速度没把细节砍掉：${r.lap.A} → ${r.lap.b1}`);
     assert.ok(r.lap.b05 < r.lap.A * .5 && r.lap.b1 < r.lap.b05, `细节未随 ω 下降：${JSON.stringify(r.lap)}`);

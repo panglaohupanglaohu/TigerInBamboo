@@ -1,0 +1,52 @@
+{
+  "hoverCell": [
+    3,
+    4
+  ],
+  "expanded": {
+    "cell": 35,
+    "x": 232,
+    "y": 98,
+    "w": 93,
+    "h": 360,
+    "col": 3,
+    "row": 4,
+    "variant": null,
+    "candidates": 27
+  },
+  "elsewhere": 56,
+  "gutterBefore": [
+    58,
+    52,
+    70
+  ],
+  "gutterAfter": [
+    225,
+    199,
+    143
+  ],
+  "border": [
+    236,
+    230,
+    242
+  ],
+  "ui": {
+    "exists": true,
+    "disabled": true,
+    "text": "",
+    "bg": "rgb(74, 67, 87)",
+    "w": 132,
+    "caret": true,
+    "caretBg": "rgb(255, 255, 255)",
+    "caretW": 11,
+    "order": [
+      "reset",
+      "solve",
+      "caret",
+      "ghost",
+      "play",
+      "conflict"
+    ]
+  },
+  "errors": []
+}

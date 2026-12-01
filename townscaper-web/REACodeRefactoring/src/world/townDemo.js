@@ -33,17 +33,24 @@ const SCHEMES = [
   [0, 3, 1, 2, 5, 13],
 ];
 
-export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex = -1) {
+export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex = -1, opts = {}) {
   const rnd = mulberry32(seed);
   const cells = town.grid.cells;
   town.reset();
+
+  // 1215642481162887168：片子里小镇是**从空水面逐块长出来**的（330 帧，块整块出现）。
+  // opts.record 收到按真实写入顺序排的步骤表，供 town-growth.js 回放；不传则不记录、行为完全不变。
+  const log = opts.record || null;
+  const write = (c, h) => { town.fill(c, h); if (log) log.push({ op: 'fill', id: c.id, lv: h }); };
+  const solid = (c, lv, on) => { town.setSolid(c, lv, on); if (log) log.push({ op: 'solid', id: c.id, lv, on }); };
+  const ink = (c, slot) => { town.color[c.id] = slot; if (log) log.push({ op: 'color', id: c.id, slot }); };
 
   const near = (c) => Math.hypot(c.cx, c.cz);
   const neighbours = (cell) => cell.edgeNeighbors.filter((id) => id >= 0).map((id) => cells[id]);
   const centre = cells.reduce((best, c) => (near(c) < near(best) ? c : best), cells[0]);
   const pick = (arr) => arr[(rnd() * arr.length) | 0];
   const scheme = schemeIndex >= 0 ? SCHEMES[schemeIndex % SCHEMES.length] : pick(SCHEMES);
-  const paint = (c) => { town.color[c.id] = pick(scheme); };
+  const paint = (c) => ink(c, pick(scheme));
 
   // ---- 1. quay -------------------------------------------------------------
   const quay = new Set([centre.id]);
@@ -63,7 +70,7 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
     if (quay.has(c.id)) continue;
     if (neighbours(c).filter((nb) => quay.has(nb.id)).length >= 3) quay.add(c.id);
   }
-  for (const id of quay) town.fill(cells[id], 1);
+  for (const id of quay) write(cells[id], 1);
   let reserved = new Set();
   const onQuay = (c) => quay.has(c.id) && town.top(c) === 1 && !reserved.has(c.id);
 
@@ -79,14 +86,14 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
       const c = cells[id];
       for (const o of [...c.edgeNeighbors, ...c.cornerNeighbors]) if (o >= 0 && !patch.has(o)) ring.add(o);
     }
-    for (const id of patch) { quay.add(id); town.fill(cells[id], 1); }
+    for (const id of patch) { quay.add(id); write(cells[id], 1); }
     reserved = patch;
     const ringColour = pick(scheme);
     for (const id of ring) {
       const c = cells[id];
       if (!quay.has(id)) { quay.add(id); }
-      town.fill(c, 2 + (rnd() < 0.25 ? 1 : 0));
-      town.color[id] = rnd() < 0.75 ? ringColour : pick(scheme);
+      write(c, 2 + (rnd() < 0.25 ? 1 : 0));
+      ink(c, rnd() < 0.75 ? ringColour : pick(scheme));
     }
   }
 
@@ -101,8 +108,8 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
     let cur = start;
     let prev = null;
     for (let k = 0; k < len && cur; k++) {
-      town.fill(cur, Math.max(town.top(cur), height));
-      town.color[cur.id] = rnd() < 0.85 ? colour : pick(scheme);
+      write(cur, Math.max(town.top(cur), height));
+      ink(cur, rnd() < 0.85 ? colour : pick(scheme));
       // keep going roughly straight: prefer the edge opposite the one we came in
       const opts = neighbours(cur).filter((nb) => onQuay(nb));
       let next = null;
@@ -121,7 +128,7 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
   const houses = cells.filter((c) => town.top(c) >= 2);
   for (let t = 0; t < 4 && houses.length; t++) {
     const c = pick(houses);
-    town.fill(c, Math.min(7, town.top(c) + 2 + ((rnd() * 3) | 0)));
+    write(c, Math.min(7, town.top(c) + 2 + ((rnd() * 3) | 0)));
     paint(c);
   }
 
@@ -132,8 +139,8 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
     const e = c.edgeNeighbors;
     const axis = [0, 1].find((i) => e[i] >= 0 && e[i + 2] >= 0 && town.top(cells[e[i]]) >= 3 && town.top(cells[e[i + 2]]) >= 3);
     if (axis === undefined) continue;
-    town.setSolid(c, 3, true);
-    town.color[c.id] = town.color[e[axis]];
+    solid(c, 3, true);
+    ink(c, town.color[e[axis]]);
     break;
   }
 
@@ -142,11 +149,11 @@ export function generateTown(town, seed = (Math.random() * 1e9) | 0, schemeIndex
     const shoreCells = cells.filter((c) => !quay.has(c.id) && neighbours(c).some((nb) => quay.has(nb.id)));
     const c = shoreCells.length ? pick(shoreCells) : null;
     if (c) {
-      town.setSolid(c, 2, true);
-      town.setSolid(c, 3, true);
+      solid(c, 2, true);
+      solid(c, 3, true);
       paint(c);
       const nb = neighbours(c).find((x) => !quay.has(x.id) && town.top(x) === 0);
-      if (nb) { town.setSolid(nb, 3, true); town.color[nb.id] = town.color[c.id]; }
+      if (nb) { solid(nb, 3, true); ink(nb, town.color[c.id]); }
     }
   }
 

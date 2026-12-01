@@ -21,8 +21,17 @@ const {chromium}=require('playwright'),fs=require('fs');
    const drift=error(getPose(),boat.mesh.matrix.clone().multiply(anchor)),rollChange=Math.abs(oldRoll-boat.mesh.rotation.z);
    b.group.updateMatrixWorld(true);const arrowDrift=error(a.mesh.matrixWorld,boat.mesh.matrixWorld.clone().multiply(arrowLocal));
    if(drift>1e-6||rollChange<.001||arrowDrift>1e-9||!anchor.equals(u.corpseAnchor))throw Error('attachment drift');
-   const before=b.mBody.count;rea.view.goreOff=true;b.update(0);if(b.mBody.count!==before-1||b.blood.visible)throw Error('gore off failed');
-   rea.view.goreOff=false;b.update(0);if(b.mBody.count!==before||!b.blood.visible)throw Error('gore restore failed');
+   // r331：`mBody.count` 读的是**LOD 剔除后**的保留实例数（`unit-batch-lod.js` 的 `compactInstances` 会把 count 改成 kept），
+   // 船上尸体在多数机位下被视锥/尺寸剔掉 ⇒ 「goreOff 后 count 必须 −1」会随视角假红（r331 门禁 quad 过、mixed 不过，
+   // 同机位两次跑也不一样）。这里量之前先临时关掉 LOD，让 count 回到「#draw 真的画了几个」这个语义上；量完还原。
+   const lodWas=b.unitLodEnabled;b.unitLodEnabled=false;b.update(0);
+   const before=b.mBody.count;
+   rea.view.goreOff=true;b.update(0);
+   const offCount=b.mBody.count,offBlood=b.blood.visible;
+   if(offCount!==before-1||offBlood)throw Error('gore off failed '+JSON.stringify({before,offCount,offBlood}));
+   rea.view.goreOff=false;b.update(0);const backCount=b.mBody.count;b.unitLodEnabled=lodWas;b.update(0);
+   if(backCount!==before||!b.blood.visible)throw Error('gore restore failed '+JSON.stringify({before,backCount,blood:b.blood.visible}));
+   // 保留原断言位置：goreOff 已在上方连读数带断言一起做过（见 before/offCount/backCount）
    b.group.position.set(0,0,0);b.group.rotation.set(0,0,0);b.group.scale.setScalar(1);b.group.updateMatrixWorld(true);
    rea.view.target.copy(boat.mesh.position);rea.view.distance=3.5;rea.view.updateCamera();
    window.boatCorpseFixture={boat,unit:u};

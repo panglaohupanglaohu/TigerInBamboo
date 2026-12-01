@@ -50,6 +50,26 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
       const trim = new T.Mesh(new T.BoxGeometry(0.96, 0.5, 0.96), new T.MeshLambertMaterial({ color: '#c2543f' }));
       trim.position.y = 2.75; scene.add(trim);
       r2.render(scene, cam);
+      /* r397 · 对照组（口径 252/253）：`postCount >= 20` 是绝对计数，没有「关档」就证不了这 20 根
+       * 立杆是 lighthouse 造出来的、而且是「海边细塔」规则筛出来的。这里用同一构造器跑三种
+       * 「不该有塔」的世界 + 一次重复读：①矮塔（t<MIN_H）②塔顶是岩（isRock）③内陆（六邻都高于 t-2）
+       * ④邻格只低 1 层（不 slim）⑤同世界连刷两次（零差）。 */
+      const probe = (world) => { const q = new Lighthouses({ scene: new T.Scene(), levelHeight: 0.5, uTime, uNight }); return { n: q.refresh(world), posts: (() => { let k = 0; q.group.traverse((o) => { if (o.name === 'railpost') k++; }); return k; })() }; };
+      const mkWorld = (h, nbrH, rock) => ({
+        cells: [{ id: 1, cx: 0, cz: 0, size: 1.0, n: 6, h }],
+        top: (c) => c.h,
+        isRock: () => !!rock,
+        neighbor: (c, i) => (nbrH === null ? null : { id: 10 + i, h: nbrH }),
+      });
+      const good = mkWorld(6, null, false);
+      const neg = {
+        short: probe(mkWorld(1, null, false)).n,          // t < MIN_H
+        rock: probe(mkWorld(6, null, true)).n,            // 顶上不是建筑
+        inland: probe(mkWorld(6, 3, false)).n,            // 六邻都高于 t-2 → 不 slim
+        notch: probe(mkWorld(6, 5, false)).n,             // 只低 1 层 → 仍不 slim
+        repeat: [probe(good).n, probe(good).n, probe(good).posts],
+        goodPosts: probe(good).posts,
+      };
       return {
         count: n,
         lanternGeom: lantern?.geometry?.type, lanternSize: { x: +ls.x.toFixed(3), y: +ls.y.toFixed(3), z: +ls.z.toFixed(3) },
@@ -57,6 +77,7 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
         roofGeom: roof?.geometry?.type, roofSegments: roof?.geometry?.parameters?.radialSegments,
         deckGeom: deck?.geometry?.type, postCount,
         postsNamed: Object.keys(byName),
+        neg,
         png: canvas.toDataURL('image/png').split(',')[1],
       };
     });
@@ -70,6 +91,13 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
     assert.equal(r.roofSegments, 4, `屋顶应是四坡（4 段），实际 ${r.roofSegments}`);
     assert.equal(r.deckGeom, 'BoxGeometry', `观景台应是方形，实际 ${r.deckGeom}`);
     assert.ok(r.postCount >= 20, `栏杆立杆应有 20+ 根，实际 ${r.postCount}`);
+    // r397 · 对照组：三种「不该有塔」的世界一座都不建，同世界连刷两次零差（界取自实测，见证据 md）
+    assert.equal(r.neg.short, 0, `矮塔（t<MIN_H）不该建灯塔，实际 ${r.neg.short}`);
+    assert.equal(r.neg.rock, 0, `塔顶是岩不该建灯塔，实际 ${r.neg.rock}`);
+    assert.equal(r.neg.inland, 0, `内陆（六邻都高于 t-2）不该建灯塔，实际 ${r.neg.inland}`);
+    assert.equal(r.neg.notch, 0, `邻格只低 1 层（不 slim）不该建灯塔，实际 ${r.neg.notch}`);
+    assert.equal(r.neg.repeat[0], r.neg.repeat[1], `同世界连刷两次必须零差：${r.neg.repeat[0]} vs ${r.neg.repeat[1]}`);
+    assert.ok(r.neg.goodPosts >= 20 && r.neg.goodPosts === r.neg.repeat[2], `孤立好塔应复现同一根数：${r.neg.goodPosts} / ${r.neg.repeat[2]}`);
 
     console.log(JSON.stringify(r, null, 2).replace(/"png": "[^"]*"/, '"png": "<omitted>"'));
     assert.deepEqual(errors, []);

@@ -66,24 +66,90 @@ const BASE = 'http://127.0.0.1:8769';
     await page.waitForFunction(() => (window.rea?.world?.cells?.length || 0) > 10 && rea.view.renderer.info.render.calls > 0, null, { timeout: 90000 });
     const scene = await page.evaluate(() => {
       const g = rea.grid, w = rea.world, v = rea.view;
+      const f = (x) => x.toFixed(3);
       const sides = {}; for (const c of g.cells) sides[c.n] = (sides[c.n] || 0) + 1;
       let land = 0, river = 0; const lv = new Set();
       for (const c of g.cells) { const t = w.top(c); if (t > 0) { land++; lv.add(+t.toFixed(3)); } if (w.river[c.id]) river++; }
       v.setDebug('grid', true); v.setGridSurface?.(true);
       const arr = v.gridLines.geometry.attributes.position.array;
-      const uniq = new Set();
-      for (let i = 0; i < arr.length; i += 6) {
-        const a = [arr[i], arr[i + 1], arr[i + 2]].map((x) => x.toFixed(3)).join(','), b = [arr[i + 3], arr[i + 4], arr[i + 5]].map((x) => x.toFixed(3)).join(',');
-        uniq.add(a < b ? a + '|' + b : b + '|' + a);
+      /* 第 339 轮：段数必须**先分类再比**。原来把整条 position 数组去重后除以陆地格，
+         分子里混了两样东西：① 同一 XZ 边在两侧格高不同时按各自 y 各画一次（各层自己的沿口边，
+         不是多画）；② 落崖竖边（每起一条掉边在两个端点各一根）。分母却只数陆地格。
+         现改成三条**精确恒等式**，与世界的规模/崖量无关：
+           (a) 2×shared + single == n×land     —— 每陆地格 n 条边入射，内部边被两侧各数一次；
+           (b) hXZ == shared + single          —— 水平段去重后就是图上的边，一条不多一条不少；
+           (c) 水平边最多被画 2 次（两侧各一次），且 2 次 ⟺ 两侧格顶不同高；
+         竖边另计（每根都必须落在「有更低邻格的陆地格顶点」上，才算没乱画）。 */
+      const horiz = new Map(), verts = [], perEdge = new Map();
+      const edgeCells = new Map(), vtxLower = new Set();
+      for (const c of g.cells) {
+        const t = w.top(c); if (!(t > 0)) continue;
+        for (let i = 0; i < c.n; i++) {
+          const a = c.pts[i], b = c.pts[(i + 1) % c.n];
+          const ka = f(a.x) + ',' + f(a.z), kb = f(b.x) + ',' + f(b.z);
+          const ek = ka < kb ? ka + '>' + kb : kb + '>' + ka;
+          (edgeCells.get(ek) || edgeCells.set(ek, []).get(ek)).push(+w.top(c).toFixed(3));
+          const nb = w.neighbor(c, i);
+          if (nb && w.top(nb) < t) { vtxLower.add(f(a.x) + ',' + f(a.z)); vtxLower.add(f(b.x) + ',' + f(b.z)); }
+        }
       }
-      const f = w.riverFlow?.version === w.version ? w.riverFlow : null;
-      return { cells: g.cells.length, sides, land, levels: lv.size, river, gridSegments: uniq.size, reaches: (f?.paths || []).length, mouths: (f?.mouths || []).length };
+      let vertOnLowerVertex = 0, vertOffGraph = 0, hDrawnSum = 0;
+      for (let i = 0; i < arr.length; i += 6) {
+        const x0 = arr[i], y0 = arr[i + 1], z0 = arr[i + 2], x1 = arr[i + 3], y1 = arr[i + 4], z1 = arr[i + 5];
+        if (Math.abs(y0 - y1) < 1e-6) {
+          const ka = f(x0) + ',' + f(z0), kb = f(x1) + ',' + f(z1);
+          const ek = ka < kb ? ka + '>' + kb : kb + '>' + ka;
+          const up = [x0, y0, z0, x1, y1, z1].map(f).join(','), dn = [x1, y1, z1, x0, y0, z0].map(f).join(',');
+          const sok = up < dn ? up + '|' + dn : dn + '|' + up;
+          if (!horiz.has(sok)) horiz.set(sok, { ek, y: y0 });
+          perEdge.set(ek, (perEdge.get(ek) || 0) + 1);
+        } else {
+          verts.push([x0, y0, z0, x1, y1, z1]);
+          if (vtxLower.has(f(x0) + ',' + f(z0)) && Math.abs(x0 - x1) < 1e-6 && Math.abs(z0 - z1) < 1e-6) vertOnLowerVertex++; else vertOffGraph++;
+        }
+      }
+      for (const v of perEdge.values()) hDrawnSum += v;
+      let shared = 0, single = 0;
+      for (const ts of edgeCells.values()) { if (ts.length > 1) shared++; else single++; }
+      const hXZ = perEdge.size;
+      // 水平边被画几次 vs 两侧格顶是否不同（逐边核对）
+      let multBad = 0, multChecked = 0, multMax = 0;
+      for (const [ek, n] of perEdge) {
+        multMax = Math.max(multMax, n);
+        const ts = edgeCells.get(ek) || [];
+        if (ts.length !== 2) continue;
+        multChecked++;
+        const diff = Math.abs(ts[0] - ts[1]) > 1e-6;
+        if ((n === 2) !== diff) multBad++;
+      }
+      const singleMult = [...perEdge].filter(([ek]) => (edgeCells.get(ek) || []).length === 1).map(([, n]) => n);
+      const f2 = w.riverFlow?.version === w.version ? w.riverFlow : null;
+      return {
+        cells: g.cells.length, sides, land, levels: lv.size, river,
+        gridSegments: horiz.size + verts.length, hSegs: horiz.size, hXZ, hDrawnSum, vSegs: verts.length,
+        shared, single, edgesXZ: shared + single, perEdgeMaxMult: multMax, multBad, multChecked,
+        singleMultMax: singleMult.length ? Math.max(...singleMult) : 0,
+        vertOnLowerVertex, vertOffGraph,
+        reaches: (f2?.paths || []).length, mouths: (f2?.mouths || []).length,
+      };
     });
     out.scene = scene;
+    const nSides = 3;
     check('③ 主场景三角底图：每格 3 边', scene.sides['3'] === scene.cells, `${scene.cells} 格 / ${JSON.stringify(scene.sides)}`);
     check('③ 三角底图上生成出岛：陆地 ≥ 400 格、≥ 8 个层高', scene.land >= 400 && scene.levels >= 8, `陆地 ${scene.land} · ${scene.levels} 层`);
     check('③ 三角底图上有河道：river 格 > 0 且有入海口', scene.river > 0 && scene.reaches > 0, `river ${scene.river} 格 · ${scene.reaches} 条 · ${scene.mouths} 个口`);
-    check('③ 格线层跟着三角格画：唯一段数 ÷ 陆地格 ≈ 2.8（每陆地格 3 边，与 r121 口径一致）', scene.gridSegments / scene.land > 2.5 && scene.gridSegments / scene.land < 3.1, `${scene.gridSegments} 段 / ${scene.land} 陆地格 = ${(scene.gridSegments / scene.land).toFixed(3)}`);
+    check(`③ 格线层边集与图同源：2×内部边 + 边界边 == ${nSides}×陆地格（精确恒等）`,
+      (2 * scene.shared + scene.single) === nSides * scene.land && scene.edgesXZ === scene.shared + scene.single && scene.hXZ === scene.edgesXZ,
+      `2×${scene.shared} + ${scene.single} = ${2 * scene.shared + scene.single} vs ${nSides}×${scene.land} = ${nSides * scene.land} · 图边 ${scene.edgesXZ} · 水平图边 ${scene.hXZ}`);
+    check('③ 每条水平边最多画 2 次，且只在两侧格顶不同高时画 2 次',
+      scene.perEdgeMaxMult <= 2 && scene.multBad === 0 && scene.singleMultMax <= 1 && scene.hDrawnSum === scene.hSegs,
+      `画出的水平段 ${scene.hSegs} = Σ每条边重数 ${scene.hDrawnSum} · 最大重数 ${scene.perEdgeMaxMult} · 两侧顶高不同↔画2次 违例 ${scene.multBad}/${scene.multChecked} · 边界边最大重数 ${scene.singleMultMax}`);
+    check('③ 竖墙边全部落在「有更低邻格的陆地格顶点」上（不是平白多画）',
+      scene.vertOffGraph === 0 && scene.vSegs > 0,
+      `竖边 ${scene.vSegs} 根 · 落在崖顶点 ${scene.vertOnLowerVertex} · 其它 ${scene.vertOffGraph}`);
+    check('③ 格线层水平图边密度落在三角格名义 1.5–2.25（3/2 加边界余量）',
+      scene.hXZ / scene.land >= 1.5 && scene.hXZ / scene.land <= 2.25,
+      `${scene.hXZ} 水平图边 / ${scene.land} 陆地格 = ${(scene.hXZ / scene.land).toFixed(3)}（画出的水平段 ${scene.hSegs} + 竖边 ${scene.vSegs} = 总段 ${scene.gridSegments}）`);
     await page.screenshot({ path: 'artifacts/coverage/tri-island-r126.png' });
 
     /* ---------- ④ 三角底图上的软坡 + 河道 + 湖（含反面对照） ---------- */

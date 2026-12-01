@@ -1,0 +1,299 @@
+{
+  "caps": [
+    5000,
+    8000,
+    9200,
+    12000
+  ],
+  "reports": [
+    {
+      "grid": "quad",
+      "cap": 5000,
+      "demand": 8263,
+      "drawn": 5000,
+      "stride": 1.6526,
+      "dropped": 3263,
+      "clumps": 1837,
+      "byKind": {
+        "grass": {
+          "cells": 88,
+          "clumps": 9,
+          "tufts": 41,
+          "perCell": 0.1023,
+          "tuftsPerCell": 0.4659
+        },
+        "slope": {
+          "cells": 455,
+          "clumps": 1659,
+          "tufts": 7475,
+          "perCell": 3.6462,
+          "tuftsPerCell": 16.4286
+        },
+        "dry": {
+          "cells": 86,
+          "clumps": 169,
+          "tufts": 747,
+          "perCell": 1.9651,
+          "tuftsPerCell": 8.686
+        }
+      },
+      "msFull": 0.22,
+      "msNoGrass": 0.16,
+      "msGrassLayer": 0.07,
+      "heapMB": 70.6
+    },
+    {
+      "grid": "quad",
+      "cap": 8000,
+      "demand": 8263,
+      "drawn": 8000,
+      "stride": 1.0329,
+      "dropped": 263,
+      "clumps": 1837,
+      "byKind": {
+        "grass": {
+          "cells": 88,
+          "clumps": 9,
+          "tufts": 41,
+          "perCell": 0.1023,
+          "tuftsPerCell": 0.4659
+        },
+        "slope": {
+          "cells": 455,
+          "clumps": 1659,
+          "tufts": 7475,
+          "perCell": 3.6462,
+          "tuftsPerCell": 16.4286
+        },
+        "dry": {
+          "cells": 86,
+          "clumps": 169,
+          "tufts": 747,
+          "perCell": 1.9651,
+          "tuftsPerCell": 8.686
+        }
+      },
+      "msFull": 0.21,
+      "msNoGrass": 0.13,
+      "msGrassLayer": 0.08,
+      "heapMB": 93.4
+    },
+    {
+      "grid": "quad",
+      "cap": 9200,
+      "demand": 8263,
+      "drawn": 8000,
+      "stride": 1.0329,
+      "dropped": 263,
+      "clumps": 1837,
+      "byKind": {
+        "grass": {
+          "cells": 88,
+          "clumps": 9,
+          "tufts": 41,
+          "perCell": 0.1023,
+          "tuftsPerCell": 0.4659
+        },
+        "slope": {
+          "cells": 455,
+          "clumps": 1659,
+          "tufts": 7475,
+          "perCell": 3.6462,
+          "tuftsPerCell": 16.4286
+        },
+        "dry": {
+          "cells": 86,
+          "clumps": 169,
+          "tufts": 747,
+          "perCell": 1.9651,
+          "tuftsPerCell": 8.686
+        }
+      },
+      "msFull": 0.21,
+      "msNoGrass": 0.14,
+      "msGrassLayer": 0.07,
+      "heapMB": 102.8
+    },
+    {
+      "grid": "quad",
+      "cap": 12000,
+      "demand": 8263,
+      "drawn": 8263,
+      "stride": 1,
+      "dropped": 0,
+      "clumps": 1837,
+      "byKind": {
+        "grass": {
+          "cells": 88,
+          "clumps": 9,
+          "tufts": 41,
+          "perCell": 0.1023,
+          "tuftsPerCell": 0.4659
+        },
+        "slope": {
+          "cells": 455,
+          "clumps": 1659,
+          "tufts": 7475,
+          "perCell": 3.6462,
+          "tuftsPerCell": 16.4286
+        },
+        "dry": {
+          "cells": 86,
+          "clumps": 169,
+          "tufts": 747,
+          "perCell": 1.9651,
+          "tuftsPerCell": 8.686
+        }
+      },
+      "msFull": 0.2,
+      "msNoGrass": 0.13,
+      "msGrassLayer": 0.08,
+      "heapMB": 101.6
+    },
+    {
+      "grid": "mixed",
+      "cap": 5000,
+      "demand": 8263,
+      "drawn": 8263,
+      "stride": 1,
+      "dropped": 0,
+      "clumps": 1837,
+      "byKind": {
+        "grass": {
+          "cells": 88,
+          "clumps": 9,
+          "tufts": 41,
+          "perCell": 0.1023,
+          "tuftsPerCell": 0.4659
+        },
+        "slope": {
+          "cells": 455,
+          "clumps": 1659,
+          "tufts": 7475,
+          "perCell": 3.6462,
+          "tuftsPerCell": 16.4286
+        },
+        "dry": {
+          "cells": 86,
+          "clumps": 169,
+          "tufts": 747,
+          "perCell": 1.9651,
+          "tuftsPerCell": 8.686
+        }
+      },
+      "msFull": 0.19,
+      "msNoGrass": 0.17,
+      "msGrassLayer": 0.03,
+      "heapMB": 37.6
+    },
+    {
+      "grid": "mixed",
+      "cap": 8000,
+      "demand": 6059,
+      "drawn": 6059,
+      "stride": 1,
+      "dropped": 0,
+      "clumps": 1334,
+      "byKind": {
+        "grass": {
+          "cells": 65,
+          "clumps": 8,
+          "tufts": 32,
+          "perCell": 0.1231,
+          "tuftsPerCell": 0.4923
+        },
+        "slope": {
+          "cells": 360,
+          "clumps": 1216,
+          "tufts": 5520,
+          "perCell": 3.3778,
+          "tuftsPerCell": 15.3333
+        },
+        "dry": {
+          "cells": 71,
+          "clumps": 110,
+          "tufts": 507,
+          "perCell": 1.5493,
+          "tuftsPerCell": 7.1408
+        }
+      },
+      "msFull": 0.2,
+      "msNoGrass": 0.13,
+      "msGrassLayer": 0.08,
+      "heapMB": 80.3
+    },
+    {
+      "grid": "mixed",
+      "cap": 9200,
+      "demand": 6059,
+      "drawn": 6059,
+      "stride": 1,
+      "dropped": 0,
+      "clumps": 1334,
+      "byKind": {
+        "grass": {
+          "cells": 65,
+          "clumps": 8,
+          "tufts": 32,
+          "perCell": 0.1231,
+          "tuftsPerCell": 0.4923
+        },
+        "slope": {
+          "cells": 360,
+          "clumps": 1216,
+          "tufts": 5520,
+          "perCell": 3.3778,
+          "tuftsPerCell": 15.3333
+        },
+        "dry": {
+          "cells": 71,
+          "clumps": 110,
+          "tufts": 507,
+          "perCell": 1.5493,
+          "tuftsPerCell": 7.1408
+        }
+      },
+      "msFull": 0.2,
+      "msNoGrass": 0.15,
+      "msGrassLayer": 0.05,
+      "heapMB": 72.4
+    },
+    {
+      "grid": "mixed",
+      "cap": 12000,
+      "demand": 6059,
+      "drawn": 6059,
+      "stride": 1,
+      "dropped": 0,
+      "clumps": 1334,
+      "byKind": {
+        "grass": {
+          "cells": 65,
+          "clumps": 8,
+          "tufts": 32,
+          "perCell": 0.1231,
+          "tuftsPerCell": 0.4923
+        },
+        "slope": {
+          "cells": 360,
+          "clumps": 1216,
+          "tufts": 5520,
+          "perCell": 3.3778,
+          "tuftsPerCell": 15.3333
+        },
+        "dry": {
+          "cells": 71,
+          "clumps": 110,
+          "tufts": 507,
+          "perCell": 1.5493,
+          "tuftsPerCell": 7.1408
+        }
+      },
+      "msFull": 0.19,
+      "msNoGrass": 0.15,
+      "msGrassLayer": 0.04,
+      "heapMB": 72.7
+    }
+  ],
+  "errors": []
+}

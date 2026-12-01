@@ -3,9 +3,9 @@
     {
       "kind": "mixed",
       "before": {
-        "area": 0.1936817688472928,
-        "edge": 0.2760714771995224,
-        "fan": 0.14620754519432452,
+        "area": 0.19369000262018674,
+        "edge": 0.11863844334810687,
+        "fan": 0.07878798917799966,
         "guard": {
           "slices": [],
           "guardedSlices": 0,
@@ -14,9 +14,9 @@
         "version": 699
       },
       "after": {
-        "area": 0.5192437576321597,
-        "edge": 0.6379572373337461,
-        "fan": 0.4832259508232879,
+        "area": 0.33204760592495647,
+        "edge": 0.4972744034411477,
+        "fan": 0.22176545057556638,
         "guard": {
           "slices": [
             {
@@ -24,57 +24,57 @@
               "blend": 0.5,
               "initialFailures": 1,
               "failures": 0,
-              "minArea": 0.5128496536022767,
-              "minEdge": 0.7057747110006014,
-              "minFan": 0.5128496536022765
+              "minArea": 0.5067753257540957,
+              "minEdge": 0.7034945709911476,
+              "minFan": 0.5067753257540959
             },
             {
               "slice": 1,
-              "blend": 0.5,
-              "initialFailures": 1,
+              "blend": 1,
+              "initialFailures": 0,
               "failures": 0,
-              "minArea": 0.6613567903954053,
-              "minEdge": 0.7134901668515464,
-              "minFan": 0.5363382338995852
+              "minArea": 0.3320476083426712,
+              "minEdge": 0.49727440017706415,
+              "minFan": 0.22176544752476834
             },
             {
               "slice": 2,
               "blend": 0.5,
               "initialFailures": 1,
               "failures": 0,
-              "minArea": 0.5192437447929623,
-              "minEdge": 0.709392408931745,
-              "minFan": 0.49794501463784446
+              "minArea": 0.5192524058034348,
+              "minEdge": 0.7097428949528163,
+              "minFan": 0.4980948047251658
             },
             {
               "slice": 3,
               "blend": 0.5,
               "initialFailures": 1,
               "failures": 0,
-              "minArea": 0.5192788417750573,
-              "minEdge": 0.7102166875093378,
-              "minFan": 0.4983514661680739
+              "minArea": 0.5192930489931177,
+              "minEdge": 0.7107198032085543,
+              "minFan": 0.49856974819318745
             },
             {
               "slice": 4,
               "blend": 0.5,
               "initialFailures": 2,
               "failures": 0,
-              "minArea": 0.5202981085516614,
-              "minEdge": 0.6708941740277505,
-              "minFan": 0.48322593118270857
+              "minArea": 0.5210585707477047,
+              "minEdge": 0.6612742041995063,
+              "minFan": 0.4800310414494288
             },
             {
               "slice": 5,
               "blend": 0.5,
               "initialFailures": 2,
               "failures": 0,
-              "minArea": 0.5959709612356696,
-              "minEdge": 0.6379572411698852,
-              "minFan": 0.5417173930258611
+              "minArea": 0.5705006068846742,
+              "minEdge": 0.558685552180283,
+              "minFan": 0.47338731676919416
             }
           ],
-          "guardedSlices": 6,
+          "guardedSlices": 5,
           "minBlend": 0.5
         },
         "version": 699
@@ -83,9 +83,9 @@
     {
       "kind": "quad",
       "before": {
-        "area": -0.005119921961009314,
-        "edge": 0.09352279606599574,
-        "fan": -0.15993905583265738,
+        "area": -0.08321498345449078,
+        "edge": 0.09372212187378887,
+        "fan": -0.30778963806623055,
         "guard": {
           "slices": [],
           "guardedSlices": 0,
@@ -94,9 +94,9 @@
         "version": 806
       },
       "after": {
-        "area": 0.4013146809115291,
-        "edge": 0.3976582599846855,
-        "fan": 0.21751602644065593,
+        "area": 0.5875614897353265,
+        "edge": 0.6339609687648434,
+        "fan": 0.5141069102827973,
         "guard": {
           "slices": [
             {
@@ -104,57 +104,57 @@
               "blend": 0.5,
               "initialFailures": 3,
               "failures": 0,
-              "minArea": 0.6966332328928649,
-              "minEdge": 0.6922683059190221,
-              "minFan": 0.5517070466429217
+              "minArea": 0.7010765944988409,
+              "minEdge": 0.6929849123435001,
+              "minFan": 0.5537124096230817
             },
             {
               "slice": 1,
-              "blend": 1,
-              "initialFailures": 0,
+              "blend": 0.5,
+              "initialFailures": 1,
               "failures": 0,
-              "minArea": 0.4713639971493023,
-              "minEdge": 0.49332300012817465,
-              "minFan": 0.2175160410255598
+              "minArea": 0.7135187472914561,
+              "minEdge": 0.7087979823839768,
+              "minFan": 0.5141069431518016
             },
             {
               "slice": 2,
               "blend": 0.25,
               "initialFailures": 1,
               "failures": 0,
-              "minArea": 0.5876728539409289,
-              "minEdge": 0.7511621249137923,
-              "minFan": 0.5690689719890346
+              "minArea": 0.587633961290133,
+              "minEdge": 0.7519864569298247,
+              "minFan": 0.5692816388032169
             },
             {
               "slice": 3,
               "blend": 0.25,
               "initialFailures": 1,
               "failures": 0,
-              "minArea": 0.5876108998383558,
-              "minEdge": 0.7515882358723119,
-              "minFan": 0.5689970835972264
+              "minArea": 0.5875614707547814,
+              "minEdge": 0.7526516579914573,
+              "minFan": 0.5692681121175597
             },
             {
               "slice": 4,
               "blend": 0.25,
               "initialFailures": 2,
               "failures": 0,
-              "minArea": 0.5875959033523817,
-              "minEdge": 0.7118325633458251,
-              "minFan": 0.5559020213437279
+              "minArea": 0.5885032592381562,
+              "minEdge": 0.7007723302911887,
+              "minFan": 0.5524348298897532
             },
             {
               "slice": 5,
-              "blend": 0.5,
+              "blend": 0.25,
               "initialFailures": 2,
               "failures": 0,
-              "minArea": 0.4013146459577846,
-              "minEdge": 0.3976582218577493,
-              "minFan": 0.32021167031765263
+              "minArea": 0.655027225919209,
+              "minEdge": 0.6339609718722634,
+              "minFan": 0.5721696953482528
             }
           ],
-          "guardedSlices": 5,
+          "guardedSlices": 6,
           "minBlend": 0.25
         },
         "version": 806

@@ -1,0 +1,54 @@
+{
+ "target": 130,
+ "width": 0.18,
+ "bandColor": null,
+ "style": {
+  "w": 0.18,
+  "ragged": 0.035,
+  "col": "b7a16a",
+  "on": 0
+ },
+ "ab": {
+  "W": 640,
+  "H": 640,
+  "diffPx": 17608,
+  "bandPx": 17548,
+  "bottomDarkFrac": 0
+ },
+ "pngFromReadPixels": true,
+ "pick": {
+  "found": true,
+  "cell": 1599,
+  "cx": -1.5601995075470374,
+  "cz": -6.543133309149451,
+  "y": 1,
+  "ap": 0.31667172325591697,
+  "drop": 2,
+  "dropI": 1,
+  "n": 4,
+  "distance": 1.4817859804105198,
+  "apothemPx": 129.81165612828224,
+  "p0": [
+   320.00000000000034,
+   320
+  ],
+  "p1": [
+   355.41180841072094,
+   195.11177040309278
+  ],
+  "W": 640,
+  "H": 640,
+  "widthU": 0.18
+ },
+ "bands": {
+  "tris": 13371,
+  "tiers": 2325,
+  "min": 0.7005632519721985,
+  "max": 1.3599098920822144
+ },
+ "problems": [],
+ "shots": [
+  "artifacts/coverage/shrub-band-scale-on-w0.18.png",
+  "artifacts/coverage/shrub-band-scale-off-w0.18.png"
+ ]
+}

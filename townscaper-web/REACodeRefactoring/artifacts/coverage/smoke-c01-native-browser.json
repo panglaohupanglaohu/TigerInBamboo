@@ -44,7 +44,7 @@
     {
       "name": "⑤ 开/关像素不同",
       "pass": true,
-      "detail": "dark ratio on=0.04 off=0.0422"
+      "detail": "dark ratio on=0.0399 off=0.041"
     }
   ],
   "before": {
@@ -90,14 +90,14 @@
   },
   "px": {
     "on": {
-      "dark": 8233,
+      "dark": 8201,
       "tot": 205715,
-      "ratio": 0.04
+      "ratio": 0.0399
     },
     "off": {
-      "dark": 8687,
+      "dark": 8443,
       "tot": 205715,
-      "ratio": 0.0422
+      "ratio": 0.041
     }
   }
 }

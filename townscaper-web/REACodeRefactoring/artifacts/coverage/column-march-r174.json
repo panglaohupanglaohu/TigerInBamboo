@@ -27,27 +27,27 @@
  "gaps": {
   "p50": 0.196,
   "p90": 0.23,
-  "n": 2041
+  "n": 2046
  },
- "vertCols": 63,
+ "vertCols": 62,
  "straight": {
-  "n": 2622,
+  "n": 2617,
   "mean": 1
  },
  "corner": {
-  "n": 53,
-  "mean": 0.815,
+  "n": 55,
+  "mean": 0.816,
   "min": 0.676,
-  "frames": 37,
-  "straightFrames": 310
+  "frames": 38,
+  "straightFrames": 309
  },
  "soft": {
-  "n": 17,
-  "mean": 0.882
+  "n": 18,
+  "mean": 0.883
  },
  "hard": {
-  "n": 17,
-  "mean": 0.719
+  "n": 18,
+  "mean": 0.72
  },
  "path": {
   "n": 126,
@@ -59,7 +59,7 @@
  "arrive": {
   "cols": 4,
   "rows": 2,
-  "maxErr": 0.029,
+  "maxErr": 0.03,
   "n": 8
  },
  "recovery": {

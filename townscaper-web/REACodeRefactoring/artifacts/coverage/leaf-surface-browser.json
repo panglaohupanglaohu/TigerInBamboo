@@ -2,7 +2,7 @@
   "reports": [
     {
       "kind": "mixed",
-      "version": 672,
+      "version": 662,
       "atlas": {
         "x": 96,
         "y": 96,
@@ -12,31 +12,31 @@
       "stats": [
         {
           "angle": 0,
-          "mass": 15079.454901960777,
-          "solidMass": 18053.196078431294,
-          "changed": 2753,
-          "partial": 1229
+          "mass": 15058.164705882364,
+          "solidMass": 18039.47450980384,
+          "changed": 2768,
+          "partial": 1231
         },
         {
           "angle": 0.7,
-          "mass": 13621.678431372538,
-          "solidMass": 16025.37254901955,
-          "changed": 2270,
-          "partial": 1052
+          "mass": 13508.874509803914,
+          "solidMass": 15902.380392156796,
+          "changed": 2252,
+          "partial": 1057
         },
         {
           "angle": 1.5,
-          "mass": 12479.07450980392,
-          "solidMass": 14816.627450980333,
-          "changed": 2233,
-          "partial": 974
+          "mass": 12347.756862745093,
+          "solidMass": 14666.854901960729,
+          "changed": 2204,
+          "partial": 976
         }
       ],
-      "sourceInstances": 36
+      "sourceInstances": 10
     },
     {
       "kind": "quad",
-      "version": 781,
+      "version": 829,
       "atlas": {
         "x": 96,
         "y": 96,
@@ -46,27 +46,27 @@
       "stats": [
         {
           "angle": 0,
-          "mass": 15089.937254901943,
-          "solidMass": 18062.686274509717,
-          "changed": 2765,
-          "partial": 1256
+          "mass": 15099.611764705876,
+          "solidMass": 18072.207843137177,
+          "changed": 2773,
+          "partial": 1253
         },
         {
           "angle": 0.7,
-          "mass": 13681.623529411774,
-          "solidMass": 16099.854901960727,
+          "mass": 13727.705882352917,
+          "solidMass": 16143.39999999994,
           "changed": 2304,
-          "partial": 1083
+          "partial": 1087
         },
         {
           "angle": 1.5,
-          "mass": 12547.513725490204,
-          "solidMass": 14902.368627450927,
-          "changed": 2238,
-          "partial": 990
+          "mass": 12593.137254901963,
+          "solidMass": 14956.368627450927,
+          "changed": 2246,
+          "partial": 1014
         }
       ],
-      "sourceInstances": 40
+      "sourceInstances": 15
     }
   ],
   "errors": []

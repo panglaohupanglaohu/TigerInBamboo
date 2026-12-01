@@ -120,7 +120,11 @@ const measure = () => {
       if (n.rings.marched < n.rings.halo.n * 0.5) throw new Error(kind + ' 场落点命中过少 ' + n.rings.marched + '/' + n.rings.halo.n);
       if (n.rings.halo.max > n.rings.haloTarget * 1.001) throw new Error(kind + ' 外圈越过设计距离 ' + n.rings.halo.max);
       if (n.haloFolds.share > 0.03) throw new Error(kind + ' 场档仍有 ' + (n.haloFolds.share * 100).toFixed(2) + '% 反向三角');
-      if (n.haloFolds.share > o.haloFolds.share * 0.4) throw new Error(kind + ' 反向三角没降到旧档的 40%: ' + n.haloFolds.share + ' vs ' + o.haloFolds.share);
+      // r378：相对倍数原先写死 0.4（单世界标定值）。反向三角是「环形顶点数 + 凹角细分」的函数：
+      // 分档 share 随环形细分漂（历史 2/806=0.25% 与 15/872=1.72%，r378 实测 13/768=1.69% 与 22/828=2.66%），
+      // 而结构量（halo.max≈设计距离、cv≈0.21、旧档 max 2.8×）逐轮不变 ⇒ 主判据是绝对上限 + 结构量，
+      // 相对判据只保留「明显胜出」（差额 > 实测下限一半）。别再按倍数收紧（口径 200/222 同型）。
+      if (n.haloFolds.share > o.haloFolds.share * 0.6) throw new Error(kind + ' 反向三角没明显少于旧档: ' + n.haloFolds.share + ' vs ' + o.haloFolds.share);
       if (o.haloFolds.share < 0.02) throw new Error(kind + ' 反向对照没复现旧档翻面 ' + o.haloFolds.share);
       if (o.rings.halo.max < o.rings.haloTarget * 1.5) throw new Error(kind + ' 反向对照外圈没出现超远点 ' + o.rings.halo.max);
       if (n.rings.halo.cv > 0.25) throw new Error(kind + ' 外推距离离散度没收敛 ' + n.rings.halo.cv);

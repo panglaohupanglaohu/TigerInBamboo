@@ -128,6 +128,10 @@ for (const kind of ['quad', 'mixed']) {
   const corner = new Set();
   const k3 = (p) => p.map((v) => Math.round(v * 1e4)).join(',');
   for (const q of surf.walls) for (const p of q.q) corner.add(k3(p));
+  // r356：陡崖墙另有 rq（上下两行 A→M→B）/ rc（角列含层中点）记录的真实发曲面采样；
+  // 线稿默认走这些点，判据同步收进来（仍是「必须是 terrainmesh 实际发出的顶点」，不放松）。
+  for (const q of surf.walls) for (const r of q.rq || []) for (const p of r) corner.add(k3(p));
+  for (const q of surf.walls) for (const c of q.rc || []) for (const p of c) corner.add(k3(p));
   for (const t of surf.tops) for (const p of t.t) corner.add(k3(p));
   assert.ok(segs.every((s) => corner.has(k3(s[0])) && corner.has(k3(s[1]))), '每条线端点都是 terrainmesh 实际发出的顶点');
   const strokes = TS.terrainStrokes(segs, { maxPoints: 18 });

@@ -1,0 +1,181 @@
+{
+  "range": [
+    228,
+    254
+  ],
+  "total": 25,
+  "bad": 0,
+  "batchIds": [
+    "1751932427272909032",
+    "901842167508992000",
+    "972829402873716737",
+    "1313840428685447170",
+    "1305951750638231552",
+    "1305948413872267265",
+    "1279107097108635649",
+    "987267068495003648",
+    "832633189277409280",
+    "1168571866405097472",
+    "1590669875869286400",
+    "912691357440978945",
+    "1007587812462530561",
+    "903647529203634176",
+    "1480635131614355459",
+    "1063115611289645057",
+    "890611046435627008",
+    "828984794407170048",
+    "1798310423554658732"
+  ],
+  "results": [
+    {
+      "f": "ao-field-cache-browser.cjs",
+      "code": 0,
+      "ms": 19354,
+      "tail": "update#1 (基线对齐): {\"mode\":\"full\",\"dirty\":0,\"ms\":14.4,\"blurMs\":null,\"rect\":null} |   dirty update: {\"mode\":\"dirty\",\"dirty\":1,\"ms\":3.6,\"blurMs\":2.8,\"rect\":{\"i0\":64,\"i1\":75,\"j0\":75,\"j1\":93},\"W\":143,\"H\":150,\"layers\":8} |   browser verify: {\"occ\":{\"max\":0,\"bad\":0},\"cr\":{\"max\":0,\"bad\":0},\"cg\":{\"max\":0,\"bad\":0},\"cb\":{\"max\":0,\"bad\":0},\"bits\":{\"max\":0,\"bad\":0},\"maxDiff\":0,\"badTexels\":0} | PASS ao-field-cach"
+    },
+    {
+      "f": "badnorth-falls-browser.cjs",
+      "code": 0,
+      "ms": 51298,
+      "tail": "  PASS 冻结时钟噪声可忽略 — 重复渲染差分 0px vs 开关差分 25514px |   PASS 开回来回位 — count=8 |   PASS 零控制台 error — 0 条  | ALL PASS · 10 checks · 默认档 0 帘 / ?waterfall=2 → 8 帘 13 河格，画面差分 25514px（淡白 23172px，离投影点 205px）"
+    },
+    {
+      "f": "ballistic-impacty-page-browser.cjs",
+      "code": 0,
+      "ms": 44986,
+      "tail": "PASS ballistic impactY 页面 {\"before\":\"minDist + time * impactSpeed * 0.05\",\"plus\":\"最优 16° · v 8.50 · minDist 0.000 · 合法 9/60 | 合法目标 82/91 · 弧 323 · 最远射程 7.97\",\"minus\":\"最优 16° · v 8.50 · minDist 0.000 · 合法 9/60 | 合法目标 82/91 · 弧 323 · 最远射程 7.97\",\"bestArcAt11\":[295,314],\"fanBytes\":[39074,47426],\"errors\":0}"
+    },
+    {
+      "f": "ballistic-table-browser.cjs",
+      "code": 0,
+      "ms": 45775,
+      "tail": "    shots: [ [Object], [Object], [Object] ], |     invalidAtomic: true |   } | ]"
+    },
+    {
+      "f": "blotch-level-seam-browser.cjs",
+      "code": 0,
+      "ms": 13897,
+      "tail": "PASS setBlotchFade 0.25 → 0 可回位 0.25 → 0 |  | 18/18 checks PASS | PASS blotch 换板接缝探针（合成连续坡 + 行均值一阶差分）"
+    },
+    {
+      "f": "field-plots-main-browser.cjs",
+      "code": 0,
+      "ms": 45151,
+      "tail": "轴向对齐（仅记录，不作判据） 轴 23° → 屏幕上轴 104.4°(+90=14.400000000000006°) / 实测 87.6° → 差 73.2° · 轴 113° → 屏幕上轴 11.2°(+90=101.2°) / 实测 71.7° → 差 29.5° | PASS  CPU 孪生：明暗有跨度（条带不是常数色）  861 点 · tone 0.650–1.223（跨度 0.574）· row 跨度 3.12 条 |  | 11/11 PASS"
+    },
+    {
+      "f": "flow-color-browser.cjs",
+      "code": 0,
+      "ms": 46693,
+      "tail": "  }, |   \"off\": false | } | PASS flow color: unit 档 3 色 / type 档 2 色（兵种 步兵/弓手） / 线段 594"
+    },
+    {
+      "f": "flow-contrast-browser.cjs",
+      "code": 0,
+      "ms": 46632,
+      "tail": "   \"island\": 127.04 |   } |  } | }"
+    },
+    {
+      "f": "flow-grid-default-browser.cjs",
+      "code": 0,
+      "ms": 45876,
+      "tail": "   } |   } |  } | }"
+    },
+    {
+      "f": "house-fire-slope-browser.cjs",
+      "code": 0,
+      "ms": 46482,
+      "tail": "  PASS 差异落在屋格附近 — near=71294/71300 = 1 |   PASS 控制台零 error — none |  | house-fire-slope-browser: 22 checks PASS"
+    },
+    {
+      "f": "kill-popup-browser.cjs",
+      "code": 0,
+      "ms": 16475,
+      "tail": "   \"sprites\": 3 |   } |  } | }"
+    },
+    {
+      "f": "melee-target-priority-browser.cjs",
+      "code": 0,
+      "ms": 45040,
+      "tail": "   \"top\": 4 |   } |  } | ]"
+    },
+    {
+      "f": "module-catalog-parts-browser.cjs",
+      "code": 0,
+      "ms": 3189,
+      "tail": "  PASS 关档仍保留墙身分色 — wall 27 |   PASS 开/关差分在画面上（屋顶+基座真的变彩） — 5368px bbox [154,198,1083,685] |   PASS 0 页面错误 — none | PASS module-catalog-parts-browser 12 checks"
+    },
+    {
+      "f": "module-parts-island-browser.cjs",
+      "code": 0,
+      "ms": 52138,
+      "tail": "  \"base\": 20 |  } | } | PASS module-parts-island-browser 14 checks"
+    },
+    {
+      "f": "penumbra-browser.cjs",
+      "code": 0,
+      "ms": 46320,
+      "tail": "    motion: { changed: 329, disposed: 1, sun: [Array] }, |     off: { disposed: 3, restored: true, removed: true, layer: false } |   } | ]"
+    },
+    {
+      "f": "penumbra3d-browser.cjs",
+      "code": 0,
+      "ms": 49263,
+      "tail": "PASS penumbra3d real-scene: voxel receivers on, sun rebake, off restores, dispose [ |   { kind: 'mixed', receivers: 6876, multi: 12, tex: [ 78, 792 ] }, |   { kind: 'quad', receivers: 5050, multi: 10, tex: [ 70, 576 ] } | ]"
+    },
+    {
+      "f": "prefab-island-wire-browser.cjs",
+      "code": 0,
+      "ms": 1662,
+      "tail": "PASS prefab-island-wire {\"cells\":284,\"edges\":[1078,583],\"patchCells\":7,\"cyan\":[18,11],\"px\":{\"khaki\":[18399,19482],\"cyan\":[2603,0],\"bg\":833684},\"khakiMean\":[199.9,206.9,90.7],\"cyanMean\":[87.4,202.6,186.4]}"
+    },
+    {
+      "f": "r62-flow-debug-browser.cjs",
+      "code": 0,
+      "ms": 45940,
+      "tail": "  } |  } | } | ALL PASS"
+    },
+    {
+      "f": "shadow-soften-browser.cjs",
+      "code": 0,
+      "ms": 27894,
+      "tail": "  }, |   \"urlSoften\": 0.65 | } | PASS shadow-soften"
+    },
+    {
+      "f": "sky-beam-unit-browser.cjs",
+      "code": 0,
+      "ms": 18798,
+      "tail": "  PASS ④ 关掉后可逆 — flag=false beams=0 |   PASS 无控制台异常 — 0 条 |  | ALL PASS"
+    },
+    {
+      "f": "slope-grass-layer-split-browser.cjs",
+      "code": 0,
+      "ms": 60288,
+      "tail": "  PASS 山坡面/平地对得上计数口径（同向且坡 > 平） — byKind 2.4812 vs 0.049 |   PASS 12 张隔离图全部落盘 — 3+3+3+3 张 |   PASS 零控制台 error — 0 条  | ALL PASS · 14 checks · 草盖格面 坡 6.58% vs 平 0.00% · 团/千像素 坡 0.039 vs 平 0.001"
+    },
+    {
+      "f": "slope-grass-pixels-browser.cjs",
+      "code": 0,
+      "ms": 71910,
+      "tail": "  PASS 两个口径同向（计数口径也是坡 > 平） — 计数 2.4812 vs 0.049 丛/格 = 50.6× |   PASS 两张截图落盘 — slope 651327B / grass 560462B |   PASS 零控制台 error — 0 条  | ALL PASS · 11 checks · 坡面草盖格面中位 13.6% vs 平地 0.0%"
+    },
+    {
+      "f": "soft-shadow-browser.cjs",
+      "code": 0,
+      "ms": 18685,
+      "tail": "    \"midShare\": 0.0123 |   } | } | PASS soft-shadow"
+    },
+    {
+      "f": "torch-fire-main-browser.cjs",
+      "code": 0,
+      "ms": 56810,
+      "tail": "  PASS mixed 默认抛火 — torches=2 hits=2 burn=4.02 |   PASS 控制台零 error — none |  | torch-fire-main-browser: 19 checks PASS"
+    },
+    {
+      "f": "waterfall-curtain-browser.cjs",
+      "code": 0,
+      "ms": 11282,
+      "tail": "  PASS ⑧ 圆头：顶端一行窄、8 行内迅速扩开（不是平口） — 顶行 1px → 8 行内 29px（帘身 42px） |   PASS ⑨ 沿崖沫带：帘底以下的白跨宽明显大于帘身（不是圆片） — 沫带 96px vs 帘身 42px |   PASS ⑩ 无页面异常 — 0 条 | PASS waterfall-curtain-browser 10 checks"
+    }
+  ]
+}

@@ -27,10 +27,18 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     console.log(`  ${cond ? 'PASS' : 'FAIL'} ${name} — ${detail}`);
   };
 
+  // r328：阶段计时（r326 留案：门禁里被打 300s 超时，单跑 47s 全绿 → 先量出慢在哪一段）。
+  // 另修一处真 bug：`waitForFunction(fn, options)` 第二个形参是 **arg** 不是 options，
+  // 原写法等于没设超时（用默认 30s），一旦真的慢就先抛错，掩盖真正的慢段。
+  const T = { t0: Date.now() };
+  const stage = (k) => { T[k] = Date.now() - T.t0; console.log(`  · ${k} @${(T[k] / 1000).toFixed(1)}s`); };
+
   // 第 97 轮：houseChar 改成**默认开**（837 原片默认观感，见 battle-c01.js C01_DEFAULT_ON），
   // 所以负对照要显式关掉，用 ?c01=-houseChar。
   await page.goto('http://127.0.0.1:8769/index.html?scene=badnorth&c01=-houseChar', { waitUntil: 'load' });
-  await page.waitForFunction(() => globalThis.rea?.battle?.running === true, { timeout: 60000 });
+  stage('goto');
+  await page.waitForFunction(() => globalThis.rea?.battle?.running === true, null, { timeout: 120000 });
+  stage('battle.running');
   await page.waitForTimeout(1500);
 
   // ① 默认关
@@ -70,6 +78,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
       onScreen: Math.abs(wp.x) <= 1 && Math.abs(wp.y) <= 1,
     };
   });
+  stage('evaluate#char');
   check('开 · 屋被炭化', on.housesCharred === 4 && on.charredVerts > 0, `housesCharred=${on.housesCharred}, charredVerts=${on.charredVerts}`);
   check('开 · 炭化顶点确实是近黑', on.median && on.median[0] < 0.08 && on.median[1] < 0.08, `中位色 ${JSON.stringify(on.median)}`);
   check('开 · R 略高于 G（暖焦，非纯黑）', on.median && on.median[0] > on.median[1], JSON.stringify(on.median));
@@ -103,6 +112,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     // 炭化后的屏幕中位色（与原片近黑区 [46,29,51] 对比用）
     return { W, H, n, pct: +(100 * n / (W * H)).toFixed(2), dR: +(dR / Math.max(1, n)).toFixed(2), dG: +(dG / Math.max(1, n)).toFixed(2), dB: +(dB / Math.max(1, n)).toFixed(2), darkerPct: +(100 * darker / Math.max(1, n)).toFixed(1), bbox: [x0, y0, x1, y1], screenMedian: [med(rs), med(gs), med(bs)] };
   });
+  stage('evaluate#diff(readPixels 1280×900)');
   check('差集非空（炭化真的画出来了）', diff.n > 800, `${diff.n}px = ${diff.pct}% 画幅`);
   check('方向对 · 三通道同时变暗', diff.dR < 0 && diff.dG < 0 && diff.dB < 0, `ΔR=${diff.dR} ΔG=${diff.dG} ΔB=${diff.dB}`);
   check('绝大多数差异像素变暗', diff.darkerPct > 85, `变暗 ${diff.darkerPct}%`);
@@ -112,6 +122,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   await page.evaluate(() => { document.getElementById('hud')?.style.setProperty('display', 'none'); rea.view.render(0); });
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'artifacts/coverage/house-char-page.png' });
+  stage('screenshot');
 
   // ④ stop 还原（基线要在同一状态下取，天然极暗顶点数会随植被/水面微变）
   const restored = await page.evaluate(() => {
@@ -125,8 +136,15 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
   check('无控制台错误', errors.length === 0, errors.slice(0, 3).join(' | ') || 'none');
 
-  await browser.close();
+  // r328：收尾封顶 —— 实测 close 会挂死（本轮独立跑两次：一次 27s、一次 >20s 未返回），
+  // 而测试主体只有 19.6s ⇒ 门禁 300s 那只不是「跑得慢」而是**收尾挂住进程不退出**。
+  // 先关 page（让 rAF/GL 循环停掉）再关 browser，两段各 8s 上限，超时就强制退出。
+  const tc = Date.now();
+  await Promise.race([page.close({ runBeforeUnload: false }).catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
+  const tPage = Date.now() - tc;
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
+  console.log(`  · teardown page.close=${tPage}ms browser.close=${Date.now() - tc - tPage}ms total=${((Date.now() - T.t0) / 1000).toFixed(1)}s`);
   console.log(out.ok ? 'house-char-browser: ALL PASS' : 'house-char-browser: FAIL');
-  console.log(JSON.stringify({ ok: out.ok, diff, on: { housesCharred: on.housesCharred, charredVerts: on.charredVerts, median: on.median }, fails: out.checks.filter((c) => !c.pass).map((c) => c.name) }));
+  console.log(JSON.stringify({ ok: out.ok, stages: T, diff, on: { housesCharred: on.housesCharred, charredVerts: on.charredVerts, median: on.median }, fails: out.checks.filter((c) => !c.pass).map((c) => c.name) }));
   process.exit(out.ok ? 0 : 1);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

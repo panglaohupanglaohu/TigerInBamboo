@@ -1,0 +1,52 @@
+{
+  "url": "http://127.0.0.1:8769/index.html?grid=square&scene=terrain",
+  "errs": [],
+  "rep": {
+    "cells": 961,
+    "sides": {
+      "4": 961
+    },
+    "land": 371,
+    "levels": 10,
+    "levelHist": {
+      "1": 73,
+      "2": 79,
+      "3": 60,
+      "4": 48,
+      "5": 70,
+      "6": 31,
+      "7": 3,
+      "8": 1,
+      "9": 2,
+      "10": 4
+    },
+    "L": 0.5,
+    "nseg": 1753,
+    "hRaw": 1174,
+    "vRaw": 579,
+    "sRaw": 0,
+    "hUniq": 1174,
+    "vUniq": 579,
+    "sUniq": 0,
+    "hUniqXZ": 803,
+    "perEdgeHist": {
+      "1": 432,
+      "2": 371
+    },
+    "incidences": 1113,
+    "graphEdges": 803,
+    "edgeCellShare": {
+      "shared": 681,
+      "single": 122,
+      "total": 803
+    },
+    "ratioAll": 4.725,
+    "ratioH": 2.164,
+    "gridStats": {
+      "regular": false,
+      "rims": false
+    },
+    "gridSurface": true,
+    "gridDrape": true
+  }
+}

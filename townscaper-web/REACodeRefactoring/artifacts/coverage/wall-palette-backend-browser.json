@@ -21,7 +21,7 @@
       ],
       "noisePx": 0,
       "arrNoise": 0,
-      "rebuildFloorPx": 4692,
+      "rebuildFloorPx": 3260,
       "rebuildArrDiff": 0,
       "edits": [
         {
@@ -37,7 +37,7 @@
           "recoloredVerts": 828,
           "newHex": "#00ffff",
           "farRel": 1,
-          "pixDiff": 17430,
+          "pixDiff": 16563,
           "restoreVerts": 0,
           "restoreDiff": 0
         },
@@ -46,15 +46,15 @@
           "oldHex": "#85b780",
           "cells": 23,
           "zeroedVerts": 660,
-          "untouchedVerts": 20804,
-          "bounceVerts": 11284,
+          "untouchedVerts": 20806,
+          "bounceVerts": 11282,
           "maxBounceRel": 0.253,
           "hardOther": 0,
           "totalVerts": 32748,
           "recoloredVerts": 660,
           "newHex": "#ff00ff",
           "farRel": 1.656,
-          "pixDiff": 10432,
+          "pixDiff": 10102,
           "restoreVerts": 0,
           "restoreDiff": 0
         },
@@ -71,7 +71,7 @@
           "recoloredVerts": 360,
           "newHex": "#ff00ff",
           "farRel": 1.489,
-          "pixDiff": 7679,
+          "pixDiff": 7539,
           "restoreVerts": 0,
           "restoreDiff": 0
         }
@@ -138,7 +138,7 @@
       "header": "data:image/png;base64,"
     },
     "store": {
-      "raw": "{\"v\":1,\"colors\":[\"#dd6a5f\",\"#eec463\",\"#85b780\",\"#8060a0\",\"#ac91c9\",\"#e8a377\",\"#c2ab8b\",\"#ecdfc4\",\"#8b9fa6\",\"#808080\",\"#dd9057\",\"#d3b96b\",\"#63a291\",\"#9dbdd7\",\"#cf9ab5\"],\"grid\":\"mixed\",\"savedAt\":1795282244444}",
+      "raw": "{\"v\":1,\"colors\":[\"#dd6a5f\",\"#eec463\",\"#85b780\",\"#8060a0\",\"#ac91c9\",\"#e8a377\",\"#c2ab8b\",\"#ecdfc4\",\"#8b9fa6\",\"#808080\",\"#dd9057\",\"#d3b96b\",\"#63a291\",\"#9dbdd7\",\"#cf9ab5\"],\"grid\":\"mixed\",\"savedAt\":1795957378253}",
       "bytes": 207,
       "colors": [
         "#dd6a5f",
@@ -177,7 +177,7 @@
           "#cf9ab5"
         ],
         "grid": "mixed",
-        "savedAt": 1795282244444
+        "savedAt": 1795957378253
       },
       "afterReload": {
         "colors": [
@@ -319,7 +319,7 @@
           "errors": 0,
           "lastError": null,
           "stopped": false,
-          "polls": 1
+          "polls": 2
         },
         "slots": [
           "#f5d5d2",
@@ -338,7 +338,7 @@
           "#e4edf4",
           "#f2e3ea"
         ],
-        "src": "http://localhost:8769/index.html?scene=town&grid=mixed&palettePng=%2Fartifacts%2Fcoverage%2Fpalette-live-r168.png"
+        "src": "http://localhost:8769/index.html?scene=town&grid=mixed&palettePng=%2Fartifacts%2Fcoverage%2Fpalette-live-r168.png&paletteRow=1"
       },
       "second": {
         "colors": [
@@ -413,7 +413,7 @@
           "errors": 0,
           "lastError": null,
           "stopped": false,
-          "polls": 8
+          "polls": 15
         },
         "slots": [
           "#dd6a5f",
@@ -432,7 +432,7 @@
           "#e4edf4",
           "#cf9ab5"
         ],
-        "raw": "{\"v\":1,\"colors\":[\"#dd6a5f\",\"#faeed3\",\"#85b780\",\"#d7e4ef\",\"#ac91c9\",\"#f9e5d9\",\"#c2ab8b\",\"#faf6ee\",\"#8b9fa6\",\"#f2cfcc\",\"#dd9057\",\"#f3ebd6\",\"#63a291\",\"#e4edf4\",\"#cf9ab5\"],\"grid\":\"mixed\",\"savedAt\":1795282268895}"
+        "raw": "{\"v\":1,\"colors\":[\"#dd6a5f\",\"#faeed3\",\"#85b780\",\"#d7e4ef\",\"#ac91c9\",\"#f9e5d9\",\"#c2ab8b\",\"#faf6ee\",\"#8b9fa6\",\"#f2cfcc\",\"#dd9057\",\"#f3ebd6\",\"#63a291\",\"#e4edf4\",\"#cf9ab5\"],\"grid\":\"mixed\",\"savedAt\":1795957429754}"
       },
       "off": {
         "png": null,

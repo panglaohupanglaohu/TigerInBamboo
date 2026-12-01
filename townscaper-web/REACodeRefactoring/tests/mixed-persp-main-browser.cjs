@@ -147,9 +147,17 @@ async function boot(browser, url, wantMixed) {
       for (const x of grid.cells) { if (w.top(x) > 1) { c = x; break; } }
       const top = w.top(c) * v.levelHeight;
       const d = v.mixedPersp.verticalDrift(c.cx, c.cz, -top, 0);
-      return { visible: v.reflection.visible, scaleY: v.reflection.scale.y, drift: d.dxPx, heightPx: +d.heightPx.toFixed(1) };
+      const pr = v.planarReflection;
+      return { visible: v.reflection.visible, scaleY: v.reflection.scale.y, drift: d.dxPx, heightPx: +d.heightPx.toFixed(1),
+        mirrorSharesGeo: v.reflection.geometry === v.mesh.geometry,
+        rtt: { enabled: !!pr?.enabled, w: pr?.rt?.width ?? 0, h: pr?.rt?.height ?? 0 } };
     });
-    check('④ 倒影网格在同相机下存在（scale.y=-1）', refl.visible === true && Math.abs(refl.scaleY + 1) < 1e-9, refl);
+    // r317：主场景自 r182 起用 RTT 平面反射，旧双网格（`v.reflection`）按设计常隐（view.js:330/1355），
+    // 所以「倒影存在」不能再用 visible===true 判 —— 改成「镜像网格矩阵正确（scale.y=-1、与主网格共享几何）
+    // 且承载倒影的 RTT 真的在跑且非空」；RTT 关掉的老页面仍退回看 visible。
+    check('④ 倒影存在（镜像网格 scale.y=-1 且反射 RTT 在跑非空）',
+      Math.abs(refl.scaleY + 1) < 1e-9 && refl.mirrorSharesGeo &&
+      (refl.rtt.enabled ? refl.rtt.w > 0 && refl.rtt.h > 0 : refl.visible === true), refl);
     check('④ 倒影里的竖线同样零横移', refl.drift < 0.01, { drift: refl.drift });
 
     /* ---- ⑤ 拾取：混合投影下射线不再过眼点，必须仍打在同一根柱上 ---- */

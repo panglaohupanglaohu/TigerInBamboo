@@ -2,17 +2,25 @@
   "reports": [
     {
       "kind": "quad",
-      "count": 4682,
-      "changedPixels": 26129,
+      "count": 8263,
+      "changedPixels": 50240,
       "positionsPreserved": true,
-      "colorsRestored": true
+      "colorsRestored": true,
+      "demand": 8263,
+      "drawn": 8263,
+      "dropped": 0,
+      "stride": 1
     },
     {
       "kind": "mixed",
-      "count": 3712,
-      "changedPixels": 26603,
+      "count": 6059,
+      "changedPixels": 34534,
       "positionsPreserved": true,
-      "colorsRestored": true
+      "colorsRestored": true,
+      "demand": 6059,
+      "drawn": 6059,
+      "dropped": 0,
+      "stride": 1
     }
   ],
   "errors": []

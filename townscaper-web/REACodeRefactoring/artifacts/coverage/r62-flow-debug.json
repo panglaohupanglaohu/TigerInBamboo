@@ -14,8 +14,8 @@
   "unit": {
    "cellsDrawn": 395,
    "gridEdges": 1580,
-   "outlineEdges": 510,
-   "gridVisible": true,
+   "outlineEdges": 764,
+   "gridVisible": false,
    "facesVisible": true,
    "linesVisible": true,
    "legend": {
@@ -30,36 +30,37 @@
     "byType": false,
     "cells": 395,
     "gridEdges": 1580,
-    "outlineEdges": 510,
+    "outlineEdges": 764,
     "skippedWater": 0,
     "wisps": {
-     "cells": 384,
-     "wisps": 164,
+     "cells": 385,
+     "wisps": 143,
      "maxPerCell": 2
     },
     "dim": {
+     "mode": "surface",
      "cells": 2516,
-     "tris": 790
+     "tris": 6726
     }
    },
    "alpha": {
     "itemSize": 4,
-    "verts": 1188,
-    "zeroAlpha": 164,
-    "minLitAlpha": 0.429,
+    "verts": 1420,
+    "zeroAlpha": 143,
+    "minLitAlpha": 0.495,
     "maxAlpha": 0.968,
     "stats": {
-     "verts": 1188,
-     "zeroAlpha": 164,
-     "lit": 1024
+     "verts": 1420,
+     "zeroAlpha": 143,
+     "lit": 1277
     }
    }
   },
   "type": {
    "cellsDrawn": 395,
    "gridEdges": 1580,
-   "outlineEdges": 510,
-   "gridVisible": true,
+   "outlineEdges": 764,
+   "gridVisible": false,
    "facesVisible": true,
    "linesVisible": true,
    "legend": {
@@ -74,35 +75,36 @@
     "byType": true,
     "cells": 395,
     "gridEdges": 1580,
-    "outlineEdges": 510,
+    "outlineEdges": 764,
     "skippedWater": 0,
     "wisps": {
-     "cells": 384,
-     "wisps": 164,
+     "cells": 385,
+     "wisps": 143,
      "maxPerCell": 2
     },
     "dim": {
+     "mode": "surface",
      "cells": 2516,
-     "tris": 790
+     "tris": 6726
     }
    },
    "alpha": {
     "itemSize": 4,
-    "verts": 1188,
-    "zeroAlpha": 164,
-    "minLitAlpha": 0.429,
+    "verts": 1420,
+    "zeroAlpha": 143,
+    "minLitAlpha": 0.495,
     "maxAlpha": 0.968,
     "stats": {
-     "verts": 1188,
-     "zeroAlpha": 164,
-     "lit": 1024
+     "verts": 1420,
+     "zeroAlpha": 143,
+     "lit": 1277
     }
    }
   },
   "afterOff": {
    "cellsDrawn": 395,
    "gridEdges": 1580,
-   "outlineEdges": 510,
+   "outlineEdges": 764,
    "gridVisible": false,
    "facesVisible": false,
    "linesVisible": false,
@@ -118,28 +120,29 @@
     "byType": true,
     "cells": 395,
     "gridEdges": 1580,
-    "outlineEdges": 510,
+    "outlineEdges": 764,
     "skippedWater": 0,
     "wisps": {
-     "cells": 384,
-     "wisps": 164,
+     "cells": 385,
+     "wisps": 143,
      "maxPerCell": 2
     },
     "dim": {
+     "mode": "surface",
      "cells": 2516,
-     "tris": 790
+     "tris": 6726
     }
    },
    "alpha": {
     "itemSize": 4,
-    "verts": 1188,
-    "zeroAlpha": 164,
-    "minLitAlpha": 0.429,
+    "verts": 1420,
+    "zeroAlpha": 143,
+    "minLitAlpha": 0.495,
     "maxAlpha": 0.968,
     "stats": {
-     "verts": 1188,
-     "zeroAlpha": 164,
-     "lit": 1024
+     "verts": 1420,
+     "zeroAlpha": 143,
+     "lit": 1277
     }
    }
   }

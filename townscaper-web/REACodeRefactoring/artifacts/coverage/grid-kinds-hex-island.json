@@ -19,12 +19,22 @@
     {
       "name": "④[hex] 同一套地形管线真的生成出岛（陆地占比 / 台地层数 / 渲染提交）",
       "pass": true,
-      "detail": "陆地 95/271=0.3506 台地 6 层 [1,2,3,4,5,6] calls=62 tris=279096"
+      "detail": "陆地 93/271=0.3432 台地 6 层 [1,2,3,4,5,6] calls=63 tris=279651"
     },
     {
-      "name": "⑤[hex] 格线层按晶格画（唯一段/陆地格 ≈7.4–9.2）",
+      "name": "⑤[hex] 格线层边集与图同源：2×内部边 + 边界边 == 6×陆地格（精确恒等）",
       "pass": true,
-      "detail": "格线 787 段 / 陆地格 95 = 8.284"
+      "detail": "2×225 + 108 = 558 vs 6×93 = 558 · 图边 333 · 水平图边 333"
+    },
+    {
+      "name": "⑤[hex] 每条水平边最多画 2 次，且只在两侧格顶不同高时画 2 次",
+      "pass": true,
+      "detail": "画出的水平段 465 = Σ每条边重数 465 · 最大重数 2 · 违例 0/225 · 边界最大重数 1"
+    },
+    {
+      "name": "⑤[hex] 竖墙边全部落在崖顶点 + 水平图边密度落在 3–3.75（6/2 加边界余量）",
+      "pass": true,
+      "detail": "竖边 292 根（其它 0）· 水平图边 333 / 陆地 93 = 3.581 · 总段 757 = 465+292"
     },
     {
       "name": "①[square] 页面按 ?grid=square 选中「纯方格」且是地形场景",
@@ -44,12 +54,22 @@
     {
       "name": "④[square] 同一套地形管线真的生成出岛（陆地占比 / 台地层数 / 渲染提交）",
       "pass": true,
-      "detail": "陆地 372/961=0.3871 台地 8 层 [1,2,3,4,5,6,7,8] calls=66 tris=397800"
+      "detail": "陆地 371/961=0.3861 台地 10 层 [1,2,3,4,5,6,7,8,9,10] calls=39 tris=433747"
     },
     {
-      "name": "⑤[square] 格线层按晶格画（唯一段/陆地格 ≈3.7–4.5）",
+      "name": "⑤[square] 格线层边集与图同源：2×内部边 + 边界边 == 4×陆地格（精确恒等）",
       "pass": true,
-      "detail": "格线 1535 段 / 陆地格 372 = 4.126"
+      "detail": "2×681 + 122 = 1484 vs 4×371 = 1484 · 图边 803 · 水平图边 803"
+    },
+    {
+      "name": "⑤[square] 每条水平边最多画 2 次，且只在两侧格顶不同高时画 2 次",
+      "pass": true,
+      "detail": "画出的水平段 1174 = Σ每条边重数 1174 · 最大重数 2 · 违例 0/681 · 边界最大重数 1"
+    },
+    {
+      "name": "⑤[square] 竖墙边全部落在崖顶点 + 水平图边密度落在 2–2.75（4/2 加边界余量）",
+      "pass": true,
+      "detail": "竖边 579 根（其它 0）· 水平图边 803 / 陆地 371 = 2.164 · 总段 1753 = 1174+579"
     },
     {
       "name": "①[tri] 页面按 ?grid=tri 选中「纯三角」且是地形场景",
@@ -69,12 +89,22 @@
     {
       "name": "④[tri] 同一套地形管线真的生成出岛（陆地占比 / 台地层数 / 渲染提交）",
       "pass": true,
-      "detail": "陆地 576/1944=0.2963 台地 10 层 [1,2,3,4,5,6,7,8,9,10] calls=52 tris=400916"
+      "detail": "陆地 576/1944=0.2963 台地 10 层 [1,2,3,4,5,6,7,8,9,10] calls=37 tris=478889"
     },
     {
-      "name": "⑤[tri] 格线层按晶格画（唯一段/陆地格 ≈2.5–3.1）",
+      "name": "⑤[tri] 格线层边集与图同源：2×内部边 + 边界边 == 3×陆地格（精确恒等）",
       "pass": true,
-      "detail": "格线 1625 段 / 陆地格 576 = 2.821"
+      "detail": "2×818 + 92 = 1728 vs 3×576 = 1728 · 图边 910 · 水平图边 910"
+    },
+    {
+      "name": "⑤[tri] 每条水平边最多画 2 次，且只在两侧格顶不同高时画 2 次",
+      "pass": true,
+      "detail": "画出的水平段 1323 = Σ每条边重数 1323 · 最大重数 2 · 违例 0/818 · 边界最大重数 1"
+    },
+    {
+      "name": "⑤[tri] 竖墙边全部落在崖顶点 + 水平图边密度落在 1.5–2.25（3/2 加边界余量）",
+      "pass": true,
+      "detail": "竖边 570 根（其它 0）· 水平图边 910 / 陆地 576 = 1.580 · 总段 1893 = 1323+570"
     },
     {
       "name": "① 页面内「纯六边形 → 纯方格」换网格后场景不丢",
@@ -103,8 +133,8 @@
         "2": 54,
         "3": 486
       },
-      "land": 95,
-      "landRatio": 0.3506,
+      "land": 93,
+      "landRatio": 0.3432,
       "terraces": 6,
       "levels": [
         1,
@@ -138,11 +168,23 @@
           "on": false
         }
       ],
-      "calls": 62,
-      "tris": 279096,
-      "lineSegs": 787,
-      "lineCells": 95,
-      "segPerCell": 8.284,
+      "calls": 63,
+      "tris": 279651,
+      "lineSegs": 757,
+      "hSegs": 465,
+      "hXZ": 333,
+      "hDrawnSum": 465,
+      "vSegs": 292,
+      "vertOff": 0,
+      "shared": 225,
+      "single": 108,
+      "edgesXZ": 333,
+      "perEdgeMaxMult": 2,
+      "multBad": 0,
+      "multChecked": 225,
+      "singleMax": 1,
+      "segPerCell": 8.14,
+      "hPerCell": 3.581,
       "url": "?grid=hex&scene=terrain"
     },
     "square": {
@@ -160,9 +202,9 @@
         "2": 120,
         "4": 900
       },
-      "land": 372,
-      "landRatio": 0.3871,
-      "terraces": 8,
+      "land": 371,
+      "landRatio": 0.3861,
+      "terraces": 10,
       "levels": [
         1,
         2,
@@ -171,7 +213,9 @@
         5,
         6,
         7,
-        8
+        8,
+        9,
+        10
       ],
       "nbChecked": 3720,
       "reciprocalBad": 0,
@@ -197,11 +241,23 @@
           "on": false
         }
       ],
-      "calls": 66,
-      "tris": 397800,
-      "lineSegs": 1535,
-      "lineCells": 372,
-      "segPerCell": 4.126,
+      "calls": 39,
+      "tris": 433747,
+      "lineSegs": 1753,
+      "hSegs": 1174,
+      "hXZ": 803,
+      "hDrawnSum": 1174,
+      "vSegs": 579,
+      "vertOff": 0,
+      "shared": 681,
+      "single": 122,
+      "edgesXZ": 803,
+      "perEdgeMaxMult": 2,
+      "multBad": 0,
+      "multChecked": 681,
+      "singleMax": 1,
+      "segPerCell": 4.725,
+      "hPerCell": 2.164,
       "url": "?grid=square&scene=terrain"
     },
     "tri": {
@@ -258,11 +314,23 @@
           "on": true
         }
       ],
-      "calls": 52,
-      "tris": 400916,
-      "lineSegs": 1625,
-      "lineCells": 576,
-      "segPerCell": 2.821,
+      "calls": 37,
+      "tris": 478889,
+      "lineSegs": 1893,
+      "hSegs": 1323,
+      "hXZ": 910,
+      "hDrawnSum": 1323,
+      "vSegs": 570,
+      "vertOff": 0,
+      "shared": 818,
+      "single": 92,
+      "edgesXZ": 910,
+      "perEdgeMaxMult": 2,
+      "multBad": 0,
+      "multChecked": 818,
+      "singleMax": 1,
+      "segPerCell": 3.286,
+      "hPerCell": 1.58,
       "url": "?grid=tri&scene=terrain"
     }
   }

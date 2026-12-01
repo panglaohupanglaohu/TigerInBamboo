@@ -63,6 +63,46 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
     for (const w of walk) { assert.ok(w.seam < 1e-9, `焦点 ${w.x} 处块间接缝 ${w.seam}`); assert.equal(w.flipped, 0, `焦点 ${w.x} 处翻折 ${w.flipped}`); }
     assert.ok(last.counters.finalized > 40, '最终化块数 ' + last.counters.finalized);
 
+    // ③-前置（口径 245/251）：均匀度判据**自证** —— 判据必须能红。
+    // 只在真页面上读三个数（p10/p90/CV + 块间/块内）没有负对照：量具坏了、阈值放宽了、取样被换掉，
+    // 三种情况读数都「好看」。这里用同一支 densityStats 跑三个合成窗口：
+    //   ① 匀格窗口（每格比值 1）→ 必须过全部判据；
+    //   ② 畸变窗口（比值 0.2–3.5 对数铺开）→ 必须被 p10/p90/CV 三条判据中的至少一条抓住；
+    //   ③ 块间窗口（每块内部均匀、块与块差 9×）→ 必须被 between 判据抓住（这一条专门盯「能不能看出块边界」）。
+    const judgeCtl = await p.evaluate(async () => {
+      const { densityStats } = await import('/src/core/infinite-c06.js');
+      // 合成 win：finals[i] = { quads:[4 顶点], pos:Map(id→[x,z]) }，每格原始面积为 1，
+      // 当前边长 L ⇒ 面积比 = L²，所以 target 比值 r 取 L=sqrt(r)。
+      const win = (spec) => ({
+        finals: spec.map((ratios) => {
+          const quads = [], pos = new Map();
+          ratios.forEach((r, k) => {
+            const L = Math.sqrt(r), x = k * 4, z = 0, id = 'q' + k;
+            const vs = [[0, 0], [1, 0], [1, 1], [0, 1]].map((c, i) => ({ id: id + '_' + i, x0: x + c[0], z0: z + c[1] }));
+            vs.forEach((v, i) => pos.set(v.id, [x + ((i === 1 || i === 2) ? L : 0), z + (i >= 2 ? L : 0)]));
+            quads.push(vs);
+          });
+          return { quads, pos };
+        }),
+      });
+      const flat = (n, r) => Array.from({ length: n }, () => r);
+      const uni = densityStats(win(Array.from({ length: 8 }, () => flat(16, 1))));
+      const skewRatios = Array.from({ length: 128 }, (_, i) => 0.2 * Math.pow(3.5 / 0.2, i / 127));
+      const skew = densityStats(win([skewRatios]));
+      const blocked = densityStats(win([flat(16, 0.30), flat(16, 2.80)]));
+      return { uni, skew, blocked };
+    });
+    // ② 匀格必须过（判据不能对正确答案开枪）
+    assert.ok(judgeCtl.uni.area.p10 > 0.35 && judgeCtl.uni.area.p90 < 2.6 && judgeCtl.uni.area.cv < 0.45,
+      '负对照失败：匀格窗口没过面积判据 ' + JSON.stringify(judgeCtl.uni.area));
+    assert.ok(judgeCtl.uni.between <= judgeCtl.uni.within * 1.6 + 0.02,
+      '负对照失败：匀格窗口没过块间判据 ' + JSON.stringify({ between: judgeCtl.uni.between, within: judgeCtl.uni.within }));
+    // ③ 畸变必须红（判据不能对错误答案装瞎）
+    const skewCaught = !(judgeCtl.skew.area.p10 > 0.35 && judgeCtl.skew.area.p90 < 2.6 && judgeCtl.skew.area.cv < 0.45);
+    assert.ok(skewCaught, '负对照失败：0.2–3.5 倍畸变窗口被判据放过 ' + JSON.stringify(judgeCtl.skew.area));
+    const blockCaught = !(judgeCtl.blocked.between <= judgeCtl.blocked.within * 1.6 + 0.02);
+    assert.ok(blockCaught, '负对照失败：块间 9× 差异被判据放过 ' + JSON.stringify({ between: judgeCtl.blocked.between, within: judgeCtl.blocked.within }));
+
     // ④ 疏密均匀度：格子大小分布（p90÷p10、CV）+ 块间 vs 块内
     const den = last.density;
     assert.ok(den.area.p10 > 0.35 && den.area.p90 < 2.6, `面积比区间 ${den.area.p10}–${den.area.p90}`);
@@ -95,6 +135,11 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
       drag: { focus: sDrag.focus, patches: sDrag.counters.patches },
       walk: walk.map((w) => ({ x: w.x, finals: w.finals, finalsPatches: w.counters.patches, cached: w.cached.patches, evicted: w.counters.evicted, seam: w.seam, span: +w.density.area.span.toFixed(2), cv: +w.density.area.cv.toFixed(3) })),
       lastDensity: den, light: { first: px0.light, far: pxFar.light, full: shotFull.light, mean: +shotFull.mean.toFixed(1) },
+      judgeControl: {
+        uniform: { p10: +judgeCtl.uni.area.p10.toFixed(3), p90: +judgeCtl.uni.area.p90.toFixed(3), cv: +judgeCtl.uni.area.cv.toFixed(4), between: +judgeCtl.uni.between.toFixed(4) },
+        skew: { p10: +judgeCtl.skew.area.p10.toFixed(3), p90: +judgeCtl.skew.area.p90.toFixed(3), cv: +judgeCtl.skew.area.cv.toFixed(3) },
+        blocked: { between: +judgeCtl.blocked.between.toFixed(3), within: +judgeCtl.blocked.within.toFixed(4) },
+      },
       full: { finals: full.s.finals, quads: full.s.quads, canvas: [full.w, full.h] },
       zoom: { quads: sZoom.quads, edgeP50: sZoom.density.edge.p50, light: zoomShot.light },
     }, null, 2));

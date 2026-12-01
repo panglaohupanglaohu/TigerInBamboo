@@ -1,0 +1,162 @@
+{
+  "source": "never-run",
+  "all": 399,
+  "range": [
+    null,
+    null
+  ],
+  "total": 25,
+  "bad": 2,
+  "results": [
+    {
+      "f": "atlas-browser.cjs",
+      "code": 0,
+      "ms": 68244,
+      "tail": "PASS shared atlas trace/manual add/remove/reset, mobile, timer cleanup and three real GPU scenes"
+    },
+    {
+      "f": "birds-better-browser.cjs",
+      "code": 0,
+      "ms": 16049,
+      "tail": "PASS better birdies {\"count\":86,\"perches\":104,\"states\":{\"fly\":18,\"sit\":62,\"land\":5,\"takeoff\":1},\"outlineMeshes\":1,\"outlineSharesSit\":true,\"hasFlyOutline\":false,\"shuffle\":{\"steps\":277,\"maxHop\":0.067},\"flight\":{\"maxStep\":0.028,\"maxTurnDeg\":0.3,\"jumps\":0},\"reflection\":{\"groupVisible\":true,\"mirroredSit\""
+    },
+    {
+      "f": "blotch-browser.cjs",
+      "code": 0,
+      "ms": 46212,
+      "tail": "    levelHeight: 0.5 |   } | ]"
+    },
+    {
+      "f": "blotch-soft-browser.cjs",
+      "code": 1,
+      "ms": 300009,
+      "tail": "  zeroError: 0, |   levelHeight: 0.5 | }"
+    },
+    {
+      "f": "boat-corpse-browser.cjs",
+      "code": 1,
+      "ms": 14232,
+      "tail": "    at eval (eval at evaluate (:290:30), <anonymous>:18:116) |     at async <anonymous>:316:30 |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/boat-corpse-browser.cjs:7:33"
+    },
+    {
+      "f": "cloud-receiver-browser.cjs",
+      "code": 0,
+      "ms": 43983,
+      "tail": "  } |  } | ]"
+    },
+    {
+      "f": "fire-browser.cjs",
+      "code": 0,
+      "ms": 102019,
+      "tail": "    detached: true |   } | ]"
+    },
+    {
+      "f": "grid-patch-square-browser.cjs",
+      "code": 0,
+      "ms": 2563,
+      "tail": "  ✓ 0 页面错误 · 0 条 |  | PASS · 22 项"
+    },
+    {
+      "f": "mixed-persp-main-browser.cjs",
+      "code": 0,
+      "ms": 47841,
+      "tail": "  ok   ⑦ 不带参数的页面不装载混合透视（mixedPersp 为空） :: {\"mixed\":false} |   ok   ⑦ 不带参数时竖线横移与 k=0 档同量级（默认零行为变化） :: {\"vanilla\":27.659,\"k0\":27.659} | PASS mixed perspective @ main view: {\"k1MaxDrift\":5.551115123125783e-14,\"k0MaxDrift\":27.66,\"sizeRatio\":null,\"pickAgree\":\"14/24\",\"pickK0\":\"14/24\",\"fixRayChanged\":24,\"m"
+    },
+    {
+      "f": "orbit-smear-browser.cjs",
+      "code": 0,
+      "ms": 67581,
+      "tail": "PASS 解析切向拖影：lap95 34.21→9.71（0.5×/1×/2× = 13.28/9.71/9.86）、各向异性 L 0.994→0.726 R 1.359→0.873 M 1.213→1.289、岛内环形差分 [9.96,13.061,10.045,10.855]、恒等 4.213/0 回位 0、实时 outerPx 23.24"
+    },
+    {
+      "f": "radial-dual-browser.cjs",
+      "code": 0,
+      "ms": 46317,
+      "tail": "PASS real World/WorldMesh + dual on both grids, pulse, edit(+/-) and cleanup [{\"before\":{\"kind\":\"quad\",\"version\":997,\"meshVertices\":25284,\"triangles\":1632,\"cells\":879,\"sites\":879,\"vertices\":19584,\"seams\":56,\"towerCells\":28},\"after\":{\"version\":1025,\"overlayVersion\":1025,\"sites\":879,\"meshVertices\":287"
+    },
+    {
+      "f": "shrub-wide-band-browser.cjs",
+      "code": 0,
+      "ms": 51403,
+      "tail": "  \"errors\": [] |  } | }"
+    },
+    {
+      "f": "spear-browser.cjs",
+      "code": 0,
+      "ms": 46099,
+      "tail": "    stunCancels: true |   } | ]"
+    },
+    {
+      "f": "spear-sweep-browser.cjs",
+      "code": 0,
+      "ms": 33315,
+      "tail": "    fastCrossingHit: true |   } | ]"
+    },
+    {
+      "f": "squad-footprint-battle-browser.cjs",
+      "code": 0,
+      "ms": 30298,
+      "tail": "  PASS ?footprint=0 关档线网不出现（目标圈仍在） — {\"on\":false,\"stats\":null,\"visible\":false,\"ring\":true} |   PASS 无页面报错 — 0 error | PASS squad-footprint-battle-browser：17 项断言全过"
+    },
+    {
+      "f": "whip-smear-browser.cjs",
+      "code": 0,
+      "ms": 25908,
+      "tail": "PASS whip smear r220 浏览器验收：GPU直验 {\"cmpH\":{\"maxDiff\":0,\"meanDiff\":0},\"cmpV\":{\"maxDiff\":0,\"meanDiff\":0},\"hGhost\":[171,197],\"hFar\":229.99999999999997,\"hUniform\":0,\"hEdgeVsOff\":[97.99999999999999,171],\"vDiffRow32\":0}、轮廓带/平区差分 19.141/8.159、0.5/1/2×差分 {\"b05\":12.464,\"b1\":13.639,\"b2\":15.129}、恒等 0/0、开关alpha "
+    },
+    {
+      "f": "color-volume-features-browser.cjs",
+      "code": 0,
+      "ms": 62673,
+      "tail": "  uniq4per: { ground: 12, roof: 13, cliff: 10 }, |   uniq12: 216 | } · 确定性 { reRender: 0, reSet: 0 } 跨页 0 px"
+    },
+    {
+      "f": "courtyard-grass-browser.cjs",
+      "code": 0,
+      "ms": 19398,
+      "tail": "PASS 庭院草：封闭 26 格 / 开口 0 格 / 矮墙 0 边 · - 子区 · 绿像素 3495 · assert 19110ms | TEARDOWN close=ok total=19265ms"
+    },
+    {
+      "f": "dust-ao-browser.cjs",
+      "code": 0,
+      "ms": 45503,
+      "tail": " \"errors\": [] | } | PASS dust-ao-browser"
+    },
+    {
+      "f": "dust-trail-form-browser.cjs",
+      "code": 0,
+      "ms": 53255,
+      "tail": " \"errors\": [] | } | PASS dust-trail-form-browser"
+    },
+    {
+      "f": "garden-big-plot-browser.cjs",
+      "code": 0,
+      "ms": 46892,
+      "tail": "AB {\"W\":1000,\"H\":700,\"noise\":0,\"onVsOff\":81234,\"pOn\":[16,5,5,4,3,2,1,1],\"pOff\":[5,5,5,5,5,4,4,1,1,1,1],\"bigOff\":0} | URLOFF {\"bigPlots\":0,\"sizes\":[5,5,5,5,5,4,4,1,1,1,1],\"yards\":42} | PASS garden big plot browser {\"town\":{\"yards\":36,\"plots\":10,\"sizes\":[5,4,3,2,2,2,2,2,2,1],\"big\":0},\"fixture\":{\"yards"
+    },
+    {
+      "f": "garden-paths-door-first-browser.cjs",
+      "code": 0,
+      "ms": 60957,
+      "tail": "AB {\"W\":900,\"H\":640,\"noise\":0,\"onVsOff\":155171,\"onPaths\":3,\"offPaths\":7,\"c07Only\":0,\"plainOnly\":4,\"c07Flag\":false} | FALLBACK {\"stats\":{\"comps\":1,\"doorPaths\":0,\"fallbackPaths\":1,\"plots\":3,\"hubs\":1,\"bigPlots\":0,\"bigCells\":0,\"plotSizes\":[2,1,1]},\"pathsN\":8,\"hubsN\":1,\"doorsN\":0,\"plotCells\":4,\"hubsOnPat"
+    },
+    {
+      "f": "quay-yards-plots-browser.cjs",
+      "code": 0,
+      "ms": 53821,
+      "tail": "PASS quay yards plots {\"plain\":{\"yards\":12,\"open\":8},\"garden\":{\"yards\":12,\"open\":8,\"stats\":{\"comps\":1,\"doorPaths\":1,\"fallbackPaths\":0,\"plots\":2,\"hubs\":1,\"bigPlots\":0,\"bigCells\":0,\"plotSizes\":[5,4]},\"plots\":2,\"plotCells\":9,\"plotsOutsideYard\":0,\"pathCells\":3,\"pathsOutsideYard\":0,\"doors\":1,\"hubs\":1},\"q"
+    },
+    {
+      "f": "reflection-projection-browser.cjs",
+      "code": 0,
+      "ms": 55473,
+      "tail": " } | ] | PASS planar reflection: layer px / waterline / mirror / occlusion / skirt width"
+    },
+    {
+      "f": "snow-windaround-browser.cjs",
+      "code": 0,
+      "ms": 49132,
+      "tail": "PIX {\"size\":[1440,760],\"skyH\":152,\"trials\":[{\"noise\":37,\"on\":172,\"ratio\":4.65,\"onDiff\":968,\"noiseDiff\":353,\"whiteSky\":72587},{\"noise\":40,\"on\":197,\"ratio\":4.92,\"onDiff\":1032,\"noiseDiff\":377,\"whiteSky\":72574},{\"noise\":33,\"on\":185,\"ratio\":5.61,\"onDiff\":975,\"noiseDiff\":336,\"whiteSky\":72551}],\"onMed\":185"
+    }
+  ]
+}

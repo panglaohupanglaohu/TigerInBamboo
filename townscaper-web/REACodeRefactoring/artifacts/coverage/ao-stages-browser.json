@@ -2,31 +2,31 @@
   "reports": [
     {
       "kind": "quad",
-      "vertices": 35397,
+      "vertices": 36555,
       "stages": [
         {
           "stage": "raw",
-          "diff": 101511,
-          "l1": 3170.049259059131,
-          "calls": 36
+          "diff": 104985,
+          "l1": 3780.717380769551,
+          "calls": 71
         },
         {
           "stage": "ao",
-          "diff": 101511,
-          "l1": 986.9898080844432,
-          "calls": 36
+          "diff": 104985,
+          "l1": 1167.5668203867972,
+          "calls": 71
         },
         {
           "stage": "bounce",
-          "diff": 101511,
-          "l1": 4157.039060646668,
-          "calls": 36
+          "diff": 104985,
+          "l1": 4948.284193476662,
+          "calls": 71
         },
         {
           "stage": "original",
           "diff": 0,
           "l1": 0,
-          "calls": 36
+          "calls": 71
         }
       ],
       "sourceUnchanged": true,
@@ -34,31 +34,31 @@
     },
     {
       "kind": "mixed",
-      "vertices": 31746,
+      "vertices": 32748,
       "stages": [
         {
           "stage": "raw",
-          "diff": 91338,
-          "l1": 2878.453262350522,
-          "calls": 36
+          "diff": 94344,
+          "l1": 3283.1996844662353,
+          "calls": 79
         },
         {
           "stage": "ao",
-          "diff": 91338,
-          "l1": 992.2757566226646,
-          "calls": 36
+          "diff": 94344,
+          "l1": 1153.4201140003279,
+          "calls": 79
         },
         {
           "stage": "bounce",
-          "diff": 91338,
-          "l1": 3870.729026428424,
-          "calls": 36
+          "diff": 94344,
+          "l1": 4436.619814480655,
+          "calls": 79
         },
         {
           "stage": "original",
           "diff": 0,
           "l1": 0,
-          "calls": 36
+          "calls": 79
         }
       ],
       "sourceUnchanged": true,

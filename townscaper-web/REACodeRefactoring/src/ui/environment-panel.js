@@ -9,10 +9,11 @@ export function mountEnvironmentPanel(view, { getScene }) {
   const host = document.getElementById('environment-panel');
   if (!host) return;
   host.querySelector('summary').textContent='场景能力 · 天气、水、生命与渲染';
-  const toggles = [['shrubtex', '纯纹理灌木'], ['wind', '风场箭头'], ['snow', '飘雪与表面积雪'], ['fog', '岛周薄雾'], ['clouds', '流动云层'], ['cloudshadow', '近云投影'], ['moody', '远景阴云'], ['shadows', '柔和投影'], ['lightonly', '只看光照'], ['textureonly', '只看贴图'], ['aomesh', 'AO 烘焙网格'], ['flags', '迎风旗帜'], ['waves', '岸浪'], ['waterfalls', '瀑布'], ['birds', '海鸥'], ['butterflies', '蝴蝶群'], ['modules', '模块签名配色']];
+  const toggles = [['shrubtex', '纯纹理灌木'], ['wind', '风场箭头'], ['snow', '飘雪与表面积雪'], ['fog', '岛周薄雾'], ['clouds', '流动云层'], ['cloudshadow', '近云投影'], ['moody', '远景阴云'], ['shadows', '柔和投影'], ['lightonly', '只看光照'], ['clay', '地形白模（只留地形）'], ['textureonly', '只看贴图'], ['aomesh', 'AO 烘焙网格'], ['flags', '迎风旗帜'], ['waves', '岸浪'], ['waterfalls', '瀑布'], ['birds', '海鸥'], ['butterflies', '蝴蝶群'], ['modules', '模块签名配色']];
   host.insertAdjacentHTML('beforeend', `<div class="environment-body">
     <p class="environment-note">场景可用 · 控制当前岛屿，无需跳转实验页</p>
     <div class="environment-toggles">${toggles.map(([key, label]) => `<label><input type="checkbox" data-environment="${key}">${label}</label>`).join('')}</div>
+    <label class="environment-row">投影减淡 <input id="environment-shadow-soften" type="range" min="0" max="1" step=".05" aria-label="投影减淡"><output id="environment-shadow-soften-value"></output></label>
     <label class="environment-row">风向 <input id="environment-direction" type="range" min="0" max="360" step="5" aria-label="风向角度"><output id="environment-angle"></output></label>
     <label class="environment-row">光照时段 <select id="environment-time"><option value="day">白天</option><option value="dusk">黄昏</option><option value="night">夜晚</option><option value="bn" disabled>北境主题光照</option></select></label>
     <label class="environment-row" id="environment-theme-row">北境环境配色 <select id="environment-theme">${Object.entries(BN_PAL).map(([key,p])=>`<option value="${key}">${p.name}</option>`).join('')}</select></label>
@@ -46,6 +47,11 @@ export function mountEnvironmentPanel(view, { getScene }) {
   }
   const boxes = [...host.querySelectorAll('[data-environment]')];
   for (const box of boxes) box.onchange = () => { view.setDebug(box.dataset.environment, box.checked); window.dispatchEvent(new Event('debugsync')); sync(); };
+  // 1305948413872267265 "quite subtle and soft" 的 subtle 一档：0 = 原样，1 = 投影消失。
+  // 页内可拖，页外可直达：index.html?soften=0.65
+  const soften = host.querySelector('#environment-shadow-soften'), softenOut = host.querySelector('#environment-shadow-soften-value');
+  soften.value = String(view.shadowSoften?.value ?? 0); softenOut.value = soften.value;
+  soften.oninput = () => { view.setSoftShadow(+soften.value); softenOut.value = soften.value; };
   const direction = host.querySelector('#environment-direction'), angle = host.querySelector('#environment-angle');
   direction.value = Math.round((Math.atan2(view.atmosphere.uWind.value.z, view.atmosphere.uWind.value.x) * 180 / Math.PI + 360) % 360);
   angle.value = `${direction.value}°`;
@@ -57,10 +63,11 @@ export function mountEnvironmentPanel(view, { getScene }) {
   function sync() {
     for (const box of boxes) {
       const k = box.dataset.environment;
-      const actual = { wind: view.atmosphere.arrows.visible, snow: view.atmosphere.snow.visible, fog: view.atmosphere.fog.visible, clouds: view.vegetation.cloudField?.mesh.visible, moody: view.vegetation.backdrop?.mesh.visible, cloudshadow: view.cloudShadow.enabled, shadows: view.sun.castShadow, lightonly: view.lightOnlyOn, textureonly: !!view.textureOnlyOn.value, flags: view.decor.flags.visible, waves: view.waves.visible, waterfalls: view.waterfalls.group.visible, birds: view.birds.visible, butterflies: view.decor.butterflies.visible, modules: view.worldMesh.debugModules };
+      const actual = { wind: view.atmosphere.arrows.visible, snow: view.atmosphere.snow.visible, fog: view.atmosphere.fog.visible, clouds: view.vegetation.cloudField?.mesh.visible, moody: view.vegetation.backdrop?.mesh.visible, cloudshadow: view.cloudShadow.enabled, shadows: view.sun.castShadow, lightonly: view.lightOnlyOn, clay: !!view.clayOn, textureonly: !!view.textureOnlyOn.value, flags: view.decor.flags.visible, waves: view.waves.visible, waterfalls: view.waterfalls.group.visible, birds: view.birds.visible, butterflies: view.decor.butterflies.visible, modules: view.worldMesh.debugModules };
       box.checked = !!(actual[k] ?? view.debugState?.[k]);
     }
     time.value = view.timeOfDay;
+    soften.value = String(view.shadowSoften?.value ?? 0); softenOut.value = soften.value;
     host.querySelector('#environment-theme-row').hidden = getScene() !== 'badnorth';
     const selected = Object.entries(BN_PAL).find(([,p]) => p === view.bnTheme);
     if (selected) theme.value = selected[0];

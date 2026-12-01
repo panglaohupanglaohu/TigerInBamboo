@@ -15,7 +15,7 @@ export const SCENE_CONTROL_GROUPS=[
  ['空间、导航与战斗诊断',[
   ['grid','网格线与顶点',v=>v.gridLines?.visible],['gridregular','等距四边格网',v=>v.gridStats?.regular],['wire','主体三角线框',v=>v.material?.wireframe],['terraceedges','台地层界',v=>v.terraceEdges?.mode!=='off'&&!!v.terraceEdges?.mode],['contours','等高轮廓',v=>v.contourOverlay?.mesh.visible],['rayvis','三维空间射线',v=>v.spaceVisibility?.group.visible],['visibility','分层导航可见域',v=>v.visibilityOverlay?.group.visible],['nav','导航最短路树',v=>!!v.navLayer?.lines.visible&&!v.navLayer?.walkGraph],['navwalk','可走图',v=>v.navLayer?.walkGraph],
   ['smokecheck','烟雾棋盘诊断',v=>v.smoke?.debugChecker],['doodlewall','走廊涂鸦',v=>v.doodleOverlay?.mesh.visible],['doodlegray','涂鸦灰模',v=>v.doodleOverlay?.gray],
-  ['flow','战斗流场',v=>v.flowDebug,v=>!!v.battle],['flowunit','流场按兵种着色',v=>v.flowColorBy==='type',v=>!!v.battle],['unitsprites','战斗精灵单位',v=>v.battle?.spriteBatch.enabled,v=>!!v.battle],['passages','战斗通口带',v=>v.battle?.showPassages,v=>!!v.battle],['gore','战斗血迹与尸体',v=>!v.goreOff,v=>!!v.battle]
+  ['flow','战斗流场',v=>v.flowDebug,v=>!!v.battle],['flowunit','流场按兵种着色',v=>v.flowColorBy==='type',v=>!!v.battle],['flowgrid','流场白格网（原作短暂调试档）',v=>!!v.flowGridOn,v=>!!v.battle],['unitsprites','战斗精灵单位',v=>v.battle?.spriteBatch.enabled,v=>!!v.battle],['passages','战斗通口带',v=>v.battle?.showPassages,v=>!!v.battle],['gore','战斗血迹与尸体',v=>!v.goreOff,v=>!!v.battle]
  ]]
 ];
 export const POST_CONTROLS=[['outline','屏幕空间描边'],['outlinepaint','笔触法线描边'],['smear','旋转速度拖影'],['clouddeck','高耸积云与云影'],['penumbra3d','体素半影接收'],['softnormals','体素软法线写回'],['windflag','旗帜读取局部风场'],['wallcards','墙根灌木折卡'],['levelflora','分层台地物种'],['dualflora','对偶区域植被'],['impostorpitch','多俯仰树冠图集']];
@@ -38,7 +38,7 @@ export function mountSceneCapabilityPanel(view,host,{getScene=()=>null}={}){
   const wrap=el('label'),box=el('input');box.type='checkbox';box.dataset.sceneControl=key;box.dataset.controlDomain=domain;wrap.append(box,document.createTextNode(label));grid.append(wrap);bindings.push({box,read,available});
   box.onchange=async()=>{const previous=!!read(),wanted=box.checked;pending.add(box);try{await write(wanted);notice.textContent='已更新：'+label;window.dispatchEvent(new Event('debugsync'));}catch(error){try{await write(previous);}catch{}notice.textContent='未能应用「'+label+'」：'+error.message;}finally{pending.delete(box);sync();}};
  }
- for(const [name,rows]of SCENE_CONTROL_GROUPS){const grid=group(name+' · 当前场景');for(const [key,label,get,available]of rows)checkbox(grid,key,label,()=>get(view),on=>view.setDebug(key,on),()=> (!['flow','flowunit','unitsprites','passages','gore'].includes(key)||getScene()==='badnorth') && (available?available(view):true));}
+ for(const [name,rows]of SCENE_CONTROL_GROUPS){const grid=group(name+' · 当前场景');for(const [key,label,get,available]of rows)checkbox(grid,key,label,()=>get(view),on=>view.setDebug(key,on),()=> (!['flow','flowunit','flowgrid','unitsprites','passages','gore'].includes(key)||getScene()==='badnorth') && (available?available(view):true));}
  const post=group('已接入渲染与植被能力 · 默认关闭');
  for(const [key,label]of POST_CONTROLS)checkbox(post,key,label,()=>view.postExtras?.state[key],on=>view.postExtras.set(key,on),()=>!!view.postExtras,'post');
  for(const [key,name,rows]of BATTLE_CONTROL_GROUPS){const grid=group(name+' · 手动启用');for(const [flag,label]of rows)checkbox(grid,flag,label,()=>view.battle?.[key]?.on[flag],on=>view.battle[key].set(flag,on),()=>getScene()==='badnorth'&&!!view.battle?.[key],'battle-'+key);}

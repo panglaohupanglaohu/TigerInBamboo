@@ -27,9 +27,13 @@
   <p>此页岛屿图标保留程序近似；<a href="snapshot.html">真实World → 64²快照验收</a>已单独接通。</p>
   <p>1042732450730913793：1 大小不一的节点散开 → 2 剔除边界外 → 3 起点到终点随机游走 → 4 再走几条 → 5 再挑一些节点。938405900573986816：分成几片区域。911913981731885056：每个岛存成 64² 小图，放大时"收脆"。</p>
   <div class="row" id="steps">
-    <button data-s="1">1 散开</button><button data-s="2">2 剔除 + 三角网</button><button data-s="3">3 主路</button><button data-s="4">4 支路 + 节点 + 分区</button><button data-s="5" class="on">5 地图</button>
+    <button data-s="1">1 散开</button><button data-s="2">2 剔除 + 三角网</button><button data-s="3">3 主路</button><button data-s="4">4 支路 + 节点 + 分区</button><button data-s="5" class="on">5 地图</button><button data-s="6">6 终态整带（绿毯）</button>
   </div>
   <div class="row"><button id="reseed">换一张</button></div>
+  <label id="carpet-control" hidden>绿毯淡出帧 <input id="carpet-frame" type="range" min="0" max="8" value="0"><output id="carpet-label"></output></label>
+  <label id="sweep-control" hidden><input id="sweep" type="checkbox">逐条整边点亮（r416：亮过的整条绿 / 没亮的整条白，边界不切边；URL <code>?sweep=1</code>）</label><p id="sweep-status">窗口档。</p>
+  <label id="blocks-control" hidden><input id="blocks" type="checkbox">按块点亮（r417：连片块整块亮/灭，中途留夹在中间的白块；URL <code>?blocks=1</code>）</label><p id="blocks-status">未启用按块档。</p>
+  <label><input id="dual" type="checkbox">双带对照（上=本轮 / 下=上一轮完成态；URL <code>?dual=1</code>）</label><p id="dual-status">单画布。</p>
   <label id="group-control" hidden>分组过程 <input id="group-frame" type="range" min="0" value="0"><output id="group-label"></output></label>
   <p>938422757288792064：先保留整组合并，再按连接权重逐节点调整边界；这是本地模型，原作精确调度未知。</p>
   <p>1078792665980915714：视频展示连图与选路。这里保留Delaunay近似；橙色是最近邻补边，红色是连通修复，原作精确规则未知。</p>
@@ -37,10 +41,11 @@
   <label><input id="frontier-fields" type="checkbox">多条前线 + 两侧场细分（1097458505315946496 第 4 步；URL <code>?fields=1</code>）</label><p id="fields-status">多条前线未启用。</p>
   <p>1097458505315946496 第 5 步的墨层（地名 / 阶段数字 / 航路箭头 / 虚线墨色前线 / 场内波纹纹样）默认开，<code>?ink=0</code> 可整层关掉做 A/B。</p>
   <p id="graph-status"></p>
+  <p>r415：绿毯档（第 6 步）多一层「左端白线残留 + 逐帧淡出」—— <code>?carpetFrame=0..8</code> 或拖动上面的滑块；0 帧=整带刚转绿、8 帧=残留归零。</p>
   <p>源码：<code>src/campaign/campaign.js</code></p>
 </div>
 <script type="module">
-import { generateCampaign, islandSnapshot } from './src/campaign/campaign.js';
+import { carpetBlockSweep, carpetResidue, carpetSweep, generateCampaign, islandSnapshot } from './src/campaign/campaign.js';
 import { buildFrontier } from './src/core/frontier.js';
 import { campaignFrontierFields, drawFrontierFields } from './src/campaign/frontier-overlay.js';
 import { drawFieldPattern, drawFrontierInk, drawPlaceNames, drawStageMarks, drawRouteArrows, islandName } from './src/campaign/map-ink.js';
@@ -55,96 +60,205 @@ const SEA_TINTS = ['#587f8c', '#6f98a3', '#7fa8ae', '#63828c', '#7b9aa0', '#6a8b
 const FIELD_POS = (new URLSearchParams(location.search).get('fieldPos') || '-6,0,6').split(',').map(Number);
 let groupFrame = C.region.history.length - 1;
 const COLS = ['#f2c14e', '#7fd1c8', '#e98fa6', '#8fbf5a', '#b39ddb', '#f0a35e'];
+// 1078792665980915714 f0569–f0592：片中上图在终态「整带转青」——几乎全部候选边 + 节点同时点亮（不是 used 子图），
+// 下图自始至终是上一轮的完成态绿网（双带对照）。原 draw() 只有单画布 + used 子图，两条显示档都缺。
+let dual = (new URLSearchParams(location.search).get('dual') ?? '0') === '1';
+// ?carpet=used 只把 used 子图染绿 —— 同色同态的负对照，用来证明「整带」确实不是子图。
+const CARPET_SUBSET = (new URLSearchParams(location.search).get('carpet') ?? 'all') === 'used';
+// r416：`?sweep=1` 切成「逐条整边点亮」（边界落在两条边之间，不切边）；默认 0 ⇒ r415 的窗口档逐位不变。
+let SWEEP_ON = (new URLSearchParams(location.search).get('sweep') ?? '0') === '1';
+// r417：f0580 的灰白块是**连片多边形块**、且夹在中间（两端都已绿）⇒ 加「按块点亮」档（?blocks=1）。
+let BLOCKS_ON = (new URLSearchParams(location.search).get('blocks') ?? '0') === '1';
+const BLOCK_BANDS = Math.max(2, Math.min(24, +(new URLSearchParams(location.search).get('bands') ?? 6) || 6));
+let CP = null, carpetStats = null;
+// 1078792665980915714 f0569：整带转绿那一帧左端仍留白线，随后逐帧淡出（r414 的绿毯是硬切）。
+// 帧号走 URL（?carpetFrame=k）+ 滑块；判据在 tests/campaign-carpet-fade-r415.mjs（纯数据）与 -browser.cjs（像素）。
+const CARPET_FRAMES = 8;
+let carpetFrame = Math.max(0, Math.min(CARPET_FRAMES, +(new URLSearchParams(location.search).get('carpetFrame') ?? 0) || 0));
+function prevCampaign() { try { return generateCampaign({ seed: seed - 1 }); } catch (e) { return null; } }
 function draw() {
   const slider = document.getElementById('group-frame');
   slider.max = C.region.history.length - 1; slider.value = groupFrame;
   document.getElementById('group-control').hidden = step !== 4;
+  const cctl = document.getElementById('carpet-control');
+  const sctl = document.getElementById('sweep-control');
+  if (sctl) { sctl.hidden = step !== 6; document.getElementById('sweep').checked = SWEEP_ON;
+    document.getElementById('sweep-status').textContent = SWEEP_ON ? '逐条整边档：亮的整条绿、没亮的整条白。' : '窗口档（r415 连续窗口）。'; }
+  const bctl = document.getElementById('blocks-control');
+  if (bctl) { bctl.hidden = step !== 6; document.getElementById('blocks').checked = BLOCKS_ON;
+    document.getElementById('blocks-status').textContent = BLOCKS_ON
+      ? `按块点亮档（r417）：${BLOCK_BANDS} 块，从两端往中间收，中途留夹在中间的白块。`
+      : '未启用按块档（走逐条/窗口）。'; }
+  if (cctl) { cctl.hidden = step !== 6; document.getElementById('carpet-frame').max = CARPET_FRAMES; document.getElementById('carpet-frame').value = carpetFrame; document.getElementById('carpet-label').value = `${carpetFrame}/${CARPET_FRAMES}`; }
   document.getElementById('group-label').value = `${groupFrame}/${slider.max}`;
   document.getElementById('graph-status').textContent = `节点 ${C.nodes.length}；主路 ${C.main.length}（起终点连通）；修复前 ${C.steps.componentsBeforeRepair} 个连通分量，补桥 ${C.steps.bridges.length} 条。分组 ${C.region.stats.actual}/${C.region.stats.requested}，节点调整 ${C.region.stats.nodeMoves} 次。边境路径/Bezier可选；多条前线 + 两侧场细分可选。`;
+  document.getElementById('dual').checked = dual;
+  document.getElementById('dual-status').textContent = !dual ? '单画布。'
+    : CP ? `双带：上=本轮 seed ${seed}，下=上一轮 seed ${seed - 1}（恒为完成态绿网）`
+    : '双带：上一轮生成失败，本轮退化为单画布。';
   const DPR = Math.min(2, devicePixelRatio), W = innerWidth, H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const wide = W > 800;
-  // 地图横过来放（长边沿屏幕宽）
-  const s = Math.min((W - (wide ? 420 : 40)) / 28, (H - 60) / 8);
-  const P = (x, y) => [ (wide ? 400 : 20) + (y + 13.5) * s, H / 2 + x * s ];
-  lastP = P;
+  const lanes = dual && CP ? 2 : 1;
+  // 地图横过来放（长边沿屏幕宽）；双带时纵向每带只占一半高度
+  const s = Math.min((W - (wide ? 420 : 40)) / 28, (H - 60) / 8 / lanes);
   ctx.fillStyle = step === 5 ? '#6f98a3' : '#3a4247'; ctx.fillRect(0, 0, W, H);
+  carpetStats = { lanes: {} };
+  const oyOf = (li) => (lanes === 1 ? H / 2 : H * (li === 0 ? 0.28 : 0.72));
+  const ky = lanes === 1 ? s : Math.min(s, (H * .34) / 7);
+  const POf = (li) => { const oy = oyOf(li); return (x, y) => [ (wide ? 400 : 20) + (y + 13.5) * s, oy + x * ky ]; };
+  for (let li = 0; li < lanes; li++) {
+    const P = POf(li), Cx = li === 0 ? C : CP, st = li === 0 ? step : 6;
+    if (li === 0) lastP = P;
+    drawLane(P, s, Cx, st, { fields: li === 0, ink: li === 0, frontier: li === 0 });
+  }
+}
+function drawLane(P, s, Cx, st, { fields = true, ink = true, frontier = true } = {}) {
   // r55 G3：两侧场在最底层（岛与航路画在上面）
-  if (MF?.M && step > 1) {
+  if (fields && MF?.M && st > 1) {
     // 第 4 步（分区调试）保留节点分带圆标与场内 wire；第 5 步的成品地图按片中去掉圆标，只留墨层。
-    drawFrontierFields(ctx, MF.M, P, { nodes: step === 4 ? C.nodes.map((n, i) => C.used.includes(i) ? n : null) : null, tagOffset: 0, palette: SEA_TINTS, curves: !INK_ON, wire: step < 5 });
-    if (INK_ON) {
+    drawFrontierFields(ctx, MF.M, P, { nodes: st === 4 ? Cx.nodes.map((n, i) => Cx.used.includes(i) ? n : null) : null, tagOffset: 0, palette: SEA_TINTS, curves: !INK_ON, wire: st < 5 });
+    if (ink && INK_ON) {
       const patterns = drawFieldPattern(ctx, MF.M, P, { spacing: 15, alpha: .1, amp: 1.4 });
-      const ink = drawFrontierInk(ctx, MF.M, P, { labels: true });
-      inkStats = { ...(inkStats || {}), patterns, frontiers: ink.curves, frontierLabels: ink.labels, frontierAnchors: ink.anchors };
+      const inkLines = drawFrontierInk(ctx, MF.M, P, { labels: true });
+      inkStats = { ...(inkStats || {}), patterns, frontiers: inkLines.curves, frontierLabels: inkLines.labels, frontierAnchors: inkLines.anchors };
     }
   }
-  if (step === 1) { for (const p of C.spread) { ctx.strokeStyle = '#ddd'; ctx.beginPath(); ctx.arc(...P(p.x, p.y), p.r * s, 0, 7); ctx.stroke(); } return; }
-  const show = step === 3 ? new Set(C.main) : step >= 4 ? new Set(C.used) : null;
-  if (step >= 2 && step < 5) {
-    for (const p of C.nodes) { ctx.strokeStyle = show && !show.has(p.id) ? 'rgba(255,255,255,.25)' : '#eee'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(...P(p.x, p.y), p.r * s * 0.8, 0, 7); ctx.stroke(); }
+  if (st === 6) { drawCarpet(P, s, Cx); return; }
+  if (st === 1) { for (const p of Cx.spread) { ctx.strokeStyle = '#ddd'; ctx.beginPath(); ctx.arc(...P(p.x, p.y), p.r * s, 0, 7); ctx.stroke(); } return; }
+  const show = st === 3 ? new Set(Cx.main) : st >= 4 ? new Set(Cx.used) : null;
+  if (st >= 2 && st < 5) {
+    for (const p of Cx.nodes) { ctx.strokeStyle = show && !show.has(p.id) ? 'rgba(255,255,255,.25)' : '#eee'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(...P(p.x, p.y), p.r * s * 0.8, 0, 7); ctx.stroke(); }
   }
-  if (step === 2) {   // 1078792665980915714 节点三角网（白）
-    const sourcePoints=F?F.points:C.nodes;
-    const frontierEdges=new Map();
-    if(F)for(const t of F.triangles)for(let k=0;k<3;k++){const a=t[k],b=t[(k+1)%3],key=Math.min(a,b)+':'+Math.max(a,b);frontierEdges.set(key,[a,b]);}
-    const lists=F?[[[...frontierEdges.values()],'rgba(255,255,255,.55)']]:[[C.steps.tri, 'rgba(255,255,255,.65)'], [C.steps.nearest, '#f2b36a'], [C.steps.bridges, '#ff6d6d']];
+  if (st === 2) {   // 1078792665980915714 节点三角网（白）
+    const sourcePoints = fields && F ? F.points : Cx.nodes;
+    const frontierEdges = new Map();
+    if (fields && F) for (const t of F.triangles) for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], key = Math.min(a, b) + ':' + Math.max(a, b); frontierEdges.set(key, [a, b]); }
+    const lists = fields && F ? [[[...frontierEdges.values()], 'rgba(255,255,255,.55)']] : [[Cx.steps.tri, 'rgba(255,255,255,.65)'], [Cx.steps.nearest, '#f2b36a'], [Cx.steps.bridges, '#ff6d6d']];
     for (const [list, color] of lists) {
       ctx.strokeStyle = color; ctx.lineWidth = 1;
       for (const [a, b] of list) { ctx.beginPath(); ctx.moveTo(...P(sourcePoints[a].x, sourcePoints[a].y)); ctx.lineTo(...P(sourcePoints[b].x, sourcePoints[b].y)); ctx.stroke(); }
     }
   }
-  if (step === 3 || step === 4) {
-    for (const e of C.edges) {
-      if (step === 3 && e.kind !== 'main') continue;
+  if (st === 3 || st === 4) {
+    for (const e of Cx.edges) {
+      if (st === 3 && e.kind !== 'main') continue;
       ctx.strokeStyle = e.kind === 'main' ? '#3fd6d0' : e.kind === 'branch' ? '#f2c14e' : '#e98fa6'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(...P(C.nodes[e.a].x, C.nodes[e.a].y)); ctx.lineTo(...P(C.nodes[e.b].x, C.nodes[e.b].y)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(...P(Cx.nodes[e.a].x, Cx.nodes[e.a].y)); ctx.lineTo(...P(Cx.nodes[e.b].x, Cx.nodes[e.b].y)); ctx.stroke();
     }
-    if (step === 4) {
-      const groups = C.region.history[groupFrame], boxes = new Map();
-      for (const i of C.used) {
-        const p = C.nodes[i], group = groups.get(i), [x,y] = P(p.x,p.y);
-        ctx.fillStyle = COLS[group % COLS.length]; ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill();
-        const box = boxes.get(group) || [x-8,y-8,x+8,y+8];
-        box[0]=Math.min(box[0],x-8);box[1]=Math.min(box[1],y-8);box[2]=Math.max(box[2],x+8);box[3]=Math.max(box[3],y+8);boxes.set(group,box);
+    if (st === 4) {
+      const groups = Cx.region.history[groupFrame], boxes = new Map();
+      for (const i of Cx.used) {
+        const p = Cx.nodes[i], group = groups.get(i), [x, y] = P(p.x, p.y);
+        ctx.fillStyle = COLS[group % COLS.length]; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+        const box = boxes.get(group) || [x - 8, y - 8, x + 8, y + 8];
+        box[0] = Math.min(box[0], x - 8); box[1] = Math.min(box[1], y - 8); box[2] = Math.max(box[2], x + 8); box[3] = Math.max(box[3], y + 8); boxes.set(group, box);
       }
-      for (const [group,[x,y,bx,by]] of boxes) { ctx.strokeStyle = COLS[group % COLS.length]; ctx.lineWidth=.6; ctx.strokeRect(x,y,bx-x,by-y); }
+      for (const [group, [x, y, bx, by]] of boxes) { ctx.strokeStyle = COLS[group % COLS.length]; ctx.lineWidth = .6; ctx.strokeRect(x, y, bx - x, by - y); }
     }
   }
-  if (step === 5) {
+  if (st === 5) {
     // 点线航路
     ctx.fillStyle = 'rgba(20,30,35,.7)';
-    for (const e of C.edges) {
-      const [ax, ay] = P(C.nodes[e.a].x, C.nodes[e.a].y), [bx, by] = P(C.nodes[e.b].x, C.nodes[e.b].y);
+    for (const e of Cx.edges) {
+      const [ax, ay] = P(Cx.nodes[e.a].x, Cx.nodes[e.a].y), [bx, by] = P(Cx.nodes[e.b].x, Cx.nodes[e.b].y);
       const n = Math.max(2, Math.hypot(bx - ax, by - ay) / 9 | 0);
       for (let k = 1; k < n; k++) { ctx.beginPath(); ctx.arc(ax + (bx - ax) * k / n, ay + (by - ay) * k / n, 1.6, 0, 7); ctx.fill(); }
     }
-    for (const i of C.used) {
-      const p = C.nodes[i];
-      if (!snaps.has(i)) snaps.set(i, islandSnapshot(seed * 1000 + i));
+    for (const i of Cx.used) {
+      const p = Cx.nodes[i];
+      const key = (Cx === C ? 'c' : 'p') + i;
+      if (!snaps.has(key)) snaps.set(key, islandSnapshot(seed * 1000 + i + (Cx === C ? 0 : 777)));
       const sz = p.r * s * 2.6, [x, y] = P(p.x, p.y);
-      ctx.drawImage(snaps.get(i), x - sz / 2, y - sz / 2, sz, sz);
-      if (i === C.start || i === C.end) { ctx.fillStyle = i === C.start ? '#3fd6d0' : '#d6503c'; ctx.beginPath(); ctx.arc(x, y - sz * 0.45, 5, 0, 7); ctx.fill(); }
+      ctx.drawImage(snaps.get(key), x - sz / 2, y - sz / 2, sz, sz);
+      if (i === Cx.start || i === Cx.end) { ctx.fillStyle = i === Cx.start ? '#3fd6d0' : '#d6503c'; ctx.beginPath(); ctx.arc(x, y - sz * 0.45, 5, 0, 7); ctx.fill(); }
     }
-    if (INK_ON) {
+    if (ink && INK_ON) {
       // 片中最终地图的墨层：地名（岛上斜排手写体）+ 航路箭头 + 阶段小数字
-      const arrows = drawRouteArrows(ctx, P, C.nodes, C.edges, { route: C.main });
-      const names = drawPlaceNames(ctx, P, C.nodes, { seed, only: new Set(C.used), scale: s });
-      const marks = drawStageMarks(ctx, P, C.nodes, { route: C.main, scale: s });
+      const arrows = drawRouteArrows(ctx, P, Cx.nodes, Cx.edges, { route: Cx.main });
+      const names = drawPlaceNames(ctx, P, Cx.nodes, { seed, only: new Set(Cx.used), scale: s });
+      const marks = drawStageMarks(ctx, P, Cx.nodes, { route: Cx.main, scale: s });
       inkStats = { ...(inkStats || {}), arrows: arrows.arrows, names: names.drawn, stageMarks: marks.drawn, nameAnchor: names.anchors[0] ?? null, nameAnchors: names.anchors.slice(0, 3), arrowAnchor: arrows.anchors[0] ?? null };
     }
   }
-  if(F?.ok){ctx.strokeStyle='#fff0b7';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();F.path.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...P(p.x,p.y)));ctx.stroke();ctx.setLineDash([]);}
+  if (frontier && F?.ok) { ctx.strokeStyle = '#fff0b7'; ctx.lineWidth = 3; ctx.setLineDash([5, 4]); ctx.beginPath(); F.path.forEach((p, i) => { if (i) ctx.lineTo(...P(p.x, p.y)); else ctx.moveTo(...P(p.x, p.y)); }); ctx.stroke(); ctx.setLineDash([]); }
+}
+// 1078792665980915714 f0569 之后的终态：整带（几乎全部候选边 + 全部节点）转绿，主路青色压在上面。
+// 片内品红/蓝节点的规则没有图例 ⇒ 本档按「第 5 步额外节点 = 品红环、终点 = 蓝环」做形制映射，语义不可反推。
+function drawCarpet(P, s, Cx) {
+  const green = 'rgba(92,214,122,.42)', node = 'rgba(126,232,148,.55)';
+  // r415：左端残留白线（逐帧淡出）。残留边按构造不与 used 子图共用端点，所以不会盖住绿毯。
+  const res = carpetResidue(Cx, { frame: carpetFrame, frames: CARPET_FRAMES });
+  // r417：按块档（?blocks=1）—— 连片块整块亮/整块灭，中途必然留「夹在中间」的白块（片内 f0580 的形制）。
+  const bs = BLOCKS_ON ? carpetBlockSweep(Cx, { frame: carpetFrame, frames: CARPET_FRAMES, bands: BLOCK_BANDS }) : null;
+  // r416：逐条整边档（?sweep=1）—— 亮过的边整条绿、没亮的整条白，边界落在两条边之间。
+  const sw = bs
+    ? { from: 'blocks', total: bs.total, litCount: bs.litCount, unlitCount: bs.unlitCount, litNodes: bs.litNodes, boundaryX: NaN, done: bs.done, lit: bs.lit, unlit: bs.unlit, blocks: { on: true, bands: bs.bands, litBands: bs.litBands.length, unlitBands: bs.unlitBands.length, islands: bs.islands.length, islandBandX: bs.islands.map((b) => [+b.x0.toFixed(3), +b.x1.toFixed(3)]) } }
+    : SWEEP_ON ? carpetSweep(Cx, { frame: carpetFrame, frames: CARPET_FRAMES }) : null;
+  const litKey = sw ? new Set(sw.lit) : null, litNodeSet = sw ? new Set(sw.litNodes) : null;
+  if (res.count && !sw) {
+    ctx.strokeStyle = `rgba(255,255,255,${res.alpha.toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    for (const e of res.edges) {
+      ctx.beginPath(); ctx.moveTo(...P(Cx.nodes[e.a].x, Cx.nodes[e.a].y)); ctx.lineTo(...P(Cx.nodes[e.b].x, Cx.nodes[e.b].y)); ctx.stroke();
+    }
+  }
+  const only = CARPET_SUBSET ? new Set(Cx.used) : null;
+  // 残留段在这一帧**还没被绿毯吃掉**（片内就是「左端白线 + 右侧已绿」），所以绿毯要跳过它们；
+  // 随帧收窄时会有一段变成绿 —— 这正是「逐帧淡出」的另一半，不是重新配色。
+  const resKey = new Set(res.edges.map((e) => Math.min(e.a, e.b) + ':' + Math.max(e.a, e.b)));
+  ctx.strokeStyle = green; ctx.lineWidth = 1;
+  for (const [a, b] of Cx.steps.tri) {
+    if (only && !(only.has(a) && only.has(b))) continue;
+    if (resKey.size && resKey.has(Math.min(a, b) + ':' + Math.max(a, b))) continue;
+    if (litKey && !litKey.has(Math.min(a, b) + ':' + Math.max(a, b))) continue;   // 逐边档：没亮的这一帧仍是白
+    ctx.beginPath(); ctx.moveTo(...P(Cx.nodes[a].x, Cx.nodes[a].y)); ctx.lineTo(...P(Cx.nodes[b].x, Cx.nodes[b].y)); ctx.stroke();
+  }
+  let rings = 0;
+  if (sw) {
+    // 未亮的边画成片上那种白候选网格（不是淡出，是还没轮到）
+    ctx.strokeStyle = 'rgba(255,255,255,.88)'; ctx.lineWidth = 1;
+    for (const k of sw.unlit) {
+      const [a, b] = k.split(':').map(Number);
+      if (only && !(only.has(a) && only.has(b))) continue;
+      ctx.beginPath(); ctx.moveTo(...P(Cx.nodes[a].x, Cx.nodes[a].y)); ctx.lineTo(...P(Cx.nodes[b].x, Cx.nodes[b].y)); ctx.stroke();
+    }
+  }
+  for (const p of Cx.nodes) {
+    if (only && !only.has(p.id)) continue;
+    if (litNodeSet && !litNodeSet.has(p.id)) continue;                            // 节点环跟着边一起点亮
+    const [x, y] = P(p.x, p.y), r = p.r * s * 0.85;
+    ctx.strokeStyle = node; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 7); ctx.stroke();
+    rings += 2;
+  }
+  const extra = new Set(Cx.edges.filter((e) => e.kind === 'extra').map((e) => e.b));
+  for (const i of extra) { const p = Cx.nodes[i]; if (!p) continue; ctx.strokeStyle = '#c98fd8'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(...P(p.x, p.y), p.r * s * 0.85 + 2.5, 0, 7); ctx.stroke(); }
+  ctx.strokeStyle = '#3fd6d0'; ctx.lineWidth = 2.5;
+  for (const e of Cx.edges) {
+    if (e.kind !== 'main') continue;
+    ctx.beginPath(); ctx.moveTo(...P(Cx.nodes[e.a].x, Cx.nodes[e.a].y)); ctx.lineTo(...P(Cx.nodes[e.b].x, Cx.nodes[e.b].y)); ctx.stroke();
+  }
+  ctx.strokeStyle = '#5c9df0'; ctx.lineWidth = 1.8;
+  const end = Cx.nodes[Cx.end]; if (end) { ctx.beginPath(); ctx.arc(...P(end.x, end.y), end.r * s * 0.85 + 4, 0, 7); ctx.stroke(); }
+  carpetStats.lanes[Cx === C ? 'current' : 'previous'] = { subsetMode: CARPET_SUBSET, lane: Cx === C ? 'current' : 'previous', triEdges: Cx.steps.tri.length, nodes: Cx.nodes.length, nodeRings: rings, extraRings: extra.size, mainEdges: Cx.edges.filter((e) => e.kind === 'main').length, used: Cx.used.length, residueEdges: res.count, residueAlpha: +res.alpha.toFixed(3), residueCutPct: +((res.cut - res.minX) / Math.max(res.span, 1e-9) * 100).toFixed(1), carpetFrame, carpetFrames: CARPET_FRAMES, sweep: sw ? { on: true, from: sw.from, total: sw.total, litCount: sw.litCount, unlitCount: sw.unlitCount, litNodes: sw.litNodes.length, boundaryX: Number.isFinite(sw.boundaryX) ? +sw.boundaryX.toFixed(4) : null, done: sw.done, blocks: sw.blocks ?? null } : { on: false } };
 }
 function updateFrontier(){F=document.getElementById('frontier').checked?buildFrontier(C.nodes,{position:+document.getElementById('frontier-step').value}):null;document.getElementById('frontier-status').textContent=F?(F.ok?`前线：${F.edgePath.length}条边中点，Bezier采样${F.path.length}点；Bezier 已采样。`:`前线未生成：${F.reason}，未绘制假路径。`):'前线路径未启用。';draw()}
 function updateFields(){MF=document.getElementById('frontier-fields').checked?campaignFrontierFields(C.nodes,FIELD_POS):null;const S=MF?.summary;document.getElementById('fields-status').textContent=!MF?'多条前线未启用。':!S?`多条前线未生成：${MF.error}`:`前线 ${S.okCount}/${S.frontiers.length} 条（位置 ${FIELD_POS.join(', ')}），两侧场 ear-clip ${S.triangles} 个三角形；节点分带 ${Object.entries(S.bands).map(([b,n])=>b+':'+n).join(' ')}；交叉 ${S.conflicts.length}。`+(S.frontiers.some(f=>!f.ok)?` 失败：${S.frontiers.filter(f=>!f.ok).map(f=>f.position+'→'+f.reason).join('，')}（未画假路径）。`:'');draw()}
 
 document.querySelectorAll('#steps button').forEach((b) => (b.onclick = () => { step = +b.dataset.s; document.querySelectorAll('#steps button').forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
-document.getElementById('reseed').onclick = () => { seed++; C = generateCampaign({ seed }); groupFrame = C.region.history.length - 1; snaps = new Map(); updateFrontier(); updateFields(); };
+document.getElementById('reseed').onclick = () => { seed++; C = generateCampaign({ seed }); CP = prevCampaign(); groupFrame = C.region.history.length - 1; snaps = new Map(); updateFrontier(); updateFields(); };
+document.getElementById('dual').onchange = e => { dual = !!e.target.checked; draw(); };
 document.getElementById('frontier').onchange=updateFrontier;document.getElementById('frontier-fields').onchange=updateFields;if(new URLSearchParams(location.search).get('fields')==='1'){document.getElementById('frontier-fields').checked=true;}document.getElementById('frontier-step').oninput=updateFrontier;
 document.getElementById('group-frame').oninput = e => { groupFrame = +e.target.value; draw(); };
+document.getElementById('sweep').onchange = e => { SWEEP_ON = e.target.checked; draw(); };
+document.getElementById('blocks').onchange = e => { BLOCKS_ON = e.target.checked; draw(); };
+document.getElementById('carpet-frame').oninput = e => { carpetFrame = +e.target.value; draw(); };
+document.getElementById('carpet-frame').onchange = e => { carpetFrame = +e.target.value; draw(); };
+CP = prevCampaign();
 addEventListener('resize', draw); if(document.getElementById('frontier-fields').checked)updateFields(); else draw();
-window.campaign = () => ({ nodes: C.nodes.length, used: C.used.length, main: C.main.length, edges: C.edges.length, tri: C.steps.tri.length, bridges: C.steps.bridges.length, componentsBeforeRepair: C.steps.componentsBeforeRepair, route: C.main, start: C.start, end: C.end, adjacency: C.nb, region: [...C.region], grouping: C.region.stats, historyLength: C.region.history.length, groupFrame, frontier:F, fields: MF ? (MF.summary ?? { error: MF.error }) : null, ink: INK_ON ? { on: true, step, ...(inkStats || {}) } : { on: false, step }, fieldPos: FIELD_POS });
+window.campaign = () => ({ nodes: C.nodes.length, used: C.used.length, main: C.main.length, edges: C.edges.length, tri: C.steps.tri.length, bridges: C.steps.bridges.length, componentsBeforeRepair: C.steps.componentsBeforeRepair, route: C.main, start: C.start, end: C.end, adjacency: C.nb, region: [...C.region], grouping: C.region.stats, historyLength: C.region.history.length, groupFrame, frontier:F, fields: MF ? (MF.summary ?? { error: MF.error }) : null, ink: INK_ON ? { on: true, step, ...(inkStats || {}) } : { on: false, step }, fieldPos: FIELD_POS, dual, dualPrevious: CP ? { nodes: CP.nodes.length, tri: CP.steps.tri.length, used: CP.used.length, seed: seed - 1 } : null, carpetFrame, carpetFrames: CARPET_FRAMES, carpet: carpetStats?.lanes?.current ?? null, carpetPrevious: carpetStats?.lanes?.previous ?? null, carpetLanes: carpetStats?.lanes ?? {} });
 window.campaignBands = () => { if (!MF?.M || !lastP) return []; const ok = MF.M.frontiers.map((f,k)=>(f.ok&&MF.M.fields[k]?k:-1)).filter(k=>k>=0); if(!ok.length) return [];
   const area = t => Math.abs((t[1].x-t[0].x)*(t[2].y-t[0].y)-(t[1].y-t[0].y)*(t[2].x-t[0].x))/2;
   const pick = (tris, name) => { if (!tris || !tris.length) return null; const t = tris.reduce((a,b)=>area(b)>area(a)?b:a); const cx=(t[0].x+t[1].x+t[2].x)/3, cy=(t[0].y+t[1].y+t[2].y)/3; const [sx,sy]=lastP(cx,cy); return { name, cx: sx, cy: sy, worldArea: area(t), tris: tris.length }; };

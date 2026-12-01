@@ -19,6 +19,8 @@ import { installPointFloor, syncPointFloor, pointPx } from '../world/point-floor
 import { damageValue, addDamageNumber, stepDamageNumbers, styleFor, KILL_VALUE } from './damage-numbers.js';
 import { InfoGraph } from './info-graph.js';
 import { footprintBoundary } from './squad-footprint.js';
+import { FlagDebugOverlay } from './flag-debug.js';   // 926890207298899969 / 926834721392340992：`?flagdebug=1` 只读调试叠加层（线框 / 白点 / 红风矢 / 风场格点）
+import { bannerHeight } from './flag-metrics.js';     // r416：旗面高度按兵高标定（片内 0.6–0.7 兵高，取 0.65），不再写死 0.10
 import { UnitBatchLod } from './unit-batch-lod.js';
 import { BattleG3 } from './battle-g3.js';   // 第 55 批 G3：精细门户 / 连续流 / 竖旗盾纹 / 扫掠盾推 / 梯子 / 影子贴合 / 指令条（默认全关）
 import { BattleC01, C01_FLAGS } from './battle-c01.js';  // 第 56 批 C01：血量槽 / 节点图 / 黄竖条 / 血迹老化堆厚 / 火光 / 成列行军 / 常驻路线 / 沿岸泡沫（默认全关）
@@ -64,6 +66,8 @@ const MAX = 260;
 const TEAM = { DEF: 0, VIK: 1 };
 const COL = { hullWood: new THREE.Color('#6a4a52'), hullBlood: new THREE.Color('#7a1c22'), spearShaft: new THREE.Color('#e2a59c'), spearTip: new THREE.Color('#f7f4ee'), def: new THREE.Color('#3f5f8f'), defArcher: new THREE.Color('#4d6fa0'), vik: new THREE.Color('#8e3b3b'), cream: new THREE.Color('#e8dcc0'), shieldV: new THREE.Color('#f0a35e'), shieldD: new THREE.Color('#d9e2ec'), corpse: new THREE.Color('#5a4048'), boatCorpse: new THREE.Color('#efe9dd') };
 const FLAG = ['#7fc6e0', '#f0a35e', '#9be0c8'];
+// r417：三队布底（10× 放大 f0760 实读：薄荷队四周白边、橙队靠杆亮带、红队白边 + 两枚小圆点）
+const FLAG_PATTERNS = ['frame', 'hoist', 'dots'];
 
 export class Battle {
   constructor(view) {
@@ -87,6 +91,19 @@ export class Battle {
     // 一片软盘都不画（本轮探针：24 个活单位 count=0 / drawRange 0）。`?unitShadows=0` 保留关档给像素 A/B。
     this.unitShadows.enabled = new URLSearchParams(globalThis.location?.search ?? '').get('unitShadows') !== '0';
     this.group.add(this.unitShadows.mesh);
+    // 926890207298899969 / 926834721392340992：两片都是**调试视图**（白线框 + 三个白点 + 红风矢 + 黑点风场格点），
+    // 本仓此前零入口 ⇒ `?flagdebug=1` 开、`?flagdebug=0` 关档做像素 A/B。只读，不改旗面几何/风场/碰撞。
+    this.flagDebugOn = new URLSearchParams(globalThis.location?.search ?? '').get('flagdebug') === '1';
+    this.flagDebug = this.flagDebugOn ? new FlagDebugOverlay({ seg: 10, parent: this.group }) : null;
+    // r416：958410200146497537 原尺寸量到旗身四角有「圈/方」小白标记（TL·BR 圆环、TR·BL 方块）。
+    // 默认开（只改旗面贴图，不动几何/碰撞）；`?marks=0` 关档做像素 A/B。
+    this.bannerMarks = new URLSearchParams(globalThis.location?.search ?? '').get('marks') !== '0';
+    // r417：926834721392340992 三面团旗的**布底**各不相同（薄荷 = 四周白边、橙 = 靠杆亮带、红 = 纯底 + 白方块）。
+    // 默认关（`?flagpatterns=1` 打开），关档时与 r416 逐位相同；图案只改贴图，不动几何/碰撞。
+    this.squadPatterns = new URLSearchParams(globalThis.location?.search ?? '').get('flagpatterns') === '1';
+    // r418：926834721392340992 f0760 —— 三面团旗的自由端都是**硬边直切**（12× 裁切：右缘竖直白边不断、
+    // 下缘水平直边到底，无燕尾/叉口）。默认开；`?cuttails=0` 回 r417 的 fork/triple/swallow 三型做 A/B。
+    this.bannerCutTails = new URLSearchParams(globalThis.location?.search ?? '').get('cuttails') !== '0';
     this.spriteBatch = new UnitSpriteBatch(MAX);
     this.spriteBatch.enabled = !!view.debugState?.unitsprites;
     this.group.add(this.spriteBatch.group);
@@ -197,8 +214,13 @@ export class Battle {
     // 而原片 901842167508992000 frame-0300 量出来是：四角背景 rgb(126,150,154)/luma 145.5 保持浅灰绿，
     // 岛体中心 120×120 只到 luma 83.6（= 背景的 0.575）。所以背景不能动，只有岛体该暗。
     this.flowDim = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+      // 第 296 轮：**故意不动**（0.62）。片内两条片子量出的岛心不一样：901842167508992000 frame-0300 是 83.6，
+      // 972829402873716737 frame-0090/0300/0450 是 107.4/111.1/111.2 —— 压暗强度是「哪条片子」决定的，
+      // 取 0.62 让岛心落到 87（对齐 9018），比 9728 暗 20 但两条片子共用一个调试层，不做逐片切换。
       color: '#0d1014', transparent: true, opacity: 0.62, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
     }));
+    // 第 297 轮：`?flowdim=cell` 回到「逐格顶面扇形」旧口径（对照/回归用），默认走 surface 档
+    this.flowDimCellMode = /[?&]flowdim=cell\b/.test(globalThis.location?.search ?? '');
     this.flowDim.renderOrder = 10; this.flowDim.frustumCulled = false; this.flowDim.visible = false;
     this.group.add(this.flowDim);
     // 886199305522085890: persistent narrow-passage dots, separate from selected orders.
@@ -531,7 +553,7 @@ export class Battle {
     const uv = new Float32Array((SEG + 1) * 2 * 2);
     for(let i=0;i<=SEG;i++)uv.set([i/SEG,1,i/SEG,0],i*4);
     geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-    const map=createBannerTexture({color,tail:['fork','triple','swallow'][style%3],emblem:(this.squadEmblems?['skull','sword','trident']:['tree','tower','sun'])[style%3]});
+    const map=createBannerTexture({color,tail:this.#flagTail(style),emblem:(this.squadEmblems?['skull','sword','trident']:['tree','tower','sun'])[style%3],cornerMarks:this.bannerMarks,pattern:this.squadPatterns?FLAG_PATTERNS[style%3]:'plain'});
     const cloth = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#ffffff', map, alphaTest:.5, side: THREE.DoubleSide }));
     cloth.frustumCulled = false;
     g.add(pole);
@@ -543,6 +565,7 @@ export class Battle {
     marker.position.set(0, 0.74, 0); marker.renderOrder = 32; marker.frustumCulled = false;
     g.add(marker);
     this.group.add(g, cloth);
+    if (this.flagDebug) this.flagDebug.attach(g, cloth);
     g.userData = { cloth, SEG, parts: null, marker, scale: this.unitScale }; g.scale.setScalar(this.unitScale);   // [opt-in] 旗随人放大（unitScale=1 时与原样一致）
     return g;
   }
@@ -564,9 +587,31 @@ export class Battle {
     on=!!on;if(!!this.squadEmblems===on)return;this.squadEmblems=on;
     for(const sq of this.squads){
       const style=sq.id%3,cloth=sq.flag.userData.cloth,old=cloth.material.map;
-      cloth.material.map=createBannerTexture({color:FLAG[style],tail:['fork','triple','swallow'][style],emblem:(on?['skull','sword','trident']:['tree','tower','sun'])[style]});
+      cloth.material.map=createBannerTexture({color:FLAG[style],tail:this.#flagTail(style),emblem:(on?['skull','sword','trident']:['tree','tower','sun'])[style],cornerMarks:this.bannerMarks,pattern:this.squadPatterns?FLAG_PATTERNS[style]:'plain'});
       cloth.material.needsUpdate=true;old?.dispose();
     }
+  }
+  /** r417：每队布底（薄荷队白边 / 橙队靠杆亮带 / 红队白边+双点）—— 只重烘贴图，几何与旗尾不动。 */
+  setSquadPatterns(on) {
+    on=!!on;if(!!this.squadPatterns===on)return;this.squadPatterns=on;
+    for(const sq of this.squads){
+      const style=sq.id%3,cloth=sq.flag.userData.cloth,old=cloth.material.map;
+      cloth.material.map=createBannerTexture({color:FLAG[style],tail:this.#flagTail(style),emblem:(this.squadEmblems?['skull','sword','trident']:['tree','tower','sun'])[style],cornerMarks:this.bannerMarks,pattern:on?FLAG_PATTERNS[style]:'plain'});
+      cloth.material.needsUpdate=true;old?.dispose();
+    }
+  }
+  /** r418 旗尾：默认硬边直切（片内形态）；关档时才回到 r417 的三型。 */
+  #flagTail(style) { return this.bannerCutTails ? 'straight' : ['fork', 'triple', 'swallow'][style % 3]; }
+  /** r418：直切尾开关 —— 只重烘贴图（几何/风场/碰撞不动），给 A/B 与门禁用。 */
+  setBannerCutTails(on) {
+    on = !!on; if (this.bannerCutTails === on) return this.bannerCutTails;
+    this.bannerCutTails = on;
+    for (const sq of this.squads) {
+      const style = sq.id % 3, cloth = sq.flag.userData.cloth, old = cloth.material.map;
+      cloth.material.map = createBannerTexture({ color: FLAG[style], tail: this.#flagTail(style), emblem: (this.squadEmblems ? ['skull', 'sword', 'trident'] : ['tree', 'tower', 'sun'])[style], cornerMarks: this.bannerMarks, pattern: this.squadPatterns ? FLAG_PATTERNS[style] : 'plain' });
+      cloth.material.needsUpdate = true; old?.dispose();
+    }
+    return this.bannerCutTails;
   }
   #updateFlag(f, dt) {
     const { cloth, SEG } = f.userData;
@@ -591,7 +636,7 @@ export class Battle {
       prev = p;
     }
     const pos = cloth.geometry.attributes.position;
-    const H = 0.10 * k; // local wider banner proportions, not an exact source measurement
+    const H = bannerHeight({ scale: k });   // r416：= 0.18 兵高 × 0.65，旧档写死 0.10（0.556 兵高）
     for (let i = 0; i <= SEG; i++) {
       const u = i / SEG, v = 1 - u;
       const b = top.clone().multiplyScalar(v * v * v)
@@ -602,6 +647,21 @@ export class Battle {
     pos.needsUpdate = true;
     // 883447205176238083：菱形标记是 billboard（片里无论绕到哪一侧都是正菱形，不跟着旗面翻）
     if (f.userData.marker) f.userData.marker.quaternion.copy(this.view.camera.quaternion);
+    // 调试叠加层（`?flagdebug=1`）：线框直接抄上面刚写完的旗面顶点 ⇒ 永远是真实条带，不是另建一份。
+    const dbg = this.flagDebug;
+    if (dbg) {
+      if (!dbg.flagCount || !dbg.perFlag.has(f.uuid)) dbg.attach(f, cloth);
+      dbg.updateStrip(f);
+      dbg.updateParticles(f, P);
+      dbg.updateWind(f, top, wind, H);   // r416：风矢长度跟着标定后的旗面高走（旧档写死 0.10）
+      // 片 776 的地面风场格点：黑点 + 灰邻接 + 红短矢；只建一次（同一次采样），不逐帧重采。
+      if (!dbg.field && this.view.atmosphere?.sample) {
+        dbg.setField((x, y, z) => this.view.atmosphere.sample(x, y, z), {
+          center: { x: f.position.x, z: f.position.z }, half: 1.4, n: 14, arrow: 0.06,
+          heightAt: (x, z) => this.#groundY(x, z),
+        });
+      }
+    }
   }
   #spawn(team, cell, squad, k, pos = null, kind = 'small') {
     const a = (k / 8) * Math.PI * 2, r = 0.12 + (k % 2) * 0.1;
@@ -1023,18 +1083,28 @@ export class Battle {
       for (const v of alive) { if (v.team === u.team || v.onBoat && u.team === TEAM.VIK) continue; const d = Math.hypot(v.x - u.x, v.z - u.z); if (d < fd) { fd = d; foe = v; } }
       const archer = u.squad?.archer;
       const reach = u.squad?.pike ? 0.44 : 0.28;   // 矛兵够得更远，先出手（903647529203634176）
+      // 第 313 轮（真缺陷）：**最近的可近战敌人**单独选一次。只按 xz 取最近的话，站上层/隔一道墙的敌人会
+      // 把瞄准抢走 —— `canMelee` 判 false 时整段攻击被跳过，单位既不刺也不打，继续走位（r312 实测：矛兵僵住，
+      // 转身去打侧翼，0.27 处可打的敌人 0 掉血）。选不到可近战的（都够不着）时仍退回最近敌人，走位/架矛/
+      // 射击分支的语义保持原样 —— 所以 `foe`/`fd` 不动，另起 mFoe/md 只喂近战分支。
+      let mFoe = null, md = 1e9;
+      for (const v of alive) {
+        if (v.team === u.team || v.fall) continue;
+        const d = Math.hypot(v.x - u.x, v.z - u.z);
+        if (d < md && d < reach && this.navigation.canMelee(u, v)) { md = d; mFoe = v; }
+      }
       // 架矛（903647529203634176 frame-0100/0120：敌人还没到身前，整排矛已压平指向来敌，形成一排放射线）
       if (u.squad?.pike) u.brace = foe && fd < 1.6 && fd >= reach ? Math.atan2(foe.x - u.x, foe.z - u.z) : null;
-      if (foe && fd < reach && this.navigation.canMelee(u,foe)) {
-        u.face = Math.atan2(foe.x - u.x, foe.z - u.z);
+      if (mFoe) {
+        u.face = Math.atan2(mFoe.x - u.x, mFoe.z - u.z);
         if (u.cd <= 0) {
           if (u.squad?.pike) {
             if (dt > 0) {
               u.cd = 0.9 + Math.random() * 0.3;
               u.spearRecovery = null;
-              u.thrust = beginSpearThrust(u, fd > 1e-8 ? {x: foe.x-u.x, z: foe.z-u.z} : {x: Math.sin(u.face), z: Math.cos(u.face)}, {targets: alive});
+              u.thrust = beginSpearThrust(u, md > 1e-8 ? {x: mFoe.x-u.x, z: mFoe.z-u.z} : {x: Math.sin(u.face), z: Math.cos(u.face)}, {targets: alive});
             }
-          } else { u.cd = 0.9 + Math.random() * 0.3; if (!this.g3.melee(u, foe, alive)) this.#hit(foe, u); }
+          } else { u.cd = 0.9 + Math.random() * 0.3; if (!this.g3.melee(u, mFoe, alive)) this.#hit(mFoe, u); }
         }
         continue;
       }
@@ -1202,7 +1272,10 @@ export class Battle {
   #drawFlow() {
     const on = !!this.view.flowDebug;
     this.flowLines.visible = on;
-    this.flowGrid.visible = on;
+    // 第 297 轮：白格网（每格轮廓）**默认不画**。972829402873716737 全 537 帧没有这层（f0300 原尺寸只有
+    // 格面明暗 + 粉彩折线）；901842167508992000 的「白栅格」只在 f0025–0038 / f0367–0380 两段短暂出现，
+    // 是作者另开的调试档，不是常态底图。→ 拆成独立开关 view.flowGridOn（`?flowgrid=1` / 面板勾选）。
+    this.flowGrid.visible = on && !!this.view.flowGridOn;
     this.flowFaces.visible = on;
     if (this.flowLegend) this.flowLegend.style.display = on ? 'block' : 'none';
     if (this.flowDim) this.flowDim.visible = on;
@@ -1210,8 +1283,14 @@ export class Battle {
     const F = this.flowDef, nodes = F.nodes, L = this.L, pos = [], col = [];
     const byType = (this.view.flowColorBy || 'unit') === 'type';
     const TYPES = ['步兵', '矛兵', '弓手'];
-    const C_UNIT = [[0.15, 0.55, 1.0], [1.0, 0.45, 0.1], [0.15, 0.85, 0.35], [0.95, 0.3, 0.85], [0.95, 0.9, 0.2], [0.3, 0.9, 0.9]];
-    const C_TYPE = [[0.95, 0.35, 0.75], [0.72, 0.95, 0.2], [0.2, 0.85, 1.0]];
+    // 第 296 轮：调色板从「饱和霓虹」改成「高亮粉彩」。原片 972829402873716737 三张关键帧实测
+    //   （frame-0090/0300/0450，画面中部 15–58%×15–85%）地面 luma p50 107.4/111.1/111.2、
+    //   高彩度线像素 luma p95 221.8/219.5/216.9 → 对差 114.3/108.4/105.7。
+    //   旧调色板 6 档 luma 只有 122–219（蓝 127 / 品红 122），p95 实测仅 168 → 线比片内暗 50+。
+    //   片内的线是「淡粉 / 淡青 / 淡黄绿」的高亮粉彩（低饱和但极亮），不是饱和霓虹，这里按此改。
+    const C_UNIT = [[0.62, 0.84, 1.00], [1.00, 0.84, 0.68], [0.78, 1.00, 0.74],
+      [1.00, 0.74, 0.90], [1.00, 0.95, 0.66], [0.70, 1.00, 0.96]];
+    const C_TYPE = [[1.00, 0.74, 0.90], [0.78, 1.00, 0.74], [0.70, 0.95, 1.00]];
     const squadIds = [...new Set(F.sources.map((s) => s.squad))];
     const palette = (k) => {
       if (byType) {
@@ -1228,6 +1307,13 @@ export class Battle {
       const j = Math.max(0, squadIds.indexOf(F.sources[k]?.squad));
       return C_UNIT[j % C_UNIT.length];
     };
+    // 第 297 轮：**「白亮栅格」的真病根不是格网对象，也不是压暗层漏缝，而是顶点色的色彩空间** ——
+    // LineBasicMaterial 的 color 属性被 three 当**线性色**直接送进着色器（材质没有 toneMapped / 色彩空间标记），
+    // 而调色板是按 sRGB 0–1 写的：0.62/0.84/1.00 这种粉彩在线性空间里等于 1.0 附近 → 上屏全被抬成近白，
+    // 1440 宽的截图上看就是「一片白亮栅格压住粉彩流线」。9728 全片是粉彩（f0300 线 p95 luma 219 但色度低而不为零），
+    // 这里统一把调色板 sRGB → 线性再写属性；上屏回到 sRGB 后才是片内那几档粉彩。
+    const toLin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    const kLin = (c) => [toLin(c[0]), toLin(c[1]), toLin(c[2])];
     const gadj = this.navigation?.graph?.adj || [];
     // 第 70 轮：散须长度的参照距离（取全场 dist 的 60% 分位，量级不随场景大小漂）
     const distRef = (() => {
@@ -1241,20 +1327,22 @@ export class Battle {
     for (let id = 0; id < nodes.length; id++) {
       const p = F.parent[id];
       if (p < 0 || F.src[id] < 0) continue;
-      const a = nodes[id], b = nodes[p], k = palette(F.src[id]);
+      const a = nodes[id], b = nodes[p], k = palette(F.src[id]), kl = kLin(k);
       // 第 68 轮：rgb 不再乘 fade（fade 只压 alpha）。压暗层已经把地面拉到 p50≈75，线必须保持满亮才是霓虹对比。
-      const fade = Math.max(0.78, 1 - F.dist[id] / 12);
+      // 第 296 轮：alpha 下限 0.78→0.90。片内主干线从头到尾几乎同亮（只有散须末端才渐隐），
+      // 0.78 的远端线压在压暗层上只剩 ~168 luma，比片内 p95 221 暗 50+。
+      const fade = Math.max(0.90, 1 - F.dist[id] / 12);
       const ay = a.floor * L + 0.04, by = b.floor * L + 0.04;
       // 第 69 轮：跨台地的主干沿台阶面折两下 —— 原片放大看，线走到台地边缘后先贴着本层顶面平走一段、
       // 再顺着崖壁竖直落下、最后在下一层平走到父格心；不是一根斜穿崖壁的直线。
       if (a.floor !== b.floor) {
         const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-        pos.push(a.x, ay, a.z, mx, ay, mz); col.push(k[0], k[1], k[2], fade, k[0], k[1], k[2], fade);
-        pos.push(mx, ay, mz, mx, by, mz);   col.push(k[0], k[1], k[2], fade, k[0], k[1], k[2], fade);
-        pos.push(mx, by, mz, b.x, by, b.z); col.push(k[0], k[1], k[2], fade, k[0], k[1], k[2], fade);
+        pos.push(a.x, ay, a.z, mx, ay, mz); col.push(kl[0], kl[1], kl[2], fade, kl[0], kl[1], kl[2], fade);
+        pos.push(mx, ay, mz, mx, by, mz);   col.push(kl[0], kl[1], kl[2], fade, kl[0], kl[1], kl[2], fade);
+        pos.push(mx, by, mz, b.x, by, b.z); col.push(kl[0], kl[1], kl[2], fade, kl[0], kl[1], kl[2], fade);
       } else {
         pos.push(a.x, ay, a.z, b.x, by, b.z);
-        col.push(k[0], k[1], k[2], fade, k[0], k[1], k[2], fade);
+        col.push(kl[0], kl[1], kl[2], fade, kl[0], kl[1], kl[2], fade);
       }
       // 第 66 轮：颜色改 4 分量（rgb + a）。原片的散须是「越往外越淡、末端消失」，
       // 单靠 rgb 变暗在深色地面上读不出来，只能走逐顶点 alpha（three 对 itemSize=4 的 color 自动开 USE_COLOR_ALPHA）。
@@ -1277,7 +1365,7 @@ export class Battle {
         if (F.dist[id] < distRef * 0.35) nearT.push(t); else if (F.dist[id] > distRef) farT.push(t);
         pos.push(a.x, ay, a.z, a.x + (c.x - a.x) * t, ay + ((c.floor ?? 0) - (a.floor ?? 0)) * L * t, a.z + (c.z - a.z) * t);
         const fa = fade * 0.55;
-        col.push(k[0], k[1], k[2], fa, k[0], k[1], k[2], 0);   // 末端 alpha 归零 = 渐隐（rgb 保持满亮）
+        col.push(kl[0], kl[1], kl[2], fa, kl[0], kl[1], kl[2], 0);   // 末端 alpha 归零 = 渐隐（rgb 保持满亮）
       }
     }
     this.flowLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -1304,6 +1392,12 @@ export class Battle {
       if (!seenSrc.has(key)) seenSrc.set(key, F.src[id]);
     }
     // 第 68 轮：地面被压暗层压到 luma≈75 后，原来的 [0.16,0.18,0.22] 暗线彻底看不见了；原片的格网是「比地面略亮一点」的细线。
+    // 第 296 轮：这一档试改过（0.26/0.24/0.22 与 0.10/0.11/0.13 都试过）又全部撤回 —— 同机位 A/B 只让
+    //   全画面平均差 1.19/255，白栅格照样在：把 view 里 gridLines/gridThick/gridTri/gridRim/gridDots/terraceEdges
+    //   全部关掉，画面平均差只有 0.38 → 那片格边是**地形材质自己在 fragment 里画的**，不是任何调试叠加对象。
+    //   归因没落定就不留改动的账，值保持原样（见 artifacts/coverage/972829402873716737-review.md）。
+    // 格网线走**线性空间原值**（0.30 → 上屏 ≈0.58 sRGB）：这一层是「比压暗后的地面亮一点」的调试网，
+    // 走 kLin 会变成比地面还暗、勾不出格边（r297 实测：开/关近中性亮像素 25210 vs 26463，等于没画）。
     const GRID_COL = [0.30, 0.32, 0.36];
     let skippedWater = 0;
     for (let id = 0; id < nodes.length; id++) {
@@ -1324,7 +1418,7 @@ export class Battle {
       }
       // 区域轮廓：只在「邻格属于别的守军 / 邻格没人」的边上画，同组内部不画
       if (src < 0) continue;
-      const k = palette(src);
+      const k = kLin(palette(src));
       for (let i = 0; i < cell.n; i++) {
         const nid = cell.edgeNeighbors[i];
         let same = false;
@@ -1346,7 +1440,15 @@ export class Battle {
     // 压暗层几何：铺在**整个岛体的地形顶面**上（不只是可走格 —— 原来按导航节点铺只有 395 格，
     // 崖脚 / 建筑脚下那些不可走格还亮着，视觉上岛没被压下去）。y 取该格顶面 +0.012，压在格网线下面。
     const wcells = this.view.town?.cells, W = this.view.town;
-    if (wcells) for (const c of wcells) {
+    // 第 297 轮：压暗层不再「逐格铺顶面扇形」，改成**直接复用整块地形几何**再压暗。
+    // 原因（r296 三轮归因都没落地的真病根）：逐格扇形在相邻格的共边处留下发丝级缝（两格各按自己的 pts
+    // 建扇形，T 型接点处对不齐），压暗层 depthTest=false 盖不住缝里的原亮地形，于是整个岛被一圈
+    // 「白亮栅格」勾边；972829402873716737 全 537 帧没有这层。复用同一份几何 = 逐三角形完全重合，
+    // 既不漏缝也不会两次叠色；用 polygonOffset 而非抬高 y，避免 z-fighting 与台阶处的浮空。
+    // `?flowdim=cell` 回到旧口径（对照用）。
+    const srcGeom = this.view.mesh?.geometry;
+    const useSurface = !this.flowDimCellMode && !!srcGeom?.getAttribute?.('position');
+    if (!useSurface && wcells) for (const c of wcells) {
       if (!c.pts || c.n < 3) continue;
       const top = W.top?.(c) ?? 0;
       if (!(top > 0)) continue;
@@ -1355,14 +1457,29 @@ export class Battle {
       for (let i = 1; i < c.n - 1; i++) dpos.push(c.pts[0].x, dy, c.pts[0].z,
         c.pts[i].x, dy, c.pts[i].z, c.pts[i + 1].x, dy, c.pts[i + 1].z);
     }
+
     this.flowCellsDrawn = seen.size;
     this.flowOutlineEdges = fpos.length / 6;
-    // 压暗层几何（可走格顶面扇形）；空数组时保持不可见
-    this.flowDim.geometry.dispose();
-    const dg = new THREE.BufferGeometry();
-    dg.setAttribute('position', new THREE.Float32BufferAttribute(dpos, 3));
-    this.flowDim.geometry = dg;
-    this.flowDimStats = { cells: (wcells?.length ?? 0), tris: dpos.length / 9 };
+    // 压暗层几何：surface 档直接借用主网格几何（不复制、不 dispose 别人的几何）；cell 档自建扇形
+    if (useSurface) {
+      if (!this.flowDimShared) {
+        if (this.flowDim.geometry && this.flowDim.geometry !== srcGeom) this.flowDim.geometry.dispose();
+        this.flowDim.geometry = srcGeom;
+        this.flowDimShared = true;
+      }
+      const m = this.flowDim.material;
+      m.depthTest = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.needsUpdate = true;
+    } else {
+      if (this.flowDimShared) { this.flowDim.geometry = new THREE.BufferGeometry(); this.flowDimShared = false; }
+      const m = this.flowDim.material;
+      m.depthTest = false; m.polygonOffset = false; m.needsUpdate = true;
+      this.flowDim.geometry.dispose();
+      const dg = new THREE.BufferGeometry();
+      dg.setAttribute('position', new THREE.Float32BufferAttribute(dpos, 3));
+      this.flowDim.geometry = dg;
+    }
+    this.flowDimStats = { mode: useSurface ? 'surface' : 'cell', cells: (wcells?.length ?? 0),
+      tris: (this.flowDim.geometry.getAttribute('position')?.count ?? 0) / 3 };
     this.flowWispStats = { cells: wispCells, wisps: wispTotal, maxPerCell: wispMax };
     this.#flowLegend(F, byType, squadIds, TYPES, C_UNIT, C_TYPE);
     this.flowColorCount = { units: F.sources.length, squads: new Set(F.sources.map((s) => s.squad)).size, type: new Set(F.sources.map((s) => s.type)).size, byType, cells: seen.size, gridEdges: gpos.length / 6, outlineEdges: fpos.length / 6, skippedWater,

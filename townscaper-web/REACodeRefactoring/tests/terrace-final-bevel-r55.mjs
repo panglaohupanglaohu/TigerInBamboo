@@ -27,7 +27,7 @@ for (const kind of ['quad', 'mixed']) {
   for (const mode of ['hierarchical', 'dumb', 'none']) for (const soft of [false, true]) {
     const shape = shapeTerrain(w, { mode });
     w.softTops = soft; w.terrainCollide = true; buildTerrain(new MeshWriter(), w, { L, shape });
-    const top = new Map(); for (const t of w.terrainSurface.tops) top.set(t.cell * 64 + t.edge, t);
+    const top = new Map(); for (const t of w.terrainSurface.tops) { const k = t.cell * 64 + t.edge; if (!top.has(k)) top.set(k, []); top.get(k).push(...t.t); }
     const sc = soft ? softCorners(w, { L }) : null;
     const E = terraceEdges(w);
     for (const pass of ['steps', 'shore']) {
@@ -35,9 +35,12 @@ for (const kind of ['quad', 'mixed']) {
       let checked = 0, maxErr = 0;
       for (const g of fin.segments) {
         const c = w.cells[g.s.cell]; if (w.river[c.id] || w.isSolid(c, w.ground(c) + 1)) continue;   // river caps sit 0.06 lower by design
-        const t = top.get(g.s.cell * 64 + g.s.edge); assert.ok(t, 'a drawn top exists for every step');
-        const A = t.t[1], B = t.t[2];
-        maxErr = Math.max(maxErr, ...[0, 1, 2].map((i) => Math.abs(A[i] - g.a[i])), ...[0, 1, 2].map((i) => Math.abs(B[i] - g.b[i])));
+        // r343：顶面扇形在弯边（hierarchical 档）上被拆成**两条**记录 [ctr,ring[i],mq] / [ctr,mq,ring[j]]，
+        // 旧判据把「一条记录 = 一条边（t[1]=A、t[2]=B）」当几何身份，拆扇后必然拿端点去比中点（实测差 0.32）。
+        // 改成「线段两个端点都必须落在该格该边的最终顶沿顶点集合里」（端点身份由顶点 id 决定，与记录位序无关）。
+        const fan = top.get(g.s.cell * 64 + g.s.edge); assert.ok(fan, 'a drawn top exists for every step');
+        const near = (p) => Math.min(...fan.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])));
+        maxErr = Math.max(maxErr, near(g.a), near(g.b));
         checked++;
       }
       assert.ok(checked > 50 && maxErr < 1e-9, `${kind}/${mode}/${soft}/${pass}: line pass sits on the final bevelled rim (max ${maxErr})`);

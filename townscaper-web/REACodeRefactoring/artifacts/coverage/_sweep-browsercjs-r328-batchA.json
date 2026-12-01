@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    0,
+    12
+  ],
+  "total": 12,
+  "bad": 0,
+  "results": [
+    {
+      "f": "combat-profile-browser.cjs",
+      "code": 0,
+      "ms": 31976,
+      "tail": "    spriteSizes: [ 0.36, 0.24 ] |   } | ]"
+    },
+    {
+      "f": "smoke-lobe-size-browser.cjs",
+      "code": 0,
+      "ms": 17478,
+      "tail": "  } |  } | }"
+    },
+    {
+      "f": "smoke-lobes-browser.cjs",
+      "code": 0,
+      "ms": 46861,
+      "tail": "lobes=on  {\"lobes\":true,\"particles\":69,\"drawn\":19693,\"bulges\":8,\"notches\":1,\"centroid\":[135,182],\"bins\":48,\"axisDeg\":58} | lobes=off {\"lobes\":false,\"particles\":71,\"drawn\":14270,\"bulges\":1,\"notches\":0,\"centroid\":[139,146],\"bins\":48,\"axisDeg\":47} | PASS smoke contour lobes on/off {\"onBulges\":8,\"offBul"
+    },
+    {
+      "f": "smoke-shape-native-browser.cjs",
+      "code": 0,
+      "ms": 18807,
+      "tail": "hazeOnly  {\"opt\":{\"style\":\"big\",\"topBreak\":true,\"haze\":true},\"particles\":21,\"lobeStyle\":\"big\",\"topBreak\":true,\"hazeQuads\":8,\"hazeVisible\":true,\"bulges\":6,\"colW\":56.16,\"meanGap\":39.67,\"ratio\":0.71,\"topGapRows\":20,\"drawn\":15729,\"maxGapCards\":0.81,\"medGapCards\":0.25,\"hazeOnly\":{\"any\":33324,\"low\":33324,"
+    },
+    {
+      "f": "smoke-solid-base-browser.cjs",
+      "code": 0,
+      "ms": 46513,
+      "tail": "solidBase=on  {\"solid\":true,\"particles\":69,\"drawn\":19681,\"bulges\":8,\"emptyBins\":0,\"gapBins\":3,\"baseBins\":19,\"baseFill\":0.991,\"core\":0.76,\"axisDeg\":58} | solidBase=off {\"solid\":false,\"particles\":69,\"drawn\":10880,\"bulges\":6,\"emptyBins\":0,\"gapBins\":17,\"baseBins\":19,\"baseFill\":0.806,\"core\":0.55,\"axisDeg"
+    },
+    {
+      "f": "smoke-two-pass-r288-browser.cjs",
+      "code": 0,
+      "ms": 45585,
+      "tail": "READ {\"W\":1280,\"H\":720,\"counts\":{\"back\":57,\"front\":57,\"particles\":57},\"backBase\":{\"plumePx\":617253,\"meanLum\":13.6,\"darkFrac\":0.8422,\"edge\":2.22},\"frontBase\":{\"plumePx\":612494,\"meanLum\":13.85,\"darkFrac\":0.8486,\"edge\":2.15},\"backAll\":{\"plumePx\":244913,\"meanLum\":67.52,\"darkFrac\":0.0843,\"edge\":8.12},\"fr"
+    },
+    {
+      "f": "soft-normals-browser.cjs",
+      "code": 0,
+      "ms": 2340,
+      "tail": "soft-normals-browser PASS · 30° 折平均后 dA/dB 0.9659 · 硬法线 1.0000 · 90° 保持 1.0000 · 场景 quad 2516 格"
+    },
+    {
+      "f": "space-visibility-browser.cjs",
+      "code": 0,
+      "ms": 45855,
+      "tail": "    cacheInvalidated: true |   } | ]"
+    },
+    {
+      "f": "sphere-props-browser.cjs",
+      "code": 0,
+      "ms": 45896,
+      "tail": "PASS 附属层贴球： {\"R\":8,\"propStats\":{\"layers\":{\"vegetation\":{\"instancedMeshes\":20,\"instances\":7096,\"mergedMeshes\":0,\"vertices\":0,\"skipped\":[],\"dupes\":0,\"maxRadialError\":3.552713678800501e-15,\"maxUpDotError\":1.2212453270876722e-15,\"radialMin\":0.7005307078361493,\"radialMax\":8.250631332397461,\"moved\":7096},"
+    },
+    {
+      "f": "sphere-relax-browser.cjs",
+      "code": 0,
+      "ms": 3756,
+      "tail": "  }, |   { mode: 'none', count: 0, maxEdgeError: 0, off: 0 } | ]"
+    },
+    {
+      "f": "sphere-sea-wrap-browser.cjs",
+      "code": 0,
+      "ms": 46260,
+      "tail": "PASS 球面海面/岸带贴球 + 径向 up： {\"R\":8,\"wrapped\":{\"sea\":{\"shellVertices\":8385,\"shellTriangles\":16128,\"skirtVertices\":1612,\"wavesVertices\":1612,\"lineVertices\":1612,\"shoreMaxRadialError\":3.0497705871823655e-7,\"skirtOnSphere\":0},\"waterVerts\":8385,\"seaMaxRadial\":6.265579504116658e-7,\"seaMinY\":-16,\"seaMaxY\":0,\"u"
+    },
+    {
+      "f": "sphere-shore-browser.cjs",
+      "code": 0,
+      "ms": 2936,
+      "tail": "PASS sphere-shore browser {\"cells\":634,\"terra\":{\"landCells\":136,\"rockCells\":56,\"waterCells\":498},\"loops\":3,\"pts\":275,\"breaks\":0,\"maxStep\":0.003132219941324989,\"seamGap\":0,\"shoreCorners\":84,\"det\":{\"sameWorld\":true,\"rebuilt\":true},\"shorePx\":5041,\"vendor\":\"OK loops=3 pts=275\"}"
+    }
+  ]
+}

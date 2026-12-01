@@ -1,0 +1,236 @@
+{
+  "range": [
+    97,
+    123
+  ],
+  "total": 33,
+  "bad": 1,
+  "batchIds": [
+    "821321422140309504",
+    "821680056514781186",
+    "1205422438437273601",
+    "1201179450668441600",
+    "1481661852887265288",
+    "1151137783785771008",
+    "1580846877855338497",
+    "1580845127207387137",
+    "1769691526924292506",
+    "1795831296952041691",
+    "1478114309263839244",
+    "1582293326815862786",
+    "1301816247479345152",
+    "1482011744843223042",
+    "1897266928961700215",
+    "1890018647655272491",
+    "1670064751181791233",
+    "1384958097542819845",
+    "1401145625572425728",
+    "1097458505315946496",
+    "1590674061092212738",
+    "1447488323845509121",
+    "1671808851895627776",
+    "1727315611959865407",
+    "1783792917183606829",
+    "1765115069837221962"
+  ],
+  "results": [
+    {
+      "f": "atlas-tree-arm-browser.cjs",
+      "code": 0,
+      "ms": 2431,
+      "tail": "   \"half\": 50271 |   } |  } | }"
+    },
+    {
+      "f": "battle-unit-shadow-browser.cjs",
+      "code": 0,
+      "ms": 46330,
+      "tail": " \"errors\": [] | } |  | PASS battle-unit-shadow（r131）"
+    },
+    {
+      "f": "campaign-browser.cjs",
+      "code": 0,
+      "ms": 5790,
+      "tail": "  { nodes: 119, main: 26, bridges: 0 }, |   { nodes: 125, main: 27, bridges: 0 }, |   { nodes: 123, main: 24, bridges: 0 } | ]"
+    },
+    {
+      "f": "directional-volume-mega-browser.cjs",
+      "code": 0,
+      "ms": 63035,
+      "tail": "  六面板亮度 88.3 / 91.3 / 138.1 / 87.6 / 88.4 / 90.9（+Y 138.1 > −Y 87.6） |   换太阳 40°→130°：lobe 能量矢量对背光方向对齐 0.984 / 1，六向图 已变 / SDF 图 未变（对） / mega 图 已变 |   反弹 0→3：mega texture 图 已变，相对变化 123.00% → 5.38% → 0.94% |   第 3 张图四种读出 4/4 种画面 · SDF 图 紫族 30328px 暗红 22430px"
+    },
+    {
+      "f": "doodle-hallway-browser.cjs",
+      "code": 0,
+      "ms": 47169,
+      "tail": "ALL PASS {\"colorInk\":12.38,\"grayInk\":13.48,\"tints\":7,\"tintsGray\":0,\"wainscot\":{\"slope\":0.3914,\"resid\":0.0025,\"flatV\":0.96,\"n\":195},\"symMax\":0.0026,\"symNoMirror\":0.6576,\"renderAB\":479986,\"worldFaces\":248,\"worldAB\":70924,\"worldCtrl\":75323}"
+    },
+    {
+      "f": "frontier-expand-browser.cjs",
+      "code": 0,
+      "ms": 2408,
+      "tail": "PASS 158229 增量扩边 + 两锋面 + 导航互连： {\"mixed\":{\"cells\":147,\"placed\":145,\"dead\":0,\"nav\":236,\"mergeAt\":133,\"width\":{\"mean\":17.24,\"max\":25,\"openMean\":73},\"meanCand\":3.72,\"groups\":{\"0.25\":{\"0\":19,\"1\":18},\"0.5\":{\"0\":37,\"1\":37},\"0.75\":{\"0\":55,\"1\":55},\"merge\":{\"0\":66,\"1\":66},\"after\":{\"0\":133}}},\"control\":{\"two\":{\"0\":37,\"1\":37},\"one\":{\"0\":73,\"1\":1},\"green\":0,\"mergeAt\":116},\"quad\":{\"cells\":206,\"placed\":204,\"nav\""
+    },
+    {
+      "f": "frontier-fields-campaign-browser.cjs",
+      "code": 0,
+      "ms": 5006,
+      "tail": "  labelPx: 282, |   spread: 11.71, |   patterns: 84 | }"
+    },
+    {
+      "f": "game-ui-icon-commands-browser.cjs",
+      "code": 0,
+      "ms": 48284,
+      "tail": "PASS game-ui-icon-commands {\"tools\":[{\"k\":\"build\",\"tilt\":-4,\"w\":2.012,\"on\":true},{\"k\":\"erase\",\"tilt\":1.8,\"w\":1.796,\"on\":false},{\"k\":\"paint\",\"tilt\":-1.4,\"w\":2.242,\"on\":false}],\"acts\":[{\"l\":\"撤销\",\"d\":true},{\"l\":\"重做\",\"d\":true},{\"l\":\"退出\",\"d\":false}],\"voxels\":[356,357,356,357],\"depth\":[1,0,1],\"tool\":\"erase\",\"exitRestored\":\"flex\"}"
+    },
+    {
+      "f": "grassline-contrast-browser.cjs",
+      "code": 0,
+      "ms": 23199,
+      "tail": "rotation   {\"p50ByYaw\":[0.0122,0,0,0,0,0,0.0086,0],\"p90ByYaw\":[1,1,1,1,1,1,1,1],\"opposite\":{\"fracChanged\":0.636,\"median\":0.5512},\"adjacent\":{\"fracChanged\":0.25,\"median\":0,\"p90\":0.9086},\"stableHigh\":88,\"stableLow\":446} | gpu        {\"encoded\":false,\"n\":48,\"maxDiff\":0.003,\"meanDiff\":0.001,\"samples\":[{\"i\":0,\"vGpu\":0.772,\"vCpu\":0.773,\"aEdge\":0},{\"i\":56,\"vGpu\":0.739,\"vCpu\":0.737,\"aEdge\":0},{\"i\":112,\"vG"
+    },
+    {
+      "f": "gridpatch-rings-browser.cjs",
+      "code": 0,
+      "ms": 110826,
+      "tail": "  PASS node 回归 tests/radial-dual.mjs |   PASS 0 console/page error |  | ALL PASS"
+    },
+    {
+      "f": "infinite-stream-browser.cjs",
+      "code": 0,
+      "ms": 10226,
+      "tail": "    \"light\": 30052 |   } | } | PASS infinite-stream-browser"
+    },
+    {
+      "f": "lightbaker-textures-browser.cjs",
+      "code": 0,
+      "ms": 65649,
+      "tail": "PASS ① 大笔触法线块宽/图宽 0.2（原片约 0.15）· 块内离散 1.1° |      View 像素 A/B：噪声 0px · 差分 243359px（均值 9.62 级，最大 45.6）· 回位 0px · 笔触块 192 块/中位宽 7px |      ② SDF 切片 54034 色 · ③ 六向光 7350 色 · mega texture 2737 色 / 984 片 9256 纹素 |      SDF-UV 命中精确穿越面 82.5%（69094/83777）· 反弹相对变化 122.87% → 5.50% → 0.97%"
+    },
+    {
+      "f": "lightvolume-distance-browser.cjs",
+      "code": 0,
+      "ms": 112428,
+      "tail": "    sdfColors: 592, |     normalsColors: 59074 |   } | ]"
+    },
+    {
+      "f": "megatexture-bounce-browser.cjs",
+      "code": 0,
+      "ms": 73168,
+      "tail": "  慢放按钮：reset → index 1 → 结束后 stage=null |   净场景像素（1280×748）：reset 99.43/35.88% · direct 138.05/1.81% · tex1 149.36/0.01% · tex2 150.51% · tex3 150.68% · tex4 150.72% · tex6 150.74% |   差分：噪声 0 · reset→direct 333824 · direct→tex1 345925 · tex1→2 169089 · tex2→3 11689 · tex3→4 957 · tex3→6 3142 px |   相对变化：122.87% → 5.50% → 0.97% → 0.25% → 0.08% → 0.03%（原片 f26–40 全程只差 0.13 亮度级）"
+    },
+    {
+      "f": "merge-bench-browser.cjs",
+      "code": 0,
+      "ms": 109709,
+      "tail": "    slopeUs: 3.06, |     wire: 9592 |   } | ] 合并对照：小网格 330 个 330.0 次提交 36.07ms；合并 1 个 1.0 次 28.77ms；提交比 330× 耗时比 1.25×；三角一致 true；整片重建 75.7ms（36 块 21092 三角）"
+    },
+    {
+      "f": "mirror-overhang-browser.cjs",
+      "code": 0,
+      "ms": 52921,
+      "tail": "PASS 8 GPU directions, centre symmetry/one texture, real World overhang bottom and connectivity [{\"mirror\":{\"hashes\":[2439416661,2987190325,549548357,2146643581,1422093221,2664481141,1912613917,2417537701],\"seams\":[0,0,0,0,0,0,0,0],\"oneTexture\":true}},{\"kind\":\"mixed\",\"before\":{\"rockVoxels\":18,\"groundConnected\":18,\"unsupported\":0,\"undersides\":1,\"exposedFaces\":61,\"cavityColumns\":1,\"overhang\":{\"versi"
+    },
+    {
+      "f": "normal-line-scope-browser.cjs",
+      "code": 0,
+      "ms": 38833,
+      "tail": "PASS 线源限定共享地形材质：开 156.45‰ / 关 81.81‰ / 基线 81.24‰；背景线 0；线宽 p50 2 p90 3（原片 2/3）；幂等 on2 157.93 off2 82.24；原片 frame-0100.jpg 72.81‰ / frame-0125.jpg 63.98‰ / frame-0300.jpg 73.67‰"
+    },
+    {
+      "f": "opening-punch-arch-browser.cjs",
+      "code": 0,
+      "ms": 2525,
+      "tail": "PASS cross-two-floor arch niche: lower/upper bands both punched, shoulder leak 0, wall untouched; {\"archFloors\":2,\"rise\":0.3,\"lower\":1,\"upper\":0.9999,\"shoulder\":2838,\"leak\":0,\"areaErr\":0.1}"
+    },
+    {
+      "f": "opening-punch-main-browser.cjs",
+      "code": 0,
+      "ms": 34981,
+      "tail": "PASS main-scene punch: 240 openings wired, far A/B 5994px (inside 0.8911), near window dark 2244->0px, jamb 1312->1975, sliver shift 31.2px vs off 1.1px"
+    },
+    {
+      "f": "orbit-smear-browser.cjs",
+      "code": 1,
+      "ms": 32353,
+      "tail": "  expected: [Array], |   operator: 'deepStrictEqual', |   diff: 'simple' | }"
+    },
+    {
+      "f": "overhang-soffit-browser.cjs",
+      "code": 0,
+      "ms": 55254,
+      "tail": "PASS overhang soffit visible + slot see-through + cap A/B + thin-lip guard [{\"kind\":\"mixed\",\"tris\":2,\"area\":0.2413,\"inFrame\":2,\"underP10\":36,\"behindP10\":101,\"underP50\":37.07,\"darkUnder\":1,\"darkBehind\":0,\"diff\":8581,\"noise\":0,\"thin\":{\"guardedArea\":0.2413,\"unguardedArea\":0.1391,\"flatArea\":0.3436,\"guardedTris\":2,\"unguardedTris\":2,\"flatTris\":2}},{\"kind\":\"quad\",\"tris\":2,\"area\":0.1603,\"inFrame\":2,\"under"
+    },
+    {
+      "f": "pipeline-job-shared-clock-browser.cjs",
+      "code": 0,
+      "ms": 46217,
+      "tail": "  \"triangleGrowth\": \"3→41 (i 5→26)\", |   \"consoleErrors\": 0 | } | PASS pipeline-job-shared-clock-browser"
+    },
+    {
+      "f": "planet-assembly-browser.cjs",
+      "code": 0,
+      "ms": 5418,
+      "tail": "  ], |   mats: { clay: true, shell: true, vertexColors: false, children: 1 }, |   roots: { setRoot: 399, picked: 608, query: 399 } | }"
+    },
+    {
+      "f": "planet-rivers-c09-browser.cjs",
+      "code": 0,
+      "ms": 10073,
+      "tail": "PASS planet-rivers-c09 {\"riverCells\":409,\"confluences\":29,\"steepShare\":0.03223780615449027,\"riverPix\":94278,\"nav\":{\"flowSource\":\"carve\",\"treeEdgesOnRiver\":334,\"reached\":1667}}"
+    },
+    {
+      "f": "r50-page-entries-browser.cjs",
+      "code": 0,
+      "ms": 5052,
+      "tail": "ALL PASS | {\"grids\":{\"start\":[0,0],\"seams\":[{\"origin\":[8,-4],\"compared\":781,\"max\":1.790180836524724e-15},{\"origin\":[16,-8],\"compared\":771,\"max\":3.552713678800501e-15},{\"origin\":[24,-12],\"compared\":771,\"max\":7.32410687763558e-15}],\"back\":{\"origin\":[16,-8],\"max\":7.32410687763558e-15,\"compared\":771}},\"wfc\":{\"cells\":147,\"alive\":24,\"dead\":0,\"unpaired\":0,\"lockedAlive\":24,\"lockedDead\":0,\"narrowDead\":1,\"n"
+    },
+    {
+      "f": "river-nav-browser.cjs",
+      "code": 0,
+      "ms": 62916,
+      "tail": "    from: 591, |     to: 594 |   } | ]"
+    },
+    {
+      "f": "river-nav-sphere-browser.cjs",
+      "code": 0,
+      "ms": 4841,
+      "tail": "PASS river-nav-sphere {\"reports\":[{\"seed\":3,\"edges\":391,\"down\":391,\"conf\":58,\"tDown\":0.725,\"tUp\":1.09,\"speedup\":3.49,\"upDown\":1.5,\"detour\":0.524,\"paths\":47,\"treeRiver\":334},{\"seed\":5,\"edges\":398,\"down\":398,\"conf\":62,\"tDown\":0.646,\"tUp\":1.105,\"speedup\":3.33,\"upDown\":1.71,\"detour\":0.456,\"paths\":50,\"treeRiver\":352}],\"iface\":{\"pathCost\":0.724873,\"tree\":0.724873,\"compression\":0.988,\"directed\":782,\"flat"
+    },
+    {
+      "f": "save-mesh-browser.cjs",
+      "code": 0,
+      "ms": 119847,
+      "tail": "      scope: 'Merged World surface only; excludes effects, water, shadows and outlines' |     } |   } | ]"
+    },
+    {
+      "f": "soft-slope-cliff-browser.cjs",
+      "code": 0,
+      "ms": 132771,
+      "tail": "  PASS node 回归 tests/soft-tops-collide-r55.mjs |   PASS 0 console/page error |  | ALL PASS"
+    },
+    {
+      "f": "topoline-browser.cjs",
+      "code": 0,
+      "ms": 2293,
+      "tail": "    { reason: 'boundary', closed: false, steps: 12, segments: 12 } |   ], |   finite: true | }"
+    },
+    {
+      "f": "topoline-pad-drag-browser.cjs",
+      "code": 0,
+      "ms": 49005,
+      "tail": "  ok  闭环单次连刷：46 格全部 +1 层（体素 +46，paintLine 返回 46，栈深 1） |   ok  收尾撤销回基线：356（栈深 0） |   ok  0 console error | ALL PASS topoline-pad-drag"
+    },
+    {
+      "f": "uv-radial-atlas-browser.cjs",
+      "code": 0,
+      "ms": 8394,
+      "tail": "iter40 {\"contrastDE\":17.58,\"sameDE\":1.27,\"minContrastDE\":13.93,\"iter\":40} | angle state {\"charts\":268,\"topCharts\":0,\"centerShare\":0.307,\"holes\":1,\"spearman\":-0.685,\"fill\":0.351,\"biggest\":20} | components(angle) {\"components\":278,\"covered\":101437,\"fill\":0.387,\"largest\":0.2941,\"largestDist\":0.004,\"largestBox\":[239,243],\"median\":54,\"spearman\":-0.5839,\"px\":[[29832,0.004],[5100,0.321],[4597,0.315],[418"
+    },
+    {
+      "f": "worldmap-shore-browser.cjs",
+      "code": 0,
+      "ms": 5789,
+      "tail": "} | WIDE {\"w\":640,\"h\":640,\"noise\":0,\"planet\":211109,\"diff\":128756,\"wave\":{\"n\":14368,\"peaks\":[{\"px\":7,\"n\":1041},{\"px\":14,\"n\":503},{\"px\":20,\"n\":120},{\"px\":22,\"n\":146},{\"px\":26,\"n\":26},{\"px\":27,\"n\":26},{\"px\":32,\"n\":20}],\"hist\":[0,0,2891,1679,1028,976,919,1041,1037,687,397,328,410,436,503,502,285,124,91,100,120,104,146,126,50,21,26,26,24,22,12,13,20,14,13,16,21,31,42,50,37]},\"diffPct\":60.99,\"nearFrac\""
+    }
+  ]
+}

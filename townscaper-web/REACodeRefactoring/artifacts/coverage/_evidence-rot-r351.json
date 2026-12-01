@@ -1,0 +1,4931 @@
+[
+  {
+    "id": "883447205176238083",
+    "ev": "artifacts/coverage/883447205176238083-review-r157.md",
+    "where": "src/badnorth/squad-footprint.js · src/badnorth/battle.js · squad-footprint.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 231.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/squad-footprint.js",
+        "newerH": 86.9,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 231.2,
+    "recentScore": 231.2,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "837027901853810688",
+    "ev": "artifacts/coverage/837027901853810688-review-r162.md",
+    "where": "src/life/smoke.js#tierStats · src/life/fire-coupling.js#burstPlan · src/badnorth/battle-c01.js#fireGlow · tests/fire-burst-tiers-browser.cjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle-c01.js",
+        "newerH": 113.3,
+        "ageH": 111.9,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/smoke.js",
+        "newerH": 79.8,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 113.3,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "816743289500106752",
+    "ev": "artifacts/coverage/816743289500106752-review-r361.md",
+    "where": "src/world/battle-navigation.js#move · src/badnorth/battle.js#step · src/badnorth/battle-c01.js#columnStats · index.html?scene=badnorth&c01=column",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/game-portrait-c01.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 19.8,
+    "recentScore": 19.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "816332161036984320",
+    "ev": "artifacts/coverage/816332161036984320-review-r190.md",
+    "where": "src/core/trajectory-fan.js（dragModel/quadMarch/quadMaxReach/solveLaunch/launchGrid） · trajectory-fan.html(#model/?model=quadratic)",
+    "hits": [
+      {
+        "f": "src/core/trajectory-fan.js",
+        "newerH": 25.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 25.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "810157485638189056",
+    "ev": "artifacts/coverage/810157485638189056-review.md",
+    "where": "src/core/route-preview.js · route-preview.html",
+    "hits": [
+      {
+        "f": "src/core/route-preview.js",
+        "newerH": 0,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "797844857821732864",
+    "ev": "artifacts/coverage/797844857821732864-review-r186.md",
+    "where": "src/world/voxel-ghost.js（roofProps/propStats/airDepths/interiorTone）· voxel-ghost.html（?props/?grad）",
+    "hits": [
+      {
+        "f": "src/world/voxel-ghost.js",
+        "newerH": 30.4,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 30.4,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "794993371261665280",
+    "ev": "artifacts/coverage/794993371261665280-review-r187.md",
+    "where": "src/world/voxel-ghost.js（groundPlants/plantStats + r186 的 airDepths/interiorTone）· voxel-ghost.html（#plants / ?plants=0 / plantSpots）",
+    "hits": [
+      {
+        "f": "src/world/voxel-ghost.js",
+        "newerH": 28.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 28.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "784848286272327680",
+    "ev": "artifacts/coverage/784848286272327680-review.md",
+    "where": "src/sphere/planet.js · src/sphere/planet-wfc-c06.js · planet.html · planet-wfc.html",
+    "hits": [
+      {
+        "f": "src/sphere/planet.js",
+        "newerH": 48,
+        "ageH": 93.9,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 48,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "784847588893814785",
+    "ev": "artifacts/coverage/784847588893814785-review.md",
+    "where": "src/sphere/planet.js · src/sphere/planet-wfc-c06.js · planet.html · planet-wfc.html",
+    "hits": [
+      {
+        "f": "src/sphere/planet.js",
+        "newerH": 48.3,
+        "ageH": 93.9,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 48.3,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "784847933686575104",
+    "ev": "artifacts/coverage/784847933686575104-review.md",
+    "where": "src/sphere/planet.js · src/sphere/planet-wfc-c06.js · planet.html · planet-wfc.html",
+    "hits": [
+      {
+        "f": "src/sphere/planet.js",
+        "newerH": 48.1,
+        "ageH": 93.9,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 48.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1991103578011029507",
+    "ev": "artifacts/coverage/1991103578011029507-review-r374.md",
+    "where": "src/water/shore.js · src/core/wave-cycle.js · src/world/view.js · waves.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 14.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 14.1,
+    "recentScore": 14.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1991101097818403263",
+    "ev": "artifacts/coverage/1991101097818403263-review-r179.md",
+    "where": "src/water/shore.js · src/core/wave-cycle.js · src/water/foam-mask.js · ?c10=shoreclamp",
+    "hits": [
+      {
+        "f": "src/water/shore.js",
+        "newerH": 100.5,
+        "ageH": 89.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/water/foam-mask.js",
+        "newerH": 44.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 100.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1991099314714902634",
+    "ev": "artifacts/coverage/1991099314714902634-review-r180.md",
+    "where": "src/water/shore.js（aArc + skirtCoverage/skirtBreakGLSL + DoubleSide）· src/world/view.js（共享 uTime + skirtStats）· src/world/app.js（?skirt=plain）· waves.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1897266928961700215",
+    "ev": "artifacts/coverage/1897266928961700215-review-r145.md",
+    "where": "src/core/doodle-hallway-layout.js · src/build/doodle-hallway.js · src/world/doodle-overlay.js · doodle-hallway.html",
+    "hits": [
+      {
+        "f": "src/world/doodle-overlay.js",
+        "newerH": 114.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 114.7,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1890018647655272491",
+    "ev": "artifacts/coverage/1890018647655272491-review-r145.md",
+    "where": "src/core/doodle-hallway-layout.js · src/build/doodle-hallway.js · src/world/doodle-overlay.js · doodle-hallway.html",
+    "hits": [
+      {
+        "f": "src/world/doodle-overlay.js",
+        "newerH": 114.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 114.7,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1849732997945110651",
+    "ev": "artifacts/coverage/1849732997945110651-review-r179.md",
+    "where": "src/water/shore.js · src/water/foam-mask.js · src/world/view-c10.js · ?c10=foammask,shoreclamp",
+    "hits": [
+      {
+        "f": "src/water/shore.js",
+        "newerH": 100.5,
+        "ageH": 89.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/water/foam-mask.js",
+        "newerH": 44.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 100.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1849730611964973481",
+    "ev": "artifacts/coverage/1849730611964973481-review-r178.md",
+    "where": "src/water/foam-mask.js · src/world/view-c10.js · index.html?c10=foammask,shoreclamp",
+    "hits": [
+      {
+        "f": "src/water/foam-mask.js",
+        "newerH": 46.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 46.7,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1849427564034498642",
+    "ev": "artifacts/coverage/1849427564034498642-review-r283.md",
+    "where": "src/life/impostor.js · src/world/view-post-extras.js#pitchTick/applyPitch · impostors.html",
+    "hits": [
+      {
+        "f": "src/world/view-post-extras.js",
+        "newerH": 69,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 69,
+    "recentScore": 69,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1795831296952041691",
+    "ev": "artifacts/coverage/1795831296952041691-review-r139.md",
+    "where": "src/world/navgraph.js · planet-rivers-c09.html?nav=auto（球面）+ river-nav.html（平面）",
+    "hits": [
+      {
+        "f": "src/world/battle-navigation.js",
+        "newerH": 187.6,
+        "ageH": 86.1,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/world/navlayer.js",
+        "newerH": 128.3,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 75,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": true
+  },
+  {
+    "id": "1786014232594485497",
+    "ev": "artifacts/coverage/mountain-texture-review.md",
+    "where": "src/core/mountain-bake.js · mountain-bake.html",
+    "hits": [
+      {
+        "f": "src/core/mountain-bake.js",
+        "newerH": 116.6,
+        "ageH": 487.5,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 116.6,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1781405550061687016",
+    "ev": "artifacts/coverage/1781405550061687016-review-r156.md",
+    "where": "src/terrain/patch-blend.js · src/world/view-shading.js ?shade=patchblend · patch-blend.html",
+    "hits": [
+      {
+        "f": "src/world/view-shading.js",
+        "newerH": 91.3,
+        "ageH": 143.5,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/patch-blend.js",
+        "newerH": 89.3,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 91.3,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1768627849529893109",
+    "ev": "artifacts/coverage/1768627849529893109-review-r391.md",
+    "where": "src/life/vegetation.js#build(树林 capKind+nearBuilt+wood fbm) · src/world/view.js#applySphereProps · sphere-runtime.html",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 3.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 3.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 3.8,
+    "recentScore": 3.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1764958522398146667",
+    "ev": "artifacts/coverage/1764958522398146667-review-r390.md",
+    "where": "src/core/rectbin-c08.js · src/core/atlas.js + atlas-c09.js · atlas-tree-c09.html?view=3d",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      }
+    ],
+    "score": 4,
+    "recentScore": 4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1758250248483278925",
+    "ev": "artifacts/coverage/1758250248483278925-review-r390.md",
+    "where": "src/water/planar-reflection.js · src/world/view.js · reflection.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 4,
+    "recentScore": 4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1751945034851570056",
+    "ev": "artifacts/coverage/1751945034851570056-review-r345.md",
+    "where": "src/world/outline.js · index.html?scene=fusion",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 28.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 28.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 28.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 2.9,
+    "recentScore": 2.9,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1751932427272909032",
+    "ev": "artifacts/coverage/1751932427272909032-review-r295.md",
+    "where": "prefab.html ?island=1 · src/core/module-patch.js",
+    "hits": [
+      {
+        "f": "src/badnorth/island.js",
+        "newerH": 62.9,
+        "ageH": 0,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      }
+    ],
+    "score": 62.9,
+    "recentScore": 62.9,
+    "minAgeH": 0,
+    "weak": false
+  },
+  {
+    "id": "1727324352264474664",
+    "ev": "artifacts/coverage/1727324352264474664-review-r386.md",
+    "where": "src/core/camera-motion.js（velocityField/whipCapPx/WHIP_SMEAR_GLSL）· src/world/view.js#smear · src/world/app.js ?whiplen= · tests/whip-smear-long-browser.cjs",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 6.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 6.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 6.4,
+    "recentScore": 6.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1727315611959865407",
+    "ev": "artifacts/coverage/1727315611959865407-review-r153.md",
+    "where": "src/world/view-post-extras.js（?fx=smear · orbitSmearAt · screenOmegaDt）· src/core/camera-motion.js · index.html?fx=smear&spin=",
+    "hits": [
+      {
+        "f": "src/world/view-post-extras.js",
+        "newerH": 240.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/camera-motion.js",
+        "newerH": 102.6,
+        "ageH": 138.7,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 240.2,
+    "recentScore": 240.2,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1714613599035863191",
+    "ev": "artifacts/coverage/1714613599035863191-review-r159.md",
+    "where": "src/terrain/field-pattern.js · fields.html",
+    "hits": [
+      {
+        "f": "src/terrain/field-pattern.js",
+        "newerH": 84.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 84.2,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1712088611934371876",
+    "ev": "artifacts/coverage/1712088611934371876-review-r197.md",
+    "where": "palette-editor.html #pg · src/core/palette-graph.js · src/core/okhsl.js · src/core/oklab.js · src/world/ground-palette-map.js",
+    "hits": [
+      {
+        "f": "src/core/palette-graph.js",
+        "newerH": 16.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 16.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1707497006640365880",
+    "ev": "artifacts/coverage/1707497006640365880-review-r396.md",
+    "where": "src/terrain/shrub-band.js · src/terrain/terrainmesh.js:236 · src/core/meshwriter.js:216",
+    "hits": [
+      {
+        "f": "src/terrain/terrainmesh.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/meshwriter.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0.3,
+    "recentScore": 0.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1707490274425884929",
+    "ev": "artifacts/coverage/1707490274425884929-review-r392.md",
+    "where": "src/core/edge-inset.js · src/life/vegetation.js",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 2.8,
+    "recentScore": 2.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1703750394164199473",
+    "ev": "artifacts/coverage/1703750394164199473-review-r343.md",
+    "where": "src/terrain/blotch-pattern.js · src/terrain/blotch-atlas.js · src/world/view-shading.js#blotchatlas · blotches.html",
+    "hits": [
+      {
+        "f": "src/terrain/blotch-pattern.js",
+        "newerH": 30.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 30.1,
+    "recentScore": 30.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1699146321318314094",
+    "ev": "artifacts/coverage/1699146321318314094-review-r384.md",
+    "where": "src/core/sediment.js · src/world/view.js · src/terrain/terrainmesh.js · sediment.html(toggle=strata)",
+    "hits": [
+      {
+        "f": "src/core/sediment.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/terrainmesh.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 7.7,
+    "recentScore": 7.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1699038611125985317",
+    "ev": "artifacts/coverage/1699038611125985317-review-r392.md",
+    "where": "src/core/sediment.js · src/core/sediment-bands-c09.js · src/world/view.js#setStrataDebug · sediment.html?view=lit|unlit",
+    "hits": [
+      {
+        "f": "src/core/sediment.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 2.8,
+    "recentScore": 2.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1696864977171189980",
+    "ev": "artifacts/coverage/1696864977171189980-review-r349.md",
+    "where": "src/terrain/blotch-atlas.js · src/ui/scene-enhancement.js · index.html?scene=town&enhance=1",
+    "hits": [
+      {
+        "f": "src/world/townDemo.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 10.5,
+    "recentScore": 10.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1671808851895627776",
+    "ev": "artifacts/coverage/1671808851895627776-review-r342.md",
+    "where": "src/terrain/shape.js（4d EM 写在 maxShift/guard 之后）· overhang.html",
+    "hits": [
+      {
+        "f": "src/terrain/shape.js",
+        "newerH": 30.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 30.8,
+    "recentScore": 30.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1670790425232175108",
+    "ev": "artifacts/coverage/1670790425232175108-review-r347.md",
+    "where": "src/core/grid-kinds-c08.js · src/core/grid.js · src/world/app.js · index.html?grid=hex|square|tri&scene=terrain · grids.html?t=kinds",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 27.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 27.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 27.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 27.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 27.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 27.7,
+    "recentScore": 27.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1670725072540106755",
+    "ev": "artifacts/coverage/1670725072540106755-review-r357.md",
+    "where": "src/terrain/shape.js#shapeTerrain · hierarchy.html(#mode/#modes/window.hierarchyModes)",
+    "hits": [
+      {
+        "f": "src/terrain/shape.js",
+        "newerH": 21.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 21.7,
+    "recentScore": 21.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1670720537662836736",
+    "ev": "artifacts/coverage/1670720537662836736-review-r357.md",
+    "where": "src/terrain/shape.js#rank · hierarchy.html(#clsOn/#clsSlice/#focusMat/matAnchor) · window.hierarchyClasses",
+    "hits": [
+      {
+        "f": "src/terrain/shape.js",
+        "newerH": 21.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 21.8,
+    "recentScore": 21.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1666429884208381953",
+    "ev": "artifacts/coverage/1666429884208381953-review-r178.md",
+    "where": "src/water/shore.js · src/water/foam-mask.js · src/world/view-c10.js",
+    "hits": [
+      {
+        "f": "src/water/shore.js",
+        "newerH": 102.7,
+        "ageH": 89.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/water/foam-mask.js",
+        "newerH": 46.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 102.7,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1664566546683899905",
+    "ev": "artifacts/coverage/1664566546683899905-review-r388.md",
+    "where": "src/water/shore.js#buildShore(haloTarget/次序约束) · src/world/view.js:391(skirtField) · tests/shore-skirt-field-browser.cjs",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 5.1,
+    "recentScore": 5.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1593215065423245313",
+    "ev": "artifacts/coverage/1593215065423245313-review-r280.md",
+    "where": "src/life/impostor.js#ImpostorBaker · src/world/view-post-extras.js · atlas-live.html",
+    "hits": [
+      {
+        "f": "src/world/view-post-extras.js",
+        "newerH": 70.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 70.6,
+    "recentScore": 70.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1590674061092212738",
+    "ev": "artifacts/coverage/1590674061092212738-review-r150.md",
+    "where": "src/world/view-c11-grassline.js · src/core/c11-maps.js#bakeContrastHeightMap/grassOutlineStrength · index.html?c11=grassline&shade=contrasttex",
+    "hits": [
+      {
+        "f": "src/world/view-c11-shrubband.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1590669875869286400",
+    "ev": "artifacts/coverage/1590669875869286400-review-r388.md",
+    "where": "src/life/vegetation.js#refresh/capKind/addClump(max.tufts 9200) · src/core/anchored-billboard.js · billboard-anchor.html",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 5.1,
+    "recentScore": 5.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1584623053061099520",
+    "ev": "artifacts/coverage/1584623053061099520-review-r355.md",
+    "where": "src/build/splice-polygon-c09.js · src/terrain/terrainmesh.js · src/core/palette.js（BUILD.roofSplice）· splice-c09.html（?pad 自造平顶）· tests/splice-polygon-c09-browser.cjs",
+    "hits": [
+      {
+        "f": "src/build/splice-polygon-c09.js",
+        "newerH": 22.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/terrainmesh.js",
+        "newerH": 22.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/palette.js",
+        "newerH": 22.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 22.7,
+    "recentScore": 22.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1582757294672314368",
+    "ev": "artifacts/coverage/1582757294672314368-review-r374.md",
+    "where": "src/core/voxel-ray.js · src/light/lightvolume.js · src/world/view.js · lightvolume.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 14.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 14.1,
+    "recentScore": 14.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1582293326815862786",
+    "ev": "artifacts/coverage/1582293326815862786-review-r141.md",
+    "where": "src/core/frontier-candidates.js（frontierCandidates 只读探针 / expandFrontier 增量放置+nav 互连 / twoFronts 双锋面）· wfc.html?expand=1",
+    "hits": [
+      {
+        "f": "src/core/frontier-candidates.js",
+        "newerH": 123.9,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/battle-navigation.js",
+        "newerH": 183.2,
+        "ageH": 86.1,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/world/navlayer.js",
+        "newerH": 123.9,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 123.9,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1580846877855338497",
+    "ev": "artifacts/coverage/1580846877855338497-review-r136.md",
+    "where": "src/light/megatexture-gi.js（bakeMegaTextureGI 的 gatherVolume/relightTexture 交替）· src/world/view-c11-megagi.js（showStage/endStages）· megatexture-gi.html（三张贴图 + 慢放/结束按钮）",
+    "hits": [
+      {
+        "f": "src/world/view-c11-megagi.js",
+        "newerH": 135.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 135.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1580845127207387137",
+    "ev": "artifacts/coverage/1580845127207387137-review-r137.md",
+    "where": "src/light/megatexture-gi.js · src/light/megatexture-gi-debug.js · src/world/view-c11-megagi.js · megatexture-gi.html",
+    "hits": [
+      {
+        "f": "src/world/view-c11-megagi.js",
+        "newerH": 132.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 132.7,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1580835075629133825",
+    "ev": "artifacts/coverage/1580835075629133825-review-r347.md",
+    "where": "src/light/surface-bounce.js · src/world/view-shading.js#case surfacebounce · index.html?grid=quad&scene=terrain 场景能力面板",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 27.6,
+    "recentScore": 27.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1580162341668237312",
+    "ev": "artifacts/coverage/1580162341668237312-review-r392.md",
+    "where": "src/core/canopy.js#buildCanopy · src/life/vegetation.js · src/life/impostor.js",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 2.8,
+    "recentScore": 2.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1580158269267406849",
+    "ev": "artifacts/coverage/1580158269267406849-review-r389.md",
+    "where": "src/core/canopy.js#buildCanopy · src/life/vegetation.js CROWNS/canopyGeometry/(0.72+0.28·vTip) · tests/canopy.mjs + canopy-browser.cjs + canopy-lobe-rim-r389-browser.cjs",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 4.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 4.9,
+    "recentScore": 4.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1579483114178768898",
+    "ev": "artifacts/coverage/1579483114178768898-review-r291.md",
+    "where": "src/build/multicell.js · src/build/prefab-socket.js · src/ui/house-project.js · src/world/scenes.js · multicell.html",
+    "hits": [
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 64.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 16.1,
+    "recentScore": 16.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1579478470098243584",
+    "ev": "artifacts/coverage/1579478470098243584-review-r396.md",
+    "where": "src/terrain/cage-c09.js · src/terrain/terrain-strokes-c09.js#cageSegments/surfaceSegments · src/world/build-reel-c09.js · cage.html · island-build-c09.html?mode=cage",
+    "hits": [
+      {
+        "f": "src/terrain/cage-c09.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/terrain-strokes-c09.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0.3,
+    "recentScore": 0.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1579474420749725696",
+    "ev": "artifacts/coverage/1579474420749725696-review-r356.md",
+    "where": "src/terrain/terrainmesh.js · src/terrain/terrain-strokes-c09.js · island-build-c09.html?mode=reel",
+    "hits": [
+      {
+        "f": "src/terrain/terrainmesh.js",
+        "newerH": 22.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/terrain-strokes-c09.js",
+        "newerH": 22.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/render-mode.js",
+        "newerH": 6.7,
+        "ageH": 16.6,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 22.2,
+    "recentScore": 22.2,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1482011744843223042",
+    "ev": "artifacts/coverage/1482011744843223042-review-r363.md",
+    "where": "src/world/view-c11-normalline.js · ?c11=normalline（index.html?scene=terrain）· normal-contrast.html",
+    "hits": [
+      {
+        "f": "src/world/view-c11-shrubband.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 7.5,
+    "recentScore": 7.5,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1480635131614355459",
+    "ev": "artifacts/coverage/1480635131614355459-review-r390.md",
+    "where": "src/terrain/blotch-pattern.js · src/world/view.js · blotches.html · tests/blotch-level-seam-browser.cjs · tests/blotch-tone.mjs · tests/blotch-tone-gpu-browser.cjs",
+    "hits": [
+      {
+        "f": "src/terrain/blotch-pattern.js",
+        "newerH": 4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 4,
+    "recentScore": 4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1471817524148940807",
+    "ev": "artifacts/coverage/1471817524148940807-review-r281.md",
+    "where": "src/core/rock-island-c08.js#rockIslandStage · src/core/corner-footprint.js#cornerCutPlan · rock-island-c08.html",
+    "hits": [
+      {
+        "f": "src/core/rock-island-c08.js",
+        "newerH": 70.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 70.4,
+    "recentScore": 70.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1459169210752507904",
+    "ev": "artifacts/coverage/1459169210752507904-review-r385.md",
+    "where": "src/core/grid.js#patchLatticeBlocks+#stitchPatchSeams · grid-graph.html?mode=patch",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 7.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 7.5,
+    "recentScore": 7.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1447496205282549761",
+    "ev": "artifacts/coverage/1447496205282549761-review-r345.md",
+    "where": "src/core/grid.js#buildMixedGrid · src/terrain/generate.js#generateTerrain · grids.html?kind=tri · terrain-r55.html?grid=tri",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 28.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/generate.js",
+        "newerH": 28.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 28.8,
+    "recentScore": 28.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1447494168448753667",
+    "ev": "artifacts/coverage/1447494168448753667-review-r358.md",
+    "where": "src/core/grid.js#buildTriangularSubgrid · src/core/wfc.js#jointSubtileCatalog/#layeredJointCatalog · joint3d.html",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 21.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 21.5,
+    "recentScore": 21.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1447483550257799171",
+    "ev": "artifacts/coverage/1447483550257799171-review-r358.md",
+    "where": "island-build-c09.html?mode=reel · src/world/build-reel-c09.js(REEL_PRESETS.reel) · src/terrain/terrain-strokes-c09.js(surfaceSegments) · src/core/stroke-reveal-c09.js(createStrokeReveal3D)",
+    "hits": [
+      {
+        "f": "src/terrain/terrain-strokes-c09.js",
+        "newerH": 21.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/render-mode.js",
+        "newerH": 6,
+        "ageH": 16.6,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 21.5,
+    "recentScore": 21.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1430227487376781317",
+    "ev": "artifacts/coverage/1430227487376781317-review-r107.md",
+    "where": "src/core/town-skin.js · src/world/town-skin-layer.js · src/world/view-c07.js（townskin）· index.html?c07=townskin",
+    "hits": [
+      {
+        "f": "src/world/view-c07.js",
+        "newerH": 200.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/build/garden-plots-c07.js",
+        "newerH": 200.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/life/splash-c07.js",
+        "newerH": 200.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 200.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1430224300003545091",
+    "ev": "artifacts/coverage/1430224300003545091-review-r293.md",
+    "where": "src/tools/objexport.js（geometryData/bakeInstances/sceneToOBJ/sceneParts/downloadSceneOBJ）· index.html#exportscene · src/world/app.js",
+    "hits": [
+      {
+        "f": "src/world/app.js",
+        "newerH": 63.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 15.8,
+    "recentScore": 15.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1427721874490933250",
+    "ev": "artifacts/coverage/1427721874490933250-review-r107.md",
+    "where": "src/core/decal-accum.js（DecalAtlas/stamp/fillPadding/seamBleed）· src/world/view-c07.js（DecalBoil）· index.html?c07=decalboil",
+    "hits": [
+      {
+        "f": "src/world/view-c07.js",
+        "newerH": 200.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/build/garden-plots-c07.js",
+        "newerH": 200.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/life/splash-c07.js",
+        "newerH": 200.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 200.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1401145625572425728",
+    "ev": "artifacts/coverage/1401145625572425728-review-r148.md",
+    "where": "src/tools/merge-bench-c06.js · src/tools/mesh-wire-overlay.js · src/world/worldmesh.js · save-mesh.html",
+    "hits": [
+      {
+        "f": "src/world/worldmesh.js",
+        "newerH": 251.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 251.9,
+    "recentScore": 251.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1384958097542819845",
+    "ev": "artifacts/coverage/1384958097542819845-review-r367.md",
+    "where": "src/core/grid.js#traceStraightReport · src/ui/game-ui-c06.js#straightLineThrough/stepCursor/paintLine · index.html?gameui=1&topoline=1 · grids.html?t=lines",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/game-ui-c06.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 16.6,
+    "recentScore": 16.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1371460793032716290",
+    "ev": "artifacts/coverage/1371460793032716290-review-r227.md",
+    "where": "src/core/palette-image.js · src/world/palette-png.js · src/world/app.js:607(?palettePng/?paletteRow) · wall-palette.html · src/core/palette-store.js",
+    "hits": [
+      {
+        "f": "src/world/app.js",
+        "newerH": 139.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 34.9,
+    "recentScore": 34.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1338829205157646336",
+    "ev": "artifacts/coverage/1338829205157646336-review-r118.md",
+    "where": "src/sphere/stereo-insert-c06.js · src/sphere/planet-town.js · sphere-insert.html · planet.html?stage=tri",
+    "hits": [
+      {
+        "f": "src/sphere/stereo-insert-c06.js",
+        "newerH": 175.9,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 175.9,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1338825080844021760",
+    "ev": "artifacts/coverage/1338825080844021760-review-r118.md",
+    "where": "src/sphere/planet.js · src/sphere/sphere-stages.js · planet.html?stages=1",
+    "hits": [
+      {
+        "f": "src/sphere/planet.js",
+        "newerH": 227.3,
+        "ageH": 93.9,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 227.3,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1332410042784641026",
+    "ev": "artifacts/coverage/1332410042784641026-review.md",
+    "where": "src/core/infinite.js · grids.html（无限网格页：高亮 1 块 / 顶点圆点）",
+    "hits": [
+      {
+        "f": "src/core/infinite.js",
+        "newerH": 373,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 373,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1331905048801144836",
+    "ev": "artifacts/coverage/1331905048801144836-review-r374.md",
+    "where": "src/build/lighthouse.js（lantern / roof / deck / railpost / finial）· index.html 灯塔开关",
+    "hits": [
+      {
+        "f": "src/build/lighthouse.js",
+        "newerH": 14.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 14.1,
+    "recentScore": 14.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1313841094069817344",
+    "ev": "artifacts/coverage/1313841094069817344-review-r372.md",
+    "where": "src/core/render-mode.js · src/life/birds.js · src/life/decor.js · src/life/boats.js · src/build/lighthouse.js · index.html?scene=town&grid=quad",
+    "hits": [
+      {
+        "f": "src/life/birds.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/decor.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/boats.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/build/lighthouse.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/grid.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      },
+      {
+        "f": "src/world/townDemo.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 15.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 15.3,
+    "recentScore": 15.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1313840428685447170",
+    "ev": "artifacts/coverage/penumbra-review.md",
+    "where": "src/core/penumbra.js · src/light/penumbra.js · src/world/penumbra-layer.js · src/world/view.js#setSunPosition · penumbra.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1313837640366596096",
+    "ev": "artifacts/coverage/1313837640366596096-review-r127.md",
+    "where": "src/world/flying-town-c06.js（hullSkin/legBraces/propSlots + attachFlyingTown）· src/core/loop-lift.js · index.html?flying=1",
+    "hits": [
+      {
+        "f": "src/world/flying-town-c06.js",
+        "newerH": 155.6,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 155.6,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1305948413872267265",
+    "ev": "artifacts/coverage/1305948413872267265-review-r390.md",
+    "where": "src/light/shadow-soften.js · src/world/view.js#setupLights/setSoftShadow · index.html 环境面板「投影减淡」滑杆（?soften=）",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 4,
+    "recentScore": 4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1302686201401442309",
+    "ev": "artifacts/coverage/1302686201401442309-review-r358.md",
+    "where": "src/core/infinite.js(relaxGroup/createInfiniteStream/verify) · src/core/grid.js(relaxPolygons areaPull) · grids.html?t=infinite",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 21.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 21.5,
+    "recentScore": 21.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1301816247479345152",
+    "ev": "artifacts/coverage/1301816247479345152-review-r143.md",
+    "where": "src/core/radial-patch.js#insertTemplatePatch（环带厚度均分 + ringSpacing/minRingRadius/holeRingRadius 读数） · gridpatch.html（原片口径深链 r2.6/hole.6/rings5 + 外环带/过渡带分开报）",
+    "hits": [
+      {
+        "f": "src/core/radial-patch.js",
+        "newerH": 119.4,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 119.4,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1298689301488775169",
+    "ev": "artifacts/coverage/1298689301488775169-review-r376.md",
+    "where": "src/world/ao-mesh-debug.js + src/world/view.js setDebug('aomesh') · environment-panel 能力面板",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/environment-panel.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      }
+    ],
+    "score": 12.7,
+    "recentScore": 12.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1290997501332525056",
+    "ev": "artifacts/coverage/1290997501332525056-review-r129.md",
+    "where": "src/build/garden-plots-c07.js · src/build/buildings.js:171,435 · src/world/view-c07.js(?c07=gardenplots) · garden.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 295,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/build/garden-plots-c07.js",
+        "newerH": 150.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view-c07.js",
+        "newerH": 150.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/splash-c07.js",
+        "newerH": 150.7,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 295,
+    "recentScore": 295,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1275089608758484992",
+    "ev": "artifacts/coverage/1275089608758484992-review-r117.md",
+    "where": "src/build/church-niche-r56.js · src/build/buildings.js(wallStrip/churchNiches) · openings-r56.html?flags=churchDoors&focus=church · src/core/ladder-profile.js",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 322.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/build/church-niche-r56.js",
+        "newerH": 178.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 322.5,
+    "recentScore": 322.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1273520600221433857",
+    "ev": "artifacts/coverage/1273520600221433857-review-r376.md",
+    "where": "src/life/decor.js（bugs: ph/rad/换点/世界空间噪声/扇翅）· src/world/view.js · environment-panel「蝴蝶群」",
+    "hits": [
+      {
+        "f": "src/life/decor.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/environment-panel.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      }
+    ],
+    "score": 12.7,
+    "recentScore": 12.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1270725616430530566",
+    "ev": "artifacts/coverage/1270725616430530566-review-r382.md",
+    "where": "src/life/decor.js · src/world/view.js · butterfly-orbit-browser",
+    "hits": [
+      {
+        "f": "src/life/decor.js",
+        "newerH": 8.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 8.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 8.9,
+    "recentScore": 8.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1260586697538113537",
+    "ev": "artifacts/coverage/1260586697538113537-review-r388.md",
+    "where": "src/core/edit-fx-schedule.js · src/life/effects.js:crown · src/world/view.js:1524/1566 · index.html（主场景）",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 5.1,
+    "recentScore": 5.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1259838941299183619",
+    "ev": "artifacts/coverage/1259838941299183619-review-r377.md",
+    "where": "src/core/wire-route.js · src/life/decor.js（电线去重按无序楼对）",
+    "hits": [
+      {
+        "f": "src/life/decor.js",
+        "newerH": 12.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 12.5,
+    "recentScore": 12.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1258421104756097029",
+    "ev": "artifacts/coverage/1258421104756097029-review-r165.md",
+    "where": "src/life/splash-c07.js · src/life/effects.js · index.html（默认档，?splash=plain 对照）",
+    "hits": [
+      {
+        "f": "src/life/splash-c07.js",
+        "newerH": 72.8,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/effects.js",
+        "newerH": 72.8,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 72.8,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1257213678056857600",
+    "ev": "artifacts/coverage/1257213678056857600-review-r367.md",
+    "where": "src/build/steel-r56.js · build-r56.html?scene=steel&flags=steelFrame",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 1.7,
+    "recentScore": 1.7,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1246074663546916873",
+    "ev": "artifacts/coverage/1246074663546916873-review-r349.md",
+    "where": "src/core/prop-anim.js · src/world/prop-anim-layer.js · index.html?scene=town&yardanim=1",
+    "hits": [
+      {
+        "f": "src/world/townDemo.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 26.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 10.5,
+    "recentScore": 10.5,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1244892370392489989",
+    "ev": "artifacts/coverage/1244892370392489989-review-r374.md",
+    "where": "src/life/birds.js（sittingGeometry / flyGeometry / outlineMaterial / mirror）· index.html 海鸥开关",
+    "hits": [
+      {
+        "f": "src/life/birds.js",
+        "newerH": 14.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 14.1,
+    "recentScore": 14.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1243228419162341379",
+    "ev": "artifacts/coverage/1243228419162341379-review-r382.md",
+    "where": "src/light/cloud-shadow.js · src/world/cloud-deck-layer.js · src/world/view.js(#setupWater/reflectMaterial) · src/water/reflection.js · src/life/vegetation.js(swayMaterial) · clouds.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 9,
+    "recentScore": 9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1242824460325052417",
+    "ev": "artifacts/coverage/1242824460325052417-review-r199.md",
+    "where": "src/ui/game-ui-c06.js · src/core/playful-layout.js · index.html?gameui=1",
+    "hits": [
+      {
+        "f": "src/ui/game-ui-c06.js",
+        "newerH": 158.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 158.7,
+    "recentScore": 158.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1241046107125399552",
+    "ev": "artifacts/coverage/1241046107125399552-review-r386.md",
+    "where": "src/core/leaf-atlas.js · src/core/town-skin.js · src/life/leaf-surface.js · src/life/vegetation.js · leaf-surface.html · tests/leaf-surface-browser.cjs",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 6.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 6.4,
+    "recentScore": 6.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1237305125070426112",
+    "ev": "artifacts/coverage/1237305125070426112-review.md",
+    "where": "src/light/bake.js（occ/cr/cg/cb 模糊 + bounce 0.42）· src/world/worldmesh.js 分块烘焙",
+    "hits": [
+      {
+        "f": "src/world/worldmesh.js",
+        "newerH": 520.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/light/bake.js",
+        "newerH": 398.3,
+        "ageH": 123.2,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/light/surface-bounce.js",
+        "newerH": 376.5,
+        "ageH": 145,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 520.4,
+    "recentScore": 520.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1237293295887319040",
+    "ev": "artifacts/coverage/1237293295887319040-review-r352.md",
+    "where": "src/core/palette.js · src/world/app.js（buildPalette / #palettestyle）· learn/panel",
+    "hits": [
+      {
+        "f": "src/core/palette.js",
+        "newerH": 24.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 24.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 24.9,
+    "recentScore": 24.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1215644531221311488",
+    "ev": "artifacts/coverage/1215644531221311488-review-r182.md",
+    "where": "src/water/planar-reflection.js · src/water/shore.js#buildShore · src/world/view.js#setSkirtWidth · reflection.html",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1215642481162887168",
+    "ev": "artifacts/coverage/1215642481162887168-review-r392.md",
+    "where": "src/world/town-growth.js · src/world/townDemo.js#generateTown(record) · src/world/app.js(?grow) · src/world/view.js(?refl) · index.html?scene=town&grow=1",
+    "hits": [
+      {
+        "f": "src/world/townDemo.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 2.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 2.8,
+    "recentScore": 2.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1212732478458343424",
+    "ev": "artifacts/coverage/banner-bunting-review.md",
+    "where": "src/life/decor.js（refresh 电线档 / #wire）· src/core/wire-route.js · wire-route.html",
+    "hits": [
+      {
+        "f": "src/life/decor.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/grid-wireframe.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1205422438437273601",
+    "ev": "artifacts/coverage/1205422438437273601-review-r132.md",
+    "where": "src/render/opening-punch-layer.js · src/world/app.js · opening-punch.html · tests/opening-punch-main-browser.cjs",
+    "hits": [
+      {
+        "f": "src/world/app.js",
+        "newerH": 288.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 72.1,
+    "recentScore": 72.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1205420678859632640",
+    "ev": "artifacts/coverage/1205420678859632640-review-r384.md",
+    "where": "src/life/leaf-surface.js#leafPattern/leafCoverage · src/life/vegetation.js:242-258 · src/life/leaf-depth.js · src/life/leaf-impostor.js · leaf-surface.html",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/life/leaf-impostor.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 7.7,
+    "recentScore": 7.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1205416648397721601",
+    "ev": "artifacts/coverage/1205416648397721601-review-r129.md",
+    "where": "src/core/opening-footprint.js#placeProps · src/build/buildings.js(yardProps + 门窗 tryPlace) · src/build/yard-prop-art-r56.js · openings-r56.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 295,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 295,
+    "recentScore": 295,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1201179450668441600",
+    "ev": "artifacts/coverage/1201179450668441600-review-r133.md",
+    "where": "src/ui/game-ui-c06.js + src/ui/icon-toolbar.js + src/ui/icon-ink.js · index.html?gameui=1（主场景）",
+    "hits": [
+      {
+        "f": "src/ui/game-ui-c06.js",
+        "newerH": 286.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 286.1,
+    "recentScore": 286.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1200520827898343425",
+    "ev": "artifacts/coverage/1200520827898343425-review-r352.md",
+    "where": "src/core/palette.js · src/core/palette-store.js · src/core/palette-image.js · wall-palette.html",
+    "hits": [
+      {
+        "f": "src/core/palette.js",
+        "newerH": 24.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 24.9,
+    "recentScore": 24.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1198957499027795969",
+    "ev": "artifacts/coverage/1198957499027795969-review-r289.md",
+    "where": "src/ui/game-ui-c06.js#.gsave/layoutSave · src/world/save.js · index.html?gameui=1",
+    "hits": [
+      {
+        "f": "src/ui/game-ui-c06.js",
+        "newerH": 65.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 65.4,
+    "recentScore": 65.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1197909675443916803",
+    "ev": "artifacts/coverage/1197909675443916803-review-r352.md",
+    "where": "src/core/palette.js · src/build/courtyard-grass.js · src/light/bake.js · wall-palette.html · garden.html",
+    "hits": [
+      {
+        "f": "src/core/palette.js",
+        "newerH": 24.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 24.9,
+    "recentScore": 24.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1191990107785572352",
+    "ev": "artifacts/coverage/1191990107785572352-review-r389.md",
+    "where": "src/core/anchored-billboard.js · src/life/vegetation.js · billboard-anchor.html · tests/anchored-billboard-browser.cjs",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 4.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 4.9,
+    "recentScore": 4.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1190191289922465793",
+    "ev": "artifacts/coverage/1190191289922465793-review-r376.md",
+    "where": "src/world/view.js（computeVoxelShadows / aVox）· index.html 光照面板「体素阴影」",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 12.7,
+    "recentScore": 12.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1189908238566903808",
+    "ev": "artifacts/coverage/1189908238566903808-review-r366.md",
+    "where": "src/build/buildings.js#underside · src/core/arch-profile.js · arches.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 17.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 17.5,
+    "recentScore": 17.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1189109278361165825",
+    "ev": "artifacts/coverage/1189109278361165825-review-r366.md",
+    "where": "src/build/buildings.js（moduleSig/sigColor）",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 17.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 17.5,
+    "recentScore": 17.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1181464374839521280",
+    "ev": "artifacts/coverage/1181464374839521280-review-r113.md",
+    "where": "src/build/buildings.js · src/core/building-components.js · building-components.html · building-kit-r55.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 331.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 331.9,
+    "recentScore": 331.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1178731576982724611",
+    "ev": "artifacts/coverage/1178731576982724611-review-r347.md",
+    "where": "src/build/garden-plots-c07.js#planGardenC07/growBigField · src/build/buildings.js · src/world/view-c07.js ?bigplot=0 · index.html?scene=town&c07=gardenplots,quayyards",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/townDemo.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 27.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 27.6,
+    "recentScore": 27.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1176516621223043073",
+    "ev": "artifacts/coverage/1176516621223043073-review-r366.md",
+    "where": "src/build/buildings.js（opening/tryPlace 窗候选 440-447 · 横档 229）· building-components.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 17.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 17.5,
+    "recentScore": 17.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1168571866405097472",
+    "ev": "artifacts/coverage/ao-stages-review.md",
+    "where": "src/world/worldmesh.js · src/light/bake.js · src/light/field-cache.js · src/world/view-shading.js · tests/ao-field-cache.mjs · ao-stages.html",
+    "hits": [
+      {
+        "f": "src/world/worldmesh.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1168168400155267072",
+    "ev": "artifacts/coverage/1168168400155267072-review.md",
+    "where": "src/light/bake.js · ao-stages.html",
+    "hits": [
+      {
+        "f": "src/light/bake.js",
+        "newerH": 399.7,
+        "ageH": 123.2,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 399.7,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1164926304640229376",
+    "ev": "artifacts/coverage/1164926304640229376-wfc-review.md",
+    "where": "src/core/wfc.js · wfc.html",
+    "hits": [
+      {
+        "f": "src/core/wfc.js",
+        "newerH": 356.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 356.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1151137783785771008",
+    "ev": "artifacts/coverage/1151137783785771008-review-r135.md",
+    "where": "src/core/infinite.js#createInfiniteStream + src/core/infinite-c06.js#streamWindow/densityStats · infinite-stream.html（流式窗口）",
+    "hits": [
+      {
+        "f": "src/core/infinite.js",
+        "newerH": 137.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/infinite-c06.js",
+        "newerH": 137.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 137.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1147881669350891521",
+    "ev": "artifacts/coverage/1147881669350891521-review-r358.md",
+    "where": "src/core/grid.js（buildQuadGrid/relaxPolygons）· grids.html?t=kinds",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 21.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 21.5,
+    "recentScore": 21.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1120036868966502401",
+    "ev": "artifacts/coverage/1120036868966502401-review-r384.md",
+    "where": "src/core/grid.js#buildMixedGrid/stitchPatchSeams · src/core/cell-selection.js CellSelection · src/world/app.js applySelectionWindow/pruneSelection/undoSel/redoSel · src/world/view.js setGridWindowForSelection · index.html 选择工具格",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 7.7,
+    "recentScore": 7.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1105131621391495176",
+    "ev": "artifacts/coverage/ornament-flags-review.md",
+    "where": "src/core/ornament-field.js · src/ui/ornament.js · ornament.html",
+    "hits": [
+      {
+        "f": "src/ui/ornament.js",
+        "newerH": 154.9,
+        "ageH": 485.2,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/ornament-field.js",
+        "newerH": 154.8,
+        "ageH": 485.2,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 154.9,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1104771432440049664",
+    "ev": "artifacts/coverage/ornament-flags-review.md",
+    "where": "src/core/ornament-field.js · src/ui/ornament.js · ornament.html",
+    "hits": [
+      {
+        "f": "src/ui/ornament.js",
+        "newerH": 154.9,
+        "ageH": 485.2,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/ornament-field.js",
+        "newerH": 154.8,
+        "ageH": 485.2,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 154.9,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1097458505315946496",
+    "ev": "artifacts/coverage/1097458505315946496-review-r149.md",
+    "where": "src/core/frontier.js · src/campaign/frontier-overlay.js · src/campaign/map-ink.js · campaign.html",
+    "hits": [
+      {
+        "f": "src/campaign/frontier-overlay.js",
+        "newerH": 105.4,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 105.4,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1092709665199345664",
+    "ev": "artifacts/coverage/1092709665199345664-review-r367.md",
+    "where": "src/badnorth/battle-c03.js#explodeAt/#scorch/#ensureBanner · index.html?scene=badnorth&kpow=1",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 16.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 1.7,
+    "recentScore": 1.7,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1078792665980915714",
+    "ev": "artifacts/coverage/campaign-graph-review.md",
+    "where": "src/core/campaign-graph.js · src/campaign/campaign.js · campaign.html",
+    "hits": [
+      {
+        "f": "src/campaign/campaign.js",
+        "newerH": 0.5,
+        "ageH": 641.7,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1063115611289645057",
+    "ev": "artifacts/coverage/1063115611289645057-review-r388.md",
+    "where": "src/life/vegetation.js#refresh/capKind · index.html?scene=badnorth&grid=quad",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/grid.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 5.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 5.1,
+    "recentScore": 5.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1062374549407350790",
+    "ev": "artifacts/coverage/1062374549407350790-review-r355.md",
+    "where": "src/core/meshwriter.js · src/terrain/terrainmesh.js",
+    "hits": [
+      {
+        "f": "src/core/meshwriter.js",
+        "newerH": 22.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/terrain/terrainmesh.js",
+        "newerH": 22.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 22.7,
+    "recentScore": 22.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1056999668486471682",
+    "ev": "artifacts/coverage/1056999668486471682-review-r341.md",
+    "where": "src/life/effects.js（fire / MaxEquation / setFireAppearance） · fire.html、index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 31.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 31.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 31.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 3.1,
+    "recentScore": 3.1,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1056992291108413446",
+    "ev": "artifacts/coverage/fire-review.md",
+    "where": "src/life/effects.js · fire.html",
+    "hits": [
+      {
+        "f": "src/life/effects.js",
+        "newerH": 357.3,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 357.3,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1056990611738451968",
+    "ev": "artifacts/coverage/1056990611738451968-maxblend-review.md",
+    "where": "src/life/effects.js · fire.html",
+    "hits": [
+      {
+        "f": "src/life/effects.js",
+        "newerH": 356.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 356.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1042732450730913793",
+    "ev": "artifacts/coverage/campaign-graph-review.md",
+    "where": "src/core/campaign-graph.js · src/campaign/campaign.js · campaign.html",
+    "hits": [
+      {
+        "f": "src/campaign/campaign.js",
+        "newerH": 0.5,
+        "ageH": 641.7,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1022573208590057472",
+    "ev": "artifacts/coverage/1022573208590057472-review-r362.md",
+    "where": "src/badnorth/battle.js（#hit / dropPoints / blood） · index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 19.1,
+    "recentScore": 19.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1017355723171344385",
+    "ev": "artifacts/coverage/1017355723171344385-review-r365.md",
+    "where": "src/world/outline.js（OutlineLayers.update） · index.html?scene=fusion",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 1.8,
+    "recentScore": 1.8,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "1016680972610359298",
+    "ev": "artifacts/coverage/ui-interaction-review.md",
+    "where": "src/badnorth/battle-c03.js（confirm：横排弹窗/目标格白环标记/confirmAction 重放/swap · cancelPopup Esc）· src/badnorth/battle.js#onPointer（真下令路径）· tests/c03-battle.mjs · tests/confirm-popup-browser.cjs · ui.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 476.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle-c03.js",
+        "newerH": 373.3,
+        "ageH": 104.6,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 476.8,
+    "recentScore": 476.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1015151731804721152",
+    "ev": "artifacts/coverage/1015151731804721152-mip-review.md",
+    "where": "src/life/smoke.js · smoke.html",
+    "hits": [
+      {
+        "f": "src/life/smoke.js",
+        "newerH": 356.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 356.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1015149712469524480",
+    "ev": "artifacts/coverage/1015149712469524480-uvscroll-review.md",
+    "where": "src/life/smoke.js · smoke.html",
+    "hits": [
+      {
+        "f": "src/life/smoke.js",
+        "newerH": 356.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 356.1,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1015140880666300416",
+    "ev": "artifacts/coverage/1015140880666300416-review.md",
+    "where": "src/life/smoke.js · src/core/smoke-order.js · smoke.html",
+    "hits": [
+      {
+        "f": "src/life/smoke.js",
+        "newerH": 353.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/smoke-order.js",
+        "newerH": 11.5,
+        "ageH": 487.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 353.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "1010979395719319552",
+    "ev": "artifacts/coverage/1010979395719319552-review-r280.md",
+    "where": "src/core/part-random.js · src/ui/game-portrait-c01.js#GAME_SLOTS · src/ui/slot-portrait.js · ui.html",
+    "hits": [
+      {
+        "f": "src/ui/game-portrait-c01.js",
+        "newerH": 70.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 70.6,
+    "recentScore": 70.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1007587828992266240",
+    "ev": "artifacts/coverage/1007587828992266240-review-r362.md",
+    "where": "src/badnorth/battle.js · src/badnorth/battle-c02.js · src/badnorth/battle-c01.js · src/life/banner.js · index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 19.1,
+    "recentScore": 19.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "1007587812462530561",
+    "ev": "artifacts/coverage/1007587812462530561-review-r368.md",
+    "where": "src/water/waterfall.js · tests/waterfall-curtain-browser.cjs · tests/waterfall-curtain.mjs · tests/waterfall-notch-browser.cjs · index.html?scene=badnorth&waterfall=2",
+    "hits": [
+      {
+        "f": "src/water/waterfall.js",
+        "newerH": 16.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 16.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 16.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 16.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 16.3,
+    "recentScore": 16.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "999191760944418817",
+    "ev": "artifacts/coverage/999191760944418817-review.md",
+    "where": "src/badnorth/battle.js（gore · #draw 尸体跳过 · blood.visible）· setDebug('gore')",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 511.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 511.3,
+    "recentScore": 511.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "999185422403055616",
+    "ev": "artifacts/coverage/999185422403055616-review.md",
+    "where": "src/badnorth/battle.js（aSoak · installSoak 双空间 uSoakSpace/uSoakPivot · uSoakDebug 棋盘格 · u.headYaw/headRoll/headLag 头局部姿态 · gore→aSoak/发红归零）· tests/blood-spaces-gore.mjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 512.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 512.7,
+    "recentScore": 512.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "995043346778415104",
+    "ev": "artifacts/coverage/995043346778415104-review-r175.md",
+    "where": "src/core/route-preview.js · src/badnorth/battle-c01.js#route/#routeStep · index.html?c01=routePreview",
+    "hits": [
+      {
+        "f": "src/badnorth/battle-c01.js",
+        "newerH": 84.7,
+        "ageH": 111.9,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/game-portrait-c01.js",
+        "newerH": 195.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/core/route-preview.js",
+        "newerH": 51.1,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 84.7,
+    "recentScore": 78.2,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "995034777756536833",
+    "ev": "artifacts/coverage/995034777756536833-review-r373.md",
+    "where": "src/badnorth/battle-c03.js#ensureHud/arm/castPlunge/plungeProbe · src/ui/scene-capability-panel.js · index.html?scene=badnorth&plunge=1",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 3.8,
+    "recentScore": 3.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "987267068495003648",
+    "ev": "artifacts/coverage/ballistic-table-review.md",
+    "where": "src/core/ballistic-table.js · src/badnorth/battle.js · ballistics.html",
+    "hits": [
+      {
+        "f": "src/core/ballistic-table.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "984813819280191488",
+    "ev": "artifacts/coverage/984813819280191488-review.md",
+    "where": "src/badnorth/battle.js（installSoak/aSoak/#bleed/poolGrow/mStun · gore→aSoak 归零）· src/core/combat-profile.js（damageCombatUnit soak=1−hp/max）· src/core/combat-state.js · battle-c01 bloodStack/bloodAge · tests/blood-spaces-gore.mjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 447,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle-c01.js",
+        "newerH": 336.2,
+        "ageH": 111.9,
+        "recent": false,
+        "conf": "stem",
+        "weight": 1
+      }
+    ],
+    "score": 447,
+    "recentScore": 447,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "974579499802202113",
+    "ev": "artifacts/coverage/974579499802202113-review-r128.md",
+    "where": "src/core/spatial.js#baryPrep3 · src/world/bary-gizmo.js · bary-gizmo.html · tests/bary-gizmo-3d-browser.cjs",
+    "hits": [
+      {
+        "f": "src/world/bary-gizmo.js",
+        "newerH": 153.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 153.2,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "974564862729838592",
+    "ev": "artifacts/coverage/974564862729838592-review-r128.md",
+    "where": "src/core/spatial.js#baryPrep3 · src/world/bary-gizmo.js · bary-gizmo.html · tests/bary-gizmo-3d-browser.cjs",
+    "hits": [
+      {
+        "f": "src/world/bary-gizmo.js",
+        "newerH": 153.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 153.2,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "974325184525201409",
+    "ev": "artifacts/coverage/974325184525201409-review-r373.md",
+    "where": "src/core/obb.js · src/badnorth/landing-plan.js · src/badnorth/battle-c01.js#raidBoxes · index.html?scene=badnorth&c01=raidBoxes · tests/raid-boxes-c01-browser.cjs",
+    "hits": [
+      {
+        "f": "src/ui/game-portrait-c01.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 15.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 6.1,
+    "recentScore": 6.1,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "972829402873716737",
+    "ev": "artifacts/coverage/972829402873716737-review-r297.md",
+    "where": "src/badnorth/battle.js#drawFlow · index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 60,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 60,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 60,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 60,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 60,
+    "recentScore": 60,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "969860566322958336",
+    "ev": "artifacts/coverage/969860566322958336-review.md",
+    "where": "src/core/sprite-ambiguity.js · src/life/unit-sprites.js · src/badnorth/battle.js · sprites.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 499.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 499.1,
+    "recentScore": 499.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "959752525867036672",
+    "ev": "artifacts/coverage/959752525867036672-review-r360.md",
+    "where": "src/core/vertex-dual.js → src/world/vertex-dual-overlay.js · gridpatch.html?grid=quad",
+    "hits": [
+      {
+        "f": "src/core/grid.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "stem",
+        "weight": 1
+      }
+    ],
+    "score": 20.3,
+    "recentScore": 20.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "959530111187013632",
+    "ev": "artifacts/coverage/959530111187013632-review-r387.md",
+    "where": "src/life/vegetation.js#refresh/addClump（max.tufts 9200 + 计划表抽稀）· src/world/view.js（?tuftMax=）· level-flora.html · tests/level-flora-browser.cjs / tuft-cap-uniformity-r387-browser.cjs",
+    "hits": [
+      {
+        "f": "src/life/vegetation.js",
+        "newerH": 6.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 6.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 6.1,
+    "recentScore": 6.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "958410200146497537",
+    "ev": "artifacts/coverage/banner-bunting-review.md",
+    "where": "src/core/banner.js → src/life/banner.js → src/badnorth/battle.js；banners.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "958371606350454784",
+    "ev": "artifacts/coverage/958371606350454784-review-r177.md",
+    "where": "src/core/part-random.js · src/ui/slot-portrait.js · ui.html?t=face&portrait=slots",
+    "hits": [
+      {
+        "f": "src/ui/game-portrait-c01.js",
+        "newerH": 191.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/core/part-random.js",
+        "newerH": 47.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/light/surface-bounce.js",
+        "newerH": 47.5,
+        "ageH": 145,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/core/field-surface-c04.js",
+        "newerH": 47.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/life/leaf-surface.js",
+        "newerH": 47.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 76.6,
+    "recentScore": 76.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "946660607008403456",
+    "ev": "artifacts/coverage/946660607008403456-review-r362.md",
+    "where": "src/badnorth/battle-c01.js#buildFlowers/flowerProbe · src/badnorth/battle.js#bleed(deckPool/corpseAnchor/箭attach) · index.html?scene=badnorth（?c01=-shoreFlowers 关档）",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/game-portrait-c01.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 19.1,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 19.1,
+    "recentScore": 19.1,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "943230624369868800",
+    "ev": "artifacts/coverage/943230624369868800-review-r396.md",
+    "where": "src/life/atmosphere.js · src/core/wind-flow.js#particleContactAlpha · src/world/view.js#uSnow",
+    "hits": [
+      {
+        "f": "src/life/atmosphere.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0.3,
+    "recentScore": 0.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "943230620242796544",
+    "ev": "artifacts/coverage/943230620242796544-review-r363.md",
+    "where": "src/badnorth/theme.js#winter/frostVegetation · src/life/atmosphere.js（雪+uSnow）· src/badnorth/battle.js（长船/近战/血/烧屋）· src/life/smoke.js · index.html?scene=badnorth · tests/winter-battle-combo-browser.cjs",
+    "hits": [
+      {
+        "f": "src/life/atmosphere.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 18.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 18.7,
+    "recentScore": 18.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "931196707236392960",
+    "ev": "artifacts/coverage/world-probes-review.md",
+    "where": "src/core/world.js · src/core/world-probes.js · src/life/atmosphere.js · flow.html",
+    "hits": [
+      {
+        "f": "src/life/atmosphere.js",
+        "newerH": 501.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/world.js",
+        "newerH": 357.3,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 501.6,
+    "recentScore": 501.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "929417420921556993",
+    "ev": "artifacts/coverage/929417420921556993-review-r375.md",
+    "where": "src/world/view.js（uNormMix 0.8 + normal_fragment_begin 后 mix 硬法线）· normals-blend 三档离屏对比",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 14,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 14,
+    "recentScore": 14,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "926903893866541057",
+    "ev": "artifacts/coverage/926903893866541057-review-r389.md",
+    "where": "src/life/atmosphere.js#uniformWind/windStats · src/world/view.js setDebug('winduniform') · src/world/app.js ?snow/?winduniform · tests/wind-uniform-snow-browser.cjs",
+    "hits": [
+      {
+        "f": "src/life/atmosphere.js",
+        "newerH": 4.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 4.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 4.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 4.9,
+    "recentScore": 4.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "926890207298899969",
+    "ev": "artifacts/coverage/ornament-flags-review.md",
+    "where": "src/badnorth/battle.js（#flag / #updateFlag）",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 639,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 639,
+    "recentScore": 639,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "926834721392340992",
+    "ev": "artifacts/coverage/ornament-flags-review.md",
+    "where": "src/badnorth/battle.js（真实dt/Bezier军旗）",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 639,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 639,
+    "recentScore": 639,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "906425294533394432",
+    "ev": "artifacts/coverage/906425294533394432-review-r365.md",
+    "where": "src/world/door-occupancy.js · src/world/battle-navigation.js#mouth · src/badnorth/battle.js 走路分支 · index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 17.8,
+    "recentScore": 17.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "906416813810049025",
+    "ev": "artifacts/coverage/906416813810049025-review-r365.md",
+    "where": "src/light/cave-light.js · src/world/worldmesh.js · index.html?scene=badnorth&bncaves=3&cavelight=1",
+    "hits": [
+      {
+        "f": "src/world/worldmesh.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 17.8,
+    "recentScore": 17.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "906207980802252801",
+    "ev": "artifacts/coverage/906207980802252801-review-r206.md",
+    "where": "src/life/atmosphere.js · src/core/fog-envelope.js · wake-fog.html",
+    "hits": [
+      {
+        "f": "src/life/atmosphere.js",
+        "newerH": 147.5,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/core/fog-envelope.js",
+        "newerH": 3.2,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 147.5,
+    "recentScore": 147.5,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "903647529203634176",
+    "ev": "artifacts/coverage/903647529203634176-review.md",
+    "where": "src/badnorth/battle.js · tests/melee-target-priority-browser.cjs · tests/spear-browser.cjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "902103473365417984",
+    "ev": "artifacts/coverage/902103473365417984-review-r365.md",
+    "where": "src/core/distance-isolines.js · src/badnorth/battle-c03.js#isoLinesOnMesh(distIso) · distances.html · index.html?scene=badnorth&distIso=1",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 17.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 1.8,
+    "recentScore": 1.8,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "902069261304287232",
+    "ev": "artifacts/coverage/902069261304287232-review-r360.md",
+    "where": "src/badnorth/flowfield.js(buildLayeredFlowField) · src/badnorth/battle.js(#drawFlow/#flowSummary) · src/badnorth/battle-g3.js · index.html?scene=badnorth&shade=flow,flowunit",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 20.3,
+    "recentScore": 20.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "901842167508992000",
+    "ev": "artifacts/coverage/901842167508992000-review-r396.md",
+    "where": "src/badnorth/flowfield.js#buildLayeredFlowField · src/badnorth/battle.js#drawFlow · src/world/view.js:1313 flow/1319 flowunit/1321 flowgrid · src/ui/scene-capability-panel.js",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/view.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 0.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 0.3,
+    "recentScore": 0.3,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "901469409579061248",
+    "ev": "artifacts/coverage/901469409579061248-review-r376.md",
+    "where": "src/life/boats.js（corridor 切档 + 平行带状边线 + wakeProbe）· src/core/wake-sampling.js · wake-fog.html ?wake=",
+    "hits": [
+      {
+        "f": "src/life/boats.js",
+        "newerH": 12.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 12.7,
+    "recentScore": 12.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "880853661936734211",
+    "ev": "artifacts/coverage/body-separation-review.md",
+    "where": "src/world/traffic.js · src/world/battle-navigation.js · src/badnorth/battle.js",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "797119718477991936",
+    "ev": "artifacts/coverage/797119718477991936-review-r363.md",
+    "where": "src/world/door-occupancy.js · src/world/battle-navigation.js#mouth/mouthStats · src/badnorth/battle.js#claim/stalls/doorReport · ?doors=0 · tests/door-queue-browser.cjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 18.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 18.6,
+    "recentScore": 18.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "886199305522085890",
+    "ev": "artifacts/coverage/886199305522085890-review-r164.md",
+    "where": "src/world/point-floor.js（逐点物理像素下限）· src/badnorth/battle.js#setPassageDots/passageDotPx · src/badnorth/battle-c02.js#passageScreen · src/world/passage-overlay.js · passages.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 219.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle-c02.js",
+        "newerH": 75.2,
+        "ageH": 145.3,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 219.4,
+    "recentScore": 219.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "793806535898136576",
+    "ev": "artifacts/coverage/793806535898136576-review.md",
+    "where": "src/core/wfc.js（repairWFC）· wfc.html",
+    "hits": [
+      {
+        "f": "src/core/wfc.js",
+        "newerH": 358.5,
+        "ageH": 145.4,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 358.5,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "820977247083528192",
+    "ev": "artifacts/coverage/820977247083528192-review-r114.md",
+    "where": "src/core/unit-shadow.js · src/life/unit-shadow-batch.js · src/badnorth/battle-g3.js(#sampler) · src/badnorth/battle-c02.js(swingArc) · unit-shadows.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle-c02.js",
+        "newerH": 184.8,
+        "ageH": 145.3,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle-g3.js",
+        "newerH": 2.1,
+        "ageH": 328,
+        "recent": false,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 184.8,
+    "recentScore": 0,
+    "minAgeH": null,
+    "weak": false
+  },
+  {
+    "id": "821321422140309504",
+    "ev": "artifacts/coverage/821321422140309504-review-r361.md",
+    "where": "src/core/unit-shadow.js · src/life/unit-shadow-batch.js · src/badnorth/battle.js · index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 19.8,
+    "recentScore": 19.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "821680056514781186",
+    "ev": "artifacts/coverage/821680056514781186-review-r361.md",
+    "where": "src/core/unit-shadow.js · src/life/unit-shadow-batch.js · src/badnorth/battle.js · index.html?scene=badnorth",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 19.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 19.8,
+    "recentScore": 19.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "827215002448846848",
+    "ev": "artifacts/coverage/827215002448846848-review-r280.md",
+    "where": "src/core/unit-tier.js · src/badnorth/battle.js#creditKill · src/life/banner.js · unit-tiers.html",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 70.6,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 70.6,
+    "recentScore": 70.6,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "815236105079398400",
+    "ev": "artifacts/coverage/815236105079398400-review-r275.md",
+    "where": "src/core/terrace-profile.js#wallFacingProfile · terraces.html 实际网格剖面开关",
+    "hits": [
+      {
+        "f": "src/core/terrace-profile.js",
+        "newerH": 73.8,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 73.8,
+    "recentScore": 73.8,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "828984794407170048",
+    "ev": "artifacts/coverage/828984794407170048-review-r243.md",
+    "where": "src/badnorth/battle-c03.js(#houseStep/#charHouse) · src/badnorth/battle.js(1137-1145 失守/火源) · tests/house-fire-slope-browser.cjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 0,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 0,
+    "recentScore": 0,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "890611046435627008",
+    "ev": "artifacts/coverage/890611046435627008-review-r384.md",
+    "where": "src/badnorth/battle-c03.js#torchStep · src/badnorth/battle.js 房屋燃烧 · src/badnorth/battle-c04.js 火光 · tests/torch-fire-main-browser.cjs",
+    "hits": [
+      {
+        "f": "src/badnorth/battle.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/badnorth/battle-c04.js",
+        "newerH": 7.7,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 7.7,
+    "recentScore": 7.7,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "823848950553780226",
+    "ev": "artifacts/coverage/823848950553780226-review-r265.md",
+    "where": "src/badnorth/battle-c04.js#emit/#updateDust · index.html?scene=badnorth&c04=dustao",
+    "hits": [
+      {
+        "f": "src/badnorth/battle-c04.js",
+        "newerH": 80,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 80,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 80,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 80,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 80,
+    "recentScore": 80,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "807256278154301441",
+    "ev": "artifacts/coverage/807256278154301441-review-r201.md",
+    "where": "src/build/buildings.js#flatRegionRoof · src/world/app.js ?flatroof=1 · index.html?multitile=3&mth=6",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 154.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      },
+      {
+        "f": "src/world/app.js",
+        "newerH": 154.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 0.25
+      }
+    ],
+    "score": 154.2,
+    "recentScore": 154.2,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "793557992931266561",
+    "ev": "artifacts/coverage/793557992931266561-review-r386.md",
+    "where": "src/light/bake.js FACE_TINT · ao-stages.html aoTintAxisReport · src/world/view.js setDebug('bakedonly') · tests/ao-directional-tint-browser.cjs · tests/ao-stages-five-baked-browser.cjs",
+    "hits": [
+      {
+        "f": "src/world/view.js",
+        "newerH": 6.4,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 6.4,
+    "recentScore": 6.4,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "806904557502464000",
+    "ev": "artifacts/coverage/806904557502464000-review-r123.md",
+    "where": "src/build/canal-bridge-r56.js · src/core/arch-profile.js（archVoussoirs/measureArch）· src/build/buildings.js:117 · openings-r56.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 308.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 308.9,
+    "recentScore": 308.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "802496920790777856",
+    "ev": "artifacts/coverage/802496920790777856-review-r123.md",
+    "where": "src/build/buildings.js（underside）· src/core/arch-floor-budget.js · src/core/arch-profile.js · openings-r56.html",
+    "hits": [
+      {
+        "f": "src/build/buildings.js",
+        "newerH": 308.9,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "path",
+        "weight": 1
+      }
+    ],
+    "score": 308.9,
+    "recentScore": 308.9,
+    "minAgeH": 1.1,
+    "weak": false
+  },
+  {
+    "id": "816748103193817088",
+    "ev": "artifacts/coverage/816748103193817088-review-r360.md",
+    "where": "src/world/navmesh-flow.js · src/world/battle-navigation.js · src/badnorth/battle-c02.js · navmesh-flow.html · index.html?scene=badnorth&continuousFlow=1&c02=navmesh",
+    "hits": [
+      {
+        "f": "src/ui/scene-capability-panel.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/ui/scene-enhancement.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      },
+      {
+        "f": "src/world/scenes.js",
+        "newerH": 20.3,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.1
+      }
+    ],
+    "score": 2,
+    "recentScore": 2,
+    "minAgeH": 1.1,
+    "weak": true
+  },
+  {
+    "id": "798580832906739712",
+    "ev": "artifacts/coverage/798580832906739712-review-r291.md",
+    "where": "src/core/space-visibility.js · src/core/vertex-openness.js · src/world/space-visibility.js · space-visibility.html · index.html?c04=rayvis",
+    "hits": [
+      {
+        "f": "src/badnorth/battle-c04.js",
+        "newerH": 64.2,
+        "ageH": 1.1,
+        "recent": true,
+        "conf": "loose",
+        "weight": 0.4
+      }
+    ],
+    "score": 25.7,
+    "recentScore": 25.7,
+    "minAgeH": 1.1,
+    "weak": true
+  }
+]

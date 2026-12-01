@@ -1,0 +1,58 @@
+{
+  "results": {
+    "quad": {
+      "before": {
+        "n": 32,
+        "count": 24,
+        "corpseIdx": 24
+      },
+      "after": {
+        "n": 31,
+        "count": 24,
+        "corpseIdx": -1
+      },
+      "flags": {
+        "dead": true,
+        "drownT": null,
+        "onBoat": true,
+        "hasAnchor": true,
+        "spriteBatch": false,
+        "units": 32,
+        "deadUnits": 1,
+        "sunkUnits": 0,
+        "boatState": "in",
+        "boatT": 0.0888888888888889,
+        "crew": 8,
+        "corpseAnchorEquals": true
+      },
+      "restoreCount": 24
+    },
+    "mixed": {
+      "before": {
+        "n": 32,
+        "count": 24,
+        "corpseIdx": 24
+      },
+      "after": {
+        "n": 31,
+        "count": 24,
+        "corpseIdx": -1
+      },
+      "flags": {
+        "dead": true,
+        "drownT": null,
+        "onBoat": true,
+        "hasAnchor": true,
+        "spriteBatch": false,
+        "units": 32,
+        "deadUnits": 1,
+        "sunkUnits": 0,
+        "boatState": "in",
+        "boatT": 0.0888888888888889,
+        "crew": 8,
+        "corpseAnchorEquals": true
+      },
+      "restoreCount": 24
+    }
+  }
+}

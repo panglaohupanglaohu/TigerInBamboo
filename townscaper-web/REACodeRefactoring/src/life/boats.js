@@ -15,6 +15,7 @@
 
 import * as THREE from 'three';
 import { advanceWake, makeWakeParticles, wakeFade, wakeLife } from '../core/wake-sampling.js';
+import { attachRenderMode } from '../core/render-mode.js';
 
 const TRAIL_V = 70, TRAIL_CORRIDOR = 110;
 const BEAM = 0.16, LEN = 1.1;
@@ -27,8 +28,9 @@ export class Boats {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.boats = [];
-    this.hullMat = new THREE.MeshStandardMaterial({ color: 0x6a4535, roughness: 0.9, flatShading: true });
-    this.crewMat = new THREE.MeshStandardMaterial({ color: 0x8e3b3b, roughness: 0.9, flatShading: true });
+    // r372：白模/直出两档要盖住船身与船员（片内 f0155 的白模里船也一起变白；航迹白沫本来就是白的，不动）
+    this.hullMat = attachRenderMode(new THREE.MeshStandardMaterial({ color: 0x6a4535, roughness: 0.9, flatShading: true }));
+    this.crewMat = attachRenderMode(new THREE.MeshStandardMaterial({ color: 0x8e3b3b, roughness: 0.9, flatShading: true }));
     this.wakeMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
       vertexShader: /* glsl */ `attribute float aA; varying float vA; void main() { vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,

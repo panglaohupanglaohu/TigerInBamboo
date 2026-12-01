@@ -1,0 +1,208 @@
+{
+  "total": 29,
+  "bad": 1,
+  "batchIds": [
+    "1447483550257799171",
+    "816748103193817088",
+    "1724449858369568780",
+    "1243228419162341379",
+    "1181464374839521280",
+    "820977247083528192",
+    "902069261304287232",
+    "1275089608758484992",
+    "1302686201401442309",
+    "1338829205157646336",
+    "1338825080844021760",
+    "1092709665199345664",
+    "1447494168448753667",
+    "1677242779162877952",
+    "1458921394855718917",
+    "1670790425232175108",
+    "1669315384619540487",
+    "1579478470098243584",
+    "806904557502464000",
+    "802496920790777856",
+    "1163836000688365571",
+    "1490068909042642944",
+    "1447496205282549761",
+    "1313837640366596096",
+    "974564862729838592",
+    "974579499802202113"
+  ],
+  "results": [
+    {
+      "f": "bary-gizmo-3d-browser.cjs",
+      "code": 0,
+      "ms": 5919,
+      "tail": "PASS 0 console error |  | 27/27 PASS · 像素差分 2969px（噪声 0）· 白像素 1398"
+    },
+    {
+      "f": "battle-navigation-browser.cjs",
+      "code": 0,
+      "ms": 75583,
+      "tail": "    closedTunnel: { distance: 0, height: 0.5 } |   } | ]"
+    },
+    {
+      "f": "cage-browser.cjs",
+      "code": 0,
+      "ms": 68227,
+      "tail": "    } |   } | ]"
+    },
+    {
+      "f": "cage-deform-browser.cjs",
+      "code": 0,
+      "ms": 75939,
+      "tail": "        探针 笼内=true → 推出后 inside=0 余量=0.15 接触=1 · terrain-collide: inside=false 余量=0.15 |   [reel] 阶段 wire→hold→color 单轮 13.9s · 线段 12970 · 线框累积 153 → 4755 → 11235 → 12970 |         着色 overlay true → false · 转镜 yaw 0.9148 → 1.7596 → 2.5516"
+    },
+    {
+      "f": "canal-bridge-keystone-browser.cjs",
+      "code": 0,
+      "ms": 49659,
+      "tail": "  \"nearShare\": 1 |  } | }"
+    },
+    {
+      "f": "church-niche-browser.cjs",
+      "code": 0,
+      "ms": 9269,
+      "tail": "PASS church niche {\"niches\":2,\"box\":[510,222,692,668],\"blueOn\":34499,\"blueOff\":0,\"changed\":72036,\"noise\":1985,\"sample\":{\"cell\":900,\"width\":0.279,\"bottom\":0.56,\"top\":1.42,\"depth\":0.12,\"doorTo\":0.77,\"squareY\":1.064,\"diamondY\":1.322,\"steps\":2,\"rise\":0.027}}"
+    },
+    {
+      "f": "cloud-receiver-browser.cjs",
+      "code": 1,
+      "ms": 12920,
+      "tail": "    at eval (eval at evaluate (:290:30), <anonymous>:25:46) |     at async <anonymous>:316:30 |     at /Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/tests/cloud-receiver-browser.cjs:24:30"
+    },
+    {
+      "f": "cloud-receiver-vegetation-browser.cjs",
+      "code": 0,
+      "ms": 45725,
+      "tail": "  } |  } | ]"
+    },
+    {
+      "f": "cloud-shadow-browser.cjs",
+      "code": 0,
+      "ms": 46885,
+      "tail": "    natural: { count: 31, changed: 20597, sharedAtlas: true } |   } | ]"
+    },
+    {
+      "f": "facade-arch-cutout-browser.cjs",
+      "code": 0,
+      "ms": 8637,
+      "tail": "PASS facade arch cutout {\"holes\":2,\"runs\":28,\"spans\":68,\"cellsInRuns\":50,\"worstAreaRel\":0.0000198,\"depth\":[0.07],\"changed\":33488,\"noise\":0,\"lumOn\":39,\"lumOff\":26.5,\"box\":[627,467,149,257]}"
+    },
+    {
+      "f": "flow-battle-rates-browser.cjs",
+      "code": 0,
+      "ms": 47376,
+      "tail": "PASS flow data inheritance + main-battle continuous flow (30/60/120Hz) {\"defaultFlow\":true,\"hops\":14,\"span\":4.809,\"sweep\":[{\"hz\":30,\"arrived\":8,\"maxRemain\":0.308,\"cells\":15,\"steer\":1262,\"adopted\":0.951,\"ms\":129},{\"hz\":60,\"arrived\":8,\"maxRemain\":0.312,\"cells\":15,\"steer\":2554,\"adopted\":0.954,\"ms\":210}"
+    },
+    {
+      "f": "flying-town-c06-browser.cjs",
+      "code": 0,
+      "ms": 4415,
+      "tail": "PASS flying-town-c06-browser {\"cells\":474,\"moved\":516,\"blocks\":116,\"legs\":56,\"braces\":112,\"props\":28,\"blades\":112,\"portholes\":99,\"bandTris\":268,\"minLevel\":4,\"bladeOn\":2191,\"bladeOff\":591,\"noise\":0,\"changed\":11689}"
+    },
+    {
+      "f": "graph-bands-c08-browser.cjs",
+      "code": 0,
+      "ms": 1985,
+      "tail": " } | } | PASS graph-bands-c08-browser"
+    },
+    {
+      "f": "grid-kinds-hex-island-browser.cjs",
+      "code": 0,
+      "ms": 61336,
+      "tail": "  PASS ① 页面内「纯六边形 → 纯方格」换网格后场景不丢 — url=?grid=square&scene=terrain kind=square sides={\"4\":961} |   PASS ⑥ 0 页面/控制台错误 — none | grid-kinds-hex-island ALL PASS"
+    },
+    {
+      "f": "halfedge-c08-browser.cjs",
+      "code": 0,
+      "ms": 2089,
+      "tail": " \"nextSeed\": 2 | } | PASS halfedge-c08-browser"
+    },
+    {
+      "f": "infinite-verify-browser.cjs",
+      "code": 0,
+      "ms": 1702,
+      "tail": "    shrink: 0.64 |   } | ]"
+    },
+    {
+      "f": "island-build-reel-browser.cjs",
+      "code": 0,
+      "ms": 51370,
+      "tail": "PASS island-build reel: 4 轮 4 岛 5/9/17/31，阶段 color→wire→hold，单轮 8.95s |   各轮线段数 4513/3634/3940/2850 · 线稿累积 drawn 47 → 1125 → 2665 → 3634 |   循环回卷 round 4 / seed 5 · 自动播放 5.54s → 5.74s"
+    },
+    {
+      "f": "island-quality-consistent-browser.cjs",
+      "code": 0,
+      "ms": 88239,
+      "tail": "  PASS ⑤ 阶段真的换画面（sea 只剩海面 / shore 多出轮廓线 / silhouette 纯黑覆盖材质 / full 岛体与网格全回来） — 可见对象 sea 6 / shore 7（+1=轮廓线）/ silhouette 20(override true) / full 23；网格数 sea 1 → full 5 |   PASS ⑥ 0 页面/控制台错误 — none | island-quality-consistent ALL PASS"
+    },
+    {
+      "f": "joint3d-layered-browser.cjs",
+      "code": 0,
+      "ms": 2460,
+      "tail": "PASS joint3d layered {\"on\":{\"parents\":69,\"subcells\":150,\"levels\":3,\"catalog\":152,\"conflicts\":0,\"mismatch\":0,\"towers\":5,\"ms\":35.1,\"backtracks\":0},\"off\":{\"conflicts\":0,\"mismatch\":81},\"seed9\":{\"ok\":true,\"mismatch\":0,\"towers\":6}}"
+    },
+    {
+      "f": "kpow-explosion-browser.cjs",
+      "code": 0,
+      "ms": 45139,
+      "tail": "PASS kpow explosion {\"banner\":{\"red\":11539,\"white\":1224,\"onTop\":true,\"y\":4.25},\"blast\":{\"grew\":0.42,\"shrinkTo\":0.069,\"tailOp\":0.034,\"tailRGB\":[1,0.558,0],\"life\":[1,0]},\"scorch\":{\"meshY\":3.012,\"groundY\":3,\"rgb\":[[0.516,0.204,0.179],[0.16,0.12,0.12]],\"op\":0.65},\"sparks\":{\"n\":28,\"vyStart\":0.897,\"vyLate"
+    },
+    {
+      "f": "marching-cubes-browser.cjs",
+      "code": 0,
+      "ms": 3218,
+      "tail": "PASS marching-cubes browser [{\"mode\":\"cubes\",\"tris\":3716},{\"growth\":{\"t\":1,\"k\":420,\"tris\":3716,\"closed\":true,\"vol\":47.885}},{\"redEmpty\":0,\"redFull\":152226,\"noise\":0},{\"mode\":\"slab\",\"tris\":672}]"
+    },
+    {
+      "f": "navmesh-battle-flow-browser.cjs",
+      "code": 0,
+      "ms": 15805,
+      "tail": "PASS navmesh → real Battle continuous flow {\"polys\":395,\"links\":92,\"adopted\":0.861,\"used\":2478,\"rejected\":399,\"turnOff\":{\"median\":52.603,\"p90\":172.23,\"p99\":172.433,\"max\":172.554},\"turnOn\":{\"median\":52.598,\"p90\":172.231,\"p99\":172.434,\"max\":172.556},\"arrivedOff\":8,\"arrivedOn\":8,\"span\":5.22,\"hops\":16}"
+    },
+    {
+      "f": "node-editor-drag-browser.cjs",
+      "code": 0,
+      "ms": 2765,
+      "tail": "PASS 可拖拽节点编辑器 · {\"nodes\":7,\"edges\":6,\"ports\":13,\"drag\":\"520,300\",\"undoRedo\":\"480,240→520,300\",\"deleteVia\":\"mouse\",\"deleteEdges\":5,\"connectEdges\":6,\"rejectUnchanged\":true,\"rejectMsg\":\"未修改：端口类型不匹配\",\"speed\":40,\"stepDelta\":10,\"calls\":5,\"ioNodes\":7,\"ioEdges\":6}"
+    },
+    {
+      "f": "node-graph-browser.cjs",
+      "code": 0,
+      "ms": 2402,
+      "tail": "node-graph-browser PASS · 上移 193.1px · sink 回调 74 次 · 6s 位移 120.0"
+    },
+    {
+      "f": "sphere-insert-guard-browser.cjs",
+      "code": 0,
+      "ms": 2225,
+      "tail": "{\"good\":{\"closed\":true,\"roundTrip\":1.1747498196266412e-15,\"merged\":0,\"minSin\":0.1254200835531139,\"ks\":[0,20,100,199],\"ink\":{\"whiteRatio\":0.0063,\"levels\":21,\"w\":900,\"h\":760}},\"fat\":{\"merged\":1,\"liftFaces\":394,\"euler\":2,\"bound\":10.1,\"ink\":{\"whiteRatio\":0.0057,\"levels\":21,\"w\":900,\"h\":760}}} | PASS sphe"
+    },
+    {
+      "f": "sphere-stages-browser.cjs",
+      "code": 0,
+      "ms": 3133,
+      "tail": "    planarSamples: 60 |   } | ]"
+    },
+    {
+      "f": "tri-base-graph-browser.cjs",
+      "code": 0,
+      "ms": 46563,
+      "tail": "  PASS ④ 关软坡时 softTops 关闭（反向对照口径一致） — softTops false |   PASS ⑤ 0 页面错误 — 0 | ALL PASS 19 checks"
+    },
+    {
+      "f": "trigraph-c08-browser.cjs",
+      "code": 0,
+      "ms": 1801,
+      "tail": " } | } | PASS trigraph-c08-browser"
+    },
+    {
+      "f": "unit-shadow-contact-disc-browser.cjs",
+      "code": 0,
+      "ms": 45712,
+      "tail": " \"errors\": [] | } | PASS 820977247083528192：脚下软盘 122px（噪声 0）· 跨格 pieces 52 / multiCell 19 / 楼梯 0 · 光偏 0.1440 · 坡面拟合 12.00°（顶点误差 0.0061，关掉片内起伏 0）"
+    }
+  ]
+}

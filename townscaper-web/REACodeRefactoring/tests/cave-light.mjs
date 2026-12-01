@@ -35,6 +35,15 @@ for (const kind of ['quad', 'mixed']) {
       const tail = t.poly[t.poly.length - 1];
       const atMouth = caveShadeAt(plan, head.x, yMid, head.z);
       assert.ok(atMouth > 0.995, `${tag} 洞口 factor≈1（${atMouth}）`);
+      // r399：一格宽的薄岩墙（carve 的「起点另一侧就是低地」分支，片中 frame-0650 那种薄拱）只有 1 个格心，
+      //   poly 退化成一个点、没有洞轴 —— 它**没有洞身**，只能验「两端都是口、整格不压暗」，
+      //   拿 60 点沿零长度轴采样是本支测试的老假设（沿轴 sampler 要求 poly.length≥2）。
+      if (t.poly.length < 2) {
+        // 单格里 `planCaveLight` 的 mouthCount 只按加宽后的矩形口计（实测 quad/7 的格子 403 mouthCount 1，
+        // 但几何上两端都是低地），所以这里只锁「无洞身 ⇒ 整格不压暗」，不锁口数。
+        assert.ok(atMouth > 0.995, `${tag} 单格拱无洞身、整格不压暗（${atMouth}，mouthCount ${t.mouthCount}）`);
+        continue;
+      }
       // 沿**洞轴折线**采样（隧道会拐弯，不能拿首尾直线当轴）：单调不增或先减后增，且无硬跳
       const N = 60, f = [];
       const along = (s) => {
@@ -70,7 +79,9 @@ for (const kind of ['quad', 'mixed']) {
 
     // —— 第 241 轮：面朝向判据（r240 的像素账：只按柱体判据会把洞口外立面一起压暗）——
     // 洞内表面（侧壁朝轴）压暗；同一位置但法线朝洞外 → 一律 1。
-    const t2 = plan.tunnels[0];
+    // r399：只挑有洞轴（poly≥2）的隧道验面朝向 —— 一格宽的薄岩墙没有「内壁/洞顶」，整段无定义
+    const t2 = plan.tunnels.find((x) => x.poly.length >= 2);
+    if (!t2) { out[`orient_${tag}`] = 'skip：本岛全是单格拱，无洞轴'; continue; }
     const tm = (() => {
       if (t2.poly.length === 1) return t2.poly[0];
       const s = t2.len / 2;

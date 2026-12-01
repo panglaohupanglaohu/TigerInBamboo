@@ -1,0 +1,59 @@
+{
+  "reports": [
+    {
+      "statsText": "陆格 736 · 同高片 90 · 顶面积 151.04 · 阶差面积代理 256.23",
+      "meshText": "实际网格：顶 138.62（flat 138.62 / soft 0.00 / steep 0.00，soft占 0.0%，最大倾角 0.0°）· 墙 222.24（side 222.24 / under 0.00 / up 0.00，悬垂面 0）",
+      "logical": {
+        "landCells": 736,
+        "patches": 90,
+        "topArea": 151.04,
+        "stepArea": 256.23
+      },
+      "mesh": {
+        "tops": 138.6240408706836,
+        "flat": 138.6240408706836,
+        "soft": 0,
+        "steep": 0,
+        "maxDeg": 0,
+        "softShare": 0,
+        "wallTotal": 222.239,
+        "side": 222.239,
+        "under": 0,
+        "up": 0,
+        "overhangFaces": 0
+      },
+      "terraced": true,
+      "mode": "off"
+    },
+    {
+      "statsText": "陆格 592 · 同高片 106 · 顶面积 144.90 · 阶差面积代理 262.41",
+      "meshText": "实际网格：顶 131.10（flat 131.10 / soft 0.00 / steep 0.00，soft占 0.0%，最大倾角 0.0°）· 墙 232.95（side 232.95 / under 0.00 / up 0.00，悬垂面 0）",
+      "logical": {
+        "landCells": 592,
+        "patches": 106,
+        "topArea": 144.9,
+        "stepArea": 262.41
+      },
+      "mesh": {
+        "tops": 131.10356944026142,
+        "flat": 131.10356944026142,
+        "soft": 0,
+        "steep": 0,
+        "maxDeg": 0,
+        "softShare": 0,
+        "wallTotal": 232.953,
+        "side": 232.953,
+        "under": 0,
+        "up": 0,
+        "overhangFaces": 0
+      },
+      "terraced": true,
+      "mode": "off"
+    }
+  ],
+  "off": {
+    "text": "实际网格：顶 131.10（flat 131.10 / soft 0.00 / steep 0.00，soft占 0.0%，最大倾角 0.0°）· 墙 232.95（side 232.95 / under 0.00 / up 0.00，悬垂面 0）",
+    "mesh": null
+  },
+  "errors": []
+}

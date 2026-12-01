@@ -1,0 +1,34 @@
+{
+  "changed": 58806,
+  "errors": [],
+  "pitch": 1.4,
+  "default": {
+    "crown": 7041,
+    "stats": null
+  },
+  "multiPitch": {
+    "crown": 16563,
+    "stats": {
+      "fields": 3,
+      "pitches": [
+        0.12,
+        0.42,
+        0.85
+      ],
+      "instances": [
+        36,
+        27,
+        16
+      ],
+      "on": true,
+      "visible": {
+        "pitch": 3,
+        "single": 0
+      }
+    }
+  },
+  "files": [
+    "artifacts/coverage/impostor-topdown-default-r282.png",
+    "artifacts/coverage/impostor-topdown-pitch-r282.png"
+  ]
+}

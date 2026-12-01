@@ -1,0 +1,19 @@
+{
+ "pattern": "-browser.cjs",
+ "total": 2,
+ "bad": 0,
+ "results": [
+  {
+   "f": "waterfall-curtain-browser.cjs",
+   "code": 0,
+   "ms": 10770,
+   "tail": " PASS ⑨ 沿崖沫带：帘底以下的白跨宽明显大于帘身（不是圆片） — 沫带 96px vs 帘身 42px | PASS ⑩ 无页面异常 — 0 条 | PASS waterfall-curtain-browser 10 checks"
+  },
+  {
+   "f": "watervol-browser.cjs",
+   "code": 0,
+   "ms": 44126,
+   "tail": " empty: { disposed: 8, children: 0, texture: false, field: false } | } | ]"
+  }
+ ]
+}

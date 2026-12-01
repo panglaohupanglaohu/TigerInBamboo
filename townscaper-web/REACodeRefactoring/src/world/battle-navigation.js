@@ -178,9 +178,17 @@ export class BattleNavigation {
       const rise=s.rise||1,steps=rise*STAIR_STEPS_PER_LEVEL,width=Math.min(.36,len*.6);
       const d=(x-mx)*vx+(z-mz)*vz,along=Math.abs((x-mx)*ux/len+(z-mz)*uz/len);
       if(this.ladderMode){const lad=this.#ladderAt(c,mx,mz,vx,vz,len,rise,base,d,along);if(lad&&(!best||lad.tread>best.tread))best=lad;continue;}
-      if(d<0||d>=steps*STAIR_STEP_DEPTH||along>width/2)continue;
-      const k=Math.floor(d/STAIR_STEP_DEPTH),tread=base+rise*this.L*(steps-k)/steps;
-      if(!best||tread>best.tread)best={tread,rise,slope:{x:-vx,z:-vz,deg:Math.atan2(rise*this.L,steps*STAIR_STEP_DEPTH)*180/Math.PI}};
+      // r408 侧沿收角：带宽**外侧一个踏面进深**内把踏面线性收到 base。原来 `along>width/2` 直接判「不在梯上」，
+      // 于是贴着墙从梯子侧面走过去时，脚高在 1 cm 内从 base 跳到整级踏面（实测 0.5 / 1.0 = 一整层），
+      // `house-fire-slope-browser` 里表现为「梯脚交界瞬沉 -0.3197 / 12 帧」（缓动追一个掉了一整级的靶）。
+      // 收角只改**高度场**，不改 navlayer 画的台阶盒子、不改 nav graph：单位仍然可以在梯子侧面走，
+      // 只是脚高沿一个踏面进深的斜角连续升降。带宽**内侧**（along ≤ width/2）取值一字未改。
+      const half=width/2,SEAM=STAIR_STEP_DEPTH;
+      if(d<0||d>=steps*STAIR_STEP_DEPTH||along>half+SEAM)continue;
+      const k=Math.floor(d/STAIR_STEP_DEPTH),raw=base+rise*this.L*(steps-k)/steps;
+      const fade=along<=half?1:1-(along-half)/SEAM;
+      const tread=base+(raw-base)*fade;
+      if(!best||tread>best.tread)best={tread,rise,fade,slope:{x:-vx,z:-vz,deg:Math.atan2(rise*this.L,steps*STAIR_STEP_DEPTH)*180/Math.PI}};
     }
     return best;
   }

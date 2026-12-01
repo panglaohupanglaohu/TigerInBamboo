@@ -1,0 +1,24 @@
+{
+  "source": "never-run",
+  "all": 399,
+  "range": [
+    null,
+    null
+  ],
+  "total": 2,
+  "bad": 0,
+  "results": [
+    {
+      "f": "sphere-wrap-browser.cjs",
+      "code": 0,
+      "ms": 27759,
+      "tail": "PASS 球面贴球接入主渲染管线： {\"vertices\":43812,\"maxRadialError\":4.80012108283745e-7,\"maxNormalError\":4.358805316684311e-8,\"sharedVertices\":28567,\"seamMismatch\":0,\"radius\":8,\"triangles\":14604,\"mode\":\"sphere\",\"upRadialAbove\":6195,\"upWorldAbove\":3961,\"upFlipAbove\":2635,\"upFlipBelow\":401,\"upMeanRadial\":0.213655237"
+    },
+    {
+      "f": "scene-enhance-firstframe-browser.cjs",
+      "code": 0,
+      "ms": 52182,
+      "tail": "PASS ⑤关闭后逐项还原到默认档（含 .5 宽 / #e2723f） :: {\"before\":{\"color\":\"#e2723f\",\"w\":0.5,\"r\":0.22,\"s\":1,\"c\":0.5,\"enh\":false},\"after\":{\"color\":\"#e2723f\",\"w\":0.5,\"r\":0.22,\"s\":1,\"c\":0.5,\"enh\":false}} |  | ALL PASS 10/10"
+    }
+  ]
+}

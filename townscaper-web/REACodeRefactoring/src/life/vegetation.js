@@ -2,6 +2,7 @@ import { cloudDepth } from '../core/cloud-depth.js';
 import { nearCloudDepth, CLOUD_WIND_AMT } from '../core/cloud-motion.js';
 import { levelFloraSpecies, levelFloraRanks, RAIN_CROWN } from '../core/level-flora.js';
 import { CLOUD_SHADOW_GLSL } from '../light/cloud-shadow.js';
+import { RENDER_MODE, setRenderMode } from '../core/render-mode.js';
 
 /**
  * 1243228419162341379：植被（灌木 / 树冠 / 树干）也接收云影。
@@ -10,6 +11,22 @@ import { CLOUD_SHADOW_GLSL } from '../light/cloud-shadow.js';
  */
 let CLOUD_UNIFORMS = null;
 export function setCloudShadowUniforms(u) { CLOUD_UNIFORMS = u ?? null; return !!CLOUD_UNIFORMS; }
+
+/**
+ * 1313841094069817344（r370）：texture-only / light-only 两个渲染档要盖住「非主网格」的附属层。
+ * 片内 f0155 / f0212 的白模里连墙根灌木、长椅、栏杆都一起变白；本仓这两档原先只改主网格材质
+ * （`world/view.js` 的 `uTextureOnly` 与 `case 'lightonly'`），植被层一点不跟 —— r369 已用探针证伪
+ * 「改 MeshLambertMaterial.color / 摘 instanceColor」这条路：草与灌木是自写 ShaderMaterial，
+ * 树冠/树干/草丛/远景 impostor 的颜色走 `instanceColor` 或 `aColor` 顶点属性，材质色根本不是它的色源。
+ * 所以这里挂一对**共享 uniform**（uniform 对象本身被写进各条链路的着色器，每帧由 View 改值），
+ * 由 `world/view.js` 的 setDebug('lightonly' / 'textureonly') 写值。口径 225：先问颜色在哪，再改。
+ */
+// r372：这对 uniform 已挪到 core/render-mode.js —— 附属层（鸟 / 装饰 / 船 / 灯塔）也挂同一对对象，
+// 一次写值全岛跟档。这里保留同名再导出，老调用点（leaf-impostor / 测试）不用改。
+export { RENDER_MODE };
+export const setVegetationRenderMode = setRenderMode;
+// 与主网格 lightonly 的材质色 0xf2efe8 同一档（242/239/232），白模各处要能对上，不能各白各的
+const WHITE_GLSL = 'vec3(0.949,0.937,0.910)';
 /**
  * vegetation.js — 植被管线：落点 → 地被（草丛）→ 边缘灌木 → 树林 → 风 + 描边。
  *
@@ -174,7 +191,7 @@ export function wallCardGeometry({ width = .13, height = .1, depth = .28 } = {})
 }
 function wallCardMaterial(uLight) {
   return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, uniforms: { uLight, uSun: { value: new THREE.Vector3(.45, .35, .82).normalize() } },
+    side: THREE.DoubleSide, uniforms: { uLight, uSun: { value: new THREE.Vector3(.45, .35, .82).normalize() }, uWhiteModel: RENDER_MODE.white, uAlbedoOnly: RENDER_MODE.albedo },
     vertexShader: /* glsl */ `attribute vec3 aFold; attribute vec3 aCardColor; varying vec3 vCol; varying vec2 vUv; varying float vShade; uniform vec3 uSun;
       void main() {
         vec3 origin = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz; float s = length((instanceMatrix * vec4(1., 0., 0., 0.)).xyz);
@@ -183,9 +200,12 @@ function wallCardMaterial(uLight) {
         vec3 n = normalize(right * aFold.x + up * aFold.y + fwd * aFold.z);
         vShade = .55 + .45 * max(0., dot(n, normalize(uSun))); vCol = aCardColor; vUv = uv;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-    fragmentShader: /* glsl */ `uniform float uLight; varying vec3 vCol; varying vec2 vUv; varying float vShade;
+    fragmentShader: /* glsl */ `uniform float uLight; uniform float uWhiteModel; uniform float uAlbedoOnly; varying vec3 vCol; varying vec2 vUv; varying float vShade;
       void main() { vec2 d = vUv - .5; float a = atan(d.y, d.x); float r = length(d) / (.42 + .06 * sin(a * 5.) + .04 * sin(a * 9. + 1.3));
-        if (r > 1. || vUv.y < .04) discard; gl_FragColor = vec4(vCol * vShade * uLight, 1.);
+        if (r > 1. || vUv.y < .04) discard;
+        vec3 c = mix(vCol * uLight, vCol, uAlbedoOnly);                 // 直出档：只丢 uLight
+        c = mix(c, ${WHITE_GLSL} * uLight, uWhiteModel);                // 白模档：换同档白，明暗由 vShade 保留
+        gl_FragColor = vec4(c * vShade, 1.);
         #include <colorspace_fragment>
       }`,
   });
@@ -233,11 +253,14 @@ function swayMaterial(uTime, amount, uLeafy = null, leafScale = 60, surface = nu
     shader.uniforms.uLeafAtlas = surface?.uniform ?? {value:null};
     shader.uniforms.uLeafAtlasOn = surface?.on ?? {value:0};
     shader.uniforms.uLeafCenter = {value:center};
+    // 1313841094069817344（r370）：附挂渲染档（颜色在实例色上，材质色改不动 —— 见 RENDER_MODE 注释）
+    shader.uniforms.uWhiteModel = RENDER_MODE.white;
+    shader.uniforms.uAlbedoOnly = RENDER_MODE.albedo;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uLeafCenter;\nvarying vec3 vLeafSphere;\nvarying vec3 vLeafP;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvLeafSphere = position - uLeafCenter;\nvLeafP = position * ${leafScale.toFixed(1)};`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uLeafy;\nvarying vec3 vLeafP;' + LEAF_GLSL + LEAF_SURFACE_GLSL)
+      .replace('#include <common>', '#include <common>\nuniform float uLeafy;\nuniform float uWhiteModel;\nuniform float uAlbedoOnly;\nvarying vec3 vLeafP;' + LEAF_GLSL + LEAF_SURFACE_GLSL)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float inkBand = 0.0;
         float leafAlpha = 1.0;
@@ -255,7 +278,7 @@ function swayMaterial(uTime, amount, uLeafy = null, leafScale = 60, surface = nu
             inkBand = smoothstep(th - 0.1, th - 0.04, rim);
           }
         }`)
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.12, 0.13, 0.1), inkBand * 0.85);\ngl_FragColor.a *= leafAlpha;');
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.12, 0.13, 0.1), inkBand * 0.85 * (1.0 - uWhiteModel));\ngl_FragColor.a *= leafAlpha;`)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float uTime;\nattribute float aTip;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -263,10 +286,11 @@ function swayMaterial(uTime, amount, uLeafy = null, leafScale = 60, surface = nu
         float sway = sin(uTime * 1.3 + wp0.x * 1.7 + wp0.z * 1.3) * 0.6 + sin(uTime * 2.1 + wp0.z * 2.3) * 0.4;
         transformed.x += sway * ${amount.toFixed(4)} * aTip * aTip;
         transformed.z += sway * ${(amount * 0.6).toFixed(4)} * aTip * aTip;`);
-    // 底部压暗一点（团块的下半部在自己的阴影里）
+    // 底部压暗一点（团块的下半部在自己的阴影里）；白模档把这层色调与实例色一起换成同档白
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vTip;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.72 + 0.28 * vTip;');
+      .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= 0.72 + 0.28 * vTip;\nif(uWhiteModel>.5) diffuseColor.rgb = ${WHITE_GLSL};`)
+      .replace('#include <opaque_fragment>', 'if(uAlbedoOnly>.5) outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>');
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vTip;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTip = aTip;');
@@ -278,7 +302,7 @@ function swayMaterial(uTime, amount, uLeafy = null, leafScale = 60, surface = nu
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n        vCldW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCldW;\n' + CLOUD_SHADOW_GLSL)
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb *= cloudShadowTone(vCldW);');
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb *= mix(cloudShadowTone(vCldW), 1.0, uAlbedoOnly);');   // 直出档不吃云影（无光照）
     }
   };
   return m;
@@ -305,7 +329,7 @@ function inkMaterial(uTime, amount, width) {
 function tuftMaterial(uTime, uLight, { flower = false, uInk = { value: 1 }, uTuftAnchor = { value: 0 } } = {}) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { uTime, uLight, uInk, uTuftAnchor },
+    uniforms: { uTime, uLight, uInk, uTuftAnchor, uWhiteModel: RENDER_MODE.white, uAlbedoOnly: RENDER_MODE.albedo },
     defines: { FLOWER: flower ? 1 : 0, TW: TUFT_W.toFixed(4), TH: TUFT_H.toFixed(4) },
     vertexShader: /* glsl */ `
       attribute float aTip;
@@ -341,14 +365,23 @@ function tuftMaterial(uTime, uLight, { flower = false, uInk = { value: 1 }, uTuf
     fragmentShader: /* glsl */ `
       uniform float uLight;
       uniform float uInk;
+      uniform float uWhiteModel;
+      uniform float uAlbedoOnly;
       varying vec3 vCol;
       varying float vEdge;
       varying vec2 vUv;
       varying float vSeed;
       float h1(float x) { return fract(sin(x * 91.17 + vSeed * 37.3) * 4375.85); }
+      // 1313841094069817344（r370）：一对正交档 —— 白模只留明暗（丢 vCol 的色相）、直出只丢 uLight。
+      // 放在颜色算完之后换算，保住下面 c/mix/ink 那几行 token（view-c11-grassline.js 按 token 打补丁）。
+      vec3 renderModeTone(vec3 lit, vec3 base, float ink, float h) {
+        vec3 albedo = mix(base * (0.80 + 0.32 * h), base * 0.38, ink);   // 无光照：albedo 直出
+        vec3 white = ${WHITE_GLSL} * mix(0.90, 1.00, h) * uLight;        // 白模：同档白 + 保留高度明暗
+        return mix(mix(lit, albedo, uAlbedoOnly), white, uWhiteModel);
+      }
       void main() {
         #if FLOWER
-          gl_FragColor = vec4(vCol * uLight, 1.0);
+          gl_FragColor = vec4(renderModeTone(vCol * uLight, vCol, 0.0, 0.5), 1.0);
           #include <colorspace_fragment>
           return;
         #else
@@ -376,6 +409,7 @@ function tuftMaterial(uTime, uLight, { flower = false, uInk = { value: 1 }, uTuf
         float ink = uInk * max(1.0 - smoothstep(wOut * 0.6, wOut, -d), 0.8 * (1.0 - smoothstep(0.012, 0.024, line)));
         vec3 c = vCol * (0.80 + 0.32 * vUv.y) * uLight;
         c = mix(c, vCol * 0.38 * uLight, ink);
+        c = renderModeTone(c, vCol, ink, vUv.y);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
         #endif
@@ -399,7 +433,10 @@ const COLORS = {
 };
 
 export class Vegetation {
-  constructor({ scene, levelHeight = 0.5, uTime, cloud = null, max = { tufts: 5000, shrubs: 1200, crowns: 400 } } = {}) {
+  // r387：tufts 上限 5000 → **9200**（按量测：quad 全岛需求 8263 丛、mixed 6059；草层自己的一帧
+  // 成本 5000 档 0.07ms vs 8263 档 0.08ms（1280×900 swiftshader，12 帧均值），单实例约 84B ⇒ 0.27MB，
+  // 代价可忽略；反过来 5000 档会丢 3263 丛 = 39.5%。可用 `?tuftMax=` 回落标定。）
+  constructor({ scene, levelHeight = 0.5, uTime, cloud = null, max = { tufts: 9200, shrubs: 1200, crowns: 400 } } = {}) {
     this.L = levelHeight;
     this.uTime = uTime ?? { value: 0 };
     setCloudShadowUniforms(cloud);
@@ -453,7 +490,7 @@ export class Vegetation {
     // 远景替身：共享 32² 图集的交叉面片（leaf-impostor.js，不需 renderer 烘焙）。
     // 默认 count=0 / 隐藏；updateCrownLOD 把距离阈值外的树搬到这里。
     this.farFields = this.crowns.map((cr) => {
-      const f = new LeafImpostorField(this.leafSurface, max.crowns, { source: cr.m.geometry, uLight: this.uLight });
+      const f = new LeafImpostorField(this.leafSurface, max.crowns, { source: cr.m.geometry, uLight: this.uLight, mode: RENDER_MODE });
       f.mesh.visible = false;
       return f;
     });
@@ -608,6 +645,15 @@ export class Vegetation {
     this.#syncInk();
   }
   setTimeOfDay(mode) { this.uLight.value = mode === 'night' ? 0.35 : mode === 'rain' ? 0.62 : mode === 'dusk' ? 0.8 : 1; }
+  /**
+   * 1313841094069817344（r370）：两个调试档也要盖住植被层（片内 f0155/f0212 白模里灌木一起变白）。
+   * mode = 'white'（light-only 白模）/ 'albedo'（texture-only 直出）/ null（正常）。材料级 uniform 共享，
+   * 所以这里只写值、不重建材质；返回实际生效档位供测试对账。
+   */
+  setRenderMode(mode) {
+    this.renderMode = setVegetationRenderMode(mode);
+    return this.renderMode;
+  }
 
   /**
    * 从 World + 地形形状重新撒一遍。
@@ -701,7 +747,14 @@ export class Vegetation {
     }
 
     /* ---- 2. 地被：草丛（+ 背景反差）+ 小花 ---- */
-    let nT = 0, nF = 0;
+    let nT = 0, nF = 0, nClump = 0;
+    // 1063115611289645057「坡面草」的**可重跑量具**（r305 那条证据只有手动页面读数，补的浏览器
+    // 量具在 swiftshader 下跑 4.5 分钟无输出）。这里在 build 时顺手把「每类顶面多少格、撒了几团」
+    // 记进 stats.byKind，读密度就是 O(1) —— 不再需要事后遍历全岛。
+    const kindCells = { grass: 0, slope: 0, dry: 0 };
+    const tuftsByKind = { grass: 0, slope: 0, dry: 0 };
+    const clumpsByKind = { grass: 0, slope: 0, dry: 0 };
+    for (const c of cells) { const k = capKind(c); if (k && k !== 'sand') kindCells[k]++; }
     // Static cliff-distance heuristic. Camera-independent: no contrast texture or background ray sampling yet.
     const edgeContrast = (c, g, x, z) => {
       let best = 1e9;
@@ -729,18 +782,26 @@ export class Vegetation {
     // 一簇叶丛：中心点附近 3–6 团，大的在后、小的在前
     // shapeScale（FLORA_SHAPE_SCALE，opt-in levelFloraShapes）按物种形状做各向异性缩放：
     // blade/fan 高挑或宽、dots 贴地、conifer 最高——草型就是层高图例；默认 null → 矩阵与旧版逐字节一致。
+    // r387（959530111187013632）：**先记计划表，收尾再写实例**。旧版在 `nT < max.tufts` 处中途 break，
+    // 等于「按 cell 遍历序把尾部整段丢掉」——后遍历到的台地/城区系统性秃掉（quad 丢 3263/8263 = 39.5%）。
+    // 计划表里 RNG 消耗顺序与旧版逐 token 相同（a / r / s / pick），所以不触顶时输出仍逐字节一致。
+    const TUFT_STRIDE = 10;
+    const tuftPlan = [];                                   // x,y,z, sx,sy,sz, r,g,b, edge
+    let nPlan = 0;
     const addClump = (x, z, y, palette, edge, size = 1, shapeScale = null) => {
+      nClump++;
       const n = 3 + ((rnd() * 4) | 0);
       const sx = shapeScale ? shapeScale.xz : 1, sy = shapeScale ? shapeScale.y : 1;
-      for (let t = 0; t < n && nT < this.max.tufts; t++) {
+      for (let t = 0; t < n; t++) {
         const a = rnd() * Math.PI * 2, r = rnd() * 0.07 * size;
         const s = (0.55 + rnd() * 0.6) * size;
-        m.compose(v.set(x + Math.cos(a) * r, y, z + Math.sin(a) * r), q.identity(), shapeScale ? sc.set(s * sx, s * sy, s * sx) : sc.setScalar(s));
-        this.tufts.setMatrixAt(nT, m);
         col.set(pick(palette));
-        this.tuftColor.setXYZ(nT, col.r, col.g, col.b);
-        this.tuftEdge.setX(nT, edge);
-        nT++;
+        tuftPlan.push(
+          x + Math.cos(a) * r, y, z + Math.sin(a) * r,
+          shapeScale ? s * sx : s, shapeScale ? s * sy : s, shapeScale ? s * sx : s,
+          col.r, col.g, col.b, edge,
+        );
+        nPlan++;
       }
     };
     this.floraSpecies = [];
@@ -748,6 +809,8 @@ export class Vegetation {
     for (const c of cells) {
       const kind = capKind(c);
       if (!kind || kind === 'sand') continue;
+      const nT0 = nPlan;                                  // 这一格**计划**撒几团（记进 stats.byKind）
+      const nC0 = nClump;
       const g = world.ground(c);
       const pts = c.pts.map((p) => at(p, g));
       const y = g * L;
@@ -785,6 +848,8 @@ export class Vegetation {
           for (let t = 0; t < n; t++) { const [x, z] = randomIn(pts); addFlower(x, y, z); }
         }
       }
+      tuftsByKind[kind] += nPlan - nT0;
+      clumpsByKind[kind] += nClump - nC0;
     }
 
     /* ---- 3. 灌木：崖顶线 + 房子墙根 ---- */
@@ -867,6 +932,20 @@ export class Vegetation {
       }
     }
 
+    // r387：计划表 → 实例。顶到上限时**等距抽稀**（i·stride），不再按遍历序砍尾：
+    // 抽稀后每个格子的保留率相同（≈cap/demand），所以「后遍历到的区域秃掉」这个偏差消失。
+    // stride === 1 时逐个原样写出，与旧版逐字节一致。
+    const tuftDemand = nPlan;
+    const tuftStride = tuftDemand > this.max.tufts ? tuftDemand / this.max.tufts : 1;
+    nT = tuftStride === 1 ? tuftDemand : this.max.tufts;
+    for (let i = 0; i < nT; i++) {
+      const o = (tuftStride === 1 ? i : Math.min(tuftDemand - 1, (i * tuftStride) | 0)) * TUFT_STRIDE;
+      m.compose(v.set(tuftPlan[o], tuftPlan[o + 1], tuftPlan[o + 2]), q.identity(), sc.set(tuftPlan[o + 3], tuftPlan[o + 4], tuftPlan[o + 5]));
+      this.tufts.setMatrixAt(i, m);
+      this.tuftColor.setXYZ(i, tuftPlan[o + 6], tuftPlan[o + 7], tuftPlan[o + 8]);
+      this.tuftEdge.setX(i, tuftPlan[o + 9]);
+    }
+
     // 收尾
     this.tuftEdge.needsUpdate = true;
     this.flowers.count = nF; this.flowerColor.needsUpdate = true; this.flowers.instanceMatrix.needsUpdate = true;
@@ -936,7 +1015,18 @@ export class Vegetation {
     this.#placementsVersion++;
     this.#lodKey = null;
     this.updateCrownLOD(this.crownLodCamera);
-    this.stats = { tufts: nT, flowers: nF, shrubs: nS, trees: nCrown.reduce((a, b) => a + b, 0), ms: +(performance.now() - t0).toFixed(1) };
+    const byKind = {};
+    for (const k of ['grass', 'slope', 'dry']) {
+      const cells_k = kindCells[k], t = tuftsByKind[k], cl = clumpsByKind[k];
+      byKind[k] = { cells: cells_k, clumps: cl, tufts: t, perCell: cells_k ? +(cl / cells_k).toFixed(4) : 0, tuftsPerCell: cells_k ? +(t / cells_k).toFixed(4) : 0 };
+    }
+    // byKind 记的是**计划**丛数（未抽稀），tufts 顶端另给 demand / drawn / stride ——
+    // 密度类判据要看 demand，像素类判据要看 drawn，两者混用会把抽稀读成「密度下降」。
+    this.stats = {
+      tufts: nT, flowers: nF, shrubs: nS, trees: nCrown.reduce((a, b) => a + b, 0), clumps: nClump, byKind,
+      tuftDemand, tuftDrawn: nT, tuftStride: +tuftStride.toFixed(4), tuftDropped: tuftDemand - nT,
+      ms: +(performance.now() - t0).toFixed(1),
+    };
     return this.stats;
   }
 }

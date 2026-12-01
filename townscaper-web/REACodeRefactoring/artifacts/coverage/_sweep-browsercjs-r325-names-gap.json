@@ -1,0 +1,84 @@
+{
+  "source": "never-run",
+  "all": 398,
+  "range": [
+    null,
+    null
+  ],
+  "total": 12,
+  "bad": 1,
+  "results": [
+    {
+      "f": "multicell-edit-browser.cjs",
+      "code": 0,
+      "ms": 109216,
+      "tail": "    voxelSave: true |   } | ]"
+    },
+    {
+      "f": "navmesh-flow-blend-browser.cjs",
+      "code": 1,
+      "ms": 1743,
+      "tail": " \"ok\": false | } | FAIL 导航面共边带浏览器验收"
+    },
+    {
+      "f": "node-graph-r61-browser.cjs",
+      "code": 0,
+      "ms": 2178,
+      "tail": " \"errors\": [] | } | PASS"
+    },
+    {
+      "f": "normal-contrast-browser.cjs",
+      "code": 0,
+      "ms": 54345,
+      "tail": "PASS shared terrain shader, disabled/high threshold pixel identity, widths 240/480 GPU coverage, stronger wide lines, atomic invalid parameters, both grids"
+    },
+    {
+      "f": "obj-replay-browser.cjs",
+      "code": 0,
+      "ms": 52770,
+      "tail": "    download: 'artifacts/coverage/export-quad.obj' |   } | ]"
+    },
+    {
+      "f": "outline-thickness-browser.cjs",
+      "code": 0,
+      "ms": 48629,
+      "tail": "  } | } | PASS outline thickness: 1080→1.4px, 2160→2.8px, thick→5.6px, 恢复 2.8px"
+    },
+    {
+      "f": "palette-transition-browser.cjs",
+      "code": 0,
+      "ms": 47318,
+      "tail": "    weights: [ [Object], [Object], [Object] ] |   } | ]"
+    },
+    {
+      "f": "patch-seam-band-browser.cjs",
+      "code": 0,
+      "ms": 1776,
+      "tail": "  ✓ 0 page error · 0 条 |  | PASS · 8 passed / 0 failed"
+    },
+    {
+      "f": "patch-seam-needle-browser.cjs",
+      "code": 0,
+      "ms": 1783,
+      "tail": "参考读数：flip0 可见 174 / p90 24.28 / 带 600 · flip8 可见 46 / p90 6.92 / 带 600 / 翻转 341 次 |  | PASS · 9 passed / 0 failed"
+    },
+    {
+      "f": "path-samples-browser.cjs",
+      "code": 0,
+      "ms": 82517,
+      "tail": "    closedTunnel: { distance: 0, height: 0.5 } |   } | ]"
+    },
+    {
+      "f": "portal-group-browser.cjs",
+      "code": 0,
+      "ms": 46108,
+      "tail": "    meanProgress: 5.074462447168817 |   } | ]"
+    },
+    {
+      "f": "prop-placement-greedy-browser.cjs",
+      "code": 0,
+      "ms": 11322,
+      "tail": "} | AB {\"W\":900,\"H\":640,\"noise\":0,\"onVsOff\":12229,\"artVsBox\":11542} | PASS prop placement: {\"probe\":{\"cells\":5,\"props\":32,\"dyads\":123,\"overlaps\":0,\"obstacleHits\":0,\"minPad\":0.02158,\"frameDevMax\":0,\"coverageAvg\":0.2131,\"maxCellSkew\":45.49,\"skewedYardCells\":5,\"kinds\":{\"crate\":13,\"table\":4,\"planter\":15"
+    }
+  ]
+}

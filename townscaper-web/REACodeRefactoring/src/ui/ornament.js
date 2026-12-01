@@ -76,11 +76,14 @@ void main(){
   vec3 paper=vec3(.70,.72,.715)*(.985+.015*sin((gl_FragCoord.x*1.7+gl_FragCoord.y*2.3)*.9));
   vec3 ink=vec3(.022,.030,.036);
   vec3 col=mix(paper,ink,cov);
+  // 牌面只占中央那块（f0050 "Victory" / f0257 "Please Retweet"）：盘子是白的，纹饰外圈落在
+  // 画布上、必须透出来。早前这里用整个 extent 当 frame，整块画布被刷成灰板。
+  float plate=step(abs(world.x),.30)*step(abs(world.y),.085);
+  col=mix(col,vec3(.94,.93,.90),plate*(1.-cov));
   float rim=cov<=0.&&dd<.010?(1.-dd/.010)*.35:0.;
   col=mix(col,vec3(.92,.94,.935),rim);
   if(sweep>=0.){float s=(world.x*.9+world.y*.35)-sweep;float band=exp(-(s*s)/.0016);col=mix(col,vec3(1.,1.,.99),band*(cov>0.?.42:.10));}
-  float frame=step(max(abs(world.x)/extent.x,abs(world.y)/extent.y),1.);
-  gl_FragColor=vec4(col,max(cov,frame*.92)*smoothstep(0.,.08,reveal));
+  gl_FragColor=vec4(col,max(cov,plate*.96)*smoothstep(0.,.08,reveal));
 #include <colorspace_fragment>
 }`});
   let disposed=false;

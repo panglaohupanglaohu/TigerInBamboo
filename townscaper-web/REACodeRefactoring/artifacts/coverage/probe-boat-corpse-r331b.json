@@ -1,0 +1,117 @@
+{
+  "grids": {
+    "quad": {
+      "before": 32,
+      "after": 31,
+      "expect": 31,
+      "blood": false,
+      "trace": [
+        {
+          "tag": "init",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 0,
+          "goreOff": false
+        },
+        {
+          "tag": "death",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        },
+        {
+          "tag": "arrowAttached",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        },
+        {
+          "tag": "after24",
+          "body": 32,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        },
+        {
+          "tag": "goreOff",
+          "body": 31,
+          "blood": false,
+          "units": 32,
+          "dead": 1,
+          "goreOff": true
+        },
+        {
+          "tag": "restore",
+          "body": 32,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        }
+      ]
+    },
+    "mixed": {
+      "before": 24,
+      "after": 24,
+      "expect": 23,
+      "blood": false,
+      "trace": [
+        {
+          "tag": "init",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 0,
+          "goreOff": false
+        },
+        {
+          "tag": "death",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        },
+        {
+          "tag": "arrowAttached",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        },
+        {
+          "tag": "after24",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        },
+        {
+          "tag": "goreOff",
+          "body": 24,
+          "blood": false,
+          "units": 32,
+          "dead": 1,
+          "goreOff": true
+        },
+        {
+          "tag": "restore",
+          "body": 24,
+          "blood": true,
+          "units": 32,
+          "dead": 1,
+          "goreOff": false
+        }
+      ]
+    }
+  },
+  "errors": []
+}

@@ -18,7 +18,7 @@ const FACTORIES = {
   shrubtex(host) {
     const mat = new THREE.ShaderMaterial({ vertexShader: SHRUB_LAYER_VERT, fragmentShader: BLOTCH_GLSL + SHRUB_LAYER_FRAG, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       uniforms: { uShrubStyle: { value: new THREE.Vector4(SHRUB_DEFAULT_STYLE.width, SHRUB_DEFAULT_STYLE.ragged, SHRUB_DEFAULT_STYLE.shadow, SHRUB_DEFAULT_STYLE.coverage) }, uShrubColor: { value: new THREE.Color(SHRUB_DEFAULT_STYLE.color) }, uSunDir: { value: new THREE.Vector3(-.5, .8, -.3) }, uShrubTooth: { value: SHRUB_DEFAULT_STYLE.tooth ?? 46 },
-        uBlotchLevel: { value: 1 }, uBlotchStyleMode: { value: 0 }, uBlotchStyle: { value: new THREE.Vector4() } } });
+        uBlotchLevel: { value: 1 }, uBlotchFade: { value: 0 }, uBlotchStyleMode: { value: 0 }, uBlotchStyle: { value: new THREE.Vector4() } } });
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.name = 'shrub-texture-layer'; mesh.renderOrder = 2; mesh.frustumCulled = false;
     host.scene.add(mesh);
     const find = () => { let g = null; host.scene.traverse((o) => { if (!g && o !== mesh && o.isMesh && o.geometry?.getAttribute?.('aEdge') && o.geometry.getAttribute('aField')) g = o; }); return g; };

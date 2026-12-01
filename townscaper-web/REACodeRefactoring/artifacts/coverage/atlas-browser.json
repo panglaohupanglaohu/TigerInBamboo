@@ -31,17 +31,27 @@
     {
       "scene": "town",
       "shared": {
-        "slots": 32,
+        "slots": 40,
         "report": {
-          "leaves": 36,
+          "leaves": 44,
           "freeLeaves": 4,
-          "usedArea": 1089536,
-          "freeArea": 3104768,
-          "largestFree": 2663424,
+          "usedArea": 1681408,
+          "freeArea": 2512896,
+          "largestFree": 2219520,
           "maxDepth": 15,
-          "fill": 0.259765625,
-          "largestShare": 0.8578496042216359
-        }
+          "fill": 0.40087890625,
+          "largestShare": 0.8832518337408313
+        },
+        "bySize": {
+          "144x144": 24,
+          "272x272": 16
+        },
+        "outside": 0,
+        "overlap": 0,
+        "sumArea": 1681408,
+        "size": 2048,
+        "crowns": 3,
+        "clouds": 2
       },
       "stats": {
         "triangles": 12185,
@@ -50,75 +60,98 @@
         "changedCells": "all",
         "terrainCells": 0,
         "yards": 12,
+        "quaySealed": 0,
         "posts": 3,
         "shapeMs": 4,
-        "terrainMs": 4.9,
-        "buildMs": 11.3,
-        "bakeMs": 16.1,
-        "ms": 54.6,
-        "shoreMs": 10.2
+        "terrainMs": 5.2,
+        "buildMs": 11,
+        "bakeMs": 14.4,
+        "ms": 56.2,
+        "shoreMs": 9.3
       }
     },
     {
       "scene": "terrain",
       "shared": {
-        "slots": 32,
+        "slots": 40,
         "report": {
-          "leaves": 36,
+          "leaves": 44,
           "freeLeaves": 4,
-          "usedArea": 1089536,
-          "freeArea": 3104768,
-          "largestFree": 2663424,
+          "usedArea": 1681408,
+          "freeArea": 2512896,
+          "largestFree": 2219520,
           "maxDepth": 15,
-          "fill": 0.259765625,
-          "largestShare": 0.8578496042216359
-        }
+          "fill": 0.40087890625,
+          "largestShare": 0.8832518337408313
+        },
+        "bySize": {
+          "144x144": 24,
+          "272x272": 16
+        },
+        "outside": 0,
+        "overlap": 0,
+        "sumArea": 1681408,
+        "size": 2048,
+        "crowns": 3,
+        "clouds": 2
       },
       "stats": {
-        "triangles": 16616,
+        "triangles": 18864,
         "chunks": 34,
         "dirtyChunks": 34,
         "changedCells": "all",
         "terrainCells": 736,
         "yards": 0,
+        "quaySealed": 0,
         "posts": 0,
-        "shapeMs": 16.7,
-        "terrainMs": 25.5,
-        "buildMs": 1.7,
-        "bakeMs": 29.6,
-        "ms": 84.2,
-        "shoreMs": 8.8
+        "shapeMs": 16.8,
+        "terrainMs": 27.8,
+        "buildMs": 1.8,
+        "bakeMs": 32.4,
+        "ms": 92.9,
+        "shoreMs": 10.2
       }
     },
     {
       "scene": "fusion",
       "shared": {
-        "slots": 32,
+        "slots": 40,
         "report": {
-          "leaves": 36,
+          "leaves": 44,
           "freeLeaves": 4,
-          "usedArea": 1089536,
-          "freeArea": 3104768,
-          "largestFree": 2663424,
+          "usedArea": 1681408,
+          "freeArea": 2512896,
+          "largestFree": 2219520,
           "maxDepth": 15,
-          "fill": 0.259765625,
-          "largestShare": 0.8578496042216359
-        }
+          "fill": 0.40087890625,
+          "largestShare": 0.8832518337408313
+        },
+        "bySize": {
+          "144x144": 24,
+          "272x272": 16
+        },
+        "outside": 0,
+        "overlap": 0,
+        "sumArea": 1681408,
+        "size": 2048,
+        "crowns": 3,
+        "clouds": 2
       },
       "stats": {
-        "triangles": 21092,
+        "triangles": 15247,
         "chunks": 36,
         "dirtyChunks": 36,
         "changedCells": "all",
         "terrainCells": 736,
         "yards": 0,
-        "posts": 2,
-        "shapeMs": 15,
-        "terrainMs": 22.7,
-        "buildMs": 5.5,
-        "bakeMs": 32.2,
-        "ms": 93.7,
-        "shoreMs": 9.1
+        "quaySealed": 0,
+        "posts": 0,
+        "shapeMs": 15.3,
+        "terrainMs": 25,
+        "buildMs": 5.4,
+        "bakeMs": 30.1,
+        "ms": 84.7,
+        "shoreMs": 10
       }
     }
   ],

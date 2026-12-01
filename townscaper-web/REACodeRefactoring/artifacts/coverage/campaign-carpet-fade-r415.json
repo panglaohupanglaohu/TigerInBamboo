@@ -1,0 +1,80 @@
+{
+  "f0": {
+    "subsetMode": false,
+    "lane": "current",
+    "triEdges": 349,
+    "nodes": 134,
+    "nodeRings": 268,
+    "extraRings": 2,
+    "mainEdges": 24,
+    "used": 45,
+    "residueEdges": 10,
+    "residueAlpha": 1,
+    "residueCutPct": 30,
+    "carpetFrame": 0,
+    "carpetFrames": 8,
+    "sweep": {
+      "on": false
+    },
+    "px": {
+      "white": 514,
+      "green": 6486,
+      "whiteCentroidY": 387.8540856031128,
+      "greenCentroidY": 460.1059204440333,
+      "W": 1440,
+      "H": 900
+    }
+  },
+  "f4": {
+    "subsetMode": false,
+    "lane": "current",
+    "triEdges": 349,
+    "nodes": 134,
+    "nodeRings": 268,
+    "extraRings": 2,
+    "mainEdges": 24,
+    "used": 45,
+    "residueEdges": 5,
+    "residueAlpha": 0.5,
+    "residueCutPct": 15,
+    "carpetFrame": 4,
+    "carpetFrames": 8,
+    "sweep": {
+      "on": false
+    },
+    "px": {
+      "white": 129,
+      "green": 6461,
+      "whiteCentroidY": 365.2325581395349,
+      "greenCentroidY": 460.27689212196253,
+      "W": 1440,
+      "H": 900
+    }
+  },
+  "f8": {
+    "subsetMode": false,
+    "lane": "current",
+    "triEdges": 349,
+    "nodes": 134,
+    "nodeRings": 268,
+    "extraRings": 2,
+    "mainEdges": 24,
+    "used": 45,
+    "residueEdges": 0,
+    "residueAlpha": 0,
+    "residueCutPct": 0,
+    "carpetFrame": 8,
+    "carpetFrames": 8,
+    "sweep": {
+      "on": false
+    },
+    "px": {
+      "white": 0,
+      "green": 6447,
+      "whiteCentroidY": null,
+      "greenCentroidY": 460.47308825810455,
+      "W": 1440,
+      "H": 900
+    }
+  }
+}

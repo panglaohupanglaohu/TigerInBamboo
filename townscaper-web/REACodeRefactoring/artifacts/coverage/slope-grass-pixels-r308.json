@@ -1,0 +1,200 @@
+{
+  "stats": {
+    "grass": {
+      "cells": 102,
+      "clumps": 5,
+      "tufts": 26,
+      "perCell": 0.049,
+      "tuftsPerCell": 0.2549
+    },
+    "slope": {
+      "cells": 133,
+      "clumps": 330,
+      "tufts": 1491,
+      "perCell": 2.4812,
+      "tuftsPerCell": 11.2105
+    },
+    "dry": {
+      "cells": 73,
+      "clumps": 58,
+      "tufts": 269,
+      "perCell": 0.7945,
+      "tuftsPerCell": 3.6849
+    }
+  },
+  "pick": {
+    "slope": [
+      {
+        "id": 1015,
+        "g": 6
+      },
+      {
+        "id": 1922,
+        "g": 6
+      },
+      {
+        "id": 244,
+        "g": 4
+      },
+      {
+        "id": 1291,
+        "g": 4
+      }
+    ],
+    "grass": [
+      {
+        "id": 136,
+        "g": 6
+      },
+      {
+        "id": 1014,
+        "g": 6
+      },
+      {
+        "id": 184,
+        "g": 4
+      },
+      {
+        "id": 1634,
+        "g": 4
+      }
+    ],
+    "levels": [
+      6,
+      4,
+      2
+    ],
+    "hist": {
+      "dry": {
+        "2": 6,
+        "4": 42,
+        "6": 25
+      },
+      "slope": {
+        "2": 95,
+        "4": 29,
+        "6": 9
+      },
+      "sand": {
+        "1": 80
+      },
+      "grass": {
+        "2": 34,
+        "4": 41,
+        "6": 27
+      }
+    }
+  },
+  "rows": [
+    {
+      "cell": 1015,
+      "kind": "slope",
+      "g": 6,
+      "cellPx": 27231,
+      "tuftPx": 852,
+      "flowerPx": 70,
+      "noise": 0,
+      "cover": 0.0313,
+      "flowerCover": 0.0026
+    },
+    {
+      "cell": 1922,
+      "kind": "slope",
+      "g": 6,
+      "cellPx": 22394,
+      "tuftPx": 1977,
+      "flowerPx": 0,
+      "noise": 0,
+      "cover": 0.0883,
+      "flowerCover": 0
+    },
+    {
+      "cell": 244,
+      "kind": "slope",
+      "g": 4,
+      "cellPx": 23141,
+      "tuftPx": 4545,
+      "flowerPx": 80,
+      "noise": 0,
+      "cover": 0.1964,
+      "flowerCover": 0.0035
+    },
+    {
+      "cell": 1291,
+      "kind": "slope",
+      "g": 4,
+      "cellPx": 18864,
+      "tuftPx": 4446,
+      "flowerPx": 0,
+      "noise": 0,
+      "cover": 0.2357,
+      "flowerCover": 0
+    },
+    {
+      "cell": 136,
+      "kind": "grass",
+      "g": 6,
+      "cellPx": 31016,
+      "tuftPx": 0,
+      "flowerPx": 0,
+      "noise": 0,
+      "cover": 0,
+      "flowerCover": 0
+    },
+    {
+      "cell": 1014,
+      "kind": "grass",
+      "g": 6,
+      "cellPx": 29847,
+      "tuftPx": 0,
+      "flowerPx": 112,
+      "noise": 0,
+      "cover": 0,
+      "flowerCover": 0.0038
+    },
+    {
+      "cell": 184,
+      "kind": "grass",
+      "g": 4,
+      "cellPx": 42788,
+      "tuftPx": 0,
+      "flowerPx": 0,
+      "noise": 0,
+      "cover": 0,
+      "flowerCover": 0
+    },
+    {
+      "cell": 1634,
+      "kind": "grass",
+      "g": 4,
+      "cellPx": 20601,
+      "tuftPx": 0,
+      "flowerPx": 0,
+      "noise": 0,
+      "cover": 0,
+      "flowerCover": 0
+    }
+  ],
+  "median": {
+    "slope": 0.14235,
+    "grass": 0
+  },
+  "ratio": null,
+  "shots": [
+    {
+      "tag": "slope",
+      "cell": 1015,
+      "file": "/Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/artifacts/coverage/slope-grass-pixels-r308-slope.png",
+      "size": 631315,
+      "cover": 0.0313
+    },
+    {
+      "tag": "grass",
+      "cell": 136,
+      "file": "/Users/panglaohu/Downloads/TigerInBamboo/townscaper-web/REACodeRefactoring/artifacts/coverage/slope-grass-pixels-r308-grass.png",
+      "size": 553740,
+      "cover": 0
+    }
+  ],
+  "errors": []
+}

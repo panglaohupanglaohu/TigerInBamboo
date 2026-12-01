@@ -64,6 +64,14 @@ const BASE = 'http://localhost:8769';
       // 房子：层高 0.8 的墙 + 有屋顶三角
       assert.ok(s.roofTris > 0, `${grid}: 屋顶三角 ${s.roofTris}`);
       assert.ok(Math.abs(s.houseTop / s.levelHeight - 0.8) < 1e-6, `${grid}: 墙高 = 0.8 层`);
+      // r350：片内房子形制三件 —— ① L 形占地上骨架屋顶（脊高 > 墙顶）；② 脊上一个近白烟囱（5 面：4 侧 + 1 顶盖）；
+      // ③ 烟囱顶比脊高 0.17（片内 0340 放大：竖方盒 + 浅灰顶盖，白盒高出屋面约 0.4 墙高）。
+      assert.ok(s.ridgeY > s.g * s.levelHeight + 0.4, `${grid}: 脊高 ${s.ridgeY} 在墙顶 ${(s.g * s.levelHeight + 0.4).toFixed(3)} 之上`);
+      assert.equal(s.chimney, 5, `${grid}: 烟囱 5 个面（4 侧 + 1 顶）`);
+      assert.ok(Math.abs(s.chimneyTop - s.ridgeY - 0.17) < 1e-6, `${grid}: 烟囱高出屋脊 ${(s.chimneyTop - s.ridgeY).toFixed(3)}`);
+      // r350 fixture：本页自造硬顶台地，半径必须 ≥ prepareFootprintSplices 的收集半径 R = 半对角 0.97 + 3。
+      assert.ok(s.pad && s.pad.r >= 3.97, `${grid}: 自造平顶半径 ${s.pad && s.pad.r} ≥ R 3.97`);
+      assert.ok(s.pad && s.pad.cells > 100 && s.pad.g >= 3, `${grid}: 平顶 ${s.pad && s.pad.cells} 格 @ 第 ${s.pad && s.pad.g} 层`);
       report[grid] = s;
       await page.screenshot({ path: `artifacts/coverage/splice-wire-${grid}-r163.png` });
       console.log('WIRE', grid, JSON.stringify({ removed: s.removed, fresh: s.fresh, kept: s.kept, cellsHit: s.cellsHit, minAngle: s.minAngleDeg, walk: s.walkSteps, fanFull: s.fanFull, roofs: s.roofTris, baseErr: s.baseErrors }));
@@ -107,8 +115,10 @@ const BASE = 'http://localhost:8769';
       const px = (im) => { ctx.clearRect(0, 0, a.width, a.height); ctx.drawImage(im, 0, 0); return ctx.getImageData(0, 0, a.width, a.height).data; };
       const da = px(a), dc = px(c), W = a.width, H = a.height;
       const box = [W / 2 - 260, H / 2 - 200, W / 2 + 260, H / 2 + 320];       // 占地中心 520×520
-      // 屋顶 = 橙黄（r 明显高于 b、且不是草绿）；墙 = 近白灰（三通道都亮且几乎无彩度）
-      const isRoof = (d, i) => d[i] > 170 && d[i + 1] > 110 && d[i + 1] < d[i] - 10 && d[i + 2] < d[i] - 60;
+      // 屋顶 = **柠檬黄**（片内 0340 主屋面取样 251,233,107：r≈g、蓝通道显著低）；不是 r≫g 的暖橙 ——
+      // 旧判据 `g < r-10` 在 #fbe96b 的亮面（r/g 都顶到 250 以上）上恒假，r350 换色号后屋顶像素直接归零。
+      // 墙 = 近白灰（三通道都亮且几乎无彩度）。
+      const isRoof = (d, i) => d[i] > 170 && d[i + 1] > 150 && d[i + 2] < d[i] - 60 && d[i + 2] < d[i + 1] - 55;
       const isWall = (d, i) => d[i] > 140 && d[i + 1] > 140 && d[i + 2] > 140 && Math.abs(d[i] - d[i + 2]) < 30 && Math.abs(d[i] - d[i + 1]) < 30;
       const count = (d) => { let roof = 0, wall = 0;
         for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) { const i = (y * W + x) * 4; if (isRoof(d, i)) roof++; if (isWall(d, i)) wall++; }

@@ -64,8 +64,13 @@ const { chromium } = require('playwright'), fs = require('fs');
       // ---- 正交调制器中性化：surfaceShadow(0.55)/shrubtex/cloudShadow 默认开且会乘 diffuseColor ----
       // 它们不是色容体的一部分：表面阴影/灌木按强度缩放已采样色、云影随 uTime 漂移 → 会让阶梯/确定性量测失真。
       // 记录原值、量化测量在中性态做，最后再按默认态复核一次分桶隔离并还原。
-      const mods = { surfaceShadow: view.groundSurfaceShadow.strength.value, shrubtex: view.shrubOn.value, cloudShadow: view.cloudShadow.enabled };
+      const mods = { surfaceShadow: view.groundSurfaceShadow.strength.value, shrubtex: view.shrubOn.value, cloudShadow: view.cloudShadow.enabled, shrubband: !!view.c11?.on?.shrubband };
       view.setDebug('surfaceshadow', false); view.setDebug('shrubtex', false); view.setDebug('cloudshadow', false);
+      // r324：灌木带（c11 shrubband）以前靠改写 uShrub 让自己可见，谁先谁后看加载竞态；现在它由 uC11SB 自己驱动，
+      // 默认页上稳定可见。它和 shrubtex 同属「灌木贴图覆盖」，会盖住色容体的铝基色（steps 唯一色 ground 12 → 2481），
+      // 所以量色容体前必须连带子一起关，并在最后按原值还原。
+      const bandApi = view.c11?.mods?.shrubband;
+      if (bandApi && mods.shrubband) { await view.c11.set('shrubband', false); }
       view.pop.uniforms.uPops.value.forEach((v) => { v.w = -1e9; });   // pop 全部过期：headless 下 uTime 可能冻结，pop 半途位姿会冒充"已稳定"（跨重载 6117px 差异根因）
       { let prev = render(); for (let i = 0; i < 10; i++) { await new Promise((r2) => setTimeout(r2, 200)); const cur = render(); if (diff(prev, cur).length === 0) break; prev = cur; } }
 
@@ -126,6 +131,7 @@ const { chromium } = require('playwright'), fs = require('fs');
       // ---- 默认态复核：还原正交调制器后，改 roof 仍只影响 roof 桶（发货配置下同样不串色）----
       view.groundSurfaceShadow.set({ strength: mods.surfaceShadow, receivers: 'all' });
       view.setDebug('shrubtex', !!mods.shrubtex); view.setDebug('cloudshadow', mods.cloudShadow);
+      if (bandApi && mods.shrubband) await view.c11.set('shrubband', true);
       { let prev = render(); for (let i = 0; i < 10; i++) { await new Promise((r2) => setTimeout(r2, 200)); const cur = render(); if (diff(prev, cur).length === 0) break; prev = cur; } }
       const b0d = shot(base), b1d = shot(withVol('roof', probe.roof));
       const defChanged = diff(b0d, b1d), defOut = defChanged.filter((px) => !masks.roof.has(px));
@@ -180,6 +186,9 @@ const { chromium } = require('playwright'), fs = require('fs');
       const render = () => { renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(view.scene, view.camera); const a = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, a); return a; };
       const same = (a, b2) => { for (let i = 0; i < a.length; i++) if (a[i] !== b2[i]) return false; return true; };
       view.setDebug('surfaceshadow', false); view.setDebug('shrubtex', false); view.setDebug('cloudshadow', false);   // 与主页同一中性态（云影随 uTime 漂移，开着无法逐像素一致）
+      // r324：灌木带也要同口径关掉。场景组合是异步默认应用的（~0.3s），刚重载时可能还没开，
+      // 所以这里轮询一段：谁把它打开就再关一次，直到稳定 —— 否则两页一开一带（=4815px 残差）。
+      for (let i = 0; i < 14; i++) { if (window.rea.view.c11?.on?.shrubband) await window.rea.view.c11.set('shrubband', false); await new Promise((r2) => setTimeout(r2, 150)); }
       view.pop.uniforms.uPops.value.forEach((v) => { v.w = -1e9; });   // pop 全部过期，同主页口径
       let prev = render(), pv = window.rea.world.version, still = 0; for (let i = 0; i < 40; i++) { await new Promise((r2) => setTimeout(r2, 300)); const cur = render(); still = (window.rea.world.version === pv && same(prev, cur)) ? still + 1 : 0; pv = window.rea.world.version; prev = cur; if (still >= 2) break; }
       view.setFeatureColorVolumes({ ground: { h: [.22, .38], s: [.4, .7], l: [.3, .6] }, roof: { h: [.02, .08], s: [.5, .85], l: [.4, .7] }, cliff: { h: [.58, .66], s: [.05, .2], l: [.35, .55] } });
@@ -187,15 +196,37 @@ const { chromium } = require('playwright'), fs = require('fs');
       renderer.setRenderTarget(old); rt.dispose(); hidden.forEach((ch) => { ch.visible = true; });
       return { px: Array.from(a), hash: [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('') };
     });
-    let crossDiffPx = -1, crossSamples = [];
-    if (r.baselinePx && cross.px) { crossDiffPx = 0; for (let i = 0; i < cross.px.length; i += 4) { if (r.baselinePx[i] !== cross.px[i] || r.baselinePx[i + 1] !== cross.px[i + 1] || r.baselinePx[i + 2] !== cross.px[i + 2]) { crossDiffPx++; if (crossSamples.length < 20) { const p2 = i / 4; crossSamples.push({ x: p2 % 640, y: (p2 / 640) | 0, a: r.baselinePx.slice(i, i + 3), b: cross.px.slice(i, i + 3) }); } } } }
+    let crossDiffPx = -1, crossSamples = [], crossBox = null, crossMask = null;
+    if (r.baselinePx && cross.px) {
+      crossDiffPx = 0; let minx = 1e9, maxx = -1, miny = 1e9, maxy = -1;
+      const mask = new Uint8Array(640 * 400);
+      for (let i = 0; i < cross.px.length; i += 4) {
+        if (r.baselinePx[i] !== cross.px[i] || r.baselinePx[i + 1] !== cross.px[i + 1] || r.baselinePx[i + 2] !== cross.px[i + 2]) {
+          crossDiffPx++; const p2 = i / 4, x = p2 % 640, y = (p2 / 640) | 0;
+          mask[p2] = 255;
+          if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+          if (crossSamples.length < 20) crossSamples.push({ x, y, a: r.baselinePx.slice(i, i + 3), b: cross.px.slice(i, i + 3) });
+        }
+      }
+      if (maxx >= 0) crossBox = { minx, maxx, miny, maxy, w: maxx - minx + 1, h: maxy - miny + 1 };
+      crossMask = mask;
+    }
     const crossDiff = cross.hash === r.baselineHash ? 0 : -1;
-    A(crossDiff === 0, 'cross-reload hash mismatch: ' + cross.hash + ' vs ' + r.baselineHash + ' diffPx=' + crossDiffPx + ' samples=' + JSON.stringify(crossSamples));
+    A(crossDiff === 0, 'cross-reload hash mismatch: ' + cross.hash + ' vs ' + r.baselineHash + ' diffPx=' + crossDiffPx + ' box=' + JSON.stringify(crossBox) + ' samples=' + JSON.stringify(crossSamples));
+    if (crossMask) {
+      const url = await p.evaluate(([m, w, h]) => {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const g = cv.getContext('2d'), im = g.createImageData(w, h);
+        for (let i = 0; i < w * h; i++) { const v = m[i]; im.data[i * 4] = v; im.data[i * 4 + 1] = v ? 0 : 20; im.data[i * 4 + 2] = v ? 255 : 20; im.data[i * 4 + 3] = 255; }
+        g.putImageData(im, 0, 0); return cv.toDataURL('image/png');
+      }, [Array.from(crossMask), 640, 400]);
+      fs.writeFileSync('artifacts/coverage/color-volume-crossdiff-mask.png', Buffer.from(url.split(',')[1], 'base64'));
+    }
     delete r.baselinePx; delete cross.px;   // 诊断载荷不入 JSON artifact
     await p.close();
 
     if (errors.length) fail.push('console/page errors: ' + errors.join(' | '));
-    const report = { url, pass: !fail.length, fail, errors, ...r, crossPageDiffPx: crossDiff, crossPageDiffCount: crossDiffPx };
+    const report = { url, pass: !fail.length, fail, errors, ...r, crossPageDiffPx: crossDiff, crossPageDiffCount: crossDiffPx, crossPageDiffBox: crossBox };
     fs.writeFileSync('artifacts/coverage/color-volume-features-browser.json', JSON.stringify(report, null, 2));
     if (fail.length) { console.error('FAIL', fail); process.exit(1); }
     console.log('PASS mode-3 GPU：分桶隔离 roof/cliff/ground 越界0 · mask', r.maskPx, '· steps 唯一色', r.steps, '· 确定性', r.determinism, '跨页', crossDiff, 'px');

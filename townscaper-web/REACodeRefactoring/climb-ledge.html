@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>薄台攀爬 · REACode重构版</title><link rel="icon" href="data:,"><script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script><style>body{margin:0;background:#edf4f0;color:#20343c;font:14px/1.6 system-ui}header{padding:12px 22px}#wrap{position:relative}iframe{width:100%;height:70vh;border:0}#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}a{color:#26758a}label{margin-right:16px}code{background:#e4efec;padding:0 4px;border-radius:4px}output{font-variant-numeric:tabular-nums}</style>
+<header><b>共享World · 薄台悬檐与攀爬轨迹</b> · <a href="index.html" target="_top">首页</a> · <a href="pipeline.html" target="_top">管线</a> · <a href="artifacts/coverage/781957658597269506-review-r359.md">逐帧证据</a>
+<p>781957658597269506（109 帧，无文字）：黄色薄台错层挂在柱上、下台到上台靠梯跨空隙。本页把片里两件事拆成可量的两段——<strong>只一层体素、底下悬空</strong>的可站面（<code>thin-platform.js</code> 标记/檐位/单层放置）与<strong>沿落差的攀爬轨迹</strong>（<code>climb-route.js</code> 的 ladderChannel → climbRoute）。轨迹画在场景里（黄线＝走＋爬的逐点 3D 轨迹）。</p>
+<label>网格<select id="grid"><option value="quad">四边形</option><option value="mixed">三角＋四边</option></select></label><label><input id="thin" type="checkbox" checked>薄檐（关＝A/B 对照）</label><button id="rebuild">重建</button><span id="status">加载…</span>
+<p><small>夹具：一条 1 层地面走廊 + 东侧 4 层台地 + 台地西壁第 3 层一片悬空檐（= 片里「错层薄台挂在柱上」的最小同形）。关掉薄檐后唯一通道消失，<code>climbRoute</code> 必须如实报 <code>no-route</code>，不留半截轨迹。</small></p></header>
+<div id="wrap"><iframe id="scene" title="共享World 薄台攀爬"></iframe><canvas id="ov"></canvas></div>
+<script type="module">
+import {thinTops, thinLedges, placeThinLedge} from './src/terrain/thin-platform.js';
+import {buildNav} from './src/world/navgraph.js';
+import {climbRoute} from './src/world/climb-route.js';
+const $ = (s) => document.querySelector(s);
+const L = .5;
+let api = null;
+let siteIds = [];
+let lastPoints = null;
+
+// 轨迹画在页面自己的 2D 覆盖层上（投影借 iframe 里的相机，避免跨 realm 的 THREE 实例）
+function drawRoute(points) {
+  const ov = $('#ov'), wrap = $('#wrap'), cam = api.view.camera;
+  const w = wrap.clientWidth, h = wrap.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  ov.width = w * dpr; ov.height = h * dpr;
+  const g = ov.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  if (!points || points.length < 2) return 0;
+  cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  const v = cam.position.clone();
+  const pts = points.map((p) => { v.set(p.x, p.y + .04, p.z).project(cam); return [(v.x * .5 + .5) * w, (-v.y * .5 + .5) * h, v.z < 1]; });
+  window.__proj = pts.map(([x,y,f])=>[+x.toFixed(2),+y.toFixed(2),f]);
+  g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = '#ffc21a';
+  g.beginPath();
+  pts.forEach(([x, y, front], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.stroke();
+  g.fillStyle = '#0f6f8f';
+  for (const [x, y] of [pts[0], pts.at(-1)]) { g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill(); }
+  return pts.filter((t) => t[2]).length;
+}
+
+function band() {                                   // 1 层走廊 + cx>=2.5 的 4 层台地
+  const {world, grid} = api, plateau = 2.5;
+  world.reset();
+  const cells = grid.cells.filter((c) => Math.abs(c.cz) < 2 && c.cx > -6 && c.cx < 6);
+  for (const c of cells) world.fill(c, c.cx >= plateau ? 4 : 1, {rock: true});
+  return {cells, plateau};
+}
+
+function build() {
+  if (!api) return null;
+  const {world, view} = api;
+  const {cells, plateau} = band();
+  const wall = cells.filter((c) => Math.abs(c.cx - plateau) < .6 && Math.abs(c.cz) < 1.2)
+    .sort((a, b) => Math.abs(a.cz) - Math.abs(b.cz));
+  siteIds = wall.slice(0, 2).map((c) => c.id);
+  const ledge = ($('#thin').checked && siteIds.length) ? placeThinLedge(world, siteIds, 3) : {placed: [], skipped: []};
+  const nav = buildNav(world);
+  const ground = cells.filter((c) => c.cx < 0).sort((a, b) => a.cx - b.cx)[0];
+  const goal = cells.filter((c) => c.cx > plateau + 1).sort((a, b) => b.cx - a.cx)[0];
+  const route = climbRoute(world, nav, ground, goal, {L});
+  const tops = thinTops(world), groups = thinLedges(world);
+  const ys = route.points.map((p) => p.y);
+
+  lastPoints = route.points;
+  const drawn = drawRoute(route.points);
+  view.target.set(goal.cx - 1.5, 2 * view.levelHeight, 0);
+  view.distance = 16; view.pitch = -.30; view.yaw = Math.PI / 2;
+  view.updateCamera(); view.worldMesh.invalidate(); view.render(0);
+
+  const readings = {
+    grid: $('#grid').value, thinOn: $('#thin').checked,
+    ledgePlaced: ledge.placed.length, ledgeSkipped: ledge.skipped.length,
+    thinTops: tops.length, thinGroups: groups.length, drawnProj: drawn,
+    wallDepth: groups.length ? groups[0].walls.length : 0,
+    route: {
+      ok: route.ok, reason: route.reason ?? null, points: route.points.length,
+      cost: Number.isFinite(route.cost) ? +route.cost.toFixed(3) : null,
+      climbs: route.climbs.map((c) => ({rise: c.rise, thin: c.thin, supportDepth: c.supportDepth, length: +c.length.toFixed(3)})),
+      y0: ys.length ? +ys[0].toFixed(3) : null, yN: ys.length ? +ys.at(-1).toFixed(3) : null,
+      climbPts: route.points.filter((p) => p.mode === 'climb').length,
+      finite: route.points.every((p) => [p.x, p.y, p.z].every(Number.isFinite)),
+      onLedge: route.points.some((p) => siteIds.includes(p.cell)),
+    },
+    levels: {ground: 1, ledge: 3, plateau: 4, L},
+    fixture: {plateau, wallCells: wall.length, siteIds, ground: ground.id, goal: goal.id, cells: cells.length},
+  };
+  $('#status').textContent = `薄檐 ${readings.ledgePlaced} 格（檐片 ${readings.thinGroups}·挂壁 ${readings.wallDepth}） · 路线 ${route.ok ? '通' : route.reason} · 点 ${readings.route.points} · 梯 ${readings.route.climbs.map((c) => c.rise + (c.thin ? '*' : '')).join('/') || '-'} · y ${readings.route.y0}→${readings.route.yN}`;
+  window.climbLab = {api, readings, route, build, L, ready: true, redraw: () => drawRoute(lastPoints)};
+  return readings;
+}
+
+function load() {
+  api = null; window.climbLab = {ready: false, L};
+  $('#scene').src = 'index.html?scene=terrain&grid=' + $('#grid').value;
+}
+$('#scene').onload = () => {
+  const ready = () => {
+    const r = $('#scene').contentWindow.rea;
+    if (!r?.grid || !r?.view?.worldMesh) { setTimeout(ready, 100); return; }
+    api = r; build();
+  };
+  ready();
+};
+$('#grid').onchange = load;
+$('#thin').onchange = () => build();
+$('#rebuild').onclick = () => build();
+load();
+</script>
+</html>

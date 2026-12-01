@@ -1,0 +1,52 @@
+{
+  "url": "http://127.0.0.1:8769/index.html?grid=tri&scene=terrain",
+  "errs": [],
+  "rep": {
+    "cells": 1944,
+    "sides": {
+      "3": 1944
+    },
+    "land": 576,
+    "levels": 10,
+    "levelHist": {
+      "1": 82,
+      "2": 87,
+      "3": 62,
+      "4": 76,
+      "5": 103,
+      "6": 102,
+      "7": 13,
+      "8": 34,
+      "9": 6,
+      "10": 11
+    },
+    "L": 0.5,
+    "nseg": 1893,
+    "hRaw": 1323,
+    "vRaw": 570,
+    "sRaw": 0,
+    "hUniq": 1323,
+    "vUniq": 570,
+    "sUniq": 0,
+    "hUniqXZ": 910,
+    "perEdgeHist": {
+      "1": 497,
+      "2": 413
+    },
+    "incidences": 1728,
+    "graphEdges": 910,
+    "edgeCellShare": {
+      "shared": 818,
+      "single": 92,
+      "total": 910
+    },
+    "ratioAll": 3.286,
+    "ratioH": 1.58,
+    "gridStats": {
+      "regular": false,
+      "rims": false
+    },
+    "gridSurface": true,
+    "gridDrape": true
+  }
+}

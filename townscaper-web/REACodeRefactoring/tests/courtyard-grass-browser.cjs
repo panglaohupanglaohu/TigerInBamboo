@@ -7,6 +7,8 @@ const fs = require('fs');
 const assert = require('node:assert/strict');
 
 const URL = 'http://127.0.0.1:8769/garden.html';
+const t0 = Date.now();
+const el = () => Date.now() - t0;
 
 (async () => {
   const b = await chromium.launch({
@@ -15,6 +17,7 @@ const URL = 'http://127.0.0.1:8769/garden.html';
     args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   const errors = [];
+  let failed = null;
   try {
     const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
     p.on('pageerror', (e) => errors.push(e.message));
@@ -103,7 +106,20 @@ const URL = 'http://127.0.0.1:8769/garden.html';
     assert.ok(px.green > 3000, '院内草地绿像素太少 ' + px.green);
 
     assert.deepEqual(errors, []);
-    fs.writeFileSync('artifacts/coverage/courtyard-grass-browser.json', JSON.stringify({ closed, lowWall, open, px, errors }, null, 2));
-    console.log('PASS 庭院草：封闭', closed.stats.grassCells, '格 / 开口', open.stats.grassCells, '格 / 矮墙', lowWall.stats.lowWallEdges, '边 ·', lowWall.perComp.map((c) => c.sub).join('+'), '子区 · 绿像素', px.green);
-  } finally { await b.close(); }
+    fs.writeFileSync('artifacts/coverage/courtyard-grass-browser.json', JSON.stringify({ closed, lowWall, open, px, errors, timing: { assertMs: el() } }, null, 2));
+    console.log('PASS 庭院草：封闭', closed.stats.grassCells, '格 / 开口', open.stats.grassCells, '格 / 矮墙', lowWall.stats.lowWallEdges, '边 ·', (lowWall.perComp.map((c) => c.sub).join('+') || '-'), '子区 · 绿像素', px.green, `· assert ${el()}ms`);
+  } catch (e) {
+    failed = e;
+  } finally {
+    // r324：门禁第 8 批把本条记成「300s 超时挂起」，但单跑 18s 就 PASS —— 断言早已跑完，
+    // 卡的只能是 Chromium 在 SwiftShader 上的收尾（b.close()）。给收尾设上限并强制退出：
+    // 以后若再出超时，就只能是真在等某个状态，不会是 teardown 赖着不退。
+    const close = await Promise.race([
+      b.close().then(() => 'ok').catch((e) => 'err:' + e.message),
+      new Promise((r) => setTimeout(() => r('timeout'), 20000)),
+    ]);
+    console.log(`TEARDOWN close=${close} total=${el()}ms`);
+    if (failed) { console.error(failed); process.exit(1); }
+    process.exit(0);
+  }
 })().catch((e) => { console.error(e); process.exit(1); });

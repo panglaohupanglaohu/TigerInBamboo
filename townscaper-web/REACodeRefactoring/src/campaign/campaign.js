@@ -70,6 +70,145 @@ export function groupRegions(ids, nb, target, options) {
 }
 
 /**
+ * 1078792665980915714 f0569–f0592 的最后一层：整带转绿的那一帧**左端仍留着几段白线**，随后逐帧淡出
+ * （r414 的绿毯是硬切，没有残留也没有过渡）。这里不猜原作的规则，只按片内读到的三件事复刻形制：
+ *   ① 残留只出现在**最左端**一段（片中右边一直是绿的）；
+ *   ② 残留是**候选边**里既不在 used 子图、也不在绿毯重点上的那几段（所以不会和绿毯抢同一段线）；
+ *   ③ 逐帧淡出：第 0 帧 alpha=1，到 `frames` 帧归零，同时左端窗口同时向左收。
+ * 返回纯数据，页面只负责照着画（node 侧可独立断言）。
+ */
+export function carpetResidue(C, { frame = 0, frames = 8, xSpan = 0.3 } = {}) {
+  if (!C || !Array.isArray(C.nodes) || !C.steps || !Array.isArray(C.steps.tri)) throw new RangeError('invalid campaign for residue');
+  if (!Number.isInteger(frame) || frame < 0 || !Number.isInteger(frames) || frames < 1 || frame > frames) throw new RangeError('frame must be an integer in 0..frames');
+  if (!(xSpan > 0) || xSpan > 1) throw new RangeError('xSpan must be (0,1]');
+  const xs = C.nodes.map((p) => p.x), minX = Math.min(...xs), maxX = Math.max(...xs), span = Math.max(maxX - minX, 1e-9);
+  const used = new Set(C.used);
+  const t = frame / frames;
+  // 第 0 帧窗口 = 左端 xSpan 段；随帧收窄，到 frames 帧窗口宽度为 0
+  const cut = minX + span * xSpan * (1 - t);
+  const alpha = 1 - t;
+  const edges = [];
+  if (alpha > 0) {
+    for (const [a, b] of C.steps.tri) {
+      if (used.has(a) || used.has(b)) continue;          // 不许和绿毯/子图抢同一段
+      // 取「靠左那一端」判窗口：片中残留是左端最外侧的几段线
+      const lx = Math.min(C.nodes[a].x, C.nodes[b].x);
+      if (lx > cut) continue;
+      edges.push({ a, b, alpha });
+    }
+  }
+  return { frame, frames, alpha, cut, minX, maxX, span, edges, count: edges.length };
+}
+
+/**
+ * 1078792665980915714 f0575→f0592 的另一半：转绿不是「一条空间线扫过去把边切成两半」，而是**逐条点亮**
+ * —— 每一帧有一批整条边由白变绿，边界落在两条边之间，从不把一条边画成半白半绿。
+ * r415 的窗口档（`carpetResidue`）边界是空间线，会切边，所以只能算「渐变」；本档按整条边分批。
+ *
+ * 口径（不猜原作规则，只复刻片内读到的两件事）：
+ *   ① 方向：右→左（f0575 右半已绿、左端整段仍白；f0592 左端只剩几段淡白）；
+ *   ② 每帧点亮一批整边，第 0 帧就已亮最靠右的一批（片中开局不是全白），末帧必须全亮。
+ * `order` 按边的**靠右端点**（min x 的上端，即更靠右那端）降序排，同值按 key 字典序定序以保证确定性。
+ */
+export function carpetSweep(C, { frame = 0, frames = 8, from = 'right' } = {}) {
+  if (!C || !Array.isArray(C.nodes) || !C.steps || !Array.isArray(C.steps.tri)) throw new RangeError('invalid campaign for sweep');
+  if (!Number.isInteger(frame) || frame < 0 || !Number.isInteger(frames) || frames < 1 || frame > frames) throw new RangeError('frame must be an integer in 0..frames');
+  if (from !== 'right' && from !== 'left') throw new RangeError("from must be 'right' or 'left'");
+  const xs = C.nodes.map((p) => p.x), minX = Math.min(...xs), maxX = Math.max(...xs), span = Math.max(maxX - minX, 1e-9);
+  const keyOf = (a, b) => Math.min(a, b) + ':' + Math.max(a, b);
+  const order = C.steps.tri
+    .map(([a, b]) => ({ key: keyOf(a, b), x: Math.max(C.nodes[a].x, C.nodes[b].x), lx: Math.min(C.nodes[a].x, C.nodes[b].x) }))
+    .sort((p, q) => (from === 'right' ? q.x - p.x : p.x - q.x) || (p.key < q.key ? -1 : p.key > q.key ? 1 : 0));
+  const total = order.length;
+  const per = total / (frames + 1);
+  const litCount = Math.min(total, Math.round(per * (frame + 1)));
+  const lit = order.slice(0, litCount), unlit = order.slice(litCount);
+  // 前沿：还没点亮的那一侧，「最靠近前沿」的边所在位置（右→左时前沿向左移，左→右时向右移）
+  const front = unlit.length
+    ? (from === 'right' ? Math.max(...unlit.map((e) => e.x)) : Math.min(...unlit.map((e) => e.lx)))
+    : (from === 'right' ? minX : maxX);
+  const litNodes = new Set();
+  for (const e of lit) for (const n of e.key.split(':').map(Number)) litNodes.add(n);
+  return {
+    frame, frames, from, total, litCount, unlitCount: total - litCount,
+    lit: lit.map((e) => e.key), unlit: unlit.map((e) => e.key),
+    batch: Math.max(1, Math.round(per)), front, boundaryX: front, minX, maxX, span,
+    litNodes: [...litNodes].sort((a, b) => a - b),
+    done: litCount === total,
+  };
+}
+
+/**
+ * 1078792665980915714 f0580（原尺寸 580×400）：绿毯剩下的**灰白块不是一条从左往右的窄条**，
+ * 而是**连片的多边形块**，而且两端都已经绿、白块是**夹在中间的一块块孤岛**
+ * （上图 f0580：x≈370–620 一段白，左右两侧都已绿；下图还有两处白块）。
+ * r416 的 `carpetSweep` 只有「一个空间前沿」——前沿只能从一端推进，永远做不出「中间留孤岛」。
+ *
+ * 本档按**块**推进（不猜原作顺序，只复刻片内读到的形状）：
+ *   ① 候选边按靠右端点 x 分成 `bands` 个**连片块**（每块内的边在 x 上相邻，画出来就是一段多边形）；
+ *   ② 块序默认 `outsideIn`：从两端往里点亮 ⇒ 中段最后亮，中途必然留下**夹在中间的孤岛**；
+ *      传 `order:'right'` 退回「从右端往里」的单向前沿（对照用）。
+ */
+export function carpetBlocks(C, { bands = 6 } = {}) {
+  if (!C || !Array.isArray(C.nodes) || !C.steps || !Array.isArray(C.steps.tri)) throw new RangeError('invalid campaign for blocks');
+  if (!Number.isInteger(bands) || bands < 1 || bands > 24) throw new RangeError('bands must be an integer in 1..24');
+  const keyOf = (a, b) => Math.min(a, b) + ':' + Math.max(a, b);
+  // 按**边中点**排序再等分（按 max-x 排会让块在 x 上互相穿插 —— r417 实测块 1 覆盖 −2.94..−0.35、
+  // 块 2 覆盖 −1.89..0.53，「左边整块在右块左边」就不成立了，孤岛判据会假 0）
+  const rows = C.steps.tri
+    .map(([a, b]) => {
+      const x0 = Math.min(C.nodes[a].x, C.nodes[b].x), x1 = Math.max(C.nodes[a].x, C.nodes[b].x);
+      return { key: keyOf(a, b), x: x1, mx: (x0 + x1) / 2, lx: x0, x0 };
+    })
+    .sort((p, q) => p.mx - q.mx || (p.key < q.key ? -1 : p.key > q.key ? 1 : 0));
+  const k = Math.min(bands, Math.max(1, rows.length));
+  const out = Array.from({ length: k }, () => ({ edges: [], x0: Infinity, x1: -Infinity }));
+  rows.forEach((e, i) => {
+    const b = Math.min(k - 1, Math.floor((i * k) / rows.length));
+    out[b].edges.push(e.key);
+    out[b].x0 = Math.min(out[b].x0, e.x0); out[b].x1 = Math.max(out[b].x1, e.x);
+  });
+  const list = out.filter((b) => b.edges.length);
+  const mid = (list[0].x0 + list[list.length - 1].x1) / 2;
+  // 块按中点序排（left→right），`central` 用块中点离画面中轴多远
+  list.forEach((b) => { b.cx = (b.x0 + b.x1) / 2; b.central = Math.abs(b.cx - mid); });
+  const seen = new Set();
+  for (const b of list) for (const e of b.edges) { if (seen.has(e)) throw new Error('edge in two blocks: ' + e); seen.add(e); }
+  return { bands: list.length, total: rows.length, list, mid };
+}
+
+export function carpetBlockSweep(C, { frame = 0, frames = 8, bands = 6, order = 'outsideIn' } = {}) {
+  if (!Number.isInteger(frame) || frame < 0 || !Number.isInteger(frames) || frames < 1 || frame > frames) throw new RangeError('frame must be an integer in 0..frames');
+  if (order !== 'outsideIn' && order !== 'right') throw new RangeError("order must be 'outsideIn' or 'right'");
+  const B = carpetBlocks(C, { bands });
+  // 块序：outsideIn = 离中轴远的先亮（保证中途有夹在中间的孤岛）；right = 靠右的先亮
+  const rank = new Map(B.list.map((b) => [b, order === 'outsideIn' ? -b.central : -b.cx]));
+  const seq = [...B.list].sort((p, q) => (rank.get(p) - rank.get(q)) || (p.x0 - q.x0));
+  const per = seq.length / (frames + 1);
+  const litBands = Math.min(seq.length, Math.round(per * (frame + 1)));
+  const lit = seq.slice(0, litBands), unlit = seq.slice(litBands);
+  const litEdges = lit.flatMap((b) => b.edges), unlitEdges = unlit.flatMap((b) => b.edges);
+  const litSet = new Set(litEdges);
+  // 孤岛：还没亮的块，**块序上左右两侧都已有亮块**（块已按中点从左到右排，故序号即左右）
+  const idxOf = new Map(B.list.map((b, i) => [b, i]));   // 空间序号（左→右），不是扫描序号
+  const litIdx = lit.map((b) => idxOf.get(b));
+  const islands = unlit.filter((b) => { const i = idxOf.get(b); return litIdx.some((j) => j < i) && litIdx.some((j) => j > i); });
+  const litNodes = new Set();
+  for (const e of litEdges) for (const n of e.split(':').map(Number)) litNodes.add(n);
+  return {
+    frame, frames, order, bands: B.bands, total: B.total,
+    litCount: litEdges.length, unlitCount: unlitEdges.length,
+    lit: litEdges, unlit: unlitEdges,
+    litBands: lit.map((b) => ({ x0: b.x0, x1: b.x1, n: b.edges.length })),
+    unlitBands: unlit.map((b) => ({ x0: b.x0, x1: b.x1, n: b.edges.length })),
+    islands: islands.map((b) => ({ x0: b.x0, x1: b.x1, n: b.edges.length })),
+    litNodes: [...litNodes].sort((a, b) => a - b),
+    closed: litSet.size + new Set(unlitEdges).size === B.total,
+    done: unlit.length === 0,
+  };
+}
+
+/**
  * 岛屿快照：岛的形状画进 64² 小图（这里用几个圆 + 噪声边），放大显示时用"阈值 + 窄过渡"把模糊边收脆，
  * 再描一圈边 —— 小图存得少，放大后边缘依然干净（911913981731885056 "crisping them back up"）。
  * 返回一个 canvas（size × size）。

@@ -98,7 +98,7 @@ function imgDiff(A, B) {
   await settle();
   const cat = await p.evaluate(() => window.r56cat);
   const s1 = await shot(); await settle(); const s2 = await shot();
-  fs.writeFileSync(path.join(dir, 'module-catalog-parts-r189.png'), await p.screenshot({ type: 'png' }));
+  fs.writeFileSync(path.join(dir, 'module-catalog-parts-r302.png'), await p.screenshot({ type: 'png' }));
 
   check('页面读到目录', cat.pieces > 20, `${cat.pieces} 块 / ${cat.families} 族 / tris ${cat.tris}`);
   check('部位分色默认开', cat.partsOn === true, `partsOn=${cat.partsOn}`);
@@ -116,7 +116,7 @@ function imgDiff(A, B) {
   await settle();
   const cat0 = await p.evaluate(() => window.r56cat);
   const s3 = await shot();
-  fs.writeFileSync(path.join(dir, 'module-catalog-wall-only-r189.png'), await p.screenshot({ type: 'png' }));
+  fs.writeFileSync(path.join(dir, 'module-catalog-wall-only-r302.png'), await p.screenshot({ type: 'png' }));
   check('关档读数归零', cat0.partsOn === false && cat0.scenePartColors.roof === 0 && cat0.scenePartColors.base === 0,
     `partsOn=${cat0.partsOn} roof=${cat0.scenePartColors.roof} base=${cat0.scenePartColors.base}`);
   check('关档仍保留墙身分色', cat0.scenePartColors.wall >= cat0.sceneModulesStat, `wall ${cat0.scenePartColors.wall}`);

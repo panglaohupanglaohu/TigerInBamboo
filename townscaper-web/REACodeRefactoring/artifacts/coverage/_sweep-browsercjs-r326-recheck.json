@@ -1,0 +1,14 @@
+{
+  "source": "recheck",
+  "note": "r326：grid-thick-browser 判据改为「实测中位 ≈ 折算名义(line)」+ 460 高回位对照后单跑复验",
+  "total": 1,
+  "bad": 0,
+  "results": [
+    {
+      "f": "grid-thick-browser.cjs",
+      "code": 0,
+      "ms": 61200,
+      "tail": "ok:true geoOk:true pxOk:true px460Ok:true offOk:true | median@900=3 vs line 3.91 | median@460=2 vs line 2 | runs on/off 1278/513"
+    }
+  ]
+}

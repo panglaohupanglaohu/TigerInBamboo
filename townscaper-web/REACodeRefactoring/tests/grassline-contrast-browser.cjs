@@ -219,17 +219,43 @@ const OUT = 'artifacts/coverage';
 
       const ink = {};
       const shots = {};
+      /** 开/关两档的**逐像素**亮度差（r380）：阈值无关、方向可判。
+       * 旧判据用 ringDarkFrac（cut = 0.62×中心色）是自归一化指标 —— 草卡本体一旦整体暗于
+       * 0.62×中心（本片这张棕色灌木丛就是），环上像素无论有没有墨线都算 dark，占比卡在 0.82 下不去，
+       * A 档必然假红（r150 时卡体偏亮才量到 0.855→0.575）。改成直接数「变暗/变亮」像素。 */
+      const lumOf = (arr, x, y) => { const i = (y * W + x) * 4; return 0.2126 * arr[i] + 0.7152 * arr[i + 1] + 0.0722 * arr[i + 2]; };
+      const inkDelta = (A, B, win) => {
+        let darker = 0, brighter = 0, ringDarker = 0, ringBrighter = 0, maxUp = 0, maxDown = 0;
+        for (let dy = -win; dy <= win; dy++) for (let dx = -win; dx <= win; dx++) {
+          const x = C.x + dx, y = C.y + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+          const lo = lumOf(A, x, y), ln = lumOf(B, x, y);
+          if (lo > 240 && ln > 240) continue;                   // 白底
+          const d = ln - lo;
+          maxUp = Math.max(maxUp, d); maxDown = Math.min(maxDown, d);
+          const isDark = d < -8, isBright = d > 8;
+          if (isDark) darker++; else if (isBright) brighter++;
+          let nearBg = false;
+          for (let ey = -2; ey <= 2 && !nearBg; ey++) for (let ex = -2; ex <= 2; ex++) {
+            const x2 = x + ex, y2 = y + ey;
+            if (x2 < 0 || y2 < 0 || x2 >= W || y2 >= H) { nearBg = true; break; }
+            if (lumOf(A, x2, y2) > 240 || lumOf(B, x2, y2) > 240) { nearBg = true; break; }
+          }
+          if (nearBg) { if (isDark) ringDarker++; else if (isBright) ringBrighter++; }
+        }
+        return { darker, brighter, ringDarker, ringBrighter, maxUp: +maxUp.toFixed(1), maxDown: +maxDown.toFixed(1) };
+      };
       const runCase = (name, cand) => {
         if (!cand) return null;
         setCam(pos[cand.i], cand.cp); putMatrix(cand.i);
         gl.u.uGL.value = 1; gl.u.uGLDebug.value = 1; shoot(BLACK);
         const vGpu = vCenter(4, encoded);
         gl.u.uGLDebug.value = 0;
-        gl.u.uGL.value = 0; shoot(WHITE); const offS = inkStats(30); const pngOff = png(buf);
-        gl.u.uGL.value = 1; shoot(WHITE); const onS = inkStats(30); const pngOn = png(buf);
+        gl.u.uGL.value = 0; shoot(WHITE); const offBuf = buf.slice(); const offS = inkStats(30); const pngOff = png(buf);
+        gl.u.uGL.value = 1; shoot(WHITE); const onBuf = buf.slice(); const onS = inkStats(30); const pngOn = png(buf);
         gl.u.uGL.value = 1; shoot(WHITE); const onS2 = inkStats(30);         // 同状态两帧噪声
         shots[name] = { off: pngOff, on: pngOn };
-        return { i: cand.i, aEdge: aEdge[cand.i], vCpu: +cand.s.toFixed(3), vGpu, off: offS, on: onS, noise: Math.abs(onS.dark - onS2.dark) };
+        return { i: cand.i, aEdge: aEdge[cand.i], vCpu: +cand.s.toFixed(3), vGpu, off: offS, on: onS,
+          delta: inkDelta(offBuf, onBuf, 30), noise: Math.abs(onS.dark - onS2.dark) };
       };
       ink.A = runCase('A', candA[0]);
       ink.B = runCase('B', candB[0]);
@@ -294,8 +320,13 @@ const OUT = 'artifacts/coverage';
     assert.ok(R.gpu.n >= 30, 'gpu sample count');
     assert.ok(R.gpu.maxDiff === null || R.gpu.maxDiff < 0.08, 'GPU readback matches JS twin per tuft');
     assert.ok(R.ink.A && R.ink.A.aEdge === 1 && R.ink.A.vGpu !== null && R.ink.A.vGpu < 0.15, 'case A: static edge flag but low sampled contrast');
-    assert.ok(R.ink.A.on.ringDarkFrac < R.ink.A.off.ringDarkFrac * 0.75, 'case A: silhouette ink collapses once it samples the background');
+    // A 档：静态 aEdge=1 但背景同色 ⇒ 开档后轮廓只能**变亮**，一个像素都不许变暗（r380 换阈值无关判据）
+    assert.ok(R.ink.A.delta.ringBrighter > 0 && R.ink.A.delta.ringDarker === 0,
+      `case A: silhouette ink collapses once it samples the background (ring ${R.ink.A.delta.ringBrighter}↑/${R.ink.A.delta.ringDarker}↓)`);
     assert.ok(R.ink.A.on.ringLum > R.ink.A.off.ringLum + 10, 'case A: silhouette band brightens (= no outline)');
+    // B 档：静态 aEdge=0 但背景差大 ⇒ 开档后只能**变暗**
+    assert.ok(R.ink.B.delta.ringDarker > 0 && R.ink.B.delta.ringBrighter === 0,
+      `case B: silhouette ink thickens from the background difference (ring ${R.ink.B.delta.ringBrighter}↑/${R.ink.B.delta.ringDarker}↓)`);
     assert.ok(R.ink.B && R.ink.B.aEdge === 0 && R.ink.B.vGpu > 0.5, 'case B: no static edge flag but high sampled contrast');
     assert.ok(R.ink.B.on.ringDarkFrac >= R.ink.B.off.ringDarkFrac, 'case B: silhouette ink thickens from the background difference');
     assert.ok(R.ink.B.on.dark > R.ink.B.off.dark * 1.1, 'case B: ink area grows (+10% at least)');

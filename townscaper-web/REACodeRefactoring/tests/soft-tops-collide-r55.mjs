@@ -23,26 +23,36 @@ const GRIDS = { quad: () => buildQuadGrid({ radius: 14, hexSize: 1 }), mixed: ()
 const mesh = (w, shape, flags) => { Object.assign(w, flags); const m = new MeshWriter(); const r = buildTerrain(m, w, { L, shape }); return { verts: m.pos.length / 3, r, surf: w.terrainSurface }; };
 const near = (p, q, e = 1e-9) => Math.abs(p[0] - q[0]) < e && Math.abs(p[1] - q[1]) < e && Math.abs(p[2] - q[2]) < e;
 
-/** crack check: wherever two neighbouring top fans disagree in height at a shared corner, wall quads on that edge cover the gap. */
-function cracks(w, surf) {
-  const top = new Map(); for (const t of surf.tops) top.set(t.cell * 64 + t.edge, t);
+/** crack check: wherever two neighbouring top fans disagree in height at a shared corner, wall quads on that edge cover the gap.
+ *  r343：角点身份必须由**顶点 id** 决定。弯边（hierarchical 档）把顶面扇形拆成两条记录
+ *  [ctr,ring[i],mq] / [ctr,mq,ring[j]]，旧写法按记录位序配对（tc.t[1] ↔ to.t[2]）会把「角点」当成「B 样条中点」
+ *  比（实测 3 处等高角落差 0.20–0.24）。现在是「该格该边的最终扇顶点集合里必须含这个顶点在这一层的角点」。 */
+function cracks(w, surf, shape, L, sc = null) {
+  const fan = new Map(); for (const t of surf.tops) { const k = t.cell * 64 + t.edge; if (!fan.has(k)) fan.set(k, []); fan.get(k).push(...t.t); }
   const walls = new Map(); for (const q of surf.walls) { const k = q.cell * 64 + q.edge; if (!walls.has(k)) walls.set(k, []); walls.get(k).push(q.q); }
+  const has = (k, p) => (fan.get(k) ?? []).some((q) => Math.abs(q[0] - p[0]) < 1e-9 && Math.abs(q[1] - p[1]) < 1e-9 && Math.abs(q[2] - p[2]) < 1e-9);
+  const cornerAt = (vid, y) => { const [x, z] = shape.at(w.grid.verts[vid], y / L); return [x, y, z]; };
+  const yOf = (cid, vid, g) => sc?.y(cid, vid) ?? g * L;
   let checked = 0, gaps = 0, bad = [];
   for (const c of w.cells) for (let i = 0; i < c.n; i++) {
     const oid = c.edgeNeighbors[i]; if (oid < 0 || oid < c.id) continue; const o = w.cells[oid];
     if (w.river[c.id] || w.river[oid]) continue;
     const full = (x) => { const g = w.ground(x), m = (1 << g) - 1; return w.solid[x.id] === m && w.rock[x.id] === m; };
     if (!full(c) || !full(o)) continue;   // caves / overhangs are real openings, not cracks
-    const k = o.edgeNeighbors.indexOf(c.id), tc = top.get(c.id * 64 + i), to = top.get(oid * 64 + k); if (!tc || !to) continue;
-    // c edge i: ring[i]=a, ring[i+1]=b ; o edge k: ring[k]=b, ring[k+1]=a
-    const ends = [[tc.t[1], to.t[2], 0, 3, 1, 2], [tc.t[2], to.t[1], 1, 2, 0, 3]];
-    for (const [pc, po, cb, ct, ob, ot] of ends) {
+    const k = o.edgeNeighbors.indexOf(c.id), kc = c.id * 64 + i, ko = oid * 64 + k;
+    if (!fan.has(kc) || !fan.has(ko)) continue;
+    const j = (i + 1) % c.n, kb = (k + 1) % o.n;
+    // 角 A：c.ring[i] ↔ o.ring[k+1]（c 的墙边 0/3，o 的墙边 1/2）；角 B：c.ring[j] ↔ o.ring[k]（c 1/2，o 0/3）
+    for (const [vid, cb, ct, ob, ot] of [[c.pts[i].id, 0, 3, 1, 2], [c.pts[j].id, 1, 2, 0, 3]]) {
+      const yc = yOf(c.id, vid, w.ground(c)), yo = yOf(oid, vid, w.ground(o));
+      const pc = cornerAt(vid, yc), po = cornerAt(vid, yo);
+      assert.ok(has(kc, pc) && has(ko, po), `both fans draw the shared vertex's own corner (cell ${c.id}/${oid} v${vid})`);
       checked++;
-      const lo = Math.min(pc[1], po[1]), hi = Math.max(pc[1], po[1]); if (hi - lo < 1e-9) { assert.ok(near(pc, po), 'equal-height shared corner must share xz'); continue; }
+      const lo = Math.min(yc, yo), hi = Math.max(yc, yo); if (hi - lo < 1e-9) { assert.ok(near(pc, po), 'equal-height shared corner must share xz'); continue; }
       gaps++;
-      const iv = [...(walls.get(c.id * 64 + i) ?? []).map((q) => [q[cb], q[ct]]), ...(walls.get(oid * 64 + k) ?? []).map((q) => [q[ob], q[ot]])].map(([b, t]) => [b[1], t[1]]).sort((x, y) => x[0] - y[0]);
+      const iv = [...(walls.get(kc) ?? []).map((q) => [q[cb], q[ct]]), ...(walls.get(ko) ?? []).map((q) => [q[ob], q[ot]])].map(([b, t]) => [b[1], t[1]]).sort((x, y) => x[0] - y[0]);
       let reach = lo; for (const [b, t] of iv) if (b <= reach + 1e-9) reach = Math.max(reach, t);
-      if (reach < hi - 1e-9) bad.push({ c: c.id, o: oid, lo, hi, reach });
+      if (reach < hi - 1e-9) bad.push({ c: c.id, o: oid, v: vid, lo, hi, reach });
     }
   }
   return { checked, gaps, bad };
@@ -62,11 +72,11 @@ for (const kind of ['quad', 'mixed']) for (const seed of [7, 11]) {
   assert.equal(off.verts, base.verts, 'recording does not change geometry');
   const offProfile = meshSlopeProfile(off.surf);
   assert.equal(offProfile.top.soft + offProfile.top.steep, 0, 'without soft tops every drawn top is flat');
-  assert.deepEqual(cracks(w, off.surf).bad, [], 'legacy mesh is closed at neighbour corners');
+  assert.deepEqual(cracks(w, off.surf, shape, L).bad, [], 'legacy mesh is closed at neighbour corners');
   const on = mesh(w, shape, { softTops: true, terrainCollide: true });
   const sc = softCorners(w, { L });
   assert.ok(sc.vertices > 5 && sc.groups > 5, `soft corners exist on softSlopes terrain (${kind} ${seed}: ${sc.vertices})`);
-  const crack = cracks(w, on.surf);
+  const crack = cracks(w, on.surf, shape, L, sc);
   assert.deepEqual(crack.bad, [], 'soft tops: every height gap at a shared corner is closed by a wall');
   const onProfile = meshSlopeProfile(on.surf); if (process.env.DBG) console.log('DBG', kind, seed, sc.vertices, onProfile.top, offProfile.wallArea, onProfile.wallArea);
   assert.ok(onProfile.top.soft > 0 && (sc.vertices < 50 || onProfile.top.soft > 5), 'continuous slopes appear as sloped top area');
