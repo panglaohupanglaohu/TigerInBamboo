@@ -183,9 +183,14 @@ function sampleBilinear(mask, S, x, y) {
  *      两个都是可量的量，再也不用跟噪声频率换算。
  */
 export function beadEdge(ctx, mask, S, { r = 2.4, spacing = 4.4, color, rimColor, jitter = 0.22, seed = 7 } = {}) {
+  const beads = beadList(mask, S, { r, spacing, jitter, seed }), n = beads.length;
+  return stampBeads(ctx, beads, { color, rimColor, n, spacing, r });
+}
+
+/** 珠位表（beadEdge 的取点部分，R 拆出来给纯像素版复用）：[[x, y, 半径, 该点 mask 值]]。 */
+export function beadList(mask, S, { r = 2.4, spacing = 4.4, jitter = 0.22, seed = 7 } = {}) {
   const beads = [];
   const step = spacing;
-  let n = 0;
   for (let gy = 0; gy < S; gy += step) {
     for (let gx = 0; gx < S; gx += step) {
       // 网格抖动，避免珠子排成正交阵列（那样边界会出现 45°/90° 的方向性）
@@ -198,9 +203,12 @@ export function beadEdge(ctx, mask, S, { r = 2.4, spacing = 4.4, color, rimColor
       if (m < 0.12 || m > 0.90) continue;
       const rr = r * (1 + (hash2(gx | 0, gy | 0, seed + 9) - 0.5) * 2 * jitter);
       beads.push([jx, jy, rr, m]);
-      n++;
     }
   }
+  return beads;
+}
+
+function stampBeads(ctx, beads, { color, rimColor, n, spacing, r }) {
   // 两遍盖章：先铺一圈**更大**的暗色珠（露出来的部分就成了外包络上的"壳"），
   // 再压上亮色珠。第一版把暗色画成 r*0.72 的小圆 → 每颗珠子变成甜甜圈，
   // 4× 放大看是一串空心环，明显不对；壳只应该出现在并集的**外沿**。
@@ -475,6 +483,62 @@ export function measureBeadPeriod(canvas, y0 = 8, y1 = null) {
 }
 
 /* ────────────────────────── 共享 World 接入（R 新增） ────────────────────────── */
+
+/** 纯像素盖一颗硬边圆（边缘 1px 按覆盖率抗锯齿，≈ canvas arc），alpha 混合到 RGBA 上。 */
+function stampDisc(data, S, cx, cy, r, rgb, alpha) {
+  const x0 = Math.max(0, Math.floor(cx - r - 1)), x1 = Math.min(S - 1, Math.ceil(cx + r + 1));
+  const y0 = Math.max(0, Math.floor(cy - r - 1)), y1 = Math.min(S - 1, Math.ceil(cy + r + 1));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const cov = clamp(r - Math.hypot(x + 0.5 - cx, y + 0.5 - cy) + 0.5, 0, 1);
+    if (cov <= 0) continue;
+    const a = alpha * cov, i = (y * S + x) * 4;
+    for (let k = 0; k < 3; k++) data[i + k] = Math.round(data[i + k] + (rgb[k] - data[i + k]) * a);
+  }
+}
+
+/**
+ * 纯像素版 + 第②步扇贝珠（第 58 批补：三维层原先没有珠）。与 blotchTexture 同参：
+ * 珠半径 3.0px、间距 3.8px（640 帧，按 size/640 换算），seed+3；壳色 = lit 混 22% 赭 (120,60,30)、α0.55，
+ * 两遍都在 globalAlpha 0.75 下盖；深处（m>0.8）的珠不铺壳。opts.bead === false（moss 湿笔）不盖珠。
+ * @returns {{data:Uint8Array, size:number, field:object, bead:null|{beads:number, spacing:number, r:number}}}
+ */
+export function blotchPixelsBeaded(size = 256, opts = {}) {
+  const out = blotchPixels(size, opts);
+  if (opts.bead === false) return { ...out, bead: null };
+  const S = out.size, px = S / MEASURED.frame;
+  const lit = opts.blotch ?? MEASURED.blotchLit;
+  const r = (opts.beadR ?? 3.0) * px, spacing = (opts.beadGap ?? 3.8) * px;
+  const beads = beadList(out.field.mask, S, { r, spacing, seed: (opts.seed ?? 1337) + 3 });
+  const color = opts.beadColor ?? lit;
+  const rim = opts.rimColor === null ? null : (opts.rimColor ?? mixRGB(lit, [120, 60, 30], 0.22));
+  if (rim) for (const [x, y, rr, m] of beads) if (m <= 0.8) stampDisc(out.data, S, x, y, rr * 1.28, rim, 0.75 * 0.55);
+  for (const [x, y, rr] of beads) stampDisc(out.data, S, x, y, rr, color, 0.75);
+  return { ...out, bead: { beads: beads.length, spacing, r } };
+}
+
+/**
+ * 边界粗糙度（纯像素，全图）：色斑判据同 measureEdgeRoughness（R−G>34）；
+ * 每行取所有"色斑 / 非色斑"穿越点，按行间最近穿越配对求 Δx，减去 ±4 行滑动均值后的 rms。
+ * 扇贝珠让外包络逐行起伏 → rms 变大；光滑软边 → rms 小。
+ */
+export function edgeRoughnessPixels(data, S) {
+  const isB = (x, y) => data[(y * S + x) * 4] - data[(y * S + x) * 4 + 1] > 34;
+  const rows = [];
+  for (let y = 0; y < S; y++) { const xs = []; for (let x = 1; x < S; x++) if (isB(x, y) !== isB(x - 1, y)) xs.push(x); rows.push(xs); }
+  const res = [];
+  for (let y = 4; y < S - 4; y++) for (const x of rows[y]) {
+    // 沿边界走 ±4 行：每行取离 x 最近的穿越；断了就放弃这一点
+    const tr = [];
+    let cur = x, ok = true;
+    for (let k = 1; k <= 4 && ok; k++) { const n = rows[y + k].reduce((b, v) => (Math.abs(v - cur) < Math.abs(b - cur) ? v : b), Infinity); if (Math.abs(n - cur) > 3) ok = false; else { tr.push(n); cur = n; } }
+    cur = x;
+    for (let k = 1; k <= 4 && ok; k++) { const n = rows[y - k].reduce((b, v) => (Math.abs(v - cur) < Math.abs(b - cur) ? v : b), Infinity); if (Math.abs(n - cur) > 3) ok = false; else { tr.push(n); cur = n; } }
+    if (!ok) continue;
+    const mean = (tr.reduce((a, v) => a + v, 0) + x) / (tr.length + 1);
+    res.push(x - mean);
+  }
+  return { rms: res.length ? Math.sqrt(res.reduce((a, v) => a + v * v, 0) / res.length) : 0, n: res.length };
+}
 
 /**
  * 纯像素版贴图（不要画布）：blotchField + 内部 mottle，与 blotchTexture 第①步逐像素相同；

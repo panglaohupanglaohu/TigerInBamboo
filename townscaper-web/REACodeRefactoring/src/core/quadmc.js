@@ -349,3 +349,147 @@ export function worldSurfaceNets(world, opts = {}) {
   const { verts, polys } = surfaceNets(lat, field);
   return { verts: verts.map(toWorld), polys, tris: fanTriangles(polys), lat };
 }
+
+/**
+ * R58：直接在 World 自己的网格上做对偶 surface nets（补"只处理 4 价格角"的欠账）。
+ * worldLattice 把世界重采样到一张方格上再跑 surfaceNets，所以每个格角永远是 4 价、输出全是四边形；
+ * 原帖 1163836000688365571 的底子是不规则网格（f020：顶点有 3 价也有 4 价，输出"有四边形也有三角形"），
+ * 混合网格（三角格 + 方格，1447494168448753667）上这条更明显。这里不重采样，拓扑直接取网格本身：
+ *   采样点（原版的"格角"）= 格心 × 层心，体素 (c, k) 是否实心；k = 0 与最高层之上、网格外都算空。
+ *   对偶棱柱（原版的"格"）= 网格顶点 v × 层间夹层 k（第 k 层心到第 k+1 层心），一个棱柱一个顶点，
+ *   顶点 = 它所有变号棱交点的均值（原则 ①）。交点：竖直棱取层界面 k·L，水平棱取两格公共边中点、层心高。
+ *   每条变号棱出一个多边形（原则 ②，按棱不按角）：
+ *     竖直棱 (c,k)-(c,k+1) → 围着 c 的 n 个格角 → n 边形（三角格出三角形，方格出四边形）
+ *     水平棱 (c,k)-(d,k) 跨公共边 (v1,v2) → (v1,k−1)(v2,k−1)(v2,k)(v1,k) 四边形
+ *   绕向统一为法线从实心指向空。3 价、5 价、6 价格角都不需要特判：一条边周围的面按棱数，不按角的价数。
+ * 返回 {verts:[[x,y,z]], polys, tris, stats:{tri, quad, vertical, horizontal}}（世界坐标，y 竖直）。
+ */
+export function worldDualNets(world, { L = 0.5, maxLevel = 16, builtOnly = false, split = true } = {}) {
+  const cells = world.grid.cells;
+  let H = 0;
+  for (const c of cells) { const m = world.solid[c.id]; if (m) H = Math.max(H, 32 - Math.clz32(m)); }
+  H = Math.min(H, maxLevel);
+  const mask = (c) => (builtOnly ? world.solid[c.id] & ~world.rock[c.id] : world.solid[c.id]);
+  const occ = (c, k) => !!c && k >= 1 && k <= H && ((mask(c) >> (k - 1)) & 1) === 1;
+  const S = H + 1, polys = [];   // {keys:[棱柱键], x,y,z 交点, sc/sk 实心那一侧体素}
+  const pk = (vid, k) => vid * S + k;
+  let vertical = 0, horizontal = 0;
+  for (const c of cells) {
+    // 竖直棱：第 k 层与第 k+1 层（k = 0 是地下空层）
+    for (let k = 0; k <= H; k++) {
+      const a = occ(c, k), b = occ(c, k + 1);
+      if (a === b) continue;
+      const keys = c.pts.map((p) => pk(p.id, k));
+      polys.push({ keys: a ? keys : keys.reverse(), x: c.cx, y: k * L, z: c.cz, sc: c.id, sk: a ? k : k + 1 });   // pts 扇形绕序朝 +Y：下实上空 → 法线朝上
+      vertical++;
+    }
+    // 水平棱：跨第 i 条边；网格外算空。每条内部边只由 id 小的一侧处理
+    for (let i = 0; i < c.n; i++) {
+      const dId = c.edgeNeighbors[i];
+      if (dId >= 0 && dId < c.id) continue;
+      const d = dId >= 0 ? cells[dId] : null;
+      const v1 = c.pts[i], v2 = c.pts[(i + 1) % c.n];
+      const mx = (v1.x + v2.x) / 2, mz = (v1.z + v2.z) / 2;
+      for (let k = 1; k <= H; k++) {
+        const a = occ(c, k), b = occ(d, k);
+        if (a === b) continue;
+        const q = [pk(v1.id, k - 1), pk(v2.id, k - 1), pk(v2.id, k), pk(v1.id, k)];
+        // q 的法线 ∝ (−ez, 0, ex)（e = v2 − v1）；要与「实心 → 空」同向
+        const ex = v2.x - v1.x, ez = v2.z - v1.z, ox = mx - c.cx, oz = mz - c.cz;
+        const dot = (-ez * ox + ex * oz) * (a ? 1 : -1);
+        polys.push({ keys: dot >= 0 ? q : q.reverse(), x: mx, y: (k - 0.5) * L, z: mz, sc: a ? c.id : dId, ec: a ? dId : c.id, sk: k });
+        horizontal++;
+      }
+    }
+  }
+  // 角并查集：同一棱柱上的面角按「共用对偶边」连成扇；一个连通扇 = 一个输出顶点（顶点 = 扇内各变号棱交点均值）。
+  // 对偶边被 4 个面共用（歧义面：同一圈里实心 / 空交替两次）时，按"实心连续段"配对——
+  // 对角相接的两块实心各自成面（实心按面相邻连通），于是一个棱柱拆成两个顶点，输出保持流形。
+  const base = new Int32Array(polys.length + 1);
+  for (let i = 0; i < polys.length; i++) base[i + 1] = base[i] + polys[i].keys.length;
+  const par = new Int32Array(base[polys.length]).map((_, i) => i);
+  const find = (x) => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+  const uni = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  const dualEdges = new Map();
+  polys.forEach((p, pi) => p.keys.forEach((kA, j) => {
+    const kB = p.keys[(j + 1) % p.keys.length], e = kA < kB ? kA + ',' + kB : kB + ',' + kA;
+    let l = dualEdges.get(e); if (!l) dualEdges.set(e, (l = []));
+    l.push({ pi, ca: base[pi] + j, cb: base[pi] + (j + 1) % p.keys.length, kA });
+  }));
+  const vertOf = (key) => Math.floor(key / S), levOf = (key) => key % S;
+  const runCache = new Map();
+  // 第 k 层、围着格角 v 的实心格沿「过 v 的边」连成的段，返回段内最小格 id
+  // fill = true 找实心段，false 找空段；ks = 允许走的层（3D 时含上下层，同格上下相连）
+  const runAround = (vid, k, cid, fill = true, ks = [k]) => {
+    const ck = vid + ':' + ks.join('/') + ':' + fill + ':' + cid + ':' + k;
+    if (runCache.has(ck)) return runCache.get(ck);
+    const is = (id, kk) => (id < 0 ? !fill : occ(cells[id], kk) === fill);
+    const seen = new Set([cid + '@' + k]), st = [[cid, k]], out = [];
+    while (st.length) {
+      const [id, kk] = st.pop();
+      if (kk === k) out.push(id);
+      if (id < 0) continue;   // 网格外的空只作为一个点
+      const c = cells[id], j = c.pts.findIndex((p) => p.id === vid);
+      const nx = [c.edgeNeighbors[j], c.edgeNeighbors[(j + c.n - 1) % c.n]].map((d) => [d, kk]);
+      for (const k2 of ks) if (Math.abs(k2 - kk) === 1) nx.push([id, k2]);
+      for (const [d, k2] of nx) { const key = d + '@' + k2; if (!seen.has(key) && is(d, k2)) { seen.add(key); st.push([d, k2]); } }
+    }
+    const r = Math.min(...out);
+    runCache.set(ck, r);
+    return r;
+  };
+  let ambiguous = 0;
+  for (const l of dualEdges.values()) {
+    let groups;
+    if (l.length === 2 || !split) groups = [l];
+    else {
+      ambiguous++;
+      const k1 = l[0].kA, k2 = polys[l[0].pi].keys[l[0].cb - base[l[0].pi]];
+      const sameV = vertOf(k1) === vertOf(k2), lev = Math.max(levOf(k1), levOf(k2));
+      const m = new Map();
+      for (const u of l) {
+        const p = polys[u.pi];
+        let g;
+        if (!sameV) g = p.sc + ':' + p.sk;
+        else {
+          // 2D 鞍点：两块对角实心若经上下层在本格角处连通，则实心是一整块、空被切开 → 按空段配对；否则按实心段配对
+          const v = vertOf(k1), ks3 = [lev - 1, lev, lev + 1];
+          const solid3 = runAround(v, lev, polys[l[0].pi].sc, true, ks3);
+          const linked = l.every((x) => runAround(v, lev, polys[x.pi].sc, true, ks3) === solid3);
+          g = linked ? 'e' + runAround(v, lev, p.ec, false) : 'r' + runAround(v, lev, p.sc);
+        }
+        let arr = m.get(g); if (!arr) m.set(g, (arr = [])); arr.push(u);
+      }
+      groups = [...m.values()];
+    }
+    for (const g of groups) for (let i = 1; i < g.length; i++) {
+      // 两个面同用这条对偶边，方向相反：u 的 ca 端与 w 的 cb 端是同一个棱柱
+      const u = g[0], w = g[i];
+      if (u.kA === polys[w.pi].keys[(w.cb - base[w.pi])]) { uni(u.ca, w.cb); uni(u.cb, w.ca); } else { uni(u.ca, w.ca); uni(u.cb, w.cb); }
+    }
+  }
+  const acc = new Map(), verts = [];
+  const out = polys.map((p, pi) => p.keys.map((_, j) => {
+    const r = find(base[pi] + j);
+    let v = acc.get(r);
+    if (v === undefined) { v = verts.length; acc.set(r, v); verts.push([0, 0, 0, 0]); }
+    const a = verts[v]; a[0] += p.x; a[1] += p.y; a[2] += p.z; a[3]++;
+    return v;
+  }));
+  for (const a of verts) { a[0] /= a[3]; a[1] /= a[3]; a[2] /= a[3]; a.length = 3; }
+  return { verts, polys: out, tris: fanTriangles(out), stats: { tri: out.filter((p) => p.length === 3).length, quad: out.filter((p) => p.length === 4).length, vertical, horizontal, ambiguous } };
+}
+
+/** 网格质量：每条无向边被几个面用；hole = 只被 1 个面用的边，nonManifold = 被 >2 个面用的边，flip = 同向重复（绕向不一致）。 */
+export function meshEdgeAudit(polys) {
+  const use = new Map(), dir = new Map();
+  for (const p of polys) for (let i = 0; i < p.length; i++) {
+    const a = p[i], b = p[(i + 1) % p.length], k = a < b ? a + ',' + b : b + ',' + a;
+    use.set(k, (use.get(k) || 0) + 1);
+    dir.set(a + '>' + b, (dir.get(a + '>' + b) || 0) + 1);
+  }
+  let hole = 0, nonManifold = 0, flip = 0;
+  for (const n of use.values()) { if (n === 1) hole++; else if (n > 2) nonManifold++; }
+  for (const n of dir.values()) if (n > 1) flip++;
+  return { edges: use.size, hole, nonManifold, flip };
+}

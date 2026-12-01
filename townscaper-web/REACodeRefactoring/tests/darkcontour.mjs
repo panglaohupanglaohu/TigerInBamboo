@@ -56,10 +56,39 @@ for (const f of walls) {
 const dl = DC.worldDarkLines(world, { L: 0.5 });
 assert.ok(dl.creases.length > 0 && dl.outline.length > 0, `World 折缝 ${dl.creases.length} / 剪影边 ${dl.outline.length}`);
 
-// ⑤ 显示层：refresh 后场景里有线
+// ⑥ 第 58 批真剪影：封闭网格（无开放边）也出剪影；剪影边恰好一侧朝相机；换相机结果改变
+const closedF = DC.worldFaces(world, { L: 0.5, closed: true });
+assert.equal(DC.boundarySegments(closedF).length, 0, '封闭网格没有开放边（旧近似在这里出 0 条轮廓）');
+assert.ok(closedF.some((f) => f.kind === 'bottom'));
+const pairs = DC.edgePairs(closedF), eyeA = [20, 20, 18], eyeB = [-20, -20, 18];
+const silA = DC.silhouetteSegments(pairs, { eye: eyeA }), silB = DC.silhouetteSegments(pairs, { eye: eyeB });
+assert.ok(silA.length > 0 && silB.length > 0, `封闭网格剪影 ${silA.length}/${silB.length}`);
+const fr = (f, e) => (e[0] - f.center[0]) * f.n[0] + (e[1] - f.center[1]) * f.n[1] + (e[2] - f.center[2]) * f.n[2] > 0;
+const key = (s) => [s.a, s.b].map((p) => p.map((v) => v.toFixed(3)).join(',')).sort().join('|');
+const silKeys = new Set(silA.map(key));
+for (const e of pairs) if (e.fs.length === 2) assert.equal(silKeys.has(key(e)), fr(e.fs[0], eyeA) !== fr(e.fs[1], eyeA), '两面边：剪影 ⇔ 朝向翻转');
+const keysB = new Set(silB.map(key));
+assert.ok([...silKeys].some((k) => !keysB.has(k)), '换相机后剪影边集合改变');
+// 单个立方柱（3 层）从斜上方看：剪影 = 2 条顶边 + 2 条竖棱（各切 3 片）+ 2 条底边 = 10
+const g2 = decorateCells(buildQuadGrid({ radius: 4, hexSize: 1 })), w2 = new World(g2), cc = g2.cells[Math.floor(g2.cells.length / 2)];
+for (let k = 1; k <= 3; k++) w2.setSolid(cc, k, true);
+const f2 = DC.worldFaces(w2, { L: 0.5, closed: true });
+assert.equal(DC.boundarySegments(f2).length, 0);
+assert.equal(DC.silhouetteSegments(f2, { eye: [cc.cx + 5, cc.cz + 4, 6] }).length, 10, '方柱剪影 10 段');
+const dlE = DC.worldDarkLines(world, { L: 0.5, eye: eyeA });
+assert.equal(dlE.outline.length, silA.length);
+
+// ⑤ 显示层：refresh 后场景里有线；有相机时剪影随相机更新
 const scene = new THREE.Scene(), layer = FACTORIES.darkcontour({ scene, world, levelHeight: 0.5 });
 layer.refresh(world);
-assert.equal(layer.count, dl.creases.length + dl.outline.length);
+assert.ok(layer.silhouetteCount > 0 && layer.count > layer.silhouetteCount);
 assert.ok(scene.getObjectByName('lines-darkcontour').children.length >= 1);
 layer.dispose(); assert.equal(scene.children.length, 0);
-console.log(`✓ darkcontour：覆盖 ${cov.toFixed(1)}%，轮廓 ${px.length}px（中位 ${wd.p50}px），背光折缝 ${back.length}/${all.length}，World 折缝 ${dl.creases.length}`);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500); camera.position.set(eyeA[0], eyeA[2], eyeA[1]); camera.updateMatrixWorld();
+const scene2 = new THREE.Scene(), l2 = FACTORIES.darkcontour({ scene: scene2, world, levelHeight: 0.5, camera });
+l2.refresh(world);
+assert.equal(l2.silhouetteCount, silA.length, '层的剪影 = 相机位置处的剪影');
+camera.position.set(eyeB[0], eyeB[2], eyeB[1]); camera.updateMatrixWorld(); l2.update(0.016);
+assert.equal(l2.silhouetteCount, silB.length, '相机移动后层的剪影随之更新');
+l2.dispose(); assert.equal(scene2.children.length, 0);
+console.log(`✓ darkcontour：覆盖 ${cov.toFixed(1)}%，轮廓 ${px.length}px（中位 ${wd.p50}px），背光折缝 ${back.length}/${all.length}，World 折缝 ${dl.creases.length}，封闭网格剪影 ${silA.length}/${silB.length}`);

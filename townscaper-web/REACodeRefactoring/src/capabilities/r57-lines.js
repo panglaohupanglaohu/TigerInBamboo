@@ -17,7 +17,7 @@ const row = (id, cells, reason, score = cells.length) => ({ id, cells, focus: ce
 export const CAPS = [
   {
     meta: { id: 'lines.dark-contour', layer: 'world', kind: '世界', name: '深色 1px 轮廓 + 背光折缝', kind2: 'layer', layer3d: 'darkcontour',
-      summary: '1707497006640365880 逐像素量到的 (132,117,84) 深褐暗线：剪影外缘 1px + 崖顶折缝（夹角>18° 且背光才画），屏幕定宽、深度测试；不改体素。',
+      summary: '1707497006640365880 逐像素量到的 (132,117,84) 深褐暗线：剪影外缘 1px + 崖顶折缝（夹角>18° 且背光才画），屏幕定宽、深度测试；第 58 批起剪影 = 封闭地形网格上正 / 背面交界的真剪影边，随相机重算；不改体素。',
       sources: ['1707497006640365880'], targets: '所有陆地的剪影与台地折缝',
       ideas: ['townscaper-web/REACode/src/darkcontour.js'], modules: ['src/core/darkcontour.js'],
       keywords: ['轮廓', '描边', '暗线', '折缝', '线稿', 'contour', 'outline', 'crease'], params: {} },
@@ -28,7 +28,7 @@ export const CAPS = [
   },
   {
     meta: { id: 'lines.rim', layer: 'world', kind: '世界', name: '岛顶外缘 2px 白描线', kind2: 'layer', layer3d: 'rimline',
-      summary: 'Bad North 的岛顶白边：顶面邻格更低的边串成环、Chaikin 两轮磨角、屏幕定宽 2px 纯白、断口硬断；不改体素。',
+      summary: 'Bad North 的岛顶白边：顶面邻格更低的边串成环、Chaikin 两轮磨角、屏幕定宽 2px 纯白、断口硬断；线几何内收到顶面一侧（0.6px≈0.02 格，第 58 批）；不改体素。',
       sources: ['837027901853810688', '877995885250138119', '984703192465330176', '995034777756536833', '1022855252574437376', '1410697531424714752'],
       targets: '每块台面的外缘（lip）', ideas: ['townscaper-web/REACode/src/rimline.js'], modules: ['src/core/rimline.js'],
       keywords: ['白边', '描线', '外缘', '台面', '可读性', 'rim', 'lip', 'bad north'], params: {} },
@@ -41,7 +41,7 @@ export const CAPS = [
   },
   {
     meta: { id: 'lines.grass-edge', layer: 'world', kind: '世界', name: '草描边（对比度两次采样之差）', kind2: 'layer', layer3d: 'grassedge',
-      summary: '1590674061092212738「outline strength is determined by the difference between these two samples」：沿崖边撒草卡，脚下与背后各采一次对比度场，差值即描边强度，转相机不抖；不改体素。',
+      summary: '1590674061092212738「outline strength is determined by the difference between these two samples」：沿崖边撒草卡（第 58 批起为原页完整撒法：沿边高草 + 灌木 + 面内矮草），脚下与背后各采一次对比度场，差值即描边强度（顶边描边条 + 强时侧边两笔，按真实相机朝向 / 俯角），转相机不抖；不改体素。',
       sources: ['1590674061092212738'], targets: '崖边/临空边上的草', ideas: ['townscaper-web/REACode/src/grassedge.js'], modules: ['src/core/grassedge.js'],
       keywords: ['草', '描边', '对比度', '剪影', '崖边', 'grass', 'outline', 'contrast'], params: {} },
     match(w) {

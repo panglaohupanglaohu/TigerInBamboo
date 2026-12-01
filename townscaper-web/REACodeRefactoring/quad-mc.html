@@ -36,14 +36,16 @@ import { FACTORIES } from './src/capabilities/r57-grid-layers.js';
 const q = new URLSearchParams(location.search);
 const statEl = document.getElementById('stat');
 const inset = document.getElementById('inset');
-const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 16), seed: Number(q.get('seed') ?? 3) });
+const mixed = q.get('grid') === 'mixed';   // ?grid=mixed：三角+四边混合网格（3 价格角）
+const { world, index } = labIsland({ radius: Number(q.get('radius') ?? 16), seed: Number(q.get('seed') ?? 3), mixed });
 const stage = makeStage(document.getElementById('c'));
 stage.setWorld(world);
 const layer = FACTORIES.quadmc(layerHost(stage, world, index));
 layer.refresh(world);
 stage.onFrame((dt) => layer.update(dt));
 window.__lab = { layer, world, stage };
-import { MEASURED, makeLattice, islandField, surfaceNets, makeCam, drawLattice, drawSolid, drawBlocky, fanTriangles, redCoverage } from './src/core/quadmc.js';
+import { MEASURED, makeLattice, islandField, surfaceNets, makeCam, drawLattice, drawSolid, drawBlocky, fanTriangles, redCoverage, worldDualNets, meshEdgeAudit } from './src/core/quadmc.js';
+const audit = meshEdgeAudit(worldDualNets(world, { L: stage.levelHeight }).polys);
 stage.base.visible = false;
 const ctx = inset.getContext('2d', { willReadFrequently: true }), W = inset.width, H = inset.height;
 const cam = makeCam({ cx: W / 2, cy: 168, w: 25, h: 14.4, zh: 19 });
@@ -56,8 +58,9 @@ function draw() {
   drawLattice(ctx, lat, cam, { color: '#3b3b3b' });
   const nt = modeEl.value === 'nets' ? drawSolid(ctx, verts, tris, cam) : (drawBlocky(ctx, lat, field, cam), 0);
   const cover = redCoverage(ctx, W, H);
-  window.__lab.stats = { mode: modeEl.value, tris2d: nt, verts2d: verts.length, cover, tris3d: layer.count };
-  statEl.textContent = `2D 原型：顶点 ${verts.length}  四边形 ${polys.length}  三角 ${nt}  红色覆盖 ${cover.toFixed(1)}%\n3D 共享岛：三角 ${layer.count}（层高 ${stage.levelHeight}，底部封口、海面不出假地板）\n缺口：只处理 4 价格角；不规则网格的 3 价角未做`;
+  const st = layer.stats;
+  window.__lab.stats = { mode: modeEl.value, tris2d: nt, verts2d: verts.length, cover, tris3d: layer.count, grid: mixed ? 'mixed' : 'quad', dual: st, audit };
+  statEl.textContent = `2D 原型：顶点 ${verts.length}  四边形 ${polys.length}  三角 ${nt}  红色覆盖 ${cover.toFixed(1)}%\n3D ${mixed ? '混合' : '四边形'}网格岛（格角对偶网）：三角渲染 ${layer.count}；对偶面 三角 ${st.tri} / 四边 ${st.quad}，鞍点拆分 ${st.ambiguous}\n网格检查：洞边 ${audit.hole}  非流形边 ${audit.nonManifold}  绕向冲突 ${audit.flip}（?grid=mixed 看 3 价格角）`;
 }
 modeEl.onchange = draw; draw();
 document.getElementById('base').onchange = (e) => { stage.base.visible = e.target.checked; };

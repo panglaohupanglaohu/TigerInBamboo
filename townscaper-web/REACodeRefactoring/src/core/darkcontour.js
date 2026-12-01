@@ -321,7 +321,7 @@ const area2 = (pts) => { let s = 0; for (let i = 0; i < pts.length; i++) { const
  * 底边落到邻格顶高——与原模块 islandFaces 的"只在高度差处生成侧壁"一致。
  * @returns {Array<{pts:number[][], center:number[], n:number[], cell:number, kind:'top'|'wall', color:string}>}
  */
-export function worldFaces(world, { L = 0.5, topOf = null } = {}) {
+export function worldFaces(world, { L = 0.5, topOf = null, closed = false } = {}) {
   const cells = world.grid ? world.grid.cells : world.cells;
   const T = topOf || ((c) => (world.top ? world.top(c) : 0));
   const faces = [];
@@ -342,19 +342,68 @@ export function worldFaces(world, { L = 0.5, topOf = null } = {}) {
       // 逆时针环上的边 a→b，外侧在右手：墙按 [b上, a上, a下, b下] 排，法线朝外
       let a = c.pts[i], b = c.pts[(i + 1) % n];
       if (rev) [a, b] = [b, a];
-      const y0 = nt * L;
-      const wall = { pts: [[b.x, b.z, y], [a.x, a.z, y], [a.x, a.z, y0], [b.x, b.z, y0]], center: [(a.x + b.x) / 2, (a.z + b.z) / 2, (y + y0) / 2], cell: c.id, kind: 'wall', color: shade('#8d7f63', 0.84) };
-      wall.n = normalOf(wall.pts);
-      faces.push(wall);
+      // closed：墙按层切片（竖边与相邻墙片逐层对上）、界外 / 水边一直落到 0
+      const slices = closed ? Array.from({ length: t - nt }, (_, j) => [(nt + j + 1) * L, (nt + j) * L]) : [[y, nt * L]];
+      for (const [ya, y0] of slices) {
+        const wall = { pts: [[b.x, b.z, ya], [a.x, a.z, ya], [a.x, a.z, y0], [b.x, b.z, y0]], center: [(a.x + b.x) / 2, (a.z + b.z) / 2, (ya + y0) / 2], cell: c.id, kind: 'wall', color: shade('#8d7f63', 0.84) };
+        wall.n = normalOf(wall.pts);
+        faces.push(wall);
+      }
+    }
+    if (closed) {
+      // 底面封口（法线朝下）：整块地形成封闭体，剪影才是真正的「正面 / 背面交界」
+      const bot = { pts: [...pts].reverse().map((p) => [p.x, p.z, 0]), center: [c.cx, c.cz, 0], cell: c.id, kind: 'bottom', color: '#000000' };
+      bot.n = normalOf(bot.pts);
+      faces.push(bot);
     }
   }
   return faces;
 }
 
-/** World 上的暗线全集：背光折缝 + 开放边（剪影近似），供三维显示层与能力 match 使用。 */
+/** 共边表：每条无向边 + 共用它的面（预先算好，换相机时只重做朝向判断）。 */
+export function edgePairs(faces) {
+  return [...edgeMap(faces).values()].map((list) => ({ a: list[0].a, b: list[0].b, fs: list.map((e) => e.f) }));
+}
+
+/**
+ * 真剪影边：共边面里有朝相机的、也有背相机的（两面时就是"恰好一侧朝相机"）。
+ * 相机用 eye（透视，面坐标 [x, z, 高]）或 dir（正交视线方向，从相机指向场景）。
+ * 只属于一个面的开放边不算剪影（封闭网格没有开放边）。
+ * @param {Array|Object[]} facesOrPairs 面列表或 edgePairs 的结果
+ */
+export function silhouetteSegments(facesOrPairs, { eye = null, dir = null } = {}) {
+  const pairs = facesOrPairs.length && facesOrPairs[0].fs ? facesOrPairs : edgePairs(facesOrPairs);
+  const front = new Map();
+  const faces = (f) => {
+    let v = front.get(f);
+    if (v === undefined) {
+      const n = f.n || (f.n = normalOf(f.pts));
+      const d = eye ? (eye[0] - f.center[0]) * n[0] + (eye[1] - f.center[1]) * n[1] + (eye[2] - f.center[2]) * n[2]
+        : -(dir[0] * n[0] + dir[1] * n[1] + dir[2] * n[2]);
+      front.set(f, (v = d > 0));
+    }
+    return v;
+  };
+  const segs = [];
+  for (const e of pairs) {
+    if (e.fs.length < 2) continue;
+    let nf = 0;
+    for (const f of e.fs) if (faces(f)) nf++;
+    if (nf > 0 && nf < e.fs.length) segs.push({ a: e.a, b: e.b });
+  }
+  return segs;
+}
+
+/**
+ * World 上的暗线全集：背光折缝 + 外轮廓，供三维显示层与能力 match 使用。
+ * 默认（向后兼容）外轮廓 = 开放边近似；传 eye 或 dir 时用封闭网格的真剪影（第 58 批，1707497006640365880
+ * 原模块在 id 图上提 mask 边，三维里等价于正 / 背面交界）。返回的 pairs 可在换相机时传给 silhouetteSegments 复用。
+ */
 export function worldDarkLines(world, opts = {}) {
-  const faces = worldFaces(world, opts);
-  const creases = creaseSegments(faces, opts);
-  const outline = boundarySegments(faces);
-  return { faces, creases, outline };
+  const sil = !!(opts.eye || opts.dir);
+  const faces = worldFaces(world, { ...opts, closed: sil || opts.closed });
+  const creases = creaseSegments(faces.filter((f) => f.kind !== 'bottom'), opts);   // 底面不参与折缝（沿海岸线会多出一圈）
+  if (!sil) return { faces, creases, outline: boundarySegments(faces) };
+  const pairs = edgePairs(faces);
+  return { faces, creases, outline: silhouetteSegments(pairs, opts), pairs };
 }

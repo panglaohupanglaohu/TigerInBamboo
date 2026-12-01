@@ -62,6 +62,7 @@ export const MEASURED = {
   smooth: 2,            // Chaikin 轮数
   lipShare: 0.47,       // 有折边的边界段占比（量到的 40–55% 取中）
   innerPull: 0.6,       // 线压在顶面内侧的偏移（px）
+  insetCell: 0.02,      // R 第 58 批：innerPull 换成格单位 = 0.6px ÷ 30px/格（makeCam 默认 w=30，台架 1 格 ≈ 30px）
 };
 
 /** 2D 可复现随机数（项目里所有 lab 都用这套，避免 Math.random 不可复测）。 */
@@ -474,15 +475,65 @@ export function worldLipSegments(world, { topOf = null } = {}) {
 }
 
 /**
+ * 折线往归属格内收 d（837027901853810688：线"压在顶面一侧，往陆地内收 <1px"）。
+ * 每段的内法线指向本段归属格的格心；顶点取相邻两段内法线的斜接方向，斜接长度限到 3d（尖角不外飞）。
+ * pts 与 segs 的顺序不一致（chainLoops 双向串），按无向边键找回每段的归属格。
+ */
+export function insetPolyline(pts, segs, cells, closed, d) {
+  if (!(d > 0) || pts.length < 2) return pts.slice();
+  const key = (x0, y0, x1, y1) => { const a = x0 + ',' + y0, b = x1 + ',' + y1; return a < b ? a + '|' + b : b + '|' + a; };
+  const own = new Map(segs.map((s) => [key(s.x0, s.y0, s.x1, s.y1), s.cell]));
+  const n = pts.length, m = closed ? n : n - 1, nrm = [], ow = [];
+  for (let i = 0; i < m; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], c = cells[own.get(key(a[0], a[1], b[0], b[1]))];
+    let ex = b[0] - a[0], ez = b[1] - a[1]; const l = Math.hypot(ex, ez) || 1; ex /= l; ez /= l;
+    let nx = -ez, nz = ex;
+    if (c && nx * (c.cx - (a[0] + b[0]) / 2) + nz * (c.cz - (a[1] + b[1]) / 2) < 0) { nx = -nx; nz = -nz; }
+    nrm.push([nx, nz]); ow.push(c);
+  }
+  const out = [];
+  pts.forEach((p, i) => {
+    const j1 = closed ? (i - 1 + m) % m : i - 1, j2 = closed ? i % m : i;
+    const n1 = nrm[j1], n2 = nrm[j2];
+    const A = n1 || n2, B = n2 || n1;
+    const c1 = n1 && ow[j1], c2 = n2 && ow[j2];
+    let mx = A[0] + B[0], mz = A[1] + B[1]; const ml = Math.hypot(mx, mz);
+    if (ml > 1e-6) {
+      mx /= ml; mz /= ml;
+      const len = Math.min(3 * d, d / Math.max(1e-6, mx * A[0] + mz * A[1]));
+      const q = [p[0] + mx * len, p[1] + mz * len];
+      if (!c1 || !c2 || c1 === c2 || inCell(q, c1) || inCell(q, c2)) { out.push(q); return; }
+    }
+    // 鞍点角（两段归属格只在此角相接、中间夹着低格）：斜接会落进低格 → 角上拆成两点，
+    // 各自沿本段法线内收 d、再沿本段往回缩 d（否则点正好落在高 / 低格的分界线上）
+    const along = (k) => { const o = pts[k]; const dx = o[0] - p[0], dz = o[1] - p[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
+    const t1 = along((i - 1 + n) % n), t2 = along((i + 1) % n);   // 走到这里时两段都在（单段端点 A = B，必走斜接）
+    out.push([p[0] + (A[0] + t1[0]) * d, p[1] + (A[1] + t1[1]) * d], [p[0] + (B[0] + t2[0]) * d, p[1] + (B[1] + t2[1]) * d]);
+  });
+  return out;
+}
+const inCell = ([x, z], c) => {
+  let r = false;
+  for (let i = 0, j = c.pts.length - 1; i < c.pts.length; j = i++) {
+    const a = c.pts[i], b = c.pts[j];
+    if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) r = !r;
+  }
+  return r;
+};
+
+/**
  * World → 平滑后的 rim 环（世界 XZ）。Chaikin 在世界空间做 iters 轮：三维里没有固定屏幕标尺，
- * 圆角半径改由显示层的屏幕定宽线保证（② 线宽屏幕恒定），innerPull 的 0.6px 内压由深度偏移代替。
+ * 圆角半径改由显示层的屏幕定宽线保证（② 线宽屏幕恒定）。
+ * 第 58 批：innerPull 的内收改回原版的**几何内收**（inset，格单位，先内收再 Chaikin）；
+ * 旧做法（不内收、靠显示层深度偏移压到顶面上）用 inset: 0 + 显示层 depthBias 仍可取回。
  * @returns {Array<{pts:number[][], closed:boolean, h:number, y:number, cells:number[], drop:number}>}
  */
-export function worldRimLoops(world, { L = 0.5, iters = MEASURED.smooth, topOf = null } = {}) {
+export function worldRimLoops(world, { L = 0.5, iters = MEASURED.smooth, topOf = null, inset = MEASURED.insetCell } = {}) {
   const segs = worldLipSegments(world, { topOf });
   return chainLoops(segs).map((l) => {
     let pts = l.pts.slice();
     if (l.closed && pts.length > 2) pts.pop();               // 首尾重复点去掉，否则 Chaikin 会多切一刀零长边
+    pts = insetPolyline(pts, l.segs, world.cells, l.closed, inset);
     for (let i = 0; i < iters; i++) pts = chaikin(pts, l.closed);
     return {
       pts, closed: l.closed, h: l.h, y: l.h * L,

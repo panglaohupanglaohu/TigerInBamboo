@@ -43,16 +43,16 @@ const layer = FACTORIES.paletteauthor(layerHost(stage, world, index));
 layer.refresh(world);
 stage.onFrame((dt) => layer.update(dt));
 window.__lab = { layer, world, stage };
-import { buildVolume, rasterize, rasterizeData, stripStats, MEASURED, truncReadout } from './src/core/palette-author.js';
+import { buildFilmVolume, rasterize, rasterizeData, stripStats, MEASURED, truncReadout } from './src/core/palette-author.js';
 const ctx = inset.getContext('2d');
 let seed = 7;
 function draw() {
-  const vol = buildVolume({ seed });
+  const vol = buildFilmVolume({ seed });
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, inset.width, inset.height);
   rasterize(ctx, vol, { x: 16, y: 16, w: 88, h: 328 });
   const st = stripStats(rasterizeData(vol, { w: 88, h: 328 }));
   window.__lab.stats = { seed, tops: layer.count, sd: st.sd, mean: st.mean };
-  statEl.textContent = `种子 ${seed}  建筑顶取色 ${layer.count} 格\n色带残差 σ（RGB）${st.sd.map((v) => v.toFixed(1)).join(' / ')}\n片中实测 σ ${MEASURED.residSD.join(' / ')}（重构约为其 75%）\n读数截断示例 ${truncReadout(0.123456789)}`;
+  statEl.textContent = `种子 ${seed}  建筑顶取色 ${layer.count} 格\n色带残差 σ（RGB）${st.sd.map((v) => v.toFixed(1)).join(' / ')}\n片中色带本体 σ ${MEASURED.film.residSD.join(' / ')}（1712088611934371876 t=2.25s/2.5s 重量；原版 ${MEASURED.residSD.join(' / ')} 含底色与角标）\n读数截断示例 ${truncReadout(0.123456789)}`;
 }
 document.getElementById('reseed').onclick = () => { seed++; layer.setSeed(seed); draw(); };
 draw();

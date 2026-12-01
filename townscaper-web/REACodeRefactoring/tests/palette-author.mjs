@@ -1,6 +1,6 @@
 // 调色板体积作者工具（1712088611934371876 "Another take on a palette authoring tool"；1710031224838771027 "define the whole color possibility space for each feature"）
 import assert from 'node:assert/strict';
-import { MEASURED, bilinear, buildVolume, rasterizeData, rasterize, sampleVolume, stripStats, truncReadout, byteFloat, rgbToHsl, hslToRgb, readChannels, worldVolumeColors } from '../src/core/palette-author.js';
+import { MEASURED, bilinear, buildVolume, buildFilmVolume, rasterizeData, rasterize, sampleVolume, stripStats, truncReadout, byteFloat, rgbToHsl, hslToRgb, readChannels, worldVolumeColors } from '../src/core/palette-author.js';
 import { buildQuadGrid } from '../src/core/grid.js';
 import { decorateCells } from '../src/core/spatial.js';
 import { World } from '../src/core/world.js';
@@ -35,4 +35,18 @@ let n = 0; for (const c of grid.cells) { const t = w.top(c); if (t >= 1 && t <= 
 const cols = worldVolumeColors(w, vol);
 assert.equal(cols.size, n); assert.ok([...cols.values()].every((c) => c.every((x) => x >= 0 && x <= 255)));
 assert.ok(new Set([...cols.values()].map((c) => c.join())).size > 1, '不同位置取到不同颜色');
-console.log('PASS palette-author', { sd: st.sd.map((x) => +x.toFixed(1)), buildings: cols.size });
+// 第 58 批：σ 标定到片中色带本体（1712088611934371876 t=2.25s/2.5s 重量 (12.45,4.0,4.8)）。
+// 旧默认参数 32 种子平均 σ≈(31.1,25.3,20.4)，是片中本体的 2.5–6 倍；回退到旧抖动这条断言就会失败。
+const filmSd = [0, 0, 0], filmMean = [0, 0, 0], oldSd = [0, 0, 0];
+for (let sd = 1; sd <= 32; sd++) {
+  const a = stripStats(rasterizeData(buildFilmVolume({ seed: sd }))), b = stripStats(rasterizeData(buildVolume({ seed: sd })));
+  for (let k = 0; k < 3; k++) { filmSd[k] += a.sd[k] / 32; filmMean[k] += a.mean[k] / 32; oldSd[k] += b.sd[k] / 32; }
+}
+filmSd.forEach((s, k) => assert.ok(Math.abs(s / MEASURED.film.residSD[k] - 1) < 0.05, `通道 ${k} 片中标定 σ ${s.toFixed(2)} vs ${MEASURED.film.residSD[k]}`));
+filmMean.forEach((m, k) => assert.ok(Math.abs(m - MEASURED.film.residMean[k]) < 0.5, `通道 ${k} 残差均值对上片中`));
+oldSd.forEach((s, k) => assert.ok(s > MEASURED.film.residSD[k] * 2, '旧默认抖动明显偏大（标定前的缺口）'));
+assert.ok(MEASURED.film.residSD[0] > 2 * MEASURED.film.residSD[1], '片中 R 通道最抖');
+// 默认接线走片中标定版
+const colsDefault = worldVolumeColors(w);
+assert.deepEqual([...colsDefault.entries()], [...worldVolumeColors(w, buildFilmVolume()).entries()]);
+console.log('PASS palette-author', { sd: st.sd.map((x) => +x.toFixed(1)), filmSd: filmSd.map((x) => +x.toFixed(2)), oldSd: oldSd.map((x) => +x.toFixed(1)), buildings: cols.size });

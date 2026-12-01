@@ -22,7 +22,22 @@
  *   ④ pattern 缓存按**图集身份**分桶（第一版只按 slot+scale，A/B 两图集命中同一缓存、差异 0.00%）。
  */
 
-export const MEASURED = { cellPx: 32, editorPx: 96, editorScale: 3, wallBandBefore: 131092, wallBandAfter: 199581, src: '1430227487376781317' };
+export const MEASURED = {
+  cellPx: 32, editorPx: 96, editorScale: 3, wallBandBefore: 131092, wallBandAfter: 199581, src: '1430227487376781317',
+  /**
+   * ★ 第 58 批实测（1430227487376781317.mp4，512×512，Chrome <video> 逐帧解码 t=1.5s / 2.0s，tools/pixprobe.mjs decodePNG）：
+   *   · 窗口标题读作 "TownColor.png @ 200%"：缩放是 **200%**，不是原版写的"3× 缩略"。
+   *   · 图集在视频里的显示范围 x 181..437、y 110..366 → **256×256 视频像素**（四周是更暗的画布底 40 级）。
+   *   · 录屏是 1:1：Windows 标题栏的 —/□ 按钮字形各 10 px 宽（100% DPI 下就是 10 px）。
+   *   · 纹素 = 2 视频像素：竖/横边能量 79% / 83% 落在同一奇偶相位上（最近邻 2× 放大的指纹），窗框条都是 "##..##" 2px 宽 2px 间隔。
+   *   → TownColor.png = 256 / 2 = **128×128 纹素**。
+   *   · 图集**不是均匀格子**：按底色 (76,72,72) 做连通域，窗块宽一律 **9 纹素**（7 块：9×34、9×35、9×26、9×33、9×18、9×18、9×14），
+   *     右上紫绿块 **33×34**（32 纹素 + 1 描边），左侧大块 68×94。边能量按周期归并，只有 32 纹素周期有抬升（1.25，4/8/16 ≤ 1.06）。
+   *   所以能量到的"槽"是：128 纹素图集上的 **32 纹素粗块**（= 图集 1/4），窗是 9 纹素细模块。
+   *   原版 cellPx 32 数值碰巧相同，但它是"256 图集 ÷ 8"（UV 跨度 1/8），实测是"128 图集 ÷ 4"（UV 跨度 1/4）。
+   */
+  film: { atlasPx: 256, zoom: 2, captureScale: 1, atlasTexels: 128, block: 32, windowW: 9, cornerBlock: [33, 34], periodLift32: 1.25, frames: 't=1.5s,2.0s' },
+};
 
 export const SLOTS = ['stone', 'plaster', 'roof', 'glass', 'wood', 'grass'];
 
@@ -34,13 +49,22 @@ export const ATLAS = {
   rect: { stone: [0, 0], plaster: [1, 0], roof: [2, 0], glass: [3, 0], wood: [4, 0], grass: [5, 0] },
 };
 
+/** 片中实测布局（MEASURED.film）：128 纹素图集、32 纹素粗块 4×4；六个槽排两行。UV 跨度 1/4。 */
+export const FILM_ATLAS = {
+  size: MEASURED.film.atlasPx / (MEASURED.film.zoom * MEASURED.film.captureScale),
+  cell: MEASURED.film.block,
+  cols: MEASURED.film.atlasPx / (MEASURED.film.zoom * MEASURED.film.captureScale) / MEASURED.film.block,
+  rect: { stone: [0, 0], plaster: [1, 0], roof: [2, 0], glass: [3, 0], wood: [0, 1], grass: [1, 1] },
+};
+
 /** mod 版只允许改这两个槽（"只改了墙"）。 */
 export const MOD_SLOTS = ['stone', 'plaster'];
 
 /** 槽位 → UV 矩形 [u0, v0, u1, v1]（v 向下，与图集像素行一致）。几何只认这个，图集换了它也不变。 */
-export function slotUV(slot) {
-  const [cx, cy] = ATLAS.rect[slot] || [0, 0];
-  const s = ATLAS.cell / ATLAS.size;
+export function slotUV(slot, layout = ATLAS) {
+  if (!layout || typeof layout !== 'object') layout = ATLAS;     // 兼容 SLOTS.map(slotUV)（第二参是下标）
+  const [cx, cy] = layout.rect[slot] || [0, 0];
+  const s = layout.cell / layout.size;
   return [cx * s, cy * s, (cx + 1) * s, (cy + 1) * s];
 }
 
@@ -96,10 +120,10 @@ const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pa
  * 纯像素图集（RGBA, size²）。kind = 'default' | 'mod'。
  * ⚠ roof / glass / wood / grass 两版必须**逐像素一致**（原模块第一版顺手改了 mod 屋瓦色，反测"允许区外改动"降不到 0，差 0.50%）。
  */
-export function makeAtlasData(kind = 'default', { size = ATLAS.size } = {}) {
-  const g = pixelCanvas(size), C = ATLAS.cell, mod = kind === 'mod';
+export function makeAtlasData(kind = 'default', { layout = ATLAS, size = layout.size } = {}) {
+  const g = pixelCanvas(size), C = layout.cell, mod = kind === 'mod';
   g.rect(0, 0, size, size, hex('#3b3b3b'));
-  const put = (slot, fn) => { const [cx, cy] = ATLAS.rect[slot]; g.region(cx * C, cy * C, C, C); fn(); g.region(0, 0, size, size); };
+  const put = (slot, fn) => { const [cx, cy] = layout.rect[slot]; g.region(cx * C, cy * C, C, C); fn(); g.region(0, 0, size, size); };
   const noise = (c, amp, n, seed = 7) => {
     const rnd = lcgRnd(seed);
     for (let i = 0; i < n; i++) { const d = (rnd() * 2 - 1) * amp; g.rect(rnd() * C, rnd() * C, 1 + rnd() * 2, 1 + rnd() * 2, [c[0] + d, c[1] + d, c[2] + d, 0.55]); }
@@ -121,14 +145,14 @@ export function makeAtlasData(kind = 'default', { size = ATLAS.size } = {}) {
   put('glass', () => { g.rect(0, 0, C, C, hex('#4c6f79')); g.poly([[0, C * 0.7], [C * 0.7, 0], [C, 0], [0, C]], [180, 220, 225, 0.28]); });
   put('wood', () => { g.rect(0, 0, C, C, hex('#9a6a3c')); for (let r = 1; r < 5; r++) g.hline((r * C) / 5, [60, 36, 18, 0.45]); noise([154, 106, 60], 10, 120, 47); });
   put('grass', () => { g.rect(0, 0, C, C, hex('#73734f')); noise([115, 115, 80], 13, 260, 59); });
-  return { width: size, height: size, data: g.data, kind };
+  return { width: size, height: size, data: g.data, kind, layout };
 }
 
 const defaultCreateCanvas = () => (typeof document !== 'undefined' ? document.createElement('canvas') : null);
 
 /** 原模块同名接口：返回一张画好的 canvas（像素来自 makeAtlasData）。无 DOM 时返回像素对象本身。 */
-export function makeAtlas(kind = 'default', { size = ATLAS.size, createCanvas = defaultCreateCanvas } = {}) {
-  const px = makeAtlasData(kind, { size });
+export function makeAtlas(kind = 'default', { layout = ATLAS, size = layout.size, createCanvas = defaultCreateCanvas } = {}) {
+  const px = makeAtlasData(kind, { layout, size });
   const cv = createCanvas?.();
   if (!cv) return px;
   cv.width = cv.height = size;
@@ -150,16 +174,16 @@ export function atlasPixels(atlas) {
 }
 
 /** 两张图集的逐像素差：{ inside, outside, bySlot }；allowed 槽之外 outside 必须为 0（原则 ③）。 */
-export function diffOutsideSlots(a, b, allowed = MOD_SLOTS) {
-  const A = atlasPixels(a), B = atlasPixels(b), S = A.width, C = ATLAS.cell;
-  const allowedRect = allowed.map((s) => ATLAS.rect[s]);
+export function diffOutsideSlots(a, b, allowed = MOD_SLOTS, layout = atlasPixels(a).layout || ATLAS) {
+  const A = atlasPixels(a), B = atlasPixels(b), S = A.width, C = layout.cell;
+  const allowedRect = allowed.map((s) => layout.rect[s]);
   const bySlot = Object.fromEntries(SLOTS.map((s) => [s, 0]));
   let inside = 0, outside = 0;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = (y * S + x) * 4;
     if (A.data[i] === B.data[i] && A.data[i + 1] === B.data[i + 1] && A.data[i + 2] === B.data[i + 2]) continue;
     const col = Math.floor(x / C), row = Math.floor(y / C);
-    const slot = SLOTS.find((s) => ATLAS.rect[s][0] === col && ATLAS.rect[s][1] === row);
+    const slot = SLOTS.find((s) => layout.rect[s][0] === col && layout.rect[s][1] === row);
     if (slot) bySlot[slot]++;
     if (allowedRect.some(([cx, cy]) => cx === col && cy === row)) inside++; else outside++;
   }
@@ -170,8 +194,9 @@ export function diffOutsideSlots(a, b, allowed = MOD_SLOTS) {
  * 槽位表：持有图集与"哪些槽被改过"的记录。换图集 = setAtlas()：只清 pattern 缓存 + bump version，不碰几何。
  */
 export class TextureSlots {
-  constructor(atlas, { createCanvas = defaultCreateCanvas } = {}) {
+  constructor(atlas, { createCanvas = defaultCreateCanvas, layout = atlasPixels(atlas)?.layout || ATLAS } = {}) {
     this.atlas = atlas || null;
+    this.layout = layout;
     this.patterns = new Map();
     this.version = 1;
     this._ids = new WeakMap();
@@ -200,8 +225,8 @@ export class TextureSlots {
   pattern(ctx, slot, scale = 1, atlas = this.atlas) {
     const key = this.idOf(atlas) + ':' + slot + '@' + scale;
     if (this.patterns.has(key)) return this.patterns.get(key);
-    const [cx, cy] = ATLAS.rect[slot] || [0, 0];
-    const C = ATLAS.cell;
+    const [cx, cy] = this.layout.rect[slot] || [0, 0];
+    const C = this.layout.cell;
     const sub = this.createCanvas();
     sub.width = sub.height = C;
     const sg = sub.getContext('2d');
@@ -219,8 +244,8 @@ export class TextureSlots {
   /** 某个槽在当前图集里的平均色（纯像素，Node 可用）。 */
   slotAvg(slot, atlas = this.atlas) {
     const px = atlasPixels(atlas);
-    const [cx, cy] = ATLAS.rect[slot] || [0, 0];
-    const C = ATLAS.cell;
+    const [cx, cy] = this.layout.rect[slot] || [0, 0];
+    const C = this.layout.cell;
     let r = 0, g = 0, b = 0;
     for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) { const i = ((cy * C + y) * px.width + cx * C + x) * 4; r += px.data[i]; g += px.data[i + 1]; b += px.data[i + 2]; }
     const n = C * C;

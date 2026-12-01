@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as BY from '../src/build/backyard.js';
 import { CAPS } from '../src/capabilities/r57-build.js';
 import { verifyCandidate } from '../src/capabilities/verify.js';
-import { blankWorld, cellNear, runLayer } from './r57-build-helpers.mjs';
+import { blankWorld, cellNear, runLayer, testWorld } from './r57-build-helpers.mjs';
+import { runPlan } from '../src/capabilities/registry.js';
 
 // 环闭合才有院子；缺一段就漏出去，什么都不长。
 assert.equal(BY.detectInterior(30, 30, BY.exampleRing(30, 30)).area, 285);
@@ -30,8 +31,10 @@ const by = BY.worldBackyard(w, yards[0].cells);
 assert.ok(by.points.path.length > 0 && by.points.tree.length > 0 && by.shed && inside.has(by.shed.cell));
 
 const cap = CAPS.find((c) => c.meta.id === 'build.backyard');
-const rows = cap.match(w, {}, {});
-assert.equal(rows.length, 1);
+const all = cap.match(w, {}, {}), rows = all.filter((r) => !r.walls);
+assert.equal(rows.length, 1, '现成封闭院只有一个');
+assert.ok(all.every((r) => r === rows[0] || r.score < rows[0].score), '现成封闭院排在补墙院前面');
+assert.ok(all.filter((r) => r.walls).every((r) => r.cells.every((id) => !inside.has(id))), '补墙院不拆已围死的院');
 // 锁住全部格：不许写。
 const locked = blankWorld(10); locked.restore(w.snapshot());
 assert.deepEqual(cap.run(locked, { targets: rows, params: {}, ctx: { allowed: new Uint8Array(locked.cells.length) } }).applied, []);
@@ -46,4 +49,21 @@ const { layer, meshes } = await runLayer('backyard', before, 10);
 assert.equal(layer.count, 1);
 assert.ok(meshes.length >= 3);
 layer.dispose();
+
+// R58：共享测试岛 / 首页岛上没有现成封闭院（补前匹配 0），原文 "build an enclosed area" → 先补墙围死再填。
+{
+  const isl = testWorld(), before = testWorld();
+  assert.equal(BY.findWorldYards(isl).length, 0, '共享岛本身没有封闭院（原判据不放宽）');
+  const m = cap.match(isl, {}, {});
+  assert.ok(m.length > 0, '共享岛匹配数 > 0');
+  const [rep] = runPlan(isl, [{ id: 'build.backyard' }]);
+  assert.equal(rep.status, 'applied');
+  const ys = BY.findWorldYards(isl);
+  assert.equal(ys.length, 1, '补墙后原判据 findWorldYards 认出这个院');
+  assert.notEqual(verifyCandidate(before, isl, { touchesBuilt: true }).status, 'fail');
+  // 缺一段墙就不算封闭：撤掉一段补的墙，原判据立刻失效
+  const t = m.sort((a, b) => b.score - a.score)[0], gap = t.walls[0];
+  for (let k = gap.from; k <= gap.to; k++) isl.setSolid(isl.cells[gap.cell], k, false);
+  assert.equal(BY.findWorldYards(isl).length, 0, '漏一段墙的院子不填');
+}
 console.log('backyard ok', p.stats);

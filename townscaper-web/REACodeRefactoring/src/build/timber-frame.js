@@ -183,16 +183,52 @@ export function verify(span = 185) {
  * 每格一架 buildFrame(span = 格距)，高度按空层高度缩放（frameH 比例只用于 lab 正立面）。
  * 返回 [{cell, x, z, baseY, topY, frame, sy}]，sy = 竖向缩放 = 空层高度 / frame.h。
  */
-export function worldFrames(world, { levelHeight = 0.5, pitch = 1 } = {}) {
+export function worldFrames(world, { levelHeight = 0.5, pitch = 1, support = 'solid' } = {}) {
   const out = [];
   for (const c of world.cells) {
     if (!world.topIsBuilt(c)) continue;
     let lv = world.top(c);
     while (lv > 1 && world.isSolid(c, lv - 1)) lv--;
-    const g = world.ground(c);
+    // R58：支撑面 = 空当下面最高的实心层（岩石 / 码头 / 矮楼）；与 stilts.worldStilts 同口径，二者互斥。
+    const g = support === 'rock' ? world.ground(c) : solidBelow(world, c, lv);
     if (g === 0 || lv - 1 <= g) continue;
     const baseY = g * levelHeight, topY = (lv - 1) * levelHeight, frame = buildFrame(pitch);
     out.push({ cell: c.id, x: c.cx, z: c.cz, baseY, topY, frame, sy: (topY - baseY) / frame.h });
   }
   return out;
+}
+
+function solidBelow(world, c, lv) {
+  for (let k = lv - 1; k >= 1; k--) if (world.isSolid(c, k)) return k;
+  return 0;
+}
+
+/**
+ * R58：共享岛上的楼都是实心落地的，worldFrames 匹配为 0。原片 1257213678056857600 的木构架撑的是
+ * 「楼体伸出去、底下隔着空当就是地面」的吊脚楼；这里找能这样外挑的楼：顶段是建筑，
+ * 旁边一格是陆地（岩石顶，或第 1 层码头 / 广场），且本楼比它至少高出 2 层。
+ * 外挑 = 把本楼第 max(段底, 邻格顶+2)…顶层 复制到邻格：外挑底与邻格地面之间至少空 1 层，
+ * 与本楼同层横向相连不悬空；外挑后 worldFrames 的原判据（底下有空当、再往下是陆地）自然成立。
+ * 返回 [{cell, target, from, to, gap}]，同一邻格只留空当最高的一栋。
+ */
+export function frameOverhangs(world) {
+  const best = new Map();
+  for (const c of world.cells) {
+    if (!world.topIsBuilt(c)) continue;
+    const t = world.top(c);
+    let bl = t;   // 顶段建筑（不含岩石）最底层
+    while (bl > 1 && world.isBuilt(c, bl - 1)) bl--;
+    for (let i = 0; i < c.n; i++) {
+      const d = world.neighbor(c, i);
+      if (!d || world.river?.[d.id]) continue;
+      const g = world.top(d);
+      if (g < 1 || !(world.isRock(d, g) || g === 1)) continue;   // 陆地：岩石顶，或第 1 层码头 / 广场
+      const from = Math.max(bl, g + 2);
+      if (t < from) continue;
+      const row = { cell: c.id, target: d.id, from, to: t, gap: from - 1 - g };
+      const o = best.get(d.id);
+      if (!o || row.gap > o.gap || (row.gap === o.gap && row.cell < o.cell)) best.set(d.id, row);
+    }
+  }
+  return [...best.values()];
 }

@@ -367,3 +367,56 @@ export function worldBackyard(world, yardCells, { px = 4, index = null, seed = 7
   }
   return { plan, px, step, w, h, x0, z0, points, shed };
 }
+
+/**
+ * R58：原文 1238474550511308800 "if you build an enclosed area it becomes a backyard"——触发是**把一块地围起来**。
+ * findWorldYards 只认已经围死的院（原判据，不放宽）；共享岛 / 首页岛上没有现成的封闭院，能力跑不到。
+ * 这里找「贴着现有楼、补几段墙就能围死」的院：从紧贴建筑的裸地格出发，在同高裸地里按 BFS 取 size 格，
+ * 外圈每格要么已是比院地高的建筑（现成墙），要么是可加墙的陆地（非河道、非水、不在网格边）；
+ * 补墙 = 外圈格从其顶层往上加建筑体素到院地 +1 层（落地成列，不悬空）。补完后 findWorldYards 原判据成立。
+ * 返回 [{cells, g, walls:[{cell, from, to}], existing, ring}]，existing/ring 越大越接近「半围合院」。
+ */
+export function enclosableYards(world, { size = 6, maxLevel = 11 } = {}) {
+  const cells = world.cells, out = [], keys = new Set();
+  const taken = new Set(findWorldYards(world).flatMap((y) => y.cells));   // 已围死的院不再拆分围墙
+  const bare = (c) => { const t = world.top(c); return t >= 1 && world.isRock(c, t) && !world.river[c.id] && !taken.has(c.id); };
+  const isWall = (c, g) => world.topIsBuilt(c) && world.top(c) > g;
+  for (const s of cells) {
+    if (!bare(s)) continue;
+    const g = world.top(s);
+    let touches = false;
+    for (let i = 0; i < s.n; i++) { const nb = world.neighbor(s, i); if (nb && isWall(nb, g)) touches = true; }
+    if (!touches) continue;
+    const yard = [s], inYard = new Set([s.id]);
+    for (let q = 0; q < yard.length && yard.length < size; q++) {
+      const c = yard[q];
+      for (let i = 0; i < c.n && yard.length < size; i++) {
+        const nb = world.neighbor(c, i);
+        if (nb && !inYard.has(nb.id) && bare(nb) && world.top(nb) === g) { inYard.add(nb.id); yard.push(nb); }
+      }
+    }
+    if (yard.length < size) continue;
+    const key = yard.map((c) => c.id).sort((a, b) => a - b).join(',');
+    if (keys.has(key)) continue;
+    keys.add(key);
+    const ring = new Map();
+    let ok = true;
+    for (const c of yard) for (let i = 0; i < c.n; i++) {
+      const nb = world.neighbor(c, i);
+      if (!nb) { ok = false; break; }
+      if (!inYard.has(nb.id)) ring.set(nb.id, nb);
+    }
+    if (!ok) continue;
+    const walls = [];
+    let existing = 0;
+    for (const r of ring.values()) {
+      if (isWall(r, g)) { existing++; continue; }
+      const t = world.top(r);
+      if (t < 1 || world.river[r.id] || taken.has(r.id) || t + 1 > maxLevel) { ok = false; break; }
+      walls.push({ cell: r.id, from: t + 1, to: Math.max(t + 1, g + 1) });
+    }
+    if (!ok) continue;
+    out.push({ cells: yard.map((c) => c.id), g, walls, existing, ring: ring.size });
+  }
+  return out.sort((a, b) => b.existing / b.ring - a.existing / a.ring || a.walls.length - b.walls.length);
+}

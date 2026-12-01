@@ -270,7 +270,7 @@ import { buildQuadGrid } from './src/core/grid.js';
 import { decorateCells } from './src/core/spatial.js';
 import { World } from './src/core/world.js';
 import { generateTerrain } from './src/terrain/generate.js';
-import { worldBlotchUV, blotchPixels, PRESETS } from './src/terrain/paintblotch.js';
+import { worldBlotchUV, blotchPixels, blotchPixelsBeaded, edgeRoughnessPixels, PRESETS } from './src/terrain/paintblotch.js';
 const grid = decorateCells(buildQuadGrid({ radius: 12, hexSize: 1 }));
 const world = new World(grid); generateTerrain(world, { seed: 3 });
 const cv = document.getElementById('rwCv'), g = cv.getContext('2d');
@@ -281,13 +281,17 @@ const poly = (pts, close = true) => { g.beginPath(); pts.forEach(([x, z], i) => 
 const cellPoly = (c) => poly(c.pts.map((p) => [p.x, p.z]));
 const base = (fill) => { for (const c of world.cells) { const t = world.top(c); if (t <= 0) continue; cellPoly(c); g.fillStyle = fill ? fill(c, t) : `hsl(${world.topIsBuilt(c) ? 12 : 80} 22% ${36 + Math.min(t, 10) * 4}%)`; g.fill(); } };
 const stats = (h) => { document.getElementById('rwStats').innerHTML = h; };
-const map = worldBlotchUV(world), px = blotchPixels(256, PRESETS.clay);
+const map = worldBlotchUV(world), px = blotchPixelsBeaded(512, PRESETS.clay);
+// 第 58 批：三维层同一张贴图，补了扇贝珠；对照无珠版的边界粗糙度
+const flat = blotchPixels(512, PRESETS.clay);
+const rough = { flat: edgeRoughnessPixels(flat.data, 512).rms, beaded: edgeRoughnessPixels(px.data, 512).rms };
+window.__blotchWorld = { bead: px.bead, rough };
 const img = new ImageData(new Uint8ClampedArray(px.data), px.size, px.size);
 const tc = document.createElement('canvas'); tc.width = tc.height = px.size; tc.getContext('2d').putImageData(img, 0, 0);
 g.save(); g.beginPath();
 for (const c of world.cells) { if (world.top(c) <= 0 || world.topIsBuilt(c)) continue; c.pts.forEach((p, i) => (i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)))); g.closePath(); }
 g.clip(); g.drawImage(tc, X(map.ox), Z(map.oz), map.span * s, map.span * s); g.restore();
-stats(`岛域 UV 边长 <b>${map.span.toFixed(1)}</b> · 陆地色斑 ${px.field.meta.landCoverage.toFixed(1)}%（片中 61.7%）· 色斑跨格连续 · 三维层 <code>lines.paint-blotch</code>`);
+stats(`岛域 UV 边长 <b>${map.span.toFixed(1)}</b> · 陆地色斑 ${px.field.meta.landCoverage.toFixed(1)}%（片中 61.7%）· 扇贝珠 <b>${px.bead.beads}</b> 颗（边界粗糙度 ${rough.flat.toFixed(2)}→${rough.beaded.toFixed(2)}px）· 色斑跨格连续 · 三维层 <code>lines.paint-blotch</code>`);
 </script>
 </body>
 </html>

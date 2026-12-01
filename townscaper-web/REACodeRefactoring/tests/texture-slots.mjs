@@ -1,6 +1,6 @@
 // 图集换贴图只换像素（1430227487376781317 "you can change the in-game textures now! ... 'moddable'"）
 import assert from 'node:assert/strict';
-import { SLOTS, ATLAS, MOD_SLOTS, slotUV, makeAtlasData, makeAtlas, atlasPixels, diffOutsideSlots, TextureSlots, worldSlots } from '../src/core/texture-slots.js';
+import { SLOTS, ATLAS, FILM_ATLAS, MEASURED, MOD_SLOTS, slotUV, makeAtlasData, makeAtlas, atlasPixels, diffOutsideSlots, TextureSlots, worldSlots } from '../src/core/texture-slots.js';
 import { buildQuadGrid } from '../src/core/grid.js';
 import { decorateCells } from '../src/core/spatial.js';
 import { World } from '../src/core/world.js';
@@ -34,4 +34,18 @@ const s = worldSlots(w);
 assert.equal(s.counts.roof, n, '每栋楼一个屋顶');
 assert.ok(s.counts.grass > 0 && s.counts.stone > 0 && s.counts.wood > 0);
 assert.ok(s.faces.every((f) => SLOTS.includes(f.slot)));
+// 第 58 批：槽位尺寸用片中实测（1430227487376781317 t=1.5s/2.0s：显示 256px ÷ 200% ÷ 录屏 1:1 = 128 纹素图集，粗块 32 纹素）
+assert.equal(MEASURED.film.atlasPx / MEASURED.film.zoom / MEASURED.film.captureScale, MEASURED.film.atlasTexels);
+assert.equal(FILM_ATLAS.size, 128); assert.equal(FILM_ATLAS.cell, MEASURED.film.block); assert.equal(FILM_ATLAS.cell * FILM_ATLAS.cols, FILM_ATLAS.size);
+assert.ok(MEASURED.film.cornerBlock.every((v) => Math.abs(v - FILM_ATLAS.cell) <= 2), '右上紫绿块 33×34 = 32 纹素 + 描边');
+assert.deepEqual(slotUV('stone', FILM_ATLAS), [0, 0, 0.25, 0.25], 'UV 跨度 = 图集 1/4（旧推算 1/8）');
+const FA = makeAtlasData('default', { layout: FILM_ATLAS }), FB = makeAtlasData('mod', { layout: FILM_ATLAS });
+assert.equal(FA.width, 128);
+const fd = diffOutsideSlots(FA, FB);
+assert.equal(fd.outside, 0); assert.ok(fd.bySlot.stone > 500 && fd.bySlot.plaster > 500);
+for (const slot of SLOTS) assert.deepEqual(new TextureSlots(FA).slotAvg(slot), new TextureSlots(A).slotAvg(slot), `${slot} 槽像素与旧布局一致，只是换了位置`);
+// 显示层用片中布局：layers 文件的 UV 必须来自 FILM_ATLAS（回退到旧 1/8 推算会被抓到）
+const { readFileSync } = await import('node:fs');
+const layerSrc = readFileSync(new URL('../src/capabilities/r57-grid-layers.js', import.meta.url), 'utf8');
+assert.match(layerSrc, /slotUV\(f\.slot, FILM_ATLAS\)/); assert.match(layerSrc, /makeAtlasData\('default', \{ layout: FILM_ATLAS \}\)/);
 console.log('PASS texture-slots', { changed: d.inside, outside: d.outside, counts: s.counts });

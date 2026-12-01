@@ -35,6 +35,8 @@
  * 指标是"相邻方位角之间强度差的平均绝对值"，越小越稳。
  */
 
+import { placeCards, edgeInfo } from './grass-cards.js';
+
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 function mulberry32(a) {
@@ -344,3 +346,55 @@ export function cardStrengths(cards, field, cam, opts = {}) {
   for (let i = 0; i < cards.length; i++) out[i] = bladeOutline(cards[i], field, cam, opts).strength;
   return out;
 }
+
+/* ------------------------------------------------------------ 第 58 批：原实验页其余能力（R 补迁） */
+
+/**
+ * 原 grassedgelab 用的是 grasscards.placeCards 的**完整**摆放（沿边高草 + 灌木 + 面内矮草），
+ * 第 57 批只迁了沿边那半（scatterEdgeCards，保留不动）。这里直接走 R 的 core/grass-cards.js（逐卡与原版一致），
+ * 只多一步：房顶格（town.topIsBuilt）上不长草。opts 同 placeCards，外加 maxCards。
+ * @returns {{cards:object[], stats:object}}
+ */
+export function scatterGrassCards(town, grid, opts = {}) {
+  const { maxCards = Infinity, ...rest } = opts;
+  const placed = placeCards(town, grid, { seed: 1590674, perEdge: 5, perInner: 3, ...rest });
+  const built = town.topIsBuilt ? (c) => town.topIsBuilt(grid.cells[c.cell]) : () => false;
+  const cards = placed.cards.filter((c) => !built(c)).slice(0, maxCards);
+  // 沿边卡只落在有落差 / 临空边的格，面内卡只落在 edge==0 的格 → 按所在格区分两类
+  const info = edgeInfo(town, grid);
+  const stats = { ...placed.stats, cards: cards.length, blade: 0, shrub: 0, inner: 0 };
+  for (const c of cards) { stats[c.kind]++; if (!info.get(c.cell)?.edge) stats.inner++; }
+  stats.edge = cards.length - stats.inner;
+  return { cards, stats };
+}
+
+/**
+ * 原实验页 drawCards 的描边笔触（1590674061092212738：alpha 就是两次采样之差）：
+ *   强度 ≤ 0.03 不描；顶边一条 alpha = min(0.92, 0.28 + 0.85·s)、厚 max(0.9, 0.6 + 1.9·s) px、
+ *   比卡宽各出 0.35px、顶上探出 0.9px；s > 0.55 时左右侧边各补一笔 0.8px（崖沿那几丛的"贴片感"）。
+ * 单位是原页的屏幕 px；三维层用 pxWorld 换成世界长度。
+ */
+export function outlineStroke(strength) {
+  if (!(strength > 0.03)) return { on: false, alpha: 0, thickPx: 0, overPx: 0, sides: false };
+  return { on: true, alpha: Math.min(0.92, 0.28 + strength * 0.85), thickPx: Math.max(0.9, 0.6 + strength * 1.9), overPx: 0.9, padPx: 0.35, sideW: 0.8, sides: strength > 0.55 };
+}
+
+/**
+ * 三维相机 → 原页的 {cam, elevation}：cam = 场景指向相机的水平单位向量（背景点 = 脚下 − cam·d，
+ * 即沿视线往远处退），elevation = 俯角。lookDir 为相机朝向（getWorldDirection），世界 y 朝上。
+ */
+export function cameraForCards(lookDir) {
+  const [dx, dy, dz] = Array.isArray(lookDir) ? lookDir : [lookDir.x, lookDir.y, lookDir.z];
+  const h = Math.hypot(dx, dz), n = Math.hypot(dx, dy, dz) || 1;
+  const cam = h > 1e-6 ? { x: -dx / h, z: -dz / h } : { x: 1, z: 0 };
+  return { cam, elevation: Math.asin(clamp01(-dy / n)), az: Math.atan2(cam.z, cam.x) };
+}
+
+/** 共享 World 上跑原页的整套量测：对比场 + 完整撒卡 + audit（转向抖动 / 逐叶翻转）。 */
+export function worldGrassAudit(world, { levelHeight = 0.5, res = 128, azimuths = 24, elevation = 0.62, gain = 2.6, maxCards = 1500, ...cardOpts } = {}) {
+  const grid = { cells: world.cells };
+  const field = buildContrastField(world, grid, { res, levelHeight });
+  const { cards, stats } = scatterGrassCards(world, grid, { levelHeight, maxCards, ...cardOpts });
+  return { field, cards, stats, audit: audit({ field, cards, town: world, grid, azimuths, elevation, heightScale: levelHeight, gain }) };
+}
+

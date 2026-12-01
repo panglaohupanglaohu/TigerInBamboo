@@ -73,7 +73,36 @@ export const MEASURED = {
   bias: [-7.3, -12.0, -9.2],
   readouts: [0.61176, 0.59607, 0.52549, 0, 0.49019, 0.48235],
   readoutBytes: [156, 152, 134, 0, 125, 123],   // 读数 × 255，全为整数 → 8bit 通道
+  /**
+   * ★ 第 58 批重量（1712088611934371876.mp4，640×640，Chrome <video> 逐帧解码 + tools/pixprobe.mjs 的 decodePNG）：
+   *   t=2.25s 色带 bbox 88×328（= 原版 f014）、t=2.5s 88×348（= 原版 f020）。
+   *   上面的 residSD (34.4,27.9,22.5) / bias (−7.3,−12.0,−9.2) 复现得出来，但只在**把整个 bbox 当色带**时：
+   *     bbox 88×328 含左右各 ~10px 底色 (56,56,56) 与四个带黑框的角标 → σ (44.6,33.5,26.8)、均值 (−14.7,−17.8,−13.5)。
+   *   底色像素把残差往"暗"拉、把 σ 撑大 —— 原版的"暗约 10 级"和"σ=34"都来自这里，不是色带本身。
+   *   只量色带本体（角标中心之间 68×308 / 68×328，跳过 20px 角标方块，80×80 网格 6244 点）：
+   *     t=2.25s σ (13.0,4.1,5.0) 均值 (4.4,−2.4,−0.7)；t=2.5s σ (11.9,3.9,4.6) 均值 (4.4,−2.9,−0.8)。
+   *   角标重量 TL(94,142,102) TR(226,166,81) BL(57,132,158) BR(170,94,113)，与上面 corners 差 ≤ 4 级 → 角标没量错，错的是带子范围。
+   *   R 通道明显最抖（暖色面一块块跳），G/B 只有 4–5：片里三角面的"折"主要是红量变化。
+   */
+  film: {
+    src: '1712088611934371876.mp4 t=2.25s/2.5s',
+    residSD: [12.45, 4.0, 4.8],           // 两帧均值
+    residMean: [4.4, -2.65, -0.75],
+    contaminated: { sd: [44.6, 33.5, 26.8], mean: [-14.7, -17.8, -13.5] },   // 同帧按原版范围（整个 bbox）量
+  },
+  /**
+   * 按片中本体 σ 反推的顶点抖动半宽与偏置：在 rows=14 / cols=3 / 88×328 下对种子 1..32 取均值迭代到
+   * stripStats σ = film.residSD、均值 = film.residMean（抖动哈希均值不为 0，偏置要扣掉它）。
+   * 不再用 a = 3σ 的解析式：边界顶点不抖、面积加权都让它偏离，直接数值标定更诚实。
+   */
+  jitterFilm: [41.13, 13.17, 15.84],
+  biasFilm: [5.42, -2.63, -0.72],
 };
+
+/** 片中标定版体积（1712088611934371876 第 58 批重量）；buildVolume() 默认仍是原版参数，向后兼容。 */
+export function buildFilmVolume(opts = {}) {
+  return buildVolume({ jitter: MEASURED.jitterFilm, bias: MEASURED.biasFilm, ...opts });
+}
 
 /** 双线性取体积里的颜色，u 横、v 纵（v=0 是顶） */
 export function bilinear(c, u, v) {
@@ -271,7 +300,7 @@ export function readChannels(rgb, space = 'rgb') {
  * 对上 1714613599035863191 "a mix where some areas are more man made and others more natural"：
  * 体积给的是允许空间，位置决定取哪一点。返回 Map<cellId, [r,g,b]>。
  */
-export function worldVolumeColors(world, vol = buildVolume(), { builtOnly = true } = {}) {
+export function worldVolumeColors(world, vol = buildFilmVolume(), { builtOnly = true } = {}) {
   const cells = world.grid.cells;
   let x0 = Infinity, x1 = -Infinity, maxTop = 1;
   for (const c of cells) { x0 = Math.min(x0, c.cx); x1 = Math.max(x1, c.cx); const m = world.solid[c.id]; if (m) maxTop = Math.max(maxTop, 32 - Math.clz32(m)); }

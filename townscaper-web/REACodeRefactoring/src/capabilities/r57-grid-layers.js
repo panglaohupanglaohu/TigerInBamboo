@@ -7,11 +7,11 @@ import * as THREE from 'three';
 import { worldModules, mergeGeometries, toBufferGeometry, wireSegments } from '../core/meshmerge.js';
 import { censusWorld, maskLabel } from '../build/module-census.js';
 import { occMaskFromWorld } from '../core/occmask.js';
-import { worldSurfaceNets, faceNormal, shadeColor } from '../core/quadmc.js';
+import { worldDualNets, faceNormal, shadeColor } from '../core/quadmc.js';
 import { buildSphereGrid, displace, worldHeightFn, heightColor } from '../sphere/quadsphere.js';
-import { makeAtlasData, slotUV, TextureSlots, worldSlots } from '../core/texture-slots.js';
+import { makeAtlasData, slotUV, TextureSlots, worldSlots, FILM_ATLAS } from '../core/texture-slots.js';
 import { worldVoxEdges } from '../render/voxdebug.js';
-import { buildVolume, worldVolumeColors } from '../core/palette-author.js';
+import { buildFilmVolume, worldVolumeColors } from '../core/palette-author.js';
 
 const LH = (host) => host.levelHeight ?? 0.5;
 const _c = new THREE.Color();
@@ -135,13 +135,15 @@ export const FACTORIES = {
   },
 
   // 四边形格 surface nets（1163836000688365571）：红色平面着色、4 档量化
+  // 第 58 批：改用格角对偶网（worldDualNets）——三角格 / 3 价格角也出面，网格封闭且绕向一致（外法线）
   quadmc(host) {
     const h = holder(host, 'r57-quadmc');
-    let n = 0;
+    let n = 0, stats = null;
     return {
       refresh(world = host.world) {
         h.clear();
-        const { verts, tris } = worldSurfaceNets(world, { L: LH(host), index: host.index });
+        const { verts, tris, stats: st } = worldDualNets(world, { L: LH(host) });
+        stats = st;
         n = tris.length;
         if (!n) return;
         const P = new Float32Array(n * 9), C = new Float32Array(n * 9);
@@ -149,8 +151,7 @@ export const FACTORIES = {
           const A = verts[a], B = verts[b], Cc = verts[c];
           P.set(A, t * 9); P.set(B, t * 9 + 3); P.set(Cc, t * 9 + 6);
           const w = faceNormal(A, B, Cc), q = [w[0], w[2], w[1]];          // 世界 y 竖直 → quadmc 的 z 竖直
-          const lit = -0.35 * q[0] - 0.5 * q[1] + 0.79 * q[2];
-          const col = lin(shadeColor([222, 42, 38], lit < 0 ? q.map((v) => -v) : q));  // 双面光照：绕向不定
+          const col = lin(shadeColor([222, 42, 38], q));   // 绕向一致 → 外法线直接打光
           for (let k = 0; k < 3; k++) C.set(col, t * 9 + k * 3);
         });
         const g = new THREE.BufferGeometry();
@@ -161,6 +162,7 @@ export const FACTORIES = {
       update() {},
       dispose: h.dispose,
       get count() { return n; },
+      get stats() { return stats; },
     };
   },
 
@@ -204,7 +206,8 @@ export const FACTORIES = {
   // 图集槽位换贴图（1430227487376781317）：几何只建一次，swap() 只换像素
   textureslots(host) {
     const h = holder(host, 'r57-textureslots');
-    const atlases = { default: makeAtlasData('default'), mod: makeAtlasData('mod') };
+    // 第 58 批：按片中实测布局（128 纹素图集 / 32 纹素块，1430227487376781317）
+    const atlases = { default: makeAtlasData('default', { layout: FILM_ATLAS }), mod: makeAtlasData('mod', { layout: FILM_ATLAS }) };
     const slots = new TextureSlots(atlases.default);
     const tex = new THREE.DataTexture(new Uint8Array(atlases.default.data.buffer.slice(0)), atlases.default.width, atlases.default.height, THREE.RGBAFormat);
     tex.magFilter = THREE.NearestFilter; tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
@@ -215,7 +218,7 @@ export const FACTORIES = {
       const L = LH(host), { faces } = worldSlots(world), cells = world.grid.cells, P = [], U = [];
       const solidAt = (id, lv) => id >= 0 && ((world.solid[id] >> (lv - 1)) & 1) === 1;
       for (const f of faces) {
-        const c = cells[f.id], [u0, v0, u1, v1] = slotUV(f.slot), np = c.pts.length;
+        const c = cells[f.id], [u0, v0, u1, v1] = slotUV(f.slot, FILM_ATLAS), np = c.pts.length;
         const iu = (u1 - u0) * 0.06, iv = (v1 - v0) * 0.06;           // 内缩防止相邻槽渗色
         const a0 = u0 + iu, a1 = u1 - iu, b0 = v0 + iv, b1 = v1 - iv;
         if (f.side === 'top') {
@@ -255,6 +258,7 @@ export const FACTORIES = {
       get stats() { return slots.stats; },
       get world() { return world0; },
       get count() { return n; },
+      get layout() { return FILM_ATLAS; },
     };
   },
 
@@ -280,10 +284,10 @@ export const FACTORIES = {
   // 调色板体积（1712088611934371876）：建筑顶按位置 / 高度从体积取色
   paletteauthor(host) {
     const h = holder(host, 'r57-paletteauthor');
-    let vol = buildVolume(), n = 0, last = host.world;
+    let vol = buildFilmVolume(), n = 0, last = host.world;
     return {
       /** 换抖动种子（同一组角标），重新取色。 */
-      setSeed(seed) { vol = buildVolume({ seed }); this.refresh(last); },
+      setSeed(seed) { vol = buildFilmVolume({ seed }); this.refresh(last); },
       refresh(world = host.world) {
         h.clear(); last = world;
         const cols = worldVolumeColors(world, vol); n = cols.size;

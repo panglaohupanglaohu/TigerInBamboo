@@ -39,7 +39,7 @@ export const CAPS = [
   },
   {
     meta: { id: 'terrain.quad-surface-nets', layer: 'terrain', kind: '地形', name: '四边形格 surface nets 重建', kind2: 'layer', layer3d: 'quadmc',
-      summary: '「marching cubes over a squircle grid」：在体素场上跑 surface nets（一格一顶点在格心、按变号棱出四边形），红色平面着色量化 4 档，叠在岛上看"跟着格子的多边形"而不是台阶。不改体素。',
+      summary: '「marching cubes over a squircle grid」：在体素场上跑 surface nets（一格一顶点在格心、按变号棱出四边形），红色平面着色量化 4 档，叠在岛上看"跟着格子的多边形"而不是台阶。第 58 批起三维层走格角对偶网：三角格（3 价格角）出三角面、鞍点按 3D 连通拆分，输出封闭流形、绕向一致。不改体素。',
       sources: ['1163836000688365571'], targets: '整座岛的实心体素',
       ideas: ['townscaper-web/REACode/src/quadmc.js', 'townscaper-web/REACode/quadmclab.html'],
       modules: ['src/core/quadmc.js', 'src/core/marching-cubes.js'],

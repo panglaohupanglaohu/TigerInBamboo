@@ -43,18 +43,18 @@ const layer = FACTORIES.textureslots(layerHost(stage, world, index));
 layer.refresh(world);
 stage.onFrame((dt) => layer.update(dt));
 window.__lab = { layer, world, stage };
-import { makeAtlasData, diffOutsideSlots, SLOTS, ATLAS, MEASURED } from './src/core/texture-slots.js';
+import { makeAtlasData, diffOutsideSlots, SLOTS, FILM_ATLAS as ATLAS, MEASURED } from './src/core/texture-slots.js';
 stage.base.visible = false;
 const ctx = inset.getContext('2d');
-const A = { default: makeAtlasData('default'), mod: makeAtlasData('mod') };
+const A = { default: makeAtlasData('default', { layout: ATLAS }), mod: makeAtlasData('mod', { layout: ATLAS }) };
 const diff = diffOutsideSlots(A.default, A.mod);
 function draw() {
-  const a = A[layer.kind]; ctx.putImageData(new ImageData(new Uint8ClampedArray(a.data), a.width, a.height), 0, 0);
+  const a = A[layer.kind]; ctx.clearRect(0, 0, inset.width, inset.height); ctx.save(); ctx.scale(2, 2); ctx.imageSmoothingEnabled = false; const tmp = document.createElement('canvas'); tmp.width = a.width; tmp.height = a.height; tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.data), a.width, a.height), 0, 0); ctx.drawImage(tmp, 0, 0); ctx.restore();
   ctx.strokeStyle = '#fff'; ctx.font = '10px system-ui'; ctx.fillStyle = '#fff';
-  SLOTS.forEach((s) => { const [cx, cy] = ATLAS.rect[s]; ctx.strokeRect(cx * 32 + .5, cy * 32 + .5, 31, 31); ctx.fillText(s, cx * 32 + 1, cy * 32 + 44); });
+  SLOTS.forEach((s) => { const [cx, cy] = ATLAS.rect[s]; const C = ATLAS.cell * 2; ctx.strokeRect(cx * C + .5, cy * C + .5, C - 1, C - 1); ctx.fillText(s, cx * C + 3, cy * C + 14); });
   const st = layer.stats;
   window.__lab.stats = { ...st, kind: layer.kind, faces: layer.count, outsidePct: diff.outsidePct };
-  statEl.textContent = `当前图集 ${layer.kind}  换图 ${st.swaps} 次  version ${st.version}\n几何构建次数 ${st.geometryBuilds}（换图不重建）  面 ${layer.count}\nmod 与 default 差异：槽内 ${diff.inside} px  槽外 ${diff.outside} px（${diff.outsidePct.toFixed(2)}%）\n格子 ${MEASURED.cellPx}px 为估计值（片中编辑器 ${MEASURED.editorPx}px ÷ ${MEASURED.editorScale}）`;
+  statEl.textContent = `当前图集 ${layer.kind}  换图 ${st.swaps} 次  version ${st.version}\n几何构建次数 ${st.geometryBuilds}（换图不重建）  面 ${layer.count}\nmod 与 default 差异：槽内 ${diff.inside} px  槽外 ${diff.outside} px（${diff.outsidePct.toFixed(2)}%）\n图集 ${ATLAS.size} 纹素 / 槽 ${ATLAS.cell} 纹素：片中实测（显示 ${MEASURED.film.atlasPx}px ÷ 200% 缩放，录屏 1:1；右上块 ${MEASURED.film.cornerBlock.join('×')}；窗模块宽 ${MEASURED.film.windowW}）· 插图按 200% 显示`;
 }
 document.getElementById('swap').onclick = () => { layer.swap(); draw(); };
 if (q.get('mod')) layer.swap();

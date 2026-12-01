@@ -189,7 +189,7 @@ import { buildQuadGrid } from './src/core/grid.js';
 import { decorateCells } from './src/core/spatial.js';
 import { World } from './src/core/world.js';
 import { generateTerrain } from './src/terrain/generate.js';
-import { worldRimLoops } from './src/core/rimline.js';
+import { worldRimLoops, MEASURED as RIMM } from './src/core/rimline.js';
 const grid = decorateCells(buildQuadGrid({ radius: 12, hexSize: 1 }));
 const world = new World(grid); generateTerrain(world, { seed: 3 });
 const cv = document.getElementById('rwCv'), g = cv.getContext('2d');
@@ -204,7 +204,8 @@ base();
 const loops = worldRimLoops(world, { L: 0.5 });
 g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineJoin = 'round';
 for (const l of loops) { poly(l.pts, l.closed); g.stroke(); }
-stats(`lip 环 <b>${loops.length}</b>（闭合 ${loops.filter((l) => l.closed).length}）· Chaikin 世界空间 · 三维层 <code>lines.rim</code>`);
+stats(`lip 环 <b>${loops.length}</b>（闭合 ${loops.filter((l) => l.closed).length}）· 几何内收 ${RIMM.insetCell} 格（0.6px÷30px）后 Chaikin · 三维层 <code>lines.rim</code>`);
+window.__rimWorld = { loops: loops.length, inset: RIMM.insetCell };
 </script>
 </body>
 </html>

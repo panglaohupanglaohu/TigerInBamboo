@@ -207,11 +207,13 @@ const cellPoly = (c) => poly(c.pts.map((p) => [p.x, p.z]));
 const base = (fill) => { for (const c of world.cells) { const t = world.top(c); if (t <= 0) continue; cellPoly(c); g.fillStyle = fill ? fill(c, t) : `hsl(${world.topIsBuilt(c) ? 12 : 80} 22% ${36 + Math.min(t, 10) * 4}%)`; g.fill(); } };
 const stats = (h) => { document.getElementById('rwStats').innerHTML = h; };
 base();
-const dl = worldDarkLines(world, { L: 0.5 });
+const dlOpen = worldDarkLines(world, { L: 0.5 });
+const dl = worldDarkLines(world, { L: 0.5, eye: [x1 + 8, z1 + 8, 14] });   // 封闭网格真剪影（相机在右下斜上方）
 g.lineWidth = 1;
 g.strokeStyle = 'rgb(84,66,46)'; g.beginPath(); for (const { a, b } of dl.outline) { g.moveTo(X(a[0]), Z(a[1])); g.lineTo(X(b[0]), Z(b[1])); } g.stroke();
 g.strokeStyle = 'rgb(40,28,18)'; g.beginPath(); for (const { a, b } of dl.creases) { g.moveTo(X(a[0]), Z(a[1])); g.lineTo(X(b[0]), Z(b[1])); } g.stroke();
-stats(`面 <b>${dl.faces.length}</b> · 背光折缝 <b>${dl.creases.length}</b> · 剪影边 <b>${dl.outline.length}</b>（三维层 <code>lines.dark-contour</code>）`);
+stats(`封闭面 <b>${dl.faces.length}</b> · 背光折缝 <b>${dl.creases.length}</b> · 真剪影边 <b>${dl.outline.length}</b>（旧开放边近似 ${dlOpen.outline.length}；三维层 <code>lines.dark-contour</code> 随相机重算）`);
+window.__darkWorld = { faces: dl.faces.length, creases: dl.creases.length, silhouette: dl.outline.length, openOutline: dlOpen.outline.length };
 </script>
 </body>
 </html>

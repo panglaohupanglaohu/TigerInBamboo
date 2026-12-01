@@ -47,14 +47,45 @@ const a = G.audit({ field, cards: cards.slice(0, 400), town: world, grid, azimut
 assert.ok(a.jitterField < a.jitterOcclusion || a.flipField < a.flipOcclusion, `field 抖动 ${a.jitterField.toFixed(3)} / occ ${a.jitterOcclusion.toFixed(3)}`);
 assert.ok(a.flipField <= a.flipOcclusion, `逐叶翻转 ${a.flipField.toFixed(3)} ≤ ${a.flipOcclusion.toFixed(3)}`);
 
-// ⑤ 显示层：InstancedMesh 一卡一实例，转相机后重着色
+// ⑤ 第 58 批：原实验页的完整撒卡 = R grass-cards.placeCards（沿边 + 灌木 + 面内矮草），房顶不长
+//    补前 scatterEdgeCards 只有沿边卡：面内 0、灌木 0
+const full = G.scatterGrassCards(world, grid, { levelHeight: L });
+const { placeCards, edgeInfo } = await import('../src/core/grass-cards.js');
+assert.deepEqual(full.cards, placeCards(world, grid, { seed: 1590674, perEdge: 5, perInner: 3, levelHeight: L }).cards.filter((c) => !world.topIsBuilt(world.cells[c.cell])));
+assert.ok(full.stats.inner > 50 && full.stats.shrub > 200, `面内 ${full.stats.inner}、灌木 ${full.stats.shrub}`);
+assert.ok(cards.every((c) => !c.kind), '旧沿边卡没有 kind（补前口径）');
+const info = edgeInfo(world, grid);
+assert.ok(full.cards.filter((c) => !info.get(c.cell).edge).every((c) => c.h <= 0.34 * 0.62 * 1.3 + 1e-9), '面内卡是矮草');
+assert.equal(G.scatterGrassCards(world, grid, { maxCards: 7 }).cards.length, 7);
+// 描边笔触常数 = 原页 drawCards
+assert.deepEqual([G.outlineStroke(0.02).on, G.outlineStroke(0.5).sides, G.outlineStroke(0.6).sides], [false, false, true]);
+assert.ok(Math.abs(G.outlineStroke(1).alpha - 0.92) < 1e-9 && Math.abs(G.outlineStroke(0.2).thickPx - 0.98) < 1e-9);
+// 相机：cam 指向相机（背景点在远处），俯角来自真实俯仰
+const cv = G.cameraForCards([-1, -1, -1]);
+assert.ok(cv.cam.x > 0.7 && cv.cam.z > 0.7 && Math.abs(cv.elevation - Math.asin(1 / Math.sqrt(3))) < 1e-9);
+const wa = G.worldGrassAudit(world, { maxCards: 600, azimuths: 12 });
+assert.ok(wa.audit.flipField <= wa.audit.flipOcclusion && wa.stats.inner > 0);
+
+// ⑥ 显示层：卡 / 描边条 / 侧边三套实例；强度按真实相机算，转相机后描边更新，俯视几乎不描，开关可关
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
-const layer = FACTORIES.grassedge({ scene, world, camera, levelHeight: L });
+camera.position.set(20, 14, 20); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+const host = { scene, world, camera, levelHeight: L };
+const layer = FACTORIES.grassedge(host);
 layer.refresh(world);
-const mesh = scene.getObjectByName('lines-grassedge').children[0];
-assert.equal(mesh.count, layer.count);
-const c0 = mesh.instanceColor.array.slice();
-camera.lookAt(0, 0, 1); camera.updateMatrixWorld(); layer.update(0.016);
-assert.ok(mesh.instanceColor.array.some((v, i) => v !== c0[i]), '转向后颜色更新');
+const [mesh, band, side] = scene.getObjectByName('lines-grassedge').children;
+assert.equal(mesh.count, layer.count); assert.equal(band.count, layer.count); assert.equal(side.count, 2 * layer.count);
+assert.equal(layer.count, full.stats.cards, '三维层用完整撒卡');
+const d = new THREE.Vector3(); camera.getWorldDirection(d);
+const want = G.cameraForCards(d);
+assert.deepEqual([...layer.strengths], [...G.cardStrengths(layer.cards, layer.field, want.cam, { elevation: want.elevation })], '强度 = 真实相机朝向 + 俯角');
+assert.equal(layer.stats.inked, [...layer.strengths].filter((v) => v > 0.03).length);
+assert.ok(layer.stats.inked > 100 && layer.stats.sided > 0, `描边 ${layer.stats.inked}，侧边 ${layer.stats.sided}`);
+const b0 = band.instanceMatrix.array.slice(), inked0 = layer.stats.inked;
+camera.position.set(-20, 14, -20); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); layer.update(0.016);
+assert.ok(band.instanceMatrix.array.some((v, i) => v !== b0[i]), '转向后描边更新');
+camera.position.set(0.01, 40, 0); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); layer.update(0.016);
+assert.ok(layer.stats.inked < inked0 * 0.2, `俯视描边 ${layer.stats.inked} ≪ 斜视 ${inked0}（补前固定俯角 0.62 不变）`);
+layer.setOutline(false); assert.equal(layer.stats.inked, 0);
 layer.dispose(); assert.equal(scene.children.length, 0);
+console.log(`  完整撒卡 ${full.stats.cards}（沿边 ${full.stats.edge} / 面内 ${full.stats.inner} / 灌木 ${full.stats.shrub}；补前沿边 ${cards.length}），三维描边 ${inked0} / 侧边 → 俯视 ≪`);
 console.log(`✓ grassedge：草卡 ${cards.length}，描到 ${(a.coveredFrac * 100).toFixed(0)}%，抖动 field ${a.jitterField.toFixed(3)} vs occ ${a.jitterOcclusion.toFixed(3)}，翻转 ${a.flipField.toFixed(3)} vs ${a.flipOcclusion.toFixed(3)}`);

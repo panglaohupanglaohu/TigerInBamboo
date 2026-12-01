@@ -54,15 +54,48 @@ const flat = R.worldRimLoops(world, { topOf: (c) => (world.top(c) > 0 ? 1 : 0) }
 const fc = flat.filter((l) => l.closed).length;
 assert.ok(flat.length > 0 && fc / flat.length >= 0.9, `单层海岸闭环 ${fc}/${flat.length}`);
 for (const l of wl) assert.equal(l.y, l.h * 0.5);
-// 平滑轮数 = MEASURED.smooth：闭环点数 = 原段数 × 2^iters
+// 平滑轮数 = MEASURED.smooth：闭环点数 = 原段数 × 2^iters（inset 0：鞍点角拆点会多出点）
 const raw = R.chainLoops(wsegs).find((l) => l.closed);
-const sm = R.worldRimLoops(world, { iters: 1 }).find((l) => l.closed && l.h === raw.h && l.pts.length === (raw.pts.length - 1) * 2);
+const sm = R.worldRimLoops(world, { iters: 1, inset: 0 }).find((l) => l.closed && l.h === raw.h && l.pts.length === (raw.pts.length - 1) * 2);
 assert.ok(sm, '一轮 Chaikin 点数翻倍');
+
+// ⑤ 第 58 批几何内收（837027901853810688 "往陆地内收 <1px"）：线点落在顶层 ≥ h 的格内、离 lip 约 inset
+const inCellT = (x, z, c) => { let r = false; for (let i = 0, j = c.pts.length - 1; i < c.pts.length; j = i++) { const a = c.pts[i], b = c.pts[j]; if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) r = !r; } return r; };
+const dSeg = (x, z, q) => { const ex = q.x1 - q.x0, ez = q.y1 - q.y0, t = Math.max(0, Math.min(1, ((x - q.x0) * ex + (z - q.y0) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - q.x0 - t * ex, z - q.y0 - t * ez); };
+const rimAudit = (loops) => {
+  let n = 0, inside = 0, onLip = 0, sum = 0;
+  for (const l of loops) for (const [x, z] of l.pts) {
+    n++;
+    const c = world.cells.find((cc) => inCellT(x, z, cc));
+    if (c && world.top(c) >= l.h) inside++;
+    const d = Math.min(...wsegs.filter((q) => q.h === l.h).map((q) => dSeg(x, z, q)));
+    if (d < 1e-9) onLip++; sum += d;
+  }
+  return { n, inside: inside / n, onLip, mean: sum / n };
+};
+const I = R.MEASURED.insetCell;
+assert.ok(I > 0 && I < 0.05, 'inset = 0.6px ÷ 30px/格');
+const before = rimAudit(R.worldRimLoops(world, { inset: 0 })), after = rimAudit(R.worldRimLoops(world));
+assert.ok(before.onLip > 0 && before.inside < 0.8, `inset 0（旧近似）：线压在 lip 上 ${before.onLip} 点、落在高格内 ${(before.inside * 100).toFixed(0)}%`);
+assert.equal(after.onLip, 0, '内收后没有点压在 lip 上');
+assert.ok(after.inside >= 0.98, `内收后落在顶层 ≥ h 格内 ${(after.inside * 100).toFixed(1)}%`);
+// Chaikin 之前（iters 0）每个内收点都严格落在高格内、不压 lip；离 lip 的中位距离 ≈ inset
+const raw0 = rimAudit(R.worldRimLoops(world, { iters: 0 }));
+assert.equal(raw0.inside, 1, '内收折线点全部在高格内');
+assert.equal(raw0.onLip, 0);
+const d0 = R.worldRimLoops(world, { iters: 0 }).flatMap((l) => l.pts.map(([x, z]) => Math.min(...wsegs.filter((q) => q.h === l.h).map((q) => dSeg(x, z, q))))).sort((a, b) => a - b);
+assert.ok(Math.abs(d0[d0.length >> 1] - I) < 0.25 * I, `内收中位距离 ${d0[d0.length >> 1].toFixed(4)} ≈ ${I}`);
+assert.ok(Math.abs(after.mean - I) < I, `平均离 lip ${after.mean.toFixed(4)} ≈ inset ${I}`);
 
 // ④ 显示层：一条环一组线段
 const scene = new THREE.Scene(), layer = FACTORIES.rimline({ scene, world, levelHeight: 0.5 });
 layer.refresh(world);
 assert.equal(layer.count, wl.length);
 assert.ok(scene.getObjectByName('lines-rimline').children.length >= 1);
+const rimMats = scene.getObjectByName('lines-rimline').children.map((o) => o.material.uniforms.uBias.value);
+assert.ok(rimMats.every((b) => b === 0), '几何内收后不再靠深度偏移');
 layer.dispose(); assert.equal(scene.children.length, 0);
-console.log(`✓ rimline：台面 12 段→1 环，两级台 2 环，平滑偏离 ${dev.toFixed(2)}，World lip ${wsegs.length} 段 → ${wl.length} 环（闭合 ${closed}）`);
+const legacy = FACTORIES.rimline({ scene, world, levelHeight: 0.5, rimInset: 0 }); legacy.refresh(world);
+assert.ok(scene.getObjectByName('lines-rimline').children.every((o) => o.material.uniforms.uBias.value === 0.0004), '可选：inset 0 → 旧的深度偏移');
+legacy.dispose();
+console.log(`✓ rimline：内收前 lip 上 ${before.onLip} 点 / 高格内 ${(before.inside * 100).toFixed(0)}% → 内收后 ${after.onLip} / ${(after.inside * 100).toFixed(1)}%；台面 12 段→1 环，两级台 2 环，平滑偏离 ${dev.toFixed(2)}，World lip ${wsegs.length} 段 → ${wl.length} 环（闭合 ${closed}）`);

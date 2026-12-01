@@ -235,13 +235,15 @@ export function footprintFloorY({ cx, cy, d }) {
  * 每格按 postsForFootprint 给 1 或 2 根（宽 < 1.4×柱宽×span 只给一根）；柱宽按片中 9.5px/88px（= 一格宽）。
  * 返回 [{cell, floorY, waterY, posts:[{x,z,w,len}]}]。
  */
-export function worldStilts(world, { levelHeight = 0.5, pitch = 1, overWater = true } = {}) {
+export function worldStilts(world, { levelHeight = 0.5, pitch = 1, overWater = true, support = 'solid' } = {}) {
   const out = [];
   for (const c of world.cells) {
     if (!world.topIsBuilt(c)) continue;
     let lv = world.top(c);
     while (lv > 1 && world.isSolid(c, lv - 1)) lv--;
-    const g = world.ground(c);
+    // R58：支撑面 = 空当下面最高的实心层（岩石、码头、矮楼都算）。原 R57 只看岩石 ground()，
+    // 码头（第 1 层建筑）上方悬空的楼会被当成水上楼、柱子穿过码头插到水里；support:'rock' 保留旧口径。
+    const g = support === 'rock' ? world.ground(c) : solidBelow(world, c, lv);
     if (lv - 1 <= g) continue;                 // 底下有支撑，不需要柱
     if (overWater !== (g === 0)) continue;     // 水上 → 高脚柱；地上悬空交给木构架
     const floorY = (lv - 1) * levelHeight, waterY = g * levelHeight;
@@ -255,4 +257,38 @@ export function worldStilts(world, { levelHeight = 0.5, pitch = 1, overWater = t
     });
   }
   return out;
+}
+
+/** 第 lv 层以下（不含）最高的实心层号；全空（水）返回 0。 */
+export function solidBelow(world, c, lv) {
+  for (let k = lv - 1; k >= 1; k--) if (world.isSolid(c, k)) return k;
+  return 0;
+}
+
+/**
+ * R58：共享岛 / 首页岛上没有现成的水上悬挑楼，worldStilts 匹配为 0、显示层跑不到。
+ * 原片（1209519206233968641 f010–f022）里高脚柱只出现在「楼体伸出岸线、底下一直空到水面」处，
+ * 这里找能这样外挑的楼：顶段是建筑、至少 minStories 层、旁边有一列全空的水格（非河道）。
+ * 外挑 = 把本楼建筑段第 max(2, 段底)…顶层 复制到水格（第 1 层留空 → 楼底离水 ≥1 层），
+ * 外挑体素与本楼同层横向相连，不会悬空；外挑后 worldStilts 的原判据（底下一直空到水面）自然成立。
+ * 返回 [{cell, target, from, to, stories}]，同一水格只留层数最多的一栋。
+ */
+export function stiltOverhangs(world, { minStories = 2 } = {}) {
+  const best = new Map();
+  for (const c of world.cells) {
+    if (!world.topIsBuilt(c)) continue;
+    const t = world.top(c);
+    let bl = t;   // 顶段建筑（不含岩石）最底层
+    while (bl > 1 && world.isBuilt(c, bl - 1)) bl--;
+    const from = Math.max(2, bl);
+    if (t - bl + 1 < minStories || t < from) continue;
+    for (let i = 0; i < c.n; i++) {
+      const d = world.neighbor(c, i);
+      if (!d || world.top(d) !== 0 || world.river?.[d.id]) continue;
+      const row = { cell: c.id, target: d.id, from, to: t, stories: t - bl + 1 };
+      const o = best.get(d.id);
+      if (!o || row.stories > o.stories || (row.stories === o.stories && row.cell < o.cell)) best.set(d.id, row);
+    }
+  }
+  return [...best.values()];
 }

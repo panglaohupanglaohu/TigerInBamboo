@@ -3,15 +3,15 @@
  * 只给实验页用；能力库本身不依赖它。
  */
 import * as THREE from 'three';
-import { buildQuadGrid } from '../core/grid.js';
+import { buildQuadGrid, buildMixedGrid } from '../core/grid.js';
 import { decorateCells, buildCellIndex } from '../core/spatial.js';
 import { World } from '../core/world.js';
 import { generateTerrain } from '../terrain/generate.js';
 import { worldModules, mergeGeometries, toBufferGeometry } from '../core/meshmerge.js';
 
 /** 测试岛：地形 + 成片的 1–3 层建筑（按 3×3 区块成簇，普查才会出现拐角 / 直通 / T 字）。 */
-export function labIsland({ radius = 16, seed = 3, density = 0.45 } = {}) {
-  const grid = decorateCells(buildQuadGrid({ radius, hexSize: 1 }));
+export function labIsland({ radius = 16, seed = 3, density = 0.45, mixed = false } = {}) {
+  const grid = decorateCells(mixed ? buildMixedGrid({ radius, hexSize: 1, seed }) : buildQuadGrid({ radius, hexSize: 1 }));
   const world = new World(grid);
   generateTerrain(world, { seed });
   for (const c of grid.cells) {

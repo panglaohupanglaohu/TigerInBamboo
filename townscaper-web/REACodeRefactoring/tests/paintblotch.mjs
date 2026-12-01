@@ -56,7 +56,31 @@ layer.refresh(world);
 const n = world.cells.filter((c) => world.top(c) > 0 && !world.topIsBuilt(c)).length;
 assert.equal(layer.count, n);
 const tex0 = scene.getObjectByName('lines-paintblotch').children[0].material.map;
+// 第 58 批：三维层贴图带扇贝珠（补前 blotchPixels 无珠 → layer.bead 不存在）
+assert.ok(layer.bead && layer.bead.beads > 500, '三维层盖了扇贝珠 ' + JSON.stringify(layer.bead));
 layer.setPreset('moss');
+assert.equal(layer.bead, null, 'moss 湿笔无珠');
 assert.notEqual(scene.getObjectByName('lines-paintblotch').children[0].material.map, tex0);
 layer.dispose(); assert.equal(scene.children.length, 0);
+
+// ⑥ 纯像素扇贝珠 = blotchTexture 第②步：珠位与 beadEdge 一致、只改过渡带、粗糙度上升
+{
+  const S6 = 512, flat = B.blotchPixels(S6, B.PRESETS.clay), bd = B.blotchPixelsBeaded(S6, B.PRESETS.clay);
+  let calls = 0;
+  const ctx = { save() {}, restore() {}, beginPath() {}, arc() { calls++; }, fill() {}, set globalAlpha(v) {}, set fillStyle(v) {} };
+  const ref = B.beadEdge(ctx, flat.field.mask, S6, { r: 3.0 * S6 / 640, spacing: 3.8 * S6 / 640, color: 'x', rimColor: 'y', seed: 1337 + 3 });
+  assert.equal(bd.bead.beads, ref.beads, '珠数与画布版 beadEdge 相同');
+  assert.ok(calls > ref.beads, '画布版同样铺壳 + 亮珠');
+  let changed = 0, deep = 0;
+  for (let i = 0; i < S6 * S6; i++) {
+    if (bd.data[i * 4] === flat.data[i * 4] && bd.data[i * 4 + 1] === flat.data[i * 4 + 1] && bd.data[i * 4 + 2] === flat.data[i * 4 + 2]) continue;
+    changed++; if (flat.field.mask[i] > 0.999 || flat.field.mask[i] < 0.001) deep++;
+  }
+  assert.ok(changed > 5000, '盖珠改了 ' + changed + ' 像素');
+  const r0 = B.edgeRoughnessPixels(flat.data, S6).rms, r1 = B.edgeRoughnessPixels(bd.data, S6).rms;
+  assert.ok(r1 > r0 * 1.1, `边界粗糙度 ${r0.toFixed(2)} → ${r1.toFixed(2)}`);
+  assert.equal(B.blotchPixelsBeaded(128, B.PRESETS.moss).bead, null);
+  assert.deepEqual(B.blotchPixelsBeaded(128, B.PRESETS.moss).data, B.blotchPixels(128, B.PRESETS.moss).data, 'moss 不盖珠');
+  console.log(`  扇贝珠 ${bd.bead.beads} 颗、改 ${changed} 像素（色斑外 / 深处 ${deep}），粗糙度 ${r0.toFixed(2)}→${r1.toFixed(2)}px`);
+}
 console.log(`✓ paintblotch：clay ${clay.meta.landCoverage.toFixed(1)}% / moss ${moss.meta.landCoverage.toFixed(1)}%，软边 ${soft(clay).toFixed(3)}→${soft(moss).toFixed(3)}，World 贴片 ${n} 格`);
