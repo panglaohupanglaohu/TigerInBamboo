@@ -70,7 +70,7 @@ export function installCrystalColossus(scene,{radius=160,sun=null,city=null,alti
     direction.copy(sun?.position||up).normalize().negate();
     const daylight=Math.max(0,-direction.dot(up));shadow.visible=daylight>.12;shadow.material.opacity=.52*Math.min(1,daylight*2);
     if(!shadow.visible)return;
-    const attr=sg.attributes.position;
+    const attr=sg.attributes.position;let solids=null;
     samples.forEach((s,i)=>{
       world.set(s.x,0,s.y*aircraft.userData.footprintZScale).applyMatrix4(aircraft.matrixWorld);
       let r=radius,travel=0,valid=true;
@@ -80,7 +80,7 @@ export function installCrystalColossus(scene,{radius=160,sun=null,city=null,alti
       if(Number.isFinite(sampledHeight))hit.normalize().multiplyScalar(sampledHeight+.16);
       else if(receivers&&!receivers.userData.groundHeightAt){
         groundRay.set(world,direction);groundRay.far=250;
-        const solids=[];receivers.traverse(o=>{if(o.isMesh&&!o.isSprite)solids.push(o);});const h=groundRay.intersectObjects(solids,false).find(h=>h.object.isMesh&&h.object.visible&&!h.object.userData.isOutline&&!/shadow|steam|smoke|robot|weapon|beam/.test(h.object.name||'')&&!h.object.material?.transparent);
+        if(!solids){solids=[];receivers.traverse(o=>{if(o.isMesh&&!o.isSprite)solids.push(o);});}const h=groundRay.intersectObjects(solids,false).find(h=>h.object.isMesh&&h.object.visible&&!h.object.userData.isOutline&&!/shadow|steam|smoke|robot|weapon|beam/.test(h.object.name||'')&&!h.object.material?.transparent);
         if(h)hit.copy(h.point).addScaledVector(hit.clone().normalize(),.16);
       }
       attr.setXYZ(i,hit.x,hit.y,hit.z);

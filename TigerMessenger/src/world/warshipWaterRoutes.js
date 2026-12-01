@@ -1,6 +1,7 @@
 import {createStaticMeshRaycast} from './staticMeshRaycast.js';
 import {findDockConnector,placeDockConnector} from './warshipDockConnector.js';
 import * as THREE from 'three';
+import { meshFirstHit } from './meshBvhFirstHit.js';
 import { createWarshipClearance } from './warshipClearance.js';
 import { orientWarship } from './warshipNavigation.js';
 
@@ -86,7 +87,7 @@ export function createWarshipWaterRoutes(scene, radius) {
       const bedHit=bedQuery.firstHit(ray.ray,ray.far);
       if(bedHit)seabed=bedHit.point.length();
     }
-    for(const group of obstacles){if(!ray.ray.intersectsBox(group.box))continue;for(const {mesh,box,support} of group.meshes){if(support===false||!ray.ray.intersectsBox(box))continue;const hit=ray.intersectObject(mesh,false)[0];if(hit&&hit.point.length()>top){top=hit.point.length();object=mesh.name;}}}
+    for(const group of obstacles){if(!ray.ray.intersectsBox(group.box))continue;for(const {mesh,box,support} of group.meshes){if(support===false||!ray.ray.intersectsBox(box))continue;const hit=meshFirstHit(ray,mesh);if(hit&&hit.point.length()>top){top=hit.point.length();object=mesh.name;}}}
     const result={water:wh.point.length(),ground:top,object,seabed};cache.set(key,result);return result;
   }
   // Circular hull/oar reservation is independent of heading and protects turns.

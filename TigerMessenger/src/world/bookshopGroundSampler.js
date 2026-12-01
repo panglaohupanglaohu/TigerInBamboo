@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {BOOKSHOP_RAISE} from './bookshopTownSite.js';
+import {meshFirstHit} from './meshBvhFirstHit.js';
 
 // Sample only walkable paving and registered loading platforms, never roofs,
 // cranes, rolling stock or people. Terrain belonging to other regions is left
@@ -15,8 +16,10 @@ export function createBookshopGroundSampler(root,platforms,R=160){
   if(cache.size>2000)cache.clear();
   origin.copy(up).multiplyScalar(R+8+BOOKSHOP_RAISE);ray.set(origin,up.clone().negate());ray.far=10;
   for(const floor of floors)floor.updateWorldMatrix(true,false);
-  const hits=ray.intersectObjects(floors,false);if(!hits.length){cache.set(key,null);return null;}
-  let height=hits[0].point.length();
+  // Closest hit across floors; equal distances keep floor order, like intersectObjects' stable sort.
+  let first;for(const floor of floors){const hit=meshFirstHit(ray,floor);if(hit&&(!first||hit.distance<first.distance))first=hit;}
+  if(!first){cache.set(key,null);return null;}
+  let height=first.point.length();
   for(const p of raised){
    delta.copy(up).multiplyScalar(p.topHeight).sub(p.center);
    if(Math.abs(delta.dot(p.right))<=p.half.x&&Math.abs(delta.dot(p.forward))<=p.half.z&&Math.abs(delta.dot(p.normal))<1)height=Math.max(height,p.topHeight);

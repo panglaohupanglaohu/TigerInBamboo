@@ -89,6 +89,7 @@ import {
   rollWindowLit,
 } from "./sunRig.js";
 import { attachBuildingOwnedProps } from "./citadelBuildingProps.js";
+import { namedObjectRef } from "./namedObjectRef.js";
 
 /** Maria Svarbova 无菌马卡龙：低语调中间色，禁止赤陶/焦黑。 */
 export const SVARBOVA = Object.freeze({
@@ -2799,6 +2800,16 @@ export function buildOdysseyCitadel(options = {}) {
 
   // 运河交汇：首次入场 plop（软弹一下），其余帧静态。
   let plopT = skipOuterTerrain ? 0 : 1;
+  const timeOfDayRefs = [
+    "citadel-new-city-lighting",
+    "citadel-harbor-architecture",
+    "citadel-harbor-reflections",
+    "citadel-new-main-gate",
+    "west-city-harbor",
+    "west-city-middle",
+    "citadel-target-hillside-houses",
+    "citadel-target-castle-silhouette",
+  ].map((name) => namedObjectRef(castleContainer, name));
   const update = (dt = 0.016, t = 0) => {
     // G30-B：驱动城堡构建生长动画（含动画结束后的挂起合并/窗口重建）
     tickCitadelGrowAnimations(castleContainer, dt);
@@ -2815,14 +2826,7 @@ export function buildOdysseyCitadel(options = {}) {
     castleContainer.userData.ridgeFlowClouds?.userData.update?.(t);
     castleContainer.userData.mountainCloudBanks?.userData.update?.(t, P.timeOfDay);
     castleContainer.userData.highlandLightVolumes?.update?.(t);
-    castleContainer.getObjectByName("citadel-new-city-lighting")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("citadel-harbor-architecture")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("citadel-harbor-reflections")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("citadel-new-main-gate")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("west-city-harbor")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("west-city-middle")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("citadel-target-hillside-houses")?.userData.update?.(P.timeOfDay);
-    castleContainer.getObjectByName("citadel-target-castle-silhouette")?.userData.update?.(P.timeOfDay);
+    for (const ref of timeOfDayRefs) ref()?.userData.update?.(P.timeOfDay);
     castleContainer.userData.highlandShoreWaves?.update?.(t);
   };
   castleContainer.update = update;

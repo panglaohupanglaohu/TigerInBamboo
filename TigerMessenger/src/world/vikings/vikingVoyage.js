@@ -196,6 +196,9 @@ export function createObstacleIndex(scene, { clear = 20, ignore = () => false, c
     },
   };
 }
+// 2026 性能：规划切片对齐到帧——rAF 之后再 setTimeout，保证每帧最多跑一片（旧版 setTimeout(0) 一帧内可连跑多片 25 ms）。结果不变，只改何时算。
+const PLAN_SLICE_MS = 10;
+const nextPlanningSlice = () => new Promise((r) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
 let OBSTACLES = null;   // planVoyage 运行期间的全场景障碍索引
 
 function wetAt(solver, dir, depth = 0.05) {
@@ -225,10 +228,10 @@ function detour(solver, q, fwd, margin, maxSide) {
 }
 
 /** 大圆航线 + 侧向绕行 + 2 m 船宽走廊复核；返回方向点列（单位向量） */
-export async function planVoyage(solver, from, to, { step = 10, maxSide = 90, margin = 6, along = 0, obstacles = null, yieldMs = 25 } = {}) {
+export async function planVoyage(solver, from, to, { step = 10, maxSide = 90, margin = 6, along = 0, obstacles = null, yieldMs = PLAN_SLICE_MS } = {}) {
   ALONG = along; OBSTACLES = obstacles;
-  // 异步：每算 25 ms 让一帧（长航线一次要 3–4 s，不能卡住游戏）
-  let slice = performance.now(); const tick = async () => { if (performance.now() - slice > yieldMs) { await new Promise((r) => setTimeout(r, 0)); slice = performance.now(); } };
+  // 异步：每帧最多算 PLAN_SLICE_MS 毫秒（长航线一次要 3–4 s，不能卡住游戏）
+  let slice = performance.now(); const tick = async () => { if (performance.now() - slice > yieldMs) { await nextPlanningSlice(); slice = performance.now(); } };
   const a = from.clone().normalize(), b = to.clone().normalize(), n = Math.max(2, Math.ceil(a.angleTo(b) * R / step)), pts = [a.clone()];
   let blocked = 0;
   for (let i = 1; i < n; i++) {
@@ -311,9 +314,9 @@ export function createShipPilot(ship, points, { speed = 7, turnRate = null, look
  *   A*（8 邻接，按真实距离计费）找通路，再用视线检查（逐 2 m 复核走廊）把折线拉直；找不到就把带加宽重来一次。
  *   起点 / 终点本身（港内泊位、锚地）不要求一圈都有水，只要求船心有水，并允许离开起点的头两格放宽。
  */
-export async function planVoyageAstar(solver, from, to, { step = 6, band = 150, clearance = 9, obstacles = null, yieldMs = 25, maxNodes = 60000 } = {}) {
+export async function planVoyageAstar(solver, from, to, { step = 6, band = 150, clearance = 9, obstacles = null, yieldMs = PLAN_SLICE_MS, maxNodes = 60000 } = {}) {
   OBSTACLES = obstacles;
-  let slice = performance.now(); const tick = async () => { if (performance.now() - slice > yieldMs) { await new Promise((r) => setTimeout(r, 0)); slice = performance.now(); } };
+  let slice = performance.now(); const tick = async () => { if (performance.now() - slice > yieldMs) { await nextPlanningSlice(); slice = performance.now(); } };
   const a = from.clone().normalize(), b = to.clone().normalize(), len = a.angleTo(b) * R;
   const fwdAt = (u) => slerpDir(a, b, Math.min(1, u + 1e-3)).sub(slerpDir(a, b, u)).normalize();
   const nx = Math.max(2, Math.ceil(len / step)), ny = Math.ceil(band / step);

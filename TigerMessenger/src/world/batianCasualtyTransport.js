@@ -8,7 +8,14 @@ export function createBatianCasualtyTransport({scene,radius=160}){
  const jobs=[],stats={rescued:0,healed:0,returned:0};
  let treatmentTime=0;
  const world=o=>o.getWorldPosition(new THREE.Vector3());
- function medic(){let found=null;scene.traverse(o=>{if(o.userData.heiwaMedic)found=o;});return found;}
+ // Cache the medic ref; a full scene traverse per call dominated Batian frames.
+ let medicRef=null,medicMissAt=-Infinity;
+ const attached=o=>{for(let p=o;p;p=p.parent)if(p===scene)return true;return false;};
+ function medic(){
+  if(medicRef&&medicRef.userData.heiwaMedic&&attached(medicRef))return medicRef;
+  const now=performance.now();if(!medicRef&&now-medicMissAt<500)return null;
+  let found=null;scene.traverse(o=>{if(o.userData.heiwaMedic)found=o;});medicRef=found;if(!found)medicMissAt=now;return found;
+ }
  function add(host,records){
   const patients=records.filter(r=>r.tr.userData.dead||r.tr.userData.downed);if(!patients.length||jobs.some(j=>j.host===host))return;
   for(const r of patients){r.tr.visible=false;r.tr.userData.batianMedical='transport';r.tr.userData.aboard=true;r.tr.userData.onGround=false;delete r.tr.userData.bookshopReceiveHit;}
