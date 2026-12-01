@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>palette15 lab — 15 色表 + 圆角条（pitch 40 / 26×28 / r6）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:16px; padding:14px; align-items:flex-start; }
+  #c { background:rgb(50,104,116); border-radius:4px; } /* 帧里的水色 (50,104,116) */
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; min-width:380px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="640" height="640"></canvas>
+  <pre id="out">measuring…</pre>
+</div>
+<script type="module">
+import { PALETTE15, STRIP, drawStrip, roundRect, nearest, groupCounts } from './../src/palette15.js';
+
+const W = 640, H = 640;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const WATER = [50, 104, 116];
+
+function paint(active = 6) {
+  ctx.fillStyle = `rgb(${WATER.join(',')})`;
+  ctx.fillRect(0, 0, W, H);
+  drawStrip(ctx, { active });
+}
+paint();
+
+// ---- 回读：把画出来的每一格取中心中位数，和源数据比对 ----
+const img = ctx.getImageData(0, 0, W, H).data;
+function swatchMedian(i) {
+  const s = STRIP;
+  const x = s.x + (i % s.cols) * s.pitch;
+  const y = s.y + Math.floor(i / s.cols) * s.pitch;
+  const rs = [], gs = [], bs = [];
+  for (let dy = 6; dy < s.h - 6; dy++) {
+    for (let dx = 6; dx < s.w - 6; dx++) {
+      const p = ((y + dy) * W + (x + dx)) * 4;
+      rs.push(img[p]); gs.push(img[p + 1]); bs.push(img[p + 2]);
+    }
+  }
+  const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+  return [med(rs), med(gs), med(bs)];
+}
+let maxD = 0, sumD = 0;
+const rows = PALETTE15.map((c) => {
+  const got = swatchMedian(c.i);
+  const d = Math.max(...got.map((v, k) => Math.abs(v - c.rgb[k])));
+  maxD = Math.max(maxD, d); sumD += d;
+  return `  ${String(c.i + 1).padStart(2)} ${c.hex} ${c.name.padEnd(5, '·')} 回读 rgb(${got.join(',')})  Δmax ${d} ${d <= 2 ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}`;
+}).join('\n');
+
+// ---- nearest() 自检：每格喂回自己必须命中自己；喂 +6/-6 扰动仍应命中 ----
+let roundTrip = 0, jitterOk = 0, jitterTot = 0;
+for (const c of PALETTE15) {
+  if (nearest(c.rgb).i === c.i) roundTrip++;
+  for (const d of [-6, 6]) {
+    jitterTot++;
+    const r = nearest([c.rgb[0] + d, c.rgb[1] - d, c.rgb[2] + d]);
+    if (r.i === c.i) jitterOk++;
+  }
+}
+
+document.getElementById('out').innerHTML = `<b>STRIP 几何（实测 @640）</b>
+  块 ${STRIP.w}×${STRIP.h}px   pitch ${STRIP.pitch}   gap ${STRIP.gap}   圆角 ${STRIP.radius}
+  原点 (${STRIP.x},${STRIP.y})   15 块 → 底边 y=${STRIP.y + 14 * STRIP.pitch + STRIP.h}
+
+<b>回读校验（画完再量，Δ 单位：色阶）</b>
+${rows}
+  Δmax 全局 ${maxD}   平均 ${(sumD / 15).toFixed(2)}
+  判据 Δmax ≤ 2 ${maxD <= 2 ? '<span class="ok">✓ 一致</span>' : '<span class="bad">✗</span>'}
+
+<b>nearest() 反查</b>
+  自命中 ${roundTrip}/15
+  ±6 抖动命中 ${jitterOk}/${jitterTot}（低饱和相邻色 3/4、13/14 最容易串）
+
+<b>结构</b>
+  分组 ${JSON.stringify(groupCounts())}
+  色相跨度：暖 ${Math.round(PALETTE15[0].rgb[0])}→ 冷 ${Math.round(PALETTE15[9].rgb[2])}
+`;
+window.__lab = { PALETTE15, STRIP, maxD, roundTrip, jitterOk, jitterTot };
+</script>
+</body>
+</html>

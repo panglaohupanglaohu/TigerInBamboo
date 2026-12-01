@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>shorefoam lab — 两层岸浪（rim 1.5px + blob 9.5px）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:16px; padding:14px; align-items:flex-start; }
+  canvas { background:#000; border-radius:4px; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; min-width:380px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="640" height="640"></canvas>
+  <pre id="out">measuring…</pre>
+</div>
+<script type="module">
+import { FOAM, buildFoam, drawFoam, castShadow, measureRuns, isFoamPixel, demoIsland, resample } from './../src/shorefoam.js';
+
+const W = 640, H = 640;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const poly = demoIsland(320, 330, 168, 52, 7);
+
+function paintInto(g, withFoam, foam) {
+  g.fillStyle = `rgb(${FOAM.water.join(',')})`;
+  g.fillRect(0, 0, W, H);
+  castShadow(g, poly);
+  g.beginPath();
+  poly.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+  g.closePath();
+  g.fillStyle = '#b4906e';   // 沙色：f010 受光面 (180,144,110)
+  g.fill();
+  g.lineWidth = 1.6;
+  g.strokeStyle = 'rgb(14,44,54)';  // f010 实测描边
+  g.stroke();
+  if (withFoam) drawFoam(g, poly, foam, { shadow: false });
+}
+
+// ---------- 目标（f010.png 实测，同一判据、同一游程估计器） ----------
+const TARGET = { median: 2, p90: 9.9, thinPct: 65, thickPct: 18 };
+
+// ---------- 扫描 blobDuty，让"≤2px 游程占比"命中 65% ----------
+// 为什么这样定：duty 无法从单帧直接量（行游程会把团块切碎），但它的**后果**能量。
+// 所以不去猜，反推一个让统计量对上目标的 duty。
+const off = document.createElement('canvas');
+off.width = W; off.height = H;
+const octx = off.getContext('2d', { willReadFrequently: true });
+
+const sweep = [];
+for (let d = 0.06; d <= 0.62; d += 0.04) {
+  const f = buildFoam(poly, { blobDuty: d });
+  paintInto(octx, true, f);
+  const r = measureRuns(octx.getImageData(0, 0, W, H), isFoamPixel);
+  const thin = r.rows.filter((x) => x <= 2).length / Math.max(1, r.n);
+  const thick = r.rows.filter((x) => x >= 5).length / Math.max(1, r.n);
+  sweep.push({ d: +d.toFixed(2), median: r.median, p90: r.p90, thin: +(thin * 100).toFixed(0), thick: +(thick * 100).toFixed(0), blobs: f.blobs.length });
+}
+const best = sweep.reduce((a, b) => (Math.abs(b.thin - TARGET.thinPct) < Math.abs(a.thin - TARGET.thinPct) ? b : a));
+const FITTED = Math.max(...sweep.filter((s) => Math.abs(s.thin - TARGET.thinPct) < 6).map((s) => s.d), best.d);
+
+// ---------- 用拟合值重画最终帧 ----------
+const foam = buildFoam(poly, { blobDuty: FITTED });
+paintInto(ctx, true, foam);
+const onData = ctx.getImageData(0, 0, W, H);
+const onRuns = measureRuns(onData, isFoamPixel);
+const hist = {};
+for (const r of onRuns.rows) hist[r] = (hist[r] || 0) + 1;
+
+// A/B：同机位关掉泡沫
+paintInto(ctx, false, foam);
+const offData = ctx.getImageData(0, 0, W, H);
+let diff = 0;
+for (let i = 0; i < onData.data.length; i += 4) {
+  const d = Math.abs(onData.data[i] - offData.data[i]) + Math.abs(onData.data[i + 1] - offData.data[i + 1]) + Math.abs(onData.data[i + 2] - offData.data[i + 2]);
+  if (d > 6) diff++;
+}
+paintInto(ctx, true, foam); // 恢复成"开"
+
+const per = resample(poly, 2);
+const polyLen = per.length * 2;
+const thinNow = onRuns.rows.filter((r) => r <= 2).length / Math.max(1, onRuns.n) * 100;
+const thickNow = onRuns.rows.filter((r) => r >= 5).length / Math.max(1, onRuns.n) * 100;
+const v = (val, lo, hi) => (val >= lo && val <= hi ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>');
+
+document.getElementById('out').innerHTML = `<b>FOAM 参数：实测 / 拟合 / 估计</b>
+  water      rgb(${FOAM.water})          实测（四角，σ<1）
+  shadow     rgb(${FOAM.shadow})     实测 ×0.74，偏移 ${FOAM.shadowOffset.join(',')}px blur ${FOAM.shadowBlur}
+  rim        rgb(${FOAM.rim})   厚 ${FOAM.rimPx}px   ← 实测（游程 1–2px，65%）
+  blob       rgb(${FOAM.blob})   厚 ${FOAM.blobPx}px   ← 实测（游程 9/11px 双众数）
+  duty       ${FITTED.toFixed(2)}                 ← <b>拟合</b>（非实测，见下）
+
+<b>duty 扫描（目标：≤2px 占 65%）</b>
+${sweep.map((s) => `  ${s.d.toFixed(2)}  median ${s.median}  p90 ${s.p90}  thin ${String(s.thin).padStart(2)}%  thick ${String(s.thick).padStart(2)}%  blobs ${s.blobs}`).join('\n')}
+
+<b>最终帧</b>
+  岸线 ${polyLen.toFixed(0)}px   rim 点 ${foam.rim.length}   blob ${foam.blobs.length}（间距 ${(polyLen / Math.max(1, foam.blobs.length)).toFixed(1)}px）
+  游程 n=${onRuns.n} median=${onRuns.median} p90=${onRuns.p90} max=${onRuns.max}
+  ≤2px ${thinNow.toFixed(0)}%    ≥5px ${thickNow.toFixed(0)}%
+  目标 f010：median ${TARGET.median} / p90 ${TARGET.p90} / thin ${TARGET.thinPct}% / thick ${TARGET.thickPct}%
+  median ${v(onRuns.median, 1, 3)}  thin ${v(thinNow, 55, 75)}  thick ${v(thickNow, 8, 30)}
+
+<b>A/B 同机位差异（开 vs 关泡沫）</b>
+  ${(100 * diff / (W * H)).toFixed(2)}% 像素变化（${diff} px）
+
+<b>游程直方图</b>
+${Object.entries(hist).sort((a, b) => a[0] - b[0]).map(([k, n]) => `  ${String(k).padStart(2)}px ${'█'.repeat(Math.min(36, n))} ${n}`).join('\n')}`;
+
+window.__lab = { foam, onRuns, sweep, FITTED, diff, poly };
+</script>
+</body>
+</html>

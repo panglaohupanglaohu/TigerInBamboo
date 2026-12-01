@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>Engine — undo/redo 栈做建造录屏（1260586697538113537）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1216; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  canvas { display: block; border-radius: 5px; }
+  #hud {
+    color: #e8ebef; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .bad { color: #e8796b; }
+  #hud .dim { color: #8b94a3; }
+</style>
+</head>
+<body>
+<canvas id="c" width="900" height="430"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * undostacklab.html — src/undostack.js 的验证页。
+ *
+ * 上半：**录屏分镜**。同一个 240 步日志，按 8 步/秒、每 3 步取一帧导出，
+ *       画成 6 格胶片。每格的岛是 seek(k) 拿到的状态 —— 这就是片子里那种
+ *       "停一下、跳一块"的手感来源，不是把播放器调快。
+ * 下半：时间轴。240 根刻度=命令，竖线=当前 cursor，绿点=关键帧。
+ * HUD：400 次乱序跳的等价性（哈希对比）+ seek 代价（有关键帧 vs 没有）。
+ */
+import { scriptLog, verify, makeCommand, createStack, KEY_EVERY } from '../src/undostack.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const hud = document.getElementById('hud');
+const W = cv.width, H = cv.height;
+
+const st = scriptLog(240);
+
+// 取每一步的真实占用（只为了画胶片，验证用的等价性在 verify 里）
+function stateAt(t) {
+  const tmp = new Set();
+  for (let i = 0; i < t; i++) {
+    for (const c of st.log[i].del) tmp.delete(c.join(','));
+    for (const c of st.log[i].add) tmp.add(c.join(','));
+  }
+  return [...tmp].map((s) => s.split(',').map(Number));
+}
+
+const HW = 9, HH = 4.5, CH = 9;
+function drawIsland(g, cells, ox, oy, scale = 1) {
+  cells.sort((a, b) => (a[1] - b[1]) || ((a[0] + a[2]) - (b[0] + b[2])) || (a[0] - b[0]));
+  for (const [x, y, z] of cells) {
+    const px = ox + (x - z) * HW * scale;
+    const py = oy + (x + z) * HH * scale - y * CH * scale;
+    const w = HW * scale, h = HH * scale, ch = CH * scale;
+    // 顶面
+    g.beginPath();
+    g.moveTo(px, py);
+    g.lineTo(px + w, py + h);
+    g.lineTo(px, py + h * 2);
+    g.lineTo(px - w, py + h);
+    g.closePath();
+    g.fillStyle = '#8fc9ae';
+    g.fill();
+    // 左面
+    g.beginPath();
+    g.moveTo(px - w, py + h);
+    g.lineTo(px, py + h * 2);
+    g.lineTo(px, py + h * 2 + ch);
+    g.lineTo(px - w, py + h + ch);
+    g.closePath();
+    g.fillStyle = '#c96a5c';
+    g.fill();
+    // 右面
+    g.beginPath();
+    g.moveTo(px + w, py + h);
+    g.lineTo(px, py + h * 2);
+    g.lineTo(px, py + h * 2 + ch);
+    g.lineTo(px + w, py + h + ch);
+    g.closePath();
+    g.fillStyle = '#e4a06a';
+    g.fill();
+  }
+}
+
+// 背景（片子的海面蓝）
+const bg = ctx.createLinearGradient(0, 0, 0, H);
+bg.addColorStop(0, '#3d5f8a');
+bg.addColorStop(0.55, '#2f4f78');
+bg.addColorStop(1, '#20344f');
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+// ── 上半：6 格分镜（jump 取样，就是"更利落"的取景）
+const plan = st.plan(8, 40);            // 每 40 步一格
+const strip = plan.slice(0, 6);
+const cw = 146, chh = 258;
+strip.forEach((p, i) => {
+  const ox = 16 + i * (cw + 4);
+  const cells = stateAt(p.step);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(ox, 16, cw, chh, 6);
+  ctx.clip();
+  ctx.fillStyle = '#32557f';
+  ctx.fillRect(ox, 16, cw, chh);
+  drawIsland(ctx, cells, ox + cw / 2, 150, 1.05);
+  ctx.restore();
+  ctx.strokeStyle = '#4a6b93';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(ox + 0.5, 16.5, cw - 1, chh - 1, 6);
+  ctx.stroke();
+  ctx.fillStyle = '#cfe0f2';
+  ctx.font = '11px ui-monospace, Menlo, monospace';
+  ctx.fillText(`#${p.step}  t=${p.t}s`, ox + 10, 34);
+  ctx.fillStyle = '#8fa9c6';
+  ctx.fillText(`${cells.length} 格`, ox + 10, chh + 8);
+});
+
+// ── 下半：时间轴
+const TY = 300, TX = 22, TW = W - 44;
+ctx.fillStyle = '#243a56';
+ctx.fillRect(TX, TY, TW, 26);
+
+for (let i = 0; i < st.length; i++) {
+  const x = TX + (i / st.length) * TW;
+  ctx.fillStyle = st.log[i].label === 'del' ? '#e8796b' : '#9fd3b4';
+  ctx.fillRect(x, TY + 4, 1.2, st.log[i].label === 'del' ? 8 : 18);
+}
+for (const kk of st.keys.keys()) {
+  const x = TX + (kk / st.length) * TW;
+  ctx.fillStyle = '#7fd3a0';
+  ctx.beginPath();
+  ctx.arc(x, TY + 21, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+}
+// 当前 cursor 竖线（这里放在中段，示意"跳到第 120 步拍"）
+const cur = 120;
+const cx = TX + (cur / st.length) * TW;
+ctx.strokeStyle = '#ffd479';
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+ctx.moveTo(cx, TY - 4);
+ctx.lineTo(cx, TY + 30);
+ctx.stroke();
+ctx.fillStyle = '#ffd479';
+ctx.font = '11px ui-monospace, Menlo, monospace';
+ctx.fillText(`seek(${cur})`, cx + 4, TY - 8);
+
+ctx.fillStyle = '#8ea6bf';
+ctx.font = '11px ui-monospace, Menlo, monospace';
+ctx.fillText('0', TX, TY + 42);
+ctx.fillText(`${st.length} 命令`, TX + TW - 52, TY + 42);
+ctx.fillStyle = '#7fd3a0';
+ctx.fillText('● 关键帧（每 32 步）', TX + 30, TY + 42);
+ctx.fillStyle = '#9fd3b4';
+ctx.fillText('█ place', TX + 210, TY + 42);
+ctx.fillStyle = '#e8796b';
+ctx.fillText('█ del', TX + 280, TY + 42);
+
+// 实际跳一次，量代价
+const t0 = performance.now();
+st.seek(240);
+st.seek(cur);
+const jumpMs = performance.now() - t0;
+
+const v = verify(240);
+const okAll = v.mismatch === 0;
+
+hud.innerHTML =
+  `<span class="dim">undostack.js / 1260586697538113537</span>\n` +
+  `日志          <b>${v.steps}</b> 条命令 → <b>${v.cells}</b> 格\n` +
+  `关键帧        ${v.keyframes} 个（每 ${KEY_EVERY} 步）\n` +
+  `等价性        400 次乱序 seek\n` +
+  `  哈希不符    <b class="${okAll ? '' : 'bad'}">${v.mismatch}</b> 次 ` +
+  `<span class="dim">${okAll ? '（0 = 跳步不改变状态）' : '← 有 bug'}</span>\n` +
+  `\n` +
+  `seek 代价（平均移动次数）\n` +
+  `  有关键帧    <b>${v.avgMoves}</b>\n` +
+  `  无关键帧    ${v.avgMovesBare}  <span class="dim">(${(v.avgMovesBare / v.avgMoves).toFixed(1)}×)</span>\n` +
+  `  末尾→中段   ${v.backWithKeys} vs ${v.backNoKeys}\n` +
+  `  本次两步跳  <b>${jumpMs.toFixed(2)} ms</b>\n` +
+  `  关键帧恢复  ${v.keyRestores}/${v.checks} 次\n` +
+  `\n` +
+  `录屏时间轴    8 步/秒、每 3 步取帧\n` +
+  `  共 <b>${v.plan8}</b> 帧 / ${v.steps} 步\n` +
+  `  <span class="dim">片子 5.01s 内 24 帧里变化面积在\n  39k–55k px 成簇爆发，就是这种取帧节奏</span>`;
+</script>
+</body>
+</html>

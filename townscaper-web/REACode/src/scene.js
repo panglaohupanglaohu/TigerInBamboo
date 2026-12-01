@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { Birds } from './birds.js';
+import { ButterflyFlock } from './butterflyflock.js';
 import { TownMesh } from './townmesh.js';
 import { buildShore, makeSkirtMaterial, makeWaveMaterial } from './shore.js';
 import { buildHalfEdge, ringArrows, boundaryLines, halfEdgeReport, mixedTopologyCheck, mixedWire } from './halfedge.js';
@@ -139,6 +140,14 @@ export class View {
 
     // 海鸥：成排停在屋脊上、只有停着有描边、会挪动、扇翅 / 滑翔绕镇飞、有倒影
     this.birds = new Birds({ scene: this.scene, town, grid, index, levelHeight, water: this.waterUniforms.uShallow });
+
+    // 蝴蝶（1270725616430530566 / 1273520600221433857）：
+    // "Mine loosely orbit a potential landing spot, and drift by randomly switching that spot.
+    //  Additional world space noise adds variability but also coherence (without boiding)."
+    // 和海鸥共用同一个 update 循环，但**不是**同一套状态机：海鸥有屋脊栖位、会降落；
+    // 蝴蝶没有栖位，只有一个会漂移的落点，也不读邻居（without boiding）。
+    this.butterflies = new ButterflyFlock({ scene: this.scene, levelHeight });
+    this.butterflies.refresh(town, grid, index);
 
     this.#setupHover();
     this.#setupDebug();
@@ -468,6 +477,7 @@ export class View {
       case 'waves': this.waves.visible = on; this.skirt.visible = on; break;
       case 'reflection': this.reflection.visible = on; this.birds.reflections = on; break;
       case 'birds': this.birds.visible = on; break;
+      case 'butterflies': this.butterflies.visible = on; break;
       case 'shadows': this.sun.castShadow = on; this.shadowCatcher.visible = on; break;
       case 'ao': this.townMesh.bake = on; this.townMesh.invalidate(); break;
       // 共享体素空间：画出占用栅格本身（931196707236392960）
@@ -701,6 +711,7 @@ export class View {
   render(dt) {
     this.waterUniforms.uTime.value += dt;
     this.birds.update(dt);
+    this.butterflies.update(dt);
     if (this.townMesh.rebuild()) {
       this.mesh.geometry = this.townMesh.geometry;
       this.reflection.geometry = this.townMesh.geometry;
@@ -719,6 +730,8 @@ export class View {
       if (this.voxelViewOn) this.#buildVoxelView();
       // 屋顶变了：等编辑停下来再重新找屋脊（拖动时不每帧重算）
       this.#scheduleBirdRefresh();
+      // 蝴蝶的落点范围与悬停高度也跟着变（蝴蝶不重新生成，只是落点被 clamp 回来）
+      this.butterflies.refresh(this.town, this.grid, this.index);
     }
     this.renderer.render(this.scene, this.camera);
   }

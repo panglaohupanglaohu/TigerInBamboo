@@ -74,6 +74,9 @@ import * as THREE from 'three';
 import {
   ST, makeUnit, knockback, stepUnits, thrust, DecalSet, soakTint, buildFactionField, gore,
 } from './src/combatfx.js';
+// 血迹贴花的三层结构（核心团 / 外沿碎团 / 卫星点）在 meleeblood 里量过，
+// 这里只负责把它画成贴图 —— 原来是一枚纯色圆片，也就是素材里刻意避免的"油漆感"。
+import { bloodTextureCached } from './src/blooddecal.js';
 
 THREE.ColorManagement.enabled = false;
 
@@ -237,13 +240,19 @@ function rebuildDecals() {
       x = d._wx; z = d._wz;
       y = world.heightAt(d._wx, d._wz) + 0.02; // 贴地，不是贴水面——抬高的台地上不能算成海平面
     }
-    const m = new THREE.Mesh(decalGeo, new THREE.MeshBasicMaterial({
-      color: d.kind === 'arrow' ? '#3a2f28' : '#7d1f1a',
-      transparent: true, opacity: 0.82, depthWrite: false,
-    }));
+    const isArrow = d.kind === 'arrow';
+    // 血：贴图（三层结构 + 沿喷溅方向拉长 1.6×），因为贴图自带 alpha，颜色用白、opacity 用 0.9 只做整体浓度；
+    // 箭：保持原来的纯色小片（素材里箭是深色薄片，没有渐变）
+    const m = new THREE.Mesh(decalGeo, isArrow
+      ? new THREE.MeshBasicMaterial({ color: '#3a2f28', transparent: true, opacity: 0.82, depthWrite: false })
+      : new THREE.MeshBasicMaterial({
+        map: bloodTextureCached(d.seed ?? 1, d.dir ?? -0.6),
+        color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false,
+      }));
+    // 喷溅方向已经烘进纹理（blooddecal 按 dir 分 16 档缓存），这里不用再转
     m.rotation.x = -Math.PI / 2;
     m.rotation.z = d.yaw || 0;
-    m.scale.setScalar(d.r * (d.kind === 'arrow' ? 0.5 : 1));
+    m.scale.setScalar(d.r * (isArrow ? 0.5 : 1));
     m.position.set(x, y, z);
     scene.add(m);
     decalMeshes.push(m);
@@ -320,9 +329,11 @@ document.getElementById('spear').onclick = () => {
   window.__lastHits = hits.length;
   if (gore.allow() && hits.length) {
     // 打在地上的人 → 血记世界坐标，贴在他脚下的台面上
+    // dir 取矛的走向：素材里血团是沿喷溅方向拉长 1.6× 的，方向不传就等于随机
+    const spray = Math.atan2(spearState.dz, spearState.dx);
     for (const h of hits) {
       const wx = h.t.x, wz = h.t.z;
-      const d = decals.add({ lx: 0, lz: 0, kind: 'blood', anchor: 'world' });
+      const d = decals.add({ lx: 0, lz: 0, kind: 'blood', anchor: 'world', dir: spray });
       d._wx = wx; d._wz = wz;
     }
     rebuildDecals();

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>groundpatches lab — 平地色块拼图（格 40 / 缝 2px / 覆盖率 10.2%）</title>
+<style>
+  body { margin:0; background:#20262b; color:#e8e8e8; font:13px/1.5 -apple-system,"PingFang SC",sans-serif; }
+  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; }
+  canvas { background:#000; border-radius:4px; display:block; }
+  pre { background:#161b20; padding:10px 12px; border-radius:4px; font:12px/1.45 ui-monospace,Menlo,monospace; color:#cfd8dc; width:430px; margin:0; }
+  b { color:#8fd6ff; } .ok { color:#8ce99a; } .bad { color:#ff8787; }
+  .col { display:flex; flex-direction:column; gap:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <canvas id="c" width="640" height="640"></canvas>
+    <canvas id="zoom" width="300" height="300"></canvas>
+  </div>
+  <pre id="out">measuring…</pre>
+</div>
+<script type="module">
+import { PATCH, buildPatches, drawPatches, seamStats, pixelDiff } from './../src/groundpatches.js';
+
+const W = 640, H = 640;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+
+/** 背景：水里的一块平台（f010 的水/暗边取样），中间留出平地 */
+function paintBase(withPatches, tune = {}) {
+  ctx.fillStyle = 'rgb(74,118,116)';       // 海（f010 取样）
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgb(250,224,150)';      // 平台底色（姜黄族）
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(40, 60, 560, 520, 70) : ctx.rect(40, 60, 560, 520);
+  ctx.fill();
+  if (withPatches) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(40, 60, 560, 520, 70) : ctx.rect(40, 60, 560, 520);
+    ctx.clip();
+    const patches = buildPatches({ x0: 40, y0: 60, x1: 600, y1: 580 }, tune);
+    drawPatches(ctx, patches, tune);
+    ctx.restore();
+    window.__patches = patches.length;
+  }
+  return ctx.getImageData(0, 0, W, H);
+}
+
+const T = PATCH.target;
+const err = (o) => Math.abs(o.seamPct - T.seamPct) * 2 + Math.abs(o.runMedian - T.seamRun) * 3;
+
+// ---------- 扫 cell：覆盖率对缝宽最敏感，cell 对覆盖率也线性相关 ----------
+const sweep = [];
+for (const cell of [28, 32, 36, 40]) {
+  for (const seamW of [1.2, 1.5, 1.8]) {
+    paintBase(true, { cell, seamW });
+    const s = seamStats(ctx.getImageData(0, 0, W, H));
+    sweep.push({ cell, seamW, ...s, n: window.__patches });
+  }
+}
+const best = sweep.slice().sort((a, b) => err(a) - err(b))[0];
+
+paintBase(true, { cell: best.cell, seamW: best.seamW });
+const stats = seamStats(ctx.getImageData(0, 0, W, H));
+const nPatch = window.__patches;
+const onData = ctx.getImageData(0, 0, W, H);
+const offData = paintBase(false).data;
+const diff = pixelDiff(offData, onData.data);
+// 截图前必须把"开"的那一版重画回来：offData 那一步会把画布刷成无块版
+paintBase(true, { cell: best.cell, seamW: best.seamW });
+
+const zc = document.getElementById('zoom').getContext('2d');
+zc.imageSmoothingEnabled = false;
+zc.drawImage(cv, 250, 280, 100, 100, 0, 0, 300, 300);
+
+const ok = (v, lo, hi) => (v >= lo && v <= hi ? `<span class="ok">OK</span>` : `<span class="bad">跑偏</span>`);
+const medArea = Math.round((600 * 520) / nPatch);
+
+document.getElementById('out').innerHTML = `<b>实测（f010.png 640×640）</b>
+  两族色：奶油 rgb(${PATCH.cream.join(',')}) / 姜黄 rgb(${PATCH.ochre.join(',')})
+  缝色 rgb(${PATCH.seam.join(',')})   缝游程 1–3px（中位 ${T.seamRun}）
+  <b>覆盖率 ${T.seamPct}%</b>（x350-560,y380-470） / 12.4%（x370-520,y300-360）
+
+<b>扫 cell×缝宽（12 组）</b>
+${sweep.map((s) => `  cell${String(s.cell).padStart(2)} 缝${String(s.seamW).padStart(4)}  覆盖${s.seamPct.toFixed(1).padStart(4)}%  游程${String(s.runMedian).padStart(2)}  ${s.n}块  err${err(s).toFixed(1)}${s === best ? '  ← 取' : ''}`).join('\n')}
+  取 cell=${best.cell} 缝=${best.seamW}px
+
+<b>最终一版</b>
+  块数 ${nPatch}   平均块面积 ${medArea}px²（≈ ${Math.round(Math.sqrt(medArea))}×${Math.round(Math.sqrt(medArea))}）
+  覆盖率 ${stats.seamPct.toFixed(2)}%  ${ok(stats.seamPct, 8.5, 13)}
+  缝宽中位 ${stats.runMedian}px  ${ok(stats.runMedian, 1, 3)}
+
+<b>A/B 同机位差异（开/关色块）</b>
+  ${diff.toFixed(2)}% 像素变化
+
+<b>坑（这轮踩到的）</b>
+  ① 先描缝再铺色 → 缝整条被后一块的填充盖掉，覆盖率掉到 0（画面看不出异常，只有数字归零）。
+  ② 贴边暗化必须**先于**细缝：反过来软边会把 1–2px 的缝糊成 5px 的灰带。
+  ③ 缝的判据用 r-b>55（姜黄族上才成立）；换成亮族底色时该判据失效，lab 必须用同一底色。
+
+<b>落点</b>
+  平地（无建筑、无植被）在铺底之后调用 buildPatches（按地形多边形 clip），
+  块色按 warm 阈值分配，缝宽 2px；不要给每块加随机明度噪点，块内要平。`;
+
+window.__lab = { sweep, best, stats, diff, nPatch };
+</script>
+</body>
+</html>

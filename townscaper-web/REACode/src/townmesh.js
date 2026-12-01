@@ -43,6 +43,15 @@ import {
   bakeRayBounce, buildSDF, bakeSixDirVolume, bakeVertexLight6,
 } from './lighting.js';
 import { LightingCache } from './lightingcache.js';
+// Measured looks that used to live only in their lab pages, now on the mesh the
+// page actually draws: roof tile bands (1210969316071477248 / rooftileband.js)
+// and block-coherent plaza patches (1671840905957978113 / groundpatches.js).
+// Constants stay in the study modules; this file only supplies geometry.
+import { emitBandedTri } from './roofband3d.js';
+import { blockTone, plazaShade } from './plazapatch.js';
+
+/** Runtime switches so an A/B screenshot can turn one look off without a reload. */
+const paint = () => (globalThis.reaPaint ??= { roofBand: true, plazaBlock: true });
 
 export const STYLE = {
   roof: '#e07a52',
@@ -412,11 +421,17 @@ export class TownMesh {
             quad(...cell.pts.map((p) => [p.x, y, p.z]), UP, c, 0.97 + 0.06 * hash01(cell.id));
           } else {
             // dark joint underneath, slightly inset slab on top: the grid
-            // stays readable on the quay the way it is in the clips
-            const c = this.col(hash01(cell.id * 5) < 0.5 ? STYLE.paving : STYLE.pavingAlt);
+            // stays readable on the quay the way it is in the clips.
+            // Tone is chosen per *block* (1671840905957978113: the ground is
+            // laid out in whole blocks of one tone with a seam between them),
+            // not per cell — the per-cell coin flip read as snow.
+            const blocky = paint().plazaBlock !== false;
+            const c = this.col(blocky
+              ? (blockTone(cell.cx, cell.cz) ? STYLE.pavingAlt : STYLE.paving)
+              : (hash01(cell.id * 5) < 0.5 ? STYLE.paving : STYLE.pavingAlt));
             quad(...cell.pts.map((p) => [p.x, y, p.z]), UP, c, 0.78);
             const ins = cell.pts.map((p) => [mix(p.x, cell.cx, 0.07), y + 0.003, mix(p.z, cell.cz, 0.07)]);
-            quad(...ins, UP, c, 0.97 + 0.08 * hash01(cell.id));
+            quad(...ins, UP, c, (0.97 + 0.08 * hash01(cell.id)) * (blocky ? plazaShade(cell.cx, cell.cz) : 1));
           }
           for (let i = 0; i < 4; i++) {
             const nb = nbr(cell, i);
@@ -716,10 +731,22 @@ export class TownMesh {
         const rc = town.roofColors[cell.id];
         const roofCol = rc >= 0 ? this.col(town.palette.colors[rc]) : (hash01(cell.id * 13) < 0.5 ? roofBase : roofAlt);
         const P = (p) => [p.ox, p.y, p.oz];
+        // Tile bands, from the study of 1210969316071477248: the slope reads
+        // through horizontal bands separated by an ink line (band 12px, ink
+        // 3.64% of frame). `d` already measures the distance to the nearest
+        // eave, so t = d/cap is the slope coordinate with 0 at the eave and 1 at
+        // the ridge — no need to derive it from y and lose the flat-cap case.
+        const tOf = (p) => (cap > 1e-6 ? Math.min(1, Math.max(0, p.d / cap)) : 1);
+        const banded = paint().roofBand !== false;
         for (let i = 0; i < 4; i++) {
           const a = c[i], b = m[i], d = m[(i + 3) % 4];
-          tri(P(a), P(b), P(ctr), UPV, roofCol, shade);
-          tri(P(a), P(ctr), P(d), UPV, roofCol, shade);
+          if (banded) {
+            emitBandedTri(tri, [P(a), P(b), P(ctr)], [tOf(a), tOf(b), tOf(ctr)], UPV, roofCol, shade);
+            emitBandedTri(tri, [P(a), P(ctr), P(d)], [tOf(a), tOf(ctr), tOf(d)], UPV, roofCol, shade);
+          } else {
+            tri(P(a), P(b), P(ctr), UPV, roofCol, shade);
+            tri(P(a), P(ctr), P(d), UPV, roofCol, shade);
+          }
         }
       }
 
