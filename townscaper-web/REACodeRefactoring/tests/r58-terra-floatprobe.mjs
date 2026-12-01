@@ -42,3 +42,22 @@ for (const k of ['getShaderPrecisionFormat', "prec + 'Bits'", 'halfRounding', 'u
 assert(readFileSync(new URL('../float-precision.html', import.meta.url), 'utf8').includes('selfReport'));
 console.log(JSON.stringify({ before: { paths: old.rows.length, oldF32MeanErr: oldF32, swiftshaderF32: sw }, after: { paths: Object.keys(PRECISION_PATHS).length - 1, fp32MeanErr: R('fp32').meanAbsError } }));
 console.log('PASS r58-terra-floatprobe');
+
+// 第 59 批：跨设备真机矩阵汇总（mergeDeviceReports）—— 本机 SwiftShader 实报告 + 别的设备粘进来的 JSON
+{
+  const { mergeDeviceReports } = await import('../src/core/float-precision.js');
+  const mk = (renderer, measured, pred, gpu) => ({ device: { renderer, version: 'WebGL 2.0' }, caps: { measured },
+    predicted: Object.fromEntries(['RGBA32F', 'RGBA16F', 'RGBA8'].map((t) => [t, { path: pathFromCaps({ measured }, { target: t }), predictedVsReference: { meanAbsError: pred[t] }, gpuVsReference: gpu?.[t] == null ? undefined : { meanAbsError: gpu[t] } }])) });
+  const swR = mk('SwiftShader', swCaps.measured, { RGBA32F: 3.5e-8, RGBA16F: 2e-4, RGBA8: 4e-3 }, { RGBA32F: 3.546e-8, RGBA16F: 2.1e-4, RGBA8: 4.2e-3 });
+  const mobR = mk('Mali-G78', { ...mobile.measured, mediumpBits: 23, highpBits: 23 }, { RGBA32F: 4e-5, RGBA16F: 9e-4, RGBA8: 5e-2 }, { RGBA32F: 4.4e-5, RGBA16F: 3e-2, RGBA8: null });
+  const halfR = mk('Adreno-mediump', mobile.measured, { RGBA32F: 1e-3, RGBA16F: 2e-3, RGBA8: 6e-2 }, null);
+  const M = mergeDeviceReports([swR, mobR, swR, halfR, null, { junk: 1 }]);
+  assert.equal(M.n, 3, '同渲染器去重、坏 JSON 丢弃');
+  assert.deepEqual(M.claimed.fp32, ['SwiftShader'], 'SwiftShader RGBA32F 精确权重认领 fp32');
+  assert.ok(M.claimed['fp16-rte'].includes('SwiftShader') && M.claimed.unorm8.includes('SwiftShader'), '精确权重退回 store+arith 认领 fp16-rte / unorm8');
+  assert.ok(M.claimed['fp32-filter8']?.includes('Mali-G78') && !M.unclaimed.includes('unorm8-rtz'), '移动端报告认领 8 位权重与 RTZ 路径');
+  assert.deepEqual(M.mismatches.map((x) => [x.device, x.target]), [['Mali-G78', 'RGBA16F']], 'GPU 实跑与预测差 >3 倍的格子被标出');
+  assert.deepEqual(Object.keys(M.novel).sort(), ['f16-rtz·mediump·w8', 'f32·mediump·w8', 'u8-rtz·mediump·w8'], 'mediump 运算 + RTZ 等目录外组合单列为新路径');
+  assert.equal(mergeDeviceReports([swR]).unclaimed.length, 4, '只有本机时 4 条路径仍只是仿真');
+  console.log('✓ floatprobe 跨设备汇总：', JSON.stringify({ claimed: Object.keys(M.claimed), unclaimed: M.unclaimed, novel: Object.keys(M.novel), mismatches: M.mismatches.length }));
+}

@@ -109,3 +109,39 @@ export function pathFromCaps(caps, { target = 'RGBA16F' } = {}) {
   else if (target === 'RGBA8') store = caps?.measured?.unorm8Rounding === 'rtz' ? 'u8-rtz' : 'u8-rte';
   return { store, arith, filterBits: filterBits && filterBits < 20 ? filterBits : null, note: `由本机实测推出（${target}）` };
 }
+
+/**
+ * 第 59 批：跨设备真机矩阵汇总。输入多份 float-precision.html 自报告 JSON（{device, caps, predicted}），
+ * 按 渲染器+版本 去重（同设备取最后一份），逐设备×目标格式给出：推出路径、CPU 预测误差、GPU 实跑误差、
+ * 二者是否一致（|log10(gpu/pred)| ≤ log10(tol)）。同时统计 PRECISION_PATHS 中哪些仿真路径已被真机
+ * 能力"认领"（store/arith/filterBits 吻合），哪些仍只是仿真 —— 本机只有 SwiftShader 时只能认领 fp32/fp16-rte/unorm8，
+ * 其余要靠别的设备打开同一页面后把 JSON 粘进来。
+ */
+export function mergeDeviceReports(reports, { tol = 3 } = {}) {
+  const byKey = new Map();
+  for (const r of reports || []) {
+    if (!r || !r.caps || !r.predicted) continue;
+    const renderer = r.device?.renderer || r.caps.unmaskedRenderer || r.caps.renderer || 'unknown';
+    byKey.set(renderer + ' | ' + (r.device?.version || r.caps.version || ''), { ...r, renderer });
+  }
+  // 先要 store+arith 吻合；其中过滤权重位数也吻合的优先，否则（如 SwiftShader 精确权重 vs 仿真 8 位）退回 store+arith 全部
+  const claim = (p) => { const same = Object.entries(PRECISION_PATHS).filter(([k, d]) => k !== 'reference' && d.store === p.store && d.arith === p.arith);
+    const exact = same.filter(([, d]) => (d.filterBits ?? null) === (p.filterBits ?? null)); return (exact.length ? exact : same).map(([k]) => k); };
+  const devices = [], claimed = new Map(), mismatches = [], novel = new Map();
+  for (const [key, r] of byKey) {
+    const rows = [];
+    for (const [target, p] of Object.entries(r.predicted)) {
+      const pred = p.predictedVsReference?.meanAbsError, gpu = p.gpuVsReference?.meanAbsError;
+      const agree = pred > 0 && gpu > 0 ? Math.abs(Math.log10(gpu / pred)) <= Math.log10(tol) : null;
+      const paths = claim(p.path || {});
+      for (const k of paths) { if (!claimed.has(k)) claimed.set(k, []); claimed.get(k).push(r.renderer); }
+      // 目录里没有的 store×arith 组合（如 RTZ 半精度 + mediump 运算）= 真机带来的新路径，单列出来
+      if (!paths.length && p.path) { const nk = `${p.path.store}·${p.path.arith}·w${p.path.filterBits ?? 'exact'}`; if (!novel.has(nk)) novel.set(nk, []); novel.get(nk).push(r.renderer); }
+      if (agree === false) mismatches.push({ device: r.renderer, target, pred, gpu });
+      rows.push({ target, path: p.path, paths, pred: pred ?? null, gpu: gpu ?? null, agree });
+    }
+    devices.push({ key, renderer: r.renderer, measured: r.caps.measured || {}, rows });
+  }
+  const all = Object.keys(PRECISION_PATHS).filter((k) => k !== 'reference');
+  return { devices, claimed: Object.fromEntries(claimed), unclaimed: all.filter((k) => !claimed.has(k)), novel: Object.fromEntries(novel), mismatches, n: devices.length };
+}
