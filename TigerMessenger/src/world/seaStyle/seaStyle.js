@@ -259,7 +259,7 @@ function reflectionMaterial(shared, baseColor, vertexColors, side = THREE.Double
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
     uniforms: { ...shared, uBase: { value: baseColor } },
     vertexShader: `uniform vec3 uCenter; uniform float uSeaR; uniform float uTime; uniform float uDistortion; uniform vec3 uBase;
-      varying vec3 vCol; varying float vDepth; varying float vOk;
+      varying vec3 vCol; varying float vDepth; varying float vOk; varying vec3 vSea;
       void main(){
         vec4 w=vec4(position,1.0);
         #ifdef USE_INSTANCING
@@ -273,7 +273,7 @@ function reflectionMaterial(shared, baseColor, vertexColors, side = THREE.Double
         // 沿视线投到海面上：屏幕位置就是镜像点的位置，深度取海面 → 被前景陆地挡住的倒影自然不画
         vec3 c=cameraPosition-uCenter; vec3 dir=m-c; float a=dot(dir,dir), b=2.0*dot(c,dir), rs=uSeaR+0.15, cc=dot(c,c)-rs*rs, disc=b*b-4.0*a*cc;
         float th=disc>0.0?(-b-sqrt(disc))/(2.0*a):1.0; vOk=(disc>0.0&&th>0.0&&th<=1.0)?1.0:0.0;
-        vec3 s=uCenter+c+dir*clamp(th,0.0,1.0);
+        vec3 s=uCenter+c+dir*clamp(th,0.0,1.0); vSea=s-uCenter;
         #ifdef USE_COLOR
         vCol=color.rgb*uBase;
         #else
@@ -285,8 +285,12 @@ function reflectionMaterial(shared, baseColor, vertexColors, side = THREE.Double
         gl_Position=projectionMatrix*viewMatrix*vec4(s,1.0);
       }`,
     fragmentShader: `uniform vec3 uWater; uniform float uNight; uniform float uMix; uniform float uOpacity; uniform float uFade; uniform float uOn; uniform float uMaxH;
-      varying vec3 vCol; varying float vDepth; varying float vOk;
+      uniform sampler2D uField; uniform mat3 uFieldRot; uniform float uFieldOn;
+      varying vec3 vCol; varying float vDepth; varying float vOk; varying vec3 vSea;
       void main(){
+        // 2026-12-02 修「倒影画到草地上」：只在岸带场判为有水（水深 > 0、不是陆地）的地方画倒影。
+        // 投影面是海面 +0.15 且带深度偏移，比海面只高零点几米的平地（月湖岸、苔庭草地）会被它盖过去。
+        if(uFieldOn>0.5){ vec3 sd=normalize(uFieldRot*vSea); vec4 sf=texture2D(uField, vec2(atan(sd.z, sd.x)*0.15915494+0.5, acos(clamp(sd.y,-1.0,1.0))*0.31830989)); if(sf.b>0.5||sf.r<0.004) discard; }
         // 只倒映水面以上 uMaxH 米以内的部分：高处的树冠、塔尖单独倒映会漂在离岸很远的水面上（它们下面的山崖不在倒影里）
         if(vDepth<0.0||vDepth>uMaxH||vOk<0.5||uOn<0.01) discard;
         vec3 mid=mix(uWater,vCol,uMix);   // 1215644531221311488：彩色的「中间色」倒影
@@ -343,9 +347,10 @@ export function buildReflections({ scene, ocean, center, R, near, style, shared,
 
 /**
  * 安装到游戏：返回 API 并挂到 globalThis.__tmSeaStyle。定稿（SEA_FINAL_KEY）在场景加载完成后自动应用。
- * isExcluded(obj)：不参与倒影的对象（莫西斯湖）。
+ * isExcluded(obj)：不参与倒影的对象（莫西斯湖；月湖——它有自己的湖面，岸地只比海面高 0.1–0.3，
+ *   投到海面 +0.15 的镜像会压过地面深度，松树倒影画到草地/沙地上）。
  */
-export function installSeaStyle({ scene, renderer, camera, getOcean = () => scene.getObjectByName('planet-v8-curved-ocean'), isExcluded = (o) => /^morris/i.test(o.name || ''), storage = globalThis.localStorage }) {
+export function installSeaStyle({ scene, renderer, camera, getOcean = () => scene.getObjectByName('planet-v8-curved-ocean'), isExcluded = (o) => /^(morris|moon-lake)/i.test(o.name || ''), storage = globalThis.localStorage }) {
   let field = null, refl = null, applied = null, ocean = null, patchedFor = null, base = null, watch = null;
   const U = {
     uTmSeaField: { value: null }, uTmSeaOn: { value: 0 }, uTmSeaMaxDist: { value: 64 }, uTmKeepBay: { value: 0 },
@@ -353,7 +358,7 @@ export function installSeaStyle({ scene, renderer, camera, getOcean = () => scen
     uTmFoamOn: { value: 1 }, uTmRim: { value: 0.9 }, uTmHalo: { value: 5 }, uTmHaloStrength: { value: 0.5 }, uTmFoam: { value: new THREE.Color().setStyle('#f7fbfa', THREE.LinearSRGBColorSpace) },
     uTmWaveOn: { value: 1 }, uTmWaveLayers: { value: 3 }, uTmPeriod: { value: 4.6 }, uTmReach: { value: 3.2 }, uTmJitter: { value: 0.6 }, uTmWaveStrength: { value: 0.7 },
   };
-  const RU = { uCenter: { value: new THREE.Vector3() }, uSeaR: { value: 160 }, uTime: { value: 0 }, uNight: { value: 1 }, uWater: { value: new THREE.Color('#74b3b8') }, uMix: { value: 0.5 }, uOpacity: { value: 0.82 }, uFade: { value: 0.3 }, uDistortion: { value: 0.018 }, uOn: { value: 0 }, uMaxH: { value: 12 } };
+  const RU = { uCenter: { value: new THREE.Vector3() }, uSeaR: { value: 160 }, uTime: { value: 0 }, uNight: { value: 1 }, uWater: { value: new THREE.Color('#74b3b8') }, uMix: { value: 0.5 }, uOpacity: { value: 0.82 }, uFade: { value: 0.3 }, uDistortion: { value: 0.018 }, uOn: { value: 0 }, uMaxH: { value: 12 }, uField: { value: null }, uFieldRot: { value: new THREE.Matrix3() }, uFieldOn: { value: 0 } };
   // 海面统一是游戏的基础海面（默认开启）。本机定稿可以改参数；「关掉」存成 {off:true}；网址加 ?seaStyle=0 临时看原来的海。
   const urlOff = (() => { try { return new URLSearchParams(location.search).get('seaStyle') === '0'; } catch { return false; } })();
   const storedFinal = () => { try { return JSON.parse(storage.getItem(SEA_FINAL_KEY) || 'null'); } catch { return null; } };
@@ -389,6 +394,7 @@ export function installSeaStyle({ scene, renderer, camera, getOcean = () => scen
     }
     U.uTmSeaField.value = field.texture; U.uTmSeaMaxDist.value = field.maxDist; U.uTmSeaOn.value = 1;
     RU.uCenter.value.copy(field.center); RU.uSeaR.value = field.R;
+    { const q = new THREE.Quaternion(); ocean.matrixWorld.decompose(new THREE.Vector3(), q, new THREE.Vector3()); RU.uFieldRot.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q.invert())); RU.uField.value = field.texture; RU.uFieldOn.value = 1; }
     if (rebuildReflections) { refl?.dispose(); refl = st.reflection.on ? buildReflections({ scene, ocean, center: field.center, R: field.R, near: field.near, style: st.reflection, shared: RU, isExcluded }) : null; }
     RU.uOn.value = st.reflection.on ? 1 : 0;
     applied = st;

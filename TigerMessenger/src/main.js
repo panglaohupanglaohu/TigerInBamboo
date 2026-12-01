@@ -1852,7 +1852,7 @@ globalThis.__tmPlaytestAt=id=>{const t=globalThis.__tmSceneTargets().find(x=>x.i
  (player.forward??=new THREE.Vector3()).set(land.forward.x,land.forward.y,land.forward.z);(player.facing??=new THREE.Vector3()).copy(player.forward);playerGroup.position.copy(player.position);
  return {placed:true,id,label:t.label,distance:Math.round(land.distance)};};
 // 海面统一（系统工坊 · 球系统管线「水」）：全球海面（含高山圣城海湾）用莫西斯湖式水色 / 白沫 / 浪带 / 倒影，作为基础海面默认开启；莫西斯湖不动。?seaStyle=0 看原来的海。
-import('./world/seaStyle/seaStyle.js?v=sea-r3').then(m=>m.installSeaStyle({scene,renderer,camera})).catch(e=>console.warn('海面统一模块加载失败',e));
+import('./world/seaStyle/seaStyle.js?v=sea-r5-landmask').then(m=>m.installSeaStyle({scene,renderer,camera})).catch(e=>console.warn('海面统一模块加载失败',e));
 // 天气（系统工坊 · 球系统管线「天气」）：晴 / 雨 / 雪、风、天气雾；工坊里雨雪跟着工坊镜头，游玩时照旧跟着玩家。只有定稿或工坊预览时才改参数。
 import('./world/lightStyle/lightStyle.js').then(m=>m.installLightStyle({scene,renderer,sun,ambient,hemi,fill,getVoxelAo:()=>voxelAo})).catch(e=>console.warn('光照样式模块加载失败',e)).then(()=>import('./world/weatherStyle/weatherStyle.js?v=weather-r4')).then(m=>m.installWeatherStyle({scene,camera})).catch(e=>console.warn('天气模块加载失败',e));
 // 2026-10-15 (user): the fleet no longer attacks on its own at spawn; it waits for 集结出击 in the 霸天舰队 panel.
