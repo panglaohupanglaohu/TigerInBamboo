@@ -135,12 +135,12 @@ test('maturity 界面接线：能力树按级显示、左栏带徽章并写口�
   assert.match(ui, /maturity = null/); assert.match(ui, /ctree-mat/); assert.match(ui, /ctree-matdist/); assert.match(ui, /成熟度数据未生成/); assert.match(ui, /executablesUnique/);
   assert.match(fs.readFileSync(path.join(REPO, 'townscaper-web/REACodeRefactoring/src/core/capability-tree.js'), 'utf8'), /executablesUnique:/);
   const lw = read('src/scene-authoring/learning-workshop.js');
-  assert.match(lw, /catalog\/capability-maturity\.json/); assert.match(lw, /maturity:treeMaturity/); assert.match(lw, /ui\/capability-tree\.js\?v=maturity-r1/);
+  assert.match(lw, /catalog\/capability-maturity\.json/); assert.match(lw, /maturity:treeMaturity/); assert.match(lw, /ui\/capability-tree\.js\?v=maturity-r\d+/);
   const sb = read('src/system-workshop/capability-sidebar.js');
   assert.match(sb, /catalog\/capability-maturity\.json/); assert.match(sb, /cap-mat/); assert.match(sb, /全系统去重/); assert.match(sb, /成熟度数据未生成/);
   assert.ok(!/textContent = `可执行 \$\{/.test(sb), '左栏不能再是裸的「可执行 N」');
   const studio = read('src/scene-authoring/studio.js');
-  assert.match(studio, /capability-sidebar\.js\?v=cap-detail-r1/); assert.match(studio, /learning-workshop\.js\?v=maturity-r5/);
+  assert.match(studio, /capability-sidebar\.js\?v=cap-detail-r1/); assert.match(studio, /learning-workshop\.js\?v=maturity-r\d+/);
   assert.ok(!read('pipeline.html').includes('studio.js?v=lineage-r8'), 'studio.js 改了，pipeline.html 版本号要加');
   assert.match(read('src/scene-authoring/studio.css'), /\.cap-mat\{/);
   assert.match(read('tools/scene-authoring/test_workshops.py'), /'capability-maturity'/);

@@ -20,7 +20,7 @@ try{
  report.before=await page.evaluate(()=>formalRequest('gscene.style.get'));console.log('Actual materials '+report.before.materials.length);save();
  report.visualBefore=await renderedContent(page,await page.locator('#game').screenshot({path:out+'/formal-before.png'}));assert.ok(report.visualBefore.colorBins>12&&report.visualBefore.dominantRatio<.95,'scene must contain visible geometry, not a flat water overlay');
  await page.locator('#learning-workshop-tab').click();
- await page.getByRole('button',{name:'重构代码能力库',exact:true}).click();
+ await page.getByRole('button',{name:'代码对账',exact:true}).click();await page.getByRole('button',{name:'重构代码能力库',exact:true}).click();
  await page.locator('#learning-workshop summary').filter({hasText:/^感知颜色与描线 ·/}).click();
  await page.getByRole('button',{name:/^加入已适配部分：感知色板归并、感知明暗层次$/}).click();
  await page.waitForFunction(()=>document.querySelector('#learning-workshop').hidden);

@@ -21,7 +21,7 @@ try{
  // ── 8931 学习工坊（默认页签）
  const page=watch(await context.newPage());await page.goto('http://localhost:8931/TigerMessenger/pipeline.html#learning');await page.waitForSelector('.cmap [data-map-line]',{timeout:240000});
  // 默认：能力地图
- assert.equal(await page.locator('.learning-tabs button[aria-pressed=true]').innerText(),'能力地图');assert.equal(await page.locator('.learning-tabs button').count(),5,'常用页签：雷达·树·地图·队列·时间线');
+ assert.equal(await page.locator('#learning-workshop').getAttribute('data-learning-stage'),'overview');assert.equal(await page.locator('#learning-workshop').getAttribute('data-learning-view'),'map');assert.equal(await page.locator('.learning-tabs button').count(),5,'五个流程阶段：总览·能力树·补学与嫁接·来源与演进·代码对账');
  assert.equal(await page.locator('.cmap [data-map-line]').count(),27);assert.match(await page.locator('.cmap-panel h2').innerText(),/整个能力库/);assert.equal(await page.locator('.cmap-todo').count(),3);
  await page.screenshot({path:path.join(out,'map-overview.png')});
  await page.getByLabel('场景',{exact:true}).selectOption('apostles');assert.match(await page.locator('.cmap-panel h2').innerText(),/十二门徒/);assert.ok(await page.locator('[data-map-note="apostles"]').count(),'显示已做过的对照结论');assert.ok(await page.locator('.cmap-node.unused').count()>5);
@@ -31,7 +31,7 @@ try{
  await page.screenshot({path:path.join(out,'map-apostles-terrain.png')});
  await page.locator('.cmap-close').click();assert.match(await page.locator('.cmap-panel h2').innerText(),/十二门徒/);
  report.mapOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(report.mapOverflow,false);
- await page.getByRole('button',{name:'队列与闭环',exact:true}).click();await page.waitForSelector('.capability-lineage .lineage-queue li');
+ await page.getByRole('button',{name:'补学与嫁接',exact:true}).click();await page.getByRole('button',{name:'队列与闭环',exact:true}).click();await page.waitForSelector('.capability-lineage .lineage-queue li');
  const L=page.locator('.capability-lineage');report.system={lines:+await L.getAttribute('data-lineage-lines'),queue:+await L.getAttribute('data-lineage-queue')};
  assert.equal(report.system.lines,report.source.lines);assert.equal(report.system.queue,report.source.queue,'两页缺口数相同');
  report.system.loop=await page.locator('.lineage-stage').evaluateAll(ns=>ns.map(n=>n.innerText.replace(/\n/g,' | ')));
@@ -50,7 +50,7 @@ try{
  await page.locator('.lineage-net [data-net-line="terrain"]').click();assert.equal(await L.getAttribute('data-lineage-line'),'terrain');await page.locator('.lineage-svg .row[data-line="shore"]').click();
  // 学习 → 演进明细
  await page.locator('.lineage-target button').last().click();await page.waitForSelector('.evolution-event');assert.equal(await page.locator('.evolution-event').count(),1);assert.equal(await page.locator('.evolution-event').getAttribute('data-evolution-clip'),report.source.focus);
- assert.equal(await page.locator('.learning-tabs button[aria-pressed=true]').innerText(),'时间线与能力演进');
+ assert.equal(await page.locator('.learning-subviews [data-learning-view][aria-pressed=true]').innerText(),'时间线与能力演进');
  // 系统工坊左栏：能力线视图 → 学习工坊
  await page.locator('#system-tab').click();await page.waitForSelector('#capability-sidebar .cap-line');
  report.sidebar={lines:await page.locator('#capability-sidebar .cap-line[data-line]').count(),years:await page.locator('#capability-sidebar .cap-line[data-line] .cap-line-year').allInnerTexts()};
@@ -58,7 +58,7 @@ try{
  await page.locator('#capability-sidebar .cap-line[data-line="terrain"] summary').click();assert.ok(await page.locator('#capability-sidebar .cap-line[data-line="terrain"] .cap-item.runnable').count()>=3);
  await shot(page,'system-sidebar.png');await page.locator('#capability-sidebar').screenshot({path:path.join(out,'sidebar.png')});
  await page.locator('#capability-sidebar .cap-line[data-line="grid"] summary').click();await page.locator('#capability-sidebar .cap-line[data-line="grid"] .cap-line-next').click();
- await page.waitForSelector('.cmap');assert.equal(await page.locator('.cmap').getAttribute('data-map-line'),'grid','左栏下一步 → 能力地图定位到这条线');await page.getByRole('button',{name:'队列与闭环',exact:true}).click();await page.waitForSelector('.capability-lineage');
+ await page.waitForSelector('.cmap');assert.equal(await page.locator('.cmap').getAttribute('data-map-line'),'grid','左栏下一步 → 能力地图定位到这条线');await page.getByRole('button',{name:'补学与嫁接',exact:true}).click();await page.getByRole('button',{name:'队列与闭环',exact:true}).click();await page.waitForSelector('.capability-lineage');
  // 学习工坊 → 管线：可执行能力加入场景管线（仅测试上下文）
  await page.locator('.lineage-svg .row[data-line="terrain"]').click();const exec=page.locator('.lineage-steps .lineage-exec').first();report.use=await exec.innerText();await exec.click();
  await page.waitForFunction(()=>location.hash==='#scene');report.status=await page.locator('#status').innerText();assert.match(report.status,/已加入场景管线/);

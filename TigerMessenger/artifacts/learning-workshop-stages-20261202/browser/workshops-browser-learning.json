@@ -1,0 +1,572 @@
+{
+  "startedAt": "2026-12-01T16:40:49.716Z",
+  "base": "http://localhost:8942",
+  "isolated": true,
+  "cases": [
+    {
+      "id": "L13 synchronous IndexedDB open denial keeps learning usable",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S01 initial pipeline",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S02 scan real library and search",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S03 scan HTTP404 and recovery",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S12 scene categories subgroups and method shelf",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S14 ordered scene-layer board selects config and inserts inside its layer",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S04 add remove undo redo and reorder",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S05 goal save and exported JSON",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L01 learning loads source records",
+      "status": "PASS",
+      "ms": 440,
+      "detail": "正在保存学习缓存…"
+    },
+    {
+      "id": "L06 shared snapshot matches upstream and outage preserves old data",
+      "status": "PASS",
+      "ms": 5569
+    },
+    {
+      "id": "L07 verified refresh updates all learning views and keeps recipe iframe",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L08 progress evidence history and next are folded with reachable learning tabs",
+      "status": "PASS",
+      "ms": 343
+    },
+    {
+      "id": "L09 offline full reload uses verified learning cache then recovers",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L10 cache quota failure leaves live learning and scene stores usable",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L11 unavailable IndexedDB keeps online learning and reports offline error",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L12 corrupt offline cache never activates and online refresh repairs it",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L14 video notes and pipeline methods show genuine thumbnails and missing-image fallback",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L02 module search and source links",
+      "status": "PASS",
+      "ms": 509
+    },
+    {
+      "id": "L03 add method to scene locate no duplicate",
+      "status": "PASS",
+      "ms": 2158
+    },
+    {
+      "id": "L04 videos search play close",
+      "status": "FAIL",
+      "ms": 28050,
+      "error": "page.waitForFunction: Timeout 12000ms exceeded.",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 37143,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 9362,
+              "duration": 7299
+            },
+            {
+              "start": 20197,
+              "duration": 4828
+            },
+            {
+              "start": 16678,
+              "duration": 3341
+            },
+            {
+              "start": 25051,
+              "duration": 3291
+            },
+            {
+              "start": 2852,
+              "duration": 2979
+            },
+            {
+              "start": 7314,
+              "duration": 1548
+            },
+            {
+              "start": 1715,
+              "duration": 1118
+            },
+            {
+              "start": 30260,
+              "duration": 1048
+            },
+            {
+              "start": 29262,
+              "duration": 981
+            },
+            {
+              "start": 28360,
+              "duration": 862
+            },
+            {
+              "start": 31327,
+              "duration": 811
+            },
+            {
+              "start": 32157,
+              "duration": 695
+            },
+            {
+              "start": 35700,
+              "duration": 599
+            },
+            {
+              "start": 33393,
+              "duration": 531
+            },
+            {
+              "start": 35215,
+              "duration": 466
+            },
+            {
+              "start": 1132,
+              "duration": 425
+            },
+            {
+              "start": 36725,
+              "duration": 416
+            },
+            {
+              "start": 34366,
+              "duration": 413
+            },
+            {
+              "start": 33943,
+              "duration": 406
+            },
+            {
+              "start": 34798,
+              "duration": 400
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 37057,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 9276,
+              "duration": 7299
+            },
+            {
+              "start": 20111,
+              "duration": 4828
+            },
+            {
+              "start": 16592,
+              "duration": 3341
+            },
+            {
+              "start": 24964,
+              "duration": 3291
+            },
+            {
+              "start": 2766,
+              "duration": 2979
+            },
+            {
+              "start": 7228,
+              "duration": 1548
+            },
+            {
+              "start": 1628,
+              "duration": 1118
+            },
+            {
+              "start": 30174,
+              "duration": 1048
+            },
+            {
+              "start": 29176,
+              "duration": 981
+            },
+            {
+              "start": 28274,
+              "duration": 862
+            },
+            {
+              "start": 31240,
+              "duration": 811
+            },
+            {
+              "start": 32070,
+              "duration": 695
+            },
+            {
+              "start": 35613,
+              "duration": 599
+            },
+            {
+              "start": 33306,
+              "duration": 531
+            },
+            {
+              "start": 35128,
+              "duration": 466
+            },
+            {
+              "start": 1046,
+              "duration": 425
+            },
+            {
+              "start": 36639,
+              "duration": 416
+            },
+            {
+              "start": 34280,
+              "duration": 413
+            },
+            {
+              "start": 33856,
+              "duration": 406
+            },
+            {
+              "start": 34711,
+              "duration": 400
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "已缓存上次成功学习资料；场景存档独立保存。",
+        "progress": "current",
+        "notice": "资料与进度来自同一校验快照 · 6ae889798523",
+        "version": "sha256:6ae88979852311ef1978571141cf225c10ece0e9db39010aca85254adc60bdfa",
+        "body": {
+          "tier": "scene",
+          "sceneEdit": "workbench"
+        },
+        "sysHidden": true,
+        "paneHidden": false,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已定位当前场景节点，原配方和参数已保留。",
+        "conn": "○ 等待游戏连接"
+      }
+    },
+    {
+      "id": "S06 saved recipe refresh",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S07 real game connection and editor docking",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S18 real plane trees select focus clear without scene or storage edits",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S19 object switching refresh learning roundtrip and editor exit release helpers",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S20 canvas picks resolve real batched tree and cypress ownership",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S21 detached Three fixture resolves batch ranges and distinct instance bounds",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S08 editor tools palette help collapse",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S13 approved light blue toolbar contrast and focus",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S09 actual parameter preview baseline and snapshot",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S15 canonical actions save actual manual parameters once and locate versions in-page",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S16 draft quota failure preserves world settings recipe and all stored versions",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S10 stale finalize reject restore and isolated final",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S17 fixed-version game loads exact data settings and missing ID reports fallback",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "S11 play mode and service outage independence",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    },
+    {
+      "id": "L05 mobile overflow and preserved scene iframe",
+      "status": "PASS",
+      "ms": 10
+    },
+    {
+      "id": "G01 clean game startup and remote controls",
+      "status": "NOT_RUN",
+      "reason": "targeted test filter"
+    }
+  ],
+  "errors": [],
+  "responsivenessBeforeGameExit": [
+    {
+      "url": "/TigerMessenger/pipeline.html",
+      "ageMs": 38753,
+      "readyState": "complete",
+      "visibility": "visible",
+      "longTasks": [
+        {
+          "start": 9362,
+          "duration": 7299
+        },
+        {
+          "start": 20197,
+          "duration": 4828
+        },
+        {
+          "start": 16678,
+          "duration": 3341
+        },
+        {
+          "start": 25051,
+          "duration": 3291
+        },
+        {
+          "start": 2852,
+          "duration": 2979
+        },
+        {
+          "start": 7314,
+          "duration": 1548
+        },
+        {
+          "start": 1715,
+          "duration": 1118
+        },
+        {
+          "start": 30260,
+          "duration": 1048
+        },
+        {
+          "start": 29262,
+          "duration": 981
+        },
+        {
+          "start": 28360,
+          "duration": 862
+        },
+        {
+          "start": 31327,
+          "duration": 811
+        },
+        {
+          "start": 37165,
+          "duration": 774
+        },
+        {
+          "start": 32157,
+          "duration": 695
+        },
+        {
+          "start": 35700,
+          "duration": 599
+        },
+        {
+          "start": 33393,
+          "duration": 531
+        },
+        {
+          "start": 35215,
+          "duration": 466
+        },
+        {
+          "start": 37957,
+          "duration": 455
+        },
+        {
+          "start": 1132,
+          "duration": 425
+        },
+        {
+          "start": 36725,
+          "duration": 416
+        },
+        {
+          "start": 34366,
+          "duration": 413
+        }
+      ],
+      "unsupported": false
+    },
+    {
+      "url": "/TigerMessenger/index.html",
+      "ageMs": 38667,
+      "readyState": "complete",
+      "visibility": "visible",
+      "longTasks": [
+        {
+          "start": 9276,
+          "duration": 7299
+        },
+        {
+          "start": 20111,
+          "duration": 4828
+        },
+        {
+          "start": 16592,
+          "duration": 3341
+        },
+        {
+          "start": 24964,
+          "duration": 3291
+        },
+        {
+          "start": 2766,
+          "duration": 2979
+        },
+        {
+          "start": 7228,
+          "duration": 1548
+        },
+        {
+          "start": 1628,
+          "duration": 1118
+        },
+        {
+          "start": 30174,
+          "duration": 1048
+        },
+        {
+          "start": 29176,
+          "duration": 981
+        },
+        {
+          "start": 28274,
+          "duration": 862
+        },
+        {
+          "start": 31240,
+          "duration": 811
+        },
+        {
+          "start": 37079,
+          "duration": 774
+        },
+        {
+          "start": 32070,
+          "duration": 695
+        },
+        {
+          "start": 35613,
+          "duration": 599
+        },
+        {
+          "start": 33306,
+          "duration": 531
+        },
+        {
+          "start": 35128,
+          "duration": 466
+        },
+        {
+          "start": 37871,
+          "duration": 455
+        },
+        {
+          "start": 1046,
+          "duration": 425
+        },
+        {
+          "start": 36639,
+          "duration": 416
+        },
+        {
+          "start": 34280,
+          "duration": 413
+        }
+      ],
+      "unsupported": false
+    }
+  ],
+  "finishedAt": "2026-12-01T16:41:28.471Z",
+  "summary": {
+    "passed": 6,
+    "failed": 1,
+    "pageErrors": 0
+  }
+}

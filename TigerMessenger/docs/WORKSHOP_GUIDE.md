@@ -141,3 +141,20 @@ pipeline.html 顶部四个标签：**球系统工坊 · 场景工坊 · 物件�
 场景 import 变化或 vendor / 库更新后重跑 `node tools/refactor/scan-scene-consumers.mjs`，再跑 build-capability-lineage.mjs。新场景入口在该脚本的 SCENES 里归组。诊断里的「旧副本」只是字节不同：换库之前必须同机位对照，并把结论写进 tools/refactor/scene-consumer-notes.json；十二门徒的教训是最新库不一定更好看。直达：`pipeline.html?learningView=lineage&lineageScene=apostles#learning`。
 十二门徒候选开关见 src/world/apostlesLook.js（默认关闭，不改认可画面与存档）；对照脚本 tests/apostles-look-browser.mjs。
 学习工坊默认页是「能力地图」（`?learningView=map`，可带 `&lineageScene=apostles&lineageLine=terrain`）；长明细在「队列与闭环」（`?learningView=lineage`）。地图只放结论和下一步，新增内容先考虑放抽屉或明细页，不往首屏加文字。
+
+## 学习工坊五阶段（2026-12-02，maturity-r6，取代上面的页签描述）
+学习工坊按重构后的能力树（7 枝 × 27 条能力线）组织，顶部一排是五个阶段，阶段内再分子视图；原「更多资料」下拉已去掉。`?learningView=<视图 id>` 直达照旧，页面自动切到所属阶段。
+
+| 阶段 | 子视图（视图 id） |
+|---|---|
+| ① 总览 | 能力地图 `map`（默认） |
+| ② 能力树 | 能力树 `tree` |
+| ③ 补学与嫁接 | 队列与闭环 `lineage` · 需求与能力组合 `roadmap` · 资产能力雷达 `radar` |
+| ④ 来源与演进 | 时间线与能力演进 `evolution` · 方法登记·按能力线 `pipeline` · 视频与笔记 `videos` |
+| ⑤ 代码对账 | 重构代码能力库 `code` · 模块职责·按能力线 `architecture` · 源码归类与差距 `inventory` · 全目录重构状态 `files` |
+
+- 顶部统一指标条：27 能力线（BRANCHES）· 可执行能力去重数（capability-maturity.json `counts`，id=unique）· 原版文件（reacode-file-status.json `total`）· 重构模块（代码目录 modules）· 学习来源（learn items）。能力树/队列里的「已归线原版文件 / 已归线重构模块」只数归到某条线的部分，比指标条小是正常的。
+- 阶段说明下方一行「数据日期」，列出当前阶段所用目录的生成时间；超过 7 天未重算显示橙色提醒，按 CAPABILITY_PIPELINE_GUIDE §5.2 重算。页面只读，不会自己重算。
+- 「方法登记」「模块职责」两页按 枝 → 能力线 重新分组：方法按来源帖子所属能力线（`learning-line-groups.js` 的 `buildLineIndex`，与能力树同一套归属），模块按能力树的模块归属；跨线的条目在主线下出现并标「亦属：」。归不上线的放最后「未归线」组，不硬塞。原泳道/原分层只作为每条记录的小标签和折叠的「旧分组，仅作对照」保留，数据本身没改。
+- 系统页签挂载晚于学习工坊：加载期间切到学习工坊不再被踢回系统工坊（system-tabs.js sys-r18 按当前 hash 判断）。
+- 测试：`node --test tests/learning-line-groups.test.mjs`（归线逻辑 + 真实快照 ≥90% 归线）；浏览器测试切视图时先点阶段再点子视图（workshops-browser 的 `learnView`）。

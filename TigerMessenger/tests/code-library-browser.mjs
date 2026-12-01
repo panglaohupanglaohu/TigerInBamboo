@@ -6,7 +6,7 @@ const report={errors:[]};
 try{
  const context=await browser.newContext({viewport:{width:1450,height:1000}}),page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
  await page.goto('http://localhost:8931/TigerMessenger/pipeline.html#learning');
- await page.getByRole('button',{name:'重构代码能力库',exact:true}).click();
+ await page.getByRole('button',{name:'代码对账',exact:true}).click();await page.getByRole('button',{name:'重构代码能力库',exact:true}).click();
  await page.waitForSelector('[data-module-path="src/core/path-samples.js"]');
  report.moduleCards=await page.locator('[data-module-path]').count();if(report.moduleCards<350)throw Error('physical modules missing');
  await page.getByRole('button',{name:'重新扫描源码与组合',exact:true}).click();

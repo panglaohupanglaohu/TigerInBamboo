@@ -24,7 +24,9 @@ export function renderCapabilityTree(host, { evolution, modules = [], executable
   // 顶栏
   const top = el('header', undefined, 'ctree-top'), pills = el('div', undefined, 'ctree-pills');
   top.append(el('h2', '能力树'), el('p', 'REACode 给广度，REACodeRefactoring 给深度：每条能力线左边是原版文件，右边是重构模块。', 'ctree-dim'));
-  for (const [n, label, cls] of [[S.breadth, '原版文件', 'k-orig'], [S.depth, '重构模块', 'k-ref'], [S.executablesUnique ?? S.executables, '可执行（去重）', 'k-exec'], [S.wild, '只在原版', 'k-wild'], [S.partial, '接口没带全', 'k-part']]) { const s = el('span', undefined, cls); s.append(el('b', String(n)), document.createTextNode(label)); pills.append(s); }
+  for (const [n, label, cls] of [[S.breadth, '已归线原版文件', 'k-orig'], [S.depth, '已归线重构模块', 'k-ref'], [S.executablesUnique ?? S.executables, '可执行（去重）', 'k-exec'], [S.wild, '只在原版', 'k-wild'], [S.partial, '接口没带全', 'k-part']]) { const s = el('span', undefined, cls); s.append(el('b', String(n)), document.createTextNode(label)); pills.append(s); }
+  pills.querySelector('.k-orig')?.setAttribute('title', '只数归到某条能力线的原版文件；REACode 全目录逐文件对账另见学习工坊「代码对账 › 全目录重构状态」。');
+  pills.querySelector('.k-ref')?.setAttribute('title', '只数归到某条能力线的重构模块；REACodeRefactoring 全部源码模块见「代码对账 › 重构代码能力库」。');
   pills.querySelector('.k-exec')?.setAttribute('title', `按能力 ID 去重 ${S.executablesUnique ?? '—'} 个；按线求和 ${S.executables}（一个能力归几条线就算几次）。口径表见 catalog/capability-maturity.json 的 counts。`);
   top.append(pills);
   const dist = el('div', undefined, 'ctree-matdist');

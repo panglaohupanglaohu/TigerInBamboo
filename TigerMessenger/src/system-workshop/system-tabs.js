@@ -61,8 +61,10 @@ export function mountSystemTabs({ learning, mount, request, isConnected, onConne
   window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'tm.planet.camera') for (const k of ['yaw', 'pitch', 'distance']) if (Number.isFinite(e.data[k])) cam[k] = e.data[k]; });
   // 在实景里选中物件 → 切到物件管线，作用范围是这个物件
   window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'tm.scene-object.selected' && e.data.row?.id) { window.__tmSelectedObject = e.data.row; if (tier !== 'object') set('object'); } });
-  set(initial === 'learning' ? 'scene' : initial);
-  if (initial === 'learning') openLearning();
+  // 页签挂载晚于学习工坊（中间有动态 import）：用户在这段时间已切到学习工坊时不把他踢回系统工坊
+  const inLearning = initial === 'learning' || location.hash === '#learning';
+  set(inLearning ? 'scene' : initial);
+  if (inLearning) openLearning();
   return {
     get tier() { return tier; }, get focus() { return focus; }, set, refreshCamera: () => applyCamera(true),
     lookAt(lon, lat) { cam.yaw = Math.atan2(Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon)); cam.pitch = lat; cam.distance = Math.min(cam.distance, 520); if (tier !== 'planet') set('planet'); else applyCamera(); },

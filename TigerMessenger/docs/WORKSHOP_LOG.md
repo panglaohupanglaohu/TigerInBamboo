@@ -1930,6 +1930,20 @@ steps: []（浏览器加载 pipeline.html 时立刻崩溃，0 步截图）
 - **实测（8931 同会话）**：plan 台地化 1469 格/68 层界/156 门阶 + 走廊 25 格爬 11 级；preview tris 12444、栈道 93 件（踏步25/扶手25/横杆28/平台14/埠头1）；commit→reload→autoDeploy「deployed」指纹通过；ReaBattleStage 实采导航：走廊格 6→12 级可爬链、侧向 4/12 为 ≥2 级崖。
 - **残差**：走廊末 4 格（峰顶侧）超舞台 60 m 采样上限不入导航（舞台原有限制）；8 m 导航格量 3 m 走廊个别位置出 ±2 级跳（可调 climb 分布）；采用记录按浏览器 localStorage——用户需在自己浏览器工坊里点一次「采用」。
 
+## 2026-12-02 学习工坊按重构能力树整理（五阶段 + 按能力线归组）
+
+用户原话：「http://localhost:8931/TigerMessenger/pipeline.html#learning 这个页面你好好整理一下，与重构后的能力对应上」。用户确认：以能力树（7 枝 × 27 条线 + 95 项去重可执行能力）为锚；五个流程阶段合并旧页签、不要下拉；旧「系统与模块」「管线与能力」按 27 条线重新分组、数据不改；只改页面，不重算目录。
+
+- 审计（改前截图 12 张）：12 个视图分散在 9 个页签 + 「更多资料」下拉；同一概念在不同页数字不一致（能力树「原版文件 284 / 重构模块 377」是已归线部分，代码库 409、全目录 361，没有说明）；「管线与能力」仍按旧 7 泳道、「系统与模块」仍按旧分层，与能力树的枝/线对不上；看不到目录生成日期，部分目录已超过 7 天未重算。
+- 结构：五阶段 ① 总览（能力地图）② 能力树 ③ 补学与嫁接（队列与闭环 / 需求与能力组合 / 资产能力雷达）④ 来源与演进（时间线与能力演进 / 方法登记·按能力线 / 视频与笔记）⑤ 代码对账（重构代码能力库 / 模块职责·按能力线 / 源码归类与差距 / 全目录重构状态）。每个阶段记住上次子视图；`?learningView=` 直达不变。
+- 统一指标条：27 能力线 · 95 可执行能力（去重）· 361 原版文件 · 409 重构模块 · 285 学习来源，可点击跳到对应视图；附一句说明「已归线」计数只算归到某条线的部分。能力树两个计数改名为「已归线原版文件 / 已归线重构模块」并加悬停说明。
+- 数据日期：每个阶段列出所用目录的生成时间，超过 7 天显示橙色提醒并指向 CAPABILITY_PIPELINE_GUIDE §5.2；页面不自动重算。
+- 按能力线归组：新模块 `src/scene-authoring/learning-line-groups.js`。方法登记 268 条中 267 条归入 27 条线、未归线 1；模块职责 39 条中 38 条归入 19 条线、未归线 1（与能力树同一套模块归属）。原泳道/原分层保留为每条记录的标签和折叠的旧分组对照。
+- 顺带修复（既有问题，直接影响学习页）：系统页签挂载晚于学习工坊，加载期间点进学习工坊会被踢回系统工坊；system-tabs.js 改为按当前 hash 判断（sys-r18）。这是 workshops-browser L06 在新旧版都可能因时序失败的原因。learning-roadmap-browser 原来在默认页（能力地图）等需求卡片，已改为直达 `?learningView=roadmap`。
+- 验证：单元 `learning-*.test.mjs`、capability-maturity/tree/lineage/evolution、code-library-catalog 共 67 项全过；layer-focus + system-workshop 13 项全过。浏览器（worktree 静态服务 8942 + 原库 8943，不动 8931/8769）：workshops-browser L01/L02/L03/L05/L06/L08 通过、pageErrors 0；capability-lineage-browser、capability-evolution-browser（学习工坊部分）通过，含 390px 无横向溢出；learning-roadmap-browser、refresh-dnd-browser 通过。证据：`artifacts/learning-workshop-stages-20261202/`（before/after 各 12 张截图 + browser/）。
+- 未通过且与本次无关（lineage 已在 HEAD 基线复现同样失败；其余属原库页面数据变化或需后端）：capability-lineage 的「旧副本 terrain/shape.js」「17 个与最新库不同」两处断言（场景消费数据已同步为 0 处不同）；capability-evolution 原库部分「高优先级 ≥4」「177 张卡」（数据已变）；workshops-browser L04 本地视频播放、code-library-browser 实时扫描、code-library-formal 都需要 8931 后端 API / 真实游戏，静态服务无法跑。
+- 遗留：目录未重算（coverage 2026-11-10，系统目录/场景消费 2026-11-24，成熟度 2026-11-25），页面会显示过期提醒；未归线各 1 条需在来源或模块归属里补线；上述数据漂移断言需按新数据更新。
+
 ## 2026-12-06 圣城山形换 8766 真体素管线（用户：「用 8766 端口的地形管线优化 8931 高山圣城山型」+ 删浮空轨道）
 - **新模块 `src/world/rea/mountainVoxel.js`**：plan.h → 四边形 cell 体素层（vendor World.fill rock 柱）→ `shape.js` Taubin 层级轮廓平滑 + 笼形变形（taper/topRelief/wobble/twist/footBulge）+ B 样条顶沿（`edgeAt`）→ `terrainmesh.js` 逐层三角化（弯边横分墙/台顶扇/崖脚裙边/亮边/沉积线）→ MeshWriter.toGeometry → ×step → chart.toWorld 贴球。plan.terrace 存在即启用，否则回落旧高度场三角化 buildMesh。
 - **层高取舍**：体素 MAX_LEVEL=12 → 级高须 ≥峰高/12。实测自由陆地计划峰 70 m → L=7（10 层，capped 0）。崖 14 m、台阶口 7 m（导航 maxStep=2 级=3.5 m 全爬不上）；**走廊改用 1.75 m 细步**（pathway.level 下限放宽到 1）= 正好 1 导航级 → 唯一可爬路线就是扶手栈道。

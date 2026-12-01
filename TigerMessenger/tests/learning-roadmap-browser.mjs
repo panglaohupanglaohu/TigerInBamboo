@@ -9,13 +9,13 @@ page.on('pageerror',e=>errors.push(e.message));
 try{
  // Exercise actual parent application/API, keep heavyweight game isolated from this UI contract test.
  await page.route('**/TigerMessenger/index.html?*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>isolated game</title>'}));
- await page.goto('http://localhost:8931/TigerMessenger/pipeline.html#learning');
+ await page.goto('http://localhost:8931/TigerMessenger/pipeline.html?learningView=roadmap#learning');
  await page.locator('.learning-demand').first().waitFor({timeout:30000});
  assert.equal(await page.locator('.learning-demand').count(),4);
  await page.screenshot({path:out+'/roadmap.png',fullPage:true});
- await page.getByRole('button',{name:'源码归类与差距',exact:true}).click();
+ await page.getByRole('button',{name:'代码对账',exact:true}).click();await page.getByRole('button',{name:'源码归类与差距',exact:true}).click();
  const count=await page.locator('.learning-content .learning-module').count();assert.ok(count>=170);
- await page.getByRole('button',{name:'需求与能力组合',exact:true}).click();
+ await page.getByRole('button',{name:'补学与嫁接',exact:true}).click();await page.getByRole('button',{name:'需求与能力组合',exact:true}).click();
  await page.locator('[data-demand=natural] button').click();
  await page.waitForFunction(()=>location.hash==='#object');
  await page.waitForTimeout(2000);
