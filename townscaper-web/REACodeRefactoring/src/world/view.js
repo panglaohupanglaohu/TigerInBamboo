@@ -684,12 +684,22 @@ export class View {
     if(!on&&this.penumbra){this.penumbra.dispose();this.penumbra=null;this.shadowCatcher.visible=this.penumbraCatcher;}
   }
 
+  /** 第 60 批 voxelshadow：按 bakeSun 开关重设 worldMesh 的 sunShadow（保留其余烘焙参数；关 = sunShadow:null，与旧网格一致）。 */
+  applyBakeSun() {
+    const wm = this.worldMesh, o = wm.bakeLightingOptions ?? {};
+    const sunShadow = this.bakeSun ? { dir: this.sunDir.toArray().map((v) => +v.toFixed(6)) } : null;
+    if (!this.bakeSun && !o.sunShadow) return false;
+    wm.setBakeLighting({ enabled: !!wm.bake, strength: o.strength ?? .62, bounce: o.bounce, bounces: o.bounces ?? 1, airGain: o.airGain, diffuseGain: o.diffuseGain, stride: o.stride, aoMode: o.aoMode ?? 'vertex', sunShadow });
+    return true;
+  }
+
   setSunPosition(azimuth, elevation) {
     if(!Number.isFinite(azimuth)||!Number.isFinite(elevation)||elevation<=0||elevation>=90)throw new RangeError('sun position');
     const a=azimuth*Math.PI/180,e=elevation*Math.PI/180;
     this.sunDir.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));
     this.sunBase=this.sunDir.clone();this.penumbraDirty=true;this.updateCamera();
     if(this.voxOn?.value)this.computeVoxelShadows();
+    if(this.bakeSun)this.applyBakeSun();
     if(this.giOn?.value){clearTimeout(this.giTimer);this.giTimer=setTimeout(()=>this.bakeGI(),300);}
   }
 
@@ -1194,6 +1204,7 @@ export class View {
       case 'woodladders': this.navLayer.woodLadders=on;this.navLayer.refresh(this.town,this.worldMesh.shape);break;
       case 'terraceedges': this.terraceEdges.setMode(on?'steps':'off'); break;
       case 'rayvis': this.spaceVisibility.setVisible(on); break;
+      case 'rayvistint': this.worldMesh.world.rayvisTint = on ? { strength: 0.4 } : null; this.worldMesh.invalidate(); break;   // 第 60 批：开阔度写入地形顶点色
       case 'visibility': this.visibilityOverlay.setVisible(on); break;
       case 'contours': this.contourOverlay.setVisible(on); break;
       case 'shorelines': this.shoreLine.visible = on; this.seaLine.visible = on; break;
@@ -1275,6 +1286,9 @@ export class View {
         if (on && this.lightOnlyOn) this.setDebug('lightonly', false);
         break;
       case 'ao': this.worldMesh.bake = on; this.worldMesh.invalidate(); break;
+      // 第 60 批 voxelshadow（opt-in）：把当前太阳方向的逐顶点体素太阳阴影烘进 bakeLighting（与 AO 同一占用场，light/bake.js createVoxelSunShadow）
+      case 'bakesun': this.bakeSun = on; this.applyBakeSun(); break;
+      case 'squarehex': this.worldMesh.world.cornerFootprint = on ? { cut: 0.25 } : null; this.worldMesh.invalidate(); break;   // 第 60 批：切角顶面（terrainmesh.js）
       // 1298689301488775169 第四个视图「my AO baking mesh」：把烘焙用的分层体素壳画出来
       case 'aomesh': {
         if (on && !this.aoShell) {

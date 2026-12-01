@@ -133,3 +133,24 @@ export function bakeWorldVisibility(world,index,{count=32,maxDist=4,levelHeight=
  const mean=a=>a.length?a.reduce((s,x)=>s+x.value,0)/a.length:NaN,ins=samples.filter(s=>s.indoor),out=samples.filter(s=>!s.indoor);
  return{samples,stats:{samples:samples.length,indoor:ins.length,outdoor:out.length,indoorMean:mean(ins),outdoorMean:mean(out),contrast:mean(out)/Math.max(1e-6,mean(ins))}};
 }
+
+/** 第 60 批 · rayvis → 地形顶点色（REACode/rayvis.js 的「开阔度」写回网格，而不只是灰点叠加层）。
+ * 对朝上的三角（ny > minNy）：形心所在格 + round(y/L) 层 → 烘焙样本值；按顶点位置聚合（共享角点取平均，
+ * 跨格平滑），再把这些顶点的颜色乘 1 − strength·(1 − value)。没有样本的三角（屋顶/墙）不动。原地改 col。 */
+export function tintByVisibility(pos,col,world,index,baked,{L=.5,strength=.4,minNy=.7}={}){
+ if(!(strength>=0&&strength<=1))throw new RangeError('strength must be in [0,1]');
+ const val=new Map();for(const s of baked.samples)val.set(s.cell*256+s.level,s.value);
+ const acc=new Map(),hits=[],key=(i)=>Math.round(pos[i]*1e4)+','+Math.round(pos[i+1]*1e4)+','+Math.round(pos[i+2]*1e4);
+ let up=0,matched=0;
+ for(let t=0;t<pos.length;t+=9){
+  const ux=pos[t+3]-pos[t],uy=pos[t+4]-pos[t+1],uz=pos[t+5]-pos[t+2],vx=pos[t+6]-pos[t],vy=pos[t+7]-pos[t+1],vz=pos[t+8]-pos[t+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz);
+  if(!(len>0)||Math.abs(ny)/len<minNy)continue;up++;
+  const cx=(pos[t]+pos[t+3]+pos[t+6])/3,cy=(pos[t+1]+pos[t+4]+pos[t+7])/3,cz=(pos[t+2]+pos[t+5]+pos[t+8])/3;
+  const c=index.cellAt(cx,cz);if(!c)continue;const v=val.get(c.id*256+Math.round(cy/L));if(v===undefined)continue;matched++;
+  for(let k=0;k<9;k+=3){const kk=key(t+k);const a=acc.get(kk);if(a){a.s+=v;a.n++;}else acc.set(kk,{s:v,n:1});hits.push(t+k);}
+ }
+ const done=new Set();let fSum=0,fMin=1;
+ for(const i of hits){if(done.has(i))continue;done.add(i);const a=acc.get(key(i)),f=1-strength*(1-Math.max(0,Math.min(1,a.s/a.n)));col[i]*=f;col[i+1]*=f;col[i+2]*=f;fSum+=f;fMin=Math.min(fMin,f);}
+ return{upTris:up,matchedTris:matched,tintedVerts:done.size,meanFactor:done.size?fSum/done.size:1,minFactor:fMin};
+}
