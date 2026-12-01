@@ -45,12 +45,14 @@
   <p>源码：<code>src/campaign/campaign.js</code></p>
 </div>
 <script type="module">
-import { carpetBlockSweep, carpetResidue, carpetSweep, generateCampaign, islandSnapshot } from './src/campaign/campaign.js';
+import { CAMPAIGN_COLORS as CC, carpetBlockSweep, carpetResidue, carpetSweep, generateCampaign, islandSnapshot } from './src/campaign/campaign.js';
 import { buildFrontier } from './src/core/frontier.js';
 import { campaignFrontierFields, drawFrontierFields } from './src/campaign/frontier-overlay.js';
 import { drawFieldPattern, drawFrontierInk, drawPlaceNames, drawStageMarks, drawRouteArrows, islandName } from './src/campaign/map-ink.js';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let seed = 4, step = 5, C = generateCampaign({ seed }), snaps = new Map();
+// r419：`?branchrings=0` 关掉支路端点的深黄细环（旧档只有白圈）
+const branchRings = new URLSearchParams(location.search).get('branchrings') !== '0';
 let F = null, MF = null, inkStats = null, lastP = null;
 // 1097458505315946496 第 5 步：片中最终地图是有「手写地名 + 小号阶段数字 + 航路箭头 + 墨线虚线前线」的，
 // ?ink=0 可整层关掉做 A/B。
@@ -141,9 +143,15 @@ function drawLane(P, s, Cx, st, { fields = true, ink = true, frontier = true } =
     }
   }
   if (st === 3 || st === 4) {
+    // r419：支路端点先画一圈同色系深黄细环（片内 f0500：青环=主路节点、暗橄榄环=支路节点、白环=未用）
+    if (branchRings) for (const e of Cx.edges) {
+      if (e.kind !== 'branch') continue;
+      ctx.strokeStyle = CC.branchRing; ctx.lineWidth = 1;
+      for (const k of [e.a, e.b]) { const p = Cx.nodes[k]; ctx.beginPath(); ctx.arc(...P(p.x, p.y), p.r * s * 0.8, 0, 7); ctx.stroke(); }
+    }
     for (const e of Cx.edges) {
       if (st === 3 && e.kind !== 'main') continue;
-      ctx.strokeStyle = e.kind === 'main' ? '#3fd6d0' : e.kind === 'branch' ? '#f2c14e' : '#e98fa6'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = e.kind === 'main' ? CC.main : e.kind === 'branch' ? CC.branch : CC.extra; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(...P(Cx.nodes[e.a].x, Cx.nodes[e.a].y)); ctx.lineTo(...P(Cx.nodes[e.b].x, Cx.nodes[e.b].y)); ctx.stroke();
     }
     if (st === 4) {

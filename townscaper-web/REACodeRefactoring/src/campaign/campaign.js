@@ -16,6 +16,20 @@ import { makeRng } from '../core/noise.js';
 import { campaignGraph, campaignWalk } from '../core/campaign-graph.js';
 import { groupByConnection, spreadCircles } from '../core/region-groups.js';
 
+/** r419 配色标定（1042732450730913793 f0500 原尺寸 452×284，逐像素取黄支路的饱和像素）：
+ * 支路线 `#f2c14e` 的色相是 **42.1°**（琥珀），片内最亮 5 个黄像素 `(247,243,74) (244,235,82)`
+ * `(239,235,84) (233,232,88) (228,230,85)` 色相 **56.7–60.8°（均值 58.4°）** ⇒ 是**纯黄**不是琥珀，
+ * 差 16°。支路端点还带一圈**同色系深黄细环**（片内是暗橄榄环，本仓原来统一画白圈）。
+ */
+export const CAMPAIGN_COLORS = Object.freeze({
+  main: '#3fd6d0',        // 主路：青
+  branch: '#f7f34a',      // 支路：片内 (247,243,74) = 色相 58.5°、sat .70
+  extra: '#e98fa6',       // 补边：粉
+  branchRing: '#b9ae22',  // 支路端点环：同色系深黄
+  node: '#eee',
+  nodeDim: 'rgba(255,255,255,.25)',
+});
+
 export function generateCampaign({ seed = 4, n = 260, W = 6, H = 26, regions = 6 } = {}) {
   if (!Number.isInteger(n) || n < 2 || n > 512 || !Number.isFinite(seed) ||
       ![W, H].every(v => Number.isFinite(v) && v > 0 && v <= 10000) ||

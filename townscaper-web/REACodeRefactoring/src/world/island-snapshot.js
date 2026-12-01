@@ -303,6 +303,93 @@ export function snapshotFieldTexture(field,size){
   return texture;
 }
 
+/** r419：片内那圈颗粒**不是亮的**——911913981731885056 f0006 原尺寸（568×448）看得很清楚：
+ * 黑描边外侧 2–8 px 处散着一粒粒**近黑的小圆点**（直径 3–5 px、间距 8–12 px，独立不相连），
+ * 压在雾上而不是加在雾上。加色层（r415/r418 的 glow）只能把雾变亮，降到 0 也只是「不发光」，
+ * 永远画不出比底图更暗的点 ⇒ 需要一层**减色**（乘法混合：dst·src，点处 src<1 其余 =1）。
+ * 这里只产出**场**（点处 `1-strength`、其余 1.0），band 外与实心内一律 1.0（乘法下等于不动）。
+ */
+export function haloDarkDotField(size,{dots=.28,seed=911913,dot=2,band=3,strength=.65,mask=null,field=null}={}){
+  if(!Number.isInteger(size)||size<8)throw new RangeError('invalid size');
+  if(!Number.isFinite(dots)||dots<=0||dots>1)throw new RangeError('dots must be 0..1');
+  if(!Number.isInteger(dot)||dot<1||dot>6)throw new RangeError('dot must be an integer texel count in 1..6');
+  if(!Number.isInteger(band)||band<1||band>10)throw new RangeError('band must be an integer texel count in 1..10');
+  if(!Number.isFinite(strength)||strength<0||strength>1)throw new RangeError('strength must be 0..1');
+  if(mask!==null&&(!mask||mask.length!==size*size))throw new RangeError('invalid solid mask');
+  const out=new Float32Array(size*size).fill(1);
+  if(strength===0)return out;
+  const solid=i=>(mask?mask[i]>=.5:(field?field[i]>=.5:false));
+  // 环带：离实心轮廓 1..band 个纹素（点要**离开轮廓**，落在描边外）
+  const dist=new Int16Array(size*size).fill(-1);let frontier=[];
+  for(let i=0;i<dist.length;i++)if(solid(i)){dist[i]=0;frontier.push(i);}
+  for(let d=1;d<=band&&frontier.length;d++){
+    const next=[];
+    for(const i of frontier){
+      const x=i%size,y=(i/size)|0;
+      if(x>0&&dist[i-1]<0){dist[i-1]=d;next.push(i-1);}
+      if(x<size-1&&dist[i+1]<0){dist[i+1]=d;next.push(i+1);}
+      if(y>0&&dist[i-size]<0){dist[i-size]=d;next.push(i-size);}
+      if(y<size-1&&dist[i+size]<0){dist[i+size]=d;next.push(i+size);}
+    }
+    frontier=next;
+  }
+  const h=(x,y)=>{let n=(x*374761393+y*668265263+seed*2246822519)>>>0;n=(n^(n>>>13))*1274126177>>>0;return((n^(n>>>16))>>>0)/4294967295;};
+  // 点按 dot×dot 的格抽签（一格里整格压暗 ⇒ 是「一粒」不是逐像素噪声）
+  let picked=0;
+  for(let gy=0;gy*dot<size;gy++)for(let gx=0;gx*dot<size;gx++){
+    if(h(gx+53,gy+97)>=dots)continue;
+    // 只在格心**贴到环带**时才落点（否则点会长在雾里/离岛太远）
+    const cx=gx*dot+(dot>>1),cy=gy*dot+(dot>>1),ci=cy*size+cx;
+    if(dist[ci]<1||dist[ci]>band)continue;
+    picked++;
+    for(let y=gy*dot;y<Math.min(size,(gy+1)*dot);y++)for(let x=gx*dot;x<Math.min(size,(gx+1)*dot);x++){
+      const i=y*size+x;
+      if(dist[i]>=1&&dist[i]<=band)out[i]=1-strength;
+    }
+  }
+  return out;
+}
+
+/** 减色层材质：乘法混合（dst·src）。场里 1.0 的地方乘 1 = 原样，点处乘 `1-strength` ⇒ 变暗。 */
+export function snapshotDarkDotMaterial(texture,{strength=.65}={}){
+  if(!Number.isFinite(strength)||strength<0||strength>1)throw new RangeError('strength must be 0..1');
+  const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.MultiplyBlending,
+    uniforms:{map:{value:texture}},
+    vertexShader:'varying vec2 uvSnapshot;void main(){uvSnapshot=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:`uniform sampler2D map;varying vec2 uvSnapshot;
+void main(){float k=texture2D(map,uvSnapshot).a;gl_FragColor=vec4(k,k,k,1.0);
+#include <colorspace_fragment>
+}`});
+  m.userData.darkDot=true;
+  return m;
+}
+
+/** 减色层读数：点有多少粒、点内平均乘数、点外是否严格不动（乘法下 1.0）。
+ * `outsideChanged` 必须是 0 —— 这是「只有点在变暗」的可断言形式。 */
+export function haloDarkDotStats(field,{strength=.65}={}){
+  if(!field||!field.length)throw new RangeError('invalid field plane');
+  let dots=0,inside=0,sum=0,outsideChanged=0,minV=1;
+  for(let i=0;i<field.length;i++){
+    const v=field[i];
+    if(v<1-1e-6){inside++;sum+=v;if(v<minV)minV=v;}
+    else if(Math.abs(v-1)>1e-6)outsideChanged++;
+  }
+  // 连成片的点按 4 邻接数粒
+  const n=Math.round(Math.sqrt(field.length)),seen=new Uint8Array(field.length);
+  for(let i=0;i<field.length;i++){
+    if(seen[i]||field[i]>=1-1e-6)continue;
+    dots++;const st=[i];seen[i]=1;
+    while(st.length){
+      const c=st.pop(),x=c%n,y=(c/n)|0;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=n||ny>=n)continue;
+        const j=ny*n+nx;if(seen[j]||field[j]>=1-1e-6)continue;seen[j]=1;st.push(j);
+      }
+    }
+  }
+  return {dots,dotPixels:inside,meanMul:inside?+(sum/inside).toFixed(3):1,minMul:+minV.toFixed(3),outsideChanged,strength};
+}
+
 /** 外发光层材质：加色混合，`gain` 用来对齐片内那圈淡雾的强度。贴片本体盖在它上面。 */
 export function snapshotGlowMaterial(texture,{color='#cfe3ef',gain=1}={}){
   if(!Number.isFinite(gain)||gain<0||gain>8)throw new RangeError('gain must be 0..8');

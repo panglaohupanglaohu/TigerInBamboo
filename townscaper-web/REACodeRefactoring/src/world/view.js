@@ -95,6 +95,7 @@ function gridQuads(seg, col, perVertex = null) {
 }
 
 import { WorldMesh } from './worldmesh.js';
+import { clayWaterColors } from './clay-water.js';   // 926890207298899969 / r419：白模档水面收彩
 import { buildBakeShellGeometry } from './ao-mesh-debug.js';
 import { makeReflectionMaterial, setReflectionStyle } from '../water/reflection.js';
 import { makePlanarReflection } from '../water/planar-reflection.js';
@@ -1397,6 +1398,24 @@ export class View {
           // 场景里还有一块独立 props 网格（badnorth 29160 顶点、材质 #bfb197）不挂在植被/装饰组下，
           // 收组收不到它（r417 截图里剩一圈棕色针叶树）。白模档按片内「整片米白」的口径把它也压白，
           // 关档按原色还原 —— 只动标准/朗伯材质，水面/天空是自写 shader，不受影响。
+          // 926890207298899969 / r419：白模档的**水面**也要跟着收彩，但不是刷白 ——
+          // 片内 4 段白模帧的水面 sat 0.131–0.136、彩色帧 0.149–0.177（比值 0.76），
+          // 即「往中性灰收 24%」。r417 记的「海天仍彩色」是把这条当成缺口，实际量下来
+          // 片内水**本来就还带粉紫**，缺的只是这 0.24 的收敛量（见 src/world/clay-water.js）。
+          this.clayWater = {
+            shallow: this.waterUniforms.uShallow.value.getHex(),
+            deep: this.waterUniforms.uDeep.value.getHex(),
+            sky: this.waterUniforms.uSky.value.getHex(),
+            background: (this.scene.background && this.scene.background.isColor) ? this.scene.background.getHex() : null,
+          };
+          const cw = clayWaterColors({
+            shallow: this.clayWater.shallow, deep: this.clayWater.deep,
+            sky: this.clayWater.sky, background: this.clayWater.background ?? 0x6aa8b0,
+          });
+          this.waterUniforms.uShallow.value.setHex(cw.shallow);
+          this.waterUniforms.uDeep.value.setHex(cw.deep);
+          this.waterUniforms.uSky.value.setHex(cw.sky);
+          if (this.scene.background && this.scene.background.isColor) this.scene.background.setHex(cw.background);
           this.clayWhiten = [];
           for (const child of this.scene.children) {
             if (!child.isGroup) continue;
@@ -1417,6 +1436,14 @@ export class View {
             if (this.battle && p.units !== null) this.battle.group.visible = p.units;
             for (const w of this.clayWhiten || []) { w.m.color.setHex(w.color); w.m.vertexColors = w.vc; w.m.needsUpdate = true; }
             this.clayWhiten = [];
+            // r419：水面/天光/背景按进入前的值逐位还原（不收彩就等于没开过这一档）
+            if (this.clayWater) {
+              this.waterUniforms.uShallow.value.setHex(this.clayWater.shallow);
+              this.waterUniforms.uDeep.value.setHex(this.clayWater.deep);
+              this.waterUniforms.uSky.value.setHex(this.clayWater.sky);
+              if (this.clayWater.background !== null && this.scene.background && this.scene.background.isColor) this.scene.background.setHex(this.clayWater.background);
+              this.clayWater = null;
+            }
           }
         }
         break;

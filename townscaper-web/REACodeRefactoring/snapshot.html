@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>真实World快照 · REACode重构版</title><style>body{margin:0;background:#edf4f0;color:#20343c;font:14px/1.5 system-ui}header{padding:12px 20px}button,input{font:inherit;margin:4px}iframe{width:100%;height:54vh;border:0}.previews{display:flex;gap:20px;padding:12px 20px;flex-wrap:wrap}canvas{width:320px;height:320px;background:#739ca5}a{color:#276e86}figure{margin:0}figcaption{font-size:12px;color:#456}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><header><b>共享World真实几何 → 64²截图 → 双线性 / 导数阈值 / 三层轮廓 / 假彩色编码</b> · <a href="pipeline.html" target="_top">管线</a> · <a href="campaign.html">战役</a><p>截图使用当前场景真实WorldMesh几何和烘焙顶点色，不再用随机圆块替代。此处是能力验收；现有战役图标尚未全部切换。阈值只能收紧轮廓，不能恢复贴图丢失的细节。</p><label><input id="mixed" type="checkbox" checked>混合网格</label><button id="capture" disabled>重新截图</button><label><input id="layers" type="checkbox" checked>三层轮廓（黑线 + 亮边 + 外晕）</label><label><input id="falsecolor" type="checkbox" checked>假彩色编码场（高度 → 蓝/品红/红/橙）</label><label><input id="edge" type="checkbox" checked>粗描边档（f0006，3–4 px）</label><label>描边半宽 <input id="edgewidth" type="range" min="10" max="45" value="30"><output id="edgewidth-v">0.30</output></label><label><input id="glowon" type="checkbox" checked>外发光层（f0008）</label><label><input id="grain" type="checkbox" checked>光圈颗粒（f0008 边缘颗粒感 · r417）</label><label>颗粒强度 <input id="grainv" type="range" min="0" max="100" value="70"><output id="grainv-v">0.70</output></label><label>放大尺寸 <input id="scale" type="range" min="64" max="512" value="320" step="16"></label><div id="stats">加载真实场景…</div></header><iframe id="scene" title="真实共享World北境场景"></iframe><div class="previews"><figure><figcaption>双线性</figcaption><canvas id="linear"></canvas></figure><figure><figcaption>fwidth阈值抗锯齿</figcaption><canvas id="crisp"></canvas></figure><figure><figcaption>三层轮廓（911913981731885056 f0006–f0008）</figcaption><canvas id="layered"></canvas></figure><figure><figcaption>外发光（f0008 贴片外模糊光圈 · r415）</figcaption><canvas id="glow"></canvas></figure><figure id="fc-figure"><figcaption>假彩色编码场（f0000，只复刻形制）</figcaption><canvas id="falsecolor-tex"></canvas></figure><figure id="plate-figure"><figcaption>黑菱形底板（f0002 · r416，贴片整块压在上面）</figcaption><canvas id="plate"></canvas></figure></div><script type="module">
 import * as THREE from 'three';
-import{blurAlphaField,haloGrainField,haloGrainBandStats,haloGrainStats,createIslandSnapshot,createSnapshotPlate,snapshotAlpha,snapshotEdgeFields,snapshotFalseColorMaterial,snapshotFieldTexture,snapshotGlowMaterial,snapshotGlowStats,snapshotLayerFields,snapshotMaterial,snapshotPlateGeometry,snapshotTexture,upsampleBilinear}from'./src/world/island-snapshot.js';
+import{blurAlphaField,haloDarkDotField,haloDarkDotStats,snapshotDarkDotMaterial,haloGrainField,haloGrainBandStats,haloGrainStats,createIslandSnapshot,createSnapshotPlate,snapshotAlpha,snapshotEdgeFields,snapshotFalseColorMaterial,snapshotFieldTexture,snapshotGlowMaterial,snapshotGlowStats,snapshotLayerFields,snapshotMaterial,snapshotPlateGeometry,snapshotTexture,upsampleBilinear}from'./src/world/island-snapshot.js';
 const frame=document.querySelector('#scene');
 let capture,texture,fcTexture=null,ready=false,lastBounds=null;
 // 911913981731885056 f0006–f0008：白体 → 细黑外缘 → 亮浅外缘 → 外部淡雾 三层；f0000：低蓝 → 中品红 → 高红 → 最高橙。
@@ -31,8 +31,12 @@ const glowView=(()=>{
   const glowMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),snapshotGlowMaterial(null,{gain:1.5}));
   glowMesh.scale.setScalar(1.7);
   const patchMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),snapshotMaterial(null,{crisp:true,layers:true,edgeWidth:.45}));
-  scene.add(glowMesh);scene.add(patchMesh);
-  return{renderer,scene,cam,glowMesh,patchMesh};
+  // r419：片内那圈颗粒是**暗点**（f0006 原尺寸：黑边外 2–8 px 散着近黑小圆点）⇒ 加色层的兄弟层：
+  // 乘法混合（dst·src），场里 1.0 处乘 1 原样、点处乘 1-strength 变暗。renderOrder 排在最上。
+  const dotMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),snapshotDarkDotMaterial(null,{strength:.65}));
+  dotMesh.scale.setScalar(1.7);dotMesh.renderOrder=3;
+  scene.add(glowMesh);scene.add(patchMesh);scene.add(dotMesh);
+  return{renderer,scene,cam,glowMesh,patchMesh,dotMesh};
 })();
 // r416：911913981731885056 f0002 的黑菱形底板 —— 贴片（2×2 平面）与底板同转 45°，两者都成菱形，
 // 底板边长 = 2/(1-2·inset) ⇒ 包围盒比 1.292（片内 141/109 = 1.2936）。底板是独立几何层，不是描边。
@@ -47,7 +51,10 @@ const plateView=(()=>{
   return{renderer,scene,cam,plate,patch};
 })();
 window.snapshotPlate=snapshotPlateGeometry(2);
-let glowTexture=null,glowField=null;
+let glowTexture=null,glowField=null,dotTexture=null,dotField=null;
+// r419：`?darkdots=1` 开暗点、`?dotstrength=` 给乘数（默认 .65）、`?dotband=`/`?dot=` 给环带与点格
+const dotOn=(()=>{const v=new URLSearchParams(location.search).get('darkdots');return v===null?false:v!=='0';})();
+const dotName=(k,def)=>{const v=new URLSearchParams(location.search).get(k);return v===null?def:Math.max(0,+v);};
 function draw(){
   const size=+document.querySelector('#scale').value;
   for(const p of previews){
@@ -67,6 +74,7 @@ function draw(){
     g.patchMesh.material.uniforms.map.value=texture;
     g.patchMesh.material.uniforms.layers.value=layersOn()?1:0;
     g.patchMesh.material.uniforms.edgeWidth.value=edgeOn()?edgeW():0;
+    g.dotMesh.material.uniforms.map.value=dotTexture;g.dotMesh.visible=!!dotOn&&!!dotTexture;
     g.renderer.render(g.scene,g.cam);
   }
   {
@@ -117,6 +125,12 @@ function shoot(){
       grain:{amount:+grainAmt.toFixed(2),smooth:haloGrainStats(glowF0,glowF0,result.size),grained:haloGrainStats(glowF0,glowF,result.size)}};
     glowField=glowF;
     glowTexture?.dispose();glowTexture=snapshotFieldTexture(glowF,result.size);
+    // r419：暗点场（乘法）—— 只在实心轮廓外的 band 环带里落点，band 外恒 1.0（乘法下不动）
+    const dotStrength=dotName('dotstrength',.65);
+    dotField=dotOn?haloDarkDotField(result.size,{dots:dotName('dots',.28),seed:911913,dot:Math.max(1,dotName('dot',2)),band:Math.max(1,dotName('dotband',3)),strength:dotStrength,mask:alpha}):null;
+    const dotStats=dotOn?{...haloDarkDotStats(dotField,{strength:dotStrength}),band:Math.max(1,dotName('dotband',3)),grid:Math.max(1,dotName('dot',2)),on:true}:{on:false,dots:0,dotPixels:0,outsideChanged:0};
+    window.__darkDots=dotStats;
+    dotTexture?.dispose();dotTexture=dotField?snapshotFieldTexture(dotField,result.size):null;
     // 门禁用的两份场（原样 alpha / blur 后），供浏览器侧在 GPU 上做「有没有真溢出」的 A/B
     window.__glowAlpha=alpha;window.__glowBlur=glowF;window.__glowBlurSmooth=glowF0;window.__glowGrain=glowStats.grain;window.__glowBand=glowStats.bandStats;
     // 假彩色：同一几何、同一相机，换高度色带材质再拍一张（片中 f0000 的编码场）

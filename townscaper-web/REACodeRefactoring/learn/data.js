@@ -5693,11 +5693,11 @@ window.LEARN = {
       "text": "The graph generator I ended up using for the Bad North campaign maps: 1. Create nodes of varying sizes and spread them out 2. Cull nodes outside bounds 3. Do a random walk from start to finish 4. Do some more random walks 5. Pick some more random nodes",
       "topic": "grid",
       "status": "done",
-      "where": "src/campaign/campaign.js#carpetBlocks/carpetBlockSweep · campaign.html 第6步 ?blocks=1",
-      "note": "893帧全核（9表+原尺寸f0168/f0519/f0892）；五轮生成+四次硬切；末段灰白块补成连片多边形块、块序由两端往里⇒中途必留中间孤岛（islands 3/band 覆盖已记）；仍缺黄色支路配色、每轮带长收缩、邻接规则本地近似",
+      "where": "src/campaign/campaign.js · campaign.html",
+      "note": "893帧逐帧像素普查(5轮)+sheet-00全看+f0300/f0500/f0800原尺寸；支路色相片内58.4°(最亮5像素56.7–60.8)，改前#f2c14e=42.1°；新增CAMPAIGN_COLORS(branch #f7f34a 58.6°/branchRing #b9ae22)+端点深黄环(?branchrings=0)；渲染黄4458/青1223/旧琥珀619；余8张联系表未看，下轮补",
       "project": "badnorth",
       "decodedFrames": 893,
-      "reviewEvidence": "artifacts/coverage/1042732450730913793-review-r417.md",
+      "reviewEvidence": "artifacts/coverage/1042732450730913793-review-r419.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -5706,13 +5706,11 @@ window.LEARN = {
           892
         ],
         "nativeRevisits": [
-          1,
-          168,
-          892
+          0
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "战役绿毯灰白块形状"
+        "acceptanceScope": "配色读数 + 端点环"
       }
     },
     {
@@ -6941,11 +6939,11 @@ window.LEARN = {
       "text": "Not really. I build a custom mesh for the flag using a bezier curve along virtual wind particles",
       "topic": "life",
       "status": "done",
-      "where": "src/world/app.js?clay=1 · src/world/view.js#clay · index.html?scene=badnorth&clay=1",
-      "note": "389帧全核（4表）；白模地形档实为4段硬切（f0020-0030/0104-0116/0196-0205/0277-0287，前账少记0196-0205）；?clay=1 收植被/装饰/战斗组+压白不挂组props网格，关档还原复色率0.2809≈0.2838；仍缺白模档下海面天空仍保持彩色",
+      "where": "src/world/clay-water.js · src/world/view.js case 'clay'",
+      "note": "389帧/4表全看；白模档4段(0020–0030/0104–0116/0196–0205/0277–0287)；白模水面sat .131–.158 vs 彩色 .149–.177 ⇒ 只收24%不是刷灰，r417「海天仍彩色」为误记；新增clay-water.js；运行时验?:clay=1 四色sat比 .779–.796、关档逐位还原",
       "project": "badnorth",
       "decodedFrames": 389,
-      "reviewEvidence": "artifacts/coverage/926890207298899969-review-r417.md",
+      "reviewEvidence": "artifacts/coverage/926890207298899969-review-r419.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -6954,13 +6952,14 @@ window.LEARN = {
           388
         ],
         "nativeRevisits": [
-          20,
-          110,
-          281
+          1,
+          104,
+          199,
+          389
         ],
         "implementationVerified": true,
         "runtimeAccepted": true,
-        "acceptanceScope": "白模地形档"
+        "acceptanceScope": "四色收彩 + 关档可逆 + 真实app运行时"
       }
     },
     {
@@ -7078,11 +7077,11 @@ window.LEARN = {
       "text": "I'm looking at the campaign map. Saving island snapshots to 64² textures and then crisping them back up with some shader magic",
       "topic": "terrain",
       "status": "partial",
-      "where": "src/world/island-snapshot.js#haloGrainField(haloGrainBandStats) · snapshot.html?grainband=2&grainblotch=0.45",
-      "note": "11帧全核（唯一1表+3×裁切）；颗粒从「全域乘性噪声」改成「贴边环带内的离散圆点」：新增 band（外侧BFS纹素距离，band外0像素被动）+ blotch（抽中的格满幅、抽不中保持平滑）；截图空白根因=toDataURL读到已清空的WebGL缓冲，已开preserveDrawingBuffer，320²截图opaque占比1.0/σ28.61不再是空图；仍缺：加色层只能变亮、片内暗点需减色层，颗粒强度/尺度仍无法从11帧定量反推",
+      "where": "src/world/island-snapshot.js · snapshot.html",
+      "note": "11帧全核+原尺寸f0006；光圈颗粒是轮廓外2–8px的独立暗点（减色/乘法层），加色层结构上做不到；新增haloDarkDotField+snapshotDarkDotMaterial(?darkdots=1)，同像素A/B：257像素降>12、127降>30、最暗降86.4、0像素变亮；点内乘数.35、点外0；仍缺点数密度/强度片内读数",
       "project": "badnorth",
       "decodedFrames": 11,
-      "reviewEvidence": "artifacts/coverage/911913981731885056-review-r418.md",
+      "reviewEvidence": "artifacts/coverage/911913981731885056-review-r419.md",
       "reviewStages": {
         "textRead": true,
         "allFramesReviewed": true,
@@ -7091,13 +7090,11 @@ window.LEARN = {
           10
         ],
         "nativeRevisits": [
-          0,
-          6,
-          10
+          0
         ],
-        "implementationVerified": true,
-        "runtimeAccepted": true,
-        "acceptanceScope": "外晕环带颗粒（band 遮罩 + 圆点化 + 截图可读）"
+        "implementationVerified": false,
+        "runtimeAccepted": false,
+        "acceptanceScope": "暗点层 A/B + 环带/点外可断言"
       }
     },
     {
