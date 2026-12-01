@@ -1,7 +1,7 @@
 import {renderCapabilityEvolution} from '../../../townscaper-web/REACodeRefactoring/src/ui/capability-evolution.js';
 import {renderCapabilityLineage} from '../../../townscaper-web/REACodeRefactoring/src/ui/capability-lineage.js';
 import {renderCapabilityMap} from '../../../townscaper-web/REACodeRefactoring/src/ui/capability-map.js';
-import {renderCapabilityTree} from '../../../townscaper-web/REACodeRefactoring/src/ui/capability-tree.js?v=maturity-r1';
+import {renderCapabilityTree} from '../../../townscaper-web/REACodeRefactoring/src/ui/capability-tree.js?v=maturity-r2';
 import {buildCapabilityEvolution} from '../../../townscaper-web/REACodeRefactoring/src/core/capability-evolution.js';
 import {onCatalogChange,loadCatalog} from '../system-workshop/catalog-view.js?v=code-r2';
 import {renderCodeLibrary} from './code-library-view.js';
@@ -15,11 +15,18 @@ import {mountLearningProgress} from './learning-progress.js';
 import {scanPipelineText} from './capability-scanner.js';
 import {renderTechConstellation} from '../system-workshop/tech-constellation.js?v=tree-r7';
 import {renderAssetRadar,loadRadar} from '../system-workshop/asset-radar-view.js?v=radar-r8';
+import {BRANCHES,buildLineIndex,groupByLine,shortLine,linePaths} from './learning-line-groups.js';
 // Reuse current REACodeRefactoring data; never copy the stale sidebar snapshot.
 export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}),onAddCapability=()=>{},onLocateCapability=()=>{},onAddCode=null,getCapabilities=()=>[],onUseCombination=()=>{},getExecutables=()=>[],getExperience=()=>({}),getDemand=()=>[],onUseExecutable=null,onUseGoal=null,experienceStore=null}={}){
- const host=document.getElementById('learning-workshop'),root=new URL('../townscaper-web/REACodeRefactoring/',location.href);const VIEWS=[['radar','✦ 智能体资产雷达'],['tree','能力树'],['map','能力地图'],['lineage','队列与闭环'],['evolution','时间线与能力演进'],['code','重构代码能力库'],['files','全目录重构状态'],['roadmap','需求与能力组合'],['inventory','源码归类与差距'],['architecture','系统与模块'],['pipeline','管线与能力'],['videos','视频与笔记']];
- // 默认是「能力地图」：一屏看能力网、场景差距和下一步。常用页签只有三个，其余资料收在「更多资料」里
- const PRIMARY=new Set(['radar','tree','map','lineage','evolution']);let treeJev=null,treeMaturity=null,radarData=null,radarSystem='all';
+ const host=document.getElementById('learning-workshop'),root=new URL('../townscaper-web/REACodeRefactoring/',location.href);const VIEWS=[['map','能力地图'],['tree','能力树'],['lineage','队列与闭环'],['roadmap','需求与能力组合'],['radar','✦ 智能体资产雷达'],['evolution','时间线与能力演进'],['pipeline','方法登记·按能力线'],['videos','视频与笔记'],['code','重构代码能力库'],['architecture','模块职责·按能力线'],['inventory','源码归类与差距'],['files','全目录重构状态']];
+ // 五个流程阶段，全部围绕重构后的「7 分支 × 27 能力线」：先看全局 → 看树 → 补学嫁接 → 追来源 → 对代码。阶段内再切具体视图
+ const STAGES=[['overview','总览','能力地图：27 条能力线的现状、场景差距和下一步。',['map'],['snapshot','maturity','catalog','consumers']],
+  ['tree','能力树','7 个分支 × 27 条能力线：左边原版文件、右边重构模块，按成熟度展开可执行能力。',['tree'],['snapshot','maturity','catalog']],
+  ['grafting','补学与嫁接','从差距出发：补学队列与闭环、需求组合、可直接嫁接的智能体资产。',['lineage','roadmap','radar'],['snapshot','maturity','coverage']],
+  ['sources','来源与演进','学习来源：作者时间线、登记的方法、视频笔记；方法按能力线归组。',['evolution','pipeline','videos'],['snapshot','catalog']],
+  ['code','代码对账','重构代码与原版逐一对账：源码能力库、模块职责（按能力线）、源码归类与全目录状态。',['code','architecture','inventory','files'],['catalog','coverage','files']]];
+ const stageOf=id=>STAGES.find(s=>s[3].includes(id))||STAGES[0],lastView=Object.fromEntries(STAGES.map(s=>[s[0],s[3][0]]));
+ let treeJev=null,treeMaturity=null,radarData=null,radarSystem='all',fileStatus=null,consumersAt=null,lineCache=null;
  let loaded=false,mode=VIEWS.some(v=>v[0]===new URLSearchParams(location.search).get('learningView'))?new URLSearchParams(location.search).get('learningView'):'map',catalog=[],data=null,lastUpdate=0,codeCatalog=null,lineageLine=new URLSearchParams(location.search).get('lineageLine'),lineageConsumer=new URLSearchParams(location.search).get('lineageScene'),sceneConsumers=[];
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const link=(text,path)=>{const a=el('a',text);a.href=new URL(path,root).href;a.target='_blank';a.rel='noopener';return a;};
@@ -41,11 +48,32 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
    if(stale)cacheStatus.textContent='离线旧资料 · 缓存保存于 '+cachedAt;else{cacheStatus.textContent='正在保存学习缓存…';cache.write(raw).then(()=>cacheStatus.textContent='已缓存上次成功学习资料；场景存档独立保存。').catch(error=>cacheStatus.textContent='学习缓存未保存：'+error.message+'；当前资料仍可用。');}
   }};
  },onError:()=>{if(!loaded)stats.textContent='资料尚未加载，请在上方重试刷新。';}});
- const nav=el('nav',undefined,'learning-tabs'),search=el('input');search.type='search';search.placeholder='搜索模块、方法、笔记或帖子 ID';search.setAttribute('aria-label','搜索学习工坊');const stats=el('span','正在读取能力库…','muted'),content=el('div',undefined,'learning-content');host.append(nav,search,stats,content);
- const progressSection=host.querySelector('#learning-progress');for(const node of [nav,search,stats,content])host.insertBefore(node,progressSection);
+ const nav=el('nav',undefined,'learning-tabs'),search=el('input');nav.setAttribute('aria-label','学习流程');search.type='search';search.placeholder='搜索模块、方法、笔记或帖子 ID';search.setAttribute('aria-label','搜索学习工坊');const stats=el('span','正在读取能力库…','muted'),content=el('div',undefined,'learning-content');
+ // 全页统一口径：五个数字只在这里定义一次，其他视图里的「按线求和 / 已归线」数字都是它们的子集或重复计数
+ const metrics=el('div',undefined,'learning-metrics');metrics.setAttribute('aria-label','重构后能力口径');
+ const metricCells=new Map([['lines','能力线','tree'],['executables','可执行能力（去重）','tree'],['original','原版文件','files'],['modules','重构模块','code'],['sources','学习来源','videos']].map(([id,label,view])=>{const b=el('button',undefined,'learning-metric');b.dataset.metric=id;b.append(el('b','—'),el('span',label));b.onclick=()=>{mode=view;render();};metrics.append(b);return [id,b];}));
+ metrics.append(el('small','能力树、队列里的「已归线原版文件 / 重构模块」只数归到某条能力线的部分；按线求和的数字会把跨线条目重复计数。','learning-metric-note'));
+ const sub=el('div',undefined,'learning-subtabs'),stageNote=el('p','','learning-stage-note'),subNav=el('div',undefined,'learning-subviews'),fresh=el('small','','learning-freshness');subNav.setAttribute('aria-label','阶段内视图');sub.append(stageNote,subNav,fresh);
+ host.append(metrics,nav,sub,search,stats,content);
+ const progressSection=host.querySelector('#learning-progress');for(const node of [metrics,nav,sub,search,stats,content])host.insertBefore(node,progressSection);
  let fileRender=null,evolutionState=null;
- const tabs=[];for(const [id,name]of VIEWS.filter(v=>PRIMARY.has(v[0]))){const b=el('button',name);b.onclick=()=>{mode=id;render();};tabs.push([id,b]);nav.append(b);}
- const more=el('select');more.setAttribute('aria-label','更多资料');more.append(new Option('更多资料…',''));for(const [id,name]of VIEWS.filter(v=>!PRIMARY.has(v[0])))more.append(new Option(name,id));more.onchange=()=>{if(more.value){mode=more.value;render();}};nav.append(more);
+ const viewName=Object.fromEntries(VIEWS),stageTabs=[],tabs=[];
+ for(const [i,[sid,name,note,views]]of STAGES.entries()){const b=el('button'),no=el('span','①②③④⑤'[i],'learning-stage-no');no.setAttribute('aria-hidden','true');b.append(no,name);b.dataset.learningStage=sid;b.title=note;b.onclick=()=>{mode=lastView[sid];render();};stageTabs.push([sid,b]);nav.append(b);
+  for(const id of views){const v=el('button',viewName[id]);v.dataset.learningView=id;v.dataset.stage=sid;v.onclick=()=>{mode=id;render();};tabs.push([id,v]);subNav.append(v);}}
+ const day=s=>s?String(s).slice(0,10):null,ageDays=s=>s?Math.floor((Date.now()-Date.parse(s))/864e5):null;
+ const SOURCES={snapshot:['学习快照',()=>data?.sourceUpdatedAt],maturity:['成熟度目录',()=>treeMaturity?.generatedAt],catalog:['源码目录',()=>codeCatalog?.generatedAt],consumers:['场景消费',()=>consumersAt],coverage:['原版对照',()=>data?.coverage?.updatedAt],files:['全目录状态',()=>fileStatus?.generatedAt]};
+ function renderMeta(stage){
+  const unique=treeMaturity?.counts?.find(c=>c.id==='unique'),lineTotal=BRANCHES.reduce((n,b)=>n+b.lines.length,0);
+  const values={lines:[lineTotal,`${BRANCHES.length} 个分支 × ${lineTotal} 条能力线（REACodeRefactoring/src/core/capability-tree.js）`],
+   executables:[unique?.value,unique?unique.basis+'（capability-maturity.json · '+day(treeMaturity.generatedAt)+'）':'成熟度目录未加载'],
+   original:[fileStatus?.total,'REACode 全目录逐文件对账，含页面、工具与资料（reacode-file-status.json · '+(day(fileStatus?.generatedAt)||'未加载')+'）'],
+   modules:[codeCatalog?.modules?.length,'REACodeRefactoring 源码模块（system-catalog.json · '+(day(codeCatalog?.generatedAt)||'未加载')+'）'],
+   sources:[data?.learn?.items?.length,'学习来源帖子与视频笔记（学习快照 · '+(day(data?.sourceUpdatedAt)||'未加载')+'）']};
+  for(const [id,[value,basis]]of Object.entries(values)){const b=metricCells.get(id);b.firstChild.textContent=value??'—';b.title=basis+'。点击查看对应视图。';}
+  fresh.replaceChildren('数据日期：');let stale=false;
+  for(const key of stage[4]){const [label,get]=SOURCES[key],at=get(),age=ageDays(at),item=el('span',label+' '+(day(at)||'未加载'));item.dataset.source=key;if(age>7){item.className='stale';item.title=age+' 天前生成';stale=true;}fresh.append(item);}
+  fresh.dataset.state=stale?'stale':'current';if(stale)fresh.append(el('em','⚠ 有资料超过 7 天未重算，步骤见 docs/CAPABILITY_PIPELINE_GUIDE.md §5.2'));
+ }
  const dialog=document.createElement('dialog'),close=el('button','关闭视频'),video=el('video'),caption=el('p');video.controls=true;video.loop=true;video.playsInline=true;close.onclick=()=>dialog.close();dialog.onclose=()=>{video.pause();video.removeAttribute('src');video.load();};dialog.append(close,video,caption);host.append(dialog);
  function play(id){caption.textContent='原始来源 / '+id;video.src=new URL('../REA-agent/gifs/'+id+'.mp4',location.href).href;video.onerror=()=>caption.textContent='本地视频未找到：'+id+'。请在原素材目录恢复文件；此状态不计为已观看。';dialog.showModal();video.play().catch(()=>{});}
  function actions(row,entry){
@@ -55,8 +83,13 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
   // 学习 → 场景：这条方法若已有能力代码（REACodeRefactoring/src/capabilities），直接显示可执行入口与执行经验
   for(const code of usage.code||[]){const x=code.exp,b=el('button',(code.present?'⚙ 定位能力代码：':'⚙ 加入能力代码：')+code.name);b.onclick=()=>{code.present?onLocateCapability(code.id):onAddCode?.(code.id);activate(false);};row.append(b,el('small',x.runs?`场景经验：执行 ${x.runs} 次 · 验证通过 ${x.passed} · 不通过 ${x.failed} · 写入 ${x.committed}${x.lastFailure?' · 最近失败：'+x.lastFailure:''}`:'场景经验：尚未执行','muted'));}
  }
+ function lineIndex(){if(lineCache?.data!==data||lineCache?.code!==codeCatalog)lineCache={data,code:codeCatalog,index:buildLineIndex(buildCapabilityEvolution(data.learn,data.pipeline),{modules:codeCatalog?.modules||[],alignment:codeCatalog?.alignment||[]})};return lineCache.index;}
  function render(){
-  if(!loaded&&mode!=='code'&&mode!=='radar')return;fileRender?.abort();fileRender=null;for(const [id,b]of tabs){b.classList.toggle('primary',mode===id);b.setAttribute('aria-pressed',String(mode===id));}more.value=PRIMARY.has(mode)?'':mode;more.classList.toggle('primary',!PRIMARY.has(mode));host.classList.toggle('learning-map-mode',mode==='map'||mode==='tree');for(const n of [cacheStatus,stats,progressSection])if(n)n.hidden=mode==='map'||mode==='tree';content.replaceChildren();content.classList.toggle('learning-video-grid',mode==='videos');search.hidden=['evolution','lineage','map','tree'].includes(mode);const q=search.value.trim().toLowerCase(),match=value=>JSON.stringify(value).toLowerCase().includes(q);
+  const stage=stageOf(mode);lastView[stage[0]]=mode;host.dataset.learningStage=stage[0];host.dataset.learningView=mode;
+  for(const [sid,b]of stageTabs){const on=sid===stage[0];b.classList.toggle('primary',on);b.setAttribute('aria-pressed',String(on));}
+  for(const [id,b]of tabs){b.hidden=!stage[3].includes(id);b.classList.toggle('primary',mode===id);b.setAttribute('aria-pressed',String(mode===id));}
+  subNav.hidden=stage[3].length<2;stageNote.textContent=stage[2];renderMeta(stage);
+  if(!loaded&&mode!=='code'&&mode!=='radar')return;fileRender?.abort();fileRender=null;host.classList.toggle('learning-map-mode',mode==='map'||mode==='tree');for(const n of [cacheStatus,stats,progressSection])if(n)n.hidden=mode==='map'||mode==='tree';content.replaceChildren();content.classList.toggle('learning-video-grid',mode==='videos');search.hidden=['evolution','lineage','map','tree'].includes(mode);const q=search.value.trim().toLowerCase(),match=value=>JSON.stringify(value).toLowerCase().includes(q);
   if(mode==='radar'){for(const n of [cacheStatus,stats,progressSection])if(n)n.hidden=true;search.hidden=true;host.classList.add('learning-map-mode');
    const draw=()=>renderAssetRadar(content,radarData,{system:radarSystem,onTree:d=>{mode='tree';render();},onWorkshop:d=>{radarSystem=d.targetSystem;activate(false);window.dispatchEvent(new CustomEvent('tm.system.focus',{detail:{tier:d.targetSystem==='multi'?'scene':d.targetSystem}}));}});
    if(radarData)draw();else{content.append(el('p','正在加载智能体资产雷达…','muted'));loadRadar(new URL('./catalog/asset-capability-radar.json',import.meta.url)).then(d=>{radarData=d;if(mode==='radar')draw();}).catch(e=>{content.replaceChildren(el('p','雷达数据未生成：'+e.message+'（运行 tools/refactor/build-asset-radar.mjs）'));});}
@@ -64,6 +97,14 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
   if(mode==='code'){stats.textContent='实际源码、导出接口、依赖组合与迁移差异';fileRender=new AbortController();renderCodeLibrary(content,{query:q,signal:fileRender.signal,onUse:async d=>{if(await onUseCombination(d)===false)throw Error('当前场景尚未提供这组执行接口；请先返回系统工坊选择适用场景。');activate(false);}});return;}
   stats.textContent=data.arch.layers.reduce((n,l)=>n+l.modules.length,0)+' 条模块职责 · '+data.learn.items.length+' 条学习记录（登记不等于验收）';
   const focusClip=id=>{mode='evolution';evolutionState={family:'all',phase:'all',priority:'all',query:id};render();host.querySelector('.learning-tabs')?.scrollIntoView({block:'start'});};
+  const lineGroups=(groups,idx,unit,itemMatch,row)=>{
+   const wrap=el('div',undefined,'learning-lines');
+   const card=(id,name,entries)=>{const rows=entries.filter(r=>!q||itemMatch(r.item)||match(name));if(!rows.length)return null;const d=el('details',undefined,'learning-card learning-line-card'),s=el('summary'),[head,...rest]=String(name).split(/[：:]/);d.dataset.line=id;d.open=!!q;s.append(el('strong',head),el('span',rest.join('：'),'muted'),el('b',rows.length+' '+unit,'learning-line-count'));d.append(s);
+    for(const r of rows){const n=row(r.item);if(r.also.length)(n.querySelector('.learning-method-copy')||n).append(el('small','亦属：'+r.also.map(a=>shortLine(idx.lines.get(a)?.name||a)).join('、'),'learning-lane-tag'));d.append(n);}return d;};
+   for(const b of groups.branches){const sec=el('section',undefined,'learning-branch'),h=el('h2',b.name);sec.dataset.branch=b.id;h.append(el('small',b.does));sec.append(h);for(const l of b.lines){const c=card(l.id,l.name,l.items);if(c)sec.append(c);}if(sec.querySelector('.learning-card'))wrap.append(sec);}
+   if(groups.unassigned.length){const sec=el('section',undefined,'learning-branch learning-unassigned'),h=el('h2','未归线');sec.dataset.branch='unassigned';h.append(el('small','来源帖子未归入任何能力线，实现位置也不在能力线的模块里'));sec.append(h);const c=card('unassigned','未归线：暂无对应能力线',groups.unassigned);if(c){sec.append(c);wrap.append(sec);}}
+   content.append(wrap);
+  };
   if(mode==='tree'){
    renderCapabilityTree(content,{evolution:buildCapabilityEvolution(data.learn,data.pipeline),modules:codeCatalog?.modules||[],alignment:codeCatalog?.alignment||[],executables:getExecutables(),experience:getExperience(),demand:getDemand(),consumers:sceneConsumers,jev:treeJev,maturity:treeMaturity,line:lineageLine,
     onState:s=>{lineageLine=s.line;},onUse:onUseExecutable?x=>{onUseExecutable(x);}:null,onUseGoal:onUseGoal?g=>{onUseGoal(g);}:null,onOpenLine:id=>{lineageLine=id;mode='map';render();}});
@@ -95,23 +136,33 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
   }else if(mode==='inventory'){
    renderModuleInventory(content,{coverage:data.coverage,capabilities:getCapabilities(),query:q,root});
   }else if(mode==='architecture'){
-   const flow=el('div',undefined,'learning-flow');for(const [name,path,description]of data.arch.flow){const card=el('div',undefined,'learning-step');card.append(el('strong',name),link(path,path),el('p',description));flow.append(card);}content.append(flow);
-   const grid=el('div',undefined,'learning-grid');for(const layer of data.arch.layers){if(!match(layer))continue;const card=el('section',undefined,'learning-card');card.style.borderTopColor=layer.color;card.append(el('h2',layer.name),el('code',layer.dir+'/'));for(const [name,description]of layer.modules){if(q&&!match([name,description])&&!match([layer.name,layer.dir]))continue;const row=el('div',undefined,'learning-module');row.append(link(name,layer.dir+'/'+name),el('p',description));const related=el('button','查看相关管线能力 →');related.onclick=()=>{mode='pipeline';search.value=layer.dir+'/'+name;render();};row.append(related);card.append(row);}grid.append(card);}content.append(grid);
+   const idx=lineIndex(),mods=data.arch.layers.flatMap(layer=>layer.modules.map(([name,description])=>({layer,name,description,path:layer.dir+'/'+name})));
+   const flow=el('div',undefined,'learning-flow');for(const [name,path,description]of data.arch.flow){const card=el('div',undefined,'learning-step');card.append(el('strong',name),link(path,path),el('p',description));flow.append(card);}content.append(el('h3','原版运行数据流（旧架构图，仅作对照）','learning-legacy-title'),flow);
+   const groups=groupByLine(mods,idx,{pathsOf:m=>[m.path]});
+   lineGroups(groups,idx,'个模块',m=>match([m.name,m.description])||match([m.layer.name,m.layer.dir]),m=>{const row=el('div',undefined,'learning-module');row.append(link(m.name,m.path),el('p',m.description),el('small','原分层：'+m.layer.name+' · '+m.layer.dir+'/','learning-lane-tag'));const related=el('button','查看相关管线能力 →');related.onclick=()=>{mode='pipeline';search.value=m.path;render();};row.append(related);return row;});
+   stats.textContent=`${mods.length} 条模块职责 · ${groups.assigned} 条归入 ${groups.lineCount} 条能力线 · 未归线 ${groups.unassigned.length} · 归属：${idx.basis==='tree-owner'?'与能力树同一套模块归属':'演进模型 moduleIndex（源码目录未加载）'}`;
   }else if(mode==='pipeline'){
-   for(const lane of data.pipeline.lanes){if(!match(lane))continue;const card=el('details',undefined,'learning-card');card.open=!!q;card.style.borderTopColor=lane.color;card.append(el('summary',lane.name),el('p',lane.note||''));for(const [group,items]of lane.groups){const rows=items.filter(match);if(!rows.length)continue;card.append(el('h3',group));for(const item of rows){const row=el('div',undefined,'learning-module learning-method-with-preview'),body=el('div',undefined,'learning-method-copy');row.append(makeVideoPreview({id:item.id,name:item.name},root),body);body.append(el('strong',item.name),el('p',(item.where||'未标实现位置')+' · 库登记：'+item.status));if(item.id){body.append(el('code',item.id));const button=el('button','▶ 来源视频');button.onclick=()=>play(item.id);body.append(button);}const entry=catalog.find(c=>c.provenance.records.some(r=>r.lane===lane.key&&r.group===group&&r.name===item.name&&r.toggle===item.toggle));if(entry)actions(body,entry);card.append(row);}}content.append(card);}
+   const idx=lineIndex(),methods=data.pipeline.lanes.flatMap(lane=>lane.groups.flatMap(([group,items])=>items.map(item=>({lane,group,item}))));
+   const legacy=el('details',undefined,'learning-legacy');legacy.append(el('summary',`原管线泳道 ${data.pipeline.lanes.length} 条（旧分组，仅作对照）`));for(const lane of data.pipeline.lanes){const p=el('p');p.append(el('strong',lane.name),' · '+lane.groups.reduce((n,[,items])=>n+items.length,0)+' 条 · '+(lane.note||''));legacy.append(p);}content.append(legacy);
+   const groups=groupByLine(methods,idx,{clipOf:m=>m.item.id,pathsOf:m=>linePaths(m.item.where)});
+   lineGroups(groups,idx,'条方法',m=>match(m.item)||match([m.lane.name,m.group]),({lane,group,item})=>{const row=el('div',undefined,'learning-module learning-method-with-preview'),body=el('div',undefined,'learning-method-copy');row.append(makeVideoPreview({id:item.id,name:item.name},root),body);body.append(el('strong',item.name),el('p',(item.where||'未标实现位置')+' · 库登记：'+item.status),el('small','原泳道：'+lane.name+' › '+group,'learning-lane-tag'));if(item.id){body.append(el('code',item.id));const button=el('button','▶ 来源视频');button.onclick=()=>play(item.id);body.append(button);}const entry=catalog.find(c=>c.provenance.records.some(r=>r.lane===lane.key&&r.group===group&&r.name===item.name&&r.toggle===item.toggle));if(entry)actions(body,entry);return row;});
+   stats.textContent=`${methods.length} 条登记方法 · ${groups.assigned} 条归入 ${groups.lineCount} 条能力线 · 未归线 ${groups.unassigned.length} · 按来源帖子与实现位置归线；登记不等于验收`;
   }else{
    for(const item of data.learn.items.filter(match)){const card=el('details',undefined,'learning-card learning-video-card');card.append(makeVideoSummary(item,root),el('p',item.text),el('p',item.note||item.learned||''),el('code',item.where||'未标实现位置'));const button=el('button','▶ 播放本地原视频');button.onclick=()=>play(item.id);card.append(button);const methods=catalog.filter(c=>c.provenance.records.some(r=>r.id===item.id));for(const entry of methods){const row=el('div',undefined,'learning-module');row.append(el('strong',entry.name));actions(row,entry);card.append(row);}if(!methods.length)card.append(el('p','这条学习记录尚未登记为可插入管线的方法。'));content.append(card);}
   }
   if(!content.textContent)content.append(el('p','没有匹配记录。'));
  }
  search.oninput=render;
- onCatalogChange(c=>{codeCatalog=c;if(['code','lineage','map'].includes(mode)&&!host.hidden)render();});
+ // 统一口径和数据日期跟着目录加载：只刷新顶栏，不重画当前视图
+ const refreshMeta=()=>renderMeta(stageOf(mode));
+ onCatalogChange(c=>{codeCatalog=c;refreshMeta();if(['code','lineage','map','architecture','pipeline'].includes(mode)&&!host.hidden)render();});
  // 场景消费清单（tools/refactor/scan-scene-consumers.mjs 生成）：能力网的场景诊断用
  // R23 九级成熟度（tools/refactor/build-capability-maturity.mjs 生成）：没有这份文件时树照常显示，只是不标级别
- fetch(new URL('./catalog/capability-maturity.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.rows)){treeMaturity=d;if(mode==='tree'&&loaded&&!host.hidden)render();}}).catch(()=>{});
+ fetch(new URL('./catalog/capability-maturity.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.rows)){treeMaturity=d;refreshMeta();if(mode==='tree'&&loaded&&!host.hidden)render();}}).catch(()=>{});
+ fetch(new URL('./catalog/reacode-file-status.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Number.isFinite(d?.total)){fileStatus={total:d.total,generatedAt:d.generatedAt};refreshMeta();}}).catch(()=>{});
  fetch(new URL('./catalog/capability-tree-jev.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d?.assignments){treeJev=d;if(mode==='tree'&&loaded&&!host.hidden)render();}}).catch(()=>{});
- fetch(new URL('./catalog/scene-consumers.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d?.schemaVersion===1){sceneConsumers=d.consumers;if(['lineage','map'].includes(mode)&&loaded&&!host.hidden)render();}}).catch(()=>{});
- loadCatalog().then(c=>{codeCatalog=c;if(['lineage','map'].includes(mode)&&loaded&&!host.hidden)render();}).catch(()=>{});
+ fetch(new URL('./catalog/scene-consumers.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d?.schemaVersion===1){sceneConsumers=d.consumers;consumersAt=d.generatedAt||null;refreshMeta();if(['lineage','map'].includes(mode)&&loaded&&!host.hidden)render();}}).catch(()=>{});
+ loadCatalog().then(c=>{codeCatalog=c;refreshMeta();if(['lineage','map','architecture','pipeline'].includes(mode)&&loaded&&!host.hidden)render();}).catch(()=>{});
  // 系统工坊左栏「下一步 → 学习工坊」：直接打开那条能力线
  window.addEventListener('tm.learning.lineage',e=>{mode='map';if(e.detail?.line)lineageLine=e.detail.line;if(e.detail?.consumer)lineageConsumer=e.detail.consumer;activate(true);});
  let expTimer=0;window.addEventListener('tm:experience',()=>{if(!loaded)return;clearTimeout(expTimer);expTimer=setTimeout(()=>{if(!host.hidden&&['tree','map','lineage','evolution'].includes(mode))render();},600);});

@@ -177,7 +177,7 @@ Voyager 的课程看「当前水平 + 世界状态」。我们的世界状态是
 
 ## 4. 能力树
 
-页面：`http://localhost:8931/TigerMessenger/pipeline.html?learningView=tree#learning`（学习工坊第一个页签；默认页签是「能力地图」）。
+页面：`http://localhost:8931/TigerMessenger/pipeline.html?learningView=tree#learning`（学习工坊「② 能力树」阶段；默认是「① 总览 · 能力地图」）。学习工坊五个阶段、统一指标条与数据日期提醒见 `WORKSHOP_GUIDE.md`「学习工坊五阶段」。
 
 **结构**：7 枝 × 27 条能力线。
 

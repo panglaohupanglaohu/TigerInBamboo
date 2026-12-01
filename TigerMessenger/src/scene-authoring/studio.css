@@ -254,10 +254,30 @@ body[data-scene-edit=view] .viewer-side .studio-docks{display:none}
 
 /* 学习工坊 · 清爽版头部与能力地图（lineage-r3） */
 .learning-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}.learning-heading small{font-size:12px;letter-spacing:.14em;color:var(--muted)}.learning-heading button{font-size:12px;padding:5px 11px}
-#learning-workshop .learning-tabs{margin:14px 0 18px;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+#learning-workshop .learning-tabs{margin:12px 0 0;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 #learning-workshop .learning-tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 14px;color:var(--muted);font-size:14px}
 #learning-workshop .learning-tabs button:hover{color:var(--ink);background:none}#learning-workshop .learning-tabs button.primary{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
-#learning-workshop .learning-tabs select{margin-left:auto;background:none;border:0;color:var(--muted);font-size:13px;padding:6px 4px;cursor:pointer}#learning-workshop .learning-tabs select.primary{color:var(--accent)}
+/* 学习工坊：统一口径 + 五阶段流程 + 阶段内视图；旧资料按 7 分支 × 27 能力线归组 */
+#learning-workshop .learning-metrics{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0 0}
+#learning-workshop .learning-metric{display:flex;flex-direction:column;align-items:flex-start;min-width:104px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:12px;text-align:left;cursor:pointer}
+#learning-workshop .learning-metric b{font-size:20px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}#learning-workshop .learning-metric:hover{border-color:var(--accent)}
+#learning-workshop .learning-metric-note{flex:1 1 260px;align-self:center;color:var(--muted);font-size:11px;line-height:1.5}
+#learning-workshop .learning-stage-no{margin-right:6px;opacity:.6;font-weight:400}
+#learning-workshop .learning-subtabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px;padding:10px 2px;border-bottom:1px dashed var(--line)}
+#learning-workshop .learning-stage-note{margin:0;flex:1 1 100%;color:var(--muted);font-size:12px}
+#learning-workshop .learning-subviews{display:flex;flex-wrap:wrap;gap:6px}
+#learning-workshop .learning-subviews button{padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--muted);font-size:12.5px}
+#learning-workshop .learning-subviews button.primary{color:var(--ink);border-color:var(--accent);font-weight:600}
+#learning-workshop .learning-freshness{display:flex;flex-wrap:wrap;gap:4px 10px;margin-left:auto;color:var(--muted);font-size:11px}
+#learning-workshop .learning-freshness .stale,#learning-workshop .learning-freshness em{color:#d9822b;font-style:normal}
+#learning-workshop .learning-lines{display:grid;gap:18px}
+#learning-workshop .learning-branch>h2{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px;font-size:15px}#learning-workshop .learning-branch>h2 small{font-size:12px;font-weight:400;color:var(--muted)}
+#learning-workshop .learning-line-card>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer}#learning-workshop .learning-line-card>summary span{flex:1;min-width:0;font-size:12px}
+#learning-workshop .learning-line-count{font-size:12px;font-weight:500;color:var(--accent);white-space:nowrap}
+#learning-workshop .learning-lane-tag{display:block;margin-top:2px;color:var(--muted);font-size:11px}
+#learning-workshop .learning-unassigned>h2{color:#d9822b}
+#learning-workshop .learning-legacy{margin:0 0 14px;padding:8px 12px;border:1px dashed var(--line);border-radius:6px}#learning-workshop .learning-legacy>summary{cursor:pointer;color:var(--muted);font-size:12px}#learning-workshop .learning-legacy p{margin:6px 0;font-size:12px}
+#learning-workshop .learning-legacy-title{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--muted)}
 #learning-workshop.learning-map-mode{max-width:1680px;padding:18px 26px 28px}
 
 /* R21 直达入口：战役 / 山形 / 表现层各有页签；直达时只显示这一块并撑到能看清的高度 */

@@ -1921,3 +1921,17 @@ steps: []（浏览器加载 pipeline.html 时立刻崩溃，0 步截图）
 - **R7–R8（互动 SVG 能力星图 + 智能体资产雷达）**：新增 `tech-constellation.js`（27 节点 / 34 条依赖弧，悬停高亮上下游传导链路并同步选中能力树）与 `asset-radar-view.js`（七维覆盖/缺口雷达图、系统筛选、四步重构蓝图交互与一键复制智能体指令，顶栏 `#open-radar-btn` 直达）。
 - **R9–R10（学习工坊浅色适配 + 科技感按钮统一 + 验收）**：补齐学习工坊 4 个视图浅色变量；按用户反馈将按钮统一为「发丝边 + 墨色底青色扫描线 + 深底一律白字」的清爽科技风格（`studio-refresh.css?v=tech-r13`）。
 - **验证**：`tests/refresh-dnd-browser.mjs` 全项绿（浅色派生、磁吸拖放、`＋ 加入`、雷达 30 卡/筛选、星图悬停、暗色持久化），`tests/asset-radar.test.mjs` 绿；`test_workshops.py --skip-browser` 其余 4 套全绿（`unit` 仅存 1 条既有 `relief-evidence-registry` 数据漂移失败，与本次 UI 无关）；前后对比截图存档于 `artifacts/jev-10rounds/after/`。
+
+## 2026-12-02 学习工坊按重构能力树整理（五阶段 + 按能力线归组）
+
+用户原话：「http://localhost:8931/TigerMessenger/pipeline.html#learning 这个页面你好好整理一下，与重构后的能力对应上」。用户确认：以能力树（7 枝 × 27 条线 + 95 项去重可执行能力）为锚；五个流程阶段合并旧页签、不要下拉；旧「系统与模块」「管线与能力」按 27 条线重新分组、数据不改；只改页面，不重算目录。
+
+- 审计（改前截图 12 张）：12 个视图分散在 9 个页签 + 「更多资料」下拉；同一概念在不同页数字不一致（能力树「原版文件 284 / 重构模块 377」是已归线部分，代码库 409、全目录 361，没有说明）；「管线与能力」仍按旧 7 泳道、「系统与模块」仍按旧分层，与能力树的枝/线对不上；看不到目录生成日期，部分目录已超过 7 天未重算。
+- 结构：五阶段 ① 总览（能力地图）② 能力树 ③ 补学与嫁接（队列与闭环 / 需求与能力组合 / 资产能力雷达）④ 来源与演进（时间线与能力演进 / 方法登记·按能力线 / 视频与笔记）⑤ 代码对账（重构代码能力库 / 模块职责·按能力线 / 源码归类与差距 / 全目录重构状态）。每个阶段记住上次子视图；`?learningView=` 直达不变。
+- 统一指标条：27 能力线 · 95 可执行能力（去重）· 361 原版文件 · 409 重构模块 · 285 学习来源，可点击跳到对应视图；附一句说明「已归线」计数只算归到某条线的部分。能力树两个计数改名为「已归线原版文件 / 已归线重构模块」并加悬停说明。
+- 数据日期：每个阶段列出所用目录的生成时间，超过 7 天显示橙色提醒并指向 CAPABILITY_PIPELINE_GUIDE §5.2；页面不自动重算。
+- 按能力线归组：新模块 `src/scene-authoring/learning-line-groups.js`。方法登记 268 条中 267 条归入 27 条线、未归线 1；模块职责 39 条中 38 条归入 19 条线、未归线 1（与能力树同一套模块归属）。原泳道/原分层保留为每条记录的标签和折叠的旧分组对照。
+- 顺带修复（既有问题，直接影响学习页）：系统页签挂载晚于学习工坊，加载期间点进学习工坊会被踢回系统工坊；system-tabs.js 改为按当前 hash 判断（sys-r18）。这是 workshops-browser L06 在新旧版都可能因时序失败的原因。learning-roadmap-browser 原来在默认页（能力地图）等需求卡片，已改为直达 `?learningView=roadmap`。
+- 验证：单元 `learning-*.test.mjs`、capability-maturity/tree/lineage/evolution、code-library-catalog 共 67 项全过；layer-focus + system-workshop 13 项全过。浏览器（worktree 静态服务 8942 + 原库 8943，不动 8931/8769）：workshops-browser L01/L02/L03/L05/L06/L08 通过、pageErrors 0；capability-lineage-browser、capability-evolution-browser（学习工坊部分）通过，含 390px 无横向溢出；learning-roadmap-browser、refresh-dnd-browser 通过。证据：`artifacts/learning-workshop-stages-20261202/`（before/after 各 12 张截图 + browser/）。
+- 未通过且与本次无关（lineage 已在 HEAD 基线复现同样失败；其余属原库页面数据变化或需后端）：capability-lineage 的「旧副本 terrain/shape.js」「17 个与最新库不同」两处断言（场景消费数据已同步为 0 处不同）；capability-evolution 原库部分「高优先级 ≥4」「177 张卡」（数据已变）；workshops-browser L04 本地视频播放、code-library-browser 实时扫描、code-library-formal 都需要 8931 后端 API / 真实游戏，静态服务无法跑。
+- 遗留：目录未重算（coverage 2026-11-10，系统目录/场景消费 2026-11-24，成熟度 2026-11-25），页面会显示过期提醒；未归线各 1 条需在来源或模块归属里补线；上述数据漂移断言需按新数据更新。

@@ -1,14 +1,14 @@
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r1';
 import {mountSourceService} from './source-service.js';
-import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r5';
+import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r6';
 import {scanPipelineText,registerScannedCapabilities} from './capability-scanner.js';
 import {CAPABILITIES,makeRecipe,validateRecipe,registerCodeCapabilities,codeMetaOf} from './pipeline-model.js';
 import {mountAgentPanel} from './agent-panel.js?v=cap-r1';
 import {mountStylePanel} from './style-panel.js?v=style-r1';
 import {experienceFor} from './agent/orchestrator.js?v=cap-r1';
 import {experienceStore} from './agent/runtime.js?v=sys-r15';
-import {mountSystemTabs} from '../system-workshop/system-tabs.js?v=sys-r17';
+import {mountSystemTabs} from '../system-workshop/system-tabs.js?v=sys-r18';
 import {FOCUS_LAYERS,sceneForFocus} from '../system-workshop/layer-focus.js?v=focus-r1';
 import {buildRecentAdditions,SCENE_NAMES} from '../system-workshop/recent-additions.js?v=recent-r1';
 import {readRows as readExperienceRows} from './agent/experience.js';
