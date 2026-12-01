@@ -1,5 +1,17 @@
 import * as THREE from 'three';
 import {cloudDrift,cloudWindBob} from '../core/cloud-motion.js';
+import {CLOUD_DECK_LAYERS} from '../core/cloud-depth.js';
+// 第 59 批：层模糊按原版 LAYERS blur（26/17/11 ↔ CLOUD_DECK_LAYERS blur 2.6/1.7/1.1）随云高分段线性取值，
+// 归一到近层 blur×高 = 旧口径 c.y（近层边宽不变），远/近比从 1.92 → ≈ 原版 2.36。CPU 与 GLSL 同一张表。
+const DECK_BY_H=[...CLOUD_DECK_LAYERS].sort((a,b)=>a.height-b.height),NEAR_K=DECK_BY_H[0].height/DECK_BY_H[0].blur;
+export function cloudLayerBlur(y){const L=DECK_BY_H;if(y<=L[0].height)return L[0].blur*NEAR_K*y/L[0].height;
+ for(let i=1;i<L.length;i++)if(y<=L[i].height){const t=(y-L[i-1].height)/(L[i].height-L[i-1].height);return(L[i-1].blur+(L[i].blur-L[i-1].blur)*t)*NEAR_K;}
+ return L[L.length-1].blur*NEAR_K;}
+const f=(x)=>x.toFixed(4);
+const BLUR_GLSL=`float cloudLayerBlur(float y){
+ ${DECK_BY_H.map((L,i)=>i===0?`if(y<=${f(L.height)})return ${f(L.blur*NEAR_K)}*y/${f(L.height)};`:`if(y<=${f(L.height)})return mix(${f(DECK_BY_H[i-1].blur*NEAR_K)},${f(L.blur*NEAR_K)},(y-${f(DECK_BY_H[i-1].height)})/${f(L.height-DECK_BY_H[i-1].height)});`).join('\n ')}
+ return ${f(DECK_BY_H[DECK_BY_H.length-1].blur*NEAR_K)};
+}`;
 // Fixed first-view silhouette projected in world XZ. Uses the live atlas and
 // instance anchors, never camera orientation. Not volumetric cloud scattering.
 export const CLOUD_SHADOW_GLSL=`
@@ -16,9 +28,10 @@ uniform float uCloudPenumbra;
 uniform float uCloudBlurY;
 // 第 58 批 terra（1243228419162341379 "Some moody clouds"，原版 clouddeck LAYERS blur 26/17/11 —「模糊 ∝ 深度」）：
 // 半影 = 云层自身模糊（∝ 云高）+ 沿阳光射线的扩散（∝ 云到接收面的距离）。两者都为 0 时保持旧的固定 ramp。
+${BLUR_GLSL}
 float cloudEdge(float a,float c0,float c1,vec4 c,float d){
  if(uCloudPenumbra<=0. && uCloudBlurY<=0.) return smoothstep(c0,c1,a);
- float m=.5*(c0+c1),h=clamp((uCloudBlurY*c.y+uCloudPenumbra*d)/c.w*3.4,.03,m);
+ float m=.5*(c0+c1),h=clamp((uCloudBlurY*cloudLayerBlur(c.y)+uCloudPenumbra*d)/c.w*3.4,.03,m);
  return smoothstep(m-h,m+h,a);
 }
 float cloudShadowTone(vec3 p){
@@ -95,7 +108,7 @@ export const ellipseAlpha=(u,v)=>{const x=u*2-1,y=v*2-1,q=x*x+y*y;return q<1?1-q
 export function cloudShadowToneCPU(s,p,alpha=ellipseAlpha){
  const{puffs=[],far=[],strength=0,farRatio=.42,sun,penumbra=0,blurY=0}=s;
  if(strength<=0||sun[1]<=.001)return 1;
- const edge=(a,c0,c1,c,d)=>{if(penumbra<=0&&blurY<=0)return smooth(c0,c1,a);const m=.5*(c0+c1),h=Math.min(m,Math.max(.03,(blurY*c[1]+penumbra*d)/c[3]*3.4));return smooth(m-h,m+h,a);};
+ const edge=(a,c0,c1,c,d)=>{if(penumbra<=0&&blurY<=0)return smooth(c0,c1,a);const m=.5*(c0+c1),h=Math.min(m,Math.max(.03,(blurY*cloudLayerBlur(c[1])+penumbra*d)/c[3]*3.4));return smooth(m-h,m+h,a);};
  const cov=(list,c0,c1)=>{let cv=0;for(const c of list){if(c[1]<=p[1]||c[3]<=0)continue;const d=(c[1]-p[1])/sun[1],hx=p[0]+sun[0]*d,hz=p[2]+sun[2]*d,u=(hx-c[0])/c[3]+.5,v=(hz-c[2])/c[3]+.5;if(u<=0||v<=0||u>=1||v>=1)continue;cv=Math.max(cv,edge(alpha(u,v),c0,c1,c,d));}return cv;};
  return(1-strength*cov(puffs,.05,.55))*(1-strength*farRatio*cov(far,.02,.92));
 }

@@ -38,13 +38,17 @@ assert.ok(Math.abs(table['before.near.y0'] - table['before.near.y2.5']) < 1e-6, 
 // 补后：远 > 中 > 近；离云越远（水面）越糊
 for (const y of [0, 2.5]) assert.ok(table[`after.far.y${y}`] > table[`after.mid.y${y}`] && table[`after.mid.y${y}`] > table[`after.near.y${y}`], `补后 远>中>近 @y${y}`);
 for (const n of ['far', 'mid', 'near']) assert.ok(table[`after.${n}.y0`] > table[`after.${n}.y2.5`] * 1.05, `补后 ${n} 水面比屋顶更糊`);
-assert.ok(table['after.far.y0'] / table['after.near.y0'] > 1.6, '远/近边宽比接近原版 blur 26/11');
+// 第 59 批：层模糊按 CLOUD_DECK_LAYERS blur（= 原版 26/17/11）随云高取值 → 远/近比 1.92 → ≈2.43（原版 26/11 = 2.36），近层边宽不变
+const fn = table['after.far.y0'] / table['after.near.y0'];
+assert.ok(Math.abs(fn - 26 / 11) < 0.2, `远/近边宽比 ${fn.toFixed(3)} ≈ 原版 blur 26/11 = 2.364`);
+assert.ok(Math.abs(table['after.near.y0'] - 0.734) < 0.01, '近层边宽保持（归一到近层 blur×高 = 旧口径）');
 // 默认（未开 clouddeck）= 旧固定轮廓：向后兼容
 const cs = new CloudShadow({ vegetation: null, sunDir: new THREE.Vector3(0, 1, 0), waterUniforms: { uTime: { value: 0 } } });
 cs.update(); assert.equal(cs.uniforms.uCloudPenumbra.value, 0); assert.equal(cs.uniforms.uCloudBlurY.value, 0);
 // GLSL 两个循环（近中 / 远）都走 cloudEdge，且以射线长度 d 为参数
 assert.equal((CLOUD_SHADOW_GLSL.match(/cloudEdge\(a,/g) || []).length, 2);
-assert.match(CLOUD_SHADOW_GLSL, /uCloudBlurY\*c\.y\+uCloudPenumbra\*d/);
+assert.match(CLOUD_SHADOW_GLSL, /uCloudBlurY\*cloudLayerBlur\(c\.y\)\+uCloudPenumbra\*d/);
+assert.match(CLOUD_SHADOW_GLSL, /float cloudLayerBlur\(float y\)/);
 // clouddeck 开时写入半影参数
 const cells = []; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) cells.push({ id: cells.length, minX: i - 4.5, maxX: i - 3.5, minZ: j - 4.5, maxZ: j - 3.5 });
 const view = { scene: new THREE.Scene(), town: { version: 1, cells, top: () => 2 }, distance: 30, sunDir: new THREE.Vector3(...sun), waterUniforms: { uTime: { value: 3 } }, cloudShadow: cs };

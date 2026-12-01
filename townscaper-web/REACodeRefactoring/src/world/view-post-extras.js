@@ -265,7 +265,7 @@ export function installPostExtras(view, { search = globalThis.location?.search ?
     switch (name) {
       case 'outline': case 'outlinepaint': ensureOutline(); if(name==='outlinepaint'&&!on){paintedMap?.dispose();paintedMap=null;} break;
       case 'smear': if (on) ensureSmear(); break;
-      case 'clouddeck': deck ??= new CloudDeckLayer(view); deck.setEnabled(on); if (!on) view.cloudShadow.update(); break;
+      case 'clouddeck': deck ??= new CloudDeckLayer(view); deck.setEnabled(on); if (on) deck.update(); else view.cloudShadow.update(); view.changed?.(); break;   // 第 59 批：开启当场喂一轮影子团块/uniform，不等下一帧（软光栅下一帧可达 ~0.7s）
       case 'penumbra3d': pen ??= new PenumbraTerrain(view); pen.setEnabled(on); stats.penumbra3d = pen.stats; break;
       case 'softnormals': syncSoft(); break;
       case 'windflag': flagMat && (flagMat.needsUpdate = true); syncWind(); break;
