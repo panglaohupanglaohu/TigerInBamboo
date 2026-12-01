@@ -16,7 +16,7 @@
 import { TriGraph } from '../core/trigraph.js';
 import { makeRng, fbm } from '../core/noise.js';
 import { fitModuleGroup, moduleConflictReport } from './module-group-fit.js';
-import { taperComponent } from './planet-taper.js';
+import { taperComponent, taperGuarded } from './planet-taper.js';
 
 /** 球面三角网：返回 { pts:[[x,y,z]], tris:[[a,b,c]], steps } */
 export function buildSphere({ n = 900, seed = 3, spacing = 40, relax = 30, history = false } = {}) {
@@ -169,7 +169,7 @@ export function cornerPositions(planet, { relax = true, iters = 40, moduleCells 
   if (moduleCells !== null && !Array.isArray(moduleCells)) throw new TypeError('moduleCells must be cell IDs');
   if (!['spring', 'shape', 'joint'].includes(solver) || !(maxLean >= 0 && maxLean < 90)) throw new RangeError('Invalid relax solver');
   // 第 58 批 terra：宽高原（farAng > 1.2）的处理。'none' = 历史行为（不缩、标 unresolved）；'taper' = 岸墙收分 + 调和延拓（planet-taper.js）
-  if (!['none', 'taper'].includes(wide)) throw new RangeError('Invalid wide-plateau mode');
+  if (!['none', 'taper', 'guard'].includes(wide)) throw new RangeError('Invalid wide-plateau mode');
   // 'joint' 的模块组划分：每组一格 id 列表、互不重叠（1769641473895432220 多格模块联合拟合）。
   if (moduleGroups !== null) {
     if (!Array.isArray(moduleGroups)) throw new TypeError('moduleGroups must be arrays of cell ids');
@@ -372,9 +372,9 @@ function componentScaleLevel(cells, base, prev, isActive, R, L, l, maxLean, wide
     const farAng = far / r;
     // a plateau wider than ~70° cannot shrink as one similarity on a sphere (geodesic scaling
     // blows up toward the antipode): left unscaled and reported as unresolved
-    if (farAng > 1.2 && wide === 'taper') {
+    if (farAng > 1.2 && (wide === 'taper' || wide === 'guard')) {
       // 第 58 批 terra：宽高原不再原样放着 —— 岸墙按倾斜上限收分，内部取调和延拓（planet-taper.js）
-      const t = taperComponent(cells, base, prev, D, comp, { r, R, cap });
+      const t = wide === 'guard' ? taperGuarded(cells, base, prev, D, comp, { r, R, cap }) : taperComponent(cells, base, prev, D, comp, { r, R, cap });
       comps.push({ level: l, cells: comp.length, want, f: 1, farAng, capped: t.inward >= cap - 1e-12, unresolved: false, tapered: true, inward: t.inward, moved: t.moved });
       continue;
     }
