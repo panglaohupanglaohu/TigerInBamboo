@@ -1,0 +1,2504 @@
+{
+ "label": "before",
+ "url": "http://127.0.0.1:8977/TigerMessenger/",
+ "regions": {
+  "swamp": {
+   "id": "swamp",
+   "starts": 17,
+   "surfaceMeshes": 276,
+   "walkMeshes": 88,
+   "floorMismatch": 10,
+   "mismatches": [
+    {
+     "mesh": "v7-quay-arch7.003",
+     "path": "v7-quay-arch7.003 < crystal-v7-shores",
+     "delta": -1.18,
+     "at": [
+      -53.321,
+      -85.566,
+      -91.622
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-1",
+     "path": "v7-quay-course-0-1 < crystal-v7-shores",
+     "delta": 0.66,
+     "at": [
+      -75.375,
+      -106.944,
+      -49.7
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.32,
+     "at": [
+      -78.302,
+      -112.476,
+      -50.615
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -15.01,
+     "at": [
+      -97.346,
+      -76.899,
+      -74.089
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.58,
+     "at": [
+      -81.196,
+      -111.239,
+      -47.67
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -14.69,
+     "at": [
+      -97.524,
+      -77.88,
+      -72.203
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-0",
+     "path": "v7-quay-course-0-0 < crystal-v7-shores",
+     "delta": 0.69,
+     "at": [
+      -83.606,
+      -104.337,
+      -34.635
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-0",
+     "path": "v7-quay-course-0-0 < crystal-v7-shores",
+     "delta": 0.79,
+     "at": [
+      -72.306,
+      -106.446,
+      -49.597
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.59,
+     "at": [
+      -84.98,
+      -111.861,
+      -39.063
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-1-1",
+     "path": "v7-quay-course-1-1 < crystal-v7-shores",
+     "delta": 0.67,
+     "at": [
+      -53.512,
+      -84.254,
+      -89.835
+     ]
+    }
+   ],
+   "walks": 68,
+   "samples": 3737,
+   "clipSamples": 281,
+   "clipWalks": 43,
+   "sinkSamples": 191,
+   "floatSamples": 179,
+   "resets": 13,
+   "progress": 0.86,
+   "maxDepth": 0.349,
+   "clusters": [
+    {
+     "kind": "float",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 146,
+     "max": 2.775,
+     "at": [
+      -113.422,
+      -90.519,
+      -43.272
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 139,
+     "max": 1.188,
+     "at": [
+      -85.517,
+      -106.132,
+      -36.162
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 27,
+     "max": 2.245,
+     "at": [
+      -81.362,
+      -117.311,
+      -32.204
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 31,
+     "max": 1.04,
+     "at": [
+      -48.179,
+      -69.613,
+      -92.935
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 47,
+     "max": 0.345,
+     "at": [
+      -65.85,
+      -116.231,
+      -45.187
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-course-1-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-1-1",
+     "count": 40,
+     "max": 0.349,
+     "at": [
+      -58.419,
+      -69.962,
+      -97.088
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "crystal-v7-shores",
+     "mesh": "Mesh",
+     "count": 30,
+     "max": 0.308,
+     "at": [
+      -68.563,
+      -114.935,
+      -43.557
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-bank-rock-2 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-2",
+     "count": 20,
+     "max": 0.347,
+     "at": [
+      -84.716,
+      -105.784,
+      -38.557
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 18,
+     "max": 0.311,
+     "at": [
+      -75.375,
+      -115.214,
+      -30.434
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "greg-understory-fan < greg-coral-understory < moebius-swamp-zone < moebius-swamp-placement",
+     "mesh": "greg-understory-fan",
+     "count": 16,
+     "max": 0.335,
+     "at": [
+      -115.705,
+      -61.175,
+      -64.037
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-bank-rock-1 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-1",
+     "count": 14,
+     "max": 0.345,
+     "at": [
+      -49.889,
+      -86.252,
+      -83.919
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-course-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-0-1",
+     "count": 4,
+     "max": 1.196,
+     "at": [
+      -64.022,
+      -116.966,
+      -39.464
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-course-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-0-1",
+     "count": 12,
+     "max": 0.294,
+     "at": [
+      -64.022,
+      -116.966,
+      -39.464
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "greg-coral-outer-cliff-rock < greg-coral-outer-cliff < moebius-swamp-zone < moebius-swamp-placement",
+     "mesh": "greg-coral-outer-cliff-rock",
+     "count": 8,
+     "max": 0.344,
+     "at": [
+      -95.411,
+      -58.199,
+      -88.982
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "greg-understory-fan < greg-coral-understory < moebius-swamp-zone < moebius-swamp-placement",
+     "mesh": "greg-understory-fan",
+     "count": 2,
+     "max": 1.172,
+     "at": [
+      -115.74,
+      -61.337,
+      -63.822
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-arch3.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch3.001",
+     "count": 2,
+     "max": 1.157,
+     "at": [
+      -77.127,
+      -113.801,
+      -31.043
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-tower-crystal-buttress < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress",
+     "count": 7,
+     "max": 0.318,
+     "at": [
+      -76.149,
+      -115.578,
+      -47.269
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_stone-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_stone-solid",
+     "count": 6,
+     "max": 0.34,
+     "at": [
+      -31.654,
+      -80.163,
+      -78.672
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch4.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch4.001",
+     "count": 6,
+     "max": 0.339,
+     "at": [
+      -77.073,
+      -113.955,
+      -30.721
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-tower-crystal-buttress.002 < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress.002",
+     "count": 6,
+     "max": 0.285,
+     "at": [
+      -79.465,
+      -116.086,
+      -39.796
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-tower-crystal-buttress.001 < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress.001",
+     "count": 6,
+     "max": 0.28,
+     "at": [
+      -81.78,
+      -113.374,
+      -42.829
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v9-crystal-prism < v9-legacy-spire-replacement < moebius-metropolis",
+     "mesh": "v9-crystal-prism",
+     "count": 5,
+     "max": 0.331,
+     "at": [
+      -81.009,
+      -117.077,
+      -33.582
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-garden-connector < crystal-v7-shores",
+     "mesh": "v7-garden-connector",
+     "count": 2,
+     "max": 0.794,
+     "at": [
+      -70.908,
+      -118.848,
+      -47.256
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-tower-crystal-buttress.002 < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress.002",
+     "count": 4,
+     "max": 0.349,
+     "at": [
+      -79.465,
+      -116.086,
+      -39.796
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-tower-crystal-buttress.001 < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress.001",
+     "count": 4,
+     "max": 0.315,
+     "at": [
+      -81.78,
+      -113.374,
+      -42.829
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-island-stair-0-31 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-31",
+     "count": 1,
+     "max": 1.161,
+     "at": [
+      -74.387,
+      -121.151,
+      -34.712
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-arcade-pier.004 < crystal-v7-shores",
+     "mesh": "v7-arcade-pier.004",
+     "count": 3,
+     "max": 0.327,
+     "at": [
+      -42.148,
+      -84.211,
+      -94.085
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v10-low-planted-islet < crystal-v10-planted-islets",
+     "mesh": "Mesh",
+     "count": 5,
+     "max": 0.179,
+     "at": [
+      -86.117,
+      -87.735,
+      -54.029
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-garden-connector < crystal-v7-shores",
+     "mesh": "v7-garden-connector",
+     "count": 4,
+     "max": 0.203,
+     "at": [
+      -76.73,
+      -109.4,
+      -52.962
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-18 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-18",
+     "count": 3,
+     "max": 0.27,
+     "at": [
+      -46.985,
+      -86.795,
+      -88.752
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-island-stair-0-33 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-33",
+     "count": 1,
+     "max": 0.749,
+     "at": [
+      -74.531,
+      -120.966,
+      -34.986
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-17 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-17",
+     "count": 2,
+     "max": 0.343,
+     "at": [
+      -46.13,
+      -86.709,
+      -88.436
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-35 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-35",
+     "count": 2,
+     "max": 0.339,
+     "at": [
+      -71.235,
+      -114.237,
+      -33.57
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-26 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-26",
+     "count": 2,
+     "max": 0.338,
+     "at": [
+      -71.128,
+      -115.181,
+      -31.228
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-31 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-31",
+     "count": 2,
+     "max": 0.334,
+     "at": [
+      -71.177,
+      -114.781,
+      -32.233
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-22 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-22",
+     "count": 2,
+     "max": 0.332,
+     "at": [
+      -71.061,
+      -115.711,
+      -29.886
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch3.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch3.001",
+     "count": 2,
+     "max": 0.327,
+     "at": [
+      -77.127,
+      -113.801,
+      -31.043
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch5.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch5.001",
+     "count": 2,
+     "max": 0.269,
+     "at": [
+      -76.526,
+      -114.121,
+      -31.287
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-island-stair-0-34 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-34",
+     "count": 1,
+     "max": 0.532,
+     "at": [
+      -74.674,
+      -120.781,
+      -35.26
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-38 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-38",
+     "count": 2,
+     "max": 0.247,
+     "at": [
+      -71.264,
+      -113.966,
+      -34.237
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-island-stair-0-35 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-35",
+     "count": 1,
+     "max": 0.319,
+     "at": [
+      -74.818,
+      -120.596,
+      -35.534
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch6.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch6.001",
+     "count": 1,
+     "max": 0.316,
+     "at": [
+      -76.296,
+      -114.339,
+      -31.116
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-cypress-trunk.003 < crystal-v7-shores",
+     "mesh": "v7-cypress-trunk.003",
+     "count": 2,
+     "max": 0.152,
+     "at": [
+      -75.967,
+      -113.56,
+      -52.331
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-arcade-pier.007 < crystal-v7-shores",
+     "mesh": "v7-arcade-pier.007",
+     "count": 1,
+     "max": 0.283,
+     "at": [
+      -54.196,
+      -83.756,
+      -88.132
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-36 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-36",
+     "count": 1,
+     "max": 0.263,
+     "at": [
+      -71.249,
+      -114.102,
+      -33.904
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-27 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-27",
+     "count": 1,
+     "max": 0.262,
+     "at": [
+      -71.144,
+      -115.048,
+      -31.563
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-30 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-30",
+     "count": 1,
+     "max": 0.258,
+     "at": [
+      -71.161,
+      -114.914,
+      -31.898
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-21 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-21",
+     "count": 1,
+     "max": 0.256,
+     "at": [
+      -71.04,
+      -115.836,
+      -29.549
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-16 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-16",
+     "count": 1,
+     "max": 0.246,
+     "at": [
+      -45.673,
+      -86.611,
+      -88.224
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-tower-crystal-buttress < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress",
+     "count": 1,
+     "max": 0.229,
+     "at": [
+      -76.149,
+      -115.578,
+      -47.269
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-23 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-23",
+     "count": 1,
+     "max": 0.225,
+     "at": [
+      -71.096,
+      -115.448,
+      -30.558
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-32 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-32",
+     "count": 1,
+     "max": 0.224,
+     "at": [
+      -71.206,
+      -114.51,
+      -32.902
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "swamp-shell < sea-shell < city-sea-lake",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.216,
+     "at": [
+      -24.793,
+      -76.18,
+      -73.278
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch7.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch7.001",
+     "count": 1,
+     "max": 0.058,
+     "at": [
+      -76.065,
+      -114.558,
+      -30.946
+     ]
+    }
+   ],
+   "worst": [
+    [
+     -65.85,
+     -116.231,
+     -45.187
+    ],
+    [
+     -58.419,
+     -69.962,
+     -97.088
+    ],
+    [
+     -68.563,
+     -114.935,
+     -43.557
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 144,
+    "sweepMs": 3.0999999046325684,
+    "nearEntries": 484,
+    "candidates": 7,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 445,
+    "bvhMs": 75.39999771118164,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "湖沼",
+   "shots": [
+    {
+     "file": "swamp-1-before.png",
+     "pos": [
+      -65.85,
+      -116.231,
+      -45.187
+     ],
+     "m": {
+      "depth": 0.3452192454245392,
+      "mesh": "Mesh",
+      "path": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+      "instanceId": null,
+      "point": [
+       -66.46,
+       -117.31,
+       -45.6
+      ]
+     }
+    },
+    {
+     "file": "swamp-2-before.png",
+     "pos": [
+      -58.41908597823951,
+      -69.96210296666496,
+      -97.08814288939077
+     ],
+     "m": {
+      "depth": 0.34910379036672845,
+      "mesh": "v7-quay-course-1-1",
+      "path": "v7-quay-course-1-1 < crystal-v7-shores",
+      "instanceId": null,
+      "point": [
+       -58.95,
+       -70.6,
+       -97.97
+      ]
+     }
+    }
+   ]
+  },
+  "moon-lake": {
+   "id": "moon-lake",
+   "starts": 14,
+   "surfaceMeshes": 22,
+   "walkMeshes": 0,
+   "floorMismatch": 0,
+   "mismatches": [],
+   "walks": 56,
+   "samples": 3358,
+   "clipSamples": 20,
+   "clipWalks": 6,
+   "sinkSamples": 52,
+   "floatSamples": 11,
+   "resets": 1,
+   "progress": 0.967,
+   "maxDepth": 0.35,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "hills",
+     "mesh": "hills",
+     "count": 52,
+     "max": 1.114,
+     "at": [
+      55.608,
+      146.332,
+      36.889
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "hills-closed-skirt",
+     "mesh": "hills-closed-skirt",
+     "count": 11,
+     "max": 0.585,
+     "at": [
+      67.099,
+      145.419,
+      19.78
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "blender-v6-render < ocean-warship-0",
+     "mesh": "Mesh",
+     "count": 8,
+     "max": 0.343,
+     "at": [
+      58.003,
+      142.987,
+      42.836
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moon-lake-pine-4-spread < moon-lake-oskar-natural-garden",
+     "mesh": "Mesh",
+     "count": 4,
+     "max": 0.35,
+     "at": [
+      14.43,
+      159.481,
+      -12.242
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "pine-4137-n9 < giantTreeGroup",
+     "mesh": "pine-4137-n9",
+     "count": 2,
+     "max": 0.335,
+     "at": [
+      40.102,
+      158.291,
+      24.731
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "pine-4101-n10 < giantTreeGroup",
+     "mesh": "pine-4101-n10",
+     "count": 3,
+     "max": 0.158,
+     "at": [
+      24.559,
+      158.356,
+      21.52
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "pine-4101-n9 < giantTreeGroup",
+     "mesh": "pine-4101-n9",
+     "count": 1,
+     "max": 0.29,
+     "at": [
+      24.222,
+      158.383,
+      21.236
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "pine-4137-n8 < giantTreeGroup",
+     "mesh": "pine-4137-n8",
+     "count": 2,
+     "max": 0.089,
+     "at": [
+      38.533,
+      158.573,
+      23.497
+     ]
+    }
+   ],
+   "worst": [
+    [
+     58.003,
+     142.987,
+     42.836
+    ],
+    [
+     14.43,
+     159.481,
+     -12.242
+    ],
+    [
+     40.102,
+     158.291,
+     24.731
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 281,
+    "sweepMs": 3,
+    "nearEntries": 460,
+    "candidates": 20,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 616,
+    "bvhMs": 105.99999856948853,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "月湖",
+   "shots": [
+    {
+     "file": "moon-lake-1-before.png",
+     "pos": [
+      58.002793291565425,
+      142.98649042947864,
+      42.83584734302526
+     ],
+     "m": {
+      "depth": 0.3431118720834566,
+      "mesh": "Mesh",
+      "path": "blender-v6-render < ocean-warship-0",
+      "instanceId": null,
+      "point": [
+       58.42,
+       144.02,
+       43.14
+      ]
+     }
+    },
+    {
+     "file": "moon-lake-2-before.png",
+     "pos": [
+      14.429742770440257,
+      159.4812731230957,
+      -12.24197886844631
+     ],
+     "m": {
+      "depth": 0.3499670876770069,
+      "mesh": "Mesh",
+      "path": "moon-lake-pine-4-spread < moon-lake-oskar-natural-garden",
+      "instanceId": null,
+      "point": [
+       14.55,
+       160.78,
+       -12.34
+      ]
+     }
+    }
+   ]
+  },
+  "gate": {
+   "id": "gate",
+   "starts": 14,
+   "surfaceMeshes": 96,
+   "walkMeshes": 22,
+   "floorMismatch": 7,
+   "mismatches": [
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      13.799,
+      -79.375,
+      -148.387
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      30.059,
+      -71.48,
+      -150.002
+     ]
+    },
+    {
+     "mesh": "v14-side-gallery-deck",
+     "path": "v14-side-gallery-deck < gate-moebius-v10 < gate-seat-root",
+     "delta": 0.3,
+     "at": [
+      18.494,
+      -72.372,
+      -151.09
+     ]
+    },
+    {
+     "mesh": "v14-side-gallery-deck",
+     "path": "v14-side-gallery-deck < gate-moebius-v10 < gate-seat-root",
+     "delta": 0.3,
+     "at": [
+      32.486,
+      -68.494,
+      -150.765
+     ]
+    },
+    {
+     "mesh": "Gate_stone.016_walk",
+     "path": "Gate_stone.016_walk < gate-target-blender-v1 < gate-seat-root",
+     "delta": 0.44,
+     "at": [
+      4.813,
+      -71.977,
+      -153.349
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      68.972,
+      -44.795,
+      -147.478
+     ]
+    },
+    {
+     "mesh": "v14-side-gallery-deck",
+     "path": "v14-side-gallery-deck < gate-moebius-v10 < gate-seat-root",
+     "delta": 0.3,
+     "at": [
+      39.105,
+      -73.794,
+      -146.993
+     ]
+    }
+   ],
+   "walks": 56,
+   "samples": 3198,
+   "clipSamples": 516,
+   "clipWalks": 41,
+   "sinkSamples": 199,
+   "floatSamples": 35,
+   "resets": 6,
+   "progress": 0.739,
+   "maxDepth": 0.35,
+   "clusters": [
+    {
+     "kind": "float",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 35,
+     "max": 2.715,
+     "at": [
+      -14.971,
+      -58.542,
+      -129.448
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 64,
+     "max": 1.199,
+     "at": [
+      26.27,
+      -55.373,
+      -138.471
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v8-meeting-handrail < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v8-meeting-handrail",
+     "count": 125,
+     "max": 0.345,
+     "at": [
+      7.411,
+      -74.815,
+      -151.983
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "gate-reference-foliage-batch < gate-reference-greenery < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-reference-foliage-batch",
+     "count": 51,
+     "max": 0.821,
+     "at": [
+      7.82,
+      -74.261,
+      -152.197
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-reference-foliage-batch < gate-reference-greenery < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-reference-foliage-batch",
+     "count": 115,
+     "max": 0.34,
+     "at": [
+      8.024,
+      -73.984,
+      -152.304
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 74,
+     "max": 0.435,
+     "at": [
+      40.821,
+      -70.279,
+      -148.526
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v14-side-gallery-rail < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v14-side-gallery-rail",
+     "count": 72,
+     "max": 0.348,
+     "at": [
+      30.568,
+      -79.204,
+      -145.987
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 26,
+     "max": 0.341,
+     "at": [
+      41.172,
+      -71.298,
+      -147.548
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 23,
+     "max": 0.305,
+     "at": [
+      32.656,
+      -74.956,
+      -147.179
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v8-sampled-pier-foundation < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v8-sampled-pier-foundation",
+     "count": 17,
+     "max": 0.345,
+     "at": [
+      -5.308,
+      -64.961,
+      -122.243
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v14-side-gallery-rail < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v14-side-gallery-rail",
+     "count": 5,
+     "max": 1.091,
+     "at": [
+      6.423,
+      -76.162,
+      -151.484
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_trim-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_trim-solid",
+     "count": 14,
+     "max": 0.35,
+     "at": [
+      29.25,
+      -71.196,
+      -149.226
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_stone-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_stone-solid",
+     "count": 15,
+     "max": 0.309,
+     "at": [
+      3.516,
+      -68.644,
+      -125.225
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v14-side-gallery-deck < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v14-side-gallery-deck",
+     "count": 13,
+     "max": 0.264,
+     "at": [
+      37.901,
+      -66.34,
+      -149.403
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_stone-walk",
+     "count": 9,
+     "max": 0.34,
+     "at": [
+      14.255,
+      -77.08,
+      -148.878
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v13-underbridge-arcade < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v13-underbridge-arcade",
+     "count": 9,
+     "max": 0.242,
+     "at": [
+      30.941,
+      -73.517,
+      -136.028
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "g30-static-ornaments < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "g30-static-ornaments",
+     "count": 6,
+     "max": 0.343,
+     "at": [
+      23.524,
+      -81.703,
+      -145.873
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 5,
+     "max": 0.343,
+     "at": [
+      35.952,
+      -66.952,
+      -149.899
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v10-gate-open-arch < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v10-gate-open-arch",
+     "count": 42,
+     "max": 0.034,
+     "at": [
+      0.279,
+      -79.372,
+      -150.863
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "odysseus_mantle < odysseus_body < odysseus < gate-heroes < gate-hero-meeting",
+     "mesh": "odysseus_mantle",
+     "count": 4,
+     "max": 0.349,
+     "at": [
+      7.713,
+      -66.201,
+      -156.302
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "gate-static-ornament-batch < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "gate-static-ornament-batch",
+     "count": 1,
+     "max": 1.191,
+     "at": [
+      6.439,
+      -62.889,
+      -158.191
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v8-meeting-handrail < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v8-meeting-handrail",
+     "count": 1,
+     "max": 1.1,
+     "at": [
+      9.942,
+      -63.976,
+      -157.066
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v9-crystal-prism < v9-legacy-spire-replacement < moebius-metropolis",
+     "mesh": "v9-crystal-prism",
+     "count": 3,
+     "max": 0.278,
+     "at": [
+      -7.565,
+      -63.34,
+      -122.194
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "achilles_round_shield < achilles_shield < achilles_armL < achilles < gate-heroes",
+     "mesh": "achilles_round_shield",
+     "count": 2,
+     "max": 0.346,
+     "at": [
+      7.849,
+      -66.743,
+      -156.005
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-static-ornament-batch < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "gate-static-ornament-batch",
+     "count": 2,
+     "max": 0.341,
+     "at": [
+      6.439,
+      -62.889,
+      -158.191
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v8-meeting-canopy-column < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v8-meeting-canopy-column",
+     "count": 2,
+     "max": 0.262,
+     "at": [
+      6.312,
+      -71.049,
+      -154.073
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 2,
+     "max": 0.257,
+     "at": [
+      37.036,
+      -68.231,
+      -150.463
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.504,
+     "at": [
+      40.249,
+      -70.65,
+      -148.508
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "meeting-bridge-rail < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "meeting-bridge-rail",
+     "count": 2,
+     "max": 0.179,
+     "at": [
+      11.479,
+      -75.168,
+      -151.16
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "odysseus_forearmR < odysseus_armR < odysseus < gate-heroes < gate-hero-meeting",
+     "mesh": "odysseus_forearmR",
+     "count": 1,
+     "max": 0.296,
+     "at": [
+      7.465,
+      -66.448,
+      -156.218
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "achilles_pauldron1 < achilles_body < achilles < gate-heroes < gate-hero-meeting",
+     "mesh": "achilles_pauldron1",
+     "count": 2,
+     "max": 0.116,
+     "at": [
+      8.027,
+      -67.553,
+      -155.565
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "achilles_chest_plate1 < achilles_body < achilles < gate-heroes < gate-hero-meeting",
+     "mesh": "achilles_chest_plate1",
+     "count": 2,
+     "max": 0.107,
+     "at": [
+      7.764,
+      -67.387,
+      -155.693
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_rock-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_rock-solid",
+     "count": 1,
+     "max": 0.199,
+     "at": [
+      16.193,
+      -79.278,
+      -144.82
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "odysseus_letter_paper < odysseus_letter < odysseus_armR < odysseus < gate-heroes",
+     "mesh": "odysseus_letter_paper",
+     "count": 1,
+     "max": 0.179,
+     "at": [
+      7.218,
+      -66.695,
+      -156.133
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v14-side-gallery-post < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "v14-side-gallery-post",
+     "count": 1,
+     "max": 0.117,
+     "at": [
+      32.385,
+      -66.336,
+      -152.166
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-lighting < gate-seat-root < cyber-megalithic-twin-gates",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.06,
+     "at": [
+      5.536,
+      -73.667,
+      -152.872
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 1,
+     "max": 0.052,
+     "at": [
+      7.824,
+      -74.24,
+      -119.841
+     ]
+    }
+   ],
+   "worst": [
+    [
+     7.411,
+     -74.815,
+     -151.983
+    ],
+    [
+     8.024,
+     -73.984,
+     -152.304
+    ],
+    [
+     30.568,
+     -79.204,
+     -145.987
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 408,
+    "sweepMs": 3.700000286102295,
+    "nearEntries": 622,
+    "candidates": 22,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 877,
+    "bvhMs": 162.2999987602234,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "叹息之门",
+   "shots": [
+    {
+     "file": "gate-1-before.png",
+     "pos": [
+      7.410996412433035,
+      -74.8149637830492,
+      -151.9829264270423
+     ],
+     "m": {
+      "depth": 0.3450577345196666,
+      "mesh": "v8-meeting-handrail",
+      "path": "v8-meeting-handrail < gate-moebius-v10 < gate-seat-root < cyber-megalithic-twin-gates",
+      "instanceId": null,
+      "point": [
+       7.46,
+       -75.3,
+       -152.97
+      ]
+     }
+    },
+    {
+     "file": "gate-2-before.png",
+     "pos": [
+      8.024000071815944,
+      -73.98400066216752,
+      -152.30400136314287
+     ],
+     "m": {
+      "depth": 0.34019985593593216,
+      "mesh": "gate-reference-foliage-batch",
+      "path": "gate-reference-foliage-batch < gate-reference-greenery < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+      "instanceId": null,
+      "point": [
+       8.07,
+       -74.35,
+       -153.06
+      ]
+     }
+    }
+   ]
+  },
+  "crystal": {
+   "id": "crystal",
+   "starts": 15,
+   "surfaceMeshes": 332,
+   "walkMeshes": 76,
+   "floorMismatch": 5,
+   "mismatches": [
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -1.63,
+     "at": [
+      -21.233,
+      -87.058,
+      -64.144
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -1.4,
+     "at": [
+      -48.863,
+      -70.161,
+      -94.062
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.56,
+     "at": [
+      -73.695,
+      -119.709,
+      -38.753
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-1-0",
+     "path": "v7-quay-course-1-0 < crystal-v7-shores",
+     "delta": 0.69,
+     "at": [
+      -42.594,
+      -76.747,
+      -98.638
+     ]
+    },
+    {
+     "mesh": "v7-quay-arch11.003",
+     "path": "v7-quay-arch11.003 < crystal-v7-shores",
+     "delta": -0.52,
+     "at": [
+      -52.427,
+      -84.537,
+      -91.987
+     ]
+    }
+   ],
+   "walks": 60,
+   "samples": 3043,
+   "clipSamples": 282,
+   "clipWalks": 41,
+   "sinkSamples": 242,
+   "floatSamples": 218,
+   "resets": 22,
+   "progress": 0.838,
+   "maxDepth": 0.347,
+   "clusters": [
+    {
+     "kind": "float",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 170,
+     "max": 2.763,
+     "at": [
+      -56.426,
+      -80.713,
+      -78.138
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 139,
+     "max": 1.182,
+     "at": [
+      -33.112,
+      -85.015,
+      -58.854
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 104,
+     "max": 0.333,
+     "at": [
+      -65.752,
+      -116.147,
+      -45.594
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-quay-coping-1-1 < crystal-v7-shores",
+     "mesh": "v7-quay-coping-1-1",
+     "count": 21,
+     "max": 1.428,
+     "at": [
+      -58.073,
+      -75.047,
+      -97.978
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 18,
+     "max": 1.191,
+     "at": [
+      -24.971,
+      -114.616,
+      -45.207
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 10,
+     "max": 1.857,
+     "at": [
+      -73.998,
+      -120.869,
+      -36.306
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-garden-connector < crystal-v7-shores",
+     "mesh": "v7-garden-connector",
+     "count": 8,
+     "max": 1.627,
+     "at": [
+      -78.742,
+      -111.404,
+      -52.958
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-hall-waterline-platform < moebius-metropolis",
+     "mesh": "moebius-hall-waterline-platform",
+     "count": 25,
+     "max": 0.385,
+     "at": [
+      -49.215,
+      -78.433,
+      -100.094
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-bank-rock-1 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-1",
+     "count": 3,
+     "max": 2.432,
+     "at": [
+      -59.424,
+      -67.644,
+      -87.734
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_stone-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_stone-solid",
+     "count": 23,
+     "max": 0.317,
+     "at": [
+      -42.386,
+      -93.915,
+      -75.854
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 47,
+     "max": 0.143,
+     "at": [
+      -62.938,
+      -127.492,
+      -91.903
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-bank-rock-1 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-1",
+     "count": 18,
+     "max": 0.33,
+     "at": [
+      -51.105,
+      -86.732,
+      -73.624
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-tower-plinth-1 < crystal-v7-shores",
+     "mesh": "v7-tower-plinth-1",
+     "count": 15,
+     "max": 0.337,
+     "at": [
+      -48.594,
+      -73.728,
+      -101.975
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-course-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-0-1",
+     "count": 4,
+     "max": 1.193,
+     "at": [
+      -65.289,
+      -116.533,
+      -38.312
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-course-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-0-1",
+     "count": 14,
+     "max": 0.336,
+     "at": [
+      -72.291,
+      -115.103,
+      -29.277
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "crystal-v7-shores",
+     "mesh": "Mesh",
+     "count": 14,
+     "max": 0.327,
+     "at": [
+      -72.814,
+      -108.054,
+      -47.077
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-arch8 < crystal-v7-shores",
+     "mesh": "v7-quay-arch8",
+     "count": 4,
+     "max": 1.142,
+     "at": [
+      -68.642,
+      -117.112,
+      -37.647
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "gate-site-GateSite_stone-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_stone-solid",
+     "count": 6,
+     "max": 0.598,
+     "at": [
+      -33.294,
+      -77.072,
+      -68.841
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v10-low-planted-islet < crystal-v10-planted-islets",
+     "mesh": "Mesh",
+     "count": 10,
+     "max": 0.342,
+     "at": [
+      -44.002,
+      -70.481,
+      -106.019
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-bank-rock-2 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-2",
+     "count": 9,
+     "max": 0.328,
+     "at": [
+      -85.227,
+      -90.283,
+      -51.166
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-course-1-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-1-1",
+     "count": 8,
+     "max": 0.319,
+     "at": [
+      -42.575,
+      -84.962,
+      -93.26
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch9 < crystal-v7-shores",
+     "mesh": "v7-quay-arch9",
+     "count": 5,
+     "max": 0.347,
+     "at": [
+      -68.511,
+      -117.305,
+      -37.372
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 5,
+     "max": 0.343,
+     "at": [
+      -55.92,
+      -125.807,
+      -97.003
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-tower-crystal-buttress.003 < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress.003",
+     "count": 5,
+     "max": 0.337,
+     "at": [
+      -48.556,
+      -78.679,
+      -100.244
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-arch8.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch8.001",
+     "count": 1,
+     "max": 1.14,
+     "at": [
+      -76.223,
+      -113.961,
+      -32.287
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch3.002 < crystal-v7-shores",
+     "mesh": "v7-quay-arch3.002",
+     "count": 3,
+     "max": 0.343,
+     "at": [
+      -45.122,
+      -85.426,
+      -94.406
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch4.002 < crystal-v7-shores",
+     "mesh": "v7-quay-arch4.002",
+     "count": 3,
+     "max": 0.336,
+     "at": [
+      -45.209,
+      -85.132,
+      -94.595
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-38 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-38",
+     "count": 3,
+     "max": 0.33,
+     "at": [
+      -71.092,
+      -114.007,
+      -34.438
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 3,
+     "max": 0.313,
+     "at": [
+      -64.9,
+      -123.743,
+      -94.111
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-arcade-pier.005 < crystal-v7-shores",
+     "mesh": "v7-arcade-pier.005",
+     "count": 3,
+     "max": 0.261,
+     "at": [
+      -45.613,
+      -83.012,
+      -93.207
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-00 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-00",
+     "count": 3,
+     "max": 0.254,
+     "at": [
+      -45.668,
+      -89.416,
+      -84.69
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-cypress-trunk.008 < crystal-v7-shores",
+     "mesh": "v7-cypress-trunk.008",
+     "count": 3,
+     "max": 0.24,
+     "at": [
+      -56.362,
+      -72.796,
+      -98.703
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-25 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-25",
+     "count": 2,
+     "max": 0.347,
+     "at": [
+      -72.054,
+      -114.887,
+      -30.311
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-18 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-18",
+     "count": 2,
+     "max": 0.321,
+     "at": [
+      -46.377,
+      -87.111,
+      -88.759
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-bank-rock-0 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-0",
+     "count": 2,
+     "max": 0.318,
+     "at": [
+      -63.015,
+      -116.88,
+      -30.008
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch5.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch5.001",
+     "count": 2,
+     "max": 0.284,
+     "at": [
+      -76.853,
+      -114.007,
+      -30.99
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 2,
+     "max": 0.278,
+     "at": [
+      -65.334,
+      -127.222,
+      -90.603
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 2,
+     "max": 0.263,
+     "at": [
+      -55.516,
+      -125.521,
+      -97.018
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 2,
+     "max": 0.225,
+     "at": [
+      -62.276,
+      -128.382,
+      -91.126
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch9.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch9.001",
+     "count": 1,
+     "max": 0.347,
+     "at": [
+      -76.065,
+      -113.95,
+      -32.611
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-01 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-01",
+     "count": 1,
+     "max": 0.333,
+     "at": [
+      -46.066,
+      -89.737,
+      -84.701
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-26 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-26",
+     "count": 1,
+     "max": 0.332,
+     "at": [
+      -71.974,
+      -114.815,
+      -30.656
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-27 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-27",
+     "count": 1,
+     "max": 0.311,
+     "at": [
+      -71.895,
+      -114.743,
+      -31
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-37 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-37",
+     "count": 1,
+     "max": 0.299,
+     "at": [
+      -71.254,
+      -114.156,
+      -33.752
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-28 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-28",
+     "count": 1,
+     "max": 0.291,
+     "at": [
+      -71.816,
+      -114.671,
+      -31.345
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-36 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-36",
+     "count": 1,
+     "max": 0.278,
+     "at": [
+      -71.335,
+      -114.23,
+      -33.408
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-29 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-29",
+     "count": 1,
+     "max": 0.27,
+     "at": [
+      -71.737,
+      -114.599,
+      -31.689
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-14 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-14",
+     "count": 1,
+     "max": 0.266,
+     "at": [
+      -45.964,
+      -86.706,
+      -87.309
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-35 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-35",
+     "count": 1,
+     "max": 0.257,
+     "at": [
+      -71.416,
+      -114.305,
+      -33.065
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-1-17 < crystal-v7-shores",
+     "mesh": "v7-island-stair-1-17",
+     "count": 1,
+     "max": 0.249,
+     "at": [
+      -46.18,
+      -86.927,
+      -88.052
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-30 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-30",
+     "count": 1,
+     "max": 0.249,
+     "at": [
+      -71.658,
+      -114.528,
+      -32.034
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch8.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch8.001",
+     "count": 1,
+     "max": 0.243,
+     "at": [
+      -76.223,
+      -113.961,
+      -32.287
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-34 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-34",
+     "count": 1,
+     "max": 0.237,
+     "at": [
+      -71.496,
+      -114.38,
+      -32.721
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-31 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-31",
+     "count": 1,
+     "max": 0.228,
+     "at": [
+      -71.577,
+      -114.454,
+      -32.378
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch6.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch6.001",
+     "count": 1,
+     "max": 0.211,
+     "at": [
+      -76.538,
+      -113.984,
+      -31.638
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch7.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch7.001",
+     "count": 1,
+     "max": 0.207,
+     "at": [
+      -76.38,
+      -113.973,
+      -31.963
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-island-stair-0-23 < crystal-v7-shores",
+     "mesh": "v7-island-stair-0-23",
+     "count": 1,
+     "max": 0.181,
+     "at": [
+      -72.212,
+      -115.031,
+      -29.622
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-arch10.001 < crystal-v7-shores",
+     "mesh": "v7-quay-arch10.001",
+     "count": 1,
+     "max": 0.133,
+     "at": [
+      -75.906,
+      -113.936,
+      -32.934
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-approach-railing-posts < gate-approach-side-railings",
+     "mesh": "gate-approach-railing-posts",
+     "count": 1,
+     "max": 0.128,
+     "at": [
+      -64.945,
+      -123.257,
+      -94.127
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-tower-crystal-buttress < crystal-v7-shores",
+     "mesh": "v7-tower-crystal-buttress",
+     "count": 1,
+     "max": 0.024,
+     "at": [
+      -76.778,
+      -115.718,
+      -45.736
+     ]
+    }
+   ],
+   "worst": [
+    [
+     -65.752,
+     -116.147,
+     -45.594
+    ],
+    [
+     -42.386,
+     -93.915,
+     -75.854
+    ],
+    [
+     -51.105,
+     -86.732,
+     -73.624
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 138,
+    "sweepMs": 3,
+    "nearEntries": 511,
+    "candidates": 18,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 476,
+    "bvhMs": 70.39999914169312,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "水晶城",
+   "shots": [
+    {
+     "file": "crystal-1-before.png",
+     "pos": [
+      -65.75200062157695,
+      -116.14700109797876,
+      -45.59400043101625
+     ],
+     "m": {
+      "depth": 0.3332474436966222,
+      "mesh": "Mesh",
+      "path": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+      "instanceId": null,
+      "point": [
+       -66.35,
+       -117.23,
+       -46.02
+      ]
+     }
+    },
+    {
+     "file": "crystal-2-before.png",
+     "pos": [
+      -40.82664756271827,
+      -90.45993030370138,
+      -73.06338234847428
+     ],
+     "m": {
+      "depth": 0.31889412142894463,
+      "mesh": "gate-site-GateSite_stone-solid",
+      "path": "gate-site-GateSite_stone-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+      "instanceId": null,
+      "point": [
+       -41.09,
+       -91.07,
+       -73.59
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "errors": [],
+ "startedAt": "2026-11-30T15:52:47.904Z",
+ "seconds": 1425
+}

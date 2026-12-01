@@ -211,8 +211,10 @@ export function resolveAssetColliders(pos, colliders, radius = PLAYER_RADIUS) {
   for (const c of colliders) {
     _up.copy(pos).normalize();
     // Optional radial extent makes elevated decorations passable underneath.
-    if (Number.isFinite(c.minRadius) && radialHeight + PLAYER_HEIGHT < c.minRadius) continue;
-    if (Number.isFinite(c.maxRadius) && radialHeight > c.maxRadius) continue;
+    // Bookshop Jakub colliders use the short minR/maxR spelling; both must be honoured.
+    const minR = c.minRadius ?? c.minR, maxR = c.maxRadius ?? c.maxR;
+    if (Number.isFinite(minR) && radialHeight + PLAYER_HEIGHT < minR) continue;
+    if (Number.isFinite(maxR) && radialHeight > maxR) continue;
     const colliderRadius = c.radius || 0.4;
     const min = radius + colliderRadius;
     const colliderLen = c.position?.length?.() || 0;

@@ -149,6 +149,7 @@ import { createShotHarnessPanel } from "./ui/shotHarnessPanel.js";
 import { createPlanet, PLANET_RADIUS, applyPlanetNightGrade } from "./world/planet.js";
 import { FlockManager } from "./world/flock.js";
 import { resolveCollisions, resolveAssetColliders } from "./world/collision.js";
+import { createCourierMeshCollision } from "./world/courierMeshCollision.js";
 import {
   createDynamicMoebiusClouds,
   updateDynamicMoebiusClouds,
@@ -2188,9 +2189,33 @@ function playerSupportRadius(position){
     swampGuardDir.copy(position).normalize();
     const citadel=swampGuardCitadelLift(swampGuardDir),base=PLANET_RADIUS+swampGuardCanyonOffset(swampGuardDir)+citadel,hill=hills?.sampleRadius?.(position);
     ground=hill==null?base:citadel>0?Math.max(hill,base):hill;
+    const moss=sampleMossyTerrainRadius(position);
+    if(moss!=null&&moss>ground)ground=moss;
   }
   return Math.max(ground,platformTopUnder(position));
 }
+// 2026-11-30 信使穿模审计：苔庭苔丘（mossyGround 的 mossy-terrain，高出星面 0.6–1.4 m）没有信使地面提供者，
+// 信使落回星面半径、半身埋进苔丘。按可见苔面射线取高（只抬不降；?mossyCourierGround=0 关闭）。
+const sampleMossyTerrainRadius=(()=>{
+  if(new URLSearchParams(location.search).get('mossyCourierGround')==='0')return()=>null;
+  let mesh=null,nextLookup=0;const center=new THREE.Vector3(),ray=new THREE.Raycaster(),dir=new THREE.Vector3(),hits=[];let radius=0;
+  return position=>{
+    if(!mesh){
+      const now=performance.now();if(now<nextLookup)return null;nextLookup=now+2000;
+      mesh=scene.getObjectByName('mossy-terrain')||null;if(!mesh)return null;
+      mesh.updateWorldMatrix(true,false);mesh.geometry.computeBoundingSphere();
+      center.copy(mesh.geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld);
+      radius=mesh.geometry.boundingSphere.radius*mesh.matrixWorld.getMaxScaleOnAxis();
+    }
+    if(position.distanceToSquared(center)>radius*radius)return null;
+    for(let o=mesh;o;o=o.parent)if(!o.visible)return null;
+    dir.copy(position).normalize();
+    ray.set(dir.clone().multiplyScalar(position.length()+6),dir.negate());ray.far=12;
+    hits.length=0;mesh.raycast(ray,hits);
+    let best=null;for(const h of hits){const r=h.point.length();if(best==null||r>best)best=r;}
+    return best;
+  };
+})();
 const swampEdgeGuard=createSwampEdgeGuard({getZone:()=>swampGroundZone,supportRadius:playerSupportRadius,toast:text=>showToast(text)});
 // 2026-10-09 用户反馈：下船后往前几步走上母塔港升降台/码头就掉下去。码头、连接板、升降台、上层步道同样加无形护栏。
 // 2026-10-09 Greg 湖沼实现进真实场景：清掉压在湖沼坑和坑缘步道上的旧水晶城/城市/海面几何（?swampCavityClear=0 关闭）。
@@ -2248,6 +2273,38 @@ function mountainGroundOverride(position, base) {
   const override = globalThis.__tmMountainGround;
   if (typeof override !== 'function') return base;
   try { const r = override(position, base); return r == null || Number.isFinite(r) ? r : base; } catch { return base; }
+}
+// One fixed physics substep of the walking courier. The frame loop and the clipping audit
+// (tests/courier-clipping-audit-browser.mjs) share this exact chain; `control` lets the
+// audit replace keyboard input with a scripted walk direction.
+const courierMeshCollision=createCourierMeshCollision({scene,exclude:[playerGroup]});
+courierMeshCollision.enabled=new URLSearchParams(location.search).get('courierMeshCollide')!=='0'; // =0：只测量不推（审计 before 基线）
+cameraRig.setOccluderRaycast((origin,dir,far)=>courierMeshCollision.enabled?courierMeshCollision.raycast(origin,dir,far):far);
+function stepPlayerPhysics(physicsDt,control=null){
+  citadelPreviousFoot.copy(player.position);
+  swampEdgeGuard.begin(player);
+  portEdgeGuard.begin(player);
+  if(control)control(player,physicsDt);
+  else updatePlayerControl({ player, keys, camera, dt: physicsDt, gameStarted, onJump: sfxJump });
+  swampWalkwaySteer.apply(player, physicsDt);
+  resolveCollisions(
+    player.position,
+    player.velocity,
+    physicsDt,
+    swampOwnsPhysics(player.position) ? [] : (targetCityPlayerNavigation?.platformsForPhysics(platforms) ?? platforms),
+    player,
+    () => showToast("掉下去了… 已回到检查点"),
+    hills,
+    samplePlayerLocalGround
+  );
+  citadelPlayerWalls?.(citadelPreviousFoot,player.position,player.velocity);
+  gatePlayerWalls(citadelPreviousFoot,player.position,player.velocity);
+  highlandGateRuntime?.userData.resolveWalls?.(citadelPreviousFoot,player.position,player.velocity);
+  junctionPlayerSupport.walls(citadelPreviousFoot,player.position,player.velocity);
+  resolveAssetColliders(player.position, targetCityPlayerNavigation?.collidersForPhysics(assetColliders) ?? assetColliders);
+  if(courierMeshCollision.enabled)courierMeshCollision.resolve(citadelPreviousFoot,player.position,player.velocity,player);
+  swampEdgeGuard.end(player, physicsDt);
+  portEdgeGuard.end(player, physicsDt);
 }
 
 let citadelBgmCity=null;
@@ -2350,30 +2407,8 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
     // Bound travel per physics step: thin obstacles must survive a slow frame.
     const physicsSteps = Math.max(1, Math.ceil(dt / (1 / 120)));
     const physicsDt = dt / physicsSteps;
-    for (let step = 0; step < physicsSteps; step++) {
-    citadelPreviousFoot.copy(player.position);
-    swampEdgeGuard.begin(player);
-    portEdgeGuard.begin(player);
-    updatePlayerControl({ player, keys, camera, dt: physicsDt, gameStarted, onJump: sfxJump });
-    swampWalkwaySteer.apply(player, physicsDt);
-    resolveCollisions(
-      player.position,
-      player.velocity,
-      physicsDt,
-      swampOwnsPhysics(player.position) ? [] : (targetCityPlayerNavigation?.platformsForPhysics(platforms) ?? platforms),
-      player,
-      () => showToast("掉下去了… 已回到检查点"),
-      hills,
-      samplePlayerLocalGround
-    );
-    citadelPlayerWalls?.(citadelPreviousFoot,player.position,player.velocity);
-    gatePlayerWalls(citadelPreviousFoot,player.position,player.velocity);
-    highlandGateRuntime?.userData.resolveWalls?.(citadelPreviousFoot,player.position,player.velocity);
-    junctionPlayerSupport.walls(citadelPreviousFoot,player.position,player.velocity);
-    resolveAssetColliders(player.position, targetCityPlayerNavigation?.collidersForPhysics(assetColliders) ?? assetColliders);
-    swampEdgeGuard.end(player, physicsDt);
-    portEdgeGuard.end(player, physicsDt);
-    }
+    if(courierMeshCollision.enabled)courierMeshCollision.refresh(player.position, dt);
+    for (let step = 0; step < physicsSteps; step++) stepPlayerPhysics(physicsDt);
   }
   frameCpuMark("physicsAndRide");
 
@@ -2794,6 +2829,9 @@ morrisViewer.buildEditors=[
  {id:'editor:map',name:'地图 · 物件放置',open:()=>mapEditor.setOpen(true),close:()=>mapEditor.setOpen(false),save:()=>mapEditor.save()}
 ].filter(Boolean);
 window.__tm = {
+  courierMeshCollision, // 信使↔可见网格胶囊碰撞：report / measure / groundProbe
+  stepPlayerPhysics, // 审计用：一次物理子步（可传入 control 回调）
+  batianTargets,
   get gateApproachRailings() { return gateApproachRailings; },
   get tramSystem() { return messenger?.landmarks?.tramSystem; },
   bookshopJakubPass,

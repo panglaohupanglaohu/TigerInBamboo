@@ -1,0 +1,126 @@
+{
+ "samples": {
+  "before": 12379,
+  "after": 13813
+ },
+ "clipSamples": {
+  "before": 1535,
+  "after": 7
+ },
+ "clipWalks": {
+  "before": 115,
+  "after": 2
+ },
+ "sinkSamples": {
+  "before": 3214,
+  "after": 593
+ },
+ "floatSamples": {
+  "before": 109,
+  "after": 137
+ },
+ "resets": {
+  "before": 4,
+  "after": 4
+ },
+ "walks": {
+  "before": 208,
+  "after": 232
+ },
+ "regions": {
+  "bookshop": {
+   "clip": [
+    609,
+    4
+   ],
+   "sink": [
+    1669,
+    55
+   ],
+   "float": [
+    7,
+    33
+   ],
+   "progress": [
+    0.751,
+    0.652
+   ]
+  },
+  "citadel": {
+   "clip": [
+    437,
+    0
+   ],
+   "sink": [
+    730,
+    347
+   ],
+   "float": [
+    6,
+    8
+   ],
+   "progress": [
+    0.405,
+    0.407
+   ]
+  },
+  "apostles": {
+   "clip": [
+    154,
+    0
+   ],
+   "sink": [
+    538,
+    2
+   ],
+   "float": [
+    0,
+    0
+   ],
+   "progress": [
+    0.999,
+    0.714
+   ]
+  },
+  "moss": {
+   "clip": [
+    0,
+    0
+   ],
+   "sink": [
+    0,
+    0
+   ],
+   "float": [
+    0,
+    0
+   ],
+   "progress": [
+    0,
+    0.91
+   ]
+  },
+  "old-port": {
+   "clip": [
+    335,
+    3
+   ],
+   "sink": [
+    277,
+    189
+   ],
+   "float": [
+    96,
+    96
+   ],
+   "progress": [
+    0.244,
+    0.244
+   ]
+  }
+ },
+ "errors": {
+  "before": 0,
+  "after": 0
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "samples": {
+  "before": 13336,
+  "after": 13876
+ },
+ "clipSamples": {
+  "before": 1099,
+  "after": 3
+ },
+ "clipWalks": {
+  "before": 131,
+  "after": 3
+ },
+ "sinkSamples": {
+  "before": 684,
+  "after": 583
+ },
+ "floatSamples": {
+  "before": 443,
+  "after": 326
+ },
+ "resets": {
+  "before": 42,
+  "after": 24
+ },
+ "walks": {
+  "before": 240,
+  "after": 244
+ },
+ "regions": {
+  "swamp": {
+   "clip": [
+    281,
+    1
+   ],
+   "sink": [
+    191,
+    237
+   ],
+   "float": [
+    179,
+    89
+   ],
+   "progress": [
+    0.86,
+    0.635
+   ]
+  },
+  "moon-lake": {
+   "clip": [
+    20,
+    0
+   ],
+   "sink": [
+    52,
+    73
+   ],
+   "float": [
+    11,
+    11
+   ],
+   "progress": [
+    0.967,
+    0.96
+   ]
+  },
+  "gate": {
+   "clip": [
+    516,
+    0
+   ],
+   "sink": [
+    199,
+    7
+   ],
+   "float": [
+    35,
+    8
+   ],
+   "progress": [
+    0.739,
+    0.526
+   ]
+  },
+  "crystal": {
+   "clip": [
+    282,
+    2
+   ],
+   "sink": [
+    242,
+    266
+   ],
+   "float": [
+    218,
+    218
+   ],
+   "progress": [
+    0.838,
+    0.668
+   ]
+  }
+ },
+ "errors": {
+  "before": 0,
+  "after": 0
+ }
+}

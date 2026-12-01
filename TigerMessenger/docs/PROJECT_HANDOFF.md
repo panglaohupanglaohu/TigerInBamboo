@@ -1,3 +1,9 @@
+## 2026-12-01 信使穿模全系统修复检查点
+
+新增通用可见网格胶囊碰撞 `src/world/courierMeshCollision.js`（名称/材质分类：树干、墙、护栏、码头墙、船体实心；树叶、灌木、草、水、特效可穿；矮台 0.02–0.5 m 自动踏上；移动工人逐帧推出；骑乘不受影响；`?courierMeshCollide=0` 关闭）。`main.js` 抽出 `stepPlayerPhysics()` 并接入；苔丘地面 `sampleMossyTerrainRadius`（`?mossyCourierGround=0` 关闭）；`collision.js` 兼容 `minR/maxR`；镜头 `setOccluderRaycast` 用同一套网格避障。审计 `tests/courier-clipping-audit-browser.mjs`：9 区穿模采样 2634 → 10，书店镇 609→4、高山圣城 437→0，页面错误 0；证据 `artifacts/pipeline/courier-clipping-20261130/`。详情见 TODOS 同日条目。
+
+待用户决定：高山圣城/旧港体素山顶与隐藏平滑行走面差最多悬空约 2.6 m、下沉约 1.2 m（设计冲突，非碰撞缺失）。墙等真实阻挡后脚本直行通过率下降属预期；如设计路线被装饰误挡，用 `userData.courierSolid=false` 放行。未发布。
+
 ### 本轮最终验证
 
 正常默认入口新鲜启动完成（123012ms），errors[]；组件实际推进2名治疗/返航完成。3/3相关测试，JEV前后实际调用。正式完整战斗回运仍未全程观察。临时测试页27/28已关闭；静态component-treatment.png为真实组件画面，不是湖沼正式实战截图。

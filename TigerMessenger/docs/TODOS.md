@@ -1,3 +1,35 @@
+## 2026-12-01 信使穿模全系统修复（通用可见网格胶囊碰撞＋审计）
+
+用户反馈：信使行走中大量穿模，书店镇、高山圣城最严重，要求全系统扫一遍并解决。
+
+根因：
+- 信使碰撞只认手登记的 assetColliders 圆柱 / platforms 平台；大量可见几何（书店镇街墙、货箱、栈桥护栏、圣城护栏 / 墙帽、水晶城码头墙、门户岸石等）没有任何碰撞体，信使直接走穿。
+- 地面链只认已登记的承托面，可见的矮台 / 平板高于地面 0.1–0.5 m 时信使半身陷入（“下沉”穿模）。
+- `resolveAssetColliders` 只读 `minRadius/maxRadius`，书店镇 Jakub 碰撞体写的是 `minR/maxR`，等于没生效。
+- 苔庭苔丘（mossyGround 的 `mossy-terrain`，高出星面 0.6–1.4 m）没有信使地面提供者，信使埋在丘里。
+- 镜头避障只查手列 occluder，镜头会穿进墙里。
+
+修复（全部可回退）：
+- 新增 `src/world/courierMeshCollision.js`：按名称 / 材质自动分类可见网格（树干、墙、桥、船体实心；树叶、灌木、草、花、水、雾、鸟群、特效、墨线外壳可穿），BVH 胶囊（脚上 0.85–1.31 m，半径 0.35）对陡面水平推出，每子步最多 0.6 m；可见矮台 0.02–0.5 m 自动踏上（stepUps）。名称取网格自身名（父级区域名不再连坐），结构词与植被 / 水词冲突时取“中心词”（`gate-reference-foliage-batch` 可穿，`door-leaf`/`track-beam` 实心）。移动工人、拖车、吊机等每帧取当前矩阵，一并推出；骑乘（马、飞机、气泡舱、船、电车、飞艇）不走步行物理，不受影响。`?courierMeshCollide=0` 关闭（只测量）。
+- `src/main.js`：步行物理抽成 `stepPlayerPhysics()`（游戏循环与审计共用），末尾接网格碰撞；苔丘地面采样 `sampleMossyTerrainRadius`（只抬不降，`?mossyCourierGround=0` 关闭）；`window.__tm` 暴露 `courierMeshCollision`/`stepPlayerPhysics`。
+- `src/world/collision.js`：`resolveAssetColliders` 兼容 `minR/maxR`。
+- `src/core/camera.js`：新增 `setOccluderRaycast`，镜头对同一套实心网格射线避障。
+- 新增 `tests/courier-clipping-audit-browser.mjs`：9 个区域，在可见可走面（面积加权）与地形网格上取起点，每起点 4 向脚本行走 3 s，与游戏同一物理链；统计穿模（胶囊与实心网格重叠）、下沉（>0.12 m）、悬空（>0.25 m），出 before/after JSON 与最差点截图；页面崩溃自动重开。
+
+验证（CLIP_STARTS=14 CLIP_SECONDS=3，before = `?courierMeshCollide=0&mossyCourierGround=0`）：
+- 穿模采样 2634 → 10，穿模行走 246 → 5；页面错误 0。
+- 分区穿模：书店镇 609→4（最深 0.05 m）、高山圣城 437→0、十二门徒 154→0、旧港 335→3、湖沼 281→1、月湖 20→0、门户 516→0、水晶城 282→2。
+- 下沉：书店镇 1669→55、十二门徒 538→2、门户 199→7；苔庭 before 因信使在星面以下被判为水下无起点，after 6 起点 0 穿模 0 下沉。
+- 每次 resolve 约 0.08 ms；书店镇入口步道开 / 关网格碰撞行走结果一致（停在书店既有碰撞体前，非回归）。
+- `tools/test_bookshop_path.mjs` 是入口石材渲染对比，非行走测试；node 单测因 worktree 无 `three` 包，基线同样失败。Jev 批量分类：N/A（规则分类，未用 Jev）。
+- 证据：`artifacts/pipeline/courier-clipping-20261130/`（a/、b/、swamp-rerun/ 下 audit-before/after.json、summary.json、各区 before/after 截图）。
+
+遗留：
+- 高山圣城 / 旧港体素山（`citadel-voxel-mountain`，7.5 m 级、6 m 格）按 2026-11-10“建筑下基础平面不动”隐藏了平滑行走面之上的体素顶，信使相对体素顶悬空最多约 2.6 m / 下沉约 1.2 m。这是设计冲突，不是碰撞缺失；需要用户决定：缩小体素级高 / 格宽，或让步道附近体素顶跟随行走面。
+- 墙、护栏、码头墙、移动工人现在真实阻挡，脚本直行的“走得通比例”下降（如书店镇 0.75→0.65、门户 0.74→0.53），属预期；如发现某条设计路线被可见装饰误挡，用 `userData.courierSolid=false` 单独放行。
+- 旧港 `old-outer-ring-street` 一处可见街面比物理地面高 >0.5 m（超出自动踏上），残留 3 个浅穿模采样；湖沼 / 水晶城 `planet-surface` 与物理地面在坑缘差 1–2.7 m 的悬空 / 下沉为既有地面链差异，未改。
+- 未发布。
+
 ## 2026-11-16 维京远征主战场改十二门徒（代码接完，浏览器未验）
 
 用户决定：维京人战争从苔庭改到十二门徒（apostles 场景已有 deploySceneBattle 实测与 battle-apostles e2e，霸天出征顺序本就先打 apostles，窗口更顺）。改动只在 src/ 游戏侧：

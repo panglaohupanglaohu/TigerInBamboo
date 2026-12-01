@@ -1,0 +1,1797 @@
+{
+ "label": "before",
+ "url": "http://127.0.0.1:8977/TigerMessenger/",
+ "regions": {
+  "bookshop": {
+   "id": "bookshop",
+   "starts": 16,
+   "surfaceMeshes": 190,
+   "walkMeshes": 5,
+   "floorMismatch": 0,
+   "mismatches": [],
+   "walks": 64,
+   "samples": 3840,
+   "clipSamples": 609,
+   "clipWalks": 42,
+   "sinkSamples": 1669,
+   "floatSamples": 7,
+   "resets": 0,
+   "progress": 0.751,
+   "maxDepth": 0.35,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 551,
+     "max": 1.168,
+     "at": [
+      -37.599,
+      -34.37,
+      156.688
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "beetle-bookshop-factory-compound < beetle-bookshop-court < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 313,
+     "max": 1.2,
+     "at": [
+      -91.382,
+      -93.929,
+      102.171
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "ant-bookshop-factory-compound < ant-bookshop-court < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 166,
+     "max": 1.144,
+     "at": [
+      -55.832,
+      -106.428,
+      114.362
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "hard-to-find-terrace < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 334,
+     "max": 0.308,
+     "at": [
+      -114.023,
+      -40.187,
+      121.554
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "beetle-bookshop-factory-compound < beetle-bookshop-court < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 265,
+     "max": 0.35,
+     "at": [
+      -93.937,
+      -88.65,
+      104.544
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-viaduct-cornice < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-viaduct-cornice",
+     "count": 51,
+     "max": 1.111,
+     "at": [
+      -45.229,
+      -32.376,
+      154.811
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "flock-bird < flock-root",
+     "mesh": "Mesh",
+     "count": 39,
+     "max": 0.876,
+     "at": [
+      -105.926,
+      -38.329,
+      129.238
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "flock-bird < flock-root",
+     "mesh": "Mesh",
+     "count": 74,
+     "max": 0.349,
+     "at": [
+      -106.742,
+      -39.096,
+      128.333
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "bookshop-base-circular-plaza < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 21,
+     "max": 0.961,
+     "at": [
+      -51.629,
+      -36.1,
+      153.473
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "locust-bookshop-factory-compound < locust-bookshop-court < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 90,
+     "max": 0.194,
+     "at": [
+      -31.086,
+      -97.425,
+      130.632
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-viaduct-cornice < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-viaduct-cornice",
+     "count": 69,
+     "max": 0.23,
+     "at": [
+      -45.277,
+      -32.41,
+      154.974
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "ant-bookshop-factory-compound < ant-bookshop-court < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 40,
+     "max": 0.342,
+     "at": [
+      -48.882,
+      -104.152,
+      119.523
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "bookshop-spherical-ground < bookshop-steampunk-robots",
+     "mesh": "bookshop-spherical-ground",
+     "count": 5,
+     "max": 2.021,
+     "at": [
+      -10.711,
+      -46.554,
+      158.874
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "bookshop-worker < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 8,
+     "max": 1.193,
+     "at": [
+      -86.192,
+      -86.844,
+      112.035
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "bookshop-base-circular-plaza < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 26,
+     "max": 0.35,
+     "at": [
+      -44.617,
+      -40.188,
+      154.651
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 32,
+     "max": 0.283,
+     "at": [
+      -52.968,
+      -95.258,
+      125.072
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "duke-coastal-steam-freighter < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 7,
+     "max": 1.117,
+     "at": [
+      -23.254,
+      -28.682,
+      156.483
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 23,
+     "max": 0.339,
+     "at": [
+      -65.374,
+      -96.361,
+      118.168
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "locust-bookshop-factory-compound < locust-bookshop-court < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 22,
+     "max": 0.348,
+     "at": [
+      -33.201,
+      -98.662,
+      129.176
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "bookshop-worker < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 19,
+     "max": 0.349,
+     "at": [
+      -43.869,
+      -103.002,
+      122.429
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "duke-coastal-steam-freighter < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 19,
+     "max": 0.336,
+     "at": [
+      -35.185,
+      -25.583,
+      154.783
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-planters < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-planters",
+     "count": 10,
+     "max": 0.623,
+     "at": [
+      -52.838,
+      -88.27,
+      130.151
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-stair-steps < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-stair-steps",
+     "count": 15,
+     "max": 0.35,
+     "at": [
+      -29.899,
+      -32.9,
+      154.512
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-crates < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-crates",
+     "count": 5,
+     "max": 0.861,
+     "at": [
+      -24.058,
+      -71.196,
+      147.902
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-stair-steps < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-stair-steps",
+     "count": 4,
+     "max": 0.969,
+     "at": [
+      -32.714,
+      -33.244,
+      153.992
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-crates < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-crates",
+     "count": 9,
+     "max": 0.338,
+     "at": [
+      -24.058,
+      -71.196,
+      147.902
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-planter-rims < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-planter-rims",
+     "count": 4,
+     "max": 0.693,
+     "at": [
+      -73.309,
+      -86.398,
+      121.177
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-wharf-crates < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-wharf-crates",
+     "count": 3,
+     "max": 0.901,
+     "at": [
+      -19.631,
+      -36.831,
+      155.268
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-planter-rims < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-planter-rims",
+     "count": 14,
+     "max": 0.193,
+     "at": [
+      -71.753,
+      -86.712,
+      121.882
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-wharf-crates < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-wharf-crates",
+     "count": 6,
+     "max": 0.32,
+     "at": [
+      -19.631,
+      -36.831,
+      155.268
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "beetle-steam-tractor < beetle-bookshop-factory-compound < beetle-bookshop-court",
+     "mesh": "Mesh",
+     "count": 5,
+     "max": 0.34,
+     "at": [
+      -101.564,
+      -74.271,
+      108.127
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-freight-bridge-piers < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-freight-bridge-piers",
+     "count": 5,
+     "max": 0.31,
+     "at": [
+      -18.767,
+      -38.798,
+      155.02
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "bookshop-factory-freight-spurs < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 5,
+     "max": 0.23,
+     "at": [
+      -32.771,
+      -96.11,
+      131.193
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-freight-bridge-deck < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-freight-bridge-deck",
+     "count": 1,
+     "max": 1.115,
+     "at": [
+      -18.286,
+      -41.631,
+      158.075
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-crate-bands < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-crate-bands",
+     "count": 3,
+     "max": 0.309,
+     "at": [
+      -9.195,
+      -61.43,
+      153.833
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "hard-to-find-bookshop",
+     "mesh": "Mesh",
+     "count": 2,
+     "max": 0.349,
+     "at": [
+      -107.7,
+      -48.282,
+      124.343
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 2,
+     "max": 0.317,
+     "at": [
+      -18.286,
+      -41.631,
+      158.075
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "jakub-freight-bridge-deck < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-freight-bridge-deck",
+     "count": 2,
+     "max": 0.273,
+     "at": [
+      -18.148,
+      -42.633,
+      159.298
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "worker-arm-upper--1 < bookshop-worker < bookshop-steampunk-robots",
+     "mesh": "worker-arm-upper--1",
+     "count": 2,
+     "max": 0.245,
+     "at": [
+      -25.239,
+      -75.167,
+      145.725
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-lamp-posts < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-lamp-posts",
+     "count": 2,
+     "max": 0.22,
+     "at": [
+      -50.001,
+      -88.787,
+      130.918
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "worker-arm-upper-1 < bookshop-worker < bookshop-steampunk-robots",
+     "mesh": "worker-arm-upper-1",
+     "count": 2,
+     "max": 0.195,
+     "at": [
+      -87.238,
+      -86.233,
+      111.696
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-freight-bridge-parapet < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-freight-bridge-parapet",
+     "count": 1,
+     "max": 0.351,
+     "at": [
+      -17.705,
+      -43.595,
+      159.087
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "worker-arm-lower-1 < bookshop-worker < bookshop-steampunk-robots",
+     "mesh": "worker-arm-lower-1",
+     "count": 1,
+     "max": 0.34,
+     "at": [
+      -24.749,
+      -81.654,
+      142.277
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "worker-arm-lower--1 < bookshop-worker < bookshop-steampunk-robots",
+     "mesh": "worker-arm-lower--1",
+     "count": 1,
+     "max": 0.247,
+     "at": [
+      -73.356,
+      -56.159,
+      137.796
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-wharf-kerb < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-wharf-kerb",
+     "count": 1,
+     "max": 0.213,
+     "at": [
+      -22.967,
+      -29.338,
+      156.403
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-viaduct-wall < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-viaduct-wall",
+     "count": 1,
+     "max": 0.175,
+     "at": [
+      -38.082,
+      -32.285,
+      152.958
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "bookshop-base-services < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.157,
+     "at": [
+      -18.187,
+      -40.104,
+      154.828
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "bookshop-sign-text < hard-to-find-bookshop",
+     "mesh": "bookshop-sign-text",
+     "count": 1,
+     "max": 0.156,
+     "at": [
+      -107.496,
+      -48.573,
+      124.407
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.146,
+     "at": [
+      -37.599,
+      -34.37,
+      156.688
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-crane-leg < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-crane-leg",
+     "count": 1,
+     "max": 0.05,
+     "at": [
+      -36.488,
+      -26.034,
+      154.406
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "locust-steam-tractor < locust-bookshop-factory-compound < locust-bookshop-court",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.027,
+     "at": [
+      -28.298,
+      -98.649,
+      130.347
+     ]
+    }
+   ],
+   "worst": [
+    [
+     -93.937,
+     -88.65,
+     104.544
+    ],
+    [
+     -106.742,
+     -39.096,
+     128.333
+    ],
+    [
+     -45.277,
+     -32.41,
+     154.974
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 131,
+    "sweepMs": 3.4000000953674316,
+    "nearEntries": 836,
+    "candidates": 49,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 679,
+    "bvhMs": 198.30000257492065,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "书店镇",
+   "shots": [
+    {
+     "file": "bookshop-1-before.png",
+     "pos": [
+      -93.9370654796318,
+      -88.65006179428089,
+      104.54407287333675
+     ],
+     "m": {
+      "depth": 0.34952917275798967,
+      "mesh": "Mesh",
+      "path": "beetle-bookshop-factory-compound < beetle-bookshop-court < bookshop-steampunk-robots",
+      "instanceId": null,
+      "point": [
+       -94.52,
+       -89.2,
+       105.2
+      ]
+     }
+    },
+    {
+     "file": "bookshop-2-before.png",
+     "pos": [
+      -106.74193268815671,
+      -39.09597534593856,
+      128.33291907280372
+     ],
+     "m": null
+    }
+   ]
+  },
+  "citadel": {
+   "id": "citadel",
+   "starts": 10,
+   "surfaceMeshes": 756,
+   "walkMeshes": 302,
+   "floorMismatch": 4,
+   "mismatches": [
+    {
+     "mesh": "target-footing-old-street-infill-upper-1-radial-support",
+     "path": "target-footing-old-street-infill-upper-1-radial-support < target-city-sampled-base-footings",
+     "delta": 1.74,
+     "at": [
+      164.895,
+      89.759,
+      26.012
+     ]
+    },
+    {
+     "mesh": "new-city-stair-house-0-1-terrace-slab",
+     "path": "new-city-stair-house-0-1-terrace-slab < new-city-stair-house-0-1 < citadel-target-new-city-stairs",
+     "delta": -8.67,
+     "at": [
+      74.298,
+      129.007,
+      127.057
+     ]
+    },
+    {
+     "mesh": "new-city-stair-house-0-1-terrace-slab",
+     "path": "new-city-stair-house-0-1-terrace-slab < new-city-stair-house-0-1 < citadel-target-new-city-stairs",
+     "delta": -8.91,
+     "at": [
+      73.694,
+      130.291,
+      126.095
+     ]
+    },
+    {
+     "mesh": "old-city-link-treads",
+     "path": "old-city-link-treads < old-city-cliff-link < citadel-target-cliff-transit-structure",
+     "delta": 0.44,
+     "at": [
+      138.75,
+      95.361,
+      61.979
+     ]
+    }
+   ],
+   "walks": 40,
+   "samples": 2328,
+   "clipSamples": 437,
+   "clipWalks": 16,
+   "sinkSamples": 730,
+   "floatSamples": 6,
+   "resets": 2,
+   "progress": 0.405,
+   "maxDepth": 0.335,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "citadel-voxel-mountain < citadel-continuous-mountain-terrain-system < castleContainer",
+     "mesh": "citadel-voxel-mountain",
+     "count": 241,
+     "max": 1.198,
+     "at": [
+      51.786,
+      141.542,
+      101.623
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "dome-courtyard-house-0-wall < citadel-target-new-city-main < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "dome-courtyard-house-0-wall",
+     "count": 240,
+     "max": 0.203,
+     "at": [
+      79.621,
+      101.063,
+      144.732
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "target-footing-old-old-outer-ring-street < target-city-sampled-base-footings < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "target-footing-old-old-outer-ring-street",
+     "count": 186,
+     "max": 0.178,
+     "at": [
+      171.378,
+      70.08,
+      57.837
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "new-city-link-side-handrails < new-city-cliff-link < citadel-target-cliff-transit-structure < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "new-city-link-side-handrails",
+     "count": 169,
+     "max": 0.112,
+     "at": [
+      84.385,
+      119.482,
+      104.798
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "plaza-sea-perimeter-stone-curb < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-sea-perimeter-stone-curb",
+     "count": 15,
+     "max": 1.183,
+     "at": [
+      45.115,
+      146.262,
+      96.952
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-1-1-1-radial-podium < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-1-1-1-radial-podium",
+     "count": 51,
+     "max": 0.335,
+     "at": [
+      167.332,
+      77.769,
+      56.933
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "plaza-sea-perimeter-railings < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-sea-perimeter-railings",
+     "count": 35,
+     "max": 0.329,
+     "at": [
+      45.434,
+      146.899,
+      97.475
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-2--1-0-radial-podium < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-2--1-0-radial-podium",
+     "count": 45,
+     "max": 0.247,
+     "at": [
+      169.295,
+      82.085,
+      38.055
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "citadel-voxel-mountain < citadel-continuous-mountain-terrain-system < castleContainer",
+     "mesh": "citadel-voxel-mountain",
+     "count": 6,
+     "max": 1.56,
+     "at": [
+      158.735,
+      75.593,
+      77.26
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "citadel-plaza-hero-statue < castleContainer",
+     "mesh": "Mesh",
+     "count": 7,
+     "max": 0.864,
+     "at": [
+      56.892,
+      139.923,
+      101.39
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "target-footing-old-house-0-1-2-radial-podium < target-city-sampled-base-footings < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "target-footing-old-house-0-1-2-radial-podium",
+     "count": 34,
+     "max": 0.174,
+     "at": [
+      156.862,
+      79.224,
+      66.229
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "plaza-level-wall-stone < plaza-level-retaining-walls < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-level-wall-stone",
+     "count": 15,
+     "max": 0.321,
+     "at": [
+      45.115,
+      146.262,
+      96.952
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "plaza-level-wall-coping < plaza-level-retaining-walls < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-level-wall-coping",
+     "count": 78,
+     "max": 0.056,
+     "at": [
+      59.995,
+      132.252,
+      109.704
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "citadel-trojan-horse",
+     "mesh": "Mesh",
+     "count": 5,
+     "max": 0.591,
+     "at": [
+      44.308,
+      135.731,
+      112.394
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "citadel-plaza-hero-statue < castleContainer",
+     "mesh": "Mesh",
+     "count": 9,
+     "max": 0.307,
+     "at": [
+      56.674,
+      139.806,
+      101.643
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "citadel-trojan-horse",
+     "mesh": "Mesh",
+     "count": 7,
+     "max": 0.328,
+     "at": [
+      44.717,
+      135.372,
+      112.668
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-2-1-0-radial-podium < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-2-1-0-radial-podium",
+     "count": 6,
+     "max": 0.328,
+     "at": [
+      160.272,
+      85.056,
+      56.01
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "plaza-level-coping < plaza-level-retaining-walls < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-level-coping",
+     "count": 5,
+     "max": 0.291,
+     "at": [
+      58.242,
+      145.988,
+      91.33
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-radial-alley-120-tread-2-0 < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-radial-alley-120-tread-2-0",
+     "count": 4,
+     "max": 0.289,
+     "at": [
+      169.335,
+      76.283,
+      53.955
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "plaza-sea-perimeter-railings < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-sea-perimeter-railings",
+     "count": 1,
+     "max": 1.141,
+     "at": [
+      45.434,
+      146.899,
+      97.475
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-2--1-0-base < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-2--1-0-base",
+     "count": 4,
+     "max": 0.241,
+     "at": [
+      174.003,
+      81.193,
+      41.106
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "plaza-level-coping < plaza-level-retaining-walls < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-level-coping",
+     "count": 1,
+     "max": 0.917,
+     "at": [
+      58.242,
+      145.988,
+      91.33
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "Helmet_Galea.002 < roman-armor-approved < porter-body < tie-soldier",
+     "mesh": "Helmet_Galea.002",
+     "count": 2,
+     "max": 0.189,
+     "at": [
+      47.216,
+      136.984,
+      109.533
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-outer-ring-street < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-outer-ring-street",
+     "count": 3,
+     "max": 0.108,
+     "at": [
+      171.15,
+      77.114,
+      54.538
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "Helmet_Galea.002 < roman-armor-approved < porter-body < harbor-patrol-soldier",
+     "mesh": "Helmet_Galea.002",
+     "count": 1,
+     "max": 0.071,
+     "at": [
+      62.232,
+      142.774,
+      95.203
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "plaza-level-iron < plaza-level-retaining-walls < target-new-city-paved-plaza < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "plaza-level-iron",
+     "count": 1,
+     "max": 0.05,
+     "at": [
+      58.776,
+      146.611,
+      90.92
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-2--1-0-walls < house-2--1-0 < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-2--1-0-walls",
+     "count": 1,
+     "max": 0.04,
+     "at": [
+      174.546,
+      81.446,
+      41.235
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "Helmet_Galea.002 < roman-armor-approved < porter-body < longbow-soldier",
+     "mesh": "Helmet_Galea.002",
+     "count": 1,
+     "max": 0.031,
+     "at": [
+      62.008,
+      142.655,
+      95.462
+     ]
+    }
+   ],
+   "worst": [
+    [
+     84.385,
+     119.482,
+     104.798
+    ],
+    [
+     167.332,
+     77.769,
+     56.933
+    ],
+    [
+     45.434,
+     146.899,
+     97.475
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 202,
+    "sweepMs": 3.8000001907348633,
+    "nearEntries": 398,
+    "candidates": 16,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 1198,
+    "bvhMs": 225.39999866485596,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "高山圣城",
+   "shots": [
+    {
+     "file": "citadel-1-before.png",
+     "pos": [
+      84.3842829482077,
+      119.4809847155034,
+      104.79710949109763
+     ],
+     "m": {
+      "depth": 0.11238815612604647,
+      "mesh": "new-city-link-side-handrails",
+      "path": "new-city-link-side-handrails < new-city-cliff-link < citadel-target-cliff-transit-structure < citadel-target-city-detail-candidate < castleContainer",
+      "instanceId": null,
+      "point": [
+       84.72,
+       120.36,
+       105.46
+      ]
+     }
+    },
+    {
+     "file": "citadel-2-before.png",
+     "pos": [
+      165.14601615342906,
+      76.75304502567364,
+      56.18924137441241
+     ],
+     "m": {
+      "depth": 0.23212480003648522,
+      "mesh": "house-1-1-1-radial-podium",
+      "path": "house-1-1-1-radial-podium < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+      "instanceId": null,
+      "point": [
+       166.27,
+       77.23,
+       56.68
+      ]
+     }
+    }
+   ]
+  },
+  "apostles": {
+   "id": "apostles",
+   "starts": 12,
+   "surfaceMeshes": 22,
+   "walkMeshes": 1,
+   "floorMismatch": 6,
+   "mismatches": [
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      76.879,
+      25.7,
+      -148.122
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      74.958,
+      23.839,
+      -149.415
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      73.35,
+      29.442,
+      -149.212
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      76.245,
+      22.711,
+      -148.934
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      76.325,
+      23.427,
+      -148.779
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      75.413,
+      26.563,
+      -148.719
+     ]
+    }
+   ],
+   "walks": 48,
+   "samples": 2880,
+   "clipSamples": 154,
+   "clipWalks": 46,
+   "sinkSamples": 538,
+   "floatSamples": 0,
+   "resets": 0,
+   "progress": 0.999,
+   "maxDepth": 0.349,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 455,
+     "max": 0.188,
+     "at": [
+      74.83,
+      31.51,
+      -148.56
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 48,
+     "max": 0.336,
+     "at": [
+      78.478,
+      5.715,
+      -148.782
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 65,
+     "max": 0.235,
+     "at": [
+      73.832,
+      31.136,
+      -149.134
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 33,
+     "max": 0.349,
+     "at": [
+      80.275,
+      21.267,
+      -146.392
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-approach-handrail < gate-approach-side-railings",
+     "mesh": "gate-approach-handrail",
+     "count": 28,
+     "max": 0.348,
+     "at": [
+      75.205,
+      31.174,
+      -148.443
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 17,
+     "max": 0.334,
+     "at": [
+      72.213,
+      23.498,
+      -150.264
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-approach-midrail < gate-approach-side-railings",
+     "mesh": "gate-approach-midrail",
+     "count": 14,
+     "max": 0.349,
+     "at": [
+      78.877,
+      25.303,
+      -147.37
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 16,
+     "max": 0.293,
+     "at": [
+      78.534,
+      20.102,
+      -148.629
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "gate-approach-handrail < gate-approach-side-railings",
+     "mesh": "gate-approach-handrail",
+     "count": 1,
+     "max": 1.197,
+     "at": [
+      75.205,
+      31.174,
+      -148.443
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 4,
+     "max": 0.29,
+     "at": [
+      67.604,
+      32.174,
+      -147.306
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-approach-railing-posts < gate-approach-side-railings",
+     "mesh": "gate-approach-railing-posts",
+     "count": 5,
+     "max": 0.183,
+     "at": [
+      73.331,
+      33.177,
+      -148.51
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_stone-walk",
+     "count": 4,
+     "max": 0.199,
+     "at": [
+      79.064,
+      21.102,
+      -147.199
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "gate-approach-midrail < gate-approach-side-railings",
+     "mesh": "gate-approach-midrail",
+     "count": 1,
+     "max": 0.746,
+     "at": [
+      75.973,
+      30.212,
+      -148.257
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "gate-site-GateSite_trim-solid < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "mesh": "gate-site-GateSite_trim-solid",
+     "count": 1,
+     "max": 0.078,
+     "at": [
+      78.887,
+      19.943,
+      -146.107
+     ]
+    }
+   ],
+   "worst": [
+    [
+     78.478,
+     5.715,
+     -148.782
+    ],
+    [
+     80.275,
+     21.267,
+     -146.392
+    ],
+    [
+     75.205,
+     31.174,
+     -148.443
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 324,
+    "sweepMs": 3.0999999046325684,
+    "nearEntries": 910,
+    "candidates": 15,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 1230,
+    "bvhMs": 242.8999981880188,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "十二门徒",
+   "shots": [
+    {
+     "file": "apostles-1-before.png",
+     "pos": [
+      76.28319786774425,
+      5.555168019243083,
+      -144.6209988169771
+     ],
+     "m": null
+    },
+    {
+     "file": "apostles-2-before.png",
+     "pos": [
+      78.36001341135187,
+      20.759668704070013,
+      -142.89977058006383
+     ],
+     "m": null
+    }
+   ]
+  },
+  "moss": {
+   "id": "moss",
+   "starts": 0,
+   "surfaceMeshes": 21,
+   "walkMeshes": 0,
+   "floorMismatch": 0,
+   "mismatches": [],
+   "walks": 0,
+   "samples": 0,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 0,
+   "floatSamples": 0,
+   "resets": 0,
+   "progress": 0,
+   "maxDepth": 0,
+   "clusters": [],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 31,
+    "sweepMs": 1.8000001907348633,
+    "nearEntries": 46,
+    "candidates": 8,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 106,
+    "bvhMs": 25.499999523162842,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "苔庭",
+   "shots": []
+  },
+  "old-port": {
+   "id": "old-port",
+   "starts": 14,
+   "surfaceMeshes": 416,
+   "walkMeshes": 148,
+   "floorMismatch": 3,
+   "mismatches": [
+    {
+     "mesh": "street-infill-upper-0-radial-support",
+     "path": "street-infill-upper-0-radial-support < citadel-target-old-city < citadel-target-city-detail-candidate",
+     "delta": -4.84,
+     "at": [
+      177.974,
+      76.632,
+      45.639
+     ]
+    },
+    {
+     "mesh": "central-cliff-gallery-track-protective-ceiling",
+     "path": "central-cliff-gallery-track-protective-ceiling < gallery-upper-public-walkway < cliff-transit-central",
+     "delta": 0.48,
+     "at": [
+      129.036,
+      104.635,
+      55.748
+     ]
+    },
+    {
+     "mesh": "house-1-1-1-terrace-deck",
+     "path": "house-1-1-1-terrace-deck < house-1-1-1 < citadel-target-old-city",
+     "delta": -13.06,
+     "at": [
+      171.672,
+      87.416,
+      58.605
+     ]
+    }
+   ],
+   "walks": 56,
+   "samples": 3331,
+   "clipSamples": 335,
+   "clipWalks": 11,
+   "sinkSamples": 277,
+   "floatSamples": 96,
+   "resets": 2,
+   "progress": 0.244,
+   "maxDepth": 0.323,
+   "clusters": [
+    {
+     "kind": "float",
+     "key": "citadel-voxel-mountain < citadel-continuous-mountain-terrain-system < castleContainer",
+     "mesh": "citadel-voxel-mountain",
+     "count": 96,
+     "max": 2.613,
+     "at": [
+      180.54,
+      85.799,
+      16.828
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "citadel-voxel-mountain < citadel-continuous-mountain-terrain-system < castleContainer",
+     "mesh": "citadel-voxel-mountain",
+     "count": 191,
+     "max": 1.148,
+     "at": [
+      163.499,
+      82.76,
+      47.537
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "old-outer-ring-street < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-outer-ring-street",
+     "count": 40,
+     "max": 0.947,
+     "at": [
+      167.371,
+      87.084,
+      31.546
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-city-link-side-handrails < old-city-cliff-link < citadel-target-cliff-transit-structure < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-city-link-side-handrails",
+     "count": 116,
+     "max": 0.31,
+     "at": [
+      135.463,
+      98.176,
+      60.603
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "old-waterfront-public-street-tread-1-0 < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-waterfront-public-street-tread-1-0",
+     "count": 46,
+     "max": 0.43,
+     "at": [
+      152.118,
+      89.478,
+      54.734
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-outer-ring-street < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-outer-ring-street",
+     "count": 48,
+     "max": 0.323,
+     "at": [
+      168.242,
+      87.537,
+      31.71
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-0--1-2-stone-residential-arcade < house-0--1-2 < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-0--1-2-stone-residential-arcade",
+     "count": 56,
+     "max": 0.031,
+     "at": [
+      179.045,
+      80.579,
+      36.502
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-radial-alley-0-tread-2-3 < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-radial-alley-0-tread-2-3",
+     "count": 58,
+     "max": 0.022,
+     "at": [
+      156.763,
+      89.448,
+      46.44
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "central-cliff-gallery-handrails < gallery-upper-public-walkway < cliff-transit-central < citadel-target-cliff-transit-structure < citadel-target-city-detail-candidate",
+     "mesh": "central-cliff-gallery-handrails",
+     "count": 39,
+     "max": 0.023,
+     "at": [
+      111.699,
+      111.168,
+      77.492
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-1--1-0-radial-podium < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-1--1-0-radial-podium",
+     "count": 3,
+     "max": 0.263,
+     "at": [
+      168.352,
+      88.509,
+      36.93
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-city-link-treads < old-city-cliff-link < citadel-target-cliff-transit-structure < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-city-link-treads",
+     "count": 3,
+     "max": 0.252,
+     "at": [
+      135.01,
+      97.847,
+      60.401
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-0--1-2-radial-podium < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-0--1-2-radial-podium",
+     "count": 9,
+     "max": 0.045,
+     "at": [
+      176.392,
+      77.796,
+      33.381
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "tram-static-sector < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.252,
+     "at": [
+      125.966,
+      100.107,
+      46.518
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "old-city-link-open-support-arches < old-city-cliff-link < citadel-target-cliff-transit-structure < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "old-city-link-open-support-arches",
+     "count": 1,
+     "max": 0.11,
+     "at": [
+      134.003,
+      97.143,
+      59.961
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "house-0--1-1-stone-residential-arcade < house-0--1-1 < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+     "mesh": "house-0--1-1-stone-residential-arcade",
+     "count": 1,
+     "max": 0.036,
+     "at": [
+      171.076,
+      88.974,
+      32.278
+     ]
+    }
+   ],
+   "worst": [
+    [
+     135.463,
+     98.176,
+     60.603
+    ],
+    [
+     168.242,
+     87.537,
+     31.71
+    ],
+    [
+     179.045,
+     80.579,
+     36.502
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 93,
+    "sweepMs": 4,
+    "nearEntries": 705,
+    "candidates": 11,
+    "pushes": 0,
+    "stepUps": 0,
+    "bvhBuilt": 399,
+    "bvhMs": 39.80000066757202,
+    "lastPush": null,
+    "resolveMs": 0,
+    "resolveCalls": 0
+   },
+   "label": "旧港湾",
+   "shots": [
+    {
+     "file": "old-port-1-before.png",
+     "pos": [
+      131.87950333117152,
+      95.57888219691793,
+      58.99982681897631
+     ],
+     "m": null
+    },
+    {
+     "file": "old-port-2-before.png",
+     "pos": [
+      167.37175453931906,
+      87.08420773117517,
+      31.545977439889008
+     ],
+     "m": {
+      "depth": 0.3172151151029267,
+      "mesh": "old-outer-ring-street",
+      "path": "old-outer-ring-street < citadel-target-old-city < citadel-target-city-detail-candidate < castleContainer",
+      "instanceId": null,
+      "point": [
+       168.14,
+       87.45,
+       31.68
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "errors": [],
+ "startedAt": "2026-11-30T15:52:47.904Z",
+ "seconds": 1133
+}
