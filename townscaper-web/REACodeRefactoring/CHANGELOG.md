@@ -1,3 +1,16 @@
+## 2026-12-01T14:30+08:00 · 第 59 批：小残差收尾 + 3 个部分项推到上限，REACode 复比无遗漏
+
+- flowfield（73c8fdc6b）：默认泊位让行死锁修复（berthClear 0.8，旧检查 legacyBerthCheck opt-in），卸船偏移落海退回登陆格中心；r57-flowfield-default 用 mulberry32 种子，41 种子 0 失败。
+- waterline（91e204814）：碎沫斑点和岛影改屏幕空间。
+- clouddeck（367c92473）：cloudLayerBlur 按层高分段模糊，远/近比 1.92→2.431（原 2.364）；打开 clouddeck 即 update，修复 cloud-receiver-browser 在 SwiftShader 下的既有失败。
+- ballistic-lut：穷举约 1400 种烘表变体，当前参数已最优（69/77≤1.5°，均 1.08°），不改代码。
+- floatprobe（66db6fd8a）：mergeDeviceReports 跨设备报告汇总 + float-precision.html 导入/矩阵表，新增 tests/float-matrix-browser.cjs。
+- combatfx（61f14b049）：combat-poses 加倒地 death / 僵直 stun，倒地末帧与 battle 尸体矩阵零跳变（修 Euler 顺序沿用 YXZ 的坑）。
+- spheretown：测试加倾斜 ≥90% 上限断言（实测 28.4°/30°）。
+- 全量回归修复 2 个既有失败：module-parts-color（r189 部位分色在 buildings.js 中的实现缺失 → 补 partSigs + sigColorFor 屋顶族 977 / 基座族 613、山墙归墙族、moduleParts 统计，默认档零改动；module-catalog-parts-browser 12 项 PASS）；bary-prep（冻结基线按 areaPull=0 生成，测试显式传入，偏差 5e-15）。serve-guard 失败仅因 8799 端口被占，释放后 PASS。
+- 全量：能力测试 73/73，tests/*.mjs 524 个全 PASS；浏览器 waterline / float-matrix / cloud-receiver / module-catalog-parts PASS。
+- REACode 复比：工作区干净，206 模块全在 coverage.json，最新提交 fc6aee562 的 8 个 lab 能力均已覆盖，无遗漏。统计仍为 203 / 3 / 0。证据 artifacts/coverage/r59-gaps.md。
+
 ## 2026-12-01T08:30+08:00 · 第 58 批：C 节 41 模块实跑验证 + r57 近似 17 项 + 旧缺口 9 项补完，能力 68→73
 
 - C 节 41 个"只按职责合并"模块全部实跑：engine 14 个（c1 fe64092b9）、src 27 个（c3 22e5abe33、c2 30311df15），每个模块一个 node 测试，和原版逐值/逐像素对拍；coverage.json 改为 203 已验证 / 3 部分 / 0 静态。证据见 artifacts/coverage/r58-c-section.md。

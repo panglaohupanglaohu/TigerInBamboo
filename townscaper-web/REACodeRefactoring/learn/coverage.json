@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T08:30:00+08:00",
+  "updatedAt": "2026-12-01T14:30:00+08:00",
   "scope": "原版 src + engine 的全部 JS；vendor、页面内联脚本与工具另列后续范围。",
   "modules": [
     {
@@ -437,7 +437,7 @@
         "src/core/cloud-depth.js"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批，浏览器验收）?fx=clouddeck 三圈高耸积云带视差 + 云影投到地形屋顶；水面不读云影。 （第 58 批）cloud-shadow 加 cloudEdge 半影与 uCloudBlurY 远云模糊，水面/植被/倒影共用云影；远/近模糊比 1.92（原版约 2.36，残差）。",
+      "gap": "（第 55 批，浏览器验收）?fx=clouddeck 三圈高耸积云带视差 + 云影投到地形屋顶；水面不读云影。 （第 58 批）cloud-shadow 加 cloudEdge 半影与 uCloudBlurY 远云模糊，水面/植被/倒影共用云影；远/近模糊比 1.92（原版约 2.36，残差）。 （第 59 批）cloud-shadow cloudLayerBlur 按层高分段模糊，远/近模糊比 1.92→2.431（原 2.364）；clouddeck 打开即 update，cloud-receiver-browser 修复后 PASS。",
       "clips": [
         "1243228419162341379"
       ],
@@ -541,7 +541,7 @@
         "src/badnorth/battle.js"
       ],
       "status": "部分覆盖",
-      "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。 （第 58 批）src/core/combat-poses.js 程序化劈/刺/格挡/受击姿态接 Battle combatPoses 开关，显示层 combat.melee-poses；原作动作美术仍不补。",
+      "gap": "（第 55 批）旋转扫掠、刃碰墙遮挡、盾推力接进 Battle（meleeFx 默认关）；缺原作动作美术（只有程序化刃）。 （第 57 批复核）原作动作美术为版权资产，不补；6 个帖子已程序化覆盖。 （第 58 批）src/core/combat-poses.js 程序化劈/刺/格挡/受击姿态接 Battle combatPoses 开关，显示层 combat.melee-poses；原作动作美术仍不补。 （第 59 批）combat-poses 加倒地 death（0.45s，站姿→尸体姿四元数 slerp，回弹过冲 1.056，末帧与 battle 尸体矩阵零跳变）与僵直 stun（受 stunRemaining 驱动的晃动）；实战 quad/mixed 均触发。原作动作美术仍为版权资产。",
       "clips": [
         "870296307889573889",
         "903647529203634176",
@@ -939,7 +939,7 @@
         "float.html"
       ],
       "status": "部分覆盖",
-      "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。 （第 58 批）src/core/float-precision.js 7 种精度路径逐运算仿真 + float-gpu-caps.js 自报告：预测与 GPU 实测 32F 3.53e-8/3.55e-8、16F/8 位一致；真实多 GPU 矩阵仍无硬件。",
+      "gap": "（第 55 批）WebGL2 实测 32F/16F/8 位 ping-pong 平流与 CPU 仿真一致（16F 差 1.9e-6）；只有 SwiftShader 一个 GPU，跨平台矩阵测不了。 （第 57 批复核）本机只有 SwiftShader，多 GPU 矩阵仍测不了。 （第 58 批）src/core/float-precision.js 7 种精度路径逐运算仿真 + float-gpu-caps.js 自报告：预测与 GPU 实测 32F 3.53e-8/3.55e-8、16F/8 位一致；真实多 GPU 矩阵仍无硬件。 （第 59 批）mergeDeviceReports 跨设备报告汇总（按渲染器去重、按存储/算术认领仿真路径、novel/mismatch 标记）+ float-precision.html 导入/本地存储矩阵表；float-matrix-browser 实跑 PASS。仍缺真机多 GPU 数据。",
       "clips": [
         "1664565063552847873"
       ],
@@ -980,7 +980,7 @@
         "tests/r57-flowfield-default.mjs"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。 （第 57 批）\"默认关\"已过时：第 115 轮起主战斗默认开；新测试锁住默认开、流向采用率 quad 95.5%/mixed 83.8%、可手动关。底层导航类单独构造仍缺省关（兼容）。 （第 58 批）导航面内连续人群流体 stepCrowd（密度压力 + 坡高）接 Battle crowdFluid 开关，显示层 nav.crowd-fluid 在共享岛上 90 步 0 个掉出网格。",
+      "gap": "（第 55 批）guardedFlowAt 解决鞍点（24/24 到达）；Battle 实测 quad 网格更慢，连续转向仍默认关。 （第 57 批）\"默认关\"已过时：第 115 轮起主战斗默认开；新测试锁住默认开、流向采用率 quad 95.5%/mixed 83.8%、可手动关。底层导航类单独构造仍缺省关（兼容）。 （第 58 批）导航面内连续人群流体 stepCrowd（密度压力 + 坡高）接 Battle crowdFluid 开关，显示层 nav.crowd-fluid 在共享岛上 90 步 0 个掉出网格。 （第 59 批）默认泊位让行死锁修复（berthClear 0.8，legacyBerthCheck opt-in）、卸船落海退回登陆格中心；r57-flowfield-default 改种子随机，41 种子 0 失败。",
       "clips": [
         "816748103193817088"
       ],
@@ -2968,7 +2968,7 @@
         "planet.html"
       ],
       "status": "部分覆盖",
-      "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。 （第 58 批）src/sphere/planet-taper.js wide:'taper'：蘑菇化比 1.631→1.287、1.296→1.073、1.704→1.430，不可解组件 6→0，倾斜 ≤30°；剩余为几何下界 1.07–1.43。",
+      "gap": "（第 55 批）solver:shape 让共享角点分歧 0.095→0.007、墙最大倾斜 45°→28°；宽高原蘑菇化有几何下界，原模块目标形状无出处。 （第 57 批复核）球面墙体径向发散是几何下界，改代码不能消除。 （第 58 批）src/sphere/planet-taper.js wide:'taper'：蘑菇化比 1.631→1.287、1.296→1.073、1.704→1.430，不可解组件 6→0，倾斜 ≤30°；剩余为几何下界 1.07–1.43。 （第 59 批）复核：墙最大倾斜 28.4°/上限 30°，已达约束下几何下界 95%，测试加 ≥90% 断言；不再改算法。",
       "clips": [
         "1768627849529893109",
         "1338825080844021760",
@@ -5169,7 +5169,7 @@
         "ballistic-lut.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 57 批，node 测试 + 浏览器冒烟）弹道查表与轨迹扇复用 trajectory-fan；新增出射角读法，箭头平均误差 57°→10°（单支≤13° 残差）。能力 combat.ballistic-lut。 （第 58 批）按格烘焙 LUT 读角（同原版）：77 支平均 10.2°→1.08°，中位 0.30°，69/77 ≤1.5°；7 支差一个 8° 量化台阶（原版写入顺序未知）。",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）弹道查表与轨迹扇复用 trajectory-fan；新增出射角读法，箭头平均误差 57°→10°（单支≤13° 残差）。能力 combat.ballistic-lut。 （第 58 批）按格烘焙 LUT 读角（同原版）：77 支平均 10.2°→1.08°，中位 0.30°，69/77 ≤1.5°；7 支差一个 8° 量化台阶（原版写入顺序未知）。 （第 59 批）约 1400 种烘表变体穷举（speed/g/dt/cell/顺序/取整/首写后写/超采样），当前参数最优 69/77≤1.5°、均 1.08°；余 8 支均为格界恰差一档，不可再降。",
       "clips": [
         "816332161036984320"
       ],
@@ -5446,7 +5446,7 @@
         "waterline.html"
       ],
       "status": "已迁移/增强（本轮验证）",
-      "gap": "（第 57 批，node 测试 + 浏览器冒烟）水线描边接共享 World；能力 water.waterline。屏幕定宽 2px 在 3D 中按世界单位近似。 （第 58 批）shader 屏幕空间定宽：三档缩放 1.59/1.00/0.47 px→2.03/2.02/2.00 px（tests/waterline-browser.cjs）；斑点/阴影仍按世界单位。",
+      "gap": "（第 57 批，node 测试 + 浏览器冒烟）水线描边接共享 World；能力 water.waterline。屏幕定宽 2px 在 3D 中按世界单位近似。 （第 58 批）shader 屏幕空间定宽：三档缩放 1.59/1.00/0.47 px→2.03/2.02/2.00 px（tests/waterline-browser.cjs）；斑点/阴影仍按世界单位。 （第 59 批）碎沫斑点与岛影改屏幕空间（按像素尺度），浏览器实跑通过。",
       "clips": [
         "1305948413872267265",
         "1666429884208381953"
