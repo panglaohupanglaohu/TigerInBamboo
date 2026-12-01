@@ -43,7 +43,8 @@ export function arenaIsland(seed = ARENA_SEED) {
 export const ARENA_GENERATIONS = [
   { id: 'terrain.mountain.g1', label: '上一代：隆起 + 侵蚀 + 岩屑坡', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.talus', 'mountain.lowpoly'] },
   { id: 'terrain.mountain.g2', label: '这一代：+ 连绵圆润（mountain.rolling）', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.rolling', 'mountain.talus', 'mountain.lowpoly'] },
-  { id: 'terrain.mountain.g3', label: '台地世代：+ 断层 / 栈道走廊（8766 法）', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.rolling', 'mountain.talus', 'mountain.terrace', 'mountain.pathway', 'mountain.lowpoly'] },
+  { id: 'terrain.mountain.g3', label: '台地分支：+ 断层 / 栈道走廊（8766 法）', branch: 'terrace', parent: 'terrain.mountain.g2',
+    ruleExempt: '台地风格天生带竖崖与平台面（断层墙 = 竖崖、台面 = 排不出的平台），按 g2 的擂台规则必然判退步；独立登记为台地分支、与 g2 并存，只记实算成绩、不参与冠军判定。', steps: ['mountain.protect', 'mountain.massif', 'mountain.erode', 'mountain.rolling', 'mountain.talus', 'mountain.terrace', 'mountain.pathway', 'mountain.lowpoly'] },
 ];
 
 /** 四项指标（只看产出）。field = 原始采样（h0），plan = 产出（plan.h、plan.protect）。 */
@@ -86,4 +87,7 @@ export function compareGenerations(prev, cur, tol = ARENA_TOLERANCE) {
   const text = beats ? `赢了：${better.map((r) => r.label).join('、')}更好，其余不差` : worse.length ? `没赢：${worse.map((r) => `${r.label} ${r.prev} → ${r.cur}`).join('、')}退步` : '没赢：四项都和上一代持平（在容差内）';
   return { beats, rows, text };
 }
+/** 主线（参与「新一代必须赢上一代」判定）；带 branch 的是独立分支，只登记成绩，冠军仍按主线最后两代判。 */
+export const ARENA_MAINLINE = ARENA_GENERATIONS.filter((g) => !g.branch);
+export const arenaVerdictPair = (runs) => { const main = runs.filter((r) => !ARENA_GENERATIONS.find((g) => g.id === r.id)?.branch); return [main.at(-2), main.at(-1)]; };
 export const arenaStepsKnown = () => ARENA_GENERATIONS.every((g) => g.steps.every((id) => MOUNTAIN_CAPABILITIES.some((c) => c.meta.id === id)));

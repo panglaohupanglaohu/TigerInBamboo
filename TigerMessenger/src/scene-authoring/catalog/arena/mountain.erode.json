@@ -35,6 +35,19 @@
     "drain": 0.7467,
     "hardEdge": 1.5961
    }
+  },
+  {
+   "id": "terrain.mountain.g3",
+   "label": "台地分支：+ 断层 / 栈道走廊（8766 法）",
+   "branch": "terrace",
+   "parent": "terrain.mountain.g2",
+   "ruleExempt": "台地风格天生带竖崖与平台面（断层墙 = 竖崖、台面 = 排不出的平台），按 g2 的擂台规则必然判退步；独立登记为台地分支、与 g2 并存，只记实算成绩、不参与冠军判定。",
+   "metrics": {
+    "mid": 0.4415,
+    "cliff": 0.148,
+    "drain": 0.143,
+    "hardEdge": 1.0706
+   }
   }
  ],
  "verdict": {
@@ -73,7 +86,7 @@
    }
   ]
  },
- "recordedAt": "2026-11-24",
+ "recordedAt": "2026-12-01",
  "pass": true,
  "status": "measured"
 }

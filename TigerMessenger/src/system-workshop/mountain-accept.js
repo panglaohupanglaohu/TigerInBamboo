@@ -10,7 +10,7 @@
  */
 import { drawRelief } from './mountain-evolve.js?v=evolve-r26';
 import { compareCandidates, PALETTE_RULES } from './mountain/palette-check.js?v=palette-r27';
-import { ARENA_LABELS, ARENA_BETTER, ARENA_TOLERANCE } from './mountain/arena.js?v=arena-r27';
+import { ARENA_LABELS, ARENA_BETTER, ARENA_TOLERANCE } from './mountain/arena.js?v=arena-r28';
 import { SEED_METRICS } from './mountain/seeds.js?v=seeds-r29';
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 const btn = (text, cls) => { const b = el('button', text, cls); b.type = 'button'; return b; };
@@ -82,6 +82,7 @@ export function mountMountainAccept({ host, request, status, sceneId }) {
     catch (e) { camOut.textContent = '机位失败：' + e.message; } }; camRow.append(b); }
   const arenaBtn = btn('在擂台上跑两代'), arenaOut = el('div', '擂台：固定种子测试岛（与实景无关），四项指标只看产出地形。下面先显示登记表里记的成绩。', 'ma-out'), arenaTable = el('table'), arenaPair = el('div', undefined, 'ma-pair');
   s26.append(camRow, camOut, el('div', undefined, 'ma-row'), arenaOut, arenaTable, arenaPair); s26.children[3].append(arenaBtn);
+  const genShort = (gens) => { const main = gens.filter((g) => !g.branch); return gens.map((g) => (g.branch ? '台地分支' : g === main.at(-1) ? '这一代' : '上一代')); };
   const drawArena = (rows, verdict, src) => {
     arenaTable.replaceChildren(); const head = el('tr'); head.append(el('th', '指标'), ...rows.map((r) => el('th', r.short)), el('th', '规则')); arenaTable.append(head);
     for (const k of Object.keys(ARENA_BETTER)) { const tr = el('tr'); tr.append(el('td', ARENA_LABELS[k]), ...rows.map((r) => el('td', r.metrics?.[k] == null ? '—' : k === 'hardEdge' ? r.metrics[k].toFixed(2) : pc(r.metrics[k]))), el('td', `${ARENA_BETTER[k] === 'higher' ? '越高越好' : '越低越好'} ±${ARENA_TOLERANCE[k]}`)); arenaTable.append(tr); }
@@ -89,16 +90,16 @@ export function mountMountainAccept({ host, request, status, sceneId }) {
   };
   fetch(new URL('../scene-authoring/catalog/arena/terrain.json', import.meta.url), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
     if (!j || s26.dataset.arena) return; s26.dataset.registry = '1';
-    drawArena([{ short: '原样', metrics: j.original }, ...j.generations.map((g, i) => ({ short: i === j.generations.length - 1 ? '这一代' : '上一代', metrics: g.metrics }))], j.verdict?.text || '', '登记表（catalog/arena/terrain.json）');
+    drawArena([{ short: '原样', metrics: j.original }, ...genShort(j.generations).map((short, i) => ({ short, metrics: j.generations[i].metrics }))], j.verdict?.text || '', '登记表（catalog/arena/terrain.json）');
   }).catch(() => {});
   let arenaWorker = null, arenaRun = 0;
   arenaBtn.onclick = () => {
     arenaBtn.disabled = true; arenaOut.textContent = '擂台计算中（两代 × 101×101 格）…'; arenaOut.className = 'ma-out';
-    arenaWorker ||= new Worker(new URL('./mountain/arena-worker.js?v=arena-r27', import.meta.url), { type: 'module' }); const id = ++arenaRun;
+    arenaWorker ||= new Worker(new URL('./mountain/arena-worker.js?v=arena-r28', import.meta.url), { type: 'module' }); const id = ++arenaRun;
     arenaWorker.onmessage = (e) => { const m = e.data; if (m.runId !== id) return; arenaBtn.disabled = false;
       if (m.error) { arenaOut.textContent = '擂台失败：' + m.error; arenaOut.className = 'ma-out fail'; return; }
       s26.dataset.arena = JSON.stringify({ beats: m.compare.beats, rows: m.compare.rows, original: m.original, ms: m.ms });
-      drawArena([{ short: '原样', metrics: m.original }, ...m.gens.map((g, i) => ({ short: i === m.gens.length - 1 ? '这一代' : '上一代', metrics: g.metrics }))], m.compare.text, `本页实算（${m.ms} ms）`);
+      drawArena([{ short: '原样', metrics: m.original }, ...genShort(m.gens).map((short, i) => ({ short, metrics: m.gens[i].metrics }))], m.compare.text, `本页实算（${m.ms} ms）`);
       arenaPair.replaceChildren(); const top = Math.max(40, ...m.gens.map((g) => g.metrics.top || 0)) * 1.15;
       for (const g of m.gens) { const c = el('div', undefined, 'ma-card'), cv = el('canvas'); cv.width = 330; cv.height = 240; drawRelief(cv, g.plan, m.field, top); const meta = el('div', undefined, 'ma-meta'); meta.append(el('b', g.label)); c.append(cv, meta); arenaPair.append(c); }
       say('擂台：' + m.compare.text); };
