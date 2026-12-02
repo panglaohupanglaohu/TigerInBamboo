@@ -66,7 +66,7 @@ import { createPerfProbe } from "./tools/perfProbe.js?v=remote-clearance-2026102
 import { installUiLayers, setCaptureMode, isCaptureMode, onUiLayersChange } from "./ui/uiLayers.js?v=ui-layers-r6-joystick";
 import { createSceneCensus } from "./tools/sceneCensus.js";
 import { createInput } from "./core/input.js";
-import { createCameraRig } from "./core/camera.js?v=airship-down15-20261025";
+import { createCameraRig } from "./core/camera.js?v=occluder-raycast-r1";
 import { morrisViewer } from "./world/morrisViewer.js";
 import { createDevPanel } from "./core/devPanel.js?v=morris-profile-route-r57";
 import { createStoryEngine } from "./story/storyEngine.js";
