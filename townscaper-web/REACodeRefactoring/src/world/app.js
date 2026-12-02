@@ -12,6 +12,7 @@ import { World, MAX_LEVEL } from '../core/world.js';
 import { PALETTES, withPaletteColors } from '../core/palette.js';
 import { View } from './view.js';
 import { SCENES, buildScene } from './scenes.js';
+import { adoptBadNorth, badNorthHousesOf } from '../badnorth/island.js';
 import { applyBadNorthTheme, BN_PAL } from '../badnorth/theme.js';
 import { Battle } from '../badnorth/battle.js';
 import { encodeWorld, decodeWorld, peekGridRadius } from './save.js';
@@ -171,9 +172,33 @@ function buildSceneBar() {
     b.onclick = () => loadScene(k, true);
     sceneEl.appendChild(b);
   }
+  if (scene !== 'badnorth') {
+    const cb = document.createElement('button');
+    cb.className = 'scene carrybn';
+    cb.innerHTML = `<b>⇢ 带入北境</b><small>当前${SCENES[scene]?.name ?? ''}岛：地形 + 建筑原样守岛</small>`;
+    cb.title = '不重新生成：把现在这座岛（含房子）直接带进北境开战';
+    cb.onclick = carryToBadNorth;
+    sceneEl.appendChild(cb);
+  }
 }
 
 let terrainOpts = {};
+// 带入北境：当前岛的地形 + 建筑原样保留，只换北境主题与玩法层（island.js adoptBadNorth）
+function carryToBadNorth() {
+  if (replaying || scene === 'badnorth') return;
+  pushUndo(world.snapshot());
+  sceneStart = undoStack.length;
+  scene = 'badnorth';
+  const r = adoptBadNorth(world);
+  view.changed();
+  buildSceneBar();
+  setTimeout(syncBadNorth, 0);
+  scheduleHash();
+  refreshSelection({ prune: true });
+  window.dispatchEvent(new CustomEvent('scenechange', { detail: 'badnorth' }));
+  toast(`已带入北境：地形 + ${r.houses} 座建筑`);
+}
+
 function loadScene(name, record) {
   if (replaying) return;
   if (record) pushUndo(world.snapshot());
@@ -517,6 +542,8 @@ function syncBadNorth() {
     // 北境没有云、海鸥、观光船、彩旗绳（官网截图里都没有）
     for (const k of ['clouds', 'birds', 'boats', 'wires', 'flags', 'butterflies']) view.setDebug(k, false);
     // 等植被 / 导航刷新完（view 里是 450 ms 的防抖）再开局
+    // 分享串 / 带入的岛没有 island.js 记下的小屋表：按当前建筑现算，否则开局没有要守的屋
+    if (!world.bnHouses) world.bnHouses = badNorthHousesOf(world);
     setTimeout(() => { if (scene === 'badnorth') battle.start(world); }, 600);
     bnOn = true;
   } else if (bnOn) {

@@ -178,3 +178,34 @@ export function generateBadNorth(world, seed = 7, { caves = cavesFromUrl(), fall
   world.bnHouses = houses.filter((h) => world.top(h) > world.ground(h));   // 被拆掉的房子不再算数
   return { houses: world.bnHouses.length, removedHouses: navFix.postHouseRemoved, falls: world.bnFalls?.channels.length ?? 0, soft: !!world.softTops };
 }
+
+/**
+ * 带入北境：保留当前岛（融合/地形/小镇里盖好的地形 + 建筑）一格不动，只套北境玩法层。
+ * generateBadNorth 会 world.reset() 重新生成 —— 同种子同参数，所以地形「看起来」被带进来了，房子却全没了。
+ * 这里不改任何体素：没有石柱 / 礁石 / 削台 / 洞穴 / 落崖河，也不摘房子；只把每一簇相连的建筑记成一座要守的屋。
+ */
+export function badNorthHousesOf(world) {
+  const cells = world.cells, seen = new Uint8Array(cells.length), houses = [];
+  const built = (c) => world.top(c) > world.ground(c);
+  const walkNb = (c) => c.edgeNeighbors.some((id) => { if (id < 0) return false; const o = cells[id]; return world.top(o) > 0 && world.top(o) === world.ground(o); });
+  for (const s of cells) {
+    if (seen[s.id] || !built(s)) continue;
+    const group = [s]; seen[s.id] = 1;
+    for (let i = 0; i < group.length; i++) for (const id of group[i].edgeNeighbors) {
+      if (id < 0 || seen[id] || !built(cells[id])) continue;
+      seen[id] = 1; group.push(cells[id]);
+    }
+    // 守的是「门口能站人」的那一格：优先有可走邻格的，再取最矮的（离地面最近）
+    group.sort((a, b) => (walkNb(b) - walkNb(a)) || (world.ground(a) - world.ground(b)));
+    houses.push(group[0]);
+  }
+  return houses;
+}
+
+export function adoptBadNorth(world) {
+  world.bnNavFix = { passes: 0, lowered: 0, unreachableAfter: 0, start: null, adopted: true };
+  world.bnCaves = null; world.bnFalls = null; world.caveLight = null;
+  world.bnHouses = badNorthHousesOf(world);
+  world.touch();
+  return { houses: world.bnHouses.length, adopted: true, soft: !!world.softTops };
+}
