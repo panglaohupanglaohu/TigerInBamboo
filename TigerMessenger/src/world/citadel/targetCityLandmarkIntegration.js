@@ -10,7 +10,7 @@ export function integrateTargetCityLandmarks({castle,sceneRoot,range,detailCandi
  const report={version:'target-landmark-integration-1',ok:false,failures:[],route:[],forestRemoved:[],validation:'0.5m centreline, three lateral support/head probes; finite rays, not continuous collision certification'};
  const reject=reason=>({ok:false,reason,report});
  const detail=detailCandidate?.root||detailCandidate?.group,dr=detailCandidate?.report;
- const sr=dr?.newCityStairs?.surveyed;if(!detail||!sr?.selected?.treads?.length)return reject('missing-surveyed-stairs');
+ const sr=dr?.newCityStairs?.surveyed;if(!detail||!sr?.selected?.treads?.length){report.failures.push({stairs:!detail?'no-detail-root':!sr?'no-surveyed-report':'no-selected-route',sampler:dr?.waterfall?.survey?.failures||null,routeFailures:sr?.failures??sr?.rejected??null,examined:sr?.examined??null});return reject('missing-surveyed-stairs');}
  castle.updateWorldMatrix(true,true);sceneRoot?.updateWorldMatrix(true,true);
  const terrain=terrainMeshes||((dr.sourceSurfaces?.terrain||[]).map(s=>castle.getObjectByName(typeof s==='string'?s:s.name)).filter(Boolean));
  if(!terrain.length){const m=castle.getObjectByName('citadel-oskar-grid-mountain-surface');if(m)terrain.push(m);}

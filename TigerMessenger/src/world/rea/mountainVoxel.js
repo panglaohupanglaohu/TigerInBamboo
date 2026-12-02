@@ -49,9 +49,11 @@ export function buildVoxelMountain(c, plan, { shape: shapeOpts = {} } = {}) {
   // 栈道整条焊进 softTops 斜面，踏步再按网格真实顶面铺（mountainPathway ground 模式）。
   const level = new Int32Array(cells.length);
   let capped = 0, filled = 0;
+  // v2（plan.anchor）：建筑 / 轨道格取 floor——岩顶永远不高过建筑底 / 轨底，空当交给 mountainCandidate 的自动垫台
+  const floorPinned = !!plan.anchor && !!c.cls;
   for (const cell of cells) {
     const h = plan.h[cell.id], lv = Number.isFinite(h) && h > 0
-      ? (corridor.has(cell.id) && !soft ? Math.floor(h / L + 1e-6) : Math.round(h / L)) : 0;
+      ? ((corridor.has(cell.id) && !soft) || (floorPinned && c.cls[cell.id] !== 0) ? Math.floor(h / L + 1e-6) : Math.round(h / L)) : 0;
     if (lv > cap) capped++;
     level[cell.id] = Math.min(cap, lv);
   }

@@ -2782,7 +2782,8 @@ if(targetCityRuntimeEnabled()&&messenger?.landmarks?.citadelRange){
  const castle=scene.getObjectByName('castleContainer');
  const tramSystem=messenger.landmarks.tramSystem;
  const cliffTransitRelease=tramSystem?.citadelTransitRelease??null;
- targetCityRuntime=await runStartupSteps(installTargetCityRuntimeSteps({castle,sceneRoot:scene,citadelRange:messenger.landmarks.citadelRange,renderer,distanceCulling,candidateOptions:createTargetCityProductionOptions({tramSystem,oldCityWingStreets:new URLSearchParams(location.search).get('citadelOldWingStreets')!=='0'})}), startup.checkpoint);
+ // 2026-12 偶发启动失败（missing-surveyed-stairs：台阶测绘在负载高时采不到路线）：安装失败会完整回滚，这里重试最多 3 次再报错
+ for(let attempt=1;;attempt++){try{targetCityRuntime=await runStartupSteps(installTargetCityRuntimeSteps({castle,sceneRoot:scene,citadelRange:messenger.landmarks.citadelRange,renderer,distanceCulling,candidateOptions:createTargetCityProductionOptions({tramSystem,oldCityWingStreets:new URLSearchParams(location.search).get('citadelOldWingStreets')!=='0'})}), startup.checkpoint);break;}catch(error){if(attempt>=3||!/missing-surveyed-stairs|no-route/.test(String(error?.message)))throw error;console.warn(`[citadel] 圣城安装第 ${attempt} 次失败，回滚后重试`,String(error?.message).slice(0,300));await new Promise(r=>setTimeout(r,600));}}
  await startup.checkpoint('正在校验铁路、地形与步行连接…');
  if(tramSystem?.crossingBundle){
   const support=createTargetEastCrossingStartupSupport({enabled:true,scene,castle,tramSystem,runtime:targetCityRuntime,planet,hills:messenger.hills,ocean:scene.getObjectByName('planet-v8-curved-ocean'),radius:PLANET_RADIUS});
@@ -2876,7 +2877,7 @@ function fleetSelfCheck() {
 
 // Castle / crystal-city editors join the build menu's 构建对象 dropdown (same 构建 editor group as the lake and the apostles).
 morrisViewer.buildEditors=[
- citadelSculptPanel&&{id:'editor:citadel',sceneId:'citadel',name:'高山圣城 · 山形笔刷',open:()=>citadelSculptPanel.open(),close:()=>citadelSculptPanel.close(),save:()=>citadelSculptPanel.save()},
+ citadelSculptPanel&&{id:'editor:citadel',sceneId:'citadel',name:'高山圣城 · 山形笔刷',open:()=>globalThis.__tmMountainV2&&globalThis.__tmMountainSculpt?globalThis.__tmMountainSculpt.toggle(true):citadelSculptPanel.open(),close:()=>globalThis.__tmMountainV2&&globalThis.__tmMountainSculpt?globalThis.__tmMountainSculpt.toggle(false):citadelSculptPanel.close(),save:()=>globalThis.__tmMountainV2?globalThis.__tmMountainV2.save():citadelSculptPanel.save()}, // v2 山体：同一入口直接进 Townscaper 式捏山（左键抬 / 右键降），不开旧面板
  citadelEditorPanel&&{id:'editor:canal-citadel',name:'运河交汇古堡 · 搭建',open:()=>citadelEditorPanel.open(),close:()=>citadelEditorPanel.close(),save:()=>citadelEditorPanel.save(),editToggle:{isOn:()=>citadelEditorPanel.editEnabled?.()!==false,set:v=>citadelEditorPanel.setEditEnabled?.(v)!==false}},
  crystalCityEditorPanel&&{id:'editor:crystal',sceneId:'crystal',name:'水晶城 · 搭建',open:()=>crystalCityEditorPanel.open(),close:()=>crystalCityEditorPanel.close(),save:()=>crystalCityEditorPanel.save()},
  {id:'editor:map',name:'地图 · 物件放置',open:()=>mapEditor.setOpen(true),close:()=>mapEditor.setOpen(false),save:()=>mapEditor.save()}
@@ -2969,7 +2970,9 @@ window.__tm = {
   isCaptureMode,
 };
 // R28 山形：用户在工坊里点过「采用」（本机 v2 记录）才会自动换上；没有采用记录 = 原山形。?mountainAdopted=0 本次不换。
-import('./world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;m.autoDeployAdoptedMountain({getScene:()=>scene})}).catch(e=>console.warn('[mountain-auto] 山形自动部署模块加载失败',e));
+// 2026-12 高山圣城山体 v2（?citadelMountain=v2，记到本机；v1 = 旧山形，验收后删）：建筑不动、山适配建筑，T 键 Townscaper 式捏山
+import('./world/rea/mountainV2.js?v=v2-r4').then(v=>{if(v.mountainVersion()==='v2'){import('./world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;});v.deployMountainV2({getScene:()=>scene});import('./ui/mountainSculptMode.js?v=sculpt-r4').then(u=>u.installMountainSculpt({getCamera:()=>camera,getRenderer:()=>renderer,getScene:()=>scene})).catch(e=>console.warn('[mountain-v2] 捏山模式加载失败',e));return;}
+import('./world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;m.autoDeployAdoptedMountain({getScene:()=>scene})}).catch(e=>console.warn('[mountain-auto] 山形自动部署模块加载失败',e));}).catch(e=>console.warn('[mountain-v2] 开关模块加载失败',e));
 // R-A6 / P-R57-01 建筑自动摆上：采用记录里 autoDeploy=true（默认总栏「进游戏自动摆上」写的）才摆；
 // 站在山形候选上算的布局会等山形自动部署并对指纹；不一致 / 失败只写 __tmBuildingAuto_<id>，不碰场景。
 import('./world/rea/buildingCandidate.js?v=building-r2').then(m=>{for(const id of m.BUILDING_SCENES||['citadel','crystal']){let rec=null;try{rec=JSON.parse(localStorage.getItem('tm.building.adopted.v1:'+id)||'null');}catch{}if(rec?.autoDeploy)m.autoDeployAdoptedBuilding({getScene:()=>scene,id});}}).catch(e=>console.warn('[building-auto] 建筑自动摆上模块加载失败',e));

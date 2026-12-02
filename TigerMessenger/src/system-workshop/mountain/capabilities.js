@@ -76,6 +76,73 @@ export const mountainMassif = {
   },
 };
 
+/**
+ * 2026-12-xx 圣城山体重建 v2（用户：建筑位置不动，让山去适配建筑；不再考虑旧地台）：
+ * 建筑格钉在「建筑自身底面」（site.field.structY，采样时逐格取建筑三角最低点）而不是旧地形；保护带铺成同高垫台；
+ * fresh=1 时其余陆地抛开旧地形高，从垫台 / 海岸 / 图边做调和插值（SOR）重新长出山体，
+ * 海岸一圈抬成崖顶 → 体素管线里就是直落水线的海岸崖壁。后续隆起 / 侵蚀 / 圆润 / 岩屑坡 / 台地照常叠加。
+ */
+export const mountainAnchor = {
+  meta: { id: 'mountain.anchor', name: '建筑锚定·新山体', domain: 'mountain', line: 'terrain', requires: ['mountain.protect'],
+    does: '建筑不动、山去适配：建筑格钉在建筑自身底面，保护带铺成同高垫台；其余陆地抛开旧地形，从垫台与海岸调和插值重新长山，海岸一圈抬成直落水线的崖壁。',
+    keywords: ['锚定', '建筑', '垫台', '海岸崖', '水线', '新山体', '重建', '适配'], related: [], sources: [], modules: ['src/core/voxel-distance.js'],
+    ideas: [LIB + 'src/terrain/generate.js', LIB + 'src/core/depression-fill.js'],
+    reads: ['heightfield', 'buildingBase', 'protectMask', 'landMask'], writes: ['heightfield', 'protectMask'], preserves: ['userBuildings', 'railClearance', 'coastline'],
+    params: {
+      embed: { label: '建筑底嵌入（米）', min: 0, max: 1.5, step: 0.05, default: 0.25 },
+      fresh: { label: '抛开旧地形重建（1 = 重建）', min: 0, max: 1, step: 1, default: 1 },
+      cliff: { label: '海岸崖高（米）', min: 0, max: 30, step: 0.5, default: 9 },
+      iters: { label: '调和插值轮数', min: 40, max: 600, step: 20, default: 320 } } },
+  match(site) {
+    const s = site.field.structY, c = site.field.cls; let a = 0;
+    if (s) for (let q = 0; q < s.length; q++) if (c[q] === 1 && s[q] != null && Number.isFinite(s[q])) a++;
+    return a ? [{ id: 'anchors', cells: [], score: a, reason: `建筑底面锚点 ${a} 格` }] : [];
+  },
+  run(site, { params }) {
+    const F = need(site), { n, N, step, h, h0, keep, land, cls } = F, sY = site.field.structY;
+    if (!sY) return { applied: [], changed: ['采样里没有建筑底面（structY）：旧版采样，跳过'] };
+    const A = new Float64Array(N).fill(NaN), pad = new Float64Array(N).fill(NaN), queue = [];
+    let anchors = 0, pads = 0;
+    for (let q = 0; q < N; q++) if (cls[q] === 1 && land[q]) {
+      const b = sY[q]; A[q] = b != null && Number.isFinite(b) ? Math.max(SEA + 0.2, b - params.embed) : h0[q];
+      pad[q] = A[q]; queue.push(q); anchors++;
+    }
+    // 垫台：保护带（keep 且是陆地、非建筑 / 轨道、非图边）取最近建筑锚点的高度（8 邻 BFS）
+    const border = (q) => { const i = q % n, j = (q / n) | 0; return i === 0 || j === 0 || i === n - 1 || j === n - 1; };
+    for (let k = 0; k < queue.length; k++) {
+      const q = queue[k], i = q % n, j = (q / n) | 0;
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+        const x = i + a, z = j + b; if ((!a && !b) || x < 0 || z < 0 || x >= n || z >= n) continue;
+        const o = z * n + x; if (!Number.isNaN(pad[o]) || !keep[o] || !land[o] || cls[o] !== 0 || border(o)) continue;
+        pad[o] = pad[q]; queue.push(o); pads++;
+      }
+    }
+    for (let q = 0; q < N; q++) if (!Number.isNaN(pad[q])) { h0[q] = pad[q]; h[q] = pad[q]; }
+    let lifted = 0;
+    if (params.fresh) {
+      // 离海距离（米）：海岸一圈抬成崖顶
+      const dsea = new Float64Array(N).fill(Infinity);
+      for (let q = 0; q < N; q++) if (!land[q]) dsea[q] = 0;
+      const pass = (d, i, j, a, b, w) => { const x = i + a, z = j + b; if (x >= 0 && z >= 0 && x < n && z < n) d[j * n + i] = Math.min(d[j * n + i], d[z * n + x] + w * step); };
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { pass(dsea, i, j, -1, 0, 1); pass(dsea, i, j, 0, -1, 1); pass(dsea, i, j, -1, -1, 1.414); pass(dsea, i, j, 1, -1, 1.414); }
+      for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) { pass(dsea, i, j, 1, 0, 1); pass(dsea, i, j, 0, 1, 1); pass(dsea, i, j, 1, 1, 1.414); pass(dsea, i, j, -1, 1, 1.414); }
+      const g = (q) => (land[q] && Number.isFinite(h[q]) ? h[q] : 0);
+      for (let q = 0; q < N; q++) if (!keep[q]) h[q] = Math.max(SEA + 0.3, params.cliff);
+      for (let it = 0; it < params.iters; it++) for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+        const q = j * n + i; if (keep[q]) continue;
+        const avg = (g(q - 1) + g(q + 1) + g(q - n) + g(q + n)) / 4;
+        h[q] += 1.7 * (avg - h[q]);
+      }
+      for (let q = 0; q < N; q++) if (!keep[q] && land[q]) {
+        const floor = dsea[q] > 0 ? params.cliff : SEA + 0.3;
+        h[q] = Math.max(SEA + 0.3, floor, h[q]); lifted++;
+      }
+    }
+    site.plan.anchor = { ...params, anchors, pads, lifted };
+    return { applied: anchors ? ['anchors'] : [], changed: [`建筑锚点 ${anchors} 格 · 垫台 ${pads} 格${params.fresh ? ` · 新长山体 ${lifted} 格（海岸崖 ${params.cliff} m）` : ''}`] };
+  },
+};
+
 export const mountainErode = {
   meta: { id: 'mountain.erode', name: '沟谷侵蚀', domain: 'mountain', line: 'terrain', requires: ['mountain.massif'],
     does: '按汇水面积 × 落差做溪流功率侵蚀，沟谷从山脚溯源下切，山体分出支脉和冲沟。',
@@ -358,7 +425,7 @@ export const mountainPathway = {
   },
 };
 
-export const MOUNTAIN_CAPABILITIES = [mountainProtect, mountainMassif, mountainErode, mountainRolling, mountainTalus, mountainTerrace, mountainPathway, mountainLowpoly];
+export const MOUNTAIN_CAPABILITIES = [mountainProtect, mountainAnchor, mountainMassif, mountainErode, mountainRolling, mountainTalus, mountainTerrace, mountainPathway, mountainLowpoly];
 const byId = new Map(MOUNTAIN_CAPABILITIES.map((c) => [c.meta.id, c]));
 export function describeMountainCapabilities() { return MOUNTAIN_CAPABILITIES.map(({ meta }) => ({ ...meta, params: meta.params || {}, executable: true })); }
 const defaults = (meta, params = {}) => Object.fromEntries(Object.entries(meta.params || {}).map(([k, p]) => [k, clamp(+(params[k] ?? p.default), p.min ?? -Infinity, p.max ?? Infinity)]));
