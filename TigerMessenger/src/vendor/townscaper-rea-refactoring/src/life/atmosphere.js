@@ -3,7 +3,10 @@
  *
  * 依据：
  *   926903893866541057 "Here is what my wind vectors look like. They can be used by all kinds of systems, including shaders"
- *     画面：岛周围一整片三维格点上的风向箭头，碰到岛就绕开、贴着崖壁转向。
+ *     画面（第 261 轮按 r260 逐帧结论改正，旧记「三维箭头阵 + 绕流」是误读）：灰模岛上密布**同向等距的白色短划线**，
+ *     近崖壁/建筑**没有偏转、没有背风空带、也不做遮挡剔除**（雪迹直接压在建筑轮廓上）——片内是一个**均匀场**。
+ *     红色的直角折线+箭头是据点 gizmo，与风无关。故本片口径 = `uniformWind`（均匀场 + 粒子穿建筑不遮挡），
+ *     按层避障/绕流是本仓超集，默认档保留，但不是本片的证据。
  *   943230624369868800 "the snow flakes are affected by the wind system and thus flow around the island"
  *     画面：雪花顺着风绕岛流动，台地顶上积着白雪。
  *   906207980802252801 "new fog … For background effects, subtlety is key."
@@ -34,6 +37,9 @@ export class Atmosphere {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.field = null;
+    /* 926903893866541057（第 261 轮）：片内是**均匀场**。true 时 rebuild 不铺按层避障（vx/vz 恒 = uWind、
+     * vy = 0），雪粒子不再被实心格重生、雪层 depthTest 关掉（雪迹压在建筑轮廓上），复现片内口径。 */
+    this.uniformWind = false;
 
     // 风向箭头（调试）
     this.arrows = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
@@ -175,6 +181,44 @@ export class Atmosphere {
     if (this.world && this.index) this.rebuild(this.world, this.index);
   }
 
+  /**
+   * 926903893866541057 原作口径（第 261 轮）：片内风场是**均匀场**，雪迹同向等距、近崖壁不偏转、
+   * 穿过建筑轮廓不遮挡。打开后 rebuild 不再铺按层避障，雪不查占用、雪层 depthTest 关掉。
+   * 默认档（按层避障 + 绕流）是本仓超集，保留不动。
+   */
+  setUniformWind(on) {
+    this.uniformWind = !!on;
+    this.snow.material.depthTest = !this.uniformWind;
+    this.snow.material.needsUpdate = true;
+    if (this.world && this.index) this.rebuild(this.world, this.index);
+  }
+
+  /** 只读读数（926903893866541057 验收用）：场的方向离散度 + 雪穿建筑计数。 */
+  windStats() {
+    const f = this.field;
+    if (!f) return null;
+    const b = this.uWind.value, bl = Math.hypot(b.x, b.z) || 1;
+    const devs = [], speeds = [];
+    const stepK = Math.max(1, Math.floor((f.W * f.H * f.LV) / 4000));
+    for (let o = 0; o < f.vx.length; o += stepK) {
+      const sx = f.vx[o], sz = f.vz[o], sl = Math.hypot(sx, sz);
+      if (sl < 1e-9) continue;
+      const cos = (sx * b.x + sz * b.z) / (sl * bl);
+      devs.push((Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI);
+      speeds.push(sl / bl);
+    }
+    const pct = (a, q) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(q * (a.length - 1)))] : 0);
+    let inSolid = 0;
+    for (let k = 0; k < this.snowN; k++) if (this.probes?.occupied(this.snowPos[k * 3], this.snowPos[k * 3 + 1], this.snowPos[k * 3 + 2])) inSolid++;
+    return {
+      uniform: this.uniformWind, depthTest: this.snow.material.depthTest,
+      dirDevDeg: { p50: +pct(devs, 0.5).toFixed(3), max: +(devs.length ? Math.max(...devs) : 0).toFixed(3) },
+      speedRel: { p50: +pct(speeds, 0.5).toFixed(3), max: +(speeds.length ? Math.max(...speeds) : 0).toFixed(3) },
+      dirSamples: devs.length, snowInSolid: inSolid, snowN: this.snowN,
+      base: [+b.x.toFixed(4), +b.y.toFixed(4), +b.z.toFixed(4)],
+    };
+  }
+
   /** 城镇 / 地形变了：重算风场、箭头、雾的范围。 */
   rebuild(world, index) {
     this.world = world; this.index = index;
@@ -211,6 +255,13 @@ export class Atmosphere {
       }
     };
     for (let lv = 0; lv < LV; lv++) {
+      const o0 = lv * W * H;
+      if (this.uniformWind) {
+        /* 926903893866541057 原作口径：每一层每一个格点都是同一个向量 —— 不做法向削减、
+         * 不做贴边加速、不往上抬。片内雪迹因此**处处同向等距**，近崖壁也不偏转。 */
+        for (let k = 0; k < W * H; k++) { vx[o0 + k] = base.x; vz[o0 + k] = base.z; vy[o0 + k] = 0; }
+        continue;
+      }
       // 931196707236392960: "virtual voxel space ... wind simulation".
       // A roof above a tunnel is not solid air below it. Read this layer's bit.
       // The top-height cache remains available only for diagnostics.
@@ -351,7 +402,8 @@ export class Atmosphere {
     let y = Math.random() * (f.maxTop + 4) * this.L + 0.3;
     // 943230624369868800: "snow flakes ... affected by the wind system".
     // Initial/reseeded snow may be under a roof, but never inside an actual bit.
-    if (this.probes.occupied(x, y, z)) y = this.probes.supportBelow(x, z).y + 0.3;
+    // 926903893866541057 原作档：片内雪迹穿建筑（不做遮挡剔除）→ 这一抬也不做。
+    if (!this.uniformWind && this.probes.occupied(x, y, z)) y = this.probes.supportBelow(x, z).y + 0.3;
     this.snowPos[k * 3] = x; this.snowPos[k * 3 + 1] = y; this.snowPos[k * 3 + 2] = z;
   }
   #seedSnow() { for (let k = 0; k < this.snowN; k++) this.#spawn(k, true); }
@@ -373,8 +425,10 @@ export class Atmosphere {
       const nx = x + (v.x * 0.9 + flutter) * dt, ny = y + (v.y * 0.6 - 0.32) * dt, nz = z + (v.z * 0.9 + Math.cos(t * 1.9 + k) * 0.12) * dt;
       // Shared World occupancy, not column height: a cave below a roof is air.
       // Endpoint collision is a voxel approximation, not a swept deformed mesh.
-      if (ny < 0.02 || nx < f.x0 || nz < f.z0 || nx > f.x0 + f.W * RES || nz > f.z0 + f.H * RES || this.probes.occupied(nx, ny, nz)) { this.#spawn(k, false); continue; }
+      // 926903893866541057 原作档：片内雪迹直接压在建筑轮廓上、不剔除 → 不查占用。
+      if (ny < 0.02 || nx < f.x0 || nz < f.z0 || nx > f.x0 + f.W * RES || nz > f.z0 + f.H * RES || (!this.uniformWind && this.probes.occupied(nx, ny, nz))) { this.#spawn(k, false); continue; }
       P[k * 3] = nx; P[k * 3 + 1] = ny; P[k * 3 + 2] = nz;
+      if (this.uniformWind) { this.snowAlpha[k] = .6; continue; }   // 原作档：亮度不随落脚高度变化
       const sup = this.probes.supportBelow(nx, nz, ny), half = Math.max(f.W, f.H) * RES * .5;
       this.snowAlpha[k] = particleContactAlpha(sup ? ny - sup.y : null, Math.hypot(nx - (f.x0 + f.W * RES / 2), nz - (f.z0 + f.H * RES / 2)) / half);
     }

@@ -78,7 +78,7 @@ R51–R60 写码（NOT_RUN，待 Kiro 验收）：统一契约 `src/system-works
 
 **创新 5：课程由实景差距驱动。**
 Voyager 的课程看「当前水平 + 世界状态」。我们的世界状态是真实场景里量出来的差距：圣城竖崖占比 14% 超过阈值 12%、峰高掉了 10 米、十二门徒顶面太平——这些验证指标和用户的每一次「放弃」，都应该直接换算成对某条能力线某一代的需求分，推高它在补学队列里的位置。这样「下一步学什么」由游戏现在哪里最难看决定，而不只是由帖子的时间顺序决定。
-现状：部分有。管线里放了但不能执行的节点会进需求，验证失败会加分。R40（待验收）接上了「指标离阈值多远」：验证检查项带 `metric`（数值 / 阈值 / 方向），夜间重建收集成 `catalog/verification-metrics.json`，`export-learn-queue.mjs` 按 `tools/refactor/metric-gap.mjs` 的公式（越线 2 + 10·相对差距，封顶 6；一成以内临界 0–1；按线取最高）加分重排。现在指标只来自 Node 合成场地上的目标路径（表现层为主），实景指标（圣城竖崖占比等）要等各层 verify / 端到端写 metric 才进来。「用户放弃」没接。
+现状：部分有。管线里放了但不能执行的节点会进需求，验证失败会加分。R40（待验收）接上了「指标离阈值多远」：验证检查项带 `metric`（数值 / 阈值 / 方向），能力扫描收集成 `catalog/verification-metrics.json`，`export-learn-queue.mjs` 按 `tools/refactor/metric-gap.mjs` 的公式（越线 2 + 10·相对差距，封顶 6；一成以内临界 0–1；按线取最高）加分重排。现在指标只来自 Node 合成场地上的目标路径（表现层为主），实景指标（圣城竖崖占比等）要等各层 verify / 端到端写 metric 才进来。「用户放弃」没接。
 落点：R40 接指标差距（已写，待验收），R81–R90 接用户放弃并做成自动。
 
 **创新 6：看分布，不看单张。**
@@ -93,9 +93,9 @@ Voyager 的课程看「当前水平 + 世界状态」。我们的世界状态是
 规矩：凡是「对一批东西逐个做同一种判断」的活，开发模型不许自己逐个读，先交给 JEV 筛，只复核低置信度的那部分。
 现状：已做。通用入口 `tools/jev/ask.py`，按单项缓存（§5.4）。本文件 §8 的「补学队列里多少是看得见的功能」就是用它算的。
 
-**创新 8：夜间重建和晨报。**
-学 Far Cry 的夜间烘焙：每晚无人值守跑一遍——漂移检查、重算能力树、JEV 归线、每个场景的每条目标路径各跑一次、和昨天的结果比。早上给出一页报告：新增了什么能力、哪条线升了级、哪个场景的候选变好或变差了，附同机位前后对照图。「自主学习」和「看得见新增功能」在这一页上合到一起。
-现状：第一版已写（R40，待验收）：`TigerMessenger/tools/nightly/run-nightly.mjs` 一条命令跑完漂移检查、§5.2 ①–⑦、JEV 归线、每条目标路径各一次（纯数据的层在 Node 里用合成场地跑，其余记 NOT_RUN）、单元测试，和上一次快照比，写晨报 `artifacts/nightly/<日期>/morning-report.md`；管线页顶部「夜间晨报」面板读 `artifacts/nightly/latest.json`。还没有：同机位前后对照图（浏览器端到端不在夜间跑）、定时触发。用法见 §5.5。
+**创新 8：能力扫描（R40 叫「夜间重建 / 晨报」，R82 更名，手工触发）。**
+学 Far Cry 的整世界重建：一次扫描跑完漂移检查、重算能力树、JEV 归线、每个场景的每条目标路径各跑一次、和上次扫描的结果比，给出一页报告：自上次以来的提交、新增了什么能力、哪条线升了级、哪个场景的候选变好或变差了，附同机位前后对照图。「自主学习」和「看得见新增功能」在这一页上合到一起。
+现状：`TigerMessenger/tools/scan/run-scan.mjs` 一条命令跑完漂移检查、§5.2 ①–⑦、JEV 归线、每条目标路径各一次（纯数据的层在 Node 里用合成场地跑，其余记 NOT_RUN）、单元测试，和上次扫描的快照比，写 `artifacts/scan/<编号>/scan-report.md`；管线页顶部「能力扫描」气泡读 `artifacts/scan/latest.json`，「重新扫描」按钮复制命令。**手工触发，不挂定时任务**（用户 R82 决定）。还没有：同机位前后对照图（浏览器端到端不在扫描里跑）。用法见 §5.5。
 落点：R40 出第一版脚本（已写，待验收），R81–R90 变成定时任务。
 
 **这八条合起来就是 §1.2 那三个环的咬合方式**：创新 1、4 让学习环的产出可信；创新 2、8 让构建环不靠人拼、不靠人催；创新 3、6 让「好」有据可查；创新 5 把采用环的结果送回学习环；创新 7 让整件事跑得起。
@@ -303,19 +303,19 @@ NODE_PATH_BIN=$NODE python3 TigerMessenger/tools/refactor/jev-classify-tree.py
 
 旧脚本的缓存按整批内容算，清单多一个文件就全部错位重付。已改掉。
 
-### 5.5 夜间重建：一条命令跑完 5.1 + 5.2 + JEV + 目标路径 + 测试（R40，创新 8 第一版）
+### 5.5 能力扫描：一条命令跑完 5.1 + 5.2 + JEV + 目标路径 + 测试（创新 8；R40 夜间重建，R82 更名，手工触发）
 
 ```sh
 cd /Users/panglaohu/Downloads/TigerInBamboo/TigerMessenger
-$NODE tools/nightly/run-nightly.mjs            # 全量（要 python3；JEV 要网络和额度）
-$NODE tools/nightly/run-nightly.mjs --no-jev   # 不跑 JEV 归线
+$NODE tools/scan/run-scan.mjs            # 全量（要 python3；JEV 要网络和额度）
+$NODE tools/scan/run-scan.mjs --no-jev   # 不跑 JEV 归线
 # 其他开关：--skip-drift  --skip-recompute  --skip-tests  --date YYYY-MM-DD  --python <路径>
 ```
 
 - 每步按上面的工作目录起子进程（① / JEV / 测试在仓库根，②–⑦ 在 TigerMessenger），顺序：5.1 → ①②③④ → JEV → ⑤ → 目标路径各跑一次 → ⑥ → ⑦ → 单元测试。JEV 放在 ⑤ 之前，所以 5.4 说的「跑完要重做 ⑤⑥」自然满足。
 - 目标路径：表现层 / 战役 / 山形是纯数据，在 Node 里用合成场地跑一遍并独立验证；别的层要浏览器实景采样，记 NOT_RUN。检查项上的 `metric` 写进 `src/scene-authoring/catalog/verification-metrics.json`，⑥ 用它算「指标差距分」（创新 5，公式在 `tools/refactor/metric-gap.mjs`）。
-- 输出：`artifacts/nightly/<日期>/`（`snapshot.json`、`morning-report.md` 一页晨报：新增能力 / 哪条线升级 / 哪个场景候选变好变差 / 测试红绿，`morning-report.json`，`logs/`），以及 `artifacts/nightly/latest.json`（管线页顶部「夜间晨报」面板读它，没有就显示一行提示）。和「比今天早的最近一份 snapshot.json」比。
-- 有测试红或步骤失败时退出码为 1。不写用户存档、不设默认；浏览器端到端不在夜间跑。
+- 输出：`artifacts/scan/<编号>/`（编号 = 本地时间到分钟 `YYYY-MM-DD-HHMM`；`snapshot.json`、`scan-report.md` 一页报告：自上次以来的提交 / 新增能力 / 哪条线升级 / 哪个场景候选变好变差 / 测试红绿，`scan-report.json`，`logs/`），以及 `artifacts/scan/latest.json`（管线页顶部「能力扫描」气泡读它，没有就显示一行提示；点气泡开 `scan.html`）。和上一次扫描的 `snapshot.json` 比；第一次扫描退到旧的 `artifacts/nightly/<日期>/snapshot.json`。
+- 有测试红或步骤失败时退出码为 1。不写用户存档、不设默认；浏览器端到端不在扫描里跑。
 
 ---
 
@@ -461,7 +461,7 @@ $NODE tools/nightly/run-nightly.mjs --no-jev   # 不跑 JEV 归线
 - R37 火焰（`life/effects.js`）封装为可执行能力，实景里能点着。
 - R38 建筑纹理走廊（`build/doodle-hallway.js` 等）封装。
 - R39 沉积、抛射物两条线封装。
-- R40 `fx.camera` 的路径真实驱动镜头飞一圈。**夜间重建第一版**（创新 8）：一条命令跑完漂移检查、重算、JEV 归线、每条目标路径各一次，产出一页晨报。验证指标离阈值的差距接进补学队列得分（创新 5）。全量重算、统一测试、更新本文件的数字和 §6。
+- R40 `fx.camera` 的路径真实驱动镜头飞一圈。**夜间重建第一版**（创新 8，R82 更名「能力扫描」）：一条命令跑完漂移检查、重算、JEV 归线、每条目标路径各一次，产出一页晨报。验证指标离阈值的差距接进补学队列得分（创新 5）。全量重算、统一测试、更新本文件的数字和 §6。
 - 验收：能力树 27 / 27 条线带 ⚙，解锁前沿为空。
 
 ---
@@ -479,7 +479,7 @@ $NODE tools/nightly/run-nightly.mjs --no-jev   # 不跑 JEV 归线
 **R71–R80 游戏换用最新库**：按场景逐模块把 vendor 副本换成最新库，每换一个做一次同机位对照，结论写进 `tools/refactor/scene-consumer-notes.json`。做到：十二门徒与高山圣城对最新库的落后模块数降到 0 或有书面的保留理由。教训：最新库不一定更好看，对照后变差的不换。
 
 **R81–R90 自主学习闭环真正自动**：
-- 夜间重建变成定时任务（创新 8 完成）：自己做 §5 的漂移检查、重算、JEV 归线、跑全部目标路径、出晨报，不用人提醒。
+- ~~夜间重建变成定时任务~~：R82 用户决定不挂定时任务，改名「能力扫描」，手工触发（`tools/scan/run-scan.mjs`）。
 - 用户的每一次「放弃」和验证指标的差距自动改变补学顺序（创新 5 完成）。
 - 验证失败的经验自动抬高对应缺口在队列里的位置（规则已有，要在真实运行里验证）。
 - 经验和队列可导出到另一台机器复算。
@@ -539,6 +539,7 @@ Playwright 在 `/Users/panglaohu/.cache/codex-runtimes/codex-primary-runtime/dep
 - **实景状态读取竞态**：十二门徒重建场景时 `morrisViewer.scene` 会被换掉，这时读网格数会得到 0。以截图为准，并按 R29 修检测。
 - **相机**：端到端脚本用滚轮缩放，缩过头会钻进山体里，截图一片糊。每张图都要看。
 - **嫁接队列里改过名的文件**：见 §3.1 第 4 条。
+- **学习工坊阶段卡**：卡片数字来自 `api/workshop/learning-snapshot`。改了 `learn/data.js` 要在仓库根目录跑 `python3 tools/build_learning_snapshot.py`，并清掉浏览器 IndexedDB `tm-learning-cache-v1`，否则还是旧数。未实现原因写在 `learning-phase-status.js` 的 `VERDICTS`。
 - **JEV**：批量判断一律走 `tools/jev/ask.py`（单项缓存）。不要再写按整批内容算缓存的脚本。
 
 ## 14. 相关文件

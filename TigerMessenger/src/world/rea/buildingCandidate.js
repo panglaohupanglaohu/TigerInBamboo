@@ -7,7 +7,7 @@
 //   building.probe / preview / compare / revert / commit / unadopt / camera / state（pipeline-bridge）
 import * as THREE from 'three';
 import { morrisViewer } from '../morrisViewer.js';
-import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
+import { ReaBattleStage } from './reaBattleStage.js?v=smoke-r6';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
 import { canyonOffsetDir } from '../canyon.js';
 import { WORLD_RADIUS } from '../worldScale.js';

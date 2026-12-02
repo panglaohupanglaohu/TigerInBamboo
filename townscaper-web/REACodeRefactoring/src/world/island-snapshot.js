@@ -350,6 +350,12 @@ export function haloDarkDotField(size,{dots=.28,seed=911913,dot=2,band=3,strengt
   return out;
 }
 
+/** f0006 原帧实测（TigerMessenger 学习工坊补完，2026-12-02）：536×422 原帧阈值 lum<60 连通域，
+ * 5 岛（2 岛被裁）11 粒独立暗点 = 下限（贴着描边的点会并入描边），岛宽≈110 px：
+ * 点径≈5 px（岛宽 4.5% ⇒ 64² 下 2 纹素格）、点心离描边 5–12 px（均 8 px ⇒ band 3）、
+ * 点内亮度 25 / 海面 140 ⇒ 乘数 .18 ⇒ strength .82；dots .025 ⇒ R14 实心块平均 3.0 粒/岛（60 种子）。 */
+export const DARK_DOTS_F0006=Object.freeze({dots:.025,dot:2,band:3,strength:.82});
+
 /** 减色层材质：乘法混合（dst·src）。场里 1.0 的地方乘 1 = 原样，点处乘 `1-strength` ⇒ 变暗。 */
 export function snapshotDarkDotMaterial(texture,{strength=.65}={}){
   if(!Number.isFinite(strength)||strength<0||strength>1)throw new RangeError('strength must be 0..1');

@@ -1,30 +1,31 @@
 #!/usr/bin/env node
 /**
- * run-nightly.mjs —— 夜间重建第一版（Guide §1.4 创新 8，§9 E 组 R40）。一条命令跑完：
+ * run-scan.mjs —— 能力扫描（Guide §1.4 创新 8；R40 起的「夜间重建」，R82 更名，手工触发，没有定时任务）。一条命令跑完：
  *   §5.1 漂移检查 → §5.2 ①–④ → JEV 归线（可 --no-jev）→ ⑤ → 每条目标路径在 Node 里各跑一次（写 verification-metrics.json）
- *   → ⑥ 补学队列（含指标差距分，创新 5）→ ⑦ 九级成熟度 → 单元测试 → 和上一次的快照比 → 一页晨报。
+ *   → ⑥ 补学队列（含指标差距分，创新 5）→ ⑦ 九级成熟度 → 单元测试 → 和上次扫描的快照比 → 一页扫描报告（附自上次以来的 git 提交）。
  *
  *   cd /Users/panglaohu/Downloads/TigerInBamboo/TigerMessenger
- *   $NODE tools/nightly/run-nightly.mjs                 全量（要 python3 和 JEV 的网络 / 额度）
- *   $NODE tools/nightly/run-nightly.mjs --no-jev        不跑 JEV 归线（离线、省钱）
- *   其他开关：--skip-drift  --skip-recompute（只跑目标路径 + 测试 + 晨报）  --skip-tests  --date YYYY-MM-DD  --python <python3 路径>
+ *   $NODE tools/scan/run-scan.mjs                 全量（要 python3 和 JEV 的网络 / 额度）
+ *   $NODE tools/scan/run-scan.mjs --no-jev        不跑 JEV 归线（离线、省钱）
+ *   其他开关：--skip-drift  --skip-recompute（只跑目标路径 + 测试 + 报告）  --skip-tests  --python <python3 路径>
  *
  * 每步按 Guide 的工作目录起子进程：① 与 JEV、测试在仓库根（python3，环境变量 NODE_PATH_BIN = 本 node），②–⑦ 在 TigerMessenger。
  * 本脚本按自己的位置定位两个目录，不依赖当前目录（但按规矩仍在 TigerMessenger 里跑）。
- * 输出（只写这些，外加 §5.2 本来就会写的 catalog / docs）：
- *   artifacts/nightly/<日期>/snapshot.json         今天的全量快照（明天拿它比）
- *   artifacts/nightly/<日期>/morning-report.md     一页晨报：新增能力、哪条线升级、哪个场景候选变好 / 变差、测试红绿
- *   artifacts/nightly/<日期>/morning-report.json   晨报数据（diff + 摘要）
- *   artifacts/nightly/<日期>/logs/<步骤>.log        每步输出的尾部
- *   artifacts/nightly/latest.json                  指向最新一份（管线页「夜间晨报」面板读它）
+ * 输出（只写这些，外加 §5.2 本来就会写的 catalog / docs）；编号 = 本地时间到分钟（YYYY-MM-DD-HHMM）：
+ *   artifacts/scan/<编号>/snapshot.json      本次的全量快照（下次扫描拿它比）
+ *   artifacts/scan/<编号>/scan-report.md     一页报告：自上次以来的提交、新增能力、哪条线升级、哪个场景候选变好 / 变差、测试红绿
+ *   artifacts/scan/<编号>/scan-report.json   报告数据（diff + 摘要）
+ *   artifacts/scan/<编号>/logs/<步骤>.log     每步输出的尾部
+ *   artifacts/scan/latest.json               指向最新一份（管线页「能力扫描」气泡读它）
+ *   旧的 artifacts/nightly/<日期>/snapshot.json 只作第一次扫描的对比基准，不再写。
  *   src/scene-authoring/catalog/verification-metrics.json   目标路径验证指标（⑥ 读它算指标差距分）
- * 不改用户存档、不设默认、不碰湖上建筑；浏览器端到端不在夜间跑（记 NOT_RUN，晨报列出最近一次 report.json）。
+ * 不改用户存档、不设默认、不碰湖上建筑；浏览器端到端不在扫描里跑（记 NOT_RUN，报告列出最近一次 report.json）。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { planSteps, unitTestList, parseTap, syntheticStage, syntheticField, metricsFromVerify, diffSnapshots, renderMorningReport, latestPointer } from './nightly-lib.mjs';
+import { planSteps, unitTestList, parseTap, syntheticStage, syntheticField, metricsFromVerify, diffSnapshots, renderScanReport, latestPointer, scanId } from './scan-lib.mjs';
 import { metricGap, METRIC_GAP_FORMULA } from '../refactor/metric-gap.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), TM = path.resolve(here, '../..'), ROOT = path.resolve(TM, '..');
@@ -34,7 +35,7 @@ const pad = (n) => String(n).padStart(2, '0'), now = new Date();
 const date = arg('date') || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { console.error('日期格式应为 YYYY-MM-DD：' + date); process.exit(2); }
 if (path.basename(process.cwd()) !== 'TigerMessenger') console.warn('提示：Guide 要求在 TigerMessenger 目录里跑；本脚本按自身位置定位目录，输出不会写错地方。');
-const NIGHTLY = path.join(TM, 'artifacts/nightly'), outRel = `artifacts/nightly/${date}`, OUT = path.join(TM, outRel);
+const id = scanId(now), SCAN = path.join(TM, 'artifacts/scan'), NIGHTLY = path.join(TM, 'artifacts/nightly'), outRel = `artifacts/scan/${id}`, OUT = path.join(TM, outRel);
 fs.mkdirSync(path.join(OUT, 'logs'), { recursive: true });
 const node = process.execPath, python = arg('python') || process.env.PYTHON || 'python3';
 const CATALOG = path.join(TM, 'src/scene-authoring/catalog');
@@ -56,14 +57,14 @@ async function runGoals() {
     fx: async (ids) => { const m = await import('../../src/system-workshop/fx/capabilities.js'), v = await import('../../src/system-workshop/fx/verify.js'), site = syntheticStage(); const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyFx(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
     battle: async (ids) => {
       const m = await import('../../src/system-workshop/battle/capabilities.js'), v = await import('../../src/system-workshop/battle/verify.js'), nl = await import('../../src/system-workshop/battle/nav-lab.js');
-      const site = nl.demoSite(nl.demoNavSample({ gridRadius: 12 })); site.scene = { id: 'nightly', label: '合成舞台（演示岛）' };
+      const site = nl.demoSite(nl.demoNavSample({ gridRadius: 12 })); site.scene = { id: 'scan', label: '合成舞台（演示岛）' };
       const steps = ids.map((id) => ({ id }));
       if (!steps.some((s) => s.id === 'battle.stage')) steps.unshift({ id: 'battle.stage', params: { scale: 5, gridRadius: 12, unitHeight: 0.34 } });
       const report = m.runPlan(site, steps);
       return { report, verify: v.verifyBattle(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) };
     },
     mountain: async (ids) => { const m = await import('../../src/system-workshop/mountain/capabilities.js'), v = await import('../../src/system-workshop/mountain/verify.js'), f = syntheticField(), site = { field: structuredClone(f) }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyMountain(f, site.plan, { steps: report }) }; },
-    building: async (ids) => { const m = await import('../../src/system-workshop/building/capabilities.js'), v = await import('../../src/system-workshop/building/verify.js'), f = syntheticField(), site = { field: structuredClone(f), scene: { id: 'nightly', label: '合成舞台' }, terrain: 'original' }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyBuilding(f, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
+    building: async (ids) => { const m = await import('../../src/system-workshop/building/capabilities.js'), v = await import('../../src/system-workshop/building/verify.js'), f = syntheticField(), site = { field: structuredClone(f), scene: { id: 'scan', label: '合成舞台' }, terrain: 'original' }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyBuilding(f, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
     'apostles-terrain': async (ids) => {
       const m = await import('../../src/system-workshop/apostles-terrain/capabilities.js'), v = await import('../../src/system-workshop/apostles-terrain/verify.js');
       const lv = [], xz = [], edges = [], idx = new Map(); let vi = 0;
@@ -73,8 +74,8 @@ async function runGoals() {
       const report = m.runPlan(site, ids.map((id) => ({ id })));
       return { report, verify: v.verifyApostlesTerrain(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) };
     },
-    relief: async (ids) => { const m = await import('../../src/system-workshop/relief/capabilities.js'), v = await import('../../src/system-workshop/relief/verify.js'), f = syntheticField(), site = { ok: true, n: f.n, cell: f.step, h: f.h, cls: f.cls, seed: 7, scene: 'nightly', label: '合成舞台' }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyRelief(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
-    lightlife: async (ids) => { const m = await import('../../src/system-workshop/lightlife/capabilities.js'), v = await import('../../src/system-workshop/lightlife/verify.js'), f = syntheticField(), site = { n: f.n, step: f.step, L: 0.5, h: f.h.map((x) => (x == null ? -3 : x)), kind: f.cls.map((c) => (c ? 2 : 1)), scene: { id: 'nightly', label: '合成舞台' } }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyLightLife(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
+    relief: async (ids) => { const m = await import('../../src/system-workshop/relief/capabilities.js'), v = await import('../../src/system-workshop/relief/verify.js'), f = syntheticField(), site = { ok: true, n: f.n, cell: f.step, h: f.h, cls: f.cls, seed: 7, scene: 'scan', label: '合成舞台' }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyRelief(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
+    lightlife: async (ids) => { const m = await import('../../src/system-workshop/lightlife/capabilities.js'), v = await import('../../src/system-workshop/lightlife/verify.js'), f = syntheticField(), site = { n: f.n, step: f.step, L: 0.5, h: f.h.map((x) => (x == null ? -3 : x)), kind: f.cls.map((c) => (c ? 2 : 1)), scene: { id: 'scan', label: '合成舞台' } }; const report = m.runPlan(site, ids.map((id) => ({ id }))); return { report, verify: v.verifyLightLife(site, site.plan, { steps: report.map((r) => ({ id: r.id, params: r.params })) }) }; },
   };
   goals = []; metrics = [];
   for (const g of tree.goals) {
@@ -92,7 +93,7 @@ async function runGoals() {
     }
   }
   const tracked = metrics.filter((m) => !m.untracked && m.line);
-  fs.writeFileSync(path.join(CATALOG, 'verification-metrics.json'), JSON.stringify({ schemaVersion: 1, generatedAt: new Date().toISOString(), generator: 'TigerMessenger/tools/nightly/run-nightly.mjs', scene: '合成舞台 / 合成场地（Node，固定输入）', formula: METRIC_GAP_FORMULA, metrics: tracked }, null, 1) + '\n');
+  fs.writeFileSync(path.join(CATALOG, 'verification-metrics.json'), JSON.stringify({ schemaVersion: 1, generatedAt: new Date().toISOString(), generator: 'TigerMessenger/tools/scan/run-scan.mjs', scene: '合成舞台 / 合成场地（Node，固定输入）', formula: METRIC_GAP_FORMULA, metrics: tracked }, null, 1) + '\n');
   return goals;
 }
 
@@ -134,18 +135,27 @@ for (const d of fs.existsSync(path.join(TM, 'artifacts')) ? fs.readdirSync(path.
 const consumers = readJson(path.join(CATALOG, 'scene-consumers.json'));
 // 场景用了哪个模块目录 → 哪条目标路径可能与它有关（保守映射：共享目录 core/world/ui/water 不映射）
 const DIR_GOALS = { 'src/badnorth': ['battle'], 'src/build': ['building'], 'src/terrain': ['mountain', 'relief', 'apostles-terrain'], 'src/light': ['lightlife'], 'src/life': ['lightlife'] };
-const snap = { schemaVersion: 1, date, generatedAt: new Date().toISOString(), generator: 'TigerMessenger/tools/nightly/run-nightly.mjs', flags: argv, node: process.version,
+// 对比基准：上一次扫描的快照；没有就退到最后一份旧夜间快照
+const dirsOf = (base, re) => (fs.existsSync(base) ? fs.readdirSync(base).filter((d) => re.test(d) && fs.existsSync(path.join(base, d, 'snapshot.json'))).sort() : []);
+const prevScanDir = dirsOf(SCAN, /^\d{4}-\d{2}-\d{2}-\d{4}$/).filter((d) => d < id).at(-1), prevNightly = prevScanDir ? null : dirsOf(NIGHTLY, /^\d{4}-\d{2}-\d{2}$/).at(-1);
+const prev = prevScanDir ? readJson(path.join(SCAN, prevScanDir, 'snapshot.json')) : prevNightly ? readJson(path.join(NIGHTLY, prevNightly, 'snapshot.json')) : null;
+if (prev && !prev.scanId && prevNightly) prev.scanId = '旧夜间 ' + prevNightly;
+// 自上次扫描以来的提交（首次：最近 7 天）：总数 + 动到能力库 / 游戏代码的次数
+const gitLines = (args) => { const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }); return r.status === 0 ? r.stdout.split('\n').filter(Boolean) : null; };
+const since = prev?.generatedAt || new Date(now - 7 * 864e5).toISOString(), all = gitLines(['log', `--since=${since}`, '--format=%h|%ad|%s', '--date=short']);
+const capN = gitLines(['log', `--since=${since}`, '--format=%h', '--', 'townscaper-web/REACodeRefactoring/src', 'TigerMessenger/src']);
+const commits = all ? { since: prev?.generatedAt ? since.slice(0, 16).replace('T', ' ') + ' UTC' : null, total: all.length, capability: capN ? capN.length : null, head: all.slice(0, 8).map((l) => { const [hash, d, ...rest] = l.split('|'); return { hash, date: d, subject: rest.join('|').slice(0, 90) }; }) } : null;
+const snap = { schemaVersion: 3, kind: 'scan', trigger: 'manual', scanId: id, commits, date, generatedAt: new Date().toISOString(), generator: 'TigerMessenger/tools/scan/run-scan.mjs', flags: argv, node: process.version,
   steps: results, tests: { drift: tests.drift || null, unit: tests.unit || null }, tree: treeSummary, capabilities, lines, goals, metrics,
   scenes: (consumers?.consumers || []).map((c) => ({ id: c.id, name: c.name, counts: c.counts, different: c.modules.filter((m) => m.state === 'different').map((m) => m.path), absent: c.modules.filter((m) => m.state === 'absent-in-library').map((m) => m.path),
     suggestedGoals: [...new Set(c.modules.flatMap((m) => DIR_GOALS[m.path.split('/').slice(0, 2).join('/')] || []))] })),
   learnQueue: lq ? { generatedAt: lq.generatedAt, metricFormula: lq.metricFormula || null, inputs: lq.inputs, head: (lq.queue || []).slice(0, 6).map((q) => ({ rank: q.rank, score: q.score, line: q.line, lineName: (q.lineName || '').split(/[：:]/)[0], generation: q.generation, title: q.title, metricGap: q.metricGap || null })) } : null, e2e };
-const prevDate = fs.existsSync(NIGHTLY) ? fs.readdirSync(NIGHTLY).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d < date && fs.existsSync(path.join(NIGHTLY, d, 'snapshot.json'))).sort().at(-1) : null;
-const prev = prevDate ? readJson(path.join(NIGHTLY, prevDate, 'snapshot.json')) : null;
+const prevDate = prev?.date || null;
 const diff = diffSnapshots(prev, snap);
 fs.writeFileSync(path.join(OUT, 'snapshot.json'), JSON.stringify(snap, null, 1) + '\n');
-fs.writeFileSync(path.join(OUT, 'morning-report.md'), renderMorningReport(snap, diff));
-fs.writeFileSync(path.join(OUT, 'morning-report.json'), JSON.stringify({ schemaVersion: 1, date, prevDate, diff, steps: results, tests: snap.tests, tree: treeSummary, goals }, null, 1) + '\n');
-fs.writeFileSync(path.join(NIGHTLY, 'latest.json'), JSON.stringify(latestPointer(snap, diff, outRel), null, 1) + '\n');
+fs.writeFileSync(path.join(OUT, 'scan-report.md'), renderScanReport(snap, diff));
+fs.writeFileSync(path.join(OUT, 'scan-report.json'), JSON.stringify({ schemaVersion: 3, kind: 'scan', scanId: id, date, prevDate, prevScan: diff.prevScan, commits, diff, steps: results, tests: snap.tests, tree: treeSummary, goals }, null, 1) + '\n');
+fs.writeFileSync(path.join(SCAN, 'latest.json'), JSON.stringify(latestPointer(snap, diff, outRel), null, 1) + '\n');
 const red = (tests.unit?.fail || 0) + (tests.drift?.fail || 0), bad = results.filter((r) => ['fail', 'error', 'BLOCKED'].includes(r.status) && r.id !== 'jev');
-log(`晨报：${outRel}/morning-report.md · 新增能力 ${diff.newCapabilities.length} · 线升级 ${diff.lineChanges.filter((x) => x.up).length} · 指标变差 ${diff.metricDeltas.filter((x) => x.better === false).length} · 测试 ${red ? red + ' 红' : '全绿（或未跑）'} · 失败步骤 ${bad.map((r) => r.id).join('、') || '无'}`);
+log(`能力扫描 ${id}：${outRel}/scan-report.md · 自上次以来提交 ${commits?.total ?? '?'} · 新增能力 ${diff.newCapabilities.length} · 线升级 ${diff.lineChanges.filter((x) => x.up).length} · 指标变差 ${diff.metricDeltas.filter((x) => x.better === false).length} · 测试 ${red ? red + ' 红' : '全绿（或未跑）'} · 失败步骤 ${bad.map((r) => r.id).join('、') || '无'}`);
 process.exitCode = red || bad.length ? 1 : 0;

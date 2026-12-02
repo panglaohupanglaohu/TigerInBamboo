@@ -3,7 +3,7 @@
 // 并让 vendor battle.js 跳过该单位的方块画法（u.tmRig）。
 import * as THREE from 'three';
 import { createDragonSoldier } from './dragonSoldier.js';
-import { SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=ringstreet-r5';
+import { SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r6';
 
 const DRAGON_SCALE = 3;   // 用户指定：士兵放大 3 倍
 

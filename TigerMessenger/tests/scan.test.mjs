@@ -1,9 +1,9 @@
-// R40 夜间重建第一版（创新 8）：tools/nightly/nightly-lib.mjs 的纯逻辑 + run-nightly.mjs / Guide 的静态接线。
-// 真跑一遍是 Kiro 的事：cd TigerMessenger && $NODE tools/nightly/run-nightly.mjs --no-jev
+// 能力扫描（创新 8；R40 夜间重建 → R82 更名，手工触发）：tools/scan/scan-lib.mjs 的纯逻辑 + run-scan.mjs / Guide 的静态接线。
+// 真跑一遍：cd TigerMessenger && $NODE tools/scan/run-scan.mjs --no-jev
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { planSteps, unitTestList, parseTap, diffSnapshots, renderMorningReport, latestPointer, metricsFromVerify, syntheticStage, DRIFT_TESTS } from '../tools/nightly/nightly-lib.mjs';
+import { planSteps, unitTestList, parseTap, diffSnapshots, renderScanReport, latestPointer, metricsFromVerify, syntheticStage, DRIFT_TESTS, scanId } from '../tools/scan/scan-lib.mjs';
 
 const root = new URL('../../', import.meta.url), read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 
@@ -29,7 +29,7 @@ test('开关：--no-jev 记为跳过；--skip-recompute 只留漂移 / 目标路
 test('单元清单从 test_workshops.py 读，含本轮新增的测试', () => {
   const list = unitTestList(read('TigerMessenger/tools/scene-authoring/test_workshops.py'));
   assert.ok(list.length > 30);
-  for (const n of ['fx-fire', 'fx-hallway', 'fx-sediment-projectiles', 'frontier-unlock', 'fx-camera-flight', 'nightly', 'learn-queue-metric-gap']) assert.ok(list.includes(`TigerMessenger/tests/${n}.test.mjs`), n);
+  for (const n of ['fx-fire', 'fx-hallway', 'fx-sediment-projectiles', 'frontier-unlock', 'fx-camera-flight', 'scan', 'learn-queue-metric-gap']) assert.ok(list.includes(`TigerMessenger/tests/${n}.test.mjs`), n);
 });
 
 test('TAP 解析：汇总行与 not ok 行', () => {
@@ -58,13 +58,14 @@ test('快照对比：新增能力、线升级、指标变好 / 变差按方向�
   const first = diffSnapshots(null, cur); assert.ok(first.first); assert.deepEqual(first.newCapabilities, []);
 });
 
-test('晨报一页：四块（新增能力 / 哪条线升级 / 场景候选变好变差 / 测试红绿）都在；latest.json 摘要字段齐', () => {
+test('扫描报告一页：四块（新增能力 / 哪条线升级 / 场景候选变好变差 / 测试红绿）都在；latest.json 摘要字段齐', () => {
   const prev = snap({ date: '2026-11-23', capabilities: [], lines: { fire: { name: '火焰', level: 0 } } });
-  const cur = snap(), d = diffSnapshots(prev, cur), md = renderMorningReport(cur, d);
-  for (const h of ['# 夜间重建晨报 · 2026-11-24', '## 新增能力', '## 哪条线升级', '## 场景候选变好 / 变差', '## 测试红绿', '## 步骤']) assert.ok(md.includes(h), h);
-  assert.match(md, /`fx\.fire`/); assert.match(md, /火焰：L0 → L5/); assert.match(md, /NOT_RUN|浏览器端到端/);
-  const L = latestPointer(cur, d, 'artifacts/nightly/2026-11-24');
-  assert.equal(L.report, 'artifacts/nightly/2026-11-24/morning-report.md'); assert.equal(L.headline.newCapabilities, 1); assert.equal(L.headline.lineUp, 1);
+  const cur = snap({ scanId: '2026-11-24-0930', commits: { since: null, total: 3, capability: 2, head: [{ hash: 'abc1234', date: '2026-11-24', subject: '能力：火焰' }] } }), d = diffSnapshots(prev, cur), md = renderScanReport(cur, d);
+  for (const h of ['# 能力扫描 · 2026-11-24-0930', '## 自上次扫描以来的提交', '## 新增能力', '## 哪条线升级', '## 场景候选变好 / 变差', '## 测试红绿', '## 步骤']) assert.ok(md.includes(h), h);
+  assert.match(md, /`fx\.fire`/); assert.match(md, /火焰：L0 → L5/); assert.match(md, /NOT_RUN|浏览器端到端/); assert.match(md, /共 3 次提交，其中动到能力库 \/ 游戏代码的 2 次/); assert.match(md, /`abc1234`/);
+  assert.match(md, /上次扫描 2026-11-23/, '旧快照没有 scanId 时按日期标上次');
+  const L = latestPointer(cur, d, 'artifacts/scan/2026-11-24-0930');
+  assert.equal(L.report, 'artifacts/scan/2026-11-24-0930/scan-report.md'); assert.equal(L.kind, 'scan'); assert.equal(L.trigger, 'manual'); assert.equal(L.scanId, '2026-11-24-0930'); assert.equal(L.commits.total, 3); assert.equal(L.headline.newCapabilities, 1); assert.equal(L.headline.lineUp, 1);
   assert.equal(L.tests.unit.fail, 0); assert.deepEqual(L.tree.frontier, []);
 });
 
@@ -74,10 +75,15 @@ test('指标收集：检查项上的 metric 带线与阈值，verify.metrics 的
   assert.ok(syntheticStage().grid.length > 100);
 });
 
-test('run-nightly.mjs 与 Guide §5 接线', () => {
-  const src = read('TigerMessenger/tools/nightly/run-nightly.mjs');
-  assert.match(src, /latest\.json/); assert.match(src, /morning-report\.md/); assert.match(src, /verification-metrics\.json/); assert.match(src, /spawnSync\(/);
+test('扫描编号：本地时间到分钟', () => {
+  assert.equal(scanId(new Date(2026, 10, 25, 9, 5)), '2026-11-25-0905');
+  assert.equal(scanId(new Date(2026, 0, 1, 23, 59)), '2026-01-01-2359');
+});
+
+test('run-scan.mjs 与 Guide §5 接线（手工触发，不挂定时任务）', () => {
+  const src = read('TigerMessenger/tools/scan/run-scan.mjs');
+  assert.match(src, /latest\.json/); assert.match(src, /scan-report\.md/); assert.match(src, /artifacts\/scan/); assert.match(src, /verification-metrics\.json/); assert.match(src, /spawnSync\(/);
   assert.match(src, /s\.cwd === 'root' \? ROOT : TM/);
-  const guide = read('TigerMessenger/docs/CAPABILITY_PIPELINE_GUIDE.md'); assert.match(guide, /tools\/nightly\/run-nightly\.mjs/);
-  assert.match(read('TigerMessenger/pipeline.html'), /nightly-report/);
+  const guide = read('TigerMessenger/docs/CAPABILITY_PIPELINE_GUIDE.md'); assert.match(guide, /tools\/scan\/run-scan\.mjs/);
+  const html = read('TigerMessenger/pipeline.html'); assert.match(html, /id="scan-report"/); assert.match(html, /scan-panel\.js/); assert.doesNotMatch(html, /nightly/);
 });

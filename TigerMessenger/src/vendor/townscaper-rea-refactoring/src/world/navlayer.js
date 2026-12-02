@@ -23,6 +23,10 @@ export class NavLayer {
     this.lines.visible = this.nodes.visible = false;
     this.group.add(this.stairs, this.lines, this.nodes);
     this.nav = null;this.woodLadders=false;this.ladderDiagnostics=[];
+    // r410：台阶几何原来是「一架梯一簇三角、全并进同一个 BufferGeometry」，没有逐梯索引 ——
+    // 于是「画出来的面 = 高度场」这种判据只能靠包围盒猜归属，同格多梯互盖就必错（r409 因此整块回滚）。
+    // 这里给每架梯记下它在 position 数组里的**顶点区间**与每级台阶的子区间，判据只读自己那一段。
+    this.stairBuckets=[];
     // 917405214638006273：片子里的调试层是「每格一个点 + 黄线连到邻格」的可走图（统一黄、无渐变），
     // 不是最短路树。两种画法共用同一批 LineSegments/Points，靠 walkGraph 切。
     this.walkGraph=false;this._world=null;this._shape=null;this.walkStats=null;
@@ -32,9 +36,18 @@ export class NavLayer {
   set showStairs(on) { this.stairs.visible = on; }
   set walk(on) { this.walkGraph = on; this.nodes.material.color.set(on ? 0xffe23a : 0xffffff); if (this._world) this.refresh(this._world, this._shape); }
 
+  /** 某一架梯在**绘制帧**（cage 形变后）里的局部参数：d = 离墙距离（往低格为正）、along = 沿墙偏移。
+   *  只做定位，不算高度 —— 高度公式留给调用方，别拿被测实现当期望。 */
+  stairLocal(b, x, z) {
+    const { mx, mz, ux, uz, len, vx, vz } = b;
+    return { d: (x - mx) * vx + (z - mz) * vz, along: (x - mx) * ux / len + (z - mz) * uz / len };
+  }
+  bucketOf(cell, edge) { return this.stairBuckets.find((b) => b.cell === cell && b.edge === edge) ?? null; }
+
   refresh(world, shape) {
     this._world = world; this._shape = shape;
     const nav = (this.nav = buildNav(world));
+    this.stairBuckets = [];
     const L = this.L;this.ladderDiagnostics=[];this.stairs.material.color.set(this.woodLadders?0x85664c:0xbfb197);
     const at = (p, s) => (shape ? shape.at(p, s) : [p.x, p.z]);
 
@@ -62,7 +75,12 @@ export class NavLayer {
         if(!ch.profile){this.ladderDiagnostics.push({cell:c.id,edge:i,contact:ch.contact});continue;}
         this.ladderDiagnostics.push({cell:c.id,edge:i,...ch.profile,contact:ch.contact});for(const rail of ch.profile.rails)rod(rail.a,rail.b,.018);for(const rung of ch.profile.rungs)rod(rung.a,rung.b,.014);continue;
       }
+      // 顶点区间从这里开始记：box 是非索引几何，每一级 = bp.length/3 个顶点
+      const per = bp.length / 3;
+      const bucket = { cell: c.id, edge: i, rise, steps, width, depth, level: h, len,
+        mx, mz, ux, uz, vx, vz, startVertex: pos.length / 3, stride: per, stepStart: [] };
       for (let k = 0; k < steps; k++) {
+        bucket.stepStart.push(pos.length / 3 - bucket.startVertex);
         const top = h * L + (rise * L * (steps - k)) / steps;          // 最靠墙的一级最高
         const cx = mx + vx * (depth * (k + 0.5)), cz = mz + vz * (depth * (k + 0.5));
         const y0 = h * L - 0.02;
@@ -75,6 +93,8 @@ export class NavLayer {
           v.set(bn[j], bn[j + 1], bn[j + 2]).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
         }
       }
+      bucket.vertexCount = pos.length / 3 - bucket.startVertex;
+      this.stairBuckets.push(bucket);
     }
     box.dispose();
     const sg = new THREE.BufferGeometry();

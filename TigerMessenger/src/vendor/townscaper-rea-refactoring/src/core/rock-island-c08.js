@@ -6,6 +6,12 @@
 import { cornerCutPlan, cornerFootprint } from './corner-footprint.js';
 import { MAX_LEVEL } from './world.js';
 
+// 顶点色按**线性**直传（three 不会对 color attribute 做色彩空间转换），故这里写的是
+// sRGB 意图 (158,184,148) 顶 / (128,140,184) 墙 / 青 (87,214,219) / 黄 (242,230,66) 对应的线性值。
+export const ROCK_ISLAND_PALETTE = Object.freeze({
+  top: [.342, .477, .296], wall: [.214, .264, .477], cyan: [.094, .673, .710], yellow: [.890, .787, .055],
+});
+
 export function rockIslandMesh(world, { cut = .5, L = .5 } = {}) {
   const grid = world.grid, plan = cornerCutPlan(grid);
   if (!plan.bipartite) throw new RangeError('rocky island needs an all-quad bipartite grid');
@@ -15,7 +21,7 @@ export function rockIslandMesh(world, { cut = .5, L = .5 } = {}) {
   const P = [], C = [], lines = [];
   const tri = (a, b, c, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1, d = .55 + .45 * Math.abs((n[0] * .35 + n[1] * .85 + n[2] * .4) / l); for (const q of [a, b, c]) { P.push(...q); C.push(col[0] * d, col[1] * d, col[2] * d); } };
   let cutCorners = 0, walls = 0;
-  const TOP = [.62, .72, .58], WALL = [.5, .55, .72];
+  const TOP = ROCK_ISLAND_PALETTE.top, WALL = ROCK_ISLAND_PALETTE.wall;
   for (let l = 1; l <= maxG; l++) {
     const inR = (c) => world.ground(c) >= l;
     for (const c of grid.cells) {
@@ -42,6 +48,87 @@ export function rockIslandMesh(world, { cut = .5, L = .5 } = {}) {
     }
   }
   return { position: P, color: C, lines, cutCorners, walls, levels: maxG };
+}
+
+/* ---------------------------------------------------------------------------
+ * 阶段流水线（同帖 1471817524148940807 的节拍，r281 按 556 帧联系表读出）：
+ *   blank（只剩海面）→ wire（纯白线框：岛轮廓 + 内部三角网）→ shaded（无光照平灰实心）
+ *   → cuts（灰实心 + 方格线 + 切角处的青/黄「V」标记 = 二分着色的那一对对角）
+ *   → solid（顶面灰绿 / 墙面粉蓝 + 墙面竖缝 + 台地上的白色小方块）→ 环绕运镜 → 换岛重来。
+ * solid 与 rockIslandMesh 逐字节相同（测试直接对账），故这层只加「看得见」的附件，不改几何。
+ * ------------------------------------------------------------------------- */
+export const ROCK_ISLAND_STAGES = Object.freeze(['blank', 'wire', 'shaded', 'cuts', 'solid']);
+
+export function rockIslandStage(world, { cut = .5, L = .3 } = {}) {
+  const grid = world.grid, plan = cornerCutPlan(grid);
+  if (!plan.bipartite) throw new RangeError('rocky island needs an all-quad bipartite grid');
+  const vcells = new Map();
+  for (const c of grid.cells) for (const p of c.pts) (vcells.get(p.id) || vcells.set(p.id, []).get(p.id)).push(c);
+  const maxG = Math.max(0, ...grid.cells.map((c) => world.ground(c)));
+  const P = [], C = [], lines = [], seams = [], MP = [], MC = [];
+  const tri = (a, b, c, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1, d = .55 + .45 * Math.abs((n[0] * .35 + n[1] * .85 + n[2] * .4) / l); for (const q of [a, b, c]) { P.push(...q); C.push(col[0] * d, col[1] * d, col[2] * d); } };
+  const mark = (a, b, col) => { MP.push(a[0], a[1], a[2], b[0], b[1], b[2]); MC.push(...col, ...col); };
+  let cutCorners = 0, cutTop = 0, walls = 0, marks = 0;
+  const TOP = ROCK_ISLAND_PALETTE.top, WALL = ROCK_ISLAND_PALETTE.wall, CYAN = ROCK_ISLAND_PALETTE.cyan, YELLOW = ROCK_ISLAND_PALETTE.yellow;
+  for (let l = 1; l <= maxG; l++) {
+    const inR = (c) => world.ground(c) >= l;
+    for (const c of grid.cells) {
+      if (c.n !== 4 || !inR(c)) continue;
+      const corners = c.pts.map((p) => plan.cut.has(p.id) && !vcells.get(p.id).every(inR) && vcells.get(p.id).length >= 1);
+      const f = cornerFootprint(c, { cut, corners }); cutCorners += corners.filter(Boolean).length;
+      const pts = f.points, y0 = (l - 1) * L, y1 = l * L;
+      if (world.ground(c) === l) {
+        for (let i = 1; i + 1 < pts.length; i++) tri([pts[0].x, y1, pts[0].z], [pts[i + 1].x, y1, pts[i + 1].z], [pts[i].x, y1, pts[i].z], TOP);
+        for (let i = 0; i < 4; i++) { const a = c.pts[i], b = c.pts[(i + 1) % 4]; lines.push(a.x, y1 + .004, a.z, b.x, y1 + .004, b.z); }
+        // cuts 档的「V」：被切的那一对对角上，各从角点拉两条切边（apex 在角点）
+        if (cut > 0) for (let i = 0; i < 4; i++) {
+          if (!corners[i]) continue;
+          const p = c.pts[i], a = c.pts[(i + 3) % 4], b = c.pts[(i + 1) % 4];
+          // 两色按「隔格交替」复现（片中两色语义不可考：切角顶点图二分着色后，同一格的两处切角
+          // 恒为对角、同色，故按格 id 交替才对得上片内相邻格一青一黄的观感）
+          const col = c.id % 2 ? YELLOW : CYAN;
+          mark([p.x, y1 + .006, p.z], [p.x + (a.x - p.x) * cut, y1 + .006, p.z + (a.z - p.z) * cut], col);
+          mark([p.x, y1 + .006, p.z], [p.x + (b.x - p.x) * cut, y1 + .006, p.z + (b.z - p.z) * cut], col);
+          marks++; cutTop++;
+        }
+      }
+      const walled = new Array(pts.length).fill(false);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        let shared = false;
+        for (let e = 0; e < 4; e++) {
+          const p = c.pts[e], q = c.pts[(e + 1) % 4], dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz);
+          const off = (r) => Math.abs((r.x - p.x) * dz - (r.z - p.z) * dx) / len;
+          if (off(a) < 1e-7 && off(b) < 1e-7) { const n = c.edgeNeighbors[e]; shared = n >= 0 && inR(grid.cells[n]); break; }
+        }
+        if (shared) continue;
+        walled[i] = true; walled[(i + 1) % pts.length] = true;
+        tri([a.x, y0, a.z], [a.x, y1, a.z], [b.x, y1, b.z], WALL); tri([a.x, y0, a.z], [b.x, y1, b.z], [b.x, y0, b.z], WALL); walls++;
+      }
+      // 墙面竖缝：只在真有墙的折点上拉（片中每个折点一条竖线，把墙分成一块块）
+      if (y1 > y0) for (let i = 0; i < pts.length; i++) if (walled[i]) seams.push(pts[i].x, y0, pts[i].z, pts[i].x, y1, pts[i].z);
+    }
+  }
+  // 白色小方块：片内十余个白块全落在**最高台地的顶面内部**（边上那一圈没有）→ 取「最高层且
+  // 四个邻居也都在同一层」的格。原语义（占位？单位？标记？）不可考，只复现形制与落点范围。
+  const blocks = [];
+  if (maxG > 0) for (const c of grid.cells) {
+    if (world.ground(c) !== maxG) continue;
+    let inner = true;
+    for (let i = 0; i < c.n; i++) { const n = c.edgeNeighbors[i]; if (n < 0 || world.ground(grid.cells[n]) !== maxG) { inner = false; break; } }
+    if (inner) blocks.push({ x: c.cx, y: maxG * L, z: c.cz, cell: c.id });
+  }
+  // 片内是十余个**互不相连**的白块（不是一整片白台面）→ 贪心按最小间距挑，避免相邻块连成一片
+  const q0 = grid.cells.find((c) => c.n === 4) || grid.cells[0];
+  const edge = Math.hypot(q0.pts[1].x - q0.pts[0].x, q0.pts[1].z - q0.pts[0].z);
+  const kept = [], minD = edge * 1.6;
+  for (const b of blocks) { if (kept.every((k) => Math.hypot(k.x - b.x, k.z - b.z) >= minD)) kept.push(b); if (kept.length >= 18) break; }
+  return {
+    stages: ROCK_ISLAND_STAGES,
+    solid: { position: P, color: C },
+    lines, seams, cuts: { position: MP, color: MC },
+    blocks: kept, blocksPlateau: blocks.length, cutCorners, cutTop, walls, marks, levels: maxG,
+  };
 }
 
 /* ---------------------------------------------------------------------------

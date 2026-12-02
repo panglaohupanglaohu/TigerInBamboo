@@ -190,7 +190,7 @@ export function storeyHouseModule(n, floors, { inset = .76, roof = .45, seed = 0
  * corners with the houses as module-containing cells, then deform the module into each prism.
  * floors: integer (all houses that tall) or 'mixed' (1..maxFloors per house, hashed).
  * Returns the corner sampler used, so terrain and houses are meshed from the same corners. */
-export function planetHouses(world, planet, { seed = 3, density = .5, floors = 1, maxFloors = 3, minGround = 2, relax = true, iters = 40, solver = 'spring', maxLean = 30 } = {}) {
+export function planetHouses(world, planet, { seed = 3, density = .5, floors = 1, maxFloors = 3, minGround = 2, relax = true, iters = 40, solver = 'spring', maxLean = 30, wide = 'none' } = {}) {
   const mixed = floors === 'mixed';
   if ((!mixed && (!Number.isInteger(floors) || floors < 1)) || !Number.isInteger(maxFloors) || maxFloors < 1 || !(density >= 0 && density <= 1)) throw new RangeError('Invalid planet house options');
   const hash = (i) => { let x = Math.imul((i | 0) ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
@@ -204,7 +204,7 @@ export function planetHouses(world, planet, { seed = 3, density = .5, floors = 1
     placed.push({ cell: c.id, ground: g, top: g + nf, floors: nf });
   }
   world.touch();
-  const at = cornerPositions({ ...planet, H: world.cells.map((c) => world.top(c)) }, { relax, iters, solver, maxLean });
+  const at = cornerPositions({ ...planet, H: world.cells.map((c) => world.top(c)) }, { relax, iters, solver, maxLean, wide });   // wide：第 58 批 terra 宽高原收分（planet-taper.js）
   const position = [], part = [], house = [];
   placed.forEach(({ cell, ground, floors: nf }, hi) => {
     const c = world.cells[cell];

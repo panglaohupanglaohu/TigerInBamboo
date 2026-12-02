@@ -9,7 +9,7 @@ const OUT = 'artifacts/coverage/snapshot-plate-r416.png';
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   try {
-    await page.goto('http://localhost:8769/snapshot.html', { waitUntil: 'load' });
+    await page.goto('http://localhost:8769/snapshot.html?darkdots=0', { waitUntil: 'load' });
     await page.waitForFunction(() => window.snapshotReview?.ready, null, { timeout: 90000 });
     const geo = await page.evaluate(() => ({ ...window.snapshotPlate }));
     assert.equal(geo.inset, .113);

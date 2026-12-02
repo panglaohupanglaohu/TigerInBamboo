@@ -27,6 +27,11 @@ export function fillTerrainDepressions(world,{microSlope=0,rivers='clear',riverO
   const level=new Int16Array(world.cells.length);for(const lake of r.lakes)for(const id of lake.cells)level[id]=lake.level;
   world.lakes={level,lakeOf:lc.lakeOf,lakes:r.lakes.map(l=>({...l,rim:rimOf(world,l)})),parent:r.parent,beds:Int16Array.from(heights)};
   r.invalidatedRiverCells=0;r.waterCells=r.lakes.reduce((a,l)=>a+l.area,0);
+  // 第 58 批 terra（GAP「湖水 + 河道重算」）：湖水模式下 rivers:'replan' 以前被忽略（旧河标照留）。
+  // 现在走联合重建：湖格是流量穿过的水面、湖岸不被挖低，湖重建后仍 live。
+  if(rivers==='replan'){world.river.fill(0);world.touch();r.riverNetwork=rebuildRiverNetwork(world,{...riverOptions,joint:true});
+   const surf=world.cells.map(c=>level[c.id]>0?level[c.id]:world.ground(c));r.minimaAfter=localMinima(world.cells,surf).length;r.drained=drainedCells(world.cells,surf).share;
+   r.version=world.version;world.lakes.version=world.version;world.drainage=r;return r;}
   r.minimaAfter=localMinima(world.cells,r.filled).length;r.drained=drainedCells(world.cells,r.filled).share;
   r.version=world.version;world.lakes.version=world.version;world.drainage=r;return r;
  }

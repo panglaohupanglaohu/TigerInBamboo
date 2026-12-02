@@ -9,7 +9,7 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   try {
-    await page.goto('http://localhost:8769/snapshot.html', { waitUntil: 'load' });
+    await page.goto('http://localhost:8769/snapshot.html?darkdots=0', { waitUntil: 'load' });
     await page.waitForFunction(() => window.snapshotReview?.ready, null, { timeout: 60000 });
     const review = await page.evaluate(() => ({ size: snapshotReview.size, occupied: snapshotReview.occupied, vertices: snapshotReview.vertices, layers: snapshotReview.layers, falseColor: snapshotReview.falseColor }));
     assert.equal(review.size, 64);

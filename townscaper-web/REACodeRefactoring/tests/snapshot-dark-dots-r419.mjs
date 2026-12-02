@@ -7,7 +7,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return{url:${JSON.stringify(pathToFileURL(join(root, 'vendor/three.module.js')).href)},shortCircuit:true};return n(s,c);}`));
-const { haloDarkDotField, haloDarkDotStats } = await import('../src/world/island-snapshot.js');
+const { haloDarkDotField, haloDarkDotStats, DARK_DOTS_F0006 } = await import('../src/world/island-snapshot.js');
 
 const N = 64;
 // 一个居中的实心圆盘（半径 14），外面一圈是「雾」
@@ -71,6 +71,20 @@ assert(loose.dots > tight.dots, `密度应单调：${tight.dots} → ${loose.dot
 // ⑦ 参数校验
 for (const bad of [{ strength: 2 }, { dot: 0 }, { band: 0 }, { dots: 0 }, { dots: 1.5 }]) {
   assert.throws(() => haloDarkDotField(N, { dots: .3, seed: 1, dot: 2, band: 3, strength: .5, mask, ...bad }), RangeError);
+}
+
+// ⑧ f0006 实测预设：每岛约 3 粒（原帧 11 粒/5 岛为下限）、点内乘数 .18、点外不动
+{
+  const sq = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (Math.max(Math.abs(x - 32), Math.abs(y - 32)) <= 14) sq[y * N + x] = 1;
+  let sum = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = haloDarkDotStats(haloDarkDotField(N, { ...DARK_DOTS_F0006, seed, mask: sq }), { strength: DARK_DOTS_F0006.strength });
+    assert.equal(s.outsideChanged, 0);
+    if (s.dots) assert(Math.abs(s.meanMul - .18) < 1e-3, `点内乘数应为 .18：${s.meanMul}`);
+    sum += s.dots;
+  }
+  assert(sum / 60 >= 2 && sum / 60 <= 4, `f0006 预设每岛应 2–4 粒：${sum / 60}`);
 }
 
 console.log('snapshot-dark-dots-r419 PASS', JSON.stringify({ ...st, loose: loose.dots, tight: tight.dots, outOfBand, inSolid }));

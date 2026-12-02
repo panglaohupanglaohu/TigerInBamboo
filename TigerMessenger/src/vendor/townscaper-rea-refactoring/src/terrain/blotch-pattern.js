@@ -4,6 +4,9 @@
 // 边缘压暗与细颗粒全同源；场仍是本地 fbm（裁判为手写图集通道，细卷边属原素材）。
 export const BLOTCH_GLSL = `
 uniform float uBlotchLevel;
+// 换板淡出：板高 uBlotchLevel 的几分之几用来在 y=k·L 处把上下两块板的花纹互插。
+// 默认 0 = 逐字节回到旧口径（r316 前所有证据都按这个口径量的）。见 blotch-level-seam-r316.md。
+uniform float uBlotchFade;
 uniform float uBlotchStyleMode;
 uniform vec4 uBlotchStyle;
 float bh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -14,8 +17,7 @@ float bfbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += 
 float bwHash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float bwNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bwHash(i),bwHash(i+vec2(1.,0.)),f.x),mix(bwHash(i+vec2(0.,1.)),bwHash(i+vec2(1.,1.)),f.x),f.y);}
 float bwWobble(vec2 p){return bwNoise(p)*.72+bwNoise(p*2.07+17.3)*.28;}
-vec3 blotchTone(vec3 w) {
-  float level = floor(w.y / max(uBlotchLevel, 0.00001) + 0.01);
+vec3 blotchToneAt(vec3 w, float level) {
   // 1480635131614355459 全片实测：色斑边界是 20–30px 的宽带渐变（4× 放大看不到硬台阶），
   // 色阶连续而不是三档，所以大斑块才能"藏住多边形"而不留下色带棱线。这里是该口径的默认实现。
   if (uBlotchStyleMode > 1.5) {
@@ -57,4 +59,19 @@ vec3 blotchTone(vec3 w) {
     return t;
   }
   return vec3(b < 0.42 ? 0.8 : b < 0.58 ? 1.0 : 1.14);
+}
+// 换板接缝：场里 y 只通过 level 进入（w.xz 是定义域），所以同一块板内沿 y 完全不变、
+// 跨板整条换花纹 —— 台阶地形上看不见（板边与台地边沿重合），但连续坡面上就是一道硬横带。
+// 合成坡实测：板内一阶差分恒 0，换板处 18.3/255（legacy）/ 29.3/255（mode 2）。
+// 修法：只在板边界 ±(uBlotchFade·L) 内把相邻两块板的花纹线性互插，边界处各占一半 → 两侧连续。
+vec3 blotchTone(vec3 w) {
+  float L = max(uBlotchLevel, 0.00001);
+  float lv = w.y / L + 0.01;      // 与旧口径同相位（+0.01 会把换板线提前 0.01·L）
+  float l0 = floor(lv);
+  float band = clamp(uBlotchFade, 0.0, 0.499);
+  if (band <= 0.0) return blotchToneAt(w, l0);   // 默认：不走下面任何一支
+  float f = fract(lv);
+  if (f < band) return mix(blotchToneAt(w, l0), blotchToneAt(w, l0 - 1.0), .5 * (1.0 - f / band));
+  if (f > 1.0 - band) return mix(blotchToneAt(w, l0), blotchToneAt(w, l0 + 1.0), .5 * (f - (1.0 - band)) / band);
+  return blotchToneAt(w, l0);
 }`;

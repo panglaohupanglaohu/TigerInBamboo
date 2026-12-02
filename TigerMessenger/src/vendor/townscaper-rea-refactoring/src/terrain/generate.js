@@ -19,11 +19,12 @@ import {depressionFill} from '../core/depression-fill.js';
 
 import { addFeatures } from './features.js';
 import { placeLedges, thinLedges } from './thin-platform.js';
+import { ensureReach } from './walk-reach.js';
 import { fbm, ridged, clamp01, smoothstep, makeRng } from '../core/noise.js';
 
 export function generateTerrain(world, {
   seed = 7, maxLevels = 8, towers = 3, canyons = true, rivers = 2, caves = 2, beach = true, features = true, drainage = false, riverNetwork = false, softSlopes = false, setback = 0,
-  riverRelax = false, lakes = false, erosion = null, basins = 0, softRelax = false, ledges = 0, shoreSoft = 0, gateSteps = 0, steepen = 0,
+  riverRelax = false, lakes = false, erosion = null, basins = 0, softRelax = false, ledges = 0, shoreSoft = 0, gateSteps = 0, steepen = 0, reach = false,
 } = {}) {
   // r55: riverRelax = BFS gentle-slope collapse around carved rivers; lakes = joint lake/hole rebuild
   // (water-mode fill + every dangling river and every lake spill re-linked to the sea); erosion = stream power.
@@ -164,6 +165,9 @@ export function generateTerrain(world, {
   // 可站可走（top==ground 进可走图），落差 ≤2 的邻边 buildNav 放楼梯，ladderContact 判 thinPlatform。
   world.ledgeReport = ledges > 0 ? placeLedges(world, { seed: seed + 67, count: ledges }) : null;
   if (world.ledgeReport?.ledges.length) world.thinLedges = thinLedges(world);
+
+  // 8c) 可走修补（walk-reach.js，917405214638006273，默认关）：把其余可走分量逐个沿路线补台阶/削台接回主分量。
+  world.reachReport = reach ? ensureReach(world, reach === true ? {} : reach) : null;
 
   world.drainage = drainage ? fillTerrainDepressions(world, drainage===true?{}:drainage) : null;
   let joint = null;

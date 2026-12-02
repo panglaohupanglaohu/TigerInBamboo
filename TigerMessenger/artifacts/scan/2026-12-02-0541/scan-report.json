@@ -1,0 +1,1267 @@
+{
+ "schemaVersion": 3,
+ "kind": "scan",
+ "scanId": "2026-12-02-0541",
+ "date": "2026-12-02",
+ "prevDate": "2026-11-25",
+ "prevScan": "旧夜间 2026-11-25",
+ "commits": {
+  "since": "2026-11-24 18:24 UTC",
+  "total": 67,
+  "capability": 59,
+  "head": [
+   {
+    "hash": "f90201af4",
+    "date": "2026-12-02",
+    "subject": "Merge REACodeRefactoring r57–r62e capability completion into main"
+   },
+   {
+    "hash": "d14e663ff",
+    "date": "2026-12-02",
+    "subject": "修复海面倒影画到低岸陆地上的问题"
+   },
+   {
+    "hash": "1c07af10d",
+    "date": "2026-12-02",
+    "subject": "REACodeRefactoring r62e: capability registry, coverage 230/0/0, docs, regression artifacts"
+   },
+   {
+    "hash": "e58fb4b66",
+    "date": "2026-12-02",
+    "subject": "REACodeRefactoring r62d: spheretown wide-plateau guarded taper"
+   },
+   {
+    "hash": "b688aae48",
+    "date": "2026-12-02",
+    "subject": "REACodeRefactoring r62c: floatprobe real-device matrix (Metal + SwiftShader)"
+   },
+   {
+    "hash": "189f8d150",
+    "date": "2026-12-02",
+    "subject": "REACodeRefactoring r62b: church porch in niche, chalk cliff theme with save metaVer"
+   },
+   {
+    "hash": "2dced52d2",
+    "date": "2026-12-02",
+    "subject": "REACodeRefactoring r62a: original keyframe rig (14 clips) and hitfx wired into main battle"
+   },
+   {
+    "hash": "5295b3953",
+    "date": "2026-12-02",
+    "subject": "学习工坊第 419 轮：快照光圈暗点、白模档水面收彩、战役支路纯黄 + 端点深黄环"
+   }
+  ]
+ },
+ "diff": {
+  "first": false,
+  "prevDate": "2026-11-25",
+  "prevScan": "旧夜间 2026-11-25",
+  "newCapabilities": [
+   {
+    "id": "apostles.palette",
+    "name": "十二门徒库地形色",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "apostles.soft",
+    "name": "十二门徒软坡",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "building.joint-wfc",
+    "name": "联合 WFC 摆建筑群",
+    "line": "building",
+    "level": 7,
+    "label": "L7（缺 ④）"
+   },
+   {
+    "id": "building.prefabs",
+    "name": "多格 prefab 目录",
+    "line": "wfc",
+    "level": 7,
+    "label": "L7（缺 ④）"
+   },
+   {
+    "id": "building.sites",
+    "name": "建筑选址",
+    "line": "grid",
+    "level": 7,
+    "label": "L7（缺 ④）"
+   },
+   {
+    "id": "relief.cliff",
+    "name": "硬崖（陡崖省台阶）",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "relief.ledge",
+    "name": "薄台与攀爬（崖边梯子）",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "relief.overhang",
+    "name": "悬垂（崖顶岩檐）",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "relief.passes",
+    "name": "三遍（等高线 = 层界格边）",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "relief.soft",
+    "name": "软坡（缓坡省连续）",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "relief.valley",
+    "name": "河谷（开河 + 填洼）",
+    "line": "terrain",
+    "level": 7,
+    "label": "L7"
+   },
+   {
+    "id": "mountain.pathway",
+    "name": "栈道走廊",
+    "line": "terrain",
+    "level": 6,
+    "label": "L6（缺 ④）"
+   },
+   {
+    "id": "mountain.terrace",
+    "name": "台地断层",
+    "line": "terrain",
+    "level": 6,
+    "label": "L6（缺 ④）"
+   }
+  ],
+  "removedCapabilities": [],
+  "lineChanges": [
+   {
+    "line": "wfc",
+    "name": "模块约束",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "terrain",
+    "name": "地形",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "sphere",
+    "name": "球面",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "shore",
+    "name": "岸线",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "reflection",
+    "name": "倒影",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "lines",
+    "name": "描线与纹理",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "building",
+    "name": "建筑",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "sediment",
+    "name": "岩层",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "projectiles",
+    "name": "弹道",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "tools",
+    "name": "工具",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "campaign",
+    "name": "战役",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "fire",
+    "name": "火焰",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "ui-decoration",
+    "name": "界面装饰",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "palette",
+    "name": "配色",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "camera",
+    "name": "镜头",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "combat",
+    "name": "战斗反馈",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "water-effects",
+    "name": "水的消费者",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "line": "hallway",
+    "name": "建筑纹理",
+    "from": 6,
+    "to": 7,
+    "up": true
+   }
+  ],
+  "capabilityLevelChanges": [
+   {
+    "id": "animals.birds",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "battle.garrison",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "battle.navFinePortals",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "battle.navFooting",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "battle.navTraffic",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "battle.stage",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "battle.waves",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "build.assembly",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "build.lighthouse",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "build.lighthouse-light",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "building.edit",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "effects.fire",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "effects.smoke",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.camera",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.campaign",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.fire",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.hallway",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.ornament",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.projectiles",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.replay",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.sediment",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "fx.wake",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "grid.contours",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "life.layers",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "light.time",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "mountain.erode",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "mountain.lowpoly",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "mountain.massif",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "mountain.protect",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "mountain.rolling",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "mountain.talus",
+    "from": 6,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "object.path-spacing",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "object.scale-variety",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "object.spacing-relax",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "object.yaw-variety",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.chart-split",
+    "from": 0,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-ambient-bounce",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-ao",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-ink-rim",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-rock",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-sun-shadow",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-time",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.light-view-grade",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.reseed",
+    "from": 0,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.sea-foam",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.sea-level",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.sea-reflection",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.sea-shore-field",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.sea-tint",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.sea-waves",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.surface-detail",
+    "from": 0,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.weather-clouds",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.weather-fog",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.weather-kind",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.weather-snow-cover",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.weather-wind",
+    "from": 1,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "scene.oklab-contrast",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "scene.oklab-palette",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "scene.palette-unify",
+    "from": 0,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "scene.style-pack",
+    "from": 0,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "scene.tone",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.arch",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.ledge",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.overhang",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.preserve",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.seastack",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.shrub-texture",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "terrain.tunnel",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "vegetation.layers",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "water.surface",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "water.volume",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "weather.atmosphere",
+    "from": 5,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "world.ink",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "world.openness",
+    "from": 3,
+    "to": 7,
+    "up": true
+   },
+   {
+    "id": "planet.grid-subdivision",
+    "from": 5,
+    "to": 6,
+    "up": true
+   }
+  ],
+  "metricDeltas": [
+   {
+    "key": "mountain:metrics.after.prominence",
+    "goal": "mountain",
+    "name": "metrics.after.prominence",
+    "scene": "合成舞台",
+    "from": 28.240000000000002,
+    "to": 32,
+    "delta": 3.76,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.after.top",
+    "goal": "mountain",
+    "name": "metrics.after.top",
+    "scene": "合成舞台",
+    "from": 45.32,
+    "to": 48,
+    "delta": 2.68,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.ground.walkConnected",
+    "goal": "mountain",
+    "name": "metrics.ground.walkConnected",
+    "scene": "合成舞台",
+    "from": 0.6500941619585687,
+    "to": 0.08512241054613937,
+    "delta": -0.564972,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.after.mid",
+    "goal": "mountain",
+    "name": "metrics.after.mid",
+    "scene": "合成舞台",
+    "from": 0.9255879255879256,
+    "to": 0.3689013689013689,
+    "delta": -0.556687,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.after.flat",
+    "goal": "mountain",
+    "name": "metrics.after.flat",
+    "scene": "合成舞台",
+    "from": 0.006318006318006318,
+    "to": 0.43699543699543697,
+    "delta": 0.430677,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.ground.walkShare",
+    "goal": "mountain",
+    "name": "metrics.ground.walkShare",
+    "scene": "合成舞台",
+    "from": 0.9192090395480226,
+    "to": 0.72015065913371,
+    "delta": -0.199058,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.after.cliff",
+    "goal": "mountain",
+    "name": "metrics.after.cliff",
+    "scene": "合成舞台",
+    "from": 0,
+    "to": 0.09231309231309232,
+    "delta": 0.092313,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   },
+   {
+    "key": "mountain:metrics.ground.maxErr",
+    "goal": "mountain",
+    "name": "metrics.ground.maxErr",
+    "scene": "合成舞台",
+    "from": 3.197442310920451e-14,
+    "to": 5.5067062021407764e-14,
+    "delta": 0,
+    "better": null,
+    "threshold": null,
+    "direction": null
+   }
+  ],
+  "testFlips": {
+   "drift": {
+    "red": [],
+    "green": []
+   },
+   "unit": {
+    "red": [],
+    "green": []
+   }
+  },
+  "stepFlips": [],
+  "frontier": {
+   "from": [],
+   "to": []
+  },
+  "fruit": {
+   "from": 27,
+   "to": 27
+  }
+ },
+ "steps": [
+  {
+   "id": "jev",
+   "label": "JEV 归线（§5.4）",
+   "status": "skipped",
+   "note": "--no-jev"
+  },
+  {
+   "id": "goals",
+   "label": "目标路径各跑一次（Node，进程内）",
+   "status": "pass",
+   "ms": 1127,
+   "note": "7/7 条在 Node 里跑了，0 条 NOT_RUN；指标 55 条"
+  }
+ ],
+ "tests": {
+  "drift": null,
+  "unit": null
+ },
+ "tree": {
+  "lines": 27,
+  "fruit": 27,
+  "frontier": [],
+  "executablesUnique": 172,
+  "goals": 7
+ },
+ "goals": [
+  {
+   "id": "battle",
+   "name": "场景战役：Bad North 玩法层",
+   "needs": 3,
+   "status": "run",
+   "ms": 117,
+   "report": [
+    {
+     "id": "battle.stage",
+     "status": "applied",
+     "changed": [
+      "舞台 24×24 格 · 5 米/格 · 士兵 1.2 米"
+     ]
+    },
+    {
+     "id": "battle.navFinePortals",
+     "status": "applied",
+     "changed": [
+      "拱下节点 0 · 平底洞 12 · 收窄门户 40 · 封死 0 · 侧壁 0",
+      "穿墙探针 0 处：关时放得下身体 0，开后拦下 0"
+     ]
+    },
+    {
+     "id": "battle.navTraffic",
+     "status": "applied",
+     "changed": [
+      "窄道 8 格 · 弯道 7 · 岔口 16 · 窄门会车冲突 18",
+      "体型重路由：212 对起终点里大个子绕路 0、走不通 0（最大绕路 ×1）"
+     ]
+    },
+    {
+     "id": "battle.navFooting",
+     "status": "applied",
+     "changed": [
+      "楼梯 1 架：踏面最大一步 0.167（不插值一步 0.5）",
+      "洞道节点 12：脚高不在洞底的 0 个（洞顶比洞底高 2）"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "warn",
+    "summary": "战场可用✓ 防守目标✓ 舞台尺度✓ 舞台覆盖✓ 精细门户开关✓ 门户身高✓ 拱脚不穿墙✓ 门户报告复算✓ 会车报告复算✓ 体型参数✓ 对向会车! 脚高报告复算✓ 洞里脚贴洞底✓ 楼梯踏面插值✓"
+   },
+   "metrics": 0
+  },
+  {
+   "id": "mountain",
+   "name": "圣城山形：有山的模样",
+   "needs": 8,
+   "status": "run",
+   "ms": 63,
+   "report": [
+    {
+     "id": "mountain.protect",
+     "status": "applied",
+     "changed": [
+      "保护 3712 格，可塑陆地 2849 格（25641 m²）"
+     ]
+    },
+    {
+     "id": "mountain.massif",
+     "status": "applied",
+     "changed": [
+      "隆起 2722 格 · 最高点 50.8 m"
+     ]
+    },
+    {
+     "id": "mountain.erode",
+     "status": "applied",
+     "changed": [
+      "下切 2051 格 · 最深 6.3 m · 5 轮"
+     ]
+    },
+    {
+     "id": "mountain.rolling",
+     "status": "applied",
+     "changed": [
+      "连脊填谷 918 格 · 圆润 17061 次 · 起伏 2849 格"
+     ]
+    },
+    {
+     "id": "mountain.talus",
+     "status": "applied",
+     "changed": [
+      "松弛 9840 次 · 休止角 49°"
+     ]
+    },
+    {
+     "id": "mountain.terrace",
+     "status": "applied",
+     "changed": [
+      "台地化 2849 格 · 38 段层界 · 门内台阶 68 格"
+     ]
+    },
+    {
+     "id": "mountain.pathway",
+     "status": "applied",
+     "changed": [
+      "栈道 52 格 · 爬 12 级 · 凿平 51 格"
+     ]
+    },
+    {
+     "id": "mountain.lowpoly",
+     "status": "applied",
+     "changed": [
+      "草坡 4354 · 岩壁 1755 · 碎石 62 · 雪 12 · 滩 / 台地 6617 面"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "warn",
+    "summary": "建筑与保护带不动✓ 轨道净空保留✓ 海岸线不变✓ 有主峰✓ 山坡而非方台! 竖崖占比✓ 面数预算✓ 着色数据完整✓ 玩家地面与山形一致✓ 山上能走!"
+   },
+   "metrics": 23
+  },
+  {
+   "id": "fx",
+   "name": "fx",
+   "needs": 9,
+   "status": "run",
+   "ms": 113,
+   "report": [
+    {
+     "id": "fx.campaign",
+     "status": "applied",
+     "changed": [
+      "图 441 点 · 分区 3 · 前线 119 点"
+     ]
+    },
+    {
+     "id": "fx.camera",
+     "status": "applied",
+     "changed": [
+      "环绕 1 圈 · 97 点 · 峰值 30°/s（限 45）"
+     ]
+    },
+    {
+     "id": "fx.wake",
+     "status": "applied",
+     "changed": [
+      "尾迹 134 片泡沫 · 半角 0.69°（Kelvin 上限 19.47°）"
+     ]
+    },
+    {
+     "id": "fx.ornament",
+     "status": "applied",
+     "changed": [
+      "面板 48² · 砖块 16 · 曲线 10 段"
+     ]
+    },
+    {
+     "id": "fx.fire",
+     "status": "applied",
+     "changed": [
+      "点火 3 处（小屋）· 火光 0.18s 剩 58% · 0.39s 剩 23% · 烟面积 ×2.232 · 爆燃 16 张"
+     ]
+    },
+    {
+     "id": "fx.hallway",
+     "status": "applied",
+     "changed": [
+      "走廊展开面 7.4×5.79 · 7 块板 · 3 条竖带 · 纹样 845 个（镜像）"
+     ]
+    },
+    {
+     "id": "fx.sediment",
+     "status": "applied",
+     "changed": [
+      "崖面 38 面 · 层带 179 条（宽窄变异 0.35）· 细深线 143 条 · 弯层"
+     ]
+    },
+    {
+     "id": "fx.projectiles",
+     "status": "applied",
+     "changed": [
+      "箭 8 支 · 解析表 · 平均飞行 0.981s · 最大落点偏差 0 格"
+     ]
+    },
+    {
+     "id": "fx.replay",
+     "status": "applied",
+     "changed": [
+      "图 10 节点 9 边 · 执行 10 帧"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "pass",
+    "summary": "分区覆盖✓ 前线连通且有净空✓ 镜头路径✓ 角速度上限✓ 泡沫数量✓ V 形半角与对称✓ 面板与镜像✓ 回放图可复算✓ 点火处在格网上✓ 火光衰减与烟放大✓ 爆燃团分层✓ 版式可独立复算✓ 板覆盖整面墙✓ 样板落点✓ 崖面可独立重数✓ 层带岩性与首尾✓ 层带宽窄相间✓ 落点命中✓ 弹道是弧✓"
+   },
+   "metrics": 7
+  },
+  {
+   "id": "apostles-terrain",
+   "name": "apostles-terrain",
+   "needs": 2,
+   "status": "run",
+   "ms": 1,
+   "report": [
+    {
+     "id": "apostles.soft",
+     "status": "applied",
+     "changed": [
+      "可融台阶（缓坡省差 1 层）64 条 · 陡崖省 1 层台阶 68 · ≥2 层竖崖 0；可融占台阶 48.5%（当前画面：未知）"
+     ]
+    },
+    {
+     "id": "apostles.palette",
+     "status": "applied",
+     "changed": [
+      "顶面 / 崖壁平均色离库地形色（草 #86a160 · 岩 #a7a49d）平均 ΔE 7.903"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "pass",
+    "summary": "开关组合✓ 与管线步骤对应✓ 不写存档 / 不改默认✓ 作用在十二门徒✓ 软坡台阶复算✓ 软坡能不能起作用✓ 配色差复算✓ 色变幅度✓"
+   },
+   "metrics": 0
+  },
+  {
+   "id": "lightlife",
+   "name": "lightlife",
+   "needs": 9,
+   "status": "run",
+   "ms": 262,
+   "report": [
+    {
+     "id": "scene.town-graph",
+     "status": "applied",
+     "changed": [
+      "区域 2 块 · 楼 2 · 走道 0 · 最大一块 2821 格 · 烟囱候选 2"
+     ]
+    },
+    {
+     "id": "light.voxel-ao",
+     "status": "applied",
+     "changed": [
+      "体素 325836 · 平均压暗 11.6% · 开阔顶面 8.3% · 凹角 30.0% · 碰到顶点 100.0%"
+     ]
+    },
+    {
+     "id": "light.bounce",
+     "status": "applied",
+     "changed": [
+      "多跳 3 次 · 相对单跳平均改色 0.022 · 色相偏移的顶点 0.0%"
+     ]
+    },
+    {
+     "id": "light.megatex",
+     "status": "applied",
+     "changed": [
+      "3921 块面 → 1024² 图集 · 占空比 9.8% · 反查 100.0% · 双线性串色 0.0% · mip1 串色 0.0%"
+     ]
+    },
+    {
+     "id": "life.plant-atlas",
+     "status": "applied",
+     "changed": [
+      "共享图集 73ac844c（12 种）· 本场景用 0 种 · 认出 0.0% 株"
+     ]
+    },
+    {
+     "id": "life.wind",
+     "status": "applied",
+     "changed": [
+      "14 条风线 · 被挡步数占比 0.0% · 平均抬升 0.48 m · 穿进实心 0 点"
+     ]
+    },
+    {
+     "id": "life.smoke",
+     "status": "applied",
+     "changed": [
+      "2 个烟囱 · 20 个烟团 · 最高升 4.86 m"
+     ]
+    },
+    {
+     "id": "life.animals",
+     "status": "applied",
+     "changed": [
+      "24 只 · 走了平均 14.44 m · 留在陆地 100.0% · 出导航面 0 次"
+     ]
+    },
+    {
+     "id": "scene.plateau-diag",
+     "status": "applied",
+     "changed": [
+      "同高片 2 片（2 层 · 最大 2821 格）· ≥2 层阶差边 512 条（陆地间 244 · 朝水/格外 268 · 立面 9072）"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "pass",
+    "summary": "不写存档 / 不设默认✓ 能力清单✓ 遮蔽 / 反弹网格✓ 遮蔽复算✓ 只压该压的地方✓ 区域图复算✓ 台地诊断复算✓ 大纹理反查✓ 植物图集全场景共用✓ 风不进实心✓ 烟团与绘制顺序✓ 动物留在陆地✓ 契约 · 不写用户存档✓ 契约 · 不碰湖上建筑✓"
+   },
+   "metrics": 0
+  },
+  {
+   "id": "building",
+   "name": "building",
+   "needs": 3,
+   "status": "run",
+   "ms": 32,
+   "report": [
+    {
+     "id": "building.sites",
+     "status": "applied",
+     "changed": [
+      "81×81 建筑格（3 m）：可建 2201 · 老城保护 97 · 轨道净空 183 · 海 / 无地形 3152 · 太陡 928"
+     ]
+    },
+    {
+     "id": "building.prefabs",
+     "status": "applied",
+     "changed": [
+      "5 种 prefab × 4 朝向 = 52 个部件 tile"
+     ]
+    },
+    {
+     "id": "building.joint-wfc",
+     "status": "applied",
+     "changed": [
+      "55 栋（长屋 12、小屋 30、大宅 3、礼拜堂 4、L 形宅 6）· 路 38 格 · 种子 7"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "warn",
+    "summary": "计划与采样网格一致✓ 足迹不压保护格✓ 建筑 / 路不重叠✓ 足迹 = prefab 形状✓ 足迹高差✓ 门 socket 对着路✓ 路 socket 不悬空✓ 路网接到老城或别的门! 建筑数量✓ 建筑底面不埋进地里✓ 契约 · 已有建筑（含用户搭建）不动✓ 契约 · 建筑保护带不动✓ 契约 · 轨道净空✓ 契约 · 海岸线不变✓ 契约 · 不写用户存档✓ 契约 · 不碰湖上建筑✓ 契约 · 原地形只隐藏不改✓"
+   },
+   "metrics": 14
+  },
+  {
+   "id": "relief",
+   "name": "relief",
+   "needs": 6,
+   "status": "run",
+   "ms": 42,
+   "report": [
+    {
+     "id": "relief.soft",
+     "status": "applied",
+     "changed": [
+      "缓坡省平滑 3 轮：改了 1533 格，平均 0.822 m、最多 5.376 m"
+     ]
+    },
+    {
+     "id": "relief.cliff",
+     "status": "applied",
+     "changed": [
+      "陡崖省按 6 m 取整：改了 2191 格（平均 1.515 m）"
+     ]
+    },
+    {
+     "id": "relief.valley",
+     "status": "applied",
+     "changed": [
+      "河格 538（出口 24）· 湖格 19 · 削低 780 格"
+     ]
+    },
+    {
+     "id": "relief.overhang",
+     "status": "applied",
+     "changed": [
+      "岩檐 48 块 · 檐下面积 194.4 m² · 平均净空 4.464 m · 薄檐 48"
+     ]
+    },
+    {
+     "id": "relief.ledge",
+     "status": "applied",
+     "changed": [
+      "梯子 16 把 · 薄台 48 块 · 崖边 6 步内上得去 27.9% → 38.6%（617 对崖边）"
+     ]
+    },
+    {
+     "id": "relief.passes",
+     "status": "applied",
+     "changed": [
+      "等高线（层高 6 m）1034 段 · 6 个环（闭合 6）· 在格边上 100.0%"
+     ]
+    }
+   ],
+   "verify": {
+    "status": "pass",
+    "summary": "作用在本场景✓ 不写存档 / 不改默认✓ 步骤与计划一致✓ 高度场大小✓ 建筑 / 轨道及外扩 1 圈不动✓ 海陆不变（海岸线）✓ 可改陆地填洼后没有排不出去的坑✓ 河格都有不上坡的去处✓ 岩檐：檐下是空的、不在保护格上✓ 梯子：梯脚在下层台面、梯顶搭上层台沿、梯长 = √(H²+run²)✓ 等高线在格边上且与复算一致✓ 竖崖占比 ≤ 12%✓ 最大可走连通片 ≥ 60%✓"
+   },
+   "metrics": 11
+  }
+ ]
+}

@@ -1,0 +1,274 @@
+{
+ "schemaVersion": 3,
+ "kind": "scan",
+ "trigger": "manual",
+ "scanId": "2026-12-02-0541",
+ "prevScan": "旧夜间 2026-11-25",
+ "date": "2026-12-02",
+ "generatedAt": "2026-12-01T21:41:32.781Z",
+ "dir": "artifacts/scan/2026-12-02-0541",
+ "report": "artifacts/scan/2026-12-02-0541/scan-report.md",
+ "json": "artifacts/scan/2026-12-02-0541/scan-report.json",
+ "commits": {
+  "total": 67,
+  "capability": 59,
+  "since": "2026-11-24 18:24 UTC"
+ },
+ "headline": {
+  "newCapabilities": 13,
+  "lineUp": 18,
+  "lineDown": 0,
+  "better": 0,
+  "worse": 0,
+  "first": false
+ },
+ "newCapabilities": [
+  {
+   "id": "apostles.palette",
+   "name": "十二门徒库地形色",
+   "line": "terrain",
+   "label": "L7"
+  },
+  {
+   "id": "apostles.soft",
+   "name": "十二门徒软坡",
+   "line": "terrain",
+   "label": "L7"
+  },
+  {
+   "id": "building.joint-wfc",
+   "name": "联合 WFC 摆建筑群",
+   "line": "building",
+   "label": "L7（缺 ④）"
+  },
+  {
+   "id": "building.prefabs",
+   "name": "多格 prefab 目录",
+   "line": "wfc",
+   "label": "L7（缺 ④）"
+  },
+  {
+   "id": "building.sites",
+   "name": "建筑选址",
+   "line": "grid",
+   "label": "L7（缺 ④）"
+  },
+  {
+   "id": "relief.cliff",
+   "name": "硬崖（陡崖省台阶）",
+   "line": "terrain",
+   "label": "L7"
+  },
+  {
+   "id": "relief.ledge",
+   "name": "薄台与攀爬（崖边梯子）",
+   "line": "terrain",
+   "label": "L7"
+  },
+  {
+   "id": "relief.overhang",
+   "name": "悬垂（崖顶岩檐）",
+   "line": "terrain",
+   "label": "L7"
+  }
+ ],
+ "lineChanges": [
+  {
+   "line": "wfc",
+   "name": "模块约束",
+   "from": 5,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "terrain",
+   "name": "地形",
+   "from": 6,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "sphere",
+   "name": "球面",
+   "from": 3,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "shore",
+   "name": "岸线",
+   "from": 5,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "reflection",
+   "name": "倒影",
+   "from": 5,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "lines",
+   "name": "描线与纹理",
+   "from": 6,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "building",
+   "name": "建筑",
+   "from": 6,
+   "to": 7,
+   "up": true
+  },
+  {
+   "line": "sediment",
+   "name": "岩层",
+   "from": 6,
+   "to": 7,
+   "up": true
+  }
+ ],
+ "metricDeltas": [
+  {
+   "key": "mountain:metrics.after.prominence",
+   "goal": "mountain",
+   "name": "metrics.after.prominence",
+   "scene": "合成舞台",
+   "from": 28.240000000000002,
+   "to": 32,
+   "delta": 3.76,
+   "better": null,
+   "threshold": null,
+   "direction": null
+  },
+  {
+   "key": "mountain:metrics.after.top",
+   "goal": "mountain",
+   "name": "metrics.after.top",
+   "scene": "合成舞台",
+   "from": 45.32,
+   "to": 48,
+   "delta": 2.68,
+   "better": null,
+   "threshold": null,
+   "direction": null
+  },
+  {
+   "key": "mountain:metrics.ground.walkConnected",
+   "goal": "mountain",
+   "name": "metrics.ground.walkConnected",
+   "scene": "合成舞台",
+   "from": 0.6500941619585687,
+   "to": 0.08512241054613937,
+   "delta": -0.564972,
+   "better": null,
+   "threshold": null,
+   "direction": null
+  },
+  {
+   "key": "mountain:metrics.after.mid",
+   "goal": "mountain",
+   "name": "metrics.after.mid",
+   "scene": "合成舞台",
+   "from": 0.9255879255879256,
+   "to": 0.3689013689013689,
+   "delta": -0.556687,
+   "better": null,
+   "threshold": null,
+   "direction": null
+  },
+  {
+   "key": "mountain:metrics.after.flat",
+   "goal": "mountain",
+   "name": "metrics.after.flat",
+   "scene": "合成舞台",
+   "from": 0.006318006318006318,
+   "to": 0.43699543699543697,
+   "delta": 0.430677,
+   "better": null,
+   "threshold": null,
+   "direction": null
+  },
+  {
+   "key": "mountain:metrics.ground.walkShare",
+   "goal": "mountain",
+   "name": "metrics.ground.walkShare",
+   "scene": "合成舞台",
+   "from": 0.9192090395480226,
+   "to": 0.72015065913371,
+   "delta": -0.199058,
+   "better": null,
+   "threshold": null,
+   "direction": null
+  }
+ ],
+ "tests": {
+  "drift": null,
+  "unit": null
+ },
+ "tree": {
+  "lines": 27,
+  "fruit": 27,
+  "frontier": [],
+  "executablesUnique": 172,
+  "goals": 7
+ },
+ "steps": [
+  {
+   "id": "jev",
+   "label": "JEV 归线（§5.4）",
+   "status": "skipped"
+  },
+  {
+   "id": "goals",
+   "label": "目标路径各跑一次（Node，进程内）",
+   "status": "pass"
+  }
+ ],
+ "goals": [
+  {
+   "id": "battle",
+   "name": "场景战役：Bad North 玩法层",
+   "status": "run",
+   "verify": "warn"
+  },
+  {
+   "id": "mountain",
+   "name": "圣城山形：有山的模样",
+   "status": "run",
+   "verify": "warn"
+  },
+  {
+   "id": "fx",
+   "name": "fx",
+   "status": "run",
+   "verify": "pass"
+  },
+  {
+   "id": "apostles-terrain",
+   "name": "apostles-terrain",
+   "status": "run",
+   "verify": "pass"
+  },
+  {
+   "id": "lightlife",
+   "name": "lightlife",
+   "status": "run",
+   "verify": "pass"
+  },
+  {
+   "id": "building",
+   "name": "building",
+   "status": "run",
+   "verify": "warn"
+  },
+  {
+   "id": "relief",
+   "name": "relief",
+   "status": "run",
+   "verify": "pass"
+  }
+ ]
+}

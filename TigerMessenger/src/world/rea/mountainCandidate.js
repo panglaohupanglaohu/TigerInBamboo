@@ -10,7 +10,7 @@ import { createHeightfieldGround } from '../../system-workshop/mountain/ground.j
 import { adoptKey, adoptRecord, fieldSignature, shouldAutoDeploy } from '../../system-workshop/mountain/adopt.js?v=adopt-r30';
 import { morrisViewer } from '../morrisViewer.js';
 import * as THREE from 'three';
-import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
+import { ReaBattleStage } from './reaBattleStage.js?v=smoke-r6';
 import { buildMountainPathway } from './mountainPathway.js?v=pathway-r3';
 import { buildVoxelMesh } from './mountainVoxel.js?v=voxel-r5';
 import { softenPlan } from './mountainSoftField.js?v=soft-r4';

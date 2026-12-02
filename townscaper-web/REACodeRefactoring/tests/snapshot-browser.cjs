@@ -1,7 +1,7 @@
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']}),p=await b.newPage({viewport:{width:1440,height:1200}}),errors=[],runs=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});try{
 for(const mixed of [true,false]){
- if(mixed){await p.goto('http://localhost:8769/snapshot.html')}else{await p.uncheck('#mixed')}
+ if(mixed){await p.goto('http://localhost:8769/snapshot.html?darkdots=0')}else{await p.uncheck('#mixed')}
  await p.waitForFunction(()=>window.snapshotReview?.ready);const report=await p.evaluate(async()=>{
   const T=await import('three'),{snapshotMaterial,createIslandSnapshot,snapshotTexture}=await import('./src/world/island-snapshot.js');
   const review=snapshotReview,{world,view}=document.querySelector('#scene').contentWindow.rea,renderer=view.renderer;

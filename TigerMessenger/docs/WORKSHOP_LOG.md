@@ -1954,3 +1954,16 @@ steps: []（浏览器加载 pipeline.html 时立刻崩溃，0 步截图）
 - **实测（空 localStorage 新浏览器）**：autoDeploy `deployed · tries 1 · 58366 tris`（体素 stats L7/1866 cells/capped 0/shape 66 ms），栈道 388 件（57 踏步/90 立柱/166 横杆/34 平台/40 石墩/埠头），hidden 49，植被抬 8。侧视截图：台地草顶 + 鼓凸扭转崖壁 + 沉积分带，8766 观感。
 - **walkCheck**：chainAgree 对体素取整误差容忍 ±L/2；railDiff/maxMeshErr/maxJump 对台地计划不再作判据（均为设计结果）；structureDiff 0.005 仍硬检查。
 - **残差**：① 旧 plan（level≠7 或没有 terrace）仍走旧三角网格——正常回落；② 体素配色固定用 TERRAIN 岩层调色板，三套游戏配色表对体素山禁用（paletteMountain 拒绝）；③ 浮空轨道只是隐藏非删除（对照/回原可恢复），要物理移除需动场景生成器；④ 5/554 采样格地面洞（海陆交界的场顶点 null，旧行为遗留）。
+
+## 2026-12-02 R82 重构优先同步 + 能力扫描（手工）+ 能力星图重画
+- **重构优先 vendor 同步**：`tools/refactor/vendor-sync.mjs` 以 REACode 为全集、标注并优先使用 REACodeRefactoring 重构版，升级 41 个 vendor 文件、补 14 个依赖、保留 13 个 fork；报告 `src/scene-authoring/catalog/vendor-sync.json`。高山圣城战斗冒烟：151 个 vendor 模块加载（45 个为升级版），无报错。
+- **晨报 → 能力扫描**（用户：「改成扫描吧，手工触发」「别写定时任务」）：`tools/nightly` → `tools/scan`（`run-scan.mjs` / `scan-lib.mjs`），产物 `artifacts/scan/<YYYY-MM-DD-HHMM>/` + `latest.json`（`kind:'scan'`、`trigger:'manual'`）；面板 `scan-panel.js`、明细页 `scan.html`，气泡带「重新扫描」（复制命令）。**不建任何定时任务**。
+- **能力星图重画**（用户：「改的漂亮一些」）：`tech-constellation.js` 自带样式（themeSkip）——夜空卡片 + 闪烁星尘、每枝一种色相、状态用实心/虚线环区分、核心显示 L 级、外环显示嫁接+可执行覆盖率；依赖为渐变星轨，悬停时上游青色/下游品红流光 + 毛玻璃信息卡（原版/重构/可执行条形）；每列居中错落去掉空底；`prefers-reduced-motion` 关动画。截图 `artifacts/star-map/idle.png`、`hover.png`。
+
+## 2026-12-02 R83 学习工坊阶段卡：未实现清单 + 逐条补齐
+- **阶段卡 v2**（用户截图「这么多来源，那么少的实现，说明未实现原因」）：原卡片读的是 11-27 旧快照，只显示「部分」数。新模块 `src/scene-authoring/learning-phase-status.js`（`decoratePhaseCards`）把每张卡改成「N 条来源 · 已实现 X（%）」+ 四段条（已实现/部分/仅参考/不相关），卡下展开「未实现 · 原因 · 能否快速实现」清单，点标题定位到演化搜索。快照按 12-02 重建：285 条来源，已实现 246，部分 2，仅参考 15，不相关 22。
+- **未实现判断**：可快速实现 0；需一轮 1（938 节点图彩色分组框）；不建议 36（22 条与本作无关、15 条仅作参考、926 旗帜残影不可观测、1459 拼缝改动会破坏基线）。
+- **911 Bad North 暗点光晕 → 已实现**：实测原帧 `frame-0006.jpg`，5 个岛上共 11 个孤立暗点，点径约 5 px（岛宽的 4.5%），离岸线 5–12 px，亮度倍率 0.18。新增预设 `DARK_DOTS_F0006`，`snapshot.html` 默认开启（`?darkdots=0` 可关），r419 测试 ⑧ 通过，旧基线测试改为固定 `darkdots=0`。
+- **战斗烟（vendor Smoke 嫁接）**：`reaBattleStage.js` 用 REACodeRefactoring `life/smoke.js`（`vendor-sync --adopt` 引入 smoke + fire-coupling），替换空桩；`warpMaterials` 让广告牌/雾层的实例位置也贴球。浏览器验证（`?battleAt=citadel`）：两栋小屋被烧，产生 4 个烟源、约 236 张烟卡；同机位开/关对比，圣城塔后能看到黑烟柱。
+- **布阵**：龙纛三队用 `squadFormation.js`（6 个单测通过）。端到端探针这轮没跑成：Duke 号没建出来（场景里找不到 `duke-coastal-steam-freighter`；疑似未提交的 `bookshopJakubPass` 占用改动让 Duke 船位检查不过，未证实），登船时 `deckSlots(null)` 崩。`main.js` 现在会等两条船都可见再登船，并告警一次；Duke 的问题留给改 Jakub 的那一侧处理。
+

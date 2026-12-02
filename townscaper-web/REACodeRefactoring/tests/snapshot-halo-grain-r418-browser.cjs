@@ -12,7 +12,7 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const load = async (q) => {
-    await page.goto(`http://127.0.0.1:8769/snapshot.html?${q}`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:8769/snapshot.html?darkdots=0&${q}`, { waitUntil: 'load' });
     await page.waitForFunction(() => !!window.__glowGrain && !!window.__glowBand, null, { timeout: 120000 });
     return page.evaluate(() => ({ grain: window.__glowGrain, band: window.__glowBand }));
   };

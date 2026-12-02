@@ -1,0 +1,2688 @@
+{
+ "generatedAt": "2026-12-02T03:28:48.876Z",
+ "vendor": "src/vendor/townscaper-rea-refactoring/src",
+ "latest": "townscaper-web/REACodeRefactoring/src",
+ "rule": "重构优先：游戏用的副本凡是重构库旧版一律换成最新版；本地分叉不覆盖，列为待嫁接",
+ "counts": {
+  "vendor": 190,
+  "same": 177,
+  "upgrade": 0,
+  "blocked": 0,
+  "fork": 13,
+  "vendorOnly": 0,
+  "addedDeps": 2,
+  "adoptable": 375,
+  "latest": 566
+ },
+ "applied": false,
+ "adopted": [
+  "life/smoke.js",
+  "life/fire-coupling.js",
+  "life/fire-coupling.js"
+ ],
+ "files": [
+  {
+   "file": "badnorth/battle-c01.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/battle-c02.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/battle-c03.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/battle-c04.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/battle-g3.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/battle.js",
+   "status": "fork",
+   "vendorLines": 1704,
+   "latestLines": 1986
+  },
+  {
+   "file": "badnorth/damage-numbers.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/flowfield.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/ground-stain.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/house-char.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/info-graph.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/island-caves.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/island-falls.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/island.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/landing-plan.js",
+   "status": "fork",
+   "vendorLines": 114,
+   "latestLines": 226
+  },
+  {
+   "file": "badnorth/squad-footprint.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/squad-hud.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/squad-standard.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/theme.js",
+   "status": "same"
+  },
+  {
+   "file": "badnorth/unit-batch-lod.js",
+   "status": "same"
+  },
+  {
+   "file": "build/buildings.js",
+   "status": "same"
+  },
+  {
+   "file": "build/canal-bridge-r56.js",
+   "status": "same"
+  },
+  {
+   "file": "build/church-niche-r56.js",
+   "status": "same"
+  },
+  {
+   "file": "build/church-porch.js",
+   "status": "same"
+  },
+  {
+   "file": "build/courtyard-grass.js",
+   "status": "same"
+  },
+  {
+   "file": "build/garden-plots-c07.js",
+   "status": "same"
+  },
+  {
+   "file": "build/multicell.js",
+   "status": "same"
+  },
+  {
+   "file": "build/roof-band.js",
+   "status": "same"
+  },
+  {
+   "file": "build/splice-polygon-c09.js",
+   "status": "same"
+  },
+  {
+   "file": "build/splice.js",
+   "status": "same"
+  },
+  {
+   "file": "build/steel-r56.js",
+   "status": "same"
+  },
+  {
+   "file": "build/yard-prop-art-r56.js",
+   "status": "same"
+  },
+  {
+   "file": "build/yard-r56.js",
+   "status": "same"
+  },
+  {
+   "file": "core/anchored-billboard.js",
+   "status": "same"
+  },
+  {
+   "file": "core/anim-clips.js",
+   "status": "same"
+  },
+  {
+   "file": "core/arch-floor-budget.js",
+   "status": "same"
+  },
+  {
+   "file": "core/arch-profile.js",
+   "status": "same"
+  },
+  {
+   "file": "core/atlas.js",
+   "status": "same"
+  },
+  {
+   "file": "core/backlit-rim.js",
+   "status": "same"
+  },
+  {
+   "file": "core/ballistic-table.js",
+   "status": "same"
+  },
+  {
+   "file": "core/banner.js",
+   "status": "same"
+  },
+  {
+   "file": "core/building-components.js",
+   "status": "same"
+  },
+  {
+   "file": "core/camera-motion.js",
+   "status": "fork",
+   "vendorLines": 152,
+   "latestLines": 165
+  },
+  {
+   "file": "core/canopy.js",
+   "status": "same"
+  },
+  {
+   "file": "core/cloud-depth.js",
+   "status": "same"
+  },
+  {
+   "file": "core/cloud-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "core/combat-poses.js",
+   "status": "same"
+  },
+  {
+   "file": "core/combat-profile.js",
+   "status": "same"
+  },
+  {
+   "file": "core/combat-state.js",
+   "status": "same"
+  },
+  {
+   "file": "core/corner-footprint.js",
+   "status": "same"
+  },
+  {
+   "file": "core/courtyards.js",
+   "status": "same"
+  },
+  {
+   "file": "core/deformation-guard.js",
+   "status": "same"
+  },
+  {
+   "file": "core/depression-fill.js",
+   "status": "same"
+  },
+  {
+   "file": "core/edge-inset.js",
+   "status": "same"
+  },
+  {
+   "file": "core/edit-fx-schedule.js",
+   "status": "same"
+  },
+  {
+   "file": "core/field-plots.js",
+   "status": "same"
+  },
+  {
+   "file": "core/fog-envelope.js",
+   "status": "same"
+  },
+  {
+   "file": "core/garden-paths.js",
+   "status": "same"
+  },
+  {
+   "file": "core/grid.js",
+   "status": "fork",
+   "vendorLines": 509,
+   "latestLines": 1485
+  },
+  {
+   "file": "core/hip-roof.js",
+   "status": "same"
+  },
+  {
+   "file": "core/house-door-presence.js",
+   "status": "same"
+  },
+  {
+   "file": "core/house-kit.js",
+   "status": "same"
+  },
+  {
+   "file": "core/keyframe-rig.js",
+   "status": "same"
+  },
+  {
+   "file": "core/knockoff-water.js",
+   "status": "same"
+  },
+  {
+   "file": "core/ladder-profile.js",
+   "status": "same"
+  },
+  {
+   "file": "core/leaf-atlas.js",
+   "status": "same"
+  },
+  {
+   "file": "core/level-flora.js",
+   "status": "same"
+  },
+  {
+   "file": "core/melee-sweep.js",
+   "status": "same"
+  },
+  {
+   "file": "core/meshwriter.js",
+   "status": "same"
+  },
+  {
+   "file": "core/minheap.js",
+   "status": "same"
+  },
+  {
+   "file": "core/mountain-bake.js",
+   "status": "same"
+  },
+  {
+   "file": "core/noise.js",
+   "status": "same"
+  },
+  {
+   "file": "core/obb.js",
+   "status": "same"
+  },
+  {
+   "file": "core/opening-footprint.js",
+   "status": "same"
+  },
+  {
+   "file": "core/palette.js",
+   "status": "same"
+  },
+  {
+   "file": "core/part-random.js",
+   "status": "same"
+  },
+  {
+   "file": "core/path-samples.js",
+   "status": "same"
+  },
+  {
+   "file": "core/platform-anchor.js",
+   "status": "same"
+  },
+  {
+   "file": "core/playful-layout.js",
+   "status": "same"
+  },
+  {
+   "file": "core/portal-aim.js",
+   "status": "same"
+  },
+  {
+   "file": "core/qa-monkey.js",
+   "status": "same"
+  },
+  {
+   "file": "core/qa-replay.js",
+   "status": "same"
+  },
+  {
+   "file": "core/render-mode.js",
+   "status": "same"
+  },
+  {
+   "file": "core/river-network.js",
+   "status": "same"
+  },
+  {
+   "file": "core/rock-island-c08.js",
+   "status": "same"
+  },
+  {
+   "file": "core/route-preview.js",
+   "status": "same"
+  },
+  {
+   "file": "core/sediment-bands-c09.js",
+   "status": "same"
+  },
+  {
+   "file": "core/sediment.js",
+   "status": "same"
+  },
+  {
+   "file": "core/shore-loops.js",
+   "status": "same"
+  },
+  {
+   "file": "core/shore-profile.js",
+   "status": "same"
+  },
+  {
+   "file": "core/smoke-order.js",
+   "status": "same"
+  },
+  {
+   "file": "core/spatial.js",
+   "status": "same"
+  },
+  {
+   "file": "core/spear-thrust.js",
+   "status": "same"
+  },
+  {
+   "file": "core/sprite-ambiguity.js",
+   "status": "same"
+  },
+  {
+   "file": "core/straight-skeleton.js",
+   "status": "same"
+  },
+  {
+   "file": "core/surface-decoration.js",
+   "status": "same"
+  },
+  {
+   "file": "core/texel-skip.js",
+   "status": "same"
+  },
+  {
+   "file": "core/town-skin.js",
+   "status": "same"
+  },
+  {
+   "file": "core/trigraph.js",
+   "status": "same"
+  },
+  {
+   "file": "core/ui-reveal.js",
+   "status": "same"
+  },
+  {
+   "file": "core/unit-ground-height.js",
+   "status": "same"
+  },
+  {
+   "file": "core/unit-shadow.js",
+   "status": "same"
+  },
+  {
+   "file": "core/unit-tier.js",
+   "status": "same"
+  },
+  {
+   "file": "core/vertex-dual.js",
+   "status": "same"
+  },
+  {
+   "file": "core/wake-sampling.js",
+   "status": "same"
+  },
+  {
+   "file": "core/wave-cycle.js",
+   "status": "same"
+  },
+  {
+   "file": "core/wfc.js",
+   "status": "same"
+  },
+  {
+   "file": "core/wind-flow.js",
+   "status": "same"
+  },
+  {
+   "file": "core/wire-route.js",
+   "status": "same"
+  },
+  {
+   "file": "core/world-probes.js",
+   "status": "same"
+  },
+  {
+   "file": "core/world.js",
+   "status": "same"
+  },
+  {
+   "file": "life/atmosphere.js",
+   "status": "same"
+  },
+  {
+   "file": "life/banner.js",
+   "status": "same"
+  },
+  {
+   "file": "life/birds.js",
+   "status": "same"
+  },
+  {
+   "file": "life/decor.js",
+   "status": "same"
+  },
+  {
+   "file": "life/effects.js",
+   "status": "same"
+  },
+  {
+   "file": "life/impostor-c09.js",
+   "status": "same"
+  },
+  {
+   "file": "life/impostor.js",
+   "status": "same"
+  },
+  {
+   "file": "life/leaf-depth.js",
+   "status": "same"
+  },
+  {
+   "file": "life/leaf-impostor.js",
+   "status": "same"
+  },
+  {
+   "file": "life/leaf-surface.js",
+   "status": "same"
+  },
+  {
+   "file": "life/sound.js",
+   "status": "same"
+  },
+  {
+   "file": "life/splash-c07.js",
+   "status": "same"
+  },
+  {
+   "file": "life/unit-shadow-batch.js",
+   "status": "same"
+  },
+  {
+   "file": "life/unit-sprites.js",
+   "status": "same"
+  },
+  {
+   "file": "life/vegetation.js",
+   "status": "same"
+  },
+  {
+   "file": "light/bake.js",
+   "status": "fork",
+   "vendorLines": 553,
+   "latestLines": 575
+  },
+  {
+   "file": "light/cave-light.js",
+   "status": "same"
+  },
+  {
+   "file": "light/cloud-shadow.js",
+   "status": "same"
+  },
+  {
+   "file": "light/field-cache.js",
+   "status": "same"
+  },
+  {
+   "file": "light/mip-chain.js",
+   "status": "same"
+  },
+  {
+   "file": "light/surface-bounce.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/module-group-fit.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet-relax-c08.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet-smooth-c08.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet-taper.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet-town.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet-wfc-c06.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/sphere-stages.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/sphere-world.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/stereo-insert-c06.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/world-sphere.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/worldmap-material.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/worldmap-shore.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/worldmap.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/blotch-atlas.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/blotch-pattern.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/bn-island-field.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/drainage.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/features.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/generate.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/ground-patches.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/mesa-field.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/plaza-patch.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/river-collapse-c09.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/river-network.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/rockforms-c09.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/shape.js",
+   "status": "fork",
+   "vendorLines": 475,
+   "latestLines": 561
+  },
+  {
+   "file": "terrain/shrub-band.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/shrub-edges-c09.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/shrub-texture.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/soft-tops.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/terrainmesh.js",
+   "status": "fork",
+   "vendorLines": 403,
+   "latestLines": 492
+  },
+  {
+   "file": "terrain/thin-platform.js",
+   "status": "same"
+  },
+  {
+   "file": "terrain/walk-reach.js",
+   "status": "same"
+  },
+  {
+   "file": "tools/objexport.js",
+   "status": "same"
+  },
+  {
+   "file": "ui/game-portrait-c01.js",
+   "status": "same"
+  },
+  {
+   "file": "ui/learnpanel.js",
+   "status": "fork",
+   "vendorLines": 312,
+   "latestLines": 348
+  },
+  {
+   "file": "ui/slot-portrait.js",
+   "status": "same"
+  },
+  {
+   "file": "ui/walkthrough.js",
+   "status": "same"
+  },
+  {
+   "file": "water/shore.js",
+   "status": "same"
+  },
+  {
+   "file": "water/shorefield.js",
+   "status": "same"
+  },
+  {
+   "file": "water/waterfall.js",
+   "status": "fork",
+   "vendorLines": 259,
+   "latestLines": 281
+  },
+  {
+   "file": "world/app.js",
+   "status": "fork",
+   "vendorLines": 334,
+   "latestLines": 676
+  },
+  {
+   "file": "world/battle-navigation.js",
+   "status": "fork",
+   "vendorLines": 250,
+   "latestLines": 353
+  },
+  {
+   "file": "world/climb-route.js",
+   "status": "same"
+  },
+  {
+   "file": "world/fine-portals.js",
+   "status": "same"
+  },
+  {
+   "file": "world/layerednav.js",
+   "status": "same"
+  },
+  {
+   "file": "world/navgraph.js",
+   "status": "same"
+  },
+  {
+   "file": "world/navlayer.js",
+   "status": "same"
+  },
+  {
+   "file": "world/navmesh-flow.js",
+   "status": "same"
+  },
+  {
+   "file": "world/outline.js",
+   "status": "same"
+  },
+  {
+   "file": "world/point-floor.js",
+   "status": "same"
+  },
+  {
+   "file": "world/save.js",
+   "status": "same"
+  },
+  {
+   "file": "world/scenes.js",
+   "status": "same"
+  },
+  {
+   "file": "world/townDemo.js",
+   "status": "same"
+  },
+  {
+   "file": "world/traffic.js",
+   "status": "same"
+  },
+  {
+   "file": "world/view.js",
+   "status": "fork",
+   "vendorLines": 535,
+   "latestLines": 2041
+  },
+  {
+   "file": "world/worldmesh.js",
+   "status": "fork",
+   "vendorLines": 285,
+   "latestLines": 309
+  }
+ ],
+ "adoptable": [
+  {
+   "file": "badnorth/battle-hitfx.js",
+   "lines": 113,
+   "deps": 1
+  },
+  {
+   "file": "badnorth/blood-decal.js",
+   "lines": 69,
+   "deps": 1
+  },
+  {
+   "file": "badnorth/blood-field.js",
+   "lines": 343,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/flag-debug.js",
+   "lines": 182,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/flag-metrics.js",
+   "lines": 39,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/hit-fx.js",
+   "lines": 230,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/melee-blood.js",
+   "lines": 173,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/order-badge.js",
+   "lines": 229,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/rig-figure.js",
+   "lines": 57,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/soft-ground.js",
+   "lines": 42,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/tri-flow.js",
+   "lines": 514,
+   "deps": 0
+  },
+  {
+   "file": "badnorth/voxel-nav.js",
+   "lines": 298,
+   "deps": 0
+  },
+  {
+   "file": "build/assembly-modules.js",
+   "lines": 212,
+   "deps": 0
+  },
+  {
+   "file": "build/assembly-sequence.js",
+   "lines": 206,
+   "deps": 0
+  },
+  {
+   "file": "build/backyard.js",
+   "lines": 423,
+   "deps": 0
+  },
+  {
+   "file": "build/build-anim.js",
+   "lines": 318,
+   "deps": 0
+  },
+  {
+   "file": "build/canal-scene-r56.js",
+   "lines": 56,
+   "deps": 0
+  },
+  {
+   "file": "build/doodle-hallway.js",
+   "lines": 231,
+   "deps": 3
+  },
+  {
+   "file": "build/doodle-wall.js",
+   "lines": 174,
+   "deps": 1
+  },
+  {
+   "file": "build/grassplot.js",
+   "lines": 373,
+   "deps": 1
+  },
+  {
+   "file": "build/light-cap.js",
+   "lines": 451,
+   "deps": 0
+  },
+  {
+   "file": "build/lighthouse-tower.js",
+   "lines": 236,
+   "deps": 0
+  },
+  {
+   "file": "build/lighthouse.js",
+   "lines": 151,
+   "deps": 0
+  },
+  {
+   "file": "build/loop-support.js",
+   "lines": 269,
+   "deps": 0
+  },
+  {
+   "file": "build/lsystem-dragon.js",
+   "lines": 302,
+   "deps": 0
+  },
+  {
+   "file": "build/module-catalog-r56.js",
+   "lines": 104,
+   "deps": 0
+  },
+  {
+   "file": "build/module-census.js",
+   "lines": 158,
+   "deps": 0
+  },
+  {
+   "file": "build/module-patch-commit.js",
+   "lines": 206,
+   "deps": 4
+  },
+  {
+   "file": "build/module-volume.js",
+   "lines": 25,
+   "deps": 0
+  },
+  {
+   "file": "build/multitile-ao.js",
+   "lines": 233,
+   "deps": 0
+  },
+  {
+   "file": "build/multitile-iso.js",
+   "lines": 45,
+   "deps": 1
+  },
+  {
+   "file": "build/multitile-wfc.js",
+   "lines": 220,
+   "deps": 0
+  },
+  {
+   "file": "build/multitile-world.js",
+   "lines": 116,
+   "deps": 1
+  },
+  {
+   "file": "build/pipe-frame.js",
+   "lines": 222,
+   "deps": 0
+  },
+  {
+   "file": "build/prefab-socket.js",
+   "lines": 337,
+   "deps": 0
+  },
+  {
+   "file": "build/r57-build-lab.js",
+   "lines": 116,
+   "deps": 0
+  },
+  {
+   "file": "build/roof-gable.js",
+   "lines": 368,
+   "deps": 1
+  },
+  {
+   "file": "build/scenes-r56.js",
+   "lines": 44,
+   "deps": 0
+  },
+  {
+   "file": "build/steel-frame-edit.js",
+   "lines": 261,
+   "deps": 5
+  },
+  {
+   "file": "build/stilts.js",
+   "lines": 295,
+   "deps": 0
+  },
+  {
+   "file": "build/surfacedeco-api.js",
+   "lines": 409,
+   "deps": 0
+  },
+  {
+   "file": "build/terrace-wall.js",
+   "lines": 226,
+   "deps": 0
+  },
+  {
+   "file": "build/tile-assembly.js",
+   "lines": 142,
+   "deps": 0
+  },
+  {
+   "file": "build/timber-frame.js",
+   "lines": 235,
+   "deps": 0
+  },
+  {
+   "file": "build/tower-crown.js",
+   "lines": 182,
+   "deps": 0
+  },
+  {
+   "file": "build/village.js",
+   "lines": 52,
+   "deps": 0
+  },
+  {
+   "file": "build/wfc-bitset.js",
+   "lines": 272,
+   "deps": 1
+  },
+  {
+   "file": "campaign/campaign-map.js",
+   "lines": 340,
+   "deps": 0
+  },
+  {
+   "file": "campaign/campaign.js",
+   "lines": 265,
+   "deps": 2
+  },
+  {
+   "file": "campaign/frontier-overlay.js",
+   "lines": 67,
+   "deps": 1
+  },
+  {
+   "file": "campaign/map-ink.js",
+   "lines": 171,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/build.js",
+   "lines": 155,
+   "deps": 4
+  },
+  {
+   "file": "capabilities/layers-meta.js",
+   "lines": 90,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/layers.js",
+   "lines": 102,
+   "deps": 99
+  },
+  {
+   "file": "capabilities/ops.js",
+   "lines": 60,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/r57-build-layers.js",
+   "lines": 270,
+   "deps": 7
+  },
+  {
+   "file": "capabilities/r57-build.js",
+   "lines": 273,
+   "deps": 9
+  },
+  {
+   "file": "capabilities/r57-combat-layers.js",
+   "lines": 392,
+   "deps": 10
+  },
+  {
+   "file": "capabilities/r57-combat.js",
+   "lines": 139,
+   "deps": 2
+  },
+  {
+   "file": "capabilities/r57-grid-layers.js",
+   "lines": 304,
+   "deps": 8
+  },
+  {
+   "file": "capabilities/r57-grid.js",
+   "lines": 86,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/r57-lines-layers.js",
+   "lines": 324,
+   "deps": 9
+  },
+  {
+   "file": "capabilities/r57-lines.js",
+   "lines": 107,
+   "deps": 3
+  },
+  {
+   "file": "capabilities/r57-partial-layers.js",
+   "lines": 158,
+   "deps": 10
+  },
+  {
+   "file": "capabilities/r57-partial.js",
+   "lines": 81,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/r57-water-layers.js",
+   "lines": 359,
+   "deps": 9
+  },
+  {
+   "file": "capabilities/r57-water-preview.js",
+   "lines": 73,
+   "deps": 10
+  },
+  {
+   "file": "capabilities/r57-water.js",
+   "lines": 108,
+   "deps": 3
+  },
+  {
+   "file": "capabilities/r58-approxa-layers.js",
+   "lines": 6,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/r58-approxa.js",
+   "lines": 5,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/r58-approxb-layers.js",
+   "lines": 6,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/r58-approxb.js",
+   "lines": 5,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/r58-c1-layers.js",
+   "lines": 94,
+   "deps": 6
+  },
+  {
+   "file": "capabilities/r58-c1.js",
+   "lines": 87,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/r58-c2-layers.js",
+   "lines": 137,
+   "deps": 4
+  },
+  {
+   "file": "capabilities/r58-c2.js",
+   "lines": 103,
+   "deps": 3
+  },
+  {
+   "file": "capabilities/r58-c3-layers.js",
+   "lines": 166,
+   "deps": 4
+  },
+  {
+   "file": "capabilities/r58-c3.js",
+   "lines": 59,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/r58-nav-layers.js",
+   "lines": 283,
+   "deps": 2
+  },
+  {
+   "file": "capabilities/r58-nav.js",
+   "lines": 149,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/r58-terra-layers.js",
+   "lines": 6,
+   "deps": 0
+  },
+  {
+   "file": "capabilities/r58-terra.js",
+   "lines": 68,
+   "deps": 3
+  },
+  {
+   "file": "capabilities/r61-layers.js",
+   "lines": 232,
+   "deps": 8
+  },
+  {
+   "file": "capabilities/r61.js",
+   "lines": 192,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/r62-layers.js",
+   "lines": 60,
+   "deps": 3
+  },
+  {
+   "file": "capabilities/r62.js",
+   "lines": 42,
+   "deps": 2
+  },
+  {
+   "file": "capabilities/registry.js",
+   "lines": 105,
+   "deps": 39
+  },
+  {
+   "file": "capabilities/terrain.js",
+   "lines": 224,
+   "deps": 1
+  },
+  {
+   "file": "capabilities/verify.js",
+   "lines": 92,
+   "deps": 1
+  },
+  {
+   "file": "core/adjacency.js",
+   "lines": 57,
+   "deps": 0
+  },
+  {
+   "file": "core/atlas-c09.js",
+   "lines": 108,
+   "deps": 0
+  },
+  {
+   "file": "core/ballistic-lut.js",
+   "lines": 314,
+   "deps": 1
+  },
+  {
+   "file": "core/bind-chain.js",
+   "lines": 274,
+   "deps": 1
+  },
+  {
+   "file": "core/brush-atlas.js",
+   "lines": 67,
+   "deps": 0
+  },
+  {
+   "file": "core/c11-maps.js",
+   "lines": 123,
+   "deps": 2
+  },
+  {
+   "file": "core/campaign-graph.js",
+   "lines": 83,
+   "deps": 0
+  },
+  {
+   "file": "core/capability-evolution.js",
+   "lines": 60,
+   "deps": 0
+  },
+  {
+   "file": "core/capability-lineage.js",
+   "lines": 287,
+   "deps": 0
+  },
+  {
+   "file": "core/capability-maturity.js",
+   "lines": 121,
+   "deps": 0
+  },
+  {
+   "file": "core/capability-tree.js",
+   "lines": 88,
+   "deps": 0
+  },
+  {
+   "file": "core/cave-route.js",
+   "lines": 126,
+   "deps": 0
+  },
+  {
+   "file": "core/cell-area-relax.js",
+   "lines": 130,
+   "deps": 0
+  },
+  {
+   "file": "core/cell-selection.js",
+   "lines": 133,
+   "deps": 0
+  },
+  {
+   "file": "core/chart-tight-pack.js",
+   "lines": 165,
+   "deps": 0
+  },
+  {
+   "file": "core/color-gamut.js",
+   "lines": 182,
+   "deps": 0
+  },
+  {
+   "file": "core/color-volume-grid.js",
+   "lines": 104,
+   "deps": 3
+  },
+  {
+   "file": "core/color-volume.js",
+   "lines": 170,
+   "deps": 1
+  },
+  {
+   "file": "core/contour.js",
+   "lines": 42,
+   "deps": 0
+  },
+  {
+   "file": "core/contrast-cells.js",
+   "lines": 153,
+   "deps": 0
+  },
+  {
+   "file": "core/contrast-field.js",
+   "lines": 60,
+   "deps": 1
+  },
+  {
+   "file": "core/coroutine.js",
+   "lines": 38,
+   "deps": 0
+  },
+  {
+   "file": "core/cube-height.js",
+   "lines": 18,
+   "deps": 0
+  },
+  {
+   "file": "core/darkcontour.js",
+   "lines": 410,
+   "deps": 0
+  },
+  {
+   "file": "core/decal-accum.js",
+   "lines": 113,
+   "deps": 0
+  },
+  {
+   "file": "core/decal-field.js",
+   "lines": 464,
+   "deps": 0
+  },
+  {
+   "file": "core/delaunay-2d.js",
+   "lines": 85,
+   "deps": 0
+  },
+  {
+   "file": "core/df-grow.js",
+   "lines": 217,
+   "deps": 0
+  },
+  {
+   "file": "core/distance-isolines.js",
+   "lines": 238,
+   "deps": 0
+  },
+  {
+   "file": "core/distcontour.js",
+   "lines": 308,
+   "deps": 1
+  },
+  {
+   "file": "core/doodle-hallway-layout.js",
+   "lines": 159,
+   "deps": 0
+  },
+  {
+   "file": "core/doodle-layout.js",
+   "lines": 15,
+   "deps": 0
+  },
+  {
+   "file": "core/field-surface-c04.js",
+   "lines": 197,
+   "deps": 1
+  },
+  {
+   "file": "core/field-surface.js",
+   "lines": 425,
+   "deps": 0
+  },
+  {
+   "file": "core/float-advect.js",
+   "lines": 76,
+   "deps": 0
+  },
+  {
+   "file": "core/float-precision.js",
+   "lines": 152,
+   "deps": 1
+  },
+  {
+   "file": "core/frontier-candidates.js",
+   "lines": 63,
+   "deps": 0
+  },
+  {
+   "file": "core/frontier.js",
+   "lines": 114,
+   "deps": 0
+  },
+  {
+   "file": "core/graph-bands-c08.js",
+   "lines": 88,
+   "deps": 0
+  },
+  {
+   "file": "core/graph-layout.js",
+   "lines": 205,
+   "deps": 0
+  },
+  {
+   "file": "core/grass-cards.js",
+   "lines": 274,
+   "deps": 0
+  },
+  {
+   "file": "core/grassedge.js",
+   "lines": 401,
+   "deps": 1
+  },
+  {
+   "file": "core/grid-gems-c06.js",
+   "lines": 28,
+   "deps": 1
+  },
+  {
+   "file": "core/grid-kinds-c08.js",
+   "lines": 18,
+   "deps": 0
+  },
+  {
+   "file": "core/grid-wireframe.js",
+   "lines": 271,
+   "deps": 0
+  },
+  {
+   "file": "core/halfedge-debug.js",
+   "lines": 240,
+   "deps": 0
+  },
+  {
+   "file": "core/halfedge-patch-c08.js",
+   "lines": 97,
+   "deps": 1
+  },
+  {
+   "file": "core/halfedge.js",
+   "lines": 70,
+   "deps": 0
+  },
+  {
+   "file": "core/infinite-c06.js",
+   "lines": 125,
+   "deps": 1
+  },
+  {
+   "file": "core/infinite.js",
+   "lines": 276,
+   "deps": 0
+  },
+  {
+   "file": "core/job-clock.js",
+   "lines": 200,
+   "deps": 0
+  },
+  {
+   "file": "core/kite-grid.js",
+   "lines": 329,
+   "deps": 0
+  },
+  {
+   "file": "core/ladder-climb-pose.js",
+   "lines": 112,
+   "deps": 0
+  },
+  {
+   "file": "core/loop-lift.js",
+   "lines": 226,
+   "deps": 0
+  },
+  {
+   "file": "core/looptint.js",
+   "lines": 370,
+   "deps": 1
+  },
+  {
+   "file": "core/mandala.js",
+   "lines": 163,
+   "deps": 0
+  },
+  {
+   "file": "core/marching-cubes.js",
+   "lines": 174,
+   "deps": 0
+  },
+  {
+   "file": "core/meshcheck.js",
+   "lines": 148,
+   "deps": 0
+  },
+  {
+   "file": "core/meshmerge.js",
+   "lines": 245,
+   "deps": 0
+  },
+  {
+   "file": "core/mirror-uv.js",
+   "lines": 19,
+   "deps": 0
+  },
+  {
+   "file": "core/mixed-perspective.js",
+   "lines": 184,
+   "deps": 0
+  },
+  {
+   "file": "core/mixed-wfc.js",
+   "lines": 385,
+   "deps": 0
+  },
+  {
+   "file": "core/module-audit.js",
+   "lines": 14,
+   "deps": 0
+  },
+  {
+   "file": "core/module-fit.js",
+   "lines": 35,
+   "deps": 0
+  },
+  {
+   "file": "core/module-patch.js",
+   "lines": 173,
+   "deps": 0
+  },
+  {
+   "file": "core/module-search.js",
+   "lines": 39,
+   "deps": 0
+  },
+  {
+   "file": "core/nav-diagnostic-geometry.js",
+   "lines": 13,
+   "deps": 1
+  },
+  {
+   "file": "core/nav-visibility.js",
+   "lines": 26,
+   "deps": 0
+  },
+  {
+   "file": "core/node-graph-editor.js",
+   "lines": 27,
+   "deps": 1
+  },
+  {
+   "file": "core/node-graph-runtime.js",
+   "lines": 335,
+   "deps": 0
+  },
+  {
+   "file": "core/normal-contrast.js",
+   "lines": 32,
+   "deps": 0
+  },
+  {
+   "file": "core/normal-smooth.js",
+   "lines": 169,
+   "deps": 0
+  },
+  {
+   "file": "core/occmask.js",
+   "lines": 183,
+   "deps": 0
+  },
+  {
+   "file": "core/okhsl.js",
+   "lines": 108,
+   "deps": 0
+  },
+  {
+   "file": "core/oklab.js",
+   "lines": 51,
+   "deps": 0
+  },
+  {
+   "file": "core/ornament-field.js",
+   "lines": 98,
+   "deps": 0
+  },
+  {
+   "file": "core/paint-normal.js",
+   "lines": 82,
+   "deps": 0
+  },
+  {
+   "file": "core/palette-author.js",
+   "lines": 316,
+   "deps": 0
+  },
+  {
+   "file": "core/palette-graph.js",
+   "lines": 169,
+   "deps": 2
+  },
+  {
+   "file": "core/palette-image.js",
+   "lines": 69,
+   "deps": 0
+  },
+  {
+   "file": "core/palette-patch.js",
+   "lines": 8,
+   "deps": 0
+  },
+  {
+   "file": "core/palette-store.js",
+   "lines": 51,
+   "deps": 0
+  },
+  {
+   "file": "core/palette15.js",
+   "lines": 132,
+   "deps": 0
+  },
+  {
+   "file": "core/penumbra.js",
+   "lines": 73,
+   "deps": 0
+  },
+  {
+   "file": "core/pipe-repair.js",
+   "lines": 451,
+   "deps": 0
+  },
+  {
+   "file": "core/prop-anim.js",
+   "lines": 112,
+   "deps": 0
+  },
+  {
+   "file": "core/quad-lattice.js",
+   "lines": 517,
+   "deps": 0
+  },
+  {
+   "file": "core/quad-tex.js",
+   "lines": 229,
+   "deps": 0
+  },
+  {
+   "file": "core/quadmc.js",
+   "lines": 496,
+   "deps": 0
+  },
+  {
+   "file": "core/radial-patch.js",
+   "lines": 234,
+   "deps": 0
+  },
+  {
+   "file": "core/rectbin-c08.js",
+   "lines": 79,
+   "deps": 0
+  },
+  {
+   "file": "core/region-boundary.js",
+   "lines": 51,
+   "deps": 0
+  },
+  {
+   "file": "core/region-groups.js",
+   "lines": 128,
+   "deps": 0
+  },
+  {
+   "file": "core/region-ids.js",
+   "lines": 118,
+   "deps": 0
+  },
+  {
+   "file": "core/repeat-break.js",
+   "lines": 182,
+   "deps": 0
+  },
+  {
+   "file": "core/rimline.js",
+   "lines": 545,
+   "deps": 0
+  },
+  {
+   "file": "core/rock-topology.js",
+   "lines": 52,
+   "deps": 0
+  },
+  {
+   "file": "core/skyfilm.js",
+   "lines": 263,
+   "deps": 0
+  },
+  {
+   "file": "core/snapshot-replay.js",
+   "lines": 17,
+   "deps": 0
+  },
+  {
+   "file": "core/space-visibility.js",
+   "lines": 157,
+   "deps": 0
+  },
+  {
+   "file": "core/sprite-atlas.js",
+   "lines": 29,
+   "deps": 0
+  },
+  {
+   "file": "core/story-datum.js",
+   "lines": 41,
+   "deps": 0
+  },
+  {
+   "file": "core/stroke-reveal-c09.js",
+   "lines": 161,
+   "deps": 1
+  },
+  {
+   "file": "core/stroke-reveal.js",
+   "lines": 209,
+   "deps": 0
+  },
+  {
+   "file": "core/swarm-maze.js",
+   "lines": 85,
+   "deps": 0
+  },
+  {
+   "file": "core/terrace-edges.js",
+   "lines": 70,
+   "deps": 0
+  },
+  {
+   "file": "core/terrace-final-rings.js",
+   "lines": 90,
+   "deps": 1
+  },
+  {
+   "file": "core/terrace-profile.js",
+   "lines": 114,
+   "deps": 0
+  },
+  {
+   "file": "core/terrain-burial.js",
+   "lines": 213,
+   "deps": 0
+  },
+  {
+   "file": "core/texture-slots.js",
+   "lines": 281,
+   "deps": 0
+  },
+  {
+   "file": "core/town-graph.js",
+   "lines": 189,
+   "deps": 0
+  },
+  {
+   "file": "core/town-visual.js",
+   "lines": 128,
+   "deps": 0
+  },
+  {
+   "file": "core/trace-runs.js",
+   "lines": 230,
+   "deps": 0
+  },
+  {
+   "file": "core/trajectory-fan.js",
+   "lines": 365,
+   "deps": 0
+  },
+  {
+   "file": "core/trajectory-trace.js",
+   "lines": 16,
+   "deps": 0
+  },
+  {
+   "file": "core/trigraph-edit-c08.js",
+   "lines": 101,
+   "deps": 0
+  },
+  {
+   "file": "core/uv-bake.js",
+   "lines": 95,
+   "deps": 0
+  },
+  {
+   "file": "core/uv-charts.js",
+   "lines": 225,
+   "deps": 0
+  },
+  {
+   "file": "core/uv-radial-atlas.js",
+   "lines": 231,
+   "deps": 3
+  },
+  {
+   "file": "core/vertex-openness.js",
+   "lines": 45,
+   "deps": 1
+  },
+  {
+   "file": "core/video-cycle-metrics.js",
+   "lines": 22,
+   "deps": 0
+  },
+  {
+   "file": "core/viewmodes.js",
+   "lines": 428,
+   "deps": 0
+  },
+  {
+   "file": "core/voxel-distance.js",
+   "lines": 29,
+   "deps": 0
+  },
+  {
+   "file": "core/voxel-ray.js",
+   "lines": 13,
+   "deps": 0
+  },
+  {
+   "file": "core/wall-props.js",
+   "lines": 212,
+   "deps": 0
+  },
+  {
+   "file": "life/birds-orbit.js",
+   "lines": 280,
+   "deps": 1
+  },
+  {
+   "file": "life/boats.js",
+   "lines": 193,
+   "deps": 0
+  },
+  {
+   "file": "life/butterflies-orbit.js",
+   "lines": 199,
+   "deps": 0
+  },
+  {
+   "file": "life/butterfly-flock.js",
+   "lines": 234,
+   "deps": 1
+  },
+  {
+   "file": "life/butterfly-orbit.js",
+   "lines": 183,
+   "deps": 0
+  },
+  {
+   "file": "life/candle-props.js",
+   "lines": 273,
+   "deps": 0
+  },
+  {
+   "file": "life/crab-swarm.js",
+   "lines": 95,
+   "deps": 0
+  },
+  {
+   "file": "life/fire-coupling.js",
+   "lines": 137,
+   "deps": 0
+  },
+  {
+   "file": "life/flora-species.js",
+   "lines": 258,
+   "deps": 0
+  },
+  {
+   "file": "life/italian-wires.js",
+   "lines": 214,
+   "deps": 0
+  },
+  {
+   "file": "life/smoke-c01.js",
+   "lines": 80,
+   "deps": 0
+  },
+  {
+   "file": "life/smoke.js",
+   "lines": 587,
+   "deps": 1
+  },
+  {
+   "file": "life/splash-rings.js",
+   "lines": 141,
+   "deps": 0
+  },
+  {
+   "file": "life/sprite-pack-c09.js",
+   "lines": 152,
+   "deps": 0
+  },
+  {
+   "file": "light/cube-height.js",
+   "lines": 24,
+   "deps": 1
+  },
+  {
+   "file": "light/lighting-cache.js",
+   "lines": 459,
+   "deps": 1
+  },
+  {
+   "file": "light/lightvolume.js",
+   "lines": 141,
+   "deps": 2
+  },
+  {
+   "file": "light/mega-atlas.js",
+   "lines": 217,
+   "deps": 1
+  },
+  {
+   "file": "light/megatexture-gi-debug.js",
+   "lines": 50,
+   "deps": 0
+  },
+  {
+   "file": "light/megatexture-gi.js",
+   "lines": 277,
+   "deps": 1
+  },
+  {
+   "file": "light/mip-ground.js",
+   "lines": 53,
+   "deps": 0
+  },
+  {
+   "file": "light/penumbra.js",
+   "lines": 56,
+   "deps": 2
+  },
+  {
+   "file": "light/shadow-soften.js",
+   "lines": 102,
+   "deps": 0
+  },
+  {
+   "file": "light/surface-shadow.js",
+   "lines": 94,
+   "deps": 0
+  },
+  {
+   "file": "light/texel-owner.js",
+   "lines": 57,
+   "deps": 0
+  },
+  {
+   "file": "light/voxel-ao.js",
+   "lines": 61,
+   "deps": 0
+  },
+  {
+   "file": "light/voxel-field.js",
+   "lines": 73,
+   "deps": 0
+  },
+  {
+   "file": "light/voxel-light.js",
+   "lines": 278,
+   "deps": 0
+  },
+  {
+   "file": "render/opening-punch-layer.js",
+   "lines": 106,
+   "deps": 0
+  },
+  {
+   "file": "render/opening-punch.js",
+   "lines": 168,
+   "deps": 0
+  },
+  {
+   "file": "render/r57-grid-lab.js",
+   "lines": 89,
+   "deps": 1
+  },
+  {
+   "file": "render/stroke-line-source.js",
+   "lines": 175,
+   "deps": 1
+  },
+  {
+   "file": "render/voxdebug.js",
+   "lines": 342,
+   "deps": 0
+  },
+  {
+   "file": "sphere/planet-atmo.js",
+   "lines": 198,
+   "deps": 0
+  },
+  {
+   "file": "sphere/quadsphere.js",
+   "lines": 242,
+   "deps": 0
+  },
+  {
+   "file": "sphere/sphere-props.js",
+   "lines": 271,
+   "deps": 0
+  },
+  {
+   "file": "sphere/sphere-wrap.js",
+   "lines": 129,
+   "deps": 0
+  },
+  {
+   "file": "terrain/blotch-tongue-c09.js",
+   "lines": 71,
+   "deps": 0
+  },
+  {
+   "file": "terrain/cage-c09.js",
+   "lines": 200,
+   "deps": 0
+  },
+  {
+   "file": "terrain/clay-ao.js",
+   "lines": 121,
+   "deps": 0
+  },
+  {
+   "file": "terrain/cliff-rock.js",
+   "lines": 177,
+   "deps": 0
+  },
+  {
+   "file": "terrain/cliff-tex-shade.js",
+   "lines": 207,
+   "deps": 0
+  },
+  {
+   "file": "terrain/depfill-grid.js",
+   "lines": 266,
+   "deps": 1
+  },
+  {
+   "file": "terrain/edge-square-relax.js",
+   "lines": 121,
+   "deps": 0
+  },
+  {
+   "file": "terrain/field-pattern.js",
+   "lines": 85,
+   "deps": 0
+  },
+  {
+   "file": "terrain/field-stripes.js",
+   "lines": 259,
+   "deps": 0
+  },
+  {
+   "file": "terrain/island-passes.js",
+   "lines": 176,
+   "deps": 1
+  },
+  {
+   "file": "terrain/island-quality-c09.js",
+   "lines": 110,
+   "deps": 0
+  },
+  {
+   "file": "terrain/island-viz-c09.js",
+   "lines": 239,
+   "deps": 0
+  },
+  {
+   "file": "terrain/mesa-classic.js",
+   "lines": 158,
+   "deps": 0
+  },
+  {
+   "file": "terrain/mushroom-c04.js",
+   "lines": 54,
+   "deps": 0
+  },
+  {
+   "file": "terrain/overhang-terrain.js",
+   "lines": 417,
+   "deps": 0
+  },
+  {
+   "file": "terrain/paintblotch.js",
+   "lines": 582,
+   "deps": 0
+  },
+  {
+   "file": "terrain/patch-blend.js",
+   "lines": 169,
+   "deps": 0
+  },
+  {
+   "file": "terrain/pipeline-job-c08.js",
+   "lines": 79,
+   "deps": 1
+  },
+  {
+   "file": "terrain/pipeline-job-worker-c08.js",
+   "lines": 9,
+   "deps": 2
+  },
+  {
+   "file": "terrain/pipeline-stages.js",
+   "lines": 295,
+   "deps": 0
+  },
+  {
+   "file": "terrain/river-valley.js",
+   "lines": 124,
+   "deps": 0
+  },
+  {
+   "file": "terrain/shore-foam.js",
+   "lines": 232,
+   "deps": 0
+  },
+  {
+   "file": "terrain/stepped-terrain.js",
+   "lines": 230,
+   "deps": 0
+  },
+  {
+   "file": "terrain/surface-pattern.js",
+   "lines": 169,
+   "deps": 0
+  },
+  {
+   "file": "terrain/terrace-classic.js",
+   "lines": 78,
+   "deps": 0
+  },
+  {
+   "file": "terrain/terrace-field.js",
+   "lines": 107,
+   "deps": 0
+  },
+  {
+   "file": "terrain/terrace-ladder.js",
+   "lines": 186,
+   "deps": 1
+  },
+  {
+   "file": "terrain/terrain-collide.js",
+   "lines": 112,
+   "deps": 0
+  },
+  {
+   "file": "terrain/terrain-strokes-c09.js",
+   "lines": 73,
+   "deps": 2
+  },
+  {
+   "file": "terrain/tri-island.js",
+   "lines": 346,
+   "deps": 1
+  },
+  {
+   "file": "tools/comparison-pages.js",
+   "lines": 11,
+   "deps": 0
+  },
+  {
+   "file": "tools/merge-bench-c06.js",
+   "lines": 46,
+   "deps": 0
+  },
+  {
+   "file": "tools/mesh-audit.js",
+   "lines": 19,
+   "deps": 0
+  },
+  {
+   "file": "tools/mesh-wire-overlay.js",
+   "lines": 26,
+   "deps": 0
+  },
+  {
+   "file": "tools/obj-parse-c06.js",
+   "lines": 36,
+   "deps": 0
+  },
+  {
+   "file": "tools/obj-town-export.js",
+   "lines": 242,
+   "deps": 0
+  },
+  {
+   "file": "tools/pixprobe-core.js",
+   "lines": 139,
+   "deps": 0
+  },
+  {
+   "file": "tools/video-cycle-capture.js",
+   "lines": 11,
+   "deps": 1
+  },
+  {
+   "file": "tools/video-cycle-worker.js",
+   "lines": 3,
+   "deps": 1
+  },
+  {
+   "file": "ui/capability-evolution.js",
+   "lines": 57,
+   "deps": 1
+  },
+  {
+   "file": "ui/capability-lineage.js",
+   "lines": 222,
+   "deps": 1
+  },
+  {
+   "file": "ui/capability-map.js",
+   "lines": 131,
+   "deps": 1
+  },
+  {
+   "file": "ui/capability-tree.js",
+   "lines": 103,
+   "deps": 3
+  },
+  {
+   "file": "ui/code-library-panel.js",
+   "lines": 19,
+   "deps": 1
+  },
+  {
+   "file": "ui/comparison-page.js",
+   "lines": 9,
+   "deps": 1
+  },
+  {
+   "file": "ui/coverage-progress.js",
+   "lines": 12,
+   "deps": 0
+  },
+  {
+   "file": "ui/environment-discovery.js",
+   "lines": 28,
+   "deps": 0
+  },
+  {
+   "file": "ui/environment-panel.js",
+   "lines": 81,
+   "deps": 29
+  },
+  {
+   "file": "ui/game-ui-c06.js",
+   "lines": 335,
+   "deps": 2
+  },
+  {
+   "file": "ui/house-project.js",
+   "lines": 66,
+   "deps": 0
+  },
+  {
+   "file": "ui/icon-ink.js",
+   "lines": 123,
+   "deps": 0
+  },
+  {
+   "file": "ui/icon-toolbar.js",
+   "lines": 22,
+   "deps": 0
+  },
+  {
+   "file": "ui/lang-switch.js",
+   "lines": 106,
+   "deps": 0
+  },
+  {
+   "file": "ui/navigation-review.js",
+   "lines": 83,
+   "deps": 0
+  },
+  {
+   "file": "ui/node-graph-editor.js",
+   "lines": 22,
+   "deps": 2
+  },
+  {
+   "file": "ui/ornament.js",
+   "lines": 99,
+   "deps": 2
+  },
+  {
+   "file": "ui/part-sprites.js",
+   "lines": 217,
+   "deps": 0
+  },
+  {
+   "file": "ui/passages-review.js",
+   "lines": 133,
+   "deps": 1
+  },
+  {
+   "file": "ui/pipe-repair-draw.js",
+   "lines": 87,
+   "deps": 1
+  },
+  {
+   "file": "ui/portrait-card.js",
+   "lines": 438,
+   "deps": 0
+  },
+  {
+   "file": "ui/scene-capability-panel.js",
+   "lines": 58,
+   "deps": 5
+  },
+  {
+   "file": "ui/scene-enhancement.js",
+   "lines": 51,
+   "deps": 11
+  },
+  {
+   "file": "ui/shading-panel.js",
+   "lines": 41,
+   "deps": 11
+  },
+  {
+   "file": "ui/undo-stack.js",
+   "lines": 228,
+   "deps": 0
+  },
+  {
+   "file": "ui/view-combinations.js",
+   "lines": 13,
+   "deps": 0
+  },
+  {
+   "file": "water/cascades.js",
+   "lines": 441,
+   "deps": 1
+  },
+  {
+   "file": "water/coast-edges.js",
+   "lines": 127,
+   "deps": 0
+  },
+  {
+   "file": "water/foam-mask.js",
+   "lines": 288,
+   "deps": 1
+  },
+  {
+   "file": "water/icefringe.js",
+   "lines": 463,
+   "deps": 1
+  },
+  {
+   "file": "water/land-distance.js",
+   "lines": 17,
+   "deps": 1
+  },
+  {
+   "file": "water/planar-reflection.js",
+   "lines": 137,
+   "deps": 0
+  },
+  {
+   "file": "water/refl-streak.js",
+   "lines": 268,
+   "deps": 0
+  },
+  {
+   "file": "water/reflection.js",
+   "lines": 45,
+   "deps": 0
+  },
+  {
+   "file": "water/tideflat.js",
+   "lines": 348,
+   "deps": 1
+  },
+  {
+   "file": "water/waterfall-ribbons.js",
+   "lines": 206,
+   "deps": 0
+  },
+  {
+   "file": "water/waterline.js",
+   "lines": 404,
+   "deps": 1
+  },
+  {
+   "file": "water/watervol.js",
+   "lines": 81,
+   "deps": 2
+  },
+  {
+   "file": "world/ao-mesh-debug.js",
+   "lines": 68,
+   "deps": 0
+  },
+  {
+   "file": "world/bary-gizmo.js",
+   "lines": 162,
+   "deps": 0
+  },
+  {
+   "file": "world/build-reel-c09.js",
+   "lines": 147,
+   "deps": 3
+  },
+  {
+   "file": "world/clay-water.js",
+   "lines": 42,
+   "deps": 0
+  },
+  {
+   "file": "world/cloud-deck-layer.js",
+   "lines": 203,
+   "deps": 0
+  },
+  {
+   "file": "world/contour-overlay.js",
+   "lines": 434,
+   "deps": 3
+  },
+  {
+   "file": "world/doodle-overlay.js",
+   "lines": 19,
+   "deps": 0
+  },
+  {
+   "file": "world/door-occupancy.js",
+   "lines": 113,
+   "deps": 0
+  },
+  {
+   "file": "world/field-plot-map.js",
+   "lines": 184,
+   "deps": 0
+  },
+  {
+   "file": "world/float-advect-gpu.js",
+   "lines": 93,
+   "deps": 1
+  },
+  {
+   "file": "world/float-bands.js",
+   "lines": 242,
+   "deps": 1
+  },
+  {
+   "file": "world/float-gpu-caps.js",
+   "lines": 125,
+   "deps": 2
+  },
+  {
+   "file": "world/float-probe.js",
+   "lines": 28,
+   "deps": 0
+  },
+  {
+   "file": "world/flow-compare.js",
+   "lines": 140,
+   "deps": 0
+  },
+  {
+   "file": "world/flying-town-c06.js",
+   "lines": 293,
+   "deps": 1
+  },
+  {
+   "file": "world/ground-palette-map.js",
+   "lines": 73,
+   "deps": 0
+  },
+  {
+   "file": "world/island-snapshot.js",
+   "lines": 470,
+   "deps": 0
+  },
+  {
+   "file": "world/nav-diagnostic-overlay.js",
+   "lines": 12,
+   "deps": 2
+  },
+  {
+   "file": "world/outline-painted-normal.js",
+   "lines": 23,
+   "deps": 0
+  },
+  {
+   "file": "world/outline-pass.js",
+   "lines": 292,
+   "deps": 1
+  },
+  {
+   "file": "world/palette-png.js",
+   "lines": 62,
+   "deps": 1
+  },
+  {
+   "file": "world/passage-overlay.js",
+   "lines": 177,
+   "deps": 0
+  },
+  {
+   "file": "world/penumbra-layer.js",
+   "lines": 9,
+   "deps": 3
+  },
+  {
+   "file": "world/penumbra-terrain.js",
+   "lines": 140,
+   "deps": 3
+  },
+  {
+   "file": "world/prop-anim-layer.js",
+   "lines": 168,
+   "deps": 2
+  },
+  {
+   "file": "world/prop-anim-yard-r56.js",
+   "lines": 63,
+   "deps": 2
+  },
+  {
+   "file": "world/space-visibility.js",
+   "lines": 15,
+   "deps": 1
+  },
+  {
+   "file": "world/stepped-terrain-mesh.js",
+   "lines": 21,
+   "deps": 1
+  },
+  {
+   "file": "world/terrace-edges.js",
+   "lines": 17,
+   "deps": 1
+  },
+  {
+   "file": "world/town-growth.js",
+   "lines": 131,
+   "deps": 0
+  },
+  {
+   "file": "world/town-skin-layer.js",
+   "lines": 157,
+   "deps": 0
+  },
+  {
+   "file": "world/trajectory-preview.js",
+   "lines": 18,
+   "deps": 1
+  },
+  {
+   "file": "world/vertex-dual-overlay.js",
+   "lines": 16,
+   "deps": 0
+  },
+  {
+   "file": "world/view-c04.js",
+   "lines": 169,
+   "deps": 2
+  },
+  {
+   "file": "world/view-c07.js",
+   "lines": 190,
+   "deps": 3
+  },
+  {
+   "file": "world/view-c10.js",
+   "lines": 161,
+   "deps": 2
+  },
+  {
+   "file": "world/view-c11-grassline.js",
+   "lines": 58,
+   "deps": 3
+  },
+  {
+   "file": "world/view-c11-megagi.js",
+   "lines": 66,
+   "deps": 2
+  },
+  {
+   "file": "world/view-c11-mountaintex.js",
+   "lines": 51,
+   "deps": 0
+  },
+  {
+   "file": "world/view-c11-normalline.js",
+   "lines": 133,
+   "deps": 0
+  },
+  {
+   "file": "world/view-c11-shrubband.js",
+   "lines": 110,
+   "deps": 3
+  },
+  {
+   "file": "world/view-c11.js",
+   "lines": 50,
+   "deps": 10
+  },
+  {
+   "file": "world/view-mixed-persp.js",
+   "lines": 79,
+   "deps": 1
+  },
+  {
+   "file": "world/view-post-extras.js",
+   "lines": 349,
+   "deps": 9
+  },
+  {
+   "file": "world/view-shading.js",
+   "lines": 451,
+   "deps": 10
+  },
+  {
+   "file": "world/visibility.js",
+   "lines": 11,
+   "deps": 1
+  },
+  {
+   "file": "world/voxel-ghost.js",
+   "lines": 624,
+   "deps": 0
+  }
+ ]
+}

@@ -3,11 +3,11 @@
  *
  * 输入：metrics = [{ line, capability?, name, value, threshold, direction: 'max' | 'min', unit?, scene?, source? }]
  *   direction 'max' = 值不能超过阈值（例：圣城竖崖占比 ≤ 12%、0.39s 火光残留 ≤ 35%）；'min' = 值不能低于阈值（例：走廊板覆盖率 ≥ 98%）。
- *   来源：各层 verify 检查项上的 metric 字段（fx/verify.js、fx/verify-frontier.js），由夜间重建（tools/nightly/run-nightly.mjs）
+ *   来源：各层 verify 检查项上的 metric 字段（fx/verify.js、fx/verify-frontier.js），由能力扫描（tools/scan/run-scan.mjs）
  *   跑每条目标路径时收集，写 src/scene-authoring/catalog/verification-metrics.json；端到端 report.json 里的 metrics 数组也收。
  *
  * 公式（METRIC_GAP_FORMULA，原样写进 learn-queue.json）：见下。纯函数，不读文件；export-learn-queue.mjs 负责读 json。
- * 没有指标时队列原样返回（顺序、得分都不变），所以不影响没跑夜间重建时的行为。
+ * 没有指标时队列原样返回（顺序、得分都不变），所以不影响没跑能力扫描时的行为。
  */
 export const METRIC_GAP_FORMULA = '指标差距分（创新 5）：相对差距 g = 方向「上限」时 (值 − 阈值) / |阈值|，「下限」时 (阈值 − 值) / |阈值|（|阈值| 至少按 1e-6 算）。g > 0（越过阈值）记 min(6, 2 + 10·g)；−0.1 < g ≤ 0（离阈值不到一成，临界）记 10·(g + 0.1)，即 0–1 分；其余 0。一条能力线取它所有指标里的最高分（不累加，免得检查项多的线占便宜），加到补学队列里本线（含 alsoIn 交叉线，取最高）每一行的得分上，再按新得分重排（同分保持原名次）。';
 export const METRIC_GAP_CAP = 6;

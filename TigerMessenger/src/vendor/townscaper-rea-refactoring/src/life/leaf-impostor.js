@@ -70,15 +70,17 @@ export class LeafImpostorField {
    * @param {number} [o.planes]   交叉面片数（默认 3）
    * @param {{value:number}} [o.uLight]
    */
-  constructor(surface = makeLeafSurface(), max = 1, { source = null, planes = 3, uLight = { value: 1 } } = {}) {
+  constructor(surface = makeLeafSurface(), max = 1, { source = null, planes = 3, uLight = { value: 1 }, mode = null } = {}) {
     if (!Number.isSafeInteger(max) || max < 1) throw new RangeError('positive integer instance capacity required');
     const g = crossedLeafGeometry(source, planes);
+    // 1313841094069817344（r370）：远景 impostor 的颜色也在 instanceColor 上，同样要跟白模/直出两档
+    const uWhiteModel = mode?.white ?? { value: 0 }, uAlbedoOnly = mode?.albedo ?? { value: 0 };
     this.material = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       uniforms: {
         uLeafAtlas: surface.uniform,      // 绑定共享纹理 uniform 对象本身
         uLeafAtlasOn: surface.on,         // 与近景同一个开关 uniform
-        uLight,
+        uLight, uWhiteModel, uAlbedoOnly,
       },
       vertexShader: /* glsl */ `
         attribute vec2 aCard;
@@ -99,6 +101,8 @@ export class LeafImpostorField {
         }`,
       fragmentShader: /* glsl */ `
         uniform float uLight;
+        uniform float uWhiteModel;
+        uniform float uAlbedoOnly;
         varying vec2 vCard;
         varying vec3 vCol;
         ${LEAF_SURFACE_GLSL}
@@ -119,6 +123,11 @@ export class LeafImpostorField {
           float ink = 1.0 - smoothstep(.5, .78, a);
           vec3 col = vCol * uLight * (.55 + .45 * zz);
           col = mix(col, vec3(.12, .13, .1), ink * .85);
+          // 1313841094069817344（r370）：直出档丢 uLight、白模档换同档白（保留 zz 的球面明暗）
+          vec3 albedo = vCol * (.55 + .45 * zz);
+          albedo = mix(albedo, vec3(.12, .13, .1), ink * .85);
+          vec3 white = vec3(0.949, 0.937, 0.910) * (.55 + .45 * zz) * uLight;
+          col = mix(mix(col, albedo, uAlbedoOnly), white, uWhiteModel);
           gl_FragColor = vec4(col, 1.0);
           #include <colorspace_fragment>
         }`,

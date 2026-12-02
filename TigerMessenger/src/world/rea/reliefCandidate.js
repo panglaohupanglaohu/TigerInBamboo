@@ -5,7 +5,7 @@
 // 只是候选：原地形网格只隐藏不改，建筑 / 轨道不动；不写任何存档 / 本机存储，不改默认、不碰莫西斯湖上建筑。
 // 原地形网格太大（包围球半径 > 采样半边长 × 2.5，多半是整块星球地面）时不隐藏它，改成「叠加」模式：候选只在比原地面高的地方看得见，状态里写 mode:'overlay'。
 import * as THREE from 'three';
-import { ReaBattleStage } from './reaBattleStage.js?v=ringstreet-r5';
+import { ReaBattleStage } from './reaBattleStage.js?v=smoke-r6';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
 import { planMesh } from '../../system-workshop/relief/plan-mesh.js?v=relief-r1';

@@ -16,6 +16,7 @@
  *   - 放大：每隔一像素一条线（core/texel-skip.js 的 skipTexel），近看锐利；
  *     缩小：本模块自己做色格内的 box 滤波 mip 链（16→8→4→2→1 px，每格独立、不跨格），按导数选级并在两级间插值。
  */
+import { buildMips } from '../light/mip-chain.js';
 
 export const SKIN_SIZE = 128, SKIN_CELL = 16, SKIN_GRID = 8;
 export const PLANT_RECT = Object.freeze({ x: 96, y: 96, w: 32, h: 32 });
@@ -74,8 +75,11 @@ export function buildSkinAtlas(colors) {
  * 色格内 box 滤波 mip 链，打包进同尺寸 128² 图：第 k 级（k=1..4，格宽 16>>k）放在 x 起点 128-256/2^k、y=0。
  * 每格只在自己内部平均（不跨格，色格之间不渗色）。
  */
-export function buildSkinMips(level0) {
+// filter（第 61 批，默认 null = 原 sRGB box，逐位不变）：'linear' | 'kaiser' | 'sharp' 走 light/mip-chain.js 的
+// 线性空间 / Kaiser 宽核 / 回补对比度下采样（777596437534240768，REACode src/mipcustom.js）；alpha 仍 box。
+export function buildSkinMips(level0, { filter = null, sharpen = 0.6 } = {}) {
   if (!(level0 instanceof Uint8Array || level0 instanceof Uint8ClampedArray) || level0.length !== SKIN_SIZE * SKIN_SIZE * 4) throw new TypeError('town-skin: 128² RGBA');
+  if (filter != null && !['linear', 'kaiser', 'sharp'].includes(filter)) throw new RangeError('town-skin: unknown mip filter');
   const out = new Uint8Array(SKIN_SIZE * SKIN_SIZE * 4);
   let prev = level0, prevW = SKIN_SIZE, prevS = SKIN_CELL;
   for (let k = 1; k <= 4; k++) {
@@ -84,6 +88,16 @@ export function buildSkinMips(level0) {
       let sum = 0;
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) sum += prev[((y * 2 + dy) * prevW + x * 2 + dx) * 4 + ch];
       cur[(y * W + x) * 4 + ch] = Math.round(sum / 4);
+    }
+    if (filter) {
+      // 逐色格单独下采样（格边不跨格取样，否则相邻色格互相串色）。
+      const ps = s * 2;
+      for (let gy = 0; gy < SKIN_GRID; gy++) for (let gx = 0; gx < SKIN_GRID; gx++) {
+        const data = new Float32Array(ps * ps * 3);
+        for (let y = 0; y < ps; y++) for (let x = 0; x < ps; x++) for (let c = 0; c < 3; c++) data[(y * ps + x) * 3 + c] = prev[((gy * ps + y) * prevW + gx * ps + x) * 4 + c] / 255;
+        const m = buildMips({ w: ps, h: ps, data }, { filter, levels: 1, sharpen })[1];
+        for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) for (let c = 0; c < 3; c++) cur[((gy * s + y) * W + gx * s + x) * 4 + c] = Math.round(m.data[(y * s + x) * 3 + c] * 255);
+      }
     }
     for (let y = 0; y < W; y++) out.set(cur.subarray(y * W * 4, (y + 1) * W * 4), (y * SKIN_SIZE + ox) * 4);
     prev = cur; prevW = W; prevS = s;

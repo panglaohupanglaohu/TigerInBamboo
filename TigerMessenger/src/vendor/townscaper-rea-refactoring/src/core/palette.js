@@ -27,6 +27,10 @@ export const PALETTES = {
 /** 建筑固定色（1197909675443916803：片中屋顶为暖橙色系；本实现固定屋顶材质，调色板只上墙）。 */
 export const BUILD = {
   roof: '#e07a52', roofAlt: '#d96f4a', roofTrim: '#8a3a32', plaster: '#efe6d4',
+  // r350：任意轮廓拼接房（1584623053061099520）片内屋顶是**柠檬黄**（frame-0340 主屋面取样 251,233,107；
+  // 侧屋面 255,228,105），不是 1197909675443916803 那套暖橙（#e07a52）。两条片子的屋顶各归各的，
+  // 不要把两片的色号并成一个常数。
+  roofSplice: '#fbe96b',
   stone: '#8d8f95', stoneDark: '#6d6f76', band: '#7d3836',
   paving: '#5e6168', pavingAlt: '#666970',
   lawn: '#6f9a5e', lawnAlt: '#679357', tree: '#4e8558', treeLight: '#5f9a63', trunk: '#6e5443',

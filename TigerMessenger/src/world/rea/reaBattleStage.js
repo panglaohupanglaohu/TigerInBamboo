@@ -13,6 +13,8 @@ import { decorateCells, buildCellIndex } from '../../vendor/townscaper-rea-refac
 import { World, MAX_LEVEL } from '../../vendor/townscaper-rea-refactoring/src/core/world.js';
 import { WorldMesh } from '../../vendor/townscaper-rea-refactoring/src/world/worldmesh.js';
 import { Battle } from '../../vendor/townscaper-rea-refactoring/src/badnorth/battle.js';
+// 2026-12-02 嫁接（vendor-sync --adopt life/smoke.js）：烧掉的小屋冒真烟，不再是空桩
+import { Smoke } from '../../vendor/townscaper-rea-refactoring/src/life/smoke.js';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
 import { P } from '../../core/params.js';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';
@@ -81,7 +83,7 @@ export class ReaBattleStage {
     const wind = new THREE.Vector3();
     this.view = {
       scene: this.anchor, levelHeight, index: this.index, mesh: this.mesh, worldMesh: this.worldMesh, navLayer: null,
-      effects: { fireSources: [], showFire() {} }, smoke: { sources: [], setFireCoupling() {}, ignite() {} },
+      effects: { fireSources: [], showFire() {} }, smoke: this.#makeSmoke(),
       atmosphere: { sample: () => { const a = THREE.MathUtils.degToRad(P.windDir ?? 45), s = 0.6 + (P.windSpeed ?? 0.8); return wind.set(Math.cos(a) * s, 0, Math.sin(a) * s); } },
       camera, debugState: {}, goreOff: false, flowDebug: false,
       boatFactory,   // 自定义登陆艇模型（如 warshipV6 罗马战舰），null = vendor 低模长船
@@ -312,7 +314,19 @@ export class ReaBattleStage {
   }
   start() { this.battle.start(this.world); this.running = true; this.warpMaterials(); return this; }
   stop() { this.battle.stop(); this.running = false; }
-  update(dt) { if (this.running) { this.battle.update(Math.min(dt, 0.1)); this.warpMaterials(); } }
+  update(dt) { if (this.running) { this.battle.update(Math.min(dt, 0.1)); this.#updateSmoke(Math.min(dt, 0.1)); this.warpMaterials(); } }
+  /** 真烟：vendor Smoke 挂在舞台 anchor 下（卡片位置在 REA 局部坐标，warpMaterials 负责贴球）。失败则退回空桩，战斗照打。 */
+  #makeSmoke() {
+    try { this.smokeTime = { value: 0 }; return new Smoke({ scene: this.anchor, uTime: this.smokeTime }); }
+    catch (e) { console.warn('[rea-battle] smoke unavailable', e); return { sources: [], setFireCoupling() {}, ignite() {} }; }
+  }
+  #updateSmoke(dt) {
+    const sm = this.view.smoke; if (!sm?.update) return;
+    // battle.js 按 REA 层高给源的 y；实景地面另有 visualOffset 位差 —— 新源补一次，别让烟从地下/半空冒
+    for (const src of sm.sources) if (!src.tmGrounded) { src.y += this.view.visualOffset(src.x, src.z); src.tmGrounded = true; src.em = null; }
+    this.smokeTime.value += dt;
+    sm.update(dt, this.view.atmosphere.sample(), this.view.camera);
+  }
   /** 舞台局部坐标 → 星球世界坐标 */
   toWorld(x, y, z, out = new THREE.Vector3()) {
     // 贴球舞台坐标 → 世界：弧长 ρ 对应球心角 ρ·scale / seaR，y 是离海面的径向高度
@@ -350,7 +364,11 @@ export class ReaBattleStage {
             sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + head)
               .replace('#include <project_vertex>', 'vec4 tmLp = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\n tmLp = instanceMatrix * tmLp;\n#endif\nvec4 mvPosition = viewMatrix * tmWarpWorld( modelMatrix * tmLp );\ngl_Position = projectionMatrix * mvPosition;');
           } else {
-            sh.vertexShader = head + sh.vertexShader.replace(/projectionMatrix\s*\*\s*modelViewMatrix\s*\*\s*vec4\(\s*position\s*,\s*1\.0?\s*\)/g, 'projectionMatrix * viewMatrix * tmWarpWorld( modelMatrix * vec4( position, 1.0 ) )');
+            sh.vertexShader = head + sh.vertexShader.replace(/projectionMatrix\s*\*\s*modelViewMatrix\s*\*\s*vec4\(\s*position\s*,\s*1\.0?\s*\)/g, 'projectionMatrix * viewMatrix * tmWarpWorld( modelMatrix * vec4( position, 1.0 ) )')
+              // 公告板卡片（vendor Smoke 烟柱 / 薄雾）：把 instanceMatrix 当世界坐标、不乘 modelMatrix —— 补上舞台变换与贴球，尺寸乘舞台缩放
+              .replace('vec3 c = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;', 'vec3 c = tmWarpWorld(modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;')
+              .replace('float s = length(instanceMatrix[0].xyz);', 'float s = length(instanceMatrix[0].xyz) * length(modelMatrix[0].xyz);')
+              .replace('float sx = length(instanceMatrix[0].xyz), sy = length(instanceMatrix[1].xyz);', 'float sx = length(instanceMatrix[0].xyz) * length(modelMatrix[0].xyz), sy = length(instanceMatrix[1].xyz) * length(modelMatrix[1].xyz);');
           }
         };
         mat.customProgramCacheKey = () => (prevKey ? prevKey.call(mat) : '') + '|tmwarp';
@@ -358,5 +376,5 @@ export class ReaBattleStage {
       }
     });
   }
-  dispose() { this.stop(); this.anchor.removeFromParent(); this.battle.hud?.remove(); }
+  dispose() { this.stop(); this.view.smoke?.dispose?.(); this.anchor.removeFromParent(); this.battle.hud?.remove(); }
 }

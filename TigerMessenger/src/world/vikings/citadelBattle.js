@@ -10,7 +10,7 @@
 //   矛队旗放大 ×2.5、明黄旗面「龍」字 = 龙纛；三队目标格沿旧城 → 登陆滩逐段前移（前排站稳再进）。
 //   望纛而进：纛 3 格内的守军眩晕时间减半；溃退：上岸维京人阵亡过半或龙纛推到滩头 → 维京人回船，两船起锚离开。
 import * as THREE from 'three';
-import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=ringstreet-r5';
+import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r6';
 import { romanizeMossDefenders } from './mossDefenders.js';
 import { createVikingWarshipBoat } from './vikingWarshipBoat.js';
 import { createDragonRig, syncDragonRig } from './dragonRig.js?v=ringstreet-r2';
@@ -18,6 +18,7 @@ import { sfxDragonHorn, sfxWarDrumBeat } from '../../audio/worldSfx.js';
 import { setCitadelWarBgm } from '../../audio/sfx.js';
 import { repairReach } from '../../vendor/townscaper-rea-refactoring/src/terrain/walk-reach.js';
 import { createShipPilot, VOYAGE_TIMING } from './vikingVoyage.js';
+import { formSquad, blockSlots, assignSlots, claimCells, fitToCell } from './squadFormation.js?v=form-r2';
 
 const DRAGON_NOW = new URLSearchParams(globalThis.location?.search ?? '').get('citadelDragonNow') === '1';   // 验收：开局即出龙纛
 const playBgm = () => setCitadelWarBgm(true), stopBgm = () => setCitadelWarBgm(false);   // 战斗 BGM 独占音乐（用户指定曲目，见 audio/sfx.js）
@@ -139,14 +140,16 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
     log.push('龙纛出旧城');
   }
   // ---- 阵型：按建筑与山势排兵 ----
-  // 站位偏移：朝 face 方向列横队，rank 0 在最前，后排向身后退；单位是格（1 格 ≈ 8 m）
-  const slotFor = (face, i, n, depth) => {
-    const cols = Math.max(2, Math.ceil(n / 2)), col = i % cols, rank = Math.floor(i / cols);
-    const lat = (col - (cols - 1) / 2) * 0.085, back = depth + rank * 0.1;
-    const fx = Math.sin(face), fz = Math.cos(face);
-    return { x: Math.cos(face) * lat - fx * back, z: -Math.sin(face) * lat - fz * back };
-  };
   const top = (c) => stage.world.top(c);
+  // 龙纛三队认领格子：目标没变就沿用上次结果（避免每帧重算导致队伍在相邻格间来回换）
+  let claimKey = '', claimed = null;
+  function claimDragonCells(wants) {
+    const key = wants.map((c) => c?.id ?? '-').join(',');
+    if (key === claimKey && claimed) return claimed;
+    const lead = (sq) => sq.members.find((u) => !u.dead && !u.fall) || sq.members[0];
+    claimed = claimCells(wants, stage.grid.cells, { face: dragon.squads[0].tmFace ?? 0, reach: (cc, i) => top(cc) >= 1 && !!b.navigation.plan(lead(dragon.squads[i]), cc, top(cc)) });
+    claimKey = key; return claimed;
+  }
   // 在目标格附近挑「高处、靠己方一侧、导航可达」的格子占位：山势高的格子有视野也难被冲
   function pickGround(unit, target, from) {
     const cands = stage.grid.cells.filter((c) => top(c) >= 1 && Math.hypot(c.cx - target.cx, c.cz - target.cz) < 2.4)
@@ -166,8 +169,11 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
       if (vikLand.length) { const e = vikLand.reduce((best, v) => (!best || Math.hypot(v.x - c.x, v.z - c.z) < Math.hypot(best.x - c.x, best.z - c.z) ? v : best), null); face = Math.atan2(e.x - c.x, e.z - c.z); }
       else if (landing.length) { const l = landing.reduce((best, g) => (!best || Math.hypot(g.cx - c.x, g.cz - c.z) < Math.hypot(best.cx - c.x, best.cz - c.z) ? g : best), null); face = Math.atan2(l.cx - c.x, l.cz - c.z); }
       if (face == null) continue;
-      const depth = sq.archer ? 0.3 : sq.pike ? 0 : 0.14;
-      m.forEach((u, i) => { u.tmSlot = slotFor(face, i, m.length, depth); });
+      // 一队一格、格内紧凑方阵（squadFormation.js，学自 815236105079398400 等布阵视频）；阵位相对目标格心，就近分配、朝向缓转
+      const goal = m[0].tmGoal || sq.goal, center = goal ? { x: goal.cx, z: goal.cz } : c;
+      const f = formSquad(m, { face, center, cell: goal?.pts ? goal : null, radius: m[0].radius ?? 0.055, foes: vikLand, kind: sq.archer ? 'bow' : 'foot', prevFace: sq.tmFace, seed: sq.id + 1 });
+      sq.tmFace = f.face; sq.tmShape = f.shape;
+      m.forEach((u, i) => { u.tmSlot = f.slots[i]; });
     }
     // 维京人：同一条船的人为一队，整队奔同一座小屋（离队伍最近且走得到的），到门口列盾墙；一座攻下再换下一座
     const groups = new Map();
@@ -186,7 +192,8 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
       }
       if (!tgt) { for (const u of m) { delete u.tmGoal; delete u.tmSlot; } continue; }
       const face = Math.atan2(tgt.cx - c.x, tgt.cz - c.z);
-      m.forEach((u, i) => { u.tmGoal = tgt; u.tmSlot = slotFor(face, i, m.length, 0); });
+      const slots = assignSlots(m, fitToCell(blockSlots(m.length, face, { spacing: Math.max(0.11, (m[0].radius ?? 0.055) * 2), seed: m.length }), tgt, 0.03), { x: tgt.cx, z: tgt.cz });
+      m.forEach((u, i) => { u.tmGoal = tgt; u.tmSlot = slots[i]; });
     }
   }
   const centroid = (sq) => { const a = sq.members.filter((u) => !u.dead); if (!a.length) return null; return { x: a.reduce((s, u) => s + u.x, 0) / a.length, z: a.reduce((s, u) => s + u.z, 0) / a.length }; };
@@ -249,7 +256,8 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
         // 岸上还没有维京人：龙纛留在旧城广场列阵待命；维京人一登陆才下压（新城、旧城、滩头都一样，哪里有敌就压向哪里）
         if (!vikOnLand.length) {
           dragon.engaged = false; dragon.k = 0; dragon.hold = 0; dragon.mark = null;
-          for (const sq of dragon.squads) for (const u of sq.members) if (!u.dead) u.tmGoal = oldCell;
+          const cells = claimDragonCells(dragon.squads.map(() => oldCell));
+          dragon.squads.forEach((sq, i) => { for (const u of sq.members) if (!u.dead) u.tmGoal = cells[i]; });
         } else if (!dragon.engaged) {
           dragon.engaged = true;
           const beach = landing.length ? landing[0] : null;
@@ -259,16 +267,18 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
         const [pike, foot, bow] = dragon.squads, c = centroid(pike), goal = dragon.steps[dragon.k];
         // 三阶纵深前压：先锋在 steps[k]，中军 k-1，后阵 k-2（不足时钉在旧城一侧）
         const phase = (i) => dragon.steps[Math.max(0, Math.min(dragon.steps.length - 1, dragon.k - i))];
-        if (dragon.engaged) for (const [sq, cell] of [[pike, phase(0)], [foot, phase(1)], [bow, phase(2)]]) for (const u of sq.members) if (!u.dead) u.tmGoal = cell;
+        const wants = [phase(0), phase(1), phase(2)];
         // 接战：岸上有活着的维京人时，先锋朝最近的维京人推进（目标取其所在的可达格）
         if (c && vikOnLand.length) {
           const near = vikOnLand.reduce((best, v) => (!best || Math.hypot(v.x - c.x, v.z - c.z) < Math.hypot(best.x - c.x, best.z - c.z) ? v : best), null);
           if (!dragon.gT || t - dragon.gT > 1.2) { dragon.gT = t; const raw = stage.view.index.cellAt(near.x, near.z); dragon.ground = raw && pickGround(pike.members[0], raw, c); }
           const cell = dragon.ground;
-          if (cell && b.navigation.plan(pike.members[0], cell, stage.world.top(cell))) {
-            for (const u of pike.members) if (!u.dead) u.tmGoal = cell;
-            for (const u of foot.members) if (!u.dead) u.tmGoal = cell;
-          }
+          if (cell && b.navigation.plan(pike.members[0], cell, stage.world.top(cell))) { wants[0] = cell; wants[1] = cell; }
+        }
+        // 一队一格：矛队占前，盾刀、弓队在其身后相邻格各自成阵，不再三队叠在同一格（旧版 24 人挤成一团）
+        if (dragon.engaged) {
+          const cells = claimDragonCells(wants);
+          dragon.squads.forEach((sq, i) => { if (cells[i]) for (const u of sq.members) if (!u.dead) u.tmGoal = cells[i]; });
         }
         const atGoal = !dragon.engaged || (c && goal && Math.hypot(c.x - goal.cx, c.z - goal.cz) < 1.6);
         if (!dragon.engaged) dragon.hold = 0;
@@ -427,7 +437,7 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
       return true;
     },
     get camInfo() { return camSt ? { label: camSt.label, n: camSt.n, lift: +(camSt.lift ?? 0).toFixed(2), pull: +(camSt.pull ?? 1).toFixed(2), tgt: camSt.tgt, eye: camSt.eye } : null; },
-    get _debug() { return { stage, b, landing, oldCell }; },
+    get _debug() { return { stage, b, landing, oldCell, dragon }; },
     // 看台：第一处登陆滩（世界坐标方向）+ 旧城广场方向，供主程序把玩家安放在滩头、面朝山顶城堡
     vantage() { if (!landing[0] || !oldCell) return null; const w = (c) => stage.toWorld(c.cx, 0, c.cz, new THREE.Vector3()).normalize(); return { at: w(landing[0]), look: w(oldCell) }; },
     stats() { const pf = stage.view.landingFocus?.(); const landToPortM = pf && landing.length ? Math.round(Math.min(...landing.map((c) => Math.hypot(c.cx - pf.x, c.cz - pf.z))) * 8) : null; const alive = (team) => b.units.filter((u) => !u.dead && u.team === team).length; return { landToPortM, batian: batianJoined ? 'joined' : (fleet?.snapshot?.()?.phase || 'none'), batianShots: fireIndex, t: Math.round(t), wave: b.wave, landedTotal, vikAlive: alive(1), defAlive: alive(0), squads: b.squads.length, drown: { ...b.drownStats }, vikDead: b.units.filter((u) => u.dead && u.team === 1).length, vikOnBoat: b.units.filter((u) => !u.dead && u.team === 1 && u.onBoat).length, dragon: dragon ? { step: dragon.k, of: dragon.steps.length } : null, routed, done, result, morale, dragonKills: dragonKilled.size, noPlan: lastNoPlan, pursuit: pursuit ? { phase: pursuit.phase, aboard: pursuit.escorts.filter((u) => u.onBoat).length, shipsGone: pursuit.pilots.filter((p) => p.pilot.done).length } : null, log }; },

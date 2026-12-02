@@ -14,6 +14,7 @@
  * 开关 world.churchDoors（默认关）。关时 buildings.js 不调用本模块，几何逐项不变（测试断言）。
  */
 import { edgeOut, UP } from '../core/meshwriter.js';
+import { MEASURED as PORCH, soffitShade, courses, blockJoints } from './church-porch.js';   // 第 62 批：churchporch 实测比例接进龛体（world.churchPorch，随 churchDoors 缺省开）
 
 const mix = (a, b, t) => a + (b - a) * t;
 export const NICHE_INNER = '#5b86c4';
@@ -46,13 +47,13 @@ export function churchNiches(w, world, ctx) {
     const mx = mix(a.x, b.x, S.t), mz = mix(a.z, b.z, S.t), hw = S.width / 2 + S.frame;
     for (const lv of [2, 3]) (placed.get(lv) || placed.set(lv, []).get(lv)).push([mx, mz, hw]);
     w.at?.(c);
-    const back = drawNiche(w, c, ei, S, { K, wall: wallColor(c), inner: w.c(NICHE_INNER), L });
+    const back = drawNiche(w, c, ei, S, { K, wall: wallColor(c), inner: w.c(NICHE_INNER), L, porch: world.churchPorch !== false, rail: w.c('#425264') });
     log?.push({ cell: cid, edge: ei, house: house[cid], ...S, ...back, levels: [2, 3], bottom: S.y, top: S.y + S.height });
   }
   return holes;
 }
 
-function drawNiche(w, c, i, S, { K, wall, inner, L }) {
+function drawNiche(w, c, i, S, { K, wall, inner, L, porch = false, rail = null }) {
   const a = c.pts[i], b = c.pts[(i + 1) % c.n], [nx, nz] = edgeOut(c, i), len = Math.hypot(b.x - a.x, b.z - a.z);
   const ex = (b.x - a.x) / len, ez = (b.z - a.z) / len, out = [nx, 0, nz];
   const P = (x, y, o) => [mix(a.x, b.x, S.t + x / len) + nx * o, y, mix(a.z, b.z, S.t + x / len) + nz * o];
@@ -66,13 +67,15 @@ function drawNiche(w, c, i, S, { K, wall, inner, L }) {
   }
   for (let k = 0; k < N; k++) w.quad(arc(k + 1, rad, 0.01), arc(k + 1, rad + frame, 0.01), arc(k, rad + frame, 0.01), arc(k, rad, 0.01), out, K.frame, k === N / 2 || k === N / 2 - 1 ? 0.9 : 1);
   // 侧壁、龛底
-  w.quad(P(-rad, y, 0), P(-rad, y, -d), P(-rad, spring, -d), P(-rad, spring, 0), [ex, 0, ez], reveal, 1);
-  w.quad(P(rad, y, 0), P(rad, spring, 0), P(rad, spring, -d), P(rad, y, -d), [-ex, 0, -ez], reveal, 1);
+  // churchporch：龛内表面左亮右暗（soffitShade，225 → 191 余弦过渡，进深的证据）；关时两侧同亮
+  const sof = (u) => porch ? soffitShade(u) / soffitShade(0) : 1;
+  w.quad(P(-rad, y, 0), P(-rad, y, -d), P(-rad, spring, -d), P(-rad, spring, 0), [ex, 0, ez], reveal, sof(0));
+  w.quad(P(rad, y, 0), P(rad, spring, 0), P(rad, spring, -d), P(rad, y, -d), [-ex, 0, -ez], reveal, sof(1));
   w.quad(P(-rad, y, 0), P(rad, y, 0), P(rad, y, -d), P(-rad, y, -d), UP, K.stone, 0.85);
   // 拱腹
   for (let k = 0; k < N; k++) {
     const an = Math.PI - ((k + 0.5) * Math.PI) / N;
-    w.quad(arc(k, rad, 0), arc(k + 1, rad, 0), arc(k + 1, rad, -d), arc(k, rad, -d), [-Math.cos(an) * ex, -Math.sin(an), -Math.cos(an) * ez], reveal, 0.85);
+    w.quad(arc(k, rad, 0), arc(k + 1, rad, 0), arc(k + 1, rad, -d), arc(k, rad, -d), [-Math.cos(an) * ex, -Math.sin(an), -Math.cos(an) * ez], reveal, 0.85 * sof((k + 0.5) / N));
   }
   // 后墙（另色）：矩形段 + 拱顶扇
   w.quad(P(-rad, y, -d), P(rad, y, -d), P(rad, spring, -d), P(-rad, spring, -d), out, inner, 0.9);
@@ -81,7 +84,17 @@ function drawNiche(w, c, i, S, { K, wall, inner, L }) {
   // （旧版是「小拱门 + 圆窗」，三处开口的形制与原片都对不上，2026-11-17 第 117 轮按 3× 放大帧重画。）
   const o = -d + 0.006;
   const R = (xa, ya, xb, yb, oo, col, shade) => w.quad(P(Math.min(xa, xb), ya, oo), P(Math.max(xa, xb), ya, oo), P(Math.max(xa, xb), yb, oo), P(Math.min(xa, xb), yb, oo), out, col, shade);
-  const dw = rad * 0.55, dh = Math.min(L * 0.42, (spring - y) * 0.45), ds = y + dh;   // 门洞：y..ds，半宽 dw
+  const dw = porch ? S.width * PORCH.doorOverNiche / 2 : rad * 0.55, dh = Math.min(L * 0.42, (spring - y) * 0.45), ds = y + dh;   // 门洞：y..ds，半宽 dw
+  // churchporch 石缝：后墙水平缝距 0.26×龛宽、错缝砌块长 40/96×龛宽（贴后墙、压在门窗框之下）
+  let porchCourses = 0, porchJoints = 0;
+  if (porch) {
+    const sc = S.width / PORCH.nicheW, hPx = (spring - y) / sc, jc = inner.clone().multiplyScalar(0.78), oj = -d + 0.0015, t2 = 0.0022;
+    for (const yp of courses(hPx, PORCH.coursePitchRatio * PORCH.nicheW)) { const yy = y + yp * sc; R(-rad, yy - t2, rad, yy + t2, oj, jc, 1); porchCourses++; }
+    for (const row of blockJoints(PORCH.nicheW, PORCH.blockLen, PORCH.coursePitchRatio * PORCH.nicheW, hPx)) {
+      const y0 = y + row.y * sc, y1 = Math.min(spring, y0 + PORCH.coursePitchRatio * S.width);
+      for (const xp of row.xs) { const xx = xp * sc; R(xx - t2, y0, xx + t2, y1, oj, jc, 1); porchJoints++; }
+    }
+  }
   // 门框背板 + 两扇门 + 每扇两道横档（原片门扇是 3 格）
   R(-dw - 0.014, y, dw + 0.014, ds + 0.01, o - 0.003, K.frame, 1);
   for (const s of [-1, 1]) {
@@ -114,7 +127,7 @@ function drawNiche(w, c, i, S, { K, wall, inner, L }) {
   dia(1.3, o - 0.001, K.frame, 1);
   dia(1, o, K.glass, 1);
   // 洞前两级台阶（落到码头面 L+.006）
-  const base = L + 0.006, steps = 2, rise = (y - base) / steps, run = 0.05, sw2 = rad + frame + 0.02;
+  const base = L + 0.006, steps = porch ? PORCH.steps : 2, rise = (y - base) / steps, run = 0.05, sw2 = rad + frame + 0.02;
   for (let s = 0; s < steps; s++) {
     const yt = y - s * rise, o0 = s * run, o1 = (s + 1) * run;
     w.quad(P(-sw2, yt, o0), P(sw2, yt, o0), P(sw2, yt, o1), P(-sw2, yt, o1), UP, K.stone, 1.05 - s * 0.05);
@@ -122,6 +135,28 @@ function drawNiche(w, c, i, S, { K, wall, inner, L }) {
     w.quad(P(-sw2, yt - rise, o0), P(-sw2, yt - rise, o1), P(-sw2, yt, o1), P(-sw2, yt, o0), [-ex, 0, -ez], K.stoneDark, 0.8);
     w.quad(P(sw2, yt - rise, o1), P(sw2, yt - rise, o0), P(sw2, yt, o0), P(sw2, yt, o1), [ex, 0, ez], K.stoneDark, 0.8);
   }
+  // churchporch 栏杆：台阶左侧 2 根黑立柱 + 一道顺坡扶手（高 40/96×龛宽）
+  let railInfo = null;
+  if (porch && rail) {
+    const rh = PORCH.railH / PORCH.nicheW * S.width, pw = 0.006, xr = -sw2 + 0.008, posts = [];
+    const box = (x0, x1, y0, y1, o0, o1, sh) => {
+      w.quad(P(x0, y0, o1), P(x1, y0, o1), P(x1, y1, o1), P(x0, y1, o1), out, rail, sh);
+      w.quad(P(x1, y0, o0), P(x0, y0, o0), P(x0, y1, o0), P(x1, y1, o0), [-nx, 0, -nz], rail, sh * 0.8);
+      w.quad(P(x0, y0, o0), P(x0, y0, o1), P(x0, y1, o1), P(x0, y1, o0), [-ex, 0, -ez], rail, sh * 0.85);
+      w.quad(P(x1, y0, o1), P(x1, y0, o0), P(x1, y1, o0), P(x1, y1, o1), [ex, 0, ez], rail, sh * 0.85);
+      w.quad(P(x0, y1, o0), P(x0, y1, o1), P(x1, y1, o1), P(x1, y1, o0), UP, rail, sh);
+    };
+    for (let k = 0; k < PORCH.railPosts; k++) {
+      const s = k ? steps - 1 : 0, oc = (s + 0.5) * run, yb = y - s * rise;
+      box(xr - pw, xr + pw, yb, yb + rh, oc - pw, oc + pw, 1); posts.push([oc, yb, yb + rh]);
+    }
+    const [[oa, , ta], [ob, , tb]] = posts;
+    w.quad(P(xr - pw, ta, oa), P(xr - pw, tb, ob), P(xr + pw, tb, ob), P(xr + pw, ta, oa), UP, rail, 1);
+    w.quad(P(xr - pw, ta - 0.008, oa), P(xr - pw, tb - 0.008, ob), P(xr - pw, tb, ob), P(xr - pw, ta, oa), [-ex, 0, -ez], rail, 0.85);
+    w.quad(P(xr + pw, tb - 0.008, ob), P(xr + pw, ta - 0.008, oa), P(xr + pw, ta, oa), P(xr + pw, tb, ob), [ex, 0, ez], rail, 0.85);
+    railInfo = { posts: posts.length, height: rh, x: xr };
+  }
   // 后墙开口的可观测量（浏览器验收按这几项对账：位置必须落在龛内、互不重叠、台阶落到码头面）
-  return { backWall: { doorFrom: y, doorTo: ds, doorHalf: dw, fanRadius: dw, squareY: sy, squareHalf: sw, diamondY: dyTop, diamondHalf: dd }, steps: { count: steps, rise, run, top: y, base, halfWidth: sw2 } };
+  return { backWall: { doorFrom: y, doorTo: ds, doorHalf: dw, fanRadius: dw, squareY: sy, squareHalf: sw, diamondY: dyTop, diamondHalf: dd }, steps: { count: steps, rise, run, top: y, base, halfWidth: sw2 },
+    porch: porch ? { doorOverNiche: (2 * dw) / S.width, courses: porchCourses, joints: porchJoints, soffit: [sof(0), sof(1)], rail: railInfo } : null };
 }

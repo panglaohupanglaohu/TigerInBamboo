@@ -2,7 +2,7 @@
  * 958371606350454784 说生成器「content agnostic」——这里就用同一个 sampleSlots / drawSlotPortrait 走表器，
  * 只换一张「游戏内」槽表 + 绘制表，不改走表逻辑：
  *   bg     粉 / 青 / 琥珀 / 淡紫底，背后一排同色系的小兵剪影（片中头像背后是队友的身影）
- *   gear   none / helmet（圆盔）/ nasal（圆盔 + 护鼻条）/ mail（锁甲兜帽：只露一张脸，铁环纹）/ hood（布兜帽）
+ *   gear   none / helmet（圆盔）/ nasal（圆盔 + 护鼻条）/ mail（锁甲兜帽：只露一张脸，铁环纹）/ hood（布兜帽）/ circlet（金冠圈）
  *   beard  none / moustache / full
  *   frame  切角相框（浅灰描深边，八边形切角）
  * 原作素材不可得：全部是本地程序化矢量替代（椭圆 / 二次曲线 / 环纹），只复现「切角卡 + 装备层 + 背景队友」的组合机制。
@@ -17,7 +17,7 @@ export const GAME_SLOTS = Object.freeze([
   Object.freeze({ key: 'bg', variants: Object.keys(BG) }),
   ...base,
   Object.freeze({ key: 'beard', variants: ['none', 'moustache', 'full'], needs: 'head' }),
-  Object.freeze({ key: 'gear', variants: ['none', 'helmet', 'nasal', 'mail', 'hood'], needs: 'head' }),
+  Object.freeze({ key: 'gear', variants: ['none', 'helmet', 'nasal', 'mail', 'hood', 'circlet'], needs: 'head' }),
   Object.freeze({ key: 'frame', variants: ['cut'] }),
 ]);
 function hash(seed, k) { let h = Math.imul(seed ^ (k * 374761393), 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -72,6 +72,25 @@ function hood({ ctx, g, X, Y, S, spec }) {
   ctx.beginPath(); ctx.ellipse(X(g.cx), Y(g.cy - g.hh * .05), g.hw * 1.25 * S, g.hh * 1.2 * S, 0, Math.PI * .92, Math.PI * 2.08); ctx.lineTo(X(g.cx + g.hw * 1.6), Y(1.02)); ctx.lineTo(X(g.cx - g.hw * 1.6), Y(1.02)); ctx.closePath();
   ctx.ellipse(X(g.cx), Y(g.cy + g.hh * .05), g.hw * .82 * S, g.hh * .8 * S, 0, 0, Math.PI * 2); ctx.fill('evenodd'); ctx.stroke(); ctx.restore();
 }
+/** 金冠圈（r280 补）：片内 f0026 是裸发 + 额前一道金箍、正中一枚尖饰，与前五档（盔/护鼻盔/锁甲/布兜帽/无）
+ *  并列存在，故作为第 6 档 gear 变体补上；仍走同一走表器，不加任何面别逻辑。 */
+function circlet({ ctx, g, X, Y, S }) {
+  const { cx, hw, hh, top } = g;
+  const yC = top + hh * .38, half = hh * .055;
+  ctx.save(); ctx.fillStyle = '#d9b45c'; ctx.strokeStyle = INK; ctx.lineWidth = .012 * S;
+  ctx.beginPath();
+  ctx.moveTo(X(cx - hw * 1.02), Y(yC - half));
+  ctx.quadraticCurveTo(X(cx), Y(yC - half - hh * .10), X(cx + hw * 1.02), Y(yC - half));
+  ctx.lineTo(X(cx + hw * 1.02), Y(yC + half));
+  ctx.quadraticCurveTo(X(cx), Y(yC + half - hh * .10), X(cx - hw * 1.02), Y(yC + half));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2d98f';   // 正中尖饰
+  ctx.beginPath();
+  ctx.moveTo(X(cx), Y(yC - half - hh * .06)); ctx.lineTo(X(cx + hw * .10), Y(yC));
+  ctx.lineTo(X(cx), Y(yC + half + hh * .06)); ctx.lineTo(X(cx - hw * .10), Y(yC));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 function frame({ ctx, box }) {
   const c = box.w * .12, t = Math.max(2, box.w * .045);
   ctx.save(); ctx.beginPath(); ctx.rect(box.x - 2, box.y - 2, box.w + 4, box.h + 4); cutPath(ctx, box.x + t, box.y + t, box.w - 2 * t, box.h - 2 * t, c * .7);
@@ -85,7 +104,7 @@ export const GAME_DRAWERS = Object.freeze({
   ...SLOT_DRAWERS,
   bg: Object.fromEntries(Object.keys(BG).map((k) => [k, drawBg(k)])),
   beard: Object.fromEntries(['none', 'moustache', 'full'].map((k) => [k, drawBeard(k)])),
-  gear: { none() {}, helmet: (f) => helmet(f, false), nasal: (f) => helmet(f, true), mail, hood },
+  gear: { none() {}, helmet: (f) => helmet(f, false), nasal: (f) => helmet(f, true), mail, hood, circlet },
   frame: { cut: frame },
 });
 /** 游戏角色接口：把守军小队映射成头像「钉槽值」（sampleSlots pin）。
