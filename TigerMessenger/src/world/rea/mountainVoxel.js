@@ -66,6 +66,7 @@ export function buildVoxelMountain(c, plan, { shape: shapeOpts = {} } = {}) {
     world.slopeMask = r.sharp; world.softTops = true; softStats = r.stats;
   }
   for (const cell of cells) if (level[cell.id] > 0) { world.fill(cell, level[cell.id], { rock: true }); filled++; }
+  c.voxelWorld = world;   // 融合建造（citadelFusion.js）读岩层：房子盖在真实的山体体素上
   // ③ 层级平滑 + 笼形变形 + B 样条轮廓边（shape.js DEFAULTS 已是调定值）
   const shape = shapeTerrain(world, shapeOpts);
   // ④ 逐层三角化（级差墙 / 台顶 / 裙边 / 亮边 / 沉积线，全部走 shape.at 弯曲线）

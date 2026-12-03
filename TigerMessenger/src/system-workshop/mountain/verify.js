@@ -19,10 +19,11 @@ export function verifyMountain(field, plan, { steps = [] } = {}) {
   if (!field || !plan || !Array.isArray(plan.h) || plan.h.length !== N) { add('plan', '山形计划', 'fail', '没有与采样网格一致的山形计划', steps.map((s) => s.id)); return fin(); }
   const { n, step } = field, h0 = field.h, h = plan.h, land = (q) => h0[q] != null && h0[q] > SEA;
   const F = { n, N, step, cls: field.cls, land: Uint8Array.from({ length: N }, (_, q) => (land(q) ? 1 : 0)) }, P = plan.protect || { band: 6, railBand: 8 }, { keep, railDist } = protectMask(F, P.band, P.railBand);
+  const anchorBase = plan.anchor?.base;
   let worst = 0, flips = 0, railDiff = 0, railCells = 0, wall = 0, wallAt = 0, nan = 0;
   for (let q = 0; q < N; q++) {
     if ((h[q] == null) !== (h0[q] == null)) { nan++; continue; } if (h[q] == null) continue;
-    if (keep[q]) worst = Math.max(worst, Math.abs(h[q] - h0[q]));
+    if (keep[q]) worst = Math.max(worst, Math.abs(h[q] - (anchorBase?.[q] ?? h0[q])));
     if (land(q) !== (h[q] > SEA)) flips++;
     if (field.cls[q] === 2) { railCells++; railDiff = Math.max(railDiff, Math.abs(h[q] - h0[q])); }
     else if (railDist[q] < 24) { const over = h[q] - h0[q] - 1.6 * railDist[q]; if (over > wall) { wall = over; wallAt = q; } }

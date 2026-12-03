@@ -12,7 +12,7 @@ import { morrisViewer } from '../morrisViewer.js';
 import * as THREE from 'three';
 import { ReaBattleStage } from './reaBattleStage.js?v=smoke-r6';
 import { buildMountainPathway } from './mountainPathway.js?v=pathway-r3';
-import { buildVoxelMesh, buildVoxelMountain } from './mountainVoxel.js?v=voxel-v2-r1';
+import { buildVoxelMesh, buildVoxelMountain } from './mountainVoxel.js?v=voxel-v2-r2';
 import { softenPlan } from './mountainSoftField.js?v=soft-r4';
 import bakedCitadel from './mountainDefaultCitadel.js?v=default-r2';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';

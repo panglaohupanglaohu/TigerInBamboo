@@ -117,7 +117,8 @@ export const mountainAnchor = {
         pad[o] = pad[q]; queue.push(o); pads++;
       }
     }
-    for (let q = 0; q < N; q++) if (!Number.isNaN(pad[q])) { h0[q] = pad[q]; h[q] = pad[q]; }
+    const base = {};
+    for (let q = 0; q < N; q++) if (!Number.isNaN(pad[q])) { h0[q] = pad[q]; h[q] = pad[q]; base[q] = Math.round(pad[q] * 100) / 100; }
     let lifted = 0;
     if (params.fresh) {
       // 离海距离（米）：海岸一圈抬成崖顶
@@ -138,7 +139,8 @@ export const mountainAnchor = {
         h[q] = Math.max(SEA + 0.3, floor, h[q]); lifted++;
       }
     }
-    site.plan.anchor = { ...params, anchors, pads, lifted };
+    // base：锚定后的保护区基准（稀疏 格→米），独立验证据此判「建筑与保护带不动」
+    site.plan.anchor = { ...params, anchors, pads, lifted, base };
     return { applied: anchors ? ['anchors'] : [], changed: [`建筑锚点 ${anchors} 格 · 垫台 ${pads} 格${params.fresh ? ` · 新长山体 ${lifted} 格（海岸崖 ${params.cliff} m）` : ''}`] };
   },
 };

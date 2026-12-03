@@ -1,5 +1,5 @@
 import {createExperimentSession} from './experiment-session.js';
-import {mountPipelineBridge} from './pipeline-bridge.js?v=bridge-r29';
+import {mountPipelineBridge} from './pipeline-bridge.js?v=bridge-r31';
 import {createVersionStore,createSceneRegistry} from './store.js';
 import {UI_DEV} from '../ui/uiLayers.js?v=ui-layers-r6-joystick';
 export function mountSceneWorkbench(plugin){

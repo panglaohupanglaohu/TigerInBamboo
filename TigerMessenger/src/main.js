@@ -191,7 +191,7 @@ import {
   resolveSceneIdsFromUrl,
   loadScenesIncrementally,
   listScenes,
-} from "./scenes/registry.js?v=apostles-r5b";
+} from "./scenes/registry.js?v=apostles-r7";
 import { mergeColliders, updateScenes } from "./scenes/sceneApi.js";
 import {
   resolveWorldLandmarks,
@@ -2971,11 +2971,13 @@ window.__tm = {
 };
 // R28 山形：用户在工坊里点过「采用」（本机 v2 记录）才会自动换上；没有采用记录 = 原山形。?mountainAdopted=0 本次不换。
 // 2026-12 高山圣城山体 v2（?citadelMountain=v2，记到本机；v1 = 旧山形，验收后删）：建筑不动、山适配建筑，T 键 Townscaper 式捏山
-import('./world/rea/mountainV2.js?v=v2-r4').then(v=>{if(v.mountainVersion()==='v2'){import('./world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;});v.deployMountainV2({getScene:()=>scene});import('./ui/mountainSculptMode.js?v=sculpt-r4').then(u=>u.installMountainSculpt({getCamera:()=>camera,getRenderer:()=>renderer,getScene:()=>scene})).catch(e=>console.warn('[mountain-v2] 捏山模式加载失败',e));return;}
-import('./world/rea/mountainCandidate.js?v=mountain-r33').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;m.autoDeployAdoptedMountain({getScene:()=>scene})}).catch(e=>console.warn('[mountain-auto] 山形自动部署模块加载失败',e));}).catch(e=>console.warn('[mountain-v2] 开关模块加载失败',e));
+import('./world/rea/mountainV2.js?v=v2-r5').then(v=>{if(v.mountainVersion()==='v2'){import('./world/rea/mountainCandidate.js?v=mountain-r34').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;});v.deployMountainV2({getScene:()=>scene});import('./ui/mountainSculptMode.js?v=sculpt-r5').then(u=>u.installMountainSculpt({getCamera:()=>camera,getRenderer:()=>renderer,getScene:()=>scene})).catch(e=>console.warn('[mountain-v2] 捏山模式加载失败',e));
+  // 高山圣城 · 融合建造：地形岩体 + Townscaper 房子同一个 World，由建城菜单驱动（顶替「山形笔刷」入口）
+  import('./world/rea/citadelFusion.js?v=fusion-r2').then(f=>{const t=f.createCitadelFusion({getScene:()=>scene,getCamera:()=>camera,viewer:morrisViewer});morrisViewer.fusionTargets=[...(morrisViewer.fusionTargets||[]).filter(x=>x.id!==t.id),t];globalThis.__tmCitadelFusion=t;}).catch(e=>console.warn('[citadel-fusion] 融合建造加载失败',e));return;}
+import('./world/rea/mountainCandidate.js?v=mountain-r34').then(m=>{globalThis.__tmMountainEdit=m.editMountainTerrain;m.autoDeployAdoptedMountain({getScene:()=>scene})}).catch(e=>console.warn('[mountain-auto] 山形自动部署模块加载失败',e));}).catch(e=>console.warn('[mountain-v2] 开关模块加载失败',e));
 // R-A6 / P-R57-01 建筑自动摆上：采用记录里 autoDeploy=true（默认总栏「进游戏自动摆上」写的）才摆；
 // 站在山形候选上算的布局会等山形自动部署并对指纹；不一致 / 失败只写 __tmBuildingAuto_<id>，不碰场景。
-import('./world/rea/buildingCandidate.js?v=building-r2').then(m=>{for(const id of m.BUILDING_SCENES||['citadel','crystal']){let rec=null;try{rec=JSON.parse(localStorage.getItem('tm.building.adopted.v1:'+id)||'null');}catch{}if(rec?.autoDeploy)m.autoDeployAdoptedBuilding({getScene:()=>scene,id});}}).catch(e=>console.warn('[building-auto] 建筑自动摆上模块加载失败',e));
+import('./world/rea/buildingCandidate.js?v=building-r3').then(m=>{for(const id of m.BUILDING_SCENES||['citadel','crystal']){let rec=null;try{rec=JSON.parse(localStorage.getItem('tm.building.adopted.v1:'+id)||'null');}catch{}if(rec?.autoDeploy)m.autoDeployAdoptedBuilding({getScene:()=>scene,id});}}).catch(e=>console.warn('[building-auto] 建筑自动摆上模块加载失败',e));
 // R-A4 通用默认加载钩子：启动时对 tm.defaults.v1 里每个有记录的场景跑一遍一致性核对（只读登记与层记录，不改任何东西；
 // 进场景后工坊可用 defaults.apply 重跑）。结果在 globalThis.__tmDefaultsHook。
 import('./world/rea/defaultsHook.js?v=defaults-r2').then(async m=>{

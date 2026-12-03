@@ -23,6 +23,8 @@ export const RESOURCES = Object.freeze({
   regionGraph: '区域图', megatexture: '大纹理图集', plantAtlas: '植物图集', wind: '风场', smoke: '烟', animals: '小动物',
   // R37–R39 表现层前沿四条线（fx.fire / fx.hallway / fx.sediment / fx.projectiles）的产出：叠在实景舞台上的效果计划
   fire: '火焰效果', hallway: '走廊样板', sediment: '沉积层带', projectiles: '弹道',
+  // 高山圣城 v2：建筑底面高度（扫描给出，山去适配建筑）/ 栈道路线（mountain.pathway 产出）
+  buildingBase: '建筑底面高度', route: '栈道路线',
 });
 /** 保证不动什么：每一项在 contract-verify.js 里有一个通用检查器（没有检查器的会被 validateContracts 报出来）。 */
 export const PRESERVES = Object.freeze({
@@ -31,7 +33,7 @@ export const PRESERVES = Object.freeze({
 });
 /** 每一层的扫描直接给出的资源（不需要别的能力写）。 */
 export const LAYER_INPUTS = Object.freeze({
-  mountain: ['heightfield', 'landMask', 'buildingMask', 'railMask', 'coastline'],
+  mountain: ['heightfield', 'landMask', 'buildingMask', 'railMask', 'coastline', 'buildingBase'],
   relief: ['heightfield', 'landMask', 'buildingMask', 'railMask', 'coastline'],
   building: ['heightfield', 'landMask', 'buildingMask', 'railMask', 'coastline'],
   'apostles-terrain': ['terrainMesh'],

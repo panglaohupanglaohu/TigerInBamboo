@@ -4,7 +4,7 @@
 //   编辑完全 Townscaper 鼠标方式（ui/mountainSculptMode.js，T 键），编辑稀疏落盘；新旧开关并存，验收后删旧。
 // 开关：?citadelMountain=v2 | v1（记到 localStorage，之后不带参数也沿用）；默认 v2（用户要直接用 Townscaper 鼠标捏山）。
 import { runPlan } from '../../system-workshop/mountain/capabilities.js?v=mountain-v2-r1';
-import { probeMountain, previewMountain, revertMountain, liveMountain, setMountainCells, mountainState } from './mountainCandidate.js?v=mountain-r33';
+import { probeMountain, previewMountain, revertMountain, liveMountain, setMountainCells, mountainState } from './mountainCandidate.js?v=mountain-r34';
 import baked from './mountainDefaultCitadel.js?v=default-r2';
 import shipped from './mountainV2Edits.js?v=edits-r1';
 

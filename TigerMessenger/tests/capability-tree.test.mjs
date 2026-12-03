@@ -27,8 +27,8 @@ test('嫁接队列按分排序，条目都是只在原版或接口没带全', ()
   for (const g of tree.grafts) assert.ok(g.state === 'wild' || g.unmatched > 0);
 });
 test('解锁前沿：自己不能执行、前置都能执行', () => { for (const f of tree.frontier) { assert.equal(tree.nodes[f.id].executables.length, 0); for (const r of f.requires) assert.ok(tree.nodes[r].executables.length); } });
-test('目标路径「圣城山形」：8 个能力（含台地断层 / 栈道走廊）都挂在存在的能力线上，声明调用的库模块真实存在', () => {
-  const g = tree.goals.find((x) => x.id === 'mountain'); assert.equal(g.needs.length, MOUNTAIN_CAPABILITIES.length); assert.equal(g.needs.length, 8);
+test('目标路径「圣城山形」：9 个能力（含台地断层 / 栈道走廊 / 建筑锚定）都挂在存在的能力线上，声明调用的库模块真实存在', () => {
+  const g = tree.goals.find((x) => x.id === 'mountain'); assert.equal(g.needs.length, MOUNTAIN_CAPABILITIES.length); assert.equal(g.needs.length, 9);
   for (const n of g.needs) { assert.ok(tree.nodes[n.line], n.line); assert.ok(tree.nodes[n.line].executables.includes(n.id));
     for (const s of n.sources) assert.ok(fs.existsSync(new URL(`../../townscaper-web/${s.repo === 'original' ? 'REACode' : 'REACodeRefactoring'}/${s.path}`, import.meta.url)), s.path); }
   const src = fs.readFileSync(new URL('../src/system-workshop/mountain/capabilities.js', import.meta.url), 'utf8');
@@ -36,16 +36,18 @@ test('目标路径「圣城山形」：8 个能力（含台地断层 / 栈道走
 });
 
 // 山形能力库：合成场地（方台阶岛 + 一座城 + 一条轨道）
-const field = () => { const n = 81, h = [], cls = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.hypot(i - 40, j - 40); h.push(d > 36 ? null : d > 33 ? -1 : Math.floor((36 - d) / 6) * 6 + 2); cls.push(Math.hypot(i - 50, j - 50) < 5 ? 1 : j === 30 && i > 10 && i < 70 ? 2 : 0); } return { n, step: 3, h, cls, railY: [] }; };
+const field = () => { const n = 81, h = [], cls = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.hypot(i - 40, j - 40); h.push(d > 36 ? null : d > 33 ? -1 : Math.floor((36 - d) / 6) * 6 + 2); cls.push(Math.hypot(i - 50, j - 50) < 5 ? 1 : j === 30 && i > 10 && i < 70 ? 2 : 0); } return { n, step: 3, h, cls, railY: [], structY: h.map((v, q) => (cls[q] === 1 ? v : null)) }; };
 const all = MOUNTAIN_CAPABILITIES.map((c) => ({ id: c.meta.id }));
-test('山形：八步管线（含台地断层 / 栈道走廊）把方台变成山，保护区 / 轨道 / 海岸一格不动', () => {
+test('山形：九步管线（含台地断层 / 栈道走廊 / 建筑锚定）把方台变成山，保护区 / 轨道 / 海岸一格不动', () => {
   const f = field(), site = { field: structuredClone(f) }; for (const m of matchAll(site)) assert.ok(m.count, m.id);
-  const rep = runPlan(site, all); assert.deepEqual(rep.map((r) => r.status), Array(8).fill('applied'));
+  const rep = runPlan(site, all); assert.deepEqual(rep.map((r) => r.status), Array(all.length).fill('applied'));
   const v = verifyMountain(f, site.plan, { steps: rep }), c = Object.fromEntries(v.checks.map((x) => [x.id, x]));
   for (const id of ['protected', 'rail', 'shore', 'surface']) assert.equal(c[id].status, 'pass', c[id].detail);
-  assert.ok(v.metrics.after.flat < v.metrics.before.flat, '台地会留台阶面，但平顶总量仍应下降'); assert.ok(v.metrics.after.mid > v.metrics.before.mid);
+  // 坡度指标看经典八步（不含 mountain.anchor：锚定是「抛开旧地形重长」，另起一条路，不参与方台→山的对比）
+  const classic = { field: structuredClone(f) }, repC = runPlan(classic, all.filter((x) => x.id !== 'mountain.anchor')), vc = verifyMountain(f, classic.plan, { steps: repC });
+  assert.equal(repC.length, 8); assert.ok(vc.metrics.after.flat < vc.metrics.before.flat, '台地会留台阶面，但平顶总量仍应下降'); assert.ok(vc.metrics.after.mid > vc.metrics.before.mid);
   // 不含台地 / 栈道的六步造山：平顶应从过半降到很少（台地是有意造平台，不参与这条）
-  const base = { field: structuredClone(f) }, rep6 = runPlan(base, all.filter((x) => !['mountain.terrace', 'mountain.pathway'].includes(x.id))), v6 = verifyMountain(f, base.plan, { steps: rep6 });
+  const base = { field: structuredClone(f) }, rep6 = runPlan(base, all.filter((x) => !['mountain.terrace', 'mountain.pathway', 'mountain.anchor'].includes(x.id))), v6 = verifyMountain(f, base.plan, { steps: rep6 });
   assert.deepEqual(rep6.map((r) => r.status), Array(6).fill('applied'));
   assert.ok(v6.metrics.after.flat < 0.1 && v6.metrics.before.flat > 0.5, '平顶应从过半降到很少');
 });

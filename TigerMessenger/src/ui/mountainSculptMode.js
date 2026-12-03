@@ -3,7 +3,7 @@
 //   拖拽照常转镜头（按下到抬起移动 < 6 px 且 < 350 ms 才算一次点）；建筑 / 轨道 / 栈道格光标变红，点了也不动。
 //   像坐飞艇一样边飞边捏：W/S 前进后退 · A/D 左右转 · Space/Ctrl 升降 · 按住 E 加速（捏山时这些键不再驱动人物 / 飞艇）
 import * as THREE from 'three';
-import { editMountainBrush, liveMountain, setMountainCells } from '../world/rea/mountainCandidate.js?v=mountain-r33';
+import { editMountainBrush, liveMountain, setMountainCells } from '../world/rea/mountainCandidate.js?v=mountain-r34';
 import { morrisViewer } from '../world/morrisViewer.js';
 import { createViewportOrbit } from '../scene-authoring/viewport-orbit.js';
 
