@@ -158,8 +158,8 @@ import {
 // 城头云盖要和三重门严格对齐：高度/锚点/沿轨跨度全部取自城门模块，不再各自硬编码
 import { GATE, GATE_DEPTH, findGateSeatU } from "./world/abandonedGate.js";
 import { createPlayer, syncPlayerVisual } from "./player/player.js?v=head-profile-20261028";
-import { updatePlayerControl } from "./player/controller.js";
-import { updatePlayerAnim } from "./player/animation.js";
+import { updatePlayerControl } from "./player/controller.js?v=gait-v2";
+import { updatePlayerAnim } from "./player/animation.js?v=gait-v2";
 import { createQuestSystem } from "./quest/questSystem.js";
 import {
   elIntro,

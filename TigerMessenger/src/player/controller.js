@@ -54,6 +54,7 @@ export function updatePlayerControl({ player, keys, camera, dt, gameStarted, onJ
   }
 
   const sprinting = gameStarted && (keys["ShiftLeft"] || keys["ShiftRight"]);
+  player.sprinting = !!sprinting; // 步态混合用：按住 Shift = 奔跑姿态
   const speed =
     P.moveSpeed * (sprinting ? P.sprintMult : 1) * (player.wadeFactor || 1); // 涉水减速
   _target.copy(_wish).multiplyScalar(gameStarted ? speed : 0);

@@ -4,7 +4,7 @@
 //  兼容旧接口：人形 / 竹虎（userData 四肢占位）
 // =====================================================================
 import * as THREE from "three";
-import { animateHumanCourier } from '../assets/characters/humanCourier.js';
+import { animateHumanCourier } from '../assets/characters/humanCourier.js?v=gait-v2';
 
 export function updatePlayerAnim(player, messengerMesh, dt, moving) {
   const u = messengerMesh.userData;

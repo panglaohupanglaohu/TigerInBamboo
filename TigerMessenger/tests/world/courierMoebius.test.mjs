@@ -95,3 +95,27 @@ test('rear hair continuously covers skull from crown through ear line without ne
  }
  const m=metrics(root);assert.equal(m.meshes,38);assert.ok(m.triangles<=39844);
 });
+
+test('running gait plants the stance foot, scales cadence with speed and has a flight phase',()=>{
+ const measure=(speed,sprinting)=>{
+  const root=buildHumanCourier(),u=root.userData;
+  const player={velocity:new T.Vector3(0,0,speed),onGround:true,riding:false,sprinting,facing:new T.Vector3(0,0,1)};
+  const dt=1/60;for(let i=0;i<180;i++)animateHumanCourier(player,root,dt,true);
+  const g=u.gait,c0=g.cycle,sole=(k)=>u[k].localToWorld(new T.Vector3(0,-g.Ls,0));
+  let prev=null,slide=0,n=0,flight=0;
+  for(let i=0;i<240;i++){
+   animateHumanCourier(player,root,dt,true);root.updateMatrixWorld(true);
+   const cur={L:sole('kneeL'),R:sole('kneeR')};
+   if(prev)for(const [k,off] of [['L',0],['R',.5]]){const ph=(g.cycle+off)%1;if(ph>.02&&ph<g.D-.02){slide+=Math.abs((cur[k].z-prev[k].z)/dt+speed);n++;}}
+   if(Math.min(cur.L.y,cur.R.y)>.03)flight++;
+   prev=cur;
+  }
+  return {slide:slide/n,freq:(g.cycle-c0)/(240*dt),flight,sprint:g.sprint};
+ };
+ const run=measure(7.2,false),dash=measure(10.44,true);
+ assert.ok(run.slide<7.2*.15,`run foot slide ${run.slide}`);
+ assert.ok(dash.slide<10.44*.15,`sprint foot slide ${dash.slide}`);
+ assert.ok(dash.freq>run.freq&&run.freq>1.2&&dash.freq<2.6,`cadence ${run.freq} ${dash.freq}`);
+ assert.ok(run.flight>0&&dash.flight>0,'both feet leave the ground between steps');
+ assert.ok(dash.sprint>.9&&run.sprint<.1,'Shift drives the sprint pose');
+});
