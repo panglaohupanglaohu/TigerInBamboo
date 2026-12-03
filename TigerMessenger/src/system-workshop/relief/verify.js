@@ -64,6 +64,32 @@ export function verifyRelief(site, plan, { steps = [], scene = null } = {}) {
     const segs = contourSegs(rowsOf(h, n, 0), { WATER: 0, STEP: plan.contours.step }), onGrid = plan.contours.segs.every((s) => s.slice(0, 4).every(Number.isInteger));
     checks.push(row('contours', '等高线在格边上且与复算一致', onGrid && segs.length === plan.contours.segs.length, `复算 ${segs.length} 段 · 计划 ${plan.contours.segs.length} 段`));
   }
+  // 河流构建：下游不高于上游、每格最多下切一层、水幕落差 = 上下两格高差、幕脚潭在河上、不碰保护格 / 岩檐 / 梯子
+  if (plan.river2) {
+    const r = plan.river2, on = new Set(r.cells), L = r.layer || 1.5, guard = new Set();
+    for (const l of plan.lips || []) { guard.add(l.j * n + l.i); guard.add((l.j + l.dj) * n + l.i + l.di); }
+    for (const l of plan.ladders || []) { guard.add(l.a); guard.add(l.b); }
+    let up = 0, deep = 0, hit = 0, broken = 0;
+    r.cells.forEach((c, i) => { const f = r.flow[i]; if (lock[c] || guard.has(c)) hit++; const pre = r.pre?.[i], onLayer = Math.abs(h[c] / L - Math.round(h[c] / L)) < 1e-6 || Math.abs(h[c] - 0.3) < 1e-9 || Math.abs(h[c] - pre) < 1e-9; if (!(Number.isFinite(pre) && pre - h[c] <= L + 1e-6 && h[c] <= pre + 1e-9 && onLayer)) deep++; if (f >= 0) { if (!on.has(f)) broken++; else if (h[f] > h[c] + 1e-9) up++; } else if (!r.mouths.includes(c)) broken++; });
+    let badFall = 0; for (const fl of r.falls) { const bottom = fl.sea ? 0 : h[fl.b]; if (Math.abs(h[fl.a] - fl.top) > 1e-6 || Math.abs(bottom - fl.bottom) > 1e-6 || fl.top - fl.bottom < (r.fall || L) - 1e-6 || (!fl.sea && !on.has(fl.b)) || (fl.sea && land(h[fl.b]))) badFall++; }
+    const badPool = r.pools.filter((k) => !on.has(k)).length;
+    checks.push(row('river2', '河流构建：下游不高于上游、比开河前下切 ≤ 一层且落在层上、不碰保护 / 岩檐 / 梯子', up + deep + hit + broken === 0, up + deep + hit + broken ? `上坡 ${up} · 切过一层 ${deep} · 碰保护 ${hit} · 断流 ${broken}` : `河道 ${r.cells.length} 格 · 河口 ${r.mouths.length}`));
+    checks.push(row('falls', '水幕：落差 = 上下两格高差、潭在河上', badFall + badPool === 0, badFall + badPool ? `${badFall} 道水幕 / ${badPool} 个潭不对` : `水幕 ${r.falls.length} 道 · 潭 ${r.pools.length} 个`));
+  }
+  // 田块：只在可改的平地上、不压河 / 湖、田埂在半格线上
+  if (plan.fields?.plots?.length) {
+    const wet = new Set([...(plan.valley?.river || []), ...(plan.valley?.lakes || []), ...(plan.river2?.cells || [])]);
+    let bad = 0; for (const pl of plan.fields.plots) for (const k of pl.cells) if (lock[k] || wet.has(k) || !land(h[k])) bad++;
+    const half = (v) => Math.abs(v * 2 - Math.round(v * 2)) < 1e-6, ridgeOk = plan.fields.ridges.every(half);
+    checks.push(row('fields', '田块在可改平地上、不压水、田埂在格边', bad === 0 && ridgeOk, bad ? `${bad} 格田压在保护格或水上` : `地块 ${plan.fields.plots.length} 块 · 田埂 ${plan.fields.ridges.length / 4} 段`));
+  }
+  // 沿河导航：路线四邻相连、起点是河源、终点是河口
+  if (plan.nav?.path?.length) {
+    const P = plan.nav.path, r = plan.river2; let gap = 0;
+    for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (Math.abs((a % n) - (b % n)) + Math.abs(Math.floor(a / n) - Math.floor(b / n)) !== 1) gap++; }
+    const ends = P[0] === plan.nav.from && P[P.length - 1] === plan.nav.to && !!r?.mouths.includes(plan.nav.to) && !!r?.cells.includes(plan.nav.from);
+    checks.push(row('nav', '沿河路线：四邻相连、河源到河口', gap === 0 && ends, gap ? `${gap} 处断开` : `${P.length - 1} 步 · 顺流提速 ×${plan.nav.speedup}`));
+  }
   // 指标（提示）
   const m = reliefMetrics({ n, cell: site.cell || 3, h, base, cls: site.cls, lips: plan.lips, ladders: plan.ladders });
   checks.push(row('cliff-share', '竖崖占比 ≤ 12%', m.cliff <= 0.12, `竖崖（> 62°）${(m.cliff * 100).toFixed(1)}% · 中等坡 ${(m.midSlope * 100).toFixed(1)}%`, m.cliff <= 0.12 ? 'pass' : 'warn'));

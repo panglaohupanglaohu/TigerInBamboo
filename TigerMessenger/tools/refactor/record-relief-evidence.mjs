@@ -47,7 +47,7 @@ for (const id of Object.keys(ARENA_RULES)) {
   const a = runArena(id), { plan, ...rest } = a;
   console.log(`${a.pass ? '✓' : '✗'} 擂台 ${id}：${a.judge.why}`); for (const row of a.judge.rows) console.log(`     ${row.role} ${row.key}: ${row.prev} → ${row.next}（${row.delta >= 0 ? '+' : ''}${row.delta}，容差 ${row.tol}）`);
   if (!a.pass) bad++;
-  write(file, { ...reg, ...rest, metrics: a.next, status: 'measured', recordedAt: stamp, recordedBy: 'record-relief-evidence.mjs（实算）', planSummary: { applied: plan.applied, lips: plan.lips.length, ladders: plan.ladders.length, river: plan.valley?.river.length ?? null } });
+  write(file, { ...reg, ...rest, metrics: a.next, status: 'measured', recordedAt: stamp, recordedBy: 'record-relief-evidence.mjs（实算）', planSummary: { applied: plan.applied, lips: plan.lips.length, ladders: plan.ladders.length, river: plan.valley?.river.length ?? null, river2: plan.river2?.cells.length ?? null, falls: plan.river2?.falls.length ?? null, plots: plan.fields?.plots.length ?? null, navSteps: plan.nav?.steps ?? null } });
 }
 console.log(dry ? '（--dry：没有写文件）' : '已写登记表：' + CATALOG);
 process.exit(bad ? 1 : 0);

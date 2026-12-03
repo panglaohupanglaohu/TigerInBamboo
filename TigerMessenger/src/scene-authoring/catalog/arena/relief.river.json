@@ -1,0 +1,153 @@
+{
+ "capability": "relief.river",
+ "line": "terrain",
+ "beat": "relief.soft+relief.cliff+relief.valley+relief.overhang+relief.ledge+relief.passes",
+ "arena": {
+  "seed": 20261123,
+  "n": 61,
+  "cell": 3,
+  "generator": "terrain/arena-generic.js arenaSite"
+ },
+ "rule": {
+  "better": [
+   {
+    "key": "waterfall",
+    "dir": 1,
+    "tol": 0
+   }
+  ],
+  "guard": [
+   {
+    "key": "drainage",
+    "dir": 1,
+    "tol": 0.01
+   },
+   {
+    "key": "hardEdge",
+    "dir": -1,
+    "tol": 0.05
+   },
+   {
+    "key": "pits",
+    "dir": -1,
+    "tol": 0
+   }
+  ]
+ },
+ "prev": {
+  "free": 1785,
+  "midSlope": 0.4924,
+  "flat": 0.0891,
+  "cliff": 0.2807,
+  "drainage": 0.9818,
+  "pits": 8,
+  "hardEdge": 0,
+  "overhang": 0.0121,
+  "reach": 0.6359,
+  "climb": 0.2056,
+  "contour": 1,
+  "rough": 0.7307,
+  "waterfall": 0,
+  "fieldPlots": 0,
+  "navSpeedup": 1
+ },
+ "next": {
+  "free": 1785,
+  "midSlope": 0.4874,
+  "flat": 0.0891,
+  "cliff": 0.2807,
+  "drainage": 0.9818,
+  "pits": 8,
+  "hardEdge": 0,
+  "overhang": 0.0121,
+  "reach": 0.6123,
+  "climb": 0.2062,
+  "contour": 1,
+  "rough": 0.7519,
+  "waterfall": 20,
+  "fieldPlots": 0,
+  "navSpeedup": 1
+ },
+ "judge": {
+  "pass": true,
+  "rows": [
+   {
+    "key": "drainage",
+    "prev": 0.9818,
+    "next": 0.9818,
+    "delta": 0,
+    "role": "guard",
+    "tol": 0.01,
+    "ok": true
+   },
+   {
+    "key": "hardEdge",
+    "prev": 0,
+    "next": 0,
+    "delta": 0,
+    "role": "guard",
+    "tol": 0.05,
+    "ok": true
+   },
+   {
+    "key": "pits",
+    "prev": 8,
+    "next": 8,
+    "delta": 0,
+    "role": "guard",
+    "tol": 0,
+    "ok": true
+   },
+   {
+    "key": "waterfall",
+    "prev": 0,
+    "next": 20,
+    "delta": 20,
+    "role": "better",
+    "tol": 0,
+    "ok": true,
+    "better": true
+   }
+  ],
+  "why": "赢：waterfall 变好，守护指标都没退步"
+ },
+ "pass": true,
+ "metrics": {
+  "free": 1785,
+  "midSlope": 0.4874,
+  "flat": 0.0891,
+  "cliff": 0.2807,
+  "drainage": 0.9818,
+  "pits": 8,
+  "hardEdge": 0,
+  "overhang": 0.0121,
+  "reach": 0.6123,
+  "climb": 0.2062,
+  "contour": 1,
+  "rough": 0.7519,
+  "waterfall": 20,
+  "fieldPlots": 0,
+  "navSpeedup": 1
+ },
+ "status": "measured",
+ "recordedAt": "2026-12-03T16:50:34.056Z",
+ "recordedBy": "record-relief-evidence.mjs（实算）",
+ "planSummary": {
+  "applied": [
+   "relief.soft",
+   "relief.cliff",
+   "relief.valley",
+   "relief.overhang",
+   "relief.ledge",
+   "relief.passes",
+   "relief.river"
+  ],
+  "lips": 48,
+  "ladders": 16,
+  "river": 183,
+  "river2": 65,
+  "falls": 20,
+  "plots": null,
+  "navSteps": null
+ }
+}

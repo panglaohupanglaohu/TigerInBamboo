@@ -8,10 +8,10 @@
  *   直达：pipeline.html?relief=old-port#scene（或 ?relief=moss / ?relief=arena）。
  *   用不用这套地形要用户点头：docs/PENDING_USER_DECISIONS.md P-R49-01。
  */
-import { describeReliefCapabilities } from './relief/capabilities.js?v=relief-r2';
+import { describeReliefCapabilities } from './relief/capabilities.js?v=relief-r3';
 import { mountTierWorkshop } from './tier-workshop.js?v=preload-r3';
 import { arenaSite, METRIC_NAMES } from './terrain/arena-generic.js?v=relief-r1';
-import { thumbPixels, evidenceRows, directEntry, RELIEF_IDS, SCENE_LABEL } from './relief/panel-model.js?v=relief-r1';
+import { thumbPixels, evidenceRows, directEntry, RELIEF_IDS, SCENE_LABEL } from './relief/panel-model.js?v=relief-r3';
 
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 const button = (text, fn, cls = 'small') => { const b = el('button', text, cls); b.type = 'button'; b.onclick = () => fn(b); return b; };
@@ -69,7 +69,7 @@ export function mountReliefWorkshop({ host, request, isConnected = () => true, o
     scopeText: () => (mode === 'arena' ? '擂台岛 #20261123（61×61 格）' : `${SCENE_LABEL[target]}（实景采样 ${lastSite?.n ? lastSite.n + '×' + lastSite.n + ' 格' : '扫描后知道'}）`),
     agentConfig: {
       experienceKey: 'relief',
-      transformUrl: new URL('./relief/transform-worker.js?v=relief-r1', import.meta.url), verifyUrl: new URL('./relief/verify-worker.js?v=relief-r2', import.meta.url),
+      transformUrl: new URL('./relief/transform-worker.js?v=relief-r3', import.meta.url), verifyUrl: new URL('./relief/verify-worker.js?v=relief-r3', import.meta.url),
       sceneId: () => (mode === 'arena' ? 'arena' : target),
       timeouts: { scan: { idle: 60000, total: 120000 } },
       hooks: {
@@ -168,7 +168,7 @@ export function mountReliefWorkshop({ host, request, isConnected = () => true, o
   });
   const runArenaB = button('在本页跑擂台（加这一代 vs 不加）', async (b) => {
     b.disabled = true; evNote.textContent = '擂台：固定种子测试岛，每个能力跑两遍…';
-    try { const { runArena } = await import('./relief/arena.js?v=relief-r1');
+    try { const { runArena } = await import('./relief/arena.js?v=relief-r3');
       for (const id of RELIEF_IDS) { try { live.arena[id] = runArena(id); } catch (e) { live.arena[id] = { error: e.message }; } renderEvidence(); await sleep(30); }
       evNote.textContent = '擂台完成（本页实算，没有写登记表）。'; ev.dataset.arenaRun = '1';
     } finally { b.disabled = false; }

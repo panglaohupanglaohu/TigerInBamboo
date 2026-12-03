@@ -16,6 +16,10 @@ export const ARENA_RULES = Object.freeze({
   'relief.overhang': { better: [{ key: 'overhang', dir: 1, tol: 0 }], guard: [{ key: 'midSlope', dir: 1, tol: 0 }, { key: 'drainage', dir: 1, tol: 0 }, { key: 'hardEdge', dir: -1, tol: 0 }] },
   'relief.ledge': { better: [{ key: 'climb', dir: 1, tol: 0.005 }], guard: [{ key: 'drainage', dir: 1, tol: 0 }, { key: 'hardEdge', dir: -1, tol: 0 }] },
   'relief.passes': { better: [{ key: 'contour', dir: 1, tol: 0.5 }], guard: [{ key: 'drainage', dir: 1, tol: 0 }] },
+  // 视频生长的三项（614 / 598 / Mega river）：没有原版可对照，只跟排在前面的整条管线比
+  'relief.river': { better: [{ key: 'waterfall', dir: 1, tol: 0 }], guard: [{ key: 'drainage', dir: 1, tol: 0.01 }, { key: 'hardEdge', dir: -1, tol: 0.05 }, { key: 'pits', dir: -1, tol: 0 }] },
+  'relief.fields': { better: [{ key: 'fieldPlots', dir: 1, tol: 0 }], guard: [{ key: 'drainage', dir: 1, tol: 0 }, { key: 'hardEdge', dir: -1, tol: 0 }] },
+  'relief.rivernav': { better: [{ key: 'navSpeedup', dir: 1, tol: 0.05 }], guard: [{ key: 'drainage', dir: 1, tol: 0 }] },
 });
 /** 登记成绩之后的回归容差（任何一项比登记的这一代差过它 → 测试红） */
 export const REGRESSION_TOL = 0.002;
@@ -42,7 +46,7 @@ function measurePlan(site, plan, { interp = false } = {}) {
     contours = { onGrid: segs.length ? on / segs.length : 0 };
   }
   const m = reliefMetrics({ n, cell: site.cell, h, base: site.h, cls: site.cls, lips: plan?.lips || [], ladders: plan?.ladders || [], contours });
-  return { ...m, rough: roughness(h.map((v) => (v == null ? NaN : v)), n, site.cls) };
+  return { ...m, rough: roughness(h.map((v) => (v == null ? NaN : v)), n, site.cls), waterfall: plan?.river2?.falls?.length || 0, fieldPlots: plan?.fields?.plots?.length || 0, navSpeedup: plan?.nav?.speedup ?? 1 };
 }
 
 /** 一个能力的擂台：prev = 排在它前面的能力（不含它），next = 前面的 + 它 */

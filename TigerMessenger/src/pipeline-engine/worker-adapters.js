@@ -28,7 +28,7 @@ export async function createWorkerEngine(kind){
  }
  if(kind==='relief'){
   // R46 地貌管线（软坡 / 硬崖 / 河谷 / 悬垂 / 薄台攀爬 / 三遍等高线），能力代码在 system-workshop/relief/capabilities.js
-  const m=await import('../system-workshop/relief/capabilities.js?v=relief-r2');return new PipeLineEngine({id:'relief',catalog:()=>catalog(m.RELIEF_CAPABILITIES,'src/system-workshop/relief/capabilities.js',c=>typeof c.run==='function',m.describeReliefCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});
+  const m=await import('../system-workshop/relief/capabilities.js?v=relief-r3');return new PipeLineEngine({id:'relief',catalog:()=>catalog(m.RELIEF_CAPABILITIES,'src/system-workshop/relief/capabilities.js',c=>typeof c.run==='function',m.describeReliefCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});
  }
  if(kind==='lightlife'){
   const m=await import('../system-workshop/lightlife/capabilities.js?v=light-r66');return new PipeLineEngine({id:'lightlife',catalog:()=>catalog(m.LIGHTLIFE_CAPABILITIES,'src/system-workshop/lightlife/capabilities.js',c=>typeof c.run==='function',m.describeLightLifeCapabilities),scan:site=>({matches:m.matchAll(site)}),execute:(site,steps,onStep)=>{const report=m.runPlan(site,steps,onStep);return{plan:site.plan,report};}});

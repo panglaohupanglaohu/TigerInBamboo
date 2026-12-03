@@ -46,7 +46,10 @@
   "reach": 0.5938,
   "climb": 0.1651,
   "contour": 0,
-  "rough": 0.7307
+  "rough": 0.7307,
+  "waterfall": 0,
+  "fieldPlots": 0,
+  "navSpeedup": 1
  },
  "next": {
   "free": 1785,
@@ -60,7 +63,10 @@
   "reach": 0.5938,
   "climb": 0.1651,
   "contour": 0,
-  "rough": 0.7307
+  "rough": 0.7307,
+  "waterfall": 0,
+  "fieldPlots": 0,
+  "navSpeedup": 1
  },
  "metrics": {
   "free": 1785,
@@ -74,7 +80,10 @@
   "reach": 0.5938,
   "climb": 0.1651,
   "contour": 0,
-  "rough": 0.7307
+  "rough": 0.7307,
+  "waterfall": 0,
+  "fieldPlots": 0,
+  "navSpeedup": 1
  },
  "judge": {
   "pass": true,
@@ -124,7 +133,7 @@
  "note": "Quick 预填（2026-11-23 R47）：规则先定后量，pass / prev / next 为 null = 还没实算；由 Kiro 跑 tools/refactor/record-relief-evidence.mjs 写入。登记后，任何改动让这一代任一规则指标比登记成绩差过 0.002（坑：0 格）→ tests/relief-arena.test.mjs 红。",
  "runner": "TigerMessenger/src/system-workshop/relief/arena.js runArena",
  "test": "TigerMessenger/tests/relief-arena.test.mjs",
- "recordedAt": "2026-11-24T18:35:11.373Z",
+ "recordedAt": "2026-12-03T16:50:34.056Z",
  "recordedBy": "record-relief-evidence.mjs（实算）",
  "planSummary": {
   "applied": [
@@ -135,6 +144,10 @@
   ],
   "lips": 48,
   "ladders": 0,
-  "river": 183
+  "river": 183,
+  "river2": null,
+  "falls": null,
+  "plots": null,
+  "navSteps": null
  }
 }

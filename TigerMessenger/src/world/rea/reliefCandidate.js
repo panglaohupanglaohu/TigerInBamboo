@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { ReaBattleStage } from './reaBattleStage.js?v=smoke-r6';
 import { isCrossableRailOrTram } from '../vikings/vikingVoyage.js';
 import { officialOceanLevelAt } from '../waterV8/officialOcean.js';
-import { planMesh } from '../../system-workshop/relief/plan-mesh.js?v=relief-r1';
+import { planMesh } from '../../system-workshop/relief/plan-mesh.js?v=relief-r3';
 
 export const RELIEF_PRESETS = Object.freeze({ 'old-port': { half: 90, step: 3 }, moss: { half: 75, step: 3 } });
 export const RELIEF_SCENES = Object.keys(RELIEF_PRESETS);
@@ -122,7 +122,14 @@ function buildGroup(c, plan, { lines = true } = {}) {
   if (m.lipPositions.length) group.add(meshOf(m.lipPositions, m.lipColors, 'relief-lips', lift));
   if (lines && m.ladderLines.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(toWorld(m.ladderLines, lift), 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x6b4a2b })); l.name = 'relief-ladders'; group.add(l); }
   if (lines && m.contourLines.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(toWorld(m.contourLines, lift + 0.03), 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.8 })); l.name = 'relief-contours'; group.add(l); }
-  return { group, stats: { triangles: m.triangles, lips: m.lips, ladderSegs: m.ladderLines.length / 6, contourSegs: m.contourLines.length / 6 } };
+  if (m.waterPositions.length) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(toWorld(m.waterPositions, lift), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(m.waterColors, 3)); g.computeVertexNormals(); g.computeBoundingSphere();
+    const w = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.9, roughness: 0.25, metalness: 0, emissive: 0x2a4a5a, emissiveIntensity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+    w.name = 'relief-water'; w.userData.reliefCandidate = true; w.renderOrder = 2; group.add(w);
+  }
+  const segLines = (arr, color, name, opacity = 1) => { if (!arr?.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(toWorld(arr, lift), 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity })); l.name = name; l.userData.reliefCandidate = true; group.add(l); };
+  if (lines) { segLines(m.fieldLines, 0x5b4325, 'relief-field-rows', 0.85); segLines(m.ridgeLines, 0xe2cf9a, 'relief-field-ridges'); segLines(m.navLines, 0xff8a1f, 'relief-river-route'); }
+  return { group, stats: { triangles: m.triangles, lips: m.lips, ladderSegs: m.ladderLines.length / 6, contourSegs: m.contourLines.length / 6, falls: m.falls, waterTris: m.waterPositions.length / 9, fieldSegs: m.fieldLines.length / 6, ridgeSegs: m.ridgeLines.length / 6, navSegs: m.navLines.length / 6 } };
 }
 
 export function previewRelief({ scene, id = 'old-port', plan, lines = true } = {}) {

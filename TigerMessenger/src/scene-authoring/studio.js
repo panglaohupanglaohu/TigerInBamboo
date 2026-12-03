@@ -1,7 +1,7 @@
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r2';
 import {mountSourceService} from './source-service.js';
-import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r9';
+import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r10';
 import {scanPipelineText,registerScannedCapabilities} from './capability-scanner.js';
 import {CAPABILITIES,makeRecipe,validateRecipe,registerCodeCapabilities,codeMetaOf} from './pipeline-model.js';
 import {mountAgentPanel} from './agent-panel.js?v=cap-r1';
@@ -104,9 +104,12 @@ learning=mountLearningWorkshop({
  getDemand:()=>{const out=recipe.nodes.map(n=>CAPABILITIES.find(c=>c.id===n.id)).filter(c=>c&&!SCENE_EXEC(c)).map(c=>({id:c.id,name:c.name,clips:sceneClips(c),reason:'场景管线里已有这个节点，但没有执行适配'})),seen=new Set(out.map(d=>d.id));
   for(const k of['planet','object','gscene','battle','mountain','fx','apostles-terrain','relief','lightlife']){let pipe=null;try{pipe=JSON.parse(localStorage.getItem('tm.'+k+'.pipeline.v2')||'null');}catch{}for(const n of pipe?.nodes||[]){if(!n.pending||seen.has(n.id))continue;seen.add(n.id);out.push({id:String(n.id),name:n.name||String(n.id),clips:[],reason:'「'+k+'」管线里有这个节点，但还没有执行适配'});}}return out;},
  // 能力树「目标路径」：切到系统工坊对应场景，把这条路径上的能力整组放进它的专用管线
- onUseGoal:async g=>{const scene={mountain:'citadel'}[g.id],view={mountain:'mountain'}[g.id];if(!scene)return status('这个目标还没有专用管线。');tabs.set('scene');const sel=$('scene');if(window.__tmCurrentScene!==scene){if(![...sel.options].some(o=>o.value===scene))return status('游戏场景列表还没加载完，稍后再点。');sel.value=scene;sel.dispatchEvent(new Event('change'));}for(let i=0;i<200&&!views[view];i++)await new Promise(r=>setTimeout(r,100));if(!views[view])return status('专用管线还没挂载，请稍后重试。');for(const n of g.needs)dropInto('scene',n.id);status('已把「'+g.name+'」的 '+g.needs.length+' 个能力放进管线：点 ▶ 执行管线。');},
- onUseExecutable:async x=>{tabs.set(x.tier);if(x.tier!=='scene'){for(let i=0;i<100&&!views[x.tier];i++)await new Promise(r=>setTimeout(r,50));}dropInto(x.tier,x.id);},
+ onUseGoal:async g=>{learning.showScene();const scene={mountain:'citadel'}[g.id],view={mountain:'mountain'}[g.id];if(!scene)return status('这个目标还没有专用管线。');tabs.set('scene');const sel=$('scene');if(window.__tmCurrentScene!==scene){if(![...sel.options].some(o=>o.value===scene))return status('游戏场景列表还没加载完，稍后再点。');sel.value=scene;sel.dispatchEvent(new Event('change'));}for(let i=0;i<200&&!views[view];i++)await new Promise(r=>setTimeout(r,100));if(!views[view])return status('专用管线还没挂载，请稍后重试。');for(const n of g.needs)dropInto('scene',n.id);status('已把「'+g.name+'」的 '+g.needs.length+' 个能力放进管线：点 ▶ 执行管线。');},
+ // 学习工坊里的「加入管线」全部走系统工坊同一条全能路由（跨层切工坊、子管线等挂载、排队串行、结果浮动提示），先切回系统工坊让人看到落点
+ onUseExecutable:x=>{learning.showScene();return routeActivate({id:x.id,name:x.name,tier:x.tier});},
  onUseCombination:async d=>{
+  learning.showScene();
+  if(d.steps.length&&(d.tier!=='scene'||d.steps.every(st=>sceneRoutable(st.id)))&&!d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id))){await routeActivate({set:d.steps,name:d.name,tier:d.tier});const goal=d.name+'：'+d.contract+'；验收：'+d.accept;if(d.tier!=='scene'&&views[d.tier]?.setGoal)views[d.tier].setGoal(goal);else if(d.tier==='scene')change(()=>{recipe.goal=goal;});return true;}
   tabs.set(d.tier);const generic=d.tier==='scene'&&d.steps.length&&d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id));
   if(generic&&!views.gscene){status('请先选择书店镇等通用场景，再加入材质组合。');return false;}
   if(d.tier!=='scene'){for(let i=0;i<100&&!views[d.tier];i++)await new Promise(r=>setTimeout(r,50));if(!views[d.tier]){status('工坊尚未加载，请重试。');return false;}}
@@ -114,9 +117,9 @@ learning=mountLearningWorkshop({
   if(generic)views.gscene.setGoal(goal);else if(d.tier!=='scene')views[d.tier].setGoal(goal);else change(()=>{recipe.goal=goal;});return true;
  },
  getUsage:entry=>({code:CAPABILITIES.filter(c=>c.code&&c.sourceVideos?.some(id=>entry.provenance?.records?.some(e=>e.id===id))).map(c=>({id:c.id,name:c.name,present:recipe.nodes.some(n=>n.id===c.id),exp:experienceFor(c.id)})),present:recipe.nodes.some(n=>n.id===entry.id),adapters:CAPABILITIES.filter(c=>!c.scanned&&recipe.nodes.some(n=>n.id===c.id)&&c.provenance?.records.some(r=>entry.provenance.records.some(e=>e.id!=='无帖子ID'&&e.id===r.id)))}),
- onAddCapability:entry=>{registerScannedCapabilities(CAPABILITIES,[entry]);change(()=>{if(!recipe.nodes.some(n=>n.id===entry.id))insertCapability(entry);selected=entry.id;});status('从学习工坊加入：'+entry.name+'。执行适配待接入；未修改场景。');},
+ onAddCapability:entry=>{registerScannedCapabilities(CAPABILITIES,[entry]);learning.showScene();if(sceneRoutable(entry.id))return routeActivate({id:entry.id,name:entry.name,tier:'scene'});tabs?.set('scene');change(()=>{if(!recipe.nodes.some(n=>n.id===entry.id))insertCapability(entry);selected=entry.id;});toast('从学习工坊加入：'+entry.name+'（执行适配待接入，只放进配方，未修改场景）','warn',3600);},
  onLocateCapability:id=>{selected=id;render();status('已定位当前场景节点，原配方和参数已保留。');},
- onAddCode:id=>{const cap=CAPABILITIES.find(c=>c.id===id);if(!cap)return;change(()=>{if(!recipe.nodes.some(n=>n.id===id))insertCapability(cap);selected=id;});status('从学习工坊加入能力代码：'+cap.name+'。点「⚙ 生成候选」在场景副本上执行。');}
+ onAddCode:id=>{const cap=CAPABILITIES.find(c=>c.id===id);if(!cap)return toast('能力库里没有「'+id+'」','bad',3200);learning.showScene();if(sceneRoutable(id))return routeActivate({id,name:cap.name,tier:'scene'});tabs?.set('scene');change(()=>{if(!recipe.nodes.some(n=>n.id===id))insertCapability(cap);selected=id;});toast('从学习工坊加入能力代码：'+cap.name+'。点「⚙ 生成候选」在场景副本上执行。','ok');}
 });
 
 // 系统工坊：三个工坊（球系统 / 场景 / 物件）共用左栏能力库和一个实景窗口；学习工坊单独
@@ -251,4 +254,4 @@ window.addEventListener('tm.pipeline.restore',event=>{try{const restored=structu
 
 mountSourceService({capture:()=>request('capture',recipe),beforeSubmit:payload=>localStorage.setItem(KEY,JSON.stringify(payload.snapshot.recipe))});
 // R41–R50 地貌管线（relief-workshop.js）：场景管线页一直在（擂台岛不需要游戏）；「在旧港湾上试」切场景、扫描、实景预览候选，不写默认。直达：pipeline.html?relief=old-port#scene
-import('../system-workshop/relief-workshop.js?v=relief-r2').then(m=>{views.relief=m.mountReliefWorkshop({host:$('relief-workshop'),request,isConnected:()=>connected,openSource,status});}).catch(e=>status('地貌管线面板加载失败：'+e.message));
+import('../system-workshop/relief-workshop.js?v=relief-r3').then(m=>{views.relief=m.mountReliefWorkshop({host:$('relief-workshop'),request,isConnected:()=>connected,openSource,status});}).catch(e=>status('地貌管线面板加载失败：'+e.message));

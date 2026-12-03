@@ -81,7 +81,7 @@ test('破坏判失败：改保护格 / 把陆地变海 / 挖坑 / 岩檐悬空�
 test('PipeLineEngine 适配器：relief 走真实能力库，输入不被改，回执齐全', async () => {
   const e = await createWorkerEngine('relief'), input = arenaSite(), before = structuredClone(input);
   const cat = e.catalog(); assert.deepEqual(cat.map((c) => c.id), RELIEF_ORDER); assert.ok(cat.every((c) => c.implementation.startsWith('src/system-workshop/relief/capabilities.js#')));
-  const sc = await e.scan(input); assert.equal(sc.matches.length, 6);
+  const sc = await e.scan(input); assert.equal(sc.matches.length, RELIEF_ORDER.length);
   const out = await e.run(input, ALL, { context: executionContext('relief', 'arena') });
   assert.deepEqual(input, before); assert.deepEqual(out.plan.applied, RELIEF_ORDER); assert.equal(out.engine.name, 'PipeLineEngine'); assert.equal(out.engine.context.sceneId, 'arena');
 });
@@ -94,13 +94,46 @@ test('接线：能力树（collectExecutables）/ Worker / 左栏 / 管线页 / 
   const { collectExecutables } = await import('../tools/refactor/build-capability-lineage.mjs');
   const ex = collectExecutables().filter((c) => c.id.startsWith('relief.')); assert.deepEqual(ex.map((c) => [c.id, c.tier, c.line]), RELIEF_ORDER.map((id) => [id, 'scene', 'terrain']));
   const studio = read('../src/scene-authoring/studio.js'), html = read('../pipeline.html'), bridge = read('../src/scene-authoring/pipeline-bridge.js'), host = read('../src/pipeline-engine/worker-host.js'), adapters = read('../src/pipeline-engine/worker-adapters.js');
-  assert.ok(adapters.includes("kind==='relief'") && adapters.includes('relief/capabilities.js?v=relief-r2'));
+  assert.ok(adapters.includes("kind==='relief'") && adapters.includes('relief/capabilities.js?v=relief-r3'));
   // 共享文件的缓存串取「最后改动它的批次」：worker-adapters 现为 light-r65（lightlife 适配器），studio.js 现为 light-r70；relief 自身接线现为 relief-r2
   assert.ok(host.includes("kind==='relief'") && /worker-adapters\.js\?v=[\w-]+/.test(host), 'worker-host 要带版本号引入 worker-adapters');
-  assert.ok(read('../src/system-workshop/relief/transform-worker.js').includes('worker-host.js?v=relief-r1'));
-  assert.ok(studio.includes('relief-workshop.js?v=relief-r2') && studio.includes("reliefCaps.map(c=>({...c,name:c.name+'（地貌管线）'"), 'studio.js 挂载与左栏');
+  assert.ok(read('../src/system-workshop/relief/transform-worker.js').includes('worker-host.js?v=relief-r3'));
+  assert.ok(studio.includes('relief-workshop.js?v=relief-r3') && studio.includes("reliefCaps.map(c=>({...c,name:c.name+'（地貌管线）'"), 'studio.js 挂载与左栏');
   assert.ok(/relief\\\.\(probe\|preview\)/.test(studio), 'probe / preview 走 90 秒超时');
   assert.ok(html.includes('id="relief-workshop"')); assert.ok(/studio\.js\?v=[\w-]+"/.test(html), 'studio.js 改了，pipeline.html 的版本号要加');
   for (const cmd of ['relief.probe', 'relief.preview', 'relief.compare', 'relief.revert', 'relief.state', 'relief.view']) assert.ok(bridge.includes(`case '${cmd}'`), cmd);
-  assert.equal(RELIEF_CAPABILITIES.length, 6);
+  assert.equal(RELIEF_CAPABILITIES.length, 9); assert.deepEqual(RELIEF_CAPABILITIES.map((c) => c.meta.id), RELIEF_ORDER);
+});
+// 视频生长的三项（Mega river / 614 田块 / 598 沿河导航）
+test('河流构建：河道下游不高于上游、每格最多下切一层、水幕落差 ≥ 成瀑落差且幕脚有潭、不碰保护格', () => {
+  const { s } = runAll(), p = s.plan, r = p.river2, base = arenaSite(), lock = lockOf(base);
+  assert.ok(r.cells.length >= 20 && r.mouths.length >= 1, '长出了河');
+  r.cells.forEach((c, i) => {
+    const f = r.flow[i]; if (f >= 0) assert.ok(p.h[f] <= p.h[c] + 1e-9, '下游不高于上游');
+    assert.ok(r.pre[i] - p.h[c] <= r.layer + 1e-6, '下切不超过一层'); assert.ok(!lock[c], '不碰保护格');
+  });
+  assert.ok(r.falls.length > 0);
+  for (const f of r.falls) { assert.ok(f.drop >= r.fall - 1e-6); if (!f.sea) assert.ok(r.pools.includes(f.b), '幕脚是潭'); }
+  assert.equal(p.metrics.river.uphill, 0);
+});
+test('田块人字纹：地块 ≥ 2 格、只在平地、不改高度、有垄线和田埂', () => {
+  const pre = arenaSite(), s = arenaSite(), upto = RELIEF_ORDER.slice(0, RELIEF_ORDER.indexOf('relief.fields'));
+  runPlan(pre, upto.map((id) => ({ id }))); runPlan(s, [...upto, 'relief.fields'].map((id) => ({ id }))); const before = pre.plan.h;
+  const f = s.plan.fields, wet = new Set(s.plan.river2.cells);
+  assert.deepEqual(s.plan.h, before, '只加纹样，不改高度');
+  assert.ok(f.plots.length >= 5 && f.plots.every((pl) => pl.cells.length >= 2 && pl.cells.every((c) => !wet.has(c))));
+  assert.ok(f.rows.length > 0 && f.rows.length % 4 === 0 && f.ridges.length > 0);
+});
+test('沿河导航：路线是相邻格连成的、走了河段、顺流有提速；没有河就不出路线', () => {
+  const { s } = runAll(), nav = s.plan.nav, n = s.plan.n;
+  assert.ok(nav && nav.riverCells >= 3 && nav.speedup > 1);
+  for (let t = 1; t < nav.path.length; t++) { const a = nav.path[t - 1], b = nav.path[t]; assert.ok(Math.abs(a % n - b % n) <= 1 && Math.abs(Math.floor(a / n) - Math.floor(b / n)) <= 1); }
+  const s2 = arenaSite(); runPlan(s2, [{ id: 'relief.rivernav' }]); assert.equal(s2.plan.nav, null);
+});
+test('九项全跑：独立验证过、成像有水幕 / 田埂 / 导航线', async () => {
+  const { s, rep } = runAll(), v = verifyRelief(arenaSite(), s.plan, { steps: rep, scene: 'arena' });
+  assert.notEqual(v.status, 'fail', JSON.stringify(v.checks.filter((c) => c.status === 'fail').slice(0, 3)));
+  for (const k of ['river2', 'falls', 'fields', 'nav']) assert.ok(v.checks.some((c) => c.id === k), '验证里有 ' + k);
+  const { planMesh, meshStats } = await import('../src/system-workshop/relief/plan-mesh.js'), st = meshStats(planMesh(s.plan, { cls: s.cls }));
+  assert.ok(st.falls > 0 && st.waterTris >= st.falls * 4 && st.ridgeSegs > 0 && st.fieldSegs > 0 && st.navSegs > 0, JSON.stringify(st));
 });

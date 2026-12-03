@@ -13,7 +13,14 @@ const caps = describeReliefCapabilities();
 
 test('每个用到原版文件的地貌能力（meta.ideas 里有 REACode/）都配齐：对照 case + ④ 登记 + 擂台规则 + ⑦ 登记', () => {
   const grafted = caps.filter((c) => (c.ideas || []).some((p) => p.includes('townscaper-web/REACode/')));
-  assert.equal(grafted.length, caps.length, '六个能力都是从原版嫁接来的');
+  const video = caps.filter((c) => c.origin === 'video');
+  assert.equal(grafted.length + video.length, caps.length, '每个能力要么从原版嫁接（有对照），要么从视频生长（只比擂台）');
+  for (const c of video) {
+    assert.ok(!PARITY_CASES.some((x) => x.id === c.id), c.id + '：视频生长的能力没有原版，不该有对照 case');
+    assert.ok(ARENA_RULES[c.id], c.id + ' 没有擂台规则');
+    const a = json(`../src/scene-authoring/catalog/arena/${c.id}.json`); assert.ok(a?.pass === true, c.id + '：擂台要实算且赢了前缀管线');
+    assert.ok((c.learn || []).length, c.id + '：要写清从哪条视频学来的（learn）');
+  }
   for (const c of grafted) {
     assert.ok(PARITY_CASES.some((x) => x.id === c.id), c.id + ' 没有对照 case');
     assert.ok(json(`../src/scene-authoring/catalog/parity/${c.id}.json`), c.id + ' 没有 catalog/parity 登记');
@@ -25,7 +32,8 @@ test('每个用到原版文件的地貌能力（meta.ideas 里有 REACode/）都
 });
 test('诚实口径：verdict / pass 没实算（null）就不算 ④ / ⑦；实算过的必须是 capability-maturity.js 认的值', () => {
   for (const c of caps) {
-    const p = json(`../src/scene-authoring/catalog/parity/${c.id}.json`), a = json(`../src/scene-authoring/catalog/arena/${c.id}.json`);
+    const p = json(`../src/scene-authoring/catalog/parity/${c.id}.json`) || {}, a = json(`../src/scene-authoring/catalog/arena/${c.id}.json`);
+    if (c.origin === 'video') assert.ok(!p.verdict, c.id + '：视频生长的能力不许有 ④ 对照结论');
     const reached4 = p.capability === c.id && PARITY_VERDICTS.includes(p.verdict), reached7 = a.capability === c.id && a.pass === true;
     if (p.verdict == null) { assert.equal(reached4, false); assert.ok(p.measured == null || p.status === 'unregistered-diffs', c.id + '：没有 verdict 却有实算记录'); }
     else { assert.ok(PARITY_VERDICTS.includes(p.verdict)); assert.ok(p.measured?.at, c.id + '：有 verdict 就要有实算时间'); }

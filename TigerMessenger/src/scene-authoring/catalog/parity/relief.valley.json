@@ -3,7 +3,7 @@
  "line": "terrain",
  "verdict": "diff-registered",
  "measured": {
-  "at": "2026-11-24T18:35:11.373Z",
+  "at": "2026-12-03T16:50:34.056Z",
   "total": 43,
   "byPath": {
    "rivers.cells[]": 38,
@@ -21,7 +21,7 @@
    "depfill.lakeCells",
    "depfill.lakes"
   ],
-  "ms": 46
+  "ms": 50
  },
  "status": "measured",
  "note": "Quick 预填（读码推断，2026-11-23 R41–R50）：verdict / measured 为 null = 还没实算；由 Kiro 跑 tools/refactor/record-relief-evidence.mjs 写入（唯一写入方）。登记的 diffs 是「已知会不同、原因已查明」的差异；实算出现登记外的差异 → tests/relief-parity.test.mjs 红。",

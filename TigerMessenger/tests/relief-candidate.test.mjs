@@ -44,7 +44,7 @@ test('场景 id 与游戏一致（old-port = 旧港湾、moss = 苔庭），桥�
   const main = read('../src/main.js'), bridge = read('../src/scene-authoring/pipeline-bridge.js');
   assert.ok(main.includes("batianTarget('old-port','旧港湾'") && main.includes("batianTarget('moss','苔庭'"));
   const vs = [...bridge.matchAll(/reliefCandidate\.js\?v=([\w-]+)'/g)].map((m) => m[1]);
-  assert.equal(vs.length, 6); assert.ok(vs.every((v) => v === 'relief-r2'));
-  assert.ok(read('../src/world/rea/reliefCandidate.js').includes("plan-mesh.js?v=relief-r1'"));
+  assert.equal(vs.length, 6); assert.ok(vs.every((v) => v === 'relief-r3'));
+  assert.ok(read('../src/world/rea/reliefCandidate.js').includes("plan-mesh.js?v=relief-r3'"));
   assert.ok(!main.includes('reliefCandidate'), '没有接进游戏默认流程（不自动换地形）');
 });

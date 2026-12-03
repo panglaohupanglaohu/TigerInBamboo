@@ -113,7 +113,7 @@ export const LAYERS = [
     } },
   { layer: 'relief', label: '地貌', inputLabel: 'arenaSite(s) 测试岛（61×61 格 × 3 m）', seedMeaning: '种子 s 生成测试岛（terrain/arena-generic.js，同擂台考场）；预装全部 6 个地貌能力',
     load: async () => {
-      const [M, V, A] = await Promise.all([import('./relief/capabilities.js?v=relief-r2'), import('./relief/verify.js?v=relief-r2'), import('./terrain/arena-generic.js?v=arena-r1')]);
+      const [M, V, A] = await Promise.all([import('./relief/capabilities.js?v=relief-r3'), import('./relief/verify.js?v=relief-r3'), import('./terrain/arena-generic.js?v=arena-r1')]);
       const RELIEF_METRICS = [
         { key: 'cliff', label: '竖崖占比', unit: '%', better: 'lower' }, { key: 'midSlope', label: '中等坡占比', unit: '%', better: 'higher' },
         { key: 'flat', label: '平地占比', unit: '%', better: 'none' }, { key: 'drainage', label: '排水率', unit: '%', better: 'higher' },
