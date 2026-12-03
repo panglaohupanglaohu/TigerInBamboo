@@ -2,8 +2,11 @@
 export const LAYERS=[
  ['terrain','地形','△','承托、地貌与地表'],['building','建筑','▥','建筑与空间'],['water','水','≈','水面、水岸与流动'],['light','光','☼','光照与时间'],['world','世界','◎','画风、融合与世界规则'],['life','生命','❧','天气、植被与动物'],['effects','烟火','♨','火焰、烟雾与表现'],['vehicles','载具','≋','船、飞行器与车'],['combat','战斗','⚑','遭遇、单位与战役'],['foundation','基础与工具','◇','共享算法、网格与工程支持']
 ].map(([id,name,icon,description])=>({id,name,icon,description}));
+const LAYER_ALIAS={grid:'foundation',lines:'world',build:'building',mountain:'terrain',relief:'terrain','apostles-terrain':'terrain',voxel:'terrain',understorey:'life',lightlife:'light',battle:'combat',fx:'effects',gscene:'world'};
 export function classifyCapability(cap){
- if(cap.code&&cap.layerId)return [cap.layerId,(cap.codeMeta?.kind2==='geometry'?'改体素':'显示层')+' · 代码能力'];
+ // 能力代码自报的层（REACode meta.layer）可能不在场景十层里（例如 grid）：归到最接近的层，未知的落「基础与工具」，
+ // 否则节点进了配方以后每次渲染都找不到层而崩，后面加的所有能力都跟着加不进来
+ if(cap.code&&cap.layerId){const id=LAYER_ALIAS[cap.layerId]||cap.layerId;return [LAYERS.some(l=>l.id===id)?id:'foundation',(cap.codeMeta?.kind2==='geometry'?'改体素':'显示层')+' · 代码能力'];}
  const prefix=cap.id.split('.')[0];
  const explicit={terrain:['terrain','地貌'],building:['building','建筑'],water:['water','水面与水岸'],light:['light','光照'],world:['world','画风与世界'],life:['life','综合生命'],weather:['life','天气'],vegetation:['life','植被'],animals:['life','动物'],effects:['effects',cap.id.endsWith('smoke')?'烟':'火'],vehicles:['vehicles',({boats:'船',aircraft:'飞行器',cars:'车'})[cap.id.split('.')[1]]||'其他载具'],combat:['combat','遭遇']};
  if(!cap.scanned&&explicit[prefix])return explicit[prefix];
