@@ -1,3 +1,16 @@
+## r65 · 先静后动（静层先构建、动层只读静层）
+
+- 新增 `src/core/still-motion.js`，这套规则同时用于视频笔记、REACode 文件、能力归层，还负责静在前的排序和动态能力的静态前置。说明见 `STILL-MOTION.md`。
+- 做了三处真实拆分，拆分后输出与拆分前金样逐位相同：
+  - 水面与岸浪：`water/shore-still.js` + `water/shore-motion.js`，由 `water/shore.js` 合成；
+  - 建筑生长：`build/build-plan.js` + `build/build-grow.js`，由 `build/build-anim.js` 统一导出；
+  - 战斗单位：`badnorth/unit-kit.js`（静层套件）+ `badnorth/battle.js` 的 `update()`（动层）。
+- 新增测试：
+  - `tests/still-motion-split.mjs`：用 12 键金样（由 `tools/still-motion-golden.mjs` 生成）检查四件事：dt=0 静层逐位相同、动层不改静层、静层确定、静层源码不出现时间信号；
+  - `tests/still-motion.mjs`：规则单测。
+- R 全套 580/580 通过。
+- REACode 405 个文件归层：静 204 / 动 37 / 混合 55 / 无信号 109。55 个混合文件的清单和拆分计划见 `STILL-MOTION.md`。REACode 没有改动。
+
 ## r63 · 学习管线配套修复 + r62 浏览器遗留复跑
 
 - `src/capabilities/registry.js`：`isExecutable()` 区分可执行 / 内置能力（18 个内置能力不进系统工坊可执行数）；`normalizeParam()` 接受参数简写。

@@ -1,5 +1,7 @@
 # REACode 230 个模块在 REACodeRefactoring 里的重构状态（2026-12-03，第 62 批后）
 
+第 65 批（先静后动）：REACode 文件按静 / 动归层，结果是静 204、动 37、混合 55、无信号 109（只读）。R 里水面与岸浪、建筑生长、战斗单位三处拆成静层和动层：静层 dt=0 时与拆分前金样逐位相同，动层只读静层，见 tests/still-motion-split.mjs。55 个混合文件的拆分计划见 STILL-MOTION.md。230 个模块的验证状态不变。
+
 第 62 批（2026-12-03，自创批）：B 节最后 3 项按"学帖子思路、自行完成"收尾，全部并入 A 节（230/0/0）。combatfx：原创骨骼关键帧动作（14 片段、步态零打滑、上下身分层、交叉淡化）默认进主战斗，受击闪红 + 白尘默认开；floatprobe：本机 Chrome 4 种后端实测，SwiftShader 与 Apple M5 Max Metal 两个真实渲染器 6 行预测 = GPU 实测（修正 Metal fast-math 与 16F 过滤舍入两处探针）；spheretown：复核推翻"几何下界"，新增 wide:'guard' 护栏收分，蘑菇化超额再降 17–67%、0 翻折。另：churchporch 门廊量测接进教堂龛、cliffrock 白崖接成 Bad North 主题 chalk。证据 artifacts/coverage/r62-original.md。
 
 第 61 批（2026-12-02）：合并原作提交 234fee3ab（第 44–51 轮学习新增 22 个模块 + 16 个 lab + scene/shore/townmesh/combatlab 改动）。屋顶瓦带默认开（build/roof-band.js）；22 个模块全部迁入并登记（A 节 227），其中岸线暗色接触带、铺地按块同色默认接进共享管线，蝴蝶群（?butterflyFlock=1）、血迹贴图（?bloodTex=1，原作仅 combatlab 用）为 opt-in，塔冠/台地石板/田纹/色斑/灯塔为 r61 显示层（scene-overlays.html?group=r61）。原作 150 个 html 页逐一对应到 R 页（artifacts/coverage/lab-map.md）。证据 artifacts/coverage/r61-gaps.md。

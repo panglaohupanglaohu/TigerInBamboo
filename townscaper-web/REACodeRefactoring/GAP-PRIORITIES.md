@@ -1,5 +1,7 @@
 # 与原版能力差距（按实际验收，非完成率）
 
+第 65 批（先静后动）的剩余项：R 已先拆指定的 3 处关键模块，分别是岸线浪、建筑生长、战斗单位。REACode 还有 55 个静动混合文件，按影响排序：fusion / spherefusion、鸟和蝴蝶群、scene / app 装配与渲染循环、ballisticlut、fog / snow / waterfall / watervol / splash / smokefx / grasscards 的粒子推进。做法是先生成金样再拆，计划见 STILL-MOTION.md。这些文件现在都能运行，只是静和动还写在同一个文件里。
+
 230 模块（第 62 批后，2026-12-03）：230 已验证、0 部分、0 静态确认、0 未覆盖；原作 150 个 html 页全部有 R 对应页（artifacts/coverage/lab-map.md）。第 61 批合并原作 234fee3ab 的 22 个新模块 / 16 个 lab，屋顶瓦带、岸线接触带、铺地按块同色默认进共享管线（证据 artifacts/coverage/r61-gaps.md）。此前：第 58 批 C 节 41 个模块实跑验证；第 59 批收小残差；第 60 批 7 个代码缺口以 opt-in 接进运行时。
 
 第 62 批（自创批）把原先标"受阻"的 3 项全部按"学帖子思路、自己完成"做完，不再有部分覆盖：combatfx 自行设计骨骼关键帧动作（14 片段，默认进主战斗）；floatprobe 用本机 Chrome 4 种后端实测出 SwiftShader + Apple M5 Max Metal 两台真实设备、6 行预测全部吻合；spheretown 复核发现原"几何下界"判断不成立（瓶颈是防折叠系数），护栏收分 wide:'guard' 让蘑菇化超额再降 17–67%（证据 artifacts/coverage/r62-original.md）。仍如实保留的残差：ballistic-lut 8/77 支差一个量化档；spheretown seed7 星球超额 0.355（大陆近乎环球、收分受 30° 倾斜与形状护栏共同约束）；floatprobe 仅 2 台真实设备（本机能取到的全部）。 **待复核**：浏览器回归中 squad-footprint-battle、torch-fire-main 2 项失败，unit-shadow / unit-shadow-contact-disc / unit-tier / winter-battle-combo 4 项未跑，详见 artifacts/coverage/r62-original.md 的“回归状态”。

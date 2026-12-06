@@ -49,6 +49,7 @@ import { BattleC02 } from './battle-c02.js';  // 第 56 批 C02：不规则血�
  */
 
 import * as THREE from 'three';
+import { MAX, TEAM, COL, FLAG, FLAG_PATTERNS, SOAK_BANDS, buildUnitKit } from './unit-kit.js';
 import { bloodTextureCached } from './blood-decal.js';   // 第 61 批：血迹贴花贴图（?bloodTex=1 开，原作仅 combatlab 用）
 import { BattleHitFx } from './battle-hitfx.js';   // 第 62 批：hitfx（整队闪红 + 命中白尘）接主战斗，默认开（?hitFx=0 关）
 import { buildNav } from '../world/navgraph.js';
@@ -74,12 +75,7 @@ new THREE.Sprite();
  */
 const G = PROJECTILE_GRAVITY;
 
-const MAX = 260;
-const TEAM = { DEF: 0, VIK: 1 };
-const COL = { hullWood: new THREE.Color('#6a4a52'), hullBlood: new THREE.Color('#7a1c22'), spearShaft: new THREE.Color('#e2a59c'), spearTip: new THREE.Color('#f7f4ee'), def: new THREE.Color('#3f5f8f'), defArcher: new THREE.Color('#4d6fa0'), vik: new THREE.Color('#8e3b3b'), cream: new THREE.Color('#e8dcc0'), shieldV: new THREE.Color('#f0a35e'), shieldD: new THREE.Color('#d9e2ec'), corpse: new THREE.Color('#5a4048'), boatCorpse: new THREE.Color('#efe9dd') };
-const FLAG = ['#7fc6e0', '#f0a35e', '#9be0c8'];
-// r417：三队布底（10× 放大 f0760 实读：薄荷队四周白边、橙队靠杆亮带、红队白边 + 两枚小圆点）
-const FLAG_PATTERNS = ['frame', 'hoist', 'dots'];
+// 先静后动（r65）：单位几何 / 配色 / 血浸透高度带是静层（unit-kit.js），构造时建一次冻结；update() 只写实例。
 
 export class Battle {
   constructor(view) {
@@ -90,7 +86,7 @@ export class Battle {
     // [opt-in] 击退落水（core/knockoff-water.js，REACode combatfx 移植）：view.knockoffWater=true 才有矛轴推 0.12 /
     //   推水判定 / 空中翻滚 / 溺水下沉 / 水花 / drownStats；缺省走旧路径（击退 0.05、落水只标记死亡），库侧行为不变。
     this.knockoff = view.knockoffWater === true;
-    this.splashes = []; this.splashGeo = new THREE.RingGeometry(0.82, 1, 24); this.drownStats = { knocked: 0, drowned: 0, vik: 0, def: 0 };
+    this.splashes = []; this.drownStats = { knocked: 0, drowned: 0, vik: 0, def: 0 };
     // 第 58 批 nav（opt-in，缺省全关 = 旧行为）：view.<名> === true 或 URL `?<名>=1`
     //   crowdFluid    群体流体：密度压力 + 速度对齐叠加在 localSeparation 上（816743289500106752，world/navmesh-flow.crowdFluidStep）
     //   boatSchedule  长船按到达时间错开：时间参数化扫掠盒与在航船冲突就推迟出发（boxtest，landing-plan.scheduleDeparture；trafficAudit 记实际船体重叠帧 / 压陆地帧）
@@ -116,12 +112,13 @@ export class Battle {
     //   四边采纳率 .833→.876、步行总长 1312→1285，无人走出分层图；但会让 C01 成列行军到达后的方块落位挤到 0.019（tests/battle-c01.mjs
     //   要求 0.1–0.2），所以不默认开。?flowMode=poly / view.flowMode='poly' 开
     this.flowMode = view.flowMode ?? q58.get('flowMode') ?? 'vertex';
+    // 第 61 批（REACode blooddecal + meleeblood）：?bloodTex=1 或 view.bloodTex=true 才用三层结构贴图，默认纯色圆片
+    this.bloodTex = (view.bloodTex === true || q58.get('bloodTex') === '1') && typeof document !== 'undefined';
+    const kit = this.kit = buildUnitKit({ bloodTex: this.bloodTex });
+    this.splashGeo = kit.splash;
     this.group = new THREE.Group();
     view.scene.add(this.group);
     const mk = (geo, color) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), MAX); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); m.castShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; };
-    const body = new THREE.CylinderGeometry(0.035, 0.055, 0.12, 7); body.translate(0, 0.06, 0);
-    const head = new THREE.SphereGeometry(0.035, 8, 6); head.translate(0, 0.145, 0);
-    const shield = new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10); shield.rotateX(Math.PI / 2); shield.translate(0, 0.07, 0.05);
     this.unitShadows = new UnitShadowBatch(MAX);
     // 第 130 轮：接触软盘**默认开**。821321422140309504 / 821680056514781186 两条片子里，单位脚下那块暗斑
     // 一直都在（灰模地面上最清楚的只有它），但此前 only `g3 shadowFit` 顺带把 enabled 置 true —— 默认战斗
@@ -144,7 +141,7 @@ export class Battle {
     this.spriteBatch = new UnitSpriteBatch(MAX);
     this.spriteBatch.enabled = !!view.debugState?.unitsprites;
     this.group.add(this.spriteBatch.group);
-    this.mBody = mk(body); this.mHead = mk(head); this.mShield = mk(shield);
+    this.mBody = mk(kit.body); this.mHead = mk(kit.head); this.mShield = mk(kit.shield);
     // 皮肤空间的血迹（999185422403055616 "the splatter on the face follows the actual motion of the head"）：
     // 血斑按物体空间坐标的噪声画，所以跟着身体动；每个单位一个 aSoak（0…1），越大斑越多（血浸透 = 血量）。
     // 身体和**头**都要吃同一份血：片子里的血点在脸/头盔上，头一动血点跟着动（物体空间 = 头的局部坐标）。
@@ -173,11 +170,12 @@ export class Battle {
       mesh.material.customProgramCacheKey = () => `soak:${y0}:${ys}:${pivot ? 'part' : 'unit'}`;
       mesh.userData.soak = uniforms;
     };
-    installSoak(this.mBody, 0.05, 0.12);              // 躯干：单位空间（原片躯干=sprite-space，图案钉在躯干上）
-    installSoak(this.mHead, 0.115, 0.07, [0, 0.145, 0]); // 头/盔：部件空间（局部 y 0.11…0.18 浸到盔顶；斑纹跟头走）
+    const band = (k) => [SOAK_BANDS[k].y0, SOAK_BANDS[k].ys, SOAK_BANDS[k].pivot];
+    installSoak(this.mBody, ...band('body'));              // 躯干：单位空间（原片躯干=sprite-space，图案钉在躯干上）
+    installSoak(this.mHead, ...band('head')); // 头/盔：部件空间（局部 y 0.11…0.18 浸到盔顶；斑纹跟头走）
     // 984813819280191488（第 54 轮）：盾面原来完全不吃血——片子里盾牌跟身体一起糊红。
     // 盾是绕 X 转 90° 的圆柱，局部 y 区间是半径 ±0.04 再抬到 0.07，所以从 0.03 浸到 0.11。
-    installSoak(this.mShield, 0.030, 0.080, [0, 0.07, 0.05]); // 手臂/盾：部件空间（跟手臂走）
+    installSoak(this.mShield, ...band('shield')); // 手臂/盾：部件空间（跟手臂走）
     // 0096 棋盘格分界调试层（opt-in）：view.debugState.soakChecker 或 ?soakChecker=1 或 setSoakDebug(true)
     this.setSoakDebug = (on) => { for (const mm of [this.mBody, this.mHead, this.mShield]) mm.userData.soak.uSoakDebug.value = on ? 1 : 0; };
     if (this.view.debugState?.soakChecker || new URLSearchParams(globalThis.location?.search ?? '').get('soakChecker') === '1') this.setSoakDebug(true);
@@ -186,14 +184,12 @@ export class Battle {
     this.headLag = this.view.headLag === true;
     this._headMat = new THREE.Matrix4(); this._headRot = new THREE.Matrix4(); this._headRotY = new THREE.Matrix4();
     // Unit-length local +Z shaft; each instance scales to its active collision reach.
-    const spear = new THREE.BoxGeometry(0.006, 0.006, 1); spear.translate(0, 0, 0.5);
-    this.mSpear = mk(spear);
+    this.mSpear = mk(kit.spear);
     // 903647529203634176 原片：矛杆是偏粉的浅色细线、矛头一点白（「粉红放射线」就是一排压平的矛杆指向敌人）
-    const tip = new THREE.ConeGeometry(0.009, 0.05, 5); tip.rotateX(Math.PI / 2); tip.translate(0, 0, 0.025);
-    this.mSpearTip = mk(tip);
+    this.mSpearTip = mk(kit.tip);
     // 984813819280191488「a proper stun state for the little ones」（第 49 轮）：僵直原来只有身体左右晃，远一点看不出来；
     // 加头顶三颗绕圈的小黄星（每个僵直单位 3 颗，跟着身高缩放），僵直结束即消失。
-    this.mStun = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.011, 0), new THREE.MeshBasicMaterial({ color: '#ffd23a', toneMapped: false }), MAX * 3);
+    this.mStun = new THREE.InstancedMesh(kit.stun, new THREE.MeshBasicMaterial({ color: '#ffd23a', toneMapped: false }), MAX * 3);
     this.mStun.count = 0; this.mStun.frustumCulled = false; this.mStun.renderOrder = 7; this.group.add(this.mStun);
     this.drops = [];   // 飞溅的血滴（物理）
     this.poolGrow = []; // 还在渗开的地面血泊（984813819280191488）
@@ -207,9 +203,8 @@ export class Battle {
     // 血：贴地的扁圆（累积，不消失 —— 环境叙事）
     // 第 61 批（REACode blooddecal + meleeblood）：血用三层结构贴图（核心团/外沿碎团/卫星点，沿喷溅向拉长 1.6×）。
     // 原作只在 combatlab 用它、主战斗仍是纯色圆片（且 C02 bloodShape 另有不规则贴图档）→ 这里同口径：
-    // ?bloodTex=1 或 view.bloodTex=true 才开，默认圆片不变。
-    this.bloodTex = (view.bloodTex === true || q58.get('bloodTex') === '1') && typeof document !== 'undefined';
-    const splat = this.bloodTex ? new THREE.PlaneGeometry(2, 2) : new THREE.CircleGeometry(1, 9); splat.rotateX(-Math.PI / 2);
+    // ?bloodTex=1 或 view.bloodTex=true 才开，默认圆片不变（开关与几何在 unit-kit 静层）。
+    const splat = kit.splat;
     const bloodMat = this.bloodTex
       ? new THREE.MeshBasicMaterial({ map: bloodTextureCached(1, -0.6), color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
       : new THREE.MeshBasicMaterial({ color: '#8e1f24', transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -217,13 +212,12 @@ export class Battle {
     this.blood.count = 0; this.blood.frustumCulled = false; this.blood.renderOrder = 5;
     this.group.add(this.blood);
     // 箭：细长条
-    const arrow = new THREE.BoxGeometry(0.008, 0.008, 0.16);
-    this.arrowGeo = arrow;
+    this.arrowGeo = kit.arrow;
     this.arrowMat = new THREE.MeshBasicMaterial({ color: '#efe6d4' });
     // 883447205176238083 f0430：箭飞过时画面上有一道很细的白线（箭的轨迹），不是只有那个小箭头。
     this.arrowTrailMat = new THREE.LineBasicMaterial({ color: '#f7f4ea', transparent: true, opacity: 0.62, depthTest: false });
     // 选中圈 + 目标虚线
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthTest: false }));
+    this.ring = new THREE.Mesh(kit.ring, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthTest: false }));
     this.ring.renderOrder = 30; this.ring.visible = false; this.group.add(this.ring);
     // 883447205176238083：选中小队脚下的**格边界线网**（轮廓 + 辐条 + 角标）。
     // 原来的 this.ring 是 959530111187013632 的目标圈；本片要的是沿占位格边界走的一圈折线，

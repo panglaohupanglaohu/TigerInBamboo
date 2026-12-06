@@ -1,0 +1,537 @@
+{
+ "shore.default": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3836:Float32Array:08c63b07a4bb766db36304b8",
+    "aArc": "1:3836:Float32Array:373c3e77a743db03088f8453",
+    "position": "3:3836:Float32Array:7c02edd111cc6a8c56e897cb"
+   },
+   "index": "11508:Uint16Array:f01bbd0a98e22deb77fc0ad4",
+   "sphere": "939e0a8d528b4bcfff2732f2"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:3836:Float32Array:2a11f9d54ef6eb8e60779bf8",
+    "aIn": "2:3836:Float32Array:83ee653b5df830321272c6a9",
+    "aOut": "2:3836:Float32Array:2eed99071bff87bd5d6cc47a",
+    "aPeriod": "1:3836:Float32Array:984bec14bc6da58dbac3d0ac",
+    "aPhase": "1:3836:Float32Array:9d00cc6d3601591ec86db533",
+    "aRow": "1:3836:Float32Array:1335c590b9b1675aa772ded6",
+    "aSea": "2:3836:Float32Array:09f63348d25eeb5e3459713e",
+    "aShore": "2:3836:Float32Array:1d2c8b741ad7dadc52c32be5",
+    "aWidth": "1:3836:Float32Array:57ae1b77460fc3626fc368ae",
+    "position": "3:3836:Float32Array:fabf2ad9bc763155b9a4be12"
+   },
+   "index": "11508:Uint16Array:eabc8272904483860995a200",
+   "sphere": "8270d32d7f07ee6122c34144"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:cd90fe47699fcc81125c8ef7"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:19f6efd559bd85ffe9c5f9ae"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "8cfda946615229a63ba97be2",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "shore.wide": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3836:Float32Array:08c63b07a4bb766db36304b8",
+    "aArc": "1:3836:Float32Array:373c3e77a743db03088f8453",
+    "position": "3:3836:Float32Array:da77eecc8d04b2a489c57725"
+   },
+   "index": "11508:Uint16Array:f01bbd0a98e22deb77fc0ad4",
+   "sphere": "a13dd770452d02ef91e94bcb"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:3836:Float32Array:2a11f9d54ef6eb8e60779bf8",
+    "aIn": "2:3836:Float32Array:83ee653b5df830321272c6a9",
+    "aOut": "2:3836:Float32Array:2eed99071bff87bd5d6cc47a",
+    "aPeriod": "1:3836:Float32Array:984bec14bc6da58dbac3d0ac",
+    "aPhase": "1:3836:Float32Array:9d00cc6d3601591ec86db533",
+    "aRow": "1:3836:Float32Array:1335c590b9b1675aa772ded6",
+    "aSea": "2:3836:Float32Array:09f63348d25eeb5e3459713e",
+    "aShore": "2:3836:Float32Array:1d2c8b741ad7dadc52c32be5",
+    "aWidth": "1:3836:Float32Array:57ae1b77460fc3626fc368ae",
+    "position": "3:3836:Float32Array:fabf2ad9bc763155b9a4be12"
+   },
+   "index": "11508:Uint16Array:eabc8272904483860995a200",
+   "sphere": "8270d32d7f07ee6122c34144"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:cd90fe47699fcc81125c8ef7"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:19f6efd559bd85ffe9c5f9ae"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "6fad1dede8fe3aeeab349985",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "shore.oldHalo": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3836:Float32Array:6ae9c09f3a1a6ad0d873e4e3",
+    "aArc": "1:3836:Float32Array:373c3e77a743db03088f8453",
+    "position": "3:3836:Float32Array:94a35ad4739c0506f93b19a1"
+   },
+   "index": "11508:Uint16Array:f01bbd0a98e22deb77fc0ad4",
+   "sphere": "daecf6e6114abbcc810d988b"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:3836:Float32Array:2a11f9d54ef6eb8e60779bf8",
+    "aIn": "2:3836:Float32Array:83ee653b5df830321272c6a9",
+    "aOut": "2:3836:Float32Array:2eed99071bff87bd5d6cc47a",
+    "aPeriod": "1:3836:Float32Array:984bec14bc6da58dbac3d0ac",
+    "aPhase": "1:3836:Float32Array:9d00cc6d3601591ec86db533",
+    "aRow": "1:3836:Float32Array:1335c590b9b1675aa772ded6",
+    "aSea": "2:3836:Float32Array:09f63348d25eeb5e3459713e",
+    "aShore": "2:3836:Float32Array:1d2c8b741ad7dadc52c32be5",
+    "aWidth": "1:3836:Float32Array:57ae1b77460fc3626fc368ae",
+    "position": "3:3836:Float32Array:fabf2ad9bc763155b9a4be12"
+   },
+   "index": "11508:Uint16Array:eabc8272904483860995a200",
+   "sphere": "8270d32d7f07ee6122c34144"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:cd90fe47699fcc81125c8ef7"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:19f6efd559bd85ffe9c5f9ae"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "e5a9e0c400841823ab721028",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "shore.threeWaves": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3836:Float32Array:08c63b07a4bb766db36304b8",
+    "aArc": "1:3836:Float32Array:373c3e77a743db03088f8453",
+    "position": "3:3836:Float32Array:2f57ba7ebee0561d5f1160fb"
+   },
+   "index": "11508:Uint16Array:f01bbd0a98e22deb77fc0ad4",
+   "sphere": "b89e1fc7ee76766da6ee343f"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:5754:Float32Array:07b6b54e407c4a26f83cb90a",
+    "aIn": "2:5754:Float32Array:905ca35ceeaf6771c2b0b772",
+    "aOut": "2:5754:Float32Array:48ed2692413f4eea22a97c25",
+    "aPeriod": "1:5754:Float32Array:c9faf6541e61aa73bd235f68",
+    "aPhase": "1:5754:Float32Array:64e93c623061eee2fa379839",
+    "aRow": "1:5754:Float32Array:b32447107413e28e6c746185",
+    "aSea": "2:5754:Float32Array:a8f8a0e22f9fd5bcd82a0a0d",
+    "aShore": "2:5754:Float32Array:140edf47afa87c9a2739c8ea",
+    "aWidth": "1:5754:Float32Array:c974e9130ed68a581c1d5ad6",
+    "position": "3:5754:Float32Array:b34e7d0afaebefc39020e615"
+   },
+   "index": "17262:Uint16Array:f0d7f97f928e7a0b7a18f766",
+   "sphere": "8270d32d7f07ee6122c34144"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:cd90fe47699fcc81125c8ef7"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:a0a4ce852a246149660494fc"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "1944d5b4b49c90c4ad6a5d78",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "shore.posts": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3884:Float32Array:7a9c261e017a20a3881991f0",
+    "aArc": "1:3836:Float32Array:373c3e77a743db03088f8453",
+    "position": "3:3884:Float32Array:e4e0522a14d2f2f67084beda"
+   },
+   "index": "11652:Uint16Array:36af3eb8c08f394e3e7cb61a",
+   "sphere": "939e0a8d528b4bcfff2732f2"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:3836:Float32Array:2a11f9d54ef6eb8e60779bf8",
+    "aIn": "2:3836:Float32Array:83ee653b5df830321272c6a9",
+    "aOut": "2:3836:Float32Array:2eed99071bff87bd5d6cc47a",
+    "aPeriod": "1:3836:Float32Array:984bec14bc6da58dbac3d0ac",
+    "aPhase": "1:3836:Float32Array:9d00cc6d3601591ec86db533",
+    "aRow": "1:3836:Float32Array:1335c590b9b1675aa772ded6",
+    "aSea": "2:3836:Float32Array:09f63348d25eeb5e3459713e",
+    "aShore": "2:3836:Float32Array:1d2c8b741ad7dadc52c32be5",
+    "aWidth": "1:3836:Float32Array:57ae1b77460fc3626fc368ae",
+    "position": "3:3836:Float32Array:fabf2ad9bc763155b9a4be12"
+   },
+   "index": "11508:Uint16Array:eabc8272904483860995a200",
+   "sphere": "8270d32d7f07ee6122c34144"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:cd90fe47699fcc81125c8ef7"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:19f6efd559bd85ffe9c5f9ae"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "8cfda946615229a63ba97be2",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "shore.shaped": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3836:Float32Array:08c63b07a4bb766db36304b8",
+    "aArc": "1:3836:Float32Array:04aac8ed29a4e154ef58e1b9",
+    "position": "3:3836:Float32Array:b37c06439e0e3d1196023d0f"
+   },
+   "index": "11508:Uint16Array:d29facedf1c16d493cbd8d86",
+   "sphere": "7955e5b59ed1b36b1e63c40a"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:3836:Float32Array:2eb7cee688ce6c8eb484fc06",
+    "aIn": "2:3836:Float32Array:6493691fbc197695f968c219",
+    "aOut": "2:3836:Float32Array:7a2e0e455562b3fb12bb6114",
+    "aPeriod": "1:3836:Float32Array:f9801ae62ceb5a05feefb4dd",
+    "aPhase": "1:3836:Float32Array:fc20248867bf601d14df524b",
+    "aRow": "1:3836:Float32Array:1335c590b9b1675aa772ded6",
+    "aSea": "2:3836:Float32Array:a25f7a5bc22b8bbeb97272a8",
+    "aShore": "2:3836:Float32Array:e55ce9581dcf84399522c048",
+    "aWidth": "1:3836:Float32Array:18c50869ff890978875fb815",
+    "position": "3:3836:Float32Array:0dd1ca9f6017ff9ddf9ee4b2"
+   },
+   "index": "11508:Uint16Array:0c8bf0358fbbe3ff4671c174",
+   "sphere": "69ed73d05eba950e57b1c611"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:93415f1b9b00c461e8540ce2"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:a97df031911492182b462750"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "d055926360f08d277856f3f3",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "shore.noWaves": {
+  "skirt": {
+   "attr": {
+    "aA": "1:3836:Float32Array:08c63b07a4bb766db36304b8",
+    "aArc": "1:3836:Float32Array:373c3e77a743db03088f8453",
+    "position": "3:3836:Float32Array:7c02edd111cc6a8c56e897cb"
+   },
+   "index": "11508:Uint16Array:f01bbd0a98e22deb77fc0ad4",
+   "sphere": "939e0a8d528b4bcfff2732f2"
+  },
+  "waves": {
+   "attr": {
+    "aCrest": "1:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aIn": "2:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aOut": "2:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aPeriod": "1:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aPhase": "1:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aRow": "1:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aSea": "2:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aShore": "2:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "aWidth": "1:0:Float32Array:e3b0c44298fc1c149afbf4c8",
+    "position": "3:0:Float32Array:e3b0c44298fc1c149afbf4c8"
+   },
+   "index": "0:Uint16Array:e3b0c44298fc1c149afbf4c8",
+   "sphere": "d9ece2cd2214f52c55dcd9bc"
+  },
+  "shoreLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:cd90fe47699fcc81125c8ef7"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "seaLine": {
+   "attr": {
+    "position": "3:1918:Float32Array:19f6efd559bd85ffe9c5f9ae"
+   },
+   "index": null,
+   "sphere": null
+  },
+  "rings": "8cfda946615229a63ba97be2",
+  "keys": "skirt,waves,shoreLine,seaLine,rings"
+ },
+ "build.town7": {
+  "town": "6fa1ec50236941f3c42f5aaf",
+  "plan": "0d4259cdab300da9e9771705",
+  "curve": "98b3f557a3b565944f275e30",
+  "drag": "85fe25cffc2985b2d3e294cb",
+  "fit818": "1cac6c5e14d0dc3736109d0b"
+ },
+ "build.town11": {
+  "town": "985939ff70f8d03a9647cdc7",
+  "plan": "86ce288d62d046a4aeecd847",
+  "curve": "399b219c949ecd0f4ded533d",
+  "drag": "a0d7ccb190b275c2e1c25e35",
+  "fit818": "99a40caf33172fbf0e4279c3"
+ },
+ "build.world": {
+  "modules": "f314aaa73be6dc46edda43a2",
+  "plan": "5eb0b114b11e783a5a26b980",
+  "curve": "c028ed0cc749cc989a209b35"
+ },
+ "battle.quad": {
+  "kit": {
+   "body": {
+    "attr": {
+     "aSoak": "1:260:Float32Array:256fb9c4796b15a7ec4b0d53",
+     "normal": "3:46:Float32Array:c1f1afc6360017a4626fb52b",
+     "position": "3:46:Float32Array:0e0f796404980c28aff0917a",
+     "uv": "2:46:Float32Array:37d36742b9636cd5b9a9db6f"
+    },
+    "index": "84:Uint16Array:3ec31ee4ad7dd5af538e1f7b",
+    "sphere": null
+   },
+   "head": {
+    "attr": {
+     "aSoak": "1:260:Float32Array:256fb9c4796b15a7ec4b0d53",
+     "normal": "3:63:Float32Array:4c645cf0fc83a534e1809663",
+     "position": "3:63:Float32Array:7e693677e4fda3f190a54f8d",
+     "uv": "2:63:Float32Array:65b8d426df80addc32d18a16"
+    },
+    "index": "240:Uint16Array:e2a5fde55e533a7899617d0a",
+    "sphere": null
+   },
+   "shield": {
+    "attr": {
+     "aSoak": "1:260:Float32Array:256fb9c4796b15a7ec4b0d53",
+     "normal": "3:64:Float32Array:7768176144eb11d24602c044",
+     "position": "3:64:Float32Array:ec37307b0c4a2de463ad1c0a",
+     "uv": "2:64:Float32Array:6a31360e1d06207748574a27"
+    },
+    "index": "120:Uint16Array:9f6ba56e088fd58d0e28ca25",
+    "sphere": null
+   },
+   "spear": {
+    "attr": {
+     "normal": "3:24:Float32Array:cf38d80691f04d52b9686807",
+     "position": "3:24:Float32Array:3981b97337d8d5c9b6200628",
+     "uv": "2:24:Float32Array:9acbda3fe508de1f96b8f061"
+    },
+    "index": "36:Uint16Array:7d2c65fffb490f18b89d5d94",
+    "sphere": null
+   },
+   "tip": {
+    "attr": {
+     "normal": "3:23:Float32Array:e359e5c0b84cc7db6fc2430d",
+     "position": "3:23:Float32Array:5682eb11952d7ffe5dd9961b",
+     "uv": "2:23:Float32Array:1ed4195524fb848a0562d0e5"
+    },
+    "index": "45:Uint16Array:45c41259254f1412a65a8dd9",
+    "sphere": null
+   },
+   "stun": {
+    "attr": {
+     "normal": "3:24:Float32Array:45759e13d8039116427af5da",
+     "position": "3:24:Float32Array:69e0adc4b4dbd1b7bed62c12",
+     "uv": "2:24:Float32Array:89488edf2f1454eeb3003e08"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "blood": {
+    "attr": {
+     "normal": "3:11:Float32Array:f6a9e06d03e53d949aa91a80",
+     "position": "3:11:Float32Array:51bfa1379f575e978bd0ece4",
+     "uv": "2:11:Float32Array:1365d319a404565c278a53b2"
+    },
+    "index": "27:Uint16Array:4cb1139c6f87a8cdf09448a5",
+    "sphere": null
+   },
+   "arrow": {
+    "attr": {
+     "normal": "3:24:Float32Array:cf38d80691f04d52b9686807",
+     "position": "3:24:Float32Array:5c2374b89b212d386e1fb787",
+     "uv": "2:24:Float32Array:9acbda3fe508de1f96b8f061"
+    },
+    "index": "36:Uint16Array:7d2c65fffb490f18b89d5d94",
+    "sphere": null
+   },
+   "splash": {
+    "attr": {
+     "normal": "3:50:Float32Array:30ee01ab24ef8c34686c205e",
+     "position": "3:50:Float32Array:46068b094144f8c0e0156c52",
+     "uv": "2:50:Float32Array:a73f68a728f2b835a45f1dff"
+    },
+    "index": "144:Uint16Array:818a3b42291c31c6c2f2923d",
+    "sphere": null
+   },
+   "ring": {
+    "attr": {
+     "normal": "3:66:Float32Array:f8448589459917f3742b13ee",
+     "position": "3:66:Float32Array:22673dcbf82df2b6a5e75f31",
+     "uv": "2:66:Float32Array:03d6a45468ca568e28bcdb07"
+    },
+    "index": "192:Uint16Array:f8e01e6d1cea157c14425136",
+    "sphere": null
+   }
+  },
+  "frame": {
+   "body": "8d612461ba94f42a118b7bdf",
+   "head": "f8bbede1c21fe6eea743d57e",
+   "shield": "69d1b91bc9d16f61936dbb10",
+   "spear": "c20c3597022a45ae8ce12025",
+   "tip": "a3ad6ae24053044ed0836e4a",
+   "soak": "98b1110d9e1242aeda12a445",
+   "units": 32,
+   "alive": 32
+  }
+ },
+ "battle.mixed": {
+  "kit": {
+   "body": {
+    "attr": {
+     "aSoak": "1:260:Float32Array:256fb9c4796b15a7ec4b0d53",
+     "normal": "3:46:Float32Array:c1f1afc6360017a4626fb52b",
+     "position": "3:46:Float32Array:0e0f796404980c28aff0917a",
+     "uv": "2:46:Float32Array:37d36742b9636cd5b9a9db6f"
+    },
+    "index": "84:Uint16Array:3ec31ee4ad7dd5af538e1f7b",
+    "sphere": null
+   },
+   "head": {
+    "attr": {
+     "aSoak": "1:260:Float32Array:256fb9c4796b15a7ec4b0d53",
+     "normal": "3:63:Float32Array:4c645cf0fc83a534e1809663",
+     "position": "3:63:Float32Array:7e693677e4fda3f190a54f8d",
+     "uv": "2:63:Float32Array:65b8d426df80addc32d18a16"
+    },
+    "index": "240:Uint16Array:e2a5fde55e533a7899617d0a",
+    "sphere": null
+   },
+   "shield": {
+    "attr": {
+     "aSoak": "1:260:Float32Array:256fb9c4796b15a7ec4b0d53",
+     "normal": "3:64:Float32Array:7768176144eb11d24602c044",
+     "position": "3:64:Float32Array:ec37307b0c4a2de463ad1c0a",
+     "uv": "2:64:Float32Array:6a31360e1d06207748574a27"
+    },
+    "index": "120:Uint16Array:9f6ba56e088fd58d0e28ca25",
+    "sphere": null
+   },
+   "spear": {
+    "attr": {
+     "normal": "3:24:Float32Array:cf38d80691f04d52b9686807",
+     "position": "3:24:Float32Array:3981b97337d8d5c9b6200628",
+     "uv": "2:24:Float32Array:9acbda3fe508de1f96b8f061"
+    },
+    "index": "36:Uint16Array:7d2c65fffb490f18b89d5d94",
+    "sphere": null
+   },
+   "tip": {
+    "attr": {
+     "normal": "3:23:Float32Array:e359e5c0b84cc7db6fc2430d",
+     "position": "3:23:Float32Array:5682eb11952d7ffe5dd9961b",
+     "uv": "2:23:Float32Array:1ed4195524fb848a0562d0e5"
+    },
+    "index": "45:Uint16Array:45c41259254f1412a65a8dd9",
+    "sphere": null
+   },
+   "stun": {
+    "attr": {
+     "normal": "3:24:Float32Array:45759e13d8039116427af5da",
+     "position": "3:24:Float32Array:69e0adc4b4dbd1b7bed62c12",
+     "uv": "2:24:Float32Array:89488edf2f1454eeb3003e08"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "blood": {
+    "attr": {
+     "normal": "3:11:Float32Array:f6a9e06d03e53d949aa91a80",
+     "position": "3:11:Float32Array:51bfa1379f575e978bd0ece4",
+     "uv": "2:11:Float32Array:1365d319a404565c278a53b2"
+    },
+    "index": "27:Uint16Array:4cb1139c6f87a8cdf09448a5",
+    "sphere": null
+   },
+   "arrow": {
+    "attr": {
+     "normal": "3:24:Float32Array:cf38d80691f04d52b9686807",
+     "position": "3:24:Float32Array:5c2374b89b212d386e1fb787",
+     "uv": "2:24:Float32Array:9acbda3fe508de1f96b8f061"
+    },
+    "index": "36:Uint16Array:7d2c65fffb490f18b89d5d94",
+    "sphere": null
+   },
+   "splash": {
+    "attr": {
+     "normal": "3:50:Float32Array:30ee01ab24ef8c34686c205e",
+     "position": "3:50:Float32Array:46068b094144f8c0e0156c52",
+     "uv": "2:50:Float32Array:a73f68a728f2b835a45f1dff"
+    },
+    "index": "144:Uint16Array:818a3b42291c31c6c2f2923d",
+    "sphere": null
+   },
+   "ring": {
+    "attr": {
+     "normal": "3:66:Float32Array:f8448589459917f3742b13ee",
+     "position": "3:66:Float32Array:22673dcbf82df2b6a5e75f31",
+     "uv": "2:66:Float32Array:03d6a45468ca568e28bcdb07"
+    },
+    "index": "192:Uint16Array:f8e01e6d1cea157c14425136",
+    "sphere": null
+   }
+  },
+  "frame": {
+   "body": "d65fae749ca0ad6837204625",
+   "head": "232233b705b642ed8da8b416",
+   "shield": "fe164a3ae0e5ebfa1901b0cd",
+   "spear": "8a7cb8b2efaa2f8575d3ca8f",
+   "tip": "8cf14ac1749ddf2ddb3a0a93",
+   "soak": "98b1110d9e1242aeda12a445",
+   "units": 32,
+   "alive": 32
+  }
+ },
+ "_note": "拆分前 HEAD 生成；静层 dt=0 / 静+动合成都须与此逐位相同（tools/still-motion-golden.mjs）"
+}
