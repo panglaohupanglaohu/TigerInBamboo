@@ -77,11 +77,14 @@ function run(grid, seed, on, frames, gap, legacy = true) {
   } finally { Math.random = saved; }
 }
 {
-  const off = run('quad', 104729, false, 900), on = run('quad', 104729, true, 900);
+  // r64：main c5a0481de 把 Bad North 岛改成软坡融合地形后，原种子 104729 的首船泊位不再贴邻岸格（旧口径也不死锁）。
+  // 现岛种子 1000–1079 扫描：旧口径 18/80 局死锁（hold>600），开 berthClear .8 后 17/18 归零、余 1 局仅 48 帧让行；取首个 1002。
+  const SEED = 1002;
+  const off = run('quad', SEED, false, 900), on = run('quad', SEED, true, 900);
   assert.ok(off.holdFrames > 600, `关：单船泊位区邻岸格误判 → 空海面停船 ${off.holdFrames} 帧`);
   assert.equal(on.holdFrames, 0, '开（berthClear .8）：不再死锁');
   assert.equal(on.reefFrames, 0, '且船体不压岸礁');
-  const def = run('quad', 104729, false, 900, 0, false);
+  const def = run('quad', SEED, false, 900, 0, false);
   assert.equal(def.holdFrames, 0, `r59：默认路径（不开 boatSchedule）也用 berthClear .8，不再死锁（${def.holdFrames}）`);
   console.log(`PASS ③ 四边岛母船出发：hold 帧 ${off.holdFrames} → ${on.holdFrames}，压礁帧 ${off.reefFrames} → ${on.reefFrames}`);
 }

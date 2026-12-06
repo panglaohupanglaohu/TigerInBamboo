@@ -18,9 +18,15 @@ assert.equal(col1.length, col0.length); assert.deepEqual(wm.geometry.attributes.
 assert.ok(st.tintedVerts > 1000 && st.matchedTris > 500 && st.minFactor < 0.9 && st.minFactor >= 0.6 - 1e-9, JSON.stringify(st));
 let darker = 0, brighter = 0; for (let i = 0; i < col0.length; i++) { if (col1[i] < col0[i] - 1e-7) darker++; if (col1[i] > col0[i] + 1e-6) brighter++; }
 assert.equal(brighter, 0, '只压暗'); assert.ok(darker > 0);
-// 室内 vs 露天：同一烘焙，室内样本均值明显更低（tint 用的就是这组样本）
-const idx = buildCellIndex(w.grid), bk = bakeWorldVisibility(w, idx, { levelHeight: F.L });
+// 室内 vs 露天：室内样本均值明显更低（tint 用的就是这组样本）。
+// r64：main c5a0481de 把融合场景改成软坡配方（softSlopes+setback+gateSteps…），台地变缓、内陆石拱/崖下悬垂
+// 不再生成，剩下的"有顶"样本全是三面临海的海岸悬垂（开阔度≈露天，0.99×）——那不是烘焙失灵，是场景里没有室内了。
+// 判据阈值不变，改在同种子的硬崖配方（c5a0481de 之前的 FUSION_TERRAIN）上验真实洞道/拱底的压暗。
+const { generateTerrain } = await import('../src/terrain/generate.js');
+const wc = new F.World(F.grid('quad')); generateTerrain(wc, { seed: 7, rivers: 1, caves: 1, towers: 2 });
+const bk = bakeWorldVisibility(wc, buildCellIndex(wc.grid), { levelHeight: F.L });
 assert.ok(bk.stats.indoor > 0 && bk.stats.contrast > 1.5, JSON.stringify(bk.stats));
+const idx = buildCellIndex(w.grid);
 // 纯函数：全 1 样本 → 不变；全 0 样本 + strength 1 → 朝上三角变黑
 { const P = new Float32Array([0, 0, 0, 0, 0, 1, 1, 0, 0]), c = w.cells.find((c) => w.ground(c) && !w.isSolid(c, w.ground(c) + 1));
   const g = w.ground(c), y = g * F.L, tri = new Float32Array([c.cx, y, c.cz, c.cx, y, c.cz + .05, c.cx + .05, y, c.cz]);
