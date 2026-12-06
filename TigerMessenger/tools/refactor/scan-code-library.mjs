@@ -5,12 +5,21 @@ import {buildCapabilityEvolution} from '../../../townscaper-web/REACodeRefactori
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {build} from '../../node_modules/esbuild/lib/main.js';
+// esbuild 按 package.json/package-lock.json 锁定版本解析（`npm ci` 安装）；ESBUILD_MODULE 可指向别处的同版 esbuild。
+// 懒加载：只引用成熟度/谱系纯逻辑的测试不因未装 esbuild 而整文件失败，真正扫描时才要求它。
+let esbuildBuild=null;
+async function loadBuild(){
+ if(esbuildBuild)return esbuildBuild;
+ try{esbuildBuild=(await import(process.env.ESBUILD_MODULE||'esbuild')).build;}
+ catch(e){throw new Error(`scan-code-library 需要 esbuild（TigerMessenger devDependency，锁定 0.28.2）：在 TigerMessenger/ 运行 \`npm ci\`，或设 ESBUILD_MODULE。原因：${e.message}`);}
+ return esbuildBuild;
+}
 const workspace=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const digest=raw=>createHash('sha256').update(raw).digest('hex');
 const excluded=new Set(['node_modules','.git','artifacts','.workbuddy']);
 function filesUnder(root){return fs.readdirSync(root,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(e=>excluded.has(e.name)?[]:e.isDirectory()?filesUnder(path.join(root,e.name)):[path.join(root,e.name)]);}
 export async function scanCodeLibrary({root=workspace}={}){
+ const build=await loadBuild();
  const lib=path.join(root,'townscaper-web/REACodeRefactoring'),original=path.join(root,'townscaper-web/REACode');
  const files=filesUnder(lib),modulePaths=files.filter(p=>p.startsWith(lib+'/src/')&&/\.(?:m?js)$/.test(p));
  const before=new Map(modulePaths.map(p=>[p,fs.readFileSync(p)]));
