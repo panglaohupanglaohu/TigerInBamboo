@@ -89,13 +89,15 @@ for (const kind of ['quad', 'mixed']) {
     const { world, view } = makeIsland(kind, 7); if (fluid) view.crowdFluid = true;
     const b = new Battle(view); b.start(world); b.nextWave = 0;
     assert.equal(b.crowdFluid, fluid, `${kind}: 开关缺省关`);
-    for (let i = 0; i < 1000; i++) b.update(1 / 30);
+    // r64：快照帧可能恰在两波之间（守军全部到位静止、下一船未靠岸，速度本该为 0）→ 在整段 1000 帧里取样「登岸单位记录速度」
+    let moved = false;
+    for (let i = 0; i < 1000; i++) { b.update(1 / 30); moved ||= b.units.some((u) => !u.dead && !u.onBoat && !u.fall && Math.hypot(u.vx ?? 0, u.vz ?? 0) > 0); }
     const landed = b.units.filter((u) => !u.dead && !u.onBoat && !u.fall);
     assert.ok(landed.every((u) => b.navigation.unitNode(u)), `${kind} fluid=${fluid}: 登岸单位没人走出分层图`);
     const cs = b.crowdStats;
     if (fluid) {
       assert.ok(cs.samples > 50 && cs.alignN > 0, `${kind}: crowdFluidStep 被调用 ${JSON.stringify(cs)}`);
-      assert.ok(landed.some((u) => Math.hypot(u.vx, u.vz) > 0), `${kind}: 单位记录速度`);
+      assert.ok(moved, `${kind}: 单位记录速度`);
     } else assert.equal(cs.samples, 0);
     const m = crowdMetrics(landed, { heightTolerance: b.L * .6 });
     r[fluid ? 'on' : 'off'] = { stuck: b.stuckSteps ?? 0, landed: landed.length, peakRho: +m.peakRho.toFixed(2), alignAvg: fluid ? +(cs.alignSum / cs.alignN).toFixed(3) : null, vikDead: b.units.filter((u) => u.team === 1 && u.dead).length };

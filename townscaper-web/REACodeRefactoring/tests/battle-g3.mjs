@@ -42,6 +42,9 @@ out.banner = { ink: imgs.map((i) => i.ink), gold: imgs.map((i) => i.gold), rimSh
   assert.equal(shieldBlock({ ...d, shieldReadyAt: -1 }, back, { now: 5 }), null, '背后挡不住');
 }
 // 真实 Battle：meleeFx 开 → 扫掠 / 盾格挡真的发生；关 → 一次都没有
+// r64：固定 LCG 种子（与 r58-ballistic-original 等战斗测试同法）。未定种子时扫掠只有 ~5 次、命中次数随 Math.random 抖，
+// 6753f7e18（r63）上用种子 41–120 复跑即有 18/80 次 sweepHits=0 —— 是测试自身的随机性，不是近战回归。
+const rnd0 = Math.random; let rs = 7919; Math.random = () => ((rs = (rs * 16807) % 2147483647) - 1) / 2147483646;
 for (const on of [false, true]) {
   const { world, view } = makeIsland('quad', 7), b = new Battle(view); b.start(world); b.g3.set('meleeFx', on);
   b.nextWave = .5; for (let k = 0; k < 1200 && !b.units.some((u) => u.team === 1 && !u.onBoat && !u.dead); k++) b.update(1 / 30);
@@ -54,6 +57,7 @@ for (const on of [false, true]) {
   else { assert.equal(st.sweeps + st.shieldBlocks, 0); out.meleeOffDeaths = b.units.filter((u) => u.dead).length; }
   assert.ok(b.units.every((u) => [u.x, u.y, u.z].every(Number.isFinite)));
 }
+Math.random = rnd0;
 
 // ── squadbanner 接线：standards 开 → Bezier 旗隐藏，竖旗跟队，盾面数 = 在场守军数
 {

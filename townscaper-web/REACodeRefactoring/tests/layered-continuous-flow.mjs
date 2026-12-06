@@ -16,12 +16,13 @@ for (const kind of ['quad', 'mixed']) {
   assert.equal(mesh.links.length, cross * 2);
   for (const p of mesh.polys) for (const q of p.nb) if (q >= 0) assert.ok(g.adj[p.id].some((e) => e.to === q) || g.adj[q].some((e) => e.to === p.id), '面邻接 ⊆ 图邻接');
   assert.ok(mesh.polys.every((p) => p.vs.every((v) => Math.abs(mesh.verts[v].y - g.nodes[p.id].floor * .5) < 1e-12)), '面高 = floor·L');
-  // ② 距离场 + 过边连续：同层共享边两侧取点，流向夹角
+  // ② 距离场 + 过边连续：共享边（同层 / 软坡）两侧取点，流向夹角
   const goal = nav.unitNode(b.squads[0].members[0]);
   const field = buildVertexField(mesh, { goalPolys: [goal.id] }), fd = buildFaceDirs(mesh, field);
   const edgeDiffs = (dirs) => { const diffs = [];
   for (const p of mesh.polys) for (let i = 0; i < p.vs.length; i++) {
-    const q = p.nb[i]; if (q < p.id || g.nodes[q].floor !== g.nodes[p.id].floor) continue;
+    // r64：默认地形改为软台（c5a0481de）后几乎每条共享边都是 ±1 软坡（mixed 同层边只剩 42 条）；导航面里图相邻的跨层共享边同样要求连续，阈值不变
+    const q = p.nb[i]; if (q < p.id) continue;
     const A = mesh.verts[p.vs[i]], B = mesh.verts[p.vs[(i + 1) % p.vs.length]], mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2;
     const P = mesh.polys[p.id], Q = mesh.polys[q], toP = [P.cx - mx, P.cz - mz], toQ = [Q.cx - mx, Q.cz - mz];
     const lp = Math.hypot(...toP), lq = Math.hypot(...toQ);
@@ -33,7 +34,7 @@ for (const kind of ['quad', 'mixed']) {
   const diffs = edgeDiffs(fd), perFace = edgeDiffs(null), q = (d, k) => d[Math.floor(d.length * k)];
   const p90 = q(diffs, .9), med = q(diffs, .5);
   // 共边带混合：边中点两侧在小格（混合网格 ~0.6）里还会混进相邻边，所以不是严格 0；对照逐面常量
-  assert.ok(diffs.length > 100 && med < .1 && p90 < q(perFace, .9) * .35, `${kind}: 同层共享边两侧流向近似连续（中位 ${med.toFixed(3)} / p90 ${p90.toFixed(3)} rad，逐面常量 p90 ${q(perFace, .9).toFixed(3)}）`);
+  assert.ok(diffs.length > 100 && med < .1 && p90 < q(perFace, .9) * .35, `${kind}: 共享边两侧流向近似连续（中位 ${med.toFixed(3)} / p90 ${p90.toFixed(3)} rad，逐面常量 p90 ${q(perFace, .9).toFixed(3)}）`);
   // 不加离墙偏置时（原 navmesh-flow 的顶点场）对照
   const bare = { ...mesh, vertexBias: null }, fb = buildVertexField(bare, { goalPolys: [goal.id] });
   // ③ 群体：24 人从同一连通块各处出发，在导航面内流向目标

@@ -7,11 +7,18 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
+import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8799;
+// r64：原先写死 8799——那正是开发预览常驻端口，有服务占着时守护起不来、整条测试假红。
+//   改成默认向系统要一个空闲端口（SERVE_GUARD_PORT 可显式指定）。
+const freePort = () => new Promise((resolve, reject) => {
+  const s = net.createServer(); s.unref(); s.on('error', reject);
+  s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
+});
+const PORT = Number(process.env.SERVE_GUARD_PORT) || await freePort();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function get(path, timeout = 3000) {

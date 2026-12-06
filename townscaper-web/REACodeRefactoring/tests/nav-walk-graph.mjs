@@ -52,10 +52,28 @@ for (const seed of [3, 7, 11, 19, 23, 31]) {
   const { world, loweredFills } = gen(buildQuadGrid, seed);
   const shore = world.cells.filter((c) => world.top(c) > 0 && c.edgeNeighbors.some((id) => id >= 0 && world.top(world.cells[id]) === 0));
   assert.ok(shore.length, `quad/${seed} 应该有岸格`);
-  const beach = shore.find((c) => world.top(c) === 1) || shore.find((c) => world.top(c) === Math.min(...shore.map((x) => world.top(x))));
-  const nav = buildNav(world, { start: beach });
-  const terraces = world.cells.filter((c) => nav.walk[c.id] && nav.hgt[c.id] >= 2);
-  const stuck = terraces.filter((c) => !Number.isFinite(nav.tree.time[c.id]));
+  // r64：融合地形（softTops）会在主岛外长出零星小陆块，单起点会把别的陆块整片误判为「走不上去」
+  //   （quad/7：陆块 135/6/2/4 格，旧判据的 beach 落在 6 格小陆块上 → 主岛 126 格假红）。
+  //   改成逐陆块验：每块有岸线的陆块，从它自己的沙滩（无沙滩取最低岸格）出发都要走遍全部台地——比单起点更严。
+  const comp = new Int32Array(world.cells.length).fill(-1);
+  let nComp = 0;
+  for (const c0 of world.cells) {
+    if (world.top(c0) <= 0 || comp[c0.id] >= 0) continue;
+    const st = [c0]; comp[c0.id] = nComp;
+    while (st.length) { const c = st.pop(); for (const id of c.edgeNeighbors) if (id >= 0 && comp[id] < 0 && world.top(world.cells[id]) > 0) { comp[id] = nComp; st.push(world.cells[id]); } }
+    nComp++;
+  }
+  let terraces = [], stuck = [];
+  for (let k = 0; k < nComp; k++) {
+    const sh = shore.filter((c) => comp[c.id] === k);
+    if (!sh.length) continue;
+    const beach = sh.find((c) => world.top(c) === 1) || sh.find((c) => world.top(c) === Math.min(...sh.map((x) => world.top(x))));
+    const nav = buildNav(world, { start: beach });
+    const t = world.cells.filter((c) => comp[c.id] === k && nav.walk[c.id] && nav.hgt[c.id] >= 2);
+    terraces = terraces.concat(t);
+    stuck = stuck.concat(t.filter((c) => !Number.isFinite(nav.tree.time[c.id])));
+  }
+  assert.ok(terraces.length, `quad/${seed} 应该有台地`);
   assert.equal(stuck.length, 0, `quad/${seed} 还有 ${stuck.length} 块台地走不上去`);
 
   const fix = world.bnNavFix;

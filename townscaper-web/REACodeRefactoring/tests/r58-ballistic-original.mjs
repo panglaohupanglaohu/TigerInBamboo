@@ -65,10 +65,14 @@ report.drag = { maxRange: [+t0.stats.maxRange.toFixed(2), +t.stats.maxRange.toFi
 
 // ⑤ 真实双网格 Battle
 const { makeIsland, Battle } = await import('./fixtures/g5-battle.mjs');
+const { makeSoftGround } = await import('../src/badnorth/soft-ground.js');
 function seed(s) { Math.random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
 const rnd0 = Math.random, bt = {};
 for (const kind of ['quad', 'mixed']) for (const drag of [false, true]) {
   seed(7919); const { world, view } = makeIsland(kind, 7); if (drag) view.ballisticDrag = true;
+  // r64：按浏览器 src/world/app.js 的接线装 visualOffset —— 北境默认缓坡（softTops）后，弓手出手 / 落点与箭道遮挡都在画出来的坡面上算；
+  // 不装时箭道按逻辑台阶判，弓手身旁高一级的软台台角把低平弧全挡掉，测的就不是页面里真实跑的那套弹道了。
+  view.visualOffset = makeSoftGround(world, view.levelHeight, (x, z) => view.index.cellAt(x, z));
   const b = new Battle(view); b.start(world); b.nextWave = 0;
   assert.equal(b.ballisticDrag, drag, '缺省关');
   const seen = new Set(); let shots = 0, baked = 0, hits = 0, dragOk = 0;
