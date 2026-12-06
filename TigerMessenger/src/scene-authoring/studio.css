@@ -349,3 +349,20 @@ body[data-layer-focus=fx] #fx-workshop{display:grid!important;grid-template-colu
 @media (max-width:900px){#learning-workshop .lf-grid{grid-template-columns:1fr 1fr;gap:16px}#learning-workshop .lf-stages{grid-template-columns:1fr 1fr}#learning-workshop .lf-arrow{display:none}#learning-workshop .lw-media{grid-template-columns:1fr}}
 #learning-workshop .lr-card header{background:none;padding:0;min-height:0;position:static;border:0;box-shadow:none}
 #learning-workshop .lf-practice.idle{background:#f4ecd2;color:#7a5a12}
+/* r64 学习管线全景：汇总条 + Sankey + 四列完整分组列表 */
+#learning-workshop .lf-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:6px 0 10px}
+#learning-workshop .lf-chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--panel)}#learning-workshop .lf-chip b{font-size:15px}
+#learning-workshop .lf-chip.ok b{color:#17643a}#learning-workshop .lf-chip.bad b{color:#9b2a1e}
+#learning-workshop .lf-gaps{flex:1 1 420px;border:1px dashed #d9a79f;border-radius:8px;padding:4px 10px;font-size:12px;background:var(--panel)}#learning-workshop .lf-gaps summary{cursor:pointer;color:#9b2a1e;font-weight:600}
+#learning-workshop .lf-gaps ul{max-height:220px;overflow:auto;margin:6px 0;padding-left:18px}#learning-workshop .lf-gaps small{color:var(--muted)}
+#learning-workshop .lf-sankey-wrap{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 10px;margin-bottom:10px}
+#learning-workshop .lf-sankey{width:100%;height:auto;display:block}#learning-workshop .lf-sk-flow{opacity:.42}#learning-workshop .lf-sk-flow:hover{opacity:.8}
+#learning-workshop .lf-sk-node rect{fill:var(--accent)}#learning-workshop .lf-sk-node.gap rect{fill:#c0392b}#learning-workshop .lf-sk-node text{font-size:13px;fill:var(--ink)}#learning-workshop .lf-sk-node.gap text{fill:#9b2a1e}
+#learning-workshop .lf-sk-title{font-size:14px;font-weight:700;fill:var(--ink)}#learning-workshop .lf-sk-note{font-size:12px;margin:2px 0 0}
+#learning-workshop .lf-groupbar{display:flex;gap:6px;align-items:center;margin:4px 0 8px;font-size:13px}
+#learning-workshop .lf-pano-grid{gap:14px}#learning-workshop .lf-pano-grid .lf-col{max-height:78vh;overflow:auto;padding-right:4px}
+#learning-workshop .lf-group{display:flex;flex-direction:column;gap:4px}#learning-workshop .lf-group>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink);padding:3px 0;border-bottom:1px solid var(--line);margin-bottom:3px}
+#learning-workshop .lf-group[open]{margin-bottom:6px}#learning-workshop .lf-group>.lf-node{margin-bottom:4px}
+#learning-workshop .lf-compact{padding:3px 5px;gap:6px;flex-wrap:nowrap}#learning-workshop .lf-compact img{width:44px;height:30px}#learning-workshop .lf-compact .lf-txt strong{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#learning-workshop .lf-video.is-gap{border-left:3px solid #c0392b}#learning-workshop .lf-video.is-full{border-left:3px solid #2e8b57}
+#learning-workshop .lf-chain{font-size:11px;color:var(--muted);letter-spacing:1px;flex:none}

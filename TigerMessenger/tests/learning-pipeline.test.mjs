@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildLearningPipeline } from '../tools/refactor/build-learning-pipeline.mjs';
-import { relatedOf, edgesOf, defaultVideo, indexModel } from '../src/scene-authoring/learning-flow.js';
+import { relatedOf, edgesOf, defaultVideo, indexModel, groupVideos, sankeyOf, roundParts } from '../src/scene-authoring/learning-flow.js';
 
 const CAT = new URL('../src/scene-authoring/catalog/', import.meta.url);
 const model = JSON.parse(fs.readFileSync(new URL('learning-pipeline.json', CAT), 'utf8'));
@@ -81,6 +81,33 @@ test('聚焦视频：顺着往后追到文件、重构能力、能力；聚焦�
   const seen = new Set(), stack = ['video:' + id]; while (stack.length) { const k = stack.pop(); if (seen.has(k)) continue; seen.add(k); stack.push(...(reach.get(k) || [])); }
   const capsReached = v.caps.filter((c) => seen.has('cap:' + c));
   assert.ok(capsReached.length > 0, '默认视频的连线到不了任何能力');
+});
+
+test('全景：四段全通 / 缺口计数同源，分组与 Sankey 每列合计 = 全部视频', () => {
+  const C = model.counts, V = model.videos;
+  assert.equal(C.videosFullChain, V.filter((v) => v.rounds.length && v.files.length && v.rebuilt.length && v.caps.length).length);
+  assert.equal(C.videosFullChain, V.filter((v) => v.full).length);
+  assert.equal(C.videosRebuiltPartial, C.videosRebuilt - C.videosFullChain);
+  assert.equal(C.videosNotRebuilt, C.videos - C.videosRebuilt);
+  assert.equal(C.videosNoCap, V.filter((v) => !v.caps.length).length);
+  assert.equal(V.filter((v) => v.branch === null).length, C.videosNoCap, '没进能力树 = 没有主分支');
+  for (const by of ['branch', 'line', 'round']) {
+    const G = groupVideos(model, by), ids = G.flatMap((g) => g.items.map((v) => v.id));
+    assert.equal(ids.length, C.videos, `按 ${by} 分组没覆盖全部视频`);
+    assert.equal(new Set(ids).size, C.videos, `按 ${by} 分组有重复`);
+  }
+  for (const r of model.rounds) {
+    const [h, t] = roundParts(r);
+    assert.ok(t && !/^[\/）)—–:：*]/.test(t) && !/^第\s*\d+\s*轮/.test(t), `${r.id} 轮次摘要没解析干净：${t}`);
+    if (r.round) assert.match(h, new RegExp('^第 ' + r.round + ' 轮'));
+  }
+  const { cols, links } = sankeyOf(model);
+  for (const c of cols) assert.equal(c.nodes.reduce((n, x) => n + x.count, 0), C.videos, `Sankey 第 ${c.id} 列合计不对`);
+  assert.equal(cols[3].nodes.find((n) => n.id === 'none')?.count, C.videosNoCap);
+  for (let i = 0; i < cols.length - 1; i++) {
+    for (const n of cols[i].nodes) assert.equal(links.filter((l) => l.col === i && l.from === n.id).reduce((a, l) => a + l.n, 0), n.count, `${cols[i].id}:${n.id} 流出 ≠ 节点`);
+    for (const n of cols[i + 1].nodes) assert.equal(links.filter((l) => l.col === i && l.to === n.id).reduce((a, l) => a + l.n, 0), n.count, `${cols[i + 1].id}:${n.id} 流入 ≠ 节点`);
+  }
 });
 
 test('学习工坊默认进入学习管线，四段页签替代旧的总览 / 补学嫁接 / 代码对账', () => {

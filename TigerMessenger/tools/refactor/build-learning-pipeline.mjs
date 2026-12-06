@@ -162,6 +162,11 @@ export function buildLearningPipeline() {
   for (const v of videos) {
     v.caps = uniq([...caps.filter((c) => c.videos.includes(v.id)).map((c) => c.id)]);
     v.lines = uniq([...v.caps.flatMap((c) => capById.get(c).lines), ...(eventLines.get(v.id) || [])]);
+    // 四段全通：学习轮次 + REACode 原版文件 + 重构能力 + 可执行能力都有；全景视图的计数与缺口清单都按这一口径
+    v.full = !!(v.rounds.length && v.files.length && v.rebuilt.length && v.caps.length);
+    // 主分支：第一个可执行能力所在能力线的分支；没有可执行能力 = 没进能力树（补学候选），为 null
+    const capLine = v.caps.map((c) => capById.get(c).lines[0]).find(Boolean);
+    v.branch = capLine ? branchOf.get(capLine) || null : null;
   }
   const lines = BRANCHES.flatMap((b) => b.lines.map((l) => ({ id: l, name: familyName.get(l) || l, branch: b.id, caps: caps.filter((c) => c.lines.includes(l)).map((c) => c.id), videos: videos.filter((v) => v.lines.includes(l)).map((v) => v.id) })));
 
@@ -177,6 +182,10 @@ export function buildLearningPipeline() {
     videosStudied: videos.filter((v) => v.rounds.length || v.files.length).length,
     videosRebuilt: videos.filter((v) => v.rebuilt.length).length,
     videosInTree: videos.filter((v) => v.caps.length || v.lines.length).length,
+    videosFullChain: videos.filter((v) => v.full).length,
+    videosRebuiltPartial: videos.filter((v) => v.rebuilt.length && !v.full).length,
+    videosNotRebuilt: videos.filter((v) => !v.rebuilt.length).length,
+    videosNoCap: videos.filter((v) => !v.caps.length).length,
     rounds: rounds.length,
     reacodeFiles: status.total,
     reacodeFilesLinked: files.length,
