@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildLearningPipeline } from '../tools/refactor/build-learning-pipeline.mjs';
-import { relatedOf, edgesOf, defaultVideo, indexModel, groupVideos, sankeyOf, roundParts } from '../src/scene-authoring/learning-flow.js';
+import { relatedOf, edgesOf, defaultVideo, indexModel, groupVideos, sankeyOf, roundParts, phaseMatch, lineCaps } from '../src/scene-authoring/learning-flow.js';
+import { buildReacodeStillMotion } from '../tools/refactor/build-learning-pipeline.mjs';
+import { stillFirstSteps, phaseIndex } from '../src/scene-authoring/still-first.js';
 
 const CAT = new URL('../src/scene-authoring/catalog/', import.meta.url);
 const model = JSON.parse(fs.readFileSync(new URL('learning-pipeline.json', CAT), 'utf8'));
@@ -103,7 +105,7 @@ test('全景：四段全通 / 缺口计数同源，分组与 Sankey 每列合计
   }
   const { cols, links } = sankeyOf(model);
   for (const c of cols) assert.equal(c.nodes.reduce((n, x) => n + x.count, 0), C.videos, `Sankey 第 ${c.id} 列合计不对`);
-  assert.equal(cols[3].nodes.find((n) => n.id === 'none')?.count, C.videosNoCap);
+  assert.equal(cols.find((c) => c.id === 'tree').nodes.find((n) => n.id === 'none')?.count, C.videosNoCap);
   for (let i = 0; i < cols.length - 1; i++) {
     for (const n of cols[i].nodes) assert.equal(links.filter((l) => l.col === i && l.from === n.id).reduce((a, l) => a + l.n, 0), n.count, `${cols[i].id}:${n.id} 流出 ≠ 节点`);
     for (const n of cols[i + 1].nodes) assert.equal(links.filter((l) => l.col === i && l.to === n.id).reduce((a, l) => a + l.n, 0), n.count, `${cols[i + 1].id}:${n.id} 流入 ≠ 节点`);
@@ -118,4 +120,69 @@ test('学习工坊默认进入学习管线，四段页签替代旧的总览 / �
   
   assert.match(src, /:'flow',catalog=\[\]/);
   assert.match(src, /learning-pipeline\.json/);
+});
+
+/* ---------------- r65 先静后动 ---------------- */
+const smReport = JSON.parse(fs.readFileSync(new URL('reacode-still-motion.json', CAT), 'utf8'));
+
+test('先静后动①视频：笔记拆成 静 / 动 两层，每条都有命中的词；没依据的单列，计数同源', () => {
+  const SM = model.counts.stillMotion;
+  let still = 0, motion = 0, nob = 0;
+  for (const v of model.videos) {
+    for (const x of [...v.still, ...v.motion]) assert.ok(x.by.length, `${v.id} 的「${x.text}」没有归类依据`);
+    still += v.still.length; motion += v.motion.length; nob += v.unsorted.filter((x) => x.kind === 'nobasis').length;
+    const want = v.still.length && v.motion.length ? 'both' : v.still.length ? 'still' : v.motion.length ? 'motion' : null;
+    assert.equal(v.phase, want, v.id);
+  }
+  assert.deepEqual([SM.notes.still, SM.notes.motion, SM.notes.unsortedNoBasis], [still, motion, nob]);
+  assert.equal(SM.videos.still + SM.videos.motion + SM.videos.both + SM.videos.none, model.counts.videos);
+  assert.ok(SM.videos.both > 0 && SM.videos.still > 0 && SM.videos.motion > 0);
+});
+
+test('先静后动②REACode：全部原版文件都归了层，混合清单 = mixed 行，生成物与输入一致', () => {
+  assert.equal(JSON.stringify({ ...smReport, generatedAt: 0 }), JSON.stringify({ ...buildReacodeStillMotion(), generatedAt: 0 }));
+  assert.equal(smReport.total, model.counts.reacodeFiles);
+  const c = smReport.counts; assert.equal(c.still + c.motion + c.mixed + c.none, smReport.total);
+  assert.deepEqual(smReport.mixed.map((x) => x.path).sort(), smReport.rows.filter((r) => r.phase === 'mixed').map((r) => r.path).sort());
+  assert.deepEqual(model.counts.stillMotion.reacodeFiles, c);
+  for (const f of model.files) assert.equal(f.phase, smReport.rows.find((r) => r.path === f.path)?.phase ?? 'none', f.path);
+});
+
+test('先静后动④能力树：每个能力标静 / 动，线内静在动前，动态能力的前置都是静态能力', () => {
+  const caps = new Map(model.caps.map((c) => [c.id, c]));
+  for (const c of model.caps) assert.ok(['still', 'motion'].includes(c.phase), c.id);
+  for (const l of model.lines) {
+    const ph = l.caps.map((id) => caps.get(id).phase), firstMotion = ph.indexOf('motion');
+    if (firstMotion >= 0) assert.ok(!ph.slice(firstMotion).includes('still'), `${l.id} 有静态能力排在动态能力后面`);
+  }
+  for (const c of model.caps.filter((x) => x.phase === 'motion')) {
+    assert.ok(c.requires.length, `${c.id} 没有静态前置`); assert.ok(['module', 'line', 'requires', 'branch'].includes(c.requiresVia));
+    for (const r of c.requires) assert.equal(caps.get(r)?.phase, 'still', `${c.id} 的前置 ${r} 不是静态能力`);
+  }
+  for (const c of model.caps.filter((x) => x.phase === 'still')) assert.deepEqual(c.requires, []);
+  assert.deepEqual(model.stillMotion.orphans, []);
+  assert.equal(model.counts.stillMotion.caps.still + model.counts.stillMotion.caps.motion, model.counts.capabilities);
+});
+
+test('先静后动：系统工坊执行一条路径时先应用静、后应用动（同层保持原顺序）', () => {
+  const idx = phaseIndex(model), still = model.caps.filter((c) => c.phase === 'still').slice(0, 2), motion = model.caps.filter((c) => c.phase === 'motion').slice(0, 2);
+  const mixed = [motion[0], still[0], motion[1], still[1]].map((c) => ({ id: c.id, name: c.name }));
+  const r = stillFirstSteps(mixed, idx);
+  assert.deepEqual(r.steps.map((s) => s.id), [still[0].id, still[1].id, motion[0].id, motion[1].id]);
+  assert.deepEqual(r.phases, ['still', 'still', 'motion', 'motion']); assert.equal(r.moved, true);
+  // 不在学习管线表里的能力按名称判定（同口径）
+  assert.deepEqual(stillFirstSteps([{ id: 'x.wave', name: '海浪动画' }, { id: 'x.roof', name: '屋顶配色' }]).steps.map((s) => s.id), ['x.roof', 'x.wave']);
+});
+
+test('先静后动⑤学习页：静 / 动筛选、能力线排序、Sankey 第二列是先静后动且每列合计 = 全部视频', () => {
+  assert.ok(phaseMatch('both', 'still') && phaseMatch('both', 'motion') && phaseMatch('mixed', 'still'));
+  assert.ok(!phaseMatch('motion', 'still') && !phaseMatch('still', 'motion') && phaseMatch('none', 'all'));
+  const l = model.lines.find((x) => x.caps.length > 2), list = l.caps.map((id) => model.caps.find((c) => c.id === id)).reverse();
+  assert.deepEqual(lineCaps(model, l.id, list).map((c) => c.id), l.caps);
+  const sk = sankeyOf(model);
+  assert.equal(sk.cols[1].id, 'phase');
+  for (const c of sk.cols) assert.equal(c.nodes.reduce((n, x) => n + x.count, 0), model.counts.videos, c.id);
+  const ph = Object.fromEntries(sk.cols[1].nodes.map((n) => [n.id, n.count]));
+  assert.equal(ph.still || 0, model.counts.stillMotion.videos.still); assert.equal(ph.motion || 0, model.counts.stillMotion.videos.motion);
+  assert.ok(sk.links.every((x) => ['still', 'motion', 'both', 'none'].includes(x.phase)));
 });

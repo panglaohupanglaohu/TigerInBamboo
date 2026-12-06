@@ -1,7 +1,7 @@
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r2';
 import {mountSourceService} from './source-service.js';
-import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r13';
+import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r14';
 import {scanPipelineText,registerScannedCapabilities} from './capability-scanner.js';
 import {CAPABILITIES,makeRecipe,validateRecipe,registerCodeCapabilities,codeMetaOf} from './pipeline-model.js';
 import {mountAgentPanel} from './agent-panel.js?v=cap-r1';
@@ -18,6 +18,7 @@ import {mountReacodeShelf} from '../system-workshop/reacode-shelf.js?v=rea-r1';
 import {toast,toneOf} from './ui-toast.js?v=refresh-r10';
 import {mountScenePicker} from '../system-workshop/scene-picker.js?v=sys-r16';
 import {playtestSceneId,sceneShortName} from './playtest-target.js?v=playtest-r1';
+import {stillFirstSteps,loadPhaseIndex} from './still-first.js?v=still-r1';
 // 能力代码库：直接加载 REACodeRefactoring/src/capabilities/registry.js（学习工坊新增的能力代码，刷新即可用）
 let codeLibraryError='',agentPanel=null;const initialTier=location.hash.slice(1);
 try{const reg=await import(new URL('../townscaper-web/REACodeRefactoring/src/capabilities/registry.js',location.href).href);registerCodeCapabilities(CAPABILITIES,reg.describeCapabilities());}catch(e){codeLibraryError=e.message;}
@@ -104,11 +105,13 @@ learning=mountLearningWorkshop({
  getDemand:()=>{const out=recipe.nodes.map(n=>CAPABILITIES.find(c=>c.id===n.id)).filter(c=>c&&!SCENE_EXEC(c)).map(c=>({id:c.id,name:c.name,clips:sceneClips(c),reason:'场景管线里已有这个节点，但没有执行适配'})),seen=new Set(out.map(d=>d.id));
   for(const k of['planet','object','gscene','battle','mountain','fx','apostles-terrain','relief','lightlife']){let pipe=null;try{pipe=JSON.parse(localStorage.getItem('tm.'+k+'.pipeline.v2')||'null');}catch{}for(const n of pipe?.nodes||[]){if(!n.pending||seen.has(n.id))continue;seen.add(n.id);out.push({id:String(n.id),name:n.name||String(n.id),clips:[],reason:'「'+k+'」管线里有这个节点，但还没有执行适配'});}}return out;},
  // 能力树「目标路径」：切到系统工坊对应场景，把这条路径上的能力整组放进它的专用管线
- onUseGoal:async g=>{learning.showScene();const scene={mountain:'citadel'}[g.id],view={mountain:'mountain'}[g.id];if(!scene)return status('这个目标还没有专用管线。');tabs.set('scene');const sel=$('scene');if(window.__tmCurrentScene!==scene){if(![...sel.options].some(o=>o.value===scene))return status('游戏场景列表还没加载完，稍后再点。');sel.value=scene;sel.dispatchEvent(new Event('change'));}for(let i=0;i<200&&!views[view];i++)await new Promise(r=>setTimeout(r,100));if(!views[view])return status('专用管线还没挂载，请稍后重试。');for(const n of g.needs)dropInto('scene',n.id);status('已把「'+g.name+'」的 '+g.needs.length+' 个能力放进管线：点 ▶ 执行管线。');},
+ onUseGoal:async g=>{learning.showScene();const scene={mountain:'citadel'}[g.id],view={mountain:'mountain'}[g.id];if(!scene)return status('这个目标还没有专用管线。');tabs.set('scene');const sel=$('scene');if(window.__tmCurrentScene!==scene){if(![...sel.options].some(o=>o.value===scene))return status('游戏场景列表还没加载完，稍后再点。');sel.value=scene;sel.dispatchEvent(new Event('change'));}for(let i=0;i<200&&!views[view];i++)await new Promise(r=>setTimeout(r,100));if(!views[view])return status('专用管线还没挂载，请稍后重试。');const sf=stillFirstSteps(g.needs,await loadPhaseIndex());for(const n of sf.steps)dropInto('scene',n.id);const ns=sf.phases.filter(p=>p==='still').length;status('已把「'+g.name+'」的 '+g.needs.length+' 个能力按先静后动放进管线（静 '+ns+' → 动 '+(sf.steps.length-ns)+'）：点 ▶ 执行管线。');},
  // 学习工坊里的「加入管线」全部走系统工坊同一条全能路由（跨层切工坊、子管线等挂载、排队串行、结果浮动提示），先切回系统工坊让人看到落点
  onUseExecutable:x=>{learning.showScene();return routeActivate({id:x.id,name:x.name,tier:x.tier});},
  onUseCombination:async d=>{
   learning.showScene();
+  // 先静后动：一组能力进管线前，静态能力排在动态能力前面（同层保持原顺序）
+  d={...d,steps:stillFirstSteps(d.steps,await loadPhaseIndex()).steps};
   if(d.steps.length&&(d.tier!=='scene'||d.steps.every(st=>sceneRoutable(st.id)))&&!d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id))){await routeActivate({set:d.steps,name:d.name,tier:d.tier});const goal=d.name+'：'+d.contract+'；验收：'+d.accept;if(d.tier!=='scene'&&views[d.tier]?.setGoal)views[d.tier].setGoal(goal);else if(d.tier==='scene')change(()=>{recipe.goal=goal;});return true;}
   tabs.set(d.tier);const generic=d.tier==='scene'&&d.steps.length&&d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id));
   if(generic&&!views.gscene){status('请先选择书店镇等通用场景，再加入材质组合。');return false;}

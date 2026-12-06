@@ -29,10 +29,29 @@ try{
   assert.equal(await page.locator('.lf-gaps[data-role="no-cap"] li').count(),C.videosNoCap);
   assert.equal(await page.locator('.lf-gaps[data-role="not-rebuilt"] li').count(),C.videosNotRebuilt);
   const sk=await page.locator('.lf-sankey .lf-sk-node').evaluateAll(ns=>ns.map(n=>[n.dataset.node,+n.dataset.n]));
-  for(const col of ['video','study','rebuild','tree'])assert.equal(sk.filter(([k])=>k.startsWith(col+':')).reduce((a,[,n])=>a+n,0),C.videos,'Sankey '+col+' 列合计');
+  for(const col of ['video','phase','study','rebuild','tree'])assert.equal(sk.filter(([k])=>k.startsWith(col+':')).reduce((a,[,n])=>a+n,0),C.videos,'Sankey '+col+' 列合计');
+  assert.equal(Object.fromEntries(sk)['phase:still']||0,C.stillMotion.videos.still);assert.equal(Object.fromEntries(sk)['phase:motion']||0,C.stillMotion.videos.motion);
   assert.equal(Object.fromEntries(sk)['tree:none'],C.videosNoCap);
   assert.ok(await page.locator('.lf-sankey .lf-sk-flow').count()>=10,'Sankey 流太少');
   await page.screenshot({path:path.join(out,'flow-panorama.png')});await page.screenshot({path:path.join(out,'flow-panorama-full.png'),fullPage:true});
+ });
+ await check('先静后动：静 / 动筛选、能力线内静在动前、Sankey 按静动着色',async()=>{
+  const SM=C.stillMotion,V=model.videos;
+  assert.match(await page.locator('.lf-stillmotion [data-sm="files"]').innerText(),new RegExp('静层 '+SM.reacodeFiles.still+' · 动层 '+SM.reacodeFiles.motion+' · 静动混合 '+SM.reacodeFiles.mixed));
+  const caps=new Map(model.caps.map(c=>[c.id,c]));
+  const order=await page.locator('.lf-col[data-col="tree"] .lf-cap').evaluateAll(ns=>ns.map(n=>[n.dataset.node.slice(4),n.dataset.phase]));
+  assert.equal(order.length,C.capabilities);for(const [id,ph] of order)assert.equal(ph,caps.get(id).phase,id);
+  for(const l of model.lines){const ph=order.filter(([id])=>caps.get(id).line===l.id).map(([,p])=>p),m=ph.indexOf('motion');if(m>=0)assert.ok(!ph.slice(m).includes('still'),l.id+' 静没排在动前面');}
+  for(const [ph,want] of [['still',V.filter(v=>v.phase==='still'||v.phase==='both').length],['motion',V.filter(v=>v.phase==='motion'||v.phase==='both').length]]){
+   await page.locator(`.lf-phasebar [data-phase="${ph}"]`).click();await page.waitForFunction(ph=>document.querySelector('.lf')?.dataset.phase===ph,ph);
+   assert.equal(await page.locator('.lf-col[data-col="video"] .lf-node').count(),want,ph+' 视频数');
+   assert.equal(await page.locator('.lf-col[data-col="tree"] .lf-cap').count(),SM.caps[ph],ph+' 能力数');
+   assert.ok(await page.locator('.lf-sankey .lf-sk-flow.dim').count()>0,ph+' 没淡化另一层的流');
+   assert.match(page.url(),new RegExp('learningPhase='+ph));
+   await page.screenshot({path:path.join(out,'flow-panorama-'+ph+'.png')});
+  }
+  await page.locator('.lf-phasebar [data-phase="all"]').click();await page.waitForFunction(()=>document.querySelector('.lf')?.dataset.phase==='all');
+  assert.equal(await page.locator('.lf-col[data-col="video"] .lf-node').count(),C.videos);
  });
  await check('全景分组：按能力线 / 学习轮次切换，视频总数不变',async()=>{
   for(const g of ['line','round','branch']){
@@ -76,6 +95,10 @@ try{
   assert.equal(await page.locator('.lw').getAttribute('data-video'),v.id);assert.ok(await page.locator('.lw-step[data-step="3"] .lr-card').count()>=1);
   assert.equal(await page.locator('.lw-step[data-step="5"] .lw-cap').count(),v.caps.length);assert.equal(await page.locator('.lw-step[data-step="5"] .lf-run').count(),v.caps.length);
   assert.ok(await page.locator(`.lw-info a[href="${v.url}"]`).count(),'原帖链接');
+  const sm=page.locator('.lw-step[data-step="1"] .lw-sm');assert.equal(await sm.getAttribute('data-phase'),v.phase||'none');
+  assert.equal(await sm.locator('.lw-sm-col[data-phase="still"] li').count(),v.still.length);assert.equal(await sm.locator('.lw-sm-col[data-phase="motion"] li').count(),v.motion.length);
+  const cols=await sm.locator('.lw-sm-col').evaluateAll(ns=>ns.map(n=>n.dataset.phase));assert.deepEqual(cols,['still','motion'],'静栏要在动栏前');
+  const capPh=await page.locator('.lw-step[data-step="5"] .lw-cap').evaluateAll(ns=>ns.map(n=>n.dataset.phase)),mi=capPh.indexOf('motion');if(mi>=0)assert.ok(!capPh.slice(mi).includes('still'),'实践能力要先静后动');
   await page.waitForFunction(()=>{const m=document.querySelector('.lw-media');return m&&(m.dataset.fallback==='thumb'||m.querySelector('video')?.readyState>=1);},{},{timeout:15000});
   report.steps.media=await page.locator('.lw-media').evaluate(m=>m.dataset.fallback||'video');
   await page.screenshot({path:path.join(out,'video-walk.png'),fullPage:true});

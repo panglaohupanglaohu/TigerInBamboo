@@ -1,0 +1,5923 @@
+{
+ "schemaVersion": 1,
+ "generator": "TigerMessenger/tools/refactor/build-learning-pipeline.mjs buildReacodeStillMotion()",
+ "rule": "townscaper-web/REACodeRefactoring/src/core/still-motion.js classifyCode：静信号 = 几何/网格/材质/布局/光照，动信号 = uTime/时钟/dt/步进/运动学/动画/群体/交互/定时器；每族封顶 8，去注释后计数。none = 两边都 <3；mixed = 两边都 ≥3、各占 ≥1/5、各 ≥2 族",
+ "total": 405,
+ "counts": {
+  "still": 204,
+  "motion": 37,
+  "mixed": 55,
+  "none": 109
+ },
+ "mixed": [
+  {
+   "path": "Townscaper.html",
+   "still": 34,
+   "motion": 46,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 2,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 7,
+    "clock": 5,
+    "dt": 8,
+    "step": 6,
+    "animation": 8,
+    "interaction": 8,
+    "timers": 4
+   }
+  },
+  {
+   "path": "vendor/three.module.js",
+   "still": 33,
+   "motion": 28,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 1,
+    "light": 8
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 8,
+    "step": 2,
+    "animation": 8,
+    "timers": 5
+   }
+  },
+  {
+   "path": "engine/world.html",
+   "still": 35,
+   "motion": 24,
+   "stillSignals": {
+    "geometry": 4,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 7,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 1,
+    "clock": 3,
+    "dt": 8,
+    "step": 6,
+    "interaction": 6
+   }
+  },
+  {
+   "path": "src/fusion.js",
+   "still": 26,
+   "motion": 21,
+   "stillSignals": {
+    "geometry": 2,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 8,
+    "clock": 7,
+    "dt": 2,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "engine/cavenav.html",
+   "still": 19,
+   "motion": 21,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 8,
+    "material": 8
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 3,
+    "kinematics": 2,
+    "agents": 6,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "combatlab.html",
+   "still": 17,
+   "motion": 18,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 8,
+    "material": 8
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 4,
+    "step": 1,
+    "kinematics": 2,
+    "agents": 3,
+    "interaction": 4,
+    "timers": 1
+   }
+  },
+  {
+   "path": "src/birds.js",
+   "still": 27,
+   "motion": 17,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "dt": 8,
+    "step": 1,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "src/scene.js",
+   "still": 32,
+   "motion": 17,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 8,
+    "clock": 2,
+    "dt": 4,
+    "step": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "engine/triisland.html",
+   "still": 23,
+   "motion": 15,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 7,
+    "dt": 3,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "engine/traffic.html",
+   "still": 14,
+   "motion": 18,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "material": 7,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "dt": 2,
+    "step": 4,
+    "kinematics": 1,
+    "agents": 8,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/splash.html",
+   "still": 16,
+   "motion": 13,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "material": 7,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 7,
+    "step": 1,
+    "interaction": 2
+   }
+  },
+  {
+   "path": "src/app.js",
+   "still": 13,
+   "motion": 15,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 5
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "interaction": 8,
+    "timers": 2
+   }
+  },
+  {
+   "path": "src/spherefusion.js",
+   "still": 18,
+   "motion": 12,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 5,
+    "light": 5
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 2,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "alivelab.html",
+   "still": 22,
+   "motion": 11,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 8,
+    "material": 3,
+    "layout": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 6,
+    "dt": 2,
+    "step": 1,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "engine/badnorth.html",
+   "still": 29,
+   "motion": 11,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 5
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 3,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "src/ballisticlut.js",
+   "still": 10,
+   "motion": 17,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "dt": 7,
+    "step": 2,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "ballisticlab.html",
+   "still": 9,
+   "motion": 10,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 5,
+    "step": 2,
+    "kinematics": 3
+   }
+  },
+  {
+   "path": "bindchainlab.html",
+   "still": 9,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 5,
+    "step": 4
+   }
+  },
+  {
+   "path": "engine/blobs.html",
+   "still": 16,
+   "motion": 9,
+   "stillSignals": {
+    "geometry": 7,
+    "mesh-grid": 2,
+    "material": 4,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "engine/fog.js",
+   "still": 9,
+   "motion": 10,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "material": 3
+   },
+   "motionSignals": {
+    "time-uniform": 4,
+    "dt": 3,
+    "step": 1,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "engine/navflow.html",
+   "still": 9,
+   "motion": 19,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 8,
+    "dt": 2,
+    "step": 1,
+    "kinematics": 2,
+    "agents": 5,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/tileplace.html",
+   "still": 19,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 8,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "jobclocklab.html",
+   "still": 9,
+   "motion": 12,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 8,
+    "step": 4
+   }
+  },
+  {
+   "path": "learn/data.js",
+   "still": 35,
+   "motion": 9,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "kinematics": 4,
+    "animation": 2,
+    "agents": 3
+   }
+  },
+  {
+   "path": "src/learnpanel.js",
+   "still": 14,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1,
+    "light": 5
+   },
+   "motionSignals": {
+    "agents": 2,
+    "interaction": 5,
+    "timers": 2
+   }
+  },
+  {
+   "path": "engine/navgrid.html",
+   "still": 8,
+   "motion": 14,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 7,
+    "dt": 2,
+    "step": 1,
+    "agents": 3,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "src/butterflyflock.js",
+   "still": 14,
+   "motion": 8,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 8,
+    "material": 2,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 5,
+    "step": 2,
+    "agents": 1
+   }
+  },
+  {
+   "path": "engine/triflow.html",
+   "still": 7,
+   "motion": 7,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 1,
+    "step": 1,
+    "agents": 1,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "src/flowdemo.js",
+   "still": 23,
+   "motion": 7,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "decolab.html",
+   "still": 12,
+   "motion": 6,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 2,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/snow.js",
+   "still": 14,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 7,
+    "mesh-grid": 5,
+    "material": 2
+   },
+   "motionSignals": {
+    "dt": 2,
+    "step": 1,
+    "kinematics": 3
+   }
+  },
+  {
+   "path": "engine/waterfall.js",
+   "still": 19,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 3
+   },
+   "motionSignals": {
+    "time-uniform": 4,
+    "dt": 1,
+    "step": 1
+   }
+  },
+  {
+   "path": "meshmergelab.html",
+   "still": 22,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 2,
+    "mesh-grid": 8,
+    "material": 5,
+    "layout": 3,
+    "light": 4
+   },
+   "motionSignals": {
+    "clock": 3,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "src/grasscards.js",
+   "still": 15,
+   "motion": 6,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 2,
+    "layout": 5
+   },
+   "motionSignals": {
+    "clock": 4,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/smokefx.js",
+   "still": 22,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 6,
+    "material": 8
+   },
+   "motionSignals": {
+    "time-uniform": 5,
+    "step": 1
+   }
+  },
+  {
+   "path": "decalboillab.html",
+   "still": 8,
+   "motion": 5,
+   "stillSignals": {
+    "layout": 7,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2,
+    "step": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "engine/barycentric.html",
+   "still": 21,
+   "motion": 5,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 5,
+    "material": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 2,
+    "dt": 3
+   }
+  },
+  {
+   "path": "engine/frontier.html",
+   "still": 13,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 3,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 4,
+    "kinematics": 1
+   }
+  },
+  {
+   "path": "engine/hallway.html",
+   "still": 13,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "material": 5,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 1,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "engine/props.html",
+   "still": 24,
+   "motion": 5,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 7,
+    "material": 6,
+    "light": 8
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "engine/rayvis.html",
+   "still": 22,
+   "motion": 5,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 7,
+    "material": 6,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 4,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/sphere.html",
+   "still": 5,
+   "motion": 7,
+   "stillSignals": {
+    "geometry": 3,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 6,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "learn.html",
+   "still": 9,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1
+   },
+   "motionSignals": {
+    "agents": 1,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "looptintlab.html",
+   "still": 10,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "pipeline.html",
+   "still": 16,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 3,
+    "light": 5
+   },
+   "motionSignals": {
+    "dt": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "smokelab.html",
+   "still": 11,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "material": 6
+   },
+   "motionSignals": {
+    "clock": 4,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/birds.js",
+   "still": 17,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 2
+   },
+   "motionSignals": {
+    "dt": 2,
+    "step": 1,
+    "kinematics": 1
+   }
+  },
+  {
+   "path": "engine/butterflies.js",
+   "still": 12,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 7,
+    "material": 1,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/mixedpersp.html",
+   "still": 4,
+   "motion": 8,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "penumbralab.html",
+   "still": 6,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "light": 3
+   },
+   "motionSignals": {
+    "interaction": 3,
+    "timers": 1
+   }
+  },
+  {
+   "path": "plantlab.html",
+   "still": 14,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 4,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "timers": 2
+   }
+  },
+  {
+   "path": "textureslotlab.html",
+   "still": 9,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 1,
+    "interaction": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "engine/splash.js",
+   "still": 3,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/undostacklab.html",
+   "still": 8,
+   "motion": 3,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "layout": 1
+   },
+   "motionSignals": {
+    "clock": 2,
+    "animation": 1
+   }
+  },
+  {
+   "path": "engine/watervol.js",
+   "still": 3,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2
+   },
+   "motionSignals": {
+    "time-uniform": 8,
+    "step": 1
+   }
+  }
+ ],
+ "rows": [
+  {
+   "path": "Townscaper.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 34,
+   "motion": 46,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 2,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 7,
+    "clock": 5,
+    "dt": 8,
+    "step": 6,
+    "animation": 8,
+    "interaction": 8,
+    "timers": 4
+   }
+  },
+  {
+   "path": "alivelab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 22,
+   "motion": 11,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 8,
+    "material": 3,
+    "layout": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 6,
+    "dt": 2,
+    "step": 1,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "archvoidlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "ballisticlab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 10,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 5,
+    "step": 2,
+    "kinematics": 3
+   }
+  },
+  {
+   "path": "bindchainlab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 5,
+    "step": 4
+   }
+  },
+  {
+   "path": "blobshadowlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 3,
+    "light": 6
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "bloodfieldlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "blotchpaintlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 3,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 3
+   }
+  },
+  {
+   "path": "bouncelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 24,
+   "motion": 3,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "interaction": 1,
+    "timers": 2
+   }
+  },
+  {
+   "path": "buildanimlab.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 1,
+   "motion": 15,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 3,
+    "step": 4,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "campaignmaplab.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 4,
+   "stillSignals": {},
+   "motionSignals": {
+    "interaction": 3,
+    "timers": 1
+   }
+  },
+  {
+   "path": "candlelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "cavepathlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "churchporchlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "cliffrocklab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "clouddecklab.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 8,
+   "motion": 7,
+   "stillSignals": {
+    "light": 8
+   },
+   "motionSignals": {
+    "clock": 4,
+    "step": 1,
+    "kinematics": 1,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "colorvolumelab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "combatlab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 17,
+   "motion": 18,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 8,
+    "material": 8
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 4,
+    "step": 1,
+    "kinematics": 2,
+    "agents": 3,
+    "interaction": 4,
+    "timers": 1
+   }
+  },
+  {
+   "path": "compare.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "contrasttexlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "courtyardlab.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 1,
+   "motion": 5,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 3,
+    "interaction": 2
+   }
+  },
+  {
+   "path": "darkcontourlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 11,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1,
+    "light": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "decalboillab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 8,
+   "motion": 5,
+   "stillSignals": {
+    "layout": 7,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2,
+    "step": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "decolab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 12,
+   "motion": 6,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 2,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "step": 1
+   }
+  },
+  {
+   "path": "depfilllab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "distcontourlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/aoviz.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/atlasorder.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "material": 4,
+    "layout": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/backlit.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2,
+    "light": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/badnorth.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 29,
+   "motion": 11,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 5
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 3,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "engine/ballistic.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 22,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 1,
+    "dt": 8,
+    "kinematics": 7,
+    "interaction": 6
+   }
+  },
+  {
+   "path": "engine/barycentric.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 21,
+   "motion": 5,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 5,
+    "material": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 2,
+    "dt": 3
+   }
+  },
+  {
+   "path": "engine/birds.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 17,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 2
+   },
+   "motionSignals": {
+    "dt": 2,
+    "step": 1,
+    "kinematics": 1
+   }
+  },
+  {
+   "path": "engine/blendlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 11,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "material": 7,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "engine/blobs.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 16,
+   "motion": 9,
+   "stillSignals": {
+    "geometry": 7,
+    "mesh-grid": 2,
+    "material": 4,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "engine/blotch.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 8
+   },
+   "motionSignals": {
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/bnbrush.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/bncanopy.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 12,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 7,
+    "material": 4,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/border.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 1,
+   "motion": 5,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 1,
+    "animation": 3,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/boxtest.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 7,
+   "stillSignals": {},
+   "motionSignals": {
+    "kinematics": 2,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "engine/butterflies.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 12,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 7,
+    "material": 1,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/cage.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/cavenav.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 19,
+   "motion": 21,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 8,
+    "material": 8
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 3,
+    "kinematics": 2,
+    "agents": 6,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "engine/cheese.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 2,
+   "stillSignals": {
+    "light": 2
+   },
+   "motionSignals": {
+    "interaction": 2
+   }
+  },
+  {
+   "path": "engine/contour.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 3,
+    "material": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/demo.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 18,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 3,
+    "material": 4,
+    "light": 6
+   },
+   "motionSignals": {
+    "interaction": 6
+   }
+  },
+  {
+   "path": "engine/fitlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 3,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 5,
+    "material": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/flags.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 23,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 8,
+    "material": 7,
+    "light": 2
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/fog.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 10,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "material": 3
+   },
+   "motionSignals": {
+    "time-uniform": 4,
+    "dt": 3,
+    "step": 1,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "engine/frontier.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 13,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 3,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 4,
+    "kinematics": 1
+   }
+  },
+  {
+   "path": "engine/gridmodes.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/hallway.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 13,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "material": 5,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 1,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "engine/hitfxlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/impostor.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 29,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 2,
+    "material": 8,
+    "layout": 8,
+    "light": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/infograph.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 14,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 6,
+    "dt": 3,
+    "step": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "engine/islands.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/langswitchlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/lightvol.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 15,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/los.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 2,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 5,
+    "material": 4,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "engine/mandala.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 4,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 3,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/mesa.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/meshcheck.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/mipfilter.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 22,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "material": 8,
+    "layout": 6,
+    "light": 2
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/mixedpersp.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 4,
+   "motion": 8,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "engine/multitilelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 14,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "layout": 1,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/navflow.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 19,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 8,
+    "dt": 2,
+    "step": 1,
+    "kinematics": 2,
+    "agents": 5,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/navgrid.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 8,
+   "motion": 14,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 7,
+    "dt": 2,
+    "step": 1,
+    "agents": 3,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/noise.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/normalsmooth.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 1,
+    "mesh-grid": 7,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/ornament.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 6,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 6
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/ornament.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/outline.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 18,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 5,
+    "material": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/piperepair.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 13,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 5
+   },
+   "motionSignals": {
+    "interaction": 4
+   }
+  },
+  {
+   "path": "engine/portrait.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/portraitlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/props.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 24,
+   "motion": 5,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 7,
+    "material": 6,
+    "light": 8
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "engine/props.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "material": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/rayvis.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 22,
+   "motion": 5,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 7,
+    "material": 6,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 4,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/reflection.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/relax.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/repair.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 18,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "step": 1,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/rivers.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/roofs.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 15,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/shorefield.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/skylab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/snapshot.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "material": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/snow.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 14,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 7,
+    "mesh-grid": 5,
+    "material": 2
+   },
+   "motionSignals": {
+    "dt": 2,
+    "step": 1,
+    "kinematics": 3
+   }
+  },
+  {
+   "path": "engine/sphere.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 5,
+   "motion": 7,
+   "stillSignals": {
+    "geometry": 3,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 6,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/sphere.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/splash.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 16,
+   "motion": 13,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "material": 7,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 7,
+    "step": 1,
+    "interaction": 2
+   }
+  },
+  {
+   "path": "engine/splash.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 3,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/splice.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 11,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/spritepack.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 11,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/surface.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 2,
+    "material": 5,
+    "light": 1
+   },
+   "motionSignals": {
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/surfaceshadow.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 20,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/terrain.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 17,
+   "motion": 6,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "material": 4,
+    "light": 6
+   },
+   "motionSignals": {
+    "interaction": 6
+   }
+  },
+  {
+   "path": "engine/terrain.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/texlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/tileplace.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 19,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 8,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/timberlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/traffic.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 14,
+   "motion": 18,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "material": 7,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "dt": 2,
+    "step": 4,
+    "kinematics": 1,
+    "agents": 8,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/triflow.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 7,
+   "motion": 7,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "light": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 1,
+    "step": 1,
+    "agents": 1,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/trigraph.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 2,
+   "motion": 8,
+   "stillSignals": {
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 4,
+    "step": 2,
+    "kinematics": 1,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/triisland.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 23,
+   "motion": 15,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 7,
+    "dt": 3,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "engine/undostacklab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 8,
+   "motion": 3,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "layout": 1
+   },
+   "motionSignals": {
+    "clock": 2,
+    "animation": 1
+   }
+  },
+  {
+   "path": "engine/unitbatch.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 9,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 5,
+    "dt": 1,
+    "interaction": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "engine/units.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/vertexlight.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 15,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "material": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/voxdebug.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/voxelshadow.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "light": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "engine/waterfall.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 19,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 3
+   },
+   "motionSignals": {
+    "time-uniform": 4,
+    "dt": 1,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/watervol.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 3,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "material": 2
+   },
+   "motionSignals": {
+    "time-uniform": 8,
+    "step": 1
+   }
+  },
+  {
+   "path": "engine/waves.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 20,
+   "motion": 8,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 3,
+    "light": 1
+   },
+   "motionSignals": {
+    "time-uniform": 8
+   }
+  },
+  {
+   "path": "engine/world.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 35,
+   "motion": 24,
+   "stillSignals": {
+    "geometry": 4,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 7,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 1,
+    "clock": 3,
+    "dt": 8,
+    "step": 6,
+    "interaction": 6
+   }
+  },
+  {
+   "path": "engine/worldmap.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 4,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 3,
+    "interaction": 1
+   }
+  },
+  {
+   "path": "engine/worldmap.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "material": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "fieldstripeslab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "flow.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "foliagebloblab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "fusion.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "light": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "game.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "grassedgelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "grassplotlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 7,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "gridpatchlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {
+    "timers": 1
+   }
+  },
+  {
+   "path": "groundpatcheslab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "hiprooflab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "housekitlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 1,
+   "stillSignals": {
+    "layout": 2
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "index.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2,
+    "material": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "islandpasseslab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "italianwireslab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "jobclocklab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 12,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 8,
+    "step": 4
+   }
+  },
+  {
+   "path": "learn/data.js",
+   "kind": "学习界面/数据",
+   "phase": "mixed",
+   "still": 35,
+   "motion": 9,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "kinematics": 4,
+    "animation": 2,
+    "agents": 3
+   }
+  },
+  {
+   "path": "learn/learned.js",
+   "kind": "学习界面/数据",
+   "phase": "still",
+   "still": 24,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1,
+    "layout": 7,
+    "light": 8
+   },
+   "motionSignals": {
+    "kinematics": 1,
+    "agents": 3
+   }
+  },
+  {
+   "path": "learn/learnui.js",
+   "kind": "学习界面/数据",
+   "phase": "motion",
+   "still": 8,
+   "motion": 18,
+   "stillSignals": {
+    "layout": 8
+   },
+   "motionSignals": {
+    "clock": 1,
+    "dt": 8,
+    "interaction": 8,
+    "timers": 1
+   }
+  },
+  {
+   "path": "learn/pipeline.js",
+   "kind": "学习界面/数据",
+   "phase": "still",
+   "still": 26,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 2,
+    "layout": 8,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "learn.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1
+   },
+   "motionSignals": {
+    "agents": 1,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "learned.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "layout": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "levelfloralab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 11,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 3
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "lighthousecaplab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 11,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 2,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 1,
+    "timers": 1
+   }
+  },
+  {
+   "path": "looptintlab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 10,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "lsystemlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "megatexlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "material": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "meshmergelab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 22,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 2,
+    "mesh-grid": 8,
+    "material": 5,
+    "layout": 3,
+    "light": 4
+   },
+   "motionSignals": {
+    "clock": 3,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "mirrordecorlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "mixedwfclab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "modulecensuslab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 6,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 6
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "navribbonlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "objexportlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "occmasklab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "oldclips.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 10,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1,
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 5
+   }
+  },
+  {
+   "path": "orderbadgelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 3,
+   "motion": 1,
+   "stillSignals": {
+    "layout": 2,
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "overhangterrainlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 28,
+   "motion": 7,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 3,
+    "material": 6,
+    "layout": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "interaction": 7
+   }
+  },
+  {
+   "path": "overview.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 10,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "light": 6
+   },
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "palette15lab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "paletteauthorlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 10,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "patchclusterlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "penumbralab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 6,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "light": 3
+   },
+   "motionSignals": {
+    "interaction": 3,
+    "timers": 1
+   }
+  },
+  {
+   "path": "piercefloorlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "pipeframelab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "pipeline.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 16,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 3,
+    "light": 5
+   },
+   "motionSignals": {
+    "dt": 2,
+    "interaction": 3
+   }
+  },
+  {
+   "path": "planetatmolab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "plantlab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 14,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 4,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "timers": 2
+   }
+  },
+  {
+   "path": "propframelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 11,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "layout": 6
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "quadinflab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 12,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 7,
+    "material": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "quadmclab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "quadspherelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "light": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "r49lab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 12,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 4
+   },
+   "motionSignals": {
+    "agents": 2
+   }
+  },
+  {
+   "path": "rimlinelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "shorefoamlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "light": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "shorelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 2
+   }
+  },
+  {
+   "path": "shrubcardlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "slotsolvelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "smokelab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 11,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "material": 6
+   },
+   "motionSignals": {
+    "clock": 4,
+    "step": 1
+   }
+  },
+  {
+   "path": "snapshot64lab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "timers": 1
+   }
+  },
+  {
+   "path": "socketrocklab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "spherefusion.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "squadbannerlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "squarehexlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 13,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "squigglefieldlab.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 11,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 5,
+    "dt": 3,
+    "kinematics": 1,
+    "interaction": 2
+   }
+  },
+  {
+   "path": "src/adjacency.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/app.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 13,
+   "motion": 15,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 5
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 2,
+    "interaction": 8,
+    "timers": 2
+   }
+  },
+  {
+   "path": "src/archvoid.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/ballistic.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 0,
+   "motion": 20,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 2,
+    "dt": 8,
+    "step": 2,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "src/ballisticlut.js",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 10,
+   "motion": 17,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "dt": 7,
+    "step": 2,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "src/barycentric.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/bindchain.js",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 21,
+   "stillSignals": {},
+   "motionSignals": {
+    "dt": 8,
+    "step": 5,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "src/birds.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 27,
+   "motion": 17,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 3
+   },
+   "motionSignals": {
+    "dt": 8,
+    "step": 1,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "src/blobrelax.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/blobshadow.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 2,
+    "light": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/blooddecal.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/bloodfield.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/borderpath.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/bouncegi.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 8,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "light": 8
+   },
+   "motionSignals": {
+    "clock": 8
+   }
+  },
+  {
+   "path": "src/boxtest.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 6,
+   "stillSignals": {
+    "layout": 4
+   },
+   "motionSignals": {
+    "clock": 6
+   }
+  },
+  {
+   "path": "src/buildanim.js",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 7,
+   "motion": 6,
+   "stillSignals": {
+    "mesh-grid": 7
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 3
+   }
+  },
+  {
+   "path": "src/butterflyflock.js",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 14,
+   "motion": 8,
+   "stillSignals": {
+    "geometry": 3,
+    "mesh-grid": 8,
+    "material": 2,
+    "light": 1
+   },
+   "motionSignals": {
+    "dt": 5,
+    "step": 2,
+    "agents": 1
+   }
+  },
+  {
+   "path": "src/butterflyorbit.js",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 14,
+   "stillSignals": {},
+   "motionSignals": {
+    "dt": 8,
+    "step": 3,
+    "agents": 3
+   }
+  },
+  {
+   "path": "src/campaignmap.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/candleprops.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/cascades.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/cavepath.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/cheesenav.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 6,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 6
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/churchporch.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/cliffrock.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/clifftexshade.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/clouddeck.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "light": 8
+   },
+   "motionSignals": {
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/colorgamut.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 3,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/colorvolume.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/combatfx.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 2,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {
+    "dt": 8,
+    "step": 1
+   }
+  },
+  {
+   "path": "src/contrast.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/contrasttex.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/coroutine.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "step": 2
+   }
+  },
+  {
+   "path": "src/courtyard.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/darkcontour.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 6,
+    "material": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/decalfield.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "material": 5
+   },
+   "motionSignals": {
+    "step": 2
+   }
+  },
+  {
+   "path": "src/demo.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/depfill.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "step": 2
+   }
+  },
+  {
+   "path": "src/dfgrow.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/dirsprites.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/distcontour.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/doodlewall.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "material": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/dual.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/edgeplant.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/edgesmooth.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 11,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/fieldstripes.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/floatprobe.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 8,
+   "motion": 10,
+   "stillSignals": {
+    "material": 8
+   },
+   "motionSignals": {
+    "dt": 8,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/flowdemo.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 23,
+   "motion": 7,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "src/flowfield.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/foliageblob.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/frontier.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 12,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/fusion.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 26,
+   "motion": 21,
+   "stillSignals": {
+    "geometry": 2,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 8,
+    "clock": 7,
+    "dt": 2,
+    "interaction": 4
+   }
+  },
+  {
+   "path": "src/grasscards.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 15,
+   "motion": 6,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 2,
+    "layout": 5
+   },
+   "motionSignals": {
+    "clock": 4,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/grassedge.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/grassplot.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/grid.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/gridmodes.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 6,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 6
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/gridpatch.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/gridwfc.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 3,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {
+    "clock": 3
+   }
+  },
+  {
+   "path": "src/groundpatches.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/grouping.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/halfedge.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/hiproof.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/hitfx.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/holenav.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/housekit.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/icefringe.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/infograph.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 0,
+   "motion": 16,
+   "stillSignals": {},
+   "motionSignals": {
+    "dt": 8,
+    "step": 3,
+    "kinematics": 5
+   }
+  },
+  {
+   "path": "src/islandpasses.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/italianwires.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/jobclock.js",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 5,
+   "stillSignals": {},
+   "motionSignals": {
+    "dt": 3,
+    "step": 2
+   }
+  },
+  {
+   "path": "src/langswitch.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/learnpanel.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 14,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1,
+    "light": 5
+   },
+   "motionSignals": {
+    "agents": 2,
+    "interaction": 5,
+    "timers": 2
+   }
+  },
+  {
+   "path": "src/levelflora.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/lightcap.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2,
+    "material": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/lighthouse.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/lighting.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 19,
+   "motion": 8,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 4,
+    "light": 7
+   },
+   "motionSignals": {
+    "clock": 8
+   }
+  },
+  {
+   "path": "src/lightingcache.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "src/looptint.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 5,
+    "layout": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/looptown.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/lsystem.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 6,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "layout": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/mandala.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/march.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 7,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 7
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/megatex.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/meleeblood.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/mesh.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 25,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/meshmerge.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 24,
+   "motion": 0,
+   "stillSignals": {
+    "geometry": 8,
+    "material": 8,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/mipcustom.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "layout": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/mipfilter.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 2,
+   "stillSignals": {
+    "layout": 5
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/mirrordecor.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/mixedwfc.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/modulecensus.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/mountainlight.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/multitile.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 18,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8,
+    "light": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/navgraph.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/navgrid.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 8,
+   "motion": 9,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "dt": 3,
+    "step": 1,
+    "kinematics": 2,
+    "agents": 3
+   }
+  },
+  {
+   "path": "src/navribbon.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/objexport.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 17,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/occmask.js",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 2,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "src/orderbadge.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/overhangterrain.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/paintblotch.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/paintnormal.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/palette.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 7,
+   "motion": 0,
+   "stillSignals": {
+    "material": 7
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/palette15.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/paletteauthor.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/partsprites.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/patchblend.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "material": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/patchcluster.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/penumbra.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/piercefloor.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/pipeframe.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/piperepair.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/planetatmo.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/plazapatch.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/portrait.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/portraitcard.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/propanim.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 2,
+   "motion": 13,
+   "stillSignals": {
+    "geometry": 2
+   },
+   "motionSignals": {
+    "clock": 6,
+    "dt": 7
+   }
+  },
+  {
+   "path": "src/propframe.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 13,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/quadgrid.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/quadinf.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/quadmc.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/quadsphere.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/quadtex.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 6,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 6
+   },
+   "motionSignals": {
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/rayvis.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/rectpack.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 4,
+   "stillSignals": {
+    "layout": 8
+   },
+   "motionSignals": {
+    "step": 4
+   }
+  },
+  {
+   "path": "src/reflstreak.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "material": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/repeatbreak.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/rimline.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/roofband3d.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/rooftileband.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/save.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/savestring.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/scene.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 32,
+   "motion": 17,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "light": 8
+   },
+   "motionSignals": {
+    "time-uniform": 8,
+    "clock": 2,
+    "dt": 4,
+    "step": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "src/shore.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 22,
+   "motion": 3,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 6
+   },
+   "motionSignals": {
+    "time-uniform": 3
+   }
+  },
+  {
+   "path": "src/shorefoam.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/shrubcard.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/skyfilm.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/slotsolve.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/smear.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 0,
+   "motion": 15,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 2,
+    "dt": 8,
+    "kinematics": 5
+   }
+  },
+  {
+   "path": "src/smokefx.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 22,
+   "motion": 6,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 6,
+    "material": 8
+   },
+   "motionSignals": {
+    "time-uniform": 5,
+    "step": 1
+   }
+  },
+  {
+   "path": "src/snapshot64.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/socketrock.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/spherefusion.js",
+   "kind": "核心模块",
+   "phase": "mixed",
+   "still": 18,
+   "motion": 12,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 5,
+    "light": 5
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 2,
+    "interaction": 5
+   }
+  },
+  {
+   "path": "src/spherehouse.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 18,
+   "motion": 2,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 8,
+    "material": 1,
+    "layout": 3,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/spheretown.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 26,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 4,
+    "light": 6
+   },
+   "motionSignals": {
+    "clock": 2,
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/splice.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3,
+    "layout": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/squadbanner.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/squarehex.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/squigglefield.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/stilts.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "layout": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/storydatum.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/surfacedeco.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "src/surfaceshadow.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 10,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/terracecliff.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/terraceladder.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/terracewall.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/terrainmesh.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 17,
+   "motion": 2,
+   "stillSignals": {
+    "geometry": 7,
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
+   "path": "src/texelsnap.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/textureslots.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/tideflat.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/tileforce.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "src/tileplace.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 20,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 4,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/tilerepair.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/timberframe.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/topoline.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/towercrown.js",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/town.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/townmesh.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 20,
+   "motion": 4,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 3,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "src/trace.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/traffic.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 1,
+   "motion": 17,
+   "stillSignals": {
+    "mesh-grid": 1
+   },
+   "motionSignals": {
+    "dt": 4,
+    "step": 2,
+    "kinematics": 3,
+    "agents": 8
+   }
+  },
+  {
+   "path": "src/triGraph.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/triflow.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 8,
+   "motion": 24,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "clock": 2,
+    "dt": 5,
+    "step": 1,
+    "kinematics": 8,
+    "agents": 8
+   }
+  },
+  {
+   "path": "src/triflowfield.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 8,
+   "motion": 2,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {
+    "kinematics": 2
+   }
+  },
+  {
+   "path": "src/triisland.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 12,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/uidecor.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "src/uikit.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/undostack.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "layout": 1
+   },
+   "motionSignals": {
+    "animation": 1
+   }
+  },
+  {
+   "path": "src/unitbatch.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 0,
+   "motion": 4,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 4
+   }
+  },
+  {
+   "path": "src/unitsnap.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "layout": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/viewmodes.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 17,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 1,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/voxdebug.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/voxelao.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/voxelflow.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/voxelnav.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/wake.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 0,
+   "motion": 17,
+   "stillSignals": {},
+   "motionSignals": {
+    "dt": 8,
+    "step": 1,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "src/walkreach.js",
+   "kind": "核心模块",
+   "phase": "still",
+   "still": 3,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/waterline.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 7,
+   "motion": 0,
+   "stillSignals": {
+    "light": 7
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "src/wind.js",
+   "kind": "核心模块",
+   "phase": "motion",
+   "still": 7,
+   "motion": 11,
+   "stillSignals": {
+    "mesh-grid": 7
+   },
+   "motionSignals": {
+    "dt": 4,
+    "kinematics": 7
+   }
+  },
+  {
+   "path": "src/wobbletex.js",
+   "kind": "核心模块",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "stiltslab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 1,
+   "stillSignals": {
+    "light": 1
+   },
+   "motionSignals": {
+    "interaction": 1
+   }
+  },
+  {
+   "path": "storydatumlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 1,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "terraceclifflab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "terraceladderlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "terracewalllab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "textureslotlab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 9,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 1,
+    "interaction": 2,
+    "timers": 1
+   }
+  },
+  {
+   "path": "tmp/cap/bsheet.html",
+   "kind": "临时原型",
+   "phase": "none",
+   "still": 2,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "tmp/cap/bsheet2.html",
+   "kind": "临时原型",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "tools/ab.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/abfresh.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/add.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "tools/batch-ids.mjs",
+   "kind": "开发工具",
+   "phase": "motion",
+   "still": 3,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "agents": 1,
+    "timers": 1
+   }
+  },
+  {
+   "path": "tools/batch.mjs",
+   "kind": "开发工具",
+   "phase": "motion",
+   "still": 3,
+   "motion": 5,
+   "stillSignals": {
+    "mesh-grid": 3
+   },
+   "motionSignals": {
+    "clock": 3,
+    "agents": 1,
+    "timers": 1
+   }
+  },
+  {
+   "path": "tools/contact-sheet.mjs",
+   "kind": "开发工具",
+   "phase": "still",
+   "still": 6,
+   "motion": 1,
+   "stillSignals": {
+    "mesh-grid": 6
+   },
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/foamline.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/mark.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "tools/measure.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 0,
+   "motion": 8,
+   "stillSignals": {},
+   "motionSignals": {
+    "dt": 7,
+    "timers": 1
+   }
+  },
+  {
+   "path": "tools/measure.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/pixprobe.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/player.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "tools/posters.mjs",
+   "kind": "开发工具",
+   "phase": "motion",
+   "still": 0,
+   "motion": 4,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 2,
+    "agents": 1,
+    "timers": 1
+   }
+  },
+  {
+   "path": "tools/report.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "tools/scanline.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/shot.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/shotfresh.mjs",
+   "kind": "开发工具",
+   "phase": "none",
+   "still": 0,
+   "motion": 1,
+   "stillSignals": {},
+   "motionSignals": {
+    "agents": 1
+   }
+  },
+  {
+   "path": "tools/video-frames.mjs",
+   "kind": "开发工具",
+   "phase": "motion",
+   "still": 0,
+   "motion": 4,
+   "stillSignals": {},
+   "motionSignals": {
+    "clock": 2,
+    "agents": 1,
+    "timers": 1
+   }
+  },
+  {
+   "path": "towercrownlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 9,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 1
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "triflowfieldlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 8,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "uidecorlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 4,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "uikitlab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 7,
+   "motion": 4,
+   "stillSignals": {
+    "mesh-grid": 1,
+    "layout": 1,
+    "light": 5
+   },
+   "motionSignals": {
+    "interaction": 4
+   }
+  },
+  {
+   "path": "unitsnaplab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 6,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 4,
+    "layout": 2
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "vendor/three.module.js",
+   "kind": "第三方依赖",
+   "phase": "mixed",
+   "still": 33,
+   "motion": 28,
+   "stillSignals": {
+    "geometry": 8,
+    "mesh-grid": 8,
+    "material": 8,
+    "layout": 1,
+    "light": 8
+   },
+   "motionSignals": {
+    "clock": 5,
+    "dt": 8,
+    "step": 2,
+    "animation": 8,
+    "timers": 5
+   }
+  },
+  {
+   "path": "viewmodeslab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 22,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "material": 6,
+    "light": 8
+   },
+   "motionSignals": {}
+  },
+  {
+   "path": "wakelab.html",
+   "kind": "页面/内联代码",
+   "phase": "motion",
+   "still": 2,
+   "motion": 20,
+   "stillSignals": {
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 3,
+    "dt": 7,
+    "step": 2,
+    "kinematics": 8
+   }
+  },
+  {
+   "path": "walkreachlab.html",
+   "kind": "页面/内联代码",
+   "phase": "none",
+   "still": 0,
+   "motion": 0,
+   "stillSignals": {},
+   "motionSignals": {}
+  },
+  {
+   "path": "waterlinelab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 8,
+    "light": 8
+   },
+   "motionSignals": {}
+  }
+ ],
+ "generatedAt": "2026-12-06T17:36:01.395Z"
+}

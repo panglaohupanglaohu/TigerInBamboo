@@ -77,8 +77,29 @@ function capRunButton(cap, onRun) {
   return b;
 }
 
+/* ---------------- 先静后动（r65） ---------------- */
+export const PHASE = { still: ['静', '不动的：地形 / 建筑 / 构图 / 配色 / 光照 / 材质'], motion: ['动', '动的：浪 / 云 / 单位 / 粒子 / 镜头 / 生长'], both: ['静+动', '笔记里静、动都有（先看静）'], mixed: ['静动混合', '代码里静层、动层写在一起（待拆）'], none: ['未归类', '没有静 / 动依据，不编造'] };
+const phaseBadge = (ph, title = '') => { const k = PHASE[ph] ? ph : 'none', b = el('span', PHASE[k][0], 'lf-ph ph-' + k); b.dataset.phase = k; b.title = title || PHASE[k][1]; return b; };
+/** 筛选：静 = 视频里有静 / 代码在静层（含混合）；动同理。all 全部通过。 */
+export function phaseMatch(ph, want) {
+  if (!want || want === 'all') return true;
+  if (want === 'still') return ph === 'still' || ph === 'both' || ph === 'mixed';
+  if (want === 'motion') return ph === 'motion' || ph === 'both' || ph === 'mixed';
+  return ph === want;
+}
+/** 能力线里的能力按 model.lines[].caps 的顺序（生成器已排成先静后动）。 */
+export function lineCaps(model, lineId, list) {
+  const order = indexModel(model).lines.get(lineId)?.caps || [], rank = new Map(order.map((id, i) => [id, i]));
+  return list.slice().sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
+}
+function capNode(node, c, onRun, idx) {
+  const n = node('cap', c.id, 'lf-cap'); n.dataset.phase = c.phase || 'none';
+  n.append(phaseBadge(c.phase, c.phase === 'motion' && c.requires?.length ? '动态能力，前置静态能力：' + c.requires.map((x) => idx.caps.get(x)?.name || x).join('、') : ''), el('strong', c.name), el('code', c.id));
+  return n;
+}
+
 /* ---------------- 四列管线 ---------------- */
-export function renderLearningFlow(host, { model, repoRoot, refRoot, focus = null, query = '', group = 'branch', onFocus = () => {}, onGroup = () => {}, onRun = null, onWalk = () => {}, onRebuilt = () => {} }) {
+export function renderLearningFlow(host, { model, repoRoot, refRoot, focus = null, query = '', group = 'branch', phase = 'all', onFocus = () => {}, onGroup = () => {}, onPhase = () => {}, onRun = null, onWalk = () => {}, onRebuilt = () => {} }) {
   const idx = indexModel(model), U = urls({ repoRoot, refRoot }), C = model.counts;
   host.replaceChildren();
   const wrap = el('section', undefined, 'lf'); wrap.dataset.view = 'flow'; host.append(wrap);
@@ -112,7 +133,7 @@ export function renderLearningFlow(host, { model, repoRoot, refRoot, focus = nul
   if (!focus) {
     crumb.textContent = '全景：全部视频一起看它们怎么流到能力树；点任一视频、轮次、文件、重构能力或能力进入聚焦。';
     wrap.dataset.focus = '';
-    return renderPanorama(wrap, { model, U, query, group, onFocus, onGroup, onRun });
+    return renderPanorama(wrap, { model, U, query, group, phase, onFocus, onGroup, onPhase, onRun });
   }
   const R = relatedOf(model, focus);
   if (focus) {
@@ -160,7 +181,7 @@ export function renderLearningFlow(host, { model, repoRoot, refRoot, focus = nul
   for (const b of model.branches) for (const lid of b.lines) {
     const list = byLine.get(lid); if (!list?.length && !(R?.lines.has(lid) && focus?.type === 'line')) continue;
     const L = idx.lines.get(lid), h = node('line', lid, 'lf-line'); h.append(el('small', b.name + ' ›'), el('strong', L?.name || lid)); c4.append(h);
-    for (const c of list || []) { const n = node('cap', c.id, 'lf-cap'); n.append(el('strong', c.name), el('code', c.id), el('span', 'L' + c.level, 'lf-level'), practiceBadge(c), capRunButton(c, onRun)); c4.append(n); }
+    for (const c of lineCaps(model, lid, list || [])) { const n = capNode(node, c, onRun, idx); n.append(el('span', 'L' + c.level, 'lf-level'), practiceBadge(c), capRunButton(c, onRun)); c4.append(n); }
   }
   const loose = byLine.get('none'); for (const c of loose || []) { const n = node('cap', c.id, 'lf-cap'); n.append(el('strong', c.name), el('code', c.id), practiceBadge(c), capRunButton(c, onRun)); c4.append(n); }
   if (!c4.querySelector('.lf-node')) c4.append(el('p', '没有落到能力树的可执行能力（这条链停在重构能力：可作为补学 / 嫁接的候选）。', 'muted'));
@@ -211,11 +232,14 @@ export function groupVideos(model, by, list = model.videos) {
   return order.map((k) => { const g = groups.get(k); g.items.sort(byDate); return g; });
 }
 
-/** Sankey 汇总流：四列都以「视频」为单位（每列合计 = 全部视频），线宽 = 视频数；颜色跟随来源项目。 */
+/** Sankey 汇总流：每列都以「视频」为单位（每列合计 = 全部视频），线宽 = 视频数；颜色跟随来源项目或静 / 动。
+ *  第二列「先静后动」= 视频学习笔记里看到的是静、动还是先静后动，后面各列能看出静与动各自流到哪里。 */
 export function sankeyOf(model) {
   const idx = indexModel(model), C = model.counts;
   const cols = [
     { id: 'video', title: `① ${C.videos} 视频`, of: (v) => projectOf(v), nodes: Object.entries(PROJECT).map(([id, [name]]) => ({ id, name })) },
+    { id: 'phase', title: '先静后动', of: (v) => v.phase || 'none',
+      nodes: [{ id: 'still', name: '只看到静' }, { id: 'both', name: '先静后动' }, { id: 'motion', name: '只看到动' }, { id: 'none', name: '未归类', gap: true }] },
     { id: 'study', title: `② ${C.rounds} 轮 / ${C.reacodeFilesLinked} 文件`, of: (v) => (v.files.length ? 'files' : v.rounds.length ? 'rounds' : 'none'),
       nodes: [{ id: 'files', name: '学了轮次 + REACode 原版文件' }, { id: 'rounds', name: '只在学习轮次里学（无原版文件）', gap: true }, { id: 'none', name: '没学', gap: true }] },
     { id: 'rebuild', title: `③ ${C.rebuilt} 重构能力`, of: (v) => (!v.rebuilt.length ? 'none' : v.rebuilt.some((b) => idx.rebuilt.get(b)?.demo) ? 'demo' : 'plain'),
@@ -227,13 +251,15 @@ export function sankeyOf(model) {
   const links = [];
   for (let i = 0; i < cols.length - 1; i++) {
     const m = new Map();
-    for (const v of model.videos) { const k = [projectOf(v), cols[i].of(v), cols[i + 1].of(v)].join('|'); m.set(k, (m.get(k) || 0) + 1); }
-    for (const [k, n] of m) { const [origin, a, b] = k.split('|'); links.push({ col: i, origin, from: a, to: b, n }); }
+    for (const v of model.videos) { const k = [projectOf(v), v.phase || 'none', cols[i].of(v), cols[i + 1].of(v)].join('|'); m.set(k, (m.get(k) || 0) + 1); }
+    for (const [k, n] of m) { const [origin, phase, a, b] = k.split('|'); links.push({ col: i, origin, phase, from: a, to: b, n }); }
   }
   return { cols, links, total: model.videos.length };
 }
 
-function drawSankey(host, model) {
+const PH_RANK = { still: 0, both: 1, motion: 2, none: 3 };
+const PHASE_COLOR = { still: '#5b7fa6', both: '#8a6bb0', motion: '#d0803a', none: '#b9b2a3' };
+function drawSankey(host, model, { colorBy = 'project', phase = 'all' } = {}) {
   const { cols, links, total } = sankeyOf(model);
   const W = 1200, H = 340, TOP = 30, BAR = 14, GAP = 10, xs = cols.map((_, i) => 8 + i * ((W - 16 - BAR) / (cols.length - 1)));
   const k = Math.min(...cols.map((c) => (H - TOP - 6 - (c.nodes.length - 1) * GAP) / total));
@@ -241,19 +267,20 @@ function drawSankey(host, model) {
   const mk = (tag, attrs, text) => { const n = document.createElementNS(SVG, tag); for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v); if (text !== undefined) n.textContent = text; return n; };
   const pos = cols.map((c) => { let y = TOP; const m = new Map(); for (const n of c.nodes) { m.set(n.id, { y, h: n.count * k, out: y, in: y }); y += n.count * k + GAP; } return m; });
   const colOrder = cols.map((c) => new Map(c.nodes.map((n, i) => [n.id, i]))), originRank = new Map(Object.keys(PROJECT).map((p, i) => [p, i]));
-  const sorted = links.slice().sort((a, b) => a.col - b.col || colOrder[a.col].get(a.from) - colOrder[a.col].get(b.from) || colOrder[a.col + 1].get(a.to) - colOrder[a.col + 1].get(b.to) || originRank.get(a.origin) - originRank.get(b.origin));
+  const sorted = links.slice().sort((a, b) => a.col - b.col || colOrder[a.col].get(a.from) - colOrder[a.col].get(b.from) || colOrder[a.col + 1].get(a.to) - colOrder[a.col + 1].get(b.to) || originRank.get(a.origin) - originRank.get(b.origin) || (PH_RANK[a.phase] - PH_RANK[b.phase]));
   const outY = new Map(), inY = new Map();
   for (const L of sorted) {
     const A = pos[L.col].get(L.from), h = L.n * k, ka = L.col + ':' + L.from; const y0 = outY.get(ka) ?? A.y; outY.set(ka, y0 + h); L.y0 = y0; L.h = h;
   }
-  const byTarget = links.slice().sort((a, b) => a.col - b.col || colOrder[a.col + 1].get(a.to) - colOrder[a.col + 1].get(b.to) || colOrder[a.col].get(a.from) - colOrder[a.col].get(b.from) || originRank.get(a.origin) - originRank.get(b.origin));
+  const byTarget = links.slice().sort((a, b) => a.col - b.col || colOrder[a.col + 1].get(a.to) - colOrder[a.col + 1].get(b.to) || colOrder[a.col].get(a.from) - colOrder[a.col].get(b.from) || originRank.get(a.origin) - originRank.get(b.origin) || (PH_RANK[a.phase] - PH_RANK[b.phase]));
   for (const L of byTarget) { const B = pos[L.col + 1].get(L.to), kb = (L.col + 1) + ':' + L.to; const y1 = inY.get(kb) ?? B.y; inY.set(kb, y1 + L.h); L.y1 = y1; }
   const flows = mk('g', { class: 'lf-sk-flows' });
   for (const L of links) {
     const x0 = xs[L.col] + BAR, x1 = xs[L.col + 1], mx = (x0 + x1) / 2;
     const d = `M${x0},${L.y0} C${mx},${L.y0} ${mx},${L.y1} ${x1},${L.y1} L${x1},${L.y1 + L.h} C${mx},${L.y1 + L.h} ${mx},${L.y0 + L.h} ${x0},${L.y0 + L.h} Z`;
-    const p = mk('path', { d, fill: PROJECT[L.origin][1], class: 'lf-sk-flow' }); p.dataset.flow = `${cols[L.col].id}:${L.from}>${cols[L.col + 1].id}:${L.to}`; p.dataset.n = L.n;
-    p.append(mk('title', {}, `${PROJECT[L.origin][0]}：${cols[L.col].nodes.find((n) => n.id === L.from).name} → ${cols[L.col + 1].nodes.find((n) => n.id === L.to).name} · ${L.n} 个视频`)); flows.append(p);
+    const dim = !phaseMatch(L.phase, phase);
+    const p = mk('path', { d, fill: colorBy === 'phase' ? PHASE_COLOR[L.phase] : PROJECT[L.origin][1], class: 'lf-sk-flow' + (dim ? ' dim' : '') }); p.dataset.flow = `${cols[L.col].id}:${L.from}>${cols[L.col + 1].id}:${L.to}`; p.dataset.n = L.n; p.dataset.phase = L.phase;
+    p.append(mk('title', {}, `${PROJECT[L.origin][0]} · ${PHASE[L.phase]?.[0] || ''}：${cols[L.col].nodes.find((n) => n.id === L.from).name} → ${cols[L.col + 1].nodes.find((n) => n.id === L.to).name} · ${L.n} 个视频`)); flows.append(p);
   }
   svg.append(flows);
   for (const [i, c] of cols.entries()) {
@@ -261,7 +288,7 @@ function drawSankey(host, model) {
     svg.append(mk('text', { x: last ? xs[i] + BAR : xs[i], y: 16, class: 'lf-sk-title', 'text-anchor': last ? 'end' : 'start' }, c.title));
     for (const n of c.nodes) {
       const P = pos[i].get(n.id), g = mk('g', { class: 'lf-sk-node' + (n.gap ? ' gap' : '') }); g.dataset.node = c.id + ':' + n.id; g.dataset.n = n.count;
-      g.append(mk('rect', { x: xs[i], y: P.y, width: BAR, height: Math.max(1, P.h), rx: 2, fill: i === 0 ? PROJECT[n.id][1] : '' }));
+      g.append(mk('rect', { x: xs[i], y: P.y, width: BAR, height: Math.max(1, P.h), rx: 2, fill: i === 0 ? PROJECT[n.id][1] : c.id === 'phase' ? PHASE_COLOR[n.id] : '' }));
       g.append(mk('text', { x: last ? xs[i] - 6 : xs[i] + BAR + 6, y: P.y + Math.max(P.h, 10) / 2 + 4, 'text-anchor': last ? 'end' : 'start' }, `${n.name} ${n.count}`));
       svg.append(g);
     }
@@ -270,9 +297,10 @@ function drawSankey(host, model) {
   return svg;
 }
 
-function renderPanorama(wrap, { model, U, query, group, onFocus, onGroup, onRun }) {
+function renderPanorama(wrap, { model, U, query, group, phase = 'all', onFocus, onGroup, onPhase = () => {}, onRun }) {
   const idx = indexModel(model), C = model.counts, q = query.toLowerCase(), hit = (o) => !q || JSON.stringify(o).toLowerCase().includes(q);
-  wrap.classList.add('lf-pano'); wrap.dataset.group = group;
+  const SM = C.stillMotion || null;
+  wrap.classList.add('lf-pano'); wrap.dataset.group = group; wrap.dataset.phase = phase;
   // 汇总：四段全通 / 到重构未全通 / 未重构 / 未进能力树（补学候选）—— 全部来自 model.counts
   const sum = el('div', undefined, 'lf-summary');
   const chip = (key, n, label, cls = '') => { const c = el('span', undefined, 'lf-chip ' + cls); c.dataset.metric = key; c.append(el('b', String(n)), ' ' + label); return c; };
@@ -290,8 +318,22 @@ function renderPanorama(wrap, { model, U, query, group, onFocus, onGroup, onRun 
   const byDate = (a, b) => String(b.date).localeCompare(String(a.date));
   sum.append(gapList('没进能力树的视频', model.videos.filter((v) => !v.caps.length).sort(byDate), 'no-cap'), gapList('还没重构的视频', model.videos.filter((v) => !v.rebuilt.length).sort(byDate), 'not-rebuilt'));
   wrap.append(sum);
-  const sk = el('div', undefined, 'lf-sankey-wrap'); wrap.append(sk); drawSankey(sk, model);
-  sk.append(el('p', '线宽 = 视频数，颜色 = 来源项目；四列都以视频计（每列合计 ' + C.videos + '），红色节点是掉队的地方。', 'muted lf-sk-note'));
+  // 先静后动：看片子先看不动的、再看动的；代码、重构能力、能力树同口径（数字都来自 model.counts.stillMotion）
+  if (SM) {
+    const sm = el('div', undefined, 'lf-stillmotion'); sm.dataset.role = 'still-motion';
+    sm.append(el('strong', '先静后动'), el('span', '：'));
+    const pbar = el('span', undefined, 'lf-phasebar');
+    for (const [k, label] of [['all', '全部'], ['still', '静 · 不动的'], ['motion', '动 · 动的']]) { const b = el('button', label); b.dataset.phase = k; if (k === phase) b.classList.add('primary'); b.onclick = () => onPhase(k); pbar.append(b); }
+    const line = (k, txt) => { const x = el('span', txt, 'lf-sm-item'); x.dataset.sm = k; return x; };
+    sm.append(pbar,
+      line('videos', `视频 静 ${SM.videos.still} · 先静后动 ${SM.videos.both} · 动 ${SM.videos.motion} · 未归类 ${SM.videos.none}（笔记 静 ${SM.notes.still} 条 / 动 ${SM.notes.motion} 条 / 无依据 ${SM.notes.unsortedNoBasis} 条）`),
+      line('files', `REACode ${C.reacodeFiles} 文件：静层 ${SM.reacodeFiles.still} · 动层 ${SM.reacodeFiles.motion} · 静动混合 ${SM.reacodeFiles.mixed} · 无信号 ${SM.reacodeFiles.none}`),
+      line('rebuilt', `重构能力 静 ${SM.rebuilt.still} · 动 ${SM.rebuilt.motion}`),
+      line('caps', `可执行能力 静 ${SM.caps.still} · 动 ${SM.caps.motion}（动态能力都有静态前置，孤儿 ${SM.prereqs.orphans}）`));
+    wrap.append(sm);
+  }
+  const sk = el('div', undefined, 'lf-sankey-wrap'); wrap.append(sk); drawSankey(sk, model, { colorBy: phase === 'all' ? 'project' : 'phase', phase });
+  sk.append(el('p', '线宽 = 视频数，颜色 = ' + (phase === 'all' ? '来源项目' : '静（蓝）/ 先静后动（紫）/ 动（橙）') + '；每列都以视频计（每列合计 ' + C.videos + '），红色节点是掉队的地方。', 'muted lf-sk-note'));
   // 分组切换
   const gbar = el('div', undefined, 'lf-groupbar'); gbar.append(el('span', '视频分组：'));
   for (const [g, label] of [['branch', '按能力树分支'], ['line', '按能力线'], ['round', '按学习轮次']]) { const b = el('button', label); b.dataset.group = g; if (g === group) b.classList.add('primary'); b.onclick = () => onGroup(g); gbar.append(b); }
@@ -302,7 +344,8 @@ function renderPanorama(wrap, { model, U, query, group, onFocus, onGroup, onRun 
   const box = (c, label, n, key, open = true) => { const d = el('details', undefined, 'lf-group'); d.open = open; d.dataset.group = key; d.append(el('summary', `${label} · ${n}`)); c.append(d); return d; };
   const node = (kind, id, cls) => { const n = el('div', undefined, 'lf-node ' + cls); n.dataset.node = kind + ':' + id; n.tabIndex = 0;
     n.onclick = () => onFocus({ type: kind, id }); n.onkeydown = (e) => { if (e.key === 'Enter') onFocus({ type: kind, id }); }; return n; };
-  const vids = model.videos.filter(hit);
+  const ok = (ph) => phaseMatch(ph || 'none', phase);
+  const vids = model.videos.filter((v) => hit(v) && ok(v.phase));
   const c1 = col('video', `① 视频 · ${vids.length}${q ? ' / ' + C.videos : ''}`);
   for (const g of groupVideos(model, group, vids)) {
     const d = box(c1, g.label, g.items.length, g.key);
@@ -311,20 +354,21 @@ function renderPanorama(wrap, { model, U, query, group, onFocus, onGroup, onRun 
       const t = el('div', undefined, 'lf-txt'), chain = el('span', '', 'lf-chain');
       chain.textContent = [v.rounds.length, v.files.length, v.rebuilt.length, v.caps.length].map((x, i) => (x ? '①②③④'[i] : '·')).join('');
       chain.title = '四段：①轮次 ②原版文件 ③重构能力 ④可执行能力（· = 缺）';
-      t.append(el('strong', v.title), el('small', `${v.date || ''} · ${PROJECT[projectOf(v)][0]}`)); n.append(img, t, chain); d.append(n);
+      n.dataset.phase = v.phase || 'none';
+      t.append(el('strong', v.title), el('small', `${v.date || ''} · ${PROJECT[projectOf(v)][0]}`)); n.append(img, t, phaseBadge(v.phase || 'none', `静 ${v.still?.length || 0} 条 · 动 ${v.motion?.length || 0} 条`), chain); d.append(n);
     }
   }
   const c2 = col('study', `② 初学 REACode · ${C.rounds} 轮 / ${C.reacodeFilesLinked} 文件`);
   const rounds = model.rounds.filter(hit), rd = box(c2, '学习轮次', rounds.length, 'rounds');
   for (const r of rounds) { const n = node('round', r.id, 'lf-round'); const [rh, rt] = roundParts(r); n.append(el('strong', rh), el('span', rt), el('small', `${r.videos.length} 条视频`)); rd.append(n); }
-  const fileGroups = new Map(); for (const f of model.files.filter(hit)) { const top = f.path.includes('/') ? f.path.split('/')[0] + '/' : '（根目录 lab 页）'; if (!fileGroups.has(top)) fileGroups.set(top, []); fileGroups.get(top).push(f); }
+  const fileGroups = new Map(); for (const f of model.files.filter((f) => hit(f) && ok(f.phase))) { const top = f.path.includes('/') ? f.path.split('/')[0] + '/' : '（根目录 lab 页）'; if (!fileGroups.has(top)) fileGroups.set(top, []); fileGroups.get(top).push(f); }
   for (const [top, list] of [...fileGroups].sort((a, b) => b[1].length - a[1].length)) {
     const d = box(c2, 'REACode ' + top, list.length, 'files:' + top, false);
-    for (const f of list) { const n = node('file', f.path, 'lf-file'); n.append(el('code', f.path), el('small', `${f.kind || ''} · ${f.state || ''} · ${f.videos.length} 视频`)); d.append(n); }
+    for (const f of list) { const n = node('file', f.path, 'lf-file'); n.dataset.phase = f.phase || 'none'; n.append(phaseBadge(f.phase), el('code', f.path), el('small', `${f.kind || ''} · ${f.state || ''} · ${f.videos.length} 视频`)); d.append(n); }
   }
   const c3 = col('rebuild', `③ 重构能力 · ${C.rebuilt}`);
   const rebBranch = (b) => { const l = b.caps.map((c) => idx.caps.get(c)?.lines[0]).find(Boolean); return l ? idx.lineBranch.get(l)?.id : null; };
-  const reb = model.rebuilt.filter(hit), rg = new Map();
+  const reb = model.rebuilt.filter((b) => hit(b) && ok(b.phase)), rg = new Map();
   for (const b of reb) { const k = rebBranch(b) || 'none'; if (!rg.has(k)) rg.set(k, []); rg.get(k).push(b); }
   for (const k of [...model.branches.map((b) => b.id), 'none']) {
     const list = rg.get(k); if (!list?.length) continue;
@@ -332,22 +376,24 @@ function renderPanorama(wrap, { model, U, query, group, onFocus, onGroup, onRun 
     for (const b of list.sort((a, c) => (!!c.demo - !!a.demo) || c.videos.length - a.videos.length)) {
       const n = node('rebuilt', b.id, 'lf-rebuilt lf-compact');
       if (b.shots[0]) { const img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = U.ref(b.shots[0]); n.append(img); }
-      const t = el('div', undefined, 'lf-txt'); t.append(el('strong', b.name), el('small', `${b.demo ? '▶ 有演示 · ' : ''}${b.videos.length} 视频 → ${b.caps.length} 能力`)); n.append(t); d.append(n);
+      n.dataset.phase = b.phase || 'none';
+      const t = el('div', undefined, 'lf-txt'); t.append(el('strong', b.name), el('small', `${b.demo ? '▶ 有演示 · ' : ''}${b.videos.length} 视频 → ${b.caps.length} 能力`)); n.append(t, phaseBadge(b.phase)); d.append(n);
     }
   }
   const c4 = col('tree', `④ 能力树 · ${C.branches} 分支 / ${C.lines} 线 / ${C.capabilities} 能力`);
-  const caps = model.caps.filter(hit);
+  const caps = model.caps.filter((c) => hit(c) && ok(c.phase));
   for (const br of model.branches) {
     const inBr = caps.filter((c) => br.lines.includes(c.line)); if (!inBr.length) continue;
     const d = box(c4, br.name, inBr.length, 'branch:' + br.id);
     for (const lid of br.lines) {
       const list = inBr.filter((c) => c.line === lid); if (!list.length) continue;
-      const h = node('line', lid, 'lf-line'); h.append(el('strong', idx.lines.get(lid)?.name || lid), el('small', `${list.length} 个能力`)); d.append(h);
-      for (const c of list) { const n = node('cap', c.id, 'lf-cap'); n.append(el('strong', c.name), el('code', c.id), practiceBadge(c), capRunButton(c, onRun)); d.append(n); }
+      const ns = list.filter((c) => c.phase === 'still').length;
+      const h = node('line', lid, 'lf-line'); h.append(el('strong', idx.lines.get(lid)?.name || lid), el('small', `${list.length} 个能力 · 静 ${ns} → 动 ${list.length - ns}`)); d.append(h);
+      for (const c of lineCaps(model, lid, list)) { const n = capNode(node, c, onRun, idx); n.append(practiceBadge(c), capRunButton(c, onRun)); d.append(n); }
     }
   }
   const loose = caps.filter((c) => !c.line || !idx.lineBranch.has(c.line));
-  if (loose.length) { const d = box(c4, '未归能力线', loose.length, 'loose'); for (const c of loose) { const n = node('cap', c.id, 'lf-cap'); n.append(el('strong', c.name), el('code', c.id), practiceBadge(c), capRunButton(c, onRun)); d.append(n); } }
+  if (loose.length) { const d = box(c4, '未归能力线', loose.length, 'loose'); for (const c of loose) { const n = capNode(node, c, onRun, idx); n.append(practiceBadge(c), capRunButton(c, onRun)); d.append(n); } }
   wrap.dataset.videos = c1.querySelectorAll('.lf-node').length;
   return { redraw: () => {} };
 }
@@ -405,6 +451,17 @@ export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav
   info.append(el('h2', v.title), el('p', `${v.date || '日期未知'} · ${v.project || ''} · ${v.statusLabel || ''}${v.frames ? ' · ' + v.frames + ' 帧' : ''}`, 'muted'));
   if (v.caption) info.append(el('blockquote', v.caption));
   info.append(a); media.append(info); s1.append(media);
+  // 先静后动：先写看到的不动的，再写动的；没有依据的条目单列，不编造
+  const obs = el('div', undefined, 'lw-sm'); obs.dataset.role = 'still-motion'; obs.dataset.phase = v.phase || 'none';
+  const colSM = (k, title, items) => {
+    const c = el('div', undefined, 'lw-sm-col ph-' + k); c.dataset.phase = k; c.append(el('h4', `${title} · ${items.length} 条`));
+    if (!items.length) c.append(el('p', k === 'still' ? '笔记里没写到不动的部分。' : '笔记里没写到动的部分。', 'muted'));
+    const ul = el('ul', undefined, 'lw-list'); for (const x of items) { const li = el('li', x.text); if (x.by?.length) li.append(el('small', ' ← ' + x.by.join(' / '), 'muted')); if (x.both) li.classList.add('is-both'); ul.append(li); } c.append(ul); return c;
+  };
+  obs.append(colSM('still', '① 先看静 · 不动的（地形 / 建筑 / 构图 / 配色 / 光照 / 材质）', v.still || []), el('span', '→', 'lf-arrow'), colSM('motion', '② 再看动 · 动的（浪 / 云 / 单位 / 粒子 / 镜头 / 生长）', v.motion || []));
+  const nob = (v.unsorted || []).filter((x) => x.kind === 'nobasis'), logs = (v.unsorted || []).length - nob.length;
+  if (nob.length || logs) { const d = el('details', undefined, 'lw-sm-none'); d.dataset.role = 'unsorted'; d.append(el('summary', `未归类 ${nob.length} 条（没有静 / 动依据，不编造）${logs ? ` · 另有 ${logs} 条学习过程日志` : ''}`)); const ul = el('ul', undefined, 'lw-list'); for (const x of nob) ul.append(el('li', x.text)); d.append(ul); obs.append(d); }
+  s1.append(obs);
   // ② 学习
   const s2 = step(2, '初学 REACode · 第一次学会', 'STUDY-INDEX 里学这条视频的轮次，学到了什么，以及落在 REACode 的原版实现 / 实验文件。');
   if (v.learned) s2.append(el('p', v.learned, 'lw-learned'));
@@ -417,20 +474,22 @@ export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav
   const s3 = step(3, '重构能力 · 重新构造出来的能力', '把学到的东西重新构造成一个能力：能做什么、能跑的演示、和视频同效果的截图对照。');
   const rebuilt = v.rebuilt.map((x) => idx.rebuilt.get(x)).filter(Boolean);
   if (!rebuilt.length) s3.append(el('p', '这条视频还没有重新构造出独立的能力（学到了，但没有成形的演示 / 模块）。', 'lw-gap'));
-  for (const b of rebuilt) s3.append(rebuiltCard(b, U, { compareThumb: U.thumb(v) }));
+  for (const b of orderStill(rebuilt)) s3.append(rebuiltCard(b, U, { compareThumb: U.thumb(v) }));
   // ④ 能力树位置
   const s4 = step(4, '能力树位置', '重构能力归到哪个分支、哪条能力线；可执行能力能一键送进系统工坊。');
-  const caps = v.caps.map((x) => idx.caps.get(x)).filter(Boolean);
+  const caps = orderStill(v.caps.map((x) => idx.caps.get(x)).filter(Boolean));
   const lines = [...new Set([...caps.flatMap((c) => c.lines), ...v.lines])];
   const tl = el('ul', undefined, 'lw-list');
-  for (const l of lines) { const L = idx.lines.get(l); if (!L) continue; const li = el('li'); li.append(el('small', (idx.lineBranch.get(l)?.name || '') + ' › '), el('strong', L.name)); const cs = caps.filter((c) => c.lines.includes(l)); if (cs.length) li.append(el('span', ' · ' + cs.map((c) => c.name).join('、'), 'muted')); tl.append(li); }
+  for (const l of lines) { const L = idx.lines.get(l); if (!L) continue; const li = el('li'); li.append(el('small', (idx.lineBranch.get(l)?.name || '') + ' › '), el('strong', L.name)); const cs = caps.filter((c) => c.lines.includes(l)); if (cs.length) li.append(el('span', ' · ' + cs.map((c) => `${PHASE[c.phase]?.[0] || ''}·${c.name}`).join(' → '), 'muted')); tl.append(li); }
   if (tl.children.length) s4.append(tl); else s4.append(el('p', '没有归到能力线。', 'lw-gap'));
   // ⑤ 系统工坊实践
   const s5 = step(5, '系统工坊实践检验', '每个可执行能力都在系统工坊真跑一次：同一条加入路由 → 改造 Worker 生成候选 → 验证 Worker 验证 → 实景预览 → 放弃候选。');
   if (!caps.length) s5.append(el('p', '没有可执行能力，无法实践检验。', 'lw-gap'));
   for (const c of caps) {
     const row = el('div', undefined, 'lw-cap'); row.dataset.cap = c.id;
-    const t = el('div', undefined, 'lf-txt'); t.append(el('strong', c.name), el('code', c.id), el('span', ` L${c.level} · ${c.tier}/${c.layer}`, 'muted'), practiceBadge(c));
+    row.dataset.phase = c.phase || 'none';
+    const t = el('div', undefined, 'lf-txt'); t.append(phaseBadge(c.phase), el('strong', c.name), el('code', c.id), el('span', ` L${c.level} · ${c.tier}/${c.layer}`, 'muted'), practiceBadge(c));
+    if (c.phase === 'motion' && c.requires?.length) t.append(el('small', '前置静态能力：' + c.requires.map((x) => idx.caps.get(x)?.name || x).join('、'), 'lw-detail'));
     if (c.practice?.detail) t.append(el('small', c.practice.detail, 'lw-detail'));
     row.append(t);
     const shot = c.practice?.shot || c.e2eShots?.[0];
@@ -442,7 +501,7 @@ export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav
 
 function rebuiltCard(b, U, { compareThumb = null } = {}) {
   const card = el('article', undefined, 'lr-card'); card.dataset.rebuilt = b.id;
-  const h = el('header'); h.append(el('strong', b.name));
+  const h = el('header'); h.append(phaseBadge(b.phase), el('strong', b.name));
   if (b.demo) { const a = el('a', '▶ 打开演示'); a.href = U.ref(b.demo); a.target = '_blank'; a.rel = 'noopener'; a.className = 'lr-demo'; h.append(a); } else h.append(el('small', '无独立演示页', 'muted'));
   card.append(h);
   if (b.does.length) { const ul = el('ul', undefined, 'lr-does'); for (const d of b.does.slice(0, 4)) ul.append(el('li', d)); card.append(ul); }
@@ -456,6 +515,8 @@ function rebuiltCard(b, U, { compareThumb = null } = {}) {
   card.append(more);
   return card;
 }
+
+const orderStill = (list) => { const r = { still: 0, motion: 1 }; return list.map((x, i) => [x, i]).sort((a, b) => (r[a[0].phase] ?? 0) - (r[b[0].phase] ?? 0) || a[1] - b[1]).map((x) => x[0]); };
 
 /* ---------------- 重构能力卡片 ---------------- */
 export function renderRebuilt(host, { model, repoRoot, refRoot, query = '', onFocus = () => {} }) {

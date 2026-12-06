@@ -8,16 +8,46 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRANCHES } from '../../../townscaper-web/REACodeRefactoring/src/core/capability-tree.js';
 import { buildCapabilityEvolution } from '../../../townscaper-web/REACodeRefactoring/src/core/capability-evolution.js';
+import { buildCapabilityLineage } from '../../../townscaper-web/REACodeRefactoring/src/core/capability-lineage.js';
+import { splitNote, classifyCode, capabilityPhase, orderStillFirst, stillPrereqs } from '../../../townscaper-web/REACodeRefactoring/src/core/still-motion.js';
 
 const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const R = 'townscaper-web/REACodeRefactoring', RC = 'townscaper-web/REACode', CAT = 'TigerMessenger/src/scene-authoring/catalog';
 const OUT = path.join(workspace, CAT, 'learning-pipeline.json');
+const OUT_SM = path.join(workspace, CAT, 'reacode-still-motion.json');
 const abs = (p) => path.join(workspace, p);
 const exists = (p) => fs.existsSync(abs(p));
 const readJson = (p, fallback = null) => { try { return JSON.parse(fs.readFileSync(abs(p), 'utf8')); } catch { return fallback; } };
 const loadWindow = (p, key) => { const w = {}; new Function('window', fs.readFileSync(abs(p), 'utf8'))(w); return w[key]; };
 const uniq = (a) => [...new Set(a.filter((x) => x !== undefined && x !== null && x !== ''))];
 const VIDEO_ID = /^\d{15,20}$/;
+const readText = (p) => { try { return fs.readFileSync(abs(p), 'utf8'); } catch { return null; } };
+const codeCache = new Map();
+const codeOf = (p) => { if (!codeCache.has(p)) { const t = readText(p); codeCache.set(p, t == null ? null : classifyCode(t)); } return codeCache.get(p); };
+
+/**
+ * 「先静后动」第 2 段：REACode 每个原版文件按代码信号归 静层（几何 / 网格 / 材质 / 调色 / 布局）
+ * 或 动层（模拟 / 动画 / 时间驱动 / 交互）；两边都有足量信号的是「静动混合」，列成清单（只读，不改 REACode）。
+ */
+export function buildReacodeStillMotion() {
+  const status = readJson(`${CAT}/reacode-file-status.json`);
+  const rows = status.rows.map((r) => {
+    const c = codeOf(`${RC}/${r.source}`);
+    return c ? { path: r.source, kind: r.kind || null, phase: c.phase, still: c.still, motion: c.motion, stillSignals: c.stillSignals, motionSignals: c.motionSignals }
+      : { path: r.source, kind: r.kind || null, phase: 'none', still: 0, motion: 0, stillSignals: {}, motionSignals: {}, missing: true };
+  });
+  const count = (ph) => rows.filter((r) => r.phase === ph).length;
+  const mixed = rows.filter((r) => r.phase === 'mixed').sort((a, b) => Math.min(b.still, b.motion) - Math.min(a.still, a.motion) || a.path.localeCompare(b.path));
+  return {
+    schemaVersion: 1,
+    generator: 'TigerMessenger/tools/refactor/build-learning-pipeline.mjs buildReacodeStillMotion()',
+    rule: 'townscaper-web/REACodeRefactoring/src/core/still-motion.js classifyCode：静信号 = 几何/网格/材质/布局/光照，动信号 = uTime/时钟/dt/步进/运动学/动画/群体/交互/定时器；每族封顶 8，去注释后计数。none = 两边都 <3；mixed = 两边都 ≥3、各占 ≥1/5、各 ≥2 族',
+    total: rows.length,
+    counts: { still: count('still'), motion: count('motion'), mixed: count('mixed'), none: count('none') },
+    mixed: mixed.map((r) => ({ path: r.path, still: r.still, motion: r.motion, stillSignals: r.stillSignals, motionSignals: r.motionSignals })),
+    rows,
+  };
+}
 
 export function buildLearningPipeline() {
   const learn = loadWindow(`${R}/learn/data.js`, 'LEARN');
@@ -93,6 +123,8 @@ export function buildLearningPipeline() {
       u.videos.push(id); u.modules.push(...modules); u.shots.push(...shots); if (does) u.does.push(does);
     }
     const note = cleanNote(item.note || item.learned);
+    // 先静后动：整条学习笔记（不是截断后的 360 字）拆成 静 / 动 两层，每条带命中的词；没依据的进未归类，不编造
+    const sm = splitNote(note), clip = (xs) => xs.map((x) => ({ text: short(x.text, 140), by: x.by, ...(x.both ? { both: true } : {}) }));
     videos.push({
       id, date: item.date, project: item.project, topic: item.topic, status: item.status, statusLabel: statusLabel[item.status] || item.status,
       title: short(note.split(/[。；;\n]/)[0] || ins.verdict || caption.get(id) || '视频 ' + id, 48),
@@ -107,6 +139,7 @@ export function buildLearningPipeline() {
       rounds: roundsOf.get(id) || [],
       files: uniq(filesOf.get(id) || []),
       rebuilt: keys, caps: [], lines: [],
+      phase: sm.phase, still: clip(sm.still), motion: clip(sm.motion), unsorted: sm.unsorted.map((x) => ({ text: short(x.text, 140), kind: x.kind })),
     });
   }
   // 原版实验页 → 重构演示页（lab-map），原版模块 → 重构落点（file-status targets）
@@ -125,6 +158,9 @@ export function buildLearningPipeline() {
     const linked = uniq([...fromLab, ...fromTarget].filter((f) => shared.includes(f) || fromLab.includes(f)));
     u.files = linked.length ? linked : uniq(shared);
     for (const f of u.files) fileLinks.push([f, u.id]);
+    const code = u.modules.map((m) => codeOf(`${R}/${m}`)).find((c) => c && c.phase !== 'none') || null;
+    const ph = capabilityPhase({ name: u.name, does: u.does.join(' ') }, code);
+    u.phase = ph.phase; u.phaseBy = ph.by;
   }
 
   // ── ④ 能力树：成熟度目录里的去重可执行能力 ──
@@ -149,13 +185,20 @@ export function buildLearningPipeline() {
     let e2eShots = [];
     try { e2eShots = fs.readdirSync(abs('TigerMessenger/' + shotDir)).filter((f) => /\.(png|jpg)$/.test(f)).sort().slice(0, 3).map((f) => `TigerMessenger/${shotDir}/${f}`); } catch {}
     const p = results[row.id];
+    const ph = capabilityPhase(row, mod ? codeOf(`${R}/${mod}`) : null);
     return {
       id: row.id, name: row.name, tier: row.tier, layer: row.layer || null, line: lines[0] || null, lines,
       level: row.level, strictLevel: row.strictLevel, reached: row.reached || [], missing: row.missing || [], evidence: ev,
       original: orig || null, module: mod || null, videos: vids, rebuilt: units, files: orig && statusOf.has(orig) ? [orig] : [],
       e2eShots, practice: p ? practiceOf(p, practice.generatedAt) : null,
+      phase: ph.phase, phaseBy: ph.by, phaseTerms: ph.terms, requires: [], requiresVia: null,
     };
   });
+  // 先静后动第 4 段：动态能力的前置 = 对应的静态能力（同一份代码 → 同线 → 前置线 → 同分支，逐级就近，按对应度取前 3；找不到的列为孤儿）
+  const lineage = buildCapabilityLineage(evolution, {});
+  const lineRequires = Object.fromEntries(lineage.lines.filter((l) => l.kind === 'line').map((l) => [l.id, l.requires.map((r) => r.id)]));
+  const pre = stillPrereqs(caps, lineRequires, (l) => branchOf.get(l));
+  for (const c of caps) if (c.phase === 'motion') { c.requires = pre.prereqs.get(c.id) || []; c.requiresVia = pre.via.get(c.id) || null; }
   const capById = new Map(caps.map((c) => [c.id, c]));
   for (const c of caps) for (const u of c.rebuilt) { const unit = rebuilt.get(u); if (unit) unit.caps.push(c.id); }
   for (const u of rebuilt.values()) { u.caps = uniq(u.caps); u.lines = uniq([...u.caps.flatMap((c) => capById.get(c).lines), ...u.videos.flatMap((v) => eventLines.get(v) || [])]); }
@@ -168,11 +211,12 @@ export function buildLearningPipeline() {
     const capLine = v.caps.map((c) => capById.get(c).lines[0]).find(Boolean);
     v.branch = capLine ? branchOf.get(capLine) || null : null;
   }
-  const lines = BRANCHES.flatMap((b) => b.lines.map((l) => ({ id: l, name: familyName.get(l) || l, branch: b.id, caps: caps.filter((c) => c.lines.includes(l)).map((c) => c.id), videos: videos.filter((v) => v.lines.includes(l)).map((v) => v.id) })));
+  const lines = BRANCHES.flatMap((b) => b.lines.map((l) => ({ id: l, name: familyName.get(l) || l, branch: b.id, caps: orderStillFirst(caps.filter((c) => c.lines.includes(l)), (c) => c.phase).map((c) => c.id), videos: videos.filter((v) => v.lines.includes(l)).map((v) => v.id) })));
 
   // 原版文件：只收被某个视频或重构能力关联到的（全集数字仍写在 counts.reacodeFiles）
   const linkedFiles = uniq([...videos.flatMap((v) => v.files), ...[...rebuilt.values()].flatMap((u) => u.files), ...caps.flatMap((c) => c.files)]);
-  const files = linkedFiles.map((f) => { const r = statusOf.get(f) || {}; return { path: f, kind: r.kind || null, state: r.state || null, videos: videos.filter((v) => v.files.includes(f)).map((v) => v.id), rebuilt: [...rebuilt.values()].filter((u) => u.files.includes(f)).map((u) => u.id) }; });
+  const smReport = buildReacodeStillMotion(), smOf = new Map(smReport.rows.map((r) => [r.path, r.phase]));
+  const files = linkedFiles.map((f) => { const r = statusOf.get(f) || {}; return { path: f, kind: r.kind || null, state: r.state || null, phase: smOf.get(f) || 'none', videos: videos.filter((v) => v.files.includes(f)).map((v) => v.id), rebuilt: [...rebuilt.values()].filter((u) => u.files.includes(f)).map((u) => u.id) }; });
 
   const rebuiltList = [...rebuilt.values()].sort((a, b) => b.videos.length - a.videos.length || a.name.localeCompare(b.name, 'zh'));
   const practiced = caps.filter((c) => c.practice);
@@ -203,6 +247,18 @@ export function buildLearningPipeline() {
     practiceFail: practiced.filter((c) => c.practice.mode === 'fail').length,
     builtins: (maturity.builtins || []).length,
   };
+  // 先静后动各段计数（同一份数据，页面只读）
+  const vph = (ph) => videos.filter((v) => v.phase === ph).length;
+  counts.stillMotion = {
+    notes: { still: videos.reduce((n, v) => n + v.still.length, 0), motion: videos.reduce((n, v) => n + v.motion.length, 0),
+      unsortedLog: videos.reduce((n, v) => n + v.unsorted.filter((x) => x.kind === 'log').length, 0), unsortedNoBasis: videos.reduce((n, v) => n + v.unsorted.filter((x) => x.kind === 'nobasis').length, 0) },
+    videos: { still: vph('still'), motion: vph('motion'), both: vph('both'), none: videos.filter((v) => !v.phase).length },
+    reacodeFiles: smReport.counts,
+    filesLinked: { still: files.filter((f) => f.phase === 'still').length, motion: files.filter((f) => f.phase === 'motion').length, mixed: files.filter((f) => f.phase === 'mixed').length, none: files.filter((f) => f.phase === 'none').length },
+    rebuilt: { still: rebuiltList.filter((u) => u.phase === 'still').length, motion: rebuiltList.filter((u) => u.phase === 'motion').length },
+    caps: { still: caps.filter((c) => c.phase === 'still').length, motion: caps.filter((c) => c.phase === 'motion').length },
+    prereqs: { module: [...pre.via.values()].filter((x) => x === 'module').length, line: [...pre.via.values()].filter((x) => x === 'line').length, requires: [...pre.via.values()].filter((x) => x === 'requires').length, branch: [...pre.via.values()].filter((x) => x === 'branch').length, orphans: pre.orphans.length },
+  };
   // 成熟度：每一级有证据的能力数（不是“最高停在哪一级”的分布）
   const evidenceByLevel = Object.fromEntries((maturity.levels || []).map((l) => [l.n, caps.filter((c) => c.reached.includes(l.n)).length]));
   return {
@@ -215,6 +271,7 @@ export function buildLearningPipeline() {
       { id: 'rebuild', name: '重构能力', means: '重新构造出来的能力本身：能做什么、可运行的演示、效果截图' },
       { id: 'tree', name: '能力树', means: '重构能力归入分支 / 能力线，可执行能力接入系统工坊' },
     ],
+    stillMotion: { rule: '先静后动：看片子先看不动的（地形 / 建筑 / 构图 / 配色 / 光照 / 材质），再看动的（浪 / 云 / 单位 / 粒子 / 镜头 / 生长）；代码与能力同口径', source: 'townscaper-web/REACodeRefactoring/src/core/still-motion.js', report: `${CAT}/reacode-still-motion.json`, orphans: pre.orphans },
     counts, levels: (maturity.levels || []).map((l) => ({ n: l.n, key: l.key, short: l.short, name: l.name })), evidenceByLevel,
     practice: practice ? { generatedAt: practice.generatedAt, runner: practice.runner, note: practice.note || '' } : null,
     branches: BRANCHES.map((b) => ({ id: b.id, name: b.name, does: b.does, lines: b.lines })),
@@ -224,14 +281,17 @@ export function buildLearningPipeline() {
 
 const stable = (m) => JSON.stringify(m, null, 1);
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const model = buildLearningPipeline();
+  const model = buildLearningPipeline(), sm = buildReacodeStillMotion();
   if (process.argv.includes('--check')) {
-    const cur = readJson(`${CAT}/learning-pipeline.json`);
-    if (!cur) { console.error('learning-pipeline.json 不存在'); process.exit(1); }
-    const a = stable({ ...cur, generatedAt: 0 }), b = stable({ ...model, generatedAt: 0 });
-    if (a !== b) { console.error('learning-pipeline.json 与输入不一致：在 TigerMessenger 目录重跑 node tools/refactor/build-learning-pipeline.mjs'); process.exit(1); }
-    console.log('learning-pipeline.json 与输入一致'); process.exit(0);
+    for (const [file, built] of [['learning-pipeline.json', model], ['reacode-still-motion.json', sm]]) {
+      const cur = readJson(`${CAT}/${file}`);
+      if (!cur) { console.error(file + ' 不存在'); process.exit(1); }
+      if (stable({ ...cur, generatedAt: 0 }) !== stable({ ...built, generatedAt: 0 })) { console.error(file + ' 与输入不一致：在 TigerMessenger 目录重跑 node tools/refactor/build-learning-pipeline.mjs'); process.exit(1); }
+    }
+    console.log('learning-pipeline.json / reacode-still-motion.json 与输入一致'); process.exit(0);
   }
-  fs.writeFileSync(OUT, stable({ ...model, generatedAt: new Date().toISOString() }) + '\n');
+  const at = new Date().toISOString();
+  fs.writeFileSync(OUT, stable({ ...model, generatedAt: at }) + '\n');
+  fs.writeFileSync(OUT_SM, stable({ ...sm, generatedAt: at }) + '\n');
   console.log(path.relative(workspace, OUT), JSON.stringify(model.counts));
 }
