@@ -8560,12 +8560,12 @@ window.PIPELINE = {
         "fromId": "818857408848130048",
         "toId": "832633189277409280",
         "type": "extends",
-        "reason": "既有逐帧记录指出同工具新增投影，软地形与硬建筑需分层混合。",
+        "reason": "同一工具逐帧重核：地形三次崩解走等值面、末段塔与两排房子屋顶是平面硬棱，软地形与硬建筑需分层混合。",
         "evidence": [
           {
             "id": "832633189277409280",
             "field": "note",
-            "value": "192帧全核（2张联系表+3张原尺寸）；同一工具的带投影录屏，确认地形走等值面、房子是独立硬边几何；【r56 C04 已补 + 本轮核账收口】'地形圆角+建筑硬棱'分层混合在 field-surface-c04.js：layeredPlan 把房子挡在占位场外、housesAt 与地形同一区块时窗缩没/抬升/重长、houseTriangles 出人字屋顶/烟囱/门洞硬边几何，field-surface-3d.html「房子硬边分层」可切回熔化对照，碎块投影/变暗/带状水线/镜像倒影同页在位；本轮新增 houseSupport 足印着座检查，实测修两栋房（A 细柱顶房悬空 1.25 格、B 靠塔房被塔缘埋 1.5 格），新测 tests/field-surface-layered.mjs 6 项（静止态体素一致/闭合/确定性/硬边-圆角对比/着座/时窗同步）PASS，判为 done；残差=原工具精确形态与参数不可知，属已声明近似"
+            "value": "192帧全核（sheet-00/01 重抽全看；三次崩解 f0035-45/f0079-89/f0152-65，末段塔+两排房子屋顶为平面硬棱）；补可重跑命令：field-surface.mjs、field-surface-layered.mjs（硬边 22/26 面轴对齐+4 面屋顶坡）、field-surface-browser.cjs 全 PASS"
           }
         ],
         "basis": "existing-review"
@@ -9566,6 +9566,20 @@ window.PIPELINE = {
       }
     ],
     "completionReviews": {
+      "926834721392340992": {
+        "priority": "低",
+        "workType": "校准与证据补全",
+        "reason": "主体已落地：团旗自由端改成硬边直切（默认开，?cuttails=0 回旧三型）并有 bannerTailProfile 读数；剩余只有 hoist 靠杆亮带，420² 源帧上旗布 20px、渐变 3–4px 读不出，属推测实现，不阻塞其他能力。",
+        "nextAction": "找更高分辨率的同片源帧或原尺寸截图复核 hoist 靠杆亮带；读得出则在 banner.js 加亮带参数与读数，读不出则维持推测实现并在 note 标明证据上限。",
+        "acceptance": "高分辨率帧上靠杆亮带宽度/渐变有量化读数并与 bannerTailProfile 同测；或明确记录源分辨率上限；不以演示页能打开代替完整验收。",
+        "sourceGap": "hoist 靠杆亮带在 420² 源帧读不出（旗布 20px、渐变 3–4px），属推测实现",
+        "sourceEvidence": {
+          "status": "partial",
+          "where": "src/core/banner.js#bannerTailProfile · src/badnorth/battle.js#flagTail/setBannerCutTails · index.html?scene=badnorth&cuttails=0",
+          "note": "776帧全核（8表+4×全景+薄荷12×/红旗14×裁切）；f0760 定案：三面团旗自由端是硬边直切（竖直白边不断、下缘直边、直角），已把队伍旗尾改成 straight（默认开，?cuttails=0 可回旧三型），新增 bannerTailProfile 读数（直切 endShare 1/notch 0 vs fork .801 triples .712 swallow .547）；仍缺：hoist 靠杆亮带在 420² 源帧读不出（旗布20px、渐变3-4px），属推测实现"
+        },
+        "basis": "本次工程补全优先级判断（r64 新增）；不更改原库 partial 状态，不代表本轮实现验收"
+      },
       "883447205176238083": {
         "priority": "中",
         "workType": "接入实现",
@@ -10619,16 +10633,16 @@ window.PIPELINE = {
       "1459169210752507904": {
         "priority": "中",
         "workType": "机制与接口补全",
-        "reason": "上游 r230 已把补丁内角偏差消到 0°，补丁级刚性目标达成；剩余是缝格过渡带与 family 存根两项局部残差，排在共享结构与组合阻塞之后。",
-        "nextAction": "先修 cell.family 换基后未更新的存根（patchLayout spread 读数失真 43.46°），再处理 35 格反向补丁缝：真解是给补丁间重划三角过渡带而不是继续压 scale；偏离三族 >5° 的 5.6% 格随过渡带一并核。浏览器探针（grid-graph.html?mode=patch&rigid=20&square=1）补一轮实测。",
-        "acceptance": "cell.family 换基后读数与原片补丁归属一致；补丁缝反向格清零且过渡带三角与原片结构对图核验；浏览器探针跑通并留截图；不以演示页能打开代替完整验收。",
-        "sourceGap": "补丁缝 35 格反向（根因=缝上四边格未退化成三角，需重划三角过渡带，约1-1.5轮）、cell.family 仍是换基前存根（maxSpreadDeg 42.68° 失真）、偏离三族 >5° 的格 5.6%",
+        "reason": "上游学习轮已把「带宽↔正方↔针」三重锁定量成 7 档曲线并证明三者互斥（保持精确正方 → 带宽锁 2.65 格/针 64；snapCap 压窄 → 补丁内角偏差 p50 17–25°），参数层面没有第三解；剩余是生成期补丁相位这一结构性改动，会牵动 grid-patch-rigid 全部基线。",
+        "nextAction": "在生成期切补丁相位（让缝两侧同一原始顶点不被拉开 2.8–3.7 格）：先在 grid.js#patchLatticeBlocks 开 opt-in 原型、对 7 档曲线同口径重量，确认带宽 1 格且角偏差 0° 后再拍板替换基线；浏览器探针 grid-graph.html?mode=patch 补一轮实测截图。",
+        "acceptance": "opt-in 下缝带恒 1 格、带内近等边、0 根长针且补丁内角偏差 p50 0.00°；grid-patch-rigid 基线变更逐项说明；浏览器探针留截图；不以演示页能打开代替完整验收。",
+        "sourceGap": "生成期切补丁相位（两侧同一原始顶点被放到隔 2.8–3.7 格），需改拓扑与基线，待拍板",
         "sourceEvidence": {
           "status": "partial",
-          "where": "src/core/grid.js#unshearPatches · src/core/grid-wireframe.js#patchLayout · grid-graph.html?mode=patch&square=1",
-          "note": "609帧全核（sheet-01 本轮重看 + r229–r233 全片）；补丁内换基已成精确正方（角偏差 p50/p90 0.00°/0.00°，拓扑一格未动），r244 把残差量到边级：缝上 35 格反向（18 四边 + 17 三角），其 116 条边里 74 条在 quad↔tri 交界（seam 512 / patchRim 仅 28），边界顶点 469/1519；本轮再否掉第 7 条（只压补丁私有点 → 反向 87、角偏差 p90 69.81°）与第 8 条（等比收缩放到 0.545 仍 3 反向）折中，两条写完即回滚，src 逐字未改。仍缺：独立过渡顶点表（须动拓扑，1.5–2 轮）、cell.family 存根口径。"
+          "where": "src/core/grid.js#patchLatticeBlocks+#stitchPatchSeams · grid-graph.html?mode=patch",
+          "note": "609帧全核（sheet-00 本轮实看，0.000–3.990s：8 块红格补丁、缝带恒 1 格、带内近等边三角、0 根长针）；本轮把「带宽↔正方↔针」三重锁定量成 7 档曲线（新增角偏差轴）：保持精确正方时带宽锁 2.65 格/针 64，用 snapCap 压到 0.36 格/针 4–11 时补丁内角偏差 p50 从 0.00° 涨到 17–25°（片内精确 90°）⇒ 三者互斥、无第三组参数；src 零改动。仍缺：生成期切补丁相位（让两侧同一原始顶点不被放到隔 2.8–3.7 格），会牵动 grid-patch-rigid 全部基线，需拍板"
         },
-        "basis": "本次工程补全优先级判断（2026-11-25 按上游 r231 新记录重评）；不更改原库 partial 状态，不代表本轮实现验收"
+        "basis": "本次工程补全优先级判断（r64 按上游最新记录重评）；不更改原库 partial 状态，不代表本轮实现验收"
       },
       "1458921394855718917": {
         "priority": "高",
