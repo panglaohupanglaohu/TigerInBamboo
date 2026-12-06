@@ -9,6 +9,7 @@ import {buildNav} from './navgraph.js';
 import {samplePath, smoothRoutedPath, ribbonCells} from '../core/path-samples.js';
 import {navMeshFromLayeredGraph, buildVertexField, buildFaceDirs, flowAt, buildPolyField, guardedFlowAt, funnelPath} from './navmesh-flow.js';
 import {buildFinePortals, UNIT_HEIGHT} from './fine-portals.js';
+import {makeSoftGround} from '../badnorth/soft-ground.js';
 /** 楼梯几何与 world/navlayer.js 画的一致：低格贴墙一侧 rise·3 级，每级进深 0.11，宽 min(0.36, 0.6·边长)。 */
 export const STAIR_STEP_DEPTH=.11,STAIR_STEPS_PER_LEVEL=3,LADDER_RUNG=.08;
 export const FLOW_MODES=['vertex','poly'];
@@ -87,13 +88,15 @@ export class BattleNavigation {
       // 换层：对准楼梯中线（片子里一列人沿台阶一级级上去），没有楼梯几何（悬崖边的 1 级落差）就照旧朝格心
       const st=this.stairBetween(plan.from.cell,plan.next.cell);
       if(st){const m=st.mid,n=plan.next;return{x:m.x+(n.x-m.x)*.18,z:m.z+(n.z-m.z)*.18};}
-      return plan.next;
+      // r64：融合地形（softTops）几乎每格差一级、画成连续坡面 —— 这种无楼梯的 1 级软坡按同层走（通口前视 + 连续流场），
+      // 否则整岛的连续流向从不被调用（mixed 实测 steer=0），人群一格格朝格心折线走
+      if(!this.#softRamp(plan.from,plan.next))return plan.next;
     }
     if(!plan||plan.arrived)return plan?.next;
     const edge=this.graph.adj[plan.from.id].find(e=>e.to===plan.next.id)?.portal?.edge;
     if(edge===undefined)return plan.next;
     const pts=plan.from.cell.pts,next=plan.next,following=this.graph.nodes[plan.tree.next[next.id]]??plan.goal;
-    const fa=this.fine?.aperture(plan.from.id,edge),pa=fa?.p?fa.p:pts[edge],pb=fa?.p?fa.q:pts[(edge+1)%pts.length];
+    const fa=this.fine?.aperture(plan.from.id,edge,plan.next.id),pa=fa?.p?fa.p:pts[edge],pb=fa?.p?fa.q:pts[(edge+1)%pts.length];
     let base=portalAim(unit,pa,pb,next,following,{radius:unit.radius??this.radius})??(fa?.p?{x:(pa.x+pb.x)/2,z:(pa.z+pb.z)/2}:next);
     if(fa?.p&&(fa.t0>1e-9||fa.t1<1-1e-9))base=this.#throughAperture(unit,pa,pb,base);
     if(this.continuousFlow){this.flowStats.steer++;const aim=this.flowAim(unit,plan,base);if(aim){this.flowStats.used++;return aim;}this.flowStats.rejected++;}
@@ -124,7 +127,8 @@ export class BattleNavigation {
       if(Math.hypot(x-p.x,z-p.z)+1e-9<radius){
         const incident=this.world.grid.vertexCells?.get(p.id)??[];
         // A disk at an L-shaped corner must not spill into the missing diagonal.
-        for(const id of incident)if(id!==c.id&&this.graph.at(this.world.cells[id],node.floor)<0)return false;
+        // r64：融合地形的 1 级软坡是连续坡面，不是缺口 —— 角上那格差一级且是软坡格（顶=地面、图里有该层节点）时不算溢出
+        for(const id of incident)if(id!==c.id&&this.graph.at(this.world.cells[id],node.floor)<0&&!this.#softCornerOk(node,this.world.cells[id]))return false;
       }
     }
     if(this.fine&&!this.fine.fits(node,x,z,radius))return false;
@@ -145,12 +149,16 @@ export class BattleNavigation {
       const node=b?(b.id===plan.next.cell.id?plan.next:plan.from):null;
       if(ok(a)&&ok(b)&&node&&(!radius||this.discFits(node,x,z,radius))){unit.x=x;unit.z=z;unit.navFloor=node.floor;return true;}
     }
+    // r64：起点已经贴墙（身体压进不可走边 —— 登岸 / 出生 / 击退落点）时，旧规则第 0 个采样就是起点本身 → 每一步都作废、永久卡死
+    // （mixed 实测一名维京人贴海边 0.029 原地 600+ 帧）。脱困：逐点离墙距离不比起点更近即放行，仍只在 from/next 两格内走。
+    const c0=this.index.cellAt(unit.x,unit.z),n0=c0?(c0.id===plan.next.cell.id?plan.next:c0.id===plan.from.cell.id?plan.from:null):null;
+    const escape=!!radius&&!!n0&&!this.discFits(n0,unit.x,unit.z,radius),clear0=escape?this.#wallClear(n0,unit.x,unit.z):0;
     let floor=plan.from.floor;
     for(let k=0;k<=steps;k++){
       const t=k/steps,px=unit.x+(x-unit.x)*t,pz=unit.z+(z-unit.z)*t,c=this.index.cellAt(px,pz);
       if(!c||c.id!==plan.from.cell.id&&c.id!==plan.next.cell.id)return false;
       const node=c.id===plan.next.cell.id?plan.next:plan.from;
-      if(radius&&!this.discFits(node,px,pz,radius))return false;
+      if(radius&&!this.discFits(node,px,pz,radius)&&!(escape&&this.#wallClear(node,px,pz)>=clear0-1e-9))return false;
       floor=node.floor;
     }
     unit.x=x;unit.z=z;unit.navFloor=floor;return true;
@@ -160,15 +168,40 @@ export class BattleNavigation {
     let floor=0;for(const id of this.graph.layers[c.id]){const n=this.graph.nodes[id];if(n.floor*this.L<=y+.03)floor=Math.max(floor,n.floor);}
     return floor*this.L;
   }
-  clearSegment(a,b,{step=.06}={}){
+  clearSegment(a,b,{step=.06,visual=false}={}){
     if(!(step>0)||!Number.isFinite(step))throw new RangeError('Invalid visibility sampling step');
     if(![a.x,a.y,a.z,b.x,b.y,b.z].every(Number.isFinite))return false;
     const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)/step));
     for(let i=0;i<=n;i++){const t=i/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,z=a.z+(b.z-a.z)*t;
-      const c=this.index.cellAt(x,z);if(c&&y>=0&&this.world.isSolid(c,Math.floor(y/this.L)+1))return false;
+      const c=this.index.cellAt(x,z);if(c&&y>=0&&this.#solidAt(c,x,y,z,visual))return false;
     }
     return true;
   }
+  /** r64：融合地形（world.softTops）的台面画成连续坡面（soft-ground 同一份 softCorners 扇形），
+   *  体素是每格一级的台阶。视线/箭道若按体素判，往坡下飞时每过一条格边都撞上画面里并不存在的
+   *  「台阶角」（坡面在格边已低于体素顶）。软坡格（顶=地面）的顶层：坡面低于体素顶处放行（min(0,off)）；
+   *  坡面高于体素顶处不加挡 —— 单位站在逻辑层高上（visualOffset 只画不算），否则站位自己就被判埋进坡里。
+   *  visual=true：调用方的线段本身就在画面坐标里（Battle 的箭：出手 / 落点都已加 visualOffset），直接按画出来的坡面判。 */
+  #solidAt(c,x,y,z,visual=false){
+    const w=this.world,k=Math.floor(y/this.L)+1;
+    if(w.softTops){
+      const t=w.top(c);
+      if(t>0&&t===w.ground(c)&&k>=t&&k<=t+1){
+        const off=(this.softGround??=makeSoftGround(w,this.L,(px,pz)=>this.index.cellAt(px,pz)))(x,z);
+        if(visual?off!==0:off<0)return y<t*this.L+off;
+      }
+    }
+    return w.isSolid(c,k);
+  }
+  /** 到本格不可走边（图里没连到邻格的边）的最近距离。 */
+  #wallClear(node,x,z){
+    const c=node.cell;let d=Infinity;
+    for(let i=0;i<c.n;i++){const nb=c.edgeNeighbors[i];if(this.graph.adj[node.id].some(e=>this.graph.nodes[e.to].cell.id===nb))continue;
+      const p=c.pts[i],q=c.pts[(i+1)%c.n],dx=q.x-p.x,dz=q.z-p.z;d=Math.min(d,Math.abs(dx*(z-p.z)-dz*(x-p.x))/(Math.hypot(dx,dz)||1));}
+    return d;
+  }
+  #softCornerOk(node,cell){const w=this.world,t=w.top(cell);return !!w.softTops&&node.floor===w.ground(node.cell)&&t===w.ground(cell)&&Math.abs(t-node.floor)===1&&this.graph.at(cell,t)>=0;}
+  #softRamp(a,b){const w=this.world;return !!w.softTops&&Math.abs(a.floor-b.floor)===1&&a.floor===w.ground(a.cell)&&b.floor===w.ground(b.cell);}
   /** 两格之间的楼梯（低格→高格任一方向），带中线点。 */
   stairBetween(a,b){
     this.refresh();
@@ -259,17 +292,17 @@ export class BattleNavigation {
       const e=pf.exitEdge[p],q=pf.exitTo[p];if(e<0||q<0)return null;
       const poly=mesh.polys[p],a=mesh.verts[poly.vs[e]],b=mesh.verts[poly.vs[(e+1)%poly.vs.length]],A=[a.x,a.z],B=[b.x,b.z],c1=mesh.polys[q];
       const cr=(B[0]-A[0])*(c1.cz-poly.cz)-(B[1]-A[1])*(c1.cx-poly.cx);
-      if(this.graph.nodes[q].floor!==floor){end=[(A[0]+B[0])/2,(A[1]+B[1])/2];break;}   // 换层：漏斗只到楼梯口
+      if(this.graph.nodes[q].floor!==this.graph.nodes[p].floor&&!this.#softRamp(this.graph.nodes[p],this.graph.nodes[q])){end=[(A[0]+B[0])/2,(A[1]+B[1])/2];break;}   // 换层：漏斗只到楼梯口（r64：软坡 1 级连续面照常穿过）
       // 通口两端各让出身体半径（贴着墙角的拐点会被 discFits 拒掉）；窄于身体的通口收成中点
       const w=Math.hypot(B[0]-A[0],B[1]-A[1]),t=Math.min(.5,(r+.01)/(w||1)),A2=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],B2=[B[0]+(A[0]-B[0])*t,B[1]+(A[1]-B[1])*t];
       P.push(cr>0?[A2,B2]:[B2,A2]);p=q;faces.push(q);
     }
     end??=[mesh.polys[p].cx,mesh.polys[p].cz];P.push([end,end]);
     const pts=funnelPath(P);this.flowStats.funnel++;
-    // 视线捷径（triflowfield shortcutPath 的分层版）：从单位往后找最远的、整段同层、逐格相邻且身体放得下的拐点
+    // 视线捷径（triflowfield shortcutPath 的分层版）：从单位往后找最远的、整段同层（或软坡连续面）、逐格相邻且身体放得下的拐点
     const clear=(t)=>{const n=Math.max(1,Math.ceil(Math.hypot(t[0]-unit.x,t[1]-unit.z)/.05));let prev=plan.from;
       for(let k=1;k<=n;k++){const x=unit.x+(t[0]-unit.x)*k/n,z=unit.z+(t[1]-unit.z)*k/n,c=this.index.cellAt(x,z);if(!c)return false;
-        let node=prev;if(c.id!==prev.cell.id){const id=this.graph.at(c,floor);node=this.graph.nodes[id];if(!node||!this.graph.adj[prev.id].some(e=>e.to===node.id))return false;}
+        let node=prev;if(c.id!==prev.cell.id){node=null;for(const e of this.graph.adj[prev.id]){const m=this.graph.nodes[e.to];if(m.cell.id===c.id&&(m.floor===prev.floor||this.#softRamp(prev,m))){node=m;break;}}if(!node)return false;}
         if(!this.discFits(node,x,z,r))return false;prev=node;}return true;};
     let j=1;for(let i=pts.length-1;i>1;i--)if(clear(pts[i])){j=i;this.flowStats.shortcut++;break;}
     const dx=pts[j][0]-unit.x,dz=pts[j][1]-unit.z,l=Math.hypot(dx,dz);if(l<1e-6)return null;

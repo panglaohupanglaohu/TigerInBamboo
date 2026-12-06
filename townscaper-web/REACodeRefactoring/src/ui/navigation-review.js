@@ -53,7 +53,7 @@ function rebuildFine(grid,left,right,mixed){
  const seg=(pts,color,y)=>{const g=new THREE.BufferGeometry().setFromPoints(pts.flatMap(([a,b])=>[new THREE.Vector3(a.x,y,a.z),new THREE.Vector3(b.x,y,b.z)]));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,depthTest:false}));m.renderOrder=11;worldGroup.add(m);};
  const green=[],red=[],orange=[];const g=on?bn.graph:probe.graph;
  for(const [from,list] of g.adj.entries()){const n=g.nodes[from];if(!fp.under[from])continue;
-  for(const e of list){const f=fp.aperture(from,e.portal.edge),c=n.cell,P0=c.pts[e.portal.edge],P1=c.pts[(e.portal.edge+1)%c.n];
+  for(const e of list){const f=fp.aperture(from,e.portal.edge,e.to),c=n.cell,P0=c.pts[e.portal.edge],P1=c.pts[(e.portal.edge+1)%c.n];
    if(!f||f.width<=0){red.push([P0,P1]);continue;}green.push([f.p,f.q]);if(f.t0>1e-6)red.push([P0,f.p]);if(f.t1<1-1e-6)red.push([f.q,P1]);}
   for(const w of fp.under[from].sideWalls)orange.push(w);
   for(const leg of fp.under[from].legs){const m=new THREE.Mesh(new THREE.CylinderGeometry(leg.r,leg.r,.5,8),new THREE.MeshStandardMaterial({color:'#5d6670'}));m.position.set(leg.x,.75,leg.z);worldGroup.add(m);}

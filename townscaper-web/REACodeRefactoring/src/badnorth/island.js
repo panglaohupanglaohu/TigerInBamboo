@@ -63,8 +63,27 @@ export function generateBadNorth(world, seed = 7, { caves = cavesFromUrl(), fall
   //    片子里的调试层就是「每格一个点、黄线连邻格」的可走图（view.setDebug('navwalk') 画的同一份数据）。
   //    起点：沙滩（1 层）；三角网格上常常整圈直接从 0 跳到 2 层、一格沙滩都没有，
   //    这时退到「最低的那圈岸格」，否则整段启发式会被 break 掉（mixed 网格实测 3/5 个 seed 就是这种情况）。
+  // r64：融合地形（softTops）会在主岛外长出零星小陆块；beach[0] 落在 19 格小陆块上时，
+  //   291 格的主岛整片判为「走不到」被削平（appQuad seed1 实测削 226 格、0 座小屋）。
+  //   软地形下起点只在最大连通陆块上找；旧椭圆台阶岛只有一块陆地，保持原逻辑不变。
+  const mainLand = () => {
+    const comp = new Int32Array(cells.length).fill(-1), sizes = [];
+    for (const c0 of cells) {
+      if (world.top(c0) <= 0 || comp[c0.id] >= 0) continue;
+      const k = sizes.length, stack = [c0]; comp[c0.id] = k; let n = 0;
+      while (stack.length) {
+        const c = stack.pop(); n++;
+        for (const id of c.edgeNeighbors) if (id >= 0 && comp[id] < 0 && world.top(cells[id]) > 0) { comp[id] = k; stack.push(cells[id]); }
+      }
+      sizes.push(n);
+    }
+    if (!sizes.length) return null;
+    const best = sizes.indexOf(Math.max(...sizes));
+    return (c) => comp[c.id] === best;
+  };
   const shoreStart = () => {
-    const shore = cells.filter((c) => world.top(c) > 0 && c.edgeNeighbors.some((id) => id >= 0 && world.top(cells[id]) === 0));
+    const inMain = world.softTops ? mainLand() : null;
+    const shore = cells.filter((c) => world.top(c) > 0 && (!inMain || inMain(c)) && c.edgeNeighbors.some((id) => id >= 0 && world.top(cells[id]) === 0));
     if (!shore.length) return null;
     const beach = shore.filter((c) => world.top(c) === 1);
     if (beach.length) return beach[0];
@@ -173,6 +192,39 @@ export function generateBadNorth(world, seed = 7, { caves = cavesFromUrl(), fall
     const left = cells.filter((c) => navEnd.walk[c.id] && navEnd.hgt[c.id] >= 2 && !Number.isFinite(navEnd.tree.time[c.id]));
     navFix.unreachableVoid = left.filter((c) => hasVoid(c)).length;
     navFix.unreachableAfter = left.length - navFix.unreachableVoid;
+  }
+  // 6. 小屋保底（r64）：融合地形是每格一级的缓坡，「四周全平」的格子很少（小网格常 0–2 个），
+  //    再被第 5 步拆掉挡路的房子，岛上可能一座都不剩 —— 进攻方没有目标、守方无处可守。
+  //    软地形下存活小屋 < MIN_HOUSES 时用放宽候选补位：本格平顶、邻格不高于本格且最多低一级，
+  //    每放一座都用 buildNav 复核：不新增走不到的格，且门口（某个邻格）可走、可达；不满足就撤销。
+  const MIN_HOUSES = 3;
+  if (world.softTops) {
+    const alive = () => houses.filter((h) => world.top(h) > world.ground(h));
+    let beachH = shoreStart();
+    const unreached = (nav) => cells.filter((c) => nav.walk[c.id] && nav.hgt[c.id] >= 1 && !Number.isFinite(nav.tree.time[c.id])).length;
+    navFix.fallbackHouses = 0;
+    if (beachH && alive().length < MIN_HOUSES) {
+      let nav = buildNav(world, { start: beachH }), base = unreached(nav);
+      const ok = (c) => {
+        const g = world.ground(c);
+        if (g < 1 || world.top(c) !== g || hasVoid(c) || houseIds.has(c.id) || world.river?.[c.id]) return false;
+        if (!nav.walk[c.id] || !Number.isFinite(nav.tree.time[c.id])) return false;
+        return c.edgeNeighbors.every((id) => id >= 0 && !houseIds.has(id) && world.ground(cells[id]) <= g && world.ground(cells[id]) >= g - 1);
+      };
+      const cand = cells.filter(ok).sort((a, b) => world.ground(b) - world.ground(a) || a.id - b.id);
+      // 同高的候选按种子洗一遍，避免总落在 id 小的一角
+      for (let i = cand.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; if (world.ground(cand[i]) === world.ground(cand[j])) [cand[i], cand[j]] = [cand[j], cand[i]]; }
+      for (const c of cand) {
+        if (alive().length >= MIN_HOUSES) break;
+        if (houses.some((h) => world.top(h) > world.ground(h) && Math.hypot(h.cx - c.cx, h.cz - c.cz) < 2.2)) continue;
+        const g = world.ground(c), col = world.color[c.id];
+        world.setSolid(c, g + 1, true); world.color[c.id] = -1;
+        const navT = buildNav(world, { start: beachH });
+        const door = c.edgeNeighbors.some((id) => id >= 0 && navT.walk[id] && Number.isFinite(navT.tree.time[id]));
+        if (door && unreached(navT) <= base) { houses.push(c); houseIds.add(c.id); nav = navT; base = unreached(navT); navFix.fallbackHouses++; }
+        else { world.setSolid(c, g + 1, false); world.color[c.id] = col; }
+      }
+    }
   }
   world.touch();
   world.bnHouses = houses.filter((h) => world.top(h) > world.ground(h));   // 被拆掉的房子不再算数

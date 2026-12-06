@@ -59,6 +59,11 @@ import { castNavVisibility } from '../core/nav-visibility.js';
 import { castWorldRay } from '../core/space-visibility.js';   // 第 61 批：archerLos（engine/los.js → 弓手 AI，opt-in）
 import { crowdFluidStep, crowdMetrics } from '../world/navmesh-flow.js';   // 第 58 批 nav：群体流体（opt-in crowdFluid）
 
+// r64：three 的 Sprite 共享几何体是模块级懒单例，第一次 new Sprite 才建、建时 generateUUID 吃掉 Math.random。
+// 战斗里第一条伤害飘字（Sprite）若在开战后才出现，进程里「第一局」会比后面每一局多吃几次随机数 → 同种子两局分叉。
+// 导入时先建一次，让渲染分配不再扰动玩法随机序列。
+new THREE.Sprite();
+
 /**
  * 弹道查找表（987267068495003648 "live tweak the cost function of my projectile trajectory lookup tables"）：
  * 预先对 (水平距离, 高差) 的网格，在一排出射角里找能打到、且代价最小的那一个（代价 = 飞行时间 + 落角偏离 45° 的惩罚）；
@@ -369,11 +374,11 @@ export class Battle {
     // 小屋（island.js 记下的）
     for (const c of world.bnHouses || []) this.houses.push({ cell: c, burn: 0, lost: false, door: this.#walkNeighbor(c) });
     // 守军三队，站在小屋旁边的台地上
-    const spots = this.houses.map((h) => h.door).filter(Boolean);
+    const doorHouses = this.houses.filter((h) => h.door), spots = doorHouses.map((h) => h.door);
     for (let s = 0; s < 3; s++) {
       const at = spots[s % Math.max(1, spots.length)] || cells.find((c) => world.top(c) >= 2);
       if (!at) break;
-      const squad = { id: s, archer: s === 2, pike: s === 1, flag: this.#flag(FLAG[s], s), goal: at, goalFloor: world.top(at), members: [], alive: true };
+      const squad = { id: s, archer: s === 2, pike: s === 1, flag: this.#flag(FLAG[s], s), goal: at, goalFloor: world.top(at), members: [], alive: true, home: spots.length ? doorHouses[s % spots.length].cell : null };
       squad.flag.userData.fid = s;
       for (let k = 0; k < 8; k++) this.#spawn(TEAM.DEF, at, squad, k);
       this.squads.push(squad);
@@ -485,6 +490,11 @@ export class Battle {
     u.terrainFootY = h && Math.abs(h.y - nav) < this.L * .5 ? h.y : null;
     if (u.terrainFootY != null) this._tcol.snaps++;
   }
+  #terrainFootSettle(u, col) {
+    const nav = this.navigation.footHeight ? this.navigation.footHeight(u) : (u.navFloor ?? Math.round(u.y / this.L)) * this.L;
+    const h = col.heightAt(u.x, u.z, nav + this.L * .45);
+    u.terrainFootY = h && Math.abs(h.y - nav) < this.L * .5 ? h.y : null;
+  }
   refreshPassages() {
     if(!this.world||this.view.worldMesh.builtVersion!==this.world.version)return;
     const nav=buildNav(this.world,{underArches:this.#underArchesOpt()}), markers=passageMarkers(this.world,nav,{levelHeight:this.L});
@@ -567,6 +577,23 @@ export class Battle {
     }
     if (dirty) attr.needsUpdate = true;
     return this.passageStats.occluded;
+  }
+  /** r64：守屋弓手换位。融合地形里「第一个可走邻格」常在小屋背坡，弓手隔着屋子射海滩、每条弧都撞屋
+   *  （mixed seed7 每 0.3s 一轮全挡）。还守在自家屋旁（没被玩家改派）的弓手小队连续被挡时，
+   *  在这座屋周围 1.2 内可走、可达、且不贴近维京人的格里换到「射程内能放出不撞地弧的维京人最多」的一格（同分取高处）；旧地形（非 softTops）不动。 */
+  #archerReposition(sq, alive) {
+    const w = this.world, house = sq.home;
+    if (!w.softTops || !house || Math.hypot(sq.goal.cx - house.cx, sq.goal.cz - house.cz) > 1.2) return;
+    const lead = sq.members.find((m) => !m.dead);
+    const doors = w.cells.filter((o) => o !== house && Math.hypot(o.cx - house.cx, o.cz - house.cz) <= 1.2 && w.top(o) > 0 && w.top(o) === w.ground(o)
+      && (!lead || this.navigation.plan(lead, o, w.top(o))));
+    const foes = alive.filter((v) => v.team === TEAM.VIK && !v.dead);
+    const score = (d) => { const from = [d.cx, w.top(d) * this.L + this.#vo(d.cx, d.cz) + .15, d.cz]; return foes.filter((v) => Math.hypot(v.x - d.cx, v.z - d.cz) < 4.5 && this.#pickShot(from, [v.x, v.y + this.#vo(v.x, v.z) + .08 * (v.bodyScale ?? 1), v.z])).length; };
+    // 不把弓手送到维京人（含船上、即将登岸的）身前（换位只为放出弧线，不是去近战）：至少 1.2，且不比原位更近
+    const landed = foes, gap = (d) => landed.reduce((m, v) => Math.min(m, Math.hypot(v.x - d.cx, v.z - d.cz)), Infinity), gap0 = gap(sq.goal);
+    let best = sq.goal, bestN = score(sq.goal);
+    for (const d of doors) { if (d === sq.goal) continue; const gd = gap(d); if (gd < 1.2 && gd < gap0) continue; const n = score(d); if (n > bestN || n === bestN && n > 0 && w.top(d) > w.top(best)) { bestN = n; best = d; } }
+    if (best !== sq.goal) { sq.goal = best; sq.goalFloor = w.top(best); (this.archerMoves ??= []).push({ squad: sq.id, to: best.id, foes: bestN }); }
   }
   #walkNeighbor(c) {    const w = this.world;
     for (const id of c.edgeNeighbors) { if (id < 0) continue; const o = w.cells[id]; if (w.top(o) > 0 && w.top(o) === w.ground(o)) return o; }
@@ -740,6 +767,13 @@ export class Battle {
     const u = { uid: (this._uidSeq = (this._uidSeq || 0) + 1), team, squad, k, hp: team === TEAM.DEF ? 3 : 2, max: team === TEAM.DEF ? 3 : 2, x: (pos?.x ?? cell.cx) + Math.cos(a) * r, z: (pos?.z ?? cell.cz) + Math.sin(a) * r, y: 0, cd: Math.random(), dead: false, onBoat: null, face: 0, soak: 0 };
     configureCombatUnit(u, {kind, maxHealth: kind === 'big' ? 6 : team === TEAM.DEF ? 3 : 2});
     if (this.unitScale !== 1) u.bodyScale = (u.bodyScale ?? 1) * this.unitScale;   // [opt-in]
+    if (!pos && this.view.index) {
+      // r64：阵型散开（r≤.22）在小三角格 / 崖边格会落到隔壁海格或低一层格 → 出生即在分层图外、永远 plan=null 原地不动。
+      // 落点格与出生格不同高时沿半径往格心收，直到落回同高格（原本就落在同高格的不动）。
+      const top = this.world.top(cell), ok = () => { const c = this.view.index.cellAt(u.x, u.z); return c && this.world.top(c) === top; };
+      for (let f = 0.75; !ok() && f > 0; f -= 0.25) { u.x = cell.cx + Math.cos(a) * r * f; u.z = cell.cz + Math.sin(a) * r * f; }
+      if (!ok()) { u.x = cell.cx; u.z = cell.cz; }
+    }
     u.y = pos?.y ?? this.#groundY(u.x, u.z);
     u.navFloor = pos ? this.world.top(cell) : Math.round(u.y/this.L);
     this.units.push(u);
@@ -1050,7 +1084,8 @@ export class Battle {
       } else if (b.state === 'unload') {
         b.hold = false;
         b.wait += dt;
-        for (const u of b.crew) if (u.onBoat && !u.dead && b.wait > 0.3 + u.seat * 0.25) { u.onBoat = null; u.x = b.land.cx + (Math.random() - 0.5) * 0.3; u.z = b.land.cz + (Math.random() - 0.5) * 0.3; if (this.#cellAt(u.x, u.z) !== b.land) { u.x = b.land.cx; u.z = b.land.cz; } }   // r59：小格 / 窄滩上 ±.15 抖动会落到邻海格（navFloor 仍是登陆层 → 出分层图），落出登陆格就回格心
+        for (const u of b.crew) if (u.onBoat && !u.dead && b.wait > 0.3 + u.seat * 0.25) { u.onBoat = null; u.x = b.land.cx + (Math.random() - 0.5) * 0.3; u.z = b.land.cz + (Math.random() - 0.5) * 0.3; const ln = this.navigation.graph?.nodes[this.navigation.graph.at(b.land, this.world.top(b.land))], r = u.radius ?? this.navigation.radius;
+          if (this.#cellAt(u.x, u.z) !== b.land || (ln && !this.navigation.discFits(ln, u.x, u.z, r))) { u.x = b.land.cx; u.z = b.land.cz; } }   // r64：落点也要身体放得下（贴海边 0.029 < 半径 .055 → 之后每步都被 discFits 拒、原地卡死）   // r59：小格 / 窄滩上 ±.15 抖动会落到邻海格（navFloor 仍是登陆层 → 出分层图），落出登陆格就回格心
         if (b.crew.every((u) => !u.onBoat || u.dead) && b.wait > 4) { b.state = 'out'; b.t = 0; }
       } else {
         const st = steerBoat(b, this.boats, bi);
@@ -1200,7 +1235,13 @@ export class Battle {
       }
       if (archer && foe && foe.team === TEAM.VIK && fd < 4.5 && u.cd <= 0) {
         const tgt = this.archerLos ? this.#losTarget(u, foe, alive) : foe;
-        if (tgt) { u.cd = 1.6 + Math.random() * 0.6; this.#shoot(u, tgt); }
+        // r64：选中的目标没有一条不撞地的弧 → 依次试射程内其它维京人；都射不到就 0.3s 后再找（不白吃一整轮冷却）
+        if (tgt) {
+          let ok = this.#shoot(u, tgt);
+          if (!ok) for (const v of alive.filter((v) => v !== tgt && v.team === TEAM.VIK && !v.dead && Math.hypot(v.x - u.x, v.z - u.z) < 4.5).sort((a, b) => Math.hypot(a.x - u.x, a.z - u.z) - Math.hypot(b.x - u.x, b.z - u.z))) if ((ok = this.#shoot(u, v))) break;
+          u.cd = ok ? 1.6 + Math.random() * 0.6 : 0.3;
+          const sq = u.squad; if (sq) { sq.blockedShots = ok ? 0 : (sq.blockedShots ?? 0) + 1; if (sq.blockedShots >= 8) { sq.blockedShots = 0; this.#archerReposition(sq, alive); } }
+        }
       }
       // 走：守军走向小队目标，维京人走向最近的小屋（站在门口）
       let goal = null, goalFloor = null;
@@ -1230,7 +1271,13 @@ export class Battle {
       // 编队偏移：同一小队在目标格周围围一圈
       const off = u.team === TEAM.DEF ? 0.16 : 0.12;
       const near = plan.arrived;
-      if (near) { const a = (u.k / 8) * Math.PI * 2; tx += Math.cos(a) * off * (1 + (u.k % 2)); tz += Math.sin(a) * off * (1 + (u.k % 2)); }
+      if (near) {
+        const a = (u.k / 8) * Math.PI * 2, R = off * (1 + (u.k % 2)), bx = tx, bz = tz, r = u.radius ?? this.navigation.radius;
+        // r64：槽位落在目标格外 / 身体放不下（小三角格内切半径 ≈ .17 < 外圈 .32）→ 永远到不了、每帧记一次卡步；往格心收到放得下为止
+        const fits = (x, z) => this.#cellAt(x, z) === plan.goal.cell && this.navigation.discFits(plan.goal, x, z, r);
+        let f = 1; while (f > 0 && !fits(bx + Math.cos(a) * R * f, bz + Math.sin(a) * R * f)) f -= 0.25;
+        tx = bx + Math.cos(a) * R * Math.max(0, f); tz = bz + Math.sin(a) * R * Math.max(0, f);
+      }
       // 816743289500106752（第 173 轮）：列队同时给速度倍率 —— 拐角处按「转角 + 离拐点远近」降速（内圈更慢）。
       let steerK = 1;
       if (this.c01.on.column) { const st = this.c01.steer(u, plan, tx, tz, near); tx = st.tx; tz = st.tz; steerK = st.speed ?? 1; }
@@ -1277,6 +1324,9 @@ export class Battle {
       // 828984794407170048：层高缓动已上移到本循环前段 —— 落地/近战/待命所有接地状态共用同一处，
       // 走路分支不再单写一遍（写两遍会让移动单位每帧缓动两次、等效速率翻倍，不是已验收的 exp(-10) 解析曲线）。
     }
+    // r64：脚高在本帧移动之前取样；融合地形是连续坡面，单位走一步后脚下顶面已高/低一点，
+    //   记账的 terrainFootY 就落后一帧（上坡时 heightAt(x,z,脚高) 找不到顶面）。移动之后按终点位置再取一次（不推挤、不计 snaps）。
+    if (tcol) for (const u of alive) if (u.terrainFootY != null && !u.dead && !u.fall && !u.onBoat) this.#terrainFootSettle(u, tcol);
     if (fluid0) {
       alive.forEach((u, i) => { u.vx = (u.x - fluid0[i][0]) / dt; u.vz = (u.z - fluid0[i][1]) / dt; });
       if ((this.crowdStats.frame = (this.crowdStats.frame ?? 0) + 1) % 10 === 0) {
@@ -1318,7 +1368,7 @@ export class Battle {
       // 987267068495003648（G5）：无阻力解析 shot 与烘表（带 drag）shot 共用一个求位置函数
       const T = t * a.dur, ps = projectileState(a.from, a.to, a.shot, T, G), x = ps.x, y = ps.y, z = ps.z;
       const from=a.previous??{x:a.from[0],y:a.from[1],z:a.from[2]},to={x,y,z};
-      if (!this.navigation.clearSegment(from,to)) { a.stuck=true; a.mesh.position.set(from.x,from.y,from.z); if(a.trail)a.trail.visible=false; continue; }
+      if (!this.navigation.clearSegment(from,to,{visual:!!this.view.visualOffset})) { a.stuck=true; a.mesh.position.set(from.x,from.y,from.z); if(a.trail)a.trail.visible=false; continue; }
       a.previous=to;
       a.mesh.position.set(x, y, z);
       if (a.trail) { const pa = a.trail.geometry.attributes.position; pa.setXYZ(1, x, y, z); pa.needsUpdate = true; a.trail.geometry.computeBoundingSphere(); }
@@ -1328,12 +1378,12 @@ export class Battle {
         if (a.trail) a.trail.visible = false;   // 落定后轨迹线收掉，只留插在地上的箭
         const tg = a.target;
         const bodyScale = tg.bodyScale ?? 1;
-        if (!tg.dead && Math.hypot(tg.x - x, tg.y+.08*bodyScale-y, tg.z - z) < 0.18*bodyScale) { this.#hit(tg, null); if (tg.dead) this.#creditKill(tg, a.shooter); a.mesh.visible = false; }
+        if (!tg.dead && Math.hypot(tg.x - x, tg.y+this.#vo(tg.x,tg.z)+.08*bodyScale-y, tg.z - z) < 0.18*bodyScale) { this.#hit(tg, null); if (tg.dead) this.#creditKill(tg, a.shooter); a.mesh.visible = false; }
         else {
           // 射空：落在船上 → 粘在船上随船走（946660607008403456）；否则插在地上
           const boat = this.boats.find((b) => Math.hypot(b.mesh.position.x - x, b.mesh.position.z - z) < 0.6);
           if (boat) { boat.mesh.attach(a.mesh); }
-          else a.mesh.position.y = Math.max(a.mesh.position.y, this.#groundY(x, z) + 0.04);
+          else a.mesh.position.y = Math.max(a.mesh.position.y, this.#groundY(x, z) + this.#vo(x, z) + 0.04);
         }
       }
     }
@@ -1859,26 +1909,42 @@ export class Battle {
     if (best) this.losStats.retarget++;
     return best;
   }
+  #vo = (x, z) => (this.view.visualOffset ? this.view.visualOffset(x, z) : 0);
+  #pickShot(from, to, terrain = true) {
+    const contract = this.shotContract, dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
+    // 第 58 批 ballisticDrag：未显式装表时换原版 drag=2 + 原 Cost 表达式的烘焙表（BATTLE_DRAG_BALLISTIC），箭按烘焙折线飞
+    const table = this.projectileTable ?? (this.ballisticDrag ? battleDragBallisticTable() : defaultBallisticTable);
+    // r64：融合地形下弓手常隔着更高的台地 / 小屋射坡下目标；不验弧线的话箭出手即撞地（mixed seed7 127/129 半路卡住）。
+    // 候选弧按飞行时逐段 clearSegment 走一遍（与箭的逐帧判定同一把尺），挡住就换下一条弧；全挡就不放箭。
+    // 只有视图真的把单位画在坡面上（view.visualOffset）时才按画面坡面判，否则起止点都是逻辑层高、按逻辑体素判（坐标系一致）。
+    const clearArc = (s) => {
+      const n = Math.max(4, Math.ceil(s.time * 30)); let p = { x: from[0], y: from[1], z: from[2] };
+      for (let i = 1; i <= n; i++) { const q = projectileState(from, to, s, s.time * i / n, G), c = { x: q.x, y: q.y, z: q.z }; if (!this.navigation.clearSegment(p, c, { visual: !!this.view.visualOffset })) return false; p = c; }
+      return true;
+    };
+    const legal = (s) => !contract || contract.validate(from, to, s, G).ok;
+    return pickBallisticShot(table, dist, to[1] - from[1], terrain ? (s) => legal(s) && clearArc(s) : contract ? legal : null);
+  }
   #shoot(u, foe) {
+    const lead = 0.25;
+    // r64：弹道在画面坐标里算（出手点 / 瞄点都加 visualOffset），软地形下箭贴着画出来的坡面飞、插在画出来的地上
+    const vo = this.#vo, tx = foe.x + (Math.random() - 0.5) * lead, tz = foe.z + (Math.random() - 0.5) * lead;
+    const to = [tx, foe.y + vo(foe.x, foe.z) + 0.08*(foe.bodyScale??1), tz];
+    const from = [u.x, u.y + vo(u.x, u.z) + 0.15*(u.bodyScale??1), u.z];
+    const shot = this.#pickShot(from, to);
+    const st = this.shotStats ??= { fired: 0, noArc: 0, blocked: 0 };
+    if (!shot) { if (this.#pickShot(from, to, false)) st.blocked++; else st.noArc++; return false; }   // 够不着/不合法/被地形挡
+    st.fired++;
     u.shotAt = this.t;   // 第 62 批 animRig：放箭事件（弓手 shoot 片段）
     const m = new THREE.Mesh(this.arrowGeo, this.arrowMat);
     this.group.add(m);
-    const lead = 0.25;
-    const to = [foe.x + (Math.random() - 0.5) * lead, foe.y + 0.08*(foe.bodyScale??1), foe.z + (Math.random() - 0.5) * lead];
-    const from = [u.x, u.y + 0.15*(u.bodyScale??1), u.z];
-    const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
-    const contract = this.shotContract;
-    // 第 58 批 ballisticDrag：未显式装表时换原版 drag=2 + 原 Cost 表达式的烘焙表（BATTLE_DRAG_BALLISTIC），箭按烘焙折线飞
-    const table = this.projectileTable ?? (this.ballisticDrag ? battleDragBallisticTable() : defaultBallisticTable);
-    const shot = pickBallisticShot(table, dist, to[1] - from[1],
-      contract ? (s) => contract.validate(from, to, s, G).ok : null);
-    if (!shot) { this.group.remove(m); return; }   // 查表没有解或契约全拒：够不着/不合法
     // 轨迹线：从出箭点到箭当前位置，随箭一起长；落定就收掉
     const tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.Float32BufferAttribute([from[0], from[1], from[2], from[0], from[1], from[2]], 3));
     const trail = new THREE.Line(tg, this.arrowTrailMat);
     trail.frustumCulled = false; trail.renderOrder = 4; this.group.add(trail);
     this.arrows.push({ mesh: m, trail, from, to, t: 0, dur: shot.time, shot, target: foe, stuck: false, shooter: u });   // shooter：[opt-in] unitPromotion 箭杀记账
+    return true;
   }
 
   #draw() {
