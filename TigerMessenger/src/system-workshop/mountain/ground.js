@@ -47,11 +47,11 @@ export function createHeightfieldGround(plan, { half, flip = false } = {}) {
  * 地面审计（独立重算，不信任任何缓存）：
  *   ① 每个完整格的每个三角，重心处 heightAt 必须等于三个顶点高度的平均（碰撞与画面同一张面）；
  *   ② 完整格重心查不到地面 = 洞（玩家会掉下去）；
- *   ③ 轨道格 / 保护区节点处的地面高度必须等于原高 h0（轨道净空、建筑高差复检）；
+ *   ③ 轨道格 / 保护区节点处的地面高度必须等于原高 h0（有 mountain.anchor 时保护区按锚定垫台 base；railFree 时轨道格不约束）；
  *   ④ 可走坡：自由陆地三角里坡度 ≤ maxSlope 的占比，以及其中最大连通片的占比（玩家能不能在山上走开）。
  * keep：保护区掩码（与 verify 同一个 protectMask 结果），可省略（省略时只做 ①②）。
  */
-export function auditGround(field, plan, { ground, keep = null, maxSlope = 45 } = {}) {
+export function auditGround(field, plan, { ground, keep = null, maxSlope = 45, base = null, railFree = false } = {}) {
   const n = plan.n, step = plan.step, h = plan.h, h0 = field.h, cls = field.cls, g = ground || createHeightfieldGround(plan);
   let tris = 0, maxErr = 0, holes = 0, railCells = 0, railDiff = 0, keepDiff = 0, keepCells = 0;
   const T = (n - 1) * (n - 1) * 2, walk = new Uint8Array(T), freeTri = new Uint8Array(T); let free = 0, walkable = 0;
@@ -72,9 +72,10 @@ export function auditGround(field, plan, { ground, keep = null, maxSlope = 45 } 
   }
   for (let q = 0; q < n * n; q++) {
     if (!fin(h[q]) || !fin(h0[q])) continue;
+    if (railFree && cls[q] === 2) continue; // 轨道带已放开：轨道交给山形
     const isRail = cls[q] === 2, isKeep = keep ? keep[q] && h0[q] > 0.3 : cls[q] === 1; if (!isRail && !isKeep) continue;
     const [x, z] = g.nodeXZ(q), y = g.heightAt(x, z); if (y == null) continue;
-    if (isRail) { railCells++; railDiff = Math.max(railDiff, Math.abs(y - h0[q])); } else { keepCells++; keepDiff = Math.max(keepDiff, Math.abs(y - h0[q])); }
+    if (isRail) { railCells++; railDiff = Math.max(railDiff, Math.abs(y - h0[q])); } else { keepCells++; keepDiff = Math.max(keepDiff, Math.abs(y - (base?.[q] ?? h0[q]))); }
   }
   // 可走三角的最大连通片（三角邻接：同格两三角 + 四邻格）
   let biggest = 0; const seen = new Uint8Array(T), stack = [];

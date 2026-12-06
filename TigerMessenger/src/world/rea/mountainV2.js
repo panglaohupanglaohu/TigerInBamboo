@@ -4,8 +4,8 @@
 //   编辑完全 Townscaper 鼠标方式（ui/mountainSculptMode.js，T 键），编辑稀疏落盘；新旧开关并存，验收后删旧。
 // 开关：?citadelMountain=v2 | v1（记到 localStorage，之后不带参数也沿用）；默认 v2（用户要直接用 Townscaper 鼠标捏山）。
 import { runPlan } from '../../system-workshop/mountain/capabilities.js?v=mountain-v2-r1';
+import { v2Recipe } from './mountainV2Recipe.js';
 import { probeMountain, previewMountain, revertMountain, liveMountain, setMountainCells, mountainState } from './mountainCandidate.js?v=mountain-r34';
-import baked from './mountainDefaultCitadel.js?v=default-r2';
 import shipped from './mountainV2Edits.js?v=edits-r1';
 
 const VERSION_KEY = 'tm.citadelMountain';
@@ -17,21 +17,7 @@ export function mountainVersion(search = globalThis.location?.search || '') {
 }
 
 /** 能力链：沿用随代码发布的默认山形参数，插入 mountain.anchor；轨道带放开（轨道格在 anchorPlan 里压到轨底下）。 */
-export function v2Recipe(over = {}) {
-  const p = baked.plan || {};
-  const step = (id, key, extra = {}) => ({ id, params: { ...(p[key] || {}), ...extra, ...(over[key] || {}) } });
-  return [
-    step('mountain.protect', 'protect', { railFree: 1 }),
-    step('mountain.anchor', 'anchor'),
-    step('mountain.massif', 'massif', { peak: 30 }),
-    step('mountain.erode', 'erode'),
-    step('mountain.rolling', 'rolling'),
-    step('mountain.talus', 'talus'),
-    step('mountain.terrace', 'terrace'),
-    step('mountain.pathway', 'pathway'),
-    step('mountain.lowpoly', 'style'),
-  ];
-}
+export { v2Recipe } from './mountainV2Recipe.js';
 
 function readEdits(id) {
   const out = new Map(), take = (rec) => { if (rec?.edits) for (const [q, h] of Object.entries(rec.edits)) if (Number.isFinite(+h)) out.set(+q, +h); };

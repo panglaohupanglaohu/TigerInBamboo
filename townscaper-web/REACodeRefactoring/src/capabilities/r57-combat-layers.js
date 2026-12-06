@@ -301,7 +301,11 @@ export const FACTORIES = {
         result = worldBloodField(asCapWorld(w));
         timed = animate ? worldBloodField(asCapWorld(w), { battleSeconds }) : null;
         const pos = [], col = [], lh = lhOf(host);
-        stained = 0; xz = []; acc = 0; settled = !timed;
+        stained = 0; xz = []; acc = 0;
+        // 没有陆地（空场景 / 纯海）→ 没有血迹场：清空几何，不推进动画
+        if (!result.field) { timed = null; settled = true; mesh.geometry.dispose(); mesh.geometry = new THREE.BufferGeometry(); return; }
+        if (!timed?.field) timed = null;
+        settled = !timed;
         const colorAt = (x, z) => linear(...f.factor(densityAt(result, x, z)));
         for (const c of cellsOf(w)) {
           const t = topOf(w, c.id);

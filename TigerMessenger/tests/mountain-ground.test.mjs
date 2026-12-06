@@ -59,10 +59,26 @@ test('坏地面判失败：对角线反了 / 挖了洞 / 轨道处被抬高', ()
 
 test('游戏接线：玩家地面链最后一道接新山形；工坊桥与 main.js 引用同一份山形模块', () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), bridge = fs.readFileSync(new URL('../src/scene-authoring/pipeline-bridge.js', import.meta.url), 'utf8');
-  assert.match(main, /return mountainGroundOverride\(position, targetCityPlayerNavigation\?\.ground\(position\)/);
+  // 山形覆盖接在地面链末端；之后只与轨道桥面取高（铁轨桥面高于山时站桥面）
+  assert.match(main, /const base=mountainGroundOverride\(position, targetCityPlayerNavigation\?\.ground\(position\)/);
+  assert.match(main, /const deck=sampleRailDeckGround\(position\);\s*return deck==null\?base:base==null\?deck:Math\.max\(base,deck\);/);
   assert.match(main, /function mountainGroundOverride\(position, base\)/);
   const spec = (s) => [...s.matchAll(/world\/rea\/mountainCandidate\.js(\?v=[\w.-]+)?'/g)].map((m) => m[1] || '');
   const all = [...spec(main), ...spec(bridge)]; assert.ok(all.length >= 7, '引用数 ' + all.length);
   assert.equal(new Set(all).size, 1, '?v 不一致会加载两份模块（两份 cur 状态，自动部署与工坊互相看不见）：' + [...new Set(all)].join(' / '));
   for (const a of ['mountain.walk', 'mountain.camera', 'mountain.palette', 'mountain.current', 'mountain.unadopt', 'mountain.adopted']) assert.ok(bridge.includes(`case '${a}'`), '桥缺命令 ' + a);
+});
+
+test('圣城 v2 口径：mountain.anchor 后保护区按锚定垫台 base 复检；railFree 时轨道交给山形（rail = warn，不判失败）', () => {
+  const f = { ...field() }; f.structY = f.h.map((v, q) => (f.cls[q] === 1 ? v + 3 : null)); const site = { field: structuredClone(f) };
+  const rep = runPlan(site, all.map((s) => (s.id === 'mountain.protect' ? { id: s.id, params: { railFree: 1 } } : s)));
+  assert.ok(rep.every((r) => r.status === 'applied'), rep.map((r) => r.id + ':' + r.status).join(' '));
+  assert.equal(site.plan.protect.railFree, 1); assert.ok(Object.keys(site.plan.anchor.base).length > 0);
+  const v = verifyMountain(f, site.plan, { steps: rep }), c = Object.fromEntries(v.checks.map((x) => [x.id, x]));
+  assert.equal(c.protected.status, 'pass', c.protected.detail); assert.equal(c.ground.status, 'pass', c.ground.detail);
+  assert.equal(c.rail.status, 'warn'); assert.match(c.rail.detail, /railFree/);
+  // 锚定把保护区抬到垫台：按原高 h0 复检会误判，按 base 复检为 0
+  const A0 = auditGround(f, site.plan, { keep: protectMask({ n: f.n, N: f.n * f.n, step: f.step, cls: f.cls, land: Uint8Array.from(f.h, (x) => (x != null && x > SEA ? 1 : 0)) }, 6, 8, 1).keep, railFree: true });
+  const A1 = auditGround(f, site.plan, { keep: protectMask({ n: f.n, N: f.n * f.n, step: f.step, cls: f.cls, land: Uint8Array.from(f.h, (x) => (x != null && x > SEA ? 1 : 0)) }, 6, 8, 1).keep, railFree: true, base: site.plan.anchor.base });
+  assert.ok(A0.keepDiff > 0.5, '合成场地上锚定应改变保护区高度：' + A0.keepDiff); assert.ok(A1.keepDiff <= 0.011, 'base 口径 ' + A1.keepDiff);
 });

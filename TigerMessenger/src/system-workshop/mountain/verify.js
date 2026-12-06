@@ -18,18 +18,20 @@ export function verifyMountain(field, plan, { steps = [] } = {}) {
   const N = field?.n * field?.n;
   if (!field || !plan || !Array.isArray(plan.h) || plan.h.length !== N) { add('plan', '山形计划', 'fail', '没有与采样网格一致的山形计划', steps.map((s) => s.id)); return fin(); }
   const { n, step } = field, h0 = field.h, h = plan.h, land = (q) => h0[q] != null && h0[q] > SEA;
-  const F = { n, N, step, cls: field.cls, land: Uint8Array.from({ length: N }, (_, q) => (land(q) ? 1 : 0)) }, P = plan.protect || { band: 6, railBand: 8 }, { keep, railDist } = protectMask(F, P.band, P.railBand);
-  const anchorBase = plan.anchor?.base;
+  const F = { n, N, step, cls: field.cls, land: Uint8Array.from({ length: N }, (_, q) => (land(q) ? 1 : 0)) }, P = plan.protect || { band: 6, railBand: 8 }, { keep, railDist } = protectMask(F, P.band, P.railBand, P.railFree);
+  // mountain.anchor 把保护区钉到建筑底面垫台（base）；railFree 时轨道带交给山形（P-R28-01 方案2：旧轨道随预览隐藏），轨道净空不再约束
+  const anchorBase = plan.anchor?.base, railFree = !!P.railFree;
   let worst = 0, flips = 0, railDiff = 0, railCells = 0, wall = 0, wallAt = 0, nan = 0;
   for (let q = 0; q < N; q++) {
     if ((h[q] == null) !== (h0[q] == null)) { nan++; continue; } if (h[q] == null) continue;
     if (keep[q]) worst = Math.max(worst, Math.abs(h[q] - (anchorBase?.[q] ?? h0[q])));
     if (land(q) !== (h[q] > SEA)) flips++;
-    if (field.cls[q] === 2) { railCells++; railDiff = Math.max(railDiff, Math.abs(h[q] - h0[q])); }
-    else if (railDist[q] < 24) { const over = h[q] - h0[q] - 1.6 * railDist[q]; if (over > wall) { wall = over; wallAt = q; } }
+    if (field.cls[q] === 2) { railCells++; if (railFree) continue; railDiff = Math.max(railDiff, Math.abs(h[q] - h0[q])); }
+    else if (!railFree && railDist[q] < 24) { const over = h[q] - h0[q] - 1.6 * railDist[q]; if (over > wall) { wall = over; wallAt = q; } }
   }
   add('protected', '建筑与保护带不动', worst <= 0.011 && !nan ? 'pass' : 'fail', `保护区最大高差 ${worst.toFixed(2)} m${nan ? ` · ${nan} 格地形有无被改` : ''}`, ['mountain.protect']);
-  add('rail', '轨道净空保留', railDiff <= 0.011 && wall <= 0.5 ? 'pass' : 'fail', `轨道 ${railCells} 格下方地形高差 ${railDiff.toFixed(2)} m · 轨旁 24 m 内新增山体超出 1.6 坡比包络 ${wall.toFixed(1)} m`, ['mountain.protect', 'mountain.massif']);
+  if (railFree) add('rail', '轨道净空保留', 'warn', `轨道带已放开（railFree）：${railCells} 格轨道交给山形，按旧山形修的轨道随预览隐藏，不再约束净空`, ['mountain.protect']);
+  else add('rail', '轨道净空保留', railDiff <= 0.011 && wall <= 0.5 ? 'pass' : 'fail', `轨道 ${railCells} 格下方地形高差 ${railDiff.toFixed(2)} m · 轨旁 24 m 内新增山体超出 1.6 坡比包络 ${wall.toFixed(1)} m`, ['mountain.protect', 'mountain.massif']);
   add('shore', '海岸线不变', flips === 0 ? 'pass' : 'fail', flips ? `${flips} 格陆地 / 海发生翻转` : '陆地与海的格子没有翻转', ['mountain.talus', 'mountain.erode']);
   const free = (q) => !keep[q], before = shapeStats(h0, n, step, free), after = shapeStats(h, n, step, free), pc = (v) => Math.round(v * 100) + '%';
   add('peak', '有主峰', after.prominence >= 14 ? 'pass' : after.prominence >= 8 ? 'warn' : 'fail', `峰顶高出可塑陆地中位 ${after.prominence.toFixed(1)} m（原 ${before.prominence.toFixed(1)} m）· 最高 ${after.top.toFixed(1)} m`, ['mountain.massif']);
@@ -48,8 +50,8 @@ export function verifyMountain(field, plan, { steps = [] } = {}) {
  * 「山上能走」只给 warn：坡度 ≤ 45° 的自由陆地 ≥ 70%，且最大连通片 ≥ 60%。
  */
 export function verifyGround(field, plan, { ground, keep } = {}) {
-  if (!keep) { const n = field.n, N = n * n, F = { n, N, step: field.step, cls: field.cls, land: Uint8Array.from({ length: N }, (_, q) => (field.h[q] != null && field.h[q] > SEA ? 1 : 0)) }, P = plan.protect || { band: 6, railBand: 8 }; keep = protectMask(F, P.band, P.railBand).keep; }
-  const G = auditGround(field, plan, { keep, ground }), pc = (v) => Math.round(v * 100) + '%';
+  if (!keep) { const n = field.n, N = n * n, F = { n, N, step: field.step, cls: field.cls, land: Uint8Array.from({ length: N }, (_, q) => (field.h[q] != null && field.h[q] > SEA ? 1 : 0)) }, P = plan.protect || { band: 6, railBand: 8 }; keep = protectMask(F, P.band, P.railBand, P.railFree).keep; }
+  const G = auditGround(field, plan, { keep, ground, base: plan.anchor?.base, railFree: !!plan.protect?.railFree }), pc = (v) => Math.round(v * 100) + '%';
   const checks = [
     { id: 'ground', name: '玩家地面与山形一致', status: G.holes === 0 && G.maxErr <= 0.01 && G.railDiff <= 0.011 && G.keepDiff <= 0.011 ? 'pass' : 'fail',
       detail: `${G.tris} 个三角重心复查：地面与画面最大差 ${G.maxErr.toFixed(3)} m · 洞 ${G.holes} 个 · 轨道 ${G.railCells} 格地面高差 ${G.railDiff.toFixed(2)} m · 保护区 ${G.keepCells} 格 ${G.keepDiff.toFixed(2)} m`, blame: ['mountain.lowpoly', 'mountain.protect'] },

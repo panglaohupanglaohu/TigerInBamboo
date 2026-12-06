@@ -86,7 +86,9 @@ export function carveValleys(h, n, { layer = 1.5, threshold = 24, depth = 1, ban
     while (id >= 0 && net.river[id] && !fixed[id] && !isLake[id] && !lock[id]) { chain.push(id); id = net.parent[id]; }
     for (let c = chain.length - 1; c >= 0; c--) {
       const x = chain[c], par = net.parent[x];
-      if (par >= 0 && land(h[par]) && out[par] > out[x]) { out[x] = out[par]; bedM[x] = out[x]; }
+      // 下游是保护格时它可能就躺在原始微坑里（保护格不准抬），河床只齐它的高度仍在坑的溢出面以下 → 按溢出面（filled）托住
+      const floor = par >= 0 && land(h[par]) ? (lock[par] ? Math.max(out[par], net.filled[par] * layer + 1e-7) : out[par]) : -Infinity;
+      if (floor > out[x]) { out[x] = floor; bedM[x] = out[x]; }
       fixed[x] = 1;
     }
   }

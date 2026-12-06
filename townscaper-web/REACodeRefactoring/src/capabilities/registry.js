@@ -33,12 +33,27 @@ export const REGISTRY_VERSION = 1;
 export const CAPABILITIES = [arch, overhang, seastack, tunnel, ledge, lighthouse, assembly, ...LAYER_CAPS,
   ...R57_COMBAT, ...R57_WATER, ...R57_BUILD, ...R57_LINES, ...R57_GRID, ...R57_PARTIAL,
   ...R58_C1, ...R58_C2, ...R58_C3, ...R58_APPROXA, ...R58_APPROXB, ...R58_NAV, ...R58_TERRA, ...R61, ...R62];
+/** 参数简写（`{ count: 14 }` / `{ preset: 'clay' }` / `{ size: { default: '4×5×4' } }`）统一成执行引擎的 schema：
+ * 数 → number（min 0、上限 4 倍、整数步 1）；字符串 → choice（已知选项表，否则只有默认值）。只改描述，不改各能力的取值。 */
+const CHOICES = { preset: ['clay', 'moss'], mode: ['albedo', 'shaded', 'light', 'aomesh'] };
+export function normalizeParam(key, p) {
+  if (typeof p === 'number') return Number.isInteger(p) ? { type: 'int', default: p, min: 0, max: Math.max(1, p * 4), step: 1 } : { type: 'number', default: p, min: 0, max: Math.max(1, p * 4) };
+  if (typeof p === 'string') return { type: 'choice', default: p, options: CHOICES[key]?.includes(p) ? CHOICES[key] : [p] };
+  if (typeof p === 'boolean') return { type: 'bool', default: p };
+  if (p && typeof p === 'object' && !p.type && typeof p.default === 'string') return { ...p, type: 'choice', options: p.options ?? [p.default] };
+  return p;
+}
+for (const c of CAPABILITIES) if (c.meta.params) c.meta.params = Object.fromEntries(Object.entries(c.meta.params).map(([k, p]) => [k, normalizeParam(k, p)]));
 const byId = new Map(CAPABILITIES.map((c) => [c.meta.id, c]));
 export const getCapability = (id) => byId.get(id);
 
 /** 只读描述（给工坊 UI）：不含函数，可 JSON 化 */
+/** 能在管线里执行：有 run（改体素），或是带 layer3d 的显示层。其余（默认已在共享渲染路径 / lab 页 / 编辑器能力）只登记，供扫描、Router、学习工坊检索。 */
+export const isExecutable = (cap) => typeof cap.run === 'function' || (cap.meta.kind2 === 'layer' && !!cap.meta.layer3d);
+
+/** 只读描述（给工坊 UI）：不含函数，可 JSON 化 */
 export function describeCapabilities() {
-  return CAPABILITIES.map(({ meta }) => ({ ...meta, params: meta.params || {}, executable: true }));
+  return CAPABILITIES.map((cap) => ({ ...cap.meta, params: cap.meta.params || {}, executable: isExecutable(cap) }));
 }
 
 const defaults = (meta, params = {}) => Object.fromEntries(Object.entries(meta.params || {}).map(([k, p]) => [k,

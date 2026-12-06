@@ -49,7 +49,7 @@
   dialog p { color: #e8eeee; margin: 0; padding: 10px 14px 14px; font-size: 13.5px; }
   dialog button { position: absolute; right: 10px; top: 8px; background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   @media (max-width: 980px) { .lanes { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 640px) { main { padding: 18px 16px 48px; } .lanes, .timeline { grid-template-columns: 1fr; } .stp { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { main { padding: 18px 16px 48px; } .lanes, .timeline { grid-template-columns: minmax(0, 1fr); } .lane { overflow-wrap: anywhere; } .stp { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -64,7 +64,7 @@
   <section id="capability-map"></section>
   <details id="capability-lineage-fold"><summary style="cursor:pointer;font-weight:600;margin:18px 0">队列、闭环与执行经验的全部明细</summary><section id="capability-lineage"></section></details>
   <section id="capability-evolution"></section>
-  <section id="latest-progress" style="background:#fff;border:1px solid #b9cdce;border-radius:12px;padding:18px;margin:20px 0;scroll-margin-top:18px">读取最新学习与重构记录…</section>
+  <section id="latest-progress" style="background:#fff;border:1px solid #b9cdce;border-radius:12px;padding:18px;margin:20px 0;scroll-margin-top:18px;overflow-wrap:anywhere">读取最新学习与重构记录…</section>
   <details id="legacy-implementation-map"><summary>按实现步骤查看原学习路线与完整管线图</summary>
   <div class="verdict" id="verdict"></div>
 

@@ -32,8 +32,10 @@ export function renderCapabilityTree(host, { evolution, modules = [], executable
   const dist = el('div', undefined, 'ctree-matdist');
   if (mat) {
     const D = maturity.distribution || {}, by = D.byLevel || {};
-    dist.append(el('b', '九级成熟度'));
-    for (const L of MATURITY_LEVELS) { const c = el('span', `${CIRCLED[L.n]} ${L.short} ${by[L.n] || 0}`, 'm' + L.n + ((D.missingEverywhere || []).includes(L.n) ? ' none' : '')); c.dataset.level = L.n; c.title = `${L.name}：最高停在这一级的能力 ${by[L.n] || 0} 个；有这一级证据的 ${D.reachedBy?.[L.n] ?? '—'} 个。证据：${L.home}`; dist.append(c); }
+    // 每一级显示「有这一级真实证据的能力数 / 总数」（reachedBy）。旧版显示「最高停在这一级」的分布，前几级全是 0，看起来像没有证据
+    const total = maturity.rows.length, reached = D.reachedBy || {};
+    dist.append(el('b', '九级成熟度 · 有证据'));
+    for (const L of MATURITY_LEVELS) { const n = reached[L.n] ?? 0, c = el('span', `${CIRCLED[L.n]} ${L.short} ${n}/${total}`, 'm' + L.n + ((D.missingEverywhere || []).includes(L.n) ? ' none' : '')); c.dataset.level = L.n; c.dataset.reached = n; c.title = `${L.name}：有这一级证据的能力 ${n} / ${total} 个（最高停在这一级的 ${by[L.n] || 0} 个）。证据：${L.home}`; dist.append(c); }
     if (by[0]) dist.append(el('span', `无证据 ${by[0]}`, 'm0'));
     dist.append(el('small', `${maturity.rows.length} 个能力（去重）· ${D.note || ''} · 生成于 ${String(maturity.generatedAt || '').slice(0, 16)}`, 'ctree-dim'));
   } else dist.append(el('small', '成熟度数据未生成：在 TigerMessenger 目录运行 tools/refactor/build-capability-maturity.mjs 后刷新。', 'ctree-dim'));
