@@ -89,3 +89,12 @@
     - `torch-fire-main-browser`：关档燃烧仍带 1.1/枚 加成，开档与关档 burn 都是 4.02。
   - 4 个未跑：`unit-shadow-browser`、`unit-shadow-contact-disc-browser`、`unit-tier-browser`、`winter-battle-combo-browser`。
   - 其余与战斗无关的浏览器测试沿用 r61d 的结果（374 项全部通过），本批未重跑。
+
+## r63 复跑（遗留项处理）
+
+- `torch-fire-main-browser`：通过（19 项）。
+- `unit-shadow-browser`：通过（quad / mixed 均 24 个软盘）。`unit-shadow-batch.js` 加了 footOn 跨层过渡，此前“软盘数 23≠24”已消失。
+- `battle-unit-shadow-browser`、`winter-battle-combo-browser`（17 项）：通过。根因是冻结帧（`render(0)` + paused）下仍有三处画面在变，已在 `battle.js` 用 `dt > 0` 守卫：单位朝向 `u.face`、通道点淡入淡出 `#updatePassageFade`、船尾迹撒点。
+- passage-roof-occlusion、passage-dots-world-browser、passage-overlay-browser：通过。
+- `squad-footprint-battle-browser`：**仍失败，遗留**。只剩“开 → 关 → 开回位”一项，像素噪声 5px（阈值更低）。其余检查全部通过。已确认单位状态、身体实例矩阵和颜色在两次 `update(0)` 之间不变；探针看到单位部件网格的实例数在两次 `update(0)` 前后不同，疑似 LOD 压实（`unit-batch-lod.js` 按视锥重排实例）所致，未证实，尚未修复。
+- `unit-batch-lod.mjs`（node）在 HEAD 也不稳定，每次失败的断言不同，属既有问题。

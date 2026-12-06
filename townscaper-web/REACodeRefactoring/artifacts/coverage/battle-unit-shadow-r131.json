@@ -3,10 +3,10 @@
   "enabled": true,
   "count": 24,
   "visible": true,
-  "drawRange": 1083,
+  "drawRange": 1050,
   "stats": {
-   "pieces": 52,
-   "multiCell": 19,
+   "pieces": 48,
+   "multiCell": 18,
    "onStairs": 0,
    "fitted": 0
   },
@@ -23,85 +23,7 @@
  "floor": {
   "rows": [
    {
-    "floor": 2,
-    "tris": 16,
-    "area": 0.044085,
-    "fill": 0.9745,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
-    "tris": 11,
-    "area": 0.035612,
-    "fill": 0.7872,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.01997,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
-    "tris": 11,
-    "area": 0.035325,
-    "fill": 0.7809,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.02061,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
-    "tris": 10,
-    "area": 0.02851,
-    "fill": 0.6302,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.02809,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
-    "tris": 12,
-    "area": 0.03874,
-    "fill": 0.8563,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.01288,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
-    "tris": 16,
-    "area": 0.044085,
-    "fill": 0.9745,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
+    "floor": 5,
     "tris": 18,
     "area": 0.044085,
     "fill": 0.9745,
@@ -114,7 +36,7 @@
     "expectOff": 0
    },
    {
-    "floor": 2,
+    "floor": 5,
     "tris": 16,
     "area": 0.044085,
     "fill": 0.9745,
@@ -127,20 +49,7 @@
     "expectOff": 0
    },
    {
-    "floor": 6,
-    "tris": 14,
-    "area": 0.040488,
-    "fill": 0.895,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.00882,
-    "expectOff": 0
-   },
-   {
-    "floor": 6,
+    "floor": 5,
     "tris": 16,
     "area": 0.044085,
     "fill": 0.9745,
@@ -153,20 +62,7 @@
     "expectOff": 0
    },
    {
-    "floor": 6,
-    "tris": 18,
-    "area": 0.044085,
-    "fill": 0.9745,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0,
-    "expectOff": 0
-   },
-   {
-    "floor": 6,
+    "floor": 5,
     "tris": 16,
     "area": 0.044085,
     "fill": 0.9745,
@@ -179,85 +75,33 @@
     "expectOff": 0
    },
    {
-    "floor": 6,
-    "tris": 20,
-    "area": 0.044085,
-    "fill": 0.9745,
+    "floor": 5,
+    "tris": 15,
+    "area": 0.038935,
+    "fill": 0.8606,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0,
+    "offXZ": 0.01243,
     "expectOff": 0
    },
    {
     "floor": 6,
-    "tris": 16,
-    "area": 0.044085,
-    "fill": 0.9745,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0,
-    "expectOff": 0
-   },
-   {
-    "floor": 6,
-    "tris": 16,
-    "area": 0.043724,
-    "fill": 0.9665,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.00094,
-    "expectOff": 0
-   },
-   {
-    "floor": 7,
     "tris": 8,
-    "area": 0.023743,
-    "fill": 0.5248,
+    "area": 0.023002,
+    "fill": 0.5085,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.04642,
+    "offXZ": 0.0481,
     "expectOff": 0
    },
    {
-    "floor": 2,
-    "tris": 12,
-    "area": 0.040575,
-    "fill": 0.8969,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.00862,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
-    "tris": 13,
-    "area": 0.026501,
-    "fill": 0.5858,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0.03944,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
+    "floor": 5,
     "tris": 16,
     "area": 0.044085,
     "fill": 0.9745,
@@ -270,20 +114,7 @@
     "expectOff": 0
    },
    {
-    "floor": 2,
-    "tris": 20,
-    "area": 0.044085,
-    "fill": 0.9745,
-    "minAboveFloor": 0.008,
-    "ySpread": 0,
-    "stair": false,
-    "fit": false,
-    "h": 0,
-    "offXZ": 0,
-    "expectOff": 0
-   },
-   {
-    "floor": 2,
+    "floor": 5,
     "tris": 16,
     "area": 0.044085,
     "fill": 0.9745,
@@ -296,7 +127,85 @@
     "expectOff": 0
    },
    {
-    "floor": 2,
+    "floor": 8,
+    "tris": 16,
+    "area": 0.044085,
+    "fill": 0.9745,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0,
+    "expectOff": 0
+   },
+   {
+    "floor": 9,
+    "tris": 9,
+    "area": 0.025608,
+    "fill": 0.5661,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.04223,
+    "expectOff": 0
+   },
+   {
+    "floor": 8,
+    "tris": 11,
+    "area": 0.034975,
+    "fill": 0.7731,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.0214,
+    "expectOff": 0
+   },
+   {
+    "floor": 8,
+    "tris": 7,
+    "area": 0.022051,
+    "fill": 0.4874,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.0499,
+    "expectOff": 0
+   },
+   {
+    "floor": 8,
+    "tris": 9,
+    "area": 0.029937,
+    "fill": 0.6617,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.0326,
+    "expectOff": 0
+   },
+   {
+    "floor": 8,
+    "tris": 11,
+    "area": 0.030034,
+    "fill": 0.6639,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.03187,
+    "expectOff": 0
+   },
+   {
+    "floor": 8,
     "tris": 19,
     "area": 0.044085,
     "fill": 0.9745,
@@ -309,7 +218,20 @@
     "expectOff": 0
    },
    {
-    "floor": 2,
+    "floor": 8,
+    "tris": 19,
+    "area": 0.044085,
+    "fill": 0.9745,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
     "tris": 16,
     "area": 0.044085,
     "fill": 0.9745,
@@ -322,27 +244,106 @@
     "expectOff": 0
    },
    {
-    "floor": 2,
-    "tris": 15,
-    "area": 0.038798,
-    "fill": 0.8576,
+    "floor": 5,
+    "tris": 16,
+    "area": 0.044085,
+    "fill": 0.9745,
     "minAboveFloor": 0.008,
     "ySpread": 0,
     "stair": false,
     "fit": false,
     "h": 0,
-    "offXZ": 0.01235,
+    "offXZ": 0,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
+    "tris": 14,
+    "area": 0.043112,
+    "fill": 0.953,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.00249,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
+    "tris": 14,
+    "area": 0.03809,
+    "fill": 0.842,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0.01437,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
+    "tris": 16,
+    "area": 0.044085,
+    "fill": 0.9745,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
+    "tris": 20,
+    "area": 0.044085,
+    "fill": 0.9745,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
+    "tris": 16,
+    "area": 0.044085,
+    "fill": 0.9745,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0,
+    "expectOff": 0
+   },
+   {
+    "floor": 5,
+    "tris": 16,
+    "area": 0.044085,
+    "fill": 0.9745,
+    "minAboveFloor": 0.008,
+    "ySpread": 0,
+    "stair": false,
+    "fit": false,
+    "h": 0,
+    "offXZ": 0,
     "expectOff": 0
    }
   ],
   "floors": [
-   2,
+   5,
    6,
-   7
+   8,
+   9
   ],
   "stairUnits": 0,
-  "pieces": 52,
-  "multiCell": 19,
+  "pieces": 48,
+  "multiCell": 18,
   "onStairs": 0,
   "minAboveFloor": {
    "n": 24,
@@ -360,7 +361,7 @@
    "n": 24,
    "min": 0,
    "p50": 0,
-   "max": 0.04642
+   "max": 0.0499
   },
   "area": {
    "full": 0.045239,
@@ -378,7 +379,7 @@
     "cos": 1,
     "alpha0": 0.3,
     "alpha45": 0.13125,
-    "discY": 1.008
+    "discY": 2.508
    },
    {
     "h": 0.45,
@@ -389,7 +390,7 @@
     "cos": 1,
     "alpha0": 0.3,
     "alpha45": 0.13125,
-    "discY": 1.008
+    "discY": 2.508
    },
    {
     "h": 0.45,
@@ -400,7 +401,7 @@
     "cos": 1,
     "alpha0": 0.3,
     "alpha45": 0.13125,
-    "discY": 1.008
+    "discY": 2.508
    },
    {
     "h": 0.45,
@@ -411,7 +412,7 @@
     "cos": 1,
     "alpha0": 0.3,
     "alpha45": 0.13125,
-    "discY": 3.008
+    "discY": 2.508
    },
    {
     "h": 0.45,
@@ -422,7 +423,7 @@
     "cos": 1,
     "alpha0": 0.3,
     "alpha45": 0.13125,
-    "discY": 3.008
+    "discY": 2.508
    },
    {
     "h": 0.45,
@@ -433,7 +434,7 @@
     "cos": 1,
     "alpha0": 0.3,
     "alpha45": 0.13125,
-    "discY": 3.008
+    "discY": 2.508
    }
   ],
   "expect": {
@@ -451,53 +452,53 @@
   "zFlat": 0.24,
   "zTilt": 0.22553,
   "areaFlat": 0.04408514,
-  "areaTilt": 0.04408512,
+  "areaTilt": 0.04408513,
   "areaRatio": 1,
   "ySpreadTilt": 0.09296
  },
  "fitted": {
   "enabled": true,
-  "fittedRanges": 22,
-  "ranges": 22,
+  "fittedRanges": 24,
+  "ranges": 24,
   "fits": [
    {
-    "floor": 2,
+    "floor": 5,
     "ySpread": 0,
     "slopeDeg": 0
    },
    {
-    "floor": 2,
+    "floor": 5,
     "ySpread": 0,
     "slopeDeg": 0
    },
    {
-    "floor": 2,
+    "floor": 5,
     "ySpread": 0,
     "slopeDeg": 0
    },
    {
-    "floor": 2,
+    "floor": 5,
     "ySpread": 0,
     "slopeDeg": 0
    },
    {
-    "floor": 2,
-    "ySpread": 0,
-    "slopeDeg": 0
-   },
-   {
-    "floor": 2,
-    "ySpread": 0,
-    "slopeDeg": 0
-   },
-   {
-    "floor": 2,
+    "floor": 5,
     "ySpread": 0,
     "slopeDeg": 0
    },
    {
     "floor": 6,
+    "ySpread": 0.25136,
+    "slopeDeg": 49.58
+   },
+   {
+    "floor": 5,
     "ySpread": 0,
+    "slopeDeg": 0
+   },
+   {
+    "floor": 5,
+    "ySpread": 0.01067,
     "slopeDeg": 0
    }
   ],
@@ -505,21 +506,21 @@
  },
  "aim": {
   "target": [
-   0.496,
-   3.5,
-   -0.03
+   1.651,
+   4.5,
+   -0.464
   ],
   "distance": 4,
   "pitch": 1.25,
-  "floor": 7,
+  "floor": 9,
   "cam": [
-   1.468,
-   7.296,
-   0.774
+   2.623,
+   8.296,
+   0.34
   ]
  },
  "shotOn": {
-  "count": 22,
+  "count": 24,
   "visible": true
  },
  "shotOff": {
@@ -538,14 +539,14 @@
   "onOff": {
    "w": 1280,
    "h": 900,
-   "diffPx": 8520,
-   "meanA": 143.75,
-   "meanB": 164.89,
+   "diffPx": 5788,
+   "meanA": 126.38,
+   "meanB": 145.84,
    "box": [
-    456,
-    395,
-    615,
-    588
+    592,
+    344,
+    751,
+    502
    ]
   },
   "restored": {
@@ -556,7 +557,7 @@
    "meanB": 0,
    "box": null
   },
-  "drop": 21.14
+  "drop": 19.46
  },
  "off": {
   "enabled": false,

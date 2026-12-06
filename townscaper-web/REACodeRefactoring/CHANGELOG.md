@@ -1,3 +1,12 @@
+## r63 · 学习管线配套修复 + r62 浏览器遗留复跑
+
+- `src/capabilities/registry.js`：`isExecutable()` 区分可执行 / 内置能力（18 个内置能力不进系统工坊可执行数）；`normalizeParam()` 接受参数简写。
+- `capability-library.json`、`src/ui/capability-tree.js`：按 executable 过滤；`pipeline.html` 窄屏溢出修复。
+- `src/terrain/river-valley.js`：系统工坊实践时暴露的参数问题修复；`src/capabilities/r57-combat-layers.js`：bloodfield 缺失时保护。
+- `src/life/unit-shadow-batch.js`：footOn 跨层过渡（软盘数 23→24）。
+- `src/badnorth/battle.js`：冻结帧（dt=0）不再改变画面 —— 单位朝向、通道点淡入淡出、船尾迹撒点均加 `dt > 0` 守卫。battle-unit-shadow / winter-battle-combo / torch-fire-main / passage 系列复跑通过。
+- 遗留：`squad-footprint-battle-browser` 余 5px 噪声（疑似 LOD 压实，未证实），详见 `artifacts/coverage/r62-original.md`「r63 复跑」。
+
 ## 2026-12-02T06:12+08:00 · 第 419 轮：队列 0 条（285/285）→ 三条残差落地 + 一条未核完 —— 快照光圈「暗点（乘法层）」、白模档「水面收彩 24%」、战役「支路纯黄 + 端点深黄环」；1078 双带片只看到 4/6 表未记账。账面 285/285 不变（done 245 / partial 3 / ref 15 / na 22）
 
 - **开局**：`lock status` **IDLE** → `:8769/index.html` **200**（serve.py etime **1h52m**，未满 6h 未重启）→ `sleep 0` → `lock start 2026-12-02 04:37`；`--take 4` **0 条**（285/285）、账面 `{done 245, ref 15, na 22, partial 3}`。`next` 的 `done:false` 三条仍全卡拍板 ⇒ 取 `next[0].remaining` 里「有片内读数、可直接实施」的三项 + 一条补核。

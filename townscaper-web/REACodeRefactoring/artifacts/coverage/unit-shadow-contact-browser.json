@@ -2,18 +2,18 @@
   "disc": {
     "units": 24,
     "count": 24,
-    "vertices": 1077,
-    "changed": 122,
+    "vertices": 1056,
+    "changed": 372,
     "noise": 0,
     "stats": {
-      "pieces": 52,
-      "multiCell": 19,
+      "pieces": 50,
+      "multiCell": 18,
       "onStairs": 0,
       "fitted": 0
     },
     "offset": {
-      "off": 0.09553025289233447,
-      "along": 0.09410847776533833,
+      "off": 0.12256002739272363,
+      "along": 0.1225580287679665,
       "model": 0.14399999999999996,
       "want": 0.144,
       "lightDir": [
@@ -49,13 +49,13 @@
   },
   "fit": {
     "fit": true,
-    "slopeDeg": 11.99999938000044,
-    "maxErr": 0.00607661070760146,
+    "slopeDeg": 11.999999380000427,
+    "maxErr": 0.006076556584754478,
     "tilt": 12,
-    "onHeightSpread": 0.04607659578323364,
+    "onHeightSpread": 0.045159101486206055,
     "offHeightSpread": 0,
     "offFit": false,
-    "floor": 2
+    "floor": 5
   },
   "arcEntry": {
     "exists": true,

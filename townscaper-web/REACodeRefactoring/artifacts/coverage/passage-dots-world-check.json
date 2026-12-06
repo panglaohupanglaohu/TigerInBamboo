@@ -1,7 +1,7 @@
 {
   "pitch": {
     "note": "见 traffic-dots-browser.cjs 的 spacingRatio（2.21 = 片子口径）",
-    "rawNear": 10.93,
+    "rawNear": 14.91,
     "rawFar": 7
   },
   "wide": {
@@ -12,50 +12,50 @@
     "clampedShare": 1,
     "rawNear": 7,
     "rawFar": 7,
-    "dots": 173,
-    "blobs": 78,
-    "diamMed": 5.97,
-    "diamP90": 6.58,
-    "diamMax": 6.86,
-    "cv": 0.213,
+    "dots": 911,
+    "blobs": 241,
+    "diamMed": 5.53,
+    "diamP90": 6.48,
+    "diamMax": 7.9,
+    "cv": 0.221,
     "read": {
-      "measured": 173,
-      "medianContrast": 40.4,
-      "readableShare": 0.688,
-      "peakMedian": 225.6
+      "measured": 911,
+      "medianContrast": 38.2,
+      "readableShare": 0.7,
+      "peakMedian": 212.5
     }
   },
   "near": {
     "mode": "world",
-    "clampedShare": 0.364,
-    "rawNear": 10.93,
+    "clampedShare": 0.283,
+    "rawNear": 14.91,
     "rawFar": 7,
-    "blobs": 4,
-    "diamMed": 8.67,
-    "diamP90": 9.77,
-    "diamMax": 9.77,
-    "cv": 0.071
+    "blobs": 45,
+    "diamMed": 7.4,
+    "diamP90": 9.1,
+    "diamMax": 12.31,
+    "cv": 0.296
   },
   "screen": {
     "mode": "screen",
     "rawNear": 7,
-    "blobs": 78,
-    "diamMed": 5.97,
-    "diamP90": 6.58,
-    "cv": 0.215,
+    "blobs": 241,
+    "diamMed": 5.53,
+    "diamP90": 6.48,
+    "cv": 0.221,
     "read": {
-      "measured": 173,
-      "medianContrast": 40.4,
-      "readableShare": 0.688,
-      "peakMedian": 225.6
+      "measured": 911,
+      "medianContrast": 38.2,
+      "readableShare": 0.7,
+      "peakMedian": 212.5
     }
   },
   "dpr2": {
     "pixelRatio": 2,
     "floorCss": 7,
     "floorPx": 14,
-    "blobs": 67,
-    "diamMed": 11.23,
-    "overWide": 1.88
+    "blobs": 716,
+    "diamMed": 11.06,
+    "overWide": 2
   }
 }

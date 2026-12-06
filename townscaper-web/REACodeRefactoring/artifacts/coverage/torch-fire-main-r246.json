@@ -3,8 +3,8 @@
   "fixture": {
     "torches": true,
     "houseFx": true,
-    "floor": 2,
-    "cell": 1192,
+    "floor": 5,
+    "cell": 1107,
     "burn0": 0,
     "t0": 0,
     "hits0": 0
@@ -18,7 +18,7 @@
     "hits": 0,
     "burn": 0.32,
     "lost": false,
-    "sparks": 10,
+    "sparks": 9,
     "blasts": 0,
     "maxSlack": 0.5439,
     "arcSamples": 19
@@ -38,10 +38,10 @@
   "isoOn": {
     "on": true,
     "sec": 8,
-    "hits": 4,
-    "thrown": 4,
-    "maxBurn": 1.167,
-    "burnEnd": 0.925,
+    "hits": 3,
+    "thrown": 3,
+    "maxBurn": 1.1,
+    "burnEnd": 0.15,
     "lost": false,
     "defenderAtDoor": true,
     "trace": [
@@ -82,48 +82,48 @@
       },
       {
         "s": 3.5,
-        "burn": 0.97,
+        "burn": 1,
         "hits": 2
       },
       {
         "s": 4,
-        "burn": 0.72,
+        "burn": 0.75,
         "hits": 2
       },
       {
         "s": 4.5,
-        "burn": 0.47,
+        "burn": 0.5,
         "hits": 2
       },
       {
         "s": 5,
-        "burn": 0.22,
+        "burn": 0.25,
         "hits": 2
       },
       {
         "s": 5.5,
-        "burn": 1.07,
-        "hits": 3
+        "burn": 0,
+        "hits": 2
       },
       {
         "s": 6,
-        "burn": 0.82,
-        "hits": 3
+        "burn": 0,
+        "hits": 2
       },
       {
         "s": 6.5,
-        "burn": 0.57,
+        "burn": 0.89,
         "hits": 3
       },
       {
         "s": 7,
-        "burn": 0.32,
+        "burn": 0.64,
         "hits": 3
       },
       {
         "s": 7.5,
-        "burn": 1.17,
-        "hits": 4
+        "burn": 0.39,
+        "hits": 3
       }
     ]
   },
@@ -233,20 +233,20 @@
       710,
       509
     ],
-    "orangeOn": 291,
-    "orangeOff": 0,
-    "diff": 116217,
+    "orangeOn": 809,
+    "orangeOff": 18,
+    "diff": 279299,
     "bbox": [
-      11,
-      84,
-      783,
-      571
+      40,
+      0,
+      1111,
+      799
     ]
   },
   "mixed": {
     "torches": 2,
     "hits": 2,
-    "burn": 5,
+    "burn": 4.02,
     "lost": true,
     "fires": 2,
     "smoke": 2

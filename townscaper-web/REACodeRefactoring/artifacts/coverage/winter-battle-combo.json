@@ -28,22 +28,22 @@
   {
    "name": "同一时刻五类齐：≥2 船在场",
    "ok": true,
-   "detail": "2 船（t=81.1s 第4波）"
+   "detail": "2 船（t=55.1s 第3波）"
   },
   {
    "name": "士兵同屏：守军旗帜可见 + 维京人上岸",
    "ok": true,
-   "detail": "旗 3 / 岸上维京 12 / 守军 18"
+   "detail": "旗 3 / 岸上维京 10 / 守军 24"
   },
   {
    "name": "血迹：真近战留下血泊与击杀",
    "ok": true,
-   "detail": "blood.count=600 kills=24 尸体=24"
+   "detail": "blood.count=319 kills=8 尸体=8"
   },
   {
    "name": "黑烟：小屋失守 → 烟源 + 烟卡真在画",
    "ok": true,
-   "detail": "src=4 cards=211 失守=2"
+   "detail": "src=2 cards=138 失守=1"
   },
   {
    "name": "火光同步（showFire + fireSources）",
@@ -53,7 +53,7 @@
   {
    "name": "防线移动令真实下达（导航可达格）",
    "ok": true,
-   "detail": "{\"t\":38.8,\"cell\":671,\"doorDist\":5.74}"
+   "detail": "{\"t\":20.7,\"cell\":1458,\"doorDist\":7.22}"
   },
   {
    "name": "冻结帧同状态噪声 0（验收真冻结）",
@@ -63,7 +63,7 @@
   {
    "name": "雪层开/关在画面上可分（粒子 + 表面混白）",
    "ok": true,
-   "detail": "163358 px（1440×1000）"
+   "detail": "225661 px（1440×1000）"
   },
   {
    "name": "雪 关→开 回位 0",
@@ -73,12 +73,12 @@
   {
    "name": "组合帧有深红血像素（原片红色血迹同屏）",
    "ok": true,
-   "detail": "5735 px"
+   "detail": "3120 px"
   },
   {
    "name": "烟柱投影带比冬季天空暗（黑烟真在画面里）",
    "ok": true,
-   "detail": "{\"dark\":10567,\"n\":10602,\"median\":119,\"src\":[-2.2911171611319454,1.9000000000000001,-2.728869888078911]}"
+   "detail": "{\"dark\":20627,\"n\":20880,\"median\":117.1,\"src\":[1.6811096895459996,4.8999999999999995,-0.2520589666164113]}"
   },
   {
    "name": "无 console error",
@@ -96,26 +96,26 @@
    "snowN": 3000
   },
   "combo": {
-   "t": 81.1,
-   "wave": 4,
+   "t": 55.1,
+   "wave": 3,
    "boats": 2,
    "boatsNearShore": 1,
-   "vikAshore": 12,
+   "vikAshore": 10,
    "vikOnBoat": 12,
-   "defAlive": 18,
+   "defAlive": 24,
    "flagsVisible": 3,
-   "corpses": 24,
-   "blood": 600,
-   "kills": 24,
-   "smokeSrc": 4,
-   "smokeCards": 211,
-   "housesLost": 2,
+   "corpses": 8,
+   "blood": 319,
+   "kills": 8,
+   "smokeSrc": 2,
+   "smokeCards": 138,
+   "housesLost": 1,
    "fire": true,
    "met": true,
    "redirectedAt": {
-    "t": 38.8,
-    "cell": 671,
-    "doorDist": 5.74
+    "t": 20.7,
+    "cell": 1458,
+    "doorDist": 7.22
    }
   }
  },
@@ -123,17 +123,17 @@
   "w": 1440,
   "h": 1000,
   "noise": 0,
-  "snowDiff": 163358,
+  "snowDiff": 225661,
   "restored": 0,
-  "bloodPx": 5735,
+  "bloodPx": 3120,
   "plume": {
-   "dark": 10567,
-   "n": 10602,
-   "median": 119,
+   "dark": 20627,
+   "n": 20880,
+   "median": 117.1,
    "src": [
-    -2.2911171611319454,
-    1.9000000000000001,
-    -2.728869888078911
+    1.6811096895459996,
+    4.8999999999999995,
+    -0.2520589666164113
    ]
   }
  },

@@ -557,6 +557,8 @@ export class Battle {
       }
       this.passageStats.occluded = occ;
     }
+    // 冻结时间轴（dt=0，非强制刷新）不缓动：否则冻结帧里点的淡入淡出还在走
+    if (!force && !(dt > 0)) return this.passageStats.occluded;
     const k = 1 - Math.exp(-8 * Math.max(0.016, dt));
     let dirty = false;
     for (let i = 0; i < n; i++) {
@@ -1065,7 +1067,7 @@ export class Battle {
       b.mesh.rotation.set(0, -ang, Math.sin(this.t * 1.5) * 0.03);
       b.mesh.updateMatrixWorld();
       // 尾迹：船尾撒白点，慢慢散开（901469409579061248）
-      if (b.state !== 'unload' && !b.hold && Math.random() < 0.9) b.trail.push({ x: b.x - Math.cos(-b.mesh.rotation.y) * 0.55 * this.boatScale, z: b.z - Math.sin(-b.mesh.rotation.y) * 0.55 * this.boatScale, a: 0, s: Math.random() < 0.5 ? 1 : -1 });   // [opt-in] 尾迹随船放大；让行停船不撒
+      if (dt > 0 && b.state !== 'unload' && !b.hold && Math.random() < 0.9) b.trail.push({ x: b.x - Math.cos(-b.mesh.rotation.y) * 0.55 * this.boatScale, z: b.z - Math.sin(-b.mesh.rotation.y) * 0.55 * this.boatScale, a: 0, s: Math.random() < 0.5 ? 1 : -1 });   // [opt-in] 尾迹随船放大；让行停船不撒
       for (const p of b.trail) { p.a += dt; const px = -Math.sin(-b.mesh.rotation.y) * p.s, pz = Math.cos(-b.mesh.rotation.y) * p.s; p.x += px * dt * 0.12; p.z += pz * dt * 0.12; }
       b.trail = b.trail.filter((p) => p.a < 4).slice(-260);
       b.mesh.userData.wake.geometry.setAttribute('position', new THREE.Float32BufferAttribute(b.trail.flatMap((p) => [p.x, 0.02, p.z]), 3));
@@ -1269,7 +1271,8 @@ export class Battle {
         const separation = localSeparation(u,alive,dt,{heightTolerance:this.L*.6});
         if (this.crowdFluid) { const fl = crowdFluidStep(u, alive, dt, { heightTolerance: this.L * .6 }); separation.x += fl.x; separation.z += fl.z; }
         this.#step(u, dx * s, dz * s, separation, plan);
-        u.face = Math.atan2(dx, dz);
+        // 暂停（dt=0）时不转身：steer 目标逐帧会微摆，原地转向会让冻结帧不稳定
+        if (dt > 0) u.face = Math.atan2(dx, dz);
       }
       // 828984794407170048：层高缓动已上移到本循环前段 —— 落地/近战/待命所有接地状态共用同一处，
       // 走路分支不再单写一遍（写两遍会让移动单位每帧缓动两次、等效速率翻倍，不是已验收的 exp(-10) 解析曲线）。
