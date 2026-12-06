@@ -28,7 +28,8 @@ export function makeRecipe(){return {version:1,scene:'morris-lake',goal:'保留�
 const CODE_FIELDS=['id','layer','kind','name','summary','kind2','sources','targets','keywords','params','layer3d'];
 export function registerCodeCapabilities(target,metas){
  if(!Array.isArray(metas)||metas.length>200)throw Error('代码能力列表无效');
- for(const m of metas){if(typeof m?.id!=='string'||!/^[a-z]+\.[a-z0-9.-]+$/.test(m.id)||typeof m.name!=='string')throw Error('代码能力字段无效');
+ for(const m of metas){if(m?.executable===false)continue;// 只登记不执行（默认已在共享渲染路径 / UI 工具 / 诊断）：不进场景管线，不算可执行
+  if(typeof m?.id!=='string'||!/^[a-z]+\.[a-z0-9.-]+$/.test(m.id)||typeof m.name!=='string')throw Error('代码能力字段无效');
   const meta=Object.fromEntries(CODE_FIELDS.filter(k=>k in m).map(k=>[k,structuredClone(m[k])]));
   const row={code:true,mode:'code',codeMeta:meta,layerId:meta.layer,kind:meta.kind,name:meta.name,description:meta.summary,icon:meta.kind2==='geometry'?'⚙':'◍',color:meta.kind2==='geometry'?'#e3b36b':'#8fc7c9',controls:[],checks:meta.kind2==='geometry'?'范围 / 手工建筑 / 承托 / 通行 / 几何量（验证 Worker）':'显示层：不改体素，实景观察',sourceVideos:meta.sources||[]};
   const old=target.find(c=>c.id===meta.id);

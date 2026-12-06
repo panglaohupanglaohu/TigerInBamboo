@@ -158,3 +158,11 @@ pipeline.html 顶部四个标签：**球系统工坊 · 场景工坊 · 物件�
 - 「方法登记」「模块职责」两页按 枝 → 能力线 重新分组：方法按来源帖子所属能力线（`learning-line-groups.js` 的 `buildLineIndex`，与能力树同一套归属），模块按能力树的模块归属；跨线的条目在主线下出现并标「亦属：」。归不上线的放最后「未归线」组，不硬塞。原泳道/原分层只作为每条记录的小标签和折叠的「旧分组，仅作对照」保留，数据本身没改。
 - 系统页签挂载晚于学习工坊：加载期间切到学习工坊不再被踢回系统工坊（system-tabs.js sys-r18 按当前 hash 判断）。
 - 测试：`node --test tests/learning-line-groups.test.mjs`（归线逻辑 + 真实快照 ≥90% 归线）；浏览器测试切视图时先点阶段再点子视图（workshops-browser 的 `learnView`）。
+
+## r63 学习工坊重做：四段学习管线
+
+- 默认视图是「学习管线」：视频 → 初学 REACode → 重构能力 → 能力树，四列连线；点任一节点顺着连线前后追溯。子视图「逐个视频」（`pipeline.html?learningView=video#learning`）一页一个视频：视频（本地 mp4 直接播，没有就看帧 + 原帖链接）→ 学到什么 → 重构出的能力（演示 / 截图）→ 能力树位置 → 系统工坊实践结果。
+- 数据唯一来源 `src/scene-authoring/catalog/learning-pipeline.json`，由 `tools/refactor/build-learning-pipeline.mjs` 生成（重算顺序见 CAPABILITY_PIPELINE_GUIDE §5.2 第 ⑧ 步）。页面只读不算数。
+- 可执行能力 168 个，每个都在系统工坊真跑过一次（✓153 / ◐15 / ✗0）；18 个内置能力在能力树卡片里折叠列出，不计入可执行数。
+- 测试：`node --test tests/learning-pipeline.test.mjs`；浏览器 `TM_BASE=http://localhost:8931 node tests/learning-flow-browser.mjs`；实践 `tests/capability-practice-browser.mjs`。浏览器测试在仓库根目录跑（否则 artifacts 写到错误目录）。
+

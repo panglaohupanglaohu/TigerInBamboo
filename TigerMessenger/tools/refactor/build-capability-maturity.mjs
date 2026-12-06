@@ -179,7 +179,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
     caps.set(c.id, cur);
   };
   for (const c of sceneNodes || []) put(c, 'voxel', c.mode === 'code' ? 'registry' : 'pipeline-model', c.mode === 'code' ? regFileOf(c.id) : 'TigerMessenger/src/scene-authoring/pipeline-model.js', { modules: (c.provenance?.modules || []).map((m) => m.path), clips: sceneClips(c) });
-  for (const c of registry) put(c, 'voxel', 'registry', regFileOf(c.id), { modules: c.modules || [], clips: (c.sources || []).filter((x) => /^\d{16,20}$/.test(String(x))) });
+  for (const c of registry.filter((x) => x.executable !== false)) put(c, 'voxel', 'registry', regFileOf(c.id), { modules: c.modules || [], clips: (c.sources || []).filter((x) => /^\d{16,20}$/.test(String(x))) });
   for (const [layer, list] of Object.entries(L)) for (const c of list) put(c, layer, layer, LAYER_FILE[layer], { modules: [...(c.modules || []), ...libMods(c)], clips: sceneClips(c) });
   for (const row of [...pageLineage.executables, ...lineage.executables]) { const c = caps.get(row.id); if (!c) continue; for (const id of row.clips || []) c.clips.add(String(id)); for (const l of row.lines || []) if (realLines.has(l)) c.lines.add(l); }
 
@@ -243,6 +243,8 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
       sceneNodesRead: !!sceneNodes,
     },
     distribution: summarizeMaturity(rows), lines, rows,
+    // 内置能力：已接进默认渲染 / 工具链，系统工坊里没有可单独执行的入口，不计入可执行总数
+    builtins: registry.filter((x) => x.executable === false).map((c) => ({ id: c.id, name: c.name, modules: c.modules || [], file: regFileOf(c.id) })),
     limits: [
       '② 的「静态对账」只说明原版文件的重构落点里有本能力调用的模块，不代表行为等价（那是 ④）。',
       '⑥ 没写 report.capabilities 的报告按层整层覆盖：同一层后来新加的能力也会被算进去，直到报告写明能力清单。',

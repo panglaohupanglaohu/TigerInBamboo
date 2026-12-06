@@ -253,8 +253,18 @@ $NODE tools/refactor/scan-code-library.mjs
 $NODE tools/refactor/scan-scene-consumers.mjs
 $NODE tools/refactor/build-capability-lineage.mjs
 $NODE tools/refactor/export-learn-queue.mjs
-$NODE tools/refactor/build-capability-maturity.mjs   # ⑦ 九级成熟度 + 统一计数表 → catalog/capability-maturity.json（R23）
+$NODE tools/refactor/build-capability-maturity.mjs   # ⑦ 九级成熟度 + 统一计数表 → catalog/capability-maturity.json（R23）；executable:false 的能力单列到 builtins
+$NODE tools/refactor/build-learning-pipeline.mjs     # ⑧ 学习管线唯一数据源 → catalog/learning-pipeline.json（r63，读 ⑦ 和 learning-practice.json）
+# ⑨ 可选：重跑系统工坊实践检验（慢，约 1 小时；--only a,b 只跑几个、--missing 只补没跑过的），之后重跑 ⑧
+# TM_BASE=http://localhost:8931 $NODE tests/capability-practice-browser.mjs
 ```
+
+**r63 学习管线口径**（`catalog/learning-pipeline.json`，学习工坊所有计数都从这里的 `counts` 取，不在页面里另算）：
+
+- 四段：① 视频（gifs/README 285 条，缩略图在 `REACodeRefactoring/learn/thumbs`）→ ② 初学 REACode（STUDY-INDEX 轮次 + 视频对应的原版文件）→ ③ 重构能力（“重新构造出来的能力本身”：作用、演示页、效果截图；代码对账折叠为次要）→ ④ 能力树（7 分支 × 27 能力线，可执行能力一键到系统工坊）。每个节点都带前后双向引用。
+- 可执行能力 = capability-maturity 的去重行（当前 168）。`registry.js` 里 `isExecutable()` 判为 false 的 18 个**内置能力**（屋顶瓦带、岸线泡沫、血迹贴花、调色板、撤销栈、OBJ 导出等：已接进默认渲染或工具链，系统工坊没有单独执行入口）列在 `builtins`，页面在能力树卡片里折叠显示，**不计入可执行数、不跑实践**。
+- 实践检验：`tests/capability-practice-browser.mjs` 在系统工坊对每个可执行能力真跑一次，结果写 `catalog/learning-practice.json`，模式有 direct / with-fix / with-chain（先跑前置链，如 mountain v2）/ exempt（山体三项无单独目标，跟随链检验）/ no-target（已执行但当前场景没有可作用的目标，记 ◐）/ fail。当前 168 个：✓153、◐15、✗0。
+- 成熟度每一级都由证据文件算出（`evidenceByLevel`），不再显示人工填的分布。
 
 **坑**：②③⑥ 把输出写到「当前目录/src/scene-authoring/catalog/」。在仓库根跑会在根目录生成一个多余的 `src/`，而真正的数据没更新。浏览器测试脚本同理，会把 `artifacts/` 写到当前目录。
 

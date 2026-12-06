@@ -7,7 +7,7 @@ const browser=await chromium.launch({headless:true,executablePath:'/Applications
 const report={scope:'Learning physical code combination → real pipeline + game iframe → PipeLineEngine Worker preview/compare/discard; isolated context',started:new Date().toISOString(),errors:[]};page.on('pageerror',e=>report.errors.push(e.message));const save=()=>fs.writeFileSync(out+'/formal.json',JSON.stringify(report,null,2));
 await page.addInitScript(()=>{window.__engineReceipts=[];const Native=Worker;window.Worker=class extends Native{constructor(...args){super(...args);this.addEventListener('message',e=>{if(e.data?.result?.engine)window.__engineReceipts.push(e.data.result.engine);});}};});
 try{
- await page.goto('http://localhost:8931/TigerMessenger/pipeline.html#scene');console.log('Normal app loading');
+ await page.goto((process.env.TM_BASE||'http://localhost:8931')+'/TigerMessenger/pipeline.html#scene');console.log('Normal app loading');
  await page.waitForFunction(()=>document.querySelector('#connection')?.textContent.includes('游戏已连接'),{},{timeout:240000});
  await page.waitForFunction(()=>document.querySelectorAll('#scene option').length>2,{},{timeout:60000});
  report.options=await page.locator('#scene option').evaluateAll(nodes=>nodes.map(n=>({id:n.value,label:n.textContent})));
@@ -20,7 +20,7 @@ try{
  report.before=await page.evaluate(()=>formalRequest('gscene.style.get'));console.log('Actual materials '+report.before.materials.length);save();
  report.visualBefore=await renderedContent(page,await page.locator('#game').screenshot({path:out+'/formal-before.png'}));assert.ok(report.visualBefore.colorBins>12&&report.visualBefore.dominantRatio<.95,'scene must contain visible geometry, not a flat water overlay');
  await page.locator('#learning-workshop-tab').click();
- await page.getByRole('button',{name:'代码对账',exact:true}).click();await page.getByRole('button',{name:'重构代码能力库',exact:true}).click();
+ await page.locator('#learning-workshop .learning-tabs [data-learning-stage="rebuild"]').click();await page.getByRole('button',{name:'重构库模块明细',exact:true}).click();
  await page.locator('#learning-workshop summary').filter({hasText:/^感知颜色与描线 ·/}).click();
  await page.getByRole('button',{name:/^加入已适配部分：感知色板归并、感知明暗层次$/}).click();
  await page.waitForFunction(()=>document.querySelector('#learning-workshop').hidden);

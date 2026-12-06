@@ -5,8 +5,8 @@ const browser=await chromium.launch({headless:true,executablePath:'/Applications
 const report={errors:[]};
 try{
  const context=await browser.newContext({viewport:{width:1450,height:1000}}),page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
- await page.goto('http://localhost:8931/TigerMessenger/pipeline.html#learning');
- await page.getByRole('button',{name:'代码对账',exact:true}).click();await page.getByRole('button',{name:'重构代码能力库',exact:true}).click();
+ await page.goto((process.env.TM_BASE||'http://localhost:8931')+'/TigerMessenger/pipeline.html#learning');
+ await page.locator('#learning-workshop .learning-tabs [data-learning-stage="rebuild"]').click();await page.getByRole('button',{name:'重构库模块明细',exact:true}).click();
  await page.waitForSelector('[data-module-path="src/core/path-samples.js"]');
  report.moduleCards=await page.locator('[data-module-path]').count();if(report.moduleCards<350)throw Error('physical modules missing');
  await page.getByRole('button',{name:'重新扫描源码与组合',exact:true}).click();
@@ -23,7 +23,7 @@ try{
  await page.getByRole('button',{name:'全部工坊',exact:true}).click();
  if(await page.locator('[data-capability-id="module:src/core/path-samples.js"]').count()!==1)throw Error('module not reachable in sidebar');
  await page.screenshot({path:path.join(out,'system-library-search.png'),fullPage:false});
- await page.goto('http://localhost:8931/townscaper-web/REACodeRefactoring/tools/measure.html');
+ await page.goto((process.env.TM_BASE||'http://localhost:8931')+'/townscaper-web/REACodeRefactoring/tools/measure.html');
  await page.getByRole('button',{name:'抽样并测量',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('测量完成'),{},{timeout:90000});
  report.videoMetrics=JSON.parse(await page.locator('#out').innerText());if(report.videoMetrics.frames!==120)throw Error('video capture sample count');

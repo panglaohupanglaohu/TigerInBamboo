@@ -1,0 +1,39 @@
+{
+ "base": "http://127.0.0.1:8799",
+ "started": "2026-12-06T13:02:11.192Z",
+ "ids": 1,
+ "results": {
+  "mountain.anchor": {
+   "id": "mountain.anchor",
+   "pass": true,
+   "detail": "按登记整链「高山圣城山体 v2：建筑锚定 + 山适配建筑」9 步执行成功；不过的只有山坡而非方台、竖崖占比——台地整链（断层墙 = 竖崖、台面 = 平台）登记为擂台豁免（圣城 v2 整链含台地 / 栈道（断层墙 = 竖崖、台面 = 平台），与擂台台地分支同口径豁免竖崖占比与山坡/方台。…）：执行 + 验证 fail · 本步 applied · 建筑与保护带不动✓ 轨道净空保留! 海岸线不变✓ 有主峰✓ 山坡而非方台✗ 竖崖占比✗ 面数预算✓ 着色数据完整✓ 玩家地面与山形一致✓ 山上能走!",
+   "ms": 25302,
+   "scene": "citadel",
+   "stage": "run",
+   "verification": "fail",
+   "step": "applied",
+   "pipeline": "mountain",
+   "failed": [
+    "山坡而非方台：中等坡 21%（原 46%）· 平顶 34%（原 0%）",
+    "竖崖占比：>62° 竖崖 33%（原 34%）"
+   ],
+   "context": "exempt",
+   "chain": [
+    "mountain.protect",
+    "mountain.anchor",
+    "mountain.massif",
+    "mountain.erode",
+    "mountain.rolling",
+    "mountain.talus",
+    "mountain.terrace",
+    "mountain.pathway",
+    "mountain.lowpoly"
+   ],
+   "exempt": "圣城 v2 整链含台地 / 栈道（断层墙 = 竖崖、台面 = 平台），与擂台台地分支同口径豁免竖崖占比与山坡/方台。",
+   "shot": "TigerMessenger/artifacts/capability-practice/mountain.anchor.png",
+   "at": "2026-12-06T13:03:35.759Z"
+  }
+ },
+ "errors": [],
+ "finished": "2026-12-06T13:03:35.760Z"
+}

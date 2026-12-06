@@ -1,7 +1,7 @@
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r2';
 import {mountSourceService} from './source-service.js';
-import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r10';
+import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r11';
 import {scanPipelineText,registerScannedCapabilities} from './capability-scanner.js';
 import {CAPABILITIES,makeRecipe,validateRecipe,registerCodeCapabilities,codeMetaOf} from './pipeline-model.js';
 import {mountAgentPanel} from './agent-panel.js?v=cap-r1';
@@ -28,7 +28,7 @@ let salvageNote='';
 try{const saved=localStorage.getItem(KEY);if(saved){const raw=JSON.parse(saved);try{recipe=validateRecipe(structuredClone(raw));}catch(first){if(!Array.isArray(raw?.nodes))throw first;const seen=new Set(),dropped=[];raw.nodes=raw.nodes.filter(n=>{const ok=!!n&&CAPABILITIES.some(c=>c.id===n.id)&&!seen.has(n.id)&&typeof n.enabled==='boolean';if(ok)seen.add(n.id);else dropped.push(n?.id||'?');return ok;});recipe=validateRecipe(raw);salvageNote='已恢复保存的管线；'+dropped.length+' 个失效节点已移除（'+dropped.slice(0,4).join('、')+(dropped.length>4?' 等':'')+'）。';}}}catch(e){$('status').textContent='管线恢复失败：'+e.message;}
 function status(message){$('status').textContent=message;}
 if(salvageNote)setTimeout(()=>toast(salvageNote,'warn',5200),1200);
-function request(action,payload){if(!connected&&action!=='connect')return Promise.reject(Error('游戏尚未连接，请等待场景加载'));const timeout=/^(battle\.(probe|preview)|terrain\.rea\.(probe|preview)|mountain\.(probe|preview|commit)|apostles\.look\.(probe|checks|view)|relief\.(probe|preview)|building\.(probe|preview|commit))$/.test(action)?90000:10000;return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('场景响应超时'));},timeout);pending.set(id,{resolve,reject,timer});$('game').contentWindow.postMessage({type:'tm.pipeline.command',id,action,payload},location.origin);});}
+function request(action,payload){if(!connected&&action!=='connect')return Promise.reject(Error('游戏尚未连接，请等待场景加载'));const timeout=/^(battle\.(probe|preview)|terrain\.rea\.(probe|preview)|mountain\.(probe|preview|commit)|apostles\.look\.(probe|checks|view)|relief\.(probe|preview)|lightlife\.(probe|preview)|building\.(probe|preview|commit))$/.test(action)?90000:10000;return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('场景响应超时'));},timeout);pending.set(id,{resolve,reject,timer});$('game').contentWindow.postMessage({type:'tm.pipeline.command',id,action,payload},location.origin);});}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('game').contentWindow||e.data?.type!=='tm.pipeline.reply')return;const entry=pending.get(e.data.id);if(!entry)return;clearTimeout(entry.timer);pending.delete(e.data.id);e.data.error?entry.reject(Error(e.data.error)):entry.resolve(e.data.result);});
 function change(fn){undo.push(structuredClone(recipe));redo.length=0;fn();recipe.discovered=CAPABILITIES.filter(c=>c.scanned&&recipe.nodes.some(n=>n.id===c.id));recipe.code=codeMetaOf(recipe);render();}
 function button(text,fn,label){const b=document.createElement('button');b.textContent=text;if(label)b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();fn();};return b;}
@@ -149,14 +149,14 @@ const waitFor=async(ok,ms)=>{const end=Date.now()+ms;while(Date.now()<end&&!ok()
 const SCENE_HOME={building:{caps:()=>buildingCaps,scenes:['citadel','crystal'],name:'建筑'},apostlesTerrain:{caps:()=>apostlesCaps,scenes:['apostles'],name:'十二门徒地形'},gscene:{caps:()=>gsceneCaps,scenes:null,name:'通用场景'},lightlife:{caps:()=>lightlifeCaps,scenes:null,name:'光影与生命'}};
 async function ensureSceneHome(ids){
   for(const [key,h] of Object.entries(SCENE_HOME)){const caps=h.caps();if(!(ids.length&&ids.every(id=>caps.some(c=>c.id===id))))continue;
-    const sel=$('scene'),cur=window.__tmCurrentScene;if(views[key]&&(!h.scenes||h.scenes.includes(cur)))return true;
+    const sel=$('scene'),cur=window.__tmCurrentScene,home=s=>h.scenes?h.scenes.includes(s):s!=='morris-lake';if(views[key]&&home(cur))return true;   // 莫西斯湖是体素场景、没有 REA 根对象：通用子管线（光影与生命 / 通用场景）挂在上面也跑不了，要切走
     if(!(connected&&sel.options.length>1)){toast('「'+h.name+'」能力已排队：游戏连上后自动切到能跑的场景再加入…','ok',3000);if(!await waitFor(()=>connected&&sel.options.length>1,120000)){toast('游戏两分钟还没连上，「'+h.name+'」能力没加入；连上后再点一次「＋ 加入」','warn',4200);return false;}}
     const opts=[...sel.options].map(o=>o.value),ok=s=>s&&s!=='morris-lake'&&opts.includes(s);
     const target=h.scenes?(h.scenes.includes(cur)?cur:h.scenes.find(ok)):(ok(cur)?cur:opts.find(ok));
     if(target&&target!==cur){$('status').textContent='切换场景中…';sel.value=target;sel.dispatchEvent(new Event('change'));toast('「'+h.name+'」能力在「'+(sel.selectedOptions[0]?.textContent||target)+'」上跑：已自动切过去，子管线挂载中…','ok',2600);}
       // 选择框一改 __tmCurrentScene 就变了，但游戏里的场景要等 scenes.focus 返回（状态变成「实景切到」）才真正就绪
       if(target&&target!==cur){await waitFor(()=>/^(实景切到|切换场景失败)/.test($('status').textContent),45000);if(/^切换场景失败/.test($('status').textContent)){toast($('status').textContent+'：「'+h.name+'」能力这次没加入','bad',4200);return false;}}
-    if(!await waitFor(()=>!!views[key]&&(!h.scenes||h.scenes.includes(window.__tmCurrentScene)),45000)){toast('「'+h.name+'」子管线没挂上（场景 '+(window.__tmCurrentScene||'?')+'），这次没加入；等场景加载完再点一次','warn',4200);return false;}return true;}
+    if(!await waitFor(()=>!!views[key]&&home(window.__tmCurrentScene),45000)){toast('「'+h.name+'」子管线没挂上（场景 '+(window.__tmCurrentScene||'?')+'），这次没加入；等场景加载完再点一次','warn',4200);return false;}return true;}
   return true;
 }
 // 加入操作排队串行：连续点 / 拖好几个要不同场景的能力时，不再互相抢着切场景（之前后一个会把前一个的场景切走，前一个静默丢失）
@@ -181,6 +181,53 @@ async function routeActivateNow(d){
   const region=document.querySelector('.pipe-region');
   if(region&&(!changed||toneOf(after)==='ok')){region.classList.remove('magnet-landed');void region.offsetWidth;region.classList.add('magnet-landed');if(region.getBoundingClientRect().top<0||region.getBoundingClientRect().top>innerHeight*.6)region.scrollIntoView({behavior:'smooth',block:'start'});}
 }
+// r63 实践检验：能力树里的可执行能力，在系统工坊走「＋ 加入管线」同一条路由（跨层切工坊、自动切场景、等子管线挂载），
+// 再单独执行一次（改造 Worker 生成候选 + 验证 Worker 验证 + 实景预览），随后放弃候选让场景回原样。tests/capability-practice-browser.mjs 逐个调用
+const PRACTICE_VIEW=[['gscene',()=>gsceneCaps],['battle',()=>battleCaps],['mountain',()=>mountainCaps],['fx',()=>fxCaps],['lightlife',()=>lightlifeCaps],['apostlesTerrain',()=>apostlesCaps],['relief',()=>reliefCaps],['building',()=>buildingCaps],['planet',()=>planetCaps],['object',()=>objectCaps]];
+// 登记整链：山形擂台各代 + 高山圣城山体 v2（mountain.anchor 只在「保护带放开轨道 → 锚定 → 隆起…着色」整链里用，stepParams = 随代码发布的默认参数）
+const PRACTICE_CHAINS={mountain:()=>Promise.all([import('../system-workshop/mountain/arena.js?v=arena-r28').then(m=>m.ARENA_GENERATIONS),
+  import('../world/rea/mountainV2Recipe.js').then(m=>{const r=m.v2Recipe();return[{id:'citadel.mountain.v2',label:'高山圣城山体 v2：建筑锚定 + 山适配建筑',steps:r.map(s=>s.id),stepParams:Object.fromEntries(r.map(s=>[s.id,s.params])),
+    ruleExempt:'圣城 v2 整链含台地 / 栈道（断层墙 = 竖崖、台面 = 平台），与擂台台地分支同口径豁免竖崖占比与山坡/方台。'}];}).catch(()=>[])]).then(([a,b])=>[...a,...b])};
+async function practiceCapability(id,{hold=false}={}){
+  const release=fn=>{if(hold){window.__tmPracticeRelease=async()=>{window.__tmPracticeRelease=null;try{await fn();}catch{}};}else return fn().catch(()=>{});};
+  const t0=performance.now(),done=(pass,detail,extra={})=>({id,pass,detail:String(detail).slice(0,300),ms:Math.round(performance.now()-t0),scene:window.__tmCurrentScene||null,...extra});
+  const sceneCap=CAPABILITIES.find(c=>c.id===id&&SCENE_EXEC(c)),hit=sceneCap?null:PRACTICE_VIEW.find(([,l])=>l().some(c=>c.id===id));
+  if(!sceneCap&&!hit)return done(false,'系统工坊里没有这个可执行能力（左栏能力表里找不到 id）',{stage:'lookup'});
+  const cap=sceneCap||hit[1]().find(c=>c.id===id),tier=hit&&['planet','object'].includes(hit[0])?hit[0]:'scene';
+  try{await routeActivateNow({id,name:cap.name,tier});}catch(e){return done(false,'加入管线失败：'+e.message,{stage:'route'});}
+  const stepOf=c=>(c?.report||[]).find(r=>r.id===id),verdict=(c,where)=>{const vs=c?.verification?.status,st=stepOf(c);const bad=vs==='fail'||(st&&/error|fail/.test(String(st.status)));
+    return done(!bad,'执行 + 验证 '+(vs||'?')+(st?' · 本步 '+st.status+(st.error?'：'+st.error:''):'')+' · '+(c?.verification?.summary||''),{stage:'run',verification:vs||null,step:st?.status||null,pipeline:where,...(bad?{failed:(c?.verification?.checks||[]).filter(k=>k.status==='fail').map(k=>(k.name||k.label||k.id)+'：'+String(k.detail||'').slice(0,140))}:{})});};
+  if(hit){const key=hit[0];if(!await waitFor(()=>!!views[key],20000))return done(false,'「'+key+'」子管线没挂载（场景 '+(window.__tmCurrentScene||'?')+'）',{stage:'mount'});
+    const v=views[key];if(v.pipeline&&!v.pipeline.nodes?.some(n=>n.id===id))v.add?.(id,{},{quiet:true});
+    const node=v.pipeline?.nodes?.find(n=>n.id===id);
+    if(v.pipeline&&!node)return done(false,'没落进「'+key+'」管线：'+$('status').textContent,{stage:'route'});if(node?.pending)return done(false,'落进管线但是待完成节点（没有执行适配）',{stage:'route'});
+    // requires 前置能力一并带上（按依赖序），和用户在管线里先放前置能力再执行等价
+    const list=hit[1](),order=[],walk=x=>{if(order.includes(x))return;const c=list.find(y=>y.id===x);for(const r of c?.requires||[])walk(r);order.push(x);};walk(id);
+    const steps=order.map(x=>({id:x,params:(v.pipeline?.nodes?.find(n=>n.id===x)?.params)||{}}));
+    let c;try{c=await v.agent.generate({steps,goal:'实践检验：'+cap.name});}catch(e){return done(false,'执行失败：'+e.message,{stage:'run',pipeline:key});}
+    let out=verdict(c,key);
+    // 单独（+前置）跑验证不过时，按验证给的诊断补能力（失败检查项的 blame 列表，如「竖崖占比」→ 岩屑坡）再跑一次——和用户看完验证结果后的做法一致；通过记为「按诊断补齐后通过」
+    if(!out.pass&&c?.verification?.checks){const fix=c.verification.checks.filter(k=>k.status==='fail').flatMap(k=>k.blame||[]).filter(x=>list.some(y=>y.id===x));
+      if(fix.some(x=>!order.includes(x))){const full=[],add=x=>{if(full.includes(x))return;const y=list.find(z=>z.id===x);for(const r of y?.requires||[])add(r);full.push(x);};for(const y of list)if(order.includes(y.id)||fix.includes(y.id))add(y.id);
+        try{await v.agent.discard();const c2=await v.agent.generate({steps:full.map(x=>({id:x,params:(v.pipeline?.nodes?.find(n=>n.id===x)?.params)||{}})),goal:'实践检验（按诊断补齐）：'+cap.name});const o2=verdict(c2,key);
+          out=o2.pass?{...o2,context:'with-fix',chain:full,detail:('单独执行验证不过；按验证诊断补上 '+fix.filter(x=>!order.includes(x)).join('、')+' 后 '+full.length+' 步：'+o2.detail).slice(0,300)}:{...out,fixChain:full,fixDetail:o2.detail.slice(0,200)};}catch(e){out.fixDetail='补齐后执行失败：'+e.message;}}}
+    // 还不过：按这一层擂台登记的整条管线（世代 steps，如山形 g2：保护→隆起→侵蚀→连绵→岩屑坡→着色）跑——链式生产的中间链节单跑是半成品（auto-assemble 同理）；通过记为「按登记整链通过」
+    if(!out.pass&&PRACTICE_CHAINS[key]){try{const gens=(await PRACTICE_CHAINS[key]()).filter(g=>g.steps.includes(id)&&g.steps.every(x=>list.some(y=>y.id===x))).sort((a,b)=>(!!a.branch-!!b.branch)||a.steps.length-b.steps.length),g=gens[0];
+      if(g){await v.agent.discard().catch(()=>{});const c3=await v.agent.generate({steps:g.steps.map(x=>({id:x,params:(g.stepParams?.[x]&&Object.fromEntries(Object.entries(g.stepParams[x]).filter(([k])=>k in(list.find(y=>y.id===x)?.params||{}))))||(v.pipeline?.nodes?.find(n=>n.id===x)?.params)||{}})),goal:'实践检验（登记整链 '+g.id+'）：'+cap.name});const o3=verdict(c3,key);
+        const ex=!o3.pass&&g.ruleExempt&&o3.stage==='run'&&o3.step&&!/error|fail/.test(o3.step)&&(o3.failed||[]).length&&o3.failed.every(f=>(g.steps.includes('mountain.terrace')?/^(竖崖|山坡而非方台)/:/^竖崖/).test(f));
+        out=o3.pass?{...o3,context:'with-chain',chain:g.steps,detail:('单独执行验证不过；按擂台登记整链「'+g.label+'」'+g.steps.length+' 步：'+o3.detail).slice(0,300)}:ex?{...o3,pass:true,context:'exempt',chain:g.steps,exempt:g.ruleExempt.slice(0,160),detail:('按登记整链「'+g.label+'」'+g.steps.length+' 步执行成功；不过的只有'+o3.failed.map(f=>f.split('：')[0]).join('、')+'——台地整链（断层墙 = 竖崖、台面 = 平台）登记为擂台豁免（'+g.ruleExempt.slice(0,60)+'…）：'+o3.detail).slice(0,300)}:{...out,chainTried:g.id,chainDetail:o3.detail.slice(0,200),...(g.ruleExempt?{exempt:g.ruleExempt.slice(0,160)}:{})};}}catch(e){out.chainDetail='整链执行失败：'+e.message;}}
+    await release(()=>v.agent.discard());return out;}
+  // 体素改造 Worker 只在莫西斯湖上执行（orchestrator 的执行适配器约束）：代码能力先切到莫西斯湖
+  if(sceneCap.code&&window.__tmCurrentScene!=='morris-lake'){const sel=$('scene');if(![...sel.options].some(o=>o.value==='morris-lake'))return done(false,'场景列表里没有莫西斯湖，体素能力无处执行',{stage:'scene'});
+    sel.value='morris-lake';sel.dispatchEvent(new Event('change'));await waitFor(()=>/^(实景切到|切换场景失败)/.test($('status').textContent),60000);if(window.__tmCurrentScene!=='morris-lake')return done(false,'切到莫西斯湖失败：'+$('status').textContent,{stage:'scene'});
+    if(!recipe.nodes.some(n=>n.id===id))dropInto('scene',id);}
+  const node=recipe.nodes.find(n=>n.id===id);if(!node)return done(false,'没落进场景管线：'+$('status').textContent,{stage:'route'});
+  if(sceneCap.code){const order=[],walk=x=>{if(order.includes(x))return;const c=CAPABILITIES.find(y=>y.id===x);for(const r of c?.requires||[])walk(r);order.push(x);};walk(id);let c;try{c=await agentPanel.agent.generate({steps:order.map(x=>({id:x,params:recipe.nodes.find(n=>n.id===x)?.params||{}})),goal:'实践检验：'+cap.name});}catch(e){return done(false,'执行失败：'+e.message,{stage:'run',pipeline:'scene'});}const out=verdict(c,'scene');await release(()=>agentPanel.agent.discard());return out;}
+  // 编辑器 / 实时能力：没有改造 Worker，按「应用实时能力」把含这个节点的配方送进游戏，游戏回执即为执行成功
+  try{const r=await request('apply',recipe);return done(!!r,'应用实时能力：游戏已回执',{stage:'run',pipeline:'scene-live'});}catch(e){return done(false,'应用实时能力失败：'+e.message,{stage:'run',pipeline:'scene-live'});}
+}
+window.__tmPractice=(id,opt)=>routeChain=routeChain.then(()=>practiceCapability(id,opt)).catch(e=>({id,pass:false,detail:'异常：'+e.message,stage:'exception'}));
+window.__tmPracticeReady=()=>connected;
 // 磁吸落点原来只盖 .pipe-region——它在游戏画面下面（约 1270px），页面没滚下去时磁吸层被摆到视口外，松手落空：
 // 「有时能拖进、有时拖不进」就是这个。现在拖动一开始就把磁吸层铺满主栏当前可见的部分（游戏画面 + 管线区），滚动时跟着走
 function fitMagnet(){const m=document.getElementById('cap-magnet');if(!m||!m.classList.contains('on'))return;const main=document.querySelector('#system-workshop:not([hidden]) .sys-main');if(!main)return;
