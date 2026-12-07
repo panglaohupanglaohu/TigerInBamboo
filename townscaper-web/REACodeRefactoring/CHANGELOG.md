@@ -1,3 +1,9 @@
+## 收尾① · 游戏 R 副本同步（vendor-sync 归零）
+
+- 游戏用的 R 副本同步了 14 个文件（之前待升级 6 + P6 拆分 8），并补入 18 个静/动依赖；`vendor-sync.json` 中 upgrade 0、blocked 0。
+- `vendor-sync.mjs` 修复多声明符导出、合并提交历史两处误判；新增 `--take`、`--vendor`，fork 行写 `localLines`/`tmMarks`；新单测 `tests/vendor-sync.test.mjs`。
+- 12 个分叉逐个核过并保留（9 个有游戏侧改动，3 个地形核心另评）。同步前后 16 个游戏页浏览器测试结果逐项相同。详见 `CAPABILITY-GAP-PLAN.md` 收尾①。
+
 ## P7 · 逐视频裁决工具（⑧ 用户采用只由点击产生）
 
 - TigerMessenger 逐视频页新增「✓ 采用 / ✗ 不采用 / 💬 待讨论 / 撤销」，采用时勾选认可的能力；有后端时写回 `catalog/video-verdicts.json` 与 `catalog/adoptions.json`，静态服务器上存本机并可导出、再用 `tools/refactor/import-video-verdicts.mjs` 导入。

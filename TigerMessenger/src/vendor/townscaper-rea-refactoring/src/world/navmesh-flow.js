@@ -478,6 +478,8 @@ export function navMeshFromLayeredGraph(graph, { levelHeight = 0.5, stairCost = 
   mesh.links = links; mesh.levelHeight = levelHeight; mesh.nodeOfPoly = (id) => graph.nodes[id];
   mesh.vertexBias = new Float64Array(verts.length);
   for (const p of mesh.polys) for (let i = 0; i < p.vs.length; i++) if (p.nb[i] < 0) { mesh.vertexBias[p.vs[i]] = wallBias; mesh.vertexBias[p.vs[(i + 1) % p.vs.length]] = wallBias; }
+  // r64：跨层 link 的端点就是台阶 / 软坡的出口，不加离墙偏置（软地形几乎每步都跨层，偏置会把流向推离出口、钉在墙角）
+  for (const [a, b] of links) mesh.vertexBias[a] = mesh.vertexBias[b] = 0;
   // 新加的跨层顶点副本（vid 可能在 buildNavMesh 之后才建）要同步进 verts —— verts 是同一个数组，已同步
   return mesh;
 }

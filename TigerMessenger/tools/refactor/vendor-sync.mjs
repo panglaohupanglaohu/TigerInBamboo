@@ -8,6 +8,8 @@
 // 另列 adoptable：最新库里有、副本没有、且依赖都能补齐的模块（引入后游戏即可 import）。
 // 用法（在 TigerMessenger 目录）：node tools/refactor/vendor-sync.mjs [--apply] [--adopt life/smoke.js,…] [--out src/scene-authoring/catalog/vendor-sync.json]
 // --adopt：把 adoptable 里点名的模块连同依赖闭包一起拷进副本（嫁接：库里已有、游戏还没用的能力）。
+// --take a.js,…：人工核过「分叉其实只是过时」（本地独有行全是重构库没单独提交过的旧版内容、无 [TM] 改动）的 fork，
+//   用最新版连同依赖闭包覆盖；记进 taken，不自动判。fork 行附 localLines（任何历史版本都没有的行数）与 tmMarks（[TM] 标记行数）。
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -17,8 +19,11 @@ const apply = args.includes('--apply');
 const outArg = args.indexOf('--out');
 const out = outArg >= 0 ? args[outArg + 1] : 'src/scene-authoring/catalog/vendor-sync.json';
 const adoptArg = args.indexOf('--adopt');
+const takeArg = args.indexOf('--take');
+const takeList = takeArg >= 0 ? args[takeArg + 1].split(',').map((s) => s.trim()).filter(Boolean) : [];
 const adoptList = adoptArg >= 0 ? args[adoptArg + 1].split(',').map((s) => s.trim()).filter(Boolean) : [];
-const VENDOR = 'src/vendor/townscaper-rea-refactoring/src';
+const vendorArg = args.indexOf('--vendor');
+const VENDOR = vendorArg >= 0 ? args[vendorArg + 1] : 'src/vendor/townscaper-rea-refactoring/src';   // --vendor 只给测试用（临时副本目录）
 const LATEST = '../townscaper-web/REACodeRefactoring/src';
 const repoRoot = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 const relToRoot = (p) => path.relative(repoRoot, path.resolve(p)).split(path.sep).join('/');
@@ -36,16 +41,47 @@ const exportsOf = (src) => {
   if (/export\s+default\b/.test(src)) names.add('default');
   for (const m of src.matchAll(/export\s+(?:const|let|var)\s*\{([^}]*)\}/g))
     for (const part of m[1].split(',')) { const n = part.trim().split(':').pop().trim(); if (n) names.add(n); }
+  // export const A = 1, B = f(x, y), C = [..]; —— 同一语句里逗号分隔的后续声明符（只看括号深度 0 的逗号）
+  for (const m of src.matchAll(/export\s+(?:const|let|var)\s+(?=[A-Za-z_$])/g)) {
+    let depth = 0, q = null, i = m.index + m[0].length, start = i;
+    for (; i < src.length; i++) {
+      const ch = src[i];
+      if (q) { if (ch === '\\') i++; else if (ch === q) q = null; continue; }
+      if (ch === '"' || ch === "'" || ch === '`') q = ch;
+      else if ('([{'.includes(ch)) depth++;
+      else if (')]}'.includes(ch)) depth--;
+      else if (depth === 0 && (ch === ',' || ch === ';' || ch === '\n' && /^\s*(export|import|function|class|const|let|var)\b/.test(src.slice(i + 1, i + 40)))) {
+        const n = src.slice(start, i).match(/^\s*([A-Za-z_$][\w$]*)/); if (n) names.add(n[1]);
+        if (ch !== ',') break; start = i + 1;
+      }
+    }
+  }
   return names;
 };
 const relImports = (src) => [...src.matchAll(/(?:import|export)\s[^'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]|import\s*\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)|import\s+['"](\.{1,2}\/[^'"]+)['"]/g)]
   .map((m) => (m[1] || m[2] || m[3]).split('?')[0]);
 
 const blobOf = (p) => execFileSync('git', ['hash-object', p], { encoding: 'utf8' }).trim();
+const historyCommits = (p) => {
+  let commits = [];
+  for (const args of [['--follow'], ['--full-history']]) {
+    try { commits.push(...execFileSync('git', ['log', '--format=%H', ...args, '--', p], { encoding: 'utf8', cwd: repoRoot }).trim().split('\n').filter(Boolean)); } catch { /* 未入库 */ }
+  }
+  return [...new Set(commits)];
+};
+// 副本里「重构库任何历史版本（含当前工作区）都没出现过」的非空行
+const localOnlyLines = (latestRel, vendorSrc) => {
+  const p = relToRoot(path.join(LATEST, latestRel));
+  const seen = new Set(read(path.join(LATEST, latestRel)).split('\n').map((x) => x.trim()));
+  for (const c of historyCommits(p)) {
+    try { execFileSync('git', ['show', `${c}:${p}`], { encoding: 'utf8', cwd: repoRoot, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1e8 }).split('\n').forEach((x) => seen.add(x.trim())); } catch { /* 改名前路径 */ }
+  }
+  return vendorSrc.split('\n').map((x) => x.trim()).filter((x) => x && !seen.has(x));
+};
 const historyBlobs = (latestRel) => {
   const p = relToRoot(path.join(LATEST, latestRel));
-  let commits = [];
-  try { commits = execFileSync('git', ['log', '--format=%H', '--follow', '--', p], { encoding: 'utf8', cwd: repoRoot }).trim().split('\n').filter(Boolean); } catch { /* 未入库 */ }
+  // --follow 跟改名但会略过合并提交；只在合并（冲突解决）里出现过的版本要靠 --full-history 补上
+  const commits = historyCommits(p);
   const blobs = new Set();
   for (const c of commits) {
     try { blobs.add(execFileSync('git', ['rev-parse', `${c}:${p}`], { encoding: 'utf8', cwd: repoRoot, stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch { /* 改名前路径 */ }
@@ -84,7 +120,11 @@ for (const f of vendorFiles.sort()) {
   if (vs === ls) { rows.push({ file: f, status: 'same' }); continue; }
   const vLines = vs.split('\n').length, lLines = ls.split('\n').length;
   const inHistory = historyBlobs(f).has(blobOf(vp));
-  if (!inHistory) { rows.push({ file: f, status: 'fork', vendorLines: vLines, latestLines: lLines }); continue; }
+  if (!inHistory) {
+    const own = localOnlyLines(f, vs);
+    rows.push({ file: f, status: 'fork', vendorLines: vLines, latestLines: lLines, localLines: own.length, tmMarks: vs.split('\n').filter((x) => x.includes('[TM]')).length });
+    continue;
+  }
   const lost = [...exportsOf(vs)].filter((n) => !exportsOf(ls).has(n));
   if (lost.length) { rows.push({ file: f, status: 'blocked', reason: `最新版少了导出 ${lost.join(', ')}`, vendorLines: vLines, latestLines: lLines }); continue; }
   rows.push({ file: f, status: 'upgrade', vendorLines: vLines, latestLines: lLines });
@@ -130,6 +170,17 @@ for (const f of adoptList) {
   for (const a of [f, ...c.add]) { fs.mkdirSync(path.dirname(path.join(VENDOR, a)), { recursive: true }); fs.copyFileSync(path.join(LATEST, a), path.join(VENDOR, a)); planned.add(a); adopted.push(a); }
 }
 
+const taken = [];
+for (const f of takeList) {
+  const r = rows.find((x) => x.file === f);
+  if (r?.status !== 'fork' || r.tmMarks) { console.error(`--take ${f}: 只接受无 [TM] 标记的 fork（当前 ${r?.status || '不在副本'}${r?.tmMarks ? `，[TM]×${r.tmMarks}` : ''}）`); process.exitCode = 1; continue; }
+  const c = closure(f, planned);
+  if (!c.ok) { console.error(`--take ${f}: 依赖 ${c.missing} 补不齐`); process.exitCode = 1; continue; }
+  if (apply) for (const a of [f, ...c.add]) { fs.mkdirSync(path.dirname(path.join(VENDOR, a)), { recursive: true }); fs.copyFileSync(path.join(LATEST, a), path.join(VENDOR, a)); }
+  c.add.forEach((a) => planned.add(a));
+  taken.push({ file: f, localLines: r.localLines, adds: c.add });
+}
+
 const count = (s) => rows.filter((r) => r.status === s).length;
 const summary = {
   generatedAt: new Date().toISOString(),
@@ -138,6 +189,7 @@ const summary = {
   counts: { vendor: vendorFiles.length, same: count('same'), upgrade: count('upgrade'), blocked: count('blocked'), fork: count('fork'), vendorOnly: count('vendor-only'), addedDeps: planned.size, adoptable: adoptable.length, latest: latestFiles.length },
   applied: apply,
   adopted,
+  taken,
   files: rows,
   adoptable,
 };

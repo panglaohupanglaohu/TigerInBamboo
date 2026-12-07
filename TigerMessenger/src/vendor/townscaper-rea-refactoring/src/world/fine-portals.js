@@ -74,7 +74,9 @@ function sideInterval(cell, e, under) {
 /** 给 layerednav 的图挂上精细门户。返回查询对象；graph.portals 的 width / x / z / fine 会被改写（只在开关打开时调用）。 */
 export function buildFinePortals(world, graph, { L = .5, unitHeight = UNIT_HEIGHT } = {}) {
   const under = graph.nodes.map(n => undersideAt(world, n.cell, n.floor, { L, unitHeight }));
-  const apertures = new Map();
+  // 键 = from:edge:to。同一格边可能通到邻格的两层（软坡 / 洞下：邻格上下两层都连通），
+  // 只按 from:edge 记会互相覆盖、少记一条门户（r64：mixed seed7 274 条图边只记到 273）。
+  const apertures = new Map(), byEdge = new Map();
   let narrowed = 0, closed = 0, narrowing = 0;
   for (const [from, list] of graph.adj.entries()) {
     const a = graph.nodes[from];
@@ -90,18 +92,20 @@ export function buildFinePortals(world, graph, { L = .5, unitHeight = UNIT_HEIGH
       p.fullWidth ??= p.width; p.width = fine.width; p.fine = fine;
       if (fine.p) { p.x = (fine.p.x + fine.q.x) / 2; p.z = (fine.p.z + fine.q.z) / 2; }
       if (fine.width <= 0) closed++; else if (fine.width < full - 1e-9) { narrowed++; narrowing += 1 - fine.width / full; }
-      apertures.set(from + ':' + edge, fine);
+      apertures.set(from + ':' + edge + ':' + e.to, fine);
+      const ek = from + ':' + edge, prev = byEdge.get(ek);
+      if (!prev || fine.width < prev.width) byEdge.set(ek, fine);   // 不指定去向时取这条格边上最窄的那个门户（保守）
     }
   }
   return {
     under, apertures, unitHeight,
-    aperture(fromId, edge) { return apertures.get(fromId + ':' + edge) ?? null; },
+    aperture(fromId, edge, toId) { return (toId === undefined ? byEdge.get(fromId + ':' + edge) : apertures.get(fromId + ':' + edge + ':' + toId)) ?? null; },
     /** 圆盘（身体）是否碰到门户两端被封的部分、拱下侧壁、钢柱。只管「图里连通的边」；不通的边由 discFits 管。 */
     fits(node, x, z, radius) {
       const u = under[node.id]; if (!u && !node.cell) return true;
       const c = node.cell;
       for (const e of graph.adj[node.id]) {
-        const f = apertures.get(node.id + ':' + e.portal.edge); if (!f) continue;
+        const f = apertures.get(node.id + ':' + e.portal.edge + ':' + e.to); if (!f) continue;
         const P0 = c.pts[e.portal.edge], P1 = c.pts[(e.portal.edge + 1) % c.n];
         if (f.width <= 0) { if (segDist(x, z, P0, P1) + 1e-9 < radius) return false; continue; }
         if (f.t0 > 1e-9 && segDist(x, z, P0, f.p) + 1e-9 < radius) return false;

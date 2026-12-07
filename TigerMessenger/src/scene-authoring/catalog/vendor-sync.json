@@ -1,28 +1,26 @@
 {
- "generatedAt": "2026-12-07T20:59:30.833Z",
+ "generatedAt": "2026-12-07T22:07:04.119Z",
  "vendor": "src/vendor/townscaper-rea-refactoring/src",
  "latest": "townscaper-web/REACodeRefactoring/src",
  "rule": "重构优先：游戏用的副本凡是重构库旧版一律换成最新版；本地分叉不覆盖，列为待嫁接",
  "counts": {
-  "vendor": 192,
-  "same": 173,
-  "upgrade": 6,
+  "vendor": 210,
+  "same": 198,
+  "upgrade": 0,
   "blocked": 0,
-  "fork": 13,
+  "fork": 12,
   "vendorOnly": 0,
-  "addedDeps": 2,
-  "adoptable": 394,
-  "latest": 589
+  "addedDeps": 0,
+  "adoptable": 416,
+  "latest": 627
  },
  "applied": false,
  "adopted": [],
+ "taken": [],
  "files": [
   {
    "file": "badnorth/battle-c01.js",
-   "status": "upgrade",
-   "vendorLines": 1020,
-   "latestLines": 1037,
-   "adds": []
+   "status": "same"
   },
   {
    "file": "badnorth/battle-c02.js",
@@ -44,7 +42,9 @@
    "file": "badnorth/battle.js",
    "status": "fork",
    "vendorLines": 1704,
-   "latestLines": 2049
+   "latestLines": 2049,
+   "localLines": 22,
+   "tmMarks": 4
   },
   {
    "file": "badnorth/damage-numbers.js",
@@ -76,16 +76,15 @@
   },
   {
    "file": "badnorth/island.js",
-   "status": "upgrade",
-   "vendorLines": 181,
-   "latestLines": 264,
-   "adds": []
+   "status": "same"
   },
   {
    "file": "badnorth/landing-plan.js",
    "status": "fork",
    "vendorLines": 114,
-   "latestLines": 226
+   "latestLines": 226,
+   "localLines": 4,
+   "tmMarks": 2
   },
   {
    "file": "badnorth/squad-footprint.js",
@@ -184,6 +183,14 @@
    "status": "same"
   },
   {
+   "file": "core/ballistic-table-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "core/ballistic-table-still.js",
+   "status": "same"
+  },
+  {
    "file": "core/ballistic-table.js",
    "status": "same"
   },
@@ -199,7 +206,9 @@
    "file": "core/camera-motion.js",
    "status": "fork",
    "vendorLines": 152,
-   "latestLines": 165
+   "latestLines": 165,
+   "localLines": 4,
+   "tmMarks": 0
   },
   {
    "file": "core/canopy.js",
@@ -254,6 +263,14 @@
    "status": "same"
   },
   {
+   "file": "core/fog-envelope-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "core/fog-envelope-still.js",
+   "status": "same"
+  },
+  {
    "file": "core/fog-envelope.js",
    "status": "same"
   },
@@ -265,7 +282,9 @@
    "file": "core/grid.js",
    "status": "fork",
    "vendorLines": 509,
-   "latestLines": 1485
+   "latestLines": 1485,
+   "localLines": 1,
+   "tmMarks": 0
   },
   {
    "file": "core/hip-roof.js",
@@ -484,6 +503,14 @@
    "status": "same"
   },
   {
+   "file": "life/birds-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "life/birds-still.js",
+   "status": "same"
+  },
+  {
    "file": "life/birds.js",
    "status": "same"
   },
@@ -520,6 +547,14 @@
    "status": "same"
   },
   {
+   "file": "life/smoke-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "life/smoke-still.js",
+   "status": "same"
+  },
+  {
    "file": "life/smoke.js",
    "status": "same"
   },
@@ -528,15 +563,20 @@
    "status": "same"
   },
   {
+   "file": "life/splash-c07-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "life/splash-c07-still.js",
+   "status": "same"
+  },
+  {
    "file": "life/splash-c07.js",
    "status": "same"
   },
   {
    "file": "life/unit-shadow-batch.js",
-   "status": "upgrade",
-   "vendorLines": 42,
-   "latestLines": 44,
-   "adds": []
+   "status": "same"
   },
   {
    "file": "life/unit-sprites.js",
@@ -550,7 +590,9 @@
    "file": "light/bake.js",
    "status": "fork",
    "vendorLines": 553,
-   "latestLines": 575
+   "latestLines": 575,
+   "localLines": 1,
+   "tmMarks": 0
   },
   {
    "file": "light/cave-light.js",
@@ -581,6 +623,14 @@
    "status": "same"
   },
   {
+   "file": "sphere/planet-relax-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/planet-relax-still.js",
+   "status": "same"
+  },
+  {
    "file": "sphere/planet-smooth-c08.js",
    "status": "same"
   },
@@ -598,6 +648,14 @@
   },
   {
    "file": "sphere/planet.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/sphere-stages-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "sphere/sphere-stages-still.js",
    "status": "same"
   },
   {
@@ -680,7 +738,9 @@
    "file": "terrain/shape.js",
    "status": "fork",
    "vendorLines": 475,
-   "latestLines": 561
+   "latestLines": 561,
+   "localLines": 0,
+   "tmMarks": 0
   },
   {
    "file": "terrain/shrub-band.js",
@@ -702,7 +762,9 @@
    "file": "terrain/terrainmesh.js",
    "status": "fork",
    "vendorLines": 403,
-   "latestLines": 492
+   "latestLines": 492,
+   "localLines": 0,
+   "tmMarks": 0
   },
   {
    "file": "terrain/thin-platform.js",
@@ -724,7 +786,9 @@
    "file": "ui/learnpanel.js",
    "status": "fork",
    "vendorLines": 312,
-   "latestLines": 348
+   "latestLines": 348,
+   "localLines": 2,
+   "tmMarks": 1
   },
   {
    "file": "ui/slot-portrait.js",
@@ -735,36 +799,48 @@
    "status": "same"
   },
   {
+   "file": "water/shore-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "water/shore-still.js",
+   "status": "same"
+  },
+  {
    "file": "water/shore.js",
-   "status": "upgrade",
-   "vendorLines": 506,
-   "latestLines": 45,
-   "adds": [
-    "water/shore-still.js",
-    "water/shore-motion.js"
-   ]
+   "status": "same"
   },
   {
    "file": "water/shorefield.js",
    "status": "same"
   },
   {
+   "file": "water/waterfall-motion.js",
+   "status": "same"
+  },
+  {
+   "file": "water/waterfall-still.js",
+   "status": "same"
+  },
+  {
    "file": "water/waterfall.js",
-   "status": "fork",
-   "vendorLines": 259,
-   "latestLines": 281
+   "status": "same"
   },
   {
    "file": "world/app.js",
    "status": "fork",
    "vendorLines": 334,
-   "latestLines": 703
+   "latestLines": 703,
+   "localLines": 1,
+   "tmMarks": 0
   },
   {
    "file": "world/battle-navigation.js",
    "status": "fork",
    "vendorLines": 250,
-   "latestLines": 386
+   "latestLines": 386,
+   "localLines": 1,
+   "tmMarks": 0
   },
   {
    "file": "world/climb-route.js",
@@ -772,10 +848,7 @@
   },
   {
    "file": "world/fine-portals.js",
-   "status": "upgrade",
-   "vendorLines": 127,
-   "latestLines": 131,
-   "adds": []
+   "status": "same"
   },
   {
    "file": "world/layerednav.js",
@@ -791,10 +864,7 @@
   },
   {
    "file": "world/navmesh-flow.js",
-   "status": "upgrade",
-   "vendorLines": 484,
-   "latestLines": 486,
-   "adds": []
+   "status": "same"
   },
   {
    "file": "world/outline.js",
@@ -824,13 +894,17 @@
    "file": "world/view.js",
    "status": "fork",
    "vendorLines": 535,
-   "latestLines": 2041
+   "latestLines": 2041,
+   "localLines": 7,
+   "tmMarks": 1
   },
   {
    "file": "world/worldmesh.js",
    "status": "fork",
    "vendorLines": 285,
-   "latestLines": 309
+   "latestLines": 309,
+   "localLines": 0,
+   "tmMarks": 0
   }
  ],
  "adoptable": [
@@ -1132,7 +1206,7 @@
   {
    "file": "capabilities/layers.js",
    "lines": 107,
-   "deps": 165
+   "deps": 183
   },
   {
    "file": "capabilities/ops.js",
@@ -1152,7 +1226,7 @@
   {
    "file": "capabilities/p4b-layers.js",
    "lines": 713,
-   "deps": 10
+   "deps": 12
   },
   {
    "file": "capabilities/p4b.js",
@@ -1222,7 +1296,7 @@
   {
    "file": "capabilities/r57-lines-layers.js",
    "lines": 324,
-   "deps": 9
+   "deps": 11
   },
   {
    "file": "capabilities/r57-lines.js",
@@ -1277,7 +1351,7 @@
   {
    "file": "capabilities/r58-c1-layers.js",
    "lines": 94,
-   "deps": 6
+   "deps": 14
   },
   {
    "file": "capabilities/r58-c1.js",
@@ -1287,12 +1361,12 @@
   {
    "file": "capabilities/r58-c2-layers.js",
    "lines": 137,
-   "deps": 4
+   "deps": 6
   },
   {
    "file": "capabilities/r58-c2.js",
    "lines": 103,
-   "deps": 3
+   "deps": 5
   },
   {
    "file": "capabilities/r58-c3-layers.js",
@@ -1327,7 +1401,7 @@
   {
    "file": "capabilities/r61-layers.js",
    "lines": 233,
-   "deps": 8
+   "deps": 12
   },
   {
    "file": "capabilities/r61.js",
@@ -1347,7 +1421,7 @@
   {
    "file": "capabilities/registry.js",
    "lines": 125,
-   "deps": 47
+   "deps": 49
   },
   {
    "file": "capabilities/terrain.js",
@@ -1560,14 +1634,24 @@
    "deps": 0
   },
   {
-   "file": "core/grass-cards.js",
-   "lines": 274,
+   "file": "core/grass-cards-motion.js",
+   "lines": 31,
    "deps": 0
+  },
+  {
+   "file": "core/grass-cards-still.js",
+   "lines": 193,
+   "deps": 0
+  },
+  {
+   "file": "core/grass-cards.js",
+   "lines": 69,
+   "deps": 2
   },
   {
    "file": "core/grassedge.js",
    "lines": 401,
-   "deps": 1
+   "deps": 3
   },
   {
    "file": "core/grid-gems-c06.js",
@@ -2000,9 +2084,19 @@
    "deps": 0
   },
   {
-   "file": "life/birds-orbit.js",
-   "lines": 280,
+   "file": "life/birds-orbit-motion.js",
+   "lines": 118,
+   "deps": 0
+  },
+  {
+   "file": "life/birds-orbit-still.js",
+   "lines": 153,
    "deps": 1
+  },
+  {
+   "file": "life/birds-orbit.js",
+   "lines": 50,
+   "deps": 3
   },
   {
    "file": "life/boats.js",
@@ -2010,19 +2104,49 @@
    "deps": 0
   },
   {
+   "file": "life/butterflies-orbit-motion.js",
+   "lines": 116,
+   "deps": 1
+  },
+  {
+   "file": "life/butterflies-orbit-still.js",
+   "lines": 95,
+   "deps": 0
+  },
+  {
    "file": "life/butterflies-orbit.js",
-   "lines": 199,
+   "lines": 52,
+   "deps": 2
+  },
+  {
+   "file": "life/butterfly-flock-motion.js",
+   "lines": 91,
+   "deps": 4
+  },
+  {
+   "file": "life/butterfly-flock-still.js",
+   "lines": 115,
    "deps": 0
   },
   {
    "file": "life/butterfly-flock.js",
-   "lines": 234,
+   "lines": 84,
+   "deps": 5
+  },
+  {
+   "file": "life/butterfly-orbit-motion.js",
+   "lines": 136,
    "deps": 1
   },
   {
-   "file": "life/butterfly-orbit.js",
-   "lines": 183,
+   "file": "life/butterfly-orbit-still.js",
+   "lines": 64,
    "deps": 0
+  },
+  {
+   "file": "life/butterfly-orbit.js",
+   "lines": 27,
+   "deps": 2
   },
   {
    "file": "life/candle-props.js",
@@ -2045,14 +2169,34 @@
    "deps": 0
   },
   {
+   "file": "life/smoke-c01-motion.js",
+   "lines": 62,
+   "deps": 1
+  },
+  {
+   "file": "life/smoke-c01-still.js",
+   "lines": 27,
+   "deps": 0
+  },
+  {
    "file": "life/smoke-c01.js",
-   "lines": 80,
+   "lines": 32,
+   "deps": 2
+  },
+  {
+   "file": "life/splash-rings-motion.js",
+   "lines": 86,
+   "deps": 1
+  },
+  {
+   "file": "life/splash-rings-still.js",
+   "lines": 30,
    "deps": 0
   },
   {
    "file": "life/splash-rings.js",
-   "lines": 141,
-   "deps": 0
+   "lines": 58,
+   "deps": 2
   },
   {
    "file": "life/sprite-pack-c09.js",
@@ -2555,9 +2699,19 @@
    "deps": 1
   },
   {
-   "file": "water/waterfall-ribbons.js",
-   "lines": 206,
+   "file": "water/waterfall-ribbons-motion.js",
+   "lines": 57,
    "deps": 0
+  },
+  {
+   "file": "water/waterfall-ribbons-still.js",
+   "lines": 110,
+   "deps": 0
+  },
+  {
+   "file": "water/waterfall-ribbons.js",
+   "lines": 94,
+   "deps": 2
   },
   {
    "file": "water/waterline.js",
@@ -2565,9 +2719,19 @@
    "deps": 1
   },
   {
-   "file": "water/watervol.js",
-   "lines": 81,
+   "file": "water/watervol-motion.js",
+   "lines": 31,
+   "deps": 0
+  },
+  {
+   "file": "water/watervol-still.js",
+   "lines": 37,
    "deps": 2
+  },
+  {
+   "file": "water/watervol.js",
+   "lines": 58,
+   "deps": 4
   },
   {
    "file": "world/ao-mesh-debug.js",
@@ -2581,7 +2745,17 @@
   },
   {
    "file": "world/build-reel-c09.js",
-   "lines": 147,
+   "lines": 26,
+   "deps": 5
+  },
+  {
+   "file": "world/build-reel-motion.js",
+   "lines": 104,
+   "deps": 2
+  },
+  {
+   "file": "world/build-reel-still.js",
+   "lines": 63,
    "deps": 3
   },
   {
@@ -2715,9 +2889,19 @@
    "deps": 1
   },
   {
-   "file": "world/town-growth.js",
-   "lines": 131,
+   "file": "world/town-growth-motion.js",
+   "lines": 75,
+   "deps": 1
+  },
+  {
+   "file": "world/town-growth-still.js",
+   "lines": 67,
    "deps": 0
+  },
+  {
+   "file": "world/town-growth.js",
+   "lines": 31,
+   "deps": 2
   },
   {
    "file": "world/town-skin-layer.js",

@@ -515,8 +515,11 @@ export class BattleC01 {
     }
     this.beams = live;
     const f = this.beams[0];
-    this.stats.beamBaseY = f ? +f.mesh.position.y.toFixed(3) : 0;
-    this.stats.beamTopY = f ? +(f.mesh.position.y + f.height).toFixed(3) : 0;
+    // r64：底、顶各自 toFixed(3) 后再相减不等于柱高（融合地形下旗高不是整层，3.9999… / 27.9999… 各舍各的）。
+    //   读数改按 1/1024 量化：二进制精确，顶 = 底 + 柱高 逐位成立。
+    const q = (v) => Math.round(v * 1024) / 1024;
+    this.stats.beamBaseY = f ? q(f.mesh.position.y) : 0;
+    this.stats.beamTopY = f ? this.stats.beamBaseY + f.height : 0;
     this.stats.beamWidth = f ? f.width : 0;
     this.stats.beamHeight = f ? f.height : 0;
     const u = this.beams.find((p) => p.kind === 'unit');
@@ -874,13 +877,21 @@ export class BattleC01 {
       return { tx: goal.cx + s.x, tz: goal.cz + s.z, speed: 1 };
     }
     // 路线距离 = 下一节点到目标的树距离 + 自己到下一节点的直线（同一棵树，前后两人可比）
-    const routeDist = (v, pl) => pl ? pl.tree.distance[pl.next.id] + Math.hypot(v.x - pl.next.x, v.z - pl.next.z) : Infinity;
-    const mine = routeDist(u, plan); c.dist ??= new Map(); c.dist.set(u, mine);
+    // r64：树距离是**代价**不是米——坡 / 台阶边按 SLOPE_COST / STAIR_COST 加价。融合地形（softTops）几乎每步都是一级缓坡，
+    //   拿代价差直接比 spacing（米）会让后一个只隔 ~1/1.8 的间距就起步，长蛇缩成一团（quad7 实测拉长比 1.29，平地版 2.0）。
+    //   这里取「当前这条边每米多少代价」k，把自己到下一节点的直线也按 k 记，比较时把代价差除回米。
+    const perMetre = (pl) => {
+      if (!pl || pl.from === pl.next) return 1;
+      const len = Math.hypot(pl.from.x - pl.next.x, pl.from.z - pl.next.z), dc = pl.tree.distance[pl.from.id] - pl.tree.distance[pl.next.id];
+      return len > 1e-6 && Number.isFinite(dc) && dc > 0 ? Math.max(1, dc / len) : 1;
+    };
+    const routeDist = (v, pl) => pl ? pl.tree.distance[pl.next.id] + perMetre(pl) * Math.hypot(v.x - pl.next.x, v.z - pl.next.z) : Infinity;
+    const kMine = perMetre(plan), mine = routeDist(u, plan); c.dist ??= new Map(); c.dist.set(u, mine);
     c.waiting ??= new Map(); c.waiting.set(u, false);
     if (r > 0) {
       const ahead = alive[r - 1], ad = c.dist.get(ahead) ?? routeDist(ahead, this.b.navigation.plan(ahead, sq.goal, sq.goalFloor ?? this.b.world.top(sq.goal)));
       const busy = (c.moved.get(ahead) ?? 0) > 1e-4 || c.waiting.get(ahead);   // 前一个在走或在排队；卡住 / 打起来了就不等
-      if (busy && mine - ad < c.spacing) { this.stats.waits++; c.waiting.set(u, true); return { tx: u.x, tz: u.z, speed: 0 }; }
+      if (busy && (mine - ad) / kMine < c.spacing) { this.stats.waits++; c.waiting.set(u, true); return { tx: u.x, tz: u.z, speed: 0 }; }
     }
     return { tx, tz, speed: this.#cornerSpeed(u, plan, tx, tz) };
   }
@@ -950,7 +961,13 @@ export class BattleC01 {
     const cream = new THREE.Color('#f6efdd'), pink = new THREE.Color('#f2c4cf');
     for (const c of w.cells) {
       const t = w.top(c); if (t < 1 || houses.has(c.id)) continue;   // 北境的台地本身是岩体（isRock），花长在台面上
-      if (!c.edgeNeighbors.every((id) => id >= 0 && w.top(w.cells[id]) === t)) continue;
+      // r64：融合地形（softTops）的台面是每格一级、连成连续坡面的缓坡，「四邻同高」的格子几乎没有（quad r8 只剩 2 簇）。
+      //   软地形下改认「坡面格」：本格顶 = 地面（不是洞顶/屋顶），四邻都是陆地且只差 ≤1 级（同一片连续坡面）；
+      //   落点高度照旧走 view.visualOffset（= soft-ground 的坡面采样），花贴在画出来的坡面上。
+      const flat = w.softTops
+        ? w.top(c) === w.ground(c) && !w.river?.[c.id] && c.edgeNeighbors.every((id) => { if (id < 0) return false; const tn = w.top(w.cells[id]); return tn >= 1 && Math.abs(tn - t) <= 1; })
+        : c.edgeNeighbors.every((id) => id >= 0 && w.top(w.cells[id]) === t);
+      if (!flat) continue;
       if (rnd() > 0.22) continue;
       const n = 4 + Math.floor(rnd() * 4), ox = (rnd() - 0.5) * 0.5, oz = (rnd() - 0.5) * 0.5, col = rnd() < 0.7 ? cream : pink;
       const start = fp.length / 3;
