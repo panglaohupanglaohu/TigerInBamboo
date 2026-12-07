@@ -54,7 +54,7 @@ export function defaultVideo(model) {
 
 function practiceBadge(cap) {
   const p = cap?.practice;
-  const M = { direct: ['✓ 实践通过', 'ok'], 'with-fix': ['✓ 补齐后通过', 'ok'], 'with-chain': ['✓ 整链通过', 'ok'], exempt: ['✓ 整链通过 · 分支豁免', 'ok'], 'no-target': ['◐ 已执行 · 本场景无目标', 'idle'], fail: ['✗ 实践未过', 'bad'] };
+  const M = { direct: ['✓ 实践通过', 'ok'], 'with-fix': ['✓ 补齐后通过', 'ok'], 'with-chain': ['✓ 整链通过', 'ok'], exempt: ['✓ 整链通过 · 分支豁免', 'ok'], 'with-target': ['✓ 目标场景通过', 'ok'], 'no-target': ['◐ 已执行 · 本场景无目标', 'idle'], fail: ['✗ 实践未过', 'bad'] };
   const [txt, cls] = p ? (M[p.mode] || (p.pass ? M.direct : M.fail)) : ['· 未实践', 'none'];
   const b = el('span', txt, 'lf-practice ' + cls);
   b.title = p ? p.detail + (p.at ? '（' + String(p.at).slice(0, 10) + '）' : '') : '还没在系统工坊实践检验（tests/capability-practice-browser.mjs）';

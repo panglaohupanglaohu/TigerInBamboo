@@ -1,0 +1,207 @@
+# 能力缺口补全规划（视频 → 学习 → 重构 → 能力树 → 系统工坊）
+
+数据基准：分支 `wuzx9-lenovo-reacode-refactoring-completion` @ `7dbfbe72d`，`catalog/learning-pipeline.json`（生成于 2026-12-06）。所有数字来自该文件，不是估算。
+
+## 进度（每批完成后更新；数字均由 `build-capability-maturity` / `build-learning-pipeline` 重新生成）
+
+| 指标 | 规划基准 | P1+P2 后 |
+|---|---|---|
+| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 |
+| 有 ④ 等价/差异登记的能力 | 77 | 90 |
+| 四段全通视频 | 162 | 211 |
+| 只到重构的视频 | 109 | 60 |
+| 挂上的 REACode 原文件 | 251 | 298 |
+| 没长出能力的视频 | 69 | 70（见披露 1） |
+| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 |
+
+**P1 证据补登（完成）**
+- 附录 B：18 个里 13 个补了真实 parity（`tools/refactor/gap-parity.mjs` 对拍原版 → `catalog/parity/<id>.json`），13 个裁决全部是 `diff-registered`（有差异、已登记），**没有一个是逐位等价**。部分 ② 原版改成真正对拍的文件（battle.waves → `src/boxtest.js`、battle.stage → `src/town.js` 等）。
+- 附录 B 剩 5 个如实留缺口：building.prefabs、building.sites、planet.weather-snow-cover（原版没有对应实现）；relief.river、relief.rivernav（登记表归为视频长出的能力，规则禁止挂 ④）。
+- 附录 D：16 个升级（例如 planet.sea-level 0→7、object.path-spacing 0→7、build.lighthouse 1→7）；fx.replay、combat.berth-schedule、object.scale-variety、object.yaw-variety、planet.light-ink-rim 升到 L3。
+- 55 个已重构视频回链 REACode 原文件（`citedBy`），四段全通 162 → 211。
+- refresh-dnd 浏览器测试的雷达段在 8799 已跑通。
+
+**P2 实践补目标（完成）**
+- 新增 `agent/practice-targets.js`：3 个确定性目标场景（合成小镇、小镇 + 水上缺口楼环、河网岛），由 R 原代码雕成。
+- 能力在莫西斯湖里 no-target 时，改在目标场景上重跑；必须体素真变、本步 applied、验证不为 fail，才记“✓ 目标场景通过”。
+- 子工坊能力（life.animals）改到 citadel / apostles 重跑。原因已查清：bookshop 的 55 块陆地全是建筑、moss 只有 1 块陆地，确实没有可走的地面；citadel / apostles 上 24 只动物 100% 落在陆地，验证 pass。
+- 修了一个真缺陷：terrain.river-joint-rebuild 在河网岛上会让压在洞/悬挑上的楼柱悬空。`jointRebuild` 新增承托修复（`floatingVoxels` + 恢复邻柱），`supportRestored` / `floatingAdded` 进输出，R 测试断言 `floatingAdded === 0`。
+- 15/15 实践通过，截图在 `TigerMessenger/artifacts/capability-practice/<id>.jpg`。
+
+**披露**
+1. 没长出能力的视频 69 → 70：1305951750638231552 原先错挂了 planet.light-time，现在去掉；另有 13 个战斗视频去掉了不成立的链接。
+2. relief.fields 留在 L1：曾挂 `fieldstripes.js` 作 ②，核对后发现那是条纹配色，与地块划分不是一回事，属于牵强挂靠，而且 `origin: video` 的能力规则上不准挂原版，已撤回。
+3. mountain.anchor 仍是 L0：没找到原版与来源证据。
+4. planet.sea-level 的 ② 证据是同一种阈值思路，不是逐帧复现。
+5. 目标场景的预览在游戏里只显示湖内部分；验证在 worker 里对完整数据进行。
+
+## 一、现状：缺口在哪一段
+
+| 段 | 现状 | 缺口 |
+|---|---|---|
+| ① 视频（来源） | 285 个，缩略图 285/285 | 8 个视频没有静/动笔记依据 |
+| ② 学习（REACode 初学） | 285 个都有学习轮次 | 109 个能重构但未走全链的视频中，55 个没挂 REACode 原文件 |
+| ③ 重构（重新构造的能力） | 271 个视频有重构产物，180 个产物 | 14 个视频未重构（8 个是广告/贺卡/CAD，判不适用；6 个真缺） |
+| ④ 能力树 | 168 个可执行能力，27 条能力线 | 69 个视频没有长出能力；84 个能力卡在 L3；0 个到 L8/L9 |
+| ⑤ 系统工坊实践 | 153 ✓、15 ◐、0 ✗ | 15 个 ◐ 只加显示层、不改体素，缺验收目标 |
+| 先静后动 | 3 处已拆（岸浪、建筑生长、战斗单位） | REACode 还有 52 个静动混写文件未拆 |
+
+能力成熟度（9 级）：L1 看过来源 · L2 原版有实现 · L3 重构有落点 · L4 行为等价/差异登记 · L5 可执行+单测 · L6 实景端到端+截图 · L7 过擂台 · L8 用户采用 · L9 默认进游戏。
+
+当前分布：L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5。
+
+资产雷达：修正缺口算法（缺口 = 未覆盖资产数）后，7 类资产都已覆盖，资产侧 0 缺口。**真正的缺口在成熟度和视频链路上**，不在资产上。
+
+## 二、补全阶段（按收益排序）
+
+### P1　证据补登：先把“做了但没记上”的补上（预计 1–2 小时）
+- **18 个能力**：L5–L7 证据都有，只缺 L4 等价登记（附录 B）。补 parity 记录后直接升到 L7。
+- **18 个能力**：卡在 L0–L2，缺来源、原版或重构落点（附录 D）。逐个补 evidence 路径；找不到的如实降级，不硬凑。
+- **55 个视频**：已重构但没挂 REACode 原文件。按 `where` / 模块名回链到 405 个原文件。
+- 验收：`build-learning-pipeline --check` 一致；L7 从 65 提到约 83；“四段全通”视频从 162 上升。
+
+### P2　系统工坊实践补目标：15 个 ◐ 变 ✓（约 2 小时）
+- 13 个建筑/地形能力（拱、悬挑、海蚀柱、隧道、高脚屋、木构等）：现在只加显示层，不改体素。
+  - 每个给一个专用目标场景和可测断言，例如“体素数变化”“导航可达格变化”“截图像素差”。
+- `life.animals`：verify 为 warn，需查明原因。
+- 验收：practice 168/168 ✓，或少数如实标“仅显示层（设计如此）”。
+
+### P3　L3 → L7：66 个只到“重构有落点”的能力（主体工作，约 4–6 小时，分 3 批）
+按能力线分批，每个能力补齐四件证据：
+1. L4：与原版的行为对拍或差异登记（parity json）。
+2. L5：能力封装进 capabilities 注册表，加单测。
+3. L6：系统工坊实景跑一次，存截图。r63 的 153 次实践结果应直接作为 L6 证据，目前没有计入。
+4. L7：进擂台对比。
+
+批次：
+- 批 1：导航 15、生物与装饰 7
+- 批 2：地形 5、网格 5、战斗、建筑
+- 批 3：其余各线
+
+验收：L3 数量 84 → 0，或剩余项附书面理由。
+
+### P4　视频长出能力：69 个“未进能力树”的视频（约 3–4 小时）
+先分诊，不硬塞：
+- **长新能力**：44 个 seed 级里机制明确的（网格 20、工具 9、纹理 6 为大头），新建可执行能力，走 L3→L6。
+- **嫁接**：16 个 graft 级，挂到已有能力的 `learn` 字段即可。
+- **判不适用**：7 个 fallen 级加纯展示片，标“不适用”，移出缺口统计。
+
+14 个未重构视频：
+- 8 个判不适用。
+- 6 个真缺，逐个重建：
+  - 827561690896162816、817323301357948928：Bad North 方阵推进 / 守台地
+  - 777501038274281472、777596437534240768：手绘木屋与锯齿草地
+  - 1277554535297236994：语言切换控件
+  - 815236105079398400：多级台地 + 白描边
+
+验收：“未进能力树”从 69 降到只剩判不适用的；Sankey 里“未重构”列只剩不适用。
+
+### P5　薄弱能力线加厚
+按“视频多、能力少、平均级别低”排序：
+
+| 能力线 | 平均级 | 能力 | 视频 |
+|---|---|---|---|
+| 工具 | 1.9 | 8 | 62 |
+| 球面 | 2.3 | 3 | 37 |
+| 建筑 | 2.4 | 7 | 44 |
+| 战斗 | 2.6 | 8 | 50 |
+| 光照 | 4.6 | 7 | 96 |
+| 导航 | 4.0 | 20 | 129 |
+
+光照和导航的级别不低，但视频远多于能力，说明看过的东西没长成能力。与 P4 合并执行。
+
+另外需要**校正能力线归属**：`build.candles`、`water.cascades`、`terrain.field-stripes` 等被归在“导航”线下，明显不对。归线错了，能力树就是乱的。
+
+### P6　先静后动拆分：52 个混写文件
+按 STILL-MOTION.md 的影响排序：
+- fusion / spherefusion
+- 鸟群、蝴蝶群
+- scene / app 装配循环
+- ballisticlut
+- fog / snow / waterfall / watervol / splash / smokefx / grasscards 粒子推进
+
+每个文件先生成金样，再拆，保证逐位相同。另外补 8 个缺静/动笔记的视频。
+
+### P7　L8 / L9：要靠你来完成
+- L8“用户采用”只能由你逐个看视频、讨论后确认。
+- 建议在逐视频页加“✓ 采用 / ✗ 不采用 / 💬 待讨论”按钮，写回 catalog。你看一个，能力就升一级。
+- L9“默认进游戏”：在 L8 的基础上，决定哪些默认开启。
+
+### 已知残差（如实保留，不计入补全）
+- ballistic-lut：8/77 差一个量化档，已穷举约 1400 种变体。
+- spheretown：seed7 超额 0.355。
+- floatprobe：只有 2 台真实设备。
+- squad-footprint：5px 噪声。
+
+## 三、执行与节奏
+- 顺序：P1 → P2 → P3（3 批）→ P4 → P5 校线 → P6，P7 随你看片同步进行。
+- P1+P2 做完即可看到显著变化：L7 约 65→83，实践 ✓ 153→168。
+- 每批完成后，学习页的 Sankey、成熟度分布、实践徽章会自动刷新，因为数字都来自同一个 JSON。
+- 每批的验收标准：
+  - node 全量测试通过
+  - learning-flow 浏览器测试通过
+  - `--check` 一致
+  - 附截图
+
+### 附录 A：只到 L3 的 66 个能力（缺 L4–L7），按能力线
+- 导航（15）：`build.candles`、`build.lighthouse-site`、`build.stilts`、`build.timberframe`、`build.tower-crown`、`combat.crowd-fluid`、`combat.poly-flow`、`effects.vox-debug`、`grid.distcontour`、`terrain.field-stripes`、`terrain.ground-patches`、`terrain.terrace-slabs`、`water.cascades`、`water.icefringe`、`water.tideflat`
+- 生物与装饰（7）：`build.italian-wires`、`effects.birds`、`effects.skyfilm`、`effects.splash-rings`、`life.birds-orbit`、`life.butterflies-orbit`、`life.butterfly-flock`
+- 地形（5）：`build.buildanim`、`terrain.final-rings`、`terrain.river-joint-rebuild`、`terrain.stepped-soft-slopes`、`world.ladder-climb`
+- 网格（5）：`build.loop-support`、`grid.halfedge-arrows`、`grid.mixed-tri-quad`、`grid.straight-runs`、`lines.loop-tint`
+- 建筑（4）：`build.backyard`、`build.lightcap`、`build.lsystem-dragon`、`lines.grass-plot`
+- 描线与纹理（4）：`build.texture-slots`、`effects.backlit-rim`、`effects.decal-boil`、`render.stroke-lines`
+- 战斗反馈（4）：`combat.keyframe-rig`、`combat.melee-poses`、`effects.blood-field`、`ui.order-badge`
+- 植被（4）：`life.grass-cards`、`lines.dark-contour`、`lines.grass-edge`、`lines.paint-blotch`
+- 工具（3）：`build.mesh-merge`、`debug.job-clock`、`ui.bind-chain`
+- 模块约束（3）：`build.module-census`、`build.multitile-tower`、`terrain.quad-surface-nets`
+- 配色（2）：`build.palette-author`、`world.occupancy-mask`
+- 弹道（2）：`combat.ballistic-candidates`、`combat.ballistic-lut`
+- 球面（2）：`effects.planetatmo`、`world.cube-sphere`
+- 光照（2）：`lines.view-modes`、`world.voxel-shell`
+- 精灵表示（1）：`asset.uv-tight-pack`
+- 烟火（1）：`lines.rim`
+- 水的消费者（1）：`water.waterfall-ribbons`
+- 岸线（1）：`water.waterline`
+
+### 附录 B：L4–L7 都有、只缺 L4 等价登记的 18 个能力
+`battle.garrison`、`battle.stage`、`battle.waves`、`building.edit`、`building.joint-wfc`、`building.prefabs`、`building.sites`、`light.time`、`mountain.pathway`、`mountain.protect`、`mountain.terrace`、`planet.light-view-grade`、`planet.sea-foam`、`planet.sea-reflection`、`planet.weather-snow-cover`、`relief.river`、`relief.rivernav`、`terrain.preserve`
+
+### 附录 C：未进能力树的 69 个视频，按能力线
+- 描线与纹理（9）：1781405550061687016 投影 patch（草/水）+ 手工 ；1704246032626762189 顶面大色块柔和无接缝、无平铺瓦片，机；1703750394164199473 r343 复核，四项可观察行为(不规；1696896119794479541 Art Nouveau 草斑块越崖沿；1696864977171189980 顶面米黄大斑更大更少、到崖肩整齐停住；1480635131614355459 演进=素坯→大笔触柔斑铺开→定型，两 …
+- 网格（9）：1677242779162877952 增量插点压力测试已完整：trigra；1670790425232175108 片=同一管线在方/六/三角三档纯格型；1490068909042642944 机制=邻接图环带布局：4条同心环带（；1471817524148940807 片内=阶段流水线循环4轮（空→白线框；1332410042784641026 机制与片中一一对应（块松弛、块边界共；1302686201401442309 bug现场：翻折块塌成暗色皱褶、邻格 …
+- 未归线（6）：777501038274281472 三栋手绘橙木屋+锯齿边草地片的慢速巡；777596437534240768 与 7775010382742814；1239901715266244609 原文是给旧作Bad North打广告；1210969316071477248 爸妈来访搭的小镇展示片，红/蓝/黄/；984703192465330176 8人举蓝圆盾围成一圈+三叉尾绿旗，5；913407568730615808 彩色线框长方体绕岛径向排布+地面白圈
+- 工具（6）：1430224300003545091 f0079–0117 导出面板升起（；1370772056279805953 Steam商店页滚动录屏(白色log；1344290848180203523 片内五件机制逐件对页全中：种子化连续；1260586697538113537 逐块长出+落水冠状泡沫与外圈点环+同；1198957499027795969 **订正 r284 的「末段 3 行；863019585162932224 画面只能证明跨多帧反复重建（碎片逐帧
+- 模块约束（5）：1582293326815862786 0–190 为二维导航图生长（细暗线；1164926304640229376 块体外墙严格贴合地面不规则多边形弯边；793806535898136576 片子=困难管道tile集，红线格套盒；795010582239997952 片子=白框选中单个建筑构件、黄绿细线；865200072685912064 四件机制全部在页内：8×8 槽位 W
+- 界面装饰（5）：1277554535297236994 是一条窄条录屏的语言胶囊控件：左右箭；1242824460325052417 面板开合逐帧判为0–77关/78–3；1201179450668441600 本轮补运行验收并收口：图标工具条接主；1105131621391495176 单场+扭动相位已在GPU上验（墨量4；1016680972610359298 原片既有单Move目标确认也有横排三
+- 战斗反馈（4）：817323301357948928 同一批素材的另一段：三团方阵远景缓慢；1010979395719319552 每0.26-0.31s一张切角八边形；958371606350454784 同构图蓝底单人像硬切，脸形/发型/眉；820977247083528192 原片=Unity网格姿态循环+脚下接
+- 精灵表示（4）：1765115069837221962 臂=真实碰撞查询的树解析（150步逐；1765041830461055127 删除真生效（60步里删25/加35，；1764958522398146667 图集正方形按尺寸族分色装满+3D线框；911913981731885056 【2026-12-02 补完】f00
+- 光照（4）：1580846877855338497 mega texture↔六向光体积；1580835075629133825 片=台地峡谷，凹腔内壁恒冷灰蓝、受光；1062374549407350790 腐化复核未漂：墙面连续渐变无face；823848950553780226 尘团形制按片重定：发射由概率撒点改按
+- 导航（4）：974579499802202113 同一套教学gizmo另一种时长：灰模；974564862729838592 灰模三角网上一个白球带RGB轴箭头，；959752525867036672 片内是三级台地小岛上对偶格白线按余弦；810878197134950401 片子=棕红岩台上白色采样点+大量点对
+- 地形（3）：832633189277409280 三次崩解 f0035-45/f007；1579474420749725696 layers 线稿「层理跟沿口弯」补；906416813810049025 拱洞是真穿山（200–299 能看穿
+- 建筑（3）：1995813566344011807 室内 CAD 线稿漫游：阁楼床+攀爬；1246074663546916873 院子道具两套交替（草坪+石篱+大树 ；1189902695303458816 补页面入口缺口：此前 steel-f
+- 岸线（2）：1664565063552847873 片内=平流场按 plasma 色带铺；1215642481162887168 r392 复核未腐：town-gro
+- 球面（1）：1338829205157646336 球极投影按半径插入（超级三角→逐点→
+- 镜头（1）：1310503825510367232 塔身竖棱全片平行+近大远小同时成立
+- 生物与装饰（1）：1212732478458343424 同一对墙 3 条平行绳、档距 0.6
+- 火焰（1）：1056992291108413446 寿命归一年龄、出生尺寸、到期disc
+- 共享风（1）：926890207298899969 白模档4段(0020–0030/01
+
+### 附录 D：L0–L2 的 18 个能力及缺的级别
+- `build.lighthouse` L1，缺 L2
+- `build.lighthouse-light` L1，缺 L2
+- `fx.replay` L0，缺 L1/L2/L4
+- `object.path-spacing` L0，缺 L1
+- `object.scale-variety` L2，缺 L3/L4
+- `object.spacing-relax` L2，缺 L3
+- `object.yaw-variety` L2，缺 L3/L4
+- `planet.chart-split` L1，缺 L2/L3
+- `planet.light-ink-rim` L2，缺 L3/L4
+- `planet.light-time` L2，缺 L3
+- `planet.sea-level` L0，缺 L1/L2/L3
+- `planet.weather-kind` L2，缺 L3
+- `relief.fields` L1，缺 L2/L4/L6
+- `scene.palette-unify` L2，缺 L3
+- `scene.style-pack` L2，缺 L3
+- `scene.tone` L2，缺 L3
+- `mountain.anchor` L0，缺 L1/L4
+- `combat.berth-schedule` L0，缺 L1

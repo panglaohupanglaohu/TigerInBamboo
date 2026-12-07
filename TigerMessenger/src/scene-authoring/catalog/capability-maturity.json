@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-06T13:42:47.123Z",
+ "generatedAt": "2026-12-07T17:24:43.665Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -110,7 +110,7 @@
    "seen": 64,
    "basis": "对 27 条能力线逐条数可执行能力再求和。一个能力按来源帖子 / 模块归到几条线就算几次，所以比能力个数大。",
    "code": "REACodeRefactoring/src/core/capability-tree.js buildCapabilityTree() summary.executables = Σ nodes[线].executables.length（输入：computeLineage 的能力清单）",
-   "value": 294
+   "value": 298
   },
   {
    "id": "tree-page",
@@ -118,7 +118,7 @@
    "seen": 105,
    "basis": "与上一行同一个按线求和，但输入是页面 studio.js getExecutables()：多了场景管线的 editor / live / code 节点，它们的来源帖子多、归线多、重复也多。R23 起顶栏改显示去重数，按线求和只留在提示里。",
    "code": "TigerMessenger/src/scene-authoring/studio.js getExecutables → REACodeRefactoring/src/ui/capability-tree.js 顶栏 S.executables（R23 前）",
-   "value": 228
+   "value": 233
   },
   {
    "id": "unique",
@@ -141,7 +141,7 @@
   "pageEntries": 159,
   "pageUnique": 159,
   "treeScriptLinkedUnique": 158,
-  "treePageLinkedUnique": 146,
+  "treePageLinkedUnique": 147,
   "onlyInPage": [
    "animals.birds",
    "building.edit",
@@ -182,22 +182,22 @@
    "9": 0
   },
   "byStrict": {
-   "0": 5,
-   "1": 4,
-   "2": 9,
-   "3": 84,
+   "0": 1,
+   "1": 1,
+   "2": 0,
+   "3": 76,
    "4": 0,
    "5": 0,
    "6": 1,
-   "7": 65,
+   "7": 89,
    "8": 0,
    "9": 0
   },
   "reachedBy": {
-   "1": 163,
-   "2": 162,
-   "3": 157,
-   "4": 77,
+   "1": 167,
+   "2": 167,
+   "3": 168,
+   "4": 90,
    "5": 100,
    "6": 98,
    "7": 99,
@@ -205,10 +205,9 @@
    "9": 0
   },
   "gapRows": {
-   "1": 5,
-   "2": 6,
-   "3": 11,
-   "4": 24,
+   "1": 1,
+   "2": 1,
+   "4": 11,
    "5": 1,
    "6": 3
   },
@@ -226,7 +225,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "grid.contours",
+   "by": "battle.stage",
    "count": 16,
    "counts": {
     "3": 5,
@@ -270,7 +269,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "planet.light-ambient-bounce",
+   "by": "planet.chart-split",
    "count": 12,
    "counts": {
     "3": 3,
@@ -285,7 +284,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "planet.sea-shore-field",
+   "by": "planet.sea-foam",
    "count": 8,
    "counts": {
     "3": 2,
@@ -299,7 +298,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "planet.sea-shore-field",
+   "by": "planet.sea-foam",
    "count": 6,
    "counts": {
     "7": 6
@@ -312,7 +311,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "life.wind",
+   "by": "battle.stage",
    "count": 23,
    "counts": {
     "3": 4,
@@ -326,7 +325,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "light.voxel-ao",
+   "by": "light.time",
    "count": 5,
    "counts": {
     "7": 5
@@ -340,10 +339,10 @@
    "missing": [],
    "label": "L7",
    "by": "mountain.lowpoly",
-   "count": 13,
+   "count": 14,
    "counts": {
     "3": 6,
-    "7": 7
+    "7": 8
    }
   },
   "plants": {
@@ -353,7 +352,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "life.layers",
+   "by": "battle.stage",
    "count": 14,
    "counts": {
     "3": 5,
@@ -396,10 +395,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.navFinePortals",
-   "count": 70,
+   "count": 71,
    "counts": {
     "3": 59,
-    "7": 11
+    "7": 12
    }
   },
   "building": {
@@ -545,10 +544,10 @@
    "missing": [],
    "label": "L7",
    "by": "animals.birds",
-   "count": 21,
+   "count": 22,
    "counts": {
     "3": 8,
-    "7": 13
+    "7": 14
    }
   },
   "combat": {
@@ -558,11 +557,11 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "battle.navFooting",
-   "count": 13,
+   "by": "battle.garrison",
+   "count": 14,
    "counts": {
     "3": 7,
-    "7": 6
+    "7": 7
    }
   },
   "water-effects": {
@@ -753,23 +752,23 @@
     "combat"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#839067977781768193",
     "2": "townscaper-web/REACode/src/combatfx.js",
     "3": "townscaper-web/REACodeRefactoring/src/badnorth/battle.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/battle.garrison.json#battle.garrison",
     "5": "TigerMessenger/tests/battle-pipeline.test.mjs#battle.garrison",
     "6": "TigerMessenger/artifacts/battle-apostles-e2e/run-1795519565162/report.json#battle.garrison",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/battle.garrison.json#battle.garrison"
@@ -951,23 +950,23 @@
     "light"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#959530111187013632",
     "2": "townscaper-web/REACode/src/walkreach.js",
     "3": "townscaper-web/REACodeRefactoring/src/badnorth/battle.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/battle.stage.json#battle.stage",
     "5": "TigerMessenger/tests/battle-pipeline.test.mjs#battle.stage",
     "6": "TigerMessenger/artifacts/battle-apostles-e2e/run-1795519565162/report.json#battle.stage",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/battle.stage.json#battle.stage"
@@ -999,23 +998,23 @@
     "combat"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#974325184525201409",
     "2": "townscaper-web/REACode/engine/flags.js",
     "3": "townscaper-web/REACodeRefactoring/src/badnorth/battle.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/battle.waves.json#battle.waves",
     "5": "TigerMessenger/tests/battle-pipeline.test.mjs#battle.waves",
     "6": "TigerMessenger/artifacts/battle-apostles-e2e/run-1795519565162/report.json#battle.waves",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/battle.waves.json#battle.waves"
@@ -1095,21 +1094,21 @@
     "building"
    ],
    "level": 7,
-   "strictLevel": 1,
-   "label": "L7（缺 ②）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
+    2,
     3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    2
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1331905048801144836",
+    "2": "townscaper-web/REACode/src/lightcap.js",
     "3": "townscaper-web/REACodeRefactoring/src/capabilities/build.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/build.lighthouse.json#build.lighthouse",
     "5": "TigerMessenger/tests/registry-caps.test.mjs#build.lighthouse",
@@ -1117,12 +1116,13 @@
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.lighthouse.json#build.lighthouse"
    },
    "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
     "3": "能力代码本身在重构库 src/capabilities/",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -1142,21 +1142,21 @@
     "building"
    ],
    "level": 7,
-   "strictLevel": 1,
-   "label": "L7（缺 ②）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
+    2,
     3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    2
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1331905048801144836",
+    "2": "townscaper-web/REACode/src/lightcap.js",
     "3": "townscaper-web/REACodeRefactoring/src/capabilities/layers-meta.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/build.lighthouse-light.json#build.lighthouse-light",
     "5": "TigerMessenger/tests/registry-caps.test.mjs#build.lighthouse-light",
@@ -1164,12 +1164,13 @@
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.lighthouse-light.json#build.lighthouse-light"
    },
    "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
     "3": "能力代码本身在重构库 src/capabilities/",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -1191,23 +1192,23 @@
     "tools"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1197909675443916803",
     "2": "townscaper-web/REACode/engine/props.js",
     "3": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/building.edit.json#building.edit",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#building.edit",
     "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#building.edit",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/building.edit.json#building.edit"
@@ -1241,23 +1242,23 @@
     "grid"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751932427272909032",
     "2": "townscaper-web/REACode/src/gridmodes.js",
     "3": "townscaper-web/REACodeRefactoring/src/build/prefab-socket.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/building.joint-wfc.json#building.joint-wfc",
     "5": "TigerMessenger/tests/contract-verify.test.mjs#building.joint-wfc",
     "6": "TigerMessenger/artifacts/contract-verify-e2e/run-1795568776840/report.json#building.joint-wfc",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/building.joint-wfc.json#building.joint-wfc"
@@ -1465,7 +1466,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -1708,7 +1709,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -1777,26 +1778,29 @@
     "navigation"
    ],
    "level": 7,
-   "strictLevel": 0,
-   "label": "L7（缺 ①②④）",
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
    "reached": [
+    1,
+    2,
     3,
     5,
     6,
     7
    ],
    "missing": [
-    1,
-    2,
     4
    ],
    "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1724449858369568780",
+    "2": "townscaper-web/REACode/src/bindchain.js",
     "3": "townscaper-web/REACodeRefactoring/src/core/node-graph-runtime.js",
     "5": "TigerMessenger/tests/fx-pipeline.test.mjs#fx.replay",
     "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.replay",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.replay.json#fx.replay"
    },
    "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
     "3": "能力真实调用的重构库模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
@@ -1898,7 +1902,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -2311,23 +2315,23 @@
     "animals"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1313840428685447170",
     "2": "townscaper-web/REACode/src/scene.js",
     "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/light.time.json#light.time",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#light.time",
     "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#light.time",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/light.time.json#light.time"
@@ -2555,23 +2559,23 @@
     "terrain"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1671808851895627776",
     "2": "townscaper-web/REACode/src/walkreach.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/walk-reach.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/mountain.pathway.json#mountain.pathway",
     "5": "TigerMessenger/tests/capability-tree.test.mjs#mountain.pathway",
     "6": "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/report.json#mountain.pathway",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/mountain.pathway.json#mountain.pathway"
@@ -2604,23 +2608,23 @@
     "grid"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1120036868966502401",
     "2": "townscaper-web/REACode/engine/watervol.js",
     "3": "townscaper-web/REACodeRefactoring/src/core/voxel-distance.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/mountain.protect.json#mountain.protect",
     "5": "TigerMessenger/tests/mountain-ground.test.mjs#mountain.protect",
     "6": "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/report.json#mountain.protect",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/mountain.protect.json#mountain.protect"
@@ -2748,23 +2752,23 @@
     "terrain"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579478470098243584",
     "2": "townscaper-web/REACode/engine/mesa.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/mountain.terrace.json#mountain.terrace",
     "5": "TigerMessenger/tests/capability-tree.test.mjs#mountain.terrace",
     "6": "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/report.json#mountain.terrace",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/mountain.terrace.json#mountain.terrace"
@@ -2794,12 +2798,14 @@
    "lineName": "工具",
    "lines": [
     "tools",
+    "combat",
     "light"
    ],
    "level": 7,
-   "strictLevel": 0,
-   "label": "L7（缺 ①）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
+    1,
     2,
     3,
     4,
@@ -2807,10 +2813,9 @@
     6,
     7
    ],
-   "missing": [
-    1
-   ],
+   "missing": [],
    "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#827215002448846848",
     "2": "townscaper-web/REACode/src/navribbon.js",
     "3": "townscaper-web/REACodeRefactoring/src/core/path-samples.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/object.path-spacing.json#object.path-spacing",
@@ -2819,7 +2824,7 @@
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/object.path-spacing.json#object.path-spacing"
    },
    "basis": {
-    "2": "静态对账：这个原版文件的重构落点含本能力调用的模块（不代表行为等价）",
+    "2": "能力 sources / ideas 写明的原版文件",
     "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
@@ -2846,33 +2851,35 @@
     "plants"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③④）",
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
    "reached": [
     1,
     2,
+    3,
     5,
     6,
     7
    ],
    "missing": [
-    3,
     4
    ],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1580158269267406849",
     "2": "townscaper-web/REACode/src/blobrelax.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/object-variety.js",
     "5": "TigerMessenger/tests/system-workshop.test.mjs#object.scale-variety",
     "6": "TigerMessenger/artifacts/object-caps-e2e/run-1795569373399/report.json#object.scale-variety",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/object.scale-variety.json#object.scale-variety"
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -2894,22 +2901,22 @@
     "atlas"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#797844857821732864",
     "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/object-variety.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/object.spacing-relax.json#object.spacing-relax",
     "5": "TigerMessenger/tests/system-workshop.test.mjs#object.spacing-relax",
     "6": "TigerMessenger/artifacts/object-caps-e2e/run-1795569373399/report.json#object.spacing-relax",
@@ -2917,11 +2924,12 @@
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -2942,33 +2950,35 @@
     "plants"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③④）",
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
    "reached": [
     1,
     2,
+    3,
     5,
     6,
     7
    ],
    "missing": [
-    3,
     4
    ],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1580158269267406849",
     "2": "townscaper-web/REACode/src/blobrelax.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/object-variety.js",
     "5": "TigerMessenger/tests/system-workshop.test.mjs#object.yaw-variety",
     "6": "TigerMessenger/artifacts/object-caps-e2e/run-1795569373399/report.json#object.yaw-variety",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/object.yaw-variety.json#object.yaw-variety"
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -2985,35 +2995,39 @@
    "line": "sphere",
    "lineName": "球面",
    "lines": [
-    "sphere"
+    "sphere",
+    "navigation"
    ],
    "level": 7,
-   "strictLevel": 1,
-   "label": "L7（缺 ②③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
+    2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    2,
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1768627849529893109",
+    "2": "townscaper-web/REACode/src/quadsphere.js",
+    "3": "townscaper-web/REACodeRefactoring/src/sphere/quadsphere.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.chart-split.json#planet.chart-split",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.chart-split",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.chart-split",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.chart-split.json#planet.chart-split"
    },
    "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3062,7 +3076,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3111,7 +3125,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3132,33 +3146,35 @@
     "light"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③④）",
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
    "reached": [
     1,
     2,
+    3,
     5,
     6,
     7
    ],
    "missing": [
-    3,
     4
    ],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1017355723171344385",
     "2": "townscaper-web/REACode/engine/outline.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/outline.js",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-ink-rim",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-ink-rim",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-ink-rim.json#planet.light-ink-rim"
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3256,7 +3272,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3274,25 +3290,26 @@
    "lineName": "光照",
    "lines": [
     "light",
-    "shadows"
+    "shadows",
+    "animals"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1313840428685447170",
     "2": "townscaper-web/REACode/src/scene.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-time.json#planet.light-time",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-time",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-time",
@@ -3300,11 +3317,12 @@
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3326,23 +3344,23 @@
     "animals"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1313841094069817344",
     "2": "townscaper-web/REACode/engine/contour.js",
     "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-view-grade.json#planet.light-view-grade",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-view-grade",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-view-grade",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-view-grade.json#planet.light-view-grade"
@@ -3354,7 +3372,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3404,7 +3422,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3425,23 +3443,23 @@
     "reflection"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1215644531221311488",
     "2": "townscaper-web/REACode/src/shore.js",
     "3": "townscaper-web/REACodeRefactoring/src/water/foam-mask.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-foam.json#planet.sea-foam",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-foam",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-foam",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-foam.json#planet.sea-foam"
@@ -3453,7 +3471,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3470,34 +3488,39 @@
    "line": "shore",
    "lineName": "岸线",
    "lines": [
-    "shore"
+    "shore",
+    "lines"
    ],
    "level": 7,
-   "strictLevel": 0,
-   "label": "L7（缺 ①②③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
+    1,
+    2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    1,
-    2,
-    3
-   ],
+   "missing": [],
    "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1783792917183606829",
+    "2": "townscaper-web/REACode/engine/worldmap.js",
+    "3": "townscaper-web/REACodeRefactoring/src/sphere/worldmap.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-level.json#planet.sea-level",
     "5": "TigerMessenger/tests/experience-unified.test.mjs#planet.sea-level",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-level",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-level.json#planet.sea-level"
    },
    "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3518,23 +3541,23 @@
     "animals"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1215644531221311488",
     "2": "townscaper-web/REACode/src/shore.js",
     "3": "townscaper-web/REACodeRefactoring/src/water/reflection.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-reflection.json#planet.sea-reflection",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-reflection",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-reflection",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-reflection.json#planet.sea-reflection"
@@ -3546,7 +3569,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3596,7 +3619,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3647,7 +3670,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3696,7 +3719,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3745,7 +3768,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3864,22 +3887,22 @@
     "plants"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#943230624369868800",
     "2": "townscaper-web/REACode/engine/snow.js",
+    "3": "townscaper-web/REACodeRefactoring/src/life/atmosphere.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.weather-kind.json#planet.weather-kind",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.weather-kind",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.weather-kind",
@@ -3887,11 +3910,12 @@
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -3990,7 +4014,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -4535,34 +4559,35 @@
     "palette"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1200520827898343425",
     "2": "townscaper-web/REACode/src/palette.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/palette-ops.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/scene.palette-unify.json#scene.palette-unify",
-    "5": "TigerMessenger/tests/workshop-caps.test.mjs#scene.palette-unify",
+    "5": "TigerMessenger/tests/object-scene-lib.test.mjs#scene.palette-unify",
     "6": "TigerMessenger/artifacts/gscene-caps-e2e/run-1795569373399/report.json#scene.palette-unify",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/scene.palette-unify.json#scene.palette-unify"
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -4631,34 +4656,35 @@
     "palette"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1200520827898343425",
     "2": "townscaper-web/REACode/src/palette.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/palette-ops.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/scene.style-pack.json#scene.style-pack",
-    "5": "TigerMessenger/tests/workshop-caps.test.mjs#scene.style-pack",
+    "5": "TigerMessenger/tests/object-scene-lib.test.mjs#scene.style-pack",
     "6": "TigerMessenger/artifacts/gscene-caps-e2e/run-1795569373399/report.json#scene.style-pack",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/scene.style-pack.json#scene.style-pack"
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -4678,22 +4704,22 @@
     "palette"
    ],
    "level": 7,
-   "strictLevel": 2,
-   "label": "L7（缺 ③）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
+    3,
     4,
     5,
     6,
     7
    ],
-   "missing": [
-    3
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1200520827898343425",
     "2": "townscaper-web/REACode/src/palette.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/palette-ops.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/scene.tone.json#scene.tone",
     "5": "TigerMessenger/tests/pipeline-engine.test.mjs#scene.tone",
     "6": "TigerMessenger/artifacts/gscene-caps-e2e/run-1795569373399/report.json#scene.tone",
@@ -4701,11 +4727,12 @@
    },
    "basis": {
     "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
     "5": "test_workshops.py 单元清单",
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -4923,23 +4950,23 @@
     "sphere"
    ],
    "level": 7,
-   "strictLevel": 3,
-   "label": "L7（缺 ④）",
+   "strictLevel": 7,
+   "label": "L7",
    "reached": [
     1,
     2,
     3,
+    4,
     5,
     6,
     7
    ],
-   "missing": [
-    4
-   ],
+   "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1447488323845509121",
     "2": "townscaper-web/REACode/engine/cage.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/terrain.preserve.json#terrain.preserve",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#terrain.preserve",
     "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#terrain.preserve",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.preserve.json#terrain.preserve"
@@ -5047,7 +5074,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -5243,7 +5270,7 @@
     "6": "report.capabilities 写明"
    },
    "added": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
@@ -6243,16 +6270,16 @@
     "combat"
    ],
    "level": 3,
-   "strictLevel": 0,
-   "label": "L3（缺 ①）",
+   "strictLevel": 3,
+   "label": "L3",
    "reached": [
+    1,
     2,
     3
    ],
-   "missing": [
-    1
-   ],
+   "missing": [],
    "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#974325184525201409",
     "2": "townscaper-web/REACode/src/boxtest.js",
     "3": "townscaper-web/REACodeRefactoring/src/badnorth/landing-plan.js"
    },

@@ -191,6 +191,8 @@ const PRACTICE_VIEW=[['gscene',()=>gsceneCaps],['battle',()=>battleCaps],['mount
 const PRACTICE_CHAINS={mountain:()=>Promise.all([import('../system-workshop/mountain/arena.js?v=arena-r28').then(m=>m.ARENA_GENERATIONS),
   import('../world/rea/mountainV2Recipe.js').then(m=>{const r=m.v2Recipe();return[{id:'citadel.mountain.v2',label:'高山圣城山体 v2：建筑锚定 + 山适配建筑',steps:r.map(s=>s.id),stepParams:Object.fromEntries(r.map(s=>[s.id,s.params])),
     ruleExempt:'圣城 v2 整链含台地 / 栈道（断层墙 = 竖崖、台面 = 平台），与擂台台地分支同口径豁免竖崖占比与山坡/方台。'}];}).catch(()=>[])]).then(([a,b])=>[...a,...b])};
+// 子管线在当前场景没有作用对象时，实践检验换到这些场景再试（实测：小动物要可走地面，书店镇 / 苔庭没有，圣城 / 十二门徒有）
+const PRACTICE_SCENES={lightlife:['citadel','apostles']};
 async function practiceCapability(id,{hold=false}={}){
   const release=fn=>{if(hold){window.__tmPracticeRelease=async()=>{window.__tmPracticeRelease=null;try{await fn();}catch{}};}else return fn().catch(()=>{});};
   const t0=performance.now(),done=(pass,detail,extra={})=>({id,pass,detail:String(detail).slice(0,300),ms:Math.round(performance.now()-t0),scene:window.__tmCurrentScene||null,...extra});
@@ -219,13 +221,27 @@ async function practiceCapability(id,{hold=false}={}){
       if(g){await v.agent.discard().catch(()=>{});const c3=await v.agent.generate({steps:g.steps.map(x=>({id:x,params:(g.stepParams?.[x]&&Object.fromEntries(Object.entries(g.stepParams[x]).filter(([k])=>k in(list.find(y=>y.id===x)?.params||{}))))||(v.pipeline?.nodes?.find(n=>n.id===x)?.params)||{}})),goal:'实践检验（登记整链 '+g.id+'）：'+cap.name});const o3=verdict(c3,key);
         const ex=!o3.pass&&g.ruleExempt&&o3.stage==='run'&&o3.step&&!/error|fail/.test(o3.step)&&(o3.failed||[]).length&&o3.failed.every(f=>(g.steps.includes('mountain.terrace')?/^(竖崖|山坡而非方台)/:/^竖崖/).test(f));
         out=o3.pass?{...o3,context:'with-chain',chain:g.steps,detail:('单独执行验证不过；按擂台登记整链「'+g.label+'」'+g.steps.length+' 步：'+o3.detail).slice(0,300)}:ex?{...o3,pass:true,context:'exempt',chain:g.steps,exempt:g.ruleExempt.slice(0,160),detail:('按登记整链「'+g.label+'」'+g.steps.length+' 步执行成功；不过的只有'+o3.failed.map(f=>f.split('：')[0]).join('、')+'——台地整链（断层墙 = 竖崖、台面 = 平台）登记为擂台豁免（'+g.ruleExempt.slice(0,60)+'…）：'+o3.detail).slice(0,300)}:{...out,chainTried:g.id,chainDetail:o3.detail.slice(0,200),...(g.ruleExempt?{exempt:g.ruleExempt.slice(0,160)}:{})};}}catch(e){out.chainDetail='整链执行失败：'+e.message;}}
-    await release(()=>v.agent.discard());return out;}
+    // 本场景没有作用对象（no-target，如书店镇全是建筑格、没有可走地面）：换到登记的有目标场景再跑一次，本步 applied 才记「目标场景通过」
+    if(out.step==='no-target'&&PRACTICE_SCENES[key]){for(const sc of PRACTICE_SCENES[key].filter(x=>x!==window.__tmCurrentScene)){const sel=$('scene');if(![...sel.options].some(o=>o.value===sc))continue;
+      try{await v.agent.discard().catch(()=>{});sel.value=sc;sel.dispatchEvent(new Event('change'));await waitFor(()=>/^(实景切到|切换场景失败)/.test($('status').textContent)&&window.__tmCurrentScene===sc,90000);
+        if(window.__tmCurrentScene!==sc||!await waitFor(()=>!!views[key],20000))continue;const v2=views[key];if(v2.pipeline&&!v2.pipeline.nodes?.some(n=>n.id===id))v2.add?.(id,{},{quiet:true});
+        const c4=await v2.agent.generate({steps:order.map(x=>({id:x,params:(v2.pipeline?.nodes?.find(n=>n.id===x)?.params)||{}})),goal:'实践检验（换到 '+sc+'）：'+cap.name}),o4=verdict(c4,key);
+        if(o4.pass&&o4.step==='applied'){await release(()=>v2.agent.discard());return {...o4,context:'with-target',target:sc,detail:('原场景没有作用对象；换到'+sc+'执行：'+o4.detail).slice(0,300)};}
+        out.targetTried=sc;out.targetDetail=o4.detail.slice(0,200);await v2.agent.discard().catch(()=>{});}catch(e){out.targetDetail='换场景执行失败：'+e.message;}}}
+    await release(()=>views[key]?.agent.discard());return out;}
   // 体素改造 Worker 只在莫西斯湖上执行（orchestrator 的执行适配器约束）：代码能力先切到莫西斯湖
   if(sceneCap.code&&window.__tmCurrentScene!=='morris-lake'){const sel=$('scene');if(![...sel.options].some(o=>o.value==='morris-lake'))return done(false,'场景列表里没有莫西斯湖，体素能力无处执行',{stage:'scene'});
     sel.value='morris-lake';sel.dispatchEvent(new Event('change'));await waitFor(()=>/^(实景切到|切换场景失败)/.test($('status').textContent),60000);if(window.__tmCurrentScene!=='morris-lake')return done(false,'切到莫西斯湖失败：'+$('status').textContent,{stage:'scene'});
     if(!recipe.nodes.some(n=>n.id===id))dropInto('scene',id);}
   const node=recipe.nodes.find(n=>n.id===id);if(!node)return done(false,'没落进场景管线：'+$('status').textContent,{stage:'route'});
-  if(sceneCap.code){const order=[],walk=x=>{if(order.includes(x))return;const c=CAPABILITIES.find(y=>y.id===x);for(const r of c?.requires||[])walk(r);order.push(x);};walk(id);let c;try{c=await agentPanel.agent.generate({steps:order.map(x=>({id:x,params:recipe.nodes.find(n=>n.id===x)?.params||{}})),goal:'实践检验：'+cap.name});}catch(e){return done(false,'执行失败：'+e.message,{stage:'run',pipeline:'scene'});}const out=verdict(c,'scene');await release(()=>agentPanel.agent.discard());return out;}
+  if(sceneCap.code){const order=[],walk=x=>{if(order.includes(x))return;const c=CAPABILITIES.find(y=>y.id===x);for(const r of c?.requires||[])walk(r);order.push(x);};walk(id);let c;try{c=await agentPanel.agent.generate({steps:order.map(x=>({id:x,params:recipe.nodes.find(n=>n.id===x)?.params||{}})),goal:'实践检验：'+cap.name});}catch(e){return done(false,'执行失败：'+e.message,{stage:'run',pipeline:'scene'});}let out=verdict(c,'scene');
+    // 莫西斯湖可编辑范围里没有作用对象（no-target）：换到登记的专用目标场景再跑一次（practice-targets.js），本步 applied 且体素真变才记「目标场景通过」
+    if(out.step==='no-target'){const {practiceTarget}=await import('./agent/practice-targets.js?v=pt-r1'),tg=await practiceTarget(id);
+      if(tg){try{await agentPanel.agent.discard();const c2=await agentPanel.agent.generate({steps:order.map(x=>({id:x,params:recipe.nodes.find(n=>n.id===x)?.params||{}})),goal:'实践检验（'+tg.label+'）：'+cap.name,base:tg});
+        const o2=verdict(c2,'scene'),changed=c2.data!==tg.data;
+        out=o2.pass&&o2.step==='applied'&&changed?{...o2,context:'with-target',target:tg.scene,detail:('莫西斯湖里没有作用对象；在'+tg.label+'上执行：'+o2.detail).slice(0,300)}:{...out,targetTried:tg.scene,targetDetail:(o2.step!=='applied'?'目标场景本步 '+o2.step+'：':changed?'':'目标场景体素没变：')+o2.detail.slice(0,200),...(o2.pass?{}:{targetFailed:o2.failed})};
+      }catch(e){out.targetDetail='目标场景执行失败：'+e.message;}}}
+    await release(()=>agentPanel.agent.discard());return out;}
   // 编辑器 / 实时能力：没有改造 Worker，按「应用实时能力」把含这个节点的配方送进游戏，游戏回执即为执行成功
   try{const r=await request('apply',recipe);return done(!!r,'应用实时能力：游戏已回执',{stage:'run',pipeline:'scene-live'});}catch(e){return done(false,'应用实时能力失败：'+e.message,{stage:'run',pipeline:'scene-live'});}
 }

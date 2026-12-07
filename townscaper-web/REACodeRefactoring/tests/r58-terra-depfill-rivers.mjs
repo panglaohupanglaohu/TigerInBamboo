@@ -98,7 +98,8 @@ for (const kind of ['quad', 'mixed']) {
   assert.equal(r.lakesLive, r.lakesBefore, '湖仍 live');
   for (const c of w.cells) if (w.river[c.id]) assert.ok(!((w.solid[c.id] & ~w.rock[c.id])), '河不压在房子上');
   assert.equal(downstreamOk(w, r, w.lakes?.lakeOf), 0);
-  out[kind + '-joint'] = { built: r.keptBuilt, caveGaps: r.keptGaps, river: `throw→${r.riverCells}`, changed: r.changed, lakes: `${r.lakesLive}/${r.lakesBefore}` };
+  assert.equal(r.floatingAdded, 0, '承托：重建后没有新增悬空体素（外挑 / 洞顶的旁托列被挖低时恢复原样）');
+  out[kind + '-joint'] = { built: r.keptBuilt, caveGaps: r.keptGaps, river: `throw→${r.riverCells}`, changed: r.changed, lakes: `${r.lakesLive}/${r.lakesBefore}`, supportRestored: r.supportRestored };
 }
 {
   const planet = P.buildPlanet(P.buildSphere({ n: 2500, seed: 3 }), { L: 0.16 }), pw = T.planetWorld(planet);

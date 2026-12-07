@@ -13,6 +13,8 @@ import {collapseRiversFirst} from './river-collapse-c09.js';
  *     湖岸格床面 ≥ 水位，湖重建后仍然 live；
  *   - method 'plan'（默认）：Priority-Flood 出口树汇水；'collapse'：river-collapse-c09 的 DFS 河道 + BFS 缓坡，
  *     上述格作为 fixed 钉住（球面 planetWorld 同样可跑）。
+ *   - 承托：钉住的格只靠旁边一列横向托着时（外挑 / 洞顶），旁边那列被挖低就会把它晾成悬空——重建后逐轮找新增悬空体素，
+ *     把它们旁边（及正下方）被改过的列恢复原样、撤掉河标（计入 blocked），直到没有新增悬空。
  */
 export function rebuildRiverNetwork(world,options={}){
  if(options.joint)return jointRebuild(world,options);
@@ -28,6 +30,16 @@ export function rebuildRiverNetwork(world,options={}){
  result.version=world.version;result.key=key;result.changed=changed;world.riverNetwork=result;return result;
 }
 const topSolid=(world,c)=>{const m=world.solid[c.id];return m?32-Math.clz32(m):0;};
+/** 没有从第 1 层实心 3D 连通（上下 + 边相邻同层）到的体素，key = id*32+层 */
+function floatingVoxels(world){
+ const cells=world.cells,seen=new Set(),q=[];
+ for(const c of cells)if(world.solid[c.id]&1){seen.add(c.id*32+1);q.push(c.id*32+1);}
+ for(let h=0;h<q.length;h++){const id=q[h]>>5,lv=q[h]&31;
+  for(const [nid,nlv] of [[id,lv+1],[id,lv-1],...cells[id].edgeNeighbors.filter(x=>x>=0).map(x=>[x,lv])]){
+   if(nlv<1||nlv>MAX_LEVEL||!((world.solid[nid]>>(nlv-1))&1))continue;const k=nid*32+nlv;if(!seen.has(k)){seen.add(k);q.push(k);}}}
+ const out=new Set();for(const c of cells)for(let l=1;l<=MAX_LEVEL;l++)if(((world.solid[c.id]>>(l-1))&1)&&!seen.has(c.id*32+l))out.add(c.id*32+l);
+ return out;
+}
 const hasBuilt=(world,c)=>(world.solid[c.id]&~world.rock[c.id])!==0;
 const hasCave=(world,c)=>{const g=world.ground(c);return g>0&&(world.rock[c.id]&((1<<g)-1))!==((1<<g)-1);};
 /** 体素清单：建筑体素 / 洞腔（地面以下的空格）—— 联合重建前后必须逐个相同。 */
@@ -48,7 +60,8 @@ function jointRebuild(world,{threshold=8,depth=1,method='plan',collapse={}}={}){
  const cells=world.cells,n=cells.length,before=preservedVoxels(world),ground=cells.map(c=>world.ground(c));
  const{level:lakeLevel,rim,lakes}=liveLakeState(world);
  const keep=Uint8Array.from(cells,c=>hasBuilt(world,c)?1:lakeLevel[c.id]>=0?3:hasCave(world,c)?2:0);
- let res,river=new Uint8Array(n),changed=0,blocked=0;
+ const float0=floatingVoxels(world),snapSolid=world.solid.slice(),snapRock=world.rock.slice();
+ let res,river=new Uint8Array(n),changed=0,blocked=0,restored=0;
  if(method==='collapse'){
   const fixed=Int32Array.from(cells,c=>keep[c.id]||rim[c.id]>=0?ground[c.id]:-1);
   const snap=world.solid.slice(),rk=world.rock.slice();
@@ -78,10 +91,17 @@ function jointRebuild(world,{threshold=8,depth=1,method='plan',collapse={}}={}){
   for(let id=0;id<n;id++)if(res.river[id]&&keep[id])blocked++;
   res.method='plan';
  }
+ for(let pass=0;pass<n;pass++){
+  const fresh=[...floatingVoxels(world)].filter(k=>!float0.has(k));if(!fresh.length)break;
+  const fix=new Set();
+  for(const k of fresh){const id=k>>5;for(const x of [id,...cells[id].edgeNeighbors])if(x>=0&&(world.solid[x]!==snapSolid[x]||world.rock[x]!==snapRock[x]))fix.add(x);}
+  if(!fix.size)break;
+  for(const x of fix){world.solid[x]=snapSolid[x];world.rock[x]=snapRock[x];if(river[x]){river[x]=0;blocked++;}changed--;restored++;}
+ }
  world.river.set(river);world.touch();world.drainage=null;
  const after=preservedVoxels(world),same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
  const live=liveLakeState(world).lakes.length;
- const out={...res,river,joint:true,changed,blocked,riverCells:river.reduce((a,b)=>a+b,0),keptBuilt:before.built.length,keptGaps:before.gaps.length,
+ const out={...res,river,joint:true,changed,blocked,supportRestored:restored,floatingAdded:[...floatingVoxels(world)].filter(k=>!float0.has(k)).length,riverCells:river.reduce((a,b)=>a+b,0),keptBuilt:before.built.length,keptGaps:before.gaps.length,
   builtPreserved:same(before.built,after.built),cavesPreserved:same(before.gaps,after.gaps),lakesBefore:lakes.length,lakesLive:live,
   version:world.version,key:JSON.stringify(['joint',method,threshold,depth])};
  world.riverNetwork=out;return out;

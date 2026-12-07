@@ -48,16 +48,18 @@ export function createAgent({ request, onEvent = () => {}, storage = localStorag
     /** Router：改造方向 + 已启用节点 → 建议计划 */
     async route(goal, matches, enabledIds) { const reg = await registry; return reg.routeGoal(goal, matches, { selected: enabledIds }); },
     /** 改造 + 验证 + 实景预览 */
-    async generate({ steps, goal = '', focusCells = null }) {
+    /** base = {data, allowed}：实践检验的专用目标场景（practice-targets.js）——候选在它上面生成、对它验证、以它为对照预览；放弃候选照常 cap.revert 回游戏原样 */
+    async generate({ steps, goal = '', focusCells = null, base = null }) {
       if(generating)throw Error('PipeLineEngine正在生成候选');generating=true;try{
       const scope=context();if(scope.sceneId!=='morris-lake')throw Error('当前体素执行适配器只支持莫西斯湖；其他场景请用对应物件/材质管线');
       if (!steps.length) throw new Error('计划里没有可执行的能力节点');
       if (current) await this.discard();
       emit({ type: 'phase', phase: 'transform', steps: steps.map((s) => s.id) });
-      const scene = await request('cap.state');assertEngineContext(scope,context());
+      const scene = base ? { data: base.data, allowed: base.allowed } : await request('cap.state');assertEngineContext(scope,context());
       const run = await withRetry(transform, { type: 'run', data: scene.data, allowed: scene.allowed, steps, focusCells,context:scope }, { idle: 20000, total: 90000 });
       const touchesBuilt = steps.some((s) => s.id.startsWith('build.'));
       const changed = run.data !== scene.data;
+      if (base) await request('cap.preview', { data: scene.data, layers: [], focus: [] });   // 先把目标场景挂进实景，cap.preview 的对照基线仍是游戏原样
       await validateEngineOutput(run);emit({ type: 'phase', phase: 'verify' });
       const verification = changed ? await withRetry(verifier, { before: scene.data, after: run.data, allowed: scene.allowed, touchesBuilt }, { idle: 20000, total: 60000 })
         : { status: 'pass', summary: '没有改动体素（只加显示层）', checks: [{ id: 'geometry', name: '体素', status: 'pass', detail: '未改动' }], changedCells: [] };
@@ -66,7 +68,7 @@ export function createAgent({ request, onEvent = () => {}, storage = localStorag
       emit({ type: 'phase', phase: 'preview' });
       assertExecutionScope(run.engine,context());await request('open').catch(() => {});   // 进入编辑取景（隐藏游玩界面），实景对照才看得清
       assertExecutionScope(run.engine,context());const preview = await request('cap.preview', { data: run.data, layers, focus });
-      current = { engine:run.engine,run,previewed:true,id: 'cand-' + Date.now().toString(36), goal, steps:run.engine.steps, baseline: scene.data, data: run.data, report: run.report, verification, layers, focus, preview };
+      current = { engine:run.engine,run,previewed:true,id: 'cand-' + Date.now().toString(36), goal, steps:run.engine.steps, baseline: scene.data, practiceTarget: !!base, data: run.data, report: run.report, verification, layers, focus, preview };
       remember({ at: Date.now(), id: current.id, goal, steps: run.report.map((r) => ({ id: r.id, status: r.status, applied: r.applied?.length || 0 })), verify: verification.status, why: verification.checks.filter((c) => c.status === 'fail').map((c) => c.name + '：' + c.detail).join('；'), outcome: 'previewed' });
       emit({ type: 'phase', phase: 'review', status: verification.status });
       return current;
@@ -79,6 +81,7 @@ export function createAgent({ request, onEvent = () => {}, storage = localStorag
     async discard() { if (!current) return;assertExecutionScope(current.engine,context()); await request('cap.revert'); remember({ at: Date.now(), id: current.id, steps: current.report.map((r) => ({ id: r.id, status: r.status })), verify: current.verification.status, outcome: 'discarded' }); current = null; emit({ type: 'phase', phase: 'idle' }); },
     async commit() {
       if (!current) throw new Error('当前没有候选');
+      if (current.practiceTarget) throw new Error('实践检验目标场景上的候选不能写入存档，请放弃');
       assertEngineCommit(current,context());await validateEngineOutput(current.run);assertExecutionScope(current.engine,context());
       const r = await request('cap.commit');
       remember({ at: Date.now(), id: current.id, steps: current.report.map((x) => ({ id: x.id, status: x.status })), verify: current.verification.status, outcome: 'committed' });
