@@ -1,6 +1,7 @@
 // r63 学习管线主视图：视频（看到的效果）→ 初学 REACode（第一次学会）→ 重构能力（重新构造出来的能力）→ 能力树（可执行能力接系统工坊）。
 // 唯一数据源 catalog/learning-pipeline.json（tools/refactor/build-learning-pipeline.mjs 生成）；这里只渲染、不另算数字。
 // 三个视图：renderLearningFlow（默认全景：汇总条 + Sankey 汇总流 + 四列完整分组列表；点任一节点聚焦 + SVG 连线双向追溯）、renderVideoWalk（逐个视频）、renderRebuilt（重构能力卡片）。
+import { VERDICTS, summarize } from './video-verdicts.js?v=verdict-r1';
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined && text !== null) n.textContent = text; if (cls) n.className = cls; return n; };
 const SVG = 'http://www.w3.org/2000/svg';
 const roundLabel = (r) => (r.round && !String(r.title).includes('第 ' + r.round + ' 轮') ? `第 ${r.round} 轮 · ` : '') + r.title;
@@ -425,7 +426,7 @@ export function nameOf(model, f) {
 }
 
 /* ---------------- 逐个视频 ---------------- */
-export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav = () => {}, onRun = null, onFocus = () => {} }) {
+export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav = () => {}, onRun = null, onFocus = () => {}, verdicts = null }) {
   const idx = indexModel(model), U = urls({ repoRoot, refRoot });
   const list = model.videos.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.id.localeCompare(b.id));
   let i = Math.max(0, list.findIndex((v) => v.id === videoId)); if (!videoId) i = Math.max(0, list.findIndex((v) => v.id === defaultVideo(model)));
@@ -438,10 +439,12 @@ export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav
   prev.disabled = i === 0; next.disabled = i === list.length - 1; prev.dataset.walk = 'prev'; next.dataset.walk = 'next';
   prev.onclick = () => onNav(list[i - 1].id); next.onclick = () => onNav(list[i + 1].id);
   const pick = el('select'); pick.setAttribute('aria-label', '跳到视频');
-  for (const [j, x] of list.entries()) { const o = el('option', `${j + 1}. ${x.date || ''} ${x.title}`); o.value = x.id; if (x.id === v.id) o.selected = true; pick.append(o); }
+  const optText = (j, x) => `${verdicts?.get(x.id) ? VERDICT_MARK[verdicts.get(x.id).verdict] + ' ' : ''}${j + 1}. ${x.date || ''} ${x.title}`;
+  for (const [j, x] of list.entries()) { const o = el('option', optText(j, x)); o.value = x.id; if (x.id === v.id) o.selected = true; pick.append(o); }
   pick.onchange = () => onNav(pick.value);
   const back = el('button', '看它在管线里的连线'); back.onclick = () => onFocus({ type: 'video', id: v.id });
   nav.append(prev, pos, next, pick, back); wrap.append(nav);
+  const verdictHost = el('section', undefined, 'lw-verdict'); verdictHost.dataset.role = 'verdict'; if (verdicts) wrap.append(verdictHost);
   document.onkeydown = (e) => { if (!wrap.isConnected) { document.onkeydown = null; return; } if (e.target.closest?.('input,select,textarea')) return; if (e.key === 'ArrowLeft' && i > 0) onNav(list[i - 1].id); if (e.key === 'ArrowRight' && i < list.length - 1) onNav(list[i + 1].id); };
   const step = (no, title, means) => { const s = el('section', undefined, 'lw-step'); s.dataset.step = no; const h = el('h3'); h.append(el('span', '①②③④⑤'[no - 1], 'lf-stage-no'), title); s.append(h, el('p', means, 'lw-means')); wrap.append(s); return s; };
   // ① 视频
@@ -499,7 +502,48 @@ export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav
     if (shot) { const img = el('img'); img.loading = 'lazy'; img.alt = c.name + ' 实景'; img.src = U.repo(shot); row.append(img); }
     row.append(capRunButton(c, onRun)); s5.append(row);
   }
+  if (verdicts) renderVerdictBar(verdictHost, { v, caps, store: verdicts, total: list.length, onDecided: () => { const j = list.findIndex((x) => x.id === v.id); pick.options[j].textContent = optText(j, v); } });
   return { index: i, total: list.length, id: v.id };
+}
+
+/* ---------------- P7 用户裁决（⑧ 只由这里的点击产生） ---------------- */
+const VERDICT_MARK = { adopt: '✓', reject: '✗', discuss: '💬' };
+export function renderVerdictBar(host, { v, caps, store, total, onDecided = () => {} }) {
+  const draw = (status = null) => {
+    host.replaceChildren();
+    const cur = store.get(v.id), sum = summarize(store.doc(), total);
+    host.dataset.verdict = cur?.verdict || 'none';
+    const h = el('h3'); h.append(el('span', '⑧', 'lf-stage-no'), '你的裁决 · 用户采用'); host.append(h);
+    host.append(el('p', '只有你在这里点的才算 ⑧「用户采用」；页面和生成脚本都不会自动标注。采用时勾选这条视频里你认可的能力。', 'lw-means'));
+    const prog = el('p', `已裁决 ${sum.decided} / ${sum.total} 个视频 · ✓ 采用 ${sum.adopt} · ✗ 不采用 ${sum.reject} · 💬 待讨论 ${sum.discuss}`, 'lw-verdict-progress'); prog.dataset.role = 'verdict-progress'; host.append(prog);
+    const capBox = el('div', undefined, 'lw-verdict-caps'); capBox.dataset.role = 'verdict-caps';
+    const chosen = new Set(cur?.verdict === 'adopt' ? cur.caps : caps.map((c) => c.id));
+    for (const c of caps) { const lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.value = c.id; cb.checked = chosen.has(c.id); lab.append(cb, ` ${PHASE[c.phase]?.[0] || ''}·${c.name} `, el('code', c.id)); capBox.append(lab); }
+    if (!caps.length) capBox.append(el('small', '这条视频没有可执行能力：只能「不采用」或「待讨论」。', 'muted'));
+    host.append(capBox);
+    const note = el('textarea'); note.rows = 2; note.placeholder = '备注（讨论要点、为什么不采用…）'; note.value = cur?.note || ''; note.dataset.role = 'verdict-note'; host.append(note);
+    const bar = el('div', undefined, 'lw-verdict-bar');
+    const decide = async (verdict) => {
+      const picked = [...capBox.querySelectorAll('input:checked')].map((x) => x.value);
+      for (const b of bar.querySelectorAll('button')) b.disabled = true;
+      const r = await store.decide({ video: v.id, verdict, caps: verdict === 'adopt' ? picked : [], note: note.value });
+      if (r.ok) onDecided(r);
+      draw(r);
+    };
+    for (const [k, label] of Object.entries(VERDICTS)) { const b = el('button', label); b.dataset.verdict = k; if (k === 'adopt' && !caps.length) b.disabled = true; if (cur?.verdict === k) b.classList.add('is-on'); b.onclick = () => decide(k); bar.append(b); }
+    const undo = el('button', '撤销'); undo.dataset.verdict = 'clear'; undo.disabled = !cur; undo.onclick = () => decide('clear'); bar.append(undo);
+    const exp = el('button', `导出本机裁决（${store.localCount()}）`); exp.dataset.role = 'verdict-export'; exp.disabled = !store.localCount();
+    exp.onclick = () => { const blob = new Blob([JSON.stringify(store.exportLocal(), null, 1)], { type: 'application/json' }); const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'video-verdicts-local.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    bar.append(exp); host.append(bar);
+    const st = el('p', undefined, 'lw-verdict-status'); st.dataset.role = 'verdict-status';
+    if (status && !status.ok) { st.textContent = '没有记录：' + status.reason; st.dataset.state = 'error'; }
+    else if (status?.persisted === 'catalog') { st.textContent = '已写回 catalog（video-verdicts.json / adoptions.json）。重跑 build-capability-maturity 后 ⑧ 计入。'; st.dataset.state = 'catalog'; }
+    else if (status?.persisted === 'local' || (cur && !store.inCatalog(v.id))) { st.textContent = `只存在本机浏览器（${status?.reason || '还没写回 catalog'}）：点「导出本机裁决」，再用 node tools/refactor/import-video-verdicts.mjs <文件> 导入 catalog。`; st.dataset.state = 'local'; }
+    else if (cur) { st.textContent = '这条裁决已在 catalog 里。'; st.dataset.state = 'catalog'; }
+    else { st.textContent = '还没裁决。'; st.dataset.state = 'none'; }
+    host.append(st);
+  };
+  draw();
 }
 
 function rebuiltCard(b, U, { compareThumb = null } = {}) {

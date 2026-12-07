@@ -338,6 +338,14 @@ def workshop_experience(payload: dict = Body(...)) -> JSONResponse:
     return JSONResponse({"ok": True, "added": len(added), "total": len(merged)})
 
 
+@app.post("/api/learning/video-verdict")
+def learning_video_verdict(payload: dict = Body(...)) -> JSONResponse:
+    # P7：逐视频页「✓ 采用 / ✗ 不采用 / 💬 待讨论」的单次点击；⑧ 只由这里（用户点击）产生
+    from .video_verdicts import record_verdict
+    out = record_verdict(TIGER_MESSENGER / "src" / "scene-authoring" / "catalog", payload)
+    return JSONResponse(out, status_code=200 if out["ok"] else 400)
+
+
 @app.get("/api/workshop/code-library")
 def workshop_code_library() -> Response:
     from .code_library import code_library_snapshot

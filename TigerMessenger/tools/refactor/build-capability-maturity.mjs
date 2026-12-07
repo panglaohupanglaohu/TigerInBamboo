@@ -216,7 +216,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
     const rep = reports.find((r) => r.hasPng && (r.capabilities ? r.capabilities.includes(c.id) : r.layer && r.layer === c.layer)); if (rep) { ev[6] = `${rep.file}#${c.id}`; basis[6] = rep.capabilities ? 'report.capabilities 写明' : `目录名 ${rep.dir} → ${rep.layer} 层整层覆盖`; }
     else if (practiceCounts(practice?.results?.[c.id], R.isFile)) { const p = practice.results[c.id]; ev[6] = `${EVIDENCE_HOME.practice}#${c.id}`; basis[6] = `系统工坊实践实景跑通 + 截图（learning-practice.json${p.context ? '，' + p.context + (p.target ? ' → ' + p.target : '') : ''}）`; }
     const arena = `${EVIDENCE_HOME.arena}/${safeId(c.id)}.json`; if (R.isFile(arena)) ev[7] = `${arena}#${c.id}`;
-    if (Array.isArray(adoptions?.adoptions) && adoptions.adoptions.some((a) => a?.capability === c.id)) ev[8] = `${EVIDENCE_HOME.adoptions}#${c.id}`;
+    if (Array.isArray(adoptions?.adoptions) && adoptions.adoptions.some((a) => a?.capability === c.id && a.by === 'user')) ev[8] = `${EVIDENCE_HOME.adoptions}#${c.id}`;
     if (Array.isArray(defaults?.defaults) && defaults.defaults.some((d) => d?.capability === c.id)) ev[9] = `${EVIDENCE_HOME.defaults}#${c.id}`;
     const m = decideMaturity(ev, { verify });
     for (const k of Object.keys(basis)) if (!m.evidence[k]) delete basis[k];

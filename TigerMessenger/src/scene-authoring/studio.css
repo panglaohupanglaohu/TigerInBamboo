@@ -377,3 +377,20 @@ body[data-layer-focus=fx] #fx-workshop{display:grid!important;grid-template-colu
 #learning-workshop .lw-sm-col.ph-still{border-left:4px solid #5b7fa6}#learning-workshop .lw-sm-col.ph-motion{border-left:4px solid #d0803a}
 #learning-workshop .lw-sm-col li.is-both{color:#6a4f8f}
 #learning-workshop .lw-sm-none{grid-column:1/-1;font-size:13px}
+
+/* P7 逐视频裁决（⑧ 用户采用只由这里的点击产生） */
+#learning-workshop .lw-verdict{margin:10px 0;padding:10px 12px;border:2px solid #c9a227;border-radius:10px;background:#fffaf0}
+#learning-workshop .lw-verdict[data-verdict=adopt]{border-color:#2e7d32;background:#f1f8f1}
+#learning-workshop .lw-verdict[data-verdict=reject]{border-color:#9e3b3b;background:#fbf1f1}
+#learning-workshop .lw-verdict[data-verdict=discuss]{border-color:#3f6fb5;background:#f1f5fb}
+#learning-workshop .lw-verdict-progress{font-weight:600;margin:4px 0}
+#learning-workshop .lw-verdict-caps{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:13px}
+#learning-workshop .lw-verdict-caps code{font-size:11px;opacity:.7}
+#learning-workshop .lw-verdict textarea{width:100%;box-sizing:border-box;font:inherit;margin:4px 0}
+#learning-workshop .lw-verdict-bar{display:flex;flex-wrap:wrap;gap:6px}
+#learning-workshop .lw-verdict-bar button{padding:5px 12px;border-radius:6px;cursor:pointer}
+#learning-workshop .lw-verdict-bar button.is-on{outline:3px solid #c9a227;font-weight:700}
+#learning-workshop .lw-verdict-status{font-size:13px;margin:6px 0 0}
+#learning-workshop .lw-verdict-status[data-state=local]{color:#8a5a00}
+#learning-workshop .lw-verdict-status[data-state=catalog]{color:#2e7d32}
+#learning-workshop .lw-verdict-status[data-state=error]{color:#9e3b3b}

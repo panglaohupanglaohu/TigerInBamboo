@@ -1,3 +1,8 @@
+## P7 · 逐视频裁决工具（⑧ 用户采用只由点击产生）
+
+- TigerMessenger 逐视频页新增「✓ 采用 / ✗ 不采用 / 💬 待讨论 / 撤销」，采用时勾选认可的能力；有后端时写回 `catalog/video-verdicts.json` 与 `catalog/adoptions.json`，静态服务器上存本机并可导出、再用 `tools/refactor/import-video-verdicts.mjs` 导入。
+- 没有任何生成脚本写裁决或采用；L8 仍为 0，等用户逐个视频点。详见 `CAPABILITY-GAP-PLAN.md` 的 P7。
+
 ## P6 · 先静后动续拆（19 个合成器）+ 8 个视频补静/动笔记
 
 - 按 `STILL-MOTION.md` 的影响排序，先生成金样、再拆、再做逐位对齐，共 4 组：

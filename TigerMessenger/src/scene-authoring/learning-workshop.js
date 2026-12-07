@@ -18,7 +18,8 @@ import {scanPipelineText} from './capability-scanner.js';
 import {renderTechConstellation} from '../system-workshop/tech-constellation.js?v=star-r8';
 import {renderAssetRadar,loadRadar} from '../system-workshop/asset-radar-view.js?v=radar-r9';
 import {BRANCHES,buildLineIndex,groupByLine,shortLine,linePaths} from './learning-line-groups.js';
-import {renderLearningFlow,renderVideoWalk,renderRebuilt} from './learning-flow.js?v=flow-r7';
+import {renderLearningFlow,renderVideoWalk,renderRebuilt} from './learning-flow.js?v=flow-r8';
+import {createVerdictStore} from './video-verdicts.js?v=verdict-r1';
 // Reuse current REACodeRefactoring data; never copy the stale sidebar snapshot.
 export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}),onAddCapability=()=>{},onLocateCapability=()=>{},onAddCode=null,getCapabilities=()=>[],onUseCombination=()=>{},getExecutables=()=>[],getExperience=()=>({}),getDemand=()=>[],onUseExecutable=null,onUseGoal=null,experienceStore=null}={}){
  const host=document.getElementById('learning-workshop'),root=new URL('../townscaper-web/REACodeRefactoring/',location.href);const VIEWS=[['flow','学习管线'],['video','逐个视频'],['rebuilt','重构出的能力'],['map','能力地图'],['tree','能力树'],['lineage','队列与闭环'],['roadmap','需求与能力组合'],['radar','✦ 智能体资产雷达'],['evolution','时间线与能力演进'],['pipeline','方法登记·按能力线'],['videos','视频与笔记'],['ledger','REACode 全集·标注重构'],['code','重构库模块明细'],['architecture','模块职责·按能力线'],['inventory','源码归类与差距'],['files','全目录重构状态']];
@@ -60,6 +61,7 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
  host.append(metrics,nav,sub,search,stats,content);
  const progressSection=host.querySelector('#learning-progress');for(const node of [metrics,nav,sub,search,stats,content])host.insertBefore(node,progressSection);
  let fileRender=null,evolutionState=null,model=null,modelError=null,flowQuery='';
+ const verdictStore=createVerdictStore({catalogUrl:new URL('./catalog/video-verdicts.json',import.meta.url).href});
  const qs=new URLSearchParams(location.search);let flowGroup=['branch','line','round'].includes(qs.get('learningGroup'))?qs.get('learningGroup'):'branch',flowPhase=['still','motion'].includes(qs.get('learningPhase'))?qs.get('learningPhase'):'all',walkVideo=qs.get('video'),flowFocus=(f=>f==='all'?null:f&&f.includes(':')?{type:f.slice(0,f.indexOf(':')),id:f.slice(f.indexOf(':')+1)}:undefined)(qs.get('learningFocus'));
  const viewName=Object.fromEntries(VIEWS),stageTabs=[],tabs=[];
  for(const [i,[sid,name,note,views]]of STAGES.entries()){const b=el('button'),no=el('span','◎①②③④'[i],'learning-stage-no');no.setAttribute('aria-hidden','true');b.append(no,name);b.dataset.learningStage=sid;b.title=note;b.onclick=()=>{mode=lastView[sid];render();};stageTabs.push([sid,b]);nav.append(b);
@@ -176,7 +178,7 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
   if(flowFocus===undefined)flowFocus=null;
   const toFocus=(f,q)=>{flowFocus=f;if(q!==undefined)flowQuery=q;mode='flow';render();host.querySelector('.lf')?.scrollIntoView({block:'start'});};
   if(mode==='flow')renderLearningFlow(content,{...opts,focus:flowFocus,query:flowQuery,group:flowGroup,phase:flowPhase,onGroup:g=>{flowGroup=g;render();},onPhase:ph=>{flowPhase=ph;render();},onFocus:toFocus,onWalk:id=>{walkVideo=id||walkVideo;mode='video';render();}});
-  else if(mode==='video'){const r=renderVideoWalk(content,{...opts,videoId:walkVideo,onNav:id=>{walkVideo=id;render();host.scrollIntoView({block:'start'});},onFocus:toFocus});walkVideo=r.id;}
+  else if(mode==='video'){const r=renderVideoWalk(content,{...opts,verdicts:verdictStore,videoId:walkVideo,onNav:id=>{walkVideo=id;render();host.scrollIntoView({block:'start'});},onFocus:toFocus});walkVideo=r.id;}
   else renderRebuilt(content,{...opts,query:flowQuery,onFocus:toFocus});
   setUrl();
  }
@@ -184,6 +186,8 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
  // 统一口径和数据日期跟着目录加载：只刷新顶栏，不重画当前视图
  const refreshMeta=()=>renderMeta(stageOf(mode));
  onCatalogChange(c=>{codeCatalog=c;refreshMeta();if(['code','lineage','map','architecture','pipeline'].includes(mode)&&!host.hidden)render();});
+ // P7 逐视频裁决：catalog 里已写回的 + 本机未写回的；⑧ 只由用户点击产生
+ verdictStore.load().then(()=>{if(mode==='video'&&model&&!host.hidden)render();});
  // 场景消费清单（tools/refactor/scan-scene-consumers.mjs 生成）：能力网的场景诊断用
  fetch(new URL('./catalog/learning-pipeline.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(d=>{model=d;refreshMeta();if(['flow','video','rebuilt'].includes(mode)&&!host.hidden)render();}).catch(e=>{modelError=e.message;refreshMeta();if(['flow','video','rebuilt'].includes(mode)&&!host.hidden)render();});
  // R23 九级成熟度（tools/refactor/build-capability-maturity.mjs 生成）：没有这份文件时树照常显示，只是不标级别
