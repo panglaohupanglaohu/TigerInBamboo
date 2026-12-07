@@ -30,9 +30,10 @@ const { PRACTICE_TARGET_SCENES } = await import(pathToFileURL(path.resolve(HERE,
 
 const SCENE_ORDER = ['town', 'river', 'loop'];
 const voxelIds = new Set(JSON.parse(fs.readFileSync(path.resolve(HERE, '../../src/scene-authoring/catalog/arena/voxel.json'), 'utf8')).results.map((r) => r.id));
-// 入选：有 REACode 原版出处、可执行、不在 voxel 擂台的几何 / 显示层能力（星球 / 工坊等另有擂台的家族按 id 前缀排除）。
+// 入选：有 REACode 原版出处、可执行、不在 voxel 擂台的几何 / 显示层能力（星球 / 工坊等另有擂台的家族按 id 前缀排除；
+// P5：注册表里的显示层（layer3d）不属于那些家族的擂台，即使 id 前缀相同也入选，例如 light.megatexture-gi）。
 const OTHER_ARENAS = /^(planet|relief|building|mountain|apostles|object|fx|light|life\.animals)\./;
-const picked = reg.CAPABILITIES.filter((c) => reg.isExecutable(c) && !voxelIds.has(c.meta.id) && !OTHER_ARENAS.test(c.meta.id)
+const picked = reg.CAPABILITIES.filter((c) => reg.isExecutable(c) && !voxelIds.has(c.meta.id) && !(OTHER_ARENAS.test(c.meta.id) && !c.meta.layer3d)
   && [...(c.meta.ideas || []), ...(c.meta.sources || [])].some((s) => /REACode\//.test(s)) && (c.run || c.meta.layer3d));
 if (process.argv.includes('--list')) { console.log(JSON.stringify(picked.map((c) => c.meta.id))); process.exit(0); }
 

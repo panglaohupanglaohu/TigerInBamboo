@@ -55,17 +55,17 @@
   "gapNoCap": 0,
   "rounds": 49,
   "reacodeFiles": 405,
-  "reacodeFilesLinked": 301,
+  "reacodeFilesLinked": 302,
   "rebuilt": 183,
   "rebuiltWithDemo": 90,
   "rebuiltWithShots": 148,
-  "rebuiltInTree": 162,
+  "rebuiltInTree": 182,
   "branches": 7,
   "lines": 27,
-  "capabilities": 200,
-  "capabilitiesWithVideo": 199,
-  "practiced": 200,
-  "practicePass": 200,
+  "capabilities": 220,
+  "capabilitiesWithVideo": 219,
+  "practiced": 220,
+  "practicePass": 220,
   "practiceNoTarget": 0,
   "practiceFail": 0,
   "builtins": 18,
@@ -89,7 +89,7 @@
     "none": 109
    },
    "filesLinked": {
-    "still": 167,
+    "still": 168,
     "motion": 22,
     "mixed": 35,
     "none": 77
@@ -99,12 +99,12 @@
     "motion": 38
    },
    "caps": {
-    "still": 148,
-    "motion": 52
+    "still": 166,
+    "motion": 54
    },
    "prereqs": {
     "module": 17,
-    "line": 33,
+    "line": 35,
     "requires": 0,
     "branch": 2,
     "orphans": 0
@@ -168,18 +168,18 @@
   }
  ],
  "evidenceByLevel": {
-  "1": 199,
-  "2": 199,
-  "3": 200,
+  "1": 219,
+  "2": 219,
+  "3": 220,
   "4": 154,
-  "5": 200,
-  "6": 200,
-  "7": 188,
+  "5": 220,
+  "6": 220,
+  "7": 208,
   "8": 0,
   "9": 0
  },
  "practice": {
-  "generatedAt": "2026-12-07T20:07:00.494Z",
+  "generatedAt": "2026-12-07T20:38:51.932Z",
   "runner": "TigerMessenger/tests/capability-practice-browser.mjs",
   "note": "系统工坊真实执行：同一条加入路由 + 单独执行（改造 Worker 生成候选、验证 Worker 验证、实景预览）后放弃候选。pass=验证不是 fail 且本步没有报错。"
  },
@@ -267,10 +267,6 @@
    "name": "网格：有限 → 无限 → 混合拓扑",
    "branch": "space",
    "caps": [
-    "build.loop-support",
-    "building.joint-wfc",
-    "building.prefabs",
-    "building.sites",
     "grid.contours",
     "grid.halfedge-arrows",
     "grid.infinite-relax",
@@ -280,16 +276,18 @@
     "grid.straight-runs",
     "grid.trigraph-insert",
     "lines.loop-tint",
-    "mountain.protect",
-    "planet.surface-detail",
-    "scene.plateau-diag",
     "scene.town-graph",
-    "terrain.rock-island-stages",
+    "world.occupancy-mask",
+    "grid.graph-bands"
+   ],
+   "related": [
+    "battle.stage",
+    "building.joint-wfc",
+    "building.prefabs",
+    "mountain.protect",
     "ui.game-hud",
-    "world.ink",
-    "grid.graph-bands",
-    "planet.grid-subdivision",
-    "battle.stage"
+    "wfc.prefab-force",
+    "world.ink"
    ],
    "videos": [
     "839067977781768193",
@@ -297,13 +295,9 @@
     "883447205176238083",
     "827561690896162816",
     "816743289500106752",
-    "784848286272327680",
-    "784847588893814785",
-    "784847933686575104",
-    "768886648625061889",
-    "1791049306213912823",
-    "1769641473895432220",
-    "1768627849529893109",
+    "807135253215199233",
+    "797844857821732864",
+    "794993371261665280",
     "1751945034851570056",
     "1751932427272909032",
     "1677242779162877952",
@@ -311,7 +305,6 @@
     "1584623053061099520",
     "1579483114178768898",
     "1490068909042642944",
-    "1489193847422865410",
     "1471817524148940807",
     "1466059785703460870",
     "1459169210752507904",
@@ -319,8 +312,6 @@
     "1447496205282549761",
     "1447494168448753667",
     "1384958097542819845",
-    "1338829205157646336",
-    "1338825080844021760",
     "1332410042784641026",
     "1313837640366596096",
     "1302686201401442309",
@@ -381,16 +372,20 @@
    "caps": [
     "build.module-census",
     "build.multitile-tower",
-    "building.joint-wfc",
     "building.prefabs",
-    "building.sites",
-    "fx.campaign",
-    "planet.reseed",
     "terrain.arch",
-    "terrain.quad-surface-nets",
+    "wfc.mesh-adjacency",
     "wfc.pipe-repair",
+    "wfc.prefab-force",
+    "wfc.rare-feature",
     "wfc.slot-trace",
-    "build.assembly"
+    "build.assembly",
+    "wfc.frontier-expand"
+   ],
+   "related": [
+    "building.joint-wfc",
+    "fx.campaign",
+    "planet.reseed"
    ],
    "videos": [
     "784848286272327680",
@@ -432,17 +427,20 @@
    "branch": "space",
    "caps": [
     "planet.chart-split",
-    "planet.light-ambient-bounce",
-    "planet.reseed",
     "planet.surface-detail",
-    "relief.river",
-    "relief.valley",
-    "terrain.preserve",
-    "terrain.river-joint-rebuild",
+    "sphere.stereo-insert",
     "planet.grid-subdivision",
     "world.cube-sphere",
-    "relief.rivernav",
     "effects.planetatmo"
+   ],
+   "related": [
+    "planet.light-ambient-bounce",
+    "planet.reseed",
+    "relief.river",
+    "relief.rivernav",
+    "relief.valley",
+    "terrain.preserve",
+    "terrain.river-joint-rebuild"
    ],
    "videos": [
     "784848286272327680",
@@ -481,20 +479,22 @@
    "name": "工具：节点表达、批处理与存档",
    "branch": "space",
    "caps": [
-    "apostles.palette",
     "build.mesh-merge",
-    "build.multitile-tower",
-    "building.edit",
+    "effects.vox-debug",
     "object.path-spacing",
     "object.scale-variety",
     "object.spacing-relax",
     "object.yaw-variety",
     "tools.coroutine-budget",
     "tools.save-string",
+    "world.voxel-shell",
     "tools.qa-monkey",
     "debug.job-clock",
     "fx.replay",
     "ui.bind-chain"
+   ],
+   "related": [
+    "build.multitile-tower"
    ],
    "videos": [
     "816743289500106752",
@@ -502,57 +502,25 @@
     "807135253215199233",
     "797844857821732864",
     "794993371261665280",
-    "781027725452648448",
-    "806856212260278272",
     "1724449858369568780",
     "1670064751181791233",
-    "1584623053061099520",
     "1580162341668237312",
     "1580158269267406849",
-    "1466059785703460870",
-    "1459169210752507904",
-    "1447496205282549761",
-    "1430227487376781317",
     "1430224300003545091",
-    "1410697531424714752",
     "1401145625572425728",
-    "1384958097542819845",
-    "1371460793032716290",
     "1370772056279805953",
     "1344290848180203523",
-    "1290997501332525056",
-    "1279107097108635649",
-    "1275089608758484992",
     "1260586697538113537",
-    "1258005604066627586",
-    "1257213678056857600",
     "1242824460325052417",
-    "1238474550511308800",
-    "1237293295887319040",
-    "1205422438437273601",
-    "1205416648397721601",
     "1201179450668441600",
-    "1200520827898343425",
     "1198957499027795969",
-    "1197909675443916803",
-    "1195463004919357443",
-    "1189908238566903808",
-    "1189902695303458816",
-    "1189109278361165825",
-    "1181464374839521280",
-    "1178731576982724611",
-    "1176516621223043073",
-    "1174406613031170049",
-    "1163836000688365571",
-    "1147881669350891521",
-    "1120036868966502401",
+    "1151152046055272449",
     "938395867215728640",
+    "931196707236392960",
+    "926903893866541057",
     "863019585162932224",
     "827215002448846848",
-    "807256278154301441",
-    "793545297376972801",
-    "806904557502464000",
-    "802496920790777856"
+    "793545297376972801"
    ]
   },
   {
@@ -560,7 +528,6 @@
    "name": "地形：软坡硬崖 → 笼形变 → 分级平滑",
    "branch": "land",
    "caps": [
-    "apostles.palette",
     "apostles.soft",
     "mountain.erode",
     "mountain.massif",
@@ -578,22 +545,33 @@
     "relief.river",
     "relief.soft",
     "relief.valley",
+    "scene.plateau-diag",
     "terrain.bent-strata",
+    "terrain.cage-deform",
+    "terrain.field-stripes",
     "terrain.field-surface",
     "terrain.final-rings",
+    "terrain.ground-patches",
+    "terrain.island-caves",
     "terrain.ledge",
     "terrain.overhang",
     "terrain.preserve",
+    "terrain.quad-surface-nets",
     "terrain.river-joint-rebuild",
+    "terrain.rock-island-stages",
+    "terrain.rockforms",
     "terrain.seastack",
-    "terrain.soft-normals",
     "terrain.stepped-soft-slopes",
+    "terrain.terrace-slabs",
     "terrain.tunnel",
-    "world.ladder-climb",
     "mountain.anchor",
-    "build.buildanim",
     "relief.rivernav",
     "terrain.island-stages-viz"
+   ],
+   "related": [
+    "lines.uv-radial-atlas",
+    "terrain.soft-normals",
+    "wfc.rare-feature"
    ],
    "videos": [
     "818857408848130048",
@@ -601,17 +579,18 @@
     "784848286272327680",
     "784847588893814785",
     "784847933686575104",
-    "781027725452648448",
-    "806856212260278272",
     "1798310423554658732",
     "1795831296952041691",
     "1791049306213912823",
     "1769691526924292506",
+    "1751932427272909032",
     "1714613599035863191",
     "1708815475801505819",
     "1699146321318314094",
     "1699038611125985317",
+    "1671840905957978113",
     "1671808851895627776",
+    "1670794261669769217",
     "1670725072540106755",
     "1670720537662836736",
     "1669315384619540487",
@@ -619,22 +598,14 @@
     "1584623053061099520",
     "1579478470098243584",
     "1579474420749725696",
-    "1466059785703460870",
-    "1459169210752507904",
+    "1489193847422865410",
+    "1482346496460828674",
+    "1478114309263839244",
+    "1471817524148940807",
     "1448039167057879048",
-    "1447496205282549761",
     "1447488323845509121",
     "1447483550257799171",
-    "1430227487376781317",
-    "1384958097542819845",
-    "1371460793032716290",
-    "1290997501332525056",
-    "1258005604066627586",
-    "1238474550511308800",
-    "1237293295887319040",
-    "1200520827898343425",
-    "1197909675443916803",
-    "1147881669350891521",
+    "1163836000688365571",
     "1120036868966502401",
     "1063115611289645057",
     "1062374549407350790",
@@ -644,8 +615,8 @@
     "917405214638006273",
     "906425294533394432",
     "906416813810049025",
+    "815236105079398400",
     "781957658597269506",
-    "802496920790777856",
     "787319655648100352"
    ]
   },
@@ -656,14 +627,16 @@
    "caps": [
     "planet.sea-level",
     "planet.sea-shore-field",
-    "planet.sea-tint",
     "shore.float-bands",
     "water.waterline",
-    "build.town-growth",
     "planet.sea-foam",
-    "planet.sea-waves",
     "water.surface",
     "water.tideflat"
+   ],
+   "related": [
+    "lines.patch-blend",
+    "planet.sea-tint",
+    "planet.sea-waves"
    ],
    "videos": [
     "1991103578011029507",
@@ -693,6 +666,7 @@
    "caps": [
     "fx.sediment"
    ],
+   "related": [],
    "videos": [
     "1699146321318314094",
     "1699038611125985317"
@@ -704,10 +678,14 @@
    "branch": "land",
    "caps": [
     "planet.sea-tint",
+    "water.icefringe",
+    "effects.splash-rings",
     "fx.wake",
     "planet.sea-waves",
+    "water.cascades",
     "water.waterfall-ribbons"
    ],
+   "related": [],
    "videos": [
     "1991103578011029507",
     "1991101097818403263",
@@ -718,7 +696,13 @@
     "1758250248483278925",
     "1666429884208381953",
     "1664566546683899905",
+    "1447488323845509121",
+    "1447483550257799171",
+    "1258421104756097029",
     "1215644531221311488",
+    "1007587828992266240",
+    "1007587825024425984",
+    "1007587817021636609",
     "1007587812462530561",
     "906207980802252801",
     "901469409579061248"
@@ -729,25 +713,38 @@
    "name": "建筑：模块 → 独立装饰 → 庭院 → 地形拼接",
    "branch": "build",
    "caps": [
-    "battle.navFinePortals",
     "build.backyard",
+    "build.candles",
+    "build.italian-wires",
     "build.lightcap",
     "build.lighthouse",
     "build.lighthouse-light",
+    "build.lighthouse-site",
+    "build.loop-support",
     "build.lsystem-dragon",
-    "build.module-census",
+    "build.painted-cabin",
+    "build.steel-reveal",
+    "build.stilts",
     "build.timberframe",
+    "build.tower-crown",
     "building.edit",
     "building.joint-wfc",
-    "building.prefabs",
     "building.sites",
-    "grid.halfedge-arrows",
     "lines.grass-plot",
+    "build.buildanim",
+    "build.prop-anim",
+    "build.town-growth"
+   ],
+   "related": [
+    "battle.navFinePortals",
+    "build.module-census",
+    "building.prefabs",
+    "grid.halfedge-arrows",
     "object.spacing-relax",
     "terrain.arch",
-    "world.occupancy-mask",
-    "build.buildanim",
-    "build.prop-anim"
+    "terrain.island-caves",
+    "terrain.rockforms",
+    "wfc.rare-feature"
    ],
    "videos": [
     "818857408848130048",
@@ -755,24 +752,35 @@
     "807135253215199233",
     "797844857821732864",
     "794993371261665280",
+    "777501038274281472",
+    "777596437534240768",
     "781027725452648448",
     "806856212260278272",
     "1995813566344011807",
     "1751932427272909032",
+    "1708815475801505819",
+    "1671808851895627776",
     "1670794261669769217",
     "1584623053061099520",
     "1579483114178768898",
     "1458921394855718917",
     "1430227487376781317",
     "1410697531424714752",
+    "1371191380773629956",
     "1331905048801144836",
+    "1313837640366596096",
     "1290997501332525056",
     "1279107097108635649",
     "1275089608758484992",
+    "1270725616430530566",
+    "1259838941299183619",
     "1257213678056857600",
     "1246074663546916873",
     "1238474550511308800",
     "1237293295887319040",
+    "1215642481162887168",
+    "1212732478458343424",
+    "1209519206233968641",
     "1205422438437273601",
     "1205416648397721601",
     "1197909675443916803",
@@ -786,7 +794,10 @@
     "1174406613031170049",
     "1164926304640229376",
     "1163836000688365571",
+    "1056999668486471682",
+    "1022855252574437376",
     "906425294533394432",
+    "906416813810049025",
     "880853661936734211",
     "797119718477991936",
     "781957658597269506",
@@ -804,6 +815,7 @@
    "caps": [
     "fx.hallway"
    ],
+   "related": [],
    "videos": [
     "1897266928961700215",
     "1890018647655272491"
@@ -814,35 +826,34 @@
    "name": "光照：体素 AO → 彩色反弹 → 光体积",
    "branch": "render",
    "caps": [
+    "light.megatexture-gi",
+    "light.surface-bounce",
+    "lines.view-modes",
+    "planet.light-ambient-bounce",
+    "planet.light-rock",
+    "terrain.soft-normals",
+    "light.bounce",
+    "planet.light-time"
+   ],
+   "related": [
+    "battle.stage",
     "build.mesh-merge",
-    "building.edit",
+    "life.wind",
     "light.megatex",
     "light.time",
     "light.voxel-ao",
-    "lines.view-modes",
     "mountain.lowpoly",
     "object.path-spacing",
-    "planet.light-ambient-bounce",
     "planet.light-ao",
     "planet.light-ink-rim",
-    "planet.light-rock",
     "planet.light-view-grade",
+    "planet.weather-wind",
     "render.stroke-lines",
-    "scene.plateau-diag",
     "scene.town-graph",
     "terrain.bent-strata",
-    "terrain.soft-normals",
     "tools.save-string",
     "world.ink",
-    "world.voxel-shell",
-    "tools.qa-monkey",
-    "battle.stage",
-    "build.town-growth",
-    "combat.dust-puffs",
-    "life.wind",
-    "light.bounce",
-    "planet.light-time",
-    "planet.weather-wind"
+    "tools.qa-monkey"
    ],
    "videos": [
     "839067977781768193",
@@ -851,8 +862,6 @@
     "827561690896162816",
     "816743289500106752",
     "810157485638189056",
-    "781027725452648448",
-    "806856212260278272",
     "1798310423554658732",
     "1791049306213912823",
     "1786014232594485497",
@@ -867,13 +876,10 @@
     "1580845127207387137",
     "1580835075629133825",
     "1579474420749725696",
-    "1489193847422865410",
     "1482011744843223042",
     "1481661852887265288",
     "1480635131614355459",
-    "1430227487376781317",
     "1430224300003545091",
-    "1410697531424714752",
     "1401145625572425728",
     "1371460793032716290",
     "1344290848180203523",
@@ -881,31 +887,15 @@
     "1313840428685447170",
     "1298689301488775169",
     "1290997501332525056",
-    "1279107097108635649",
-    "1275089608758484992",
-    "1257213678056857600",
     "1242824460325052417",
     "1238474550511308800",
     "1237305125070426112",
-    "1237293295887319040",
-    "1215642481162887168",
-    "1205422438437273601",
-    "1205416648397721601",
     "1201179450668441600",
     "1200520827898343425",
     "1198957499027795969",
     "1197909675443916803",
-    "1195463004919357443",
-    "1189908238566903808",
-    "1189902695303458816",
-    "1189109278361165825",
-    "1181464374839521280",
-    "1178731576982724611",
-    "1176516621223043073",
-    "1174406613031170049",
     "1168571866405097472",
     "1168168400155267072",
-    "1163836000688365571",
     "1147881669350891521",
     "1092709665199345664",
     "1063115611289645057",
@@ -949,14 +939,10 @@
     "821321422140309504",
     "821680056514781186",
     "827215002448846848",
-    "815236105079398400",
     "890611046435627008",
     "823848950553780226",
-    "807256278154301441",
     "827216768783495168",
-    "793557992931266561",
-    "806904557502464000",
-    "802496920790777856"
+    "793557992931266561"
    ]
   },
   {
@@ -967,7 +953,9 @@
     "light.time",
     "light.voxel-ao",
     "planet.light-ao",
-    "planet.light-sun-shadow",
+    "planet.light-sun-shadow"
+   ],
+   "related": [
     "planet.light-time"
    ],
    "videos": [
@@ -990,10 +978,12 @@
    "branch": "render",
    "caps": [
     "planet.sea-reflection",
+    "water.volume"
+   ],
+   "related": [
+    "planet.sea-foam",
     "planet.sea-shore-field",
     "planet.sea-tint",
-    "water.volume",
-    "planet.sea-foam",
     "water.surface"
    ],
    "videos": [
@@ -1017,21 +1007,25 @@
    "name": "描线与纹理：法线反差 → 专用反差图",
    "branch": "render",
    "caps": [
-    "asset.uv-tight-pack",
-    "build.texture-slots",
     "effects.decal-boil",
     "lines.blotch-atlas",
-    "lines.paint-blotch",
+    "lines.patch-blend",
+    "lines.uv-radial-atlas",
     "mountain.lowpoly",
     "planet.light-ink-rim",
+    "render.stroke-lines",
+    "world.ink",
+    "effects.backlit-rim"
+   ],
+   "related": [
+    "asset.uv-tight-pack",
+    "lines.paint-blotch",
+    "palette.contrast-field",
     "planet.light-rock",
     "planet.sea-level",
     "planet.sea-shore-field",
     "planet.sea-tint",
-    "render.stroke-lines",
-    "scene.oklab-contrast",
-    "world.ink",
-    "effects.backlit-rim"
+    "scene.oklab-contrast"
    ],
    "videos": [
     "1991103578011029507",
@@ -1041,9 +1035,6 @@
     "1786014232594485497",
     "1783792917183606829",
     "1781405550061687016",
-    "1765115069837221962",
-    "1765041830461055127",
-    "1764958522398146667",
     "1758250248483278925",
     "1751945034851570056",
     "1712088611934371876",
@@ -1081,18 +1072,19 @@
    "caps": [
     "apostles.palette",
     "build.palette-author",
+    "palette.color-volume-panel",
+    "palette.contrast-field",
     "planet.light-view-grade",
     "scene.oklab-contrast",
     "scene.oklab-palette",
     "scene.tone",
-    "world.occupancy-mask",
-    "tools.qa-monkey",
     "scene.palette-unify",
     "scene.style-pack"
    ],
+   "related": [
+    "tools.qa-monkey"
+   ],
    "videos": [
-    "807135253215199233",
-    "797844857821732864",
     "794993371261665280",
     "781027725452648448",
     "806856212260278272",
@@ -1126,13 +1118,17 @@
    "branch": "render",
    "caps": [
     "asset.uv-tight-pack",
+    "atlas.allocator",
+    "atlas.rectbin-churn",
+    "atlas.tree-arm",
     "build.texture-slots",
-    "combat.island-snapshot",
+    "light.megatex"
+   ],
+   "related": [
     "life.plant-atlas",
-    "light.megatex",
     "object.spacing-relax",
-    "vegetation.layers",
-    "planet.weather-clouds"
+    "planet.weather-clouds",
+    "vegetation.layers"
    ],
    "videos": [
     "807135253215199233",
@@ -1173,6 +1169,7 @@
     "camera.mixed-perspective",
     "fx.camera"
    ],
+   "related": [],
    "videos": [
     "803190517534248960",
     "1727324352264474664",
@@ -1193,15 +1190,18 @@
     "lines.dark-contour",
     "lines.grass-edge",
     "lines.paint-blotch",
+    "terrain.jagged-grass",
+    "terrain.shrub-texture",
+    "vegetation.layers"
+   ],
+   "related": [
+    "battle.stage",
+    "life.layers",
     "object.scale-variety",
     "object.yaw-variety",
     "planet.light-rock",
-    "terrain.shrub-texture",
-    "terrain.stepped-soft-slopes",
-    "vegetation.layers",
-    "battle.stage",
-    "life.layers",
-    "planet.weather-kind"
+    "planet.weather-kind",
+    "terrain.stepped-soft-slopes"
    ],
    "videos": [
     "839067977781768193",
@@ -1209,6 +1209,8 @@
     "883447205176238083",
     "827561690896162816",
     "816743289500106752",
+    "777501038274281472",
+    "777596437534240768",
     "1849427564034498642",
     "1786014232594485497",
     "1768627849529893109",
@@ -1279,28 +1281,26 @@
    "name": "生物与装饰：鸟、蝴蝶、路径",
    "branch": "life",
    "caps": [
-    "build.italian-wires",
-    "grid.contours",
-    "light.time",
-    "planet.light-view-grade",
-    "planet.sea-reflection",
-    "planet.weather-snow-cover",
-    "relief.fields",
-    "terrain.ledge",
-    "world.ladder-climb",
     "life.birds-orbit",
     "animals.birds",
-    "effects.splash-rings",
-    "fx.fire",
     "life.animals",
     "life.butterfly-flock",
     "life.layers",
-    "planet.light-time",
-    "planet.weather-clouds",
-    "water.surface",
     "effects.birds",
-    "effects.skyfilm",
     "life.butterflies-orbit"
+   ],
+   "related": [
+    "fx.fire",
+    "grid.contours",
+    "light.time",
+    "planet.light-time",
+    "planet.light-view-grade",
+    "planet.sea-reflection",
+    "planet.weather-clouds",
+    "planet.weather-snow-cover",
+    "relief.fields",
+    "terrain.ledge",
+    "water.surface"
    ],
    "videos": [
     "837027901853810688",
@@ -1352,18 +1352,20 @@
    "name": "共享风：旗帜 → 向量场 → 雪",
    "branch": "life",
    "caps": [
-    "light.voxel-ao",
     "planet.weather-fog",
     "planet.weather-snow-cover",
-    "scene.town-graph",
-    "world.ink",
-    "world.voxel-shell",
-    "life.smoke",
     "life.wind",
     "planet.weather-clouds",
     "planet.weather-kind",
     "planet.weather-wind",
-    "weather.atmosphere"
+    "weather.atmosphere",
+    "effects.skyfilm"
+   ],
+   "related": [
+    "life.smoke",
+    "light.voxel-ao",
+    "scene.town-graph",
+    "world.ink"
    ],
    "videos": [
     "1852334860137849222",
@@ -1397,14 +1399,18 @@
    "branch": "life",
    "caps": [
     "lines.rim",
+    "combat.dust-puffs",
     "effects.smoke",
-    "fx.fire",
     "life.smoke"
+   ],
+   "related": [
+    "fx.fire"
    ],
    "videos": [
     "837027901853810688",
     "1410697531424714752",
     "1258421104756097029",
+    "1092709665199345664",
     "1056990611738451968",
     "1022855252574437376",
     "1015151731804721152",
@@ -1413,7 +1419,9 @@
     "1015140880666300416",
     "995034777756536833",
     "984703192465330176",
-    "877995885250138119"
+    "877995885250138119",
+    "890611046435627008",
+    "823848950553780226"
    ]
   },
   {
@@ -1424,6 +1432,7 @@
     "effects.fire",
     "fx.fire"
    ],
+   "related": [],
    "videos": [
     "837027901853810688",
     "1258421104756097029",
@@ -1437,109 +1446,85 @@
    "name": "导航：网面流动 → 避堵 → 类型影响场",
    "branch": "play",
    "caps": [
-    "asset.uv-tight-pack",
     "battle.navFinePortals",
     "battle.navFooting",
     "battle.navTraffic",
+    "grid.distcontour",
+    "navigation.bary-gizmo",
+    "navigation.vertex-dual",
+    "world.ladder-climb",
+    "world.openness",
+    "combat.crowd-fluid",
+    "combat.poly-flow",
+    "navigation.visibility"
+   ],
+   "related": [
+    "asset.uv-tight-pack",
+    "battle.stage",
     "build.backyard",
-    "build.candles",
-    "build.italian-wires",
     "build.lightcap",
-    "build.lighthouse-site",
-    "build.loop-support",
     "build.mesh-merge",
     "build.module-census",
     "build.palette-author",
-    "build.stilts",
-    "build.texture-slots",
-    "build.timberframe",
-    "build.tower-crown",
-    "combat.island-snapshot",
+    "combat.ballistic-lut",
+    "combat.keyframe-rig",
+    "debug.job-clock",
     "effects.decal-boil",
-    "effects.vox-debug",
-    "grid.distcontour",
+    "fx.replay",
     "grid.halfedge-arrows",
     "grid.mixed-tri-quad",
     "grid.straight-runs",
+    "life.animals",
     "life.grass-cards",
+    "light.megatexture-gi",
+    "light.surface-bounce",
     "light.voxel-ao",
     "lines.dark-contour",
     "lines.grass-edge",
     "lines.grass-plot",
     "lines.loop-tint",
     "lines.paint-blotch",
+    "lines.patch-blend",
     "lines.rim",
+    "lines.uv-radial-atlas",
     "lines.view-modes",
-    "navigation.bary-gizmo",
-    "navigation.vertex-dual",
     "planet.chart-split",
     "relief.river",
+    "relief.rivernav",
     "render.stroke-lines",
-    "terrain.field-stripes",
     "terrain.final-rings",
-    "terrain.ground-patches",
-    "terrain.quad-surface-nets",
+    "terrain.island-caves",
     "terrain.river-joint-rebuild",
     "terrain.stepped-soft-slopes",
-    "terrain.terrace-slabs",
-    "terrain.tunnel",
-    "ui.unit-confirm-ring",
-    "water.icefringe",
-    "water.waterline",
-    "wfc.pipe-repair",
-    "world.ladder-climb",
-    "world.occupancy-mask",
-    "world.openness",
-    "world.voxel-shell",
-    "life.birds-orbit",
-    "world.cube-sphere",
-    "battle.stage",
-    "build.buildanim",
-    "combat.ballistic-lut",
-    "combat.crowd-fluid",
-    "combat.dust-puffs",
-    "combat.keyframe-rig",
-    "combat.poly-flow",
-    "debug.job-clock",
-    "effects.splash-rings",
-    "fx.replay",
-    "life.animals",
-    "navigation.visibility",
-    "relief.rivernav",
     "ui.bind-chain",
     "ui.order-badge",
-    "water.cascades",
-    "water.tideflat",
+    "ui.unit-confirm-ring",
     "water.waterfall-ribbons",
+    "water.waterline",
+    "wfc.pipe-repair",
     "effects.planetatmo",
-    "effects.skyfilm",
-    "life.butterflies-orbit"
+    "life.birds-orbit",
+    "life.butterflies-orbit",
+    "world.cube-sphere"
    ],
    "videos": [
     "839067977781768193",
     "847717312912211970",
     "883447205176238083",
-    "818857408848130048",
     "827561690896162816",
     "837027901853810688",
     "816743289500106752",
     "816332161036984320",
     "810157485638189056",
-    "807135253215199233",
-    "797844857821732864",
-    "794993371261665280",
     "768886648625061889",
-    "806856212260278272",
     "803190517534248960",
     "1991101097818403263",
     "1849732997945110651",
     "1798310423554658732",
     "1795831296952041691",
+    "1781405550061687016",
     "1769691526924292506",
     "1768627849529893109",
-    "1765115069837221962",
-    "1765041830461055127",
-    "1764958522398146667",
     "1727324352264474664",
     "1724449858369568780",
     "1714613599035863191",
@@ -1548,17 +1533,19 @@
     "1707497006640365880",
     "1707490932017279035",
     "1707490274425884929",
-    "1671840905957978113",
     "1670064751181791233",
     "1669315384619540487",
     "1666429884208381953",
     "1664566546683899905",
-    "1654401054828638214",
     "1593215065423245313",
     "1590674061092212738",
     "1590669875869286400",
     "1584623053061099520",
-    "1489193847422865410",
+    "1582757294672314368",
+    "1580846877855338497",
+    "1580845127207387137",
+    "1580835075629133825",
+    "1482346496460828674",
     "1482011744843223042",
     "1481661852887265288",
     "1480635131614355459",
@@ -1568,31 +1555,20 @@
     "1447494168448753667",
     "1447488323845509121",
     "1447483550257799171",
-    "1430227487376781317",
     "1430224300003545091",
     "1427721874490933250",
     "1410697531424714752",
     "1401145625572425728",
     "1384958097542819845",
-    "1371191380773629956",
     "1338825080844021760",
     "1331905048801144836",
-    "1313837640366596096",
     "1298689301488775169",
     "1290997501332525056",
     "1279107097108635649",
     "1273520600221433857",
-    "1270725616430530566",
     "1260586697538113537",
-    "1259838941299183619",
-    "1258421104756097029",
-    "1257213678056857600",
     "1244892370392489989",
-    "1243228419162341379",
-    "1241096929490149376",
     "1238474550511308800",
-    "1212732478458343424",
-    "1209519206233968641",
     "1205420678859632640",
     "1197909675443916803",
     "1195463004919357443",
@@ -1604,18 +1580,14 @@
     "1168571866405097472",
     "1168168400155267072",
     "1164926304640229376",
-    "1163836000688365571",
-    "1151152046055272449",
     "1092709665199345664",
     "1063115611289645057",
-    "1056999668486471682",
     "1022855252574437376",
     "1022573208590057472",
     "1016680972610359298",
     "1010979395719319552",
     "1007587828992266240",
     "1007587825024425984",
-    "1007587821220229120",
     "1007587817021636609",
     "1007587812462530561",
     "999191760944418817",
@@ -1625,7 +1597,6 @@
     "987267068495003648",
     "984813819280191488",
     "984703192465330176",
-    "978211952504852480",
     "978195201901711360",
     "978194866520944641",
     "974579499802202113",
@@ -1640,11 +1611,9 @@
     "938395867215728640",
     "931196707236392960",
     "929417420921556993",
-    "926903893866541057",
     "926834721392340992",
     "917405214638006273",
     "912691357440978945",
-    "911913981731885056",
     "906425294533394432",
     "906416813810049025",
     "903647529203634176",
@@ -1666,11 +1635,9 @@
     "781957658597269506",
     "828984794407170048",
     "890611046435627008",
-    "823848950553780226",
     "807256278154301441",
     "827216768783495168",
     "793557992931266561",
-    "802496920790777856",
     "816748103193817088",
     "798580832906739712"
    ]
@@ -1681,23 +1648,23 @@
    "branch": "play",
    "caps": [
     "battle.garrison",
-    "battle.navFooting",
     "battle.waves",
-    "build.painted-cabin",
     "combat.berth-schedule",
     "combat.phalanx-formation",
-    "object.path-spacing",
-    "terrain.jagged-grass",
-    "terrain.ledge",
-    "ui.slot-portrait",
     "battle.stage",
-    "combat.ballistic-candidates",
-    "combat.crowd-fluid",
     "combat.keyframe-rig",
     "combat.melee-poses",
+    "combat.unit-soft-shadow",
     "effects.blood-field",
+    "ui.order-badge"
+   ],
+   "related": [
+    "battle.navFooting",
+    "combat.ballistic-candidates",
+    "combat.crowd-fluid",
+    "object.path-spacing",
     "planet.weather-wind",
-    "ui.order-badge",
+    "terrain.ledge",
     "ui.lang-capsule"
    ],
    "videos": [
@@ -1709,8 +1676,6 @@
     "816743289500106752",
     "816332161036984320",
     "810157485638189056",
-    "777501038274281472",
-    "777596437534240768",
     "1277554535297236994",
     "1092709665199345664",
     "1022573208590057472",
@@ -1769,6 +1734,7 @@
     "combat.ballistic-lut",
     "fx.projectiles"
    ],
+   "related": [],
    "videos": [
     "816332161036984320",
     "987267068495003648"
@@ -1782,6 +1748,7 @@
     "combat.island-snapshot",
     "fx.campaign"
    ],
+   "related": [],
    "videos": [
     "1582293326815862786",
     "1241096929490149376",
@@ -1801,9 +1768,12 @@
    "caps": [
     "fx.ornament",
     "ui.game-hud",
+    "ui.ornament-panel",
+    "ui.slot-portrait",
     "ui.unit-confirm-ring",
     "ui.lang-capsule"
    ],
+   "related": [],
    "videos": [
     "1277554535297236994",
     "1242824460325052417",
@@ -1816,7 +1786,9 @@
     "1061221291137605633",
     "1024679338292256769",
     "1016680972610359298",
+    "1010979395719319552",
     "995034777756536833",
+    "958371606350454784",
     "902103473365417984",
     "890611046435627008"
    ]
@@ -2107,9 +2079,8 @@
     "terrain.field-surface"
    ],
    "lines": [
-    "terrain",
     "building",
-    "navigation"
+    "terrain"
    ],
    "phase": "both",
    "still": [
@@ -2167,7 +2138,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "build"
   },
   {
    "id": "832633189277409280",
@@ -2832,8 +2803,7 @@
     "tools",
     "building",
     "atlas",
-    "palette",
-    "navigation"
+    "grid"
    ],
    "phase": "both",
    "still": [
@@ -2916,8 +2886,7 @@
     "tools",
     "building",
     "atlas",
-    "palette",
-    "navigation"
+    "grid"
    ],
    "phase": "still",
    "still": [
@@ -3007,8 +2976,8 @@
     "tools",
     "building",
     "atlas",
-    "palette",
-    "navigation"
+    "grid",
+    "palette"
    ],
    "phase": "still",
    "still": [
@@ -3118,8 +3087,7 @@
    "lines": [
     "terrain",
     "sphere",
-    "wfc",
-    "grid"
+    "wfc"
    ],
    "phase": "both",
    "still": [
@@ -3272,7 +3240,8 @@
     "terrain.jagged-grass"
    ],
    "lines": [
-    "combat"
+    "building",
+    "plants"
    ],
    "phase": "both",
    "still": [
@@ -3318,7 +3287,7 @@
     }
    ],
    "full": true,
-   "branch": "play",
+   "branch": "build",
    "triage": {
     "verdict": "rebuild",
     "basis": "P4c 看视频原创重建：src/build/painted-cabin.js + src/terrain/jagged-grass.js（能力 build.painted-cabin / terrain.jagged-grass）"
@@ -3358,7 +3327,8 @@
     "terrain.jagged-grass"
    ],
    "lines": [
-    "combat"
+    "building",
+    "plants"
    ],
    "phase": "both",
    "still": [
@@ -3392,7 +3362,7 @@
     }
    ],
    "full": true,
-   "branch": "play",
+   "branch": "build",
    "triage": {
     "verdict": "rebuild",
     "basis": "P4c 看视频原创重建：src/build/painted-cabin.js + src/terrain/jagged-grass.js（能力 build.painted-cabin / terrain.jagged-grass）"
@@ -3433,8 +3403,7 @@
    "lines": [
     "terrain",
     "sphere",
-    "wfc",
-    "grid"
+    "wfc"
    ],
    "phase": "both",
    "still": [
@@ -3576,8 +3545,7 @@
    "lines": [
     "terrain",
     "sphere",
-    "wfc",
-    "grid"
+    "wfc"
    ],
    "phase": "both",
    "still": [
@@ -3722,11 +3690,11 @@
    ],
    "caps": [
     "planet.surface-detail",
+    "sphere.stereo-insert",
     "effects.planetatmo",
     "planet.grid-subdivision"
    ],
    "lines": [
-    "grid",
     "sphere",
     "navigation"
    ],
@@ -3792,10 +3760,7 @@
     "building.edit"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
-    "light",
     "building"
    ],
    "phase": "both",
@@ -3831,7 +3796,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "806856212260278272",
@@ -3865,12 +3830,8 @@
     "building.edit"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
-    "building",
-    "navigation",
-    "light"
+    "building"
    ],
    "phase": "both",
    "still": [
@@ -3907,7 +3868,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "803190517534248960",
@@ -5244,8 +5205,7 @@
     "light",
     "sphere",
     "terrain",
-    "wfc",
-    "grid"
+    "wfc"
    ],
    "phase": "still",
    "still": [
@@ -5460,11 +5420,13 @@
     "page:patch-blend.html"
    ],
    "caps": [
+    "lines.patch-blend",
     "planet.sea-shore-field"
    ],
    "lines": [
-    "shore",
     "lines",
+    "shore",
+    "navigation",
     "reflection"
    ],
    "phase": "both",
@@ -5519,7 +5481,7 @@
     }
    ],
    "full": true,
-   "branch": "land",
+   "branch": "render",
    "triage": {
     "verdict": "declared",
     "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）",
@@ -5647,7 +5609,6 @@
     "planet.grid-subdivision"
    ],
    "lines": [
-    "grid",
     "sphere"
    ],
    "phase": "both",
@@ -5769,8 +5730,7 @@
     "sphere",
     "navigation",
     "plants",
-    "atlas",
-    "grid"
+    "atlas"
    ],
    "phase": "still",
    "still": [
@@ -5870,12 +5830,12 @@
     "page:atlas-tree-c09.html"
    ],
    "caps": [
+    "atlas.allocator",
+    "atlas.tree-arm",
     "build.texture-slots"
    ],
    "lines": [
-    "lines",
-    "atlas",
-    "navigation"
+    "atlas"
    ],
    "phase": "motion",
    "still": [],
@@ -5976,12 +5936,12 @@
     "module:src/core/atlas.js"
    ],
    "caps": [
+    "atlas.allocator",
+    "atlas.rectbin-churn",
     "build.texture-slots"
    ],
    "lines": [
-    "lines",
-    "atlas",
-    "navigation"
+    "atlas"
    ],
    "phase": "still",
    "still": [
@@ -6098,12 +6058,13 @@
     "module:src/core/rectbin-c08.js"
    ],
    "caps": [
+    "atlas.allocator",
+    "atlas.rectbin-churn",
+    "atlas.tree-arm",
     "build.texture-slots"
    ],
    "lines": [
-    "lines",
-    "atlas",
-    "navigation"
+    "atlas"
    ],
    "phase": "still",
    "still": [
@@ -6448,12 +6409,15 @@
    ],
    "caps": [
     "building.joint-wfc",
-    "building.prefabs"
+    "building.prefabs",
+    "wfc.prefab-force",
+    "wfc.rare-feature"
    ],
    "lines": [
     "building",
     "wfc",
-    "grid"
+    "grid",
+    "terrain"
    ],
    "phase": "still",
    "still": [
@@ -6972,6 +6936,7 @@
    ],
    "caps": [
     "build.palette-author",
+    "palette.color-volume-panel",
     "scene.oklab-palette"
    ],
    "lines": [
@@ -7108,10 +7073,12 @@
     "page:rockforms-c09.html"
    ],
    "caps": [
+    "terrain.rockforms",
     "terrain.seastack"
    ],
    "lines": [
-    "terrain"
+    "terrain",
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -8226,7 +8193,7 @@
     "terrain.ground-patches"
    ],
    "lines": [
-    "navigation"
+    "terrain"
    ],
    "phase": "still",
    "still": [
@@ -8267,7 +8234,7 @@
     }
    ],
    "full": true,
-   "branch": "play"
+   "branch": "land"
   },
   {
    "id": "1671808851895627776",
@@ -8299,10 +8266,12 @@
     "mountain.pathway",
     "mountain.talus",
     "relief.overhang",
-    "terrain.overhang"
+    "terrain.overhang",
+    "terrain.rockforms"
    ],
    "lines": [
-    "terrain"
+    "terrain",
+    "building"
    ],
    "phase": "both",
    "still": [
@@ -8382,11 +8351,13 @@
     "module:src/terrain/features.js"
    ],
    "caps": [
-    "terrain.arch"
+    "terrain.arch",
+    "wfc.rare-feature"
    ],
    "lines": [
     "wfc",
-    "building"
+    "building",
+    "terrain"
    ],
    "phase": "still",
    "still": [
@@ -9212,7 +9183,6 @@
     "terrain.ground-patches"
    ],
    "lines": [
-    "navigation",
     "terrain"
    ],
    "phase": "both",
@@ -9273,7 +9243,7 @@
     }
    ],
    "full": true,
-   "branch": "play"
+   "branch": "land"
   },
   {
    "id": "1593215065423245313",
@@ -9572,13 +9542,12 @@
     "terrain.bent-strata"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid",
     "building",
     "navigation",
     "wfc",
+    "terrain",
     "light"
    ],
    "phase": "both",
@@ -9654,7 +9623,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1582757294672314368",
@@ -9684,11 +9653,13 @@
    ],
    "caps": [
     "light.megatex",
+    "light.megatexture-gi",
     "planet.light-ambient-bounce"
    ],
    "lines": [
     "atlas",
     "light",
+    "navigation",
     "sphere"
    ],
    "phase": "motion",
@@ -9761,7 +9732,8 @@
     "module:src/core/frontier-candidates.js"
    ],
    "caps": [
-    "fx.campaign"
+    "fx.campaign",
+    "wfc.frontier-expand"
    ],
    "lines": [
     "campaign",
@@ -9927,10 +9899,12 @@
    ],
    "caps": [
     "light.bounce",
+    "light.megatexture-gi",
     "planet.light-ambient-bounce"
    ],
    "lines": [
     "light",
+    "navigation",
     "sphere"
    ],
    "phase": "both",
@@ -10027,11 +10001,13 @@
    ],
    "caps": [
     "light.megatex",
+    "light.megatexture-gi",
     "planet.light-ambient-bounce"
    ],
    "lines": [
     "atlas",
     "light",
+    "navigation",
     "sphere"
    ],
    "phase": "still",
@@ -10110,12 +10086,14 @@
     "module:src/light/surface-bounce.js"
    ],
    "caps": [
+    "light.surface-bounce",
     "light.time",
     "planet.light-ambient-bounce"
    ],
    "lines": [
-    "shadows",
     "light",
+    "navigation",
+    "shadows",
     "animals",
     "sphere"
    ],
@@ -10474,7 +10452,8 @@
     "page:cage.html"
    ],
    "caps": [
-    "mountain.terrace"
+    "mountain.terrace",
+    "terrain.cage-deform"
    ],
    "lines": [
     "terrain"
@@ -10766,9 +10745,7 @@
     "terrain.terrace-slabs"
    ],
    "lines": [
-    "grid",
-    "light",
-    "navigation"
+    "terrain"
    ],
    "phase": "both",
    "still": [
@@ -10812,7 +10789,7 @@
     }
    ],
    "full": true,
-   "branch": "space"
+   "branch": "land"
   },
   {
    "id": "1482346496460828674",
@@ -10843,11 +10820,15 @@
     "page:color-lab.html"
    ],
    "caps": [
+    "lines.uv-radial-atlas",
+    "palette.contrast-field",
     "scene.oklab-contrast"
    ],
    "lines": [
-    "palette",
-    "lines"
+    "lines",
+    "navigation",
+    "terrain",
+    "palette"
    ],
    "phase": "both",
    "still": [
@@ -11120,13 +11101,14 @@
    ],
    "caps": [
     "light.megatex",
+    "light.megatexture-gi",
     "render.stroke-lines"
    ],
    "lines": [
     "atlas",
     "light",
-    "lines",
-    "navigation"
+    "navigation",
+    "lines"
    ],
    "phase": "both",
    "still": [
@@ -11311,12 +11293,14 @@
     "page:uv-radial.html"
    ],
    "caps": [
-    "asset.uv-tight-pack"
+    "asset.uv-tight-pack",
+    "lines.uv-radial-atlas"
    ],
    "lines": [
     "atlas",
     "lines",
-    "navigation"
+    "navigation",
+    "terrain"
    ],
    "phase": "still",
    "still": [
@@ -11407,6 +11391,7 @@
     "terrain.rock-island-stages"
    ],
    "lines": [
+    "terrain",
     "grid"
    ],
    "phase": "both",
@@ -11472,7 +11457,7 @@
     }
    ],
    "full": true,
-   "branch": "space",
+   "branch": "land",
    "triage": {
     "verdict": "new",
     "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块",
@@ -11512,9 +11497,7 @@
     "grid.trigraph-insert"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid"
    ],
    "phase": "both",
@@ -11553,7 +11536,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1459169210752507904",
@@ -11589,9 +11572,7 @@
     "lines.loop-tint"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid",
     "navigation"
    ],
@@ -11639,7 +11620,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1458921394855718917",
@@ -11855,9 +11836,7 @@
     "grid.trigraph-insert"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid"
    ],
    "phase": "still",
@@ -11910,7 +11889,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1447494168448753667",
@@ -12047,6 +12026,7 @@
     "sphere",
     "plants",
     "navigation",
+    "water-effects",
     "shore"
    ],
    "phase": null,
@@ -12112,6 +12092,7 @@
     "terrain",
     "plants",
     "navigation",
+    "water-effects",
     "shore"
    ],
    "phase": "both",
@@ -12187,18 +12168,15 @@
    ],
    "caps": [
     "apostles.palette",
+    "atlas.allocator",
     "build.texture-slots",
     "building.edit"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
-    "lines",
     "atlas",
-    "navigation",
-    "light",
-    "building"
+    "building",
+    "lines"
    ],
    "phase": "still",
    "still": [
@@ -12243,7 +12221,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1430224300003545091",
@@ -12477,8 +12455,6 @@
     "building",
     "wfc",
     "navigation",
-    "light",
-    "tools",
     "smoke"
    ],
    "phase": "both",
@@ -12696,9 +12672,7 @@
     "grid.trigraph-insert"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid",
     "navigation"
    ],
@@ -12723,7 +12697,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1371460793032716290",
@@ -12759,9 +12733,7 @@
     "scene.tone"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "light",
     "sphere"
    ],
@@ -12865,7 +12837,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1371191380773629956",
@@ -12906,7 +12878,7 @@
     "build.lighthouse-site"
    ],
    "lines": [
-    "navigation"
+    "building"
    ],
    "phase": "motion",
    "still": [],
@@ -12929,7 +12901,7 @@
     }
    ],
    "full": true,
-   "branch": "play"
+   "branch": "build"
   },
   {
    "id": "1370772056279805953",
@@ -13105,10 +13077,10 @@
    ],
    "caps": [
     "planet.surface-detail",
+    "sphere.stereo-insert",
     "planet.grid-subdivision"
    ],
    "lines": [
-    "grid",
     "sphere"
    ],
    "phase": "both",
@@ -13202,11 +13174,11 @@
    ],
    "caps": [
     "planet.surface-detail",
+    "sphere.stereo-insert",
     "effects.planetatmo",
     "planet.grid-subdivision"
    ],
    "lines": [
-    "grid",
     "sphere",
     "navigation"
    ],
@@ -13634,8 +13606,8 @@
     "build.loop-support"
    ],
    "lines": [
-    "grid",
-    "navigation"
+    "building",
+    "grid"
    ],
    "phase": "both",
    "still": [
@@ -13704,7 +13676,7 @@
     }
    ],
    "full": true,
-   "branch": "space"
+   "branch": "build"
   },
   {
    "id": "1310503825510367232",
@@ -14255,9 +14227,7 @@
     "planet.light-ambient-bounce"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "building",
     "navigation",
     "light",
@@ -14329,7 +14299,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1279107097108635649",
@@ -14368,9 +14338,7 @@
    "lines": [
     "wfc",
     "building",
-    "navigation",
-    "light",
-    "tools"
+    "navigation"
    ],
    "phase": "still",
    "still": [
@@ -14540,9 +14508,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
     "animals"
    ],
    "phase": "still",
@@ -14652,7 +14618,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1273520600221433857",
@@ -14784,8 +14750,8 @@
     "life.butterfly-flock"
    ],
    "lines": [
-    "animals",
-    "navigation"
+    "building",
+    "animals"
    ],
    "phase": "both",
    "still": [
@@ -14831,7 +14797,7 @@
     }
    ],
    "full": true,
-   "branch": "life"
+   "branch": "build"
   },
   {
    "id": "1260586697538113537",
@@ -14961,8 +14927,8 @@
     "life.butterfly-flock"
    ],
    "lines": [
-    "animals",
-    "navigation"
+    "building",
+    "animals"
    ],
    "phase": "still",
    "still": [
@@ -15015,7 +14981,7 @@
     }
    ],
    "full": true,
-   "branch": "life"
+   "branch": "build"
   },
   {
    "id": "1258421104756097029",
@@ -15049,9 +15015,9 @@
     "fx.fire"
    ],
    "lines": [
-    "animals",
-    "navigation",
+    "water-effects",
     "fire",
+    "animals",
     "smoke"
    ],
    "phase": "both",
@@ -15093,7 +15059,7 @@
     }
    ],
    "full": true,
-   "branch": "life"
+   "branch": "land"
   },
   {
    "id": "1258005604066627586",
@@ -15126,9 +15092,7 @@
     "grid.trigraph-insert"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid"
    ],
    "phase": "both",
@@ -15178,7 +15142,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1257213678056857600",
@@ -15214,10 +15178,7 @@
     "building.edit"
    ],
    "lines": [
-    "navigation",
-    "building",
-    "light",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -15258,7 +15219,7 @@
     }
    ],
    "full": true,
-   "branch": "play"
+   "branch": "build"
   },
   {
    "id": "1246074663546916873",
@@ -15470,8 +15431,7 @@
     "reflection",
     "animals",
     "wind",
-    "atlas",
-    "navigation"
+    "atlas"
    ],
    "phase": "still",
    "still": [
@@ -15635,10 +15595,9 @@
     "combat.island-snapshot"
    ],
    "lines": [
-    "lines",
     "atlas",
-    "navigation",
-    "campaign"
+    "campaign",
+    "lines"
    ],
    "phase": "both",
    "still": [
@@ -15956,9 +15915,7 @@
     "planet.light-ambient-bounce"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "building",
     "navigation",
     "light",
@@ -16011,7 +15968,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1237305125070426112",
@@ -16121,10 +16078,7 @@
     "building.edit"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
-    "light",
     "building"
    ],
    "phase": "still",
@@ -16154,7 +16108,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1215644531221311488",
@@ -16276,8 +16230,8 @@
     "build.town-growth"
    ],
    "lines": [
-    "shore",
-    "light"
+    "building",
+    "shore"
    ],
    "phase": "both",
    "still": [
@@ -16330,7 +16284,7 @@
     }
    ],
    "full": true,
-   "branch": "land",
+   "branch": "build",
    "triage": {
     "verdict": "new",
     "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块",
@@ -16374,8 +16328,8 @@
     "build.italian-wires"
    ],
    "lines": [
-    "animals",
-    "navigation"
+    "building",
+    "animals"
    ],
    "phase": "still",
    "still": [
@@ -16428,7 +16382,7 @@
     }
    ],
    "full": true,
-   "branch": "life",
+   "branch": "build",
    "triage": {
     "verdict": "graft",
     "basis": "见能力 meta.learnBasis",
@@ -16549,7 +16503,7 @@
     "build.stilts"
    ],
    "lines": [
-    "navigation"
+    "building"
    ],
    "phase": "both",
    "still": [
@@ -16595,7 +16549,7 @@
     }
    ],
    "full": false,
-   "branch": "play",
+   "branch": "build",
    "triage": {
     "verdict": "na",
     "basis": "圣诞问候短片：转台慢转 + 逐块长出，均已由已有能力覆盖，原文无技术内容"
@@ -16633,9 +16587,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -16727,7 +16679,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1205420678859632640",
@@ -16848,9 +16800,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -16903,7 +16853,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1201179450668441600",
@@ -17028,9 +16978,7 @@
     "scene.tone"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "light",
     "sphere"
    ],
@@ -17084,7 +17032,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1198957499027795969",
@@ -17246,9 +17194,7 @@
     "scene.tone"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "building",
     "navigation",
     "light",
@@ -17287,7 +17233,7 @@
    ],
    "unsorted": [],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1195463004919357443",
@@ -17328,9 +17274,7 @@
    "lines": [
     "building",
     "wfc",
-    "navigation",
-    "light",
-    "tools"
+    "navigation"
    ],
    "phase": "both",
    "still": [
@@ -17581,9 +17525,7 @@
     "terrain.arch"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
     "wfc"
    ],
    "phase": "still",
@@ -17627,7 +17569,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1189902695303458816",
@@ -17656,12 +17598,11 @@
     "module:src/build/steel-frame-edit.js"
    ],
    "caps": [
+    "build.steel-reveal",
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "both",
    "still": [
@@ -17735,7 +17676,7 @@
     }
    ],
    "full": true,
-   "branch": "render",
+   "branch": "build",
    "triage": {
     "verdict": "declared",
     "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）",
@@ -17780,9 +17721,7 @@
    "lines": [
     "building",
     "wfc",
-    "navigation",
-    "light",
-    "tools"
+    "navigation"
    ],
    "phase": "both",
    "still": [
@@ -17859,9 +17798,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -17923,7 +17860,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1178731576982724611",
@@ -17957,9 +17894,7 @@
     "lines.grass-plot"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
     "navigation"
    ],
    "phase": "still",
@@ -18002,7 +17937,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1176516621223043073",
@@ -18034,9 +17969,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -18073,7 +18006,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1174406613031170049",
@@ -18114,9 +18047,7 @@
    "lines": [
     "building",
     "wfc",
-    "navigation",
-    "light",
-    "tools"
+    "navigation"
    ],
    "phase": "both",
    "still": [
@@ -18349,6 +18280,7 @@
    ],
    "caps": [
     "building.joint-wfc",
+    "wfc.mesh-adjacency",
     "wfc.pipe-repair",
     "wfc.slot-trace"
    ],
@@ -18437,11 +18369,9 @@
     "terrain.quad-surface-nets"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
-    "wfc",
-    "navigation"
+    "terrain",
+    "wfc"
    ],
    "phase": "still",
    "still": [
@@ -18488,7 +18418,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "1151770831619534848",
@@ -18617,7 +18547,7 @@
     "effects.vox-debug"
    ],
    "lines": [
-    "navigation"
+    "tools"
    ],
    "phase": "both",
    "still": [
@@ -18648,7 +18578,7 @@
     }
    ],
    "full": false,
-   "branch": "play",
+   "branch": "space",
    "triage": {
     "verdict": "na",
     "basis": "只有原作调试罗盘 gizmo 与线框/实体切换，无玩法或渲染机制"
@@ -18795,9 +18725,7 @@
     "world.ink"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid",
     "lines",
     "light",
@@ -18845,7 +18773,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1120036868966502401",
@@ -18881,11 +18809,10 @@
     "mountain.protect"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "grid",
-    "animals"
+    "animals",
+    "terrain"
    ],
    "phase": "both",
    "still": [
@@ -18931,7 +18858,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "render"
   },
   {
    "id": "1105131621391495176",
@@ -18962,7 +18889,8 @@
     "module:src/ui/ornament.js"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -19038,7 +18966,8 @@
     "page:ornament.html"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -19190,6 +19119,7 @@
     "grid",
     "navigation",
     "light",
+    "smoke",
     "ui-decoration"
    ],
    "phase": "motion",
@@ -19509,7 +19439,8 @@
     "module:src/core/mirror-uv.js"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -19574,7 +19505,8 @@
     "module:src/core/mirror-uv.js"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -19626,7 +19558,8 @@
     "page:mirror.html"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -19718,7 +19651,7 @@
     "effects.fire"
    ],
    "lines": [
-    "navigation",
+    "building",
     "fire"
    ],
    "phase": "both",
@@ -19760,7 +19693,7 @@
     }
    ],
    "full": true,
-   "branch": "play"
+   "branch": "build"
   },
   {
    "id": "1056992291108413446",
@@ -19995,7 +19928,8 @@
     "page:ornament.html"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -20087,8 +20021,9 @@
     "lines.rim"
    ],
    "lines": [
-    "navigation",
-    "smoke"
+    "building",
+    "smoke",
+    "navigation"
    ],
    "phase": "both",
    "still": [
@@ -20119,7 +20054,7 @@
     }
    ],
    "full": true,
-   "branch": "play"
+   "branch": "build"
   },
   {
    "id": "1022573208590057472",
@@ -20728,7 +20663,8 @@
     "plants",
     "grid",
     "navigation",
-    "light"
+    "light",
+    "ui-decoration"
    ],
    "phase": "still",
    "still": [
@@ -20816,7 +20752,8 @@
     "plants",
     "grid",
     "navigation",
-    "light"
+    "light",
+    "water-effects"
    ],
    "phase": "both",
    "still": [
@@ -20907,6 +20844,7 @@
     "terrain",
     "plants",
     "navigation",
+    "water-effects",
     "shore"
    ],
    "phase": "both",
@@ -20975,7 +20913,6 @@
    ],
    "lines": [
     "terrain",
-    "navigation",
     "shore"
    ],
    "phase": "motion",
@@ -21045,6 +20982,7 @@
     "terrain",
     "plants",
     "navigation",
+    "water-effects",
     "shore"
    ],
    "phase": "both",
@@ -21764,10 +21702,9 @@
     "combat.island-snapshot"
    ],
    "lines": [
-    "lines",
     "atlas",
-    "navigation",
-    "campaign"
+    "campaign",
+    "lines"
    ],
    "phase": "both",
    "still": [
@@ -22916,6 +22853,7 @@
     "ui.slot-portrait"
    ],
    "lines": [
+    "ui-decoration",
     "combat"
    ],
    "phase": "both",
@@ -22995,7 +22933,7 @@
     }
    ],
    "full": true,
-   "branch": "play",
+   "branch": "express",
    "triage": {
     "verdict": "new",
     "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块",
@@ -23555,7 +23493,8 @@
     "plants",
     "combat",
     "grid",
-    "lines"
+    "lines",
+    "tools"
    ],
    "phase": "both",
    "still": [
@@ -23729,7 +23668,7 @@
     "light",
     "plants",
     "combat",
-    "navigation"
+    "tools"
    ],
    "phase": "both",
    "still": [
@@ -24212,9 +24151,8 @@
     "combat.island-snapshot"
    ],
    "lines": [
-    "atlas",
     "campaign",
-    "navigation"
+    "atlas"
    ],
    "phase": "still",
    "still": [
@@ -24287,7 +24225,7 @@
     }
    ],
    "full": true,
-   "branch": "render",
+   "branch": "play",
    "triage": {
     "verdict": "new",
     "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块",
@@ -24331,6 +24269,7 @@
     "battle.navTraffic",
     "battle.stage",
     "battle.waves",
+    "terrain.island-caves",
     "terrain.tunnel"
    ],
    "lines": [
@@ -24414,11 +24353,13 @@
     "module:src/badnorth/island-caves.js"
    ],
    "caps": [
+    "terrain.island-caves",
     "terrain.tunnel"
    ],
    "lines": [
+    "terrain",
     "navigation",
-    "terrain"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -24453,7 +24394,7 @@
     }
    ],
    "full": true,
-   "branch": "play",
+   "branch": "land",
    "triage": {
     "verdict": "declared",
     "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）",
@@ -25662,6 +25603,7 @@
     "page:wfc.html"
    ],
    "caps": [
+    "wfc.mesh-adjacency",
     "wfc.pipe-repair",
     "wfc.slot-trace"
    ],
@@ -25747,6 +25689,7 @@
     "page:wfc.html"
    ],
    "caps": [
+    "wfc.mesh-adjacency",
     "wfc.pipe-repair",
     "wfc.slot-trace"
    ],
@@ -25922,7 +25865,8 @@
     "page:unit-shadows.html"
    ],
    "caps": [
-    "combat.melee-poses"
+    "combat.melee-poses",
+    "combat.unit-soft-shadow"
    ],
    "lines": [
     "combat"
@@ -26027,7 +25971,8 @@
    "caps": [
     "battle.garrison",
     "battle.stage",
-    "battle.waves"
+    "battle.waves",
+    "combat.unit-soft-shadow"
    ],
    "lines": [
     "combat",
@@ -26122,7 +26067,8 @@
    "caps": [
     "battle.garrison",
     "battle.stage",
-    "battle.waves"
+    "battle.waves",
+    "combat.unit-soft-shadow"
    ],
    "lines": [
     "combat",
@@ -26294,8 +26240,8 @@
     "scene.plateau-diag"
    ],
    "lines": [
-    "grid",
-    "light"
+    "terrain",
+    "grid"
    ],
    "phase": "still",
    "still": [
@@ -26364,7 +26310,7 @@
     }
    ],
    "full": true,
-   "branch": "space",
+   "branch": "land",
    "triage": {
     "verdict": "rebuild",
     "basis": "P4 解析修正：learn/data.js 的 where 写成「page.html 说明」被整条丢弃，去掉说明后指向 terraces.html，计入"
@@ -26711,6 +26657,7 @@
     "grid",
     "navigation",
     "light",
+    "smoke",
     "ui-decoration"
    ],
    "phase": "motion",
@@ -26789,8 +26736,8 @@
     "combat.dust-puffs"
    ],
    "lines": [
-    "light",
-    "navigation"
+    "smoke",
+    "light"
    ],
    "phase": "both",
    "still": [
@@ -26840,7 +26787,7 @@
     }
    ],
    "full": true,
-   "branch": "render",
+   "branch": "life",
    "triage": {
     "verdict": "new",
     "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块",
@@ -26882,9 +26829,7 @@
    "lines": [
     "building",
     "wfc",
-    "navigation",
-    "light",
-    "tools"
+    "navigation"
    ],
    "phase": "still",
    "still": [
@@ -27202,9 +27147,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "still": [
@@ -27281,7 +27224,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "build"
   },
   {
    "id": "802496920790777856",
@@ -27315,11 +27258,7 @@
     "building.edit"
    ],
    "lines": [
-    "terrain",
-    "building",
-    "navigation",
-    "light",
-    "tools"
+    "building"
    ],
    "phase": "both",
    "still": [
@@ -27383,7 +27322,7 @@
     }
    ],
    "full": true,
-   "branch": "land"
+   "branch": "build"
   },
   {
    "id": "816748103193817088",
@@ -32383,6 +32322,14 @@
    "rebuilt": []
   },
   {
+   "path": "src/clifftexshade.js",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "still",
+   "videos": [],
+   "rebuilt": []
+  },
+  {
    "path": "engine/bncanopy.js",
    "kind": "核心模块",
    "state": "已迁移待完整核验",
@@ -32479,7 +32426,8 @@
     "shadows",
     "animals",
     "palette",
-    "wind"
+    "wind",
+    "water-effects"
    ],
    "phase": "motion",
    "phaseBy": "text-count"
@@ -32555,9 +32503,8 @@
     "ui.game-hud"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
+    "terrain",
     "grid",
     "animals",
     "navigation",
@@ -32652,9 +32599,7 @@
    "lines": [
     "building",
     "wfc",
-    "navigation",
-    "light",
-    "tools"
+    "navigation"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -32803,7 +32748,6 @@
     "terrain",
     "sphere",
     "wfc",
-    "grid",
     "light"
    ],
    "phase": "still",
@@ -32915,6 +32859,7 @@
     "sphere",
     "plants",
     "navigation",
+    "water-effects",
     "shore"
    ],
    "phase": "still",
@@ -33063,9 +33008,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -33115,9 +33058,7 @@
     "planet.light-ambient-bounce"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "building",
     "navigation",
     "light",
@@ -33160,8 +33101,7 @@
    "lines": [
     "terrain",
     "sphere",
-    "wfc",
-    "grid"
+    "wfc"
    ],
    "phase": "still",
    "phaseBy": "text-first"
@@ -33202,6 +33142,7 @@
     "src/tilerepair.js"
    ],
    "caps": [
+    "wfc.mesh-adjacency",
     "wfc.pipe-repair",
     "wfc.slot-trace"
    ],
@@ -33313,9 +33254,7 @@
     "scene.tone"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
     "light",
     "sphere"
    ],
@@ -33372,8 +33311,8 @@
     "grid",
     "navigation",
     "light",
-    "fire",
     "smoke",
+    "fire",
     "ui-decoration"
    ],
    "phase": "motion",
@@ -33462,10 +33401,7 @@
     "building.edit"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
-    "light",
     "building"
    ],
    "phase": "still",
@@ -33548,8 +33484,8 @@
     "tools",
     "building",
     "atlas",
-    "palette",
-    "navigation"
+    "grid",
+    "palette"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -33686,7 +33622,8 @@
     "engine/ornament.js"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -33726,6 +33663,7 @@
    ],
    "caps": [
     "light.megatex",
+    "light.megatexture-gi",
     "light.time",
     "planet.light-time",
     "planet.light-view-grade",
@@ -33734,6 +33672,7 @@
    "lines": [
     "atlas",
     "light",
+    "navigation",
     "shadows",
     "animals",
     "palette",
@@ -33790,8 +33729,7 @@
     "animals",
     "palette",
     "wind",
-    "terrain",
-    "navigation"
+    "terrain"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -33958,7 +33896,6 @@
     "terrain.ground-patches"
    ],
    "lines": [
-    "navigation",
     "terrain"
    ],
    "phase": "still",
@@ -34035,9 +33972,7 @@
     "combat.island-snapshot"
    ],
    "lines": [
-    "atlas",
     "campaign",
-    "navigation",
     "lines"
    ],
    "phase": "still",
@@ -34112,10 +34047,9 @@
     "combat.island-snapshot"
    ],
    "lines": [
-    "atlas",
     "campaign",
-    "navigation",
-    "lines"
+    "lines",
+    "atlas"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -34235,9 +34169,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -34338,7 +34270,8 @@
     "terrain.jagged-grass"
    ],
    "lines": [
-    "combat"
+    "building",
+    "plants"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -34543,8 +34476,8 @@
     "planet.weather-snow-cover"
    ],
    "lines": [
+    "building",
     "animals",
-    "navigation",
     "shadows",
     "light",
     "palette",
@@ -34628,7 +34561,7 @@
     "effects.fire"
    ],
    "lines": [
-    "navigation",
+    "building",
     "fire"
    ],
    "phase": "motion",
@@ -34660,7 +34593,8 @@
     "src/repeatbreak.js"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -34731,11 +34665,11 @@
    ],
    "caps": [
     "planet.surface-detail",
+    "sphere.stereo-insert",
     "effects.planetatmo",
     "planet.grid-subdivision"
    ],
    "lines": [
-    "grid",
     "sphere",
     "navigation"
    ],
@@ -34779,6 +34713,7 @@
    ],
    "caps": [
     "light.megatex",
+    "light.megatexture-gi",
     "light.time",
     "planet.light-time",
     "planet.light-view-grade",
@@ -34787,6 +34722,7 @@
    "lines": [
     "atlas",
     "light",
+    "navigation",
     "shadows",
     "animals",
     "palette",
@@ -34955,7 +34891,8 @@
    "caps": [
     "battle.garrison",
     "battle.stage",
-    "battle.waves"
+    "battle.waves",
+    "combat.unit-soft-shadow"
    ],
    "lines": [
     "combat",
@@ -35024,7 +34961,8 @@
     "src/mirrordecor.js"
    ],
    "caps": [
-    "fx.ornament"
+    "fx.ornament",
+    "ui.ornament-panel"
    ],
    "lines": [
     "ui-decoration"
@@ -35506,7 +35444,7 @@
     "plants",
     "grid",
     "light",
-    "navigation"
+    "tools"
    ],
    "phase": "still",
    "phaseBy": "text-first"
@@ -35567,7 +35505,9 @@
     "engine/fitlab.html",
     "src/adjacency.js"
    ],
-   "caps": [],
+   "caps": [
+    "wfc.mesh-adjacency"
+   ],
    "lines": [
     "wfc"
    ],
@@ -35605,9 +35545,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -35637,9 +35575,13 @@
    "files": [
     "engine/spritepack.js"
    ],
-   "caps": [],
+   "caps": [
+    "lines.uv-radial-atlas"
+   ],
    "lines": [
-    "lines"
+    "lines",
+    "navigation",
+    "terrain"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -35667,7 +35609,10 @@
    "files": [
     "src/rectpack.js"
    ],
-   "caps": [],
+   "caps": [
+    "atlas.allocator",
+    "atlas.tree-arm"
+   ],
    "lines": [
     "atlas"
    ],
@@ -35795,7 +35740,9 @@
    "files": [
     "overhangterrainlab.html"
    ],
-   "caps": [],
+   "caps": [
+    "terrain.cage-deform"
+   ],
    "lines": [
     "terrain"
    ],
@@ -35833,9 +35780,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -35875,10 +35820,9 @@
     "planet.weather-snow-cover"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
     "shadows",
+    "light",
     "animals",
     "palette",
     "wind",
@@ -35969,9 +35913,12 @@
     "decolab.html",
     "src/tileforce.js"
    ],
-   "caps": [],
+   "caps": [
+    "wfc.prefab-force"
+   ],
    "lines": [
-    "wfc"
+    "wfc",
+    "grid"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -35997,7 +35944,9 @@
    "files": [
     "engine/sphere.js"
    ],
-   "caps": [],
+   "caps": [
+    "sphere.stereo-insert"
+   ],
    "lines": [
     "sphere"
    ],
@@ -36177,9 +36126,13 @@
     "engine/surface.js",
     "src/patchblend.js"
    ],
-   "caps": [],
+   "caps": [
+    "lines.patch-blend"
+   ],
    "lines": [
-    "lines"
+    "lines",
+    "shore",
+    "navigation"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -36280,6 +36233,7 @@
     "terrain.rock-island-stages"
    ],
    "lines": [
+    "terrain",
     "grid"
    ],
    "phase": "still",
@@ -36304,9 +36258,12 @@
    "files": [
     "engine/cage.js"
    ],
-   "caps": [],
+   "caps": [
+    "terrain.rockforms"
+   ],
    "lines": [
-    "terrain"
+    "terrain",
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -36485,9 +36442,8 @@
     "terrain.field-surface"
    ],
    "lines": [
-    "terrain",
     "building",
-    "navigation"
+    "terrain"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -36552,7 +36508,9 @@
     "engine/units.html",
     "src/blobshadow.js"
    ],
-   "caps": [],
+   "caps": [
+    "combat.unit-soft-shadow"
+   ],
    "lines": [
     "combat"
    ],
@@ -36717,8 +36675,11 @@
     "contrasttexlab.html",
     "src/contrasttex.js"
    ],
-   "caps": [],
+   "caps": [
+    "palette.contrast-field"
+   ],
    "lines": [
+    "palette",
     "lines"
    ],
    "phase": "still",
@@ -36747,7 +36708,9 @@
     "colorvolumelab.html",
     "src/colorvolume.js"
    ],
-   "caps": [],
+   "caps": [
+    "palette.color-volume-panel"
+   ],
    "lines": [
     "palette"
    ],
@@ -36780,9 +36743,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -36846,8 +36807,8 @@
     "scene.plateau-diag"
    ],
    "lines": [
-    "grid",
-    "light"
+    "terrain",
+    "grid"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -36885,7 +36846,7 @@
    "lines": [
     "reflection",
     "animals",
-    "navigation"
+    "wind"
    ],
    "phase": "motion",
    "phaseBy": "text-first"
@@ -37003,7 +36964,9 @@
    "files": [
     "src/rectpack.js"
    ],
-   "caps": [],
+   "caps": [
+    "atlas.allocator"
+   ],
    "lines": [
     "atlas"
    ],
@@ -37072,8 +37035,8 @@
     "combat.dust-puffs"
    ],
    "lines": [
-    "light",
-    "navigation"
+    "smoke",
+    "light"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -37319,9 +37282,7 @@
     "building.edit"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
     "animals"
    ],
    "phase": "still",
@@ -37431,11 +37392,9 @@
     "terrain.quad-surface-nets"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
-    "wfc",
-    "navigation"
+    "terrain",
+    "wfc"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -37560,9 +37519,13 @@
    "files": [
     "src/tileforce.js"
    ],
-   "caps": [],
+   "caps": [
+    "wfc.rare-feature"
+   ],
    "lines": [
-    "wfc"
+    "wfc",
+    "terrain",
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -37653,7 +37616,9 @@
    "files": [
     "src/frontier.js"
    ],
-   "caps": [],
+   "caps": [
+    "wfc.frontier-expand"
+   ],
    "lines": [
     "wfc"
    ],
@@ -37686,9 +37651,7 @@
     "lines.grass-plot"
    ],
    "lines": [
-    "light",
     "building",
-    "tools",
     "navigation"
    ],
    "phase": "still",
@@ -37750,9 +37713,13 @@
    "files": [
     "src/cavepath.js"
    ],
-   "caps": [],
+   "caps": [
+    "terrain.island-caves"
+   ],
    "lines": [
-    "terrain"
+    "terrain",
+    "navigation",
+    "building"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -37892,8 +37859,8 @@
     "build.loop-support"
    ],
    "lines": [
-    "grid",
-    "navigation"
+    "building",
+    "grid"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -37921,9 +37888,12 @@
     "src/scene.js",
     "src/townmesh.js"
    ],
-   "caps": [],
+   "caps": [
+    "light.megatexture-gi"
+   ],
    "lines": [
-    "light"
+    "light",
+    "navigation"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -38034,7 +38004,6 @@
     "planet.grid-subdivision"
    ],
    "lines": [
-    "grid",
     "sphere"
    ],
    "phase": "still",
@@ -38224,7 +38193,9 @@
     "engine/ornament.js",
     "src/squigglefield.js"
    ],
-   "caps": [],
+   "caps": [
+    "ui.ornament-panel"
+   ],
    "lines": [
     "ui-decoration"
    ],
@@ -38258,6 +38229,7 @@
     "ui.slot-portrait"
    ],
    "lines": [
+    "ui-decoration",
     "combat"
    ],
    "phase": "still",
@@ -38376,7 +38348,11 @@
    "files": [
     "src/rectpack.js"
    ],
-   "caps": [],
+   "caps": [
+    "atlas.allocator",
+    "atlas.rectbin-churn",
+    "atlas.tree-arm"
+   ],
    "lines": [
     "atlas"
    ],
@@ -38595,8 +38571,8 @@
    ],
    "lines": [
     "fire",
-    "animals",
-    "navigation"
+    "water-effects",
+    "animals"
    ],
    "phase": "motion",
    "phaseBy": "text"
@@ -38635,9 +38611,8 @@
     "terrain.bent-strata"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
+    "terrain",
     "light",
     "building"
    ],
@@ -38662,7 +38637,9 @@
    "files": [
     "src/townmesh.js"
    ],
-   "caps": [],
+   "caps": [
+    "build.steel-reveal"
+   ],
    "lines": [
     "building"
    ],
@@ -38698,10 +38675,7 @@
     "building.edit"
    ],
    "lines": [
-    "navigation",
-    "building",
-    "light",
-    "tools"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "text"
@@ -38724,9 +38698,12 @@
    "files": [
     "src/bouncegi.js"
    ],
-   "caps": [],
+   "caps": [
+    "light.surface-bounce"
+   ],
    "lines": [
-    "light"
+    "light",
+    "navigation"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -38753,7 +38730,7 @@
     "build.lighthouse-site"
    ],
    "lines": [
-    "navigation"
+    "building"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -38782,9 +38759,7 @@
     "terrain.terrace-slabs"
    ],
    "lines": [
-    "grid",
-    "light",
-    "navigation"
+    "terrain"
    ],
    "phase": "still",
    "phaseBy": "code"
@@ -38893,12 +38868,13 @@
     "planet.weather-snow-cover"
    ],
    "lines": [
-    "shore",
-    "light",
+    "building",
     "shadows",
+    "light",
     "animals",
     "palette",
-    "wind"
+    "wind",
+    "shore"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -38932,18 +38908,15 @@
    ],
    "caps": [
     "apostles.palette",
+    "atlas.allocator",
     "build.texture-slots",
     "building.edit"
    ],
    "lines": [
-    "terrain",
     "palette",
-    "tools",
-    "lines",
     "atlas",
-    "navigation",
-    "light",
-    "building"
+    "building",
+    "lines"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -39354,11 +39327,9 @@
    "name": "十二门徒库地形色",
    "tier": "scene",
    "layer": "apostles-terrain",
-   "line": "terrain",
+   "line": "palette",
    "lines": [
-    "terrain",
-    "palette",
-    "tools"
+    "palette"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -39547,6 +39518,177 @@
    "phaseTerms": [
     "烘焙"
    ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "atlas.allocator",
+   "name": "增量图集分配器（首适配 / 拆除不挪 / 满了 grow）对照货架装箱",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "atlas",
+   "lines": [
+    "atlas"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1765115069837221962",
+    "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/atlas.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#atlas.allocator",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#atlas.allocator",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/atlas.allocator.json#atlas.allocator"
+   },
+   "original": "src/rectpack.js",
+   "module": "src/core/atlas.js",
+   "videos": [
+    "1765115069837221962",
+    "1765041830461055127",
+    "1764958522398146667",
+    "1430227487376781317"
+   ],
+   "rebuilt": [
+    "page:atlas-tree-c09.html",
+    "module:src/core/atlas.js",
+    "module:src/core/rectbin-c08.js",
+    "module:src/core/town-skin.js"
+   ],
+   "files": [
+    "src/rectpack.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:37:59.153Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "atlas.rectbin-churn",
+   "name": "槽位增删碎片化（RectBin churn）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "atlas",
+   "lines": [
+    "atlas"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1765041830461055127",
+    "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/rectbin-c08.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#atlas.rectbin-churn",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#atlas.rectbin-churn",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/atlas.rectbin-churn.json#atlas.rectbin-churn"
+   },
+   "original": "src/rectpack.js",
+   "module": "src/core/rectbin-c08.js",
+   "videos": [
+    "1765041830461055127",
+    "1764958522398146667"
+   ],
+   "rebuilt": [
+    "module:src/core/rectbin-c08.js"
+   ],
+   "files": [
+    "src/rectpack.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:04.326Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "atlas.tree-arm",
+   "name": "矩形树装箱：手臂与 3D 树层展开",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "atlas",
+   "lines": [
+    "atlas"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1765115069837221962",
+    "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/atlas-c09.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#atlas.tree-arm",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#atlas.tree-arm",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/atlas.tree-arm.json#atlas.tree-arm"
+   },
+   "original": "src/rectpack.js",
+   "module": "src/core/atlas-c09.js",
+   "videos": [
+    "1765115069837221962",
+    "1764958522398146667"
+   ],
+   "rebuilt": [
+    "page:atlas-tree-c09.html",
+    "module:src/core/rectbin-c08.js"
+   ],
+   "files": [
+    "src/rectpack.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:07.370Z"
+   },
+   "phase": "still",
+   "phaseBy": "default",
+   "phaseTerms": [],
    "requires": [],
    "requiresVia": null
   },
@@ -40248,11 +40390,9 @@
    "name": "分趟建造动画（敞口黑盒 + 白岸线）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "terrain",
+   "line": "building",
    "lines": [
-    "terrain",
-    "building",
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -40304,7 +40444,7 @@
    "requires": [
     "build.backyard",
     "build.lightcap",
-    "build.lsystem-dragon"
+    "build.lighthouse-site"
    ],
    "requiresVia": "line"
   },
@@ -40313,9 +40453,9 @@
    "name": "屋顶蜡烛",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "building",
    "lines": [
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -40370,10 +40510,9 @@
    "name": "意式楼间电线（双股垂线）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "animals",
+   "line": "building",
    "lines": [
-    "animals",
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -40605,9 +40744,9 @@
    "name": "灯塔选址 + 四节塔身",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "building",
    "lines": [
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -40661,10 +40800,9 @@
    "name": "悬空块支撑：空心环免腿 / 其余落腿",
    "tier": "scene",
    "layer": "voxel",
-   "line": "grid",
+   "line": "building",
    "lines": [
-    "grid",
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -40957,9 +41095,9 @@
    "name": "手绘橙木屋材质 + 笔触保持 mip 链（原创重构）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "combat",
+   "line": "building",
    "lines": [
-    "combat"
+    "building"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -41124,19 +41262,73 @@
    ],
    "requires": [
     "build.backyard",
-    "build.lightcap",
-    "build.lighthouse"
+    "build.candles",
+    "build.italian-wires"
    ],
    "requiresVia": "line"
+  },
+  {
+   "id": "build.steel-reveal",
+   "name": "抽掉楼层 → 钢架显露（预演）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "building",
+   "lines": [
+    "building"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1189902695303458816",
+    "2": "townscaper-web/REACode/src/townmesh.js",
+    "3": "townscaper-web/REACodeRefactoring/src/build/steel-frame-edit.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#build.steel-reveal",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#build.steel-reveal",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.steel-reveal.json#build.steel-reveal"
+   },
+   "original": "src/townmesh.js",
+   "module": "src/build/steel-frame-edit.js",
+   "videos": [
+    "1189902695303458816"
+   ],
+   "rebuilt": [
+    "module:src/build/steel-frame-edit.js"
+   ],
+   "files": [
+    "src/townmesh.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:10.010Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
   },
   {
    "id": "build.stilts",
    "name": "水上高脚柱",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "building",
    "lines": [
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -41189,11 +41381,9 @@
    "name": "图集槽位换贴图（moddable）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "lines",
+   "line": "atlas",
    "lines": [
-    "lines",
-    "atlas",
-    "navigation"
+    "atlas"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -41252,9 +41442,8 @@
    "name": "木构架（墩 → 柱 → 梁撑 → 墙 → 顶）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "building",
    "lines": [
-    "navigation",
     "building"
    ],
    "level": 7,
@@ -41310,9 +41499,9 @@
    "name": "塔冠（外挑→收→再挑 + 垛口）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "building",
    "lines": [
-    "navigation"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -41368,10 +41557,9 @@
    "name": "小镇逐格整块长出（生长回放）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "shore",
+   "line": "building",
    "lines": [
-    "shore",
-    "light"
+    "building"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -41418,9 +41606,9 @@
     "长出"
    ],
    "requires": [
-    "shore.float-bands",
-    "planet.sea-level",
-    "planet.sea-shore-field"
+    "build.lsystem-dragon",
+    "build.backyard",
+    "build.candles"
    ],
    "requiresVia": "line"
   },
@@ -41429,11 +41617,9 @@
    "name": "建筑与空间",
    "tier": "scene",
    "layer": "voxel",
-   "line": "light",
+   "line": "building",
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -41655,10 +41841,8 @@
    "name": "建筑选址",
    "tier": "scene",
    "layer": "building",
-   "line": "grid",
+   "line": "building",
    "lines": [
-    "grid",
-    "wfc",
     "building"
    ],
    "level": 7,
@@ -41828,9 +42012,9 @@
     "弹道"
    ],
    "requires": [
-    "ui.slot-portrait",
     "combat.berth-schedule",
-    "combat.phalanx-formation"
+    "combat.phalanx-formation",
+    "battle.garrison"
    ],
    "requiresVia": "line"
   },
@@ -41891,7 +42075,7 @@
    "requires": [
     "grid.distcontour",
     "navigation.vertex-dual",
-    "world.openness"
+    "world.ladder-climb"
    ],
    "requiresVia": "line"
   },
@@ -42019,10 +42203,9 @@
    "name": "行走扬尘（尘团 AO）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "light",
+   "line": "smoke",
    "lines": [
-    "light",
-    "navigation"
+    "smoke"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -42083,11 +42266,9 @@
    "name": "战役图岛快照（64² + 锐化）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "atlas",
+   "line": "campaign",
    "lines": [
-    "atlas",
-    "campaign",
-    "navigation"
+    "campaign"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -42376,6 +42557,71 @@
    "requiresVia": "line"
   },
   {
+   "id": "combat.unit-soft-shadow",
+   "name": "单位软影（跨格裁剪 + 跳起淡出）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "combat",
+   "lines": [
+    "combat"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#820977247083528192",
+    "2": "townscaper-web/REACode/src/blobshadow.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/unit-shadow.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#combat.unit-soft-shadow",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#combat.unit-soft-shadow",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/combat.unit-soft-shadow.json#combat.unit-soft-shadow"
+   },
+   "original": "src/blobshadow.js",
+   "module": "src/core/unit-shadow.js",
+   "videos": [
+    "820977247083528192",
+    "821321422140309504",
+    "821680056514781186"
+   ],
+   "rebuilt": [
+    "page:unit-shadows.html",
+    "module:src/core/unit-shadow.js"
+   ],
+   "files": [
+    "src/blobshadow.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:12.619Z"
+   },
+   "phase": "motion",
+   "phaseBy": "text-first",
+   "phaseTerms": [
+    "单位",
+    "淡出",
+    "跳"
+   ],
+   "requires": [
+    "combat.berth-schedule",
+    "combat.phalanx-formation",
+    "battle.garrison"
+   ],
+   "requiresVia": "line"
+  },
+  {
    "id": "debug.job-clock",
    "name": "共享时钟驱动的增量细分线框",
    "tier": "scene",
@@ -42430,9 +42676,9 @@
     "时钟"
    ],
    "requires": [
+    "world.voxel-shell",
     "build.mesh-merge",
-    "object.path-spacing",
-    "object.scale-variety"
+    "object.path-spacing"
    ],
    "requiresVia": "line"
   },
@@ -42616,9 +42862,9 @@
     "火"
    ],
    "requires": [
-    "build.italian-wires",
     "life.plant-atlas",
-    "vegetation.layers"
+    "vegetation.layers",
+    "life.birds-orbit"
    ],
    "requiresVia": "branch"
   },
@@ -42696,10 +42942,9 @@
    "name": "原版落水涟漪（错相独立环 + 泡沫冠）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "animals",
+   "line": "water-effects",
    "lines": [
-    "animals",
-    "navigation"
+    "water-effects"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -42746,9 +42991,8 @@
     "涟漪"
    ],
    "requires": [
-    "life.birds-orbit",
-    "build.italian-wires",
-    "build.candles"
+    "planet.sea-tint",
+    "water.icefringe"
    ],
    "requiresVia": "line"
   },
@@ -42757,9 +43001,9 @@
    "name": "体素调试线框（暗格 + 亮面）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "tools",
    "lines": [
-    "navigation"
+    "tools"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -43001,7 +43245,6 @@
     "火"
    ],
    "requires": [
-    "build.italian-wires",
     "life.birds-orbit",
     "lines.rim"
    ],
@@ -43194,7 +43437,7 @@
    "requires": [
     "grid.distcontour",
     "navigation.vertex-dual",
-    "ui.slot-portrait"
+    "world.ladder-climb"
    ],
    "requiresVia": "branch"
   },
@@ -43382,7 +43625,8 @@
    "phaseBy": "code",
    "phaseTerms": [],
    "requires": [
-    "planet.sea-tint"
+    "planet.sea-tint",
+    "water.icefringe"
    ],
    "requiresVia": "line"
   },
@@ -44028,8 +44272,7 @@
     "蝴蝶"
    ],
    "requires": [
-    "life.birds-orbit",
-    "build.italian-wires"
+    "life.birds-orbit"
    ],
    "requiresVia": "line"
   },
@@ -44481,6 +44724,121 @@
    "phaseTerms": [
     "纹理"
    ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "light.megatexture-gi",
+   "name": "Mega texture ↔ 光体积往返反弹（慢放）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "light",
+   "lines": [
+    "light",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1580846877855338497",
+    "2": "townscaper-web/REACode/engine/lightvol.js",
+    "3": "townscaper-web/REACodeRefactoring/src/light/megatexture-gi.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#light.megatexture-gi",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#light.megatexture-gi",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/light.megatexture-gi.json#light.megatexture-gi"
+   },
+   "original": "engine/lightvol.js",
+   "module": "src/light/megatexture-gi.js",
+   "videos": [
+    "1580846877855338497",
+    "1481661852887265288",
+    "1580845127207387137",
+    "1582757294672314368"
+   ],
+   "rebuilt": [
+    "page:lightvolume.html",
+    "module:src/light/megatexture-gi.js",
+    "page:megatexture-gi.html"
+   ],
+   "files": [
+    "engine/lightvol.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:15.049Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "light.surface-bounce",
+   "name": "表面反弹光（2.5D 形因子 gather）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "light",
+   "lines": [
+    "light",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1580835075629133825",
+    "2": "townscaper-web/REACode/src/bouncegi.js",
+    "3": "townscaper-web/REACodeRefactoring/src/light/surface-bounce.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#light.surface-bounce",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#light.surface-bounce",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/light.surface-bounce.json#light.surface-bounce"
+   },
+   "original": "src/bouncegi.js",
+   "module": "src/light/surface-bounce.js",
+   "videos": [
+    "1580835075629133825"
+   ],
+   "rebuilt": [
+    "module:src/light/surface-bounce.js"
+   ],
+   "files": [
+    "src/bouncegi.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:17.563Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
    "requires": [],
    "requiresVia": null
   },
@@ -44989,6 +45347,62 @@
    "requiresVia": null
   },
   {
+   "id": "lines.patch-blend",
+   "name": "无缝 patch 混合（岸带手工 UV + 高度混合）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "lines",
+   "lines": [
+    "lines",
+    "shore",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1781405550061687016",
+    "2": "townscaper-web/REACode/src/patchblend.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/patch-blend.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#lines.patch-blend",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#lines.patch-blend",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/lines.patch-blend.json#lines.patch-blend"
+   },
+   "original": "src/patchblend.js",
+   "module": "src/terrain/patch-blend.js",
+   "videos": [
+    "1781405550061687016"
+   ],
+   "rebuilt": [
+    "page:patch-blend.html"
+   ],
+   "files": [
+    "src/patchblend.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:20.218Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
    "id": "lines.rim",
    "name": "岛顶外缘 2px 白描线",
    "tier": "scene",
@@ -45045,6 +45459,66 @@
    "phase": "still",
    "phaseBy": "code",
    "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "lines.uv-radial-atlas",
+   "name": "径向 UV 图集 + 三角反差纹理",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "lines",
+   "lines": [
+    "lines",
+    "navigation",
+    "terrain"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1478114309263839244",
+    "2": "townscaper-web/REACode/engine/spritepack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/uv-radial-atlas.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#lines.uv-radial-atlas",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#lines.uv-radial-atlas",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/lines.uv-radial-atlas.json#lines.uv-radial-atlas"
+   },
+   "original": "engine/spritepack.js",
+   "module": "src/core/uv-radial-atlas.js",
+   "videos": [
+    "1478114309263839244",
+    "1482346496460828674"
+   ],
+   "rebuilt": [
+    "page:uv-radial.html"
+   ],
+   "files": [
+    "engine/spritepack.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:22.863Z"
+   },
+   "phase": "still",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "三角",
+    "纹理"
+   ],
    "requires": [],
    "requiresVia": null
   },
@@ -46051,6 +46525,115 @@
    },
    "phase": "still",
    "phaseBy": "default",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "palette.color-volume-panel",
+   "name": "色容体面板（五特征 HSL 范围 × 逐轴格数）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "palette",
+   "lines": [
+    "palette"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1710031224838771027",
+    "2": "townscaper-web/REACode/src/colorvolume.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/color-volume.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#palette.color-volume-panel",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#palette.color-volume-panel",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/palette.color-volume-panel.json#palette.color-volume-panel"
+   },
+   "original": "src/colorvolume.js",
+   "module": "src/core/color-volume.js",
+   "videos": [
+    "1710031224838771027"
+   ],
+   "rebuilt": [
+    "page:color-volume-lab.html"
+   ],
+   "files": [
+    "src/colorvolume.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:25.514Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "palette.contrast-field",
+   "name": "反差场逐轮长色（对比边拉开、同类边抹平）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "palette",
+   "lines": [
+    "palette",
+    "lines"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1482346496460828674",
+    "2": "townscaper-web/REACode/src/contrast.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/contrast-field.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#palette.contrast-field",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#palette.contrast-field",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/palette.contrast-field.json#palette.contrast-field"
+   },
+   "original": "src/contrast.js",
+   "module": "src/core/contrast-field.js",
+   "videos": [
+    "1482346496460828674"
+   ],
+   "rebuilt": [
+    "page:color-lab.html"
+   ],
+   "files": [
+    "src/contrast.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:28.143Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
    "phaseTerms": [],
    "requires": [],
    "requiresVia": null
@@ -47092,9 +47675,8 @@
    "name": "地表分辨率",
    "tier": "planet",
    "layer": "planet",
-   "line": "grid",
+   "line": "sphere",
    "lines": [
-    "grid",
     "sphere"
    ],
    "level": 7,
@@ -47220,7 +47802,7 @@
    "requires": [
     "planet.weather-fog",
     "asset.uv-tight-pack",
-    "planet.weather-snow-cover"
+    "atlas.allocator"
    ],
    "requiresVia": "line"
   },
@@ -48295,10 +48877,9 @@
    "name": "台地诊断（同高片 · 逻辑阶差面积）",
    "tier": "scene",
    "layer": "lightlife",
-   "line": "grid",
+   "line": "terrain",
    "lines": [
-    "grid",
-    "light"
+    "terrain"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -48599,6 +49180,65 @@
    "requiresVia": null
   },
   {
+   "id": "sphere.stereo-insert",
+   "name": "球极投影逐点 Delaunay 插入（陆格→球面）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "sphere",
+   "lines": [
+    "sphere"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1338829205157646336",
+    "2": "townscaper-web/REACode/engine/sphere.js",
+    "3": "townscaper-web/REACodeRefactoring/src/sphere/stereo-insert-c06.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#sphere.stereo-insert",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#sphere.stereo-insert",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/sphere.stereo-insert.json#sphere.stereo-insert"
+   },
+   "original": "engine/sphere.js",
+   "module": "src/sphere/stereo-insert-c06.js",
+   "videos": [
+    "1338829205157646336",
+    "1338825080844021760",
+    "768886648625061889"
+   ],
+   "rebuilt": [
+    "module:src/sphere/planet.js",
+    "page:sphere-insert.html"
+   ],
+   "files": [
+    "engine/sphere.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:30.764Z"
+   },
+   "phase": "still",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "投影"
+   ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
    "id": "terrain.arch",
    "name": "石拱 / 天桥",
    "tier": "scene",
@@ -48731,13 +49371,67 @@
    "requiresVia": null
   },
   {
+   "id": "terrain.cage-deform",
+   "name": "连续笼形变：崖壁切片 + 推出探针",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "terrain",
+   "lines": [
+    "terrain"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579478470098243584",
+    "2": "townscaper-web/REACode/engine/cage.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/cage-c09.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#terrain.cage-deform",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.cage-deform",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.cage-deform.json#terrain.cage-deform"
+   },
+   "original": "engine/cage.js",
+   "module": "src/terrain/cage-c09.js",
+   "videos": [
+    "1579478470098243584"
+   ],
+   "rebuilt": [
+    "page:cage.html"
+   ],
+   "files": [
+    "engine/cage.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:33.434Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
    "id": "terrain.field-stripes",
    "name": "田地人字纹",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "terrain",
    "lines": [
-    "navigation"
+    "terrain"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -48903,9 +49597,9 @@
    "name": "色斑地面 + 细缝",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "terrain",
    "lines": [
-    "navigation"
+    "terrain"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -48946,6 +49640,63 @@
     "mode": "direct",
     "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
     "at": "2026-12-06T12:45:37.800Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "terrain.island-caves",
+   "name": "穿山洞（洞底 + 洞顶两层可走面）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "terrain",
+   "lines": [
+    "terrain",
+    "navigation",
+    "building"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#906416813810049025",
+    "2": "townscaper-web/REACode/src/cavepath.js",
+    "3": "townscaper-web/REACodeRefactoring/src/badnorth/island-caves.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#terrain.island-caves",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.island-caves",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.island-caves.json#terrain.island-caves"
+   },
+   "original": "src/cavepath.js",
+   "module": "src/badnorth/island-caves.js",
+   "videos": [
+    "906416813810049025",
+    "906425294533394432"
+   ],
+   "rebuilt": [
+    "module:src/badnorth/island-caves.js"
+   ],
+   "files": [
+    "src/cavepath.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:36.114Z"
    },
    "phase": "still",
    "phaseBy": "code",
@@ -49008,8 +49759,8 @@
    ],
    "requires": [
     "terrain.bent-strata",
-    "terrain.ledge",
-    "terrain.preserve"
+    "terrain.cage-deform",
+    "terrain.field-stripes"
    ],
    "requiresVia": "line"
   },
@@ -49018,9 +49769,9 @@
    "name": "锯齿边草地片（原创重构）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "combat",
+   "line": "plants",
    "lines": [
-    "combat"
+    "plants"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -49261,10 +50012,9 @@
    "name": "四边形格 surface nets 重建",
    "tier": "scene",
    "layer": "voxel",
-   "line": "wfc",
+   "line": "terrain",
    "lines": [
-    "wfc",
-    "navigation"
+    "terrain"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -49379,9 +50129,9 @@
    "name": "岩岛五阶段管线（线框→着色→切角→实体）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "grid",
+   "line": "terrain",
    "lines": [
-    "grid"
+    "terrain"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -49426,6 +50176,64 @@
    "phaseBy": "text",
    "phaseTerms": [
     "着色"
+   ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "terrain.rockforms",
+   "name": "斜岩脊 + 离岸岩柱 + 石桌岩盖（预演）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "terrain",
+   "lines": [
+    "terrain",
+    "building"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1708815475801505819",
+    "2": "townscaper-web/REACode/src/clifftexshade.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/rockforms-c09.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#terrain.rockforms",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.rockforms",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.rockforms.json#terrain.rockforms"
+   },
+   "original": "src/clifftexshade.js",
+   "module": "src/terrain/rockforms-c09.js",
+   "videos": [
+    "1708815475801505819",
+    "1671808851895627776"
+   ],
+   "rebuilt": [
+    "page:rockforms-c09.html"
+   ],
+   "files": [
+    "src/clifftexshade.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:38.812Z"
+   },
+   "phase": "still",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "柱"
    ],
    "requires": [],
    "requiresVia": null
@@ -49679,9 +50487,9 @@
    "name": "台地挡土墙 + 深色散石板",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "terrain",
    "lines": [
-    "navigation"
+    "terrain"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -49736,9 +50544,8 @@
    "name": "穿山隧道",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "terrain",
    "lines": [
-    "navigation",
     "terrain"
    ],
    "level": 7,
@@ -50084,13 +50891,75 @@
    "requiresVia": "line"
   },
   {
+   "id": "ui.ornament-panel",
+   "name": "纹饰立牌（镜像 UV 纹饰 / 波动距离场纹饰）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "ui-decoration",
+   "lines": [
+    "ui-decoration"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1105131621391495176",
+    "2": "townscaper-web/REACode/engine/ornament.js",
+    "3": "townscaper-web/REACodeRefactoring/src/ui/ornament.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#ui.ornament-panel",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.ornament-panel",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/ui.ornament-panel.json#ui.ornament-panel"
+   },
+   "original": "engine/ornament.js",
+   "module": "src/ui/ornament.js",
+   "videos": [
+    "1105131621391495176",
+    "1061221291137605633",
+    "1104771432440049664",
+    "1024679338292256769",
+    "1061229717582475264",
+    "1061227418961219585"
+   ],
+   "rebuilt": [
+    "module:src/ui/ornament.js",
+    "page:ornament.html",
+    "module:src/core/mirror-uv.js",
+    "page:mirror.html"
+   ],
+   "files": [
+    "engine/ornament.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:41.475Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
    "id": "ui.slot-portrait",
    "name": "槽位随机头像（剪影立牌）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "combat",
+   "line": "ui-decoration",
    "lines": [
-    "combat"
+    "ui-decoration"
    ],
    "level": 7,
    "strictLevel": 3,
@@ -50288,9 +51157,9 @@
    "name": "崖上小瀑布（槽口 + 上青下白 + 白扇）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "water-effects",
    "lines": [
-    "navigation"
+    "water-effects"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -50338,8 +51207,7 @@
    ],
    "requires": [
     "water.icefringe",
-    "battle.navFinePortals",
-    "battle.navFooting"
+    "planet.sea-tint"
    ],
    "requiresVia": "line"
   },
@@ -50348,9 +51216,9 @@
    "name": "崖脚冰帘（圆头、长短不一）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "water-effects",
    "lines": [
-    "navigation"
+    "water-effects"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -50480,9 +51348,8 @@
    "name": "岛脚沙裙 + 湿边 + 断续泡沫",
    "tier": "scene",
    "layer": "voxel",
-   "line": "navigation",
+   "line": "shore",
    "lines": [
-    "navigation",
     "shore"
    ],
    "level": 7,
@@ -50534,9 +51401,9 @@
     "泡沫"
    ],
    "requires": [
-    "water.icefringe",
     "water.waterline",
-    "planet.sea-shore-field"
+    "planet.sea-shore-field",
+    "planet.sea-level"
    ],
    "requiresVia": "line"
   },
@@ -50787,6 +51654,126 @@
    "requiresVia": "module"
   },
   {
+   "id": "wfc.frontier-expand",
+   "name": "坍缩边缘扩张 + 导航图互连（双锋面）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "wfc",
+   "lines": [
+    "wfc"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1582293326815862786",
+    "2": "townscaper-web/REACode/src/frontier.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/frontier-candidates.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.frontier-expand",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.frontier-expand",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.frontier-expand.json#wfc.frontier-expand"
+   },
+   "original": "src/frontier.js",
+   "module": "src/core/frontier-candidates.js",
+   "videos": [
+    "1582293326815862786"
+   ],
+   "rebuilt": [
+    "module:src/core/frontier-candidates.js"
+   ],
+   "files": [
+    "src/frontier.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:44.072Z"
+   },
+   "phase": "motion",
+   "phaseBy": "text-first",
+   "phaseTerms": [
+    "导航"
+   ],
+   "requires": [
+    "wfc.mesh-adjacency",
+    "wfc.pipe-repair",
+    "wfc.slot-trace"
+   ],
+   "requiresVia": "line"
+  },
+  {
+   "id": "wfc.mesh-adjacency",
+   "name": "从网格抽邻接：墙片边界边 → 哪些能拼",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "wfc",
+   "lines": [
+    "wfc"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#795010582239997952",
+    "2": "townscaper-web/REACode/src/adjacency.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/adjacency.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.mesh-adjacency",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.mesh-adjacency",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.mesh-adjacency.json#wfc.mesh-adjacency"
+   },
+   "original": "src/adjacency.js",
+   "module": "src/core/adjacency.js",
+   "videos": [
+    "795010582239997952",
+    "1164926304640229376",
+    "793806535898136576"
+   ],
+   "rebuilt": [
+    "page:wfc.html",
+    "page:adjacency.html"
+   ],
+   "files": [
+    "src/adjacency.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:46.694Z"
+   },
+   "phase": "still",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "墙",
+    "网格"
+   ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
    "id": "wfc.pipe-repair",
    "name": "管道 tileset 漏口修复（红框 → 接通）",
    "tier": "scene",
@@ -50841,6 +51828,124 @@
    "phaseBy": "text",
    "phaseTerms": [
     "tile"
+   ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "wfc.prefab-force",
+   "name": "强制模块：先拼网格补丁再放 3D prefab",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "wfc",
+   "lines": [
+    "wfc",
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751932427272909032",
+    "2": "townscaper-web/REACode/src/tileforce.js",
+    "3": "townscaper-web/REACodeRefactoring/tests/fixtures/g5-prefab.mjs",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.prefab-force",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.prefab-force",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.prefab-force.json#wfc.prefab-force"
+   },
+   "original": "src/tileforce.js",
+   "module": "tests/fixtures/g5-prefab.mjs",
+   "videos": [
+    "1751932427272909032"
+   ],
+   "rebuilt": [
+    "page:prefab.html"
+   ],
+   "files": [
+    "src/tileforce.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:49.276Z"
+   },
+   "phase": "still",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "模块"
+   ],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "wfc.rare-feature",
+   "name": "稀有地形特征“噗”地出现 + 强制教堂",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "wfc",
+   "lines": [
+    "wfc",
+    "terrain",
+    "building"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1670794261669769217",
+    "2": "townscaper-web/REACode/src/tileforce.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/features.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.rare-feature",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.rare-feature",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.rare-feature.json#wfc.rare-feature"
+   },
+   "original": "src/tileforce.js",
+   "module": "src/terrain/features.js",
+   "videos": [
+    "1670794261669769217",
+    "1751932427272909032"
+   ],
+   "rebuilt": [
+    "module:src/terrain/features.js"
+   ],
+   "files": [
+    "src/tileforce.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T20:38:51.931Z"
+   },
+   "phase": "still",
+   "phaseBy": "text-first",
+   "phaseTerms": [
+    "地形",
+    "教堂",
+    "wfc"
    ],
    "requires": [],
    "requiresVia": null
@@ -50977,11 +52082,9 @@
    "name": "木梯手脚交替攀爬",
    "tier": "scene",
    "layer": "voxel",
-   "line": "terrain",
+   "line": "navigation",
    "lines": [
-    "terrain",
-    "navigation",
-    "animals"
+    "navigation"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -51033,11 +52136,9 @@
    "name": "占据位集与可放位（两级粗格）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "palette",
+   "line": "grid",
    "lines": [
-    "palette",
-    "navigation",
-    "building"
+    "grid"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -51149,11 +52250,9 @@
    "name": "体素壳线框（共享体素空间）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "light",
+   "line": "tools",
    "lines": [
-    "light",
-    "wind",
-    "navigation"
+    "tools"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -51312,8 +52411,7 @@
     "飞"
    ],
    "requires": [
-    "life.birds-orbit",
-    "build.italian-wires"
+    "life.birds-orbit"
    ],
    "requiresVia": "line"
   },
@@ -51372,8 +52470,8 @@
    ],
    "requires": [
     "planet.chart-split",
-    "world.cube-sphere",
-    "effects.vox-debug"
+    "planet.surface-detail",
+    "sphere.stereo-insert"
    ],
    "requiresVia": "line"
   },
@@ -51382,10 +52480,9 @@
    "name": "实测阴云天穹（单片慢漂）",
    "tier": "scene",
    "layer": "voxel",
-   "line": "animals",
+   "line": "wind",
    "lines": [
-    "animals",
-    "navigation"
+    "wind"
    ],
    "level": 6,
    "strictLevel": 6,
@@ -51430,9 +52527,8 @@
     "云"
    ],
    "requires": [
-    "grid.distcontour",
-    "navigation.vertex-dual",
-    "world.openness"
+    "planet.weather-fog",
+    "planet.weather-snow-cover"
    ],
    "requiresVia": "line"
   },
@@ -51602,8 +52698,8 @@
    ],
    "requires": [
     "life.birds-orbit",
-    "build.italian-wires",
-    "build.candles"
+    "battle.navFinePortals",
+    "battle.navFooting"
    ],
    "requiresVia": "line"
   },
@@ -51678,9 +52774,8 @@
    "name": "网格细分",
    "tier": "planet",
    "layer": "planet",
-   "line": "grid",
+   "line": "sphere",
    "lines": [
-    "grid",
     "sphere"
    ],
    "level": 6,
@@ -51853,7 +52948,7 @@
    ],
    "requires": [
     "ui.game-hud",
-    "ui.unit-confirm-ring",
+    "ui.ornament-panel",
     "ui.slot-portrait"
    ],
    "requiresVia": "line"
@@ -52072,5 +53167,5 @@
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r62.js"
   }
  ],
- "generatedAt": "2026-12-07T20:08:43.938Z"
+ "generatedAt": "2026-12-07T20:54:37.026Z"
 }

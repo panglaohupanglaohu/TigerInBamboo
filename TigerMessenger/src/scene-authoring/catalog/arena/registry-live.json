@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T20:08:35.328Z",
+ "generatedAt": "2026-12-07T20:54:27.869Z",
  "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
  "criteria": {
   "page": "TigerMessenger/pipeline.html#scene（系统工坊真页面）→ 莫西斯湖真游戏 iframe；体素代码能力走同一个改造 Worker + 验证 Worker + cap.preview",
@@ -17,8 +17,8 @@
   "noRelax": "阈值跑前写死、不按能力调整；不过的能力 ⑦ 记 pass:false，留在 L6"
  },
  "counts": {
-  "total": 99,
-  "pass": 89,
+  "total": 119,
+  "pass": 109,
   "fail": 10
  },
  "results": {
@@ -4059,6 +4059,826 @@
    "detail": "擂过：动画区外改后变化 3.70%（动画区 7.78%），放弃后差 0.134%，体素回原样，console 0",
    "ms": 38605,
    "at": "2026-12-07T20:08:35.326Z"
+  },
+  "sphere.stereo-insert": {
+   "id": "sphere.stereo-insert",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-sphereinsert"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-sphereinsert",
+     "count": 2707
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.0804,
+    "animLake": 0.06077,
+    "applyRaw": 0.04546,
+    "apply": 0.03853,
+    "revertRaw": 0.003,
+    "revert": 0.00131,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/sphere.stereo-insert-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/sphere.stereo-insert-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/sphere.stereo-insert-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 3.85%（动画区 8.04%），放弃后差 0.131%，体素回原样，console 0",
+   "ms": 37907,
+   "at": "2026-12-07T20:42:03.252Z"
+  },
+  "combat.unit-soft-shadow": {
+   "id": "combat.unit-soft-shadow",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-unitshadow"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-unitshadow",
+     "count": 114
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.11255,
+    "animLake": 0.06058,
+    "applyRaw": 0.01781,
+    "apply": 0.00708,
+    "revertRaw": 0.00298,
+    "revert": 0.00128,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/combat.unit-soft-shadow-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/combat.unit-soft-shadow-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/combat.unit-soft-shadow-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.71%（动画区 11.25%），放弃后差 0.128%，体素回原样，console 0",
+   "ms": 34865,
+   "at": "2026-12-07T20:42:38.217Z"
+  },
+  "build.steel-reveal": {
+   "id": "build.steel-reveal",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-steelreveal"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-steelreveal",
+     "count": 48
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.11331,
+    "animLake": 0.0596,
+    "applyRaw": 0.0185,
+    "apply": 0.00709,
+    "revertRaw": 0.00295,
+    "revert": 0.0013,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/build.steel-reveal-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/build.steel-reveal-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/build.steel-reveal-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.71%（动画区 11.33%），放弃后差 0.130%，体素回原样，console 0",
+   "ms": 34636,
+   "at": "2026-12-07T20:43:12.947Z"
+  },
+  "terrain.cage-deform": {
+   "id": "terrain.cage-deform",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-cage"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-cage",
+     "count": 509
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10706,
+    "animLake": 0.05992,
+    "applyRaw": 0.01697,
+    "apply": 0.00855,
+    "revertRaw": 0.00303,
+    "revert": 0.0013,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.cage-deform-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.cage-deform-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.cage-deform-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.86%（动画区 10.71%），放弃后差 0.130%，体素回原样，console 0",
+   "ms": 34638,
+   "at": "2026-12-07T20:43:47.692Z"
+  },
+  "terrain.rockforms": {
+   "id": "terrain.rockforms",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-rockforms"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-rockforms",
+     "count": 1142
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.11154,
+    "animLake": 0.06038,
+    "applyRaw": 0.05884,
+    "apply": 0.04435,
+    "revertRaw": 0.00308,
+    "revert": 0.00127,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.rockforms-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.rockforms-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.rockforms-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 4.44%（动画区 11.15%），放弃后差 0.127%，体素回原样，console 0",
+   "ms": 35313,
+   "at": "2026-12-07T20:44:23.113Z"
+  },
+  "terrain.island-caves": {
+   "id": "terrain.island-caves",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-caves"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-caves",
+     "count": 52
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10255,
+    "animLake": 0.06041,
+    "applyRaw": 0.01535,
+    "apply": 0.00732,
+    "revertRaw": 0.00308,
+    "revert": 0.00135,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.island-caves-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.island-caves-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/terrain.island-caves-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.73%（动画区 10.26%），放弃后差 0.135%，体素回原样，console 0",
+   "ms": 34635,
+   "at": "2026-12-07T20:44:57.852Z"
+  },
+  "wfc.prefab-force": {
+   "id": "wfc.prefab-force",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-prefab"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-prefab",
+     "count": 434
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10236,
+    "animLake": 0.06093,
+    "applyRaw": 0.02623,
+    "apply": 0.01467,
+    "revertRaw": 0.00297,
+    "revert": 0.00133,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.prefab-force-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.prefab-force-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.prefab-force-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 1.47%（动画区 10.24%），放弃后差 0.133%，体素回原样，console 0",
+   "ms": 34645,
+   "at": "2026-12-07T20:45:32.606Z"
+  },
+  "wfc.mesh-adjacency": {
+   "id": "wfc.mesh-adjacency",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-adjacency"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-adjacency",
+     "count": 318
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.09427,
+    "animLake": 0.05982,
+    "applyRaw": 0.01275,
+    "apply": 0.0053,
+    "revertRaw": 0.00306,
+    "revert": 0.00132,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.mesh-adjacency-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.mesh-adjacency-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.mesh-adjacency-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.53%（动画区 9.43%），放弃后差 0.132%，体素回原样，console 0",
+   "ms": 27294,
+   "at": "2026-12-07T20:46:00.030Z"
+  },
+  "wfc.rare-feature": {
+   "id": "wfc.rare-feature",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-rarefeature"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-rarefeature",
+     "count": 3690
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10996,
+    "animLake": 0.05961,
+    "applyRaw": 0.01938,
+    "apply": 0.00895,
+    "revertRaw": 0.0029,
+    "revert": 0.00123,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.rare-feature-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.rare-feature-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.rare-feature-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.90%（动画区 11.00%），放弃后差 0.123%，体素回原样，console 0",
+   "ms": 35312,
+   "at": "2026-12-07T20:46:35.461Z"
+  },
+  "wfc.frontier-expand": {
+   "id": "wfc.frontier-expand",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5a-frontier"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5a-frontier",
+     "count": 26
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10189,
+    "animLake": 0.05898,
+    "applyRaw": 0.01202,
+    "apply": 0.00366,
+    "revertRaw": 0.00295,
+    "revert": 0.00129,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.frontier-expand-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.frontier-expand-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/wfc.frontier-expand-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.37%（动画区 10.19%），放弃后差 0.129%，体素回原样，console 0",
+   "ms": 20690,
+   "at": "2026-12-07T20:46:56.262Z"
+  },
+  "palette.contrast-field": {
+   "id": "palette.contrast-field",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-contrastfield"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-contrastfield",
+     "count": 1078
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.11673,
+    "animLake": 0.05966,
+    "applyRaw": 0.03512,
+    "apply": 0.02066,
+    "revertRaw": 0.00301,
+    "revert": 0.00126,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/palette.contrast-field-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/palette.contrast-field-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/palette.contrast-field-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 2.07%（动画区 11.67%），放弃后差 0.126%，体素回原样，console 0",
+   "ms": 35834,
+   "at": "2026-12-07T20:47:32.209Z"
+  },
+  "palette.color-volume-panel": {
+   "id": "palette.color-volume-panel",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-colorvolume"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-colorvolume",
+     "count": 1078
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.11258,
+    "animLake": 0.06036,
+    "applyRaw": 0.06358,
+    "apply": 0.05098,
+    "revertRaw": 0.00294,
+    "revert": 0.00125,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/palette.color-volume-panel-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/palette.color-volume-panel-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/palette.color-volume-panel-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 5.10%（动画区 11.26%），放弃后差 0.125%，体素回原样，console 0",
+   "ms": 35475,
+   "at": "2026-12-07T20:48:07.794Z"
+  },
+  "lines.patch-blend": {
+   "id": "lines.patch-blend",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-patchblend"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-patchblend",
+     "count": 11526
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10512,
+    "animLake": 0.05896,
+    "applyRaw": 0.04921,
+    "apply": 0.03643,
+    "revertRaw": 0.00305,
+    "revert": 0.00134,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/lines.patch-blend-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/lines.patch-blend-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/lines.patch-blend-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 3.64%（动画区 10.51%），放弃后差 0.134%，体素回原样，console 0",
+   "ms": 35855,
+   "at": "2026-12-07T20:48:43.763Z"
+  },
+  "lines.uv-radial-atlas": {
+   "id": "lines.uv-radial-atlas",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-uvradial"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-uvradial",
+     "count": 511
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.11031,
+    "animLake": 0.061,
+    "applyRaw": 0.02028,
+    "apply": 0.00777,
+    "revertRaw": 0.00303,
+    "revert": 0.0013,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/lines.uv-radial-atlas-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/lines.uv-radial-atlas-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/lines.uv-radial-atlas-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.78%（动画区 11.03%），放弃后差 0.130%，体素回原样，console 0",
+   "ms": 36378,
+   "at": "2026-12-07T20:49:20.254Z"
+  },
+  "atlas.tree-arm": {
+   "id": "atlas.tree-arm",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-atlastree"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-atlastree",
+     "count": 1
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.09554,
+    "animLake": 0.05895,
+    "applyRaw": 0.03045,
+    "apply": 0.01905,
+    "revertRaw": 0.00314,
+    "revert": 0.00137,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.tree-arm-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.tree-arm-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.tree-arm-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 1.91%（动画区 9.55%），放弃后差 0.137%，体素回原样，console 0",
+   "ms": 35278,
+   "at": "2026-12-07T20:49:55.690Z"
+  },
+  "atlas.rectbin-churn": {
+   "id": "atlas.rectbin-churn",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-rectbin"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-rectbin",
+     "count": 1
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10902,
+    "animLake": 0.06025,
+    "applyRaw": 0.03135,
+    "apply": 0.01884,
+    "revertRaw": 0.00299,
+    "revert": 0.00132,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.rectbin-churn-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.rectbin-churn-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.rectbin-churn-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 1.88%（动画区 10.90%），放弃后差 0.132%，体素回原样，console 0",
+   "ms": 35362,
+   "at": "2026-12-07T20:50:31.162Z"
+  },
+  "atlas.allocator": {
+   "id": "atlas.allocator",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-atlasalloc"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-atlasalloc",
+     "count": 1
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10785,
+    "animLake": 0.0586,
+    "applyRaw": 0.03096,
+    "apply": 0.0194,
+    "revertRaw": 0.00297,
+    "revert": 0.00127,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.allocator-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.allocator-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/atlas.allocator-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 1.94%（动画区 10.79%），放弃后差 0.127%，体素回原样，console 0",
+   "ms": 35102,
+   "at": "2026-12-07T20:51:06.394Z"
+  },
+  "ui.ornament-panel": {
+   "id": "ui.ornament-panel",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-ornament"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-ornament",
+     "count": 6
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10713,
+    "animLake": 0.05997,
+    "applyRaw": 0.01283,
+    "apply": 0.00457,
+    "revertRaw": 0.00308,
+    "revert": 0.00127,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/ui.ornament-panel-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/ui.ornament-panel-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676029558/ui.ornament-panel-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.46%（动画区 10.71%），放弃后差 0.127%，体素回原样，console 0",
+   "ms": 36476,
+   "at": "2026-12-07T20:51:42.989Z"
+  },
+  "light.megatexture-gi": {
+   "id": "light.megatexture-gi",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-megagi"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-megagi",
+     "count": 12512
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.08143,
+    "animLake": 0.06069,
+    "applyRaw": 0.23409,
+    "apply": 0.21013,
+    "revertRaw": 0.0031,
+    "revert": 0.00131,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.megatexture-gi-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.megatexture-gi-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.megatexture-gi-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 21.01%（动画区 8.14%），放弃后差 0.131%，体素回原样，console 0",
+   "ms": 39643,
+   "at": "2026-12-07T20:53:52.923Z"
+  },
+  "light.surface-bounce": {
+   "id": "light.surface-bounce",
+   "kind": "layer",
+   "step": "layer",
+   "verification": "pass",
+   "failed": [],
+   "layers": [
+    "p5b-surfacebounce"
+   ],
+   "layerCounts": [
+    {
+     "name": "p5b-surfacebounce",
+     "count": 2405
+    }
+   ],
+   "voxelsChanged": false,
+   "changedCells": 0,
+   "target": "town",
+   "stepError": null,
+   "pixels": {
+    "animBefore": 0.10983,
+    "animLake": 0.05958,
+    "applyRaw": 0.02453,
+    "apply": 0.01351,
+    "revertRaw": 0.00296,
+    "revert": 0.0013,
+    "applyNeed": 0.002,
+    "revertMax": 0.002
+   },
+   "revertData": true,
+   "consoleErrors": [],
+   "shots": {
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.surface-bounce-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.surface-bounce-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.surface-bounce-reverted.jpg"
+   },
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 1.35%（动画区 10.98%），放弃后差 0.130%，体素回原样，console 0",
+   "ms": 34837,
+   "at": "2026-12-07T20:54:27.867Z"
   }
  }
 }

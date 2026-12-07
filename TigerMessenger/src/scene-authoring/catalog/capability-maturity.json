@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T20:08:43.341Z",
+ "generatedAt": "2026-12-07T20:54:36.430Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -96,7 +96,7 @@
    "seen": 39,
    "basis": "当前工坊（默认场景层）里能拖进管线的 ⚙ 能力，按能力 ID 去重；不含球系统层、物件层。来源：场景管线节点（mode 为 editor / live / code，含启动时登记的重构库能力代码）+ 通用场景 + 战役 + 山形 + 表现层。浏览器本机的「归属调配」会改变它。",
    "code": "TigerMessenger/src/system-workshop/capability-sidebar.js renderLineage() 末尾 items.size（工坊分区视图是各分区 runnable 之和）；能力清单来自 studio.js 的 sources.scene",
-   "value": 151
+   "value": 171
   },
   {
    "id": "lineage",
@@ -104,7 +104,7 @@
    "seen": 55,
    "basis": "computeLineage 登记的可执行能力条目：重构库能力注册表（按场景层）+ 通用场景 + 球系统 + 物件 + 战役 + 山形 + 表现层。不含场景管线里的 editor / live 节点。条目不去重。",
    "code": "TigerMessenger/tools/refactor/build-capability-lineage.mjs computeLineage() → REACodeRefactoring/src/core/capability-lineage.js loop.executables = execRows.length",
-   "value": 190
+   "value": 210
   },
   {
    "id": "tree-script",
@@ -112,7 +112,7 @@
    "seen": 64,
    "basis": "对 27 条能力线逐条数可执行能力再求和。一个能力按来源帖子 / 模块归到几条线就算几次，所以比能力个数大。",
    "code": "REACodeRefactoring/src/core/capability-tree.js buildCapabilityTree() summary.executables = Σ nodes[线].executables.length（输入：computeLineage 的能力清单）",
-   "value": 342
+   "value": 375
   },
   {
    "id": "tree-page",
@@ -120,7 +120,7 @@
    "seen": 105,
    "basis": "与上一行同一个按线求和，但输入是页面 studio.js getExecutables()：多了场景管线的 editor / live / code 节点，它们的来源帖子多、归线多、重复也多。R23 起顶栏改显示去重数，按线求和只留在提示里。",
    "code": "TigerMessenger/src/scene-authoring/studio.js getExecutables → REACodeRefactoring/src/ui/capability-tree.js 顶栏 S.executables（R23 前）",
-   "value": 264
+   "value": 285
   },
   {
    "id": "unique",
@@ -129,21 +129,21 @@
    "primary": true,
    "basis": "以上所有来源按能力 ID 合并去重，每个能力只数一次；等于 capability-maturity.json 的行数。对外、文档、汇报一律用这个数。",
    "code": "TigerMessenger/tools/refactor/build-capability-maturity.mjs（rows.length）；页面：能力树顶栏 summary.executablesUnique、左栏括号里的「全系统去重」",
-   "value": 200
+   "value": 220
   }
  ],
  "countsDetail": {
   "sidebarByTier": {
-   "scene": 151,
+   "scene": 171,
    "planet": 22,
    "object": 4
   },
-  "lineageEntries": 190,
-  "lineageUnique": 190,
-  "pageEntries": 191,
-  "pageUnique": 191,
-  "treeScriptLinkedUnique": 190,
-  "treePageLinkedUnique": 177,
+  "lineageEntries": 210,
+  "lineageUnique": 210,
+  "pageEntries": 211,
+  "pageUnique": 211,
+  "treeScriptLinkedUnique": 210,
+  "treePageLinkedUnique": 197,
   "onlyInPage": [
    "animals.birds",
    "building.edit",
@@ -170,7 +170,7 @@
   "sceneNodesRead": true
  },
  "distribution": {
-  "total": 200,
+  "total": 220,
   "byLevel": {
    "0": 0,
    "1": 0,
@@ -179,7 +179,7 @@
    "4": 0,
    "5": 0,
    "6": 12,
-   "7": 188,
+   "7": 208,
    "8": 0,
    "9": 0
   },
@@ -187,7 +187,7 @@
    "0": 1,
    "1": 1,
    "2": 0,
-   "3": 44,
+   "3": 64,
    "4": 0,
    "5": 0,
    "6": 8,
@@ -196,20 +196,20 @@
    "9": 0
   },
   "reachedBy": {
-   "1": 199,
-   "2": 199,
-   "3": 200,
+   "1": 219,
+   "2": 219,
+   "3": 220,
    "4": 154,
-   "5": 200,
-   "6": 200,
-   "7": 188,
+   "5": 220,
+   "6": 220,
+   "7": 208,
    "8": 0,
    "9": 0
   },
   "gapRows": {
    "1": 1,
    "2": 1,
-   "4": 46
+   "4": 66
   },
   "missingEverywhere": [
    8,
@@ -226,10 +226,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.stage",
-   "count": 23,
+   "count": 19,
    "counts": {
-    "6": 2,
-    "7": 21
+    "6": 1,
+    "7": 18
    }
   },
   "wfc": {
@@ -240,9 +240,9 @@
    "missing": [],
    "label": "L7",
    "by": "build.assembly",
-   "count": 12,
+   "count": 14,
    "counts": {
-    "7": 12
+    "7": 14
    }
   },
   "terrain": {
@@ -252,11 +252,11 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "apostles.palette",
-   "count": 34,
+   "by": "apostles.soft",
+   "count": 42,
    "counts": {
     "6": 1,
-    "7": 33
+    "7": 41
    }
   },
   "sphere": {
@@ -267,10 +267,10 @@
    "missing": [],
    "label": "L7",
    "by": "planet.chart-split",
-   "count": 12,
+   "count": 13,
    "counts": {
     "6": 3,
-    "7": 9
+    "7": 10
    }
   },
   "shore": {
@@ -307,10 +307,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.stage",
-   "count": 29,
+   "count": 26,
    "counts": {
     "6": 1,
-    "7": 28
+    "7": 25
    }
   },
   "shadows": {
@@ -334,10 +334,10 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 15,
+   "count": 17,
    "counts": {
     "6": 1,
-    "7": 14
+    "7": 16
    }
   },
   "plants": {
@@ -348,9 +348,9 @@
    "missing": [],
    "label": "L7",
    "by": "battle.stage",
-   "count": 14,
+   "count": 15,
    "counts": {
-    "7": 14
+    "7": 15
    }
   },
   "atlas": {
@@ -361,9 +361,9 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 8,
+   "count": 10,
    "counts": {
-    "7": 8
+    "7": 10
    }
   },
   "wind": {
@@ -376,7 +376,8 @@
    "by": "life.smoke",
    "count": 12,
    "counts": {
-    "7": 12
+    "6": 1,
+    "7": 11
    }
   },
   "navigation": {
@@ -387,10 +388,10 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 77,
+   "count": 58,
    "counts": {
-    "6": 5,
-    "7": 72
+    "6": 4,
+    "7": 54
    }
   },
   "building": {
@@ -401,9 +402,9 @@
    "missing": [],
    "label": "L7",
    "by": "battle.navFinePortals",
-   "count": 19,
+   "count": 30,
    "counts": {
-    "7": 19
+    "7": 30
    }
   },
   "sediment": {
@@ -440,9 +441,9 @@
    "missing": [],
    "label": "L7",
    "by": "effects.smoke",
-   "count": 4,
+   "count": 5,
    "counts": {
-    "7": 4
+    "7": 5
    }
   },
   "tools": {
@@ -452,7 +453,7 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "apostles.palette",
+   "by": "build.mesh-merge",
    "count": 14,
    "counts": {
     "6": 1,
@@ -493,10 +494,10 @@
    "missing": [],
    "label": "L7",
    "by": "fx.ornament",
-   "count": 4,
+   "count": 6,
    "counts": {
     "6": 1,
-    "7": 3
+    "7": 5
    }
   },
   "palette": {
@@ -507,10 +508,10 @@
    "missing": [],
    "label": "L7",
    "by": "apostles.palette",
-   "count": 10,
+   "count": 11,
    "counts": {
     "6": 1,
-    "7": 9
+    "7": 10
    }
   },
   "camera": {
@@ -534,10 +535,10 @@
    "missing": [],
    "label": "L7",
    "by": "animals.birds",
-   "count": 22,
+   "count": 18,
    "counts": {
-    "6": 4,
-    "7": 18
+    "6": 3,
+    "7": 15
    }
   },
   "combat": {
@@ -548,10 +549,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.garrison",
-   "count": 19,
+   "count": 17,
    "counts": {
     "6": 1,
-    "7": 18
+    "7": 16
    }
   },
   "water-effects": {
@@ -561,10 +562,10 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "fx.wake",
-   "count": 4,
+   "by": "effects.splash-rings",
+   "count": 7,
    "counts": {
-    "7": 4
+    "7": 7
    }
   },
   "hallway": {
@@ -594,6 +595,9 @@
    "lines": [
     "animals"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -641,13 +645,20 @@
    "layer": "apostles-terrain",
    "origin": "apostles-terrain",
    "file": "TigerMessenger/src/system-workshop/apostles-terrain/capabilities.js",
-   "line": "terrain",
-   "lineName": "地形",
+   "line": "palette",
+   "lineName": "配色",
    "lines": [
-    "terrain",
-    "palette",
-    "tools"
+    "palette"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "十二门徒库地形配色",
+    "auto": [
+     "terrain",
+     "palette",
+     "tools"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -697,6 +708,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -750,6 +764,9 @@
     "lines",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -791,6 +808,171 @@
    "inLineage": true
   },
   {
+   "id": "atlas.allocator",
+   "name": "增量图集分配器（首适配 / 拆除不挪 / 满了 grow）对照货架装箱",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "atlas",
+   "lineName": "精灵表示",
+   "lines": [
+    "atlas"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1765115069837221962",
+    "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/atlas.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#atlas.allocator",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#atlas.allocator",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/atlas.allocator.json#atlas.allocator"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1765041830461055127",
+    "1765115069837221962"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "atlas.rectbin-churn",
+   "name": "槽位增删碎片化（RectBin churn）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "atlas",
+   "lineName": "精灵表示",
+   "lines": [
+    "atlas"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1765041830461055127",
+    "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/rectbin-c08.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#atlas.rectbin-churn",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#atlas.rectbin-churn",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/atlas.rectbin-churn.json#atlas.rectbin-churn"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1764958522398146667",
+    "1765041830461055127"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "atlas.tree-arm",
+   "name": "矩形树装箱：手臂与 3D 树层展开",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "atlas",
+   "lineName": "精灵表示",
+   "lines": [
+    "atlas"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1765115069837221962",
+    "2": "townscaper-web/REACode/src/rectpack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/atlas-c09.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#atlas.tree-arm",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#atlas.tree-arm",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/atlas.tree-arm.json#atlas.tree-arm"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1764958522398146667",
+    "1765115069837221962"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "battle.garrison",
    "name": "守军布防",
    "tier": "scene",
@@ -802,6 +984,9 @@
    "lines": [
     "combat"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -852,6 +1037,9 @@
     "navigation",
     "building"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -902,6 +1090,9 @@
     "navigation",
     "combat"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -951,6 +1142,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1004,6 +1198,9 @@
     "navigation",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1053,6 +1250,9 @@
    "lines": [
     "combat"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1102,6 +1302,9 @@
    "lines": [
     "wfc"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1154,6 +1357,9 @@
     "building",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1200,13 +1406,20 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
-   "line": "terrain",
-   "lineName": "地形",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "terrain",
-    "building",
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "分趟建造动画演示的是建筑搭建过程",
+    "auto": [
+     "terrain",
+     "building",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1255,11 +1468,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "屋顶蜡烛是放在屋顶上的建筑装饰件",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1306,12 +1526,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "animals",
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "楼间电线挂在建筑之间，是建筑附属件，不是生物",
+    "auto": [
+     "animals",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1365,6 +1592,9 @@
     "building",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1416,6 +1646,9 @@
    "lines": [
     "building"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1467,6 +1700,9 @@
    "lines": [
     "building"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1513,11 +1749,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "灯塔选址 + 四节塔身：建筑体",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1564,12 +1807,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2.js",
-   "line": "grid",
-   "lineName": "网格",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "grid",
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "悬空块支撑：建筑承托规则",
+    "auto": [
+     "grid",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1621,6 +1871,9 @@
    "lines": [
     "building"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1674,6 +1927,9 @@
     "navigation",
     "light"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1728,6 +1984,9 @@
     "building",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1781,6 +2040,9 @@
     "wfc",
     "tools"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -1827,11 +2089,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4c.js",
-   "line": "combat",
-   "lineName": "战斗反馈",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "combat"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "手绘木屋材质：建筑外观",
+    "auto": [
+     "combat"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -1885,6 +2154,9 @@
     "palette",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -1938,6 +2210,9 @@
    "lines": [
     "building"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -1978,17 +2253,78 @@
    "inLineage": true
   },
   {
+   "id": "build.steel-reveal",
+   "name": "抽掉楼层 → 钢架显露（预演）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "building",
+   "lineName": "建筑",
+   "lines": [
+    "building"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1189902695303458816",
+    "2": "townscaper-web/REACode/src/townmesh.js",
+    "3": "townscaper-web/REACodeRefactoring/src/build/steel-frame-edit.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#build.steel-reveal",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#build.steel-reveal",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.steel-reveal.json#build.steel-reveal"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1189902695303458816"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "build.stilts",
    "name": "水上高脚柱",
    "tier": "scene",
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "水上高脚柱：建筑承托结构",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2035,13 +2371,20 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
-   "line": "lines",
-   "lineName": "描线与纹理",
+   "line": "atlas",
+   "lineName": "精灵表示",
    "lines": [
-    "lines",
-    "atlas",
-    "navigation"
+    "atlas"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "图集槽位换贴图：本线即“动态图集”",
+    "auto": [
+     "lines",
+     "atlas",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2093,12 +2436,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "navigation",
     "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "木构架（墩→柱→梁撑→墙→顶）：建筑结构",
+    "auto": [
+     "navigation",
+     "building"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2145,11 +2495,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "navigation"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "塔冠外挑与垛口：建筑造型",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2196,12 +2553,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
-   "line": "shore",
-   "lineName": "岸线",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "shore",
-    "light"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "小镇逐格长出的是建筑，不是岸线",
+    "auto": [
+     "shore",
+     "light"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2248,13 +2612,20 @@
    "layer": "voxel",
    "origin": "pipeline-model",
    "file": "TigerMessenger/src/scene-authoring/pipeline-model.js",
-   "line": "light",
-   "lineName": "光照",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "light",
-    "building",
-    "tools"
+    "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "建筑与空间编辑",
+    "auto": [
+     "light",
+     "building",
+     "tools"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2311,6 +2682,9 @@
     "wfc",
     "grid"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2366,6 +2740,9 @@
     "grid",
     "building"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2413,13 +2790,20 @@
    "layer": "building",
    "origin": "building",
    "file": "TigerMessenger/src/system-workshop/building/capabilities.js",
-   "line": "grid",
-   "lineName": "网格",
+   "line": "building",
+   "lineName": "建筑",
    "lines": [
-    "grid",
-    "wfc",
     "building"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "建筑选址",
+    "auto": [
+     "grid",
+     "wfc",
+     "building"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2471,6 +2855,9 @@
    "lines": [
     "camera"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2523,6 +2910,9 @@
     "projectiles",
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2575,6 +2965,9 @@
     "projectiles",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2626,6 +3019,9 @@
    "lines": [
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2678,6 +3074,9 @@
     "navigation",
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -2725,12 +3124,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
-   "line": "light",
-   "lineName": "光照",
+   "line": "smoke",
+   "lineName": "烟火",
    "lines": [
-    "light",
-    "navigation"
+    "smoke"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "行走扬尘：烟尘粒子团，与烟层同类",
+    "auto": [
+     "light",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2777,13 +3183,20 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
-   "line": "atlas",
-   "lineName": "精灵表示",
+   "line": "campaign",
+   "lineName": "战役",
    "lines": [
-    "atlas",
-    "campaign",
-    "navigation"
+    "campaign"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "战役图上的岛快照",
+    "auto": [
+     "atlas",
+     "campaign",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2836,6 +3249,9 @@
     "combat",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2889,6 +3305,9 @@
    "lines": [
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2943,6 +3362,9 @@
    "lines": [
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -2994,6 +3416,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3034,6 +3459,60 @@
    "inLineage": true
   },
   {
+   "id": "combat.unit-soft-shadow",
+   "name": "单位软影（跨格裁剪 + 跳起淡出）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "combat",
+   "lineName": "战斗反馈",
+   "lines": [
+    "combat"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#820977247083528192",
+    "2": "townscaper-web/REACode/src/blobshadow.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/unit-shadow.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#combat.unit-soft-shadow",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#combat.unit-soft-shadow",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/combat.unit-soft-shadow.json#combat.unit-soft-shadow"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "820977247083528192"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "debug.job-clock",
    "name": "共享时钟驱动的增量细分线框",
    "tier": "scene",
@@ -3046,6 +3525,9 @@
     "tools",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3097,6 +3579,9 @@
    "lines": [
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3149,6 +3634,9 @@
     "lines",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3200,6 +3688,9 @@
    "lines": [
     "fire"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3253,6 +3744,9 @@
    "lines": [
     "smoke"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3302,12 +3796,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
+   "line": "water-effects",
+   "lineName": "水的消费者",
    "lines": [
-    "animals",
-    "navigation"
+    "water-effects"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "落水涟漪：水面被物体扰动的效果",
+    "auto": [
+     "animals",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3354,11 +3855,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "tools",
+   "lineName": "工具",
    "lines": [
-    "navigation"
+    "tools"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "体素调试线框：调试工具",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3410,6 +3918,9 @@
    "lines": [
     "camera"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3462,6 +3973,9 @@
     "campaign",
     "wfc"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3516,6 +4030,9 @@
     "animals",
     "smoke"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3569,6 +4086,9 @@
    "lines": [
     "hallway"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3621,6 +4141,9 @@
    "lines": [
     "ui-decoration"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3673,6 +4196,9 @@
    "lines": [
     "projectiles"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3725,6 +4251,9 @@
     "tools",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3777,6 +4306,9 @@
    "lines": [
     "sediment"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3829,6 +4361,9 @@
    "lines": [
     "water-effects"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3881,6 +4416,9 @@
     "grid",
     "animals"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3932,6 +4470,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -3985,6 +4526,9 @@
     "building",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4037,6 +4581,9 @@
    "lines": [
     "grid"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -4091,6 +4638,9 @@
    "lines": [
     "grid"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -4143,6 +4693,9 @@
     "grid",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4194,6 +4747,9 @@
    "lines": [
     "grid"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -4246,6 +4802,9 @@
     "grid",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4297,6 +4856,9 @@
    "lines": [
     "grid"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -4349,6 +4911,9 @@
     "animals",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4401,6 +4966,9 @@
    "lines": [
     "animals"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4454,6 +5022,9 @@
     "plants",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4508,6 +5079,9 @@
     "animals",
     "plants"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4563,6 +5137,9 @@
     "plants",
     "atlas"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4616,6 +5193,9 @@
     "smoke",
     "wind"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4668,6 +5248,9 @@
     "wind",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4720,6 +5303,9 @@
    "lines": [
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4773,6 +5359,9 @@
     "atlas",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4813,6 +5402,118 @@
    "inLineage": true
   },
   {
+   "id": "light.megatexture-gi",
+   "name": "Mega texture ↔ 光体积往返反弹（慢放）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "light",
+   "lineName": "光照",
+   "lines": [
+    "light",
+    "navigation"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1580846877855338497",
+    "2": "townscaper-web/REACode/engine/lightvol.js",
+    "3": "townscaper-web/REACodeRefactoring/src/light/megatexture-gi.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#light.megatexture-gi",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#light.megatexture-gi",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/light.megatexture-gi.json#light.megatexture-gi"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1481661852887265288",
+    "1580845127207387137",
+    "1580846877855338497"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "light.surface-bounce",
+   "name": "表面反弹光（2.5D 形因子 gather）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "light",
+   "lineName": "光照",
+   "lines": [
+    "light",
+    "navigation"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1580835075629133825",
+    "2": "townscaper-web/REACode/src/bouncegi.js",
+    "3": "townscaper-web/REACodeRefactoring/src/light/surface-bounce.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#light.surface-bounce",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#light.surface-bounce",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/light.surface-bounce.json#light.surface-bounce"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1580835075629133825"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "light.time",
    "name": "光照与时间",
    "tier": "scene",
@@ -4826,6 +5527,9 @@
     "light",
     "animals"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4882,6 +5586,9 @@
     "wind",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -4934,6 +5641,9 @@
    "lines": [
     "lines"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -4989,6 +5699,9 @@
     "plants",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5041,6 +5754,9 @@
     "plants",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5093,6 +5809,9 @@
     "building",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5145,6 +5864,9 @@
     "grid",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5199,6 +5921,9 @@
     "lines",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5240,6 +5965,62 @@
    "inLineage": true
   },
   {
+   "id": "lines.patch-blend",
+   "name": "无缝 patch 混合（岸带手工 UV + 高度混合）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "lines",
+   "lineName": "描线与纹理",
+   "lines": [
+    "lines",
+    "shore",
+    "navigation"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1781405550061687016",
+    "2": "townscaper-web/REACode/src/patchblend.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/patch-blend.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#lines.patch-blend",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#lines.patch-blend",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/lines.patch-blend.json#lines.patch-blend"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1781405550061687016"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "lines.rim",
    "name": "岛顶外缘 2px 白描线",
    "tier": "scene",
@@ -5252,6 +6033,9 @@
     "smoke",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5297,6 +6081,63 @@
    "inLineage": true
   },
   {
+   "id": "lines.uv-radial-atlas",
+   "name": "径向 UV 图集 + 三角反差纹理",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "lines",
+   "lineName": "描线与纹理",
+   "lines": [
+    "lines",
+    "navigation",
+    "terrain"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1478114309263839244",
+    "2": "townscaper-web/REACode/engine/spritepack.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/uv-radial-atlas.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#lines.uv-radial-atlas",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#lines.uv-radial-atlas",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/lines.uv-radial-atlas.json#lines.uv-radial-atlas"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1478114309263839244",
+    "1482346496460828674"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "lines.view-modes",
    "name": "四档视图（贴图/光照/仅光/AO 网格）",
    "tier": "scene",
@@ -5309,6 +6150,9 @@
     "light",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5360,6 +6204,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5410,6 +6257,9 @@
     "lines",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5459,6 +6309,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5508,6 +6361,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5558,6 +6414,9 @@
     "terrain",
     "grid"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5607,6 +6466,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5656,6 +6518,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5705,6 +6570,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5754,6 +6622,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -5806,6 +6677,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -5857,6 +6731,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -5910,6 +6787,9 @@
     "combat",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -5960,6 +6840,9 @@
     "tools",
     "plants"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -6011,6 +6894,9 @@
     "building",
     "atlas"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6061,6 +6947,9 @@
     "tools",
     "plants"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -6099,6 +6988,115 @@
    "inLineage": true
   },
   {
+   "id": "palette.color-volume-panel",
+   "name": "色容体面板（五特征 HSL 范围 × 逐轴格数）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "palette",
+   "lineName": "配色",
+   "lines": [
+    "palette"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1710031224838771027",
+    "2": "townscaper-web/REACode/src/colorvolume.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/color-volume.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#palette.color-volume-panel",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#palette.color-volume-panel",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/palette.color-volume-panel.json#palette.color-volume-panel"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1710031224838771027"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "palette.contrast-field",
+   "name": "反差场逐轮长色（对比边拉开、同类边抹平）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "palette",
+   "lineName": "配色",
+   "lines": [
+    "palette",
+    "lines"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1482346496460828674",
+    "2": "townscaper-web/REACode/src/contrast.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/contrast-field.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#palette.contrast-field",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#palette.contrast-field",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/palette.contrast-field.json#palette.contrast-field"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1482346496460828674"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "planet.chart-split",
    "name": "切图数",
    "tier": "planet",
@@ -6111,6 +7109,9 @@
     "sphere",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6163,6 +7164,9 @@
     "light",
     "sphere"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6220,6 +7224,9 @@
     "shadows",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6274,6 +7281,9 @@
     "lines",
     "light"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -6328,6 +7338,9 @@
     "lines",
     "plants"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6382,6 +7395,9 @@
    "lines": [
     "shadows"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6439,6 +7455,9 @@
     "shadows",
     "animals"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6492,6 +7511,9 @@
     "light",
     "animals"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6547,6 +7569,9 @@
     "sphere",
     "wfc"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6601,6 +7626,9 @@
     "shore",
     "reflection"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6654,6 +7682,9 @@
     "shore",
     "lines"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6706,6 +7737,9 @@
     "reflection",
     "animals"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6759,6 +7793,9 @@
     "lines",
     "reflection"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6815,6 +7852,9 @@
     "reflection",
     "shore"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6868,6 +7908,9 @@
     "water-effects",
     "shore"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6915,12 +7958,19 @@
    "layer": "planet",
    "origin": "planet",
    "file": "TigerMessenger/src/system-workshop/planet/capabilities.js",
-   "line": "grid",
-   "lineName": "网格",
+   "line": "sphere",
+   "lineName": "球面",
    "lines": [
-    "grid",
     "sphere"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "球面地表分辨率",
+    "auto": [
+     "grid",
+     "sphere"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -6975,6 +8025,9 @@
     "atlas",
     "animals"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7027,6 +8080,9 @@
    "lines": [
     "wind"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7079,6 +8135,9 @@
     "wind",
     "plants"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7132,6 +8191,9 @@
     "wind",
     "animals"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -7185,6 +8247,9 @@
     "light",
     "combat"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7240,6 +8305,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7292,6 +8360,9 @@
     "terrain",
     "animals"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 1,
    "label": "L7（缺 ②④）",
@@ -7341,6 +8412,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7392,6 +8466,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7443,6 +8520,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7496,6 +8576,9 @@
     "sphere",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -7551,6 +8634,9 @@
     "sphere",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -7602,6 +8688,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7654,6 +8743,9 @@
     "terrain",
     "sphere"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7708,6 +8800,9 @@
     "light",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -7761,6 +8856,9 @@
     "palette",
     "lines"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7810,6 +8908,9 @@
    "lines": [
     "palette"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7859,6 +8960,9 @@
    "lines": [
     "palette"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7903,12 +9007,19 @@
    "layer": "lightlife",
    "origin": "lightlife",
    "file": "TigerMessenger/src/system-workshop/lightlife/capabilities.js",
-   "line": "grid",
-   "lineName": "网格",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "grid",
-    "light"
+    "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "台地诊断：分析同高台地片与阶差",
+    "auto": [
+     "grid",
+     "light"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -7960,6 +9071,9 @@
    "lines": [
     "palette"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8009,6 +9123,9 @@
    "lines": [
     "palette"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8060,6 +9177,9 @@
     "light",
     "wind"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8111,6 +9231,9 @@
    "lines": [
     "shore"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -8151,6 +9274,61 @@
    "inLineage": true
   },
   {
+   "id": "sphere.stereo-insert",
+   "name": "球极投影逐点 Delaunay 插入（陆格→球面）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "sphere",
+   "lineName": "球面",
+   "lines": [
+    "sphere"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1338829205157646336",
+    "2": "townscaper-web/REACode/engine/sphere.js",
+    "3": "townscaper-web/REACodeRefactoring/src/sphere/stereo-insert-c06.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#sphere.stereo-insert",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#sphere.stereo-insert",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/sphere.stereo-insert.json#sphere.stereo-insert"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1338825080844021760",
+    "1338829205157646336"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "terrain.arch",
    "name": "石拱 / 天桥",
    "tier": "scene",
@@ -8163,6 +9341,9 @@
     "wfc",
     "building"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8217,6 +9398,9 @@
     "terrain",
     "light"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -8257,17 +9441,78 @@
    "inLineage": true
   },
   {
+   "id": "terrain.cage-deform",
+   "name": "连续笼形变：崖壁切片 + 推出探针",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579478470098243584",
+    "2": "townscaper-web/REACode/engine/cage.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/cage-c09.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#terrain.cage-deform",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.cage-deform",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.cage-deform.json#terrain.cage-deform"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1579478470098243584"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "terrain.field-stripes",
    "name": "田地人字纹",
    "tier": "scene",
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "navigation"
+    "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "田地人字纹是地表纹样",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8319,6 +9564,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -8371,6 +9619,9 @@
     "terrain",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8417,11 +9668,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "navigation"
+    "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "色斑地面 + 细缝：地表",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8462,6 +9720,63 @@
    "inLineage": true
   },
   {
+   "id": "terrain.island-caves",
+   "name": "穿山洞（洞底 + 洞顶两层可走面）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain",
+    "navigation",
+    "building"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#906416813810049025",
+    "2": "townscaper-web/REACode/src/cavepath.js",
+    "3": "townscaper-web/REACodeRefactoring/src/badnorth/island-caves.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#terrain.island-caves",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.island-caves",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.island-caves.json#terrain.island-caves"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "906416813810049025",
+    "906425294533394432"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "terrain.island-stages-viz",
    "name": "岛生成器分阶段计时可视化（帐篷 → 点阵 → 线稿 → 线网 → 等高线 → 着色）",
    "tier": "scene",
@@ -8473,6 +9788,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -8519,11 +9837,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4c.js",
-   "line": "combat",
-   "lineName": "战斗反馈",
+   "line": "plants",
+   "lineName": "植被",
    "lines": [
-    "combat"
+    "plants"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "锯齿边草地片：植被",
+    "auto": [
+     "combat"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -8578,6 +9903,9 @@
     "animals",
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8629,6 +9957,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8681,6 +10012,9 @@
     "terrain",
     "sphere"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8728,12 +10062,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
-   "line": "wfc",
-   "lineName": "模块约束",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "wfc",
-    "navigation"
+    "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "四边形格 surface nets：把体素重建成地形表面",
+    "auto": [
+     "wfc",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8787,6 +10128,9 @@
     "sphere",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8834,11 +10178,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
-   "line": "grid",
-   "lineName": "网格",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "grid"
+    "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "岩岛五阶段：岛体地形的生成阶段",
+    "auto": [
+     "grid"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -8879,6 +10230,62 @@
    "inLineage": true
   },
   {
+   "id": "terrain.rockforms",
+   "name": "斜岩脊 + 离岸岩柱 + 石桌岩盖（预演）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain",
+    "building"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1708815475801505819",
+    "2": "townscaper-web/REACode/src/clifftexshade.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/rockforms-c09.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#terrain.rockforms",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.rockforms",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.rockforms.json#terrain.rockforms"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1671808851895627776",
+    "1708815475801505819"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "terrain.seastack",
    "name": "海中石柱",
    "tier": "scene",
@@ -8890,6 +10297,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8941,6 +10351,9 @@
    "lines": [
     "plants"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -8995,6 +10408,9 @@
     "light",
     "terrain"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -9048,6 +10464,9 @@
     "plants",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9095,11 +10514,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "navigation"
+    "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "台地挡土墙 + 散石板：地形台地",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9146,12 +10572,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/terrain.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "terrain",
+   "lineName": "地形",
    "lines": [
-    "navigation",
     "terrain"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "穿山隧道：地形开挖",
+    "auto": [
+     "navigation",
+     "terrain"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9204,6 +10637,9 @@
    "lines": [
     "tools"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -9256,6 +10692,9 @@
     "tools",
     "light"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -9308,6 +10747,9 @@
     "tools",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9360,6 +10802,9 @@
     "ui-decoration",
     "grid"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -9413,6 +10858,9 @@
     "combat",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9453,17 +10901,80 @@
    "inLineage": true
   },
   {
+   "id": "ui.ornament-panel",
+   "name": "纹饰立牌（镜像 UV 纹饰 / 波动距离场纹饰）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5b.js",
+   "line": "ui-decoration",
+   "lineName": "界面装饰",
+   "lines": [
+    "ui-decoration"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1105131621391495176",
+    "2": "townscaper-web/REACode/engine/ornament.js",
+    "3": "townscaper-web/REACodeRefactoring/src/ui/ornament.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#ui.ornament-panel",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.ornament-panel",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/ui.ornament-panel.json#ui.ornament-panel"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1061221291137605633",
+    "1104771432440049664",
+    "1105131621391495176"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "ui.slot-portrait",
    "name": "槽位随机头像（剪影立牌）",
    "tier": "scene",
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
-   "line": "combat",
-   "lineName": "战斗反馈",
+   "line": "ui-decoration",
+   "lineName": "界面装饰",
    "lines": [
-    "combat"
+    "ui-decoration"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "槽位头像：界面元素（与 ui.unit-confirm-ring 同线）",
+    "auto": [
+     "combat"
+    ]
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -9517,6 +11028,9 @@
     "ui-decoration",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -9569,6 +11083,9 @@
     "plants",
     "atlas"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9618,11 +11135,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "water-effects",
+   "lineName": "水的消费者",
    "lines": [
-    "navigation"
+    "water-effects"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "崖上小瀑布：本线即“船尾迹与瀑布”",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9669,11 +11193,18 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "water-effects",
+   "lineName": "水的消费者",
    "lines": [
-    "navigation"
+    "water-effects"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "崖脚冰帘：崖面水体（瀑布同位置）的冻结形态",
+    "auto": [
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9727,6 +11258,9 @@
     "reflection",
     "animals"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9775,12 +11309,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
-   "line": "navigation",
-   "lineName": "导航",
+   "line": "shore",
+   "lineName": "岸线",
    "lines": [
-    "navigation",
     "shore"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "岛脚沙裙 + 湿边 + 泡沫：岸线",
+    "auto": [
+     "navigation",
+     "shore"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9833,6 +11374,9 @@
    "lines": [
     "reflection"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9885,6 +11429,9 @@
     "water-effects",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9937,6 +11484,9 @@
     "shore",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -9988,6 +11538,9 @@
    "lines": [
     "wind"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -10030,6 +11583,114 @@
    "inLineage": false
   },
   {
+   "id": "wfc.frontier-expand",
+   "name": "坍缩边缘扩张 + 导航图互连（双锋面）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "wfc",
+   "lineName": "模块约束",
+   "lines": [
+    "wfc"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1582293326815862786",
+    "2": "townscaper-web/REACode/src/frontier.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/frontier-candidates.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.frontier-expand",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.frontier-expand",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.frontier-expand.json#wfc.frontier-expand"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1582293326815862786"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "wfc.mesh-adjacency",
+   "name": "从网格抽邻接：墙片边界边 → 哪些能拼",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "wfc",
+   "lineName": "模块约束",
+   "lines": [
+    "wfc"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#795010582239997952",
+    "2": "townscaper-web/REACode/src/adjacency.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/adjacency.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.mesh-adjacency",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.mesh-adjacency",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.mesh-adjacency.json#wfc.mesh-adjacency"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "795010582239997952"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "wfc.pipe-repair",
    "name": "管道 tileset 漏口修复（红框 → 接通）",
    "tier": "scene",
@@ -10042,6 +11703,9 @@
     "wfc",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -10082,6 +11746,118 @@
    "inLineage": true
   },
   {
+   "id": "wfc.prefab-force",
+   "name": "强制模块：先拼网格补丁再放 3D prefab",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "wfc",
+   "lineName": "模块约束",
+   "lines": [
+    "wfc",
+    "grid"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751932427272909032",
+    "2": "townscaper-web/REACode/src/tileforce.js",
+    "3": "townscaper-web/REACodeRefactoring/tests/fixtures/g5-prefab.mjs",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.prefab-force",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.prefab-force",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.prefab-force.json#wfc.prefab-force"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1751932427272909032"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "wfc.rare-feature",
+   "name": "稀有地形特征“噗”地出现 + 强制教堂",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p5a.js",
+   "line": "wfc",
+   "lineName": "模块约束",
+   "lines": [
+    "wfc",
+    "terrain",
+    "building"
+   ],
+   "lineBasis": {
+    "by": "meta"
+   },
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1670794261669769217",
+    "2": "townscaper-web/REACode/src/tileforce.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/features.js",
+    "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.rare-feature",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.rare-feature",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.rare-feature.json#wfc.rare-feature"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1670794261669769217",
+    "1751932427272909032"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "wfc.slot-trace",
    "name": "WFC 槽位求解回放 + 局部修复",
    "tier": "scene",
@@ -10093,6 +11869,9 @@
    "lines": [
     "wfc"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 3,
    "label": "L7（缺 ④）",
@@ -10149,6 +11928,9 @@
     "light",
     "wind"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -10197,13 +11979,20 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-partial.js",
-   "line": "terrain",
-   "lineName": "地形",
+   "line": "navigation",
+   "lineName": "导航",
    "lines": [
-    "terrain",
-    "navigation",
-    "animals"
+    "navigation"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "木梯攀爬：单位在高差间移动",
+    "auto": [
+     "terrain",
+     "navigation",
+     "animals"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -10250,13 +12039,20 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
-   "line": "palette",
-   "lineName": "配色",
+   "line": "grid",
+   "lineName": "网格",
    "lines": [
-    "palette",
-    "navigation",
-    "building"
+    "grid"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "占据位集与可放位：两级粗格的空间数据",
+    "auto": [
+     "palette",
+     "navigation",
+     "building"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -10308,6 +12104,9 @@
    "lines": [
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -10354,13 +12153,20 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c3.js",
-   "line": "light",
-   "lineName": "光照",
+   "line": "tools",
+   "lineName": "工具",
    "lines": [
-    "light",
-    "wind",
-    "navigation"
+    "tools"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "体素壳线框：共享体素空间的调试视图",
+    "auto": [
+     "light",
+     "wind",
+     "navigation"
+    ]
+   },
    "level": 7,
    "strictLevel": 7,
    "label": "L7",
@@ -10413,6 +12219,9 @@
    "lines": [
     "lines"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10462,6 +12271,9 @@
    "lines": [
     "animals"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10512,6 +12324,9 @@
     "sphere",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10556,12 +12371,19 @@
    "layer": "voxel",
    "origin": "registry",
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
+   "line": "wind",
+   "lineName": "共享风",
    "lines": [
-    "animals",
-    "navigation"
+    "wind"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "阴云天穹：天气（与 planet.weather-clouds 同线）",
+    "auto": [
+     "animals",
+     "navigation"
+    ]
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10611,6 +12433,9 @@
    "lines": [
     "grid"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 3,
    "label": "L6（缺 ④）",
@@ -10661,6 +12486,9 @@
     "animals",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10711,6 +12539,9 @@
     "animals",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10760,6 +12591,9 @@
    "lines": [
     "terrain"
    ],
+   "lineBasis": {
+    "by": "meta"
+   },
    "level": 6,
    "strictLevel": 0,
    "label": "L6（缺 ①④）",
@@ -10801,12 +12635,19 @@
    "layer": "planet",
    "origin": "planet",
    "file": "TigerMessenger/src/system-workshop/planet/capabilities.js",
-   "line": "grid",
-   "lineName": "网格",
+   "line": "sphere",
+   "lineName": "球面",
    "lines": [
-    "grid",
     "sphere"
    ],
+   "lineBasis": {
+    "by": "override",
+    "basis": "球面网格细分",
+    "auto": [
+     "grid",
+     "sphere"
+    ]
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",
@@ -10860,6 +12701,9 @@
     "palette",
     "light"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 3,
    "label": "L6（缺 ④）",
@@ -10910,6 +12754,9 @@
     "ui-decoration",
     "combat"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 3,
    "label": "L6（缺 ④）",
@@ -10960,6 +12807,9 @@
     "sphere",
     "navigation"
    ],
+   "lineBasis": {
+    "by": "auto"
+   },
    "level": 6,
    "strictLevel": 6,
    "label": "L6",

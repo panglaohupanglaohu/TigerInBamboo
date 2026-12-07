@@ -1,0 +1,32 @@
+{
+ "capability": "light.megatexture-gi",
+ "schemaVersion": 1,
+ "pass": true,
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#light.megatexture-gi",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
+ "arena": {
+  "fixture": "莫西斯湖真游戏页 + 实践目标场景 town",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/report.json"
+ },
+ "result": {
+  "verdict": "擂过",
+  "detail": "擂过：动画区外改后变化 21.01%（动画区 8.14%），放弃后差 0.131%，体素回原样，console 0",
+  "pixels": {
+   "animBefore": 0.08143,
+   "animLake": 0.06069,
+   "applyRaw": 0.23409,
+   "apply": 0.21013,
+   "revertRaw": 0.0031,
+   "revert": 0.00131,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.megatexture-gi-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.megatexture-gi-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796676737232/light.megatexture-gi-reverted.jpg"
+  }
+ }
+}

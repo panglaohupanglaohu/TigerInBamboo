@@ -191,3 +191,20 @@ test('先静后动⑤学习页：静 / 动筛选、能力线排序、Sankey 第�
   assert.equal(ph.still || 0, model.counts.stillMotion.videos.still); assert.equal(ph.motion || 0, model.counts.stillMotion.videos.motion);
   assert.ok(sk.links.every((x) => ['still', 'motion', 'both', 'none'].includes(x.phase)));
 });
+
+test('P5 能力线归属：每个能力在能力树里只挂一条主线；人工校正表逐条生效且写明依据', () => {
+  const seen = new Map();
+  for (const l of model.lines) for (const id of l.caps) { assert.ok(!seen.has(id), `${id} 同时挂在 ${seen.get(id)} 和 ${l.id}`); seen.set(id, l.id); }
+  for (const c of model.caps) if (c.line) assert.equal(seen.get(c.id), c.line, c.id);
+  for (const l of model.lines) for (const id of l.related) assert.ok(!l.caps.includes(id) && model.caps.find((c) => c.id === id).lines.includes(l.id), `${l.id} related ${id}`);
+  const fix = JSON.parse(fs.readFileSync(new URL('capability-line-overrides.json', CAT), 'utf8')).overrides;
+  const rows = new Map(JSON.parse(fs.readFileSync(new URL('capability-maturity.json', CAT), 'utf8')).rows.map((r) => [r.id, r]));
+  for (const [id, f] of Object.entries(fix)) {
+    assert.ok(f.basis?.length > 3, `${id} 没写依据`);
+    assert.equal(rows.get(id)?.line, f.line, id); assert.deepEqual(rows.get(id).lines, [f.line]); assert.equal(rows.get(id).lineBasis.by, 'override');
+    assert.equal(seen.get(id), f.line, id);
+  }
+  // 规划里点名的错归：屋顶蜡烛、崖上瀑布、田地纹不在导航线
+  assert.equal(seen.get('build.candles'), 'building'); assert.equal(seen.get('water.cascades'), 'water-effects'); assert.equal(seen.get('terrain.field-stripes'), 'terrain');
+  for (const id of model.lines.find((l) => l.id === 'navigation').caps) assert.ok(!/^(build|water|terrain)\./.test(id), `${id} 仍在导航线`);
+});

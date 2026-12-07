@@ -4,15 +4,15 @@
 
 ## 进度（每批完成后更新；数字均由 `build-capability-maturity` / `build-learning-pipeline` 重新生成）
 
-| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） | P4 后 |
-|---|---|---|---|---|---|
-| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 44 · L1 1 · L0 1（共 200；宽松 L7 188 · L6 12） |
-| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 | 154（新 32 个未对拍） |
-| 四段全通视频 | 162 | 211 | 211 | 211 | 277 |
-| 只到重构的视频 | 109 | 60 | 60 | 60 | 0 |
-| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 | 301 |
-| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） | 5（全部判不适用；缺口 0） |
-| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 200 / 0 / 0 |
+| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） | P4 后 | P5 后 |
+|---|---|---|---|---|---|---|
+| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 44 · L1 1 · L0 1（共 200；宽松 L7 188 · L6 12） | L7 146 · L6 8 · L3 64 · L1 1 · L0 1（共 220；宽松 L7 208 · L6 12） |
+| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 | 154（新 32 个未对拍） | 154（新 20 个未对拍） |
+| 四段全通视频 | 162 | 211 | 211 | 211 | 277 | 277 |
+| 只到重构的视频 | 109 | 60 | 60 | 60 | 0 | 0 |
+| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 | 301 | 302 |
+| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） | 5（全部判不适用；缺口 0） | 5（同左） |
+| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 200 / 0 / 0 | 220 / 0 / 0 |
 
 **P1 证据补登（完成）**
 - 附录 B：18 个里 13 个补了真实 parity（`tools/refactor/gap-parity.mjs` 对拍原版 → `catalog/parity/<id>.json`），13 个裁决全部是 `diff-registered`（有差异、已登记），**没有一个是逐位等价**。部分 ② 原版改成真正对拍的文件（battle.waves → `src/boxtest.js`、battle.stage → `src/town.js` 等）。
@@ -68,6 +68,39 @@
 3. 试过又撤回：把“重构单元 ≤6 个视频才传播”的规则从 `units[0]` 改成逐单元判断，结果 light.time 多挂了 43 个视频、battle.* 的链接反而丢了，所以撤回，保留原规则。
 4. 测试改动：learning-flow 浏览器测试与 learning-pipeline 单测只改了缺口与不适用的计数和清单断言（新增 na 芯片与清单），没有放宽任何阈值。新增 p4-registry-caps 与 p4c-rebuilds 两个单测，并加入 test_workshops 单测清单。
 5. 新能力都是显示层，只读世界，不改体素；这些能力的效果是“看得见的可视化”，不代表原版逐位复现。
+
+**P5 能力线归属校正 + 薄弱线加厚（完成）**
+- 归线校正：新表 `TigerMessenger/src/scene-authoring/catalog/capability-line-overrides.json`，36 条，每条都写了依据（例如 build.candles 是“屋顶蜡烛 / 窗光，建筑附件”，不是导航）。`build-capability-maturity` 的优先级是：校正表 > 能力 meta.line > 自动归线第一条。校正过的能力 `lines` 只保留主线；每行新增 `lineBasis`（override / meta / auto），override 行同时记下原来的自动归线，方便复核。表里写了不存在的能力或能力线，构建直接报错。
+- 规划点名的三处已改：build.candles → 建筑，water.cascades → 水面效果，terrain.field-stripes → 地形。导航线的主线能力 23 → 11，剩下的都是 battle.nav* / navigation.* / combat 流场这类真正的寻路能力。另外 animals 线的 3 个（意式电线、溅水环、天空膜）、light 线的 3 个（建筑编辑、尘土、体素壳）也按依据移走了。36 处变动都来自校正表，没有别的原因。
+- 能力树只挂主线：`learning-pipeline.json` 的 `lines[].caps` 改为只收主线能力，各线合计等于能力总数（220），其他归属放进 `lines[].related`。原来一个能力会挂在多条线上，合计 364，导航线显示 77 个能力，大半是别处的能力。
+- 加厚：20 个“已重构、有演示页或模块，但还没有可执行能力”的重构单元包成了显示层能力。R `src/capabilities/p5a.js` 10 个：sphere.stereo-insert、combat.unit-soft-shadow、build.steel-reveal、terrain.cage-deform、terrain.rockforms、terrain.island-caves、wfc.prefab-force、wfc.mesh-adjacency、wfc.rare-feature、wfc.frontier-expand。`p5b.js` 10 个：palette.contrast-field、palette.color-volume-panel、lines.patch-blend、lines.uv-radial-atlas、atlas.tree-arm、atlas.rectbin-churn、atlas.allocator、light.megatexture-gi、light.surface-bounce、ui.ornament-panel。每个都真调该单元已重构的模块，meta 写了 `line`。重构单元进能力树 162 → 182 / 183；剩下的 `world/app.js` 是应用外壳，不是能力。
+- ⑤ 新单测 `tests/p5-registry-caps.test.mjs`：22 项，判据与 p4-registry-caps 相同，另加能力线断言和空世界不抛错，已加入 test_workshops 单测清单。⑥ 工坊实践 20/20。⑦ 真页擂台 20/20，判据与 P3b 相同、没改，截图对在 `TigerMessenger/artifacts/registry-live-arena/run-1796676029558/` 和 `run-1796676737232/`。新能力没有 ④ 对拍，所以严格 L3、宽松 L7；严格 L3 44 → 64，原因全在这里。
+
+各线主线能力数（括号里是严格级平均值），P4 后 → P5 后：
+
+| 能力线 | P4 后 | P5 后 | 视频 |
+|---|---|---|---|
+| 网格 grid | 17（5.3） | 12（5.3） | 73 |
+| WFC | 8（5.0） | 11（4.1） | 31 |
+| 球面 sphere | 3（6.3） | 6（5.8） | 29 |
+| 工具 tools | 11（5.2） | 13（5.5） | 24 |
+| 地形 terrain | 32（6.0） | 39（5.7） | 44 |
+| 水面效果 | 4（7.0） | 7（7.0） | 19 |
+| 建筑 building | 8（6.5） | 21（6.0） | 59 |
+| 光照 light | 9（6.1） | 8（5.5） | 87 |
+| 线条 lines | 8（5.4） | 9（4.7） | 35 |
+| 调色 palette | 8（7.0） | 10（6.2） | 25 |
+| 图集 atlas | 3（5.7） | 6（5.0） | 28 |
+| 导航 navigation | 23（6.5） | 11（5.9） | 132 |
+| 战斗 combat | 12（5.0） | 10（5.4） | 55 |
+| 界面装饰 | 4（4.0） | 6（3.7） | 16 |
+
+**P5 披露**
+1. 仍然偏薄、如实保留的：光照线 87 个视频只有 8 个能力，导航线 132 个视频只有 11 个能力，视频数远大于能力数。它们的视频大多已经通过别的线的能力四段全通了（光照视频常常同时挂在阴影、调色线），没有更多“已重构但没成能力”的单元可以包，所以没有硬凑新能力。sediment、hallway、projectiles、camera、fire、campaign 各只有 1–3 个能力，原因相同。
+2. 严格平均级下降（例如 WFC 5.0 → 4.1、界面装饰 4.0 → 3.7），是因为新能力严格级是 L3（缺 ④），不是已有能力退步。
+3. 工具线的视频数从 56 降到 24：线的视频由线内能力的视频汇总而来，vox-debug、voxel-shell 等能力校正到工具线，同时其他能力不再借道挂到这条线，所以工具线只剩真正属于它的视频。
+4. `record-registry-arena.mjs` 的入选规则改了一处：原先按 id 前缀排除 `light.` 等另有擂台的家族，新能力 light.megatexture-gi、light.surface-bounce 是注册表里的显示层，并不属于那些擂台，所以改成“前缀命中且不是 layer3d 显示层才排除”。⑤ 补充 node 检查 99 → 119，全过。
+5. 测试改动：learning-pipeline 单测新增“每个能力只挂一条主线、校正表逐条生效”这一项，没有改任何已有断言或阈值。
 
 **P3 如实留缺口（12 个仍是 L3，只缺 ④）**
 - 原版没有可比实现：build.multitile-tower（R 是三维 WFC，原版无）、combat.keyframe-rig / combat.melee-poses（自创关键帧）、render.stroke-lines、planet.light-ink-rim（原版是 WebGL/GLSL 后处理，node 下无可比像素）、object.scale-variety、object.yaw-variety、building.prefabs、building.sites、planet.weather-snow-cover。

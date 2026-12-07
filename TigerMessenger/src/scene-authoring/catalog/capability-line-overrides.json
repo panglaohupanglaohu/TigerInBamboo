@@ -1,0 +1,150 @@
+{
+ "schemaVersion": 1,
+ "note": "P5 能力线归属校正：自动归线取「来源视频所属族 + 模块归属投票」的第一条，噪声大（例如“导航”族覆盖了大量 Bad North 视频，把屋顶蜡烛、瀑布、田地纹都拉进导航线）。这里逐条按能力实际做什么改主线，写明依据；被改的能力 lines 只留这一条主线（去掉噪声归属）。没有列在这里的能力仍按自动规则。",
+ "overrides": {
+  "build.candles": {
+   "line": "building",
+   "basis": "屋顶蜡烛是放在屋顶上的建筑装饰件"
+  },
+  "build.lighthouse-site": {
+   "line": "building",
+   "basis": "灯塔选址 + 四节塔身：建筑体"
+  },
+  "build.stilts": {
+   "line": "building",
+   "basis": "水上高脚柱：建筑承托结构"
+  },
+  "build.timberframe": {
+   "line": "building",
+   "basis": "木构架（墩→柱→梁撑→墙→顶）：建筑结构"
+  },
+  "build.tower-crown": {
+   "line": "building",
+   "basis": "塔冠外挑与垛口：建筑造型"
+  },
+  "build.painted-cabin": {
+   "line": "building",
+   "basis": "手绘木屋材质：建筑外观"
+  },
+  "build.italian-wires": {
+   "line": "building",
+   "basis": "楼间电线挂在建筑之间，是建筑附属件，不是生物"
+  },
+  "build.town-growth": {
+   "line": "building",
+   "basis": "小镇逐格长出的是建筑，不是岸线"
+  },
+  "build.buildanim": {
+   "line": "building",
+   "basis": "分趟建造动画演示的是建筑搭建过程"
+  },
+  "build.loop-support": {
+   "line": "building",
+   "basis": "悬空块支撑：建筑承托规则"
+  },
+  "building.sites": {
+   "line": "building",
+   "basis": "建筑选址"
+  },
+  "building.edit": {
+   "line": "building",
+   "basis": "建筑与空间编辑"
+  },
+  "terrain.field-stripes": {
+   "line": "terrain",
+   "basis": "田地人字纹是地表纹样"
+  },
+  "terrain.ground-patches": {
+   "line": "terrain",
+   "basis": "色斑地面 + 细缝：地表"
+  },
+  "terrain.terrace-slabs": {
+   "line": "terrain",
+   "basis": "台地挡土墙 + 散石板：地形台地"
+  },
+  "terrain.tunnel": {
+   "line": "terrain",
+   "basis": "穿山隧道：地形开挖"
+  },
+  "terrain.rock-island-stages": {
+   "line": "terrain",
+   "basis": "岩岛五阶段：岛体地形的生成阶段"
+  },
+  "terrain.quad-surface-nets": {
+   "line": "terrain",
+   "basis": "四边形格 surface nets：把体素重建成地形表面"
+  },
+  "scene.plateau-diag": {
+   "line": "terrain",
+   "basis": "台地诊断：分析同高台地片与阶差"
+  },
+  "terrain.jagged-grass": {
+   "line": "plants",
+   "basis": "锯齿边草地片：植被"
+  },
+  "water.cascades": {
+   "line": "water-effects",
+   "basis": "崖上小瀑布：本线即“船尾迹与瀑布”"
+  },
+  "water.icefringe": {
+   "line": "water-effects",
+   "basis": "崖脚冰帘：崖面水体（瀑布同位置）的冻结形态"
+  },
+  "water.tideflat": {
+   "line": "shore",
+   "basis": "岛脚沙裙 + 湿边 + 泡沫：岸线"
+  },
+  "effects.splash-rings": {
+   "line": "water-effects",
+   "basis": "落水涟漪：水面被物体扰动的效果"
+  },
+  "effects.skyfilm": {
+   "line": "wind",
+   "basis": "阴云天穹：天气（与 planet.weather-clouds 同线）"
+  },
+  "combat.dust-puffs": {
+   "line": "smoke",
+   "basis": "行走扬尘：烟尘粒子团，与烟层同类"
+  },
+  "combat.island-snapshot": {
+   "line": "campaign",
+   "basis": "战役图上的岛快照"
+  },
+  "ui.slot-portrait": {
+   "line": "ui-decoration",
+   "basis": "槽位头像：界面元素（与 ui.unit-confirm-ring 同线）"
+  },
+  "effects.vox-debug": {
+   "line": "tools",
+   "basis": "体素调试线框：调试工具"
+  },
+  "world.voxel-shell": {
+   "line": "tools",
+   "basis": "体素壳线框：共享体素空间的调试视图"
+  },
+  "world.ladder-climb": {
+   "line": "navigation",
+   "basis": "木梯攀爬：单位在高差间移动"
+  },
+  "planet.surface-detail": {
+   "line": "sphere",
+   "basis": "球面地表分辨率"
+  },
+  "planet.grid-subdivision": {
+   "line": "sphere",
+   "basis": "球面网格细分"
+  },
+  "apostles.palette": {
+   "line": "palette",
+   "basis": "十二门徒库地形配色"
+  },
+  "build.texture-slots": {
+   "line": "atlas",
+   "basis": "图集槽位换贴图：本线即“动态图集”"
+  },
+  "world.occupancy-mask": {
+   "line": "grid",
+   "basis": "占据位集与可放位：两级粗格的空间数据"
+  }
+ }
+}

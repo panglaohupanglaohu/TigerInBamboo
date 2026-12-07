@@ -169,6 +169,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
   const scriptExec = collectExecutables();
   const { manifest, lineage } = await computeLineage({ root });
   const jev = R.json(CATALOG + '/capability-tree-jev.json');
+  const lineOverrides = R.json(CATALOG + '/capability-line-overrides.json')?.overrides || {};
   const scriptTree = buildCapabilityTree(lineage, { alignment: manifest.alignment, executables: scriptExec, jev });
   const pageLineage = buildCapabilityLineage(manifest.evolution, { modules: manifest.modules, alignment: manifest.alignment, executables: pageExec });
   const pageTree = buildCapabilityTree(pageLineage, { alignment: manifest.alignment, executables: pageExec, jev });
@@ -182,7 +183,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
     for (const m of [...(extra.modules || []), ...(c.modules || [])]) if (typeof m === 'string') cur.modules.add(m);
     for (const id of extra.clips || []) cur.clips.add(String(id));
     for (const id of declaredClips(c)) cur.declared.add(id);
-    if (c.line && realLines.has(c.line)) cur.lines.add(c.line);
+    if (c.line && realLines.has(c.line)) { cur.lines.add(c.line); cur.metaLine ||= c.line; }
     if (!cur.added && /^\d{4}-\d{2}-\d{2}$/.test(String(c.added || ''))) cur.added = c.added;
     caps.set(c.id, cur);
   };
@@ -228,12 +229,18 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
     if (!added && previous && !prevRows.has(c.id)) added = { date: today, basis: 'first-seen', label: '成熟度脚本第一次见到它' };
     if (!added && c.file && R.isFile(c.file)) added = { date: new Date(fs.statSync(path.join(root, c.file)).mtimeMs).toISOString().slice(0, 10), basis: 'file-mtime', label: '登记文件最后修改时间（加入日期不晚于此）' };
     if (!added) added = { date: null, basis: 'unknown', label: '没有可用的日期依据' };
-    const lines = [...c.lines], line = c.meta.line && realLines.has(c.meta.line) ? c.meta.line : lines[0] || null;
-    rows.push({ id: c.id, name: c.name, tier: c.tier, layer: c.layer, origin: c.origin, file: c.file, line, lineName: line ? realLines.get(line) : null, lines,
+    // 归线：人工校正表（逐条写依据）> 能力 meta.line > 自动归线第一条；校正过的能力 lines 只留主线
+    const fix = lineOverrides[c.id];
+    if (fix && !realLines.has(fix.line)) throw Error(`capability-line-overrides：${c.id} 的 ${fix.line} 不是能力线`);
+    const metaLine = c.metaLine || null;
+    const lines = fix ? [fix.line] : metaLine ? [metaLine, ...[...c.lines].filter((l) => l !== metaLine)] : [...c.lines], line = lines[0] || null;
+    const lineBasis = fix ? { by: 'override', basis: fix.basis, auto: [...c.lines] } : { by: metaLine ? 'meta' : 'auto' };
+    rows.push({ id: c.id, name: c.name, tier: c.tier, layer: c.layer, origin: c.origin, file: c.file, line, lineName: line ? realLines.get(line) : null, lines, lineBasis,
       level: m.level, strictLevel: m.strictLevel, label: m.label, reached: m.reached, missing: m.missing, evidence: m.evidence, basis, added,
       sourceClips: [...c.declared].filter((id) => learnText.includes(id)).sort(),
       inPage: pageExec.some((x) => x.id === c.id), inLineage: scriptExec.some((x) => x.id === c.id) });
   }
+  for (const id of Object.keys(lineOverrides)) if (!caps.has(id)) throw Error(`capability-line-overrides：没有能力 ${id}`);
   rows.sort((a, b) => b.level - a.level || a.id.localeCompare(b.id));
   const byLine = {}; for (const r of rows) for (const l of r.lines) (byLine[l] ||= []).push(r);
   const lines = Object.fromEntries([...realLines].map(([id, name]) => [id, { id, name, ...(lineMaturity(byLine[id] || []) || { level: 0, label: '无可执行能力', count: 0 }) }]));

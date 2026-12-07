@@ -227,7 +227,8 @@ export function buildLearningPipeline() {
     v.branch = capLine ? branchOf.get(capLine) || null : null;
     if (triage[v.id]) v.triage = { verdict: triage[v.id].verdict, basis: triage[v.id].basis, ...(triage[v.id].target ? { target: triage[v.id].target } : {}) };
   }
-  const lines = BRANCHES.flatMap((b) => b.lines.map((l) => ({ id: l, name: familyName.get(l) || l, branch: b.id, caps: orderStillFirst(caps.filter((c) => c.lines.includes(l)), (c) => c.phase).map((c) => c.id), videos: videos.filter((v) => v.lines.includes(l)).map((v) => v.id) })));
+  // 能力树：每个能力只挂在主线（caps，合计 = 全部能力）；其余归属列为 related（相关，不计入线内能力数）
+  const lines = BRANCHES.flatMap((b) => b.lines.map((l) => ({ id: l, name: familyName.get(l) || l, branch: b.id, caps: orderStillFirst(caps.filter((c) => c.line === l), (c) => c.phase).map((c) => c.id), related: caps.filter((c) => c.line !== l && c.lines.includes(l)).map((c) => c.id), videos: videos.filter((v) => v.lines.includes(l)).map((v) => v.id) })));
 
   // 原版文件：只收被某个视频或重构能力关联到的（全集数字仍写在 counts.reacodeFiles）
   const linkedFiles = uniq([...videos.flatMap((v) => v.files), ...[...rebuilt.values()].flatMap((u) => u.files), ...caps.flatMap((c) => c.files)]);
