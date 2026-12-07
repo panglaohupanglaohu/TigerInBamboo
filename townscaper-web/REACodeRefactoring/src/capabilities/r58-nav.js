@@ -135,11 +135,13 @@ export const CAPS = [
     },
   },
   {
-    meta: LAYER('combat.melee-poses', 'meleeposes', '程序化近战姿态关键帧 + 刃迹',
+    meta: Object.assign(LAYER('combat.melee-poses', 'meleeposes', '程序化近战姿态关键帧 + 刃迹',
       '1022573208590057472「basic meat and potato melee combat」：原作手做骨骼动画是版权资产，这里用命名关键帧（windup/contact/follow、chamber/extend、raise/hold、impact/recoil）驱动刚体前倾 / 侧滚 / 下蹲 / 盾抬 / 刃仰角，挥砍刃角就是 melee-sweep 的判定扫掠角（contact 在 k=.5 正对出手方向），刃迹回算最近 .35 时长。岸边几对守军与来袭者循环对打。不改体素。',
       ['1022573208590057472', '984813819280191488', '903647529203634176'], '岸格与相邻同层陆地格（对打位）',
       ['townscaper-web/REACode/src/combatfx.js'], ['src/core/combat-poses.js', 'src/core/melee-sweep.js', 'src/badnorth/battle-g3.js'],
       ['近战', '挥砍', '突刺', '举盾', '受击', '动作', '刃迹', 'melee', 'slash', 'pose', 'animation']),
+      // P4 嫁接：820977247083528192 姿态循环 + 白色月牙扫掠 = 本能力的姿态关键帧 + 刃迹（重构落点 battle-g3 同一战斗）
+      { learn: ['820977247083528192'], learnBasis: { '820977247083528192': '学习记录：姿态循环 + 白色月牙扫掠＝刃迹；落点 battle-g3.js 与本能力 modules 相同' } }),
     match(w) {
       const D = duelSites(w);
       return D.map((d, i) => row('duel:' + d.b, [d.a, d.b], d.b, D.length - i, `格 ${d.a} 守军与岸格 ${d.b} 来袭者对打（挥砍 / 举盾 / 受击）`));

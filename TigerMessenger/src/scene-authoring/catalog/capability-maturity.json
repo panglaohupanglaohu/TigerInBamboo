@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T19:07:55.003Z",
+ "generatedAt": "2026-12-07T20:08:43.341Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -96,7 +96,7 @@
    "seen": 39,
    "basis": "当前工坊（默认场景层）里能拖进管线的 ⚙ 能力，按能力 ID 去重；不含球系统层、物件层。来源：场景管线节点（mode 为 editor / live / code，含启动时登记的重构库能力代码）+ 通用场景 + 战役 + 山形 + 表现层。浏览器本机的「归属调配」会改变它。",
    "code": "TigerMessenger/src/system-workshop/capability-sidebar.js renderLineage() 末尾 items.size（工坊分区视图是各分区 runnable 之和）；能力清单来自 studio.js 的 sources.scene",
-   "value": 119
+   "value": 151
   },
   {
    "id": "lineage",
@@ -104,7 +104,7 @@
    "seen": 55,
    "basis": "computeLineage 登记的可执行能力条目：重构库能力注册表（按场景层）+ 通用场景 + 球系统 + 物件 + 战役 + 山形 + 表现层。不含场景管线里的 editor / live 节点。条目不去重。",
    "code": "TigerMessenger/tools/refactor/build-capability-lineage.mjs computeLineage() → REACodeRefactoring/src/core/capability-lineage.js loop.executables = execRows.length",
-   "value": 158
+   "value": 190
   },
   {
    "id": "tree-script",
@@ -112,7 +112,7 @@
    "seen": 64,
    "basis": "对 27 条能力线逐条数可执行能力再求和。一个能力按来源帖子 / 模块归到几条线就算几次，所以比能力个数大。",
    "code": "REACodeRefactoring/src/core/capability-tree.js buildCapabilityTree() summary.executables = Σ nodes[线].executables.length（输入：computeLineage 的能力清单）",
-   "value": 298
+   "value": 342
   },
   {
    "id": "tree-page",
@@ -120,7 +120,7 @@
    "seen": 105,
    "basis": "与上一行同一个按线求和，但输入是页面 studio.js getExecutables()：多了场景管线的 editor / live / code 节点，它们的来源帖子多、归线多、重复也多。R23 起顶栏改显示去重数，按线求和只留在提示里。",
    "code": "TigerMessenger/src/scene-authoring/studio.js getExecutables → REACodeRefactoring/src/ui/capability-tree.js 顶栏 S.executables（R23 前）",
-   "value": 233
+   "value": 264
   },
   {
    "id": "unique",
@@ -129,21 +129,21 @@
    "primary": true,
    "basis": "以上所有来源按能力 ID 合并去重，每个能力只数一次；等于 capability-maturity.json 的行数。对外、文档、汇报一律用这个数。",
    "code": "TigerMessenger/tools/refactor/build-capability-maturity.mjs（rows.length）；页面：能力树顶栏 summary.executablesUnique、左栏括号里的「全系统去重」",
-   "value": 168
+   "value": 200
   }
  ],
  "countsDetail": {
   "sidebarByTier": {
-   "scene": 119,
+   "scene": 151,
    "planet": 22,
    "object": 4
   },
-  "lineageEntries": 158,
-  "lineageUnique": 158,
-  "pageEntries": 159,
-  "pageUnique": 159,
-  "treeScriptLinkedUnique": 158,
-  "treePageLinkedUnique": 147,
+  "lineageEntries": 190,
+  "lineageUnique": 190,
+  "pageEntries": 191,
+  "pageUnique": 191,
+  "treeScriptLinkedUnique": 190,
+  "treePageLinkedUnique": 177,
   "onlyInPage": [
    "animals.birds",
    "building.edit",
@@ -170,7 +170,7 @@
   "sceneNodesRead": true
  },
  "distribution": {
-  "total": 168,
+  "total": 200,
   "byLevel": {
    "0": 0,
    "1": 0,
@@ -178,8 +178,8 @@
    "3": 0,
    "4": 0,
    "5": 0,
-   "6": 9,
-   "7": 159,
+   "6": 12,
+   "7": 188,
    "8": 0,
    "9": 0
   },
@@ -187,7 +187,7 @@
    "0": 1,
    "1": 1,
    "2": 0,
-   "3": 12,
+   "3": 44,
    "4": 0,
    "5": 0,
    "6": 8,
@@ -196,20 +196,20 @@
    "9": 0
   },
   "reachedBy": {
-   "1": 167,
-   "2": 167,
-   "3": 168,
+   "1": 199,
+   "2": 199,
+   "3": 200,
    "4": 154,
-   "5": 168,
-   "6": 168,
-   "7": 159,
+   "5": 200,
+   "6": 200,
+   "7": 188,
    "8": 0,
    "9": 0
   },
   "gapRows": {
    "1": 1,
    "2": 1,
-   "4": 14
+   "4": 46
   },
   "missingEverywhere": [
    8,
@@ -226,10 +226,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.stage",
-   "count": 16,
+   "count": 23,
    "counts": {
-    "6": 1,
-    "7": 15
+    "6": 2,
+    "7": 21
    }
   },
   "wfc": {
@@ -240,9 +240,9 @@
    "missing": [],
    "label": "L7",
    "by": "build.assembly",
-   "count": 10,
+   "count": 12,
    "counts": {
-    "7": 10
+    "7": 12
    }
   },
   "terrain": {
@@ -253,10 +253,10 @@
    "missing": [],
    "label": "L7",
    "by": "apostles.palette",
-   "count": 30,
+   "count": 34,
    "counts": {
     "6": 1,
-    "7": 29
+    "7": 33
    }
   },
   "sphere": {
@@ -281,9 +281,9 @@
    "missing": [],
    "label": "L7",
    "by": "planet.sea-foam",
-   "count": 8,
+   "count": 10,
    "counts": {
-    "7": 8
+    "7": 10
    }
   },
   "reflection": {
@@ -307,9 +307,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.stage",
-   "count": 23,
+   "count": 29,
    "counts": {
-    "7": 23
+    "6": 1,
+    "7": 28
    }
   },
   "shadows": {
@@ -333,10 +334,10 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 14,
+   "count": 15,
    "counts": {
     "6": 1,
-    "7": 13
+    "7": 14
    }
   },
   "plants": {
@@ -360,9 +361,9 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 7,
+   "count": 8,
    "counts": {
-    "7": 7
+    "7": 8
    }
   },
   "wind": {
@@ -386,10 +387,10 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 71,
+   "count": 77,
    "counts": {
     "6": 5,
-    "7": 66
+    "7": 72
    }
   },
   "building": {
@@ -400,9 +401,9 @@
    "missing": [],
    "label": "L7",
    "by": "battle.navFinePortals",
-   "count": 18,
+   "count": 19,
    "counts": {
-    "7": 18
+    "7": 19
    }
   },
   "sediment": {
@@ -452,9 +453,10 @@
    "missing": [],
    "label": "L7",
    "by": "apostles.palette",
-   "count": 11,
+   "count": 14,
    "counts": {
-    "7": 11
+    "6": 1,
+    "7": 13
    }
   },
   "campaign": {
@@ -465,9 +467,9 @@
    "missing": [],
    "label": "L7",
    "by": "fx.campaign",
-   "count": 1,
+   "count": 2,
    "counts": {
-    "7": 1
+    "7": 2
    }
   },
   "fire": {
@@ -491,9 +493,10 @@
    "missing": [],
    "label": "L7",
    "by": "fx.ornament",
-   "count": 1,
+   "count": 4,
    "counts": {
-    "7": 1
+    "6": 1,
+    "7": 3
    }
   },
   "palette": {
@@ -504,8 +507,9 @@
    "missing": [],
    "label": "L7",
    "by": "apostles.palette",
-   "count": 9,
+   "count": 10,
    "counts": {
+    "6": 1,
     "7": 9
    }
   },
@@ -517,9 +521,9 @@
    "missing": [],
    "label": "L7",
    "by": "fx.camera",
-   "count": 1,
+   "count": 2,
    "counts": {
-    "7": 1
+    "7": 2
    }
   },
   "animals": {
@@ -544,9 +548,10 @@
    "missing": [],
    "label": "L7",
    "by": "battle.garrison",
-   "count": 14,
+   "count": 19,
    "counts": {
-    "7": 14
+    "6": 1,
+    "7": 18
    }
   },
   "water-effects": {
@@ -622,6 +627,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1244892370392489989",
+    "1273520600221433857"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -672,6 +681,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R31 开发（Quick 写码，待 Kiro 验收）—）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -720,6 +730,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R31 开发（Quick 写码，待 Kiro 验收）—）"
    },
+   "sourceClips": [
+    "1447488323845509121"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -770,6 +783,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1478114309263839244",
+    "1593215065423245313"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -818,6 +835,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-21 战役管线端到端跑通（十二门徒 Bad North））"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -867,6 +885,7 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -916,6 +935,7 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -964,6 +984,7 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -1016,6 +1037,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-21 战役管线端到端跑通（十二门徒 Bad North））"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -1064,6 +1086,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-21 战役管线端到端跑通（十二门徒 Bad North））"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -1112,6 +1135,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-24（续五）：补学「67帧3D模块逐步拼装」收口（wfc 线 A）"
    },
+   "sourceClips": [
+    "787319655648100352"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1161,6 +1187,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1238474550511308800"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1211,6 +1240,11 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "802496920790777856",
+    "806856212260278272",
+    "818857408848130048"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1259,6 +1293,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1022855252574437376"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1308,6 +1345,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1212732478458343424",
+    "1259838941299183619"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1357,6 +1398,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1331905048801144836"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1405,6 +1449,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1331905048801144836"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1453,6 +1500,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1331905048801144836"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1501,6 +1551,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1371191380773629956"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1550,6 +1603,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1313837640366596096"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1598,6 +1654,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1195463004919357443"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1648,6 +1707,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1401145625572425728",
+    "1430224300003545091"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1698,6 +1761,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1189109278361165825",
+    "1279107097108635649"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1747,6 +1814,61 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "793545297376972801"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "build.painted-cabin",
+   "name": "手绘橙木屋材质 + 笔触保持 mip 链（原创重构）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4c.js",
+   "line": "combat",
+   "lineName": "战斗反馈",
+   "lines": [
+    "combat"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#777501038274281472",
+    "2": "townscaper-web/REACode/src/mipcustom.js",
+    "3": "townscaper-web/REACodeRefactoring/src/build/painted-cabin.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#build.painted-cabin",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#build.painted-cabin",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.painted-cabin.json#build.painted-cabin"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "777501038274281472",
+    "777596437534240768"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1796,6 +1918,62 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1710031224838771027",
+    "1712088611934371876",
+    "1714613599035863191"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "build.prop-anim",
+   "name": "道具出现 / 消失动画（槽位复用）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "building",
+   "lineName": "建筑",
+   "lines": [
+    "building"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1246074663546916873",
+    "2": "townscaper-web/REACode/src/propanim.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/prop-anim.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#build.prop-anim",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#build.prop-anim",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.prop-anim.json#build.prop-anim"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1246074663546916873"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1844,6 +2022,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1209519206233968641"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1858,8 +2039,8 @@
    "lineName": "描线与纹理",
    "lines": [
     "lines",
-    "navigation",
-    "atlas"
+    "atlas",
+    "navigation"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -1894,6 +2075,14 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1241096929490149376",
+    "1430227487376781317",
+    "1764958522398146667",
+    "1765041830461055127",
+    "1765115069837221962",
+    "978211952504852480"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1943,6 +2132,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1257213678056857600"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -1991,6 +2183,61 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1174406613031170049"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "build.town-growth",
+   "name": "小镇逐格整块长出（生长回放）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "shore",
+   "lineName": "岸线",
+   "lines": [
+    "shore",
+    "light"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1215642481162887168",
+    "2": "townscaper-web/REACode/src/demo.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/town-growth.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#build.town-growth",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#build.town-growth",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/build.town-growth.json#build.town-growth"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1215642481162887168"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2041,6 +2288,12 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1189902695303458816",
+    "1189908238566903808",
+    "1197909675443916803",
+    "1238474550511308800"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -2091,6 +2344,11 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R55 开发（Quick 写码，NOT_RUN，待 K）"
    },
+   "sourceClips": [
+    "1164926304640229376",
+    "1579483114178768898",
+    "1751932427272909032"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2141,6 +2399,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R54 开发（Quick 写码，NOT_RUN，待 K）"
    },
+   "sourceClips": [
+    "1579483114178768898",
+    "1751932427272909032"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2191,6 +2453,60 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1579483114178768898"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "camera.mixed-perspective",
+   "name": "混合透视对照卡（竖线平行 vs 汇聚）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "camera",
+   "lineName": "镜头",
+   "lines": [
+    "camera"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1310503825510367232",
+    "2": "townscaper-web/REACode/engine/mixedpersp.html",
+    "3": "townscaper-web/REACodeRefactoring/src/core/mixed-perspective.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#camera.mixed-perspective",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#camera.mixed-perspective",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/camera.mixed-perspective.json#camera.mixed-perspective"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1310503825510367232"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2240,6 +2556,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "987267068495003648"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2289,6 +2608,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "816332161036984320"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2337,6 +2659,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "974325184525201409"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2386,6 +2711,115 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "816743289500106752",
+    "972829402873716737"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "combat.dust-puffs",
+   "name": "行走扬尘（尘团 AO）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "light",
+   "lineName": "光照",
+   "lines": [
+    "light",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#823848950553780226",
+    "2": "townscaper-web/REACode/src/navribbon.js",
+    "3": "townscaper-web/REACodeRefactoring/src/badnorth/battle-c04.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#combat.dust-puffs",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#combat.dust-puffs",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/combat.dust-puffs.json#combat.dust-puffs"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "823848950553780226"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "combat.island-snapshot",
+   "name": "战役图岛快照（64² + 锐化）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "atlas",
+   "lineName": "精灵表示",
+   "lines": [
+    "atlas",
+    "campaign",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#911913981731885056",
+    "2": "townscaper-web/REACode/src/snapshot64.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/island-snapshot.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#combat.island-snapshot",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#combat.island-snapshot",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/combat.island-snapshot.json#combat.island-snapshot"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "911913981731885056"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2435,6 +2869,11 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1022573208590057472",
+    "903647529203634176",
+    "984813819280191488"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2483,6 +2922,63 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1022573208590057472",
+    "820977247083528192",
+    "903647529203634176",
+    "984813819280191488"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "combat.phalanx-formation",
+   "name": "Bad North 方阵站位 + 分层兵模 + 朝向 gizmo + navmesh 线框（原创重构）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4c.js",
+   "line": "combat",
+   "lineName": "战斗反馈",
+   "lines": [
+    "combat"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#817323301357948928",
+    "2": "townscaper-web/REACode/src/navgrid.js",
+    "3": "townscaper-web/REACodeRefactoring/src/badnorth/phalanx-formation.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#combat.phalanx-formation",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#combat.phalanx-formation",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/combat.phalanx-formation.json#combat.phalanx-formation"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "817323301357948928"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2531,6 +3027,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "972829402873716737"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2580,6 +3079,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1670064751181791233"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2593,8 +3095,7 @@
    "line": "combat",
    "lineName": "战斗反馈",
    "lines": [
-    "combat",
-    "navigation"
+    "combat"
    ],
    "level": 7,
    "strictLevel": 7,
@@ -2629,6 +3130,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "912691357440978945"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2678,6 +3182,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1427721874490933250"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2726,6 +3233,11 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1056990611738451968",
+    "1056992291108413446",
+    "1056999668486471682"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -2774,6 +3286,12 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1015140880666300416",
+    "1015142746372366336",
+    "1015149712469524480",
+    "1015151731804721152"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2823,6 +3341,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1258421104756097029"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2871,6 +3392,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1151152046055272449"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2919,6 +3443,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R40 开发 —— 镜头真实飞一圈；夜间重建第一版；指）"
    },
+   "sourceClips": [
+    "1727315611959865407"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -2968,6 +3495,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1042732450730913793",
+    "1582293326815862786"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3018,6 +3549,11 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [
+    "1056990611738451968",
+    "1258421104756097029",
+    "837027901853810688"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3066,6 +3602,10 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [
+    "1890018647655272491",
+    "1897266928961700215"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3114,6 +3654,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1061221291137605633",
+    "1105131621391495176"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3162,6 +3706,9 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [
+    "987267068495003648"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3211,6 +3758,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续：relief 实景 e2e 跑通 + rel）"
    },
+   "sourceClips": [
+    "1260586697538113537",
+    "1724449858369568780"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3259,6 +3810,10 @@
     "basis": "meta",
     "label": "能力 meta.added 登记"
    },
+   "sourceClips": [
+    "1699038611125985317",
+    "1699146321318314094"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3307,6 +3862,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "901469409579061248"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3356,6 +3914,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-15 能力网、场景诊断、网格线第一项能力、十二门徒地形对照）"
    },
+   "sourceClips": [
+    "1120036868966502401"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3404,6 +3965,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "902103473365417984"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3454,6 +4018,115 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1458921394855718917",
+    "1584623053061099520"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "grid.infinite-relax",
+   "name": "无限四边格流式松弛（焦点漫游）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "grid",
+   "lineName": "网格",
+   "lines": [
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1332410042784641026",
+    "2": "townscaper-web/REACode/src/quadinf.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/infinite.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.infinite-relax",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.infinite-relax",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/grid.infinite-relax.json#grid.infinite-relax"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1151137783785771008",
+    "1151770831619534848",
+    "1302686201401442309",
+    "1332410042784641026"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "grid.kinds",
+   "name": "三种纯格对照（六边 / 方 / 三角）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "grid",
+   "lineName": "网格",
+   "lines": [
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1670790425232175108",
+    "2": "townscaper-web/REACode/src/gridmodes.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/grid-kinds-c08.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.kinds",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.kinds",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/grid.kinds.json#grid.kinds"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1670790425232175108"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3503,6 +4176,60 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1447494168448753667"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "grid.radial-patch",
+   "name": "径向 / 庭院补丁嵌入（平顶上）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "grid",
+   "lineName": "网格",
+   "lines": [
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1301816247479345152",
+    "2": "townscaper-web/REACode/src/gridpatch.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/radial-patch.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.radial-patch",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.radial-patch",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/grid.radial-patch.json#grid.radial-patch"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1301816247479345152"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3552,6 +4279,60 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1384958097542819845"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "grid.trigraph-insert",
+   "name": "trigraph 增量插点（新边高亮）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "grid",
+   "lineName": "网格",
+   "lines": [
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1677242779162877952",
+    "2": "townscaper-web/REACode/src/triGraph.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/trigraph.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.trigraph-insert",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.trigraph-insert",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/grid.trigraph-insert.json#grid.trigraph-insert"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1677242779162877952"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3601,6 +4382,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "810157485638189056",
+    "816748103193817088"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -3649,6 +4434,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1270725616430530566",
+    "1273520600221433857"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3698,6 +4487,11 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1205420678859632640",
+    "1590669875869286400",
+    "1707490274425884929"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -3747,6 +4541,12 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1244892370392489989",
+    "1580158269267406849",
+    "1590669875869286400",
+    "959530111187013632"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -3796,6 +4596,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1593215065423245313",
+    "959530111187013632"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -3845,6 +4649,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1015142746372366336"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -3894,6 +4701,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "926903893866541057",
+    "931196707236392960"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -3942,6 +4753,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1237305125070426112",
+    "1580846877855338497"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -3991,6 +4806,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1481661852887265288"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -4041,6 +4859,11 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1168571866405097472",
+    "1313840428685447170",
+    "1580835075629133825"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -4092,7 +4915,65 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1168571866405097472",
+    "931196707236392960"
+   ],
    "inPage": false,
+   "inLineage": true
+  },
+  {
+   "id": "lines.blotch-atlas",
+   "name": "世界空间色斑图集 + 崖肩舌状渗出",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "lines",
+   "lineName": "描线与纹理",
+   "lines": [
+    "lines"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1704246032626762189",
+    "2": "townscaper-web/REACode/engine/blotch.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/blotch-atlas.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#lines.blotch-atlas",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#lines.blotch-atlas",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/lines.blotch-atlas.json#lines.blotch-atlas"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1696864977171189980",
+    "1696896119794479541",
+    "1703750394164199473",
+    "1704246032626762189"
+   ],
+   "inPage": true,
    "inLineage": true
   },
   {
@@ -4141,6 +5022,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1707497006640365880"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4190,6 +5074,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1590674061092212738"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4239,6 +5126,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1178731576982724611"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4288,6 +5178,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1458921394855718917",
+    "1459169210752507904"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4338,6 +5232,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1480635131614355459",
+    "1707490932017279035"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4387,6 +5285,14 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1022855252574437376",
+    "1410697531424714752",
+    "837027901853810688",
+    "877995885250138119",
+    "984703192465330176",
+    "995034777756536833"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4436,6 +5342,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1298689301488775169"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4484,6 +5393,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续：relief 实景 e2e 跑通 + rel）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4533,6 +5443,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-22 Bad North 方向 · 连绵圆润山形 + BN/To）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4581,6 +5492,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-22 Bad North 方向 · 连绵圆润山形 + BN/To）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4629,6 +5541,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-30 圣城台地山 + 港口扶手栈道（用户：栈道修到港口，维京人上）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4678,6 +5591,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4726,6 +5640,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-22 Bad North 方向 · 连绵圆润山形 + BN/To）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4774,6 +5689,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4822,6 +5738,161 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-30 圣城台地山 + 港口扶手栈道（用户：栈道修到港口，维京人上）"
    },
+   "sourceClips": [],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "navigation.bary-gizmo",
+   "name": "重心坐标 gizmo（RGB 权重绕行）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "navigation",
+   "lineName": "导航",
+   "lines": [
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#974579499802202113",
+    "2": "townscaper-web/REACode/src/barycentric.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/bary-gizmo.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#navigation.bary-gizmo",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#navigation.bary-gizmo",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/navigation.bary-gizmo.json#navigation.bary-gizmo"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "974564862729838592",
+    "974579499802202113"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "navigation.vertex-dual",
+   "name": "顶点对偶网脉冲",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "navigation",
+   "lineName": "导航",
+   "lines": [
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#959752525867036672",
+    "2": "townscaper-web/REACode/src/dual.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/vertex-dual.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#navigation.vertex-dual",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#navigation.vertex-dual",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/navigation.vertex-dual.json#navigation.vertex-dual"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "959752525867036672"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "navigation.visibility",
+   "name": "导航图可见性射线（穿门洞）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "navigation",
+   "lineName": "导航",
+   "lines": [
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#810878197134950401",
+    "2": "townscaper-web/REACode/engine/world.html",
+    "3": "townscaper-web/REACodeRefactoring/src/world/visibility.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#navigation.visibility",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#navigation.visibility",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/navigation.visibility.json#navigation.visibility"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "810878197134950401"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -4872,6 +5943,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-12 113条待办逐项核销/分类；补首项实际物件能力）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4921,6 +5993,7 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -4971,6 +6044,7 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -5020,6 +6094,7 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -5069,6 +6144,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1768627849529893109"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5118,6 +6196,14 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1237305125070426112",
+    "1580835075629133825",
+    "1580845127207387137",
+    "1580846877855338497",
+    "1582757294672314368",
+    "1791049306213912823"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5167,6 +6253,11 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1168168400155267072",
+    "1168571866405097472",
+    "793557992931266561"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5216,6 +6307,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1017355723171344385",
+    "929417420921556993"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5266,6 +6361,12 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1063115611289645057",
+    "1480635131614355459",
+    "1707490932017279035",
+    "1786014232594485497"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5314,6 +6415,13 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1190191289922465793",
+    "1305948413872267265",
+    "1305951750638231552",
+    "1704218784028905984",
+    "1705195380457996629"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5364,6 +6472,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1313840428685447170"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5414,6 +6525,11 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1197909675443916803",
+    "1298689301488775169",
+    "1313841094069817344"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5464,6 +6580,11 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "784847588893814785",
+    "784847933686575104",
+    "787319655648100352"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5513,6 +6634,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1215644531221311488",
+    "1849732997945110651"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5562,6 +6687,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1783792917183606829"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5611,6 +6739,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1215644531221311488"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5661,6 +6792,11 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1781405550061687016",
+    "1783792917183606829",
+    "1849732997945110651"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5712,6 +6848,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1215644531221311488",
+    "1783792917183606829"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5761,6 +6901,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1849730611964973481",
+    "1849732997945110651"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5810,6 +6954,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1338825080844021760",
+    "1338829205157646336"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5860,6 +7008,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1243228419162341379",
+    "1852334860137849222"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5908,6 +7060,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "906207980802252801"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -5957,6 +7112,10 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "943230624369868800",
+    "959530111187013632"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6006,6 +7165,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "943230624369868800"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6056,6 +7218,13 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "926834721392340992",
+    "926890207298899969",
+    "926903893866541057",
+    "931196707236392960",
+    "958410200146497537"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6104,6 +7273,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R46 开发（Quick 写码，NOT_RUN）——地）"
    },
+   "sourceClips": [
+    "1447488323845509121"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6151,6 +7323,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1798310423554658732"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6199,6 +7374,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R45 开发（Quick 写码，NOT_RUN）——原）"
    },
+   "sourceClips": [
+    "781957658597269506"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6247,6 +7425,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R42 开发（Quick 写码，NOT_RUN）——嫁）"
    },
+   "sourceClips": [
+    "1671808851895627776"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6295,6 +7476,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R43 开发（Quick 写码，NOT_RUN）——嫁）"
    },
+   "sourceClips": [
+    "1669315384619540487"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6345,6 +7529,11 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1769691526924292506",
+    "1795831296952041691",
+    "1798310423554658732"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6395,6 +7584,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1795831296952041691"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6443,6 +7635,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R46 开发（Quick 写码，NOT_RUN）——地）"
    },
+   "sourceClips": [
+    "1447488323845509121"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6492,6 +7687,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-23 夜：R44 开发（Quick 写码，NOT_RUN）——河）"
    },
+   "sourceClips": [
+    "1447488323845509121",
+    "1769691526924292506"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6542,6 +7741,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1481661852887265288",
+    "1482011744843223042"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6591,6 +7794,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-12 继续补场景执行接口：感知色板与层次）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -6639,6 +7843,7 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-12 继续补场景执行接口：感知色板与层次）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -6687,6 +7892,7 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -6736,6 +7942,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-24（续）：补学 #6「185帧台地诊断」落地（grid 线 A）"
    },
+   "sourceClips": [
+    "815236105079398400"
+   ],
    "inPage": false,
    "inLineage": true
   },
@@ -6784,6 +7993,7 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -6832,6 +8042,7 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -6882,7 +8093,61 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "931196707236392960"
+   ],
    "inPage": false,
+   "inLineage": true
+  },
+  {
+   "id": "shore.float-bands",
+   "name": "浮力色带：平流场在真实地形上流动",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "shore",
+   "lineName": "岸线",
+   "lines": [
+    "shore"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1664565063552847873",
+    "2": "townscaper-web/REACode/src/floatprobe.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/float-bands.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#shore.float-bands",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#shore.float-bands",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/shore.float-bands.json#shore.float-bands"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1664565063552847873"
+   ],
+   "inPage": true,
    "inLineage": true
   },
   {
@@ -6931,6 +8196,63 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1189908238566903808",
+    "1584623053061099520",
+    "1670794261669769217"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "terrain.bent-strata",
+   "name": "地层贴岸弯曲（rq 地层线）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain",
+    "light"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579474420749725696",
+    "2": "townscaper-web/REACode/src/squarehex.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/terrainmesh.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#terrain.bent-strata",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.bent-strata",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.bent-strata.json#terrain.bent-strata"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1579474420749725696"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -6979,6 +8301,60 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1798310423554658732"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "terrain.field-surface",
+   "name": "场面：surface-nets 崩散重组（黏土分身）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#832633189277409280",
+    "2": "townscaper-web/REACode/learn/data.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/field-surface.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#terrain.field-surface",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.field-surface",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.field-surface.json#terrain.field-surface"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "832633189277409280"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7028,6 +8404,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1669315384619540487"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7076,6 +8455,112 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1671840905957978113"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "terrain.island-stages-viz",
+   "name": "岛生成器分阶段计时可视化（帐篷 → 点阵 → 线稿 → 线网 → 等高线 → 着色）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "terrain",
+   "lineName": "地形",
+   "lines": [
+    "terrain"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1448039167057879048",
+    "2": "townscaper-web/REACode/src/triisland.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/island-viz-c09.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#terrain.island-stages-viz",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.island-stages-viz",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.island-stages-viz.json#terrain.island-stages-viz"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1448039167057879048"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "terrain.jagged-grass",
+   "name": "锯齿边草地片（原创重构）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4c.js",
+   "line": "combat",
+   "lineName": "战斗反馈",
+   "lines": [
+    "combat"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#777501038274281472",
+    "2": "townscaper-web/REACode/src/grassplot.js",
+    "3": "townscaper-web/REACodeRefactoring/src/terrain/jagged-grass.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#terrain.jagged-grass",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.jagged-grass",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.jagged-grass.json#terrain.jagged-grass"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "777501038274281472",
+    "777596437534240768"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7126,6 +8611,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-24（续四）：补学「109帧黄色薄平台」机制收口（terrain）"
    },
+   "sourceClips": [
+    "781957658597269506"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7174,6 +8662,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1671808851895627776"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7223,6 +8714,10 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1447488323845509121",
+    "1769691526924292506"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -7272,6 +8767,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1163836000688365571"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7322,6 +8820,61 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1769691526924292506",
+    "1795831296952041691"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "terrain.rock-island-stages",
+   "name": "岩岛五阶段管线（线框→着色→切角→实体）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "grid",
+   "lineName": "网格",
+   "lines": [
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1471817524148940807",
+    "2": "townscaper-web/REACode/src/squarehex.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/rock-island-c08.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#terrain.rock-island-stages",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.rock-island-stages",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.rock-island-stages.json#terrain.rock-island-stages"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1471817524148940807"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7370,6 +8923,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1708815475801505819"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7418,6 +8974,63 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1707490274425884929",
+    "1707490932017279035",
+    "1707497006640365880"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "terrain.soft-normals",
+   "name": "软法线平滑（法线刺猬图）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "light",
+   "lineName": "光照",
+   "lines": [
+    "light",
+    "terrain"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1062374549407350790",
+    "2": "townscaper-web/REACode/engine/normalsmooth.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/meshwriter.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#terrain.soft-normals",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#terrain.soft-normals",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.soft-normals.json#terrain.soft-normals"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1062374549407350790"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7468,6 +9081,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1063115611289645057",
+    "1447488323845509121"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7516,6 +9133,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1489193847422865410"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7565,6 +9185,113 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "906416813810049025",
+    "906425294533394432"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "tools.coroutine-budget",
+   "name": "嵌套协程按帧预算摊格",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "tools",
+   "lineName": "工具",
+   "lines": [
+    "tools"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#863019585162932224",
+    "2": "townscaper-web/REACode/src/coroutine.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/coroutine.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#tools.coroutine-budget",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#tools.coroutine-budget",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/tools.coroutine-budget.json#tools.coroutine-budget"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "863019585162932224"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "tools.save-string",
+   "name": "存档串往返（编码覆盖格 + 逐格对账）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "tools",
+   "lineName": "工具",
+   "lines": [
+    "tools",
+    "light"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1198957499027795969",
+    "2": "townscaper-web/REACode/src/savestring.js",
+    "3": "townscaper-web/REACodeRefactoring/src/world/save.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#tools.save-string",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#tools.save-string",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/tools.save-string.json#tools.save-string"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1198957499027795969"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7614,6 +9341,62 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1724449858369568780"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "ui.game-hud",
+   "name": "游戏 UI：倾斜按钮菜单 + 图标工具条 + 拓扑直线光标",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "ui-decoration",
+   "lineName": "界面装饰",
+   "lines": [
+    "ui-decoration",
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1242824460325052417",
+    "2": "townscaper-web/REACode/src/uikit.js",
+    "3": "townscaper-web/REACodeRefactoring/src/ui/game-ui-c06.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#ui.game-hud",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.game-hud",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/ui.game-hud.json#ui.game-hud"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1201179450668441600",
+    "1242824460325052417"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7663,6 +9446,113 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "827561690896162816"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "ui.slot-portrait",
+   "name": "槽位随机头像（剪影立牌）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "combat",
+   "lineName": "战斗反馈",
+   "lines": [
+    "combat"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#958371606350454784",
+    "2": "townscaper-web/REACode/src/portrait.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/part-random.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#ui.slot-portrait",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.slot-portrait",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/ui.slot-portrait.json#ui.slot-portrait"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1010979395719319552",
+    "958371606350454784"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "ui.unit-confirm-ring",
+   "name": "下令确认弹窗（白色六环 + Move / Select·Move·Swap）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "ui-decoration",
+   "lineName": "界面装饰",
+   "lines": [
+    "ui-decoration",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1016680972610359298",
+    "2": "townscaper-web/REACode/src/uikit.js",
+    "3": "townscaper-web/REACodeRefactoring/src/badnorth/battle-c03.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#ui.unit-confirm-ring",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.unit-confirm-ring",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/ui.unit-confirm-ring.json#ui.unit-confirm-ring"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1016680972610359298"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7712,6 +9602,12 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1580158269267406849",
+    "1590669875869286400",
+    "1849427564034498642",
+    "959530111187013632"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -7760,6 +9656,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1007587828992266240"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7808,6 +9707,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1007587825024425984"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7858,6 +9760,11 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1215644531221311488",
+    "1849732997945110651",
+    "1991101097818403263"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -7907,6 +9814,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1007587817021636609",
+    "1007587821220229120"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -7955,6 +9866,9 @@
     "basis": "file-mtime",
     "label": "登记文件最后修改时间（加入日期不晚于此）"
    },
+   "sourceClips": [
+    "1758251637280268481"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8004,6 +9918,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1007587812462530561"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8053,6 +9970,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1666429884208381953"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8101,8 +10021,118 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "906207980802252801",
+    "926903893866541057",
+    "943230624369868800"
+   ],
    "inPage": true,
    "inLineage": false
+  },
+  {
+   "id": "wfc.pipe-repair",
+   "name": "管道 tileset 漏口修复（红框 → 接通）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "wfc",
+   "lineName": "模块约束",
+   "lines": [
+    "wfc",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#793806535898136576",
+    "2": "townscaper-web/REACode/src/piperepair.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/pipe-repair.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#wfc.pipe-repair",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.pipe-repair",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.pipe-repair.json#wfc.pipe-repair"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "793806535898136576"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "wfc.slot-trace",
+   "name": "WFC 槽位求解回放 + 局部修复",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "wfc",
+   "lineName": "模块约束",
+   "lines": [
+    "wfc"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "label": "L7（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#865200072685912064",
+    "2": "townscaper-web/REACode/src/slotsolve.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/wfc.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#wfc.slot-trace",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.slot-trace",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.slot-trace.json#wfc.slot-trace"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "793806535898136576",
+    "795010582239997952",
+    "865200072685912064"
+   ],
+   "inPage": true,
+   "inLineage": true
   },
   {
    "id": "world.ink",
@@ -8152,6 +10182,11 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1147881669350891521",
+    "1751945034851570056",
+    "931196707236392960"
+   ],
    "inPage": true,
    "inLineage": false
   },
@@ -8202,6 +10237,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "781957658597269506"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8252,6 +10290,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "794993371261665280"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8300,6 +10341,9 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "798580832906739712"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8350,6 +10394,10 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "926903893866541057",
+    "931196707236392960"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8396,6 +10444,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1751945034851570056"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8442,6 +10493,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1244892370392489989"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8489,6 +10543,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "768886648625061889"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8536,6 +10593,58 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1243228419162341379"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "grid.graph-bands",
+   "name": "图分带：BFS 外扩 + 桥（曼陀罗）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4a.js",
+   "line": "grid",
+   "lineName": "网格",
+   "lines": [
+    "grid"
+   ],
+   "level": 6,
+   "strictLevel": 3,
+   "label": "L6（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1490068909042642944",
+    "2": "townscaper-web/REACode/src/mandala.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/graph-bands-c08.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.graph-bands",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.graph-bands"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1490068909042642944"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8583,6 +10692,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1244892370392489989"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8630,6 +10742,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1273520600221433857"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8675,6 +10790,7 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [],
    "inPage": true,
    "inLineage": true
   },
@@ -8722,6 +10838,112 @@
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
+   "sourceClips": [
+    "1338825080844021760",
+    "1338829205157646336",
+    "1768627849529893109"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "tools.qa-monkey",
+   "name": "猴子 QA（种子化随机编辑流）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4b.js",
+   "line": "tools",
+   "lineName": "工具",
+   "lines": [
+    "tools",
+    "palette",
+    "light"
+   ],
+   "level": 6,
+   "strictLevel": 3,
+   "label": "L6（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1344290848180203523",
+    "2": "townscaper-web/REACode/src/palette.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/qa-monkey.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#tools.qa-monkey",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#tools.qa-monkey"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1344290848180203523"
+   ],
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "ui.lang-capsule",
+   "name": "语言胶囊控件（左右箭头循环 11 种语言，原创重构）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/p4c.js",
+   "line": "ui-decoration",
+   "lineName": "界面装饰",
+   "lines": [
+    "ui-decoration",
+    "combat"
+   ],
+   "level": 6,
+   "strictLevel": 3,
+   "label": "L6（缺 ④）",
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1277554535297236994",
+    "2": "townscaper-web/REACode/src/langswitch.js",
+    "3": "townscaper-web/REACodeRefactoring/src/ui/lang-capsule.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#ui.lang-capsule",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.lang-capsule"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-07",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "sourceClips": [
+    "1277554535297236994"
+   ],
    "inPage": true,
    "inLineage": true
   },
@@ -8769,6 +10991,9 @@
     "basis": "first-seen",
     "label": "成熟度脚本第一次见到它"
    },
+   "sourceClips": [
+    "1768627849529893109"
+   ],
    "inPage": true,
    "inLineage": true
   }

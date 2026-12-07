@@ -50,6 +50,8 @@ const SELF_TESTS = new Set(['capability-maturity.test.mjs', 'recent-additions.te
 const E2E_UI_DIRS = new Set(['capability-contracts-e2e', 'capability-maturity-e2e', 'recent-additions-e2e', 'layer-focus-e2e', 'auto-preload-e2e', 'defaults-panel-e2e', 'defaults-buttons-e2e', 'nightly-panel-e2e', 'seed-report-e2e', 'before-after-e2e']);
 const SCENE_EXEC = (c) => ['editor', 'live', 'code'].includes(c.mode);
 const sceneClips = (c) => [...new Set([...(c.sourceVideos || []), ...(c.learn || []), ...(c.related || []), ...(c.provenance?.records || []).map((r) => r.id)].map(String).filter((id) => /^\d{16,20}$/.test(id)))];
+// 能力自己写明的来源视频（不含 related 这类“相关”松链接）
+const declaredClips = (c) => [...new Set([...(c.sources || []), ...(c.sourceVideos || []), ...(c.learn || []), ...(c.provenance?.records || []).map((r) => r.id)].map(String).filter((id) => /^\d{16,20}$/.test(id)))];
 const libMods = (c) => (c.sources || []).filter((x) => x.includes('REACodeRefactoring/')).map((x) => x.split('REACodeRefactoring/')[1]);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const quoted = (id) => new RegExp('[\'"`]' + esc(id) + '[\'"`]');
@@ -175,10 +177,11 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
   // 能力全集（按 ID 去重）：记下它来自哪一层、登记在哪个文件
   const caps = new Map();
   const put = (c, layer, origin, file, extra = {}) => {
-    const cur = caps.get(c.id) || { id: c.id, name: c.name, tier: layer === 'planet' ? 'planet' : layer === 'object' ? 'object' : 'scene', layer, origin, file, meta: c, clips: new Set(), modules: new Set(), raw: [], lines: new Set() };
+    const cur = caps.get(c.id) || { id: c.id, name: c.name, tier: layer === 'planet' ? 'planet' : layer === 'object' ? 'object' : 'scene', layer, origin, file, meta: c, clips: new Set(), declared: new Set(), modules: new Set(), raw: [], lines: new Set() };
     for (const p of [...(c.sources || []), ...(c.ideas || [])]) if (typeof p === 'string') cur.raw.push(p);
     for (const m of [...(extra.modules || []), ...(c.modules || [])]) if (typeof m === 'string') cur.modules.add(m);
     for (const id of extra.clips || []) cur.clips.add(String(id));
+    for (const id of declaredClips(c)) cur.declared.add(id);
     if (c.line && realLines.has(c.line)) cur.lines.add(c.line);
     if (!cur.added && /^\d{4}-\d{2}-\d{2}$/.test(String(c.added || ''))) cur.added = c.added;
     caps.set(c.id, cur);
@@ -228,6 +231,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
     const lines = [...c.lines], line = c.meta.line && realLines.has(c.meta.line) ? c.meta.line : lines[0] || null;
     rows.push({ id: c.id, name: c.name, tier: c.tier, layer: c.layer, origin: c.origin, file: c.file, line, lineName: line ? realLines.get(line) : null, lines,
       level: m.level, strictLevel: m.strictLevel, label: m.label, reached: m.reached, missing: m.missing, evidence: m.evidence, basis, added,
+      sourceClips: [...c.declared].filter((id) => learnText.includes(id)).sort(),
       inPage: pageExec.some((x) => x.id === c.id), inLineage: scriptExec.some((x) => x.id === c.id) });
   }
   rows.sort((a, b) => b.level - a.level || a.id.localeCompare(b.id));

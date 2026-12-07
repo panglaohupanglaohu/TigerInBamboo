@@ -92,6 +92,11 @@ test('全景：四段全通 / 缺口计数同源，分组与 Sankey 每列合计
   assert.equal(C.videosRebuiltPartial, C.videosRebuilt - C.videosFullChain);
   assert.equal(C.videosNotRebuilt, C.videos - C.videosRebuilt);
   assert.equal(C.videosNoCap, V.filter((v) => !v.caps.length).length);
+  // P4 分诊：判不适用只从缺口统计里减掉，原口径不变
+  assert.equal(C.videosNA, V.filter((v) => v.triage?.verdict === 'na').length);
+  assert.equal(C.gapNoCap, V.filter((v) => !v.caps.length && v.triage?.verdict !== 'na').length);
+  assert.equal(C.gapNotRebuilt, V.filter((v) => !v.rebuilt.length && v.triage?.verdict !== 'na').length);
+  for (const v of V.filter((x) => x.triage?.verdict === 'na')) assert.ok(v.triage.basis, v.id + ' 判不适用必须写依据');
   assert.equal(V.filter((v) => v.branch === null).length, C.videosNoCap, '没进能力树 = 没有主分支');
   for (const by of ['branch', 'line', 'round']) {
     const G = groupVideos(model, by), ids = G.flatMap((g) => g.items.map((v) => v.id));

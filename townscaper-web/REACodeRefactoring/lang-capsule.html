@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<!-- P4c 原创重构：语言胶囊控件（1277554535297236994）；模块 src/ui/lang-capsule.js，复用 src/ui/lang-switch.js 的 FRAME / fitText -->
+<meta charset="utf-8" />
+<title>语言胶囊 — 左右箭头循环 11 种语言（1277554535297236994）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1317; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  canvas { display: block; border-radius: 5px; cursor: pointer; }
+  #hud {
+    color: #e8ebef; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; padding: 12px 14px; background: #14161a; border-radius: 8px;
+    border: 1px solid #262b33;
+  }
+  #hud b { color: #7fd3a0; }
+  #hud .dim { color: #8b94a3; }
+</style>
+</head>
+<body>
+<canvas id="c" width="760" height="360"></canvas>
+<div id="hud">…</div>
+
+<script type="module">
+/**
+ * 上半：放大 3 倍的胶囊控件——点左 / 右箭头、或按 ← / →，空格切换自动轮换（周期 = 片中实测停留中位数）。
+ * 外框每帧按同一 FRAME 画，只有中间文字在变；文字条下方的细线是 capsuleLayout 估算的文字宽度。
+ * 下半：片中逐帧实测的 11 种语言时间轴（切换帧号 / 停留帧数），当前语言高亮。
+ */
+import { CAPSULE_LANGS, WRAP_FRAME, VIDEO_FPS, CAPSULE_COLORS, initState, reduce, labelOf, measuredDwells, capsuleLayout, hitArrow } from './src/ui/lang-capsule.js';
+import { FRAME } from './src/ui/lang-switch.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const hud = document.getElementById('hud');
+const W = cv.width, H = cv.height;
+const S = 3, OX = (W - FRAME.pillW * S) / 2, OY = 40;
+const dw = measuredDwells();
+
+let state = initState(0), auto = true, acc = 0, last = performance.now();
+const measure = (label, px) => { ctx.font = `${px}px ui-monospace, Menlo, monospace`; return ctx.measureText(label).width; };
+
+function poly(pts, fill) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, OX + x * S, OY + y * S));
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+}
+
+function draw() {
+  const label = labelOf(state), L = capsuleLayout(label, { measure });
+  ctx.fillStyle = '#0e1317'; ctx.fillRect(0, 0, W, H);
+  poly(L.outline, CAPSULE_COLORS.fill);
+  ctx.strokeStyle = CAPSULE_COLORS.frame; ctx.lineWidth = 2; ctx.stroke();
+  poly(L.leftArrow, CAPSULE_COLORS.ink); poly(L.rightArrow, CAPSULE_COLORS.ink);
+  ctx.fillStyle = CAPSULE_COLORS.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${L.text.px * S}px ui-monospace, Menlo, monospace`;
+  ctx.fillText(label, OX + L.text.cx * S, OY + (L.h / 2) * S + 1);
+  ctx.fillStyle = '#7fd3a0'; ctx.fillRect(OX + L.text.x0 * S, OY + L.h * S + 8, (L.text.x1 - L.text.x0) * S, 3);
+
+  // 时间轴：横向按帧号排布
+  const tx = 40, tw = W - 80, ty = 230, fx = (f) => tx + (f / WRAP_FRAME) * tw;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = '11px ui-monospace, Menlo, monospace';
+  CAPSULE_LANGS.forEach((l, i) => {
+    const x0 = fx(l.frame), x1 = fx(l.frame + dw.frames[i]), on = i === state.index;
+    ctx.fillStyle = on ? '#7fd3a0' : i % 2 ? '#2a3a3d' : '#33484b';
+    ctx.fillRect(x0, ty, x1 - x0 - 1, 18);
+    ctx.save(); ctx.translate(x0 + 3, ty + 32); ctx.rotate(Math.PI / 5);
+    ctx.fillStyle = on ? '#e8ebef' : '#8b94a3'; ctx.fillText(`${l.label} @${l.frame}`, 0, 0); ctx.restore();
+  });
+  ctx.fillStyle = '#8b94a3'; ctx.fillText(`→ ${CAPSULE_LANGS[0].label} @${WRAP_FRAME}（环绕）`, fx(WRAP_FRAME) - 150, ty - 8);
+
+  hud.innerHTML =
+    `<span class="dim">lang-capsule.js / 1277554535297236994</span>\n` +
+    `当前          <b>${label}</b>（${state.index + 1}/${CAPSULE_LANGS.length}）\n` +
+    `点击次数      ${state.clicks}\n` +
+    `自动轮换      ${auto ? '<b>开</b>' : '关'}，周期 ${dw.medianSeconds.toFixed(3)}s\n` +
+    `  <span class="dim">= 片中停留中位数 ${dw.medianFrames} 帧 @ ${VIDEO_FPS}fps</span>\n` +
+    `\n` +
+    `胶囊          ${L.w}×${L.h}（外框与标签无关）\n` +
+    `文字宽        ${(L.text.x1 - L.text.x0).toFixed(1)} / 可用 ${L.text.avail}px\n` +
+    `字号          ${L.text.px}px${L.text.clipped ? '（已缩）' : ''}\n` +
+    `\n` +
+    `<span class="dim">← / → 或点箭头切换，空格开关自动轮换</span>`;
+}
+
+cv.addEventListener('click', (e) => {
+  const r = cv.getBoundingClientRect();
+  const hit = hitArrow((e.clientX - r.left - OX) / S, (e.clientY - r.top - OY) / S);
+  if (hit) { state = reduce(state, { type: hit }); acc = 0; draw(); }
+});
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') state = reduce(state, { type: 'prev' });
+  else if (e.key === 'ArrowRight') state = reduce(state, { type: 'next' });
+  else if (e.key === ' ') auto = !auto;
+  else return;
+  acc = 0; draw();
+});
+
+function tick(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (auto) {
+    acc += dt;
+    if (acc >= dw.medianSeconds) { acc -= dw.medianSeconds; state = reduce(state, { type: 'set', index: state.index + 1 }); draw(); }
+  }
+  requestAnimationFrame(tick);
+}
+draw();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

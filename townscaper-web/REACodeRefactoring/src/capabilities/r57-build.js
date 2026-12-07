@@ -128,6 +128,8 @@ const italianWires = {
     id: 'build.italian-wires', layer: 'building', kind: '装饰', name: '意式楼间电线（双股垂线）', kind2: 'layer',
     summary: '在相邻高楼（≥3 层）之间拉双股电线：抛物线下垂 4.9% 跨距，两股间距由近端 2px 张到远端 4px，近墙一端有托架，远端 1/5 处挂小牌；走线沿用 R 的墙到墙射线裁剪与体素避让。',
     sources: ['1259838941299183619'],
+    // P4 嫁接：1212732478458343424 学习记录与重构落点同为 src/core/wire-route.js（楼间多股绳索走线），同一机制，记入 learn 不另开能力
+    learn: ['1212732478458343424'], learnBasis: { '1212732478458343424': 'where 含 src/core/wire-route.js（本能力 modules 同一走线模块）' },
     modules: ['src/life/italian-wires.js', 'src/core/wire-route.js'], ideas: ['townscaper-web/REACode/src/italianwires.js'],
     targets: '两栋 ≥3 层、隔街相对的建筑',
     keywords: ['电线', '晾衣绳', '意大利', '线', '街巷', 'wire', 'cable', 'italian', 'laundry'],

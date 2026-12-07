@@ -1,0 +1,32 @@
+{
+ "capability": "grid.trigraph-insert",
+ "schemaVersion": 1,
+ "pass": true,
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#grid.trigraph-insert",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
+ "arena": {
+  "fixture": "莫西斯湖真游戏页 + 实践目标场景 town",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/report.json"
+ },
+ "result": {
+  "verdict": "擂过",
+  "detail": "擂过：动画区外改后变化 4.26%（动画区 7.98%），放弃后差 0.127%，体素回原样，console 0",
+  "pixels": {
+   "animBefore": 0.07975,
+   "animLake": 0.06017,
+   "applyRaw": 0.04874,
+   "apply": 0.04257,
+   "revertRaw": 0.00299,
+   "revert": 0.00127,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.trigraph-insert-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.trigraph-insert-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.trigraph-insert-reverted.jpg"
+  }
+ }
+}

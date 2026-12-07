@@ -306,17 +306,20 @@ function renderPanorama(wrap, { model, U, query, group, phase = 'all', onFocus, 
   const chip = (key, n, label, cls = '') => { const c = el('span', undefined, 'lf-chip ' + cls); c.dataset.metric = key; c.append(el('b', String(n)), ' ' + label); return c; };
   sum.append(chip('full', C.videosFullChain, '四段全通（轮次 + 原版文件 + 重构能力 + 可执行能力）', 'ok'),
     chip('partial', C.videosRebuiltPartial, `到了重构、未全通（${C.videosRebuilt} − ${C.videosFullChain}）`),
-    chip('notRebuilt', C.videosNotRebuilt, '还没重构', 'bad'), chip('noCap', C.videosNoCap, '没进能力树（无可执行能力）', 'bad'));
+    chip('notRebuilt', C.gapNotRebuilt ?? C.videosNotRebuilt, '还没重构（不含判不适用）', 'bad'), chip('noCap', C.gapNoCap ?? C.videosNoCap, '没进能力树（无可执行能力，不含判不适用）', 'bad'),
+    chip('na', C.videosNA || 0, '判不适用（展示片 / 广告 / 无法解码，分诊依据见 video-triage.json）'));
   const gapList = (title, list, role) => {
-    const d = el('details', undefined, 'lf-gaps'); d.dataset.role = role; d.append(el('summary', `${title} ${list.length} 个 · 补学候选`));
+    const d = el('details', undefined, 'lf-gaps'); d.dataset.role = role; d.append(el('summary', `${title} ${list.length} 个 · ${role === 'na' ? '不计入缺口' : '补学候选'}`));
     const ul = el('ul');
     for (const v of list) { const li = el('li'), a = el('a', v.title); a.href = '#'; a.dataset.video = v.id; a.onclick = (e) => { e.preventDefault(); onFocus({ type: 'video', id: v.id }); };
       const stop = !v.rebuilt.length ? '停在初学' : v.rebuilt.length && !v.caps.length ? `停在重构（${v.rebuilt.map((b) => idx.rebuilt.get(b)?.name).filter(Boolean).join('、')}）` : '';
-      li.append(el('small', (v.date || '') + ' '), a, el('small', ` · ${v.statusLabel || ''}${stop ? ' · ' + stop : ''}`)); ul.append(li); }
+      li.append(el('small', (v.date || '') + ' '), a, el('small', role === 'na' ? ` · 判不适用：${v.triage?.basis || ''}` : ` · ${v.statusLabel || ''}${stop ? ' · ' + stop : ''}`)); ul.append(li); }
     d.append(ul); return d;
   };
   const byDate = (a, b) => String(b.date).localeCompare(String(a.date));
-  sum.append(gapList('没进能力树的视频', model.videos.filter((v) => !v.caps.length).sort(byDate), 'no-cap'), gapList('还没重构的视频', model.videos.filter((v) => !v.rebuilt.length).sort(byDate), 'not-rebuilt'));
+  const isNA = (v) => v.triage?.verdict === 'na';
+  sum.append(gapList('没进能力树的视频', model.videos.filter((v) => !v.caps.length && !isNA(v)).sort(byDate), 'no-cap'), gapList('还没重构的视频', model.videos.filter((v) => !v.rebuilt.length && !isNA(v)).sort(byDate), 'not-rebuilt'),
+    gapList('判不适用的视频', model.videos.filter(isNA).sort(byDate), 'na'));
   wrap.append(sum);
   // 先静后动：看片子先看不动的、再看动的；代码、重构能力、能力树同口径（数字都来自 model.counts.stillMotion）
   if (SM) {

@@ -28,11 +28,14 @@ import { CAPS as R58_NAV } from './r58-nav.js';
 import { CAPS as R58_TERRA } from './r58-terra.js';
 import { CAPS as R61 } from './r61.js';
 import { CAPS as R62 } from './r62.js';
+import { CAPS as P4B } from './p4b.js';
+import { CAPS as P4C } from './p4c.js';
+import { CAPS as P4A } from './p4a.js';
 
 export const REGISTRY_VERSION = 1;
 export const CAPABILITIES = [arch, overhang, seastack, tunnel, ledge, lighthouse, assembly, ...LAYER_CAPS,
   ...R57_COMBAT, ...R57_WATER, ...R57_BUILD, ...R57_LINES, ...R57_GRID, ...R57_PARTIAL,
-  ...R58_C1, ...R58_C2, ...R58_C3, ...R58_APPROXA, ...R58_APPROXB, ...R58_NAV, ...R58_TERRA, ...R61, ...R62];
+  ...R58_C1, ...R58_C2, ...R58_C3, ...R58_APPROXA, ...R58_APPROXB, ...R58_NAV, ...R58_TERRA, ...R61, ...R62, ...P4A, ...P4B, ...P4C];
 /** 参数简写（`{ count: 14 }` / `{ preset: 'clay' }` / `{ size: { default: '4×5×4' } }`）统一成执行引擎的 schema：
  * 数 → number（min 0、上限 4 倍、整数步 1）；字符串 → choice（已知选项表，否则只有默认值）。只改描述，不改各能力的取值。 */
 const CHOICES = { preset: ['clay', 'moss'], mode: ['albedo', 'shaded', 'light', 'aomesh'] };

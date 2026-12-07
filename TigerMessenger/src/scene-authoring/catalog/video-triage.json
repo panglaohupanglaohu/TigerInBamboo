@@ -1,0 +1,371 @@
+{
+ "schemaVersion": 1,
+ "note": "P4 视频分诊：未进能力树 / 未重构视频逐条判定。na=判不适用（移出缺口统计，原始计数仍保留）；graft=嫁接到已有能力（能力 meta.learn + learnBasis）；new=新建可执行能力（R src/capabilities/p4a|p4b.js）；rebuild=真缺，看视频原创重建（R src/capabilities/p4c.js + 新模块）。判 na 的依据取自该视频学习记录原文，不编造；declared=已有能力 meta 早已声明此视频，P4 起计入（此前漏算）。",
+ "rule": "缺口统计（counts.gapNotRebuilt / gapNoCap）= 原口径减去 verdict=na 的视频",
+ "videos": {
+  "1995813566344011807": {
+   "verdict": "na",
+   "basis": "室内 CAD 家具线稿漫游，无游戏画面，与实现无关",
+   "learned": "室内 CAD 线稿漫游：阁楼床+攀爬架+折叠加垫的家具设计稿，无 UI 无游戏画面，与实现无关"
+  },
+  "1370772056279805953": {
+   "verdict": "na",
+   "basis": "Steam 商店页滚动录屏，发行物料，无游戏世界画面",
+   "learned": "Steam商店页滚动录屏(白色logo卡片+底部另一款深蓝城堡截图)，全片无游戏世界画面，发行物料，与原版实现无关"
+  },
+  "1239901715266244609": {
+   "verdict": "na",
+   "basis": "旧作 Bad North 广告片；登陆/列阵/减员机制已由 src/badnorth/*（landing-plan、battle、banner）承载，本条不产生新能力",
+   "learned": "原文是给旧作Bad North打广告，画面为其实机：维京长船靠岸→散兵上岸→蓝/黄单位列阵拦截→减员，左上小地图、蓝旗兵种图标、橙色移动目的箭头俱在；这些机制仓内 src/badnorth/（landing-plan/battle/bann"
+  },
+  "1210969316071477248": {
+   "verdict": "na",
+   "basis": "家人来访的小镇展示片，相机为录屏者手动飞越，非机制",
+   "learned": "爸妈来访搭的小镇展示片，红/蓝/黄/绿多色密集街区+护墙石阶+拱桥圆塔，相机低空自由飞越穿街（非轨道转台），无UI无文字；路径是录屏者手动操作不是机制，原文只讲家常，确认与本仓无关"
+  },
+  "1209519206233968641": {
+   "verdict": "na",
+   "basis": "圣诞问候短片：转台慢转 + 逐块长出，均已由已有能力覆盖，原文无技术内容",
+   "learned": "圣诞问候短片，深蓝背景上一座绿墙红瓦小岛转台式慢转+镜头推进，被反复加建的体块在画面里逐块长出；对应仓内 camera-motion 转台、townDemo 水面钢腿屋与 effects.js 的 uPops 逐格生长，原文无技术描述，确认"
+  },
+  "1151152046055272449": {
+   "verdict": "na",
+   "basis": "只有原作调试罗盘 gizmo 与线框/实体切换，无玩法或渲染机制",
+   "learned": "俯视无贴图岛屿的四下环视，全程只有一枚调试罗盘gizmo（圆环+十字+N+黄方块+方向箭头）与线框→实体切换，无玩法/渲染机制，gizmo属原作调试叠加"
+  },
+  "984703192465330176": {
+   "verdict": "na",
+   "basis": "盾阵美术展示片，5.2 s 只有相机视差，旗/盾/阵型已在 banner.js / battle.js",
+   "learned": "8人举蓝圆盾围成一圈+三叉尾绿旗，5.2s里只有相机约20°视差平移，旗帆/盾/阵型已在 banner.js 与 battle.js，属美术展示片"
+  },
+  "913407568730615808": {
+   "verdict": "na",
+   "basis": "彩色线框长方体调试可视化，原文不说明编码量，画面无法唯一确定，不落地",
+   "learned": "彩色线框长方体绕岛径向排布+地面白圈，是作者调试可视化但原文故意不说明编码哪个量，画面无法唯一确定，不落地"
+  },
+  "1212732478458343424": {
+   "verdict": "graft",
+   "target": "build.italian-wires",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "1765115069837221962": {
+   "verdict": "graft",
+   "target": "build.texture-slots",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "1765041830461055127": {
+   "verdict": "graft",
+   "target": "build.texture-slots",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "1764958522398146667": {
+   "verdict": "graft",
+   "target": "build.texture-slots",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "1241096929490149376": {
+   "verdict": "graft",
+   "target": "build.texture-slots",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "978211952504852480": {
+   "verdict": "graft",
+   "target": "build.texture-slots",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "820977247083528192": {
+   "verdict": "graft",
+   "target": "combat.melee-poses",
+   "basis": "见能力 meta.learnBasis"
+  },
+  "832633189277409280": {
+   "verdict": "new",
+   "target": "terrain.field-surface",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "827561690896162816": {
+   "verdict": "rebuild",
+   "basis": "P4c 复核：重构已在 blood-field.html / effects.blood-field，learn/data.js 的 where 原先未指向，补正后计入"
+  },
+  "817323301357948928": {
+   "verdict": "rebuild",
+   "basis": "P4c 看视频原创重建：src/badnorth/phalanx-formation.js（能力 combat.phalanx-formation）"
+  },
+  "777501038274281472": {
+   "verdict": "rebuild",
+   "basis": "P4c 看视频原创重建：src/build/painted-cabin.js + src/terrain/jagged-grass.js（能力 build.painted-cabin / terrain.jagged-grass）"
+  },
+  "777596437534240768": {
+   "verdict": "rebuild",
+   "basis": "P4c 看视频原创重建：src/build/painted-cabin.js + src/terrain/jagged-grass.js（能力 build.painted-cabin / terrain.jagged-grass）"
+  },
+  "1781405550061687016": {
+   "verdict": "declared",
+   "target": "planet.sea-shore-field",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1704246032626762189": {
+   "verdict": "new",
+   "target": "lines.blotch-atlas",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1703750394164199473": {
+   "verdict": "new",
+   "target": "lines.blotch-atlas",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1696896119794479541": {
+   "verdict": "new",
+   "target": "lines.blotch-atlas",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1696864977171189980": {
+   "verdict": "new",
+   "target": "lines.blotch-atlas",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1677242779162877952": {
+   "verdict": "new",
+   "target": "grid.trigraph-insert",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1670790425232175108": {
+   "verdict": "new",
+   "target": "grid.kinds",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1664565063552847873": {
+   "verdict": "new",
+   "target": "shore.float-bands",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1582293326815862786": {
+   "verdict": "declared",
+   "target": "fx.campaign",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1580846877855338497": {
+   "verdict": "declared",
+   "target": "light.bounce,planet.light-ambient-bounce",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1580835075629133825": {
+   "verdict": "declared",
+   "target": "light.time,planet.light-ambient-bounce",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1579474420749725696": {
+   "verdict": "new",
+   "target": "terrain.bent-strata",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1490068909042642944": {
+   "verdict": "new",
+   "target": "grid.graph-bands",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1480635131614355459": {
+   "verdict": "new",
+   "target": "lines.blotch-atlas",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1478114309263839244": {
+   "verdict": "declared",
+   "target": "asset.uv-tight-pack",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1471817524148940807": {
+   "verdict": "new",
+   "target": "terrain.rock-island-stages",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1430224300003545091": {
+   "verdict": "declared",
+   "target": "build.mesh-merge",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1344290848180203523": {
+   "verdict": "new",
+   "target": "tools.qa-monkey",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1338829205157646336": {
+   "verdict": "declared",
+   "target": "planet.grid-subdivision,planet.surface-detail",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1332410042784641026": {
+   "verdict": "new",
+   "target": "grid.infinite-relax",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1310503825510367232": {
+   "verdict": "new",
+   "target": "camera.mixed-perspective",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1305951750638231552": {
+   "verdict": "declared",
+   "target": "light.time,planet.light-sun-shadow,planet.light-time,planet.light-view-grade,planet.weather-snow-cover",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1302686201401442309": {
+   "verdict": "new",
+   "target": "grid.infinite-relax",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1301816247479345152": {
+   "verdict": "new",
+   "target": "grid.radial-patch",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1277554535297236994": {
+   "verdict": "rebuild",
+   "basis": "P4c 看视频原创重建：src/ui/lang-capsule.js + lang-capsule.html（能力 ui.lang-capsule；视频实为 11 种语言）"
+  },
+  "1260586697538113537": {
+   "verdict": "declared",
+   "target": "effects.fire,fx.replay,light.time,planet.light-time,planet.light-view-grade,planet.weather-snow-cover",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1246074663546916873": {
+   "verdict": "new",
+   "target": "build.prop-anim",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1242824460325052417": {
+   "verdict": "new",
+   "target": "tools.save-string,ui.game-hud",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1215642481162887168": {
+   "verdict": "new",
+   "target": "build.town-growth",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1201179450668441600": {
+   "verdict": "new",
+   "target": "tools.save-string,ui.game-hud",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1198957499027795969": {
+   "verdict": "new",
+   "target": "tools.save-string,ui.game-hud",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1189902695303458816": {
+   "verdict": "declared",
+   "target": "building.edit",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1164926304640229376": {
+   "verdict": "new",
+   "target": "wfc.pipe-repair,wfc.slot-trace",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1151770831619534848": {
+   "verdict": "new",
+   "target": "grid.infinite-relax",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1151137783785771008": {
+   "verdict": "new",
+   "target": "grid.infinite-relax",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1105131621391495176": {
+   "verdict": "declared",
+   "target": "fx.ornament",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1062374549407350790": {
+   "verdict": "new",
+   "target": "terrain.bent-strata,terrain.soft-normals",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "1056992291108413446": {
+   "verdict": "declared",
+   "target": "effects.fire",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "1016680972610359298": {
+   "verdict": "new",
+   "target": "ui.slot-portrait,ui.unit-confirm-ring",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "1010979395719319552": {
+   "verdict": "new",
+   "target": "ui.slot-portrait",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "974579499802202113": {
+   "verdict": "new",
+   "target": "navigation.bary-gizmo",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "974564862729838592": {
+   "verdict": "new",
+   "target": "navigation.bary-gizmo",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "959752525867036672": {
+   "verdict": "new",
+   "target": "navigation.vertex-dual",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "958371606350454784": {
+   "verdict": "new",
+   "target": "ui.slot-portrait",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "926890207298899969": {
+   "verdict": "declared",
+   "target": "light.time,planet.light-time,planet.light-view-grade,planet.weather-snow-cover,planet.weather-wind",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "911913981731885056": {
+   "verdict": "new",
+   "target": "combat.island-snapshot",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "906416813810049025": {
+   "verdict": "declared",
+   "target": "terrain.tunnel",
+   "basis": "已有能力的 meta.sources / learn 早已写明此视频；P4 起管线把能力声明的全部来源视频计入（此前只取 ① 那一个，漏算）"
+  },
+  "863019585162932224": {
+   "verdict": "new",
+   "target": "tools.coroutine-budget",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  },
+  "793806535898136576": {
+   "verdict": "new",
+   "target": "wfc.pipe-repair,wfc.slot-trace",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "795010582239997952": {
+   "verdict": "new",
+   "target": "wfc.pipe-repair,wfc.slot-trace",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "810878197134950401": {
+   "verdict": "new",
+   "target": "navigation.visibility",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "815236105079398400": {
+   "verdict": "rebuild",
+   "basis": "P4 解析修正：learn/data.js 的 where 写成「page.html 说明」被整条丢弃，去掉说明后指向 terraces.html，计入"
+  },
+  "865200072685912064": {
+   "verdict": "new",
+   "target": "wfc.slot-trace",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4a.js），真调该视频已重构的模块"
+  },
+  "823848950553780226": {
+   "verdict": "new",
+   "target": "combat.dust-puffs",
+   "basis": "P4 新建可执行能力（R src/capabilities/p4b.js），真调该视频已重构的模块"
+  }
+ }
+}

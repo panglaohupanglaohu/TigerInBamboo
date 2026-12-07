@@ -25,9 +25,11 @@ try{
   assert.equal(await page.locator('.lf-col[data-col="study"] .lf-file').count(),C.reacodeFilesLinked);
   assert.equal(await page.locator('.lf-more').count(),0,'不应再有截断提示');
   const chips=Object.fromEntries(await page.locator('.lf-chip').evaluateAll(ns=>ns.map(n=>[n.dataset.metric,+n.querySelector('b').textContent])));
-  assert.deepEqual(chips,{full:C.videosFullChain,partial:C.videosRebuiltPartial,notRebuilt:C.videosNotRebuilt,noCap:C.videosNoCap});
-  assert.equal(await page.locator('.lf-gaps[data-role="no-cap"] li').count(),C.videosNoCap);
-  assert.equal(await page.locator('.lf-gaps[data-role="not-rebuilt"] li').count(),C.videosNotRebuilt);
+  // P4：缺口清单不再含判不适用（video-triage.json na），另列一栏；三栏合计 = 原口径
+  assert.deepEqual(chips,{full:C.videosFullChain,partial:C.videosRebuiltPartial,notRebuilt:C.gapNotRebuilt,noCap:C.gapNoCap,na:C.videosNA});
+  assert.equal(await page.locator('.lf-gaps[data-role="no-cap"] li').count(),C.gapNoCap);
+  assert.equal(await page.locator('.lf-gaps[data-role="not-rebuilt"] li').count(),C.gapNotRebuilt);
+  assert.equal(await page.locator('.lf-gaps[data-role="na"] li').count(),C.videosNA);
   const sk=await page.locator('.lf-sankey .lf-sk-node').evaluateAll(ns=>ns.map(n=>[n.dataset.node,+n.dataset.n]));
   for(const col of ['video','phase','study','rebuild','tree'])assert.equal(sk.filter(([k])=>k.startsWith(col+':')).reduce((a,[,n])=>a+n,0),C.videos,'Sankey '+col+' 列合计');
   assert.equal(Object.fromEntries(sk)['phase:still']||0,C.stillMotion.videos.still);assert.equal(Object.fromEntries(sk)['phase:motion']||0,C.stillMotion.videos.motion);

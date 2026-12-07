@@ -4,15 +4,15 @@
 
 ## 进度（每批完成后更新；数字均由 `build-capability-maturity` / `build-learning-pipeline` 重新生成）
 
-| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） |
-|---|---|---|---|---|
-| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 |
-| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 |
-| 四段全通视频 | 162 | 211 | 211 | 211 |
-| 只到重构的视频 | 109 | 60 | 60 | 60 |
-| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 |
-| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） |
-| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 |
+| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） | P4 后 |
+|---|---|---|---|---|---|
+| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 44 · L1 1 · L0 1（共 200；宽松 L7 188 · L6 12） |
+| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 | 154（新 32 个未对拍） |
+| 四段全通视频 | 162 | 211 | 211 | 211 | 277 |
+| 只到重构的视频 | 109 | 60 | 60 | 60 | 0 |
+| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 | 301 |
+| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） | 5（全部判不适用；缺口 0） |
+| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 200 / 0 / 0 |
 
 **P1 证据补登（完成）**
 - 附录 B：18 个里 13 个补了真实 parity（`tools/refactor/gap-parity.mjs` 对拍原版 → `catalog/parity/<id>.json`），13 个裁决全部是 `diff-registered`（有差异、已登记），**没有一个是逐位等价**。部分 ② 原版改成真正对拍的文件（battle.waves → `src/boxtest.js`、battle.stage → `src/town.js` 等）。
@@ -50,6 +50,25 @@
 - 7 个不过，如实留 L6：effects.planetatmo、effects.skyfilm、world.cube-sphere、effects.backlit-rim、life.birds-orbit、life.butterflies-orbit、effects.birds。层确实建出来了（例如 quadsphere 3456 个、birdsorbit 32 个），但这些都是行星或天空尺度的层，或沿球面轨道运动的层，在湖的俯视画面里遮罩外的变化只有约 0.07%，低于 0.2%，肉眼看不出来。没有为它们放宽判据。要升 L7，需要在行星视图上另建擂台，列入后续。
 - 工程说明：静态服务器对 `POST /api/workshop/experience` 返回 501，擂台里拦截并回 204，只影响经验上报，不影响渲染。`pipeline.html` 的 studio 版本号 `still-r1` → `arena-r1`。
 
+**P4 视频长出能力（完成：没进能力树的视频缺口 70 → 0，未重构缺口 14 → 0，四段全通 211 → 277）**
+- 分诊表 `TigerMessenger/src/scene-authoring/catalog/video-triage.json`，74 条，逐条有依据：
+  - `na` 8 个：判不适用，依据取自学习记录原文（展示片、广告、无法解码），移出缺口统计，原始计数保留。
+  - `graft` 7 个：嫁接到已有能力（build.italian-wires ← 1，build.texture-slots ← 5，combat.melee-poses ← 820977247083528192），能力 meta 写 `learn` + `learnBasis`。
+  - `new` 39 个：新建 28 个可执行显示层能力（R `src/capabilities/p4a.js` 18 个、`p4b.js` 10 个），真调该视频已经重构好的模块，比如 grid.trigraph-insert、terrain.island-stages-viz、tools.qa-monkey、ui.unit-confirm-ring（包了 battle-c03）。
+  - `rebuild` 6 个：都是原来真缺的。4 个看视频原创重建，新模块有 `src/badnorth/phalanx-formation.js`、`src/build/painted-cabin.js`、`src/terrain/jagged-grass.js`、`src/ui/lang-capsule.js` + `lang-capsule.html`，对应能力在 `p4c.js` 里，带 `tests/p4c-rebuilds.test.mjs`。另外 2 个（827561690896162816 血场、815236105079398400 多级台地）其实已有重构，只是 `learn/data.js` 的 where 没指对或写法被解析器丢弃，补正后计入。
+  - `declared` 14 个：已有能力的 meta.sources / learn 早就写了这个视频，但管线以前只取 ① 一个视频，漏算了；现在把能力声明的全部来源视频（declaredClips / sourceClips）都计入。
+- ⑤ 新单测 `tests/p4-registry-caps.test.mjs`：32 个新能力逐个写死 id，判据与 registry-practice-caps 的显示层段相同（真工厂建层、加了顶点、重复计数相同、dispose 干净），外加“建层前后世界体素逐格不变”。33/33 通过。
+- ⑥ 系统工坊浏览器实践 32/32 通过。`wfc.slot-trace` 第一次跑时报 “Reduce of empty array”：真游戏世界的 wfcRegion 为空时 refresh 抛错，这是真缺陷，已在 refresh 开头加空区域守卫后复跑通过。
+- ⑦ 真页擂台（判据与 P3b 相同、没改）：32 个里 29 过。3 个如实留 L6：grid.graph-bands 0.163%、tools.qa-monkey 0.124%、ui.lang-capsule 0.194%，都低于 0.2%。截图对在 `TigerMessenger/artifacts/registry-live-arena/run-1796672902450/`，terrain.island-stages-viz 单独补跑在后一个 run。
+- 严格级：新 32 个能力没有 ④ 对拍（多数原版没有可比实现，或只是可视化外壳），所以严格级是 L3，宽松级 L7（29 个）/ L6（3 个）。严格 L3 从 12 升到 44，原因全在这里，不是退步。
+
+**P4 披露**
+1. 解析修正：`build-learning-pipeline` 解析 learn/data.js 的 `where` 时，把 `#anchor` 和后缀说明去掉（原先 `page.html 说明` 会被整条丢弃）。
+2. 排除 `index.html`：解析修正后它变成了一个“重构单元”（其实是应用外壳），把 6 个视频和 13 个能力交叉挂上，属于证据膨胀，已排除，并在代码里写了注释。
+3. 试过又撤回：把“重构单元 ≤6 个视频才传播”的规则从 `units[0]` 改成逐单元判断，结果 light.time 多挂了 43 个视频、battle.* 的链接反而丢了，所以撤回，保留原规则。
+4. 测试改动：learning-flow 浏览器测试与 learning-pipeline 单测只改了缺口与不适用的计数和清单断言（新增 na 芯片与清单），没有放宽任何阈值。新增 p4-registry-caps 与 p4c-rebuilds 两个单测，并加入 test_workshops 单测清单。
+5. 新能力都是显示层，只读世界，不改体素；这些能力的效果是“看得见的可视化”，不代表原版逐位复现。
+
 **P3 如实留缺口（12 个仍是 L3，只缺 ④）**
 - 原版没有可比实现：build.multitile-tower（R 是三维 WFC，原版无）、combat.keyframe-rig / combat.melee-poses（自创关键帧）、render.stroke-lines、planet.light-ink-rim（原版是 WebGL/GLSL 后处理，node 下无可比像素）、object.scale-variety、object.yaw-variety、building.prefabs、building.sites、planet.weather-snow-cover。
 - relief.river、relief.rivernav：`origin: video`，规则禁止挂 ④。
@@ -66,7 +85,7 @@
 ## 一、现状：缺口在哪一段
 
 | 段 | 现状 | 缺口 |
-|---|---|---|
+|---|---|---|---|
 | ① 视频（来源） | 285 个，缩略图 285/285 | 8 个视频没有静/动笔记依据 |
 | ② 学习（REACode 初学） | 285 个都有学习轮次 | 109 个能重构但未走全链的视频中，55 个没挂 REACode 原文件 |
 | ③ 重构（重新构造的能力） | 271 个视频有重构产物，180 个产物 | 14 个视频未重构（8 个是广告/贺卡/CAD，判不适用；6 个真缺） |
@@ -128,7 +147,7 @@
 按“视频多、能力少、平均级别低”排序：
 
 | 能力线 | 平均级 | 能力 | 视频 |
-|---|---|---|---|
+|---|---|---|---|---|
 | 工具 | 1.9 | 8 | 62 |
 | 球面 | 2.3 | 3 | 37 |
 | 建筑 | 2.4 | 7 | 44 |

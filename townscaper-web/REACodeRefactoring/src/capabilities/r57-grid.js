@@ -59,6 +59,9 @@ export const CAPS = [
     meta: { id: 'build.texture-slots', layer: 'building', kind: '建筑', name: '图集槽位换贴图（moddable）', kind2: 'layer', layer3d: 'textureslots',
       summary: '「you can change the in-game textures now」：一张 256² 图集 6 个 32px 槽（石 / 灰泥 / 屋瓦 / 玻璃 / 木 / 草），按槽位给体素面取 UV；换图集只换像素，几何只建一次（geometryBuilds 恒为 1），mod 版只改墙槽。不改体素。',
       sources: ['1430227487376781317'], targets: '所有实心体素的外露面',
+      // P4 嫁接：图集矩形装箱（atlas.js）三条 + town-skin 贴图跳格 / 近景两条，重构落点都是本能力 modules 里的 atlas.js / town-skin.js
+      learn: ['1765115069837221962', '1765041830461055127', '1764958522398146667', '1241096929490149376', '978211952504852480'],
+      learnBasis: { '1765115069837221962': 'where=src/core/atlas.js 图集装箱', '1765041830461055127': 'where=src/core/atlas.js 图集装箱', '1764958522398146667': 'where=src/core/atlas.js 图集装箱', '1241096929490149376': 'where=src/core/town-skin.js 贴图跳格', '978211952504852480': 'where=src/core/town-skin.js 近景贴图（较弱：只对上皮肤模块）' },
       ideas: ['townscaper-web/REACode/src/textureslots.js', 'townscaper-web/REACode/textureslotlab.html'],
       modules: ['src/core/texture-slots.js', 'src/core/atlas.js', 'src/core/town-skin.js'],
       keywords: ['贴图', '图集', '换皮', '模组', '纹理', 'texture', 'atlas', 'mod'], params: {} },

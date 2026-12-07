@@ -58,6 +58,8 @@ export function buildLearningPipeline() {
   const maturity = readJson(`${CAT}/capability-maturity.json`);
   const labMap = readJson(`${R}/learn/lab-map.json`, { labs: {} });
   const practice = readJson(`${CAT}/learning-practice.json`, null);
+  // P4 视频分诊：na（判不适用）移出缺口统计；原始计数（videosNotRebuilt / videosNoCap）不变
+  const triage = readJson(`${CAT}/video-triage.json`, { videos: {} }).videos || {};
   const insightOf = new Map(insights.rows.map((r) => [String(r.id), r]));
   const statusLabel = learn.labels || {};
   const treeLines = new Set(BRANCHES.flatMap((b) => b.lines));
@@ -114,8 +116,10 @@ export function buildLearningPipeline() {
   const videos = [];
   for (const item of learn.items) {
     const id = String(item.id), ins = insightOf.get(id) || {};
-    const tokens = String(item.where || '').split(/\s*[·,，]\s*/).map((t) => t.trim()).filter(Boolean);
-    const pages = tokens.filter((t) => /^[\w./-]+\.html$/.test(t) && exists(`${R}/${t}`));
+    // where 里常写成 `src/x.js#fn` 或 `page.html 某某开关`：去掉 #锚点与空格后的说明，只留路径（路径必须真实存在才算）
+    const tokens = String(item.where || '').split(/\s*[·,，]\s*/).map((t) => t.trim().replace(/^([\w./-]+\.(?:js|mjs|html))(?:#\S*)?(?:\s.*)?$/, '$1')).filter(Boolean);
+    // index.html 是整个重构版的应用外壳，不是某一项重构的演示页：不作为重构单元（否则会把无关视频与能力两两互连）
+    const pages = tokens.filter((t) => /^[\w./-]+\.html$/.test(t) && t !== 'index.html' && exists(`${R}/${t}`));
     const modules = uniq([...tokens.filter((t) => /^src\/[\w./-]+\.(?:js|mjs)$/.test(t) && exists(`${R}/${t}`)), ...(ins.files || []).filter((p) => exists(`${R}/${p}`))]);
     const shots = reviewShots(id);
     const does = item.reviewStages?.acceptanceScope || '';
@@ -188,7 +192,9 @@ export function buildLearningPipeline() {
     const orig = String(ev[2] || '').replace(`${RC}/`, '').split('#')[0];
     let units = unitsByModule.get(mod) || [];
     if (!units.length && v1 && videoById.has(v1)) units = videoById.get(v1).rebuilt;
-    const vids = uniq([...(v1 && VIDEO_ID.test(v1) && videoById.has(v1) ? [v1] : []), ...units.flatMap((u) => rebuilt.get(u)?.videos || []).filter((v) => !v1 || v === v1 || (rebuilt.get(units[0])?.videos.length || 0) <= 6)]);
+        // 能力 meta 写明的全部来源视频（sources / sourceVideos / learn / provenance.records）都算这个能力的视频，不只取 ① 那一个
+    const declared = (row.sourceClips || []).filter((v) => videoById.has(v));
+    const vids = uniq([...(v1 && VIDEO_ID.test(v1) && videoById.has(v1) ? [v1] : []), ...declared, ...units.flatMap((u) => rebuilt.get(u)?.videos || []).filter((v) => !v1 || v === v1 || (rebuilt.get(units[0])?.videos.length || 0) <= 6)]);
     const lines = uniq(row.lines?.length ? row.lines : [row.line]).filter((l) => treeLines.has(l));
     const shotDir = String(ev[6] || '').split('#')[0].replace(/^TigerMessenger\//, '').replace(/\/report\.json$/, '');
     let e2eShots = [];
@@ -219,6 +225,7 @@ export function buildLearningPipeline() {
     // 主分支：第一个可执行能力所在能力线的分支；没有可执行能力 = 没进能力树（补学候选），为 null
     const capLine = v.caps.map((c) => capById.get(c).lines[0]).find(Boolean);
     v.branch = capLine ? branchOf.get(capLine) || null : null;
+    if (triage[v.id]) v.triage = { verdict: triage[v.id].verdict, basis: triage[v.id].basis, ...(triage[v.id].target ? { target: triage[v.id].target } : {}) };
   }
   const lines = BRANCHES.flatMap((b) => b.lines.map((l) => ({ id: l, name: familyName.get(l) || l, branch: b.id, caps: orderStillFirst(caps.filter((c) => c.lines.includes(l)), (c) => c.phase).map((c) => c.id), videos: videos.filter((v) => v.lines.includes(l)).map((v) => v.id) })));
 
@@ -239,6 +246,9 @@ export function buildLearningPipeline() {
     videosRebuiltPartial: videos.filter((v) => v.rebuilt.length && !v.full).length,
     videosNotRebuilt: videos.filter((v) => !v.rebuilt.length).length,
     videosNoCap: videos.filter((v) => !v.caps.length).length,
+    videosNA: videos.filter((v) => v.triage?.verdict === 'na').length,
+    gapNotRebuilt: videos.filter((v) => !v.rebuilt.length && v.triage?.verdict !== 'na').length,
+    gapNoCap: videos.filter((v) => !v.caps.length && v.triage?.verdict !== 'na').length,
     rounds: rounds.length,
     reacodeFiles: status.total,
     reacodeFilesLinked: files.length,

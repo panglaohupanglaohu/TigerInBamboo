@@ -1,0 +1,32 @@
+{
+ "capability": "grid.graph-bands",
+ "schemaVersion": 1,
+ "pass": false,
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#grid.graph-bands",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
+ "arena": {
+  "fixture": "莫西斯湖真游戏页",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/report.json"
+ },
+ "result": {
+  "verdict": "未擂过",
+  "detail": "动画区外改后变化 0.163% < 0.2%",
+  "pixels": {
+   "animBefore": 0.03958,
+   "animLake": 0.04114,
+   "applyRaw": 0.00378,
+   "apply": 0.00163,
+   "revertRaw": 0.003,
+   "revert": 0.00076,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.graph-bands-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.graph-bands-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.graph-bands-reverted.jpg"
+  }
+ }
+}
