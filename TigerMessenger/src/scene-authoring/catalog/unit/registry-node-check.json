@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T17:44:32.517Z",
+ "generatedAt": "2026-12-07T18:31:40.884Z",
  "arena": {
   "scenes": [
    "town：实践目标场景 · 合成小镇",
@@ -8,7 +8,7 @@
    "loop：实践目标场景 · 合成小镇 + 水上缺口悬空楼环"
   ],
   "pick": "按 town → river → loop 取第一座 match 得出目标的场景",
-  "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）"
+  "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（node 实算，⑤ 补充证据）"
  },
  "judge": "规则写死：几何类 targets≥1 且 applied≥1 且 voxels>0 且 verify≠fail（build.* 声明改建筑）且重跑逐格相同为「擂过」；显示层 targets≥1 且真工厂层计数>0 且场景新增顶点>0 为「擂过」。",
  "results": [
@@ -22,7 +22,7 @@
    "layerCount": 3,
    "vertices": 4615,
    "pass": true,
-   "ms": 126,
+   "ms": 133,
    "verdict": "擂过"
   },
   {
@@ -35,7 +35,7 @@
    "layerCount": 1,
    "vertices": 76,
    "pass": true,
-   "ms": 101,
+   "ms": 96,
    "verdict": "擂过"
   },
   {
@@ -48,7 +48,7 @@
    "layerCount": 61,
    "vertices": 122,
    "pass": true,
-   "ms": 97,
+   "ms": 98,
    "verdict": "擂过"
   },
   {
@@ -61,7 +61,7 @@
    "layerCount": 6,
    "vertices": 30,
    "pass": true,
-   "ms": 92,
+   "ms": 101,
    "verdict": "擂过"
   },
   {
@@ -74,7 +74,7 @@
    "layerCount": 185,
    "vertices": 2220,
    "pass": true,
-   "ms": 95,
+   "ms": 100,
    "verdict": "擂过"
   },
   {
@@ -87,7 +87,7 @@
    "layerCount": 764,
    "vertices": 9168,
    "pass": true,
-   "ms": 63,
+   "ms": 77,
    "verdict": "擂过"
   },
   {
@@ -100,7 +100,7 @@
    "layerCount": 10,
    "vertices": 745,
    "pass": true,
-   "ms": 45,
+   "ms": 48,
    "verdict": "擂过"
   },
   {
@@ -113,7 +113,7 @@
    "layerCount": 73,
    "vertices": 1762,
    "pass": true,
-   "ms": 45,
+   "ms": 46,
    "verdict": "擂过"
   },
   {
@@ -126,7 +126,7 @@
    "layerCount": 113,
    "vertices": 2914,
    "pass": true,
-   "ms": 78,
+   "ms": 59,
    "verdict": "擂过"
   },
   {
@@ -139,7 +139,7 @@
    "layerCount": 2,
    "vertices": 1816,
    "pass": true,
-   "ms": 49,
+   "ms": 45,
    "verdict": "擂过"
   },
   {
@@ -152,7 +152,7 @@
    "layerCount": 6,
    "vertices": 8000,
    "pass": true,
-   "ms": 60,
+   "ms": 62,
    "verdict": "擂过"
   },
   {
@@ -165,7 +165,7 @@
    "layerCount": 1,
    "vertices": 5,
    "pass": true,
-   "ms": 46,
+   "ms": 49,
    "verdict": "擂过"
   },
   {
@@ -178,7 +178,7 @@
    "layerCount": 1,
    "vertices": 637,
    "pass": true,
-   "ms": 44,
+   "ms": 48,
    "verdict": "擂过"
   },
   {
@@ -191,7 +191,7 @@
    "layerCount": 2536,
    "vertices": 48,
    "pass": true,
-   "ms": 43,
+   "ms": 46,
    "verdict": "擂过"
   },
   {
@@ -204,7 +204,7 @@
    "layerCount": 11,
    "vertices": 55,
    "pass": true,
-   "ms": 40,
+   "ms": 43,
    "verdict": "擂过"
   },
   {
@@ -228,7 +228,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 247,
+   "ms": 262,
    "verdict": "擂过"
   },
   {
@@ -241,7 +241,7 @@
    "layerCount": 46,
    "vertices": 4464,
    "pass": true,
-   "ms": 87,
+   "ms": 91,
    "verdict": "擂过"
   },
   {
@@ -254,7 +254,7 @@
    "layerCount": 8,
    "vertices": 9064,
    "pass": true,
-   "ms": 51,
+   "ms": 55,
    "verdict": "擂过"
   },
   {
@@ -278,7 +278,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 187,
+   "ms": 201,
    "verdict": "擂过"
   },
   {
@@ -302,7 +302,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 174,
+   "ms": 184,
    "verdict": "擂过"
   },
   {
@@ -326,7 +326,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 172,
+   "ms": 198,
    "verdict": "擂过"
   },
   {
@@ -339,7 +339,7 @@
    "layerCount": 1461,
    "vertices": 2922,
    "pass": true,
-   "ms": 70,
+   "ms": 74,
    "verdict": "擂过"
   },
   {
@@ -352,7 +352,7 @@
    "layerCount": 53,
    "vertices": 22536,
    "pass": true,
-   "ms": 45,
+   "ms": 50,
    "verdict": "擂过"
   },
   {
@@ -365,7 +365,7 @@
    "layerCount": 1508,
    "vertices": 12,
    "pass": true,
-   "ms": 51,
+   "ms": 55,
    "verdict": "擂过"
   },
   {
@@ -378,7 +378,7 @@
    "layerCount": 2,
    "vertices": 14029,
    "pass": true,
-   "ms": 52,
+   "ms": 70,
    "verdict": "擂过"
   },
   {
@@ -391,7 +391,7 @@
    "layerCount": 764,
    "vertices": 4584,
    "pass": true,
-   "ms": 80,
+   "ms": 84,
    "verdict": "擂过"
   },
   {
@@ -404,7 +404,7 @@
    "layerCount": 2378,
    "vertices": 33292,
    "pass": true,
-   "ms": 64,
+   "ms": 49,
    "verdict": "擂过"
   },
   {
@@ -417,7 +417,7 @@
    "layerCount": 2,
    "vertices": 4500,
    "pass": true,
-   "ms": 42,
+   "ms": 47,
    "verdict": "擂过"
   },
   {
@@ -430,7 +430,7 @@
    "layerCount": 579,
    "vertices": 20592,
    "pass": true,
-   "ms": 45,
+   "ms": 49,
    "verdict": "擂过"
   },
   {
@@ -443,7 +443,7 @@
    "layerCount": 314,
    "vertices": 3768,
    "pass": true,
-   "ms": 47,
+   "ms": 59,
    "verdict": "擂过"
   },
   {
@@ -456,7 +456,7 @@
    "layerCount": 673,
    "vertices": 21408,
    "pass": true,
-   "ms": 71,
+   "ms": 52,
    "verdict": "擂过"
   },
   {
@@ -469,7 +469,7 @@
    "layerCount": 6912,
    "vertices": 20736,
    "pass": true,
-   "ms": 59,
+   "ms": 62,
    "verdict": "擂过"
   },
   {
@@ -482,7 +482,7 @@
    "layerCount": 3456,
    "vertices": 20736,
    "pass": true,
-   "ms": 53,
+   "ms": 73,
    "verdict": "擂过"
   },
   {
@@ -495,7 +495,7 @@
    "layerCount": 1834,
    "vertices": 20736,
    "pass": true,
-   "ms": 43,
+   "ms": 57,
    "verdict": "擂过"
   },
   {
@@ -508,7 +508,7 @@
    "layerCount": 25781,
    "vertices": 51562,
    "pass": true,
-   "ms": 86,
+   "ms": 80,
    "verdict": "擂过"
   },
   {
@@ -521,7 +521,7 @@
    "layerCount": 314,
    "vertices": 3768,
    "pass": true,
-   "ms": 52,
+   "ms": 45,
    "verdict": "擂过"
   },
   {
@@ -534,7 +534,7 @@
    "layerCount": 6645,
    "vertices": 13290,
    "pass": true,
-   "ms": 65,
+   "ms": 85,
    "verdict": "擂过"
   },
   {
@@ -547,7 +547,7 @@
    "layerCount": 2220,
    "vertices": 49054,
    "pass": true,
-   "ms": 4867,
+   "ms": 5241,
    "verdict": "擂过"
   },
   {
@@ -560,7 +560,7 @@
    "layerCount": 19,
    "vertices": 5118,
    "pass": true,
-   "ms": 88,
+   "ms": 94,
    "verdict": "擂过"
   },
   {
@@ -573,7 +573,7 @@
    "layerCount": 1,
    "vertices": 42,
    "pass": true,
-   "ms": 47,
+   "ms": 50,
    "verdict": "擂过"
   },
   {
@@ -586,7 +586,7 @@
    "layerCount": 1,
    "vertices": 49050,
    "pass": true,
-   "ms": 39,
+   "ms": 42,
    "verdict": "擂过"
   },
   {
@@ -599,7 +599,7 @@
    "layerCount": 16,
    "vertices": 1218,
    "pass": true,
-   "ms": 53,
+   "ms": 64,
    "verdict": "擂过"
   },
   {
@@ -612,7 +612,7 @@
    "layerCount": 14,
    "vertices": 6,
    "pass": true,
-   "ms": 48,
+   "ms": 52,
    "verdict": "擂过"
   },
   {
@@ -625,7 +625,7 @@
    "layerCount": 5,
    "vertices": 150,
    "pass": true,
-   "ms": 205,
+   "ms": 204,
    "verdict": "擂过"
   },
   {
@@ -638,7 +638,7 @@
    "layerCount": 24,
    "vertices": 228,
    "pass": true,
-   "ms": 60,
+   "ms": 96,
    "verdict": "擂过"
   },
   {
@@ -651,7 +651,7 @@
    "layerCount": 16,
    "vertices": 5460,
    "pass": true,
-   "ms": 51,
+   "ms": 54,
    "verdict": "擂过"
   },
   {
@@ -664,7 +664,7 @@
    "layerCount": 1147,
    "vertices": 4,
    "pass": true,
-   "ms": 44,
+   "ms": 50,
    "verdict": "擂过"
   },
   {
@@ -688,7 +688,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 194,
+   "ms": 204,
    "verdict": "擂过"
   },
   {
@@ -701,7 +701,7 @@
    "layerCount": 235,
    "vertices": 5076,
    "pass": true,
-   "ms": 56,
+   "ms": 67,
    "verdict": "擂过"
   },
   {
@@ -714,7 +714,7 @@
    "layerCount": 355,
    "vertices": 2802,
    "pass": true,
-   "ms": 76,
+   "ms": 69,
    "verdict": "擂过"
   },
   {
@@ -727,7 +727,7 @@
    "layerCount": 24896,
    "vertices": 49792,
    "pass": true,
-   "ms": 67,
+   "ms": 70,
    "verdict": "擂过"
   },
   {
@@ -740,7 +740,7 @@
    "layerCount": 658,
    "vertices": 15792,
    "pass": true,
-   "ms": 43,
+   "ms": 45,
    "verdict": "擂过"
   },
   {
@@ -753,7 +753,7 @@
    "layerCount": 966,
    "vertices": 5796,
    "pass": true,
-   "ms": 42,
+   "ms": 45,
    "verdict": "擂过"
   },
   {
@@ -766,7 +766,7 @@
    "layerCount": 48,
    "vertices": 23,
    "pass": true,
-   "ms": 63,
+   "ms": 72,
    "verdict": "擂过"
   },
   {
@@ -779,7 +779,7 @@
    "layerCount": 560,
    "vertices": 3458,
    "pass": true,
-   "ms": 50,
+   "ms": 55,
    "verdict": "擂过"
   },
   {
@@ -792,7 +792,7 @@
    "layerCount": 5,
    "vertices": 160,
    "pass": true,
-   "ms": 54,
+   "ms": 51,
    "verdict": "擂过"
   },
   {
@@ -805,7 +805,7 @@
    "layerCount": 227,
    "vertices": 21611,
    "pass": true,
-   "ms": 62,
+   "ms": 56,
    "verdict": "擂过"
   },
   {
@@ -818,7 +818,7 @@
    "layerCount": 8,
    "vertices": 228,
    "pass": true,
-   "ms": 40,
+   "ms": 61,
    "verdict": "擂过"
   },
   {
@@ -842,7 +842,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 204,
+   "ms": 203,
    "verdict": "擂过"
   },
   {
@@ -866,7 +866,7 @@
    },
    "deterministic": true,
    "pass": true,
-   "ms": 273,
+   "ms": 289,
    "verdict": "擂过"
   },
   {
@@ -879,7 +879,7 @@
    "layerCount": 40,
    "vertices": 12,
    "pass": true,
-   "ms": 52,
+   "ms": 64,
    "verdict": "擂过"
   },
   {
@@ -892,7 +892,7 @@
    "layerCount": 156,
    "vertices": 24,
    "pass": true,
-   "ms": 127,
+   "ms": 131,
    "verdict": "擂过"
   },
   {
@@ -905,7 +905,7 @@
    "layerCount": 124,
    "vertices": 24,
    "pass": true,
-   "ms": 44,
+   "ms": 47,
    "verdict": "擂过"
   },
   {
@@ -918,7 +918,7 @@
    "layerCount": 7420,
    "vertices": 24,
    "pass": true,
-   "ms": 52,
+   "ms": 70,
    "verdict": "擂过"
   },
   {
@@ -931,7 +931,7 @@
    "layerCount": 5,
    "vertices": 57,
    "pass": true,
-   "ms": 40,
+   "ms": 44,
    "verdict": "擂过"
   },
   {
@@ -944,7 +944,7 @@
    "layerCount": 1,
    "vertices": 567,
    "pass": true,
-   "ms": 48,
+   "ms": 45,
    "verdict": "擂过"
   },
   {
@@ -957,7 +957,7 @@
    "layerCount": 8,
    "vertices": 2864,
    "pass": true,
-   "ms": 42,
+   "ms": 48,
    "verdict": "擂过"
   }
  ],

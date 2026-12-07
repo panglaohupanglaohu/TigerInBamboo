@@ -1,26 +1,32 @@
 {
  "capability": "world.cube-sphere",
- "line": "registry",
  "schemaVersion": 1,
- "pass": true,
- "basis": "本能力在实践目标场景 town 上真实跑过 match→显示层工厂 refresh/update，成绩见共享表——判定规则写在表头，不手改。",
- "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry.json#world.cube-sphere",
- "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）",
- "test": "TigerMessenger/tests/registry-practice-caps.test.mjs",
+ "pass": false,
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#world.cube-sphere",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "scene": "town"
+  "fixture": "莫西斯湖真游戏页",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
  },
  "result": {
-  "verdict": "擂过",
-  "targets": 1,
-  "applied": null,
-  "voxels": null,
-  "verify": null,
-  "deterministic": null,
-  "layer3d": "quadsphere",
-  "layerCount": 3456,
-  "vertices": 20736,
-  "ms": 53
- },
- "recordedAt": "2026-12-07"
+  "verdict": "未擂过",
+  "detail": "动画区外改后变化 0.076% < 0.2%",
+  "pixels": {
+   "animBefore": 0.03911,
+   "animLake": 0.03984,
+   "applyRaw": 0.00286,
+   "apply": 0.00076,
+   "revertRaw": 0.00288,
+   "revert": 0.00066,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/world.cube-sphere-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/world.cube-sphere-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/world.cube-sphere-reverted.jpg"
+  }
+ }
 }

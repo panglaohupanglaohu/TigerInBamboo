@@ -1,4 +1,4 @@
-// P3 ⑦ 擂台登记：注册表第 57/58/61/62 批能力（record-voxel-arena.mjs 那 13 个之外、带 REACode 原版出处的几何 / 显示层能力）
+// P3 node 实算（P3b 起只算 ⑤ 单测的补充证据，不再计 ⑦）：注册表第 57/58/61/62 批能力（record-voxel-arena.mjs 那 13 个之外、带 REACode 原版出处的几何 / 显示层能力）
 // 在系统工坊实践用的确定性目标场景（agent/practice-targets.js：town 合成小镇 → river 河网岛 → loop 小镇+悬空楼环，按此顺序取第一座
 // match 得出目标的）上真跑，实测量：
 //   几何类（有 run）：targets / applied / voxels（体素位面变化数）/ verify（verify.js 五项检查，build.* 按 orchestrator 口径声明改建筑）
@@ -6,7 +6,9 @@
 //   显示层（layer3d）：targets / layerCount（layers.js 真工厂 refresh + update×3 后的层计数）/ vertices（层在场景里新增的顶点数）
 // 判定规则写死：几何类 targets≥1 且 applied≥1 且 voxels>0 且 verify≠fail 且 deterministic 为「擂过」；
 //               显示层 targets≥1 且 layerCount>0 且 vertices>0 为「擂过」。比 voxel 擂台（layer 只看声明）更严。
-// 共享表 catalog/arena/registry.json，每个能力一份 catalog/arena/<id>.json 指针。单测：tests/registry-practice-caps.test.mjs。
+// 输出 catalog/unit/registry-node-check.json（不写 catalog/arena/<id>.json 指针）。单测：tests/registry-practice-caps.test.mjs。
+// 口径：这里的判据（目标数 / 层计数 / 顶点数）与 ⑤ 单测实质相同，同一证据不能算两级；⑦ 由 tests/registry-live-arena-browser.mjs
+// 在系统工坊真页面做 apply/revert 像素擂台（catalog/arena/registry-live.json）。
 // 运行（仓库根目录）：$NODE TigerMessenger/tools/refactor/record-registry-arena.mjs
 import fs from 'node:fs';
 import { register } from 'node:module';
@@ -83,7 +85,7 @@ for (const cap of picked) {
 }
 
 const day = new Date().toISOString().slice(0, 10);
-const RUNNER = 'TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）';
+const RUNNER = 'TigerMessenger/tools/refactor/record-registry-arena.mjs（node 实算，⑤ 补充证据）';
 const table = {
   schemaVersion: 1, generatedAt: new Date().toISOString(),
   arena: { scenes: SCENE_ORDER.map((n) => `${n}：${PRACTICE_TARGET_SCENES[n].label || n}`), pick: '按 town → river → loop 取第一座 match 得出目标的场景', runner: RUNNER },
@@ -91,18 +93,8 @@ const table = {
   results,
   counts: { caps: results.length, passed: results.filter((r) => r.pass).length },
 };
-const outDir = path.resolve(HERE, '../../src/scene-authoring/catalog/arena');
-fs.writeFileSync(path.join(outDir, 'registry.json'), JSON.stringify(table, null, 1) + '\n');
-for (const r of results) {
-  fs.writeFileSync(path.join(outDir, `${r.id}.json`), JSON.stringify({
-    capability: r.id, line: 'registry', schemaVersion: 1, pass: r.pass,
-    basis: `本能力在实践目标场景 ${r.scene ?? '（三座都没有目标）'} 上真实跑过 match→${r.kind2 === 'geometry' ? 'runPlan + verify + 重跑' : '显示层工厂 refresh/update'}，成绩见共享表——判定规则写在表头，不手改。`,
-    see: 'TigerMessenger/src/scene-authoring/catalog/arena/registry.json#' + r.id,
-    runner: RUNNER, test: 'TigerMessenger/tests/registry-practice-caps.test.mjs',
-    arena: { scene: r.scene },
-    result: { verdict: r.verdict, targets: r.targets, applied: r.applied ?? null, voxels: r.voxels ?? null, verify: r.verify?.status ?? null, deterministic: r.deterministic ?? null, layer3d: r.layer3d, layerCount: r.layerCount ?? null, vertices: r.vertices ?? null, ms: r.ms },
-    recordedAt: day,
-  }, null, 1) + '\n');
-}
-console.log(`registry arena: ${table.counts.passed}/${table.counts.caps} 擂过`);
+const outDir = path.resolve(HERE, '../../src/scene-authoring/catalog/unit');
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'registry-node-check.json'), JSON.stringify(table, null, 1) + '\n');
+console.log(`registry node check（⑤ 补充）: ${table.counts.passed}/${table.counts.caps} 擂过`);
 for (const r of results) if (!r.pass) console.log(` 未过 ${r.id} scene=${r.scene} ${JSON.stringify(r)}`);

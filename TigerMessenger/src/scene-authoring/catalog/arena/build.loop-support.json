@@ -1,26 +1,32 @@
 {
  "capability": "build.loop-support",
- "line": "registry",
  "schemaVersion": 1,
  "pass": true,
- "basis": "本能力在实践目标场景 loop 上真实跑过 match→runPlan + verify + 重跑，成绩见共享表——判定规则写在表头，不手改。",
- "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry.json#build.loop-support",
- "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）",
- "test": "TigerMessenger/tests/registry-practice-caps.test.mjs",
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#build.loop-support",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "scene": "loop"
+  "fixture": "莫西斯湖真游戏页 + 实践目标场景 loop",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
  },
  "result": {
   "verdict": "擂过",
-  "targets": 1,
-  "applied": 1,
-  "voxels": 36,
-  "verify": "warn",
-  "deterministic": true,
-  "layer3d": "loop-support",
-  "layerCount": null,
-  "vertices": null,
-  "ms": 194
- },
- "recordedAt": "2026-12-07"
+  "detail": "擂过：动画区外改后变化 5.93%（动画区 2.42%），放弃后差 0.008%，体素回原样，console 0",
+  "pixels": {
+   "animBefore": 0.02423,
+   "animLake": 0.00821,
+   "applyRaw": 0.06284,
+   "apply": 0.05929,
+   "revertRaw": 0.00027,
+   "revert": 0.00008,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.loop-support-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.loop-support-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.loop-support-reverted.jpg"
+  }
+ }
 }

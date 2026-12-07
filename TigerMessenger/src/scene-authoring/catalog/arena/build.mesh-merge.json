@@ -1,26 +1,32 @@
 {
  "capability": "build.mesh-merge",
- "line": "registry",
  "schemaVersion": 1,
  "pass": true,
- "basis": "本能力在实践目标场景 town 上真实跑过 match→显示层工厂 refresh/update，成绩见共享表——判定规则写在表头，不手改。",
- "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry.json#build.mesh-merge",
- "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）",
- "test": "TigerMessenger/tests/registry-practice-caps.test.mjs",
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#build.mesh-merge",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "scene": "town"
+  "fixture": "莫西斯湖真游戏页 + 实践目标场景 town",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
  },
  "result": {
   "verdict": "擂过",
-  "targets": 1,
-  "applied": null,
-  "voxels": null,
-  "verify": null,
-  "deterministic": null,
-  "layer3d": "meshmerge",
-  "layerCount": 579,
-  "vertices": 20592,
-  "ms": 45
- },
- "recordedAt": "2026-12-07"
+  "detail": "擂过：动画区外改后变化 1.18%（动画区 11.43%），放弃后差 0.123%，体素回原样，console 0",
+  "pixels": {
+   "animBefore": 0.11435,
+   "animLake": 0.05813,
+   "applyRaw": 0.01905,
+   "apply": 0.01183,
+   "revertRaw": 0.00288,
+   "revert": 0.00123,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.mesh-merge-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.mesh-merge-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.mesh-merge-reverted.jpg"
+  }
+ }
 }

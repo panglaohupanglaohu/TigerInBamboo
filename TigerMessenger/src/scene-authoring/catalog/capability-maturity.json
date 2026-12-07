@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T18:09:25.413Z",
+ "generatedAt": "2026-12-07T19:07:55.003Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -178,8 +178,8 @@
    "3": 0,
    "4": 0,
    "5": 0,
-   "6": 2,
-   "7": 166,
+   "6": 9,
+   "7": 159,
    "8": 0,
    "9": 0
   },
@@ -190,8 +190,8 @@
    "3": 12,
    "4": 0,
    "5": 0,
-   "6": 1,
-   "7": 153,
+   "6": 8,
+   "7": 146,
    "8": 0,
    "9": 0
   },
@@ -202,7 +202,7 @@
    "4": 154,
    "5": 168,
    "6": 168,
-   "7": 166,
+   "7": 159,
    "8": 0,
    "9": 0
   },
@@ -266,11 +266,11 @@
    "strictLevel": 7,
    "missing": [],
    "label": "L7",
-   "by": "effects.planetatmo",
+   "by": "planet.chart-split",
    "count": 12,
    "counts": {
-    "6": 1,
-    "7": 11
+    "6": 3,
+    "7": 9
    }
   },
   "shore": {
@@ -335,7 +335,8 @@
    "by": "asset.uv-tight-pack",
    "count": 14,
    "counts": {
-    "7": 14
+    "6": 1,
+    "7": 13
    }
   },
   "plants": {
@@ -387,7 +388,8 @@
    "by": "asset.uv-tight-pack",
    "count": 71,
    "counts": {
-    "7": 71
+    "6": 5,
+    "7": 66
    }
   },
   "building": {
@@ -530,7 +532,8 @@
    "by": "animals.birds",
    "count": 22,
    "counts": {
-    "7": 22
+    "6": 4,
+    "7": 18
    }
   },
   "combat": {
@@ -2581,102 +2584,6 @@
    "inLineage": true
   },
   {
-   "id": "effects.backlit-rim",
-   "name": "逆光反向外壳描边",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
-   "line": "lines",
-   "lineName": "描线与纹理",
-   "lines": [
-    "lines"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751945034851570056",
-    "2": "townscaper-web/REACode/engine/backlit.js",
-    "3": "townscaper-web/REACodeRefactoring/src/core/backlit-rim.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.backlit-rim.json#effects.backlit-rim",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.backlit-rim",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.backlit-rim",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.backlit-rim.json#effects.backlit-rim"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
-   "inLineage": true
-  },
-  {
-   "id": "effects.birds",
-   "name": "屋脊海鸥（停栖 / 起飞 / 绕镇飞 / 倒影）",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
-   "lines": [
-    "animals"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
-    "2": "townscaper-web/REACode/src/birds.js",
-    "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.birds.json#effects.birds",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.birds",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.birds",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.birds.json#effects.birds"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
-   "inLineage": true
-  },
-  {
    "id": "effects.blood-field",
    "name": "地面血迹密度场",
    "tier": "scene",
@@ -2821,104 +2728,6 @@
    },
    "inPage": true,
    "inLineage": false
-  },
-  {
-   "id": "effects.planetatmo",
-   "name": "星球边光 + 两层云壳",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
-   "line": "sphere",
-   "lineName": "球面",
-   "lines": [
-    "sphere",
-    "navigation"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#768886648625061889",
-    "2": "townscaper-web/REACode/src/planetatmo.js",
-    "3": "townscaper-web/REACodeRefactoring/src/sphere/planet-atmo.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.planetatmo.json#effects.planetatmo",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.planetatmo",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.planetatmo",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.planetatmo.json#effects.planetatmo"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
-   "inLineage": true
-  },
-  {
-   "id": "effects.skyfilm",
-   "name": "实测阴云天穹（单片慢漂）",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
-   "lines": [
-    "animals",
-    "navigation"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1243228419162341379",
-    "2": "townscaper-web/REACode/src/skyfilm.js",
-    "3": "townscaper-web/REACodeRefactoring/src/core/skyfilm.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.skyfilm.json#effects.skyfilm",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.skyfilm",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.skyfilm",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.skyfilm.json#effects.skyfilm"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
-   "inLineage": true
   },
   {
    "id": "effects.smoke",
@@ -3793,104 +3602,6 @@
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
    },
    "inPage": false,
-   "inLineage": true
-  },
-  {
-   "id": "life.birds-orbit",
-   "name": "原版海鸥（停栖实心体 + 绕岛弯缎带）",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
-   "lines": [
-    "animals",
-    "navigation"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
-    "2": "townscaper-web/REACode/engine/birds.js",
-    "3": "townscaper-web/REACodeRefactoring/src/life/birds-orbit.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.birds-orbit.json#life.birds-orbit",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#life.birds-orbit",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#life.birds-orbit",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/life.birds-orbit.json#life.birds-orbit"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
-   "inLineage": true
-  },
-  {
-   "id": "life.butterflies-orbit",
-   "name": "原版蝴蝶（松绕落点 + 世界噪声漂移）",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
-   "line": "animals",
-   "lineName": "生物与装饰",
-   "lines": [
-    "animals",
-    "navigation"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1273520600221433857",
-    "2": "townscaper-web/REACode/engine/butterflies.js",
-    "3": "townscaper-web/REACodeRefactoring/src/life/butterflies-orbit.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.butterflies-orbit.json#life.butterflies-orbit",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#life.butterflies-orbit",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#life.butterflies-orbit",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/life.butterflies-orbit.json#life.butterflies-orbit"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
    "inLineage": true
   },
   {
@@ -8394,55 +8105,6 @@
    "inLineage": false
   },
   {
-   "id": "world.cube-sphere",
-   "name": "岛贴到立方球（cube-sphere）",
-   "tier": "scene",
-   "layer": "voxel",
-   "origin": "registry",
-   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
-   "line": "sphere",
-   "lineName": "球面",
-   "lines": [
-    "sphere",
-    "navigation"
-   ],
-   "level": 7,
-   "strictLevel": 7,
-   "label": "L7",
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1768627849529893109",
-    "2": "townscaper-web/REACode/src/quadsphere.js",
-    "3": "townscaper-web/REACodeRefactoring/src/sphere/quadsphere.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/world.cube-sphere.json#world.cube-sphere",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#world.cube-sphere",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#world.cube-sphere",
-    "7": "TigerMessenger/src/scene-authoring/catalog/arena/world.cube-sphere.json#world.cube-sphere"
-   },
-   "basis": {
-    "2": "能力 sources / ideas 写明的原版文件",
-    "3": "能力学习内容在重构库的落点模块",
-    "5": "test_workshops.py 单元清单",
-    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
-   },
-   "added": {
-    "date": "2026-12-06",
-    "basis": "first-seen",
-    "label": "成熟度脚本第一次见到它"
-   },
-   "inPage": true,
-   "inLineage": true
-  },
-  {
    "id": "world.ink",
    "name": "世界接口 · 描线与网格",
    "tier": "scene",
@@ -8692,6 +8354,286 @@
    "inLineage": true
   },
   {
+   "id": "effects.backlit-rim",
+   "name": "逆光反向外壳描边",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
+   "line": "lines",
+   "lineName": "描线与纹理",
+   "lines": [
+    "lines"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751945034851570056",
+    "2": "townscaper-web/REACode/engine/backlit.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/backlit-rim.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.backlit-rim.json#effects.backlit-rim",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.backlit-rim",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.backlit-rim"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "effects.birds",
+   "name": "屋脊海鸥（停栖 / 起飞 / 绕镇飞 / 倒影）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2.js",
+   "line": "animals",
+   "lineName": "生物与装饰",
+   "lines": [
+    "animals"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
+    "2": "townscaper-web/REACode/src/birds.js",
+    "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.birds.json#effects.birds",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.birds",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.birds"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "effects.planetatmo",
+   "name": "星球边光 + 两层云壳",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
+   "line": "sphere",
+   "lineName": "球面",
+   "lines": [
+    "sphere",
+    "navigation"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#768886648625061889",
+    "2": "townscaper-web/REACode/src/planetatmo.js",
+    "3": "townscaper-web/REACodeRefactoring/src/sphere/planet-atmo.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.planetatmo.json#effects.planetatmo",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.planetatmo",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.planetatmo"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "effects.skyfilm",
+   "name": "实测阴云天穹（单片慢漂）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-water.js",
+   "line": "animals",
+   "lineName": "生物与装饰",
+   "lines": [
+    "animals",
+    "navigation"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1243228419162341379",
+    "2": "townscaper-web/REACode/src/skyfilm.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/skyfilm.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.skyfilm.json#effects.skyfilm",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.skyfilm",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.skyfilm"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "life.birds-orbit",
+   "name": "原版海鸥（停栖实心体 + 绕岛弯缎带）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
+   "line": "animals",
+   "lineName": "生物与装饰",
+   "lines": [
+    "animals",
+    "navigation"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
+    "2": "townscaper-web/REACode/engine/birds.js",
+    "3": "townscaper-web/REACodeRefactoring/src/life/birds-orbit.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.birds-orbit.json#life.birds-orbit",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#life.birds-orbit",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#life.birds-orbit"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "life.butterflies-orbit",
+   "name": "原版蝴蝶（松绕落点 + 世界噪声漂移）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
+   "line": "animals",
+   "lineName": "生物与装饰",
+   "lines": [
+    "animals",
+    "navigation"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1273520600221433857",
+    "2": "townscaper-web/REACode/engine/butterflies.js",
+    "3": "townscaper-web/REACodeRefactoring/src/life/butterflies-orbit.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.butterflies-orbit.json#life.butterflies-orbit",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#life.butterflies-orbit",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#life.butterflies-orbit"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
    "id": "mountain.anchor",
    "name": "建筑锚定·新山体",
    "tier": "scene",
@@ -8779,6 +8721,53 @@
     "date": "2026-11-25",
     "basis": "workshop-log",
     "label": "工坊日志首次提到（2026-11-25 · 阶段5续（二）：④裁判二批+官方统一入口实跑收口）"
+   },
+   "inPage": true,
+   "inLineage": true
+  },
+  {
+   "id": "world.cube-sphere",
+   "name": "岛贴到立方球（cube-sphere）",
+   "tier": "scene",
+   "layer": "voxel",
+   "origin": "registry",
+   "file": "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
+   "line": "sphere",
+   "lineName": "球面",
+   "lines": [
+    "sphere",
+    "navigation"
+   ],
+   "level": 6,
+   "strictLevel": 6,
+   "label": "L6",
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1768627849529893109",
+    "2": "townscaper-web/REACode/src/quadsphere.js",
+    "3": "townscaper-web/REACodeRefactoring/src/sphere/quadsphere.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/world.cube-sphere.json#world.cube-sphere",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#world.cube-sphere",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#world.cube-sphere"
+   },
+   "basis": {
+    "2": "能力 sources / ideas 写明的原版文件",
+    "3": "能力学习内容在重构库的落点模块",
+    "5": "test_workshops.py 单元清单",
+    "6": "系统工坊实践实景跑通 + 截图（learning-practice.json）"
+   },
+   "added": {
+    "date": "2026-12-06",
+    "basis": "first-seen",
+    "label": "成熟度脚本第一次见到它"
    },
    "inPage": true,
    "inLineage": true

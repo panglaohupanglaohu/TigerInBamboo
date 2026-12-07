@@ -247,6 +247,38 @@ async function practiceCapability(id,{hold=false}={}){
 }
 window.__tmPractice=(id,opt)=>routeChain=routeChain.then(()=>practiceCapability(id,opt)).catch(e=>({id,pass:false,detail:'异常：'+e.message,stage:'exception'}));
 window.__tmPracticeReady=()=>connected;
+// P3b 实景擂台（tests/registry-live-arena-browser.mjs 逐个调用）：体素代码能力在莫西斯湖（没作用对象时在登记的目标场景）上真生成候选，
+// 之后只用不带 focus 的 cap.preview / cap.show 切换「改前 / 改后 / 游戏原样」——镜头不再动、取景高亮清掉，像素差只来自能力本身；最后放弃候选回原样
+const arena={};
+window.__tmArena={
+  async prepare(id){
+    const cap=CAPABILITIES.find(c=>c.id===id&&SCENE_EXEC(c));if(!cap?.code)return{ok:false,detail:'不是场景管线里的体素代码能力'};
+    await routeActivateNow({id,name:cap.name,tier:'scene'});
+    if(window.__tmCurrentScene!=='morris-lake'){const sel=$('scene');sel.value='morris-lake';sel.dispatchEvent(new Event('change'));await waitFor(()=>/^(实景切到|切换场景失败)/.test($('status').textContent)&&window.__tmCurrentScene==='morris-lake',60000);}
+    if(window.__tmCurrentScene!=='morris-lake')return{ok:false,detail:'切到莫西斯湖失败：'+$('status').textContent};
+    if(!recipe.nodes.some(n=>n.id===id))dropInto('scene',id);if(!recipe.nodes.some(n=>n.id===id))return{ok:false,detail:'没落进场景管线：'+$('status').textContent};
+    const order=[],walk=x=>{if(order.includes(x))return;const c=CAPABILITIES.find(y=>y.id===x);for(const r of c?.requires||[])walk(r);order.push(x);};walk(id);
+    Object.assign(arena,{id,order,tg:null,cand:null,lake:(await request('cap.state')).data});return{ok:true,order};
+  },
+  // fallback = 莫西斯湖上没有作用对象（本步 no-target，或显示层计数为 0）时改用的实践目标场景（town / river / loop，与 node 实算记录的场景同一套）
+  async apply(fallback){
+    const {id,order}=arena,steps=order.map(x=>({id:x,params:recipe.nodes.find(n=>n.id===x)?.params||{}}));
+    const stepOf=k=>(k?.report||[]).find(r=>r.id===id),empty=k=>{const st=stepOf(k);if(st?.status==='no-target')return true;const ls=k?.preview?.layers||[];return st?.status==='layer'&&ls.length>0&&ls.every(l=>!l.count);};
+    let c=await agentPanel.agent.generate({steps,goal:'实景擂台：'+id});
+    if(empty(c)){const pt=await import('./agent/practice-targets.js?v=pt-r1');let tg=await pt.practiceTarget(id);
+      if(!tg&&fallback&&pt.PRACTICE_TARGET_SCENES[fallback]){const {world,encode}=await pt.PRACTICE_TARGET_SCENES[fallback].build();tg={scene:fallback,label:pt.PRACTICE_TARGET_SCENES[fallback].label,data:encode(),allowed:new Array(world.grid.cells.length).fill(1)};}
+      if(tg){await agentPanel.agent.discard();c=await agentPanel.agent.generate({steps,goal:'实景擂台（'+tg.label+'）：'+id,base:tg});arena.tg=tg;}}
+    arena.cand=c;await request('cap.highlight',{cells:[]});const st=stepOf(c),base=arena.tg?arena.tg.data:arena.lake;
+    return{step:st?.status||null,applied:st?.applied?.length||0,error:st?.error||null,verification:c.verification?.status||null,
+      failed:(c.verification?.checks||[]).filter(k=>k.status==='fail').map(k=>(k.name||k.id)+'：'+String(k.detail||'').slice(0,120)),
+      layers:c.layers||[],layerCounts:c.preview?.layers||[],voxelsChanged:c.data!==base,changedCells:c.verification?.changedCells?.length||0,target:arena.tg?.scene||null};
+  },
+  // base = 能力作用前（莫西斯湖原样或目标场景）；cand = 候选；lake = 游戏原样（放弃后应回到的样子）
+  async show(which){const c=arena.cand;if(!c)throw Error('没有候选');
+    if(which==='lake')return request('cap.show',{which:'baseline'});
+    return request('cap.preview',which==='base'?{data:arena.tg?arena.tg.data:arena.lake,layers:[],focus:[]}:{data:c.data,layers:c.layers||[],focus:[]});},
+  async revert(){await agentPanel.agent.discard();arena.cand=null;const st=await request('cap.state');return{dataBack:st.data===arena.lake,previewing:!!st.previewing};},
+};
 // 磁吸落点原来只盖 .pipe-region——它在游戏画面下面（约 1270px），页面没滚下去时磁吸层被摆到视口外，松手落空：
 // 「有时能拖进、有时拖不进」就是这个。现在拖动一开始就把磁吸层铺满主栏当前可见的部分（游戏画面 + 管线区），滚动时跟着走
 function fitMagnet(){const m=document.getElementById('cap-magnet');if(!m||!m.classList.contains('on'))return;const main=document.querySelector('#system-workshop:not([hidden]) .sys-main');if(!main)return;

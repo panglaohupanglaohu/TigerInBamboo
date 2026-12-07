@@ -1,26 +1,32 @@
 {
  "capability": "build.lsystem-dragon",
- "line": "registry",
  "schemaVersion": 1,
  "pass": true,
- "basis": "本能力在实践目标场景 town 上真实跑过 match→runPlan + verify + 重跑，成绩见共享表——判定规则写在表头，不手改。",
- "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry.json#build.lsystem-dragon",
- "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）",
- "test": "TigerMessenger/tests/registry-practice-caps.test.mjs",
+ "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#build.lsystem-dragon",
+ "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
+ "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "scene": "town"
+  "fixture": "莫西斯湖真游戏页 + 实践目标场景 town",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
  },
  "result": {
   "verdict": "擂过",
-  "targets": 18,
-  "applied": 1,
-  "voxels": 8,
-  "verify": "warn",
-  "deterministic": true,
-  "layer3d": null,
-  "layerCount": null,
-  "vertices": null,
-  "ms": 172
- },
- "recordedAt": "2026-12-07"
+  "detail": "擂过：动画区外改后变化 17.39%（动画区 9.77%），放弃后差 0.191%，体素回原样，console 0",
+  "pixels": {
+   "animBefore": 0.09772,
+   "animLake": 0.03757,
+   "applyRaw": 0.2269,
+   "apply": 0.17395,
+   "revertRaw": 0.00297,
+   "revert": 0.00191,
+   "applyNeed": 0.002,
+   "revertMax": 0.002
+  },
+  "shots": {
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.lsystem-dragon-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.lsystem-dragon-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/build.lsystem-dragon-reverted.jpg"
+  }
+ }
 }

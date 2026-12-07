@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import { CAPABILITIES } from '../../../townscaper-web/REACodeRefactoring/src/capabilities/registry.js';
 import { top, ground, isSolid, isRock, setVoxel, cloneWorldData } from '../../../townscaper-web/REACodeRefactoring/src/capabilities/ops.js';
 
-// 注册表后来又登记了第 57/58/61/62 批能力（擂台在 record-registry-arena.mjs，用实践目标场景）；本擂台只管最早这 13 个，
+// 注册表后来又登记了第 57/58/61/62 批能力（node 实算在 record-registry-arena.mjs，只作 ⑤ 补充；⑦ 实景擂台在 tests/registry-live-arena-browser.mjs）；本擂台只管最早这 13 个，
 // 显式钉住，免得重跑时把别的能力按 9×9 小岛判成「未过」覆盖掉它们的指针。
 const VOXEL_ARENA_IDS = ['terrain.arch', 'terrain.overhang', 'terrain.seastack', 'terrain.tunnel', 'terrain.ledge', 'build.lighthouse', 'build.assembly',
   'terrain.shrub-texture', 'water.volume', 'build.lighthouse-light', 'effects.smoke', 'grid.contours', 'world.openness'];

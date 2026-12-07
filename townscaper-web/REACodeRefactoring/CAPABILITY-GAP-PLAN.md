@@ -4,15 +4,15 @@
 
 ## 进度（每批完成后更新；数字均由 `build-capability-maturity` / `build-learning-pipeline` 重新生成）
 
-| 指标 | 规划基准 | P1+P2 后 | P3 后 |
-|---|---|---|---|
-| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 |
-| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 |
-| 四段全通视频 | 162 | 211 | 211 |
-| 只到重构的视频 | 109 | 60 | 60 |
-| 挂上的 REACode 原文件 | 251 | 298 | 298 |
-| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） |
-| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 |
+| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） |
+|---|---|---|---|---|
+| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 |
+| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 |
+| 四段全通视频 | 162 | 211 | 211 | 211 |
+| 只到重构的视频 | 109 | 60 | 60 | 60 |
+| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 |
+| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） |
+| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 |
 
 **P1 证据补登（完成）**
 - 附录 B：18 个里 13 个补了真实 parity（`tools/refactor/gap-parity.mjs` 对拍原版 → `catalog/parity/<id>.json`），13 个裁决全部是 `diff-registered`（有差异、已登记），**没有一个是逐位等价**。部分 ② 原版改成真正对拍的文件（battle.waves → `src/boxtest.js`、battle.stage → `src/town.js` 等）。
@@ -31,17 +31,29 @@
 **P3 L3 → L7（完成：严格 L7 89 → 153，L3 76 → 12）**
 - ⑥ 接上工坊实践：`build-capability-maturity` 的 `practiceRule`——`learning-practice.json` 里 status=pass、非豁免、截图文件存在，才算 ⑥（3 个 mountain 豁免实践不计）。顺手修了 15 个实践截图路径 `.png` → 实际落盘的 `.jpg`。
 - ⑤ 新单测 `tests/registry-practice-caps.test.mjs`：67 个能力逐个写死 id，在 P2 目标场景上真跑——几何类断言 targets、applied、体素真变、verify≠fail、重跑逐格相同；显示层断言真工厂 createLayer 出实例、加了顶点、重复同序列计数相同、dispose 后场景干净。68/68 通过。
-- ⑦ 新擂台 `tools/refactor/record-registry-arena.mjs`：67/67 擂过（town 63 · river 3 · loop 1），判据比体素擂台更严（写在 `catalog/arena/registry.json` 的 judge）。体素擂台 `record-voxel-arena.mjs` 钉死在原 13 个能力，避免登记表扩到 98 个后被它误扫。
+- ~~⑦ 新擂台 `record-registry-arena.mjs` 67/67~~ —— **已撤回，见 P3b**：它在 node 里判“targets≥1、层计数>0、顶点>0”，与 ⑤ 单测判据实质相同，同一证据算了两级（证据膨胀）。现降级为 ⑤ 补充证据，只写 `catalog/unit/registry-node-check.json`，不再计入 ⑦。体素擂台 `record-voxel-arena.mjs` 钉死在原 13 个能力，避免登记表扩到 98 个后被它误扫。
 - ④ 四组对拍（`tools/refactor/reg-parity-{a,b,c,d}.mjs` + 各自 no-drift 测试）：64 个对上原版——逐位等价 3 个（grid.halfedge-arrows、effects.splash-rings、life.butterflies-orbit），其余 61 个 `diff-registered`，差异逐条登记。
 - 对拍中查出并修了 3 个真缺陷：
   1. `r58-nav-layers.js` crowdfluid 层没给流体传面邻接场，人群到达 0/48 → 加 `buildPolyField` 后 48/48（R 导航 8 个 node 测试 + navmesh-battle-flow / navmesh-flow-blend 两个浏览器测试全过）。
   2. `r61-layers.js` 的 `rgb()` 把实测 sRGB 0–255 当线性色，田垄条 / 塔冠 / 台地板 / 灯塔偏浅（#aebd80 显示成 #d7dfbc）；改成 `setRGB(..., SRGBColorSpace)`，与 r57 各层一致，field-stripes 笔色现与原版逐值相同。
   3. relief-pipeline 的河流测试补了只由 `'relief.river'` 一步产生河道的对照断言（前面各步没有河，加这一步才 applied 出同一条河）。
 
+**P3b 真页擂台（完成：67 个里 60 过、7 个如实留 L6；严格 L7 153 → 146）**
+- 撤回 P3 的 node 擂台计入 ⑦（理由见上）。⑦ 现在只认 `catalog/arena/<id>.json` 中 `pass: true` 的真页实测。
+- 新擂台 `TigerMessenger/tests/registry-live-arena-browser.mjs`：在 8799 的真游戏页 `pipeline.html`（莫里斯湖，与原 65 个 L7 的 Playwright 擂台同一页）里，通过 `studio.js` 的 `window.__tmArena` 钩子逐个能力 apply → 截图 → revert → 截图。判据写在 `catalog/arena/registry-live.json` 的 criteria，跑之前定死、跑中没改：
+  - 动画遮罩：同一状态相隔 2 s 两张图之间变化的像素（膨胀 2 px），即水、云、粒子等自己在动的区域；画面先稳定（连续两张差 < 1%，最多 8 张）再拍。
+  - apply：before → after 在遮罩**之外**变化的像素 ≥ 0.2% 画面（逐像素阈值 0.1），即肉眼看得出变化。
+  - revert：体素编码与 apply 前逐格相同；回位图与原湖面图在遮罩外的差异 ≤ 0.2%（实测约 0.06%–0.12%）。
+  - console error 与 pageerror 都为 0；本步为 applied / layer，验证不为 fail；几何类还要求体素真变。
+- 场景：湖里能落的直接在湖上跑（11 个）；湖里 no-target 或显示层计数为 0 的，改在 P2 目标场景上跑（合成小镇 52、河网岛 3、水上缺口楼环 1）。
+- 结果：60 过。截图对在 `TigerMessenger/artifacts/registry-live-arena/run-1796668245858/<id>-{before,after,reverted}.jpg`，报告在同目录 `report.json`（截图不入库，与以往 artifacts 处理一致）。
+- 7 个不过，如实留 L6：effects.planetatmo、effects.skyfilm、world.cube-sphere、effects.backlit-rim、life.birds-orbit、life.butterflies-orbit、effects.birds。层确实建出来了（例如 quadsphere 3456 个、birdsorbit 32 个），但这些都是行星或天空尺度的层，或沿球面轨道运动的层，在湖的俯视画面里遮罩外的变化只有约 0.07%，低于 0.2%，肉眼看不出来。没有为它们放宽判据。要升 L7，需要在行星视图上另建擂台，列入后续。
+- 工程说明：静态服务器对 `POST /api/workshop/experience` 返回 501，擂台里拦截并回 204，只影响经验上报，不影响渲染。`pipeline.html` 的 studio 版本号 `still-r1` → `arena-r1`。
+
 **P3 如实留缺口（12 个仍是 L3，只缺 ④）**
 - 原版没有可比实现：build.multitile-tower（R 是三维 WFC，原版无）、combat.keyframe-rig / combat.melee-poses（自创关键帧）、render.stroke-lines、planet.light-ink-rim（原版是 WebGL/GLSL 后处理，node 下无可比像素）、object.scale-variety、object.yaw-variety、building.prefabs、building.sites、planet.weather-snow-cover。
 - relief.river、relief.rivernav：`origin: video`，规则禁止挂 ④。
-- 另：relief.fields 仍 L1（无原版）、mountain.anchor 仍 L0（无来源）、planet.grid-subdivision 仍 L6（无擂台）。
+- 另：relief.fields 仍 L1（无原版）、mountain.anchor 仍 L0（无来源）、planet.grid-subdivision 仍 L6（无擂台）；P3b 后另有 7 个因真页擂台不过回到 L6（见上）。
 - 测试改动披露：没有放宽任何阈值。reg-parity-c 的 no-drift 测试因颜色修复重生成（颜色差异登记被删除，因为已逐值相同）；relief-pipeline 只加断言；capability-practice-browser 截图扩展名改为与落盘一致。
 
 **披露**
