@@ -113,7 +113,7 @@ export const fxOrnament = {
 export const fxReplay = {
   meta: { id: 'fx.replay', name: '管线回放图', domain: 'fx', line: 'tools',
     does: '把这条管线当前步骤画成一张节点图并真实执行一遍：每步一个节点，输出该步状态，可存档成回放。',
-    keywords: ['工具', '回放', '节点图', '存档', '管线'], sources: [LIB + 'src/core/node-graph-runtime.js'], ideas: [LIB + 'src/core/qa-replay.js'], sourceVideos: [],
+    keywords: ['工具', '回放', '节点图', '存档', '管线'], sources: [LIB + 'src/core/node-graph-runtime.js'], ideas: [LIB + 'src/core/qa-replay.js', 'townscaper-web/REACode/src/bindchain.js', 'townscaper-web/REACode/src/undostack.js'], sourceVideos: ['1724449858369568780', '1260586697538113537'],
     reads: ['battleStage'], writes: ['replay'], preserves: ['userSaves'],
     params: { ticks: { label: '执行帧数', min: 1, max: 60, step: 1, default: 10 } } },
   match(site) { const g = need(site).grid; return g.length ? [{ id: 'site', cells: [], score: g.length, reason: '可为当前管线生成回放图' }] : []; },

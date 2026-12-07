@@ -13,7 +13,9 @@ export const FINAL_KEY = 'tm.planet.final.v1';
 const pct = (x) => Math.round(x * 100) + '%';
 export const PLANET_CAPABILITIES = [
   { meta: { id: 'planet.sea-level', reads: ['planetRecipe'], writes: ['planetRecipe', 'seaLevel'], preserves: ['sceneAnchors', 'userSaves'], line: 'shore', domain: 'water', name: '海平面', does: '整体抬高或降低海平面：沿岸低地变海或露出。验证会检查每个场景锚点是否被淹。',
-      keywords: ['海平面', '海', '淹', '水位', '陆地', '海岸', 'sea'], params: { level: { label: '海平面', min: -3, max: 3, step: 0.25, default: 0.5 } } },
+      keywords: ['海平面', '海', '淹', '水位', '陆地', '海岸', 'sea'],
+      // 学自 1783792917183606829 "Texture test!"：球面噪声高度过 seaLevel 阈值分陆海（REACode engine/worldmap.js → 重构 src/sphere/worldmap.js）。只是同一个阈值思路，不是逐帧复现。
+      learn: ['1783792917183606829'], ideas: ['townscaper-web/REACode/engine/worldmap.js'], modules: ['src/sphere/worldmap.js'], params: { level: { label: '海平面', min: -3, max: 3, step: 0.25, default: 0.5 } } },
     match: (s) => [{ id: 'planet', score: 1, reason: `陆地占 ${pct(s.stats.land)}；最低的陆上场景锚点高 ${s.stats.lowestLandmark?.height.toFixed(2)}（${s.stats.lowestLandmark?.id}）` }],
     run: (r, p) => ({ ...r, seaLevel: +p.level }) },
   { meta: { id: 'planet.reseed', reads: ['planetRecipe'], writes: ['planetRecipe', 'planetTerrain'], preserves: ['sceneAnchors', 'userSaves'], line: 'terrain', domain: 'terrain', name: '重解地形', does: '换地形求解种子：场景锚点位置保持，锚点之间的山谷、湖泊、云重新求解。',
@@ -25,7 +27,7 @@ export const PLANET_CAPABILITIES = [
     match: (s) => [{ id: 'planet', score: 0.6, reason: `当前分辨率 ${s.recipe.resolution}，编译 ${s.ms} ms` }],
     run: (r, p) => ({ ...r, resolution: Math.round(p.resolution) }) },
   { meta: { id: 'planet.chart-split', reads: ['planetRecipe'], writes: ['planetRecipe', 'planetTerrain'], preserves: ['userSaves'], line: 'sphere', domain: 'grid', name: '切图数', does: '球面切成多少个切图（chart）装网格：影响接缝数量和分块加载。',
-      keywords: ['切图', '分块', '接缝', 'chart', 'seam'], learn: ['1768627849529893109'], params: { charts: { label: '切图上限', min: 2, max: 12, step: 1, default: 8 } } },
+      keywords: ['切图', '分块', '接缝', 'chart', 'seam'], learn: ['1768627849529893109'], ideas: ['townscaper-web/REACode/src/quadsphere.js'], modules: ['src/sphere/quadsphere.js'], params: { charts: { label: '切图上限', min: 2, max: 12, step: 1, default: 8 } } },
     match: (s) => [{ id: 'planet', score: 0.5, reason: `当前 ${s.stats.charts} 个切图，接缝检查 ${s.reports.seamReport?.ok ? '通过' : '未通过'}` }],
     run: (r, p) => ({ ...r, chartLimit: Math.round(p.charts) }) },
   { meta: { id: 'planet.grid-subdivision', reads: ['planetRecipe'], writes: ['planetRecipe', 'planetTerrain'], preserves: ['userSaves'], line: 'grid', domain: 'grid', name: '网格细分', does: '测地网格再细分一级：格子变多，场景锚点之间的地形更丰富。（实验：目前 2 级过不了编译器的地形链检查，验证会拦下）',
@@ -64,7 +66,7 @@ export const PLANET_CAPABILITIES = [
   //    学习来源：943230624369868800（雪片随风绕岛）· 959530111187013632（雨景）· 926903893866541057（全系统共用的风向量）
   //            926834721392340992 / 931196707236392960（风系统、体素风场）· 906207980802252801（淡雾，src/core/fog-envelope.js）
   { meta: { id: 'planet.weather-kind', reads: ['planetRecipe'], writes: ['weather'], preserves: ['userSaves'], line: 'wind', domain: 'weather', weather: 'kind', name: '天气类型', does: '晴 / 雨 / 雪。雨天有雨丝、偶尔闪电雷鸣，停雨时天空出彩虹；雪片随风漂。工坊里雨雪下在镜头前方，游玩时下在玩家周围。',
-      learn: ['943230624369868800', '959530111187013632'], ideas: ['townscaper-web/REACode/engine/snow.js'],
+      learn: ['943230624369868800', '959530111187013632'], ideas: ['townscaper-web/REACode/engine/snow.js'], modules: ['src/life/atmosphere.js'],
       keywords: ['天气', '下雨', '雨', '雪', '下雪', '晴', '闪电', '彩虹', 'weather', 'rain', 'snow'], params: { kind: { label: '0 晴 · 1 雨 · 2 雪', min: 0, max: 2, step: 1, default: 1 } } },
     match: () => [{ id: 'sky', score: 0.9, reason: '全球天气（world/weather.js）' }],
     runWeather: (st, p) => ({ ...st, kind: Math.round(p.kind) }) },
@@ -79,7 +81,7 @@ export const PLANET_CAPABILITIES = [
     match: () => [{ id: 'sky', score: 0.8, reason: '全球 impostor 云（planet-v8-cloud-impostors）' }],
     runWeather: (st, p) => ({ ...st, clouds: { on: true, gloom: p.gloom, shadow: p.shadow } }) },
   { meta: { id: 'planet.light-time', reads: ['planetRecipe'], writes: ['lighting'], preserves: ['userSaves'], line: 'light', domain: 'light', weather: 'time', name: '时刻与太阳', does: '把星球定在某个时刻（太阳方向、天色、灯和窗跟着变），可以让昼夜照常流转、放慢，或者停在这个时刻方便看效果。高山圣城一带 0.62–0.93 会进入蓝调暮色（按目标图）。',
-      learn: ['1313840428685447170'], ideas: ['townscaper-web/REACode/src/scene.js', 'townscaper-web/REACode/src/surfaceshadow.js'],
+      learn: ['1313840428685447170'], ideas: ['townscaper-web/REACode/src/scene.js', 'townscaper-web/REACode/src/surfaceshadow.js'], modules: ['src/world/view.js'],
       keywords: ['时刻', '时间', '太阳', '黄昏', '暮色', '日落', '日出', '正午', '夜晚', '昼夜', 'time', 'sun', 'dusk', 'sunset'], params: { at: { label: '时刻 0 午夜 · 0.28 朝霞 · 0.5 正午 · 0.76 暮色', min: 0, max: 1, step: 0.01, default: 0.76 }, speed: { label: '昼夜速度（0 = 停住）', min: 0, max: 2, step: 0.05, default: 0 } } },
     match: () => [{ id: 'sky', score: 0.8, reason: '星球昼夜（P.timeOfDay / P.daySpeed）' }],
     runWeather: (st, p) => ({ ...st, time: { on: true, at: p.at, speed: p.speed } }) },
@@ -99,7 +101,7 @@ export const PLANET_CAPABILITIES = [
     match: () => [{ id: 'sky', score: 0.5, reason: 'K3 体素 AO（uVoxelAoStrength）' }],
     runWeather: (st, p) => ({ ...st, light: { ...(st.light || {}), ao: p.ao } }) },
   { meta: { id: 'planet.light-ink-rim', reads: ['planetRecipe'], writes: ['lighting'], preserves: ['userSaves'], line: 'lines', domain: 'light', weather: 'light', name: '墨线与逆光亮边', does: '（默认关闭：用户 2026-11-09 不要墨边；进游戏加 ?citadelInk=1 才有描边层可调）高山圣城新设计的墨线描边粗细和逆光暖边强弱（REA OutlineLayers：线宽按屏幕像素、远近一样粗；朝着太阳看时轮廓外一圈暖光；入夜墨线变淡、亮边换月光色）。会改画风。软硬法线混合只学了，未接。',
-      learn: ['1017355723171344385', '929417420921556993'], ideas: ['townscaper-web/REACode/engine/outline.js', 'townscaper-web/REACode/engine/normalsmooth.js'],
+      learn: ['1017355723171344385', '929417420921556993'], ideas: ['townscaper-web/REACode/engine/outline.js', 'townscaper-web/REACode/engine/normalsmooth.js'], modules: ['src/world/outline.js'],
       keywords: ['描边', '墨线', '轮廓线', '勾线', '逆光', '亮边', '边缘光', 'outline', 'ink', 'rim', 'rim light'], params: { ink: { label: '墨线粗细（0 = 关）', min: 0, max: 3, step: 0.1, default: 1 }, rim: { label: '逆光亮边（0 = 关）', min: 0, max: 2, step: 0.1, default: 1 } } },
     match: () => [{ id: 'citadel', score: 0.85, reason: '圣城新设计可见建筑合成的描边层（citadel-ink-outline）' }],
     runWeather: (st, p) => ({ ...st, light: { ...(st.light || {}), ink: p.ink, rim: p.rim } }) },

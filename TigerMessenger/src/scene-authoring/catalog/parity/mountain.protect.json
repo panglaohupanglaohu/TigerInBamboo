@@ -1,0 +1,108 @@
+{
+ "capability": "mountain.protect",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/distcontour.js"
+ ],
+ "refactored": [
+  "TigerMessenger/src/system-workshop/mountain/capabilities.js",
+  "townscaper-web/REACodeRefactoring/src/core/voxel-distance.js"
+ ],
+ "inputs": {
+  "field": "48×48 合成岛（径向高度，step 1 m），6×5 建筑块 + 32 格轨道",
+  "params": {
+   "band": 6,
+   "railBand": 8,
+   "railFree": 0
+  },
+  "original": "chamfer(protectMask 圈出的 keep, 48, 48) 与 chamfer(轨道格, 48, 48)"
+ },
+ "metrics": [
+  {
+   "id": "dist.maxAbs",
+   "name": "离保护区距离：原版 chamfer ↔ protectMask.dist 逐格最大差（格 = 米）",
+   "original": 0,
+   "refactored": 0.000854,
+   "equal": true
+  },
+  {
+   "id": "dist.exact",
+   "name": "离保护区距离逐格完全相等的格数",
+   "original": 2304,
+   "refactored": 2189,
+   "equal": false
+  },
+  {
+   "id": "dist.over1e3",
+   "name": "逐格差 > 1e-3 的格数",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "dist.max",
+   "name": "场内最大距离",
+   "original": 7,
+   "refactored": 7,
+   "equal": true
+  },
+  {
+   "id": "rail.maxAbs",
+   "name": "离轨道距离：原版 chamfer ↔ protectMask.railDist 逐格最大差",
+   "original": 0,
+   "refactored": 0.001707,
+   "equal": false
+  },
+  {
+   "id": "rail.exact",
+   "name": "离轨道距离逐格完全相等的格数",
+   "original": 2304,
+   "refactored": 1552,
+   "equal": false
+  },
+  {
+   "id": "sqrt2.maxAbs",
+   "name": "对照：把 TM 扫描体的对角权重换成 √2 后与原版 chamfer 的最大差（Float32 存储误差）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "replay",
+   "name": "自检：照搬 protectMask 扫描体（对角 1.414）与能力实算 dist 逐格一致",
+   "original": 2304,
+   "refactored": 2304,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "value",
+   "id": "diagonal-weight",
+   "original": "对角步长 Math.SQRT2（1.41421356…），Float32Array 存储",
+   "refactored": "对角步长 1.414，Float64Array 存储",
+   "note": "同一 keep 掩膜上逐格最大差 0.000854（离轨道 0.001707），差值随对角步数线性累积；换成 √2 后只剩 Float32 舍入（0）。"
+  },
+  {
+   "kind": "composition",
+   "id": "keep-mask",
+   "original": "无（原版 chamfer 只接一张实心掩膜）",
+   "refactored": "建筑格按 band、轨道格按 railBand 圆盘外扩，再并入海格与场地四边；另算一张只对轨道的 railDist；railFree 可放开轨道带",
+   "note": "保护区如何圈是重构侧新组合（插件场地的建筑 / 轨道分类），无原版对照；对拍的是距离变换核。"
+  },
+  {
+   "kind": "unit",
+   "id": "metres",
+   "original": "距离单位 = 格",
+   "refactored": "距离单位 = 米（每步 × field.step）",
+   "note": "本对拍取 step = 1，两边同单位。"
+  }
+ ],
+ "basis": "原版 distcontour.chamfer 与 TigerMessenger protectMask 在同一张 48×48 保护掩膜上实跑：扫描顺序与邻域一致，2189/2304 格逐格完全相同（其余是最短路含对角步的格），对角权重 1.414 ↔ √2 造成最大 0.000854 的累积差；圈保护区的规则是新组合，登记为差异。"
+}

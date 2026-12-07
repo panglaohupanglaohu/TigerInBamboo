@@ -1,0 +1,126 @@
+{
+ "capability": "planet.sea-reflection",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "reflection",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/engine/reflection.js",
+  "townscaper-web/REACode/src/town.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/water/reflection.js",
+  "townscaper-web/REACodeRefactoring/src/world/view.js",
+  "TigerMessenger/src/world/seaStyle/seaStyle.js"
+ ],
+ "inputs": {
+  "town": "原版 Town（buildQuadGrid radius 4 seed 7，r<2.5 的格涂墙色 1/4、每 3 格一个屋顶色 2；涂色种类 3）",
+  "seaHex": "#2d6b7d",
+  "land": "BoxGeometry(1,1,1)（原版只引用 geometry）",
+  "capabilityParams": {
+   "colorMix": 0.5,
+   "opacity": 0.82,
+   "fade": 0.3
+  }
+ },
+ "metrics": [
+  {
+   "id": "midpoint.sameMix",
+   "name": "同口径中间色：原版 paint.lerp(sea, 0.38) ↔ 重构 mix(uWater, vCol, 1−0.38) 最大分量差 < 1e-9",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "mix.buildingWeight",
+   "name": "建筑色权重（原版 1 − mix ↔ 重构 uColorMix，能力默认）",
+   "original": 0.62,
+   "refactored": 0.5,
+   "equal": false
+  },
+  {
+   "id": "opacity",
+   "name": "倒影不透明度（水面处）",
+   "original": 0.42,
+   "refactored": 0.82,
+   "equal": false
+  },
+  {
+   "id": "alpha.depth3",
+   "name": "水下 3 单位深处不透明度（原版常数 ↔ 重构 opacity·exp(−depth·fade)）",
+   "original": 0.42,
+   "refactored": 0.333387,
+   "equal": false
+  },
+  {
+   "id": "mirror.scaleY",
+   "name": "镜像网格 scale.y（原版实跑 mesh ↔ 重构 view.js 挂载）",
+   "original": -0.85,
+   "refactored": -1,
+   "equal": false
+  },
+  {
+   "id": "tones",
+   "name": "倒影色块数（同一岛 3 种涂色）：原版岛平均一色 ↔ 重构逐顶点色",
+   "original": 1,
+   "refactored": 3,
+   "equal": false
+  },
+  {
+   "id": "colour",
+   "name": "原版倒影色（线性）",
+   "original": [
+    0.445066,
+    0.434625,
+    0.354541
+   ],
+   "refactored": [
+    0.445066,
+    0.434625,
+    0.354541
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "value",
+   "id": "mix",
+   "original": "mix 0.38（建筑色占 0.62）",
+   "refactored": "uColorMix 0.5（建筑色占一半，能力默认；材质构造默认 0.5）",
+   "note": "同一插值式，权重不同；按 1−mix 对齐后颜色逐分量相等（midpoint.sameMix）。"
+  },
+  {
+   "kind": "value",
+   "id": "opacity-fade",
+   "original": "MeshBasicMaterial 常数 opacity 0.42",
+   "refactored": "opacity 0.82 × exp(−depth × 0.3)，越深越淡（材质构造默认 opacity 0.82、fade 0.9，能力 runSea 改写为配方值）",
+   "note": "水面 0.82、3 单位深 0.333387。"
+  },
+  {
+   "kind": "value",
+   "id": "mirror-scale",
+   "original": "scale.y -0.85（压扁），position.y −0.02",
+   "refactored": "scale.y -1（world/view.js），uSurfaceY 0",
+   "note": "镜像高度比例不同。"
+  },
+  {
+   "kind": "rule",
+   "id": "colour-source",
+   "original": "全岛 solid 体素按屋顶优先取色求平均 → 一块平色",
+   "refactored": "镜像网格逐顶点 vCol 各自插向水色（夜里加窗灯 aGlow、云影）",
+   "note": "同一岛 3 种涂色：原版 1 个倒影色，重构 3 个。"
+  },
+  {
+   "kind": "composition",
+   "id": "planet-picker",
+   "original": "无（原版镜像整块陆地网格）",
+   "refactored": "TigerMessenger seaStyle.buildReflections：只挑底部贴海、离水 6 m 内的网格，按尺寸取前 maxMeshes（默认 220），高于 maxHeight 12 m 渐隐，岸带场判为陆地处丢弃",
+   "note": "星球上的挑选 / 每帧跟随 / 遮挡是新组合，无原版对照。"
+  }
+ ],
+ "basis": "原版 createFlatReflection 与重构 makeReflectionMaterial/setReflectionStyle 实跑造材质：中间色是同一插值式（按 1−mix 对齐后最大差 0），权重 / 透明度 / 深度渐隐 / 镜像比例 / 逐顶点取色不同，星球挑网格是新组合，逐条登记。"
+}

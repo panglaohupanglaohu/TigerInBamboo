@@ -85,6 +85,12 @@ export function buildLearningPipeline() {
   for (const r of rounds) for (const id of r.videos) { if (!roundsOf.has(id)) roundsOf.set(id, []); roundsOf.get(id).push(r.id); }
   const filesOf = new Map();
   for (const row of status.rows) for (const c of row.clips || []) { const k = String(c); if (!filesOf.has(k)) filesOf.set(k, []); filesOf.get(k).push(row.source); }
+  // 回链兜底：覆盖表没给 clips 的视频，看原版文件头（前 80 行）是否自报"帖子 ID / 原文"引用了它——原件自己写明学自哪条视频，才算回链。
+  const citedBy = new Map();
+  for (const row of status.rows) {
+    const head = (readText(`${RC}/${row.source}`) || '').split('\n').slice(0, 80).join('\n');
+    for (const m of head.matchAll(/(?<!\d)(\d{17,19})(?!\d)/g)) { if (!citedBy.has(m[1])) citedBy.set(m[1], []); citedBy.get(m[1]).push(row.source); }
+  }
 
   // ── ③ 重构能力：每个可运行演示页（没有演示页时按落点模块）是一项重新构造出来的能力 ──
   const pageTitle = new Map();
@@ -137,7 +143,8 @@ export function buildLearningPipeline() {
       url: `https://x.com/OskSta/status/${id}`,
       frames: item.decodedFrames || ins.frames || null,
       rounds: roundsOf.get(id) || [],
-      files: uniq(filesOf.get(id) || []),
+      files: uniq(filesOf.get(id) || []).length ? uniq(filesOf.get(id)) : uniq(citedBy.get(id) || []),
+      filesVia: (filesOf.get(id) || []).length ? 'coverage-clips' : (citedBy.get(id) || []).length ? 'header-cite' : null,
       rebuilt: keys, caps: [], lines: [],
       phase: sm.phase, still: clip(sm.still), motion: clip(sm.motion), unsorted: sm.unsorted.map((x) => ({ text: short(x.text, 140), kind: x.kind })),
     });
@@ -147,13 +154,14 @@ export function buildLearningPipeline() {
   for (const [lab, v] of Object.entries(labMap.labs || {})) for (const p of v.pages || []) { if (!pageFromLab.has(p)) pageFromLab.set(p, []); pageFromLab.get(p).push(lab); }
   const statusOf = new Map(status.rows.map((r) => [r.source, r]));
   const fileLinks = [];
+  const videoFiles = new Map(videos.map((v) => [v.id, v.files]));
   for (const u of rebuilt.values()) {
     u.modules = uniq(u.modules); u.videos = uniq(u.videos); u.does = uniq(u.does);
     const pageStem = u.demo ? path.basename(u.demo, '.html') : null;
     u.shots = uniq([...u.shots, ...(pageStem ? coveragePngs.filter((f) => f.startsWith(pageStem)).sort().map((f) => `artifacts/coverage/${f}`) : [])]).slice(0, 6);
     const fromLab = u.demo ? (pageFromLab.get(u.demo) || []).map((lab) => [...statusOf.keys()].find((s) => s === lab || s.endsWith('/' + lab))).filter(Boolean) : [];
     const fromTarget = status.rows.filter((r) => (r.targets || []).some((t) => u.modules.includes(t.path))).map((r) => r.source);
-    const shared = u.videos.flatMap((v) => filesOf.get(v) || []);
+    const shared = u.videos.flatMap((v) => videoFiles.get(v) || []);
     // 与本能力相关的原版文件：同一视频学过的原版文件里，落点模块/实验页对得上的；对不上时退回该视频学过的全部原版文件
     const linked = uniq([...fromLab, ...fromTarget].filter((f) => shared.includes(f) || fromLab.includes(f)));
     u.files = linked.length ? linked : uniq(shared);
@@ -170,9 +178,10 @@ export function buildLearningPipeline() {
   const videoById = new Map(videos.map((v) => [v.id, v]));
   const results = practice?.results || {};
   // 实践结论：direct 单独跑通；with-fix 按验证诊断补齐后通过；with-chain 按擂台登记整链通过；exempt 整链执行成功、唯一不过项是该分支登记豁免的规则；
+  // with-target 莫西斯湖里没有作用对象，在登记的专用目标场景（agent/practice-targets.js）上本步 applied 且体素真变、验证不是 fail；
   // no-target 执行成功但当前场景（可编辑范围）里没有这个能力可作用的目标——没产生效果，不计入通过，单独计数
   const practiceOf = (p, at) => { const mode = !p.pass ? 'fail' : p.step === 'no-target' ? 'no-target' : p.context || 'direct';
-    return { pass: !!p.pass && mode !== 'no-target', mode, detail: p.detail || '', ...(p.chain ? { chain: p.chain } : {}), ...(p.exempt ? { exempt: p.exempt } : {}), at: p.at || at }; };
+    return { pass: !!p.pass && mode !== 'no-target', mode, detail: p.detail || '', ...(p.chain ? { chain: p.chain } : {}), ...(p.exempt ? { exempt: p.exempt } : {}), ...(p.target ? { target: p.target } : {}), at: p.at || at }; };
   const caps = maturity.rows.map((row) => {
     const ev = row.evidence || {}, v1 = String(ev[1] || '').split('#')[1] || null;
     const mod = String(ev[3] || '').replace(`${R}/`, '').split('#')[0];

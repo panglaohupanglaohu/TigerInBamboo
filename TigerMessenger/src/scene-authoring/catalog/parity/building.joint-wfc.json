@@ -1,0 +1,216 @@
+{
+ "capability": "building.joint-wfc",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "building",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/gridwfc.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/wfc.js",
+  "townscaper-web/REACodeRefactoring/src/build/prefab-socket.js"
+ ],
+ "inputs": {
+  "grid": "8×8 方格（边序 E,S,W,N）",
+  "tiles": "原版 gridwfc.TILES 8 块（重构侧 id 0..7，同一 edges）",
+  "compatible": "原版 socketOk（同值，或 0↔2 / 0↔3）",
+  "boundary": "原版外沿锁 0 ⇒ 重构 allowed",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ },
+ "metrics": [
+  {
+   "id": "solved",
+   "name": "8 个种子都解出（ok）",
+   "original": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "refactored": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "equal": true
+  },
+  {
+   "id": "selfCheck",
+   "name": "各自结果按原版 socketOk 自检的接口不合数",
+   "original": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "refactored": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "equal": true
+  },
+  {
+   "id": "crossCheck",
+   "name": "原版解交给重构 findWFCConflicts 复核的冲突格数（0 = 两边约束语义一致）",
+   "original": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "refactored": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "equal": true
+  },
+  {
+   "id": "boundary",
+   "name": "外沿边界锁（外侧边接口须为 0）违例格数",
+   "original": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "refactored": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "equal": true
+  },
+  {
+   "id": "tiles",
+   "name": "同种子逐格 tile 与原版相同的比例（均值；原版自身 = 1）",
+   "original": 1,
+   "refactored": 0.330078,
+   "equal": false
+  },
+  {
+   "id": "counts",
+   "name": "各 tile 用量（种子 1）",
+   "original": [
+    20,
+    0,
+    0,
+    12,
+    6,
+    17,
+    9,
+    0
+   ],
+   "refactored": [
+    23,
+    0,
+    0,
+    11,
+    8,
+    18,
+    4,
+    0
+   ],
+   "equal": false
+  },
+  {
+   "id": "decisions",
+   "name": "各种子决策次数",
+   "original": [
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62
+   ],
+   "refactored": [
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "algorithm",
+   "id": "option-rotation",
+   "original": "rot = floor(hash3(seed,i,dec)/2^32 × len)",
+   "refactored": "offset = hash(seed,id,dec) % len",
+   "note": "同一 hash 种子，候选轮转取法不同（比例截断 vs 取模），同种子选出的分支不同；逐格一致比例均值 0.330078，两边解都满足同一套接口与边界约束（selfCheck / crossCheck / boundary 全 0）。"
+  },
+  {
+   "kind": "algorithm",
+   "id": "initial-propagation",
+   "original": "只锁外沿，不做初始传播，首个决策从全域 popcount 最小处开始",
+   "refactored": "allowed/pins 后先做一次全图 AC 传播再决策",
+   "note": "规则差读码可指认；本输入上边界锁后首轮传播没有额外收缩，决策次数各种子都相同（种子 1：原版 62，重构 62）。"
+  },
+  {
+   "kind": "composition",
+   "id": "joint-layout",
+   "original": "无",
+   "refactored": "build/prefab-socket.js solveJointLayout：weighted=true（Shannon 熵 + Efraimidis–Spirakis 加权采样）在 latticeFromField 关节格上解预制件",
+   "note": "能力实际跑的是加权模式与预制件接口表；原版只有计数熵与 8 块地表 tile。这里对拍的是两者共有的 WFC 核（计数熵、回溯、接口传播）。"
+  }
+ ],
+ "basis": "原版 gridwfc.solve 与重构 core/wfc.solveWFC 在同一方格、同一 tile 集、同一兼容规则与边界锁下各跑 8 个种子：都解出、都零接口冲突，且原版解能通过重构独立复核器 findWFCConflicts；具体 tile 选择因候选轮转与初始传播不同而不同，已登记。"
+}

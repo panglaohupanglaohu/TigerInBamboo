@@ -147,7 +147,7 @@ export const FACTORIES = {
     };
   },
 
-  /** 1063457185337065472 boxtest：几条船从海上同时请求靠泊；scheduleDeparture 逐条按在航船的扫掠盒挑零冲突出发延迟，船体按 boatTrack 循环播放。
+  /** 974325184525201409 boxtest：几条船从海上同时请求靠泊；scheduleDeparture 逐条按在航船的扫掠盒挑零冲突出发延迟，船体按 boatTrack 循环播放。
    *  候发船灰、零延迟船白、被推迟的船橙；泊位格画一个泊位框。 */
   berthschedule(host) {
     const { group, dispose } = layerShell(host, 'r58-berth-schedule');

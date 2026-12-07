@@ -4,7 +4,7 @@
  * 五项都是显示层（kind2:'layer'，不改体素），三维实现见 r58-nav-layers.js 同名工厂；战斗内的同一套实现由 Battle 开关接入：
  *   combat.crowd-fluid           816743289500106752  导航面群体流体（密度压力 + 对齐 + 坡高减速）    Battle ?crowdFluid=1
  *   combat.poly-flow             972829402873716737  面级流场 + 通口漏斗拉直（triflowfield）          Battle ?flowMode=poly
- *   combat.berth-schedule        1063457185337065472 船只出发错开调度 + 泊位让行（boxtest）            Battle ?boatSchedule=1
+ *   combat.berth-schedule        974325184525201409 船只出发错开调度 + 泊位让行（boxtest）            Battle ?boatSchedule=1
  *   combat.ballistic-candidates  987267068495003648  原版弹道表 Cost / Validity / Drag 候选弧          Battle ?ballisticDrag=1
  *   combat.melee-poses           1022573208590057472 程序化挥砍 / 突刺 / 举盾 / 受击关键帧 + 刃迹      Battle ?combatPoses=1
  * 岛面导航网（islandTerraceMesh）与目标挑选函数同时导出，显示层复用同一口径。
@@ -115,8 +115,8 @@ export const CAPS = [
   },
   {
     meta: LAYER('combat.berth-schedule', 'berthschedule', '登陆船出发错开调度 + 泊位让行',
-      '1063457185337065472 boxtest：每条船按"入港 9 s → 卸兵 4 s → 退场"的时间参数化轨迹，与已在航的船逐 .1 s 做船体 SAT 相交检查，出发延迟按 .5 s 步进挑第一个零冲突的；泊位船只要求不相交，航行船之间要留 .4 净距。几条船从海上同时请求，实际依次错开靠岸。不改体素。',
-      ['1063457185337065472'], '岸边泊位格（朝海方向）',
+      '974325184525201409 boxtest：每条船按"入港 9 s → 卸兵 4 s → 退场"的时间参数化轨迹，与已在航的船逐 .1 s 做船体 SAT 相交检查，出发延迟按 .5 s 步进挑第一个零冲突的；泊位船只要求不相交，航行船之间要留 .4 净距。几条船从海上同时请求，实际依次错开靠岸。不改体素。',
+      ['974325184525201409'], '岸边泊位格（朝海方向）',
       ['townscaper-web/REACode/src/boxtest.js'], ['src/badnorth/landing-plan.js', 'src/core/obb.js', 'src/badnorth/battle.js'],
       ['船', '登陆', '泊位', '调度', '让行', '避碰', 'boat', 'berth', 'schedule', 'landing'], { boats: 5 }),
     match(w) {

@@ -1,0 +1,167 @@
+{
+ "capability": "battle.garrison",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "combat",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/combatfx.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/combat-state.js",
+  "townscaper-web/REACodeRefactoring/src/badnorth/battle.js"
+ ],
+ "inputs": {
+  "terrain": "一维台地：x<2 高 h0、2≤x<6 高 h1、x≥6 海（waterY 0）",
+  "cases": [
+   "flat",
+   "drop1",
+   "drop2",
+   "drop3",
+   "sea"
+  ],
+  "dt": "1/60",
+  "random": "knockback 翻滚角速度用 mulberry32(7) 固定"
+ },
+ "metrics": [
+  {
+   "id": "outcome.flat",
+   "name": "flat：被推离台地后的结算（原版 combatfx 状态机实跑 ↔ 重构 resolveFallLanding，同一地形落差 0）",
+   "original": "land",
+   "refactored": "land",
+   "equal": true
+  },
+  {
+   "id": "outcome.drop1",
+   "name": "drop1：被推离台地后的结算（原版 combatfx 状态机实跑 ↔ 重构 resolveFallLanding，同一地形落差 1）",
+   "original": "land",
+   "refactored": "land",
+   "equal": true
+  },
+  {
+   "id": "outcome.drop2",
+   "name": "drop2：被推离台地后的结算（原版 combatfx 状态机实跑 ↔ 重构 resolveFallLanding，同一地形落差 2）",
+   "original": "land",
+   "refactored": "hurt",
+   "equal": false
+  },
+  {
+   "id": "outcome.drop3",
+   "name": "drop3：被推离台地后的结算（原版 combatfx 状态机实跑 ↔ 重构 resolveFallLanding，同一地形落差 3）",
+   "original": "land",
+   "refactored": "dead",
+   "equal": false
+  },
+  {
+   "id": "outcome.sea",
+   "name": "sea：被推离台地后的结算（原版 combatfx 状态机实跑 ↔ 重构 resolveFallLanding，同一地形落差 入海）",
+   "original": "drown",
+   "refactored": "drown",
+   "equal": true
+  },
+  {
+   "id": "drop.flat",
+   "name": "flat：结算用的落差（原版 land 事件 drop ↔ 重构整段落差）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "drop.drop1",
+   "name": "drop1：结算用的落差（原版 land 事件 drop ↔ 重构整段落差）",
+   "original": 0,
+   "refactored": 1,
+   "equal": false
+  },
+  {
+   "id": "drop.drop2",
+   "name": "drop2：结算用的落差（原版 land 事件 drop ↔ 重构整段落差）",
+   "original": 0,
+   "refactored": 2,
+   "equal": false
+  },
+  {
+   "id": "drop.drop3",
+   "name": "drop3：结算用的落差（原版 land 事件 drop ↔ 重构整段落差）",
+   "original": 0,
+   "refactored": 3,
+   "equal": false
+  },
+  {
+   "id": "stun.flat",
+   "name": "flat：落地硬直秒数（原版 LAND 态持续 ↔ 重构 stun）",
+   "original": 0.366667,
+   "refactored": 0,
+   "equal": false
+  },
+  {
+   "id": "stun.drop1",
+   "name": "drop1：落地硬直秒数（原版 LAND 态持续 ↔ 重构 stun）",
+   "original": 0.366667,
+   "refactored": 0.18,
+   "equal": false
+  },
+  {
+   "id": "stun.drop2",
+   "name": "drop2：落地硬直秒数（原版 LAND 态持续 ↔ 重构 stun）",
+   "original": 0.366667,
+   "refactored": 0.36,
+   "equal": false
+  },
+  {
+   "id": "stun.drop3",
+   "name": "drop3：落地硬直秒数（原版 LAND 态持续 ↔ 重构 stun）",
+   "original": 0.366667,
+   "refactored": 0,
+   "equal": false
+  },
+  {
+   "id": "stun.sea",
+   "name": "sea：落地硬直秒数（原版 LAND 态持续 ↔ 重构 stun）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "hitStunTicks",
+   "name": "小兵中矛硬直帧数（60fps）",
+   "original": 42,
+   "refactored": 42,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "fall-damage",
+   "original": "drop2: 地形落差 2 → land；drop3: 地形落差 3 → land",
+   "refactored": "drop2: → hurt；drop3: → dead",
+   "note": "原版落地只进 LAND 缓冲、摔不死；重构按 870296307889573889 加了落差 ≥3 摔死、≥2 掉血。"
+  },
+  {
+   "kind": "bug-fix",
+   "id": "drop-measure",
+   "original": "drop1: 0；drop2: 0；drop3: 0",
+   "refactored": "drop1: 1；drop2: 2；drop3: 3",
+   "note": "原版 land 事件的 drop = yPrev − ground，而 yPrev 每帧被改写成上一帧的地面高，越过崖沿后下一帧就等于落点地面，实测 drop 恒为 0（注释说「落差越大硬直越长」但代码未兑现）；重构按起跳层 − 落点层记整段落差。"
+  },
+  {
+   "kind": "rule",
+   "id": "land-stun",
+   "original": "flat: 0.366667s；drop1: 0.366667s；drop2: 0.366667s；drop3: 0.366667s",
+   "refactored": "flat: 0s；drop1: 0.18s；drop2: 0.36s；drop3: 0s",
+   "note": "原版 LAND 固定 stateT>0.35 才回 WALK（60fps 实测 22 帧 ≈0.3667s），与落差无关；重构硬直 = 0.18s × 落差，落差 <1 不硬直，≥3 直接摔死不再硬直。"
+  },
+  {
+   "kind": "composition",
+   "id": "squads",
+   "original": "无（原版 combatfx 只有单个单位状态机，没有守军/小队编制）",
+   "refactored": "battle.garrison → plan.garrison{squads,size,tier,archer} → battle.js spawnSquad（矛/盾刀/弓循环 + unit-tier 外观等级）",
+   "note": "小队编制与装备等级是重构侧新组合，无原版对照；这里对拍的是守军单位共用的落崖/硬直结算。"
+  }
+ ],
+ "basis": "原版 combatfx makeUnit/knockback/stepUnits 实跑出每种情形的落地/落水结算与硬直，同一地形落差交给重构 resolveFallLanding：入海 → 溺水两边一致（drown/drown），中矛硬直帧数一致；落差 1 两边都只是落地，但硬直时长规则不同；落差 2/3 重构新增掉血/摔死，逐条登记。"
+}

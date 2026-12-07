@@ -11,7 +11,7 @@ export const lighthouse = {
   meta: {
     id: 'build.lighthouse', layer: 'building', kind: '建筑', name: '海边灯塔', kind2: 'geometry',
     summary: '把一座海边、四周较矮的单格楼加高成 ≥5 层的细塔；灯塔层（灯室、栏杆、红尖顶、夜间旋转光束）按"海边、≥5 层、邻格都矮 2 层以上"的规则自动识别。',
-    sources: ['1331905048801144836'],
+    sources: ['1331905048801144836'], ideas: ['townscaper-web/REACode/src/lightcap.js'],
     targets: '临水、一格粗、邻格都不高的建筑',
     keywords: ['灯塔', '塔', '海边', '夜', '光束', 'lighthouse', 'tower'],
     params: { count: { label: '几座', type: 'int', min: 1, max: 3, default: 1 }, height: { label: '塔高（层）', type: 'int', min: 5, max: 10, default: 6 } },

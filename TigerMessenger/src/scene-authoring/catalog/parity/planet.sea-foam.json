@@ -1,0 +1,207 @@
+{
+ "capability": "planet.sea-foam",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "shore",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/shore.js",
+  "townscaper-web/REACode/src/town.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/water/shore.js",
+  "townscaper-web/REACodeRefactoring/src/water/shore-still.js",
+  "townscaper-web/REACodeRefactoring/src/core/shore-loops.js",
+  "townscaper-web/REACodeRefactoring/src/core/spatial.js",
+  "TigerMessenger/src/world/seaStyle/seaStyle.js"
+ ],
+ "inputs": {
+  "grid": "重构 core/grid.buildQuadGrid({radius 5, seed 3})，经原版 decorateCells",
+  "town": "原版 Town，陆地格 setSolid(level 1)，两边共用同一份",
+  "islands": [
+   "圆岛 r<3.2",
+   "海湾岛 r<3.6 减去 (2.2,0) r<1.6"
+  ],
+  "options": "两边默认参数（reach 0.7, foot 0.075；重构 haloField / contact 默认开）",
+  "tmShader": {
+   "runSea": {
+    "on": true,
+    "rim": 0.9,
+    "halo": 5,
+    "haloStrength": 0.5
+   },
+   "aa": 0.03
+  }
+ },
+ "metrics": [
+  {
+   "id": "disc.alphaTones",
+   "name": "圆岛 r<3.2：裙带顶点 alpha 档位（亮边内 / 亮边外 / 接触带内 / 接触带外）",
+   "original": [
+    -0.2,
+    0,
+    0.95
+   ],
+   "refactored": [
+    -0.2,
+    0,
+    0.95
+   ],
+   "equal": true
+  },
+  {
+   "id": "disc.shoreArea",
+   "name": "圆岛 r<3.2：黄线（码头脚）围成面积，相对差 < 1%",
+   "original": 33.407014,
+   "refactored": 33.456572,
+   "equal": true
+  },
+  {
+   "id": "disc.reachMean",
+   "name": "圆岛 r<3.2：黄线 → 蓝线平均外推距离（场上 march 到 reach+foot 再平滑），相对差 < 3%",
+   "original": 0.722561,
+   "refactored": 0.715952,
+   "equal": true
+  },
+  {
+   "id": "disc.seaArea",
+   "name": "圆岛 r<3.2：蓝线围成面积，相对差 < 2%",
+   "original": 49.699679,
+   "refactored": 49.496354,
+   "equal": true
+  },
+  {
+   "id": "disc.samples",
+   "name": "圆岛 r<3.2：岸线采样点数（原版 chaikin×2 ↔ 重构按 0.18 等距细分）",
+   "original": 240,
+   "refactored": 175,
+   "equal": false
+  },
+  {
+   "id": "disc.hausdorff.shore",
+   "name": "圆岛 r<3.2：黄线双向 Hausdorff 距离（格；原版自身 = 0）",
+   "original": 0,
+   "refactored": 0.117579,
+   "equal": false
+  },
+  {
+   "id": "disc.rimW",
+   "name": "圆岛 r<3.2：亮边平均宽度",
+   "original": 0.130061,
+   "refactored": 0.128871,
+   "equal": true
+  },
+  {
+   "id": "disc.contactW",
+   "name": "圆岛 r<3.2：暗色接触带平均宽度（原版 0.45·d 逐点 ↔ 重构场上 march 到固定 0.45·(reach+foot) 封顶）",
+   "original": 0.310701,
+   "refactored": 0.249454,
+   "equal": false
+  },
+  {
+   "id": "bay.alphaTones",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：裙带顶点 alpha 档位（亮边内 / 亮边外 / 接触带内 / 接触带外）",
+   "original": [
+    -0.2,
+    0,
+    0.95
+   ],
+   "refactored": [
+    -0.2,
+    0,
+    0.95
+   ],
+   "equal": true
+  },
+  {
+   "id": "bay.shoreArea",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：黄线（码头脚）围成面积，相对差 < 1%",
+   "original": 34.918789,
+   "refactored": 34.954549,
+   "equal": true
+  },
+  {
+   "id": "bay.reachMean",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：黄线 → 蓝线平均外推距离（场上 march 到 reach+foot 再平滑），相对差 < 3%",
+   "original": 0.720037,
+   "refactored": 0.722176,
+   "equal": true
+  },
+  {
+   "id": "bay.seaArea",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：蓝线围成面积，相对差 < 2%",
+   "original": 55.148359,
+   "refactored": 54.887485,
+   "equal": true
+  },
+  {
+   "id": "bay.samples",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：岸线采样点数（原版 chaikin×2 ↔ 重构按 0.18 等距细分）",
+   "original": 296,
+   "refactored": 223,
+   "equal": false
+  },
+  {
+   "id": "bay.hausdorff.shore",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：黄线双向 Hausdorff 距离（格；原版自身 = 0）",
+   "original": 0,
+   "refactored": 0.119006,
+   "equal": false
+  },
+  {
+   "id": "bay.rimW",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：亮边平均宽度",
+   "original": 0.129607,
+   "refactored": 0.129992,
+   "equal": true
+  },
+  {
+   "id": "bay.contactW",
+   "name": "海湾岛 r<3.6 减去 (2.2,0) r<1.6：暗色接触带平均宽度（原版 0.45·d 逐点 ↔ 重构场上 march 到固定 0.45·(reach+foot) 封顶）",
+   "original": 0.309616,
+   "refactored": 0.250289,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "loop-sampling",
+   "original": "traceLoops 贪心接边 + chaikin(2) 切角平滑（角点被削进陆地）",
+   "refactored": "traceShoreLoops 最左转接边（点接触岛分开） + sampleShoreline 0.18 等距细分，不切角",
+   "note": "圆岛采样 240 ↔ 175 点，黄线 Hausdorff 0.117579，海湾岛 0.119006；黄线面积相对差见 *.shoreArea。"
+  },
+  {
+   "kind": "rule",
+   "id": "sea-smooth-guard",
+   "original": "蓝线 6 遍邻点平滑，不检查",
+   "refactored": "同 6 遍，但平滑后落回陆地栅格（场值 < 0.035）的点拒收",
+   "note": "蓝线 Hausdorff 圆岛 0.074105、海湾岛 0.193229。"
+  },
+  {
+   "kind": "rule",
+   "id": "contact-width",
+   "original": "暗色接触带外缘 = 0.45 × 本点外推距离 d",
+   "refactored": "沿外推方向在距离场上 march 到固定 0.45·(reach+foot)，并以此封顶；再做 32 遍次序约束防自交",
+   "note": "接触带平均宽 圆岛 0.310701 ↔ 0.249454，海湾岛 0.309616 ↔ 0.250289。"
+  },
+  {
+   "kind": "composition",
+   "id": "planet-shader",
+   "original": "裙带网格：亮边 alpha .95 → 0（0.12·d 宽），接触带 alpha −.20 → 0 压暗",
+   "refactored": "TigerMessenger seaStyle 片元着色器：白沫 (1−smoothstep(0, rim+aa, d))²×0.92 混向 #f7fbfa，光晕 (1−smoothstep(0, halo, d))×haloStrength×0.45 混向白沫色（提亮）",
+   "note": "能力在星球上不建裙带网格，按源码公式求值：d=0 白沫 0.92 / 光晕 0.225；d=0.5 m 0.181083 / 0.2187；d=2 m 0 / 0.1458。原版接触带是压暗（alpha −0.2），星球光晕是提亮，方向相反。"
+  },
+  {
+   "kind": "composition",
+   "id": "foam-mask",
+   "original": "无（原版 shore.js 无泡沫遮罩 / 簇）",
+   "refactored": "water/foam-mask.js：rasterLand + chamferDistance + buildFoamMask + foamClusters（本地设计）",
+   "note": "能力 modules 列出的泡沫遮罩是新组合，没有原版对照；本对拍比的是两边共有的岸线 → 距离场 → 裙带核。"
+  }
+ ],
+ "basis": "原版 shore.buildShore 与重构 water/shore.buildShore 在同一网格、同一份 Town（圆岛 + 海湾岛）上实跑：裙带 alpha 档位一致，黄线 / 蓝线围成面积与平均外推距离在 1–3% 内对齐（圆岛外推 0.722561 ↔ 0.715952）；接边与采样方式、蓝线平滑守卫、接触带宽度规则不同，星球着色器与泡沫遮罩是新组合，逐条登记。"
+}

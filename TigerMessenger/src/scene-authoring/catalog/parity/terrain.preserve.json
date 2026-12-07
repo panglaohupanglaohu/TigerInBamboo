@@ -1,0 +1,100 @@
+{
+ "capability": "terrain.preserve",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/town.js",
+  "townscaper-web/REACode/src/save.js",
+  "townscaper-web/REACode/src/app.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/world.js",
+  "townscaper-web/REACodeRefactoring/src/world/save.js",
+  "TigerMessenger/src/world/morrisTownscaper.js"
+ ],
+ "inputs": {
+  "grid": "buildQuadGrid({radius:4,seed:7})",
+  "terrain": "中心半径 3.2 的陆地，列高 1..4",
+  "script": "随机选 87 列各盖 1..3 层再逐层拆光（mulberry32 42）"
+ },
+ "metrics": [
+  {
+   "id": "topAfter",
+   "name": "盖房再拆完后，列高回到原地形高度的格数",
+   "original": 210,
+   "refactored": 210,
+   "equal": true
+  },
+  {
+   "id": "masks",
+   "name": "拆完后体素掩码逐格相等",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "groundIdentity",
+   "name": "陆地 164 格中能区分「地形岩层」与「建筑」的格数（重构 ground()；原版无此概念）",
+   "original": 0,
+   "refactored": 164,
+   "equal": false
+  },
+  {
+   "id": "regionsBuilt",
+   "name": "盖房后 regions() 个数（原版把裸地形顶也算一栋/步道）",
+   "original": 93,
+   "refactored": 64,
+   "equal": false
+  },
+  {
+   "id": "regionsBare",
+   "name": "全拆后 regions() 个数（只剩地形）",
+   "original": 4,
+   "refactored": 0,
+   "equal": false
+  },
+  {
+   "id": "saveRock",
+   "name": "存档往返后陆地格里仍知道哪层是地形岩层的格数",
+   "original": 0,
+   "refactored": 164,
+   "equal": false
+  },
+  {
+   "id": "saveSolid",
+   "name": "存档往返后体素掩码无损",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "model",
+   "id": "rock-layer",
+   "original": "Town 只有 solid 掩码；地形与房子都是同一种体素",
+   "refactored": "World 另存 rock 掩码：fill(...,{rock:true}) / setSolid(...,{rock}) / ground() / isBuilt()",
+   "note": "体素层面两边一致（拆完列高都回到地形 210/210）；只有重构能回答「哪层是地形」（164 格），这是「保留湖面与建筑基础」的数据前提。"
+  },
+  {
+   "kind": "behavior",
+   "id": "regions-exclude-rock",
+   "original": "regions() 覆盖所有非空列顶（盖房后 93 个，其中 29 个是裸地形顶；拆光后 4 个）",
+   "refactored": "regions() 只收顶部是建筑的列（盖房后 64 个，拆光后 0 个）",
+   "note": "原版把地形顶当成一栋楼/步道去生成屋顶与栏杆；重构只给建筑生成。"
+  },
+  {
+   "kind": "format",
+   "id": "save-rock",
+   "original": "encodeTown 不存地形身份（往返后 0 格可辨）",
+   "refactored": "encodeWorld 体素段带岩石层（往返后 164 格可辨）",
+   "note": "两边体素掩码都往返无损。"
+  }
+ ],
+ "basis": "同一地形 + 同一「盖了再拆」脚本作用在原版 Town 与重构 World：体素与列高完全一致（地形未被拆坏）；差异是重构多出的岩层身份、regions 排除地形、存档保留岩层，均实测登记。"
+}

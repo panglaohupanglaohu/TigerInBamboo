@@ -1,0 +1,157 @@
+{
+ "capability": "battle.waves",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "combat",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/boxtest.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/badnorth/landing-plan.js",
+  "townscaper-web/REACodeRefactoring/src/badnorth/battle.js"
+ ],
+ "inputs": {
+  "seeds": [
+   5,
+   11,
+   23
+  ],
+  "route": "原版 planRaid 默认 makeRoute(seed) 的路线原样交给 planRaid2D",
+  "params": "maxBoxes 40 · aspect 7.6 · halfWidth .14 · stepT .022 · 5 车道 × {-.35,0,.35}"
+ },
+ "metrics": [
+  {
+   "id": "plan.s5",
+   "name": "种子 5：盒数 / 落空站位 / 站位 / 互相重叠 / 覆盖面积 / 分组",
+   "original": {
+    "boxes": 23,
+    "rejected": 22,
+    "stations": 45,
+    "bad": 0,
+    "covered": 13.63,
+    "groups": "01230123012301230123012"
+   },
+   "refactored": {
+    "boxes": 23,
+    "rejected": 22,
+    "stations": 45,
+    "bad": 0,
+    "covered": 13.63,
+    "groups": "01230123012301230123012"
+   },
+   "equal": true
+  },
+  {
+   "id": "broadphase.s5",
+   "name": "种子 5：宽相省掉的窄相精测次数",
+   "original": 4276,
+   "refactored": 4653,
+   "equal": false
+  },
+  {
+   "id": "corners.s5",
+   "name": "种子 5：逐盒四角最大偏差 < 1e-9",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "plan.s11",
+   "name": "种子 11：盒数 / 落空站位 / 站位 / 互相重叠 / 覆盖面积 / 分组",
+   "original": {
+    "boxes": 22,
+    "rejected": 23,
+    "stations": 45,
+    "bad": 0,
+    "covered": 13.11,
+    "groups": "0123012301230123012301"
+   },
+   "refactored": {
+    "boxes": 22,
+    "rejected": 23,
+    "stations": 45,
+    "bad": 0,
+    "covered": 13.11,
+    "groups": "0123012301230123012301"
+   },
+   "equal": true
+  },
+  {
+   "id": "broadphase.s11",
+   "name": "种子 11：宽相省掉的窄相精测次数",
+   "original": 3790,
+   "refactored": 4189,
+   "equal": false
+  },
+  {
+   "id": "corners.s11",
+   "name": "种子 11：逐盒四角最大偏差 < 1e-9",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "plan.s23",
+   "name": "种子 23：盒数 / 落空站位 / 站位 / 互相重叠 / 覆盖面积 / 分组",
+   "original": {
+    "boxes": 20,
+    "rejected": 25,
+    "stations": 45,
+    "bad": 0,
+    "covered": 11.76,
+    "groups": "01230123012301230123"
+   },
+   "refactored": {
+    "boxes": 20,
+    "rejected": 25,
+    "stations": 45,
+    "bad": 0,
+    "covered": 11.76,
+    "groups": "01230123012301230123"
+   },
+   "equal": true
+  },
+  {
+   "id": "broadphase.s23",
+   "name": "种子 23：宽相省掉的窄相精测次数",
+   "original": 3893,
+   "refactored": 4212,
+   "equal": false
+  },
+  {
+   "id": "corners.s23",
+   "name": "种子 23：逐盒四角最大偏差 < 1e-9",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "composition",
+   "id": "wave-timer",
+   "original": "无（原版没有波次计时器）",
+   "refactored": "battle.waves → plan.waves{first,interval} → battle.js nextWave 计时（默认 3s 首波、26s 间隔），实战发船走 planLanding/scheduleDeparture",
+   "note": "波次节奏是重构侧新组合；这里对拍的是登陆盒铺排核（原版 boxtest 的 SAT 铺排）。另有 fixedT 旧版对照：固定 t 只放下 10/40 盒。"
+  },
+  {
+   "kind": "perf",
+   "id": "broadphase",
+   "original": "aabbOverlap 实为外接圆相交（hypot(hx,hz) 半径和）；宽相省掉 4276/3790/3893",
+   "refactored": "多边形真 AABB 相交；宽相省掉 4653/4189/4212",
+   "note": "宽相更紧，省掉的窄相 SAT 更多；窄相仍逐对精测，放下的盒逐个一致（corners 指标）。"
+  },
+  {
+   "kind": "extension",
+   "id": "reef-reject",
+   "original": "无",
+   "refactored": "planRaid2D(route,{world}) 可按岸礁（陆地格）拒绝落盒，返回 reef 计数",
+   "note": "不传 world 时与原版逐盒一致（本对拍不传）。"
+  }
+ ],
+ "basis": "原版 boxtest.planRaid/auditPlan 与重构 landing-plan.planRaid2D/auditRaid 在同一路线、同一种子上实跑：盒数、落空、站位、宽相统计、重叠复核、覆盖面积、分组与逐盒四角坐标全部一致；波次计时是新组合，登记为差异。"
+}

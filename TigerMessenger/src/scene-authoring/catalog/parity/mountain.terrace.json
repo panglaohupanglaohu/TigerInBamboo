@@ -1,0 +1,132 @@
+{
+ "capability": "mountain.terrace",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/terracecliff.js"
+ ],
+ "refactored": [
+  "TigerMessenger/src/system-workshop/mountain/capabilities.js",
+  "townscaper-web/REACodeRefactoring/src/terrain/generate.js"
+ ],
+ "inputs": {
+  "field": "原版 terracecliff.fieldSmooth()（34×34，step 1，同一张喂两边）",
+  "original": "fieldTerrace(STEP 0.9, ROUGH 0.22)",
+  "refactored": {
+   "capability": "mountain.terrace",
+   "params": {
+    "level": 0.45,
+    "rounds": 3,
+    "gates": 2,
+    "gateW": 2,
+    "reach": 8,
+    "snap": 1
+   },
+   "variant": {
+    "reach": 2
+   }
+  },
+  "judge": "原版 classify(h, water 0.35)"
+ },
+ "metrics": [
+  {
+   "id": "classify",
+   "name": "原版 classify：陆地格 / 台面% / 崖壁% / 可站% / 层数 / 坡角中位（原版 fieldTerrace ↔ 能力 run 默认参数）",
+   "original": {
+    "land": 473,
+    "flatPct": 57.3,
+    "cliffPct": 42.7,
+    "standPct": 57.3,
+    "levels": 4,
+    "angMed": 0
+   },
+   "refactored": {
+    "land": 343,
+    "flatPct": 18.7,
+    "cliffPct": 4.4,
+    "standPct": 69.4,
+    "levels": 4,
+    "angMed": 13.9
+   },
+   "equal": false
+  },
+  {
+   "id": "classify.reach2",
+   "name": "同上，能力 run 取 reach 2 m（保护区渐变带收窄，只看量化核）",
+   "original": {
+    "land": 473,
+    "flatPct": 57.3,
+    "cliffPct": 42.7,
+    "standPct": 57.3,
+    "levels": 4,
+    "angMed": 0
+   },
+   "refactored": {
+    "land": 359,
+    "flatPct": 33.7,
+    "cliffPct": 18.7,
+    "standPct": 46,
+    "levels": 4,
+    "angMed": 23.6
+   },
+   "equal": false
+  },
+  {
+   "id": "onGrid",
+   "name": "陆地格高度落在半层整数倍上的比例（默认参数；其余是保护区渐变带混回原高）",
+   "original": 1,
+   "refactored": 0.104956,
+   "equal": false
+  },
+  {
+   "id": "onGrid.reach2",
+   "name": "同上，reach 2 m",
+   "original": 1,
+   "refactored": 0.779944,
+   "equal": false
+  },
+  {
+   "id": "sameLayer.reach2",
+   "name": "reach 2 m 时，两边都是陆地的格里高度差 < 半层的比例（原版自身 = 1）",
+   "original": 1,
+   "refactored": 0.512535,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "quantize",
+   "original": "floor((z + 抖动)/STEP)·STEP + STEP/2：台面取层中心高，层界按哈希抖动",
+   "refactored": "round(h / 2L)·2 偶数层，台面取层底高，无抖动；层界恒为 2 级（= 原版一层）",
+   "note": "reach 2 m 时同层格比例 0.512535；原版把 z≥−抖动 的格都抬到 0.45 成陆（陆地 473 格），能力最低层不压进海、海岸按原高保留（陆地 359 格）。"
+  },
+  {
+   "kind": "rule",
+   "id": "contour-vote",
+   "original": "无轮廓修圆（只靠抖动挪层界）",
+   "refactored": "rounds=3 轮 3×3 多数票修圆层界",
+   "note": "改变层界走向，台面 / 崖壁比例随之变化（classify 指标）。"
+  },
+  {
+   "kind": "composition",
+   "id": "gates",
+   "original": "无（原版 terracecliff 层界全是崖，781957658597269506 的木梯另算）",
+   "refactored": "每段 2 级层界留 ≤2 个宽 2 的「门」，门内格抬半层（奇数层 = 1 级台阶）",
+   "note": "默认参数实跑：台地化 360 格 · 2 段层界 · 门内台阶 26 格；reach 2：台地化 360 格 · 9 段层界 · 门内台阶 37 格。"
+  },
+  {
+   "kind": "composition",
+   "id": "protect-blend",
+   "original": "无保护区（全场硬量化，台面坡角中位 0°）",
+   "refactored": "离保护区 / 海 reach（默认 8 m）内按 smoothstep^0.7 把量化高度混回原高",
+   "note": "本张 34 m 小岛几乎都在默认 8 m 渐变带内：落在台阶网格上的陆地格默认 0.104956、reach 2 m 时 0.779944；崖壁比例 4.4% / 18.7%（原版 42.7%）。"
+  }
+ ],
+ "basis": "原版 terracecliff.fieldTerrace 与 TigerMessenger mountain.terrace run 吃同一张 fieldSmooth，统一用原版 classify 量（连续场台面 0.6%）：原版 57.3% 台面 / 42.7% 崖壁；能力默认 18.7% / 4.4%，reach 2 m 时 33.7% / 18.7%。量化取整、修圆、开门与保护区渐变不同，逐条登记。"
+}

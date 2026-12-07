@@ -1,0 +1,272 @@
+{
+ "capability": "mountain.pathway",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/walkreach.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/terrain/walk-reach.js",
+  "townscaper-web/REACodeRefactoring/src/core/world.js",
+  "TigerMessenger/src/system-workshop/mountain/capabilities.js"
+ ],
+ "inputs": {
+  "terrain": "原版 walkreach.terrain(seed)，seeds 1000/1037/1074/1111（52×40，层高 0.9，climb 0.62）",
+  "endpoints": "原版 endpoints（主陆块左右两端）",
+  "refactoredWorld": "同尺寸方格 World，陆地格 fill(2·lvl+1, rock)，maxStep 1",
+  "run": {
+   "grid": "terrain(1000) 补成 52×52",
+   "params": {
+    "level": 0.9,
+    "climb": 0.8,
+    "from": 1
+   }
+  }
+ },
+ "metrics": [
+  {
+   "id": "before.s1000",
+   "name": "terrain(1000)：修补前 起终点可走 / 路线崖边数 / 起点可达占比 / 忽略高度路线长",
+   "original": {
+    "reachable": true,
+    "crossings": 6,
+    "share": 0.418966,
+    "routeLen": 76
+   },
+   "refactored": {
+    "reachable": true,
+    "crossings": 6,
+    "share": 0.418966,
+    "routeLen": 76
+   },
+   "equal": true
+  },
+  {
+   "id": "after.s1000.reachable",
+   "name": "terrain(1000)：修补后起终点可走",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "after.s1000.maxRise",
+   "name": "terrain(1000)：修补后路线单步最大落差（原版层）",
+   "original": 0.5,
+   "refactored": 0.5,
+   "equal": true
+  },
+  {
+   "id": "after.s1000.fixed",
+   "name": "terrain(1000)：改动格数（原版台阶格 ↔ 重构加高/削低次数）",
+   "original": 6,
+   "refactored": 5,
+   "equal": false
+  },
+  {
+   "id": "after.s1000.share",
+   "name": "terrain(1000)：修补后全岛与起点同分量占比",
+   "original": 0.968966,
+   "refactored": 0.968966,
+   "equal": true
+  },
+  {
+   "id": "before.s1037",
+   "name": "terrain(1037)：修补前 起终点可走 / 路线崖边数 / 起点可达占比 / 忽略高度路线长",
+   "original": {
+    "reachable": true,
+    "crossings": 8,
+    "share": 0.485763,
+    "routeLen": 53
+   },
+   "refactored": {
+    "reachable": true,
+    "crossings": 8,
+    "share": 0.485763,
+    "routeLen": 53
+   },
+   "equal": true
+  },
+  {
+   "id": "after.s1037.reachable",
+   "name": "terrain(1037)：修补后起终点可走",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "after.s1037.maxRise",
+   "name": "terrain(1037)：修补后路线单步最大落差（原版层）",
+   "original": 0.5,
+   "refactored": 0.5,
+   "equal": true
+  },
+  {
+   "id": "after.s1037.fixed",
+   "name": "terrain(1037)：改动格数（原版台阶格 ↔ 重构加高/削低次数）",
+   "original": 8,
+   "refactored": 8,
+   "equal": true
+  },
+  {
+   "id": "after.s1037.share",
+   "name": "terrain(1037)：修补后全岛与起点同分量占比",
+   "original": 0.952733,
+   "refactored": 0.952733,
+   "equal": true
+  },
+  {
+   "id": "before.s1074",
+   "name": "terrain(1074)：修补前 起终点可走 / 路线崖边数 / 起点可达占比 / 忽略高度路线长",
+   "original": {
+    "reachable": true,
+    "crossings": 4,
+    "share": 0.444949,
+    "routeLen": 59
+   },
+   "refactored": {
+    "reachable": true,
+    "crossings": 4,
+    "share": 0.444949,
+    "routeLen": 59
+   },
+   "equal": true
+  },
+  {
+   "id": "after.s1074.reachable",
+   "name": "terrain(1074)：修补后起终点可走",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "after.s1074.maxRise",
+   "name": "terrain(1074)：修补后路线单步最大落差（原版层）",
+   "original": 0.5,
+   "refactored": 0.5,
+   "equal": true
+  },
+  {
+   "id": "after.s1074.fixed",
+   "name": "terrain(1074)：改动格数（原版台阶格 ↔ 重构加高/削低次数）",
+   "original": 4,
+   "refactored": 4,
+   "equal": true
+  },
+  {
+   "id": "after.s1074.share",
+   "name": "terrain(1074)：修补后全岛与起点同分量占比",
+   "original": 0.960272,
+   "refactored": 0.960272,
+   "equal": true
+  },
+  {
+   "id": "before.s1111",
+   "name": "terrain(1111)：修补前 起终点可走 / 路线崖边数 / 起点可达占比 / 忽略高度路线长",
+   "original": {
+    "reachable": true,
+    "crossings": 2,
+    "share": 0.522947,
+    "routeLen": 58
+   },
+   "refactored": {
+    "reachable": true,
+    "crossings": 2,
+    "share": 0.522947,
+    "routeLen": 58
+   },
+   "equal": true
+  },
+  {
+   "id": "after.s1111.reachable",
+   "name": "terrain(1111)：修补后起终点可走",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "after.s1111.maxRise",
+   "name": "terrain(1111)：修补后路线单步最大落差（原版层）",
+   "original": 0.5,
+   "refactored": 0.5,
+   "equal": true
+  },
+  {
+   "id": "after.s1111.fixed",
+   "name": "terrain(1111)：改动格数（原版台阶格 ↔ 重构加高/削低次数）",
+   "original": 2,
+   "refactored": 2,
+   "equal": true
+  },
+  {
+   "id": "after.s1111.share",
+   "name": "terrain(1111)：修补后全岛与起点同分量占比",
+   "original": 0.8907,
+   "refactored": 0.8907,
+   "equal": true
+  },
+  {
+   "id": "run.reachable",
+   "name": "能力 run 同一对起终点：沿路线按各自规则可走（原版 climb 0.62 + 台阶 ↔ 能力每步 ≤1 级）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "run.maxRise",
+   "name": "能力 run：路线单步最大落差（原版层）",
+   "original": 0.5,
+   "refactored": 1,
+   "equal": false
+  },
+  {
+   "id": "run.origClimb",
+   "name": "能力 run 的走廊按原版 climb 0.62 判是否一脚可走",
+   "original": true,
+   "refactored": false,
+   "equal": false
+  },
+  {
+   "id": "run.routeLen",
+   "name": "路线格数（原版忽略高度 BFS ↔ 能力 A*）",
+   "original": 14,
+   "refactored": 14,
+   "equal": true
+  },
+  {
+   "id": "run.fixed",
+   "name": "改动格数（原版台阶格 ↔ 能力凿平格）",
+   "original": 3,
+   "refactored": 11,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "repair",
+   "original": "repairStairs：路线上每条崖边在低侧放一格台阶（有效高 = 最低陆邻 + 0.45），一次成型不复查",
+   "refactored": "repairReach：低侧加高一层或高侧削低一层（挑新增断边少的），每改一格重算路线直到无崖边",
+   "note": "改动格数 6/5、8/8、4/4、2/2（原版/重构）；重构有削台分支；修补后可达占比见 after.*.share。"
+  },
+  {
+   "kind": "model",
+   "id": "stair-height",
+   "original": "台阶格只改「有效高」，原高度场不动",
+   "refactored": "台阶写进 World 体素（岩石层），地形本身变了",
+   "note": "重构把修补落到共享 World，供后续网格 / 导航重建。"
+  },
+  {
+   "kind": "composition",
+   "id": "corridor",
+   "original": "无（原版不挑山顶、不做均匀爬升）",
+   "refactored": "能力 run：起点 = 离山顶最近的岸格、终点 = 最高自由格；A*（跨 >1 级 ×8 罚）找路后沿线改写成单调均匀爬升，每步 ≤1 级（未调用 walk-reach.js）",
+   "note": "同一对起终点：原版补台阶后单步 0.5 层、改 3 格；能力走廊单步 1 层、凿 11 格、长 14。能力的「1 级」按原版 climb 0.62 判不可一脚走。"
+  }
+ ],
+ "basis": "原版 walkreach（graphRoute / walkableComp / cliffCrossings / repairStairs）与重构 walk-reach（landRoute / walkComponents / cliffCrossings / repairReach）在同一批原版地形上实跑，修补前的崖边与可达判定逐项对齐、修补策略不同；能力 run 的 A* 走廊是新组合，与原版补台阶在同一对起终点上实跑对照，逐条登记。"
+}

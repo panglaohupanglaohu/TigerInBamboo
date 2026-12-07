@@ -29,7 +29,7 @@ export const LAYER_CAPS = [
   {
     meta: { id: 'build.lighthouse-light', layer: 'building', kind: '建筑', name: '灯塔灯室与光束', kind2: 'layer', layer3d: 'lighthouse',
       summary: '自动识别"海边、≥5 层、邻格都矮 2 层以上"的一格粗塔，加灯室、栏杆、红尖顶，夜里光束绕塔转。不改体素。',
-      sources: ['1331905048801144836'], targets: '已有的海边细高塔', keywords: ['灯塔', '光束', '夜', 'lighthouse'], params: {} },
+      sources: ['1331905048801144836'], ideas: ['townscaper-web/REACode/src/lightcap.js'], targets: '已有的海边细高塔', keywords: ['灯塔', '光束', '夜', 'lighthouse'], params: {} },
     match(w) {
       const out = [];
       for (const c of w.grid.cells) {

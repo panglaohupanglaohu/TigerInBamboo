@@ -1,0 +1,386 @@
+{
+ "capability": "light.time",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:18:34.542Z",
+ "generator": "TigerMessenger/tools/refactor/gap-parity.mjs",
+ "line": "shadows",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/scene.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/world/view.js",
+  "TigerMessenger/src/world/morrisTownStage.js"
+ ],
+ "inputs": {
+  "modes": [
+   "day",
+   "dusk",
+   "night"
+  ],
+  "harness": "同一个桩对象（真实 THREE.Color/Vector3/Vector2）上调用三份 setTimeOfDay.prototype，读回全部被写字段"
+ },
+ "metrics": [
+  {
+   "id": "day.view",
+   "name": "day：原版 View.setTimeOfDay ↔ 重构 view.js 全部光照/海色/曝光/背景",
+   "original": {
+    "sun": "fff1dc",
+    "sunI": 2.7,
+    "dir": [
+     -0.329293,
+     0.76835,
+     0.548821
+    ],
+    "amb": 0.5,
+    "hemi": 0.95,
+    "fill": 0.45,
+    "night": 0,
+    "exposure": 1.08,
+    "bg": "6aa8b0",
+    "sea": [
+     "5f9fa8",
+     "4f8f99",
+     "78b1b8"
+    ]
+   },
+   "refactored": {
+    "sun": "fff1dc",
+    "sunI": 2.7,
+    "dir": [
+     -0.329293,
+     0.76835,
+     0.548821
+    ],
+    "amb": 0.5,
+    "hemi": 0.95,
+    "fill": 0.45,
+    "night": 0,
+    "exposure": 1.08,
+    "bg": "6aa8b0",
+    "sea": [
+     "5f9fa8",
+     "4f8f99",
+     "78b1b8"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "day.stage",
+   "name": "day：原版 ↔ TigerMessenger MorrisTownStage（曝光记在 this.exposure、背景色改走雾色）",
+   "original": {
+    "sun": "fff1dc",
+    "sunI": 2.7,
+    "dir": [
+     -0.329293,
+     0.76835,
+     0.548821
+    ],
+    "amb": 0.5,
+    "hemi": 0.95,
+    "fill": 0.45,
+    "night": 0,
+    "sea": [
+     "5f9fa8",
+     "4f8f99",
+     "78b1b8"
+    ],
+    "exposure": 1.08,
+    "bg": "6aa8b0"
+   },
+   "refactored": {
+    "sun": "fff1dc",
+    "sunI": 2.7,
+    "dir": [
+     -0.329293,
+     0.76835,
+     0.548821
+    ],
+    "amb": 0.5,
+    "hemi": 0.95,
+    "fill": 0.45,
+    "night": 0,
+    "sea": [
+     "5f9fa8",
+     "4f8f99",
+     "78b1b8"
+    ],
+    "exposure": 1.08,
+    "bg": "6aa8b0"
+   },
+   "equal": true
+  },
+  {
+   "id": "dusk.view",
+   "name": "dusk：原版 View.setTimeOfDay ↔ 重构 view.js 全部光照/海色/曝光/背景",
+   "original": {
+    "sun": "ffb37a",
+    "sunI": 2.2,
+    "dir": [
+     0.922288,
+     0.293455,
+     0.251533
+    ],
+    "amb": 0.35,
+    "hemi": 0.6,
+    "fill": 0.3,
+    "night": 0.25,
+    "exposure": 1.05,
+    "bg": "c58f86",
+    "sea": [
+     "7b8f9e",
+     "5d7787",
+     "c79a8f"
+    ]
+   },
+   "refactored": {
+    "sun": "ffb37a",
+    "sunI": 2.2,
+    "dir": [
+     0.922288,
+     0.293455,
+     0.251533
+    ],
+    "amb": 0.35,
+    "hemi": 0.6,
+    "fill": 0.3,
+    "night": 0.25,
+    "exposure": 1.05,
+    "bg": "c58f86",
+    "sea": [
+     "7b8f9e",
+     "5d7787",
+     "c79a8f"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "dusk.stage",
+   "name": "dusk：原版 ↔ TigerMessenger MorrisTownStage（曝光记在 this.exposure、背景色改走雾色）",
+   "original": {
+    "sun": "ffb37a",
+    "sunI": 2.2,
+    "dir": [
+     0.922288,
+     0.293455,
+     0.251533
+    ],
+    "amb": 0.35,
+    "hemi": 0.6,
+    "fill": 0.3,
+    "night": 0.25,
+    "sea": [
+     "7b8f9e",
+     "5d7787",
+     "c79a8f"
+    ],
+    "exposure": 1.05,
+    "bg": "c58f86"
+   },
+   "refactored": {
+    "sun": "ffb37a",
+    "sunI": 2.2,
+    "dir": [
+     0.922288,
+     0.293455,
+     0.251533
+    ],
+    "amb": 0.35,
+    "hemi": 0.6,
+    "fill": 0.3,
+    "night": 0.25,
+    "sea": [
+     "7b8f9e",
+     "5d7787",
+     "c79a8f"
+    ],
+    "exposure": 1.05,
+    "bg": "c58f86"
+   },
+   "equal": true
+  },
+  {
+   "id": "night.view",
+   "name": "night：原版 View.setTimeOfDay ↔ 重构 view.js 全部光照/海色/曝光/背景",
+   "original": {
+    "sun": "9fb4ff",
+    "sunI": 0.45,
+    "dir": [
+     -0.324443,
+     0.811107,
+     0.486664
+    ],
+    "amb": 0.18,
+    "hemi": 0.25,
+    "fill": 0.12,
+    "night": 1,
+    "exposure": 1,
+    "bg": "24414f",
+    "sea": [
+     "2c4c5a",
+     "223f4c",
+     "2b4855"
+    ]
+   },
+   "refactored": {
+    "sun": "9fb4ff",
+    "sunI": 0.45,
+    "dir": [
+     -0.324443,
+     0.811107,
+     0.486664
+    ],
+    "amb": 0.18,
+    "hemi": 0.25,
+    "fill": 0.12,
+    "night": 1,
+    "exposure": 1,
+    "bg": "24414f",
+    "sea": [
+     "2c4c5a",
+     "223f4c",
+     "2b4855"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "night.stage",
+   "name": "night：原版 ↔ TigerMessenger MorrisTownStage（曝光记在 this.exposure、背景色改走雾色）",
+   "original": {
+    "sun": "9fb4ff",
+    "sunI": 0.45,
+    "dir": [
+     -0.324443,
+     0.811107,
+     0.486664
+    ],
+    "amb": 0.18,
+    "hemi": 0.25,
+    "fill": 0.12,
+    "night": 1,
+    "sea": [
+     "2c4c5a",
+     "223f4c",
+     "2b4855"
+    ],
+    "exposure": 1,
+    "bg": "24414f"
+   },
+   "refactored": {
+    "sun": "9fb4ff",
+    "sunI": 0.45,
+    "dir": [
+     -0.324443,
+     0.811107,
+     0.486664
+    ],
+    "amb": 0.18,
+    "hemi": 0.25,
+    "fill": 0.12,
+    "night": 1,
+    "sea": [
+     "2c4c5a",
+     "223f4c",
+     "2b4855"
+    ],
+    "exposure": 1,
+    "bg": "24414f"
+   },
+   "equal": true
+  },
+  {
+   "id": "bn",
+   "name": "mode='bn'（北境主题光照）",
+   "original": "throws TypeError",
+   "refactored": "early-return（不改任何光照）",
+   "equal": false
+  },
+  {
+   "id": "uFar",
+   "name": "waterUniforms.uFar（切时段时重置远景淡出）",
+   "original": [
+    0,
+    0
+   ],
+   "refactored": [
+    25,
+    140
+   ],
+   "equal": false
+  },
+  {
+   "id": "extras",
+   "name": "切时段的附带副作用",
+   "original": {
+    "shoreReset": 0,
+    "sunBase": false,
+    "penumbraDirty": false,
+    "fogColor": null
+   },
+   "refactored": {
+    "shoreReset": 1,
+    "sunBase": true,
+    "penumbraDirty": true,
+    "fogColor": "#6aa8b0"
+   },
+   "equal": false
+  },
+  {
+   "id": "stage.renderer",
+   "name": "MorrisTownStage 不改 renderer.toneMappingExposure / scene.background（属于游戏），改写 this.exposure 与雾色",
+   "original": {
+    "toneMappingExposure": 1.08,
+    "background": "6aa8b0"
+   },
+   "refactored": {
+    "toneMappingExposure": -1,
+    "background": "000000",
+    "exposure": 1.08,
+    "fog": "#6aa8b0"
+   },
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "behavior",
+   "id": "bn-early-return",
+   "original": "throws TypeError",
+   "refactored": "return（不动光照）",
+   "note": "重构 view.js 首行 if(mode==='bn')return：北境主题光照由 badnorth/theme.js 接管；原版没有 bn 档，查表得 undefined 后读 P.sun 抛错。"
+  },
+  {
+   "kind": "behavior",
+   "id": "uFar-reset",
+   "original": [
+    0,
+    0
+   ],
+   "refactored": [
+    25,
+    140
+   ],
+   "note": "重构切时段时把水面远景淡出 uFar 复位为 (25,140)（北境主题会改它）；原版不碰 uFar。"
+  },
+  {
+   "kind": "behavior",
+   "id": "side-effects",
+   "original": "只设光照/海色/曝光/背景",
+   "refactored": "setShoreColor(null)、sunBase 克隆、penumbraDirty、outline/vegetation.setTimeOfDay、atmosphere.setFogColor(bg)",
+   "note": "重构新增的跟随状态（岸色复位、半影重算标记、描边/植被/大气雾同步）；四档光照常数本身逐值相等。"
+  },
+  {
+   "kind": "host",
+   "id": "stage-exposure-background",
+   "original": "renderer.toneMappingExposure=P.exp；scene.background=P.bg",
+   "refactored": "this.exposure=P.exp；雾色=P.bg；未知 mode 静默返回",
+   "note": "TigerMessenger 的小镇舞台嵌在游戏场景里，渲染器与背景属于游戏，曝光存到 this.exposure 由宿主应用；背景色只进雾。"
+  }
+ ],
+ "basis": "三份 setTimeOfDay 在同一桩上实跑：day/dusk/night 三档的太阳色/强度/方向、环境/半球/补光、夜间 uniform、曝光、背景、三色海面逐值相等（metrics 里 *.view / *.stage 均 equal）；差异只在 bn 档、uFar 复位与宿主接线，逐条登记。"
+}
