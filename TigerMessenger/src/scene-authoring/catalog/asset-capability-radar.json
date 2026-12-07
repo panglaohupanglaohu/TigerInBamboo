@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-26T23:23:20.120Z",
+  "generatedAt": "2026-12-07T16:04:52.796Z",
   "rubric": {
     "name": "三段式资产驱动能力研判（确定性资产映射 → JEV 低成本初筛 → 快速契约重构）",
     "formula": "Priority = (AssetLeverage × 1.4 + UnmatchedExports × 0.9 + Novelty + JEVBoost) × RefactorReadiness",
@@ -13,13 +13,13 @@
   "summary": {
     "totalAssets": 95,
     "assetCategories": 7,
-    "reacodeCandidatesScanned": 171,
+    "reacodeCandidatesScanned": 116,
     "recommendedDiscoveries": 30,
     "bySystem": {
-      "planet": 4,
-      "scene": 18,
-      "object": 4,
-      "multi": 4
+      "planet": 3,
+      "scene": 17,
+      "object": 5,
+      "multi": 5
     },
     "jevDiscoveryAnswered": 24,
     "jevDiscoveryAccepted": 8,
@@ -59,10 +59,11 @@
         "water-effects",
         "sphere"
       ],
-      "executableCount": 27,
-      "highMaturityCount": 27,
+      "executableCount": 42,
+      "highMaturityCount": 33,
       "coveragePct": 100,
-      "gapScore": 18,
+      "gapScore": 0,
+      "assetWeight": 36,
       "strategy": "refactor-reacode",
       "jevConfidence": 0.23,
       "jevAccepted": false
@@ -96,10 +97,11 @@
         "wfc",
         "light"
       ],
-      "executableCount": 12,
+      "executableCount": 21,
       "highMaturityCount": 12,
-      "coveragePct": 92,
-      "gapScore": 15.1,
+      "coveragePct": 100,
+      "gapScore": 0,
+      "assetWeight": 27,
       "strategy": "wrap-existing-refactored",
       "jevConfidence": 0.29,
       "jevAccepted": false
@@ -136,10 +138,11 @@
         "palette",
         "atlas"
       ],
-      "executableCount": 21,
+      "executableCount": 30,
       "highMaturityCount": 21,
       "coveragePct": 100,
-      "gapScore": 4.5,
+      "gapScore": 0,
+      "assetWeight": 9,
       "strategy": "wrap-existing-refactored",
       "jevConfidence": 0.29,
       "jevAccepted": false
@@ -173,10 +176,11 @@
         "camera",
         "tools"
       ],
-      "executableCount": 14,
+      "executableCount": 33,
       "highMaturityCount": 14,
       "coveragePct": 100,
-      "gapScore": 4,
+      "gapScore": 0,
+      "assetWeight": 8,
       "strategy": "synthesize-new",
       "jevConfidence": 0.56,
       "jevAccepted": false
@@ -210,10 +214,11 @@
         "combat",
         "projectiles"
       ],
-      "executableCount": 12,
+      "executableCount": 41,
       "highMaturityCount": 12,
       "coveragePct": 100,
-      "gapScore": 3.5,
+      "gapScore": 0,
+      "assetWeight": 7,
       "strategy": "synthesize-new",
       "jevConfidence": 0.45,
       "jevAccepted": false
@@ -246,10 +251,11 @@
         "wind",
         "shadows"
       ],
-      "executableCount": 14,
+      "executableCount": 18,
       "highMaturityCount": 14,
       "coveragePct": 100,
-      "gapScore": 2.5,
+      "gapScore": 0,
+      "assetWeight": 5,
       "strategy": "wrap-existing-refactored",
       "jevConfidence": 0.23,
       "jevAccepted": false
@@ -281,10 +287,11 @@
         "shore",
         "smoke"
       ],
-      "executableCount": 12,
+      "executableCount": 22,
       "highMaturityCount": 12,
       "coveragePct": 100,
-      "gapScore": 1.5,
+      "gapScore": 0,
+      "assetWeight": 3,
       "strategy": "wrap-existing-refactored",
       "jevConfidence": 0.13,
       "jevAccepted": false
@@ -309,12 +316,17 @@
         {
           "path": "planet.html",
           "exists": true,
-          "sha256": "5aa22992bb2de1b0ffc2570218007f2053d213837c6cac6bbcdceda1345253c1"
+          "sha256": "ada2a99718d4cb735101d81c8cd12461d2953f61d96d59d0d54bd22c0d129f0b"
+        },
+        {
+          "path": "src/sphere/planet-taper.js",
+          "exists": true,
+          "sha256": "4e644cd4e17e923d6386ddb798b7859162b87cdf1c98b705e0a20391251e63f7"
         },
         {
           "path": "src/sphere/planet.js",
           "exists": true,
-          "sha256": "8742331599274c82d52c586939b16335441b2aa2869987ec163a773c822641fb"
+          "sha256": "c70b8ee3882f0cf026bf8e120728814926efac79f10c9d6ebbe53bd448fab0fa"
         }
       ],
       "targetSystem": "planet",
@@ -451,64 +463,6 @@
       }
     },
     {
-      "id": "engine/props.js",
-      "source": "engine/props.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 3,
-      "unmatchedExports": [
-        "makeHolePair",
-        "rectCorners",
-        "wallFrame"
-      ],
-      "existingTargets": [
-        {
-          "path": "src/build/buildings.js",
-          "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
-        }
-      ],
-      "targetSystem": "object",
-      "targetSystemName": "物件系统",
-      "heuristicSystem": "object",
-      "matchedCategories": [
-        {
-          "category": "圣城与建筑",
-          "assetCount": 27,
-          "hits": [
-            "wall",
-            "prop",
-            "hole"
-          ]
-        }
-      ],
-      "benefitingAssets": 27,
-      "priorityScore": 35.1,
-      "jev": null,
-      "rawRisks": [
-        "有 3 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
-        "workshopLayer": "object",
-        "targetSystem": "object",
-        "exportsToPort": [
-          "makeHolePair",
-          "rectCorners",
-          "wallFrame"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/engine/props.js 剥离 DOM/全局状态，将 makeHolePair, rectCorners, wallFrame 迁入 townscaper-web/REACodeRefactoring/src/build/buildings.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/object/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 object/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/engine/props.js 的核心算法（makeHolePair, rectCorners, wallFrame）抽取重构到 townscaper-web/REACodeRefactoring/src/build/buildings.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/object/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "engine/sphere.js",
       "source": "engine/sphere.js",
       "status": "requires-parity-review",
@@ -526,12 +480,12 @@
         {
           "path": "planet.html",
           "exists": true,
-          "sha256": "5aa22992bb2de1b0ffc2570218007f2053d213837c6cac6bbcdceda1345253c1"
+          "sha256": "ada2a99718d4cb735101d81c8cd12461d2953f61d96d59d0d54bd22c0d129f0b"
         },
         {
           "path": "src/sphere/planet.js",
           "exists": true,
-          "sha256": "8742331599274c82d52c586939b16335441b2aa2869987ec163a773c822641fb"
+          "sha256": "c70b8ee3882f0cf026bf8e120728814926efac79f10c9d6ebbe53bd448fab0fa"
         },
         {
           "path": "src/sphere/sphere-stages.js",
@@ -581,77 +535,6 @@
           "4. 行为裁判：在 planet/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
         ],
         "agentPrompt": "请按快速重构协议将 REACode/engine/sphere.js 的核心算法（delaunay2D, normalizeAll, project, randomSpherePoints）抽取重构到 townscaper-web/REACodeRefactoring/planet.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/planet/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
-      "id": "src/paintblotch.js",
-      "source": "src/paintblotch.js",
-      "status": "missing-target",
-      "unmatchedCount": 12,
-      "unmatchedExports": [
-        "MEASURED",
-        "PRESETS",
-        "beadEdge",
-        "blotchField",
-        "blotchTexture",
-        "fanIsland",
-        "islandPath",
-        "measureBeadPeriod"
-      ],
-      "existingTargets": [],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "地形与场景构件",
-          "assetCount": 36,
-          "hits": [
-            "island",
-            "blotch"
-          ]
-        },
-        {
-          "category": "载具",
-          "assetCount": 8,
-          "hits": [
-            "path"
-          ]
-        }
-      ],
-      "benefitingAssets": 44,
-      "priorityScore": 33.1,
-      "jev": {
-        "choice": "scene",
-        "confidence": 0.37,
-        "accepted": false,
-        "cached": false
-      },
-      "rawRisks": [
-        "重构库尚无物理落点，缺少统一模块边界与单元测试",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/terrain/paintblotch.js",
-        "workshopLayer": "relief",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "MEASURED",
-          "PRESETS",
-          "beadEdge",
-          "blotchField",
-          "blotchTexture",
-          "fanIsland"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/paintblotch.js 剥离 DOM/全局状态，将 MEASURED, PRESETS, beadEdge 迁入 townscaper-web/REACodeRefactoring/src/terrain/paintblotch.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/paintblotch.js 的核心算法（MEASURED, PRESETS, beadEdge, blotchField）抽取重构到 townscaper-web/REACodeRefactoring/src/terrain/paintblotch.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
       }
     },
     {
@@ -744,7 +627,7 @@
         {
           "path": "src/world/view-post-extras.js",
           "exists": true,
-          "sha256": "76515f54b25de6999b0f48885c1bf9a26b7a84d6dbc1f8edb40089c651c4820f"
+          "sha256": "5df49eff75a2eb7655bcb5af5879961a206b263a81cb21942a7e09c5198bdcf4"
         }
       ],
       "targetSystem": "object",
@@ -823,7 +706,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "8620ab3e06d8e660dbe97bb0dffd902ad5ae1ca22f4ed751abb6ba7616e41763"
         },
         {
           "path": "src/core/hip-roof.js",
@@ -882,84 +765,6 @@
       }
     },
     {
-      "id": "src/triisland.js",
-      "source": "src/triisland.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 8,
-      "unmatchedExports": [
-        "buildTriIsland",
-        "extrudePrisms",
-        "footprintRadius",
-        "heightOf",
-        "lloydStep",
-        "minAngle",
-        "planHouses",
-        "sampleFootprint"
-      ],
-      "existingTargets": [
-        {
-          "path": "src/terrain/generate.js",
-          "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
-        }
-      ],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "地形与场景构件",
-          "assetCount": 36,
-          "hits": [
-            "island"
-          ]
-        },
-        {
-          "category": "圣城与建筑",
-          "assetCount": 27,
-          "hits": [
-            "house"
-          ]
-        },
-        {
-          "category": "角色与鸟群",
-          "assetCount": 7,
-          "hits": [
-            "foot"
-          ]
-        }
-      ],
-      "benefitingAssets": 70,
-      "priorityScore": 30.6,
-      "jev": null,
-      "rawRisks": [
-        "有 8 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
-        "workshopLayer": "relief",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "buildTriIsland",
-          "extrudePrisms",
-          "footprintRadius",
-          "heightOf",
-          "lloydStep",
-          "minAngle"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/triisland.js 剥离 DOM/全局状态，将 buildTriIsland, extrudePrisms, footprintRadius 迁入 townscaper-web/REACodeRefactoring/src/terrain/generate.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/triisland.js 的核心算法（buildTriIsland, extrudePrisms, footprintRadius, heightOf）抽取重构到 townscaper-web/REACodeRefactoring/src/terrain/generate.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/edgeplant.js",
       "source": "src/edgeplant.js",
       "status": "requires-parity-review",
@@ -982,7 +787,7 @@
         {
           "path": "src/build/buildings.js",
           "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
+          "sha256": "8620ab3e06d8e660dbe97bb0dffd902ad5ae1ca22f4ed751abb6ba7616e41763"
         },
         {
           "path": "src/core/edge-inset.js",
@@ -1066,7 +871,7 @@
         {
           "path": "src/light/bake.js",
           "exists": true,
-          "sha256": "0640aab717d78c3343421b961ed9ea634576fe9fb439f5bc7a71041d71db1eb7"
+          "sha256": "ef1930362e4fdab88584cc26f6362955cd6eb7bfb1f7077f97c8b7d967b5510b"
         },
         {
           "path": "src/light/voxel-field.js",
@@ -1130,157 +935,6 @@
       }
     },
     {
-      "id": "src/planetatmo.js",
-      "source": "src/planetatmo.js",
-      "status": "missing-target",
-      "unmatchedCount": 7,
-      "unmatchedExports": [
-        "ATMO",
-        "cloudField",
-        "haloAlpha",
-        "haloColor",
-        "smoothstep",
-        "sphereShade",
-        "terrainColor"
-      ],
-      "existingTargets": [],
-      "targetSystem": "planet",
-      "targetSystemName": "球系统",
-      "heuristicSystem": "planet",
-      "matchedCategories": [
-        {
-          "category": "地形与场景构件",
-          "assetCount": 36,
-          "hits": [
-            "terrain",
-            "sphere"
-          ]
-        }
-      ],
-      "benefitingAssets": 36,
-      "priorityScore": 28.9,
-      "jev": {
-        "choice": "planet",
-        "confidence": 0.86,
-        "accepted": true,
-        "cached": false
-      },
-      "rawRisks": [
-        "重构库尚无物理落点，缺少统一模块边界与单元测试",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/core/planetatmo.js",
-        "workshopLayer": "planet",
-        "targetSystem": "planet",
-        "exportsToPort": [
-          "ATMO",
-          "cloudField",
-          "haloAlpha",
-          "haloColor",
-          "smoothstep",
-          "sphereShade"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/planetatmo.js 剥离 DOM/全局状态，将 ATMO, cloudField, haloAlpha 迁入 townscaper-web/REACodeRefactoring/src/core/planetatmo.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/planet/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 planet/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/planetatmo.js 的核心算法（ATMO, cloudField, haloAlpha, haloColor）抽取重构到 townscaper-web/REACodeRefactoring/src/core/planetatmo.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/planet/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
-      "id": "src/cavepath.js",
-      "source": "src/cavepath.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 9,
-      "unmatchedExports": [
-        "CFG",
-        "archHead",
-        "inSlab",
-        "inTunnel",
-        "measure",
-        "resample",
-        "routeOver",
-        "routeThrough"
-      ],
-      "existingTargets": [
-        {
-          "path": "navigation.html",
-          "exists": true,
-          "sha256": "00a2540b31a943fd9d8c970b3667990bd7baa136dcf3605adf6cd412b0e322cf"
-        },
-        {
-          "path": "src/world/battle-navigation.js",
-          "exists": true,
-          "sha256": "f7e985b62575e125f3b431f9c41fcf70a821ac6616e22d3b7171368567ab1417"
-        },
-        {
-          "path": "src/world/layerednav.js",
-          "exists": true,
-          "sha256": "dde230ab0727f07bc139a6f69e0feea2b850d79de832aa603f68e9afb95786a2"
-        }
-      ],
-      "targetSystem": "multi",
-      "targetSystemName": "跨系统公用",
-      "heuristicSystem": "multi",
-      "matchedCategories": [
-        {
-          "category": "圣城与建筑",
-          "assetCount": 27,
-          "hits": [
-            "arch"
-          ]
-        },
-        {
-          "category": "渲染与辅助几何",
-          "assetCount": 9,
-          "hits": [
-            "surface"
-          ]
-        },
-        {
-          "category": "载具",
-          "assetCount": 8,
-          "hits": [
-            "path"
-          ]
-        }
-      ],
-      "benefitingAssets": 44,
-      "priorityScore": 28.2,
-      "jev": null,
-      "rawRisks": [
-        "有 9 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/navigation.html",
-        "workshopLayer": "battle",
-        "targetSystem": "multi",
-        "exportsToPort": [
-          "CFG",
-          "archHead",
-          "inSlab",
-          "inTunnel",
-          "measure",
-          "resample"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/cavepath.js 剥离 DOM/全局状态，将 CFG, archHead, inSlab 迁入 townscaper-web/REACodeRefactoring/navigation.html",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/battle/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 battle/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/cavepath.js 的核心算法（CFG, archHead, inSlab, inTunnel）抽取重构到 townscaper-web/REACodeRefactoring/navigation.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/battle/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/blobrelax.js",
       "source": "src/blobrelax.js",
       "status": "requires-parity-review",
@@ -1306,7 +960,7 @@
         {
           "path": "src/life/vegetation.js",
           "exists": true,
-          "sha256": "9186bfc5276a96159abe42a980477121b46b1497745be1c7892f1c2ab17ff669"
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
         }
       ],
       "targetSystem": "scene",
@@ -1382,7 +1036,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "f7e985b62575e125f3b431f9c41fcf70a821ac6616e22d3b7171368567ab1417"
+          "sha256": "d4f039807dc136e97ee6dfc2e461df7a4781f1f94796785b1230fba325c43a50"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -1444,71 +1098,6 @@
           "4. 行为裁判：在 battle/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
         ],
         "agentPrompt": "请按快速重构协议将 REACode/src/holenav.js 的核心算法（buildPortalGraph, doorCost, growthSeries, makeCheese）抽取重构到 townscaper-web/REACodeRefactoring/navigation.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/battle/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
-      "id": "engine/mesa.js",
-      "source": "engine/mesa.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 4,
-      "unmatchedExports": [
-        "MESA_PALETTE",
-        "TOP_SLOTS",
-        "WALL_SLOTS",
-        "buildMesa"
-      ],
-      "existingTargets": [
-        {
-          "path": "src/terrain/generate.js",
-          "exists": true,
-          "sha256": "93a0bb6695bfe9a5d6ffd859d9ba58e89d6e429938873b67a4b9b2af35da88bc"
-        }
-      ],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "地形与场景构件",
-          "assetCount": 36,
-          "hits": [
-            "mesa"
-          ]
-        },
-        {
-          "category": "圣城与建筑",
-          "assetCount": 27,
-          "hits": [
-            "wall"
-          ]
-        }
-      ],
-      "benefitingAssets": 63,
-      "priorityScore": 26.8,
-      "jev": null,
-      "rawRisks": [
-        "有 4 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
-        "workshopLayer": "relief",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "MESA_PALETTE",
-          "TOP_SLOTS",
-          "WALL_SLOTS",
-          "buildMesa"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/engine/mesa.js 剥离 DOM/全局状态，将 MESA_PALETTE, TOP_SLOTS, WALL_SLOTS 迁入 townscaper-web/REACodeRefactoring/src/terrain/generate.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/engine/mesa.js 的核心算法（MESA_PALETTE, TOP_SLOTS, WALL_SLOTS, buildMesa）抽取重构到 townscaper-web/REACodeRefactoring/src/terrain/generate.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
       }
     },
     {
@@ -1585,83 +1174,6 @@
       }
     },
     {
-      "id": "src/stilts.js",
-      "source": "src/stilts.js",
-      "status": "missing-target",
-      "unmatchedCount": 14,
-      "unmatchedExports": [
-        "HOLIDAY",
-        "MEASURED",
-        "footprintFloorY",
-        "ghostEdge",
-        "ghostFill",
-        "legShade",
-        "makePost",
-        "paintIsoBox"
-      ],
-      "existingTargets": [],
-      "targetSystem": "multi",
-      "targetSystemName": "跨系统公用",
-      "heuristicSystem": "multi",
-      "matchedCategories": [
-        {
-          "category": "渲染与辅助几何",
-          "assetCount": 9,
-          "hits": [
-            "reflect"
-          ]
-        },
-        {
-          "category": "角色与鸟群",
-          "assetCount": 7,
-          "hits": [
-            "foot"
-          ]
-        },
-        {
-          "category": "湖沼与生物",
-          "assetCount": 3,
-          "hits": [
-            "water"
-          ]
-        }
-      ],
-      "benefitingAssets": 19,
-      "priorityScore": 25.8,
-      "jev": {
-        "choice": "object",
-        "confidence": 0.45,
-        "accepted": false,
-        "cached": false
-      },
-      "rawRisks": [
-        "重构库尚无物理落点，缺少统一模块边界与单元测试",
-        "直接耦合渲染状态或时间步，缺少 reads/writes/preserves 契约与确定性种子"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/terrain/stilts.js",
-        "workshopLayer": "relief",
-        "targetSystem": "multi",
-        "exportsToPort": [
-          "HOLIDAY",
-          "MEASURED",
-          "footprintFloorY",
-          "ghostEdge",
-          "ghostFill",
-          "legShade"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/stilts.js 剥离 DOM/全局状态，将 HOLIDAY, MEASURED, footprintFloorY 迁入 townscaper-web/REACodeRefactoring/src/terrain/stilts.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/stilts.js 的核心算法（HOLIDAY, MEASURED, footprintFloorY, ghostEdge）抽取重构到 townscaper-web/REACodeRefactoring/src/terrain/stilts.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/unitbatch.js",
       "source": "src/unitbatch.js",
       "status": "requires-parity-review",
@@ -1680,12 +1192,12 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "5ed8fd0769e388927fdb684c1b631bd5d5b792581acb5cc7032f128243089cbe"
+          "sha256": "914169eb18b8661fade68ec40286a06dfb22d04e18d06864d04fae2ed09e6df2"
         },
         {
           "path": "src/badnorth/unit-batch-lod.js",
           "exists": true,
-          "sha256": "e9d6071c72fab34e05139f337a798a94a580867ce7d6e0de4ab2d165ed324989"
+          "sha256": "0ae5a7577e3a1cd63d1ebc4ed292d81e29ce66715f52f3f8258e862e0d36338e"
         }
       ],
       "targetSystem": "object",
@@ -1739,76 +1251,6 @@
       }
     },
     {
-      "id": "src/rimline.js",
-      "source": "src/rimline.js",
-      "status": "missing-target",
-      "unmatchedCount": 13,
-      "unmatchedExports": [
-        "MEASURED",
-        "STATS",
-        "chainLoops",
-        "lipSegments",
-        "makeCam",
-        "makeIsland",
-        "maxDeviation",
-        "paintIsland"
-      ],
-      "existingTargets": [],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "地形与场景构件",
-          "assetCount": 36,
-          "hits": [
-            "island"
-          ]
-        },
-        {
-          "category": "渲染与辅助几何",
-          "assetCount": 9,
-          "hits": [
-            "rim"
-          ]
-        }
-      ],
-      "benefitingAssets": 45,
-      "priorityScore": 24.6,
-      "jev": {
-        "choice": "scene",
-        "confidence": 0.39,
-        "accepted": false,
-        "cached": false
-      },
-      "rawRisks": [
-        "重构库尚无物理落点，缺少统一模块边界与单元测试",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/terrain/rimline.js",
-        "workshopLayer": "relief",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "MEASURED",
-          "STATS",
-          "chainLoops",
-          "lipSegments",
-          "makeCam",
-          "makeIsland"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/rimline.js 剥离 DOM/全局状态，将 MEASURED, STATS, chainLoops 迁入 townscaper-web/REACodeRefactoring/src/terrain/rimline.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/rimline.js 的核心算法（MEASURED, STATS, chainLoops, lipSegments）抽取重构到 townscaper-web/REACodeRefactoring/src/terrain/rimline.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/spherehouse.js",
       "source": "src/spherehouse.js",
       "status": "requires-parity-review",
@@ -1821,12 +1263,12 @@
         {
           "path": "planet.html",
           "exists": true,
-          "sha256": "5aa22992bb2de1b0ffc2570218007f2053d213837c6cac6bbcdceda1345253c1"
+          "sha256": "ada2a99718d4cb735101d81c8cd12461d2953f61d96d59d0d54bd22c0d129f0b"
         },
         {
           "path": "src/sphere/planet-town.js",
           "exists": true,
-          "sha256": "80bd865b972138faeef26f832f64f6ff5513a69d31c2eb00ca916fa0b17581ba"
+          "sha256": "674656920b59e6f97be744d77692c09bff76a5cf36012c0ec6a2cd04f696554a"
         }
       ],
       "targetSystem": "planet",
@@ -1938,59 +1380,6 @@
       }
     },
     {
-      "id": "engine/normalsmooth.js",
-      "source": "engine/normalsmooth.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 1,
-      "unmatchedExports": [
-        "smoothTerrainNormals"
-      ],
-      "existingTargets": [
-        {
-          "path": "src/terrain/shape.js",
-          "exists": true,
-          "sha256": "9b3f1847098c047ba073ab974c43651f5a33b59fb83c35406db995d64a4a6478"
-        }
-      ],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "地形与场景构件",
-          "assetCount": 36,
-          "hits": [
-            "terrain",
-            "normal"
-          ]
-        }
-      ],
-      "benefitingAssets": 36,
-      "priorityScore": 24.1,
-      "jev": null,
-      "rawRisks": [
-        "有 1 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "S",
-        "effortLabel": "快捷（~15分钟内核抽取）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/terrain/shape.js",
-        "workshopLayer": "relief",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "smoothTerrainNormals"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/engine/normalsmooth.js 剥离 DOM/全局状态，将 smoothTerrainNormals 迁入 townscaper-web/REACodeRefactoring/src/terrain/shape.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/engine/normalsmooth.js 的核心算法（smoothTerrainNormals）抽取重构到 townscaper-web/REACodeRefactoring/src/terrain/shape.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/storydatum.js",
       "source": "src/storydatum.js",
       "status": "requires-parity-review",
@@ -2061,61 +1450,6 @@
       }
     },
     {
-      "id": "engine/roofs.js",
-      "source": "engine/roofs.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 2,
-      "unmatchedExports": [
-        "RoofBuilder",
-        "buildHouseRoofs"
-      ],
-      "existingTargets": [
-        {
-          "path": "src/build/buildings.js",
-          "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
-        }
-      ],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "圣城与建筑",
-          "assetCount": 27,
-          "hits": [
-            "roof",
-            "house"
-          ]
-        }
-      ],
-      "benefitingAssets": 27,
-      "priorityScore": 23.8,
-      "jev": null,
-      "rawRisks": [
-        "有 2 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "S",
-        "effortLabel": "快捷（~15分钟内核抽取）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
-        "workshopLayer": "building",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "RoofBuilder",
-          "buildHouseRoofs"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/engine/roofs.js 剥离 DOM/全局状态，将 RoofBuilder, buildHouseRoofs 迁入 townscaper-web/REACodeRefactoring/src/build/buildings.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/building/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 building/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/engine/roofs.js 的核心算法（RoofBuilder, buildHouseRoofs）抽取重构到 townscaper-web/REACodeRefactoring/src/build/buildings.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/building/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/cheesenav.js",
       "source": "src/cheesenav.js",
       "status": "requires-parity-review",
@@ -2137,7 +1471,7 @@
         {
           "path": "src/world/battle-navigation.js",
           "exists": true,
-          "sha256": "f7e985b62575e125f3b431f9c41fcf70a821ac6616e22d3b7171368567ab1417"
+          "sha256": "d4f039807dc136e97ee6dfc2e461df7a4781f1f94796785b1230fba325c43a50"
         },
         {
           "path": "src/world/fine-portals.js",
@@ -2213,7 +1547,7 @@
         {
           "path": "src/badnorth/battle.js",
           "exists": true,
-          "sha256": "5ed8fd0769e388927fdb684c1b631bd5d5b792581acb5cc7032f128243089cbe"
+          "sha256": "914169eb18b8661fade68ec40286a06dfb22d04e18d06864d04fae2ed09e6df2"
         },
         {
           "path": "src/badnorth/info-graph.js",
@@ -2278,71 +1612,6 @@
       }
     },
     {
-      "id": "src/looptown.js",
-      "source": "src/looptown.js",
-      "status": "requires-parity-review",
-      "unmatchedCount": 4,
-      "unmatchedExports": [
-        "analyse",
-        "audit",
-        "findEnclosed",
-        "makeDemoTown"
-      ],
-      "existingTargets": [
-        {
-          "path": "src/build/buildings.js",
-          "exists": true,
-          "sha256": "230b6451dc75be001b7053468990acb2838a60d58fd88c4752ecefe443ec344f"
-        }
-      ],
-      "targetSystem": "scene",
-      "targetSystemName": "场景系统",
-      "heuristicSystem": "scene",
-      "matchedCategories": [
-        {
-          "category": "圣城与建筑",
-          "assetCount": 27,
-          "hits": [
-            "town"
-          ]
-        },
-        {
-          "category": "角色与鸟群",
-          "assetCount": 7,
-          "hits": [
-            "los"
-          ]
-        }
-      ],
-      "benefitingAssets": 34,
-      "priorityScore": 22.9,
-      "jev": null,
-      "rawRisks": [
-        "有 4 个原版导出尚未对齐到重构库，接口语义未校验",
-        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
-      ],
-      "blueprint": {
-        "effort": "M",
-        "effortLabel": "中等（~30分钟契约重构）",
-        "targetModule": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
-        "workshopLayer": "relief",
-        "targetSystem": "scene",
-        "exportsToPort": [
-          "analyse",
-          "audit",
-          "findEnclosed",
-          "makeDemoTown"
-        ],
-        "steps": [
-          "1. 纯核抽取：从 REACode/src/looptown.js 剥离 DOM/全局状态，将 analyse, audit, findEnclosed 迁入 townscaper-web/REACodeRefactoring/src/build/buildings.js",
-          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
-          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
-          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
-        ],
-        "agentPrompt": "请按快速重构协议将 REACode/src/looptown.js 的核心算法（analyse, audit, findEnclosed, makeDemoTown）抽取重构到 townscaper-web/REACodeRefactoring/src/build/buildings.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
-      }
-    },
-    {
       "id": "src/slotsolve.js",
       "source": "src/slotsolve.js",
       "status": "requires-parity-review",
@@ -2359,7 +1628,7 @@
         {
           "path": "slots.html",
           "exists": true,
-          "sha256": "525b94675c759de3e44ee0e6f1c10353032ecf37ac8aa4941ece7bef90fa00e1"
+          "sha256": "26317fd4206a0965e4d5ee42dc53a6c7e93919bcd97998ca5d14c27d6f405eec"
         },
         {
           "path": "src/core/wfc.js",
@@ -2489,6 +1758,794 @@
           "4. 行为裁判：在 building/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
         ],
         "agentPrompt": "请按快速重构协议将 REACode/src/housekit.js 的核心算法（EAVE_X, EAVE_Y, FLOOR_H, TRIM）抽取重构到 townscaper-web/REACodeRefactoring/building-kit-r55.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/building/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/quadinf.js",
+      "source": "src/quadinf.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 8,
+      "unmatchedExports": [
+        "aperiodicity",
+        "buildChunk",
+        "hash",
+        "measure",
+        "seamDiff",
+        "squareness",
+        "valenceReport",
+        "vertexPos"
+      ],
+      "existingTargets": [
+        {
+          "path": "grids.html",
+          "exists": true,
+          "sha256": "ff149b01a24b27e859025904fad3808c3866db4463311082d195eea578881f74"
+        },
+        {
+          "path": "src/core/infinite.js",
+          "exists": true,
+          "sha256": "83e790d115ff4ff3a02069a4291222e063c908e11cfbf7b718f286c44a0b8828"
+        }
+      ],
+      "targetSystem": "scene",
+      "targetSystemName": "场景系统",
+      "heuristicSystem": "scene",
+      "matchedCategories": [
+        {
+          "category": "圣城与建筑",
+          "assetCount": 27,
+          "hits": [
+            "city"
+          ]
+        },
+        {
+          "category": "渲染与辅助几何",
+          "assetCount": 9,
+          "hits": [
+            "vertex"
+          ]
+        }
+      ],
+      "benefitingAssets": 36,
+      "priorityScore": 22.4,
+      "jev": null,
+      "rawRisks": [
+        "有 8 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/grids.html",
+        "workshopLayer": "relief",
+        "targetSystem": "scene",
+        "exportsToPort": [
+          "aperiodicity",
+          "buildChunk",
+          "hash",
+          "measure",
+          "seamDiff",
+          "squareness"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/quadinf.js 剥离 DOM/全局状态，将 aperiodicity, buildChunk, hash 迁入 townscaper-web/REACodeRefactoring/grids.html",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/quadinf.js 的核心算法（aperiodicity, buildChunk, hash, measure）抽取重构到 townscaper-web/REACodeRefactoring/grids.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/surfacedeco.js",
+      "source": "src/surfacedeco.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 9,
+      "unmatchedExports": [
+        "DECO_TILES",
+        "T",
+        "audit",
+        "pairOk",
+        "permutationCost",
+        "runDeco",
+        "townFaceCount",
+        "validate"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/build/buildings.js",
+          "exists": true,
+          "sha256": "8620ab3e06d8e660dbe97bb0dffd902ad5ae1ca22f4ed751abb6ba7616e41763"
+        },
+        {
+          "path": "src/core/surface-decoration.js",
+          "exists": true,
+          "sha256": "a0023c484c37034bd79cbb107b14dde57fb00e246e28cc254c38993a993061e4"
+        }
+      ],
+      "targetSystem": "multi",
+      "targetSystemName": "跨系统公用",
+      "heuristicSystem": "multi",
+      "matchedCategories": [
+        {
+          "category": "圣城与建筑",
+          "assetCount": 27,
+          "hits": [
+            "town"
+          ]
+        },
+        {
+          "category": "渲染与辅助几何",
+          "assetCount": 9,
+          "hits": [
+            "surface"
+          ]
+        }
+      ],
+      "benefitingAssets": 36,
+      "priorityScore": 22.4,
+      "jev": null,
+      "rawRisks": [
+        "有 9 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
+        "workshopLayer": "relief",
+        "targetSystem": "multi",
+        "exportsToPort": [
+          "DECO_TILES",
+          "T",
+          "audit",
+          "pairOk",
+          "permutationCost",
+          "runDeco"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/surfacedeco.js 剥离 DOM/全局状态，将 DECO_TILES, T, audit 迁入 townscaper-web/REACodeRefactoring/src/build/buildings.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/surfacedeco.js 的核心算法（DECO_TILES, T, audit, pairOk）抽取重构到 townscaper-web/REACodeRefactoring/src/build/buildings.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/foliageblob.js",
+      "source": "src/foliageblob.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 14,
+      "unmatchedExports": [
+        "ISO",
+        "canopy",
+        "compare",
+        "contour",
+        "default",
+        "demo",
+        "field",
+        "inside"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/core/canopy.js",
+          "exists": true,
+          "sha256": "f7aefb671c7077b4b7e41ff72b897159276cb792598a6541b1546b01b8405974"
+        },
+        {
+          "path": "src/life/vegetation.js",
+          "exists": true,
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
+        }
+      ],
+      "targetSystem": "scene",
+      "targetSystemName": "场景系统",
+      "heuristicSystem": "scene",
+      "matchedCategories": [
+        {
+          "category": "地形与场景构件",
+          "assetCount": 36,
+          "hits": [
+            "contour"
+          ]
+        },
+        {
+          "category": "苔庭与植被",
+          "assetCount": 5,
+          "hits": [
+            "canopy"
+          ]
+        }
+      ],
+      "benefitingAssets": 41,
+      "priorityScore": 21.9,
+      "jev": null,
+      "rawRisks": [
+        "有 14 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/core/canopy.js",
+        "workshopLayer": "relief",
+        "targetSystem": "scene",
+        "exportsToPort": [
+          "ISO",
+          "canopy",
+          "compare",
+          "contour",
+          "default",
+          "demo"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/foliageblob.js 剥离 DOM/全局状态，将 ISO, canopy, compare 迁入 townscaper-web/REACodeRefactoring/src/core/canopy.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/foliageblob.js 的核心算法（ISO, canopy, compare, contour）抽取重构到 townscaper-web/REACodeRefactoring/src/core/canopy.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/piercefloor.js",
+      "source": "src/piercefloor.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 9,
+      "unmatchedExports": [
+        "CFG",
+        "archTop",
+        "corniceBreaks",
+        "cutWidth",
+        "measure",
+        "openingTop",
+        "piercedFloors",
+        "slabBottom"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/build/buildings.js",
+          "exists": true,
+          "sha256": "8620ab3e06d8e660dbe97bb0dffd902ad5ae1ca22f4ed751abb6ba7616e41763"
+        },
+        {
+          "path": "src/core/arch-floor-budget.js",
+          "exists": true,
+          "sha256": "2e63255209b7e23524e54d34e4cd80f373a32c88041b6ded62c88de1023cb117"
+        },
+        {
+          "path": "src/world/navgraph.js",
+          "exists": true,
+          "sha256": "ee981274d9be2580b9ec7fa77b7dc887c24f92488b8e5558a4f3d4b6f6b59949"
+        }
+      ],
+      "targetSystem": "scene",
+      "targetSystemName": "场景系统",
+      "heuristicSystem": "scene",
+      "matchedCategories": [
+        {
+          "category": "圣城与建筑",
+          "assetCount": 27,
+          "hits": [
+            "arch"
+          ]
+        },
+        {
+          "category": "苔庭与植被",
+          "assetCount": 5,
+          "hits": [
+            "wind"
+          ]
+        }
+      ],
+      "benefitingAssets": 32,
+      "priorityScore": 21.3,
+      "jev": null,
+      "rawRisks": [
+        "有 9 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
+        "workshopLayer": "relief",
+        "targetSystem": "scene",
+        "exportsToPort": [
+          "CFG",
+          "archTop",
+          "corniceBreaks",
+          "cutWidth",
+          "measure",
+          "openingTop"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/piercefloor.js 剥离 DOM/全局状态，将 CFG, archTop, corniceBreaks 迁入 townscaper-web/REACodeRefactoring/src/build/buildings.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/piercefloor.js 的核心算法（CFG, archTop, corniceBreaks, cutWidth）抽取重构到 townscaper-web/REACodeRefactoring/src/build/buildings.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/unitsnap.js",
+      "source": "src/unitsnap.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 6,
+      "unmatchedExports": [
+        "CELL",
+        "STEP",
+        "makeSquad",
+        "makeTerrain",
+        "place",
+        "standHeight"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/badnorth/battle.js",
+          "exists": true,
+          "sha256": "914169eb18b8661fade68ec40286a06dfb22d04e18d06864d04fae2ed09e6df2"
+        },
+        {
+          "path": "src/core/unit-ground-height.js",
+          "exists": true,
+          "sha256": "d1f27ab33686a15f8a2847d4a29efdc89a9dae9a329064b4d9ce278e22dbf012"
+        },
+        {
+          "path": "src/world/battle-navigation.js",
+          "exists": true,
+          "sha256": "d4f039807dc136e97ee6dfc2e461df7a4781f1f94796785b1230fba325c43a50"
+        }
+      ],
+      "targetSystem": "object",
+      "targetSystemName": "物件系统",
+      "heuristicSystem": "object",
+      "matchedCategories": [
+        {
+          "category": "地形与场景构件",
+          "assetCount": 36,
+          "hits": [
+            "terrain"
+          ]
+        },
+        {
+          "category": "角色与鸟群",
+          "assetCount": 7,
+          "hits": [
+            "unit"
+          ]
+        }
+      ],
+      "benefitingAssets": 43,
+      "priorityScore": 20.7,
+      "jev": null,
+      "rawRisks": [
+        "有 6 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/badnorth/battle.js",
+        "workshopLayer": "object",
+        "targetSystem": "object",
+        "exportsToPort": [
+          "CELL",
+          "STEP",
+          "makeSquad",
+          "makeTerrain",
+          "place",
+          "standHeight"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/unitsnap.js 剥离 DOM/全局状态，将 CELL, STEP, makeSquad 迁入 townscaper-web/REACodeRefactoring/src/badnorth/battle.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/object/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 object/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/unitsnap.js 的核心算法（CELL, STEP, makeSquad, makeTerrain）抽取重构到 townscaper-web/REACodeRefactoring/src/badnorth/battle.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/object/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/clouddeck.js",
+      "source": "src/clouddeck.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 11,
+      "unmatchedExports": [
+        "LAYERS",
+        "SHADOW_STRENGTH",
+        "SUN_DX",
+        "SUN_DY",
+        "WIND",
+        "density",
+        "makeLayer",
+        "matchOffset"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/core/cloud-depth.js",
+          "exists": true,
+          "sha256": "1a145432fb9f66b932c7136829ed70fe3483c965083139878fb24f0789e8e750"
+        },
+        {
+          "path": "src/world/cloud-deck-layer.js",
+          "exists": true,
+          "sha256": "78a3eb16cbee498a147c19affc0fcfeaa88119d5f772be64766e8c0c6b7bfefe"
+        }
+      ],
+      "targetSystem": "scene",
+      "targetSystemName": "场景系统",
+      "heuristicSystem": "scene",
+      "matchedCategories": [
+        {
+          "category": "渲染与辅助几何",
+          "assetCount": 9,
+          "hits": [
+            "shadow"
+          ]
+        },
+        {
+          "category": "苔庭与植被",
+          "assetCount": 5,
+          "hits": [
+            "wind"
+          ]
+        }
+      ],
+      "benefitingAssets": 14,
+      "priorityScore": 19.3,
+      "jev": null,
+      "rawRisks": [
+        "有 11 个原版导出尚未对齐到重构库，接口语义未校验",
+        "直接耦合渲染状态或时间步，缺少 reads/writes/preserves 契约与确定性种子"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/core/cloud-depth.js",
+        "workshopLayer": "relief",
+        "targetSystem": "scene",
+        "exportsToPort": [
+          "LAYERS",
+          "SHADOW_STRENGTH",
+          "SUN_DX",
+          "SUN_DY",
+          "WIND",
+          "density"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/clouddeck.js 剥离 DOM/全局状态，将 LAYERS, SHADOW_STRENGTH, SUN_DX 迁入 townscaper-web/REACodeRefactoring/src/core/cloud-depth.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/clouddeck.js 的核心算法（LAYERS, SHADOW_STRENGTH, SUN_DX, SUN_DY）抽取重构到 townscaper-web/REACodeRefactoring/src/core/cloud-depth.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/shrubcard.js",
+      "source": "src/shrubcard.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 5,
+      "unmatchedExports": [
+        "cardFrame",
+        "compareCard",
+        "halfNormals",
+        "shadeOf",
+        "sweep"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/life/vegetation.js",
+          "exists": true,
+          "sha256": "ec9d1b5c679a01f455afce9119f583104bc4547ea7f5dfa9da9f97356af85ae8"
+        },
+        {
+          "path": "src/world/view-post-extras.js",
+          "exists": true,
+          "sha256": "5df49eff75a2eb7655bcb5af5879961a206b263a81cb21942a7e09c5198bdcf4"
+        }
+      ],
+      "targetSystem": "scene",
+      "targetSystemName": "场景系统",
+      "heuristicSystem": "scene",
+      "matchedCategories": [
+        {
+          "category": "地形与场景构件",
+          "assetCount": 36,
+          "hits": [
+            "normal"
+          ]
+        },
+        {
+          "category": "苔庭与植被",
+          "assetCount": 5,
+          "hits": [
+            "shrub"
+          ]
+        }
+      ],
+      "benefitingAssets": 41,
+      "priorityScore": 19.2,
+      "jev": null,
+      "rawRisks": [
+        "有 5 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/life/vegetation.js",
+        "workshopLayer": "relief",
+        "targetSystem": "scene",
+        "exportsToPort": [
+          "cardFrame",
+          "compareCard",
+          "halfNormals",
+          "shadeOf",
+          "sweep"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/shrubcard.js 剥离 DOM/全局状态，将 cardFrame, compareCard, halfNormals 迁入 townscaper-web/REACodeRefactoring/src/life/vegetation.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/shrubcard.js 的核心算法（cardFrame, compareCard, halfNormals, shadeOf）抽取重构到 townscaper-web/REACodeRefactoring/src/life/vegetation.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "src/wake.js",
+      "source": "src/wake.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 3,
+      "unmatchedExports": [
+        "Ship",
+        "Wake",
+        "rng"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/core/wake-sampling.js",
+          "exists": true,
+          "sha256": "c230957f4d58c8d11571987323a7c3527d29afc9d5b0fe03582ec63d2ea65351"
+        },
+        {
+          "path": "src/life/boats.js",
+          "exists": true,
+          "sha256": "3425875e487a836101843e64920df2313dfe7edbb3af999d24d7248e03b7095e"
+        }
+      ],
+      "targetSystem": "scene",
+      "targetSystemName": "场景系统",
+      "heuristicSystem": "scene",
+      "matchedCategories": [
+        {
+          "category": "载具",
+          "assetCount": 8,
+          "hits": [
+            "ship",
+            "wake"
+          ]
+        }
+      ],
+      "benefitingAssets": 8,
+      "priorityScore": 19.2,
+      "jev": null,
+      "rawRisks": [
+        "有 3 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "M",
+        "effortLabel": "中等（~30分钟契约重构）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/core/wake-sampling.js",
+        "workshopLayer": "relief",
+        "targetSystem": "scene",
+        "exportsToPort": [
+          "Ship",
+          "Wake",
+          "rng"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/src/wake.js 剥离 DOM/全局状态，将 Ship, Wake, rng 迁入 townscaper-web/REACodeRefactoring/src/core/wake-sampling.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/relief/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 relief/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/src/wake.js 的核心算法（Ship, Wake, rng）抽取重构到 townscaper-web/REACodeRefactoring/src/core/wake-sampling.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/relief/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "engine/surfaceshadow.js",
+      "source": "engine/surfaceshadow.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 2,
+      "unmatchedExports": [
+        "attachSurfaceShadow",
+        "createSurfaceShadow"
+      ],
+      "existingTargets": [
+        {
+          "path": "src/light/surface-shadow.js",
+          "exists": true,
+          "sha256": "9870cc64dcd7b05c49f6be7c86a113459dac18c5e7c3b12d68d6b39b94a56b46"
+        },
+        {
+          "path": "src/world/view-shading.js",
+          "exists": true,
+          "sha256": "b8f116877e4faffc42176f3db2fefa806c944e78a7ee75a1573a3a3ec795c042"
+        }
+      ],
+      "targetSystem": "multi",
+      "targetSystemName": "跨系统公用",
+      "heuristicSystem": "multi",
+      "matchedCategories": [
+        {
+          "category": "渲染与辅助几何",
+          "assetCount": 9,
+          "hits": [
+            "shadow",
+            "surface"
+          ]
+        }
+      ],
+      "benefitingAssets": 9,
+      "priorityScore": 18.6,
+      "jev": null,
+      "rawRisks": [
+        "有 2 个原版导出尚未对齐到重构库，接口语义未校验",
+        "直接耦合渲染状态或时间步，缺少 reads/writes/preserves 契约与确定性种子"
+      ],
+      "blueprint": {
+        "effort": "S",
+        "effortLabel": "快捷（~15分钟内核抽取）",
+        "targetModule": "townscaper-web/REACodeRefactoring/src/light/surface-shadow.js",
+        "workshopLayer": "lightlife",
+        "targetSystem": "multi",
+        "exportsToPort": [
+          "attachSurfaceShadow",
+          "createSurfaceShadow"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/engine/surfaceshadow.js 剥离 DOM/全局状态，将 attachSurfaceShadow, createSurfaceShadow 迁入 townscaper-web/REACodeRefactoring/src/light/surface-shadow.js",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/lightlife/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 lightlife/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/engine/surfaceshadow.js 的核心算法（attachSurfaceShadow, createSurfaceShadow）抽取重构到 townscaper-web/REACodeRefactoring/src/light/surface-shadow.js，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/lightlife/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "engine/vertexlight.js",
+      "source": "engine/vertexlight.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 2,
+      "unmatchedExports": [
+        "attachVertexLookup",
+        "createHeightLookup"
+      ],
+      "existingTargets": [
+        {
+          "path": "planet.html",
+          "exists": true,
+          "sha256": "ada2a99718d4cb735101d81c8cd12461d2953f61d96d59d0d54bd22c0d129f0b"
+        },
+        {
+          "path": "src/core/cube-height.js",
+          "exists": true,
+          "sha256": "4ef20ed23ca76693ab81bdf69228446dded1aa8f9ba582107e8a869a6867336d"
+        },
+        {
+          "path": "src/light/cube-height.js",
+          "exists": true,
+          "sha256": "d2e05dc56098b526080a83b9e1f287127ae32e1ce1dec258d517ad712aab9cfc"
+        }
+      ],
+      "targetSystem": "multi",
+      "targetSystemName": "跨系统公用",
+      "heuristicSystem": "multi",
+      "matchedCategories": [
+        {
+          "category": "渲染与辅助几何",
+          "assetCount": 9,
+          "hits": [
+            "light",
+            "vertex"
+          ]
+        }
+      ],
+      "benefitingAssets": 9,
+      "priorityScore": 18.6,
+      "jev": null,
+      "rawRisks": [
+        "有 2 个原版导出尚未对齐到重构库，接口语义未校验",
+        "直接耦合渲染状态或时间步，缺少 reads/writes/preserves 契约与确定性种子"
+      ],
+      "blueprint": {
+        "effort": "S",
+        "effortLabel": "快捷（~15分钟内核抽取）",
+        "targetModule": "townscaper-web/REACodeRefactoring/planet.html",
+        "workshopLayer": "lightlife",
+        "targetSystem": "multi",
+        "exportsToPort": [
+          "attachVertexLookup",
+          "createHeightLookup"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/engine/vertexlight.js 剥离 DOM/全局状态，将 attachVertexLookup, createHeightLookup 迁入 townscaper-web/REACodeRefactoring/planet.html",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/lightlife/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 lightlife/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/engine/vertexlight.js 的核心算法（attachVertexLookup, createHeightLookup）抽取重构到 townscaper-web/REACodeRefactoring/planet.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/lightlife/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
+      }
+    },
+    {
+      "id": "engine/cage.js",
+      "source": "engine/cage.js",
+      "status": "requires-parity-review",
+      "unmatchedCount": 2,
+      "unmatchedExports": [
+        "deformCages",
+        "resetCages"
+      ],
+      "existingTargets": [
+        {
+          "path": "cage.html",
+          "exists": true,
+          "sha256": "57f465d69102df6ea5e31da3ccb392ec25852845fe57c41420e3675506532be5"
+        },
+        {
+          "path": "overhang.html",
+          "exists": true,
+          "sha256": "6f8a8adfc678333a92dd02fb1fe817ca7d7a347c95dbc399e4ef40f3937ea704"
+        },
+        {
+          "path": "src/core/deformation-guard.js",
+          "exists": true,
+          "sha256": "794658423c7e5f565c4e219bbf240585d697de7b0050854d38bf5ee5327ec14b"
+        }
+      ],
+      "targetSystem": "object",
+      "targetSystemName": "物件系统",
+      "heuristicSystem": "object",
+      "matchedCategories": [
+        {
+          "category": "载具",
+          "assetCount": 8,
+          "hits": [
+            "cage",
+            "deform"
+          ]
+        }
+      ],
+      "benefitingAssets": 8,
+      "priorityScore": 18.1,
+      "jev": null,
+      "rawRisks": [
+        "有 2 个原版导出尚未对齐到重构库，接口语义未校验",
+        "缺少能力契约（保护带/净空声明）与独立验证 Worker 检查项"
+      ],
+      "blueprint": {
+        "effort": "S",
+        "effortLabel": "快捷（~15分钟内核抽取）",
+        "targetModule": "townscaper-web/REACodeRefactoring/cage.html",
+        "workshopLayer": "object",
+        "targetSystem": "object",
+        "exportsToPort": [
+          "deformCages",
+          "resetCages"
+        ],
+        "steps": [
+          "1. 纯核抽取：从 REACode/engine/cage.js 剥离 DOM/全局状态，将 deformCages, resetCages 迁入 townscaper-web/REACodeRefactoring/cage.html",
+          "2. 声明契约：补充 reads / writes / preserves 保护带契约与固定种子确定性",
+          "3. 挂载管线：在 src/system-workshop/object/capabilities.js 注册可执行 ⚙ 能力与参数滑块",
+          "4. 行为裁判：在 object/verify.js 接入独立数值核验 + 同种子原版对账（L4→L5）"
+        ],
+        "agentPrompt": "请按快速重构协议将 REACode/engine/cage.js 的核心算法（deformCages, resetCages）抽取重构到 townscaper-web/REACodeRefactoring/cage.html，修复原版耦合瑕疵并补充单测；随后封装为 src/system-workshop/object/capabilities.js 的可执行 ⚙ 能力（带契约 reads/writes/preserves 与独立 verify），不直接复制原版未重构代码。"
       }
     }
   ]

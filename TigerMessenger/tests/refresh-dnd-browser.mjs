@@ -38,7 +38,11 @@ if (out) await p.screenshot({path: out + 'r10-after-dnd.png'});
 // 3) 雷达与星图
 await p.click('#open-radar-btn'); await p.waitForSelector('.ar-card', {timeout: 20000});
 assert.equal(await p.locator('.ar-card').count(), 30);
-await p.locator('.ar-chip', {hasText: '物件系统'}).click(); assert.equal(await p.locator('.ar-card').count(), 4);
+const radar = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/scene-authoring/catalog/asset-capability-radar.json', import.meta.url), 'utf8'));
+assert.match(await p.locator('.ar-legend').innerText(), /缺口：还没有能力覆盖的资产数（越靠外缺得越多）/);
+const tip = await p.locator('.ar-dot title').first().textContent(), m0 = radar.assetMatrix[0];
+assert.equal(tip, `${m0.category}：${m0.assetCount} 项资产里 ${m0.gapScore} 项还没覆盖（能力覆盖率 ${m0.coveragePct}%）`);
+await p.locator('.ar-chip', {hasText: '物件系统'}).click(); assert.equal(await p.locator('.ar-card').count(), radar.summary.bySystem.object);
 await p.locator('.learning-tabs button', {hasText: '能力树'}).click(); await p.waitForSelector('.tc-node', {timeout: 40000});
 await p.locator('.tc-node').first().hover(); assert.ok(await p.locator('.tc-svg.tc-hover').count());
 // 4) 暗色切换并持久化

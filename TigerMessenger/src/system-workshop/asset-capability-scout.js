@@ -96,9 +96,9 @@ export function buildAssetCoverageMatrix({ inventory, maturityRows = [], jevCate
     const matchedCaps = maturityRows.filter((r) => rule.lines.includes(r.line));
     const highMaturity = matchedCaps.filter((r) => (r.level || 0) >= 6).length;
     const assetCount = g.assets.length;
-    // 缺口压力 = 资产数量占比 × (1 - 高成熟度能力覆盖度)
     const coverageRatio = Math.min(1, matchedCaps.length / Math.max(4, Math.ceil(assetCount * 0.45)));
-    const gapScore = Math.round((assetCount * (1.25 - coverageRatio * 0.75)) * 10) / 10;
+    // 缺口 = 还没有能力覆盖的资产数；覆盖 100% 时为 0。资产体量单独记在 assetWeight，只用于同缺口时排序。
+    const gapScore = Math.round(assetCount * (1 - coverageRatio) * 10) / 10;
     const jev = jevCategoryDecisions[cat] || null;
     rows.push({
       category: cat,
@@ -112,12 +112,13 @@ export function buildAssetCoverageMatrix({ inventory, maturityRows = [], jevCate
       highMaturityCount: highMaturity,
       coveragePct: Math.round(coverageRatio * 100),
       gapScore,
+      assetWeight: assetCount,
       strategy: jev?.choice || (coverageRatio < 0.55 ? 'refactor-reacode' : 'wrap-existing-refactored'),
       jevConfidence: jev?.confidence ?? null,
       jevAccepted: jev?.accepted ?? false,
     });
   }
-  return rows.sort((a, b) => b.gapScore - a.gapScore);
+  return rows.sort((a, b) => b.gapScore - a.gapScore || b.assetWeight - a.assetWeight || a.category.localeCompare(b.category));
 }
 
 /** 综合资产表 + REACode 候选 + JEV 研判，生成完整「智能体能力雷达」JSON */

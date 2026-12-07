@@ -16,7 +16,7 @@ import {decodeLearningSnapshot} from './learning-snapshot.js';
 import {mountLearningProgress} from './learning-progress.js';
 import {scanPipelineText} from './capability-scanner.js';
 import {renderTechConstellation} from '../system-workshop/tech-constellation.js?v=star-r8';
-import {renderAssetRadar,loadRadar} from '../system-workshop/asset-radar-view.js?v=radar-r8';
+import {renderAssetRadar,loadRadar} from '../system-workshop/asset-radar-view.js?v=radar-r9';
 import {BRANCHES,buildLineIndex,groupByLine,shortLine,linePaths} from './learning-line-groups.js';
 import {renderLearningFlow,renderVideoWalk,renderRebuilt} from './learning-flow.js?v=flow-r7';
 // Reuse current REACodeRefactoring data; never copy the stale sidebar snapshot.
