@@ -4,7 +4,7 @@ import {styleMat} from '../style/materials.js';
 import {validateRecipe,effectiveSettings,DEFAULT_SETTINGS} from '../scene-authoring/pipeline-model.js';
 import {resolveSceneVersion} from '../scene-authoring/store.js';
 import {mountSceneWorkbench} from '../scene-authoring/workbench.js?v=wb-r3';
-import {createCapabilityRuntime} from '../scene-authoring/capability-runtime.js?v=cap-r1';
+import {createCapabilityRuntime} from '../scene-authoring/capability-runtime.js?v=cap-r2';
 import {createObjectEditor} from '../scene-authoring/object-edits.js?v=sys-r1';
 import {createGenericScene} from '../scene-authoring/generic-scene.js?v=viewport-r1';
 import {getSceneObject} from '../scene-authoring/scene-objects.js';

@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T20:54:27.869Z",
+ "generatedAt": "2026-12-07T22:25:21.818Z",
  "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
  "criteria": {
   "page": "TigerMessenger/pipeline.html#scene（系统工坊真页面）→ 莫西斯湖真游戏 iframe；体素代码能力走同一个改造 Worker + 验证 Worker + cap.preview",
@@ -14,12 +14,13 @@
   "console": "本能力窗口内 console.error 与 pageerror 均为 0（含游戏 iframe）",
   "run": "本步状态 applied 或 layer、无报错；验证 Worker 结论不是 fail",
   "geometry": "几何类（build.* / terrain.river-joint-rebuild）还要：候选体素编码 ≠ 改前（体素真变）、验证 Worker 的体素检查（结构 / 可达 / 屋顶等）无 fail",
-  "noRelax": "阈值跑前写死、不按能力调整；不过的能力 ⑦ 记 pass:false，留在 L6"
+  "noRelax": "阈值跑前写死、不按能力调整；不过的能力 ⑦ 记 pass:false，留在 L6",
+  "view": "收尾②：effects.planetatmo、effects.skyfilm、world.cube-sphere、effects.backlit-rim、life.birds-orbit、life.butterflies-orbit、effects.birds、grid.graph-bands、tools.qa-monkey、ui.lang-capsule 换视角——天空类（planetatmo、skyfilm）用星球镜头 camera.planet {yaw:0.6,pitch:0.35,distance:720}（工坊星球页签默认），其余对准显示层物体包围盒取景（cap.frameLayers）；镜头在生成后、取证前设一次，改前 / 改后 / 游戏原样 / 放弃后共用；其余判据与阈值不变"
  },
  "counts": {
   "total": 119,
-  "pass": 109,
-  "fail": 10
+  "pass": 114,
+  "fail": 5
  },
  "results": {
   "combat.ballistic-lut": {
@@ -492,27 +493,33 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "planet",
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.35,
+    "distance": 720
+   },
    "pixels": {
-    "animBefore": 0.0412,
-    "animLake": 0.04068,
-    "applyRaw": 0.00301,
-    "apply": 0.00072,
-    "revertRaw": 0.00298,
-    "revert": 0.00073,
+    "animBefore": 0.03495,
+    "animLake": 0.03572,
+    "applyRaw": 0.00527,
+    "apply": 0.00094,
+    "revertRaw": 0.00699,
+    "revert": 0.00191,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.planetatmo-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.planetatmo-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.planetatmo-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.planetatmo-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.planetatmo-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.planetatmo-reverted.jpg"
    },
    "pass": false,
-   "detail": "动画区外改后变化 0.072% < 0.2%",
-   "ms": 21447,
-   "at": "2026-12-07T18:38:09.276Z"
+   "detail": "动画区外改后变化 0.094% < 0.2%",
+   "ms": 49402,
+   "at": "2026-12-07T22:22:03.204Z"
   },
   "effects.skyfilm": {
    "id": "effects.skyfilm",
@@ -533,27 +540,33 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "planet",
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.35,
+    "distance": 720
+   },
    "pixels": {
-    "animBefore": 0.04107,
-    "animLake": 0.04072,
-    "applyRaw": 0.00303,
-    "apply": 0.00072,
-    "revertRaw": 0.00311,
-    "revert": 0.00081,
+    "animBefore": 0.0378,
+    "animLake": 0.03789,
+    "applyRaw": 0.12364,
+    "apply": 0.11848,
+    "revertRaw": 0.00719,
+    "revert": 0.00165,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.skyfilm-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.skyfilm-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.skyfilm-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.skyfilm-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.skyfilm-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.skyfilm-reverted.jpg"
    },
-   "pass": false,
-   "detail": "动画区外改后变化 0.072% < 0.2%",
-   "ms": 21066,
-   "at": "2026-12-07T18:38:30.453Z"
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 11.85%（动画区 3.78%），放弃后差 0.165%，体素回原样，console 0",
+   "ms": 25819,
+   "at": "2026-12-07T22:22:30.825Z"
   },
   "build.buildanim": {
    "id": "build.buildanim",
@@ -1346,27 +1359,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 1,
+    "box": {
+     "min": [
+      34.51,
+      -0.1,
+      -7.74
+     ],
+     "max": [
+      45.97,
+      15.26,
+      7.71
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.03911,
-    "animLake": 0.03984,
-    "applyRaw": 0.00286,
-    "apply": 0.00076,
-    "revertRaw": 0.00288,
-    "revert": 0.00066,
+    "animBefore": 0.04561,
+    "animLake": 0.0469,
+    "applyRaw": 0.01169,
+    "apply": 0.00136,
+    "revertRaw": 0.02026,
+    "revert": 0.00316,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/world.cube-sphere-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/world.cube-sphere-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/world.cube-sphere-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/world.cube-sphere-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/world.cube-sphere-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/world.cube-sphere-reverted.jpg"
    },
    "pass": false,
-   "detail": "动画区外改后变化 0.076% < 0.2%",
-   "ms": 21049,
-   "at": "2026-12-07T18:49:17.084Z"
+   "detail": "动画区外改后变化 0.136% < 0.2%；动画区外放弃后差 0.316% > 0.2%",
+   "ms": 26361,
+   "at": "2026-12-07T22:22:57.272Z"
   },
   "build.texture-slots": {
    "id": "build.texture-slots",
@@ -1674,27 +1704,32 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": false,
+    "reason": "当前显示层没有可见物体"
+   },
    "pixels": {
-    "animBefore": 0.04045,
-    "animLake": 0.03877,
-    "applyRaw": 0.00286,
-    "apply": 0.00076,
-    "revertRaw": 0.00292,
-    "revert": 0.00065,
+    "animBefore": 0.04216,
+    "animLake": 0.04187,
+    "applyRaw": 0.00287,
+    "apply": 0.00068,
+    "revertRaw": 0.00286,
+    "revert": 0.00068,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.backlit-rim-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.backlit-rim-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.backlit-rim-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.backlit-rim-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.backlit-rim-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.backlit-rim-reverted.jpg"
    },
    "pass": false,
-   "detail": "动画区外改后变化 0.076% < 0.2%",
-   "ms": 21207,
-   "at": "2026-12-07T18:53:42.153Z"
+   "detail": "动画区外改后变化 0.068% < 0.2%",
+   "ms": 21128,
+   "at": "2026-12-07T22:23:18.499Z"
   },
   "life.birds-orbit": {
    "id": "life.birds-orbit",
@@ -1715,27 +1750,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 3675,
+    "box": {
+     "min": [
+      -15.63,
+      4.2,
+      -12.08
+     ],
+     "max": [
+      15.04,
+      6.96,
+      8.01
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.03947,
-    "animLake": 0.03971,
-    "applyRaw": 0.00292,
-    "apply": 0.00077,
-    "revertRaw": 0.00272,
-    "revert": 0.00066,
+    "animBefore": 0.05527,
+    "animLake": 0.05564,
+    "applyRaw": 0.00311,
+    "apply": 0.00126,
+    "revertRaw": 0.00288,
+    "revert": 0.00116,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.birds-orbit-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.birds-orbit-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.birds-orbit-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.birds-orbit-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.birds-orbit-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.birds-orbit-reverted.jpg"
    },
    "pass": false,
-   "detail": "动画区外改后变化 0.077% < 0.2%",
-   "ms": 20758,
-   "at": "2026-12-07T18:54:03.064Z"
+   "detail": "动画区外改后变化 0.126% < 0.2%",
+   "ms": 20350,
+   "at": "2026-12-07T22:23:38.954Z"
   },
   "life.butterflies-orbit": {
    "id": "life.butterflies-orbit",
@@ -1756,27 +1808,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 9,
+    "box": {
+     "min": [
+      -0.91,
+      0.89,
+      -0.74
+     ],
+     "max": [
+      0.71,
+      1.16,
+      0.73
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.03971,
-    "animLake": 0.03981,
-    "applyRaw": 0.00288,
-    "apply": 0.00073,
-    "revertRaw": 0.0028,
-    "revert": 0.00063,
+    "animBefore": 0.02543,
+    "animLake": 0.02388,
+    "applyRaw": 0.00368,
+    "apply": 0.00325,
+    "revertRaw": 0.00154,
+    "revert": 0.00097,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.butterflies-orbit-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.butterflies-orbit-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.butterflies-orbit-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.butterflies-orbit-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.butterflies-orbit-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.butterflies-orbit-reverted.jpg"
    },
-   "pass": false,
-   "detail": "动画区外改后变化 0.073% < 0.2%",
-   "ms": 20725,
-   "at": "2026-12-07T18:54:23.905Z"
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.32%（动画区 2.54%），放弃后差 0.097%，体素回原样，console 0",
+   "ms": 19410,
+   "at": "2026-12-07T22:23:58.455Z"
   },
   "water.waterfall-ribbons": {
    "id": "water.waterfall-ribbons",
@@ -1879,27 +1948,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 285,
+    "box": {
+     "min": [
+      -4.18,
+      -4.29,
+      -3.07
+     ],
+     "max": [
+      2.42,
+      4.29,
+      3.48
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.03839,
-    "animLake": 0.03898,
-    "applyRaw": 0.00279,
-    "apply": 0.00071,
-    "revertRaw": 0.00285,
-    "revert": 0.00078,
+    "animBefore": 0.05337,
+    "animLake": 0.05325,
+    "applyRaw": 0.00297,
+    "apply": 0.0016,
+    "revertRaw": 0.00281,
+    "revert": 0.00147,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.birds-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.birds-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.birds-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.birds-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.birds-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.birds-reverted.jpg"
    },
    "pass": false,
-   "detail": "动画区外改后变化 0.071% < 0.2%",
-   "ms": 20968,
-   "at": "2026-12-07T18:56:00.447Z"
+   "detail": "动画区外改后变化 0.160% < 0.2%",
+   "ms": 20269,
+   "at": "2026-12-07T22:24:18.810Z"
   },
   "life.grass-cards": {
    "id": "life.grass-cards",
@@ -2931,27 +3017,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 10,
+    "box": {
+     "min": [
+      -0.1,
+      0.07,
+      16.82
+     ],
+     "max": [
+      1.39,
+      0.08,
+      17.19
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.03958,
-    "animLake": 0.04114,
-    "applyRaw": 0.00378,
-    "apply": 0.00163,
-    "revertRaw": 0.003,
-    "revert": 0.00076,
+    "animBefore": 0.00138,
+    "animLake": 0.00285,
+    "applyRaw": 0.00435,
+    "apply": 0.00401,
+    "revertRaw": 0.00019,
+    "revert": 0,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.graph-bands-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.graph-bands-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/grid.graph-bands-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/grid.graph-bands-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/grid.graph-bands-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/grid.graph-bands-reverted.jpg"
    },
-   "pass": false,
-   "detail": "动画区外改后变化 0.163% < 0.2%",
-   "ms": 21135,
-   "at": "2026-12-07T19:51:36.399Z"
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 0.40%（动画区 0.14%），放弃后差 0.000%，体素回原样，console 0",
+   "ms": 20500,
+   "at": "2026-12-07T22:24:39.429Z"
   },
   "terrain.rock-island-stages": {
    "id": "terrain.rock-island-stages",
@@ -3669,27 +3772,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 35,
+    "box": {
+     "min": [
+      -1.32,
+      0,
+      -1.38
+     ],
+     "max": [
+      1.74,
+      1.5,
+      1.89
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.04043,
-    "animLake": 0.04168,
-    "applyRaw": 0.00374,
-    "apply": 0.00124,
-    "revertRaw": 0.00295,
-    "revert": 0.00068,
+    "animBefore": 0.03158,
+    "animLake": 0.03126,
+    "applyRaw": 0.04697,
+    "apply": 0.04478,
+    "revertRaw": 0.00165,
+    "revert": 0.00095,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/tools.qa-monkey-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/tools.qa-monkey-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/tools.qa-monkey-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/tools.qa-monkey-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/tools.qa-monkey-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/tools.qa-monkey-reverted.jpg"
    },
-   "pass": false,
-   "detail": "动画区外改后变化 0.124% < 0.2%",
-   "ms": 21328,
-   "at": "2026-12-07T20:01:21.289Z"
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 4.48%（动画区 3.16%），放弃后差 0.095%，体素回原样，console 0",
+   "ms": 20193,
+   "at": "2026-12-07T22:24:59.718Z"
   },
   "tools.coroutine-budget": {
    "id": "tools.coroutine-budget",
@@ -3997,27 +4117,44 @@
    "changedCells": 0,
    "target": null,
    "stepError": null,
+   "view": "layers",
+   "camera": {
+    "framed": true,
+    "cells": 40,
+    "box": {
+     "min": [
+      -4.27,
+      0.95,
+      15.47
+     ],
+     "max": [
+      -1.27,
+      1.45,
+      15.48
+     ]
+    }
+   },
    "pixels": {
-    "animBefore": 0.04452,
-    "animLake": 0.05491,
-    "applyRaw": 0.00567,
-    "apply": 0.00194,
-    "revertRaw": 0.0095,
-    "revert": 0.00084,
+    "animBefore": 0.00271,
+    "animLake": 0.00186,
+    "applyRaw": 0.01529,
+    "apply": 0.01521,
+    "revertRaw": 0.00007,
+    "revert": 0.00002,
     "applyNeed": 0.002,
     "revertMax": 0.002
    },
    "revertData": true,
    "consoleErrors": [],
    "shots": {
-    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/ui.lang-capsule-before.jpg",
-    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/ui.lang-capsule-after.jpg",
-    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/ui.lang-capsule-reverted.jpg"
+    "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/ui.lang-capsule-before.jpg",
+    "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/ui.lang-capsule-after.jpg",
+    "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/ui.lang-capsule-reverted.jpg"
    },
-   "pass": false,
-   "detail": "动画区外改后变化 0.194% < 0.2%",
-   "ms": 20912,
-   "at": "2026-12-07T20:05:38.300Z"
+   "pass": true,
+   "detail": "擂过：动画区外改后变化 1.52%（动画区 0.27%），放弃后差 0.002%，体素回原样，console 0",
+   "ms": 21948,
+   "at": "2026-12-07T22:25:21.814Z"
   },
   "terrain.island-stages-viz": {
    "id": "terrain.island-stages-viz",

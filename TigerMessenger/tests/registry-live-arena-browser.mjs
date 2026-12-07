@@ -36,6 +36,16 @@ const CRITERIA={
   geometry:'几何类（build.* / terrain.river-joint-rebuild）还要：候选体素编码 ≠ 改前（体素真变）、验证 Worker 的体素检查（结构 / 可达 / 屋顶等）无 fail',
   noRelax:'阈值跑前写死、不按能力调整；不过的能力 ⑦ 记 pass:false，留在 L6',
 };
+// 收尾② 换视角（跑前写死，只换镜头、不换判据）：默认取景下显示层只占画面边角的 10 个能力。
+//   planet = 系统工坊星球页签的默认镜头（camera.planet yaw .6 / pitch .35 / distance 720）——能力目标是「天空（全局）」的；
+//   layers = 镜头对准该能力显示层物体的包围盒（cap.frameLayers → 场景自己的格子取景）——挂在岛上 / 岛旁的物件、生命、工具与界面层。
+const PLANET_CAM={yaw:0.6,pitch:0.35,distance:720};
+const VIEWS={
+  'effects.planetatmo':{planet:PLANET_CAM},'effects.skyfilm':{planet:PLANET_CAM},
+  'world.cube-sphere':{layers:true},'effects.backlit-rim':{layers:true},'life.birds-orbit':{layers:true},'life.butterflies-orbit':{layers:true},
+  'effects.birds':{layers:true},'grid.graph-bands':{layers:true},'tools.qa-monkey':{layers:true},'ui.lang-capsule':{layers:true},
+};
+CRITERIA.view='收尾②：'+Object.keys(VIEWS).join('、')+' 换视角——天空类（planetatmo、skyfilm）用星球镜头 camera.planet {yaw:0.6,pitch:0.35,distance:720}（工坊星球页签默认），其余对准显示层物体包围盒取景（cap.frameLayers）；镜头在生成后、取证前设一次，改前 / 改后 / 游戏原样 / 放弃后共用；其余判据与阈值不变';
 const report={criteria:CRITERIA,base:BASE,started:new Date().toISOString(),ids:ids.length,results:{},errors:[]};
 
 function decode(buf){return PNG.sync.read(buf);}
@@ -67,6 +77,7 @@ async function one(id){
   if(!prep.ok)return {...r,pass:false,stage:'prepare',detail:prep.detail};
   errs=[];
   const ap=await page.evaluate(s=>window.__tmArena.apply(s),sceneOf[id]);Object.assign(r,{step:ap.step,verification:ap.verification,failed:ap.failed,layers:ap.layers,layerCounts:ap.layerCounts,voxelsChanged:ap.voxelsChanged,changedCells:ap.changedCells,target:ap.target,stepError:ap.error});
+  if(VIEWS[id]){await page.evaluate(()=>window.__tmArena.show('after'));r.view=VIEWS[id].planet?'planet':'layers';r.camera=await page.evaluate(v=>window.__tmArena.camera(v),VIEWS[id]);await page.waitForTimeout(1500);}
   await page.evaluate(()=>window.__tmArena.show('base'));let b1=await shot();
   for(let k=0;k<8;k++){const nx=await shot();const d=ratio(b1,nx);b1=nx;if(d<0.01)break;}
   await page.waitForTimeout(2000);const b2=await page.locator('#game').screenshot({type:'png',timeout:20000});
@@ -103,7 +114,7 @@ function save(){
     fs.writeFileSync(path.join(arenaDir,x.id+'.json'),JSON.stringify({capability:x.id,schemaVersion:1,pass:!!x.pass,
       basis:'系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。',
       see:'TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#'+x.id,runner:'TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）',test:'TigerMessenger/tests/registry-live-arena-browser.mjs',
-      arena:{fixture:x.target?'莫西斯湖真游戏页 + 实践目标场景 '+x.target:'莫西斯湖真游戏页',report:outRel+'/report.json'},
+      arena:{fixture:(x.target?'莫西斯湖真游戏页 + 实践目标场景 '+x.target:'莫西斯湖真游戏页')+(x.view?'（视角：'+(x.view==='planet'?'星球镜头':'对准显示层取景')+'）':''),report:outRel+'/report.json'},
       result:{verdict:x.pass?'擂过':'未擂过',detail:x.detail,pixels:x.pixels,shots:x.shots}},null,1)+'\n');
   }
 }
@@ -117,6 +128,7 @@ try{
       r.attempts=attempt+1;try{await open();}catch(e){report.errors.push('reopen: '+e.message);}
     }
     try{await page.evaluate(()=>window.__tmArena.revert()).catch(()=>{});}catch{}
+    if(VIEWS[id]?.planet)try{await page.evaluate(()=>window.__tmArena.camera({reset:true}));await page.waitForTimeout(1500);}catch{}
     r.at=new Date().toISOString();report.results[id]=r;save();
     console.log(`${i+1}/${ids.length} ${r.pass?'✓':'✗'} ${id} ${r.ms??''}ms ${r.detail}`);
   }

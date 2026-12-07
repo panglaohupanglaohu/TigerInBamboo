@@ -1,32 +1,32 @@
 {
  "capability": "life.butterflies-orbit",
  "schemaVersion": 1,
- "pass": false,
+ "pass": true,
  "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
  "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#life.butterflies-orbit",
  "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
  "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "fixture": "莫西斯湖真游戏页",
-  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
+  "fixture": "莫西斯湖真游戏页（视角：对准显示层取景）",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/report.json"
  },
  "result": {
-  "verdict": "未擂过",
-  "detail": "动画区外改后变化 0.073% < 0.2%",
+  "verdict": "擂过",
+  "detail": "擂过：动画区外改后变化 0.32%（动画区 2.54%），放弃后差 0.097%，体素回原样，console 0",
   "pixels": {
-   "animBefore": 0.03971,
-   "animLake": 0.03981,
-   "applyRaw": 0.00288,
-   "apply": 0.00073,
-   "revertRaw": 0.0028,
-   "revert": 0.00063,
+   "animBefore": 0.02543,
+   "animLake": 0.02388,
+   "applyRaw": 0.00368,
+   "apply": 0.00325,
+   "revertRaw": 0.00154,
+   "revert": 0.00097,
    "applyNeed": 0.002,
    "revertMax": 0.002
   },
   "shots": {
-   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.butterflies-orbit-before.jpg",
-   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.butterflies-orbit-after.jpg",
-   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.butterflies-orbit-reverted.jpg"
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.butterflies-orbit-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.butterflies-orbit-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.butterflies-orbit-reverted.jpg"
   }
  }
 }

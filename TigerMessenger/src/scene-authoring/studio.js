@@ -277,6 +277,8 @@ window.__tmArena={
   async show(which){const c=arena.cand;if(!c)throw Error('没有候选');
     if(which==='lake')return request('cap.show',{which:'baseline'});
     return request('cap.preview',which==='base'?{data:arena.tg?arena.tg.data:arena.lake,layers:[],focus:[]}:{data:c.data,layers:c.layers||[],focus:[]});},
+  // 收尾② 换视角擂台：只动镜头——planet = 游戏自带星球镜头（camera.planet，yaw/pitch/distance）；layers = 对准显示层物体包围盒（cap.frameLayers）
+  async camera(spec){if(spec?.planet)return request('camera.planet',spec.planet);if(spec?.layers)return request('cap.frameLayers');if(spec?.reset)return request('open');return{skipped:true};},
   async revert(){await agentPanel.agent.discard();arena.cand=null;const st=await request('cap.state');return{dataBack:st.data===arena.lake,previewing:!!st.previewing};},
 };
 // 磁吸落点原来只盖 .pipe-region——它在游戏画面下面（约 1270px），页面没滚下去时磁吸层被摆到视口外，松手落空：

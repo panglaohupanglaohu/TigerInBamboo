@@ -1,3 +1,8 @@
+## 收尾② · 行星视图 / 近景擂台
+
+- 10 个卡在 L6 的显示层能力换了视角，在真页面重跑擂台，判据不变。5 个通过：effects.skyfilm 用行星视图，butterflies-orbit、graph-bands、qa-monkey、lang-capsule 用近景。另外 5 个如实留在 L6。
+- 新增 `cap.frameLayers` 和 `__tmArena.camera()` 两个只动镜头的钩子，运行时版本号升到 cap-r2。registry-live 通过数 109 → 114（共 119）；严格 L7 146 → 148。详见 `CAPABILITY-GAP-PLAN.md` 收尾②。
+
 ## 收尾① · 游戏 R 副本同步（vendor-sync 归零）
 
 - 游戏用的 R 副本同步了 14 个文件（之前待升级 6 + P6 拆分 8），并补入 18 个静/动依赖；`vendor-sync.json` 中 upgrade 0、blocked 0。

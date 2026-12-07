@@ -30,7 +30,7 @@ export function createCapabilityRuntime({ world, grid, stage, allowed, load, enc
     drawHighlight(cells);
     window.parent.postMessage({ type: 'tm.cap.picked', cell: hit.cell.id, cells }, location.origin);
   }, true);
-  let baseline = null, candidate = null, showing = 'live', layers = [], layerMod = null, highlight = null;
+  let baseline = null, candidate = null, showing = 'live', layers = [], layerMod = null, highlight = null, layerHad = null;
   const host = {
     scene: stage.scene, get world() { return world; }, index: stage.index, levelHeight: stage.levelHeight,
     uTime: stage.waterUniforms.uTime, uNight: stage.nightUniform, chimneys: () => stage.worldMesh.chimneys || [],
@@ -46,6 +46,7 @@ export function createCapabilityRuntime({ world, grid, stage, allowed, load, enc
     clearLayers();
     if (!names?.length) return [];
     layerMod ||= await import(new URL('src/capabilities/layers.js', REA).href);
+    layerHad = new Set(stage.scene.children);   // 挂层前场景里已有的物体：之后新出现的（含 update 里才挂上的）算显示层物体，cap.frameLayers 取景用
     for (const name of names) { const layer = layerMod.createLayer(name, host); layer.refresh(world); layers.push({ name, layer }); }
     return layers.map((l) => ({ name: l.name, count: l.layer.count }));
   }
@@ -96,6 +97,18 @@ export function createCapabilityRuntime({ world, grid, stage, allowed, load, enc
     'cap.highlight': ({ cells = [], frame: doFrame = true }) => { if (!cells.length) { clearHighlight(); return { cleared: true }; } drawHighlight(cells); if (doFrame) frame?.(cells); return { cells: cells.length }; },
     'cap.pick': ({ enabled = true }) => { picking = !!enabled; down = null; return { picking }; },
     'cap.layers': async ({ layers: names = [] }) => ({ layers: await setLayers(names) }),
+    // 镜头对准当前显示层物体：取挂层后新出现物体的包围盒，按盒子大小选格子（没有就取离盒心最近的格子）交给场景自己的取景；只动镜头，不动数据与图层
+    'cap.frameLayers': () => {
+      const box = new T.Box3(), b = new T.Box3();
+      if (layers.length && layerHad) for (const o of stage.scene.children) { if (layerHad.has(o) || o === highlight) continue; o.updateMatrixWorld(true); b.setFromObject(o); if (!b.isEmpty()) box.union(b); }
+      if (box.isEmpty()) return { framed: false, reason: '当前显示层没有可见物体' };
+      // 取盒心周围、半径 = 包围盒最大半边长的格子：场景取景距离按格子散布算（r×2.6+8），这样镜头远近随物体大小走
+      const ctr = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()), rb = Math.max(size.x, size.y, size.z) / 2;
+      const cells = grid.cells.filter((c) => Math.hypot(c.cx - ctr.x, c.cz - ctr.z) <= rb).map((c) => c.id);
+      if (!cells.length) { let best = -1, d = Infinity; for (const c of grid.cells) { const e = Math.hypot(c.cx - ctr.x, c.cz - ctr.z); if (e < d) { d = e; best = c.id; } } if (best >= 0) cells.push(best); }
+      frame?.(cells);
+      return { framed: cells.length > 0, cells: cells.length, box: { min: box.min.toArray().map((v) => +v.toFixed(2)), max: box.max.toArray().map((v) => +v.toFixed(2)) } };
+    },
   };
   return { handle: (action, payload) => { const f = api[action]; if (!f) throw Error('未知能力命令'); return f(payload || {}); }, actions: Object.keys(api) };
 }

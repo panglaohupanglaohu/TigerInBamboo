@@ -7,26 +7,26 @@
  "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
  "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "fixture": "莫西斯湖真游戏页",
-  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
+  "fixture": "莫西斯湖真游戏页（视角：对准显示层取景）",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/report.json"
  },
  "result": {
   "verdict": "未擂过",
-  "detail": "动画区外改后变化 0.076% < 0.2%",
+  "detail": "动画区外改后变化 0.068% < 0.2%",
   "pixels": {
-   "animBefore": 0.04045,
-   "animLake": 0.03877,
-   "applyRaw": 0.00286,
-   "apply": 0.00076,
-   "revertRaw": 0.00292,
-   "revert": 0.00065,
+   "animBefore": 0.04216,
+   "animLake": 0.04187,
+   "applyRaw": 0.00287,
+   "apply": 0.00068,
+   "revertRaw": 0.00286,
+   "revert": 0.00068,
    "applyNeed": 0.002,
    "revertMax": 0.002
   },
   "shots": {
-   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.backlit-rim-before.jpg",
-   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.backlit-rim-after.jpg",
-   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/effects.backlit-rim-reverted.jpg"
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.backlit-rim-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.backlit-rim-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/effects.backlit-rim-reverted.jpg"
   }
  }
 }

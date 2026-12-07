@@ -176,7 +176,7 @@
   "4": 154,
   "5": 220,
   "6": 220,
-  "7": 208,
+  "7": 213,
   "8": 0,
   "9": 0
  },
@@ -270,6 +270,7 @@
    "branch": "space",
    "caps": [
     "grid.contours",
+    "grid.graph-bands",
     "grid.halfedge-arrows",
     "grid.infinite-relax",
     "grid.kinds",
@@ -279,8 +280,7 @@
     "grid.trigraph-insert",
     "lines.loop-tint",
     "scene.town-graph",
-    "world.occupancy-mask",
-    "grid.graph-bands"
+    "world.occupancy-mask"
    ],
    "related": [
     "battle.stage",
@@ -488,9 +488,9 @@
     "object.spacing-relax",
     "object.yaw-variety",
     "tools.coroutine-budget",
+    "tools.qa-monkey",
     "tools.save-string",
     "world.voxel-shell",
-    "tools.qa-monkey",
     "debug.job-clock",
     "fx.replay",
     "ui.bind-chain"
@@ -853,9 +853,9 @@
     "render.stroke-lines",
     "scene.town-graph",
     "terrain.bent-strata",
+    "tools.qa-monkey",
     "tools.save-string",
-    "world.ink",
-    "tools.qa-monkey"
+    "world.ink"
    ],
    "videos": [
     "839067977781768193",
@@ -1286,10 +1286,10 @@
     "life.birds-orbit",
     "animals.birds",
     "life.animals",
+    "life.butterflies-orbit",
     "life.butterfly-flock",
     "life.layers",
-    "effects.birds",
-    "life.butterflies-orbit"
+    "effects.birds"
    ],
    "related": [
     "fx.fire",
@@ -1356,12 +1356,12 @@
    "caps": [
     "planet.weather-fog",
     "planet.weather-snow-cover",
+    "effects.skyfilm",
     "life.wind",
     "planet.weather-clouds",
     "planet.weather-kind",
     "planet.weather-wind",
-    "weather.atmosphere",
-    "effects.skyfilm"
+    "weather.atmosphere"
    ],
    "related": [
     "life.smoke",
@@ -1477,6 +1477,7 @@
     "grid.mixed-tri-quad",
     "grid.straight-runs",
     "life.animals",
+    "life.butterflies-orbit",
     "life.grass-cards",
     "light.megatexture-gi",
     "light.surface-bounce",
@@ -1507,7 +1508,6 @@
     "wfc.prefab-force",
     "effects.planetatmo",
     "life.birds-orbit",
-    "life.butterflies-orbit",
     "world.cube-sphere"
    ],
    "videos": [
@@ -14703,8 +14703,8 @@
    "caps": [
     "animals.birds",
     "fx.camera",
-    "life.butterfly-flock",
-    "life.butterflies-orbit"
+    "life.butterflies-orbit",
+    "life.butterfly-flock"
    ],
    "lines": [
     "animals",
@@ -15474,14 +15474,14 @@
     "page:clouds.html"
    ],
    "caps": [
+    "effects.skyfilm",
     "planet.sea-reflection",
-    "planet.weather-clouds",
-    "effects.skyfilm"
+    "planet.weather-clouds"
    ],
    "lines": [
+    "wind",
     "reflection",
     "animals",
-    "wind",
     "atlas"
    ],
    "phase": "still",
@@ -15540,7 +15540,7 @@
     }
    ],
    "full": true,
-   "branch": "render"
+   "branch": "life"
   },
   {
    "id": "1242824460325052417",
@@ -17486,14 +17486,14 @@
    ],
    "caps": [
     "fx.camera",
-    "planet.light-sun-shadow",
-    "life.butterflies-orbit"
+    "life.butterflies-orbit",
+    "planet.light-sun-shadow"
    ],
    "lines": [
     "camera",
-    "shadows",
     "animals",
-    "navigation"
+    "navigation",
+    "shadows"
    ],
    "phase": "still",
    "still": [
@@ -23664,15 +23664,15 @@
    ],
    "caps": [
     "fx.camera",
-    "planet.light-ink-rim",
-    "life.butterflies-orbit"
+    "life.butterflies-orbit",
+    "planet.light-ink-rim"
    ],
    "lines": [
     "camera",
-    "lines",
-    "light",
     "animals",
-    "navigation"
+    "navigation",
+    "lines",
+    "light"
    ],
    "phase": "still",
    "still": [
@@ -32419,6 +32419,14 @@
    "rebuilt": []
   },
   {
+   "path": "src/skyfilm.js",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "none",
+   "videos": [],
+   "rebuilt": []
+  },
+  {
    "path": "src/darkcontour.js",
    "kind": "页面/内联代码",
    "state": "待页面核验",
@@ -32471,14 +32479,6 @@
    "kind": "核心模块",
    "state": "已迁移待完整核验",
    "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/skyfilm.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
    "videos": [],
    "rebuilt": []
   }
@@ -32779,20 +32779,20 @@
    ],
    "caps": [
     "fx.camera",
+    "life.butterflies-orbit",
     "light.time",
     "planet.light-time",
     "planet.light-view-grade",
-    "planet.weather-snow-cover",
-    "life.butterflies-orbit"
+    "planet.weather-snow-cover"
    ],
    "lines": [
     "camera",
+    "animals",
+    "navigation",
     "shadows",
     "light",
-    "animals",
     "palette",
-    "wind",
-    "navigation"
+    "wind"
    ],
    "phase": "still",
    "phaseBy": "text-count"
@@ -36978,13 +36978,13 @@
     "src/clouddeck.js"
    ],
    "caps": [
-    "planet.sea-reflection",
-    "effects.skyfilm"
+    "effects.skyfilm",
+    "planet.sea-reflection"
    ],
    "lines": [
+    "wind",
     "reflection",
-    "animals",
-    "wind"
+    "animals"
    ],
    "phase": "motion",
    "phaseBy": "text-first"
@@ -39422,7 +39422,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/animals.birds.json#animals.birds",
     "5": "TigerMessenger/tests/capability-library.test.mjs#animals.birds",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#animals.birds",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#animals.birds",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/animals.birds.json#animals.birds"
    },
    "original": "engine/birds.js",
@@ -39440,8 +39440,8 @@
     "engine/birds.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -39976,7 +39976,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/battle-navigation.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/battle.navFinePortals.json#battle.navFinePortals",
     "5": "TigerMessenger/tests/battle-pipeline.test.mjs#battle.navFinePortals",
-    "6": "TigerMessenger/artifacts/nav-through-synthetic-e2e/run-1795569273352/report.json#battle.navFinePortals",
+    "6": "TigerMessenger/artifacts/nav-through-synthetic-e2e/run-1796680473395/report.json#battle.navFinePortals",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/battle.navFinePortals.json#battle.navFinePortals"
    },
    "original": "src/cheesenav.js",
@@ -40000,7 +40000,7 @@
     "src/cheesenav.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/nav-through-synthetic-e2e/run-1795569273352/nav-arch-demo.png"
+    "TigerMessenger/artifacts/nav-through-synthetic-e2e/run-1796680473395/nav-arch-demo.png"
    ],
    "practice": {
     "pass": true,
@@ -40044,7 +40044,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/battle-navigation.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/battle.navFooting.json#battle.navFooting",
     "5": "TigerMessenger/tests/battle-pipeline.test.mjs#battle.navFooting",
-    "6": "TigerMessenger/artifacts/nav-footing-e2e/run-1795569261103/report.json#battle.navFooting",
+    "6": "TigerMessenger/artifacts/nav-footing-e2e/run-1796680399506/report.json#battle.navFooting",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/battle.navFooting.json#battle.navFooting"
    },
    "original": "src/cheesenav.js",
@@ -40068,9 +40068,9 @@
     "src/cheesenav.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/nav-footing-e2e/run-1795569261103/1-pipeline.png",
-    "TigerMessenger/artifacts/nav-footing-e2e/run-1795569261103/2-live-battle.png",
-    "TigerMessenger/artifacts/nav-footing-e2e/run-1795569261103/3-result.png"
+    "TigerMessenger/artifacts/nav-footing-e2e/run-1796680399506/1-pipeline.png",
+    "TigerMessenger/artifacts/nav-footing-e2e/run-1796680399506/2-live-battle.png",
+    "TigerMessenger/artifacts/nav-footing-e2e/run-1796680399506/3-result.png"
    ],
    "practice": {
     "pass": true,
@@ -40111,7 +40111,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/battle-navigation.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/battle.navTraffic.json#battle.navTraffic",
     "5": "TigerMessenger/tests/battle-pipeline.test.mjs#battle.navTraffic",
-    "6": "TigerMessenger/artifacts/nav-traffic-e2e/run-1795569277628/report.json#battle.navTraffic",
+    "6": "TigerMessenger/artifacts/nav-through-synthetic-e2e/run-1796680473395/report.json#battle.navTraffic",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/battle.navTraffic.json#battle.navTraffic"
    },
    "original": "src/holenav.js",
@@ -40135,9 +40135,7 @@
     "src/holenav.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/nav-traffic-e2e/run-1795569277628/1-scan.png",
-    "TigerMessenger/artifacts/nav-traffic-e2e/run-1795569277628/2-pipeline.png",
-    "TigerMessenger/artifacts/nav-traffic-e2e/run-1795569277628/3-live-battle.png"
+    "TigerMessenger/artifacts/nav-through-synthetic-e2e/run-1796680473395/nav-arch-demo.png"
    ],
    "practice": {
     "pass": true,
@@ -41777,7 +41775,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/build/buildings.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/building.edit.json#building.edit",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#building.edit",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#building.edit",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#building.edit",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/building.edit.json#building.edit"
    },
    "original": "engine/props.js",
@@ -41829,8 +41827,8 @@
     "engine/props.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -42963,7 +42961,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/effects.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.fire.json#effects.fire",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#effects.fire",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#effects.fire",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#effects.fire",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.fire.json#effects.fire"
    },
    "original": "engine/splash.js",
@@ -42985,8 +42983,8 @@
     "engine/splash.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -43005,6 +43003,65 @@
     "life.birds-orbit"
    ],
    "requiresVia": "branch"
+  },
+  {
+   "id": "effects.skyfilm",
+   "name": "实测阴云天穹（单片慢漂）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "wind",
+   "lines": [
+    "wind"
+   ],
+   "level": 7,
+   "strictLevel": 7,
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1243228419162341379",
+    "2": "townscaper-web/REACode/src/skyfilm.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/skyfilm.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.skyfilm.json#effects.skyfilm",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.skyfilm",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.skyfilm",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.skyfilm.json#effects.skyfilm"
+   },
+   "original": "src/skyfilm.js",
+   "module": "src/core/skyfilm.js",
+   "videos": [
+    "1243228419162341379"
+   ],
+   "rebuilt": [
+    "page:clouds.html"
+   ],
+   "files": [
+    "src/skyfilm.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-06T12:44:51.069Z"
+   },
+   "phase": "motion",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "云"
+   ],
+   "requires": [
+    "planet.weather-fog",
+    "planet.weather-snow-cover"
+   ],
+   "requiresVia": "line"
   },
   {
    "id": "effects.smoke",
@@ -43215,7 +43272,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/camera-motion.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.camera.json#fx.camera",
     "5": "TigerMessenger/tests/fx-pipeline.test.mjs#fx.camera",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.camera",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.camera",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.camera.json#fx.camera"
    },
    "original": "src/smear.js",
@@ -43236,9 +43293,9 @@
     "src/smear.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43285,7 +43342,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/campaign/campaign.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.campaign.json#fx.campaign",
     "5": "TigerMessenger/tests/fx-pipeline.test.mjs#fx.campaign",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.campaign",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.campaign",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.campaign.json#fx.campaign"
    },
    "original": "src/campaignmap.js",
@@ -43305,9 +43362,9 @@
     "src/campaignmap.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43350,7 +43407,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/fire-coupling.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.fire.json#fx.fire",
     "5": "TigerMessenger/tests/fx-fire.test.mjs#fx.fire",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.fire",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.fire",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.fire.json#fx.fire"
    },
    "original": "engine/splash.js",
@@ -43367,9 +43424,9 @@
     "engine/splash.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43415,7 +43472,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/doodle-hallway-layout.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.hallway.json#fx.hallway",
     "5": "TigerMessenger/tests/fx-hallway.test.mjs#fx.hallway",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.hallway",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.hallway",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.hallway.json#fx.hallway"
    },
    "original": "src/doodlewall.js",
@@ -43431,9 +43488,9 @@
     "src/doodlewall.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43474,7 +43531,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/mirror-uv.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.ornament.json#fx.ornament",
     "5": "TigerMessenger/tests/fx-pipeline.test.mjs#fx.ornament",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.ornament",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.ornament",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.ornament.json#fx.ornament"
    },
    "original": "src/mirrordecor.js",
@@ -43496,9 +43553,9 @@
     "src/mirrordecor.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43539,7 +43596,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/ballistic-table.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.projectiles.json#fx.projectiles",
     "5": "TigerMessenger/tests/fx-sediment-projectiles.test.mjs#fx.projectiles",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.projectiles",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.projectiles",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.projectiles.json#fx.projectiles"
    },
    "original": "src/ballistic.js",
@@ -43556,9 +43613,9 @@
     "src/ballistic.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43607,7 +43664,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/node-graph-runtime.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.replay.json#fx.replay",
     "5": "TigerMessenger/tests/fx-pipeline.test.mjs#fx.replay",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.replay",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.replay",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.replay.json#fx.replay"
    },
    "original": "src/bindchain.js",
@@ -43625,9 +43682,9 @@
     "src/bindchain.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43672,7 +43729,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/sediment-bands-c09.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.sediment.json#fx.sediment",
     "5": "TigerMessenger/tests/fx-sediment-projectiles.test.mjs#fx.sediment",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.sediment",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.sediment",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.sediment.json#fx.sediment"
    },
    "original": "engine/surface.js",
@@ -43688,9 +43745,9 @@
     "engine/surface.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43733,7 +43790,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/wake-sampling.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.wake.json#fx.wake",
     "5": "TigerMessenger/tests/fx-pipeline.test.mjs#fx.wake",
-    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.wake",
+    "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/report.json#fx.wake",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.wake.json#fx.wake"
    },
    "original": "src/wake.js",
@@ -43749,9 +43806,9 @@
     "src/wake.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2-candidate.png",
-    "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/2b-scene-overlay.png"
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/1-pipeline.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2-candidate.png",
+    "TigerMessenger/artifacts/fx-apostles-e2e/run-1796680474645/2b-scene-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -43882,6 +43939,62 @@
    "phase": "still",
    "phaseBy": "code",
    "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
+   "id": "grid.graph-bands",
+   "name": "图分带：BFS 外扩 + 桥（曼陀罗）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "grid",
+   "lines": [
+    "grid"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1490068909042642944",
+    "2": "townscaper-web/REACode/src/mandala.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/graph-bands-c08.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.graph-bands",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.graph-bands",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/grid.graph-bands.json#grid.graph-bands"
+   },
+   "original": "src/mandala.js",
+   "module": "src/core/graph-bands-c08.js",
+   "videos": [
+    "1490068909042642944"
+   ],
+   "rebuilt": [
+    "page:graph-bands-c08.html"
+   ],
+   "files": [
+    "src/mandala.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T19:39:31.172Z"
+   },
+   "phase": "still",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "桥"
+   ],
    "requires": [],
    "requiresVia": null
   },
@@ -44355,6 +44468,72 @@
    "requiresVia": "line"
   },
   {
+   "id": "life.butterflies-orbit",
+   "name": "原版蝴蝶（松绕落点 + 世界噪声漂移）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "animals",
+   "lines": [
+    "animals",
+    "navigation"
+   ],
+   "level": 7,
+   "strictLevel": 7,
+   "reached": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "missing": [],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1273520600221433857",
+    "2": "townscaper-web/REACode/engine/butterflies.js",
+    "3": "townscaper-web/REACodeRefactoring/src/life/butterflies-orbit.js",
+    "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.butterflies-orbit.json#life.butterflies-orbit",
+    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#life.butterflies-orbit",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#life.butterflies-orbit",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/life.butterflies-orbit.json#life.butterflies-orbit"
+   },
+   "original": "engine/butterflies.js",
+   "module": "src/life/butterflies-orbit.js",
+   "videos": [
+    "1273520600221433857",
+    "803190517534248960",
+    "1727324352264474664",
+    "1190191289922465793",
+    "929417420921556993"
+   ],
+   "rebuilt": [
+    "module:src/world/view.js"
+   ],
+   "files": [
+    "engine/butterflies.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-06T12:53:21.132Z"
+   },
+   "phase": "motion",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "漂移",
+    "蝴蝶"
+   ],
+   "requires": [
+    "life.birds-orbit",
+    "battle.navFinePortals",
+    "battle.navFooting"
+   ],
+   "requiresVia": "line"
+  },
+  {
    "id": "life.butterfly-flock",
    "name": "蝴蝶群（贴屋顶悬停、无 boids）",
    "tier": "scene",
@@ -44502,7 +44681,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.layers.json#life.layers",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#life.layers",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#life.layers",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#life.layers",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/life.layers.json#life.layers"
    },
    "original": "engine/birds.js",
@@ -44522,8 +44701,8 @@
     "engine/birds.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -45009,7 +45188,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/light.time.json#light.time",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#light.time",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#light.time",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#light.time",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/light.time.json#light.time"
    },
    "original": "src/scene.js",
@@ -45051,8 +45230,8 @@
     "src/scene.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -46804,7 +46983,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/sphere/quadsphere.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.chart-split.json#planet.chart-split",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.chart-split",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.chart-split",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.chart-split",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.chart-split.json#planet.chart-split"
    },
    "original": "src/quadsphere.js",
@@ -46819,9 +46998,9 @@
     "src/quadsphere.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -46863,7 +47042,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/light/bake.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-ambient-bounce.json#planet.light-ambient-bounce",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-ambient-bounce",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-ambient-bounce",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-ambient-bounce",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-ambient-bounce.json#planet.light-ambient-bounce"
    },
    "original": "src/bouncegi.js",
@@ -46896,9 +47075,9 @@
     "src/bouncegi.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -46940,7 +47119,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/light/voxel-ao.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-ao.json#planet.light-ao",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-ao",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-ao",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-ao",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-ao.json#planet.light-ao"
    },
    "original": "src/voxelao.js",
@@ -46957,9 +47136,9 @@
     "src/voxelao.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47003,7 +47182,7 @@
     "2": "townscaper-web/REACode/engine/outline.js",
     "3": "townscaper-web/REACodeRefactoring/src/world/outline.js",
     "5": "TigerMessenger/tests/reg-parity-d.test.mjs#planet.light-ink-rim",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-ink-rim",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-ink-rim",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-ink-rim.json#planet.light-ink-rim"
    },
    "original": "engine/outline.js",
@@ -47020,9 +47199,9 @@
     "engine/outline.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47067,7 +47246,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/mountain-bake.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-rock.json#planet.light-rock",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-rock",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-rock",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-rock",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-rock.json#planet.light-rock"
    },
    "original": "src/mountainlight.js",
@@ -47085,9 +47264,9 @@
     "src/mountainlight.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47130,7 +47309,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/light/surface-shadow.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-sun-shadow.json#planet.light-sun-shadow",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-sun-shadow",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-sun-shadow",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-sun-shadow",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-sun-shadow.json#planet.light-sun-shadow"
    },
    "original": "src/lighting.js",
@@ -47149,9 +47328,9 @@
     "src/lighting.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47196,7 +47375,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-time.json#planet.light-time",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-time",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-time",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-time",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-time.json#planet.light-time"
    },
    "original": "src/scene.js",
@@ -47236,9 +47415,9 @@
     "src/scene.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47285,7 +47464,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.light-view-grade.json#planet.light-view-grade",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.light-view-grade",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.light-view-grade",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.light-view-grade",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.light-view-grade.json#planet.light-view-grade"
    },
    "original": "engine/contour.js",
@@ -47327,9 +47506,9 @@
     "engine/contour.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47374,7 +47553,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet-wfc-c06.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.reseed.json#planet.reseed",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.reseed",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.reseed",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.reseed",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.reseed.json#planet.reseed"
    },
    "original": "src/tileplace.js",
@@ -47394,9 +47573,9 @@
     "src/tileplace.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47440,7 +47619,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/water/foam-mask.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-foam.json#planet.sea-foam",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-foam",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-foam",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.sea-foam",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-foam.json#planet.sea-foam"
    },
    "original": "src/shore.js",
@@ -47461,9 +47640,9 @@
     "src/shore.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47509,7 +47688,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/sphere/worldmap.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-level.json#planet.sea-level",
     "5": "TigerMessenger/tests/experience-unified.test.mjs#planet.sea-level",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-level",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.sea-level",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-level.json#planet.sea-level"
    },
    "original": "engine/worldmap.js",
@@ -47524,9 +47703,9 @@
     "engine/worldmap.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47568,7 +47747,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/water/reflection.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-reflection.json#planet.sea-reflection",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-reflection",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-reflection",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.sea-reflection",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-reflection.json#planet.sea-reflection"
    },
    "original": "src/shore.js",
@@ -47584,9 +47763,9 @@
     "src/shore.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47631,7 +47810,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/water/shorefield.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-shore-field.json#planet.sea-shore-field",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-shore-field",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-shore-field",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.sea-shore-field",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-shore-field.json#planet.sea-shore-field"
    },
    "original": "src/shore.js",
@@ -47648,9 +47827,9 @@
     "src/shore.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47694,7 +47873,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/water/shore.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-tint.json#planet.sea-tint",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-tint",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-tint",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.sea-tint",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-tint.json#planet.sea-tint"
    },
    "original": "src/shore.js",
@@ -47720,9 +47899,9 @@
     "src/shore.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47764,7 +47943,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/wave-cycle.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.sea-waves.json#planet.sea-waves",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.sea-waves",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.sea-waves",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.sea-waves",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.sea-waves.json#planet.sea-waves"
    },
    "original": "src/shore.js",
@@ -47786,9 +47965,9 @@
     "src/shore.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47835,7 +48014,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.surface-detail.json#planet.surface-detail",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.surface-detail",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.surface-detail",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.surface-detail",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.surface-detail.json#planet.surface-detail"
    },
    "original": "engine/relax.js",
@@ -47860,9 +48039,9 @@
     "engine/relax.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47905,7 +48084,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/cloud-motion.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.weather-clouds.json#planet.weather-clouds",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.weather-clouds",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.weather-clouds",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.weather-clouds",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.weather-clouds.json#planet.weather-clouds"
    },
    "original": "src/clouddeck.js",
@@ -47922,9 +48101,9 @@
     "src/clouddeck.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -47971,7 +48150,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/fog-envelope.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.weather-fog.json#planet.weather-fog",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.weather-fog",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.weather-fog",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.weather-fog",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.weather-fog.json#planet.weather-fog"
    },
    "original": "engine/fog.js",
@@ -47987,9 +48166,9 @@
     "engine/fog.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -48033,7 +48212,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/atmosphere.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.weather-kind.json#planet.weather-kind",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.weather-kind",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.weather-kind",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.weather-kind",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.weather-kind.json#planet.weather-kind"
    },
    "original": "engine/snow.js",
@@ -48057,9 +48236,9 @@
     "engine/snow.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -48103,7 +48282,7 @@
     "2": "townscaper-web/REACode/engine/snow.js",
     "3": "townscaper-web/REACodeRefactoring/src/world/view.js",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.weather-snow-cover",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.weather-snow-cover",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.weather-snow-cover",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.weather-snow-cover.json#planet.weather-snow-cover"
    },
    "original": "engine/snow.js",
@@ -48143,9 +48322,9 @@
     "engine/snow.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -48190,7 +48369,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/core/wind-flow.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.weather-wind.json#planet.weather-wind",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.weather-wind",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.weather-wind",
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.weather-wind",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.weather-wind.json#planet.weather-wind"
    },
    "original": "src/wind.js",
@@ -48210,9 +48389,9 @@
     "src/wind.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -50110,7 +50289,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/terrain.preserve.json#terrain.preserve",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#terrain.preserve",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#terrain.preserve",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#terrain.preserve",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/terrain.preserve.json#terrain.preserve"
    },
    "original": "engine/cage.js",
@@ -50128,8 +50307,8 @@
     "engine/cage.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -50793,6 +50972,62 @@
    "requiresVia": null
   },
   {
+   "id": "tools.qa-monkey",
+   "name": "猴子 QA（种子化随机编辑流）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "tools",
+   "lines": [
+    "tools",
+    "palette",
+    "light"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1344290848180203523",
+    "2": "townscaper-web/REACode/src/palette.js",
+    "3": "townscaper-web/REACodeRefactoring/src/core/qa-monkey.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#tools.qa-monkey",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#tools.qa-monkey",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/tools.qa-monkey.json#tools.qa-monkey"
+   },
+   "original": "src/palette.js",
+   "module": "src/core/qa-monkey.js",
+   "videos": [
+    "1344290848180203523"
+   ],
+   "rebuilt": [
+    "page:qa-monkey.html"
+   ],
+   "files": [
+    "src/palette.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T19:40:13.774Z"
+   },
+   "phase": "still",
+   "phaseBy": "code",
+   "phaseTerms": [],
+   "requires": [],
+   "requiresVia": null
+  },
+  {
    "id": "tools.save-string",
    "name": "存档串往返（编码覆盖格 + 逐格对账）",
    "tier": "scene",
@@ -50966,6 +51201,69 @@
    ],
    "requires": [],
    "requiresVia": null
+  },
+  {
+   "id": "ui.lang-capsule",
+   "name": "语言胶囊控件（左右箭头循环 11 种语言，原创重构）",
+   "tier": "scene",
+   "layer": "voxel",
+   "line": "ui-decoration",
+   "lines": [
+    "ui-decoration",
+    "combat"
+   ],
+   "level": 7,
+   "strictLevel": 3,
+   "reached": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "missing": [
+    4
+   ],
+   "evidence": {
+    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1277554535297236994",
+    "2": "townscaper-web/REACode/src/langswitch.js",
+    "3": "townscaper-web/REACodeRefactoring/src/ui/lang-capsule.js",
+    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#ui.lang-capsule",
+    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.lang-capsule",
+    "7": "TigerMessenger/src/scene-authoring/catalog/arena/ui.lang-capsule.json#ui.lang-capsule"
+   },
+   "original": "src/langswitch.js",
+   "module": "src/ui/lang-capsule.js",
+   "videos": [
+    "1277554535297236994"
+   ],
+   "rebuilt": [
+    "page:lang-capsule.html",
+    "page:lang-switch.html"
+   ],
+   "files": [
+    "src/langswitch.js"
+   ],
+   "e2eShots": [],
+   "practice": {
+    "pass": true,
+    "mode": "direct",
+    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
+    "at": "2026-12-07T19:40:21.720Z"
+   },
+   "phase": "motion",
+   "phaseBy": "text",
+   "phaseTerms": [
+    "箭",
+    "循环"
+   ],
+   "requires": [
+    "ui.game-hud",
+    "ui.ornament-panel",
+    "ui.slot-portrait"
+   ],
+   "requiresVia": "line"
   },
   {
    "id": "ui.order-badge",
@@ -51240,7 +51538,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/vegetation.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/vegetation.layers.json#vegetation.layers",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#vegetation.layers",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#vegetation.layers",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#vegetation.layers",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/vegetation.layers.json#vegetation.layers"
    },
    "original": "engine/bncanopy.js",
@@ -51273,8 +51571,8 @@
     "engine/bncanopy.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -51435,7 +51733,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/water/shore.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/water.surface.json#water.surface",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#water.surface",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#water.surface",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#water.surface",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/water.surface.json#water.surface"
    },
    "original": "engine/contour.js",
@@ -51461,8 +51759,8 @@
     "engine/contour.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -51749,7 +52047,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/life/atmosphere.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/weather.atmosphere.json#weather.atmosphere",
     "5": "TigerMessenger/tests/capability-library.test.mjs#weather.atmosphere",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#weather.atmosphere",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#weather.atmosphere",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/weather.atmosphere.json#weather.atmosphere"
    },
    "original": "engine/fog.js",
@@ -51772,8 +52070,8 @@
     "engine/fog.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -52181,7 +52479,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/world/outline.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/world.ink.json#world.ink",
     "5": "TigerMessenger/tests/workshop-caps.test.mjs#world.ink",
-    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#world.ink",
+    "6": "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/report.json#world.ink",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/world.ink.json#world.ink"
    },
    "original": "engine/backlit.js",
@@ -52199,8 +52497,8 @@
     "engine/backlit.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
-    "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/2-night-clear-birds.png"
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/1-dusk-fog-snow-no-birds.png",
+    "TigerMessenger/artifacts/morris-live-e2e/run-1796680493371/2-night-clear-birds.png"
    ],
    "practice": {
     "pass": true,
@@ -52615,117 +52913,6 @@
    "requiresVia": "line"
   },
   {
-   "id": "effects.skyfilm",
-   "name": "实测阴云天穹（单片慢漂）",
-   "tier": "scene",
-   "layer": "voxel",
-   "line": "wind",
-   "lines": [
-    "wind"
-   ],
-   "level": 6,
-   "strictLevel": 6,
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1243228419162341379",
-    "2": "townscaper-web/REACode/src/skyfilm.js",
-    "3": "townscaper-web/REACodeRefactoring/src/core/skyfilm.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.skyfilm.json#effects.skyfilm",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#effects.skyfilm",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#effects.skyfilm"
-   },
-   "original": "src/skyfilm.js",
-   "module": "src/core/skyfilm.js",
-   "videos": [
-    "1243228419162341379"
-   ],
-   "rebuilt": [
-    "page:clouds.html"
-   ],
-   "files": [
-    "src/skyfilm.js"
-   ],
-   "e2eShots": [],
-   "practice": {
-    "pass": true,
-    "mode": "direct",
-    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
-    "at": "2026-12-06T12:44:51.069Z"
-   },
-   "phase": "motion",
-   "phaseBy": "text",
-   "phaseTerms": [
-    "云"
-   ],
-   "requires": [
-    "planet.weather-fog",
-    "planet.weather-snow-cover"
-   ],
-   "requiresVia": "line"
-  },
-  {
-   "id": "grid.graph-bands",
-   "name": "图分带：BFS 外扩 + 桥（曼陀罗）",
-   "tier": "scene",
-   "layer": "voxel",
-   "line": "grid",
-   "lines": [
-    "grid"
-   ],
-   "level": 6,
-   "strictLevel": 3,
-   "reached": [
-    1,
-    2,
-    3,
-    5,
-    6
-   ],
-   "missing": [
-    4
-   ],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1490068909042642944",
-    "2": "townscaper-web/REACode/src/mandala.js",
-    "3": "townscaper-web/REACodeRefactoring/src/core/graph-bands-c08.js",
-    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#grid.graph-bands",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#grid.graph-bands"
-   },
-   "original": "src/mandala.js",
-   "module": "src/core/graph-bands-c08.js",
-   "videos": [
-    "1490068909042642944"
-   ],
-   "rebuilt": [
-    "page:graph-bands-c08.html"
-   ],
-   "files": [
-    "src/mandala.js"
-   ],
-   "e2eShots": [],
-   "practice": {
-    "pass": true,
-    "mode": "direct",
-    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
-    "at": "2026-12-07T19:39:31.172Z"
-   },
-   "phase": "still",
-   "phaseBy": "text",
-   "phaseTerms": [
-    "桥"
-   ],
-   "requires": [],
-   "requiresVia": null
-  },
-  {
    "id": "life.birds-orbit",
    "name": "原版海鸥（停栖实心体 + 绕岛弯缎带）",
    "tier": "scene",
@@ -52777,70 +52964,6 @@
    "phaseTerms": [],
    "requires": [],
    "requiresVia": null
-  },
-  {
-   "id": "life.butterflies-orbit",
-   "name": "原版蝴蝶（松绕落点 + 世界噪声漂移）",
-   "tier": "scene",
-   "layer": "voxel",
-   "line": "animals",
-   "lines": [
-    "animals",
-    "navigation"
-   ],
-   "level": 6,
-   "strictLevel": 6,
-   "reached": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "missing": [],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1273520600221433857",
-    "2": "townscaper-web/REACode/engine/butterflies.js",
-    "3": "townscaper-web/REACodeRefactoring/src/life/butterflies-orbit.js",
-    "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.butterflies-orbit.json#life.butterflies-orbit",
-    "5": "TigerMessenger/tests/registry-practice-caps.test.mjs#life.butterflies-orbit",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#life.butterflies-orbit"
-   },
-   "original": "engine/butterflies.js",
-   "module": "src/life/butterflies-orbit.js",
-   "videos": [
-    "1273520600221433857",
-    "803190517534248960",
-    "1727324352264474664",
-    "1190191289922465793",
-    "929417420921556993"
-   ],
-   "rebuilt": [
-    "module:src/world/view.js"
-   ],
-   "files": [
-    "engine/butterflies.js"
-   ],
-   "e2eShots": [],
-   "practice": {
-    "pass": true,
-    "mode": "direct",
-    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
-    "at": "2026-12-06T12:53:21.132Z"
-   },
-   "phase": "motion",
-   "phaseBy": "text",
-   "phaseTerms": [
-    "漂移",
-    "蝴蝶"
-   ],
-   "requires": [
-    "life.birds-orbit",
-    "battle.navFinePortals",
-    "battle.navFooting"
-   ],
-   "requiresVia": "line"
   },
   {
    "id": "mountain.anchor",
@@ -52934,7 +53057,7 @@
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.grid-subdivision.json#planet.grid-subdivision",
     "5": "TigerMessenger/tests/system-workshop.test.mjs#planet.grid-subdivision",
-    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.grid-subdivision"
+    "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/report.json#planet.grid-subdivision"
    },
    "original": "engine/relax.js",
    "module": "src/sphere/planet.js",
@@ -52959,9 +53082,9 @@
     "engine/relax.js"
    ],
    "e2eShots": [
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/2-workshop-candidate.png",
-    "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/3-live-sea-weather-overlay.png"
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/1-candidate-planet-preview.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/2-workshop-candidate.png",
+    "TigerMessenger/artifacts/planet-caps-e2e/run-1796680591882/3-live-sea-weather-overlay.png"
    ],
    "practice": {
     "pass": true,
@@ -52976,121 +53099,6 @@
    ],
    "requires": [],
    "requiresVia": null
-  },
-  {
-   "id": "tools.qa-monkey",
-   "name": "猴子 QA（种子化随机编辑流）",
-   "tier": "scene",
-   "layer": "voxel",
-   "line": "tools",
-   "lines": [
-    "tools",
-    "palette",
-    "light"
-   ],
-   "level": 6,
-   "strictLevel": 3,
-   "reached": [
-    1,
-    2,
-    3,
-    5,
-    6
-   ],
-   "missing": [
-    4
-   ],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1344290848180203523",
-    "2": "townscaper-web/REACode/src/palette.js",
-    "3": "townscaper-web/REACodeRefactoring/src/core/qa-monkey.js",
-    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#tools.qa-monkey",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#tools.qa-monkey"
-   },
-   "original": "src/palette.js",
-   "module": "src/core/qa-monkey.js",
-   "videos": [
-    "1344290848180203523"
-   ],
-   "rebuilt": [
-    "page:qa-monkey.html"
-   ],
-   "files": [
-    "src/palette.js"
-   ],
-   "e2eShots": [],
-   "practice": {
-    "pass": true,
-    "mode": "direct",
-    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
-    "at": "2026-12-07T19:40:13.774Z"
-   },
-   "phase": "still",
-   "phaseBy": "code",
-   "phaseTerms": [],
-   "requires": [],
-   "requiresVia": null
-  },
-  {
-   "id": "ui.lang-capsule",
-   "name": "语言胶囊控件（左右箭头循环 11 种语言，原创重构）",
-   "tier": "scene",
-   "layer": "voxel",
-   "line": "ui-decoration",
-   "lines": [
-    "ui-decoration",
-    "combat"
-   ],
-   "level": 6,
-   "strictLevel": 3,
-   "reached": [
-    1,
-    2,
-    3,
-    5,
-    6
-   ],
-   "missing": [
-    4
-   ],
-   "evidence": {
-    "1": "townscaper-web/REACodeRefactoring/learn/data.js#1277554535297236994",
-    "2": "townscaper-web/REACode/src/langswitch.js",
-    "3": "townscaper-web/REACodeRefactoring/src/ui/lang-capsule.js",
-    "5": "TigerMessenger/tests/p4-registry-caps.test.mjs#ui.lang-capsule",
-    "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#ui.lang-capsule"
-   },
-   "original": "src/langswitch.js",
-   "module": "src/ui/lang-capsule.js",
-   "videos": [
-    "1277554535297236994"
-   ],
-   "rebuilt": [
-    "page:lang-capsule.html",
-    "page:lang-switch.html"
-   ],
-   "files": [
-    "src/langswitch.js"
-   ],
-   "e2eShots": [],
-   "practice": {
-    "pass": true,
-    "mode": "direct",
-    "detail": "执行 + 验证 pass · 本步 layer · 没有改动体素（只加显示层）",
-    "at": "2026-12-07T19:40:21.720Z"
-   },
-   "phase": "motion",
-   "phaseBy": "text",
-   "phaseTerms": [
-    "箭",
-    "循环"
-   ],
-   "requires": [
-    "ui.game-hud",
-    "ui.ornament-panel",
-    "ui.slot-portrait"
-   ],
-   "requiresVia": "line"
   },
   {
    "id": "world.cube-sphere",
@@ -53306,5 +53314,5 @@
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r62.js"
   }
  ],
- "generatedAt": "2026-12-07T21:18:37.536Z"
+ "generatedAt": "2026-12-07T22:26:06.791Z"
 }

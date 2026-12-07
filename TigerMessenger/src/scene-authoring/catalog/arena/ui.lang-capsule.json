@@ -1,32 +1,32 @@
 {
  "capability": "ui.lang-capsule",
  "schemaVersion": 1,
- "pass": false,
+ "pass": true,
  "basis": "系统工坊真页面实景擂台：apply → 截图 → revert → 截图，按 registry-live.json 表头判据（像素变化 / 回位 / console 0 / 验证不 fail / 几何体素真变）。",
  "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry-live.json#ui.lang-capsule",
  "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
  "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "fixture": "莫西斯湖真游戏页",
-  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/report.json"
+  "fixture": "莫西斯湖真游戏页（视角：对准显示层取景）",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/report.json"
  },
  "result": {
-  "verdict": "未擂过",
-  "detail": "动画区外改后变化 0.194% < 0.2%",
+  "verdict": "擂过",
+  "detail": "擂过：动画区外改后变化 1.52%（动画区 0.27%），放弃后差 0.002%，体素回原样，console 0",
   "pixels": {
-   "animBefore": 0.04452,
-   "animLake": 0.05491,
-   "applyRaw": 0.00567,
-   "apply": 0.00194,
-   "revertRaw": 0.0095,
-   "revert": 0.00084,
+   "animBefore": 0.00271,
+   "animLake": 0.00186,
+   "applyRaw": 0.01529,
+   "apply": 0.01521,
+   "revertRaw": 0.00007,
+   "revert": 0.00002,
    "applyNeed": 0.002,
    "revertMax": 0.002
   },
   "shots": {
-   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/ui.lang-capsule-before.jpg",
-   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/ui.lang-capsule-after.jpg",
-   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796672902450/ui.lang-capsule-reverted.jpg"
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/ui.lang-capsule-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/ui.lang-capsule-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/ui.lang-capsule-reverted.jpg"
   }
  }
 }

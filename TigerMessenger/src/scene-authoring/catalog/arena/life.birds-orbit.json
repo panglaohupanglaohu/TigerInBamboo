@@ -7,26 +7,26 @@
  "runner": "TigerMessenger/tests/registry-live-arena-browser.mjs（Playwright 实景）",
  "test": "TigerMessenger/tests/registry-live-arena-browser.mjs",
  "arena": {
-  "fixture": "莫西斯湖真游戏页",
-  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/report.json"
+  "fixture": "莫西斯湖真游戏页（视角：对准显示层取景）",
+  "report": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/report.json"
  },
  "result": {
   "verdict": "未擂过",
-  "detail": "动画区外改后变化 0.077% < 0.2%",
+  "detail": "动画区外改后变化 0.126% < 0.2%",
   "pixels": {
-   "animBefore": 0.03947,
-   "animLake": 0.03971,
-   "applyRaw": 0.00292,
-   "apply": 0.00077,
-   "revertRaw": 0.00272,
-   "revert": 0.00066,
+   "animBefore": 0.05527,
+   "animLake": 0.05564,
+   "applyRaw": 0.00311,
+   "apply": 0.00126,
+   "revertRaw": 0.00288,
+   "revert": 0.00116,
    "applyNeed": 0.002,
    "revertMax": 0.002
   },
   "shots": {
-   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.birds-orbit-before.jpg",
-   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.birds-orbit-after.jpg",
-   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796668245858/life.birds-orbit-reverted.jpg"
+   "before": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.birds-orbit-before.jpg",
+   "after": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.birds-orbit-after.jpg",
+   "reverted": "TigerMessenger/artifacts/registry-live-arena/run-1796682015735/life.birds-orbit-reverted.jpg"
   }
  }
 }
