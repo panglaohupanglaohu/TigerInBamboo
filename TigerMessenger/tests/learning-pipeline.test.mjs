@@ -208,3 +208,23 @@ test('P5 能力线归属：每个能力在能力树里只挂一条主线；人�
   assert.equal(seen.get('build.candles'), 'building'); assert.equal(seen.get('water.cascades'), 'water-effects'); assert.equal(seen.get('terrain.field-stripes'), 'terrain');
   for (const id of model.lines.find((l) => l.id === 'navigation').caps) assert.ok(!/^(build|water|terrain)\./.test(id), `${id} 仍在导航线`);
 });
+
+test('P6 静/动补注：只补规则判不出的视频，每条引用的原文必须逐字出现在作者 caption 或学习笔记里（不编造）', () => {
+  const supp = JSON.parse(fs.readFileSync(new URL('video-still-motion-supplement.json', CAT), 'utf8')).videos;
+  assert.equal(model.counts.stillMotion.videos.none, 0);
+  assert.equal(model.counts.stillMotion.videos.supplemented, Object.keys(supp).length);
+  for (const [id, s] of Object.entries(supp)) {
+    const v = model.videos.find((x) => x.id === id);
+    assert.equal(v.phaseVia, 'supplement', id);
+    const note = [v.learned, ...v.unsorted.map((u) => u.text)].join('\n');
+    for (const side of ['still', 'motion']) {
+      assert.deepEqual(v[side].map((x) => x.text), (s[side] || []).map((x) => x.text), `${id} ${side}`);
+      for (const x of s[side] || []) {
+        const hay = x.source === 'caption' ? v.caption : note;
+        for (const part of x.quote.split(' ... ')) assert.ok(hay.includes(part), `${id} 引文不在${x.source}里：${part}`);
+      }
+    }
+  }
+  // 规则判得出的视频不被补注覆盖
+  assert.ok(model.videos.filter((v) => v.phaseVia === 'supplement').every((v) => supp[v.id]));
+});

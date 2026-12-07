@@ -1,3 +1,15 @@
+## P6 · 先静后动续拆（19 个合成器）+ 8 个视频补静/动笔记
+
+- 按 `STILL-MOTION.md` 的影响排序，先生成金样、再拆、再做逐位对齐，共 4 组：
+  - life：birds、birds-orbit、butterflies-orbit、butterfly-orbit、butterfly-flock。16 键 / 184 断言。
+  - core：fog-envelope、grass-cards、ballistic-table。17 键 / 108 断言。
+  - water：waterfall、waterfall-ribbons、watervol、splash-rings、splash-c07、smoke、smoke-c01。29 键 / 213 断言。
+  - sphere：sphere-stages、planet-relax-c08、world/town-growth、world/build-reel-c09。11 键 / 53 断言。
+- 每组的测试、样例和金样分开放：`tests/still-motion-split-*.mjs`、`tests/still-motion-samples-*.mjs`、`tools/still-motion-golden-*.mjs`、`tests/fixtures/still-motion-golden-*.json`。合成器的导出名和行为不变。
+- 不拆的模块及原因：ballistic-lut 只有离线烘表；6 个模块本来就是纯静层；view.js、app.js 是渲染壳。另外 fusion、scene/app、雪层还没拆，留在计划里。
+- 新增 `src/build/prefab-force.js`，产品能力不再引用 `tests/fixtures`；原夹具改为从这里重导出。
+- R 全套 579/579 通过，test-capabilities 150/150。TigerMessenger 侧新增 8 个视频的原文补注，详见 `CAPABILITY-GAP-PLAN.md` 的 P6。
+
 ## r65 · 先静后动（静层先构建、动层只读静层）
 
 - 新增 `src/core/still-motion.js`，这套规则同时用于视频笔记、REACode 文件、能力归层，还负责静在前的排序和动态能力的静态前置。说明见 `STILL-MOTION.md`。

@@ -56,6 +56,8 @@ export function buildLearningPipeline() {
   const status = readJson(`${CAT}/reacode-file-status.json`);
   const insights = readJson(`${CAT}/video-insights.json`, { rows: [] });
   const maturity = readJson(`${CAT}/capability-maturity.json`);
+  // P6：规则判不出静/动的视频，按人工补注（每条引用 caption 或笔记原句）补两层；规则判得出的不覆盖
+  const smSupp = readJson(`${CAT}/video-still-motion-supplement.json`).videos || {};
   const labMap = readJson(`${R}/learn/lab-map.json`, { labs: {} });
   const practice = readJson(`${CAT}/learning-practice.json`, null);
   // P4 视频分诊：na（判不适用）移出缺口统计；原始计数（videosNotRebuilt / videosNoCap）不变
@@ -134,7 +136,14 @@ export function buildLearningPipeline() {
     }
     const note = cleanNote(item.note || item.learned);
     // 先静后动：整条学习笔记（不是截断后的 360 字）拆成 静 / 动 两层，每条带命中的词；没依据的进未归类，不编造
-    const sm = splitNote(note), clip = (xs) => xs.map((x) => ({ text: short(x.text, 140), by: x.by, ...(x.both ? { both: true } : {}) }));
+    const sm = splitNote(note), clip = (xs) => xs.map((x) => ({ text: short(x.text, 140), by: x.by, ...(x.both ? { both: true } : {}), ...(x.quote ? { source: x.source, quote: x.quote } : {}) }));
+    const supp = !sm.phase && smSupp[id];
+    if (supp) {
+      const tag = (xs) => xs.map((x) => ({ text: x.text, by: ['补注:' + x.source], source: x.source, quote: x.quote }));
+      sm.still = tag(supp.still || []); sm.motion = tag(supp.motion || []);
+      sm.phase = sm.still.length && sm.motion.length ? 'both' : sm.still.length ? 'still' : sm.motion.length ? 'motion' : null;
+      sm.supplemented = true;
+    }
     videos.push({
       id, date: item.date, project: item.project, topic: item.topic, status: item.status, statusLabel: statusLabel[item.status] || item.status,
       title: short(note.split(/[。；;\n]/)[0] || ins.verdict || caption.get(id) || '视频 ' + id, 48),
@@ -151,6 +160,7 @@ export function buildLearningPipeline() {
       filesVia: (filesOf.get(id) || []).length ? 'coverage-clips' : (citedBy.get(id) || []).length ? 'header-cite' : null,
       rebuilt: keys, caps: [], lines: [],
       phase: sm.phase, still: clip(sm.still), motion: clip(sm.motion), unsorted: sm.unsorted.map((x) => ({ text: short(x.text, 140), kind: x.kind })),
+      ...(sm.supplemented ? { phaseVia: 'supplement' } : {}),
     });
   }
   // 原版实验页 → 重构演示页（lab-map），原版模块 → 重构落点（file-status targets）
@@ -272,7 +282,7 @@ export function buildLearningPipeline() {
   counts.stillMotion = {
     notes: { still: videos.reduce((n, v) => n + v.still.length, 0), motion: videos.reduce((n, v) => n + v.motion.length, 0),
       unsortedLog: videos.reduce((n, v) => n + v.unsorted.filter((x) => x.kind === 'log').length, 0), unsortedNoBasis: videos.reduce((n, v) => n + v.unsorted.filter((x) => x.kind === 'nobasis').length, 0) },
-    videos: { still: vph('still'), motion: vph('motion'), both: vph('both'), none: videos.filter((v) => !v.phase).length },
+    videos: { still: vph('still'), motion: vph('motion'), both: vph('both'), none: videos.filter((v) => !v.phase).length, supplemented: videos.filter((v) => v.phaseVia === 'supplement').length },
     reacodeFiles: smReport.counts,
     filesLinked: { still: files.filter((f) => f.phase === 'still').length, motion: files.filter((f) => f.phase === 'motion').length, mixed: files.filter((f) => f.phase === 'mixed').length, none: files.filter((f) => f.phase === 'none').length },
     rebuilt: { still: rebuiltList.filter((u) => u.phase === 'still').length, motion: rebuiltList.filter((u) => u.phase === 'motion').length },
@@ -284,7 +294,7 @@ export function buildLearningPipeline() {
   return {
     schemaVersion: 1,
     generator: 'TigerMessenger/tools/refactor/build-learning-pipeline.mjs',
-    inputs: [`${R}/learn/data.js`, `${R}/learn/pipeline.js`, 'REA-agent/gifs/README.md', `${RC}/STUDY-INDEX.md`, `${CAT}/reacode-file-status.json`, `${CAT}/video-insights.json`, `${CAT}/capability-maturity.json`, `${R}/learn/lab-map.json`, `${CAT}/learning-practice.json`],
+    inputs: [`${R}/learn/data.js`, `${R}/learn/pipeline.js`, 'REA-agent/gifs/README.md', `${RC}/STUDY-INDEX.md`, `${CAT}/reacode-file-status.json`, `${CAT}/video-insights.json`, `${CAT}/capability-maturity.json`, `${CAT}/video-still-motion-supplement.json`, `${R}/learn/lab-map.json`, `${CAT}/learning-practice.json`],
     stages: [
       { id: 'video', name: '视频', means: '看到的效果：作者发布的原帖动图' },
       { id: 'study', name: '初学 REACode', means: '第一次学会：STUDY-INDEX 的学习轮次 + 原版实现/实验文件' },

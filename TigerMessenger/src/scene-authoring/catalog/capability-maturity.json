@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T20:54:36.430Z",
+ "generatedAt": "2026-12-07T21:18:36.940Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -112,7 +112,7 @@
    "seen": 64,
    "basis": "对 27 条能力线逐条数可执行能力再求和。一个能力按来源帖子 / 模块归到几条线就算几次，所以比能力个数大。",
    "code": "REACodeRefactoring/src/core/capability-tree.js buildCapabilityTree() summary.executables = Σ nodes[线].executables.length（输入：computeLineage 的能力清单）",
-   "value": 375
+   "value": 376
   },
   {
    "id": "tree-page",
@@ -388,10 +388,10 @@
    "missing": [],
    "label": "L7",
    "by": "asset.uv-tight-pack",
-   "count": 58,
+   "count": 59,
    "counts": {
     "6": 4,
-    "7": 54
+    "7": 55
    }
   },
   "building": {
@@ -11756,6 +11756,7 @@
    "lineName": "模块约束",
    "lines": [
     "wfc",
+    "navigation",
     "grid"
    ],
    "lineBasis": {
@@ -11778,7 +11779,7 @@
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751932427272909032",
     "2": "townscaper-web/REACode/src/tileforce.js",
-    "3": "townscaper-web/REACodeRefactoring/tests/fixtures/g5-prefab.mjs",
+    "3": "townscaper-web/REACodeRefactoring/src/build/prefab-force.js",
     "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.prefab-force",
     "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.prefab-force",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.prefab-force.json#wfc.prefab-force"

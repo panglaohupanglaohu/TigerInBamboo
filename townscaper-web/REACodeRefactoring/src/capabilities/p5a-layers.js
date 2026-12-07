@@ -8,7 +8,7 @@
  *   p5a-cage         terrain/cage-c09.js cageSlice / cageWallPoint / cageCollider → 崖肩形变切片 + 推出探针
  *   p5a-rockforms    terrain/rockforms-c09.js leaningRidge / pillar / capSlab + core/rock-topology.js → 岩脊岩柱岩盖
  *   p5a-caves        badnorth/island-caves.js caveSupply / carveBadNorthCaves + light/cave-light.js → 穿山洞
- *   p5a-prefab       tests/fixtures/g5-prefab.mjs forcePrefab（module-patch / module-search / wfc）→ 补丁缝入 + 3D prefab
+ *   p5a-prefab       src/build/prefab-force.js forcePrefab（module-patch / module-search / wfc）→ 补丁缝入 + 3D prefab
  *   p5a-adjacency    core/adjacency.js buildFitTable / whichFits / selfCheck → 墙片边界边能拼哪些
  *   p5a-rarefeature  terrain/features.js addFeatures / forceChurch → 稀有特征逐个冒出 + 强制教堂
  *   p5a-frontier     core/frontier-candidates.js expandFrontier → 双锋面放置 + 导航图互连
@@ -27,7 +27,7 @@ import { rockTopology } from '../core/rock-topology.js';
 import { MAX_LEVEL } from '../core/world.js';
 import { caveSupply, carveBadNorthCaves } from '../badnorth/island-caves.js';
 import { planCaveLight, caveShadeAt } from '../light/cave-light.js';
-import { forcePrefab } from '../../tests/fixtures/g5-prefab.mjs';
+import { forcePrefab } from '../build/prefab-force.js';
 import { finishGrid, signedArea } from '../core/grid.js';
 import { decorateCells } from '../core/spatial.js';
 import { buildFitTable, whichFits, selfCheck } from '../core/adjacency.js';

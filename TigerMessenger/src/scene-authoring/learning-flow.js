@@ -329,7 +329,7 @@ function renderPanorama(wrap, { model, U, query, group, phase = 'all', onFocus, 
     for (const [k, label] of [['all', '全部'], ['still', '静 · 不动的'], ['motion', '动 · 动的']]) { const b = el('button', label); b.dataset.phase = k; if (k === phase) b.classList.add('primary'); b.onclick = () => onPhase(k); pbar.append(b); }
     const line = (k, txt) => { const x = el('span', txt, 'lf-sm-item'); x.dataset.sm = k; return x; };
     sm.append(pbar,
-      line('videos', `视频 静 ${SM.videos.still} · 先静后动 ${SM.videos.both} · 动 ${SM.videos.motion} · 未归类 ${SM.videos.none}（笔记 静 ${SM.notes.still} 条 / 动 ${SM.notes.motion} 条 / 无依据 ${SM.notes.unsortedNoBasis} 条）`),
+      line('videos', `视频 静 ${SM.videos.still} · 先静后动 ${SM.videos.both} · 动 ${SM.videos.motion} · 未归类 ${SM.videos.none}${SM.videos.supplemented ? `（其中 ${SM.videos.supplemented} 个按原文补注）` : ''}（笔记 静 ${SM.notes.still} 条 / 动 ${SM.notes.motion} 条 / 无依据 ${SM.notes.unsortedNoBasis} 条）`),
       line('files', `REACode ${C.reacodeFiles} 文件：静层 ${SM.reacodeFiles.still} · 动层 ${SM.reacodeFiles.motion} · 静动混合 ${SM.reacodeFiles.mixed} · 无信号 ${SM.reacodeFiles.none}`),
       line('rebuilt', `重构能力 静 ${SM.rebuilt.still} · 动 ${SM.rebuilt.motion}`),
       line('caps', `可执行能力 静 ${SM.caps.still} · 动 ${SM.caps.motion}（动态能力都有静态前置，孤儿 ${SM.prereqs.orphans}）`));
@@ -459,7 +459,7 @@ export function renderVideoWalk(host, { model, repoRoot, refRoot, videoId, onNav
   const colSM = (k, title, items) => {
     const c = el('div', undefined, 'lw-sm-col ph-' + k); c.dataset.phase = k; c.append(el('h4', `${title} · ${items.length} 条`));
     if (!items.length) c.append(el('p', k === 'still' ? '笔记里没写到不动的部分。' : '笔记里没写到动的部分。', 'muted'));
-    const ul = el('ul', undefined, 'lw-list'); for (const x of items) { const li = el('li', x.text); if (x.by?.length) li.append(el('small', ' ← ' + x.by.join(' / '), 'muted')); if (x.both) li.classList.add('is-both'); ul.append(li); } c.append(ul); return c;
+    const ul = el('ul', undefined, 'lw-list'); for (const x of items) { const li = el('li', x.text); if (x.by?.length) li.append(el('small', ' ← ' + x.by.join(' / '), 'muted')); if (x.quote) li.append(el('small', ` 「${x.quote}」`, 'muted lw-quote')); if (x.both) li.classList.add('is-both'); ul.append(li); } c.append(ul); return c;
   };
   obs.append(colSM('still', '① 先看静 · 不动的（地形 / 建筑 / 构图 / 配色 / 光照 / 材质）', v.still || []), el('span', '→', 'lf-arrow'), colSM('motion', '② 再看动 · 动的（浪 / 云 / 单位 / 粒子 / 镜头 / 生长）', v.motion || []));
   const nob = (v.unsorted || []).filter((x) => x.kind === 'nobasis'), logs = (v.unsorted || []).length - nob.length;

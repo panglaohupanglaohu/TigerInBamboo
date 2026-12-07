@@ -1,0 +1,857 @@
+{
+ "stages.s400": {
+  "still": {
+   "prep": "b9802454ced2b93d56b95819",
+   "stages": "0e7b22b568a5f7b41e95d656"
+  },
+  "motion": {
+   "frames": "581497f9c7adc24fb4c9127c",
+   "clamp": "5fca99aaa5294e204137c551"
+  }
+ },
+ "stages.s900": {
+  "still": {
+   "prep": "9afa5fe77228699be5b1d0fd",
+   "stages": "0e7b22b568a5f7b41e95d656"
+  },
+  "motion": {
+   "frames": "b9bd8970c3e467c7df50e791",
+   "clamp": "bd6aecc6af2960c6940c586e"
+  }
+ },
+ "relax.p300": {
+  "still": {
+   "steps": "4fd8168e29a23ba92b1e7588",
+   "spring": "27bdbe6b99388ba22c85b9a3",
+   "shape": "09fbb20873746cb640763b52",
+   "lift": "c6a50fd7305a5180f064f300"
+  },
+  "motion": {
+   "play": {
+    "frames": "76a36f5fc9e823db1a437899",
+    "count": 421,
+    "nFrames": 13,
+    "last": {
+     "i": 2,
+     "iters": 2,
+     "solver": "spring",
+     "ratio": 2.354046984732263,
+     "minArea": 1.1447398059837977,
+     "maxArea": 3.152501695659002,
+     "counts": {
+      "red": 186,
+      "yellow": 0,
+      "cyan": 0
+     }
+    },
+    "land": {
+     "attr": {
+      "color": "3:10440:Float32Array:fbc7cca395789baea288c44a",
+      "normal": "3:10440:Float32Array:cd25ab86adcae32afe296703",
+      "position": "3:10440:Float32Array:bfef2f7dc8dd627aa9542875"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "outline": {
+     "attr": {
+      "color": "3:2210:Float32Array:6b4438587b1d74d04a2dc130",
+      "position": "3:2210:Float32Array:add27448a1782bf422a64506"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "label": "bfcf64bdcb64f6feca2241bf",
+    "pending": 1,
+    "global": "object"
+   },
+   "shape": {
+    "frames": "1f0cce1c07fe0cf7f457ce7a",
+    "count": 201,
+    "nFrames": 14,
+    "last": {
+     "i": 9,
+     "iters": 20,
+     "solver": "spring",
+     "ratio": 1.6525246914208294,
+     "minArea": 0.9978819600486774,
+     "maxArea": 2.827709757857966,
+     "counts": {
+      "red": 147,
+      "yellow": 30,
+      "cyan": 9
+     }
+    },
+    "land": {
+     "attr": {
+      "color": "3:10440:Float32Array:fbc7cca395789baea288c44a",
+      "normal": "3:10440:Float32Array:02ba54e91bdd44655dca2b4f",
+      "position": "3:10440:Float32Array:915cff42337979141de1b4e7"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "outline": {
+     "attr": {
+      "color": "3:2210:Float32Array:119bf86906d0a6d39a1c2187",
+      "position": "3:2210:Float32Array:22260a2c6931a7c2c34de230"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "label": "184fcfb8b532c57de3b3b0e6",
+    "pending": 1,
+    "global": "object"
+   },
+   "freeze": {
+    "frames": "80c98a73f0b5dc0384c6a868",
+    "count": 121,
+    "nFrames": 13,
+    "last": {
+     "i": 10,
+     "iters": 27,
+     "solver": "spring",
+     "ratio": 1.5474150588010613,
+     "minArea": 0.9953858272956191,
+     "maxArea": 2.8165200433762596,
+     "counts": {
+      "red": 134,
+      "yellow": 30,
+      "cyan": 22
+     }
+    },
+    "land": {
+     "attr": {
+      "color": "3:10440:Float32Array:fbc7cca395789baea288c44a",
+      "normal": "3:10440:Float32Array:e0126ee1eded79a88187c96f",
+      "position": "3:10440:Float32Array:21a81164f5cd319f79d7adfa"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "outline": {
+     "attr": {
+      "color": "3:2210:Float32Array:8e814e30a10b1f837bd911c6",
+      "position": "3:2210:Float32Array:9f5311b72716fb3991e1003e"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "label": "dc1683401b9cbe4849963a67",
+    "pending": 1,
+    "global": "object"
+   }
+  }
+ },
+ "growth.quad7": {
+  "still": {
+   "steps": "e215f2ee6143affacdcd4130",
+   "inter": "02bfe631ab58099bc4590d90",
+   "stats": "f67d3424931fbceb2722d37f",
+   "statsInter": "f67d3424931fbceb2722d37f",
+   "final": "2d3047e79dafa366a340aa73"
+  },
+  "motion": {
+   "replay": "5666769f9600b71e6df47239",
+   "anim": {
+    "frames": 3039,
+    "perFrame": "65f9a9621290abc4a906ebab",
+    "solid": [
+     0,
+     1,
+     8,
+     31,
+     245,
+     245
+    ],
+    "steps": "02bfe631ab58099bc4590d90",
+    "stats": {
+     "total": 422,
+     "fill": 335,
+     "solid": 4,
+     "color": 83,
+     "cells": 245,
+     "raw": 422
+    },
+    "view": "f80208abbb87f20b184ca381",
+    "interval": 120
+   }
+  }
+ },
+ "growth.mixed7": {
+  "still": {
+   "steps": "729247f838b164a6c8ed51ce",
+   "inter": "21356da852829b5b88c21363",
+   "stats": "ae99ce2a1dc0ddc3e0a77b72",
+   "statsInter": "ae99ce2a1dc0ddc3e0a77b72",
+   "final": "eabe42696687abb1960d48f3"
+  },
+  "motion": {
+   "replay": "27424e017aa278cb609df6fd",
+   "anim": {
+    "frames": 1574,
+    "perFrame": "d6d515b76229537450fd3cba",
+    "solid": [
+     0,
+     1,
+     4,
+     28,
+     243,
+     243
+    ],
+    "steps": "21356da852829b5b88c21363",
+    "stats": {
+     "total": 437,
+     "fill": 340,
+     "solid": 4,
+     "color": 93,
+     "cells": 243,
+     "raw": 437
+    },
+    "view": "0a15f4fc98d4384c4c56a39d",
+    "interval": 60
+   }
+  }
+ },
+ "growth.quad12345": {
+  "still": {
+   "steps": "4edd13dce7f7d4546e2c9ce8",
+   "inter": "d4fc2610ddd98a90e8889303",
+   "stats": "4dc1025a97c2580f16c226df",
+   "statsInter": "4dc1025a97c2580f16c226df",
+   "final": "e0dbcf93dc6d137dad8fafed"
+  },
+  "motion": {
+   "replay": "becdc79b8532f60fb98be746",
+   "anim": null
+  }
+ },
+ "reel.edges": {
+  "still": {
+   "a35": "51ce325e2a3c09b4495e2bdb",
+   "a20": "d651fd739132e355ab9dcb01"
+  },
+  "presets": "655b1a40365fa3b58831bcad"
+ },
+ "reel.cage": {
+  "still": {
+   "r0": {
+    "seed": 7,
+    "round": 0,
+    "strokes": "cadb1f911061bec98797c0e9",
+    "segments": 18505,
+    "world": "1e92e0c96926c42a38bed906",
+    "version": 829,
+    "mesh": {
+     "attr": {
+      "aBand": "1:98103:Float32Array:b670da330906c92ffa21731c",
+      "aEdge": "1:98103:Float32Array:73296295b5c80f7bb5b0e65c",
+      "aField": "3:98103:Float32Array:b0fa73b313d7fd9e00866aca",
+      "aGlow": "1:98103:Float32Array:7bca2e5c50c25b050134d802",
+      "aMountainTone": "1:98103:Float32Array:7082fafab1fc9c2f4f8dee54",
+      "aOutline": "3:98103:Float32Array:93dc911fc23abe71cf60a250",
+      "color": "3:98103:Float32Array:f1056b6c6dcd2255c3b90021",
+      "normal": "3:98103:Float32Array:d50daa5a673cf74c711d2ec2",
+      "position": "3:98103:Float32Array:ed8ddf758bcacbb70270effa"
+     },
+     "index": null,
+     "sphere": "f506b8995a351a960a7ff00f"
+    }
+   },
+   "phases": "64459b164b0ba29b515e2b9b",
+   "roundLen": 13.9,
+   "preset": "bc3d0c261a53f3ead3d4db7e"
+  },
+  "motion": {
+   "frames": "4fc11d7949c1398a1f68c8e1",
+   "rounds": "30a33a9cfe616d631ab4ecac",
+   "play": "9e6917b7b0b9a898b8424fd6",
+   "after": "1169795fd5597c08261fb70a",
+   "bad": "RangeError:unknown phase nope",
+   "log": "fae1bba95aec3fa13c8a7ac1"
+  },
+  "roundStill": {
+   "1.wire.0.5": {
+    "seed": 7,
+    "round": 1,
+    "strokes": "cadb1f911061bec98797c0e9",
+    "segments": 18505,
+    "world": "1e92e0c96926c42a38bed906",
+    "version": 1658,
+    "mesh": {
+     "attr": {
+      "aBand": "1:98103:Float32Array:b670da330906c92ffa21731c",
+      "aEdge": "1:98103:Float32Array:73296295b5c80f7bb5b0e65c",
+      "aField": "3:98103:Float32Array:b0fa73b313d7fd9e00866aca",
+      "aGlow": "1:98103:Float32Array:7bca2e5c50c25b050134d802",
+      "aMountainTone": "1:98103:Float32Array:7082fafab1fc9c2f4f8dee54",
+      "aOutline": "3:98103:Float32Array:93dc911fc23abe71cf60a250",
+      "color": "3:98103:Float32Array:f1056b6c6dcd2255c3b90021",
+      "normal": "3:98103:Float32Array:d50daa5a673cf74c711d2ec2",
+      "position": "3:98103:Float32Array:ed8ddf758bcacbb70270effa"
+     },
+     "index": null,
+     "sphere": "f506b8995a351a960a7ff00f"
+    }
+   },
+   "1.color.0.9": {
+    "seed": 7,
+    "round": 1,
+    "strokes": "cadb1f911061bec98797c0e9",
+    "segments": 18505,
+    "world": "1e92e0c96926c42a38bed906",
+    "version": 1658,
+    "mesh": {
+     "attr": {
+      "aBand": "1:98103:Float32Array:b670da330906c92ffa21731c",
+      "aEdge": "1:98103:Float32Array:73296295b5c80f7bb5b0e65c",
+      "aField": "3:98103:Float32Array:b0fa73b313d7fd9e00866aca",
+      "aGlow": "1:98103:Float32Array:7bca2e5c50c25b050134d802",
+      "aMountainTone": "1:98103:Float32Array:7082fafab1fc9c2f4f8dee54",
+      "aOutline": "3:98103:Float32Array:93dc911fc23abe71cf60a250",
+      "color": "3:98103:Float32Array:f1056b6c6dcd2255c3b90021",
+      "normal": "3:98103:Float32Array:d50daa5a673cf74c711d2ec2",
+      "position": "3:98103:Float32Array:ed8ddf758bcacbb70270effa"
+     },
+     "index": null,
+     "sphere": "f506b8995a351a960a7ff00f"
+    }
+   },
+   "2.hold.0.3": {
+    "seed": 7,
+    "round": 2,
+    "strokes": "cadb1f911061bec98797c0e9",
+    "segments": 18505,
+    "world": "1e92e0c96926c42a38bed906",
+    "version": 2487,
+    "mesh": {
+     "attr": {
+      "aBand": "1:98103:Float32Array:b670da330906c92ffa21731c",
+      "aEdge": "1:98103:Float32Array:73296295b5c80f7bb5b0e65c",
+      "aField": "3:98103:Float32Array:b0fa73b313d7fd9e00866aca",
+      "aGlow": "1:98103:Float32Array:7bca2e5c50c25b050134d802",
+      "aMountainTone": "1:98103:Float32Array:7082fafab1fc9c2f4f8dee54",
+      "aOutline": "3:98103:Float32Array:93dc911fc23abe71cf60a250",
+      "color": "3:98103:Float32Array:f1056b6c6dcd2255c3b90021",
+      "normal": "3:98103:Float32Array:d50daa5a673cf74c711d2ec2",
+      "position": "3:98103:Float32Array:ed8ddf758bcacbb70270effa"
+     },
+     "index": null,
+     "sphere": "f506b8995a351a960a7ff00f"
+    }
+   },
+   "0.color.0.2": {
+    "seed": 7,
+    "round": 0,
+    "strokes": "cadb1f911061bec98797c0e9",
+    "segments": 18505,
+    "world": "1e92e0c96926c42a38bed906",
+    "version": 3316,
+    "mesh": {
+     "attr": {
+      "aBand": "1:98103:Float32Array:b670da330906c92ffa21731c",
+      "aEdge": "1:98103:Float32Array:73296295b5c80f7bb5b0e65c",
+      "aField": "3:98103:Float32Array:b0fa73b313d7fd9e00866aca",
+      "aGlow": "1:98103:Float32Array:7bca2e5c50c25b050134d802",
+      "aMountainTone": "1:98103:Float32Array:7082fafab1fc9c2f4f8dee54",
+      "aOutline": "3:98103:Float32Array:93dc911fc23abe71cf60a250",
+      "color": "3:98103:Float32Array:f1056b6c6dcd2255c3b90021",
+      "normal": "3:98103:Float32Array:d50daa5a673cf74c711d2ec2",
+      "position": "3:98103:Float32Array:ed8ddf758bcacbb70270effa"
+     },
+     "index": null,
+     "sphere": "f506b8995a351a960a7ff00f"
+    }
+   },
+   "3.wire.0.1": {
+    "seed": 7,
+    "round": 3,
+    "strokes": "cadb1f911061bec98797c0e9",
+    "segments": 18505,
+    "world": "1e92e0c96926c42a38bed906",
+    "version": 4145,
+    "mesh": {
+     "attr": {
+      "aBand": "1:98103:Float32Array:b670da330906c92ffa21731c",
+      "aEdge": "1:98103:Float32Array:73296295b5c80f7bb5b0e65c",
+      "aField": "3:98103:Float32Array:b0fa73b313d7fd9e00866aca",
+      "aGlow": "1:98103:Float32Array:7bca2e5c50c25b050134d802",
+      "aMountainTone": "1:98103:Float32Array:7082fafab1fc9c2f4f8dee54",
+      "aOutline": "3:98103:Float32Array:93dc911fc23abe71cf60a250",
+      "color": "3:98103:Float32Array:f1056b6c6dcd2255c3b90021",
+      "normal": "3:98103:Float32Array:d50daa5a673cf74c711d2ec2",
+      "position": "3:98103:Float32Array:ed8ddf758bcacbb70270effa"
+     },
+     "index": null,
+     "sphere": "f506b8995a351a960a7ff00f"
+    }
+   }
+  }
+ },
+ "reel.two": {
+  "still": {
+   "r0": {
+    "seed": 11,
+    "round": 0,
+    "strokes": "cdbfba40f104fd923f5f8219",
+    "segments": 13589,
+    "world": "bee9a7ef00157132d1eb0751",
+    "version": 540,
+    "mesh": {
+     "attr": {
+      "aBand": "1:48555:Float32Array:f9fb73a6ecbdda57d8d9d565",
+      "aEdge": "1:48555:Float32Array:fabeaf8ad18022adfa0465f9",
+      "aField": "3:48555:Float32Array:d2dd21a35793c76fb8ad02d0",
+      "aGlow": "1:48555:Float32Array:9ccbf2ee92ba1d5859bd87a8",
+      "aMountainTone": "1:48555:Float32Array:ad2555a892cdb445a6dee77a",
+      "aOutline": "3:48555:Float32Array:b0e40304b20a6c1fa4cdea97",
+      "color": "3:48555:Float32Array:5a9b7de4cbe18c263acd5688",
+      "normal": "3:48555:Float32Array:ace42d4ccd8c68b3a396fde9",
+      "position": "3:48555:Float32Array:f7e1cb2ffc389dd3e4f7f854"
+     },
+     "index": null,
+     "sphere": "0c27ea63f0102611843c1cfb"
+    }
+   },
+   "phases": "67448a110d786c287014cf59",
+   "roundLen": 11.8,
+   "preset": "6c29c5f466db9c03166b8766"
+  },
+  "motion": {
+   "frames": "9106f69fab6d58107c2d9ed8",
+   "rounds": "86301e863c0eec4e24260ba9",
+   "play": "47dba0887a940adf3ad4ce2a",
+   "after": "1169795fd5597c08261fb70a",
+   "bad": "RangeError:unknown phase nope",
+   "log": "55a68c3bcdd40ee897feab44"
+  },
+  "roundStill": {
+   "1.wire.0.5": {
+    "seed": 23,
+    "round": 1,
+    "strokes": "72bf3c981da3e071b727d7ed",
+    "segments": 16800,
+    "world": "7399c79d88fb5a2bf8abe702",
+    "version": 1453,
+    "mesh": {
+     "attr": {
+      "aBand": "1:60180:Float32Array:c62ea82e9b87cf09b7a94991",
+      "aEdge": "1:60180:Float32Array:7b476cede35d7894317569c1",
+      "aField": "3:60180:Float32Array:f56b14b103e98e45405a5891",
+      "aGlow": "1:60180:Float32Array:4371201226cc25b46bd23799",
+      "aMountainTone": "1:60180:Float32Array:eddf0626598f1b2e0f0f23c3",
+      "aOutline": "3:60180:Float32Array:ac141b3686f3fa2d3bb86bc4",
+      "color": "3:60180:Float32Array:a3bf8c3bff3b25c97a43d230",
+      "normal": "3:60180:Float32Array:8e7261f460796b9fe7ae3450",
+      "position": "3:60180:Float32Array:06be2bc0009e60d0e32764cc"
+     },
+     "index": null,
+     "sphere": "0a01324d692ba3635fb17ff2"
+    }
+   },
+   "1.color.0.9": {
+    "seed": 23,
+    "round": 1,
+    "strokes": "72bf3c981da3e071b727d7ed",
+    "segments": 16800,
+    "world": "7399c79d88fb5a2bf8abe702",
+    "version": 1453,
+    "mesh": {
+     "attr": {
+      "aBand": "1:60180:Float32Array:c62ea82e9b87cf09b7a94991",
+      "aEdge": "1:60180:Float32Array:7b476cede35d7894317569c1",
+      "aField": "3:60180:Float32Array:f56b14b103e98e45405a5891",
+      "aGlow": "1:60180:Float32Array:4371201226cc25b46bd23799",
+      "aMountainTone": "1:60180:Float32Array:eddf0626598f1b2e0f0f23c3",
+      "aOutline": "3:60180:Float32Array:ac141b3686f3fa2d3bb86bc4",
+      "color": "3:60180:Float32Array:a3bf8c3bff3b25c97a43d230",
+      "normal": "3:60180:Float32Array:8e7261f460796b9fe7ae3450",
+      "position": "3:60180:Float32Array:06be2bc0009e60d0e32764cc"
+     },
+     "index": null,
+     "sphere": "0a01324d692ba3635fb17ff2"
+    }
+   },
+   "2.hold.0.3": {
+    "seed": 11,
+    "round": 2,
+    "strokes": "cdbfba40f104fd923f5f8219",
+    "segments": 13589,
+    "world": "bee9a7ef00157132d1eb0751",
+    "version": 1993,
+    "mesh": {
+     "attr": {
+      "aBand": "1:48555:Float32Array:f9fb73a6ecbdda57d8d9d565",
+      "aEdge": "1:48555:Float32Array:fabeaf8ad18022adfa0465f9",
+      "aField": "3:48555:Float32Array:d2dd21a35793c76fb8ad02d0",
+      "aGlow": "1:48555:Float32Array:9ccbf2ee92ba1d5859bd87a8",
+      "aMountainTone": "1:48555:Float32Array:ad2555a892cdb445a6dee77a",
+      "aOutline": "3:48555:Float32Array:b0e40304b20a6c1fa4cdea97",
+      "color": "3:48555:Float32Array:5a9b7de4cbe18c263acd5688",
+      "normal": "3:48555:Float32Array:ace42d4ccd8c68b3a396fde9",
+      "position": "3:48555:Float32Array:f7e1cb2ffc389dd3e4f7f854"
+     },
+     "index": null,
+     "sphere": "0c27ea63f0102611843c1cfb"
+    }
+   },
+   "0.color.0.2": {
+    "seed": 11,
+    "round": 0,
+    "strokes": "cdbfba40f104fd923f5f8219",
+    "segments": 13589,
+    "world": "bee9a7ef00157132d1eb0751",
+    "version": 2533,
+    "mesh": {
+     "attr": {
+      "aBand": "1:48555:Float32Array:f9fb73a6ecbdda57d8d9d565",
+      "aEdge": "1:48555:Float32Array:fabeaf8ad18022adfa0465f9",
+      "aField": "3:48555:Float32Array:d2dd21a35793c76fb8ad02d0",
+      "aGlow": "1:48555:Float32Array:9ccbf2ee92ba1d5859bd87a8",
+      "aMountainTone": "1:48555:Float32Array:ad2555a892cdb445a6dee77a",
+      "aOutline": "3:48555:Float32Array:b0e40304b20a6c1fa4cdea97",
+      "color": "3:48555:Float32Array:5a9b7de4cbe18c263acd5688",
+      "normal": "3:48555:Float32Array:ace42d4ccd8c68b3a396fde9",
+      "position": "3:48555:Float32Array:f7e1cb2ffc389dd3e4f7f854"
+     },
+     "index": null,
+     "sphere": "0c27ea63f0102611843c1cfb"
+    }
+   },
+   "3.wire.0.1": {
+    "seed": 23,
+    "round": 3,
+    "strokes": "72bf3c981da3e071b727d7ed",
+    "segments": 16800,
+    "world": "7399c79d88fb5a2bf8abe702",
+    "version": 3446,
+    "mesh": {
+     "attr": {
+      "aBand": "1:60180:Float32Array:c62ea82e9b87cf09b7a94991",
+      "aEdge": "1:60180:Float32Array:7b476cede35d7894317569c1",
+      "aField": "3:60180:Float32Array:f56b14b103e98e45405a5891",
+      "aGlow": "1:60180:Float32Array:4371201226cc25b46bd23799",
+      "aMountainTone": "1:60180:Float32Array:eddf0626598f1b2e0f0f23c3",
+      "aOutline": "3:60180:Float32Array:ac141b3686f3fa2d3bb86bc4",
+      "color": "3:60180:Float32Array:a3bf8c3bff3b25c97a43d230",
+      "normal": "3:60180:Float32Array:8e7261f460796b9fe7ae3450",
+      "position": "3:60180:Float32Array:06be2bc0009e60d0e32764cc"
+     },
+     "index": null,
+     "sphere": "0a01324d692ba3635fb17ff2"
+    }
+   }
+  }
+ },
+ "reel.reel": {
+  "still": {
+   "r0": {
+    "seed": 5,
+    "round": 0,
+    "strokes": "16201d62f10df233571ca7ba",
+    "segments": 6943,
+    "world": "41d5a2dd99e85b6ffffce56c",
+    "version": 931,
+    "mesh": {
+     "attr": {
+      "aBand": "1:105429:Float32Array:67501246260e55d73968e910",
+      "aEdge": "1:105429:Float32Array:1dc317041984a2c951261125",
+      "aField": "3:105429:Float32Array:e3d98d2cd336bd893927d5d7",
+      "aGlow": "1:105429:Float32Array:2f538142fb2568647b6d7634",
+      "aMountainTone": "1:105429:Float32Array:db161e63bc14bb81d0918abc",
+      "aOutline": "3:105429:Float32Array:0621f6f99a9da8630d676641",
+      "color": "3:105429:Float32Array:c579f52cea87b4da9f8df9c2",
+      "normal": "3:105429:Float32Array:a7a8024c7c4f279ca6cd842a",
+      "position": "3:105429:Float32Array:4de22837a59ce94c186759cf"
+     },
+     "index": null,
+     "sphere": "38ff07329176249ffa926580"
+    }
+   },
+   "phases": "3b5c2047fc52251c9a81b8b1",
+   "roundLen": 8.95,
+   "preset": "f7151ef740e84e57bbbc8851"
+  },
+  "motion": {
+   "frames": "f194b1334798b597a7626902",
+   "rounds": "e62307ff081a7898dfe7177f",
+   "play": "38dc262aca89c8ee528da4f7",
+   "after": "1169795fd5597c08261fb70a",
+   "bad": "RangeError:unknown phase nope",
+   "log": "770850af63d2c640421acc9c"
+  },
+  "roundStill": {
+   "1.wire.0.5": {
+    "seed": 9,
+    "round": 1,
+    "strokes": "1fcea487f29d336ad8f58d85",
+    "segments": 5176,
+    "world": "f67eeb4fe90dbdc26b907d58",
+    "version": 1746,
+    "mesh": {
+     "attr": {
+      "aBand": "1:71868:Float32Array:dc449a8e4bf48e92e0d894e8",
+      "aEdge": "1:71868:Float32Array:7059c9569c1cf19ebcc98037",
+      "aField": "3:71868:Float32Array:b0d092333dcde767f3c96bc4",
+      "aGlow": "1:71868:Float32Array:70fc6b90936a487938f593d4",
+      "aMountainTone": "1:71868:Float32Array:f255d58f867787f1f87f4692",
+      "aOutline": "3:71868:Float32Array:c47cbbfad60224946aab46e3",
+      "color": "3:71868:Float32Array:9ea586894883f1397e07abbc",
+      "normal": "3:71868:Float32Array:19c83a82075e4758992b5c5f",
+      "position": "3:71868:Float32Array:8815c1bf147481fa63996d67"
+     },
+     "index": null,
+     "sphere": "404ca63f15fab464a28e1edc"
+    }
+   },
+   "1.color.0.9": {
+    "seed": 9,
+    "round": 1,
+    "strokes": "1fcea487f29d336ad8f58d85",
+    "segments": 5176,
+    "world": "f67eeb4fe90dbdc26b907d58",
+    "version": 1746,
+    "mesh": {
+     "attr": {
+      "aBand": "1:71868:Float32Array:dc449a8e4bf48e92e0d894e8",
+      "aEdge": "1:71868:Float32Array:7059c9569c1cf19ebcc98037",
+      "aField": "3:71868:Float32Array:b0d092333dcde767f3c96bc4",
+      "aGlow": "1:71868:Float32Array:70fc6b90936a487938f593d4",
+      "aMountainTone": "1:71868:Float32Array:f255d58f867787f1f87f4692",
+      "aOutline": "3:71868:Float32Array:c47cbbfad60224946aab46e3",
+      "color": "3:71868:Float32Array:9ea586894883f1397e07abbc",
+      "normal": "3:71868:Float32Array:19c83a82075e4758992b5c5f",
+      "position": "3:71868:Float32Array:8815c1bf147481fa63996d67"
+     },
+     "index": null,
+     "sphere": "404ca63f15fab464a28e1edc"
+    }
+   },
+   "2.hold.0.3": {
+    "seed": 17,
+    "round": 2,
+    "strokes": "13ba99641fb014e3703eb7f9",
+    "segments": 5603,
+    "world": "0947a4ccd91d0679a411a0be",
+    "version": 2482,
+    "mesh": {
+     "attr": {
+      "aBand": "1:81159:Float32Array:cd799cd3be6179038a9040ea",
+      "aEdge": "1:81159:Float32Array:570f6a3e8b0972a0d8ed7d70",
+      "aField": "3:81159:Float32Array:054854dbd79d25091a2c7f4f",
+      "aGlow": "1:81159:Float32Array:c476ef1d80efdde104c6715c",
+      "aMountainTone": "1:81159:Float32Array:15f9cdb5aafe10b6a8642686",
+      "aOutline": "3:81159:Float32Array:2178ee6101dabaf1f9626871",
+      "color": "3:81159:Float32Array:05ef90d844f8bde91c656af7",
+      "normal": "3:81159:Float32Array:1ef7427ca2bcb41fe15bda1f",
+      "position": "3:81159:Float32Array:23a52ee51020468ce4a998b4"
+     },
+     "index": null,
+     "sphere": "b1e456a7040b024a0ff03023"
+    }
+   },
+   "0.color.0.2": {
+    "seed": 5,
+    "round": 0,
+    "strokes": "16201d62f10df233571ca7ba",
+    "segments": 6943,
+    "world": "41d5a2dd99e85b6ffffce56c",
+    "version": 3413,
+    "mesh": {
+     "attr": {
+      "aBand": "1:105429:Float32Array:67501246260e55d73968e910",
+      "aEdge": "1:105429:Float32Array:1dc317041984a2c951261125",
+      "aField": "3:105429:Float32Array:e3d98d2cd336bd893927d5d7",
+      "aGlow": "1:105429:Float32Array:2f538142fb2568647b6d7634",
+      "aMountainTone": "1:105429:Float32Array:db161e63bc14bb81d0918abc",
+      "aOutline": "3:105429:Float32Array:0621f6f99a9da8630d676641",
+      "color": "3:105429:Float32Array:c579f52cea87b4da9f8df9c2",
+      "normal": "3:105429:Float32Array:a7a8024c7c4f279ca6cd842a",
+      "position": "3:105429:Float32Array:4de22837a59ce94c186759cf"
+     },
+     "index": null,
+     "sphere": "38ff07329176249ffa926580"
+    }
+   },
+   "3.wire.0.1": {
+    "seed": 31,
+    "round": 3,
+    "strokes": "a2b48bbdb885c0ba8ef8521e",
+    "segments": 3861,
+    "world": "6d13b53f76f488fcc6e3571a",
+    "version": 3922,
+    "mesh": {
+     "attr": {
+      "aBand": "1:51414:Float32Array:a36c74a3231bc8b380f37322",
+      "aEdge": "1:51414:Float32Array:5e5c40b41d18c3891829cb49",
+      "aField": "3:51414:Float32Array:87a505acd66b7de1037c4eb3",
+      "aGlow": "1:51414:Float32Array:a52d146834135a5ad6911aa6",
+      "aMountainTone": "1:51414:Float32Array:25ce642534f8cc98153a0b0c",
+      "aOutline": "3:51414:Float32Array:7c8cbc62aac567dd4a7016ff",
+      "color": "3:51414:Float32Array:141e9e7bb9e57c2a73e409f5",
+      "normal": "3:51414:Float32Array:8100998de06ce76ddaa2f85e",
+      "position": "3:51414:Float32Array:e125005dd5ee038fea5e5e97"
+     },
+     "index": null,
+     "sphere": "d0ce5e7a10ef9c63fe920237"
+    }
+   }
+  }
+ },
+ "reel.shortWire": {
+  "still": {
+   "r0": {
+    "seed": 11,
+    "round": 0,
+    "strokes": "cdbfba40f104fd923f5f8219",
+    "segments": 13589,
+    "world": "bee9a7ef00157132d1eb0751",
+    "version": 540,
+    "mesh": {
+     "attr": {
+      "aBand": "1:48555:Float32Array:f9fb73a6ecbdda57d8d9d565",
+      "aEdge": "1:48555:Float32Array:fabeaf8ad18022adfa0465f9",
+      "aField": "3:48555:Float32Array:d2dd21a35793c76fb8ad02d0",
+      "aGlow": "1:48555:Float32Array:9ccbf2ee92ba1d5859bd87a8",
+      "aMountainTone": "1:48555:Float32Array:ad2555a892cdb445a6dee77a",
+      "aOutline": "3:48555:Float32Array:b0e40304b20a6c1fa4cdea97",
+      "color": "3:48555:Float32Array:5a9b7de4cbe18c263acd5688",
+      "normal": "3:48555:Float32Array:ace42d4ccd8c68b3a396fde9",
+      "position": "3:48555:Float32Array:f7e1cb2ffc389dd3e4f7f854"
+     },
+     "index": null,
+     "sphere": "0c27ea63f0102611843c1cfb"
+    }
+   },
+   "phases": "c2cc2f23bdf5c949903c03e9",
+   "roundLen": 3.8,
+   "preset": "c3925b87f0b1bfcbd5d3ee54"
+  },
+  "motion": {
+   "frames": "f438590bf33c537de157b9e1",
+   "rounds": "1b92da1fbd644d56499f8954",
+   "play": "4011f6b136a2a18481e35567",
+   "after": "1169795fd5597c08261fb70a",
+   "bad": "RangeError:unknown phase nope",
+   "log": "12c57b008401c17aafdc68a1"
+  },
+  "roundStill": {
+   "1.wire.0.5": {
+    "seed": 23,
+    "round": 1,
+    "strokes": "72bf3c981da3e071b727d7ed",
+    "segments": 16800,
+    "world": "7399c79d88fb5a2bf8abe702",
+    "version": 2906,
+    "mesh": {
+     "attr": {
+      "aBand": "1:60180:Float32Array:c62ea82e9b87cf09b7a94991",
+      "aEdge": "1:60180:Float32Array:7b476cede35d7894317569c1",
+      "aField": "3:60180:Float32Array:f56b14b103e98e45405a5891",
+      "aGlow": "1:60180:Float32Array:4371201226cc25b46bd23799",
+      "aMountainTone": "1:60180:Float32Array:eddf0626598f1b2e0f0f23c3",
+      "aOutline": "3:60180:Float32Array:ac141b3686f3fa2d3bb86bc4",
+      "color": "3:60180:Float32Array:a3bf8c3bff3b25c97a43d230",
+      "normal": "3:60180:Float32Array:8e7261f460796b9fe7ae3450",
+      "position": "3:60180:Float32Array:06be2bc0009e60d0e32764cc"
+     },
+     "index": null,
+     "sphere": "0a01324d692ba3635fb17ff2"
+    }
+   },
+   "1.color.0.9": {
+    "seed": 23,
+    "round": 1,
+    "strokes": "72bf3c981da3e071b727d7ed",
+    "segments": 16800,
+    "world": "7399c79d88fb5a2bf8abe702",
+    "version": 2906,
+    "mesh": {
+     "attr": {
+      "aBand": "1:60180:Float32Array:c62ea82e9b87cf09b7a94991",
+      "aEdge": "1:60180:Float32Array:7b476cede35d7894317569c1",
+      "aField": "3:60180:Float32Array:f56b14b103e98e45405a5891",
+      "aGlow": "1:60180:Float32Array:4371201226cc25b46bd23799",
+      "aMountainTone": "1:60180:Float32Array:eddf0626598f1b2e0f0f23c3",
+      "aOutline": "3:60180:Float32Array:ac141b3686f3fa2d3bb86bc4",
+      "color": "3:60180:Float32Array:a3bf8c3bff3b25c97a43d230",
+      "normal": "3:60180:Float32Array:8e7261f460796b9fe7ae3450",
+      "position": "3:60180:Float32Array:06be2bc0009e60d0e32764cc"
+     },
+     "index": null,
+     "sphere": "0a01324d692ba3635fb17ff2"
+    }
+   },
+   "2.hold.0.3": {
+    "seed": 11,
+    "round": 2,
+    "strokes": "cdbfba40f104fd923f5f8219",
+    "segments": 13589,
+    "world": "bee9a7ef00157132d1eb0751",
+    "version": 3446,
+    "mesh": {
+     "attr": {
+      "aBand": "1:48555:Float32Array:f9fb73a6ecbdda57d8d9d565",
+      "aEdge": "1:48555:Float32Array:fabeaf8ad18022adfa0465f9",
+      "aField": "3:48555:Float32Array:d2dd21a35793c76fb8ad02d0",
+      "aGlow": "1:48555:Float32Array:9ccbf2ee92ba1d5859bd87a8",
+      "aMountainTone": "1:48555:Float32Array:ad2555a892cdb445a6dee77a",
+      "aOutline": "3:48555:Float32Array:b0e40304b20a6c1fa4cdea97",
+      "color": "3:48555:Float32Array:5a9b7de4cbe18c263acd5688",
+      "normal": "3:48555:Float32Array:ace42d4ccd8c68b3a396fde9",
+      "position": "3:48555:Float32Array:f7e1cb2ffc389dd3e4f7f854"
+     },
+     "index": null,
+     "sphere": "0c27ea63f0102611843c1cfb"
+    }
+   },
+   "0.color.0.2": {
+    "seed": 11,
+    "round": 0,
+    "strokes": "cdbfba40f104fd923f5f8219",
+    "segments": 13589,
+    "world": "bee9a7ef00157132d1eb0751",
+    "version": 3986,
+    "mesh": {
+     "attr": {
+      "aBand": "1:48555:Float32Array:f9fb73a6ecbdda57d8d9d565",
+      "aEdge": "1:48555:Float32Array:fabeaf8ad18022adfa0465f9",
+      "aField": "3:48555:Float32Array:d2dd21a35793c76fb8ad02d0",
+      "aGlow": "1:48555:Float32Array:9ccbf2ee92ba1d5859bd87a8",
+      "aMountainTone": "1:48555:Float32Array:ad2555a892cdb445a6dee77a",
+      "aOutline": "3:48555:Float32Array:b0e40304b20a6c1fa4cdea97",
+      "color": "3:48555:Float32Array:5a9b7de4cbe18c263acd5688",
+      "normal": "3:48555:Float32Array:ace42d4ccd8c68b3a396fde9",
+      "position": "3:48555:Float32Array:f7e1cb2ffc389dd3e4f7f854"
+     },
+     "index": null,
+     "sphere": "0c27ea63f0102611843c1cfb"
+    }
+   },
+   "3.wire.0.1": {
+    "seed": 23,
+    "round": 3,
+    "strokes": "72bf3c981da3e071b727d7ed",
+    "segments": 16800,
+    "world": "7399c79d88fb5a2bf8abe702",
+    "version": 4899,
+    "mesh": {
+     "attr": {
+      "aBand": "1:60180:Float32Array:c62ea82e9b87cf09b7a94991",
+      "aEdge": "1:60180:Float32Array:7b476cede35d7894317569c1",
+      "aField": "3:60180:Float32Array:f56b14b103e98e45405a5891",
+      "aGlow": "1:60180:Float32Array:4371201226cc25b46bd23799",
+      "aMountainTone": "1:60180:Float32Array:eddf0626598f1b2e0f0f23c3",
+      "aOutline": "3:60180:Float32Array:ac141b3686f3fa2d3bb86bc4",
+      "color": "3:60180:Float32Array:a3bf8c3bff3b25c97a43d230",
+      "normal": "3:60180:Float32Array:8e7261f460796b9fe7ae3450",
+      "position": "3:60180:Float32Array:06be2bc0009e60d0e32764cc"
+     },
+     "index": null,
+     "sphere": "0a01324d692ba3635fb17ff2"
+    }
+   }
+  }
+ },
+ "_note": "拆分前 HEAD 生成；静层 dt=0 / 静+动合成都须与此逐位相同（tools/still-motion-golden-sphere.mjs）"
+}

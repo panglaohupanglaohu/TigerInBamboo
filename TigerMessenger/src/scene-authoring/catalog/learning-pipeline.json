@@ -9,6 +9,7 @@
   "TigerMessenger/src/scene-authoring/catalog/reacode-file-status.json",
   "TigerMessenger/src/scene-authoring/catalog/video-insights.json",
   "TigerMessenger/src/scene-authoring/catalog/capability-maturity.json",
+  "TigerMessenger/src/scene-authoring/catalog/video-still-motion-supplement.json",
   "townscaper-web/REACodeRefactoring/learn/lab-map.json",
   "TigerMessenger/src/scene-authoring/catalog/learning-practice.json"
  ],
@@ -71,16 +72,17 @@
   "builtins": 18,
   "stillMotion": {
    "notes": {
-    "still": 647,
-    "motion": 290,
+    "still": 657,
+    "motion": 294,
     "unsortedLog": 1037,
     "unsortedNoBasis": 546
    },
    "videos": {
-    "still": 110,
+    "still": 114,
     "motion": 39,
-    "both": 128,
-    "none": 8
+    "both": 132,
+    "none": 0,
+    "supplemented": 8
    },
    "reacodeFiles": {
     "still": 204,
@@ -1502,6 +1504,7 @@
     "water.waterfall-ribbons",
     "water.waterline",
     "wfc.pipe-repair",
+    "wfc.prefab-force",
     "effects.planetatmo",
     "life.birds-orbit",
     "life.butterflies-orbit",
@@ -1525,6 +1528,7 @@
     "1781405550061687016",
     "1769691526924292506",
     "1768627849529893109",
+    "1751932427272909032",
     "1727324352264474664",
     "1724449858369568780",
     "1714613599035863191",
@@ -6417,6 +6421,7 @@
     "building",
     "wfc",
     "grid",
+    "navigation",
     "terrain"
    ],
    "phase": "still",
@@ -7394,8 +7399,17 @@
     "navigation",
     "atlas"
    ],
-   "phase": null,
-   "still": [],
+   "phase": "still",
+   "still": [
+    {
+     "text": "台面边缘的灌木带：沿每层台唇的连续扇贝带",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "I added back the lil' shrubbery at the edges of things"
+    }
+   ],
    "motion": [],
    "unsorted": [
     {
@@ -7427,6 +7441,7 @@
      "kind": "nobasis"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "life"
   },
@@ -7721,8 +7736,17 @@
    "lines": [
     "lines"
    ],
-   "phase": null,
-   "still": [],
+   "phase": "still",
+   "still": [
+    {
+     "text": "程序化风格化地面纹理：不规则软边块、顺坡流线、世界空间无接缝",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "my procedural stylized ground texturing again. Really like the swirly blobbyness of these"
+    }
+   ],
    "motion": [],
    "unsorted": [
     {
@@ -7754,6 +7778,7 @@
      "kind": "log"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "render",
    "triage": {
@@ -12029,8 +12054,33 @@
     "water-effects",
     "shore"
    ],
-   "phase": null,
-   "still": [],
+   "phase": "still",
+   "still": [
+    {
+     "text": "软坡与锐崖同岛混排、层层退台",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "Properly combine seamless soft slopes with distinct sharp cliffs"
+    },
+    {
+     "text": "侵蚀合法的地形：没有局部极小",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "Erosion valid terrain with no local minimums"
+    },
+    {
+     "text": "方格与三角格兼得的网格",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "Get the best of both square tiles and triangular tiles"
+    }
+   ],
    "motion": [],
    "unsorted": [
     {
@@ -12050,6 +12100,7 @@
      "kind": "log"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "land"
   },
@@ -19511,8 +19562,17 @@
    "lines": [
     "ui-decoration"
    ],
-   "phase": null,
-   "still": [],
+   "phase": "still",
+   "still": [
+    {
+     "text": "装饰面板拉伸过长会露出重复图案（对折镜像子模式）",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "if you stretch it too far, you will start to notice the repetition"
+    }
+   ],
    "motion": [],
    "unsorted": [
     {
@@ -19528,6 +19588,7 @@
      "kind": "nobasis"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "express"
   },
@@ -20358,9 +20419,27 @@
     "smoke",
     "wind"
    ],
-   "phase": null,
-   "still": [],
-   "motion": [],
+   "phase": "both",
+   "still": [
+    {
+     "text": "烟迹用的噪声贴图（材质）",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "I change the mip level of the noise texture"
+    }
+   ],
+   "motion": [
+    {
+     "text": "烟迹沿龄期换 mip：基部清晰、顶端模糊",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "throughout the smoke trail. This aids the transition from crisp at the base to blurry a the tip"
+    }
+   ],
    "unsorted": [
     {
      "text": "age×4 的 mip bias 让裸方片从基部米粒级细节退到顶端平灰",
@@ -20383,6 +20462,7 @@
      "kind": "nobasis"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "life"
   },
@@ -21396,9 +21476,27 @@
     "smoke",
     "ui-decoration"
    ],
-   "phase": null,
-   "still": [],
-   "motion": [],
+   "phase": "both",
+   "still": [
+    {
+     "text": "三键能力条 HUD 形制：名牌挂键上方带指针、亮键高亮环、冷却弧",
+     "by": [
+      "补注:note"
+     ],
+     "source": "note",
+     "quote": "三键HUD形制（名牌挂键上方带指针/亮键白黄高亮环/冷却弧）"
+    }
+   ],
+   "motion": [
+    {
+     "text": "指挥官跃击",
+     "by": [
+      "补注:note"
+     ],
+     "source": "note",
+     "quote": "片内机制=指挥官跃击"
+    }
+   ],
    "unsorted": [
     {
      "text": "6张联系表全看 + frame-0010/0150/0205/0490 原尺寸）",
@@ -21445,6 +21543,7 @@
      "kind": "log"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "play"
   },
@@ -23284,9 +23383,27 @@
     "campaign",
     "wfc"
    ],
-   "phase": null,
-   "still": [],
-   "motion": [],
+   "phase": "both",
+   "still": [
+    {
+     "text": "分组结果：节点并入连接最多的邻组",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "nodes get eaten by the neighbor group to which they are most connected"
+    }
+   ],
+   "motion": [
+    {
+     "text": "慢放演示元胞自动机式的逐步吞并",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "It's a sort of cellular automaton ... Here's a slowmo to illustrate"
+    }
+   ],
    "unsorted": [
     {
      "text": "整组合并→加权边界转移→断开分量保留→真共边适配→历史回放全在位",
@@ -23309,6 +23426,7 @@
      "kind": "nobasis"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "play"
   },
@@ -23777,9 +23895,27 @@
     "light",
     "combat"
    ],
-   "phase": null,
-   "still": [],
-   "motion": [],
+   "phase": "both",
+   "still": [
+    {
+     "text": "旗面自定义网格：沿贝塞尔曲线构建",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "I build a custom mesh for the flag using a bezier curve"
+    }
+   ],
+   "motion": [
+    {
+     "text": "旗面跟随虚拟风粒子摆动",
+     "by": [
+      "补注:caption"
+     ],
+     "source": "caption",
+     "quote": "along virtual wind particles"
+    }
+   ],
    "unsorted": [
     {
      "text": "白模档4段(0020–0030/0104–0116/0196–0205/0277–0287)",
@@ -23802,6 +23938,7 @@
      "kind": "log"
     }
    ],
+   "phaseVia": "supplement",
    "full": true,
    "branch": "life",
    "triage": {
@@ -35918,6 +36055,7 @@
    ],
    "lines": [
     "wfc",
+    "navigation",
     "grid"
    ],
    "phase": "still",
@@ -51840,6 +51978,7 @@
    "line": "wfc",
    "lines": [
     "wfc",
+    "navigation",
     "grid"
    ],
    "level": 7,
@@ -51858,13 +51997,13 @@
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1751932427272909032",
     "2": "townscaper-web/REACode/src/tileforce.js",
-    "3": "townscaper-web/REACodeRefactoring/tests/fixtures/g5-prefab.mjs",
+    "3": "townscaper-web/REACodeRefactoring/src/build/prefab-force.js",
     "5": "TigerMessenger/tests/p5-registry-caps.test.mjs#wfc.prefab-force",
     "6": "TigerMessenger/src/scene-authoring/catalog/learning-practice.json#wfc.prefab-force",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/wfc.prefab-force.json#wfc.prefab-force"
    },
    "original": "src/tileforce.js",
-   "module": "tests/fixtures/g5-prefab.mjs",
+   "module": "src/build/prefab-force.js",
    "videos": [
     "1751932427272909032"
    ],
@@ -53167,5 +53306,5 @@
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r62.js"
   }
  ],
- "generatedAt": "2026-12-07T20:54:37.026Z"
+ "generatedAt": "2026-12-07T21:18:37.536Z"
 }

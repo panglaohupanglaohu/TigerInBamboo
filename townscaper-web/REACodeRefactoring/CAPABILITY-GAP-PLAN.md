@@ -4,15 +4,17 @@
 
 ## 进度（每批完成后更新；数字均由 `build-capability-maturity` / `build-learning-pipeline` 重新生成）
 
-| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） | P4 后 | P5 后 |
-|---|---|---|---|---|---|---|
-| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 44 · L1 1 · L0 1（共 200；宽松 L7 188 · L6 12） | L7 146 · L6 8 · L3 64 · L1 1 · L0 1（共 220；宽松 L7 208 · L6 12） |
-| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 | 154（新 32 个未对拍） | 154（新 20 个未对拍） |
-| 四段全通视频 | 162 | 211 | 211 | 211 | 277 | 277 |
-| 只到重构的视频 | 109 | 60 | 60 | 60 | 0 | 0 |
-| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 | 301 | 302 |
-| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） | 5（全部判不适用；缺口 0） | 5（同左） |
-| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 200 / 0 / 0 | 220 / 0 / 0 |
+| 指标 | 规划基准 | P1+P2 后 | P3 后 | P3b 后（擂台改真页实测） | P4 后 | P5 后 | P6 后（先静后动） |
+|---|---|---|---|---|---|---|---|
+| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 12 · L1 1 · L0 1 | L7 146 · L6 8 · L3 44 · L1 1 · L0 1（共 200；宽松 L7 188 · L6 12） | L7 146 · L6 8 · L3 64 · L1 1 · L0 1（共 220；宽松 L7 208 · L6 12） | 同 P5（拆分逐位相同，成熟度不变） |
+| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 | 154 | 154（新 32 个未对拍） | 154（新 20 个未对拍） | 154 |
+| 四段全通视频 | 162 | 211 | 211 | 211 | 277 | 277 | 277 |
+| 只到重构的视频 | 109 | 60 | 60 | 60 | 0 | 0 | 0 |
+| 挂上的 REACode 原文件 | 251 | 298 | 298 | 298 | 301 | 302 | 302 |
+| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） | 70（P4 处理） | 5（全部判不适用；缺口 0） | 5（同左） | 5（同左） |
+| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 168 / 0 / 0 | 200 / 0 / 0 | 220 / 0 / 0 | 220 / 0 / 0 |
+| 缺静/动笔记依据的视频 | 8 | 8 | 8 | 8 | 8 | 8 | 0（8 个按作者原帖/学习笔记原文补注） |
+| R 里已按静/动真拆的合成器 | 3 处 | 3 | 3 | 3 | 3 | 3 | 22（P6 新拆 19 个，4 组金样 73 键） |
 
 **P1 证据补登（完成）**
 - 附录 B：18 个里 13 个补了真实 parity（`tools/refactor/gap-parity.mjs` 对拍原版 → `catalog/parity/<id>.json`），13 个裁决全部是 `diff-registered`（有差异、已登记），**没有一个是逐位等价**。部分 ② 原版改成真正对拍的文件（battle.waves → `src/boxtest.js`、battle.stage → `src/town.js` 等）。
@@ -101,6 +103,33 @@
 3. 工具线的视频数从 56 降到 24：线的视频由线内能力的视频汇总而来，vox-debug、voxel-shell 等能力校正到工具线，同时其他能力不再借道挂到这条线，所以工具线只剩真正属于它的视频。
 4. `record-registry-arena.mjs` 的入选规则改了一处：原先按 id 前缀排除 `light.` 等另有擂台的家族，新能力 light.megatexture-gi、light.surface-bounce 是注册表里的显示层，并不属于那些擂台，所以改成“前缀命中且不是 layer3d 显示层才排除”。⑤ 补充 node 检查 99 → 119，全过。
 5. 测试改动：learning-pipeline 单测新增“每个能力只挂一条主线、校正表逐条生效”这一项，没有改任何已有断言或阈值。
+
+**P6 先静后动拆分（完成：19 个合成器真拆，缺静/动笔记的视频 8 → 0）**
+- 做法：每组先用拆分前的代码生成金样（`tools/still-motion-golden-{life,core,water,sphere}.mjs` → `tests/fixtures/still-motion-golden-*.json`），再拆，然后断言 dt=0 时合成器输出与金样逐位相同、静层不读时钟、动层只读静层数据。合成器的导出名和行为不变，调用方不用改。
+- 4 组，19 个合成器：
+  - life：birds、birds-orbit、butterflies-orbit、butterfly-orbit、butterfly-flock。16 键 / 184 断言。
+  - core：fog-envelope、grass-cards、ballistic-table。17 键 / 108 断言。
+  - water：waterfall、waterfall-ribbons、watervol、splash-rings、splash-c07、smoke、smoke-c01。29 键 / 213 断言。
+  - sphere：sphere-stages、planet-relax-c08、world/town-growth、world/build-reel-c09。11 键 / 53 断言。
+  - 明细见 `STILL-MOTION.md` §③ “P6 续拆”。
+- 如实不拆：
+  - `ballistic-lut`：唯一和时间有关的是离线烘表，运行时只查表。
+  - `scenes.js`、`scenes-r56.js`、`planet-town`、`sphere-world`、`world-sphere`、`planet`：本来就是纯静层。
+  - `world/view.js`、`world/app.js`：渲染壳，留在计划里。
+  - fusion / spherefusion、scene / app 装配循环、雪层：未拆，留在计划里。
+- 8 个缺静/动笔记的视频：这几条学习记录只有审计日志，规则词表匹配不到。新表 `TigerMessenger/src/scene-authoring/catalog/video-still-motion-supplement.json` 逐条写了原文引语：7 条取作者原帖，995034777756536833 没有原帖文字，取学习笔记。找不到原文的一侧留空，不编。只在规则分不出静/动时才补，补的条目标 `补注:caption|note`，逐视频页显示原文引语。新单测断言每条引语在原帖或笔记里逐字存在，并且规则已分出的视频不被覆盖。
+- 顺手修复：产品能力代码不再引用测试夹具。`forcePrefab` 等逻辑从 `tests/fixtures/g5-prefab.mjs` 移到 `src/build/prefab-force.js`，夹具改为从 src 重导出，`p5a-layers.js`、`p5a.js`、`prefab.html` 改调 src 版本；grep 确认 `src/` 下没有 `tests/` 引用。
+- 验收：
+  - R 全套 575 → 579 通过（+4 个拆分测试），`test-capabilities` 150/150。
+  - TM node 676/678，2 个失败是已知的 seed-report 版本钉基线。
+  - learning-flow 浏览器全过；`build-learning-pipeline --check` 一致。
+
+**P6 披露**
+1. 水组第一版被驳回、重做：动层把逐实例属性挂到了静层几何上，测试再按属性名排除。现在逐实例属性只挂在包装几何上，包装几何和静层共享 attribute 与 index，测试对静层做完整 `deepDigest`。
+2. 海鸥栖位占用从栖位对象上的 `p.taken` 改记到 `Birds.taken` Map（全仓没有外部读取）；build-reel 静层单独重建时不比 `world.version`（这是建造历史计数，不属于岛本身）。
+3. 游戏用的 R 副本（`TigerMessenger/src/vendor/townscaper-rea-refactoring`）没有同步 P6 拆分。拆分后输出逐位相同，游戏行为不变；`vendor-sync.json` 重生成后显示 6 个待升级文件（battle-c01、island、unit-shadow-batch、shore、fine-portals、navmesh-flow），来自之前几轮的修复，不是 P6 引入的，没有在本阶段搬入。
+4. wfc.prefab-force 的模块路径改成 `src/build/prefab-force.js` 后，自动归线多了一个次要线（导航），所以 tree-script 计数 375 → 376；主线仍是 WFC，各线主线合计仍是 220。
+5. 测试改动：只新增 4 个拆分测试和 1 个补注单测，没有改任何已有断言或阈值。
 
 **P3 如实留缺口（12 个仍是 L3，只缺 ④）**
 - 原版没有可比实现：build.multitile-tower（R 是三维 WFC，原版无）、combat.keyframe-rig / combat.melee-poses（自创关键帧）、render.stroke-lines、planet.light-ink-rim（原版是 WebGL/GLSL 后处理，node 下无可比像素）、object.scale-variety、object.yaw-variety、building.prefabs、building.sites、planet.weather-snow-cover。

@@ -27,6 +27,8 @@
 
 按视频统计：只有静 110 个，先静后动 127 个，只有动 40 个，笔记里两样都没有 8 个。
 
+**P6 补注**：这 8 个视频的学习笔记只剩复核日志，中文词表一个都没命中。P6 在 `TigerMessenger/src/scene-authoring/catalog/video-still-motion-supplement.json` 里逐条补了静 / 动两层：每条都引用作者帖子 caption（7 个）或学习笔记（1 个，995034777756536833 无 caption）的原句，没有原文依据的一侧留空。生成器只在规则判不出时才合并补注；`learning-pipeline.test.mjs` 断言每条引文逐字出现在 caption 或笔记里。补注后未归类视频 8 → 0（补注后：只有静 114、先静后动 132、只有动 39，其中 8 个按原文补注）。
+
 逐个视频页（`pipeline.html?learningView=video&video=<id>#learning`）的第 ① 步按「先看静 → 再看动」两栏展示。
 
 ## ② 初学 REACode：文件归层（只读，没有改 REACode）
@@ -113,13 +115,49 @@ REACode 405 个文件：静层 204，动层 37，静动混合 55，无信号 109
 - `tests/still-motion.mjs` 覆盖规则单测。
 - R 全套 580/580 通过。
 
+**P6 续拆（同样先金样后拆，逐位对齐；每组单独金样 + 单独测试，互不覆盖）**
+
+| 组 | 合成器（导出名、行为不变） | 静层 | 动层 | 金样键 / 新断言 |
+|---|---|---|---|---|
+| 鸟与蝴蝶（life） | `src/life/birds.js` | `birds-still.js`：停 / 飞两套几何、材质、屋脊栖位、航圈 | `birds-motion.js`：实例矩阵、翅膀 `aWing`、状态机 | 16 键 / 184 |
+| | `src/life/birds-orbit.js` | `birds-orbit-still.js`：几何材质、栖位候选、出生参数 | `birds-orbit-motion.js`：停飞切换、绕岛轨道、扇翅 | |
+| | `src/life/butterflies-orbit.js` | `butterflies-orbit-still.js`：落点候选、`pickSpot`、翅膀套件 | `butterflies-orbit-motion.js`：打转、换点、漂移场 | |
+| | `src/life/butterfly-orbit.js` | `butterfly-orbit-still.js`：噪声场、`BFLY`、初始散布 | `butterfly-orbit-motion.js`：轨道推进、换点、绘制 | |
+| | `src/life/butterfly-flock.js` | `butterfly-flock-still.js`：翅膀套件、飞行范围、悬停高度场、落点 | `butterfly-flock-motion.js`：实例网格、补齐、逐帧推进 | |
+| 雾 / 草 / 弹道（core） | `src/core/fog-envelope.js` | `fog-envelope-still.js`：包络场、GLSL、`placeFogWisps`（冻结） | `fog-envelope-motion.js`：`createFogDrift` 逐帧漂移 | 17 键 / 108 |
+| | `src/core/grass-cards.js` | `grass-cards-still.js`：`planGrassCards` 布点、`edgeInfo`（冻结） | `grass-cards-motion.js`：`swayAngle` 风摆、`viewAlpha` 随相机 | |
+| | `src/core/ballistic-table.js` | `ballistic-table-still.js`：解析、编译、烘弧、建表、查表（离线积分步长改名 `bakeStep`，不是帧时间） | `ballistic-table-motion.js`：`attachFlight` 挂 `sample(t)`、`projectileState`、`createShotContract` | |
+| 球面与回放（sphere） | `src/sphere/sphere-stages.js` | `sphere-stages-still.js`：阶段表、揭示次序、违例、翻边修复 | `sphere-stages-motion.js`：按时刻取帧 | 11 键 / 53 |
+| | `src/sphere/planet-relax-c08.js` | `planet-relax-still.js`：松弛快照表、顶环线框、每帧陆地网格 | `planet-relax-motion.js`：播放头、rAF、换几何 | |
+| | `src/world/town-growth.js` | `town-growth-still.js`：录制、按格重排、统计、`planTownGrowth` | `town-growth-motion.js`：按时间回放，play / pause / seek | |
+| | `src/world/build-reel-c09.js` | `build-reel-still.js`：预设、阶段表、每轮换岛与笔画 | `build-reel-motion.js`：逐笔揭示、转镜、rAF | |
+
+| 组 | 合成器（导出名、行为不变） | 静层 | 动层 | 金样键 / 新断言 |
+|---|---|---|---|---|
+| 瀑布 / 水体 / 水花 / 烟（water） | `src/water/waterfall.js` | `waterfall-still.js`：水帘、缺口、泡沫几何与常量，缺口材质 | `waterfall-motion.js`：水帘、泡沫的流动着色（`uTime`） | 29 键 / 213 |
+| | `src/water/waterfall-ribbons.js` | `waterfall-ribbons-still.js`：`findFallSites` 选址、丝带与泡沫盘几何、`buildFallKit` | `waterfall-ribbons-motion.js`：丝带材质、`advanceRibbons` | |
+| | `src/water/watervol.js` | `watervol-still.js`：分层规格、`buildVolumeKit` | `watervol-motion.js`：分层材质的时间 uniform | |
+| | `src/life/splash-rings.js` | `splash-rings-still.js`：寿命 / 半径常量、`buildSplashKit` | `splash-rings-motion.js`：`createSplashMotion` 生环、扩散、淡出 | |
+| | `src/life/splash-c07.js` | `splash-c07-still.js`：冠条数、上限、`buildCrownKit` | `splash-c07-motion.js`：`crownHeight`、`ringState`、喷溅与水滴推进 | |
+| | `src/life/smoke.js` | `smoke-still.js`：噪声纹理、三档样式、`buildSmokeKit`、`layoutHazeCards` | `smoke-motion.js`：材质、烟卡 / 薄雾挂载、`burstPuff` / `fireAt`、`advanceSmoke` | |
+| | `src/life/smoke-c01.js` | `smoke-c01-still.js`：`buildSmokeShapeKit` | `smoke-c01-motion.js`：`lobeFactor`、`attachSmokeShape` | |
+
+如实不拆：`src/core/ballistic-lut.js` 唯一与时间相关的是离线烘表的固定步长积分，运行时只查表，没有动层；`scenes.js`、`scenes-r56.js`、`planet-town.js`、`sphere-world.js`、`world-sphere.js`、`planet.js` 本来就是纯静层（无时间信号）；`src/world/view.js`（2040 行）、`src/world/app.js`（700 行）是渲染壳，留在计划里。
+
+披露：
+- 海鸥栖位的占用标记原来写在栖位对象上（`p.taken`），静层冻结后改记在 `Birds` 实例的 `taken` Map 里（全仓无外部读 `.taken`）；`Birds` 多了 `kit`、`taken` 两个公开字段。
+- 弹道表静层仍被 `classifyCode` 判成 motion，信号只是 speed / gravity 这类物理参数名，没有时钟和帧步进，测试按"无时间信号"断言；草卡动层的时间来自参数 `t`，分类器判成 none，测试直接验证它随 `t` 变化。
+- build-reel 静层单独重建时不比对 `world.version`（建造历史计数，不属于岛本身），其余字段逐位比对。
+- 水组的动层不往静层几何上加属性：逐实例属性（相位、寿命等）挂在包装几何上，包装几何与静层共享同一组 attribute 对象和 index。测试对静层几何做完整 `deepDigest`，不排除任何属性名。第一版把逐实例属性挂到静层几何上、测试再按名字排除，这个版本已被驳回、重做。
+- `crownHeight`、`ringState` 是按时间取值的函数，留在动层；`Smoke` 合成器上的开关方法（显示 / 隐藏各档）保留在合成器上，没有搬进任何一层。
+
 **其余混合模块的拆分计划**（按影响排序，做法与上面三处相同：先生成金样，再拆，再逐位对齐）：
 
 1. `src/fusion.js`、`src/spherefusion.js`：融合网格是静的，相机和过渡是动的。对应 R 的 `src/sphere/*`、`src/world/*` 合成。
-2. `src/birds.js`、`src/butterflyflock.js`、`engine/birds.js`、`engine/butterflies.js`：栖点和航线是静的，群体模拟是动的。对应 `src/life/birds*.js`、`src/life/butterfly-*.js`。
+2. ✅ P6 已拆（见上表 life 组）：`src/birds.js`、`src/butterflyflock.js`、`engine/birds.js`、`engine/butterflies.js`：栖点和航线是静的，群体模拟是动的。对应 `src/life/birds*.js`、`src/life/butterfly-*.js`。
 3. `src/scene.js`、`src/app.js`：场景装配是静的，渲染循环是动的。对应 `src/build/scenes-r56.js` 和 `src/ui/scene-*`。
-4. `src/ballisticlut.js`：查表是静的，飞行积分是动的。对应 `src/core/ballistic-lut.js`、`src/core/ballistic-table.js`。
-5. `engine/fog.js`、`engine/snow.js`、`engine/waterfall.js`、`engine/watervol.js`、`engine/splash.js`、`src/smokefx.js`、`src/grasscards.js`：都是先发射场或几何（静），再推进粒子或飘动（动）。对应 `src/core/fog-envelope.js`、`src/water/waterfall*.js`、`src/water/watervol.js`、`src/life/splash-*.js`、`src/life/smoke*.js`、`src/*/grass-cards.js`。
+4. ✅ P6 已拆 `ballistic-table`；`ballistic-lut` 如实不拆（见上）。`src/ballisticlut.js`：查表是静的，飞行积分是动的。对应 `src/core/ballistic-lut.js`、`src/core/ballistic-table.js`。
+5. ✅ P6 已拆（core 组 + water 组），`engine/snow.js` 对应的雪层仍待拆：`engine/fog.js`、`engine/snow.js`、`engine/waterfall.js`、`engine/watervol.js`、`engine/splash.js`、`src/smokefx.js`、`src/grasscards.js`：都是先发射场或几何（静），再推进粒子或飘动（动）。对应 `src/core/fog-envelope.js`、`src/water/waterfall*.js`、`src/water/watervol.js`、`src/life/splash-*.js`、`src/life/smoke*.js`、`src/*/grass-cards.js`。
 6. `*.html` 实验页（例如 combatlab、ballisticlab、navflow）属于演示壳，只在对应模块拆完后跟着调整，不单独拆。
 
 ## ④ 能力树：静态在前，动态有静态前置

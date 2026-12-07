@@ -194,7 +194,7 @@ export const CAPS = [
       + 'wfc 的 layerGrid / liftFootprint / solveWithPrefab 把 prefab 抬成 3 层格里的 2 层并补全四周堡垒块：淡灰 = 被挖掉的原格、青 = 补丁格、橙 = 接缝格，红褐 = 强制 prefab，其余块按 WFC 结果由近及远长出。纯显示，不改体素。',
     sources: ['1751932427272909032'], targets: '西岩台平顶',
     ideas: ['townscaper-web/REACode/src/tileforce.js', 'townscaper-web/REACode/decolab.html'],
-    modules: ['tests/fixtures/g5-prefab.mjs', 'src/core/module-patch.js', 'src/core/module-search.js', 'src/core/wfc.js', 'src/build/tile-assembly.js', 'src/core/grid.js'],
+    modules: ['src/build/prefab-force.js', 'src/core/module-patch.js', 'src/core/module-search.js', 'src/core/wfc.js', 'src/build/tile-assembly.js', 'src/core/grid.js'],
     keywords: ['强制模块', 'prefab', '补丁', 'splice', 'WFC', '大模块', 'force module', '教堂'] },
   (w) => flatSpots(w, { r: 2.2, k: 1 }).map((s) => row('prefab:' + s.cell, s.cells, s.cell, 1, `${s.top} 层平顶：缝入 CLIP 补丁并强制 prefab`))),
 

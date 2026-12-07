@@ -1,0 +1,486 @@
+{
+ "birds.test": {
+  "still": {
+   "kit": {
+    "sit": {
+     "attr": {
+      "color": "3:1782:Float32Array:1e543c9643b51cfb1b2da97b",
+      "normal": "3:1782:Float32Array:778eb2d822c6c66845237919",
+      "position": "3:1782:Float32Array:c47ff15cf653ee35c7d41bff"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "fly": {
+     "attr": {
+      "aSpan": "1:57:Float32Array:3ca5b3024c058af7b5168e7a",
+      "aWing": "1:96:Float32Array:a1a4f5721c1c4610af7f7107",
+      "color": "3:57:Float32Array:bb754e0e284c72c2514a2ed5",
+      "normal": "3:57:Float32Array:3e90f27747938a43e62693de",
+      "position": "3:57:Float32Array:e7227bc0b6c0dc50e4abcf4d"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "mats": {
+     "sit": "626c152287fca05d47dae8b3",
+     "sitOutline": "20b17b664245f9ce19d6d05c",
+     "fly": "3ba6a3a429fe102add6441ae",
+     "sitRef": "629f7636f41991d85e48e207",
+     "flyRef": "1aa062d6b350556f3aeeacc9"
+    },
+    "meshes": "973adf7a5e4f1832c002ab1c",
+    "shared": [
+     true,
+     true,
+     true,
+     -1
+    ]
+   },
+   "layout": {
+    "ridge": {
+     "attr": {
+      "position": "3:450:Float32Array:7fccdf2f8dafc7c1899e3076"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "perches": "759e007a874be2ad146f5e70",
+    "center": [
+     0.021345913109675152,
+     0,
+     0.20283257792024756
+    ],
+    "radius": 17.317971358159024
+   }
+  },
+  "frame": {
+   "pop0": "dae5548f2e1e1e4fed223c64",
+   "birds": "c52d60a87e60019bd23f097a",
+   "sit": "d4f720e157ecf1404a59fee0",
+   "fly": "6d946535c73df5ed6356452e",
+   "wing": "2b912a5f21f0d69f2ade1cee",
+   "counts": [
+    31,
+    31,
+    42,
+    31,
+    42
+   ],
+   "stats": {
+    "sit": 31,
+    "takeoff": 2,
+    "fly": 33,
+    "land": 7,
+    "perches": 87
+   },
+   "time": 21.433333333333547
+  }
+ },
+ "birds.mesa": {
+  "still": {
+   "kit": {
+    "sit": {
+     "attr": {
+      "color": "3:1782:Float32Array:1e543c9643b51cfb1b2da97b",
+      "normal": "3:1782:Float32Array:778eb2d822c6c66845237919",
+      "position": "3:1782:Float32Array:c47ff15cf653ee35c7d41bff"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "fly": {
+     "attr": {
+      "aSpan": "1:57:Float32Array:3ca5b3024c058af7b5168e7a",
+      "aWing": "1:96:Float32Array:a1a4f5721c1c4610af7f7107",
+      "color": "3:57:Float32Array:bb754e0e284c72c2514a2ed5",
+      "normal": "3:57:Float32Array:3e90f27747938a43e62693de",
+      "position": "3:57:Float32Array:e7227bc0b6c0dc50e4abcf4d"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "mats": {
+     "sit": "626c152287fca05d47dae8b3",
+     "sitOutline": "20b17b664245f9ce19d6d05c",
+     "fly": "3ba6a3a429fe102add6441ae",
+     "sitRef": "629f7636f41991d85e48e207",
+     "flyRef": "1aa062d6b350556f3aeeacc9"
+    },
+    "meshes": "973adf7a5e4f1832c002ab1c",
+    "shared": [
+     true,
+     true,
+     true,
+     -1
+    ]
+   },
+   "layout": {
+    "ridge": {
+     "attr": {
+      "position": "3:0:Float32Array:e3b0c44298fc1c149afbf4c8"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "perches": "4f53cda18c2baa0c0354bb5f",
+    "center": [
+     -2.0815208835756924,
+     0,
+     -3.2124243429154187
+    ],
+    "radius": 10.185071623859594
+   }
+  },
+  "frame": {
+   "pop0": "aebe3057d65b9157ab8f0b2a",
+   "birds": "3136e1967b7713fa77dc0387",
+   "sit": "28fb1c9c67ca616ac268354e",
+   "fly": "0e5b7a0ed79119566fe1cfa8",
+   "wing": "b9102ab17fd123bb4c9368c7",
+   "counts": [
+    0,
+    0,
+    8,
+    0,
+    8
+   ],
+   "stats": {
+    "sit": 0,
+    "takeoff": 0,
+    "fly": 8,
+    "land": 0,
+    "perches": 0
+   },
+   "time": 21.433333333333547
+  }
+ },
+ "birds.perches": {
+  "still": {
+   "ridge": {
+    "attr": {
+     "position": "3:450:Float32Array:8e49cec69162d452638b0869"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "perches": "4a13e1ca2689965d9e66ee6d"
+  },
+  "frame": null
+ },
+ "birdsOrbit.houses16": {
+  "still": {
+   "perched": {
+    "attr": {
+     "aFlatNormal": "3:1200:Float32Array:d4f0aba9d20a58eaedd9758a",
+     "normal": "3:1200:Float32Array:6780d0f123e7cda4db72b31f",
+     "position": "3:1200:Float32Array:566a774b2a21e69bdb7c20c0"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "flying": {
+    "attr": {
+     "aFlatNormal": "3:18:Float32Array:e010ae5625f616d7a0696d37",
+     "normal": "3:18:Float32Array:df0caa04ec61c6f4cb2031a6",
+     "position": "3:18:Float32Array:aeb1a4e508251f6050ec5626"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "194ed7251b05d46982278c8f",
+   "sameMat": true,
+   "meshes": "2ddea99715f115bfaec6ef08",
+   "group": 2
+  },
+  "frame": {
+   "pose0": {
+    "perched": "6d7a6c7e37c37d0d454e73c0",
+    "flying": "28fb1c9c67ca616ac268354e"
+   },
+   "perched": "8c5b4829dfb5e35dc72c5412",
+   "flying": "4381f40a162575a9a16e8634"
+  }
+ },
+ "birdsOrbit.ledge18": {
+  "still": {
+   "perched": {
+    "attr": {
+     "aFlatNormal": "3:1200:Float32Array:d4f0aba9d20a58eaedd9758a",
+     "normal": "3:1200:Float32Array:6780d0f123e7cda4db72b31f",
+     "position": "3:1200:Float32Array:566a774b2a21e69bdb7c20c0"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "flying": {
+    "attr": {
+     "aFlatNormal": "3:18:Float32Array:e010ae5625f616d7a0696d37",
+     "normal": "3:18:Float32Array:df0caa04ec61c6f4cb2031a6",
+     "position": "3:18:Float32Array:aeb1a4e508251f6050ec5626"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "194ed7251b05d46982278c8f",
+   "sameMat": true,
+   "meshes": "2ddea99715f115bfaec6ef08",
+   "group": 2
+  },
+  "frame": {
+   "pose0": {
+    "perched": "e9b3be7f16949102c3ce3763",
+    "flying": "28fb1c9c67ca616ac268354e"
+   },
+   "perched": "378aaff17eb08cf96ceb994c",
+   "flying": "5e0e156d4ee1a6f181f82da4"
+  }
+ },
+ "birdsOrbit.ground8": {
+  "still": {
+   "perched": {
+    "attr": {
+     "aFlatNormal": "3:1200:Float32Array:d4f0aba9d20a58eaedd9758a",
+     "normal": "3:1200:Float32Array:6780d0f123e7cda4db72b31f",
+     "position": "3:1200:Float32Array:566a774b2a21e69bdb7c20c0"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "flying": {
+    "attr": {
+     "aFlatNormal": "3:18:Float32Array:e010ae5625f616d7a0696d37",
+     "normal": "3:18:Float32Array:df0caa04ec61c6f4cb2031a6",
+     "position": "3:18:Float32Array:aeb1a4e508251f6050ec5626"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "194ed7251b05d46982278c8f",
+   "sameMat": true,
+   "meshes": "2ddea99715f115bfaec6ef08",
+   "group": 2
+  },
+  "frame": {
+   "pose0": {
+    "perched": "0cb0d22a2d49be0b1d970a12",
+    "flying": "28fb1c9c67ca616ac268354e"
+   },
+   "perched": "e25b302f6f4f1cc050edb64e",
+   "flying": "2007d2dfab17722997ffa3f9"
+  }
+ },
+ "birdsOrbit.world12": {
+  "still": {
+   "perched": {
+    "attr": {
+     "aFlatNormal": "3:1200:Float32Array:d4f0aba9d20a58eaedd9758a",
+     "normal": "3:1200:Float32Array:6780d0f123e7cda4db72b31f",
+     "position": "3:1200:Float32Array:566a774b2a21e69bdb7c20c0"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "flying": {
+    "attr": {
+     "aFlatNormal": "3:18:Float32Array:e010ae5625f616d7a0696d37",
+     "normal": "3:18:Float32Array:df0caa04ec61c6f4cb2031a6",
+     "position": "3:18:Float32Array:aeb1a4e508251f6050ec5626"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "194ed7251b05d46982278c8f",
+   "sameMat": true,
+   "meshes": "2ddea99715f115bfaec6ef08",
+   "group": 2
+  },
+  "frame": {
+   "pose0": {
+    "perched": "074e57d81fbcc2365e2887fe",
+    "flying": "28fb1c9c67ca616ac268354e"
+   },
+   "perched": "c3f78986908bf3629891f5b5",
+   "flying": "4ed35149bc9ed85104f67aa5"
+  }
+ },
+ "butterfliesOrbit.avoid16": {
+  "still": {
+   "geo": {
+    "attr": {
+     "normal": "3:6:Float32Array:112533f713195421a9b07742",
+     "position": "3:6:Float32Array:a30474807c6bab77c738a97c"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "e6a04a5eb217b4098da58eaf",
+   "mesh": "5c5d1145b055ea1a908abf52",
+   "group": 1,
+   "spots0": "97cc65227e33925897c630b6"
+  },
+  "frame": {
+   "stats": "bc8a04c2311210e32c8631e9",
+   "mesh": "2c281ab690c38e330aad0df2"
+  }
+ },
+ "butterfliesOrbit.plain14": {
+  "still": {
+   "geo": {
+    "attr": {
+     "normal": "3:6:Float32Array:112533f713195421a9b07742",
+     "position": "3:6:Float32Array:a30474807c6bab77c738a97c"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "e6a04a5eb217b4098da58eaf",
+   "mesh": "5c5d1145b055ea1a908abf52",
+   "group": 1,
+   "spots0": "2f10dcfe0e8af6d5ab0cdf0e"
+  },
+  "frame": {
+   "stats": "14d5d9e100c8b4135f1deac5",
+   "mesh": "cbba599964a2a05cab431b30"
+  }
+ },
+ "butterfliesOrbit.ground6": {
+  "still": {
+   "geo": {
+    "attr": {
+     "normal": "3:6:Float32Array:112533f713195421a9b07742",
+     "position": "3:6:Float32Array:a30474807c6bab77c738a97c"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "mat": "e6a04a5eb217b4098da58eaf",
+   "mesh": "5c5d1145b055ea1a908abf52",
+   "group": 1,
+   "spots0": "5b0c001745dfe7b1d9e31724"
+  },
+  "frame": {
+   "stats": "00d5ab55a4c06fc788e80226",
+   "mesh": "a7879ed14069e9d7ceb901f4"
+  }
+ },
+ "butterflyOrbit.field": {
+  "still": {
+   "bfly": "3f1b25bb3a9d6e902ca35f10",
+   "noise": "edce7f5c0f38bc00f48994d5"
+  },
+  "frame": null
+ },
+ "butterflyOrbit.ref512": {
+  "still": {
+   "list": "fb8e225c281635d8f723b827",
+   "o": "3f1b25bb3a9d6e902ca35f10"
+  },
+  "frame": {
+   "list": "87d811acd00047018231e655",
+   "coh": "ae01b17ca7155f6955190eaf",
+   "draw": "94f9958682fc2cd00303e82f",
+   "t": 23.15333333333358
+  }
+ },
+ "butterflyOrbit.tight": {
+  "still": {
+   "list": "707cebaf5b9dbb792ea5c69e",
+   "o": "741b499f2d6b2b8486bfea08"
+  },
+  "frame": {
+   "list": "a4de009bc234ed412375d2ed",
+   "coh": "a21769e1f550fcb5aa4fa869",
+   "draw": "d67fa8395d7153200dd928fe",
+   "t": 23.15333333333358
+  }
+ },
+ "butterflyOrbit.single": {
+  "still": {
+   "s0": "6a4ff566f9409bc39fcf9878"
+  },
+  "frame": {
+   "s": "30304fe19d175d3b6581e59c",
+   "draw": "decd3c924c26e1b5f860e908"
+  }
+ },
+ "butterflyFlock.test": {
+  "still": {
+   "kit": {
+    "geo": {
+     "attr": {
+      "normal": "3:12:Float32Array:d67a1e67e1f461c3c27b35ad",
+      "position": "3:12:Float32Array:42a4f3ef7357c0eccf11265c"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "mat": "9ebe397b6ed79d818c8159ba",
+    "mesh": "95430ac0dcd13be59661d431",
+    "visible": true
+   },
+   "field": {
+    "bounds": "064c5afedf9973ba856afa45",
+    "spots": "f8b3dbe096a73369bbd07108",
+    "heights": "389d65ab613f192955f52a83"
+   },
+   "bfly3d": "2be25641f5ac8399a3ed33ec"
+  },
+  "frame": {
+   "empty": [
+    0,
+    0
+   ],
+   "flies0": "b29a6c5e4ec367562c388a3c",
+   "flies": "4ec9e9f8bb65162b0739248a",
+   "o": "2be25641f5ac8399a3ed33ec",
+   "mesh": "35a4a74253cbe3984b6a0724",
+   "stats": {
+    "count": 40,
+    "coherence": 0.25,
+    "y": 3.35
+   },
+   "time": 21.433333333333547
+  }
+ },
+ "butterflyFlock.mesa": {
+  "still": {
+   "kit": {
+    "geo": {
+     "attr": {
+      "normal": "3:12:Float32Array:d67a1e67e1f461c3c27b35ad",
+      "position": "3:12:Float32Array:42a4f3ef7357c0eccf11265c"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "mat": "9ebe397b6ed79d818c8159ba",
+    "mesh": "95430ac0dcd13be59661d431",
+    "visible": false
+   },
+   "field": {
+    "bounds": "47b341293486d9df49c3861c",
+    "spots": "a1a0c9a9656a04b2b8d26123",
+    "heights": "2c1c5e3e21fdecf720894cb0"
+   },
+   "bfly3d": "2be25641f5ac8399a3ed33ec"
+  },
+  "frame": {
+   "empty": [
+    0,
+    0
+   ],
+   "flies0": "a5cfab310423be72bab8d52e",
+   "flies": "e0a5962998187d4961b28545",
+   "o": "2be25641f5ac8399a3ed33ec",
+   "mesh": "bc54ac2feca9871d148a8e0f",
+   "stats": {
+    "count": 12,
+    "coherence": 0.41,
+    "y": 4.13
+   },
+   "time": 21.433333333333547
+  }
+ },
+ "_note": "life 组拆分前 HEAD 生成；静层 dt=0 / 静+动合成都须与此逐位相同（tools/still-motion-golden-life.mjs）"
+}

@@ -1,0 +1,200 @@
+{
+ "fog.envelope": {
+  "still": {
+   "glsl": "ea4dc0a26b1e9dea4789a0bc",
+   "values": "e8169cfedf2af58eaff77299"
+  }
+ },
+ "fog.default": {
+  "still": {
+   "layout": "6e21a6a85fa507234b174f52",
+   "stats": "0a002e3380440ff511d5705d",
+   "keys": "wisps,step,radius,top,bottom,center"
+  },
+  "motion": {
+   "wisps": "6e0c69967ae4a4d0bde0a8d5",
+   "stats": "6fd0bc17e2efb614c245ef9b"
+  }
+ },
+ "fog.ring": {
+  "still": {
+   "layout": "619d5022ae8d98eb64dade51",
+   "stats": "cfd79236acb3120b9c6f6850",
+   "keys": "wisps,step,radius,top,bottom,center"
+  },
+  "motion": {
+   "wisps": "726753c2180de2c47966884f",
+   "stats": "f1130d401e7465c1fbc35b9c"
+  }
+ },
+ "fog.blocked": {
+  "still": {
+   "layout": "d65f5bb259b7adf4c800e59a",
+   "stats": "8f4e1a9b3fb349b1b5e3472e",
+   "keys": "wisps,step,radius,top,bottom,center"
+  },
+  "motion": {
+   "wisps": "253137b86db3d205236b6e5e",
+   "stats": "dfcfeab12f472ae555656339"
+  }
+ },
+ "grass.default": {
+  "still": {
+   "cards": "cb66d0a858e7c34d4c66ab05",
+   "stats": "e5cc30ba1f7a1c88fe7df2ea",
+   "edge": "5ae492cf0a7095b640894934"
+  },
+  "motion": {
+   "sway": "8ab2319320592b2202488514",
+   "alpha": "e8650ae0663e22197c6c1983"
+  },
+  "audit": "708e56842c080692ec1fecac"
+ },
+ "grass.dense": {
+  "still": {
+   "cards": "ec9b4eaf7f5e3508eb7b64ef",
+   "stats": "f75be5797a6d183754f8de8f",
+   "edge": "5ae492cf0a7095b640894934"
+  },
+  "motion": {
+   "sway": "f6097becc5eebc34082a9140",
+   "alpha": "906bee3efd3d1cb5e109408e"
+  },
+  "audit": "5aae000fd19d62263354aa8c"
+ },
+ "grass.pointInPoly": {
+  "still": "f3eb58b022667af18091bbbf"
+ },
+ "ballistic.analytic.w0.6": {
+  "still": {
+   "lookups": "32be4b35d4654bb589b4fd46",
+   "gravity": 6,
+   "keys": "impactWeight,lookup"
+  },
+  "motion": {
+   "flights": "ab74ca1b4730baffe9bab9d9"
+  }
+ },
+ "ballistic.analytic.w1.2": {
+  "still": {
+   "lookups": "2b47444bc493436094cfb076",
+   "gravity": 6,
+   "keys": "impactWeight,lookup"
+  },
+  "motion": {
+   "flights": "3f06304724809c8c6c6d509b"
+  }
+ },
+ "ballistic.expr.default": {
+  "still": {
+   "arcs": "1ceaff1bed89fa16fe454d95",
+   "stats": "beb0c561ec105bf61dc83c05",
+   "candidates": "23d389c21c2eb468b6cb5d12",
+   "lookups": "8e89b98b02ea9be379629bf0",
+   "keys": "costExpr,validExpr,drag,gravity,arcs,stats,candidates,lookup",
+   "meta": "418a59e003721726578b1cb5"
+  },
+  "motion": {
+   "flights": "1a1e90849a2547f4a6cd6a5e"
+  }
+ },
+ "ballistic.expr.drag": {
+  "still": {
+   "arcs": "714aee7cb82726f9e35b812b",
+   "stats": "f1d3174259b2dc5f898862b1",
+   "candidates": "6841d632016a51a74e8f5b71",
+   "lookups": "d91661ca94d20e7463548f63",
+   "keys": "costExpr,validExpr,drag,gravity,arcs,stats,candidates,lookup",
+   "meta": "757e9fcd4ca4bf68df549bc3"
+  },
+  "motion": {
+   "flights": "feea805278782f5c84beb7aa"
+  }
+ },
+ "ballistic.original.default": {
+  "still": {
+   "arcs": "316771a096ae74f1b4088696",
+   "stats": "c0b81f696abf109f302e4786",
+   "candidates": "59bd8bde8d5bebf475d463d5",
+   "lookups": "3f5f64260b0221904ca41e4e",
+   "keys": "params,costExpr,validExpr,drag,gravity,startOffset,arcs,stats,pickArc,validity,candidates,lookup,retune",
+   "params": "193a304106e6cfff0acb205c",
+   "meta": "b024719e7983b10df1115cfa",
+   "picks": "d5d3d421c0cb2c6ed276318a",
+   "validity": "116464a86339aff738a8f917",
+   "retune": "07b91477062d4e78b9113c5a"
+  },
+  "motion": {
+   "flights": "c5981eecb3c80dcf730316f7"
+  }
+ },
+ "ballistic.original.tuned": {
+  "still": {
+   "arcs": "671e7f7bfc275deebe7b82bc",
+   "stats": "c76807ae94f0ba5fe87a1f93",
+   "candidates": "0462baf9be54e2e23cf5da44",
+   "lookups": "3d4a4bb9218ac7c49209e01d",
+   "keys": "params,costExpr,validExpr,drag,gravity,startOffset,arcs,stats,pickArc,validity,candidates,lookup,retune",
+   "params": "60d6589a37f94c78feb0f7d4",
+   "meta": "be8bf8e8c64f28acd8e70d4d",
+   "picks": "f54c2287dd8685b0a05277e5",
+   "validity": "efeb21149da6a12e4933aa3f",
+   "retune": "4eb556fbaad4ca88eade91e0"
+  },
+  "motion": {
+   "flights": "45030df4a59c7e066a041cea"
+  }
+ },
+ "ballistic.battleDrag": {
+  "still": {
+   "arcs": "16f976016b7c490f99dcbb61",
+   "stats": "12b945ffe32ca256c095ae09",
+   "candidates": "cf13a736654d5ffc79ff4475",
+   "lookups": "edffa77e7120cd13a877a417",
+   "keys": "params,costExpr,validExpr,drag,gravity,startOffset,arcs,stats,pickArc,validity,candidates,lookup,retune",
+   "same": true
+  },
+  "motion": {
+   "flights": "38a4d0af356e65d84abc623d"
+  }
+ },
+ "ballistic.bake": {
+  "still": {
+   "consts": "b5a2349f9250bd18333a784d",
+   "arcs": "3b48b1f258f13be9183883fe",
+   "arcsDt": "7cc529b3431783c64f4f4029",
+   "orig": "05f9c25560fdfc0a4dbecf80",
+   "origDt": "84c3236be006223c432cf80d",
+   "integrator": "322f9f7472264434208cbb66",
+   "analytic": "f34dd26d44ea1316422e0d32",
+   "expr": "096d6f7ecd570dbcead60a08"
+  },
+  "motion": {
+   "sample": "21229dd9c1c02de0ab49a766"
+  }
+ },
+ "ballistic.contract": {
+  "still": {
+   "keys": "minRange,maxRange,landingTolerance,samples,validate",
+   "consts": "97896fd3a5ef54a21758aab8"
+  },
+  "motion": {
+   "analytic": "ce751cf3d93af0e0dd0ebe34",
+   "expr": "895a961195451b393805df4a"
+  }
+ },
+ "ballisticLut": {
+  "still": {
+   "lut": "64b8f4d9b27af6f802688985",
+   "integrate": "8d7673e6dc525c99f180cf40",
+   "cells": "5c0c258cb8e14cc12541c6fd",
+   "field": "9db79842b127c2d11e62b024",
+   "arrows": "d6b45384fb99c9f03bf6a0f8",
+   "fit": "de916c323c1f5b32b3cb1afa",
+   "cross": "3e3004dc378d6baa0648be40",
+   "apex": "909a0cf808f2f268da9230a0",
+   "near": "e18930e48450210231f52891"
+  }
+ },
+ "_note": "拆分前 HEAD 生成；静层 dt=0 / 静+动合成都须与此逐位相同（tools/still-motion-golden-core.mjs）"
+}

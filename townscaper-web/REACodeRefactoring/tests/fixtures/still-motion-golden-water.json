@@ -1,0 +1,904 @@
+{
+ "waterfall.cliff": {
+  "still": {
+   "count": 1,
+   "sheet": {
+    "attr": {
+     "aH": "1:72:Float32Array:09154d218fc1bc1c5bc5aed7",
+     "aUv": "2:72:Float32Array:76d18cd0eeebba4c0c8022fd",
+     "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+     "position": "3:72:Float32Array:dd4df634c336c085bd632816"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notch": {
+    "attr": {
+     "aH": "1:72:Float32Array:831ef0cbd80da163b2975710",
+     "aUv": "2:72:Float32Array:f59cd84048dddb08f140fe91",
+     "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+     "position": "3:72:Float32Array:8e196d27b2dfcdd3d3853ff8"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "foam": {
+    "attr": {
+     "aUv": "2:24:Float32Array:19392ee3de1b8dc8c23b1f49",
+     "position": "3:24:Float32Array:080561003a75044269dad373"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notchMat": "3c16370dfcac2d86f31470d0",
+   "meshes": [
+    "0ede677d0ec6aeade3fabfc2",
+    "04fb1659d1cde2079ea4362e",
+    "4ed383eb86c0a7042cf37008"
+   ]
+  },
+  "motion": {
+   "mat": "0df223ee01501cddb17a73db",
+   "foamMat": "26a653216d1f254d969fa30b",
+   "sharedClock": true,
+   "t": 2,
+   "after": {
+    "count": 1,
+    "sheet": {
+     "attr": {
+      "aH": "1:72:Float32Array:09154d218fc1bc1c5bc5aed7",
+      "aUv": "2:72:Float32Array:76d18cd0eeebba4c0c8022fd",
+      "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+      "position": "3:72:Float32Array:dd4df634c336c085bd632816"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notch": {
+     "attr": {
+      "aH": "1:72:Float32Array:831ef0cbd80da163b2975710",
+      "aUv": "2:72:Float32Array:f59cd84048dddb08f140fe91",
+      "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+      "position": "3:72:Float32Array:8e196d27b2dfcdd3d3853ff8"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "foam": {
+     "attr": {
+      "aUv": "2:24:Float32Array:19392ee3de1b8dc8c23b1f49",
+      "position": "3:24:Float32Array:080561003a75044269dad373"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notchMat": "3c16370dfcac2d86f31470d0",
+    "meshes": [
+     "0ede677d0ec6aeade3fabfc2",
+     "04fb1659d1cde2079ea4362e",
+     "4ed383eb86c0a7042cf37008"
+    ]
+   }
+  }
+ },
+ "waterfall.cliffRiver": {
+  "still": {
+   "count": 1,
+   "sheet": {
+    "attr": {
+     "aH": "1:72:Float32Array:48aea0faaad6613ccb55b9ba",
+     "aUv": "2:72:Float32Array:16d75f4f8ab561e514f8d7c9",
+     "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+     "position": "3:72:Float32Array:846945b939292fd9c6e14059"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notch": {
+    "attr": {
+     "aH": "1:72:Float32Array:0b24d049322bbc5ef73ebd43",
+     "aUv": "2:72:Float32Array:f51ee4af2a18207f0bb9609a",
+     "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+     "position": "3:72:Float32Array:c6d10dffe51afd668d17dfa3"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "foam": {
+    "attr": {
+     "aUv": "2:24:Float32Array:19392ee3de1b8dc8c23b1f49",
+     "position": "3:24:Float32Array:9cfa5b31cfa7522b5db73149"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notchMat": "3c16370dfcac2d86f31470d0",
+   "meshes": [
+    "0ede677d0ec6aeade3fabfc2",
+    "04fb1659d1cde2079ea4362e",
+    "4ed383eb86c0a7042cf37008"
+   ]
+  },
+  "motion": {
+   "mat": "0df223ee01501cddb17a73db",
+   "foamMat": "26a653216d1f254d969fa30b",
+   "sharedClock": true,
+   "t": 2,
+   "after": {
+    "count": 1,
+    "sheet": {
+     "attr": {
+      "aH": "1:72:Float32Array:48aea0faaad6613ccb55b9ba",
+      "aUv": "2:72:Float32Array:16d75f4f8ab561e514f8d7c9",
+      "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+      "position": "3:72:Float32Array:846945b939292fd9c6e14059"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notch": {
+     "attr": {
+      "aH": "1:72:Float32Array:0b24d049322bbc5ef73ebd43",
+      "aUv": "2:72:Float32Array:f51ee4af2a18207f0bb9609a",
+      "aX": "1:72:Float32Array:8253e509f53ebc0c8ecda71f",
+      "position": "3:72:Float32Array:c6d10dffe51afd668d17dfa3"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "foam": {
+     "attr": {
+      "aUv": "2:24:Float32Array:19392ee3de1b8dc8c23b1f49",
+      "position": "3:24:Float32Array:9cfa5b31cfa7522b5db73149"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notchMat": "3c16370dfcac2d86f31470d0",
+    "meshes": [
+     "0ede677d0ec6aeade3fabfc2",
+     "04fb1659d1cde2079ea4362e",
+     "4ed383eb86c0a7042cf37008"
+    ]
+   }
+  }
+ },
+ "waterfall.bn7": {
+  "still": {
+   "count": 18,
+   "sheet": {
+    "attr": {
+     "aH": "1:1296:Float32Array:ed5bcd8a36acc645f8875a30",
+     "aUv": "2:1296:Float32Array:2674a948c418347fdca44cb1",
+     "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+     "position": "3:1296:Float32Array:0b4f5e64010e2d3313c9aca8"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notch": {
+    "attr": {
+     "aH": "1:1296:Float32Array:7eac4a9a4dc578dfe323bdf3",
+     "aUv": "2:1296:Float32Array:03a63d730148d738c48a561d",
+     "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+     "position": "3:1296:Float32Array:45554727d8d0926d190eafb6"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "foam": {
+    "attr": {
+     "aUv": "2:432:Float32Array:15accfa5f386460f871127da",
+     "position": "3:432:Float32Array:9c83defd86e990e41a017f03"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notchMat": "3c16370dfcac2d86f31470d0",
+   "meshes": [
+    "0ede677d0ec6aeade3fabfc2",
+    "04fb1659d1cde2079ea4362e",
+    "4ed383eb86c0a7042cf37008"
+   ]
+  },
+  "motion": {
+   "mat": "0df223ee01501cddb17a73db",
+   "foamMat": "26a653216d1f254d969fa30b",
+   "sharedClock": true,
+   "t": 2,
+   "after": {
+    "count": 18,
+    "sheet": {
+     "attr": {
+      "aH": "1:1296:Float32Array:ed5bcd8a36acc645f8875a30",
+      "aUv": "2:1296:Float32Array:2674a948c418347fdca44cb1",
+      "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+      "position": "3:1296:Float32Array:0b4f5e64010e2d3313c9aca8"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notch": {
+     "attr": {
+      "aH": "1:1296:Float32Array:7eac4a9a4dc578dfe323bdf3",
+      "aUv": "2:1296:Float32Array:03a63d730148d738c48a561d",
+      "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+      "position": "3:1296:Float32Array:45554727d8d0926d190eafb6"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "foam": {
+     "attr": {
+      "aUv": "2:432:Float32Array:15accfa5f386460f871127da",
+      "position": "3:432:Float32Array:9c83defd86e990e41a017f03"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notchMat": "3c16370dfcac2d86f31470d0",
+    "meshes": [
+     "0ede677d0ec6aeade3fabfc2",
+     "04fb1659d1cde2079ea4362e",
+     "4ed383eb86c0a7042cf37008"
+    ]
+   }
+  }
+ },
+ "waterfall.bn7.at": {
+  "still": {
+   "count": 18,
+   "sheet": {
+    "attr": {
+     "aH": "1:1296:Float32Array:ed5bcd8a36acc645f8875a30",
+     "aUv": "2:1296:Float32Array:59a17026addde6eed365e8b9",
+     "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+     "position": "3:1296:Float32Array:40355bc91b3bbcdedfda41e5"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notch": {
+    "attr": {
+     "aH": "1:1296:Float32Array:7eac4a9a4dc578dfe323bdf3",
+     "aUv": "2:1296:Float32Array:03a63d730148d738c48a561d",
+     "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+     "position": "3:1296:Float32Array:c538f839cccedb5febf7cad0"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "foam": {
+    "attr": {
+     "aUv": "2:432:Float32Array:15accfa5f386460f871127da",
+     "position": "3:432:Float32Array:bc0c3efd042004b529b5280e"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notchMat": "3c16370dfcac2d86f31470d0",
+   "meshes": [
+    "0ede677d0ec6aeade3fabfc2",
+    "04fb1659d1cde2079ea4362e",
+    "4ed383eb86c0a7042cf37008"
+   ]
+  },
+  "motion": {
+   "mat": "0df223ee01501cddb17a73db",
+   "foamMat": "26a653216d1f254d969fa30b",
+   "sharedClock": true,
+   "t": 2,
+   "after": {
+    "count": 18,
+    "sheet": {
+     "attr": {
+      "aH": "1:1296:Float32Array:ed5bcd8a36acc645f8875a30",
+      "aUv": "2:1296:Float32Array:59a17026addde6eed365e8b9",
+      "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+      "position": "3:1296:Float32Array:40355bc91b3bbcdedfda41e5"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notch": {
+     "attr": {
+      "aH": "1:1296:Float32Array:7eac4a9a4dc578dfe323bdf3",
+      "aUv": "2:1296:Float32Array:03a63d730148d738c48a561d",
+      "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+      "position": "3:1296:Float32Array:c538f839cccedb5febf7cad0"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "foam": {
+     "attr": {
+      "aUv": "2:432:Float32Array:15accfa5f386460f871127da",
+      "position": "3:432:Float32Array:bc0c3efd042004b529b5280e"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notchMat": "3c16370dfcac2d86f31470d0",
+    "meshes": [
+     "0ede677d0ec6aeade3fabfc2",
+     "04fb1659d1cde2079ea4362e",
+     "4ed383eb86c0a7042cf37008"
+    ]
+   }
+  }
+ },
+ "waterfall.bn7.edge": {
+  "still": {
+   "count": 18,
+   "sheet": {
+    "attr": {
+     "aH": "1:1296:Float32Array:ed5bcd8a36acc645f8875a30",
+     "aUv": "2:1296:Float32Array:59a17026addde6eed365e8b9",
+     "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+     "position": "3:1296:Float32Array:3dbb7021c1e3ad8a5dedfe3e"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notch": {
+    "attr": {
+     "aH": "1:1296:Float32Array:7eac4a9a4dc578dfe323bdf3",
+     "aUv": "2:1296:Float32Array:03a63d730148d738c48a561d",
+     "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+     "position": "3:1296:Float32Array:aecd6e42d628842d85022e2c"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "foam": {
+    "attr": {
+     "aUv": "2:432:Float32Array:15accfa5f386460f871127da",
+     "position": "3:432:Float32Array:7d5c6c3d982f665db56a5b65"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "notchMat": "3c16370dfcac2d86f31470d0",
+   "meshes": [
+    "0ede677d0ec6aeade3fabfc2",
+    "04fb1659d1cde2079ea4362e",
+    "4ed383eb86c0a7042cf37008"
+   ]
+  },
+  "motion": {
+   "mat": "0df223ee01501cddb17a73db",
+   "foamMat": "26a653216d1f254d969fa30b",
+   "sharedClock": true,
+   "t": 2,
+   "after": {
+    "count": 18,
+    "sheet": {
+     "attr": {
+      "aH": "1:1296:Float32Array:ed5bcd8a36acc645f8875a30",
+      "aUv": "2:1296:Float32Array:59a17026addde6eed365e8b9",
+      "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+      "position": "3:1296:Float32Array:3dbb7021c1e3ad8a5dedfe3e"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notch": {
+     "attr": {
+      "aH": "1:1296:Float32Array:7eac4a9a4dc578dfe323bdf3",
+      "aUv": "2:1296:Float32Array:03a63d730148d738c48a561d",
+      "aX": "1:1296:Float32Array:23455ba596e7f6eccefa7dc3",
+      "position": "3:1296:Float32Array:aecd6e42d628842d85022e2c"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "foam": {
+     "attr": {
+      "aUv": "2:432:Float32Array:15accfa5f386460f871127da",
+      "position": "3:432:Float32Array:7d5c6c3d982f665db56a5b65"
+     },
+     "index": null,
+     "sphere": null
+    },
+    "notchMat": "3c16370dfcac2d86f31470d0",
+    "meshes": [
+     "0ede677d0ec6aeade3fabfc2",
+     "04fb1659d1cde2079ea4362e",
+     "4ed383eb86c0a7042cf37008"
+    ]
+   }
+  }
+ },
+ "ribbons.mesa7.a": {
+  "still": {
+   "sites": "a666024c1582b7b19df6450f",
+   "stats": "fa0db5aada8490f868b72661",
+   "n": 4,
+   "geos": "7671913c68f7970f9aef9578",
+   "meshes": "9bb56dc029b45ec1ab8d2646",
+   "foamMats": "ce0eec8aa509b88bb843bb32"
+  },
+  "motion": {
+   "mat": "760c313ca923914b67f3f002",
+   "u": "b26e659c41320231cea37031",
+   "after": "323999a86d9162bc0e951044",
+   "stillAfter": "3436f259a684b7926763b29f"
+  }
+ },
+ "ribbons.mesa7.b": {
+  "still": {
+   "sites": "b97c720dbb934d05d6b85696",
+   "stats": "3ba2ad3a1bd11982cf36a2d2",
+   "n": 60,
+   "geos": "1d9c7a59ee6abf44e993a8fd",
+   "meshes": "3807dc7026228741d3a81d00",
+   "foamMats": "66689e1b5c26ba33b897c19e"
+  },
+  "motion": {
+   "mat": "760c313ca923914b67f3f002",
+   "u": "b26e659c41320231cea37031",
+   "after": "323999a86d9162bc0e951044",
+   "stillAfter": "a98323b73b570b04fa8fa996"
+  }
+ },
+ "ribbons.mesa7.c": {
+  "still": {
+   "sites": "e635af5c3b85f47366c474c6",
+   "stats": "9e50be1507ea3fdc087956c6",
+   "n": 60,
+   "geos": "c03191465344799304f7b9f3",
+   "meshes": "2ca71fdf89ee8e7c7a91fa26",
+   "foamMats": "66689e1b5c26ba33b897c19e"
+  },
+  "motion": {
+   "mat": "760c313ca923914b67f3f002",
+   "u": "2fd3593abd5025b5b0ae99c9",
+   "after": "1f1e299a5794c8bc15cebe28",
+   "stillAfter": "17d735a980ee06a64c2ef5d2"
+  }
+ },
+ "ribbons.rgrid": {
+  "still": {
+   "sites": "2c0667a4565ca95fe08be85a",
+   "stats": "1560549b7c095f88ef1d1bfa",
+   "n": 114,
+   "geos": "6747967c9739d67c509ed650",
+   "meshes": "e9bd43e0bafae6ea8c088cc0",
+   "foamMats": "398391cbb0bb9c1eca67a345"
+  },
+  "motion": {
+   "mat": "760c313ca923914b67f3f002",
+   "u": "b26e659c41320231cea37031",
+   "after": "d42b5a6f2a630290be86274a"
+  }
+ },
+ "watervol.test6": {
+  "still": {
+   "field": "cc1e3111a43f212bd9b934f2",
+   "tex": "9a1ba5e51fd404dafff67305",
+   "n": 6,
+   "geo": {
+    "attr": {
+     "normal": "3:4:Float32Array:132d57fa87f2e37b4ba78b66",
+     "position": "3:4:Float32Array:71bf74341c937b79a674bb8f",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "sharedGeo": true,
+   "meshes": "e98ddac9908d3c0215b66620",
+   "layers": "53c6883ad47b2a0af55abda8"
+  },
+  "motion": {
+   "mats": "f19af3f79bfcce0658711006",
+   "sharedClock": true,
+   "t": 2,
+   "stillAfter": "a6fdea8cb3d1c823e673cd2c"
+  }
+ },
+ "watervol.test3": {
+  "still": {
+   "field": "cc1e3111a43f212bd9b934f2",
+   "tex": "9a1ba5e51fd404dafff67305",
+   "n": 3,
+   "geo": {
+    "attr": {
+     "normal": "3:4:Float32Array:132d57fa87f2e37b4ba78b66",
+     "position": "3:4:Float32Array:71bf74341c937b79a674bb8f",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "sharedGeo": true,
+   "meshes": "6f4168bf2308b92ebdf9053f",
+   "layers": "c17ff525f1ba5411daeb3ad5"
+  },
+  "motion": {
+   "mats": "0bb6e01b52554f1b4f4de56c",
+   "sharedClock": true,
+   "t": 2,
+   "stillAfter": "dfe3b22fe374fc65bca568d1"
+  }
+ },
+ "watervol.blank": {
+  "still": {
+   "field": null,
+   "tex": null,
+   "n": 0,
+   "geo": null,
+   "sharedGeo": true,
+   "meshes": "4f53cda18c2baa0c0354bb5f",
+   "layers": "4f53cda18c2baa0c0354bb5f"
+  },
+  "motion": {
+   "mats": "4f53cda18c2baa0c0354bb5f",
+   "sharedClock": true,
+   "t": 2,
+   "stillAfter": "613a9ad15478f08cf941723a"
+  }
+ },
+ "splashRings.default": {
+  "still": {
+   "n": 0,
+   "stats": "3735f802a8e5ef43a4ba5792",
+   "ro": 3,
+   "geo": {
+    "attr": {
+     "normal": "3:114:Float32Array:6876b1ce74299db28ba9a871",
+     "position": "3:114:Float32Array:247820e8e413070f320e34b3",
+     "uv": "2:114:Float32Array:d6373631b576b62450a55e39"
+    },
+    "index": "336:Uint16Array:24a83dcb2400881397eb6a81",
+    "sphere": null
+   },
+   "mat": "8347ff620c4254714355fd66",
+   "sharedGeo": true
+  },
+  "motion": {
+   "frames": "03e418ca422dca1c5fefdb14",
+   "reuse": "c180ca80aa267d9526b1ba6f"
+  }
+ },
+ "splashRings.scaled": {
+  "still": {
+   "n": 0,
+   "stats": "3735f802a8e5ef43a4ba5792",
+   "ro": 3,
+   "geo": {
+    "attr": {
+     "normal": "3:114:Float32Array:6876b1ce74299db28ba9a871",
+     "position": "3:114:Float32Array:247820e8e413070f320e34b3",
+     "uv": "2:114:Float32Array:d6373631b576b62450a55e39"
+    },
+    "index": "336:Uint16Array:24a83dcb2400881397eb6a81",
+    "sphere": null
+   },
+   "mat": "8347ff620c4254714355fd66",
+   "sharedGeo": true
+  },
+  "motion": {
+   "frames": "75f10e334cbe9d84005c1ae7",
+   "reuse": "9cd93c265760c131f12df67e"
+  }
+ },
+ "crown.curves": {
+  "consts": "a0ac80bba5f09d4b3f4dc958",
+  "curves": "d7914cea1de651115a64ab68"
+ },
+ "crown.c07": {
+  "still": {
+   "crownGeo": {
+    "attr": {
+     "aAng": "2:120:Float32Array:3dc463a76fc170607c07b104",
+     "aStart": "1:240:Float32Array:d46e189cab7651bb65baf219",
+     "normal": "3:10:Float32Array:422919c693eb7e1ff941f4cb",
+     "position": "3:10:Float32Array:750bbbada50f6870907f814a",
+     "uv": "2:10:Float32Array:826eda83770cacf69c4e3ad6"
+    },
+    "index": "24:Uint16Array:fdf7831b9d92df7b3eeff93a",
+    "sphere": null
+   },
+   "ringGeo": {
+    "attr": {
+     "aIdx": "2:36:Float32Array:2d5565fb483d8ea4525a7a92",
+     "aStart": "1:72:Float32Array:c369aa9548bfd9172b5fec1a",
+     "normal": "3:130:Float32Array:4568803daa4f0a17279da7c1",
+     "position": "3:130:Float32Array:a99063921b15a8f11745cf2d",
+     "uv": "2:130:Float32Array:28f4e40f9827f2ad36ea9f44"
+    },
+    "index": "384:Uint16Array:4cb9d7db64663e69589e508c",
+    "sphere": null
+   },
+   "pointsGeo": {
+    "attr": {
+     "position": "3:400:Float32Array:6df2180b6d2dc80a488562d6"
+    },
+    "index": null,
+    "sphere": null
+   },
+   "meshes": "4086858f0b5431ba249096c5",
+   "points": "bdf083dfd47253e28511d25f",
+   "stats": "adf951051deb102fb80d4f77"
+  },
+  "motion": {
+   "shaders": {
+    "crown": "f31c7ac47008a3701072b553",
+    "rings": "78a5be32e540f9b16f91064d",
+    "clock": true
+   },
+   "spawns": "5bdff5c7fc949bab00ef7ba8",
+   "frames": "84c07049139144f4993ab44e",
+   "wrap": {
+    "crown": "0fcf7277df0b6f6fb74b13c7",
+    "rings": "a53d6401e4e95b149b544853",
+    "drops": "83f8e821cbc7a5c9bd0bdba0",
+    "log": "9cf4322dff9ac788ef9422e6"
+   },
+   "statsAt": "3eefebfa99d70acdce79e495"
+  }
+ },
+ "smoke.consts": {
+  "haze": "d45fb0cf06e3481f9e64badc",
+  "crown": "2f4b4327be919820f4ebf72c"
+ },
+ "smoke.kit": {
+  "still": {
+   "geo": {
+    "attr": {
+     "aAge": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "aCrown": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "aDir": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "aFlow": "2:240:Float32Array:155e437b946ac82ae591ff38",
+     "aSeed": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "aUv": "1:240:Float32Array:dce8d7ae19d1df5402cf5ffb",
+     "normal": "3:4:Float32Array:796f0b940d4268e7d9ccbd67",
+     "position": "3:4:Float32Array:790d89949ccfb2fa2c3a7bb0",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "sharedGeo": true,
+   "hazeGeo": {
+    "attr": {
+     "aHazeK": "1:8:Float32Array:66687aadf862bd776c8fc18b",
+     "aHazeSeed": "1:8:Float32Array:66687aadf862bd776c8fc18b",
+     "normal": "3:4:Float32Array:796f0b940d4268e7d9ccbd67",
+     "position": "3:4:Float32Array:790d89949ccfb2fa2c3a7bb0",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "noise": "3c3c9f3ab210bd27b93abed0",
+   "checker": "2635e016fa577f2a67116d3f",
+   "sharedNoise": true,
+   "meshes": "1d31feafe4e322aab3288a3e",
+   "styles": "023263defb5cceb590200f2c"
+  },
+  "motion": {
+   "back": "58767f134f3cd6cfa2b13a52",
+   "front": "940fe4516eddccc2f92e707f",
+   "haze": "a1e0b01f6b4ef6c2b3ccf494",
+   "dt0": {
+    "n": 0,
+    "back": "f8e32eb734b7336b72e43def",
+    "front": "f8e32eb734b7336b72e43def",
+    "attrs": "60172bbf6f33df1eaa961e69",
+    "order": "74234e98afe7498fb5daf1f3",
+    "p": "4f53cda18c2baa0c0354bb5f",
+    "crownStats": "74234e98afe7498fb5daf1f3",
+    "fireStats": "74234e98afe7498fb5daf1f3",
+    "tiers": "20ff53c881230f1b51258ea8",
+    "burst": "74234e98afe7498fb5daf1f3",
+    "fireAt": "4f53cda18c2baa0c0354bb5f",
+    "haze": "dbaf9d904a38ac39507d9c56",
+    "misc": "aa6b6a7e2de34a12a75bf54e"
+   }
+  }
+ },
+ "smoke.fine": {
+  "marks": "c544ad60aaea086c5a3687b8",
+  "last": {
+   "n": 69,
+   "back": "da594b00ea883ee96bfe2758",
+   "front": "da594b00ea883ee96bfe2758",
+   "attrs": "852d56cc051b3728caf56d6c",
+   "order": "588ef6b7850019d42b158f7a",
+   "p": "fedbec242abb2533e08dee60",
+   "crownStats": "24a28ddce8e85e73144a3ed4",
+   "fireStats": "74234e98afe7498fb5daf1f3",
+   "tiers": "20ff53c881230f1b51258ea8",
+   "burst": "74234e98afe7498fb5daf1f3",
+   "fireAt": "a8bf09b292bb651bed28c4e5",
+   "haze": "dbaf9d904a38ac39507d9c56",
+   "misc": "46fc2e2e53021f1a40baf531"
+  }
+ },
+ "smoke.big": {
+  "marks": "1dfecdf38096bff55a79a6ac",
+  "last": {
+   "n": 24,
+   "back": "8de6e04deac597bb1822e7b5",
+   "front": "8de6e04deac597bb1822e7b5",
+   "attrs": "bced3c8ebca6b633bc0ce720",
+   "order": "1d95f9dfc5cae43fcbe6d381",
+   "p": "47014ec1fc399e61a9b44bde",
+   "crownStats": "c05e4505b40973d8c4566857",
+   "fireStats": "74234e98afe7498fb5daf1f3",
+   "tiers": "20ff53c881230f1b51258ea8",
+   "burst": "74234e98afe7498fb5daf1f3",
+   "fireAt": "a8bf09b292bb651bed28c4e5",
+   "haze": "c89cb318b42ec62c0cea9fef",
+   "misc": "c7048b5b9be41d14021f6503"
+  }
+ },
+ "smoke.topBreakNoCrown": {
+  "marks": "272c052ed29fb0e6f652e51d",
+  "last": {
+   "n": 56,
+   "back": "ffd64cfc3f500fc69805a607",
+   "front": "ffd64cfc3f500fc69805a607",
+   "attrs": "3374b24090c4d477b609d09d",
+   "order": "eda3e155645cf8ab3287421c",
+   "p": "e3221ad156e025a0d7138a81",
+   "crownStats": "26bb00744b325e560504f829",
+   "fireStats": "74234e98afe7498fb5daf1f3",
+   "tiers": "20ff53c881230f1b51258ea8",
+   "burst": "74234e98afe7498fb5daf1f3",
+   "fireAt": "a8bf09b292bb651bed28c4e5",
+   "haze": "dbaf9d904a38ac39507d9c56",
+   "misc": "3cfbca1d669b7e4de3cf43b1"
+  }
+ },
+ "smoke.plain": {
+  "marks": "0a5389480bd0f7346614fbcc",
+  "last": {
+   "n": 76,
+   "back": "cc83b54d1216b89567594a04",
+   "front": "cc83b54d1216b89567594a04",
+   "attrs": "1f5211088a6f82cab11cda6f",
+   "order": "cd55244bab20021d997482d4",
+   "p": "d28ab2f00a09fe26e1388c01",
+   "crownStats": "666eb2985c60f74c41678ddf",
+   "fireStats": "74234e98afe7498fb5daf1f3",
+   "tiers": "20ff53c881230f1b51258ea8",
+   "burst": "74234e98afe7498fb5daf1f3",
+   "fireAt": "a8bf09b292bb651bed28c4e5",
+   "haze": "dbaf9d904a38ac39507d9c56",
+   "misc": "37e0ddf50ee4514531fc47ca"
+  }
+ },
+ "smoke.fire": {
+  "marks": "d3a96e8940658b387d47dbba",
+  "last": {
+   "n": 149,
+   "back": "f89214473f1a684c3fac9f1d",
+   "front": "f89214473f1a684c3fac9f1d",
+   "attrs": "162f52eb3cb650904c7092c7",
+   "order": "ea56ef3cb327f60bd03b231d",
+   "p": "d228af70b14ca2208104eca7",
+   "crownStats": "f522c66e4c61a8d4e991ca60",
+   "fireStats": "74234e98afe7498fb5daf1f3",
+   "tiers": "39ad8fc940baf3e0d004dbdb",
+   "burst": "55a1aeb6af274489cbbc4160",
+   "fireAt": "2f764e6ca7ace410898385da",
+   "haze": "dbaf9d904a38ac39507d9c56",
+   "misc": "2d7fcaeaa1af4c00cc35627c"
+  }
+ },
+ "smoke.noCamera": {
+  "marks": "a8577790b3fae163d9eb74b7",
+  "last": {
+   "n": 79,
+   "back": "87018a76b88de121335a33c0",
+   "front": "87018a76b88de121335a33c0",
+   "attrs": "b750d3d885d39112a9150046",
+   "order": "fc1660e01ac3b127dcd86c28",
+   "p": "3a0d26fd4cc8c6aed36ea616",
+   "crownStats": "fc24b34d97d94dcaaafabe25",
+   "fireStats": "74234e98afe7498fb5daf1f3",
+   "tiers": "20ff53c881230f1b51258ea8",
+   "burst": "74234e98afe7498fb5daf1f3",
+   "fireAt": "a8bf09b292bb651bed28c4e5",
+   "haze": "dbaf9d904a38ac39507d9c56",
+   "misc": "41356e5722c57ffe591e817a"
+  }
+ },
+ "smokeC01.lobeFactor": "fefc739ee473acc631e6f111",
+ "smokeC01.off": {
+  "still": {
+   "geo": {
+    "attr": {
+     "aA": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "normal": "3:4:Float32Array:796f0b940d4268e7d9ccbd67",
+     "position": "3:4:Float32Array:790d89949ccfb2fa2c3a7bb0",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "mat": "039c9dfed6a0590e2633b1bc",
+   "mesh": "b4141d60a8a611a9870362bf",
+   "idem": true,
+   "set": "6afaf7cb440d6cc3624a1bac"
+  },
+  "motion": {
+   "marks": "c544ad60aaea086c5a3687b8",
+   "shape": "7bb4760a3879208cce7bf5f2",
+   "haze": "418de60fce60c622754eb195"
+  }
+ },
+ "smokeC01.on": {
+  "still": {
+   "geo": {
+    "attr": {
+     "aA": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "normal": "3:4:Float32Array:796f0b940d4268e7d9ccbd67",
+     "position": "3:4:Float32Array:790d89949ccfb2fa2c3a7bb0",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "mat": "039c9dfed6a0590e2633b1bc",
+   "mesh": "b4141d60a8a611a9870362bf",
+   "idem": true,
+   "set": "544ac36bce589b3371596a4a"
+  },
+  "motion": {
+   "marks": "cf3bb37fc2753563cf9b4bb6",
+   "shape": "c90ef5e4746ecc57ba13d938",
+   "haze": "c8ec4f9aa7637ceb04e2cc3b"
+  }
+ },
+ "smokeC01.detach": {
+  "still": {
+   "geo": {
+    "attr": {
+     "aA": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "normal": "3:4:Float32Array:796f0b940d4268e7d9ccbd67",
+     "position": "3:4:Float32Array:790d89949ccfb2fa2c3a7bb0",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "mat": "039c9dfed6a0590e2633b1bc",
+   "mesh": "b4141d60a8a611a9870362bf",
+   "idem": true,
+   "set": "27e47fea37973a4806ed0e0f"
+  },
+  "motion": {
+   "marks": "7759561fda8091359a81ffd0",
+   "shape": "cf335ec3b0490e4f8ffaeb96",
+   "haze": "418de60fce60c622754eb195"
+  }
+ },
+ "smokeC01.haze": {
+  "still": {
+   "geo": {
+    "attr": {
+     "aA": "1:240:Float32Array:3dc463a76fc170607c07b104",
+     "normal": "3:4:Float32Array:796f0b940d4268e7d9ccbd67",
+     "position": "3:4:Float32Array:790d89949ccfb2fa2c3a7bb0",
+     "uv": "2:4:Float32Array:f3a0a46301c6859e5b64bead"
+    },
+    "index": "6:Uint16Array:e6681333c21d3bedc5c5d4ea",
+    "sphere": null
+   },
+   "mat": "039c9dfed6a0590e2633b1bc",
+   "mesh": "b4141d60a8a611a9870362bf",
+   "idem": true,
+   "set": "1aeb7d9f76e820a1556e8490"
+  },
+  "motion": {
+   "marks": "c544ad60aaea086c5a3687b8",
+   "shape": "20afe1db2da1f3d0d76b1f04",
+   "haze": "fa66355391be3d9e55c0f927"
+  }
+ },
+ "_note": "water 组拆分前 HEAD 生成；静层 dt=0 / 静+动合成都须与此逐位相同（tools/still-motion-golden-water.mjs）"
+}

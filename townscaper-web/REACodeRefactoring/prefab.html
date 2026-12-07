@@ -11,7 +11,7 @@
 <script type="module">
 import{buildMixedGrid,buildQuadGrid}from'./src/core/grid.js';import{findModulePatches}from'./src/core/module-search.js';import{findWFCConflicts}from'./src/core/wfc.js';
 import{spliceModulePatch,synthesizeModulePatch}from'./src/core/module-patch.js';
-import{CLIP,forcePrefab}from'./tests/fixtures/g5-prefab.mjs';
+import{CLIP,forcePrefab}from'./src/build/prefab-force.js';
 const q=new URLSearchParams(location.search),SPLICE=q.get('splice')!=='0',seed=Number(q.get('seed')??1),at={x:Number(q.get('x')??.2),z:Number(q.get('z')??.3)};
 const g0=buildMixedGrid({radius:12,seed}),found=findModulePatches(g0,CLIP,{limit:6});
 const F=forcePrefab(g0,{seed,forceSplice:SPLICE,at}),ctx=document.querySelector('#c').getContext('2d');

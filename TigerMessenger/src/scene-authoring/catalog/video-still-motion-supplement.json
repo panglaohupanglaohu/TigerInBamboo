@@ -1,0 +1,41 @@
+{
+  "_note": "P6：规则（still-motion.js 中文词表）对这 8 个视频的学习笔记没有命中任何静/动词，笔记只剩复核日志。这里逐条补静/动两层，每条都引用出处原文（作者帖子 caption 或学习笔记原句），不引用就不补；没有出处的一侧留空，不编造。build-learning-pipeline.mjs 只在规则判不出时（phase 为空）才合并本文件。",
+  "videos": {
+    "1707490274425884929": {
+      "still": [{ "text": "台面边缘的灌木带：沿每层台唇的连续扇贝带", "source": "caption", "quote": "I added back the lil' shrubbery at the edges of things" }],
+      "motion": []
+    },
+    "1703750394164199473": {
+      "still": [{ "text": "程序化风格化地面纹理：不规则软边块、顺坡流线、世界空间无接缝", "source": "caption", "quote": "my procedural stylized ground texturing again. Really like the swirly blobbyness of these" }],
+      "motion": []
+    },
+    "1447488323845509121": {
+      "still": [
+        { "text": "软坡与锐崖同岛混排、层层退台", "source": "caption", "quote": "Properly combine seamless soft slopes with distinct sharp cliffs" },
+        { "text": "侵蚀合法的地形：没有局部极小", "source": "caption", "quote": "Erosion valid terrain with no local minimums" },
+        { "text": "方格与三角格兼得的网格", "source": "caption", "quote": "Get the best of both square tiles and triangular tiles" }
+      ],
+      "motion": []
+    },
+    "1061227418961219585": {
+      "still": [{ "text": "装饰面板拉伸过长会露出重复图案（对折镜像子模式）", "source": "caption", "quote": "if you stretch it too far, you will start to notice the repetition" }],
+      "motion": []
+    },
+    "1015151731804721152": {
+      "still": [{ "text": "烟迹用的噪声贴图（材质）", "source": "caption", "quote": "I change the mip level of the noise texture" }],
+      "motion": [{ "text": "烟迹沿龄期换 mip：基部清晰、顶端模糊", "source": "caption", "quote": "throughout the smoke trail. This aids the transition from crisp at the base to blurry a the tip" }]
+    },
+    "995034777756536833": {
+      "still": [{ "text": "三键能力条 HUD 形制：名牌挂键上方带指针、亮键高亮环、冷却弧", "source": "note", "quote": "三键HUD形制（名牌挂键上方带指针/亮键白黄高亮环/冷却弧）" }],
+      "motion": [{ "text": "指挥官跃击", "source": "note", "quote": "片内机制=指挥官跃击" }]
+    },
+    "938422757288792064": {
+      "still": [{ "text": "分组结果：节点并入连接最多的邻组", "source": "caption", "quote": "nodes get eaten by the neighbor group to which they are most connected" }],
+      "motion": [{ "text": "慢放演示元胞自动机式的逐步吞并", "source": "caption", "quote": "It's a sort of cellular automaton ... Here's a slowmo to illustrate" }]
+    },
+    "926890207298899969": {
+      "still": [{ "text": "旗面自定义网格：沿贝塞尔曲线构建", "source": "caption", "quote": "I build a custom mesh for the flag using a bezier curve" }],
+      "motion": [{ "text": "旗面跟随虚拟风粒子摆动", "source": "caption", "quote": "along virtual wind particles" }]
+    }
+  }
+}
