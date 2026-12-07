@@ -103,3 +103,60 @@ export function formSquad(members, { face, center, cell = null, radius = 0.055, 
   const slots = fitToCell(ring ? ringSlots(members.length, f, { spacing }) : blockSlots(members.length, f, { spacing, seed, depth: 0 }), cell, radius * 0.6);
   return { face: f, shape: ring ? 'ring' : 'block', spacing, slots: assignSlots(members, slots, center) };
 }
+
+// ---- 骑兵阵型（2026-12-08 用户：「骑马也需要有阵型」）----
+// 马身长约为肩宽的三倍，步兵方阵的等距格子排不了：并排间距 lat、前后间距 dep 分开给（dragonRig.cavalryFootprint）。
+// 四式，阵位按「前 → 后」排序，banner = 纛手位（班直护纛：纛在阵心，不在最前）：
+//   line   待命：雁行横队两列，后列错半个马位，从前列的空当里看得见敌人；纛在前列正中。
+//   column 行军：二路纵队下山道，纛在第二排。
+//   wedge  冲锋：锋矢阵 1-2-3-4，槊骑在尖，纛在第三排正中，弓骑压后翼。
+//   ring   被围：纛居中，其余环列朝外。
+export function cavalrySlots(n, face, shape = 'line', { lat = 0.3, dep = 0.55 } = {}) {
+  if (n <= 0) return { slots: [], banner: -1 };
+  const fx = Math.sin(face), fz = Math.cos(face), rx = Math.cos(face), rz = -Math.sin(face);
+  const raw = [];   // { l: 横向, f: 纵向（前为正）, rank }
+  let banner = 0;
+  if (shape === 'ring') {
+    const k = n >= 5 ? n - 1 : n, r = Math.max(dep * 0.75, (k * lat * 1.15) / TAU);
+    if (n >= 5) raw.push({ l: 0, f: 0, rank: 0, hold: face });
+    for (let i = 0; i < k; i++) { const a = (i / k) * TAU; raw.push({ l: Math.sin(a) * r, f: Math.cos(a) * r, rank: 1, hold: face + a }); }
+    banner = 0;
+  } else if (shape === 'wedge') {
+    let r = 0, left = n;
+    while (left > 0) { const w = Math.min(left, r + 1); for (let c = 0; c < w; c++) raw.push({ l: (c - (w - 1) / 2) * lat * 1.08, f: -r * dep * 0.82, rank: r }); left -= w; r++; }
+    const mid = raw.filter((s) => s.rank === Math.min(2, r - 1)); banner = raw.indexOf(mid[Math.floor(mid.length / 2)]);
+  } else if (shape === 'column') {
+    for (let i = 0; i < n; i++) { const row = Math.floor(i / 2), last = i === n - 1 && n % 2 === 1; raw.push({ l: last ? 0 : (i % 2 ? 0.5 : -0.5) * lat, f: -row * dep, rank: row }); }
+    banner = Math.min(n - 1, 2);
+  } else {
+    const front = Math.ceil(n / 2), rear = n - front;
+    for (let c = 0; c < front; c++) raw.push({ l: (c - (front - 1) / 2) * lat, f: 0, rank: 0 });
+    for (let c = 0; c < rear; c++) raw.push({ l: (c - (rear - 1) / 2) * lat + (rear === front ? lat / 2 : 0), f: -dep, rank: 1 });
+    banner = Math.floor((front - 1) / 2);
+  }
+  const mf = raw.reduce((s, q) => s + q.f, 0) / raw.length;   // 阵心对准目标格心
+  return { banner, slots: raw.map((q) => ({ x: rx * q.l + fx * (q.f - mf), z: rz * q.l + fz * (q.f - mf), rank: q.rank, hold: q.hold ?? face })) };
+}
+
+/** 按兵种入位：纛手进纛位，其余阵位按前后次序依次给 槊 → 刀盾 → 弓；同兵种内就近匹配（换阵不交叉穿行）。
+ *  members[i].tmRole ∈ 'banner' | 'pike' | 'foot' | 'bow'。返回与 members 同序的阵位。 */
+export function assignCavalry(members, { slots, banner }, center) {
+  const out = new Array(members.length), free = slots.map((s, j) => j);
+  const bi = members.findIndex((u) => u.tmRole === 'banner');
+  if (bi >= 0 && banner >= 0) { out[bi] = slots[banner]; free.splice(free.indexOf(banner), 1); }
+  for (const role of ['pike', 'foot', 'bow', 'banner']) {
+    const idx = members.map((u, i) => i).filter((i) => !out[i] && (members[i].tmRole || 'foot') === role);
+    if (!idx.length) continue;
+    const take = free.splice(0, idx.length), got = assignSlots(idx.map((i) => members[i]), take.map((j) => slots[j]), center);
+    idx.forEach((i, k) => { out[i] = got[k]; });
+  }
+  return out;
+}
+
+/** 选阵：被围 → ring；敌在 charge 距离内 → wedge；接战途中 → column；否则 line。 */
+export function cavalryShape(center, foes, { engaged = false, charge = 2.4, lat = 0.3 } = {}) {
+  if (!foes.length || !engaged) return 'line';
+  if (surrounded(center, foes, { radius: Math.max(1.4, lat * 5) })) return 'ring';
+  const d = foes.reduce((m, f) => Math.min(m, Math.hypot(f.x - center.x, f.z - center.z)), Infinity);
+  return d < charge ? 'wedge' : 'column';
+}

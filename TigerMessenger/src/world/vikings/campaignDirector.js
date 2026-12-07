@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { createWarshipWaterRoutes } from '../warshipWaterRoutes.js';
 import { planBookshopToSite, planVoyageAstar, findAnchorage, createShipPilot, createVoyageObstacles, VOYAGE_TIMING, BOOKSHOP_TO_MOSS_ROUTE, estimateSiteBattleEtaSec, scheduleBeforeBattle, resolveVikingSite } from './vikingVoyage.js';
 import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r6';
-import { createCitadelBattle } from './citadelBattle.js?v=smoke-r2';
+import { createCitadelBattle } from './citadelBattle.js?v=cav-r1';
 import { romanizeMossDefenders } from './mossDefenders.js';
 import { createVikingWarshipBoat } from './vikingWarshipBoat.js';
 import { createVikingBatianAttack } from './mossBatianAttack.js';

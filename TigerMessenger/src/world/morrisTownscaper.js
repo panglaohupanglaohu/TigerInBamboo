@@ -19,7 +19,7 @@ import {PALETTES,BUILD} from '../vendor/townscaper-rea-refactoring/src/core/pale
 import {installSceneStyle} from '../style/runtime.js?v=style-r1';
 import {encodeWorld,decodeWorld} from '../vendor/townscaper-rea-refactoring/src/world/save.js';
 import {MorrisTownStage} from './morrisTownStage.js?v=reacode-refactor-r2';
-import {mountMorrisTownMenu} from './morrisTownscaperMenu.js?v=viewport-r1';
+import {mountMorrisTownMenu} from './morrisTownscaperMenu.js?v=viewport-r2';
 import {createMorrisTownLighting} from './morrisTownscaperLighting.js?v=reacode-refactor-r2';
 import {migrateLegacyTown} from './morrisTownscaperLegacy.js?v=reacode-refactor-r1';
 import {morrisViewer} from './morrisViewer.js';

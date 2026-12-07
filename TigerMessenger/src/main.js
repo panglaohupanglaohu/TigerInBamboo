@@ -191,7 +191,7 @@ import {
   resolveSceneIdsFromUrl,
   loadScenesIncrementally,
   listScenes,
-} from "./scenes/registry.js?v=apostles-r7";
+} from "./scenes/registry.js?v=apostles-r8";
 import { mergeColliders, updateScenes } from "./scenes/sceneApi.js";
 import {
   resolveWorldLandmarks,

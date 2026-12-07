@@ -1067,7 +1067,7 @@ export class Battle {
       let steerK = 1;
       if (this.c01.on.column) { const st = this.c01.steer(u, plan, tx, tz, near); tx = st.tx; tz = st.tz; steerK = st.speed ?? 1; }
       const dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz);
-      const speed = (u.team === TEAM.DEF && !u.tmViking ? 0.9 : 0.75) * steerK;   // [opt-in] tmViking（龙纛）与维京人同速
+      const speed = (u.team === TEAM.DEF && !u.tmViking ? 0.9 : 0.75) * steerK * (u.tmSpeed ?? 1);   // [opt-in] tmSpeed：骑兵马速   // [opt-in] tmViking（龙纛）与维京人同速
       if (d > 0.02) {
         const s = Math.min(d, speed * dt) / d;
         // Local overlap separation supplements the stable lane target above.

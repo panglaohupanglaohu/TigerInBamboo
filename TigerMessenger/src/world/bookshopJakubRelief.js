@@ -68,7 +68,9 @@ export function buildJakubRelief({root,R=160,g,occ,colliders=null,glowMat=null,l
    if(angleGap(t,-1.38)<.26)continue;                          // grand freighter berth
    if([RAIL_CONNECTOR,RAIL_RAMPS.arrival,RAIL_RAMPS.exit].some(P=>distTo(P,ex,ez)<13))continue;
    if(hash(i,9)<.42)continue;
-   const rr=102.2+hash(i,4)*3.2,[x,z]=polar(rr,t);if(!occ.clearLow(x,z,2.2))continue;
+   const rr=102.2+hash(i,4)*3.2,[x,z]=polar(rr,t);
+   if([RAIL_CONNECTOR,RAIL_RAMPS.arrival,RAIL_RAMPS.exit].some(P=>distTo(P,x,z)<12))continue; // freight bridge/embankment clear of the rock itself
+   if(!occ.clearLow(x,z,2.2))continue;
    const h=4.5+hash(i,5)*6.5,w=2.6+hash(i,6)*2.6,m=seatAbs(x,z,hash(i,7)*6.28,-.6),v=i%3;
    rocks[v].push(off(m,0,0,0,w,h,w*(.8+hash(i,8)*.5)));
    if(hash(i,10)<.75){const k=1+Math.floor(hash(i,11)*3);for(let j=0;j<k;j++){const s=1.2+hash(i,j)*1.4;tufts.push(off(m,(hash(j,i)-.5)*w,h*.86,(hash(i+j,2)-.5)*w*.6,s,s*.7,s));tuftC.push(greens[(i+j)%5]);}}

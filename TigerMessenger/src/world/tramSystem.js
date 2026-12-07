@@ -1014,6 +1014,10 @@ export function buildChristchurchTramSystem(scene, R = PLANET_RADIUS, opts = {})
   const curve=liftBookshopRailCurve(railStartup.curves.center,R),redCurve=liftBookshopRailCurve(railStartup.curves.red,R),blueCurve=liftBookshopRailCurve(railStartup.curves.blue,R);
   const trackLen = curve.getLength();
   group.userData.citadelRailStartup = railStartup.report;
+  // Planned lane centre-lines in group-local space. External passes (e.g. the bookshop
+  // occupancy grid) rasterize these so vegetation stays off track that is still
+  // pending inside an invisible crossing transaction.
+  group.userData.railCorridorPolylines=[curve,redCurve,blueCurve].map(c=>c.getPoints(320));
   railStartup.report.openCitadelCoastInterval = installedTransit ? [replacementInterval[0], openCoastEnd] : null;
   const sleeperMat = toonMat(SLEEPER);
   const railMat = toonMat(RAIL);

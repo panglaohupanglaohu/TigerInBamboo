@@ -1,6 +1,6 @@
 import {registerSceneObjects} from '../scene-authoring/scene-objects.js';
 import {styleMat} from '../style/materials.js';
-import {createMorrisLakeTerrain,installMorrisLake} from './morrisLake.js?v=apostles-r7';
+import {createMorrisLakeTerrain,installMorrisLake} from './morrisLake.js?v=apostles-r8';
 import * as T from 'three';
 import {createMorrisPreservation} from './morrisPreservedRegions.js';
 import {quatYToDir} from './sphereMath.js';

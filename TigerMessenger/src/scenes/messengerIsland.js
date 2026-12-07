@@ -2,7 +2,7 @@ import {moonLakePreservedRegion} from '../world/morrisPreservedRegions.js';
 import {installMainIslandEdgeCleanup} from '../world/mainIslandEdgeCleanup.js';
 import {prepareMorrisElderEnsemble,moveMorrisElderEnsemble,installMorrisGroundOwnership,applyMorrisSeaPalette} from '../world/morrisElderPlacement.js?v=morris-live-r42';
 import {sfxMorrisBird,getMorrisBirdAudioStatus} from '../audio/worldSfx.js';
-import {createMorrisIsland} from '../world/morrisIsland.js?v=apostles-r7';
+import {createMorrisIsland} from '../world/morrisIsland.js?v=apostles-r8';
 import {finishStartupSteps} from '../core/startupTasks.js';
 import {applyTargetLandscapePalette} from '../world/citadel/targetLandscapePalette.js';
 import {applyTownscaperTargetMaterials} from '../world/citadel/townscaperTargetMaterials.js';

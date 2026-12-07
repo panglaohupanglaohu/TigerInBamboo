@@ -1,6 +1,6 @@
 import {mergeStaticGroup} from './geometryMerge.js';
 import * as THREE from 'three';
-import {townSurfacePoint,BOOKSHOP_SITE_OUTLINE,BOOKSHOP_RAISE,bookshopRaiseFlat} from './bookshopTownSite.js';
+import {townSurfacePoint,BOOKSHOP_SITE_OUTLINE,BOOKSHOP_RAISE,bookshopRaiseFlat,RAIL_CONNECTOR,RAIL_RAMPS} from './bookshopTownSite.js';
 import {buildJakubRaisedHarbor,buildHardToFindTerrace,reserveHardToFind} from './bookshopJakubHarbor.js';
 import {BOOKSHOP_TERRACE} from './bookshopTownSite.js';
 import {createBookshopWorker} from '../assets/bookshopWorker.js';
@@ -14,10 +14,16 @@ import {buildJakubRelief} from './bookshopJakubRelief.js';
 // Every placement is tested against an occupancy grid rasterized from the
 // already-built scene, so trees and lamps never land on rails, roads or props.
 // Disable with ?bookshopJakub=0.
-export const JAKUB_PASS_VERSION='jakub-bookshop-v3';
+export const JAKUB_PASS_VERSION='jakub-bookshop-v5';
 const PLAZA_Z=32,ROADS=[-2.15,Math.PI,2.15];
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s);};
 const angleGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+// Island railway corridor: the freight loop and both ramps carry the rails shown in
+// player screenshots. Occupancy rasterization misses the below-grade descents, so
+// placements are also gated on polyline distance and displaced spots relocate nearby.
+const RAILWAYS=[RAIL_CONNECTOR,RAIL_RAMPS.arrival,RAIL_RAMPS.exit];
+const distTo=(P,x,z)=>{let b=1e9;for(let i=1;i<P.length;i++){const[ax,az]=P[i-1],[bx,bz]=P[i],dx=bx-ax,dz=bz-az,t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));b=Math.min(b,Math.hypot(x-ax-dx*t,z-az-dz*t));}return b;};
+const railClear=(x,z,m=6.5)=>RAILWAYS.every(P=>distTo(P,x,z)>m);
 
 function buildOccupancy(scene,root,R,skip){
  const MINX=-110,MINZ=-135,N=230,obj=new Uint8Array(N*N),path=new Uint8Array(N*N),low=new Uint8Array(N*N),G=R+.9;
@@ -26,29 +32,38 @@ function buildOccupancy(scene,root,R,skip){
  const centre=root.localToWorld(new THREE.Vector3(0,0,-26));
  const project=p=>{const dy=p.y+G,len=Math.hypot(p.x,dy,p.z);if(dy<G*.45)return null;const x=p.x*G/dy,z=p.z*G/dy;if(x<MINX-20||x>MINX+N+20||z<MINZ-20||z>MINZ+N+20)return null;return [x,z,len-G-bookshopRaiseFlat(x,z)];};
  // The tram group stays invisible until the east crossing commits (support.commit() in main.js),
- // which happens after this pass. Its sleepers/piers/rails are real infrastructure that will be
- // revealed, so rasterize through the group's own invisibility — but still respect hidden
- // subgroups (railFree-freed spans), whose cells are meant to stay open ground.
+ // which happens after this pass, and freed subgroups are hidden by the mountain preview.
+ // Retained spans still carry track, so anything under the tram root rasterizes regardless
+ // of visibility; outside it, hidden meshes stay ignored as before.
  const tramRoot=scene.getObjectByName('christchurch-tram-system');
- const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible&&p!==tramRoot)return false;return true;};
+ const shown=o=>{let vis=true;for(let p=o;p;p=p.parent){if(!p.visible)vis=false;if(p===tramRoot)return true;}return vis;};
  const cell=(x,z)=>{const i=Math.floor(x-MINX),j=Math.floor(z-MINZ);return i<0||j<0||i>=N||j>=N?-1:j*N+i;};
  const tri=(a,b,c,grid)=>{
+  let marked=0;
   const x0=Math.floor(Math.min(a[0],b[0],c[0])),x1=Math.ceil(Math.max(a[0],b[0],c[0])),z0=Math.floor(Math.min(a[1],b[1],c[1])),z1=Math.ceil(Math.max(a[1],b[1],c[1]));
-  if(x1-x0>240||z1-z0>240)return;
+  if(x1-x0>240||z1-z0>240)return 0;
   const area=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
    let inside=true;
    if(Math.abs(area)>1e-6){const px=x+.5,pz=z+.5,w0=((b[0]-px)*(c[1]-pz)-(c[0]-px)*(b[1]-pz))/area,w1=((c[0]-px)*(a[1]-pz)-(a[0]-px)*(c[1]-pz))/area;inside=w0>-.6&&w1>-.6&&1-w0-w1>-.6;}
-   if(inside){const k=cell(x,z);if(k>=0)grid[k]=1;}
+   if(inside){const k=cell(x,z);if(k>=0&&!grid[k]){grid[k]=1;marked++;}}
   }
+  return marked;
  };
+ // Rail infrastructure is a hard corridor: sleepers, rails, piers and embankments claim
+ // `obj`+`low` cells regardless of the surface-height window, so track that descends
+ // below town grade still keeps vegetation and props off its bed.
+ const RAIL_INFRA=/tram-static|sleeper|rail-embankment|freight-bridge|freight-spur|approach-support/i;
+ let railMeshes=0,railCells=0;
  scene.traverse(o=>{
   if(!o.isMesh||!o.geometry?.attributes?.position)return;
   for(let p=o;p;p=p.parent)if(p===skip)return;
   if(o.name==='bookshop-spherical-ground'||!shown(o))return;
+  let rail=RAIL_INFRA.test(o.name||'');if(!rail)for(let p=o;p;p=p.parent)if(p===tramRoot){rail=true;break;}
   o.geometry.boundingSphere||o.geometry.computeBoundingSphere();
   sph.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
   if(sph.radius>260||sph.center.distanceTo(centre)>sph.radius+125)return;
+  if(rail){railMeshes++;}
   const pos=o.geometry.attributes.position,idx=o.geometry.index,count=o.isInstancedMesh?o.count:1;
   if(pos.count>400000)return;
   for(let k=0;k<count;k++){
@@ -57,20 +72,33 @@ function buildOccupancy(scene,root,R,skip){
    const pts=new Array(pos.count);let minH=1e9,maxH=-1e9;
    for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m);const q=project(v);pts[i]=q;if(q){minH=Math.min(minH,q[2]);maxH=Math.max(maxH,q[2]);}}
    if(maxH===-1e9)continue;
-   if(maxH<-.2||minH>25)continue;
+   if(!rail&&(maxH<-.2||minH>25))continue;
       const triCount=idx?idx.count/3:pos.count/3;
    for(let t=0;t<triCount;t++){
     const ia=idx?idx.getX(t*3):t*3,ib=idx?idx.getX(t*3+1):t*3+1,ic=idx?idx.getX(t*3+2):t*3+2;
     const a=pts[ia],b=pts[ib],c=pts[ic];if(!a||!b||!c)continue;
-    const hi=Math.max(a[2],b[2],c[2]),lo=Math.min(a[2],b[2],c[2]);if(hi<-.2||lo>25)continue;
+    const hi=Math.max(a[2],b[2],c[2]),lo=Math.min(a[2],b[2],c[2]);
+    if(rail){railCells+=tri(a,b,c,obj);tri(a,b,c,low);continue;}
+    if(hi<-.2||lo>25)continue;
     tri(a,b,c,hi<.13?path:obj);if(lo<2.6&&hi>.13)tri(a,b,c,low);
    }
   }
  });
+ // The crossing transaction commits after this pass: rasterize the planned lane
+ // centre-lines too, so the corridor stays off-limits even where no track mesh
+ // exists yet.
+ const corridor=tramRoot?.userData?.railCorridorPolylines;
+ if(corridor){
+  const pm=inv.clone().multiply(tramRoot.matrixWorld);
+  for(const poly of corridor)for(const pt of poly){
+   v.copy(pt).applyMatrix4(pm);const q=project(v);if(!q)continue;
+   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const k=cell(q[0]+dx,q[1]+dz);if(k>=0){obj[k]=1;low[k]=1;}}
+  }
+ }
  const clear=(x,z,r,allowPath=false)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r+.5)continue;const k=cell(x+dx,z+dz);if(k<0)return false;if(obj[k])return false;if(!allowPath&&path[k])return false;}return true;};
  const claim=(x,z,r)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r)continue;const k=cell(x+dx,z+dz);if(k>=0)obj[k]=1;}};
  const clearLow=(x,z,r)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r+.5)continue;const k=cell(x+dx,z+dz);if(k<0||low[k])return false;}return true;};
- return {clear,claim,clearLow,obj,path,low,N,MINX,MINZ};
+ return {clear,claim,clearLow,obj,path,low,N,MINX,MINZ,railMeshes,railCells,hasTramRoot:!!tramRoot};
 }
 
 function seatMatrix(root,x,z,yaw,scale,R,lift=.9,out=new THREE.Matrix4()){
@@ -88,6 +116,14 @@ export function installBookshopJakubPass({scene,root,R=160,colliders=null,platfo
  if(BOOKSHOP_RAISE)stats.htfReserved=reserveHardToFind({root,R,bookshop,occ,terrace:BOOKSHOP_TERRACE});
  const point=(r,a)=>[Math.sin(a)*r,PLAZA_Z+Math.cos(a)*r];
  const nearRoad=(a,w)=>ROADS.some(r=>angleGap(a,r)<w);
+ // Displaced spots probe ring offsets for a clear landing outside the rail corridor,
+ // so a tree or rock blocked by the track relocates a few metres away instead of vanishing.
+ const spot=(x,z,r,allowPath=false,rail=6.5)=>{
+  const ok=(a,b)=>occ.clear(a,b,r,allowPath)&&railClear(a,b,rail);
+  if(ok(x,z))return[x,z];
+  for(const d of[4,7,10,13])for(let a=0;a<8;a++){const nx=x+Math.cos(a*.785)*d,nz=z+Math.sin(a*.785)*d;if(ok(nx,nz))return[nx,nz];}
+  return null;
+ };
 
  // ---- materials ---------------------------------------------------------
  const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.9,...o});
@@ -103,31 +139,31 @@ export function installBookshopJakubPass({scene,root,R=160,colliders=null,platfo
 
  // ---- instanced builders ---------------------------------------------------
  const trees=[],bushes=[],lamps=[],crates=[],rocks=[],planters=[];
- const addTree=(x,z,s,{planter=false,collide=false}={})=>{trees.push({x,z,s,yaw:hash(x,z)*6.28});if(planter){planters.push({x,z,s:1});stats.planters++;}if(collide&&colliders)colliders.push({position:root.localToWorld(townSurfacePoint(root,x,z,R,1.4)),radius:.45,kind:'bookshop-jakub-tree'});stats.trees++;};
+ const addTree=(x,z,s,{planter=false,collide=false}={})=>{const e={x,z,s,yaw:hash(x,z)*6.28};trees.push(e);if(planter){const pe={x,z,s:1};planters.push(pe);e.planter=pe;stats.planters++;}if(collide&&colliders){const c={position:root.localToWorld(townSurfacePoint(root,x,z,R,1.4)),radius:.45,kind:'bookshop-jakub-tree'};colliders.push(c);e.col=c;}stats.trees++;};
 
  // 1) Plaza planters: a ring of trees and blossom shrubs on the plaza edge.
  for(let i=0;i<30;i++){
   const a=i*Math.PI*2/30+.06;if(nearRoad(a,.22))continue;
-  const [x,z]=point(25.9,a);if(!occ.clear(x,z,1.0,true))continue;
+  const s=spot(...point(25.9,a),1.0,true);if(!s)continue;const[x,z]=s;
   occ.claim(x,z,1.2);
-  if(i%3===1){bushes.push({x,z,s:1.0,bloom:true});planters.push({x,z,s:1});stats.bushes++;stats.planters++;}
+  if(i%3===1){const be={x,z,s:1.0,bloom:true};bushes.push(be);const pe={x,z,s:1};planters.push(pe);be.planter=pe;stats.bushes++;stats.planters++;}
   else addTree(x,z,1.3+hash(x,z)*.25,{planter:true,collide:true});
  }
  // 2) Lamps: inner plaza ring, factory approach roads, harbor quay.
- const lamp=(x,z,yaw=0,allowPath=true)=>{if(!occ.clear(x,z,.5,allowPath))return false;occ.claim(x,z,.7);lamps.push({x,z,yaw});stats.lamps++;return true;};
+ const lamp=(x,z,yaw=0,allowPath=true)=>{const s=spot(x,z,.5,allowPath,4);if(!s)return false;const[lx,lz]=s;occ.claim(lx,lz,.7);lamps.push({x:lx,z:lz,yaw});stats.lamps++;return true;};
  for(let i=0;i<30;i++){const a=(i+.5)*Math.PI*2/30+.06;if(nearRoad(a,.12))continue;lamp(...point(26.4,a),a);}
  for(const a of ROADS)for(let r=41;r<=57;r+=4)for(const side of[-1,1]){const[x,z]=point(r,a);for(const off of[3.4,2.8,4.2,5])if(lamp(x+Math.cos(a)*side*off,z-Math.sin(a)*side*off,a))break;}
  for(let x=-64;x<=-40;x+=4)for(const z of[19.6,24.4])lamp(x,z,0);
 
  // 3) Harbor wharf: crate stacks and workers in free quay space.
  for(let i=0;i<90&&stats.crates<34;i++){
-  const x=-66+hash(i,1)*30,z=12+hash(i,2)*22;if(!occ.clear(x,z,.9,true))continue;
+  const s=spot(-66+hash(i,1)*30,12+hash(i,2)*22,.9,true,5);if(!s)continue;const[x,z]=s;
   occ.claim(x,z,.9);const h=1+Math.floor(hash(i,3)*3);
   for(let k=0;k<h;k++)crates.push({x,z,y:k*.86,s:.85-k*.06,yaw:hash(i,k)*.6});stats.crates++;
  }
  const workers=[];
  for(let i=0;i<60&&workers.length<12;i++){
-  const x=-64+hash(i,7)*26,z=13+hash(i,8)*20;if(!occ.clear(x,z,.6,true))continue;occ.claim(x,z,.8);
+  const s=spot(-64+hash(i,7)*26,13+hash(i,8)*20,.6,true,5);if(!s)continue;const[x,z]=s;occ.claim(x,z,.8);
   const w=createBookshopWorker({coat:[0x56626a,0x746b5d,0x5b4d40,0x3f5560][i%4],apron:i%3===0,carrying:i%2===0});
   w.matrixAutoUpdate=false;seatMatrix(root,x,z,hash(i,9)*6.28,1,R,.9,w.matrix);g.add(w);workers.push(w);stats.workers++;
  }
@@ -143,9 +179,9 @@ export function installBookshopJakubPass({scene,root,R=160,colliders=null,platfo
   if(jx<-38&&jz>0)continue; // keep the side harbor open
   const cluster=.5+.5*Math.sin(jx*.09+1.3)*Math.cos(jz*.11-.4);
   if(hash(jx*.7,jz*1.3)>cluster*rearness+.18)continue;
-  if(!occ.clear(jx,jz,1.6))continue;occ.claim(jx,jz,1.5);
-  if(hash(jz,jx)<.18){bushes.push({x:jx,z:jz,s:1.2,bloom:hash(jx,1)<.5});stats.bushes++;}
-  else addTree(jx,jz,1.6+hash(jx,jz)*1.0);
+  const s=spot(jx,jz,1.6);if(!s)continue;occ.claim(s[0],s[1],1.5);
+  if(hash(jz,jx)<.18){bushes.push({x:s[0],z:s[1],s:1.2,bloom:hash(jx,1)<.5});stats.bushes++;}
+  else addTree(s[0],s[1],1.6+hash(jx,jz)*1.0);
  }
 
  // 5) Coastal rocks on the flanks (front promenade stays open to the sea).
@@ -153,19 +189,21 @@ export function installBookshopJakubPass({scene,root,R=160,colliders=null,platfo
   const a=i*Math.PI*2/220,ex=Math.sin(a),ez=Math.cos(a);
   const x=ex*101,z=-26+ez*101;
   if(z>40&&Math.abs(x)<52)continue;if(x<-35&&z>-5&&z<70)continue;
-  if(hash(i,4)<.35)continue;if(!occ.clear(x,z,1.2,true)||!occ.clear(ex*96,-26+ez*96,.6,true))continue;
-  rocks.push({x:x+(hash(i,5)-.5)*3,z:z+(hash(i,6)-.5)*3,s:1.4+hash(i,7)*2.4});stats.rocks++;
+  if(hash(i,4)<.35)continue;const s=spot(x,z,1.2,true,5);if(!s||!occ.clear(ex*96,-26+ez*96,.6,true))continue;
+  rocks.push({x:s[0]+(hash(i,5)-.5)*3,z:s[1]+(hash(i,6)-.5)*3,s:1.4+hash(i,7)*2.4});stats.rocks++;
  }
 
  // ---- geometry ----------------------------------------------------------
- const mtx=new THREE.Matrix4(),local=new THREE.Matrix4();
- const inst=(geo,material,list,fn,name)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,material,list.length);im.name=name;im.castShadow=true;im.receiveShadow=true;list.forEach((e,i)=>{fn(e,i,mtx);im.setMatrixAt(i,mtx);});im.instanceMatrix.needsUpdate=true;g.add(im);return im;};
+ const mtx=new THREE.Matrix4(),local=new THREE.Matrix4(),built=[];
+ const inst=(geo,material,list,fn,name)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,material,list.length);im.name=name;im.castShadow=true;im.receiveShadow=true;list.forEach((e,i)=>{fn(e,i,mtx);im.setMatrixAt(i,mtx);});im.instanceMatrix.needsUpdate=true;g.add(im);built.push({im,list,fn,name});return im;};
  const lift=(x,z,y,s,yaw=0)=>{seatMatrix(root,x,z,yaw,1,R,.9,mtx);return mtx.multiply(local.compose(new THREE.Vector3(0,y,0),new THREE.Quaternion(),new THREE.Vector3(s,s,s)));};
  // trees: trunk + three crown blobs
  inst(new THREE.CylinderGeometry(.12,.2,2.2,6).translate(0,1.1,0),M.trunk,trees,(e,i,m)=>{seatMatrix(root,e.x,e.z,e.yaw,e.s,R,.9,m);},'jakub-tree-trunks');
  const crown=new THREE.IcosahedronGeometry(1,1),blobs=[];
- for(const e of trees)for(let k=0;k<3;k++){const a=e.yaw+k*2.1,r=k?.55:0;blobs.push({x:e.x,z:e.z,yaw:e.yaw,s:e.s,ox:Math.cos(a)*r,oy:2.5+(k?-.25:.35),oz:Math.sin(a)*r,r:(k?.85:1.15)*(.9+hash(e.x+k,e.z)*.3),c:crownColors[Math.floor(hash(e.z+k,e.x)*crownColors.length)]});}
- const crowns=inst(crown,M.crown,blobs,(e,i,m)=>{seatMatrix(root,e.x,e.z,e.yaw,e.s,R,.9,m);m.multiply(local.compose(new THREE.Vector3(e.ox,e.oy,e.oz),new THREE.Quaternion(),new THREE.Vector3(e.r,e.r*.82,e.r)));},'jakub-tree-crowns');
+ const makeBlobs=e=>{const out=[];for(let k=0;k<3;k++){const a=e.yaw+k*2.1,r=k?.55:0;out.push({x:e.x,z:e.z,yaw:e.yaw,s:e.s,ox:Math.cos(a)*r,oy:2.5+(k?-.25:.35),oz:Math.sin(a)*r,r:(k?.85:1.15)*(.9+hash(e.x+k,e.z)*.3),c:crownColors[Math.floor(hash(e.z+k,e.x)*crownColors.length)]});}return out;};
+ for(const e of trees)blobs.push(...makeBlobs(e));
+ const crownSeat=(e,i,m)=>{seatMatrix(root,e.x,e.z,e.yaw,e.s,R,.9,m);m.multiply(local.compose(new THREE.Vector3(e.ox,e.oy,e.oz),new THREE.Quaternion(),new THREE.Vector3(e.r,e.r*.82,e.r)));};
+ const crowns=inst(crown,M.crown,blobs,crownSeat,'jakub-tree-crowns');
  if(crowns){blobs.forEach((e,i)=>crowns.setColorAt(i,e.c));crowns.instanceColor.needsUpdate=true;}
  const bush=inst(new THREE.IcosahedronGeometry(.75,1),M.crown,bushes,(e,i,m)=>lift(e.x,e.z,(e.s>1.1?.5:1.0),e.s),'jakub-bushes');
  if(bush){bushes.forEach((e,i)=>bush.setColorAt(i,e.bloom?bloomColors[i%3]:crownColors[i%5]));bush.instanceColor.needsUpdate=true;}
@@ -177,7 +215,7 @@ export function installBookshopJakubPass({scene,root,R=160,colliders=null,platfo
  inst(new THREE.ConeGeometry(.3,.26,4).rotateY(Math.PI/4).translate(0,3.64,0),M.iron,lamps,(e,i,m)=>seatMatrix(root,e.x,e.z,e.yaw,1,R,.9,m),'jakub-lamp-caps');
  const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
  const glowMat=new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55});
- for(const e of lamps){const s=new THREE.Sprite(glowMat);s.position.copy(townSurfacePoint(root,e.x,e.z,R,.9+3.3));s.scale.setScalar(1.7);s.name='jakub-lamp-glow';g.add(s);}
+ for(const e of lamps){const s=new THREE.Sprite(glowMat);s.position.copy(townSurfacePoint(root,e.x,e.z,R,.9+3.3));s.scale.setScalar(1.7);s.name='jakub-lamp-glow';e.glow=s;g.add(s);}
  // crates
  inst(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),M.crate,crates,(e,i,m)=>{seatMatrix(root,e.x,e.z,e.yaw,1,R,.9,m);m.multiply(local.compose(new THREE.Vector3(0,e.y,0),new THREE.Quaternion(),new THREE.Vector3(e.s,e.s,e.s)));},'jakub-crates');
  inst(new THREE.BoxGeometry(1.04,.07,1.04).translate(0,.5,0),M.band,crates,(e,i,m)=>{seatMatrix(root,e.x,e.z,e.yaw,1,R,.9,m);m.multiply(local.compose(new THREE.Vector3(0,e.y,0),new THREE.Quaternion(),new THREE.Vector3(e.s,e.s,e.s)));},'jakub-crate-bands');
@@ -233,6 +271,65 @@ export function installBookshopJakubPass({scene,root,R=160,colliders=null,platfo
   const htfG=new THREE.Group();htfG.name='hard-to-find-terrace';g.add(htfG);
   Object.assign(stats,buildHardToFindTerrace({root,R,g:htfG,bookshop,terrace:BOOKSHOP_TERRACE,occ,platforms,colliders}));
   if(new URLSearchParams(globalThis.location?.search||'').get('htfMerge')!=='0'){const before=htfG.children.length;mergeStaticGroup(htfG,{mergedTag:'htf-terrace'});stats.htfMerged=[before,htfG.children.length];}
+ }
+
+ // 9) Corridor sweep: the occupancy grid is rasterized before the embankment,
+ // freight bridge and the tram crossing's committed spans exist, so a few
+ // placements can still end up on a rail bed. Relocate each offender to the
+ // nearest spot that clears both the grid and the real built geometry.
+ {
+  const RN=/rail-embankment|freight-bridge|freight-spur|tram-static|sleeper|approach-support|freight-coupler/i;
+  const tram=scene.getObjectByName('christchurch-tram-system'),pts=[],vv=new THREE.Vector3(),mi=new THREE.Matrix4(),wm=new THREE.Matrix4(),wp=new THREE.Vector3();
+  scene.updateMatrixWorld(true);
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.geometry?.attributes?.position)return;
+   let rail=RN.test(o.name||'');
+   if(!rail&&tram)for(let p=o;p;p=p.parent)if(p===tram){rail=true;break;}
+   if(!rail)return;
+   const pos=o.geometry.attributes.position,step=Math.max(1,Math.floor(pos.count/900));
+   const take=m=>{for(let i=0;i<pos.count;i+=step){vv.fromBufferAttribute(pos,i).applyMatrix4(m);pts.push(vv.x,vv.y,vv.z);}};
+   if(o.isInstancedMesh)for(let k=0;k<o.count;k++){o.getMatrixAt(k,mi);take(wm.copy(o.matrixWorld).multiply(mi));}
+   else take(o.matrixWorld);
+  });
+  stats.railSwept=0;
+  if(pts.length){
+   const grid=new Map(),CS=8;
+   for(let j=0;j<pts.length;j+=3){const k=Math.floor(pts[j]/CS)+','+Math.floor(pts[j+2]/CS);(grid.get(k)||grid.set(k,[]).get(k)).push(j);}
+   const nearRail=p=>{let d=1e9;for(let a=Math.floor(p.x/CS)-1;a<=Math.floor(p.x/CS)+1;a++)for(let b=Math.floor(p.z/CS)-1;b<=Math.floor(p.z/CS)+1;b++){const c=grid.get(a+','+b);if(!c)continue;for(const j of c){const dx=pts[j]-p.x,dy=pts[j+1]-p.y,dz=pts[j+2]-p.z;if(dy*dy>49)continue;const q=dx*dx+dz*dz;if(q<d)d=q;}}return Math.sqrt(d);};
+   const SWEEP=/tree-trunks|jakub-bushes|coast-rocks|lamp-posts|lamp-lanterns|lamp-caps|jakub-crates|crate-bands|jakub-planters|planter-rims/;
+   stats.railStuck=0;
+   for(const{im,list,fn,name}of built){
+    if(!SWEEP.test(name))continue;
+    let dirty=false;
+    list.forEach((e,i)=>{
+     if(e._moved){fn(e,i,mtx);im.setMatrixAt(i,mtx);dirty=true;return;}
+     fn(e,i,mtx);wp.setFromMatrixPosition(mtx).applyMatrix4(im.matrixWorld);
+     const d=nearRail(wp);if(d<8)(stats.sweepNear??={})[name]=(stats.sweepNear[name]||0)+1;
+     if(d>6.5)return;
+     // a candidate must clear the grid, the corridor polylines AND the real verts —
+     // evaluated at the prop's own seat lift: near the sphere edge .9 vs .2 shifts the
+     // projected point several metres, which is how relocated rocks landed back on track
+     const lift=/coast-rocks/.test(name)?.2:.9;
+     const free=(nx,nz,rm,cm)=>{if(!occ.clear(nx,nz,cm,true)||!railClear(nx,nz,5))return false;seatMatrix(root,nx,nz,e.yaw||0,1,R,lift,mtx);wp.setFromMatrixPosition(mtx).applyMatrix4(im.matrixWorld);return nearRail(wp)>rm;};
+     let s=null;
+     for(const d of[4,7,10,13,17,21,26,32]){for(let a=0;a<8;a++){const nx=e.x+Math.cos(a*.785)*d,nz=e.z+Math.sin(a*.785)*d;if(free(nx,nz,7.5,1.0)){s=[nx,nz];break;}}if(s)break;}
+     if(!s)for(const d of[4,7,10,13,17,21,26,32,40,48]){for(let a=0;a<12;a++){const nx=e.x+Math.cos(a*.5236)*d,nz=e.z+Math.sin(a*.5236)*d;if(free(nx,nz,6,.6)){s=[nx,nz];break;}}if(s)break;}
+     if(!s)for(let rr=20;rr<=95&&!s;rr+=8)for(let a=0;a<48;a++){const nx=Math.sin(a*.1309)*rr,nz=PLAZA_Z+Math.cos(a*.1309)*rr;if(free(nx,nz,6,.6)){s=[nx,nz];break;}}
+     if(!s){stats.railStuck++;return;}
+     const ox=e.x,oz=e.z;for(const q of list)if(q.x===ox&&q.z===oz){q.x=s[0];q.z=s[1];q._moved=1;}
+     if(e.planter){e.planter.x=s[0];e.planter.z=s[1];e.planter._moved=1;}
+     if(e.col)e.col.position.copy(root.localToWorld(townSurfacePoint(root,e.x,e.z,R,1.4)));
+     if(e.glow)e.glow.position.copy(townSurfacePoint(root,e.x,e.z,R,.9+3.3));
+     fn(e,i,mtx);im.setMatrixAt(i,mtx);dirty=true;stats.railSwept++;
+    });
+    if(dirty)im.instanceMatrix.needsUpdate=true;
+   }
+   if(crowns&&trees.some(e=>e._moved)){
+    blobs.length=0;for(const e of trees)blobs.push(...makeBlobs(e));
+    blobs.forEach((e,i)=>{crownSeat(e,i,mtx);crowns.setMatrixAt(i,mtx);crowns.setColorAt(i,e.c);});
+    crowns.instanceMatrix.needsUpdate=true;crowns.instanceColor.needsUpdate=true;
+   }
+  }
  }
 
  // 5) Warmer stone: lift the cool grey ground and plaza toward sunlit sandstone.
