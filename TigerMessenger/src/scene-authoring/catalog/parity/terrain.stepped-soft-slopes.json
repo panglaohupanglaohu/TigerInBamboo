@@ -1,0 +1,399 @@
+{
+ "capability": "terrain.stepped-soft-slopes",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/terrainmesh.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/terrain/stepped-terrain.js",
+  "townscaper-web/REACodeRefactoring/src/world/stepped-terrain-mesh.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c3-layers.js"
+ ],
+ "inputs": {
+  "runs": [
+   "mesaWorld(7)/soft=true/L=0.5",
+   "mesaWorld(7)/soft=true/L=0.42",
+   "mesaWorld(7)/soft=false/L=0.5",
+   "mesaWorld(7)/soft=false/L=0.42",
+   "mesaWorld(3)/soft=true/L=0.5",
+   "mesaWorld(3)/soft=true/L=0.42",
+   "mesaWorld(3)/soft=false/L=0.5",
+   "mesaWorld(3)/soft=false/L=0.42",
+   "testWorld/soft=true/L=0.5",
+   "testWorld/soft=true/L=0.42",
+   "testWorld/soft=false/L=0.5",
+   "testWorld/soft=false/L=0.42"
+  ],
+  "height": "四边格 topOf(world.rock[id])（c3steppedterrain 同口径；world.rock 缺省时用 world.solid），非四边格 0；原版 town = { top: 同一函数 }",
+  "surfaceProbes": "每 7 个格取格心及两处偏移",
+  "stats": "stats 去掉耗时 ms"
+ },
+ "metrics": [
+  {
+   "id": "LAND",
+   "name": "LAND 调色常量",
+   "original": {
+    "grass": "#8fae5f",
+    "grassDark": "#7d9c52",
+    "grassLit": "#a3bd70",
+    "rock": "#9a9284",
+    "rockDark": "#847c70",
+    "rockLit": "#a9a193",
+    "cliff": "#8b8377",
+    "cliffDark": "#736c62",
+    "sand": "#cabf9d",
+    "sandDark": "#b8ac8a",
+    "quay": "#a89f8d"
+   },
+   "refactored": {
+    "grass": "#8fae5f",
+    "grassDark": "#7d9c52",
+    "grassLit": "#a3bd70",
+    "rock": "#9a9284",
+    "rockDark": "#847c70",
+    "rockLit": "#a9a193",
+    "cliff": "#8b8377",
+    "cliffDark": "#736c62",
+    "sand": "#cabf9d",
+    "sandDark": "#b8ac8a",
+    "quay": "#a89f8d"
+   },
+   "equal": true
+  },
+  {
+   "id": "stats",
+   "name": "stats：12 组（mesaWorld(7)/soft=true/L=0.5；mesaWorld(7)/soft=true/L=0.42；mesaWorld(7)/soft=false/L=0.5；mesaWorld(7)/soft=false/L=0.42；mesaWorld(3)/soft=true/L=0.5；mesaWorld(3)/soft=true/L=0.42；mesaWorld(3)/soft=false/L=0.5；mesaWorld(3)/soft=false/L=0.42；testWorld/soft=true/L=0.5；testWorld/soft=true/L=0.42；testWorld/soft=false/L=0.5；testWorld/soft=false/L=0.42）",
+   "original": [
+    {
+     "triangles": 3904,
+     "faces": 1952,
+     "cliffs": 870,
+     "slopes": 25
+    },
+    {
+     "triangles": 3904,
+     "faces": 1952,
+     "cliffs": 870,
+     "slopes": 25
+    },
+    {
+     "triangles": 3954,
+     "faces": 1977,
+     "cliffs": 895,
+     "slopes": 0
+    },
+    {
+     "triangles": 3954,
+     "faces": 1977,
+     "cliffs": 895,
+     "slopes": 0
+    },
+    {
+     "triangles": 3858,
+     "faces": 1929,
+     "cliffs": 866,
+     "slopes": 18
+    },
+    {
+     "triangles": 3858,
+     "faces": 1929,
+     "cliffs": 866,
+     "slopes": 18
+    },
+    {
+     "triangles": 3894,
+     "faces": 1947,
+     "cliffs": 884,
+     "slopes": 0
+    },
+    {
+     "triangles": 3894,
+     "faces": 1947,
+     "cliffs": 884,
+     "slopes": 0
+    },
+    {
+     "triangles": 8660,
+     "faces": 4330,
+     "cliffs": 942,
+     "slopes": 531
+    },
+    {
+     "triangles": 8660,
+     "faces": 4330,
+     "cliffs": 942,
+     "slopes": 531
+    },
+    {
+     "triangles": 9722,
+     "faces": 4861,
+     "cliffs": 1473,
+     "slopes": 0
+    },
+    {
+     "triangles": 9722,
+     "faces": 4861,
+     "cliffs": 1473,
+     "slopes": 0
+    }
+   ],
+   "refactored": [
+    {
+     "triangles": 3904,
+     "faces": 1952,
+     "cliffs": 870,
+     "slopes": 25
+    },
+    {
+     "triangles": 3904,
+     "faces": 1952,
+     "cliffs": 870,
+     "slopes": 25
+    },
+    {
+     "triangles": 3954,
+     "faces": 1977,
+     "cliffs": 895,
+     "slopes": 0
+    },
+    {
+     "triangles": 3954,
+     "faces": 1977,
+     "cliffs": 895,
+     "slopes": 0
+    },
+    {
+     "triangles": 3858,
+     "faces": 1929,
+     "cliffs": 866,
+     "slopes": 18
+    },
+    {
+     "triangles": 3858,
+     "faces": 1929,
+     "cliffs": 866,
+     "slopes": 18
+    },
+    {
+     "triangles": 3894,
+     "faces": 1947,
+     "cliffs": 884,
+     "slopes": 0
+    },
+    {
+     "triangles": 3894,
+     "faces": 1947,
+     "cliffs": 884,
+     "slopes": 0
+    },
+    {
+     "triangles": 8660,
+     "faces": 4330,
+     "cliffs": 942,
+     "slopes": 531
+    },
+    {
+     "triangles": 8660,
+     "faces": 4330,
+     "cliffs": 942,
+     "slopes": 531
+    },
+    {
+     "triangles": 9722,
+     "faces": 4861,
+     "cliffs": 1473,
+     "slopes": 0
+    },
+    {
+     "triangles": 9722,
+     "faces": 4861,
+     "cliffs": 1473,
+     "slopes": 0
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "position",
+   "name": "position：12 组（mesaWorld(7)/soft=true/L=0.5；mesaWorld(7)/soft=true/L=0.42；mesaWorld(7)/soft=false/L=0.5；mesaWorld(7)/soft=false/L=0.42；mesaWorld(3)/soft=true/L=0.5；mesaWorld(3)/soft=true/L=0.42；mesaWorld(3)/soft=false/L=0.5；mesaWorld(3)/soft=false/L=0.42；testWorld/soft=true/L=0.5；testWorld/soft=true/L=0.42；testWorld/soft=false/L=0.5；testWorld/soft=false/L=0.42）",
+   "original": [
+    "ba74bc2a",
+    "cd4e9b86",
+    "330b9e9a",
+    "7a232b51",
+    "9b51e99b",
+    "212890e5",
+    "e4303249",
+    "5c8428f5",
+    "f0bc6e9b",
+    "d75c07c1",
+    "ea6e43b0",
+    "d0d25b6d"
+   ],
+   "refactored": [
+    "ba74bc2a",
+    "cd4e9b86",
+    "330b9e9a",
+    "7a232b51",
+    "9b51e99b",
+    "212890e5",
+    "e4303249",
+    "5c8428f5",
+    "f0bc6e9b",
+    "d75c07c1",
+    "ea6e43b0",
+    "d0d25b6d"
+   ],
+   "equal": true
+  },
+  {
+   "id": "color",
+   "name": "color：12 组（mesaWorld(7)/soft=true/L=0.5；mesaWorld(7)/soft=true/L=0.42；mesaWorld(7)/soft=false/L=0.5；mesaWorld(7)/soft=false/L=0.42；mesaWorld(3)/soft=true/L=0.5；mesaWorld(3)/soft=true/L=0.42；mesaWorld(3)/soft=false/L=0.5；mesaWorld(3)/soft=false/L=0.42；testWorld/soft=true/L=0.5；testWorld/soft=true/L=0.42；testWorld/soft=false/L=0.5；testWorld/soft=false/L=0.42）",
+   "original": [
+    "307ae379",
+    "307ae379",
+    "e8932bad",
+    "e8932bad",
+    "496ce299",
+    "496ce299",
+    "5f024cc9",
+    "5f024cc9",
+    "127afd01",
+    "127afd01",
+    "459d7449",
+    "459d7449"
+   ],
+   "refactored": [
+    "307ae379",
+    "307ae379",
+    "e8932bad",
+    "e8932bad",
+    "496ce299",
+    "496ce299",
+    "5f024cc9",
+    "5f024cc9",
+    "127afd01",
+    "127afd01",
+    "459d7449",
+    "459d7449"
+   ],
+   "equal": true
+  },
+  {
+   "id": "aGlow",
+   "name": "aGlow：12 组（mesaWorld(7)/soft=true/L=0.5；mesaWorld(7)/soft=true/L=0.42；mesaWorld(7)/soft=false/L=0.5；mesaWorld(7)/soft=false/L=0.42；mesaWorld(3)/soft=true/L=0.5；mesaWorld(3)/soft=true/L=0.42；mesaWorld(3)/soft=false/L=0.5；mesaWorld(3)/soft=false/L=0.42；testWorld/soft=true/L=0.5；testWorld/soft=true/L=0.42；testWorld/soft=false/L=0.5；testWorld/soft=false/L=0.42）",
+   "original": [
+    "2076b3c5",
+    "2076b3c5",
+    "c1620b35",
+    "c1620b35",
+    "00b86635",
+    "00b86635",
+    "a4a8ce15",
+    "a4a8ce15",
+    "72d8da25",
+    "72d8da25",
+    "a454ccf5",
+    "a454ccf5"
+   ],
+   "refactored": [
+    "2076b3c5",
+    "2076b3c5",
+    "c1620b35",
+    "c1620b35",
+    "00b86635",
+    "00b86635",
+    "a4a8ce15",
+    "a4a8ce15",
+    "72d8da25",
+    "72d8da25",
+    "a454ccf5",
+    "a454ccf5"
+   ],
+   "equal": true
+  },
+  {
+   "id": "normal",
+   "name": "normal：12 组（mesaWorld(7)/soft=true/L=0.5；mesaWorld(7)/soft=true/L=0.42；mesaWorld(7)/soft=false/L=0.5；mesaWorld(7)/soft=false/L=0.42；mesaWorld(3)/soft=true/L=0.5；mesaWorld(3)/soft=true/L=0.42；mesaWorld(3)/soft=false/L=0.5；mesaWorld(3)/soft=false/L=0.42；testWorld/soft=true/L=0.5；testWorld/soft=true/L=0.42；testWorld/soft=false/L=0.5；testWorld/soft=false/L=0.42）",
+   "original": [
+    "e58dbc37",
+    "4a61266b",
+    "c88de67b",
+    "388c4967",
+    "8bb44266",
+    "0420fce6",
+    "95011e9a",
+    "519d01fa",
+    "dc28d4b5",
+    "3e229af5",
+    "5a979dda",
+    "e9836081"
+   ],
+   "refactored": [
+    "e58dbc37",
+    "4a61266b",
+    "c88de67b",
+    "388c4967",
+    "8bb44266",
+    "0420fce6",
+    "95011e9a",
+    "519d01fa",
+    "dc28d4b5",
+    "3e229af5",
+    "5a979dda",
+    "e9836081"
+   ],
+   "equal": true
+  },
+  {
+   "id": "surfaceAt",
+   "name": "surfaceAt：12 组（mesaWorld(7)/soft=true/L=0.5；mesaWorld(7)/soft=true/L=0.42；mesaWorld(7)/soft=false/L=0.5；mesaWorld(7)/soft=false/L=0.42；mesaWorld(3)/soft=true/L=0.5；mesaWorld(3)/soft=true/L=0.42；mesaWorld(3)/soft=false/L=0.5；mesaWorld(3)/soft=false/L=0.42；testWorld/soft=true/L=0.5；testWorld/soft=true/L=0.42；testWorld/soft=false/L=0.5；testWorld/soft=false/L=0.42）",
+   "original": [
+    "672dd034",
+    "5d8e43cd",
+    "672dd034",
+    "5d8e43cd",
+    "aabba2d2",
+    "26e1b3da",
+    "aabba2d2",
+    "26e1b3da",
+    "5b9024b7",
+    "6755bb31",
+    "5b9024b7",
+    "6755bb31"
+   ],
+   "refactored": [
+    "672dd034",
+    "5d8e43cd",
+    "672dd034",
+    "5d8e43cd",
+    "aabba2d2",
+    "26e1b3da",
+    "aabba2d2",
+    "26e1b3da",
+    "5b9024b7",
+    "6755bb31",
+    "5b9024b7",
+    "6755bb31"
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "topOf-input",
+   "original": "buildTerrainMesh({ town }) 只认 Town 对象 town.top(cell)",
+   "refactored": "另收 topOf(cell) 函数（显示层用岩石层列顶喂入），算法拆到 terrain/stepped-terrain.js 纯数组 + world/ 层包 three",
+   "note": "输入接口扩展；同一高度下几何 / 颜色 / 法线 / 统计 / surfaceAt 逐值对拍",
+   "metrics": []
+  }
+ ],
+ "basis": "同一高度场两边建网格，顶点属性逐值哈希 + 统计 + 地面采样"
+}

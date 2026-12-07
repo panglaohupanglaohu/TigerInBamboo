@@ -21,7 +21,8 @@ import { top } from './ops.js';
 import { towerTops, terraceEdges, fieldCells, yardCells, lighthouseSite } from './r61.js';
 
 const Lh = (host) => host.levelHeight ?? 0.5;
-const rgb = (c) => new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
+// 实测色是 sRGB 0–255；与其他层一致按 sRGB 转进工作色空间（直接当线性值会偏浅）
+const rgb = (c) => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const setT = (mesh, i, x, y, z, sx, sy, sz, ry = 0) => {
   _q.setFromEuler(_e.set(0, ry, 0)); _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); mesh.setMatrixAt(i, _m);

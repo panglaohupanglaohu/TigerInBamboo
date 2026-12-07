@@ -1,0 +1,284 @@
+{
+ "capability": "world.occupancy-mask",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "world",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/occmask.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/occmask.js"
+ ],
+ "inputs": {
+  "world": "mesaWorld(7) → R occMaskFromWorld({step:0.5,L:0.5,coarse:2})，叶子逐个 set 进原版 OccMask",
+  "dims": [
+   64,
+   11,
+   56
+  ],
+  "islands": [
+   [
+    40,
+    16,
+    24
+   ],
+   [
+    24,
+    12,
+    24
+   ],
+   [
+    64,
+    20,
+    30
+   ]
+  ],
+  "bars": [
+   [
+    20,
+    4,
+    40
+   ],
+   [
+    8,
+    4,
+    70
+   ],
+   [
+    70,
+    4,
+    20
+   ]
+  ],
+  "benchN": 20000,
+  "has2Probe": "lcg(1) 4000 次"
+ },
+ "metrics": [
+  {
+   "id": "world.summary",
+   "name": "occMaskFromWorld(mesaWorld 7) 的叶子写进原版 OccMask(64×11×56)：n / cn / popcount / 叶子 / 粗格 / 空位",
+   "original": {
+    "n": 3097,
+    "cn": 509,
+    "count": 3097,
+    "leaf": "cda4a965",
+    "coarse": "a5585b67",
+    "free": "bfd14af9"
+   },
+   "refactored": {
+    "n": 3097,
+    "cn": 509,
+    "count": 3097,
+    "leaf": "cda4a965",
+    "coarse": "a5585b67",
+    "free": "bfd14af9"
+   },
+   "equal": true
+  },
+  {
+   "id": "world.has2",
+   "name": "同一批 4000 个查询的两级 has2 命中与粗格排除",
+   "original": {
+    "hit": 322,
+    "coarseHits": 3571
+   },
+   "refactored": {
+    "hit": 322,
+    "coarseHits": 3571
+   },
+   "equal": true
+  },
+  {
+   "id": "makeIsland",
+   "name": "makeIsland 40×16×24 / 24×12×24 / 64×20×30",
+   "original": [
+    {
+     "n": 1261,
+     "cn": 593,
+     "count": 831,
+     "leaf": "5817ed26",
+     "coarse": "8e1bedea",
+     "free": "8b59360a"
+    },
+    {
+     "n": 630,
+     "cn": 137,
+     "count": 630,
+     "leaf": "cbbab33a",
+     "coarse": "65995e00",
+     "free": "2813e130"
+    },
+    {
+     "n": 2910,
+     "cn": 1949,
+     "count": 1179,
+     "leaf": "0548d93a",
+     "coarse": "a5741d60",
+     "free": "83b1b6b8"
+    }
+   ],
+   "refactored": [
+    {
+     "n": 1237,
+     "cn": 246,
+     "count": 1237,
+     "leaf": "8eeed984",
+     "coarse": "94f67e74",
+     "free": "8b59360a"
+    },
+    {
+     "n": 630,
+     "cn": 137,
+     "count": 630,
+     "leaf": "cbbab33a",
+     "coarse": "65995e00",
+     "free": "2813e130"
+    },
+    {
+     "n": 2873,
+     "cn": 511,
+     "count": 2873,
+     "leaf": "94484647",
+     "coarse": "3a524f5e",
+     "free": "83b1b6b8"
+    }
+   ],
+   "equal": false
+  },
+  {
+   "id": "bench",
+   "name": "bench(20000) 命中与粗格排除率（不比计时）",
+   "original": [
+    {
+     "hits": [
+      1079,
+      1079
+     ],
+     "exclude": 0.917682
+    },
+    {
+     "hits": [
+      1853,
+      1853
+     ],
+     "exclude": 0.84
+    },
+    {
+     "hits": [
+      620,
+      620
+     ],
+     "exclude": 0.955364
+    }
+   ],
+   "refactored": [
+    {
+     "hits": [
+      1636,
+      1636
+     ],
+     "exclude": 0.872909
+    },
+    {
+     "hits": [
+      1853,
+      1853
+     ],
+     "exclude": 0.84
+    },
+    {
+     "hits": [
+      1543,
+      1543
+     ],
+     "exclude": 0.891818
+    }
+   ],
+   "equal": false
+  },
+  {
+   "id": "bars",
+   "name": "长条体量 20×4×40 / 8×4×70 / 70×4×20 规则写入后 n / popcount / 叶子 / 粗格 / 读回正确格数",
+   "original": [
+    {
+     "n": 160,
+     "count": 160,
+     "leaf": 223,
+     "coarse": 160,
+     "correct": 3137,
+     "total": 3200
+    },
+    {
+     "n": 112,
+     "count": 112,
+     "leaf": 246,
+     "coarse": 118,
+     "correct": 2106,
+     "total": 2240
+    },
+    {
+     "n": 280,
+     "count": 80,
+     "leaf": 80,
+     "coarse": 80,
+     "correct": 5400,
+     "total": 5600
+    }
+   ],
+   "refactored": [
+    {
+     "n": 160,
+     "count": 160,
+     "leaf": 160,
+     "coarse": 160,
+     "correct": 3200,
+     "total": 3200
+    },
+    {
+     "n": 112,
+     "count": 112,
+     "leaf": 112,
+     "coarse": 112,
+     "correct": 2240,
+     "total": 2240
+    },
+    {
+     "n": 280,
+     "count": 280,
+     "leaf": 280,
+     "coarse": 280,
+     "correct": 5600,
+     "total": 5600
+    }
+   ],
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "bug-fix",
+   "id": "word-axis",
+   "original": "wx = ceil(nx/32)、cwx = ceil(cx/32)，但位下标按 k（z 轴）取、字下标按 (i·ny+j)·wx 走：nz > 32·ceil(nx/32) 时 k>>5 越过本行字宽，写进下一 (i,j) 行（串位、读回错格）；bits 只开 wx·ny·nz 个字，nx > nz 时尾部 i 的写越界被 Uint32Array 静默丢弃（n 计数照加、count() popcount 偏少）",
+   "refactored": "wx = ceil(nz/32)、cwx = ceil(cz/32)（字宽按打位的 z 轴），has/set 另加 inside() 边界",
+   "note": "实测见 bars / 受影响指标：原版读回正确格数 < 总格数即串位",
+   "metrics": [
+    "makeIsland",
+    "bench",
+    "bars"
+   ]
+  },
+  {
+   "kind": "scope",
+   "id": "world-adapter",
+   "original": "makeIsland 合成岛",
+   "refactored": "occMaskFromWorld 把共享 World 体素落到 step 方格 + placeableCells",
+   "note": "世界接线是重构新增；其产出的叶子集合已写入原版 OccMask 对拍位集操作",
+   "metrics": []
+  }
+ ],
+ "basis": "同一叶子集合两边位集逐项比 + 合成岛 + 长条体量暴露字宽轴"
+}

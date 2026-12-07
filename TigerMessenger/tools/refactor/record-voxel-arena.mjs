@@ -11,6 +11,10 @@ import fs from 'node:fs';
 import { CAPABILITIES } from '../../../townscaper-web/REACodeRefactoring/src/capabilities/registry.js';
 import { top, ground, isSolid, isRock, setVoxel, cloneWorldData } from '../../../townscaper-web/REACodeRefactoring/src/capabilities/ops.js';
 
+// 注册表后来又登记了第 57/58/61/62 批能力（擂台在 record-registry-arena.mjs，用实践目标场景）；本擂台只管最早这 13 个，
+// 显式钉住，免得重跑时把别的能力按 9×9 小岛判成「未过」覆盖掉它们的指针。
+const VOXEL_ARENA_IDS = ['terrain.arch', 'terrain.overhang', 'terrain.seastack', 'terrain.tunnel', 'terrain.ledge', 'build.lighthouse', 'build.assembly',
+  'terrain.shrub-texture', 'water.volume', 'build.lighthouse-light', 'effects.smoke', 'grid.contours', 'world.openness'];
 const N = 9, cid = (x, y) => y * N + x;
 const ARENA_SEED = 20261125;
 
@@ -62,7 +66,7 @@ function voxelDelta(before, w) {
 
 const day = new Date().toISOString().slice(0, 10);
 const results = [];
-for (const cap of CAPABILITIES) {
+for (const cap of CAPABILITIES.filter((c) => VOXEL_ARENA_IDS.includes(c.meta.id))) {
   const w = arenaWorld();
   const targets = cap.match(w, {}, {});
   const entry = { id: cap.meta.id, name: cap.meta.name, kind2: cap.meta.kind2 || 'geometry', layer3d: cap.meta.layer3d || null, targets: targets.length, tried: targets.length };

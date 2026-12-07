@@ -1,0 +1,187 @@
+{
+ "capability": "build.tower-crown",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/towercrown.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/tower-crown.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "towerTops": 5,
+  "scales": [
+   1,
+   0.006987,
+   0.006272,
+   0.007127,
+   0.005288,
+   0.006597
+  ],
+  "draw": "记录型 2D ctx 桩 512²"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 塔冠常数",
+   "original": {
+    "shaftW": 85,
+    "overhang": 17,
+    "overhangRatio": 0.2,
+    "crownH": 55,
+    "crownRatio": 0.65,
+    "capSmallH": 17,
+    "capBlockH": 38,
+    "wireOffset": 7,
+    "wireLen": 220,
+    "wireLenRatio": 2.6,
+    "wireW": 2,
+    "wireWRatio": 0.024,
+    "beadD": 5,
+    "beadRatio": 0.06,
+    "merlonPitch": 12,
+    "merlonH": 4
+   },
+   "refactored": {
+    "shaftW": 85,
+    "overhang": 17,
+    "overhangRatio": 0.2,
+    "crownH": 55,
+    "crownRatio": 0.65,
+    "capSmallH": 17,
+    "capBlockH": 38,
+    "wireOffset": 7,
+    "wireLen": 220,
+    "wireLenRatio": 2.6,
+    "wireW": 2,
+    "wireWRatio": 0.024,
+    "beadD": 5,
+    "beadRatio": 0.06,
+    "merlonPitch": 12,
+    "merlonH": 4
+   },
+   "equal": true
+  },
+  {
+   "id": "clamp-lerp",
+   "name": "clamp / lerp",
+   "original": [
+    3,
+    0,
+    3
+   ],
+   "refactored": [
+    3,
+    0,
+    3
+   ],
+   "equal": true
+  },
+  {
+   "id": "profile-merlons",
+   "name": "crownProfile + merlons（显示层口径，k = 1 与测试岛 5 个塔顶格）",
+   "original": {
+    "sha1": "2ec189a712400588",
+    "bytes": 3260
+   },
+   "refactored": {
+    "sha1": "2ec189a712400588",
+    "bytes": 3260
+   },
+   "equal": true
+  },
+  {
+   "id": "wire-points",
+   "name": "wirePoints 三组参数",
+   "original": {
+    "sha1": "7a0dfc11741f1d2d",
+    "bytes": 582
+   },
+   "refactored": {
+    "sha1": "7a0dfc11741f1d2d",
+    "bytes": 582
+   },
+   "equal": true
+  },
+  {
+   "id": "draw-default",
+   "name": "drawTower(ctx, {}) 调用日志",
+   "original": {
+    "log": {
+     "calls": 71,
+     "sha1": "a2c6781759220cd9"
+    },
+    "ret": {
+     "crownH": 78,
+     "overhang": 24,
+     "overhangRatio": 0.005,
+     "wireLenPx": 310.588235,
+     "wireLenRatio": 2.59
+    }
+   },
+   "refactored": {
+    "log": {
+     "calls": 71,
+     "sha1": "a2c6781759220cd9"
+    },
+    "ret": {
+     "crownH": 78,
+     "overhang": 24,
+     "overhangRatio": 0.005,
+     "wireLenPx": 310.588235,
+     "wireLenRatio": 2.59
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "draw-variant",
+   "name": "drawTower(ctx, {x:200,y:420,shaftW:85,shaftH:240,wireT:0.5,seed:9}) 调用日志",
+   "original": {
+    "log": {
+     "calls": 71,
+     "sha1": "fd97c87125fa4225"
+    },
+    "ret": {
+     "crownH": 55.25,
+     "overhang": 17,
+     "overhangRatio": 0.009,
+     "wireLenPx": 220,
+     "wireLenRatio": 2.59
+    }
+   },
+   "refactored": {
+    "log": {
+     "calls": 71,
+     "sha1": "fd97c87125fa4225"
+    },
+    "ret": {
+     "crownH": 55.25,
+     "overhang": 17,
+     "overhangRatio": 0.009,
+     "wireLenPx": 220,
+     "wireLenRatio": 2.59
+    }
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "tower-tops",
+   "original": "原版只有 2D 画法（towercrownlab 里手放一根塔），没有在岛上选塔的代码",
+   "refactored": "r61.js towerTops(w, minTop=4)：top ≥ 4、顶是建筑、高于全部边邻格；测试岛上命中 5 格",
+   "note": "选址是 R 新增的世界适配，原版无同一行为可对拍；剖面 / 垛口 / 垂线 / 画法与原版逐项相等"
+  }
+ ],
+ "basis": "原版 towercrown.js 与重构 build/tower-crown.js 在同一组塔宽（含显示层按格半径换算的尺度）、垂线参数和画布调用上逐项实跑；R 只多了 r61 的选塔规则。"
+}

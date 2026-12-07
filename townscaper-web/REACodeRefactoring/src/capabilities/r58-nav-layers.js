@@ -66,7 +66,7 @@ export const FACTORIES = {
     const { group, dispose } = layerShell(host, 'r58-crowd-fluid');
     const geo = new THREE.ConeGeometry(.07, .22, 5); geo.translate(0, .11, 0);
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-    let inst = null, nav = null, field = null, fd = null, agents = [], spawns = [], goal = null, stats = { steps: 0, peakRho: 0, arrived: 0, left: 0 };
+    let inst = null, nav = null, field = null, fd = null, pf = null, agents = [], spawns = [], goal = null, stats = { steps: 0, peakRho: 0, arrived: 0, left: 0 };
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
     const spawn = (a, i) => {
       const s = spawns[i % spawns.length], r = .35 * Math.sqrt(((i * 7919) % 97) / 97), t = i * 2.399;
@@ -92,13 +92,16 @@ export const FACTORIES = {
         const G = T.G; spawns = T.S;
         goal = { x: G[0], z: G[1], r: .45 };
         field = buildVertexField(nav.mesh, { goal, slow: CROWD_FLUID.slow }); fd = buildFaceDirs(nav.mesh, field);
+        // 顶点场会经「只共一个角顶点」的两段垂直坡道漏过去（面并不相邻），梯度把人领进死胡同坡道；
+        // 用纯面邻接 Dijkstra 的面级树兜底（guardedFlowAt），只在顶点场方向走不出更近的相邻面时改朝树出口走。
+        pf = buildPolyField(nav.mesh, locate(nav.mesh, G[0], G[1]), null, { slow: CROWD_FLUID.slow });
         spawns = spawns.filter(([x, z]) => { const p = locate(nav.mesh, x, z); return nav.mesh.polys[p].vs.some((v) => Number.isFinite(field.dist[v])); });
         const n = 48; for (let i = 0; i < n; i++) { const a = { id: i }; spawn(a, i); agents.push(a); }
         inst = new THREE.InstancedMesh(geo, mat, n); inst.frustumCulled = false; group.add(inst); draw();
       },
       update(dt) {
         if (!inst || !(dt > 0)) return;
-        const r = stepCrowd(nav.mesh, field, agents, Math.min(dt, 1 / 20), { speed: .9, faceDirs: fd, align: CROWD_FLUID.align, pressure: CROWD_FLUID.pressure, rest: CROWD_FLUID.rest, slow: CROWD_FLUID.slow });
+        const r = stepCrowd(nav.mesh, field, agents, Math.min(dt, 1 / 20), { speed: .9, faceDirs: fd, polyField: pf, align: CROWD_FLUID.align, pressure: CROWD_FLUID.pressure, rest: CROWD_FLUID.rest, slow: CROWD_FLUID.slow });
         stats.steps++; stats.peakRho = Math.max(stats.peakRho, r.peakRho); stats.left += r.left;
         agents.forEach((a, i) => { if (a.poly < 0 || Math.hypot(a.x - goal.x, a.z - goal.z) < goal.r) { if (a.poly >= 0) stats.arrived++; spawn(a, i + stats.steps); } });
         draw();

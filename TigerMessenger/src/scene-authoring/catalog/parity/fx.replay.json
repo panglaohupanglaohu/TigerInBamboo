@@ -1,0 +1,193 @@
+{
+ "capability": "fx.replay",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "fx",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/bindchain.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/node-graph-runtime.js",
+  "TigerMessenger/src/system-workshop/fx/capabilities.js"
+ ],
+ "inputs": {
+  "schedule": {
+   "frames": 1200,
+   "toggles": {
+    "10": true,
+    "200": false,
+    "230": true,
+    "700": false
+   }
+  },
+  "fps": [
+   30,
+   60,
+   144
+  ],
+  "chain": "原版 MEASURED 参数（226.9 / −33.8 / speed 20 / x −5）",
+  "counting": "重构侧把每个节点的 eval 包一层计数（调用原函数，返回值不变）"
+ },
+ "metrics": [
+  {
+   "id": "trace.y",
+   "name": "逐帧 y 轨迹哈希（原版 buildChain 脏传播链 vs 重构 NodeGraph 拓扑全量求值，fps 30/60/144，1200 帧，4 次 toggle）",
+   "original": [
+    "d8096d46",
+    "b080fb13",
+    "50bc6456"
+   ],
+   "refactored": [
+    "2b98b516",
+    "5e64ee63",
+    "686f5846"
+   ],
+   "equal": false
+  },
+  {
+   "id": "trace.y.fromToggle",
+   "name": "同上，只取第一次 toggle（第 10 帧）起的轨迹",
+   "original": [
+    "b1a99d16",
+    "74ac9663",
+    "132e8046"
+   ],
+   "refactored": [
+    "b1a99d16",
+    "74ac9663",
+    "132e8046"
+   ],
+   "equal": true
+  },
+  {
+   "id": "trace.y0",
+   "name": "第 0 帧输出 y（链刚建好、bool 未动）",
+   "original": [
+    0,
+    0,
+    0
+   ],
+   "refactored": [
+    226.9,
+    226.9,
+    226.9
+   ],
+   "equal": false
+  },
+  {
+   "id": "trace.final",
+   "name": "末帧位置 (x,y)",
+   "original": [
+    [
+     -5,
+     226.9
+    ],
+    [
+     -5,
+     183.566667
+    ],
+    [
+     -5,
+     208.844444
+    ]
+   ],
+   "refactored": [
+    [
+     -5,
+     226.9
+    ],
+    [
+     -5,
+     183.566667
+    ],
+    [
+     -5,
+     208.844444
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "settle.frame",
+   "name": "第 10 帧 toggle(true) 后首次精确到位的帧号",
+   "original": [
+    461,
+    -1,
+    -1
+   ],
+   "refactored": [
+    461,
+    -1,
+    -1
+   ],
+   "equal": true
+  },
+  {
+   "id": "event.fires",
+   "name": "下游发值次数（原版 Vector2Event fires / 重构 sink calls）",
+   "original": [
+    844,
+    1190,
+    1190
+   ],
+   "refactored": [
+    845,
+    1191,
+    1191
+   ],
+   "equal": false
+  },
+  {
+   "id": "evals",
+   "name": "节点求值总次数（原版只算脏节点；重构每帧拓扑序全量求值）",
+   "original": [
+    1696,
+    2388,
+    2388
+   ],
+   "refactored": [
+    8428,
+    8428,
+    8428
+   ],
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "replay-pipeline",
+   "original": "bindchain.js 只有一条固定四节点链；undostack.js 是命令日志 seek，不是节点图执行",
+   "refactored": "fx.replay 用 NodeGraph 把当前管线步骤接成 scan→s0→…→sN 的 +1 链，tick N 帧并记录 trace / stable 到 site.plan.replay",
+   "note": "把管线步骤画成节点图、回放记录的格式原版无对应；只对拍它依赖的 NodeGraph 求值引擎（用原版同一条 bool→select→lerp→compose→event 链）",
+   "metrics": []
+  },
+  {
+   "kind": "rule",
+   "id": "full-vs-dirty-eval",
+   "original": "脏标记 + 拉取：只有被标脏的节点重算，Lerp 不动的帧整条链不碰（总求值 30fps:1696 60fps:2388 144fps:2388）",
+   "refactored": "NodeGraph.tick 每帧按拓扑序把 7 个节点（另含两个 constant 源）全部求值一次（总求值 30fps:8428 60fps:8428 144fps:8428）；输出端 sink 用\"值变了才回调\"保持发值次数一致",
+   "note": "求值策略不同，可观测输出（轨迹 / 到位帧 / 发值次数）逐帧一致",
+   "metrics": [
+    "evals"
+   ]
+  },
+  {
+   "kind": "rule",
+   "id": "initial-output",
+   "original": "buildChain 建好后 Compose.out 初值是 [composeX, 0]，Lerp 没动过之前 tick 不刷下游，所以 toggle 前的 30fps:10 帧 60fps:10 帧 144fps:10 帧 pos.y 读出 0（实际滑块停在 onFalse）；Event 也不发初值",
+   "refactored": "buildToggleChain 建图后立即 evaluate(0)，compose 第 0 帧就是 onFalse=226.9，sink 首次求值就发一次初始位置（发值次数 +1）",
+   "note": "实测差异只在第一次 toggle 之前（最后一个不等帧 9/9/9），第 10 帧起轨迹逐帧相等；重构的初值与原版 MEASURED 的静止顶位 226.9 一致",
+   "metrics": [
+    "trace.y",
+    "trace.y0",
+    "event.fires"
+   ]
+  }
+ ],
+ "basis": "fx.replay 实际执行的 NodeGraph 引擎与原版 bindchain 节点链在同一 toggle 时间表下逐帧对照；回放记录格式为 scope"
+}

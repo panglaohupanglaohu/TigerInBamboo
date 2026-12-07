@@ -1,0 +1,312 @@
+{
+ "capability": "effects.birds",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "animals",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/birds.js",
+  "townscaper-web/REACode/src/town.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/life/birds.js",
+  "townscaper-web/REACodeRefactoring/src/core/spatial.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2-layers.js"
+ ],
+ "inputs": {
+  "town": "原版首屏小镇：重构 World(decorateCells(buildQuadGrid({radius:10,hexSize:1}))) + generateDemo(seed 20261031, scheme 0)（legacy 口径，与原版 demo.js 逐格同，见 REACodeRefactoring/tests/r58-demo.mjs），同一个 World 喂两边",
+  "island": "岩石台地对照：REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "geometry": "两边吃同一份屋顶几何：重构 ridgeGeometryFromWorld(levelHeight .5)（原版用烘好的城镇网格，node 下没有，故用能力层同款几何）",
+  "birds": "new Birds({town: 共享 World, grid, index: 各自 buildCellIndex, levelHeight .5, seed 7})，refresh(同一几何) 后 update(1/30) × 1200 帧",
+  "rock": "岩石台地 2770 格：把 topIsBuilt 恒真造一份含岩石顶的屋顶几何再 refresh",
+  "pointInQuad": "小镇 1306 格（边数 4）× 格心 + 角点内外 5% 共 11754 个探针；另加一个五边形 6 个探针"
+ },
+ "metrics": [
+  {
+   "id": "perches",
+   "name": "同一几何上的栖位（xyz / dir / cell / peak）",
+   "original": {
+    "n": 221,
+    "hash": "e418ddb6"
+   },
+   "refactored": {
+    "n": 221,
+    "hash": "e418ddb6"
+   },
+   "equal": true
+  },
+  {
+   "id": "birds.init",
+   "name": "refresh 后鸟群（数量 / 状态 / 位置 / 朝向）",
+   "original": {
+    "n": 96,
+    "states": "ssfssffssfssssssfsssssfssfsssssssssssfssssfsfssffsssfsssssssssffsssssssssssfsssssfssssfffssssfsf",
+    "hash": "c8ad0aca"
+   },
+   "refactored": {
+    "n": 96,
+    "states": "ssfssffssfssssssfsssssfssfsssssssssssfssssfsfssffsssfsssssssssffsssssssssssfsssssfssssfffssssfsf",
+    "hash": "c8ad0aca"
+   },
+   "equal": true
+  },
+  {
+   "id": "birds.t40",
+   "name": "40 秒后鸟群逐只",
+   "original": {
+    "n": 96,
+    "states": "lfslssssslstslssltsssffssfssffsfsffsfffsllsfsssffsslssfssffssslsffslffssflftssfsfsfssssfssssssff",
+    "hash": "40f186ce"
+   },
+   "refactored": {
+    "n": 96,
+    "states": "lfslssssslstslssltsssffssfssffsfsffsfffsllsfsssffsslssfssffssslsffslffssflftssfsfsfssssfssssssff",
+    "hash": "40f186ce"
+   },
+   "equal": true
+  },
+  {
+   "id": "instances.t40",
+   "name": "40 秒后停鸟 / 飞鸟实例矩阵与翅膀属性",
+   "original": {
+    "sit": 52,
+    "fly": 44,
+    "sitHash": "ec62e82b",
+    "flyHash": "33877566",
+    "wing": "24df8c68"
+   },
+   "refactored": {
+    "sit": 52,
+    "fly": 44,
+    "sitHash": "ec62e82b",
+    "flyHash": "33877566",
+    "wing": "24df8c68"
+   },
+   "equal": true
+  },
+  {
+   "id": "stats",
+   "name": "stats",
+   "original": {
+    "sit": 52,
+    "takeoff": 3,
+    "fly": 30,
+    "land": 11,
+    "perches": 221
+   },
+   "refactored": {
+    "sit": 52,
+    "takeoff": 3,
+    "fly": 30,
+    "land": 11,
+    "perches": 221
+   },
+   "equal": true
+  },
+  {
+   "id": "states.seen",
+   "name": "40 秒内走过的状态",
+   "original": [
+    "fly",
+    "land",
+    "sit",
+    "takeoff"
+   ],
+   "refactored": [
+    "fly",
+    "land",
+    "sit",
+    "takeoff"
+   ],
+   "equal": true
+  },
+  {
+   "id": "materials",
+   "name": "五个实例网格的材质与网格标志",
+   "original": [
+    {
+     "type": "MeshLambertMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": false,
+     "depthWrite": true,
+     "renderOrder": 0,
+     "castShadow": true,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshBasicMaterial",
+     "color": "3a3833",
+     "side": 1,
+     "transparent": false,
+     "depthWrite": true,
+     "renderOrder": 0,
+     "castShadow": false,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshLambertMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": false,
+     "depthWrite": true,
+     "renderOrder": 0,
+     "castShadow": false,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshBasicMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": true,
+     "depthWrite": false,
+     "renderOrder": 1,
+     "castShadow": false,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshBasicMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": true,
+     "depthWrite": false,
+     "renderOrder": 1,
+     "castShadow": false,
+     "frustumCulled": false
+    }
+   ],
+   "refactored": [
+    {
+     "type": "MeshLambertMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": false,
+     "depthWrite": true,
+     "renderOrder": 0,
+     "castShadow": true,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshBasicMaterial",
+     "color": "3a3833",
+     "side": 1,
+     "transparent": false,
+     "depthWrite": true,
+     "renderOrder": 0,
+     "castShadow": false,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshLambertMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": false,
+     "depthWrite": true,
+     "renderOrder": 0,
+     "castShadow": false,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshBasicMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": true,
+     "depthWrite": false,
+     "renderOrder": 1,
+     "castShadow": false,
+     "frustumCulled": false
+    },
+    {
+     "type": "MeshBasicMaterial",
+     "color": "ffffff",
+     "side": 2,
+     "transparent": true,
+     "depthWrite": false,
+     "renderOrder": 1,
+     "castShadow": false,
+     "frustumCulled": false
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "reflection",
+   "name": "倒影组镜像",
+   "original": -1,
+   "refactored": -1,
+   "equal": true
+  },
+  {
+   "id": "pointInQuad.island",
+   "name": "小镇网格格点内判定",
+   "original": "ca4ece6d",
+   "refactored": "ca4ece6d",
+   "equal": true
+  },
+  {
+   "id": "rock.perches",
+   "name": "含岩石顶的几何：栖位数 / 落在岩石台地上的栖位 / 鸟数",
+   "original": {
+    "perches": 8921,
+    "onRock": 8921,
+    "birds": 96
+   },
+   "refactored": {
+    "perches": 0,
+    "onRock": 0,
+    "birds": 8
+   },
+   "equal": false
+  },
+  {
+   "id": "pointInQuad.pentagon",
+   "name": "五边形探针内判定",
+   "original": "100000",
+   "refactored": "111100",
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "rock-not-roof",
+   "metrics": [
+    "rock.perches"
+   ],
+   "original": "findRoofPerches 的 isRoofCell = town.top(c) ≥ 2（岩石台地顶也算屋顶）",
+   "refactored": "isRoofCell = top(c) ≥ 2 且 topIsBuilt(c)（只停房顶，不停岩石台地）",
+   "note": "同一份含岩石顶的几何：原版 8921 个栖位落在岩石台地上，重构 0；栖位少了鸟数也跟着少（min(96, 0.75·栖位+8)）。"
+  },
+  {
+   "kind": "rule",
+   "id": "point-in-polygon",
+   "metrics": [
+    "pointInQuad.pentagon"
+   ],
+   "original": "town.js pointInQuad 只看前 4 条边（i < 4，pts[(i+1)%4]）",
+   "refactored": "core/spatial.js pointInQuad 看全部 n 条边",
+   "note": "四边格上逐探针相同（pointInQuad.island）；只在非四边形上不同。小镇网格的格边数为 4，鸟群对拍不受影响。"
+  },
+  {
+   "kind": "composition",
+   "id": "render-mode",
+   "metrics": [],
+   "original": "材质是裸 ShaderMaterial",
+   "refactored": "停鸟 / 飞鸟的 Lambert / Basic 材质经 attachRenderMode 挂 onBeforeCompile（接重构的白模 / 反照率显示模式开关）；材质类型、颜色与网格标志不变（materials 相同）",
+   "note": "显示模式默认关（RENDER_MODE 0），默认渲染与原版同；开白模 / 反照率时才不同，是重构新增的全局调试开关。"
+  },
+  {
+   "kind": "composition",
+   "id": "world-ridge-geometry",
+   "metrics": [],
+   "original": "栖位从烘好的城镇网格顶点找",
+   "refactored": "没有 WorldMesh 时用 ridgeGeometryFromWorld 按 World 造最小屋顶几何（两坡 / 尖顶）；显示层有 WorldMesh 时仍用其顶点",
+   "note": "本对拍两边吃同一份 ridgeGeometryFromWorld 几何，所以栖位 / 鸟群比较的是同一输入下的 findRoofPerches 与 Birds 状态机。"
+  }
+ ],
+ "basis": "同一几何、同一种子下栖位、鸟群初态、40 秒逐只状态与实例矩阵全部相同；登记岩石台地不当屋顶与多边形判定两条规则差。"
+}

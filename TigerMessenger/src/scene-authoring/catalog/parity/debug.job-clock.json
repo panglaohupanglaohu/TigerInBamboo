@@ -1,0 +1,170 @@
+{
+ "capability": "debug.job-clock",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "tools",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/jobclock.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/job-clock.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-combat-layers.js"
+ ],
+ "inputs": {
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "hull": "重构 convexHull(陆地格心) → 29 点（两边同一外轮廓）",
+  "frames": "9000 帧，dt = 1/60 × U(0.5, 2)（mulberry32 种子 17），第 3000 帧 2.5s 挂起",
+  "stepPerSec": 2.2,
+  "maxSteps": 240,
+  "shared": "同线程 ClockCell 跑驱动；shared:true 单独量 now()"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 常量",
+   "original": {
+    "frame": 640,
+    "bg": [
+     97,
+     133,
+     134
+    ],
+    "line": [
+     174,
+     181,
+     115
+    ],
+    "lineRun": 2,
+    "cover": {
+     "f005": 0.081,
+     "f010": 0.51,
+     "f014": 0.871,
+     "f018": 1.435,
+     "f020": 1.791,
+     "f023": 1.453
+    },
+    "growSeconds": 3.24,
+    "stepPerSec": 2.2
+   },
+   "refactored": {
+    "frame": 640,
+    "bg": [
+     97,
+     133,
+     134
+    ],
+    "line": [
+     174,
+     181,
+     115
+    ],
+    "lineRun": 2,
+    "cover": {
+     "f005": 0.081,
+     "f010": 0.51,
+     "f014": 0.871,
+     "f018": 1.435,
+     "f020": 1.791,
+     "f023": 1.453
+    },
+    "growSeconds": 3.24,
+    "stepPerSec": 2.2
+   },
+   "equal": true
+  },
+  {
+   "id": "pace.perFrame",
+   "name": "每帧步数序列指纹",
+   "original": "30b6c2fc",
+   "refactored": "30b6c2fc",
+   "equal": true
+  },
+  {
+   "id": "pace.total",
+   "name": "有效细分总步数",
+   "original": 416,
+   "refactored": 416,
+   "equal": true
+  },
+  {
+   "id": "clock.steps",
+   "name": "ClockCell 步数计数（末代）",
+   "original": 176,
+   "refactored": 176,
+   "equal": true
+  },
+  {
+   "id": "refiner.generations",
+   "name": "拆满 240 步换代次数",
+   "original": 1,
+   "refactored": 1,
+   "equal": true
+  },
+  {
+   "id": "refiner.verts",
+   "name": "末代顶点指纹",
+   "original": "baff7eda",
+   "refactored": "baff7eda",
+   "equal": true
+  },
+  {
+   "id": "refiner.tris",
+   "name": "末代三角指纹",
+   "original": "c116f5b5",
+   "refactored": "c116f5b5",
+   "equal": true
+  },
+  {
+   "id": "refiner.edges",
+   "name": "末代唯一边数",
+   "original": 583,
+   "refactored": 583,
+   "equal": true
+  },
+  {
+   "id": "drawWire",
+   "name": "drawWire 画布命令流指纹",
+   "original": "22cf1f14",
+   "refactored": "22cf1f14",
+   "equal": true
+  },
+  {
+   "id": "shared.now",
+   "name": "ClockCell({shared:true}).now()（Node 有 SharedArrayBuffer）",
+   "original": {
+    "crossThread": true,
+    "throws": "TypeError"
+   },
+   "refactored": {
+    "crossThread": true,
+    "now": 12.5
+   },
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "shared-read",
+   "metrics": [
+    "shared.now"
+   ],
+   "original": "crossThread 时 now() = Atomics.load(new Float64Array(buf), 0)",
+   "refactored": "crossThread 时直接读 new Float64Array(buf)[0]",
+   "note": "Atomics 只接受整数类型数组，原版在 SharedArrayBuffer 可用的环境（Node、跨源隔离页面）里 now() 抛 TypeError；能力层正是 new ClockCell({shared:true})，重构改成直接读共享内存，读到 12.5。"
+  },
+  {
+   "kind": "composition",
+   "id": "layer-helpers",
+   "metrics": [],
+   "original": "无",
+   "refactored": "Pace.advance()（= advanceTo(clock.now())）、convexHull（岛格心外轮廓）、ClockCell.generation()、Refiner.totalLength()、simulate()",
+   "note": "能力层用 advance() 与 convexHull 把原版调度器铺到共享岛上；advance 与原版 advanceTo(clock.now()) 同值（上面的驱动即按此调用）。"
+  }
+ ],
+ "basis": "同一外轮廓、同一抖动帧序列按能力层 update 驱动原版与重构 ClockCell / Pace / Refiner / drawWire：步数、细分几何、画布命令逐项相等；唯一实测差异是 shared:true 时原版 Atomics.load(Float64Array) 抛错。"
+}

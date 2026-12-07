@@ -1,0 +1,413 @@
+{
+ "capability": "ui.order-badge",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "combat",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/orderbadge.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/badnorth/order-badge.js"
+ ],
+ "inputs": {
+  "states": [
+   "order",
+   "routed",
+   "rally",
+   "none"
+  ],
+  "crowd": [
+   {
+    "x": 200,
+    "y": 200,
+    "state": "order"
+   },
+   {
+    "x": 206,
+    "y": 204,
+    "state": "routed"
+   },
+   {
+    "x": 212,
+    "y": 196,
+    "state": "rally"
+   },
+   {
+    "x": 198,
+    "y": 210,
+    "state": "order"
+   },
+   {
+    "x": 204,
+    "y": 190,
+    "state": "routed"
+   },
+   {
+    "x": 210,
+    "y": 215,
+    "state": "order"
+   }
+  ],
+  "sparse": [
+   {
+    "x": 60,
+    "y": 300,
+    "state": "order"
+   },
+   {
+    "x": 260,
+    "y": 120,
+    "state": "routed"
+   },
+   {
+    "x": 460,
+    "y": 340,
+    "state": "none"
+   },
+   {
+    "x": 500,
+    "y": 80,
+    "state": "rally"
+   }
+  ],
+  "raster": "R.rasterBadge('order',{scale:3})"
+ },
+ "metrics": [
+  {
+   "id": "BADGE",
+   "name": "BADGE 常量",
+   "original": {
+    "w": 26,
+    "h": 34,
+    "aspect": 0.76,
+    "barH": 3,
+    "barOverhang": 0.16,
+    "gap": 3,
+    "colors": {
+     "field": "#6fa9d8",
+     "edge": "#f9fdfe",
+     "glyph": "#22334d",
+     "bar": "#2f3b4d"
+    }
+   },
+   "refactored": {
+    "w": 26,
+    "h": 34,
+    "aspect": 0.76,
+    "barH": 3,
+    "barOverhang": 0.16,
+    "gap": 3,
+    "colors": {
+     "field": "#6fa9d8",
+     "edge": "#f9fdfe",
+     "glyph": "#22334d",
+     "bar": "#2f3b4d"
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "GLYPHS",
+   "name": "GLYPHS 字形表",
+   "original": {
+    "order": "!",
+    "routed": "×",
+    "rally": "+"
+   },
+   "refactored": {
+    "order": "!",
+    "routed": "×",
+    "rally": "+"
+   },
+   "equal": true
+  },
+  {
+   "id": "badgeSize",
+   "name": "badgeSize / naiveSize(0.5,1,2)",
+   "original": [
+    {
+     "w": 26,
+     "h": 34
+    },
+    [
+     {
+      "w": 52,
+      "h": 68
+     },
+     {
+      "w": 26,
+      "h": 34
+     },
+     {
+      "w": 13,
+      "h": 17
+     }
+    ]
+   ],
+   "refactored": [
+    {
+     "w": 26,
+     "h": 34
+    },
+    [
+     {
+      "w": 52,
+      "h": 68
+     },
+     {
+      "w": 26,
+      "h": 34
+     },
+     {
+      "w": 13,
+      "h": 17
+     }
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "drawBadge",
+   "name": "drawBadge 假 ctx 调用序列（4 种状态）",
+   "original": [
+    {
+     "calls": 28,
+     "hash": "98cd42cd",
+     "ret": "fb83e8eb"
+    },
+    {
+     "calls": 28,
+     "hash": "c9ad38f7",
+     "ret": "fb83e8eb"
+    },
+    {
+     "calls": 28,
+     "hash": "f332dc5b",
+     "ret": "fb83e8eb"
+    },
+    {
+     "calls": 23,
+     "hash": "865ba4f8",
+     "ret": "fb83e8eb"
+    }
+   ],
+   "refactored": [
+    {
+     "calls": 28,
+     "hash": "98cd42cd",
+     "ret": "fb83e8eb"
+    },
+    {
+     "calls": 28,
+     "hash": "c9ad38f7",
+     "ret": "fb83e8eb"
+    },
+    {
+     "calls": 28,
+     "hash": "f332dc5b",
+     "ret": "fb83e8eb"
+    },
+    {
+     "calls": 23,
+     "hash": "865ba4f8",
+     "ret": "fb83e8eb"
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "shieldPath",
+   "name": "shieldPath 假 ctx 调用序列",
+   "original": {
+    "calls": 7,
+    "hash": "d0c2112f",
+    "ret": null
+   },
+   "refactored": {
+    "calls": 7,
+    "hash": "d0c2112f",
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "layout.sparse",
+   "name": "稀疏 4 队 layoutBadges 旗位",
+   "original": [
+    [
+     "rally",
+     487,
+     30.7
+    ],
+    [
+     "routed",
+     247,
+     70.7
+    ],
+    [
+     "order",
+     47,
+     250.7
+    ]
+   ],
+   "refactored": [
+    [
+     "rally",
+     487,
+     30.7
+    ],
+    [
+     "routed",
+     247,
+     70.7
+    ],
+    [
+     "order",
+     47,
+     250.7
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "layout.crowd",
+   "name": "拥挤 6 队 layoutBadges 旗位",
+   "original": [
+    [
+     "routed",
+     191,
+     140.7
+    ],
+    [
+     "rally",
+     199,
+     115.7
+    ],
+    [
+     "order",
+     187,
+     94.7
+    ],
+    [
+     "routed",
+     193,
+     89.7
+    ],
+    [
+     "order",
+     185,
+     134.7
+    ],
+    [
+     "order",
+     197,
+     135.7
+    ]
+   ],
+   "refactored": [
+    [
+     "routed",
+     191,
+     -19.3
+    ],
+    [
+     "rally",
+     199,
+     17.7
+    ],
+    [
+     "order",
+     187,
+     54.7
+    ],
+    [
+     "routed",
+     193,
+     91.7
+    ],
+    [
+     "order",
+     185,
+     128.7
+    ],
+    [
+     "order",
+     197,
+     165.7
+    ]
+   ],
+   "equal": false
+  },
+  {
+   "id": "layout.crowd.overlaps",
+   "name": "拥挤 6 队布局后两两重叠对数（R overlaps 同一判据量两边）",
+   "original": 9,
+   "refactored": 0,
+   "equal": false
+  },
+  {
+   "id": "measureBadges",
+   "name": "两边 measureBadges 量同一张 rasterBadge 光栅",
+   "original": [
+    {
+     "x": 22,
+     "y": 19,
+     "w": 70,
+     "h": 94,
+     "px": 1378
+    },
+    {
+     "x": 30,
+     "y": 27,
+     "w": 54,
+     "h": 77,
+     "px": 3182
+    }
+   ],
+   "refactored": [
+    {
+     "x": 22,
+     "y": 19,
+     "w": 70,
+     "h": 94,
+     "px": 1378
+    },
+    {
+     "x": 30,
+     "y": 27,
+     "w": 54,
+     "h": 77,
+     "px": 3182
+    }
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "layout-push-up",
+   "original": "按 by 升序，同列与前面任一面相交时 b.by -= need（一次性减）——下面那面被挪到 2·b.by − a.by − h − gap，仍可能压着别的旗",
+   "refactored": "从最下面那面起放，与已放好的任一面横向重叠且竖向相交就顶到其上方 gap 处，反复直到不相交",
+   "note": "重构源码注释已指认原版缺陷；拥挤 6 队实测重叠对数 原版 9 / 重构 0",
+   "metrics": [
+    "layout.crowd",
+    "layout.crowd.overlaps",
+    "layout.sparse"
+   ]
+  },
+  {
+   "kind": "scope",
+   "id": "raster-badge",
+   "original": "像素验证只能在浏览器 canvas 上 getImageData",
+   "refactored": "rasterBadge 纯软件光栅（字形用矩形笔画）",
+   "note": "原版无 node 可跑的光栅；两边 measureBadges 量同一张光栅以对拍量测函数",
+   "metrics": []
+  }
+ ],
+ "basis": "常量 / 绘制 / 量测逐值对拍；布局用同一重叠判据量两边"
+}

@@ -1,0 +1,26 @@
+{
+ "capability": "water.icefringe",
+ "line": "registry",
+ "schemaVersion": 1,
+ "pass": true,
+ "basis": "本能力在实践目标场景 town 上真实跑过 match→显示层工厂 refresh/update，成绩见共享表——判定规则写在表头，不手改。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry.json#water.icefringe",
+ "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）",
+ "test": "TigerMessenger/tests/registry-practice-caps.test.mjs",
+ "arena": {
+  "scene": "town"
+ },
+ "result": {
+  "verdict": "擂过",
+  "targets": 1,
+  "applied": null,
+  "voxels": null,
+  "verify": null,
+  "deterministic": null,
+  "layer3d": "icefringe",
+  "layerCount": 73,
+  "vertices": 1762,
+  "ms": 45
+ },
+ "recordedAt": "2026-12-07"
+}

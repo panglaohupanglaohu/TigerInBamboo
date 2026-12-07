@@ -1,0 +1,137 @@
+{
+ "capability": "build.backyard",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/courtyard.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/backyard.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "yards": 39,
+  "pitch": 0.462053,
+  "raster": "worldBackyard 的栅格（px 4，四周留 2 步、边框为墙）按同一公式重建后喂原版；自检指标确认重建栅格与 R 内部一致",
+  "planOpts": {
+   "seed": 7,
+   "pathWidth": 1,
+   "treeDensity": 0.55
+  }
+ },
+ "metrics": [
+  {
+   "id": "consts",
+   "name": "STAGES / YARD / RING_PTS",
+   "original": {
+    "sha1": "5f85f506b354866d",
+    "bytes": 289
+   },
+   "refactored": {
+    "sha1": "5f85f506b354866d",
+    "bytes": 289
+   },
+   "equal": true
+  },
+  {
+   "id": "example-ring",
+   "name": "exampleRing 64×48 闭 / 开口、40×40 + detectInterior + depthFromWalls",
+   "original": {
+    "sha1": "41e8f0e4007dd483",
+    "bytes": 53833
+   },
+   "refactored": {
+    "sha1": "41e8f0e4007dd483",
+    "bytes": 53833
+   },
+   "equal": true
+  },
+  {
+   "id": "point-in-ring",
+   "name": "pointInRing 11 点（默认 RING_PTS，内 / 外 / 贴边）",
+   "original": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true
+   ],
+   "refactored": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true
+   ],
+   "equal": true
+  },
+  {
+   "id": "plan-example",
+   "name": "planBackyard on exampleRing × seed {7, 11} × 闭 / 开口",
+   "original": {
+    "sha1": "5f5f1c98aa5fb57b",
+    "bytes": 123678
+   },
+   "refactored": {
+    "sha1": "5f5f1c98aa5fb57b",
+    "bytes": 123678
+   },
+   "equal": true
+  },
+  {
+   "id": "raster-sanity",
+   "name": "栅格重建自检：同一栅格再跑 R planBackyard 与 worldBackyard 内的 plan 相等",
+   "original": {
+    "sha1": "431b7daa2dbb0aef",
+    "bytes": 136000
+   },
+   "refactored": {
+    "sha1": "431b7daa2dbb0aef",
+    "bytes": 136000
+   },
+   "equal": true
+  },
+  {
+   "id": "world-plans",
+   "name": "测试岛 39 个院子（已围 0 + 可围 39）：原版 planBackyard vs worldBackyard.plan",
+   "original": {
+    "sha1": "431b7daa2dbb0aef",
+    "bytes": 136000
+   },
+   "refactored": {
+    "sha1": "431b7daa2dbb0aef",
+    "bytes": 136000
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-yards",
+   "original": "原版院子是 lab 的像素环（exampleRing / 手画）",
+   "refactored": "cellPitch / findWorldYards（铺地院 + 裸地院）/ worldBackyard（格 → 像素栅格 → 回世界点与小屋格）/ enclosableYards（补墙围院，R58）",
+   "note": "找院、栅格化、补墙是 R 新增；测试岛 39 个院子的栅格喂两边 planBackyard 结果相等"
+  }
+ ],
+ "basis": "原版 courtyard.js 与重构 build/backyard.js：常数、示例环、内院检测、离墙距离与后院规划逐项相等；测试岛每个院子的栅格在两边规划结果相同；找院 / 围院是 R 新增。"
+}

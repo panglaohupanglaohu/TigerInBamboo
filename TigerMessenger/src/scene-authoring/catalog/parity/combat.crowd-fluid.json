@@ -1,0 +1,88 @@
+{
+ "capability": "combat.crowd-fluid",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "navigation",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/flowfield.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/world/navmesh-flow.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-nav.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-nav-layers.js"
+ ],
+ "inputs": {
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "nav": "islandTerraceMesh(size .5, levelHeight .5)：1752 面 2509 顶点",
+  "goal": {
+   "x": -0.651441,
+   "z": -1.978278,
+   "r": 0.45,
+   "rule": "登陆点所在连通块最高面心（能力层 navTargets 同规则）"
+  },
+  "slow": 2.2,
+  "graph": "同一导航网按重构建图规则导出成原版 adj（面内两两顶点 3D 长度×(1+slow·|Δy|) + links，对称代价）；原版单目标 = 虚拟节点 T，种子 → T 代价 = 到目标圆距离",
+  "agents": 48,
+  "crowdSteps": "最多 1200 步，dt 1/20，speed .9，faceDirs + polyField（面邻接 Dijkstra 树兜底），与能力层同参"
+ },
+ "metrics": [
+  {
+   "id": "field.reachable",
+   "name": "有限距离顶点数",
+   "original": 2284,
+   "refactored": 2284,
+   "equal": true
+  },
+  {
+   "id": "field.distMax",
+   "name": "同一顶点距离最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "field.hash",
+   "name": "距离场指纹（1e-6 量化）",
+   "original": "882d0285",
+   "refactored": "882d0285",
+   "equal": true
+  },
+  {
+   "id": "crowd.reached",
+   "name": "48 人到达目标数（原版 flowCrowd 逐节点跳 / 重构 stepCrowd 连续步进）",
+   "original": 48,
+   "refactored": 48,
+   "equal": true
+  },
+  {
+   "id": "crowd.left",
+   "name": "走出导航面次数",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "composition",
+   "id": "continuous-fluid",
+   "metrics": [],
+   "original": "flowCrowd：每格 dir = argmin(cost+dist) 邻居，单位逐节点跳格，无体积、无相互作用",
+   "refactored": "buildFaceDirs 面内梯度连续流向（guardedFlowAt 面级树兜底）+ stepCrowd：SPH 密度压力（rest 1.2 / pressure .6）、速度对齐 .35、坡高减速 2.2、分离、限速、约束回导航面",
+   "note": "距离场同解；移动方式是重构新增的连续流体（816743289500106752 人群收窄 / 摊开），原版没有。实测原版逐节点跳 48/48 到达；重构 1049 步内 48/48 到达，出网 0 次，峰值密度 13.603915。"
+  },
+  {
+   "kind": "rule",
+   "id": "directed-cost",
+   "metrics": [],
+   "original": "adj 支持有向代价（navgraph 顺流 .35 / 逆流 1.35），反向 Dijkstra 用 cost(u→v)",
+   "refactored": "buildVertexField 只接无向代价（面内连边对称；links 对称写入）",
+   "note": "本输入代价对称，两边距离场可比；原版的有向河流代价在重构导航网里没有对应输入，读码登记。"
+  }
+ ],
+ "basis": "同一张岛面台地导航网（2509 顶点）导出成原版 adj 后跑原版 buildFlowField，与重构 buildVertexField 的距离场逐顶点对比；人群移动是重构新增的连续流体，实测到达数登记为组合差异。"
+}

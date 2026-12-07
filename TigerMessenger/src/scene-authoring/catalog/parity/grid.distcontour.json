@@ -1,0 +1,160 @@
+{
+ "capability": "grid.distcontour",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "navigation",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/distcontour.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/distcontour.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-water-layers.js"
+ ],
+ "inputs": {
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "raster": "重构 worldRaster(world,{res:2}) → 116×101 occ（水格 / 岛外 = 源），两边同一张 occ",
+  "isoLines": {
+   "interval": 2,
+   "max": 24,
+   "from": 2
+  },
+  "legacy": "boundary:'source'（世界外也当源）只作对照"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 常量",
+   "original": {
+    "ref": [
+     420,
+     420
+    ],
+    "pitchNear": 6,
+    "pitchOpen": 22,
+    "core": [
+     234,
+     255,
+     250
+    ],
+    "coreW": 2,
+    "aa": [
+     198,
+     220,
+     218
+    ],
+    "haloW": 2,
+    "haloGain": 0.28,
+    "base": [
+     151,
+     173,
+     177
+    ],
+    "lift": 83,
+    "intervalCells": 1
+   },
+   "refactored": {
+    "ref": [
+     420,
+     420
+    ],
+    "pitchNear": 6,
+    "pitchOpen": 22,
+    "core": [
+     234,
+     255,
+     250
+    ],
+    "coreW": 2,
+    "aa": [
+     198,
+     220,
+     218
+    ],
+    "haloW": 2,
+    "haloGain": 0.28,
+    "base": [
+     151,
+     173,
+     177
+    ],
+    "lift": 83,
+    "intervalCells": 1
+   },
+   "equal": true
+  },
+  {
+   "id": "chamfer",
+   "name": "chamfer 距离场指纹",
+   "original": "b123b92c",
+   "refactored": "b123b92c",
+   "equal": true
+  },
+  {
+   "id": "legacy.lines",
+   "name": "boundary:'source' 口径：原版 isoLines vs 重构 worldContours 等值线指纹",
+   "original": "8339f32c",
+   "refactored": "8339f32c",
+   "equal": true
+  },
+  {
+   "id": "legacy.length",
+   "name": "boundary:'source' 口径：totalLength（栅格单位）",
+   "original": 1326.310497,
+   "refactored": 1326.310497,
+   "equal": true
+  },
+  {
+   "id": "draw",
+   "name": "drawContours 画布命令流（同一组线）",
+   "original": {
+    "n": 6858,
+    "hash": "1e376df2"
+   },
+   "refactored": {
+    "n": 6858,
+    "hash": "1e376df2"
+   },
+   "equal": true
+  },
+  {
+   "id": "layer.segments",
+   "name": "能力层口径：等值线段数（原版无 valid / 重构 valid 跳过世界外方格）",
+   "original": 3964,
+   "refactored": 1702,
+   "equal": false
+  },
+  {
+   "id": "layer.outside",
+   "name": "能力层口径：端点落在世界外栅格的线段数",
+   "original": 2262,
+   "refactored": 0,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "world-boundary",
+   "metrics": [
+    "layer.segments",
+    "layer.outside"
+   ],
+   "original": "marchingSquares 不知道世界边界：岛外 pad 区（不属于任何格）也出线",
+   "refactored": "marchingSquares(valid)：四角任一在世界外的方格不出线（第 58 批 approxa，世界边界不是等值线的来源）；boundary:'source' 保留补前口径",
+   "note": "原版在 distcontourlab 画布上源只有岛、画幅边不出线；放到共享世界的栅格上，原版会沿世界外 pad 区多出 2262 段，重构 valid 掩码把它们去掉（3964 → 1702 段）。boundary:'source' 口径下两边逐段一致。"
+  },
+  {
+   "kind": "composition",
+   "id": "world-raster",
+   "metrics": [],
+   "original": "lab 画布上手画 occ",
+   "refactored": "worldRaster（格网 → 栅格 occ / top / valid）、distanceGrid（chamfer | edt）、worldContours（世界坐标线段 + 贴格顶高度）",
+   "note": "栅格化与世界坐标换算是重构接共享岛的新增部分；同一张 occ 下 chamfer 场逐格一致。"
+  }
+ ],
+ "basis": "重构 worldRaster 的同一张 occ 喂两边：chamfer 场、MEASURED、drawContours 命令流相同；世界外不出线的 valid 掩码是登记的规则差异，关掉（boundary:source）后等值线逐段一致。"
+}

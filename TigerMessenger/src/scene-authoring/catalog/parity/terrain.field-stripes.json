@@ -1,0 +1,191 @@
+{
+ "capability": "terrain.field-stripes",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/fieldstripes.js",
+  "townscaper-web/REACode/fieldstripeslab.html"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/terrain/field-stripes.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61-layers.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61.js"
+ ],
+ "inputs": {
+  "lab": "原页 640×640：demoIsland(320,320,238,48,9)，buildStripes box {0,0,640,640}",
+  "world": "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）；fieldCells 选出 106 块田地格；每格 k = 2r / (FIELD.sx·2.5)，box = 格外接框 / k，seed 11+id，glyph",
+  "original": "原版画法 = clipToPoly(格多边形 / k) + drawStripes，在记录画布上取 translate / rotate / fillRect 还原每笔四角，再按格多边形量交叠面积"
+ },
+ "metrics": [
+  {
+   "id": "consts",
+   "name": "FIELD / strokeColor() / lattice()",
+   "original": {
+    "F": {
+     "base": [
+      187,
+      204,
+      138
+     ],
+     "stroke": [
+      171,
+      189,
+      130
+     ],
+     "darken": 0.928,
+     "hueShift": 3,
+     "w": 9,
+     "l": 27,
+     "ang": 0.7853981633974483,
+     "sx": 54,
+     "sy": 27,
+     "dv": 23,
+     "target": {
+      "darkMedian": 13,
+      "lightMedian": 20
+     }
+    },
+    "c": [
+     174,
+     189,
+     128
+    ],
+    "l": {
+     "w": 9,
+     "l": 27,
+     "pv": 23,
+     "gapV": 14,
+     "legDx": 19.1
+    }
+   },
+   "refactored": {
+    "F": {
+     "base": [
+      187,
+      204,
+      138
+     ],
+     "stroke": [
+      171,
+      189,
+      130
+     ],
+     "darken": 0.928,
+     "hueShift": 3,
+     "w": 9,
+     "l": 27,
+     "ang": 0.7853981633974483,
+     "sx": 54,
+     "sy": 27,
+     "dv": 23,
+     "target": {
+      "darkMedian": 13,
+      "lightMedian": 20
+     }
+    },
+    "c": [
+     174,
+     189,
+     128
+    ],
+    "l": {
+     "w": 9,
+     "l": 27,
+     "pv": 23,
+     "gapV": 14,
+     "legDx": 19.1
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "buildStripes",
+   "name": "原页 640 画布 box 上 buildStripes 五组（glyph 默认 / glyph sx43 sy23 / chevron / ladder / glyph seed99）笔画表 sha1",
+   "original": [
+    "e8e75f46c02c84eefa489106e719ba6aa032b16b",
+    "52d7ce8145bb2393209f75aa3492052a3299f4ae",
+    "a8fc1db2b9b221715fa7728390a8b2415e83498a",
+    "5f3c2623a6965fe110de20ff19344de4dfc33c2c",
+    "fabf5d43340c7a27a45131a7e42775373df5f3a7"
+   ],
+   "refactored": [
+    "e8e75f46c02c84eefa489106e719ba6aa032b16b",
+    "52d7ce8145bb2393209f75aa3492052a3299f4ae",
+    "a8fc1db2b9b221715fa7728390a8b2415e83498a",
+    "5f3c2623a6965fe110de20ff19344de4dfc33c2c",
+    "fabf5d43340c7a27a45131a7e42775373df5f3a7"
+   ],
+   "equal": true
+  },
+  {
+   "id": "lab-draw",
+   "name": "原页 paint()：demoIsland(320,320,238,48,9) + clipToPoly + glyph drawStripes 的 ctx 调用序列 sha1",
+   "original": "9c3d91a25661632add2f19c439d2e545c8589b36",
+   "refactored": "9c3d91a25661632add2f19c439d2e545c8589b36",
+   "equal": true
+  },
+  {
+   "id": "layer-subset",
+   "name": "层的每个人字笔都是原版画法在同格同参数下画出的一笔（106 块田地格）：可对上的实例数",
+   "original": 1364,
+   "refactored": 1364,
+   "equal": true
+  },
+  {
+   "id": "layer-strokes",
+   "name": "可见笔数：原版 = 与格多边形有交的 fillRect；层 = 笔心在格内的整笔",
+   "original": 1992,
+   "refactored": 1364,
+   "equal": false
+  },
+  {
+   "id": "ink-in",
+   "name": "格内墨面积（世界单位²，笔间重叠不去重）",
+   "original": 7.462,
+   "refactored": 6.812,
+   "equal": false
+  },
+  {
+   "id": "ink-out",
+   "name": "越出格多边形的墨面积（原版 clip 掉为 0）",
+   "original": 0,
+   "refactored": 0.6417,
+   "equal": false
+  },
+  {
+   "id": "layer-color",
+   "name": "笔色：原版 drawStripes fillStyle ↔ 层实例色",
+   "original": "aebd80",
+   "refactored": "aebd80",
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "whole-stroke",
+   "metrics": [
+    "layer-strokes",
+    "ink-in",
+    "ink-out"
+   ],
+   "original": "canvas clip 到陆地多边形：所有笔都画，越界部分按像素剪掉",
+   "refactored": "笔心在格内（inCell）才放，整笔保留（可越出格边），笔心在格外的整笔丢掉",
+   "note": "可见笔 1992 → 1364；格内墨 7.462 → 6.812，越界墨 0 → 0.6417（世界单位²）。三维层用扁盒实例，不做逐像素裁剪。"
+  },
+  {
+   "kind": "rule",
+   "id": "per-cell-lattice",
+   "metrics": [],
+   "original": "原页在整块陆地上铺一张连续 glyph 格点（一个 box、一个 seed），再 clip 到陆地",
+   "refactored": "每块田地格各铺一张：box = 格外接框，原点在格心，seed 11+id；格与格之间的人字不连续",
+   "note": "上面的逐笔对比用的是层的逐格参数；整岛连续铺法在层里没有对应。"
+  }
+ ],
+ "basis": "fieldstripes 全部导出与原版逐值相同（常量、五组 buildStripes、原页 clip + 画笔调用序列）；能力层的每个实例都能在原版画法（同格同参数）的笔画里逐笔对上，笔色相同。登记两处规则差：整笔取舍 vs 画布裁剪、逐格格点 vs 整岛格点。"
+}

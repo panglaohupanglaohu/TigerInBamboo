@@ -1,0 +1,175 @@
+{
+ "capability": "build.texture-slots",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/textureslots.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/texture-slots.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid-layers.js"
+ ],
+ "inputs": {
+  "canvas": "原版 document.createElement 与 R createCanvas 都指向同一种桩 canvas（getContext → 记录 ctx）；图集 A / B 为两张 256² 桩 canvas",
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "worldFaces": 4910
+ },
+ "metrics": [
+  {
+   "id": "slots-atlas",
+   "name": "SLOTS + ATLAS 布局（256² / 32px / 8 列）",
+   "original": [
+    [
+     "stone",
+     "plaster",
+     "roof",
+     "glass",
+     "wood",
+     "grass"
+    ],
+    {
+     "size": 256,
+     "cell": 32,
+     "cols": 8,
+     "rect": {
+      "stone": [
+       0,
+       0
+      ],
+      "plaster": [
+       1,
+       0
+      ],
+      "roof": [
+       2,
+       0
+      ],
+      "glass": [
+       3,
+       0
+      ],
+      "wood": [
+       4,
+       0
+      ],
+      "grass": [
+       5,
+       0
+      ]
+     }
+    }
+   ],
+   "refactored": [
+    [
+     "stone",
+     "plaster",
+     "roof",
+     "glass",
+     "wood",
+     "grass"
+    ],
+    {
+     "size": 256,
+     "cell": 32,
+     "cols": 8,
+     "rect": {
+      "stone": [
+       0,
+       0
+      ],
+      "plaster": [
+       1,
+       0
+      ],
+      "roof": [
+       2,
+       0
+      ],
+      "glass": [
+       3,
+       0
+      ],
+      "wood": [
+       4,
+       0
+      ],
+      "grass": [
+       5,
+       0
+      ]
+     }
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "swap-script",
+   "name": "换图集脚本：pattern 缓存（按图集身份分桶）/ setAtlas 版本号 / idOf / stats（geometryBuilds 恒 1）",
+   "original": {
+    "sha1": "9b27e84098eabfe9",
+    "bytes": 522
+   },
+   "refactored": {
+    "sha1": "9b27e84098eabfe9",
+    "bytes": 522
+   },
+   "equal": true
+  },
+  {
+   "id": "swap-draws",
+   "name": "同上：createPattern 与每张子画布 drawImage 的调用日志",
+   "original": {
+    "sha1": "a7141942307d2b4e",
+    "bytes": 749
+   },
+   "refactored": {
+    "sha1": "a7141942307d2b4e",
+    "bytes": 749
+   },
+   "equal": true
+  },
+  {
+   "id": "film-layout-draws",
+   "name": "能力口径：R 用 FILM_ATLAS 布局时的子画布 drawImage 调用日志 vs 原版 ATLAS",
+   "original": {
+    "sha1": "a7141942307d2b4e",
+    "bytes": 749
+   },
+   "refactored": {
+    "sha1": "0033187f7bebcdbc",
+    "bytes": 747
+   },
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "parameter",
+   "id": "film-layout-draws",
+   "original": "ATLAS：256² 图集、32px 块、8 列，六槽排在第 0 行",
+   "refactored": "能力 / 显示层用 FILM_ATLAS：128² 图集、32 纹素块、4 列（wood / grass 换到第 1 行），按 1430227487376781317 片中编辑器窗口重标",
+   "note": "同一换图集脚本在 FILM_ATLAS 下子画布取块坐标不同（实测调用日志不同）；缓存 / 版本号 / geometryBuilds 逻辑与原版相等"
+  },
+  {
+   "kind": "unmeasured",
+   "id": "atlas-pixels",
+   "original": "makeAtlas 用 document canvas 的 2D API 画六槽（node 下没有真画布，取不到像素）",
+   "refactored": "makeAtlasData 自带软件光栅（alpha 混合 fillRect / 线 / 椭圆 / 凸多边形），makeAtlas 只把像素 putImageData",
+   "note": "图集像素无法在 node 下拿原版跑出来对比，如实不量；槽位布局与换图集不变量已对拍"
+  },
+  {
+   "kind": "scope",
+   "id": "world-slots",
+   "original": "原版槽位只在 lab 的 2D 立面上铺 pattern",
+   "refactored": "worldSlots：按体素面（顶 / 侧、岩石 / 建筑、顶层 / 中间）选槽，slotUV 给 UV；测试岛 4910 个面",
+   "note": "体素面选槽是 R 新增"
+  }
+ ],
+ "basis": "原版 textureslots.js 与重构 core/texture-slots.js：槽位与 ATLAS 布局、换图集脚本（缓存分桶、版本号、geometryBuilds）与子画布取块调用逐项相等；能力用片中 FILM_ATLAS 布局（实测取块坐标不同）、图集像素不可量、岛上选槽为 R 新增，逐条登记。"
+}

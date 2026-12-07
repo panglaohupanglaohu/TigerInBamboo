@@ -4,15 +4,15 @@
 
 ## 进度（每批完成后更新；数字均由 `build-capability-maturity` / `build-learning-pipeline` 重新生成）
 
-| 指标 | 规划基准 | P1+P2 后 |
-|---|---|---|
-| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 |
-| 有 ④ 等价/差异登记的能力 | 77 | 90 |
-| 四段全通视频 | 162 | 211 |
-| 只到重构的视频 | 109 | 60 |
-| 挂上的 REACode 原文件 | 251 | 298 |
-| 没长出能力的视频 | 69 | 70（见披露 1） |
-| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 |
+| 指标 | 规划基准 | P1+P2 后 | P3 后 |
+|---|---|---|---|
+| 严格成熟度分布 | L7 65 · L6 1 · L3 84 · L2 9 · L1 4 · L0 5 | L7 89 · L6 1 · L3 76 · L1 1 · L0 1 | L7 153 · L6 1 · L3 12 · L1 1 · L0 1 |
+| 有 ④ 等价/差异登记的能力 | 77 | 90 | 154 |
+| 四段全通视频 | 162 | 211 | 211 |
+| 只到重构的视频 | 109 | 60 | 60 |
+| 挂上的 REACode 原文件 | 251 | 298 | 298 |
+| 没长出能力的视频 | 69 | 70（见披露 1） | 70（P4 处理） |
+| 系统工坊实践 ✓ / ◐ / ✗ | 153 / 15 / 0 | 168 / 0 / 0 | 168 / 0 / 0 |
 
 **P1 证据补登（完成）**
 - 附录 B：18 个里 13 个补了真实 parity（`tools/refactor/gap-parity.mjs` 对拍原版 → `catalog/parity/<id>.json`），13 个裁决全部是 `diff-registered`（有差异、已登记），**没有一个是逐位等价**。部分 ② 原版改成真正对拍的文件（battle.waves → `src/boxtest.js`、battle.stage → `src/town.js` 等）。
@@ -27,6 +27,22 @@
 - 子工坊能力（life.animals）改到 citadel / apostles 重跑。原因已查清：bookshop 的 55 块陆地全是建筑、moss 只有 1 块陆地，确实没有可走的地面；citadel / apostles 上 24 只动物 100% 落在陆地，验证 pass。
 - 修了一个真缺陷：terrain.river-joint-rebuild 在河网岛上会让压在洞/悬挑上的楼柱悬空。`jointRebuild` 新增承托修复（`floatingVoxels` + 恢复邻柱），`supportRestored` / `floatingAdded` 进输出，R 测试断言 `floatingAdded === 0`。
 - 15/15 实践通过，截图在 `TigerMessenger/artifacts/capability-practice/<id>.jpg`。
+
+**P3 L3 → L7（完成：严格 L7 89 → 153，L3 76 → 12）**
+- ⑥ 接上工坊实践：`build-capability-maturity` 的 `practiceRule`——`learning-practice.json` 里 status=pass、非豁免、截图文件存在，才算 ⑥（3 个 mountain 豁免实践不计）。顺手修了 15 个实践截图路径 `.png` → 实际落盘的 `.jpg`。
+- ⑤ 新单测 `tests/registry-practice-caps.test.mjs`：67 个能力逐个写死 id，在 P2 目标场景上真跑——几何类断言 targets、applied、体素真变、verify≠fail、重跑逐格相同；显示层断言真工厂 createLayer 出实例、加了顶点、重复同序列计数相同、dispose 后场景干净。68/68 通过。
+- ⑦ 新擂台 `tools/refactor/record-registry-arena.mjs`：67/67 擂过（town 63 · river 3 · loop 1），判据比体素擂台更严（写在 `catalog/arena/registry.json` 的 judge）。体素擂台 `record-voxel-arena.mjs` 钉死在原 13 个能力，避免登记表扩到 98 个后被它误扫。
+- ④ 四组对拍（`tools/refactor/reg-parity-{a,b,c,d}.mjs` + 各自 no-drift 测试）：64 个对上原版——逐位等价 3 个（grid.halfedge-arrows、effects.splash-rings、life.butterflies-orbit），其余 61 个 `diff-registered`，差异逐条登记。
+- 对拍中查出并修了 3 个真缺陷：
+  1. `r58-nav-layers.js` crowdfluid 层没给流体传面邻接场，人群到达 0/48 → 加 `buildPolyField` 后 48/48（R 导航 8 个 node 测试 + navmesh-battle-flow / navmesh-flow-blend 两个浏览器测试全过）。
+  2. `r61-layers.js` 的 `rgb()` 把实测 sRGB 0–255 当线性色，田垄条 / 塔冠 / 台地板 / 灯塔偏浅（#aebd80 显示成 #d7dfbc）；改成 `setRGB(..., SRGBColorSpace)`，与 r57 各层一致，field-stripes 笔色现与原版逐值相同。
+  3. relief-pipeline 的河流测试补了只由 `'relief.river'` 一步产生河道的对照断言（前面各步没有河，加这一步才 applied 出同一条河）。
+
+**P3 如实留缺口（12 个仍是 L3，只缺 ④）**
+- 原版没有可比实现：build.multitile-tower（R 是三维 WFC，原版无）、combat.keyframe-rig / combat.melee-poses（自创关键帧）、render.stroke-lines、planet.light-ink-rim（原版是 WebGL/GLSL 后处理，node 下无可比像素）、object.scale-variety、object.yaw-variety、building.prefabs、building.sites、planet.weather-snow-cover。
+- relief.river、relief.rivernav：`origin: video`，规则禁止挂 ④。
+- 另：relief.fields 仍 L1（无原版）、mountain.anchor 仍 L0（无来源）、planet.grid-subdivision 仍 L6（无擂台）。
+- 测试改动披露：没有放宽任何阈值。reg-parity-c 的 no-drift 测试因颜色修复重生成（颜色差异登记被删除，因为已逐值相同）；relief-pipeline 只加断言；capability-practice-browser 截图扩展名改为与落盘一致。
 
 **披露**
 1. 没长出能力的视频 69 → 70：1305951750638231552 原先错挂了 planet.light-time，现在去掉；另有 13 个战斗视频去掉了不成立的链接。

@@ -1,0 +1,189 @@
+{
+ "capability": "build.buildanim",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/buildanim.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/build-anim.js",
+  "townscaper-web/REACodeRefactoring/src/build/build-plan.js",
+  "townscaper-web/REACodeRefactoring/src/build/build-grow.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "worldModules": 3802,
+  "frames": "260 帧 × 1/60 s",
+  "towns": [
+   7,
+   3
+  ]
+ },
+ "metrics": [
+  {
+   "id": "consts",
+   "name": "PASSES / MEASURED / INTERIOR / FOAM / PALETTES / WEIGHT",
+   "original": {
+    "sha1": "d2cd8c6ffe47e0bf",
+    "bytes": 1133
+   },
+   "refactored": {
+    "sha1": "d2cd8c6ffe47e0bf",
+    "bytes": 1133
+   },
+   "equal": true
+  },
+  {
+   "id": "make-town",
+   "name": "makeTown(7) / makeTown(3)",
+   "original": {
+    "sha1": "48a64dc8f4203381",
+    "bytes": 26177
+   },
+   "refactored": {
+    "sha1": "48a64dc8f4203381",
+    "bytes": 26177
+   },
+   "equal": true
+  },
+  {
+   "id": "plan-town",
+   "name": "planBuild(makeTown(7).modules)",
+   "original": {
+    "sha1": "a705128ce4976cb3",
+    "bytes": 15239
+   },
+   "refactored": {
+    "sha1": "a705128ce4976cb3",
+    "bytes": 15239
+   },
+   "equal": true
+  },
+  {
+   "id": "calibrate",
+   "name": "calibrate rebuild / drag × 3 s / 5 s",
+   "original": [
+    0.66095,
+    1.016667,
+    0.39657,
+    0.61
+   ],
+   "refactored": [
+    0.66095,
+    1.016667,
+    0.39657,
+    0.61
+   ],
+   "equal": true
+  },
+  {
+   "id": "play-town",
+   "name": "createBuild(rebuild, 3 s) + stepBuild 260 帧：cursor / 本帧块数 / 趟 / 敞口 / 泡沫 / 面积%",
+   "original": {
+    "sha1": "7775e6266b6bd657",
+    "bytes": 7346
+   },
+   "refactored": {
+    "sha1": "7775e6266b6bd657",
+    "bytes": 7346
+   },
+   "equal": true
+  },
+  {
+   "id": "curves",
+   "name": "compareCurve 两条实测曲线 × baseline {pass, equal, linear}",
+   "original": {
+    "sha1": "d5bbd6760354f6b3",
+    "bytes": 477
+   },
+   "refactored": {
+    "sha1": "d5bbd6760354f6b3",
+    "bytes": 477
+   },
+   "equal": true
+  },
+  {
+   "id": "curve-of",
+   "name": "curveOf(plan, 3 s, 30)",
+   "original": {
+    "sha1": "6adee4b1c97ca4f0",
+    "bytes": 566
+   },
+   "refactored": {
+    "sha1": "6adee4b1c97ca4f0",
+    "bytes": 566
+   },
+   "equal": true
+  },
+  {
+   "id": "mix-palette",
+   "name": "mixPalette terracotta→lilac / lilac→mint t {0, .3, .5, 1}",
+   "original": {
+    "sha1": "f248661bf8256cef",
+    "bytes": 498
+   },
+   "refactored": {
+    "sha1": "f248661bf8256cef",
+    "bytes": 498
+   },
+   "equal": true
+  },
+  {
+   "id": "plan-world",
+   "name": "能力口径：测试岛 worldBuildModules 3802 块喂两边 planBuild",
+   "original": {
+    "sha1": "53c83afcf74a7049",
+    "bytes": 395449
+   },
+   "refactored": {
+    "sha1": "53c83afcf74a7049",
+    "bytes": 395449
+   },
+   "equal": true
+  },
+  {
+   "id": "play-world",
+   "name": "显示层口径：测试岛 plan 上 createBuild({mode:rebuild, duration:3}) + 260 帧",
+   "original": {
+    "sha1": "950244ef810955e7",
+    "bytes": 7926
+   },
+   "refactored": {
+    "sha1": "950244ef810955e7",
+    "bytes": 7926
+   },
+   "equal": true
+  },
+  {
+   "id": "plan-frozen",
+   "name": "planBuild 返回对象是否冻结",
+   "original": false,
+   "refactored": true,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-modules",
+   "original": "原版模块来自 makeTown(seed) 的 10×10 合成小镇",
+   "refactored": "worldBuildModules：每块陆地一块底板、每个建筑体素一块墙、建筑列顶盖板 + 线脚、陆地朝水边一段泡沫；测试岛 3802 块",
+   "note": "世界拆模块是 R 新增；拆出的模块喂两边 planBuild / createBuild / stepBuild 结果逐帧相等"
+  },
+  {
+   "kind": "api",
+   "id": "plan-frozen",
+   "original": "planBuild 返回普通可变对象",
+   "refactored": "planBuild 返回 Object.freeze 的对象（order 每项也冻结）",
+   "note": "数据逐值相等，只是 R 不许调用方改 plan；createBuild / stepBuild 只读 plan，所以逐帧结果相同"
+  }
+ ],
+ "basis": "原版 buildanim.js 与重构 build-anim.js（→ build-plan.js / build-grow.js）：常数、makeTown、planBuild、calibrate、逐帧生长、曲线对照与调色板混合逐项相等；测试岛拆出的模块喂两边结果相同；R 的 plan 冻结与世界拆模块已登记。"
+}

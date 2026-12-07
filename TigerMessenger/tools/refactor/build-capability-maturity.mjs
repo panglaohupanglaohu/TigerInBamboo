@@ -38,9 +38,12 @@ export const OUTPUT = CATALOG + '/capability-maturity.json';
 export const EVIDENCE_HOME = Object.freeze({
   source: 'townscaper-web/REACodeRefactoring/learn/data.js',
   parity: CATALOG + '/parity', arena: CATALOG + '/arena', adoptions: CATALOG + '/adoptions.json', defaults: CATALOG + '/defaults.json',
-  tests: 'TigerMessenger/tests', e2e: 'TigerMessenger/artifacts',
+  tests: 'TigerMessenger/tests', e2e: 'TigerMessenger/artifacts', practice: CATALOG + '/learning-practice.json',
 });
 export const E2E_RULE = '⑥：TigerMessenger/artifacts/*-e2e/run-*/report.json 里 pass === true 且同目录有 .png。report.capabilities 写了就只覆盖写明的能力（条目可为字符串或 {id}）；没写就按目录名第一段对层（battle-*/nav-* → 战役层，fx-* → 表现层，mountain-* → 山形层，apostles-* → 十二门徒地形层，building-* → 建筑层），整层覆盖（粗口径）。UI 类端到端不算能力证据（E2E_UI_DIRS：面板/渲染验收目录，含写了 capabilities 花名册的 capability-contracts-e2e）；仓库根下误生成的 artifacts/ 不扫。';
+export const PRACTICE_RULE = '⑥（第二来源，只在没有 *-e2e 报告时用）：系统工坊实践 catalog/learning-practice.json（tests/capability-practice-browser.mjs 在真实系统工坊里对这个能力执行「生成候选 → 验证 → 实景预览」）里该能力 pass === true、context 不是 exempt（验证判 fail 只是登记豁免的不算），且 shot 截图文件确实存在。context=with-target 表示主场景没有作用对象、在实践目标场景上跑通的，照样算实景跑通。';
+/** 实践结果算 ⑥ 的条件（PRACTICE_RULE 的落地；构建与校验共用） */
+export const practiceCounts = (r, isFile) => !!r && r.pass === true && r.context !== 'exempt' && typeof r.shot === 'string' && !path.isAbsolute(r.shot) && !r.shot.split('/').includes('..') && isFile(r.shot);
 // 本轮自己的测试只用假 ID；即使以后写进真 ID 也不算任何能力的单测证据（避免自证）
 const SELF_TESTS = new Set(['capability-maturity.test.mjs', 'recent-additions.test.mjs']);
 /** UI 类端到端：页面/面板渲染验收，不算任何能力的实景执行证据（E2E_RULE 的落地口径；写了 capabilities 列表的 UI 报告也排除）。 */
@@ -69,7 +72,9 @@ export function makeVerifier(root = workspace) {
     if (!file || path.isAbsolute(file) || file.split('/').includes('..') || !isFile(file)) return false;
     if (n === 4) { const j = json(file); return !!j && j.capability === anchor && PARITY_VERDICTS.includes(j.verdict); }
     if (n === 6) {
-      const j = json(file); if (!j || j.pass !== true) return false;
+      const j = json(file);
+      if (file === EVIDENCE_HOME.practice) return practiceCounts(j?.results?.[anchor], isFile);
+      if (!j || j.pass !== true) return false;
       if (Array.isArray(j.capabilities) && !j.capabilities.map((x) => (typeof x === 'string' ? x : x?.id)).includes(anchor)) return false;
       try { return fs.readdirSync(path.join(root, path.dirname(file))).some((f) => f.endsWith('.png')); } catch { return false; }
     }
@@ -187,7 +192,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
   const learnFile = EVIDENCE_HOME.source, learnText = R.text(learnFile) || '';
   const alignment = (manifest.alignment || []).filter((a) => !/\.html?$/i.test(a.source) && a.status !== 'missing-target');
   const tests = unitTestFiles(root), reports = e2eReports(root).filter((r) => r.pass);
-  const adoptions = R.json(EVIDENCE_HOME.adoptions), defaults = R.json(EVIDENCE_HOME.defaults);
+  const adoptions = R.json(EVIDENCE_HOME.adoptions), defaults = R.json(EVIDENCE_HOME.defaults); const practice = R.json(EVIDENCE_HOME.practice);
   const sections = logSections(R.text('TigerMessenger/docs/WORKSHOP_LOG.md') || '');
   const previous = R.json(OUTPUT), prevRows = new Map((previous?.rows || []).map((r) => [r.id, r]));
   const rows = [];
@@ -205,6 +210,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
     const parity = `${EVIDENCE_HOME.parity}/${safeId(c.id)}.json`; if (R.isFile(parity)) ev[4] = `${parity}#${c.id}`;
     const t = tests.files.find((f) => quoted(c.id).test(R.text(f) || '')); if (t) { ev[5] = `${t}#${c.id}`; basis[5] = tests.basis; }
     const rep = reports.find((r) => r.hasPng && (r.capabilities ? r.capabilities.includes(c.id) : r.layer && r.layer === c.layer)); if (rep) { ev[6] = `${rep.file}#${c.id}`; basis[6] = rep.capabilities ? 'report.capabilities 写明' : `目录名 ${rep.dir} → ${rep.layer} 层整层覆盖`; }
+    else if (practiceCounts(practice?.results?.[c.id], R.isFile)) { const p = practice.results[c.id]; ev[6] = `${EVIDENCE_HOME.practice}#${c.id}`; basis[6] = `系统工坊实践实景跑通 + 截图（learning-practice.json${p.context ? '，' + p.context + (p.target ? ' → ' + p.target : '') : ''}）`; }
     const arena = `${EVIDENCE_HOME.arena}/${safeId(c.id)}.json`; if (R.isFile(arena)) ev[7] = `${arena}#${c.id}`;
     if (Array.isArray(adoptions?.adoptions) && adoptions.adoptions.some((a) => a?.capability === c.id)) ev[8] = `${EVIDENCE_HOME.adoptions}#${c.id}`;
     if (Array.isArray(defaults?.defaults) && defaults.defaults.some((d) => d?.capability === c.id)) ev[9] = `${EVIDENCE_HOME.defaults}#${c.id}`;
@@ -233,7 +239,7 @@ export async function buildMaturity({ root = workspace, today = new Date().toISO
   const values = { sidebar: sidebarScene, lineage: lineage.loop.executables, 'tree-script': scriptTree.summary.executables, 'tree-page': sceneNodes ? pageTree.summary.executables : null, unique: rows.length };
   return {
     schemaVersion: 1, generatedAt: new Date().toISOString(), generator: 'TigerMessenger/tools/refactor/build-capability-maturity.mjs',
-    levels: MATURITY_LEVELS, evidenceHome: EVIDENCE_HOME, e2eRule: E2E_RULE, unitTests: tests.basis,
+    levels: MATURITY_LEVELS, evidenceHome: EVIDENCE_HOME, e2eRule: E2E_RULE, practiceRule: PRACTICE_RULE, unitTests: tests.basis,
     counts: buildCountTable(values),
     countsDetail: {
       sidebarByTier: { scene: sidebarScene, planet: uniq(L.planet), object: uniq(L.object) },

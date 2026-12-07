@@ -1,0 +1,520 @@
+{
+ "capability": "terrain.river-joint-rebuild",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/depfill.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/depression-fill.js",
+  "townscaper-web/REACodeRefactoring/src/core/river-network.js",
+  "townscaper-web/REACodeRefactoring/src/terrain/river-network.js"
+ ],
+ "inputs": {
+  "heights": "原版 depfill heights(seed) 64×64 量化台地高度场，seed 7 / 3 / 11",
+  "graph": "重构侧建同尺寸 8 邻方格图（id = y·64 + x），高度 max(0, H)（原版 H ≤ 0 为水）",
+  "microSlope": [
+   0,
+   0.0001
+  ]
+ },
+ "metrics": [
+  {
+   "id": "localMinima",
+   "name": "原始高度场局部极小（数量 + 格集合）",
+   "original": [
+    [
+     9,
+     "451814ce"
+    ],
+    [
+     10,
+     "a527df97"
+    ],
+    [
+     10,
+     "dfd99d5e"
+    ]
+   ],
+   "refactored": [
+    [
+     9,
+     "451814ce"
+    ],
+    [
+     10,
+     "a527df97"
+    ],
+    [
+     10,
+     "dfd99d5e"
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "drained",
+   "name": "原始高度场可排水陆地格 ok / land",
+   "original": [
+    [
+     3187,
+     3296
+    ],
+    [
+     3213,
+     3301
+    ],
+    [
+     3175,
+     3267
+    ]
+   ],
+   "refactored": [
+    [
+     3187,
+     3296
+    ],
+    [
+     3213,
+     3301
+    ],
+    [
+     3175,
+     3267
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "drained.filled",
+   "name": "填洼后可排水陆地格 ok / land",
+   "original": [
+    [
+     3296,
+     3296
+    ],
+    [
+     3301,
+     3301
+    ],
+    [
+     3267,
+     3267
+    ]
+   ],
+   "refactored": [
+    [
+     3296,
+     3296
+    ],
+    [
+     3301,
+     3301
+    ],
+    [
+     3267,
+     3267
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "minima.filled",
+   "name": "填洼后剩余局部极小数",
+   "original": [
+    0,
+    0,
+    0
+   ],
+   "refactored": [
+    0,
+    0,
+    0
+   ],
+   "equal": true
+  },
+  {
+   "id": "plan.entry",
+   "name": "planRiverNetwork（能力 run 的入口）内部填洼 = depressionFill(microSlope 0)",
+   "original": [
+    true,
+    true,
+    true
+   ],
+   "refactored": [
+    true,
+    true,
+    true
+   ],
+   "equal": true
+  },
+  {
+   "id": "raised",
+   "name": "被抬格（原版 F−H > 4·EPS；重构 filled > h）数量 + 格集合",
+   "original": [
+    [
+     94,
+     "bfcff13d"
+    ],
+    [
+     79,
+     "262d7378"
+    ],
+    [
+     88,
+     "474047bd"
+    ]
+   ],
+   "refactored": [
+    [
+     94,
+     "bfcff13d"
+    ],
+    [
+     79,
+     "262d7378"
+    ],
+    [
+     88,
+     "474047bd"
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "lakes.area",
+   "name": "湖（被抬格连通块）面积降序",
+   "original": [
+    [
+     26,
+     20,
+     16,
+     7,
+     5,
+     4,
+     3,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     17,
+     13,
+     10,
+     9,
+     6,
+     4,
+     4,
+     4,
+     3,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     37,
+     12,
+     11,
+     5,
+     4,
+     4,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "refactored": [
+    [
+     26,
+     20,
+     16,
+     7,
+     5,
+     4,
+     3,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     17,
+     13,
+     10,
+     9,
+     6,
+     4,
+     4,
+     4,
+     3,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     37,
+     12,
+     11,
+     5,
+     4,
+     4,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "lakes.surface",
+   "name": "湖面高程（原版块内最高 F；重构 spill level）",
+   "original": [
+    [
+     2.1001,
+     2.1001,
+     2.7001,
+     3.3001,
+     3.3001,
+     3.9001,
+     4.5001,
+     4.5001,
+     4.5002,
+     4.5003,
+     5.1001,
+     5.1001,
+     5.1001,
+     5.1002,
+     5.1002,
+     5.7001,
+     6.3001
+    ],
+    [
+     2.7001,
+     2.7001,
+     2.7001,
+     2.7002,
+     3.3001,
+     3.3003,
+     3.9001,
+     3.9001,
+     3.9003,
+     4.5001,
+     4.5001,
+     4.5001,
+     4.5001,
+     4.5001,
+     5.1001,
+     5.7001
+    ],
+    [
+     2.1001,
+     2.1001,
+     2.7001,
+     3.3001,
+     3.9001,
+     3.9001,
+     4.5001,
+     4.5001,
+     5.7001,
+     5.7001,
+     5.7001,
+     5.7001,
+     5.7001,
+     5.7003,
+     6.3001,
+     6.3002,
+     6.9001
+    ]
+   ],
+   "refactored": [
+    [
+     2.1,
+     2.1,
+     2.7,
+     3.3,
+     3.3,
+     3.9,
+     4.5,
+     4.5,
+     4.5,
+     4.5,
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     5.7,
+     6.3
+    ],
+    [
+     2.7,
+     2.7,
+     2.7,
+     2.7,
+     3.3,
+     3.3,
+     3.9,
+     3.9,
+     3.9,
+     4.5,
+     4.5,
+     4.5,
+     4.5,
+     4.5,
+     5.1,
+     5.7
+    ],
+    [
+     2.1,
+     2.1,
+     2.7,
+     3.3,
+     3.9,
+     3.9,
+     4.5,
+     4.5,
+     5.7,
+     5.7,
+     5.7,
+     5.7,
+     5.7,
+     5.7,
+     6.3,
+     6.3,
+     6.9
+    ]
+   ],
+   "equal": false
+  },
+  {
+   "id": "filled.exact",
+   "name": "陆地格填洼面逐格哈希（原版 priorityFlood F vs 重构 filled / surface(microSlope=EPS)），量化 1e-6",
+   "original": [
+    [
+     "22e2c644",
+     "22e2c644"
+    ],
+    [
+     "8c46b301",
+     "8c46b301"
+    ],
+    [
+     "2d498571",
+     "2d498571"
+    ]
+   ],
+   "refactored": [
+    [
+     "e35a2380",
+     "daae4ad4"
+    ],
+    [
+     "87ffdcf9",
+     "c4d68c89"
+    ],
+    [
+     "e01b875d",
+     "31911381"
+    ]
+   ],
+   "equal": false
+  },
+  {
+   "id": "filled.q01",
+   "name": "同上，量化到 0.01（depfill-parity 的 0.02 容差口径）",
+   "original": [
+    [
+     "cea87869",
+     "cea87869"
+    ],
+    [
+     "738e9123",
+     "738e9123"
+    ],
+    [
+     "7ae8f53b",
+     "7ae8f53b"
+    ]
+   ],
+   "refactored": [
+    [
+     "cea87869",
+     "cea87869"
+    ],
+    [
+     "738e9123",
+     "738e9123"
+    ],
+    [
+     "7ae8f53b",
+     "7ae8f53b"
+    ]
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "joint-constraints",
+   "original": "depfill.js 只有 64×64 规则高度场的填洼 / 诊断（priorityFlood、localMinima、drained、lakeClusters），没有河网与体素",
+   "refactored": "rebuildRiverNetwork({joint:true})：多边形邻接上 depressionFill → planRiverNetwork 出口树，再钉住建筑 / 洞穴 / 活湖、上游床面单调、悬空回滚、全有或全无",
+   "note": "联合重建的钉住 / 回滚规则原版无对应实现，不在对拍内；只对拍它依赖的填洼内核",
+   "metrics": []
+  },
+  {
+   "kind": "rule",
+   "id": "eps-microslope",
+   "original": "抬起的格写 F = 水位 + EPS（EPS=0.0001），水位沿蔓延逐步累加 EPS，同一湖面出现 spill + k·EPS 的微坡；被抬判据 F−H > 4·EPS，湖按\"被抬\"8 连通聚类",
+   "refactored": "filled 只存整数级 spill 水位（World 存层数，无 EPS），微坡另放 surface（microSlope 选项，能力实走 0）；湖按\"同一 spill level 的被抬格\"聚类。实测：被抬格仅原版 seed7:0 seed3:0 seed11:0，仅重构 seed7:0 seed3:0 seed11:0；filled 偏差 seed7:106 格 ≤0.0003 seed3:86 格 ≤0.0003 seed11:92 格 ≤0.0004；surface(EPS) 偏差 seed7:1119 格 ≤0.0015 seed3:1212 格 ≤0.0009 seed11:1103 格 ≤0.001",
+   "note": "离散层世界不需要 EPS 微坡（出口树 parent 显式给出唯一排水方向）；差异只在 EPS 量级（≤1e-3），量化到 0.01 后填洼面逐格相等，被抬格集合 / 湖面积 / 极小 / 排水全部一致",
+   "metrics": [
+    "lakes.surface",
+    "filled.exact"
+   ]
+  }
+ ],
+ "basis": "同一高度场两边填洼，极小 / 排水 / 湖 / 填洼面逐项对照；联合重建钉住规则为 scope"
+}

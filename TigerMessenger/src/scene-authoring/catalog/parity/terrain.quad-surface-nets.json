@@ -1,0 +1,620 @@
+{
+ "capability": "terrain.quad-surface-nets",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/quadmc.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/quadmc.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid-layers.js"
+ ],
+ "inputs": {
+  "lattices": [
+   {},
+   {
+    "jitter": 0,
+    "seed": 1
+   },
+   {
+    "n": 8,
+    "h": 5,
+    "jitter": 0.3,
+    "seed": 9
+   }
+  ],
+  "fieldSamples": 60,
+  "worldSurfaceNets": "mesaWorld(7) 默认 step 0.5 / L 0.5",
+  "dualWorlds": [
+   "mesa：18×18 规则方格世界，位掩码列",
+   "arch：18×18 规则方格世界，位掩码列",
+   "saddle：18×18 规则方格世界，位掩码列"
+  ],
+  "dualMapping": "原版格角 (i,j,k) ↔ 世界格 (i,j) 第 k 层（k=0 地下空），场 ±0.5；原版顶点 → 世界 [(x+0.5),(z−0.5)·L,(y+0.5)]，L=0.5"
+ },
+ "metrics": [
+  {
+   "id": "MEASURED",
+   "name": "MEASURED 片中实测常量",
+   "original": {
+    "ref": 420,
+    "cellPitch": 21.5,
+    "pitchPct": 5.1,
+    "edgeBow": 0.07,
+    "jitter": 0.22,
+    "redPct": 5.05,
+    "shadeSteps": 4,
+    "vertexPerCell": 1
+   },
+   "refactored": {
+    "ref": 420,
+    "cellPitch": 21.5,
+    "pitchPct": 5.1,
+    "edgeBow": 0.07,
+    "jitter": 0.22,
+    "redPct": 5.05,
+    "shadeSteps": 4,
+    "vertexPerCell": 1
+   },
+   "equal": true
+  },
+  {
+   "id": "lcg",
+   "name": "lcg(5) 前 10 个",
+   "original": [
+    0.238006,
+    0.732086,
+    0.243075,
+    0.852949,
+    0.716409,
+    0.360362,
+    0.498911,
+    0.2208,
+    0.051354,
+    0.86904
+   ],
+   "refactored": [
+    0.238006,
+    0.732086,
+    0.243075,
+    0.852949,
+    0.716409,
+    0.360362,
+    0.498911,
+    0.2208,
+    0.051354,
+    0.86904
+   ],
+   "equal": true
+  },
+  {
+   "id": "makeLattice",
+   "name": "makeLattice 3 组参数的整点 + 半点坐标",
+   "original": [
+    "6e5e9f07",
+    "4e850935",
+    "7cd0d19c"
+   ],
+   "refactored": [
+    "6e5e9f07",
+    "4e850935",
+    "7cd0d19c"
+   ],
+   "equal": true
+  },
+  {
+   "id": "islandField",
+   "name": "islandField 60 个采样点",
+   "original": "fe79574e",
+   "refactored": "fe79574e",
+   "equal": true
+  },
+  {
+   "id": "surfaceNets",
+   "name": "surfaceNets(makeLattice, islandField) 3 组",
+   "original": [
+    {
+     "v": 146,
+     "p": 162,
+     "verts": "54c5af8c",
+     "polys": "b3d0bca5",
+     "tris": "869572b3"
+    },
+    {
+     "v": 136,
+     "p": 145,
+     "verts": "811d70bc",
+     "polys": "3aa31687",
+     "tris": "b894f4a3"
+    },
+    {
+     "v": 75,
+     "p": 87,
+     "verts": "1a709a74",
+     "polys": "f200b0d0",
+     "tris": "0fb9ae10"
+    }
+   ],
+   "refactored": [
+    {
+     "v": 146,
+     "p": 162,
+     "verts": "54c5af8c",
+     "polys": "b3d0bca5",
+     "tris": "869572b3"
+    },
+    {
+     "v": 136,
+     "p": 145,
+     "verts": "811d70bc",
+     "polys": "3aa31687",
+     "tris": "b894f4a3"
+    },
+    {
+     "v": 75,
+     "p": 87,
+     "verts": "1a709a74",
+     "polys": "f200b0d0",
+     "tris": "0fb9ae10"
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "shadeColor",
+   "name": "shadeColor 法线 7 向 × steps 默认/3",
+   "original": [
+    [
+     195,
+     37,
+     33
+    ],
+    [
+     186,
+     35,
+     32
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     142,
+     27,
+     24
+    ],
+    [
+     151,
+     29,
+     26
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     195,
+     37,
+     33
+    ],
+    [
+     186,
+     35,
+     32
+    ]
+   ],
+   "refactored": [
+    [
+     195,
+     37,
+     33
+    ],
+    [
+     186,
+     35,
+     32
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     142,
+     27,
+     24
+    ],
+    [
+     151,
+     29,
+     26
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     115,
+     22,
+     20
+    ],
+    [
+     195,
+     37,
+     33
+    ],
+    [
+     186,
+     35,
+     32
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "faceNormal",
+   "name": "faceNormal 3 组",
+   "original": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -0.894427,
+     0,
+     0.447214
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "refactored": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -0.894427,
+     0,
+     0.447214
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "makeCam",
+   "name": "makeCam 投影 / 深度 60 点",
+   "original": "312ec5eb",
+   "refactored": "312ec5eb",
+   "equal": true
+  },
+  {
+   "id": "draw",
+   "name": "drawLattice / drawSolid / drawBlocky / bowedLine 假 ctx",
+   "original": [
+    {
+     "calls": 340,
+     "hash": "5b6730aa",
+     "ret": null
+    },
+    {
+     "calls": 3240,
+     "hash": "13c51706",
+     "ret": "3d4b676c"
+    },
+    {
+     "calls": 1424,
+     "hash": "77490397",
+     "ret": null
+    },
+    {
+     "calls": 1,
+     "hash": "b411c3a4",
+     "ret": null
+    }
+   ],
+   "refactored": [
+    {
+     "calls": 340,
+     "hash": "5b6730aa",
+     "ret": null
+    },
+    {
+     "calls": 3240,
+     "hash": "13c51706",
+     "ret": "3d4b676c"
+    },
+    {
+     "calls": 1424,
+     "hash": "77490397",
+     "ret": null
+    },
+    {
+     "calls": 1,
+     "hash": "b411c3a4",
+     "ret": null
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "worldSurfaceNets",
+   "name": "mesaWorld(7)：R worldSurfaceNets vs 原版 surfaceNets(同一 worldLattice) 顶点（换到世界坐标）/ 面",
+   "original": {
+    "v": 2578,
+    "p": 3438,
+    "verts": "029d5999",
+    "polys": "9cfbda04"
+   },
+   "refactored": {
+    "v": 2578,
+    "p": 3438,
+    "verts": "029d5999",
+    "polys": "9cfbda04"
+   },
+   "equal": true
+  },
+  {
+   "id": "dual.verts",
+   "name": "对偶网顶点数：mesa/split=false；mesa/split=true；arch/split=false；arch/split=true；saddle/split=false；saddle/split=true",
+   "original": [
+    372,
+    372,
+    352,
+    352,
+    208,
+    208
+   ],
+   "refactored": [
+    372,
+    372,
+    352,
+    352,
+    208,
+    226
+   ],
+   "equal": false
+  },
+  {
+   "id": "dual.vertexSet",
+   "name": "对偶网顶点位置集合",
+   "original": [
+    "19d69cef",
+    "19d69cef",
+    "4fec8d32",
+    "4fec8d32",
+    "97fcd2dc",
+    "97fcd2dc"
+   ],
+   "refactored": [
+    "19d69cef",
+    "19d69cef",
+    "4fec8d32",
+    "4fec8d32",
+    "97fcd2dc",
+    "1604ce14"
+   ],
+   "equal": false
+  },
+  {
+   "id": "dual.polys",
+   "name": "对偶网面数",
+   "original": [
+    519,
+    519,
+    396,
+    396,
+    372,
+    372
+   ],
+   "refactored": [
+    370,
+    370,
+    352,
+    352,
+    224,
+    224
+   ],
+   "equal": false
+  },
+  {
+   "id": "dual.polySet",
+   "name": "对偶网面集合（顶点位置键，不计绕向）",
+   "original": [
+    "c67df686",
+    "c67df686",
+    "795b8ec7",
+    "795b8ec7",
+    "1138a6ca",
+    "1138a6ca"
+   ],
+   "refactored": [
+    "29f01e87",
+    "29f01e87",
+    "e30d3c98",
+    "e30d3c98",
+    "9d9d8406",
+    "81bbc3ac"
+   ],
+   "equal": false
+  },
+  {
+   "id": "dual.audit",
+   "name": "边审计（原版没有审计函数，两边都用重构 meshEdgeAudit 统计 hole / nonManifold / flip）",
+   "original": [
+    {
+     "edges": 805,
+     "hole": 0,
+     "nonManifold": 405,
+     "flip": 602
+    },
+    {
+     "edges": 805,
+     "hole": 0,
+     "nonManifold": 405,
+     "flip": 602
+    },
+    {
+     "edges": 730,
+     "hole": 0,
+     "nonManifold": 118,
+     "flip": 190
+    },
+    {
+     "edges": 730,
+     "hole": 0,
+     "nonManifold": 118,
+     "flip": 190
+    },
+    {
+     "edges": 487,
+     "hole": 0,
+     "nonManifold": 391,
+     "flip": 564
+    },
+    {
+     "edges": 487,
+     "hole": 0,
+     "nonManifold": 391,
+     "flip": 564
+    }
+   ],
+   "refactored": [
+    {
+     "edges": 740,
+     "hole": 0,
+     "nonManifold": 0,
+     "flip": 0
+    },
+    {
+     "edges": 740,
+     "hole": 0,
+     "nonManifold": 0,
+     "flip": 0
+    },
+    {
+     "edges": 704,
+     "hole": 0,
+     "nonManifold": 0,
+     "flip": 0
+    },
+    {
+     "edges": 704,
+     "hole": 0,
+     "nonManifold": 0,
+     "flip": 0
+    },
+    {
+     "edges": 430,
+     "hole": 0,
+     "nonManifold": 18,
+     "flip": 36
+    },
+    {
+     "edges": 448,
+     "hole": 0,
+     "nonManifold": 0,
+     "flip": 0
+    }
+   ],
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-adapters",
+   "original": "只有抽象格角场（makeLattice + 场函数）",
+   "refactored": "worldLattice / worldSurfaceNets 把世界重采样成格角场；worldDualNets 直接在世界网格上做对偶（n 边格、网格外算空）",
+   "note": "重采样口径喂原版 surfaceNets 逐值对拍（worldSurfaceNets）；对偶口径在规则方格世界上与原版逐顶点 / 逐面对照",
+   "metrics": []
+  },
+  {
+   "kind": "rule",
+   "id": "dual-closure-and-split",
+   "original": "每条格棱只要周围 4 个\"格\"都有顶点就出四边形（不查棱本身是否变号、不定绕向）；格阵边界外不采样（开口）。各形实测 原版 顶点/面 = mesa 372/519，arch 352/396，saddle 208/372",
+   "refactored": "只在变号棱出面、绕向统一由实心指向空、网格外算空（封闭）；split=true 时歧义棱柱按 3D 连通拆成多顶点。实测 重构 顶点/面 = mesa/split=false 372/370，mesa/split=true 372/370，arch/split=false 352/352，arch/split=true 352/352，saddle/split=false 208/224，saddle/split=true 226/224；仅原版有的面 mesa/split=false:149 mesa/split=true:149 arch/split=false:44 arch/split=true:44 saddle/split=false:148 saddle/split=true:212；仅重构有的面 mesa/split=false:0 mesa/split=true:0 arch/split=false:0 arch/split=true:0 saddle/split=false:0 saddle/split=true:64；歧义对偶边 mesa:0 arch:0 saddle:18",
+   "note": "第 58 批补\"3 价格角 / 鞍点\"欠账的有意规则差（原版源码注释自认：这套只在 4 价格角上成立，3 价留作欠账）；重构边审计 hole / nonManifold / flip 见 dual.audit",
+   "metrics": [
+    "dual.verts",
+    "dual.vertexSet",
+    "dual.polys",
+    "dual.polySet",
+    "dual.audit"
+   ]
+  }
+ ],
+ "basis": "画布 lab 纯函数逐值对拍 + 重采样接线喂原版 surfaceNets + 对偶接线在规则方格上逐面对照"
+}

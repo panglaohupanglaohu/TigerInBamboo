@@ -1,0 +1,210 @@
+{
+ "capability": "build.italian-wires",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/italianwires.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/life/italian-wires.js",
+  "townscaper-web/REACodeRefactoring/src/core/wire-route.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "spans": 2,
+  "sagRatio": 0.049,
+  "draw": "记录型 2D ctx 桩 512²"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 电线常数",
+   "original": {
+    "frame": 512,
+    "wire": [
+     200,
+     225,
+     225
+    ],
+    "wireAlpha": 0.82,
+    "width": 1,
+    "strands": 2,
+    "sep0": 2,
+    "sep1": 4,
+    "sagRatio": 0.049,
+    "bracket": [
+     156,
+     122,
+     118
+    ],
+    "bracketW": 3,
+    "tag": [
+     160,
+     94,
+     116
+    ],
+    "tagW": 6,
+    "tagH": 8,
+    "spanPx": 41
+   },
+   "refactored": {
+    "frame": 512,
+    "wire": [
+     200,
+     225,
+     225
+    ],
+    "wireAlpha": 0.82,
+    "width": 1,
+    "strands": 2,
+    "sep0": 2,
+    "sep1": 4,
+    "sagRatio": 0.049,
+    "bracket": [
+     156,
+     122,
+     118
+    ],
+    "bracketW": 3,
+    "tag": [
+     160,
+     94,
+     116
+    ],
+    "tagW": 6,
+    "tagH": 8,
+    "spanPx": 41
+   },
+   "equal": true
+  },
+  {
+   "id": "rgb-css",
+   "name": "rgbCss",
+   "original": [
+    "rgba(10,20,30,1)",
+    "rgba(1,2,3,1)"
+   ],
+   "refactored": [
+    "rgba(10,20,30,1)",
+    "rgba(1,2,3,1)"
+   ],
+   "equal": true
+  },
+  {
+   "id": "strand",
+   "name": "strand 三组参数（含函数 offset）",
+   "original": {
+    "sha1": "e1ca16c23bd546c3",
+    "bytes": 1127
+   },
+   "refactored": {
+    "sha1": "e1ca16c23bd546c3",
+    "bytes": 1127
+   },
+   "equal": true
+  },
+  {
+   "id": "span-local",
+   "name": "makeSpan 局部跨（wireSpan3D 口径：[0,0]→[spanPx,0] + MEASURED 参数）",
+   "original": {
+    "sha1": "e845dc793b4bd632",
+    "bytes": 1019
+   },
+   "refactored": {
+    "sha1": "e845dc793b4bd632",
+    "bytes": 1019
+   },
+   "equal": true
+  },
+  {
+   "id": "span-vars",
+   "name": "makeSpan 其它参数（默认 / 单股 / 斜跨无牌）",
+   "original": {
+    "sha1": "8c8a25062b4af128",
+    "bytes": 2631
+   },
+   "refactored": {
+    "sha1": "8c8a25062b4af128",
+    "bytes": 2631
+   },
+   "equal": true
+  },
+  {
+   "id": "paint-span",
+   "name": "paintSpan 两跨（scale 1 / 2.5）调用日志",
+   "original": {
+    "log": {
+     "calls": 136,
+     "sha1": "c6cce69116664b90"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 136,
+     "sha1": "c6cce69116664b90"
+    },
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "world-spans",
+   "name": "测试岛 2 跨：sag/span、股数、每股点数（R 世界跨 vs 原版同一局部跨）",
+   "original": [
+    {
+     "sagRatio": 0.049,
+     "strands": 2,
+     "pts": [
+      25,
+      25
+     ]
+    },
+    {
+     "sagRatio": 0.049,
+     "strands": 2,
+     "pts": [
+      25,
+      25
+     ]
+    }
+   ],
+   "refactored": [
+    {
+     "sagRatio": 0.049,
+     "strands": 2,
+     "pts": [
+      25,
+      25
+     ]
+    },
+    {
+     "sagRatio": 0.049,
+     "strands": 2,
+     "pts": [
+      25,
+      25
+     ]
+    }
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-route",
+   "original": "原版跨的两端由 lab 手给屏幕点",
+   "refactored": "worldWireSpans → core/wire-route.js planWire 在 top≥3 建筑格之间找跨，wireSpan3D 把局部跨按 span/spanPx 缩放到 3D；测试岛 2 跨",
+   "note": "找跨与 3D 映射是 R 新增；每跨的下垂比 / 股数 / 点数与原版 makeSpan 同口径相等"
+  }
+ ],
+ "basis": "原版 italianwires.js 与重构 life/italian-wires.js：常数、strand / makeSpan / paintSpan 逐项相等；测试岛每一跨的下垂比、股数与原版局部跨一致；跨的选取是 R 新增。"
+}

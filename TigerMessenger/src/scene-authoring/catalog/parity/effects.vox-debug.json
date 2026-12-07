@@ -1,0 +1,172 @@
+{
+ "capability": "effects.vox-debug",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "navigation",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/voxdebug.js",
+  "townscaper-web/REACode/engine/voxdebug.html"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/render/voxdebug.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid-layers.js"
+ ],
+ "inputs": {
+  "lab": "voxdebug.html 口径：VoxGrid 24³ + sphere(15,8,12,9.6)，S 8.4、原点 (210,150)，drawLattice → drawSurfaceWire → drawHUD(210,210,420,选中格)，最小 DOM 桩记录画布命令流",
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})；重构 voxGridFromWorld 落成 56×11×49 体素，同一张体素喂两边 2D 画法（s 4）",
+  "layer": "同一个 24³ 球按方格世界（列=格、位=层、L 1）喂 worldVoxEdges；共享岛上能力层 worldVoxEdges(L .5) 暗格 21905 / 亮面 11722 段"
+ },
+ "metrics": [
+  {
+   "id": "voxhud",
+   "name": "VOXHUD 常量表",
+   "original": {
+    "bg": "#585858",
+    "bgTop": "#5b5b5b",
+    "bgBot": "#565656",
+    "lattice": "rgba(255,255,255,0.19)",
+    "latticeW": 1,
+    "surface": "#f2f2f2",
+    "surfaceAlpha": 1,
+    "surfaceW": 1,
+    "ringW": 1,
+    "crossW": 2,
+    "ringR": 0.297,
+    "arrowL": 16,
+    "arrowW": 10,
+    "cellBox": [
+     22,
+     20
+    ],
+    "accent": "#e8f95a",
+    "accentEdge": "#ffffff",
+    "edgeW": 2
+   },
+   "refactored": {
+    "bg": "#585858",
+    "bgTop": "#5b5b5b",
+    "bgBot": "#565656",
+    "lattice": "rgba(255,255,255,0.19)",
+    "latticeW": 1,
+    "surface": "#f2f2f2",
+    "surfaceAlpha": 1,
+    "surfaceW": 1,
+    "ringW": 1,
+    "crossW": 2,
+    "ringR": 0.297,
+    "arrowL": 16,
+    "arrowW": 10,
+    "cellBox": [
+     22,
+     20
+    ],
+    "accent": "#e8f95a",
+    "accentEdge": "#ffffff",
+    "edgeW": 2
+   },
+   "equal": true
+  },
+  {
+   "id": "lab.grid",
+   "name": "灌球体素指纹",
+   "original": "82d78c1d",
+   "refactored": "82d78c1d",
+   "equal": true
+  },
+  {
+   "id": "lab.counts",
+   "name": "lab 口径暗格 / 亮面棱数与环半径",
+   "original": {
+    "lat": 3485,
+    "surf": 1107,
+    "ring": 124.74
+   },
+   "refactored": {
+    "lat": 3485,
+    "surf": 1107,
+    "ring": 124.74
+   },
+   "equal": true
+  },
+  {
+   "id": "lab.commands",
+   "name": "lab 口径画布命令流",
+   "original": {
+    "n": 9228,
+    "hash": "ada4e90f"
+   },
+   "refactored": {
+    "n": 9228,
+    "hash": "ada4e90f"
+   },
+   "equal": true
+  },
+  {
+   "id": "island.counts",
+   "name": "共享岛体素上暗格 / 亮面棱数",
+   "original": {
+    "lat": 7914,
+    "surf": 1994
+   },
+   "refactored": {
+    "lat": 7914,
+    "surf": 1994
+   },
+   "equal": true
+  },
+  {
+   "id": "island.commands",
+   "name": "共享岛体素上画布命令流",
+   "original": {
+    "n": 19828,
+    "hash": "9ccba3e6"
+   },
+   "refactored": {
+    "n": 19828,
+    "hash": "9ccba3e6"
+   },
+   "equal": true
+  },
+  {
+   "id": "layer.surface",
+   "name": "同一球：亮面棱数（原版 2D 屏幕去重、只画 top/+x/+z vs 能力层 worldVoxEdges 3D 全部暴露面）",
+   "original": 1107,
+   "refactored": 2668,
+   "equal": false
+  },
+  {
+   "id": "layer.lattice",
+   "name": "同一球：暗格棱数（原版 top/+x/+z 三向外壳、屏幕去重 vs worldVoxEdges 每格第一空层底面轮廓）",
+   "original": 3485,
+   "refactored": 1510,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "3d-all-faces",
+   "metrics": [
+    "layer.surface",
+    "layer.lattice"
+   ],
+   "original": "2D 等距画布：亮面只画三个朝镜头的面（top / +x / +z），暗格是三向\"从外往里第一个空格\"的外壳；棱按投影后屏幕坐标 0.1px 去重（不同 3D 棱投影重合只画一次）",
+   "refactored": "worldVoxEdges 出 3D 世界坐标线段给 three：亮面 = 全部暴露面（含 −x / −z / 侧邻出界，底面除外），暗格 = 每格第一空层的底面轮廓（只有顶向一层壳），棱按 3D 端点 1e-3 去重；同一球 1192 个非底暴露面",
+   "note": "3D 显示层可旋转视角，故不能只画固定朝向的三个面，也不能按某一投影去重；原版 2D 画法在重构里逐行保留（lab / 共享岛体素两种输入下命令流相同）。同一球上原版暗格 3485 / 亮面 1107，worldVoxEdges 暗格 1510 / 亮面 2668。"
+  },
+  {
+   "kind": "composition",
+   "id": "world-adapters",
+   "metrics": [],
+   "original": "只有 VoxGrid 规则体素容器",
+   "refactored": "voxGridFromWorld（不规则格按格心落到规则体素）与 worldVoxEdges（直接在不规则格上出 3D 线段）两个世界接线",
+   "note": "接线是重构新增；voxGridFromWorld 的输出原样喂原版画法可跑通（island.*）。"
+  }
+ ],
+ "basis": "原版 voxdebug.js 的 2D 画法在 lab 与共享岛体素两种输入下与重构逐命令相同；能力层改用 3D worldVoxEdges（全部暴露面、3D 去重），棱数差异按同一球实测登记。"
+}

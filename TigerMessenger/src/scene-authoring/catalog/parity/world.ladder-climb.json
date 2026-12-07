@@ -1,0 +1,259 @@
+{
+ "capability": "world.ladder-climb",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "world",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/terraceladder.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/ladder-profile.js",
+  "townscaper-web/REACodeRefactoring/src/core/ladder-climb-pose.js"
+ ],
+ "inputs": {
+  "specs": [
+   {
+    "id": "A",
+    "face": 1,
+    "run": 0.22
+   },
+   {
+    "id": "B",
+    "face": 2,
+    "run": 0.4
+   },
+   {
+    "id": "C",
+    "face": 3,
+    "run": 0.62
+   },
+   {
+    "id": "D",
+    "face": 1,
+    "run": 0.05
+   },
+   {
+    "id": "E",
+    "face": 2,
+    "run": 0.9
+   },
+   {
+    "id": "F",
+    "face": 1,
+    "run": 1.685705
+   }
+  ],
+  "mapping": "原版 (x, z) 剖面 → R foot={x,y:z,z:0} lip 同理，side={0,0,1}，over=CFG.OVER，spacing=CFG.RUNG",
+  "extra": "F 的 run 取使 L+OVER = 8·RUNG（浮点下恰为整数）的整除边界"
+ },
+ "metrics": [
+  {
+   "id": "L",
+   "name": "梯长 L（梯脚→台沿）",
+   "original": [
+    1.023914,
+    1.077033,
+    1.176605,
+    1.001249,
+    1.345362,
+    1.96
+   ],
+   "refactored": [
+    1.023914,
+    1.077033,
+    1.176605,
+    1.001249,
+    1.345362,
+    1.96
+   ],
+   "equal": true
+  },
+  {
+   "id": "head",
+   "name": "梯顶（台沿 + OVER 扶手）",
+   "original": [
+    [
+     2.425783,
+     1.117197
+    ],
+    [
+     4.544567,
+     2.111417
+    ],
+    [
+     6.463233,
+     3.101988
+    ],
+    [
+     2.405993,
+     1.11985
+    ],
+    [
+     4.580276,
+     2.089195
+    ],
+    [
+     2.503206,
+     1.061224
+    ]
+   ],
+   "refactored": [
+    [
+     2.425783,
+     1.117197
+    ],
+    [
+     4.544567,
+     2.111417
+    ],
+    [
+     6.463233,
+     3.101988
+    ],
+    [
+     2.405993,
+     1.11985
+    ],
+    [
+     4.580276,
+     2.089195
+    ],
+    [
+     2.503206,
+     1.061224
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "angle",
+   "name": "与竖直线夹角",
+   "original": [
+    12.407419,
+    21.801409,
+    31.798913,
+    2.862405,
+    41.987212,
+    59.322576
+   ],
+   "refactored": [
+    12.407419,
+    21.801409,
+    31.798913,
+    2.862405,
+    41.987212,
+    59.322576
+   ],
+   "equal": true
+  },
+  {
+   "id": "shortGap",
+   "name": "若把层高当梯长差多少（L − H）",
+   "original": [
+    0.023914,
+    0.077033,
+    0.176605,
+    0.001249,
+    0.345362,
+    0.96
+   ],
+   "refactored": [
+    0.023914,
+    0.077033,
+    0.176605,
+    0.001249,
+    0.345362,
+    0.96
+   ],
+   "equal": true
+  },
+  {
+   "id": "lipDist",
+   "name": "台沿到梯梁垂距",
+   "original": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "refactored": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "equal": true
+  },
+  {
+   "id": "rungCount",
+   "name": "横档数",
+   "original": [
+    4,
+    4,
+    4,
+    4,
+    5,
+    8
+   ],
+   "refactored": [
+    4,
+    4,
+    4,
+    4,
+    5,
+    7
+   ],
+   "equal": false
+  },
+  {
+   "id": "rungPos",
+   "name": "共有横档的位置（沿梯 i·RUNG）",
+   "original": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "refactored": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "rung-count",
+   "original": "n = max(2, floor((L+OVER)/RUNG))，第 i 根在 i·RUNG（i=1..n）——(L+OVER) 恰为 RUNG 整数倍时最后一根落在梯顶端点上；不足两根时硬补到 2 根（超出梯顶）",
+   "refactored": "只放 i·spacing < L+over 的横档（严格小于，不强制最少 2 根）",
+   "note": "实测：F: L+OVER=2.08 → 原版 8 / 重构 7",
+   "metrics": [
+    "rungCount"
+   ]
+  },
+  {
+   "kind": "scope",
+   "id": "climb-pose",
+   "original": "原版只有梯子几何（横档、端点验收量），没有肢体动作",
+   "refactored": "ladder-climb-pose.js climbPose 四拍三点接触步态（本例 6/6 架梯全程抓/踩的横档下标都在 ladderProfile 范围内）",
+   "note": "能力核心的攀爬动作是重构新增，原版没有可比实现；只能对拍其依赖的梯子几何",
+   "metrics": []
+  }
+ ],
+ "basis": "同一梯脚 / 台沿两边各算梯子几何逐项比；攀爬姿态登记为重构独有"
+}

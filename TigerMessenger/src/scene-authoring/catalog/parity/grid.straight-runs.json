@@ -1,0 +1,183 @@
+{
+ "capability": "grid.straight-runs",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "grid",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/trace.js",
+  "townscaper-web/REACode/src/scene.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/trace-runs.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c3-layers.js"
+ ],
+ "inputs": {
+  "worlds": [
+   "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）",
+   "原版 REACode quadgrid.buildQuadGrid({radius:9,hexSize:1,seed:2024})（原版 app.js 同款网格）+ town.decorateCells"
+  ],
+  "params": "scene.js / c3traceruns 同参 {minCos:.6,dirCos:.7,minLength:3,limit:240}，runGeometry minLength 4；runAtCell 用默认 {minCos:.55,dirCos:.82} 每 23 格抽一格",
+  "layer": "FACTORIES.c3traceruns(fakeHost levelHeight .5).refresh(world)"
+ },
+ "metrics": [
+  {
+   "id": "trace-lib",
+   "name": "traceStraightRuns 统计（lib，scene.js 参数）",
+   "original": {
+    "runs": 115,
+    "starts": 132,
+    "meanLength": 11.55,
+    "longest": 43,
+    "straightest": 4.07,
+    "meanTurnDeg": 11.54,
+    "covered": 1074
+   },
+   "refactored": {
+    "runs": 115,
+    "starts": 132,
+    "meanLength": 11.55,
+    "longest": 43,
+    "straightest": 4.07,
+    "meanTurnDeg": 11.54,
+    "covered": 1074
+   },
+   "equal": true
+  },
+  {
+   "id": "runs-lib",
+   "name": "所有 run 的格序列 / 中心点 / byCell 全等（lib，115 条）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "geom-lib",
+   "name": "runGeometry(minLength 4) 坐标最大差（lib）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "runAtCell-lib",
+   "name": "runAtCell 抽样 68 格（默认参数）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "trace-orig",
+   "name": "traceStraightRuns 统计（orig，scene.js 参数）",
+   "original": {
+    "runs": 87,
+    "starts": 108,
+    "meanLength": 10.11,
+    "longest": 59,
+    "straightest": 2.68,
+    "meanTurnDeg": 11.9,
+    "covered": 699
+   },
+   "refactored": {
+    "runs": 87,
+    "starts": 108,
+    "meanLength": 10.11,
+    "longest": 59,
+    "straightest": 2.68,
+    "meanTurnDeg": 11.9,
+    "covered": 699
+   },
+   "equal": true
+  },
+  {
+   "id": "runs-orig",
+   "name": "所有 run 的格序列 / 中心点 / byCell 全等（orig，87 条）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "geom-orig",
+   "name": "runGeometry(minLength 4) 坐标最大差（orig）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "runAtCell-orig",
+   "name": "runAtCell 抽样 46 格（默认参数）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "layer-count",
+   "name": "画出的线段顶点数",
+   "original": 2362,
+   "refactored": 2362,
+   "equal": true
+  },
+  {
+   "id": "layer-xz",
+   "name": "能力层线段 xz 与原版 scene.js runGeometry 最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "layer-y",
+   "name": "线段 y：原版 runGeometry 最高 y ↔ 重构抬高的顶点数 / 最高 y",
+   "original": {
+    "lifted": 0,
+    "maxY": 0.055
+   },
+   "refactored": {
+    "lifted": 2362,
+    "maxY": 5.06
+   },
+   "equal": false
+  },
+  {
+   "id": "layer-material",
+   "name": "线材质 {color,opacity,depthTest,renderOrder}",
+   "original": {
+    "color": 16752453,
+    "opacity": 0.9,
+    "depthTest": true,
+    "renderOrder": 6
+   },
+   "refactored": {
+    "color": 16752453,
+    "opacity": 0.95,
+    "depthTest": false,
+    "renderOrder": 10
+   },
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "presentation",
+   "id": "height-lift",
+   "metrics": [
+    "layer-y"
+   ],
+   "original": "runGeometry 把每段画在 y = 0.055 平面上",
+   "refactored": "c3traceruns 每段两端各取所在格 top·L + 0.06",
+   "note": "格序列、中心点、xz 坐标逐值相同；重构把 run 贴到地形顶面。"
+  },
+  {
+   "kind": "presentation",
+   "id": "overlay-material",
+   "metrics": [
+    "layer-material"
+   ],
+   "original": "开深度测试（让城镇遮住 run，只读地面）、opacity .9、renderOrder 6",
+   "refactored": "关深度测试、opacity .95、renderOrder 10（overlayLines 调试叠加口径）",
+   "note": "原版注释明确说开深度测试是故意的；重构线已贴顶面，改成永远画在最上层。"
+  }
+ ],
+ "basis": "原版 trace.js 与重构 trace-runs.js 在两张网格上 traceStraightRuns / runGeometry / runAtCell 实跑逐值相同；能力层抬高与材质口径不同，登记为呈现差异。"
+}

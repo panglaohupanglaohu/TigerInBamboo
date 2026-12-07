@@ -1,0 +1,595 @@
+{
+ "capability": "build.loop-support",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/looptown.js",
+  "townscaper-web/REACode/src/quadgrid.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/loop-support.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2.js"
+ ],
+ "inputs": {
+  "grid": "原版 quadgrid.buildQuadGrid({radius:8,hexSize:1,seed:99})（原版实验页口径）",
+  "worlds": [
+   "test-island",
+   "ring-closed",
+   "ring-open"
+  ],
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "ringWorlds": "R makeDemoTown(R buildQuadGrid({radius:8,seed:99}), {gap, level:3}).town",
+  "timingStripped": [
+   "ms",
+   "totalMs",
+   "tookMs"
+  ]
+ },
+ "metrics": [
+  {
+   "id": "audit-l2",
+   "name": "audit({grid: 原版 quadgrid r8 seed99, level:2})",
+   "original": {
+    "ring": 53,
+    "level": 2,
+    "closed": {
+     "comps": 1,
+     "loops": 1,
+     "legs": 0,
+     "legLength": 0,
+     "hollow": [
+      1
+     ]
+    },
+    "closedNoRule": {
+     "legs": 53,
+     "legLength": 53
+    },
+    "open": {
+     "comps": 1,
+     "loops": 0,
+     "legs": 45,
+     "legLength": 45,
+     "hollow": [
+      0
+     ]
+    },
+    "enclosedRegions": 1,
+    "enclosedCells": 20
+   },
+   "refactored": {
+    "ring": 53,
+    "level": 2,
+    "closed": {
+     "comps": 1,
+     "loops": 1,
+     "legs": 0,
+     "legLength": 0,
+     "hollow": [
+      1
+     ]
+    },
+    "closedNoRule": {
+     "legs": 53,
+     "legLength": 53
+    },
+    "open": {
+     "comps": 1,
+     "loops": 0,
+     "legs": 45,
+     "legLength": 45,
+     "hollow": [
+      0
+     ]
+    },
+    "enclosedRegions": 1,
+    "enclosedCells": 20
+   },
+   "equal": true
+  },
+  {
+   "id": "audit-l3",
+   "name": "audit({grid: 原版 quadgrid r8 seed99, level:3})",
+   "original": {
+    "ring": 53,
+    "level": 3,
+    "closed": {
+     "comps": 1,
+     "loops": 1,
+     "legs": 0,
+     "legLength": 0,
+     "hollow": [
+      1
+     ]
+    },
+    "closedNoRule": {
+     "legs": 53,
+     "legLength": 106
+    },
+    "open": {
+     "comps": 1,
+     "loops": 0,
+     "legs": 45,
+     "legLength": 90,
+     "hollow": [
+      0
+     ]
+    },
+    "enclosedRegions": 1,
+    "enclosedCells": 20
+   },
+   "refactored": {
+    "ring": 53,
+    "level": 3,
+    "closed": {
+     "comps": 1,
+     "loops": 1,
+     "legs": 0,
+     "legLength": 0,
+     "hollow": [
+      1
+     ]
+    },
+    "closedNoRule": {
+     "legs": 53,
+     "legLength": 106
+    },
+    "open": {
+     "comps": 1,
+     "loops": 0,
+     "legs": 45,
+     "legLength": 90,
+     "hollow": [
+      0
+     ]
+    },
+    "enclosedRegions": 1,
+    "enclosedCells": 20
+   },
+   "equal": true
+  },
+  {
+   "id": "audit-l4",
+   "name": "audit({grid: 原版 quadgrid r8 seed99, level:4})",
+   "original": {
+    "ring": 53,
+    "level": 4,
+    "closed": {
+     "comps": 1,
+     "loops": 1,
+     "legs": 0,
+     "legLength": 0,
+     "hollow": [
+      1
+     ]
+    },
+    "closedNoRule": {
+     "legs": 53,
+     "legLength": 159
+    },
+    "open": {
+     "comps": 1,
+     "loops": 0,
+     "legs": 45,
+     "legLength": 135,
+     "hollow": [
+      0
+     ]
+    },
+    "enclosedRegions": 1,
+    "enclosedCells": 20
+   },
+   "refactored": {
+    "ring": 53,
+    "level": 4,
+    "closed": {
+     "comps": 1,
+     "loops": 1,
+     "legs": 0,
+     "legLength": 0,
+     "hollow": [
+      1
+     ]
+    },
+    "closedNoRule": {
+     "legs": 53,
+     "legLength": 159
+    },
+    "open": {
+     "comps": 1,
+     "loops": 0,
+     "legs": 45,
+     "legLength": 135,
+     "hollow": [
+      0
+     ]
+    },
+    "enclosedRegions": 1,
+    "enclosedCells": 20
+   },
+   "equal": true
+  },
+  {
+   "id": "demo-closed",
+   "name": "makeDemoTown gap=false：ring + solid",
+   "original": {
+    "sha1": "1ede3c3ed3101a59",
+    "bytes": 22354
+   },
+   "refactored": {
+    "sha1": "1ede3c3ed3101a59",
+    "bytes": 22354
+   },
+   "equal": true
+  },
+  {
+   "id": "enclosed-closed",
+   "name": "findEnclosed gap=false level 3",
+   "original": {
+    "sha1": "4cb12a82df5b4fa1",
+    "bytes": 3381
+   },
+   "refactored": {
+    "sha1": "4cb12a82df5b4fa1",
+    "bytes": 3381
+   },
+   "equal": true
+  },
+  {
+   "id": "demo-open",
+   "name": "makeDemoTown gap=true：ring + solid",
+   "original": {
+    "sha1": "4130944ae9e1e5f3",
+    "bytes": 22354
+   },
+   "refactored": {
+    "sha1": "4130944ae9e1e5f3",
+    "bytes": 22354
+   },
+   "equal": true
+  },
+  {
+   "id": "enclosed-open",
+   "name": "findEnclosed gap=true level 3",
+   "original": {
+    "sha1": "cd4ef2a24b8f96c3",
+    "bytes": 3300
+   },
+   "refactored": {
+    "sha1": "cd4ef2a24b8f96c3",
+    "bytes": 3300
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-test-island-rule",
+   "name": "analyse(townView(test-island), {loopRule:true, maxLevel:11})（R 的 withMembers 附加字段去掉后比）",
+   "original": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "refactored": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-test-island-rule-default",
+   "name": "同上，R withMembers 关（默认）直接比",
+   "original": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "refactored": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-test-island-norule",
+   "name": "analyse(townView(test-island), {loopRule:false, maxLevel:11})（R 的 withMembers 附加字段去掉后比）",
+   "original": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "refactored": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-test-island-norule-default",
+   "name": "同上，R withMembers 关（默认）直接比",
+   "original": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "refactored": {
+    "columns": 3388,
+    "components": 3,
+    "groundedComps": 3,
+    "floatingComps": 0,
+    "loopComps": 0,
+    "floating": [],
+    "legs": 0,
+    "legsWithoutRule": 0,
+    "legLength": 0,
+    "legsSaved": 0,
+    "legCells": []
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-closed-rule",
+   "name": "analyse(townView(ring-closed), {loopRule:true, maxLevel:11})（R 的 withMembers 附加字段去掉后比）",
+   "original": {
+    "columns": 53,
+    "components": 1,
+    "groundedComps": 0,
+    "floatingComps": 1,
+    "loopComps": 1,
+    "floating": [
+     {
+      "cells": 53,
+      "hollow": 1,
+      "loops": [
+       {
+        "level": 3,
+        "cells": 20
+       }
+      ]
+     }
+    ],
+    "legs": 0,
+    "legsWithoutRule": 53,
+    "legLength": 0,
+    "legsSaved": 53,
+    "legCells": []
+   },
+   "refactored": {
+    "columns": 53,
+    "components": 1,
+    "groundedComps": 0,
+    "floatingComps": 1,
+    "loopComps": 1,
+    "floating": [
+     {
+      "cells": 53,
+      "hollow": 1,
+      "loops": [
+       {
+        "level": 3,
+        "cells": 20
+       }
+      ]
+     }
+    ],
+    "legs": 0,
+    "legsWithoutRule": 53,
+    "legLength": 0,
+    "legsSaved": 53,
+    "legCells": []
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-closed-rule-default",
+   "name": "同上，R withMembers 关（默认）直接比",
+   "original": {
+    "columns": 53,
+    "components": 1,
+    "groundedComps": 0,
+    "floatingComps": 1,
+    "loopComps": 1,
+    "floating": [
+     {
+      "cells": 53,
+      "hollow": 1,
+      "loops": [
+       {
+        "level": 3,
+        "cells": 20
+       }
+      ]
+     }
+    ],
+    "legs": 0,
+    "legsWithoutRule": 53,
+    "legLength": 0,
+    "legsSaved": 53,
+    "legCells": []
+   },
+   "refactored": {
+    "columns": 53,
+    "components": 1,
+    "groundedComps": 0,
+    "floatingComps": 1,
+    "loopComps": 1,
+    "floating": [
+     {
+      "cells": 53,
+      "hollow": 1,
+      "loops": [
+       {
+        "level": 3,
+        "cells": 20
+       }
+      ]
+     }
+    ],
+    "legs": 0,
+    "legsWithoutRule": 53,
+    "legLength": 0,
+    "legsSaved": 53,
+    "legCells": []
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-closed-norule",
+   "name": "analyse(townView(ring-closed), {loopRule:false, maxLevel:11})（R 的 withMembers 附加字段去掉后比）",
+   "original": {
+    "sha1": "6fa7093ab674198f",
+    "bytes": 1465
+   },
+   "refactored": {
+    "sha1": "6fa7093ab674198f",
+    "bytes": 1465
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-closed-norule-default",
+   "name": "同上，R withMembers 关（默认）直接比",
+   "original": {
+    "sha1": "6fa7093ab674198f",
+    "bytes": 1465
+   },
+   "refactored": {
+    "sha1": "6fa7093ab674198f",
+    "bytes": 1465
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-open-rule",
+   "name": "analyse(townView(ring-open), {loopRule:true, maxLevel:11})（R 的 withMembers 附加字段去掉后比）",
+   "original": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "refactored": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-open-rule-default",
+   "name": "同上，R withMembers 关（默认）直接比",
+   "original": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "refactored": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-open-norule",
+   "name": "analyse(townView(ring-open), {loopRule:false, maxLevel:11})（R 的 withMembers 附加字段去掉后比）",
+   "original": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "refactored": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "equal": true
+  },
+  {
+   "id": "analyse-ring-open-norule-default",
+   "name": "同上，R withMembers 关（默认）直接比",
+   "original": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "refactored": {
+    "sha1": "d8db091a9f3d18fb",
+    "bytes": 1272
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "with-members",
+   "original": "analyse 的 floating[] 每项只有 {cells, hollow, loops}",
+   "refactored": "withMembers:true 时每项再带 members / feet / lowest / cyclic（能力落腿用）；本次三个世界共 4 个悬空块带了附加字段",
+   "note": "附加字段只在能力调用时打开，默认关与原版逐字段相同（-default 指标）；feet/lowest/cyclic 是原版函数内部已算出、未导出的中间量"
+  },
+  {
+   "kind": "scope",
+   "id": "world-adapter",
+   "original": "原版 Town 容器（town.js）",
+   "refactored": "R World + r58-c2.js townView(w)（top/bottom/isSolid 走 ops.js）",
+   "note": "同一 townView 喂两边 analyse，输出相等；适配层本身是 R 新增"
+  }
+ ],
+ "basis": "原版 looptown.js 与重构 build/loop-support.js：audit / makeDemoTown / findEnclosed 在原版 quadgrid 上逐值相等；能力口径 analyse(townView) 在测试岛和闭环 / 开环世界上去掉附加字段后逐值相等。"
+}

@@ -1,0 +1,123 @@
+{
+ "capability": "life.butterfly-flock",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "life",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/butterflyflock.js",
+  "townscaper-web/REACode/src/butterflyorbit.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/life/butterfly-flock.js",
+  "townscaper-web/REACodeRefactoring/src/life/butterfly-orbit.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）",
+  "index": "REACodeRefactoring buildCellIndex(grid)（两边共用同一个 index）",
+  "params": "new ButterflyFlock({levelHeight:.5,seed:19}) + refresh(world,grid,index)——FACTORIES.butterflyflock 实参（seed 缺省 19）",
+  "mixed": "REACodeRefactoring buildMixedGrid({radius:9,hexSize:1,seed:7}) + generateTerrain(seed 3)，多边形边数分布 {\"3\":220,\"4\":133}",
+  "sampling": "heightAt 在 x∈[-11,11] 步 .37、z∈[-11,11] 步 .41 的格点上采样（原版抛错记 throw）",
+  "frames": "600 帧 × 1/60 s"
+ },
+ "metrics": [
+  {
+   "id": "quad-bounds",
+   "name": "四边形测试岛 refresh 后范围 / 落点数",
+   "original": {
+    "bounds": {
+     "x0": -6.438345496433025,
+     "x1": 6.377639247551188,
+     "z0": -6.741832191873797,
+     "z1": 6.622697639385843
+    },
+    "spots": 536
+   },
+   "refactored": {
+    "bounds": {
+     "x0": -6.438345496433025,
+     "x1": 6.377639247551188,
+     "z0": -6.741832191873797,
+     "z1": 6.622697639385843
+    },
+    "spots": 536
+   },
+   "equal": true
+  },
+  {
+   "id": "quad-heightAt",
+   "name": "四边形测试岛 heightAt 网格采样（3240 点）全等",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "quad-matrix",
+   "name": "四边形测试岛 600 帧 instanceMatrix 最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "quad-stats",
+   "name": "600 帧后 stats",
+   "original": {
+    "count": 40,
+    "coherence": 0.11,
+    "y": 3.35
+   },
+   "refactored": {
+    "count": 40,
+    "coherence": 0.11,
+    "y": 3.35
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-matrix",
+   "name": "能力层 butterflyflock 600 帧 instanceMatrix 与原版同参最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "mixed-refresh",
+   "name": "混合网格 refresh(world,grid,index) 结果（原版在挑落点时调 heightAt）",
+   "original": "throws TypeError",
+   "refactored": "ok",
+   "equal": false
+  },
+  {
+   "id": "mixed-heightAt",
+   "name": "混合网格 heightAt 采样 3240 点中抛错的点数",
+   "original": 1926,
+   "refactored": 0,
+   "equal": false
+  },
+  {
+   "id": "mixed-heightAt-agree",
+   "name": "混合网格两边都算得出的 1314 点里高度不同的点数",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "behavior",
+   "id": "cell-test-arity",
+   "metrics": [
+    "mixed-refresh",
+    "mixed-heightAt"
+   ],
+   "original": "cellAt 点在格内判定写死 4 条边（for i<4，q[(i+1)%4]，pos===4||neg===4）",
+   "refactored": "butterfly-flock.js 用 n = q.length，任意边数的凸格都能判定",
+   "note": "四边形世界逐位相同；混合网格上原版 refresh 直接 throws TypeError（挑落点时 heightAt 遇三角格读 q[3] 越界），heightAt 采样 3240 点里 1926 点抛错；两边都算得出的 1314 点高度不同的有 0 点。这是重构为支持混合网格做的修正。"
+  }
+ ],
+ "basis": "原版 src/butterflyflock.js 与重构 life/butterfly-flock.js 在四边形世界逐帧矩阵 / heightAt / stats 逐位相同，能力层同参；混合网格上原版点在格内判定写死四边，登记为行为差（重构修正）。"
+}

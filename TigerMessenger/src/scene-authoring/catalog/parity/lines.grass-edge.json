@@ -1,0 +1,146 @@
+{
+ "capability": "lines.grass-edge",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "lines",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/grassedge.js",
+  "townscaper-web/REACode/src/grasscards.js",
+  "townscaper-web/REACode/grassedgelab.html"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/grassedge.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-lines-layers.js"
+ ],
+ "inputs": {
+  "lab": "grassedgelab.html 原岛：原版 quadgrid.buildQuadGrid({radius:9,hexSize:1,seed:20261121}) + Town.fill(sin/cos 高度 1–4)；placeCards({seed:1590674,perEdge:5,perInner:3})；buildContrastField(res 128, levelHeight 1)；方位 40°、俯角 35°、gain 2.6",
+  "drawCards": "grassedgelab.html 内联 drawCards 函数原文用 node:vm 执行（view.s=40、记录 ctx），按 save/fillRect/restore 解析每卡笔触",
+  "layer": "grassedge 层，REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋），L=0.5，无相机 → cameraForCards([-.45,-.45,-.77])"
+ },
+ "metrics": [
+  {
+   "id": "lab-cards",
+   "name": "原页 placeCards ↔ scatterGrassCards（2707 卡，原 Town 无房顶）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "lab-field",
+   "name": "buildContrastField(res 128, levelHeight 1) 对比场逐值",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "lab-strength",
+   "name": "方位 40° / 俯角 35° 每卡描边强度最大差（原 bladeOutline 存成 float32 ↔ cardStrengths 的 Float32Array）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "lab-stroke",
+   "name": "原页 drawCards 实画顶边 / 侧边笔触（alpha、厚、探出、外扩、侧边）与 outlineStroke 逐卡一致数",
+   "original": 2707,
+   "refactored": 2707,
+   "equal": true
+  },
+  {
+   "id": "camera",
+   "name": "三维视线 ↔ 原页 {cam, elevation}（cameraForCards 反推）",
+   "original": {
+    "x": 0.766044,
+    "z": 0.642788,
+    "elevation": 0.610865
+   },
+   "refactored": {
+    "x": 0.766044,
+    "z": 0.642788,
+    "elevation": 0.610865
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-field",
+   "name": "能力层对比场 ↔ 原版 buildContrastField(同世界, res 128, levelHeight .5)",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "layer-cards",
+   "name": "能力层草卡数：原版 placeCards 全量 ↔ 层（剔除房顶格）",
+   "original": 2542,
+   "refactored": 2465,
+   "equal": false
+  },
+  {
+   "id": "layer-cards-kept",
+   "name": "剔除房顶格后的原版卡 ↔ 层卡逐卡",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "layer-strength",
+   "name": "能力层每卡强度最大差 ↔ 原版 bladeOutline（同视线，存成 float32）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "layer-inked",
+   "name": "能力层描边卡数 / 侧边卡数 ↔ 原页规则（s>0.03 / s>0.55）",
+   "original": {
+    "inked": 2328,
+    "sided": 314
+   },
+   "refactored": {
+    "inked": 2328,
+    "sided": 314
+   },
+   "equal": true
+  },
+  {
+   "id": "base-height",
+   "name": "底卡可见高度 / 草高 的范围",
+   "original": {
+    "min": 0.85,
+    "max": 0.934
+   },
+   "refactored": {
+    "min": 1,
+    "max": 1
+   },
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "roof-cull",
+   "metrics": [
+    "layer-cards"
+   ],
+   "original": "placeCards 不看房顶，房顶格也撒卡",
+   "refactored": "scatterGrassCards 剔除 town.topIsBuilt 的格（房顶不长草）",
+   "note": "测试世界 2542 → 2465 卡；剔除后其余卡逐卡相同。"
+  },
+  {
+   "kind": "rule",
+   "id": "base-height",
+   "metrics": [
+    "base-height"
+   ],
+   "original": "2D 底卡高 = len·(0.85+0.3|cos(rot−az)·0.28|)，随方位伸缩",
+   "refactored": "三维层底卡是竖直面片，高恒为 c.h，透视由相机给出",
+   "note": "描边笔触本身（alpha / 厚 / 侧边）逐卡一致；只底卡的伪透视伸缩不再需要。"
+  }
+ ],
+ "basis": "原页岛上撒卡、对比场、每卡强度、drawCards 实画笔触与重构 scatterGrassCards / buildContrastField / cardStrengths / outlineStroke 逐卡一致；能力层同世界对比场、强度、描边计数与原版一致。登记房顶剔卡与底卡伪透视两处规则差。"
+}

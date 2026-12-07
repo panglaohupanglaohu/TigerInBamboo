@@ -1,0 +1,290 @@
+{
+ "capability": "effects.backlit-rim",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "lines",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/engine/backlit.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/backlit-rim.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1-layers.js"
+ ],
+ "inputs": {
+  "source": "THREE.BoxGeometry(2,1,3,2,1,2) + aEdge 属性（显示层按它认 WorldMesh），位置 (1,2,3)",
+  "defaults": "两边 createBacklitRim(src) 默认参数",
+  "options": "{colour '#88aaff', width .05, strength 1.3, sunDir (-1,.4,.2)}；重构另加 convertSRGB:true 一档",
+  "api": "setSun((0,0,2)) / setStrength(3) / dispose",
+  "layer": "FACTORIES.backlitrim({scene 含该网格}).refresh() 挂上的外壳；之后把源网格挪到 (-4,0,1) 再 update",
+  "shader": "着色器去注释去空白后逐字比（FNV 指纹）",
+  "three": "vendor/three.module.js（ColorManagement 开：new Color('#ffd9a8') 已是线性 [1,0.693872,0.391572]）"
+ },
+ "metrics": [
+  {
+   "id": "shader.default",
+   "name": "默认档：顶点 / 片元着色器指纹、混合与深度标志、uSun / uWidth / uStrength / uBias、网格标志",
+   "original": {
+    "vert": "1315e098",
+    "frag": "ce5d204f",
+    "flags": {
+     "side": 1,
+     "blending": 2,
+     "depthWrite": false,
+     "transparent": true
+    },
+    "uniforms": {
+     "uSun": [
+      0.502519,
+      0.703526,
+      0.502519
+     ],
+     "uWidth": 0.035,
+     "uStrength": 2.1,
+     "uBias": 0.42
+    },
+    "mesh": {
+     "renderOrder": 3,
+     "frustumCulled": false,
+     "isBacklitRim": true,
+     "sharesGeometry": true
+    }
+   },
+   "refactored": {
+    "vert": "1315e098",
+    "frag": "ce5d204f",
+    "flags": {
+     "side": 1,
+     "blending": 2,
+     "depthWrite": false,
+     "transparent": true
+    },
+    "uniforms": {
+     "uSun": [
+      0.502519,
+      0.703526,
+      0.502519
+     ],
+     "uWidth": 0.035,
+     "uStrength": 2.1,
+     "uBias": 0.42
+    },
+    "mesh": {
+     "renderOrder": 3,
+     "frustumCulled": false,
+     "isBacklitRim": true,
+     "sharesGeometry": true
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "shader.options",
+   "name": "自定参数档（除颜色）",
+   "original": {
+    "vert": "1315e098",
+    "frag": "ce5d204f",
+    "flags": {
+     "side": 1,
+     "blending": 2,
+     "depthWrite": false,
+     "transparent": true
+    },
+    "uniforms": {
+     "uSun": [
+      -0.912871,
+      0.365148,
+      0.182574
+     ],
+     "uWidth": 0.05,
+     "uStrength": 1.3,
+     "uBias": 0.42
+    },
+    "mesh": {
+     "renderOrder": 3,
+     "frustumCulled": false,
+     "isBacklitRim": true,
+     "sharesGeometry": true
+    }
+   },
+   "refactored": {
+    "vert": "1315e098",
+    "frag": "ce5d204f",
+    "flags": {
+     "side": 1,
+     "blending": 2,
+     "depthWrite": false,
+     "transparent": true
+    },
+    "uniforms": {
+     "uSun": [
+      -0.912871,
+      0.365148,
+      0.182574
+     ],
+     "uWidth": 0.05,
+     "uStrength": 1.3,
+     "uBias": 0.42
+    },
+    "mesh": {
+     "renderOrder": 3,
+     "frustumCulled": false,
+     "isBacklitRim": true,
+     "sharesGeometry": true
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "api",
+   "name": "setSun 归一 / setStrength / dispose 摘下",
+   "original": {
+    "sun": [
+     0,
+     0,
+     1
+    ],
+    "strength": 3,
+    "removed": true
+   },
+   "refactored": {
+    "sun": [
+     0,
+     0,
+     1
+    ],
+    "strength": 3,
+    "removed": true
+   },
+   "equal": true
+  },
+  {
+   "id": "layer.material",
+   "name": "能力显示层挂上的外壳（除颜色） vs 原版同源网格",
+   "original": {
+    "vert": "1315e098",
+    "frag": "ce5d204f",
+    "flags": {
+     "side": 1,
+     "blending": 2,
+     "depthWrite": false,
+     "transparent": true
+    },
+    "uniforms": {
+     "uSun": [
+      0.502519,
+      0.703526,
+      0.502519
+     ],
+     "uWidth": 0.035,
+     "uStrength": 2.1,
+     "uBias": 0.42
+    },
+    "mesh": {
+     "renderOrder": 3,
+     "frustumCulled": false,
+     "isBacklitRim": true,
+     "sharesGeometry": true
+    }
+   },
+   "refactored": {
+    "vert": "1315e098",
+    "frag": "ce5d204f",
+    "flags": {
+     "side": 1,
+     "blending": 2,
+     "depthWrite": false,
+     "transparent": true
+    },
+    "uniforms": {
+     "uSun": [
+      0.502519,
+      0.703526,
+      0.502519
+     ],
+     "uWidth": 0.035,
+     "uStrength": 2.1,
+     "uBias": 0.42
+    },
+    "mesh": {
+     "renderOrder": 3,
+     "frustumCulled": false,
+     "isBacklitRim": true,
+     "sharesGeometry": true
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "colour.srgb",
+   "name": "颜色档：原版默认 vs 重构 convertSRGB:true（自定颜色）",
+   "original": [
+    0.049369,
+    0.134259,
+    1
+   ],
+   "refactored": [
+    0.049369,
+    0.134259,
+    1
+   ],
+   "equal": true
+  },
+  {
+   "id": "colour.default",
+   "name": "默认 uColour（线性分量）",
+   "original": [
+    1,
+    0.439311,
+    0.127038
+   ],
+   "refactored": [
+    1,
+    0.693872,
+    0.391572
+   ],
+   "equal": false
+  },
+  {
+   "id": "colour.layer",
+   "name": "能力显示层 uColour",
+   "original": [
+    1,
+    0.439311,
+    0.127038
+   ],
+   "refactored": [
+    1,
+    0.693872,
+    0.391572
+   ],
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "colour-no-double-linear",
+   "metrics": [
+    "colour.default",
+    "colour.layer"
+   ],
+   "original": "uColour = new Color(colour).convertSRGBToLinear()；three 开了 ColorManagement 时 new Color(hex) 已经转成线性，再转一次 = 两次 sRGB→线性，实测 #ffd9a8 → [1,0.439311,0.127038]",
+   "refactored": "默认 convertSRGB:false，只做 new Color(colour) 一次转换 → [1,0.693872,0.391572]；convertSRGB:true 时与原版逐位相同（colour.srgb 相等）",
+   "note": "着色器输出 uColour·strength·rim，故逆光边在同一 rim 下各通道亮度按上述比例不同（原版更暗更偏橙）；重构约定颜色只转一次。"
+  },
+  {
+   "kind": "composition",
+   "id": "layer-follows-worldmesh",
+   "metrics": [],
+   "original": "调用方自己把 mesh add 到源网格所在场景（外壳几何在源网格局部坐标，跟源网格的变换走由调用方保证）",
+   "refactored": "显示层在场景里按 aEdge 找 WorldMesh 自动挂，外壳 matrixAutoUpdate=false 并每帧拷源网格 matrixWorld；源网格换几何时重挂。实测挪动后外壳矩阵 = 源 matrixWorld：true",
+   "note": "外壳材质与原版同（layer.material 相同），只是挂接方式是重构新增。"
+  }
+ ],
+ "basis": "原版 backlit.js 与重构 backlit-rim.js 在默认 / 自定参数下着色器逐字、混合深度标志、uniform、网格标志与 API 行为一致，能力显示层挂的外壳亦同；唯一差异是重构默认不对颜色二次做 sRGB→线性，实测登记。"
+}

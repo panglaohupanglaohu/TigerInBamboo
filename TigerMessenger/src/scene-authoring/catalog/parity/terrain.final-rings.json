@@ -1,0 +1,253 @@
+{
+ "capability": "terrain.final-rings",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/islandpasses.js",
+  "townscaper-web/REACode/src/terracecliff.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/terrace-edges.js",
+  "townscaper-web/REACodeRefactoring/src/core/terrace-final-rings.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-partial-layers.js"
+ ],
+ "inputs": {
+  "field": "原版 islandpasses.grid()（terracecliff heights('terrace')，34×34，STEP 0.9，WATER 0.35）",
+  "world": "34×34 方块 World：格 (x,y) ground = levelOf(z)+1（rock），海 = 0",
+  "perLevel": "逐层对比：原版 contourSegs / traceRings 喂二值场（层号 ≥k → max(k·STEP, WATER+0.01)，否则 WATER−1），R finalRings 第 k+1 层",
+  "layer": "terracepasses 层 levelHeight 0.5"
+ },
+ "metrics": [
+  {
+   "id": "edge-set",
+   "name": "台阶格边集合（无向）：原版 contourSegs ↔ R terraceEdges.steps",
+   "original": {
+    "n": 200,
+    "sha1": "3495bf98e01715b52303580b978facdd773c21ec"
+   },
+   "refactored": {
+    "n": 200,
+    "sha1": "3495bf98e01715b52303580b978facdd773c21ec"
+   },
+   "equal": true
+  },
+  {
+   "id": "edge-level",
+   "name": "每条台阶边的层号：原版 k = 两侧层号较大者 ↔ R 高侧 ground − 1",
+   "original": {
+    "n": 200,
+    "sha1": "44bdf9ecfab048ff697f495e4148309a1300f791"
+   },
+   "refactored": {
+    "n": 200,
+    "sha1": "44bdf9ecfab048ff697f495e4148309a1300f791"
+   },
+   "equal": true
+  },
+  {
+   "id": "level-segs",
+   "name": "逐层边界段（条数 + 边集 sha1）：原版 contourSegs(二值场) ↔ R finalRings 该层",
+   "original": [
+    {
+     "level": 0,
+     "segs": 104,
+     "e": "acd054be13e69d74e73db74f5a9cd28b61c4a86d"
+    },
+    {
+     "level": 1,
+     "segs": 104,
+     "e": "acd054be13e69d74e73db74f5a9cd28b61c4a86d"
+    },
+    {
+     "level": 2,
+     "segs": 60,
+     "e": "d897ccbf5292c1ae270d7ee350798134009a353a"
+    },
+    {
+     "level": 3,
+     "segs": 32,
+     "e": "0615f83ffe3e37c903f61afcb57ffd5a9b7c199f"
+    },
+    {
+     "level": 4,
+     "segs": 4,
+     "e": "75db9dff43d49b4a57cc0adfe1e719fa658664b8"
+    }
+   ],
+   "refactored": [
+    {
+     "level": 0,
+     "segs": 104,
+     "e": "acd054be13e69d74e73db74f5a9cd28b61c4a86d"
+    },
+    {
+     "level": 1,
+     "segs": 104,
+     "e": "acd054be13e69d74e73db74f5a9cd28b61c4a86d"
+    },
+    {
+     "level": 2,
+     "segs": 60,
+     "e": "d897ccbf5292c1ae270d7ee350798134009a353a"
+    },
+    {
+     "level": 3,
+     "segs": 32,
+     "e": "0615f83ffe3e37c903f61afcb57ffd5a9b7c199f"
+    },
+    {
+     "level": 4,
+     "segs": 4,
+     "e": "75db9dff43d49b4a57cc0adfe1e719fa658664b8"
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "level-rings",
+   "name": "逐层环数 / 闭合数：原版 traceRings（BFS 连通块，无度 1 端点即闭合）↔ R finalRings（欧拉走链，捏点处分环）",
+   "original": [
+    {
+     "level": 0,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 1,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 2,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 3,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 4,
+     "rings": 1,
+     "closed": 1
+    }
+   ],
+   "refactored": [
+    {
+     "level": 0,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 1,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 2,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 3,
+     "rings": 1,
+     "closed": 1
+    },
+    {
+     "level": 4,
+     "rings": 1,
+     "closed": 1
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "all-rings",
+   "name": "整岛环数 / 闭合 / 开口：原版 measure() 口径 traceRings(contourSegs(h)) 各层混在一张图 ↔ R 逐层环合计",
+   "original": {
+    "rings": 4,
+    "closed": 4,
+    "open": 0
+   },
+   "refactored": {
+    "rings": 5,
+    "closed": 5,
+    "open": 0
+   },
+   "equal": false
+  },
+  {
+   "id": "shore",
+   "name": "岸界边集合：原版 shoreSegs ↔ R terraceEdges.shore",
+   "original": {
+    "n": 104,
+    "sha1": "acd054be13e69d74e73db74f5a9cd28b61c4a86d"
+   },
+   "refactored": {
+    "n": 104,
+    "sha1": "acd054be13e69d74e73db74f5a9cd28b61c4a86d"
+   },
+   "equal": true
+  },
+  {
+   "id": "wire",
+   "name": "线框段：原版 wireSegs（按格边 + 原始高度 z.toFixed(3) 去重）↔ R terraceEdges.wire（按格边 + 层号去重）",
+   "original": {
+    "n": 1094,
+    "edges": {
+     "n": 998,
+     "sha1": "b2be728a22ebb775e4f1e77ffc0f7a2c8d08dbca"
+    }
+   },
+   "refactored": {
+    "n": 1094,
+    "edges": {
+     "n": 998,
+     "sha1": "b2be728a22ebb775e4f1e77ffc0f7a2c8d08dbca"
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "layer",
+   "name": "层统计 {等高线段, 线框段, 岸界段}：原版 Σ逐层 contourSegs / wireSegs / shoreSegs ↔ terracepasses.stats",
+   "original": {
+    "segments": 304,
+    "wire": 1094,
+    "shore": 104
+   },
+   "refactored": {
+    "segments": 304,
+    "wire": 1094,
+    "shore": 104
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-closed",
+   "name": "层环全部闭合（原版逐层 traceRings 闭合数 = 环数）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "per-level",
+   "metrics": [
+    "all-rings"
+   ],
+   "original": "measure() 口径：contourSegs(h) 每条格边只出一段（k = 两侧较大层号），全部层放在一张图里 traceRings；跨两层以上的陡边只出现一次，同一圈边界上的相邻层界因此并成一个连通块",
+   "refactored": "finalRings 每层 k 单独取 ground≥k / <k 的边界追环；跨多层的陡边在每层各出现一次（层统计 segments 与原版逐层 contourSegs 之和相同）",
+   "note": "混层 200 段 4 块（闭合 4）→ 逐层 304 段 5 环（闭合 5）；逐层对比时环数 / 闭合数 / 边集全部相同。"
+  }
+ ],
+ "basis": "原版 islandpasses 的格边规则与 R terraceEdges 在同一座量化台地岛上：台阶边集合、层号、岸界边集合、逐层边界段逐条相同；登记 measure() 混层追环与 R 逐层追环的差异；线框与岸界逐条相同。"
+}

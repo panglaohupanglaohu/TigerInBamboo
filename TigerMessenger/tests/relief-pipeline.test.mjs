@@ -115,6 +115,11 @@ test('河流构建：河道下游不高于上游、每格最多下切一层、�
   assert.ok(r.falls.length > 0);
   for (const f of r.falls) { assert.ok(f.drop >= r.fall - 1e-6); if (!f.sea) assert.ok(r.pools.includes(f.b), '幕脚是潭'); }
   assert.equal(p.metrics.river.uphill, 0);
+  // 河道只由 'relief.river' 这一步产生：前面各步跑完还没有河，加上这一步才 applied 出河
+  const upto = RELIEF_ORDER.slice(0, RELIEF_ORDER.indexOf('relief.river')), pre = arenaSite(), one = arenaSite();
+  runPlan(pre, upto.map((id) => ({ id }))); assert.ok(pre.plan.river2 == null, '河这一步之前没有河道');
+  const step = runPlan(one, [...upto, 'relief.river'].map((id) => ({ id }))).find((x) => x.id === 'relief.river');
+  assert.equal(step.status, 'applied'); assert.deepEqual(one.plan.river2.cells, r.cells, '单独到河这一步与全跑的河道相同');
 });
 test('田块人字纹：地块 ≥ 2 格、只在平地、不改高度、有垄线和田埂', () => {
   const pre = arenaSite(), s = arenaSite(), upto = RELIEF_ORDER.slice(0, RELIEF_ORDER.indexOf('relief.fields'));

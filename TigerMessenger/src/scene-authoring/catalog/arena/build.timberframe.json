@@ -1,0 +1,26 @@
+{
+ "capability": "build.timberframe",
+ "line": "registry",
+ "schemaVersion": 1,
+ "pass": true,
+ "basis": "本能力在实践目标场景 town 上真实跑过 match→runPlan + verify + 重跑，成绩见共享表——判定规则写在表头，不手改。",
+ "see": "TigerMessenger/src/scene-authoring/catalog/arena/registry.json#build.timberframe",
+ "runner": "TigerMessenger/tools/refactor/record-registry-arena.mjs（实算）",
+ "test": "TigerMessenger/tests/registry-practice-caps.test.mjs",
+ "arena": {
+  "scene": "town"
+ },
+ "result": {
+  "verdict": "擂过",
+  "targets": 27,
+  "applied": 1,
+  "voxels": 1,
+  "verify": "warn",
+  "deterministic": true,
+  "layer3d": "timber-frame",
+  "layerCount": null,
+  "vertices": null,
+  "ms": 174
+ },
+ "recordedAt": "2026-12-07"
+}

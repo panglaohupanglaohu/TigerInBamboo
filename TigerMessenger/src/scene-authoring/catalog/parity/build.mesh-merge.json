@@ -1,0 +1,146 @@
+{
+ "capability": "build.mesh-merge",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/meshmerge.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/meshmerge.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "modules": 49,
+  "L": 0.5,
+  "three": "TigerMessenger/vendor/three.module.js"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED",
+   "original": {
+    "src": "1401145625572425728",
+    "claimedSpeedup": 3,
+    "wireColor": "#ffffff",
+    "wireWidthPx": 1,
+    "fanTriangulated": true
+   },
+   "refactored": {
+    "src": "1401145625572425728",
+    "claimedSpeedup": 3,
+    "wireColor": "#ffffff",
+    "wireWidthPx": 1,
+    "fanTriangulated": true
+   },
+   "equal": true
+  },
+  {
+   "id": "merge-world",
+   "name": "能力口径：测试岛 worldModules 49 块 mergeGeometries（焊接）",
+   "original": {
+    "sha1": "c0b1b7ba3f7f2190",
+    "bytes": 51124
+   },
+   "refactored": {
+    "sha1": "c0b1b7ba3f7f2190",
+    "bytes": 51124
+   },
+   "equal": true
+  },
+  {
+   "id": "merge-world-noweld",
+   "name": "同上 weld:false",
+   "original": {
+    "sha1": "7e836db4532a1210",
+    "bytes": 59478
+   },
+   "refactored": {
+    "sha1": "7e836db4532a1210",
+    "bytes": 59478
+   },
+   "equal": true
+  },
+  {
+   "id": "merge-world-quant",
+   "name": "同上 quant 100（粗量化）",
+   "original": {
+    "sha1": "c0b1b7ba3f7f2190",
+    "bytes": 51124
+   },
+   "refactored": {
+    "sha1": "c0b1b7ba3f7f2190",
+    "bytes": 51124
+   },
+   "equal": true
+  },
+  {
+   "id": "to-buffer",
+   "name": "toBufferGeometry(merged) 属性数组",
+   "original": {
+    "sha1": "17377f9e30699c11",
+    "bytes": 50999
+   },
+   "refactored": {
+    "sha1": "17377f9e30699c11",
+    "bytes": 50999
+   },
+   "equal": true
+  },
+  {
+   "id": "town-layout",
+   "name": "townLayout(30,30) / (5,4,1.2)",
+   "original": {
+    "sha1": "b142e6fdba76d404",
+    "bytes": 12656
+   },
+   "refactored": {
+    "sha1": "b142e6fdba76d404",
+    "bytes": 12656
+   },
+   "equal": true
+  },
+  {
+   "id": "module-counts",
+   "name": "moduleGeometry(THREE) 顶点数 / 三角数",
+   "original": {
+    "verts": 32,
+    "tris": 16
+   },
+   "refactored": {
+    "verts": 32,
+    "tris": 16
+   },
+   "equal": true
+  },
+  {
+   "id": "module-geometry",
+   "name": "moduleGeometry(THREE) 属性数组",
+   "original": {
+    "sha1": "03f227780f36fe53",
+    "bytes": 937
+   },
+   "refactored": {
+    "sha1": "03f227780f36fe53",
+    "bytes": 937
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-modules",
+   "original": "原版模块是 moduleGeometry 的盒子 + 双坡顶，按 townLayout 摆 30×30",
+   "refactored": "worldModules：每个建筑体素一块（暴露侧面 / 顶 / 底按格多边形扇形三角化），wireSegments 画三角线框；expandTriangles / moduleArrays / fromBufferGeometry 为 R 新增工具",
+   "note": "世界拆模块是 R 新增；拆出的 49 块喂两边 mergeGeometries（焊接 / 不焊 / 粗量化）结果相等"
+  }
+ ],
+ "basis": "原版 meshmerge.js 与重构 core/meshmerge.js：测试岛拆出的体素模块在两边 mergeGeometries（焊接 / 不焊 / 粗量化）与 toBufferGeometry 上逐值相等；moduleGeometry 的拼法差与世界拆模块已登记。"
+}

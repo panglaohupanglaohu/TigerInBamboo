@@ -1,0 +1,381 @@
+{
+ "capability": "build.lightcap",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/lightcap.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/light-cap.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "islandColumns": 18,
+  "squareWorld": "R buildSquareGrid({radius:5}) + mulberry32(11) 随机柱（35% 的格 1–7 层，第 1 层岩石）",
+  "edits": 18
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED + ISO",
+   "original": {
+    "sha1": "b19e7aba36f3f965",
+    "bytes": 476
+   },
+   "refactored": {
+    "sha1": "b19e7aba36f3f965",
+    "bytes": 476
+   },
+   "equal": true
+  },
+  {
+   "id": "cap-plan",
+   "name": "capPlan × {lantern, turret, roof} × W {88, 40, 0.8}",
+   "original": {
+    "sha1": "115c922b989ddfea",
+    "bytes": 2607
+   },
+   "refactored": {
+    "sha1": "115c922b989ddfea",
+    "bytes": 2607
+   },
+   "equal": true
+  },
+  {
+   "id": "cap-for",
+   "name": "capFor：stories −1…9 × 临水 × requireWater",
+   "original": {
+    "sha1": "62135af11ce59d46",
+    "bytes": 378
+   },
+   "refactored": {
+    "sha1": "62135af11ce59d46",
+    "bytes": 378
+   },
+   "equal": true
+  },
+  {
+   "id": "island-caps-wet",
+   "name": "测试岛 18 根孤柱 resolveCaps（requireWater true）",
+   "original": {
+    "sha1": "c52af2cecb670f68",
+    "bytes": 332
+   },
+   "refactored": {
+    "sha1": "c52af2cecb670f68",
+    "bytes": 332
+   },
+   "equal": true
+  },
+  {
+   "id": "world-caps-wet",
+   "name": "worldCaps 输出 vs 原版 resolveCaps 同一 store 过滤 lantern/turret",
+   "original": {
+    "sha1": "ceaf30898254c6b4",
+    "bytes": 351
+   },
+   "refactored": {
+    "sha1": "ceaf30898254c6b4",
+    "bytes": 351
+   },
+   "equal": true
+  },
+  {
+   "id": "island-caps-any",
+   "name": "测试岛 18 根孤柱 resolveCaps（requireWater false）",
+   "original": {
+    "sha1": "0f6b0a71846c3cfa",
+    "bytes": 354
+   },
+   "refactored": {
+    "sha1": "0f6b0a71846c3cfa",
+    "bytes": 354
+   },
+   "equal": true
+  },
+  {
+   "id": "world-caps-any",
+   "name": "worldCaps 输出 vs 原版 resolveCaps 同一 store 过滤 lantern/turret",
+   "original": {
+    "sha1": "15c3bc916d6bdc75",
+    "bytes": 898
+   },
+   "refactored": {
+    "sha1": "15c3bc916d6bdc75",
+    "bytes": 898
+   },
+   "equal": true
+  },
+  {
+   "id": "onedit-caps",
+   "name": "方格世界 18 次编辑：重解出的顶冠（键换成 x,z）",
+   "original": {
+    "sha1": "02dc4a0458a7e303",
+    "bytes": 283
+   },
+   "refactored": {
+    "sha1": "02dc4a0458a7e303",
+    "bytes": 283
+   },
+   "equal": true
+  },
+  {
+   "id": "onedit-touched-columns",
+   "name": "同上：touched 里属于柱表的格",
+   "original": [
+    [
+     "-5,-5"
+    ],
+    [
+     "1,-5",
+     "2,-4",
+     "2,-5"
+    ],
+    [
+     "-1,-4",
+     "-2,-4"
+    ],
+    [
+     "5,-4"
+    ],
+    [
+     "1,-3"
+    ],
+    [
+     "-3,-2",
+     "-3,-3"
+    ],
+    [
+     "4,-1",
+     "4,-2"
+    ],
+    [
+     "0,-1"
+    ],
+    [
+     "-4,0",
+     "-4,1"
+    ],
+    [
+     "3,0"
+    ],
+    [
+     "-1,1",
+     "-1,2"
+    ],
+    [
+     "-5,2",
+     "-5,3"
+    ],
+    [
+     "2,1",
+     "2,2"
+    ],
+    [
+     "-2,3"
+    ],
+    [
+     "5,3"
+    ],
+    [
+     "1,4"
+    ],
+    [
+     "-3,5"
+    ],
+    [
+     "3,5",
+     "4,4",
+     "4,5"
+    ]
+   ],
+   "refactored": [
+    [
+     "-5,-5"
+    ],
+    [
+     "1,-5",
+     "2,-4",
+     "2,-5"
+    ],
+    [
+     "-1,-4",
+     "-2,-4"
+    ],
+    [
+     "5,-4"
+    ],
+    [
+     "1,-3"
+    ],
+    [
+     "-3,-2",
+     "-3,-3"
+    ],
+    [
+     "4,-1",
+     "4,-2"
+    ],
+    [
+     "0,-1"
+    ],
+    [
+     "-4,0",
+     "-4,1"
+    ],
+    [
+     "3,0"
+    ],
+    [
+     "-1,1",
+     "-1,2"
+    ],
+    [
+     "-5,2",
+     "-5,3"
+    ],
+    [
+     "2,1",
+     "2,2"
+    ],
+    [
+     "-2,3"
+    ],
+    [
+     "5,3"
+    ],
+    [
+     "1,4"
+    ],
+    [
+     "-3,5"
+    ],
+    [
+     "3,5",
+     "4,4",
+     "4,5"
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "onedit-touched-raw",
+   "name": "同上：touched 原样（含不是柱的邻格）",
+   "original": [
+    [
+     "-5,-5"
+    ],
+    [
+     "1,-5",
+     "2,-4",
+     "2,-5"
+    ],
+    [
+     "-1,-4",
+     "-2,-4"
+    ],
+    [
+     "5,-4"
+    ],
+    [
+     "1,-3"
+    ],
+    [
+     "-3,-2",
+     "-3,-3"
+    ],
+    [
+     "4,-1",
+     "4,-2"
+    ],
+    [
+     "0,-1"
+    ],
+    [
+     "-4,0",
+     "-4,1"
+    ],
+    [
+     "3,0"
+    ],
+    [
+     "-1,1",
+     "-1,2"
+    ],
+    [
+     "-5,2",
+     "-5,3"
+    ],
+    [
+     "2,1",
+     "2,2"
+    ],
+    [
+     "-2,3"
+    ],
+    [
+     "5,3"
+    ],
+    [
+     "1,4"
+    ],
+    [
+     "-3,5"
+    ],
+    [
+     "3,5",
+     "4,4",
+     "4,5"
+    ]
+   ],
+   "refactored": {
+    "sha1": "394112c169b0a1da",
+    "bytes": 602
+   },
+   "equal": false
+  },
+  {
+   "id": "draw-column",
+   "name": "drawColumn lantern 6 层 / turret 4 层 / roof 2 层 / capAt 错法 调用日志",
+   "original": {
+    "log": {
+     "calls": 960,
+     "sha1": "73ad0f016c1328e3"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 960,
+     "sha1": "73ad0f016c1328e3"
+    },
+    "ret": null
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-store",
+   "original": "原版柱表 Map<'x,z', {stories}> 由 lab 手搭，临水由 waterAround 回调给",
+   "refactored": "worldColumnStore：只收「顶是建筑且高于全部邻格」的孤柱，键 = 格 id，临水 = 任一邻格空 / 出界，stories = top − ground",
+   "note": "世界适配是 R 新增；同一 store 喂两边 resolveCaps 结果相等"
+  },
+  {
+   "kind": "rule",
+   "id": "onedit-touched-raw",
+   "original": "onEdit：touched = 被改格 + 4 邻里在柱表中的格（解析 'x,z' 键）",
+   "refactored": "worldOnEdit：touched = 被改格 + 全部 edgeNeighbors（含不是柱的格、不按柱表过滤），只在重解时按柱表过滤",
+   "note": "实测：方格世界上重解出的顶冠与「touched 里属于柱表的格」两边相等；只是 R 的 touched 列表多报了非柱邻格（不影响结果，影响「脏传播只碰 O(1) 柱」的计数口径）"
+  }
+ ],
+ "basis": "原版 lightcap.js 与重构 build/light-cap.js：常数、capPlan、capFor、resolveCaps（测试岛整岛柱表）与 drawColumn 逐项相等；方格世界上 worldOnEdit 与原版 onEdit 重解结果相等，touched 列表口径差已登记。"
+}

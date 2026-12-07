@@ -1,0 +1,1170 @@
+{
+ "capability": "lines.loop-tint",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "lines",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/looptint.js",
+  "townscaper-web/REACode/src/halfedge.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/looptint.js",
+  "townscaper-web/REACodeRefactoring/src/core/halfedge.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-lines-layers.js"
+ ],
+ "inputs": {
+  "patches": "makePatch plain{n15,r5.6,seed3} / holed(+selfTest 两洞) / big{n21,r8.4,seed11,三洞}",
+  "prev": "填洞前后（holed → plain）带 prev 第二轮",
+  "growth": "holed 补片前 40 格逐格 growthTrace",
+  "world": "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）；陆地格（top>0）直接喂原版 buildHalfEdge；再挖掉一个四邻皆陆地的格带 prev 重算",
+  "layer": "looptint 层 L=0.5：线段与 uColor 对原页 draw() 用的 tintEdges(he, posOf=(x,z)) 边表"
+ },
+ "metrics": [
+  {
+   "id": "patch-plain",
+   "name": "makePatch(plain) 格与顶点（重构多写 z=y 供 R 半边判绕向）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "report-plain",
+   "name": "halfEdgeReport(plain)（原 halfedge.js ↔ R 适配器）",
+   "original": {
+    "cells": 100,
+    "verts": 126,
+    "halfEdges": 400,
+    "interiorEdges": 175,
+    "boundaryEdges": 50,
+    "boundaryLoops": 1,
+    "ringsOk": 76,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": 1,
+    "ok": true
+   },
+   "refactored": {
+    "cells": 100,
+    "verts": 126,
+    "halfEdges": 400,
+    "interiorEdges": 175,
+    "boundaryEdges": 50,
+    "boundaryLoops": 1,
+    "ringsOk": 76,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": 1,
+    "ok": true
+   },
+   "equal": true
+  },
+  {
+   "id": "tint-plain",
+   "name": "tintLoops(plain) 每环顶点集 / 长度 / 色相 + 色数 / 最小间隔",
+   "original": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "0,1,2,3,4,6,8,10,11,12,13,15,21,22,23,24,26,35,37,38,39,40,41,52,54,64,66,76,77,78,87,88,90,98,100,108,109,110,111,113,114,117,118,119,120,121,122,123,124,125|50|222"
+    ]
+   },
+   "refactored": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "0,1,2,3,4,6,8,10,11,12,13,15,21,22,23,24,26,35,37,38,39,40,41,52,54,64,66,76,77,78,87,88,90,98,100,108,109,110,111,113,114,117,118,119,120,121,122,123,124,125|50|222"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "patch-holed",
+   "name": "makePatch(holed) 格与顶点（重构多写 z=y 供 R 半边判绕向）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "report-holed",
+   "name": "halfEdgeReport(holed)（原 halfedge.js ↔ R 适配器）",
+   "original": {
+    "cells": 90,
+    "verts": 123,
+    "halfEdges": 360,
+    "interiorEdges": 146,
+    "boundaryEdges": 68,
+    "boundaryLoops": 3,
+    "ringsOk": 55,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": -1,
+    "ok": true
+   },
+   "refactored": {
+    "cells": 90,
+    "verts": 123,
+    "halfEdges": 360,
+    "interiorEdges": 146,
+    "boundaryEdges": 68,
+    "boundaryLoops": 3,
+    "ringsOk": 55,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": -1,
+    "ok": true
+   },
+   "equal": true
+  },
+  {
+   "id": "tint-holed",
+   "name": "tintLoops(holed) 每环顶点集 / 长度 / 色相 + 色数 / 最小间隔",
+   "original": {
+    "colors": 3,
+    "minGap": 75,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "0,1,2,3,4,6,8,10,11,12,13,15,21,22,23,24,26,35,37,38,39,40,41,50,52,60,62,74,75,76,83,85,87,93,96,105,106,107,108,110,111,114,115,116,117,118,119,120,121,122|50|122",
+     "27,28,29,30,43,45,53,55,64,66|10|29",
+     "70,71,72,82,84,92,94,102|8|314"
+    ]
+   },
+   "refactored": {
+    "colors": 3,
+    "minGap": 75,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "0,1,2,3,4,6,8,10,11,12,13,15,21,22,23,24,26,35,37,38,39,40,41,50,52,60,62,74,75,76,83,85,87,93,96,105,106,107,108,110,111,114,115,116,117,118,119,120,121,122|50|122",
+     "27,28,29,30,43,45,53,55,64,66|10|29",
+     "70,71,72,82,84,92,94,102|8|314"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "patch-big",
+   "name": "makePatch(big) 格与顶点（重构多写 z=y 供 R 半边判绕向）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "report-big",
+   "name": "halfEdgeReport(big)（原 halfedge.js ↔ R 适配器）",
+   "original": {
+    "cells": 204,
+    "verts": 256,
+    "halfEdges": 816,
+    "interiorEdges": 354,
+    "boundaryEdges": 108,
+    "boundaryLoops": 4,
+    "ringsOk": 148,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": -2,
+    "ok": true
+   },
+   "refactored": {
+    "cells": 204,
+    "verts": 256,
+    "halfEdges": 816,
+    "interiorEdges": 354,
+    "boundaryEdges": 108,
+    "boundaryLoops": 4,
+    "ringsOk": 148,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": -2,
+    "ok": true
+   },
+   "equal": true
+  },
+  {
+   "id": "tint-big",
+   "name": "tintLoops(big) 每环顶点集 / 长度 / 色相 + 色数 / 最小间隔",
+   "original": {
+    "colors": 4,
+    "minGap": 82.492236,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "0,1,3,4,6,8,9,10,12,17,19,21,22,23,25,34,36,38,39,40,42,55,56,58,71,72,74,86,87,89,107,108,109,110,111,125,126,128,139,141,156,157,158,175,177,192,193,194,195,196,209,210,212,223,224,226,236,237,238,239,240,245,246,247,248,249,250,251,252,253,254,255|72|15",
+     "161,162,179,181|4|274.953416",
+     "51,52,66,67,68,69,83,85,100,101,102,104|12|97.492236",
+     "80,81,95,96,97,98,117,118,119,120,133,135,147,148,149,151,165,166,167,169|20|186.492236"
+    ]
+   },
+   "refactored": {
+    "colors": 4,
+    "minGap": 82.492236,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "0,1,3,4,6,8,9,10,12,17,19,21,22,23,25,34,36,38,39,40,42,55,56,58,71,72,74,86,87,89,107,108,109,110,111,125,126,128,139,141,156,157,158,175,177,192,193,194,195,196,209,210,212,223,224,226,236,237,238,239,240,245,246,247,248,249,250,251,252,253,254,255|72|15",
+     "161,162,179,181|4|274.953416",
+     "51,52,66,67,68,69,83,85,100,101,102,104|12|97.492236",
+     "80,81,95,96,97,98,117,118,119,120,133,135,147,148,149,151,165,166,167,169|20|186.492236"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "tint-prev",
+   "name": "tintLoops(plain, prev=holed) 吸收新环 / 保留计数",
+   "original": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 1,
+    "kept": 0,
+    "loops": [
+     "0,1,2,3,4,6,8,10,11,12,13,15,21,22,23,24,26,35,37,38,39,40,41,52,54,64,66,76,77,78,87,88,90,98,100,108,109,110,111,113,114,117,118,119,120,121,122,123,124,125|50|222"
+    ]
+   },
+   "refactored": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 1,
+    "kept": 0,
+    "loops": [
+     "0,1,2,3,4,6,8,10,11,12,13,15,21,22,23,24,26,35,37,38,39,40,41,52,54,64,66,76,77,78,87,88,90,98,100,108,109,110,111,113,114,117,118,119,120,121,122,123,124,125|50|222"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "growthTrace",
+   "name": "growthTrace(前 40 格逐格生长) 每步环数 / 色数 / 环长",
+   "original": [
+    {
+     "step": 0,
+     "cells": 1,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      4
+     ]
+    },
+    {
+     "step": 1,
+     "cells": 2,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      4,
+      4
+     ]
+    },
+    {
+     "step": 2,
+     "cells": 3,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      8
+     ]
+    },
+    {
+     "step": 3,
+     "cells": 4,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      10
+     ]
+    },
+    {
+     "step": 4,
+     "cells": 5,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      12
+     ]
+    },
+    {
+     "step": 5,
+     "cells": 6,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      12,
+      4
+     ]
+    },
+    {
+     "step": 6,
+     "cells": 7,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      12,
+      6
+     ]
+    },
+    {
+     "step": 7,
+     "cells": 8,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 8,
+     "cells": 9,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 9,
+     "cells": 10,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 10,
+     "cells": 11,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 11,
+     "cells": 12,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      20
+     ]
+    },
+    {
+     "step": 12,
+     "cells": 13,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      20,
+      4
+     ]
+    },
+    {
+     "step": 13,
+     "cells": 14,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      20,
+      6
+     ]
+    },
+    {
+     "step": 14,
+     "cells": 15,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 15,
+     "cells": 16,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 16,
+     "cells": 17,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 17,
+     "cells": 18,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 18,
+     "cells": 19,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 19,
+     "cells": 20,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 20,
+     "cells": 21,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 21,
+     "cells": 22,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      28
+     ]
+    },
+    {
+     "step": 22,
+     "cells": 23,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      30
+     ]
+    },
+    {
+     "step": 23,
+     "cells": 24,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      30,
+      4
+     ]
+    },
+    {
+     "step": 24,
+     "cells": 25,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      34
+     ]
+    },
+    {
+     "step": 25,
+     "cells": 26,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      34
+     ]
+    },
+    {
+     "step": 26,
+     "cells": 27,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 27,
+     "cells": 28,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 28,
+     "cells": 29,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 29,
+     "cells": 30,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 30,
+     "cells": 31,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 31,
+     "cells": 32,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 32,
+     "cells": 33,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      38
+     ]
+    },
+    {
+     "step": 33,
+     "cells": 34,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      38
+     ]
+    },
+    {
+     "step": 34,
+     "cells": 35,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 35,
+     "cells": 36,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 36,
+     "cells": 37,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 37,
+     "cells": 38,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 38,
+     "cells": 39,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 39,
+     "cells": 40,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    }
+   ],
+   "refactored": [
+    {
+     "step": 0,
+     "cells": 1,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      4
+     ]
+    },
+    {
+     "step": 1,
+     "cells": 2,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      4,
+      4
+     ]
+    },
+    {
+     "step": 2,
+     "cells": 3,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      8
+     ]
+    },
+    {
+     "step": 3,
+     "cells": 4,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      10
+     ]
+    },
+    {
+     "step": 4,
+     "cells": 5,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      12
+     ]
+    },
+    {
+     "step": 5,
+     "cells": 6,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      12,
+      4
+     ]
+    },
+    {
+     "step": 6,
+     "cells": 7,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      12,
+      6
+     ]
+    },
+    {
+     "step": 7,
+     "cells": 8,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 8,
+     "cells": 9,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 9,
+     "cells": 10,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 10,
+     "cells": 11,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      18
+     ]
+    },
+    {
+     "step": 11,
+     "cells": 12,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      20
+     ]
+    },
+    {
+     "step": 12,
+     "cells": 13,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      20,
+      4
+     ]
+    },
+    {
+     "step": 13,
+     "cells": 14,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      20,
+      6
+     ]
+    },
+    {
+     "step": 14,
+     "cells": 15,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 15,
+     "cells": 16,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 16,
+     "cells": 17,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 17,
+     "cells": 18,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 18,
+     "cells": 19,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 19,
+     "cells": 20,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 20,
+     "cells": 21,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      26
+     ]
+    },
+    {
+     "step": 21,
+     "cells": 22,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      28
+     ]
+    },
+    {
+     "step": 22,
+     "cells": 23,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      30
+     ]
+    },
+    {
+     "step": 23,
+     "cells": 24,
+     "loops": 2,
+     "colors": 2,
+     "lens": [
+      30,
+      4
+     ]
+    },
+    {
+     "step": 24,
+     "cells": 25,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      34
+     ]
+    },
+    {
+     "step": 25,
+     "cells": 26,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      34
+     ]
+    },
+    {
+     "step": 26,
+     "cells": 27,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 27,
+     "cells": 28,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 28,
+     "cells": 29,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 29,
+     "cells": 30,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 30,
+     "cells": 31,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 31,
+     "cells": 32,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      36
+     ]
+    },
+    {
+     "step": 32,
+     "cells": 33,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      38
+     ]
+    },
+    {
+     "step": 33,
+     "cells": 34,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      38
+     ]
+    },
+    {
+     "step": 34,
+     "cells": 35,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 35,
+     "cells": 36,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 36,
+     "cells": 37,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 37,
+     "cells": 38,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 38,
+     "cells": 39,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    },
+    {
+     "step": 39,
+     "cells": 40,
+     "loops": 1,
+     "colors": 1,
+     "lens": [
+      40
+     ]
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "selfTest",
+   "name": "selfTest 三条断言",
+   "original": {
+    "rows": [
+     {
+      "name": "单连通补片 χ = 2 − 环数",
+      "got": 1,
+      "want": 1,
+      "ok": true,
+      "loops": 1
+     },
+     {
+      "name": "挖 2 洞 → 3 环 / χ = −1",
+      "got": "3 环 χ=-1",
+      "want": "3 环 χ=-1",
+      "ok": true,
+      "loops": 3
+     },
+     {
+      "name": "合拢后色相全换（片子 f013→f015 的行为）",
+      "got": "before 122/29/314 → after 222",
+      "want": "after 的每个 h 都不在 before 里",
+      "ok": true,
+      "loops": 1
+     }
+    ],
+    "allOk": true
+   },
+   "refactored": {
+    "rows": [
+     {
+      "name": "单连通补片 χ = 2 − 环数",
+      "got": 1,
+      "want": 1,
+      "ok": true,
+      "loops": 1
+     },
+     {
+      "name": "挖 2 洞 → 3 环 / χ = −1",
+      "got": "3 环 χ=-1",
+      "want": "3 环 χ=-1",
+      "ok": true,
+      "loops": 3
+     },
+     {
+      "name": "合拢后色相全换（片子 f013→f015 的行为）",
+      "got": "before 122/29/314 → after 222",
+      "want": "after 的每个 h 都不在 before 里",
+      "ok": true,
+      "loops": 1
+     }
+    ],
+    "allOk": true
+   },
+   "equal": true
+  },
+  {
+   "id": "world-report",
+   "name": "测试世界陆地格 halfEdgeReport",
+   "original": {
+    "cells": 536,
+    "verts": 599,
+    "interiorEdges": 1009,
+    "boundaryEdges": 126,
+    "boundaryLoops": 1,
+    "euler": 0
+   },
+   "refactored": {
+    "cells": 536,
+    "verts": 599,
+    "interiorEdges": 1009,
+    "boundaryEdges": 126,
+    "boundaryLoops": 1,
+    "euler": 0
+   },
+   "equal": true
+  },
+  {
+   "id": "world-tint",
+   "name": "测试世界 worldLoopTint ↔ 原版 tintLoops",
+   "original": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "49,64,65,76,78,79,81,91,92,109,119,128,139,148,192,204,213,226,236,257,286,297,298,298,299,304,314,318,319,320,321,407,409,410,412,413,416,422,424,426,432,434,435,437,440,441,473,489,490,492,493,494,581,582,583,647,648,649,656,657,659,664,665,666,684,686,703,814,815,816,835,841,915,917,919,920,934,935,941,1000,1001,1003,1097,1099,1121,1122,1138,1139,1140,1152,1158,1180,1181,1183,1198,1199,1221,1271,1294,1295,1302,1303,1332,1333,1334,1335,1341,1369,1370,1385,1386,1389,1390,1391,1395,1417,1459,1467,1468,1490,1506,1510,1557,1580,1593,1600|126|26"
+    ]
+   },
+   "refactored": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 0,
+    "kept": 0,
+    "loops": [
+     "49,64,65,76,78,79,81,91,92,109,119,128,139,148,192,204,213,226,236,257,286,297,298,298,299,304,314,318,319,320,321,407,409,410,412,413,416,422,424,426,432,434,435,437,440,441,473,489,490,492,493,494,581,582,583,647,648,649,656,657,659,664,665,666,684,686,703,814,815,816,835,841,915,917,919,920,934,935,941,1000,1001,1003,1097,1099,1121,1122,1138,1139,1140,1152,1158,1180,1181,1183,1198,1199,1221,1271,1294,1295,1302,1303,1332,1333,1334,1335,1341,1369,1370,1385,1386,1389,1390,1391,1395,1417,1459,1467,1468,1490,1506,1510,1557,1580,1593,1600|126|26"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "world-prev",
+   "name": "挖掉格 0 后带 prev 重算：环 / 吸收 / 保留",
+   "original": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 1,
+    "kept": 0,
+    "loops": [
+     "49,64,65,76,78,79,81,91,92,109,119,128,139,148,192,204,213,226,236,257,286,297,298,298,299,304,304,314,318,319,320,321,397,398,399,407,409,410,412,413,416,422,424,426,432,434,435,437,440,441,473,489,490,492,493,494,581,582,583,647,648,649,656,657,659,664,665,666,684,686,703,814,815,816,835,841,915,917,919,920,934,935,941,1000,1001,1003,1097,1099,1121,1122,1138,1139,1140,1152,1158,1180,1181,1183,1198,1199,1221,1271,1294,1295,1302,1303,1332,1333,1334,1335,1341,1369,1370,1385,1386,1389,1390,1391,1395,1417,1459,1467,1468,1490,1506,1510,1557,1580,1593,1600|130|306"
+    ]
+   },
+   "refactored": {
+    "colors": 1,
+    "minGap": 360,
+    "merged": 1,
+    "kept": 0,
+    "loops": [
+     "49,64,65,76,78,79,81,91,92,109,119,128,139,148,192,204,213,226,236,257,286,297,298,298,299,304,304,314,318,319,320,321,397,398,399,407,409,410,412,413,416,422,424,426,432,434,435,437,440,441,473,489,490,492,493,494,581,582,583,647,648,649,656,657,659,664,665,666,684,686,703,814,815,816,835,841,915,917,919,920,934,935,941,1000,1001,1003,1097,1099,1121,1122,1138,1139,1140,1152,1158,1180,1181,1183,1198,1199,1221,1271,1294,1295,1302,1303,1332,1333,1334,1335,1341,1369,1370,1385,1386,1389,1390,1391,1395,1417,1459,1467,1468,1490,1506,1510,1557,1580,1593,1600|130|306"
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-count",
+   "name": "能力层环数",
+   "original": 1,
+   "refactored": 1,
+   "equal": true
+  },
+  {
+   "id": "layer-interior",
+   "name": "内部边（无向去重、Float32 坐标）集合的条数 + sha1：原页 tintEdges ↔ 层内部线",
+   "original": {
+    "n": 1009,
+    "sha1": "f815e592e893285097c214f12908aadcab31b168"
+   },
+   "refactored": {
+    "n": 1009,
+    "sha1": "f815e592e893285097c214f12908aadcab31b168"
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-interior-color",
+   "name": "内部边色：原页 TINT.interior ↔ 层内部线 uColor",
+   "original": "b06040",
+   "refactored": "b06040",
+   "equal": true
+  },
+  {
+   "id": "layer-boundary",
+   "name": "边界边数：原页 tintEdges ↔ 层环线",
+   "original": 126,
+   "refactored": 126,
+   "equal": true
+  },
+  {
+   "id": "layer-hue",
+   "name": "边界边色相与所在环色相不一致的边数（原页按起点顶点查环色，捏点顶点归最后一个环）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "layer-color",
+   "name": "边界边显示色：原页 css hsl(h, s·100%, v·100%) ↔ 层 hsvToRgb(h,s,v)（sRGB hex）不同的边数",
+   "original": 0,
+   "refactored": 126,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "color-space",
+   "metrics": [
+    "layer-color"
+   ],
+   "original": "色相环色写成 css `hsl(h s% v%)`：TINT.sat / val（按 HSV 实测的 .55 / .68）被当作 HSL 饱和度 / 亮度",
+   "refactored": "hsvToRgb(h, .55, .68)：按 HSV 解释实测值",
+   "note": "126/126 条边界边显示色不同，例：hsl(26 55% 68%) #daa781→#ad774e。色相 h 本身两边相同。"
+  }
+ ],
+ "basis": "原版 halfedge.js + looptint.js 与重构（R 半边 + 薄适配器）在三张补片、合拢 prev、逐格生长、selfTest 与测试世界（含挖洞第二轮）上逐值相同；能力层内部边 / 边界边与原页 tintEdges 边表同集合、同色相；登记显示色的 HSL / HSV 解释差。三维层把线画在台面上方（y = 顶层·L + 0.008）是 2D 原页没有的维度，不作对比项。"
+}

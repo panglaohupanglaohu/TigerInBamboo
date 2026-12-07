@@ -1,0 +1,443 @@
+{
+ "capability": "water.cascades",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "water",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/cascades.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/water/cascades.js"
+ ],
+ "inputs": {
+  "samples": [
+   0,
+   0.1,
+   0.25,
+   0.45,
+   0.6,
+   0.8,
+   1
+  ],
+  "cases": [
+   {
+    "x": 120,
+    "topY": 40,
+    "baseY": 200,
+    "seed": 1,
+    "mode": "slot"
+   },
+   {
+    "x": 300,
+    "topY": 30,
+    "baseY": 220,
+    "scale": 1.4,
+    "seed": 9,
+    "mode": "ledge"
+   },
+   {
+    "x": 60,
+    "topY": 10,
+    "baseY": 70,
+    "seed": 4,
+    "mode": "slot"
+   }
+  ],
+  "world": "REACodeRefactoring/tests/r58-motion-common.mjs mesaWorld(7) 与 mesaWorld(3) 上 cascadesForWorld 默认参数",
+  "sites": 26
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 片中实测常量",
+   "original": {
+    "frame": 420,
+    "notchW": 17,
+    "notchLip": 3,
+    "ribTopW": 5,
+    "ribMidW": 7,
+    "ribBotW": 10,
+    "fanW": 30,
+    "fanH": 8,
+    "drop": 60,
+    "slitW": 1,
+    "ramp": [
+     [
+      172,
+      217,
+      218
+     ],
+     [
+      194,
+      233,
+      233
+     ],
+     [
+      220,
+      250,
+      251
+     ],
+     [
+      246,
+      252,
+      254
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    "rockLit": [
+     232,
+     237,
+     236
+    ],
+    "rockDark": [
+     201,
+     210,
+     209
+    ],
+    "notchIn": [
+     142,
+     154,
+     154
+    ],
+    "grass": [
+     169,
+     195,
+     154
+    ],
+    "waterFar": [
+     154,
+     176,
+     179
+    ],
+    "waterNear": [
+     107,
+     128,
+     137
+    ],
+    "foam": [
+     245,
+     247,
+     246
+    ]
+   },
+   "refactored": {
+    "frame": 420,
+    "notchW": 17,
+    "notchLip": 3,
+    "ribTopW": 5,
+    "ribMidW": 7,
+    "ribBotW": 10,
+    "fanW": 30,
+    "fanH": 8,
+    "drop": 60,
+    "slitW": 1,
+    "ramp": [
+     [
+      172,
+      217,
+      218
+     ],
+     [
+      194,
+      233,
+      233
+     ],
+     [
+      220,
+      250,
+      251
+     ],
+     [
+      246,
+      252,
+      254
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    "rockLit": [
+     232,
+     237,
+     236
+    ],
+    "rockDark": [
+     201,
+     210,
+     209
+    ],
+    "notchIn": [
+     142,
+     154,
+     154
+    ],
+    "grass": [
+     169,
+     195,
+     154
+    ],
+    "waterFar": [
+     154,
+     176,
+     179
+    ],
+    "waterNear": [
+     107,
+     128,
+     137
+    ],
+    "foam": [
+     245,
+     247,
+     246
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "fallColor",
+   "name": "fallColor(t) 色标 7 点",
+   "original": [
+    [
+     172,
+     217,
+     218
+    ],
+    [
+     205,
+     240,
+     241
+    ],
+    [
+     224,
+     250,
+     251
+    ],
+    [
+     241,
+     252,
+     253
+    ],
+    [
+     248,
+     253,
+     254
+    ],
+    [
+     252,
+     254,
+     255
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   "refactored": [
+    [
+     172,
+     217,
+     218
+    ],
+    [
+     205,
+     240,
+     241
+    ],
+    [
+     224,
+     250,
+     251
+    ],
+    [
+     241,
+     252,
+     253
+    ],
+    [
+     248,
+     253,
+     254
+    ],
+    [
+     252,
+     254,
+     255
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "halfWidth",
+   "name": "halfWidth(t) 半宽 7 点",
+   "original": [
+    2.5,
+    2.539622,
+    2.706173,
+    3.093913,
+    3.49681,
+    4.173023,
+    5
+   ],
+   "refactored": [
+    2.5,
+    2.539622,
+    2.706173,
+    3.093913,
+    3.49681,
+    4.173023,
+    5
+   ],
+   "equal": true
+  },
+  {
+   "id": "makeCascade",
+   "name": "makeCascade 3 组参数（slot/ledge/短落差）",
+   "original": [
+    "090f9121",
+    "05e18b7f",
+    "7cd9a085"
+   ],
+   "refactored": [
+    "090f9121",
+    "05e18b7f",
+    "7cd9a085"
+   ],
+   "equal": true
+  },
+  {
+   "id": "paintCascade",
+   "name": "paintCascade 假 ctx 调用序列",
+   "original": [
+    {
+     "calls": 63,
+     "hash": "65f37766",
+     "ret": null
+    },
+    {
+     "calls": 61,
+     "hash": "b3724950",
+     "ret": null
+    },
+    {
+     "calls": 63,
+     "hash": "7932db6a",
+     "ret": null
+    }
+   ],
+   "refactored": [
+    {
+     "calls": 63,
+     "hash": "65f37766",
+     "ret": null
+    },
+    {
+     "calls": 61,
+     "hash": "b3724950",
+     "ret": null
+    },
+    {
+     "calls": 63,
+     "hash": "7932db6a",
+     "ret": null
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "cascadeSet",
+   "name": "cascadeSet({x0:20,x1:440,seed:3})",
+   "original": "59924584",
+   "refactored": "59924584",
+   "equal": true
+  },
+  {
+   "id": "world.cas",
+   "name": "世界挂点 cascadesForWorld（mesaWorld 7/3，共 26 挂）的 mesh.cas = 原版 makeCascade 同参",
+   "original": [
+    "a8a8e8b8",
+    "d160e1d1",
+    "6497a708",
+    "c4be4230",
+    "fcae377a",
+    "78b00305",
+    "98ff2e59",
+    "16e36ee9",
+    "713867ea",
+    "a613609f",
+    "3342e145",
+    "f29467db",
+    "8eb25dfc",
+    "3c4f78b0",
+    "a8a8e8b8",
+    "d160e1d1",
+    "6497a708",
+    "c4be4230",
+    "fcae377a",
+    "78b00305",
+    "98ff2e59",
+    "16e36ee9",
+    "713867ea",
+    "a613609f",
+    "3342e145",
+    "f29467db"
+   ],
+   "refactored": [
+    "a8a8e8b8",
+    "d160e1d1",
+    "6497a708",
+    "c4be4230",
+    "fcae377a",
+    "78b00305",
+    "98ff2e59",
+    "16e36ee9",
+    "713867ea",
+    "a613609f",
+    "3342e145",
+    "f29467db",
+    "8eb25dfc",
+    "3c4f78b0",
+    "a8a8e8b8",
+    "d160e1d1",
+    "6497a708",
+    "c4be4230",
+    "fcae377a",
+    "78b00305",
+    "98ff2e59",
+    "16e36ee9",
+    "713867ea",
+    "a613609f",
+    "3342e145",
+    "f29467db"
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-adapter",
+   "original": "只有 2D 画布 lab（makeCascade/paintCascade/cascadeSet）",
+   "refactored": "cascadeSites/cascadeMesh3D/cascadesForWorld 把同一挂 makeCascade 贴到世界崖边",
+   "note": "重构多出的 3D 接线；其核心 cas 已逐挂对拍（world.cas），选点/网格本身原版没有可比实现",
+   "metrics": []
+  }
+ ],
+ "basis": "2D 生成与绘制逐值对拍；世界挂点逐挂比 makeCascade 结果"
+}

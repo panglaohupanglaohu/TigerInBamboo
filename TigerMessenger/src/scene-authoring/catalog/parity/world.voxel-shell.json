@@ -1,0 +1,112 @@
+{
+ "capability": "world.voxel-shell",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "world",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/scene.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/halfedge-debug.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c3-layers.js"
+ ],
+ "inputs": {
+  "cases": [
+   "quadGrid(r8,seed 1337)+Town/L=0.5",
+   "quadGrid(r8,seed 1337)+Town/L=0.42",
+   "quadGrid(r8,seed 9)+Town/L=0.5",
+   "quadGrid(r8,seed 9)+Town/L=0.42",
+   "mesaWorld(7).solid/L=0.5",
+   "mesaWorld(3).solid/L=0.5"
+  ],
+  "extraction": "原版 scene.js 私有方法 #buildVoxelView 源码原样抽出（2897 字符，仅把方法头改成 function 头）在 node:vm 里以 {THREE} 为全局执行；this = { town, grid, townMesh:{levelHeight, wallColor:()=>#f3ead8, voxelField:null}, scene 桩 }",
+  "sinHeights": "h = round(|sin(cx·0.7)·cos(cz·0.5)|·5)，hypot(cx,cz)<6（r58-scene.mjs 同款）"
+ },
+ "metrics": [
+  {
+   "id": "count",
+   "name": "壳方块数：quadGrid(r8,seed 1337)+Town/L=0.5；quadGrid(r8,seed 1337)+Town/L=0.42；quadGrid(r8,seed 9)+Town/L=0.5；quadGrid(r8,seed 9)+Town/L=0.42；mesaWorld(7).solid/L=0.5；mesaWorld(3).solid/L=0.5",
+   "original": [
+    463,
+    463,
+    479,
+    479,
+    815,
+    812
+   ],
+   "refactored": [
+    463,
+    463,
+    479,
+    479,
+    815,
+    812
+   ],
+   "equal": true
+  },
+  {
+   "id": "boxes",
+   "name": "方块中心 xyz + 边长 s（原版取实例矩阵 Float32，重构 Math.fround）",
+   "original": [
+    "6e449d5e",
+    "7a15fbbd",
+    "862526af",
+    "3c52c39a",
+    "52036e0d",
+    "12bcd519"
+   ],
+   "refactored": [
+    "6e449d5e",
+    "7a15fbbd",
+    "862526af",
+    "3c52c39a",
+    "52036e0d",
+    "12bcd519"
+   ],
+   "equal": true
+  },
+  {
+   "id": "stoneLevel",
+   "name": "石色方块（原版 lv===1 用 stone 色；重构 level===1 进 stone 线组）",
+   "original": [
+    "ad06ee80",
+    "ad06ee80",
+    "53ca842d",
+    "53ca842d",
+    "c0431afd",
+    "8e102358"
+   ],
+   "refactored": [
+    "ad06ee80",
+    "ad06ee80",
+    "53ca842d",
+    "53ca842d",
+    "c0431afd",
+    "8e102358"
+   ],
+   "equal": true
+  },
+  {
+   "id": "layer.count",
+   "name": "显示层 c3voxelshell(mesaWorld 7).count = 原版壳方块数",
+   "original": 815,
+   "refactored": 815,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "n-gon-and-render",
+   "original": "只按四边格（固定 4 条边 / 4 个邻居）；画成 depthTest 关闭的线框 InstancedMesh，墙层色取 townMesh.wallColor(cell)",
+   "refactored": "voxelShellBoxes 按 cell.pts.length / edgeNeighbors.length 取任意边数，maxLevels / scale 可调；显示层画 LineSegments，墙层统一 #f3ead8",
+   "note": "同一四边输入下方块集合与石层判定逐值相同；墙层逐格颜色不在比较内（原版取住宅调色板，重构固定色）",
+   "metrics": []
+  }
+ ],
+ "basis": "原版私有方法源码 vm 实跑 vs 重构 voxelShellBoxes，方块集合逐值对拍"
+}

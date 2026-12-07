@@ -1,0 +1,153 @@
+{
+ "capability": "build.timberframe",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/timberframe.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/timber-frame.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径），再把 build.timberframe 的全部匹配行（格不重叠）作 targets 一次 runPlan（外挑到陆地上空）",
+  "appliedRows": 21,
+  "frames": 21,
+  "pitch": 0.462053,
+  "draw": "记录型 2D ctx 桩 512²"
+ },
+ "metrics": [
+  {
+   "id": "ratio-stage",
+   "name": "RATIO + STAGE",
+   "original": [
+    {
+     "postW": 0.054,
+     "frameH": 0.85,
+     "railH": 0.13,
+     "postPairGap": 0.048,
+     "balusterGap": 0.1,
+     "pierH": 0.3,
+     "archH": 0.28,
+     "braceAt": 0.166667,
+     "braceFoot": 0.45
+    },
+    {
+     "PIER": 0,
+     "POSTS": 1,
+     "BEAMS": 2,
+     "WALLS": 3,
+     "ROOF": 4
+    }
+   ],
+   "refactored": [
+    {
+     "postW": 0.054,
+     "frameH": 0.85,
+     "railH": 0.13,
+     "postPairGap": 0.048,
+     "balusterGap": 0.1,
+     "pierH": 0.3,
+     "archH": 0.28,
+     "braceAt": 0.166667,
+     "braceFoot": 0.45
+    },
+    {
+     "PIER": 0,
+     "POSTS": 1,
+     "BEAMS": 2,
+     "WALLS": 3,
+     "ROOF": 4
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "build-frame",
+   "name": "buildFrame span {1, 185, 0.9, 2.5}",
+   "original": {
+    "sha1": "16a7fffe39bd8111",
+    "bytes": 4426
+   },
+   "refactored": {
+    "sha1": "16a7fffe39bd8111",
+    "bytes": 4426
+   },
+   "equal": true
+  },
+  {
+   "id": "verify",
+   "name": "verify(185) / verify(100)",
+   "original": {
+    "sha1": "6244727e8f70169c",
+    "bytes": 299
+   },
+   "refactored": {
+    "sha1": "6244727e8f70169c",
+    "bytes": 299
+   },
+   "equal": true
+  },
+  {
+   "id": "draw-stages",
+   "name": "drawFrame stage 0…4 调用日志",
+   "original": {
+    "log": {
+     "calls": 207,
+     "sha1": "3b3e0270e0423c13"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 207,
+     "sha1": "3b3e0270e0423c13"
+    },
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "world-frames",
+   "name": "测试岛跑 build.timberframe 后 21 架：buildFrame(pitch) 结果",
+   "original": {
+    "sha1": "efae8573588c156d",
+    "bytes": 27385
+   },
+   "refactored": {
+    "sha1": "efae8573588c156d",
+    "bytes": 27385
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-frames",
+   "name": "显示层口径 pitch·0.9",
+   "original": {
+    "sha1": "31c7317c72f546d6",
+    "bytes": 1288
+   },
+   "refactored": {
+    "sha1": "31c7317c72f546d6",
+    "bytes": 1288
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-frames",
+   "original": "原版只有一架 lab 木构（span 手给）",
+   "refactored": "worldFrames（顶段建筑、底下空当、支撑面为陆地 / 码头 / 矮楼）+ frameOverhangs（把高楼外挑到相邻低地上空）",
+   "note": "选楼与外挑是 R 新增；测试岛跑能力后 21 架的构件与原版 buildFrame(pitch) 相等"
+  }
+ ],
+ "basis": "原版 timberframe.js 与重构 build/timber-frame.js：比例 / 阶段常数、buildFrame、verify 与各阶段画法逐项相等；测试岛每架木构与原版同跨度输出相等；选楼与外挑是 R 新增。"
+}

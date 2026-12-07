@@ -1,0 +1,156 @@
+{
+ "capability": "lines.paint-blotch",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "lines",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/paintblotch.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/terrain/paintblotch.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-lines-layers.js"
+ ],
+ "inputs": {
+  "size": 512,
+  "presets": [
+   "clay",
+   "moss"
+  ],
+  "canvas": "原版 blotchTexture 用最小记录画布桩：putImageData 取底图、arc/fill 记圆心半径与 fillStyle / globalAlpha",
+  "world": "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）；paintblotch 层默认 clay、blotchSize 512"
+ },
+ "metrics": [
+  {
+   "id": "field-mask",
+   "name": "blotchField(512, clay) 掩码 Float32 sha1",
+   "original": "f27022547fd2ccf88207397135091c22ef77d7ac",
+   "refactored": "f27022547fd2ccf88207397135091c22ef77d7ac",
+   "equal": true
+  },
+  {
+   "id": "field-meta",
+   "name": "blotchField meta（覆盖率 / warp / band）",
+   "original": {
+    "coverage": 61.746216,
+    "landCoverage": 61.746216,
+    "cells": 3.6,
+    "warpCell": 256,
+    "warpAmp": 0.003125,
+    "band": 0.017438
+   },
+   "refactored": {
+    "coverage": 61.746216,
+    "landCoverage": 61.746216,
+    "cells": 3.6,
+    "warpCell": 256,
+    "warpAmp": 0.003125,
+    "band": 0.017438
+   },
+   "equal": true
+  },
+  {
+   "id": "base-pixels",
+   "name": "第①步底图 RGBA sha1：原版 putImageData ↔ R blotchPixels",
+   "original": {
+    "puts": 1,
+    "sha": "0370af3c9e3cc6ee4da6ae9bfea040c6aa419211"
+   },
+   "refactored": {
+    "puts": 1,
+    "sha": "0370af3c9e3cc6ee4da6ae9bfea040c6aa419211"
+   },
+   "equal": true
+  },
+  {
+   "id": "beads",
+   "name": "亮色珠（圆心, 半径）序列：原版 arc ↔ R beadList",
+   "original": {
+    "n": 1241,
+    "sha1": "5f4cfed59b43a7968f4dcba841462f17bfd62901"
+   },
+   "refactored": {
+    "n": 1241,
+    "sha1": "5f4cfed59b43a7968f4dcba841462f17bfd62901"
+   },
+   "equal": true
+  },
+  {
+   "id": "rim-beads",
+   "name": "暗壳珠（m≤0.8，半径 ×1.28）序列：原版 arc ↔ R beadList 过滤",
+   "original": {
+    "n": 1045,
+    "sha1": "7d0be46b9b9257582c1956b8ddda522532a80a36"
+   },
+   "refactored": {
+    "n": 1045,
+    "sha1": "7d0be46b9b9257582c1956b8ddda522532a80a36"
+   },
+   "equal": true
+  },
+  {
+   "id": "stamp-order",
+   "name": "盖章顺序：先全部暗壳、再全部亮珠",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "layer-bead",
+   "name": "珠统计 {beads, spacing, r}：原版 blotchTexture 返回 ↔ 层 .bead",
+   "original": {
+    "beads": 1241,
+    "spacing": 3.04,
+    "r": 2.4
+   },
+   "refactored": {
+    "beads": 1241,
+    "spacing": 3.04,
+    "r": 2.4
+   },
+   "equal": true
+  },
+  {
+   "id": "layer-far-pixels",
+   "name": "层贴图在珠影响圈（5.2478px）外的像素与原版底图不同的个数",
+   "original": {
+    "far": 233081,
+    "mismatch": 0
+   },
+   "refactored": {
+    "far": 233081,
+    "mismatch": 0
+   },
+   "equal": true
+  },
+  {
+   "id": "moss",
+   "name": "moss 预设整图 sha1 + 珠数：原版 presetTexture ↔ R blotchPixelsBeaded",
+   "original": {
+    "sha": "19beb7ec380a556eab653eab32cc949bec3b5614",
+    "arcs": 0,
+    "bead": null
+   },
+   "refactored": {
+    "sha": "19beb7ec380a556eab653eab32cc949bec3b5614",
+    "arcs": 0,
+    "bead": null
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "bead-raster",
+   "metrics": [],
+   "original": "第②步交给浏览器 canvas 2D：ctx.arc + fill，壳 fillStyle rgba(209,155,116,0.55)、亮珠 rgb(234,182,140)，globalAlpha 0.75，source-over 合成与抗锯齿由浏览器实现",
+   "refactored": "stampDisc 纯像素盖圆：覆盖率 clamp(r − |p−c| + 0.5, 0, 1)，壳 α 0.75·0.55、亮珠 α 0.75，每颗珠后逐通道 Math.round",
+   "note": "珠位、半径、顺序、受影响圈外的 233081 个像素都与原版相同；圈内 19879 个被 R 盖珠改写的像素，原版要浏览器光栅才能得到，node 下跑不出原版终图，未逐像素对比，按规则差登记。"
+  }
+ ],
+ "basis": "blotchField / 底图（clay、moss）与原版逐字节相同；clay 第②步的珠位 / 半径 / 壳筛选 / 盖章顺序与原版 arc 记录逐项相同；层贴图在珠影响圈外与原版底图逐像素相同。登记盖珠光栅器的替换（canvas arc → stampDisc），终图圈内像素无法在 node 下取得原版值。"
+}

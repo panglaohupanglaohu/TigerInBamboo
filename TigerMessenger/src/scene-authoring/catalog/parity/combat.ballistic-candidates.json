@@ -1,0 +1,134 @@
+{
+ "capability": "combat.ballistic-candidates",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "projectiles",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/ballistic.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/ballistic-table.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-nav-layers.js"
+ ],
+ "inputs": {
+  "params": {
+   "gravity": 9.8,
+   "drag": 2,
+   "startOffset": 0.1,
+   "minSpeed": 2,
+   "maxSpeed": 12,
+   "speedSteps": 41,
+   "angleSteps": 13,
+   "minAngle": 15,
+   "maxAngle": 75,
+   "dt": 0.03333333333333333,
+   "maxTime": 4,
+   "bounds": {
+    "minY": -3.5,
+    "maxY": 3,
+    "minZ": 0,
+    "maxZ": 7
+   },
+   "maxValidRadius": 1.5,
+   "costExpr": "minDist + time * impactSpeed",
+   "validExpr": "minDist < 0.06"
+  },
+  "targetsUp": "135 个原版地面系目标 z 0.3..4.5 步 0.3 × y 0..2.4 步 0.3",
+  "targetsDown": "135 个下坡目标 y −0.3..−2.7",
+  "original": "bakeLUT(params) + pickArc(lut, target, {costExpr, validExpr})",
+  "refactored": "createOriginalBallisticTable({...BATTLE_DRAG_BALLISTIC, floorY:0}) 与能力层 battleDragBallisticTable()（floorY −3）的 pickArc / validity"
+ },
+ "metrics": [
+  {
+   "id": "arcs",
+   "name": "烘焙弧数（41 速 × 13 角）",
+   "original": 533,
+   "refactored": 533,
+   "equal": true
+  },
+  {
+   "id": "flat.samples",
+   "name": "地面 y=0 时全部弧采样点数",
+   "original": 12979,
+   "refactored": 12979,
+   "equal": true
+  },
+  {
+   "id": "flat.pickUp",
+   "name": "地面 y=0：135 个上方目标 best 弧 / 合法数 / 半径拒绝 / cost 逐个一致数",
+   "original": 135,
+   "refactored": 135,
+   "equal": true
+  },
+  {
+   "id": "flat.pickDown",
+   "name": "地面 y=0：135 个下坡目标逐个一致数",
+   "original": 135,
+   "refactored": 135,
+   "equal": true
+  },
+  {
+   "id": "flat.validity",
+   "name": "validity() 的 ok / radius 计数 = 原版 pickArc 的 valid / rejected（135 目标一致数）",
+   "original": 135,
+   "refactored": 135,
+   "equal": true
+  },
+  {
+   "id": "battle.pickUp",
+   "name": "能力层表（floorY −3）：上方目标与原版逐个一致数",
+   "original": 135,
+   "refactored": 33,
+   "equal": false
+  },
+  {
+   "id": "battle.samples",
+   "name": "能力层表全部弧采样点数（地面下移后弧更长）",
+   "original": 12979,
+   "refactored": 25423,
+   "equal": false
+  },
+  {
+   "id": "battle.maxRange",
+   "name": "最远射程（落地点 z）",
+   "original": 4.31,
+   "refactored": 5.277913,
+   "equal": false
+  },
+  {
+   "id": "battle.downReachable",
+   "name": "下坡目标里有合法弧的个数（共 135）",
+   "original": 0,
+   "refactored": 135,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "floor-y",
+   "metrics": [
+    "battle.pickUp",
+    "battle.samples",
+    "battle.maxRange",
+    "battle.downReachable"
+   ],
+   "original": "bakeArc 落地判 p.y <= 0 写死：下坡目标 0/135 有合法弧，最远射程 4.31",
+   "refactored": "BATTLE_DRAG_BALLISTIC.floorY = −3：弧继续下落到出射点下 3，下坡目标 135/135 有合法弧，最远射程 5.277913，上方目标 33/135 与原版同选",
+   "note": "Battle 弓手常站高处，原版地面写死会把下坡目标全判无弧；地面参数化后同参数 floorY=0 与原版逐目标一致（flat.* 指标），差异只来自地面下移让弧变长、候选变多。"
+  },
+  {
+   "kind": "composition",
+   "id": "validity-split",
+   "metrics": [],
+   "original": "pickArc 一次给出 ranked（ok 混合半径 / Valid / Cost 有限三条判据），没有逐弧拒绝原因",
+   "refactored": "validity(dx,dy) 单独跑半径 + Valid + Cost 有限，逐弧给 reason（radius / expr / cost），能力层用它画候选弧颜色",
+   "note": "计数口径与原版一致（flat.validity 135/135），拆分是新增可视化接口。"
+  }
+ ],
+ "basis": "原版 ballistic.js bakeLUT + pickArc 与重构 createOriginalBallisticTable 在同一组 Battle 参数（41 速 × 13 角、drag 2、Valid minDist<0.06、半径 1.5）上实跑 270 个目标：地面同为 y=0 时 best 弧 / 合法数 / 拒绝数 / cost 逐个一致；能力层把地面下移到 −3（下坡可射）与拆出独立 Validity 两处差异实测登记。"
+}

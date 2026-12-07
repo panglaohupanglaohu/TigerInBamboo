@@ -1,0 +1,273 @@
+{
+ "capability": "build.stilts",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/stilts.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/stilts.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径），再把 build.stilts 的全部匹配行（格不重叠）作 targets 一次 runPlan（外挑到水上）",
+  "appliedRows": 7,
+  "stilts": 7,
+  "pitch": 0.462053,
+  "footprint": "x0=−pitch/2, x1=pitch/2, floorY=−floorY, waterY=−waterY, legW=pitch·legW/88, span 4（worldStilts 的换算）"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED + HOLIDAY",
+   "original": {
+    "sha1": "fc1761ce9568ad71",
+    "bytes": 259
+   },
+   "refactored": {
+    "sha1": "fc1761ce9568ad71",
+    "bytes": 259
+   },
+   "equal": true
+  },
+  {
+   "id": "leg-shade",
+   "name": "legShade t = 0…1（11 点）+ rgbCss",
+   "original": [
+    [
+     24,
+     46,
+     78
+    ],
+    [
+     23,
+     45,
+     77
+    ],
+    [
+     21,
+     43,
+     75
+    ],
+    [
+     20,
+     42,
+     74
+    ],
+    [
+     18,
+     40,
+     72
+    ],
+    [
+     17,
+     39,
+     71
+    ],
+    [
+     15,
+     37,
+     69
+    ],
+    [
+     14,
+     36,
+     68
+    ],
+    [
+     12,
+     34,
+     66
+    ],
+    [
+     11,
+     33,
+     65
+    ],
+    [
+     9,
+     31,
+     63
+    ],
+    "rgba(1,2,3,1)"
+   ],
+   "refactored": [
+    [
+     24,
+     46,
+     78
+    ],
+    [
+     23,
+     45,
+     77
+    ],
+    [
+     21,
+     43,
+     75
+    ],
+    [
+     20,
+     42,
+     74
+    ],
+    [
+     18,
+     40,
+     72
+    ],
+    [
+     17,
+     39,
+     71
+    ],
+    [
+     15,
+     37,
+     69
+    ],
+    [
+     14,
+     36,
+     68
+    ],
+    [
+     12,
+     34,
+     66
+    ],
+    [
+     11,
+     33,
+     65
+    ],
+    [
+     9,
+     31,
+     63
+    ],
+    "rgba(1,2,3,1)"
+   ],
+   "equal": true
+  },
+  {
+   "id": "make-post",
+   "name": "makePost 两组",
+   "original": {
+    "sha1": "57de70a1b3930d19",
+    "bytes": 676
+   },
+   "refactored": {
+    "sha1": "57de70a1b3930d19",
+    "bytes": 676
+   },
+   "equal": true
+  },
+  {
+   "id": "reflection",
+   "name": "reflectionRamp",
+   "original": {
+    "sha1": "7a6cac17d8b990e3",
+    "bytes": 441
+   },
+   "refactored": {
+    "sha1": "7a6cac17d8b990e3",
+    "bytes": 441
+   },
+   "equal": true
+  },
+  {
+   "id": "posts-footprint",
+   "name": "postsForFootprint 三组",
+   "original": {
+    "sha1": "7363ea7a6d11df0b",
+    "bytes": 1689
+   },
+   "refactored": {
+    "sha1": "7363ea7a6d11df0b",
+    "bytes": 1689
+   },
+   "equal": true
+  },
+  {
+   "id": "ghost-alpha",
+   "name": "ghostFill / ghostEdge / solveAlpha / footprintFloorY",
+   "original": [
+    "rgba(255,255,255,0.24)",
+    "rgba(255,255,255,0.76)",
+    {
+     "alpha": 0.483637,
+     "per": [
+      0.516129,
+      0.434783,
+      0.5
+     ]
+    },
+    95
+   ],
+   "refactored": [
+    "rgba(255,255,255,0.24)",
+    "rgba(255,255,255,0.76)",
+    {
+     "alpha": 0.483637,
+     "per": [
+      0.516129,
+      0.434783,
+      0.5
+     ]
+    },
+    95
+   ],
+   "equal": true
+  },
+  {
+   "id": "paint",
+   "name": "paintWater(seed 7) + paintPost + paintIsoBox 调用日志",
+   "original": {
+    "log": {
+     "calls": 93,
+     "sha1": "76e691ece8880b4c"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 93,
+     "sha1": "76e691ece8880b4c"
+    },
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "world-posts",
+   "name": "测试岛跑 build.stilts 后 7 栋水上楼：每栋柱（w/len/gradient/refl）vs 原版 postsForFootprint 同参数",
+   "original": {
+    "sha1": "edebd773d904670f",
+    "bytes": 4103
+   },
+   "refactored": {
+    "sha1": "edebd773d904670f",
+    "bytes": 4103
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-stilts",
+   "original": "原版高脚柱的楼底 / 水面高度由 lab 手给",
+   "refactored": "worldStilts（顶段建筑、往下第一层实心 solidBelow 为 0 → 水上，R58 改成按实心支撑面）+ stiltOverhangs（把高楼外挑到水格）",
+   "note": "选楼与外挑是 R 新增；测试岛跑能力后 7 栋水上楼的柱子与原版 postsForFootprint 同参数输出相等"
+  }
+ ],
+ "basis": "原版 stilts.js 与重构 build/stilts.js：常数、柱 / 反光 / 幽灵块函数与三段画法逐项相等；测试岛跑能力后每栋水上楼的柱列与原版同参数输出相等；选楼与外挑是 R 新增。"
+}

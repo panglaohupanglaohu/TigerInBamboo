@@ -1,0 +1,244 @@
+{
+ "capability": "water.tideflat",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "water",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/tideflat.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/water/tideflat.js"
+ ],
+ "inputs": {
+  "cases": [
+   {
+    "cx": 320,
+    "cy": 300,
+    "r": 27,
+    "scale": 10,
+    "seed": 11,
+    "lobes": 11
+   },
+   {
+    "cx": 200,
+    "cy": 180,
+    "r": 35,
+    "scale": 6,
+    "seed": 5,
+    "lobes": 9
+   },
+   {
+    "cx": 100,
+    "cy": 90,
+    "r": 30,
+    "scale": 3,
+    "seed": 23,
+    "lobes": 14
+   }
+  ],
+  "lobeCheck": "原版 makeApron({cx:0,cy:0,r:1,scale:1}) 第 i 点 x / (cos(a)·isoX)（|cos a|>0.3 的点）对 lobeProfile(i/220)"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 片中实测常量",
+   "original": {
+    "frame": 420,
+    "sandIn": [
+     184,
+     152,
+     139
+    ],
+    "sandWet": [
+     188,
+     164,
+     155
+    ],
+    "wetBand": 7,
+    "foam": [
+     245,
+     247,
+     246
+    ],
+    "foamW": 5,
+    "foamWMax": 10,
+    "rimRows": 0.530952,
+    "waterFar": [
+     154,
+     176,
+     179
+    ],
+    "waterNear": [
+     107,
+     128,
+     137
+    ],
+    "rock": [
+     76,
+     67,
+     79
+    ],
+    "lobeMin": 0.5,
+    "lobeMax": 1,
+    "isoX": 1.2247,
+    "isoY": 0.7071
+   },
+   "refactored": {
+    "frame": 420,
+    "sandIn": [
+     184,
+     152,
+     139
+    ],
+    "sandWet": [
+     188,
+     164,
+     155
+    ],
+    "wetBand": 7,
+    "foam": [
+     245,
+     247,
+     246
+    ],
+    "foamW": 5,
+    "foamWMax": 10,
+    "rimRows": 0.530952,
+    "waterFar": [
+     154,
+     176,
+     179
+    ],
+    "waterNear": [
+     107,
+     128,
+     137
+    ],
+    "rock": [
+     76,
+     67,
+     79
+    ],
+    "lobeMin": 0.5,
+    "lobeMax": 1,
+    "isoX": 1.2247,
+    "isoY": 0.7071
+   },
+   "equal": true
+  },
+  {
+   "id": "makeApron",
+   "name": "makeApron 3 组参数",
+   "original": [
+    "6f9e51f8",
+    "dfac6e52",
+    "84b63b0c"
+   ],
+   "refactored": [
+    "6f9e51f8",
+    "dfac6e52",
+    "84b63b0c"
+   ],
+   "equal": true
+  },
+  {
+   "id": "makeFoam",
+   "name": "makeFoam(apron) 3 组",
+   "original": [
+    "04b85823",
+    "7b06b629",
+    "e23cc496"
+   ],
+   "refactored": [
+    "04b85823",
+    "7b06b629",
+    "e23cc496"
+   ],
+   "equal": true
+  },
+  {
+   "id": "paintApron",
+   "name": "paintApron 假 ctx 调用序列",
+   "original": [
+    {
+     "calls": 2291,
+     "hash": "e6f6da2d",
+     "ret": null
+    },
+    {
+     "calls": 2291,
+     "hash": "1512aa8a",
+     "ret": null
+    },
+    {
+     "calls": 2291,
+     "hash": "3274109e",
+     "ret": null
+    }
+   ],
+   "refactored": [
+    {
+     "calls": 2291,
+     "hash": "e6f6da2d",
+     "ret": null
+    },
+    {
+     "calls": 2291,
+     "hash": "1512aa8a",
+     "ret": null
+    },
+    {
+     "calls": 2291,
+     "hash": "3274109e",
+     "ret": null
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "paintWater",
+   "name": "paintWater 假 ctx 调用序列",
+   "original": {
+    "calls": 6,
+    "hash": "f21bd410",
+    "ret": null
+   },
+   "refactored": {
+    "calls": 6,
+    "hash": "f21bd410",
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lobeProfile",
+   "name": "lobeProfile(u) = 原版 makeApron 每点反推的瓣半径系数（3 组 seed/lobes，220 点）",
+   "original": [
+    "484bca73",
+    "d6c05abe",
+    "24f953ad"
+   ],
+   "refactored": [
+    "484bca73",
+    "d6c05abe",
+    "24f953ad"
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-adapter",
+   "original": "只有 2D 画布 lab",
+   "refactored": "apronStrip3D/apronsForWorld 沿世界岸线环铺沙裙与泡沫（含按周长定瓣数、崖下无沙）",
+   "note": "重构多出的 3D 接线；共用的瓣半径函数 lobeProfile 已与原版 makeApron 逐点对拍，泡沫在 3D 里按 meshBuf 盘片重写，原版无可比实现",
+   "metrics": []
+  }
+ ],
+ "basis": "2D 沙裙 / 泡沫 / 绘制逐值对拍 + 抽出的瓣函数反推对拍"
+}

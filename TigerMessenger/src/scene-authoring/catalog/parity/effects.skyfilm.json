@@ -1,0 +1,196 @@
+{
+ "capability": "effects.skyfilm",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "animals",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/skyfilm.js",
+  "townscaper-web/REACode/engine/skylab.html"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/skyfilm.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-water-layers.js"
+ ],
+ "inputs": {
+  "lab": "读 engine/skylab.html 的 module 脚本原文、去掉 import 行，在 node:vm 里原样执行（import 绑定指向原版 src/skyfilm.js；画布上下文桩收 putImageData），脚本尾追加一行把 s / drift / half / top / hor 读出",
+  "refactored": "runSkyProbe({size:512}) + skyPixels(512,512,t)",
+  "dome": "能力层穹顶 128×48、v=(1−y/47)·230/512，t ∈ {0,1,7,30}"
+ },
+ "metrics": [
+  {
+   "id": "film",
+   "name": "FILM 常量表",
+   "original": {
+    "size": 512,
+    "base": 221,
+    "top": 229,
+    "horizon": 211.2,
+    "ampStd": 4.91,
+    "ampP5": -7.9,
+    "ampP95": 9.5,
+    "feature": 50,
+    "driftPx": [
+     -4.45,
+     -0.36
+    ],
+    "corrAt": {
+     "5.9": 0.516,
+     "7.8": 0.379,
+     "11.0": 0.17
+    },
+    "corrBest": 0.864,
+    "dark": [
+     193,
+     214,
+     216
+    ],
+    "light": [
+     226,
+     237,
+     238
+    ],
+    "gradP95": 2.22,
+    "energy": [
+     0.682,
+     0.194,
+     0.06
+    ]
+   },
+   "refactored": {
+    "size": 512,
+    "base": 221,
+    "top": 229,
+    "horizon": 211.2,
+    "ampStd": 4.91,
+    "ampP5": -7.9,
+    "ampP95": 9.5,
+    "feature": 50,
+    "driftPx": [
+     -4.45,
+     -0.36
+    ],
+    "corrAt": {
+     "5.9": 0.516,
+     "7.8": 0.379,
+     "11.0": 0.17
+    },
+    "corrBest": 0.864,
+    "dark": [
+     193,
+     214,
+     216
+    ],
+    "light": [
+     226,
+     237,
+     238
+    ],
+    "gradP95": 2.22,
+    "energy": [
+     0.682,
+     0.194,
+     0.06
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "pixels.t11",
+   "name": "skylab 先渲的 t=11.08 帧像素指纹",
+   "original": "c2aabd95",
+   "refactored": "c2aabd95",
+   "equal": true
+  },
+  {
+   "id": "pixels.t0",
+   "name": "skylab t=0 帧像素指纹",
+   "original": "f8183d01",
+   "refactored": "f8183d01",
+   "equal": true
+  },
+  {
+   "id": "lumStats",
+   "name": "亮度统计（天空带 230 行）",
+   "original": {
+    "mean": 220.656937,
+    "std": 5.22525,
+    "p5": 212.134003,
+    "p95": 228.227005
+   },
+   "refactored": {
+    "mean": 220.656937,
+    "std": 5.22525,
+    "p5": 212.134003,
+    "p95": 228.227005
+   },
+   "equal": true
+  },
+  {
+   "id": "drift",
+   "name": "probeDrift 最佳平移与相关",
+   "original": {
+    "dx": -49,
+    "dy": -7,
+    "corr": 0.857182
+   },
+   "refactored": {
+    "dx": -49,
+    "dy": -7,
+    "corr": 0.857182
+   },
+   "equal": true
+  },
+  {
+   "id": "autocorr",
+   "name": "团块自相关半宽（px）",
+   "original": 24,
+   "refactored": 24,
+   "equal": true
+  },
+  {
+   "id": "rowMean",
+   "name": "顶 / 地平线行均值",
+   "original": [
+    227.253648,
+    211.934899
+   ],
+   "refactored": [
+    227.253648,
+    211.934899
+   ],
+   "equal": true
+  },
+  {
+   "id": "dome",
+   "name": "能力层穹顶网格 skyRGB 指纹（t 0/1/7/30）",
+   "original": [
+    "bc7adc91",
+    "3cd327cc",
+    "ea81b574",
+    "50609796"
+   ],
+   "refactored": [
+    "bc7adc91",
+    "3cd327cc",
+    "ea81b574",
+    "50609796"
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "composition",
+   "id": "headless-probe",
+   "metrics": [],
+   "original": "renderSky 写 canvas ImageData，skylab.html 在页面里做探针闭环、HUD 标红",
+   "refactored": "skyPixels / skyLum / runSkyProbe 把同一闭环收成纯函数并给 checks / pass（判据与 HUD 同），能力层 skyRGB 逐格写 DataTexture",
+   "note": "算法与常数原样；闭环读数与原版 skylab 执行结果相同，判据布尔化是重构新增。"
+  }
+ ],
+ "basis": "原版 skylab.html 的探针闭环在 node:vm 里原样执行，与重构 runSkyProbe 的像素、亮度统计、漂移、自相关半宽、行均值全部相同；能力层穹顶网格上两边 skyRGB 逐点相同。"
+}

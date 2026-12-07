@@ -1,0 +1,216 @@
+{
+ "capability": "combat.berth-schedule",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "combat",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/boxtest.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/badnorth/landing-plan.js",
+  "townscaper-web/REACodeRefactoring/src/core/obb.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-nav-layers.js"
+ ],
+ "inputs": {
+  "pairs": "4000 对随机有向盒（mulberry32 974325）：中心 ±2、半长 .2–1.2 × .05–.4、转角 ±π",
+  "clear": 0.4,
+  "raidSeeds": [
+   5,
+   11,
+   23
+  ],
+  "original": "makeBox + satDepth / overlaps / clipArea；planRaid({seed}) + auditPlan",
+  "refactored": "hullFootprint(cx,cz,[cos rot,−sin rot],1,{half,width}) + convexDepthXZ（sweptConflicts 每个时间样本用的判据）/ clipAreaXZ；planRaid2D(原版 route,{seed}) + auditRaid"
+ },
+ "metrics": [
+  {
+   "id": "pair.overlap",
+   "name": "4000 对盒相交判定（eps 1e-6）一致数",
+   "original": 4000,
+   "refactored": 4000,
+   "equal": true
+  },
+  {
+   "id": "pair.depthOverlap",
+   "name": "相交的 662 对：穿透深度最大差（≤1e-9 记 0）",
+   "original": 0,
+   "refactored": 0.912548,
+   "equal": false
+  },
+  {
+   "id": "pair.clip",
+   "name": "4000 对裁剪面积最大差（≤1e-9 记 0）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "pair.sepDepth",
+   "name": "分离的 3338 对：返回的负深度相同的对数",
+   "original": 3338,
+   "refactored": 1580,
+   "equal": false
+  },
+  {
+   "id": "pair.clear",
+   "name": "同一净距判据 depth > 1e-6 − 0.4 代入两边结果一致数",
+   "original": 4000,
+   "refactored": 3582,
+   "equal": false
+  },
+  {
+   "id": "raid.boxes",
+   "name": "3 个种子 planRaid 放下的盒数",
+   "original": [
+    23,
+    22,
+    20
+   ],
+   "refactored": [
+    23,
+    22,
+    20
+   ],
+   "equal": true
+  },
+  {
+   "id": "raid.rejected",
+   "name": "放不下的站位数",
+   "original": [
+    22,
+    23,
+    25
+   ],
+   "refactored": [
+    22,
+    23,
+    25
+   ],
+   "equal": true
+  },
+  {
+   "id": "raid.stations",
+   "name": "站位数",
+   "original": [
+    45,
+    45,
+    45
+   ],
+   "refactored": [
+    45,
+    45,
+    45
+   ],
+   "equal": true
+  },
+  {
+   "id": "raid.centers",
+   "name": "盒中心 + 半长指纹",
+   "original": [
+    "90b64262",
+    "117b831e",
+    "aa25ca44"
+   ],
+   "refactored": [
+    "90b64262",
+    "117b831e",
+    "aa25ca44"
+   ],
+   "equal": true
+  },
+  {
+   "id": "raid.audit",
+   "name": "对账：裁剪面积 >1e-6 的坏对数 / 覆盖面积",
+   "original": [
+    [
+     0,
+     13.63
+    ],
+    [
+     0,
+     13.11
+    ],
+    [
+     0,
+     11.76
+    ]
+   ],
+   "refactored": [
+    [
+     0,
+     13.63
+    ],
+    [
+     0,
+     13.11
+    ],
+    [
+     0,
+     11.76
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "raid.broadphase",
+   "name": "粗筛省掉的精测次数",
+   "original": [
+    4276,
+    3790,
+    3893
+   ],
+   "refactored": [
+    4653,
+    4189,
+    4212
+   ],
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "separated-depth",
+   "metrics": [
+    "pair.sepDepth",
+    "pair.clear"
+   ],
+   "original": "satDepth 遇到第一条分离轴就早退，返回该轴上的负深度（分离量不是最小值）",
+   "refactored": "convexDepthXZ 扫完两边全部 8 条边法线取最小（分离时 = 最大分离轴的负值）",
+   "note": "相交时两边逐对一致；分离的 3338 对里 1580 对返回值相同。能力层 sweptConflicts 用 depth > eps − clear 判「净距不足」，同一判据代入两边 4000 对有 418 对结论不同（例 原 -0.134559 / 重 -0.671266，原 -0.305071 / 重 -1.384215，原 -0.375436 / 重 -0.975271）：原版早退值偏小，会把实际隔得很远但首轴只隔一点的盒判成净距不足。"
+  },
+  {
+   "kind": "rule",
+   "id": "overlap-depth",
+   "metrics": [
+    "pair.depthOverlap"
+   ],
+   "original": "satDepth 每轴量 ra + rb − |Δc·n|（把两盒推开所需的穿透量）",
+   "refactored": "convexDepthXZ 每轴量两段投影区间的交集长度 min(p1,q1) − max(p0,q0)",
+   "note": "一盒投影完全包住另一盒时两者不同（区间交集 ≤ 较短区间长度），相交的 662 对最大差 0.912548；只用作「>eps」判定时两边 4000/4000 一致，数值本身不是同一个量。"
+  },
+  {
+   "kind": "rule",
+   "id": "broadphase",
+   "metrics": [
+    "raid.broadphase"
+   ],
+   "original": "aabbOverlap 实为外接圆粗筛（hypot(hx,hz) 半径和）",
+   "refactored": "planRaid2D 用船体四角的轴对齐包围盒粗筛",
+   "note": "只影响「省掉几次精测」的计数，放下的盒、拒绝数、坐标与对账逐项一致。"
+  },
+  {
+   "kind": "composition",
+   "id": "time-schedule",
+   "metrics": [],
+   "original": "boxtest 只有静态站位规划（planRaid 沿航线逐站摆盒），没有时间维",
+   "refactored": "能力层 scheduleDeparture：boatTrack 入港 9 s → 卸兵 4 s → 退场的时间参数化轨迹，与在航船每 .1 s 做一次上面的 SAT，出发延迟 .5 s 步进挑零冲突",
+   "note": "974325184525201409 的调度是新组合；其中每个时间样本的相交判据就是上面逐对对拍的 SAT。"
+  }
+ ],
+ "basis": "原版 boxtest.js 的 SAT / 裁剪面积 / planRaid 与重构 landing-plan + obb 在 4000 对随机盒和 3 个种子航线上实跑：相交判定、穿透深度、裁剪面积、规划结果与对账逐项一致；分离时的负深度口径（早退 ↔ 全轴最小）与粗筛形状不同，时间参数化出发调度是新组合，实测登记。"
+}

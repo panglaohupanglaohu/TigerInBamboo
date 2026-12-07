@@ -1,0 +1,142 @@
+{
+ "capability": "combat.poly-flow",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "navigation",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/triflowfield.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/world/navmesh-flow.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-nav-layers.js"
+ ],
+ "inputs": {
+  "mesh": "原版 buildMesh()（CFG 26×20 格、抖动 0.24），344 个三角原样交给 buildNavMesh（x,y,h → x,z,y）",
+  "goalTri": 79,
+  "slow": 2.2,
+  "starts": 49,
+  "original": "buildField / portals / funnel",
+  "refactored": "buildPolyField(mesh, goal, null|G, {slow}) / portalsAlong / funnelPath；能力层口径 = 给目标点 G（顶点场挑走廊）"
+ },
+ "metrics": [
+  {
+   "id": "mesh.polys",
+   "name": "导航面数",
+   "original": 344,
+   "refactored": 344,
+   "equal": true
+  },
+  {
+   "id": "field.reached",
+   "name": "可达面数",
+   "original": 344,
+   "refactored": 344,
+   "equal": true
+  },
+  {
+   "id": "field.exit",
+   "name": "面级 Dijkstra（不给目标点）：343 个可达面的出口面一致数",
+   "original": 343,
+   "refactored": 327,
+   "equal": false
+  },
+  {
+   "id": "portals",
+   "name": "49 个起点：通口序列逐点一致数",
+   "original": 49,
+   "refactored": 20,
+   "equal": false
+  },
+  {
+   "id": "funnel.sameInput",
+   "name": "同一组原版通口喂两边漏斗：拉直折线一致数（原版末点重复已去掉）",
+   "original": 49,
+   "refactored": 49,
+   "equal": true
+  },
+  {
+   "id": "funnel.endDup",
+   "name": "原版漏斗末点重复推入的条数（重构 eq 判重后不推）",
+   "original": 23,
+   "refactored": 0,
+   "equal": false
+  },
+  {
+   "id": "path.noGoal",
+   "name": "各自场 + 各自通口 + 各自漏斗：最终折线一致数",
+   "original": 49,
+   "refactored": 20,
+   "equal": false
+  },
+  {
+   "id": "path.layer",
+   "name": "能力层口径（给目标点 G、漏斗后再 shortcutPath）：最终折线与原版一致数",
+   "original": 49,
+   "refactored": 8,
+   "equal": false
+  },
+  {
+   "id": "path.length",
+   "name": "全部起点折线总长（原版 / 能力层口径）",
+   "original": 12813.70132,
+   "refactored": 12656.9787,
+   "equal": false
+  },
+  {
+   "id": "field.exitLayer",
+   "name": "能力层口径：出口面与原版一致数",
+   "original": 343,
+   "refactored": 294,
+   "equal": false
+  },
+  {
+   "id": "cost.edgeMax",
+   "name": "同一条边代价最大差（原版 +.001、俯视距离 ↔ 重构 3D 距离）",
+   "original": 0,
+   "refactored": 0.001,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "edge-cost",
+   "metrics": [
+    "cost.edgeMax",
+    "field.exit",
+    "portals",
+    "path.noGoal"
+   ],
+   "original": "step/speed + 0.001，step = 面心俯视距离，speed = 1/(1+2.2·dh)",
+   "refactored": "面心 3D 距离 ×(1 + slow·|Δy|)，不加 .001",
+   "note": "坡高惩罚同为 1+2.2·dh；差在 3D 距离把 Δy 也算进长度、以及每步 .001 的平局偏置。同一条边代价最大差 0.001；不给目标点时出口面 327/343 一致、通口序列 20/49 一致、最终折线 20/49 一致。"
+  },
+  {
+   "kind": "format",
+   "id": "funnel-end",
+   "metrics": [
+    "funnel.endDup"
+   ],
+   "original": "funnel 末尾无条件再推一次终点（终点已是拐点时折线末尾出现重复点）",
+   "refactored": "funnelPath 末点与已有末点相同就不推",
+   "note": "23/49 条原版折线末尾有重复点；去重后同输入两边折线 49/49 一致。"
+  },
+  {
+   "kind": "rule",
+   "id": "vertex-corridor",
+   "metrics": [
+    "path.layer",
+    "path.length",
+    "field.exitLayer"
+   ],
+   "original": "走廊 = 面心 Dijkstra 的 exitTo",
+   "refactored": "能力层给目标点 G：buildVertexField 顶点测地距离场改挑出口（每面从两端点距离均值最小且更近的边出去），再 shortcutPath 视线捷径",
+   "note": "用于消除方格类导航面上斜向 / L 形等长的平局。原版网上出口面 294/343 与原版一致，折线 8/49 相同，总长 12813.70132 → 12656.9787。"
+  }
+ ],
+ "basis": "原版 triflowfield.buildMesh 的同一张三角网（344 面）喂给两边：漏斗算法同输入去掉末点重复后逐点一致，通口取向规则一致；面级 Dijkstra 的边代价（3D 长度 / .001 偏置）与能力层顶点场挑走廊两处规则差异实测登记。"
+}

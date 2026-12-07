@@ -1,0 +1,464 @@
+{
+ "capability": "water.waterfall-ribbons",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "water",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/engine/waterfall.js",
+  "townscaper-web/REACode/engine/rivers.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/water/waterfall-ribbons.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1-layers.js"
+ ],
+ "inputs": {
+  "runs": [
+   "mesaWorld(7)+原版 carveRivers/{\"minDrop\":2,\"levelHeight\":0.42,\"width\":0.17}",
+   "mesaWorld(7)+原版 carveRivers/{\"minDrop\":1,\"intoLow\":null,\"levelHeight\":0.5}",
+   "mesaWorld(7)+原版 carveRivers/{\"minDrop\":2,\"levelHeight\":0.5}",
+   "mesaWorld(3)+原版 carveRivers/{\"minDrop\":2,\"levelHeight\":0.42,\"width\":0.17}",
+   "mesaWorld(3)+原版 carveRivers/{\"minDrop\":1,\"intoLow\":null,\"levelHeight\":0.5}",
+   "mesaWorld(3)+原版 carveRivers/{\"minDrop\":2,\"levelHeight\":0.5}",
+   "mesaWorld(11)+原版 carveRivers/{\"minDrop\":2,\"levelHeight\":0.42,\"width\":0.17}",
+   "mesaWorld(11)+原版 carveRivers/{\"minDrop\":1,\"intoLow\":null,\"levelHeight\":0.5}",
+   "mesaWorld(11)+原版 carveRivers/{\"minDrop\":2,\"levelHeight\":0.5}"
+  ],
+  "rivers": "两边同一份原版 engine/rivers.js carveRivers(world, grid, {seed}) 河道",
+  "update": "update(0, 2.5) 后读首条缎带 uTime",
+  "totalFalls": 96
+ },
+ "metrics": [
+  {
+   "id": "sites",
+   "name": "sites：9 组",
+   "original": [
+    "5166b314",
+    "a9d96273",
+    "348402cd",
+    "44acc93e",
+    "78332a84",
+    "ed564967",
+    "bb79c4f1",
+    "25689b0f",
+    "96029d69"
+   ],
+   "refactored": [
+    "5166b314",
+    "a9d96273",
+    "348402cd",
+    "44acc93e",
+    "78332a84",
+    "ed564967",
+    "bb79c4f1",
+    "25689b0f",
+    "96029d69"
+   ],
+   "equal": true
+  },
+  {
+   "id": "stats",
+   "name": "stats：9 组",
+   "original": [
+    {
+     "falls": 2,
+     "maxDrop": 2.52,
+     "drops": [
+      2.52,
+      0.84
+     ]
+    },
+    {
+     "falls": 30,
+     "maxDrop": 3,
+     "drops": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1,
+      0.5,
+      1,
+      0.5,
+      0.5,
+      1,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "falls": 2,
+     "maxDrop": 3,
+     "drops": [
+      3,
+      1
+     ]
+    },
+    {
+     "falls": 3,
+     "maxDrop": 2.52,
+     "drops": [
+      2.52,
+      2.1,
+      2.52
+     ]
+    },
+    {
+     "falls": 30,
+     "maxDrop": 3,
+     "drops": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      0.5,
+      0.5,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2.5,
+      2.5,
+      3,
+      0.5
+     ]
+    },
+    {
+     "falls": 3,
+     "maxDrop": 3,
+     "drops": [
+      3,
+      2.5,
+      3
+     ]
+    },
+    {
+     "falls": 2,
+     "maxDrop": 2.52,
+     "drops": [
+      2.52,
+      2.52
+     ]
+    },
+    {
+     "falls": 22,
+     "maxDrop": 3,
+     "drops": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "falls": 2,
+     "maxDrop": 3,
+     "drops": [
+      3,
+      3
+     ]
+    }
+   ],
+   "refactored": [
+    {
+     "falls": 2,
+     "maxDrop": 2.52,
+     "drops": [
+      2.52,
+      0.84
+     ]
+    },
+    {
+     "falls": 30,
+     "maxDrop": 3,
+     "drops": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1,
+      0.5,
+      1,
+      0.5,
+      0.5,
+      1,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "falls": 2,
+     "maxDrop": 3,
+     "drops": [
+      3,
+      1
+     ]
+    },
+    {
+     "falls": 3,
+     "maxDrop": 2.52,
+     "drops": [
+      2.52,
+      2.1,
+      2.52
+     ]
+    },
+    {
+     "falls": 30,
+     "maxDrop": 3,
+     "drops": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      0.5,
+      0.5,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2.5,
+      2.5,
+      3,
+      0.5
+     ]
+    },
+    {
+     "falls": 3,
+     "maxDrop": 3,
+     "drops": [
+      3,
+      2.5,
+      3
+     ]
+    },
+    {
+     "falls": 2,
+     "maxDrop": 2.52,
+     "drops": [
+      2.52,
+      2.52
+     ]
+    },
+    {
+     "falls": 22,
+     "maxDrop": 3,
+     "drops": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      3,
+      2.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "falls": 2,
+     "maxDrop": 3,
+     "drops": [
+      3,
+      3
+     ]
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "children",
+   "name": "children：9 组",
+   "original": [
+    4,
+    60,
+    4,
+    6,
+    60,
+    6,
+    4,
+    44,
+    4
+   ],
+   "refactored": [
+    4,
+    60,
+    4,
+    6,
+    60,
+    6,
+    4,
+    44,
+    4
+   ],
+   "equal": true
+  },
+  {
+   "id": "position",
+   "name": "position：9 组",
+   "original": [
+    "37f52ad6",
+    "2b195142",
+    "a84b4722",
+    "5b7d97c1",
+    "3d0c04a5",
+    "67e65c05",
+    "4850c2f8",
+    "c3d63237",
+    "1d99d0d4"
+   ],
+   "refactored": [
+    "37f52ad6",
+    "2b195142",
+    "a84b4722",
+    "5b7d97c1",
+    "3d0c04a5",
+    "67e65c05",
+    "4850c2f8",
+    "c3d63237",
+    "1d99d0d4"
+   ],
+   "equal": true
+  },
+  {
+   "id": "uTime",
+   "name": "uTime：9 组",
+   "original": [
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "refactored": [
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "n-gon-grid",
+   "original": "原版只在 world.html 经典四边网格上跑（固定 4 邻）",
+   "refactored": "按 c.n 取实际边数，R 网格（buildQuadGrid 含三角格）也能跑；显示层 waterfallribbons 用 world.river 河格 + minDrop 2",
+   "note": "同一四边世界 + 同一河道下落点 / 统计 / 几何逐值相同；n 边扩展原版无可比实现",
+   "metrics": []
+  }
+ ],
+ "basis": "原版 engine/waterfall.js 与重构同参实跑，落点 / 统计 / 缎带泡沫几何逐值对拍"
+}

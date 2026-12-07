@@ -1,0 +1,177 @@
+{
+ "capability": "grid.halfedge-arrows",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "grid",
+ "sameCriteriaEqual": true,
+ "verdict": "equivalent",
+ "original": [
+  "townscaper-web/REACode/src/halfedge.js",
+  "townscaper-web/REACode/src/scene.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/halfedge-debug.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c3-layers.js"
+ ],
+ "inputs": {
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "cells": 10132,
+  "verts": 10301,
+  "ringArrows": {
+   "sample": 90
+  },
+  "mixed": {
+   "share": 0.45,
+   "seeds": [
+    1,
+    7
+   ]
+  },
+  "call": "能力层同口径：grid.cells / grid.verts(x,z) 原样喂两边"
+ },
+ "metrics": [
+  {
+   "id": "he.count",
+   "name": "半边数",
+   "original": 40528,
+   "refactored": 40528,
+   "equal": true
+  },
+  {
+   "id": "he.links",
+   "name": "半边 from/to/face/next/prev/twin 指纹",
+   "original": "a400cd74",
+   "refactored": "a400cd74",
+   "equal": true
+  },
+  {
+   "id": "report",
+   "name": "halfEdgeReport",
+   "original": {
+    "cells": 10132,
+    "verts": 10301,
+    "halfEdges": 40528,
+    "interiorEdges": 20096,
+    "boundaryEdges": 336,
+    "boundaryLoops": 1,
+    "ringsOk": 9965,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": 1,
+    "ok": true
+   },
+   "refactored": {
+    "cells": 10132,
+    "verts": 10301,
+    "halfEdges": 40528,
+    "interiorEdges": 20096,
+    "boundaryEdges": 336,
+    "boundaryLoops": 1,
+    "ringsOk": 9965,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": 1,
+    "ok": true
+   },
+   "equal": true
+  },
+  {
+   "id": "arrows.count",
+   "name": "风车箭头数",
+   "original": 355,
+   "refactored": 355,
+   "equal": true
+  },
+  {
+   "id": "arrows.positions",
+   "name": "箭头线段坐标指纹",
+   "original": "4dc045c6",
+   "refactored": "4dc045c6",
+   "equal": true
+  },
+  {
+   "id": "boundary.positions",
+   "name": "边界环线段坐标指纹",
+   "original": "f4c9cda1",
+   "refactored": "f4c9cda1",
+   "equal": true
+  },
+  {
+   "id": "boundary.count",
+   "name": "边界线段坐标数",
+   "original": 2016,
+   "refactored": 2016,
+   "equal": true
+  },
+  {
+   "id": "mixed.check",
+   "name": "mixedTopologyCheck(seed 1)",
+   "original": {
+    "cells": 14742,
+    "verts": 10301,
+    "halfEdges": 49748,
+    "interiorEdges": 24706,
+    "boundaryEdges": 336,
+    "boundaryLoops": 1,
+    "ringsOk": 9965,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": 1,
+    "ok": true,
+    "tris": 9220,
+    "quads": 5522,
+    "polySizes": {
+     "3": 9220,
+     "4": 5522,
+     "more": 0
+    },
+    "mixedOk": true
+   },
+   "refactored": {
+    "cells": 14742,
+    "verts": 10301,
+    "halfEdges": 49748,
+    "interiorEdges": 24706,
+    "boundaryEdges": 336,
+    "boundaryLoops": 1,
+    "ringsOk": 9965,
+    "ringsBroken": 0,
+    "nonManifold": 0,
+    "euler": 1,
+    "ok": true,
+    "tris": 9220,
+    "quads": 5522,
+    "polySizes": {
+     "3": 9220,
+     "4": 5522,
+     "more": 0
+    },
+    "mixedOk": true
+   },
+   "equal": true
+  },
+  {
+   "id": "mixed.wire",
+   "name": "mixedWire(seed 7) 输出指纹",
+   "original": {
+    "positions": "0b14de5c",
+    "cells": 14596,
+    "tris": 8928,
+    "quads": 5668,
+    "edges": 24896
+   },
+   "refactored": {
+    "positions": "0b14de5c",
+    "cells": 14596,
+    "tris": 8928,
+    "quads": 5668,
+    "edges": 24896
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [],
+ "basis": "测试岛 10132 格原样喂原版 halfedge.js 与重构 halfedge-debug.js：半边连接、报告、风车箭头、边界环、混合网格拓扑检查逐项对比。"
+}

@@ -1,0 +1,198 @@
+{
+ "capability": "build.lsystem-dragon",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/lsystem.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/lsystem-dragon.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "anchors": 80,
+  "order": 4,
+  "pitch": 0.462053,
+  "draw": "记录型 2D ctx 桩 512²"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED",
+   "original": {
+    "ref": 512,
+    "bodyW": 40,
+    "bodyH": 26,
+    "roofPitch": 30,
+    "eave": 0.08,
+    "stiltW": 2,
+    "stiltRatio": 0.55,
+    "beam": 2,
+    "skip": 2,
+    "termWall": [
+     86,
+     150,
+     104
+    ],
+    "wall": [
+     226,
+     214,
+     176
+    ],
+    "roof": [
+     214,
+     108,
+     74
+    ],
+    "trim": [
+     168,
+     74,
+     62
+    ],
+    "beamCol": [
+     26,
+     32,
+     40
+    ]
+   },
+   "refactored": {
+    "ref": 512,
+    "bodyW": 40,
+    "bodyH": 26,
+    "roofPitch": 30,
+    "eave": 0.08,
+    "stiltW": 2,
+    "stiltRatio": 0.55,
+    "beam": 2,
+    "skip": 2,
+    "termWall": [
+     86,
+     150,
+     104
+    ],
+    "wall": [
+     226,
+     214,
+     176
+    ],
+    "roof": [
+     214,
+     108,
+     74
+    ],
+    "trim": [
+     168,
+     74,
+     62
+    ],
+    "beamCol": [
+     26,
+     32,
+     40
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "dragon",
+   "name": "dragon(order 1…6)",
+   "original": {
+    "sha1": "cf5272d9e53ad680",
+    "bytes": 1266
+   },
+   "refactored": {
+    "sha1": "cf5272d9e53ad680",
+    "bytes": 1266
+   },
+   "equal": true
+  },
+  {
+   "id": "stack-houses",
+   "name": "stackHouses(dragon 2…6) + skip 3 / level 2",
+   "original": {
+    "sha1": "292c183d2c231936",
+    "bytes": 5483
+   },
+   "refactored": {
+    "sha1": "292c183d2c231936",
+    "bytes": 5483
+   },
+   "equal": true
+  },
+  {
+   "id": "cam",
+   "name": "makeCam p/depth 采样",
+   "original": [
+    [
+     240,
+     126.36
+    ],
+    [
+     144,
+     94.62
+    ],
+    6.45
+   ],
+   "refactored": [
+    [
+     240,
+     126.36
+    ],
+    [
+     144,
+     94.62
+    ],
+    6.45
+   ],
+   "equal": true
+  },
+  {
+   "id": "draw-town",
+   "name": "drawTown(order 4) 调用日志",
+   "original": {
+    "log": {
+     "calls": 427,
+     "sha1": "fa5c110225f12210"
+    },
+    "ret": 4
+   },
+   "refactored": {
+    "log": {
+     "calls": 427,
+     "sha1": "fa5c110225f12210"
+    },
+    "ret": 4
+   },
+   "equal": true
+  },
+  {
+   "id": "world-curve",
+   "name": "测试岛 80 个锚点：planDragonOnWorld 的 curve / beams / total",
+   "original": {
+    "sha1": "e032e9eaf5bfe490",
+    "bytes": 36401
+   },
+   "refactored": {
+    "sha1": "e032e9eaf5bfe490",
+    "bytes": 36401
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-placement",
+   "original": "原版把房子画在自己的等距格上，不落地图",
+   "refactored": "planDragonOnWorld：曲线按格距映射到岛上，丢掉落在非岩石 / 河道 / 已占 / top≥11 格的房；末端绿墙跟「实际落下的最后一栋」走。测试岛 80 个锚点共落下 290/320 栋",
+   "note": "落地过滤与末端改派是 R 新增（原版每栋都画）；曲线、梁、应有房数与原版相等"
+  }
+ ],
+ "basis": "原版 lsystem.js 与重构 build/lsystem-dragon.js：龙曲线、叠房、相机与画法逐项相等；测试岛上每个锚点的曲线 / 梁 / 应有房数与原版一致，落地过滤是 R 新增。"
+}

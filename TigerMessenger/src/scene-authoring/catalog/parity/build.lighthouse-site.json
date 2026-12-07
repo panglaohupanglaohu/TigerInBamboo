@@ -1,0 +1,105 @@
+{
+ "capability": "build.lighthouse-site",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/lighthouse.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/lighthouse-tower.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "site": 998,
+  "draw": "记录型 2D ctx 桩 512²"
+ },
+ "metrics": [
+  {
+   "id": "lh",
+   "name": "LH 灯塔常数（4 节、灯室 1.57×、配色）",
+   "original": {
+    "sha1": "974f0ebd3c701254",
+    "bytes": 341
+   },
+   "refactored": {
+    "sha1": "974f0ebd3c701254",
+    "bytes": 341
+   },
+   "equal": true
+  },
+  {
+   "id": "draw-lighthouse",
+   "name": "drawLighthouse(ctx,{x:256,y:470,s:35}) 调用日志",
+   "original": {
+    "log": {
+     "calls": 257,
+     "sha1": "78cd32e0700d2be2"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 257,
+     "sha1": "78cd32e0700d2be2"
+    },
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "draw-lighthouse-var",
+   "name": "drawLighthouse(ctx,{x:120,y:400,s:22,segs:3,h:180}) 调用日志",
+   "original": {
+    "log": {
+     "calls": 221,
+     "sha1": "843c9a70b50bc592"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 221,
+     "sha1": "843c9a70b50bc592"
+    },
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "draw-house",
+   "name": "drawHouse(ctx,{x:330,y:470}) + drawHouse(ctx,{x:60,y:470,w:70,h:50,d:0.4}) 调用日志",
+   "original": {
+    "log": {
+     "calls": 78,
+     "sha1": "2b5c283c4bf58913"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 78,
+     "sha1": "2b5c283c4bf58913"
+    },
+    "ret": null
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "lighthouse-site",
+   "original": "原版 lighthouse.js 只有画法；选址只在 REACode/STUDY-INDEX.md 第 51.3 节写成文字（「岸线格 ∧ top≥3 里 top 最大者，同分时取距水面最近的」，落点 src/landmark.js 未写出）",
+   "refactored": "r61.js lighthouseSite(w, minTop=3)：岸线格 ∧ top≥3 里 top 最大，同分取离陆地质心最远；测试岛选中格 998",
+   "note": "选址无原版代码可跑，只能读文字对照：同分规则用「离陆地质心最远」近似「距水面最近」，二者口径不同，如实登记；LH 常数与 2D 画法与原版逐项相等。3D 显示层（圆柱四节 + 灯室 + 锥顶）是 R 新增，只取 LH 常数"
+  }
+ ],
+ "basis": "原版 lighthouse.js 与重构 build/lighthouse-tower.js 在同一组参数的画布调用上实跑逐项相等；岛上选址是 R 新增（原版只有文字规则），按规则差登记。"
+}

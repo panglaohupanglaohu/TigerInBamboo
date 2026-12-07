@@ -1,0 +1,556 @@
+{
+ "capability": "ui.bind-chain",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "combat",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/bindchain.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/bind-chain.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-combat.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-combat-layers.js"
+ ],
+ "inputs": {
+  "schedule": {
+   "frames": 1200,
+   "toggles": {
+    "10": true,
+    "200": false,
+    "230": true,
+    "700": false
+   }
+  },
+  "fps": [
+   30,
+   60,
+   144
+  ],
+  "variants": [
+   {},
+   {
+    "onFalse": 100,
+    "onTrue": 40,
+    "speed": 7,
+    "composeX": 3
+   }
+  ],
+  "settleFps": [
+   24,
+   30,
+   60,
+   90,
+   144,
+   240
+  ],
+  "note": "两边各自 buildChain → 同一 toggle 时间表逐帧 tick；重构侧带 onEvent 回调（显示层 r57-combat-layers bindchain 的接法）"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "Inspector 读数 MEASURED",
+   "original": {
+    "onFalse": 226.9,
+    "onTrue": -33.8,
+    "speed": 20,
+    "lerpOutputAtFrame": 210.8688,
+    "frameT": 2.317,
+    "composeIn0": -5,
+    "screenTopCy": 277,
+    "screenBotCy": 533
+   },
+   "refactored": {
+    "onFalse": 226.9,
+    "onTrue": -33.8,
+    "speed": 20,
+    "lerpOutputAtFrame": 210.8688,
+    "frameT": 2.317,
+    "composeIn0": -5,
+    "screenTopCy": 277,
+    "screenBotCy": 533
+   },
+   "equal": true
+  },
+  {
+   "id": "derived",
+   "name": "派生 DERIVED（行程 / 耗时 / toggle 时刻 / 画布缩放）",
+   "original": {
+    "span": 260.7,
+    "travel": 13.035,
+    "elapsed": 0.80156,
+    "toggleAt": 1.51544,
+    "canvasScale": 0.981972
+   },
+   "refactored": {
+    "span": 260.7,
+    "travel": 13.035,
+    "elapsed": 0.80156,
+    "toggleAt": 1.51544,
+    "canvasScale": 0.981972
+   },
+   "equal": true
+  },
+  {
+   "id": "trace.y",
+   "name": "逐帧 Lerp 输出 y 轨迹哈希（2 组参数 × fps 30/60/144，1200 帧，4 次 toggle）",
+   "original": [
+    "d8096d46",
+    "b080fb13",
+    "50bc6456",
+    "8e37cd3b",
+    "cfd35640",
+    "2525f623"
+   ],
+   "refactored": [
+    "d8096d46",
+    "b080fb13",
+    "50bc6456",
+    "8e37cd3b",
+    "cfd35640",
+    "2525f623"
+   ],
+   "equal": true
+  },
+  {
+   "id": "trace.final",
+   "name": "末帧位置 pos(x,y)",
+   "original": [
+    [
+     -5,
+     226.9
+    ],
+    [
+     -5,
+     183.566667
+    ],
+    [
+     -5,
+     208.844444
+    ],
+    [
+     3,
+     100
+    ],
+    [
+     3,
+     98.333333
+    ],
+    [
+     3,
+     93.680556
+    ]
+   ],
+   "refactored": [
+    [
+     -5,
+     226.9
+    ],
+    [
+     -5,
+     183.566667
+    ],
+    [
+     -5,
+     208.844444
+    ],
+    [
+     3,
+     100
+    ],
+    [
+     3,
+     98.333333
+    ],
+    [
+     3,
+     93.680556
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "settle.frame",
+   "name": "第 10 帧 toggle(true) 后首次精确到位的帧号",
+   "original": [
+    461,
+    -1,
+    -1,
+    327,
+    584,
+    -1
+   ],
+   "refactored": [
+    461,
+    -1,
+    -1,
+    327,
+    584,
+    -1
+   ],
+   "equal": true
+  },
+  {
+   "id": "toggle.marked",
+   "name": "每次 toggle 新标脏节点数",
+   "original": [
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "refactored": [
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "toggle.evals",
+   "name": "evalsOnToggle（Select + Lerp + Compose + Event）",
+   "original": [
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ]
+   ],
+   "refactored": [
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     4,
+     4,
+     4
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "tick.moved",
+   "name": "有位移（向下游发值）的帧数",
+   "original": [
+    844,
+    1190,
+    1190,
+    576,
+    1075,
+    1190
+   ],
+   "refactored": [
+    844,
+    1190,
+    1190,
+    576,
+    1075,
+    1190
+   ],
+   "equal": true
+  },
+  {
+   "id": "lerp.steps",
+   "name": "Lerp 步进次数",
+   "original": [
+    844,
+    1190,
+    1190,
+    576,
+    1075,
+    1190
+   ],
+   "refactored": [
+    844,
+    1190,
+    1190,
+    576,
+    1075,
+    1190
+   ],
+   "equal": true
+  },
+  {
+   "id": "node.evals",
+   "name": "各节点真实重算次数 [Select, Lerp, Compose, Event]（脏传播）",
+   "original": [
+    [
+     4,
+     0,
+     844,
+     848
+    ],
+    [
+     4,
+     0,
+     1190,
+     1194
+    ],
+    [
+     4,
+     0,
+     1190,
+     1194
+    ],
+    [
+     4,
+     0,
+     576,
+     580
+    ],
+    [
+     4,
+     0,
+     1075,
+     1079
+    ],
+    [
+     4,
+     0,
+     1190,
+     1194
+    ]
+   ],
+   "refactored": [
+    [
+     4,
+     0,
+     844,
+     848
+    ],
+    [
+     4,
+     0,
+     1190,
+     1194
+    ],
+    [
+     4,
+     0,
+     1190,
+     1194
+    ],
+    [
+     4,
+     0,
+     576,
+     580
+    ],
+    [
+     4,
+     0,
+     1075,
+     1079
+    ],
+    [
+     4,
+     0,
+     1190,
+     1194
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "event.fires",
+   "name": "Event 发值次数（重构侧另核对 onEvent 回调次数 = fires）",
+   "original": [
+    844,
+    1190,
+    1190,
+    576,
+    1075,
+    1190
+   ],
+   "refactored": [
+    844,
+    1190,
+    1190,
+    576,
+    1075,
+    1190
+   ],
+   "equal": true
+  },
+  {
+   "id": "settleTimeAt",
+   "name": "settleTimeAt(fps) fps 24/30/60/90/144/240",
+   "original": [
+    13.041667,
+    13.066667,
+    13.05,
+    13.044444,
+    13.041667,
+    13.0375
+   ],
+   "refactored": [
+    13.041667,
+    13.066667,
+    13.05,
+    13.044444,
+    13.041667,
+    13.0375
+   ],
+   "equal": true
+  },
+  {
+   "id": "exponential",
+   "name": "指数逼近对照 buildExponential().settleTime(fps) fps 24/30/60/90/144/240",
+   "original": [
+    0.5,
+    0.533333,
+    0.583333,
+    0.6,
+    0.604167,
+    0.616667
+   ],
+   "refactored": [
+    0.5,
+    0.533333,
+    0.583333,
+    0.6,
+    0.604167,
+    0.616667
+   ],
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-host",
+   "original": "bindchain.js 只有链本身（lab 页面里一块 DOM 滑块）",
+   "refactored": "r57-combat bindChainHost 选最高建筑顶立杆挂牌，r57-combat-layers 用 buildChain({onEvent}) 驱动 3D 标牌；另加 lerpValueAt / screenY / crossCheckRuntime / settled",
+   "note": "宿主挑选与 3D 显示原版无对应，不在对拍内；链的逐帧行为全部对拍",
+   "metrics": []
+  }
+ ],
+ "basis": "同一 toggle 时间表与帧率逐帧驱动两边的 buildChain，轨迹、脏传播计数、到位时间逐项对照"
+}

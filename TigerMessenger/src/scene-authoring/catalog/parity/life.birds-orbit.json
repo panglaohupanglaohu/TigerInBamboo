@@ -1,0 +1,83 @@
+{
+ "capability": "life.birds-orbit",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "life",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/engine/birds.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/life/birds-orbit.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）",
+  "houses": "topIsBuilt 的格 5 个（能力层 houseList 同口径）",
+  "original": "createBirds({town:world,grid,houses,count:16,seed:4})",
+  "refactored": [
+   "createBirds({world,houses,count:16,seed:4,levelHeight:.42})（同参）",
+   "FACTORIES.birdsorbit(fakeHost levelHeight .5).refresh(world)（能力层实参：levelHeight = host.levelHeight .5）"
+  ],
+  "frames": "600 帧 × 1/30 s，update(dt,t) 两边同步"
+ },
+ "metrics": [
+  {
+   "id": "same-params",
+   "name": "同参（levelHeight .42 = 原版 LEVEL）600 帧停栖 / 飞行矩阵最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "layer-counts",
+   "name": "能力层 600 帧里停栖 / 飞行只数与原版逐帧一致的帧数",
+   "original": 600,
+   "refactored": 600,
+   "equal": true
+  },
+  {
+   "id": "layer-flying",
+   "name": "能力层飞行矩阵与原版最大差（飞行轨迹不经 LEVEL）",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "layer-perched",
+   "name": "能力层停栖矩阵与原版：不同的帧数 / 停栖 y 最大差",
+   "original": {
+    "frames": 0,
+    "maxY": 0
+   },
+   "refactored": {
+    "frames": 539,
+    "maxY": 0.32
+   },
+   "equal": false
+  },
+  {
+   "id": "coverage",
+   "name": "对拍期间出现过停栖与飞行（最多停栖 / 飞行只数）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "parameter",
+   "id": "level-height",
+   "metrics": [
+    "layer-perched"
+   ],
+   "original": "停栖 y = top × LEVEL(0.42) + (屋顶 0.70 | 地面 0.02)，LEVEL 写死",
+   "refactored": "birds-orbit 把 LEVEL 做成 levelHeight 参数（默认 0.42）；能力层传场景层高 0.5",
+   "note": "同参时 600 帧逐位相同；能力层只有停栖高度按 top × 0.08 抬高（最高房顶 top=4，理论差 0.32），飞行轨迹 / 只数切换完全一致。原因：重构场景层高 0.5，原版 0.42 会让鸟陷进屋顶。"
+  }
+ ],
+ "basis": "原版 engine/birds.js 与重构 life/birds-orbit.js 同参逐帧 instanceMatrix 逐位相同；能力层把层高参数改成场景 0.5，只影响停栖高度，登记为参数差。"
+}

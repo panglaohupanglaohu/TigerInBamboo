@@ -1,0 +1,132 @@
+{
+ "capability": "effects.decal-boil",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "lines",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/decalfield.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/decal-field.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-combat-layers.js"
+ ],
+ "inputs": {
+  "field": {
+   "cols": 16,
+   "rows": 16,
+   "tilePx": 16,
+   "stampSize": 24,
+   "scale": 0.55,
+   "seed": 1427721,
+   "rate": 3,
+   "jitter": 0.09
+  },
+  "steps": "100（能力层 warmup）/ 400",
+  "render": "DOM render(ctx,{pad:2}) + render(ctx,{pad:0,showSeams:true})，在最小 DOM 桩（编号画布 + 记录调用的 2d 上下文）上跑，比命令流",
+  "layerCap": "maxDecals 900（能力层）"
+ },
+ "metrics": [
+  {
+   "id": "stamp.commands",
+   "name": "makeStamp 画布命令流（方片轮廓 + blur 滤镜两遍）",
+   "original": {
+    "n": 20,
+    "hash": "7e80f584"
+   },
+   "refactored": {
+    "n": 20,
+    "hash": "7e80f584"
+   },
+   "equal": true
+  },
+  {
+   "id": "step100.state",
+   "name": "100 步贴花状态指纹（无上限）",
+   "original": "61fa2473",
+   "refactored": "61fa2473",
+   "equal": true
+  },
+  {
+   "id": "step400.state",
+   "name": "400 步贴花状态指纹（无上限）",
+   "original": "5eebb85f",
+   "refactored": "5eebb85f",
+   "equal": true
+  },
+  {
+   "id": "step400.count",
+   "name": "400 步贴花数（无上限）",
+   "original": 1200,
+   "refactored": 1200,
+   "equal": true
+  },
+  {
+   "id": "render.commands",
+   "name": "DOM render 命令流（pad 2 + pad 0 / showSeams）",
+   "original": {
+    "n": 5246,
+    "hash": "332051f4"
+   },
+   "refactored": {
+    "n": 5246,
+    "hash": "332051f4"
+   },
+   "equal": true
+  },
+  {
+   "id": "layer.step100",
+   "name": "能力层口径（maxDecals 900）100 步状态指纹",
+   "original": "61fa2473",
+   "refactored": "61fa2473",
+   "equal": true
+  },
+  {
+   "id": "layer.count400",
+   "name": "能力层口径（maxDecals 900）400 步贴花数",
+   "original": 1200,
+   "refactored": 900,
+   "equal": false
+  },
+  {
+   "id": "layer.step400",
+   "name": "能力层口径（maxDecals 900）400 步状态指纹",
+   "original": "5eebb85f",
+   "refactored": "99d8205d",
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "max-decals",
+   "metrics": [
+    "layer.count400",
+    "layer.step400"
+   ],
+   "original": "贴花只加不删（数组无限长）",
+   "refactored": "maxDecals（能力层 900）：超出淘汰最老的；之后每帧抖动循环少走被删的贴花，随机序列从此与原版分叉",
+   "note": "第 300 步达到 900 张前两边逐项相同（100 步时状态一致），400 步原版 1200 张、重构 900 张。缺省 maxDecals=Infinity 时 400 步逐项相同。"
+  },
+  {
+   "kind": "composition",
+   "id": "software-raster",
+   "metrics": [],
+   "original": "笔刷、染色、渲染、boil/seamStep/audit 全靠 DOM canvas（Node 跑不了，像素依赖浏览器光栅器）",
+   "refactored": "补 stampMask（多边形覆盖 + 三次盒式模糊近似 blur）+ renderToBuffer（逆旋转双线性采样、source-over、wrap 周期平铺）+ tileSeam / coverPct；能力层只用 renderToBuffer(pad 2, wrap)",
+   "note": "原版像素来自浏览器 canvas 光栅器，Node 下无法产出可比像素；能比的是两边同一 DOM 路径的命令流（相同）与贴花状态（相同），软件光栅本身没有原版对照。"
+  },
+  {
+   "kind": "composition",
+   "id": "lazy-stamp",
+   "metrics": [],
+   "original": "构造函数里立即 makeStamp（需要 document）",
+   "refactored": ".stamp 懒加载，Node 构造不碰 DOM；笔刷轮廓抽成 stampOutline 与 stampMask 共用同一随机序列",
+   "note": "命令流相同（stamp.commands），只是调用时机不同。"
+  }
+ ],
+ "basis": "原版与重构 DecalField 在能力层参数下 step 状态、makeStamp / render DOM 命令流逐项相同；maxDecals 上限是登记的规则差异，软件光栅是无原版对照的新增部分。"
+}

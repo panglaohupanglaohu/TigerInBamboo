@@ -1,0 +1,373 @@
+{
+ "capability": "life.grass-cards",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:07:20.647Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-c.mjs",
+ "line": "life",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/grasscards.js",
+  "townscaper-web/REACode/alivelab.html"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/grass-cards.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c2-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring buildQuadGrid({radius:11,hexSize:1}) + decorateCells + generateTerrain(seed 3) + t∈[1,2] 且 id%37==0 的格加盖 2 层（≤12 栋）",
+  "town": "r58-c2 townView(world)（两边同一个只读 Town 视图：top / bottom / isSolid）",
+  "runs": [
+   "match: {\"levelHeight\":0.5,\"perEdge\":4,\"perInner\":2}（r58-c2 match / 层实参）",
+   "alivelab: {\"seed\":1590669,\"perEdge\":4,\"perInner\":2}（原版 alivelab.html 实参（levelHeight 缺省 1））",
+   "dense: {\"levelHeight\":0.5,\"seed\":77,\"perEdge\":8,\"perInner\":6}（参数上限附近）"
+  ],
+  "layer": "FACTORIES['grass-cards'](fakeHost levelHeight .5).refresh(world)，无相机 → camDir = (cos .7, sin .7)"
+ },
+ "metrics": [
+  {
+   "id": "edgeInfo",
+   "name": "edgeInfo 每格 top / drop / open 全等（536 格）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "cards-match",
+   "name": "placeCards 卡片逐张（r58-c2 match / 层实参，1962 张）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "stats-match",
+   "name": "placeCards stats（去掉计时 ms；r58-c2 match / 层实参）",
+   "original": {
+    "cards": 1962,
+    "blade": 1139,
+    "shrub": 823,
+    "cells": 536,
+    "cellsWithCards": 366,
+    "cellCoverage": 0.682836,
+    "cardArea": 59.699184,
+    "groundArea": 96.48
+   },
+   "refactored": {
+    "cards": 1962,
+    "blade": 1139,
+    "shrub": 823,
+    "cells": 536,
+    "cellsWithCards": 366,
+    "cellCoverage": 0.682836,
+    "cardArea": 59.699184,
+    "groundArea": 96.48
+   },
+   "equal": true
+  },
+  {
+   "id": "cards-alivelab",
+   "name": "placeCards 卡片逐张（原版 alivelab.html 实参（levelHeight 缺省 1），1962 张）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "stats-alivelab",
+   "name": "placeCards stats（去掉计时 ms；原版 alivelab.html 实参（levelHeight 缺省 1））",
+   "original": {
+    "cards": 1962,
+    "blade": 1139,
+    "shrub": 823,
+    "cells": 536,
+    "cellsWithCards": 366,
+    "cellCoverage": 0.682836,
+    "cardArea": 59.699184,
+    "groundArea": 96.48
+   },
+   "refactored": {
+    "cards": 1962,
+    "blade": 1139,
+    "shrub": 823,
+    "cells": 536,
+    "cellsWithCards": 366,
+    "cellCoverage": 0.682836,
+    "cardArea": 59.699184,
+    "groundArea": 96.48
+   },
+   "equal": true
+  },
+  {
+   "id": "cards-dense",
+   "name": "placeCards 卡片逐张（参数上限附近，4146 张）",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "stats-dense",
+   "name": "placeCards stats（去掉计时 ms；参数上限附近）",
+   "original": {
+    "cards": 4146,
+    "blade": 2516,
+    "shrub": 1630,
+    "cells": 536,
+    "cellsWithCards": 373,
+    "cellCoverage": 0.695896,
+    "cardArea": 124.793364,
+    "groundArea": 96.48
+   },
+   "refactored": {
+    "cards": 4146,
+    "blade": 2516,
+    "shrub": 1630,
+    "cells": 536,
+    "cellsWithCards": 373,
+    "cellCoverage": 0.695896,
+    "cardArea": 124.793364,
+    "groundArea": 96.48
+   },
+   "equal": true
+  },
+  {
+   "id": "audit",
+   "name": "audit({levelHeight:.5}) 8 方位 alpha / 硬剔除统计（去掉计时）",
+   "original": {
+    "alpha": [
+     {
+      "deg": 0,
+      "mean": 0.832443,
+      "meanRaw": 0.634241,
+      "minRaw": 0.000706,
+      "hardCull": 195,
+      "hardCullShare": 0.099388
+     },
+     {
+      "deg": 45,
+      "mean": 0.842611,
+      "meanRaw": 0.624666,
+      "minRaw": 0.000274,
+      "hardCull": 177,
+      "hardCullShare": 0.090214
+     },
+     {
+      "deg": 90,
+      "mean": 0.816988,
+      "meanRaw": 0.623841,
+      "minRaw": 0.000276,
+      "hardCull": 257,
+      "hardCullShare": 0.130989
+     },
+     {
+      "deg": 135,
+      "mean": 0.86132,
+      "meanRaw": 0.659853,
+      "minRaw": 0.000755,
+      "hardCull": 178,
+      "hardCullShare": 0.090724
+     },
+     {
+      "deg": 180,
+      "mean": 0.832443,
+      "meanRaw": 0.634241,
+      "minRaw": 0.000706,
+      "hardCull": 195,
+      "hardCullShare": 0.099388
+     },
+     {
+      "deg": 225,
+      "mean": 0.842611,
+      "meanRaw": 0.624666,
+      "minRaw": 0.000274,
+      "hardCull": 177,
+      "hardCullShare": 0.090214
+     },
+     {
+      "deg": 270,
+      "mean": 0.816988,
+      "meanRaw": 0.623841,
+      "minRaw": 0.000276,
+      "hardCull": 257,
+      "hardCullShare": 0.130989
+     },
+     {
+      "deg": 315,
+      "mean": 0.86132,
+      "meanRaw": 0.659853,
+      "minRaw": 0.000755,
+      "hardCull": 178,
+      "hardCullShare": 0.090724
+     }
+    ],
+    "alphaSpread": 0.044333,
+    "rawSpread": 0.036013,
+    "cullShareRange": [
+     0.090214,
+     0.130989
+    ],
+    "triangles": 3924,
+    "stats": {
+     "cards": 1962,
+     "blade": 1139,
+     "shrub": 823,
+     "cells": 536,
+     "cellsWithCards": 366,
+     "cellCoverage": 0.682836,
+     "cardArea": 59.699184,
+     "groundArea": 96.48
+    }
+   },
+   "refactored": {
+    "alpha": [
+     {
+      "deg": 0,
+      "mean": 0.832443,
+      "meanRaw": 0.634241,
+      "minRaw": 0.000706,
+      "hardCull": 195,
+      "hardCullShare": 0.099388
+     },
+     {
+      "deg": 45,
+      "mean": 0.842611,
+      "meanRaw": 0.624666,
+      "minRaw": 0.000274,
+      "hardCull": 177,
+      "hardCullShare": 0.090214
+     },
+     {
+      "deg": 90,
+      "mean": 0.816988,
+      "meanRaw": 0.623841,
+      "minRaw": 0.000276,
+      "hardCull": 257,
+      "hardCullShare": 0.130989
+     },
+     {
+      "deg": 135,
+      "mean": 0.86132,
+      "meanRaw": 0.659853,
+      "minRaw": 0.000755,
+      "hardCull": 178,
+      "hardCullShare": 0.090724
+     },
+     {
+      "deg": 180,
+      "mean": 0.832443,
+      "meanRaw": 0.634241,
+      "minRaw": 0.000706,
+      "hardCull": 195,
+      "hardCullShare": 0.099388
+     },
+     {
+      "deg": 225,
+      "mean": 0.842611,
+      "meanRaw": 0.624666,
+      "minRaw": 0.000274,
+      "hardCull": 177,
+      "hardCullShare": 0.090214
+     },
+     {
+      "deg": 270,
+      "mean": 0.816988,
+      "meanRaw": 0.623841,
+      "minRaw": 0.000276,
+      "hardCull": 257,
+      "hardCullShare": 0.130989
+     },
+     {
+      "deg": 315,
+      "mean": 0.86132,
+      "meanRaw": 0.659853,
+      "minRaw": 0.000755,
+      "hardCull": 178,
+      "hardCullShare": 0.090724
+     }
+    ],
+    "alphaSpread": 0.044333,
+    "rawSpread": 0.036013,
+    "cullShareRange": [
+     0.090214,
+     0.130989
+    ],
+    "triangles": 3924,
+    "stats": {
+     "cards": 1962,
+     "blade": 1139,
+     "shrub": 823,
+     "cells": 536,
+     "cellsWithCards": 366,
+     "cellCoverage": 0.682836,
+     "cardArea": 59.699184,
+     "groundArea": 96.48
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "viewAlpha",
+   "name": "viewAlpha / viewAlphaRaw 16 方位 × 1962 卡最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "swayAngle",
+   "name": "swayAngle 24 个时刻 × 1962 卡最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "layer-count",
+   "name": "画出的卡片张数（原版 placeCards 全部 / 能力层剔屋顶后）",
+   "original": 1962,
+   "refactored": 1900,
+   "equal": false
+  },
+  {
+   "id": "layer-kept",
+   "name": "能力层保留卡片的位置 / 逐卡 alpha（无相机时 alivelab 方位 0.7）与原版 viewAlpha 最大差（float32 存储，取 1e-6）",
+   "original": {
+    "pos": 0,
+    "alpha": 0
+   },
+   "refactored": {
+    "pos": 0,
+    "alpha": 0
+   },
+   "equal": true
+  },
+  {
+   "id": "level-height",
+   "name": "卡片根部 y 最大值：原版 alivelab 实参（levelHeight 1）/ 能力层实参（.5）",
+   "original": 10,
+   "refactored": 5,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "composition",
+   "id": "roof-filter",
+   "metrics": [
+    "layer-count"
+   ],
+   "original": "placeCards 对所有 top>0 的格撒卡（原版 alivelab 岛上没有房子）",
+   "refactored": "r58-c2 match 与 grass-cards 层都剔掉 topIsBuilt 格上的卡",
+   "note": "同一份 1962 张卡里有 62 张落在建筑顶上，重构不画（草不长在屋顶）。"
+  },
+  {
+   "kind": "parameter",
+   "id": "level-height",
+   "metrics": [
+    "level-height"
+   ],
+   "original": "alivelab.html 用缺省 levelHeight 1（2D 实验画布单位）",
+   "refactored": "能力层 / match 传场景层高 .5",
+   "note": "摆点、朝向、尺寸逐张相同，只有根部 y = top × levelHeight 不同（同卡最大差 5）。"
+  }
+ ],
+ "basis": "原版 src/grasscards.js 与重构 core/grass-cards.js 的 edgeInfo / placeCards / audit / viewAlpha / swayAngle 在三组参数下逐值相同；能力层剔屋顶卡与层高参数不同，登记差异。"
+}

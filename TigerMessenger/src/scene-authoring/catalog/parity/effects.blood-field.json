@@ -1,0 +1,170 @@
+{
+ "capability": "effects.blood-field",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "combat",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/bloodfield.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/badnorth/blood-field.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-combat-layers.js"
+ ],
+ "inputs": {
+  "lab": "BloodField(256,160) + scatterFight(60) 默认参数（种子 0x5eed）",
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "layer": "worldBloodField(world)：132×134、种子 912691、3 场 × 40 滩，交战点取重构结果的 fights[].to，原版同包围盒同参数 scatterFight（spread .06）",
+  "timed": "worldBloodField(world,{battleSeconds:6}) → advance(6+settleSeconds+.01) / advance(3)"
+ },
+ "metrics": [
+  {
+   "id": "lab.density",
+   "name": "lab 口径密度场指纹",
+   "original": "256420bf",
+   "refactored": "256420bf",
+   "equal": true
+  },
+  {
+   "id": "lab.stamps",
+   "name": "lab 口径滩数",
+   "original": 60,
+   "refactored": 60,
+   "equal": true
+  },
+  {
+   "id": "lab.audit",
+   "name": "audit()（中档 / 核心色差、覆盖率）",
+   "original": {
+    "ground": [
+     157,
+     145,
+     160
+    ],
+    "mid": [
+     128,
+     85,
+     112
+    ],
+    "core": [
+     59,
+     18,
+     72
+    ],
+    "targetMid": [
+     128,
+     80,
+     112
+    ],
+    "targetCore": [
+     59,
+     18,
+     72
+    ],
+    "errMid": 5,
+    "errCore": 0,
+    "coverage": 0.0611328125,
+    "stamps": 60
+   },
+   "refactored": {
+    "ground": [
+     157,
+     145,
+     160
+    ],
+    "mid": [
+     128,
+     85,
+     112
+    ],
+    "core": [
+     59,
+     18,
+     72
+    ],
+    "targetMid": [
+     128,
+     80,
+     112
+    ],
+    "targetCore": [
+     59,
+     18,
+     72
+    ],
+    "errMid": 5,
+    "errCore": 0,
+    "coverage": 0.0611328125,
+    "stamps": 60
+   },
+   "equal": true
+  },
+  {
+   "id": "lab.applyTo",
+   "name": "applyTo 到岩台底色的像素指纹",
+   "original": "bd024a7c",
+   "refactored": "bd024a7c",
+   "equal": true
+  },
+  {
+   "id": "layer.density",
+   "name": "能力层口径密度场指纹",
+   "original": "ec84ca4d",
+   "refactored": "ec84ca4d",
+   "equal": true
+  },
+  {
+   "id": "layer.coverage",
+   "name": "能力层口径覆盖率",
+   "original": 0.04031,
+   "refactored": 0.04031,
+   "equal": true
+  },
+  {
+   "id": "timed.settled",
+   "name": "时间演化放够久后密度场指纹（原版一次 splat）",
+   "original": "ec84ca4d",
+   "refactored": "ec84ca4d",
+   "equal": true
+  },
+  {
+   "id": "timed.mid",
+   "name": "交战中途（t=3s）密度场覆盖率",
+   "original": 0.04031,
+   "refactored": 0.023293,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "seed-option",
+   "metrics": [],
+   "original": "BloodField 构造里 rng 写死 mulberry32(0x5eed)",
+   "refactored": "opts.seed（缺省 0x5eed），能力层传 912691",
+   "note": "对拍时给原版实例注入同种子的原版 mulberry32；缺省种子下 lab 口径逐像素相同。"
+  },
+  {
+   "kind": "composition",
+   "id": "time-evolution",
+   "metrics": [
+    "timed.mid"
+   ],
+   "original": "splat 立即到终态，没有时间维度",
+   "refactored": "spawn + advance(dt)：bloodEvolution 渗开（growSeconds 2.4、growScale 1.42）、上色（inkSeconds .335）、卫星滴延迟；settleSeconds 后落进底图",
+   "note": "随机量与 splat 同序，放够久后与原版一次 splat 逐像素相同（见 timed.settled）；中途是重构新增的演化态（t=3s 覆盖率 0.023293，终态 0.04031）。"
+  },
+  {
+   "kind": "composition",
+   "id": "world-mapping",
+   "metrics": [],
+   "original": "lab 画布上 scatterFight 的交战点是画布比例常数",
+   "refactored": "worldBloodField 在岛包围盒上取 res=4 的场、从岸格挑交战点（种子 912691^0x9e37）、按格心双线性 sample 给逐格密度",
+   "note": "交战点挑选与 sample 是重构把原版密度场铺到共享岛的新增部分；挑出的交战点原样喂给原版后密度场逐像素相同。"
+  }
+ ],
+ "basis": "原版与重构 BloodField / scatterFight 在 lab 默认口径与能力层口径（同包围盒同交战点同种子）下密度场、audit、applyTo 逐像素相同；时间演化放够久后与原版终态相同，中途态为重构新增。"
+}

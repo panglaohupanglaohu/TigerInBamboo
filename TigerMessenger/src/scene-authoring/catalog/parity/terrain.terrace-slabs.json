@@ -1,0 +1,311 @@
+{
+ "capability": "terrain.terrace-slabs",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/terracewall.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/build/terrace-wall.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61-layers.js"
+ ],
+ "inputs": {
+  "regions": [
+   {
+    "x0": 0,
+    "x1": 340,
+    "y0": 0,
+    "y1": 200
+   },
+   {
+    "x0": -40,
+    "x1": 60,
+    "y0": 10,
+    "y1": 90
+   }
+  ],
+  "paths": [
+   [
+    [
+     0,
+     200
+    ],
+    [
+     340,
+     200
+    ]
+   ],
+   [
+    [
+     10,
+     50
+    ],
+    [
+     120,
+     80
+    ],
+    [
+     260,
+     60
+    ]
+   ]
+  ],
+  "draws": [
+   {},
+   {
+    "slabStyle": "stone"
+   },
+   {
+    "showCourses": false,
+    "showCap": false,
+    "seed": 3,
+    "count": 20
+   }
+  ],
+  "world": "mesaWorld(7)；R r61.js terraceEdges 选格，cellBox/pxToWorld/inCell 按 r61-layers.js 读码复现、两边共用",
+  "terraceEdges": 376
+ },
+ "metrics": [
+  {
+   "id": "MEASURED",
+   "name": "MEASURED 实测常量",
+   "original": {
+    "wallH": 50,
+    "capH": 6,
+    "coursePitch": 15,
+    "courseRatio": 0.3,
+    "blockLen": 40,
+    "slabLen": 28,
+    "slabWid": 8,
+    "slabAspect": 3.5,
+    "slabYawSpread": 35,
+    "beachW": 20,
+    "houseW": 190,
+    "houseH": 145,
+    "lum": {
+     "sand": 196.8,
+     "cap": 166.9,
+     "wall": 125.1,
+     "slab": 79
+    },
+    "rgb": {
+     "sand": [
+      255,
+      183,
+      115
+     ],
+     "cap": [
+      188,
+      162,
+      137
+     ],
+     "wall": [
+      130,
+      124,
+      118
+     ],
+     "slab": [
+      72,
+      77,
+      90
+     ]
+    }
+   },
+   "refactored": {
+    "wallH": 50,
+    "capH": 6,
+    "coursePitch": 15,
+    "courseRatio": 0.3,
+    "blockLen": 40,
+    "slabLen": 28,
+    "slabWid": 8,
+    "slabAspect": 3.5,
+    "slabYawSpread": 35,
+    "beachW": 20,
+    "houseW": 190,
+    "houseH": 145,
+    "lum": {
+     "sand": 196.8,
+     "cap": 166.9,
+     "wall": 125.1,
+     "slab": 79
+    },
+    "rgb": {
+     "sand": [
+      255,
+      183,
+      115
+     ],
+     "cap": [
+      188,
+      162,
+      137
+     ],
+     "wall": [
+      130,
+      124,
+      118
+     ],
+     "slab": [
+      72,
+      77,
+      90
+     ]
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "rng",
+   "name": "rng(42) 前 12 个",
+   "original": [
+    0.002644,
+    0.660312,
+    0.110957,
+    0.849377,
+    0.875439,
+    0.335611,
+    0.864609,
+    0.566161,
+    0.726482,
+    0.248493,
+    0.695935,
+    0.786748
+   ],
+   "refactored": [
+    0.002644,
+    0.660312,
+    0.110957,
+    0.849377,
+    0.875439,
+    0.335611,
+    0.864609,
+    0.566161,
+    0.726482,
+    0.248493,
+    0.695935,
+    0.786748
+   ],
+   "equal": true
+  },
+  {
+   "id": "wallCourses",
+   "name": "wallCourses 默认 / (40,8,22,200)",
+   "original": [
+    "652b3d6b",
+    "ada1b5d1"
+   ],
+   "refactored": [
+    "652b3d6b",
+    "ada1b5d1"
+   ],
+   "equal": true
+  },
+  {
+   "id": "wallFaces",
+   "name": "wallFaces 2 条路径",
+   "original": [
+    "b563d381",
+    "ca0a7a73"
+   ],
+   "refactored": [
+    "b563d381",
+    "ca0a7a73"
+   ],
+   "equal": true
+  },
+  {
+   "id": "scatterSlabs",
+   "name": "scatterSlabs 2 区 × 2 组参数",
+   "original": [
+    "9fbdc795",
+    "c86d69ec",
+    "12f950b7",
+    "26bb2426"
+   ],
+   "refactored": [
+    "9fbdc795",
+    "c86d69ec",
+    "12f950b7",
+    "26bb2426"
+   ],
+   "equal": true
+  },
+  {
+   "id": "slabQuad",
+   "name": "slabQuad 首区石板四角",
+   "original": "42e8300c",
+   "refactored": "42e8300c",
+   "equal": true
+  },
+  {
+   "id": "drawTerrace",
+   "name": "drawTerrace 假 ctx 调用序列与读数",
+   "original": [
+    {
+     "calls": 275,
+     "hash": "b41f3183",
+     "ret": "a4bf6827"
+    },
+    {
+     "calls": 275,
+     "hash": "2226a6e1",
+     "ret": "57e1fc0b"
+    },
+    {
+     "calls": 172,
+     "hash": "62bceda5",
+     "ret": "ed80175f"
+    }
+   ],
+   "refactored": [
+    {
+     "calls": 275,
+     "hash": "b41f3183",
+     "ret": "a4bf6827"
+    },
+    {
+     "calls": 275,
+     "hash": "2226a6e1",
+     "ret": "57e1fc0b"
+    },
+    {
+     "calls": 172,
+     "hash": "62bceda5",
+     "ret": "ed80175f"
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "world.count",
+   "name": "mesaWorld(7) 376 个台缘格上的石板数",
+   "original": 843,
+   "refactored": 843,
+   "equal": true
+  },
+  {
+   "id": "world.matrix",
+   "name": "显示层实例矩阵（Float32）",
+   "original": "96820bd5",
+   "refactored": "96820bd5",
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-adapter",
+   "original": "只有 2D 画布 lab（drawTerrace 一整片台地）",
+   "refactored": "r61-layers terraceslabs 只取 scatterSlabs 深色石板铺到台缘格（挡土墙 / 砌缝 / 沙滩带不上 3D）",
+   "note": "世界接线是重构新增；落点一致下原版 scatterSlabs 合成的实例矩阵与显示层逐值相同",
+   "metrics": []
+  }
+ ],
+ "basis": "画布生成 / 绘制逐值对拍 + 显示层实例矩阵对拍"
+}

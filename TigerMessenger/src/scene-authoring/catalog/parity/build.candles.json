@@ -1,0 +1,162 @@
+{
+ "capability": "build.candles",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": true,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/candleprops.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/life/candle-props.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-build-layers.js"
+ ],
+ "inputs": {
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "spots": 11,
+  "seed": 23,
+  "draw": "记录型 2D ctx 桩"
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 蜡烛常数",
+   "original": {
+    "sha1": "2b823ee314d96b8a",
+    "bytes": 296
+   },
+   "refactored": {
+    "sha1": "2b823ee314d96b8a",
+    "bytes": 296
+   },
+   "equal": true
+  },
+  {
+   "id": "make-texture",
+   "name": "makeCandles({spots:[[32,150]],scale:3,seed:23})（显示层贴图口径）",
+   "original": [
+    {
+     "i": 0,
+     "x": 30.46989,
+     "y": 150,
+     "h": 90.484415,
+     "w": 21.227889,
+     "tilt": 0.23092,
+     "phase": 4.478663
+    }
+   ],
+   "refactored": [
+    {
+     "i": 0,
+     "x": 30.46989,
+     "y": 150,
+     "h": 90.484415,
+     "w": 21.227889,
+     "tilt": 0.23092,
+     "phase": 4.478663
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "make-world",
+   "name": "makeCandles({spots: 测试岛 11 个落点 [x,z], seed:23})（显示层取倾角 / 相位口径）",
+   "original": {
+    "sha1": "389f99dd3235eaad",
+    "bytes": 1052
+   },
+   "refactored": {
+    "sha1": "389f99dd3235eaad",
+    "bytes": 1052
+   },
+   "equal": true
+  },
+  {
+   "id": "paint-texture",
+   "name": "paintCandle 贴图（64×160，t 0，scale 3，显示层口径）调用日志",
+   "original": {
+    "log": {
+     "calls": 43,
+     "sha1": "92f7e75e89b6005c"
+    },
+    "ret": {
+     "i": 0,
+     "x": 32,
+     "y": 150,
+     "h": 90.484415,
+     "w": 21.227889,
+     "tilt": 0,
+     "phase": 4.478663
+    }
+   },
+   "refactored": {
+    "log": {
+     "calls": 43,
+     "sha1": "92f7e75e89b6005c"
+    },
+    "ret": {
+     "i": 0,
+     "x": 32,
+     "y": 150,
+     "h": 90.484415,
+     "w": 21.227889,
+     "tilt": 0,
+     "phase": 4.478663
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "paint-list",
+   "name": "paintCandles(11 根, t 0.7, scale 1.5) 调用日志",
+   "original": {
+    "log": {
+     "calls": 506,
+     "sha1": "409a2774e7ef3e2f"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 506,
+     "sha1": "409a2774e7ef3e2f"
+    },
+    "ret": null
+   },
+   "equal": true
+  },
+  {
+   "id": "paint-wrong",
+   "name": "paintCandle 反测错法（ghostBase:false, haloMode:alpha, flatFlame, flameScale[1.4,0.7]）调用日志",
+   "original": {
+    "log": {
+     "calls": 40,
+     "sha1": "faa628ea3661c624"
+    },
+    "ret": null
+   },
+   "refactored": {
+    "log": {
+     "calls": 40,
+     "sha1": "faa628ea3661c624"
+    },
+    "ret": null
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-spots",
+   "original": "原版落点由 lab 手给屏幕坐标",
+   "refactored": "candleSpotsFromWorld：lcg(23) 从顶为建筑的格里无放回抽 11 个；测试岛抽到 11 个",
+   "note": "抽样是 R 新增的世界适配；抽到的落点再喂两边 makeCandles，结果相等"
+  }
+ ],
+ "basis": "原版 candleprops.js 与重构 life/candle-props.js：常数、makeCandles（贴图口径与测试岛落点）与 paintCandle / paintCandles 的画布调用逐项相等；只有岛上落点抽样是 R 新增。"
+}

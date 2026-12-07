@@ -1,0 +1,233 @@
+{
+ "capability": "world.cube-sphere",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "world",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/quadsphere.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/sphere/quadsphere.js"
+ ],
+ "inputs": {
+  "pointSamples": 54,
+  "world": "mesaWorld(7)；两边 displace 用同一个 R.worldHeightFn(world)（原版没有世界高度函数）",
+  "grid": [
+   12,
+   24
+  ]
+ },
+ "metrics": [
+  {
+   "id": "PALETTE",
+   "name": "PALETTE",
+   "original": {
+    "bg": [
+     116,
+     149,
+     162
+    ],
+    "lake": [
+     86,
+     138,
+     156
+    ],
+    "deep": [
+     0,
+     176,
+     128
+    ],
+    "land": [
+     96,
+     176,
+     128
+    ],
+    "shore": [
+     206,
+     196,
+     150
+    ]
+   },
+   "refactored": {
+    "bg": [
+     116,
+     149,
+     162
+    ],
+    "lake": [
+     86,
+     138,
+     156
+    ],
+    "deep": [
+     0,
+     176,
+     128
+    ],
+    "land": [
+     96,
+     176,
+     128
+    ],
+    "shore": [
+     206,
+     196,
+     150
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "RELIEF",
+   "name": "RELIEF 起伏常量",
+   "original": {
+    "min": -0.16,
+    "max": 0.2,
+    "baseRadiusPx": 254,
+    "silhouettePx": [
+     213,
+     306
+    ]
+   },
+   "refactored": {
+    "min": -0.16,
+    "max": 0.2,
+    "baseRadiusPx": 254,
+    "silhouettePx": [
+     213,
+     306
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "pointOnSphere",
+   "name": "pointOnSphere 6 面 × 9 点（warp / 非 warp）",
+   "original": "4e855b1d",
+   "refactored": "4e855b1d",
+   "equal": true
+  },
+  {
+   "id": "pointLatLon",
+   "name": "pointLatLon 12×24 全格",
+   "original": "9c467e5a",
+   "refactored": "9c467e5a",
+   "equal": true
+  },
+  {
+   "id": "buildSphereGrid",
+   "name": "buildSphereGrid n=12 / 24",
+   "original": [
+    "ce0554ed",
+    "8184c579"
+   ],
+   "refactored": [
+    "ce0554ed",
+    "8184c579"
+   ],
+   "equal": true
+  },
+  {
+   "id": "distortionReport",
+   "name": "distortionReport warp / 非 warp",
+   "original": [
+    {
+     "edgeMin": 0.092792,
+     "edgeMax": 0.130806,
+     "edgeRatio": 1.409679,
+     "areaMin": 0.012884,
+     "areaMax": 0.017038,
+     "areaRatio": 1.322374,
+     "areaMean": 0.014544,
+     "areaMinRel": 0.885862,
+     "quads": 864
+    },
+    {
+     "edgeMin": 0.082974,
+     "edgeMax": 0.164961,
+     "edgeRatio": 1.988103,
+     "areaMin": 0.006339,
+     "areaMax": 0.02703,
+     "areaRatio": 4.264347,
+     "areaMean": 0.014544,
+     "areaMinRel": 0.435815,
+     "quads": 864
+    }
+   ],
+   "refactored": [
+    {
+     "edgeMin": 0.092792,
+     "edgeMax": 0.130806,
+     "edgeRatio": 1.409679,
+     "areaMin": 0.012884,
+     "areaMax": 0.017038,
+     "areaRatio": 1.322374,
+     "areaMean": 0.014544,
+     "areaMinRel": 0.885862,
+     "quads": 864
+    },
+    {
+     "edgeMin": 0.082974,
+     "edgeMax": 0.164961,
+     "edgeRatio": 1.988103,
+     "areaMin": 0.006339,
+     "areaMax": 0.02703,
+     "areaRatio": 4.264347,
+     "areaMean": 0.014544,
+     "areaMinRel": 0.435815,
+     "quads": 864
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "latLonReport",
+   "name": "latLonReport",
+   "original": {
+    "edgeMin": 0,
+    "edgeMax": 0.261052,
+    "edgeRatio": 16331239353195434,
+    "areaMin": 0.008824,
+    "areaMax": 0.068122,
+    "areaRatio": 7.719984,
+    "areaMean": 0.043633,
+    "areaMinRel": 0.202234,
+    "quads": 288
+   },
+   "refactored": {
+    "edgeMin": 0,
+    "edgeMax": 0.261052,
+    "edgeRatio": 16331239353195434,
+    "areaMin": 0.008824,
+    "areaMax": 0.068122,
+    "areaRatio": 7.719984,
+    "areaMean": 0.043633,
+    "areaMinRel": 0.202234,
+    "quads": 288
+   },
+   "equal": true
+  },
+  {
+   "id": "displace",
+   "name": "displace(buildSphereGrid n=24, 同一个 worldHeightFn(mesaWorld 7))",
+   "original": "9966a7e8",
+   "refactored": "9966a7e8",
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-height",
+   "original": "lab 里高度函数是合成噪声",
+   "refactored": "worldHeightFn（等距方位投影把岛放到 +Y 半球）+ heightColor",
+   "note": "世界接线是重构新增，原版无可比实现；两边 displace 喂同一高度函数已逐值对拍",
+   "metrics": []
+  }
+ ],
+ "basis": "球面网格 / 报告 / 贴高度逐值对拍"
+}

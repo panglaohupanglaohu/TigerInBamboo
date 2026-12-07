@@ -1,0 +1,81 @@
+{
+ "capability": "asset.uv-tight-pack",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/engine/spritepack.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/chart-tight-pack.js",
+  "townscaper-web/REACodeRefactoring/src/core/uv-charts.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-partial.js"
+ ],
+ "inputs": {
+  "charts": 36,
+  "generator": "mulberry32(42)：w 2–14 × h 2–10 格的轴对齐矩形，每片两三角",
+  "cell": 0.04,
+  "gaps": "原版 radialPack gap 1（两侧各膨胀 1 → 片间 2 格）↔ R tightChartPack gap 2（片间 ≥ 2 格）",
+  "origPageSize": 64,
+  "origNote": "原版页边长取 64、128… 中第一个能放下全部片的",
+  "derived": "原版 placed 换算成与 R 相同口径的包围方框 / 填充率 / 中心偏移（R 用 _placedTris 与 bounds）"
+ },
+ "metrics": [
+  {
+   "id": "placed",
+   "name": "放进页的片数",
+   "original": 36,
+   "refactored": 36,
+   "equal": true
+  },
+  {
+   "id": "overlaps",
+   "name": "片间重叠数",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "min-gap",
+   "name": "两两最小间隔（格）≥ 2",
+   "original": true,
+   "refactored": true,
+   "equal": true
+  },
+  {
+   "id": "fill",
+   "name": "填充率 = 片面积和 / 包围方框面积",
+   "original": 0.4246,
+   "refactored": 0.5466,
+   "equal": false
+  },
+  {
+   "id": "big-offset",
+   "name": "最大片中心离包围方框中心 / 方框边长",
+   "original": 0.0254,
+   "refactored": 0.559,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "algorithm",
+   "id": "fill",
+   "original": "radialPack：大→小，最大片放正中、其余沿阿基米德螺旋找空位；本组 fill 0.4246",
+   "refactored": "tightChartPack：最小外接矩形转正 + 保守栅格足迹 + bottom-left 首次适配，页宽试 3 档取最小方框；本组 fill 0.5466",
+   "note": "R 文件头写明「不是原作算法，是补缺口的工程做法」：能力目标就是把原版径向摆放的低填充率（典型 0.28）提到 ≥ 0.5，填充率差是有意的"
+  },
+  {
+   "kind": "algorithm",
+   "id": "big-offset",
+   "original": "径向：最大片在页中心（偏移 0.0254）",
+   "refactored": "左下优先：最大片在页角（偏移 0.559）",
+   "note": "原文要的「大片居中」在紧排里被放弃，换填充率；同一组片两边都 0 重叠、片间 ≥ 2 格"
+  }
+ ],
+ "basis": "原版 engine/spritepack.js radialPack 与重构 core/chart-tight-pack.js tightChartPack 在同一组 36 片矩形、同一片间空隙上实跑：两边都全部放下、0 重叠、间隔 ≥ 2 格；填充率与大片居中度是有意的算法差，实测值登记。"
+}

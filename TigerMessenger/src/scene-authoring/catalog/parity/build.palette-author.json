@@ -1,0 +1,364 @@
+{
+ "capability": "build.palette-author",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T17:55:26.817Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-a.mjs",
+ "line": "building",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/paletteauthor.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/palette-author.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-grid-layers.js"
+ ],
+ "inputs": {
+  "film": {
+   "jitter": [
+    41.13,
+    13.17,
+    15.84
+   ],
+   "bias": [
+    5.42,
+    -2.63,
+    -0.72
+   ]
+  },
+  "rasterStub": "原版 rasterize 用记录 ctx 桩的 createImageData 收像素",
+  "world": "REACodeRefactoring 测试岛：decorateCells(buildQuadGrid({radius:28,hexSize:1})) + generateTerrain seed 3 + 25 根 id%37 的楼各加 2 层（与 tests/r57-build-helpers.mjs testWorld 同口径）",
+  "worldColors": 25
+ },
+ "metrics": [
+  {
+   "id": "measured",
+   "name": "MEASURED 共有键（corners / jitter / bias）",
+   "original": {
+    "corners": {
+     "TL": [
+      93,
+      142,
+      100
+     ],
+     "TR": [
+      228,
+      165,
+      83
+     ],
+     "BL": [
+      58,
+      131,
+      162
+     ],
+     "BR": [
+      171,
+      94,
+      113
+     ]
+    },
+    "jitter": [
+     103.2,
+     83.7,
+     67.5
+    ],
+    "bias": [
+     -7.3,
+     -12,
+     -9.2
+    ]
+   },
+   "refactored": {
+    "corners": {
+     "TL": [
+      93,
+      142,
+      100
+     ],
+     "TR": [
+      228,
+      165,
+      83
+     ],
+     "BL": [
+      58,
+      131,
+      162
+     ],
+     "BR": [
+      171,
+      94,
+      113
+     ]
+    },
+    "jitter": [
+     103.2,
+     83.7,
+     67.5
+    ],
+    "bias": [
+     -7.3,
+     -12,
+     -9.2
+    ]
+   },
+   "equal": true
+  },
+  {
+   "id": "bilinear",
+   "name": "bilinear 9 点",
+   "original": [
+    [
+     93,
+     142,
+     100
+    ],
+    [
+     75.5,
+     136.5,
+     131
+    ],
+    [
+     58,
+     131,
+     162
+    ],
+    [
+     160.5,
+     153.5,
+     91.5
+    ],
+    [
+     137.5,
+     133,
+     114.5
+    ],
+    [
+     114.5,
+     112.5,
+     137.5
+    ],
+    [
+     228,
+     165,
+     83
+    ],
+    [
+     199.5,
+     129.5,
+     98
+    ],
+    [
+     171,
+     94,
+     113
+    ]
+   ],
+   "refactored": [
+    [
+     93,
+     142,
+     100
+    ],
+    [
+     75.5,
+     136.5,
+     131
+    ],
+    [
+     58,
+     131,
+     162
+    ],
+    [
+     160.5,
+     153.5,
+     91.5
+    ],
+    [
+     137.5,
+     133,
+     114.5
+    ],
+    [
+     114.5,
+     112.5,
+     137.5
+    ],
+    [
+     228,
+     165,
+     83
+    ],
+    [
+     199.5,
+     129.5,
+     98
+    ],
+    [
+     171,
+     94,
+     113
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "volume-default",
+   "name": "buildVolume() 默认参数",
+   "original": {
+    "sha1": "8e1ef8ce381df3f5",
+    "bytes": 4427
+   },
+   "refactored": {
+    "sha1": "8e1ef8ce381df3f5",
+    "bytes": 4427
+   },
+   "equal": true
+  },
+  {
+   "id": "volume-seeds",
+   "name": "buildVolume seed {1, 9} × rows {6, 20} × cols {2, 4}",
+   "original": {
+    "sha1": "69662c432028c0ad",
+    "bytes": 16415
+   },
+   "refactored": {
+    "sha1": "69662c432028c0ad",
+    "bytes": 16415
+   },
+   "equal": true
+  },
+  {
+   "id": "volume-film",
+   "name": "能力口径：原版 buildVolume({jitter: jitterFilm, bias: biasFilm}) vs R buildFilmVolume()",
+   "original": {
+    "sha1": "41f7b96bd2ce6744",
+    "bytes": 4490
+   },
+   "refactored": {
+    "sha1": "41f7b96bd2ce6744",
+    "bytes": 4490
+   },
+   "equal": true
+  },
+  {
+   "id": "raster-default",
+   "name": "原版 rasterize(ctx 桩) 的 ImageData vs R rasterizeData（88×328，默认体积）",
+   "original": {
+    "sha1": "f9f39a37fb19bbfa",
+    "bytes": 442340
+   },
+   "refactored": {
+    "sha1": "f9f39a37fb19bbfa",
+    "bytes": 442340
+   },
+   "equal": true
+  },
+  {
+   "id": "raster-film",
+   "name": "同上，片中体积 + 60×200 偏移 (10,20)",
+   "original": {
+    "sha1": "89f919bae678e4b6",
+    "bytes": 187292
+   },
+   "refactored": {
+    "sha1": "89f919bae678e4b6",
+    "bytes": 187292
+   },
+   "equal": true
+  },
+  {
+   "id": "readout",
+   "name": "truncReadout / byteFloat / rgbToHsl / hslToRgb / readChannels",
+   "original": [
+    "0.12345",
+    "0.333",
+    0.784314,
+    [
+     0.083333,
+     0.666667,
+     0.470588
+    ],
+    [
+     71,
+     153,
+     51
+    ],
+    [
+     "0.78431",
+     "0.47058",
+     "0.15686",
+     "0.00000"
+    ],
+    [
+     "0.08333",
+     "0.66666",
+     "0.47058",
+     "0.00000"
+    ]
+   ],
+   "refactored": [
+    "0.12345",
+    "0.333",
+    0.784314,
+    [
+     0.083333,
+     0.666667,
+     0.470588
+    ],
+    [
+     71,
+     153,
+     51
+    ],
+    [
+     "0.78431",
+     "0.47058",
+     "0.15686",
+     "0.00000"
+    ],
+    [
+     "0.08333",
+     "0.66666",
+     "0.47058",
+     "0.00000"
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "id": "lab-vs-capability",
+   "name": "原版 lab 默认体积 vs 能力实际体积（顶点颜色平均绝对差，0 = 相同）",
+   "original": 0,
+   "refactored": 16.488,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "parameter",
+   "id": "lab-vs-capability",
+   "original": "lab 默认 buildVolume()：jitter [103.2,83.7,67.5]、bias [-7.3,-12,-9.2]",
+   "refactored": "能力 / 显示层用 buildFilmVolume()：jitter [41.13,13.17,15.84]、bias [5.42,-2.63,-0.72]（R 按 1712088611934371876 片中本体残差 σ 在种子 1…32 上数值标定）",
+   "note": "参数不同导致顶点颜色平均差 16.488；同一组参数喂原版 buildVolume 与 R buildFilmVolume 逐值相等（volume-film）"
+  },
+  {
+   "kind": "scope",
+   "id": "world-colors",
+   "original": "原版体积只画成 lab 色带",
+   "refactored": "sampleVolume（重心插值取色）+ worldVolumeColors（格心横向位置 / 高度 → 体积坐标）；测试岛 25 格建筑顶取色；另有 stripStats 反测",
+   "note": "体积取色落到岛上是 R 新增，原版无同一行为"
+  },
+  {
+   "kind": "api",
+   "id": "rasterize-split",
+   "original": "rasterize(ctx, vol, rect) 直接在 ctx 上建 ImageData",
+   "refactored": "拆出纯函数 rasterizeData(vol, {w,h})，rasterize 改为调用它再 putImageData",
+   "note": "像素逐值相等（raster-*）；拆分只为 node 下可测"
+  }
+ ],
+ "basis": "原版 paletteauthor.js 与重构 core/palette-author.js：常数、双线性、体积构建（默认与片中参数）、光栅化像素与读数逐项相等；能力用片中重标的抖动 / 偏置（与 lab 默认不同）与岛上取色是登记差异。"
+}

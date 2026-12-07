@@ -46,7 +46,7 @@ try{
       if(!['timeout','crash'].includes(r.stage))break;
       r.attempts=attempt+1;try{await open();}catch(e){report.errors.push('reopen: '+e.message);}
     }
-    if(r.pass){const game=page.locator('#game');try{await page.waitForTimeout(1200);await game.screenshot({path:path.join(shots,id+'.jpg'),type:'jpeg',quality:70,timeout:15000});r.shot='TigerMessenger/artifacts/capability-practice/'+id+'.png';}catch(e){r.shotError=e.message.slice(0,120);}}
+    if(r.pass){const game=page.locator('#game');try{await page.waitForTimeout(1200);await game.screenshot({path:path.join(shots,id+'.jpg'),type:'jpeg',quality:70,timeout:15000});r.shot='TigerMessenger/artifacts/capability-practice/'+id+'.jpg';}catch(e){r.shotError=e.message.slice(0,120);}}
     try{await page.evaluate(()=>window.__tmPracticeRelease?.());}catch{}
     r.at=new Date().toISOString();report.results[id]=r;save();
     console.log(`${i+1}/${ids.length} ${r.pass?'✓':'✗'} ${id} ${r.ms??''}ms ${r.detail}`);

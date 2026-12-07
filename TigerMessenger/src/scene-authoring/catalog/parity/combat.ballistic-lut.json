@@ -1,0 +1,133 @@
+{
+ "capability": "combat.ballistic-lut",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "projectiles",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/ballisticlut.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/core/ballistic-lut.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r57-combat-layers.js"
+ ],
+ "inputs": {
+  "params": {
+   "speed": 6.7,
+   "drag": 0.83,
+   "g": 9.81
+  },
+  "spacing": 0.08,
+  "integrateAngles": [
+   5,
+   15,
+   30,
+   45,
+   60,
+   75,
+   85
+  ],
+  "field": "elevationField(buildLUT()) 11×10 默认格",
+  "arrows": "MEASURED_F02.arrows 77 支（f02 帧逐支实测仰角），格点 → 米：i·42.2/118, −j·41.8/118",
+  "original": "buildLUT / integrate / elevationField / nearestTangent（f02 读法用原版 buildLUT({speed:7.61,drag:.83}) + nearestTangent.elev）",
+  "refactored": "同名函数 + bakeCellLUT().get(i,−j)（第 58 批烘表读法）"
+ },
+ "metrics": [
+  {
+   "id": "lut.table",
+   "name": "能力层 buildLUT({6.7,.83,g 9.81,spacing .08}) 19 条弧全部采样指纹",
+   "original": "d2ba6b07",
+   "refactored": "d2ba6b07",
+   "equal": true
+  },
+  {
+   "id": "lut.samples",
+   "name": "同上采样点总数",
+   "original": 664,
+   "refactored": 664,
+   "equal": true
+  },
+  {
+   "id": "integrate",
+   "name": "integrate 7 个仰角逐点最大差",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "field",
+   "name": "默认 11×10 elevationField（elev / normal / d）指纹",
+   "original": "9a89c91e",
+   "refactored": "9a89c91e",
+   "equal": true
+  },
+  {
+   "id": "apex",
+   "name": "apexAnalytic 顶点（t,h）",
+   "original": [
+    0.541061,
+    1.677343
+   ],
+   "refactored": [
+    0.541061,
+    1.677343
+   ],
+   "equal": true
+  },
+  {
+   "id": "f02.within1_5",
+   "name": "f02 77 支实测箭头：读表角与实测差 ≤1.5° 的支数",
+   "original": 2,
+   "refactored": 69,
+   "equal": false
+  },
+  {
+   "id": "f02.meanErr",
+   "name": "f02 77 支平均误差（°）",
+   "original": 44.104764,
+   "refactored": 1.079221,
+   "equal": false
+  },
+  {
+   "id": "f02.over1_5",
+   "name": "f02 里误差 >1.5° 的支数",
+   "original": 75,
+   "refactored": 8,
+   "equal": false
+  },
+  {
+   "id": "f02.oneStep",
+   "name": "f02 里恰差一个 8° 量化档（8°±2）的支数",
+   "original": 5,
+   "refactored": 7,
+   "equal": false
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "rule",
+   "id": "arrow-readout",
+   "metrics": [
+    "f02.within1_5",
+    "f02.meanErr",
+    "f02.over1_5",
+    "f02.oneStep"
+   ],
+   "original": "原版格点读法只有最近切线（nearestTangent / elevationField），在 f02 77 支上平均 44.104764°、≤1.5° 的 2 支（原版 MEASURED.fitError 自注「最近切线规则未通过」）",
+   "refactored": "第 58 批加 bakeCellLUT：23 条 90−8k 轨迹逐采样点写格子、后写覆盖、格点直接读角；平均 1.079221°，69/77 在 1.5° 内，超出的 8 支：(0,-3) 实测 74.3° 读 82°；(2,-2) 实测 42.1° 读 50°；(2,-1) 实测 26.2° 读 34°；(1,0) 实测 0.4° 读 10°；(9,0) 实测 33.3° 读 26°；(4,1) 实测 -5.9° 读 2°；(9,2) 实测 17.6° 读 10°；(8,3) 实测 0.3° 读 2°",
+   "note": "已知残差 8/77：其中 7 支落在两档分界格子上恰差一个 8° 档，其余为实测角本身离最近 90−8k 档 >1.5°（此前已穷举约 1400 种积分 / 格距 / 覆盖次序变体都消不掉），如实登记，不放宽。"
+  },
+  {
+   "kind": "composition",
+   "id": "layer-continue",
+   "metrics": [],
+   "original": "integrate 在 y<−0.01 截断，查表只到发射高度",
+   "refactored": "能力层 continueTo 以 dt 1/120 把每条弧续积分到目标高度 yStop，再在夹住目标的相邻两档之间二分 24 次细化出射角",
+   "note": "表本身（lut.table）与原版逐点一致；续积分与二分细化是显示层为「落到岸格」加的新组合，原版无对应。"
+  }
+ ],
+ "basis": "原版 ballisticlut.js 与重构 ballistic-lut.js 的 integrate / buildLUT / elevationField / apexAnalytic 在同参数下逐点一致；差异是重构新增的烘表格点读法（f02 77 支实测，含 8 支差一档的已知残差）与能力层的续积分细化，实测登记。"
+}

@@ -1,0 +1,266 @@
+{
+ "capability": "effects.splash-rings",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:03:00.465Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-b.mjs",
+ "line": "animals",
+ "sameCriteriaEqual": true,
+ "verdict": "equivalent",
+ "original": [
+  "townscaper-web/REACode/engine/splash.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/life/splash-rings.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r58-c1-layers.js"
+ ],
+ "inputs": {
+  "island": "REACodeRefactoring World(decorateCells(buildQuadGrid({radius:28,hexSize:1}))) + generateTerrain({seed:3})",
+  "sites": "瀑布脚（bottomY 0）0 处 + 贴岸水格每 7 取 1，共 27 处（河道 194 格）",
+  "layer": "重构侧真实运行能力层 FACTORIES.splashrings(host).refresh / update(1/60) × 600 帧，Math.random 换成 mulberry32(1258421)",
+  "original": "原版 createSplash 由同一落点表、同一随机抽取顺序（落点 / 强度 / 间隔）驱动，与层的 update 同式；three 的 generateUUID 也消耗 Math.random，故照层 refresh 同序建一遍瀑布（取落点后丢掉）对齐随机序列",
+  "unit": "另跑 r58-splash 口径：scale 1.2、waterY .1、两次 impact + 一次 pulse，120 帧"
+ },
+ "metrics": [
+  {
+   "id": "sites",
+   "name": "落点数（层 count vs 原版驱动用的落点表）",
+   "original": 27,
+   "refactored": 27,
+   "equal": true
+  },
+  {
+   "id": "impacts",
+   "name": "600 帧内落水次数",
+   "original": 14,
+   "refactored": 14,
+   "equal": true
+  },
+  {
+   "id": "frames.layer",
+   "name": "600 帧逐帧环 mesh 位置 / 缩放 / 不透明度指纹（原版 vs 能力层）",
+   "original": "6360ca6a",
+   "refactored": "6360ca6a",
+   "equal": true
+  },
+  {
+   "id": "frames.firstDiff",
+   "name": "第一处不等帧（−1 = 无）",
+   "original": -1,
+   "refactored": -1,
+   "equal": true
+  },
+  {
+   "id": "frames.module",
+   "name": "同一驱动下原版 vs 重构模块逐帧指纹",
+   "original": "6360ca6a",
+   "refactored": "6360ca6a",
+   "equal": true
+  },
+  {
+   "id": "stats",
+   "name": "每秒 stats()（active / kinds / maxRadius / clock）",
+   "original": [
+    {
+     "active": 5,
+     "kinds": {
+      "ring": 5
+     },
+     "maxRadius": 1.27,
+     "clock": 1
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 1.146,
+     "clock": 2
+    },
+    {
+     "active": 7,
+     "kinds": {
+      "ring": 6,
+      "foam": 1
+     },
+     "maxRadius": 1.281,
+     "clock": 3
+    },
+    {
+     "active": 4,
+     "kinds": {
+      "ring": 4
+     },
+     "maxRadius": 1.903,
+     "clock": 4
+    },
+    {
+     "active": 8,
+     "kinds": {
+      "ring": 7,
+      "foam": 1
+     },
+     "maxRadius": 1.862,
+     "clock": 5
+    },
+    {
+     "active": 5,
+     "kinds": {
+      "ring": 5
+     },
+     "maxRadius": 1.588,
+     "clock": 6
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 0.916,
+     "clock": 7
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 1.094,
+     "clock": 8
+    },
+    {
+     "active": 5,
+     "kinds": {
+      "ring": 5
+     },
+     "maxRadius": 1.547,
+     "clock": 9
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 1.095,
+     "clock": 10
+    }
+   ],
+   "refactored": [
+    {
+     "active": 5,
+     "kinds": {
+      "ring": 5
+     },
+     "maxRadius": 1.27,
+     "clock": 1
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 1.146,
+     "clock": 2
+    },
+    {
+     "active": 7,
+     "kinds": {
+      "ring": 6,
+      "foam": 1
+     },
+     "maxRadius": 1.281,
+     "clock": 3
+    },
+    {
+     "active": 4,
+     "kinds": {
+      "ring": 4
+     },
+     "maxRadius": 1.903,
+     "clock": 4
+    },
+    {
+     "active": 8,
+     "kinds": {
+      "ring": 7,
+      "foam": 1
+     },
+     "maxRadius": 1.862,
+     "clock": 5
+    },
+    {
+     "active": 5,
+     "kinds": {
+      "ring": 5
+     },
+     "maxRadius": 1.588,
+     "clock": 6
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 0.916,
+     "clock": 7
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 1.094,
+     "clock": 8
+    },
+    {
+     "active": 5,
+     "kinds": {
+      "ring": 5
+     },
+     "maxRadius": 1.547,
+     "clock": 9
+    },
+    {
+     "active": 3,
+     "kinds": {
+      "ring": 3
+     },
+     "maxRadius": 1.095,
+     "clock": 10
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "dispose",
+   "name": "dispose 后场景残留",
+   "original": 0,
+   "refactored": 0,
+   "equal": true
+  },
+  {
+   "id": "unit",
+   "name": "r58-splash 口径 120 帧指纹与 stats",
+   "original": {
+    "hash": "57812923",
+    "stats": {
+     "active": 0,
+     "kinds": {},
+     "maxRadius": 0,
+     "clock": 2
+    }
+   },
+   "refactored": {
+    "hash": "57812923",
+    "stats": {
+     "active": 0,
+     "kinds": {},
+     "maxRadius": 0,
+     "clock": 2
+    }
+   },
+   "equal": true
+  }
+ ],
+ "diffs": [],
+ "basis": "重构 splash-rings.js 是原版 engine/splash.js 的逐字移植；能力层真实运行的逐帧环状态与原版在同一落点 / 随机序列下逐帧相同。"
+}

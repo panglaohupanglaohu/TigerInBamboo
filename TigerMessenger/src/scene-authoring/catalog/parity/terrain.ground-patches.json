@@ -1,0 +1,244 @@
+{
+ "capability": "terrain.ground-patches",
+ "schemaVersion": 1,
+ "parityVersion": 1,
+ "generatedAt": "2026-12-07T18:00:01.531Z",
+ "generator": "TigerMessenger/tools/refactor/reg-parity-d.mjs",
+ "line": "terrain",
+ "sameCriteriaEqual": false,
+ "verdict": "diff-registered",
+ "original": [
+  "townscaper-web/REACode/src/groundpatches.js"
+ ],
+ "refactored": [
+  "townscaper-web/REACodeRefactoring/src/terrain/ground-patches.js",
+  "townscaper-web/REACodeRefactoring/src/capabilities/r61-layers.js"
+ ],
+ "inputs": {
+  "boxes": [
+   {
+    "x0": 0,
+    "y0": 0,
+    "x1": 400,
+    "y1": 300
+   },
+   {
+    "x0": -50,
+    "y0": 20,
+    "x1": 130,
+    "y1": 240
+   },
+   {
+    "x0": 10,
+    "y0": 10,
+    "x1": 90,
+    "y1": 70
+   }
+  ],
+  "opts": [
+   {
+    "seed": 5
+   },
+   {
+    "seed": 11,
+    "cell": 28,
+    "jitter": 0.2
+   },
+   {
+    "seed": 23,
+    "jitter": 0.5
+   }
+  ],
+  "seamImages": "160×120 合成图：40px 格、2px 橄榄缝、两族色棋盘（k=0/1）",
+  "world": "r57-build-helpers testWorld()（mesaWorld(7) 没有 yardCells 院子格，换 r61 测试同款建筑岛）；R r61.js yardCells 选格，cellBox/pxToWorld/inCell 按 r61-layers.js 读码复现、两边共用",
+  "yardCells": 84
+ },
+ "metrics": [
+  {
+   "id": "PATCH",
+   "name": "PATCH 实测常量",
+   "original": {
+    "cream": [
+     253,
+     247,
+     190
+    ],
+    "ochre": [
+     240,
+     220,
+     100
+    ],
+    "seam": [
+     118,
+     112,
+     55
+    ],
+    "cell": 40,
+    "seamW": 1.5,
+    "innerDarken": 0.07,
+    "target": {
+     "seamPct": 10.2,
+     "seamRun": 2
+    }
+   },
+   "refactored": {
+    "cream": [
+     253,
+     247,
+     190
+    ],
+    "ochre": [
+     240,
+     220,
+     100
+    ],
+    "seam": [
+     118,
+     112,
+     55
+    ],
+    "cell": 40,
+    "seamW": 1.5,
+    "innerDarken": 0.07,
+    "target": {
+     "seamPct": 10.2,
+     "seamRun": 2
+    }
+   },
+   "equal": true
+  },
+  {
+   "id": "buildPatches",
+   "name": "buildPatches 3 框 × 3 组参数",
+   "original": [
+    "c9888fa9",
+    "e7efb278",
+    "e005df05",
+    "0f99b570",
+    "e4f613cc",
+    "88f51e9e",
+    "efb0d0fc",
+    "82c3e02b",
+    "c26d9a2f"
+   ],
+   "refactored": [
+    "c9888fa9",
+    "e7efb278",
+    "e005df05",
+    "0f99b570",
+    "e4f613cc",
+    "88f51e9e",
+    "efb0d0fc",
+    "82c3e02b",
+    "c26d9a2f"
+   ],
+   "equal": true
+  },
+  {
+   "id": "drawPatches",
+   "name": "drawPatches 假 ctx 调用序列（默认 / 无暗化 / 粗缝）",
+   "original": [
+    {
+     "calls": 2330,
+     "hash": "7bee9fc8",
+     "ret": null
+    },
+    {
+     "calls": 1580,
+     "hash": "37ddfe25",
+     "ret": null
+    },
+    {
+     "calls": 2330,
+     "hash": "412d30ea",
+     "ret": null
+    }
+   ],
+   "refactored": [
+    {
+     "calls": 2330,
+     "hash": "7bee9fc8",
+     "ret": null
+    },
+    {
+     "calls": 1580,
+     "hash": "37ddfe25",
+     "ret": null
+    },
+    {
+     "calls": 2330,
+     "hash": "412d30ea",
+     "ret": null
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "seamStats",
+   "name": "seamStats 合成像素图 2 张",
+   "original": [
+    {
+     "seamPct": 9.75,
+     "runMedian": 2,
+     "runN": 456
+    },
+    {
+     "seamPct": 9.75,
+     "runMedian": 2,
+     "runN": 456
+    }
+   ],
+   "refactored": [
+    {
+     "seamPct": 9.75,
+     "runMedian": 2,
+     "runN": 456
+    },
+    {
+     "seamPct": 9.75,
+     "runMedian": 2,
+     "runN": 456
+    }
+   ],
+   "equal": true
+  },
+  {
+   "id": "pixelDiff",
+   "name": "pixelDiff(A,B) / (A,A)",
+   "original": [
+    90.25,
+    0
+   ],
+   "refactored": [
+    90.25,
+    0
+   ],
+   "equal": true
+  },
+  {
+   "id": "world.count",
+   "name": "testWorld 84 个院子格上的色斑数",
+   "original": 388,
+   "refactored": 388,
+   "equal": true
+  },
+  {
+   "id": "world.position",
+   "name": "显示层三角顶点（Float32）",
+   "original": "92c7af47",
+   "refactored": "92c7af47",
+   "equal": true
+  }
+ ],
+ "diffs": [
+  {
+   "kind": "scope",
+   "id": "world-adapter",
+   "original": "只有 2D 画布 lab",
+   "refactored": "r61-layers groundpatches 把 buildPatches 色斑缩边成薄片铺到院子格",
+   "note": "世界接线是重构新增；落点一致下原版 buildPatches 拼出的顶点与显示层逐值相同",
+   "metrics": []
+  }
+ ],
+ "basis": "画布生成 / 绘制 / 统计逐值对拍 + 显示层顶点对拍"
+}
