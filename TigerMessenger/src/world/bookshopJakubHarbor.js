@@ -99,14 +99,28 @@ export function buildJakubRaisedHarbor({root,R=160,g,occ,colliders=null,platform
  function len2(v){return v;}
 
  // ---- 3c. arched stone bridge carrying the freight loop over the front-left sea
- {const P=RAIL_CONNECTOR,decks=[],piers=[],walls=[],archL=[];let acc=0;
+ // Level crossing where it crosses the Duke wharf walkway: there the track
+ // drops to grade (bookshopRailRaiseFlat dip) on a low stone causeway and runs
+ // embedded in plank pavement between bollards — pedestrians cross the rails
+ // on foot instead of ducking under the bridge.
+ {const P=RAIL_CONNECTOR,decks=[],piers=[],walls=[],archL=[],crossRamps=[],crossPosts=[],crossCaps=[];let acc=0;
   for(let i=1;i<P.length;i++){const[ax,az]=P[i-1],[bx,bz]=P[i],len=Math.hypot(bx-ax,bz-az),n=Math.ceil(len/2),yaw=Math.atan2(bx-ax,bz-az);
    for(let k=0;k<n;k++){const x=ax+(bx-ax)*(k+.5)/n,z=az+(bz-az)*(k+.5)/n;acc+=len/n;if(bookshopSiteRadius(x,z)<100.2)continue;
+    const raise=bookshopRailRaiseFlat(x,z);
+    if(raise<4.6){
+     const m=seat(x,z,yaw,-2);crossRamps.push(off(m,0,(raise+2.2)/2,0,1,raise+2.2,len/n+.06));
+     if(raise<.6){crossCaps.push(off(m,0,raise+.26,0,1,1,len/n+.06));if(Math.round(acc/2)%2===0)for(const sx of[-1,1])crossPosts.push(off(m,sx*5.3,raise+.2,0));}
+     continue;}
     const m=seat(x,z,yaw,.9+H-.95);decks.push(off(m,0,0,0,1,1,len/n+.06));for(const sx of[-1,1])walls.push(off(m,sx*5.6,.75,0,1,1,len/n+.06));
     if(Math.round(acc/2)%3===0){const mp=seat(x,z,yaw,-3);piers.push(off(mp,0,(.9+H-.95-.6+3)/2,0,1,(.9+H-.95-.6+3),1));}}}
   instanced(new THREE.BoxGeometry(11.6,1.2,1),M.stone,decks,'jakub-freight-bridge-deck');
   instanced(new THREE.BoxGeometry(.35,.9,1),M.cap,walls,'jakub-freight-bridge-parapet');
   instanced(new THREE.BoxGeometry(9.5,1,1.6),M.stoneDark,piers,'jakub-freight-bridge-piers');
+  instanced(new THREE.BoxGeometry(10.4,1,len2(1.0)),M.stoneDark,crossRamps,'jakub-freight-crossing-causeway');
+  instanced(new THREE.BoxGeometry(9.6,.08,1),M.deck,crossCaps,'jakub-freight-crossing-planks');
+  instanced(new THREE.CylinderGeometry(.09,.12,1.15,6).translate(0,.575,0),M.iron,crossPosts,'jakub-freight-crossing-posts');
+  if(crossPosts.length){glow(at(crossPosts[0],0,1.5,0),2.4);glow(at(crossPosts[crossPosts.length-1],0,1.5,0),2.4);}
+  stats.crossingSlabs=crossCaps.length;
   stats.bridgeSpans=decks.length;}
 
  // ---- 4. lower wharf deck, piles, platforms ----------------------------------

@@ -10,10 +10,10 @@
 //   矛队旗放大 ×2.5、明黄旗面「龍」字 = 龙纛；三队目标格沿旧城 → 登陆滩逐段前移（前排站稳再进）。
 //   望纛而进：纛 3 格内的守军眩晕时间减半；溃退：上岸维京人阵亡过半或龙纛推到滩头 → 维京人回船，两船起锚离开。
 import * as THREE from 'three';
-import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r6';
+import { ReaBattleStage, SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r7';
 import { romanizeMossDefenders } from './mossDefenders.js';
 import { createVikingWarshipBoat } from './vikingWarshipBoat.js';
-import { createDragonRig, syncDragonRig, cavalryFootprint } from './dragonRig.js?v=cav-r1';
+import { createDragonRig, syncDragonRig, cavalryFootprint } from './dragonRig.js?v=cav-r2';
 import { sfxDragonHorn, sfxWarDrumBeat } from '../../audio/worldSfx.js';
 import { setCitadelWarBgm } from '../../audio/sfx.js';
 import { repairReach } from '../../vendor/townscaper-rea-refactoring/src/terrain/walk-reach.js';
@@ -117,6 +117,8 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
     if (!pike) return;
     const cloth = pike.flag.userData.cloth; cloth.material.map = dragonBannerTexture(); cloth.material.needsUpdate = true;
     pike.members[0].bodyScale = 1.25;   // 纛手
+    // 旗杆顶的白色菱形标记（REA 选队标记）悬在骑兵头顶像飞掷物——龙纛三队不画
+    for (const sq of [pike, foot, bow]) if (sq) sq.flag.userData.marker.visible = false;
     // 推进线：旧城 → 最近的登陆滩，分 5 段
     const beach = landing.length ? landing[0] : null;
     // REA walk-reach：旧城 → 滩头沿忽略高度的 BFS 路线把每条崖边低侧加台 / 高侧削台，

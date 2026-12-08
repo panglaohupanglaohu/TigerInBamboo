@@ -4,7 +4,7 @@
 // 步兵形象（createDragonSoldier）保留，`createDragonRig(stage, kind, { mounted: false })` 可取回。
 import * as THREE from 'three';
 import { createDragonSoldier, createDragonCavalry, animateDragonCavalry } from './dragonSoldier.js?v=cav-r1';
-import { SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r6';
+import { SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r7';
 
 const DRAGON_SCALE = 3;        // 用户指定：步兵放大 3 倍
 const CAVALRY_SCALE = 2.4;     // 骑士身高倍率：人马合计高约 3.0/2.1 × 2.4 × 1.2 ≈ 4.1 m，与原 3.6 m 步兵同一视觉量级
@@ -27,7 +27,7 @@ export function createDragonRig(stage, kind, { mounted = true } = {}) {
 /** 骑兵占地（舞台单位）：lat = 并排间距，dep = 前后间距，radius = 分离半径。阵型按这个排，马不叠马。 */
 export function cavalryFootprint(stage) {
   const k = (CAVALRY_SCALE * SOLDIER_HEIGHT_M / stage.scale) / 2.1, half = 0.72 * 0.67 * k, len = 3.1 * 0.67 * k;
-  return { lat: half * 2 * 1.25, dep: len * 1.12, radius: half * 1.05 };
+  return { lat: half * 2 * 1.7, dep: len * 1.3, radius: half * 1.05 };
 }
 
 const turn = (a, b, m) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + Math.max(-m, Math.min(m, d)); };
@@ -49,5 +49,11 @@ export function syncDragonRig(stage, u) {
   c.horse.visible = !afloat;                                     // 登舰：马留在岸上，骑士上船
   c.rider.position.y = afloat ? -0.2 : c.rider.position.y;
   r.rotation.set(0, rig.face, u.dead ? Math.PI / 2 : 0, 'YXZ');   // 阵亡：连人带马侧倒
-  if (!u.dead && !afloat) animateDragonCavalry(r, Math.min(1, rig.speed / 0.85), dt, now);
+  if (!u.dead && !afloat) {
+    if ((u.cd ?? 0) > (rig.cdPrev ?? 0)) rig.recoil = 1;          // 出手（放箭 / 挥击）→ 上身前倾顿一下
+    rig.cdPrev = u.cd ?? 0;
+    animateDragonCavalry(r, Math.min(1, rig.speed / 0.85), dt, now);
+    rig.recoil = Math.max(0, (rig.recoil || 0) - dt * 4);
+    c.rider.rotation.x += rig.recoil * 0.2;
+  }
 }

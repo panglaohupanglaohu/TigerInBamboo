@@ -1120,7 +1120,8 @@ export class Battle {
         if (a.trail) a.trail.visible = false;   // 落定后轨迹线收掉，只留插在地上的箭
         const tg = a.target;
         const bodyScale = tg.bodyScale ?? 1;
-        if (!tg.dead && Math.hypot(tg.x - x, tg.y+.08*bodyScale-y, tg.z - z) < 0.18*bodyScale) { this._arrowAura = a.shooter?.tmAura ? 1.25 : 1; this.#hit(tg, null); this._arrowAura = 1; if (tg.dead) this.#creditKill(tg, a.shooter); a.mesh.visible = false; }
+        const vo2 = this.view.visualOffset ? this.view.visualOffset(tg.x, tg.z) : 0, tgY = tg.y + vo2 + (tg.tmRig?.userData?.rig?.mounted ? 0.2 : 0.08 * bodyScale);
+        if (!tg.dead && Math.hypot(tg.x - x, tgY - y, tg.z - z) < 0.18 * bodyScale) { this._arrowAura = a.shooter?.tmAura ? 1.25 : 1; this.#hit(tg, null); this._arrowAura = 1; if (tg.dead) this.#creditKill(tg, a.shooter); a.mesh.visible = false; }
         else {
           // 射空：落在船上 → 粘在船上随船走（946660607008403456）；否则插在地上
           const boat = this.boats.find((b) => Math.hypot(b.mesh.position.x - x, b.mesh.position.z - z) < 0.6);
@@ -1582,8 +1583,10 @@ export class Battle {
     const m = new THREE.Mesh(this.arrowGeo, this.arrowMat);
     this.group.add(m);
     const lead = 0.25;
-    const to = [foe.x + (Math.random() - 0.5) * lead, foe.y + 0.08*(foe.bodyScale??1), foe.z + (Math.random() - 0.5) * lead];
-    const from = [u.x, u.y + 0.15*(u.bodyScale??1), u.z];
+    // [TM] 箭沿可见地面飞：u.y 是未做山体修正的舞台高度；骑手目标点取马鞍上的弓位，否则箭从马腹/地里射出
+    const vo = this.view.visualOffset || null, lift = (x) => x.tmRig?.userData?.rig?.mounted ? 0.26 : 0.15 * (x.bodyScale ?? 1), aim = (x) => x.tmRig?.userData?.rig?.mounted ? 0.2 : 0.08 * (x.bodyScale ?? 1);
+    const to = [foe.x + (Math.random() - 0.5) * lead, foe.y + (vo ? vo(foe.x, foe.z) : 0) + aim(foe), foe.z + (Math.random() - 0.5) * lead];
+    const from = [u.x, u.y + (vo ? vo(u.x, u.z) : 0) + lift(u), u.z];
     const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
     const contract = this.shotContract;
     const shot = pickBallisticShot(this.projectileTable??defaultBallisticTable, dist, to[1] - from[1],

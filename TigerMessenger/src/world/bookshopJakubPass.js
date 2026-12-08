@@ -14,7 +14,7 @@ import {buildJakubRelief} from './bookshopJakubRelief.js';
 // Every placement is tested against an occupancy grid rasterized from the
 // already-built scene, so trees and lamps never land on rails, roads or props.
 // Disable with ?bookshopJakub=0.
-export const JAKUB_PASS_VERSION='jakub-bookshop-v5';
+export const JAKUB_PASS_VERSION='jakub-bookshop-v6';
 const PLAZA_Z=32,ROADS=[-2.15,Math.PI,2.15];
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s);};
 const angleGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
@@ -50,11 +50,13 @@ function buildOccupancy(scene,root,R,skip){
   }
   return marked;
  };
- // Rail infrastructure is a hard corridor: sleepers, rails, piers and embankments claim
- // `obj`+`low` cells regardless of the surface-height window, so track that descends
- // below town grade still keeps vegetation and props off its bed.
+ // Rail infrastructure is rasterized into its own `railG` layer, regardless of the
+ // surface-height window. It must NOT be written into `obj` / `low`: those gate the DUKE
+ // berth, wharf and terrace piers (a rail-stamped `low` cell removed the DUKE and with it
+ // the Viking campaign). Props are kept off the track by the polyline gate in spot() and
+ // by the post-build corridor sweep, which measure the real geometry.
  const RAIL_INFRA=/tram-static|sleeper|rail-embankment|freight-bridge|freight-spur|approach-support/i;
- let railMeshes=0,railCells=0;
+ let railMeshes=0,railCells=0;const railG=new Uint8Array(obj.length);
  scene.traverse(o=>{
   if(!o.isMesh||!o.geometry?.attributes?.position)return;
   for(let p=o;p;p=p.parent)if(p===skip)return;
@@ -64,6 +66,7 @@ function buildOccupancy(scene,root,R,skip){
   sph.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
   if(sph.radius>260||sph.center.distanceTo(centre)>sph.radius+125)return;
   if(rail){railMeshes++;}
+  let vis=true;for(let p=o;p;p=p.parent)if(!p.visible){vis=false;break;} // hidden tram spans feed railG only, never obj/path/low
   const pos=o.geometry.attributes.position,idx=o.geometry.index,count=o.isInstancedMesh?o.count:1;
   if(pos.count>400000)return;
   for(let k=0;k<count;k++){
@@ -78,7 +81,7 @@ function buildOccupancy(scene,root,R,skip){
     const ia=idx?idx.getX(t*3):t*3,ib=idx?idx.getX(t*3+1):t*3+1,ic=idx?idx.getX(t*3+2):t*3+2;
     const a=pts[ia],b=pts[ib],c=pts[ic];if(!a||!b||!c)continue;
     const hi=Math.max(a[2],b[2],c[2]),lo=Math.min(a[2],b[2],c[2]);
-    if(rail){railCells+=tri(a,b,c,obj);tri(a,b,c,low);continue;}
+    if(rail){railCells+=tri(a,b,c,railG);if(!vis||hi<-.2||lo>25)continue;}
     if(hi<-.2||lo>25)continue;
     tri(a,b,c,hi<.13?path:obj);if(lo<2.6&&hi>.13)tri(a,b,c,low);
    }
@@ -92,13 +95,14 @@ function buildOccupancy(scene,root,R,skip){
   const pm=inv.clone().multiply(tramRoot.matrixWorld);
   for(const poly of corridor)for(const pt of poly){
    v.copy(pt).applyMatrix4(pm);const q=project(v);if(!q)continue;
-   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const k=cell(q[0]+dx,q[1]+dz);if(k>=0){obj[k]=1;low[k]=1;}}
+   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const k=cell(q[0]+dx,q[1]+dz);if(k>=0)railG[k]=1;}
   }
  }
  const clear=(x,z,r,allowPath=false)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r+.5)continue;const k=cell(x+dx,z+dz);if(k<0)return false;if(obj[k])return false;if(!allowPath&&path[k])return false;}return true;};
  const claim=(x,z,r)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r)continue;const k=cell(x+dx,z+dz);if(k>=0)obj[k]=1;}};
  const clearLow=(x,z,r)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r+.5)continue;const k=cell(x+dx,z+dz);if(k<0||low[k])return false;}return true;};
- return {clear,claim,clearLow,obj,path,low,N,MINX,MINZ,railMeshes,railCells,hasTramRoot:!!tramRoot};
+ const clearRail=(x,z,r)=>{for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++){if(dx*dx+dz*dz>r*r+.5)continue;const k=cell(x+dx,z+dz);if(k>=0&&railG[k])return false;}return true;};
+ return {clear,claim,clearLow,clearRail,obj,path,low,rail:railG,N,MINX,MINZ,railMeshes,railCells,hasTramRoot:!!tramRoot};
 }
 
 function seatMatrix(root,x,z,yaw,scale,R,lift=.9,out=new THREE.Matrix4()){

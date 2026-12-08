@@ -41,7 +41,14 @@ export function bookshopRailRaiseFlat(x,z){
  if(!BOOKSHOP_RAISE)return 0;
  const a=nearPolyline(RAIL_ARRIVAL,x,z);if(a.d<7)return BOOKSHOP_RAISE*a.s;
  const e=nearPolyline(RAIL_EXIT,x,z);if(e.d<7)return BOOKSHOP_RAISE*(1-e.s);
- if(nearPolyline(RAIL_CONNECTOR,x,z).d<7)return BOOKSHOP_RAISE;
+ const c=nearPolyline(RAIL_CONNECTOR,x,z);
+ if(c.d<7){
+  // Level crossing: where the freight loop crosses the Duke wharf walkway it
+  // drops to grade and runs embedded in the pavement, so the boarding route
+  // crosses the rails on a marked crossing instead of ducking under the bridge.
+  const r=bookshopSiteRadius(x,z),dip=raiseSmooth(r,101,104)*(1-raiseSmooth(r,109,114));
+  return BOOKSHOP_RAISE*(1-dip);
+ }
  return siteRaise(x,z);
 }
 export function bookshopRaiseFlat(x,z){

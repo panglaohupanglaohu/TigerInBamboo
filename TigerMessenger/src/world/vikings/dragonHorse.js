@@ -130,7 +130,7 @@ export function animateDragonHorse(root, drive, dt, time) {
   }
   h.bob = g > .03 ? Math.abs(Math.sin(h.phase)) * (canter ? .11 : .05) * Math.min(1, g * 2) + (air === 4 ? .05 : 0) : 0;
   h.body.position.y = h.bob; h.neck.position.y = 1.76 + h.bob; h.tail.position.y = 1.9 + h.bob;
-  h.neck.rotation.x += ((g > .03 ? .2 + g * .22 + Math.sin(h.phase) * .05 : .1 + Math.sin(time * .7 + h.phase) * .05) - h.neck.rotation.x) * k;
+  h.neck.rotation.x += ((g > .03 ? .12 + g * .14 + Math.sin(h.phase) * .05 : .1 + Math.sin(time * .7 + h.phase) * .05) - h.neck.rotation.x) * k;
   h.neck.rotation.z = Math.sin(time * .43 + h.phase) * .03 * (1 - g);
   h.tail.rotation.x += ((.04 + g * .8) - h.tail.rotation.x) * k;
   h.tail.rotation.z = Math.sin(time * (1.4 + g * 3) + h.phase) * (.09 + g * .12);

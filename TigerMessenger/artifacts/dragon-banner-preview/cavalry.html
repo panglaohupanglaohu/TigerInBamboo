@@ -23,7 +23,7 @@ scene.add(new THREE.HemisphereLight('#ffffff', '#7a6a50', 1.3));
 const sun = new THREE.DirectionalLight('#fff4da', 2.4); sun.position.set(-6, 12, 8); sun.castShadow = true; sun.shadow.camera.left = sun.shadow.camera.bottom = -14; sun.shadow.camera.right = sun.shadow.camera.top = 14; sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ color: '#b9a57a', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const roles = ['banner', 'pike', 'pike', 'pike', 'foot', 'foot', 'foot', 'bow', 'bow', 'bow'], kinds = { banner: 'pike', pike: 'pike', foot: 'foot', bow: 'bow' };
-const probe = createDragonCavalry('foot').userData.cavalry, fp = { lat: probe.halfWidth * 2 * 1.25, dep: probe.length * 1.12 };
+const probe = createDragonCavalry('foot').userData.cavalry, fp = { lat: probe.halfWidth * 2 * 1.7, dep: probe.length * 1.3 };
 const plan = cavalrySlots(10, 0, shape, fp), members = roles.map((r, i) => ({ tmRole: r, x: Math.cos(i) * 3, z: Math.sin(i) * 3 })), slots = assignCavalry(members, plan, { x: 0, z: 0 });
 const rigs = roles.map((r, i) => { const c = createDragonCavalry(kinds[r]); c.position.set(slots[i].x, 0, slots[i].z); c.rotation.y = slots[i].hold; scene.add(c); return c; });
 const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 200);

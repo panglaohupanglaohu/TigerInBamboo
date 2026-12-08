@@ -123,7 +123,7 @@ export function cavalrySlots(n, face, shape = 'line', { lat = 0.3, dep = 0.55 } 
     banner = 0;
   } else if (shape === 'wedge') {
     let r = 0, left = n;
-    while (left > 0) { const w = Math.min(left, r + 1); for (let c = 0; c < w; c++) raw.push({ l: (c - (w - 1) / 2) * lat * 1.08, f: -r * dep * 0.82, rank: r }); left -= w; r++; }
+    while (left > 0) { const w = Math.min(left, r + 1); for (let c = 0; c < w; c++) raw.push({ l: (c - (w - 1) / 2) * lat * 1.08, f: -r * dep * 0.9, rank: r }); left -= w; r++; }
     const mid = raw.filter((s) => s.rank === Math.min(2, r - 1)); banner = raw.indexOf(mid[Math.floor(mid.length / 2)]);
   } else if (shape === 'column') {
     for (let i = 0; i < n; i++) { const row = Math.floor(i / 2), last = i === n - 1 && n % 2 === 1; raw.push({ l: last ? 0 : (i % 2 ? 0.5 : -0.5) * lat, f: -row * dep, rank: row }); }
