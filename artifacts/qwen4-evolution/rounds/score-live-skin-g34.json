@@ -1,0 +1,38 @@
+{
+ "live": {
+  "skin": "tiger-skin-g34-mxjtyhi1",
+  "motion": "tiger-motion-g9-mxjtg24h",
+  "main": "tiger-family-g4"
+ },
+ "promotedAt": "2026-12-12T11:12:58+08:00",
+ "scoredAt": "2026-12-12T11:18+08:00",
+ "run": "multi_pounce_score2.cjs live-skin-g34 N=3 settle 30s, snow",
+ "obs": {
+  "momSide": "完整，四肢头身正常",
+  "momTop": "躯干比例正常，无拉长/分段鼓包",
+  "cub": "距母虎 31–33m，在溪水中，'追赶母虎'",
+  "momHoriz": "9.47→8.88/8.79/8.87/late 8.86（3次扑食后稳定）",
+  "nan": false,
+  "pageerrors": 0
+ },
+ "tigerSpecial": {
+  "model": 14,
+  "material": 8,
+  "color": 8,
+  "skeleton": 13,
+  "motion": 14,
+  "habit": 11,
+  "follow": 3,
+  "total": 71,
+  "pass": false,
+  "gates": {
+   "dist_le3_majority": false,
+   "zero_visible_breakage": true
+  }
+ },
+ "verdict": "FAIL",
+ "pending": [
+  "tiger-family-g8 (running)",
+  "tiger-skin-g35 ghost/trail (queued)"
+ ]
+}

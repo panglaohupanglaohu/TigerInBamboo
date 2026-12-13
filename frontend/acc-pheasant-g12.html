@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><title>acc pheasant g12</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting pheasant g12...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'pheasant-g12-mxm7jdxq'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d||!d.pheasants||!d.pheasants.length)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],states:new Set(),displayEntries:0,displaySecs:0,maxTailYawDev:0,maxTailYawDisplay:0,maxGaitK:0,maxTremor:0,prev:new Map(),samples:[]};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<135)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000;
+  const ps=d.pheasants;
+  ps.forEach((p,i)=>{
+   const st=String(p.state);A.states.add(st);
+   if(st==='展示'&&A.prev.get(i)!=='展示')A.displayEntries++;
+   if(st==='展示')A.displaySecs+=0.25;
+   A.prev.set(i,st);
+   if(typeof p._gaitK==='number')A.maxGaitK=Math.max(A.maxGaitK,Math.abs(p._gaitK));
+   if(typeof p._tremor==='number')A.maxTremor=Math.max(A.maxTremor,Math.abs(p._tremor));
+   for(const tf of (p.tailFeathers||[])){
+    const dev=Math.abs(tf.pivot.rotation.y-(tf.baseYaw||0));
+    A.maxTailYawDev=Math.max(A.maxTailYawDev,dev);
+    if(st==='展示'||p._displayOn)A.maxTailYawDisplay=Math.max(A.maxTailYawDisplay,dev);
+   }
+  });
+  // follow displaying pheasant if any else first
+  const p=ps.find(x=>String(x.state)==='展示')||ps[0];
+  const gp=p.group?p.group.position:p.pos;
+  if(gp&&d.camera&&d.controls){
+   d.controls.target.set(gp.x,gp.y+0.25,gp.z);
+   d.camera.position.set(gp.x+2.6,gp.y+1.4,gp.z+2.6);
+   d.camera.lookAt(gp.x,gp.y+0.25,gp.z);
+  }
+  o.textContent='ACC pheasant-g12 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+
+   ' states='+[...A.states].join(',')+' displayEntries='+A.displayEntries+' displaySecs='+A.displaySecs.toFixed(1)+
+   ' maxTailYawDisplay='+A.maxTailYawDisplay.toFixed(3)+' maxGaitK='+A.maxGaitK.toFixed(3)+' maxTremor='+A.maxTremor.toFixed(3)+' cur='+String(p.state);
+  if(el>=125){clearInterval(iv);
+   const R={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,errors:A.errors,
+    states:[...A.states],displayEntries:A.displayEntries,displaySecs:+A.displaySecs.toFixed(1),
+    maxTailYawDev:+A.maxTailYawDev.toFixed(3),maxTailYawDisplay:+A.maxTailYawDisplay.toFixed(3),
+    maxGaitK:+A.maxGaitK.toFixed(3),maxTremor:+A.maxTremor.toFixed(3),pheasants:ps.length};
+   document.title='ACC_DONE pheasant-g12';o.textContent='ACC_DONE '+JSON.stringify(R);}
+ },250);
+}
+</script>

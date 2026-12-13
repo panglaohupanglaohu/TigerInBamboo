@@ -1,0 +1,34 @@
+{
+ "live": {
+  "skin": "tiger-skin-g34-mxjtyhi1",
+  "motion": "tiger-motion-g9-mxjtg24h",
+  "main": "tiger-family-g8-mxjtyhiq"
+ },
+ "promotedAt": "2026-12-12T11:22:24+08:00",
+ "scoredAt": "2026-12-12T11:25+08:00",
+ "run": "multi_pounce_score2.cjs N=3 settle 30s snow + measure_cub.cjs 12 samples",
+ "obs": {
+  "afterPounces": "3次扑食+30s后 距母1.05m，母幼同框、幼虎在母虎腹下/身侧紧贴（依偎随行），模型完整；俯视母虎比例正常，无拉长",
+  "followSamples": "新开页面 12 次采样(1.5s间隔): 2.05,4.99,8.06,6.98,5.43,4.10,3.48,3.79,3.42,7.91,11.14,8.14；≤3m 仅 1/12，均值5.79，最大11.14",
+  "overlap": "扑食后幼虎与母虎身体重叠穿插，幼虎像贴在母虎腿下",
+  "pageerrors": 0,
+  "nan": false
+ },
+ "tigerSpecial": {
+  "model": 14,
+  "material": 8,
+  "color": 8,
+  "skeleton": 13,
+  "motion": 14,
+  "habit": 11,
+  "follow": 7,
+  "total": 75,
+  "pass": false,
+  "gates": {
+   "dist_le3_majority": false,
+   "follow_ge13": false,
+   "zero_visible_breakage": true
+  }
+ },
+ "verdict": "FAIL"
+}

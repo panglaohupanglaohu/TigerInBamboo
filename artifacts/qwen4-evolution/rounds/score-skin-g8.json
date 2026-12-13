@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-12T01:23:39.972Z",
+  "genId": "tiger-skin-g8-mxjq2kyw",
+  "qwen4": true,
+  "kicked_at_local": "2026-12-12 09:14:35 +0800",
+  "finished_at_utc": "2026-12-12T01:16:44.891Z",
+  "promoted": false,
+  "model_integrity": "FAIL",
+  "runtime_errors": [
+    "fixM.applyToVector3 is not a function"
+  ],
+  "observations": [
+    "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+    "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+    "相对 g7 未通过模型完整性硬门 → 不晋升"
+  ],
+  "tiger_special_estimate": {
+    "total": 50,
+    "pass": false,
+    "note": "runtime regression + visible breakage; model/skeleton capped"
+  }
+}

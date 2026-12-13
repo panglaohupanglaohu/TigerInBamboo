@@ -1,0 +1,20 @@
+[
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "file",
+  "bytes": 10561
+ },
+ {
+  "path": "tools/static-server.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "import {spawn} from 'child_process';"
+ },
+ {
+  "path": "tools/static-server.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  let p=normalize(join(ROOT,pathname));"
+ }
+]

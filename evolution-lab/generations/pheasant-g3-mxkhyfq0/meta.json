@@ -1,0 +1,55 @@
+{
+  "genId": "pheasant-g3-mxkhyfq0",
+  "assetId": "pheasant",
+  "issueId": "pheasant-3",
+  "gen": 3,
+  "parent": "pheasant-g2-mxkhmsmy",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:15:10.872Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:15:10.874Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:15:10.874Z",
+      "msg": "failed: file not in asset whitelist: frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "pheasant-3",
+    "dimension": "color",
+    "title": "PHEASANT_PLUMAGE 整块调色板是死代码：锦鸡分支根本没把它传进建模函数，两套色板互相打架",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_buildProcedural",
+      "quote": "const built = this.opts.bodyColor != null ? buildAvianBody(params) : buildGoldenPheasant({ height: 0.42 });"
+    },
+    "why_wrong": "上面精心写了 14 项羽色（bodyColor 0xe02a12、capeColor 0xf07818、wingPatchColor 0x2456d8、backColor 0x12a34f…）外加 `shape:{crestCount:7, tailLen:0.68, tailCount:7}`，但锦鸡分支调用 `buildGoldenPheasant({height:0.42})` 时**一个字段都没传**，实际颜色全部来自 GoldenPheasant.js 内部硬编码的 `PAL`。后果：①改 config 换羽色对锦鸡完全无效；②两套色值还不一致（0xe02a12 vs PAL.scarlet 0xc23a22、0x2456d8 vs PAL.blue 0x2f4f96），lab 自定义鸟与锦鸡站在一起色系统割裂；③`shape` 里的冠羽数/尾羽数/尾长永远不生效，形态无法调参。",
+    "goal": "单一色板源：PHEASANT_PLUMAGE 作为可覆盖层真正注入建模函数，删除死代码。",
+    "change": {
+      "file": "frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js",
+      "function": "_buildProcedural / buildGoldenPheasant",
+      "approach": "1) GoldenPheasant.js 把 `const PAL = {...}` 改为 `const BASE_PAL = {...}` 与 `function makePal(over={}){ const p = Object.assign({}, BASE_PAL); if(over.bodyColor) p.scarlet = C(over.bodyColor); if(over.capeColor) p.cape = C(over.capeColor); if(over.backColor) p.green = C(over.backColor); if(over.wingPatchColor) p.blue = C(over.wingPatchColor); if(over.tailBaseColor) p.buff = C(over.tailBaseColor); return p; }`，`buildGoldenPheasant({height, palette, shape})` 内部全部 `PAL.x` 改为闭包 `P.x`。2) bird.js 改为 `buildGoldenPheasant({ height:0.42, palette: PHEASANT_PLUMAGE, shape: PHEASANT_PLUMAGE.shape })`，crestCount/tailCount/tailLen 真正驱动冠羽与尾羽的循环次数与长度。3) 把 PHEASANT_PLUMAGE 的色值对齐到矿物色基准（0xe02a12→0xc23a22 等），并在 config.pheasant.plumage 暴露覆盖入口，支持一键切换白鹇/血雉/环颈雉配色。",
+      "visible_effect": "在 config 里改一个 hex 就能整群换羽色；冠羽/尾羽片数可调；锦鸡与 lab 自定义鸟终于处在同一套色板体系里，同屏不再'两种画风'。",
+      "priority": 1,
+      "risk": "低。属重构+接线，默认 palette 与现 PAL 等价时画面零变化。风险点是 makePal 后所有 `PAL.` 引用需批量替换，建议先全局搜索替换再跑视觉回归。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：红腹锦鸡群。问题：PHEASANT_PLUMAGE 整块调色板是死代码：锦鸡分支根本没把它传进建模函数，两套色板互相打架",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/pheasant-g3-mxkhyfq0/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g2-mxkhmsmy/tiger.html",
+  "createdAt": "2026-12-12T14:15:10.872Z",
+  "finishedAt": "2026-12-12T14:15:10.874Z",
+  "error": "file not in asset whitelist: frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js"
+}

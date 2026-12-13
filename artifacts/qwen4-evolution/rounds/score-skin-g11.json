@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-12T01:37:51.714Z",
+  "genId": "tiger-skin-g11-mxjqs9nd",
+  "qwen4": true,
+  "kicked_at_local": "2026-12-12 09:34:33 +0800",
+  "finished_at_utc": "2026-12-12T01:36:14.438Z",
+  "promoted": false,
+  "model_integrity": "FAIL",
+  "observations": [
+    "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+    "snow-walk-side: still elongated mother + white shards + head blob",
+    "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+    "regression vs some g9 angles → not promoted; next parent back to g9"
+  ],
+  "tiger_special_estimate": {
+    "total": 48,
+    "pass": false
+  }
+}

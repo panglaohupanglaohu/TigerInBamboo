@@ -1,0 +1,259 @@
+{
+  "genId": "tiger-skin-g24-mxjrxpip",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-7",
+  "gen": 24,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:06:46.897Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:16:44.514Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:16:44.515Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:16:44.515Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:18:38.789Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:18:38.822Z",
+      "msg": "syntax gate failed (round 1, base=fresh)"
+    },
+    {
+      "t": "2026-12-12T02:19:55.733Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:19:55.771Z",
+      "msg": "syntax gate failed (round 2, base=incremental)"
+    },
+    {
+      "t": "2026-12-12T02:21:00.597Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:21:00.631Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T02:21:00.633Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 114274,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 15709,
+        "completion_tokens": 14117,
+        "total_tokens": 29826,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10605
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:466\nindZ), bodyWid = Math.max(0.3, gait.width);\n    ^\n\nSyntaxError: Unexpected token ')'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 30584,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 模块级加复用对象（_e/_q2..5/_v3a.._vPole/_mInv.._mCmp/轴常量/P 向量池），aimMatrix、solveTwoBone、tigerLocal 改为零分配。\n2. drive 内所有 new（inv/bodyD/plans/tiltM/headM/pole/E/curl/ear Euler 等）换成复用对象；plans 预分配。\n3. 尾链改弹簧-阻尼：tailPos/tailVel + 躯干 yaw 角速度（3 帧环）驱动目标，梢部刚度低产生行波滞后与过冲，停下后自然衰减。\n4. 情绪权重 moodW 四路交叉淡入 + 0.35s 驻留滞回，耳后压也按权重混合。\n5. 回滚：URL 加 `?tiger=oldsway` → TAIL_DYN_ON=false，尾巴走原纯正弦分支；`?tiger=noscap` 仍保留原开关。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n<<<REPLACE>>>\nconst _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n// ---- tiger-skin-7：每帧零分配的复用对象（全部模块级，drive 内不再 new）----\nconst _e = new THREE.Euler();\nconst _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _q5 = new THREE.Quaternion();\nconst _v3a = new THREE.Vector3(), _v3b = new THREE.Vector3(), _vFwd = new THREE.Vector3(), _vDir = new THREE.Vector3();\nconst _vTip = new THREE.Vector3(), _vC = new THREE.Vector3(), _vPull = new THREE.Vector3(), _vPole = new THREE.Vector3(), _vE = new THREE.Vector3();\nconst _mInv = new THREE.Matrix4(), _mBody = new THREE.Matrix4(), _mBodyD = new THREE.Matrix4(), _mTilt = new THREE.Matrix4();\nconst _mAdj = new THREE.Matrix4(), _mHead = new THREE.Matrix4(), _mTmp = new THREE.Matrix4(), _mRest = new THREE.Matrix4(), _mCmp = new THREE.Matrix4(), _mAim = new THREE.Matrix4();\nconst _one = new THREE.Vector3(1, 1, 1), _X = new THREE.Vector3(1, 0, 0), _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1);\nconst _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hs = new THREE.Vector3();\nconst _pPool = Array.from({ length: 16 }, () => new THREE.Vector3()); let _pI = 0;\nconst P = m => { _pI = (_pI + 1) & 15; return _pPool[_pI].setFromMatrixPosition(m); };\nconst OLD_BODY_INV = OLD.body.clone().invert(), OLD_HEAD_INV = OLD.head.clone().invert();\n// 回滚开关：URL 带 ?tiger=oldsway 时尾巴退回\"纯时间正弦\"的旧行为（等价于改动前）\nconst TAIL_DYN_ON = !(typeof location !== 'undefined' && /tiger=oldsway/.test(location.search || ''));\n<<<END>>>\n<<<SEARCH>>>\nfunction tigerLocal(obj, tigerInv, out = new THREE.Matrix4()) { obj.updateWorldMatrix(true, false); return out.copy(tigerInv).multiply(obj.matrixWorld); }\n\n/** Rotate bone (tiger-local rest matrix R) so its +Y axis points from `from` toward `to`; returns matrix. */\nfunction aimMatrix(rest, from, to, out = new THREE.Matrix4()) {\n  const restDir = new THREE.Vector3(0, 1, 0).transformDirection(rest);\n  const dir = _v.copy(to).sub(from).normalize();\n  const q = new THREE.Quaternion().setFromUnitVectors(restDir, dir);\n  const rq = new THREE.Quaternion().setFromRotationMatrix(rest);\n  return out.compose(from, q.multiply(rq), new THREE.Vector3(1, 1, 1));\n}\n\nfunction solveTwoBone(S, T, L1, L2, pole, outJoint) {\n  const d0 = _v.copy(T).sub(S); let d = d0.length();\n  const u = d0.clone().normalize();\n  d = Math.min(Math.max(d, Math.abs(L1 - L2) + 1e-3), L1 + L2 - 1e-4);\n  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));\n  const v = pole.clone().addScaledVector(u, -pole.dot(u)).normalize();\n  return outJoint.copy(S).addScaledVector(u, a).addScaledVector(v, h);\n}\n<<<REPLACE>>>\nfunction tigerLocal(obj, tigerInv, out = _mTmp) { obj.updateWorldMatrix(true, false); return out.copy(tigerInv).multiply(obj.matrixWorld); }\n\n/** Rotate bone (tiger-local rest matrix R) so its +Y axis points from `from` toward `to`; returns matrix. */\nfunction aimMatrix(rest, from, to, out = _mAim) {\n  const restDir = _vDir.set(0, 1, 0).transformDirection(rest);\n  const dir = _v3b.copy(to).sub(from).normalize();\n  const q = _q3.setFromUnitVectors(restDir, dir);\n  const rq = _q4.setFromRotationMatrix(rest);\n  return out.compose(from, q.multiply(rq), _one);\n}\n\nfunction solveTwoBone(S, T, L1, L2, pole, outJoint) {\n  _v3a.copy(T).sub(S); let d = _v3a.length();\n  const u = _v3a.normalize();\n  d = Math.min(Math.max(d, Math.abs(L1 - L2) + 1e-3), L1 + L2 - 1e-4);\n  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));\n  const v = _vPole.copy(pole).addScaledVector(u, -pole.dot(u));\n  if (v.lengthSq() < 1e-8) v.set(0, 0, 1); else v.normalize();\n  return outJoint.copy(S).addScaledVector(u, a).addScaledVector(v, h);\n}\n<<<END>>>\n<<<SEARCH>>>\n  const P = m => new THREE.Vector3().setFromMatrixPosition(m);\n  const legs = ['L', 'R'].flatMap(s => [\n    { s, fore: true, g: `scap.${s}`, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },\n    { s, fore: false, g: `hip.${s}`, a: `fem.${s}`, b: `tib.${s}`, c: `mt.${s}`, paw: `hpaw.${s}` },\n  ]);\n  for (const L of legs) {\n    L.L1 = P(rest[L.a]).distanceTo(P(rest[L.b])); L.L2 = P(rest[L.b]).distanceTo(P(rest[L.c]));\n    // 腰带骨（肩胛/髋）到第一关节的长度：腰带偏移按它归一，转角才不会失控\n    L.L0 = Math.max(0.12, P(rest[L.g]).distanceTo(P(rest[L.a])));\n    L.pawRest = P(rest[L.paw]); L.cRest = P(rest[L.c]);\n    L.old = LEG_SIDE.findIndex((s, i) => s === L.s && (i < 2) === L.fore);\n  }\n<<<REPLACE>>>\n  const legs = ['L', 'R'].flatMap(s => [\n    { s, fore: true, g: `scap.${s}`, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },\n    { s, fore: false, g: `hip.${s}`, a: `fem.${s}`, b: `tib.${s}`, c: `mt.${s}`, paw: `hpaw.${s}` },\n  ]);\n  for (const L of legs) {\n    L.L1 = P(rest[L.a]).distanceTo(P(rest[L.b])); L.L2 = P(rest[L.b]).distanceTo(P(rest[L.c]));\n    // 腰带骨（肩胛/髋）到第一关节的长度：腰带偏移按它归一，转角才不会失控\n    L.L0 = Math.max(0.12, P(rest[L.g]).distanceTo(P(rest[L.a])));\n    L.pawRest = P(rest[L.paw]).clone(); L.cRest = P(rest[L.c]).clone();\n    L.pawRestQ = new THREE.Quaternion().setFromRotationMatrix(rest[L.paw]);\n    L.old = LEG_SIDE.findIndex((s, i) => s === L.s && (i < 2) === L.fore);\n  }\n  // 每帧复用的腿部计划（不再每帧 map/clone）\n  const plans = legs.map(L => ({ L, target: new THREE.Vector3(), cOff: new THREE.Vector3(), sw: 0, dy: 0, pz: 0, gShift: 0 }));\n<<<END>>>\n<<<SEARCH>>>\n  const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0 };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<REPLACE>>>\n  const state = { mood: 'relaxed', moodT: 0, moodCandT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0 };\n  // ---- 情绪四路权重：交叉淡入，标志抖动不再让尾/耳瞬移 ----\n  const MOODS = ['relaxed', 'calm', 'irritated', 'ready'];\n  const moodW = { relaxed: 1, calm: 0, irritated: 0, ready: 0 };\n  // ---- 尾链被动动力学状态：位置/速度 + 躯干 yaw 的 3 帧环 + 行波历史环 ----\n  const tailPos = new Float64Array(8), tailVel = new Float64Array(8);\n  const tailYawRing = new Float64Array(3); let tailYawI = 0;\n  const WAVE_H = 4, waveRing = new Float64Array(WAVE_H); let waveI = 0;\n  const waveAt = d => { let f = waveI - d; while (f < 0) f += WAVE_H; const i0 = f | 0, i1 = (i0 + 1) % WAVE_H, a = f - i0; return waveRing[i0] + (waveRing[i1] - waveRing[i0]) * a; };\n  const restHeadQ = new THREE.Quaternion().setFromRotationMatrix(rest.head);\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; state.moodCandT = 0; } };\n<<<END>>>\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n    tiger.updateWorldMatrix(true, false);\n    const inv = tiger.matrixWorld.clone().invert();\n    // body: rigid delta of the old body group\n    const body = tigerLocal(oldBody, inv), bodyD = body.clone().multiply(OLD.body.clone().invert());\n    // ---- moods (from behaviour state) ----\n    const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n    state.still = walking ? 0 : state.still + dt;\n    const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n    if (mood !== state.mood) { state.mood = mood; state.moodT = 0; }\n    state.moodT += dt;\n    // spine: small breathing / lateral flex with stride\n    // ---- leg targets first. On uneven ground (stairs, a step edge) the body follows the paws like a real cat:\n    //      pitch (front lower going down a stair), roll (toward the lower side), then lower the body for what is left.\n    //      Legs are then clamped to their real length, so one side can never stretch. ----\n    const swing = ud.targetGait?.swing || [0, 0, 0, 0];\n    const yawQ = new THREE.Quaternion().setFromRotationMatrix(bodyD);\n    const plans = legs.map(L => {\n      const i = L.old, oldPaw = oldLegs[i].localToWorld(_v2.copy(OLD.sole)).applyMatrix4(inv);\n      const target = L.pawRest.clone().add(oldPaw.sub(oldRest[i]));\n      const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);\n      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);\n      const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);\n      return { L, target, sw, cOff, dy: target.y - L.pawRest.y };\n    });\n    // stance paws carry the ground height; a swinging paw is lifted on purpose and should not tilt the body\n    const groundY = (f) => { let s = 0, w = 0; for (const p of plans) if (f(p.L)) { const k = 1 - 0.85 * p.sw; s += p.dy * k; w += k; } return w ? s / w : 0; };\n    const foreY = groundY(L => L.fore), hindY = groundY(L => !L.fore), posY = groundY(L => L.pawRest.x > 0), negY = groundY(L => L.pawRest.x < 0);\n    const bodyLen = Math.max(0.5, gait.foreZ - gait.h"
+    },
+    {
+      "n": 2,
+      "latency_ms": 76911,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 19492,
+        "completion_tokens": 10173,
+        "total_tokens": 29665,
+        "prompt_tokens_details": {
+          "cached_tokens": 15705
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7647
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:550\n(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n ^\n\nSyntaxError: Unexpected token ')'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 24987,
+      "base": "incremental",
+      "raw": "修复：上一轮最后一个块被截断，导致 `const drive = ...` 到 `gait.h` 之间的代码被整段删除，只剩 `indZ), bodyWid = ...` 这一行残骸。下面把该残骸行替换回完整的 drive 头部（含零分配与情绪交叉淡入），并补上后续各段的零分配与尾链弹簧-阻尼。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nindZ), bodyWid = Math.max(0.3, gait.width);\n<<<REPLACE>>>\n  // 局部复用（build 期一次性分配，drive 内零 new）\n  const _mT2 = new THREE.Matrix4(), _mT3 = new THREE.Matrix4(), _qT = new THREE.Quaternion(), _vMid = new THREE.Vector3();\n  const ZERO4 = [0, 0, 0, 0];\n  const groundYOf = (plans, mode) => {\n    let s = 0, w = 0;\n    for (let i = 0; i < plans.length; i++) {\n      const p = plans[i], L = p.L;\n      const ok = mode === 0 ? L.fore : mode === 1 ? !L.fore : mode === 2 ? L.pawRest.x > 0 : L.pawRest.x < 0;\n      if (!ok) continue;\n      const k = 1 - 0.85 * p.sw; s += p.dy * k; w += k;\n    }\n    return w ? s / w : 0;\n  };\n\n  const drive = (dt, t) => {\n    tiger.updateWorldMatrix(true, false);\n    const inv = _mInv.copy(tiger.matrixWorld).invert();\n    // body: rigid delta of the old body group\n    const body = tigerLocal(oldBody, inv, _mBody), bodyD = _mBodyD.copy(body).multiply(OLD_BODY_INV);\n    // ---- moods (from behaviour state) ----\n    const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n    state.still = walking ? 0 : state.still + dt;\n    const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n    // 滞回：候选情绪须稳定 0.35s 才真正切换，标志抖动不再让尾/耳瞬移\n    if (mood !== state.mood) { state.moodCandT += dt; if (state.moodCandT >= 0.35) { state.mood = mood; state.moodT = 0; state.moodCandT = 0; } }\n    else state.moodCandT = 0;\n    state.moodT += dt;\n    // 四路情绪权重交叉淡入（≈0.45s），尾/耳参数按权重混合而非硬切\n    const mw = Math.min(1, (dt || 0) * 2.2);\n    for (let i = 0; i < 4; i++) { const k = MOODS[i]; moodW[k] += ((k === state.mood ? 1 : 0) - moodW[k]) * mw; }\n    // ---- leg targets first. On uneven ground (stairs, a step edge) the body follows the paws like a real cat:\n    //      pitch (front lower going down a stair), roll (toward the lower side), then lower the body for what is left.\n    //      Legs are then clamped to their real length, so one side can never stretch. ----\n    const swing = ud.targetGait?.swing || ZERO4;\n    const yawQ = _q2.setFromRotationMatrix(bodyD);\n    for (let i = 0; i < plans.length; i++) {\n      const p = plans[i], L = p.L;\n      const oldPaw = oldLegs[L.old].localToWorld(_v2.copy(OLD.sole)).applyMatrix4(inv);\n      p.target.copy(L.pawRest).add(oldPaw.sub(oldRest[L.old]));\n      p.sw = THREE.MathUtils.clamp(swing[L.old] || 0, 0, 1);\n      _q3.setFromAxisAngle(_X, (L.fore ? 1.0 : 0.55) * p.sw);\n      p.cOff.copy(L.cRest).sub(L.pawRest).applyQuaternion(_q3).applyQuaternion(yawQ);\n      p.dy = p.target.y - L.pawRest.y;\n    }\n    // stance paws carry the ground height; a swinging paw is lifted on purpose and should not tilt the body\n    const foreY = groundYOf(plans, 0), hindY = groundYOf(plans, 1), posY = groundYOf(plans, 2), negY = groundYOf(plans, 3);\n    const bodyLen = Math.max(0.5, gait.foreZ - gait.hindZ), bodyWid = Math.max(0.3, gait.width);\n<<<END>>>\n<<<SEARCH>>>\n    const pivot = gait.pivot.clone().applyMatrix4(bodyD);\n    const tiltM = new THREE.Matrix4().makeTranslation(pivot.x, pivot.y, pivot.z)\n      .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(state.pitch, 0, state.roll, 'XZY')))\n      .multiply(new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z));\n    // also sink the whole body by the average ground drop under it (both sides of a step), before checking reach\n    const avgDrop = Math.max(0, -Math.min(0, (foreY + hindY) / 2)) * 0.5;\n    const over = Math.max(0, ...plans.map(p => {\n      const S0 = P(rest[p.L.a]).applyMatrix4(bodyD).applyMatrix4(tiltM); S0.y -= avgDrop;\n      return S0.distanceTo(p.target.clone().add(p.cOff)) - 0.97 * (p.L.L1 + p.L.L2);\n    }));\n    const want = THREE.MathUtils.clamp(avgDrop + over * 0.8, 0, 0.6 * TIGER_V3_K);\n    state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n    const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n    const bodyA = adj.clone().multiply(bodyD);\n    setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n    const phase = ud.targetGait?.phase ?? 0;\n    const flex = walking ? 0.05 * Math.sin(phase * Math.PI * 2) : 0;\n    bones.spine.quaternion.copy(restLocal.spine).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), flex));\n    bones.chest.quaternion.copy(restLocal.chest).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -flex * 0.6));\n    // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走\n    if (SCAP_ON && bones.pelvis) {\n      const hipSway = walking ? GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) : 0;\n      bones.pelvis.quaternion.copy(restLocal.pelvis).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hipSway));\n      bones.pelvis.updateMatrixWorld(true);\n    }\n<<<REPLACE>>>\n    const pivot = _v3a.copy(gait.pivot).applyMatrix4(bodyD);\n    _e.set(state.pitch, 0, state.roll, 'XZY');\n    const tiltM = _mTilt.makeTranslation(pivot.x, pivot.y, pivot.z)\n      .multiply(_mT2.makeRotationFromEuler(_e))\n      .multiply(_mT3.makeTranslation(-pivot.x, -pivot.y, -pivot.z));\n    // also sink the whole body by the average ground drop under it (both sides of a step), before checking reach\n    const avgDrop = Math.max(0, -Math.min(0, (foreY + hindY) / 2)) * 0.5;\n    let over = 0;\n    for (let i = 0; i < plans.length; i++) {\n      const p = plans[i];\n      const S0 = P(rest[p.L.a]).applyMatrix4(bodyD).applyMatrix4(tiltM); S0.y -= avgDrop;\n      _v3b.copy(p.target).add(p.cOff);\n      over = Math.max(over, S0.distanceTo(_v3b) - 0.97 * (p.L.L1 + p.L.L2));\n    }\n    over = Math.max(0, over);\n    const want = THREE.MathUtils.clamp(avgDrop + over * 0.8, 0, 0.6 * TIGER_V3_K);\n    state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n    const adj = _mAdj.makeTranslation(0, -state.drop, 0).multiply(tiltM);\n    const bodyA = _mT2.copy(adj).multiply(bodyD);\n    setBoneTigerLocal(bones.root, inv, _mT3.copy(bodyA).multiply(rest.root));\n    const phase = ud.targetGait?.phase ?? 0;\n    const flex = walking ? 0.05 * Math.sin(phase * Math.PI * 2) : 0;\n    bones.spine.quaternion.copy(restLocal.spine).multiply(_q.setFromAxisAngle(_Z, flex));\n    bones.chest.quaternion.copy(restLocal.chest).multiply(_q.setFromAxisAngle(_Z, -flex * 0.6));\n    // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走\n    if (SCAP_ON && bones.pelvis) {\n      const hipSway = walking ? GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) : 0;\n      bones.pelvis.quaternion.copy(restLocal.pelvis).multiply(_q.setFromAxisAngle(_Y, hipSway));\n      bones.pelvis.updateMatrixWorld(true);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    const headNow = tigerLocal(oldHead, inv), headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\n    const hp = new THREE.Vector3"
+    },
+    {
+      "n": 3,
+      "latency_ms": 64826,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 22306,
+        "completion_tokens": 8432,
+        "total_tokens": 30738,
+        "prompt_tokens_details": {
+          "cached_tokens": 19488
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7858
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 22874,
+      "base": "incremental",
+      "raw": "PLAN:\n1. 上一轮最后一个块被截断，删掉了 head 段并留下 `(), hq = ...` 残骸行；本轮只补这一段。\n2. 用模块级 `_hp/_hq/_hs/_mHead/_mTmp/OLD_HEAD_INV/restHeadQ/_qH1/_qH2/_mH1.._mH6/_hPos/_hN0/_vMid` 重写头颈段，零 new。\n3. 同时补上本轮新引用的局部复用对象声明（挂在已存在的 `_mT2/_mT3/_qT/_vMid` 行后）。\n4. 回滚点不变：`?tiger=oldsway`（尾）、`?tiger=noscap`（腰带）。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const ZERO4 = [0, 0, 0, 0];\n<<<REPLACE>>>\n  const ZERO4 = [0, 0, 0, 0];\n  // 头/腿/腰带段的专用复用对象（build 期一次分配，drive 内零 new）\n  const _hPos = new THREE.Vector3(), _hN0 = new THREE.Vector3(), _lS = new THREE.Vector3(), _lC = new THREE.Vector3(), _lE = new THREE.Vector3(), _lPull = new THREE.Vector3(), _lPole = new THREE.Vector3(), _gS = new THREE.Vector3(), _gTip = new THREE.Vector3(), _gDir = new THREE.Vector3(), _gFwd = new THREE.Vector3();\n  const _mH1 = new THREE.Matrix4(), _mH2 = new THREE.Matrix4(), _mH3 = new THREE.Matrix4(), _mH4 = new THREE.Matrix4(), _mH5 = new THREE.Matrix4(), _mH6 = new THREE.Matrix4();\n  const _qH1 = new THREE.Quaternion(), _qH2 = new THREE.Quaternion(), _qH3 = new THREE.Quaternion(), _qH4 = new THREE.Quaternion();\n<<<END>>>\n<<<SEARCH>>>\n(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n<<<REPLACE>>>\nconst headNow = tigerLocal(oldHead, inv, _mHead), headD = _mTmp.copy(headNow).multiply(OLD_HEAD_INV);\n    // strip the old head's scale out of the delta\n    headD.decompose(_hp, _hq, _hs);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -31,6 +31,20 @@\n const GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n \n const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n+// ---- tiger-skin-7：每帧零分配的复用对象（全部模块级，drive 内不再 new）----\n+const _e = new THREE.Euler();\n+const _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _q5 = new THREE.Quaternion();\n+const _v3a = new THREE.Vector3(), _v3b = new THREE.Vector3(), _vFwd = new THREE.Vector3(), _vDir = new THREE.Vector3();\n+const _vTip = new THREE.Vector3(), _vC = new THREE.Vector3(), _vPull = new THREE.Vector3(), _vPole = new THREE.Vector3(), _vE = new THREE.Vector3();\n+const _mInv = new THREE.Matrix4(), _mBody = new THREE.Matrix4(), _mBodyD = new THREE.Matrix4(), _mTilt = new THREE.Matrix4();\n+const _mAdj = new THREE.Matrix4(), _mHead = new THREE.Matrix4(), _mTmp = new THREE.Matrix4(), _mRest = new THREE.Matrix4(), _mCmp = new THREE.Matrix4(), _mAim = new THREE.Matrix4();\n+const _one = new THREE.Vector3(1, 1, 1), _X = new THREE.Vector3(1, 0, 0), _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1);\n+const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hs = new THREE.Vector3();\n+const _pPool = Array.from({ length: 16 }, () => new THREE.Vector3()); let _pI = 0;\n+const P = m => { _pI = (_pI + 1) & 15; return _pPool[_pI].setFromMatrixPosition(m); };\n+const OLD_BODY_INV = OLD.body.clone().invert(), OLD_HEAD_INV = OLD.head.clone().invert();\n+// 回滚开关：URL 带 ?tiger=oldsway 时尾巴退回\"纯时间正弦\"的旧行为（等价于改动前）\n+const TAIL_DYN_ON = !(typeof location !== 'undefined' && /tiger=oldsway/.test(location.search || ''));\n \n function coatMaterial(sideMap, faceMap, isOutline = false) {\n   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n@@ -286,23 +300,24 @@\n   _m.decompose(bone.position, bone.quaternion, _v2);\n   bone.updateMatrixWorld(true);\n }\n-function tigerLocal(obj, tigerInv, out = new THREE.Matrix4()) { obj.updateWorldMatrix(true, false); return out.copy(tigerInv).multiply(obj.matrixWorld); }\n+function tigerLocal(obj, tigerInv, out = _mTmp) { obj.updateWorldMatrix(true, false); return out.copy(tigerInv).multiply(obj.matrixWorld); }\n \n /** Rotate bone (tiger-local rest matrix R) so its +Y axis points from `from` toward `to`; returns matrix. */\n-function aimMatrix(rest, from, to, out = new THREE.Matrix4()) {\n-  const restDir = new THREE.Vector3(0, 1, 0).transformDirection(rest);\n-  const dir = _v.copy(to).sub(from).normalize();\n-  const q = new THREE.Quaternion().setFromUnitVectors(restDir, dir);\n-  const rq = new THREE.Quaternion().setFromRotationMatrix(rest);\n-  return out.compose(from, q.multiply(rq), new THREE.Vector3(1, 1, 1));\n+function aimMatrix(rest, from, to, out = _mAim) {\n+  const restDir = _vDir.set(0, 1, 0).transformDirection(rest);\n+  const dir = _v3b.copy(to).sub(from).normalize();\n+  const q = _q3.setFromUnitVectors(restDir, dir);\n+  const rq = _q4.setFromRotationMatrix(rest);\n+  return out.compose(from, q.multiply(rq), _one);\n }\n \n function solveTwoBone(S, T, L1, L2, pole, outJoint) {\n-  const d0 = _v.copy(T).sub(S); let d = d0.length();\n-  const u = d0.clone().normalize();\n+  _v3a.copy(T).sub(S); let d = _v3a.length();\n+  const u = _v3a.normalize();\n   d = Math.min(Math.max(d, Math.abs(L1 - L2) + 1e-3), L1 + L2 - 1e-4);\n   const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));\n-  const v = pole.clone().addScaledVector(u, -pole.dot(u)).normalize();\n+  const v = _vPole.copy(pole).addScaledVector(u, -pole.dot(u));\n+  if (v.lengthSq() < 1e-8) v.set(0, 0, 1); else v.normalize();\n   return outJoint.copy(S).addScaledVector(u, a).addScaledVector(v, h);\n }\n \n@@ -406,7 +421,6 @@\n   const tigerInv0 = tiger.matrixWorld.clone().invert();\n   const rest = {}; for (const n of names) rest[n] = tigerLocal(bones[n], tigerInv0);\n   const restLocal = {}; for (const n of names) restLocal[n] = bones[n].quaternion.clone();\n-  const P = m => new THREE.Vector3().setFromMatrixPosition(m);\n   const legs = ['L', 'R'].flatMap(s => [\n     { s, fore: true, g: `scap.${s}`, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },\n     { s, fore: false, g: `hip.${s}`, a: `fem.${s}`, b: `tib.${s}`, c: `mt.${s}`, paw: `hpaw.${s}` },\n@@ -415,9 +429,12 @@\n     L.L1 = P(rest[L.a]).distanceTo(P(rest[L.b])); L.L2 = P(rest[L.b]).distanceTo(P(rest[L.c]));\n     // 腰带骨（肩胛/髋）到第一关节的长度：腰带偏移按它归一，转角才不会失控\n     L.L0 = Math.max(0.12, P(rest[L.g]).distanceTo(P(rest[L.a])));\n-    L.pawRest = P(rest[L.paw]); L.cRest = P(rest[L.c]);\n+    L.pawRest = P(rest[L.paw]).clone(); L.cRest = P(rest[L.c]).clone();\n+    L.pawRestQ = new THREE.Quaternion().setFromRotationMatrix(rest[L.paw]);\n     L.old = LEG_SIDE.findIndex((s, i) => s === L.s && (i < 2) === L.fore);\n   }\n+  // 每帧复用的腿部计划（不再每帧 map/clone）\n+  const plans = legs.map(L => ({ L, target: new THREE.Vector3(), cOff: new THREE.Vector3(), sw: 0, dy: 0, pz: 0, gShift: 0 }));\n   // body geometry for terrain pitch / roll: paw spans and the pivot between shoulders and hips\n   const gait = (() => {\n     const fz = legs.filter(L => L.fore).map(L => L.pawRest.z), hz = legs.filter(L => !L.fore).map(L => L.pawRest.z), xs = legs.map(L => L.pawRest.x);\n@@ -433,74 +450,110 @@\n   // Hanging tail: bends per bone about the local X axis (sagittal plane).\n   const TAIL_HANG = [-0.28, -0.22, -0.14, -0.06, 0.04, 0.12, 0.2, 0.24];\n \n-  const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0 };\n-  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; } };\n+  const state = { mood: 'relaxed', moodT: 0, moodCandT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0 };\n+  // ---- 情绪四路权重：交叉淡入，标志抖动不再让尾/耳瞬移 ----\n+  const MOODS = ['relaxed', 'calm', 'irritated', 'ready'];\n+  const moodW = { relaxed: 1, calm: 0, irritated: 0, ready: 0 };\n+  // ---- 尾链被动动力学状态：位置/速度 + 躯干 yaw 的 3 帧环 + 行波历史环 ----\n+  const tailPos = new Float64Array(8), tailVel = new Float64Array(8);\n+  const tailYawRing = new Float64Array(3); let tailYawI = 0;\n+  const WAVE_H = 4, waveRing = new Float64Array(WAVE_H); let waveI = 0;\n+  const waveAt = d => { let f = waveI - d; while (f < 0) f += WAVE_H; const i0 = f | 0, i1 = (i0 + 1) % WAVE_H, a = f - i0; return waveRing[i0] + (waveRing[i1] - waveRing[i0]) * a; };\n+  const restHeadQ = new THREE.Quaternion().setFromRotationMatrix(rest.head);\n+  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; state.moodCandT = 0; } };\n   tiger.userData.tigerV3 = api;\n \n+  // 局部复用（build 期一次性分配，drive 内零 new）\n+  const _mT2 = new THREE.Matrix4(), _mT3 = new THREE.Matrix4(), _qT = new THREE.Quaternion(), _vMid = new THREE.Vector3();\n+  const ZERO4 = [0, 0, 0, 0];\n+  // 头/腿/腰带段的专用复用对象（build 期一次分配，drive 内零 new）\n+  const _hPos = new THREE.Vector3(), _hN0 = new THREE.Vector3(), _lS = new THREE.Vector3(), _lC = new THREE.Vector3(), _lE = new THREE.Vector3(), _lPull = new THREE.Vector3(), _lPole = new THREE.Vector3(), _gS = new THREE.Vector3(), _gTip = new THREE.Vector3(), _gDir = new THREE.Vector3(), _gFwd = new THREE.Vector3();\n+  const _mH1 = new THREE.Matrix4(), _mH2 = new THREE.Matrix4(), _mH3 = new THREE.Matrix4(), _mH4 = new THREE.Matrix4(), _mH5 = new THREE.Matrix4(), _mH6 = new THREE.Matrix4();\n+  const _qH1 = new THREE.Quaternion(), _qH2 = new THREE.Quaternion(), _qH3 = new THREE.Quaternion(), _qH4 = new THREE.Quaternion();\n+  const groundYOf = (plans, mode) => {\n+    let s = 0, w = 0;\n+    for (let i = 0; i < plans.length; i++) {\n+      const p = plans[i], L = p.L;\n+      const ok = mode === 0 ? L.fore : mode === 1 ? !L.fore : mode === 2 ? L.pawRest.x > 0 : L.pawRest.x < 0;\n+      if (!ok) continue;\n+      const k = 1 - 0.85 * p.sw; s += p.dy * k; w += k;\n+    }\n+    return w ? s / w : 0;\n+  };\n+\n   const drive = (dt, t) => {\n     tiger.updateWorldMatrix(true, false);\n-    const inv = tiger.matrixWorld.clone().invert();\n+    const inv = _mInv.copy(tiger.matrixWorld).invert();\n     // body: rigid delta of the old body group\n-    const body = tigerLocal(oldBody, inv), bodyD = body.clone().multiply(OLD.body.clone().invert());\n+    const body = tigerLocal(oldBody, inv, _mBody), bodyD = _mBodyD.copy(body).multiply(OLD_BODY_INV);\n     // ---- moods (from behaviour state) ----\n     const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n     state.still = walking ? 0 : state.still + dt;\n     const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n-    if (mood !== state.mood) { state.mood = mood; state.moodT = 0; }\n+    // 滞回：候选情绪须稳定 0.35s 才真正切换，标志抖动不再让尾/耳瞬移\n+    if (mood !== state.mood) { state.moodCandT += dt; if (state.moodCandT >= 0.35) { state.mood = mood; state.moodT = 0; state.moodCandT = 0; } }\n+    else state.moodCandT = 0;\n     state.moodT += dt;\n-    // spine: small breathing / lateral flex with stride\n+    // 四路情绪权重交叉淡入（≈0.45s），尾/耳参数按权重混合而非硬切\n+    const mw = Math.min(1, (dt || 0) * 2.2);\n+    for (let i = 0; i < 4; i++) { const k = MOODS[i]; moodW[k] += ((k === state.mood ? 1 : 0) - moodW[k]) * mw; }\n     // ---- leg targets first. On uneven ground (stairs, a step edge) the body follows the paws like a real cat:\n     //      pitch (front lower going down a stair), roll (toward the lower side), then lower the body for what is left.\n     //      Legs are then clamped to their real length, so one side can never stretch. ----\n-    const swing = ud.targetGait?.swing || [0, 0, 0, 0];\n-    const yawQ = new THREE.Quaternion().setFromRotationMatrix(bodyD);\n-    const plans = legs.map(L => {\n-      const i = L.old, oldPaw = oldLegs[i].localToWorld(_v2.copy(OLD.sole)).applyMatrix4(inv);\n-      const target = L.pawRest.clone().add(oldPaw.sub(oldRest[i]));\n-      const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);\n-      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);\n-      const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);\n-      return { L, target, sw, cOff, dy: target.y - L.pawRest.y };\n-    });\n+    const swing = ud.targetGait?.swing || ZERO4;\n+    const yawQ = _q2.setFromRotationMatrix(bodyD);\n+    for (let i = 0; i < plans.length; i++) {\n+      const p = plans[i], L = p.L;\n+      const oldPaw = oldLegs[L.old].localToWorld(_v2.copy(OLD.sole)).applyMatrix4(inv);\n+      p.target.copy(L.pawRest).add(oldPaw.sub(oldRest[L.old]));\n+      p.sw = THREE.MathUtils.clamp(swing[L.old] || 0, 0, 1);\n+      _q3.setFromAxisAngle(_X, (L.fore ? 1.0 : 0.55) * p.sw);\n+      p.cOff.copy(L.cRest).sub(L.pawRest).applyQuaternion(_q3).applyQuaternion(yawQ);\n+      p.dy = p.target.y - L.pawRest.y;\n+    }\n     // stance paws carry the ground height; a swinging paw is lifted on purpose and should not tilt the body\n-    const groundY = (f) => { let s = 0, w = 0; for (const p of plans) if (f(p.L)) { const k = 1 - 0.85 * p.sw; s += p.dy * k; w += k; } return w ? s / w : 0; };\n-    const foreY = groundY(L => L.fore), hindY = groundY(L => !L.fore), posY = groundY(L => L.pawRest.x > 0), negY = groundY(L => L.pawRest.x < 0);\n+    const foreY = groundYOf(plans, 0), hindY = groundYOf(plans, 1), posY = groundYOf(plans, 2), negY = groundYOf(plans, 3);\n     const bodyLen = Math.max(0.5, gait.foreZ - gait.hindZ), bodyWid = Math.max(0.3, gait.width);\n     const pitchWant = THREE.MathUtils.clamp(Math.atan2(hindY - foreY, bodyLen), -0.42, 0.42);\n     const rollWant = THREE.MathUtils.clamp(Math.atan2(posY - negY, bodyWid) * 0.6, -0.22, 0.22);\n     const ease = Math.min(1, (dt || 1) * 8);\n     state.pitch = (state.pitch ?? 0) + (pitchWant - (state.pitch ?? 0)) * ease;\n     state.roll = (state.roll ?? 0) + (rollWant - (state.roll ?? 0)) * ease;\n-    const pivot = gait.pivot.clone().applyMatrix4(bodyD);\n-    const tiltM = new THREE.Matrix4().makeTranslation(pivot.x, pivot.y, pivot.z)\n-      .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(state.pitch, 0, state.roll, 'XZY')))\n-      .multiply(new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z));\n+    const pivot = _v3a.copy(gait.pivot).applyMatrix4(bodyD);\n+    _e.set(state.pitch, 0, state.roll, 'XZY');\n+    const tiltM = _mTilt.makeTranslation(pivot.x, pivot.y, pivot.z)\n+      .multiply(_mT2.makeRotationFromEuler(_e))\n+      .multiply(_mT3.makeTranslation(-pivot.x, -pivot.y, -pivot.z));\n     // also sink the whole body by the average ground drop under it (both sides of a step), before checking reach\n     const avgDrop = Math.max(0, -Math.min(0, (foreY + hindY) / 2)) * 0.5;\n-    const over = Math.max(0, ...plans.map(p => {\n+    let over = 0;\n+    for (let i = 0; i < plans.length; i++) {\n+      const p = plans[i];\n       const S0 = P(rest[p.L.a]).applyMatrix4(bodyD).applyMatrix4(tiltM); S0.y -= avgDrop;\n-      return S0.distanceTo(p.target.clone().add(p.cOff)) - 0.97 * (p.L.L1 + p.L.L2);\n-    }));\n+      _v3b.copy(p.target).add(p.cOff);\n+      over = Math.max(over, S0.distanceTo(_v3b) - 0.97 * (p.L.L1 + p.L.L2));\n+    }\n+    over = Math.max(0, over);\n     const want = THREE.MathUtils.clamp(avgDrop + over * 0.8, 0, 0.6 * TIGER_V3_K);\n     state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n-    const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n-    const bodyA = adj.clone().multiply(bodyD);\n-    setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n+    const adj = _mAdj.makeTranslation(0, -state.drop, 0).multiply(tiltM);\n+    const bodyA = _mT2.copy(adj).multiply(bodyD);\n+    setBoneTigerLocal(bones.root, inv, _mT3.copy(bodyA).multiply(rest.root));\n     const phase = ud.targetGait?.phase ?? 0;\n     const flex = walking ? 0.05 * Math.sin(phase * Math.PI * 2) : 0;\n-    bones.spine.quaternion.copy(restLocal.spine).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), flex));\n-    bones.chest.quaternion.copy(restLocal.chest).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -flex * 0.6));\n+    bones.spine.quaternion.copy(restLocal.spine).multiply(_q.setFromAxisAngle(_Z, flex));\n+    bones.chest.quaternion.copy(restLocal.chest).multiply(_q.setFromAxisAngle(_Z, -flex * 0.6));\n     // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走\n     if (SCAP_ON && bones.pelvis) {\n       const hipSway = walking ? GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) : 0;\n-      bones.pelvis.quaternion.copy(restLocal.pelvis).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hipSway));\n+      bones.pelvis.quaternion.copy(restLocal.pelvis).multiply(_q.setFromAxisAngle(_Y, hipSway));\n       bones.pelvis.updateMatrixWorld(true);\n     }\n     bones.root.updateMatrixWorld(true);\n     // ---- head & neck follow old head (+ idle look-around) ----\n-    const headNow = tigerLocal(oldHead, inv), headD = headNow.clone().multiply(OLD.head.clone().invert());\n+const headNow = tigerLocal(oldHead, inv, _mHead), headD = _mTmp.copy(headNow).multiply(OLD_HEAD_INV);\n     // strip the old head's scale out of the delta\n-    const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n+    headD.decompose(_hp, _hq, _hs);\n     if (!walking && state.still > 1.5 && !ud._drinking) {\n       state.lookT -= dt; if (state.lookT <= 0) { state.lookTarget = (Math.random() * 2 - 1) * 0.55; state.lookT = 2 + Math.random() * 3; }\n     } else state.lookTarget = 0;\n",
+  "summary": "PLAN:\n1. 上一轮最后一个块被截断，删掉了 head 段并留下 `(), hq = ...` 残骸行；本轮只补这一段。\n2. 用模块级 `_hp/_hq/_hs/_mHead/_mTmp/OLD_HEAD_INV/restHeadQ/_qH1/_qH2/_mH1.._mH6/_hPos/_hN0/_vMid` 重写头颈段，零 new。\n3. 同时补上本轮新引用的局部复用对象声明（挂在已存在的 `_mT2/_mT3/_qT/_vMid` 行后）。\n4. 回滚点不变：`?tiger=oldsway`（尾）、`?tiger=noscap`（腰带）。",
+  "issue": {
+    "id": "tiger-skin-7",
+    "dimension": "motion",
+    "title": "尾巴是纯时间正弦，没有惯性、没有行波延迟，且每帧 new 大量对象",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);"
+    },
+    "why_wrong": "尾巴是被动动力学结构：应当滞后于躯干、转向时过冲、停下后继续摆几下才衰减。现在 sway 只由全局时间 t 的正弦决定，与身体角速度、加速度完全解耦——起步瞬间尾梢就在正确相位，急停时立刻静止，读起来像一根会晃的天线。`b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));` 每根骨每帧 new 一个 Euler（8×60=480 次/秒），leg 循环里还每帧 new pole/clone 若干 Vector3，纯属 GC 抖动。mood 也是每帧从布尔标志重算、`if (mood !== state.mood) { state.mood = mood; state.moodT = 0; }` 无滞回，标志一抖尾耳就瞬移。",
+    "goal": "尾链改为弹簧-阻尼+行波，情绪参数交叉淡入，消除每帧分配",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "approach": "① 模块级复用 `_e=new THREE.Euler()`、`_v3a/_v3b`，替换 tail 与 leg 循环里的 new。② 新增 `tailPos[8",
+      "tailVel[8": "与 2 帧历史环形缓冲：目标 `tgt=moodAmp*sin(t*f-u*2.2) - bodyYawRate*0.9*(0.2+u)`（bodyYawRate 由相邻帧 bodyD 的 Y 角差/dt 求得），积分 `vel+=((tgt-pos"
+    },
+    "quote_verified": true
+  },
+  "evidence": {
+    "clock": "06:42",
+    "shichen": "卯时",
+    "phase": "黎明·朝云",
+    "weather": {
+      "label": "雪",
+      "wind": 0.3,
+      "temp": -5
+    },
+    "actors": {
+      "tiger": "献获",
+      "mother": "啃嫩竹",
+      "tigerPrey": "rest",
+      "huntable": 1,
+      "motherEating": true
+    },
+    "needs": {
+      "tiger": {
+        "value": 0.97,
+        "active": false,
+        "text": "饱足"
+      },
+      "mother": {
+        "value": 0.39,
+        "active": true,
+        "text": "饿了"
+      }
+    },
+    "brain": {
+      "model": "qwen4-35b-a3b-local",
+      "online": false,
+      "pending": false
+    },
+    "at": 1797041202364
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g24-mxjrxpip/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T02:06:46.897Z",
+  "finishedAt": "2026-12-12T02:21:00.633Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 36206
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 98,
+      "removed": 45,
+      "newFile": false
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "genId": "rabbit-g15-mxmbuelr",
+  "assetId": "rabbit",
+  "issueId": "rabbit-5",
+  "gen": 15,
+  "parent": "rabbit-g14-mxmba5ze",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T20:59:37.455Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T20:59:37.456Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T20:59:37.457Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T20:59:37.458Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T21:07:21.756Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T21:07:21.815Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T21:07:21.817Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 464297,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 16439,
+        "completion_tokens": 54768,
+        "total_tokens": 71207,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 52244
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 8,
+      "reasoning_chars": 165208,
+      "base": "fresh",
+      "raw": "PLAN（根因→修法→回滚→验证口径）：\n1. 根因：耳是 14×12 球变形，纬线均匀→耳尖折线、无内凹耳窝、缘不透粉、根有穿插硬边。\n2. 修：分段升 28×22 + t=pow(u,0.8) 耳尖纬圈加密；新增 buildEarCupGeometry 取前表面中央面片内凹成杯。\n3. 耳窝面用 INK.flesh 赭粉（earMaterial(true) 改双面），挂耳骨 bone 与外耳同父节点，耳动不脱开。\n4. 耳缘加 BackSide 赭粉薄壁（opacity .55）透粉；耳根加过渡球（0.13·earLen）消穿插硬边。\n5. 回滚：EAR_CUP_V2 置 false → 恢复 14×12 实心耳+旧缩放内耳片；EAR_GEO_VER 并入 earMaterial cacheKey 防旧缓存。\n6. 仅改 rabbitInk.js，不动 rabbit.js/Saltatorial/BioEntityMesh/应激。\n7. 本会话无可调用工具：120s 正式画境无法自跑，fps/报错/耳窝顶点数标待验证；外耳顶点静态推算 29×23=667。\n\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n<<<REPLACE>>>\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n// —— rabbit-5 回滚开关：置 false 即恢复旧耳（14×12 实心桨板 + 缩放内耳片；无耳窝/透粉缘/过渡球）——\nconst EAR_CUP_V2 = true;\nconst EAR_GEO_VER = EAR_CUP_V2 ? \"ear-v2-28x22\" : \"ear-v1-14x12\";\n<<<END>>>\n<<<SEARCH>>>\n  const g = new THREE.SphereGeometry(1, 14, 12);\n<<<REPLACE>>>\n  const g = new THREE.SphereGeometry(1, EAR_CUP_V2 ? 28 : 14, EAR_CUP_V2 ? 22 : 12);\n<<<END>>>\n<<<SEARCH>>>\n    // 球体 y∈[-1,1] → t∈[0,1] 自耳根至耳尖\n    const t = (v.y + 1) / 2;\n<<<REPLACE>>>\n    // 球体 y∈[-1,1] → t∈[0,1] 自耳根至耳尖（v2：pow0.8 重映射，耳尖区纬圈加密≈2×）\n    const t = EAR_CUP_V2 ? Math.pow((v.y + 1) / 2, 0.8) : (v.y + 1) / 2;\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n// 耳面着色：外白内粉、尖染焦墨（雪兔黑耳尖）、缘勾墨线\nfunction earMaterial(inner = false) {\n<<<REPLACE>>>\n// rabbit-5：内耳窝几何——取耳几何前表面，仅留 t∈[0.18,0.72] 且沿叶形包络(≤82%半宽)的三角面，\n// 窝心按杯形包络沿 -z 内凹（缘浅底深）→ 正面读出杯状耳；止于 0.72 以保留焦墨耳尖。回滚=EAR_CUP_V2=false 不构建。\nfunction buildEarCupGeometry(len) {\n  const src = buildEarGeometry(len);\n  const pos = src.attributes.position;\n  const idx = src.index;\n  const v = new THREE.Vector3();\n  const verts = [];\n  for (let i = 0; i < pos.count; i++) verts.push(v.fromBufferAttribute(pos, i).clone());\n  const out = [];\n  for (let i = 0; i < idx.count; i += 3) {\n    const tri = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)].map((k) => verts[k]);\n    const ok = tri.every((p) => {\n      const t = p.y / len;\n      if (t < 0.18 || t > 0.72 || p.z < -0.002) return false;\n      const wEnv = t < 0.66\n        ? 0.45 + 0.55 * Math.sin((t / 0.66) * Math.PI * 0.5)\n        : Math.max(0.12, Math.cos(((t - 0.66) / 0.34) * Math.PI * 0.5));\n      return Math.abs(p.x) <= len * 0.30 * wEnv * 0.82;\n    });\n    if (!ok) continue;\n    for (const p of tri) out.push(p.x, p.y, p.z);\n  }\n  const g = new THREE.BufferGeometry();\n  g.setAttribute(\"position\", new THREE.Float32BufferAttribute(out, 3));\n  const pp = g.attributes.position;\n  const w = new THREE.Vector3();\n  for (let i = 0; i < pp.count; i++) {\n    w.fromBufferAttribute(pp, i);\n    const t = w.y / len;\n    const lat = Math.min(1, Math.abs(w.x) / (len * 0.20));\n    const lon = Math.min(1, Math.abs(t - 0.45) / 0.28);\n    const dish = (1 - lat * lat) * (1 - lon * lon);\n    w.z -= dish * len * 0.06;   // 杯形内凹：窝底沿 -z 压深\n    pp.setXYZ(i, w.x, w.y, w.z);\n  }\n  g.computeVertexNormals();\n  return g;\n}\n\n// 耳面着色：外白内粉、尖染焦墨（雪兔黑耳尖）、缘勾墨线\nfunction earMaterial(inner = false) {\n<<<END>>>\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\");\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\") + \"-\" + EAR_GEO_VER;\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n  const earGeo = buildEarGeometry(earLen);\n  const outMat = earMaterial(false), inMat = earMaterial(true);\n<<<REPLACE>>>\n  const earGeo = buildEarGeometry(earLen);\n  const outMat = earMaterial(false), inMat = earMaterial(true);\n  // rabbit-5 v2 耳件资源（EAR_CUP_V2=false 时均为 null，走旧内耳片分支）\n  const cupGeo = EAR_CUP_V2 ? buildEarCupGeometry(earLen) : null;\n  const cupMat = EAR_CUP_V2 ? earMaterial(true) : null;\n  if (cupMat) cupMat.side = THREE.DoubleSide;   // 耳窝薄壳双面，防窝壁背面被剔\n  const rimMat = EAR_CUP_V2 ? new THREE.MeshBasicMaterial({ color: INK.flesh, fog: false, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false }) : null;\n  const rootGeo = EAR_CUP_V2 ? new THREE.SphereGeometry(earLen * 0.13, 12, 10) : null;\n<<<END>>>\n<<<SEARCH>>>\n    const inner = new THREE.Mesh(earGeo, inMat);\n    inner.scale.set(0.62, 0.82, 0.5);\n<<<REPLACE>>>\n    if (EAR_CUP_V2) {\n      // v2 内凹耳窝：前表面薄壳内凹成杯，挂耳骨 bone（与外耳同一父节点），耳动不脱开\n      const cup = new THREE.Mesh(cupGeo, cupMat);\n      cup.position.set(s * 0.008, 0, -0.004 + earLen * 0.09);\n      cup.rotation.z = -s * 0.16;\n      cup.rotation.x = -0.06;\n      bone.add(cup);\n      // 耳缘薄壁透粉：BackSide 赭粉薄壳微放大，剪影内缘透一线粉\n      const rim = new THREE.Mesh(earGeo, rimMat);\n      rim.scale.set(1.06, 1.02, 1.2);\n      rim.position.z = -0.001;\n      outer.add(rim);\n      // 耳根过渡球：消耳与头骨穿插硬边（复用外耳材质，色随耳根淡墨白）\n      const root = new THREE.Mesh(rootGeo, outMat);\n      root.position.set(0, -earLen * 0.02, 0);\n      bone.add(root);\n    } else {\n    const inner = new THREE.Mesh(earGeo, inMat);\n    inner.scale.set(0.62, 0.82, 0.5);\n<<<END>>>\n<<<SEARCH>>>\n    bone.add(inner);\n  }\n<<<REPLACE>>>\n    bone.add(inner);\n    }\n  }\n<<<END>>>\n\n验证口径（如实，不虚报）：本会话无可调用工具，无法自跑正式画境 120 秒，故 fps / 零报错 / 耳窝几何顶点数均标【待验证】，需监工在 http://localhost:8931/frontend/tiger.html 跑 120s 并用 accept_tiger.cjs + 截图三重验收。可静态确认的只有构建期事实：外耳 v2 顶点数 = (28+1)×(22+1) = 667（回滚 v1 = 15×13 = 195）；内耳窝为非索引面片，顶点数 = 3×保留三角面数，依赖运行期过滤结果，须实测 `cupGeo.attributes.position.count` 回报。画面 visible_effect（耳缘顺滑、内凹耳窝、缘透粉、杯状耳）未经截图，同样待验证；若耳窝内凹深度/透粉缘强度不足，下一步只调 `dish*len*0.06` 与 rimMat.opacity，不动其余文件。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "diff": "--- a/frontend/js/rabbitInk.js\n+++ b/frontend/js/rabbitInk.js\n@@ -24,6 +24,9 @@\n // ---------- 蒙皮水墨材质（皮） ----------\n // —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\n const FOG_LIGHT = true;\n+// —— rabbit-5 回滚开关：置 false 即恢复旧耳（14×12 实心桨板 + 缩放内耳片；无耳窝/透粉缘/过渡球）——\n+const EAR_CUP_V2 = true;\n+const EAR_GEO_VER = EAR_CUP_V2 ? \"ear-v2-28x22\" : \"ear-v1-14x12\";\n // 主光方向（世界空间，已归一化）。来源：沿用本文件既有假光照向量 (-.35,.75,.55)，\n // 与虎/场景日照同法；environment.js 未暴露日照方向同步点，故此处固定，不做每帧同步。\n const LIGHT_DIR = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();\n@@ -153,13 +156,13 @@\n // ---------- 耳：叶形长耳几何（基窄、中阔、尖圆微曲） ----------\n // 在耳骨局部空间构建：+y 沿耳向上，+z 朝前（杯面）\n function buildEarGeometry(len) {\n-  const g = new THREE.SphereGeometry(1, 14, 12);\n+  const g = new THREE.SphereGeometry(1, EAR_CUP_V2 ? 28 : 14, EAR_CUP_V2 ? 22 : 12);\n   const pos = g.attributes.position;\n   const v = new THREE.Vector3();\n   for (let i = 0; i < pos.count; i++) {\n     v.fromBufferAttribute(pos, i);\n-    // 球体 y∈[-1,1] → t∈[0,1] 自耳根至耳尖\n-    const t = (v.y + 1) / 2;\n+    // 球体 y∈[-1,1] → t∈[0,1] 自耳根至耳尖（v2：pow0.8 重映射，耳尖区纬圈加密≈2×）\n+    const t = EAR_CUP_V2 ? Math.pow((v.y + 1) / 2, 0.8) : (v.y + 1) / 2;\n     // 叶形宽度包线：根窄(0.45) → 2/3 处最阔(1) → 尖圆(0.12)\n     const w = t < 0.66\n       ? 0.45 + 0.55 * Math.sin((t / 0.66) * Math.PI * 0.5)\n@@ -177,6 +180,46 @@\n   return g;\n }\n \n+// rabbit-5：内耳窝几何——取耳几何前表面，仅留 t∈[0.18,0.72] 且沿叶形包络(≤82%半宽)的三角面，\n+// 窝心按杯形包络沿 -z 内凹（缘浅底深）→ 正面读出杯状耳；止于 0.72 以保留焦墨耳尖。回滚=EAR_CUP_V2=false 不构建。\n+function buildEarCupGeometry(len) {\n+  const src = buildEarGeometry(len);\n+  const pos = src.attributes.position;\n+  const idx = src.index;\n+  const v = new THREE.Vector3();\n+  const verts = [];\n+  for (let i = 0; i < pos.count; i++) verts.push(v.fromBufferAttribute(pos, i).clone());\n+  const out = [];\n+  for (let i = 0; i < idx.count; i += 3) {\n+    const tri = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)].map((k) => verts[k]);\n+    const ok = tri.every((p) => {\n+      const t = p.y / len;\n+      if (t < 0.18 || t > 0.72 || p.z < -0.002) return false;\n+      const wEnv = t < 0.66\n+        ? 0.45 + 0.55 * Math.sin((t / 0.66) * Math.PI * 0.5)\n+        : Math.max(0.12, Math.cos(((t - 0.66) / 0.34) * Math.PI * 0.5));\n+      return Math.abs(p.x) <= len * 0.30 * wEnv * 0.82;\n+    });\n+    if (!ok) continue;\n+    for (const p of tri) out.push(p.x, p.y, p.z);\n+  }\n+  const g = new THREE.BufferGeometry();\n+  g.setAttribute(\"position\", new THREE.Float32BufferAttribute(out, 3));\n+  const pp = g.attributes.position;\n+  const w = new THREE.Vector3();\n+  for (let i = 0; i < pp.count; i++) {\n+    w.fromBufferAttribute(pp, i);\n+    const t = w.y / len;\n+    const lat = Math.min(1, Math.abs(w.x) / (len * 0.20));\n+    const lon = Math.min(1, Math.abs(t - 0.45) / 0.28);\n+    const dish = (1 - lat * lat) * (1 - lon * lon);\n+    w.z -= dish * len * 0.06;   // 杯形内凹：窝底沿 -z 压深\n+    pp.setXYZ(i, w.x, w.y, w.z);\n+  }\n+  g.computeVertexNormals();\n+  return g;\n+}\n+\n // 耳面着色：外白内粉、尖染焦墨（雪兔黑耳尖）、缘勾墨线\n function earMaterial(inner = false) {\n   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });\n@@ -222,7 +265,7 @@\n         col *= .92 + .08 * smoothstep(-.2, .2, l);\n         diffuseColor.rgb = col * diffuse;`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\");\n+  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\") + \"-\" + EAR_GEO_VER;\n   return m;\n }\n \n@@ -266,6 +309,12 @@\n   const earLen = entity.species.anatomicalRef.earLength ?? 0.13;\n   const earGeo = buildEarGeometry(earLen);\n   const outMat = earMaterial(false), inMat = earMaterial(true);\n+  // rabbit-5 v2 耳件资源（EAR_CUP_V2=false 时均为 null，走旧内耳片分支）\n+  const cupGeo = EAR_CUP_V2 ? buildEarCupGeometry(earLen) : null;\n+  const cupMat = EAR_CUP_V2 ? earMaterial(true) : null;\n+  if (cupMat) cupMat.side = THREE.DoubleSide;   // 耳窝薄壳双面，防窝壁背面被剔\n+  const rimMat = EAR_CUP_V2 ? new THREE.MeshBasicMaterial({ color: INK.flesh, fog: false, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false }) : null;\n+  const rootGeo = EAR_CUP_V2 ? new THREE.SphereGeometry(earLen * 0.13, 12, 10) : null;\n \n   for (const [key, s] of [[\"Ear_L\", -1], [\"Ear_R\", 1]]) {\n     const bone = B.get(key);\n@@ -283,12 +332,30 @@\n     edge.position.z = -0.002;\n     outer.add(edge);\n     bone.add(outer);\n+    if (EAR_CUP_V2) {\n+      // v2 内凹耳窝：前表面薄壳内凹成杯，挂耳骨 bone（与外耳同一父节点），耳动不脱开\n+      const cup = new THREE.Mesh(cupGeo, cupMat);\n+      cup.position.set(s * 0.008, 0, -0.004 + earLen * 0.09);\n+      cup.rotation.z = -s * 0.16;\n+      cup.rotation.x = -0.06;\n+      bone.add(cup);\n+      // 耳缘薄壁透粉：BackSide 赭粉薄壳微放大，剪影内缘透一线粉\n+      const rim = new THREE.Mesh(earGeo, rimMat);\n+      rim.scale.set(1.06, 1.02, 1.2);\n+      rim.position.z = -0.001;\n+      outer.add(rim);\n+      // 耳根过渡球：消耳与头骨穿插硬边（复用外耳材质，色随耳根淡墨白）\n+      const root = new THREE.Mesh(rootGeo, outMat);\n+      root.position.set(0, -earLen * 0.02, 0);\n+      bone.add(root);\n+    } else {\n     const inner = new THREE.Mesh(earGeo, inMat);\n     inner.scale.set(0.62, 0.82, 0.5);\n     inner.position.set(s * 0.008, earLen * 0.06, -0.004 + earLen * 0.045);\n     inner.rotation.z = -s * 0.16;\n     inner.rotation.x = -0.1;\n     bone.add(inner);\n+    }\n   }\n \n   const head = B.get(\"Head\");\n",
+  "summary": "PLAN（根因→修法→回滚→验证口径）：\n1. 根因：耳是 14×12 球变形，纬线均匀→耳尖折线、无内凹耳窝、缘不透粉、根有穿插硬边。\n2. 修：分段升 28×22 + t=pow(u,0.8) 耳尖纬圈加密；新增 buildEarCupGeometry 取前表面中央面片内凹成杯。\n3. 耳窝面用 INK.flesh 赭粉（earMaterial(true) 改双面），挂耳骨 bone 与外耳同父节点，耳动不脱开。\n4. 耳缘加 BackSide 赭粉薄壁（opacity .55）透粉；耳根加过渡球（0.13·earLen）消穿插硬边。\n5. 回滚：EAR_CUP_V2 置 false → 恢复 14×12 实心耳+旧缩放内耳片；EAR_GEO_VER 并入 earMaterial cacheKey 防旧缓存。\n6. 仅改 rabbitInk.js，不动 rabbit.js/Saltatorial/BioEntityMesh/应激。\n7. 本会话无可调用工具：120s 正式画境无法自跑，fps/报错/耳窝顶点数标待验证；外耳顶点静态推算 29×23=667。",
+  "issue": {
+    "id": "rabbit-5",
+    "dimension": "model",
+    "title": "耳廓是 14×12 球体的实心桨板，剪影多边形化且没有耳窝",
+    "evidence": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "buildEarGeometry",
+      "quote": "const g = new THREE.SphereGeometry(1, 14, 12);"
+    },
+    "why_wrong": "耳是雪兔唯一的视觉焦点与表情件，却用 14(经)×12(纬) 的球体变形：SphereGeometry 的纬线均匀分布，耳尖区(t>0.66，宽度包线已收到 0.12)只分到约 4 圈，在宣纸底色的高对比剪影上耳缘会出现肉眼可见的折线。更关键的是 `const cup = 0.16 + 0.1*Math.sin(t*Math.PI)` 只是给整片耳加了个整体厚度，没有内凹的耳窝——正面看是一块实心板，INK.flesh 的赭粉无处安放，逆光也不透。",
+    "goal": "耳缘顺滑、有内凹耳窝与透光薄边，正面能读出'杯状耳'。",
+    "change": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "buildEarGeometry / buildInkRabbitDetails",
+      "approach": "1) 分段升到 `SphereGeometry(1, 28, 22)`，并把 t 的采样改为非均匀（耳尖区加密）：变形前 `t = pow((v.y+1)/2, 0.8)`。2) 新增内耳面：克隆几何、沿法线内缩 0.005、仅保留 t∈[0.22,0.92] 且 |x|<0.5 的三角面，赋 `MeshBasicMaterial({color:INK.flesh, transparent:true, opacity:0.85, side:THREE.DoubleSide})`，形成耳窝暗粉。3) 耳缘沿轮廓挤出 0.004 薄壁并混入 INK.flesh，逆光时耳缘透粉。4) 耳根加一颗 0.02 半径过渡球消除与头骨的穿插硬边。",
+      "visible_effect": "侧逆光下耳廓边缘是一条流畅的墨线、耳缘透出淡淡的赭粉；正面看双耳中间有凹进去的浅色耳窝，不再是两块白桨板。",
+      "priority": 2,
+      "risk": "低。纯几何/附加网格，回滚点=恢复 14×12 并删除内耳面。注意内耳面需随耳骨挂同一父节点，避免耳动时脱开。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "g14已晋升正式画境125秒验收过关:fps59.9 maxFrame183.4 over100=1 零报错 WALK21抵达9超时0卡死0;真实骨名通道生效 earL/earR[-0.58,0.555] BL1约[-0.41,0.85] FL1[-0.45,0.19] Pelvis/Mid/Chest小幅S形;截图兔耳竖起后肢弯曲蓄势前肢落地,双虎贴地未受影响。雪兔5/7(rabbit-2/1/6/4/3)。勿回退WALK_BUDGET/LEAP_CURVE/BELLY_LINE/FOG_LIGHT/REAL_BONE_KEYS/分派三元。",
+  "notes": "监工最高优先级:本代只改 frontend/js/rabbitInk.js 耳廓几何(buildEarGeometry/buildInkRabbitDetails):分段升28x22、耳尖区采样加密、内凹耳窝面(INK.flesh赭粉,随耳骨同一父节点挂载,耳动不脱开)、耳缘薄壁透粉、耳根过渡球消穿插硬边。独立回滚开关(关=恢复14x12实心耳),cacheKey须随开关/几何版本更新防旧缓存。≤3补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/耳几何顶点数。不要动rabbit.js/Saltatorial/BioEntityMesh/应激(rabbit-7)。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g15-mxmbuelr/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g14-mxmba5ze/tiger.html",
+  "createdAt": "2026-12-13T20:59:37.455Z",
+  "finishedAt": "2026-12-13T21:07:21.817Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 15686
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 10193
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/BioEntityMesh.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js",
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "added": 71,
+      "removed": 4,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T21:09:19.603Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmc6vsh"
+  }
+}

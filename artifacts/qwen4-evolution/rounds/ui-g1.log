@@ -1,0 +1,7 @@
+{
+ "elapsed_s": 234,
+ "job": "进化任务\nPOST /api/evolution/evolve\ntiger-skin-g1-mxj8ni60\n状态 failed\n进度 55%\n01:06:58\nqueued\n01:06:58\nreading source files\n01:06:58\nread 1 file(s)\n01:06:58\nasking Qwen4 for a patch\n01:09:12\nno patch block parsed (round 1)\n01:09:58\nno patch block parsed (round 2)\n01:10:49\nno patch block parsed (round 3)\n01:10:49\nfailed: no patch applied after 3 round(s)\n第 1 轮\n耗时 —\nfinish_reason: stop\n第 2 轮\n耗时 —\nfinish_reason: stop\n第 3 轮\n耗时 —\nfinish_reason: stop\n任务错误：no patch applied after 3 round(s)",
+ "errors": [
+  "console Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

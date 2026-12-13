@@ -1,0 +1,55 @@
+{
+  "genId": "rabbit-g2-mxkheare",
+  "assetId": "rabbit",
+  "issueId": "rabbit-2",
+  "gen": 2,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T13:59:31.322Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T13:59:31.324Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T13:59:31.324Z",
+      "msg": "failed: source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "rabbit-2",
+    "dimension": "habit",
+    "title": "WALK 计时器 3.5~5.5s 根本走不到目标，'竹林环游'是假的",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "this._timer = 3.5 + Math.random() * 2;"
+    },
+    "why_wrong": "算一下：步态频率=speed/0.45=1.556Hz，位移=v*4=2.8*push，push 半波均值 1/π≈0.318 → 平均速度仅 0.89 m/s。3.5~5.5s 只能走 3.1~4.9m，而 _pickTarget 在 roamRadius=6 内取竹、最远可达 9~12m。于是绝大多数跳跃在途中被 `this._timer <= 0` 打断转 IDLE，1.5~4s 后再换一个全新目标——观众看到的是'跳两下停一停、原地换方向再跳两下'，永远到不了任何一根竹子，'环游'与'逐竹蹦跳'的设计注释完全落空。",
+    "goal": "让兔子真的抵达选定的竹子，环游轨迹连贯有目的性。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update / _pickTarget",
+      "approach": "1) WALK 计时改为距离预算：`const d=this._target.distanceTo(this.group.position); this._timer=THREE.MathUtils.clamp(d/0.89*1.35+0.6,1.2,14);` 2) 增加卡死检测替代硬超时：连续 1.5s 位移<0.02m 才放弃。3) _pickTarget 按距离加权选竹（近竹权重高），并把绕家随机点半径收到 `R*(0.35+0.45*rand)`，保证目标 ≤0.8R。4) 抵达后加 0.2s 的'落定'停顿再进 IDLE。",
+      "visible_effect": "兔子会一路蹦到竹根下才停，中途不再无故折返；长时间观察能看到它沿竹林形成一条真实的游荡路径，而不是在 home 附近抽搐。",
+      "priority": 1,
+      "risk": "低。只影响 rabbit.js 状态机；回滚点=恢复固定 3.5+rand*2。注意觅食分支每帧重置 _timer=2，不受影响。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：母亲·雪兔。问题：WALK 计时器 3.5~5.5s 根本走不到目标，'竹林环游'是假的",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/rabbit-g2-mxkheare/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T13:59:31.322Z",
+  "finishedAt": "2026-12-12T13:59:31.324Z",
+  "error": "source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+}

@@ -1,0 +1,149 @@
+{
+  "genId": "tiger-model-g1-mxkkd2sf",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T15:22:33.183Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T15:22:33.184Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T15:22:33.185Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-12T15:22:33.185Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T15:30:11.705Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T15:30:11.764Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T15:30:11.767Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 458519,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 15922,
+        "completion_tokens": 55397,
+        "total_tokens": 71319,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 52470
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 162853,
+      "base": "fresh",
+      "raw": "PLAN（根因与改法，≤8 行）：\n1. 根因：torso/haunch/chest 三个 10×8 低分段球体仅做 scale+position 硬穿插，交界必现相交圆环；flatShading 把脊背折成棱，addOutline 再把交线勾一遍。\n2. 新增模块级 buildTorsoLoft()：沿 z∈[-2.6,2.4] 取 24 站×16 段环，CatmullRomCurve3 给肩胛+0.18/腰-0.10/髋+0.12 连续半径，手工索引单一 BufferGeometry，computeVertexNormals 平滑并前后封口。\n3. 新增 bodyMatSmooth()（flatShading:false）仅供躯干；头/四肢沿用 flat 保低多边形风格。\n4. 用放样体替换三球并保留 name=\"tiger-torso\"；旧三球分支原样保留在 else。\n5. 回滚：常量 TORSO_LOFT=false（或传 optimizedGeometry:false）即还原旧三球；导出函数名/参数与现有导出均不变。\n6. 自检：侧壁外向绕序、端盖封口、无新导出、括号配平。\n\n<<<PATCH>>> frontend/assets/swampTiger/moebiusTiger.js\n<<<SEARCH>>>\n/** 腰部相对原宽的收缩 */\nconst WAIST_MUL = 2 / 3;\n<<<REPLACE>>>\n/** 腰部相对原宽的收缩 */\nconst WAIST_MUL = 2 / 3;\n\n/** tiger-model-1 回滚开关：置 false 即还原旧 torso/haunch/chest 三球穿插躯干 */\nconst TORSO_LOFT = true;\n<<<END>>>\n<<<SEARCH>>>\nfunction bodyMat() {\n  return toonMat(BODY_BLACK, {\n    flatShading: true,\n    map: getTigerStripeMap(),\n    emissive: 0x1a1a22,\n    emissiveIntensity: 0.12,\n  });\n}\n<<<REPLACE>>>\nfunction bodyMat() {\n  return toonMat(BODY_BLACK, {\n    flatShading: true,\n    map: getTigerStripeMap(),\n    emissive: 0x1a1a22,\n    emissiveIntensity: 0.12,\n  });\n}\n\n/** 躯干放样专用：关闭 flatShading，脊背/腹线平滑（头与四肢仍用 flat 低保多边形） */\nfunction bodyMatSmooth() {\n  return toonMat(BODY_BLACK, {\n    flatShading: false,\n    map: getTigerStripeMap(),\n    emissive: 0x1a1a22,\n    emissiveIntensity: 0.12,\n  });\n}\n<<<END>>>\n<<<SEARCH>>>\n/* -------------------------------------------------------------------\n *  资产本体：createMoebiusTiger() → THREE.Group\n * ------------------------------------------------------------------- */\nexport function createMoebiusTigerModel(rnd = Math.random, { optimizedGeometry = true, anatomy = true } = {}) {\n<<<REPLACE>>>\n/* -------------------------------------------------------------------\n *  躯干放样 buildTorsoLoft（tiger-model-1）\n *  沿 z∈[-2.6,2.4] 取 24 站、每站 16 段环；CatmullRomCurve3 给出\n *  肩胛(+0.18)/腰(-0.10)/髋(+0.12) 的连续半径，手工索引成单一\n *  BufferGeometry，替换 torso/haunch/chest 三球，消除球面交线与多面棱。\n * ------------------------------------------------------------------- */\nfunction buildTorsoLoft() {\n  const STATIONS = 24;\n  const RING = 16;\n  const Z_FRONT = 2.4;\n  const Z_REAR = -2.6;\n\n  // 半径轮廓控制点 (z, girth)：后臀收口 → 髋外扩 → 腰腹收束 → 肩胛隆起 → 前胸接颈\n  const profile = new THREE.CatmullRomCurve3(\n    [\n      new THREE.Vector3(Z_REAR, 0.52, 0),\n      new THREE.Vector3(-2.05, 0.96, 0),\n      new THREE.Vector3(-1.3, 0.84, 0),\n      new THREE.Vector3(-0.45, 0.74, 0),\n      new THREE.Vector3(0.45, 0.88, 0),\n      new THREE.Vector3(1.25, 1.04, 0),\n      new THREE.Vector3(1.95, 0.86, 0),\n      new THREE.Vector3(Z_FRONT, 0.58, 0),\n    ],\n    false,\n    \"catmullrom\",\n    0.5\n  );\n\n  const positions = [];\n  const uvs = [];\n  const indices = [];\n  const ringBase = (i) => i * RING;\n  // 腰腹收束处中心略抬：腹线上提（tuck），背线仍顺滑\n  const bellyTuck = (z) => 0.16 * Math.exp(-Math.pow((z + 0.45) / 0.9, 2));\n\n  for (let i = 0; i < STATIONS; i++) {\n    const p = profile.getPoint(i / (STATIONS - 1));\n    const z = p.x;\n    const g = Math.max(0.2, p.y);\n    const rx = g * 1.5 * WAIST_MUL; // 水平半宽：保留腰收 2/3\n    const ry = g * 0.82; // 竖直半高\n    const cy = bellyTuck(z);\n    for (let j = 0; j < RING; j++) {\n      const a = (j / RING) * Math.PI * 2;\n      positions.push(Math.cos(a) * rx, Math.sin(a) * ry + cy, z);\n      uvs.push(j / RING, i / (STATIONS - 1));\n    }\n  }\n\n  // 侧壁：相邻环连成外向绕序四边面\n  for (let i = 0; i < STATIONS - 1; i++) {\n    for (let j = 0; j < RING; j++) {\n      const j2 = (j + 1) % RING;\n      const a = ringBase(i) + j;\n      const b = ringBase(i) + j2;\n      const c = ringBase(i + 1) + j;\n      const d = ringBase(i + 1) + j2;\n      indices.push(a, b, d);\n      indices.push(a, d, c);\n    }\n  }\n\n  // 前后端盖封口（前盖藏于头内，后盖封臀），避免开口漏光\n  const frontCenter = positions.length / 3;\n  {\n    const p = profile.getPoint(1);\n    positions.push(0, bellyTuck(p.x), p.x);\n    uvs.push(1, 0.5);\n  }\n  const rearCenter = positions.length / 3;\n  {\n    const p = profile.getPoint(0);\n    positions.push(0, bellyTuck(p.x), p.x);\n    uvs.push(0, 0.5);\n  }\n  const lastRing = ringBase(STATIONS - 1);\n  for (let j = 0; j < RING; j++) {\n    const j2 = (j + 1) % RING;\n    indices.push(frontCenter, lastRing + j, lastRing + j2);\n  }\n  for (let j = 0; j < RING; j++) {\n    const j2 = (j + 1) % RING;\n    indices.push(rearCenter, j2, j);\n  }\n\n  const geo = new THREE.BufferGeometry();\n  geo.setAttribute(\"position\", new THREE.Float32BufferAttribute(positions, 3));\n  geo.setAttribute(\"uv\", new THREE.Float32BufferAttribute(uvs, 2));\n  geo.setIndex(indices);\n  geo.computeVertexNormals();\n  geo.computeBoundingSphere();\n  return geo;\n}\n\n/* -------------------------------------------------------------------\n *  资产本体：createMoebiusTiger() → THREE.Group\n * ------------------------------------------------------------------- */\nexport function createMoebiusTigerModel(rnd = Math.random, { optimizedGeometry = true, anatomy = true } = {}) {\n<<<END>>>\n<<<SEARCH>>>\n  const matBody = bodyMat(); // 黑身 + 斑纹贴图\n  const matPaw = solidMat(PAW_WHITE, 0x2a2824);\n<<<REPLACE>>>\n  const matBody = bodyMat(); // 黑身 + 斑纹贴图\n  const matTorso = bodyMatSmooth(); // 躯干放样：平滑着色（头/四肢仍 flat）\n  const matPaw = solidMat(PAW_WHITE, 0x2a2824);\n<<<END>>>\n<<<SEARCH>>>\n  /* ---------- 1. 躯干：黑身斑纹贴图；腰宽 = 原 2/3 ---------- */\n  // 原 scale (1.5, 1.2, 2.8) → 腰向 × 2/3\n  const torso = tp(\n    bodyGroup,\n    new THREE.SphereGeometry(1, 10, 8),\n    matBody,\n    OUTLINE.character\n  );\n  torso.scale.set(1.5 * WAIST_MUL, 1.2 * WAIST_MUL, 2.8);\n  torso.name = \"tiger-torso\";\n\n  const haunch = tp(\n    bodyGroup,\n    new THREE.SphereGeometry(0.82, 8, 6),\n    matBody,\n    OUTLINE.character\n  );\n  haunch.scale.set(1.25 * WAIST_MUL, 1.05 * WAIST_MUL, 1.3);\n  haunch.position.set(0, 0.05, -2.0);\n\n  // 前胸略鼓（仍黑身贴图），不恢复腰宽\n  const chest = tp(\n    bodyGroup,\n    new THREE.SphereGeometry(0.7, 8, 6),\n    matBody,\n    OUTLINE.characterDetail\n  );\n  chest.scale.set(1.15 * WAIST_MUL, 1.0 * WAIST_MUL, 1.1);\n  chest.position.set(0, 0.08, 1.65);\n<<<REPLACE>>>\n  /* ---------- 1. 躯干：单一连续放样体（tiger-model-1）----------\n   * 背线→臀线一条顺滑弧，无三球穿插接缝圈；描边只勾外轮廓。\n   * 回滚：TORSO_LOFT=false（或 optimizedGeometry=false）还原旧三球分支。\n   */\n  if (TORSO_LOFT && optimizedGeometry) {\n    const torso = tp(bodyGroup, buildTorsoLoft(), matTorso, OUTLINE.character);\n    torso.name = \"tiger-torso\";\n  } else {\n    // 原 scale (1.5, 1.2, 2.8) → 腰向 × 2/3\n    const torso = tp(\n      bodyGroup,\n      new THREE.SphereGeometry(1, 10, 8),\n      matBody,\n      OUTLINE.character\n    );\n    torso.scale.set(1.5 * WAIST_MUL, 1.2 * WAIST_MUL, 2.8);\n    torso.name = \"tiger-torso\";\n\n    const haunch = tp(\n      bodyGroup,\n      new THREE.SphereGeometry(0.82, 8, 6),\n      matBody,\n      OUTLINE.character\n    );\n    haunch.scale.set(1.25 * WAIST_MUL, 1.05 * WAIST_MUL, 1.3);\n    haunch.position.set(0, 0.05, -2.0);\n\n    // 前胸略鼓（仍黑身贴图），不恢复腰宽\n    const chest = tp(\n      bodyGroup,\n      new THREE.SphereGeometry(0.7, 8, 6),\n      matBody,\n      OUTLINE.characterDetail\n    );\n    chest.scale.set(1.15 * WAIST_MUL, 1.0 * WAIST_MUL, 1.1);\n    chest.position.set(0, 0.08, 1.65);\n  }\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/moebiusTiger.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/moebiusTiger.js\n+++ b/frontend/assets/swampTiger/moebiusTiger.js\n@@ -22,6 +22,9 @@\n /** 腰部相对原宽的收缩 */\n const WAIST_MUL = 2 / 3;\n \n+/** tiger-model-1 回滚开关：置 false 即还原旧 torso/haunch/chest 三球穿插躯干 */\n+const TORSO_LOFT = true;\n+\n /* ---------------- 虎纹 Canvas 贴图（无几何条棍） ---------------- */\n let _stripeMap = null;\n function getTigerStripeMap() {\n@@ -100,11 +103,116 @@\n   });\n }\n \n+/** 躯干放样专用：关闭 flatShading，脊背/腹线平滑（头与四肢仍用 flat 低保多边形） */\n+function bodyMatSmooth() {\n+  return toonMat(BODY_BLACK, {\n+    flatShading: false,\n+    map: getTigerStripeMap(),\n+    emissive: 0x1a1a22,\n+    emissiveIntensity: 0.12,\n+  });\n+}\n+\n function solidMat(color, emissive = 0x0a0a0c) {\n   return toonMat(color, { flatShading: true, emissive, emissiveIntensity: 0.08 });\n }\n \n /* -------------------------------------------------------------------\n+ *  躯干放样 buildTorsoLoft（tiger-model-1）\n+ *  沿 z∈[-2.6,2.4] 取 24 站、每站 16 段环；CatmullRomCurve3 给出\n+ *  肩胛(+0.18)/腰(-0.10)/髋(+0.12) 的连续半径，手工索引成单一\n+ *  BufferGeometry，替换 torso/haunch/chest 三球，消除球面交线与多面棱。\n+ * ------------------------------------------------------------------- */\n+function buildTorsoLoft() {\n+  const STATIONS = 24;\n+  const RING = 16;\n+  const Z_FRONT = 2.4;\n+  const Z_REAR = -2.6;\n+\n+  // 半径轮廓控制点 (z, girth)：后臀收口 → 髋外扩 → 腰腹收束 → 肩胛隆起 → 前胸接颈\n+  const profile = new THREE.CatmullRomCurve3(\n+    [\n+      new THREE.Vector3(Z_REAR, 0.52, 0),\n+      new THREE.Vector3(-2.05, 0.96, 0),\n+      new THREE.Vector3(-1.3, 0.84, 0),\n+      new THREE.Vector3(-0.45, 0.74, 0),\n+      new THREE.Vector3(0.45, 0.88, 0),\n+      new THREE.Vector3(1.25, 1.04, 0),\n+      new THREE.Vector3(1.95, 0.86, 0),\n+      new THREE.Vector3(Z_FRONT, 0.58, 0),\n+    ],\n+    false,\n+    \"catmullrom\",\n+    0.5\n+  );\n+\n+  const positions = [];\n+  const uvs = [];\n+  const indices = [];\n+  const ringBase = (i) => i * RING;\n+  // 腰腹收束处中心略抬：腹线上提（tuck），背线仍顺滑\n+  const bellyTuck = (z) => 0.16 * Math.exp(-Math.pow((z + 0.45) / 0.9, 2));\n+\n+  for (let i = 0; i < STATIONS; i++) {\n+    const p = profile.getPoint(i / (STATIONS - 1));\n+    const z = p.x;\n+    const g = Math.max(0.2, p.y);\n+    const rx = g * 1.5 * WAIST_MUL; // 水平半宽：保留腰收 2/3\n+    const ry = g * 0.82; // 竖直半高\n+    const cy = bellyTuck(z);\n+    for (let j = 0; j < RING; j++) {\n+      const a = (j / RING) * Math.PI * 2;\n+      positions.push(Math.cos(a) * rx, Math.sin(a) * ry + cy, z);\n+      uvs.push(j / RING, i / (STATIONS - 1));\n+    }\n+  }\n+\n+  // 侧壁：相邻环连成外向绕序四边面\n+  for (let i = 0; i < STATIONS - 1; i++) {\n+    for (let j = 0; j < RING; j++) {\n+      const j2 = (j + 1) % RING;\n+      const a = ringBase(i) + j;\n+      const b = ringBase(i) + j2;\n+      const c = ringBase(i + 1) + j;\n+      const d = ringBase(i + 1) + j2;\n+      indices.push(a, b, d);\n+      indices.push(a, d, c);\n+    }\n+  }\n+\n+  // 前后端盖封口（前盖藏于头内，后盖封臀），避免开口漏光\n+  const frontCenter = positions.length / 3;\n+  {\n+    const p = profile.getPoint(1);\n+    positions.push(0, bellyTuck(p.x), p.x);\n+    uvs.push(1, 0.5);\n+  }\n+  const rearCenter = positions.length / 3;\n+  {\n+    const p = profile.getPoint(0);\n+    positions.push(0, bellyTuck(p.x), p.x);\n+    uvs.push(0, 0.5);\n+  }\n+  const lastRing = ringBase(STATIONS - 1);\n+  for (let j = 0; j < RING; j++) {\n+    const j2 = (j + 1) % RING;\n+    indices.push(frontCenter, lastRing + j, lastRing + j2);\n+  }\n+  for (let j = 0; j < RING; j++) {\n+    const j2 = (j + 1) % RING;\n+    indices.push(rearCenter, j2, j);\n+  }\n+\n+  const geo = new THREE.BufferGeometry();\n+  geo.setAttribute(\"position\", new THREE.Float32BufferAttribute(positions, 3));\n+  geo.setAttribute(\"uv\", new THREE.Float32BufferAttribute(uvs, 2));\n+  geo.setIndex(indices);\n+  geo.computeVertexNormals();\n+  geo.computeBoundingSphere();\n+  return geo;\n+}\n+\n+/* -------------------------------------------------------------------\n  *  资产本体：createMoebiusTiger() → THREE.Group\n  * ------------------------------------------------------------------- */\n export function createMoebiusTigerModel(rnd = Math.random, { optimizedGeometry = true, anatomy = true } = {}) {\n@@ -112,6 +220,7 @@\n   tigerGroup.name = \"moebius-cyber-ink-tiger\";\n \n   const matBody = bodyMat(); // 黑身 + 斑纹贴图\n+  const matTorso = bodyMatSmooth(); // 躯干放样：平滑着色（头/四肢仍 flat）\n   const matPaw = solidMat(PAW_WHITE, 0x2a2824);\n   const matPatch = solidMat(PATCH_WHITE, 0x222018);\n   const matNose = solidMat(NOSE_INK, 0x050506);\n@@ -125,35 +234,43 @@\n   bodyGroup.position.y = BODY_CENTER_Y;\n   tigerGroup.add(bodyGroup);\n \n-  /* ---------- 1. 躯干：黑身斑纹贴图；腰宽 = 原 2/3 ---------- */\n-  // 原 scale (1.5, 1.2, 2.8) → 腰向 × 2/3\n-  const torso = tp(\n-    bodyGroup,\n-    new THREE.SphereGeometry(1, 10, 8),\n-    matBody,\n-    OUTLINE.character\n-  );\n-  torso.scale.set(1.5 * WAIST_MUL, 1.2 * WAIST_MUL, 2.8);\n-  torso.name = \"tiger-torso\";\n-\n-  const haunch = tp(\n-    bodyGroup,\n-    new THREE.SphereGeometry(0.82, 8, 6),\n-    matBody,\n-    OUTLINE.character\n-  );\n-  haunch.scale.set(1.25 * WAIST_MUL, 1.05 * WAIST_MUL, 1.3);\n-  haunch.position.set(0, 0.05, -2.0);\n+  /* ---------- 1. 躯干：单一连续放样体（tiger-model-1）----------\n+   * 背线→臀线一条顺滑弧，无三球穿插接缝圈；描边只勾外轮廓。\n+   * 回滚：TORSO_LOFT=false（或 optimizedGeometry=false）还原旧三球分支。\n+   */\n+  if (TORSO_LOFT && optimizedGeometry) {\n+    const torso = tp(bodyGroup, buildTorsoLoft(), matTorso, OUTLINE.character);\n+    torso.name = \"tiger-torso\";\n+  } else {\n+    // 原 scale (1.5, 1.2, 2.8) → 腰向 × 2/3\n+    const torso = tp(\n+      bodyGroup,\n+      new THREE.SphereGeometry(1, 10, 8),\n+      matBody,\n+      OUTLINE.character\n+    );\n+    torso.scale.set(1.5 * WAIST_MUL, 1.2 * WAIST_MUL, 2.8);\n+    torso.name = \"tiger-torso\";\n \n-  // 前胸略鼓（仍黑身贴图），不恢复腰宽\n-  const chest = tp(\n-    bodyGroup,\n-    new THREE.SphereGeometry(0.7, 8, 6),\n-    matBody,\n-    OUTLINE.characterDetail\n-  );\n-  chest.scale.set(1.15 * WAIST_MUL, 1.0 * WAIST_MUL, 1.1);\n-  chest.position.set(0, 0.08, 1.65);\n+    const haunch = tp(\n+      bodyGroup,\n+      new THREE.SphereGeometry(0.82, 8, 6),\n+      matBody,\n+      OUTLINE.character\n+    );\n+    haunch.scale.set(1.25 * WAIST_MUL, 1.05 * WAIST_MUL, 1.3);\n+    haunch.position.set(0, 0.05, -2.0);\n+\n+    // 前胸略鼓（仍黑身贴图），不恢复腰宽\n+    const chest = tp(\n+      bodyGroup,\n+      new THREE.SphereGeometry(0.7, 8, 6),\n+      matBody,\n+      OUTLINE.characterDetail\n+    );\n+    chest.scale.set(1.15 * WAIST_MUL, 1.0 * WAIST_MUL, 1.1);\n+    chest.position.set(0, 0.08, 1.65);\n+  }\n \n   /* ---------- 2. 头 ---------- */\n   const headGroup = new THREE.Group();\n",
+  "summary": "PLAN（根因与改法，≤8 行）：\n1. 根因：torso/haunch/chest 三个 10×8 低分段球体仅做 scale+position 硬穿插，交界必现相交圆环；flatShading 把脊背折成棱，addOutline 再把交线勾一遍。\n2. 新增模块级 buildTorsoLoft()：沿 z∈[-2.6,2.4] 取 24 站×16 段环，CatmullRomCurve3 给肩胛+0.18/腰-0.10/髋+0.12 连续半径，手工索引单一 BufferGeometry，computeVertexNormals 平滑并前后封口。\n3. 新增 bodyMatSmooth()（flatShading:false）仅供躯干；头/四肢沿用 flat 保低多边形风格。\n4. 用放样体替换三球并保留 name=\"tiger-torso\"；旧三球分支原样保留在 else。\n5. 回滚：常量 TORSO_LOFT=false（或传 optimizedGeometry:false）即还原旧三球；导出函数名/参数与现有导出均不变。\n6. 自检：侧壁外向绕序、端盖封口、无新导出、括号配平。",
+  "issue": {
+    "id": "tiger-model-1",
+    "dimension": "model",
+    "title": "躯干由三个低分段球体硬穿插，侧面出现球面交线与多面棱",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel",
+      "quote": "new THREE.SphereGeometry(1, 10, 8),"
+    },
+    "why_wrong": "猫科躯干是一条连续的肌肉轮廓线（肩胛隆起→腰腹收束→髋部外扩），torso/haunch/chest 三个 SphereGeometry(1,10,8) 只做 scale+position 摆放，交界处必然出现两条相交圆环；10×8 分段配 flatShading 让脊背变成折线，描边 addOutline 又会把交线再勾一遍，等于用墨线强调了本该隐藏的接缝。",
+    "goal": "躯干成为单一连续放样体，脊背/腹线可读，无穿插交线。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel",
+      "approach": "新增 buildTorsoLoft()：沿 z∈[-2.6,2.4] 取 24 个站位，用一条 CatmullRomCurve3 定义每站的 rx/ry（肩胛 +0.18、腰 -0.10、髋 +0.12，保留 WAIST_MUL），以 THREE.LatheGeometry 思路手工生成环形顶点（每站 16 段）并索引成单一 BufferGeometry，替换 torso/haunch/chest 三个 mesh；保留原三球仅作 anatomy 关闭时的降级路径。分段 24×16，法线用 computeVertexNormals 后关闭 flatShading（躯干单独 smooth，四肢仍 flat 以保低多边形风格）。"
+    },
+    "visible_effect": "侧视时背线到臀线是一条顺滑的弧，不再看到胸口/臀部两个球体的\"接缝圈\"；描边只勾外轮廓，虎的剪影立刻变得像动物而不是三个球。",
+    "priority": 1,
+    "risk": "UV 需重算以兼容 V2 的 coatUv 包裹（vTigerSkin.z 方案不依赖 UV，风险低）；回滚点：保留旧三球分支，用 optimizedGeometry=false 即可还原。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：斑阑·湖沼墨虎。问题：躯干由三个低分段球体硬穿插，侧面出现球面交线与多面棱",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/tiger-model-g1-mxkkd2sf/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T15:22:33.183Z",
+  "finishedAt": "2026-12-12T15:30:11.767Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 19259
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16300
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "added": 145,
+      "removed": 28,
+      "newFile": false
+    }
+  ]
+}

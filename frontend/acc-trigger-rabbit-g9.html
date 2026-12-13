@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger rabbit g9 rabbit-1</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"rabbit","issueId":"rabbit-1","parent":"rabbit-g8-mxm81hg2",
+"evidence":"rabbit-g8(rabbit-2 距离预算)已晋升正式画境验收过关:125秒 fps60 零报错 18段WALK抵达9 超时0 卡死0 行走34.45m 最长段6.5s(旧硬超时上限5.5s) 目标最远5.86m。勿回退 WALK_BUDGET/STUCK_LIMIT/距离加权选竹。本代 rabbit-1:腾跃现为 push=max(0,sin(_gaitCyc*2π)) 半波 + push*0.09 浮沉,高度与水平速度同相,是飘不是窜;腾空高仅0.09m约0.22倍体长;位移取平滑过的 group.rotation.y 转弯侧滑。白名单含 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js,本代只动 rabbit.js。",
+"notes":"监工最高优先级:只动 frontend/js/rabbit.js。按 _gaitCyc 分段四段非对称:蓄力压缩(触地下沉+pitch前倾)、蹬伸爆发、腾空滑翔最长(高度约0.17m、躯干拉伸 pitch 后仰、水平速度蹬地冲量后近匀速)、落地前肢缓冲压缩;腾空/触地时间比约2.2:1。水平位移改用 _heading 积分、yaw误差大时减速防侧滑,转弯走弧线。保留 g8 全部修复(WALK_BUDGET距离预算/卡死检测/距离加权)。独立回滚开关(如 LEAP_CURVE=false 回旧 push 半波+0.09),最多2个补丁块,SEARCH逐字复制≤6行全文唯一。直接输出补丁不要长篇分析。不要动控制器分派/耳骨(rabbit-3下一代)、不要动 BioEntityMesh/rabbitInk。改完自跑正式画境120秒报帧率/零报错/腾空高度峰值/抵达次数。不要测试网页,不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

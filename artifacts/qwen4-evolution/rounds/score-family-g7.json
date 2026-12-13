@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-12T01:34:47.941Z",
+  "genId": "tiger-family-g7-mxjqjhbz",
+  "qwen4": true,
+  "promoted": false,
+  "follow": {
+    "avg": 2.42,
+    "under3_of_12": 9,
+    "max": 6.76,
+    "min": 0.16,
+    "gate": "PASS_NUMERIC"
+  },
+  "note": "follow numeric OK; hold promote until model integrity PASS"
+}

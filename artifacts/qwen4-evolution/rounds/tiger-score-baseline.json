@@ -1,0 +1,56 @@
+{
+  "by": "AIDriveAI",
+  "kind": "tiger_special",
+  "round": "baseline-iter3",
+  "pass_line": {
+    "total": 90,
+    "motion": 17,
+    "habit": 13,
+    "follow": 13
+  },
+  "items": {
+    "model": {
+      "max": 15,
+      "score": 12,
+      "why": "母幼体型比可读；幼虎缺独立幼体几何"
+    },
+    "material": {
+      "max": 10,
+      "score": 7,
+      "why": "有场景光，毛发层次弱"
+    },
+    "color": {
+      "max": 10,
+      "score": 7,
+      "why": "斑纹可见，幼虎配色差异弱"
+    },
+    "skeleton": {
+      "max": 15,
+      "score": 11,
+      "why": "scap/hip已驱动，次级链一般"
+    },
+    "motion": {
+      "max": 20,
+      "score": 12,
+      "why": "有走跑扑；幼虎仍跑巡逻update，紧跟差；未达17"
+    },
+    "habit": {
+      "max": 15,
+      "score": 10,
+      "why": "有跟随标签不捕猎，但掉队；未达13"
+    },
+    "follow": {
+      "max": 15,
+      "score": 6,
+      "why": "avg=8.3 max=10.51 under3=1/12；多数≤3m未达标"
+    }
+  },
+  "metrics": {
+    "dist_avg": 8.3,
+    "dist_max": 10.51,
+    "under3_of_12": 1,
+    "under5_of_12": 1
+  },
+  "total": 65,
+  "pass": false
+}

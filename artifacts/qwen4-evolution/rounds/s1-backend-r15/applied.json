@@ -1,0 +1,26 @@
+[
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "function nodeCheck(file){\n  return new Promise((resolve)=>{\n    execFile(process"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "    execFile('diff',['-u',origFile,newFile],(err,so,se)=>{"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  const overlay=normalize(join(GEN_ROOT,genId,'files',rel));\n  if(!within(GEN_RO"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "      const genId=assetId+'-g'+(issue.gen||(issue.id||'x'))+'-'+Date.now().toStr"
+ }
+]

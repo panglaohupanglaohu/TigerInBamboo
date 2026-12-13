@@ -1,0 +1,136 @@
+{
+  "genId": "tiger-family-g9-mxjur0ob",
+  "assetId": "tiger-family",
+  "issueId": "tiger-family-4",
+  "gen": 9,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.4,
+  "stage_log": [
+    {
+      "t": "2026-12-12T03:25:33.611Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T03:35:37.927Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T03:35:37.927Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-12T03:35:37.928Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T03:40:39.200Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-12T03:45:40.653Z",
+      "msg": "retry 2 after error"
+    },
+    {
+      "t": "2026-12-12T03:50:42.173Z",
+      "msg": "failed: fetch failed"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 301271,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "fetch failed"
+      },
+      "error": "fetch failed",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 301453,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "fetch failed"
+      },
+      "error": "fetch failed",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 3,
+      "latency_ms": 301518,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "fetch failed"
+      },
+      "error": "fetch failed",
+      "reasoning_chars": 0,
+      "raw": ""
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-family-4",
+    "dimension": "habit",
+    "title": "幼虎路线未贴母虎轨迹：仍掉队远超3m，且像在走自己的巡逻线",
+    "evidence": {
+      "file": "frontend/js/main.js",
+      "function": "updateTigerCub",
+      "quote": "live-default integrity diag dist=24.28; UI「距母 24.6m · 追赶母虎」; cub.update(...) still called inside updateTigerCub",
+      "live_1058_follow": "LIVE 10:58 多次扑食后：幼虎距母 8.4–9.6m（另一轮 26m）；要求多数采样 ≤3m 且走母虎走过的轨迹。幼虎 UI 显示「追赶母虎」但始终拉不近。",
+      "live_1125_follow": "LIVE 11:25 (skin g34, motion g9, family g8) 新开页采样12次距母(m): 2.05,4.99,8.06,6.98,5.43,4.10,3.48,3.79,3.42,7.91,11.14,8.14；≤3m仅1/12，均值5.79，最大11.14。另：3次扑食后幼虎与母虎身体重叠穿插（贴在母虎腿下）。要求：多数采样≤3m，紧跟母虎走过的轨迹，但不与母虎身体重叠穿插。"
+    },
+    "why_wrong": "线上（family-g4）幼虎跟随角标常显示距母十余米至二十余米；integrity 采样末态 dist≈24m。updateTigerCub 内仍先调用完整 cub.update（含成虎巡逻行为），再覆写位置。用户要求幼虎路线由母虎决定，跟在侧后方并贴着母虎走过的轨迹，母虎转弯/涉水/扑猎/停下时幼虎相应跟上或旁停，不能穿模、不能突兀瞬移、不能掉队。",
+    "goal": "一段时间内采样母幼轨迹：多数时刻跟随距离≤3m；幼虎路径贴母虎近期轨迹（侧后方），母虎停下时幼虎也在附近停下；同框截图能直接看出一大一小紧跟；且不得引入模型破损。",
+    "change": {
+      "file": "frontend/js/main.js",
+      "function": "updateTigerCub"
+    },
+    "visible_effect": "角标距母多数≤3m，同框一大一小紧跟，幼虎不再独自巡逻甩开。",
+    "priority": 1,
+    "risk": "中。跟随过猛可能穿模或瞬移；需轨迹采样+同框截图验收。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/main.js",
+    "function": "updateTigerCub",
+    "quote": "live-default integrity diag dist=24.28; UI「距母 24.6m · 追赶母虎」; cub.update(...) still called inside updateTigerCub",
+    "live_1058_follow": "LIVE 10:58 多次扑食后：幼虎距母 8.4–9.6m（另一轮 26m）；要求多数采样 ≤3m 且走母虎走过的轨迹。幼虎 UI 显示「追赶母虎」但始终拉不近。",
+    "live_1125_follow": "LIVE 11:25 (skin g34, motion g9, family g8) 新开页采样12次距母(m): 2.05,4.99,8.06,6.98,5.43,4.10,3.48,3.79,3.42,7.91,11.14,8.14；≤3m仅1/12，均值5.79，最大11.14。另：3次扑食后幼虎与母虎身体重叠穿插（贴在母虎腿下）。要求：多数采样≤3m，紧跟母虎走过的轨迹，但不与母虎身体重叠穿插。"
+  },
+  "notes": "Phenomenon only: LIVE 11:25 (skin g34, motion g9, family g8) 新开页采样12次距母(m): 2.05,4.99,8.06,6.98,5.43,4.10,3.48,3.79,3.42,7.91,11.14,8.14；≤3m仅1/12，均值5.79，最大11.14。另：3次扑食后幼虎与母虎身体重叠穿插（贴在母虎腿下）。要求：多数采样≤3m，紧跟母虎走过的轨迹，但不与母虎身体重叠穿插。 请按现象自查根因，不限文件。\n\n【监督分析意见，用户允许交给 Qwen4】\n用户 11:25 原话：「刷新页面后，幼虎的行走路线不对，四条腿动，但是不前进。运行8分钟后，仍然出现模型拉长问题，见截屏」。\n用户 11:12 原话：「小虎移动有问题，不知道为啥会出现重影与拖尾的情况」。\n用户先前原话：「一般是在扑食几次之后就出现拉长的问题」「因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来」「应该是模型坐标计算的问题」。\n\n监督看到的事实：\n1. 线上是 tiger-skin-g34 + tiger-motion-g9 + tiger-family-g8。family-g8 在 11:22 上线。11:25 的评分只有 75，而且是上线后几分钟内测的，不能证明运行约 8 分钟后不再拉长。\n2. 用户 11:25 截图里，母虎从背到臀部明显被拉长，幼虎身体也偏细长。母幼同框，幼虎在母虎腹侧。\n3. 刷新后幼虎四条腿在动，但身体不前进。这和“距离偏大”不是同一件事：腿部步态在播放，位移没有跟上。\n4. family-g8 上线后的短时观察：3 次扑食后幼虎距母约 1.05m，但幼虎和母虎身体重叠，像贴在母虎腿下。新开页面 12 次采样距离为 2.05, 4.99, 8.06, 6.98, 5.43, 4.10, 3.48, 3.79, 3.42, 7.91, 11.14, 8.14，只有 1/12 不超过 3m。\n5. 之前 Qwen4 找到过两类坐标问题：姿态偏移每帧用 += 累积；蒙皮漂移守卫拿世界坐标和局部坐标比较。短时间画面因此好转，但用户在运行约 8 分钟后仍看到拉长，说明延迟出现的拉长还没有被排除。\n6. 小虎移动时还有重影和拖尾。\n\n请把这些当作需要同时核对的现象。自己查根因，不要只修短时间看起来正常的画面。验收要看：刷新后幼虎腿在动时身体是否真的前进，并沿母虎走过的路线紧跟、多数距离不超过 3m、不和母虎身体重叠；页面运行约 8 分钟以及多次扑食之后，母虎和幼虎都不再拉长、断开或出现碎片；小虎移动时不再重影拖尾。没有规定实现方案。\n",
+  "previewUrl": "/frontend/evo/tiger-family-g9-mxjur0ob/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T03:25:33.611Z",
+  "finishedAt": "2026-12-12T03:50:42.173Z",
+  "reading": [
+    {
+      "path": "frontend/js/main.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 20746
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 34585
+    }
+  ],
+  "inherited": [],
+  "error": "fetch failed"
+}

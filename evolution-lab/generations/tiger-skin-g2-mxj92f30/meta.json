@@ -1,0 +1,124 @@
+{
+  "genId": "tiger-skin-g2-mxj92f30",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-2",
+  "gen": 2,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-11T17:18:33.948Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-11T17:18:33.951Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-11T17:18:33.951Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-11T17:18:33.951Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-11T17:20:37.884Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-11T17:20:37.919Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-11T17:20:37.921Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 123932,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13622,
+        "completion_tokens": 15328,
+        "total_tokens": 28950,
+        "prompt_tokens_details": {
+          "cached_tokens": 13618
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12017
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 42701,
+      "raw": "PLAN\n1. `coatMaterial` 主体改 `MeshLambertMaterial({fog:true})`（描边壳仍 `fog:false`），保留 `?tiger=basic` / `SCENE_LIGHTING=false` 回滚分支。\n2. 新增模块级共享 uniform `LIGHT_U`：`uSunDir/uSunCol/uAmbient/uFadeNear/uFadeFar`，注入到片元。\n3. 写死的视图光向换成 wrapped diffuse：`ndl=dot(vViewN,uSunDir)*.5+.5; col*=(uAmbient*.22+uSunCol*mix(.80,1.10,smoothstep(.25,.85,ndl)))`，±15% 低对比不变。\n4. `drive(dt,t,runtime)` 每帧从场景 DirectionalLight 取方向（world→view）、颜色/强度（黄昏偏冷压暗）、环境光保底 ≥0.75，写入 uniform；雾参数驱动描边淡出。\n5. 描边壳加 `vViewZ`，按视距把墨线向纸色淡出并减淡，远端不糊成黑团。\n6. 眼/鼻/耳/须等小件 `fog:false→true`，入雾一并淡出。\n7. 回滚：`SCENE_LIGHTING=false` 或 URL `?tiger=basic`，即恢复原 MeshBasicMaterial + 写死光向。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst OUTLINE_W = 0.03;\n<<<REPLACE>>>\nconst OUTLINE_W = 0.03;\n// ---- 场景光场开关（回滚点）----\n// 置 false，或 URL 追加 ?tiger=basic，即恢复旧的 MeshBasicMaterial + 写死视图光向。\nconst SCENE_LIGHTING = true;\nconst BASIC_FALLBACK = typeof location !== 'undefined' && /[?&]tiger=basic(&|$)/.test(location.search || '');\nconst USE_SCENE_LIGHT = SCENE_LIGHTING && !BASIC_FALLBACK;\n// 共享光照 uniform：drive() 每帧从场景 DirectionalLight / 相机 / 雾 写入，虎与竹石溪水同处一个光场\nconst LIGHT_U = {\n  uSunDir: { value: new THREE.Vector3(-0.35, 0.75, 0.55).normalize() },\n  uSunCol: { value: new THREE.Color(0.86, 0.86, 0.88) },\n  uAmbient: { value: 0.8 },\n  uFadeNear: { value: 16 }, uFadeFar: { value: 52 },\n};\nconst DUSK_COOL = new THREE.Color(0.62, 0.74, 0.98);\nconst _lp = new THREE.Vector3(), _lt = new THREE.Vector3(), _ld = new THREE.Vector3(), _mi = new THREE.Matrix4();\nlet _lightCache = { scene: null, sun: null, amb: null };\n<<<END>>>\n<<<SEARCH>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n  m.onBeforeCompile = shader => {\n    Object.assign(shader.uniforms, {\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n<<<REPLACE>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  // 回滚：USE_SCENE_LIGHT=false 时回到不吃雾、不受光的 MeshBasicMaterial\n  const m = USE_SCENE_LIGHT\n    ? new THREE.MeshLambertMaterial({ color: 0xffffff, fog: !isOutline, side: isOutline ? THREE.BackSide : THREE.FrontSide })\n    : new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n  m.onBeforeCompile = shader => {\n    Object.assign(shader.uniforms, {\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n      uSunDir: LIGHT_U.uSunDir, uSunCol: LIGHT_U.uSunCol, uAmbient: LIGHT_U.uAmbient, uFadeNear: LIGHT_U.uFadeNear, uFadeFar: LIGHT_U.uFadeFar,\n<<<END>>>\n<<<SEARCH>>>\n      .replace('#include <common>', `#include <common>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<REPLACE>>>\n      .replace('#include <common>', `#include <common>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;varying float vViewZ;\n<<<END>>>\n<<<SEARCH>>>\n        transformed+=normalize(normal)*uOutline*press;\n        #endif` : ''}`);\n<<<REPLACE>>>\n        transformed+=normalize(normal)*uOutline*press;\n        #endif` : ''}`)\n      .replace('#include <project_vertex>', `#include <project_vertex>\n        ${isOutline ? 'vViewZ=-mvPosition.z;' : ''}`);\n<<<END>>>\n<<<SEARCH>>>\n    if (isOutline) return;\n    shader.fragmentShader = shader.fragmentShader\n      .replace('#include <common>', `#include <common>\n        uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n        varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<REPLACE>>>\n    if (isOutline) {\n      // 描边壳不吃雾（墨线保持锐利），但按视距向纸色淡出并减淡，远端不糊成一团黑\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <common>', `#include <common>\n          uniform vec3 uPaper;uniform float uFadeNear;uniform float uFadeFar;varying float vViewZ;`)\n        .replace('#include <map_fragment>', `\n          float fade=1.-smoothstep(uFadeNear,uFadeFar,vViewZ);\n          diffuseColor.rgb=mix(uPaper,diffuseColor.rgb,fade)*mix(.70,1.,fade);`);\n      return;\n    }\n    shader.fragmentShader = shader.fragmentShader\n      .replace('#include <common>', `#include <common>\n        uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n        uniform vec3 uSunDir;uniform vec3 uSunCol;uniform float uAmbient;\n        varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<END>>>\n<<<SEARCH>>>\n        float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n        col*=.9+.1*smoothstep(-.2,.2,l);\n        diffuseColor.rgb=col*diffuse;`);\n  };\n<<<REPLACE>>>\n        ${USE_SCENE_LIGHT ? `\n        // 跟随场景太阳的 wrapped diffuse：受光背/背光侧明确，仍保持 ±15% 低对比不破没骨感\n        float ndl=dot(normalize(vViewN),normalize(uSunDir))*.5+.5;\n        col*=(uAmbient*.22+uSunCol*mix(.80,1.10,smoothstep(.25,.85,ndl)));`\n          : `\n        float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n        col*=.9+.1*smoothstep(-.2,.2,l);`}\n        diffuseColor.rgb=col*diffuse;`);\n    if (USE_SCENE_LIGHT) {\n      // 场景光由 uSunCol/uAmbient 统一代打，避免与 Lambert 二次受光；并保底一层环境光，场景无灯也不全黑\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <lights_lambert_fragment>', `\n          reflectedLight.directDiffuse += diffuseColor.rgb * 0.0;\n          reflectedLight.indirectDiffuse += diffuseColor.rgb * 0.0;`)\n        .replace('#include <tonemapping_fragment>', `\n          gl_FragColor.rgb = max(gl_FragColor.rgb, diffuseColor.rgb * uAmbient * 0.55);\n          #include <tonemapping_fragment>`);\n    }\n  };\n<<<END>>>\n<<<SEARCH>>>\nfunction partMaterial(kind) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });\n<<<REPLACE>>>\nfunction partMaterial(kind) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: true });\n<<<END>>>\n<<<SEARCH>>>\n  const core = new THREE.MeshBasicMaterial({ color: '#F7F2E6', fog: false });\n  const ink = new THREE.MeshBasicMaterial({ color: INK.line, fog: false, side: THREE.BackSide });\n<<<REPLACE>>>\n  const core = new THREE.MeshBasicMaterial({ color: '#F7F2E6', fog: true });\n  const ink = new THREE.MeshBasicMaterial({ color: INK.line, fog: true, side: THREE.BackSide });\n<<<END>>>\n<<<SEARCH>>>\n    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });\n    mat.onBeforeCompile = shader => {\n<<<REPLACE>>>\n    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: true });\n    mat.onBeforeCompile = shader => {\n<<<END>>>\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n    tiger.updateWorldMatrix(true, false);\n<<<REPLACE>>>\n  const drive = (dt, t, runtime) => {\n    updateSceneLight(tiger, runtime);\n    tiger.updateWorldMatrix(true, false);\n<<<END>>>\n<<<SEARCH>>>\nfunction isUnder(o, root) { for (let p = o; p; p = p.parent) if (p === root) return true; return false; }\n<<<REPLACE>>>\n/** 每帧把场景 DirectionalLight / 环境光 / 雾 写进共享 uniform，让虎与竹石溪水处在同一光场。 */\nfunction updateSceneLight(tiger, runtime) {\n  let scene = runtime?.scene || tiger.userData.scene || null;\n  if (!scene) { let p = tiger; while (p && !p.isScene) p = p.parent; scene = p; }\n  if (!scene || !scene.isScene) return;\n  if (_lightCache.scene !== scene) {\n    let sun = null, amb = null;\n    scene.traverse(o => { if (!sun && o.isDirectionalLight) sun = o; if (!amb && (o.isAmbientLight || o.isHemisphereLight)) amb = o; });\n    _lightCache = { scene, sun, amb };\n  }\n  const { sun, amb } = _lightCache;\n  const cam = runtime?.camera || tiger.userData.camera || scene.userData?.camera || null;\n  if (sun) {\n    sun.getWorldPosition(_lp);\n    if (sun.target) sun.target.getWorldPosition(_lt); else _lt.set(0, 0, 0);\n    _ld.copy(_lp).sub(_lt);\n    if (_ld.lengthSq() < 1e-8) _ld.set(0, 1, 0); else _ld.normalize();\n    if (cam) { cam.updateWorldMatrix(true, false); _mi.copy(cam.matrixWorld).invert(); _ld.transformDirection(_mi); }\n    LIGHT_U.uSunDir.value.copy(_ld);\n    const inten = THREE.MathUtils.clamp(sun.intensity ?? 1, 0, 3);\n    const warm = THREE.MathUtils.smoothstep(inten, 0.25, 0.95);   // 黄昏/林荫 → 偏冷\n    LIGHT_U.uSunCol.value.copy(DUSK_COOL).lerp(sun.color, warm).multiplyScalar(0.40 + 0.48 * Math.min(1, inten / 1.15));\n    LIGHT_U.uAmbient.value = amb ? THREE.MathUtils.clamp(0.75 + 0.25 * Math.min(1, (amb.intensity ?? 0) / 0.8), 0.75, 1.0) : 0.8;\n  } else {\n    LIGHT_U.uSunCol.value.setRGB(0.84, 0.84, 0.86);               // 无灯保底，绝不全黑\n    LIGHT_U.uAmbient.value = 0.8;\n  }\n  const fog = scene.fog;\n  if (fog && fog.isFog) { LIGHT_U.uFadeNear.value = Math.max(4, fog.near || 8); LIGHT_U.uFadeFar.value = Math.max(LIGHT_U.uFadeNear.value + 8, fog.far || 60); }\n  else if (fog && fog.isFogExp2) { LIGHT_U.uFadeNear.value = 10; LIGHT_U.uFadeFar.value = 46; }\n  else { LIGHT_U.uFadeNear.value = 16; LIGHT_U.uFadeFar.value = 54; }\n}\nfunction isUnder(o, root) { for (let p = o; p; p = p.parent) if (p === root) return true; return false; }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -13,6 +13,21 @@\n export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)\n const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };\n const OUTLINE_W = 0.03;\n+// ---- 场景光场开关（回滚点）----\n+// 置 false，或 URL 追加 ?tiger=basic，即恢复旧的 MeshBasicMaterial + 写死视图光向。\n+const SCENE_LIGHTING = true;\n+const BASIC_FALLBACK = typeof location !== 'undefined' && /[?&]tiger=basic(&|$)/.test(location.search || '');\n+const USE_SCENE_LIGHT = SCENE_LIGHTING && !BASIC_FALLBACK;\n+// 共享光照 uniform：drive() 每帧从场景 DirectionalLight / 相机 / 雾 写入，虎与竹石溪水同处一个光场\n+const LIGHT_U = {\n+  uSunDir: { value: new THREE.Vector3(-0.35, 0.75, 0.55).normalize() },\n+  uSunCol: { value: new THREE.Color(0.86, 0.86, 0.88) },\n+  uAmbient: { value: 0.8 },\n+  uFadeNear: { value: 16 }, uFadeFar: { value: 52 },\n+};\n+const DUSK_COOL = new THREE.Color(0.62, 0.74, 0.98);\n+const _lp = new THREE.Vector3(), _lt = new THREE.Vector3(), _ld = new THREE.Vector3(), _mi = new THREE.Matrix4();\n+let _lightCache = { scene: null, sun: null, amb: null };\n // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）\n const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };\n // Old V1 rig rest frames (tiger-local), measured from the shipped rig.\n",
+  "summary": "PLAN\n1. `coatMaterial` 主体改 `MeshLambertMaterial({fog:true})`（描边壳仍 `fog:false`），保留 `?tiger=basic` / `SCENE_LIGHTING=false` 回滚分支。\n2. 新增模块级共享 uniform `LIGHT_U`：`uSunDir/uSunCol/uAmbient/uFadeNear/uFadeFar`，注入到片元。\n3. 写死的视图光向换成 wrapped diffuse：`ndl=dot(vViewN,uSunDir)*.5+.5; col*=(uAmbient*.22+uSunCol*mix(.80,1.10,smoothstep(.25,.85,ndl)))`，±15% 低对比不变。\n4. `drive(dt,t,runtime)` 每帧从场景 DirectionalLight 取方向（world→view）、颜色/强度（黄昏偏冷压暗）、环境光保底 ≥0.75，写入 uniform；雾参数驱动描边淡出。\n5. 描边壳加 `vViewZ`，按视距把墨线向纸色淡出并减淡，远端不糊成黑团。\n6. 眼/鼻/耳/须等小件 `fog:false→true`，入雾一并淡出。\n7. 回滚：`SCENE_LIGHTING=false` 或 URL `?tiger=basic`，即恢复原 MeshBasicMaterial + 写死光向。",
+  "issue": {
+    "id": "tiger-skin-2",
+    "dimension": "material",
+    "title": "整只虎是无光照、不吃雾的 MeshBasicMaterial，只有一盏写死的方向光",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+    },
+    "why_wrong": "溪涧场景有空气透视与昼夜光照，而虎 `fog:false` 且不受任何场景光源影响，明暗只来自片元里那行 `float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55))); col*=.9+.1*smoothstep(-.2,.2,l);` —— 光向写死在视图空间，太阳转到哪都不变。结果：黄昏/林荫下背景压暗而虎依旧发亮，走进雾里不淡出，整体像一张贴在景深上的剪纸，破坏水墨的\"气\"。",
+    "goal": "保留水墨低对比，但让虎的方向光、环境色、雾都跟随场景",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "approach": "① 改 `new THREE.MeshLambertMaterial({fog:true, side:...})`，onBeforeCompile 注入照旧；② 新增共享 uniform `uSunDir`(vec3, view space)、`uSunCol`、`uAmbient`，在 `drive(dt,t,runtime)` 里从场景 DirectionalLight 取方向 `light.getWorldPosition().sub(target).transformDirection(camera.matrixWorldInverse)` 写入；③ 把写死的那行换成 wrapped diffuse：`float ndl=dot(normalize(vViewN),uSunDir)*.5+.5; col*=mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol;` 保持 ±15% 的低对比不破坏没骨感；④ 描边壳保持 `fog:false` 但乘一个随距离衰减的系数，避免远端黑边糊成团。"
+    },
+    "visible_effect": "黄昏时虎身整体压暗偏冷、林荫下出现明确的受光背/背光侧，走远或入雾时自然淡出，终于和竹石溪水处在同一个光场里。",
+    "priority": 1,
+    "risk": "中。Lambert 会引入 scene light 依赖，若场景无光会全黑——需保底 `uAmbient≥0.75`；回滚点=材质构造处保留 `?tiger=basic` 分支。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "coatMaterial",
+    "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g2-mxj92f30/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-11T17:18:33.948Z",
+  "finishedAt": "2026-12-11T17:20:37.921Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 34289
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 15,
+      "removed": 0,
+      "newFile": false
+    }
+  ]
+}

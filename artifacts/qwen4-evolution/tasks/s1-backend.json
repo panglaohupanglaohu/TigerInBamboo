@@ -1,0 +1,1 @@
+{"allowed": ["tools/evolution-api.mjs", "tools/static-server.mjs"], "context": [{"path": "tools/evolution-api.mjs"}, {"path": "tools/static-server.mjs", "grep": "evolution|evo|let p=|import"}], "test": "node --check tools/evolution-api.mjs && node --check tools/static-server.mjs && node artifacts/qwen4-evolution/acceptance/test_backend.mjs", "max_tokens": 16000}

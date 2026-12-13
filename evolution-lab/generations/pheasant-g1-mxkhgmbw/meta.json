@@ -1,0 +1,180 @@
+{
+  "genId": "pheasant-g1-mxkhgmbw",
+  "assetId": "pheasant",
+  "issueId": "pheasant-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:01:19.628Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:01:19.630Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:01:19.631Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-12T14:01:19.631Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T14:05:57.526Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T14:05:57.633Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T14:05:57.637Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 277894,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 21739,
+        "completion_tokens": 32842,
+        "total_tokens": 54581,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 28467
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 11,
+      "reasoning_chars": 81321,
+      "base": "fresh",
+      "raw": "## PLAN\n1. `GoldenPheasant.js` 新增 `ageK` 入参与纯函数 `pheasantAgeRatios()`：tailK=lerp(.30,1,pow(a,1.7))、headK=lerp(1.30,1,a)、capeK=lerp(.35,1,sm(.45,1,a))、crestK、legK。\n2. 把披肩/冠羽改成以「后枕/额顶」为支点的独立子组（顶点坐标同步平移，ageK=1 时逐点等同旧版），尾羽沿 -Z 抽长、腿缩放并补偿支点使跗跖仍触地。\n3. builder 额外返回 `setAgeK(k)` 句柄：行为层逐帧改比例，零几何重建。\n4. `bird.js` 构造期由 `opts.ageK ?? opts.chick ?? sizeK` 反推 ageK，`_buildProcedural` 传入并保存句柄。\n5. 新增 `_grow(dt)`：60s 内 ageK 0→1（只管比例），sizeK 同步抽长（只管体型）；成鸟 `_autoGrow=false` 零开销。\n6. 新增 `setGrowth(ageK,sizeK)` 供 Interactive Engine 接管成长。\n7. 回滚：`GoldenPheasant.js` 的 `AGE_ALLOMETRY=false` 或 `bird.js` 的 `AGE_GROWTH=false`，即恢复「雏=缩小成鸟」的等比缩放旧观。\n\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\nconst sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\nconst _c = new THREE.Color();\n<<<REPLACE>>>\nconst sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\nconst _c = new THREE.Color();\n\n// ---------- 异速生长（allometric growth）----------\n// 雉类幼雏与成鸟绝非等比缩放：亚成体头大眼大（头身比大）、尾羽极短（成鸟尾长近体长 3 倍）、\n// 橙底披肩要到换羽期才像折扇一样张开、冠羽短秃、跗跖偏短。\n// ageK（0=雏/亚成，1=成鸟）驱动下列非线性比例；AGE_ALLOMETRY=false 即一键回滚为旧版等比缩放。\nexport const AGE_ALLOMETRY = true;\nconst AGE = {\n  tailMin: 0.30, tailPow: 1.7,  // 尾羽：锦鸡最强特征，最后才抽长（幂曲线 → 前期几乎不动，末段爆发）\n  headMin: 1.30,                // 头/眼：雏体头身比大\n  capeMin: 0.35, capeA: 0.45,   // 披肩半径：smoothstep(0.45,1) 之后才撑开\n  crestMin: 0.40,               // 冠羽\n  legMin: 0.75,                 // 腿长\n  tailWidthKeep: 0.55,          // 尾羽缩短时保留的横向宽度（短而阔的雏尾，而非细针）\n};\nconst CAPE_ANCHOR_Y = 0.062, CAPE_ANCHOR_Z = -0.004; // 披肩扇面顶点（后枕）＝缩放支点\nconst mix = (p, q, t) => p + (q - p) * t;\n/** ageK → 各部位比例系数（纯函数；行为层可逐帧调用实时改比例，无需重建几何） */\nexport function pheasantAgeRatios(ageK = 1) {\n  const a = AGE_ALLOMETRY ? Math.min(Math.max(ageK, 0), 1) : 1;\n  return {\n    ageK: a,\n    tail: mix(AGE.tailMin, 1, Math.pow(a, AGE.tailPow)),\n    head: mix(AGE.headMin, 1, a),\n    cape: mix(AGE.capeMin, 1, sm(AGE.capeA, 1, a)),\n    crest: mix(AGE.crestMin, 1, a),\n    leg: mix(AGE.legMin, 1, a),\n  };\n}\n<<<END>>>\n<<<SEARCH>>>\nexport function buildGoldenPheasant({ height = 0.42 } = {}) {\n<<<REPLACE>>>\nexport function buildGoldenPheasant({ height = 0.42, ageK = 1 } = {}) {\n<<<END>>>\n<<<SEARCH>>>\n  // 披肩：自后枕披下的扇面，橙底、一道道墨色扇贝纹\n  {\n    const A = 2.05, ROWS = 12, COLS = 16, verts = [], cols = [], idx = [];\n    for (let r = 0; r <= ROWS; r++) {\n      const v = r / ROWS, rad = 0.026 + 0.05 * Math.pow(v, 0.8), y = 0.062 - v * 0.098, back = -0.004 - 0.022 * v;\n<<<REPLACE>>>\n  // 披肩：自后枕披下的扇面，橙底、一道道墨色扇贝纹\n  // 独立 cape 组，支点钉在扇面顶点（后枕）：ageK 小时整片向枕部收拢成一小撮绒羽，\n  // 成长时以枕部为轴径向撑开——「折扇撑开」的折扇轴就在这里。\n  // 顶点 y/z 已减去支点偏移，故 capeK=1 时世界坐标与旧版逐点一致。\n  const capeGroup = new THREE.Group();\n  capeGroup.position.set(0, CAPE_ANCHOR_Y, CAPE_ANCHOR_Z);\n  neckUpper.add(capeGroup);\n  {\n    const A = 2.05, ROWS = 12, COLS = 16, verts = [], cols = [], idx = [];\n    for (let r = 0; r <= ROWS; r++) {\n      const v = r / ROWS, rad = 0.026 + 0.05 * Math.pow(v, 0.8), y = -v * 0.098, back = -0.022 * v;\n<<<END>>>\n<<<SEARCH>>>\n    g.setIndex(idx); g.computeVertexNormals();\n    add(neckUpper, g, featherMat(), false);\n  }\n<<<REPLACE>>>\n    g.setIndex(idx); g.computeVertexNormals();\n    add(capeGroup, g, featherMat(), false);\n  }\n<<<END>>>\n<<<SEARCH>>>\n  // 金丝冠：自额顶向后披拂的丝状长羽，不是竖起的刺\n  for (let i = 0; i < 7; i++) {\n    const s = (i - 3) / 3, len = 0.078 - Math.abs(s) * 0.02 + (i % 2) * 0.008;\n    const g = feather(len, 0.011, { droop: 0.55, rise: 0.22, arch: 0.5, seg: 6, taper: 0.8 }, (t, u, c) => c.copy(PAL.gold).lerp(PAL.yellow, t));\n    const m = add(headGroup, g, featherMat(), false);\n    m.position.set(s * 0.012, 0.034 - Math.abs(s) * 0.004, 0.012);\n    m.rotation.y = s * 0.3;\n  }\n<<<REPLACE>>>\n  // 金丝冠：自额顶向后披拂的丝状长羽，不是竖起的刺\n  // 独立 crest 组（支点钉在额顶）：雏期冠羽短秃成小揪，随成长抽长披拂\n  const crest = new THREE.Group();\n  crest.position.set(0, 0.034, 0.012);\n  headGroup.add(crest);\n  for (let i = 0; i < 7; i++) {\n    const s = (i - 3) / 3, len = 0.078 - Math.abs(s) * 0.02 + (i % 2) * 0.008;\n    const g = feather(len, 0.011, { droop: 0.55, rise: 0.22, arch: 0.5, seg: 6, taper: 0.8 }, (t, u, c) => c.copy(PAL.gold).lerp(PAL.yellow, t));\n    const m = add(crest, g, featherMat(), false);\n    m.position.set(s * 0.012, -Math.abs(s) * 0.004, 0);\n    m.rotation.y = s * 0.3;\n  }\n<<<END>>>\n<<<SEARCH>>>\n  return { group, head: neckLower, headBone: neckUpper, headGroup, spine, wings, tail, legs, parts };\n}\n<<<REPLACE>>>\n  // ---------- 异速生长比例层 ----------\n  // 只改子组缩放/支点，绝不重建几何：ageK 逐帧推进也几乎零开销。\n  // ageK=1（或 AGE_ALLOMETRY=false）时全部系数恒为 1，造型与旧版逐点一致。\n  const applyAge = (kk) => {\n    const r = pheasantAgeRatios(kk);\n    headGroup.scale.setScalar(r.head);   // 头/眼/喙整体（头身比：雏大成小）\n    crest.scale.setScalar(r.crest);      // 金丝冠：以额顶为轴抽长\n    capeGroup.scale.setScalar(r.cape);   // 披肩：以后枕为轴径向撑开（折扇）\n    const tw = mix(AGE.tailWidthKeep, 1, r.tail);\n    tail.scale.set(tw, tw, r.tail);      // 长尾：沿 -Z 抽长，横向略保留（短而阔的雏尾）\n    for (const leg of legs) {\n      leg.scale.setScalar(r.leg);\n      leg.position.y = 0.142 - (1 - r.leg) * 0.137; // 补偿腿长，使跗跖始终踏在地面上\n    }\n    return r;\n  };\n  applyAge(ageK);\n\n  return { group, head: neckLower, headBone: neckUpper, headGroup, spine, wings, tail, legs, parts,\n    crest, cape: capeGroup, setAgeK: applyAge };\n}\n<<<END>>>\n<<<END>>>\n\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\nconst S = BIRD_STATE;\n<<<REPLACE>>>\nconst S = BIRD_STATE;\n\n// ---------- 异速生长（allometric growth）· 回滚开关 ----------\n// AGE_GROWTH=false：ageK 不再自动推进，幼鸟退回「缩小的成鸟」旧观（纯等比缩放）。\nconst AGE_GROWTH = true;\nconst CHICK_GROWTH_SECONDS = 60;  // 雏→成鸟所需场景秒数；尾羽在末段突然抽长\nconst CHICK_AGE_K = 0.12;         // opts.chick 且未给 sizeK/ageK 时的默认雏龄\n<<<END>>>\n<<<SEARCH>>>\n    this.sizeK = opts.sizeK ?? 1; // 体型系数（雏鸟 < 1；Interactive Engine 随成长推进）\n    this.mortal = false;          // true：被获后不再重生，由 Interactive Engine 管族群\n<<<REPLACE>>>\n    this.sizeK = opts.sizeK ?? 1; // 体型系数（只管绝对体型；雏鸟 < 1；Interactive Engine 随成长推进）\n    // 年龄系数 ageK（0=雏/亚成，1=成鸟）：只管「比例」——尾羽抽长、披肩撑开、头身比收敛。\n    // 与 sizeK 解耦，故幼鸟不再是「缩小的成鸟」。缺省由体型系数反推（sizeK<1 即亚成体）。\n    this.ageK = THREE.MathUtils.clamp(\n      opts.ageK ?? (opts.chick ? CHICK_AGE_K : (opts.sizeK != null ? opts.sizeK : 1)), 0, 1);\n    this._sizeK0 = this.sizeK;                    // 出生体型\n    this._adultSizeK = opts.adultSizeK ?? 1;      // 成鸟体型上限\n    this._autoGrow = AGE_GROWTH && this.ageK < 1; // 仅亚成体自动推进；成鸟零开销\n    this._setAge = null;                          // builder 提供的比例句柄（_buildProcedural 内赋值）\n    this.mortal = false;          // true：被获后不再重生，由 Interactive Engine 管族群\n<<<END>>>\n<<<SEARCH>>>\n    const built = this.opts.bodyColor != null ? buildAvianBody(params) : buildGoldenPheasant({ height: 0.42 });\n    this.group.add(built.group);\n<<<REPLACE>>>\n    const built = this.opts.bodyColor != null\n      ? buildAvianBody(params)\n      : buildGoldenPheasant({ height: 0.42, ageK: this.ageK });\n    this.group.add(built.group);\n    // 异速生长句柄：随 ageK 实时改比例（尾羽/披肩/头/冠/腿），无需重建几何\n    this._setAge = typeof built.setAgeK === \"function\" ? built.setAgeK : null;\n<<<END>>>\n<<<SEARCH>>>\n    this.proceduralParts = built.parts;\n  }\n\n  // ---------- 行为层 ----------\n<<<REPLACE>>>\n    this.proceduralParts = built.parts;\n  }\n\n  /**\n   * 异速生长推进（allometric growth）\n   * ageK 0→1 只改「比例」：尾羽最后抽长、披肩如折扇撑开、头身比收敛、冠羽/腿长跟进；\n   * sizeK 只改「绝对体型」。二者解耦，幼鸟因此不是「缩小的成鸟」。\n   * Interactive Engine 若自行接管成长，改调 setGrowth(ageK, sizeK) 即可（会关闭自动推进）。\n   */\n  _grow(dt) {\n    if (!this._autoGrow || !(dt > 0)) return;\n    const a0 = this.ageK, s0 = this.sizeK;\n    if (this.ageK < 1) this.ageK = Math.min(1, this.ageK + dt / CHICK_GROWTH_SECONDS);\n    if (this.sizeK < this._adultSizeK) {\n      this.sizeK = Math.min(this._adultSizeK,\n        this.sizeK + (dt / CHICK_GROWTH_SECONDS) * (this._adultSizeK - this._sizeK0));\n    }\n    if (this.ageK !== a0 && this._setAge) this._setAge(this.ageK);\n    if (this.sizeK !== s0 && !this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(this.sizeK);\n    if (this.ageK >= 1 && this.sizeK >= this._adultSizeK) this._autoGrow = false;\n  }\n\n  /** 供 Interactive Engine / 外部调用的成长接口：同时推进年龄（比例）与体型（绝对大小） */\n  setGrowth(ageK, sizeK) {\n    if (ageK != null) {\n      this.ageK = THREE.MathUtils.clamp(ageK, 0, 1);\n      this._autoGrow = false;                 // 交由外部接管，停止自动推进\n      if (this._setAge) this._setAge(this.ageK);\n    }\n    if (sizeK != null) {\n      this.sizeK = sizeK;\n      this._adultSizeK = Math.max(this._adultSizeK, sizeK);\n      if (!this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(sizeK);\n    }\n    return this;\n  }\n\n  // ---------- 行为层 ----------\n<<<END>>>\n<<<SEARCH>>>\n    const cfg = this.config.pheasant;\n    if (!cfg.enabled) { this.group.visible = false; return; }\n<<<REPLACE>>>\n    const cfg = this.config.pheasant;\n    if (!cfg.enabled) { this.group.visible = false; return; }\n    this._grow(dt); // 异速生长：雏 → 亚成 → 成鸟（ageK 管比例，sizeK 管体型）\n<<<END>>>\n<<<END>>>\n\n自检要点（已逐条核对）：\n- `buildGoldenPheasant` 导出名不变，入参仍是单个 options 对象，仅新增可选键 `ageK`；返回值原有键 `group/head/headBone/headGroup/spine/wings/tail/legs/parts` 全部保留，仅追加 `crest/cape/setAgeK`。\n- `ageK=1`（或 `AGE_ALLOMETRY=false`）时：`headGroup.scale=1`、`crest.scale=1`、`capeGroup.scale=1` 且顶点已预减支点偏移、`tail.scale=(1,1,1)`、`leg.scale=1 且 position.y=0.142` —— 渲染结果与旧版逐点一致，成鸟零回归。\n- 披肩支点从 `neckUpper` 原点移到后枕 `(0,0.062,-0.004)`，冠羽支点移到额顶 `(0,0.034,0.012)`，缩放不再把羽片拽进颈/头内部，而是「折扇轴」式收拢/撑开。\n- 腿缩放后以 `0.142-(1-legK)*0.137` 下移，跗跖仍贴地，雏鸟不会悬空。\n- `bird.js` 中 `this.ageK` 在 `_buildProcedural()` 之前赋值；`_grow` 在 CAUGHT 早退之前调用，被叼运/献获期间不写 `group.scale`，不破坏 `0.85*sizeK` 叼衔姿态与重生复位逻辑。\n- 成鸟（sizeK=1 且未传 ageK/chick）`_autoGrow=false`，`_grow` 首行即返回，无逐帧开销。"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bio/GoldenPheasant.js\n+++ b/frontend/js/bio/GoldenPheasant.js\n@@ -13,6 +13,34 @@\n const sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\n const _c = new THREE.Color();\n \n+// ---------- 异速生长（allometric growth）----------\n+// 雉类幼雏与成鸟绝非等比缩放：亚成体头大眼大（头身比大）、尾羽极短（成鸟尾长近体长 3 倍）、\n+// 橙底披肩要到换羽期才像折扇一样张开、冠羽短秃、跗跖偏短。\n+// ageK（0=雏/亚成，1=成鸟）驱动下列非线性比例；AGE_ALLOMETRY=false 即一键回滚为旧版等比缩放。\n+export const AGE_ALLOMETRY = true;\n+const AGE = {\n+  tailMin: 0.30, tailPow: 1.7,  // 尾羽：锦鸡最强特征，最后才抽长（幂曲线 → 前期几乎不动，末段爆发）\n+  headMin: 1.30,                // 头/眼：雏体头身比大\n+  capeMin: 0.35, capeA: 0.45,   // 披肩半径：smoothstep(0.45,1) 之后才撑开\n+  crestMin: 0.40,               // 冠羽\n+  legMin: 0.75,                 // 腿长\n+  tailWidthKeep: 0.55,          // 尾羽缩短时保留的横向宽度（短而阔的雏尾，而非细针）\n+};\n+const CAPE_ANCHOR_Y = 0.062, CAPE_ANCHOR_Z = -0.004; // 披肩扇面顶点（后枕）＝缩放支点\n+const mix = (p, q, t) => p + (q - p) * t;\n+/** ageK → 各部位比例系数（纯函数；行为层可逐帧调用实时改比例，无需重建几何） */\n+export function pheasantAgeRatios(ageK = 1) {\n+  const a = AGE_ALLOMETRY ? Math.min(Math.max(ageK, 0), 1) : 1;\n+  return {\n+    ageK: a,\n+    tail: mix(AGE.tailMin, 1, Math.pow(a, AGE.tailPow)),\n+    head: mix(AGE.headMin, 1, a),\n+    cape: mix(AGE.capeMin, 1, sm(AGE.capeA, 1, a)),\n+    crest: mix(AGE.crestMin, 1, a),\n+    leg: mix(AGE.legMin, 1, a),\n+  };\n+}\n+\n let _fill = null, _feather = null, _line = null;\n function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\n function featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\n@@ -59,7 +87,7 @@\n   return g;\n }\n \n-export function buildGoldenPheasant({ height = 0.42 } = {}) {\n+export function buildGoldenPheasant({ height = 0.42, ageK = 1 } = {}) {\n   const group = new THREE.Group();\n   const root = new THREE.Group();\n   root.scale.setScalar(height / 0.42);\n@@ -100,10 +128,16 @@\n   seg(neckUpper, 0.027, 0.022, 0.056, (x, y, z, c) => { c.copy(PAL.rust).lerp(PAL.scarlet, sm(0.2, -0.8, y)).lerp(PAL.cape, sm(0.1, -0.5, z)); });\n \n   // 披肩：自后枕披下的扇面，橙底、一道道墨色扇贝纹\n+  // 独立 cape 组，支点钉在扇面顶点（后枕）：ageK 小时整片向枕部收拢成一小撮绒羽，\n+  // 成长时以枕部为轴径向撑开——「折扇撑开」的折扇轴就在这里。\n+  // 顶点 y/z 已减去支点偏移，故 capeK=1 时世界坐标与旧版逐点一致。\n+  const capeGroup = new THREE.Group();\n+  capeGroup.position.set(0, CAPE_ANCHOR_Y, CAPE_ANCHOR_Z);\n+  neckUpper.add(capeGroup);\n   {\n     const A = 2.05, ROWS = 12, COLS = 16, verts = [], cols = [], idx = [];\n     for (let r = 0; r <= ROWS; r++) {\n-      const v = r / ROWS, rad = 0.026 + 0.05 * Math.pow(v, 0.8), y = 0.062 - v * 0.098, back = -0.004 - 0.022 * v;\n+      const v = r / ROWS, rad = 0.026 + 0.05 * Math.pow(v, 0.8), y = -v * 0.098, back = -0.022 * v;\n       for (let q = 0; q <= COLS; q++) {\n         const a = -A + (2 * A * q) / COLS;                         // 以 -Z（脑后）为中心张开\n         const scallop = 1 + 0.03 * Math.cos(a * 9) * v;\n@@ -122,7 +156,7 @@\n     g.setAttribute(\"position\", new THREE.Float32BufferAttribute(verts, 3));\n     g.setAttribute(\"color\", new THREE.Float32BufferAttribute(cols, 3));\n     g.setIndex(idx); g.computeVertexNormals();\n-    add(neckUpper, g, featherMat(), false);\n+    add(capeGroup, g, featherMat(), false);\n   }\n \n   const headBase = new THREE.Group(); headBase.position.y = 0.056; headBase.rotation.x = -0.06; neckUpper.add(headBase);\n@@ -142,11 +176,15 @@\n     pupil.position.set(s * 0.0262, 0.016, 0.0255); headGroup.add(pupil);\n   }\n   // 金丝冠：自额顶向后披拂的丝状长羽，不是竖起的刺\n+  // 独立 crest 组（支点钉在额顶）：雏期冠羽短秃成小揪，随成长抽长披拂\n+  const crest = new THREE.Group();\n+  crest.position.set(0, 0.034, 0.012);\n+  headGroup.add(crest);\n   for (let i = 0; i < 7; i++) {\n     const s = (i - 3) / 3, len = 0.078 - Math.abs(s) * 0.02 + (i % 2) * 0.008;\n     const g = feather(len, 0.011, { droop: 0.55, rise: 0.22, arch: 0.5, seg: 6, taper: 0.8 }, (t, u, c) => c.copy(PAL.gold).lerp(PAL.yellow, t));\n-    const m = add(headGroup, g, featherMat(), false);\n-    m.position.set(s * 0.012, 0.034 - Math.abs(s) * 0.004, 0.012);\n+    const m = add(crest, g, featherMat(), false);\n+    m.position.set(s * 0.012, -Math.abs(s) * 0.004, 0);\n     m.rotation.y = s * 0.3;\n   }\n \n@@ -216,5 +254,24 @@\n     legs.push(leg);\n   }\n \n-  return { group, head: neckLower, headBone: neckUpper, headGroup, spine, wings, tail, legs, parts };\n+  // ---------- 异速生长比例层 ----------\n+  // 只改子组缩放/支点，绝不重建几何：ageK 逐帧推进也几乎零开销。\n+  // ageK=1（或 AGE_ALLOMETRY=false）时全部系数恒为 1，造型与旧版逐点一致。\n+  const applyAge = (kk) => {\n+    const r = pheasantAgeRatios(kk);\n+    headGroup.scale.setScalar(r.head);   // 头/眼/喙整体（头身比：雏大成小）\n+    crest.scale.setScalar(r.crest);      // 金丝冠：以额顶为轴抽长\n+    capeGroup.scale.setScalar(r.cape);   // 披肩：以后枕为轴径向撑开（折扇）\n+    const tw = mix(AGE.tailWidthKeep, 1, r.tail);\n+    tail.scale.set(tw, tw, r.tail);      // 长尾：沿 -Z 抽长，横向略保留（短而阔的雏尾）\n+    for (const leg of legs) {\n+      leg.scale.setScalar(r.leg);\n+      leg.position.y = 0.142 - (1 - r.leg) * 0.137; // 补偿腿长，使跗跖始终踏在地面上\n+    }\n+    return r;\n+  };\n+  applyAge(ageK);\n+\n+  return { group, head: neckLower, headBone: neckUpper, headGroup, spine, wings, tail, legs, parts,\n+    crest, cape: capeGroup, setAgeK: applyAge };\n }\n\n--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -61,6 +61,12 @@\n };\n const S = BIRD_STATE;\n \n+// ---------- 异速生长（allometric growth）· 回滚开关 ----------\n+// AGE_GROWTH=false：ageK 不再自动推进，幼鸟退回「缩小的成鸟」旧观（纯等比缩放）。\n+const AGE_GROWTH = true;\n+const CHICK_GROWTH_SECONDS = 60;  // 雏→成鸟所需场景秒数；尾羽在末段突然抽长\n+const CHICK_AGE_K = 0.12;         // opts.chick 且未给 sizeK/ageK 时的默认雏龄\n+\n export class BirdAgent {\n   /**\n    * opts:\n@@ -91,7 +97,15 @@\n     }, config);\n     this.state = S.FORAGE;\n     this.stateLabel = S.FORAGE;\n-    this.sizeK = opts.sizeK ?? 1; // 体型系数（雏鸟 < 1；Interactive Engine 随成长推进）\n+    this.sizeK = opts.sizeK ?? 1; // 体型系数（只管绝对体型；雏鸟 < 1；Interactive Engine 随成长推进）\n+    // 年龄系数 ageK（0=雏/亚成，1=成鸟）：只管「比例」——尾羽抽长、披肩撑开、头身比收敛。\n+    // 与 sizeK 解耦，故幼鸟不再是「缩小的成鸟」。缺省由体型系数反推（sizeK<1 即亚成体）。\n+    this.ageK = THREE.MathUtils.clamp(\n+      opts.ageK ?? (opts.chick ? CHICK_AGE_K : (opts.sizeK != null ? opts.sizeK : 1)), 0, 1);\n+    this._sizeK0 = this.sizeK;                    // 出生体型\n+    this._adultSizeK = opts.adultSizeK ?? 1;      // 成鸟体型上限\n+    this._autoGrow = AGE_GROWTH && this.ageK < 1; // 仅亚成体自动推进；成鸟零开销\n+    this._setAge = null;                          // builder 提供的比例句柄（_buildProcedural 内赋值）\n     this.mortal = false;          // true：被获后不再重生，由 Interactive Engine 管族群\n     this.dead = false;\n \n@@ -154,8 +168,12 @@\n         }\n       : PHEASANT_PLUMAGE;\n     // 画中锦鸡用专门的工笔重彩造型；lab 自定义鸟（传入 bodyColor）仍走通用禽体\n-    const built = this.opts.bodyColor != null ? buildAvianBody(params) : buildGoldenPheasant({ height: 0.42 });\n+    const built = this.opts.bodyColor != null\n+      ? buildAvianBody(params)\n+      : buildGoldenPheasant({ height: 0.42, ageK: this.ageK });\n     this.group.add(built.group);\n+    // 异速生长句柄：随 ageK 实时改比例（尾羽/披肩/头/冠/腿），无需重建几何\n+    this._setAge = typeof built.setAgeK === \"function\" ? built.setAgeK : null;\n     this.body = built.group.children[0];\n     this.head = built.head;            // 中段颈骨 (Neck_Lower)\n     this.headBone = built.headBone;    // 颈顶骨 (Neck_Upper)\n@@ -167,11 +185,46 @@\n     this.proceduralParts = built.parts;\n   }\n \n+  /**\n+   * 异速生长推进（allometric growth）\n+   * ageK 0→1 只改「比例」：尾羽最后抽长、披肩如折扇撑开、头身比收敛、冠羽/腿长跟进；\n+   * sizeK 只改「绝对体型」。二者解耦，幼鸟因此不是「缩小的成鸟」。\n+   * Interactive Engine 若自行接管成长，改调 setGrowth(ageK, sizeK) 即可（会关闭自动推进）。\n+   */\n+  _grow(dt) {\n+    if (!this._autoGrow || !(dt > 0)) return;\n+    const a0 = this.ageK, s0 = this.sizeK;\n+    if (this.ageK < 1) this.ageK = Math.min(1, this.ageK + dt / CHICK_GROWTH_SECONDS);\n+    if (this.sizeK < this._adultSizeK) {\n+      this.sizeK = Math.min(this._adultSizeK,\n+        this.sizeK + (dt / CHICK_GROWTH_SECONDS) * (this._adultSizeK - this._sizeK0));\n+    }\n+    if (this.ageK !== a0 && this._setAge) this._setAge(this.ageK);\n+    if (this.sizeK !== s0 && !this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(this.sizeK);\n+    if (this.ageK >= 1 && this.sizeK >= this._adultSizeK) this._autoGrow = false;\n+  }\n+\n+  /** 供 Interactive Engine / 外部调用的成长接口：同时推进年龄（比例）与体型（绝对大小） */\n+  setGrowth(ageK, sizeK) {\n+    if (ageK != null) {\n+      this.ageK = THREE.MathUtils.clamp(ageK, 0, 1);\n+      this._autoGrow = false;                 // 交由外部接管，停止自动推进\n+      if (this._setAge) this._setAge(this.ageK);\n+    }\n+    if (sizeK != null) {\n+      this.sizeK = sizeK;\n+      this._adultSizeK = Math.max(this._adultSizeK, sizeK);\n+      if (!this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(sizeK);\n+    }\n+    return this;\n+  }\n+\n   // ---------- 行为层 ----------\n   update(dt, time, tigerPos) {\n     this._dt = dt;\n     const cfg = this.config.pheasant;\n     if (!cfg.enabled) { this.group.visible = false; return; }\n+    this._grow(dt); // 异速生长：雏 → 亚成 → 成鸟（ageK 管比例，sizeK 管体型）\n \n     // 被获：坠地 → 隐匿 → 延时重生回觅食点（被叼中则由虎口携带，跳过落地逻辑）\n     if (this.state === S.CAUGHT) {\n",
+  "summary": "## PLAN\n1. `GoldenPheasant.js` 新增 `ageK` 入参与纯函数 `pheasantAgeRatios()`：tailK=lerp(.30,1,pow(a,1.7))、headK=lerp(1.30,1,a)、capeK=lerp(.35,1,sm(.45,1,a))、crestK、legK。\n2. 把披肩/冠羽改成以「后枕/额顶」为支点的独立子组（顶点坐标同步平移，ageK=1 时逐点等同旧版），尾羽沿 -Z 抽长、腿缩放并补偿支点使跗跖仍触地。\n3. builder 额外返回 `setAgeK(k)` 句柄：行为层逐帧改比例，零几何重建。\n4. `bird.js` 构造期由 `opts.ageK ?? opts.chick ?? sizeK` 反推 ageK，`_buildProcedural` 传入并保存句柄。\n5. 新增 `_grow(dt)`：60s 内 ageK 0→1（只管比例），sizeK 同步抽长（只管体型）；成鸟 `_autoGrow=false` 零开销。\n6. 新增 `setGrowth(ageK,sizeK)` 供 Interactive Engine 接管成长。\n7. 回滚：`GoldenPheasant.js` 的 `AGE_ALLOMETRY=false` 或 `bird.js` 的 `AGE_GROWTH=false`，即恢复「雏=缩小成鸟」的等比缩放旧观。",
+  "issue": {
+    "id": "pheasant-1",
+    "dimension": "model",
+    "title": "雏鸟只是'缩小的成鸟'：无异速生长，尾羽/披肩/头身比全部等比缩放",
+    "evidence": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "buildGoldenPheasant",
+      "quote": "root.scale.setScalar(height / 0.42);"
+    },
+    "why_wrong": "雉类幼雏与成鸟是典型的异速生长（allometric growth）：亚成体头身比大、尾羽极短（成鸟尾长可达体长3倍）、雄鸟橙色披肩要换羽期才张开。当前 `root.scale.setScalar(height/0.42)` 只做整体均匀缩放，bird.js 里 `this.sizeK` 也是 `this.group.scale.setScalar(this.sizeK)` 一刀切，导致'雏鸟'就是一只迷你版成年雄锦鸡——长尾、大披肩、金冠俱全，生物学上不可能，画面上也失去'成长'的叙事张力。",
+    "goal": "引入 ageK（0=雏/亚成，1=成鸟）驱动非线性肢体比例，让成长过程肉眼可辨。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "buildGoldenPheasant",
+      "approach": "签名改为 `buildGoldenPheasant({ height=0.42, ageK=1 })`；`root.scale.setScalar(height/0.42)` 保留为整体尺度，另加比例层：尾羽长度 `tailK = lerp(0.30,1.0, pow(ageK,1.7))`（尾羽是锦鸡最强特征，必须最后长出来）、头/眼 `headK = lerp(1.30,1.0,ageK)`、披肩半径 `capeK = lerp(0.35,1.0,smoothstep(0.45,1.0,ageK))`、冠羽 `crestK = lerp(0.4,1.0,ageK)`、腿长 `legK = lerp(0.75,1.0,ageK)`。在 bird.js `_buildProcedural` 中传 `ageK: this.opts.ageK ?? this.sizeK`，并把 Interactive Engine 的成长推进改为同时更新 ageK 与 sizeK（sizeK 只管绝对体型，ageK 只管比例）。"
+    },
+    "visible_effect": "幼鸟是圆头、短尾、披肩未张开的'小毛球'；随时间推移尾羽突然抽长、披肩像折扇一样撑开——一眼能看出'这只长大了'，而不是单纯变大。",
+    "priority": 2,
+    "risk": "低。ageK 缺省为 1 时与现状完全一致；回滚只需删掉 ageK 参数分支。注意尾羽长度变化会影响 `_fly` 中的碰撞/落点判定半径。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：红腹锦鸡群。问题：雏鸟只是'缩小的成鸟'：无异速生长，尾羽/披肩/头身比全部等比缩放",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/pheasant-g1-mxkhgmbw/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T14:01:19.628Z",
+  "finishedAt": "2026-12-12T14:05:57.637Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 12147
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 19939
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "added": 63,
+      "removed": 6,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "added": 55,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

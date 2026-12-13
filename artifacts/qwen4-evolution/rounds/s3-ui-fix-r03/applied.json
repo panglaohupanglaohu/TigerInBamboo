@@ -1,0 +1,14 @@
+[
+ {
+  "path": "frontend/css/evolution.css",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "@media (max-width: 900px) {\n  .evo-two, .evo-stages, .evo-assets, .evo-dims, .ev"
+ },
+ {
+  "path": "frontend/js/evolution/stageLink.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "function enterCompareMode() {\n  hideChrome();\n  clickFollow(3);\n  // HUD 可能由脚本异步"
+ }
+]

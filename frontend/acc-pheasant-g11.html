@@ -1,0 +1,56 @@
+<!doctype html><meta charset=utf-8><title>acc pheasant g11</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting pheasant g11...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'pheasant-g11-mxm6tzkx'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d||!d.pheasants||!d.pheasants.length)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],states:new Set(),maxElbow:0,maxWrist:0,maxTailYawDev:0,maxTailX:0,maxGaitK:0,samples:[]};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<130)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000;
+  const ps=d.pheasants;
+  for(const p of ps){
+   if(p.state!==undefined)A.states.add(String(p.state));
+   if(typeof p._gaitK==='number')A.maxGaitK=Math.max(A.maxGaitK,Math.abs(p._gaitK));
+   for(const wg of (p.wings||[])){
+    if(wg.elbow)A.maxElbow=Math.max(A.maxElbow,Math.abs(wg.elbow.rotation.z));
+    if(wg.wrist)A.maxWrist=Math.max(A.maxWrist,Math.abs(wg.wrist.rotation.z));
+   }
+   for(const tf of (p.tailFeathers||[])){
+    A.maxTailYawDev=Math.max(A.maxTailYawDev,Math.abs(tf.pivot.rotation.y-(tf.baseYaw||0)));
+    A.maxTailX=Math.max(A.maxTailX,Math.abs(tf.pivot.rotation.x));
+   }
+  }
+  const p=ps[0],gp=p.group?p.group.position:p.pos;
+  if(gp&&d.camera&&d.controls){
+   d.controls.target.set(gp.x,gp.y+0.25,gp.z);
+   d.camera.position.set(gp.x+2.6,gp.y+1.4,gp.z+2.6);
+   d.camera.lookAt(gp.x,gp.y+0.25,gp.z);
+  }
+  if(A.samples.length<60&&Math.floor(el)%5===0){
+   A.samples.push({t:+el.toFixed(0),state:String(p.state),pos:gp?[+gp.x.toFixed(2),+gp.y.toFixed(2),+gp.z.toFixed(2)]:null,
+    elbow:p.wings&&p.wings[0]&&p.wings[0].elbow?+p.wings[0].elbow.rotation.z.toFixed(3):null,
+    tailN:(p.tailFeathers||[]).length,displayOn:!!p._displayOn,gaitK:typeof p._gaitK==='number'?+p._gaitK.toFixed(3):null});
+  }
+  o.textContent='ACC pheasant-g11 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+
+   ' states='+[...A.states].join(',')+' maxElbow='+A.maxElbow.toFixed(3)+' maxWrist='+A.maxWrist.toFixed(3)+
+   ' maxTailYawDev='+A.maxTailYawDev.toFixed(3)+' maxTailX='+A.maxTailX.toFixed(3)+' maxGaitK='+A.maxGaitK.toFixed(3)+
+   ' pheasants='+ps.length+' tailN='+((ps[0].tailFeathers||[]).length);
+  if(el>=125){clearInterval(iv);
+   const R={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,errors:A.errors,
+    states:[...A.states],maxElbow:+A.maxElbow.toFixed(3),maxWrist:+A.maxWrist.toFixed(3),
+    maxTailYawDev:+A.maxTailYawDev.toFixed(3),maxTailX:+A.maxTailX.toFixed(3),maxGaitK:+A.maxGaitK.toFixed(3),
+    pheasants:ps.length,tailN:(ps[0].tailFeathers||[]).length,
+    hasSetDisplay:typeof ps[0].setDisplay==='function',samples:A.samples};
+   document.title='ACC_DONE pheasant-g11';o.textContent='ACC_DONE '+JSON.stringify(R);}
+ },250);
+}
+</script>

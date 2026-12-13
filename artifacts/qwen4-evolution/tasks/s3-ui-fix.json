@@ -1,0 +1,4 @@
+{"allowed":["frontend/js/evolution/evolution.js","frontend/css/evolution.css","frontend/js/evolution/stageLink.js","tools/evolution-api.mjs"],
+ "context":[{"path":"frontend/js/evolution/evolution.js","ranges":[[95,120],[240,275],[380,430]]},{"path":"frontend/css/evolution.css"},{"path":"frontend/js/evolution/stageLink.js"},{"path":"tools/evolution-api.mjs","grep":"live:|rolledBack|promoted"}],
+ "test":"node --input-type=module --check < frontend/js/evolution/evolution.js && node --input-type=module --check < frontend/js/evolution/stageLink.js && node --input-type=module --check < tools/evolution-api.mjs && node artifacts/qwen4-evolution/acceptance/test_s3_ui.cjs",
+ "max_tokens":16000}

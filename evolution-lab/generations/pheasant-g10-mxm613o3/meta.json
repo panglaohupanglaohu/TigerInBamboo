@@ -1,0 +1,138 @@
+{
+  "genId": "pheasant-g10-mxm613o3",
+  "assetId": "pheasant",
+  "issueId": "pheasant-4",
+  "gen": 10,
+  "parent": "pheasant-g9-mxl4frjt",
+  "status": "failed",
+  "progress": 0.4,
+  "stage_log": [
+    {
+      "t": "2026-12-13T18:16:52.179Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T18:16:52.180Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T18:16:52.181Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-13T18:16:52.182Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T18:22:29.473Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-13T18:30:40.281Z",
+      "msg": "retry 2 after error"
+    },
+    {
+      "t": "2026-12-13T18:35:43.534Z",
+      "msg": "failed: qwen4 returned empty content (finish_reason=stop)"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 337289,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 488806,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 3,
+      "latency_ms": 299251,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": ""
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "pheasant-4",
+    "dimension": "skeleton",
+    "title": "翅膀只有肩关节单轴 Z 旋转、尾羽是一整块刚性节点：飞起来像两块桨板，且永远做不出雄鸟展示姿态",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_fly",
+      "quote": "for (const w of this.wings) w.pivot.rotation.z = w.side * (1.5 + flap * 0.6); // 翼根为轴绕肩扑扇\n      this.tail.rotation.x = 0.35;"
+    },
+    "why_wrong": "真实鸟类飞行是**肩-肘-腕三关节联动**：下扑期翼展平、上抬期折腕收羽减小阻力并让初级飞羽分离出指状缝隙。这里 `_alert/_run/_fly` 三处都只写 `w.pivot.rotation.z`，等于绕肩转一块平板，上抬相不折腕，剪影立刻假。尾羽同理：`this.tail.rotation.x = 0.35` 是把整条尾巴当刚体掰一下，无法做落地张尾制动，也无法做雄鸟领域展示的半开屏。骨架层面缺 tailFeather 链与 wing 二段关节，是后续所有飞行动画天花板的根源。",
+    "goal": "补齐翼二段关节 + 独立尾羽骨链，并新增 DISPLAY（展示）姿态。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js + frontend/js/bird.js",
+      "function": "buildGoldenPheasant / _fly / _alert",
+      "approach": "1) GoldenPheasant.js 返回值增加 `wingJoints:[{shoulder,elbow,wrist}]`（把现有翼片按内/中/三段拆成三个 Group 串联）与 `tailFeathers:[{pivot,mesh}]`（每片尾羽独立 pivot 挂在 tail 下，各自可绕 Y 扇开、绕 X 上翘）。2) bird.js 新增 `_wingKinematics(mode,time,phase)`：肩 `z = base + A*sin(φ)`；肘 `z = -0.55*A*max(0, sin(φ-0.7))`（上抬折腕）；腕羽 `spread = clamp(-sin(φ),0,1)` 驱动尾指羽扇开角。3) 新增 `S.DISPLAY` 状态与 `_display()`：披肩绕颈根立起成扇（`cape.rotation.x` 由 -0.2→0.9）、尾羽 fan 展开 0.55rad、全身高频抖动 `sin(time*30)*0.02`，在 FORAGE 中低概率触发（求偶/宣示）。4) `_fly` 落地相调用 `tailFeathers` 张尾上翘。",
+      "visible_effect": "飞行时翅膀上抬会明显'折腕收羽'、下扑时指状羽张开；警觉或求偶时尾羽呈扇形半开、橙色披肩立成一圈绒领——锦鸡最具辨识度的两个画面终于出现。",
+      "priority": 2,
+      "risk": "中。拆骨会改变现有 `_idleWings`/`_run` 的旋转基准，需同步改写三处调用；回滚点：保留旧 `wings[].pivot` 作为 shoulder 的别名，旧代码不炸。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "正式版锦鸡 pheasant-g9（pheasant-3，2026-12-13 08:57 CST 晋升）：羽色统一单一色板源、bob 躯干起伏、hip/knee/foot 三段腿骨供 _gaitLegs 迈步（用户 2026-12-13 08:26 报告锦鸡走动腿不动，g9 修腿骨焊死）。bamboo-g12 已于 2026-12-14 02:12 CST 晋升并验收过关（130秒 fps59.9 零报错 maxJump5=0.0744），队列轮到锦鸡 pheasant-4。诊断卡 pheasant-4：翅膀只有肩关节单轴 Z 旋转、尾羽整块刚性节点，飞行像两块桨板、做不出雄鸟展示姿态；change.file 为 frontend/js/bio/GoldenPheasant.js + frontend/js/bird.js（白名单已按 + 拆分修复）。正式版其余：虎蒙皮 g47、竹林 g12、environment-g9，不得动老虎/竹子/石头。",
+  "notes": "监工最高优先级：以 pheasant-g9 为父本修 pheasant-4，只动白名单 frontend/js/bird.js 与 frontend/js/bio/GoldenPheasant.js。1) 翼二段/三段关节：GoldenPheasant 返回 wingJoints（shoulder/elbow/wrist 串联），bird.js _wingKinematics 驱动肩扑扇+上抬折腕收羽+下扑飞羽展开，保留旧 wings[].pivot 作为 shoulder 别名不炸旧代码；_fly/_alert/_run/_idleWings 三处调用同步改基准。2) 尾羽骨链：tailFeathers 每片独立 pivot，可绕 Y 扇开、绕 X 上翘；落地张尾制动。3) DISPLAY 展示姿态：披肩立起成扇、尾羽 fan 展开、全身高频抖动，FORAGE 低概率触发，不得卡死状态机、不得与警报/惊飞冲突。4) 不回退 g9：三段腿骨 _gaitLegs 步态（走动双腿交替迈步、身体起伏，验收重点）、羽色单一色板源 PLUMAGE_UNIFY、bob 载体；不回退既有起飞/落地与个体相位离散。5) 新修复带独立回滚开关（const+config），最多 3 个补丁块、SEARCH 从原文逐字复制≤6行全文唯一。改完自己跑正式画境 http://localhost:8931/frontend/tiger.html 至少120秒，报帧率/零报错，并采样锦鸡状态分布与腿部步态幅度、翼关节角度范围、尾羽扇开角；监工验收：正式画境截图真看锦鸡走动腿步态+飞行折腕+展示姿态（若触发）+120秒数据，不过不晋升带证据打回。不要搞多出来的测试网页，不要直连8081，走/api/evolution/evolve经网关。",
+  "previewUrl": "/frontend/evo/pheasant-g10-mxm613o3/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g9-mxl4frjt/tiger.html",
+  "createdAt": "2026-12-13T18:16:52.179Z",
+  "finishedAt": "2026-12-13T18:35:43.534Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 15562
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 60118
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "error": "qwen4 returned empty content (finish_reason=stop)"
+}

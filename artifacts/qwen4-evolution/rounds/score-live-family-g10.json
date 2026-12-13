@@ -1,0 +1,17 @@
+{
+ "live": {"skin": "tiger-skin-g35-mxjuawpv", "motion": "tiger-motion-g9-mxjtg24h", "main": "tiger-family-g10-mxjvof3p"},
+ "promotedAt": "2026-12-12T12:01:21+08:00",
+ "scoredAt": "2026-12-12T12:25+08:00",
+ "run": "longrun_score.cjs live-family-g10 and live-family-g10-b, each fresh load to 480s; plus user screenshots at 12:22 and 12:24",
+ "obs": {
+  "follow": "两轮 480s 各 29 个距母样本全部 ≤3m。第一轮 1.79–2.53m，结束 2.37m；第二轮 1.74–2.83m，均值 2.30m",
+  "afterRefreshCubFrontLegs": "用户 12:22：重新刷新页面 50 多秒后，幼虎两条前腿从胸口/肩部断开，身体偏细长，母虎侧面基本完整",
+  "after2min": "用户 12:24：2 分钟后，两只老虎模型再次拉伸。后上方视角里母虎和幼虎躯干都被拉长、变细",
+  "longrunTop": "第二轮约 8 分钟俯视：母虎和幼虎身体都偏细长。侧视母虎相对完整，侧视不能排除拉伸",
+  "ghosting": "静态截图不足以确认重影拖尾已消除",
+  "pageerrors": 0
+ },
+ "tigerSpecial": {"model": 8, "material": 8, "color": 8, "skeleton": 8, "motion": 10, "habit": 11, "follow": 12, "total": 65, "pass": false,
+  "gates": {"score_ge_90": false, "visible_breakage": true, "model_and_skeleton_capped_at_60pct": true, "follow_majority_le3": true}},
+ "verdict": "FAIL"
+}

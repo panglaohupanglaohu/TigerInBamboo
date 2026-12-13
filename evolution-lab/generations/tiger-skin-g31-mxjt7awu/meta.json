@@ -1,0 +1,337 @@
+{
+  "genId": "tiger-skin-g31-mxjt7awu",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 31,
+  "parent": "tiger-skin-g29-mxjt14yq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:42:14.142Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:42:59.728Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:42:59.728Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:42:59.728Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:44:33.854Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:44:33.895Z",
+      "msg": "syntax gate failed (round 1, base=fresh)"
+    },
+    {
+      "t": "2026-12-12T02:45:41.273Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:45:41.312Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T02:45:41.315Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 94125,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 20348,
+        "completion_tokens": 9477,
+        "total_tokens": 29825,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7125
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:682\n = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n ^\n\nSyntaxError: Unexpected token '='\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 9,
+      "reasoning_chars": 22920,
+      "base": "fresh",
+      "raw": "PLAN\n1. 延迟炸开的根因是\"坏帧写入→下一帧继承→永不回弹\"：NaN 注视目标污染 state.headYaw、超长 dt 把 IK 推到奇异点、尾/头旧关节 NaN 直接灌进骨骼。\n2. 在 drive 顶部钳制 dt，并对 headYaw/pitch/roll/drop/gaze 加有限值守卫，杜绝状态永久污染。\n3. 新增每帧末\"骨骼体检\"：非有限矩阵 / 相对上一好帧漂移超阈 / 相对 rest 漂移超阈 → 回滚到最近好帧，连续失败回滚 rest；一帧多根坏 → 整只复位。\n4. 蒙皮顶点几何快照 + 定期 NaN 扫描，炸开即还原（针对\"跑一段时间才炸\"）。\n5. 尾骨/旧尾旋转加 NaN 守卫，避免 sway 变 NaN 撕碎尾部蒙皮。\n6. 回滚：URL 加 `?tiger=noguard` 关闭全部守卫；`?tiger=noskinfix`、`?tiger=norigfix`、`?tiger=noscap`、`?tiger=noeye` 仍保留。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 骨骼缩放允许区间：蒙皮只接受均匀缩放，非均匀分量是\"压扁/拉长\"的成因\nconst BONE_SCALE_MIN = 0.6, BONE_SCALE_MAX = 1.6;\n<<<REPLACE>>>\n// 骨骼缩放允许区间：蒙皮只接受均匀缩放，非均匀分量是\"压扁/拉长\"的成因\nconst BONE_SCALE_MIN = 0.6, BONE_SCALE_MAX = 1.6;\n// 回滚开关：URL 带 ?tiger=noguard 时，本轮\"延迟炸开\"自愈守卫（骨骼体检/回滚/几何快照）全部关闭\nconst GUARD_ON = !(typeof location !== 'undefined' && /tiger=noguard/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<END>>>\n<<<SEARCH>>>\nconst _IDENT_Q = new THREE.Quaternion();\n<<<REPLACE>>>\nconst _IDENT_Q = new THREE.Quaternion();\nconst _gm = new THREE.Matrix4();\n<<<END>>>\n<<<SEARCH>>>\n  const TAIL_HANG = [-0.28, -0.22, -0.14, -0.06, 0.04, 0.12, 0.2, 0.24];\n<<<REPLACE>>>\n  const TAIL_HANG = [-0.28, -0.22, -0.14, -0.06, 0.04, 0.12, 0.2, 0.24];\n\n  // ---- 延迟炸开的自愈守卫 ----\n  // 用户现象：刚加载一切正常，跑一段时间后整只虎炸成碎片/细长柱/压扁贴地。\n  // 成因：某一帧写入的坏值（NaN 注视目标、超长 dt 下的奇异 IK、旧关节 NaN）会成为下一帧的输入，\n  //       误差逐帧累积且永不回弹——短时截图看不出，长时间必炸。\n  // 对策：每帧末给每根受驱动骨骼体检；坏帧回滚到\"最近一次通过体检\"的局部变换，\n  //       同一根连续失败则回滚 rest；一帧内多根同时坏 → 整只虎复位 rest 并清缓动状态。\n  const guard = { heals: 0, hardHeals: 0, resets: 0, geoHeals: 0, bad: 0, geoT: 0 };\n  const guardBones = names.map(n => bones[n]).filter(Boolean);\n  const nameOf = new Map(); for (const n of names) if (bones[n]) nameOf.set(bones[n], n);\n  const restLocalT = {}; for (const n of names) if (bones[n]) restLocalT[n] = { p: bones[n].position.clone(), q: bones[n].quaternion.clone(), s: bones[n].scale.clone() };\n  const goodT = new Map(), failT = new Map();\n  const DRIFT_MAX = 0.6 * TIGER_V3_K, REST_DRIFT_MAX = 1.8 * TIGER_V3_K;\n  let geoSnap = null;\n  if (skinMesh && skinMesh.geometry && skinMesh.geometry.attributes && skinMesh.geometry.attributes.position) geoSnap = Float32Array.from(skinMesh.geometry.attributes.position.array);\n\n  function guardCheck(dt, inv) {\n    if (!GUARD_ON) return;\n    root.updateMatrixWorld(true);\n    let badCount = 0;\n    for (const b of guardBones) {\n      const nm = nameOf.get(b), e = b.matrixWorld.elements;\n      let bad = false;\n      for (let i = 0; i < 16; i++) if (!Number.isFinite(e[i])) { bad = true; break; }\n      if (!bad) {\n        const g = goodT.get(b);\n        if (g) { const d = Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z); if (d > DRIFT_MAX) bad = true; }\n      }\n      if (!bad && rest[nm]) {\n        tigerLocal(b, inv, _gm);\n        const r = rest[nm].elements, d = Math.hypot(_gm.elements[12] - r[12], _gm.elements[13] - r[13], _gm.elements[14] - r[14]);\n        if (d > REST_DRIFT_MAX) bad = true;\n      }\n      if (bad) {\n        badCount++;\n        const f = (failT.get(b) || 0) + 1; failT.set(b, f);\n        const g = goodT.get(b);\n        if (g && f < 3) { b.position.copy(g.p); b.quaternion.copy(g.q); b.scale.copy(g.s); guard.heals++; }\n        else { const rt = restLocalT[nm]; if (rt) { b.position.copy(rt.p); b.quaternion.copy(rt.q); b.scale.copy(rt.s); } guard.hardHeals++; failT.set(b, 0); }\n        b.updateMatrixWorld(true);\n      } else {\n        if (failT.get(b)) failT.set(b, 0);\n        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() });\n      }\n    }\n    guard.bad = badCount;\n    if (badCount >= 3) {\n      guard.resets++;\n      for (const b of guardBones) { const rt = restLocalT[nameOf.get(b)]; if (rt) { b.position.copy(rt.p); b.quaternion.copy(rt.q); b.scale.copy(rt.s); } b.updateMatrixWorld(true); }\n      goodT.clear(); failT.clear();\n      state.pitch = 0; state.roll = 0; state.drop = 0; state.headYaw = 0; state.gaze.set(0, 0);\n    }\n    // 蒙皮顶点自身的延迟损坏：定期扫描，炸开即还原到构建时的干净几何\n    if (skinMesh && geoSnap) {\n      guard.geoT += dt || 0;\n      if (guard.geoT > 1.5) {\n        guard.geoT = 0;\n        const arr = skinMesh.geometry.attributes.position.array;\n        let bad = 0;\n        for (let i = 0; i < arr.length; i += 97) if (!Number.isFinite(arr[i])) bad++;\n        if (bad) { arr.set(geoSnap); skinMesh.geometry.attributes.position.needsUpdate = true; guard.geoHeals++; }\n      }\n    }\n  }\n<<<END>>>\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n    tiger.updateWorldMatrix(true, false);\n    const inv = tiger.matrixWorld.clone().invert();\n<<<REPLACE>>>\n  const drive = (dt, t) => {\n    // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n    dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n    tiger.updateWorldMatrix(true, false);\n    const inv = tiger.matrixWorld.clone().invert();\n<<<END>>>\n<<<SEARCH>>>\n    state.still = walking ? 0 : state.still + dt;\n<<<REPLACE>>>\n    state.still = walking ? 0 : Math.min(600, state.still + dt);\n<<<END>>>\n<<<SEARCH>>>\n    state.moodT += dt;\n<<<REPLACE>>>\n    state.moodT = Math.min(600, state.moodT + dt);\n<<<END>>>\n<<<SEARCH>>>\n    state.pitch = (state.pitch ?? 0) + (pitchWant - (state.pitch ?? 0)) * ease;\n    state.roll = (state.roll ?? 0) + (rollWant - (state.roll ?? 0)) * ease;\n<<<REPLACE>>>\n    state.pitch = (state.pitch ?? 0) + (pitchWant - (state.pitch ?? 0)) * ease;\n    state.roll = (state.roll ?? 0) + (rollWant - (state.roll ?? 0)) * ease;\n    if (!Number.isFinite(state.pitch)) state.pitch = 0;\n    if (!Number.isFinite(state.roll)) state.roll = 0;\n<<<END>>>\n<<<SEARCH>>>\n    state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n<<<REPLACE>>>\n    state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n    if (!Number.isFinite(state.drop)) state.drop = 0;\n<<<END>>>\n<<<SEARCH>>>\n    const hp"
+    },
+    {
+      "n": 2,
+      "latency_ms": 67378,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 22982,
+        "completion_tokens": 6241,
+        "total_tokens": 29223,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4902
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 16481,
+      "base": "incremental",
+      "raw": "PLAN\n1. 上轮最后一个块被截断，把 `const hp` 吃掉了，导致语法错误；先原样补回该行。\n2. 顺带补完上轮未落地的守卫：旧头关节 NaN/非均匀缩放清洗（头糊团成因）。\n3. headYaw / gaze 缓动加有限值守卫，杜绝\"一帧污染、永久歪斜\"。\n4. 尾骨 sway 的旧关节旋转加 NaN 守卫（尾撕成碎片成因）。\n5. drive 末尾调用已存在的 guardCheck(dt, inv)，坏帧当场回滚，阻断延迟炸开链路。\n6. 回滚：URL 加 `?tiger=noguard` 关闭本轮守卫；`?tiger=noskinfix`/`norigfix`/`noscap`/`noeye` 仍有效。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n<<<REPLACE>>>\nconst hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n    // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n    const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : rest.head;\n    headD.copy(hsrc).multiply(OLD.head.clone().invert()).decompose(hp, hq, hs);\n    if (RIG_FIX_ON) {\n      if (!Number.isFinite(hp.x) || !Number.isFinite(hp.y) || !Number.isFinite(hp.z)) hp.set(0, 0, 0);\n      if (!Number.isFinite(hq.x) || !Number.isFinite(hq.y) || !Number.isFinite(hq.z) || !Number.isFinite(hq.w)) hq.identity();\n      const hlen = i => Math.hypot(headD.elements[i * 4], headD.elements[i * 4 + 1], headD.elements[i * 4 + 2]);\n      const hlens = [hlen(0), hlen(1), hlen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n      const havg = hlens.length ? hlens.reduce((a, v) => a + v, 0) / hlens.length : (Math.abs(hs.x) + Math.abs(hs.y) + Math.abs(hs.z)) / 3;\n      const hk = THREE.MathUtils.clamp(Number.isFinite(havg) && havg > 0 ? havg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n      hs.set(hk, hk, hk);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    const headYawWant = wantYaw * 0.7;                       // 头七成\n    state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n<<<REPLACE>>>\n    const headYawWant = Number.isFinite(wantYaw) ? wantYaw * 0.7 : 0;   // 头七成\n    state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n    // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n    if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n<<<END>>>\n<<<SEARCH>>>\n      state.gaze.x += (gx - state.gaze.x) * k;\n      state.gaze.y += (gy - state.gaze.y) * k;\n<<<REPLACE>>>\n      state.gaze.x += ((Number.isFinite(gx) ? gx : 0) - state.gaze.x) * k;\n      state.gaze.y += ((Number.isFinite(gy) ? gy : 0) - state.gaze.y) * k;\n      if (!Number.isFinite(state.gaze.x)) state.gaze.x = 0;\n      if (!Number.isFinite(state.gaze.y)) state.gaze.y = 0;\n<<<END>>>\n<<<SEARCH>>>\n      if (old) { sway += (old.rotation.z - (old.userData.baseRot?.z || 0)) + (old.rotation.y - (old.userData.baseRot?.y || 0)); }\n      if (i === 0 && oldTailRoot) sway += oldTailRoot.rotation.z * 0.5;\n<<<REPLACE>>>\n      if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) sway += oz; if (Number.isFinite(oy)) sway += oy; }\n      if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) sway += oldTailRoot.rotation.z * 0.5;\n<<<END>>>\n<<<SEARCH>>>\n      b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n<<<REPLACE>>>\n      if (!Number.isFinite(sway)) sway = 0;\n      b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n<<<END>>>\n<<<SEARCH>>>\n    bones.tail0?.updateMatrixWorld(true);\n  };\n<<<REPLACE>>>\n    bones.tail0?.updateMatrixWorld(true);\n    // 每帧末体检：坏帧当场回滚，绝不让它成为下一帧的输入（延迟炸开的唯一入口）\n    guardCheck(dt, inv);\n  };\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -39,10 +39,15 @@\n const AIM_MAX = 1.45;\n // 骨骼缩放允许区间：蒙皮只接受均匀缩放，非均匀分量是\"压扁/拉长\"的成因\n const BONE_SCALE_MIN = 0.6, BONE_SCALE_MAX = 1.6;\n+// 回滚开关：URL 带 ?tiger=noguard 时，本轮\"延迟炸开\"自愈守卫（骨骼体检/回滚/几何快照）全部关闭\n+const GUARD_ON = !(typeof location !== 'undefined' && /tiger=noguard/.test(location.search || ''));\n+// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\n+const DT_MAX = 0.05;\n \n const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n const _aimV = new THREE.Vector3(), _aimV2 = new THREE.Vector3(), _aimX = new THREE.Vector3(), _aimY = new THREE.Vector3(), _aimZ = new THREE.Vector3(), _aimM = new THREE.Matrix4();\n const _IDENT_Q = new THREE.Quaternion();\n+const _gm = new THREE.Matrix4();\n \n function coatMaterial(sideMap, faceMap, isOutline = false) {\n   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n@@ -512,6 +517,70 @@\n   // Hanging tail: bends per bone about the local X axis (sagittal plane).\n   const TAIL_HANG = [-0.28, -0.22, -0.14, -0.06, 0.04, 0.12, 0.2, 0.24];\n \n+  // ---- 延迟炸开的自愈守卫 ----\n+  // 用户现象：刚加载一切正常，跑一段时间后整只虎炸成碎片/细长柱/压扁贴地。\n+  // 成因：某一帧写入的坏值（NaN 注视目标、超长 dt 下的奇异 IK、旧关节 NaN）会成为下一帧的输入，\n+  //       误差逐帧累积且永不回弹——短时截图看不出，长时间必炸。\n+  // 对策：每帧末给每根受驱动骨骼体检；坏帧回滚到\"最近一次通过体检\"的局部变换，\n+  //       同一根连续失败则回滚 rest；一帧内多根同时坏 → 整只虎复位 rest 并清缓动状态。\n+  const guard = { heals: 0, hardHeals: 0, resets: 0, geoHeals: 0, bad: 0, geoT: 0 };\n+  const guardBones = names.map(n => bones[n]).filter(Boolean);\n+  const nameOf = new Map(); for (const n of names) if (bones[n]) nameOf.set(bones[n], n);\n+  const restLocalT = {}; for (const n of names) if (bones[n]) restLocalT[n] = { p: bones[n].position.clone(), q: bones[n].quaternion.clone(), s: bones[n].scale.clone() };\n+  const goodT = new Map(), failT = new Map();\n+  const DRIFT_MAX = 0.6 * TIGER_V3_K, REST_DRIFT_MAX = 1.8 * TIGER_V3_K;\n+  let geoSnap = null;\n+  if (skinMesh && skinMesh.geometry && skinMesh.geometry.attributes && skinMesh.geometry.attributes.position) geoSnap = Float32Array.from(skinMesh.geometry.attributes.position.array);\n+\n+  function guardCheck(dt, inv) {\n+    if (!GUARD_ON) return;\n+    root.updateMatrixWorld(true);\n+    let badCount = 0;\n+    for (const b of guardBones) {\n+      const nm = nameOf.get(b), e = b.matrixWorld.elements;\n+      let bad = false;\n+      for (let i = 0; i < 16; i++) if (!Number.isFinite(e[i])) { bad = true; break; }\n+      if (!bad) {\n+        const g = goodT.get(b);\n+        if (g) { const d = Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z); if (d > DRIFT_MAX) bad = true; }\n+      }\n+      if (!bad && rest[nm]) {\n+        tigerLocal(b, inv, _gm);\n+        const r = rest[nm].elements, d = Math.hypot(_gm.elements[12] - r[12], _gm.elements[13] - r[13], _gm.elements[14] - r[14]);\n+        if (d > REST_DRIFT_MAX) bad = true;\n+      }\n+      if (bad) {\n+        badCount++;\n+        const f = (failT.get(b) || 0) + 1; failT.set(b, f);\n+        const g = goodT.get(b);\n+        if (g && f < 3) { b.position.copy(g.p); b.quaternion.copy(g.q); b.scale.copy(g.s); guard.heals++; }\n+        else { const rt = restLocalT[nm]; if (rt) { b.position.copy(rt.p); b.quaternion.copy(rt.q); b.scale.copy(rt.s); } guard.hardHeals++; failT.set(b, 0); }\n+        b.updateMatrixWorld(true);\n+      } else {\n+        if (failT.get(b)) failT.set(b, 0);\n+        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() });\n+      }\n+    }\n+    guard.bad = badCount;\n+    if (badCount >= 3) {\n+      guard.resets++;\n+      for (const b of guardBones) { const rt = restLocalT[nameOf.get(b)]; if (rt) { b.position.copy(rt.p); b.quaternion.copy(rt.q); b.scale.copy(rt.s); } b.updateMatrixWorld(true); }\n+      goodT.clear(); failT.clear();\n+      state.pitch = 0; state.roll = 0; state.drop = 0; state.headYaw = 0; state.gaze.set(0, 0);\n+    }\n+    // 蒙皮顶点自身的延迟损坏：定期扫描，炸开即还原到构建时的干净几何\n+    if (skinMesh && geoSnap) {\n+      guard.geoT += dt || 0;\n+      if (guard.geoT > 1.5) {\n+        guard.geoT = 0;\n+        const arr = skinMesh.geometry.attributes.position.array;\n+        let bad = 0;\n+        for (let i = 0; i < arr.length; i += 97) if (!Number.isFinite(arr[i])) bad++;\n+        if (bad) { arr.set(geoSnap); skinMesh.geometry.attributes.position.needsUpdate = true; guard.geoHeals++; }\n+      }\n+    }\n+  }\n+\n   const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0,\n     // 眼：眨眼状态机 + 注视残差（回滚：EYE_ON=false 即整块失效）\n     blinkPhase: 'idle', blinkV: 0, blinkT: 1.4, gaze: new THREE.Vector2(0, 0), headYaw: 0 };\n@@ -519,6 +588,8 @@\n   tiger.userData.tigerV3 = api;\n \n   const drive = (dt, t) => {\n+    // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n+    dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n     tiger.updateWorldMatrix(true, false);\n     const inv = tiger.matrixWorld.clone().invert();\n     // body: rigid delta of the old body group\n@@ -544,10 +615,10 @@\n     }\n     // ---- moods (from behaviour state) ----\n     const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n-    state.still = walking ? 0 : state.still + dt;\n+    state.still = walking ? 0 : Math.min(600, state.still + dt);\n     const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n     if (mood !== state.mood) { state.mood = mood; state.moodT = 0; if (state.blinkPhase === 'idle') { state.blinkPhase = 'close'; state.blinkV = 0; } state.blinkT = 2.5 + Math.random() * 4.5; }\n-    state.moodT += dt;\n+    state.moodT = Math.min(600, state.moodT + dt);\n     // spine: small breathing / lateral flex with stride\n     // ---- leg targets first. On uneven ground (stairs, a step edge) the body follows the paws like a real cat:\n     //      pitch (front lower going down a stair), roll (toward the lower side), then lower the body for what is left.\n@@ -574,6 +645,8 @@\n     const ease = Math.min(1, (dt || 1) * 8);\n     state.pitch = (state.pitch ?? 0) + (pitchWant - (state.pitch ?? 0)) * ease;\n     state.roll = (state.roll ?? 0) + (rollWant - (state.roll ?? 0)) * ease;\n+    if (!Number.isFinite(state.pitch)) state.pitch = 0;\n+    if (!Number.isFinite(state.roll)) state.roll = 0;\n     const pivot = gait.pivot.clone().applyMatrix4(bodyD);\n     const tiltM = new THREE.Matrix4().makeTranslation(pivot.x, pivot.y, pivot.z)\n       .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(state.pitch, 0, state.roll, 'XZY')))\n@@ -586,6 +659,7 @@\n     }));\n     const want = THREE.MathUtils.clamp(avgDrop + over * 0.8, 0, 0.6 * TIGER_V3_K);\n     state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n+    if (!Number.isFinite(state.drop)) state.drop = 0;\n     const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n     const bodyA = adj.clone().multiply(bodyD);\n     if (bones.root) setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n@@ -605,7 +679,19 @@\n     // ---- head & neck follow old head (+ idle look-around) ----\n     const headNow = oldHead ? tigerLocal(oldHead, inv) : rest.head.clone(), headD = headNow.clone().multiply(OLD.head.clone().invert());\n     // strip the old head's scale out of the delta\n-    const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n+const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n+    // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n+    const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : rest.head;\n+    headD.copy(hsrc).multiply(OLD.head.clone().invert()).decompose(hp, hq, hs);\n+    if (RIG_FIX_ON) {\n+      if (!Number.isFinite(hp.x) || !Number.isFinite(hp.y) || !Number.isFinite(hp.z)) hp.set(0, 0, 0);\n+      if (!Number.isFinite(hq.x) || !Number.isFinite(hq.y) || !Number.isFinite(hq.z) || !Number.isFinite(hq.w)) hq.identity();\n+      const hlen = i => Math.hypot(headD.elements[i * 4], headD.elements[i * 4 + 1], headD.elements[i * 4 + 2]);\n+      const hlens = [hlen(0), hlen(1), hlen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n+      const havg = hlens.length ? hlens.reduce((a, v) => a + v, 0) / hlens.length : (Math.abs(hs.x) + Math.abs(hs.y) + Math.abs(hs.z)) / 3;\n+      const hk = THREE.MathUtils.clamp(Number.isFinite(havg) && havg > 0 ? havg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n+      hs.set(hk, hk, hk);\n+    }\n     if (!walking && state.still > 1.5 && !ud._drinking) {\n       state.lookT -= dt; if (state.lookT <= 0) { state.lookTarget = (Math.random() * 2 - 1) * 0.55; state.lookT = 2 + Math.random() * 3; }\n     } else state.lookTarget = 0;\n@@ -624,8 +710,10 @@\n         wantPitch = THREE.MathUtils.clamp(Math.atan2(lp.y, Math.hypot(lp.x, lp.z)), -0.42, 0.42);\n       }\n     }\n-    const headYawWant = wantYaw * 0.7;                       // 头七成\n+    const headYawWant = Number.isFinite(wantYaw) ? wantYaw * 0.7 : 0;   // 头七成\n     state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n+    // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n+    if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n     const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.headYaw);\n     const headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(rest.head)), new THREE.Vector3(1, 1, 1)));\n     const headPos = P(headM);\n@@ -667,8 +755,10 @@\n       const gx = THREE.MathUtils.clamp((wantYaw - state.headYaw) * 0.42, -0.22, 0.22);\n       const gy = THREE.MathUtils.clamp(wantPitch * 0.34, -0.22, 0.22);\n       const k = Math.min(1, (dt || 0) / 0.06);\n-      state.gaze.x += (gx - state.gaze.x) * k;\n-      state.gaze.y += (gy - state.gaze.y) * k;\n+      state.gaze.x += ((Number.isFinite(gx) ? gx : 0) - state.gaze.x) * k;\n+      state.gaze.y += ((Number.isFinite(gy) ? gy : 0) - state.gaze.y) * k;\n+      if (!Number.isFinite(state.gaze.x)) state.gaze.x = 0;\n+      if (!Number.isFinite(state.gaze.y)) state.gaze.y = 0;\n       const trem = 0.0045 * Math.sin(t * 21.3) + 0.003 * Math.sin(t * 37.9);\n       eu.uGaze.value.set(state.gaze.x + trem, state.gaze.y + trem * 0.6);\n     }\n@@ -716,8 +806,8 @@\n       if (!b) continue;\n       let bend = TAIL_HANG[i], sway = 0, lift = 0;\n       const old = oldTail[i];\n-      if (old) { sway += (old.rotation.z - (old.userData.baseRot?.z || 0)) + (old.rotation.y - (old.userData.baseRot?.y || 0)); }\n-      if (i === 0 && oldTailRoot) sway += oldTailRoot.rotation.z * 0.5;\n+      if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) sway += oz; if (Number.isFinite(oy)) sway += oy; }\n+      if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) sway += oldTailRoot.rotation.z * 0.5;\n       if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);\n       else if (m === 'calm') sway += 0.05 * Math.sin(t * 1.1 - u * 2) * u;\n       else if (m === 'irritated') { // horizontal whip left-right\n@@ -725,9 +815,12 @@\n       } else if (m === 'ready') { // horizontal, only the end twitching\n         lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0);\n       }\n+      if (!Number.isFinite(sway)) sway = 0;\n       b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n     }\n     bones.tail0?.updateMatrixWorld(true);\n+    // 每帧末体检：坏帧当场回滚，绝不让它成为下一帧的输入（延迟炸开的唯一入口）\n+    guardCheck(dt, inv);\n   };\n   const prev = tiger.userData.update;\n   tiger.userData.update = function (dt, t, runtime) {\n",
+  "summary": "PLAN\n1. 上轮最后一个块被截断，把 `const hp` 吃掉了，导致语法错误；先原样补回该行。\n2. 顺带补完上轮未落地的守卫：旧头关节 NaN/非均匀缩放清洗（头糊团成因）。\n3. headYaw / gaze 缓动加有限值守卫，杜绝\"一帧污染、永久歪斜\"。\n4. 尾骨 sway 的旧关节旋转加 NaN 守卫（尾撕成碎片成因）。\n5. drive 末尾调用已存在的 guardCheck(dt, inv)，坏帧当场回滚，阻断延迟炸开链路。\n6. 回滚：URL 加 `?tiger=noguard` 关闭本轮守卫；`?tiger=noskinfix`/`norigfix`/`noscap`/`noeye` 仍有效。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "drive",
+    "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+    "user_shots": [
+      "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+      "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+      "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+    ],
+    "g7_fail_observations": [
+      "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+      "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+      "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+      "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+      "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+    ],
+    "g8_fail_observations": [
+      "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+      "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+      "相对 g7 未通过模型完整性硬门 → 不晋升"
+    ],
+    "g9_fail_observations": [
+      "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+      "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+      "cub 包围盒 spanZ 仍异常偏小（0.16）",
+      "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+    ],
+    "g10_fail_observations": [
+      "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+      "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+      "integrity gate FAIL; not promoted"
+    ],
+    "g11_fail_observations": [
+      "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+      "snow-walk-side: still elongated mother + white shards + head blob",
+      "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+      "regression vs some g9 angles → not promoted; next parent back to g9"
+    ],
+    "g12_fail_observations": [
+      "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+      "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+      "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+    ],
+    "g13_fail_observations": [
+      "snow-walk-side still elongated + white shards + head blob",
+      "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+      "skin-only iterates g7-g13 have not cleared hard gate"
+    ],
+    "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+    "t16u": "雪景侧视母虎背脊到肩黑色长条",
+    "user_shots_extra": [
+      "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+      "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+      "用户:应该是模型坐标计算的问题"
+    ],
+    "live_g27_fail": [
+      "俯视扑跃关键角未采到/未过",
+      "距母3.3-5m未稳过≤3",
+      "pageerror reading x",
+      "用户t17u/t18u背上竖黑白片仍需清"
+    ],
+    "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来"
+  },
+  "notes": "User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来. Breakage appears AFTER sustained runtime, not right after load. Short screenshots falsely look fixed. Live is g29. Need zero delayed explosion under snow after long run. pageerror reading x. User also: 应该是模型坐标计算的问题. No implementation prescribed.",
+  "previewUrl": "/frontend/evo/tiger-skin-g31-mxjt7awu/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g29-mxjt14yq/tiger.html",
+  "createdAt": "2026-12-12T02:42:14.142Z",
+  "finishedAt": "2026-12-12T02:45:41.315Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 44645
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 101,
+      "removed": 8,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-12T02:47:45.352Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxjteeh3"
+  }
+}

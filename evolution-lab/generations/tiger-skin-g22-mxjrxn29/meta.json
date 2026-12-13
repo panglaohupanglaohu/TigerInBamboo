@@ -1,0 +1,163 @@
+{
+  "genId": "tiger-skin-g22-mxjrxn29",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-5",
+  "gen": 22,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:06:43.713Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:14:10.862Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:14:10.862Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:14:10.863Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:15:02.500Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:15:02.533Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T02:15:02.535Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 51637,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 15888,
+        "completion_tokens": 5477,
+        "total_tokens": 21365,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4497
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 14866,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）\n1. 现状：scap/hip 已进驱动链，但 `pz` 除以整条体长（≈3.3），实际只有 0.1 量级 → 肩胛转角 <2°，肉眼不可见，这才是\"绑了不驱动\"的残留根因。\n2. 改为**步幅自归一**：用本帧实测最大前后位移做分母（快升慢降包络），pz 撑满 ±1。\n3. 同步放大 GIRDLE 幅度（前 -0.30 / 后 +0.20），肩胛滑动约 ±17°。\n4. 后肢腰带叠加骨盆摆胯的横向滑移，胯下皮肤随 pelvis 一起走。\n5. IK 肩点 `gShift` 保留（防上臂根部脱开）。\n6. 回滚：URL 加 `?tiger=noscap` → `SCAP_ON=false`，跳过第 2~4 步全部驱动，退回 rest 姿态；或把 `GIRDLE` 四个幅度改回 0。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n<<<REPLACE>>>\nconst GIRDLE = { fore: -0.30, hind: 0.20, sink: 0.06, pelvis: 0.075, shoulder: 0.05 };\n<<<END>>>\n<<<SEARCH>>>\n    const girdleLen = Math.max(.4, gait.foreZ - gait.hindZ);\n    for (const { L, target } of plans) {\n      const pz = THREE.MathUtils.clamp((target.z - L.pawRest.z) / girdleLen, -1, 1);\n<<<REPLACE>>>\n    const girdleLen = Math.max(.4, gait.foreZ - gait.hindZ);\n    // 步幅自归一：分母用\"本帧实测的最大前后位移\"而不是整条体长。\n    // 除以体长(≈3.3)时 pz 只有 0.1 量级，肩胛转角不足 2°，皮下看不出滑动；\n    // 这里取快升慢降的包络，pz 在步态极值处撑满 ±1，肩胛/髋才真的带动蒙皮。\n    const strideNow = Math.max(0.001, ...plans.map(p => Math.abs(p.target.z - p.L.pawRest.z)));\n    const refPrev = state.strideRef ?? strideNow;\n    const refK = Math.min(1, (dt || 1) * (strideNow > refPrev ? 12 : 1.2));\n    state.strideRef = THREE.MathUtils.lerp(refPrev, strideNow, refK);\n    const strideRef = THREE.MathUtils.clamp(state.strideRef, 0.10, girdleLen * 0.5);\n    for (const { L, target } of plans) {\n      const pz = THREE.MathUtils.clamp((target.z - L.pawRest.z) / strideRef, -1, 1);\n<<<END>>>\n<<<SEARCH>>>\n        .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n      setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n<<<REPLACE>>>\n        .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n      // 后肢再叠一层骨盆摆胯的横向滑移：pelvis 拧转时胯下皮肤跟着侧向走，不与大腿脱节\n      if (!L.fore) tip.addScaledVector(_v2.set(1, 0, 0).transformDirection(bodyA), L.L0 * GIRDLE.pelvis * 0.6 * Math.sin(phase * Math.PI * 2));\n      setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -28,7 +28,7 @@\n // 回滚开关：URL 带 ?tiger=noscap 时，肩胛/髋/摆胯全部退回 rest 姿态（等价于改动前的行为）\n const SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n // 腰带驱动幅度（相对腰带骨长的比例）：前肢同向滑动、后肢反向摆胯\n-const GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n+const GIRDLE = { fore: -0.30, hind: 0.20, sink: 0.06, pelvis: 0.075, shoulder: 0.05 };\n \n const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n \n@@ -529,8 +529,16 @@\n     //      肩背与胯下的蒙皮随之滑移，不再被上臂/大腿硬拉出糖果纸褶皱。----\n     const fwdAxis = new THREE.Vector3(0, 0, 1).transformDirection(bodyA);\n     const girdleLen = Math.max(.4, gait.foreZ - gait.hindZ);\n+    // 步幅自归一：分母用\"本帧实测的最大前后位移\"而不是整条体长。\n+    // 除以体长(≈3.3)时 pz 只有 0.1 量级，肩胛转角不足 2°，皮下看不出滑动；\n+    // 这里取快升慢降的包络，pz 在步态极值处撑满 ±1，肩胛/髋才真的带动蒙皮。\n+    const strideNow = Math.max(0.001, ...plans.map(p => Math.abs(p.target.z - p.L.pawRest.z)));\n+    const refPrev = state.strideRef ?? strideNow;\n+    const refK = Math.min(1, (dt || 1) * (strideNow > refPrev ? 12 : 1.2));\n+    state.strideRef = THREE.MathUtils.lerp(refPrev, strideNow, refK);\n+    const strideRef = THREE.MathUtils.clamp(state.strideRef, 0.10, girdleLen * 0.5);\n     for (const { L, target } of plans) {\n-      const pz = THREE.MathUtils.clamp((target.z - L.pawRest.z) / girdleLen, -1, 1);\n+      const pz = THREE.MathUtils.clamp((target.z - L.pawRest.z) / strideRef, -1, 1);\n       L.pz = pz;\n       L.gShift = (L.fore ? GIRDLE.shoulder : -GIRDLE.shoulder) * pz;\n       if (!SCAP_ON) continue;\n@@ -543,6 +551,8 @@\n         .addScaledVector(dir0, L.L0)\n         .addScaledVector(fwdAxis, L.L0 * amp)\n         .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n+      // 后肢再叠一层骨盆摆胯的横向滑移：pelvis 拧转时胯下皮肤跟着侧向走，不与大腿脱节\n+      if (!L.fore) tip.addScaledVector(_v2.set(1, 0, 0).transformDirection(bodyA), L.L0 * GIRDLE.pelvis * 0.6 * Math.sin(phase * Math.PI * 2));\n       setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n     }\n     // ---- legs: IK onto the old paws' motion, never longer than the real leg ----\n",
+  "summary": "PLAN（≤8 行）\n1. 现状：scap/hip 已进驱动链，但 `pz` 除以整条体长（≈3.3），实际只有 0.1 量级 → 肩胛转角 <2°，肉眼不可见，这才是\"绑了不驱动\"的残留根因。\n2. 改为**步幅自归一**：用本帧实测最大前后位移做分母（快升慢降包络），pz 撑满 ±1。\n3. 同步放大 GIRDLE 幅度（前 -0.30 / 后 +0.20），肩胛滑动约 ±17°。\n4. 后肢腰带叠加骨盆摆胯的横向滑移，胯下皮肤随 pelvis 一起走。\n5. IK 肩点 `gShift` 保留（防上臂根部脱开）。\n6. 回滚：URL 加 `?tiger=noscap` → `SCAP_ON=false`，跳过第 2~4 步全部驱动，退回 rest 姿态；或把 `GIRDLE` 四个幅度改回 0。",
+  "issue": {
+    "id": "tiger-skin-5",
+    "dimension": "skeleton",
+    "title": "scap 与 hip 骨骼绑定了却从不驱动，肩胛/髋部皮肤被上臂硬拉",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "quote": "{ s, fore: true, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },"
+    },
+    "why_wrong": "names 里明明注册了 `'scap','hip'`，但 legs 表只取 a/b/c/paw 四节，drive 的 IK 循环也只 setBoneTigerLocal 这四根。真猫科行走时肩胛骨随前肢前后滑动 10~15°、骨盆随后肢反向旋转，肩胛是前肢真正的\"第一关节\"。现在 humerus 在动而 scap 死在 rest 姿态，肩背部蒙皮会被拉出糖果纸式褶皱；后躯同理，髋部皮肤与大腿脱节，步态一眼假。",
+    "goal": "把肩胛/髋纳入驱动链，让肩部与胯部皮肤随肢滑动",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "approach": "① 在腿部循环里算落点相对前后 `pz=THREE.MathUtils.clamp((target.z-L.pawRest.z)/Math.max(.4,gait.foreZ-gait.hindZ),-1,1)`。② 前肢：`const sc=P(rest['scap.'+s]); const tip=sc.clone().add(new THREE.Vector3(0,-.12,-.34*pz)).applyMatrix4(bodyA); setBoneTigerLocal(bones['scap.'+s], inv, aimMatrix(bodyA.clone().multiply(rest['scap.'+s]), sc, tip));`（aimMatrix 用 restDir 自适应轴朝向，无需猜骨骼轴向）。③ 后肢 hip 用反向 `+.22*pz`。④ 给 pelvis 叠加 trot 相位旋转：`bones.pelvis` 在 root 之上加 `Y 轴 ±0.06*sin(phase*2π)`，做出猫科的摆胯。⑤ IK 的肩点 S 同步沿体轴前后挪 `0.06*pz`，避免上臂根部脱开。⑥ 加 `?tiger=noscap` 回滚开关。"
+    },
+    "visible_effect": "走/跑时肩胛骨在皮下明显前后滑动，肩部不再出现拉扯褶皱；后躯随骨盆轻微摆胯，整体步态从\"机械腿\"变成猫科的四分体传导。",
+    "priority": 1,
+    "risk": "中。scap 轴朝向若与预期不符会出现反向滑动，需目视校准符号；回滚点=noscap 开关直接跳过第②③步。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "clock": "06:42",
+    "shichen": "卯时",
+    "phase": "黎明·朝云",
+    "weather": {
+      "label": "雪",
+      "wind": 0.3,
+      "temp": -5
+    },
+    "actors": {
+      "tiger": "献获",
+      "mother": "啃嫩竹",
+      "tigerPrey": "rest",
+      "huntable": 1,
+      "motherEating": true
+    },
+    "needs": {
+      "tiger": {
+        "value": 0.97,
+        "active": false,
+        "text": "饱足"
+      },
+      "mother": {
+        "value": 0.39,
+        "active": true,
+        "text": "饿了"
+      }
+    },
+    "brain": {
+      "model": "qwen4-35b-a3b-local",
+      "online": false,
+      "pending": false
+    },
+    "at": 1797041202364
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g22-mxjrxn29/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T02:06:43.713Z",
+  "finishedAt": "2026-12-12T02:15:02.535Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 36206
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 12,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

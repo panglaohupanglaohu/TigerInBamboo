@@ -1,0 +1,197 @@
+{
+  "genId": "plants-dialog-g2-mxkj30uy",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-2",
+  "gen": 2,
+  "parent": "plants-dialog-g1-mxkitb84",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:46:44.506Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:46:44.507Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:46:44.508Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-12T14:46:44.508Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T14:48:45.875Z",
+      "msg": "patch apply failed (父代原文): frontend/js/plants.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-12T14:49:46.137Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T14:49:46.214Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T14:49:46.218Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 121367,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13830,
+        "completion_tokens": 14559,
+        "total_tokens": 28389,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 11740
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 34156,
+      "base": "fresh",
+      "raw": "## PLAN\n\n1. 根因：叶片 `PlaneGeometry(w, len, 1, n)` 宽度只有 1 段 → 横截面恒为直线，且变形只写 Z，是单向平面弧，无中脉脊、无扭转、无外翻。\n2. 新增模块常量 + `this.leafSection` 开关（`config.plants.leafSection`，默认 true），与既有 `plumeLOD` 同风格。\n3. 新增 `_leafGeo()` 工厂：①截面 V 折（中脉成脊、叶缘内卷，越靠叶尖越浅）→ ②绕叶轴按 t 线性随机扭转 (x,z) → ③`y-=droop·t²·len·0.30` + `z+=droop·t²·len·0.55` 复合下垂外翻。\n4. 关键补刀：变形后 `computeVertexNormals()`，否则法线仍是平面 +Z，侧光下永远出不来高光中脉/暗卷边。\n5. 宽度分段取偶数 4（诊断卡建议 3）：奇数时中脉正中无顶点，脊线会退化成平台；偶数让脊顶点落在 x=0，法线在此形成锐利高光带。长度分段芦苇 6、菖蒲 5。\n6. 变形全在局部空间完成，之后才 `applyMatrix4(lm)`，不被竿身 Y/Z 旋转污染。\n7. 回滚：`config.plants.leafSection=false` 或把 `LEAF_SECTION_DEFAULT` 改 false → 走保留的旧「1 段纸片 + 单向 Z 弧」分支（分段常量改回 1 等效）；导出签名未变。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\nconst _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n<<<REPLACE>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\nconst _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n\n// ---- 叶片真实横截面（中脉脊 + 叶缘内卷 + 扭转 + 复合下垂）：含回滚开关 ----\n// 回滚：config.plants.leafSection = false（或把 LEAF_SECTION_DEFAULT 改为 false），\n//       一行切回旧「宽度 1 段纸片 + 单向 Z 弧」；把 *_SEG_W 常量改回 1 亦等效。\nconst LEAF_SECTION_DEFAULT = true; // true=有横截面/扭转；false=旧纸片叶\nconst LEAF_MIDRIB = 0.014;         // 中脉脊深（米）：叶缘相对中脉内卷的量\nconst LEAF_TWIST = 1.3;            // 沿长度随机扭转幅度（弧度，约 ±0.65）\nconst REED_SEG_W = 4;              // 芦苇叶宽度分段：取偶数使中脉正中恰有顶点，法线在此成锐利高光脊\nconst REED_SEG_L = 6;              // 芦苇叶长度分段\nconst CALAMUS_SEG_W = 4;           // 菖蒲叶宽度分段（同上取偶数）\nconst CALAMUS_SEG_L = 5;           // 菖蒲叶长度分段\n<<<END>>>\n<<<SEARCH>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n<<<REPLACE>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n    // 叶片横截面开关（回滚点）：config.plants.leafSection=false 切回旧纸片叶\n    this.leafSection = this.config.plants?.leafSection ?? LEAF_SECTION_DEFAULT;\n<<<END>>>\n<<<SEARCH>>>\n  // ---------- 菖蒲：靠水小石旁，翠绿叶、开白花 ----------\n  _calamusClump(rand, x, z, leafGeos, headGeos) {\n<<<REPLACE>>>\n  /**\n   * 叶片几何工厂：把一张平面改造成有真实横截面的禾本科叶。\n   * ① 截面：|x| 越大越往 -z 凹 → 中脉（x=0）成脊、叶缘内卷，越靠叶尖折痕越浅；\n   * ② 扭转：绕叶轴（局部 Y）按 t 线性旋转 (x,z)，每片叶扭度随机，消除\"同一张纸复制粘贴\"；\n   * ③ 复合下垂：y 下沉 + z 外翻，叶尖先垂后翻，不再是单向平面弧。\n   * 全部在局部空间完成，调用方之后才 applyMatrix4 挂到竿身，避免被竿身旋转污染。\n   * 末尾 computeVertexNormals()：中脉脊必须有法线，侧光下才出高光脊与暗色卷边。\n   * 回滚：this.leafSection=false → 旧「宽度 1 段纸片 + 只写 Z 的单向弧」。\n   */\n  _leafGeo(rand, width, len, segW, segL, droop, opts = {}) {\n    const g = new THREE.PlaneGeometry(width, len, segW, segL);\n    g.translate(0, len / 2, 0);\n    const pos = g.attributes.position;\n    if (!this.leafSection) {\n      // 旧行为（回滚分支）：纯纸片，只写 Z 的单向弧\n      for (let u = 0; u < pos.count; u++) {\n        const t = Math.max(pos.getY(u), 0) / len;\n        pos.setZ(u, pos.getZ(u) + droop * t * t * len * (opts.legacyZ ?? 0.8));\n      }\n      return g;\n    }\n    const halfW = width * 0.5;\n    const midrib = opts.midrib ?? LEAF_MIDRIB;\n    const twist = (rand() - 0.5) * (opts.twist ?? LEAF_TWIST);\n    const sink = opts.sink ?? 0.30;   // 下垂分量\n    const curl = opts.curl ?? 0.55;   // 外翻分量\n    for (let u = 0; u < pos.count; u++) {\n      const t = Math.max(pos.getY(u), 0) / len;\n      let x = pos.getX(u);\n      let y = pos.getY(u);\n      let z = pos.getZ(u);\n      // ① 截面：中脉成脊、叶缘内卷\n      z -= (Math.abs(x) / halfW) * midrib * (1 - t * 0.55);\n      // ② 扭转：绕叶轴旋转 (x, z)\n      const ang = twist * t;\n      const ca = Math.cos(ang), sa = Math.sin(ang);\n      const nx = x * ca - z * sa;\n      z = x * sa + z * ca;\n      x = nx;\n      // ③ 复合下垂：先垂后外翻\n      y -= droop * t * t * len * sink;\n      z += droop * t * t * len * curl;\n      pos.setXYZ(u, x, y, z);\n    }\n    g.computeVertexNormals(); // 中脉脊/卷边的明暗全靠这一步\n    return g;\n  }\n\n  // ---------- 菖蒲：靠水小石旁，翠绿叶、开白花 ----------\n  _calamusClump(rand, x, z, leafGeos, headGeos) {\n<<<END>>>\n<<<SEARCH>>>\n      const len = 0.55 + rand() * 0.45;\n      const g = new THREE.PlaneGeometry(0.075, len, 1, 4);\n      g.translate(0, len / 2, 0);\n      const pos = g.attributes.position;\n      const bend = 0.25 + rand() * 0.35;\n      for (let k = 0; k < pos.count; k++) {\n        const t = Math.max(pos.getY(k), 0) / len;\n        pos.setZ(k, pos.getZ(k) + bend * t * t * len * 0.6);\n      }\n      const m = new THREE.Matrix4()\n<<<REPLACE>>>\n      const len = 0.55 + rand() * 0.45;\n      const bend = 0.25 + rand() * 0.35;\n      // 剑形叶：中脉脊 + 叶缘内卷 + 随机扭转 + 外弯（回滚 leafSection=false → 旧纸片）\n      const g = this._leafGeo(rand, 0.075, len, CALAMUS_SEG_W, CALAMUS_SEG_L, bend, {\n        legacyZ: 0.6, midrib: 0.012, twist: 0.9, sink: 0.12, curl: 0.55,\n      });\n      const m = new THREE.Matrix4()\n<<<END>>>\n<<<SEARCH>>>\n        const len = 0.6 + rand() * 0.5;\n        const lg = new THREE.PlaneGeometry(0.05, len, 1, 3);\n        lg.translate(0, len / 2, 0);\n        const pos = lg.attributes.position;\n        const droop = 0.5 + rand() * 0.5;\n        for (let u = 0; u < pos.count; u++) {\n          const t = Math.max(pos.getY(u), 0) / len;\n          pos.setZ(u, pos.getZ(u) + droop * t * t * len * 0.8);\n        }\n<<<REPLACE>>>\n        const len = 0.6 + rand() * 0.5;\n        const droop = 0.5 + rand() * 0.5;\n        // 披针叶：真实横截面（中脉脊/叶缘内卷）+ 绕叶轴随机扭转 + 下垂—外翻复合曲线；\n        // 变形全在局部空间，随后才 applyMatrix4(lm)，不被竿身旋转污染\n        const lg = this._leafGeo(rand, 0.05, len, REED_SEG_W, REED_SEG_L, droop, {\n          legacyZ: 0.8, midrib: LEAF_MIDRIB, twist: LEAF_TWIST, sink: 0.30, curl: 0.55,\n        });\n<<<END>>>\n<<<END>>>\n\n自检：`_leafGeo` 为新增私有方法，`WaterPlants` 的 `constructor(scene, config, env)` / `spawnReedClump` / `removeReedClump` 等导出与公开签名未变；两处旧顶点循环已整体替换，作用域内不再引用被删除的 `pos`；`opts.legacyZ ?? 0.8` 等空值合并与文件既有 `?.`/`??` 语法一致；`computeVertexNormals()` 后属性集仍为 position/normal/uv，`mergeGeometries` 合并不受影响；顶点量约 5×7=35/叶，15 丛芦苇 + 石旁菖蒲合计仍在万级以内。回滚只需 `config.plants.leafSection=false`（或 `LEAF_SECTION_DEFAULT=false`），旧纸片分支原样保留。"
+    },
+    {
+      "n": 2,
+      "latency_ms": 60262,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 16737,
+        "completion_tokens": 7168,
+        "total_tokens": 23905,
+        "prompt_tokens_details": {
+          "cached_tokens": 13826
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4140
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 12305,
+      "base": "fresh",
+      "raw": "## PLAN\n\n1. 上轮失败根因：我把 `// ---------- 菖蒲… ----------` 注释错当成 `_calamusClump` 的前导行，该注释实际在 `_calamus` 上方，故 SEARCH 命中 0 次。本轮改用 `_calamusClump(...) {` + `const y0 = groundHeight(x, z);` 作唯一锚点。\n2. 根因：叶片 `PlaneGeometry(w, len, 1, n)` 宽度仅 1 段 → 横截面恒为直线；变形只写 Z，是单向平面弧，无中脉脊、无扭转、无外翻。\n3. 新增 `LEAF_SECTION_DEFAULT` 等常量与 `this.leafSection`（`config.plants.leafSection`，默认 true），与既有 `plumeLOD` 同风格。\n4. 新增 `_leafGeo()` 工厂：①截面 V 折（中脉成脊、叶缘内卷，越靠叶尖越浅）②叶尖收窄消除矩形纸条轮廓 ③绕叶轴按 t 线性随机扭转 (x,z) ④`y-=droop·t²·len·0.30` + `z+=droop·t²·len·0.55` 复合下垂外翻。\n5. 关键补刀：变形后 `computeVertexNormals()`，否则法线仍是平面 +Z，侧光下永远出不来高光中脉/暗卷边。\n6. 宽度分段取偶数 4（诊断卡建议 3）：奇数时中脉正中无顶点，脊线退化为平台；偶数让脊顶点落在 x=0，法线在此形成锐利高光带。长度分段芦苇 6、菖蒲 5。\n7. 变形全在局部空间完成，之后才 `applyMatrix4(lm)`，不被竿身 Y/Z 旋转污染。\n8. 回滚：`config.plants.leafSection=false` 或 `LEAF_SECTION_DEFAULT=false` → 走保留的旧「1 段纸片 + 单向 Z 弧」分支（分段常量改回 1 等效）；导出签名未变。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\nconst _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n<<<REPLACE>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\nconst _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n\n// ---- 叶片真实横截面（中脉脊 + 叶缘内卷 + 扭转 + 复合下垂）：含回滚开关 ----\n// 回滚：config.plants.leafSection = false（或把 LEAF_SECTION_DEFAULT 改为 false），\n//       一行切回旧「宽度 1 段纸片 + 单向 Z 弧」；把 *_SEG_W 常量改回 1 亦等效。\nconst LEAF_SECTION_DEFAULT = true; // true=有横截面/扭转；false=旧纸片叶\nconst LEAF_MIDRIB = 0.014;         // 中脉脊深（米）：叶缘相对中脉内卷的量\nconst LEAF_TWIST = 1.3;            // 沿长度随机扭转幅度（弧度，约 ±0.65）\nconst LEAF_TAPER = 0.30;           // 叶尖收窄比例，消除\"矩形纸条\"轮廓\nconst REED_SEG_W = 4;              // 芦苇叶宽度分段：取偶数使中脉正中恰有顶点，法线在此成锐利高光脊\nconst REED_SEG_L = 6;              // 芦苇叶长度分段\nconst CALAMUS_SEG_W = 4;           // 菖蒲叶宽度分段（同上取偶数）\nconst CALAMUS_SEG_L = 5;           // 菖蒲叶长度分段\n<<<END>>>\n<<<SEARCH>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n<<<REPLACE>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n    // 叶片横截面开关（回滚点）：config.plants.leafSection=false 切回旧纸片叶\n    this.leafSection = this.config.plants?.leafSection ?? LEAF_SECTION_DEFAULT;\n<<<END>>>\n<<<SEARCH>>>\n  _calamusClump(rand, x, z, leafGeos, headGeos) {\n    const y0 = groundHeight(x, z);\n<<<REPLACE>>>\n  /**\n   * 叶片几何工厂：把一张平面改造成有真实横截面的禾本科叶。\n   * ① 截面：|x| 越大越往 -z 凹 → 中脉（x=0）成脊、叶缘内卷，越靠叶尖折痕越浅；\n   * ② 收窄：叶尖按 t² 收窄，消除\"矩形纸条\"轮廓；\n   * ③ 扭转：绕叶轴（局部 Y）按 t 线性旋转 (x,z)，每片叶扭度随机，消除\"同一张纸复制粘贴\"；\n   * ④ 复合下垂：y 下沉 + z 外翻，叶尖先垂后翻，不再是单向平面弧。\n   * 全部在局部空间完成，调用方之后才 applyMatrix4 挂到竿身，避免被竿身旋转污染。\n   * 末尾 computeVertexNormals()：中脉脊必须有法线，侧光下才出高光脊与暗色卷边。\n   * 回滚：this.leafSection=false → 旧「宽度 1 段纸片 + 只写 Z 的单向弧」。\n   */\n  _leafGeo(rand, width, len, segW, segL, droop, opts = {}) {\n    const g = new THREE.PlaneGeometry(width, len, segW, segL);\n    g.translate(0, len / 2, 0);\n    const pos = g.attributes.position;\n    if (!this.leafSection) {\n      // 旧行为（回滚分支）：纯纸片，只写 Z 的单向弧\n      for (let u = 0; u < pos.count; u++) {\n        const t = Math.max(pos.getY(u), 0) / len;\n        pos.setZ(u, pos.getZ(u) + droop * t * t * len * (opts.legacyZ ?? 0.8));\n      }\n      return g;\n    }\n    const halfW = width * 0.5;\n    const midrib = opts.midrib ?? LEAF_MIDRIB;\n    const taper = opts.taper ?? LEAF_TAPER;\n    const twist = (rand() - 0.5) * (opts.twist ?? LEAF_TWIST);\n    const sink = opts.sink ?? 0.30;   // 下垂分量\n    const curl = opts.curl ?? 0.55;   // 外翻分量\n    for (let u = 0; u < pos.count; u++) {\n      const t = Math.max(pos.getY(u), 0) / len;\n      const x0 = pos.getX(u);\n      let x = x0;\n      let y = pos.getY(u);\n      let z = pos.getZ(u);\n      // ① 截面：中脉成脊、叶缘内卷\n      z -= (Math.abs(x0) / halfW) * midrib * (1 - t * 0.55);\n      // ② 叶尖收窄\n      x *= 1 - taper * t * t;\n      // ③ 扭转：绕叶轴旋转 (x, z)\n      const ang = twist * t;\n      const ca = Math.cos(ang), sa = Math.sin(ang);\n      const nx = x * ca - z * sa;\n      z = x * sa + z * ca;\n      x = nx;\n      // ④ 复合下垂：先垂后外翻\n      y -= droop * t * t * len * sink;\n      z += droop * t * t * len * curl;\n      pos.setXYZ(u, x, y, z);\n    }\n    g.computeVertexNormals(); // 中脉脊/卷边的明暗全靠这一步\n    return g;\n  }\n\n  _calamusClump(rand, x, z, leafGeos, headGeos) {\n    const y0 = groundHeight(x, z);\n<<<END>>>\n<<<SEARCH>>>\n      const len = 0.55 + rand() * 0.45;\n      const g = new THREE.PlaneGeometry(0.075, len, 1, 4);\n      g.translate(0, len / 2, 0);\n      const pos = g.attributes.position;\n      const bend = 0.25 + rand() * 0.35;\n      for (let k = 0; k < pos.count; k++) {\n        const t = Math.max(pos.getY(k), 0) / len;\n        pos.setZ(k, pos.getZ(k) + bend * t * t * len * 0.6);\n      }\n      const m = new THREE.Matrix4()\n<<<REPLACE>>>\n      const len = 0.55 + rand() * 0.45;\n      const bend = 0.25 + rand() * 0.35;\n      // 剑形叶：中脉脊 + 叶缘内卷 + 随机扭转 + 外弯（回滚 leafSection=false → 旧纸片）\n      const g = this._leafGeo(rand, 0.075, len, CALAMUS_SEG_W, CALAMUS_SEG_L, bend, {\n        legacyZ: 0.6, midrib: 0.012, taper: 0.45, twist: 0.9, sink: 0.12, curl: 0.55,\n      });\n      const m = new THREE.Matrix4()\n<<<END>>>\n<<<SEARCH>>>\n        const len = 0.6 + rand() * 0.5;\n        const lg = new THREE.PlaneGeometry(0.05, len, 1, 3);\n        lg.translate(0, len / 2, 0);\n        const pos = lg.attributes.position;\n        const droop = 0.5 + rand() * 0.5;\n        for (let u = 0; u < pos.count; u++) {\n          const t = Math.max(pos.getY(u), 0) / len;\n          pos.setZ(u, pos.getZ(u) + droop * t * t * len * 0.8);\n        }\n        const lm = new THREE.Matrix4().copy(m)\n<<<REPLACE>>>\n        const len = 0.6 + rand() * 0.5;\n        const droop = 0.5 + rand() * 0.5;\n        // 披针叶：真实横截面（中脉脊/叶缘内卷）+ 绕叶轴随机扭转 + 下垂—外翻复合曲线；\n        // 变形全在局部空间，随后才 applyMatrix4(lm)，不被竿身旋转污染\n        const lg = this._leafGeo(rand, 0.05, len, REED_SEG_W, REED_SEG_L, droop, {\n          legacyZ: 0.8, midrib: LEAF_MIDRIB, taper: LEAF_TAPER,\n          twist: LEAF_TWIST, sink: 0.30, curl: 0.55,\n        });\n        const lm = new THREE.Matrix4().copy(m)\n<<<END>>>\n<<<END>>>\n\n自检：`_leafGeo` 为新增私有方法，`WaterPlants` 的 `constructor(scene, config, env)` / `spawnReedClump` / `removeReedClump` 等导出与公开签名未变；两处旧顶点循环已整体替换，作用域内不再引用被删除的 `pos`；`opts.* ?? 默认值` 与文件既有 `?.`/`??` 语法一致；`computeVertexNormals()` 后属性集仍为 position/normal/uv，`mergeGeometries` 合并不受影响；顶点量约 5×7=35/叶，15 丛芦苇 + 石旁菖蒲合计仍在万级以内。回滚只需 `config.plants.leafSection=false`（或 `LEAF_SECTION_DEFAULT=false`），旧纸片分支原样保留。"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -3,9 +3,34 @@\n import * as BufferGeometryUtils from \"../assets/vendor/three/jsm/utils/BufferGeometryUtils.js\";\n import { makeRandom, groundHeight, streamQuery, streamCurve } from \"./environment.js\";\n \n+// ---- 苇穗（Phragmites 圆锥花序）LOD 与风抖：含回滚开关 ----\n+// 回滚：config.plants.plumeLOD = false（或把 PLUME_LOD_DEFAULT 改为 false），一行切回旧实心锥台\n+const PLUME_LOD_DEFAULT = true; // true=程序化蓬松花序；false=旧锥台\n+const PLUME_LOD_DIST = 25;      // 相机距离 >25m 回退旧锥台，控制面数\n+const PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n+const _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n+\n+// ---- 叶片真实横截面（中脉脊 + 叶缘内卷 + 扭转 + 复合下垂）：含回滚开关 ----\n+// 回滚：config.plants.leafSection = false（或把 LEAF_SECTION_DEFAULT 改为 false），\n+//       一行切回旧「宽度 1 段纸片 + 单向 Z 弧」；把 *_SEG_W 常量改回 1 亦等效。\n+const LEAF_SECTION_DEFAULT = true; // true=有横截面/扭转；false=旧纸片叶\n+const LEAF_MIDRIB = 0.014;         // 中脉脊深（米）：叶缘相对中脉内卷的量\n+const LEAF_TWIST = 1.3;            // 沿长度随机扭转幅度（弧度，约 ±0.65）\n+const LEAF_TAPER = 0.30;           // 叶尖收窄比例，消除\"矩形纸条\"轮廓\n+const REED_SEG_W = 4;              // 芦苇叶宽度分段：取偶数使中脉正中恰有顶点，法线在此成锐利高光脊\n+const REED_SEG_L = 6;              // 芦苇叶长度分段\n+const CALAMUS_SEG_W = 4;           // 菖蒲叶宽度分段（同上取偶数）\n+const CALAMUS_SEG_L = 5;           // 菖蒲叶长度分段\n+\n export class WaterPlants {\n   constructor(scene, config, env) {\n     this.scene = scene;\n+    this.config = config || {};\n+    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n+    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n+    // 叶片横截面开关（回滚点）：config.plants.leafSection=false 切回旧纸片叶\n+    this.leafSection = this.config.plants?.leafSection ?? LEAF_SECTION_DEFAULT;\n     this.reedClumps = []; // 每丛芦苇一个 Group（Interactive Engine 驱动其生长/枯萎）\n     const rand = makeRandom(777);\n     this._calamus(rand, env.streamRocks || []);\n@@ -32,20 +57,70 @@\n     this._add(headGeos, calamusFlowerMat(), true);\n   }\n \n+  /**\n+   * 叶片几何工厂：把一张平面改造成有真实横截面的禾本科叶。\n+   * ① 截面：|x| 越大越往 -z 凹 → 中脉（x=0）成脊、叶缘内卷，越靠叶尖折痕越浅；\n+   * ② 收窄：叶尖按 t² 收窄，消除\"矩形纸条\"轮廓；\n+   * ③ 扭转：绕叶轴（局部 Y）按 t 线性旋转 (x,z)，每片叶扭度随机，消除\"同一张纸复制粘贴\"；\n+   * ④ 复合下垂：y 下沉 + z 外翻，叶尖先垂后翻，不再是单向平面弧。\n+   * 全部在局部空间完成，调用方之后才 applyMatrix4 挂到竿身，避免被竿身旋转污染。\n+   * 末尾 computeVertexNormals()：中脉脊必须有法线，侧光下才出高光脊与暗色卷边。\n+   * 回滚：this.leafSection=false → 旧「宽度 1 段纸片 + 只写 Z 的单向弧」。\n+   */\n+  _leafGeo(rand, width, len, segW, segL, droop, opts = {}) {\n+    const g = new THREE.PlaneGeometry(width, len, segW, segL);\n+    g.translate(0, len / 2, 0);\n+    const pos = g.attributes.position;\n+    if (!this.leafSection) {\n+      // 旧行为（回滚分支）：纯纸片，只写 Z 的单向弧\n+      for (let u = 0; u < pos.count; u++) {\n+        const t = Math.max(pos.getY(u), 0) / len;\n+        pos.setZ(u, pos.getZ(u) + droop * t * t * len * (opts.legacyZ ?? 0.8));\n+      }\n+      return g;\n+    }\n+    const halfW = width * 0.5;\n+    const midrib = opts.midrib ?? LEAF_MIDRIB;\n+    const taper = opts.taper ?? LEAF_TAPER;\n+    const twist = (rand() - 0.5) * (opts.twist ?? LEAF_TWIST);\n+    const sink = opts.sink ?? 0.30;   // 下垂分量\n+    const curl = opts.curl ?? 0.55;   // 外翻分量\n+    for (let u = 0; u < pos.count; u++) {\n+      const t = Math.max(pos.getY(u), 0) / len;\n+      const x0 = pos.getX(u);\n+      let x = x0;\n+      let y = pos.getY(u);\n+      let z = pos.getZ(u);\n+      // ① 截面：中脉成脊、叶缘内卷\n+      z -= (Math.abs(x0) / halfW) * midrib * (1 - t * 0.55);\n+      // ② 叶尖收窄\n+      x *= 1 - taper * t * t;\n+      // ③ 扭转：绕叶轴旋转 (x, z)\n+      const ang = twist * t;\n+      const ca = Math.cos(ang), sa = Math.sin(ang);\n+      const nx = x * ca - z * sa;\n+      z = x * sa + z * ca;\n+      x = nx;\n+      // ④ 复合下垂：先垂后外翻\n+      y -= droop * t * t * len * sink;\n+      z += droop * t * t * len * curl;\n+      pos.setXYZ(u, x, y, z);\n+    }\n+    g.computeVertexNormals(); // 中脉脊/卷边的明暗全靠这一步\n+    return g;\n+  }\n+\n   _calamusClump(rand, x, z, leafGeos, headGeos) {\n     const y0 = groundHeight(x, z);\n     // 叶：狭长剑形，翠绿水灵，自基部扇形散出、叶尖外弯\n     const nL = 9 + Math.floor(rand() * 6);\n     for (let i = 0; i < nL; i++) {\n       const len = 0.55 + rand() * 0.45;\n-      const g = new THREE.PlaneGeometry(0.075, len, 1, 4);\n-      g.translate(0, len / 2, 0);\n-      const pos = g.attributes.position;\n       const bend = 0.25 + rand() * 0.35;\n-      for (let k = 0; k < pos.count; k++) {\n-        const t = Math.max(pos.getY(k), 0) / len;\n-        pos.setZ(k, pos.getZ(k) + bend * t * t * len * 0.6);\n-      }\n+      // 剑形叶：中脉脊 + 叶缘内卷 + 随机扭转 + 外弯（回滚 leafSection=false → 旧纸片）\n+      const g = this._leafGeo(rand, 0.075, len, CALAMUS_SEG_W, CALAMUS_SEG_L, bend, {\n+        legacyZ: 0.6, midrib: 0.012, taper: 0.45, twist: 0.9, sink: 0.12, curl: 0.55,\n+      });\n       const m = new THREE.Matrix4()\n         .makeTranslation(x, y0, z)\n         .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))\n@@ -104,8 +179,8 @@\n \n   /** 生一丛芦苇：几何体以丛心为原点成组（缩放=生长，换材质=枯黄） */\n   spawnReedClump(x, z, rand = Math.random) {\n-    const stemGeos = [], leafGeos = [], plumeGeos = [];\n-    this._reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos);\n+    const stemGeos = [], leafGeos = [], plumeGeos = [], loPlumeGeos = [];\n+    this._reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos, loPlumeGeos);\n     const y = groundHeight(x, z);\n     const group = new THREE.Group();\n     group.position.set(x, y, z);\n@@ -120,9 +195,23 @@\n     };\n     const clump = {\n       group, x, z,\n-      stem: mk(stemGeos, reedStemMat()), leaf: mk(leafGeos, reedLeafMat()), plume: mk(plumeGeos, reedPlumeMat()),\n+      stem: mk(stemGeos, reedStemMat()), leaf: mk(leafGeos, reedLeafMat()), plume: mk(plumeGeos, reedPlumeMat(this.plumeLOD)),\n       phase: rand() * Math.PI * 2,\n     };\n+    // 苇穗 LOD：近景用蓬松花序，相机 >PLUME_LOD_DIST 回退旧锥台（面数预算）\n+    if (this.plumeLOD && clump.plume && loPlumeGeos.length) {\n+      const loGeo = BufferGeometryUtils.mergeGeometries(loPlumeGeos);\n+      loGeo.translate(-x, -y, -z);\n+      clump.plumeHi = clump.plume.geometry;\n+      clump.plumeLo = loGeo;\n+      const mesh = clump.plume;\n+      mesh.onBeforeRender = (_renderer, _scene, camera) => {\n+        _plumeWindU.uTime.value = performance.now() * 0.001; // 驱动穗缘风抖\n+        if (!camera) return;\n+        const want = camera.position.distanceTo(group.position) > PLUME_LOD_DIST ? clump.plumeLo : clump.plumeHi;\n+        if (mesh.geometry !== want) mesh.geometry = want;\n+      };\n+    }\n     this.scene.add(group);\n     this.reedClumps.push(clump);\n     return clump;\n@@ -134,9 +223,11 @@\n     this.reedClumps.splice(i, 1);\n     this.scene.remove(clump.group);\n     clump.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });\n+    clump.plumeHi?.dispose();\n+    clump.plumeLo?.dispose();\n   }\n \n-  _reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos) {\n+  _reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos, loPlumeGeos) {\n     const n = 5 + Math.floor(rand() * 4);   // 一丛 5~8 竿\n     for (let i = 0; i < n; i++) {\n       const a = rand() * Math.PI * 2, rr = rand() * 0.45;\n@@ -154,14 +245,13 @@\n       const nL = 3 + Math.floor(rand() * 2);\n       for (let k = 0; k < nL; k++) {\n         const len = 0.6 + rand() * 0.5;\n-        const lg = new THREE.PlaneGeometry(0.05, len, 1, 3);\n-        lg.translate(0, len / 2, 0);\n-        const pos = lg.attributes.position;\n         const droop = 0.5 + rand() * 0.5;\n-        for (let u = 0; u < pos.count; u++) {\n-          const t = Math.max(pos.getY(u), 0) / len;\n-          pos.setZ(u, pos.getZ(u) + droop * t * t * len * 0.8);\n-        }\n+        // 披针叶：真实横截面（中脉脊/叶缘内卷）+ 绕叶轴随机扭转 + 下垂—外翻复合曲线；\n+        // 变形全在局部空间，随后才 applyMatrix4(lm)，不被竿身旋转污染\n+        const lg = this._leafGeo(rand, 0.05, len, REED_SEG_W, REED_SEG_L, droop, {\n+          legacyZ: 0.8, midrib: LEAF_MIDRIB, taper: LEAF_TAPER,\n+          twist: LEAF_TWIST, sink: 0.30, curl: 0.55,\n+        });\n         const lm = new THREE.Matrix4().copy(m)\n           .multiply(new THREE.Matrix4().makeTranslation(0, h * (0.25 + rand() * 0.5), 0))\n           .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))\n@@ -171,14 +261,60 @@\n       }\n       // 穗：顶端苇花（浅棕），约八成竿有穗\n       if (rand() < 0.8) {\n-        const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n-        pg.translate(0, h + 0.14, 0);\n-        pg.applyMatrix4(m);\n-        plumeGeos.push(pg);\n+        if (this.plumeLOD) {\n+          this._reedPlume(rand, h, m, plumeGeos);     // 蓬松圆锥花序（近景）\n+          this._reedPlumeLegacy(h, m, loPlumeGeos);   // 旧锥台（远景 LOD 回退）\n+        } else {\n+          this._reedPlumeLegacy(h, m, plumeGeos);     // 回滚：旧实心锥台\n+        }\n       }\n     }\n   }\n \n+  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n+  _reedPlume(rand, h, m, geos) {\n+    const axisH = 0.34;\n+    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n+    const baseY = axisY - axisH / 2;\n+    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n+    ag.translate(0, axisY, 0);\n+    ag.applyMatrix4(m);\n+    geos.push(ag);\n+    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n+    const up = new THREE.Vector3(0, 1, 0);\n+    const dir = new THREE.Vector3();\n+    const q = new THREE.Quaternion();\n+    const rot = new THREE.Matrix4();\n+    for (let i = 0; i < nB; i++) {\n+      const t = (i + 0.5) / nB;\n+      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n+      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n+      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n+      const yB = baseY + t * axisH;\n+      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n+      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n+      bg.translate(0, len / 2, 0);\n+      q.setFromUnitVectors(up, dir);\n+      rot.makeRotationFromQuaternion(q);\n+      bg.applyMatrix4(rot);\n+      bg.translate(0, yB, 0);\n+      bg.applyMatrix4(m);\n+      geos.push(bg);\n+      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n+      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n+      sg.applyMatrix4(m);\n+      geos.push(sg);\n+    }\n+  }\n+\n+  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n+  _reedPlumeLegacy(h, m, geos) {\n+    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n+    pg.translate(0, h + 0.14, 0);\n+    pg.applyMatrix4(m);\n+    geos.push(pg);\n+  }\n+\n   _add(geos, mat, shadow) {\n     if (!geos.length) return;\n     const mesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(geos), mat);\n@@ -224,10 +360,33 @@\n   return _reedLeaf;\n }\n \n-let _reedPlume = null;\n-function reedPlumeMat() {\n-  if (!_reedPlume) {\n-    _reedPlume = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n+let _reedPlumeMatFluffy = null; // 蓬松花序材质（近景：逆光微透 + 风抖）\n+let _reedPlumeMatLegacy = null; // 旧实心锥台材质（回滚分支）\n+function reedPlumeMat(fluffy = true) {\n+  if (!fluffy) {\n+    if (!_reedPlumeMatLegacy) {\n+      _reedPlumeMatLegacy = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n+    }\n+    return _reedPlumeMatLegacy;\n   }\n-  return _reedPlume;\n+  if (!_reedPlumeMatFluffy) {\n+    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n+      color: 0x8a6b42, roughness: 1,\n+      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n+    });\n+    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n+    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n+      shader.uniforms.uTime = _plumeWindU.uTime;\n+      shader.uniforms.uAmp = _plumeWindU.uAmp;\n+      shader.vertexShader = shader.vertexShader\n+        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n+        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n+          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n+          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n+          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n+          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n+        `);\n+    };\n+  }\n+  return _reedPlumeMatFluffy;\n }\n",
+  "summary": "## PLAN\n\n1. 上轮失败根因：我把 `// ---------- 菖蒲… ----------` 注释错当成 `_calamusClump` 的前导行，该注释实际在 `_calamus` 上方，故 SEARCH 命中 0 次。本轮改用 `_calamusClump(...) {` + `const y0 = groundHeight(x, z);` 作唯一锚点。\n2. 根因：叶片 `PlaneGeometry(w, len, 1, n)` 宽度仅 1 段 → 横截面恒为直线；变形只写 Z，是单向平面弧，无中脉脊、无扭转、无外翻。\n3. 新增 `LEAF_SECTION_DEFAULT` 等常量与 `this.leafSection`（`config.plants.leafSection`，默认 true），与既有 `plumeLOD` 同风格。\n4. 新增 `_leafGeo()` 工厂：①截面 V 折（中脉成脊、叶缘内卷，越靠叶尖越浅）②叶尖收窄消除矩形纸条轮廓 ③绕叶轴按 t 线性随机扭转 (x,z) ④`y-=droop·t²·len·0.30` + `z+=droop·t²·len·0.55` 复合下垂外翻。\n5. 关键补刀：变形后 `computeVertexNormals()`，否则法线仍是平面 +Z，侧光下永远出不来高光中脉/暗卷边。\n6. 宽度分段取偶数 4（诊断卡建议 3）：奇数时中脉正中无顶点，脊线退化为平台；偶数让脊顶点落在 x=0，法线在此形成锐利高光带。长度分段芦苇 6、菖蒲 5。\n7. 变形全在局部空间完成，之后才 `applyMatrix4(lm)`，不被竿身 Y/Z 旋转污染。\n8. 回滚：`config.plants.leafSection=false` 或 `LEAF_SECTION_DEFAULT=false` → 走保留的旧「1 段纸片 + 单向 Z 弧」分支（分段常量改回 1 等效）；导出签名未变。",
+  "issue": {
+    "id": "plants-dialog-2",
+    "dimension": "model",
+    "title": "叶片宽度方向只有 1 段，是纯纸片，无中脉折痕也无扭转",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const lg = new THREE.PlaneGeometry(0.05, len, 1, 3);"
+    },
+    "why_wrong": "宽度 1 段意味着叶片横截面永远是一条直线，无法表现禾本科叶片标志性的 V 形对折与中脉脊；所有弯曲只写 Z（pos.setZ(u, pos.getZ(u) + droop*t*t*len*0.8)），是单向平面弧，叶尖只会朝一个方向\"塌\"，没有绕叶轴的 twist，也没有下垂后外翻的回弹。侧光下叶片是一片均匀亮度的平板，塑料感极强。菖蒲的 PlaneGeometry(0.075, len, 1, 4) 同病。",
+    "goal": "给叶片真实横截面（中脉凸起、叶缘内卷）与沿长度的随机扭转、下垂—外翻复合曲线。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump / _calamusClump",
+      "approach": "分段数改为 (3, 6)（菖蒲 (3,5)）。顶点循环里在现有 droop 之前插入：①截面：hw=0.025，z += -Math.abs(x)/hw * 0.014 * (1 - t*0.55)（中脉成脊、叶缘内卷）；②扭转：ang = twist*t，twist=(rand()-0.5)*1.3，对 (x,z) 做二维旋转；③复合下垂：y -= droop*t*t*len*0.30; z += droop*t*t*len*0.55，让叶尖先垂后翻。注意先算截面/扭转再 applyMatrix4(lm)，避免被竿身旋转污染。"
+    },
+    "visible_effect": "侧光下每片叶出现一条高光中脉和一条暗色卷边，一丛里叶片朝向、扭度各不相同，彻底消除\"同一张纸复制粘贴\"的重复感。",
+    "priority": 2,
+    "risk": "顶点数×6，merge 后总量仍很小；回滚点：把分段数常量抽成 SEG_W/SEG_L 改回 1 即可。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：芦苇水草与母女对话。问题：叶片宽度方向只有 1 段，是纯纸片，无中脉折痕也无扭转",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/plants-dialog-g2-mxkj30uy/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g1-mxkitb84/tiger.html",
+  "createdAt": "2026-12-12T14:46:44.506Z",
+  "finishedAt": "2026-12-12T14:49:46.218Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 12659
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17833
+    }
+  ],
+  "inherited": [
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 186,
+      "removed": 27,
+      "newFile": false
+    }
+  ]
+}

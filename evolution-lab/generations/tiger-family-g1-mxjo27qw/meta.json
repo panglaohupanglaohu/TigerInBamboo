@@ -1,0 +1,137 @@
+{
+  "genId": "tiger-family-g1-mxjo27qw",
+  "assetId": "tiger-family",
+  "issueId": "tiger-family-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T00:18:18.680Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T00:18:18.682Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T00:18:18.682Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T00:18:18.682Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T00:19:20.460Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T00:19:20.501Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T00:19:20.504Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 61778,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 6337,
+        "completion_tokens": 6378,
+        "total_tokens": 12715,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4273
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/main.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/main.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/main.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/main.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 14440,
+      "base": "fresh",
+      "raw": "PLAN:\n1. main.js 在 `new Tiger` 后加 tigerFamily 配置块（enabled/cubScale/followDistance/catchUpDistance，默认开）。\n2. enabled 时再 new 一只 Tiger 作幼虎：role/followTarget 标记、group 缩放 0.5、初始落在母虎侧后。\n3. 新增 `updateTigerCub()`：每帧先跑幼虎自身步态，再覆写位置为「母虎身后 followDistance」，超 catchUpDistance 提速追赶，加轻微蹦跳与朝向平滑。\n4. 幼虎不接 sfx/涟漪以外的额外系统，性能与旧版接近。\n5. 左下角新增幼虎状态行（状态/距母距离/跟随或追赶），随 0.25s HUD 刷新。\n6. `__dbg` 暴露 `cub`。\n7. 回滚：把 `FAMILY_DEFAULT_ENABLED` 改 false，或访问 `?family=0`，或删掉本补丁块，即完全等同旧版单虎。\n\n<<<PATCH>>> frontend/js/main.js\n<<<SEARCH>>>\n  const tiger = new Tiger(scene, config, physics);\n  tiger.obstacles = env.rockObstacles ?? []; // 岩石刚体：行走/捕猎绕石而行，不穿模\n<<<REPLACE>>>\n  const tiger = new Tiger(scene, config, physics);\n  tiger.obstacles = env.rockObstacles ?? []; // 岩石刚体：行走/捕猎绕石而行，不穿模\n\n  // ——— 虎 family（tiger-family-1）：年长母虎 + 幼虎同框 ———\n  // 回滚开关：FAMILY_DEFAULT_ENABLED=false，或访问 ?family=0，即退回旧版「一只成虎」。\n  const FAMILY_DEFAULT_ENABLED = true;\n  const familyCfg = {\n    enabled: new URLSearchParams(location.search).get(\"family\") !== \"0\"\n      && (config.tigerFamily?.enabled ?? FAMILY_DEFAULT_ENABLED),\n    cubScale: config.tigerFamily?.cubScale ?? 0.5,          // 幼体比例：明显小于母虎\n    followDistance: config.tigerFamily?.followDistance ?? 2.0, // 依偎距离（母虎身后）\n    catchUpDistance: config.tigerFamily?.catchUpDistance ?? 5.0, // 超过则加速追赶\n  };\n  let cub = null;\n  if (familyCfg.enabled) {\n    cub = new Tiger(scene, config, physics);\n    cub.obstacles = env.rockObstacles ?? [];\n    cub.role = \"cub\";\n    cub.followTarget = tiger;\n    cub.huntArmed = false;      // 幼虎不参与捕猎，避免离群\n    cub.pheasants = [];\n    cub.group.scale.setScalar(familyCfg.cubScale);\n    cub.group.position.copy(tiger.group.position).add(new THREE.Vector3(1.4, 0, 1.4));\n  }\n  const _cubPrevTiger = tiger.group.position.clone();\n  const _cubHeading = new THREE.Vector3(0, 0, 1);\n  const _cubSide = new THREE.Vector3();\n  const _cubTarget = new THREE.Vector3();\n  const _cubMove = new THREE.Vector3();\n  /** 幼虎跟随：落后母虎一段距离，落后过多则提速追赶；带蹦跳感与朝向平滑。 */\n  function updateTigerCub(cub, tiger, dt, time, cfg) {\n    if (!cub) return;\n    const g = cub.group, tp = tiger.group.position;\n    const dx = tp.x - _cubPrevTiger.x, dz = tp.z - _cubPrevTiger.z;\n    if (dx * dx + dz * dz > 1e-6) _cubHeading.set(dx, 0, dz).normalize();\n    _cubPrevTiger.copy(tp);\n    _cubSide.set(-_cubHeading.z, 0, _cubHeading.x);\n    _cubTarget.copy(tp).addScaledVector(_cubHeading, -cfg.followDistance).addScaledVector(_cubSide, 0.55);\n    _cubTarget.y = 0;\n    cub.update(dt, time, grove, rabbit); // 步态/呼吸照跑，位置随后被跟随逻辑覆写\n    const d = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n    const speed = d > cfg.catchUpDistance ? 2.4 : d > cfg.followDistance * 1.8 ? 1.45 : 0.85;\n    _cubMove.set(_cubTarget.x - g.position.x, 0, _cubTarget.z - g.position.z);\n    const md = _cubMove.length();\n    if (md > 1e-3) {\n      const step = Math.min(md, speed * dt);\n      g.position.x += (_cubMove.x / md) * step;\n      g.position.z += (_cubMove.z / md) * step;\n      const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n      let dyaw = yaw - g.rotation.y;\n      while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n      while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n      g.rotation.y += dyaw * Math.min(1, dt * 6);\n    }\n    g.scale.setScalar(cfg.cubScale); // 防止内部动画复位体型\n    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);\n    g.position.y += hop;             // 幼崽蹦跳感\n    cub._speedCur = speed;\n  }\n  // 面板：幼虎状态行（母虎行由 updateAgentPanel 负责，此处独立追加，互不影响）\n  const cubPanel = (() => {\n    if (!cub) return null;\n    const el = document.createElement(\"div\");\n    el.id = \"agent-cub\";\n    el.style.cssText = \"position:fixed;left:14px;bottom:14px;z-index:40;padding:6px 10px;\"\n      + \"font:12px/1.6 system-ui,sans-serif;color:#2a2622;background:rgba(255,253,248,.78);\"\n      + \"border:1px solid rgba(60,50,40,.22);border-radius:6px;pointer-events:none;white-space:pre\";\n    el.textContent = \"幼虎 · 待命\";\n    document.body.appendChild(el);\n    return el;\n  })();\n<<<END>>>\n<<<SEARCH>>>\n  window.__dbg = { tiger, rabbit, dialog, custom, pheasants, sfx, camera, controls, director, physics, grove, bgm, engine, env, plants }; // 调试钩子：截图/调试用\n<<<REPLACE>>>\n  window.__dbg = { tiger, cub, rabbit, dialog, custom, pheasants, sfx, camera, controls, director, physics, grove, bgm, engine, env, plants }; // 调试钩子：截图/调试用（cub=幼虎，family 关闭时为 null）\n<<<END>>>\n<<<SEARCH>>>\n    tiger.update(dt, time, grove, rabbit);\n    // 虎足触水：四只脚各自落入溪涧时，在该接触点触发一道外扩涟漪（绕石自动衍射）\n    spawnTigerFootRipples(tiger, env, time);\n<<<REPLACE>>>\n    tiger.update(dt, time, grove, rabbit);\n    // 虎足触水：四只脚各自落入溪涧时，在该接触点触发一道外扩涟漪（绕石自动衍射）\n    spawnTigerFootRipples(tiger, env, time);\n    if (cub) {\n      updateTigerCub(cub, tiger, dt, time, familyCfg); // 母子同框：幼虎跟随母虎\n      spawnTigerFootRipples(cub, env, time);           // 幼足踩水亦起细涟\n    }\n<<<END>>>\n<<<SEARCH>>>\n    hudClock += dt;\n    if (hudClock > 0.25) { hudClock = 0; updateAgentPanel(tiger, rabbit, custom, pheasants); }\n<<<REPLACE>>>\n    hudClock += dt;\n    if (hudClock > 0.25) {\n      hudClock = 0;\n      updateAgentPanel(tiger, rabbit, custom, pheasants);\n      if (cubPanel) {\n        const d = cub.group.position.distanceTo(tiger.group.position);\n        const st = cub.entity?.currentState ?? \"—\";\n        cubPanel.textContent = \"幼虎 · \" + st + \" · 距母 \" + d.toFixed(1) + \"m · \"\n          + (d > familyCfg.catchUpDistance ? \"追赶母虎\" : d > familyCfg.followDistance * 1.8 ? \"小跑跟随\" : \"依偎随行\");\n      }\n    }\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/main.js"
+  ],
+  "diff": "--- a/frontend/js/main.js\n+++ b/frontend/js/main.js\n@@ -79,6 +79,75 @@\n   const grove = new BambooGrove(scene, config, null, physics);\n   const tiger = new Tiger(scene, config, physics);\n   tiger.obstacles = env.rockObstacles ?? []; // 岩石刚体：行走/捕猎绕石而行，不穿模\n+\n+  // ——— 虎 family（tiger-family-1）：年长母虎 + 幼虎同框 ———\n+  // 回滚开关：FAMILY_DEFAULT_ENABLED=false，或访问 ?family=0，即退回旧版「一只成虎」。\n+  const FAMILY_DEFAULT_ENABLED = true;\n+  const familyCfg = {\n+    enabled: new URLSearchParams(location.search).get(\"family\") !== \"0\"\n+      && (config.tigerFamily?.enabled ?? FAMILY_DEFAULT_ENABLED),\n+    cubScale: config.tigerFamily?.cubScale ?? 0.5,          // 幼体比例：明显小于母虎\n+    followDistance: config.tigerFamily?.followDistance ?? 2.0, // 依偎距离（母虎身后）\n+    catchUpDistance: config.tigerFamily?.catchUpDistance ?? 5.0, // 超过则加速追赶\n+  };\n+  let cub = null;\n+  if (familyCfg.enabled) {\n+    cub = new Tiger(scene, config, physics);\n+    cub.obstacles = env.rockObstacles ?? [];\n+    cub.role = \"cub\";\n+    cub.followTarget = tiger;\n+    cub.huntArmed = false;      // 幼虎不参与捕猎，避免离群\n+    cub.pheasants = [];\n+    cub.group.scale.setScalar(familyCfg.cubScale);\n+    cub.group.position.copy(tiger.group.position).add(new THREE.Vector3(1.4, 0, 1.4));\n+  }\n+  const _cubPrevTiger = tiger.group.position.clone();\n+  const _cubHeading = new THREE.Vector3(0, 0, 1);\n+  const _cubSide = new THREE.Vector3();\n+  const _cubTarget = new THREE.Vector3();\n+  const _cubMove = new THREE.Vector3();\n+  /** 幼虎跟随：落后母虎一段距离，落后过多则提速追赶；带蹦跳感与朝向平滑。 */\n+  function updateTigerCub(cub, tiger, dt, time, cfg) {\n+    if (!cub) return;\n+    const g = cub.group, tp = tiger.group.position;\n+    const dx = tp.x - _cubPrevTiger.x, dz = tp.z - _cubPrevTiger.z;\n+    if (dx * dx + dz * dz > 1e-6) _cubHeading.set(dx, 0, dz).normalize();\n+    _cubPrevTiger.copy(tp);\n+    _cubSide.set(-_cubHeading.z, 0, _cubHeading.x);\n+    _cubTarget.copy(tp).addScaledVector(_cubHeading, -cfg.followDistance).addScaledVector(_cubSide, 0.55);\n+    _cubTarget.y = 0;\n+    cub.update(dt, time, grove, rabbit); // 步态/呼吸照跑，位置随后被跟随逻辑覆写\n+    const d = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n+    const speed = d > cfg.catchUpDistance ? 2.4 : d > cfg.followDistance * 1.8 ? 1.45 : 0.85;\n+    _cubMove.set(_cubTarget.x - g.position.x, 0, _cubTarget.z - g.position.z);\n+    const md = _cubMove.length();\n+    if (md > 1e-3) {\n+      const step = Math.min(md, speed * dt);\n+      g.position.x += (_cubMove.x / md) * step;\n+      g.position.z += (_cubMove.z / md) * step;\n+      const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n+      let dyaw = yaw - g.rotation.y;\n+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n+      g.rotation.y += dyaw * Math.min(1, dt * 6);\n+    }\n+    g.scale.setScalar(cfg.cubScale); // 防止内部动画复位体型\n+    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);\n+    g.position.y += hop;             // 幼崽蹦跳感\n+    cub._speedCur = speed;\n+  }\n+  // 面板：幼虎状态行（母虎行由 updateAgentPanel 负责，此处独立追加，互不影响）\n+  const cubPanel = (() => {\n+    if (!cub) return null;\n+    const el = document.createElement(\"div\");\n+    el.id = \"agent-cub\";\n+    el.style.cssText = \"position:fixed;left:14px;bottom:14px;z-index:40;padding:6px 10px;\"\n+      + \"font:12px/1.6 system-ui,sans-serif;color:#2a2622;background:rgba(255,253,248,.78);\"\n+      + \"border:1px solid rgba(60,50,40,.22);border-radius:6px;pointer-events:none;white-space:pre\";\n+    el.textContent = \"幼虎 · 待命\";\n+    document.body.appendChild(el);\n+    return el;\n+  })();\n   // 决策：不采用 GLB 虎（四肢不分），保留程序化虎模型\n   const rabbit = new Rabbit(scene, config, grove); // 雪兔：SALTATORIAL 管线验证物种\n   const dialog = new DialogSystem(tiger, rabbit, config); // 母女对话（虎女·兔母）\n@@ -202,7 +271,7 @@\n     const speed = Number(new URLSearchParams(location.search).get(\"ieSpeed\"));\n     if (speed > 0) engine.command({ type: \"timeScale\", value: speed });\n   }\n-  window.__dbg = { tiger, rabbit, dialog, custom, pheasants, sfx, camera, controls, director, physics, grove, bgm, engine, env, plants }; // 调试钩子：截图/调试用\n+  window.__dbg = { tiger, cub, rabbit, dialog, custom, pheasants, sfx, camera, controls, director, physics, grove, bgm, engine, env, plants }; // 调试钩子：截图/调试用（cub=幼虎，family 关闭时为 null）\n   if (config.style?.cameraPreset) director.set(config.style.cameraPreset);\n \n   // 静音切换按钮\n@@ -240,6 +309,10 @@\n     tiger.update(dt, time, grove, rabbit);\n     // 虎足触水：四只脚各自落入溪涧时，在该接触点触发一道外扩涟漪（绕石自动衍射）\n     spawnTigerFootRipples(tiger, env, time);\n+    if (cub) {\n+      updateTigerCub(cub, tiger, dt, time, familyCfg); // 母子同框：幼虎跟随母虎\n+      spawnTigerFootRipples(cub, env, time);           // 幼足踩水亦起细涟\n+    }\n     // 虎啸：捕食阶段切换 + 驻足咆哮的音效联动\n     const huntStage = tiger._hunt?.stage ?? null;\n     if (huntStage !== prevHuntStage) {\n@@ -267,7 +340,16 @@\n     director.update(dt, tiger, pheasants[0] ?? null);\n \n     hudClock += dt;\n-    if (hudClock > 0.25) { hudClock = 0; updateAgentPanel(tiger, rabbit, custom, pheasants); }\n+    if (hudClock > 0.25) {\n+      hudClock = 0;\n+      updateAgentPanel(tiger, rabbit, custom, pheasants);\n+      if (cubPanel) {\n+        const d = cub.group.position.distanceTo(tiger.group.position);\n+        const st = cub.entity?.currentState ?? \"—\";\n+        cubPanel.textContent = \"幼虎 · \" + st + \" · 距母 \" + d.toFixed(1) + \"m · \"\n+          + (d > familyCfg.catchUpDistance ? \"追赶母虎\" : d > familyCfg.followDistance * 1.8 ? \"小跑跟随\" : \"依偎随行\");\n+      }\n+    }\n \n     renderer.render(scene, camera);\n   });\n",
+  "summary": "PLAN:\n1. main.js 在 `new Tiger` 后加 tigerFamily 配置块（enabled/cubScale/followDistance/catchUpDistance，默认开）。\n2. enabled 时再 new 一只 Tiger 作幼虎：role/followTarget 标记、group 缩放 0.5、初始落在母虎侧后。\n3. 新增 `updateTigerCub()`：每帧先跑幼虎自身步态，再覆写位置为「母虎身后 followDistance」，超 catchUpDistance 提速追赶，加轻微蹦跳与朝向平滑。\n4. 幼虎不接 sfx/涟漪以外的额外系统，性能与旧版接近。\n5. 左下角新增幼虎状态行（状态/距母距离/跟随或追赶），随 0.25s HUD 刷新。\n6. `__dbg` 暴露 `cub`。\n7. 回滚：把 `FAMILY_DEFAULT_ENABLED` 改 false，或访问 `?family=0`，或删掉本补丁块，即完全等同旧版单虎。",
+  "issue": {
+    "id": "tiger-family-1",
+    "dimension": "habit",
+    "title": "画境只有一只成虎：应安排年长母虎+幼虎同框（非狮群）",
+    "evidence": {
+      "file": "frontend/js/main.js",
+      "function": "boot",
+      "quote": "const tiger = new Tiger(scene, config, physics);"
+    },
+    "why_wrong": "老虎多数独居，但母虎会带幼崽共同生活一段时间。当前 main.js 只 new 一只 Tiger，画面缺少母子同框的可读叙事；用户希望先安排一小一老。",
+    "goal": "增加可关闭的 tigerFamily：enabled 时同框一只年长母虎 + 一只幼虎；幼虎体型明显更小、步频更快、跟随/依偎母虎；enabled:false 时与旧版一只成虎一致。",
+    "change": {
+      "file": "frontend/js/main.js",
+      "function": "boot",
+      "approach": "在 config 增加 tigerFamily{enabled,cubScale,followDistance,catchUpDistance}；Tiger 支持 role:'adult'|'cub' 与 followTarget；main.js 在 enabled 时再 new 一只 cub 并每帧 update；ui 面板增加幼虎行；__dbg.cub 暴露。大胆发挥：幼体比例、软斑纹、蹦跳感均可改，但必须可回滚。"
+    },
+    "visible_effect": "全景或随虎视角下肉眼同时看到一大一小两只虎；幼虎跟在母虎附近；面板显示幼虎状态。",
+    "priority": 1,
+    "risk": "两只 V3 蒙皮性能压力；必须用 tigerFamily.enabled 一键关掉。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/main.js",
+    "function": "boot",
+    "quote": "const tiger = new Tiger(scene, config, physics);"
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-family-g1-mxjo27qw/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T00:18:18.680Z",
+  "finishedAt": "2026-12-12T00:19:20.504Z",
+  "reading": [
+    {
+      "path": "frontend/js/main.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 11578
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/main.js",
+      "added": 84,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

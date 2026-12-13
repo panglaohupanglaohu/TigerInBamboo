@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger pheasant g12 display state</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"pheasant","issueId":"pheasant-4","parent":"pheasant-g11-mxm6tzkx",
+"evidence":"pheasant-g11 已晋升正式画境并验收125秒：fps59.9、零报错、maxElbow0.62、maxWrist0.496、maxTailYawDev0.597、maxTailX0.746、状态含觅食/警觉/奔逃/蓄力/惊飞/栖止/归飞。g11 已提供 setDisplay(on)/_displayApply(k)（披肩立扇+冠羽张+尾羽逐片fan）且既有起飞前DISPLAY段复用，但诊断卡 pheasant-4 还要求独立 DISPLAY 展示状态：FORAGE/觅食中低概率触发求偶宣示（披肩立扇+尾羽fan+全身高频抖动），本代补状态机这一件。白名单 frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js，本代只动 bird.js。",
+"notes":"监工最高优先级：父本 pheasant-g11，只动 frontend/js/bird.js 一件文件。新增独立展示状态（沿用现有状态枚举/字符串风格）：觅食/静息且虎不在警戒距离内时低概率进入，持续数秒，调用 setDisplay(true) 并加全身高频小幅抖动与昂颈，结束 setDisplay(false) 回觅食；虎逼近/警觉/奔逃/飞行必须立即退出展示且不张着羽飞走（复用既有 _displayExit 还原）。独立回滚开关（如 DISPLAY_STATE=false 时永不进入），最多2个补丁块，SEARCH逐字复制≤6行全文唯一。直接输出补丁，不要长篇分析（上一代曾空返回）。不回退 g11 翼二段关节/尾羽独立pivot/setDisplay、g9 三段腿骨步态与羽色。改完自跑正式画境120秒报帧率/零报错/展示进入次数/腿步态。不要测试网页，不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

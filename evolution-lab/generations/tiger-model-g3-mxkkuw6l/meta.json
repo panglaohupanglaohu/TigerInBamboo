@@ -1,0 +1,144 @@
+{
+  "genId": "tiger-model-g3-mxkkuw6l",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-3",
+  "gen": 3,
+  "parent": "tiger-model-g2-mxkkn406",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T15:36:24.429Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T15:36:24.431Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T15:36:24.431Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-12T15:36:24.432Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T15:47:19.391Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T15:47:19.451Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T15:47:19.453Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 654959,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 18426,
+        "completion_tokens": 79735,
+        "total_tokens": 98161,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 75800
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/moebiusTiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 230828,
+      "base": "fresh",
+      "raw": "PLAN:\n根因：旧贴图墨黑底#141416叠深靛灰纹对比仅~1.4:1，且bodyMat/bodyMatSmooth以BODY_BLACK为底色与map相乘，暗景中整虎被压成黑块。\n修法①：重写getTigerStripeMap为512×256——暖赭#8a4f22→#b8712f纵向渐变底；9宽斑(bw14~26,α.95)+22细纹(bw3~6,α.55)横带，恒v在躯干放样/四肢柱面成垂直脊柱环纹（侧面可数、3频sin每条异形）；y>0.78径向腹白#e8dcc2；repeat(1.6,1.0)。\n修法②（关键配套）：bodyMat/bodyMatSmooth底色随开关改0xffffff，否则橙贴图被黑底乘回墨黑、visible_effect不可见。\n回滚：TIGER_OCHRE_STRIPE=false 单点还原旧贴图与旧黑底色；V2 recolor仅匹配Tiger_V3_*材质，不受本改动影响。\n\n<<<PATCH>>> frontend/assets/swampTiger/moebiusTiger.js\n<<<SEARCH>>>\n/* ---------------- 虎纹 Canvas 贴图（无几何条棍） ---------------- */\nlet _stripeMap = null;\nfunction getTigerStripeMap() {\n  if (_stripeMap) return _stripeMap;\n  const w = 256;\n  const h = 128;\n  const c = document.createElement(\"canvas\");\n  c.width = w;\n  c.height = h;\n  const ctx = c.getContext(\"2d\");\n  // 底：墨黑\n  ctx.fillStyle = \"#141416\";\n  ctx.fillRect(0, 0, w, h);\n  // 斑纹：略亮的墨灰/深靛不规则竖条（黑底上可辨）\n  const stripes = 14;\n  for (let i = 0; i < stripes; i++) {\n    const x = ((i + 0.3) / stripes) * w + (Math.sin(i * 2.1) * 6);\n    const bw = 5 + (i % 3) * 3 + Math.abs(Math.sin(i * 1.7)) * 4;\n    const grad = ctx.createLinearGradient(x, 0, x + bw, 0);\n    grad.addColorStop(0, \"rgba(0,0,0,0)\");\n    grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");\n    grad.addColorStop(0.5, \"rgba(28,28,34,1)\");\n    grad.addColorStop(0.65, \"rgba(48,48,56,0.95)\");\n    grad.addColorStop(1, \"rgba(0,0,0,0)\");\n    ctx.fillStyle = grad;\n    // 波浪边缘虎纹\n    ctx.beginPath();\n    ctx.moveTo(x, 0);\n    for (let y = 0; y <= h; y += 4) {\n      const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n      ctx.lineTo(x + bw * 0.5 + wobble, y);\n    }\n    for (let y = h; y >= 0; y -= 4) {\n      const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n      ctx.lineTo(x - bw * 0.5 + wobble, y);\n    }\n    ctx.closePath();\n    ctx.fill();\n  }\n  // 少量横向断纹\n  ctx.strokeStyle = \"rgba(40,40,48,0.7)\";\n  ctx.lineWidth = 3;\n  for (let j = 0; j < 6; j++) {\n    const y = 16 + j * 18;\n    ctx.beginPath();\n    ctx.moveTo(10, y);\n    for (let x = 10; x < w - 10; x += 8) {\n      ctx.lineTo(x, y + Math.sin(x * 0.05 + j) * 4);\n    }\n    ctx.stroke();\n  }\n  _stripeMap = new THREE.CanvasTexture(c);\n  _stripeMap.wrapS = THREE.RepeatWrapping;\n  _stripeMap.wrapT = THREE.RepeatWrapping;\n  _stripeMap.repeat.set(2.2, 1.4);\n  _stripeMap.colorSpace = THREE.SRGBColorSpace;\n  _stripeMap.needsUpdate = true;\n  return _stripeMap;\n}\n<<<REPLACE>>>\n/* ---------------- 虎纹 Canvas 贴图（无几何条棍） ---------------- */\n/** tiger-model-3 回滚开关：置 false 即还原旧「墨黑底 + 深靛灰竖纹」低对比贴图（含材质底色） */\nconst TIGER_OCHRE_STRIPE = true;\n\nlet _stripeMap = null;\nfunction getTigerStripeMap() {\n  if (_stripeMap) return _stripeMap;\n  const c = document.createElement(\"canvas\");\n  const ctx = c.getContext(\"2d\");\n  if (TIGER_OCHRE_STRIPE) {\n    /* tiger-model-3：暖赭底 + 高对比黑纹 + 两级尺度 + 腹白。\n     * UV：躯干放样 u=环向角、v=体轴 → 横带（恒 v）成垂直脊柱的环纹，侧面可数；\n     * 头/四肢 v=极角/高度 → 横带成腿环，纵向渐变成冠深颚浅、髋深掌浅。\n     */\n    const w = 512;\n    const h = 256;\n    c.width = w;\n    c.height = h;\n    // 底：暖赭纵向渐变（v 方向 lerp），背/冠深 → 腹/颚浅，模拟遮光\n    const base = ctx.createLinearGradient(0, 0, 0, h);\n    base.addColorStop(0.0, \"#8a4f22\");\n    base.addColorStop(0.55, \"#a5622a\");\n    base.addColorStop(1.0, \"#b8712f\");\n    ctx.fillStyle = base;\n    ctx.fillRect(0, 0, w, h);\n    // 环向受光（沿 u 低幅明暗）：背压暗、体侧提亮，辅助俯视圆柱受光错觉\n    const cyl = ctx.createLinearGradient(0, 0, w, 0);\n    cyl.addColorStop(0.0, \"rgba(255,238,210,0.12)\");\n    cyl.addColorStop(0.2, \"rgba(255,238,210,0.12)\");\n    cyl.addColorStop(0.4, \"rgba(18,12,8,0.22)\");\n    cyl.addColorStop(0.6, \"rgba(150,100,55,0.05)\");\n    cyl.addColorStop(0.8, \"rgba(255,238,210,0.10)\");\n    cyl.addColorStop(1.0, \"rgba(255,238,210,0.12)\");\n    ctx.fillStyle = cyl;\n    ctx.fillRect(0, 0, w, h);\n    // 第一层：9 条宽斑（横带→躯干环纹/腿环），3 频 sin 叠加出不规则厚薄与缺口\n    for (let i = 0; i < 9; i++) {\n      const yc = h * (0.055 + (i / 8) * 0.89) + Math.sin(i * 3.7) * 5;\n      const thick = 14 + (i % 3) * 4 + Math.abs(Math.sin(i * 1.9)) * 4; // 14~26\n      drawTigerBand(ctx, w, yc, thick, \"rgba(24,20,18,0.95)\", i * 2.13 + 0.7);\n    }\n    // 第二层：22 条细纹（alpha 0.55）叠加，填补宽斑间隙\n    for (let i = 0; i < 22; i++) {\n      const yc = h * ((i + 0.5) / 22) + Math.sin(i * 5.1) * 4;\n      const thick = 3 + (i % 3) * 1.5; // 3~6\n      drawTigerBand(ctx, w, yc, thick, \"rgba(24,20,18,0.55)\", i * 1.37 + 2.9);\n    }\n    // 腹白：y>0.78 radial 白雾渐变为 #e8dcc2（头颚/四肢近掌/躯干后段）\n    for (const [cx, r] of [[w * 0.3, h * 0.55], [w * 0.68, h * 0.65], [w * 0.95, h * 0.45]]) {\n      const fog = ctx.createRadialGradient(cx, h * 1.04, h * 0.04, cx, h * 1.04, r);\n      fog.addColorStop(0.0, \"rgba(232,220,194,0.8)\");\n      fog.addColorStop(0.55, \"rgba(232,220,194,0.34)\");\n      fog.addColorStop(1.0, \"rgba(232,220,194,0)\");\n      ctx.fillStyle = fog;\n      ctx.fillRect(0, h * 0.7, w, h * 0.3);\n    }\n  } else {\n    /* ---- 旧贴图（TIGER_OCHRE_STRIPE=false 回滚）：墨黑底 + 深靛灰竖条 ---- */\n    const w = 256;\n    const h = 128;\n    c.width = w;\n    c.height = h;\n    // 底：墨黑\n    ctx.fillStyle = \"#141416\";\n    ctx.fillRect(0, 0, w, h);\n    // 斑纹：略亮的墨灰/深靛不规则竖条（黑底上可辨）\n    const stripes = 14;\n    for (let i = 0; i < stripes; i++) {\n      const x = ((i + 0.3) / stripes) * w + (Math.sin(i * 2.1) * 6);\n      const bw = 5 + (i % 3) * 3 + Math.abs(Math.sin(i * 1.7)) * 4;\n      const grad = ctx.createLinearGradient(x, 0, x + bw, 0);\n      grad.addColorStop(0, \"rgba(0,0,0,0)\");\n      grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");\n      grad.addColorStop(0.5, \"rgba(28,28,34,1)\");\n      grad.addColorStop(0.65, \"rgba(48,48,56,0.95)\");\n      grad.addColorStop(1, \"rgba(0,0,0,0)\");\n      ctx.fillStyle = grad;\n      // 波浪边缘虎纹\n      ctx.beginPath();\n      ctx.moveTo(x, 0);\n      for (let y = 0; y <= h; y += 4) {\n        const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n        ctx.lineTo(x + bw * 0.5 + wobble, y);\n      }\n      for (let y = h; y >= 0; y -= 4) {\n        const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n        ctx.lineTo(x - bw * 0.5 + wobble, y);\n      }\n      ctx.closePath();\n      ctx.fill();\n    }\n    // 少量横向断纹\n    ctx.strokeStyle = \"rgba(40,40,48,0.7)\";\n    ctx.lineWidth = 3;\n    for (let j = 0; j < 6; j++) {\n      const y = 16 + j * 18;\n      ctx.beginPath();\n      ctx.moveTo(10, y);\n      for (let x = 10; x < w - 10; x += 8) {\n        ctx.lineTo(x, y + Math.sin(x * 0.05 + j) * 4);\n      }\n      ctx.stroke();\n    }\n  }\n  _stripeMap = new THREE.CanvasTexture(c);\n  _stripeMap.wrapS = THREE.RepeatWrapping;\n  _stripeMap.wrapT = THREE.RepeatWrapping;\n  if (TIGER_OCHRE_STRIPE) _stripeMap.repeat.set(1.6, 1.0);\n  else _stripeMap.repeat.set(2.2, 1.4);\n  _stripeMap.colorSpace = THREE.SRGBColorSpace;\n  _stripeMap.needsUpdate = true;\n  return _stripeMap;\n}\n\n/** tiger-model-3：横带虎斑（恒 v 环纹）绘制；3 个不同频率 sin 叠加出不规则厚薄与缺口 */\nfunction drawTigerBand(ctx, w, yc, thick, color, seed) {\n  ctx.fillStyle = color;\n  const STEP = 4;\n  const top = [];\n  const bot = [];\n  for (let x = 0; x <= w; x += STEP) {\n    const t = x / w;\n    // 3 个不同频率 sin 叠加 → 厚薄起伏 + 蜿蜒\n    const wob =\n      Math.sin(t * 10.681 + seed) * 0.5 +\n      Math.sin(t * 20.734 + seed * 2.1) * 0.3 +\n      Math.sin(t * 38.327 + seed * 0.7) * 0.2;\n    let half = thick * 0.5 * (0.62 + 0.38 * wob);\n    // 不规则缺口：低频过零处收细近断，形成真实虎斑的断开感\n    const notch = Math.sin(t * 14.451 + seed * 1.31);\n    if (notch > 0.72) half *= 0.22;\n    const drift = wob * thick * 0.35;\n    top.push([x, yc - half + drift]);\n    bot.push([x, yc + half + drift]);\n  }\n  ctx.beginPath();\n  ctx.moveTo(top[0][0], top[0][1]);\n  for (let i = 1; i < top.length; i++) ctx.lineTo(top[i][0], top[i][1]);\n  for (let i = bot.length - 1; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);\n  ctx.closePath();\n  ctx.fill();\n}\n<<<END>>>\n<<<SEARCH>>>\nfunction bodyMat() {\n  return toonMat(BODY_BLACK, {\n    flatShading: true,\n<<<REPLACE>>>\nfunction bodyMat() {\n  // tiger-model-3：橙纹贴图需白底色显色（黑底会把 map 乘暗回墨黑）；回滚开关还原 BODY_BLACK\n  return toonMat(TIGER_OCHRE_STRIPE ? 0xffffff : BODY_BLACK, {\n    flatShading: true,\n<<<END>>>\n<<<SEARCH>>>\nfunction bodyMatSmooth() {\n  return toonMat(BODY_BLACK, {\n    flatShading: false,\n<<<REPLACE>>>\nfunction bodyMatSmooth() {\n  // tiger-model-3：同上，白底色让暖赭贴图显色\n  return toonMat(TIGER_OCHRE_STRIPE ? 0xffffff : BODY_BLACK, {\n    flatShading: false,\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/moebiusTiger.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/moebiusTiger.js\n+++ b/frontend/assets/swampTiger/moebiusTiger.js\n@@ -22,66 +22,152 @@\n /** 腰部相对原宽的收缩 */\n const WAIST_MUL = 2 / 3;\n \n+/** tiger-model-1 回滚开关：置 false 即还原旧 torso/haunch/chest 三球穿插躯干 */\n+const TORSO_LOFT = true;\n+\n /* ---------------- 虎纹 Canvas 贴图（无几何条棍） ---------------- */\n+/** tiger-model-3 回滚开关：置 false 即还原旧「墨黑底 + 深靛灰竖纹」低对比贴图（含材质底色） */\n+const TIGER_OCHRE_STRIPE = true;\n+\n let _stripeMap = null;\n function getTigerStripeMap() {\n   if (_stripeMap) return _stripeMap;\n-  const w = 256;\n-  const h = 128;\n   const c = document.createElement(\"canvas\");\n-  c.width = w;\n-  c.height = h;\n   const ctx = c.getContext(\"2d\");\n-  // 底：墨黑\n-  ctx.fillStyle = \"#141416\";\n-  ctx.fillRect(0, 0, w, h);\n-  // 斑纹：略亮的墨灰/深靛不规则竖条（黑底上可辨）\n-  const stripes = 14;\n-  for (let i = 0; i < stripes; i++) {\n-    const x = ((i + 0.3) / stripes) * w + (Math.sin(i * 2.1) * 6);\n-    const bw = 5 + (i % 3) * 3 + Math.abs(Math.sin(i * 1.7)) * 4;\n-    const grad = ctx.createLinearGradient(x, 0, x + bw, 0);\n-    grad.addColorStop(0, \"rgba(0,0,0,0)\");\n-    grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");\n-    grad.addColorStop(0.5, \"rgba(28,28,34,1)\");\n-    grad.addColorStop(0.65, \"rgba(48,48,56,0.95)\");\n-    grad.addColorStop(1, \"rgba(0,0,0,0)\");\n-    ctx.fillStyle = grad;\n-    // 波浪边缘虎纹\n-    ctx.beginPath();\n-    ctx.moveTo(x, 0);\n-    for (let y = 0; y <= h; y += 4) {\n-      const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n-      ctx.lineTo(x + bw * 0.5 + wobble, y);\n+  if (TIGER_OCHRE_STRIPE) {\n+    /* tiger-model-3：暖赭底 + 高对比黑纹 + 两级尺度 + 腹白。\n+     * UV：躯干放样 u=环向角、v=体轴 → 横带（恒 v）成垂直脊柱的环纹，侧面可数；\n+     * 头/四肢 v=极角/高度 → 横带成腿环，纵向渐变成冠深颚浅、髋深掌浅。\n+     */\n+    const w = 512;\n+    const h = 256;\n+    c.width = w;\n+    c.height = h;\n+    // 底：暖赭纵向渐变（v 方向 lerp），背/冠深 → 腹/颚浅，模拟遮光\n+    const base = ctx.createLinearGradient(0, 0, 0, h);\n+    base.addColorStop(0.0, \"#8a4f22\");\n+    base.addColorStop(0.55, \"#a5622a\");\n+    base.addColorStop(1.0, \"#b8712f\");\n+    ctx.fillStyle = base;\n+    ctx.fillRect(0, 0, w, h);\n+    // 环向受光（沿 u 低幅明暗）：背压暗、体侧提亮，辅助俯视圆柱受光错觉\n+    const cyl = ctx.createLinearGradient(0, 0, w, 0);\n+    cyl.addColorStop(0.0, \"rgba(255,238,210,0.12)\");\n+    cyl.addColorStop(0.2, \"rgba(255,238,210,0.12)\");\n+    cyl.addColorStop(0.4, \"rgba(18,12,8,0.22)\");\n+    cyl.addColorStop(0.6, \"rgba(150,100,55,0.05)\");\n+    cyl.addColorStop(0.8, \"rgba(255,238,210,0.10)\");\n+    cyl.addColorStop(1.0, \"rgba(255,238,210,0.12)\");\n+    ctx.fillStyle = cyl;\n+    ctx.fillRect(0, 0, w, h);\n+    // 第一层：9 条宽斑（横带→躯干环纹/腿环），3 频 sin 叠加出不规则厚薄与缺口\n+    for (let i = 0; i < 9; i++) {\n+      const yc = h * (0.055 + (i / 8) * 0.89) + Math.sin(i * 3.7) * 5;\n+      const thick = 14 + (i % 3) * 4 + Math.abs(Math.sin(i * 1.9)) * 4; // 14~26\n+      drawTigerBand(ctx, w, yc, thick, \"rgba(24,20,18,0.95)\", i * 2.13 + 0.7);\n     }\n-    for (let y = h; y >= 0; y -= 4) {\n-      const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n-      ctx.lineTo(x - bw * 0.5 + wobble, y);\n+    // 第二层：22 条细纹（alpha 0.55）叠加，填补宽斑间隙\n+    for (let i = 0; i < 22; i++) {\n+      const yc = h * ((i + 0.5) / 22) + Math.sin(i * 5.1) * 4;\n+      const thick = 3 + (i % 3) * 1.5; // 3~6\n+      drawTigerBand(ctx, w, yc, thick, \"rgba(24,20,18,0.55)\", i * 1.37 + 2.9);\n     }\n-    ctx.closePath();\n-    ctx.fill();\n-  }\n-  // 少量横向断纹\n-  ctx.strokeStyle = \"rgba(40,40,48,0.7)\";\n-  ctx.lineWidth = 3;\n-  for (let j = 0; j < 6; j++) {\n-    const y = 16 + j * 18;\n-    ctx.beginPath();\n-    ctx.moveTo(10, y);\n-    for (let x = 10; x < w - 10; x += 8) {\n-      ctx.lineTo(x, y + Math.sin(x * 0.05 + j) * 4);\n+    // 腹白：y>0.78 radial 白雾渐变为 #e8dcc2（头颚/四肢近掌/躯干后段）\n+    for (const [cx, r] of [[w * 0.3, h * 0.55], [w * 0.68, h * 0.65], [w * 0.95, h * 0.45]]) {\n+      const fog = ctx.createRadialGradient(cx, h * 1.04, h * 0.04, cx, h * 1.04, r);\n+      fog.addColorStop(0.0, \"rgba(232,220,194,0.8)\");\n+      fog.addColorStop(0.55, \"rgba(232,220,194,0.34)\");\n+      fog.addColorStop(1.0, \"rgba(232,220,194,0)\");\n+      ctx.fillStyle = fog;\n+      ctx.fillRect(0, h * 0.7, w, h * 0.3);\n     }\n-    ctx.stroke();\n+  } else {\n+    /* ---- 旧贴图（TIGER_OCHRE_STRIPE=false 回滚）：墨黑底 + 深靛灰竖条 ---- */\n+    const w = 256;\n+    const h = 128;\n+    c.width = w;\n+    c.height = h;\n+    // 底：墨黑\n+    ctx.fillStyle = \"#141416\";\n+    ctx.fillRect(0, 0, w, h);\n+    // 斑纹：略亮的墨灰/深靛不规则竖条（黑底上可辨）\n+    const stripes = 14;\n+    for (let i = 0; i < stripes; i++) {\n+      const x = ((i + 0.3) / stripes) * w + (Math.sin(i * 2.1) * 6);\n+      const bw = 5 + (i % 3) * 3 + Math.abs(Math.sin(i * 1.7)) * 4;\n+      const grad = ctx.createLinearGradient(x, 0, x + bw, 0);\n+      grad.addColorStop(0, \"rgba(0,0,0,0)\");\n+      grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");\n+      grad.addColorStop(0.5, \"rgba(28,28,34,1)\");\n+      grad.addColorStop(0.65, \"rgba(48,48,56,0.95)\");\n+      grad.addColorStop(1, \"rgba(0,0,0,0)\");\n+      ctx.fillStyle = grad;\n+      // 波浪边缘虎纹\n+      ctx.beginPath();\n+      ctx.moveTo(x, 0);\n+      for (let y = 0; y <= h; y += 4) {\n+        const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n+        ctx.lineTo(x + bw * 0.5 + wobble, y);\n+      }\n+      for (let y = h; y >= 0; y -= 4) {\n+        const wobble = Math.sin(y * 0.08 + i) * 3.5 + Math.sin(y * 0.03 + i * 0.5) * 2;\n+        ctx.lineTo(x - bw * 0.5 + wobble, y);\n+      }\n+      ctx.closePath();\n+      ctx.fill();\n+    }\n+    // 少量横向断纹\n+    ctx.strokeStyle = \"rgba(40,40,48,0.7)\";\n+    ctx.lineWidth = 3;\n+    for (let j = 0; j < 6; j++) {\n+      const y = 16 + j * 18;\n+      ctx.beginPath();\n+      ctx.moveTo(10, y);\n+      for (let x = 10; x < w - 10; x += 8) {\n+        ctx.lineTo(x, y + Math.sin(x * 0.05 + j) * 4);\n+      }\n+      ctx.stroke();\n+    }\n   }\n   _stripeMap = new THREE.CanvasTexture(c);\n   _stripeMap.wrapS = THREE.RepeatWrapping;\n   _stripeMap.wrapT = THREE.RepeatWrapping;\n-  _stripeMap.repeat.set(2.2, 1.4);\n+  if (TIGER_OCHRE_STRIPE) _stripeMap.repeat.set(1.6, 1.0);\n+  else _stripeMap.repeat.set(2.2, 1.4);\n   _stripeMap.colorSpace = THREE.SRGBColorSpace;\n   _stripeMap.needsUpdate = true;\n   return _stripeMap;\n }\n \n+/** tiger-model-3：横带虎斑（恒 v 环纹）绘制；3 个不同频率 sin 叠加出不规则厚薄与缺口 */\n+function drawTigerBand(ctx, w, yc, thick, color, seed) {\n+  ctx.fillStyle = color;\n+  const STEP = 4;\n+  const top = [];\n+  const bot = [];\n+  for (let x = 0; x <= w; x += STEP) {\n+    const t = x / w;\n+    // 3 个不同频率 sin 叠加 → 厚薄起伏 + 蜿蜒\n+    const wob =\n+      Math.sin(t * 10.681 + seed) * 0.5 +\n+      Math.sin(t * 20.734 + seed * 2.1) * 0.3 +\n+      Math.sin(t * 38.327 + seed * 0.7) * 0.2;\n+    let half = thick * 0.5 * (0.62 + 0.38 * wob);\n+    // 不规则缺口：低频过零处收细近断，形成真实虎斑的断开感\n+    const notch = Math.sin(t * 14.451 + seed * 1.31);\n+    if (notch > 0.72) half *= 0.22;\n+    const drift = wob * thick * 0.35;\n+    top.push([x, yc - half + drift]);\n+    bot.push([x, yc + half + drift]);\n+  }\n+  ctx.beginPath();\n+  ctx.moveTo(top[0][0], top[0][1]);\n+  for (let i = 1; i < top.length; i++) ctx.lineTo(top[i][0], top[i][1]);\n+  for (let i = bot.length - 1; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);\n+  ctx.closePath();\n+  ctx.fill();\n+}\n+\n /** 低多边化 + 描边入组 */\n function tp(group, geo, mat, thickness = OUTLINE.character) {\n   const mesh = new THREE.Mesh(geo, mat);\n@@ -92,7 +178,8 @@\n }\n \n function bodyMat() {\n-  return toonMat(BODY_BLACK, {\n+  // tiger-model-3：橙纹贴图需白底色显色（黑底会把 map 乘暗回墨黑）；回滚开关还原 BODY_BLACK\n+  return toonMat(TIGER_OCHRE_STRIPE ? 0xffffff : BODY_BLACK, {\n     flatShading: true,\n     map: getTigerStripeMap(),\n     emissive: 0x1a1a22,\n@@ -100,11 +187,117 @@\n   });\n }\n \n+/** 躯干放样专用：关闭 flatShading，脊背/腹线平滑（头与四肢仍用 flat 低保多边形） */\n+function bodyMatSmooth() {\n+  // tiger-model-3：同上，白底色让暖赭贴图显色\n+  return toonMat(TIGER_OCHRE_STRIPE ? 0xffffff : BODY_BLACK, {\n+    flatShading: false,\n+    map: getTigerStripeMap(),\n+    emissive: 0x1a1a22,\n+    emissiveIntensity: 0.12,\n+  });\n+}\n+\n function solidMat(color, emissive = 0x0a0a0c) {\n   return toonMat(color, { flatShading: true, emissive, emissiveIntensity: 0.08 });\n }\n \n /* -------------------------------------------------------------------\n+ *  躯干放样 buildTorsoLoft（tiger-model-1）\n+ *  沿 z∈[-2.6,2.4] 取 24 站、每站 16 段环；CatmullRomCurve3 给出\n+ *  肩胛(+0.18)/腰(-0.10)/髋(+0.12) 的连续半径，手工索引成单一\n+ *  BufferGeometry，替换 torso/haunch/chest 三球，消除球面交线与多面棱。\n+ * ------------------------------------------------------------------- */\n+function buildTorsoLoft() {\n+  const STATIONS = 24;\n+  const RING = 16;\n+  const Z_FRONT = 2.4;\n+  const Z_REAR = -2.6;\n+\n+  // 半径轮廓控制点 (z, girth)：后臀收口 → 髋外扩 → 腰腹收束 → 肩胛隆起 → 前胸接颈\n+  const profile = new THREE.CatmullRomCurve3(\n+    [\n+      new THREE.Vector3(Z_REAR, 0.52, 0),\n+      new THREE.Vector3(-2.05, 0.96, 0),\n+      new THREE.Vector3(-1.3, 0.84, 0),\n+      new THREE.Vector3(-0.45, 0.74, 0),\n+      new THREE.Vector3(0.45, 0.88, 0),\n+      new THREE.Vector3(1.25, 1.04, 0),\n+      new THREE.Vector3(1.95, 0.86, 0),\n+      new THREE.Vector3(Z_FRONT, 0.58, 0),\n+    ],\n+    false,\n+    \"catmullrom\",\n+    0.5\n+  );\n+\n+  const positions = [];\n+  const uvs = [];\n+  const indices = [];\n+  const ringBase = (i) => i * RING;\n+  // 腰腹收束处中心略抬：腹线上提（tuck），背线仍顺滑\n+  const bellyTuck = (z) => 0.16 * Math.exp(-Math.pow((z + 0.45) / 0.9, 2));\n+\n+  for (let i = 0; i < STATIONS; i++) {\n+    const p = profile.getPoint(i / (STATIONS - 1));\n+    const z = p.x;\n+    const g = Math.max(0.2, p.y);\n+    const rx = g * 1.5 * WAIST_MUL; // 水平半宽：保留腰收 2/3\n+    const ry = g * 0.82; // 竖直半高\n+    const cy = bellyTuck(z);\n+    for (let j = 0; j < RING; j++) {\n+      const a = (j / RING) * Math.PI * 2;\n+      positions.push(Math.cos(a) * rx, Math.sin(a) * ry + cy, z);\n+      uvs.push(j / RING, i / (STATIONS - 1));\n+    }\n+  }\n+\n+  // 侧壁：相邻环连成外向绕序四边面\n+  for (let i = 0; i < STATIONS - 1; i++) {\n+    for (let j = 0; j < RING; j++) {\n+      const j2 = (j + 1) % RING;\n+      const a = ringBase(i) + j;\n+      const b = ringBase(i) + j2;\n+      const c = ringBase(i + 1) + j;\n+      const d = ringBase(i + 1) + j2;\n+      indices.push(a, b, d);\n+      indices.push(a, d, c);\n+    }\n+  }\n+\n+  // 前后端盖封口（前盖藏于头内，后盖封臀），避免开口漏光\n+  const frontCenter = positions.length / 3;\n+  {\n+    const p = profile.getPoint(1);\n+    positions.push(0, bellyTuck(p.x), p.x);\n+    uvs.push(1, 0.5);\n+  }\n+  const rearCenter = positions.length / 3;\n+  {\n+    const p = profile.getPoint(0);\n+    positions.push(0, bellyTuck(p.x), p.x);\n+    uvs.push(0, 0.5);\n+  }\n+  const lastRing = ringBase(STATIONS - 1);\n+  for (let j = 0; j < RING; j++) {\n+    const j2 = (j + 1) % RING;\n+    indices.push(frontCenter, lastRing + j, lastRing + j2);\n+  }\n+  for (let j = 0; j < RING; j++) {\n+    const j2 = (j + 1) % RING;\n+    indices.push(rearCenter, j2, j);\n+  }\n+\n+  const geo = new THREE.BufferGeometry();\n+  geo.setAttribute(\"position\", new THREE.Float32BufferAttribute(positions, 3));\n+  geo.setAttribute(\"uv\", new THREE.Float32BufferAttribute(uvs, 2));\n+  geo.setIndex(indices);\n+  geo.computeVertexNormals();\n+  geo.computeBoundingSphere();\n+  return geo;\n+}\n+\n+/* -------------------------------------------------------------------\n  *  资产本体：createMoebiusTiger() → THREE.Group\n  * ------------------------------------------------------------------- */\n export function createMoebiusTigerModel(rnd = Math.random, { optimizedGeometry = true, anatomy = true } = {}) {\n@@ -112,6 +305,7 @@\n   tigerGroup.name = \"moebius-cyber-ink-tiger\";\n \n   const matBody = bodyMat(); // 黑身 + 斑纹贴图\n+  const matTorso = bodyMatSmooth(); // 躯干放样：平滑着色（头/四肢仍 flat）\n   const matPaw = solidMat(PAW_WHITE, 0x2a2824);\n   const matPatch = solidMat(PATCH_WHITE, 0x222018);\n   const matNose = solidMat(NOSE_INK, 0x050506);\n@@ -125,35 +319,43 @@\n   bodyGroup.position.y = BODY_CENTER_Y;\n   tigerGroup.add(bodyGroup);\n \n-  /* ---------- 1. 躯干：黑身斑纹贴图；腰宽 = 原 2/3 ---------- */\n-  // 原 scale (1.5, 1.2, 2.8) → 腰向 × 2/3\n-  const torso = tp(\n-    bodyGroup,\n-    new THREE.SphereGeometry(1, 10, 8),\n-    matBody,\n-    OUTLINE.character\n-  );\n-  torso.scale.set(1.5 * WAIST_MUL, 1.2 * WAIST_MUL, 2.8);\n-  torso.name = \"tiger-torso\";\n-\n-  const haunch = tp(\n-    bodyGroup,\n-    new THREE.SphereGeometry(0.82, 8, 6),\n-    matBody,\n-    OUTLINE.character\n-  );\n-  haunch.scale.set(1.25 * WAIST_MUL, 1.05 * WAIST_MUL, 1.3);\n-  haunch.position.set(0, 0.05, -2.0);\n+  /* ---------- 1. 躯干：单一连续放样体（tiger-model-1）----------\n+   * 背线→臀线一条顺滑弧，无三球穿插接缝圈；描边只勾外轮廓。\n+   * 回滚：TORSO_LOFT=false（或 optimizedGeometry=false）还原旧三球分支。\n+   */\n+  if (TORSO_LOFT && optimizedGeometry) {\n+    const torso = tp(bodyGroup, buildTorsoLoft(), matTorso, OUTLINE.character);\n+    torso.name = \"tiger-torso\";\n+  } else {\n+    // 原 scale (1.5, 1.2, 2.8) → 腰向 × 2/3\n+    const torso = tp(\n+      bodyGroup,\n+      new THREE.SphereGeometry(1, 10, 8),\n+      matBody,\n+      OUTLINE.character\n+    );\n+    torso.scale.set(1.5 * WAIST_MUL, 1.2 * WAIST_MUL, 2.8);\n+    torso.name = \"tiger-torso\";\n \n-  // 前胸略鼓（仍黑身贴图），不恢复腰宽\n-  const chest = tp(\n-    bodyGroup,\n-    new THREE.SphereGeometry(0.7, 8, 6),\n-    matBody,\n-    OUTLINE.characterDetail\n-  );\n-  chest.scale.set(1.15 * WAIST_MUL, 1.0 * WAIST_MUL, 1.1);\n-  chest.position.set(0, 0.08, 1.65);\n+    const haunch = tp(\n+      bodyGroup,\n+      new THREE.SphereGeometry(0.82, 8, 6),\n+      matBody,\n+      OUTLINE.character\n+    );\n+    haunch.scale.set(1.25 * WAIST_MUL, 1.05 * WAIST_MUL, 1.3);\n+    haunch.position.set(0, 0.05, -2.0);\n+\n+    // 前胸略鼓（仍黑身贴图），不恢复腰宽\n+    const chest = tp(\n+      bodyGroup,\n+      new THREE.SphereGeometry(0.7, 8, 6),\n+      matBody,\n+      OUTLINE.characterDetail\n+    );\n+    chest.scale.set(1.15 * WAIST_MUL, 1.0 * WAIST_MUL, 1.1);\n+    chest.position.set(0, 0.08, 1.65);\n+  }\n \n   /* ---------- 2. 头 ---------- */\n   const headGroup = new THREE.Group();\n",
+  "summary": "PLAN:\n根因：旧贴图墨黑底#141416叠深靛灰纹对比仅~1.4:1，且bodyMat/bodyMatSmooth以BODY_BLACK为底色与map相乘，暗景中整虎被压成黑块。\n修法①：重写getTigerStripeMap为512×256——暖赭#8a4f22→#b8712f纵向渐变底；9宽斑(bw14~26,α.95)+22细纹(bw3~6,α.55)横带，恒v在躯干放样/四肢柱面成垂直脊柱环纹（侧面可数、3频sin每条异形）；y>0.78径向腹白#e8dcc2；repeat(1.6,1.0)。\n修法②（关键配套）：bodyMat/bodyMatSmooth底色随开关改0xffffff，否则橙贴图被黑底乘回墨黑、visible_effect不可见。\n回滚：TIGER_OCHRE_STRIPE=false 单点还原旧贴图与旧黑底色；V2 recolor仅匹配Tiger_V3_*材质，不受本改动影响。",
+  "issue": {
+    "id": "tiger-model-3",
+    "dimension": "color",
+    "title": "基础斑纹是黑底叠深靛灰，对比度不足 1.4:1，虎纹在暗景中不可见",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "getTigerStripeMap",
+      "quote": "grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");"
+    },
+    "why_wrong": "底色 #141416 与条纹 rgba(48,48,56) 的亮度差只有约 14/48，在 toon 三阶量化 + 描边之后几乎被压成同一块黑；真实虎是橙底黑纹（亮度差 3~4 倍），且斑纹应有大斑（躯干）+ 细纹（四肢/面部）两级尺度与腹部渐白，这里只有一级等宽竖条 repeat(2.2,1.4)，读不出物种。",
+    "goal": "一眼可辨的虎斑：中亮底色 + 高对比黑纹 + 两级尺度 + 腹白。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "getTigerStripeMap",
+      "approach": "重写贴图：底色改为暖赭 #b8712f→#8a4f22 的纵向渐变（背部深、腹侧浅，用 v 方向 lerp 模拟遮光）；条纹分两层——第一层 9 条宽斑（bw 14~26，rgba(24,20,18,0.95)，边缘用 3 个不同频率 sin 叠加做不规则缺口），第二层 22 条细纹（bw 3~6，alpha 0.55）叠加；y>0.78 区域用 radial 白雾渐变为 #e8dcc2 做腹白；分辨率提到 512×256，repeat 改 (1.6,1.0) 避免细纹糊掉。"
+    },
+    "visible_effect": "虎从墨黑块变成有橙黑斑纹的实体，侧面能数出斑条且每条形状不同；俯视时背部深、体侧渐浅，出现真实的圆柱受光错觉。",
+    "priority": 2,
+    "risk": "V2 的 recolor 会按像素亮度 smoothstep(10,43) 重着色，新贴图亮度分布变化会影响 V2 结果；回滚点：贴图函数单点，改回旧色板即可，或给 V2 的阈值参数化。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：斑阑·湖沼墨虎。问题：基础斑纹是黑底叠深靛灰，对比度不足 1.4:1，虎纹在暗景中不可见",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/tiger-model-g3-mxkkuw6l/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-model-g2-mxkkn406/tiger.html",
+  "createdAt": "2026-12-12T15:36:24.429Z",
+  "finishedAt": "2026-12-12T15:47:19.453Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 22831
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18687
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "added": 273,
+      "removed": 71,
+      "newFile": false
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><title>acc plants g8</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting plants g8...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'plants-dialog-g8-mxmdg1is'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],dbgKeys:Object.keys(d),windSamples:[],windKeys:new Set(),reedObjs:0,sceneKeys:[]};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ try{const sc=d.scene||w.scene; if(sc&&sc.traverse){sc.traverse(ob=>{const n=(ob.name||'').toLowerCase(); if(n.includes('reed')||n.includes('plant')||n.includes('calamus'))A.reedObjs++;});}}catch(e){A.sceneErr=String(e).slice(0,120);}
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<140)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000;
+  let wind=null;
+  try{wind=w.__reedWind||null; if(wind)Object.keys(wind).forEach(k=>A.windKeys.add(k));
+   const ds=w.document.documentElement.dataset; const dk=Object.keys(ds).filter(k=>k.toLowerCase().includes('reed'));
+   if(dk.length&&!A.datasetKeys)A.datasetKeys=dk;
+   if(el%5<0.3)A.windSamples.push({t:+el.toFixed(0),wind:wind?JSON.parse(JSON.stringify(wind)):null,ds:dk.reduce((a,k)=>(a[k]=ds[k],a),{})});
+  }catch(e){A.windErr=String(e).slice(0,120);}
+  if(d.camera&&d.controls&&d.tiger&&d.tiger.group){const tp=d.tiger.group.position;
+   const off=el>100?[7,3.5,7]:[5,2.2,5];
+   d.controls.target.set(tp.x,tp.y+0.5,tp.z);
+   d.camera.position.set(tp.x+off[0],tp.y+off[1],tp.z+off[2]);
+   d.camera.lookAt(tp.x,tp.y+0.5,tp.z);}
+  o.textContent='ACC plants-g8 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+
+   ' reedObjs='+A.reedObjs+' wind='+JSON.stringify(wind).slice(0,220);
+  if(el>=125){clearInterval(iv);
+   const R={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,errors:A.errors,
+    dbgKeys:A.dbgKeys,reedObjs:A.reedObjs,windKeys:[...A.windKeys],datasetKeys:A.datasetKeys||[],windSamples:A.windSamples.slice(0,30),windErr:A.windErr||null,sceneErr:A.sceneErr||null,
+    tiger:!!(d.tiger&&d.tiger.group),rabbit:!!d.rabbit};
+   document.title='ACC_DONE plants-g8';o.textContent='ACC_DONE '+JSON.stringify(R);}
+ },250);
+}
+</script>

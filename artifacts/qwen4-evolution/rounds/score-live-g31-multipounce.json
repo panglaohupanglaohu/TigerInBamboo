@@ -1,0 +1,50 @@
+{
+  "genId": "tiger-skin-g31-mxjt7awu",
+  "live": true,
+  "liveMd5": "403ddee7147130a710ca854ac0925347",
+  "scoredAt": "2026-12-12T10:54+08:00",
+  "runs": {
+    "late90s": {
+      "by": "parent",
+      "shots": [
+        "live-g31-late-key-walk-side.png",
+        "live-g31-late-key-cub-side.png",
+        "live-g31-late-key-pounce-top.png"
+      ],
+      "obs": "90s 雪景后母虎侧视完整、四肢清楚；幼虎侧视完整；距母 11.7-11.9m"
+    },
+    "multiPounce": {
+      "by": "supervisor multi_pounce_score2.cjs",
+      "realPounces": 3,
+      "note": "通过 tiger._beginPounce(真实锦鸡) 触发，每次等落地+思量/献获恢复≈12s，之后再跑 25s。第4-6次无可用锦鸡（已被捕）。",
+      "skinnedBBoxNaN": false,
+      "pageerrors": 0,
+      "obs": {
+        "momSide": "3 次扑食后母虎侧视完整，未见头身断开/腿短",
+        "momTop": "俯视躯干偏细长、尾笔直，可疑但不如用户图严重",
+        "cubSide": "幼虎完整，但距母 26m"
+      },
+      "dist": 25.56
+    }
+  },
+  "supervisorBugFound": "旧 key3 脚本伪造 _hunt 时 prey 无 pos，导致 pageerror reading x 且飞扑实际未执行；之前那条 reading x 报错来自评分脚本，不是游戏代码。已改用 multi_pounce_score2.cjs。",
+  "tigerSpecial": {
+    "model": 12,
+    "material": 7,
+    "color": 7,
+    "skeleton": 11,
+    "motion": 11,
+    "habit": 11,
+    "follow": 2,
+    "total": 61,
+    "gates": {
+      "motion_ge17": false,
+      "habit_ge13": false,
+      "follow_ge13": false,
+      "dist_le3_majority": false,
+      "zero_visible_breakage": "not reproduced in 3 real pounces + 25s; top view suspicious elongation"
+    },
+    "pass": false
+  },
+  "verdict": "FAIL"
+}

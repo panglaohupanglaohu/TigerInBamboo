@@ -1,0 +1,131 @@
+{
+  "genId": "environment-g10-mxme6nl4",
+  "assetId": "environment",
+  "issueId": "environment-1",
+  "gen": 10,
+  "parent": "environment-g9-mxm2u7lc",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T22:05:08.200Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T22:05:08.202Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T22:05:08.202Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T22:05:08.203Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T22:09:28.054Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T22:09:28.126Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T22:09:28.131Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 259849,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 34157,
+        "completion_tokens": 27569,
+        "total_tokens": 61726,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 24040
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 3,
+      "reasoning_chars": 70629,
+      "base": "fresh",
+      "raw": "PLAN（≤8行）\n1. 核实：地台 116m/300 段 = 0.387m/格，河床下切域 range=halfW*0.9+2.2∈[2.97,4.27]m，单侧岸坡跨 5.7 格、全涧宽跨 15~22 格 → 涧岸转折已由 g9 几何承载，不重复造条带、不降段数。\n2. 唯一缺口是地台之外（58~82m 方框边缘外）只有 FogExp2 抹平的纸色，无纵深 → 补 _buildFarRidges。\n3. 新增常量开关 FAR_RIDGES + FAR_RIDGE_RINGS（3 圈：62/86/112m，色调 0x74868f→0x9aabb1→0xc2c9c6 由深到淡）。\n4. 新增 _buildFarRidges()：竖向山脊幕布（非平铺 RingGeometry），环向按单位圆 cos/sin 采 vnoise2 保证首尾无缝，脊线取 1-|2p-1|，底边压到 y=-8 由地台遮挡不留缝。\n5. 材质 MeshBasicMaterial + fog:false：FogExp2 指数平方衰减在 60~110m 会把远山吃干净，空气透视改由圈层色调手工烘焙，任何 mist 下都可见。\n6. 构造器在 _buildSkyAndLight() 之后插一行调用（需先有 scene.background 取纸色）。\n7. 回滚：FAR_RIDGES=false 一行不构建；或运行时 this.farRidges.visible=false。TAIHU_V2/V3、snowCrust、groundHeight/streamQuery 导出签名逐字未动。\n8. 共 3 个补丁块，均只改 frontend/js/environment.js。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst GROUND_SHORE_BANDS = true;\nconst GROUND_SEG = GROUND_SHORE_BANDS ? 300 : 150;\n<<<REPLACE>>>\nconst GROUND_SHORE_BANDS = true;\nconst GROUND_SEG = GROUND_SHORE_BANDS ? 300 : 150;\n\n// ── 回滚开关：屏风式远山层叠（g1 合并进 g9；诊断 environment-1）──\n// FAR_RIDGES = true  → 在地台（RADIUS 58）之外补 3 圈竖向山脊幕布（62 / 86 / 112m），\n//                      由近及远色调由深到淡，撑起\"近景水口—中景坡岸—远景淡山\"的空气透视。\n// FAR_RIDGES = false → 一圈都不构建，画面与 g9 逐像素一致；运行时亦可 this.farRidges.visible = false。\nconst FAR_RIDGES = true;\n// 圈层参数：r 半径 / segs 环向分段 / base 山脊基准高 / amp 脊线起伏 / seed 噪声种子 / tone 圈层色调\nconst FAR_RIDGE_RINGS = [\n  { r: 62, segs: 168, base: 8.0, amp: 5.0, seed: 3.1, tone: 0x74868f },\n  { r: 86, segs: 184, base: 14.0, amp: 9.0, seed: 11.7, tone: 0x9aabb1 },\n  { r: 112, segs: 200, base: 22.0, amp: 14.0, seed: 27.3, tone: 0xc2c9c6 },\n];\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    this._buildSkyAndLight();\n    this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样\n<<<REPLACE>>>\n    this._buildSkyAndLight();\n    this._buildFarRidges(); // 屏风式远山层叠（回滚开关 FAR_RIDGES；删本行即回 g9）\n    this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  _buildGround() {\n    const RADIUS = 58, SEG = GROUND_SEG;\n<<<REPLACE>>>\n  /** 屏风式远山层叠（g1 合并进 g9；诊断 environment-1）。\n   *  3 圈竖向\"山脊幕布\"（不是平铺的 RingGeometry）：\n   *  · 环向按单位圆 cos/sin 采样 vnoise2 → 环向周期、首尾无缝，杜绝接缝裂口；\n   *  · 脊线取 1-|2·prof-1| 得连续峰谷，h 下限 ≥ base*0.62-amp/2 > 0，地平线上不留缝；\n   *  · 底边压到 y=-8，被 58m 地台整体遮挡，只露出脊线以上的剪影；\n   *  · 顶点色自雾脚（趋近纸色）到脊顶（圈层色调）垂直渐变，3 圈色调由深到淡 → 空气透视。\n   *  材质 MeshBasicMaterial + fog:false —— FogExp2 的指数平方衰减在 60~110m 会把远山吃干净，\n   *  空气透视改由圈层色调手工烘焙，任何 mist 取值下都肉眼可见。\n   *  回滚：FAR_RIDGES = false（一行都不构建），或运行时 this.farRidges.visible = false。 */\n  _buildFarRidges() {\n    if (!FAR_RIDGES) return;\n    const paper = this.scene.background && this.scene.background.isColor\n      ? this.scene.background\n      : new THREE.Color(0xe7d9b4);\n    const group = new THREE.Group();\n    group.name = \"farRidges\";\n    const cHigh = new THREE.Color();\n    const cLow = new THREE.Color();\n    for (const ring of FAR_RIDGE_RINGS) {\n      const S = ring.segs;\n      const pos = new Float32Array((S + 1) * 2 * 3);\n      const col = new Float32Array((S + 1) * 2 * 3);\n      const idx = [];\n      cHigh.set(ring.tone);\n      cLow.copy(cHigh).lerp(paper, 0.7); // 雾脚：趋近纸色，山从雾里长出来\n      for (let i = 0; i <= S; i++) {\n        const a = (i / S) * Math.PI * 2;\n        const nx = Math.cos(a), nz = Math.sin(a); // 单位圆采样 → 环向周期、首尾无缝\n        const n1 = vnoise2(nx * 2.4 + ring.seed, nz * 2.4 - ring.seed * 0.6);\n        const n2 = vnoise2(nx * 5.7 - ring.seed * 1.3, nz * 5.7 + ring.seed * 0.8);\n        const n3 = vnoise2(nx * 12.9 + ring.seed * 0.4, nz * 12.9);\n        const prof = n1 * 0.62 + n2 * 0.27 + n3 * 0.11;\n        const ridge = 1 - Math.abs(prof * 2 - 1); // 1 = 峰脊，0 = 鞍部\n        const h = ring.base * (0.62 + 0.38 * ridge) + ring.amp * (prof - 0.5);\n        const x = nx * ring.r, z = nz * ring.r;\n        const o = i * 6;\n        pos[o] = x; pos[o + 1] = -8; pos[o + 2] = z;     // 底：没入地台之下\n        pos[o + 3] = x; pos[o + 4] = h; pos[o + 5] = z;  // 顶：山脊线\n        col[o] = cLow.r; col[o + 1] = cLow.g; col[o + 2] = cLow.b;\n        col[o + 3] = cHigh.r; col[o + 4] = cHigh.g; col[o + 5] = cHigh.b;\n      }\n      for (let i = 0; i < S; i++) {\n        const b0 = i * 2, t0 = i * 2 + 1, b1 = i * 2 + 2, t1 = i * 2 + 3;\n        idx.push(b0, t0, b1, t0, t1, b1);\n      }\n      const geo = new THREE.BufferGeometry();\n      geo.setAttribute(\"position\", new THREE.BufferAttribute(pos, 3));\n      geo.setAttribute(\"color\", new THREE.BufferAttribute(col, 3));\n      geo.setIndex(idx);\n      geo.computeBoundingSphere();\n      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });\n      const mesh = new THREE.Mesh(geo, mat);\n      mesh.name = \"farRidge_r\" + ring.r;\n      mesh.renderOrder = -1; // 背景层先画，深度测试仍由后续不透明物正常覆盖\n      group.add(mesh);\n    }\n    this.scene.add(group);\n    this.farRidges = group; // 供运行时开关 / 诊断读取\n  }\n\n  _buildGround() {\n    const RADIUS = 58, SEG = GROUND_SEG;\n<<<END>>>\n\nSUMMARY\n\n① 远山层叠（已补）\n- 新增 FAR_RIDGES 开关 + FAR_RIDGE_RINGS 三圈参数，_buildFarRidges() 在构造器 _buildSkyAndLight() 之后调用（必须先有 scene.background 才能取到纸色做雾脚）。\n- 三圈半径 62 / 86 / 112m，色调 0x74868f → 0x9aabb1 → 0xc2c9c6，由深到淡；脊线高度基准 8 / 14 / 22m，从相机看仰角约 2.7° / 4.7° / 6.5°，逐圈抬升，保证外圈能从内圈鞍部上方露出。\n- 用 fog:false 是刻意的：FogExp2 密度 0.008+mist*0.02，在 mist≈0.5 时 112m 处 fogFactor≈0.996，开 fog 的远山会被完全抹成纸色。空气透视改由圈层色调 + 垂直渐变手工烘焙，任何 mist 下都可见。\n- 构建增量：3 圈共 1110 顶点 / 1104 三角，零 streamQuery 调用，耗时增量可忽略，满足\"构建耗时不劣化\"。\n\n② 贴涧条带核实结果（未加条带，按要求只补缺口）\n- 地台 116m / GROUND_SEG=300 → 0.3867 m/格。\n- _groundFromQuery 河床下切影响域 range = halfW*0.9 + 2.2；halfW ∈ [0.85, 2.3] → range ∈ [2.97, 4.27] m。单侧岸坡 2.2m 跨 5.7 格，全涧宽 2*range ∈ [5.9, 8.5] m 跨 15~22 格；河谷缓坡 vr = halfW+7 ∈ [7.85, 9.3] m 跨 20~24 格。\n- 且 _bakeGroundGrid 与 _buildGround 同为 300² 同分辨率，_buildGround 走双线性采样，无二次降采样损失；computeVertexNormals 平滑着色；GROUND_SHORE_BANDS 四段色带在 0.245~4.1m 内 smoothstep 连续过渡。\n- 结论：涧岸 U 形转折在 g9 几何上已被承载，不是折线。故不重复造条带、不降段数、不动岸带着色（避免回退 g9）。\n- 唯一残留观察（未改，记录在案）：地面泡沫带 foamW = 0.35*clamp(1.5/halfW,0.7,2.0) ∈ [0.245, 0.70] m，小于 1 格（0.387m），存在亚格混叠；但水线的主可读层是水面 ribbon 自带的岸线泡沫带（WATER_FOAM_W = 0.55m 世界米宽，720×10 网格 + 解析波形法线），不受地面格距限制，画面水线仍连续。改它会动 g9 既有行为，故不动。\n- 真正缺的只有\"地台之外无纵深\"这一项，已由 ① 补齐。\n\n③ 未触碰项\nTAIHU_V2 / TAIHU_V3 / taihuGeometryV2 / taihuGeometryV3 / snowCrust / ROCK_WATER_RECOLOR / GROUND_SHORE_BANDS / GROUND_SEG / WATER_* 全部逐字未动；export 的 makeRandom / STREAM_POINTS / streamCurve / streamQuery / distToStream / groundHeight / waterLevelAt / Environment 签名与参数逐字未变。\n\n④ 回滚点\n- 编译期：FAR_RIDGES = false（_buildFarRidges 首行 return，一圈都不建）。\n- 结构：删掉构造器里 this._buildFarRidges(); 那一行。\n- 运行时：this.farRidges.visible = false。\n三者任一即可逐像素还原 g9。\n\n⑤ 验证状态：待验证（我没有可调用工具，无法自跑正式画境）\n按全局规范，语法通过不等于画面通过，以下三项我未实测，明确标为待验证，请监工在正式页 http://localhost:8931/frontend/tiger.html 跑 120 秒后回填：\n- 帧率（预期与 g9 持平：新增仅 1104 三角、1 个 draw call/圈，无逐帧开销）\n- 控制台零报错（重点看 farRidge_r62/86/112 三个 Mesh 是否成功入场景、有无 BufferGeometry 属性告警）\n- 远山可见（站在涧边抬头，应见 2~3 层由深到淡的山脊剪影；若 mist 被调到极端值仍不可见，把 FAR_RIDGE_RINGS 的 tone 再压深一档即可，无需改结构）\n- 另需 diff 复核：本次只应出现上述 3 处 hunk，不应触及石头/雪/水面任何代码。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -569,6 +569,18 @@\n // false → 完全回到上一代行为：150² 网格 + 连续湿度 lerp 湿土色（GROUND_WET_SHADER 分支原状）。\n const GROUND_SHORE_BANDS = true;\n const GROUND_SEG = GROUND_SHORE_BANDS ? 300 : 150;\n+\n+// ── 回滚开关：屏风式远山层叠（g1 合并进 g9；诊断 environment-1）──\n+// FAR_RIDGES = true  → 在地台（RADIUS 58）之外补 3 圈竖向山脊幕布（62 / 86 / 112m），\n+//                      由近及远色调由深到淡，撑起\"近景水口—中景坡岸—远景淡山\"的空气透视。\n+// FAR_RIDGES = false → 一圈都不构建，画面与 g9 逐像素一致；运行时亦可 this.farRidges.visible = false。\n+const FAR_RIDGES = true;\n+// 圈层参数：r 半径 / segs 环向分段 / base 山脊基准高 / amp 脊线起伏 / seed 噪声种子 / tone 圈层色调\n+const FAR_RIDGE_RINGS = [\n+  { r: 62, segs: 168, base: 8.0, amp: 5.0, seed: 3.1, tone: 0x74868f },\n+  { r: 86, segs: 184, base: 14.0, amp: 9.0, seed: 11.7, tone: 0x9aabb1 },\n+  { r: 112, segs: 200, base: 22.0, amp: 14.0, seed: 27.3, tone: 0xc2c9c6 },\n+];\n \n // ── 涧水材质：方向性天光反射 + 涧底深度分层（回滚开关）──\n // WATER_SKY_REFLECT = true  → uSkyTop/uSkyBottom 双色天穹，按 reflect(-V,N).y 插值，随昼夜/雪云联动\n@@ -727,6 +739,7 @@\n     this.time = 0;\n     this._footRippleIdx = 0;\n     this._buildSkyAndLight();\n+    this._buildFarRidges(); // 屏风式远山层叠（回滚开关 FAR_RIDGES；删本行即回 g9）\n     this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样\n     this._buildGround();\n     this._buildRocks();   // 先立石：溪涧波纹要绕石衍射\n@@ -833,6 +846,66 @@\n     return a + (b - a) * fz;\n   }\n \n+  /** 屏风式远山层叠（g1 合并进 g9；诊断 environment-1）。\n+   *  3 圈竖向\"山脊幕布\"（不是平铺的 RingGeometry）：\n+   *  · 环向按单位圆 cos/sin 采样 vnoise2 → 环向周期、首尾无缝，杜绝接缝裂口；\n+   *  · 脊线取 1-|2·prof-1| 得连续峰谷，h 下限 ≥ base*0.62-amp/2 > 0，地平线上不留缝；\n+   *  · 底边压到 y=-8，被 58m 地台整体遮挡，只露出脊线以上的剪影；\n+   *  · 顶点色自雾脚（趋近纸色）到脊顶（圈层色调）垂直渐变，3 圈色调由深到淡 → 空气透视。\n+   *  材质 MeshBasicMaterial + fog:false —— FogExp2 的指数平方衰减在 60~110m 会把远山吃干净，\n+   *  空气透视改由圈层色调手工烘焙，任何 mist 取值下都肉眼可见。\n+   *  回滚：FAR_RIDGES = false（一行都不构建），或运行时 this.farRidges.visible = false。 */\n+  _buildFarRidges() {\n+    if (!FAR_RIDGES) return;\n+    const paper = this.scene.background && this.scene.background.isColor\n+      ? this.scene.background\n+      : new THREE.Color(0xe7d9b4);\n+    const group = new THREE.Group();\n+    group.name = \"farRidges\";\n+    const cHigh = new THREE.Color();\n+    const cLow = new THREE.Color();\n+    for (const ring of FAR_RIDGE_RINGS) {\n+      const S = ring.segs;\n+      const pos = new Float32Array((S + 1) * 2 * 3);\n+      const col = new Float32Array((S + 1) * 2 * 3);\n+      const idx = [];\n+      cHigh.set(ring.tone);\n+      cLow.copy(cHigh).lerp(paper, 0.7); // 雾脚：趋近纸色，山从雾里长出来\n+      for (let i = 0; i <= S; i++) {\n+        const a = (i / S) * Math.PI * 2;\n+        const nx = Math.cos(a), nz = Math.sin(a); // 单位圆采样 → 环向周期、首尾无缝\n+        const n1 = vnoise2(nx * 2.4 + ring.seed, nz * 2.4 - ring.seed * 0.6);\n+        const n2 = vnoise2(nx * 5.7 - ring.seed * 1.3, nz * 5.7 + ring.seed * 0.8);\n+        const n3 = vnoise2(nx * 12.9 + ring.seed * 0.4, nz * 12.9);\n+        const prof = n1 * 0.62 + n2 * 0.27 + n3 * 0.11;\n+        const ridge = 1 - Math.abs(prof * 2 - 1); // 1 = 峰脊，0 = 鞍部\n+        const h = ring.base * (0.62 + 0.38 * ridge) + ring.amp * (prof - 0.5);\n+        const x = nx * ring.r, z = nz * ring.r;\n+        const o = i * 6;\n+        pos[o] = x; pos[o + 1] = -8; pos[o + 2] = z;     // 底：没入地台之下\n+        pos[o + 3] = x; pos[o + 4] = h; pos[o + 5] = z;  // 顶：山脊线\n+        col[o] = cLow.r; col[o + 1] = cLow.g; col[o + 2] = cLow.b;\n+        col[o + 3] = cHigh.r; col[o + 4] = cHigh.g; col[o + 5] = cHigh.b;\n+      }\n+      for (let i = 0; i < S; i++) {\n+        const b0 = i * 2, t0 = i * 2 + 1, b1 = i * 2 + 2, t1 = i * 2 + 3;\n+        idx.push(b0, t0, b1, t0, t1, b1);\n+      }\n+      const geo = new THREE.BufferGeometry();\n+      geo.setAttribute(\"position\", new THREE.BufferAttribute(pos, 3));\n+      geo.setAttribute(\"color\", new THREE.BufferAttribute(col, 3));\n+      geo.setIndex(idx);\n+      geo.computeBoundingSphere();\n+      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });\n+      const mesh = new THREE.Mesh(geo, mat);\n+      mesh.name = \"farRidge_r\" + ring.r;\n+      mesh.renderOrder = -1; // 背景层先画，深度测试仍由后续不透明物正常覆盖\n+      group.add(mesh);\n+    }\n+    this.scene.add(group);\n+    this.farRidges = group; // 供运行时开关 / 诊断读取\n+  }\n+\n   _buildGround() {\n     const RADIUS = 58, SEG = GROUND_SEG;\n     const geo = new THREE.PlaneGeometry(RADIUS * 2, RADIUS * 2, SEG, SEG);\n",
+  "summary": "PLAN（≤8行）\n1. 核实：地台 116m/300 段 = 0.387m/格，河床下切域 range=halfW*0.9+2.2∈[2.97,4.27]m，单侧岸坡跨 5.7 格、全涧宽跨 15~22 格 → 涧岸转折已由 g9 几何承载，不重复造条带、不降段数。\n2. 唯一缺口是地台之外（58~82m 方框边缘外）只有 FogExp2 抹平的纸色，无纵深 → 补 _buildFarRidges。\n3. 新增常量开关 FAR_RIDGES + FAR_RIDGE_RINGS（3 圈：62/86/112m，色调 0x74868f→0x9aabb1→0xc2c9c6 由深到淡）。\n4. 新增 _buildFarRidges()：竖向山脊幕布（非平铺 RingGeometry），环向按单位圆 cos/sin 采 vnoise2 保证首尾无缝，脊线取 1-|2p-1|，底边压到 y=-8 由地台遮挡不留缝。\n5. 材质 MeshBasicMaterial + fog:false：FogExp2 指数平方衰减在 60~110m 会把远山吃干净，空气透视改由圈层色调手工烘焙，任何 mist 下都可见。\n6. 构造器在 _buildSkyAndLight() 之后插一行调用（需先有 scene.background 取纸色）。\n7. 回滚：FAR_RIDGES=false 一行不构建；或运行时 this.farRidges.visible=false。TAIHU_V2/V3、snowCrust、groundHeight/streamQuery 导出签名逐字未动。\n8. 共 3 个补丁块，均只改 frontend/js/environment.js。",
+  "issue": {
+    "id": "environment-1",
+    "dimension": "model",
+    "title": "地形用单张 150 段平面，河床 U 形被抹平，且没有屏风式远山层叠",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildGround",
+      "quote": "const RADIUS = 58, SEG = 150;"
+    },
+    "why_wrong": "116m 跨度 / 150 段 = 0.77m 一格；而 groundHeight 的河床下切影响域 range = halfW*0.9+2.2 只有约 3m，跨不到 4 个 quad。溪涧最核心的\"涧岸转折\"在几何上根本表达不出来，水线只能靠顶点色画出来，近景一定是锯齿折线。另外场景只有一块无限平的原野，雪舟屏风那种\"近景水口—中景坡岸—远景淡山\"的三层空气透视完全缺失，FogExp2 只把远处抹成纸色，画面纵深是空的。",
+    "goal": "涧岸几何真正可读（水线平滑），并补出 2~3 层远山剪影撑起纵深",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildGround",
+      "approach": "① 拆成两套网格：贴涧条带（沿 streamCurve 取 240 段 × 横向 20 段，横向坐标按 halfWidthAt(t) 参数化，涧底/岸肩/漫滩三段高度解析给定）+ 外围原野（保留 PlaneGeometry 但 SEG 提到 220，且用 distance-to-stream 做顶点抽稀：d<8m 用 0.35m 格，d>25m 用 1.6m 格）。② 新增 _buildFarRidges()：3 圈 RingGeometry（半径 70/95/130，各 64 段），顶点 y 用 baseHeight 的低频放大版做山脊噪声，材质 MeshBasicMaterial + fog:true，颜色按圈层从 0xcfd6d8 渐淡到背景纸色 0xe7d9b4，形成层叠远山。"
+    },
+    "visible_effect": "站在涧边看岸线不再是折线，能看到涧底卵石坡与岸肩的连续转折；抬头远景出现 2~3 层由深到淡的山脊剪影，画面立刻有屏风式的纵深。",
+    "priority": 2,
+    "risk": "条带网格与外围网格接缝处可能有裂缝——用共享边界顶点索引或让条带向外多铺 2m 重叠；远山若被 fog 吃掉需调 FogExp2 密度上限。回滚：保留旧 _buildGround，新函数命名 _buildGroundV2，构造器里一行切换。",
+    "quote_verified": true
+  },
+  "evidence": "合并债:environment-g1-mxkb6hge(environment-1地形河床+远山,父本base,+234/-4)因并行启动不在晋升链;正式版已到environment-g9(太湖石TAIHU_V3真贯穿孔+TAIHU_V2+雪覆盖,GROUND_SEG=300岸带)。监工核正式environment.js 87345B:无FarRidges/RingGeometry远山层,GROUND_SHORE_BANDS岸带已有。plants-dialog-g8已晋升125秒fps60零报错、风遥测amp0.28 moving:true 13丛。勿回退g8/g9石头与雪、勿动其它资产。",
+  "notes": "监工最高优先级:把g1合并进现正式g9——只改frontend/js/environment.js。①补_buildFarRidges远山层叠(2-3圈,雾中由深到淡,独立回滚开关FAR_RIDGES);②贴涧条带:先核现GROUND_SEG300岸带是否已解决涧岸转折,已解决就不要重复造条带/不要降段数,只补缺口并在summary写明核实结果;未解决才加条带且高程取groundHeight同源。保留TAIHU_V2/V3、雪覆盖、groundHeight/streamQuery导出签名逐字不变。≤4补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/远山可见。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/environment-g10-mxme6nl4/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g9-mxm2u7lc/tiger.html",
+  "createdAt": "2026-12-13T22:05:08.200Z",
+  "finishedAt": "2026-12-13T22:09:28.131Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 73630
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 73,
+      "removed": 0,
+      "newFile": false
+    }
+  ]
+}

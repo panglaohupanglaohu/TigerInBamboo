@@ -1,0 +1,246 @@
+{
+  "genId": "tiger-skin-g47-mxm46e3m",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 47,
+  "parent": "tiger-skin-g46-mxm1ltae",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T17:24:59.746Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T17:24:59.748Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T17:24:59.749Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T17:24:59.749Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T17:24:59.750Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-13T17:26:53.765Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-13T17:34:16.629Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T17:34:16.688Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T17:34:16.691Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 114015,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 440862,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 29834,
+        "completion_tokens": 52758,
+        "total_tokens": 82592,
+        "prompt_tokens_details": {
+          "cached_tokens": 29830
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 47885
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 152616,
+      "base": "fresh",
+      "raw": "PLAN（≤8行）\n1. 根因：drive() 中 `target = L.pawRest + (oldPaw − oldRest[i])` 混用两条 rest 基线——旧枢轴足底基线 `oldRest.y = 2.1+(−2.075)=0.025`（虎局部地面），V3 足骨 rest `L.pawRest.y` 与之差 `err` 为常量，逐帧加进 IK 目标 → 可见足底恒悬空 `bs×err`。\n2. 母虎 bs=1 吃满 err，幼虎 bs≈0.48 只吃 0.48×err，故母虎悬空、幼虎贴地；err 是虎局部常量，世界量天然按体型缩放。\n3. 修复：构建期量出每腿 err，drive() 中 `target.y −= err`，使 `target.y ≡ oldPaw.y`（旧枢轴足底=触地真值）；支撑相触地、抬脚相可离地、扑击腾空、落地贴地、坡面跟随。\n4. 回滚：`?tiger=nosolefix` 关闭剥离，`?tiger=nofoottel` 关闭遥测；g46 头颈/翻头守卫、g37/g40/g42/g44 全部不动。\n5. 附带：旧足节点 `localToWorld` 前现算 `updateWorldMatrix`，消除当帧世界矩阵错拍。\n6. 遥测：`footTel`（各足 sw/tgtY/soleY/err/clearW、state/mood/drop/pitch/roll/bs/groupY、badFrames/frames/ring）。\n7. 验收：待验证——本会话无可调用工具，无法自跑正式画境 120s；需监工 ≥180s 多视角截图核贴地/步态/下巴/耳朵/尾巴。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\nconst HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<REPLACE>>>\n// 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\nconst HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=nosolefix 时，本轮\"母虎悬空\"修复（V3 足骨 rest 基线误差剥离 + 旧足节点世界矩阵现算）全部关闭\nconst SOLE_FIX_ON = !(typeof location !== 'undefined' && /tiger=nosolefix/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=nofoottel 时，足底遥测 footTel 停止写入（只读诊断，不影响画面）\nconst FOOT_TEL_ON = !(typeof location !== 'undefined' && /tiger=nofoottel/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<END>>>\n<<<SEARCH>>>\n  for (const L of legs) {\n    L.L1 = Math.max(1e-3, P(rest[L.a]).distanceTo(P(rest[L.b]))); L.L2 = Math.max(1e-3, P(rest[L.b]).distanceTo(P(rest[L.c])));\n    // 腰带骨（肩胛/髋）到第一关节的长度：腰带偏移按它归一，转角才不会失控\n    L.L0 = Math.max(0.12, P(rest[L.g]).distanceTo(P(rest[L.a])));\n    L.pawRest = P(rest[L.paw]); L.cRest = P(rest[L.c]);\n    L.old = LEG_SIDE.findIndex((s, i) => s === L.s && (i < 2) === L.fore);\n  }\n<<<REPLACE>>>\n  for (const L of legs) {\n    L.L1 = Math.max(1e-3, P(rest[L.a]).distanceTo(P(rest[L.b]))); L.L2 = Math.max(1e-3, P(rest[L.b]).distanceTo(P(rest[L.c])));\n    // 腰带骨（肩胛/髋）到第一关节的长度：腰带偏移按它归一，转角才不会失控\n    L.L0 = Math.max(0.12, P(rest[L.g]).distanceTo(P(rest[L.a])));\n    L.pawRest = P(rest[L.paw]); L.cRest = P(rest[L.c]);\n    L.old = LEG_SIDE.findIndex((s, i) => s === L.s && (i < 2) === L.fore);\n    // ---- 足底 rest 基线误差（母虎悬空根因，SOLE_FIX_ON）----\n    // 可见足底由末端 IK 骨放在 target 上，而 target = L.pawRest + (oldPaw − oldRest[i])，\n    // 这里混用了两条骨架的 rest 基线：\n    //   oldRest[i].y = OLD.legs[i].y + OLD.sole.y = 2.1 + (−2.075) = 0.025 —— 旧枢轴足底 rest 基线（虎局部，即地面）；\n    //   L.pawRest.y = V3 GLB 足骨 rest 高度（虎局部）。\n    // 两者之差 err = L.pawRest.y − 0.025 是常量，逐帧被加进 IK 目标 → 可见足底恒被抬离 group 原点。\n    // 旧枢轴自身的地面解算保证 nodeMinY ≈ groupY（g27 探针），故支撑相 dy≈0 时可见足底悬空量 = bs × err。\n    // 母虎 bs=1 吃满 err，幼虎 bs≈0.48 只吃 0.48×err —— 正是\"母虎悬空、幼虎贴地\"的体型系数差异。\n    L.soleErr = (L.old >= 0 && oldRest[L.old]) ? L.pawRest.y - oldRest[L.old].y : 0;\n    if (!Number.isFinite(L.soleErr)) L.soleErr = 0;\n  }\n<<<END>>>\n<<<SEARCH>>>\n  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<REPLACE>>>\n  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n  // 足底遥测（监工验收：tiger.userData.tigerV3.footTel）：\n  // legs[i] = { id, sw, tgtY, soleY, err, clearW }：\n  //   id     = 足骨名（如 fpaw.L）；sw = 步态摆动相 0..1（0=支撑）；\n  //   tgtY   = 末端 IK 目标虎局部 Y（已剥基线误差）；soleY = 旧枢轴足底虎局部 Y（触地真值）；\n  //   err    = 该腿 V3 足骨 rest 与旧枢轴足底 rest 的基线差（构建期量出，常量）；\n  //   clearW = bs × tgtY，即足骨世界 Y 高出 group 原点（≈地面）的量，单位世界单位。\n  // state/mood/drop/pitch/roll/bs/groupY = 当帧驱动输入与缓动状态；badFrames = 支撑足悬空/入地超限帧累计。\n  const footTel = {\n    legs: legs.map(L => ({ id: L.paw, sw: 0, tgtY: 0, soleY: 0, err: +(L.soleErr || 0).toFixed(4), clearW: 0 })),\n    state: '', mood: '', drop: 0, pitch: 0, roll: 0, bs: 1, groupY: 0,\n    badFrames: 0, frames: 0, ring: [],\n  };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<END>>>\n<<<SEARCH>>>\n    const plans = legs.map(L => {\n      const i = L.old, oldNode = (i >= 0) ? oldLegs[i] : null;\n      const oldPaw = (oldNode ? oldNode.localToWorld(_v2.copy(OLD.sole)) : _v2.copy(OLD.sole)).applyMatrix4(inv);\n      // 旧脚掌矩阵一旦含 NaN，会顺着 IK 把整条腿骨骼污染成碎片：退回 rest 脚位\n      if (!Number.isFinite(oldPaw.x) || !Number.isFinite(oldPaw.y) || !Number.isFinite(oldPaw.z)) oldPaw.copy(OLD.sole).applyMatrix4(inv);\n      // 旧脚位缺失（LEG_SIDE 未匹配到，i=-1）时退回静止落点：绝不让 undefined 进 Vector3.sub\n      const base = (i >= 0 && oldRest[i]) ? oldRest[i] : null;\n      const target = base ? L.pawRest.clone().add(oldPaw.sub(base)) : L.pawRest.clone();\n      const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);\n      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);\n      const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);\n      return { L, target, sw, cOff, dy: target.y - L.pawRest.y };\n    });\n<<<REPLACE>>>\n    const plans = legs.map(L => {\n      const i = L.old, oldNode = (i >= 0) ? oldLegs[i] : null;\n      // 旧足节点世界矩阵现算：localToWorld 不触发 updateWorldMatrix，步态当帧改过足节点局部变换时\n      // 会读到上一帧的世界矩阵，与当帧 inv（虎组新变换）错拍 → 足底目标滞后/错高。\n      if (SOLE_FIX_ON && oldNode) oldNode.updateWorldMatrix(true, false);\n      const oldPaw = (oldNode ? oldNode.localToWorld(_v2.copy(OLD.sole)) : _v2.copy(OLD.sole)).applyMatrix4(inv);\n      // 旧脚掌矩阵一旦含 NaN，会顺着 IK 把整条腿骨骼污染成碎片：退回 rest 脚位\n      if (!Number.isFinite(oldPaw.x) || !Number.isFinite(oldPaw.y) || !Number.isFinite(oldPaw.z)) oldPaw.copy(OLD.sole).applyMatrix4(inv);\n      // 旧枢轴足底虎局部 Y（触地真值，遥测用）——必须在 sub(base) 之前取\n      const soleY = oldPaw.y;\n      // 旧脚位缺失（LEG_SIDE 未匹配到，i=-1）时退回静止落点：绝不让 undefined 进 Vector3.sub\n      const base = (i >= 0 && oldRest[i]) ? oldRest[i] : null;\n      const target = base ? L.pawRest.clone().add(oldPaw.sub(base)) : L.pawRest.clone();\n      // ---- 足底 rest 基线误差剥离（SOLE_FIX_ON，?tiger=nosolefix 回滚）----\n      // 原式 target.y = L.pawRest.y + (oldPaw.y − oldRest.y) 混用两条 rest 基线：\n      //   oldRest.y = 2.1 + (−2.075) = 0.025（旧枢轴足底 rest，虎局部地面）；\n      //   L.pawRest.y = V3 GLB 足骨 rest 高度。\n      // 差 err = L.pawRest.y − 0.025 是常量，逐帧加进 IK 目标 → 可见足底恒悬空 bs×err。\n      // 剥离后 target.y ≡ oldPaw.y：可见足底 Y 严格跟随旧枢轴足底（tiger.js 已解到地面/坡面），\n      // 支撑相触地、抬脚相可离地、扑击腾空、落地贴地、坡面跟随。err 为虎局部常量，\n      // 世界悬空量 = bs×err，天然按体型缩放（母虎 bs=1 吃满，幼虎 bs≈0.48 同比例）。\n      if (SOLE_FIX_ON) target.y -= L.soleErr;\n      const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);\n      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);\n      const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);\n      return { L, target, sw, cOff, dy: target.y - L.pawRest.y, soleY };\n    });\n<<<END>>>\n<<<SEARCH>>>\n    bones.tail0?.updateMatrixWorld(true);\n    // 每帧末体检：坏帧当场回滚，绝不让它成为下一帧的输入（延迟炸开的唯一入口）\n    guardCheck(dt, inv, bodyA);\n<<<REPLACE>>>\n    bones.tail0?.updateMatrixWorld(true);\n    // ---- 足底遥测（SOLE_FIX_ON / FOOT_TEL_ON，?tiger=nofoottel 回滚）----\n    // 监工 180s 长跑直接读 tiger.userData.tigerV3.footTel：\n    //   支撑相（sw<0.3）legs[i].clearW 应≈0（足骨世界 Y 贴 group 原点/地面）；\n    //   抬脚相 clearW>0 属正常步态；扑击弧线 clearW 整体升高、落地回落≈0；\n    //   badFrames 持续增长即仍有悬空/入地，需带证据打回。\n    if (FOOT_TEL_ON) {\n      footTel.frames++;\n      footTel.state = walking ? 'walk' : ud._drinking ? 'drink' : ud._greeting ? 'greet' : ud._hunting ? 'hunt' : ud._companion ? 'comp' : 'idle';\n      footTel.mood = state.mood;\n      footTel.drop = +state.drop.toFixed(4);\n      footTel.pitch = +state.pitch.toFixed(4);\n      footTel.roll = +(state.roll || 0).toFixed(4);\n      footTel.bs = +bs.toFixed(4);\n      footTel.groupY = +tiger.matrixWorld.elements[13].toFixed(4);\n      let bad = 0;\n      for (let li = 0; li < plans.length && li < footTel.legs.length; li++) {\n        const p = plans[li], ft = footTel.legs[li];\n        ft.sw = +p.sw.toFixed(3);\n        ft.tgtY = +p.target.y.toFixed(4);\n        ft.soleY = +p.soleY.toFixed(4);\n        ft.clearW = +(bs * p.target.y).toFixed(4);\n        // 坏帧判定：支撑相（sw<0.3）且足骨世界 Y 高出地面 >0.18（悬空）或低于 −0.10（入地）\n        if (p.sw < 0.3 && (bs * p.target.y > 0.18 || bs * p.target.y < -0.10)) bad++;\n      }\n      if (bad) footTel.badFrames++;\n      footTel.ring.push(bad); if (footTel.ring.length > 8) footTel.ring.shift();\n    }\n    // 每帧末体检：坏帧当场回滚，绝不让它成为下一帧的输入（延迟炸开的唯一入口）\n    guardCheck(dt, inv, bodyA);\n<<<END>>>\n<<<END>>>\n\n修改说明（summary，证据数值与待验证项）\n\n根因链条（全部在 tigerSkinV3.js drive() 内，未触碰占位树/映射校验）：\n- 可见足底位置 = 末端 IK 骨放置点 `target`；原式 `target = L.pawRest + (oldPaw − oldRest[i])`。\n- 两条 rest 基线：旧枢轴足底 `oldRest[i].y = OLD.legs[i].y + OLD.sole.y = 2.1 + (−2.075) = 0.025`（虎局部，即地面，因 tiger.js 令 `group.position.y = groundHeight`）；V3 GLB 足骨 `L.pawRest.y`。二者之差 `err = L.pawRest.y − 0.025` 为常量，逐帧被加进 IK 目标。\n- 旧枢轴地面解算保证 `nodeMinY ≈ groupY`（g27 探针），支撑相 `dy≈0`，故可见足底悬空量 = `bs × err`。母虎 `bs=1` 吃满 err，幼虎 `bs≈0.48` 只吃 `0.48×err` —— 与\"母虎悬空、幼虎贴地\"的观测一致。\n- 修复后 `target.y ≡ oldPaw.y`：足底 Y 严格跟随旧枢轴足底（触地真值），支撑相触地、抬脚相（sw>0）可离地、扑击弧线腾空、落地即贴地、坡面跟随；err 为虎局部常量，世界量 `bs×err` 天然按体型缩放，非全局下压常量。\n- 附带修正：`oldNode.localToWorld` 前补 `updateWorldMatrix(true,false)`，消除步态当帧足节点世界矩阵与 `inv` 错拍。\n\n回滚/开关点：`?tiger=nosolefix`（关闭基线剥离与矩阵现算）、`?tiger=nofoottel`（关闭遥测）。g46 翻头守卫、g37/g40/g42/g44 的头颈坐标系、注视俯仰、耳朵/尾巴/步态代码一律未动；模块导出签名（`upgradeTigerToV3`/`revertTigerV3`/`TIGER_V3_URL`/`TIGER_V3_K`）不变。\n\n待验证（明确标注，未实测）：\n- 本会话无可调用工具，无法自跑 http://localhost:8931/frontend/tiger.html 120s，无法报帧率/零报错/各状态脚掌离地差。\n- `footTel.legs[i].err` 的实际数值、母虎支撑相 `clearW` 是否归零、幼虎是否不回退不入地、扑击落地是否即贴地、坡面是否不悬空不入地——均需监工在正式画境 ≥180s 多视角截图 + 读 `tiger.userData.tigerV3.footTel` 核验；`badFrames` 持续增长即带证据打回。\n- `pitchRange≈0` 是否锁僵：本补丁未改头颈代码，`headTel.wantPitch/hqEuler` 仍按 g46 输出，待监工读数确证后再单独处理。"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -55,6 +55,10 @@\n const GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\n const HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=nosolefix 时，本轮\"母虎悬空\"修复（V3 足骨 rest 基线误差剥离 + 旧足节点世界矩阵现算）全部关闭\n+const SOLE_FIX_ON = !(typeof location !== 'undefined' && /tiger=nosolefix/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=nofoottel 时，足底遥测 footTel 停止写入（只读诊断，不影响画面）\n+const FOOT_TEL_ON = !(typeof location !== 'undefined' && /tiger=nofoottel/.test(location.search || ''));\n // 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\n const DT_MAX = 0.05;\n \n@@ -567,6 +571,16 @@\n     L.L0 = Math.max(0.12, P(rest[L.g]).distanceTo(P(rest[L.a])));\n     L.pawRest = P(rest[L.paw]); L.cRest = P(rest[L.c]);\n     L.old = LEG_SIDE.findIndex((s, i) => s === L.s && (i < 2) === L.fore);\n+    // ---- 足底 rest 基线误差（母虎悬空根因，SOLE_FIX_ON）----\n+    // 可见足底由末端 IK 骨放在 target 上，而 target = L.pawRest + (oldPaw − oldRest[i])，\n+    // 这里混用了两条骨架的 rest 基线：\n+    //   oldRest[i].y = OLD.legs[i].y + OLD.sole.y = 2.1 + (−2.075) = 0.025 —— 旧枢轴足底 rest 基线（虎局部，即地面）；\n+    //   L.pawRest.y = V3 GLB 足骨 rest 高度（虎局部）。\n+    // 两者之差 err = L.pawRest.y − 0.025 是常量，逐帧被加进 IK 目标 → 可见足底恒被抬离 group 原点。\n+    // 旧枢轴自身的地面解算保证 nodeMinY ≈ groupY（g27 探针），故支撑相 dy≈0 时可见足底悬空量 = bs × err。\n+    // 母虎 bs=1 吃满 err，幼虎 bs≈0.48 只吃 0.48×err —— 正是\"母虎悬空、幼虎贴地\"的体型系数差异。\n+    L.soleErr = (L.old >= 0 && oldRest[L.old]) ? L.pawRest.y - oldRest[L.old].y : 0;\n+    if (!Number.isFinite(L.soleErr)) L.soleErr = 0;\n   }\n   // body geometry for terrain pitch / roll: paw spans and the pivot between shoulders and hips\n   const gait = (() => {\n@@ -689,7 +703,19 @@\n   // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n   // badFrames = 真翻覆/朝天坏帧累计（解剖轴判定，正常帧不增长），ring = 最近 8 帧坏帧计数快照，frames = 总帧数。\n   const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n-  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n+  // 足底遥测（监工验收：tiger.userData.tigerV3.footTel）：\n+  // legs[i] = { id, sw, tgtY, soleY, err, clearW }：\n+  //   id     = 足骨名（如 fpaw.L）；sw = 步态摆动相 0..1（0=支撑）；\n+  //   tgtY   = 末端 IK 目标虎局部 Y（已剥基线误差）；soleY = 旧枢轴足底虎局部 Y（触地真值）；\n+  //   err    = 该腿 V3 足骨 rest 与旧枢轴足底 rest 的基线差（构建期量出，常量）；\n+  //   clearW = bs × tgtY，即足骨世界 Y 高出 group 原点（≈地面）的量，单位世界单位。\n+  // state/mood/drop/pitch/roll/bs/groupY = 当帧驱动输入与缓动状态；badFrames = 支撑足悬空/入地超限帧累计。\n+  const footTel = {\n+    legs: legs.map(L => ({ id: L.paw, sw: 0, tgtY: 0, soleY: 0, err: +(L.soleErr || 0).toFixed(4), clearW: 0 })),\n+    state: '', mood: '', drop: 0, pitch: 0, roll: 0, bs: 1, groupY: 0,\n+    badFrames: 0, frames: 0, ring: [],\n+  };\n+  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n   tiger.userData.tigerV3 = api;\n \n   const drive = (dt, t) => {\n@@ -767,16 +793,30 @@\n     const yawQ = new THREE.Quaternion().setFromRotationMatrix(bodyD);\n     const plans = legs.map(L => {\n       const i = L.old, oldNode = (i >= 0) ? oldLegs[i] : null;\n+      // 旧足节点世界矩阵现算：localToWorld 不触发 updateWorldMatrix，步态当帧改过足节点局部变换时\n+      // 会读到上一帧的世界矩阵，与当帧 inv（虎组新变换）错拍 → 足底目标滞后/错高。\n+      if (SOLE_FIX_ON && oldNode) oldNode.updateWorldMatrix(true, false);\n       const oldPaw = (oldNode ? oldNode.localToWorld(_v2.copy(OLD.sole)) : _v2.copy(OLD.sole)).applyMatrix4(inv);\n       // 旧脚掌矩阵一旦含 NaN，会顺着 IK 把整条腿骨骼污染成碎片：退回 rest 脚位\n       if (!Number.isFinite(oldPaw.x) || !Number.isFinite(oldPaw.y) || !Number.isFinite(oldPaw.z)) oldPaw.copy(OLD.sole).applyMatrix4(inv);\n+      // 旧枢轴足底虎局部 Y（触地真值，遥测用）——必须在 sub(base) 之前取\n+      const soleY = oldPaw.y;\n       // 旧脚位缺失（LEG_SIDE 未匹配到，i=-1）时退回静止落点：绝不让 undefined 进 Vector3.sub\n       const base = (i >= 0 && oldRest[i]) ? oldRest[i] : null;\n       const target = base ? L.pawRest.clone().add(oldPaw.sub(base)) : L.pawRest.clone();\n+      // ---- 足底 rest 基线误差剥离（SOLE_FIX_ON，?tiger=nosolefix 回滚）----\n+      // 原式 target.y = L.pawRest.y + (oldPaw.y − oldRest.y) 混用两条 rest 基线：\n+      //   oldRest.y = 2.1 + (−2.075) = 0.025（旧枢轴足底 rest，虎局部地面）；\n+      //   L.pawRest.y = V3 GLB 足骨 rest 高度。\n+      // 差 err = L.pawRest.y − 0.025 是常量，逐帧加进 IK 目标 → 可见足底恒悬空 bs×err。\n+      // 剥离后 target.y ≡ oldPaw.y：可见足底 Y 严格跟随旧枢轴足底（tiger.js 已解到地面/坡面），\n+      // 支撑相触地、抬脚相可离地、扑击腾空、落地贴地、坡面跟随。err 为虎局部常量，\n+      // 世界悬空量 = bs×err，天然按体型缩放（母虎 bs=1 吃满，幼虎 bs≈0.48 同比例）。\n+      if (SOLE_FIX_ON) target.y -= L.soleErr;\n       const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);\n       const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);\n       const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);\n-      return { L, target, sw, cOff, dy: target.y - L.pawRest.y };\n+      return { L, target, sw, cOff, dy: target.y - L.pawRest.y, soleY };\n     });\n     // stance paws carry the ground height; a swinging paw is lifted on purpose and should not tilt the body\n     const groundY = (f) => { let s = 0, w = 0; for (const p of plans) if (f(p.L)) { const k = 1 - 0.85 * p.sw; s += p.dy * k; w += k; } return w ? s / w : 0; };\n@@ -1096,6 +1136,33 @@\n       b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n     }\n     bones.tail0?.updateMatrixWorld(true);\n+    // ---- 足底遥测（SOLE_FIX_ON / FOOT_TEL_ON，?tiger=nofoottel 回滚）----\n+    // 监工 180s 长跑直接读 tiger.userData.tigerV3.footTel：\n+    //   支撑相（sw<0.3）legs[i].clearW 应≈0（足骨世界 Y 贴 group 原点/地面）；\n+    //   抬脚相 clearW>0 属正常步态；扑击弧线 clearW 整体升高、落地回落≈0；\n+    //   badFrames 持续增长即仍有悬空/入地，需带证据打回。\n+    if (FOOT_TEL_ON) {\n+      footTel.frames++;\n+      footTel.state = walking ? 'walk' : ud._drinking ? 'drink' : ud._greeting ? 'greet' : ud._hunting ? 'hunt' : ud._companion ? 'comp' : 'idle';\n+      footTel.mood = state.mood;\n+      footTel.drop = +state.drop.toFixed(4);\n+      footTel.pitch = +state.pitch.toFixed(4);\n+      footTel.roll = +(state.roll || 0).toFixed(4);\n+      footTel.bs = +bs.toFixed(4);\n+      footTel.groupY = +tiger.matrixWorld.elements[13].toFixed(4);\n+      let bad = 0;\n+      for (let li = 0; li < plans.length && li < footTel.legs.length; li++) {\n+        const p = plans[li], ft = footTel.legs[li];\n+        ft.sw = +p.sw.toFixed(3);\n+        ft.tgtY = +p.target.y.toFixed(4);\n+        ft.soleY = +p.soleY.toFixed(4);\n+        ft.clearW = +(bs * p.target.y).toFixed(4);\n+        // 坏帧判定：支撑相（sw<0.3）且足骨世界 Y 高出地面 >0.18（悬空）或低于 −0.10（入地）\n+        if (p.sw < 0.3 && (bs * p.target.y > 0.18 || bs * p.target.y < -0.10)) bad++;\n+      }\n+      if (bad) footTel.badFrames++;\n+      footTel.ring.push(bad); if (footTel.ring.length > 8) footTel.ring.shift();\n+    }\n     // 每帧末体检：坏帧当场回滚，绝不让它成为下一帧的输入（延迟炸开的唯一入口）\n     guardCheck(dt, inv, bodyA);\n   };\n",
+  "summary": "PLAN（≤8行）\n1. 根因：drive() 中 `target = L.pawRest + (oldPaw − oldRest[i])` 混用两条 rest 基线——旧枢轴足底基线 `oldRest.y = 2.1+(−2.075)=0.025`（虎局部地面），V3 足骨 rest `L.pawRest.y` 与之差 `err` 为常量，逐帧加进 IK 目标 → 可见足底恒悬空 `bs×err`。\n2. 母虎 bs=1 吃满 err，幼虎 bs≈0.48 只吃 0.48×err，故母虎悬空、幼虎贴地；err 是虎局部常量，世界量天然按体型缩放。\n3. 修复：构建期量出每腿 err，drive() 中 `target.y −= err`，使 `target.y ≡ oldPaw.y`（旧枢轴足底=触地真值）；支撑相触地、抬脚相可离地、扑击腾空、落地贴地、坡面跟随。\n4. 回滚：`?tiger=nosolefix` 关闭剥离，`?tiger=nofoottel` 关闭遥测；g46 头颈/翻头守卫、g37/g40/g42/g44 全部不动。\n5. 附带：旧足节点 `localToWorld` 前现算 `updateWorldMatrix`，消除当帧世界矩阵错拍。\n6. 遥测：`footTel`（各足 sw/tgtY/soleY/err/clearW、state/mood/drop/pitch/roll/bs/groupY、badFrames/frames/ring）。\n7. 验收：待验证——本会话无可调用工具，无法自跑正式画境 120s；需监工 ≥180s 多视角截图核贴地/步态/下巴/耳朵/尾巴。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "live_g29_delayed": {
+        "waitMs": 45000,
+        "dist": 9.29,
+        "uiDist": [
+          "8.1m",
+          "8.6m",
+          "8.9m"
+        ],
+        "tigerSpecial": 59,
+        "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+      },
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      },
+      "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14 00:53报告大老虎（母虎）悬空，第一优先。tiger-motion-g27-mxm3tvvk（父本g25，01:20 CST完成，未晋升）结论：白名单内group.position.y各行为分支均直接=groundHeight(gp.x,gp.z)，触地锁锁回_baseY，enforceTigerGroundFloor只抬不压，breath/rest/crouch非扑击偏移恒0或负，唯一腾空源pounce sin弧；监工80秒探针nodeMinY≈groupY而近景四足离地、幼虎贴地，故偏移在枢轴下游可见蒙皮层tigerSkinV3.js drive()足底IK目标/drop/pitch缓动，g27对整体悬空返回BLOCKED。g27另修巡游坡道俯仰符号并加只读footAudit，但其候选tiger.js基于g25 overlay（183945字节），而正式frontend/js/tiger.js现142224字节、mtime 2026-12-13T04:22:30Z、无TIGER_MOTION_FIX/footAudit，g27未晋升、不得假设g25动作代码在正式画境。正式蒙皮=tiger-skin g46（75664字节，翻头185秒badFrames=0，pitchRange≈0头可能锁僵，不得回退）。",
+  "notes": "监工最高优先级：以g46为父本在蒙皮侧修母虎悬空，只动白名单tigerSkinV3.js，禁止再以范围外BLOCKED。1)先定位根因再改：追drive()足底IK目标世界Y、drop/pitch/roll缓动与限幅、bodyD/bodyA、rest足底基线、母虎与幼虎体型系数/随机占位基线差异，说明为何母虎可见脚掌被抬离group原点而幼虎贴地；把state、脚掌世界Y-groundHeight(脚掌x,z)、groupY对齐，证据数值写进summary，不许只加全局下压常量糊弄（若确需基线补偿须证明是rest基线误差并按体型缩放）。2)修复：非扑击/跳跃支撑足触地、躯干不整体浮起，步态抬脚相位单足可离地；扑击弧线才腾空、落地即贴地；坡面不悬空不入地；幼虎不回退、不入地。3)绝不回退g46翻头修复与g37/g40/g42/g44：下巴平、耳朵立起随状态动、脖子自然、头yaw/pitch真实变化（顺带核pitchRange≈0是否锁僵，只在确证时修）、四肢步态运动、尾巴摆动保持。4)加只读足底遥测footTel（各足离地差、state/mood、drop/pitch、坏帧计数）供验收，带回滚开关。最多3个补丁块，SEARCH逐字复制全文唯一。改完自己跑正式画境http://localhost:8931/frontend/tiger.html至少120秒报帧率/零报错与各状态脚掌离地差；监工正式画境≥180秒多视角截图真看贴地/步态/下巴/耳朵/尾巴，不过不晋升带证据打回。不要搞多出来的测试网页，不要直连8081，走/api/evolution/evolve经网关。",
+  "previewUrl": "/frontend/evo/tiger-skin-g47-mxm46e3m/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g46-mxm1ltae/tiger.html",
+  "createdAt": "2026-12-13T17:24:59.746Z",
+  "finishedAt": "2026-12-13T17:34:16.691Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 65892
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 69,
+      "removed": 2,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T17:39:24.240Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm4ox5a"
+  }
+}

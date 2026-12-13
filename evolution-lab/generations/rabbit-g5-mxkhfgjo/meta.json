@@ -1,0 +1,55 @@
+{
+  "genId": "rabbit-g5-mxkhfgjo",
+  "assetId": "rabbit",
+  "issueId": "rabbit-5",
+  "gen": 5,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:00:25.476Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:00:25.477Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:00:25.478Z",
+      "msg": "failed: source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "rabbit-5",
+    "dimension": "model",
+    "title": "耳廓是 14×12 球体的实心桨板，剪影多边形化且没有耳窝",
+    "evidence": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "buildEarGeometry",
+      "quote": "const g = new THREE.SphereGeometry(1, 14, 12);"
+    },
+    "why_wrong": "耳是雪兔唯一的视觉焦点与表情件，却用 14(经)×12(纬) 的球体变形：SphereGeometry 的纬线均匀分布，耳尖区(t>0.66，宽度包线已收到 0.12)只分到约 4 圈，在宣纸底色的高对比剪影上耳缘会出现肉眼可见的折线。更关键的是 `const cup = 0.16 + 0.1*Math.sin(t*Math.PI)` 只是给整片耳加了个整体厚度，没有内凹的耳窝——正面看是一块实心板，INK.flesh 的赭粉无处安放，逆光也不透。",
+    "goal": "耳缘顺滑、有内凹耳窝与透光薄边，正面能读出'杯状耳'。",
+    "change": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "buildEarGeometry / buildInkRabbitDetails",
+      "approach": "1) 分段升到 `SphereGeometry(1, 28, 22)`，并把 t 的采样改为非均匀（耳尖区加密）：变形前 `t = pow((v.y+1)/2, 0.8)`。2) 新增内耳面：克隆几何、沿法线内缩 0.005、仅保留 t∈[0.22,0.92] 且 |x|<0.5 的三角面，赋 `MeshBasicMaterial({color:INK.flesh, transparent:true, opacity:0.85, side:THREE.DoubleSide})`，形成耳窝暗粉。3) 耳缘沿轮廓挤出 0.004 薄壁并混入 INK.flesh，逆光时耳缘透粉。4) 耳根加一颗 0.02 半径过渡球消除与头骨的穿插硬边。",
+      "visible_effect": "侧逆光下耳廓边缘是一条流畅的墨线、耳缘透出淡淡的赭粉；正面看双耳中间有凹进去的浅色耳窝，不再是两块白桨板。",
+      "priority": 2,
+      "risk": "低。纯几何/附加网格，回滚点=恢复 14×12 并删除内耳面。注意内耳面需随耳骨挂同一父节点，避免耳动时脱开。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：母亲·雪兔。问题：耳廓是 14×12 球体的实心桨板，剪影多边形化且没有耳窝",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/rabbit-g5-mxkhfgjo/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T14:00:25.476Z",
+  "finishedAt": "2026-12-12T14:00:25.478Z",
+  "error": "source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+}

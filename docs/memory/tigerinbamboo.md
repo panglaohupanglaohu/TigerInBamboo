@@ -1,0 +1,1 @@
+项目记忆 TigerInBamboo v1：《竹虎溪涧图》3D 生态画境，正式页 http://localhost:8931/frontend/tiger.html，引擎页 frontend/engine.html。演化任务走 POST /api/evolution/evolve 或 Qwen 网关 127.0.0.1:8082，禁止直连 Strata 8081 派项目任务。候选直接晋升正式画境验收，不多开测试/预览页。用词：四肢是步态运动，尾巴才是摆动。验收三重：diff、数据（accept_tiger.cjs）、画面截图，缺一不晋升。

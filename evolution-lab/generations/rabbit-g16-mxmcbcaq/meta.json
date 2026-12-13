@@ -1,0 +1,180 @@
+{
+  "genId": "rabbit-g16-mxmcbcaq",
+  "assetId": "rabbit",
+  "issueId": "rabbit-7",
+  "gen": 16,
+  "parent": "rabbit-g15-mxmbuelr",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T21:12:47.618Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T21:12:47.619Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T21:12:47.620Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T21:12:47.621Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T21:20:42.883Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T21:20:42.945Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T21:20:42.947Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 475261,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 18157,
+        "completion_tokens": 56465,
+        "total_tokens": 74622,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 53036
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 9,
+      "reasoning_chars": 177111,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因：原 tigerNear 单分支只把 _timer 顶到 0.5 站桩，虎再近也无分级反应，母亲成路障。\n2. 新增回滚开关 STRESS_CHAIN（默认 true）；置 false 即还原原「5m 内停下等候」单分支，所有新分支全部回退。\n3. 三级应激：d<2 FROZEN（停移动+呼吸加快 y 微振+耳后压）；2≤d<5 ALERT（耳前竖+每1.2s周期回头+每0.85s后肢跺脚 y 脉冲）；虎逼近>1.2m/s 且 d<3 持续0.8s→FLEE（复用 LEAP_CURVE、速度×1.8 连跳、背离虎逃离，2.4s 或 d>5 后落地回 IDLE）。\n4. 互斥：应激激活暂停 _forage/resting；FLEE 中不发 dialog；状态标签中文（僵直/警觉/逃逸）。\n5. 仅改 frontend/js/rabbit.js，不动 rabbitInk/Saltatorial/BioEntityMesh，导出签名不变。\n6. 待验证：本会话无可调用工具，无法自跑正式画境 120 秒；帧率/零报错/各应激进入次数需实测，不虚报。\n\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n<<<REPLACE>>>\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n\n// —— rabbit-7 回滚开关：置 false 即恢复旧行为（tigerNear 单分支：5m 内停下等候，无分级应激链）——\nconst STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    // 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）\n    const tigerNear = tiger && tiger.group.visible !== false &&\n      tiger.group.position.distanceTo(this.group.position) < 5.0;\n    const tigerDistance = tigerNear ? tiger.group.position.distanceTo(this.group.position) : Infinity;\n<<<REPLACE>>>\n    // —— rabbit-7 分级应激链：FROZEN(d<2 僵直·呼吸加快·耳后压) / ALERT(2≤d<5 警觉·耳前竖·周期回头·后肢跺脚) / FLEE(虎逼近>1.2m/s且d<3持续0.8s 爆跳逃逸) ——\n    // 回滚：STRESS_CHAIN=false 时仅计算 tigerNear/tigerDistance，由下方原 tigerNear 单分支「停下等候」\n    const tigerVisible = !!(tiger && tiger.group.visible !== false);\n    const tigerDistance = tigerVisible ? tiger.group.position.distanceTo(this.group.position) : Infinity;\n    const tigerNear = tigerDistance < 5.0;\n    let stress = null;\n    if (STRESS_CHAIN) {\n      // 虎逼近速度 = 兔虎距离变化率（指数平滑）；d<3 且 >1.2m/s 持续累计，0.8s 记满威胁\n      if (tigerVisible) {\n        if (this._prevTigerD !== undefined) {\n          const appr = (this._prevTigerD - tigerDistance) / Math.max(dt, 1e-4);\n          this._apprSpd = (this._apprSpd ?? 0) + (appr - (this._apprSpd ?? 0)) * Math.min(dt * 8, 1);\n        }\n        this._prevTigerD = tigerDistance;\n        this._threatT = (tigerDistance < 3.0 && this._apprSpd > 1.2) ? (this._threatT ?? 0) + dt : Math.max(0, (this._threatT ?? 0) - dt * 2);\n      } else { this._prevTigerD = undefined; this._apprSpd = 0; this._threatT = 0; }\n      // 状态机：FLEE 优先（威胁记满即爆跳），其次按距离分级\n      if (this._stress === \"FLEE\") {\n        this._fleeT += dt;\n        if (this._fleeT >= 2.4 || tigerDistance > 5.0) {\n          this._stress = null; this._fleeT = 0;\n          this.state = \"IDLE\"; this._target = null; this._timer = 1.0;   // 逃逸结束：落地回 IDLE，稍后再环游\n        } else stress = \"FLEE\";\n      } else if ((this._threatT ?? 0) >= 0.8 && tigerDistance < 5.0) {\n        this._stress = \"FLEE\"; this._fleeT = 0; stress = \"FLEE\";\n      } else if (tigerDistance < 2.0) {\n        this._stress = \"FROZEN\"; stress = \"FROZEN\";\n      } else if (tigerNear) {\n        this._stress = \"ALERT\"; stress = \"ALERT\";\n      } else { this._stress = null; this._alertBaseH = undefined; }\n      if (stress) {\n        this._target = null;\n        this.state = stress === \"FLEE\" ? \"WALK\" : \"IDLE\";\n        this._timer = Math.max(this._timer, 0.5);   // 顶住计时器，防状态机中途切走\n        // 朝向：FLEE 背离虎（离家过远偏向回家）；ALERT 每 1.2s 周期回头盯虎\n        if (stress === \"FLEE\" && tigerVisible) {\n          let fx = this.group.position.x - tiger.group.position.x, fz = this.group.position.z - tiger.group.position.z;\n          const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;\n          const hx = this.home.x - this.group.position.x, hz = this.home.z - this.group.position.z;\n          const hd = Math.hypot(hx, hz);\n          if (hd > (this.config.rabbit?.roamRadius ?? 6) * 1.5 && hd > 0.01) {\n            fx = fx * 0.3 + (hx / hd) * 0.7; fz = fz * 0.3 + (hz / hd) * 0.7;\n          }\n          this._heading = Math.atan2(fx, fz);\n          this._alertBaseH = undefined;\n        } else if (stress === \"ALERT\" && tigerVisible) {\n          if (this._alertBaseH === undefined) this._alertBaseH = this._heading;\n          this._heading = (time % 1.2) < 0.6\n            ? Math.atan2(tiger.group.position.x - this.group.position.x, tiger.group.position.z - this.group.position.z)\n            : this._alertBaseH;\n        } else {\n          this._alertBaseH = undefined;   // FROZEN：僵直不回头\n        }\n      }\n    }\n<<<END>>>\n<<<SEARCH>>>\n    if (tigerNear) {\n      this._target = null;\n      this.state = \"IDLE\";\n      this._timer = Math.max(this._timer, 0.5);\n    }\n<<<REPLACE>>>\n    if (tigerNear && !STRESS_CHAIN) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n      this._target = null;\n      this.state = \"IDLE\";\n      this._timer = Math.max(this._timer, 0.5);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    if (tigerHoriz <= dialogStart && this._dialogIntentCd <= 0) {\n<<<REPLACE>>>\n    if (tigerHoriz <= dialogStart && this._dialogIntentCd <= 0 && stress !== \"FLEE\") {   // rabbit-7：逃逸中不发起问候（与 dialog 互斥）\n<<<END>>>\n<<<SEARCH>>>\n      if (fg.b.removed || fg.b.life?.eaten) this._forage = null;\n      else if (!tigerNear) {\n<<<REPLACE>>>\n      if (fg.b.removed || fg.b.life?.eaten) this._forage = null;\n      else if (!tigerNear && !stress) {   // rabbit-7：应激链激活时暂停觅竹，不抢状态\n<<<END>>>\n<<<SEARCH>>>\n    } else if (this.resting && !tigerNear) {\n<<<REPLACE>>>\n    } else if (this.resting && !tigerNear && !stress) {   // rabbit-7：应激链激活时暂停安歇\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    const targetMoving = this.state === \"WALK\" ? 1 : 0;\n    this._movingCur += (targetMoving - this._movingCur) * Math.min(dt * 4, 1);\n    const moving = this._movingCur;\n\n    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n    const speed = this.config.rabbit?.speed ?? 0.7;\n<<<REPLACE>>>\n    const targetMoving = stress === \"FLEE\" ? 1 : this.state === \"WALK\" ? 1 : 0;   // rabbit-7：FLEE 强制腾跃\n    this._movingCur += (targetMoving - this._movingCur) * Math.min(dt * 4, 1);\n    const moving = stress === \"FLEE\" ? 1 : this._movingCur;   // FLEE 立即满腾跃曲线（复用 LEAP_CURVE）\n\n    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n    const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n<<<END>>>\n<<<SEARCH>>>\n    this.group.position.y =\n      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n<<<REPLACE>>>\n    this.group.position.y =\n      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n    // rabbit-7 应激体态：FROZEN 呼吸加快（高频微起伏）；ALERT 后肢跺脚（周期 y 下压脉冲）\n    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n    if (stress === \"ALERT\") {\n      const th = time % 0.85;\n      if (th < 0.14) this.group.position.y -= 0.013 * Math.sin((th / 0.14) * Math.PI);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    this.stateLabel = eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n    this.entity.setBehaviorState(moving > 0.3 ? \"WALK\" : \"IDLE\");\n    // rabbit-3：耳态推导（复用现有 state/tigerNear/resting，不新增应激状态机——那是 rabbit-7）\n    const earAlert = this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n    const earRelax = this.resting ? 1 : tigerNear ? 0.9 : 0;\n<<<REPLACE>>>\n    this.stateLabel = stress === \"FLEE\" ? \"逃逸\" : stress === \"FROZEN\" ? \"僵直\" : stress === \"ALERT\" ? \"警觉\" : eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n    this.entity.setBehaviorState(moving > 0.3 ? \"WALK\" : \"IDLE\");\n    // rabbit-7：耳态接入应激链——FROZEN 耳后压(alert低/relax高)、ALERT/FLEE 耳前竖(alert高/relax低)\n    const earAlert = stress === \"FROZEN\" ? 0.05 : stress === \"ALERT\" ? 1 : stress === \"FLEE\" ? 1 : this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n    const earRelax = stress === \"FROZEN\" ? 0.95 : stress === \"ALERT\" ? 0 : stress === \"FLEE\" ? 0 : this.resting ? 1 : tigerNear ? 0.9 : 0;\n<<<END>>>\n\n补丁说明与待验证事项：\n- 回滚点：`STRESS_CHAIN = false` 即完整还原原 tigerNear 单分支（停下等候），其余所有新分支（含 dialog/forage/resting 守卫、移动/体态/耳态/标签）均随开关回退，无残留。\n- 耳态符号语义已按现有代码核实：原 tigerNear 分支 alert=0.1/relax=0.9 对应 Saltatorial 中 `ear.rotation.x = base + alert*0.55 - relax*0.7` 的「耳后压」，故 FROZEN 沿用低 alert/高 relax，ALERT/FLEE 用高 alert/低 relax，未假设新语义。\n- 互斥实现：应激激活（stress 非空）时 `_forage`/`resting` 分支暂停且不推进计时；FLEE 期间抑制 dialog 信号；FROZEN/ALERT 仍允许 dialog（母亲僵直/警觉时仍可问候女儿，不抢状态机）。\n- 待验证（本会话无可调用工具，无法自跑正式画境，按规范不虚报）：需在 http://localhost:8931/frontend/tiger.html 实跑 120 秒，确认 fps、零报错，并统计 FROZEN/ALERT/FLEE 进入次数与画面可见性（僵直呼吸、警觉跺脚+回头、爆跳连窜）。建议验收时临时在 `this._stress` 赋值处加计数或读 `stateLabel` 观察。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -18,6 +18,9 @@\n // —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\n const LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n \n+// —— rabbit-7 回滚开关：置 false 即恢复旧行为（tigerNear 单分支：5m 内停下等候，无分级应激链）——\n+const STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n+\n export class Rabbit {\n   constructor(scene, config, grove) {\n     this.scene = scene;\n@@ -83,11 +86,62 @@\n   update(dt, time, tiger) {\n     if (this.config.rabbit?.enabled === false) { this.group.visible = false; return; }\n \n-    // 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）\n-    const tigerNear = tiger && tiger.group.visible !== false &&\n-      tiger.group.position.distanceTo(this.group.position) < 5.0;\n-    const tigerDistance = tigerNear ? tiger.group.position.distanceTo(this.group.position) : Infinity;\n-    if (tigerNear) {\n+    // —— rabbit-7 分级应激链：FROZEN(d<2 僵直·呼吸加快·耳后压) / ALERT(2≤d<5 警觉·耳前竖·周期回头·后肢跺脚) / FLEE(虎逼近>1.2m/s且d<3持续0.8s 爆跳逃逸) ——\n+    // 回滚：STRESS_CHAIN=false 时仅计算 tigerNear/tigerDistance，由下方原 tigerNear 单分支「停下等候」\n+    const tigerVisible = !!(tiger && tiger.group.visible !== false);\n+    const tigerDistance = tigerVisible ? tiger.group.position.distanceTo(this.group.position) : Infinity;\n+    const tigerNear = tigerDistance < 5.0;\n+    let stress = null;\n+    if (STRESS_CHAIN) {\n+      // 虎逼近速度 = 兔虎距离变化率（指数平滑）；d<3 且 >1.2m/s 持续累计，0.8s 记满威胁\n+      if (tigerVisible) {\n+        if (this._prevTigerD !== undefined) {\n+          const appr = (this._prevTigerD - tigerDistance) / Math.max(dt, 1e-4);\n+          this._apprSpd = (this._apprSpd ?? 0) + (appr - (this._apprSpd ?? 0)) * Math.min(dt * 8, 1);\n+        }\n+        this._prevTigerD = tigerDistance;\n+        this._threatT = (tigerDistance < 3.0 && this._apprSpd > 1.2) ? (this._threatT ?? 0) + dt : Math.max(0, (this._threatT ?? 0) - dt * 2);\n+      } else { this._prevTigerD = undefined; this._apprSpd = 0; this._threatT = 0; }\n+      // 状态机：FLEE 优先（威胁记满即爆跳），其次按距离分级\n+      if (this._stress === \"FLEE\") {\n+        this._fleeT += dt;\n+        if (this._fleeT >= 2.4 || tigerDistance > 5.0) {\n+          this._stress = null; this._fleeT = 0;\n+          this.state = \"IDLE\"; this._target = null; this._timer = 1.0;   // 逃逸结束：落地回 IDLE，稍后再环游\n+        } else stress = \"FLEE\";\n+      } else if ((this._threatT ?? 0) >= 0.8 && tigerDistance < 5.0) {\n+        this._stress = \"FLEE\"; this._fleeT = 0; stress = \"FLEE\";\n+      } else if (tigerDistance < 2.0) {\n+        this._stress = \"FROZEN\"; stress = \"FROZEN\";\n+      } else if (tigerNear) {\n+        this._stress = \"ALERT\"; stress = \"ALERT\";\n+      } else { this._stress = null; this._alertBaseH = undefined; }\n+      if (stress) {\n+        this._target = null;\n+        this.state = stress === \"FLEE\" ? \"WALK\" : \"IDLE\";\n+        this._timer = Math.max(this._timer, 0.5);   // 顶住计时器，防状态机中途切走\n+        // 朝向：FLEE 背离虎（离家过远偏向回家）；ALERT 每 1.2s 周期回头盯虎\n+        if (stress === \"FLEE\" && tigerVisible) {\n+          let fx = this.group.position.x - tiger.group.position.x, fz = this.group.position.z - tiger.group.position.z;\n+          const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;\n+          const hx = this.home.x - this.group.position.x, hz = this.home.z - this.group.position.z;\n+          const hd = Math.hypot(hx, hz);\n+          if (hd > (this.config.rabbit?.roamRadius ?? 6) * 1.5 && hd > 0.01) {\n+            fx = fx * 0.3 + (hx / hd) * 0.7; fz = fz * 0.3 + (hz / hd) * 0.7;\n+          }\n+          this._heading = Math.atan2(fx, fz);\n+          this._alertBaseH = undefined;\n+        } else if (stress === \"ALERT\" && tigerVisible) {\n+          if (this._alertBaseH === undefined) this._alertBaseH = this._heading;\n+          this._heading = (time % 1.2) < 0.6\n+            ? Math.atan2(tiger.group.position.x - this.group.position.x, tiger.group.position.z - this.group.position.z)\n+            : this._alertBaseH;\n+        } else {\n+          this._alertBaseH = undefined;   // FROZEN：僵直不回头\n+        }\n+      }\n+    }\n+    if (tigerNear && !STRESS_CHAIN) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n       this._target = null;\n       this.state = \"IDLE\";\n       this._timer = Math.max(this._timer, 0.5);\n@@ -98,7 +152,7 @@\n       tiger.group.position.x - this.group.position.x,\n       tiger.group.position.z - this.group.position.z,\n     ) : Infinity;\n-    if (tigerHoriz <= dialogStart && this._dialogIntentCd <= 0) {\n+    if (tigerHoriz <= dialogStart && this._dialogIntentCd <= 0 && stress !== \"FLEE\") {   // rabbit-7：逃逸中不发起问候（与 dialog 互斥）\n       this.mind.signal(\"dialog\", {\n         target: tiger?.mind?.identity?.id || \"tiger-banlan\",\n         context: \"女儿来到身边，母亲想问候她\",\n@@ -111,7 +165,7 @@\n     const fg = this._forage;\n     if (fg) {\n       if (fg.b.removed || fg.b.life?.eaten) this._forage = null;\n-      else if (!tigerNear) {\n+      else if (!tigerNear && !stress) {   // rabbit-7：应激链激活时暂停觅竹，不抢状态\n         const dx = fg.b.x - this.group.position.x, dz = fg.b.z - this.group.position.z;\n         if (Math.hypot(dx, dz) > 0.62) {\n           this.state = \"WALK\"; this._timer = 2;\n@@ -126,7 +180,7 @@\n           if (fg.t >= 4) { fg.done?.(); this._forage = null; }\n         }\n       }\n-    } else if (this.resting && !tigerNear) {\n+    } else if (this.resting && !tigerNear && !stress) {   // rabbit-7：应激链激活时暂停安歇\n       this.state = \"IDLE\"; this._timer = Math.max(this._timer, 1); this._target = null;\n     }\n \n@@ -175,12 +229,12 @@\n       );\n     }\n \n-    const targetMoving = this.state === \"WALK\" ? 1 : 0;\n+    const targetMoving = stress === \"FLEE\" ? 1 : this.state === \"WALK\" ? 1 : 0;   // rabbit-7：FLEE 强制腾跃\n     this._movingCur += (targetMoving - this._movingCur) * Math.min(dt * 4, 1);\n-    const moving = this._movingCur;\n+    const moving = stress === \"FLEE\" ? 1 : this._movingCur;   // FLEE 立即满腾跃曲线（复用 LEAP_CURVE）\n \n     // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n-    const speed = this.config.rabbit?.speed ?? 0.7;\n+    const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n     this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n     const u = this._gaitCyc;\n     const yaw = Math.atan2(\n@@ -223,14 +277,20 @@\n     // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n     this.group.position.y =\n       groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n+    // rabbit-7 应激体态：FROZEN 呼吸加快（高频微起伏）；ALERT 后肢跺脚（周期 y 下压脉冲）\n+    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n+    if (stress === \"ALERT\") {\n+      const th = time % 0.85;\n+      if (th < 0.14) this.group.position.y -= 0.013 * Math.sin((th / 0.14) * Math.PI);\n+    }\n     if (LEAP_CURVE) this.group.rotation.x = leapPitch * moving; // 躯干俯仰：蓄力/落地前倾、腾空后仰拉伸\n \n     if (eating) this.group.position.y += Math.abs(Math.sin(time * 9)) * 0.012; // 啃食点头\n-    this.stateLabel = eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n+    this.stateLabel = stress === \"FLEE\" ? \"逃逸\" : stress === \"FROZEN\" ? \"僵直\" : stress === \"ALERT\" ? \"警觉\" : eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n     this.entity.setBehaviorState(moving > 0.3 ? \"WALK\" : \"IDLE\");\n-    // rabbit-3：耳态推导（复用现有 state/tigerNear/resting，不新增应激状态机——那是 rabbit-7）\n-    const earAlert = this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n-    const earRelax = this.resting ? 1 : tigerNear ? 0.9 : 0;\n+    // rabbit-7：耳态接入应激链——FROZEN 耳后压(alert低/relax高)、ALERT/FLEE 耳前竖(alert高/relax低)\n+    const earAlert = stress === \"FROZEN\" ? 0.05 : stress === \"ALERT\" ? 1 : stress === \"FLEE\" ? 1 : this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n+    const earRelax = stress === \"FROZEN\" ? 0.95 : stress === \"ALERT\" ? 0 : stress === \"FLEE\" ? 0 : this.resting ? 1 : tigerNear ? 0.9 : 0;\n     this.entity.tick({ time, dt, gait: this._gaitCyc, moving, alert: earAlert, relax: earRelax });\n   }\n }\n",
+  "summary": "PLAN:\n1. 根因：原 tigerNear 单分支只把 _timer 顶到 0.5 站桩，虎再近也无分级反应，母亲成路障。\n2. 新增回滚开关 STRESS_CHAIN（默认 true）；置 false 即还原原「5m 内停下等候」单分支，所有新分支全部回退。\n3. 三级应激：d<2 FROZEN（停移动+呼吸加快 y 微振+耳后压）；2≤d<5 ALERT（耳前竖+每1.2s周期回头+每0.85s后肢跺脚 y 脉冲）；虎逼近>1.2m/s 且 d<3 持续0.8s→FLEE（复用 LEAP_CURVE、速度×1.8 连跳、背离虎逃离，2.4s 或 d>5 后落地回 IDLE）。\n4. 互斥：应激激活暂停 _forage/resting；FLEE 中不发 dialog；状态标签中文（僵直/警觉/逃逸）。\n5. 仅改 frontend/js/rabbit.js，不动 rabbitInk/Saltatorial/BioEntityMesh，导出签名不变。\n6. 待验证：本会话无可调用工具，无法自跑正式画境 120 秒；帧率/零报错/各应激进入次数需实测，不虚报。",
+  "issue": {
+    "id": "rabbit-7",
+    "dimension": "habit",
+    "title": "虎靠近只会'停下'，缺兔科应激链与母性动作，home 还硬编码",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "// 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）"
+    },
+    "why_wrong": "兔科的第一反应是僵直冻结(freeze)→耳后压→后肢跺脚报警(thumping)→若威胁持续则爆跳逃逸(flee)，这是捕食者-猎物关系里最经典的行为链，也是画面里最有戏剧性的动作。现在无论虎走多近，母亲都只是把 _timer 顶到 0.5 然后站着，等于把'母亲'写成了路障。另外 `this.home = new THREE.Vector3(-1, 0, 4)` 硬编码且未用 streamQuery 校验，一旦溪涧改道母亲的活动中心可能落在水里；resting 安歇也没有蜷卧姿态，只是停止移动。",
+    "goal": "做出分级应激与母性互动，让'母亲'这个角色有戏。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update / _pickTarget",
+      "approach": "1) tigerNear 拆三级：d<2.0 → FROZEN（停一切、呼吸频率×2、耳后压 alert=-1）；2.0≤d<5.0 → ALERT（耳前竖、每 1.2s 回头一次、后肢 thump 三连击：group.position.y -=0.012 并触发地面涟漪）；虎逼近速度>1.2m/s 且 d<3 持续 0.8s → FLEE（复用 rabbit-1 的腾空曲线，高度×1.6、速度×1.8，连跳 3 次逃离后回 FROZEN）。2) 母性：虎在 1.5m 内静止>3s → 母亲主动走近到 0.8m，头骨低俯+小幅左右摆做'舔崽'，再触发 dialog。3) `this.home = config.rabbit?.home ? new THREE.Vector3().fromArray(config.rabbit.home) : new THREE.Vector3(-1,0,4)`，并用 streamQuery 校验 d>halfW+1，否则沿溪岸投影修正。4) resting 时加蜷卧姿态（body y-0.03、后肢收拢、耳贴背）。",
+      "visible_effect": "虎走近时兔子先僵住、耳朵慢慢向后压平，再开始急促跺脚；虎快速扑近它会猛地窜出去；虎安静待在旁边时，母亲会自己凑过来低头蹭她——母女戏一下就有了。",
+      "priority": 2,
+      "risk": "中。新增状态需与 attachAgentMind 的 dialog 信号、Interactive Engine 的 _forage/resting 互斥，避免 FLEE 与觅食抢状态；回滚点=保留原 tigerNear 单分支，新逻辑用 config.rabbit.stress!==false 开关包裹。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "g15已晋升正式画境125秒验收过关:fps59.4 maxFrame983.3 over100=2 零报错 WALK15抵达6超时0卡死0 earL[-0.58,0.555] BL1[-0.488,0.879];截图63s兔耳窝赭粉可见/耳尖焦墨/耳动未脱开,125s后母虎耳立下巴平未受影响。雪兔6/7(rabbit-2/1/6/4/3/5)。勿回退WALK_BUDGET/LEAP_CURVE/BELLY_LINE/FOG_LIGHT/REAL_BONE_KEYS/EAR_CUP_V2/分派三元。g13/g14已接ctx alert/relax到Saltatorial耳通道,先核实alert符号语义再用,不要假设。",
+  "notes": "监工最高优先级:本代只改 frontend/js/rabbit.js 做分级应激链,母性舔崽/home配置/蜷卧留下一代不要做。tigerNear拆三级:d<2.0 FROZEN(停移动、呼吸加快、耳后压);2.0<=d<5.0 ALERT(耳前竖、周期回头、后肢跺脚thump小幅y脉冲);虎逼近速度>1.2m/s且d<3持续0.8s FLEE(复用LEAP_CURVE腾空、连跳逃离远离虎方向、后回FROZEN/IDLE)。与_forage/resting/dialog互斥不抢状态,状态标签中文。独立回滚开关STRESS_CHAIN(关=原tigerNear单分支停下等候)。≤3补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/各应激状态进入次数。不要动rabbitInk/Saltatorial/BioEntityMesh。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g16-mxmcbcaq/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g15-mxmbuelr/tiger.html",
+  "createdAt": "2026-12-13T21:12:47.618Z",
+  "finishedAt": "2026-12-13T21:20:42.947Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 10193
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18679
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/BioEntityMesh.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js",
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 75,
+      "removed": 15,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T21:24:33.265Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmcqgrz"
+  }
+}

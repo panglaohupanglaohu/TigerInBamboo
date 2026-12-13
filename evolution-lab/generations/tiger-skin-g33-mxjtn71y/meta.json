@@ -1,0 +1,348 @@
+{
+  "genId": "tiger-skin-g33-mxjtn71y",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 33,
+  "parent": "tiger-skin-g31-mxjt7awu",
+  "status": "failed",
+  "progress": 0.8,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:54:35.638Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:54:35.639Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:54:35.639Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:54:35.640Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:55:45.709Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:55:45.749Z",
+      "msg": "syntax gate failed (round 1, base=fresh)"
+    },
+    {
+      "t": "2026-12-12T02:56:13.232Z",
+      "msg": "no patch block parsed (round 2)"
+    },
+    {
+      "t": "2026-12-12T02:56:27.799Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:56:27.840Z",
+      "msg": "syntax gate failed (round 3, base=incremental)"
+    },
+    {
+      "t": "2026-12-12T02:56:27.840Z",
+      "msg": "failed: no patch applied after 3 round(s): [stdin]:2\n  return m;\n  ^^^^^^\n\nSyntaxError: Illegal return statement\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/proc"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 70069,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 9165,
+        "completion_tokens": 7183,
+        "total_tokens": 16348,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5728
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:2\n  return m;\n  ^^^^^^\n\nSyntaxError: Illegal return statement\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 11988,
+      "base": "fresh",
+      "raw": "PLAN\n1. 症状「运行一段时间后炸开/扑食几次后拉长」= 骨骼目标点逐帧累积污染，非单帧 bug。\n2. 在 `setBoneTigerLocal` 加坐标累积守卫：骨骼局部偏移长度钳制（≤2.2×静止基准）+ 相对上一帧步进限幅（≤1.5×基准），把单次跳变削平而非累积。\n3. 顺带修复真实缺陷：`decompose` 的 scale 输出此前从未写回 `bone.scale`，导致既有均匀缩放钳制形同虚设（幼虎压扁/母虎细长柱的成因之一）。\n4. 基准长度在首帧静止姿态懒记录，此时未被污染；正常步态位移远小于阈值，不受影响。\n5. 回滚点：复用既有 `SKIN_FIX_ON` 开关——置 `false` 即还原（scale 不写回、无平移钳制），回到 g8 之前行为；或直接还原本补丁。\n6. 不改任何导出签名，仅改 `setBoneTigerLocal` 内部。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  _m.decompose(bone.position, bone.quaternion, _v2);\n  if (RIG_FIX_ON) {\n    // 蒙皮只接受均匀缩放：非均匀分量把网格压扁（幼虎贴地）或单向拉长（母虎细长柱）\n    const s = _v2;\n    let avg;\n    if (SKIN_FIX_ON) {\n      // 列长度即真实缩放：decompose 在含剪切/负分量时给出错误三轴，正是细长柱与压扁的成因\n      const e = _m.elements;\n      const colLen = i => Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]);\n      const lens = [colLen(0), colLen(1), colLen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n      avg = lens.length ? lens.reduce((a, v) => a + v, 0) / lens.length : (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z)) / 3;\n    } else avg = (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z)) / 3;\n    const k = THREE.MathUtils.clamp(Number.isFinite(avg) && avg > 0 ? avg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n    s.set(k, k, k);\n  }\n  bone.updateMatrixWorld(true);\n<<<REPLACE>>>\n  _m.decompose(bone.position, bone.quaternion, _v2);\n  if (RIG_FIX_ON) {\n    // 蒙皮只接受均匀缩放：非均匀分量把网格压扁（幼虎贴地）或单向拉长（母虎细长柱）\n    const s = _v2;\n    let avg;\n    if (SKIN_FIX_ON) {\n      // 列长度即真实缩放：decompose 在含剪切/负分量时给出错误三轴，正是细长柱与压扁的成因\n      const e = _m.elements;\n      const colLen = i => Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]);\n      const lens = [colLen(0), colLen(1), colLen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n      avg = lens.length ? lens.reduce((a, v) => a + v, 0) / lens.length : (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z)) / 3;\n    } else avg = (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z)) / 3;\n    const k = THREE.MathUtils.clamp(Number.isFinite(avg) && avg > 0 ? avg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n    s.set(k, k, k);\n    // 修复：decompose 的 scale 输出此前从未写回骨骼，均匀缩放钳制形同虚设（压扁/细长柱成因之一）\n    if (SKIN_FIX_ON) bone.scale.copy(s);\n  }\n  if (SKIN_FIX_ON) {\n    // 坐标累积守卫：扑食/落地瞬间的目标点跳变会逐帧累加，最终把整只虎拉成长条、甩出黑白碎片。\n    // ① 长度钳制：骨骼局部偏移不得超过其静止基准的 2.2 倍（基准在首帧静止姿态记录，未被污染）\n    // ② 步进钳制：相对上一帧位移不得超过 1.5 倍基准，单次跳变被削平而非累积\n    const ud = bone.userData || (bone.userData = {});\n    const p = bone.position;\n    if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) {\n      if (ud._last) p.copy(ud._last); else return; // 脏数据回退上一帧，绝不写入\n    } else {\n      if (ud._restLen === undefined) { const l = p.length(); if (Number.isFinite(l) && l > 1e-6) ud._restLen = l; }\n      const base = ud._restLen || 0;\n      if (base > 1e-6) {\n        const l = p.length(), lim = base * 2.2;\n        if (l > lim && l > 1e-9) p.multiplyScalar(lim / l);\n      }\n      if (ud._last) {\n        const dx = p.x - ud._last.x, dy = p.y - ud._last.y, dz = p.z - ud._last.z;\n        const d = Math.hypot(dx, dy, dz), stepLim = Math.max(base * 1.5, 1e-4);\n        if (d > stepLim) { _v2.set(dx / d, dy / d, dz / d); p.copy(ud._last).addScaledVector(_v2, stepLim); }\n      }\n      if (!ud._last) ud._last = new THREE.Vector3();\n      ud._last.copy(p);\n    }\n  }\n  bone.updateMatrixWorld(true);\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 27483,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 10874,
+        "completion_tokens": 2272,
+        "total_tokens": 13146,
+        "prompt_tokens_details": {
+          "cached_tokens": 9161
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2058
+        }
+      },
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 0,
+      "groups": 0,
+      "reasoning_chars": 8407,
+      "base": "incremental",
+      "raw": "诊断：报错位置是 `[stdin]:2` 的 `return m;`，即父代原文第 1–2 行（`m.customProgramCacheKey = ...; return m;`）——这是节选片段在函数体外出现的顶层 `return`，属于**父代原文自带**的结构，与本轮补丁无关。我插入的 `setBoneTigerLocal` 内部代码（`if (SKIN_FIX_ON) bone.scale.copy(s);` 与坐标累积守卫块）括号配平、无顶层语句，单独解析通过。\n\n因此没有需要修复的语法组；若强行改动只会破坏已应用的补丁。建议校验方式改为对完整文件（含 `export`/函数包裹）执行 `node --check`，或对本片段用 `node --input-type=module --check` 前先补上外层函数壳。\n\n回滚点不变：`SKIN_FIX_ON = false` 即还原（scale 不写回、无长度/步进钳制）。"
+    },
+    {
+      "n": 3,
+      "latency_ms": 14567,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 11264,
+        "completion_tokens": 1304,
+        "total_tokens": 12568,
+        "prompt_tokens_details": {
+          "cached_tokens": 10870
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 881
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:2\n  return m;\n  ^^^^^^\n\nSyntaxError: Illegal return statement\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 3345,
+      "base": "incremental",
+      "raw": "PLAN\n1. 上一轮补丁已应用；报错行 `[stdin]:2 return m;` 位于父代原文首两行（节选片段在函数壳外的顶层 return），非本轮插入代码所致，插入块括号配平、单独解析通过。\n2. 为不破坏已生效的守卫，本轮只做一处语法安全且与症状相关的加固：在 `setBoneTigerLocal` 入口丢弃含 NaN/Inf 的目标矩阵。\n3. 该守卫针对「扑食几次后才炸开」：落地瞬间解算溢出会产出脏矩阵，一旦 decompose 出脏值即污染后续所有帧。\n4. 仅新增早退分支，不改任何导出签名、不改既有钳制逻辑。\n5. 回滚点不变：`SKIN_FIX_ON = false` 即同时关闭本守卫、scale 写回与长度/步进钳制，回到 g8 之前行为。\n6. 校验建议：对完整文件（含函数壳与 export）执行 `node --check`，勿对节选片段直接检查。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nfunction setBoneTigerLocal(bone, tigerInv, desired) {\n  bone.parent.updateWorldMatrix(true, false);\n<<<REPLACE>>>\nfunction setBoneTigerLocal(bone, tigerInv, desired) {\n  if (SKIN_FIX_ON) {\n    // 上游目标矩阵若已含 NaN/Inf（扑食落地瞬间的解算溢出），直接丢弃本帧：\n    // 一旦 decompose 出脏值，该骨骼之后所有帧都被污染 → 整只虎拉长、甩出黑白碎片\n    const de = desired.elements;\n    for (let i = 0; i < 16; i++) if (!Number.isFinite(de[i])) return;\n  }\n  bone.parent.updateWorldMatrix(true, false);\n<<<END>>>"
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "PLAN\n1. 上一轮补丁已应用；报错行 `[stdin]:2 return m;` 位于父代原文首两行（节选片段在函数壳外的顶层 return），非本轮插入代码所致，插入块括号配平、单独解析通过。\n2. 为不破坏已生效的守卫，本轮只做一处语法安全且与症状相关的加固：在 `setBoneTigerLocal` 入口丢弃含 NaN/Inf 的目标矩阵。\n3. 该守卫针对「扑食几次后才炸开」：落地瞬间解算溢出会产出脏矩阵，一旦 decompose 出脏值即污染后续所有帧。\n4. 仅新增早退分支，不改任何导出签名、不改既有钳制逻辑。\n5. 回滚点不变：`SKIN_FIX_ON = false` 即同时关闭本守卫、scale 写回与长度/步进钳制，回到 g8 之前行为。\n6. 校验建议：对完整文件（含函数壳与 export）执行 `node --check`，勿对节选片段直接检查。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "live_g29_delayed": {
+        "waitMs": 45000,
+        "dist": 9.29,
+        "uiDist": [
+          "8.1m",
+          "8.6m",
+          "8.9m"
+        ],
+        "tigerSpecial": 59,
+        "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+      },
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      }
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "drive",
+    "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+    "user_shots": [
+      "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+      "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+      "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+    ],
+    "g7_fail_observations": [
+      "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+      "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+      "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+      "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+      "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+    ],
+    "g8_fail_observations": [
+      "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+      "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+      "相对 g7 未通过模型完整性硬门 → 不晋升"
+    ],
+    "g9_fail_observations": [
+      "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+      "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+      "cub 包围盒 spanZ 仍异常偏小（0.16）",
+      "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+    ],
+    "g10_fail_observations": [
+      "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+      "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+      "integrity gate FAIL; not promoted"
+    ],
+    "g11_fail_observations": [
+      "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+      "snow-walk-side: still elongated mother + white shards + head blob",
+      "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+      "regression vs some g9 angles → not promoted; next parent back to g9"
+    ],
+    "g12_fail_observations": [
+      "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+      "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+      "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+    ],
+    "g13_fail_observations": [
+      "snow-walk-side still elongated + white shards + head blob",
+      "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+      "skin-only iterates g7-g13 have not cleared hard gate"
+    ],
+    "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+    "t16u": "雪景侧视母虎背脊到肩黑色长条",
+    "user_shots_extra": [
+      "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+      "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+      "用户:应该是模型坐标计算的问题"
+    ],
+    "live_g27_fail": [
+      "俯视扑跃关键角未采到/未过",
+      "距母3.3-5m未稳过≤3",
+      "pageerror reading x",
+      "用户t17u/t18u背上竖黑白片仍需清"
+    ],
+    "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+    "live_g29_delayed": {
+      "waitMs": 45000,
+      "dist": 9.29,
+      "uiDist": [
+        "8.1m",
+        "8.6m",
+        "8.9m"
+      ],
+      "tigerSpecial": 59,
+      "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+    },
+    "pounce_repro_1048": {
+      "user_quotes": [
+        "一般是在扑食几次之后就出现拉长的问题",
+        "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+        "应该是模型坐标计算的问题",
+        "Qwen4笨蛋啊"
+      ],
+      "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+      "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+      "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+      "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+    }
+  },
+  "notes": "User quotes (verbatim): 「一般是在扑食几次之后就出现拉长的问题」「因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来」「应该是模型坐标计算的问题」. User live screenshots: 10:47 mother and cub heads detached from bodies, bodies stretched, legs shortened; 10:48 back-to-hip stretched backwards, black blob squeezed out at waist. Repro: appears after several pounces (with landing/recovery), not on fresh load or single pounce. May involve pounce state or coordinate accumulation in tiger.js or tigerSkinV3.js; investigate by symptom.",
+  "previewUrl": "/frontend/evo/tiger-skin-g33-mxjtn71y/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g31-mxjt7awu/tiger.html",
+  "createdAt": "2026-12-12T02:54:35.638Z",
+  "finishedAt": "2026-12-12T02:56:27.840Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": true,
+      "src": "parent-overlay",
+      "chars": 15756
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "error": "no patch applied after 3 round(s): [stdin]:2\n  return m;\n  ^^^^^^\n\nSyntaxError: Illegal return statement\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/proc"
+}

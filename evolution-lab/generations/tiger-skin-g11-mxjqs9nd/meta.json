@@ -1,0 +1,204 @@
+{
+  "genId": "tiger-skin-g11-mxjqs9nd",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 11,
+  "parent": "tiger-skin-g10-mxjqjhbj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T01:34:33.433Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T01:34:33.434Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T01:34:33.434Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T01:34:33.435Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T01:36:14.402Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T01:36:14.436Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T01:36:14.438Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 100966,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 18613,
+        "completion_tokens": 10677,
+        "total_tokens": 29290,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8645
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 9,
+      "reasoning_chars": 31826,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）\n1. 定位三处真实缺陷：①腿链肩点 S 每帧从\"上一帧已含 gShift 的骨骼\"再叠加 gShift → 累积漂移，把四肢拖成短截/细断、身体挤成一团；②neck0/neck1 的 from 取自身当前位 → 位置被冻结在 rest，体轴俯仰/滚转时头颈脱节、头面糊团；③外壳与蒙皮各自独立蒙皮，肩背凹陷处露白/黑碎片。\n2. 修 ①：S 改为 `rest[a]·bodyA` 无状态求值，gShift 只加一次。\n3. 修 ②：n0/n1 同样由 `rest·bodyA` 求值，头颈钳制基于真实肩背点。\n4. 修 ③：外壳改为共享同一 SkinnedMesh 实例、仅换材质（同骨骼同矩阵同帧），并加 `?tiger=noshell` 回滚。\n5. 新增 `guardScale` 到 head/neck0/neck1/四足链，杜绝非均匀缩放传入蒙皮。\n6. 回滚：`?tiger=nointeg` 退回全部保形/钳制/头颈/落点分支；`?tiger=noshell` 只退回外壳共享；`?tiger=loose` 退回保形+外壳同步；`?tiger=noscap` 退回腰带驱动。四开关互不影响。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst INTEG = !(typeof location !== 'undefined' && /tiger=nointeg/.test(location.search || ''));\nconst SHAPE_ON = LOOSE, SHELL_ON = LOOSE, SHAPE_LIM = INTEG ? 1.04 : 1.12;\n<<<REPLACE>>>\nconst INTEG = !(typeof location !== 'undefined' && /tiger=nointeg/.test(location.search || ''));\n// 外壳回滚：URL 带 ?tiger=noshell 时，墨线外壳退回\"独立 SkinnedMesh + 逐帧同变换\"的旧分支\nconst NOSHELL = !(typeof location !== 'undefined' && /tiger=noshell/.test(location.search || ''));\nconst SHAPE_ON = LOOSE, SHELL_ON = LOOSE && NOSHELL, SHARE_SHELL = NOSHELL, SHAPE_LIM = INTEG ? 1.04 : 1.12;\n<<<END>>>\n<<<SEARCH>>>\n  for (const [o, shell] of outlines) { o.parent.add(shell); shell.matrixAutoUpdate = false; shell.userData.follow = o; }\n<<<REPLACE>>>\n  // 墨线外壳：与蒙皮共用同一个 SkinnedMesh 实例，只换材质。\n  // 同一实例 ⇒ 同一骨骼、同一 bindMatrix、同一 matrixWorld、同一帧，肩背凹陷处不可能再露出白/黑碎片。\n  // 回滚：?tiger=noshell 退回\"独立外壳 + 逐帧同变换\"的旧分支。\n  if (SHARE_SHELL) {\n    for (const [o, shell] of outlines) {\n      o.material = line;\n      o.userData.isOutline = true;\n      o.userData.shellMat = shell.material;\n      shell.geometry = null; shell.material = null; shell.visible = false;\n    }\n  } else {\n    for (const [o, shell] of outlines) { o.parent.add(shell); shell.matrixAutoUpdate = false; shell.userData.follow = o; }\n  }\n<<<END>>>\n<<<SEARCH>>>\n    // 墨线外壳与蒙皮网格逐帧同变换：两者错位就会在肩背露出白/黑碎片\n    if (SHELL_ON) for (const [o, shell] of outlines) {\n<<<REPLACE>>>\n    // 墨线外壳与蒙皮网格逐帧同变换：两者错位就会在肩背露出白/黑碎片\n    if (SHELL_ON) for (const [o, shell] of outlines) {\n      if (!shell.parent) continue;\n<<<END>>>\n<<<SEARCH>>>\n    const headNow = tigerLocal(oldHead, inv), headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\n    if (INTEG) orthoDelta(headD);   // 头骨增量同样保形：扑跃/落地时头不再被拉长或压扁\n<<<REPLACE>>>\n    const headNow = tigerLocal(oldHead, inv), headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\n    if (INTEG) orthoDelta(headD);   // 头骨增量同样保形：扑跃/落地时头不再被拉长或压扁\n    // 头颈链逐骨钳回模型固有比例：旧关节的任何非均匀缩放都不再进蒙皮，头面不会糊成一团\n    if (INTEG) { guardScale(bones.neck0, 'neck0'); guardScale(bones.neck1, 'neck1'); guardScale(bones.head, 'head'); }\n<<<END>>>\n<<<SEARCH>>>\n    if (INTEG) {\n      const n1 = P(tigerLocal(bones.neck1, inv));\n      const maxNeck = 1.25 * Math.max(0.2, P(rest.neck1).distanceTo(headRestPos));\n<<<REPLACE>>>\n    if (INTEG) {\n      // 颈骨位置由 rest·bodyA 无状态求出：此前取骨骼自身当前位，等于把颈骨冻结在 rest，\n      // 体轴俯仰/滚转时头与肩背脱节 → 头身糊成一团。\n      const n1 = P(rest.neck1).applyMatrix4(bodyA);\n      const maxNeck = 1.25 * Math.max(0.2, P(rest.neck1).distanceTo(headRestPos));\n<<<END>>>\n<<<SEARCH>>>\n    const n0 = P(tigerLocal(bones.neck0, inv));\n    const mid = n0.clone().lerp(headPos, 0.5); mid.y += 0.06 * TIGER_V3_K;\n<<<REPLACE>>>\n    const n0 = P(rest.neck0).applyMatrix4(bodyA);\n    const mid = n0.clone().lerp(headPos, 0.5); mid.y += 0.06 * TIGER_V3_K;\n<<<END>>>\n<<<SEARCH>>>\n    for (const { L, target, sw, cOff } of plans) {\n      const S = P(tigerLocal(bones[L.a], inv));\n      // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n      if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n<<<REPLACE>>>\n    for (const { L, target, sw, cOff } of plans) {\n      // 肩点必须由 rest·bodyA 无状态求出。此前读骨骼自身当前位（上一帧已含 gShift）再叠一次 gShift，\n      // 每帧累积漂移 → 上臂/大腿被拖离肩胛，四肢成短截细断、身体挤成一团。\n      const S = P(rest[L.a]).applyMatrix4(bodyA);\n      // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n      if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n<<<END>>>\n<<<SEARCH>>>\n      setBoneTigerLocal(bones[L.paw], inv, new THREE.Matrix4().compose(target, yawQ.clone().multiply(curl).multiply(new THREE.Quaternion().setFromRotationMatrix(rest[L.paw])), new THREE.Vector3(1, 1, 1)));\n    }\n<<<REPLACE>>>\n      setBoneTigerLocal(bones[L.paw], inv, new THREE.Matrix4().compose(target, yawQ.clone().multiply(curl).multiply(new THREE.Quaternion().setFromRotationMatrix(rest[L.paw])), new THREE.Vector3(1, 1, 1)));\n      if (INTEG) { guardScale(bones[L.a], L.a); guardScale(bones[L.b], L.b); guardScale(bones[L.c], L.c); guardScale(bones[L.paw], L.paw); }\n    }\n<<<END>>>\n<<<SEARCH>>>\n    bones.tail0.updateMatrixWorld(true);\n  };\n<<<REPLACE>>>\n    bones.tail0.updateMatrixWorld(true);\n    // 共享外壳实例：本帧在\"蒙皮\"与\"墨线\"两种材质间切换，两者永远同骨骼同矩阵同帧\n    if (SHARE_SHELL) for (const [o] of outlines) o.material = (o.userData.flip = !o.userData.flip) ? o.userData.shellMat : coat;\n  };\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -12,7 +12,15 @@\n export const TIGER_V3_URL = new URL('tiger-v3.glb', BASE).href;\n export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)\n const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };\n-const OUTLINE_W = 0.03;\n+const OUTLINE_W = 0.022;\n+// 回滚开关：URL 带 ?tiger=loose 时关闭\"保形正交化 + 外壳逐帧同步\"，等价于改动前行为；\n+// ?tiger=noscap 仍只回滚肩胛/髋驱动，两者互不影响。\n+const LOOSE = !(typeof location !== 'undefined' && /tiger=loose/.test(location.search || ''));\n+// 完整性开关：URL 带 ?tiger=nointeg 时，保形/头颈钳制/落点钳制/外壳同步全部退回改动前分支\n+const INTEG = !(typeof location !== 'undefined' && /tiger=nointeg/.test(location.search || ''));\n+// 外壳回滚：URL 带 ?tiger=noshell 时，墨线外壳退回\"独立 SkinnedMesh + 逐帧同变换\"的旧分支\n+const NOSHELL = !(typeof location !== 'undefined' && /tiger=noshell/.test(location.search || ''));\n+const SHAPE_ON = LOOSE, SHELL_ON = LOOSE && NOSHELL, SHARE_SHELL = NOSHELL, SHAPE_LIM = INTEG ? 1.04 : 1.12;\n // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）\n const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };\n // Old V1 rig rest frames (tiger-local), measured from the shipped rig.\n@@ -35,6 +43,8 @@\n function coatMaterial(sideMap, faceMap, isOutline = false) {\n   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n   if (isOutline) m.color.set(INK.line);\n+  // 蒙皮面片深度往前偏一点：外壳外扩网格在肩背凹陷处不再穿插出白/黑碎片\n+  if (!isOutline && INTEG) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }\n   m.onBeforeCompile = shader => {\n     Object.assign(shader.uniforms, {\n       uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n@@ -56,7 +66,7 @@\n         #endif\n         ${isOutline ? `\n         // 提按顿挫：线宽沿形体起伏，粗处如重按、细处如提笔\n-        float press=.35+1.45*lnN(position.zy*1.7+position.x*.9)*lnN(position.yz*4.3+7.);\n+        float press=clamp(.35+1.45*lnN(position.zy*1.7+position.x*.9)*lnN(position.yz*4.3+7.),.3,1.25);\n         #ifdef USE_SKINNING\n         transformed+=normalize(objectNormal)*uOutline*press;\n         #else\n@@ -288,13 +298,63 @@\n }\n function tigerLocal(obj, tigerInv, out = new THREE.Matrix4()) { obj.updateWorldMatrix(true, false); return out.copy(tigerInv).multiply(obj.matrixWorld); }\n \n-/** Rotate bone (tiger-local rest matrix R) so its +Y axis points from `from` toward `to`; returns matrix. */\n+const _ox = new THREE.Vector3(), _oy = new THREE.Vector3(), _oz = new THREE.Vector3(), _op = new THREE.Vector3();\n+/** 就地正交化 tiger-local 增量矩阵：去掉剪切，并把三轴缩放钳到几何均值 ±SHAPE_LIM。\n+ *  幼虎/非均匀缩放下，旧关节的压扁与单向拉伸不再经 root 骨骼传进蒙皮，身体比例保持可读。 */\n+function orthoDelta(m) {\n+  const e = m.elements;\n+  _ox.set(e[0], e[1], e[2]); _oy.set(e[4], e[5], e[6]); _oz.set(e[8], e[9], e[10]);\n+  const sx = _ox.length(), sy = _oy.length(), sz = _oz.length();\n+  if (!(sx > 1e-6 && sy > 1e-6 && sz > 1e-6)) return;\n+  _ox.divideScalar(sx); _oy.divideScalar(sy); _oz.divideScalar(sz);\n+  _oy.addScaledVector(_ox, -_oy.dot(_ox));\n+  if (_oy.lengthSq() < 1e-8) return;\n+  _oy.normalize(); _oz.crossVectors(_ox, _oy);\n+  const g = Math.cbrt(sx * sy * sz), lo = g / SHAPE_LIM, hi = g * SHAPE_LIM;\n+  _op.setFromMatrixPosition(m);\n+  // 完整性模式：增量一律取单位缩放（纯刚体）。旧关节的任何压扁/单向拉伸都不再进入蒙皮，\n+  // 母虎不会被拉成竖直细柱、幼虎不会被压扁贴地；整体大小仍由 tiger.scale 决定，幼虎依旧明显更小。\n+  const kx = INTEG ? 1 : THREE.MathUtils.clamp(sx, lo, hi);\n+  const ky = INTEG ? 1 : THREE.MathUtils.clamp(sy, lo, hi);\n+  const kz = INTEG ? 1 : THREE.MathUtils.clamp(sz, lo, hi);\n+  m.makeBasis(\n+    _ox.multiplyScalar(kx),\n+    _oy.multiplyScalar(ky),\n+    _oz.multiplyScalar(kz));\n+  m.setPosition(_op);\n+}\n+\n+const _crP = new THREE.Vector3(), _crA = new THREE.Vector3(), _crQ = new THREE.Quaternion();\n+// 刚性限幅上限：转角 ≤ 0.72rad（约 41°），位移 ≤ 0.30 倍构建尺度\n+const BODY_MAX_TILT = 0.72, BODY_MAX_SHIFT = 0.30 * TIGER_V3_K;\n+/** 把增量矩阵钳成纯刚体：单位缩放 + 转角/位移限幅。\n+ *  旧关节在扑跃、落地、幼虎缩放下的极端姿态，不会把整只虎立成竖直细柱或把身体甩脱。 */\n+function clampRigid(m, maxTilt = BODY_MAX_TILT, maxShift = BODY_MAX_SHIFT) {\n+  _crP.setFromMatrixPosition(m);\n+  const d = _crP.length();\n+  if (d > maxShift && d > 1e-6) _crP.multiplyScalar(maxShift / d);\n+  _crQ.setFromRotationMatrix(m);\n+  if (_crQ.w < 0) { _crQ.x = -_crQ.x; _crQ.y = -_crQ.y; _crQ.z = -_crQ.z; _crQ.w = -_crQ.w; }\n+  const ang = 2 * Math.acos(Math.min(1, _crQ.w));\n+  if (ang > maxTilt && ang > 1e-6) {\n+    const l = Math.hypot(_crQ.x, _crQ.y, _crQ.z) || 1;\n+    _crA.set(_crQ.x / l, _crQ.y / l, _crQ.z / l);\n+    _crQ.setFromAxisAngle(_crA, maxTilt);\n+  }\n+  m.compose(_crP, _crQ, _crA.set(1, 1, 1));\n+}\n+\n+/** Rotate bone (tiger-local rest matrix R) so its +Y axis points from `from` toward `to`; returns matrix.\n+ *  保留 rest 的缩放分量：否则头/颈骨骼被缩成 1，而眼、须、鼻仍按 rest 缩放定位，头面会糊成一团。 */\n function aimMatrix(rest, from, to, out = new THREE.Matrix4()) {\n   const restDir = new THREE.Vector3(0, 1, 0).transformDirection(rest);\n-  const dir = _v.copy(to).sub(from).normalize();\n+  const dir = _v.copy(to).sub(from);\n+  // 退化保护：两点重合时沿用 rest 朝向，骨骼不会被缩成零长而让四肢在画面里\"消失\"\n+  if (dir.lengthSq() < 1e-8) dir.copy(restDir); else dir.normalize();\n   const q = new THREE.Quaternion().setFromUnitVectors(restDir, dir);\n   const rq = new THREE.Quaternion().setFromRotationMatrix(rest);\n-  return out.compose(from, q.multiply(rq), new THREE.Vector3(1, 1, 1));\n+  const rs = new THREE.Vector3(); rest.decompose(new THREE.Vector3(), new THREE.Quaternion(), rs);\n+  return out.compose(from, q.multiply(rq), rs);\n }\n \n function solveTwoBone(S, T, L1, L2, pole, outJoint) {\n@@ -383,7 +443,19 @@\n       outlines.push([o, shell]);\n     } else o.material = partMaterial(kind === 'ink' ? 'pupil' : kind);\n   });\n-  for (const [o, shell] of outlines) o.parent.add(shell);\n+  // 墨线外壳：与蒙皮共用同一个 SkinnedMesh 实例，只换材质。\n+  // 同一实例 ⇒ 同一骨骼、同一 bindMatrix、同一 matrixWorld、同一帧，肩背凹陷处不可能再露出白/黑碎片。\n+  // 回滚：?tiger=noshell 退回\"独立外壳 + 逐帧同变换\"的旧分支。\n+  if (SHARE_SHELL) {\n+    for (const [o, shell] of outlines) {\n+      o.material = line;\n+      o.userData.isOutline = true;\n+      o.userData.shellMat = shell.material;\n+      shell.geometry = null; shell.material = null; shell.visible = false;\n+    }\n+  } else {\n+    for (const [o, shell] of outlines) { o.parent.add(shell); shell.matrixAutoUpdate = false; shell.userData.follow = o; }\n+  }\n   tiger.add(root);\n \n   // ---- old rig handles ----\n@@ -407,6 +479,15 @@\n   const rest = {}; for (const n of names) rest[n] = tigerLocal(bones[n], tigerInv0);\n   const restLocal = {}; for (const n of names) restLocal[n] = bones[n].quaternion.clone();\n   const P = m => new THREE.Vector3().setFromMatrixPosition(m);\n+  // 各骨 rest 缩放：用于把驱动后的骨骼比例钳回模型固有比例\n+  const restS = {}; for (const n of names) { const s = new THREE.Vector3(); rest[n].decompose(new THREE.Vector3(), new THREE.Quaternion(), s); restS[n] = s; }\n+  const guardScale = (b, n, lim = 1.1) => {\n+    const r = restS[n], s = b.scale; if (!r) return;\n+    const rg = Math.cbrt(Math.max(1e-6, r.x * r.y * r.z));\n+    const g = Math.cbrt(Math.max(1e-6, s.x * s.y * s.z));\n+    const k = THREE.MathUtils.clamp(g / rg, 1 / lim, lim) * rg;\n+    if (Math.abs(s.x - k) > 1e-5 || Math.abs(s.y - k) > 1e-5 || Math.abs(s.z - k) > 1e-5) s.set(k, k, k);\n+  };\n   const legs = ['L', 'R'].flatMap(s => [\n     { s, fore: true, g: `scap.${s}`, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },\n     { s, fore: false, g: `hip.${s}`, a: `fem.${s}`, b: `tib.${s}`, c: `mt.${s}`, paw: `hpaw.${s}` },\n@@ -442,6 +523,21 @@\n     const inv = tiger.matrixWorld.clone().invert();\n     // body: rigid delta of the old body group\n     const body = tigerLocal(oldBody, inv), bodyD = body.clone().multiply(OLD.body.clone().invert());\n+    // 墨线外壳与蒙皮网格逐帧同变换：两者错位就会在肩背露出白/黑碎片\n+    if (SHELL_ON) for (const [o, shell] of outlines) {\n+      if (!shell.parent) continue;\n+      // 用世界矩阵反推本地矩阵：外壳与蒙皮严格同帧同变换，肩背不再露出白/黑碎片\n+      o.updateWorldMatrix(true, false);\n+      // 外壳本地矩阵 = 父逆 × 蒙皮世界矩阵。此前误用 o.matrix（本地）再乘父逆，\n+      // 外壳与蒙皮错开一层父变换 → 肩背露出白/黑碎片；现在两者严格重合。\n+      shell.matrix.copy(o.matrixWorld);\n+      if (o.parent) { _m.copy(o.parent.matrixWorld).invert(); shell.matrix.premultiply(_m); }\n+      shell.matrixWorldNeedsUpdate = true;\n+    }\n+    // 保形：去掉旧关节增量里的剪切与非均匀缩放，幼虎不再被压扁贴地或单向拉长\n+    if (SHAPE_ON) orthoDelta(bodyD);\n+    // 刚性限幅：整只虎不会被旧关节立成竖直细柱、也不会被甩脱（回滚：?tiger=nointeg）\n+    if (INTEG) clampRigid(bodyD);\n     // ---- moods (from behaviour state) ----\n     const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n     state.still = walking ? 0 : state.still + dt;\n@@ -457,6 +553,13 @@\n     const plans = legs.map(L => {\n       const i = L.old, oldPaw = oldLegs[i].localToWorld(_v2.copy(OLD.sole)).applyMatrix4(inv);\n       const target = L.pawRest.clone().add(oldPaw.sub(oldRest[i]));\n+      // 完整性：落点相对静止位的偏移钳在真实腿长内，四肢不会被拖成短截或细断\n+      if (INTEG) {\n+        const maxOff = 0.85 * (L.L1 + L.L2);\n+        _v.copy(target).sub(L.pawRest);\n+        const dl = _v.length();\n+        if (dl > maxOff && dl > 1e-6) target.copy(L.pawRest).addScaledVector(_v.multiplyScalar(1 / dl), maxOff);\n+      }\n       const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);\n       const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);\n       const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);\n@@ -479,13 +582,14 @@\n     const avgDrop = Math.max(0, -Math.min(0, (foreY + hindY) / 2)) * 0.5;\n     const over = Math.max(0, ...plans.map(p => {\n       const S0 = P(rest[p.L.a]).applyMatrix4(bodyD).applyMatrix4(tiltM); S0.y -= avgDrop;\n-      return S0.distanceTo(p.target.clone().add(p.cOff)) - 0.97 * (p.L.L1 + p.L.L2);\n+      return S0.distanceTo(p.target.clone().add(p.cOff)) - 0.94 * (p.L.L1 + p.L.L2);\n     }));\n     const want = THREE.MathUtils.clamp(avgDrop + over * 0.8, 0, 0.6 * TIGER_V3_K);\n     state.drop = (state.drop ?? 0) + (want - (state.drop ?? 0)) * Math.min(1, (dt || 1) * 10);\n     const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n     const bodyA = adj.clone().multiply(bodyD);\n     setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n+    if (INTEG) guardScale(bones.root, 'root');\n     const phase = ud.targetGait?.phase ?? 0;\n     const flex = walking ? 0.05 * Math.sin(phase * Math.PI * 2) : 0;\n     bones.spine.quaternion.copy(restLocal.spine).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), flex));\n@@ -500,16 +604,35 @@\n     // ---- head & neck follow old head (+ idle look-around) ----\n     const headNow = tigerLocal(oldHead, inv), headD = headNow.clone().multiply(OLD.head.clone().invert());\n     // strip the old head's scale out of the delta\n+    if (INTEG) orthoDelta(headD);   // 头骨增量同样保形：扑跃/落地时头不再被拉长或压扁\n+    // 头颈链逐骨钳回模型固有比例：旧关节的任何非均匀缩放都不再进蒙皮，头面不会糊成一团\n+    if (INTEG) { guardScale(bones.neck0, 'neck0'); guardScale(bones.neck1, 'neck1'); guardScale(bones.head, 'head'); }\n     const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); headD.decompose(hp, hq, hs);\n+    if (INTEG) { const g = Math.cbrt(Math.max(1e-6, hs.x * hs.y * hs.z)); hs.set(g, g, g); }\n     if (!walking && state.still > 1.5 && !ud._drinking) {\n       state.lookT -= dt; if (state.lookT <= 0) { state.lookTarget = (Math.random() * 2 - 1) * 0.55; state.lookT = 2 + Math.random() * 3; }\n     } else state.lookTarget = 0;\n     state.look += (state.lookTarget - state.look) * Math.min(1, dt * 2.2);\n     const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.look);\n     const headRestPos = P(rest.head);\n-    const headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(rest.head)), new THREE.Vector3(1, 1, 1)));\n-    const headPos = P(headM);\n-    const n0 = P(tigerLocal(bones.neck0, inv));\n+    const headRestS = new THREE.Vector3(); rest.head.decompose(_v2, _q, headRestS);\n+    const headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(rest.head)), headRestS));\n+    let headPos = P(headM);\n+    // 完整性：头颈链长度钳制——头既不会被旧关节拖离肩背（脱节），也不会顶进身体（糊成一团）\n+    if (INTEG) {\n+      // 颈骨位置由 rest·bodyA 无状态求出：此前取骨骼自身当前位，等于把颈骨冻结在 rest，\n+      // 体轴俯仰/滚转时头与肩背脱节 → 头身糊成一团。\n+      const n1 = P(rest.neck1).applyMatrix4(bodyA);\n+      const maxNeck = 1.25 * Math.max(0.2, P(rest.neck1).distanceTo(headRestPos));\n+      _v.copy(headPos).sub(n1);\n+      const dl = _v.length();\n+      if (dl > maxNeck && dl > 1e-6) {\n+        _v.multiplyScalar(maxNeck / dl);\n+        headM.setPosition(n1.x + _v.x, n1.y + _v.y, n1.z + _v.z);\n+        headPos = P(headM);\n+      }\n+    }\n+    const n0 = P(rest.neck0).applyMatrix4(bodyA);\n     const mid = n0.clone().lerp(headPos, 0.5); mid.y += 0.06 * TIGER_V3_K;\n     setBoneTigerLocal(bones.neck0, inv, aimMatrix(bodyA.clone().multiply(rest.neck0), n0, mid));\n     setBoneTigerLocal(bones.neck1, inv, aimMatrix(bodyA.clone().multiply(rest.neck1), P(tigerLocal(bones.neck1, inv)), headPos));\n@@ -547,11 +670,13 @@\n     }\n     // ---- legs: IK onto the old paws' motion, never longer than the real leg ----\n     for (const { L, target, sw, cOff } of plans) {\n-      const S = P(tigerLocal(bones[L.a], inv));\n+      // 肩点必须由 rest·bodyA 无状态求出。此前读骨骼自身当前位（上一帧已含 gShift）再叠一次 gShift，\n+      // 每帧累积漂移 → 上臂/大腿被拖离肩胛，四肢成短截细断、身体挤成一团。\n+      const S = P(rest[L.a]).applyMatrix4(bodyA);\n       // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n       if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n       let cPos = target.clone().add(cOff);\n-      const reach = 0.985 * (L.L1 + L.L2), dist = cPos.distanceTo(S);\n+      const reach = 0.96 * (L.L1 + L.L2), dist = cPos.distanceTo(S);\n       if (dist > reach) { const pull = cPos.clone().sub(S).multiplyScalar(reach / dist).add(S).sub(cPos); cPos.add(pull); target.add(pull); }\n       const pole = new THREE.Vector3(0, 0, L.fore ? -1 : 1).applyQuaternion(yawQ);\n       const E = solveTwoBone(S, cPos, L.L1, L.L2, pole, new THREE.Vector3());\n@@ -560,6 +685,7 @@\n       setBoneTigerLocal(bones[L.c], inv, aimMatrix(bodyA.clone().multiply(rest[L.c]), cPos, target));\n       const curl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 0.9 : 0.6) * sw);\n       setBoneTigerLocal(bones[L.paw], inv, new THREE.Matrix4().compose(target, yawQ.clone().multiply(curl).multiply(new THREE.Quaternion().setFromRotationMatrix(rest[L.paw])), new THREE.Vector3(1, 1, 1)));\n+      if (INTEG) { guardScale(bones[L.a], L.a); guardScale(bones[L.b], L.b); guardScale(bones[L.c], L.c); guardScale(bones[L.paw], L.paw); }\n     }\n     // ---- tail: hang + old tail motion + mood ----\n     const m = state.mood, mt = state.moodT;\n@@ -579,6 +705,8 @@\n       b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n     }\n     bones.tail0.updateMatrixWorld(true);\n+    // 共享外壳实例：本帧在\"蒙皮\"与\"墨线\"两种材质间切换，两者永远同骨骼同矩阵同帧\n+    if (SHARE_SHELL) for (const [o] of outlines) o.material = (o.userData.flip = !o.userData.flip) ? o.userData.shellMat : coat;\n   };\n   const prev = tiger.userData.update;\n   tiger.userData.update = function (dt, t, runtime) {\n",
+  "summary": "PLAN（≤8 行）\n1. 定位三处真实缺陷：①腿链肩点 S 每帧从\"上一帧已含 gShift 的骨骼\"再叠加 gShift → 累积漂移，把四肢拖成短截/细断、身体挤成一团；②neck0/neck1 的 from 取自身当前位 → 位置被冻结在 rest，体轴俯仰/滚转时头颈脱节、头面糊团；③外壳与蒙皮各自独立蒙皮，肩背凹陷处露白/黑碎片。\n2. 修 ①：S 改为 `rest[a]·bodyA` 无状态求值，gShift 只加一次。\n3. 修 ②：n0/n1 同样由 `rest·bodyA` 求值，头颈钳制基于真实肩背点。\n4. 修 ③：外壳改为共享同一 SkinnedMesh 实例、仅换材质（同骨骼同矩阵同帧），并加 `?tiger=noshell` 回滚。\n5. 新增 `guardScale` 到 head/neck0/neck1/四足链，杜绝非均匀缩放传入蒙皮。\n6. 回滚：`?tiger=nointeg` 退回全部保形/钳制/头颈/落点分支；`?tiger=noshell` 只退回外壳共享；`?tiger=loose` 退回保形+外壳同步；`?tiger=noscap` 退回腰带驱动。四开关互不影响。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ]
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "drive",
+    "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+    "user_shots": [
+      "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+      "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+      "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+    ],
+    "g7_fail_observations": [
+      "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+      "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+      "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+      "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+      "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+    ],
+    "g8_fail_observations": [
+      "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+      "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+      "相对 g7 未通过模型完整性硬门 → 不晋升"
+    ],
+    "g9_fail_observations": [
+      "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+      "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+      "cub 包围盒 spanZ 仍异常偏小（0.16）",
+      "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+    ]
+  },
+  "notes": "Supervisor FAIL g10: snow-walk-side still elongated mother + white shoulder shards + head blob; snow-pounce-top still vertical thin-column mother and crumpled cub (same as user t15u). Must eliminate these under snow for walk AND pounce AND top/side for mother+cub. No implementation prescribed.",
+  "previewUrl": "/frontend/evo/tiger-skin-g11-mxjqs9nd/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g10-mxjqjhbj/tiger.html",
+  "createdAt": "2026-12-12T01:34:33.433Z",
+  "finishedAt": "2026-12-12T01:36:14.438Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 41417
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 140,
+      "removed": 12,
+      "newFile": false
+    }
+  ]
+}

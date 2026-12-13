@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger rabbit g11 rabbit-4</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"rabbit","issueId":"rabbit-4","parent":"rabbit-g10-mxm9658o",
+"evidence":"rabbit-g10(rabbit-6配色)已晋升正式画境验收过关:125秒 fps59.4 零报错 WALK24段抵达12 超时0 卡死0 行走47.3m pitch[+0.192,-0.297],截图侧面背灰腹白耳尖墨色绒尾与体白拉开。勿回退 WALK_BUDGET/LEAP_CURVE/BELLY_LINE/RABBIT_PALETTE/uTail。本代 rabbit-4:rabbitInk inkCoatMaterial MeshBasicMaterial fog:false+10%假光照,远景不融雾近景无体积。白名单 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js,本代只动 rabbitInk.js。",
+"notes":"监工最高优先级:只动 frontend/js/rabbitInk.js。1)fog:false改fog:true(填充与描边材质都核,MeshBasicMaterial自带fog chunk;确认onBeforeCompile注入不破坏fog_fragment,描边远处不死黑可向wash混)。2)假光照 .9+.1 改方向光:uLightDir uniform,若场景日照方向有现成暴露/同步点就接,没有就用与场景主光一致的固定归一化方向并在注释写明来源,不要编造每帧同步;迎光纸白背光淡墨,幅度克制保水墨平涂(.74+.26量级),背光侧补wash。3)独立回滚开关(如FOG_LIGHT=false回旧fog/假光照,或注释写清回滚点),customProgramCacheKey随新分支更新避免缓存串。≤3补丁块,SEARCH逐字复制≤6行全文唯一。直接输出补丁不要长篇分析。不要动耳几何(rabbit-5)、控制器(rabbit-3)、应激(rabbit-7)。改完自跑正式画境120秒报帧率/零报错。不要测试网页,不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

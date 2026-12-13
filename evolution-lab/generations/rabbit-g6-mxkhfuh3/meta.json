@@ -1,0 +1,55 @@
+{
+  "genId": "rabbit-g6-mxkhfuh3",
+  "assetId": "rabbit",
+  "issueId": "rabbit-6",
+  "gen": 6,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:00:43.527Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:00:43.528Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:00:43.529Z",
+      "msg": "failed: file not in asset whitelist: frontend/js/rabbit.js + frontend/js/rabbitInk.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "rabbit-6",
+    "dimension": "color",
+    "title": "CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "模块顶层",
+      "quote": "const CREAM = 0xf5f0e6;   // 耳内/绒尾"
+    },
+    "why_wrong": "这三个常量在 rabbit.js 全文再未被引用（外观全部由 rabbitInk 的 INK 表决定），是典型的'假配置'——改 CREAM 不会有任何变化，配色出现 rabbit.js 与 rabbitInk.js 两套真源（0xf5f0e6 vs INK.paper 0xf4efe4）。同时 rabbitInk 里 `col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);` 把整个下转面无条件洗到纸色，侧视时胸腹与体侧之间没有任何墨线分界，兔子侧面读作一片空白剪影，缺了水墨'腹线一笔'的定形。",
+    "goal": "配色单一真源、可维护；侧面有一条淡墨腹线把胸腹与体侧分开。",
+    "change": {
+      "file": "frontend/js/rabbit.js + frontend/js/rabbitInk.js",
+      "function": "模块顶层 / inkCoatMaterial 片元",
+      "approach": "1) 删除 rabbit.js 的 CREAM/PINK/DARK，改为 `import { RABBIT_PALETTE } from './rabbitInk.js'`，在 rabbitInk 中 `export const RABBIT_PALETTE = { paper:INK.paper, flesh:INK.flesh, nose:INK.nose, ink:INK.ink, eye:INK.ink };` 作为唯一真源。2) 在腹面洗白之前插入腹线：`float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30)); col = mix(col, uWash, bellyEdge * .32);` 再执行原有的 85% 洗白，使洗白后仍残留一条淡墨胸腹交界线。3) 绒尾底色混 uWash、边缘留白，与体白拉开冷暖。",
+      "visible_effect": "侧面看兔子胸腹与体侧之间多了一道若有若无的淡墨线，形体立刻立住；耳内粉、鼻粉、绒尾灰白与纸白形成明确的三色层次，改一处即全局生效。",
+      "priority": 3,
+      "risk": "极低。回滚点=删掉 bellyEdge 两行、恢复常量。注意 export 后确认无循环引用（rabbitInk 不 import rabbit）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：母亲·雪兔。问题：CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/rabbit-g6-mxkhfuh3/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T14:00:43.527Z",
+  "finishedAt": "2026-12-12T14:00:43.529Z",
+  "error": "file not in asset whitelist: frontend/js/rabbit.js + frontend/js/rabbitInk.js"
+}

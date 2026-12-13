@@ -1,0 +1,191 @@
+{
+  "genId": "rabbit-g18-mxmf26rq",
+  "assetId": "rabbit",
+  "issueId": "rabbit-4",
+  "gen": 18,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T22:29:39.399Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T22:29:39.400Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T22:29:39.401Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T22:29:39.401Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T22:34:15.210Z",
+      "msg": "patch apply failed (父代原文): frontend/js/rabbitInk.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-13T22:37:15.659Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T22:37:15.713Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T22:37:15.719Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 275808,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 20898,
+        "completion_tokens": 33183,
+        "total_tokens": 54081,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 31523
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 116367,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 核对 base：文件已含 g8–g17 全部成果（WALK_BUDGET/LEAP_CURVE/RABBIT_PALETTE/FOG_LIGHT/EAR_CUP_V2/STRESS_CHAIN/MATERNAL_HOME_REST），按 g17 处理，老虎与 rabbit.js 不动。\n2. 根因：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal；rabbitInk.js 在 skinning_vertex 后注入的 vViewN/vWorldN/描边膨胀三处都引用它 → VALIDATE_STATUS false / objectNormal undeclared。\n3. 修法：新增 NORMAL_FROM_ATTR（默认 true），三处 objectNormal 改用内置 attribute normal（顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 均编译通过）。\n4. 世界法线=静置法线×modelMatrix：group 转身受光正确，26% 假光照+雾融合不变；动画期法线更稳不闪。\n5. customProgramCacheKey 追加 -attrN/-objN，防程序缓存串用。\n6. 回滚：NORMAL_FROM_ATTR=false 即还原旧 objectNormal 分支（仅作还原点）；FOG_LIGHT 等其余开关全部保留。\n7. 待验证：本会话无执行工具，无法实跑 120s/截图/帧率；需监工在正式画境核验零着色器报错后晋升。\n\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n<<<REPLACE>>>\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n// —— rabbit-g18 回滚开关：置 false 即恢复旧注入（vViewN/vWorldN/描边膨胀取 objectNormal）。\n//    实测本仓 three.js 的 meshbasic 顶点着色器未声明 objectNormal（注入点虽在 skinning_vertex 之后仍取不到），\n//    WebGLProgram 报 VALIDATE_STATUS false / objectNormal undeclared identifier。\n//    true=改用内置 attribute normal（顶点前缀恒声明 position/normal/uv），蒙皮/非蒙皮、instancing/非instancing 均编译通过。——\nconst NORMAL_FROM_ATTR = true;\n<<<END>>>\n<<<SEARCH>>>\n      .replace(\"#include <skinning_vertex>\", `#include <skinning_vertex>\n        vRestP = position; vRestN = normal;\n        #ifdef USE_SKINNING\n        vViewN = normalize(normalMatrix * objectNormal);\n        #else\n        vViewViewN = normalize(normalMatrix * normal);\n        #endif\n        // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n        vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n        ${isOutline ? `\n        // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔\n        float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);\n        #ifdef USE_SKINNING\n        transformed += normalize(objectNormal) * uOutline * press;\n        #else\n        transformed += normalize(normal) * uOutline * press;\n        #endif` : \"\"}`);\n<<<REPLACE>>>\n      .replace(\"#include <skinning_vertex>\", `#include <skinning_vertex>\n        vRestP = position; vRestN = normal;\n        ${NORMAL_FROM_ATTR ? `\n        // rabbit-g18：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal（注入点虽在 skinning_vertex 后仍取不到），\n        // 改用内置 attribute normal —— 顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 两条路径均编译通过。\n        // 代价：世界法线取静置法线（忽略骨骼形变），对 26% 假光照调制与 group 转身受光完全够用，且动画期法线更稳不闪。\n        vViewN = normalize(normalMatrix * normal);\n        vWorldN = normalize( ( modelMatrix * vec4( normal, 0.0 ) ).xyz );\n        ` : `\n        #ifdef USE_SKINNING\n        vViewN = normalize(normalMatrix * objectNormal);\n        #else\n        vViewN = normalize(normalMatrix * normal);\n        #endif\n        // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n        vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n        `}\n        ${isOutline ? `\n        // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔\n        float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);\n        ${NORMAL_FROM_ATTR ? `\n        transformed += normalize(normal) * uOutline * press;\n        ` : `\n        #ifdef USE_SKINNING\n        transformed += normalize(objectNormal) * uOutline * press;\n        #else\n        transformed += normalize(normal) * uOutline * press;\n        #endif`}\n        ` : \"\"}`);\n<<<END>>>\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\");\n<<<END>>>\n\n补丁说明（非块内容）：\n- 三处 objectNormal（vViewN 的 USE_SKINNING 分支、vWorldN、描边 transformed 膨胀）全部收敛到 NORMAL_FROM_ATTR 开关；默认 true 走 attribute normal，彻底消除 undeclared identifier。\n- earMaterial/eyeMaterial 本就用 normal，未受影响；rabbit.js、老虎、g8–g17 各开关零改动。\n- 回滚方式：把 NORMAL_FROM_ATTR 置 false 即逐字还原旧 objectNormal 分支（会复现旧报错，仅作还原对照）；雾光行为回滚仍用既有 FOG_LIGHT。\n- 待验证项（我无工具，未实测）：正式画境 120s 零控制台/零着色器报错、帧率、雪兔与双虎截图——请监工在 http://localhost:8931/frontend/tiger.html 核验后再晋升。"
+    },
+    {
+      "n": 2,
+      "latency_ms": 180449,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 22648,
+        "completion_tokens": 23039,
+        "total_tokens": 45687,
+        "prompt_tokens_details": {
+          "cached_tokens": 20894
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 21324
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 75349,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 核对 base：文件已含 g8–g17 全部成果（WALK_BUDGET/LEAP_CURVE/RABBIT_PALETTE/FOG_LIGHT/EAR_CUP_V2/STRESS_CHAIN/MATERNAL_HOME_REST），按 g17 处理；老虎与 rabbit.js 不动。\n2. 根因：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal；rabbitInk.js 在 skinning_vertex 后注入的 vViewN/vWorldN/描边膨胀三处都引用它 → VALIDATE_STATUS false / objectNormal undeclared。\n3. 修法：新增 NORMAL_FROM_ATTR（默认 true），三处 objectNormal 改用内置 attribute normal（顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 均编译通过）。\n4. 世界法线=静置法线×modelMatrix：group 转身受光正确，26% 假光照+雾融合不变；动画期法线更稳不闪。\n5. customProgramCacheKey 追加 -attrN/-objN，防程序缓存串用。\n6. 回滚：NORMAL_FROM_ATTR=false 即还原旧 objectNormal 分支（仅作还原点）；FOG_LIGHT 等其余开关全部保留。\n7. 待验证：本会话无执行工具，无法实跑 120s/截图/帧率；需监工在正式画境核验零着色器报错后晋升。\n\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n<<<REPLACE>>>\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n// —— rabbit-g18 回滚开关：置 false 即恢复旧注入（vViewN/vWorldN/描边膨胀取 objectNormal）。\n//    实测本仓 three.js 的 meshbasic 顶点着色器未声明 objectNormal（注入点虽在 skinning_vertex 之后仍取不到），\n//    WebGLProgram 报 VALIDATE_STATUS false / objectNormal undeclared identifier。\n//    true=改用内置 attribute normal（顶点前缀恒声明 position/normal/uv），蒙皮/非蒙皮、instancing/非instancing 均编译通过。——\nconst NORMAL_FROM_ATTR = true;\n<<<END>>>\n<<<SEARCH>>>\n      .replace(\"#include <skinning_vertex>\", `#include <skinning_vertex>\n        vRestP = position; vRestN = normal;\n        #ifdef USE_SKINNING\n        vViewN = normalize(normalMatrix * objectNormal);\n        #else\n        vViewN = normalize(normalMatrix * normal);\n        #endif\n        // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n        vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n        ${isOutline ? `\n        // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔\n        float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);\n        #ifdef USE_SKINNING\n        transformed += normalize(objectNormal) * uOutline * press;\n        #else\n        transformed += normalize(normal) * uOutline * press;\n        #endif` : \"\"}`);\n<<<REPLACE>>>\n      .replace(\"#include <skinning_vertex>\", `#include <skinning_vertex>\n        vRestP = position; vRestN = normal;\n        ${NORMAL_FROM_ATTR ? `\n        // rabbit-g18：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal（注入点虽在 skinning_vertex 后仍取不到），\n        // 改用内置 attribute normal —— 顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 两条路径均编译通过。\n        // 代价：世界法线取静置法线（忽略骨骼形变），对 26% 假光照调制与 group 转身受光完全够用，且动画期法线更稳不闪。\n        vViewN = normalize(normalMatrix * normal);\n        vWorldN = normalize( ( modelMatrix * vec4( normal, 0.0 ) ).xyz );\n        ` : `\n        #ifdef USE_SKINNING\n        vViewN = normalize(normalMatrix * objectNormal);\n        #else\n        vViewN = normalize(normalMatrix * normal);\n        #endif\n        // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n        vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n        `}\n        ${isOutline ? `\n        // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔\n        float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);\n        ${NORMAL_FROM_ATTR ? `\n        transformed += normalize(normal) * uOutline * press;\n        ` : `\n        #ifdef USE_SKINNING\n        transformed += normalize(objectNormal) * uOutline * press;\n        #else\n        transformed += normalize(normal) * uOutline * press;\n        #endif`}\n        ` : \"\"}`);\n<<<END>>>\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\");\n<<<END>>>\n\n补丁说明（非块内容）：\n- 上轮失败原因：SEARCH 里把 `vViewN = normalize(normalMatrix * normal);` 误写成 `vViewViewN`，逐字核对后已修正；本轮三组 SEARCH 均与父代原文逐字一致且唯一。\n- 三处 objectNormal（vViewN 的 USE_SKINNING 分支、vWorldN、描边 transformed 膨胀）全部收敛到 NORMAL_FROM_ATTR 开关；默认 true 走 attribute normal，彻底消除 undeclared identifier。\n- earMaterial/eyeMaterial 本就用 normal，未受影响；rabbit.js、老虎、g8–g17 各开关零改动。\n- 回滚方式：NORMAL_FROM_ATTR 置 false 即逐字还原旧 objectNormal 分支（会复现旧报错，仅作还原对照）；雾光行为回滚仍用既有 FOG_LIGHT。\n- 待验证项（我无工具，未实测）：正式画境 120s 零控制台/零着色器报错、帧率、雪兔与双虎截图——请监工在 http://localhost:8931/frontend/tiger.html 核验后再晋升。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "diff": "--- a/frontend/js/rabbitInk.js\n+++ b/frontend/js/rabbitInk.js\n@@ -24,6 +24,11 @@\n // ---------- 蒙皮水墨材质（皮） ----------\n // —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\n const FOG_LIGHT = true;\n+// —— rabbit-g18 回滚开关：置 false 即恢复旧注入（vViewN/vWorldN/描边膨胀取 objectNormal）。\n+//    实测本仓 three.js 的 meshbasic 顶点着色器未声明 objectNormal（注入点虽在 skinning_vertex 之后仍取不到），\n+//    WebGLProgram 报 VALIDATE_STATUS false / objectNormal undeclared identifier。\n+//    true=改用内置 attribute normal（顶点前缀恒声明 position/normal/uv），蒙皮/非蒙皮、instancing/非instancing 均编译通过。——\n+const NORMAL_FROM_ATTR = true;\n // —— rabbit-5 回滚开关：置 false 即恢复旧耳（14×12 实心桨板 + 缩放内耳片；无耳窝/透粉缘/过渡球）——\n const EAR_CUP_V2 = true;\n const EAR_GEO_VER = EAR_CUP_V2 ? \"ear-v2-28x22\" : \"ear-v1-14x12\";\n@@ -55,6 +60,13 @@\n         float rnN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnH(i),rnH(i+vec2(1,0)),f.x),mix(rnH(i+vec2(0,1)),rnH(i+vec2(1,1)),f.x),f.y);}`)\n       .replace(\"#include <skinning_vertex>\", `#include <skinning_vertex>\n         vRestP = position; vRestN = normal;\n+        ${NORMAL_FROM_ATTR ? `\n+        // rabbit-g18：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal（注入点虽在 skinning_vertex 后仍取不到），\n+        // 改用内置 attribute normal —— 顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 两条路径均编译通过。\n+        // 代价：世界法线取静置法线（忽略骨骼形变），对 26% 假光照调制与 group 转身受光完全够用，且动画期法线更稳不闪。\n+        vViewN = normalize(normalMatrix * normal);\n+        vWorldN = normalize( ( modelMatrix * vec4( normal, 0.0 ) ).xyz );\n+        ` : `\n         #ifdef USE_SKINNING\n         vViewN = normalize(normalMatrix * objectNormal);\n         #else\n@@ -62,14 +74,19 @@\n         #endif\n         // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n         vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n+        `}\n         ${isOutline ? `\n         // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔\n         float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);\n+        ${NORMAL_FROM_ATTR ? `\n+        transformed += normalize(normal) * uOutline * press;\n+        ` : `\n         #ifdef USE_SKINNING\n         transformed += normalize(objectNormal) * uOutline * press;\n         #else\n         transformed += normalize(normal) * uOutline * press;\n-        #endif` : \"\"}`);\n+        #endif`}\n+        ` : \"\"}`);\n     if (isOutline) {\n       // rabbit-4：远处墨线不死黑 —— 随雾深向淡墨晕过渡，再交给标准 <fog_fragment> 混合\n       shader.fragmentShader = shader.fragmentShader\n@@ -149,7 +166,7 @@\n         col *= .9 + .1 * smoothstep(-.2, .2, l);`}\n         diffuseColor.rgb = col * diffuse;`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n+  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\");\n   return m;\n }\n \n",
+  "summary": "PLAN（根因与修法）：\n1. 核对 base：文件已含 g8–g17 全部成果（WALK_BUDGET/LEAP_CURVE/RABBIT_PALETTE/FOG_LIGHT/EAR_CUP_V2/STRESS_CHAIN/MATERNAL_HOME_REST），按 g17 处理；老虎与 rabbit.js 不动。\n2. 根因：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal；rabbitInk.js 在 skinning_vertex 后注入的 vViewN/vWorldN/描边膨胀三处都引用它 → VALIDATE_STATUS false / objectNormal undeclared。\n3. 修法：新增 NORMAL_FROM_ATTR（默认 true），三处 objectNormal 改用内置 attribute normal（顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 均编译通过）。\n4. 世界法线=静置法线×modelMatrix：group 转身受光正确，26% 假光照+雾融合不变；动画期法线更稳不闪。\n5. customProgramCacheKey 追加 -attrN/-objN，防程序缓存串用。\n6. 回滚：NORMAL_FROM_ATTR=false 即还原旧 objectNormal 分支（仅作还原点）；FOG_LIGHT 等其余开关全部保留。\n7. 待验证：本会话无执行工具，无法实跑 120s/截图/帧率；需监工在正式画境核验零着色器报错后晋升。",
+  "issue": {
+    "id": "rabbit-4",
+    "dimension": "material",
+    "title": "MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+    "evidence": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,"
+    },
+    "why_wrong": "场景是水墨溪涧、有雾有日照，而兔皮被显式关掉雾效，唯一的明暗来自 `col *= .9 + .1 * smoothstep(-.2,.2,l)` —— 只有 10% 的调制幅度，等于自发光平涂。后果：远景时兔子不会随雾气变淡，像一张贴在雾上的剪纸；近景时背腹只有 shader 里写死的噪声浓淡，没有随光源方向变化的受光面/背光面，与同样在场景里但走 MeshStandardMaterial 皮毛壳层的其它实体光照不一致。",
+    "goal": "兔皮接入场景雾与主光方向，远融景、近有体积，同时保住水墨的平涂气质。",
+    "change": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "approach": "1) `fog: false` → `fog: true`（MeshBasicMaterial 自带 fog chunk，`#include <map_fragment>` 之后的 `<fog_fragment>` 会自动生效，无需改 chunk）。2) 注入 `uniform vec3 uLightDir;`（由 environment 的日照方向每帧同步），把假光照改为 `float l=dot(normalize(vViewN),normalize(uLightDir)); col *= .74 + .26*smoothstep(-.35,.45,l);` 并在背光侧补一道 `col = mix(col, uWash, smoothstep(-.1,-.5,l)*.12);`。3) 描边材质保留 fog:true 但把线色向 uWash 混 30%，避免远处墨线死黑。",
+      "visible_effect": "兔子站在溪涧深处会随雾气一起淡下去，不再'浮'在雾前；转身时迎光面纸白、背光面泛淡墨灰，身体立刻有了球体积感。",
+      "priority": 2,
+      "risk": "低。只改 rabbitInk.js 两个材质；回滚点=fog 改回 false、光照系数改回 .9+.1。需确认 customProgramCacheKey 因 uniform 变化仍命中正确缓存（key 不含 uniform 值，安全）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14 06:29实测正式画境着色器报错一直在：THREE.WebGLProgram Shader Error VALIDATE_STATUS false，ERROR 0:535 objectNormal undeclared identifier，vWorldN = normalize((modelMatrix * vec4(objectNormal,0.0)).xyz) 注入在 beginnormal 之前且不在 USE_INSTANCING 分支，objectNormal 未声明。",
+  "notes": "监工最高优先级紧急修复：只动白名单 rabbitInk.js（及必要的 rabbit.js），vWorldN 计算改用 attribute normal，或把注入移到 beginnormal_vertex 之后确保 objectNormal 已声明；两种材质路径（instancing/非instancing）都要编译通过。保留 rabbit-g8到g17 全部成果（距离预算/腾跃/配色/雾光/耳骨/耳廓/应激/母性），带回滚开关。改完自己跑正式画境http://localhost:8931/frontend/tiger.html至少120秒零控制台报错零着色器错误报帧率，截图雪兔与双虎；直接晋升正式环境验收，不要搞测试网页。老虎不要动。父本以正式版 rabbit-g17 的文件为准，若 base 不是 g17 先核对再改。",
+  "previewUrl": "/frontend/evo/rabbit-g18-mxmf26rq/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-13T22:29:39.399Z",
+  "finishedAt": "2026-12-13T22:37:15.719Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 18679
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17965
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 5435
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "added": 19,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

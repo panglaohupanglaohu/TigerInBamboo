@@ -1,0 +1,16 @@
+tiger-model prompt chars 45872
+tiger-model parse fail Expecting property name enclosed in double quotes: line 1 column 2961 (char 2960) stop
+tiger-model ok 62.9 s stop 6059 issues 7 verified 7
+tiger-motion prompt chars 27851
+tiger-motion parse fail Expecting ',' delimiter: line 1 column 5717 (char 5716) length
+tiger-motion parse fail Expecting property name enclosed in double quotes: line 1 column 1525 (char 1524) length
+tiger-habit prompt chars 21764
+tiger-habit ok 104.4 s stop 8454 issues 7 verified 7
+rabbit prompt chars 17439
+rabbit parse fail Expecting property name enclosed in double quotes: line 1 column 3002 (char 3001) length
+rabbit parse fail Expecting property name enclosed in double quotes: line 1 column 2544 (char 2543) length
+pheasant prompt chars 24681
+pheasant parse fail Expecting property name enclosed in double quotes: line 1 column 2567 (char 2566) length
+pheasant parse fail Expecting ',' delimiter: line 1 column 5192 (char 5191) length
+bamboo prompt chars 16399
+bamboo parse fail Expecting ',' delimiter: line 74 column 8 (char 4822) length

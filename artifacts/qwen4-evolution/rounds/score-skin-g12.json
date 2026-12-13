@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-12T01:40:55.585Z",
+  "genId": "tiger-skin-g12-mxjqwink",
+  "qwen4": true,
+  "kicked_at_local": "2026-12-12 09:37:51 +0800",
+  "finished_at_utc": "2026-12-12T01:39:10.525Z",
+  "promoted": false,
+  "model_integrity": "FAIL",
+  "observations": [
+    "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+    "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+    "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+  ],
+  "tiger_special_estimate": {
+    "total": 60,
+    "pass": false,
+    "note": "partial; walk-side remains broken"
+  }
+}

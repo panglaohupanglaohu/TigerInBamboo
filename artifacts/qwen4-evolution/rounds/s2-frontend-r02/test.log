@@ -1,0 +1,28 @@
+PASS subnav 有 Evolution 入口
+PASS 默认显示 Interactive Engine 视图
+PASS window.EvoBus 在 engine 视图即已存在
+PASS hash 路由 #evolution
+PASS 切换后显示 Evolution 隐藏 Engine
+PASS #evo-vision 展示 Qwen4 vision
+PASS #evo-assets 9 个资产 (实际 9)
+PASS tiger-skin 诊断卡 ≥4 (实际 7)
+PASS 每张诊断卡有进化按钮
+PASS 诊断卡显示中文维度
+PASS 存在 #evo-job
+PASS 存在 #evo-lineage
+PASS 存在 #evo-compare
+PASS 存在 #evo-diff
+PASS 存在 #evo-actions
+PASS 存在 #evo-score
+PASS 存在 #evo-ie
+PASS 存在 #evoStageA
+PASS 存在 #evoStageB
+PASS 存在 #evoLoadCompare
+PASS 存在 #evoPromote
+PASS 存在 #evoRollback
+PASS 有同步随虎机位按钮
+PASS IE 状态经 EvoBus 显示在 #evo-ie
+PASS 可切回 Engine
+PASS 无 pageerror/console error: 
+ALL PASS
+

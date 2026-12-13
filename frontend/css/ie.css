@@ -1,0 +1,63 @@
+/* Interactive Engine · 画境内 HUD（金笺纸上的一方小笺） */
+.ie-hud {
+  position: fixed; top: 20px; right: 104px; z-index: 12; width: 300px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  color: var(--ink, #2b2620); font-size: 12px; line-height: 1.55;
+  background: rgba(236, 226, 200, 0.88);
+  border: 1px solid rgba(43, 38, 32, 0.38);
+  box-shadow: 0 2px 12px rgba(43, 38, 32, 0.18);
+  backdrop-filter: blur(3px);
+  font-variant-numeric: tabular-nums;
+}
+.ie-hud * { box-sizing: border-box; }
+.ie-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid rgba(43, 38, 32, 0.22);
+  background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left;
+}
+.ie-head b { font-size: 13px; letter-spacing: 0.06em; font-weight: 600; }
+.ie-brain { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft, #57503f); white-space: nowrap; }
+.ie-dot { width: 7px; height: 7px; border-radius: 50%; background: #9a927c; flex: none; }
+.ie-dot.on { background: #3f6b46; } .ie-dot.off { background: #b03a2e; }
+.ie-dot.busy { background: #a98b4f; animation: iePulse 0.9s ease-in-out infinite; }
+@keyframes iePulse { 50% { opacity: 0.3; } }
+.ie-hud.folded .ie-body { display: none; }
+.ie-hud.folded .ie-head { border-bottom: 0; }
+.ie-body { padding: 8px 10px 9px; display: grid; gap: 7px; }
+.ie-clock { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ie-clock strong { font-size: 15px; letter-spacing: 0.08em; }
+.ie-clock span { color: var(--ink-soft, #57503f); }
+.ie-day { position: relative; height: 7px; border: 1px solid rgba(43, 38, 32, 0.3);
+  /* 一昼夜：06 时起，昼 65% / 夜 35% */
+  background: linear-gradient(90deg, #f3c092 0%, #e7d9b4 9%, #dfe6e2 32%, #e7d9b4 56%, #ee8a4e 65%, #2a3350 72%, #0f1630 85%, #2a3350 96%, #f3c092 100%); }
+.ie-day i { position: absolute; top: -4px; width: 2px; height: 13px; background: var(--cinnabar, #b03a2e); transform: translateX(-1px); }
+.ie-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ie-label { color: var(--ink-soft, #57503f); letter-spacing: 0.18em; flex: none; }
+.ie-chips { display: flex; gap: 3px; }
+.ie-chip { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid rgba(43, 38, 32, 0.28); color: var(--ink-soft, #57503f); }
+.ie-chip.on { background: var(--ink, #2b2620); color: var(--paper, #ece2c8); border-color: var(--ink, #2b2620); }
+.ie-stage { display: flex; height: 6px; border: 1px solid rgba(43, 38, 32, 0.3); overflow: hidden; }
+.ie-stage i { display: block; height: 100%; min-width: 0; transition: flex-grow 0.6s; }
+.ie-stage i:nth-child(1) { background: #6a4a34; } .ie-stage i:nth-child(2) { background: #86b06a; }
+.ie-stage i:nth-child(3) { background: #3f6b46; } .ie-stage i:nth-child(4) { background: #b9a24e; }
+.ie-stage i:nth-child(5) { background: #8a7046; }
+.ie-kv { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; }
+.ie-kv dt { color: var(--ink-soft, #57503f); letter-spacing: 0.18em; } .ie-kv dd { margin: 0; text-align: right; }
+.ie-narr { padding: 5px 8px; border-left: 2px solid var(--cinnabar, #b03a2e); background: rgba(255, 252, 240, 0.5);
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 13.5px; line-height: 1.5; }
+.ie-sec { color: var(--ink-soft, #57503f); letter-spacing: 0.18em; display: flex; justify-content: space-between; border-top: 1px solid rgba(43, 38, 32, 0.18); padding-top: 5px; }
+.ie-sec span { letter-spacing: 0; }
+.ie-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ie-list li { display: grid; grid-template-columns: 14px 1fr; gap: 2px; }
+.ie-list li.no { color: #8d4a3f; } .ie-list li.no::before { content: "✗"; } .ie-list li.ok::before { content: "✓"; color: #3f6b46; }
+.ie-list li.ev { grid-template-columns: 38px 1fr; color: var(--ink-soft, #57503f); }
+.ie-list li.ev time { opacity: 0.75; }
+.ie-ctl { display: flex; gap: 4px; flex-wrap: wrap; border-top: 1px solid rgba(43, 38, 32, 0.18); padding-top: 7px; }
+.ie-ctl button, .ie-ctl a {
+  font: inherit; color: var(--ink, #2b2620); background: transparent; text-decoration: none;
+  border: 1px solid rgba(43, 38, 32, 0.42); padding: 2px 7px; cursor: pointer;
+}
+.ie-ctl button:hover, .ie-ctl a:hover { background: rgba(43, 38, 32, 0.08); }
+.ie-ctl button.on { background: var(--ink, #2b2620); color: var(--paper, #ece2c8); }
+.ie-ctl .grow { flex: 1; }
+@media (max-width: 720px) { .ie-hud { right: 8px; top: 8px; width: min(300px, calc(100vw - 16px)); } }

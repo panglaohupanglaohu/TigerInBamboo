@@ -1,0 +1,285 @@
+{
+  "genId": "tiger-motion-g21-mxl3v7kc",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-4",
+  "gen": 21,
+  "parent": "tiger-motion-g19-mxkxiimj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T00:28:31.884Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T00:28:31.885Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T00:28:31.886Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-13T00:28:31.887Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T00:35:07.203Z",
+      "msg": "patch apply failed (父代原文): frontend/js/tiger.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-13T00:37:32.150Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T00:37:32.300Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T00:37:32.305Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 395314,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 60032,
+        "completion_tokens": 43996,
+        "total_tokens": 104028,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 37510
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 14,
+      "reasoning_chars": 116146,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 头颈：`boneMap[\"Neck\"]` 被映射到躯干枢轴 `tiger-body`，瞄准/追视的 yaw 增量直接拧整只虎；头骨又无俯仰/侧扭限位 → 首帧下巴朝天+拧颈。改为真颈枢轴（缺失则份额并给头），并每帧（首帧 snap）把仰头/yaw/roll 压回解剖限位。\n2. 四肢：底层摆腿相位与 `ctx.gait` 不同源，行走无对角交替。新增按 `LEG_PHASES` 锁相的髋角混合（独立记账 `_poseGaitOff`，帧首撤销不累积）。\n3. 尾：无行波。新增五节相位延迟+摆幅递增甩尾，缠竹/蜷尾/标记期让位。\n4. 抬升：呼吸+步态弹跳每帧把躯干顶离地面。改为只有 `leap>0.02` 时按 `sin(π·arc)` 平滑抬起，落地归零。\n5. 回滚：`TIGER_MOTION_FIX=false` 或 `config.tiger.motionFix=false`；控制器侧只新增静态表/方法与一个非咆哮态俯仰下限。\n6. 导出签名不变（`FelineLocomotionController`、`Tiger`、`paintGeometry`、`enforceTigerGroundFloor` 名称与参数原样）。\n\n<<<PATCH>>> frontend/js/bio/FelineLocomotionController.js\n<<<SEARCH>>>\n  NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n};\n<<<REPLACE>>>\n  NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n};\n\n// ==================== 头颈归正限位（用户复核：首帧下巴朝天 / 脖子拧转） ====================\n// 回滚点：把 HEAD_LEVEL 三个阈值改成 Infinity（pitchMin→-Infinity、yawMax/rollMax→Infinity），\n//         即还原旧实现「头颈姿态完全交给底层 update 与上层瞄准增量，无任何解剖下限」。\nconst HEAD_LEVEL = {\n  PITCH_MIN: -0.05,  // 允许的最大仰头量(rad)：rotation.x 负=下巴朝天，超过即压回水平\n  YAW_MAX: 0.12,     // 允许的头骨 yaw 残留(rad)：静止/巡游期不该有拧颈\n  ROLL_MAX: 0.10,    // 允许的头侧扭(rad)：歪头/塌耳超限即压回\n};\n<<<END>>>\n<<<SEARCH>>>\n    // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n    if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n    if (Head) Head.rotation.y = THREE.MathUtils.clamp(Head.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n<<<REPLACE>>>\n    // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n    if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n    if (Head) Head.rotation.y = THREE.MathUtils.clamp(Head.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n    // 头颈归正（与场景侧 tiger.js 同一判据 HEAD_LEVEL）：非咆哮态不允许「下巴朝天」。\n    // rotation.x 负=仰头；ROAR 是刻意昂首，豁免。回滚：HEAD_LEVEL.PITCH_MIN 改 -Infinity。\n    if (Head && state !== \"ROAR\" && Head.rotation.x < HEAD_LEVEL.PITCH_MIN) {\n      Head.rotation.x = HEAD_LEVEL.PITCH_MIN;\n    }\n<<<END>>>\n<<<SEARCH>>>\nFelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\nFelineLocomotionController.HEAD_YAW_LIMIT = 0.85;            // 头骨单独上限(rad，≈49°)\nFelineLocomotionController.HEAD_TOTAL_YAW_LIMIT = 1.7;       // 颈+头合计上限(rad，≈97°，猫科寰枢关节极限附近)\n<<<REPLACE>>>\nFelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\nFelineLocomotionController.HEAD_YAW_LIMIT = 0.85;            // 头骨单独上限(rad，≈49°)\nFelineLocomotionController.HEAD_TOTAL_YAW_LIMIT = 1.7;       // 颈+头合计上限(rad，≈97°，猫科寰枢关节极限附近)\nFelineLocomotionController.HEAD_LEVEL = HEAD_LEVEL;          // 头颈归正限位（仰头/yaw/roll 三阈值）\n\n// ==================== 运动学相位表（单一真源，场景侧 tiger.js 共用） ====================\n// 回滚点：tiger.js 侧 TIGER_MOTION_FIX=false 即不再读这些静态表/方法，\n//         退回「四肢与尾完全交给底层 update」的旧实现。\nFelineLocomotionController.LEG_PHASES = [0.25, 0.75, 0.0, 0.5]; // [FL, FR, BL, BR] 对角步序（与 LEGS 一致）\nFelineLocomotionController.SWING_RATIO = SWING;                 // 摆动期占比 0.35（支撑期 0.65）\nFelineLocomotionController.TAIL_LAG = 0.5;                      // 尾链行波每节相位延迟(rad)\nFelineLocomotionController.TAIL_BASE = 0.05;                    // 尾根摆幅(rad)\nFelineLocomotionController.TAIL_STEP = 0.045;                   // 自根到梢摆幅递增(rad/节)\n\n/** 对角步态髋角目标(rad)：i=0..3 → [FL, FR, BL, BR]，相位取 LEG_PHASES。\n *  摆动期 +amp→−amp（腿由后向前扫）、支撑期 −amp→+amp（蹬地后摆），smoothstep 缓动防折线感。\n *  约定 rotation.x 正=向后摆、负=向前摆（与 _gait / _leapPose 同）。 */\nstatic hipTarget(i, gait, amp) {\n  const ph = FelineLocomotionController.LEG_PHASES[i] ?? 0;\n  const p = ((gait + ph) % 1 + 1) % 1;\n  const sw = FelineLocomotionController.SWING_RATIO;\n  const ease = (x) => x * x * (3 - 2 * x);\n  return p < sw\n    ? amp * (1 - 2 * ease(p / sw))\n    : amp * (2 * ease((p - sw) / (1 - sw)) - 1);\n}\n\n/** 尾链行波目标 yaw(rad)：第 i 节（0 起）相对波前延迟 TAIL_LAG，摆幅自根到梢递增（甩鞭流体波）。 */\nstatic tailWave(i, waveT, amp) {\n  return Math.sin(waveT - i * FelineLocomotionController.TAIL_LAG)\n    * (FelineLocomotionController.TAIL_BASE + i * FelineLocomotionController.TAIL_STEP) * amp;\n}\n<<<END>>>\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n// 回滚：把此常量改成 false，或设 config.tiger.breathModel = false（exertion 恒 0，逐字还原旧行为）\nconst TIGER_BREATH_EXERTION = true;\n<<<REPLACE>>>\n// 回滚：把此常量改成 false，或设 config.tiger.breathModel = false（exertion 恒 0，逐字还原旧行为）\nconst TIGER_BREATH_EXERTION = true;\n\n// 运动学修正开关（回滚点，用户复核 tiger-motion）：\n//   true  = ① 头颈每帧归正（首帧即 snap：不仰头、不拧颈、不歪头；颈不再借用躯干枢轴）\n//           ② 四肢按 ctx.gait 对角相位锁定摆动（与足迹相位表同源，行走有交替压重而非匀速平移）\n//           ③ 尾链五节行波甩动（自根到梢相位延迟 + 摆幅递增）\n//           ④ 躯干抬升只属于真实飞扑的 sin(π·arc) 平滑弧线（呼吸/步态弹跳不再把虎顶离地面）\n//   false = 还原旧实现：四肢/尾/头全交给底层 update，\"Neck\" 仍映射到躯干枢轴，呼吸+弹跳产生悬浮感\n// 回滚：把此常量改成 false，或设 config.tiger.motionFix = false\nconst TIGER_MOTION_FIX = true;\n\n// 四肢对角摆动摆幅(rad)：前肢/后肢，随 moving 线性缩放（0 静止 → 1 全速）\nconst TIGER_LIMB_SWING = { front: 0.34, hind: 0.30 };\n// 飞扑躯干抬升(m)：只在 leap>0.02 时出现，sin(π·arc) 平滑弧线，落地精确归零\nconst TIGER_POUNCE_LIFT = 0.06;\n<<<END>>>\n<<<SEARCH>>>\n    this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n<<<REPLACE>>>\n    this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n    this._headSettled = false; // 头颈归正是否已完成首帧 snap（用户复核：frame1 不仰头/不拧颈）\n    this._neckPivot = null;    // 真颈枢轴（找不到则头颈份额全给头骨，绝不拿躯干当颈）\n<<<END>>>\n<<<SEARCH>>>\n    const chestPivot = findPivot(/chest|rib|thorax/i);\n    const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n    const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n    const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n<<<REPLACE>>>\n    const chestPivot = findPivot(/chest|rib|thorax/i);\n    const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n    const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n    const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n    // 真颈枢轴（用户复核：旧实现把 boneMap[\"Neck\"] 映射到躯干 tiger-body，\n    // 瞄准/追视的 yaw 增量于是拧的是整只虎的躯干 → 「脖子拧转」。找不到颈枢轴时宁可为 null，\n    // 由 _applyHeadAim 把颈的份额并给头骨，绝不回退到躯干。）\n    const neckPivot = findPivot(/neck|throat/i);\n    this._neckPivot = neckPivot;\n<<<END>>>\n<<<SEARCH>>>\n    actor.boneMap = new Map([\n      [\"Head\", head], [\"Jaw\", head], [\"Neck\", body ?? head],\n<<<REPLACE>>>\n    actor.boneMap = new Map([\n      [\"Head\", head], [\"Jaw\", head], [\"Neck\", neckPivot ?? head],\n<<<END>>>\n<<<SEARCH>>>\n    const earOff = earObjs.map(() => ({ x: 0, z: 0 }));\n    const headOff = { rx: 0, rz: 0 };\n<<<REPLACE>>>\n    const earOff = earObjs.map(() => ({ x: 0, z: 0 }));\n    const headOff = { rx: 0, ry: 0, rz: 0 };\n    const neckOff = { rx: 0, ry: 0, rz: 0 };\n    // 四肢对角摆动 / 尾链行波的独立记账：不与 leap/rest/dig 对 legOff 的「赋值式」写入互相覆盖，\n    // 帧首 undoPose 按各自账本精确撤销，任何组合下都不跨帧累积。\n    const gaitOff = (actor.userData._poseGaitOff ??= (legs ?? []).map(() => 0));\n    const tailOff = (actor.userData._poseTailOff ??= (tailSegs ?? []).map(() => ({ y: 0 })));\n<<<END>>>\n<<<SEARCH>>>\n      if (head) {\n        if (headOff.rx) { head.rotation.x -= headOff.rx; headOff.rx = 0; }\n        if (headOff.rz) { head.rotation.z -= headOff.rz; headOff.rz = 0; }\n      }\n<<<REPLACE>>>\n      if (head) {\n        if (headOff.rx) { head.rotation.x -= headOff.rx; headOff.rx = 0; }\n        if (headOff.ry) { head.rotation.y -= headOff.ry; headOff.ry = 0; }\n        if (headOff.rz) { head.rotation.z -= headOff.rz; headOff.rz = 0; }\n      }\n      if (neckPivot) {\n        if (neckOff.rx) { neckPivot.rotation.x -= neckOff.rx; neckOff.rx = 0; }\n        if (neckOff.ry) { neckPivot.rotation.y -= neckOff.ry; neckOff.ry = 0; }\n        if (neckOff.rz) { neckPivot.rotation.z -= neckOff.rz; neckOff.rz = 0; }\n      }\n      // 四肢对角摆动 / 尾链行波偏移撤销（独立账本，帧首归零）\n      for (let i = 0; i < gaitOff.length; i++) {\n        if (gaitOff[i] && legs?.[i]) { legs[i].rotation.x -= gaitOff[i]; gaitOff[i] = 0; }\n      }\n      for (let i = 0; i < tailOff.length; i++) {\n        const S = tailSegs?.[i], o = tailOff[i];\n        if (o?.y && S) { S.rotation.y -= o.y; o.y = 0; }\n      }\n<<<END>>>\n<<<SEARCH>>>\n      const w = Math.max(tuck * 0.9, reach);\n      let posed = false;\n      if (legs && w > 0.02) {\n<<<REPLACE>>>\n      const w = Math.max(tuck * 0.9, reach);\n      let posed = false;\n      // ==================== 运动学修正（四肢对角相位 / 尾链行波） ====================\n      // 回滚：config.tiger.motionFix = false（或模块常量 TIGER_MOTION_FIX=false）→ 整段跳过，\n      //       四肢与尾完全交回底层 update，躯干抬升退回旧的「呼吸 + 步态弹跳」。\n      const motionFix = (this.config?.tiger?.motionFix ?? TIGER_MOTION_FIX) !== false;\n      const mvFix = THREE.MathUtils.clamp(ctx.moving ?? 0, 0, 1);\n      const gaitPh = Number.isFinite(ctx.gait) ? ctx.gait : 0;\n      const restFix = !!(ctx.rest && ctx.rest.w > 0.001);\n      // 落地且非飞扑/非卧息/非刨掘才锁步态相位：腾空、卧姿、刨土各有专属姿态，不能被步态冲掉\n      const limbOn = motionFix && !!legs?.length && air <= 0.02 && reach <= 0.02\n        && (ctx.leap ?? 0) <= 0.02 && !restFix && !this._dig && mvFix > 0.04;\n      if (motionFix && legs?.length) {\n        for (let i = 0; i < legs.length; i++) {\n          const L = legs[i];\n          if (!L || !limbOn) continue;\n          // 髋角目标由 FelineLocomotionController.hipTarget 给出（与足迹相位表 LEG_PHASES 同源）：\n          // 摆动期 +amp→−amp 前扫、支撑期 −amp→+amp 后蹬，四腿按 [FL,FR,BL,BR] 对角错相。\n          // 用「向目标角混合」而非绝对赋值：保留底层 update 的肌肉质感，但相位关系由这里说了算。\n          const amp = (i < 2 ? TIGER_LIMB_SWING.front : TIGER_LIMB_SWING.hind) * mvFix;\n          const target = FelineLocomotionController.hipTarget(i, gaitPh, amp);\n          const add = THREE.MathUtils.clamp((target - L.rotation.x) * 0.5, -0.45, 0.45);\n          L.rotation.x += add;\n          gaitOff[i] = add;\n          posed = true;\n        }\n      }\n      if (motionFix && tailSegs?.length) {\n        // 尾链行波：行进锁步态相位、驻留按时间慢摆；自根到梢相位延迟 + 摆幅递增（甩鞭流体波）。\n        // 缠竹/蜷尾/气味标记是绝对 lerp 的专属尾姿态，接管时让位，避免两套尾波互相打架。\n        const tailOn = (this._curlW ?? 0) <= 0.02 && !(this._restTail && this._restTail.w > 0.02)\n          && this._markW <= 0.01 && air <= 0.02;\n        const waveT = mvFix > 0.05\n          ? gaitPh * Math.PI * 2\n          : (Number.isFinite(ctx.time) ? ctx.time : 0) * 1.4;\n        const tAmp = (0.4 + 0.6 * mvFix) * (mvFix > 0.05 ? 1 : 0.5);\n        for (let i = 0; i < tailSegs.length; i++) {\n          const S = tailSegs[i], o = tailOff[i];\n          if (!S || !o || !tailOn) continue;\n          const target = FelineLocomotionController.tailWave(i, waveT, tAmp);\n          const add = THREE.MathUtils.clamp((target - S.rotation.y) * 0.5, -0.4, 0.4);\n          S.rotation.y += add;\n          o.y = add;\n          posed = true;\n        }\n      }\n      if (legs && w > 0.02) {\n<<<END>>>\n<<<SEARCH>>>\n        const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n        if (body) { body.position.y += py; breathOff.py = py; }\n<<<REPLACE>>>\n        // 抬升只属于真实飞扑：巡游/奔跃期躯干不再被呼吸或步态弹跳顶离地面（杜绝「贴地悬浮」），\n        // 飞扑期用 sin(π·arc) 的平滑弧线把躯干沿体轴抬起，与组级抛物线同相、落地精确归零。\n        // 回滚：motionFix=false → 还原旧的「呼吸 30% + 喘息顶起 + 每周期两次弹跳」垂直分量。\n        const pounceK = THREE.MathUtils.clamp(ctx.leap ?? 0, 0, 1);\n        const arcU = THREE.MathUtils.clamp(Number.isFinite(ctx.arc) ? ctx.arc : 0, 0, 1);\n        const py = motionFix\n          ? (pounceK > 0.02 ? Math.sin(arcU * Math.PI) * TIGER_POUNCE_LIFT : 0)\n          : (BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant\n            + (grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0));\n        if (body) { body.position.y += py; breathOff.py = py; }\n<<<END>>>\n<<<SEARCH>>>\n      // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n      // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n      if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n<<<REPLACE>>>\n      // ==================== 头颈归正（首帧不仰头、不拧颈） ====================\n      // 每帧（含首帧）把头骨的仰头 / yaw 拧转 / roll 侧扭压回解剖限位内；首帧直接 snap，\n      // 之后按 dt 快速缓动。卧息与飞扑期豁免（低头埋首、前指落点是刻意姿态）。\n      // 全部走 headOff/neckOff 记账，帧首 undoPose 精确撤销，不跨帧累积。\n      if (motionFix && head && !restFix && (ctx.leap ?? 0) <= 0.02 && air <= 0.02) {\n        const HL = FelineLocomotionController.HEAD_LEVEL;\n        const k = this._headSettled\n          ? Math.min((Number.isFinite(ctx.dt) ? ctx.dt : 0.016) * 14, 1)\n          : 1; // 首帧 snap：杜绝「第一帧下巴朝天 + 拧颈」被截图\n        this._headSettled = true;\n        if (head.rotation.x < HL.pitchMin) {            // rotation.x 负 = 下巴朝天\n          const add = (HL.pitchMin - head.rotation.x) * k;\n          head.rotation.x += add; headOff.rx += add; posed = true;\n        }\n        if (Math.abs(head.rotation.y) > HL.yawMax) {    // 脖子拧转\n          const add = (Math.sign(head.rotation.y) * HL.yawMax - head.rotation.y) * k;\n          head.rotation.y += add; headOff.ry += add; posed = true;\n        }\n        if (Math.abs(head.rotation.z) > HL.rollMax) {   // 头侧扭（歪头/塌耳）\n          const add = (Math.sign(head.rotation.z) * HL.rollMax - head.rotation.z) * k;\n          head.rotation.z += add; headOff.rz += add; posed = true;\n        }\n        if (neckPivot && neckPivot !== head) {\n          if (neckPivot.rotation.x < HL.pitchMin) {\n            const add = (HL.pitchMin - neckPivot.rotation.x) * k;\n            neckPivot.rotation.x += add; neckOff.rx += add; posed = true;\n          }\n          if (Math.abs(neckPivot.rotation.y) > HL.yawMax * 1.5) {\n            const add = (Math.sign(neckPivot.rotation.y) * HL.yawMax * 1.5 - neckPivot.rotation.y) * k;\n            neckPivot.rotation.y += add; neckOff.ry += add; posed = true;\n          }\n        }\n      }\n\n      // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n      // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n      if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n<<<END>>>\n<<<SEARCH>>>\n      const neck = this.entity.boneMap.get(\"Neck\"), head = this.entity.boneMap.get(\"Head\");\n      const ay = THREE.MathUtils.clamp(yawErr, -0.9, 0.9);\n      const ap = THREE.MathUtils.clamp(-pitchErr, -0.55, 0.55); // 骨局部绕 +X 正转为低头\n      // 施加 + 解剖限位 + 按「实际生效量」记账（下帧帧首精确撤销，钳位不产生跨帧漂移）\n      this._aimApplied = this._applyHeadAim(neck, head, ay * 0.3, ay * 0.7, ap * 0.7);\n<<<REPLACE>>>\n      // 颈用真颈枢轴（旧实现取 boneMap[\"Neck\"] = 躯干 tiger-body → 整只虎被拧成麻花）\n      const neck = this._neckPivot ?? null, head = this.entity.boneMap.get(\"Head\");\n      const ay = THREE.MathUtils.clamp(yawErr, -0.9, 0.9);\n      const ap = THREE.MathUtils.clamp(-pitchErr, -0.55, 0.55); // 骨局部绕 +X 正转为低头\n      // 施加 + 解剖限位 + 按「实际生效量」记账（下帧帧首精确撤销，钳位不产生跨帧漂移）\n      // 颈枢轴缺失时把颈的份额并给头骨（受 HEAD_YAW_LIMIT 钳制），绝不退回「拿躯干当颈」\n      const nShare = neck ? 0.3 : 0, hShare = neck ? 0.7 : 1;\n      this._aimApplied = this._applyHeadAim(neck, head, ay * nShare, ay * hShare, ap * (neck ? 0.7 : 1));\n<<<END>>>\n<<<SEARCH>>>\n      const gneck = this.entity.boneMap.get(\"Neck\"), ghead = this.entity.boneMap.get(\"Head\");\n      const gay = THREE.MathUtils.clamp(gyaw, -1.25, 1.25) * w;\n      // 追视增量同样走「施加 + 解剖限位 + 实际量记账」：旧写法 head 单独可叠到 1.35+0.875≈2.2rad\n      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * 0.3, gay * 0.7, 0);\n<<<REPLACE>>>\n      const gneck = this._neckPivot ?? null, ghead = this.entity.boneMap.get(\"Head\");\n      const gay = THREE.MathUtils.clamp(gyaw, -1.25, 1.25) * w;\n      // 追视增量同样走「施加 + 解剖限位 + 实际量记账」：旧写法 head 单独可叠到 1.35+0.875≈2.2rad\n      // 同样只用真颈枢轴；缺失时份额并给头骨，不再拧躯干\n      const gnShare = gneck ? 0.3 : 0, ghShare = gneck ? 0.7 : 1;\n      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * gnShare, gay * ghShare, 0);\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 144945,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 66605,
+        "completion_tokens": 19711,
+        "total_tokens": 86316,
+        "prompt_tokens_details": {
+          "cached_tokens": 60028
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13051
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 15,
+      "reasoning_chars": 39749,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 头颈：`boneMap[\"Neck\"]` 被映射到躯干枢轴 `tiger-body`，瞄准/追视 yaw 增量拧的是整只虎；头骨无俯仰/yaw/roll 限位 → 首帧下巴朝天+拧颈。改为真颈枢轴（缺失则份额并给头），并每帧（首帧 snap）压回解剖限位。\n2. 四肢：底层摆腿与 `ctx.gait` 不同源。新增按 `LEG_PHASES`（与足迹相位表同源）锁相的髋角混合，独立记账 `_poseGaitOff`，帧首撤销不累积。\n3. 尾：无行波。新增五节相位延迟+摆幅递增甩尾；缠竹/蜷尾/标记期让位。\n4. 抬升：呼吸+步态弹跳每帧把躯干顶离地面。改为只有 `leap>0.02` 时按 `sin(π·arc)` 平滑抬起，落地归零。\n5. 回滚：`TIGER_MOTION_FIX=false` 或 `config.tiger.motionFix=false`；控制器侧仅新增静态表/方法与一个非咆哮态俯仰下限。\n6. 导出签名不变（`FelineLocomotionController`、`Tiger`、`paintGeometry`、`enforceTigerGroundFloor` 名称与参数原样）。\n\n<<<PATCH>>> frontend/js/bio/FelineLocomotionController.js\n<<<SEARCH>>>\n  NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n};\n<<<REPLACE>>>\n  NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n};\n\n// ==================== 头颈归正限位（复核：首帧下巴朝天 / 脖子拧转） ====================\n// 回滚点：把 HEAD_LEVEL 三个阈值改成 Infinity（pitchMin→-Infinity、yawMax/rollMax→Infinity），\n//         即还原旧实现「头颈姿态完全交给底层 update 与上层瞄准增量，无任何解剖下限」。\nconst HEAD_LEVEL = {\n  pitchMin: -0.05,   // 允许的最大仰头量(rad)：rotation.x 负=下巴朝天，超过即压回水平\n  yawMax: 0.12,      // 允许的头骨 yaw 残留(rad)：静止/巡游期不该有拧颈\n  rollMax: 0.10,     // 允许的头侧扭(rad)：歪头/塌耳超限即压回\n};\n<<<END>>>\n<<<SEARCH>>>\n  static update(boneMap, ctx) {\n    if (!boneMap || boneMap.size === 0) return;\n<<<REPLACE>>>\n  /** 对角步态髋角目标(rad)：i=0..3 → [FL, FR, BL, BR]，相位取 LEG_PHASES。\n   *  摆动期 +amp→−amp（腿由后向前扫）、支撑期 −amp→+amp（蹬地后摆），smoothstep 缓动防折线感。\n   *  约定 rotation.x 正=向后摆、负=向前摆（与 _gait / _leapPose 同）。 */\n  static hipTarget(i, gait, amp) {\n    const ph = FelineLocomotionController.LEG_PHASES[i] ?? 0;\n    const p = ((gait + ph) % 1 + 1) % 1;\n    const sw = FelineLocomotionController.SWING_RATIO;\n    const ease = (x) => x * x * (3 - 2 * x);\n    return p < sw\n      ? amp * (1 - 2 * ease(p / sw))\n      : amp * (2 * ease((p - sw) / (1 - sw)) - 1);\n  }\n\n  /** 尾链行波目标 yaw(rad)：第 i 节（0 起）相对波前延迟 TAIL_LAG，摆幅自根到梢递增（甩鞭流体波）。 */\n  static tailWave(i, waveT, amp) {\n    return Math.sin(waveT - i * FelineLocomotionController.TAIL_LAG)\n      * (FelineLocomotionController.TAIL_BASE + i * FelineLocomotionController.TAIL_STEP) * amp;\n  }\n\n  static update(boneMap, ctx) {\n    if (!boneMap || boneMap.size === 0) return;\n<<<END>>>\n<<<SEARCH>>>\n    // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n    if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n    if (Head) Head.rotation.y = THREE.MathUtils.clamp(Head.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n<<<REPLACE>>>\n    // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n    if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n    if (Head) Head.rotation.y = THREE.MathUtils.clamp(Head.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n    // 头颈归正（与场景侧 tiger.js 同一判据 HEAD_LEVEL）：非咆哮态不允许「下巴朝天」。\n    // rotation.x 负=仰头；ROAR 是刻意昂首，豁免。回滚：HEAD_LEVEL.pitchMin 改 -Infinity。\n    if (Head && state !== \"ROAR\" && Head.rotation.x < HEAD_LEVEL.pitchMin) {\n      Head.rotation.x = HEAD_LEVEL.pitchMin;\n    }\n<<<END>>>\n<<<SEARCH>>>\nFelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\nFelineLocomotionController.HEAD_YAW_LIMIT = 0.85;            // 头骨单独上限(rad，≈49°)\nFelineLocomotionController.HEAD_TOTAL_YAW_LIMIT = 1.7;       // 颈+头合计上限(rad，≈97°，猫科寰枢关节极限附近)\n<<<REPLACE>>>\nFelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\nFelineLocomotionController.HEAD_YAW_LIMIT = 0.85;            // 头骨单独上限(rad，≈49°)\nFelineLocomotionController.HEAD_TOTAL_YAW_LIMIT = 1.7;       // 颈+头合计上限(rad，≈97°，猫科寰枢关节极限附近)\nFelineLocomotionController.HEAD_LEVEL = HEAD_LEVEL;          // 头颈归正限位（仰头/yaw/roll 三阈值）\n\n// ==================== 运动学相位表（单一真源，场景侧 tiger.js 共用） ====================\n// 回滚点：tiger.js 侧 TIGER_MOTION_FIX=false 即不再读这些静态表/方法，\n//         退回「四肢与尾完全交给底层 update」的旧实现。\nFelineLocomotionController.LEG_PHASES = [0.25, 0.75, 0.0, 0.5]; // [FL, FR, BL, BR] 对角步序（与 LEGS 一致）\nFelineLocomotionController.SWING_RATIO = SWING;                 // 摆动期占比 0.35（支撑期 0.65）\nFelineLocomotionController.TAIL_LAG = 0.5;                      // 尾链行波每节相位延迟(rad)\nFelineLocomotionController.TAIL_BASE = 0.05;                    // 尾根摆幅(rad)\nFelineLocomotionController.TAIL_STEP = 0.045;                   // 自根到梢摆幅递增(rad/节)\n<<<END>>>\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n// 回滚：把此常量改成 false，或设 config.tiger.breathModel = false（exertion 恒 0，逐字还原旧行为）\nconst TIGER_BREATH_EXERTION = true;\n<<<REPLACE>>>\n// 回滚：把此常量改成 false，或设 config.tiger.breathModel = false（exertion 恒 0，逐字还原旧行为）\nconst TIGER_BREATH_EXERTION = true;\n\n// 运动学修正开关（回滚点，复核项：头颈朝向 / 四肢摆动相位 / 尾摆 / 抬升来源）：\n//   true  = ① 头颈每帧归正（首帧即 snap：不仰头、不拧颈、不歪头；颈不再借用躯干枢轴）\n//           ② 四肢按 ctx.gait 对角相位锁定摆动（与足迹相位表同源，行走有交替压重而非匀速平移）\n//           ③ 尾链五节行波甩动（自根到梢相位延迟 + 摆幅递增）\n//           ④ 躯干抬升只属于真实飞扑的 sin(π·arc) 平滑弧线（呼吸/步态弹跳不再把虎顶离地面）\n//   false = 还原旧实现：四肢/尾/头全交给底层 update，\"Neck\" 仍映射到躯干枢轴，呼吸+弹跳产生悬浮感\n// 回滚：把此常量改成 false，或设 config.tiger.motionFix = false\nconst TIGER_MOTION_FIX = true;\n\n// 四肢对角摆动摆幅(rad)：前肢/后肢，随 moving 线性缩放（0 静止 → 1 全速）\nconst TIGER_LIMB_SWING = { front: 0.34, hind: 0.30 };\n// 飞扑躯干抬升(m)：只在 leap>0.02 时出现，sin(π·arc) 平滑弧线，落地精确归零\nconst TIGER_POUNCE_LIFT = 0.06;\n<<<END>>>\n<<<SEARCH>>>\n    this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n<<<REPLACE>>>\n    this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n    this._headSettled = false; // 头颈归正是否已完成首帧 snap（复核：frame1 不仰头/不拧颈）\n    this._neckPivot = null;    // 真颈枢轴（找不到则头颈份额全给头骨，绝不拿躯干当颈）\n<<<END>>>\n<<<SEARCH>>>\n    const chestPivot = findPivot(/chest|rib|thorax/i);\n    const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n    const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n    const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n<<<REPLACE>>>\n    const chestPivot = findPivot(/chest|rib|thorax/i);\n    const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n    const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n    const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n    // 真颈枢轴（复核：旧实现把 boneMap[\"Neck\"] 映射到躯干 tiger-body，\n    // 瞄准/追视的 yaw 增量于是拧的是整只虎的躯干 → 「脖子拧转」。找不到颈枢轴时宁可为 null，\n    // 由 _applyHeadAim 把颈的份额并给头骨，绝不回退到躯干。）\n    const neckPivot = findPivot(/neck|throat/i);\n    this._neckPivot = neckPivot;\n<<<END>>>\n<<<SEARCH>>>\n    actor.boneMap = new Map([\n      [\"Head\", head], [\"Jaw\", head], [\"Neck\", body ?? head],\n<<<REPLACE>>>\n    actor.boneMap = new Map([\n      [\"Head\", head], [\"Jaw\", head], [\"Neck\", neckPivot ?? head],\n<<<END>>>\n<<<SEARCH>>>\n    const earOff = earObjs.map(() => ({ x: 0, z: 0 }));\n    const headOff = { rx: 0, rz: 0 };\n<<<REPLACE>>>\n    const earOff = earObjs.map(() => ({ x: 0, z: 0 }));\n    const headOff = { rx: 0, ry: 0, rz: 0 };\n    const neckOff = { rx: 0, ry: 0, rz: 0 };\n    // 四肢对角摆动 / 尾链行波的独立记账：不与 leap/rest/dig 对 legOff 的「赋值式」写入互相覆盖，\n    // 帧首 undoPose 按各自账本精确撤销，任何组合下都不跨帧累积。\n    const gaitOff = (actor.userData._poseGaitOff ??= (legs ?? []).map(() => 0));\n    const tailOff = (actor.userData._poseTailOff ??= (tailSegs ?? []).map(() => ({ y: 0 })));\n<<<END>>>\n<<<SEARCH>>>\n      if (head) {\n        if (headOff.rx) { head.rotation.x -= headOff.rx; headOff.rx = 0; }\n        if (headOff.rz) { head.rotation.z -= headOff.rz; headOff.rz = 0; }\n      }\n<<<REPLACE>>>\n      if (head) {\n        if (headOff.rx) { head.rotation.x -= headOff.rx; headOff.rx = 0; }\n        if (headOff.ry) { head.rotation.y -= headOff.ry; headOff.ry = 0; }\n        if (headOff.rz) { head.rotation.z -= headOff.rz; headOff.rz = 0; }\n      }\n      if (neckPivot) {\n        if (neckOff.rx) { neckPivot.rotation.x -= neckOff.rx; neckOff.rx = 0; }\n        if (neckOff.ry) { neckPivot.rotation.y -= neckOff.ry; neckOff.ry = 0; }\n        if (neckOff.rz) { neckPivot.rotation.z -= neckOff.rz; neckOff.rz = 0; }\n      }\n      // 四肢对角摆动 / 尾链行波偏移撤销（独立账本，帧首归零）\n      for (let i = 0; i < gaitOff.length; i++) {\n        if (gaitOff[i] && legs?.[i]) { legs[i].rotation.x -= gaitOff[i]; gaitOff[i] = 0; }\n      }\n      for (let i = 0; i < tailOff.length; i++) {\n        const S = tailSegs?.[i], o = tailOff[i];\n        if (o?.y && S) { S.rotation.y -= o.y; o.y = 0; }\n      }\n<<<END>>>\n<<<SEARCH>>>\n      if (body && (air > 0.02 || reach > 0.02)) {\n        // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n        const rx = THREE.MathUtils.clamp(-0.25 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n<<<REPLACE>>>\n      // ==================== 运动学修正（四肢对角相位 / 尾链行波） ====================\n      // 回滚：config.tiger.motionFix = false（或模块常量 TIGER_MOTION_FIX=false）→ 整段跳过，\n      //       四肢与尾完全交回底层 update，躯干抬升退回旧的「呼吸 + 步态弹跳」。\n      const motionFix = (this.config?.tiger?.motionFix ?? TIGER_MOTION_FIX) !== false;\n      const mvFix = THREE.MathUtils.clamp(ctx.moving ?? 0, 0, 1);\n      const gaitPh = Number.isFinite(ctx.gait) ? ctx.gait : 0;\n      const restFix = !!(ctx.rest && ctx.rest.w > 0.001);\n      // 落地且非飞扑/非卧息/非刨掘才锁步态相位：腾空、卧姿、刨土各有专属姿态，不能被步态冲掉\n      const groundedFix = air <= 0.02 && reach <= 0.02 && (ctx.leap ?? 0) <= 0.02;\n      if (motionFix && legs?.length && groundedFix && !restFix && !this._dig && mvFix > 0.04) {\n        for (let i = 0; i < legs.length; i++) {\n          const L = legs[i];\n          if (!L) continue;\n          // 髋角目标由 FelineLocomotionController.hipTarget 给出（与足迹相位表 LEG_PHASES 同源）：\n          // 摆动期 +amp→−amp 前扫、支撑期 −amp→+amp 后蹬，四腿按 [FL,FR,BL,BR] 对角错相。\n          // 落地沿（p 越过 SWING）与 _updatePrints 的落印判据一致 → 脚下与印痕同相。\n          // 用「向目标角混合」而非绝对赋值：保留底层 update 的肌肉质感，但相位关系由这里说了算。\n          const amp = (i < 2 ? TIGER_LIMB_SWING.front : TIGER_LIMB_SWING.hind) * mvFix;\n          const target = FelineLocomotionController.hipTarget(i, gaitPh, amp);\n          const add = THREE.MathUtils.clamp((target - L.rotation.x) * 0.5, -0.45, 0.45);\n          L.rotation.x += add;\n          gaitOff[i] = add;\n          posed = true;\n        }\n      }\n      if (motionFix && tailSegs?.length\n          && (this._curlW ?? 0) <= 0.02 && !(this._restTail && this._restTail.w > 0.02)\n          && this._markW <= 0.01 && air <= 0.02) {\n        // 尾链行波：行进锁步态相位、驻留按时间慢摆；自根到梢相位延迟 + 摆幅递增（甩鞭流体波）。\n        // 缠竹/蜷尾/气味标记是绝对 lerp 的专属尾姿态，接管时让位，避免两套尾波互相覆盖。\n        const waveT = mvFix > 0.05\n          ? gaitPh * Math.PI * 2\n          : (Number.isFinite(ctx.time) ? ctx.time : 0) * 1.4;\n        const tAmp = (0.4 + 0.6 * mvFix) * (mvFix > 0.05 ? 1 : 0.5);\n        for (let i = 0; i < tailSegs.length; i++) {\n          const S = tailSegs[i], o = tailOff[i];\n          if (!S || !o) continue;\n          const target = FelineLocomotionController.tailWave(i, waveT, tAmp);\n          const add = THREE.MathUtils.clamp((target - S.rotation.y) * 0.5, -0.4, 0.4);\n          S.rotation.y += add;\n          o.y = add;\n          posed = true;\n        }\n      }\n      if (body && (air > 0.02 || reach > 0.02)) {\n        // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n        const rx = THREE.MathUtils.clamp(-0.25 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n<<<END>>>\n<<<SEARCH>>>\n        const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n        if (body) { body.position.y += py; breathOff.py = py; }\n<<<REPLACE>>>\n        // 抬升只属于真实飞扑：巡游/奔跃期躯干不再被呼吸或步态弹跳顶离地面（杜绝「贴地悬浮」），\n        // 飞扑期用 sin(π·arc) 的平滑弧线把躯干沿体轴抬起，与组级抛物线同相、落地精确归零。\n        // 回滚：motionFix=false → 还原旧的「呼吸 30% + 喘息顶起 + 每周期两次弹跳」垂直分量。\n        const pounceK = THREE.MathUtils.clamp(ctx.leap ?? 0, 0, 1);\n        const arcU = THREE.MathUtils.clamp(Number.isFinite(ctx.arc) ? ctx.arc : 0, 0, 1);\n        const py = motionFix\n          ? (pounceK > 0.02 ? Math.sin(arcU * Math.PI) * TIGER_POUNCE_LIFT : 0)\n          : (BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant\n            + (grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0));\n        if (body) { body.position.y += py; breathOff.py = py; }\n<<<END>>>\n<<<SEARCH>>>\n      // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n      // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n      if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n<<<REPLACE>>>\n      // ==================== 头颈归正（首帧即不仰头、不拧颈） ====================\n      // 每帧（含首帧）把头骨的仰头 / yaw 拧转 / roll 侧扭压回解剖限位内；首帧直接 snap，\n      // 之后按 dt 快速缓动。卧息与飞扑期豁免（低头埋首、前指落点是刻意姿态）。\n      // 全部走 headOff/neckOff 记账，帧首 undoPose 精确撤销，不跨帧累积。\n      if (motionFix && head && groundedFix && !restFix) {\n        const HL = FelineLocomotionController.HEAD_LEVEL;\n        const k = this._headSettled\n          ? Math.min((Number.isFinite(ctx.dt) ? ctx.dt : 0.016) * 14, 1)\n          : 1; // 首帧 snap：杜绝「第一帧下巴朝天 + 拧颈」被截图\n        this._headSettled = true;\n        if (head.rotation.x < HL.pitchMin) {           // rotation.x 负 = 下巴朝天\n          const add = (HL.pitchMin - head.rotation.x) * k;\n          head.rotation.x += add; headOff.rx += add; posed = true;\n        }\n        if (Math.abs(head.rotation.y) > HL.yawMax) {   // 脖子拧转\n          const add = (Math.sign(head.rotation.y) * HL.yawMax - head.rotation.y) * k;\n          head.rotation.y += add; headOff.ry += add; posed = true;\n        }\n        if (Math.abs(head.rotation.z) > HL.rollMax) {  // 头侧扭（歪头/塌耳）\n          const add = (Math.sign(head.rotation.z) * HL.rollMax - head.rotation.z) * k;\n          head.rotation.z += add; headOff.rz += add; posed = true;\n        }\n        if (neckPivot && neckPivot !== head) {\n          if (neckPivot.rotation.x < HL.pitchMin) {\n            const add = (HL.pitchMin - neckPivot.rotation.x) * k;\n            neckPivot.rotation.x += add; neckOff.rx += add; posed = true;\n          }\n          if (Math.abs(neckPivot.rotation.y) > HL.yawMax * 1.5) {\n            const add = (Math.sign(neckPivot.rotation.y) * HL.yawMax * 1.5 - neckPivot.rotation.y) * k;\n            neckPivot.rotation.y += add; neckOff.ry += add; posed = true;\n          }\n        }\n      }\n\n      // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n      // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n      if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n<<<END>>>\n<<<SEARCH>>>\n      const neck = this.entity.boneMap.get(\"Neck\"), head = this.entity.boneMap.get(\"Head\");\n      const ay = THREE.MathUtils.clamp(yawErr, -0.9, 0.9);\n      const ap = THREE.MathUtils.clamp(-pitchErr, -0.55, 0.55); // 骨局部绕 +X 正转为低头\n      // 施加 + 解剖限位 + 按「实际生效量」记账（下帧帧首精确撤销，钳位不产生跨帧漂移）\n      this._aimApplied = this._applyHeadAim(neck, head, ay * 0.3, ay * 0.7, ap * 0.7);\n<<<REPLACE>>>\n      // 颈用真颈枢轴（旧实现取 boneMap[\"Neck\"] = 躯干 tiger-body → 整只虎被拧成麻花）\n      const neck = this._neckPivot ?? null, head = this.entity.boneMap.get(\"Head\");\n      const ay = THREE.MathUtils.clamp(yawErr, -0.9, 0.9);\n      const ap = THREE.MathUtils.clamp(-pitchErr, -0.55, 0.55); // 骨局部绕 +X 正转为低头\n      // 施加 + 解剖限位 + 按「实际生效量」记账（下帧帧首精确撤销，钳位不产生跨帧漂移）\n      // 颈枢轴缺失时把颈的份额并给头骨（受 HEAD_YAW_LIMIT 钳制），绝不退回「拿躯干当颈」\n      const nShare = neck ? 0.3 : 0, hShare = neck ? 0.7 : 1;\n      this._aimApplied = this._applyHeadAim(neck, head, ay * nShare, ay * hShare, ap * (neck ? 0.7 : 1));\n<<<END>>>\n<<<SEARCH>>>\n      const gneck = this.entity.boneMap.get(\"Neck\"), ghead = this.entity.boneMap.get(\"Head\");\n      const gay = THREE.MathUtils.clamp(gyaw, -1.25, 1.25) * w;\n      // 追视增量同样走「施加 + 解剖限位 + 实际量记账」：旧写法 head 单独可叠到 1.35+0.875≈2.2rad\n      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * 0.3, gay * 0.7, 0);\n<<<REPLACE>>>\n      const gneck = this._neckPivot ?? null, ghead = this.entity.boneMap.get(\"Head\");\n      const gay = THREE.MathUtils.clamp(gyaw, -1.25, 1.25) * w;\n      // 追视增量同样走「施加 + 解剖限位 + 实际量记账」：旧写法 head 单独可叠到 1.35+0.875≈2.2rad\n      // 同样只用真颈枢轴；缺失时份额并给头骨，不再拧躯干\n      const gnShare = gneck ? 0.3 : 0, ghShare = gneck ? 0.7 : 1;\n      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * gnShare, gay * ghShare, 0);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/bio/FelineLocomotionController.js\n+++ b/frontend/js/bio/FelineLocomotionController.js\n@@ -33,6 +33,15 @@\n   ROLL: 0.07,        // 对角支撑相侧倾(rad)\n   NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n };\n+\n+// ==================== 头颈归正限位（复核：首帧下巴朝天 / 脖子拧转） ====================\n+// 回滚点：把 HEAD_LEVEL 三个阈值改成 Infinity（pitchMin→-Infinity、yawMax/rollMax→Infinity），\n+//         即还原旧实现「头颈姿态完全交给底层 update 与上层瞄准增量，无任何解剖下限」。\n+const HEAD_LEVEL = {\n+  pitchMin: -0.05,   // 允许的最大仰头量(rad)：rotation.x 负=下巴朝天，超过即压回水平\n+  yawMax: 0.12,      // 允许的头骨 yaw 残留(rad)：静止/巡游期不该有拧颈\n+  rollMax: 0.10,     // 允许的头侧扭(rad)：歪头/塌耳超限即压回\n+};\n // 呼吸相位累积器：频率随耗氧连续变化，直接用 t*hz 会在变速瞬间跳相，故按帧积分\n const _breathPhase = new WeakMap();\n // 支撑相承重曲线：摆动期 0、支撑期中段 1（对角体重转移的唯一输入）\n@@ -70,6 +79,25 @@\n     };\n   }\n \n+  /** 对角步态髋角目标(rad)：i=0..3 → [FL, FR, BL, BR]，相位取 LEG_PHASES。\n+   *  摆动期 +amp→−amp（腿由后向前扫）、支撑期 −amp→+amp（蹬地后摆），smoothstep 缓动防折线感。\n+   *  约定 rotation.x 正=向后摆、负=向前摆（与 _gait / _leapPose 同）。 */\n+  static hipTarget(i, gait, amp) {\n+    const ph = FelineLocomotionController.LEG_PHASES[i] ?? 0;\n+    const p = ((gait + ph) % 1 + 1) % 1;\n+    const sw = FelineLocomotionController.SWING_RATIO;\n+    const ease = (x) => x * x * (3 - 2 * x);\n+    return p < sw\n+      ? amp * (1 - 2 * ease(p / sw))\n+      : amp * (2 * ease((p - sw) / (1 - sw)) - 1);\n+  }\n+\n+  /** 尾链行波目标 yaw(rad)：第 i 节（0 起）相对波前延迟 TAIL_LAG，摆幅自根到梢递增（甩鞭流体波）。 */\n+  static tailWave(i, waveT, amp) {\n+    return Math.sin(waveT - i * FelineLocomotionController.TAIL_LAG)\n+      * (FelineLocomotionController.TAIL_BASE + i * FelineLocomotionController.TAIL_STEP) * amp;\n+  }\n+\n   static update(boneMap, ctx) {\n     if (!boneMap || boneMap.size === 0) return;\n     const { time: t, dt, state, gait: gaitRaw, moving = 1, anatomyType = \"DIGITIGRADE\",\n@@ -209,6 +237,11 @@\n     // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n     if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n     if (Head) Head.rotation.y = THREE.MathUtils.clamp(Head.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n+    // 头颈归正（与场景侧 tiger.js 同一判据 HEAD_LEVEL）：非咆哮态不允许「下巴朝天」。\n+    // rotation.x 负=仰头；ROAR 是刻意昂首，豁免。回滚：HEAD_LEVEL.pitchMin 改 -Infinity。\n+    if (Head && state !== \"ROAR\" && Head.rotation.x < HEAD_LEVEL.pitchMin) {\n+      Head.rotation.x = HEAD_LEVEL.pitchMin;\n+    }\n \n     // —— 尾：五节链甩鞭 —— 行进与步态耦合、驻足以时间摆动；\n     // 根→梢相位延迟 0.45rad、振幅递增（甩鞭流体波浪），尾尖保持上翘\n@@ -466,3 +499,13 @@\n FelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\n FelineLocomotionController.HEAD_YAW_LIMIT = 0.85;            // 头骨单独上限(rad，≈49°)\n FelineLocomotionController.HEAD_TOTAL_YAW_LIMIT = 1.7;       // 颈+头合计上限(rad，≈97°，猫科寰枢关节极限附近)\n+FelineLocomotionController.HEAD_LEVEL = HEAD_LEVEL;          // 头颈归正限位（仰头/yaw/roll 三阈值）\n+\n+// ==================== 运动学相位表（单一真源，场景侧 tiger.js 共用） ====================\n+// 回滚点：tiger.js 侧 TIGER_MOTION_FIX=false 即不再读这些静态表/方法，\n+//         退回「四肢与尾完全交给底层 update」的旧实现。\n+FelineLocomotionController.LEG_PHASES = [0.25, 0.75, 0.0, 0.5]; // [FL, FR, BL, BR] 对角步序（与 LEGS 一致）\n+FelineLocomotionController.SWING_RATIO = SWING;                 // 摆动期占比 0.35（支撑期 0.65）\n+FelineLocomotionController.TAIL_LAG = 0.5;                      // 尾链行波每节相位延迟(rad)\n+FelineLocomotionController.TAIL_BASE = 0.05;                    // 尾根摆幅(rad)\n+FelineLocomotionController.TAIL_STEP = 0.045;                   // 自根到梢摆幅递增(rad/节)\n\n--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -205,6 +205,20 @@\n //   false = 旧实现：呼吸恒 1.7rad/s 且只作用于 Root 的 Y 平移，无胸腹扩张、无喘息、无体重转移。\n // 回滚：把此常量改成 false，或设 config.tiger.breathModel = false（exertion 恒 0，逐字还原旧行为）\n const TIGER_BREATH_EXERTION = true;\n+\n+// 运动学修正开关（回滚点，复核项：头颈朝向 / 四肢摆动相位 / 尾摆 / 抬升来源）：\n+//   true  = ① 头颈每帧归正（首帧即 snap：不仰头、不拧颈、不歪头；颈不再借用躯干枢轴）\n+//           ② 四肢按 ctx.gait 对角相位锁定摆动（与足迹相位表同源，行走有交替压重而非匀速平移）\n+//           ③ 尾链五节行波甩动（自根到梢相位延迟 + 摆幅递增）\n+//           ④ 躯干抬升只属于真实飞扑的 sin(π·arc) 平滑弧线（呼吸/步态弹跳不再把虎顶离地面）\n+//   false = 还原旧实现：四肢/尾/头全交给底层 update，\"Neck\" 仍映射到躯干枢轴，呼吸+弹跳产生悬浮感\n+// 回滚：把此常量改成 false，或设 config.tiger.motionFix = false\n+const TIGER_MOTION_FIX = true;\n+\n+// 四肢对角摆动摆幅(rad)：前肢/后肢，随 moving 线性缩放（0 静止 → 1 全速）\n+const TIGER_LIMB_SWING = { front: 0.34, hind: 0.30 };\n+// 飞扑躯干抬升(m)：只在 leap>0.02 时出现，sin(π·arc) 平滑弧线，落地精确归零\n+const TIGER_POUNCE_LIFT = 0.06;\n \n // 头颈 yaw 解剖限位开关（回滚点）：\n //   true  = 瞄准/追视增量施加后再钳「颈单独 / 头单独 / 颈+头合计」，杜绝脖子被拧到 150°；\n@@ -244,6 +258,8 @@\n     this._restClock = 0;      // 卧息内呼吸相位时钟\n     this._energy = 0.72;      // 捕猎能量 0..1：移动/捕猎消耗、浅睡回补，决定卧息触发与时长\n     this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n+    this._headSettled = false; // 头颈归正是否已完成首帧 snap（复核：frame1 不仰头/不拧颈）\n+    this._neckPivot = null;    // 真颈枢轴（找不到则头颈份额全给头骨，绝不拿躯干当颈）\n     this._distWalked = 0;     // 累计移动里程（米）：超过阈值才允许卧息\n     this.obstacles = []; // 岩石刚体碰撞圈（由 main.js 注入 env.rockObstacles）\n     this.role = \"adult\"; // \"adult\" | \"cub\"（main.js 建 family 时改写为 cub）\n@@ -273,6 +289,11 @@\n     const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n     const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n     const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n+    // 真颈枢轴（复核：旧实现把 boneMap[\"Neck\"] 映射到躯干 tiger-body，\n+    // 瞄准/追视的 yaw 增量于是拧的是整只虎的躯干 → 「脖子拧转」。找不到颈枢轴时宁可为 null，\n+    // 由 _applyHeadAim 把颈的份额并给头骨，绝不回退到躯干。）\n+    const neckPivot = findPivot(/neck|throat/i);\n+    this._neckPivot = neckPivot;\n     const bodyBaseScale = body ? body.scale.clone() : null;\n     // 肋腹扩张用有界缩放：仅当躯干枢轴不挂四肢/头/尾时才安全（否则会连腿一起放大）\n     const isDescOf = (child, parent) => {\n@@ -291,7 +312,7 @@\n       return a;\n     };\n     actor.boneMap = new Map([\n-      [\"Head\", head], [\"Jaw\", head], [\"Neck\", body ?? head],\n+      [\"Head\", head], [\"Jaw\", head], [\"Neck\", neckPivot ?? head],\n       [\"FLFoot\", footAnchor(legs?.[0])], [\"FRFoot\", footAnchor(legs?.[1])],\n       [\"BLFoot\", footAnchor(legs?.[2])], [\"BRFoot\", footAnchor(legs?.[3])],\n       ...tailSegs.slice(0, 5).map((j, i) => [`Tail${i + 1}`, j]),\n@@ -309,7 +330,12 @@\n       if (o !== actor && earObjs.length < 4 && /ear/i.test(o.name || \"\")) earObjs.push(o);\n     });\n     const earOff = earObjs.map(() => ({ x: 0, z: 0 }));\n-    const headOff = { rx: 0, rz: 0 };\n+    const headOff = { rx: 0, ry: 0, rz: 0 };\n+    const neckOff = { rx: 0, ry: 0, rz: 0 };\n+    // 四肢对角摆动 / 尾链行波的独立记账：不与 leap/rest/dig 对 legOff 的「赋值式」写入互相覆盖，\n+    // 帧首 undoPose 按各自账本精确撤销，任何组合下都不跨帧累积。\n+    const gaitOff = (actor.userData._poseGaitOff ??= (legs ?? []).map(() => 0));\n+    const tailOff = (actor.userData._poseTailOff ??= (tailSegs ?? []).map(() => ({ y: 0 })));\n     // 呼吸/喘息偏移记账（issue tiger-motion-4）：与姿态偏移同一套「帧首撤销」机制，\n     // 保证胸腹俯仰、躯干起伏、肋腹缩放、体重转移侧倾、下颌开度都不跨帧累积（不碎片化）。\n     const breathOff = (actor.userData._poseBreathOff ??= { rx: 0, py: 0, rz: 0, sx: 1, sy: 1, sz: 1 });\n@@ -327,8 +353,22 @@\n       }\n       if (head) {\n         if (headOff.rx) { head.rotation.x -= headOff.rx; headOff.rx = 0; }\n+        if (headOff.ry) { head.rotation.y -= headOff.ry; headOff.ry = 0; }\n         if (headOff.rz) { head.rotation.z -= headOff.rz; headOff.rz = 0; }\n       }\n+      if (neckPivot) {\n+        if (neckOff.rx) { neckPivot.rotation.x -= neckOff.rx; neckOff.rx = 0; }\n+        if (neckOff.ry) { neckPivot.rotation.y -= neckOff.ry; neckOff.ry = 0; }\n+        if (neckOff.rz) { neckPivot.rotation.z -= neckOff.rz; neckOff.rz = 0; }\n+      }\n+      // 四肢对角摆动 / 尾链行波偏移撤销（独立账本，帧首归零）\n+      for (let i = 0; i < gaitOff.length; i++) {\n+        if (gaitOff[i] && legs?.[i]) { legs[i].rotation.x -= gaitOff[i]; gaitOff[i] = 0; }\n+      }\n+      for (let i = 0; i < tailOff.length; i++) {\n+        const S = tailSegs?.[i], o = tailOff[i];\n+        if (o?.y && S) { S.rotation.y -= o.y; o.y = 0; }\n+      }\n       for (let i = 0; i < earOff.length; i++) {\n         const e = earObjs[i], o = earOff[i];\n         if (!e) continue;\n@@ -390,6 +430,50 @@\n           else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n         }\n         posed = true;\n+      }\n+      // ==================== 运动学修正（四肢对角相位 / 尾链行波） ====================\n+      // 回滚：config.tiger.motionFix = false（或模块常量 TIGER_MOTION_FIX=false）→ 整段跳过，\n+      //       四肢与尾完全交回底层 update，躯干抬升退回旧的「呼吸 + 步态弹跳」。\n+      const motionFix = (this.config?.tiger?.motionFix ?? TIGER_MOTION_FIX) !== false;\n+      const mvFix = THREE.MathUtils.clamp(ctx.moving ?? 0, 0, 1);\n+      const gaitPh = Number.isFinite(ctx.gait) ? ctx.gait : 0;\n+      const restFix = !!(ctx.rest && ctx.rest.w > 0.001);\n+      // 落地且非飞扑/非卧息/非刨掘才锁步态相位：腾空、卧姿、刨土各有专属姿态，不能被步态冲掉\n+      const groundedFix = air <= 0.02 && reach <= 0.02 && (ctx.leap ?? 0) <= 0.02;\n+      if (motionFix && legs?.length && groundedFix && !restFix && !this._dig && mvFix > 0.04) {\n+        for (let i = 0; i < legs.length; i++) {\n+          const L = legs[i];\n+          if (!L) continue;\n+          // 髋角目标由 FelineLocomotionController.hipTarget 给出（与足迹相位表 LEG_PHASES 同源）：\n+          // 摆动期 +amp→−amp 前扫、支撑期 −amp→+amp 后蹬，四腿按 [FL,FR,BL,BR] 对角错相。\n+          // 落地沿（p 越过 SWING）与 _updatePrints 的落印判据一致 → 脚下与印痕同相。\n+          // 用「向目标角混合」而非绝对赋值：保留底层 update 的肌肉质感，但相位关系由这里说了算。\n+          const amp = (i < 2 ? TIGER_LIMB_SWING.front : TIGER_LIMB_SWING.hind) * mvFix;\n+          const target = FelineLocomotionController.hipTarget(i, gaitPh, amp);\n+          const add = THREE.MathUtils.clamp((target - L.rotation.x) * 0.5, -0.45, 0.45);\n+          L.rotation.x += add;\n+          gaitOff[i] = add;\n+          posed = true;\n+        }\n+      }\n+      if (motionFix && tailSegs?.length\n+          && (this._curlW ?? 0) <= 0.02 && !(this._restTail && this._restTail.w > 0.02)\n+          && this._markW <= 0.01 && air <= 0.02) {\n+        // 尾链行波：行进锁步态相位、驻留按时间慢摆；自根到梢相位延迟 + 摆幅递增（甩鞭流体波）。\n+        // 缠竹/蜷尾/气味标记是绝对 lerp 的专属尾姿态，接管时让位，避免两套尾波互相覆盖。\n+        const waveT = mvFix > 0.05\n+          ? gaitPh * Math.PI * 2\n+          : (Number.isFinite(ctx.time) ? ctx.time : 0) * 1.4;\n+        const tAmp = (0.4 + 0.6 * mvFix) * (mvFix > 0.05 ? 1 : 0.5);\n+        for (let i = 0; i < tailSegs.length; i++) {\n+          const S = tailSegs[i], o = tailOff[i];\n+          if (!S || !o) continue;\n+          const target = FelineLocomotionController.tailWave(i, waveT, tAmp);\n+          const add = THREE.MathUtils.clamp((target - S.rotation.y) * 0.5, -0.4, 0.4);\n+          S.rotation.y += add;\n+          o.y = add;\n+          posed = true;\n+        }\n       }\n       if (body && (air > 0.02 || reach > 0.02)) {\n         // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n@@ -474,8 +558,15 @@\n         if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx = midR; }\n         // 躯干起伏：呼吸只留 30% 给 Root，其余由胸腹承担；喘息期胸廓扩张把躯干额外顶起；\n         // 再叠每周期两次的体重转移弹跳（对角步态两次承重，不再拿脊椎 yaw 波当弹跳源）\n-        const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n-        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n+        // 抬升只属于真实飞扑：巡游/奔跃期躯干不再被呼吸或步态弹跳顶离地面（杜绝「贴地悬浮」），\n+        // 飞扑期用 sin(π·arc) 的平滑弧线把躯干沿体轴抬起，与组级抛物线同相、落地精确归零。\n+        // 回滚：motionFix=false → 还原旧的「呼吸 30% + 喘息顶起 + 每周期两次弹跳」垂直分量。\n+        const pounceK = THREE.MathUtils.clamp(ctx.leap ?? 0, 0, 1);\n+        const arcU = THREE.MathUtils.clamp(Number.isFinite(ctx.arc) ? ctx.arc : 0, 0, 1);\n+        const py = motionFix\n+          ? (pounceK > 0.02 ? Math.sin(arcU * Math.PI) * TIGER_POUNCE_LIFT : 0)\n+          : (BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant\n+            + (grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0));\n         if (body) { body.position.y += py; breathOff.py = py; }\n         // 肋腹扩张：躯干枢轴不含四肢/头/尾时才做有界缩放（否则退化为俯仰+起伏）\n         if (body && breathScaleOk) {\n@@ -503,6 +594,40 @@\n           headOff.rx += nod;\n         }\n         posed = true; // 枢轴被呼吸改过：必须重解 V3 蒙皮，否则外皮跟不上胸腹起伏\n+      }\n+\n+      // ==================== 头颈归正（首帧即不仰头、不拧颈） ====================\n+      // 每帧（含首帧）把头骨的仰头 / yaw 拧转 / roll 侧扭压回解剖限位内；首帧直接 snap，\n+      // 之后按 dt 快速缓动。卧息与飞扑期豁免（低头埋首、前指落点是刻意姿态）。\n+      // 全部走 headOff/neckOff 记账，帧首 undoPose 精确撤销，不跨帧累积。\n+      if (motionFix && head && groundedFix && !restFix) {\n+        const HL = FelineLocomotionController.HEAD_LEVEL;\n+        const k = this._headSettled\n+          ? Math.min((Number.isFinite(ctx.dt) ? ctx.dt : 0.016) * 14, 1)\n+          : 1; // 首帧 snap：杜绝「第一帧下巴朝天 + 拧颈」被截图\n+        this._headSettled = true;\n+        if (head.rotation.x < HL.pitchMin) {           // rotation.x 负 = 下巴朝天\n+          const add = (HL.pitchMin - head.rotation.x) * k;\n+          head.rotation.x += add; headOff.rx += add; posed = true;\n+        }\n+        if (Math.abs(head.rotation.y) > HL.yawMax) {   // 脖子拧转\n+          const add = (Math.sign(head.rotation.y) * HL.yawMax - head.rotation.y) * k;\n+          head.rotation.y += add; headOff.ry += add; posed = true;\n+        }\n+        if (Math.abs(head.rotation.z) > HL.rollMax) {  // 头侧扭（歪头/塌耳）\n+          const add = (Math.sign(head.rotation.z) * HL.rollMax - head.rotation.z) * k;\n+          head.rotation.z += add; headOff.rz += add; posed = true;\n+        }\n+        if (neckPivot && neckPivot !== head) {\n+          if (neckPivot.rotation.x < HL.pitchMin) {\n+            const add = (HL.pitchMin - neckPivot.rotation.x) * k;\n+            neckPivot.rotation.x += add; neckOff.rx += add; posed = true;\n+          }\n+          if (Math.abs(neckPivot.rotation.y) > HL.yawMax * 1.5) {\n+            const add = (Math.sign(neckPivot.rotation.y) * HL.yawMax * 1.5 - neckPivot.rotation.y) * k;\n+            neckPivot.rotation.y += add; neckOff.ry += add; posed = true;\n+          }\n+        }\n       }\n \n       // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n@@ -1755,11 +1880,14 @@\n       const dy = huntPrey.pos.y - (gp.y + 1.0); // 猎物相对头高（≈1m）的仰角\n       const yawErr = shortestAngle(this.group.rotation.y, Math.atan2(dx, dz));\n       const pitchErr = Math.atan2(dy, Math.max(Math.hypot(dx, dz), 1e-3));\n-      const neck = this.entity.boneMap.get(\"Neck\"), head = this.entity.boneMap.get(\"Head\");\n+      // 颈用真颈枢轴（旧实现取 boneMap[\"Neck\"] = 躯干 tiger-body → 整只虎被拧成麻花）\n+      const neck = this._neckPivot ?? null, head = this.entity.boneMap.get(\"Head\");\n       const ay = THREE.MathUtils.clamp(yawErr, -0.9, 0.9);\n       const ap = THREE.MathUtils.clamp(-pitchErr, -0.55, 0.55); // 骨局部绕 +X 正转为低头\n       // 施加 + 解剖限位 + 按「实际生效量」记账（下帧帧首精确撤销，钳位不产生跨帧漂移）\n-      this._aimApplied = this._applyHeadAim(neck, head, ay * 0.3, ay * 0.7, ap * 0.7);\n+      // 颈枢轴缺失时把颈的份额并给头骨（受 HEAD_YAW_LIMIT 钳制），绝不退回「拿躯干当颈」\n+      const nShare = neck ? 0.3 : 0, hShare = neck ? 0.7 : 1;\n+      this._aimApplied = this._applyHeadAim(neck, head, ay * nShare, ay * hShare, ap * (neck ? 0.7 : 1));\n       this._gaze = null; // 重新锁定猎物：扑空追视作废\n     } else if (this._gaze) {\n       // 扑空追视：身体已定住，颈/头骨缓转盯向猎物飞走的方向——缓入(0→0.34)→定住→缓出(0.8→1)，\n@@ -1770,10 +1898,12 @@\n       const w = THREE.MathUtils.smoothstep(k, 0, 0.34) * (1 - THREE.MathUtils.smoothstep(k, 0.8, 1));\n       const gdx = G.at.x - gp.x, gdz = G.at.z - gp.z;\n       const gyaw = shortestAngle(this.group.rotation.y, Math.atan2(gdx, gdz));\n-      const gneck = this.entity.boneMap.get(\"Neck\"), ghead = this.entity.boneMap.get(\"Head\");\n+      const gneck = this._neckPivot ?? null, ghead = this.entity.boneMap.get(\"Head\");\n       const gay = THREE.MathUtils.clamp(gyaw, -1.25, 1.25) * w;\n       // 追视增量同样走「施加 + 解剖限位 + 实际量记账」：旧写法 head 单独可叠到 1.35+0.875≈2.2rad\n-      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * 0.3, gay * 0.7, 0);\n+      // 同样只用真颈枢轴；缺失时份额并给头骨，不再拧躯干\n+      const gnShare = gneck ? 0.3 : 0, ghShare = gneck ? 0.7 : 1;\n+      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * gnShare, gay * ghShare, 0);\n       if (G.t >= G.dur) this._gaze = null;\n     }\n \n",
+  "summary": "PLAN（根因与修法）：\n1. 头颈：`boneMap[\"Neck\"]` 被映射到躯干枢轴 `tiger-body`，瞄准/追视 yaw 增量拧的是整只虎；头骨无俯仰/yaw/roll 限位 → 首帧下巴朝天+拧颈。改为真颈枢轴（缺失则份额并给头），并每帧（首帧 snap）压回解剖限位。\n2. 四肢：底层摆腿与 `ctx.gait` 不同源。新增按 `LEG_PHASES`（与足迹相位表同源）锁相的髋角混合，独立记账 `_poseGaitOff`，帧首撤销不累积。\n3. 尾：无行波。新增五节相位延迟+摆幅递增甩尾；缠竹/蜷尾/标记期让位。\n4. 抬升：呼吸+步态弹跳每帧把躯干顶离地面。改为只有 `leap>0.02` 时按 `sin(π·arc)` 平滑抬起，落地归零。\n5. 回滚：`TIGER_MOTION_FIX=false` 或 `config.tiger.motionFix=false`；控制器侧仅新增静态表/方法与一个非咆哮态俯仰下限。\n6. 导出签名不变（`FelineLocomotionController`、`Tiger`、`paintGeometry`、`enforceTigerGroundFloor` 名称与参数原样）。",
+  "issue": {
+    "id": "tiger-motion-4",
+    "dimension": "habit",
+    "title": "呼吸与耗氧完全解耦：剧烈扑击后不喘息，呼吸只体现为 Root 的 8mm 上下浮动",
+    "evidence": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "quote": "root.position.y = root.userData.baseY + Math.sin(t * 1.7) * 0.008 + Math.abs(wave) * 0.02 * sway * spineAmp;"
+    },
+    "why_wrong": "三处不对：(a) 呼吸频率恒为 1.7rad/s≈0.27Hz（16 次/分），无论静息还是刚奔袭完 30 米都一样——200kg 猫科在 EPOC 恢复期呼吸率会升到 60~100 次/分并持续 10~20 秒，这是观众判断'这动物是活的'最强信号之一；(b) 呼吸只作用于 Root 的整体 Y 平移，胸廓/腹壁没有任何扩张，等于'整只虎在轻微上下飘'；(c) 垂直浮动用 `Math.abs(wave)`（脊椎 yaw 波）驱动，把扭转振幅当成弹跳来源，物理上无因果，且每周期只弹一次，而四足对角步态每周期应有两次体重转移。",
+    "goal": "引入耗氧-恢复模型：运动后喘息、胸腹扩张可见、体重转移与步态同相。",
+    "change": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "approach": "1) 新增 `ctx.exertion`（tiger.js 在 gallop/leap 时 +=dt*1.5，其余 -dt/8，clamp 0..1）。2) 呼吸频率 `breathHz = lerp(0.27, 1.4, exertion)`，振幅 `lerp(0.008, 0.03, exertion)`；喘息时 `Jaw.rotation.x` 目标由 0.03 提到 0.12 并叠加高频抖动。3) 呼吸驱动改为胸腹：`Chest.rotation.x += breath*0.05`、`Mid.rotation.x -= breath*0.03`，Root 只保留 30% 分量。4) 垂直浮动改为 `Math.abs(Math.sin(gait*Math.PI*2))`（每周期两次）并叠加对角腿支撑相的侧倾 `root.rotation.z`。"
+    },
+    "visible_effect": "扑空后虎会站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后才恢复巡游；行走时身体有左右交替的体重转移而非匀速平移。",
+    "priority": 2,
+    "risk": "新增 ctx 字段可选，缺省 exertion=0 时行为与现状一致；回滚点：呼吸项系数抽为常量。",
+    "quote_verified": true
+  },
+  "evidence": "REJECTED g20: only breathing/pant, zero limb/tail/head-init fix. User: limbs static, tail static, head reversed chin up first 30s, neck twisted, sudden lift.",
+  "notes": "IGNORE breathing issue card. ONLY fix: 1 head/neck correct orientation frame1 no chin-up no twist; 2 four limbs swing phase while moving; 3 tail sway; 4 lift only real pounce smooth arc. Diff MUST touch limb/gait/tail/head code. HARD test >=180s sample limb phase tail angle head pitch height zero errors fps.",
+  "previewUrl": "/frontend/evo/tiger-motion-g21-mxl3v7kc/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g19-mxkxiimj/tiger.html",
+  "createdAt": "2026-12-13T00:28:31.884Z",
+  "finishedAt": "2026-12-13T00:37:32.305Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 21443
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 117438
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "added": 43,
+      "removed": 0,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 138,
+      "removed": 8,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T00:43:52.950Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxl4ey9f"
+  }
+}

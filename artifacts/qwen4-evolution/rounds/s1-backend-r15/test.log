@@ -1,0 +1,31 @@
+PASS state 返回资产与诊断
+PASS state 含 generations 与 plan.vision
+PASS overlay base 回落原文件
+PASS overlay base/tiger.html
+PASS 目录穿越被拒
+PASS 原静态路由仍工作
+PASS 原 /api/llm/status 仍工作
+PASS 未知资产 404
+PASS evolve 返回 202 + genId
+PASS 进化任务完成 status=done (实际 done )
+PASS generation diff 含补丁
+PASS generation files 列出改动文件
+FAIL 候选代覆盖层返回改后文件
+PASS 候选代未改文件回落原文件
+PASS 预览阶段原文件未改动
+PASS 语法闸门触发自修复后成功 (attempts=2, status=done)
+PASS promote 写回原文件
+PASS promote 生成备份目录
+PASS state.live 记录晋升
+PASS rollback 字节级恢复原文件
+PASS score 写入
+PASS state.scores 可读回
+PASS IE 快照缓存往返
+PASS 审计日志存在
+
+服务端输出末尾:
+static-server: http://localhost:8942/ root=/private/tmp/tib-evo-test qwen=http://127.0.0.1:8081
+
+
+1 项失败
+

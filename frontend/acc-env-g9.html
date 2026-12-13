@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><title>acc environment g9</title><style>body{margin:0}iframe{width:100vw;height:86vh;border:0}#o{font:13px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting g9...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'environment-g9-mxm2u7lc'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d||!d.tiger||!d.tiger.group)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[]};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<135)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ // find taihuV3 rocks + dbg keys
+ const rocks=[];
+ try{const scene=d.scene||(d.env&&d.env.scene);
+  if(scene)scene.traverse(m=>{if(m.isMesh&&m.geometry&&m.geometry.userData&&m.geometry.userData.taihuV3){
+   const p=new (Object.getPrototypeOf(m.position).constructor)();m.getWorldPosition(p);
+   rocks.push({x:+p.x.toFixed(1),y:+p.y.toFixed(2),z:+p.z.toFixed(1),sx:+m.scale.x.toFixed(2),sy:+m.scale.y.toFixed(2),verts:m.geometry.attributes.position.count});}});}catch(e){A.errors.push('traverse '+e)}
+ rocks.sort((a,b)=>b.sx-a.sx);
+ A.rocks=rocks;A.dbgKeys=Object.keys(d);
+ // camera to main rock group (-21,-27) close-up, several angles over time
+ const cam=d.camera||(d.env&&d.env.camera);
+ const tgt=rocks[0]||{x:-21,y:1,z:-27};
+ const views=[[9,3.5,9],[-9,3,7],[7,2.5,-9],[0,4,12]];
+ let vi=0;
+ function setCam(){if(!cam)return;const v=views[vi%views.length];vi++;
+  cam.position.set(tgt.x+v[0],tgt.y+v[1],tgt.z+v[2]);cam.lookAt(tgt.x,tgt.y+0.8,tgt.z);
+  if(d.controls){d.controls.target.set(tgt.x,tgt.y+0.8,tgt.z);d.controls.update&&d.controls.update();}}
+ setCam();
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000;
+  if(el>5&&Math.floor(el)%12===0)setCam();
+  o.textContent='ACC env-g9 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+' view='+vi+'\ndbgKeys='+A.dbgKeys.join(',')+'\nrocks('+rocks.length+')='+JSON.stringify(rocks.slice(0,8));
+  if(el>=130){clearInterval(iv);
+   const sum={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,errors:A.errors,rockCount:rocks.length,bigRocks:rocks.slice(0,6),dbgKeys:A.dbgKeys};
+   document.title='ACC_DONE environment-g9';o.textContent='ACC_DONE '+JSON.stringify(sum);}
+ },1000);
+}
+</script>

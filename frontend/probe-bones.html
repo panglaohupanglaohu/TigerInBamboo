@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>probe bones</title><pre id=o>loading</pre><script>
+const o=document.getElementById('o');const f=document.createElement('iframe');f.src='tiger.html';f.style.width='100vw';f.style.height='80vh';document.body.appendChild(f);
+const iv=setInterval(()=>{try{const d=f.contentWindow.__dbg;if(!d||!d.rabbit)return;clearInterval(iv);
+const bm=d.rabbit.entity.boneMap;const keys=typeof bm.keys==='function'?[...bm.keys()]:Object.keys(bm);
+o.textContent='BONES '+JSON.stringify(keys)+' anatomyType='+d.rabbit.entity.anatomyType;document.title='PROBE_DONE';}catch(e){o.textContent='ERR '+e;}},500);
+</script>

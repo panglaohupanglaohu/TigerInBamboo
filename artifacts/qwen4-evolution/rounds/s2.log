@@ -1,0 +1,37 @@
+[01:00:43] s2-frontend r1 prompt 22850 chars
+{"round": 1, "latency": 152.2, "finish": "length", "usage": {"prompt_tokens": 9028, "completion_tokens": 20000, "total_tokens": 29028, "prompt_tokens_details": {"cached_tokens": 9024}, "completion_tokens_details": {"reasoning_tokens": 7259}}, "applied": [{"path": "frontend/js/evolution/evolution.js", "ok": true, "mode": "file", "bytes": 23496}, {"path": "frontend/css/evolution.css", "ok": true, "mode": "file", "bytes": 8398}, {"path": "frontend/engine.html", "ok": true, "mode": "patch", "search_head": "  <link rel=\"stylesheet\" href=\"css/style.css\" />"}, {"path": "frontend/engine.html", "ok": true, "mode": "patch", "search_head": "  </header>\n\n  <h2>四问 <small>引擎对每个域都要回答这四件事</small></h2>"}, {"path": "frontend/engine.html", "ok": true, "mode": "patch", "search_head": "  <iframe id=\"stageFrame\" title=\"竹虎溪涧图 · 画境\"></iframe>\n</div>"}, {"path": "frontend/engine.html", "ok": true, "mode": "patch", "search_head": "  import { DOMAINS, LOOP, IE_CHANNEL, TIMING, PRACTICES } from \"./js/interactive"}, {"path": "frontend/engine.html", "ok": true, "mode": "patch", "search_head": "  ch.onmessage = (e) => { if (e.data?.type === \"state\") render(e.data.state); };"}, {"path": "frontend/engine.html", "ok": true, "mode": "patch", "search_head": "  setInterval(() => {\n    if (performance.now() - lastSeen > 4000) {\n      $(\"pi"}], "test_exit": 1}
+
+/bin/sh: frontend/js/evolution/stageLink.js: No such file or directory
+
+[01:03:15] s2-frontend r2 prompt 57649 chars
+{"round": 2, "latency": 15.5, "finish": "stop", "usage": {"prompt_tokens": 21166, "completion_tokens": 1052, "total_tokens": 22218, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 305}}, "applied": [{"path": "frontend/js/evolution/stageLink.js", "ok": true, "mode": "file", "bytes": 1678}, {"path": "frontend/tiger.html", "ok": true, "mode": "patch", "search_head": "<script type=\"module\" src=\"js/main.js\"></script>"}], "test_exit": 0}
+PASS subnav 有 Evolution 入口
+PASS 默认显示 Interactive Engine 视图
+PASS window.EvoBus 在 engine 视图即已存在
+PASS hash 路由 #evolution
+PASS 切换后显示 Evolution 隐藏 Engine
+PASS #evo-vision 展示 Qwen4 vision
+PASS #evo-assets 9 个资产 (实际 9)
+PASS tiger-skin 诊断卡 ≥4 (实际 7)
+PASS 每张诊断卡有进化按钮
+PASS 诊断卡显示中文维度
+PASS 存在 #evo-job
+PASS 存在 #evo-lineage
+PASS 存在 #evo-compare
+PASS 存在 #evo-diff
+PASS 存在 #evo-actions
+PASS 存在 #evo-score
+PASS 存在 #evo-ie
+PASS 存在 #evoStageA
+PASS 存在 #evoStageB
+PASS 存在 #evoLoadCompare
+PASS 存在 #evoPromote
+PASS 存在 #evoRollback
+PASS 有同步随虎机位按钮
+PASS IE 状态经 EvoBus 显示在 #evo-ie
+PASS 可切回 Engine
+PASS 无 pageerror/console error: 
+ALL PASS
+
+
+STAGE PASS

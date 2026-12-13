@@ -1,0 +1,199 @@
+{
+  "genId": "tiger-motion-g5-mxjrj4m2",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-5",
+  "gen": 5,
+  "parent": "tiger-motion-g4-mxjrc7tr",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T01:55:26.618Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T01:56:56.644Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T01:56:56.644Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-12T01:56:56.644Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T01:58:05.063Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T01:58:05.096Z",
+      "msg": "syntax gate failed (round 1, base=fresh)"
+    },
+    {
+      "t": "2026-12-12T01:58:33.158Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T01:58:33.192Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T01:58:33.194Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 68418,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 23388,
+        "completion_tokens": 7875,
+        "total_tokens": 31263,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5559
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:309\n  _buildPath() {\n               ^\n\nSyntaxError: Unexpected token '{'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 17245,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）\n1. tick 顶部在任何姿态叠加前快照静止基准（actor/body/head 的 scale、body 的 y/rotX、head 的 rotX）。\n2. 躯干俯仰与匍匐下沉改为每帧绝对写入并在无姿态时复位——修掉扑跃后残留的\"压扁贴地/拉长\"。\n3. 头颈补偿同样绝对写入 + 复位，并加头 scale 守卫，避免\"头糊/头被拉大\"。\n4. 扑跃收拢段减小折腿量、放宽膝腕限幅、加大肩髋侧展，侧视/俯视可数出四条腿。\n5. 白爪上限常量 PAW_WHITE_MAX，配合已有 BELLY_WHITE_MAX 压住雪景白碎片剪影。\n6. 回滚：POSE_SILHOUETTE_FIX=false 还原原始增量分支；BELLY_WHITE_MAX=1、PAW_WHITE_MAX=1 还原原腹白/白爪强度。\n\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n// 腹白上限（tiger-motion-5）：雪景下白腹/白袜不得主导剪影。置 1 即回滚到原腹白强度。\nconst BELLY_WHITE_MAX = 0.65;\n<<<REPLACE>>>\n// 腹白上限（tiger-motion-5）：雪景下白腹/白袜不得主导剪影。置 1 即回滚到原腹白强度。\nconst BELLY_WHITE_MAX = 0.65;\n\n// 白爪上限（tiger-motion-5）：雪景下四只白袜在侧/顶视会连成\"白碎片\"主导剪影。\n// 置 1 即回滚到原白爪强度（爪尖全白）。\nconst PAW_WHITE_MAX = 0.5;\n<<<END>>>\n<<<SEARCH>>>\n      const sock = 1 - THREE.MathUtils.smoothstep(y, 0.07 + wob, 0.19 + wob);\n      if (sock > 0) c.lerp(pal.cream, sock);\n<<<REPLACE>>>\n      const sock = (1 - THREE.MathUtils.smoothstep(y, 0.07 + wob, 0.19 + wob)) * PAW_WHITE_MAX;\n      if (sock > 0) c.lerp(pal.cream, sock);\n<<<END>>>\n<<<SEARCH>>>\n      actor.userData._greeting = air > 0.02 || undefined;\n      actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）\n<<<REPLACE>>>\n      actor.userData._greeting = air > 0.02 || undefined;\n      // —— 静止基准快照（tiger-motion-5）：必须早于任何姿态叠加，供本帧\"绝对写入 + 复位\" ——\n      const SIL = actor.userData._sil ?? (actor.userData._sil = {\n        scale: actor.scale.clone(),\n        bodyScale: body ? body.scale.clone() : null,\n        headScale: head ? head.scale.clone() : null,\n      });\n      const bb = body?.userData._poseBase\n        ?? (body && (body.userData._poseBase = { y: body.position.y, rx: body.rotation.x }));\n      const hb = head?.userData._headBase\n        ?? (head && (head.userData._headBase = { rx: head.rotation.x }));\n      actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）\n<<<END>>>\n<<<SEARCH>>>\n          const target = front\n            ? tuck * 0.72 - reach * 1.05   // 收拢于胸下 → 前下伸备降\n            : tuck * 0.62 + reach * 0.85;  // 折叠腹下 → 后展配平\n<<<REPLACE>>>\n          // 收拢段不得把腿整条折进腹下（侧视/俯视会\"四肢消失\"）：只微收，保留可见折线\n          const target = front\n            ? tuck * 0.34 - reach * 0.95   // 微收 → 前下伸备降\n            : tuck * 0.26 + reach * 0.72;  // 微收 → 后展配平\n<<<END>>>\n<<<SEARCH>>>\n            const fold = (front ? tuck * 0.95 + reach * 0.2 : tuck * 1.05 + reach * 0.14) * w;\n            if (k2) k2.rotation.x = THREE.MathUtils.clamp(k2.rotation.x * (1 - w) + fold, -0.15, 1.7);\n            if (kF) kF.rotation.x = THREE.MathUtils.clamp(kF.rotation.x * (1 - w) + (front ? 0.3 : 0.42) * w, -0.5, 1.1);\n            // 肩/髋侧向外展：顶视与斜视下四肢分离，不糊成一团\n            const splay = (front ? 0.3 : 0.24) * w * (i % 2 ? 1 : -1);\n            legs[i].rotation.z = THREE.MathUtils.lerp(legs[i].rotation.z, splay, Math.min(w, 0.8));\n<<<REPLACE>>>\n            const fold = (front ? tuck * 0.6 + reach * 0.18 : tuck * 0.66 + reach * 0.12) * w;\n            if (k2) k2.rotation.x = THREE.MathUtils.clamp(k2.rotation.x * (1 - w) + fold, -0.15, 1.25);\n            if (kF) kF.rotation.x = THREE.MathUtils.clamp(kF.rotation.x * (1 - w) + (front ? 0.26 : 0.36) * w, -0.5, 0.95);\n            // 肩/髋侧向外展：顶视与斜视下四肢分离，不糊成一团\n            const splay = (front ? 0.42 : 0.34) * w * (i % 2 ? 1 : -1);\n            legs[i].rotation.z = THREE.MathUtils.lerp(legs[i].rotation.z, splay, Math.min(w, 0.85));\n<<<END>>>\n<<<SEARCH>>>\n      if (POSE_SILHOUETTE_FIX) {\n        // —— 剪影守卫：尺度复位 ——\n        // 任何姿态叠加都不得改变体块比例。首帧记下基准 scale，此后每帧复位，\n        // 从根上消除\"母虎被拉长 / 躯干被压扁\"这类比例漂移（walk/pounce 侧视与俯视均受益）。\n        const SIL = actor.userData._sil\n          ?? (actor.userData._sil = {\n            scale: actor.scale.clone(),\n            bodyScale: body ? body.scale.clone() : null,\n          });\n        if (actor.scale.distanceToSquared(SIL.scale) > 1e-6) actor.scale.copy(SIL.scale);\n        if (SIL.bodyScale && body && body.scale.distanceToSquared(SIL.bodyScale) > 1e-6) body.scale.copy(SIL.bodyScale);\n      }\n<<<REPLACE>>>\n      if (POSE_SILHOUETTE_FIX) {\n        // —— 剪影守卫：尺度复位 ——\n        // 任何姿态叠加都不得改变体块比例。首帧记下基准 scale，此后每帧复位，\n        // 从根上消除\"母虎被拉长 / 躯干被压扁\"这类比例漂移（walk/pounce 侧视与俯视均受益）。\n        if (actor.scale.distanceToSquared(SIL.scale) > 1e-6) actor.scale.copy(SIL.scale);\n        if (SIL.bodyScale && body && body.scale.distanceToSquared(SIL.bodyScale) > 1e-6) body.scale.copy(SIL.bodyScale);\n      }\n<<<END>>>\n<<<SEARCH>>>\n      if (body) {\n        // 躯干姿态按\"静止基准\"绝对写入：原实现逐帧 += / -=，在扑跃与匍匐时段无限累加\n        // （身体翻转、躯干沉入雪面下），正是雪景 walk/pounce 下\"拉长 / 压扁贴地 / 四肢缩进\"的来源。\n        const bb = body.userData._poseBase\n          ?? (body.userData._poseBase = { y: body.position.y, rx: body.rotation.x });\n        let dirty = false;\n        if (air > 0.02 || reach > 0.02) {\n          // 起跳微昂首 → 空中放平 → 落段俯冲（幅度限幅，躯干始终可读为虎）\n          const raw = -0.25 * air + 0.55 * reach;\n          const pitch = POSE_SILHOUETTE_FIX ? THREE.MathUtils.clamp(raw, -0.3, 0.5) : raw;\n          body.rotation.x = POSE_SILHOUETTE_FIX ? bb.rx + pitch : body.rotation.x + pitch;\n          dirty = true;\n        }\n        if (ctx.crouch) {\n          const drop = THREE.MathUtils.clamp(ctx.crouch, 0, 1) * (POSE_SILHOUETTE_FIX ? 0.3 : 0.45);\n          body.position.y = POSE_SILHOUETTE_FIX ? bb.y - drop : body.position.y - drop;\n          dirty = true;\n        }\n        if (dirty) posed = true;\n      }\n<<<REPLACE>>>\n      if (body && bb) {\n        // 躯干姿态按\"静止基准\"绝对写入，且无姿态时显式复位：\n        // 原实现只在有姿态的帧写入，扑跃/匍匐一结束躯干就停在最后一次的下沉与俯仰值上，\n        // 表现为雪景 walk 侧视的\"压扁贴地 / 拉长\"。复位后躯干比例每帧回到解剖基准。\n        let dirty = false;"
+    },
+    {
+      "n": 2,
+      "latency_ms": 28062,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 25955,
+        "completion_tokens": 3735,
+        "total_tokens": 29690,
+        "prompt_tokens_details": {
+          "cached_tokens": 23384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2997
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 9922,
+      "base": "incremental",
+      "raw": "PLAN（≤8 行）\n1. 上一轮最后一个块被截断，`if (body && bb) {` 未闭合导致语法错误。\n2. 用唯一锚点（头面可读块首三行）把躯干姿态逻辑补全并闭合该块。\n3. 躯干俯仰/下沉在无姿态帧显式复位到静止基准，消除扑跃后残留的压扁/拉长。\n4. 追加头 scale 守卫，防止头被拉大糊成团。\n5. 回滚不变：POSE_SILHOUETTE_FIX=false / BELLY_WHITE_MAX=1 / PAW_WHITE_MAX=1。\n\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n        if (SIL.bodyScale && body && body.scale.distanceToSquared(SIL.bodyScale) > 1e-6) body.scale.copy(SIL.bodyScale);\n<<<REPLACE>>>\n        if (SIL.bodyScale && body && body.scale.distanceToSquared(SIL.bodyScale) > 1e-6) body.scale.copy(SIL.bodyScale);\n        if (SIL.headScale && head && head.scale.distanceToSquared(SIL.headScale) > 1e-6) head.scale.copy(SIL.headScale);\n<<<END>>>\n<<<SEARCH>>>\n      if (POSE_SILHOUETTE_FIX) {\n        // 头面可读：扑跃/匍匐时头颈反向补偿躯干俯仰，脸不埋进肩背剪影\n        const headB = actor.getObjectByName(\"tiger-head\");\n<<<REPLACE>>>\n        if (air > 0.02 || reach > 0.02) {\n          // 起跳微昂首 → 空中放平 → 落段俯冲（幅度限幅，躯干始终可读为虎）\n          const raw = -0.25 * air + 0.55 * reach;\n          const pitch = POSE_SILHOUETTE_FIX ? THREE.MathUtils.clamp(raw, -0.3, 0.5) : raw;\n          body.rotation.x = POSE_SILHOUETTE_FIX ? bb.rx + pitch : body.rotation.x + pitch;\n          dirty = true;\n        } else if (POSE_SILHOUETTE_FIX) {\n          body.rotation.x = bb.rx; // 无姿态帧复位：躯干不再停在扑跃末帧的俯仰上\n        }\n        if (ctx.crouch) {\n          const drop = THREE.MathUtils.clamp(ctx.crouch, 0, 1) * (POSE_SILHOUETTE_FIX ? 0.3 : 0.45);\n          body.position.y = POSE_SILHOUETTE_FIX ? bb.y - drop : body.position.y - drop;\n          dirty = true;\n        } else if (POSE_SILHOUETTE_FIX) {\n          body.position.y = bb.y; // 无匍匐帧复位：躯干不残留\"压扁贴地\"\n        }\n        if (dirty) posed = true;\n      }\n      if (POSE_SILHOUETTE_FIX) {\n        // 头面可读：扑跃/匍匐时头颈反向补偿躯干俯仰，脸不埋进肩背剪影\n        const headB = actor.getObjectByName(\"tiger-head\");\n<<<END>>>\n<<<PATCH>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -15,6 +15,17 @@\n const DARK = new THREE.Color(0x1d140d);\n const CREAM = new THREE.Color(0xf2e8d5);\n \n+// 姿态剪影修复开关（tiger-motion-5）：true = 躯干/头/四肢姿态按静止基准绝对写入并限幅，\n+// 消除逐帧累加造成的\"拉长 / 压扁贴地 / 四肢缩进 / 头糊\"。置 false 即回滚到原始增量分支。\n+const POSE_SILHOUETTE_FIX = true;\n+\n+// 腹白上限（tiger-motion-5）：雪景下白腹/白袜不得主导剪影。置 1 即回滚到原腹白强度。\n+const BELLY_WHITE_MAX = 0.65;\n+\n+// 白爪上限（tiger-motion-5）：雪景下四只白袜在侧/顶视会连成\"白碎片\"主导剪影。\n+// 置 1 即回滚到原白爪强度（爪尖全白）。\n+const PAW_WHITE_MAX = 0.5;\n+\n // 虎斑绘制：沿体长波浪斑纹 + 腹底留白（画谱\"斑斓\"意）；腿管画环纹、爪尖留白\n // 腿管位置与 ProceduralSkinGenerator._legDefs 一致（虎 dimensions 导出值）\n const LEG_REGIONS = [\n@@ -60,7 +71,7 @@\n       if (ring > 0.35) c.lerp(pal.dark, THREE.MathUtils.smoothstep(ring, 0.35, 0.9) * 0.7 * contrast * stripeK);\n       // 袜口边缘绕腿微起伏（毛边感），白色比例随高度平滑归零\n       const wob = Math.sin(Math.atan2(z - legL.z, x - legL.x) * 5) * 0.025;\n-      const sock = 1 - THREE.MathUtils.smoothstep(y, 0.07 + wob, 0.19 + wob);\n+      const sock = (1 - THREE.MathUtils.smoothstep(y, 0.07 + wob, 0.19 + wob)) * PAW_WHITE_MAX;\n       if (sock > 0) c.lerp(pal.cream, sock);\n       colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n       continue;\n@@ -91,7 +102,9 @@\n     // 腹底留白：以表面朝向为准 —— 只有明显朝下的面（ny < belly 阈值）才留白，\n     // 平滑过渡；白腹藏在体下，顶视/侧视不再溢出\"白翼\"\n     const ny = nrm ? nrm.getY(i) : 1;\n-    const cream = THREE.MathUtils.smoothstep(-ny, -belly - 0.15, -belly + 0.15) * bellyLift;\n+    // 腹白只给\"明显朝下\"的面（-ny ≥ 0.5 起、0.9 满），并乘 BELLY_WHITE_MAX 上限：\n+    // 侧视/顶视不再出现大片白腹或白翼主导剪影（雪景尤其明显）。\n+    const cream = THREE.MathUtils.smoothstep(-ny, 0.5, 0.9) * bellyLift * BELLY_WHITE_MAX;\n     if (cream > 0) c.lerp(pal.cream, cream);\n     colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n   }\n@@ -164,6 +177,16 @@\n       const arc = ctx.arc ?? 0;\n       // 腾空 = 捕猎预备态：V3 'ready' 情绪 → 尾横扬、耳微收（肢体大动作前的猫科姿态）\n       actor.userData._greeting = air > 0.02 || undefined;\n+      // —— 静止基准快照（tiger-motion-5）：必须早于任何姿态叠加，供本帧\"绝对写入 + 复位\" ——\n+      const SIL = actor.userData._sil ?? (actor.userData._sil = {\n+        scale: actor.scale.clone(),\n+        bodyScale: body ? body.scale.clone() : null,\n+        headScale: head ? head.scale.clone() : null,\n+      });\n+      const bb = body?.userData._poseBase\n+        ?? (body && (body.userData._poseBase = { y: body.position.y, rx: body.rotation.x }));\n+      const hb = head?.userData._headBase\n+        ?? (head && (head.userData._headBase = { rx: head.rotation.x }));\n       actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）\n       // —— 姿态叠加：扑跃 / 匍匐 / 奔跃（覆写 V1 枢轴后重解 V3 IK） ——\n       // 参考虎扑食连拍：升空收腿滑翔（1–3 帧）→ 末段前伸备降（4–5 帧）→ 俯冲触地（6–8 帧）\n@@ -171,26 +194,98 @@\n       const tuck = air * (1 - reach * 0.7);                          // 升段收拢（伸展后逐步放出）\n       const w = Math.max(tuck * 0.9, reach);                          // 姿态混入权重\n       let posed = false;\n+      // 四肢骨骼名（与 FelineLocomotionController 的 LEGS 一致）；取不到则静默跳过\n+      const LEG_BONES = [\n+        [\"FL1\", \"FL2\", \"FLFoot\"], [\"FR1\", \"FR2\", \"FRFoot\"],\n+        [\"BL1\", \"BL2\", \"BLFoot\"], [\"BR1\", \"BR2\", \"BRFoot\"],\n+      ];\n+      const boneOf = (n) => (n ? (actor.boneMap.get(n) ?? actor.getObjectByName(n)) : null);\n       if (legs && w > 0.02) {\n         for (let i = 0; i < legs.length; i++) {\n           const front = i < 2;\n+          // 收拢段不得把腿整条折进腹下（侧视/俯视会\"四肢消失\"）：只微收，保留可见折线\n           const target = front\n-            ? tuck * 0.72 - reach * 1.05   // 收拢于胸下 → 前下伸备降\n-            : tuck * 0.62 + reach * 0.85;  // 折叠腹下 → 后展配平\n-          legs[i].rotation.x = legs[i].rotation.x * (1 - w) + target * w;\n+            ? tuck * 0.34 - reach * 0.95   // 微收 → 前下伸备降\n+            : tuck * 0.26 + reach * 0.72;  // 微收 → 后展配平\n+          // 髋角限幅：姿态叠加不得把腿甩成直柱或反折\n+          const hip = legs[i].rotation.x * (1 - w) + target * w;\n+          legs[i].rotation.x = POSE_SILHOUETTE_FIX ? THREE.MathUtils.clamp(hip, -1.3, 1.3) : hip;\n+          if (POSE_SILHOUETTE_FIX) {\n+            const [, n2, nF] = LEG_BONES[i] ?? [];\n+            const k2 = boneOf(n2), kF = boneOf(nF);\n+            // 膝/腕随髋折：四肢保持\"折线\"轮廓，侧视/顶视都能数出四条腿（不再是细柱）\n+            const fold = (front ? tuck * 0.6 + reach * 0.18 : tuck * 0.66 + reach * 0.12) * w;\n+            if (k2) k2.rotation.x = THREE.MathUtils.clamp(k2.rotation.x * (1 - w) + fold, -0.15, 1.25);\n+            if (kF) kF.rotation.x = THREE.MathUtils.clamp(kF.rotation.x * (1 - w) + (front ? 0.26 : 0.36) * w, -0.5, 0.95);\n+            // 肩/髋侧向外展：顶视与斜视下四肢分离，不糊成一团\n+            const splay = (front ? 0.42 : 0.34) * w * (i % 2 ? 1 : -1);\n+            legs[i].rotation.z = THREE.MathUtils.lerp(legs[i].rotation.z, splay, Math.min(w, 0.85));\n+          }\n         }\n         posed = true;\n       } else if (legs && ctx.locomotion === \"gallop\") {\n-        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）\n-        for (let i = 0; i < legs.length; i++) legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n+        // 奔跃：髋/膝/腕同比例放大。原实现只放大髋角（×1.8）而膝腕不动，\n+        // 支撑期腿被拉成一根\"竖直细柱\"——这正是雪景奔跃剪影发虚的来源。\n+        for (let i = 0; i < legs.length; i++) {\n+          const front = i < 2;\n+          const amp = front ? 1.3 : 1.18;\n+          const [, n2, nF] = LEG_BONES[i] ?? [];\n+          const k2 = boneOf(n2), kF = boneOf(nF);\n+          const hip = legs[i];\n+          hip.rotation.x = THREE.MathUtils.clamp(\n+            POSE_SILHOUETTE_FIX ? hip.rotation.x * amp : hip.rotation.x * 1.8, -1.15, 1.15);\n+          if (POSE_SILHOUETTE_FIX) {\n+            // 膝/腕随髋折 + 恒定最小折度：四肢始终是\"折线\"，侧视可数出四条腿\n+            if (k2) k2.rotation.x = THREE.MathUtils.clamp(k2.rotation.x * amp * 0.85 + (front ? 0.2 : 0.24), -0.1, 1.6);\n+            if (kF) kF.rotation.x = THREE.MathUtils.clamp(kF.rotation.x * 0.9 + (front ? 0.12 : 0.16), -0.4, 1.0);\n+            const side = i % 2 ? 1 : -1;\n+            hip.rotation.z = THREE.MathUtils.lerp(hip.rotation.z, (front ? 0.2 : 0.16) * side, 0.5);\n+          }\n+        }\n         posed = true;\n       }\n-      if (body && (air > 0.02 || reach > 0.02)) {\n-        // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n-        body.rotation.x += -0.25 * air + 0.55 * reach;\n-        posed = true;\n+      if (POSE_SILHOUETTE_FIX) {\n+        // —— 剪影守卫：尺度复位 ——\n+        // 任何姿态叠加都不得改变体块比例。首帧记下基准 scale，此后每帧复位，\n+        // 从根上消除\"母虎被拉长 / 躯干被压扁\"这类比例漂移（walk/pounce 侧视与俯视均受益）。\n+        if (actor.scale.distanceToSquared(SIL.scale) > 1e-6) actor.scale.copy(SIL.scale);\n+        if (SIL.bodyScale && body && body.scale.distanceToSquared(SIL.bodyScale) > 1e-6) body.scale.copy(SIL.bodyScale);\n+        if (SIL.headScale && head && head.scale.distanceToSquared(SIL.headScale) > 1e-6) head.scale.copy(SIL.headScale);\n       }\n-      if (body && ctx.crouch) { body.position.y -= ctx.crouch * 0.45; posed = true; } // 匍匐：躯干下沉贴地\n+      if (body && bb) {\n+        // 躯干姿态按\"静止基准\"绝对写入，且无姿态时显式复位：\n+        // 原实现只在有姿态的帧写入，扑跃/匍匐一结束躯干就停在最后一次的下沉与俯仰值上，\n+        // 表现为雪景 walk 侧视的\"压扁贴地 / 拉长\"。复位后躯干比例每帧回到解剖基准。\n+        let dirty = false;\n+        if (air > 0.02 || reach > 0.02) {\n+          // 起跳微昂首 → 空中放平 → 落段俯冲（幅度限幅，躯干始终可读为虎）\n+          const raw = -0.25 * air + 0.55 * reach;\n+          const pitch = POSE_SILHOUETTE_FIX ? THREE.MathUtils.clamp(raw, -0.3, 0.5) : raw;\n+          body.rotation.x = POSE_SILHOUETTE_FIX ? bb.rx + pitch : body.rotation.x + pitch;\n+          dirty = true;\n+        } else if (POSE_SILHOUETTE_FIX) {\n+          body.rotation.x = bb.rx; // 无姿态帧复位：躯干不再停在扑跃末帧的俯仰上\n+        }\n+        if (ctx.crouch) {\n+          const drop = THREE.MathUtils.clamp(ctx.crouch, 0, 1) * (POSE_SILHOUETTE_FIX ? 0.3 : 0.45);\n+          body.position.y = POSE_SILHOUETTE_FIX ? bb.y - drop : body.position.y - drop;\n+          dirty = true;\n+        } else if (POSE_SILHOUETTE_FIX) {\n+          body.position.y = bb.y; // 无匍匐帧复位：躯干不残留\"压扁贴地\"\n+        }\n+        if (dirty) posed = true;\n+      }\n+      if (POSE_SILHOUETTE_FIX) {\n+        // 头面可读：扑跃/匍匐时头颈反向补偿躯干俯仰，脸不埋进肩背剪影\n+        const headB = actor.getObjectByName(\"tiger-head\");\n+        if (headB && (air > 0.02 || (ctx.crouch ?? 0) > 0.02)) {\n+          const hb = headB.userData._headBase\n+            ?? (headB.userData._headBase = { rx: headB.rotation.x });\n+          const lift = 0.22 * air + 0.16 * THREE.MathUtils.clamp(ctx.crouch ?? 0, 0, 1);\n+          headB.rotation.x = THREE.MathUtils.clamp(hb.rx + lift, -0.45, 0.55);\n+          posed = true;\n+        }\n+      }\n       // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n       // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n       if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n",
+  "summary": "PLAN（≤8 行）\n1. 上一轮最后一个块被截断，`if (body && bb) {` 未闭合导致语法错误。\n2. 用唯一锚点（头面可读块首三行）把躯干姿态逻辑补全并闭合该块。\n3. 躯干俯仰/下沉在无姿态帧显式复位到静止基准，消除扑跃后残留的压扁/拉长。\n4. 追加头 scale 守卫，防止头被拉大糊成团。\n5. 回滚不变：POSE_SILHOUETTE_FIX=false / BELLY_WHITE_MAX=1 / PAW_WHITE_MAX=1。",
+  "issue": {
+    "id": "tiger-motion-5",
+    "dimension": "motion",
+    "title": "走/扑/雪景下虎身看起来被拉长、四肢缩进、头面糊成一团（姿态层）",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "tick",
+      "quote": "integrity shots skin-g7..g13 snow-walk-side / snow-pounce-top; user t9u/t12u/t15u"
+    },
+    "why_wrong": "多轮仅改 tigerSkinV3 后，雪景 walk 侧视与 pounce 俯视仍出现母虎拉长/四肢不可见/头糊/竖直细柱。这些画面也出现在扑跃与低姿态时段，可能与 tiger.js 姿态叠加（air/arc/crouch/leap）有关。用户要求模型轮廓可辨为虎。",
+    "goal": "雪景下 walk/run/pounce/land/crouch × side/top/oblique：母虎与幼虎四肢与头面可读，不出现细柱/压扁贴地/白碎片主导剪影。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "tick"
+    },
+    "visible_effect": "动态姿态下虎仍像虎，不再像被拉长的碎块。",
+    "priority": 1,
+    "risk": "高。姿态改动影响捕猎观感；需截图硬门。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/tiger.js",
+    "function": "tick",
+    "quote": "integrity shots skin-g7..g13 snow-walk-side / snow-pounce-top; user t9u/t12u/t15u"
+  },
+  "notes": "Supervisor FAIL motion-g4: snow-walk-side/pounce-side still show stretched mother, white shards, head blob, crumpled cub. Need silhouette readable as tiger in snow for walk and pounce side/top. No implementation prescribed.",
+  "previewUrl": "/frontend/evo/tiger-motion-g5-mxjrj4m2/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g4-mxjrc7tr/tiger.html",
+  "createdAt": "2026-12-12T01:55:26.618Z",
+  "finishedAt": "2026-12-12T01:58:33.194Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 35220
+    },
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16082
+    }
+  ],
+  "inherited": [
+    "frontend/js/tiger.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 107,
+      "removed": 12,
+      "newFile": false
+    }
+  ]
+}

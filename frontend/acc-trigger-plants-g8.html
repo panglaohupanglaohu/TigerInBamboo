@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger plants g8 merge</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"plants-dialog","issueId":"plants-dialog-4","parent":"plants-dialog-g7-mxkk4z0o",
+"evidence":"合并债核实:正式 frontend/js/plants.js 8859B mtime 2026-12-09,plants-dialog g1-g7 的 plants.js 修改(候选44400B,含风动aFlex/uWind自驱、羽化穗、透光、叶片扭转、斑块布点)从未晋升;g7晋升只带files=[dialog.js](正式dialog 51913B与候选同大小已上线)。候选plants与正式版import/export签名一致(THREE/BufferGeometryUtils/makeRandom,groundHeight,streamQuery,streamCurve/WaterPlants),node --check过。rabbit-g17已晋升125秒fps59.4零报错(母性/蜷卧未触发保留项)。勿回退dialog g7与其它资产。",
+"notes":"监工最高优先级:本代唯一目的是把 plants.js 合并带上正式画境——只改 frontend/js/plants.js(这样晋升files含plants.js),不要动dialog.js。做最小真实校验性改动:核对WaterPlants构造/update/setWindAmp与当前正式main/environment调用兼容(符号先核实,不存在写BLOCKED不要假设),风动自驱onBeforeRender不重复推进,给windUniforms加只读遥测或守卫(如uWindAmp有限性)并保留uWindAmp=0回滚。不要重写芦苇、不要删g1-g6成果。独立回滚开关,≤2补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/芦苇风动。不要测试网页,不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

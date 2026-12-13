@@ -1,0 +1,589 @@
+// 竹林：碗口粗的翠竹，雪压竹梢；虎身经过时被挤开、回弹
+// 物理：每根竹是 Cannon 刚体（Box 近似），底部 PointToPoint 球铰锚定，
+// 回正与风摆由每帧施加的扭矩驱动，虎的碰撞由物理世界解算
+import * as THREE from "../assets/vendor/three/three.module.js";
+import * as CANNON from "../assets/vendor/cannon-es.js";
+import * as BufferGeometryUtils from "../assets/vendor/three/jsm/utils/BufferGeometryUtils.js";
+import { makeRandom, groundHeight, distToStream } from "./environment.js";
+import { GROUP } from "./physics.js";
+
+const RESTORE_K = 3.0;     // 回正角速度增益（rad/s 每 rad 倾角）
+const BLEND = 0.2;         // 每帧向目标角速度的混合比（碰撞冲量保留 80%）
+
+// —— 分段弹性竿（诊断卡 bamboo-1：整竿单一 Box 刚体只会"倒"不会"弯"）——
+// 回滚开关：SEGMENTED=false，或 config.bamboo.segmented=false，即退回旧版
+// "单一 merged stalk + 整竿刚性旋转"（K=1，不分段、不弯曲）。
+const SEGMENTED = true;
+const BEND_SEGMENTS = 4;     // K：嵌套段数，每段含 segCount/K 个节间
+const BEND_MAX = 0.22;       // 每段局部弯角系数（诊断卡公式 pow(t,1.5)*0.22）
+const BEND_DRIVE_MAX = 1.2;  // 驱动量上限（对应 clamp(|ω|,0,1.2)）
+const BEND_TILT_GAIN = 1.4;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒
+const BEND_AV_GAIN = 0.3;    // 角速度增益：虎挤过时的冲击响应
+const BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动
+const BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s
+
+export class BambooGrove {
+  constructor(scene, config, patrolCurve, physics) {
+    this.scene = scene;
+    this.config = config;
+    this.physics = physics;
+    this.bamboos = [];
+    this.time = 0;
+    this.onDisturb = null; // 竹被挤扰回调（由 main.js 挂：沙沙声 + 落雪）
+    this._generate(patrolCurve);
+    this._initSnowBurst();
+  }
+
+  /** 落雪粒子池：竹被挤扰时竹顶积雪簌落（固定池，循环复用） */
+  _initSnowBurst() {
+    const MAX = 900;
+    this._sb = {
+      max: MAX, head: 0,
+      pos: new Float32Array(MAX * 3),
+      vel: new Float32Array(MAX * 3),
+      life: new Float32Array(MAX),
+    };
+    this._sb.pos.fill(-999); // 死粒子藏到地下
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(this._sb.pos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xf4f7f4, size: 0.07, transparent: true, opacity: 0.95,
+      sizeAttenuation: true, depthWrite: false,
+    });
+    this._sbPoints = new THREE.Points(geo, mat);
+    this._sbPoints.frustumCulled = false;
+    this.scene.add(this._sbPoints);
+  }
+
+  /** 竹顶积雪簌落：在 (x,y,z) 处爆发一团缓降雪粒 */
+  spawnSnowBurst(x, y, z, strength = 1) {
+    const sb = this._sb;
+    const n = Math.round(25 + strength * 55);
+    for (let i = 0; i < n; i++) {
+      const idx = sb.head = (sb.head + 1) % sb.max;
+      sb.pos[idx * 3] = x + (Math.random() - 0.5) * 0.7;
+      sb.pos[idx * 3 + 1] = y + Math.random() * 0.35;
+      sb.pos[idx * 3 + 2] = z + (Math.random() - 0.5) * 0.7;
+      sb.vel[idx * 3] = (Math.random() - 0.5) * 0.9;
+      sb.vel[idx * 3 + 1] = -0.15 - Math.random() * 0.6;
+      sb.vel[idx * 3 + 2] = (Math.random() - 0.5) * 0.9;
+      sb.life[idx] = 1.4 + Math.random() * 0.9;
+    }
+  }
+
+  /** 每帧推进落雪：缓降 + 横向散 + 到点隐匿 */
+  updateSnowBurst(dt) {
+    const sb = this._sb;
+    for (let i = 0; i < sb.max; i++) {
+      if (sb.life[i] <= 0) continue;
+      sb.life[i] -= dt;
+      sb.vel[i * 3 + 1] -= 2.2 * dt; // 轻重力（雪粒蓬松缓降）
+      sb.pos[i * 3] += sb.vel[i * 3] * dt;
+      sb.pos[i * 3 + 1] += sb.vel[i * 3 + 1] * dt;
+      sb.pos[i * 3 + 2] += sb.vel[i * 3 + 2] * dt;
+      if (sb.life[i] <= 0) sb.pos[i * 3 + 1] = -999;
+    }
+    this._sbPoints.geometry.attributes.position.needsUpdate = true;
+  }
+
+  _generate(patrolCurve) {
+    const rand = makeRandom(2024);
+    const count = this.config.scene.bambooCount;
+    const placed = [];
+    let guard = 0;
+    while (placed.length < count && guard++ < count * 60) {
+      let x, z;
+      const r = rand();
+      if (r < 0.62) {
+        // 沿溪涧两岸成簇
+        const zc = -42 + rand() * 84;
+        const side = rand() > 0.5 ? 1 : -1;
+        x = nearestStreamX(zc) + side * (2.6 + rand() * 9);
+        z = zc + (rand() - 0.5) * 4;
+      } else {
+        // 散生
+        x = (rand() - 0.5) * 76;
+        z = (rand() - 0.5) * 76;
+      }
+      if (distToStream(x, z) < 2.3) continue;                 // 不长在河床里
+      if (Math.abs(x) > 40 || Math.abs(z) > 40) continue;
+      let ok = true;
+      for (const q of placed) {
+        const dx = q.x - x, dz = q.z - z;
+        if (dx * dx + dz * dz < 1.1 * 1.1) { ok = false; break; }
+      }
+      if (!ok) continue;
+      placed.push({ x, z });
+    }
+
+    for (const { x, z } of placed) {
+      this.bamboos.push(this._buildOne(x, z, rand));
+    }
+
+    // 小竹：每 3 棵大竹构成的三角形，随机取一顶角，在其旁生一小竹
+    // 粗 = 大竹 1/4，高 = 大竹 2~3 个节间高，出地面第 2 节起即生叶
+    for (let i = 0; i + 2 < placed.length; i += 3) {
+      const k = Math.floor(rand() * 3);
+      const corner = placed[i + k];
+      const parent = this.bamboos[i + k];
+      const ang = rand() * Math.PI * 2;
+      const d = 0.55 + rand() * 0.4; // 贴着母竹，又不与竹身重叠
+      const sx = corner.x + Math.cos(ang) * d;
+      const sz = corner.z + Math.sin(ang) * d;
+      if (distToStream(sx, sz) < 2.3) continue;
+      if (Math.abs(sx) > 40 || Math.abs(sz) > 40) continue;
+      this.bamboos.push(this._buildOne(sx, sz, rand, {
+        small: true,
+        height: (2 + rand()) * parent.segH,
+        radius: parent.radius / 4,
+      }));
+    }
+
+    // 大山石旁的几丛小竹（石竹相依；坐标与 environment.js 的大山石组对应）
+    const ROCK_GROUPS = [[-21, -27], [17, 21]];
+    for (const [rx, rz] of ROCK_GROUPS) {
+      for (let c = 0; c < 2; c++) { // 每组石 2 丛
+        const ca = rand() * Math.PI * 2;
+        const cd = 3.2 + rand() * 1.6;
+        const cx = rx + Math.cos(ca) * cd;
+        const cz = rz + Math.sin(ca) * cd;
+        if (distToStream(cx, cz) < 2.3 || Math.abs(cx) > 40 || Math.abs(cz) > 40) continue;
+        const n = 3 + Math.floor(rand() * 3); // 一丛 3~5 棵
+        for (let i = 0; i < n; i++) {
+          const a = rand() * Math.PI * 2;
+          const d = rand() * 0.8;
+          const bx = cx + Math.cos(a) * d, bz = cz + Math.sin(a) * d;
+          if (distToStream(bx, bz) < 2.3) continue;
+          this.bamboos.push(this._buildOne(bx, bz, rand, {
+            small: true,
+            height: 2.2 + rand() * 1.2,
+            radius: 0.024 + rand() * 0.008,
+          }));
+        }
+      }
+    }
+  }
+
+  _buildOne(x, z, rand, opts = {}) {
+    const small = !!opts.small;
+    const height = opts.height ?? (7.5 + rand() * 4.5);  // 大竹 8~12 米
+    const radius = opts.radius ?? (0.09 + rand() * 0.05); // 大竹碗口粗；小竹 = 大竹 1/4
+    const group = new THREE.Group();
+    const baseY = groundHeight(x, z);
+    group.position.set(x, baseY, z);
+
+    // 竹身：节间逐段略收分，节疤凸起
+    const segCount = Math.max(2, Math.floor(height / (small ? 0.55 : 1.1))); // 小竹节间短
+    const segH = height / segCount;
+    const green = new THREE.Color().setHSL(0.33 + rand() * 0.03, 0.38, 0.32 + rand() * 0.08);
+    const ringColor = new THREE.Color(0x2c4a2e);
+    const snowColor = new THREE.Color(0xf5f8f5);
+
+    // —— 分段弹性竿：K 段嵌套 Group，segGroup[i] 挂在 segGroup[i-1] 顶端 ——
+    // 回滚：SEGMENTED=false 或 config.bamboo.segmented=false → K=1（旧版单一 merged stalk）
+    const useSegments = SEGMENTED && this.config.bamboo?.segmented !== false;
+    const K = useSegments ? Math.min(BEND_SEGMENTS, segCount) : 1;
+    const segStart = new Array(K), segEnd = new Array(K);
+    for (let k = 0; k < K; k++) {
+      segStart[k] = Math.round((k * segCount) / K);
+      segEnd[k] = Math.round(((k + 1) * segCount) / K);
+    }
+    segEnd[K - 1] = segCount; // 兜底取整误差，保证节间全覆盖
+
+    // 节间几何生成（局部坐标，段基为 0）：[i0,i1) 节间的圆柱 + 节疤环
+    const internodeGeos = (i0, i1) => {
+      const geos = [];
+      for (let i = i0; i < i1; i++) {
+        const t0 = i / segCount, t1 = (i + 1) / segCount;
+        const r0 = radius * (1 - t0 * 0.35), r1 = radius * (1 - t1 * 0.35);
+        const seg = new THREE.CylinderGeometry(r1, r0, segH * 0.96, 7);
+        seg.translate(0, segH * (i - i0 + 0.5), 0);
+        paint(seg, green);
+        geos.push(seg);
+        const ring = new THREE.TorusGeometry(r0 * 1.06, radius * 0.16, 5, 10);
+        ring.rotateX(Math.PI / 2);
+        ring.translate(0, segH * (i - i0), 0);
+        paint(ring, ringColor);
+        geos.push(ring);
+      }
+      return geos;
+    };
+
+    // 嵌套段 Group：segGroup[0] 贴竹脚，其余挂在前一段顶端
+    const segGroups = [];
+    let segParent = group;
+    for (let k = 0; k < K; k++) {
+      const sg = new THREE.Group();
+      if (k > 0) sg.position.y = segH * (segStart[k] - segStart[k - 1]);
+      segParent.add(sg);
+      segGroups.push(sg);
+      segParent = sg;
+    }
+    // 每段竿身 mesh（顶点色合并几何）
+    const segStalks = [];
+    for (let k = 0; k < K; k++) {
+      const mesh = new THREE.Mesh(
+        BufferGeometryUtils.mergeGeometries(internodeGeos(segStart[k], segEnd[k])),
+        bambooMaterial()
+      );
+      mesh.castShadow = true;
+      segGroups[k].add(mesh);
+      segStalks.push(mesh);
+    }
+    // 梢头不另做圆雪球——雪改在叶上（见下 snowGeos，顺叶方向、随机覆盖）
+
+    // 枝叶：分形三层 —— 干生枝、枝生杈、杈生叶；自竹节向天斜出，层层缩小（叶小于枝）
+    // 大竹取上部 4 节生叶；小竹自出地面第 2 节起，节节生叶；叶上随机覆雪（顺叶方向）
+    // 枝叶按所在节间分配到对应段 Group，随竿身一起弯曲（K=1 时退化为旧版单一枝叶网）
+    const twigGeosBySeg = [], leafGeosBySeg = [], snowGeosBySeg = [];
+    for (let k = 0; k < K; k++) { twigGeosBySeg.push([]); leafGeosBySeg.push([]); snowGeosBySeg.push([]); }
+    const bScale = Math.min(Math.max(height / 9, 0.25), 1.35); // 枝叶尺寸随竹高
+    const nodeYs = small
+      ? Array.from({ length: Math.max(segCount - 1, 0) }, (_, i) => segH * (i + 2))
+      : [0.6, 0.72, 0.84, 0.95].map((t) => segH * Math.max(1, Math.round(t * segCount)));
+    const segOfNode = (n) => { // 节间索引 n 所属段（恰在段基的节点归上段）
+      for (let k = K - 1; k >= 0; k--) if (n >= segStart[k]) return k;
+      return 0;
+    };
+    for (const nodeY of nodeYs) {
+      const k = segOfNode(Math.round(nodeY / segH));
+      const localY = nodeY - segH * segStart[k];
+      const nBr = 1 + Math.floor(rand() * 2);
+      for (let i = 0; i < nBr; i++) {
+        const m = new THREE.Matrix4()
+          .makeTranslation(0, localY, 0)
+          .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))
+          .multiply(new THREE.Matrix4().makeRotationZ(0.55 + rand() * 0.45)); // 向天斜出
+        emitBranch(rand, 0, m, twigGeosBySeg[k], leafGeosBySeg[k], snowGeosBySeg[k], bScale);
+      }
+    }
+    const segTwigs = [], segLeaves = [], segSnows = [];
+    for (let k = 0; k < K; k++) {
+      if (twigGeosBySeg[k].length) {
+        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(twigGeosBySeg[k]), twigMaterial());
+        m.castShadow = true;
+        segGroups[k].add(m);
+        segTwigs.push(m);
+      }
+      if (leafGeosBySeg[k].length) {
+        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(leafGeosBySeg[k]), leafMaterial());
+        m.castShadow = true;
+        segGroups[k].add(m);
+        segLeaves.push(m);
+      }
+      if (snowGeosBySeg[k].length) {
+        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(snowGeosBySeg[k]), snowMaterial());
+        m.castShadow = true;
+        segGroups[k].add(m);
+        segSnows.push(m);
+      }
+    }
+
+    // 初始微倾
+    group.rotation.x = (rand() - 0.5) * 0.06;
+    group.rotation.z = (rand() - 0.5) * 0.06;
+    this.scene.add(group);
+
+    // —— Cannon 刚体：竹竿一个 Box（质心居中），底部竹脚 PointToPoint 球铰 ——
+    const mass = small ? 2 : 8;
+    const body = new CANNON.Body({
+      mass,
+      type: CANNON.Body.DYNAMIC,
+      collisionFilterGroup: GROUP.BAMBOO,
+      collisionFilterMask: GROUP.TIGER | GROUP.GROUND,
+    });
+    body.addShape(new CANNON.Box(new CANNON.Vec3(radius, height / 2, radius)));
+    body.position.set(x, baseY + height / 2, z); // 质心在半竿高
+    body.quaternion.setFromEuler(group.rotation.x, 0, group.rotation.z);
+    this.physics.addBody(body);
+    // 底部球铰：竹脚固定在地面锚点，杆身可绕之摆动
+    const anchor = new CANNON.Body({ mass: 0, collisionFilterGroup: 0, collisionFilterMask: 0 });
+    anchor.position.set(x, baseY, z);
+    this.physics.addBody(anchor);
+    const hinge = new CANNON.PointToPointConstraint(
+      body, new CANNON.Vec3(0, -height / 2, 0), // 竹脚
+      anchor, new CANNON.Vec3(0, 0, 0)
+    );
+    this.physics.world.addConstraint(hinge);
+
+    return {
+      group, segGroups, segStalks, bendK: K, segBend: new Float32Array(K),
+      // 兼容旧字段（外部若引用）：分段模式下指向代表性 mesh
+      stalk: segStalks[0],
+      twigMesh: segTwigs.length ? segTwigs[segTwigs.length - 1] : null,
+      leafMesh: segLeaves.length ? segLeaves[segLeaves.length - 1] : null,
+      snowMesh: segSnows.length ? segSnows[segSnows.length - 1] : null,
+      small, x, z, baseY, radius, height, segH,
+      body, anchor, hinge,
+      phase: rand() * Math.PI * 2,         // 风摆相位
+    };
+  }
+
+  /** 生一株新竹（Interactive Engine 调用；生长形态由引擎以 group.scale 驱动） */
+  sprout(x, z, opts = {}) {
+    const b = this._buildOne(x, z, Math.random, opts);
+    this.bamboos.push(b);
+    return b;
+  }
+
+  /** 移除一株竹（凋零/被食）：可视组、几何体、刚体、球铰一并回收 */
+  remove(b) {
+    const i = this.bamboos.indexOf(b);
+    if (i < 0) return;
+    this.bamboos.splice(i, 1);
+    this.scene.remove(b.group);
+    b.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+    this.physics.world.removeConstraint(b.hinge);
+    this.physics.removeBody(b.body);
+    this.physics.removeBody(b.anchor);
+    b.removed = true;
+  }
+
+  /** 距某点最近的竹子（供虎尾缠绕查询） */
+  nearestTo(pos, maxDist = 2.2) {
+    let best = null, bestD = maxDist;
+    for (const b of this.bamboos) {
+      const dx = b.x - pos.x, dz = b.z - pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    return best ? { bamboo: best, dist: bestD } : null;
+  }
+
+  update(dt, tigerPos) {
+    this.time += dt;
+    this._dt = dt; // 供 syncFromPhysics 的分段弯曲做时间积分
+    const { wind, windDirection } = this.config.weather;
+    const dirRad = (windDirection * Math.PI) / 180;
+    const dirX = Math.sin(dirRad), dirZ = Math.cos(dirRad); // 与降水同一风向
+    const stiffness = this.config.bamboo?.stiffness ?? RESTORE_K;
+    const swayAmp = this.config.bamboo?.sway ?? 1;
+    const up = new CANNON.Vec3(0, 1, 0);
+    const axis = new CANNON.Vec3(), target = new CANNON.Vec3(), windT = new CANNON.Vec3();
+    for (const b of this.bamboos) {
+      // —— 回正：速度级 PD（朝向×竖直 = 回正轴，仿真验证 K=3 稳定且撞后回弹）——
+      b.body.quaternion.vmult(up, axis);
+      axis.cross(up, target);
+      target.scale(stiffness, target);
+      // —— 风摆：叠加一个沿风向的倾侧角速度，随时间呼吸 ——
+      const sway = wind * 0.25 * swayAmp * Math.sin(this.time * 1.1 + b.phase);
+      windT.set(sway * dirZ, 0, -sway * dirX); // rotation.x 倾向 +Z，rotation.z 倾向 −X
+      target.vadd(windT, target);
+      // 向目标角速度混合：碰撞冲量（虎的推挤）保留在角速度里，自然回弹
+      b.body.angularVelocity.lerp(target, BLEND, b.body.angularVelocity);
+      b.body.wakeUp();
+      // —— 扰动检测：角速度冲尖（虎挤过）→ 触发沙沙声与落雪（每竹 0.8s 冷却） ——
+      b._disturbCd = Math.max(0, (b._disturbCd ?? 0) - dt);
+      const av = b.body.angularVelocity.length();
+      if (av > 0.7 && b._disturbCd <= 0) {
+        b._disturbCd = 0.8;
+        this.onDisturb?.(b, Math.min(av / 3, 1));
+      }
+    }
+  }
+
+  /** 物理步进后调用：把刚体位姿同步到可视组（注意刚体原点在竿中心，可视组原点在竹脚）
+   *  并叠加分段弹性弯曲：曲率自下而上渐增、节处有折角感；梢部响应快、基部滞后，
+   *  回弹时梢先动、基节后动（滞后差 ≥0.15s），而非整根刚性斜倒。 */
+  syncFromPhysics() {
+    const off = new THREE.Vector3();
+    const qi = new THREE.Quaternion();
+    const v = new THREE.Vector3();
+    const dt = this._dt || 1 / 60;
+    for (const b of this.bamboos) {
+      off.set(0, -b.height / 2, 0).applyQuaternion(b.group.quaternion.copy(b.body.quaternion));
+      b.group.position.set(b.body.position.x + off.x, b.body.position.y + off.y, b.body.position.z + off.z);
+
+      const K = b.bendK;
+      if (K <= 1) continue; // 回滚路径（K=1）：整竿刚性，不分段弯曲
+      // 局部系中的世界竖直方向 v = q⁻¹·up，其水平分量即竹竿倾斜方向
+      const gq = b.group.quaternion;
+      qi.set(-gq.x, -gq.y, -gq.z, gq.w); // 单位四元数共轭 = 逆
+      v.set(0, 1, 0).applyQuaternion(qi);
+      const s = Math.hypot(v.x, v.z); // sin(tilt)
+      const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));
+      const av = b.body.angularVelocity.length();
+      // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）
+      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);
+      // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续"倒"，成弓形
+      let dx = 0, dz = 0;
+      if (s > 1e-3) { dx = -v.z / s; dz = v.x / s; }
+      else {
+        const w = b.body.angularVelocity; // 近竖直时退化：沿角速度方向
+        const sw = Math.hypot(w.x, w.z);
+        if (sw > 1e-3) { dx = w.x / sw; dz = w.z / sw; }
+      }
+      for (let i = 0; i < K; i++) {
+        const t = (i + 0.5) / K; // 段中心高度比
+        const target = drive * Math.pow(t, 1.5) * BEND_MAX;
+        // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动
+        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);
+        const a = Math.min(1, dt / tau);
+        b.segBend[i] += (target - b.segBend[i]) * a;
+        const seg = b.segGroups[i];
+        seg.rotation.x = dx * b.segBend[i];
+        seg.rotation.z = dz * b.segBend[i];
+      }
+    }
+  }
+}
+
+// 沿 z 查溪涧中心 x（竹簇定位用，粗近似即可）
+function nearestStreamX(z) {
+  // 与 environment 的 STREAM_POINTS 同形的折线近似
+  const pts = [[-7, -46], [4, -30], [-4, -14], [5, 1], [-3, 15], [4, 31], [-5, 46]];
+  let best = 0, bd = Infinity;
+  for (const [x, zz] of pts) {
+    const d = Math.abs(zz - z);
+    if (d < bd) { bd = d; best = x; }
+  }
+  return best;
+}
+
+// ---------- 分形枝叶 ----------
+// 三层：枝(0) → 杈(1) → 梢(2)，末两层着叶；层层缩小、叶小于枝，一律向天仰起
+const BRANCH_LEN = [0.95, 0.62, 0.42];
+const BRANCH_RAD = [0.022, 0.014, 0.009];
+
+function emitBranch(rand, level, base, twigGeos, leafGeos, snowGeos, scale = 1) {
+  const len = BRANCH_LEN[level] * scale;
+  const rad = BRANCH_RAD[level] * scale;
+  const tg = new THREE.CylinderGeometry(rad * 0.7, rad, len, 5);
+  tg.translate(0, len / 2, 0);
+  tg.applyMatrix4(base);
+  twigGeos.push(tg);
+
+  if (level < 2) {
+    // 子杈：着生于枝中上部，向外上方展（相对父枝仍朝天）
+    const n = 2 + Math.floor(rand() * 2);
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Matrix4().copy(base)
+        .multiply(new THREE.Matrix4().makeTranslation(0, len * (0.55 + rand() * 0.4), 0))
+        .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))
+        .multiply(new THREE.Matrix4().makeRotationZ(0.45 + rand() * 0.5));
+      emitBranch(rand, level + 1, m, twigGeos, leafGeos, snowGeos, scale);
+    }
+  }
+  if (level >= 1) {
+    // 叶：狭叶，叶根在梢、叶尖仰向天空；层级越深叶越小
+    const nL = 2 + Math.floor(rand() * 3);
+    for (let i = 0; i < nL; i++) {
+      const s = (0.55 - level * 0.14) * (0.8 + rand() * 0.4) * scale;
+      const m = new THREE.Matrix4().copy(base)
+        .multiply(new THREE.Matrix4().makeTranslation(0, len * (0.7 + rand() * 0.3), 0))
+        .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))
+        .multiply(new THREE.Matrix4().makeRotationZ(0.3 + rand() * 0.5))
+        .multiply(new THREE.Matrix4().makeScale(s, s, s));
+      const lg = leafGeoProto.clone();
+      lg.applyMatrix4(m);
+      leafGeos.push(lg);
+      // 叶上积雪：随机约四成叶，顺叶方向覆一层薄雪（略小于叶、浮于叶面）
+      if (rand() < 0.42) {
+        const sg = snowLeafProto.clone();
+        sg.applyMatrix4(m);
+        snowGeos.push(sg);
+      }
+    }
+  }
+}
+
+// —— 诊断卡 bamboo-2：竹叶改披针形轮廓 + 中脉折角，且不透明队列渲染 ——
+// 回滚开关：LEAF_LANCEOLATE=false → 旧版矩形纸条叶（PlaneGeometry）+ transparent 材质
+const LEAF_LANCEOLATE = true;
+
+function makeLeafGeoProto() {
+  if (!LEAF_LANCEOLATE) {
+    const g = new THREE.PlaneGeometry(1.05, 0.15);
+    g.translate(0.55, 0, 0); // 叶根在轴心，叶尖朝 +X
+    return g;
+  }
+  // 披针形：叶基/叶尖收尖，最宽处约在 37% 叶长；中脉沿 z 折成脊（V 形截面）
+  const L = 1.05, HW = 0.08, FOLD = 0.028;
+  const ts = [0, 0.28, 0.5, 0.72, 1];
+  const halfW = (t) => HW * Math.sin(Math.PI * Math.pow(t, 0.7));
+  const foldH = (t) => FOLD * Math.sin(Math.PI * t);
+  const pos = [], idx = [], rowStart = [], isPoint = [];
+  for (const t of ts) {
+    rowStart.push(pos.length / 3);
+    const pt = (t === 0 || t === 1);
+    isPoint.push(pt);
+    const x = t * L, h = halfW(t), f = foldH(t);
+    if (pt) pos.push(x, 0, 0);
+    else pos.push(x, -h, 0, x, 0, f, x, h, 0); // 左缘 / 中脉脊 / 右缘
+  }
+  for (let i = 0; i < ts.length - 1; i++) {
+    const a = rowStart[i], b = rowStart[i + 1];
+    if (isPoint[i] && !isPoint[i + 1]) idx.push(a, b, b + 1, a, b + 1, b + 2);      // 叶基点→三站点
+    else if (!isPoint[i] && isPoint[i + 1]) idx.push(a, b, a + 1, a + 1, b, a + 2); // 三站点→叶尖点
+    else idx.push(a, b, b + 1, a, b + 1, a + 1, a + 1, b + 1, b + 2, a + 1, b + 2, a + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  geo.rotateX((-70 * Math.PI) / 180); // 叶面法线统一朝上偏 20°，接天光、免 DoubleSide 背面全黑
+  return geo;
+}
+
+function makeSnowLeafGeoProto() {
+  if (!LEAF_LANCEOLATE) {
+    const g = new THREE.PlaneGeometry(0.95, 0.19);
+    g.translate(0.52, 0, 0.022); // 贴叶面微微浮起，随叶同矩阵
+    return g;
+  }
+  const g = leafGeoProto.clone(); // 同形略小、沿法线（现朝上）浮起成薄雪
+  g.scale(0.9, 0.9, 0.9);
+  g.translate(0, 0.015, 0);
+  return g;
+}
+
+const leafGeoProto = makeLeafGeoProto();
+const snowLeafProto = makeSnowLeafGeoProto();
+
+let _twigMat = null;
+function twigMaterial() {
+  if (!_twigMat) {
+    _twigMat = new THREE.MeshStandardMaterial({ color: 0x2c4a2e, roughness: 0.85 });
+  }
+  return _twigMat;
+}
+
+let _leafMat = null;
+function leafMaterial() {
+  if (!_leafMat) {
+    // 回滚：LEAF_LANCEOLATE=false 时退回 transparent:true/opacity:0.95 旧材质
+    _leafMat = new THREE.MeshStandardMaterial(
+      LEAF_LANCEOLATE
+        ? { color: 0x39663c, roughness: 0.7, side: THREE.DoubleSide, transparent: false }
+        : { color: 0x39663c, roughness: 0.85, side: THREE.DoubleSide, transparent: true, opacity: 0.95 }
+    );
+  }
+  return _leafMat;
+}
+
+let _snowMat = null;
+function snowMaterial() {
+  if (!_snowMat) {
+    _snowMat = new THREE.MeshStandardMaterial({
+      color: 0xf5f8f5, roughness: 1, side: THREE.DoubleSide,
+    });
+  }
+  return _snowMat;
+}
+
+let _bambooMat = null;
+function bambooMaterial() {
+  if (!_bambooMat) {
+    _bambooMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.02 });
+  }
+  return _bambooMat;
+}
+
+function paint(geo, color) {
+  const n = geo.attributes.position.count;
+  const arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    arr[i * 3] = color.r; arr[i * 3 + 1] = color.g; arr[i * 3 + 2] = color.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+}

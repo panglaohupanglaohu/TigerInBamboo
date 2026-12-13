@@ -1,0 +1,324 @@
+{
+  "genId": "tiger-skin-g34-mxjtyhi1",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 34,
+  "parent": "tiger-skin-g31-mxjt7awu",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T03:03:22.393Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T03:03:22.395Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T03:03:22.396Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T03:03:22.396Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T03:08:23.561Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-12T03:12:38.625Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T03:12:38.668Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T03:12:38.673Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 301165,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "fetch failed"
+      },
+      "error": "fetch failed",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 255064,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 22848,
+        "completion_tokens": 28221,
+        "total_tokens": 51069,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 27089
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 93368,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因：guardCheck 漂移检测用 matrixWorld 位置（世界坐标 e[12..14]）与 b.position（局部坐标 g.p）比较——虎离原点越远误判越严重，每帧触发连锁回滚，多次扑食后累积炸开。\n2. 修复：goodT 额外存储世界坐标 wp，漂移检测改用 wp 比较（GUARD_FIX_ON 开关）。\n3. 加固：drive 中检测旧 body 极端缩放（>1.7 或 <0.5）时回退 rest 并清累积状态，杜绝扑食累积拉长。\n4. 回滚：URL ?tiger=noguardfix 关闭本轮修复；?tiger=noguard 关闭整个 guard 系统。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst GUARD_ON = !(typeof location !== 'undefined' && /tiger=noguard/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<REPLACE>>>\nconst GUARD_ON = !(typeof location !== 'undefined' && /tiger=noguard/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=noguardfix 时，本轮\"延迟炸开\"根因修复（guard 坐标系修正 + 极端变换回退）全部关闭\nconst GUARD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noguardfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<END>>>\n<<<SEARCH>>>\n      if (!bad) {\n        const g = goodT.get(b);\n        if (g) { const d = Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z); if (d > DRIFT_MAX) bad = true; }\n      }\n<<<REPLACE>>>\n      if (!bad) {\n        const g = goodT.get(b);\n        if (g) {\n          // 坐标系修正：GUARD_FIX_ON 时用世界坐标 wp 比较漂移。\n          // 旧代码误用局部坐标 g.p 与世界坐标 e[12..14] 比较，虎远离原点时所有骨骼每帧都误判为漂移，\n          // 触发连锁回滚 → 多次扑食后累积炸开（拉长/碎片/头糊）。\n          const d = (GUARD_FIX_ON && g.wp)\n            ? Math.hypot(e[12] - g.wp.x, e[13] - g.wp.y, e[14] - g.wp.z)\n            : Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z);\n          if (d > DRIFT_MAX) bad = true;\n        }\n      }\n<<<END>>>\n<<<SEARCH>>>\n        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() });\n<<<REPLACE>>>\n        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone(), wp: GUARD_FIX_ON ? new THREE.Vector3(e[12], e[13], e[14]) : null });\n<<<END>>>\n<<<SEARCH>>>\n    const body = tigerLocal(oldBody, inv), bodyD = body.clone().multiply(OLD.body.clone().invert());\n    if (RIG_FIX_ON) {\n<<<REPLACE>>>\n    const body = tigerLocal(oldBody, inv), bodyD = body.clone().multiply(OLD.body.clone().invert());\n    // 极端变换检测：旧 body 缩放异常（扑食累积/动画错误）时回退 rest 并清累积状态，杜绝多次扑食后拉长\n    if (GUARD_FIX_ON) {\n      const be = bodyD.elements;\n      const bCL = i => Math.hypot(be[i * 4], be[i * 4 + 1], be[i * 4 + 2]);\n      const bSc = [bCL(0), bCL(1), bCL(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n      if (bSc.length) {\n        const bMax = Math.max(...bSc), bMin = Math.min(...bSc);\n        if (bMax > 1.7 || bMin < 0.5) {\n          bodyD.copy(OLD.body);\n          state.pitch = 0; state.roll = 0; state.drop = 0; state.headYaw = 0;\n        }\n      }\n    }\n    if (RIG_FIX_ON) {\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -41,6 +41,8 @@\n const BONE_SCALE_MIN = 0.6, BONE_SCALE_MAX = 1.6;\n // 回滚开关：URL 带 ?tiger=noguard 时，本轮\"延迟炸开\"自愈守卫（骨骼体检/回滚/几何快照）全部关闭\n const GUARD_ON = !(typeof location !== 'undefined' && /tiger=noguard/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=noguardfix 时，本轮\"延迟炸开\"根因修复（guard 坐标系修正 + 极端变换回退）全部关闭\n+const GUARD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noguardfix/.test(location.search || ''));\n // 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\n const DT_MAX = 0.05;\n \n@@ -542,7 +544,15 @@\n       for (let i = 0; i < 16; i++) if (!Number.isFinite(e[i])) { bad = true; break; }\n       if (!bad) {\n         const g = goodT.get(b);\n-        if (g) { const d = Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z); if (d > DRIFT_MAX) bad = true; }\n+        if (g) {\n+          // 坐标系修正：GUARD_FIX_ON 时用世界坐标 wp 比较漂移。\n+          // 旧代码误用局部坐标 g.p 与世界坐标 e[12..14] 比较，虎远离原点时所有骨骼每帧都误判为漂移，\n+          // 触发连锁回滚 → 多次扑食后累积炸开（拉长/碎片/头糊）。\n+          const d = (GUARD_FIX_ON && g.wp)\n+            ? Math.hypot(e[12] - g.wp.x, e[13] - g.wp.y, e[14] - g.wp.z)\n+            : Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z);\n+          if (d > DRIFT_MAX) bad = true;\n+        }\n       }\n       if (!bad && rest[nm]) {\n         tigerLocal(b, inv, _gm);\n@@ -558,7 +568,7 @@\n         b.updateMatrixWorld(true);\n       } else {\n         if (failT.get(b)) failT.set(b, 0);\n-        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() });\n+        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone(), wp: GUARD_FIX_ON ? new THREE.Vector3(e[12], e[13], e[14]) : null });\n       }\n     }\n     guard.bad = badCount;\n@@ -594,6 +604,19 @@\n     const inv = tiger.matrixWorld.clone().invert();\n     // body: rigid delta of the old body group\n     const body = tigerLocal(oldBody, inv), bodyD = body.clone().multiply(OLD.body.clone().invert());\n+    // 极端变换检测：旧 body 缩放异常（扑食累积/动画错误）时回退 rest 并清累积状态，杜绝多次扑食后拉长\n+    if (GUARD_FIX_ON) {\n+      const be = bodyD.elements;\n+      const bCL = i => Math.hypot(be[i * 4], be[i * 4 + 1], be[i * 4 + 2]);\n+      const bSc = [bCL(0), bCL(1), bCL(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n+      if (bSc.length) {\n+        const bMax = Math.max(...bSc), bMin = Math.min(...bSc);\n+        if (bMax > 1.7 || bMin < 0.5) {\n+          bodyD.copy(OLD.body);\n+          state.pitch = 0; state.roll = 0; state.drop = 0; state.headYaw = 0;\n+        }\n+      }\n+    }\n     if (RIG_FIX_ON) {\n       // 旧关节的非均匀缩放会被整只蒙皮继承 → 母虎拉成细长柱、幼虎压扁贴地。\n       // 只保留三轴均值的均匀缩放，丢弃各轴差异（姿态/步态不受影响）。\n",
+  "summary": "PLAN:\n1. 根因：guardCheck 漂移检测用 matrixWorld 位置（世界坐标 e[12..14]）与 b.position（局部坐标 g.p）比较——虎离原点越远误判越严重，每帧触发连锁回滚，多次扑食后累积炸开。\n2. 修复：goodT 额外存储世界坐标 wp，漂移检测改用 wp 比较（GUARD_FIX_ON 开关）。\n3. 加固：drive 中检测旧 body 极端缩放（>1.7 或 <0.5）时回退 rest 并清累积状态，杜绝扑食累积拉长。\n4. 回滚：URL ?tiger=noguardfix 关闭本轮修复；?tiger=noguard 关闭整个 guard 系统。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "live_g29_delayed": {
+        "waitMs": 45000,
+        "dist": 9.29,
+        "uiDist": [
+          "8.1m",
+          "8.6m",
+          "8.9m"
+        ],
+        "tigerSpecial": 59,
+        "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+      },
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      },
+      "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "drive",
+    "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+    "user_shots": [
+      "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+      "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+      "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+    ],
+    "g7_fail_observations": [
+      "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+      "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+      "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+      "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+      "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+    ],
+    "g8_fail_observations": [
+      "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+      "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+      "相对 g7 未通过模型完整性硬门 → 不晋升"
+    ],
+    "g9_fail_observations": [
+      "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+      "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+      "cub 包围盒 spanZ 仍异常偏小（0.16）",
+      "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+    ],
+    "g10_fail_observations": [
+      "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+      "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+      "integrity gate FAIL; not promoted"
+    ],
+    "g11_fail_observations": [
+      "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+      "snow-walk-side: still elongated mother + white shards + head blob",
+      "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+      "regression vs some g9 angles → not promoted; next parent back to g9"
+    ],
+    "g12_fail_observations": [
+      "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+      "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+      "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+    ],
+    "g13_fail_observations": [
+      "snow-walk-side still elongated + white shards + head blob",
+      "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+      "skin-only iterates g7-g13 have not cleared hard gate"
+    ],
+    "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+    "t16u": "雪景侧视母虎背脊到肩黑色长条",
+    "user_shots_extra": [
+      "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+      "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+      "用户:应该是模型坐标计算的问题"
+    ],
+    "live_g27_fail": [
+      "俯视扑跃关键角未采到/未过",
+      "距母3.3-5m未稳过≤3",
+      "pageerror reading x",
+      "用户t17u/t18u背上竖黑白片仍需清"
+    ],
+    "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+    "live_g29_delayed": {
+      "waitMs": 45000,
+      "dist": 9.29,
+      "uiDist": [
+        "8.1m",
+        "8.6m",
+        "8.9m"
+      ],
+      "tigerSpecial": 59,
+      "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+    },
+    "pounce_repro_1048": {
+      "user_quotes": [
+        "一般是在扑食几次之后就出现拉长的问题",
+        "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+        "应该是模型坐标计算的问题",
+        "Qwen4笨蛋啊"
+      ],
+      "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+      "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+      "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+      "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+    },
+    "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+  },
+  "notes": "Live now: skin g31 + motion g9. Phenomenon: LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。 请按现象自查根因，不限文件。",
+  "previewUrl": "/frontend/evo/tiger-skin-g34-mxjtyhi1/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g31-mxjt7awu/tiger.html",
+  "createdAt": "2026-12-12T03:03:22.393Z",
+  "finishedAt": "2026-12-12T03:12:38.673Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 49992
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 25,
+      "removed": 2,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-12T03:12:58.470Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxjuau05"
+  }
+}

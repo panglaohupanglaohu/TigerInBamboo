@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>acc bamboo g9 v2</title><style>body{margin:0}iframe{width:100vw;height:90vh;border:0}#o{font:13px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>loading</pre><iframe id=f src="tiger.html"></iframe><script>
+const o=document.getElementById('o'),f=document.getElementById('f');let started=false;
+const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;if(!d||!d.grove||!d.grove.bamboos||!d.grove.bamboos.length)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){o.textContent='wait '+e}},500);
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],maxSeg:0,maxSegNat:0,maxQuat:0,maxQuatNat:0,maxAvY:0,events:[],prev:new Map(),kicks:0};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now(),lastKick=0;
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  const bs=d.grove.bamboos;
+  if(el>60&&el-lastKick>10&&el<85){lastKick=el;for(let i=0;i<12;i++){const b=bs[Math.floor(Math.random()*bs.length)];if(b&&b.body){b.body.angularVelocity.x+=(Math.random()-0.5)*1.6;b.body.angularVelocity.z+=(Math.random()-0.5)*1.6;b.body.angularVelocity.y+=(Math.random()-0.5)*1.2;if(b.body.wakeUp)b.body.wakeUp();A.kicks++;}}}
+  for(const b of bs){if(!b||!b.segGroups||!b.group)continue;
+   const avy=b.body?Math.abs(b.body.angularVelocity.y):0;if(avy>A.maxAvY)A.maxAvY=avy;
+   const q=b.group.quaternion,p=A.prev.get(b);
+   let segD=0;const cur=b.segGroups.map(s=>[s.rotation.x,s.rotation.z]);
+   if(p){const dot=Math.min(1,Math.abs(q.x*p.q[0]+q.y*p.q[1]+q.z*p.q[2]+q.w*p.q[3]));const ang=2*Math.acos(dot);
+    for(let i=0;i<cur.length&&i<p.seg.length;i++)segD=Math.max(segD,Math.hypot(cur[i][0]-p.seg[i][0],cur[i][1]-p.seg[i][1]));
+    if(ang>A.maxQuat)A.maxQuat=ang;if(segD>A.maxSeg)A.maxSeg=segD;
+    if(el<=60){if(ang>A.maxQuatNat)A.maxQuatNat=ang;if(segD>A.maxSegNat)A.maxSegNat=segD;}
+    if((ang>0.15||segD>0.15)&&A.events.length<20)A.events.push({t:+el.toFixed(1),quat:+ang.toFixed(3),seg:+segD.toFixed(3),h:+(b.height||0).toFixed(1),age:b.age??b.stage??null,avy:+avy.toFixed(2),av:b.body?+b.body.angularVelocity.length().toFixed(2):null,scale:+b.group.scale.x.toFixed(2),vis:b.group.visible});}
+   A.prev.set(b,{q:[q.x,q.y,q.z,q.w],seg:cur});}
+  o.textContent='ACC2 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' maxSegNat='+A.maxSegNat.toFixed(4)+' maxQuatNat='+A.maxQuatNat.toFixed(4)+' maxSeg='+A.maxSeg.toFixed(4)+' maxQuat='+A.maxQuat.toFixed(4)+' maxAvY='+A.maxAvY.toFixed(2)+' events='+JSON.stringify(A.events)+' errors='+JSON.stringify(A.errors);
+  if(el<90)w.requestAnimationFrame(raf);else{document.title='ACC_DONE bamboo-g9v2';o.textContent='ACC_DONE '+JSON.stringify({secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,maxSegNat:+A.maxSegNat.toFixed(4),maxQuatNat:+A.maxQuatNat.toFixed(4),maxSeg:+A.maxSeg.toFixed(4),maxQuat:+A.maxQuat.toFixed(4),maxAvY:+A.maxAvY.toFixed(2),kicks:A.kicks,events:A.events,errors:A.errors});}
+ }
+ w.requestAnimationFrame(raf);
+}
+</script>

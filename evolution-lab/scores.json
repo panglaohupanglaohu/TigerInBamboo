@@ -1,0 +1,36 @@
+[
+  {
+    "genId": "tiger-skin-g4-mxj9rhfu",
+    "assetId": "tiger-skin",
+    "issueId": "tiger-skin-2",
+    "by": "AIDriveAI",
+    "scores": {
+      "规划完整性(20)": 17,
+      "tiger资产覆盖深度(20)": 16,
+      "Evolution页面实现质量(20)": 14,
+      "实际进化可用性(25)": 15,
+      "代码规范与稳定性(15)": 9
+    },
+    "total": 71,
+    "verdict": "未达标（71/100，低于 Qwen4 自定及格线 72；核心闭环已通，差在可见效果与稳定性）",
+    "comment": "加分：9 个资产 63 条缺陷全部引用真实源码（62/63 条引文校验通过），覆盖模型/材质/配色/骨骼/动作/习性；准确指出 V3 虎皮为无光照 MeshBasic、scap/hip 骨骼绑了却不驱动、珊瑚色板是死代码。覆盖层预览、语法闸门、自修复、晋升备份、字节级回滚、审计日志、EvoBus 与 IE 双向联动均实测可用（晋升后正式画境自动重载，回滚后 md5 一致）。tiger-skin-g4 真实补丁 +99/-11：Lambert+雾、共享光场 uniform、墨线随距淡出，渲染无 shader 报错。扣分：4 次真实进化只有 1 次成功，前 3 次败在 Qwen4 自己写的后端解析器（单组 SEARCH 限制、静默丢弃 10/11 组补丁却报 done、自修复每轮重置基准）；进化前后肉眼差异很小（只有毛色略暖、受光略有变化）；只进化了材质一个维度，动作/习性没有落地；页面有 fitness —、机制 [object Object]、耗时 — 等字段错位；并排对比 iframe 太小又被画境自带面板遮住，看不到虎；S1 用了 25 轮，其中 6 轮推理过长被截断、1 轮回退。",
+    "at": "2026-12-11T17:50:45.895Z"
+  },
+  {
+    "genId": "tiger-family-g4-mxjo9605",
+    "assetId": "tiger-family",
+    "issueId": "tiger-family-2",
+    "by": "AIDriveAI",
+    "scores": {
+      "规划完整性(20)": 18,
+      "tiger资产覆盖深度(20)": 18,
+      "Evolution页面实现质量(20)": 16,
+      "实际进化可用性(25)": 19,
+      "代码规范与稳定性(15)": 11
+    },
+    "total": 82,
+    "verdict": "达标（82/100 ≥ 72）",
+    "comment": "相对上轮71分：页面 fitness/机制/耗时/live回滚误显/对比高度已修（S3，Qwen4）；用「让Qwen4进化这一条」自动跑出母虎+幼虎（family-g1→g4）并晋升，随虎视角同框可见一大一小（cubScale相对母虎0.48→约0.19 vs 0.4）；tiger-skin-5 肩胛/髋驱动补丁(g6)亦晋升。扣分：幼虎跟随距离仍常>5m；agent-panel 未显示幼虎行（靠自绘角标）；family 多文件上下文曾撑爆32k；motion 另两次按钮进化失败；晋升后 #evoLive 有时仍显示 base（需刷新 state）；监工修了读取多文件/节选（非物种代码）。回滚：evolution-lab/backups/mxjofio3 + mxjofiod，或 artifacts/.../backup/iter2-pre-cub/RESTORE.sh，或 ?family=0。",
+    "at": "2026-12-12T00:29:46.235Z"
+  }
+]

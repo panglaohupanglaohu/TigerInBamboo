@@ -1,0 +1,59 @@
+{
+  "genId": "tiger-family-g2-mxjo3r3y",
+  "assetId": "tiger-family",
+  "issueId": "tiger-family-1",
+  "gen": 2,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T00:19:30.430Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T00:19:30.431Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T00:19:30.432Z",
+      "msg": "failed: Cannot access 'readFiles' before initialization"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-family-1",
+    "dimension": "habit",
+    "title": "画境只有一只成虎：应安排年长母虎+幼虎同框（非狮群）",
+    "evidence": {
+      "file": "frontend/js/main.js",
+      "function": "boot",
+      "quote": "const tiger = new Tiger(scene, config, physics);"
+    },
+    "why_wrong": "老虎多数独居，但母虎会带幼崽共同生活一段时间。当前 main.js 只 new 一只 Tiger，画面缺少母子同框的可读叙事；用户希望先安排一小一老。",
+    "goal": "增加可关闭的 tigerFamily：enabled 时同框一只年长母虎 + 一只幼虎；幼虎体型明显更小、步频更快、跟随/依偎母虎；enabled:false 时与旧版一只成虎一致。",
+    "change": {
+      "file": "frontend/js/main.js",
+      "function": "boot",
+      "approach": "在 config 增加 tigerFamily{enabled,cubScale,followDistance,catchUpDistance}；Tiger 支持 role:'adult'|'cub' 与 followTarget；main.js 在 enabled 时再 new 一只 cub 并每帧 update；ui 面板增加幼虎行；__dbg.cub 暴露。大胆发挥：幼体比例、软斑纹、蹦跳感均可改，但必须可回滚。"
+    },
+    "visible_effect": "全景或随虎视角下肉眼同时看到一大一小两只虎；幼虎跟在母虎附近；面板显示幼虎状态。",
+    "priority": 1,
+    "risk": "两只 V3 蒙皮性能压力；必须用 tigerFamily.enabled 一键关掉。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/main.js",
+    "function": "boot",
+    "quote": "const tiger = new Tiger(scene, config, physics);"
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-family-g2-mxjo3r3y/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T00:19:30.430Z",
+  "finishedAt": "2026-12-12T00:19:30.432Z",
+  "error": "Cannot access 'readFiles' before initialization"
+}

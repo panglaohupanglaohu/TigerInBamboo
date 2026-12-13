@@ -1,0 +1,55 @@
+{
+  "genId": "rabbit-g12-mxma6g05",
+  "assetId": "rabbit",
+  "issueId": "rabbit-3",
+  "gen": 12,
+  "parent": "rabbit-g11-mxm9n7ay",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-13T20:12:59.909Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T20:12:59.910Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T20:12:59.910Z",
+      "msg": "failed: file not in asset whitelist: 新建 frontend/js/bio/SaltatorialLocomotionController.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "rabbit-3",
+    "dimension": "skeleton",
+    "title": "用猫科步态控制器驱动跳跃型兔科，且'竖耳'从未被驱动",
+    "evidence": {
+      "file": "frontend/js/bio/BioEntityMesh.js",
+      "function": "tick",
+      "quote": "FelineLocomotionController.update(this.boneMap, {\n      ...ctx, state: this.currentState, anatomyType: this.anatomyType,"
+    },
+    "why_wrong": "anatomyType 明明传进去了，调用的却是 FelineLocomotionController——猫科是对角线四足小跑，兔科(SALTATORIAL)是后肢主导的三/四连跳，髋-膝-踝三段屈伸幅度、肩肘相位、脊柱屈伸方向完全不同。结果兔子的前肢也在做猫的对角小跑，后肢没有'蓄-蹬-收'。更严重的是 rabbit.js 头部注释承诺'驻足竖耳'，但全文件没有任何耳骨旋转代码，耳廓是 buildInkRabbitDetails 挂上的静态件，永远一个角度——兔科最重要的表情器官(竖耳/压耳/侧听)完全缺失。",
+    "goal": "按解剖类型分派步态控制器，并让耳、尾成为可被行为驱动的表情骨。",
+    "change": {
+      "file": "frontend/js/bio/BioEntityMesh.js + 新建 frontend/js/bio/SaltatorialLocomotionController.js",
+      "function": "tick / 新控制器",
+      "approach": "tick 内改为 `const C = this.anatomyType==='SALTATORIAL'?SaltatorialLocomotionController:FelineLocomotionController; C.update(...)`，Feline 分支原样保留以保护虎。新控制器：后肢 hip/knee/ankle 做蓄(-0.5rad)-蹬(+0.9)-收(-0.3)三段，前肢腾空期前伸、落地期支撑；脊柱骨 S 形屈伸并相位滞后 0.15；新增耳骨通道 `earL/earR.rotation.x = base + alert*0.55 - relax*0.7`、`earTwist` 做侧听微转；尾骨随落地做 0.1rad 弹跳。ctx 增加 alert/relax 字段由 rabbit 传入。",
+      "visible_effect": "兔子后肢出现明显的下蹲蓄力再弹射，前肢在腾空时向前并拢；驻足时双耳竖直微微前倾，虎靠近时耳向后压平，安歇时耳贴背——一眼能读出情绪。",
+      "priority": 2,
+      "risk": "中。BioEntityMesh 为虎/兔共用，必须走 anatomyType 分派而非改 Feline 内部；回滚点=删掉分派三元、恢复直接调用 Feline。耳骨名需在 AnatomyRiggingEngine 的 SALTATORIAL 骨骼表中确认存在，缺失时做 `boneMap.earL ?? null` 空值保护。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "rabbit-g11(rabbit-4雾光)已晋升正式画境验收过关:125秒 fps59.6 零报错 WALK18段抵达10 超时0 卡死0,截图兔侧面背灰腹白耳尖墨色描边不死黑。勿回退 WALK_BUDGET/LEAP_CURVE/BELLY_LINE/RABBIT_PALETTE/FOG_LIGHT。本代 rabbit-3:BioEntityMesh.tick 共用 FelineLocomotionController 驱动兔,竖耳从未驱动;SaltatorialLocomotionController.js 现为占位桩(export null,未被import)。白名单 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js。",
+  "notes": "监工最高优先级:1)BioEntityMesh.tick 按 anatomyType 分派:SALTATORIAL->SaltatorialLocomotionController,其余原样 Feline,虎路径逐字不变(保护虎,禁止改 Feline 内部)。2)实现 Saltatorial 桩:后肢 hip/knee/ankle 蓄-蹬-收三段、前肢腾空前伸落地支撑、脊柱S形屈伸相位滞后;骨名先核 boneMap 实际键,缺失空值保护不抛错。3)耳骨通道 earL/earR(核实存在才驱动,缺失则在 rabbit 侧已有耳网格上找 pivot,仍无则 BLOCKED 写清证据不要编造):驻足竖耳微前倾、警觉前竖、安歇/受惊后压,侧听微转;ctx alert/relax 由 rabbit.js 传入(按现有 state/tigerNear 推导,不要新增应激状态机,那是 rabbit-7)。4)独立回滚开关(分派三元删掉即回 Feline)。每文件≤2补丁块,SEARCH逐字≤6行唯一。直接输出补丁不要长篇分析。不要动耳几何(rabbit-5)、应激(rabbit-7)、材质雾光。改完自跑正式画境120秒报帧率/零报错/耳角范围。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g12-mxma6g05/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g11-mxm9n7ay/tiger.html",
+  "createdAt": "2026-12-13T20:12:59.909Z",
+  "finishedAt": "2026-12-13T20:12:59.910Z",
+  "error": "file not in asset whitelist: 新建 frontend/js/bio/SaltatorialLocomotionController.js"
+}

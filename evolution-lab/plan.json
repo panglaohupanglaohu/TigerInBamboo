@@ -1,0 +1,2542 @@
+{
+  "generatedBy": "qwen4-35b-a3b-ultra (本机 8081)",
+  "note": "由 Qwen4 逐资产阅读源码诊断 + 总体规划合成；监工仅机械合并",
+  "vision": "把 Qwen4 从「聊天模型」升级为「驻场美术+动画师+行为设计师」：Evolution 子系统以本次逐文件源码诊断出的 63 条缺陷为唯一任务清单，按资产维度（模型/材质/配色/骨骼/动作/习性）排定世代路线；每一代由服务端把该资产相关源文件原文 + 缺陷卡 + Interactive Engine 回传的实时适应度证据（帧率、 actors 状态、flora 指标、事件志）打包成 32k 上下文请求，Qwen4 只输出「统一 diff 补丁 + 变更说明 + 自检清单」；补丁经语法闸门（node --check / 模块解析 / 白名单校验）与自修复重试后，写入 /frontend/evo/<jobId>/g<gen>/ 覆盖层，原文件永不改动；用户在 engine.html 的 Evolution 页里用两个并排 iframe（基线 tiger.html 与覆盖层 tiger.html）同屏对照，配合逐行 diff、世代谱系、评分面板一键晋升或回滚，晋升即把覆盖层落回 /frontend/ 并广播给 Interactive Engine 与画境，使「哪里设计得不对→Qwen4 改代码→肉眼看到变好→指标证明变好」形成可审计的闭环。",
+  "dimensions": [
+    {
+      "id": "model",
+      "name": "模型与几何",
+      "fitness": "剪影与轮廓在 3 个固定机位截图下可判读：无穿插交线、无平口截断、无多边形化硬边；面数增量 ≤ 预算 15% 且 60fps 不掉帧；关键部件（竹梢/苇穗/耳窝/躯干放样/尾羽）在 follow 机位下能被肉眼指认。"
+    },
+    {
+      "id": "material",
+      "name": "材质与着色",
+      "fitness": "材质在场景主光方向下产生可读的受光/背光分离（明度差 ≥ 25%），fog 与场景一致（远景淡出量与地形一致），透明队列排序伪影为 0；虹彩/透光/晶光等效果仅在指定视角区间出现，正面平视不闪。"
+    },
+    {
+      "id": "color",
+      "name": "配色与斑纹",
+      "fitness": "关键色板为单一真源（无死常量、无两套打架色板）；主体与背景对比度 ≥ 2.5:1 可辨；存在明确的三段式明度结构（背/侧/腹或基/中/梢）；昼夜 tint 联动生效，黄昏与正午截图色相偏移可测。"
+    },
+    {
+      "id": "skeleton",
+      "name": "骨骼层级与绑定",
+      "fitness": "每个承诺的关节都被驱动（无绑定即死骨）；缺骨时优雅降级不抛异常、不冻结动画帧；次级链（耳/尾/枝/叶/雪）相对主链有可测的相位滞后（0.08~0.35s）与过冲；解剖角度在合法区间（如肩髋外展 ≤ 45°）。"
+    },
+    {
+      "id": "motion",
+      "name": "动作与步态",
+      "fitness": "足端在支撑期 world-space 速度 ≈ 0（打滑位移 < 2cm/s，与地面印迹对齐）；腾空/落地/回弹三段可辨；呼吸与耗氧耦合（剧烈运动后喘息持续 ≥ 8s）；扑翼/摆尾为非对称波形且个体相位离散度 > 0.3。"
+    },
+    {
+      "id": "habit",
+      "name": "习性与行为",
+      "fitness": "行为序列可被事件志复述（潜行→爆发→扑空/命中→放弃/缓存）；同类行为重复间隔 ≥ 3 次不重样；状态转移有前置条件而非纯随机；捕猎/进食/休息形成能量闭环；惊飞与逃逸策略随介质与目击者数量分叉。"
+    }
+  ],
+  "mechanism": {
+    "overlay": "覆盖层以「代际目录」存储：/frontend/evo/<jobId>/manifest.json 记录 {jobId, assetId, gen, baseCommit, files:[相对路径], patch, status, score}；Qwen4 产出的补丁只允许写入 /frontend/evo/<jobId>/g<gen>/<相对路径>，原 /frontend/ 文件永不改动。服务端在 static-server.mjs 中新增中间件：凡请求路径匹配 ^/frontend/evo/([^/]+)/(g\\d+)/(.*)$，先剥掉前缀得到真实相对路径，若覆盖层目录存在该文件则返回覆盖层内容（并注入 <base> 与 ?__evo=gen 查询串以便前端识别），否则回落到 /frontend/<相对路径> 原文件；/frontend/evo/<jobId>/g<gen>/tiger.html 与 engine.html 由服务端用原文件内容即时生成（虚拟路由，不落盘），因此页面内所有 js/... 与 assets/... 相对路径会自动走覆盖层解析。回滚 = 把该代目录重命名为 g<gen>.disabled 或直接从 manifest 移除该文件映射，无需触碰原文件；晋升 = 将覆盖层文件按 manifest 顺序复制回 /frontend/ 并写入 .evo-backup/<timestamp>/<相对路径> 的原文件快照，同时更新 manifest.status=promoted。并排对比时左 iframe 用 /frontend/tiger.html（基线），右 iframe 用 /frontend/evo/<jobId>/g<gen>/tiger.html（候选），两者共享同一 BroadcastChannel 频道名后缀以隔离事件。",
+    "evolve_loop": [
+      "1. 取诊断：从 /api/evolution/state 读取该资产的 roadmap，定位当前待做的 gen 与 issue 卡（id/dimension/title/goal/visible_effect/file/function）。",
+      "2. 采集证据：从 Interactive Engine 拉取最近 N 秒 snapshot（fps、actors.tiger 状态与速度、flora.bamboo 指标、weather、事件志），筛出与该 issue 维度相关的指标作为适应度基线。",
+      "3. 组装上下文：读取该 issue 涉及文件的原文（单文件超限时按 function 名切片），拼成 system（角色=资深程序化美术/动画师，只输出 unified diff）+ user（缺陷卡 + 原文 + 项目事实 + 验收标准 + 上一代失败原因）的 32k 内请求，max_tokens 设 14000 以容纳 reasoning。",
+      "4. 后台异步请求：POST /api/evolution/evolve 立即返回 jobId，服务端以队列串行调用 http://127.0.0.1:8081/v1/chat/completions（单请求 1~5 分钟），前端每 3s 轮询 /api/evolution/job 显示阶段进度（reading→thinking→patching→checking→selfhealing→diffing→previewing）。",
+      "5. 语法闸门：对补丁逐文件应用后执行 node --check（纯 JS）与 ESM 解析检查（import 路径可解析、无循环新增），并做白名单校验（路径必须在该 issue 声明的 file 列表内）。",
+      "6. 自修复：闸门失败则把错误原文回喂 Qwen4 要求最小修复，最多 3 轮；仍失败则标记 job=failed 并保留失败日志供人工查看。",
+      "7. 生成 diff：产出 unified diff + 变更摘要 + 自检清单（是否新增 uniform、是否可一键回滚、面数/DrawCall 估算），写入 manifest。",
+      "8. 预览与评分：生成覆盖层代际目录，返回并排预览 URL；用户在双 iframe 中对照，评分面板按 7 项打分并写入 /api/evolution/score，≥ pass_line 可晋升，否则 rollback 并记录失败原因进入下一代的 prompt。"
+    ],
+    "api": [
+      {
+        "method": "GET",
+        "path": "/api/evolution/state",
+        "body": "",
+        "returns": "{jobs:[{jobId,assetId,gen,status,score}],current:{assetId,gen,issue},lineage:[{gen,issue,status,score,promotedAt}],whitelist:[...],ieLinked:boolean}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/evolution/evolve",
+        "body": "{assetId,gen?,issue?,mode:'next'|'issue'|'retry',focus?:'follow'|'stream'|'panorama',evidence?:{fps,actors,flora,weather,log},notes?:string,force?:boolean}",
+        "returns": "{jobId,assetId,gen,issue,status:'queued',pollUrl:'/api/evolution/job?id=<jobId>'}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evolution/job?id=<jobId>",
+        "body": "",
+        "returns": "{jobId,status:'queued|reading|thinking|patching|checking|selfhealing|diffing|previewing|done|failed',progress:0~1,stage_log:[{t,msg}],attempt:int,previewUrl?:'/frontend/evo/<jobId>/g<gen>/tiger.html',error?:string}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evolution/generation?jobId=&gen=",
+        "body": "",
+        "returns": "{jobId,gen,issue,dimension,files:[{path,added,removed,hunks}],diff:'unified diff 全文',summary,checklist:[{item,ok}],metrics:{fpsBefore,fpsAfter,drawCalls,triangles},rollbackHint}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evolution/diff?jobId=&gen=&path=",
+        "body": "",
+        "returns": "单文件 diff 与并排原文（left=基线,right=候选），供 diff 面板逐文件切换"
+      },
+      {
+        "method": "POST",
+        "path": "/api/evolution/promote",
+        "body": "{jobId,gen,scope?:'asset'|'file',files?:[path],note?:string}",
+        "returns": "{ok,promoted:[path],backupDir:'/frontend/.evo-backup/<ts>/',ieNotified:true,nextGen:int}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/evolution/rollback",
+        "body": "{jobId,gen?,toGen?:int,reason?:string}",
+        "returns": "{ok,disabled:[path],activeGen:int,restoredFrom:backupDir}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/evolution/score",
+        "body": "{jobId,gen,scores:{visual,anatomy,habit,consistency,safety,perf,ie},total:number,verdict:'promote'|'reject'|'hold',comment:string}",
+        "returns": "{ok,total,pass_line,verdict,recorded:true}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evolution/lineage?assetId=",
+        "body": "",
+        "returns": "世代谱系树：[{gen,issue,status,score,delta,children:[gen]}]，含被拒世代与失败原因"
+      },
+      {
+        "method": "POST",
+        "path": "/api/evolution/preview",
+        "body": "{jobId,gen,side:'left'|'right',preset:'panorama|follow|stream'}",
+        "returns": "{ok,url,iframeId,presetApplied:true}（供并排 iframe 切机位）"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evolution/ie/snapshot",
+        "body": "",
+        "returns": "最近缓存的 Interactive Engine snapshot（fps/actors/flora/weather/needs/decision/log），作为适应度证据源"
+      },
+      {
+        "method": "POST",
+        "path": "/api/evolution/feedback",
+        "body": "{jobId,gen,metric:'fps'|'打滑位移'|'抵达率'|'复读率',value:number,note?:string}",
+        "returns": "{ok,recorded,usedAsEvidence:true}（把画境实测指标写回该代评分）"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evolution/queue",
+        "body": "",
+        "returns": "串行任务队列状态与当前 LLM 请求耗时估计"
+      }
+    ],
+    "safety": "四道闸门：①白名单——只允许修改各资产 roadmap 中声明的文件路径，任何越界路径（如 main.js、index.html、服务端文件）直接拒绝；②语法闸门——node --check + ESM 解析 + 关键导出符号存在性检查，失败进入最多 3 轮自修复，仍失败标记 failed 且不生成预览；③备份与不可变基线——晋升前把原文件快照写入 /frontend/.evo-backup/<timestamp>/，覆盖层目录对基线只读，原文件在预览阶段永不被写；④可回滚设计——每个 issue 卡要求 Qwen4 在 checklist 中声明回滚开关（uniform/config/userData 键），晋升时校验该开关存在，缺失则降级为 hold 并提示人工确认。此外：LLM 请求串行排队避免 32k 上下文互相污染；单次补丁 diff 行数上限 800 行，超限自动拆分；所有晋升/回滚写审计日志（谁、何时、哪代、评分、原因），可在谱系面板追溯。"
+  },
+  "evolution_page": {
+    "nav": "engine.html 顶部 header 增加水墨风分段导航（细边框方角按钮组，沿用 var(--ink)/var(--paper)/var(--cinnabar) 变量）：「引擎」/「演化」/「画境」，用 hash 路由 #/engine 与 #/evolution 切换两个 <section>，默认 #/engine 保持现有单页行为不变；「演化」按钮右侧挂一枚 cinnabar 小圆点，当有 job 完成或待评分时点亮；导航下方保留 iframe#stageFrame 供两个页面共用，Evolution 页则使用自己的双 iframe 容器 #evoStageA/#evoStageB。",
+    "sections": [
+      {
+        "id": "evo-head",
+        "title": "世代控制台",
+        "content": "当前资产选择器（9 个资产下拉）+ 当前世代 issue 卡（id/维度/标题/目标/可见效果/涉及文件与函数）+ 路线图谱条（gen1..gen7 圆点，已晋升为实心 bamboo 绿、被拒为 cinnabar 空心、进行中为呼吸动画）。",
+        "interactions": "点圆点跳到该代详情；「触发新一轮进化」按钮（可选 mode=next/指定 issue、可选 focus 机位、可填 notes 与粘贴 IE 证据）；「重试上一代」按钮；进行中显示阶段进度条与 stage_log 滚动。"
+      },
+      {
+        "id": "evo-compare",
+        "title": "进化前后并排实时预览",
+        "content": "左右两个同源 iframe：左 = /frontend/tiger.html（基线，只读），右 = /frontend/evo/<jobId>/g<gen>/tiger.html（候选覆盖层）；顶部一条同步工具栏。",
+        "interactions": "机位同步按钮组 [全景|随虎|溪涧]（在两个 iframe 内分别 click [data-preset=...]）；时间缩放同步（0.25×/1×/4×，经 BroadcastChannel 下发 timeScale）；「同刻对齐」按钮让两边跳到同一 shichen；分屏比例拖拽；单屏切换；「A/B 互换」；截图对比（各截一张并排存档到该代记录）。"
+      },
+      {
+        "id": "evo-diff",
+        "title": "代码 Diff 与变更说明",
+        "content": "逐文件 unified diff（新增行 bamboo 绿底、删除行 cinnabar 底），左侧文件树列出该代改动的文件与函数；右侧为 Qwen4 的变更摘要、自检清单（是否新增 uniform/是否可一键回滚/面数与 DrawCall 估算）与失败重试日志。",
+        "interactions": "文件树切换；「仅看该函数」折叠；复制 diff / 下载 .patch；「按文件回滚」（scope=file）；「标记为需人工复核」。"
+      },
+      {
+        "id": "evo-lineage",
+        "title": "世代谱系",
+        "content": "树状谱系图：主干为 gen1→gen7 路线，分支显示被拒世代与其失败原因、评分 delta、晋升时间戳；每个节点可展开查看该代的 issue 卡与评分明细。",
+        "interactions": "点节点加载该代 diff 与预览；「回滚到此代」；「从此代分叉重试」（携带失败原因进入下一代 prompt）；导出谱系 JSON。"
+      },
+      {
+        "id": "evo-score",
+        "title": "评分面板",
+        "content": "7 项加权评分（视觉可辨增益 0.22 / 解剖与物理可信度 0.18 / 习性与叙事 0.15 / 代码安全与可回滚 0.13 / 场景一致性 0.12 / 性能预算 0.10 / IE 指标改善 0.10），pass_line 0.72；每项 1~5 星 + 评语；自动填入 IE 实测项（fps、打滑位移、抵达率、复读率）。",
+        "interactions": "滑杆/星级打分；「用 IE 证据自动填分」；提交后显示总分与 verdict（晋升/暂缓/拒绝）；「晋升并落回原文件」与「拒绝并回滚」两个主按钮（带二次确认与审计记录）。"
+      },
+      {
+        "id": "evo-ie",
+        "title": "Interactive Engine 联动面板",
+        "content": "上半区显示从 IE 收到的实时 snapshot（clock/shichen/weather/flora{bamboo,reed}/actors{tiger,tigerPrey,mother}/needs/utilities/decision/log 尾部 20 条）与 fps 曲线；下半区显示 Evolution 回传给 IE 的通知队列（新世代就绪、已晋升、已回滚、待评分）。",
+        "interactions": "「把当前 snapshot 作为证据喂给下一代」；「聚焦某资产」（IE 侧高亮该资产并采集其专属指标）；「在画境中复现该 issue」（下发 cmd 让 tiger.html 切到能暴露该缺陷的场景/天气/时间）；「通知 IE 显示晋升横幅」。"
+      },
+      {
+        "id": "evo-safety",
+        "title": "安全与审计",
+        "content": "白名单文件清单、备份目录列表、审计日志表（时间/操作/世代/文件/评分/原因）、当前 LLM 队列与耗时估计。",
+        "interactions": "「查看备份」列出 .evo-backup 快照并可下载；「强制回滚到基线」；「取消排队任务」；「导出审计报告」。"
+      }
+    ]
+  },
+  "ie_bridge": {
+    "ie_to_evolution": [
+      "fps / frameMs 时序（最近 60s 均值与 P95）→ 作为「性能预算」维度的硬指标，超过基线 15% 直接扣性能分并阻止晋升。",
+      "snapshot.actors.tiger（状态、速度、是否打滑、是否卧息）与 actors.mother / tigerPrey → 作为习性与动作维度的适应度证据：stalk 是否出现、扑空率、rest 时长、兔子抵达率。",
+      "snapshot.flora{bamboo{shoot,young,mature,wither},bambooTotal,reedTotal} → 校验植物类改动没有破坏生长/枯荣统计，作为「无回归」判据。",
+      "snapshot.weather{label,wind,snow} 与 sky/shichen → 让 Evolution 在指定天气/时辰下复现 issue（雪压竹梢必须在降雪+特定时辰下验收；水面高光必须在斜射光下验收）。",
+      "snapshot.log（事件志尾部）与 narration → 直接作为 prompt 素材喂给 Qwen4，让它看到「虎刚才为什么扑空」「台词是否复读」这类真实行为证据。",
+      "snapshot.needs / utilities / decision / brain{online,model,lastMs} → 判断行为决策链是否因改动而改变，作为习性维度的因果证据；brain.pending 用于判断 LLM 是否繁忙以调度 evolve 队列。",
+      "画境实测的派生指标（由 Evolution 侧脚本从 iframe 内采集）：足端打滑位移 cm/s、腾空窗口占比、扑翼相位离散度、台词复读率、竹竿回弹滞后秒数 → 通过 POST /api/evolution/feedback 写回该代评分。"
+    ],
+    "evolution_to_ie": [
+      "{type:'gen.ready', assetId, gen, issue, previewUrl} → engine.html 在「此刻」区显示待评分卡片，并把 Evolution 导航的 cinnabar 圆点点亮。",
+      "{type:'gen.promoted', assetId, gen, files, score} → IE 在事件志插入一条 src='evolution' 的记录，并在 iframe#stageFrame 上叠加一条水墨风晋升横幅（含「查看 diff / 回滚」按钮）。",
+      "{type:'gen.rolledback', assetId, gen, reason} → IE 事件志记录回滚，画境 iframe 强制 reload 回基线，避免用户继续看已废弃代。",
+      "{type:'evo.focus', assetId, preset, weather, shichen} → IE 收到后驱动画境切到能暴露该缺陷的场景条件（如 bamboo-6 需要 weather=snow + 特定 shichen），并把该资产的专属指标加入采集清单。",
+      "{type:'evo.evidence.request', assetId, windowSec} → IE 回传指定时间窗的 snapshot 聚合，供 Evolution 组装 prompt。",
+      "{type:'evo.score.updated', jobId, gen, total, verdict} → engine.html 评分面板与谱系图即时刷新，IE 侧显示当前最优世代标记。"
+    ],
+    "bus": "单一共享总线：在 engine.html 内建立 window.EvoBus（一个极简 EventEmitter + 不可变 state store），同时桥接两条通道——BroadcastChannel('interactive-engine')（既有 IE 协议，Evolution 只读订阅 state/hello，只写 cmd）与新增 BroadcastChannel('evolution-bus')（{type:'gen.ready'|'gen.promoted'|'gen.rolledback'|'evo.focus'|'evo.evidence.request'|'evo.score.updated'|'job.progress'}）。EvoBus 负责：①统一时间戳与 jobId 关联，使一条 IE 事件能追到具体世代；②节流（IE state 每 500ms 合并一次，避免 iframe 双开时事件风暴）；③隔离（并排预览的两个 iframe 用频道后缀 ?__evo=base / ?__evo=g<gen> 区分，事件带 side 字段，防止基线 iframe 的 fps 污染候选代评分）；④持久化（最近 200 条事件写入 sessionStorage，刷新页面后谱系与联动面板可恢复）；⑤跨 iframe 调用统一走 postMessage 白名单（只允许 click preset、setTimeScale、reload、screenshot 四类指令），避免任意脚本注入。"
+  },
+  "scoring": {
+    "by": "AIDriveAI",
+    "items": [
+      {
+        "name": "视觉可辨增益（并排预览下肉眼能否一眼看出变好）",
+        "weight": 0.22
+      },
+      {
+        "name": "解剖与物理可信度（几何/比例/步态/足端接触是否站得住）",
+        "weight": 0.18
+      },
+      {
+        "name": "习性与叙事（行为序列是否可被事件志复述、是否脱离脚本感）",
+        "weight": 0.15
+      },
+      {
+        "name": "代码安全与可回滚（白名单内、有回滚开关、无死代码、diff 可读）",
+        "weight": 0.13
+      },
+      {
+        "name": "场景一致性（光/雾/时辰/色板与竹石溪水同处一个光场）",
+        "weight": 0.12
+      },
+      {
+        "name": "性能预算（fps P95 不劣化 >15%、DrawCall/面数/每帧分配受控）",
+        "weight": 0.1
+      },
+      {
+        "name": "IE 指标改善（打滑位移、抵达率、复读率、相位离散度等实测值）",
+        "weight": 0.1
+      }
+    ],
+    "pass_line": 0.72
+  },
+  "assets": {
+    "bamboo": {
+      "id": "bamboo",
+      "name": "竹林（翠竹·雪压·虎扰回弹）",
+      "summary": "物理与分形枝叶的骨架搭得扎实，但整竿是一根刚性木棍、叶是纯色纸条、全场竹同频呼吸，且注释承诺的\"雪压竹梢\"在代码里根本不存在。",
+      "first_generation": "bamboo-4（风摆行波）。理由：它是唯一只改 update() 内一行公式、不触碰几何/材质/物理结构的改动，风险最低却收益最大——整片竹林立刻从\"同步呼吸的假发\"变成有来向、有速度、有高低分层的风浪；更重要的是它产出的角速度信号正是 bamboo-1（竿身弯曲）与 bamboo-5（枝叶次级运动）的驱动源，先把风做对，后续弯曲与次级运动才有正确的输入，否则只是在错误的风上叠细节。",
+      "files": [
+        "frontend/js/bamboo.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "bamboo-4",
+          "why_first": "唯一只改 update() 内一行公式、零几何/材质风险的改动，却是 bamboo-1 竿身弯曲与 bamboo-5 枝叶次级运动的驱动源；先把风做对，后续弯曲才有正确输入。",
+          "acceptance": "follow 机位下能看到一道风浪沿溪谷方向扫过，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆；风来向可辨；uWindAmp=0 时画面回到基线（一键回滚验证）。"
+        },
+        {
+          "gen": 2,
+          "issue": "bamboo-1",
+          "why_first": "依赖 gen1 的角速度信号；竹竿从「整根斜倒的门板」变成「弹性竿」是竹林可信度的最大单点。",
+          "acceptance": "虎穿林时竹竿呈自下而上渐增曲率的弓形，节处有折角感；回弹时梢先动基节后动，滞后 ≥ 0.15s；无整根刚性斜倒。"
+        },
+        {
+          "gen": 3,
+          "issue": "bamboo-2",
+          "why_first": "叶片是纯色矩形纸条且整片林进透明队列，是密林处闪烁与「绿纸条」观感的根因；改完为 gen5 的枝叶色彩层次打底。",
+          "acceptance": "叶片呈披针形带尖与中脉折角；transparent=false 或 alphaTest 路径渲染，密林逆光处无排序闪烁；draw call 不增加。"
+        },
+        {
+          "gen": 4,
+          "issue": "bamboo-5",
+          "why_first": "需要 gen2 的竿身曲率与 gen3 的叶片几何作为载体，才能做出竿→枝→叶→雪的四级传递。",
+          "acceptance": "虎穿过时竹叶先翻起抖动露出叶背浅色，比竿慢半拍回位；叶背/叶面色差可辨；雪层随后二次抖落。"
+        },
+        {
+          "gen": 5,
+          "issue": "bamboo-3",
+          "why_first": "在已有正确风与叶片之上做纵向渐变、节环白霜与蜡质高光，收益直接叠加在剪影与体积上。",
+          "acceptance": "近景竹脚发黄起霜，竿身出现随视角滑动的蜡质高光带；远景竹林呈基部黄褐、上部青翠的纵深层次；无死常量色板残留。"
+        },
+        {
+          "gen": 6,
+          "issue": "bamboo-6",
+          "why_first": "兑现注释承诺的「雪压竹梢」，需要 gen4 的次级链来抖落雪团，属季节叙事收口。",
+          "acceptance": "持续降雪后竹梢明显低垂、叶上雪层变厚发白；停雪或虎撞后缓慢弹直并滑落一团雪；雪量随 weather.snow 累积可测。"
+        },
+        {
+          "gen": 7,
+          "issue": "bamboo-7",
+          "why_first": "收尾性几何打磨（渐细竹梢、无缝节间、真圆柱），风险低但需在前六代稳定后进行。",
+          "acceptance": "竹梢渐细成尖不再是截断管；节间无 4% 透光缝；近景竿身圆柱感成立，面数增量在预算内。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "bamboo-1",
+          "dimension": "model",
+          "title": "整竿单一 Box 刚体 + 整体旋转，竹竿不会弯只会\"倒\"",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "_buildOne",
+            "quote": "body.addShape(new CANNON.Box(new CANNON.Vec3(radius, height / 2, radius)));"
+          },
+          "why_wrong": "竹（Phyllostachys）受风/雪载时是连续 S 形弯曲：曲率在节间最大、节处近似铰点，基部几乎不动、梢部位移最大。当前一根 Box 刚体配底部 PointToPoint 球铰，只允许整竿绕竹脚做 rigid-body 旋转，8~12m 长竿倾斜时是\"电线杆被推倒\"的形态学错误——基部无曲率、梢部轨迹是圆弧而非悬链线，动画上属于典型的 rigid-pole 缺陷。",
+          "goal": "竿身出现自下而上渐增的曲率，节处有折角感，虎挤过时呈弓形弯而非整根斜倒。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "_buildOne / syncFromPhysics",
+            "approach": "保留刚体只负责碰撞与整体倾角；把 stalk 从单一 merged mesh 改为 K=4 段嵌套 Group（segGroup[i] 挂在 segGroup[i-1] 顶端，每段只含 segCount/K 个节间）。在 syncFromPhysics 中按 `bend_i = clamp(|ω|,0,1.2) * pow(t_i,1.5) * 0.22` 给各段分配局部 rotation.z/x，t_i 为该段中心高度比。更省的做法：给 bambooMaterial 加 onBeforeCompile，按 local y 的平方把顶点沿刚体角速度方向偏移（零额外 draw call，但需同步 customDepthMaterial 保证阴影一致）。"
+          },
+          "visible_effect": "虎穿林时竹竿弯成弓形、竹梢扫过头顶，回弹时梢先动基节后动，出现明显的\"弹性竿\"滞后感，而不是整根竹像门板一样斜过去。",
+          "priority": 1,
+          "risk": "分段 Group 增加矩阵更新与阴影开销；回滚点：保留原 merged stalk 分支（config.bamboo.segmented=false 时走旧路径）。",
+          "quote_verified": true
+        },
+        {
+          "id": "bamboo-2",
+          "dimension": "material",
+          "title": "竹叶是纯色矩形纸条，且整片林进透明队列导致排序闪烁",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "leafMaterial",
+            "quote": "color: 0x39663c, roughness: 0.85, side: THREE.DoubleSide,"
+          },
+          "why_wrong": "leafGeoProto 是 PlaneGeometry(1.05, 0.15) 的矩形，没有叶基收窄与叶尖，近看是绿纸条；材质又设 transparent:true / opacity:0.95，把成千上万片叶推进透明渲染队列——three.js 只按 mesh 排序而非三角形排序，同一 leafMesh 内的叶互相穿插时会出现整片叶盖住另一片的错误遮挡与深度闪烁，而 0.95 的不透明度几乎没换来任何视觉收益，纯付代价。",
+          "goal": "叶片有披针形轮廓与中脉折角，且不透明队列渲染、无排序伪影。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "leafMaterial / leafGeoProto 定义处",
+            "approach": "两条路二选一：(A) 纯几何——把 leafGeoProto 换成自定义 BufferGeometry 披针形（8 顶点，中脉处沿 z 折 V 形截面，两端收尖），材质去掉 transparent 改 opaque；(B) 贴图——用 canvas 程序化画 64×8 叶形 alpha（含中脉与 3 条侧脉）做 alphaMap，材质改 `transparent:false, alphaTest:0.5`。同时把叶法线统一朝上偏 20° 以接天光，避免 DoubleSide 下背面全黑。"
+          },
+          "visible_effect": "竹叶从\"绿色纸条\"变成有尖有弧、带中脉反光的叶片；密林处不再出现整片叶压盖邻叶的闪烁，逆光时叶缘干净。",
+          "priority": 1,
+          "risk": "alphaTest 有硬边锯齿，需配合 MSAA 或提高 alpha 贴图分辨率；回滚点：材质参数集中在一处，改回 transparent 即可。",
+          "quote_verified": true
+        },
+        {
+          "id": "bamboo-3",
+          "dimension": "color",
+          "title": "竹竿整根单色平涂，无基部老化黄、无节环白霜、无蜡质高光",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "_buildOne",
+            "quote": "const green = new THREE.Color().setHSL(0.33 + rand() * 0.03, 0.38, 0.32 + rand() * 0.08);"
+          },
+          "why_wrong": "paint() 只区分\"节间绿\"与\"节疤深绿\"两种平涂色，整竿亮度差仅 0.08，远景是一片均质绿，没有纵深也没有年龄信息。真实毛竹基部 1~3 年生竹呈竹黄（黄褐），上部竹青（灰绿覆白霜），节下有白色蜡环，向阳面偏黄背阴偏蓝；竹表面有蜡质，高光应比周围植被更锐。当前 roughness 0.7 均匀，竿身是哑光塑料感。",
+          "goal": "竹竿有纵向色彩渐变、节环白霜与蜡质高光带，远景出现黄绿层次。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "paint / _buildOne / bambooMaterial",
+            "approach": "paint() 增加按顶点 y 的插值：`t = y/height`，基色 = lerp(竹黄 #8a7a4a, 竹青 #3f6b4a, smoothstep(0.02,0.38,t))，再在每节 ±0.05m 范围叠白霜提亮（+0.12 lightness）；每株随机 hue ±0.02、基部黄化比例由\"年龄\"参数驱动（老竹黄到第 3 节）。bambooMaterial 换 MeshPhysicalMaterial，roughness 0.45、clearcoat 0.25、clearcoatRoughness 0.35 表现竹青蜡质。"
+          },
+          "visible_effect": "近景竹脚发黄起霜、竿身出现一条随视角滑动的蜡质高光带；远景竹林由平绿变成基部黄褐、上部青翠的纵深层次。",
+          "priority": 2,
+          "risk": "MeshPhysicalMaterial 增加 shader 成本，200+ 株时需按距离降级回 Standard；回滚点：材质工厂函数单点切换。",
+          "quote_verified": true
+        },
+        {
+          "id": "bamboo-4",
+          "dimension": "motion",
+          "title": "全场竹共用同一频率单正弦呼吸，风没有方向性与传播",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "update",
+            "quote": "const sway = wind * 0.25 * swayAmp * Math.sin(this.time * 1.1 + b.phase);"
+          },
+          "why_wrong": "所有竹的 ω 恒为 1.1 rad/s（周期 5.7s），只有随机相位差，等于给整片林套了同一个呼吸节律——观感是\"整齐摇摆的假发\"。真实竹林风是沿风向传播的阵风前沿（波长 10~30m、波速 3~8 m/s），且高竹固有周期长、振幅大，小竹高频小幅。当前风看起来没有速度、没有来向，windDirection 只改变了倾斜轴而不改变节奏。",
+          "goal": "风有可辨识的传播方向与阵风脉冲，不同高度频率/振幅分离。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "update",
+            "approach": "相位改空间行波：`ph = b.phase + (b.x*dirX + b.z*dirZ)*0.28 - this.time*(1.1 + 0.55*(1 - height/12))`；振幅叠低频阵风包络 `g = 0.55 + 0.45*sin(t*0.37 + b.x*0.05)*sin(t*0.13 + b.z*0.04)`；再叠 6~9Hz 小幅高频颤（幅 0.03）；windT 幅度按 `height/9` 归一，使 12m 大竹摆幅约为 3m 小竹的 2.5 倍。波数 k 限制 ≤0.35 防混叠。"
+          },
+          "visible_effect": "能看到一道风浪从溪谷一端扫到另一端，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆，风的来向一眼可辨。",
+          "priority": 1,
+          "risk": "纯公式改动、零结构风险；唯一风险是波数过大产生抖动混叠，k>0.35 时回退。",
+          "first_generation_note": "",
+          "quote_verified": true
+        },
+        {
+          "id": "bamboo-5",
+          "dimension": "skeleton",
+          "title": "枝/叶/雪与竿完全刚性绑定，没有任何次级运动",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "syncFromPhysics",
+            "quote": "off.set(0, -b.height / 2, 0).applyQuaternion(b.group.quaternion.copy(b.body.quaternion));"
+          },
+          "why_wrong": "可视组只有一个 Group，stalk/twigMesh/leafMesh/snowMesh 四个 mesh 全部刚性挂在其下，每帧只同步整体位姿。真实竹受扰时弯曲沿高度传递有滞后，枝叶因惯性产生竿角速度 2~5 倍的高频颤动并翻露浅色叶背，雪因质量更大而滞后抖落。当前虎挤过只有整根竹在转，叶一动不动，是塑料模型感的主因。",
+          "goal": "叶与枝有独立的高频颤动与翻面，滞后于竿半拍回位。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "_buildOne / update / syncFromPhysics",
+            "approach": "在 _buildOne 中把 twigMesh 挂到 twigPivot（y=0.45H）、leafMesh+snowMesh 挂到 leafPivot（y=0.72H）两个次级枢轴上。update 中给每个枢轴跑二阶弹簧：`θ'' = k*(θ竿 - θ叶) - c*θ' + noise`，k≈28、c≈6，噪声用 sin(t*8.5 + b.phase*3) 提供高频；snowPivot 再延迟一帧（雪更重）。远处 LOD（距相机 >25m）跳过枢轴更新。"
+          },
+          "visible_effect": "虎穿过竹林时竹叶先\"哗\"地翻起抖动、露出叶背浅色，比竿慢半拍回位；竹顶积雪随后二次抖落，形成竿→枝→叶→雪的四级传递。",
+          "priority": 2,
+          "risk": "每竹多 2~3 个 Object3D 与矩阵更新，需配 LOD；回滚点：pivot 存在时挂 pivot、不存在时直挂 group。",
+          "quote_verified": true
+        },
+        {
+          "id": "bamboo-6",
+          "dimension": "habit",
+          "title": "\"雪压竹梢\"只是建模期一次性静态贴雪，无累积、无雪重弯垂",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "emitBranch",
+            "quote": "if (rand() < 0.42) {"
+          },
+          "why_wrong": "文件头注释承诺\"雪压竹梢\"，但积雪量在建模时由 `rand() < 0.42` 一次性决定，与 config.weather 的降雪强度、持续时间、温度完全无关；无论下多久雪，竹的姿态与积雪厚度恒定不变。行为学上雪压是竹林最标志性的生态反应：湿雪可达竿重数倍，使竹梢持续低垂、雪落后弹回并抖落。当前这条核心生态行为在代码里根本不存在，只有\"被虎挤才落雪\"。",
+          "goal": "积雪随降雪累积、竹梢随雪重持续下垂、雪落后回弹并滑落一团雪。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "update / _buildOne / spawnSnowBurst",
+            "approach": "每竹加 `snowLoad`(0~1)：update 中按 `weather.snowfall` 累积、按温度线性融化；把 snowLoad 作为静态偏置扭矩而非冲量施加——`target.x -= snowLoad * 0.30 * (b.height/10)`，并 clamp 总倾角 ≤0.35 rad 防倒。snowMesh 用 2 层（薄雪/厚雪）按 snowLoad 切换可见性或做顶点沿法线膨胀；snowLoad 跨越 0.7 阈值时触发一次 spawnSnowBurst 滑落，停雪后随回正自然弹直。"
+          },
+          "visible_effect": "持续降雪后竹梢明显低垂、叶上雪层变厚发白；停雪或虎撞后竹慢慢弹直并抖落一大团雪，画面出现\"雪压竹头低\"的季节感。",
+          "priority": 2,
+          "risk": "静态偏置与风摆叠加可能超限导致竹竿穿地；clamp 倾角 + 回滚点：snowLoad 恒为 0 即恢复原状。",
+          "quote_verified": true
+        },
+        {
+          "id": "bamboo-7",
+          "dimension": "model",
+          "title": "竹梢是平口圆管、竿身七棱柱、节间留 4% 透光缝",
+          "evidence": {
+            "file": "frontend/js/bamboo.js",
+            "function": "_buildOne",
+            "quote": "const seg = new THREE.CylinderGeometry(r1, r0, segH * 0.96, 7);"
+          },
+          "why_wrong": "收分曲线只到 `1 - t*0.35`，12m 大竹顶端仍有约 0.06m 半径的平口圆管，像被锯断的水管；真实竹梢最后 1~2m 急剧收细成尖并只剩枝叶。径向 7 段在 0.09~0.14m 半径下近看是明显七棱柱；`segH * 0.96` 在每节留 4% 空隙，斜视或逆光时会从节间透出背景缝隙，破坏竿的连续性。",
+          "goal": "竹梢渐细成尖、节间无缝、近景竿身呈真圆柱。",
+          "change": {
+            "file": "frontend/js/bamboo.js",
+            "function": "_buildOne",
+            "approach": "收分改 `r = radius * pow(1 - t0*0.9, 0.4)`，并对 t>0.8 的顶部两节额外乘 `(1 - (t-0.8)/0.2*0.7)` 急收，末节改用 CylinderGeometry(0.004, r, segH*0.96, 6) 成尖；径向分段按半径自适应 `Math.max(6, Math.min(11, Math.round(radius*78)))`；节间长度改 `segH * 1.006` 让相邻段微重叠消除缝隙（节疤 Torus 正好遮住接缝）。"
+          },
+          "visible_effect": "竹梢变成渐细的尖梢而不再是截断的管子；近景竹竿圆柱感更强、节疤处不再透出背景亮缝。",
+          "priority": 3,
+          "risk": "顶点数上升约 15%，需对远处竹降分段；回滚点：分段数与收分公式各为单点常量。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 107.6,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 6655,
+          "completion_tokens": 9689,
+          "total_tokens": 16344,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 6060
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "environment": {
+      "id": "environment",
+      "name": "溪涧环境（地形·山石·溪水·雾雪·光照）",
+      "summary": "溪涧的曲线—宽度—高程数据模型做得相当讲究（连续方程算流速、太湖石皱褶位移），但落地时全被\"低分辨率平面 + 常量材质 + 零位移水面\"拖回纸面：水是一条会滚纹色的平贴带，雪是硬边色块，石色还与真实湿度分布相反。",
+      "first_generation": "environment-7（水面顶点位移 + 岸线泡沫）。理由：溪水是这个场景唯一的动态主体和视觉焦点，而它现在是一张零位移的平贴带——aSpeed 已经算好了流速却没驱动几何，属于\"数据到位、落地缺失\"的最高性价比缺口；改动只集中在 _buildStream 的 vertexShader/fragmentShader，用 uWaveAmp 一个 uniform 就能一键回滚，风险最低而肉眼收益最大。environment-5（岸带四段色）作为同批次的第二个快赢，两者叠加后溪涧立刻从\"贴图分色\"变成\"有水有岸\"。",
+      "files": [
+        "frontend/js/environment.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "environment-7",
+          "why_first": "溪水是场景唯一动态主体，aSpeed 已算好流速却没驱动几何，属「数据到位、落地缺失」的最高性价比缺口；改动集中在 _buildStream 的 shader，uWaveAmp 一个 uniform 即可回滚。",
+          "acceptance": "窄处（STREAM_HALF=0.85）起急浪白沫翻涌、宽处（2.3）近镜面；阳光斜射时波峰有跳动高光；两岸出现随水流破碎的泡沫带；uWaveAmp=0 回到基线。"
+        },
+        {
+          "gen": 2,
+          "issue": "environment-5",
+          "why_first": "与 gen1 同批次的第二个快赢，两者叠加后溪涧从「贴图分色」变成「有水有岸」，且为 gen6 的石色重算提供同一套水线高度函数。",
+          "acceptance": "溪岸出现发白泡沫线→深色湿石→带绿斑浸润带→雪的连续四段过渡；无硬切换边界；水线随水位/降雪变化。"
+        },
+        {
+          "gen": 3,
+          "issue": "environment-4",
+          "why_first": "水面有了位移后，常量反射色会立刻暴露为「贴花玻璃」；深度色分层与昼夜联动让 gen1 的浪真正入戏。",
+          "acceptance": "溪水浅处见石、深处泛青；转头时高光带随视角扫过；入夜/黄昏水色随天光变化，与 sky 状态一致。"
+        },
+        {
+          "gen": 4,
+          "issue": "environment-3",
+          "why_first": "在岸带与水色成立后，用一张 attribute 分离干雪/湿土/水线并加雪面晶光，是「同一张地面看起来不同材质」的关键。",
+          "acceptance": "阳光斜照时雪面出现细密随镜头呼吸的晶光闪点；涧边湿土明显变暗发亮；roughness 不再全场常量 0.95。"
+        },
+        {
+          "gen": 5,
+          "issue": "environment-1",
+          "why_first": "地形分辨率与远山层叠属结构性改动，放在水面/岸带稳定后做，避免与 shader 改动互相干扰。",
+          "acceptance": "岸线不再是折线，可见涧底卵石坡与岸肩连续转折；远景出现 2~3 层由深到淡的山脊剪影；构建耗时不劣化。"
+        },
+        {
+          "gen": 6,
+          "issue": "environment-6",
+          "why_first": "复用 gen2 的水线高度函数重算太湖石顶点色，把石头从「摆在雪地上」变成「长在溪里」。",
+          "acceptance": "每块石底部有深色湿带+绿苔，往上变干灰，顶部压白与雪壳衔接；不再出现顶深底浅的反向湿度。"
+        },
+        {
+          "gen": 7,
+          "issue": "environment-2",
+          "why_first": "streamQuery 线性扫 240 点属性能优化，放在最后以免在几何/shader 大改期间引入回归。",
+          "acceptance": "力场连续可微，岸坡雪面阴影无沿溪环状台阶带；构建期从百毫秒级降到几十毫秒（performance.now 可测）。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "environment-1",
+          "dimension": "model",
+          "title": "地形用单张 150 段平面，河床 U 形被抹平，且没有屏风式远山层叠",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildGround",
+            "quote": "const RADIUS = 58, SEG = 150;"
+          },
+          "why_wrong": "116m 跨度 / 150 段 = 0.77m 一格；而 groundHeight 的河床下切影响域 range = halfW*0.9+2.2 只有约 3m，跨不到 4 个 quad。溪涧最核心的\"涧岸转折\"在几何上根本表达不出来，水线只能靠顶点色画出来，近景一定是锯齿折线。另外场景只有一块无限平的原野，雪舟屏风那种\"近景水口—中景坡岸—远景淡山\"的三层空气透视完全缺失，FogExp2 只把远处抹成纸色，画面纵深是空的。",
+          "goal": "涧岸几何真正可读（水线平滑），并补出 2~3 层远山剪影撑起纵深",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildGround",
+            "approach": "① 拆成两套网格：贴涧条带（沿 streamCurve 取 240 段 × 横向 20 段，横向坐标按 halfWidthAt(t) 参数化，涧底/岸肩/漫滩三段高度解析给定）+ 外围原野（保留 PlaneGeometry 但 SEG 提到 220，且用 distance-to-stream 做顶点抽稀：d<8m 用 0.35m 格，d>25m 用 1.6m 格）。② 新增 _buildFarRidges()：3 圈 RingGeometry（半径 70/95/130，各 64 段），顶点 y 用 baseHeight 的低频放大版做山脊噪声，材质 MeshBasicMaterial + fog:true，颜色按圈层从 0xcfd6d8 渐淡到背景纸色 0xe7d9b4，形成层叠远山。"
+          },
+          "visible_effect": "站在涧边看岸线不再是折线，能看到涧底卵石坡与岸肩的连续转折；抬头远景出现 2~3 层由深到淡的山脊剪影，画面立刻有屏风式的纵深。",
+          "priority": 2,
+          "risk": "条带网格与外围网格接缝处可能有裂缝——用共享边界顶点索引或让条带向外多铺 2m 重叠；远山若被 fog 吃掉需调 FogExp2 密度上限。回滚：保留旧 _buildGround，新函数命名 _buildGroundV2，构造器里一行切换。",
+          "quote_verified": true
+        },
+        {
+          "id": "environment-2",
+          "dimension": "model",
+          "title": "streamQuery 线性扫 240 个采样点且结果量化到单点，力场出现台阶",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "streamQuery",
+            "quote": "for (let i = 0; i < STREAM_SAMPLES.length; i++) {"
+          },
+          "why_wrong": "两个问题叠在一起：(a) 性能——groundHeight 内部调一次 streamQuery，_buildGround 的顶点循环里又调一次，151×151=22801 顶点 × 2 × 240 次比较 ≈ 1100 万次，构建期卡顿；(b) 更要命的是几何——best 是离散索引，t = best/(N-1) 把弧长量化成 0.4m 一档，elev 与 halfW 在档间跳变，于是 groundHeight 的 lerp 牵引力场沿涧呈阶梯状，地面会出现一圈圈\"等高线台阶\"，这正是溪谷最不该有的东西。",
+          "goal": "力场连续可微，构建耗时降一个数量级",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "streamQuery / groundHeight",
+            "approach": "① 预计算累计弧长数组 cumLen[]，把 streamQuery 改成\"以上次索引为中心的局部窗口搜索（±8）+ 二分兜底\"，复杂度 O(1)；② 找到 best 后不要直接取 SAMPLES[best]，用 best 与 best±1 做 Catmull-Rom 插值出 cx/cz/elev，halfWidthAt 本身已是 lerp 保留；③ 在 Environment 构造时把 groundHeight 一次性烘进 Float32Array(151×151)，_buildGround 与物理查询走双线性采样缓存，只有动态对象（人物脚底）才走解析路径。"
+          },
+          "visible_effect": "岸坡上的雪面阴影不再出现沿溪的环状台阶带，坡面过渡顺滑；场景初始化明显变快（构建期从百毫秒级降到几十毫秒）。",
+          "priority": 3,
+          "risk": "局部窗口搜索在人物快速横跳（传送）时可能锁错分支——保留一次全量搜索作为 fallback（当上次索引为空时）。回滚：把插值分支用 if(false) 关掉即回到原行为。",
+          "quote_verified": true
+        },
+        {
+          "id": "environment-3",
+          "dimension": "material",
+          "title": "地面全场景一个 roughness 0.95，雪没有晶光、湿土没有反光",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildGround",
+            "quote": "const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });"
+          },
+          "why_wrong": "0.95 是\"哑光粉墙\"的值。真实新雪是冰晶集合体，法线随机、镜面反射极强，逆光时会有一片细碎闪点（diamond dust）；涧边湿土含水，粗糙度应掉到 0.3~0.5 并出现环境色反光。现在两者共用同一个高粗糙值，雪看起来像石膏粉，湿土像干沙，整个地面缺\"湿/干\"这对最重要的材质对比。",
+          "goal": "用一张 attribute 把干雪/湿土/水线分开，并给雪加视角相关的晶光闪点",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildGround",
+            "approach": "① 在顶点循环里额外写 attribute aWet：aWet = 1 - smoothstep(halfW+0.2, halfW+3.0, q.d)，再叠一层高度项（h 越低越湿）；② mat.onBeforeCompile 注入：roughnessFactor = mix(0.92, 0.38, aWet)，并把 aWet 传给 emissive 做极弱的暗部压深；③ 闪点：在 fragment 里用 floor(vWorldXZ*22.0) 做 hash 生成稀疏晶粒，扰动法线后计算 pow(max(dot(N,H),0),180.0)，只在 aWet<0.3 的干雪区乘上，强度随 sun 方向与相机视角变化。"
+          },
+          "visible_effect": "阳光斜照时雪面出现细密闪烁的晶光，随镜头移动而\"呼吸\"；涧边一圈湿土明显变暗发亮，干/湿对比一眼可辨。",
+          "priority": 2,
+          "risk": "onBeforeCompile 的 chunk 名随 three 版本变化，需锁定当前 vendor 版本；闪点过强会噪——用 smoothstep 限制在 0.15 强度内。回滚：删掉 onBeforeCompile 即回到原材质。",
+          "quote_verified": true
+        },
+        {
+          "id": "environment-4",
+          "dimension": "material",
+          "title": "水面反射是写死的常量色，水色不随深浅变化，像一块贴花玻璃",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildStream",
+            "quote": "uSkyRef: { value: new THREE.Color(0.91, 0.86, 72/100) }, // 水面映出的天色"
+          },
+          "why_wrong": "（原文为 0.91, 0.86, 0.72）uSkyRef 是一个恒定 vec3，既不随 reflectDir 的方向变，也不随昼夜/天气变，等于把\"反射\"退化成\"整体提亮\"。同时 fragment 里没有深度项：浅滩本该透底看见卵石、深槽本该偏青绿，现在整条溪颜色一致，水失去体积感。加上 depthWrite:false + DoubleSide，水面与雪壳/竹枝的透明排序还会互相穿帮。",
+          "goal": "让水有方向性反射、深度色分层，并与昼夜系统联动",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildStream",
+            "approach": "① 把 uSkyRef 换成 uSkyTop/uSkyBottom 两个 uniform，在 fragment 里按 reflect(-V,N).y 做梯度插值，再由 Interactive Engine 的昼夜系统写入（黄昏偏橙、雪天偏青）；② 深度：把烘好的 groundHeight 网格转成 256² DataTexture 作为 uBedMap，fragment 用 vWorld.xz 采样得涧底高程，depth = waterLevel - bedY，浅处 alpha = mix(0.35,0.85,exp(-depth*1.6)) 并混入卵石色 0x8d8878，深处偏 0x6f8a86；③ 排序：给水面 mesh 设 renderOrder = 5，雪壳/半透明竹枝设 6，避免互相穿插。"
+          },
+          "visible_effect": "溪水分段呈现\"浅处见石、深处泛青\"的层次；转头时水面高光带随视角扫过；入夜/黄昏时水色跟着天光变，不再是死白。",
+          "priority": 2,
+          "risk": "DataTexture 采样需要与 groundHeight 缓存（environment-2）共用同一份数据，否则两套高度不一致；renderOrder 改动可能影响既有粒子。回滚：uBedMap 采样用 if(uUseBed<0.5) 短路。",
+          "quote_verified": false
+        },
+        {
+          "id": "environment-5",
+          "dimension": "color",
+          "title": "涧边湿土是单色硬切换，没有浸润渐变、苔痕与水线泡沫",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildGround",
+            "quote": "if (q.d < q.halfW + 0.4) {"
+          },
+          "why_wrong": "一个 if 把地面劈成两半：水线内一律 0x8d8878，水线外一律雪色。真实溪岸是\"水线泡沫白 → 湿石深 → 浸润带斑驳（湿土+苔绿+裸露卵石）→ 干雪\"的四段过渡，宽度 1~3m 且沿水流宽窄变化。现在这条边界是一条数学上锐利的等距线，肉眼一看就是\"贴图分色\"，而且 0x8d8878 这个偏灰的土色在雪景里既不湿也不脏，缺少湿度信息。",
+          "goal": "做出四段式岸带色彩过渡，让水线\"长\"在地面上",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildGround",
+            "approach": "① 删掉 if/else，改为多段 lerp：d<halfW → 0x5f5a4a（水下石）；halfW~halfW+0.35 → 0xe9eef0（泡沫白）；+0.35~+1.4 → 0x6f6a58（湿石）；+1.4~+3.2 → 用 vnoise(x*1.7,z*1.7) 在 0x9a9382（浸润土）与 0x55603c（苔绿）之间斑驳混合，噪声阈值随 d 增大而偏向土色；>3.2 → 雪色。② 苔绿权重乘一个方向项：沿 streamCurve 切向取上游侧（dot(side, tan)<0）加权 1.4，下游侧 0.6，符合真实\"上游面潮湿长苔\"。③ 泡沫白宽度用 halfWidthAt 联动，窄处（流急）泡沫带更宽。"
+          },
+          "visible_effect": "溪岸出现一圈发白的泡沫线，往外是深色湿石、再往外是带绿斑的浸润带，最后才过渡到雪——岸线从\"分色边界\"变成有湿度叙事的过渡带。",
+          "priority": 1,
+          "risk": "顶点色在 0.77m 网格上仍会被平均掉，需与 environment-1 的加密网格一起做才明显；噪声过强会显脏，苔绿占比控制在 25% 以内。回滚：保留原 if/else 分支为 legacy 开关。",
+          "quote_verified": true
+        },
+        {
+          "id": "environment-6",
+          "dimension": "color",
+          "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "taihuGeometry",
+            "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+          },
+          "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+          "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+            "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+          },
+          "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+          "priority": 3,
+          "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+          "quote_verified": true
+        },
+        {
+          "id": "environment-7",
+          "dimension": "motion",
+          "title": "水面顶点零位移，只有 UV 在滚——水是平的，没有波、没有岸线泡沫",
+          "evidence": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildStream (vertexShader)",
+            "quote": "vec4 wp = modelMatrix * vec4(position, 1.0);"
+          },
+          "why_wrong": "vertexShader 里 position 原封不动送进 modelMatrix，说明整条溪的几何是一张绝对平整的 ribbon，所有\"水感\"全靠 fragment 的噪声颜色伪造。后果有三：① 没有轮廓起伏，侧视时水面是一条直线，急流处本该有翻涌的白浪；② 法线是常量，高光不会随波形闪动；③ 岸线没有泡沫，水与岸的交界是硬边。aSpeed 已经辛苦按 v=Q/宽 算出了流速，却只传进 varying 做颜色，几何上完全没被用上——这是最浪费的一处。",
+          "goal": "让水面有真实起伏、随流速变化的波形与岸线泡沫",
+          "change": {
+            "file": "frontend/js/environment.js",
+            "function": "_buildStream (vertexShader / fragmentShader)",
+            "approach": "① vertexShader 加 3 组方向正弦（Gerstner 简化版）：for i in 0..2 { dir=normalize(vec2(cos(a_i),sin(a_i))); y += A_i*sin(dot(dir,wp.xz)*k_i + uTime*w_i); }，A_i = 0.02+0.05*vSpeed（急流振幅大、缓流几乎平），k_i 取 3.0/6.5/11.0，w_i 与 vSpeed 正相关；② 用解析偏导求法线 n = normalize(vec3(-dy/dx, 1.0, -dy/dz)) 传给 fragment，替换现有常量法线；③ fragment 里用 vUv.x 到 0/1 的距离做岸带：foam = smoothstep(0.12,0.0,min(vUv.x,1.0-vUv.x)) * (0.5+0.5*vnoise(vUv*vec2(6.0,20.0)-uTime*vSpeed))，混入 0xf4f7f8；④ 顺带把 uvs 的 t*40 改为按累计弧长/2.0 计算，保证各段纹理密度一致。"
+          },
+          "visible_effect": "窄处（STREAM_HALF=0.85）水面明显起急浪、白沫翻涌，宽处（2.3）几乎镜面；阳光斜射时波峰上有一串跳动的高光；溪岸两侧出现随水流破碎的白色泡沫带。",
+          "priority": 1,
+          "risk": "顶点位移会让水面与 groundHeight 的涧底在岸线处穿插——把振幅按岸带距离衰减（靠近 vUv.x=0/1 时 A→0）；位移过大会破坏 uFootRipples 的涟漪相位，需把涟漪项加在位移之后。回滚：uniform uWaveAmp 默认 0 即完全还原当前平面水。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 81.1,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 5531,
+          "completion_tokens": 8679,
+          "total_tokens": 14210,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 4414
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "pheasant": {
+      "id": "pheasant",
+      "name": "红腹锦鸡群",
+      "summary": "配色考据扎实、颈骨S型运动学有想法，但整套羽色参数是死代码、走路起伏被覆盖成不可见、腿完全不动、翅膀是两块单轴桨板，且'群'字名不副实——每只鸟都是孤立的随机游走个体。",
+      "first_generation": null,
+      "files": [
+        "frontend/js/bird.js",
+        "frontend/js/bio/GoldenPheasant.js",
+        "frontend/js/bio/AvianBodyBuilder.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "pheasant-5",
+          "why_first": "行走体起伏是死代码、腿骨从未被引用，锦鸡全程贴地滑行——这是最刺眼的「一眼假」，且修好腿部后 gen6 的群居觅食才有可信的移动。",
+          "acceptance": "锦鸡行走时双腿交替迈步、身体有步态相位驱动的上下起伏；不再贴地滑行；同屏多只相位不同步。"
+        },
+        {
+          "gen": 2,
+          "issue": "pheasant-3",
+          "why_first": "PHEASANT_PLUMAGE 是死代码、两套色板打架；先统一色源，gen5 的虹彩材质才有唯一注入点，属依赖前置。",
+          "acceptance": "锦鸡羽色全部来自 PHEASANT_PLUMAGE 且可覆盖；删除死代码；改一处色板值，画面所有锦鸡同步变化（可验证）。"
+        },
+        {
+          "gen": 3,
+          "issue": "pheasant-6",
+          "why_first": "起飞/落地是锦鸡最常被看见的动作，完美对称正弦弧+全局同频扑翼让「群」变成「克隆」；改动集中在 bird.js 状态机，风险可控。",
+          "acceptance": "起飞有蓄力下蹲、落地有拉平减速；扑翼为非对称波形且个体相位离散；同屏不再齐刷刷同相位。"
+        },
+        {
+          "gen": 4,
+          "issue": "pheasant-4",
+          "why_first": "翼二段关节与尾羽骨链是 gen3 飞行波形与 DISPLAY 展示姿态的结构前提，必须在羽色/虹彩之前定型。",
+          "acceptance": "翅膀有肩+腕二段折叠，尾羽可独立展开；雄鸟能做出展示姿态（开屏式扇形尾+披扇张开）；飞行不再像两块桨板。"
+        },
+        {
+          "gen": 5,
+          "issue": "pheasant-2",
+          "why_first": "在几何与色板都定型后加结构虹彩与 sheen，并修描边屏幕空间宽度，避免后续几何变动导致描边错位返工。",
+          "acceptance": "上背翠绿/钴蓝肩斑随视角出现结构色偏移；绒羽有 sheen；描边在远近之间宽度近似恒定，无粗黑糊边。"
+        },
+        {
+          "gen": 6,
+          "issue": "pheasant-7",
+          "why_first": "「群」字名不副实是最后一块叙事缺口，需要 gen1 的腿部与 gen3 的飞行作为执行载体。",
+          "acceptance": "一只受惊后同群在 1~2s 内依次警报惊飞（非全体同时）；逃逸目标随栖木/地形分叉；静置期出现沙浴/理羽动作。"
+        },
+        {
+          "gen": 7,
+          "issue": "pheasant-1",
+          "why_first": "ageK 异速生长是长线叙事（雏→亚成→成鸟），需要前面所有骨骼/材质稳定后才能安全引入非线性比例。",
+          "acceptance": "幼鸟呈圆头短尾披肩未张开的毛球形态；随时间尾羽抽长、披扇撑开，肉眼可辨「这只长大了」而非单纯变大。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "pheasant-1",
+          "dimension": "model",
+          "title": "雏鸟只是'缩小的成鸟'：无异速生长，尾羽/披肩/头身比全部等比缩放",
+          "evidence": {
+            "file": "frontend/js/bio/GoldenPheasant.js",
+            "function": "buildGoldenPheasant",
+            "quote": "root.scale.setScalar(height / 0.42);"
+          },
+          "why_wrong": "雉类幼雏与成鸟是典型的异速生长（allometric growth）：亚成体头身比大、尾羽极短（成鸟尾长可达体长3倍）、雄鸟橙色披肩要换羽期才张开。当前 `root.scale.setScalar(height/0.42)` 只做整体均匀缩放，bird.js 里 `this.sizeK` 也是 `this.group.scale.setScalar(this.sizeK)` 一刀切，导致'雏鸟'就是一只迷你版成年雄锦鸡——长尾、大披肩、金冠俱全，生物学上不可能，画面上也失去'成长'的叙事张力。",
+          "goal": "引入 ageK（0=雏/亚成，1=成鸟）驱动非线性肢体比例，让成长过程肉眼可辨。",
+          "change": {
+            "file": "frontend/js/bio/GoldenPheasant.js",
+            "function": "buildGoldenPheasant",
+            "approach": "签名改为 `buildGoldenPheasant({ height=0.42, ageK=1 })`；`root.scale.setScalar(height/0.42)` 保留为整体尺度，另加比例层：尾羽长度 `tailK = lerp(0.30,1.0, pow(ageK,1.7))`（尾羽是锦鸡最强特征，必须最后长出来）、头/眼 `headK = lerp(1.30,1.0,ageK)`、披肩半径 `capeK = lerp(0.35,1.0,smoothstep(0.45,1.0,ageK))`、冠羽 `crestK = lerp(0.4,1.0,ageK)`、腿长 `legK = lerp(0.75,1.0,ageK)`。在 bird.js `_buildProcedural` 中传 `ageK: this.opts.ageK ?? this.sizeK`，并把 Interactive Engine 的成长推进改为同时更新 ageK 与 sizeK（sizeK 只管绝对体型，ageK 只管比例）。"
+          },
+          "visible_effect": "幼鸟是圆头、短尾、披肩未张开的'小毛球'；随时间推移尾羽突然抽长、披肩像折扇一样撑开——一眼能看出'这只长大了'，而不是单纯变大。",
+          "priority": 2,
+          "risk": "低。ageK 缺省为 1 时与现状完全一致；回滚只需删掉 ageK 参数分支。注意尾羽长度变化会影响 `_fly` 中的碰撞/落点判定半径。",
+          "quote_verified": true
+        },
+        {
+          "id": "pheasant-2",
+          "dimension": "material",
+          "title": "羽色用无虹彩的 Standard 材质：锦鸡的结构色（翠绿上背/钴蓝肩斑）被压成哑光色块；描边厚度写死常量",
+          "evidence": {
+            "file": "frontend/js/bio/GoldenPheasant.js",
+            "function": "fillMat",
+            "quote": "function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }"
+          },
+          "why_wrong": "红腹锦鸡的翠绿上背与金属绿腰羽是**结构色**（羽毛羽小支的微纳结构干涉生色），随观察角从绿→铜→紫偏移；橙色披肩是强各向异性的'金丝'绒羽。`roughness:0.72, metalness:0.02` 的纯漫反射模型在物理上直接抹掉了这一特征，画面里锦鸡像刷了丙烯的塑料玩具。另外 `lineMat` 的 `transformed += normalize(normal) * 0.0032;` 是对象空间常量偏移，不随 `sizeK` 与视距补偿：雏鸟（sizeK<1）墨线细到消失，近景特写又糊成一团黑边。",
+          "goal": "给上背/腰/肩斑加视角相关的结构虹彩与绒羽 sheen；描边改为屏幕空间近似恒定宽度。",
+          "change": {
+            "file": "frontend/js/bio/GoldenPheasant.js",
+            "function": "fillMat / lineMat",
+            "approach": "1) `fillMat` 换 `MeshPhysicalMaterial({vertexColors:true, roughness:0.52, metalness:0.0, sheen:0.7, sheenRoughness:0.3, sheenColor:new THREE.Color(0xffd9a0), iridescence:0.6, iridescenceIOR:1.55, iridescenceThicknessRange:[180,420]})`；因 iridescence 强度无法由 vertexColors 驱动，把躯干拆成两个 mesh：主体（fillMat）+ '结构色区'覆层（上背/腰/肩斑的独立几何，用 `iridescence:1.0, roughness:0.28` 的 iriMat），覆层用 polygonOffset 防 z-fighting。2) `lineMat.onBeforeCompile` 里改为屏幕空间补偿：`float vd = -(modelViewMatrix*vec4(transformed,1.0)).z; transformed += normalize(normal)*0.0032*clamp(vd*0.10,0.55,2.6);` 并乘 `length(modelMatrix[0].xyz)` 抵消 group.scale。3) 羽片材质 `featherMat` 加 `sheen` 与轻微 `transmission` 边缘透光。",
+            "visible_effect": "转动镜头时锦鸡上背的翠绿会泛出金属绿→铜红的流动光泽，披肩橙羽在逆光下有一圈绒边亮晕；无论远观还是贴近，工笔墨线粗细一致不再糊/不再消失。",
+            "priority": 2,
+            "risk": "中。MeshPhysicalMaterial+iridescence 增加 shader 变体与移动端开销；用 `config.pheasant.hiQuality` 开关，低端机回退旧 fillMat。拆 mesh 会增加 draw call，需与 outline 合并策略一起评估。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "pheasant-3",
+          "dimension": "color",
+          "title": "PHEASANT_PLUMAGE 整块调色板是死代码：锦鸡分支根本没把它传进建模函数，两套色板互相打架",
+          "evidence": {
+            "file": "frontend/js/bird.js",
+            "function": "_buildProcedural",
+            "quote": "const built = this.opts.bodyColor != null ? buildAvianBody(params) : buildGoldenPheasant({ height: 0.42 });"
+          },
+          "why_wrong": "上面精心写了 14 项羽色（bodyColor 0xe02a12、capeColor 0xf07818、wingPatchColor 0x2456d8、backColor 0x12a34f…）外加 `shape:{crestCount:7, tailLen:0.68, tailCount:7}`，但锦鸡分支调用 `buildGoldenPheasant({height:0.42})` 时**一个字段都没传**，实际颜色全部来自 GoldenPheasant.js 内部硬编码的 `PAL`。后果：①改 config 换羽色对锦鸡完全无效；②两套色值还不一致（0xe02a12 vs PAL.scarlet 0xc23a22、0x2456d8 vs PAL.blue 0x2f4f96），lab 自定义鸟与锦鸡站在一起色系统割裂；③`shape` 里的冠羽数/尾羽数/尾长永远不生效，形态无法调参。",
+          "goal": "单一色板源：PHEASANT_PLUMAGE 作为可覆盖层真正注入建模函数，删除死代码。",
+          "change": {
+            "file": "frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js",
+            "function": "_buildProcedural / buildGoldenPheasant",
+            "approach": "1) GoldenPheasant.js 把 `const PAL = {...}` 改为 `const BASE_PAL = {...}` 与 `function makePal(over={}){ const p = Object.assign({}, BASE_PAL); if(over.bodyColor) p.scarlet = C(over.bodyColor); if(over.capeColor) p.cape = C(over.capeColor); if(over.backColor) p.green = C(over.backColor); if(over.wingPatchColor) p.blue = C(over.wingPatchColor); if(over.tailBaseColor) p.buff = C(over.tailBaseColor); return p; }`，`buildGoldenPheasant({height, palette, shape})` 内部全部 `PAL.x` 改为闭包 `P.x`。2) bird.js 改为 `buildGoldenPheasant({ height:0.42, palette: PHEASANT_PLUMAGE, shape: PHEASANT_PLUMAGE.shape })`，crestCount/tailCount/tailLen 真正驱动冠羽与尾羽的循环次数与长度。3) 把 PHEASANT_PLUMAGE 的色值对齐到矿物色基准（0xe02a12→0xc23a22 等），并在 config.pheasant.plumage 暴露覆盖入口，支持一键切换白鹇/血雉/环颈雉配色。",
+            "visible_effect": "在 config 里改一个 hex 就能整群换羽色；冠羽/尾羽片数可调；锦鸡与 lab 自定义鸟终于处在同一套色板体系里，同屏不再'两种画风'。",
+            "priority": 1,
+            "risk": "低。属重构+接线，默认 palette 与现 PAL 等价时画面零变化。风险点是 makePal 后所有 `PAL.` 引用需批量替换，建议先全局搜索替换再跑视觉回归。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "pheasant-4",
+          "dimension": "skeleton",
+          "title": "翅膀只有肩关节单轴 Z 旋转、尾羽是一整块刚性节点：飞起来像两块桨板，且永远做不出雄鸟展示姿态",
+          "evidence": {
+            "file": "frontend/js/bird.js",
+            "function": "_fly",
+            "quote": "for (const w of this.wings) w.pivot.rotation.z = w.side * (1.5 + flap * 0.6); // 翼根为轴绕肩扑扇\n      this.tail.rotation.x = 0.35;"
+          },
+          "why_wrong": "真实鸟类飞行是**肩-肘-腕三关节联动**：下扑期翼展平、上抬期折腕收羽减小阻力并让初级飞羽分离出指状缝隙。这里 `_alert/_run/_fly` 三处都只写 `w.pivot.rotation.z`，等于绕肩转一块平板，上抬相不折腕，剪影立刻假。尾羽同理：`this.tail.rotation.x = 0.35` 是把整条尾巴当刚体掰一下，无法做落地张尾制动，也无法做雄鸟领域展示的半开屏。骨架层面缺 tailFeather 链与 wing 二段关节，是后续所有飞行动画天花板的根源。",
+          "goal": "补齐翼二段关节 + 独立尾羽骨链，并新增 DISPLAY（展示）姿态。",
+          "change": {
+            "file": "frontend/js/bio/GoldenPheasant.js + frontend/js/bird.js",
+            "function": "buildGoldenPheasant / _fly / _alert",
+            "approach": "1) GoldenPheasant.js 返回值增加 `wingJoints:[{shoulder,elbow,wrist}]`（把现有翼片按内/中/三段拆成三个 Group 串联）与 `tailFeathers:[{pivot,mesh}]`（每片尾羽独立 pivot 挂在 tail 下，各自可绕 Y 扇开、绕 X 上翘）。2) bird.js 新增 `_wingKinematics(mode,time,phase)`：肩 `z = base + A*sin(φ)`；肘 `z = -0.55*A*max(0, sin(φ-0.7))`（上抬折腕）；腕羽 `spread = clamp(-sin(φ),0,1)` 驱动尾指羽扇开角。3) 新增 `S.DISPLAY` 状态与 `_display()`：披肩绕颈根立起成扇（`cape.rotation.x` 由 -0.2→0.9）、尾羽 fan 展开 0.55rad、全身高频抖动 `sin(time*30)*0.02`，在 FORAGE 中低概率触发（求偶/宣示）。4) `_fly` 落地相调用 `tailFeathers` 张尾上翘。",
+            "visible_effect": "飞行时翅膀上抬会明显'折腕收羽'、下扑时指状羽张开；警觉或求偶时尾羽呈扇形半开、橙色披肩立成一圈绒领——锦鸡最具辨识度的两个画面终于出现。",
+            "priority": 2,
+            "risk": "中。拆骨会改变现有 `_idleWings`/`_run` 的旋转基准，需同步改写三处调用；回滚点：保留旧 `wings[].pivot` 作为 shoulder 的别名，旧代码不炸。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "pheasant-5",
+          "dimension": "motion",
+          "title": "行走体起伏是死代码（被 update 无条件覆盖），且腿骨从未被引用——锦鸡全程'贴地滑行'",
+          "evidence": {
+            "file": "frontend/js/bird.js",
+            "function": "_walkToward",
+            "quote": "this.pos.y += Math.abs(Math.sin(performance.now() * 0.012)) * 0.01;"
+          },
+          "why_wrong": "三重错误叠加：①`update` 在 switch 之后无条件执行 `this.pos.y = groundHeight(this.pos.x, this.pos.z);`，把 `_walkToward` 刚加的起伏**每帧抹掉**，这行代码从未产生过任何可见效果；②即便生效，`performance.now()` 是墙钟而非步态相位，与移动速度、帧率、暂停全部解耦，慢放/卡顿即失步；③`_buildProcedural` 只保存了 body/head/headBone/headGroup/spine/wings/tail，**built.legs 从未赋值给 this**，所以双腿是焊死的装饰件。鸟类行走的核心视觉信息就是头颈的前送-后缩顿挫 + 双腿交替支撑相，现在只剩身体平移，观感是'冰上滑行'。",
+          "goal": "把体起伏下沉到骨骼层并用步态相位驱动，同时接通腿部 IK 交替迈步。",
+          "change": {
+            "file": "frontend/js/bird.js",
+            "function": "_buildProcedural / _walkToward / update",
+            "approach": "1) `_buildProcedural` 补 `this.legs = built.legs;`（GoldenPheasant.js 需保证 legs 为 `[{hip,knee,foot,side}]` 结构）。2) 删除 `_walkToward` 里的 `this.pos.y += ...` 与 `performance.now()`。3) 新增步态状态：`this._gait += (speed/strideLen)*dt*Math.PI*2`（strideLen≈0.06），在 `_walkToward` 中驱动——躯干 `this.body.position.y = baseY + Math.abs(Math.sin(this._gait))*0.012`、`this.body.rotation.z = Math.sin(this._gait)*0.05`（左右摇摆）、`this.body.rotation.x = Math.sin(this._gait*2)*0.02`；腿：对角步态 `hip.rotation.x = Math.sin(this._gait + (side>0?0:Math.PI))*0.55`，`knee.rotation.x = Math.max(0, -Math.cos(this._gait + phase))*0.7`，支撑相脚部用 `groundHeight` 采样做贴地 IK 微调。4) 把 `_neckKinematics('walk')` 的 `tick = time*5.5` 改为复用 `this._gait`，让颈部顿挫与脚步严格同相（现在两者频率无关，头颈和身体各抖各的）。5) `_run` 用同一 gait 但 strideLen 加倍、频率×2.8。",
+            "visible_effect": "锦鸡走路时身体一颠一颠、左右微摆，双腿真正交替迈步且脚掌贴地，头颈的前送顿挫与落脚同步——从'滑行贴图'变成'活鸟'。这是本资产收益最大的一处修复。",
+            "priority": 1,
+            "risk": "低-中。需确认 built.legs 的实际字段名；若 GoldenPheasant.js 未生成腿部几何则需先补建（工作量+）。回滚：把 body.position.y 驱动注释掉即回到现状。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "pheasant-6",
+          "dimension": "motion",
+          "title": "飞行是完美对称正弦弧 + 全局同频扑翼：无起飞蓄力、无落地拉平，同屏多只齐刷刷同相位",
+          "evidence": {
+            "file": "frontend/js/bird.js",
+            "function": "_fly",
+            "quote": "this.pos.y = THREE.MathUtils.lerp(f.from.y, f.to.y, t) + Math.sin(t * Math.PI) * this.opts.flightArc;"
+          },
+          "why_wrong": "①`sin(t*π)` 是对称弧：起飞瞬间没有下蹲蓄力与第一次爆发性下扑，落地瞬间没有抬尾张翼的 flare 制动，鸟像被抛物线'发射'出去再'落'回来；②扑翼 `Math.sin(time*26)` 用全局 time 且频率恒定，所有锦鸡、所有状态下相位完全一致，同屏三只就是三只机械翅膀同步摆动，这是程序化动画最典型的'群体同频穿帮'；③`dur: Math.max(dist/6.5, 1.4)` 线性时长，短距离起飞与长距离滑翔节奏一样。",
+          "goal": "三段式飞行状态机 + 个体化扑翼相位 + 非对称扑翼波形。",
+          "change": {
+            "file": "frontend/js/bird.js",
+            "function": "_takeOff / _fly",
+            "approach": "1) `_takeOff` 增加前置 `S.HOP`（0.28s 原地小跳+下蹲，`body.position.y` 先 -0.02 再弹起，同时第一次大下扑），再进入 FLEE。2) `_fly` 按 t 分三段：t<0.18 TAKEOFF（y 用 easeOutCubic，flightArc*1.15，扑翼频率×1.4）；0.18~0.75 CRUISE（y 用平滑过渡）；t>0.75 LANDING（y 加 `+0.12*sin((t-0.75)/0.25*π)` 的 flare 抬升，`tail.rotation.x` 由 0.35→0.9 张尾上翘，翼展平、频率×0.6 减速）。3) 扑翼相位个体化：构造时 `this._flapPhase = Math.random()*Math.PI*2`，所有 `Math.sin(time*26)` 改为 `Math.sin(time*flapHz*2π + this._flapPhase)`，flapHz 随爬升率与状态在 5~9Hz 间插值。4) 非对称波形：`φ = asin(sin(θ))*0.5 + asin(sin(θ+0.9))*0.5` 使下扑快、上抬慢。5) `dur` 改为 `clamp(dist/6.5, 1.4, 4.0) * (1 + 0.3*(1-tension))`。",
+            "visible_effect": "惊飞时先看到一次明显的下蹲蓄力再弹起，空中翅膀'快下慢上'有节奏感，多只鸟各飞各的不再同步；落地前提尾张翼、抬头减速触地，而不是垂直砸下。",
+            "priority": 2,
+            "risk": "低。纯 bird.js 内改动，不动几何。回滚：保留旧 `_fly` 为 `_flyLegacy`，config 开关切换。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "pheasant-7",
+          "dimension": "habit",
+          "title": "'锦鸡群'实为孤立个体：无警报通讯、惊飞策略单一（一律直线飞离14m落 perch），且静置期无沙浴/理羽",
+          "evidence": {
+            "file": "frontend/js/bird.js",
+            "function": "_escapeTarget",
+            "quote": "const x = this.pos.x + Math.sin(a) * 14, z = this.pos.z + Math.cos(a) * 14;"
+          },
+          "why_wrong": "红腹锦鸡是集群雉类：受惊时先由个体发出 alarm call，全群进入警觉冻结，随后**奔入密灌丛**跑开，只有被逼近到很近才爆发性起飞；候选方向会互相避让。当前 `_escapeTarget` 只按固定 14m + 避开河床筛选，完全不看植被覆盖度、不看同伴位置，也不区分'远处警觉'与'被逼到跟前'——所以一发现老虎，所有锦鸡同时起飞、朝大致相同方向飞走，像被同一根线牵着；而平时 FORAGE 状态除了随机啄地什么也不做，缺少沙浴、理羽这些雉类标志性静息行为，长时间观察很空。",
+          "goal": "建立群体警报总线与栖境感知的逃逸决策，补齐静息行为库。",
+          "change": {
+            "file": "frontend/js/bird.js",
+            "function": "update / _escapeTarget / _forage",
+            "approach": "1) 新增 `FlockBus`（挂 `this.config._flock` 或 scene.userData）：任一鸟进入 RUN 时 `bus.alarm(this.pos, tigerPos, time)`；`update` 感知层开头查 bus，12m 内同伴若处于 FORAGE/DRINK 则以 0.15~0.6s 的随机延迟依次转入 ALERT→RUN，形成波浪式扩散而非同时炸开。2) `_escapeTarget` 改为候选评分：对 8 个方向各采样 6/10/14m 三点，得分 = `coverDensity(x,z)*2 + distToTiger*0.3 - flockCrowding(x,z)`（coverDensity 复用场景植被/岩石噪声，flockCrowding 惩罚同伴 3m 内），取最高分；并把起飞阈值改为 `tigerDist < cfg.fleeDistance*0.55` 才 `_takeOff`，否则持续奔逃入灌丛。3) 起飞前 0.3s 插入 DISPLAY 式警报姿态（颈羽张、尾半开）+ 可选 WebAudio 警报啭鸣。4) `_forage` 的行为轮盘扩展：`r<0.55 啄食 / r<0.75 踱步 / r<0.85 PREEN（尾尾腺梳理，头转向尾根部+颈侧蹭）/ r<0.92 DUSTBATH（卧地、半张翅快速刨土，配 6~10 粒 dust 粒子）/ 其余静立`。",
+            "visible_effect": "发现危险时不再'全体同时同向飞走'，而是一只先警觉、其余先后炸开呈波浪状向不同方向奔入灌丛；平时能看到低头刨沙浴、扭头梳理尾羽、抖羽这些细碎小动作，长时间盯屏也不空。",
+            "priority": 2,
+            "risk": "中。FlockBus 引入跨 agent 耦合，需保证 N≤8 时 O(N²) 可接受；coverDensity 依赖场景噪声函数是否已导出。回滚：FlockBus 为空对象时行为退化为现状。"
+          },
+          "first_generation": "先做 pheasant-5（行走起伏死代码 + 腿骨未接通）。理由：这是本资产唯一的'纯 bug 级'缺陷——`_walkToward` 里那行 `this.pos.y += ...` 被 `update` 末尾的 `this.pos.y = groundHeight(...)` 每帧覆盖，等于从未生效，而 `built.legs` 根本没被存进 this，导致双腿是死的。修完之后锦鸡立刻从'贴地滑行的贴图'变成'会颠、会迈步、头颈与脚步同相'的活物，视觉收益最大、改动只在 bird.js 一个文件、且可用注释一行回滚。 pheasant-3（色板死代码）作为第二批并行推进，因为它同样是接线级重构、零画面风险，却解锁了后续所有换羽/换种的调参能力。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 129.9,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 9983,
+          "completion_tokens": 14113,
+          "total_tokens": 24096,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 8596
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "plants-dialog": {
+      "id": "plants-dialog",
+      "name": "芦苇水草与母女对话",
+      "summary": "植物是\"一次性烘焙的静态纸片+实心锥\"、对话是\"只换字幕不换身体\"，两者都停在能跑但没生命的第一版。",
+      "first_generation": "plants-dialog-4（芦苇风动）。理由：它是唯一\"零几何改动、零美术资产、可一键归零\"的进化——phase 字段与 clump 分组已经预留，只需在 mk() 里补 aFlex/aAnchor 两个 attribute 加一段共享 uniform 的顶点位移，就能让整条溪涧从静帧变成活景，肉眼收益最大；同时它不触碰对话与 AI 逻辑，风险与 plants-dialog-6/7 完全隔离。第二代再做 plants-dialog-1（苇穗羽化）与 plants-dialog-3（透光渐变），因为羽化后的碎剪影正好需要 issue-3 的透光才能出效果，两者叠加才有\"逆光芦花\"这一记重拳。",
+      "files": [
+        "frontend/js/plants.js",
+        "frontend/js/dialog.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "plants-dialog-4",
+          "why_first": "phase 字段与 clump 分组已预留，只需补 aFlex/aAnchor attribute 与共享 uniform 顶点位移，零几何改动、零美术资产、可一键归零，肉眼收益最大且与对话/AI 逻辑完全隔离。",
+          "acceptance": "一阵风过芦苇从根到梢依次弯倒再弹回，叶与穗比竿晚半拍；沿宽阔水面可见一道波顺岸线推进；uWindAmp=0 回到静止。"
+        },
+        {
+          "gen": 2,
+          "issue": "plants-dialog-1",
+          "why_first": "羽化后的碎剪影正是 gen3 透光所需载体，两者叠加才有「逆光芦花」这一记重拳；实心锥「蜡烛」是岸线剪影最大破绽。",
+          "acceptance": "岸线剪影从一排蜡烛变成毛茸茸芦花；风过时穗缘细碎抖动；逆光下穗尖发亮可见一根根枝；面数不超预算。"
+        },
+        {
+          "gen": 3,
+          "issue": "plants-dialog-3",
+          "why_first": "与 gen2 同批次叠加：没有根梢渐变与薄叶透光，羽化穗会显得像灰团；不增加贴图与排序成本。",
+          "acceptance": "太阳在芦苇丛背后时叶缘发亮、叶肉半透；同一丛从泥到穗下呈绿→赭→黄纵向过渡；背光面不再死黑。"
+        },
+        {
+          "gen": 4,
+          "issue": "plants-dialog-6",
+          "why_first": "台词复读是最容易被用户感知的「AI 没变聪明」，属纯 dialog.js 内算术改动，与植物改动零耦合，可独立验证。",
+          "acceptance": "连续 20 轮无同一句复读；母女走近时台词变短变亲昵、走远时变隔空喊话（可由事件志统计验证）。"
+        },
+        {
+          "gen": 5,
+          "issue": "plants-dialog-2",
+          "why_first": "叶片横截面与扭转是消除「同一张纸复制粘贴」重复感的关键，放在风动与透光之后做，效果可被 gen1/gen3 直接放大。",
+          "acceptance": "侧光下每片叶出现高光中脉与暗色卷边；一丛内叶片朝向与扭度各异；无纸片感。"
+        },
+        {
+          "gen": 6,
+          "issue": "plants-dialog-5",
+          "why_first": "斑块化布点是生成期改动，需在材质/风动定型后做，避免返工重烘焙。",
+          "acceptance": "岸线出现疏密有致的斑块，斑块间露出泥滩碎石；水线处有几丛基部浸在水下；前景—中景层次遮挡成立。"
+        },
+        {
+          "gen": 7,
+          "issue": "plants-dialog-7",
+          "why_first": "对话驱动身体属跨模块（dialog→rabbit 骨骼）改动，风险最高，放在最后并单独可回滚。",
+          "acceptance": "说话时孩子停下滑步、头转向母亲，耳朵随语调轻颤；气泡弹出—停留—淡出；母女呈「在看对方说话」而非各自朝前放字幕。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "plants-dialog-1",
+          "dimension": "model",
+          "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+          "evidence": {
+            "file": "frontend/js/plants.js",
+            "function": "_reedClump",
+            "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+          },
+          "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+          "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+          "change": {
+            "file": "frontend/js/plants.js",
+            "function": "_reedClump",
+            "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+          },
+          "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+          "priority": 1,
+          "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+          "quote_verified": true
+        },
+        {
+          "id": "plants-dialog-2",
+          "dimension": "model",
+          "title": "叶片宽度方向只有 1 段，是纯纸片，无中脉折痕也无扭转",
+          "evidence": {
+            "file": "frontend/js/plants.js",
+            "function": "_reedClump",
+            "quote": "const lg = new THREE.PlaneGeometry(0.05, len, 1, 3);"
+          },
+          "why_wrong": "宽度 1 段意味着叶片横截面永远是一条直线，无法表现禾本科叶片标志性的 V 形对折与中脉脊；所有弯曲只写 Z（pos.setZ(u, pos.getZ(u) + droop*t*t*len*0.8)），是单向平面弧，叶尖只会朝一个方向\"塌\"，没有绕叶轴的 twist，也没有下垂后外翻的回弹。侧光下叶片是一片均匀亮度的平板，塑料感极强。菖蒲的 PlaneGeometry(0.075, len, 1, 4) 同病。",
+          "goal": "给叶片真实横截面（中脉凸起、叶缘内卷）与沿长度的随机扭转、下垂—外翻复合曲线。",
+          "change": {
+            "file": "frontend/js/plants.js",
+            "function": "_reedClump / _calamusClump",
+            "approach": "分段数改为 (3, 6)（菖蒲 (3,5)）。顶点循环里在现有 droop 之前插入：①截面：hw=0.025，z += -Math.abs(x)/hw * 0.014 * (1 - t*0.55)（中脉成脊、叶缘内卷）；②扭转：ang = twist*t，twist=(rand()-0.5)*1.3，对 (x,z) 做二维旋转；③复合下垂：y -= droop*t*t*len*0.30; z += droop*t*t*len*0.55，让叶尖先垂后翻。注意先算截面/扭转再 applyMatrix4(lm)，避免被竿身旋转污染。"
+          },
+          "visible_effect": "侧光下每片叶出现一条高光中脉和一条暗色卷边，一丛里叶片朝向、扭度各不相同，彻底消除\"同一张纸复制粘贴\"的重复感。",
+          "priority": 2,
+          "risk": "顶点数×6，merge 后总量仍很小；回滚点：把分段数常量抽成 SEG_W/SEG_L 改回 1 即可。",
+          "quote_verified": true
+        },
+        {
+          "id": "plants-dialog-3",
+          "dimension": "material",
+          "title": "整丛单一 flat color，无根梢渐变、无薄叶透光",
+          "evidence": {
+            "file": "frontend/js/plants.js",
+            "function": "reedLeafMat",
+            "quote": "color: 0xcfa06b, roughness: 0.85, side: THREE.DoubleSide, // 浅赭石"
+          },
+          "why_wrong": "真实芦苇从基部暗绿褐→中段赭→梢部干黄有明显纵向色阶，且薄叶是半透介质，逆光时叶肉透光、中脉不透。当前 MeshStandardMaterial 只有 albedo 常数，Lambert 项在背光面直接归零，叶片背面死黑；整丛一个色值让远景芦苇像一块土色剪影纸。",
+          "goal": "做出根—梢色阶与薄叶透光（wrap diffuse + 边缘 fresnel），不增加贴图与排序成本。",
+          "change": {
+            "file": "frontend/js/plants.js",
+            "function": "reedLeafMat / calamusLeafMat / reedStemMat",
+            "approach": "①在 spawnReedClump 的 mk() 里为每个 geometry 写入 attribute aH = 局部 y / 该竿高度（0~1）；②材质加 onBeforeCompile：片元里用 vH 做三段 ramp（基部 0x6f7a3f、中部 0xcfa06b、梢部 0xe9cd9f）mix 到 diffuseColor；③注入 wrap lighting：float w=0.55; float ndl=max(0.,(dot(N,L)+w)/(1.+w)); 替换标准光照的 dot(N,L) 项，模拟透光；④加 fresnel 边缘提亮 pow(1.-dot(N,V),3.)*0.22；⑤customProgramCacheKey 返回 'reedLeaf' 防止 shader 复用错乱。保持 opaque，不引入 transparent 排序问题。"
+          },
+          "visible_effect": "太阳在芦苇丛背后时整片叶子边缘发亮、叶肉半透；同一丛从泥里到穗下能看到绿→赭→黄的纵向过渡，背光面不再死黑。",
+          "priority": 1,
+          "risk": "onBeforeCompile 与 three 版本 shader chunk 名耦合；回滚点：材质工厂里加 if(!config.plants.shaderFx) 直接返回原材质。",
+          "quote_verified": true
+        },
+        {
+          "id": "plants-dialog-4",
+          "dimension": "motion",
+          "title": "phase 存了却没人用，芦苇是绝对静止的雕塑",
+          "evidence": {
+            "file": "frontend/js/plants.js",
+            "function": "spawnReedClump",
+            "quote": "phase: rand() * Math.PI * 2,"
+          },
+          "why_wrong": "clump 里专门存了 phase 并注释\"Interactive Engine 驱动其生长/枯萎\"，但全文件没有任何 update/wind 逻辑，几何又在 mk() 里被 mergeGeometries 烘死成静态 Mesh——没有骨骼、没有顶点动画，风场无从作用。溪涧场景里水在流、竹在摇、芦苇却纹丝不动，是画面\"活气\"的最大缺口。",
+          "goal": "零几何改动地让每丛芦苇按悬臂梁规律随风弯倒、回弹，叶与穗产生滞后次级运动。",
+          "change": {
+            "file": "frontend/js/plants.js",
+            "function": "spawnReedClump / _reedClump",
+            "approach": "①mk() 中为 geometry 写 attribute aFlex：stem 用 (y/h)^1.8，leaf 用 0.35+0.65*(y/h)^2，plume 用 1.0 再乘 1.35（过冲）；同时写 aAnchor=丛心局部坐标。②新建共享 uniform 对象 this.windUniforms={uTime:{value:0},uWind:{value:new THREE.Vector2()},uGust:{value:0}}，在三个 reed 材质的 onBeforeCompile 里注入：pos.xz += uWind*aFlex*0.28*(0.5+0.5*sin(uTime*1.7+aAnchor.x*0.6+aAnchor.z*0.4)); pos.y -= length(uWind)*aFlex*0.06; 叶/穗再叠 sin(uTime*6.0+phase)*0.03*aFlex 的高频滞后。③WaterPlants 新增 update(dt, wind)：uTime+=dt，uWind 向目标风向做 lerp(0.06)，uGust 用 Perlin 噪声驱动；在主动画循环里调用。"
+          },
+          "visible_effect": "一阵风过，芦苇从根到梢依次弯倒再弹回，叶和穗比竿晚半拍甩动；沿宽阔水面能看到一道\"波\"顺着岸线推进，水面与植被终于同步呼吸。",
+          "priority": 1,
+          "risk": "顶点位移不改变法线，强风下光照略平；可用有限差分近似法线。回滚点：uWind 置零即完全静止，等价于现状。",
+          "quote_verified": true
+        },
+        {
+          "id": "plants-dialog-5",
+          "dimension": "habit",
+          "title": "芦苇等距排布、离岸距离固定，是\"栅栏\"不是\"芦苇荡\"",
+          "evidence": {
+            "file": "frontend/js/plants.js",
+            "function": "_reeds",
+            "quote": "const off = s.hw + 0.5 + rand() * 0.8;"
+          },
+          "why_wrong": "i += 3 的等步长采样 + rand()>0.75 的均匀剔除，得到的是沿曲线均匀分布的等距点列；离岸距离被锁死在 hw+0.5~hw+1.3 的窄带里，永远没有一丛长进水线。真实芦苇是克隆植物，靠根状茎成斑块扩张，斑块内密、斑块间裸，且最适生带就在水陆交界处甚至浅水浸 base。当前分布既无斑块尺度，也无水深梯度。",
+          "goal": "生成有斑块结构、有疏密梯度、部分浸水的自然芦苇荡。",
+          "change": {
+            "file": "frontend/js/plants.js",
+            "function": "_reeds",
+            "approach": "①先做母丛点：从 spots 里按 rand()<0.18 抽 8~14 个母丛；②每个母丛在半径 1.5~4.0m 内撒 4~9 个子丛，接受概率 p=exp(-d²/(2σ²))，σ=1.2，形成斑块；③离岸距离改为 off = s.hw + 0.12 + Math.pow(rand(),2.0)*1.7（平方分布把多数丛压向水线）；④允许 20% 的子丛落在 d<hw 的浅水带：此时 y 取 streamQuery 给出的水面高度，竿基部 0.25m 用更深的浸水泥色（配合 issue-3 的 aH ramp 自然实现）；⑤密度随 hw 缩放：宽水处每母丛子丛数 ×(0.7+hw*0.3)。"
+          },
+          "visible_effect": "岸线出现疏密有致的芦苇荡斑块，斑块之间露出泥滩与碎石；水线处有几丛直接站在水里、基部浸在水下，画面有了前景—中景的层次遮挡。",
+          "priority": 2,
+          "risk": "总丛数可能上升导致面数增加；用 config.plants.reedBudget 上限截断。回滚点：保留旧 _reedsLegacy() 分支。",
+          "quote_verified": true
+        },
+        {
+          "id": "plants-dialog-6",
+          "dimension": "habit",
+          "title": "台词用无记忆随机抽取，几轮后必然复读",
+          "evidence": {
+            "file": "frontend/js/dialog.js",
+            "function": "_pick",
+            "quote": "const _pick = (arr) => arr[Math.floor(Math.random() * arr.length)];"
+          },
+          "why_wrong": "DAUGHTER_FOLLOWS 只有 4 条、MOTHER_FOLLOWS 只有 3 条，纯 Math.random 无\"最近已用\"约束，按生日问题算 3~4 轮内重复概率就超过 60%。观众连续听两遍\"妈妈最好了。\"会立刻识破这是脚本循环，前面所有 LLM 拟真努力归零。同时 _pick 完全不读环境，雪天和晴天说同一句话。",
+          "goal": "消除可感知重复，并让台词选择受距离/天气/事件调制。",
+          "change": {
+            "file": "frontend/js/dialog.js",
+            "function": "_pick → DialogSystem._pickFresh",
+            "approach": "①在 DialogSystem 上维护 this._recent={tiger:[],rabbit:[]}，_pickFresh(arr,key,n=Math.min(3,arr.length-1))：先剔除 _recent[key] 中的最近 n 条，再随机；不足则整表 Fisher-Yates 洗牌后取；抽完 push 进 _recent 并截断到 n。②给 DIALOGUES/ENV_LINES 每条加可选 tag（'shout' 远、'whisper' 近、'event' 献获后），在 _nextLine 里按 _motherDistance() 过滤：>6m 优先 shout，<1.5m 优先 whisper，无匹配再退回全集。③ENV_LINES 的键改为按当前天气+时段实时取，而非构造时固定。"
+          },
+          "visible_effect": "连续十几轮不再听到同一句复读；母女走近时台词变短变亲昵、走远时变成隔空喊话，听觉上有了空间与关系变化。",
+          "priority": 1,
+          "risk": "过滤后可能出现空候选；已用\"退回全集\"兜底。回滚点：_pickFresh 内部直接 return _pick(arr)。",
+          "quote_verified": true
+        },
+        {
+          "id": "plants-dialog-7",
+          "dimension": "habit",
+          "title": "说话时角色身体毫无反应，只是\"站着放字幕\"",
+          "evidence": {
+            "file": "frontend/js/dialog.js",
+            "function": "update",
+            "quote": "if (this._convo.left <= 0) this._nextLine();"
+          },
+          "why_wrong": "整条 update 路径只做 _place(camera) 与文本推进，_nextLine 也只管气泡与 TTS。角色在说话时仍在按 mind 的原有意图走位、头朝运动方向，视线不交汇——行为学上，对话必然伴随 gaze coupling、姿态静止与呼吸/耳尾的次级运动。缺了这三样，母女像两块会走路的字幕板。",
+          "goal": "让对话驱动身体：停步、视线交汇、耳尾次级弹簧、气泡缓动。",
+          "change": {
+            "file": "frontend/js/dialog.js",
+            "function": "_nextLine / _showLine",
+            "approach": "①在显示某句时向说话方发 speak 事件、向对方发 listen 事件：this.rabbit.mind?.inject('speak',{target:this.tiger,dur}) / this.tiger.mind?.inject('listen',{target:this.rabbit,dur})，mind 内把 locomotion 目标速度置 0 并启用 headLookAt（slerp 系数 0.08/帧，而非 snap，避免\"转头如机械\"）；②给耳/尾/须加角弹簧（k=40, damping=6），在每句起始施加一次冲量，之后随 TTS 音量包络持续小幅激励；③气泡加 CSS 过渡：transform scale(.86)→1 + opacity 0→1 共 200ms ease-out，句尾 300ms 淡出后再 _nextLine，避免硬切。"
+          },
+          "visible_effect": "说话时孩子会停下滑步、把头转向母亲，耳朵随语调轻颤；气泡弹出—停留—淡出，母女真正\"在看对方说话\"，而不是各自朝前放字幕。",
+          "priority": 2,
+          "risk": "注入 mind 事件可能与既有意图冲突；用低优先级通道 + dur 到期自动释放。回滚点：注释掉两行 inject 即恢复原状。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 86.4,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 6026,
+          "completion_tokens": 8834,
+          "total_tokens": 14860,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 4973
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "rabbit": {
+      "id": "rabbit",
+      "name": "母亲·雪兔",
+      "summary": "生物管线与水墨着色做得扎实，但运动层是'猫科控制器+正弦浮沉+超时中断'的拼凑：兔子其实既跳不到想去的地方，也不像兔，且耳/配色/应激三处承诺未兑现。",
+      "first_generation": "先做 rabbit-2（WALK 计时器与目标距离不匹配）。理由：它是纯 rabbit.js 内的算术错误、零共享文件风险、改动量最小，却是当前所有运动缺陷的放大器——兔子平均速度只有 0.89m/s 而计时器只给 3.5~5.5s，导致它根本到不了任何目标，'环游'在画面上不成立。只有先让兔子能连贯地从一个竹根跳到下一个竹根，rabbit-1 的腾跃曲线、rabbit-3 的后肢蓄蹬、rabbit-7 的爆跳逃逸才有可被看见的舞台；否则这些改进都会被'跳两下就停'吞掉。第二代接 rabbit-1（腾跃曲线），第三代再动共享的 BioEntityMesh 做 rabbit-3 的控制器分派。",
+      "files": [
+        "frontend/js/rabbit.js",
+        "frontend/js/rabbitInk.js",
+        "frontend/js/bio/BioEntityMesh.js",
+        "frontend/js/bio/SaltatorialLocomotionController.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "rabbit-2",
+          "why_first": "纯 rabbit.js 内的算术错误、零共享文件风险、改动量最小，却是所有运动缺陷的放大器：平均速度 0.89m/s 而计时器只给 3.5~5.5s，兔子根本到不了目标，「环游」在画面上不成立。",
+          "acceptance": "兔子能连贯抵达选定竹根（抵达率 ≥ 90%，可由 target 距离/耗时统计）；环游轨迹连贯有目的性，不再跳两下就停。"
+        },
+        {
+          "gen": 2,
+          "issue": "rabbit-1",
+          "why_first": "有了可达目标作为舞台，腾跃曲线才有可被看见的效果；正弦半波+0.09m 浮沉是「飘」不是「窜」。",
+          "acceptance": "离地明显更高，腾空段身体拉成斜线，落地前胸猛沉再弹起；转弯走弧线不打滑；一窜一窜节奏可读。"
+        },
+        {
+          "gen": 3,
+          "issue": "rabbit-6",
+          "why_first": "CREAM/PINK/DARK 是失效死常量、腹面被 85% 洗白，属零风险配色收口，且为 gen4 的水墨材质提供唯一色源。",
+          "acceptance": "配色单一真源可维护；侧面出现淡墨腹线分开胸腹与体侧；腹面不再是一张白纸。"
+        },
+        {
+          "gen": 4,
+          "issue": "rabbit-4",
+          "why_first": "MeshBasicMaterial + fog:false 让兔子像贴纸；在配色定型后接入雾与主光，同时保住水墨平涂气质。",
+          "acceptance": "兔皮接入场景雾与主光方向，远景融景、近景有体积；明暗分离可读但仍是水墨平涂气质，无塑料感。"
+        },
+        {
+          "gen": 5,
+          "issue": "rabbit-3",
+          "why_first": "按解剖类型分派步态控制器是结构性改动（涉及共享 BioEntityMesh），需在兔子运动与材质稳定后做，并让耳/尾成为可被 gen7 行为驱动的表情骨。",
+          "acceptance": "跳跃型兔科使用专属控制器，不再套用猫科步态；耳与尾可被行为驱动（竖耳/贴耳/甩尾），相位滞后可测。"
+        },
+        {
+          "gen": 6,
+          "issue": "rabbit-5",
+          "why_first": "耳廓几何打磨（耳窝、透光薄边）需要 gen5 的耳骨与 gen4 的材质作为载体。",
+          "acceptance": "耳缘顺滑无多边形化，有内凹耳窝与透光薄边；正面能读出杯状耳；剪影干净。"
+        },
+        {
+          "gen": 7,
+          "issue": "rabbit-7",
+          "why_first": "分级应激与母性互动是「母亲」角色的戏眼，需要 gen5 的表情骨与 gen1/2 的可达运动作为执行前提。",
+          "acceptance": "虎靠近时呈分级应激（警觉→贴地→爆跳逃逸）而非只会停下；出现母性动作（护幼/引导）；home 不再硬编码，随场景配置变化。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "rabbit-1",
+          "dimension": "motion",
+          "title": "腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'",
+          "evidence": {
+            "file": "frontend/js/rabbit.js",
+            "function": "update",
+            "quote": "const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));"
+          },
+          "why_wrong": "真实兔跳是四段非对称冲量运动：蓄力压缩(触地)→蹬伸爆发(极短)→腾空滑翔(最长，躯干拉伸成流线)→前肢先着地缓冲。用 sin 半波让'高度'与'水平速度'同相同幅，等于把兔子做成上下浮动的气球；且 push*0.09 的腾空高度只有体长(约0.4m)的 0.22 倍，雪兔实测可达 0.5~1 倍体长。位移方向还取的是被平滑过的 group.rotation.y 而非 _heading，转弯时整只兔是斜着'侧滑'出去的。",
+          "goal": "做出可读的'一窜一窜'：蹬地爆发、腾空拉身、落地压缩，且转弯走弧线不打滑。",
+          "change": {
+            "file": "frontend/js/rabbit.js",
+            "function": "update",
+            "approach": "废弃 push 单曲线，改为按 _gaitCyc 分段：u∈[0,0.16] 蓄力(y-=0.025*ease, pitch=+0.25)、u∈[0.16,0.70] 腾空(h=0.17*pow(sin(π*(u-0.16)/0.54),0.85), pitch=-0.30, 水平速度取蹬地末冲量后匀速)、u∈[0.70,1.0] 落地压缩(y-=0.03, pitch=+0.18)。水平位移改用 _heading 积分并对 yaw 误差做减速(转弯时 v*=0.55)，避免斜滑。腾空高度 0.09→0.17，腾空/触地时间比 2.2:1。"
+          },
+          "visible_effect": "兔子离地明显更高、身体在腾空段被拉成一条斜线、落地时前胸猛地一沉再弹起；转弯是漂亮的弧线而不是横着飘。",
+          "priority": 1,
+          "risk": "低。仅改 rabbit.js 局部；回滚点=恢复 push 单行与 0.09 系数。需同步确认 BioEntityMesh.tick 的 gait 相位语义未被改坏。",
+          "quote_verified": true
+        },
+        {
+          "id": "rabbit-2",
+          "dimension": "habit",
+          "title": "WALK 计时器 3.5~5.5s 根本走不到目标，'竹林环游'是假的",
+          "evidence": {
+            "file": "frontend/js/rabbit.js",
+            "function": "update",
+            "quote": "this._timer = 3.5 + Math.random() * 2;"
+          },
+          "why_wrong": "算一下：步态频率=speed/0.45=1.556Hz，位移=v*4=2.8*push，push 半波均值 1/π≈0.318 → 平均速度仅 0.89 m/s。3.5~5.5s 只能走 3.1~4.9m，而 _pickTarget 在 roamRadius=6 内取竹、最远可达 9~12m。于是绝大多数跳跃在途中被 `this._timer <= 0` 打断转 IDLE，1.5~4s 后再换一个全新目标——观众看到的是'跳两下停一停、原地换方向再跳两下'，永远到不了任何一根竹子，'环游'与'逐竹蹦跳'的设计注释完全落空。",
+          "goal": "让兔子真的抵达选定的竹子，环游轨迹连贯有目的性。",
+          "change": {
+            "file": "frontend/js/rabbit.js",
+            "function": "update / _pickTarget",
+            "approach": "1) WALK 计时改为距离预算：`const d=this._target.distanceTo(this.group.position); this._timer=THREE.MathUtils.clamp(d/0.89*1.35+0.6,1.2,14);` 2) 增加卡死检测替代硬超时：连续 1.5s 位移<0.02m 才放弃。3) _pickTarget 按距离加权选竹（近竹权重高），并把绕家随机点半径收到 `R*(0.35+0.45*rand)`，保证目标 ≤0.8R。4) 抵达后加 0.2s 的'落定'停顿再进 IDLE。",
+            "visible_effect": "兔子会一路蹦到竹根下才停，中途不再无故折返；长时间观察能看到它沿竹林形成一条真实的游荡路径，而不是在 home 附近抽搐。",
+            "priority": 1,
+            "risk": "低。只影响 rabbit.js 状态机；回滚点=恢复固定 3.5+rand*2。注意觅食分支每帧重置 _timer=2，不受影响。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "rabbit-3",
+          "dimension": "skeleton",
+          "title": "用猫科步态控制器驱动跳跃型兔科，且'竖耳'从未被驱动",
+          "evidence": {
+            "file": "frontend/js/bio/BioEntityMesh.js",
+            "function": "tick",
+            "quote": "FelineLocomotionController.update(this.boneMap, {\n      ...ctx, state: this.currentState, anatomyType: this.anatomyType,"
+          },
+          "why_wrong": "anatomyType 明明传进去了，调用的却是 FelineLocomotionController——猫科是对角线四足小跑，兔科(SALTATORIAL)是后肢主导的三/四连跳，髋-膝-踝三段屈伸幅度、肩肘相位、脊柱屈伸方向完全不同。结果兔子的前肢也在做猫的对角小跑，后肢没有'蓄-蹬-收'。更严重的是 rabbit.js 头部注释承诺'驻足竖耳'，但全文件没有任何耳骨旋转代码，耳廓是 buildInkRabbitDetails 挂上的静态件，永远一个角度——兔科最重要的表情器官(竖耳/压耳/侧听)完全缺失。",
+          "goal": "按解剖类型分派步态控制器，并让耳、尾成为可被行为驱动的表情骨。",
+          "change": {
+            "file": "frontend/js/bio/BioEntityMesh.js + frontend/js/bio/SaltatorialLocomotionController.js",
+            "function": "tick / 新控制器",
+            "approach": "tick 内改为 `const C = this.anatomyType==='SALTATORIAL'?SaltatorialLocomotionController:FelineLocomotionController; C.update(...)`，Feline 分支原样保留以保护虎。新控制器：后肢 hip/knee/ankle 做蓄(-0.5rad)-蹬(+0.9)-收(-0.3)三段，前肢腾空期前伸、落地期支撑；脊柱骨 S 形屈伸并相位滞后 0.15；新增耳骨通道 `earL/earR.rotation.x = base + alert*0.55 - relax*0.7`、`earTwist` 做侧听微转；尾骨随落地做 0.1rad 弹跳。ctx 增加 alert/relax 字段由 rabbit 传入。",
+            "visible_effect": "兔子后肢出现明显的下蹲蓄力再弹射，前肢在腾空时向前并拢；驻足时双耳竖直微微前倾，虎靠近时耳向后压平，安歇时耳贴背——一眼能读出情绪。",
+            "priority": 2,
+            "risk": "中。BioEntityMesh 为虎/兔共用，必须走 anatomyType 分派而非改 Feline 内部；回滚点=删掉分派三元、恢复直接调用 Feline。耳骨名需在 AnatomyRiggingEngine 的 SALTATORIAL 骨骼表中确认存在，缺失时做 `boneMap.earL ?? null` 空值保护。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "rabbit-4",
+          "dimension": "material",
+          "title": "MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+          "evidence": {
+            "file": "frontend/js/rabbitInk.js",
+            "function": "inkCoatMaterial",
+            "quote": "const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,"
+          },
+          "why_wrong": "场景是水墨溪涧、有雾有日照，而兔皮被显式关掉雾效，唯一的明暗来自 `col *= .9 + .1 * smoothstep(-.2,.2,l)` —— 只有 10% 的调制幅度，等于自发光平涂。后果：远景时兔子不会随雾气变淡，像一张贴在雾上的剪纸；近景时背腹只有 shader 里写死的噪声浓淡，没有随光源方向变化的受光面/背光面，与同样在场景里但走 MeshStandardMaterial 皮毛壳层的其它实体光照不一致。",
+          "goal": "兔皮接入场景雾与主光方向，远融景、近有体积，同时保住水墨的平涂气质。",
+          "change": {
+            "file": "frontend/js/rabbitInk.js",
+            "function": "inkCoatMaterial",
+            "approach": "1) `fog: false` → `fog: true`（MeshBasicMaterial 自带 fog chunk，`#include <map_fragment>` 之后的 `<fog_fragment>` 会自动生效，无需改 chunk）。2) 注入 `uniform vec3 uLightDir;`（由 environment 的日照方向每帧同步），把假光照改为 `float l=dot(normalize(vViewN),normalize(uLightDir)); col *= .74 + .26*smoothstep(-.35,.45,l);` 并在背光侧补一道 `col = mix(col, uWash, smoothstep(-.1,-.5,l)*.12);`。3) 描边材质保留 fog:true 但把线色向 uWash 混 30%，避免远处墨线死黑。",
+            "visible_effect": "兔子站在溪涧深处会随雾气一起淡下去，不再'浮'在雾前；转身时迎光面纸白、背光面泛淡墨灰，身体立刻有了球体积感。",
+            "priority": 2,
+            "risk": "低。只改 rabbitInk.js 两个材质；回滚点=fog 改回 false、光照系数改回 .9+.1。需确认 customProgramCacheKey 因 uniform 变化仍命中正确缓存（key 不含 uniform 值，安全）。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "rabbit-5",
+          "dimension": "model",
+          "title": "耳廓是 14×12 球体的实心桨板，剪影多边形化且没有耳窝",
+          "evidence": {
+            "file": "frontend/js/rabbitInk.js",
+            "function": "buildEarGeometry",
+            "quote": "const g = new THREE.SphereGeometry(1, 14, 12);"
+          },
+          "why_wrong": "耳是雪兔唯一的视觉焦点与表情件，却用 14(经)×12(纬) 的球体变形：SphereGeometry 的纬线均匀分布，耳尖区(t>0.66，宽度包线已收到 0.12)只分到约 4 圈，在宣纸底色的高对比剪影上耳缘会出现肉眼可见的折线。更关键的是 `const cup = 0.16 + 0.1*Math.sin(t*Math.PI)` 只是给整片耳加了个整体厚度，没有内凹的耳窝——正面看是一块实心板，INK.flesh 的赭粉无处安放，逆光也不透。",
+          "goal": "耳缘顺滑、有内凹耳窝与透光薄边，正面能读出'杯状耳'。",
+          "change": {
+            "file": "frontend/js/rabbitInk.js",
+            "function": "buildEarGeometry / buildInkRabbitDetails",
+            "approach": "1) 分段升到 `SphereGeometry(1, 28, 22)`，并把 t 的采样改为非均匀（耳尖区加密）：变形前 `t = pow((v.y+1)/2, 0.8)`。2) 新增内耳面：克隆几何、沿法线内缩 0.005、仅保留 t∈[0.22,0.92] 且 |x|<0.5 的三角面，赋 `MeshBasicMaterial({color:INK.flesh, transparent:true, opacity:0.85, side:THREE.DoubleSide})`，形成耳窝暗粉。3) 耳缘沿轮廓挤出 0.004 薄壁并混入 INK.flesh，逆光时耳缘透粉。4) 耳根加一颗 0.02 半径过渡球消除与头骨的穿插硬边。",
+            "visible_effect": "侧逆光下耳廓边缘是一条流畅的墨线、耳缘透出淡淡的赭粉；正面看双耳中间有凹进去的浅色耳窝，不再是两块白桨板。",
+            "priority": 2,
+            "risk": "低。纯几何/附加网格，回滚点=恢复 14×12 并删除内耳面。注意内耳面需随耳骨挂同一父节点，避免耳动时脱开。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "rabbit-6",
+          "dimension": "color",
+          "title": "CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸",
+          "evidence": {
+            "file": "frontend/js/rabbit.js",
+            "function": "模块顶层",
+            "quote": "const CREAM = 0xf5f0e6;   // 耳内/绒尾"
+          },
+          "why_wrong": "这三个常量在 rabbit.js 全文再未被引用（外观全部由 rabbitInk 的 INK 表决定），是典型的'假配置'——改 CREAM 不会有任何变化，配色出现 rabbit.js 与 rabbitInk.js 两套真源（0xf5f0e6 vs INK.paper 0xf4efe4）。同时 rabbitInk 里 `col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);` 把整个下转面无条件洗到纸色，侧视时胸腹与体侧之间没有任何墨线分界，兔子侧面读作一片空白剪影，缺了水墨'腹线一笔'的定形。",
+          "goal": "配色单一真源、可维护；侧面有一条淡墨腹线把胸腹与体侧分开。",
+          "change": {
+            "file": "frontend/js/rabbit.js + frontend/js/rabbitInk.js",
+            "function": "模块顶层 / inkCoatMaterial 片元",
+            "approach": "1) 删除 rabbit.js 的 CREAM/PINK/DARK，改为 `import { RABBIT_PALETTE } from './rabbitInk.js'`，在 rabbitInk 中 `export const RABBIT_PALETTE = { paper:INK.paper, flesh:INK.flesh, nose:INK.nose, ink:INK.ink, eye:INK.ink };` 作为唯一真源。2) 在腹面洗白之前插入腹线：`float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30)); col = mix(col, uWash, bellyEdge * .32);` 再执行原有的 85% 洗白，使洗白后仍残留一条淡墨胸腹交界线。3) 绒尾底色混 uWash、边缘留白，与体白拉开冷暖。",
+            "visible_effect": "侧面看兔子胸腹与体侧之间多了一道若有若无的淡墨线，形体立刻立住；耳内粉、鼻粉、绒尾灰白与纸白形成明确的三色层次，改一处即全局生效。",
+            "priority": 3,
+            "risk": "极低。回滚点=删掉 bellyEdge 两行、恢复常量。注意 export 后确认无循环引用（rabbitInk 不 import rabbit）。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "rabbit-7",
+          "dimension": "habit",
+          "title": "虎靠近只会'停下'，缺兔科应激链与母性动作，home 还硬编码",
+          "evidence": {
+            "file": "frontend/js/rabbit.js",
+            "function": "update",
+            "quote": "// 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）"
+          },
+          "why_wrong": "兔科的第一反应是僵直冻结(freeze)→耳后压→后肢跺脚报警(thumping)→若威胁持续则爆跳逃逸(flee)，这是捕食者-猎物关系里最经典的行为链，也是画面里最有戏剧性的动作。现在无论虎走多近，母亲都只是把 _timer 顶到 0.5 然后站着，等于把'母亲'写成了路障。另外 `this.home = new THREE.Vector3(-1, 0, 4)` 硬编码且未用 streamQuery 校验，一旦溪涧改道母亲的活动中心可能落在水里；resting 安歇也没有蜷卧姿态，只是停止移动。",
+          "goal": "做出分级应激与母性互动，让'母亲'这个角色有戏。",
+          "change": {
+            "file": "frontend/js/rabbit.js",
+            "function": "update / _pickTarget",
+            "approach": "1) tigerNear 拆三级：d<2.0 → FROZEN（停一切、呼吸频率×2、耳后压 alert=-1）；2.0≤d<5.0 → ALERT（耳前竖、每 1.2s 回头一次、后肢 thump 三连击：group.position.y -=0.012 并触发地面涟漪）；虎逼近速度>1.2m/s 且 d<3 持续 0.8s → FLEE（复用 rabbit-1 的腾空曲线，高度×1.6、速度×1.8，连跳 3 次逃离后回 FROZEN）。2) 母性：虎在 1.5m 内静止>3s → 母亲主动走近到 0.8m，头骨低俯+小幅左右摆做'舔崽'，再触发 dialog。3) `this.home = config.rabbit?.home ? new THREE.Vector3().fromArray(config.rabbit.home) : new THREE.Vector3(-1,0,4)`，并用 streamQuery 校验 d>halfW+1，否则沿溪岸投影修正。4) resting 时加蜷卧姿态（body y-0.03、后肢收拢、耳贴背）。",
+            "visible_effect": "虎走近时兔子先僵住、耳朵慢慢向后压平，再开始急促跺脚；虎快速扑近它会猛地窜出去；虎安静待在旁边时，母亲会自己凑过来低头蹭她——母女戏一下就有了。",
+            "priority": 2,
+            "risk": "中。新增状态需与 attachAgentMind 的 dialog 信号、Interactive Engine 的 _forage/resting 互斥，避免 FLEE 与觅食抢状态；回滚点=保留原 tigerNear 单分支，新逻辑用 config.rabbit.stress!==false 开关包裹。"
+          },
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 114.5,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 6853,
+          "completion_tokens": 12267,
+          "total_tokens": 19120,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 7887
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "tiger-habit": {
+      "id": "tiger-habit",
+      "name": "斑阑·虎 —— 习性系统",
+      "summary": "状态机分支写得细（飞扑/思量/献获都有），但整套行为是「固定环线 + 距离阈值 + 随机数」的脚本，缺了猫科真正的领地心智、潜行接近、卧息节律与介质感知，看着像巡逻机器人而不是虎。",
+      "first_generation": "先做 tiger-habit-2（潜行接近 + 效用选猎）。理由：它是整套习性的叙事骨架——「压低身子摸近→爆发→截击」一旦成立，画面立刻从『巡逻机器人追鸡』变成『真实捕猎』，观感提升最大；同时它产出的 H.d0 与 H.stalkQ 正是 tiger-habit-3 命中率模型必需的输入，属于依赖前置项；改动集中在 _huntStep 一个函数内、可用 config.hunt.stalkEnabled 一键回滚，风险最低。",
+      "files": [
+        "frontend/js/tiger.js",
+        "frontend/js/agentMind.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "tiger-habit-2",
+          "why_first": "整套习性的叙事骨架：「压低身子摸近→爆发→截击」一旦成立，画面立刻从巡逻机器人追鸡变成真实捕猎；且它产出的 H.d0 与 H.stalkQ 正是 tiger-habit-3 命中率模型的必需输入，属依赖前置；改动集中在 _huntStep，可用 config.hunt.stalkEnabled 一键回滚。",
+          "acceptance": "虎发现锦鸡后压低前身贴竹影蛇形摸近，摸到十几米才爆冲；锦鸡抬头警戒时虎立刻停住伏低放弃；事件志可复述 stalk→burst 序列。"
+        },
+        {
+          "gen": 2,
+          "issue": "tiger-habit-4",
+          "why_first": "没有卧息，虎 100% 时间在动，观感仍是机器人；rest 与捕猎能量耦合后 gen1 的 stalk 才有节奏对比。",
+          "acceptance": "午后虎走到高处卧倒、侧身蜷缩，胸口缓慢起伏、耳朵偶尔抖动；醒前前爪前伸弓背伸懒腰再起；rest 时长与捕猎能量相关。"
+        },
+        {
+          "gen": 3,
+          "issue": "tiger-habit-1",
+          "why_first": "把硬编码环线降级为领地锚点图，让每次路线不同；标记行为需要 gen2 的 rest 提供「非捕猎时段」的容器。",
+          "acceptance": "虎不再重复同一条圈，在竹林/涧边/岩坡间换路；偶尔在边界竹丛抬后腿标记，地上留深色气味痕并随时间淡去。"
+        },
+        {
+          "gen": 4,
+          "issue": "tiger-habit-3",
+          "why_first": "依赖 gen1 的 stalkQ 与 d0；命中率成为可解释函数后，扑空才有可信后果，捕猎叙事闭环。",
+          "acceptance": "潜行后的短距飞扑几乎必中；隔二三十米硬跳基本扑空，锦鸡真的逃掉，虎转头盯其飞走方向愣一下再放弃。"
+        },
+        {
+          "gen": 5,
+          "issue": "tiger-habit-6",
+          "why_first": "缠竹尾是环境交互的物理直觉修正，改动局部（_updateTailCurl），且与 gen3 的锚点路径（会经过竹丛）直接相关。",
+          "acceptance": "奔跑经过竹丛时尾巴平直后扬不再乱卷；竹边停下数秒后尾巴慢慢绕上竹竿；走开时啪地弹开并甩尾梢。"
+        },
+        {
+          "gen": 6,
+          "issue": "tiger-habit-5",
+          "why_first": "足迹介质感知需要 gen1~3 的稳定步态时序与地形/水面查询，放在其后避免与运动改动互相污染。",
+          "acceptance": "过涧时水面荡开涟漪而非灰印；泥地脚印深且带泥边；奔跃出现「后两枚+前两枚」成簇落点；岩石上无浮空脏印。"
+        },
+        {
+          "gen": 7,
+          "issue": "tiger-habit-7",
+          "why_first": "食物缓存是能量闭环的最后一环，且只在「无母亲在场」分支生效，风险隔离，适合收尾。",
+          "acceptance": "无母亲在场时虎把猎物拖到竹根下刨土埋住并留新翻土；过一阵自己走回扒开取食；猎物不再凭空蒸发。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "tiger-habit-1",
+          "dimension": "habit",
+          "title": "巡逻是硬编码闭合环线，且完全没有领地标记行为",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "_buildPath",
+            "quote": "[-16, -8], [-8, 2], [0.5, 9], [6, 12], [12, 5], [11, -6], [3, -13], [-8, -14],\n    ].map(([x, z]) => new THREE.Vector3(x * r, 0, z * r));"
+          },
+          "why_wrong": "真实虎的巡逻是「核心域锚点 + 随机游荡」：沿领地边界做气味标记（尿喷、爪刮、颊蹭），每次路线因标记新鲜度与猎物分布而不同。这里 8 个控制点写死、CatmullRomCurve3 闭合成完美循环，虎永远走同一条轨迹、同一朝向，且从不标记——领地概念只存在于注释里。玩家看两圈就识破是循环动画。",
+          "goal": "把环线降级为「领地锚点图」，让路线每次不同，并在边界节点产生可见的标记行为。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "_buildPath / 新增 _pickPatrolAnchor()、_markStep()",
+            "approach": "1) _buildPath 只保留 pts 作为 anchorPoints（不再直接生成 this.path）。2) 新增 _pickPatrolAnchor()：对每个锚点算权重 w = 1/(1+timeSinceVisit) * (1+preyDensity) * (1-markFreshness)，轮盘赌选下一个；用 anchor→anchor 之间插入 2 个带 ±2.5m 抖动的中间点重建 CatmullRomCurve3（open curve），到达后重选。3) pathT 推进改为弧长速度 + 用现成的 shortestAngle() 限制 yaw 角速度（≤2.2 rad/s），避免掉头瞬移。4) 新增 _markStep()：每圈有 60% 概率在某个锚点触发标记——减速至 0.3、右后腿侧抬 rotation.x=-0.9、尾上翘、持续 1.6s，结束时在地面生成气味贴花（CircleGeometry + 半透明棕贴图）+ 少量粒子，并写入 _markFreshness。"
+          },
+          "visible_effect": "虎不再重复同一条圈：会在竹林、涧边、岩坡之间换路走；偶尔在边界竹丛停下抬起后腿做标记，地上留下一块新的深色气味痕，过一段时间才淡去。",
+          "priority": 1,
+          "risk": "路径重建会让 _syncPathT 的 64 采样失效（曲线变短）；回滚点：保留旧 this.path 作为 fallback，config.tiger.patrolMode='loop' 即回到原行为。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-habit-2",
+          "dimension": "habit",
+          "title": "选猎只看欧氏距离，发现即狂奔，缺潜行接近阶段",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "_huntStep",
+            "quote": "if (!p.group.visible || p.state === \"被获\") continue;\n        const d = gp.distanceTo(p.pos);\n        if (d < bd) { bd = d; best = p; }"
+          },
+          "why_wrong": "虎是伏击型猎手，成功率高度依赖「隐蔽接近」：会利用灌草遮蔽走 S 形，压到 10~20m 才爆发，冲刺距离超过 20m 成功率骤降。这里 `d < bd` 纯就近，且 15~30m 直接 `targetSpeed: baseSpeed * 3.0` 直线狂奔——猎物早该跑了，画面变成追逐战而非捕猎，也不符合猫科能量策略（一次失败代价极大）。",
+          "goal": "引入效用评分选猎 + stalk 潜行阶段，让「接近—爆发—截击」三段节奏成立。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "_huntStep（选猎段 + switch 新增 case \"stalk\"）",
+            "approach": "1) 选猎改为打分：score = 1.0/d + 0.6*(1-prey.alert) + 0.5*coverScore(gp→prey) + 0.2*downhill；coverScore 沿连线采样 5 点，用 grove.nearestTo 的密度均值归一。2) 新增 stage:\"stalk\"：当 12<d≤stalkDistance 时进入，targetSpeed = baseSpeed*0.32、crouch 0.55、bioState \"SNEAK\"，dir 加垂直偏移做 S 形（offset = sin(t*1.6)*1.8 * 右向量，遮蔽低时加大）。3) 每 0.4s 重估：prey.state 变「警戒」或 coverScore<0.15 → 中止回 null 并设 _huntCd=4。4) 只有 d<12 或 prey 惊飞才转 sprint→pounce。5) 记录 H.d0（起跳距离）与 H.stalkQ（潜行质量 0~1）供 issue-3 使用。"
+          },
+          "visible_effect": "虎发现锦鸡后不再直线狂奔，而是压低前身贴竹影蛇形摸近，摸到十几米才猛地爆冲；若锦鸡抬头警戒，虎会立刻停住伏低放弃。",
+          "priority": 1,
+          "risk": "stalk 会让捕猎频率下降，需把 _huntCd 从 6 降到 3 补偿；回滚：config.hunt.stalkEnabled=false 直接走原 sprint 分支。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-habit-3",
+          "dimension": "habit",
+          "title": "空捕/命中是纯随机数，与捕猎过程质量完全脱钩",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "_huntStep",
+            "quote": "H.rolled = true;\n          if (Math.random() < (hcfg.airCatchProbability ?? 0.35)) {"
+          },
+          "why_wrong": "`Math.random() < 0.35` 意味着 30m 外远距离起跳和潜行到 3m 起跳命中率一模一样，玩家看不出因果，只会觉得「系统在掷骰子」。行为学上猫科空中捕获率由起跳距离、猎物逃逸提前量、助跑质量决定；扑空后猎物还应真的逃掉，虎要有追视/放弃。",
+          "goal": "命中率成为可解释的物理/情境函数，扑空有可信后果。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "新增 _rollCatch(H, prey, hcfg)，替换 _huntStep 内随机段",
+            "approach": "p = clamp(base(0.25) + 0.40*(1 - H.d0/(hcfg.pounceDistance??20)) + 0.25*H.stalkQ - 0.30*prey.alert - 0.15*leapDistNorm, 0.04, 0.93)；H.d0 在 _beginPounce 里记录 hypot(leapTo-gp)，H.stalkQ 来自 issue-2 的 stalk 累计评分。扑空分支追加：prey._takeOff(背离虎方向的逃逸向量, \"逃脱\")、虎 gaze 追视 0.6s（head 骨骼 yaw 朝 prey 旧位置缓动）、_huntCd 按距离惩罚（远跳失败 cd 加倍）。命中分支保留现有 bulletTime。"
+          },
+          "visible_effect": "潜行摸近后的短距飞扑几乎必中；隔着二三十米硬跳基本扑空，锦鸡真的扑棱逃掉，虎会转头盯着它飞走的方向愣一下再放弃。",
+          "priority": 2,
+          "risk": "命中率整体上调可能让献获对话过密，用 hcfg.cooldown 兜底；回滚：_rollCatch 首行 if(!hcfg.useSkillModel) return Math.random()<...。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-habit-4",
+          "dimension": "habit",
+          "title": "没有休息/卧息状态，「驻足」只是站着发呆",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "constructor",
+            "quote": "this._pauseTimer = (config.tiger.pauseInterval ?? 16) * (0.9 + Math.random() * 0.5); // 首次驻足计时"
+          },
+          "why_wrong": "this.state 全程只有 \"巡游\"，pause 只是停止推进 pathT、四肢仍立正支撑。家猫科日均休息 16~18h、其中大量浅睡，且会挑选高视点/背风/近水源的卧点，睡前有转圈压窝、睡醒有伸懒腰。缺了这一层，虎永远在「工作」，生态感为零，也让 issue-2 的潜行显得没有体力代价。",
+          "goal": "补齐 rest 行为链：选址—卧下—蜷缩—浅睡—苏醒伸展，并与捕猎能量耦合。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "新增 _restStep(dt)，在 update 主循环 hunt 之后调用",
+            "approach": "1) 触发：!huntArmed && 累计移动>40m && (时段偏午 || _energy<0.35)。2) 选址：对 anchorPoints 打分 = 0.5*height + 0.3*视野(到涧/空地距离) + 0.2*背风，选最高者，_syncPathT 到该点。3) 子阶段计时：sit(1.8s，后腿折、前肢直)→lie(5s，body.rotation.z=0.35 侧倾、position.y-=0.55、四肢折叠 rotation.x)→curl(6s，尾绕体侧，复用 _updateTailCurl 的 amps 反向)→doze(10s，呼吸 sin(t*0.9)*0.02 叠 body.position.y，耳骨骼每 2~4s 随机抽动)→stretch(2.5s，前肢前伸 body.rotation.x=-0.4、臀部抬高)→起身。4) 期间 ctx.moving=0、bioState \"SLEEP\"，_updatePrints 自然停印。"
+          },
+          "visible_effect": "午后虎会走到高处卧倒、侧身蜷成一团，胸口缓慢起伏、耳朵偶尔抖一下；睡醒前爪前伸弓背拉个懒腰再站起来继续走。",
+          "priority": 1,
+          "risk": "卧姿直接改 body/legs 枢轴会与 V3 drive() 的 IK 打架，须在卧息期间用 dt=0 重解并锁住 leg 目标；回滚：config.tiger.restEnabled=false。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-habit-5",
+          "dimension": "habit",
+          "title": "足迹用固定小跑相位表、且不区分地面介质",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "_updatePrints",
+            "quote": "{ bone: \"FLFoot\", phase: 0.25 }, { bone: \"FRFoot\", phase: 0.75 },\n      { bone: \"BLFoot\", phase: 0.0 }, { bone: \"BRFoot\", phase: 0.5 },"
+          },
+          "why_wrong": "0.25/0.75/0/5 是典型 walk/trot 对角步时序，但奔跃（gallop）是后肢对先着地、前肢对随后落地的两簇时序，用同一张表会让奔跃时四只爪「同时啪啪啪」均匀撒印，与腿动画明显错位。_dropPrint 又一律 `new THREE.CircleGeometry(0.085, 10)` + opacity 0.42：涉水、湿泥、干土、岩石上全是同一种灰椭圆，路径注释里明明写了「(0.5,9) 一段涉水过涧」，水里却留干脚印。",
+          "goal": "足迹时序匹配步态，印痕形态匹配介质，让地面记录成为可信的环境反馈。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "_updatePrints / _dropPrint",
+            "approach": "1) 相位表按 ctx.locomotion 切换：walk/trot 用现值；gallop 用 {BL:0.0, BR:0.07, FL:0.46, FR:0.53}；pounce 空中不落印、落地瞬间四爪同帧重印（加深）。2) _dropPrint 先采样介质：与涧水面高度差 <0.05 → 走水面分支（生成扩散涟漪环 + 3~5 点水花，复用现有涟漪池）；groundHeight 处湿度场 >0.6 → 深印（scale 1.15、opacity 0.6）外加一圈挤出泥唇（TorusGeometry 0.02）；岩石碰撞圈内 → 直接 return 不生成。3) 尺寸/透明度随 _speedCur 缩放（0.85~1.25）。4) 朝向改用足部 Object3D 世界四元数投影到 XZ 求 yaw，替代 `-this.group.rotation.y`。"
+          },
+          "visible_effect": "虎过涧时水面荡开一圈圈涟漪而不是留下灰印；泥地脚印又深又带泥边；奔跃时地面出现明显的「后两枚 + 前两枚」成簇落点；岩石上不再有浮空脏印。",
+          "priority": 2,
+          "risk": "每枚印新建 geometry/material 已有 dispose，但涟漪分支需限流（每帧≤2）；回滚：介质采样函数首行 return 'dry'。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-habit-6",
+          "dimension": "habit",
+          "title": "缠竹尾不看运动状态与惯性，奔跑时也会鬼畜卷竹",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "_updateTailCurl",
+            "quote": "const hit = grove.nearestTo(this.group.position, maxDist);\n      if (hit) {"
+          },
+          "why_wrong": "只要竹子在 1.75m 内，无论虎是静止还是 baseSpeed*3 冲刺，_curlW 都以 dt*5 爬到 1 并把尾节扭到 2.4rad——高速下尾巴应因惯性后扬成直线，不可能卷住竹竿，画面是穿模式鬼畜。另外 local.z 体框写死 (-2.2, 0.3)，体型/速度变化时判定失真，且离开时线性回落没有释放回弹。",
+          "goal": "环境交互服从物理直觉：静止才缠绕，运动时惯性后扬，离开有甩脱。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "_updateTailCurl",
+            "approach": "1) 门控：仅当 moving<0.15 且连续停留 >1.2s 才允许 curl 目标 >0；moving>0.5 时强制目标 0 并置 _tailTrailing=1（尾节 rotation.x 统一后扬 -0.5~-0.9，随速度递增）。2) 速率非对称：上升 dt*1.6（缓慢试探缠绕），下降 dt*4.5 并在跌破 0.3 时触发一次尾梢过冲（Tail5.rotation.y += side*0.6 后 0.4s 回弹）。3) 体框按速度放宽：local.z ∈ (-2.2 - speed*0.3, 0.3)。4) 缠绕成功后叠 body.rotation.z = side*0.06*w 的重心偏移与尾尖微抖 sin(t*6)*0.03。"
+          },
+          "visible_effect": "奔跑经过竹丛时尾巴平直后扬不再乱卷；在竹边停下几秒后尾巴才慢慢绕上竹竿，走开时「啪」地弹开并甩一下尾梢。",
+          "priority": 2,
+          "risk": "门控可能让 tailCurl 触发率骤降，把 tailCurlDistance 从 1.75 提到 2.1 补偿；回滚：config.tiger.tailCurl=false（已有开关）。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-habit-7",
+          "dimension": "habit",
+          "title": "没有母亲在场时，捕获的猎物直接凭空消失，缺食物缓存行为",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "_huntStep",
+            "quote": "const mother = this._mother;\n        if (!mother) { this._hunt = null; this._huntCd = 10; return null; }"
+          },
+          "why_wrong": "carry 阶段唯一出路是「献给母亲」，_mother 为空就把 _hunt 置 null——猎物对象还挂在场景里却被行为层抛弃，玩家眼里就是「扑到的鸡不见了」。野生虎吃不完的猎物会用落叶苔藓覆盖掩埋（caching），数小时到数日后回取，这是猫科标志性行为，也是最好的「虎确实需要进食」的生态叙事。",
+          "goal": "补 caching 与回取取食，让捕猎有能量闭环，且无母亲时行为不塌。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "_huntStep case \"carry\" 的 !mother 分支 + 新增 case \"cache\" / _forageStep()",
+            "approach": "1) !mother 时不丢弃：转 stage:\"cache\"，用 grove/obstacles 评分选遮蔽点（竹根、倒木、大石后，score=遮蔽度*0.6+离径距离*0.4），walk 过去。2) 掩埋 2.2s：前肢交替 rotation.x ±0.7 快速刨掘 + 土屑粒子，prey 沉到 groundHeight-0.18 并生成一片新翻土贴花（深色 CircleGeometry + 落叶 sprite）。3) 记录 this._cache={pos, ttl:120, prey}。4) 新增 _forageStep()：idle 时每 10s 按 (1-ttl/120) 概率前往取食，抵达后撕咬 3s（head 骨骼上下咬合 + prey.scale 递减），吃完清除贴花。"
+          },
+          "visible_effect": "没有妈妈在场时，虎会把锦鸡拖到竹根下刨土埋住，地上留一片新翻的土；过一阵子它自己走回来扒开土把猎物吃掉，而不是猎物凭空蒸发。",
+          "priority": 3,
+          "risk": "新增 _cache 需与 _syncPathT/巡逻共存，避免虎绕远路卡住（cache 点限半径 12m 内）；回滚：!mother 分支保留原 return null。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 104.4,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 8356,
+          "completion_tokens": 8454,
+          "total_tokens": 16810,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 4188
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "tiger-model": {
+      "id": "tiger-model",
+      "name": "斑阑·湖沼墨虎",
+      "summary": "程序化枢轴虎的骨架只有单轴髋摆与静态球体拼壳，材质又全是无光照 Basic + 低对比黑灰斑纹，导致这只虎在画面里既像贴纸又像钟摆玩具。",
+      "first_generation": "tiger-model-4（腿部单轴摆→两节 IK 步态）。理由：它是唯一同时决定\"剪影可信度\"与\"运动可信度\"的结构性缺陷——躯干再光滑、斑纹再对比，只要四足还在打滑和擦地，观感就停留在玩具级；且它是 tiger-model-1/5 的前置（IK 需要新的腿层级作为父节点，尾链动力学也依赖同一套 dt 积分框架）。改动集中在 moebiusTiger.js 的腿部构造与 updateTiger，可用 userData.gaitMode 一键回滚，风险可控、收益最直接可见。",
+      "files": [
+        "frontend/assets/swampTiger/moebiusTiger.js",
+        "frontend/assets/swampTiger/swampTigerV2.js",
+        "frontend/assets/swampTiger/tigerCoralGait.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 1,
+          "issue": "tiger-model-4",
+          "why_first": "唯一同时决定剪影可信度与运动可信度的结构性缺陷——躯干再光滑、斑纹再对比，只要四足打滑擦地，观感就停在玩具级；且它是 tiger-model-1/5 的前置（IK 需要新腿层级作父节点，尾链动力学依赖同一套 dt 积分框架）。改动集中在腿部构造与 updateTiger，可用 userData.gaitMode 一键回滚。",
+          "acceptance": "腿出现明显肘/膝折角；stance 期足端钉住不打滑（位移 < 2cm/s）；swing 期可见脚掌离地；侧面步态从钟摆变成真正行走。"
+        },
+        {
+          "gen": 2,
+          "issue": "tiger-model-1",
+          "why_first": "IK 腿层级定型后重做躯干放样，避免球体穿插与后续腿部动画互相干扰；剪影是虎的第一印象。",
+          "acceptance": "侧视背线到臀线是一条顺滑弧，看不到胸口/臀部球体接缝圈；描边只勾外轮廓；剪影像动物而非三个球。"
+        },
+        {
+          "gen": 3,
+          "issue": "tiger-model-2",
+          "why_first": "V2 全身 MeshBasicMaterial + fog:false 让虎成为无光照贴纸；在几何定型后统一接入场景光场，与 tiger-skin-2 同批但作用于枢轴层。",
+          "acceptance": "虎背朝光偏亮、腹侧偏暗，行走时肌肉起伏有明暗流动；远景随雾气变淡融入竹林，不再像贴在天空上的剪纸。"
+        },
+        {
+          "gen": 4,
+          "issue": "tiger-model-3",
+          "why_first": "斑纹对比度不足 1.4:1 在暗景中不可见；有了受光层后重做斑纹才能真正读出体积。",
+          "acceptance": "虎从墨黑块变成可数斑条的实体，每条形状不同；俯视背深体侧渐浅，出现圆柱受光错觉；对比度 ≥ 2.5:1。"
+        },
+        {
+          "gen": 5,
+          "issue": "tiger-model-5",
+          "why_first": "尾链二阶弹簧依赖 gen1 建立的 dt 积分框架，放在其后实现成本最低。",
+          "acceptance": "转弯或起步时尾巴甩出去再荡回来，停下后尾尖余摆两下；静止时缓慢下垂呼吸式摆动，不再匀速抖动。"
+        },
+        {
+          "gen": 6,
+          "issue": "tiger-model-7",
+          "why_first": "白脚掌硬切边属局部配色打磨，需在斑纹重做后一并处理，避免二次返工。",
+          "acceptance": "腿到爪是渐变白袜而非拼接两截圆柱；侧面看不到横向硬边与多余描边圈；四肢轮廓连成一体。"
+        },
+        {
+          "gen": 7,
+          "issue": "tiger-model-6",
+          "why_first": "眼睛与 PointLight 属开销与色板冲突修正，放在最后，且需与 tiger-skin-6 的眨眼/注视协同。",
+          "acceptance": "眼睛有虹膜层次与可读视线；移除两盏 PointLight（光照开销减半）；脸上无亮斑，与场景色板不冲突。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "tiger-model-1",
+          "dimension": "model",
+          "title": "躯干由三个低分段球体硬穿插，侧面出现球面交线与多面棱",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel",
+            "quote": "new THREE.SphereGeometry(1, 10, 8),"
+          },
+          "why_wrong": "猫科躯干是一条连续的肌肉轮廓线（肩胛隆起→腰腹收束→髋部外扩），torso/haunch/chest 三个 SphereGeometry(1,10,8) 只做 scale+position 摆放，交界处必然出现两条相交圆环；10×8 分段配 flatShading 让脊背变成折线，描边 addOutline 又会把交线再勾一遍，等于用墨线强调了本该隐藏的接缝。",
+          "goal": "躯干成为单一连续放样体，脊背/腹线可读，无穿插交线。",
+          "change": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel",
+            "approach": "新增 buildTorsoLoft()：沿 z∈[-2.6,2.4] 取 24 个站位，用一条 CatmullRomCurve3 定义每站的 rx/ry（肩胛 +0.18、腰 -0.10、髋 +0.12，保留 WAIST_MUL），以 THREE.LatheGeometry 思路手工生成环形顶点（每站 16 段）并索引成单一 BufferGeometry，替换 torso/haunch/chest 三个 mesh；保留原三球仅作 anatomy 关闭时的降级路径。分段 24×16，法线用 computeVertexNormals 后关闭 flatShading（躯干单独 smooth，四肢仍 flat 以保低多边形风格）。"
+          },
+          "visible_effect": "侧视时背线到臀线是一条顺滑的弧，不再看到胸口/臀部两个球体的\"接缝圈\"；描边只勾外轮廓，虎的剪影立刻变得像动物而不是三个球。",
+          "priority": 1,
+          "risk": "UV 需重算以兼容 V2 的 coatUv 包裹（vTigerSkin.z 方案不依赖 UV，风险低）；回滚点：保留旧三球分支，用 optimizedGeometry=false 即可还原。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-model-2",
+          "dimension": "material",
+          "title": "V2 全身替换为 MeshBasicMaterial 且 fog:false，虎在场景中是无光照贴纸",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/swampTigerV2.js",
+            "function": "applySwampTigerV2",
+            "quote": "result=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;"
+          },
+          "why_wrong": "Basic 材质不接收任何方向光/环境光，也没有 castShadow 的自阴影与高光，虎的体积完全靠贴图明暗伪造；fog:false 让远处的虎与竹溪雾景不衰减，破坏空气透视，近看反而\"浮\"在场景之上。recolor 还把 source 的 side/normal 信息一并丢掉，onBeforeCompile 注入的 face-planes 只用 step() 做二值明暗，进一步压平体积。",
+          "goal": "保留 flat/toon 风格但恢复体积感与雾一致性。",
+          "change": {
+            "file": "frontend/assets/swampTiger/swampTigerV2.js",
+            "function": "applySwampTigerV2 (recolor)",
+            "approach": "把 MeshBasicMaterial 换成 MeshLambertMaterial（或复用 toon.js 的 toonMat 三阶渐变），保留 map/vertexColors；fog 改为 true 并给材质加 fog:true。在已有的 onBeforeCompile 里追加半球光近似：diffuseColor.rgb *= mix(0.72,1.06, vTigerSkin.y*0.5+0.5) 与一个固定方向的 wrap-diffuse（max(dot(N,L),0)*0.6+0.4），并把 face-planes 的 step(.05,lightPlane) 改为 smoothstep(-0.1,0.35,lightPlane) 的三档。customProgramCacheKey 同步改名避免缓存串用。"
+          },
+          "visible_effect": "虎背朝光偏亮、腹侧偏暗，行走时肌肉起伏有明暗流动；远景虎随雾气变淡融入竹林，不再像贴在天空上的剪纸。",
+          "priority": 1,
+          "risk": "Lambert 会增加 shader 开销与阴影 acne；回滚点：把材质构造抽成 coatMaterialFactory 常量，改一行即可退回 Basic。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-model-3",
+          "dimension": "color",
+          "title": "基础斑纹是黑底叠深靛灰，对比度不足 1.4:1，虎纹在暗景中不可见",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "getTigerStripeMap",
+            "quote": "grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");"
+          },
+          "why_wrong": "底色 #141416 与条纹 rgba(48,48,56) 的亮度差只有约 14/48，在 toon 三阶量化 + 描边之后几乎被压成同一块黑；真实虎是橙底黑纹（亮度差 3~4 倍），且斑纹应有大斑（躯干）+ 细纹（四肢/面部）两级尺度与腹部渐白，这里只有一级等宽竖条 repeat(2.2,1.4)，读不出物种。",
+          "goal": "一眼可辨的虎斑：中亮底色 + 高对比黑纹 + 两级尺度 + 腹白。",
+          "change": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "getTigerStripeMap",
+            "approach": "重写贴图：底色改为暖赭 #b8712f→#8a4f22 的纵向渐变（背部深、腹侧浅，用 v 方向 lerp 模拟遮光）；条纹分两层——第一层 9 条宽斑（bw 14~26，rgba(24,20,18,0.95)，边缘用 3 个不同频率 sin 叠加做不规则缺口），第二层 22 条细纹（bw 3~6，alpha 0.55）叠加；y>0.78 区域用 radial 白雾渐变为 #e8dcc2 做腹白；分辨率提到 512×256，repeat 改 (1.6,1.0) 避免细纹糊掉。"
+          },
+          "visible_effect": "虎从墨黑块变成有橙黑斑纹的实体，侧面能数出斑条且每条形状不同；俯视时背部深、体侧渐浅，出现真实的圆柱受光错觉。",
+          "priority": 2,
+          "risk": "V2 的 recolor 会按像素亮度 smoothstep(10,43) 重着色，新贴图亮度分布变化会影响 V2 结果；回滚点：贴图函数单点，改回旧色板即可，或给 V2 的阈值参数化。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-model-4",
+          "dimension": "skeleton",
+          "title": "腿只有髋部单轴正弦摆，无膝关节与触地锁定，脚掌走圆弧",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "updateTiger",
+            "quote": "legs[0].rotation.x = rest.legs[0].x + swing;"
+          },
+          "why_wrong": "legSlots 里每条腿是 Group→upper(圆柱)→paw 的刚性两段，只有髋一个自由度，rotation.x=±0.28 的对称正弦使足端沿圆弧运动： stance 期脚会向后\"拖\"（无地面锁定→滑步），swing 期没有抬脚（脚掌擦地）。代码里那段 `leg.position.y = rest.legPositions[i].y + Math.max(0,-footMinY-...)` 只是把穿地的腿整根上抬，属于症状治疗，会让髋部随步态上下抽动。猫科走步是肩/肘/腕、髋/膝/踝三节链，stance 期足端世界坐标静止。",
+          "goal": "四足有膝/踝弯曲、stance 期足端锁定不滑步、swing 期主动抬脚。",
+          "change": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel / updateTiger",
+            "approach": "1) 腿结构改为 leg(hip)→knee(Group, y=-THIGH_H)→paw，knee 作为可旋转枢轴；2) updateTiger 中用相位 φ=walkPhase+i*π（对角步态保留），髋角 = A_h·sin(φ)，膝角 = A_k·(1-cos(φ))/2 且前后腿符号不同（前腿肘后屈、后腿踝前屈）；3) 加解析 two-bone IK：给定目标足端 local (x, y=0 或 swing 抬升 h·max(0,sin(φ+π/2)), z=hipZ - stride·sin(φ))，用余弦定理解 hip/knee 角，替换现在的直接 rotation.x 赋值；4) stance 期（sin(φ)<0）把足端 z 固定在触地世界点，消除滑步；5) 删除现有 footMinY 上抬 hack，改由 IK 目标 y 控制。"
+          },
+          "visible_effect": "腿出现明显的肘/膝折角，脚掌落地后\"钉\"在地上不再打滑，抬腿时能看见脚掌离地；侧面看步态从钟摆变成真正的行走。",
+          "priority": 1,
+          "risk": "IK 会改变 rest.footPoints 与 V3 蒙皮 drive 的输入，需同步 refreshTigerFootGeometry；回滚点：保留旧 swing 分支，用 userData.gaitMode='legacy' 切换。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-model-5",
+          "dimension": "motion",
+          "title": "尾链是等幅正弦叠加，无惯性与滞后过冲，像电动鞭子",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "updateTiger",
+            "quote": "const ampLR = THREE.MathUtils.lerp(0.1, 0.45, u) * wind;"
+          },
+          "why_wrong": "8 节 joint 每帧直接 j.rotation.z = br.z + sin(gait-phase)*ampLR，是纯运动学开环：没有角速度状态、没有阻尼、没有对转向/加减速的响应，所以尾根到尾尖只是同一正弦的相位平移，末端 ampLR 0.45 反而比根部大 4.5 倍，质量分布（尾根粗、尾尖轻）与振幅分布完全相反。真实虎尾在转向时尾尖滞后过冲、停下后仍有 1~2 次余摆衰减。",
+          "goal": "尾成为受激励的二阶弹簧链，有滞后、过冲与余摆。",
+          "change": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "updateTiger",
+            "approach": "给每个 tailSeg 增加 userData.vel；每帧以目标角 θ_i = br.z + swayBase·sin(gait - i·0.5) 为驱动，积分 vel += (k_i·(θ_i - rot) - c_i·vel)·dt，rot += vel·dt，其中 k_i = lerp(26, 7, u)、c_i = lerp(7.5, 2.2, u)（末梢刚度低阻尼小→自然过冲）；额外注入激励项：读取 tigerGroup 的朝向变化率与 userData._walking 的加速度，作为尾根附加角速度传给第 0 节，让链自行传播。振幅基础值改为 lerp(0.30, 0.16, u) 使根部大、尾尖小。"
+          },
+          "visible_effect": "虎转弯或起步时尾巴会\"甩出去再荡回来\"，停下后尾尖还轻微余摆两下；静止时尾巴缓慢下垂呼吸式摆动，不再是匀速抖动。",
+          "priority": 2,
+          "risk": "弹簧积分在低帧率下可能发散，需 clamp dt≤1/30 并对 vel 限幅；回滚点：vel 不存在时退回原公式（if(!j.userData.vel) 走旧路径）。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-model-6",
+          "dimension": "material",
+          "title": "眼睛是红色圆盘加两盏 PointLight，脸上出现两个亮斑且与场景色板冲突",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel",
+            "quote": "const glow = new THREE.PointLight(EYE_LIGHT, 0.9, 5, 2);"
+          },
+          "why_wrong": "MeshBasicMaterial 的 CylinderGeometry(0.17,0.17,0.03) 是纯红无虹膜/无瞳孔/无高光，任何角度都是同一块红饼，读不出视线方向；两眼各挂一盏 intensity 0.9、distance 5 的点光，在 TIGER_SCALE=0.4 的小模型上光斑半径远大于头骨，会在口鼻与颊部打出两团不属于光源位置的亮斑，还占用两盏实时光预算（已进 localLightRegistry priority 4）。EYE_RED 0xff3b30 与 V2 珊瑚橙/墨黑涂装是两套色温。",
+          "goal": "眼睛有虹膜层次与视线可读性，光照开销减半且不与涂装冲突。",
+          "change": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel",
+            "approach": "1) 眼球改为 SphereGeometry(0.17,12,10) 嵌入眼窝，材质用 64×64 CanvasTexture：琥珀径向渐变（外 0x8a5a1e→内 0xe0b45c）+ 中央竖椭圆黑瞳 + 左上白色高光点，MeshBasicMaterial 保留自发光观感；2) 两盏 PointLight 合并为一盏置于 headGroup (0,0.16,1.1)、intensity 0.55、distance 2.2，颜色改 0xffc46a；3) 追加一个 0.5 单位的 AdditiveBlending sprite 做夜间眼神光晕，替代点光营造\"发光\"。",
+            "visible_effect": "侧看虎眼能看到瞳孔与高光点，转头时眼神方向可读；脸上两团红亮斑消失，取而代之的是柔和的琥珀色眼神光。",
+            "priority": 3,
+            "risk": "registry 中 owner id 由 eye#0/#1 变为单盏，需同步 localLightRegistry 的注销逻辑；回滚点：保留旧双光分支，用 userData.eyeMode 开关。"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-model-7",
+          "dimension": "color",
+          "title": "白脚掌是独立圆柱硬切边，像穿了白靴而非毛色渐变",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel",
+            "quote": "paw.position.y = -THIGH_H - PAW_H * 0.5 + 0.02;"
+          },
+          "why_wrong": "PAW_WHITE 0xf4f1ea 的圆柱直接接在黑腿圆柱下方，交界处是一条锐利的几何圆边加一圈描边，视觉上等于\"黑裤白靴\"；真实虎的白袜口是不规则毛边，白色比例沿腿长渐变且绕腿起伏。V2 虽用 vertexColors 做了 smoothstep(-2.09,-1.83) 渐变，但 V1 与 anatomy 关闭路径仍是硬边。",
+          "goal": "袜口成为柔和不规则的毛色过渡。",
+          "change": {
+            "file": "frontend/assets/swampTiger/moebiusTiger.js",
+            "function": "createMoebiusTigerModel",
+            "approach": "把 upper+paw 合并为单一 CylinderGeometry(0.28,0.4,THIGH_H+PAW_H,6,6)（纵向 6 段以便顶点色插值），关闭 paw 的独立描边；按顶点 y 计算 t = smoothstep(y, -0.15 + wob, 0.25 + wob)，wob = sin(atan2(z,x)*5)*0.05 制造毛边；顶点色 = lerp(BODY_BLACK, PAW_WHITE, t)，材质开 vertexColors:true 并去掉 map 以免贴图压掉白区；pad 肉垫保留独立 mesh。"
+          },
+          "visible_effect": "腿到爪是渐变的白袜而非拼接的两截圆柱，侧面看不到那条横向硬边和多余描边圈，四肢轮廓连成一体。",
+          "priority": 3,
+          "risk": "合并后 leg 的 mesh 数量变化会影响 refreshTigerFootGeometry 的足底采样（仍按 leg.traverse 收集，兼容）；回滚点：保留旧双圆柱构造为 fallback 分支。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 62.9,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 16910,
+          "completion_tokens": 6059,
+          "total_tokens": 22969,
+          "prompt_tokens_details": {
+            "cached_tokens": 16906
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2088
+          }
+        },
+        "attempt": 2
+      }
+    },
+    "tiger-motion": {
+      "id": "tiger-motion",
+      "name": "斑阑·虎 —— 动作（步态/姿态/呼吸/扑击）",
+      "summary": "状态机分支写得工整、注释也很懂猫科，但足端从未与地面速度做过约束、扑击的腾空参数是死参数、匍匐外展 92° 直接违反猫科解剖——现在的虎是'会转骨头的机器人'，不是'踩得住雪的虎'。",
+      "first_generation": "先做 tiger-motion-1（步幅-位移解耦与足端速度匹配）。理由：它是唯一影响每一帧、每一个状态的缺陷——巡游、接近母亲、捕猎小步快走全在打滑，而雪面正是本场景最强调的介质，爪印系统（_updatePrints）已经在地面上画印，脚却在滑，视觉矛盾最刺眼。同时它产出的 strideLen 解算与足端基准 datum 正是 tiger-motion-3（奔跃落地压缩）和 tiger-motion-2（扑击落点前肢下探）所依赖的地面接触前提；先立住'脚踩得住'，后续的姿态进化才有可信的落点。tiger-skeleton-2（92° 外展）作为第二批，因为它同样是'一眼假'但只在匍匐时出现。",
+      "files": [
+        "frontend/js/bio/FelineLocomotionController.js",
+        "frontend/js/tiger.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 99,
+          "issue": "tiger-motion-5",
+          "why_first": "skin 多轮未清硬门，需姿态层一并进化",
+          "acceptance": "雪景下 walk/run/pounce/land/crouch × side/top/oblique：母虎与幼虎四肢与头面可读，不出现细柱/压扁贴地/白碎片主导剪影。"
+        },
+        {
+          "gen": 1,
+          "issue": "tiger-motion-1",
+          "why_first": "唯一影响每一帧、每一个状态的缺陷——巡游、接近母亲、捕猎小步快走全在打滑，而雪面正是本场景最强调的介质；_updatePrints 已在地面画印，脚却在滑，视觉矛盾最刺眼。它产出的 strideLen 解算与足端 datum 正是 tiger-motion-3/2 的地面接触前提。",
+          "acceptance": "雪地上爪印与身体位移严格对齐；慢速接近母亲时不再像溜冰/慢放；急停时最后一爪是钉住而非滑出；支撑期足端 world 速度 ≈ 0。"
+        },
+        {
+          "gen": 2,
+          "issue": "tiger-skeleton-2",
+          "why_first": "同为「一眼假」但只在匍匐时出现，且与 tiger-habit-2 的 stalk 潜行直接冲突（92° 外展违反猫科解剖）；改动局限在 crouch 分支，风险低。",
+          "acceptance": "匍匐时四肢收在身体正下方、肘尖朝后，脊背压低成流畅弧线；肩髋外展 ≤ 45°；不再是四条腿横摊的蜘蛛虎。"
+        },
+        {
+          "gen": 3,
+          "issue": "tiger-motion-2",
+          "why_first": "依赖 gen1 的落点 datum；扑击腾空参数是死参数，修好后 tiger.js 每帧传入的 air/arc 才真正生效。",
+          "acceptance": "扑击可见沉身蓄力→离地脊背拉长抬头→弧顶收四肢→落地前两掌先探出扒住猎物；空中体轴有俯仰；不再是平移贴图。"
+        },
+        {
+          "gen": 4,
+          "issue": "tiger-motion-3",
+          "why_first": "奔跃的落地压缩与腾空窗口需要 gen1 的足端约束与 gen3 的空中姿态框架，顺序不可颠倒。",
+          "acceptance": "奔袭时腹部离地、四腿收拢有明确腾空窗口；落地前腕明显下沉一下再弹起；雪被蹬散；躯干有弓-展推进。"
+        },
+        {
+          "gen": 5,
+          "issue": "tiger-skeleton-1",
+          "why_first": "肩胛与颈部弧线是结构性补骨，需在步态与奔跃定型后加入，否则会牵动已调好的相位。",
+          "acceptance": "驻足扫视时脖子弯着转过去、无头颈折角；奔跃时肩胛在皮下前后滑动，前掌能真正探过头位，步幅增加约 20%。"
+        },
+        {
+          "gen": 6,
+          "issue": "tiger-motion-4",
+          "why_first": "耗氧-恢复模型是「活物感」的收口，需要前面所有运动强度数据作为耗氧输入。",
+          "acceptance": "扑空后虎站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后恢复巡游；行走时有左右交替体重转移而非匀速平移。"
+        },
+        {
+          "gen": 7,
+          "issue": "tiger-skeleton-3",
+          "why_first": "异构骨骼集保护属健壮性收尾，放在最后以免在功能开发期被反复触碰。",
+          "acceptance": "切换不同装配（含 SALTATORIAL 兔形）时不再出现虎突然定住或控制台每帧抛 TypeError；缺骨时该关节静默不动。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "tiger-motion-1",
+          "dimension": "motion",
+          "title": "步态周期与位移解耦：stride 硬编码 1.25m，足端无支撑期速度匹配 → 全程太空步打滑",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "update",
+            "quote": "this._gaitCyc = (this._gaitCyc + (this._speedCur / 1.25) * (huntCtl?.cadence ?? 1) * dt) % 1;"
+          },
+          "why_wrong": "猫科行走的足印间距必须等于髋-膝-腕链在支撑期实际扫过的弧长，否则接触点在地面上必然滑动。这里周期频率由 `_speedCur / 1.25` 决定（假定步幅恒为 1.25m），而 `_gait` 里髋摆幅只有 `lerp(0.42, -0.62)` × 0.65 ≈ 0.68rad，折算足端行程约 0.7~0.85m，两者差 30~40%，每一步都有一段'脚钉在雪面上被身体拖着走'。更糟的是 `_gait` 支撑期 `fold = 0`、腕骨不做补偿，足底完全刚性，滑动无法被踝部滚动掩盖。同仓库 `frontend/assets/swampTiger/tigerCoralGait.js` 的 `sampleTigerWalk` 已经写了正确解法（`boundarySpeed` 让支撑期导数恰等于 -actorSpeed），但 FelineLocomotionController 完全没用它。",
+          "goal": "支撑期足端在 world space 严格静止，摆动期边界速度连续；慢速接近时步频升高、步幅缩短，而不是整段动画慢放。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "_gait / update",
+            "approach": "1) 把 stride 从常量改为解算量：新增 `strideLen = legSweep * actorScale`，其中 `legSweep = (0.42 - fwd) * shoulderScale * L_upper + ...`，tiger.js 的 `_gaitCyc` 改为 `(this._speedCur / strideLen) * dt`，并让 `SWING` 随速度变化（低速 duty↑，`SWING = lerp(0.28, 0.42, moving)`）。2) 移植 `sampleTigerWalk` 的支撑期导数匹配：在 `_gait` 支撑期分支里对 `kF.rotation.x` 追加 `ankleRoll = -d(travel)/dt * k` 的踝部滚动补偿，使足底切向速度≈0。3) 把 `SWING` 从模块常量改为 `_gait` 内按 `moving` 计算的局部量。"
+          },
+          "visible_effect": "雪地上爪印与身体位移严格对齐，慢速'接近母亲'时不再像溜冰/慢放录像；急停时最后一爪是'钉'住而不是滑出去。",
+          "priority": 1,
+          "risk": "改动 stride 会改变巡游节奏与 `_syncPathT` 的相位感；回滚点：保留 `strideLen` 可退化为常量 1.25 的单行开关。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-motion-2",
+          "dimension": "motion",
+          "title": "扑击腾空相位 air/arc 是死参数：tiger.js 每帧传入，控制器从未读取，飞扑是刚性平板",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "update",
+            "quote": "air: huntCtl?.air ?? 0,         // 腾空弧度相位（0 起跳→1 弧顶→0 落地）"
+          },
+          "why_wrong": "`FelineLocomotionController.update` 解构里只有 `anatomyType/gaitAmp/spineAmp/tailAmp/crouch/leap/locomotion/env`，全文没有 `ctx.air` 与 `ctx.arc` 的任何引用；`_leapPose` 只做 `set(name, v*k)` 的线性姿态混合。真实猫科飞扑是一条有明确阶段的抛物线：起跳前 0.15s 反向下压（anticipation）→ 离地抬头展体（spine extension, 颈前伸）→ 弧顶收肢 → 落地前前肢下探、后肢前收缓冲。现在缺了整条时间轴，虎在空中是一具不变形的硬板，观众读不出'扑'的动量。",
+          "goal": "扑击具备可读的起跳-展体-收肢-落地四段姿态，空中体轴有俯仰，落点前肢先着地。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "_leapPose / update",
+            "approach": "1) `_leapPose(boneMap, k, ctx)` 接收 `air`(0→1→0) 与 `arc`(0→1)：`Root.rotation.x = lerp(-0.28, 0.12, easeOut(arc))`（起跳抬头→落地压平），`Mid/Chest.rotation.x` 用 `sin(air*π)` 做展体-收腹包络。2) 前肢时序错开：`FL1/FR1` 用 `arc` 的 smoothstep(0.55,1) 段单独下探到 -1.35，后肢在 arc<0.4 保持蹬直。3) 在 tiger.js `_huntStep` 起跳前插入 0.12s `anticip` 阶段，令 `crouch` 冲到 0.6 再释放，形成肌肉拉伸-缩短循环。"
+          },
+          "visible_effect": "扑击瞬间能看见虎先沉身蓄力、离地时脊背拉长抬头、弧顶收四肢、落地前两掌先探出扒住猎物——从'平移贴图'变成有动量的捕食。",
+          "priority": 1,
+          "risk": "新增字段全部可选（`ctx.air ?? 0`），旧调用零影响；回滚点：`_leapPose` 保留 k-only 旧签名分支。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-motion-3",
+          "dimension": "motion",
+          "title": "奔跃支撑期 fold=0 全刚性：无落地缓冲、无真正腾空期，像四根木桩戳地",
+          "evidence": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "_gallop",
+            "quote": "const s = (p - SWING) / (1 - SWING);\n        hipX = THREE.MathUtils.lerp(fwd, 0.78, s);\n        fold = 0;"
+          },
+          "why_wrong": "猫科奔跃的识别特征有二：一是两次腾空期（all-feet-off），二是触地瞬间腕/飞节的弹性压缩吸收 2~3 倍体重冲击。这里 `SWING=0.45` 且四腿相位 0/0.12/0.55/0.65，任意时刻至少两腿在支撑，从未出现全腾空；支撑期 `fold = 0` 意味着腿在触地那一帧从'完全折叠'瞬间跳到'完全伸直'，冲击被吃掉在关节角度里而不是形变里。`Root.position.y += Math.max(0, Math.sin(tick)) * 0.06` 只有 6cm 且与脊柱波同相，读不出'飞'。",
+          "goal": "奔跃出现明确的腾空窗口与触地压缩-回弹，躯干有真正的弓-展推进。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "_gallop",
+            "approach": "1) 相位改为旋转型 gallop 序列 BL 0.0 → BR 0.1 → FR 0.42 → FL 0.52，并在 0.2~0.42 / 0.72~0.92 设两个全腾空窗，窗内 `Root.position.y += flightCurve * 0.14`、四肢收拢（前屈后 gather）。2) 支撑期不再 `fold=0`，改为冲击包络 `fold = impactEnv(p) * 0.55`，`impactEnv` 在触地后 0.08 周期内冲到峰值再回弹（模拟腕/飞节压缩）。3) 脊柱 `Mid.rotation.x` 相位相对 `Root.y` 前移 π/2，使弓背发生在腾空收肢而非最高点上。"
+          },
+          "visible_effect": "奔袭时能看见虎真正'飞'起来（腹部离地、四腿收拢），落地时前腕明显下沉一下再弹起，雪被蹬散。",
+          "priority": 2,
+          "risk": "相位重排会改变落足节奏，需与 issue-1 的 stride 解算同时调；回滚点：`_gallop` 内保留 `legacyPhase` 常量开关。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skeleton-1",
+          "dimension": "skeleton",
+          "title": "单节 Neck 承担 ±0.4rad 扫视，且无肩胛骨：转头像猫头鹰，奔跃丢掉肩胛前送的那 20% 步幅",
+          "evidence": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "update",
+            "quote": "Neck.rotation.y += (Math.sin(t * 0.9) * 0.4 - Neck.rotation.y) * Math.min(dt * 3, 1);"
+          },
+          "why_wrong": "猫科有 7 节颈椎，转头是沿颈链的曲率分布（近头节段曲率大），单骨旋转 0.4rad(23°) 会让头与颈之间出现明显的'断口'折角。更关键的是骨架里只有 `FL1/FL2/FLFoot` 三节，没有 Scapula：真实猫科奔袭中肩胛骨前后滑动贡献约 20% 的步长，缺了它前肢只能绕固定肩点摆动，`_gallop` 里 `k1.rotation.x = hipX * 0.8` 的上限被关节穿模卡死，虎掌'越过头位'只能靠拉长视觉欺骗。",
+          "goal": "颈部呈弧线转动、头始终朝向目标切线；前肢具备肩胛前送/后缩，步幅与'肩部起伏'可见。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js + 装配器",
+            "function": "update / _gallop / _gait",
+            "approach": "1) 无新骨的降级方案：把 Neck 的 0.4rad 拆成 Neck 0.16 / Head 0.14 / Chest 0.10 的曲率分布（`Chest.rotation.y` 加一项 `sin(t*0.9)*0.10*sway`），并在 tiger.js 的 `_aimApplied` 里按同样比例分配（当前 neck 0.3 / head 0.7 改为 0.2/0.5/0.3）。2) 装配器新增 `Scap_L/Scap_R` 骨（父级 Chest，子级 FL1/FR1），`_gait/_gallop` 中 `scap.rotation.z = -hipX * 0.35`（前送时肩胛外展下压），`_gallop` 里前肢 hipX 上限由 0.8 提到 1.05 由肩胛分担。"
+          },
+          "visible_effect": "驻足扫视时脖子是弯着转过去的、不再出现头颈折角；奔跃时肩胛在皮下明显前后滑动，前掌能真正探过头位。",
+          "priority": 2,
+          "risk": "新增骨骼会改变蒙皮权重，需重跑装配；回滚点：Scapula 缺失时 `boneMap.get('Scap_L')` 为空自动跳过，降级为方案 1。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skeleton-2",
+          "dimension": "skeleton",
+          "title": "匍匐 ROOT_SPLAY=1.6rad(≈92°) 肩髋外展，解剖学不可能，且与 _stalk 的注释自相矛盾",
+          "evidence": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "update",
+            "quote": "const ROOT_SPLAY = 1.6; // 根部外展上限(rad)，≈92°"
+          },
+          "why_wrong": "猫科肩带是肌肉悬吊的可动结构而非球窝关节，前肢外展（abduction）极限约 20~30°，超过即脱位；后肢髋外展更窄。1.6rad≈92° 让肘尖指向体侧、腿呈水平外伸，画面上是螃蟹/蜘蛛而不是猫。更严重的是同一文件 `_stalk` 的文档注释明写'模拟慢、低、稳、少抬爪，而不是爬行动物式外展'，而 `crouch>0.02` 的通用分支却在干外展——两条代码路径对同一姿态给出互斥定义，实际渲染取决于 huntCtl 走哪条，行为不可预测。",
+          "goal": "匍匐靠'肩胛前送 + 肘内收 + 躯干下沉'降低重心，四肢始终收在体下投影内。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "update (crouch 分支)",
+            "approach": "1) `ROOT_SPLAY` 由 1.6 降到 0.32（前）/0.24（后），`k2.rotation.z` 的反向回带系数由 1.25 改为 -0.5（即同向内收，肘尖朝后下而非朝外）。2) 用 `_stalk` 的 `stanceFlex/fold` 逻辑替代外展来压低身位：`k2.rotation.x += cz * 0.55`，`root.position.y -= cz * 0.11`。3) 把 crouch 分支与 `_stalk` 合并为同一实现（`_stalk` 接受 `crouch` 强度参数），删除重复逻辑，消除双定义。"
+          },
+          "visible_effect": "匍匐接近时虎的四肢收在身体正下方、肘尖朝后，脊背压低成一条流畅的弧线，不再是四条腿横着摊开的'蜘蛛虎'。",
+          "priority": 1,
+          "risk": "降低外展会让身位抬高，需同步加大 `root.position.y` 下沉量；回滚点：`ROOT_SPLAY` 提为 ctx 可调参数。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-motion-4",
+          "dimension": "habit",
+          "title": "呼吸与耗氧完全解耦：剧烈扑击后不喘息，呼吸只体现为 Root 的 8mm 上下浮动",
+          "evidence": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "update",
+            "quote": "root.position.y = root.userData.baseY + Math.sin(t * 1.7) * 0.008 + Math.abs(wave) * 0.02 * sway * spineAmp;"
+          },
+          "why_wrong": "三处不对：(a) 呼吸频率恒为 1.7rad/s≈0.27Hz（16 次/分），无论静息还是刚奔袭完 30 米都一样——200kg 猫科在 EPOC 恢复期呼吸率会升到 60~100 次/分并持续 10~20 秒，这是观众判断'这动物是活的'最强信号之一；(b) 呼吸只作用于 Root 的整体 Y 平移，胸廓/腹壁没有任何扩张，等于'整只虎在轻微上下飘'；(c) 垂直浮动用 `Math.abs(wave)`（脊椎 yaw 波）驱动，把扭转振幅当成弹跳来源，物理上无因果，且每周期只弹一次，而四足对角步态每周期应有两次体重转移。",
+          "goal": "引入耗氧-恢复模型：运动后喘息、胸腹扩张可见、体重转移与步态同相。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "update",
+            "approach": "1) 新增 `ctx.exertion`（tiger.js 在 gallop/leap 时 +=dt*1.5，其余 -dt/8，clamp 0..1）。2) 呼吸频率 `breathHz = lerp(0.27, 1.4, exertion)`，振幅 `lerp(0.008, 0.03, exertion)`；喘息时 `Jaw.rotation.x` 目标由 0.03 提到 0.12 并叠加高频抖动。3) 呼吸驱动改为胸腹：`Chest.rotation.x += breath*0.05`、`Mid.rotation.x -= breath*0.03`，Root 只保留 30% 分量。4) 垂直浮动改为 `Math.abs(Math.sin(gait*Math.PI*2))`（每周期两次）并叠加对角腿支撑相的侧倾 `root.rotation.z`。"
+          },
+          "visible_effect": "扑空后虎会站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后才恢复巡游；行走时身体有左右交替的体重转移而非匀速平移。",
+          "priority": 2,
+          "risk": "新增 ctx 字段可选，缺省 exertion=0 时行为与现状一致；回滚点：呼吸项系数抽为常量。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skeleton-3",
+          "dimension": "skeleton",
+          "title": "异构骨骼集无保护：_legsRelax / _hop 直接解引用 boneMap.get()，缺骨即整帧动画冻结",
+          "evidence": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "_legsRelax",
+            "quote": "const b = boneMap.get(key);\n        b.rotation.x += (0 - b.rotation.x) * k;"
+          },
+          "why_wrong": "文件里其余所有访问都写了 `if (b)` / `if (!tb) break`，唯独 `_legsRelax` 与 `_hop`（`boneMap.get(\"FL1\").rotation.x = ...`）裸解引用。而本资产明确支持 DIGITIGRADE / UNGULIGRADE / SALTATORIAL 三种装配，骨骼集必然异构（SALTATORIAL 才有 Ear_L/Ear_R，其他装配未必有 FLFoot 之外的腕骨）。一旦某套装配缺任一骨，`update` 抛异常 → 整个 entity.tick 中断 → 虎僵在原地且每帧报错，这是最劣化的失败模式。",
+          "goal": "缺骨时优雅降级为'该关节不动'，任何装配组合都不中断动画帧。",
+          "change": {
+            "file": "frontend/js/bio/FelineLocomotionController.js",
+            "function": "_legsRelax / _hop / _gallop",
+            "approach": "1) 统一走一个 `const R = (n) => boneMap.get(n)` 访问器，所有写入改为 `const b = R(n); if (b) b.rotation.x = ...`。2) `_hop` 中前肢四骨、`_gallop` 中脊柱三骨同样加保护。3) 在 `update` 入口做一次 `boneMap.has('FL1')` 能力探测，缺主链时直接 return 并 console.warn 一次（去重），避免逐帧刷屏。"
+          },
+          "visible_effect": "切换不同装配（含 SALTATORIAL 兔形）时不再出现虎突然定住、控制台每帧抛 TypeError 的情况。",
+          "priority": 3,
+          "risk": "纯防御性改动，无视觉风险；回滚点：单文件内改动，可整体 revert。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-motion-5",
+          "dimension": "motion",
+          "title": "走/扑/雪景下虎身看起来被拉长、四肢缩进、头面糊成一团（姿态层）",
+          "evidence": {
+            "file": "frontend/js/tiger.js",
+            "function": "tick",
+            "quote": "integrity shots skin-g7..g13 snow-walk-side / snow-pounce-top; user t9u/t12u/t15u",
+            "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+            "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+            "pounce_repro_1048": {
+              "user_quotes": [
+                "一般是在扑食几次之后就出现拉长的问题",
+                "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+                "应该是模型坐标计算的问题",
+                "Qwen4笨蛋啊"
+              ],
+              "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+              "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+              "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+              "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+            },
+            "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+          },
+          "why_wrong": "多轮仅改 tigerSkinV3 后，雪景 walk 侧视与 pounce 俯视仍出现母虎拉长/四肢不可见/头糊/竖直细柱。这些画面也出现在扑跃与低姿态时段，可能与 tiger.js 姿态叠加（air/arc/crouch/leap）有关。用户要求模型轮廓可辨为虎。",
+          "goal": "雪景下 walk/run/pounce/land/crouch × side/top/oblique：母虎与幼虎四肢与头面可读，不出现细柱/压扁贴地/白碎片主导剪影。",
+          "change": {
+            "file": "frontend/js/tiger.js",
+            "function": "tick"
+          },
+          "visible_effect": "动态姿态下虎仍像虎，不再像被拉长的碎块。",
+          "priority": 1,
+          "risk": "高。姿态改动影响捕猎观感；需截图硬门。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "latency": 99.5,
+        "finish": "stop",
+        "usage": {
+          "prompt_tokens": 11870,
+          "completion_tokens": 10609,
+          "total_tokens": 22479,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 5993
+          }
+        },
+        "attempt": 1
+      }
+    },
+    "tiger-skin": {
+      "id": "tiger-skin",
+      "name": "斑阑·虎 V3 蒙皮外皮",
+      "summary": "整体蒙皮+水墨投影着色的思路很对，但外皮是\"无光照贴纸\"：肩胛/髋骨绑了不动、眼睛不会眨也不会看、尾巴是纯正弦假摆，运行时还在用魔数硬掰鼻耳顶点且不重算法线。",
+      "first_generation": null,
+      "files": [
+        "frontend/assets/swampTiger/tigerSkinV3.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 8,
+          "issue": "tiger-skin-8",
+          "why_first": "用户连续两张雪景截屏确认模型破损，且老虎专项把模型完整性列为晋升硬门槛。",
+          "acceptance": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。"
+        },
+        {
+          "gen": 1,
+          "issue": "tiger-skin-2",
+          "why_first": "整只虎是无光照不吃雾的 MeshBasicMaterial，是「贴纸感」的根因；在光场统一后，gen4 的明度结构与 gen6 的墨线才有正确的受光基础。",
+          "acceptance": "黄昏时虎身整体压暗偏冷、林荫下出现明确受光背/背光侧；走远或入雾自然淡出；与竹石溪水处在同一光场。"
+        },
+        {
+          "gen": 2,
+          "issue": "tiger-skin-6",
+          "why_first": "眼睛不会眨不会看是「活物感」提升最大的一条，且不依赖几何改动，可独立验证与回滚。",
+          "acceptance": "虎会眨眼、会盯住观察者；走近时视线跟过来，头先转七成眼再补三成；头眼协调无脱节。"
+        },
+        {
+          "gen": 3,
+          "issue": "tiger-skin-5",
+          "why_first": "scap/hip 绑定了却从不驱动，肩胛皮肤被上臂硬拉；需与 tiger-motion 的肩胛前送（tiger-skeleton-1）同步，故排在其后。",
+          "acceptance": "走/跑时肩胛骨在皮下明显前后滑动，肩部无拉扯褶皱；后躯随骨盆轻微摆胯；步态呈猫科四分体传导。"
+        },
+        {
+          "gen": 4,
+          "issue": "tiger-skin-7",
+          "why_first": "尾链弹簧-阻尼+行波与每帧对象分配消除，属性能与观感双收益，放在骨骼驱动稳定后做。",
+          "acceptance": "尾有惯性、滞后与行波延迟，情绪参数交叉淡入；每帧 new 对象数降为 0（可用 performance 面板验证）；无 GC 卡顿。"
+        },
+        {
+          "gen": 5,
+          "issue": "tiger-skin-4",
+          "why_first": "从步态模块导入的珊瑚调色板是死代码；在光场与驱动定型后建立背腹三段明度与可时变 tint，收益直接叠加。",
+          "acceptance": "虎背明显加重、腹胁提亮，体积鼓出；条纹更断更焦符合墨分五色；黄昏偏暖、夜里偏冷，与场景时间同步。"
+        },
+        {
+          "gen": 6,
+          "issue": "tiger-skin-3",
+          "why_first": "墨线外壳不继承局部变换且线宽无屏幕补偿，属描边质量收口，需在几何/涂装稳定后统一处理。",
+          "acceptance": "全身墨线均匀贴合、无错位双线；远看轮廓不碎、近看虎脸不糊；笔触粗细随距离保持同一笔锋。"
+        },
+        {
+          "gen": 7,
+          "issue": "tiger-skin-1",
+          "why_first": "运行时顶点整形不重算法线属正确性修复，改动局部且需一键回退，适合最后做。",
+          "acceptance": "鼻镜墨缘、鼻翼两道墨弧与鼻孔位置正确，不再像贴上去的粉色块；耳背白斑稳定长在背面，甩头时不闪面；可一键回退原始网格。"
+        }
+      ],
+      "issues": [
+        {
+          "id": "tiger-skin-1",
+          "dimension": "model",
+          "title": "鼻/耳运行时顶点整形后不重算法线，墨缘与耳背白斑长在错误面上",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildTigerV3",
+            "quote": "const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;"
+          },
+          "why_wrong": "该段只改 position（`pos.needsUpdate = true; nose.geometry.computeBoundingSphere();`），全程没有 `computeVertexNormals()`。而非均匀缩放必然改变法线方向：partMaterial('nose') 的墨缘与鼻孔完全靠 `normalize(vNn).z` 判定（`col=mix(col,uInk,(1.-smoothstep(.3,.75,normalize(vNn).z))*.55);`），ear 材质更直接用 `if(vRestN.z>0.)` 硬分前/背面。结果是鼻镜墨缘按变形前的法线画、耳背白斑可能翻到正面，转头时还会闪面。另外这些魔数是按当前 GLB 的包围盒写死的，重导出模型即失效。",
+          "goal": "整形数据化、法线自洽，且可一键回退到原始网格",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildTigerV3",
+            "approach": "① 抽 `bakeShape(geo, fn)` 工具：遍历 position 应用 fn → `geo.computeVertexNormals()` → `geo.userData.baked=true` 防重复烘焙（upgradeTigerToV3 可能被二次调用）；鼻、耳都走它。② 把 SX/SY/SZ/DX/DY/DZ 与耳的 1.38/0.52/0.85 等魔数提到模块顶部 `NOSE_SHAPE`/`EAR_SHAPE` 常量表并注明单位是 ref units。③ ear 片元的 `vRestN.z>0.` 改成 `smoothstep(-.15,.15,vRestN.z)` 过渡，消除硬分界。④ 加 `?tiger=rawparts` 开关跳过整形，便于和 Blender 里修好的版本做 A/B，最终把整形烘焙进 GLB 后删除这段。"
+          },
+          "visible_effect": "鼻镜的墨缘、鼻翼两道墨弧和鼻孔位置正确，不再像贴上去的粉色块；耳背白斑稳定长在背面，甩头时不闪面。",
+          "priority": 2,
+          "risk": "低。法线重算会让鼻/耳明暗略变，属预期；回滚点=保留 `?tiger=rawparts` 分支与旧 GLB。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-2",
+          "dimension": "material",
+          "title": "整只虎是无光照、不吃雾的 MeshBasicMaterial，只有一盏写死的方向光",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "coatMaterial",
+            "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+          },
+          "why_wrong": "溪涧场景有空气透视与昼夜光照，而虎 `fog:false` 且不受任何场景光源影响，明暗只来自片元里那行 `float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55))); col*=.9+.1*smoothstep(-.2,.2,l);` —— 光向写死在视图空间，太阳转到哪都不变。结果：黄昏/林荫下背景压暗而虎依旧发亮，走进雾里不淡出，整体像一张贴在景深上的剪纸，破坏水墨的\"气\"。",
+          "goal": "保留水墨低对比，但让虎的方向光、环境色、雾都跟随场景",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "coatMaterial",
+            "approach": "① 改 `new THREE.MeshLambertMaterial({fog:true, side:...})`，onBeforeCompile 注入照旧；② 新增共享 uniform `uSunDir`(vec3, view space)、`uSunCol`、`uAmbient`，在 `drive(dt,t,runtime)` 里从场景 DirectionalLight 取方向 `light.getWorldPosition().sub(target).transformDirection(camera.matrixWorldInverse)` 写入；③ 把写死的那行换成 wrapped diffuse：`float ndl=dot(normalize(vViewN),uSunDir)*.5+.5; col*=mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol;` 保持 ±15% 的低对比不破坏没骨感；④ 描边壳保持 `fog:false` 但乘一个随距离衰减的系数，避免远端黑边糊成团。"
+          },
+          "visible_effect": "黄昏时虎身整体压暗偏冷、林荫下出现明确的受光背/背光侧，走远或入雾时自然淡出，终于和竹石溪水处在同一个光场里。",
+          "priority": 1,
+          "risk": "中。Lambert 会引入 scene light 依赖，若场景无光会全黑——需保底 `uAmbient≥0.75`；回滚点=材质构造处保留 `?tiger=basic` 分支。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-3",
+          "dimension": "material",
+          "title": "墨线外壳作为兄弟节点挂上去却不继承原网格的局部变换，线宽也不做屏幕补偿",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildTigerV3",
+            "quote": "for (const [o, shell] of outlines) o.parent.add(shell);"
+          },
+          "why_wrong": "shell 只 `shell.bind(o.skeleton, o.bindMatrix)`，从未复制 `o.position/quaternion/scale`。GLB 里 coat 节点只要带任何非单位局部变换（导出器很常见），墨线壳就会整体偏移，出现双线或黑边错位；蒙皮网格尤其明显，因为 bindMatrix 与 shell 自身 matrixWorld 不再一致。另外 `transformed+=normalize(objectNormal)*uOutline*press;` 是物体空间定宽，远处线细成锯齿、贴近看又糊成一团，不符合\"提按顿挫\"的笔意。",
+          "goal": "墨线严格贴轮廓，且线宽在远近之间稳定",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildTigerV3",
+            "approach": "① 挂壳时同步变换：`shell.position.copy(o.position); shell.quaternion.copy(o.quaternion); shell.scale.copy(o.scale); shell.renderOrder=(o.renderOrder||0)-1;`（保持兄弟节点，避免 skinned 子节点变换叠加两次）。② 线宽做距离补偿，在 coatMaterial 的 outline 分支里：`float dv=-(modelViewMatrix*vec4(transformed,1.0)).z; transformed+=normalize(objectNormal)*uOutline*press*clamp(dv*0.055,0.55,2.4);`。③ 给 shell 设 `material.depthWrite=true` 并确认 `OUTLINE_W` 以 ref units 标定（当前 0.03 是几何单位，除以 TIGER_V3_K 后实际只有 0.022）。"
+          },
+          "visible_effect": "全身墨线均匀贴合、无错位双线；远看轮廓不碎、近看虎脸不糊，笔触粗细随距离保持同一\"笔锋\"。",
+          "priority": 2,
+          "risk": "低。若原本 coat 节点就是单位变换则视觉无变化；回滚点=删掉三行 copy 即回到现状。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-4",
+          "dimension": "color",
+          "title": "从步态模块导入的珊瑚色调色板是死代码，通身只有一个赭石平涂，缺明度结构",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "coatMaterial",
+            "quote": "uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) },"
+          },
+          "why_wrong": "片元里声明了 `uniform vec3 uCoat; ... uniform vec3 uIvory;` 却从未参与混色——真正上色的是 `vec3 coat=mix(paper,uOchre,wash);` 且 `wash=.72+.28*(...)` 恒在 0.72~1.0，等于整只虎一个色相一个明度。真实虎有强烈的背腹明度梯度（背焦、胁中、腹白）与最高对比的条纹；现在最暗值只有墨线，body 值域被压扁，虎读起来是\"橙色剪影\"。同时 PAL 失效意味着没有任何按昼夜/情绪改色的接口。",
+          "goal": "让调色板成为唯一色源，并建立背腹三段明度与可时变 tint",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "coatMaterial",
+            "approach": "① 用起 uCoat：`vec3 base=mix(uCoat,uOchre,.5); vec3 coat=mix(paper,base,wash);` 删掉未用 uniform 或全部启用。② 加背腹梯度：`float dor=smoothstep(.05,.85,n.y)*smoothstep(1.35,2.6,p.y); coat=mix(coat,uOchreDeep,dor*.38); coat=mix(coat,paper,smoothstep(-.25,-.85,n.y)*.45);`。③ 条纹更焦：`inkM=smoothstep(.30,.52,ink+(grain-.5)*.46)`，脊背处 `inkC=mix(uInk,vec3(.055),dor)`。④ 新增 `uTint`/`uExposure` uniform，在 drive 里按 runtime 的昼夜相位插值（黄昏 #E8A05A、夜 #6E7FA8，exposure 0.85~1.05）。"
+          },
+          "visible_effect": "虎背明显加重、腹胁提亮，体积一下鼓出来；条纹更断更焦符合\"墨分五色\"；黄昏时整只虎偏暖、夜里偏冷，与场景时间同步。",
+          "priority": 2,
+          "risk": "中。改值域会让现有 side/face 贴图的黑白遮罩需要重标阈值；回滚点=把 wash/dor 系数设 0 即还原平涂。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-5",
+          "dimension": "skeleton",
+          "title": "scap 与 hip 骨骼绑定了却从不驱动，肩胛/髋部皮肤被上臂硬拉",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildTigerV3",
+            "quote": "{ s, fore: true, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },"
+          },
+          "why_wrong": "names 里明明注册了 `'scap','hip'`，但 legs 表只取 a/b/c/paw 四节，drive 的 IK 循环也只 setBoneTigerLocal 这四根。真猫科行走时肩胛骨随前肢前后滑动 10~15°、骨盆随后肢反向旋转，肩胛是前肢真正的\"第一关节\"。现在 humerus 在动而 scap 死在 rest 姿态，肩背部蒙皮会被拉出糖果纸式褶皱；后躯同理，髋部皮肤与大腿脱节，步态一眼假。",
+          "goal": "把肩胛/髋纳入驱动链，让肩部与胯部皮肤随肢滑动",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "drive",
+            "approach": "① 在腿部循环里算落点相对前后 `pz=THREE.MathUtils.clamp((target.z-L.pawRest.z)/Math.max(.4,gait.foreZ-gait.hindZ),-1,1)`。② 前肢：`const sc=P(rest['scap.'+s]); const tip=sc.clone().add(new THREE.Vector3(0,-.12,-.34*pz)).applyMatrix4(bodyA); setBoneTigerLocal(bones['scap.'+s], inv, aimMatrix(bodyA.clone().multiply(rest['scap.'+s]), sc, tip));`（aimMatrix 用 restDir 自适应轴朝向，无需猜骨骼轴向）。③ 后肢 hip 用反向 `+.22*pz`。④ 给 pelvis 叠加 trot 相位旋转：`bones.pelvis` 在 root 之上加 `Y 轴 ±0.06*sin(phase*2π)`，做出猫科的摆胯。⑤ IK 的肩点 S 同步沿体轴前后挪 `0.06*pz`，避免上臂根部脱开。⑥ 加 `?tiger=noscap` 回滚开关。"
+          },
+          "visible_effect": "走/跑时肩胛骨在皮下明显前后滑动，肩部不再出现拉扯褶皱；后躯随骨盆轻微摆胯，整体步态从\"机械腿\"变成猫科的四分体传导。",
+          "priority": 1,
+          "risk": "中。scap 轴朝向若与预期不符会出现反向滑动，需目视校准符号；回滚点=noscap 开关直接跳过第②③步。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-6",
+          "dimension": "motion",
+          "title": "眼睛是画死的球面：不会眨、不会看，头在转而视线永远锁死",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildEyes",
+            "quote": "eye.quaternion.setFromEuler(new THREE.Euler(-0.05, sd * 0.10, 0, 'YXZ'));"
+          },
+          "why_wrong": "眼球朝向在 buildEyes 里一次性写死，drive 从头到尾没有引用过 eyes；虹膜位置更是烘进 shader 的常量偏置 `d.x-=uSd*0.018;`。于是：① 没有眼睑、没有眨眼（猫科约 12~20 次/分），长时间凝视直接踩进恐怖谷；② 头靠 `state.look` 随机转 ±0.55 rad，眼睛却一动不动，观感是\"戴了两只假眼珠\"；③ 作为 companion，虎永远不会真正看向玩家或飞鸟，交互反馈为零。",
+          "goal": "给眼睛加眨眼与主动注视，并做头眼协调",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "buildEyes / drive",
+            "approach": "① 眼材质加 `uBlink`(0..1)、`uGaze`(vec2)、`uLid`(取 uCoat 色) uniform。② 眨眼 shader：`float edge=mix(.62,-.55,uBlink); float lid=smoothstep(edge,edge+.22,q.y); col=mix(col,uLid,lid);` 并让瞳孔随闭合微压 `pupil*=1.-.25*uBlink`。③ drive 里维护 `blinkT`：间隔 `2.5+Math.random()*4.5`s，闭合 0.09s / 张开 0.07s 非对称缓动；mood 切换与靠近玩家时强制一次。④ 注视：`d+=uGaze;` 替换固定偏置（外转保留为常量），uGaze 目标取 `tiger.userData.lookAt`（玩家/鸟），无目标时退化为 state.lookTarget + 缓慢漂移；限幅 `length<0.22`，用 60ms 快速 saccade + 微 tremor。⑤ 头眼协调：头只转到目标的 70%，剩余 30% 由眼补上。"
+          },
+          "visible_effect": "虎会眨眼、会盯住你；你走近时它的视线跟过来、头先转七成眼再补三成——\"活物感\"提升最大的一条改动。",
+          "priority": 1,
+          "risk": "低。全部是新增 uniform，不写就退回原状；回滚点=删掉 uBlink/uGaze 两行注入。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-7",
+          "dimension": "motion",
+          "title": "尾巴是纯时间正弦，没有惯性、没有行波延迟，且每帧 new 大量对象",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "drive",
+            "quote": "if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);"
+          },
+          "why_wrong": "尾巴是被动动力学结构：应当滞后于躯干、转向时过冲、停下后继续摆几下才衰减。现在 sway 只由全局时间 t 的正弦决定，与身体角速度、加速度完全解耦——起步瞬间尾梢就在正确相位，急停时立刻静止，读起来像一根会晃的天线。`b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));` 每根骨每帧 new 一个 Euler（8×60=480 次/秒），leg 循环里还每帧 new pole/clone 若干 Vector3，纯属 GC 抖动。mood 也是每帧从布尔标志重算、`if (mood !== state.mood) { state.mood = mood; state.moodT = 0; }` 无滞回，标志一抖尾耳就瞬移。",
+          "goal": "尾链改为弹簧-阻尼+行波，情绪参数交叉淡入，消除每帧分配",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "drive",
+            "approach": "① 模块级复用 `_e=new THREE.Euler()`、`_v3a/_v3b`，替换 tail 与 leg 循环里的 new。② 新增 `tailPos[8",
+            "tailVel[8": "与 2 帧历史环形缓冲：目标 `tgt=moodAmp*sin(t*f-u*2.2) - bodyYawRate*0.9*(0.2+u)`（bodyYawRate 由相邻帧 bodyD 的 Y 角差/dt 求得），积分 `vel+=((tgt-pos"
+          },
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-skin-8",
+          "dimension": "model",
+          "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+          "evidence": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "drive",
+            "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+            "user_shots": [
+              "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+              "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+              "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+            ],
+            "g7_fail_observations": [
+              "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+              "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+              "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+              "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+              "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+            ],
+            "g8_fail_observations": [
+              "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+              "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+              "相对 g7 未通过模型完整性硬门 → 不晋升"
+            ],
+            "g9_fail_observations": [
+              "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+              "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+              "cub 包围盒 spanZ 仍异常偏小（0.16）",
+              "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+            ],
+            "g10_fail_observations": [
+              "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+              "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+              "integrity gate FAIL; not promoted"
+            ],
+            "g11_fail_observations": [
+              "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+              "snow-walk-side: still elongated mother + white shards + head blob",
+              "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+              "regression vs some g9 angles → not promoted; next parent back to g9"
+            ],
+            "g12_fail_observations": [
+              "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+              "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+              "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+            ],
+            "g13_fail_observations": [
+              "snow-walk-side still elongated + white shards + head blob",
+              "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+              "skin-only iterates g7-g13 have not cleared hard gate"
+            ],
+            "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+            "t16u": "雪景侧视母虎背脊到肩黑色长条",
+            "user_shots_extra": [
+              "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+              "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+              "用户:应该是模型坐标计算的问题"
+            ],
+            "live_g27_fail": [
+              "俯视扑跃关键角未采到/未过",
+              "距母3.3-5m未稳过≤3",
+              "pageerror reading x",
+              "用户t17u/t18u背上竖黑白片仍需清"
+            ],
+            "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+            "live_g29_delayed": {
+              "waitMs": 45000,
+              "dist": 9.29,
+              "uiDist": [
+                "8.1m",
+                "8.6m",
+                "8.9m"
+              ],
+              "tigerSpecial": 59,
+              "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+            },
+            "pounce_repro_1048": {
+              "user_quotes": [
+                "一般是在扑食几次之后就出现拉长的问题",
+                "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+                "应该是模型坐标计算的问题",
+                "Qwen4笨蛋啊"
+              ],
+              "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+              "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+              "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+              "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+            },
+            "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+          },
+          "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+          "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+          "change": {
+            "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+            "function": "drive"
+          },
+          "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+          "priority": 1,
+          "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra",
+      "meta": {
+        "attempt": 1,
+        "finish": "stop",
+        "note": "JSON 结构缺 } 由 json_repair 修复"
+      }
+    },
+    "tiger-family": {
+      "id": "tiger-family",
+      "name": "母虎与幼虎 · 一小一老",
+      "summary": "在独居习性前提下，安排母虎带幼崽同框。",
+      "files": [
+        "frontend/js/main.js",
+        "frontend/js/tiger.js"
+      ],
+      "roadmap": [
+        {
+          "gen": 4,
+          "issue": "tiger-family-4",
+          "why_first": "用户明确要求幼虎路线跟随母虎；线上仍掉队且像自走巡逻。",
+          "acceptance": "一段时间内采样母幼轨迹：多数时刻跟随距离≤3m；幼虎路径贴母虎近期轨迹（侧后方），母虎停下时幼虎也在附近停下；同框截图能直接看出一大一小紧跟；且不得引入模型破损。"
+        },
+        {
+          "gen": 1,
+          "issue": "tiger-family-1",
+          "why_first": "用户明确要求一小一老，视觉增益最大",
+          "acceptance": "同框两大一小、幼虎更小且跟随、enabled:false 可关"
+        },
+        {
+          "gen": 2,
+          "issue": "tiger-family-2",
+          "why_first": "修正 g1 体型倒置",
+          "acceptance": "cubScale*母虎scale < 母虎scale*0.7，同框可见"
+        },
+        {
+          "gen": 3,
+          "issue": "tiger-family-3",
+          "why_first": "follow硬门槛",
+          "acceptance": "under3≥9/12"
+        }
+      ],
+      "issues": [
+        {
+          "id": "tiger-family-1",
+          "dimension": "habit",
+          "title": "画境只有一只成虎：应安排年长母虎+幼虎同框（非狮群）",
+          "evidence": {
+            "file": "frontend/js/main.js",
+            "function": "boot",
+            "quote": "const tiger = new Tiger(scene, config, physics);"
+          },
+          "why_wrong": "老虎多数独居，但母虎会带幼崽共同生活一段时间。当前 main.js 只 new 一只 Tiger，画面缺少母子同框的可读叙事；用户希望先安排一小一老。",
+          "goal": "增加可关闭的 tigerFamily：enabled 时同框一只年长母虎 + 一只幼虎；幼虎体型明显更小、步频更快、跟随/依偎母虎；enabled:false 时与旧版一只成虎一致。",
+          "change": {
+            "file": "frontend/js/main.js",
+            "function": "boot",
+            "approach": "在 config 增加 tigerFamily{enabled,cubScale,followDistance,catchUpDistance}；Tiger 支持 role:'adult'|'cub' 与 followTarget；main.js 在 enabled 时再 new 一只 cub 并每帧 update；ui 面板增加幼虎行；__dbg.cub 暴露。大胆发挥：幼体比例、软斑纹、蹦跳感均可改，但必须可回滚。"
+          },
+          "visible_effect": "全景或随虎视角下肉眼同时看到一大一小两只虎；幼虎跟在母虎附近；面板显示幼虎状态。",
+          "priority": 1,
+          "risk": "两只 V3 蒙皮性能压力；必须用 tigerFamily.enabled 一键关掉。",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-family-2",
+          "dimension": "model",
+          "title": "幼虎 group.scale 写成绝对值 0.5，反而比母虎(约0.4)更大；面板幼虎行与同框可读性不足",
+          "evidence": {
+            "file": "frontend/js/main.js",
+            "function": "boot",
+            "quote": "cub.group.scale.setScalar(familyCfg.cubScale);"
+          },
+          "why_wrong": "实测 cubScale=0.5、tigerScale=0.4，幼虎体型大于母虎，违背「一小一老」。跟随距离显示 9.5m 过远，同框难。",
+          "goal": "幼虎最终世界缩放 = 母虎当前 scale.x * cubScale(默认0.48)；初始落点紧贴母虎侧后(<3m)；面板固定显示幼虎状态；大胆微调幼体外观标记 userData.age='cub'。",
+          "change": {
+            "file": "frontend/js/main.js",
+            "function": "boot / updateTigerCub",
+            "approach": "setScalar(tiger.group.scale.x * cubScale)；跟随目标距缩小；保证两只虎同在镜头内。可顺手改 tiger.js 让 role==='cub' 时步频更快。"
+          },
+          "visible_effect": "随虎视角下清楚看到一大一小，幼虎明显更小且跟在母虎附近。",
+          "priority": 1,
+          "risk": "低",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-family-3",
+          "dimension": "habit",
+          "title": "幼虎跟随速度追不上母虎，实测距母常远超3m",
+          "evidence": {
+            "file": "frontend/js/main.js",
+            "function": "updateTigerCub",
+            "quote": "cub.update(dt, time, grove, rabbit); // 步态/呼吸照跑，位置随后被跟随逻辑覆写"
+          },
+          "why_wrong": "完整 Tiger.update 含巡逻，追赶上限2.4m/s，持续掉队。老虎专项要求多数采样≤3m。",
+          "goal": "12次采样≥9次 dist≤3，avg≤2.5；d>5 snap；cub禁巡逻。",
+          "change": {
+            "file": "frontend/js/main.js",
+            "function": "updateTigerCub",
+            "approach": "强制锚点跟随+远距snap+追赶≥母速*1.5；tiger.js role=cub跳过巡逻。保留?family=0。"
+          },
+          "visible_effect": "幼虎贴母虎侧后，角标距母多数≤3m。",
+          "priority": 1,
+          "risk": "瞬移",
+          "quote_verified": true
+        },
+        {
+          "id": "tiger-family-4",
+          "dimension": "habit",
+          "title": "幼虎路线未贴母虎轨迹：仍掉队远超3m，且像在走自己的巡逻线",
+          "evidence": {
+            "file": "frontend/js/main.js",
+            "function": "updateTigerCub",
+            "quote": "live-default integrity diag dist=24.28; UI「距母 24.6m · 追赶母虎」; cub.update(...) still called inside updateTigerCub",
+            "live_1058_follow": "LIVE 10:58 多次扑食后：幼虎距母 8.4–9.6m（另一轮 26m）；要求多数采样 ≤3m 且走母虎走过的轨迹。幼虎 UI 显示「追赶母虎」但始终拉不近。",
+            "live_1125_follow": "LIVE 11:25 (skin g34, motion g9, family g8) 新开页采样12次距母(m): 2.05,4.99,8.06,6.98,5.43,4.10,3.48,3.79,3.42,7.91,11.14,8.14；≤3m仅1/12，均值5.79，最大11.14。另：3次扑食后幼虎与母虎身体重叠穿插（贴在母虎腿下）。要求：多数采样≤3m，紧跟母虎走过的轨迹，但不与母虎身体重叠穿插。"
+          },
+          "why_wrong": "线上（family-g4）幼虎跟随角标常显示距母十余米至二十余米；integrity 采样末态 dist≈24m。updateTigerCub 内仍先调用完整 cub.update（含成虎巡逻行为），再覆写位置。用户要求幼虎路线由母虎决定，跟在侧后方并贴着母虎走过的轨迹，母虎转弯/涉水/扑猎/停下时幼虎相应跟上或旁停，不能穿模、不能突兀瞬移、不能掉队。",
+          "goal": "一段时间内采样母幼轨迹：多数时刻跟随距离≤3m；幼虎路径贴母虎近期轨迹（侧后方），母虎停下时幼虎也在附近停下；同框截图能直接看出一大一小紧跟；且不得引入模型破损。",
+          "change": {
+            "file": "frontend/js/main.js",
+            "function": "updateTigerCub"
+          },
+          "visible_effect": "角标距母多数≤3m，同框一大一小紧跟，幼虎不再独自巡逻甩开。",
+          "priority": 1,
+          "risk": "中。跟随过猛可能穿模或瞬移；需轨迹采样+同框截图验收。",
+          "quote_verified": true
+        }
+      ],
+      "diagnosed_by": "qwen4-35b-a3b-ultra + user steer t5/t6"
+    }
+  },
+  "iteration_notes": [
+    {
+      "from": "AIDriveAI",
+      "score": 71,
+      "verdict": "未达标",
+      "feedback": "页面 fitness/机制/耗时/live 已修；下一轮用按钮大胆进化：①tiger-family-1 一小一老 ②tiger-skin-5 肩胛驱动 ③tiger-skin-6 眨眼注视。可见差异优先。"
+    }
+  ],
+  "tiger_special_scores": [
+    {
+      "by": "AIDriveAI",
+      "kind": "tiger_special",
+      "round": "baseline-iter3",
+      "pass_line": {
+        "total": 90,
+        "motion": 17,
+        "habit": 13,
+        "follow": 13
+      },
+      "items": {
+        "model": {
+          "max": 15,
+          "score": 12,
+          "why": "母幼体型比可读；幼虎缺独立幼体几何"
+        },
+        "material": {
+          "max": 10,
+          "score": 7,
+          "why": "有场景光，毛发层次弱"
+        },
+        "color": {
+          "max": 10,
+          "score": 7,
+          "why": "斑纹可见，幼虎配色差异弱"
+        },
+        "skeleton": {
+          "max": 15,
+          "score": 11,
+          "why": "scap/hip已驱动，次级链一般"
+        },
+        "motion": {
+          "max": 20,
+          "score": 12,
+          "why": "有走跑扑；幼虎仍跑巡逻update，紧跟差；未达17"
+        },
+        "habit": {
+          "max": 15,
+          "score": 10,
+          "why": "有跟随标签不捕猎，但掉队；未达13"
+        },
+        "follow": {
+          "max": 15,
+          "score": 6,
+          "why": "avg=8.3 max=10.51 under3=1/12；多数≤3m未达标"
+        }
+      },
+      "metrics": {
+        "dist_avg": 8.3,
+        "dist_max": 10.51,
+        "under3_of_12": 1,
+        "under5_of_12": 1
+      },
+      "total": 65,
+      "pass": false
+    }
+  ]
+}

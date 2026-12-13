@@ -1,0 +1,148 @@
+{
+  "genId": "pheasant-g2-mxkhmsmy",
+  "assetId": "pheasant",
+  "issueId": "pheasant-2",
+  "gen": 2,
+  "parent": "pheasant-g1-mxkhgmbw",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:06:07.738Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:06:07.739Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:06:07.740Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-12T14:06:07.741Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T14:14:57.079Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T14:14:57.130Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T14:14:57.132Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 529337,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 23947,
+        "completion_tokens": 63369,
+        "total_tokens": 87316,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 60178
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 194072,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因：fillMat/featherMat 是哑光 MeshStandardMaterial，结构虹彩与绒羽 sheen 被物理抹平；lineMat 描边为对象空间常量偏移，不随视距与 sizeK 补偿（雏鸟细到消失、近景糊成黑边）。\n2. 加模块级回滚开关 IRIDESCENT_PLUMAGE：true=新材质世代；false=一键还原旧哑光材质+旧常量描边 shader，且结构色覆层 mesh 不再创建。\n3. fillMat→MeshPhysicalMaterial(sheen0.7+iridescence0.6)；featherMat→sheen1.0 绒边亮晕；新增 iriMat(iridescence1.0+polygonOffset+transparent)。\n4. 新增 paintMasked 写 RGBA 顶点色；躯干/双折翼各加一张略放大同形覆层，用顶点 alpha 遮罩圈定上背/腰/肩斑结构色区。\n5. lineMat 顶点偏移改屏幕空间补偿：×clamp(vd·0.10,0.55,2.6) 抵消透视收缩，÷length(modelMatrix[0].xyz) 抵消 group.scale/sizeK。\n6. 仅改 frontend/js/bio/GoldenPheasant.js，导出函数名与参数不变；回滚=把 IRIDESCENT_PLUMAGE 置 false。\n7. 已自检 JS 括号配平与注入 GLSL（vec4/mat4 列取/clamp/normalize）语法。\n\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\nlet _fill = null, _feather = null, _line = null;\nfunction fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\nfunction featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\nfunction lineMat() {\n  if (_line) return _line;\n  _line = new THREE.MeshBasicMaterial({ color: PAL.ink, side: THREE.BackSide, fog: true });\n  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n  _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n  return _line;\n}\n<<<REPLACE>>>\n// ---------- 材质世代开关（回滚点）----------\n// IRIDESCENT_PLUMAGE = true：结构虹彩羽色（MeshPhysicalMaterial + iridescence/sheen）+\n//   屏幕空间近似恒定宽度的工笔墨线（hi-quality 世代，语义对应 config.pheasant.hiQuality）。\n// 置 false：一键回滚旧版 MeshStandardMaterial 哑光羽色与对象空间常量描边（低端机降级/回归对照），\n//   结构色覆层 mesh 亦不再创建。\nexport const IRIDESCENT_PLUMAGE = true;\n// 墨线基准半宽（世界单位）：屏幕空间补偿的基准，视距≈10m 处即旧版观感宽度\nconst INK_LINE_WIDTH = 0.0032;\n\nlet _fill = null, _feather = null, _line = null, _iri = null;\n\nfunction fillMat() {\n  if (_fill) return _fill;\n  if (!IRIDESCENT_PLUMAGE) {\n    _fill = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness:0.02 });\n    return _fill;\n  }\n  // 结构色载体：sheen 给羽面一层暖色掠射亮晕；iridescence 让羽色随视角做薄膜干涉偏移（绿→铜→紫）\n  _fill = new THREE.MeshPhysicalMaterial({\n    vertexColors: true,\n    roughness: 0.52,\n    metalness: 0.0,\n    sheen: 0.7,\n    sheenRoughness: 0.3,\n    sheenColor: new THREE.Color(0xffd9a0),\n    iridescence: 0.6,\n    iridescenceIOR: 1.55,\n    iridescenceThicknessRange: [180, 420],\n  });\n  return _fill;\n}\n\n/** 结构色区覆层材质：iridescence 拉满。其强度无法由 vertexColors 驱动，故配独立几何 + 顶点 alpha 遮罩 */\nfunction iriMat() {\n  if (!IRIDESCENT_PLUMAGE) return fillMat();\n  if (_iri) return _iri;\n  _iri = new THREE.MeshPhysicalMaterial({\n    vertexColors: true,\n    roughness: 0.28,\n    metalness: 0.0,\n    iridescence: 1.0,\n    iridescenceIOR: 1.55,\n    iridescenceThicknessRange: [180, 420],\n    sheen: 0.35,\n    sheenRoughness: 0.45,\n    sheenColor: new THREE.Color(0xcfe8ff),\n    transparent: true,     // 顶点 alpha 作区域遮罩，边界柔和过渡\n    depthWrite: false,\n    polygonOffset: true,   // 覆层虽略放大，仍以防 z-fighting 兜底\n    polygonOffsetFactor: -2,\n    polygonOffsetUnits: -2,\n  });\n  return _iri;\n}\n\nfunction featherMat() {\n  if (_feather) return _feather;\n  if (!IRIDESCENT_PLUMAGE) {\n    _feather = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide });\n    return _feather;\n  }\n  // 绒羽（披肩金丝绒羽/冠丝/尾羽）：sheen 模拟羽小支掠射亮晕，逆光下现一圈绒边；低粗糙度保留丝光\n  _feather = new THREE.MeshPhysicalMaterial({\n    vertexColors: true,\n    roughness: 0.62,\n    metalness: 0.0,\n    side: THREE.DoubleSide,\n    sheen: 1.0,\n    sheenRoughness: 0.35,\n    sheenColor: new THREE.Color(0xffe6b8),\n  });\n  return _feather;\n}\n\nfunction lineMat() {\n  if (_line) return _line;\n  _line = new THREE.MeshBasicMaterial({ color: PAL.ink, side: THREE.BackSide, fog: true });\n  if (IRIDESCENT_PLUMAGE) {\n    // 屏幕空间近似恒定宽度：\n    //  · gpVd = 视空间深度（片元到相机距离），偏移随其线性放大 → 抵消透视收缩，远近墨线同粗；\n    //  · 再除以对象世界缩放 length(modelMatrix[0].xyz) → 抵消 group.scale/sizeK，雏鸟墨线不再细到消失。\n    _line.onBeforeCompile = (sh) => {\n      sh.vertexShader = sh.vertexShader.replace(\n        \"#include <begin_vertex>\",\n        \"#include <begin_vertex>\\n\" +\n        \"float gpVd = max( -( modelViewMatrix * vec4( transformed, 1.0 ) ).z, 0.0 );\\n\" +\n        \"float gpScale = max( length( modelMatrix[ 0 ].xyz ), 0.0001 );\\n\" +\n        \"transformed += normalize( normal ) * ( \" + INK_LINE_WIDTH + \" * clamp( gpVd * 0.10, 0.55, 2.6 ) ) / gpScale;\"\n      );\n    };\n    _line.customProgramCacheKey = () => \"golden-pheasant-line-ss\";\n  } else {\n    _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n    _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n  }\n  return _line;\n}\n<<<END>>>\n\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n  geo.setAttribute(\"color\", new THREE.BufferAttribute(arr, 3));\n  return geo;\n}\nfunction blob(rx, ry, rz, fn, seg = 18) {\n<<<REPLACE>>>\n  geo.setAttribute(\"color\", new THREE.BufferAttribute(arr, 3));\n  return geo;\n}\n/** 带区域遮罩的逐顶点上色：fn(单位化局部坐标 x,y,z ∈[-1,1], out Color) → alpha∈[0,1]；写入 RGBA 顶点色（结构色覆层用） */\nfunction paintMasked(geo, fn) {\n  geo.computeBoundingBox();\n  const bb = geo.boundingBox;\n  const sx = (bb.max.x - bb.min.x) / 2 || 1, sy = (bb.max.y - bb.min.y) / 2 || 1, sz = (bb.max.z - bb.min.z) / 2 || 1;\n  const cx = (bb.max.x + bb.min.x) / 2, cy = (bb.max.y + bb.min.y) / 2, cz = (bb.max.z + bb.min.z) / 2;\n  const pos = geo.attributes.position;\n  const arr = new Float32Array(pos.count * 4);\n  for (let i = 0; i < pos.count; i++) {\n    const a = fn((pos.getX(i) - cx) / sx, (pos.getY(i) - cy) / sy, (pos.getZ(i) - cz) / sz, _c);\n    arr[i * 4] = _c.r; arr[i * 4 + 1] = _c.g; arr[i * 4 + 2] = _c.b;\n    arr[i * 4 + 3] = a == null ? 1 : Math.min(Math.max(a, 0), 1);\n  }\n  geo.setAttribute(\"color\", new THREE.BufferAttribute(arr, 4));\n  return geo;\n}\nfunction blob(rx, ry, rz, fn, seg = 18) {\n<<<END>>>\n\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n  }, 22));\n\n  // ---------- 颈、披肩、头 ----------\n<<<REPLACE>>>\n  }, 22));\n  // 结构色覆层（虹彩）：上背翠绿 → 腰际金属绿金。iridescence 强度无法由 vertexColors 驱动，\n  // 故另建一张略放大（×1.015）的同形卵面，用顶点 alpha 做区域遮罩，polygonOffset 防 z-fighting。\n  if (IRIDESCENT_PLUMAGE) {\n    const iriGeo = new THREE.SphereGeometry(1, 22, 15);\n    iriGeo.scale(0.072 * 1.015, 0.082 * 1.015, 0.158 * 1.015);\n    paintMasked(iriGeo, (x, y, z, c) => {\n      const top = sm(0.10, 0.48, y);\n      const along = sm(-0.9, -0.5, z) * (1 - sm(0.6, 0.95, z));\n      c.copy(PAL.green).lerp(PAL.gold, sm(0.3, -0.3, z));\n      return top * along;\n    });\n    const iri = new THREE.Mesh(iriGeo, iriMat());\n    iri.castShadow = false;\n    torso.add(iri);\n    parts.push(iri);\n  }\n\n  // ---------- 颈、披肩、头 ----------\n<<<END>>>\n\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n    folded.position.set(side * 0.006, -0.036, -0.075); folded.rotation.x = -0.22;\n    // 展翼时才现出的飞羽扇面\n<<<REPLACE>>>\n    folded.position.set(side * 0.006, -0.036, -0.075); folded.rotation.x = -0.22;\n    // 钴蓝肩斑结构色覆层：与躯干覆层同法（顶点 alpha 遮罩 + 满虹彩），钉在折翼局部坐标随扑翼运动\n    if (IRIDESCENT_PLUMAGE) {\n      const wGeo = new THREE.SphereGeometry(1, 14, 10);\n      wGeo.scale(0.016 * 1.02, 0.05 * 1.02, 0.112 * 1.02);\n      paintMasked(wGeo, (x, y, z, c) => {\n        c.copy(PAL.blue).lerp(PAL.rust, 0.3 * sm(0.1, -0.5, y));\n        return sm(0.18, 0.62, z) * sm(-0.6, 0.28, y);\n      });\n      const wIri = new THREE.Mesh(wGeo, iriMat());\n      wIri.castShadow = false;\n      folded.add(wIri);\n      parts.push(wIri);\n    }\n    // 展翼时才现出的飞羽扇面\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/GoldenPheasant.js"
+  ],
+  "diff": "--- a/frontend/js/bio/GoldenPheasant.js\n+++ b/frontend/js/bio/GoldenPheasant.js\n@@ -13,14 +13,129 @@\n const sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\n const _c = new THREE.Color();\n \n-let _fill = null, _feather = null, _line = null;\n-function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\n-function featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\n+// ---------- 异速生长（allometric growth）----------\n+// 雉类幼雏与成鸟绝非等比缩放：亚成体头大眼大（头身比大）、尾羽极短（成鸟尾长近体长 3 倍）、\n+// 橙底披肩要到换羽期才像折扇一样张开、冠羽短秃、跗跖偏短。\n+// ageK（0=雏/亚成，1=成鸟）驱动下列非线性比例；AGE_ALLOMETRY=false 即一键回滚为旧版等比缩放。\n+export const AGE_ALLOMETRY = true;\n+const AGE = {\n+  tailMin: 0.30, tailPow: 1.7,  // 尾羽：锦鸡最强特征，最后才抽长（幂曲线 → 前期几乎不动，末段爆发）\n+  headMin: 1.30,                // 头/眼：雏体头身比大\n+  capeMin: 0.35, capeA: 0.45,   // 披肩半径：smoothstep(0.45,1) 之后才撑开\n+  crestMin: 0.40,               // 冠羽\n+  legMin: 0.75,                 // 腿长\n+  tailWidthKeep: 0.55,          // 尾羽缩短时保留的横向宽度（短而阔的雏尾，而非细针）\n+};\n+const CAPE_ANCHOR_Y = 0.062, CAPE_ANCHOR_Z = -0.004; // 披肩扇面顶点（后枕）＝缩放支点\n+const mix = (p, q, t) => p + (q - p) * t;\n+/** ageK → 各部位比例系数（纯函数；行为层可逐帧调用实时改比例，无需重建几何） */\n+export function pheasantAgeRatios(ageK = 1) {\n+  const a = AGE_ALLOMETRY ? Math.min(Math.max(ageK, 0), 1) : 1;\n+  return {\n+    ageK: a,\n+    tail: mix(AGE.tailMin, 1, Math.pow(a, AGE.tailPow)),\n+    head: mix(AGE.headMin, 1, a),\n+    cape: mix(AGE.capeMin, 1, sm(AGE.capeA, 1, a)),\n+    crest: mix(AGE.crestMin, 1, a),\n+    leg: mix(AGE.legMin, 1, a),\n+  };\n+}\n+\n+// ---------- 材质世代开关（回滚点）----------\n+// IRIDESCENT_PLUMAGE = true：结构虹彩羽色（MeshPhysicalMaterial + iridescence/sheen）+\n+//   屏幕空间近似恒定宽度的工笔墨线（hi-quality 世代，语义对应 config.pheasant.hiQuality）。\n+// 置 false：一键回滚旧版 MeshStandardMaterial 哑光羽色与对象空间常量描边（低端机降级/回归对照），\n+//   结构色覆层 mesh 亦不再创建。\n+export const IRIDESCENT_PLUMAGE = true;\n+// 墨线基准半宽（世界单位）：屏幕空间补偿的基准，视距≈10m 处即旧版观感宽度\n+const INK_LINE_WIDTH = 0.0032;\n+\n+let _fill = null, _feather = null, _line = null, _iri = null;\n+\n+function fillMat() {\n+  if (_fill) return _fill;\n+  if (!IRIDESCENT_PLUMAGE) {\n+    _fill = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness:0.02 });\n+    return _fill;\n+  }\n+  // 结构色载体：sheen 给羽面一层暖色掠射亮晕；iridescence 让羽色随视角做薄膜干涉偏移（绿→铜→紫）\n+  _fill = new THREE.MeshPhysicalMaterial({\n+    vertexColors: true,\n+    roughness: 0.52,\n+    metalness: 0.0,\n+    sheen: 0.7,\n+    sheenRoughness: 0.3,\n+    sheenColor: new THREE.Color(0xffd9a0),\n+    iridescence: 0.6,\n+    iridescenceIOR: 1.55,\n+    iridescenceThicknessRange: [180, 420],\n+  });\n+  return _fill;\n+}\n+\n+/** 结构色区覆层材质：iridescence 拉满。其强度无法由 vertexColors 驱动，故配独立几何 + 顶点 alpha 遮罩 */\n+function iriMat() {\n+  if (!IRIDESCENT_PLUMAGE) return fillMat();\n+  if (_iri) return _iri;\n+  _iri = new THREE.MeshPhysicalMaterial({\n+    vertexColors: true,\n+    roughness: 0.28,\n+    metalness: 0.0,\n+    iridescence: 1.0,\n+    iridescenceIOR: 1.55,\n+    iridescenceThicknessRange: [180, 420],\n+    sheen: 0.35,\n+    sheenRoughness: 0.45,\n+    sheenColor: new THREE.Color(0xcfe8ff),\n+    transparent: true,     // 顶点 alpha 作区域遮罩，边界柔和过渡\n+    depthWrite: false,\n+    polygonOffset: true,   // 覆层虽略放大，仍以防 z-fighting 兜底\n+    polygonOffsetFactor: -2,\n+    polygonOffsetUnits: -2,\n+  });\n+  return _iri;\n+}\n+\n+function featherMat() {\n+  if (_feather) return _feather;\n+  if (!IRIDESCENT_PLUMAGE) {\n+    _feather = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide });\n+    return _feather;\n+  }\n+  // 绒羽（披肩金丝绒羽/冠丝/尾羽）：sheen 模拟羽小支掠射亮晕，逆光下现一圈绒边；低粗糙度保留丝光\n+  _feather = new THREE.MeshPhysicalMaterial({\n+    vertexColors: true,\n+    roughness: 0.62,\n+    metalness: 0.0,\n+    side: THREE.DoubleSide,\n+    sheen: 1.0,\n+    sheenRoughness: 0.35,\n+    sheenColor: new THREE.Color(0xffe6b8),\n+  });\n+  return _feather;\n+}\n+\n function lineMat() {\n   if (_line) return _line;\n   _line = new THREE.MeshBasicMaterial({ color: PAL.ink, side: THREE.BackSide, fog: true });\n-  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n-  _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n+  if (IRIDESCENT_PLUMAGE) {\n+    // 屏幕空间近似恒定宽度：\n+    //  · gpVd = 视空间深度（片元到相机距离），偏移随其线性放大 → 抵消透视收缩，远近墨线同粗；\n+    //  · 再除以对象世界缩放 length(modelMatrix[0].xyz) → 抵消 group.scale/sizeK，雏鸟墨线不再细到消失。\n+    _line.onBeforeCompile = (sh) => {\n+      sh.vertexShader = sh.vertexShader.replace(\n+        \"#include <begin_vertex>\",\n+        \"#include <begin_vertex>\\n\" +\n+        \"float gpVd = max( -( modelViewMatrix * vec4( transformed, 1.0 ) ).z, 0.0 );\\n\" +\n+        \"float gpScale = max( length( modelMatrix[ 0 ].xyz ), 0.0001 );\\n\" +\n+        \"transformed += normalize( normal ) * ( \" + INK_LINE_WIDTH + \" * clamp( gpVd * 0.10, 0.55, 2.6 ) ) / gpScale;\"\n+      );\n+    };\n+    _line.customProgramCacheKey = () => \"golden-pheasant-line-ss\";\n+  } else {\n+    _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n+    _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n+  }\n   return _line;\n }\n \n@@ -37,6 +152,22 @@\n   geo.setAttribute(\"color\", new THREE.BufferAttribute(arr, 3));\n   return geo;\n }\n+/** 带区域遮罩的逐顶点上色：fn(单位化局部坐标 x,y,z ∈[-1,1], out Color) → alpha∈[0,1]；写入 RGBA 顶点色（结构色覆层用） */\n+function paintMasked(geo, fn) {\n+  geo.computeBoundingBox();\n+  const bb = geo.boundingBox;\n+  const sx = (bb.max.x - bb.min.x) / 2 || 1, sy = (bb.max.y - bb.min.y) / 2 || 1, sz = (bb.max.z - bb.min.z) / 2 || 1;\n+  const cx = (bb.max.x + bb.min.x) / 2, cy = (bb.max.y + bb.min.y) / 2, cz = (bb.max.z + bb.min.z) / 2;\n+  const pos = geo.attributes.position;\n+  const arr = new Float32Array(pos.count * 4);\n+  for (let i = 0; i < pos.count; i++) {\n+    const a = fn((pos.getX(i) - cx) / sx, (pos.getY(i) - cy) / sy, (pos.getZ(i) - cz) / sz, _c);\n+    arr[i * 4] = _c.r; arr[i * 4 + 1] = _c.g; arr[i * 4 + 2] = _c.b;\n+    arr[i * 4 + 3] = a == null ? 1 : Math.min(Math.max(a, 0), 1);\n+  }\n+  geo.setAttribute(\"color\", new THREE.BufferAttribute(arr, 4));\n+  return geo;\n+}\n function blob(rx, ry, rz, fn, seg = 18) {\n   const g = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7));\n   g.scale(rx, ry, rz);\n@@ -59,7 +190,7 @@\n   return g;\n }\n \n-export function buildGoldenPheasant({ height = 0.42 } = {}) {\n+export function buildGoldenPheasant({ height = 0.42, ageK = 1 } = {}) {\n   const group = new THREE.Group();\n   const root = new THREE.Group();\n   root.scale.setScalar(height / 0.42);\n@@ -84,6 +215,22 @@\n     c.lerp(PAL.green, top * sm(0.12, 0.42, z));                  // 上背：翠绿\n     c.lerp(PAL.scarlet, top * sm(-0.62, -0.9, z));               // 尾上覆羽根部回到朱红\n   }, 22));\n+  // 结构色覆层（虹彩）：上背翠绿 → 腰际金属绿金。iridescence 强度无法由 vertexColors 驱动，\n+  // 故另建一张略放大（×1.015）的同形卵面，用顶点 alpha 做区域遮罩，polygonOffset 防 z-fighting。\n+  if (IRIDESCENT_PLUMAGE) {\n+    const iriGeo = new THREE.SphereGeometry(1, 22, 15);\n+    iriGeo.scale(0.072 * 1.015, 0.082 * 1.015, 0.158 * 1.015);\n+    paintMasked(iriGeo, (x, y, z, c) => {\n+      const top = sm(0.10, 0.48, y);\n+      const along = sm(-0.9, -0.5, z) * (1 - sm(0.6, 0.95, z));\n+      c.copy(PAL.green).lerp(PAL.gold, sm(0.3, -0.3, z));\n+      return top * along;\n+    });\n+    const iri = new THREE.Mesh(iriGeo, iriMat());\n+    iri.castShadow = false;\n+    torso.add(iri);\n+    parts.push(iri);\n+  }\n \n   // ---------- 颈、披肩、头 ----------\n   const spine = new THREE.Group(); spine.position.set(0, 0.25, 0.115); root.add(spine);\n@@ -100,10 +247,16 @@\n   seg(neckUpper, 0.027, 0.022, 0.056, (x, y, z, c) => { c.copy(PAL.rust).lerp(PAL.scarlet, sm(0.2, -0.8, y)).lerp(PAL.cape, sm(0.1, -0.5, z)); });\n \n   // 披肩：自后枕披下的扇面，橙底、一道道墨色扇贝纹\n+  // 独立 cape 组，支点钉在扇面顶点（后枕）：ageK 小时整片向枕部收拢成一小撮绒羽，\n+  // 成长时以枕部为轴径向撑开——「折扇撑开」的折扇轴就在这里。\n+  // 顶点 y/z 已减去支点偏移，故 capeK=1 时世界坐标与旧版逐点一致。\n+  const capeGroup = new THREE.Group();\n+  capeGroup.position.set(0, CAPE_ANCHOR_Y, CAPE_ANCHOR_Z);\n+  neckUpper.add(capeGroup);\n   {\n     const A = 2.05, ROWS = 12, COLS = 16, verts = [], cols = [], idx = [];\n     for (let r = 0; r <= ROWS; r++) {\n-      const v = r / ROWS, rad = 0.026 + 0.05 * Math.pow(v, 0.8), y = 0.062 - v * 0.098, back = -0.004 - 0.022 * v;\n+      const v = r / ROWS, rad = 0.026 + 0.05 * Math.pow(v, 0.8), y = -v * 0.098, back = -0.022 * v;\n       for (let q = 0; q <= COLS; q++) {\n         const a = -A + (2 * A * q) / COLS;                         // 以 -Z（脑后）为中心张开\n         const scallop = 1 + 0.03 * Math.cos(a * 9) * v;\n@@ -122,7 +275,7 @@\n     g.setAttribute(\"position\", new THREE.Float32BufferAttribute(verts, 3));\n     g.setAttribute(\"color\", new THREE.Float32BufferAttribute(cols, 3));\n     g.setIndex(idx); g.computeVertexNormals();\n-    add(neckUpper, g, featherMat(), false);\n+    add(capeGroup, g, featherMat(), false);\n   }\n \n   const headBase = new THREE.Group(); headBase.position.y = 0.056; headBase.rotation.x = -0.06; neckUpper.add(headBase);\n@@ -142,11 +295,15 @@\n     pupil.position.set(s * 0.0262, 0.016, 0.0255); headGroup.add(pupil);\n   }\n   // 金丝冠：自额顶向后披拂的丝状长羽，不是竖起的刺\n+  // 独立 crest 组（支点钉在额顶）：雏期冠羽短秃成小揪，随成长抽长披拂\n+  const crest = new THREE.Group();\n+  crest.position.set(0, 0.034, 0.012);\n+  headGroup.add(crest);\n   for (let i = 0; i < 7; i++) {\n     const s = (i - 3) / 3, len = 0.078 - Math.abs(s) * 0.02 + (i % 2) * 0.008;\n     const g = feather(len, 0.011, { droop: 0.55, rise: 0.22, arch: 0.5, seg: 6, taper: 0.8 }, (t, u, c) => c.copy(PAL.gold).lerp(PAL.yellow, t));\n-    const m = add(headGroup, g, featherMat(), false);\n-    m.position.set(s * 0.012, 0.034 - Math.abs(s) * 0.004, 0.012);\n+    const m = add(crest, g, featherMat(), false);\n+    m.position.set(s * 0.012, -Math.abs(s) * 0.004, 0);\n     m.rotation.y = s * 0.3;\n   }\n \n@@ -161,6 +318,19 @@\n       if (z < -0.1 && Math.abs(((z * 5.5) % 1 + 1) % 1 - 0.5) < 0.12) c.lerp(PAL.buff, 0.75); // 飞羽浅色羽缘\n     }, 14));\n     folded.position.set(side * 0.006, -0.036, -0.075); folded.rotation.x = -0.22;\n+    // 钴蓝肩斑结构色覆层：与躯干覆层同法（顶点 alpha 遮罩 + 满虹彩），钉在折翼局部坐标随扑翼运动\n+    if (IRIDESCENT_PLUMAGE) {\n+      const wGeo = new THREE.SphereGeometry(1, 14, 10);\n+      wGeo.scale(0.016 * 1.02, 0.05 * 1.02, 0.112 * 1.02);\n+      paintMasked(wGeo, (x, y, z, c) => {\n+        c.copy(PAL.blue).lerp(PAL.rust, 0.3 * sm(0.1, -0.5, y));\n+        return sm(0.18, 0.62, z) * sm(-0.6, 0.28, y);\n+      });\n+      const wIri = new THREE.Mesh(wGeo, iriMat());\n+      wIri.castShadow = false;\n+      folded.add(wIri);\n+      parts.push(wIri);\n+    }\n     // 展翼时才现出的飞羽扇面\n     const fan = new THREE.Group(); pivot.add(fan);\n     for (let i = 0; i < 7; i++) {\n@@ -216,5 +386,24 @@\n     legs.push(leg);\n   }\n \n-  return { group, head: neckLower, headBone: neckUpper, headGroup, spine, wings, tail, legs, parts };\n+  // ---------- 异速生长比例层 ----------\n+  // 只改子组缩放/支点，绝不重建几何：ageK 逐帧推进也几乎零开销。\n+  // ageK=1（或 AGE_ALLOMETRY=false）时全部系数恒为 1，造型与旧版逐点一致。\n+  const applyAge = (kk) => {\n+    const r = pheasantAgeRatios(kk);\n+    headGroup.scale.setScalar(r.head);   // 头/眼/喙整体（头身比：雏大成小）\n+    crest.scale.setScalar(r.crest);      // 金丝冠：以额顶为轴抽长\n+    capeGroup.scale.setScalar(r.cape);   // 披肩：以后枕为轴径向撑开（折扇）\n+    const tw = mix(AGE.tailWidthKeep, 1, r.tail);\n+    tail.scale.set(tw, tw, r.tail);      // 长尾：沿 -Z 抽长，横向略保留（短而阔的雏尾）\n+    for (const leg of legs) {\n+      leg.scale.setScalar(r.leg);\n+      leg.position.y = 0.142 - (1 - r.leg) * 0.137; // 补偿腿长，使跗跖始终踏在地面上\n+    }\n+    return r;\n+  };\n+  applyAge(ageK);\n+\n+  return { group, head: neckLower, headBone: neckUpper, headGroup, spine, wings, tail, legs, parts,\n+    crest, cape: capeGroup, setAgeK: applyAge };\n }\n",
+  "summary": "PLAN:\n1. 根因：fillMat/featherMat 是哑光 MeshStandardMaterial，结构虹彩与绒羽 sheen 被物理抹平；lineMat 描边为对象空间常量偏移，不随视距与 sizeK 补偿（雏鸟细到消失、近景糊成黑边）。\n2. 加模块级回滚开关 IRIDESCENT_PLUMAGE：true=新材质世代；false=一键还原旧哑光材质+旧常量描边 shader，且结构色覆层 mesh 不再创建。\n3. fillMat→MeshPhysicalMaterial(sheen0.7+iridescence0.6)；featherMat→sheen1.0 绒边亮晕；新增 iriMat(iridescence1.0+polygonOffset+transparent)。\n4. 新增 paintMasked 写 RGBA 顶点色；躯干/双折翼各加一张略放大同形覆层，用顶点 alpha 遮罩圈定上背/腰/肩斑结构色区。\n5. lineMat 顶点偏移改屏幕空间补偿：×clamp(vd·0.10,0.55,2.6) 抵消透视收缩，÷length(modelMatrix[0].xyz) 抵消 group.scale/sizeK。\n6. 仅改 frontend/js/bio/GoldenPheasant.js，导出函数名与参数不变；回滚=把 IRIDESCENT_PLUMAGE 置 false。\n7. 已自检 JS 括号配平与注入 GLSL（vec4/mat4 列取/clamp/normalize）语法。",
+  "issue": {
+    "id": "pheasant-2",
+    "dimension": "material",
+    "title": "羽色用无虹彩的 Standard 材质：锦鸡的结构色（翠绿上背/钴蓝肩斑）被压成哑光色块；描边厚度写死常量",
+    "evidence": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "fillMat",
+      "quote": "function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }"
+    },
+    "why_wrong": "红腹锦鸡的翠绿上背与金属绿腰羽是**结构色**（羽毛羽小支的微纳结构干涉生色），随观察角从绿→铜→紫偏移；橙色披肩是强各向异性的'金丝'绒羽。`roughness:0.72, metalness:0.02` 的纯漫反射模型在物理上直接抹掉了这一特征，画面里锦鸡像刷了丙烯的塑料玩具。另外 `lineMat` 的 `transformed += normalize(normal) * 0.0032;` 是对象空间常量偏移，不随 `sizeK` 与视距补偿：雏鸟（sizeK<1）墨线细到消失，近景特写又糊成一团黑边。",
+    "goal": "给上背/腰/肩斑加视角相关的结构虹彩与绒羽 sheen；描边改为屏幕空间近似恒定宽度。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "fillMat / lineMat",
+      "approach": "1) `fillMat` 换 `MeshPhysicalMaterial({vertexColors:true, roughness:0.52, metalness:0.0, sheen:0.7, sheenRoughness:0.3, sheenColor:new THREE.Color(0xffd9a0), iridescence:0.6, iridescenceIOR:1.55, iridescenceThicknessRange:[180,420]})`；因 iridescence 强度无法由 vertexColors 驱动，把躯干拆成两个 mesh：主体（fillMat）+ '结构色区'覆层（上背/腰/肩斑的独立几何，用 `iridescence:1.0, roughness:0.28` 的 iriMat），覆层用 polygonOffset 防 z-fighting。2) `lineMat.onBeforeCompile` 里改为屏幕空间补偿：`float vd = -(modelViewMatrix*vec4(transformed,1.0)).z; transformed += normalize(normal)*0.0032*clamp(vd*0.10,0.55,2.6);` 并乘 `length(modelMatrix[0].xyz)` 抵消 group.scale。3) 羽片材质 `featherMat` 加 `sheen` 与轻微 `transmission` 边缘透光。",
+      "visible_effect": "转动镜头时锦鸡上背的翠绿会泛出金属绿→铜红的流动光泽，披肩橙羽在逆光下有一圈绒边亮晕；无论远观还是贴近，工笔墨线粗细一致不再糊/不再消失。",
+      "priority": 2,
+      "risk": "中。MeshPhysicalMaterial+iridescence 增加 shader 变体与移动端开销；用 `config.pheasant.hiQuality` 开关，低端机回退旧 fillMat。拆 mesh 会增加 draw call，需与 outline 合并策略一起评估。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：红腹锦鸡群。问题：羽色用无虹彩的 Standard 材质：锦鸡的结构色（翠绿上背/钴蓝肩斑）被压成哑光色块；描边厚度写死常量",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/pheasant-g2-mxkhmsmy/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g1-mxkhgmbw/tiger.html",
+  "createdAt": "2026-12-12T14:06:07.738Z",
+  "finishedAt": "2026-12-12T14:14:57.132Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 14320
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 22296
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "added": 200,
+      "removed": 11,
+      "newFile": false
+    }
+  ]
+}

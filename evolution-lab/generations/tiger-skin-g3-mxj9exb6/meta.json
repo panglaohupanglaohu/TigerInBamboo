@@ -1,0 +1,237 @@
+{
+  "genId": "tiger-skin-g3-mxj9exb6",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-2",
+  "gen": 3,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.6,
+  "stage_log": [
+    {
+      "t": "2026-12-11T17:28:17.442Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-11T17:28:17.444Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-11T17:28:17.445Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-11T17:28:17.445Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-11T17:30:16.969Z",
+      "msg": "patch apply failed: frontend/assets/swampTiger/tigerSkinV3.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-11T17:32:11.902Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-11T17:32:11.936Z",
+      "msg": "syntax gate failed (round 2)"
+    },
+    {
+      "t": "2026-12-11T17:32:57.705Z",
+      "msg": "patch apply failed: frontend/assets/swampTiger/tigerSkinV3.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-11T17:32:57.705Z",
+      "msg": "failed: no patch applied after 3 round(s)"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 119523,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13622,
+        "completion_tokens": 13596,
+        "total_tokens": 27218,
+        "prompt_tokens_details": {
+          "cached_tokens": 13618
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12017
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 40566,
+      "raw": "PLAN（≤8行）\n1. 新增模块级共享 uniform `SUNU`（uSunDir/uSunCol/uAmbient/uFogCol/uFade）与回滚开关 `LIT_TIGER`（`?tiger=basic` 即还原旧 MeshBasicMaterial 分支）。\n2. `coatMaterial`：填充壳改 `MeshLambertMaterial({fog:true})`，注入照旧；描边壳仍 Basic+fog:false，但加视深衰减 varying `vFade`，远端墨线向雾色淡出。\n3. 片元把写死的 `vec3(-.35,.75,.55)` 换成 wrapped diffuse：`mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol+uAmbient`，并接管 output chunk（自动探测 `opaque_fragment`/`output_fragment`）避免与 Lambert 自带光照重复。\n4. `drive(dt,t,runtime)` 每帧从场景 DirectionalLight/AmbientLight(或雾色/背景) 采样，写入视图空间太阳向、日色、环境色、雾色、淡出距离。\n5. 眼/鼻/耳/须材质开 `fog:true`，整只虎一起入雾淡出。\n6. 回滚：URL 加 `?tiger=basic`，或把 `LIT_TIGER` 常量改为 `false`。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst LEG_IDS = ['n52', 'n59', 'n66', 'n73'], PAW_IDS = ['n55', 'n62', 'n69', 'n76'];\n<<<REPLACE>>>\n// 回滚开关：URL 加 ?tiger=basic（或把下面改成 const LIT_TIGER = false）即还原成无光照、不吃雾的 MeshBasicMaterial\nconst LIT_TIGER = !(typeof location !== 'undefined' && /[?&]tiger=basic\\b/.test(location.search));\n// 场景光场共享 uniform：由 drive() 每帧从场景 DirectionalLight / AmbientLight / fog 采样写入，所有虎皮材质共用同一份引用\nconst SUNU = {\n  uSunDir: { value: new THREE.Vector3(-0.35, 0.75, 0.55).normalize() },\n  uSunCol: { value: new THREE.Color(0.22, 0.22, 0.22) },\n  uAmbient: { value: new THREE.Color(0.78, 0.78, 0.82) },\n  uFogCol: { value: new THREE.Color(INK.paper) },\n  uFade: { value: new THREE.Vector2(12, 46) },\n};\nconst LEG_IDS = ['n52', 'n59', 'n66', 'n73'], PAW_IDS = ['n55', 'n62', 'n69', 'n76'];\n<<<END>>>\n<<<SEARCH>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n  m.onBeforeCompile = shader => {\n    Object.assign(shader.uniforms, {\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n<<<REPLACE>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  // 描边壳永远是无光照 Basic（fog:false + 手动距离衰减）；填充壳吃场景光与雾\n  const m = (!isOutline && LIT_TIGER)\n    ? new THREE.MeshLambertMaterial({ color: 0xffffff, fog: true, side: THREE.FrontSide })\n    : new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n  m.onBeforeCompile = shader => {\n    Object.assign(shader.uniforms, {\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n      uSunDir: SUNU.uSunDir, uSunCol: SUNU.uSunCol, uAmbient: SUNU.uAmbient, uFogCol: SUNU.uFogCol, uFade: SUNU.uFade,\n<<<END>>>\n<<<SEARCH>>>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n        float lnH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n<<<REPLACE>>>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n        ${isOutline ? 'uniform vec2 uFade;varying float vFade;' : ''}\n        float lnH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n<<<END>>>\n<<<SEARCH>>>\n        transformed+=normalize(normal)*uOutline*press;\n        #endif` : ''}`);\n    if (isOutline) return;\n<<<REPLACE>>>\n        transformed+=normalize(normal)*uOutline*press;\n        #endif\n        ${isOutline ? `\n        // 远端墨线随视深淡出（向雾色靠），避免远处黑边糊成一团\n        vFade=1.-smoothstep(uFade.x,uFade.y,-(modelViewMatrix*vec4(transformed,1.0)).z);` : ''}`);\n    if (isOutline) {\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <common>', `#include <common>\n          uniform vec3 uFogCol;varying float vFade;`)\n        .replace('#include <map_fragment>', `\n          diffuseColor.rgb=mix(uFogCol,diffuseColor.rgb,clamp(vFade,0.,1.));`);\n      return;\n    }\n<<<END>>>\n<<<SEARCH>>>\n        uniform vec3 uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n<<<REPLACE>>>\n        uniform vec3 uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 114932,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 15264,
+        "completion_tokens": 13973,
+        "total_tokens": 29237,
+        "prompt_tokens_details": {
+          "cached_tokens": 13618
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10763
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:78\n        vFade=1.-smoothstep(uFade.x,uFade.y,-(modelViewMatrix*vec4(transformed,1.0)).z);` : ''}`);\n                                                                                                ^\n\nSyntaxError: Unexpected token ')'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 10,
+      "reasoning_chars": 35787,
+      "raw": "PLAN（修正版，≤8行）\n1. 上一版最后一段 SEARCH 写错（误把 uniform 赋值行当锚点）。本版全部锚点逐字取自原文。\n2. 新增 `LIT_TIGER` 开关（`?tiger=basic` 回滚）+ 共享 uniform `SUNU`（uSunDir/uSunCol/uAmbient/uFogCol/uFade）。\n3. `coatMaterial`：填充壳 `MeshLambertMaterial({fog:true})`；描边壳仍 Basic+fog:false，加 `vFade` 视深衰减。\n4. 片元用 `uSunDir/uSunCol/uAmbient` 做 wrapped diffuse（±15% 低对比），并在输出 chunk 前把 `outgoingLight` 改回自算结果，避免与 Lambert 内置光照重复。\n5. `drive(dt,t,runtime)` 每 0.25s 扫描场景 DirectionalLight/Ambient/Hemisphere，写入视图空间太阳向、日色、环境色、雾色与淡出距离。\n6. 眼/鼻/耳/须材质改 `fog:true`，整只虎一起入雾淡出。\n7. 回滚：URL 加 `?tiger=basic`，或把 `LIT_TIGER` 改成 `false`。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst LEG_IDS = ['n52', 'n59', 'n66', 'n73'], PAW_IDS = ['n55', 'n62', 'n69', 'n76'];\n<<<REPLACE>>>\n// 回滚开关：URL 加 ?tiger=basic（或把下面改成 const LIT_TIGER = false）即还原成无光照、不吃雾的 MeshBasicMaterial\nconst LIT_TIGER = !(typeof location !== 'undefined' && /[?&]tiger=basic\\b/.test(location.search));\n// 场景光场共享 uniform：由 drive() 每帧从场景 DirectionalLight / AmbientLight / fog 采样写入，所有虎皮材质共用同一份引用\nconst SUNU = {\n  uSunDir: { value: new THREE.Vector3(-0.35, 0.75, 0.55).normalize() },\n  uSunCol: { value: new THREE.Color(0.11, 0.11, 0.11) },\n  uAmbient: { value: new THREE.Color(0.88, 0.88, 0.9) },\n  uFogCol: { value: new THREE.Color(INK.paper) },\n  uFade: { value: new THREE.Vector2(12, 46) },\n};\nconst LEG_IDS = ['n52', 'n59', 'n66', 'n73'], PAW_IDS = ['n55', 'n62', 'n69', 'n76'];\n<<<END>>>\n<<<SEARCH>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n  m.onBeforeCompile = shader => {\n    Object.assign(shader.uniforms, {\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n<<<REPLACE>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  // 描边壳永远是无光照 Basic（fog:false + 手动视深衰减）；填充壳吃场景光与雾\n  const m = (!isOutline && LIT_TIGER)\n    ? new THREE.MeshLambertMaterial({ color: 0xffffff, fog: true, side: THREE.FrontSide })\n    : new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n  m.onBeforeCompile = shader => {\n    Object.assign(shader.uniforms, {\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n      uSunDir: SUNU.uSunDir, uSunCol: SUNU.uSunCol, uAmbient: SUNU.uAmbient, uFogCol: SUNU.uFogCol, uFade: SUNU.uFade,\n<<<END>>>\n<<<SEARCH>>>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n        float lnH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n<<<REPLACE>>>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n        ${isOutline ? 'uniform vec2 uFade;varying float vFade;' : ''}\n        float lnH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n<<<END>>>\n<<<SEARCH>>>\n        transformed+=normalize(normal)*uOutline*press;\n        #endif` : ''}`);\n    if (isOutline) return;\n<<<REPLACE>>>\n        transformed+=normalize(normal)*uOutline*press;\n        #endif\n        ${isOutline ? `\n        // 远端墨线随视深淡出（向雾色靠），避免远处黑边糊成一团\n        vFade=1.-smoothstep(uFade.x,uFade.y,-(modelViewMatrix*vec4(transformed,1.0)).z);` : ''}`);\n    if (isOutline) {\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <common>', `#include <common>\n          uniform vec3 uFogCol;varying float vFade;`)\n        .replace('#include <map_fragment>', `\n          diffuseColor.rgb=mix(uFogCol,diffuseColor.rgb,clamp(vFade,0.,1.));`);\n      return;\n    }\n<<<END>>>\n<<<SEARCH>>>\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n        varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<REPLACE>>>\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n        uniform vec3 uSunDir;uniform vec3 uSunCol;uniform vec3 uAmbient;\n        varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<END>>>\n<<<SEARCH>>>\n        float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n        col*=.9+.1*smoothstep(-.2,.2,l);\n        diffuseColor.rgb=col*diffuse;`);\n  };\n<<<REPLACE>>>\n        // 方向光跟随场景：wrapped diffuse，保持 ±15% 低对比不破没骨感\n        float ndl=dot(normalize(vViewN),uSunDir)*.5+.5;\n        col*=uAmbient+mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol;\n        diffuseColor.rgb=col*diffuse;`);\n    // 用上面自算的光照取代 Lambert 内置光照结果，避免二次受光（fog/tonemapping/colorspace 仍走原管线）\n    const outChunk = shader.fragmentShader.includes('#include <opaque_fragment>') ? '#include <opaque_fragment>' : '#include <output_fragment>';\n    if (shader.fragmentShader.includes(outChunk)) shader.fragmentShader = shader.fragmentShader.replace(outChunk, `outgoingLight=diffuseColor.rgb;\\n${outChunk}`);\n  };\n<<<END>>>\n<<<SEARCH>>>\n  const col = { eye: INK.eye, pupil: INK.ink, nose: INK.nose }[kind];\n  if (col) { m.color.set(col); return m; }\n<<<REPLACE>>>\n  m.fog = true; // 五官与外皮同处一个雾场，走远一起淡出\n  const col = { eye: INK.eye, pupil: INK.ink, nose: INK.nose }[kind];\n  if (col) { m.color.set(col); return m; }\n<<<END>>>\n<<<SEARCH>>>\n  const core = new THREE.MeshBasicMaterial({ color: '#F7F2E6', fog: false });\n  const ink = new THREE.MeshBasicMaterial({ color: INK.line, fog: false, side: THREE.BackSide });\n<<<REPLACE>>>\n  const core = new THREE.MeshBasicMaterial({ color: '#F7F2E6', fog: true });\n  const ink = new THREE.MeshBasicMaterial({ color: INK.line, fog: true, side: THREE.BackSide });\n<<<END>>>\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n    tiger.updateWorldMatrix(true, false);\n<<<REPLACE>>>\n  // ---- 场景光场采样：太阳方向/颜色、环境色、雾色、描边淡出距离 ----\n  const _sunW = new THREE.Vector3(), _lp = new THREE.Vector3(), _lt = new THREE.Vector3();\n  let _scene = null, _scanT = 0, _sun = null, _amb = null, _hemi = null;\n  const scanLights = scene => {\n    _sun = _amb = _hemi = null;\n    scene.traverse(o => {\n      if (o.isDirectionalLight && (!_sun || o.intensity > _sun.intensity)) _sun = o;\n      else if (o.isAmbientLight && (!_amb || o.intensity > _amb.intensity)) _amb = o;\n      else if (o.isHemisphereLight && (!_hemi || o.intensity > _hemi.intensity)) _hemi = o;\n    });\n  };\n  const sampleLightField = (dt, runtime) => {\n    if (!_scene) { for (let p = tiger; p; p = p.parent) if (p.isScene) { _scene = p; break; } }\n    if (!_scene) return;\n    _scanT -= dt; if (_scanT <= 0) { _scanT = 0.25; scanLights(_scene); }\n    const cam = runtime?.camera || _scene.getObjectByProperty('isCamera', true);\n    if (!cam || !cam.isCamera) return;\n    cam.updateMatrixWorld();\n    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();\n    if (_sun) {\n      _sun.getWorldPosition(_lp);\n      if (_sun.target) _sun.target.getWorldPosition(_lt); else _lt.set(0, 0, 0);\n      _sunW.copy(_lp).sub(_lt);\n      if (_sunW.lengthSq() < 1e-8) _sunW.set(-0.35, 0.75, 0.55);\n      SUNU.uSunDir.value.copy(_sunW).normalize().transformDirection(cam.matrixWorldInverse);\n      SUNU.uSunCol.value.copy(_sun.color).multiplyScalar(THREE.MathUtils.clamp(0.04 + 0.07 * _sun.intensity, 0.03, 0.24));\n    } else {\n      SUNU.uSunDir.value.set(-0.35, 0.75, 0.55).normalize().transformDirection(cam.matrixWorldInverse);\n      SUNU.uSunCol.value.setScalar(0.1);\n    }\n    // 环境色：场景环境光/天光染色；亮度保底 0.75，无光场景不至于全黑\n    let lvl = 0.88;\n    SUNU.uAmbient.value.setRGB(1, 1, 1);\n    if (_amb) { SUNU.uAmbient.value.copy(_amb.color); lvl = THREE.MathUtils.clamp(0.55 + 0.45 * _amb.intensity, 0.75, 1.0); }\n    if (_hemi) { SUNU.uAmbient.value.lerp(_hemi.color, 0.5); lvl = Math.max(lvl, THREE.MathUtils.clamp(0.6 + 0.4 * _hemi.intensity, 0.75, 1.0)); }\n    if (!_amb && !_hemi) {\n      const bg = _scene.fog?.color || (_scene.background && _scene.background.isColor ? _scene.background : null);\n      if (bg) SUNU.uAmbient.value.copy(bg);\n    }\n    SUNU.uAmbient.value.multiplyScalar(lvl);\n    if (_scene.fog) {\n      SUNU.uFogCol.value.copy(_scene.fog.color);\n      const near = _scene.fog.near || 0, far = _scene.fog.far || 60;\n      SUNU.uFade.value.set(near + (far - near) * 0.35, Math.max(near + 1, far * 0.95));\n    }\n  };\n\n  const drive = (dt, t, runtime) => {\n    sampleLightField(dt || 0, runtime);\n    tiger.updateWorldMatrix(true, false);\n<<<END>>>\n<<<SEARCH>>>\n    hideOld(true);\n    drive(dt || 0, t || 0);\n  };\n<<<REPLACE>>>\n    hideOld(true);\n    drive(dt || 0, t || 0, runtime);\n  };\n<<<END>>>"
+    },
+    {
+      "n": 3,
+      "latency_ms": 45768,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 18696,
+        "completion_tokens": 5593,
+        "total_tokens": 24289,
+        "prompt_tokens_details": {
+          "cached_tokens": 15260
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5232
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 18374,
+      "raw": "PLAN\n1. 上一版把 vFade 代码写成了嵌套模板字面量，导致外层模板未闭合（`#endif` 后的收尾反引号被吃掉）。\n2. 本次只修这一处：把嵌套的 `${isOutline ? \\` … \\` : ''}` 去掉，直接把 vFade 两行并入原有的 isOutline 模板内，保留原收尾 `` ` : ''}` `` + `` ` `` + `);`。\n3. 其余 round-2 改动（LIT_TIGER 开关、SUNU 共享 uniform、Lambert+fog、wrapped diffuse、outgoingLight 接管、五官/须 fog:true、drive 光场采样）已在文件中，无需重发。\n4. 回滚不变：URL 加 `?tiger=basic`，或把 `LIT_TIGER` 改为 `false`。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        #endif\n        ${isOutline ? `\n        // 远端墨线随视深淡出（向雾色靠），避免远处黑边糊成一团\n        vFade=1.-smoothstep(uFade.x,uFade.y,-(modelViewMatrix*vec4(transformed,1.0)).z);` : ''}`);\n<<<REPLACE>>>\n        #endif\n        // 远端墨线随视深淡出（向雾色靠），避免远处黑边糊成一团\n        vFade=1.-smoothstep(uFade.x,uFade.y,-(modelViewMatrix*vec4(transformed,1.0)).z);` : ''}`);\n<<<END>>>"
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "PLAN\n1. 上一版把 vFade 代码写成了嵌套模板字面量，导致外层模板未闭合（`#endif` 后的收尾反引号被吃掉）。\n2. 本次只修这一处：把嵌套的 `${isOutline ? \\` … \\` : ''}` 去掉，直接把 vFade 两行并入原有的 isOutline 模板内，保留原收尾 `` ` : ''}` `` + `` ` `` + `);`。\n3. 其余 round-2 改动（LIT_TIGER 开关、SUNU 共享 uniform、Lambert+fog、wrapped diffuse、outgoingLight 接管、五官/须 fog:true、drive 光场采样）已在文件中，无需重发。\n4. 回滚不变：URL 加 `?tiger=basic`，或把 `LIT_TIGER` 改为 `false`。",
+  "issue": {
+    "id": "tiger-skin-2",
+    "dimension": "material",
+    "title": "整只虎是无光照、不吃雾的 MeshBasicMaterial，只有一盏写死的方向光",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+    },
+    "why_wrong": "溪涧场景有空气透视与昼夜光照，而虎 `fog:false` 且不受任何场景光源影响，明暗只来自片元里那行 `float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55))); col*=.9+.1*smoothstep(-.2,.2,l);` —— 光向写死在视图空间，太阳转到哪都不变。结果：黄昏/林荫下背景压暗而虎依旧发亮，走进雾里不淡出，整体像一张贴在景深上的剪纸，破坏水墨的\"气\"。",
+    "goal": "保留水墨低对比，但让虎的方向光、环境色、雾都跟随场景",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "approach": "① 改 `new THREE.MeshLambertMaterial({fog:true, side:...})`，onBeforeCompile 注入照旧；② 新增共享 uniform `uSunDir`(vec3, view space)、`uSunCol`、`uAmbient`，在 `drive(dt,t,runtime)` 里从场景 DirectionalLight 取方向 `light.getWorldPosition().sub(target).transformDirection(camera.matrixWorldInverse)` 写入；③ 把写死的那行换成 wrapped diffuse：`float ndl=dot(normalize(vViewN),uSunDir)*.5+.5; col*=mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol;` 保持 ±15% 的低对比不破坏没骨感；④ 描边壳保持 `fog:false` 但乘一个随距离衰减的系数，避免远端黑边糊成团。"
+    },
+    "visible_effect": "黄昏时虎身整体压暗偏冷、林荫下出现明确的受光背/背光侧，走远或入雾时自然淡出，终于和竹石溪水处在同一个光场里。",
+    "priority": 1,
+    "risk": "中。Lambert 会引入 scene light 依赖，若场景无光会全黑——需保底 `uAmbient≥0.75`；回滚点=材质构造处保留 `?tiger=basic` 分支。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "coatMaterial",
+    "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g3-mxj9exb6/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-11T17:28:17.442Z",
+  "finishedAt": "2026-12-11T17:32:57.705Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 34289
+    }
+  ],
+  "inherited": [],
+  "error": "no patch applied after 3 round(s)"
+}

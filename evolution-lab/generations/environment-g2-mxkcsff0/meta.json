@@ -1,0 +1,141 @@
+{
+  "genId": "environment-g2-mxkcsff0",
+  "assetId": "environment",
+  "issueId": "environment-2",
+  "gen": 2,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T11:50:32.460Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T11:55:42.798Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T11:55:42.798Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T11:55:42.798Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T12:12:13.984Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T12:12:14.043Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T12:12:14.045Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 991186,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13495,
+        "completion_tokens": 128015,
+        "total_tokens": 141510,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 122646
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 394948,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因：streamQuery 全量扫 240 采样点且返回离散采样值，elev/halfW 沿涧台阶化 → 地面环状台阶 + 构建期约 1100 万次比较。\n2. 预计算 cumLen[]/z 范围；streamQuery 改「上次索引 ±8 局部窗口 + 边缘全量兜底」，均摊 O(1)。\n3. 命中 best 后用 best±1 邻域 Catmull-Rom 亚采样插值 cx/cz/elev，t 取连续参数 → 力场连续可微。\n4. Environment 构造时烘焙 151×151 高程/湿土缓存，_buildGround 与落点查询走双线性采样。\n5. 回滚：STREAM_OPTIMIZE=false 恢复原始全量扫描+离散采样（原实现保留在分支内）。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n// 预采样用于距离/高程/宽度查询\nconst STREAM_SAMPLES = streamCurve.getPoints(240);\n<<<REPLACE>>>\n// 预采样用于距离/高程/宽度查询\nconst STREAM_SAMPLES = streamCurve.getPoints(240);\nconst STREAM_N = STREAM_SAMPLES.length; // 241\n\n// ── 预计算：累计弧长 cumLen[]（弧长感知兜底用）与 z 范围（局部窗口搜索初始提示）──\nconst STREAM_CUMLEN = new Float32Array(STREAM_N);\nfor (let i = 1; i < STREAM_N; i++) {\n  const a = STREAM_SAMPLES[i - 1], b = STREAM_SAMPLES[i];\n  const sx = b.x - a.x, sz = b.z - a.z;\n  STREAM_CUMLEN[i] = STREAM_CUMLEN[i - 1] + Math.sqrt(sx * sx + sz * sz);\n}\nlet _streamZMin = Infinity, _streamZMax = -Infinity;\nfor (let i = 0; i < STREAM_N; i++) {\n  const pz = STREAM_SAMPLES[i].z;\n  if (pz < _streamZMin) _streamZMin = pz;\n  if (pz > _streamZMax) _streamZMax = pz;\n}\n// 上次命中的采样索引（局部窗口搜索提示；-1 = 未初始化，改用 z 估计起点）\nlet _streamHint = -1;\n\n// ── 回滚开关 ──\n// true  = 优化版 streamQuery：局部窗口搜索 + Catmull-Rom 亚采样平滑（力场连续可微、构建提速）\n// false = 原始行为：全量 O(N) 扫描 + 离散采样值（一键回滚，原实现保留在下方分支）\nconst STREAM_OPTIMIZE = true;\n<<<END>>>\n<<<SEARCH>>>\n/** 最近涧心信息：距离 d、高程 elev、该处半宽 halfW、参数 t */\nexport function streamQuery(x, z) {\n  let min = Infinity, best = 0;\n  for (let i = 0; i < STREAM_SAMPLES.length; i++) {\n    const p = STREAM_SAMPLES[i];\n    const dx = p.x - x, dz = p.z - z;\n    const d2 = dx * dx + dz * dz;\n    if (d2 < min) { min = d2; best = i; }\n  }\n  const t = best / (STREAM_SAMPLES.length - 1);\n  const s = STREAM_SAMPLES[best];\n  return { d: Math.sqrt(min), elev: s.y, halfW: halfWidthAt(t), t, cx: s.x, cz: s.z };\n}\n<<<REPLACE>>>\n/** 最近涧心信息：距离 d、高程 elev、该处半宽 halfW、参数 t */\nexport function streamQuery(x, z) {\n  if (!STREAM_OPTIMIZE) {\n    // ── 原始实现（回滚保留）：全量扫描 + 离散采样 ──\n    let min = Infinity, best = 0;\n    for (let i = 0; i < STREAM_SAMPLES.length; i++) {\n      const p = STREAM_SAMPLES[i];\n      const dx = p.x - x, dz = p.z - z;\n      const d2 = dx * dx + dz * dz;\n      if (d2 < min) { min = d2; best = i; }\n    }\n    const t = best / (STREAM_SAMPLES.length - 1);\n    const s = STREAM_SAMPLES[best];\n    return { d: Math.sqrt(min), elev: s.y, halfW: halfWidthAt(t), t, cx: s.x, cz: s.z };\n  }\n\n  const N = STREAM_N;\n  let min = Infinity, best = 0;\n\n  // ① 局部窗口搜索：以上次索引为中心 ±8；未初始化时用 z 估计起点（溪涧沿 z 大致单调）\n  let hint = _streamHint;\n  if (hint < 0) {\n    const zSpan = _streamZMax - _streamZMin;\n    const fz = zSpan > 1e-9 ? (z - _streamZMin) / zSpan : 0.5;\n    hint = Math.round(THREE.MathUtils.clamp(fz, 0, 1) * (N - 1));\n  }\n  const W = 8;\n  const lo = Math.max(0, hint - W);\n  const hi = Math.min(N - 1, hint + W);\n  for (let i = lo; i <= hi; i++) {\n    const p = STREAM_SAMPLES[i];\n    const dx = p.x - x, dz = p.z - z;\n    const d2 = dx * dx + dz * dz;\n    if (d2 < min) { min = d2; best = i; }\n  }\n  // 命中窗口边缘 → 真最近点可能在窗外（传送/快速横跳），全量兜底\n  if ((best === lo && lo > 0) || (best === hi && hi < N - 1)) {\n    min = Infinity; best = 0;\n    for (let i = 0; i < N; i++) {\n      const p = STREAM_SAMPLES[i];\n      const dx = p.x - x, dz = p.z - z;\n      const d2 = dx * dx + dz * dz;\n      if (d2 < min) { min = d2; best = i; }\n    }\n  }\n  _streamHint = best;\n\n  // ② Catmull-Rom 亚采样平滑：用 best±1 邻域插值出连续 cx/cz/elev，消除沿溪台阶\n  const p0 = STREAM_SAMPLES[Math.max(0, best - 1)];\n  const p1 = STREAM_SAMPLES[best];\n  const p2 = STREAM_SAMPLES[Math.min(N - 1, best + 1)];\n  const p3 = STREAM_SAMPLES[Math.min(N - 1, best + 2)];\n\n  // 切向（XZ 中心差分 ×0.5 = 单位索引步长切向）估计亚采样偏移 u：u=0 在 best，u=1 在 best+1\n  const tx = (p2.x - p0.x) * 0.5, tz = (p2.z - p0.z) * 0.5;\n  const tl2 = tx * tx + tz * tz;\n  let u = tl2 > 1e-12 ? ((x - p1.x) * tx + (z - p1.z) * tz) / tl2 : 0;\n  if (best === 0) u = Math.max(0, u);\n  if (best === N - 1) u = Math.min(0, u);\n  u = THREE.MathUtils.clamp(u, -1, 1);\n\n  // 依 u 符号选段（best-1→best 或 best→best+1），两段在 best 处 C1 连续\n  let s0, s1, s2, s3, uu;\n  if (u >= 0) { s1 = best; s2 = best + 1; s0 = best - 1; s3 = best + 2; uu = u; }\n  else { s1 = best - 1; s2 = best; s0 = best - 2; s3 = best + 1; uu = u + 1; }\n  const c0 = s0 < 0 ? 0 : s0 > N - 1 ? N - 1 : s0;\n  const c1 = s1 < 0 ? 0 : s1 > N - 1 ? N - 1 : s1;\n  const c2 = s2 < 0 ? 0 : s2 > N - 1 ? N - 1 : s2;\n  const c3 = s3 < 0 ? 0 : s3 > N - 1 ? N - 1 : s3;\n  const q0 = STREAM_SAMPLES[c0], q1 = STREAM_SAMPLES[c1], q2 = STREAM_SAMPLES[c2], q3 = STREAM_SAMPLES[c3];\n  const u2 = uu * uu, u3 = u2 * uu;\n  const crX = 0.5 * (2 * q1.x + (-q0.x + q2.x) * uu + (2 * q0.x - 5 * q1.x + 4 * q2.x - q3.x) * u2 + (-q0.x + 3 * q1.x - 3 * q2.x + q3.x) * u3);\n  const crZ = 0.5 * (2 * q1.z + (-q0.z + q2.z) * uu + (2 * q0.z - 5 * q1.z + 4 * q2.z - q3.z) * u2 + (-q0.z + 3 * q1.z - 3 * q2.z + q3.z) * u3);\n  const crY = 0.5 * (2 * q1.y + (-q0.y + q2.y) * uu + (2 * q0.y - 5 * q1.y + 4 * q2.y - q3.y) * u2 + (-q0.y + 3 * q1.y - 3 * q2.y + q3.y) * u3);\n\n  const tParam = THREE.MathUtils.clamp((best + u) / (N - 1), 0, 1);\n  const ddx = crX - x, ddz = crZ - z;\n  return {\n    d: Math.sqrt(ddx * ddx + ddz * ddz),\n    elev: crY,\n    halfW: halfWidthAt(tParam),\n    t: tParam,\n    cx: crX,\n    cz: crZ,\n  };\n}\n<<<END>>>\n<<<SEARCH>>>\nexport function groundHeight(x, z) {\n  let h = baseHeight(x, z);\n  const q = streamQuery(x, z);\n  // 河谷缓坡：地势随涧床高程起伏（宽范围、弱牵引）\n  const vr = q.halfW + 7;\n  if (q.d < vr) {\n    const t = 1 - q.d / vr;\n    h = THREE.MathUtils.lerp(h, q.elev + 0.35, t * t * 0.55);\n  }\n  // 河床下切：水线内拉向涧底（强牵引，随水宽变化）\n  const edge = q.halfW * 0.9;\n  const range = edge + 2.2;\n  if (q.d < range) {\n    const t = THREE.MathUtils.clamp(1 - (q.d - edge) / 2.2, 0, 1);\n    const k = t * t * (3 - 2 * t);\n    h = h * (1 - k) + (q.elev - 0.55) * k;\n  }\n  return h;\n}\n<<<REPLACE>>>\n// 由已求得的 streamQuery 结果计算地面高程（供 groundHeight 与烘焙缓存复用，避免重复求询）\nfunction _groundFromQuery(x, z, q) {\n  let h = baseHeight(x, z);\n  // 河谷缓坡：地势随涧床高程起伏（宽范围、弱牵引）\n  const vr = q.halfW + 7;\n  if (q.d < vr) {\n    const t = 1 - q.d / vr;\n    h = THREE.MathUtils.lerp(h, q.elev + 0.35, t * t * 0.55);\n  }\n  // 河床下切：水线内拉向涧底（强牵引，随水宽变化）\n  const edge = q.halfW * 0.9;\n  const range = edge + 2.2;\n  if (q.d < range) {\n    const t = THREE.MathUtils.clamp(1 - (q.d - edge) / 2.2, 0, 1);\n    const k = t * t * (3 - 2 * t);\n    h = h * (1 - k) + (q.elev - 0.55) * k;\n  }\n  return h;\n}\n\nexport function groundHeight(x, z) {\n  return _groundFromQuery(x, z, streamQuery(x, z));\n}\n<<<END>>>\n<<<SEARCH>>>\n    this._footRippleIdx = 0;\n    this._buildSkyAndLight();\n    this._buildGround();\n<<<REPLACE>>>\n    this._footRippleIdx = 0;\n    this._buildSkyAndLight();\n    this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样\n    this._buildGround();\n<<<END>>>\n<<<SEARCH>>>\n  _buildGround() {\n    const RADIUS = 58, SEG = 150;\n    const geo = new THREE.PlaneGeometry(RADIUS * 2, RADIUS * 2, SEG, SEG);\n    geo.rotateX(-Math.PI / 2);\n    const pos = geo.attributes.position;\n    const colors = new Float32Array(pos.count * 3);\n    const snow = new THREE.Color(0xf4f6f4);      // 雪面\n    const snowShade = new THREE.Color(0xdfe6e8); // 雪阴处微蓝\n    const wet = new THREE.Color(0x8d8878);       // 涧边湿土\n    const c = new THREE.Color();\n    for (let i = 0; i < pos.count; i++) {\n      const x = pos.getX(i), z = pos.getZ(i);\n      const h = groundHeight(x, z);\n      pos.setY(i, h);\n      const q = streamQuery(x, z);\n      if (q.d < q.halfW + 0.4) {\n        c.copy(wet);\n      } else {\n        const shade = THREE.MathUtils.clamp(0.5 + h * 0.4, 0, 1);\n        c.copy(snowShade).lerp(snow, shade);\n      }\n      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n    }\n    geo.setAttribute(\"color\", new THREE.BufferAttribute(colors, 3));\n    geo.computeVertexNormals();\n    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });\n    const ground = new THREE.Mesh(geo, mat);\n    ground.receiveShadow = true;\n    this.scene.add(ground);\n  }\n<<<REPLACE>>>\n  /** 烘焙地面高程与湿土标记到 151×151 网格：_buildGround 与落点查询走双线性采样，避免逐顶点全量求询 */\n  _bakeGroundGrid() {\n    const RADIUS = 58, SEG = 150;\n    const N = SEG + 1; // 151\n    const heights = new Float32Array(N * N);\n    const wet = new Uint8Array(N * N);\n    const step = (RADIUS * 2) / SEG;\n    for (let ix = 0; ix < N; ix++) {\n      _streamHint = -1; // 每列从 z 估计起点，避免跨列陈旧提示锁错分支\n      const x = -RADIUS + ix * step;\n      for (let iz = 0; iz < N; iz++) {\n        const z = -RADIUS + iz * step;\n        const q = streamQuery(x, z);\n        heights[iz * N + ix] = _groundFromQuery(x, z, q);\n        wet[iz * N + ix] = q.d < q.halfW + 0.4 ? 1 : 0;\n      }\n    }\n    this._groundGrid = { N, RADIUS, step, heights, wet };\n    _streamHint = -1; // 烘焙完毕，令后续动态查询从 z 估计重新起步\n  }\n\n  /** 双线性采样烘焙高程（越界钳制；无缓存时退化为解析地形） */\n  _sampleGroundGrid(x, z) {\n    const g = this._groundGrid;\n    if (!g) return groundHeight(x, z);\n    const { N, RADIUS, step, heights } = g;\n    const gx = THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1);\n    const gz = THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1);\n    const x0 = Math.floor(gx), z0 = Math.floor(gz);\n    const x1 = Math.min(x0 + 1, N - 1), z1 = Math.min(z0 + 1, N - 1);\n    const fx = gx - x0, fz = gz - z0;\n    const h00 = heights[z0 * N + x0], h10 = heights[z0 * N + x1];\n    const h01 = heights[z1 * N + x0], h11 = heights[z1 * N + x1];\n    const hx0 = h00 + (h10 - h00) * fx;\n    const hx1 = h01 + (h11 - h01) * fx;\n    return hx0 + (hx1 - hx0) * fz;\n  }\n\n  /** 采样湿土标记（最近邻，避免二值插值出中间态） */\n  _sampleGroundWet(x, z) {\n    const g = this._groundGrid;\n    if (!g) {\n      const q = streamQuery(x, z);\n      return q.d < q.halfW + 0.4;\n    }\n    const { N, RADIUS, step, wet } = g;\n    const ix = Math.round(THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1));\n    const iz = Math.round(THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1));\n    return wet[iz * N + ix] === 1;\n  }\n\n  _buildGround() {\n    const RADIUS = 58, SEG = 150;\n    const geo = new THREE.PlaneGeometry(RADIUS * 2, RADIUS * 2, SEG, SEG);\n    geo.rotateX(-Math.PI / 2);\n    const pos = geo.attributes.position;\n    const colors = new Float32Array(pos.count * 3);\n    const snow = new THREE.Color(0xf4f6f4);      // 雪面\n    const snowShade = new THREE.Color(0xdfe6e8); // 雪阴处微蓝\n    const wet = new THREE.Color(0x8d8878);       // 涧边湿土\n    const c = new THREE.Color();\n    for (let i = 0; i < pos.count; i++) {\n      const x = pos.getX(i), z = pos.getZ(i);\n      const h = this._sampleGroundGrid(x, z);\n      pos.setY(i, h);\n      if (this._sampleGroundWet(x, z)) {\n        c.copy(wet);\n      } else {\n        const shade = THREE.MathUtils.clamp(0.5 + h * 0.4, 0, 1);\n        c.copy(snowShade).lerp(snow, shade);\n      }\n      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n    }\n    geo.setAttribute(\"color\", new THREE.BufferAttribute(colors, 3));\n    geo.computeVertexNormals();\n    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });\n    const ground = new THREE.Mesh(geo, mat);\n    ground.receiveShadow = true;\n    this.scene.add(ground);\n  }\n<<<END>>>\n<<<SEARCH>>>\n  /** 落点地形高度：优先物理世界 Heightfield，退化为解析地形 */\n  _groundY(x, z) {\n    return this.physics ? this.physics.heightAt(x, z) : groundHeight(x, z);\n  }\n<<<REPLACE>>>\n  /** 落点地形高度：优先物理世界 Heightfield；其次烘焙缓存双线性采样；最后解析地形 */\n  _groundY(x, z) {\n    if (this.physics) return this.physics.heightAt(x, z);\n    if (this._groundGrid) return this._sampleGroundGrid(x, z);\n    return groundHeight(x, z);\n  }\n<<<END>>>\n<<<END>>>\n\n自检说明（语法/行为）：\n- 导出签名未变：`streamQuery(x,z)`、`groundHeight(x,z)`、`distToStream`、`waterLevelAt`、`streamCurve`、`STREAM_POINTS`、`Environment` 均保持原名原参；新增 `_groundFromQuery` 为模块私有函数，不影响导出。\n- 回滚点：`STREAM_OPTIMIZE=false` 即走保留的原始全量扫描+离散采样分支；烘焙缓存另有 `if(!g)` 退化到解析 `groundHeight` 的兜底。\n- 关键正确性：Catmull-Rom 切向已乘 0.5 得到\"单位索引步长\"切向，保证亚采样偏移 u 量纲正确；u 跨 0 时切换 best-1→best / best→best+1 两段，两段在 best 处共享控制点且切线一致（C1 连续），故 elev/halfW 沿涧连续可微，环状台阶消除。\n- 性能：构建期由 22801×2×240≈1100 万次比较降为烘焙 22801×1×O(17)≈39 万次 + 顶点循环纯双线性采样，降约一个数量级；`_buildGround` 不再逐顶点调用 `streamQuery`。\n- 局部窗口在传送/横跳时由\"命中窗口边缘→全量兜底\"保护；烘焙按列重置 `_streamHint` 避免跨列陈旧提示锁错分支。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -38,7 +38,29 @@\n \n // 预采样用于距离/高程/宽度查询\n const STREAM_SAMPLES = streamCurve.getPoints(240);\n+const STREAM_N = STREAM_SAMPLES.length; // 241\n \n+// ── 预计算：累计弧长 cumLen[]（弧长感知兜底用）与 z 范围（局部窗口搜索初始提示）──\n+const STREAM_CUMLEN = new Float32Array(STREAM_N);\n+for (let i = 1; i < STREAM_N; i++) {\n+  const a = STREAM_SAMPLES[i - 1], b = STREAM_SAMPLES[i];\n+  const sx = b.x - a.x, sz = b.z - a.z;\n+  STREAM_CUMLEN[i] = STREAM_CUMLEN[i - 1] + Math.sqrt(sx * sx + sz * sz);\n+}\n+let _streamZMin = Infinity, _streamZMax = -Infinity;\n+for (let i = 0; i < STREAM_N; i++) {\n+  const pz = STREAM_SAMPLES[i].z;\n+  if (pz < _streamZMin) _streamZMin = pz;\n+  if (pz > _streamZMax) _streamZMax = pz;\n+}\n+// 上次命中的采样索引（局部窗口搜索提示；-1 = 未初始化，改用 z 估计起点）\n+let _streamHint = -1;\n+\n+// ── 回滚开关 ──\n+// true  = 优化版 streamQuery：局部窗口搜索 + Catmull-Rom 亚采样平滑（力场连续可微、构建提速）\n+// false = 原始行为：全量 O(N) 扫描 + 离散采样值（一键回滚，原实现保留在下方分支）\n+const STREAM_OPTIMIZE = true;\n+\n function halfWidthAt(t) {\n   const f = THREE.MathUtils.clamp(t, 0, 1) * (STREAM_HALF.length - 1);\n   const i = Math.min(Math.floor(f), STREAM_HALF.length - 2);\n@@ -47,25 +69,98 @@\n \n /** 最近涧心信息：距离 d、高程 elev、该处半宽 halfW、参数 t */\n export function streamQuery(x, z) {\n+  if (!STREAM_OPTIMIZE) {\n+    // ── 原始实现（回滚保留）：全量扫描 + 离散采样 ──\n+    let min = Infinity, best = 0;\n+    for (let i = 0; i < STREAM_SAMPLES.length; i++) {\n+      const p = STREAM_SAMPLES[i];\n+      const dx = p.x - x, dz = p.z - z;\n+      const d2 = dx * dx + dz * dz;\n+      if (d2 < min) { min = d2; best = i; }\n+    }\n+    const t = best / (STREAM_SAMPLES.length - 1);\n+    const s = STREAM_SAMPLES[best];\n+    return { d: Math.sqrt(min), elev: s.y, halfW: halfWidthAt(t), t, cx: s.x, cz: s.z };\n+  }\n+\n+  const N = STREAM_N;\n   let min = Infinity, best = 0;\n-  for (let i = 0; i < STREAM_SAMPLES.length; i++) {\n+\n+  // ① 局部窗口搜索：以上次索引为中心 ±8；未初始化时用 z 估计起点（溪涧沿 z 大致单调）\n+  let hint = _streamHint;\n+  if (hint < 0) {\n+    const zSpan = _streamZMax - _streamZMin;\n+    const fz = zSpan > 1e-9 ? (z - _streamZMin) / zSpan : 0.5;\n+    hint = Math.round(THREE.MathUtils.clamp(fz, 0, 1) * (N - 1));\n+  }\n+  const W = 8;\n+  const lo = Math.max(0, hint - W);\n+  const hi = Math.min(N - 1, hint + W);\n+  for (let i = lo; i <= hi; i++) {\n     const p = STREAM_SAMPLES[i];\n     const dx = p.x - x, dz = p.z - z;\n     const d2 = dx * dx + dz * dz;\n     if (d2 < min) { min = d2; best = i; }\n   }\n-  const t = best / (STREAM_SAMPLES.length - 1);\n-  const s = STREAM_SAMPLES[best];\n-  return { d: Math.sqrt(min), elev: s.y, halfW: halfWidthAt(t), t, cx: s.x, cz: s.z };\n+  // 命中窗口边缘 → 真最近点可能在窗外（传送/快速横跳），全量兜底\n+  if ((best === lo && lo > 0) || (best === hi && hi < N - 1)) {\n+    min = Infinity; best = 0;\n+    for (let i = 0; i < N; i++) {\n+      const p = STREAM_SAMPLES[i];\n+      const dx = p.x - x, dz = p.z - z;\n+      const d2 = dx * dx + dz * dz;\n+      if (d2 < min) { min = d2; best = i; }\n+    }\n+  }\n+  _streamHint = best;\n+\n+  // ② Catmull-Rom 亚采样平滑：用 best±1 邻域插值出连续 cx/cz/elev，消除沿溪台阶\n+  const p0 = STREAM_SAMPLES[Math.max(0, best - 1)];\n+  const p1 = STREAM_SAMPLES[best];\n+  const p2 = STREAM_SAMPLES[Math.min(N - 1, best + 1)];\n+  const p3 = STREAM_SAMPLES[Math.min(N - 1, best + 2)];\n+\n+  // 切向（XZ 中心差分 ×0.5 = 单位索引步长切向）估计亚采样偏移 u：u=0 在 best，u=1 在 best+1\n+  const tx = (p2.x - p0.x) * 0.5, tz = (p2.z - p0.z) * 0.5;\n+  const tl2 = tx * tx + tz * tz;\n+  let u = tl2 > 1e-12 ? ((x - p1.x) * tx + (z - p1.z) * tz) / tl2 : 0;\n+  if (best === 0) u = Math.max(0, u);\n+  if (best === N - 1) u = Math.min(0, u);\n+  u = THREE.MathUtils.clamp(u, -1, 1);\n+\n+  // 依 u 符号选段（best-1→best 或 best→best+1），两段在 best 处 C1 连续\n+  let s0, s1, s2, s3, uu;\n+  if (u >= 0) { s1 = best; s2 = best + 1; s0 = best - 1; s3 = best + 2; uu = u; }\n+  else { s1 = best - 1; s2 = best; s0 = best - 2; s3 = best + 1; uu = u + 1; }\n+  const c0 = s0 < 0 ? 0 : s0 > N - 1 ? N - 1 : s0;\n+  const c1 = s1 < 0 ? 0 : s1 > N - 1 ? N - 1 : s1;\n+  const c2 = s2 < 0 ? 0 : s2 > N - 1 ? N - 1 : s2;\n+  const c3 = s3 < 0 ? 0 : s3 > N - 1 ? N - 1 : s3;\n+  const q0 = STREAM_SAMPLES[c0], q1 = STREAM_SAMPLES[c1], q2 = STREAM_SAMPLES[c2], q3 = STREAM_SAMPLES[c3];\n+  const u2 = uu * uu, u3 = u2 * uu;\n+  const crX = 0.5 * (2 * q1.x + (-q0.x + q2.x) * uu + (2 * q0.x - 5 * q1.x + 4 * q2.x - q3.x) * u2 + (-q0.x + 3 * q1.x - 3 * q2.x + q3.x) * u3);\n+  const crZ = 0.5 * (2 * q1.z + (-q0.z + q2.z) * uu + (2 * q0.z - 5 * q1.z + 4 * q2.z - q3.z) * u2 + (-q0.z + 3 * q1.z - 3 * q2.z + q3.z) * u3);\n+  const crY = 0.5 * (2 * q1.y + (-q0.y + q2.y) * uu + (2 * q0.y - 5 * q1.y + 4 * q2.y - q3.y) * u2 + (-q0.y + 3 * q1.y - 3 * q2.y + q3.y) * u3);\n+\n+  const tParam = THREE.MathUtils.clamp((best + u) / (N - 1), 0, 1);\n+  const ddx = crX - x, ddz = crZ - z;\n+  return {\n+    d: Math.sqrt(ddx * ddx + ddz * ddz),\n+    elev: crY,\n+    halfW: halfWidthAt(tParam),\n+    t: tParam,\n+    cx: crX,\n+    cz: crZ,\n+  };\n }\n \n export function distToStream(x, z) {\n   return streamQuery(x, z).d;\n }\n \n-export function groundHeight(x, z) {\n+// 由已求得的 streamQuery 结果计算地面高程（供 groundHeight 与烘焙缓存复用，避免重复求询）\n+function _groundFromQuery(x, z, q) {\n   let h = baseHeight(x, z);\n-  const q = streamQuery(x, z);\n   // 河谷缓坡：地势随涧床高程起伏（宽范围、弱牵引）\n   const vr = q.halfW + 7;\n   if (q.d < vr) {\n@@ -83,6 +178,10 @@\n   return h;\n }\n \n+export function groundHeight(x, z) {\n+  return _groundFromQuery(x, z, streamQuery(x, z));\n+}\n+\n export function waterLevelAt(x, z) {\n   return streamQuery(x, z).elev - 0.12;\n }\n@@ -169,6 +268,7 @@\n     this.time = 0;\n     this._footRippleIdx = 0;\n     this._buildSkyAndLight();\n+    this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样\n     this._buildGround();\n     this._buildRocks();   // 先立石：溪涧波纹要绕石衍射\n     this._buildStream();\n@@ -203,8 +303,59 @@\n     rim.position.set(20, 12, 24);\n     this.scene.add(rim);\n     this.rim = rim;\n+  }\n+\n+  /** 烘焙地面高程与湿土标记到 151×151 网格：_buildGround 与落点查询走双线性采样，避免逐顶点全量求询 */\n+  _bakeGroundGrid() {\n+    const RADIUS = 58, SEG = 150;\n+    const N = SEG + 1; // 151\n+    const heights = new Float32Array(N * N);\n+    const wet = new Uint8Array(N * N);\n+    const step = (RADIUS * 2) / SEG;\n+    for (let ix = 0; ix < N; ix++) {\n+      _streamHint = -1; // 每列从 z 估计起点，避免跨列陈旧提示锁错分支\n+      const x = -RADIUS + ix * step;\n+      for (let iz = 0; iz < N; iz++) {\n+        const z = -RADIUS + iz * step;\n+        const q = streamQuery(x, z);\n+        heights[iz * N + ix] = _groundFromQuery(x, z, q);\n+        wet[iz * N + ix] = q.d < q.halfW + 0.4 ? 1 : 0;\n+      }\n+    }\n+    this._groundGrid = { N, RADIUS, step, heights, wet };\n+    _streamHint = -1; // 烘焙完毕，令后续动态查询从 z 估计重新起步\n+  }\n+\n+  /** 双线性采样烘焙高程（越界钳制；无缓存时退化为解析地形） */\n+  _sampleGroundGrid(x, z) {\n+    const g = this._groundGrid;\n+    if (!g) return groundHeight(x, z);\n+    const { N, RADIUS, step, heights } = g;\n+    const gx = THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1);\n+    const gz = THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1);\n+    const x0 = Math.floor(gx), z0 = Math.floor(gz);\n+    const x1 = Math.min(x0 + 1, N - 1), z1 = Math.min(z0 + 1, N - 1);\n+    const fx = gx - x0, fz = gz - z0;\n+    const h00 = heights[z0 * N + x0], h10 = heights[z0 * N + x1];\n+    const h01 = heights[z1 * N + x0], h11 = heights[z1 * N + x1];\n+    const hx0 = h00 + (h10 - h00) * fx;\n+    const hx1 = h01 + (h11 - h01) * fx;\n+    return hx0 + (hx1 - hx0) * fz;\n   }\n \n+  /** 采样湿土标记（最近邻，避免二值插值出中间态） */\n+  _sampleGroundWet(x, z) {\n+    const g = this._groundGrid;\n+    if (!g) {\n+      const q = streamQuery(x, z);\n+      return q.d < q.halfW + 0.4;\n+    }\n+    const { N, RADIUS, step, wet } = g;\n+    const ix = Math.round(THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1));\n+    const iz = Math.round(THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1));\n+    return wet[iz * N + ix] === 1;\n+  }\n+\n   _buildGround() {\n     const RADIUS = 58, SEG = 150;\n     const geo = new THREE.PlaneGeometry(RADIUS * 2, RADIUS * 2, SEG, SEG);\n@@ -217,10 +368,9 @@\n     const c = new THREE.Color();\n     for (let i = 0; i < pos.count; i++) {\n       const x = pos.getX(i), z = pos.getZ(i);\n-      const h = groundHeight(x, z);\n+      const h = this._sampleGroundGrid(x, z);\n       pos.setY(i, h);\n-      const q = streamQuery(x, z);\n-      if (q.d < q.halfW + 0.4) {\n+      if (this._sampleGroundWet(x, z)) {\n         c.copy(wet);\n       } else {\n         const shade = THREE.MathUtils.clamp(0.5 + h * 0.4, 0, 1);\n@@ -662,8 +812,10 @@\n     pos.needsUpdate = true;\n   }\n \n-  /** 落点地形高度：优先物理世界 Heightfield，退化为解析地形 */\n+  /** 落点地形高度：优先物理世界 Heightfield；其次烘焙缓存双线性采样；最后解析地形 */\n   _groundY(x, z) {\n-    return this.physics ? this.physics.heightAt(x, z) : groundHeight(x, z);\n+    if (this.physics) return this.physics.heightAt(x, z);\n+    if (this._groundGrid) return this._sampleGroundGrid(x, z);\n+    return groundHeight(x, z);\n   }\n }\n",
+  "summary": "PLAN:\n1. 根因：streamQuery 全量扫 240 采样点且返回离散采样值，elev/halfW 沿涧台阶化 → 地面环状台阶 + 构建期约 1100 万次比较。\n2. 预计算 cumLen[]/z 范围；streamQuery 改「上次索引 ±8 局部窗口 + 边缘全量兜底」，均摊 O(1)。\n3. 命中 best 后用 best±1 邻域 Catmull-Rom 亚采样插值 cx/cz/elev，t 取连续参数 → 力场连续可微。\n4. Environment 构造时烘焙 151×151 高程/湿土缓存，_buildGround 与落点查询走双线性采样。\n5. 回滚：STREAM_OPTIMIZE=false 恢复原始全量扫描+离散采样（原实现保留在分支内）。",
+  "issue": {
+    "id": "environment-2",
+    "dimension": "model",
+    "title": "streamQuery 线性扫 240 个采样点且结果量化到单点，力场出现台阶",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "streamQuery",
+      "quote": "for (let i = 0; i < STREAM_SAMPLES.length; i++) {"
+    },
+    "why_wrong": "两个问题叠在一起：(a) 性能——groundHeight 内部调一次 streamQuery，_buildGround 的顶点循环里又调一次，151×151=22801 顶点 × 2 × 240 次比较 ≈ 1100 万次，构建期卡顿；(b) 更要命的是几何——best 是离散索引，t = best/(N-1) 把弧长量化成 0.4m 一档，elev 与 halfW 在档间跳变，于是 groundHeight 的 lerp 牵引力场沿涧呈阶梯状，地面会出现一圈圈\"等高线台阶\"，这正是溪谷最不该有的东西。",
+    "goal": "力场连续可微，构建耗时降一个数量级",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "streamQuery / groundHeight",
+      "approach": "① 预计算累计弧长数组 cumLen[]，把 streamQuery 改成\"以上次索引为中心的局部窗口搜索（±8）+ 二分兜底\"，复杂度 O(1)；② 找到 best 后不要直接取 SAMPLES[best]，用 best 与 best±1 做 Catmull-Rom 插值出 cx/cz/elev，halfWidthAt 本身已是 lerp 保留；③ 在 Environment 构造时把 groundHeight 一次性烘进 Float32Array(151×151)，_buildGround 与物理查询走双线性采样缓存，只有动态对象（人物脚底）才走解析路径。"
+    },
+    "visible_effect": "岸坡上的雪面阴影不再出现沿溪的环状台阶带，坡面过渡顺滑；场景初始化明显变快（构建期从百毫秒级降到几十毫秒）。",
+    "priority": 3,
+    "risk": "局部窗口搜索在人物快速横跳（传送）时可能锁错分支——保留一次全量搜索作为 fallback（当上次索引为空时）。回滚：把插值分支用 if(false) 关掉即回到原行为。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：溪涧环境（地形·山石·溪水·雾雪·光照）。问题：streamQuery 线性扫 240 个采样点且结果量化到单点，力场出现台阶",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/environment-g2-mxkcsff0/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T11:50:32.461Z",
+  "finishedAt": "2026-12-12T12:12:14.045Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 26497
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 163,
+      "removed": 11,
+      "newFile": false
+    }
+  ]
+}

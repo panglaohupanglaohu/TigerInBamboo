@@ -1,0 +1,303 @@
+{
+  "genId": "tiger-skin-g17-mxjru0yz",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 17,
+  "parent": "tiger-skin-g16-mxjrj4lp",
+  "status": "failed",
+  "progress": 0.8,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:03:55.115Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:03:55.116Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:03:55.117Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:03:55.117Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:04:54.998Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:04:55.037Z",
+      "msg": "syntax gate failed (round 1, base=fresh)"
+    },
+    {
+      "t": "2026-12-12T02:05:33.640Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:05:33.679Z",
+      "msg": "syntax gate failed (round 2, base=incremental)"
+    },
+    {
+      "t": "2026-12-12T02:06:47.284Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:06:47.324Z",
+      "msg": "syntax gate failed (round 3, base=incremental)"
+    },
+    {
+      "t": "2026-12-12T02:06:47.324Z",
+      "msg": "failed: no patch applied after 3 round(s): [stdin]:4\n  }\n  ^\n\nSyntaxError: Unexpected token '}'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:9"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 59880,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 9899,
+        "completion_tokens": 6069,
+        "total_tokens": 15968,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4046
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:4\n  }\n  ^\n\nSyntaxError: Unexpected token '}'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 13629,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）\n1. 破损根因在“模型坐标计算”：旧 body 关节增量可把体轴转到近竖直（walk-top/pounce-top 细长黑柱），root 骨骼残留非均匀缩放（压扁/拉长），肩胛骨尖被甩太远把肩背蒙皮拉成黑条（t16u）。\n2. 在 `drive` 前新增三个纯几何守卫函数 + 一个总开关 `SHAPE_GUARD_ON`（含各自阈值常量）。\n3. 守卫1：体轴（头→尾）与水平面夹角超限即绕身体 pivot 转回，杜绝竖直细柱。\n4. 守卫2：root 骨骼最终缩放相对 rest 各向同性化，抹平残留压扁/单向拉长（幼虎）。\n5. 守卫3：肩胛/髋骨尖位移钳在 `L0*(1+GIRDLE_MAX)` 内，肩背不再被拉出黑条。\n6. 只改 `drive` 内部与新增局部常量，导出签名、骨骼名、步态/IK/尾部逻辑全不动。\n7. 回滚：把 `SHAPE_GUARD_ON` 改为 `false`（或删三处 `if (SHAPE_GUARD_ON)` 块）即完全恢复 g16 行为。\n8. 外壳（白边）与蒙皮绑定未触碰，避免引入新碎片。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; } };\n  tiger.userData.tigerV3 = api;\n\n  const drive = (dt, t) => {\n<<<REPLACE>>>\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; } };\n  tiger.userData.tigerV3 = api;\n\n  // ---- 形状硬门（坐标计算层，可回滚）----\n  // SHAPE_GUARD_ON = false 即完全恢复 g16 行为（三处守卫全部短路，其余逻辑零改动）。\n  const SHAPE_GUARD_ON = true;\n  const AXIS_MAX_TILT = 0.62;    // 体轴（头→尾）与水平面最大夹角：杜绝 walk-top / pounce-top 的\"竖直细长黑柱\"\n  const ROOT_SCALE_TOL = 1.06;   // root 骨骼缩放相对 rest 的各向同性容差：抹平压扁贴地 / 单向拉长\n  const GIRDLE_MAX = 0.55;       // 肩胛/髋骨尖相对骨根的位移上限（×L0）：肩背不再被拉成黑条（t16u）\n  const _gAx = new THREE.Vector3(), _gWant = new THREE.Vector3(), _gQ = new THREE.Quaternion();\n  const _gR = new THREE.Matrix4(), _gP = new THREE.Vector3(), _gS = new THREE.Vector3(), _gQ2 = new THREE.Quaternion();\n  // 守卫1：体轴回正。绕身体 pivot 旋转，把超出水平容差的俯仰/横滚转回去；yaw 与体长不变。\n  const clampBodyAxis = (M, pivot) => {\n    const ax = _gAx.set(0, 0, 1).transformDirection(M);\n    if (ax.lengthSq() < 1e-8) return;\n    ax.normalize();\n    const hl = Math.hypot(ax.x, ax.z);\n    if (hl < 1e-4) return;                       // 完全竖直：交给 yaw 保持，不做退化旋转\n    const maxUp = AXIS_MAX_TILT * hl;\n    if (Math.abs(ax.y) <= maxUp) return;\n    _gWant.set(ax.x, Math.sign(ax.y) * maxUp, ax.z).normalize();\n    _gQ.setFromUnitVectors(ax, _gWant);\n    _gR.makeRotationFromQuaternion(_gQ);\n    _gP.set(pivot.x, pivot.y, pivot.z);\n    M.premultiply(new THREE.Matrix4().makeTranslation(_gP.x, _gP.y, _gP.z)\n      .multiply(_gR)\n      .multiply(new THREE.Matrix4().makeTranslation(-_gP.x, -_gP.y, -_gP.z)));\n  };\n  // 守卫2：root 骨骼缩放各向同性化（以 rest.root 的缩放为基准，只去各向异性，不改整体尺寸）。\n  const isotropicRootScale = (M, tol) => {\n    M.decompose(_gP, _gQ2, _gS);\n    const rs = rest.root ? new THREE.Vector3() : null;\n    if (!rs) return;\n    rest.root.decompose(_gP, _gQ2, rs);\n    if (!(rs.x > 1e-5 && rs.y > 1e-5 && rs.z > 1e-5)) return;\n    const rx = _gS.x / rs.x, ry = _gS.y / rs.y, rz = _gS.z / rs.z;\n    const mx = Math.max(rx, ry, rz), mn = Math.min(rx, ry, rz);\n    if (!(mx > 1e-5 && mn > 1e-5) || mx / mn <= tol) return;\n    const avg = (rx + ry + rz) / 3;\n    M.compose(_gP, _gQ2, new THREE.Vector3(rs.x * avg, rs.y * avg, rs.z * avg));\n  };\n\n  const drive = (dt, t) => {\n<<<END>>>\n<<<SEARCH>>>\n    const bodyA = adj.clone().multiply(bodyD);\n    // 最终姿态二次钳：bodyD 的钳制 + 地面贴合 tilt 叠加后仍可能接近直立（pounce-top 竖直细柱）\n    if (POSE2_ON) clampBodyPose(bodyA, POSE_TOTAL, POSE_TOTAL * 0.7);\n    const rootM = bodyA.clone().multiply(rest.root);\n    if (unscale) rootM.premultiply(unscale);\n<<<REPLACE>>>\n    const bodyA = adj.clone().multiply(bodyD);\n    // 最终姿态二次钳：bodyD 的钳制 + 地面贴合 tilt 叠加后仍可能接近直立（pounce-top 竖直细柱）\n    if (POSE2_ON) clampBodyPose(bodyA, POSE_TOTAL, POSE_TOTAL * 0.7);\n    // 形状硬门1：体轴回正 —— 头尾轴一旦接近竖直，整只虎就在俯视里成\"细长黑柱\"（t15u / walk-top / pounce-top）\n    if (SHAPE_GUARD_ON) clampBodyAxis(bodyA, gait.pivot.clone().applyMatrix4(bodyA));\n    const rootM = bodyA.clone().multiply(rest.root);\n    if (unscale) rootM.premultiply(unscale);\n    // 形状硬门2：root 骨骼缩放各向同性化 —— 幼虎\"压扁贴地横向拉长\"的最后一层残留在此抹平\n    if (SHAPE_GUARD_ON) isotropicRootScale(rootM, ROOT_SCALE_TOL);\n<<<END>>>\n<<<SEARCH>>>\n      const tip = sc.clone()\n        .addScaledVector(dir0, L.L0)\n        .addScaledVector(fwdAxis, L.L0 * amp)\n        .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n      setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n<<<REPLACE>>>\n      const tip = sc.clone()\n        .addScaledVector(dir0, L.L0)\n        .addScaledVector(fwdAxis, L.L0 * amp)\n        .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n      // 形状硬门3：骨尖位移钳制 —— 肩胛/髋被甩得过远会把肩背蒙皮拉成\"脊到肩的黑长条\"（t16u）\n      if (SHAPE_GUARD_ON) {\n        _gAx.copy(tip).sub(sc);\n        const gl = _gAx.length(), gmax = L.L0 * (1 + GIRDLE_MAX);\n        if (gl > gmax && gl > 1e-6) tip.copy(sc).addScaledVector(_gAx.multiplyScalar(1 / gl), gmax);\n      }\n      setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 38603,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 12173,
+        "completion_tokens": 4602,
+        "total_tokens": 16775,
+        "prompt_tokens_details": {
+          "cached_tokens": 9895
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2855
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:4\n  }\n  ^\n\nSyntaxError: Unexpected token '}'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 9538,
+      "base": "incremental",
+      "raw": "<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  // ---- 形状硬门（坐标计算层，可回滚）----\n  // SHAPE_GUARD_ON = false 即完全恢复 g16 行为（三处守卫全部短路，其余逻辑零改动）。\n  const SHAPE_GUARD_ON = true;\n  const AXIS_MAX_TILT = 0.62;    // 体轴（头→尾）与水平面最大夹角：杜绝 walk-top / pounce-top 的\"竖直细长黑柱\"\n  const ROOT_SCALE_TOL = 1.06;   // root 骨骼缩放相对 rest 的各向同性容差：抹平压扁贴地 / 单向拉长\n  const GIRDLE_MAX = 0.55;       // 肩胛/髋骨尖相对骨根的位移上限（×L0）：肩背不再被拉成黑条（t16u）\n  const _gAx = new THREE.Vector3(), _gWant = new THREE.Vector3(), _gQ = new THREE.Quaternion();\n  const _gR = new THREE.Matrix4(), _gP = new THREE.Vector3(), _gS = new THREE.Vector3(), _gQ2 = new THREE.Quaternion();\n  // 守卫1：体轴回正。绕身体 pivot 旋转，把超出水平容差的俯仰/横滚转回去；yaw 与体长不变。\n  const clampBodyAxis = (M, pivot) => {\n    const ax = _gAx.set(0, 0, 1).transformDirection(M);\n    if (ax.lengthSq() < 1e-8) return;\n    ax.normalize();\n    const hl = Math.hypot(ax.x, ax.z);\n    if (hl < 1e-4) return;                       // 完全竖直：交给 yaw 保持，不做退化旋转\n    const maxUp = AXIS_MAX_TILT * hl;\n    if (Math.abs(ax.y) <= maxUp) return;\n    _gWant.set(ax.x, Math.sign(ax.y) * maxUp, ax.z).normalize();\n    _gQ.setFromUnitVectors(ax, _gWant);\n    _gR.makeRotationFromQuaternion(_gQ);\n    _gP.set(pivot.x, pivot.y, pivot.z);\n    M.premultiply(new THREE.Matrix4().makeTranslation(_gP.x, _gP.y, _gP.z)\n      .multiply(_gR)\n      .multiply(new THREE.Matrix4().makeTranslation(-_gP.x, -_gP.y, -_gP.z)));\n  };\n  // 守卫2：root 骨骼缩放各向同性化（以 rest.root 的缩放为基准，只去各向异性，不改整体尺寸）。\n  const isotropicRootScale = (M, tol) => {\n    M.decompose(_gP, _gQ2, _gS);\n    const rs = rest.root ? new THREE.Vector3() : null;\n    if (!rs) return;\n    rest.root.decompose(_gP, _gQ2, rs);\n    if (!(rs.x > 1e-5 && rs.y > 1e-5 && rs.z > 1e-5)) return;\n    const rx = _gS.x / rs.x, ry = _gS.y / rs.y, rz = _gS.z / rs.z;\n    const mx = Math.max(rx, ry, rz), mn = Math.min(rx, ry, rz);\n    if (!(mx > 1e-5 && mn > 1e-5) || mx / mn <= tol) return;\n    const avg = (rx + ry + rz) / 3;\n    M.compose(_gP, _gQ2, new THREE.Vector3(rs.x * avg, rs.y * avg, rs.z * avg));\n  };\n<<<REPLACE>>>\n  // ---- 形状硬门（坐标计算层，可回滚）----\n  // SHAPE_GUARD_ON = false 即完全恢复 g16 行为（三处守卫全部短路，其余逻辑零改动）。\n  const SHAPE_GUARD_ON = true;\n  const AXIS_MAX_TILT = 0.62;    // 体轴（头→尾）与水平面最大夹角：杜绝 walk-top / pounce-top 的竖直细长黑柱\n  const ROOT_SCALE_TOL = 1.06;   // root 骨骼缩放相对 rest 的各向同性容差：抹平压扁贴地 / 单向拉长\n  const GIRDLE_MAX = 0.55;       // 肩胛/髋骨尖相对骨根的位移上限（×L0）：肩背不再被拉成黑条（t16u）\n  const _gAx = new THREE.Vector3();\n  const _gWant = new THREE.Vector3();\n  const _gQ = new THREE.Quaternion();\n  const _gR = new THREE.Matrix4();\n  const _gT1 = new THREE.Matrix4();\n  const _gT2 = new THREE.Matrix4();\n  const _gP = new THREE.Vector3();\n  const _gS = new THREE.Vector3();\n  const _gQ2 = new THREE.Quaternion();\n  const _gRs = new THREE.Vector3();\n  // 守卫1：体轴回正。绕身体 pivot 旋转，把超出水平容差的俯仰/横滚转回去；yaw 与体长不变。\n  function clampBodyAxis(M, pivot) {\n    const ax = _gAx.set(0, 0, 1).transformDirection(M);\n    if (ax.lengthSq() < 1e-8) return;\n    ax.normalize();\n    const hl = Math.hypot(ax.x, ax.z);\n    if (hl < 1e-4) return;\n    const maxUp = AXIS_MAX_TILT * hl;\n    if (Math.abs(ax.y) <= maxUp) return;\n    _gWant.set(ax.x, Math.sign(ax.y) * maxUp, ax.z).normalize();\n    _gQ.setFromUnitVectors(ax, _gWant);\n    _gR.makeRotationFromQuaternion(_gQ);\n    _gT1.makeTranslation(pivot.x, pivot.y, pivot.z);\n    _gT2.makeTranslation(-pivot.x, -pivot.y, -pivot.z);\n    _gT1.multiply(_gR).multiply(_gT2);\n    M.premultiply(_gT1);\n  }\n  // 守卫2：root 骨骼缩放各向同性化（以 rest.root 的缩放为基准，只去各向异性，不改整体尺寸）。\n  function isotropicRootScale(M, tol) {\n    if (!rest.root) return;\n    rest.root.decompose(_gP, _gQ2, _gRs);\n    if (!(_gRs.x > 1e-5 && _gRs.y > 1e-5 && _gRs.z > 1e-5)) return;\n    M.decompose(_gP, _gQ2, _gS);\n    const rx = _gS.x / _gRs.x;\n    const ry = _gS.y / _gRs.y;\n    const rz = _gS.z / _gRs.z;\n    const mx = Math.max(rx, ry, rz);\n    const mn = Math.min(rx, ry, rz);\n    if (!(mx > 1e-5 && mn > 1e-5) || mx / mn <= tol) return;\n    const avg = (rx + ry + rz) / 3;\n    M.compose(_gP, _gQ2, new THREE.Vector3(_gRs.x * avg, _gRs.y * avg, _gRs.z * avg));\n  }\n<<<END>>>"
+    },
+    {
+      "n": 3,
+      "latency_ms": 73605,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 14182,
+        "completion_tokens": 8447,
+        "total_tokens": 22629,
+        "prompt_tokens_details": {
+          "cached_tokens": 12169
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6861
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:4\n  }\n  ^\n\nSyntaxError: Unexpected token '}'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 23388,
+      "base": "incremental",
+      "raw": "PLAN\n1. 报错在我新增的顶层辅助声明区（`_g*` 临时量 + 两个 `function`），改为全部内联进 `drive`，该区域只保留三个纯常量。\n2. 守卫1（体轴回正）内联到 `bodyA` 计算处，逻辑与阈值不变。\n3. 守卫2（root 缩放各向同性化）内联到 `rootM` 计算处，逻辑与阈值不变。\n4. 守卫3（肩胛/髋骨尖钳制）本就是内联块，保持不动。\n5. 导出签名、骨骼名、步态/IK/尾部逻辑零改动。\n6. 回滚：`SHAPE_GUARD_ON = false` 即恢复 g16 行为。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const _gAx = new THREE.Vector3();\n  const _gWant = new THREE.Vector3();\n  const _gQ = new THREE.Quaternion();\n  const _gR = new THREE.Matrix4();\n  const _gT1 = new THREE.Matrix4();\n  const _gT2 = new THREE.Matrix4();\n  const _gP = new THREE.Vector3();\n  const _gS = new THREE.Vector3();\n  const _gQ2 = new THREE.Quaternion();\n  const _gRs = new THREE.Vector3();\n  // 守卫1：体轴回正。绕身体 pivot 旋转，把超出水平容差的俯仰/横滚转回去；yaw 与体长不变。\n  function clampBodyAxis(M, pivot) {\n    const ax = _gAx.set(0, 0, 1).transformDirection(M);\n    if (ax.lengthSq() < 1e-8) return;\n    ax.normalize();\n    const hl = Math.hypot(ax.x, ax.z);\n    if (hl < 1e-4) return;\n    const maxUp = AXIS_MAX_TILT * hl;\n    if (Math.abs(ax.y) <= maxUp) return;\n    _gWant.set(ax.x, Math.sign(ax.y) * maxUp, ax.z).normalize();\n    _gQ.setFromUnitVectors(ax, _gWant);\n    _gR.makeRotationFromQuaternion(_gQ);\n    _gT1.makeTranslation(pivot.x, pivot.y, pivot.z);\n    _gT2.makeTranslation(-pivot.x, -pivot.y, -pivot.z);\n    _gT1.multiply(_gR).multiply(_gT2);\n    M.premultiply(_gT1);\n  }\n  // 守卫2：root 骨骼缩放各向同性化（以 rest.root 的缩放为基准，只去各向异性，不改整体尺寸）。\n  function isotropicRootScale(M, tol) {\n    if (!rest.root) return;\n    rest.root.decompose(_gP, _gQ2, _gRs);\n    if (!(_gRs.x > 1e-5 && _gRs.y > 1e-5 && _gRs.z > 1e-5)) return;\n    M.decompose(_gP, _gQ2, _gS);\n    const rx = _gS.x / _gRs.x;\n    const ry = _gS.y / _gRs.y;\n    const rz = _gS.z / _gRs.z;\n    const mx = Math.max(rx, ry, rz);\n    const mn = Math.min(rx, ry, rz);\n    if (!(mx > 1e-5 && mn > 1e-5) || mx / mn <= tol) return;\n    const avg = (rx + ry + rz) / 3;\n    M.compose(_gP, _gQ2, new THREE.Vector3(_gRs.x * avg, _gRs.y * avg, _gRs.z * avg));\n  }\n<<<REPLACE>>>\n  // 守卫1/2 的实现内联在 drive 内（体轴回正、root 缩放各向同性化），此处只留阈值常量。\n<<<END>>>\n<<<SEARCH>>>\n    if (SHAPE_GUARD_ON) clampBodyAxis(bodyA, gait.pivot.clone().applyMatrix4(bodyA));\n<<<REPLACE>>>\n    if (SHAPE_GUARD_ON) {\n      const gAx = new THREE.Vector3(0, 0, 1).transformDirection(bodyA);\n      if (gAx.lengthSq() > 1e-8) {\n        gAx.normalize();\n        const gHl = Math.hypot(gAx.x, gAx.z);\n        const gMaxUp = AXIS_MAX_TILT * gHl;\n        if (gHl > 1e-4 && Math.abs(gAx.y) > gMaxUp) {\n          const gWant = new THREE.Vector3(gAx.x, Math.sign(gAx.y) * gMaxUp, gAx.z).normalize();\n          const gPv = gait.pivot.clone().applyMatrix4(bodyA);\n          const gRot = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(gAx, gWant));\n          const gT1 = new THREE.Matrix4().makeTranslation(gPv.x, gPv.y, gPv.z);\n          const gT2 = new THREE.Matrix4().makeTranslation(-gPv.x, -gPv.y, -gPv.z);\n          bodyA.premultiply(gT1.multiply(gRot).multiply(gT2));\n        }\n      }\n    }\n<<<END>>>\n<<<SEARCH>>>\n    if (SHAPE_GUARD_ON) isotropicRootScale(rootM, ROOT_SCALE_TOL);\n<<<REPLACE>>>\n    if (SHAPE_GUARD_ON && rest.root) {\n      const gRs = new THREE.Vector3();\n      rest.root.decompose(new THREE.Vector3(), new THREE.Quaternion(), gRs);\n      if (gRs.x > 1e-5 && gRs.y > 1e-5 && gRs.z > 1e-5) {\n        const gP = new THREE.Vector3();\n        const gQ = new THREE.Quaternion();\n        const gS = new THREE.Vector3();\n        rootM.decompose(gP, gQ, gS);\n        const rx = gS.x / gRs.x;\n        const ry = gS.y / gRs.y;\n        const rz = gS.z / gRs.z;\n        const gMx = Math.max(rx, ry, rz);\n        const gMn = Math.min(rx, ry, rz);\n        if (gMx > 1e-5 && gMn > 1e-5 && gMx / gMn > ROOT_SCALE_TOL) {\n          const gAvg = (rx + ry + rz) / 3;\n          rootM.compose(gP, gQ, new THREE.Vector3(gRs.x * gAvg, gRs.y * gAvg, gRs.z * gAvg));\n        }\n      }\n    }\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "PLAN\n1. 报错在我新增的顶层辅助声明区（`_g*` 临时量 + 两个 `function`），改为全部内联进 `drive`，该区域只保留三个纯常量。\n2. 守卫1（体轴回正）内联到 `bodyA` 计算处，逻辑与阈值不变。\n3. 守卫2（root 缩放各向同性化）内联到 `rootM` 计算处，逻辑与阈值不变。\n4. 守卫3（肩胛/髋骨尖钳制）本就是内联块，保持不动。\n5. 导出签名、骨骼名、步态/IK/尾部逻辑零改动。\n6. 回滚：`SHAPE_GUARD_ON = false` 即恢复 g16 行为。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "drive",
+    "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+    "user_shots": [
+      "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+      "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+      "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+    ],
+    "g7_fail_observations": [
+      "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+      "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+      "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+      "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+      "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+    ],
+    "g8_fail_observations": [
+      "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+      "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+      "相对 g7 未通过模型完整性硬门 → 不晋升"
+    ],
+    "g9_fail_observations": [
+      "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+      "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+      "cub 包围盒 spanZ 仍异常偏小（0.16）",
+      "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+    ],
+    "g10_fail_observations": [
+      "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+      "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+      "integrity gate FAIL; not promoted"
+    ],
+    "g11_fail_observations": [
+      "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+      "snow-walk-side: still elongated mother + white shards + head blob",
+      "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+      "regression vs some g9 angles → not promoted; next parent back to g9"
+    ],
+    "g12_fail_observations": [
+      "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+      "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+      "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+    ],
+    "g13_fail_observations": [
+      "snow-walk-side still elongated + white shards + head blob",
+      "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+      "skin-only iterates g7-g13 have not cleared hard gate"
+    ],
+    "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+    "t16u": "雪景侧视母虎背脊到肩黑色长条"
+  },
+  "notes": "FAIL g16: walk-side better; walk-top+pounce-top still elongated. User t16u: spine-to-shoulder black bar. User: 应该是模型坐标计算的问题. Need zero breakage snow/bamboo walk/pounce side/top mother+cub. No implementation.",
+  "previewUrl": "/frontend/evo/tiger-skin-g17-mxjru0yz/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g16-mxjrj4lp/tiger.html",
+  "createdAt": "2026-12-12T02:03:55.115Z",
+  "finishedAt": "2026-12-12T02:06:47.324Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": true,
+      "src": "parent-overlay",
+      "chars": 17701
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "error": "no patch applied after 3 round(s): [stdin]:4\n  }\n  ^\n\nSyntaxError: Unexpected token '}'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:9"
+}

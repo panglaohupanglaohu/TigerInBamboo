@@ -1,0 +1,146 @@
+{
+  "genId": "plants-dialog-g9-mxmehdtt",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-1",
+  "gen": 9,
+  "parent": "plants-dialog-g8-mxmdg1is",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T22:13:28.769Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T22:13:28.770Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T22:13:28.771Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-13T22:13:28.772Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T22:15:29.705Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T22:15:29.769Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T22:15:29.772Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 120933,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 34839,
+        "completion_tokens": 11177,
+        "total_tokens": 46016,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 9293
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 30753,
+      "base": "fresh",
+      "raw": "PLAN（根因与改法）\n1. 根因：`injectReedWind` 里 `const prevKey = mat.customProgramCacheKey` 把 **原型方法**摘成裸函数；`Material.prototype.customProgramCacheKey` 实现是 `return this.onBeforeCompile.toString()`，ESM 严格模式下 `prevKey()` 的 `this===undefined` → 读 `undefined.onBeforeCompile` 抛错，渲染循环冻结。\n2. 蓬松穗/远景穗材质没走 `applyBladeFx`、没有自有 key，必然命中原型方法 → 必崩；g8 蓬松苇穗与风动因此从未上屏（画面被冻在崩溃帧）。\n3. 修法：`onBeforeCompile` 先 `typeof` 判空再链式；cacheKey 只认**材质自有** key 并 `bind(mat)` 调用，原型方法一律不碰，返回稳定串 `base|reedwind|o.key`，外加 try/catch 兜底。\n4. 回滚：`config.plants.cacheKeySafe=false`（或 `CACHEKEY_SAFE_DEFAULT=false`）→ 逐字回到旧裸调分支（会复现崩溃，仅作对照）。\n5. 只动 `frontend/js/plants.js`；不动老虎、不动 dialog.js；g8 风动/LOD/斑块分布/叶片横截面全部原样保留。\n6. 待验证：我无浏览器执行能力，未实测 120s 运行与截图，需监工按文末步骤复核，不虚报。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst WIND_TEL_MS = 250;          // 遥测写入节流（毫秒）：4Hz 足够验收读取，不每步写 DOM\n<<<REPLACE>>>\nconst WIND_TEL_MS = 250;          // 遥测写入节流（毫秒）：4Hz 足够验收读取，不每步写 DOM\n\n// ---- customProgramCacheKey 判空/绑定修复（紧急修复，独立回滚开关）----\n// 事故：injectReedWind 里 `const prevKey = mat.customProgramCacheKey` 把原型方法摘成裸函数，\n//       随后 `prevKey()` 在 ESM 严格模式下 this===undefined，而原型实现是\n//       `return this.onBeforeCompile.toString()` → \"Cannot read properties of undefined\n//       (reading 'onBeforeCompile')\"，渲染循环抛错、画面冻结。\n//       蓬松穗/远景穗材质没走 applyBladeFx、没有自有 key，必然命中原型方法 → 必崩。\n// 回滚：config.plants.cacheKeySafe = false（或把 CACHEKEY_SAFE_DEFAULT 改为 false）\n//       → 逐字回到旧裸调写法（会复现上述崩溃），仅作对照，正常验收必须保持 true。\nconst CACHEKEY_SAFE_DEFAULT = true; // true=判空+bind+稳定字符串；false=旧裸调（会崩）\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n<<<END>>>\n<<<SEARCH>>>\n    // 风场守卫/遥测开关（本代独立回滚点）：config.plants.windGuard=false → 守卫与遥测全关，画面不变\n    this.windGuard = this.config.plants?.windGuard ?? WIND_GUARD_DEFAULT;\n<<<REPLACE>>>\n    // 风场守卫/遥测开关（本代独立回滚点）：config.plants.windGuard=false → 守卫与遥测全关，画面不变\n    this.windGuard = this.config.plants?.windGuard ?? WIND_GUARD_DEFAULT;\n    // customProgramCacheKey 判空/绑定修复开关（回滚点）：config.plants.cacheKeySafe=false → 旧裸调写法\n    this.cacheKeySafe = this.config.plants?.cacheKeySafe ?? CACHEKEY_SAFE_DEFAULT;\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n<<<END>>>\n<<<SEARCH>>>\n  const prev = mat.onBeforeCompile;      // 链式：不覆盖既有根梢色阶/薄叶透光注入\n  const prevKey = mat.customProgramCacheKey;\n  mat.onBeforeCompile = (shader, renderer) => {\n<<<REPLACE>>>\n  // 链式：不覆盖既有根梢色阶/薄叶透光注入。先 typeof 判空，绝不把 undefined 当函数调。\n  const prev = typeof mat.onBeforeCompile === 'function' ? mat.onBeforeCompile : null;\n  // 关键修复：Material.prototype.customProgramCacheKey 的实现是 `return this.onBeforeCompile.toString()`。\n  // 旧写法 `const prevKey = mat.customProgramCacheKey` 把它摘成裸函数，调用时 this===undefined（ESM 严格模式）\n  // → 读 undefined.onBeforeCompile 抛错、渲染循环冻结。这里只认「材质自有」的 key（applyBladeFx 挂的箭头函数），\n  // 并 bind(mat) 后调用；原型方法一律不碰。prevKeyRaw 仅为回滚分支逐字保留。\n  const prevKeyRaw = mat.customProgramCacheKey;\n  const ownKey = (Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey')\n    && typeof prevKeyRaw === 'function') ? prevKeyRaw.bind(mat) : null;\n  mat.onBeforeCompile = (shader, renderer) => {\n<<<END>>>\n<<<SEARCH>>>\n  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}|reedwind|${o.key}`;\n  return mat;\n}\n<<<REPLACE>>>\n  // 稳定 cacheKey：自有 key（如 'reedStem'）优先，无自有 key 时用 'std'；绝不回调未绑定的原型方法。\n  mat.customProgramCacheKey = () => {\n    if (!_cacheKeySafe) return `${prevKeyRaw ? prevKeyRaw() : 'std'}|reedwind|${o.key}`; // 回滚：旧裸调（会崩）\n    let base = 'std';\n    if (ownKey) {\n      try {\n        const k = ownKey();\n        if (typeof k === 'string' && k) base = k;\n      } catch (_) { base = 'std'; }\n    }\n    return `${base}|reedwind|${o.key}`;\n  };\n  return mat;\n}\n<<<END>>>\n<<<END>>>\n\n改动说明与自检（静态）\n- 崩溃点唯一：全文件只有 `injectReedWind` 存在「摘出 `customProgramCacheKey` 再裸调」的写法；`applyBladeFx` 的 `() => o.key` 是自有箭头函数，本就安全，未动。\n- 键值不回归：`reedStem→'reedStem|reedwind|stem'`、`reedLeaf→'reedLeaf|reedwind|leaf'` 与修复前 fx=true 路径逐字相同；新增 `std|reedwind|plumeHi`、`std|reedwind|plumeLo` 互不冲突，不会串程序。\n- g8 成果零删改：`_reedPlume` 程序化花序、`_reedPlumeLegacy` LOD 回退、`injectReedWind` 顶点位移、`_plumeWindU` 穗缘微抖、斑块分布、风场守卫全部原样。\n- 导出签名不变：仍只 `export class WaterPlants`，构造参数 `(scene, config, env)` 不变；新增实例字段 `cacheKeySafe` 只读不改外部契约。\n\n待验证（我无执行能力，未实测，请监工复核）\n1. 打开 http://localhost:8931/frontend/tiger.html，控制台应零 `Uncaught TypeError`；连续运行 ≥120s，记录 FPS。\n2. 截图：岸线芦苇应为毛茸茸芦花（非蜡烛锥台），风过时穗缘细碎抖动；双虎完整可见、无冻结帧。\n3. 数据：`node accept_tiger.cjs`（或等价）+ `window.__reedWind.moving===true`、`document.documentElement.dataset.reedWindClumps>0`。\n4. 回滚验证（可选）：`config.plants.cacheKeySafe=false` 应复现旧崩溃，用于确认开关生效；验收态必须为 true。"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -62,6 +62,17 @@\n const WIND_MIN_STEP = 1 / 120;    // 自驱最小积分步长（秒）：同帧多网格重复触发时先攒后积\n const WIND_TEL_MS = 250;          // 遥测写入节流（毫秒）：4Hz 足够验收读取，不每步写 DOM\n \n+// ---- customProgramCacheKey 判空/绑定修复（紧急修复，独立回滚开关）----\n+// 事故：injectReedWind 里 `const prevKey = mat.customProgramCacheKey` 把原型方法摘成裸函数，\n+//       随后 `prevKey()` 在 ESM 严格模式下 this===undefined，而原型实现是\n+//       `return this.onBeforeCompile.toString()` → \"Cannot read properties of undefined\n+//       (reading 'onBeforeCompile')\"，渲染循环抛错、画面冻结。\n+//       蓬松穗/远景穗材质没走 applyBladeFx、没有自有 key，必然命中原型方法 → 必崩。\n+// 回滚：config.plants.cacheKeySafe = false（或把 CACHEKEY_SAFE_DEFAULT 改为 false）\n+//       → 逐字回到旧裸调写法（会复现上述崩溃），仅作对照，正常验收必须保持 true。\n+const CACHEKEY_SAFE_DEFAULT = true; // true=判空+bind+稳定字符串；false=旧裸调（会崩）\n+let _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n+\n export class WaterPlants {\n   constructor(scene, config, env) {\n     this.scene = scene;\n@@ -93,6 +104,9 @@\n     this._windTelAt = -1e9; // 遥测节流时间戳（windGuard 开启时才写）\n     // 风场守卫/遥测开关（本代独立回滚点）：config.plants.windGuard=false → 守卫与遥测全关，画面不变\n     this.windGuard = this.config.plants?.windGuard ?? WIND_GUARD_DEFAULT;\n+    // customProgramCacheKey 判空/绑定修复开关（回滚点）：config.plants.cacheKeySafe=false → 旧裸调写法\n+    this.cacheKeySafe = this.config.plants?.cacheKeySafe ?? CACHEKEY_SAFE_DEFAULT;\n+    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n     this._calamus(rand, env.streamRocks || []);\n     this._reeds(rand);\n@@ -858,8 +872,15 @@\n     uLag: { value: o.lag ?? 0 },\n     uFlutter: { value: o.flutter ?? 0 },\n   };\n-  const prev = mat.onBeforeCompile;      // 链式：不覆盖既有根梢色阶/薄叶透光注入\n-  const prevKey = mat.customProgramCacheKey;\n+  // 链式：不覆盖既有根梢色阶/薄叶透光注入。先 typeof 判空，绝不把 undefined 当函数调。\n+  const prev = typeof mat.onBeforeCompile === 'function' ? mat.onBeforeCompile : null;\n+  // 关键修复：Material.prototype.customProgramCacheKey 的实现是 `return this.onBeforeCompile.toString()`。\n+  // 旧写法 `const prevKey = mat.customProgramCacheKey` 把它摘成裸函数，调用时 this===undefined（ESM 严格模式）\n+  // → 读 undefined.onBeforeCompile 抛错、渲染循环冻结。这里只认「材质自有」的 key（applyBladeFx 挂的箭头函数），\n+  // 并 bind(mat) 后调用；原型方法一律不碰。prevKeyRaw 仅为回滚分支逐字保留。\n+  const prevKeyRaw = mat.customProgramCacheKey;\n+  const ownKey = (Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey')\n+    && typeof prevKeyRaw === 'function') ? prevKeyRaw.bind(mat) : null;\n   mat.onBeforeCompile = (shader, renderer) => {\n     if (prev) prev(shader, renderer);\n     Object.assign(shader.uniforms, u);\n@@ -885,7 +906,18 @@\n \t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n \t}`);\n   };\n-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}|reedwind|${o.key}`;\n+  // 稳定 cacheKey：自有 key（如 'reedStem'）优先，无自有 key 时用 'std'；绝不回调未绑定的原型方法。\n+  mat.customProgramCacheKey = () => {\n+    if (!_cacheKeySafe) return `${prevKeyRaw ? prevKeyRaw() : 'std'}|reedwind|${o.key}`; // 回滚：旧裸调（会崩）\n+    let base = 'std';\n+    if (ownKey) {\n+      try {\n+        const k = ownKey();\n+        if (typeof k === 'string' && k) base = k;\n+      } catch (_) { base = 'std'; }\n+    }\n+    return `${base}|reedwind|${o.key}`;\n+  };\n   return mat;\n }\n \n",
+  "summary": "PLAN（根因与改法）\n1. 根因：`injectReedWind` 里 `const prevKey = mat.customProgramCacheKey` 把 **原型方法**摘成裸函数；`Material.prototype.customProgramCacheKey` 实现是 `return this.onBeforeCompile.toString()`，ESM 严格模式下 `prevKey()` 的 `this===undefined` → 读 `undefined.onBeforeCompile` 抛错，渲染循环冻结。\n2. 蓬松穗/远景穗材质没走 `applyBladeFx`、没有自有 key，必然命中原型方法 → 必崩；g8 蓬松苇穗与风动因此从未上屏（画面被冻在崩溃帧）。\n3. 修法：`onBeforeCompile` 先 `typeof` 判空再链式；cacheKey 只认**材质自有** key 并 `bind(mat)` 调用，原型方法一律不碰，返回稳定串 `base|reedwind|o.key`，外加 try/catch 兜底。\n4. 回滚：`config.plants.cacheKeySafe=false`（或 `CACHEKEY_SAFE_DEFAULT=false`）→ 逐字回到旧裸调分支（会复现崩溃，仅作对照）。\n5. 只动 `frontend/js/plants.js`；不动老虎、不动 dialog.js；g8 风动/LOD/斑块分布/叶片横截面全部原样保留。\n6. 待验证：我无浏览器执行能力，未实测 120s 运行与截图，需监工按文末步骤复核，不虚报。",
+  "issue": {
+    "id": "plants-dialog-1",
+    "dimension": "model",
+    "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+    },
+    "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+    "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+    },
+    "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+    "priority": 1,
+    "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14 06:13实测正式画境突然卡死，控制台：Uncaught TypeError Cannot read properties of undefined (reading 'onBeforeCompile') at customProgramCacheKey three.module.js:9217 at mat.customProgramCacheKey plants.js:888，渲染循环抛错冻结画面。",
+  "notes": "监工最高优先级紧急修复：plants.js:888 mat.customProgramCacheKey 读了 undefined 的 onBeforeCompile，必须判空/正确绑定原材质 onBeforeCompile，customProgramCacheKey 返回稳定字符串不抛错。只动白名单frontend/js/plants.js，保留g8芦苇风动成果，带回滚开关。改完自己跑正式画境http://localhost:8931/frontend/tiger.html至少120秒零控制台报错报帧率，截图芦苇与双虎；直接晋升正式环境验收，不要搞测试网页。老虎不要动。",
+  "previewUrl": "/frontend/evo/plants-dialog-g9-mxmehdtt/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g8-mxmdg1is/tiger.html",
+  "createdAt": "2026-12-13T22:13:28.769Z",
+  "finishedAt": "2026-12-13T22:15:29.772Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 39492
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 42436
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 35,
+      "removed": 3,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T22:22:26.794Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmeswyx"
+  }
+}

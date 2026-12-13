@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>acc bamboo g11</title><style>body{margin:0}iframe{width:100vw;height:88vh;border:0}#o{font:13px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting...</pre><script>
+const o=document.getElementById('o');
+o.textContent='ACC only (g11 already promoted)';const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;if(!d||!d.grove||!d.grove.bamboos||!d.grove.bamboos.length)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],maxQuat5:0,maxAvY5:0,maxQuatAll:0,events:[],prev:new Map()};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  for(const b of d.grove.bamboos){if(!b||!b.group)continue;
+   const avy=b.body?Math.abs(b.body.angularVelocity.y):0;
+   if(el>5&&avy>A.maxAvY5)A.maxAvY5=avy;
+   const q=b.group.quaternion,p=A.prev.get(b);
+   if(p){const dot=Math.min(1,Math.abs(q.x*p[0]+q.y*p[1]+q.z*p[2]+q.w*p[3]));const ang=2*Math.acos(dot);
+    if(ang>A.maxQuatAll)A.maxQuatAll=ang;
+    if(el>5){if(ang>A.maxQuat5)A.maxQuat5=ang;
+     if(ang>0.15&&A.events.length<20)A.events.push({t:+el.toFixed(1),quat:+ang.toFixed(3),h:+(b.height||0).toFixed(1),avy:+avy.toFixed(2)});}}
+   A.prev.set(b,[q.x,q.y,q.z,q.w]);}
+  if(Math.floor(el)!==A._s){A._s=Math.floor(el);o.textContent='ACC t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' maxQuat5='+A.maxQuat5.toFixed(4)+' maxAvY5='+A.maxAvY5.toFixed(2)+' errors='+A.errors.length;}
+  if(el<125)w.requestAnimationFrame(raf);else{document.title='ACC_DONE bamboo-g11';o.textContent='ACC_DONE '+JSON.stringify({secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,maxQuat5:+A.maxQuat5.toFixed(4),maxQuatAll:+A.maxQuatAll.toFixed(4),maxAvY5:+A.maxAvY5.toFixed(2),events:A.events,errors:A.errors});}
+ }
+ w.requestAnimationFrame(raf);
+}
+</script>

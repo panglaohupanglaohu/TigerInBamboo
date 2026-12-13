@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><title>acc tiger-skin g46</title><style>body{margin:0}iframe{width:100vw;height:86vh;border:0}#o{font:13px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting g46...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'tiger-skin-g46-mxm1ltae'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d||!d.tiger||!d.tiger.group)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function tel(a){try{return (a.group.userData.tigerV3||a.userData.tigerV3||{}).headTel||null}catch(e){return null}}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],samples:[],stages:[],lastStage:null,moods:new Set(),states:new Set()};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<185)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000,tiger=d.tiger,cub=d.cub;
+  tiger.huntArmed=true;
+  const stage=tiger._hunt?tiger._hunt.stage:null;
+  if(stage!==A.lastStage){A.stages.push([+el.toFixed(1),stage]);A.lastStage=stage;}
+  const st=(w.document.getElementById('tiger-state')||{}).textContent;if(st)A.states.add(st);
+  const tt=tel(tiger),ct=cub?tel(cub):null;
+  if(tt&&tt.mood)A.moods.add(tt.mood);
+  A.samples.push({t:+el.toFixed(1),stage,state:st,
+   th:tt?{up:tt.headUp,fwd:tt.headFwd,ear:tt.earTipY,jaw:tt.jawY,bad:tt.badFrames,mood:tt.mood,frames:tt.frames,yaw:tt.headYaw,pitch:tt.wantPitch}:null,
+   ch:ct?{up:ct.headUp,fwd:ct.headFwd,ear:ct.earTipY,jaw:ct.jawY,bad:ct.badFrames,mood:ct.mood,frames:ct.frames,yaw:ct.headYaw,pitch:ct.wantPitch}:null,
+   tp:[+tiger.group.position.x.toFixed(1),+tiger.group.position.y.toFixed(3),+tiger.group.position.z.toFixed(1)]});
+  o.textContent='ACC g46 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+' stage='+stage+' state='+st+'\nheadTel='+JSON.stringify(tt)+'\ncubTel='+JSON.stringify(ct);
+  if(el>=185){clearInterval(iv);
+   const agg=k=>{const S=A.samples.map(s=>s[k]).filter(Boolean);return S.length?{
+    minUpY:+Math.min(...S.map(x=>x.up[1])).toFixed(3),maxFwdY:+Math.max(...S.map(x=>x.fwd[1])).toFixed(3),
+    minEarMinusJaw:+Math.min(...S.map(x=>Math.min(x.ear[0],x.ear[1])-x.jaw)).toFixed(3),
+    badFrames:S[S.length-1].bad,frames:S[S.length-1].frames,yawRange:[+Math.min(...S.map(x=>x.yaw||0)).toFixed(3),+Math.max(...S.map(x=>x.yaw||0)).toFixed(3)],pitchRange:[+Math.min(...S.map(x=>x.pitch||0)).toFixed(3),+Math.max(...S.map(x=>x.pitch||0)).toFixed(3)]}:null};
+   const sum={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,
+    errors:A.errors,stages:A.stages,moods:[...A.moods],states:[...A.states],tiger:agg('th'),cub:agg('ch'),
+    badSamples:A.samples.filter(s=>s.th&&(s.th.up[1]<0.2||s.th.fwd[1]>0.85)).slice(0,10)};
+   document.title='ACC_DONE tiger-skin-g46';o.textContent='ACC_DONE '+JSON.stringify(sum);}
+ },500);
+}
+</script>

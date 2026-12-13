@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf-8><title>acc tiger-skin g47</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting g47...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'tiger-skin-g47-mxm46e3m'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d||!d.tiger||!d.tiger.group)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function tel(a,k){try{return (a.group.userData.tigerV3||a.userData.tigerV3||{})[k]||null}catch(e){return null}}
+function run(w,d){
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],samples:[],stages:[],lastStage:null,moods:new Set(),states:new Set()};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<190)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000,tiger=d.tiger,cub=d.cub;
+  tiger.huntArmed=true;
+  const stage=tiger._hunt?tiger._hunt.stage:null;
+  if(stage!==A.lastStage){A.stages.push([+el.toFixed(1),stage]);A.lastStage=stage;}
+  const st=(w.document.getElementById('tiger-state')||{}).textContent;if(st)A.states.add(st);
+  const tf=tel(tiger,'footTel'),cf=cub?tel(cub,'footTel'):null,th=tel(tiger,'headTel'),ch=cub?tel(cub,'headTel'):null;
+  if(tf&&tf.mood)A.moods.add(tf.mood);
+  const snap=f=>f?{state:f.state,mood:f.mood,bs:f.bs,groupY:f.groupY,drop:f.drop,pitch:f.pitch,bad:f.badFrames,frames:f.frames,
+    legs:f.legs.map(l=>({id:l.id,sw:l.sw,err:l.err,clearW:l.clearW,tgtY:l.tgtY,soleY:l.soleY}))}:null;
+  A.samples.push({t:+el.toFixed(1),stage,state:st,tf:snap(tf),cf:snap(cf),
+   th:th?{upY:th.headUp[1],fwdY:th.headFwd[1],ear:th.earTipY,jaw:th.jawY,bad:th.badFrames,yaw:th.headYaw,pitch:th.wantPitch}:null,
+   ch:ch?{upY:ch.headUp[1],fwdY:ch.headFwd[1],ear:ch.earTipY,jaw:ch.jawY,bad:ch.badFrames}:null,
+   tp:[+tiger.group.position.x.toFixed(1),+tiger.group.position.y.toFixed(3),+tiger.group.position.z.toFixed(1)],
+   cp:cub?[+cub.group.position.x.toFixed(1),+cub.group.position.y.toFixed(3),+cub.group.position.z.toFixed(1)]:null});
+  o.textContent='ACC g47 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+' stage='+stage+' state='+st+'\nfootTel='+JSON.stringify(tf)+'\ncubFoot='+JSON.stringify(cf)+'\nheadBad='+(th?th.badFrames:'?')+' cubHeadBad='+(ch?ch.badFrames:'?');
+  if(el>=185){clearInterval(iv);
+   const fagg=k=>{const S=A.samples.map(s=>s[k]).filter(Boolean);if(!S.length)return null;
+    const stance=[],swing=[];for(const s of S)for(const l of s.legs)(l.sw<0.3?stance:swing).push(l.clearW);
+    const q=a=>a.length?{n:a.length,min:+Math.min(...a).toFixed(3),max:+Math.max(...a).toFixed(3),
+      mean:+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(3)}:null;
+    return {errs:S[S.length-1].legs.map(l=>l.err),stanceClearW:q(stance),swingClearW:q(swing),
+     badFrames:S[S.length-1].bad,frames:S[S.length-1].frames,
+     pitchRange:[+Math.min(...S.map(x=>x.pitch)).toFixed(3),+Math.max(...S.map(x=>x.pitch)).toFixed(3)],
+     dropRange:[+Math.min(...S.map(x=>x.drop)).toFixed(3),+Math.max(...S.map(x=>x.drop)).toFixed(3)]}};
+   const hagg=k=>{const S=A.samples.map(s=>s[k]).filter(Boolean);return S.length?{
+    minUpY:+Math.min(...S.map(x=>x.upY)).toFixed(3),maxFwdY:+Math.max(...S.map(x=>x.fwdY)).toFixed(3),
+    minEarMinusJaw:+Math.min(...S.map(x=>Math.min(x.ear[0],x.ear[1])-x.jaw)).toFixed(3),
+    badFrames:S[S.length-1].bad}:null};
+   const sum={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,
+    errors:A.errors,stages:A.stages,moods:[...A.moods],states:[...A.states],
+    tigerFoot:fagg('tf'),cubFoot:fagg('cf'),tigerHead:hagg('th'),cubHead:hagg('ch')};
+   document.title='ACC_DONE tiger-skin-g47';o.textContent='ACC_DONE '+JSON.stringify(sum);}
+ },250);
+}
+</script>

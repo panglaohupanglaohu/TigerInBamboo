@@ -1,0 +1,180 @@
+{
+  "genId": "rabbit-g10-mxm9658o",
+  "assetId": "rabbit",
+  "issueId": "rabbit-6",
+  "gen": 10,
+  "parent": "rabbit-g9-mxm8pser",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T19:44:46.344Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T19:44:46.346Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T19:44:46.347Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T19:44:46.348Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T19:46:03.295Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T19:46:03.399Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T19:46:03.403Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 76947,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13018,
+        "completion_tokens": 8944,
+        "total_tokens": 21962,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7314
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 8,
+      "reasoning_chars": 21724,
+      "base": "fresh",
+      "raw": "PLAN\n1. rabbit.js：删 CREAM/PINK/DARK 三死常量（全文零引用），不留假 import，避免第二套色表。\n2. rabbitInk.js：新增 `export const RABBIT_PALETTE`（paper/flesh/nose/ink/eye 全取 INK）为唯一真源；rabbitInk 不 import rabbit，无循环引用。\n3. inkCoatMaterial 片元在 85% 洗白**之前**插入 bellyEdge（n.y≈-0.30 带混 uWash），洗白后胸腹交界仍残留一道淡墨定形线。\n4. 新增 tail 形参 + uTail uniform + 独立 customProgramCacheKey：绒尾底色压淡墨、轮廓边缘留白，与体白拉开冷暖。\n5. 回滚：`BELLY_LINE=false` 即跳过腹线；pom 改回 `inkCoatMaterial(false)` 即回旧绒尾；RABBIT_PALETTE 为纯新增可保留。\n6. 我无工具，未跑画境：帧率/零报错/截图三项**待验证**，请监工在正式画境跑 120s（勿开测试页、勿直连 8081）。\n\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\nconst CREAM = 0xf5f0e6;   // 耳内/绒尾\nconst PINK = 0xc98a8a;    // 鼻\nconst DARK = 0x1a1410;    // 眼\n<<<REPLACE>>>\n// rabbit-6：外观配色唯一真源 = rabbitInk.js 导出的 RABBIT_PALETTE（paper/flesh/nose/ink/eye）\n// 原 CREAM/PINK/DARK 三常量全文再无引用（假配置：改之无任何画面变化），已删除，不再维护第二套色表\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n  nose: 0xc98a8a,    // 鼻粉\n};\n<<<REPLACE>>>\n  nose: 0xc98a8a,    // 鼻粉\n};\n\n// —— rabbit-6 配色唯一真源：外观层一律取此表，杜绝别处再存一套死常量 ——\nexport const RABBIT_PALETTE = {\n  paper: INK.paper, flesh: INK.flesh, nose: INK.nose,\n  ink: INK.ink, eye: INK.ink,\n};\n\n// —— rabbit-6 回滚开关：置 false 即跳过淡墨腹线（回到旧的全洗白腹面）——\nconst BELLY_LINE = true;\n<<<END>>>\n<<<SEARCH>>>\nfunction inkCoatMaterial(isOutline = false) {\n<<<REPLACE>>>\nfunction inkCoatMaterial(isOutline = false, tail = false) {\n<<<END>>>\n<<<SEARCH>>>\n      uOutline: { value: 0.008 }, // 兔小距远，描边要阔到可在半米外读出线质\n<<<REPLACE>>>\n      uOutline: { value: 0.008 }, // 兔小距远，描边要阔到可在半米外读出线质\n      uTail: { value: tail ? 1.0 : 0.0 }, // 绒尾专用：底色压淡墨，与体白拉开\n<<<END>>>\n<<<SEARCH>>>\n        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash;\n<<<REPLACE>>>\n        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash;\n        uniform float uTail;\n<<<END>>>\n<<<SEARCH>>>\n        // 腹/颊/腿内侧留白更净：下转面墨尽\n        col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);\n<<<REPLACE>>>\n        // 腹线一笔：胸腹与体侧交界先落淡墨，再洗白 → 洗白后仍残留一道定形线\n        ${BELLY_LINE ? `float bellyEdge = 1.0 - smoothstep(0.0, 0.12, abs(n.y + 0.30));\n        bellyEdge *= .85 + .3 * grain;\n        col = mix(col, uWash, bellyEdge * .38);` : \"\"}\n\n        // 腹/颊/腿内侧留白更净：下转面墨尽\n        col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);\n\n        ${tail ? `// 绒尾：底色压淡墨与体白拉开冷暖，轮廓边缘留白成绒球\n        col = mix(col, uWash * (.93 + .12 * grain), uTail * .5 * (1. - smoothstep(.3, .85, fr)));\n        col = mix(col, paper, uTail * smoothstep(.45, .92, fr) * .5);` : \"\"}\n<<<END>>>\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : \"fill\");\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\");\n<<<END>>>\n<<<SEARCH>>>\n    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), inkCoatMaterial(false));\n<<<REPLACE>>>\n    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), inkCoatMaterial(false, true));\n<<<END>>>\n<<<END>>>\n\n说明（非补丁）：\n- 腹线数学：n.y∈[-0.41,-0.19] 为下侧腹带；该处原洗白系数仅 0.07~0.58（n.y=-0.30 时 0.30），故 0.38 的淡墨混色洗白后仍留约 0.16~0.35 的 wash 残留，侧面可读；越靠正下方洗白越强，线自然化入腹白，符合\"提笔渐隐\"。\n- 绒尾：pom 是挂在尾骨上的普通 Mesh（非蒙皮），vRestP 为球局部坐标，dorsal 恒为 0（原本整颗纯纸白），故 uTail 混 wash 是纯增量、不影响体皮；cacheKey 已区分 fillTail，避免与体皮程序串用。\n- 未动控制器分派/耳骨/fog/光照/BioEntityMesh；export 签名（applyInkRabbit / buildInkRabbitDetails / RABBIT_INK）不变，仅新增 RABBIT_PALETTE。\n- 待验证项：正式画境 120s 帧率、控制台零报错、侧面截图腹线与绒尾层次——我无执行工具，无法自跑，请监工实测后再晋升。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -8,9 +8,8 @@\n import { attachAgentMind } from \"./agentMind.js\";\n import { applyInkRabbit, buildInkRabbitDetails } from \"./rabbitInk.js\";\n \n-const CREAM = 0xf5f0e6;   // 耳内/绒尾\n-const PINK = 0xc98a8a;    // 鼻\n-const DARK = 0x1a1410;    // 眼\n+// rabbit-6：外观配色唯一真源 = rabbitInk.js 导出的 RABBIT_PALETTE（paper/flesh/nose/ink/eye）\n+// 原 CREAM/PINK/DARK 三常量全文再无引用（假配置：改之无任何画面变化），已删除，不再维护第二套色表\n \n // —— rabbit-2 回滚开关：置 false 即恢复旧行为（固定 3.5+rand*2 硬超时计时器）——\n const WALK_BUDGET = true;   // true=距离预算+卡死检测；false=旧计时器分支\n\n--- a/frontend/js/rabbitInk.js\n+++ b/frontend/js/rabbitInk.js\n@@ -12,8 +12,17 @@\n   nose: 0xc98a8a,    // 鼻粉\n };\n \n+// —— rabbit-6 配色唯一真源：外观层一律取此表，杜绝别处再存一套死常量 ——\n+export const RABBIT_PALETTE = {\n+  paper: INK.paper, flesh: INK.flesh, nose: INK.nose,\n+  ink: INK.ink, eye: INK.ink,\n+};\n+\n+// —— rabbit-6 回滚开关：置 false 即跳过淡墨腹线（回到旧的全洗白腹面）——\n+const BELLY_LINE = true;\n+\n // ---------- 蒙皮水墨材质（皮） ----------\n-function inkCoatMaterial(isOutline = false) {\n+function inkCoatMaterial(isOutline = false, tail = false) {\n   const m = new THREE.MeshBasicMaterial({\n     color: isOutline ? INK.ink : 0xffffff,\n     fog: false,\n@@ -26,6 +35,7 @@\n       uInkLight: { value: new THREE.Color(INK.inkLight) },\n       uWash: { value: new THREE.Color(INK.wash) },\n       uOutline: { value: 0.008 }, // 兔小距远，描边要阔到可在半米外读出线质\n+      uTail: { value: tail ? 1.0 : 0.0 }, // 绒尾专用：底色压淡墨，与体白拉开\n     });\n     shader.vertexShader = shader.vertexShader\n       .replace(\"#include <common>\", `#include <common>\n@@ -52,6 +62,7 @@\n     shader.fragmentShader = shader.fragmentShader\n       .replace(\"#include <common>\", `#include <common>\n         uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash;\n+        uniform float uTail;\n         varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN;\n         float rH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float rN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rH(i),rH(i+vec2(1,0)),f.x),mix(rH(i+vec2(0,1)),rH(i+vec2(1,1)),f.x),f.y);}`)\n@@ -87,9 +98,18 @@\n         col = mix(col, paper, dry * .55);\n         col = mix(col, uInkLight, smoothstep(.68, .85, streak) * dorsal * .5);      // 干笔焦丝\n \n+        // 腹线一笔：胸腹与体侧交界先落淡墨，再洗白 → 洗白后仍残留一道定形线\n+        ${BELLY_LINE ? `float bellyEdge = 1.0 - smoothstep(0.0, 0.12, abs(n.y + 0.30));\n+        bellyEdge *= .85 + .3 * grain;\n+        col = mix(col, uWash, bellyEdge * .38);` : \"\"}\n+\n         // 腹/颊/腿内侧留白更净：下转面墨尽\n         col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);\n \n+        ${tail ? `// 绒尾：底色压淡墨与体白拉开冷暖，轮廓边缘留白成绒球\n+        col = mix(col, uWash * (.93 + .12 * grain), uTail * .5 * (1. - smoothstep(.3, .85, fr)));\n+        col = mix(col, paper, uTail * smoothstep(.45, .92, fr) * .5);` : \"\"}\n+\n         // 转折处淡墨晕一笔（兼作体积）\n         col = mix(col, uWash, smoothstep(.55, 1.0, fr) * .18);\n \n@@ -98,7 +118,7 @@\n         col *= .9 + .1 * smoothstep(-.2, .2, l);\n         diffuseColor.rgb = col * diffuse;`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : \"fill\");\n+  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\");\n   return m;\n }\n \n@@ -308,7 +328,7 @@\n   const tailBone = B.get(\"Tail3\") ?? B.get(\"Tail1\");\n   if (tailBone) {\n     for (const c of [...tailBone.children]) if (c.isMesh) tailBone.remove(c); // Tail4/5 是 Tail3 的子骨，不可动\n-    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), inkCoatMaterial(false));\n+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), inkCoatMaterial(false, true));\n     pom.scale.set(1, 0.9, 1.1);\n     pom.castShadow = true;\n     tailBone.add(pom);\n",
+  "summary": "PLAN\n1. rabbit.js：删 CREAM/PINK/DARK 三死常量（全文零引用），不留假 import，避免第二套色表。\n2. rabbitInk.js：新增 `export const RABBIT_PALETTE`（paper/flesh/nose/ink/eye 全取 INK）为唯一真源；rabbitInk 不 import rabbit，无循环引用。\n3. inkCoatMaterial 片元在 85% 洗白**之前**插入 bellyEdge（n.y≈-0.30 带混 uWash），洗白后胸腹交界仍残留一道淡墨定形线。\n4. 新增 tail 形参 + uTail uniform + 独立 customProgramCacheKey：绒尾底色压淡墨、轮廓边缘留白，与体白拉开冷暖。\n5. 回滚：`BELLY_LINE=false` 即跳过腹线；pom 改回 `inkCoatMaterial(false)` 即回旧绒尾；RABBIT_PALETTE 为纯新增可保留。\n6. 我无工具，未跑画境：帧率/零报错/截图三项**待验证**，请监工在正式画境跑 120s（勿开测试页、勿直连 8081）。",
+  "issue": {
+    "id": "rabbit-6",
+    "dimension": "color",
+    "title": "CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "模块顶层",
+      "quote": "const CREAM = 0xf5f0e6;   // 耳内/绒尾"
+    },
+    "why_wrong": "这三个常量在 rabbit.js 全文再未被引用（外观全部由 rabbitInk 的 INK 表决定），是典型的'假配置'——改 CREAM 不会有任何变化，配色出现 rabbit.js 与 rabbitInk.js 两套真源（0xf5f0e6 vs INK.paper 0xf4efe4）。同时 rabbitInk 里 `col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);` 把整个下转面无条件洗到纸色，侧视时胸腹与体侧之间没有任何墨线分界，兔子侧面读作一片空白剪影，缺了水墨'腹线一笔'的定形。",
+    "goal": "配色单一真源、可维护；侧面有一条淡墨腹线把胸腹与体侧分开。",
+    "change": {
+      "file": "frontend/js/rabbit.js + frontend/js/rabbitInk.js",
+      "function": "模块顶层 / inkCoatMaterial 片元",
+      "approach": "1) 删除 rabbit.js 的 CREAM/PINK/DARK，改为 `import { RABBIT_PALETTE } from './rabbitInk.js'`，在 rabbitInk 中 `export const RABBIT_PALETTE = { paper:INK.paper, flesh:INK.flesh, nose:INK.nose, ink:INK.ink, eye:INK.ink };` 作为唯一真源。2) 在腹面洗白之前插入腹线：`float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30)); col = mix(col, uWash, bellyEdge * .32);` 再执行原有的 85% 洗白，使洗白后仍残留一条淡墨胸腹交界线。3) 绒尾底色混 uWash、边缘留白，与体白拉开冷暖。",
+      "visible_effect": "侧面看兔子胸腹与体侧之间多了一道若有若无的淡墨线，形体立刻立住；耳内粉、鼻粉、绒尾灰白与纸白形成明确的三色层次，改一处即全局生效。",
+      "priority": 3,
+      "risk": "极低。回滚点=删掉 bellyEdge 两行、恢复常量。注意 export 后确认无循环引用（rabbitInk 不 import rabbit）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "rabbit-g9(rabbit-1 四段腾跃)已晋升正式画境验收过关:125秒 fps59.9 零报错 18段WALK抵达7 超时0 卡死0 行走39.58m pitch范围[+0.216,-0.297]与蓄力前倾/腾空后仰设计吻合,截图腾空拉身双耳竖起。勿回退 WALK_BUDGET/LEAP_CURVE/距离加权。按 plan roadmap gen3 本代 rabbit-6 配色收口:rabbit.js 顶层 CREAM/PINK/DARK 死常量与 rabbitInk INK 双真源;rabbitInk 腹面85%洗白无腹线。白名单 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js,本代只动 rabbit.js+rabbitInk.js。",
+  "notes": "监工最高优先级:只动 frontend/js/rabbit.js + frontend/js/rabbitInk.js。1)删 rabbit.js 死常量 CREAM/PINK/DARK,rabbitInk export RABBIT_PALETTE(paper/flesh/nose/ink/eye 取 INK)为唯一真源,rabbit.js 如需引用再 import,确认无循环引用(rabbitInk 不 import rabbit)。2)inkCoatMaterial 片元腹面洗白前加淡墨腹线 bellyEdge(洗白后仍残留胸腹交界),绒尾底色混 wash 与体白拉开。独立回滚开关(如 BELLY_LINE=false 跳过腹线),每文件≤2补丁块,SEARCH逐字复制≤6行全文唯一。直接输出补丁不要长篇分析。不要动控制器分派/耳骨(rabbit-3)、不要动材质fog/光照(rabbit-4下一代)、不要动 BioEntityMesh。改完自跑正式画境120秒报帧率/零报错。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g10-mxm9658o/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g9-mxm8pser/tiger.html",
+  "createdAt": "2026-12-13T19:44:46.344Z",
+  "finishedAt": "2026-12-13T19:46:03.403Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 9898
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 13259
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4163
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 371
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbit.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 2,
+      "removed": 3,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "added": 23,
+      "removed": 3,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T19:54:32.495Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm9ipil"
+  }
+}

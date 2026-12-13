@@ -1,0 +1,181 @@
+{
+  "genId": "rabbit-g8-mxm81hg2",
+  "assetId": "rabbit",
+  "issueId": "rabbit-2",
+  "gen": 8,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T19:13:09.266Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T19:13:09.268Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T19:13:09.268Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T19:13:09.269Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T19:15:21.279Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-13T19:16:57.045Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T19:16:57.104Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T19:16:57.106Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 132010,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 93764,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 11512,
+        "completion_tokens": 12341,
+        "total_tokens": 23853,
+        "prompt_tokens_details": {
+          "cached_tokens": 11508
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10286
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 6,
+      "reasoning_chars": 30089,
+      "base": "fresh",
+      "raw": "PLAN（8 行）\n1. 根因：WALK 硬超时 3.5~5.5s，而实测均速仅 speed*4/π≈0.89m/s，目标最远 6~12m，行程几乎必被 timer 打断转 IDLE。\n2. 加模块级开关 `WALK_BUDGET`（默认 true）；置 false 即回旧固定计时器分支（旧行为原样保留在三元 else 里）。\n3. WALK 启动时按 `d/avg*1.5+1.0` 估时，clamp[1.2,18]，avg 由 `config.rabbit.speed` 推导，不写死。\n4. 硬超时降级为兜底；新增卡死检测：0.5s 窗口位移<0.05m 记一次停滞，累计 1.5s 才放弃目标。\n5. `_pickTarget` 改距离加权 w=1/(1+d) 优先近竹；无竹时随机点半径收到 `R*(0.35+0.45r)`，目标恒 ≤0.8R。\n6. 只动 frontend/js/rabbit.js，2 个补丁块；不碰腾跃曲线、BioEntityMesh、控制器、rabbitInk。\n7. 回滚：`WALK_BUDGET=false` 一行即回旧计时器；或还原本文件 6 组 SEARCH/REPLACE。\n8. 我无工具，120s 正式画境实测未跑 → 帧率/抵达率/轨迹连贯性均标「待验证」。\n\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\nconst DARK = 0x1a1410;    // 眼\n<<<REPLACE>>>\nconst DARK = 0x1a1410;    // 眼\n\n// —— rabbit-2 回滚开关：置 false 即恢复旧行为（固定 3.5+rand*2 硬超时计时器）——\nconst WALK_BUDGET = true;   // true=距离预算+卡死检测；false=旧计时器分支\nconst STUCK_LIMIT = 1.5;    // 连续停滞累计多久（秒）才放弃当前目标\n<<<END>>>\n<<<SEARCH>>>\n    if (cands.length) {\n      const b = cands[(Math.random() * cands.length) | 0];\n      return new THREE.Vector3(b.x + (Math.random() - 0.5) * 1.2, 0, b.z + (Math.random() - 0.5) * 1.2);\n    }\n<<<REPLACE>>>\n    if (cands.length) {\n      // 距离加权选竹：w ∝ 1/(1+d)，近竿权重高 → 少走远路、环游轨迹连贯\n      const p = this.group.position;\n      const ws = cands.map((b) => 1 / (1 + Math.hypot(b.x - p.x, b.z - p.z)));\n      let pick = ws.reduce((a, w) => a + w, 0) * Math.random(), bi = ws.length - 1;\n      for (let i = 0; i < ws.length; i++) { pick -= ws[i]; if (pick <= 0) { bi = i; break; } }\n      const b = cands[bi];\n      return new THREE.Vector3(b.x + (Math.random() - 0.5) * 1.2, 0, b.z + (Math.random() - 0.5) * 1.2);\n    }\n<<<END>>>\n<<<SEARCH>>>\n      const a = Math.random() * Math.PI * 2;\n      const r = R * (0.4 + Math.random() * 0.6);\n<<<REPLACE>>>\n      const a = Math.random() * Math.PI * 2;\n      const r = R * (0.35 + Math.random() * 0.45);   // 收紧：随机目标恒 ≤0.8R\n<<<END>>>\n<<<END>>>\n\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    this._timer -= dt;\n    if (this.state === \"WALK\") {\n      const arrived = this._target &&\n        Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) < 0.45;\n      if (arrived || this._timer <= 0) {\n        this.state = \"IDLE\";\n<<<REPLACE>>>\n    this._timer -= dt;\n    if (this.state === \"WALK\") {\n      // 卡死检测（替代硬超时）：0.5s 窗口位移 <0.05m 记一次停滞，累计 1.5s 才放弃目标\n      if (WALK_BUDGET && this._stuckP) {\n        this._stuckT += dt;\n        if (this._stuckT >= 0.5) {\n          this._stuck = this.group.position.distanceTo(this._stuckP) < 0.05 ? this._stuck + this._stuckT : 0;\n          this._stuckP.copy(this.group.position);\n          this._stuckT = 0;\n        }\n      }\n      const arrived = this._target &&\n        Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) < 0.45;\n      if (arrived || (WALK_BUDGET && this._stuck >= STUCK_LIMIT) || this._timer <= 0) {\n        this.state = \"IDLE\";\n<<<END>>>\n<<<SEARCH>>>\n        this._timer = 1.5 + Math.random() * 2.5;\n        this._target = null;\n      }\n    } else if (this._timer <= 0) {\n      this.state = \"WALK\";\n<<<REPLACE>>>\n        this._timer = 1.5 + Math.random() * 2.5;\n        this._target = null; this._stuck = 0;\n      }\n    } else if (this._timer <= 0) {\n      this.state = \"WALK\";\n<<<END>>>\n<<<SEARCH>>>\n      this._timer = 3.5 + Math.random() * 2;\n      this._target = this._pickTarget();\n    }\n<<<REPLACE>>>\n      this._target = this._pickTarget();\n      // 距离预算：均速 = speed*4/π（蹬地半波均值 1/π，speed=0.7 → 0.89m/s），\n      // 留 50% 余量 + 1.0s 起步/转向损耗，上下限防极端值\n      const avg = Math.max(0.2, (this.config.rabbit?.speed ?? 0.7) * 4 / Math.PI);\n      const d = this._target\n        ? Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) : 0;\n      this._timer = WALK_BUDGET\n        ? Math.min(18, Math.max(1.2, d / avg * 1.5 + 1.0))\n        : 3.5 + Math.random() * 2;\n      this._stuck = 0; this._stuckT = 0;\n      if (!this._stuckP) this._stuckP = new THREE.Vector3();\n      this._stuckP.copy(this.group.position);\n    }\n<<<END>>>\n<<<END>>>\n\n改动摘要与自审\n- 只改 `frontend/js/rabbit.js`；导出签名（`export class Rabbit`、构造参数、`update(dt,time,tiger)`）未变；未新建文件。\n- 未触碰腾跃曲线（`push`/`_gaitCyc`/位移积分）、`BioEntityMesh`、`FelineLocomotionController`、`rabbitInk.js`。\n- 觅食分支每帧 `this._timer = 2` 仍在，且卡死检测对它有 `this._stuckP` 存在性守卫，不会误伤；`fg.walk > 45` 兜底不变。\n- 回滚点：`WALK_BUDGET = false` 一行即恢复旧 `3.5 + Math.random()*2` 分支（该分支原文保留在三元 else 中）；`_pickTarget` 的加权与半径收紧为独立小改，可单独还原。\n\n验收状态：**待验证**。我没有可调用工具，无法启动 http://localhost:8931/frontend/tiger.html 跑 120 秒，因此帧率、控制台零报错、抵达目标次数、轨迹连贯性四项均未实测，不做任何完成度声明。需要监工或下一轮带工具的会话执行 120s 采样（建议统计：WALK 进入次数、`arrived` 触发次数、每次 WALK 的 d 与耗时、`_stuck` 触发次数）后再判定是否晋升。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -12,6 +12,10 @@\n const PINK = 0xc98a8a;    // 鼻\n const DARK = 0x1a1410;    // 眼\n \n+// —— rabbit-2 回滚开关：置 false 即恢复旧行为（固定 3.5+rand*2 硬超时计时器）——\n+const WALK_BUDGET = true;   // true=距离预算+卡死检测；false=旧计时器分支\n+const STUCK_LIMIT = 1.5;    // 连续停滞累计多久（秒）才放弃当前目标\n+\n export class Rabbit {\n   constructor(scene, config, grove) {\n     this.scene = scene;\n@@ -53,12 +57,17 @@\n       (b) => Math.hypot(b.x - home.x, b.z - home.z) < R\n     );\n     if (cands.length) {\n-      const b = cands[(Math.random() * cands.length) | 0];\n+      // 距离加权选竹：w ∝ 1/(1+d)，近竿权重高 → 少走远路、环游轨迹连贯\n+      const p = this.group.position;\n+      const ws = cands.map((b) => 1 / (1 + Math.hypot(b.x - p.x, b.z - p.z)));\n+      let pick = ws.reduce((a, w) => a + w, 0) * Math.random(), bi = ws.length - 1;\n+      for (let i = 0; i < ws.length; i++) { pick -= ws[i]; if (pick <= 0) { bi = i; break; } }\n+      const b = cands[bi];\n       return new THREE.Vector3(b.x + (Math.random() - 0.5) * 1.2, 0, b.z + (Math.random() - 0.5) * 1.2);\n     }\n     for (let i = 0; i < 8; i++) {\n       const a = Math.random() * Math.PI * 2;\n-      const r = R * (0.4 + Math.random() * 0.6);\n+      const r = R * (0.35 + Math.random() * 0.45);   // 收紧：随机目标恒 ≤0.8R\n       const x = home.x + Math.cos(a) * r, z = home.z + Math.sin(a) * r;\n       const q = streamQuery(x, z);\n       if (q.d > q.halfW + 1.2) return new THREE.Vector3(x, 0, z);\n@@ -120,17 +129,36 @@\n \n     this._timer -= dt;\n     if (this.state === \"WALK\") {\n+      // 卡死检测（替代硬超时）：0.5s 窗口位移 <0.05m 记一次停滞，累计 1.5s 才放弃目标\n+      if (WALK_BUDGET && this._stuckP) {\n+        this._stuckT += dt;\n+        if (this._stuckT >= 0.5) {\n+          this._stuck = this.group.position.distanceTo(this._stuckP) < 0.05 ? this._stuck + this._stuckT : 0;\n+          this._stuckP.copy(this.group.position);\n+          this._stuckT = 0;\n+        }\n+      }\n       const arrived = this._target &&\n         Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) < 0.45;\n-      if (arrived || this._timer <= 0) {\n+      if (arrived || (WALK_BUDGET && this._stuck >= STUCK_LIMIT) || this._timer <= 0) {\n         this.state = \"IDLE\";\n         this._timer = 1.5 + Math.random() * 2.5;\n-        this._target = null;\n+        this._target = null; this._stuck = 0;\n       }\n     } else if (this._timer <= 0) {\n       this.state = \"WALK\";\n-      this._timer = 3.5 + Math.random() * 2;\n       this._target = this._pickTarget();\n+      // 距离预算：均速 = speed*4/π（蹬地半波均值 1/π，speed=0.7 → 0.89m/s），\n+      // 留 50% 余量 + 1.0s 起步/转向损耗，上下限防极端值\n+      const avg = Math.max(0.2, (this.config.rabbit?.speed ?? 0.7) * 4 / Math.PI);\n+      const d = this._target\n+        ? Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) : 0;\n+      this._timer = WALK_BUDGET\n+        ? Math.min(18, Math.max(1.2, d / avg * 1.5 + 1.0))\n+        : 3.5 + Math.random() * 2;\n+      this._stuck = 0; this._stuckT = 0;\n+      if (!this._stuckP) this._stuckP = new THREE.Vector3();\n+      this._stuckP.copy(this.group.position);\n     }\n \n     // 朝向目标点（越界保护：离家太远先回家）\n",
+  "summary": "PLAN（8 行）\n1. 根因：WALK 硬超时 3.5~5.5s，而实测均速仅 speed*4/π≈0.89m/s，目标最远 6~12m，行程几乎必被 timer 打断转 IDLE。\n2. 加模块级开关 `WALK_BUDGET`（默认 true）；置 false 即回旧固定计时器分支（旧行为原样保留在三元 else 里）。\n3. WALK 启动时按 `d/avg*1.5+1.0` 估时，clamp[1.2,18]，avg 由 `config.rabbit.speed` 推导，不写死。\n4. 硬超时降级为兜底；新增卡死检测：0.5s 窗口位移<0.05m 记一次停滞，累计 1.5s 才放弃目标。\n5. `_pickTarget` 改距离加权 w=1/(1+d) 优先近竹；无竹时随机点半径收到 `R*(0.35+0.45r)`，目标恒 ≤0.8R。\n6. 只动 frontend/js/rabbit.js，2 个补丁块；不碰腾跃曲线、BioEntityMesh、控制器、rabbitInk。\n7. 回滚：`WALK_BUDGET=false` 一行即回旧计时器；或还原本文件 6 组 SEARCH/REPLACE。\n8. 我无工具，120s 正式画境实测未跑 → 帧率/抵达率/轨迹连贯性均标「待验证」。",
+  "issue": {
+    "id": "rabbit-2",
+    "dimension": "habit",
+    "title": "WALK 计时器 3.5~5.5s 根本走不到目标，'竹林环游'是假的",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "this._timer = 3.5 + Math.random() * 2;"
+    },
+    "why_wrong": "算一下：步态频率=speed/0.45=1.556Hz，位移=v*4=2.8*push，push 半波均值 1/π≈0.318 → 平均速度仅 0.89 m/s。3.5~5.5s 只能走 3.1~4.9m，而 _pickTarget 在 roamRadius=6 内取竹、最远可达 9~12m。于是绝大多数跳跃在途中被 `this._timer <= 0` 打断转 IDLE，1.5~4s 后再换一个全新目标——观众看到的是'跳两下停一停、原地换方向再跳两下'，永远到不了任何一根竹子，'环游'与'逐竹蹦跳'的设计注释完全落空。",
+    "goal": "让兔子真的抵达选定的竹子，环游轨迹连贯有目的性。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update / _pickTarget",
+      "approach": "1) WALK 计时改为距离预算：`const d=this._target.distanceTo(this.group.position); this._timer=THREE.MathUtils.clamp(d/0.89*1.35+0.6,1.2,14);` 2) 增加卡死检测替代硬超时：连续 1.5s 位移<0.02m 才放弃。3) _pickTarget 按距离加权选竹（近竹权重高），并把绕家随机点半径收到 `R*(0.35+0.45*rand)`，保证目标 ≤0.8R。4) 抵达后加 0.2s 的'落定'停顿再进 IDLE。",
+      "visible_effect": "兔子会一路蹦到竹根下才停，中途不再无故折返；长时间观察能看到它沿竹林形成一条真实的游荡路径，而不是在 home 附近抽搐。",
+      "priority": 1,
+      "risk": "低。只影响 rabbit.js 状态机；回滚点=恢复固定 3.5+rand*2。注意觅食分支每帧重置 _timer=2，不受影响。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "雪兔此前 0/7：rabbit-g3/g6 因 change.file 合并字符串白名单失败（已修 + 拆分），rabbit-g4/g5/g7 因白名单含不存在的 frontend/js/bio/SaltatorialLocomotionController.js 报 source file missing。监工 2026-12-14 已补建该文件占位桩（未被 import、零影响，rabbit-3 时实现）。按 plan roadmap 第一代先做 rabbit-2：WALK 计时器 3.5~5.5s 与平均速度 0.89m/s 不匹配，目标最远 9~12m 根本走不到，跳两下就停换目标。白名单 frontend/js/rabbit.js + frontend/js/rabbitInk.js + frontend/js/bio/BioEntityMesh.js + frontend/js/bio/SaltatorialLocomotionController.js，本代只动 rabbit.js。",
+  "notes": "监工最高优先级：只动 frontend/js/rabbit.js 一件文件。WALK 计时改距离预算（按目标距离/实际平均速度估时并留余量、设上下限），加卡死检测替代硬超时（连续一段时间几乎无位移才放弃目标），_pickTarget 按距离加权优先近竹、随机点半径收紧。独立回滚开关（如 WALK_BUDGET=false 回旧计时器），最多2个补丁块，SEARCH逐字复制≤6行全文唯一。直接输出补丁，不要长篇分析。不要动腾跃曲线（rabbit-1 下一代）、不要动 BioEntityMesh/控制器/rabbitInk。改完自跑正式画境120秒报帧率/零报错/兔子抵达目标次数与轨迹连贯性。不要测试网页，不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g8-mxm81hg2/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-13T19:13:09.266Z",
+  "finishedAt": "2026-12-13T19:16:57.106Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 6878
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 13259
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4163
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 371
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 33,
+      "removed": 5,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T19:27:57.206Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm8kil1"
+  }
+}

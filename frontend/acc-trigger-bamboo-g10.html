@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger bamboo g10</title><pre id=o>triggering...</pre><script>
+const body={assetId:'bamboo',issueId:'bamboo-4',parent:'bamboo-g9-mxlxm1np',
+evidence:'监工验收 bamboo-g9（已晋升正式画境，备份 backups/mxlyboll）实测：正式画境新实例 90 秒探针按竹子对象身份追踪每帧 group 四元数与 segGroups 旋转。fps 96.4、maxFrame 50ms、over100=0、零报错，截图竹子直立。但残余突旋仍在：初始化 t≈0-0.2s 多株绕竿角速度 avY 尖峰 21~113 rad/s、单帧四元数跳变最大 1.879rad；t=12.4s 一株 h=3.0 竹 avY=22.4、单帧四元数跳变 0.722rad、seg 跳变 0.363rad。g9 的 CULM_SPIN_DAMP 每帧衰减 20% 压不住这种量级的物理自旋注入。用户原缺陷正是竹子突然围绕竹竿迅速旋转180度。',
+notes:'监工最高优先级：竹子突旋残余修复，父本 bamboo-g9，保留 g9 的 BEND_DIR_FIX 弯曲方向平滑混合与回滚开关，不要回退。先定位 avY 尖峰来源：是物理碰撞求解注入（竹-竹/竹-虎/竹-地）、刚体惯量/形状设置、出生重叠、还是 syncFromPhysics 与 body 四元数不一致；用采样证据说话，不要猜。修复须让绕竿自旋有硬上限（如 avY 钳制+更强定向衰减，阈值给出物理理由），且不影响倾斜回正/风摆/雪压/虎撞回弹（水平分量）。只动白名单 frontend/js/bamboo.js，带回滚开关。改完自己跑正式画境 http://localhost:8931/frontend/tiger.html 至少120秒，报帧率与零报错，并采样：t>5s 后单帧 group 四元数跳变与 seg 旋转跳变最大值、avY 最大值；验收标准 t>5s 无单帧四元数跳变>0.15rad。不要搞多出来的测试网页。老虎步态与模型不要动。'};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

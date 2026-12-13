@@ -1,0 +1,6 @@
+监工环境实测发现（重要）：本机 node v22.11 的 `node --check foo.js` 对含 ESM 语法（export/import）的 .js 文件**有 bug：即使有语法错误也返回退出码 0**（模块类型自动探测导致）。实测：`export class A {{{ }` 存成 t.js，`node --check t.js` 退出 0；改用 `node --input-type=module --check < t.js`（文件内容经 stdin 传入）则正确报 SyntaxError 退出 1。所以 nodeCheck 必须改为：spawn(process.execPath,['--input-type=module','--check'])，把文件内容写入 child.stdin 再 end，用退出码判定（.mjs 也可以同样处理）。这就是「语法闸门触发自修复」一直失败的根因——坏补丁被当成通过了。
+另外两处与规格不符：
+1) meta.diff 的文件头必须是 `--- a/<rel>` / `+++ b/<rel>`（规格第 6 步：label 用 a/<rel> b/<rel>），现在是绝对路径加时间戳；可用 `diff -u --label a/<rel> --label b/<rel> 原文件 覆盖层文件`。
+2) 「候选代覆盖层返回改后文件」失败：GET /frontend/evo/<genId>/js/tiger.js 没有返回覆盖层文件（覆盖层文件确实存在于 EVO_DIR/generations/<genId>/files/frontend/js/tiger.js 且含 evo-mock-ok）。注意测试中 EVOLUTION_DIR=/tmp/tib-evo-test/evolution-lab，而 ROOT 被解析为 /private/tmp/tib-evo-test（macOS 上 /tmp 是 /private/tmp 的符号链接），你的 within()/路径比较可能因此判定失败——请用 fs.realpathSync 归一化 EVO_DIR 与 ROOT 后再比较，或者不要用 within(ROOT, ...) 去判定覆盖层是否可用。
+另外 genId 现在是 `tiger-habit-gtiger-habit-1-xxx`，gen 应为数字（该资产已有世代数+1），规格：`${assetId}-g${gen}-${Date.now().toString(36)}`。
+backupDir 相对 EVO_DIR 返回没问题（测试已兼容）。

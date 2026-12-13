@@ -1,0 +1,141 @@
+{
+  "genId": "bamboo-g1-mxkf4f8h",
+  "assetId": "bamboo",
+  "issueId": "bamboo-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T12:55:51.329Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T12:55:51.330Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T12:55:51.330Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T12:55:51.330Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T13:10:21.307Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T13:10:21.368Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T13:10:21.370Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 869977,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 8704,
+        "completion_tokens": 104082,
+        "total_tokens": 112786,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 99316
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 323105,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因：整竿单一 Box 刚体只能绕竹脚刚性旋转 → 竹竿只会\"倒\"不会\"弯\"。\n2. `_buildOne` 改为 K=4 嵌套段 Group：竿身节间与枝叶按所在段挂载，segGroup[i] 挂前一段顶端，节处成折角。\n3. `syncFromPhysics`：v=q⁻¹·up 定倾斜方向，drive=clamp(倾角·1.4+|ω|·0.3, 0, 1.2)，各段局部弯角=drive·t^1.5·0.22 → 自下而上渐增曲率的弓形。\n4. 各段一阶滞后（梢 τ=0.05s、基 τ=0.28s）→ 回弹梢先动、基节后动，滞后差 ≥0.15s。\n5. 刚体/球铰/风摆/扰动/落雪逻辑不变；枝叶随段弯曲防脱节；分段增加少量 draw call（已知风险）。\n6. 回滚：常量 `SEGMENTED=false` 或 `config.bamboo.segmented=false` → K=1 走旧版单一 merged stalk 刚性路径，画面与旧版一致。\n\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst RESTORE_K = 3.0;     // 回正角速度增益（rad/s 每 rad 倾角）\nconst BLEND = 0.2;         // 每帧向目标角速度的混合比（碰撞冲量保留 80%）\n<<<REPLACE>>>\nconst RESTORE_K = 3.0;     // 回正角速度增益（rad/s 每 rad 倾角）\nconst BLEND = 0.2;         // 每帧向目标角速度的混合比（碰撞冲量保留 80%）\n\n// —— 分段弹性竿（诊断卡 bamboo-1：整竿单一 Box 刚体只会\"倒\"不会\"弯\"）——\n// 回滚开关：SEGMENTED=false，或 config.bamboo.segmented=false，即退回旧版\n// \"单一 merged stalk + 整竿刚性旋转\"（K=1，不分段、不弯曲）。\nconst SEGMENTED = true;\nconst BEND_SEGMENTS = 4;     // K：嵌套段数，每段含 segCount/K 个节间\nconst BEND_MAX = 0.22;       // 每段局部弯角系数（诊断卡公式 pow(t,1.5)*0.22）\nconst BEND_DRIVE_MAX = 1.2;  // 驱动量上限（对应 clamp(|ω|,0,1.2)）\nconst BEND_TILT_GAIN = 1.4;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒\nconst BEND_AV_GAIN = 0.3;    // 角速度增益：虎挤过时的冲击响应\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n<<<END>>>\n<<<SEARCH>>>\n  update(dt, tigerPos) {\n    this.time += dt;\n<<<REPLACE>>>\n  update(dt, tigerPos) {\n    this.time += dt;\n    this._dt = dt; // 供 syncFromPhysics 的分段弯曲做时间积分\n<<<END>>>\n<<<SEARCH>>>\n    // 竹身：节间逐段略收分，节疤凸起 —— 合并为单一几何体（顶点色）\n    const parts = [];\n    const segCount = Math.max(2, Math.floor(height / (small ? 0.55 : 1.1))); // 小竹节间短\n    const segH = height / segCount;\n    const green = new THREE.Color().setHSL(0.33 + rand() * 0.03, 0.38, 0.32 + rand() * 0.08);\n    const ringColor = new THREE.Color(0x2c4a2e);\n    const snowColor = new THREE.Color(0xf5f8f5);\n    for (let i = 0; i < segCount; i++) {\n      const t0 = i / segCount, t1 = (i + 1) / segCount;\n      const r0 = radius * (1 - t0 * 0.35), r1 = radius * (1 - t1 * 0.35);\n      const seg = new THREE.CylinderGeometry(r1, r0, segH * 0.96, 7);\n      seg.translate(0, segH * (i + 0.5), 0);\n      paint(seg, green);\n      parts.push(seg);\n      const ring = new THREE.TorusGeometry(r0 * 1.06, radius * 0.16, 5, 10);\n      ring.rotateX(Math.PI / 2);\n      ring.translate(0, segH * i, 0);\n      paint(ring, ringColor);\n      parts.push(ring);\n    }\n    // 梢头不另做圆雪球——雪改在叶上（见下 snowGeos，顺叶方向、随机覆盖）\n\n    const stalkGeo = BufferGeometryUtils.mergeGeometries(parts);\n    const stalk = new THREE.Mesh(stalkGeo, bambooMaterial());\n    stalk.castShadow = true;\n    group.add(stalk);\n<<<REPLACE>>>\n    // 竹身：节间逐段略收分，节疤凸起\n    const segCount = Math.max(2, Math.floor(height / (small ? 0.55 : 1.1))); // 小竹节间短\n    const segH = height / segCount;\n    const green = new THREE.Color().setHSL(0.33 + rand() * 0.03, 0.38, 0.32 + rand() * 0.08);\n    const ringColor = new THREE.Color(0x2c4a2e);\n    const snowColor = new THREE.Color(0xf5f8f5);\n\n    // —— 分段弹性竿：K 段嵌套 Group，segGroup[i] 挂在 segGroup[i-1] 顶端 ——\n    // 回滚：SEGMENTED=false 或 config.bamboo.segmented=false → K=1（旧版单一 merged stalk）\n    const useSegments = SEGMENTED && this.config.bamboo?.segmented !== false;\n    const K = useSegments ? Math.min(BEND_SEGMENTS, segCount) : 1;\n    const segStart = new Array(K), segEnd = new Array(K);\n    for (let k = 0; k < K; k++) {\n      segStart[k] = Math.round((k * segCount) / K);\n      segEnd[k] = Math.round(((k + 1) * segCount) / K);\n    }\n    segEnd[K - 1] = segCount; // 兜底取整误差，保证节间全覆盖\n\n    // 节间几何生成（局部坐标，段基为 0）：[i0,i1) 节间的圆柱 + 节疤环\n    const internodeGeos = (i0, i1) => {\n      const geos = [];\n      for (let i = i0; i < i1; i++) {\n        const t0 = i / segCount, t1 = (i + 1) / segCount;\n        const r0 = radius * (1 - t0 * 0.35), r1 = radius * (1 - t1 * 0.35);\n        const seg = new THREE.CylinderGeometry(r1, r0, segH * 0.96, 7);\n        seg.translate(0, segH * (i - i0 + 0.5), 0);\n        paint(seg, green);\n        geos.push(seg);\n        const ring = new THREE.TorusGeometry(r0 * 1.06, radius * 0.16, 5, 10);\n        ring.rotateX(Math.PI / 2);\n        ring.translate(0, segH * (i - i0), 0);\n        paint(ring, ringColor);\n        geos.push(ring);\n      }\n      return geos;\n    };\n\n    // 嵌套段 Group：segGroup[0] 贴竹脚，其余挂在前一段顶端\n    const segGroups = [];\n    let segParent = group;\n    for (let k = 0; k < K; k++) {\n      const sg = new THREE.Group();\n      if (k > 0) sg.position.y = segH * (segStart[k] - segStart[k - 1]);\n      segParent.add(sg);\n      segGroups.push(sg);\n      segParent = sg;\n    }\n    // 每段竿身 mesh（顶点色合并几何）\n    const segStalks = [];\n    for (let k = 0; k < K; k++) {\n      const mesh = new THREE.Mesh(\n        BufferGeometryUtils.mergeGeometries(internodeGeos(segStart[k], segEnd[k])),\n        bambooMaterial()\n      );\n      mesh.castShadow = true;\n      segGroups[k].add(mesh);\n      segStalks.push(mesh);\n    }\n    // 梢头不另做圆雪球——雪改在叶上（见下 snowGeos，顺叶方向、随机覆盖）\n<<<END>>>\n<<<SEARCH>>>\n    // 枝叶：分形三层 —— 干生枝、枝生杈、杈生叶；自竹节向天斜出，层层缩小（叶小于枝）\n    // 大竹取上部 4 节生叶；小竹自出地面第 2 节起，节节生叶；叶上随机覆雪（顺叶方向）\n    const twigGeos = [], leafGeos = [], snowGeos = [];\n    const bScale = Math.min(Math.max(height / 9, 0.25), 1.35); // 枝叶尺寸随竹高\n    const nodeYs = small\n      ? Array.from({ length: Math.max(segCount - 1, 0) }, (_, i) => segH * (i + 2))\n      : [0.6, 0.72, 0.84, 0.95].map((t) => segH * Math.max(1, Math.round(t * segCount)));\n    for (const nodeY of nodeYs) {\n      const nBr = 1 + Math.floor(rand() * 2);\n      for (let i = 0; i < nBr; i++) {\n        const m = new THREE.Matrix4()\n          .makeTranslation(0, nodeY, 0)\n          .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))\n          .multiply(new THREE.Matrix4().makeRotationZ(0.55 + rand() * 0.45)); // 向天斜出\n        emitBranch(rand, 0, m, twigGeos, leafGeos, snowGeos, bScale);\n      }\n    }\n    const twigMesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(twigGeos), twigMaterial());\n    twigMesh.castShadow = true;\n    group.add(twigMesh);\n    const leafMesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(leafGeos), leafMaterial());\n    leafMesh.castShadow = true;\n    group.add(leafMesh);\n    let snowMesh = null;\n    if (snowGeos.length) {\n      snowMesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(snowGeos), snowMaterial());\n      snowMesh.castShadow = true;\n      group.add(snowMesh);\n    }\n<<<REPLACE>>>\n    // 枝叶：分形三层 —— 干生枝、枝生杈、杈生叶；自竹节向天斜出，层层缩小（叶小于枝）\n    // 大竹取上部 4 节生叶；小竹自出地面第 2 节起，节节生叶；叶上随机覆雪（顺叶方向）\n    // 枝叶按所在节间分配到对应段 Group，随竿身一起弯曲（K=1 时退化为旧版单一枝叶网）\n    const twigGeosBySeg = [], leafGeosBySeg = [], snowGeosBySeg = [];\n    for (let k = 0; k < K; k++) { twigGeosBySeg.push([]); leafGeosBySeg.push([]); snowGeosBySeg.push([]); }\n    const bScale = Math.min(Math.max(height / 9, 0.25), 1.35); // 枝叶尺寸随竹高\n    const nodeYs = small\n      ? Array.from({ length: Math.max(segCount - 1, 0) }, (_, i) => segH * (i + 2))\n      : [0.6, 0.72, 0.84, 0.95].map((t) => segH * Math.max(1, Math.round(t * segCount)));\n    const segOfNode = (n) => { // 节间索引 n 所属段（恰在段基的节点归上段）\n      for (let k = K - 1; k >= 0; k--) if (n >= segStart[k]) return k;\n      return 0;\n    };\n    for (const nodeY of nodeYs) {\n      const k = segOfNode(Math.round(nodeY / segH));\n      const localY = nodeY - segH * segStart[k];\n      const nBr = 1 + Math.floor(rand() * 2);\n      for (let i = 0; i < nBr; i++) {\n        const m = new THREE.Matrix4()\n          .makeTranslation(0, localY, 0)\n          .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))\n          .multiply(new THREE.Matrix4().makeRotationZ(0.55 + rand() * 0.45)); // 向天斜出\n        emitBranch(rand, 0, m, twigGeosBySeg[k], leafGeosBySeg[k], snowGeosBySeg[k], bScale);\n      }\n    }\n    const segTwigs = [], segLeaves = [], segSnows = [];\n    for (let k = 0; k < K; k++) {\n      if (twigGeosBySeg[k].length) {\n        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(twigGeosBySeg[k]), twigMaterial());\n        m.castShadow = true;\n        segGroups[k].add(m);\n        segTwigs.push(m);\n      }\n      if (leafGeosBySeg[k].length) {\n        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(leafGeosBySeg[k]), leafMaterial());\n        m.castShadow = true;\n        segGroups[k].add(m);\n        segLeaves.push(m);\n      }\n      if (snowGeosBySeg[k].length) {\n        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(snowGeosBySeg[k]), snowMaterial());\n        m.castShadow = true;\n        segGroups[k].add(m);\n        segSnows.push(m);\n      }\n    }\n<<<END>>>\n<<<SEARCH>>>\n    return {\n      group, stalk, twigMesh, leafMesh, snowMesh, small, x, z, baseY, radius, height, segH,\n      body, anchor, hinge,\n      phase: rand() * Math.PI * 2,         // 风摆相位\n    };\n<<<REPLACE>>>\n    return {\n      group, segGroups, segStalks, bendK: K, segBend: new Float32Array(K),\n      // 兼容旧字段（外部若引用）：分段模式下指向代表性 mesh\n      stalk: segStalks[0],\n      twigMesh: segTwigs.length ? segTwigs[segTwigs.length - 1] : null,\n      leafMesh: segLeaves.length ? segLeaves[segLeaves.length - 1] : null,\n      snowMesh: segSnows.length ? segSnows[segSnows.length - 1] : null,\n      small, x, z, baseY, radius, height, segH,\n      body, anchor, hinge,\n      phase: rand() * Math.PI * 2,         // 风摆相位\n    };\n<<<END>>>\n<<<SEARCH>>>\n  /** 物理步进后调用：把刚体位姿同步到可视组（注意刚体原点在竿中心，可视组原点在竹脚） */\n  syncFromPhysics() {\n    const off = new THREE.Vector3();\n    for (const b of this.bamboos) {\n      off.set(0, -b.height / 2, 0).applyQuaternion(b.group.quaternion.copy(b.body.quaternion));\n      b.group.position.set(b.body.position.x + off.x, b.body.position.y + off.y, b.body.position.z + off.z);\n    }\n  }\n<<<REPLACE>>>\n  /** 物理步进后调用：把刚体位姿同步到可视组（注意刚体原点在竿中心，可视组原点在竹脚）\n   *  并叠加分段弹性弯曲：曲率自下而上渐增、节处有折角感；梢部响应快、基部滞后，\n   *  回弹时梢先动、基节后动（滞后差 ≥0.15s），而非整根刚性斜倒。 */\n  syncFromPhysics() {\n    const off = new THREE.Vector3();\n    const qi = new THREE.Quaternion();\n    const v = new THREE.Vector3();\n    const dt = this._dt || 1 / 60;\n    for (const b of this.bamboos) {\n      off.set(0, -b.height / 2, 0).applyQuaternion(b.group.quaternion.copy(b.body.quaternion));\n      b.group.position.set(b.body.position.x + off.x, b.body.position.y + off.y, b.body.position.z + off.z);\n\n      const K = b.bendK;\n      if (K <= 1) continue; // 回滚路径（K=1）：整竿刚性，不分段弯曲\n      // 局部系中的世界竖直方向 v = q⁻¹·up，其水平分量即竹竿倾斜方向\n      const gq = b.group.quaternion;\n      qi.set(-gq.x, -gq.y, -gq.z, gq.w); // 单位四元数共轭 = 逆\n      v.set(0, 1, 0).applyQuaternion(qi);\n      const s = Math.hypot(v.x, v.z); // sin(tilt)\n      const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));\n      const av = b.body.angularVelocity.length();\n      // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n      // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n      let dx = 0, dz = 0;\n      if (s > 1e-3) { dx = -v.z / s; dz = v.x / s; }\n      else {\n        const w = b.body.angularVelocity; // 近竖直时退化：沿角速度方向\n        const sw = Math.hypot(w.x, w.z);\n        if (sw > 1e-3) { dx = w.x / sw; dz = w.z / sw; }\n      }\n      for (let i = 0; i < K; i++) {\n        const t = (i + 0.5) / K; // 段中心高度比\n        const target = drive * Math.pow(t, 1.5) * BEND_MAX;\n        // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动\n        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);\n        const a = Math.min(1, dt / tau);\n        b.segBend[i] += (target - b.segBend[i]) * a;\n        const seg = b.segGroups[i];\n        seg.rotation.x = dx * b.segBend[i];\n        seg.rotation.z = dz * b.segBend[i];\n      }\n    }\n  }\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -10,6 +10,18 @@\n const RESTORE_K = 3.0;     // 回正角速度增益（rad/s 每 rad 倾角）\n const BLEND = 0.2;         // 每帧向目标角速度的混合比（碰撞冲量保留 80%）\n \n+// —— 分段弹性竿（诊断卡 bamboo-1：整竿单一 Box 刚体只会\"倒\"不会\"弯\"）——\n+// 回滚开关：SEGMENTED=false，或 config.bamboo.segmented=false，即退回旧版\n+// \"单一 merged stalk + 整竿刚性旋转\"（K=1，不分段、不弯曲）。\n+const SEGMENTED = true;\n+const BEND_SEGMENTS = 4;     // K：嵌套段数，每段含 segCount/K 个节间\n+const BEND_MAX = 0.22;       // 每段局部弯角系数（诊断卡公式 pow(t,1.5)*0.22）\n+const BEND_DRIVE_MAX = 1.2;  // 驱动量上限（对应 clamp(|ω|,0,1.2)）\n+const BEND_TILT_GAIN = 1.4;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒\n+const BEND_AV_GAIN = 0.3;    // 角速度增益：虎挤过时的冲击响应\n+const BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\n+const BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n+\n export class BambooGrove {\n   constructor(scene, config, patrolCurve, physics) {\n     this.scene = scene;\n@@ -160,61 +172,111 @@\n     const baseY = groundHeight(x, z);\n     group.position.set(x, baseY, z);\n \n-    // 竹身：节间逐段略收分，节疤凸起 —— 合并为单一几何体（顶点色）\n-    const parts = [];\n+    // 竹身：节间逐段略收分，节疤凸起\n     const segCount = Math.max(2, Math.floor(height / (small ? 0.55 : 1.1))); // 小竹节间短\n     const segH = height / segCount;\n     const green = new THREE.Color().setHSL(0.33 + rand() * 0.03, 0.38, 0.32 + rand() * 0.08);\n     const ringColor = new THREE.Color(0x2c4a2e);\n     const snowColor = new THREE.Color(0xf5f8f5);\n-    for (let i = 0; i < segCount; i++) {\n-      const t0 = i / segCount, t1 = (i + 1) / segCount;\n-      const r0 = radius * (1 - t0 * 0.35), r1 = radius * (1 - t1 * 0.35);\n-      const seg = new THREE.CylinderGeometry(r1, r0, segH * 0.96, 7);\n-      seg.translate(0, segH * (i + 0.5), 0);\n-      paint(seg, green);\n-      parts.push(seg);\n-      const ring = new THREE.TorusGeometry(r0 * 1.06, radius * 0.16, 5, 10);\n-      ring.rotateX(Math.PI / 2);\n-      ring.translate(0, segH * i, 0);\n-      paint(ring, ringColor);\n-      parts.push(ring);\n+\n+    // —— 分段弹性竿：K 段嵌套 Group，segGroup[i] 挂在 segGroup[i-1] 顶端 ——\n+    // 回滚：SEGMENTED=false 或 config.bamboo.segmented=false → K=1（旧版单一 merged stalk）\n+    const useSegments = SEGMENTED && this.config.bamboo?.segmented !== false;\n+    const K = useSegments ? Math.min(BEND_SEGMENTS, segCount) : 1;\n+    const segStart = new Array(K), segEnd = new Array(K);\n+    for (let k = 0; k < K; k++) {\n+      segStart[k] = Math.round((k * segCount) / K);\n+      segEnd[k] = Math.round(((k + 1) * segCount) / K);\n     }\n-    // 梢头不另做圆雪球——雪改在叶上（见下 snowGeos，顺叶方向、随机覆盖）\n+    segEnd[K - 1] = segCount; // 兜底取整误差，保证节间全覆盖\n \n-    const stalkGeo = BufferGeometryUtils.mergeGeometries(parts);\n-    const stalk = new THREE.Mesh(stalkGeo, bambooMaterial());\n-    stalk.castShadow = true;\n-    group.add(stalk);\n+    // 节间几何生成（局部坐标，段基为 0）：[i0,i1) 节间的圆柱 + 节疤环\n+    const internodeGeos = (i0, i1) => {\n+      const geos = [];\n+      for (let i = i0; i < i1; i++) {\n+        const t0 = i / segCount, t1 = (i + 1) / segCount;\n+        const r0 = radius * (1 - t0 * 0.35), r1 = radius * (1 - t1 * 0.35);\n+        const seg = new THREE.CylinderGeometry(r1, r0, segH * 0.96, 7);\n+        seg.translate(0, segH * (i - i0 + 0.5), 0);\n+        paint(seg, green);\n+        geos.push(seg);\n+        const ring = new THREE.TorusGeometry(r0 * 1.06, radius * 0.16, 5, 10);\n+        ring.rotateX(Math.PI / 2);\n+        ring.translate(0, segH * (i - i0), 0);\n+        paint(ring, ringColor);\n+        geos.push(ring);\n+      }\n+      return geos;\n+    };\n \n+    // 嵌套段 Group：segGroup[0] 贴竹脚，其余挂在前一段顶端\n+    const segGroups = [];\n+    let segParent = group;\n+    for (let k = 0; k < K; k++) {\n+      const sg = new THREE.Group();\n+      if (k > 0) sg.position.y = segH * (segStart[k] - segStart[k - 1]);\n+      segParent.add(sg);\n+      segGroups.push(sg);\n+      segParent = sg;\n+    }\n+    // 每段竿身 mesh（顶点色合并几何）\n+    const segStalks = [];\n+    for (let k = 0; k < K; k++) {\n+      const mesh = new THREE.Mesh(\n+        BufferGeometryUtils.mergeGeometries(internodeGeos(segStart[k], segEnd[k])),\n+        bambooMaterial()\n+      );\n+      mesh.castShadow = true;\n+      segGroups[k].add(mesh);\n+      segStalks.push(mesh);\n+    }\n+    // 梢头不另做圆雪球——雪改在叶上（见下 snowGeos，顺叶方向、随机覆盖）\n+\n     // 枝叶：分形三层 —— 干生枝、枝生杈、杈生叶；自竹节向天斜出，层层缩小（叶小于枝）\n     // 大竹取上部 4 节生叶；小竹自出地面第 2 节起，节节生叶；叶上随机覆雪（顺叶方向）\n-    const twigGeos = [], leafGeos = [], snowGeos = [];\n+    // 枝叶按所在节间分配到对应段 Group，随竿身一起弯曲（K=1 时退化为旧版单一枝叶网）\n+    const twigGeosBySeg = [], leafGeosBySeg = [], snowGeosBySeg = [];\n+    for (let k = 0; k < K; k++) { twigGeosBySeg.push([]); leafGeosBySeg.push([]); snowGeosBySeg.push([]); }\n     const bScale = Math.min(Math.max(height / 9, 0.25), 1.35); // 枝叶尺寸随竹高\n     const nodeYs = small\n       ? Array.from({ length: Math.max(segCount - 1, 0) }, (_, i) => segH * (i + 2))\n       : [0.6, 0.72, 0.84, 0.95].map((t) => segH * Math.max(1, Math.round(t * segCount)));\n+    const segOfNode = (n) => { // 节间索引 n 所属段（恰在段基的节点归上段）\n+      for (let k = K - 1; k >= 0; k--) if (n >= segStart[k]) return k;\n+      return 0;\n+    };\n     for (const nodeY of nodeYs) {\n+      const k = segOfNode(Math.round(nodeY / segH));\n+      const localY = nodeY - segH * segStart[k];\n       const nBr = 1 + Math.floor(rand() * 2);\n       for (let i = 0; i < nBr; i++) {\n         const m = new THREE.Matrix4()\n-          .makeTranslation(0, nodeY, 0)\n+          .makeTranslation(0, localY, 0)\n           .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))\n           .multiply(new THREE.Matrix4().makeRotationZ(0.55 + rand() * 0.45)); // 向天斜出\n-        emitBranch(rand, 0, m, twigGeos, leafGeos, snowGeos, bScale);\n+        emitBranch(rand, 0, m, twigGeosBySeg[k], leafGeosBySeg[k], snowGeosBySeg[k], bScale);\n       }\n     }\n-    const twigMesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(twigGeos), twigMaterial());\n-    twigMesh.castShadow = true;\n-    group.add(twigMesh);\n-    const leafMesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(leafGeos), leafMaterial());\n-    leafMesh.castShadow = true;\n-    group.add(leafMesh);\n-    let snowMesh = null;\n-    if (snowGeos.length) {\n-      snowMesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(snowGeos), snowMaterial());\n-      snowMesh.castShadow = true;\n-      group.add(snowMesh);\n+    const segTwigs = [], segLeaves = [], segSnows = [];\n+    for (let k = 0; k < K; k++) {\n+      if (twigGeosBySeg[k].length) {\n+        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(twigGeosBySeg[k]), twigMaterial());\n+        m.castShadow = true;\n+        segGroups[k].add(m);\n+        segTwigs.push(m);\n+      }\n+      if (leafGeosBySeg[k].length) {\n+        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(leafGeosBySeg[k]), leafMaterial());\n+        m.castShadow = true;\n+        segGroups[k].add(m);\n+        segLeaves.push(m);\n+      }\n+      if (snowGeosBySeg[k].length) {\n+        const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(snowGeosBySeg[k]), snowMaterial());\n+        m.castShadow = true;\n+        segGroups[k].add(m);\n+        segSnows.push(m);\n+      }\n     }\n \n     // 初始微倾\n@@ -245,7 +307,13 @@\n     this.physics.world.addConstraint(hinge);\n \n     return {\n-      group, stalk, twigMesh, leafMesh, snowMesh, small, x, z, baseY, radius, height, segH,\n+      group, segGroups, segStalks, bendK: K, segBend: new Float32Array(K),\n+      // 兼容旧字段（外部若引用）：分段模式下指向代表性 mesh\n+      stalk: segStalks[0],\n+      twigMesh: segTwigs.length ? segTwigs[segTwigs.length - 1] : null,\n+      leafMesh: segLeaves.length ? segLeaves[segLeaves.length - 1] : null,\n+      snowMesh: segSnows.length ? segSnows[segSnows.length - 1] : null,\n+      small, x, z, baseY, radius, height, segH,\n       body, anchor, hinge,\n       phase: rand() * Math.PI * 2,         // 风摆相位\n     };\n@@ -284,6 +352,7 @@\n \n   update(dt, tigerPos) {\n     this.time += dt;\n+    this._dt = dt; // 供 syncFromPhysics 的分段弯曲做时间积分\n     const { wind, windDirection } = this.config.weather;\n     const dirRad = (windDirection * Math.PI) / 180;\n     const dirX = Math.sin(dirRad), dirZ = Math.cos(dirRad); // 与降水同一风向\n@@ -313,12 +382,48 @@\n     }\n   }\n \n-  /** 物理步进后调用：把刚体位姿同步到可视组（注意刚体原点在竿中心，可视组原点在竹脚） */\n+  /** 物理步进后调用：把刚体位姿同步到可视组（注意刚体原点在竿中心，可视组原点在竹脚）\n+   *  并叠加分段弹性弯曲：曲率自下而上渐增、节处有折角感；梢部响应快、基部滞后，\n+   *  回弹时梢先动、基节后动（滞后差 ≥0.15s），而非整根刚性斜倒。 */\n   syncFromPhysics() {\n     const off = new THREE.Vector3();\n+    const qi = new THREE.Quaternion();\n+    const v = new THREE.Vector3();\n+    const dt = this._dt || 1 / 60;\n     for (const b of this.bamboos) {\n       off.set(0, -b.height / 2, 0).applyQuaternion(b.group.quaternion.copy(b.body.quaternion));\n       b.group.position.set(b.body.position.x + off.x, b.body.position.y + off.y, b.body.position.z + off.z);\n+\n+      const K = b.bendK;\n+      if (K <= 1) continue; // 回滚路径（K=1）：整竿刚性，不分段弯曲\n+      // 局部系中的世界竖直方向 v = q⁻¹·up，其水平分量即竹竿倾斜方向\n+      const gq = b.group.quaternion;\n+      qi.set(-gq.x, -gq.y, -gq.z, gq.w); // 单位四元数共轭 = 逆\n+      v.set(0, 1, 0).applyQuaternion(qi);\n+      const s = Math.hypot(v.x, v.z); // sin(tilt)\n+      const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));\n+      const av = b.body.angularVelocity.length();\n+      // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n+      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n+      // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n+      let dx = 0, dz = 0;\n+      if (s > 1e-3) { dx = -v.z / s; dz = v.x / s; }\n+      else {\n+        const w = b.body.angularVelocity; // 近竖直时退化：沿角速度方向\n+        const sw = Math.hypot(w.x, w.z);\n+        if (sw > 1e-3) { dx = w.x / sw; dz = w.z / sw; }\n+      }\n+      for (let i = 0; i < K; i++) {\n+        const t = (i + 0.5) / K; // 段中心高度比\n+        const target = drive * Math.pow(t, 1.5) * BEND_MAX;\n+        // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动\n+        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);\n+        const a = Math.min(1, dt / tau);\n+        b.segBend[i] += (target - b.segBend[i]) * a;\n+        const seg = b.segGroups[i];\n+        seg.rotation.x = dx * b.segBend[i];\n+        seg.rotation.z = dz * b.segBend[i];\n+      }\n     }\n   }\n }\n",
+  "summary": "PLAN:\n1. 根因：整竿单一 Box 刚体只能绕竹脚刚性旋转 → 竹竿只会\"倒\"不会\"弯\"。\n2. `_buildOne` 改为 K=4 嵌套段 Group：竿身节间与枝叶按所在段挂载，segGroup[i] 挂前一段顶端，节处成折角。\n3. `syncFromPhysics`：v=q⁻¹·up 定倾斜方向，drive=clamp(倾角·1.4+|ω|·0.3, 0, 1.2)，各段局部弯角=drive·t^1.5·0.22 → 自下而上渐增曲率的弓形。\n4. 各段一阶滞后（梢 τ=0.05s、基 τ=0.28s）→ 回弹梢先动、基节后动，滞后差 ≥0.15s。\n5. 刚体/球铰/风摆/扰动/落雪逻辑不变；枝叶随段弯曲防脱节；分段增加少量 draw call（已知风险）。\n6. 回滚：常量 `SEGMENTED=false` 或 `config.bamboo.segmented=false` → K=1 走旧版单一 merged stalk 刚性路径，画面与旧版一致。",
+  "issue": {
+    "id": "bamboo-1",
+    "dimension": "model",
+    "title": "整竿单一 Box 刚体 + 整体旋转，竹竿不会弯只会\"倒\"",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne",
+      "quote": "body.addShape(new CANNON.Box(new CANNON.Vec3(radius, height / 2, radius)));"
+    },
+    "why_wrong": "竹（Phyllostachys）受风/雪载时是连续 S 形弯曲：曲率在节间最大、节处近似铰点，基部几乎不动、梢部位移最大。当前一根 Box 刚体配底部 PointToPoint 球铰，只允许整竿绕竹脚做 rigid-body 旋转，8~12m 长竿倾斜时是\"电线杆被推倒\"的形态学错误——基部无曲率、梢部轨迹是圆弧而非悬链线，动画上属于典型的 rigid-pole 缺陷。",
+    "goal": "竿身出现自下而上渐增的曲率，节处有折角感，虎挤过时呈弓形弯而非整根斜倒。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne / syncFromPhysics",
+      "approach": "保留刚体只负责碰撞与整体倾角；把 stalk 从单一 merged mesh 改为 K=4 段嵌套 Group（segGroup[i] 挂在 segGroup[i-1] 顶端，每段只含 segCount/K 个节间）。在 syncFromPhysics 中按 `bend_i = clamp(|ω|,0,1.2) * pow(t_i,1.5) * 0.22` 给各段分配局部 rotation.z/x，t_i 为该段中心高度比。更省的做法：给 bambooMaterial 加 onBeforeCompile，按 local y 的平方把顶点沿刚体角速度方向偏移（零额外 draw call，但需同步 customDepthMaterial 保证阴影一致）。"
+    },
+    "visible_effect": "虎穿林时竹竿弯成弓形、竹梢扫过头顶，回弹时梢先动基节后动，出现明显的\"弹性竿\"滞后感，而不是整根竹像门板一样斜过去。",
+    "priority": 1,
+    "risk": "分段 Group 增加矩阵更新与阴影开销；回滚点：保留原 merged stalk 分支（config.bamboo.segmented=false 时走旧路径）。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：竹林（翠竹·雪压·虎扰回弹）。问题：整竿单一 Box 刚体 + 整体旋转，竹竿不会弯只会\"倒\"",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/bamboo-g1-mxkf4f8h/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T12:55:51.329Z",
+  "finishedAt": "2026-12-12T13:10:21.370Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 15680
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 140,
+      "removed": 35,
+      "newFile": false
+    }
+  ]
+}

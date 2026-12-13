@@ -1,0 +1,155 @@
+{
+  "genId": "tiger-skin-g1-mxj8ni60",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-2",
+  "gen": 1,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.55,
+  "stage_log": [
+    {
+      "t": "2026-12-11T17:06:58.104Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-11T17:06:58.108Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-11T17:06:58.109Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-11T17:06:58.109Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-11T17:09:12.299Z",
+      "msg": "no patch block parsed (round 1)"
+    },
+    {
+      "t": "2026-12-11T17:09:58.060Z",
+      "msg": "no patch block parsed (round 2)"
+    },
+    {
+      "t": "2026-12-11T17:10:49.728Z",
+      "msg": "no patch block parsed (round 3)"
+    },
+    {
+      "t": "2026-12-11T17:10:49.728Z",
+      "msg": "failed: no patch applied after 3 round(s)"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 134189,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13622,
+        "completion_tokens": 15867,
+        "total_tokens": 29489,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12017
+        }
+      },
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 0
+    },
+    {
+      "n": 2,
+      "latency_ms": 45761,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 17509,
+        "completion_tokens": 6802,
+        "total_tokens": 24311,
+        "prompt_tokens_details": {
+          "cached_tokens": 13618
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2852
+        }
+      },
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 0
+    },
+    {
+      "n": 3,
+      "latency_ms": 51668,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 21497,
+        "completion_tokens": 7221,
+        "total_tokens": 28718,
+        "prompt_tokens_details": {
+          "cached_tokens": 17505
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3596
+        }
+      },
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 0
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "PLAN\n1. `coatMaterial` 主体改 `MeshLambertMaterial({fog:!isOutline})`，注入照旧；用 `#include <lights_lambert_fragment>` 把 three 自带光照换成我们自己的结果，避免双重打光。\n2. 新增模块级共享 uniform `U`（uSunDir/uSunCol/uAmbient/uFogCol/uFadeNear/uFadeFar），所有材质引用同一对象，`drive()` 改一次全局生效。\n3. 顶点新增 `vWorldN`（世界法线）与 `vFade`（视深）；片元把写死的 `vec3(-.35,.75,.55)` 换成 `uSunDir` 的 wrapped diffuse，保持 ±15% 低对比。\n4. 描边壳仍 `fog:false`，但墨色按视深 `mix(uInk,uFogCol,vFade)` 淡出，远端不糊成黑团。\n5. 新增 `refreshLightField()`：每 0.4s 取场景 DirectionalLight/Ambient/Hemisphere 与 fog，写入 U；无光时回落 uAmbient=1、uSunCol=白（等价原观感，保底不黑）。\n6. 回滚：常量 `TIGER_SCENE_LIGHT=false` 或 URL `?tiger=basic`，`coatMaterial` 走原 `MeshBasicMaterial + fog:false + 写死光向` 分支。",
+  "issue": {
+    "id": "tiger-skin-2",
+    "dimension": "material",
+    "title": "整只虎是无光照、不吃雾的 MeshBasicMaterial，只有一盏写死的方向光",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+    },
+    "why_wrong": "溪涧场景有空气透视与昼夜光照，而虎 `fog:false` 且不受任何场景光源影响，明暗只来自片元里那行 `float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55))); col*=.9+.1*smoothstep(-.2,.2,l);` —— 光向写死在视图空间，太阳转到哪都不变。结果：黄昏/林荫下背景压暗而虎依旧发亮，走进雾里不淡出，整体像一张贴在景深上的剪纸，破坏水墨的\"气\"。",
+    "goal": "保留水墨低对比，但让虎的方向光、环境色、雾都跟随场景",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "approach": "① 改 `new THREE.MeshLambertMaterial({fog:true, side:...})`，onBeforeCompile 注入照旧；② 新增共享 uniform `uSunDir`(vec3, view space)、`uSunCol`、`uAmbient`，在 `drive(dt,t,runtime)` 里从场景 DirectionalLight 取方向 `light.getWorldPosition().sub(target).transformDirection(camera.matrixWorldInverse)` 写入；③ 把写死的那行换成 wrapped diffuse：`float ndl=dot(normalize(vViewN),uSunDir)*.5+.5; col*=mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol;` 保持 ±15% 的低对比不破坏没骨感；④ 描边壳保持 `fog:false` 但乘一个随距离衰减的系数，避免远端黑边糊成团。"
+    },
+    "visible_effect": "黄昏时虎身整体压暗偏冷、林荫下出现明确的受光背/背光侧，走远或入雾时自然淡出，终于和竹石溪水处在同一个光场里。",
+    "priority": 1,
+    "risk": "中。Lambert 会引入 scene light 依赖，若场景无光会全黑——需保底 `uAmbient≥0.75`；回滚点=材质构造处保留 `?tiger=basic` 分支。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+    "function": "coatMaterial",
+    "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g1-mxj8ni60/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-11T17:06:58.104Z",
+  "finishedAt": "2026-12-11T17:10:49.728Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 34289
+    }
+  ],
+  "inherited": [],
+  "error": "no patch applied after 3 round(s)"
+}

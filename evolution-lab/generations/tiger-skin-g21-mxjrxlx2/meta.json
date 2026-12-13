@@ -1,0 +1,183 @@
+{
+  "genId": "tiger-skin-g21-mxjrxlx2",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-4",
+  "gen": 21,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:06:42.230Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:13:33.644Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:13:33.644Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:13:33.645Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:14:10.827Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:14:10.860Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T02:14:10.862Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 37181,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 15904,
+        "completion_tokens": 4254,
+        "total_tokens": 20158,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2403
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 8,
+      "groups": 8,
+      "reasoning_chars": 6648,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 启用 uCoat：base=mix(uCoat,uOchre,.5) 作为罩染色源，PAL 成为唯一色源。\n2. 加背腹三段明度：dor 梯度压背、提腹胁；条纹阈值收紧更焦，脊背墨色更深。\n3. 新增 uTint/uExposure uniform，在 update 包装里按 runtime.hour 插值（黄昏暖/夜冷，exposure 0.85~1.05）。\n4. 回滚点：常量 COAT_V3_ON（URL ?tiger=flat 置 false）→ uDor=0 且跳过 tint，即还原平涂。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 回滚开关：URL 带 ?tiger=noscap 时，肩胛/髋/摆胯全部退回 rest 姿态（等价于改动前的行为）\nconst SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n<<<REPLACE>>>\n// 回滚开关：URL 带 ?tiger=noscap 时，肩胛/髋/摆胯全部退回 rest 姿态（等价于改动前的行为）\nconst SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=flat 时，背腹梯度(uDor=0)与时变 tint 全部关闭，退回单色平涂\nconst COAT_V3_ON = !(typeof location !== 'undefined' && /tiger=flat/.test(location.search || ''));\n// 昼夜 tint：黄昏暖、夜冷、白昼中性（与场景时间同步）\nconst TINT = { day: '#FFFFFF', dusk: '#E8A05A', night: '#6E7FA8' };\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n      uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n    });\n<<<REPLACE>>>\n      uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n      uTint: { value: new THREE.Color(TINT.day) }, uExposure: { value: 1.0 }, uDor: { value: COAT_V3_ON ? 1 : 0 },\n    });\n    m.userData.uniforms = shader.uniforms;\n    if (isOutline) return;\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n<<<REPLACE>>>\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n        uniform vec3 uTint;uniform float uExposure;uniform float uDor;\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        float wash=.72+.28*(wN(q*1.3+2.)*.6+wN(q*3.9+9.)*.4);\n        vec3 coat=mix(paper,uOchre,wash);\n<<<REPLACE>>>\n        float wash=.72+.28*(wN(q*1.3+2.)*.6+wN(q*3.9+9.)*.4);\n        // 调色板为唯一色源：珊瑚调 coat 与赭石各半成罩染基色\n        vec3 base=mix(uCoat,uOchre,.5);\n        vec3 coat=mix(paper,base,wash);\n        // 背腹三段明度：背焦、胁中、腹白（uDor=0 即回滚为平涂）\n        float dor=smoothstep(.05,.85,n.y)*smoothstep(1.35,2.6,p.y)*uDor;\n        coat=mix(coat,uOchreDeep,dor*.38);\n        coat=mix(coat,paper,smoothstep(-.25,-.85,n.y)*.45*uDor);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        float inkM=smoothstep(.34,.6,ink+(grain-.5)*.46);\n<<<REPLACE>>>\n        float inkM=smoothstep(.30,.52,ink+(grain-.5)*.46);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        vec3 inkC=mix(uInkLight,uInk,smoothstep(.2,.85,tone+ink*.25));\n<<<REPLACE>>>\n        vec3 inkC=mix(uInkLight,uInk,smoothstep(.2,.85,tone+ink*.25));\n        inkC=mix(inkC,vec3(.055),dor);   // 脊背处条纹更焦\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        col*=.9+.1*smoothstep(-.2,.2,l);\n        diffuseColor.rgb=col*diffuse;`);\n<<<REPLACE>>>\n        col*=.9+.1*smoothstep(-.2,.2,l);\n        col*=uTint*uExposure;   // 昼夜时变 tint 与曝光\n        diffuseColor.rgb=col*diffuse;`);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const prev = tiger.userData.update;\n  tiger.userData.update = function (dt, t, runtime) {\n    prev?.call(this, dt, t, runtime);\n    hideOld(true);\n    drive(dt || 0, t || 0);\n  };\n<<<REPLACE>>>\n  // 昼夜 tint：按 runtime.hour 插值（黄昏 16~20 暖、夜 20~5.5 冷、黎明 5.5~7.5 残夜退冷）\n  const _tint = new THREE.Color(), _cDay = new THREE.Color(TINT.day), _cDusk = new THREE.Color(TINT.dusk), _cNight = new THREE.Color(TINT.night);\n  const applyTint = (runtime) => {\n    const u = coat.userData.uniforms; if (!u || !COAT_V3_ON) return;\n    const h = runtime?.hour ?? 12;\n    let warm = 0, cool = 0;\n    if (h >= 16 && h < 20) warm = Math.sin((h - 16) / 4 * Math.PI);\n    else if (h >= 20 || h < 5.5) cool = 1;\n    else if (h < 7.5) cool = 1 - (h - 5.5) / 2;\n    _tint.copy(_cDay);\n    if (warm > 0) _tint.lerp(_cDusk, warm * 0.55);\n    if (cool > 0) _tint.lerp(_cNight, cool * 0.6);\n    u.uTint.value.copy(_tint);\n    u.uExposure.value = THREE.MathUtils.clamp(1.05 - 0.2 * cool, 0.85, 1.05);\n  };\n  const prev = tiger.userData.update;\n  tiger.userData.update = function (dt, t, runtime) {\n    prev?.call(this, dt, t, runtime);\n    hideOld(true);\n    applyTint(runtime);\n    drive(dt || 0, t || 0);\n  };\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -27,6 +27,10 @@\n const LEG_SIDE = ['R', 'L', 'R', 'L'];\n // 回滚开关：URL 带 ?tiger=noscap 时，肩胛/髋/摆胯全部退回 rest 姿态（等价于改动前的行为）\n const SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=flat 时，背腹梯度(uDor=0)与时变 tint 全部关闭，退回单色平涂\n+const COAT_V3_ON = !(typeof location !== 'undefined' && /tiger=flat/.test(location.search || ''));\n+// 昼夜 tint：黄昏暖、夜冷、白昼中性（与场景时间同步）\n+const TINT = { day: '#FFFFFF', dusk: '#E8A05A', night: '#6E7FA8' };\n // 腰带驱动幅度（相对腰带骨长的比例）：前肢同向滑动、后肢反向摆胯\n const GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n \n@@ -41,7 +45,10 @@\n       uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) }, uAmber: { value: new THREE.Color(INK.eye) },\n       uPaper: { value: new THREE.Color(INK.paper) }, uOchre: { value: new THREE.Color(INK.ochre) }, uOchreDeep: { value: new THREE.Color(INK.ochreDeep) },\n       uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n+      uTint: { value: new THREE.Color(TINT.day) }, uExposure: { value: 1.0 }, uDor: { value: COAT_V3_ON ? 1 : 0 },\n     });\n+    m.userData.uniforms = shader.uniforms;\n+    if (isOutline) return;\n     shader.vertexShader = shader.vertexShader\n       .replace('#include <common>', `#include <common>\n         uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n@@ -67,6 +74,7 @@\n       .replace('#include <common>', `#include <common>\n         uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;\n         uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n+        uniform vec3 uTint;uniform float uExposure;uniform float uDor;\n         varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n         float wH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float wN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wH(i),wH(i+vec2(1,0)),f.x),mix(wH(i+vec2(0,1)),wH(i+vec2(1,1)),f.x),f.y);}`)\n@@ -97,7 +105,13 @@\n         vec3 paper=uPaper*(.965+.05*wN(q*70.));\n         // 赭石淡彩：没骨罩染，色有聚散；转折处积色\n         float wash=.72+.28*(wN(q*1.3+2.)*.6+wN(q*3.9+9.)*.4);\n-        vec3 coat=mix(paper,uOchre,wash);\n+        // 调色板为唯一色源：珊瑚调 coat 与赭石各半成罩染基色\n+        vec3 base=mix(uCoat,uOchre,.5);\n+        vec3 coat=mix(paper,base,wash);\n+        // 背腹三段明度：背焦、胁中、腹白（uDor=0 即回滚为平涂）\n+        float dor=smoothstep(.05,.85,n.y)*smoothstep(1.35,2.6,p.y)*uDor;\n+        coat=mix(coat,uOchreDeep,dor*.38);\n+        coat=mix(coat,paper,smoothstep(-.25,-.85,n.y)*.45*uDor);\n         coat=mix(coat,uOchreDeep,smoothstep(.5,1.,fr)*.55+smoothstep(.62,.9,tone)*.3);\n         coat=mix(coat,coat*vec3(.7,.66,.62),smoothstep(1.9,2.75,p.y)*(1.-smoothstep(1.6,2.3,p.z))*(.2+.4*tone)); // 脊背罩一层淡墨，上重下轻\n         // 鼻梁深赭：中线窄带自眉心至鼻镜，参考照鼻梁深色\n@@ -107,14 +121,16 @@\n         col=mix(col,uWash,smoothstep(.55,1.,fr)*.22*smoothstep(.4,.6,ivo));   // 白处边缘淡墨晕\n         col=mix(col,uAmber,smoothstep(.45,.55,f.b*w));                         // 点睛：唯一的亮色\n         // 墨：边缘洇化 + 飞白 + 浓淡（焦、浓、重、淡）\n-        float inkM=smoothstep(.34,.6,ink+(grain-.5)*.46);\n+        float inkM=smoothstep(.30,.52,ink+(grain-.5)*.46);\n         float dryK=smoothstep(.5,.74,streak)*(1.-smoothstep(.8,1.,ink))*.9+smoothstep(.72,.92,streak)*.55;\n         inkM*=1.-dryK*(1.-w*.8);                                               // 面部墨线不破\n         vec3 inkC=mix(uInkLight,uInk,smoothstep(.2,.85,tone+ink*.25));\n+        inkC=mix(inkC,vec3(.055),dor);   // 脊背处条纹更焦\n         col=mix(col,inkC,inkM);\n         col=mix(col,inkC,(1.-inkM)*smoothstep(.3,.5,ink)*.16);                 // 墨晕外沿\n         float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n         col*=.9+.1*smoothstep(-.2,.2,l);\n+        col*=uTint*uExposure;   // 昼夜时变 tint 与曝光\n         diffuseColor.rgb=col*diffuse;`);\n   };\n   m.customProgramCacheKey = () => 'tiger-v3-ink-' + (isOutline ? 'line' : 'fill');\n@@ -579,11 +595,27 @@\n       b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n     }\n     bones.tail0.updateMatrixWorld(true);\n+  };\n+  // 昼夜 tint：按 runtime.hour 插值（黄昏 16~20 暖、夜 20~5.5 冷、黎明 5.5~7.5 残夜退冷）\n+  const _tint = new THREE.Color(), _cDay = new THREE.Color(TINT.day), _cDusk = new THREE.Color(TINT.dusk), _cNight = new THREE.Color(TINT.night);\n+  const applyTint = (runtime) => {\n+    const u = coat.userData.uniforms; if (!u || !COAT_V3_ON) return;\n+    const h = runtime?.hour ?? 12;\n+    let warm = 0, cool = 0;\n+    if (h >= 16 && h < 20) warm = Math.sin((h - 16) / 4 * Math.PI);\n+    else if (h >= 20 || h < 5.5) cool = 1;\n+    else if (h < 7.5) cool = 1 - (h - 5.5) / 2;\n+    _tint.copy(_cDay);\n+    if (warm > 0) _tint.lerp(_cDusk, warm * 0.55);\n+    if (cool > 0) _tint.lerp(_cNight, cool * 0.6);\n+    u.uTint.value.copy(_tint);\n+    u.uExposure.value = THREE.MathUtils.clamp(1.05 - 0.2 * cool, 0.85, 1.05);\n   };\n   const prev = tiger.userData.update;\n   tiger.userData.update = function (dt, t, runtime) {\n     prev?.call(this, dt, t, runtime);\n     hideOld(true);\n+    applyTint(runtime);\n     drive(dt || 0, t || 0);\n   };\n   api.drive = drive;\n",
+  "summary": "PLAN:\n1. 启用 uCoat：base=mix(uCoat,uOchre,.5) 作为罩染色源，PAL 成为唯一色源。\n2. 加背腹三段明度：dor 梯度压背、提腹胁；条纹阈值收紧更焦，脊背墨色更深。\n3. 新增 uTint/uExposure uniform，在 update 包装里按 runtime.hour 插值（黄昏暖/夜冷，exposure 0.85~1.05）。\n4. 回滚点：常量 COAT_V3_ON（URL ?tiger=flat 置 false）→ uDor=0 且跳过 tint，即还原平涂。",
+  "issue": {
+    "id": "tiger-skin-4",
+    "dimension": "color",
+    "title": "从步态模块导入的珊瑚色调色板是死代码，通身只有一个赭石平涂，缺明度结构",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "quote": "uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) },"
+    },
+    "why_wrong": "片元里声明了 `uniform vec3 uCoat; ... uniform vec3 uIvory;` 却从未参与混色——真正上色的是 `vec3 coat=mix(paper,uOchre,wash);` 且 `wash=.72+.28*(...)` 恒在 0.72~1.0，等于整只虎一个色相一个明度。真实虎有强烈的背腹明度梯度（背焦、胁中、腹白）与最高对比的条纹；现在最暗值只有墨线，body 值域被压扁，虎读起来是\"橙色剪影\"。同时 PAL 失效意味着没有任何按昼夜/情绪改色的接口。",
+    "goal": "让调色板成为唯一色源，并建立背腹三段明度与可时变 tint",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "approach": "① 用起 uCoat：`vec3 base=mix(uCoat,uOchre,.5); vec3 coat=mix(paper,base,wash);` 删掉未用 uniform 或全部启用。② 加背腹梯度：`float dor=smoothstep(.05,.85,n.y)*smoothstep(1.35,2.6,p.y); coat=mix(coat,uOchreDeep,dor*.38); coat=mix(coat,paper,smoothstep(-.25,-.85,n.y)*.45);`。③ 条纹更焦：`inkM=smoothstep(.30,.52,ink+(grain-.5)*.46)`，脊背处 `inkC=mix(uInk,vec3(.055),dor)`。④ 新增 `uTint`/`uExposure` uniform，在 drive 里按 runtime 的昼夜相位插值（黄昏 #E8A05A、夜 #6E7FA8，exposure 0.85~1.05）。"
+    },
+    "visible_effect": "虎背明显加重、腹胁提亮，体积一下鼓出来；条纹更断更焦符合\"墨分五色\"；黄昏时整只虎偏暖、夜里偏冷，与场景时间同步。",
+    "priority": 2,
+    "risk": "中。改值域会让现有 side/face 贴图的黑白遮罩需要重标阈值；回滚点=把 wash/dor 系数设 0 即还原平涂。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "clock": "06:42",
+    "shichen": "卯时",
+    "phase": "黎明·朝云",
+    "weather": {
+      "label": "雪",
+      "wind": 0.3,
+      "temp": -5
+    },
+    "actors": {
+      "tiger": "献获",
+      "mother": "啃嫩竹",
+      "tigerPrey": "rest",
+      "huntable": 1,
+      "motherEating": true
+    },
+    "needs": {
+      "tiger": {
+        "value": 0.97,
+        "active": false,
+        "text": "饱足"
+      },
+      "mother": {
+        "value": 0.39,
+        "active": true,
+        "text": "饿了"
+      }
+    },
+    "brain": {
+      "model": "qwen4-35b-a3b-local",
+      "online": false,
+      "pending": false
+    },
+    "at": 1797041196364
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g21-mxjrxlx2/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T02:06:42.230Z",
+  "finishedAt": "2026-12-12T02:14:10.862Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 36206
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 34,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "snapshot": {
+    "name": "Interactive Engine",
+    "version": "1.0",
+    "t": 46,
+    "timeScale": 1,
+    "hour": 6.812,
+    "clock": "06:48",
+    "shichen": "卯时",
+    "phase": "黎明·朝云",
+    "dayProgress": 0.04395758333335396,
+    "weather": {
+      "kind": "snow",
+      "label": "雪",
+      "left": 554,
+      "period": 600,
+      "history": [
+        "snow"
+      ],
+      "wind": 0.3,
+      "windDir": 0,
+      "cloud": 0.68,
+      "fog": 0.012,
+      "precip": 1,
+      "temp": -5
+    },
+    "sky": {
+      "sunEl": 0.21,
+      "dayF": 0.88,
+      "twi": 0.5,
+      "night": false,
+      "desc": "朝云染红了东边的天",
+      "light": 0.83
+    },
+    "flora": {
+      "bamboo": {
+        "shoot": 0,
+        "young": 19,
+        "mature": 85,
+        "old": 27,
+        "wither": 5
+      },
+      "bambooTotal": 136,
+      "bambooCap": 137,
+      "pendingShoots": 0,
+      "reed": {
+        "sprout": 3,
+        "grow": 5,
+        "plume": 4,
+        "wither": 6,
+        "fall": 1
+      },
+      "reedTotal": 19,
+      "reedCap": 19,
+      "snowCover": 1
+    },
+    "fish": {
+      "total": 3,
+      "adult": 2,
+      "fry": 1,
+      "cap": 8,
+      "K": 8,
+      "born": 1,
+      "died": 0,
+      "caught": 0,
+      "immigrated": 0
+    },
+    "pheasant": {
+      "total": 4,
+      "adult": 4,
+      "chick": 0,
+      "cap": 6,
+      "K": 6,
+      "born": 0,
+      "died": 0,
+      "caught": 1,
+      "immigrated": 0
+    },
+    "actors": {
+      "tiger": "巡游",
+      "mother": "驻足",
+      "tigerPrey": "rest",
+      "huntable": 0,
+      "motherEating": false
+    },
+    "needs": {
+      "tiger": {
+        "value": 0.9,
+        "active": false,
+        "text": "饱足"
+      },
+      "mother": {
+        "value": 0.76,
+        "active": true,
+        "text": "饿了"
+      }
+    },
+    "utilities": [
+      {
+        "id": "sprout",
+        "label": "出笋",
+        "score": 0.01
+      },
+      {
+        "id": "reed",
+        "label": "生苇",
+        "score": 0
+      },
+      {
+        "id": "fishSpawn",
+        "label": "鱼繁殖",
+        "score": 0
+      },
+      {
+        "id": "brood",
+        "label": "锦鸡孵雏",
+        "score": 0
+      },
+      {
+        "id": "huntPheasant",
+        "label": "猎锦鸡",
+        "score": 0
+      },
+      {
+        "id": "huntFish",
+        "label": "猎溪鱼",
+        "score": 0
+      },
+      {
+        "id": "motherEat",
+        "label": "母亲啃竹",
+        "score": 0
+      }
+    ],
+    "brain": {
+      "online": false,
+      "calls": 1,
+      "fails": 1,
+      "lastMs": 0,
+      "lastSource": "instinct",
+      "pending": false,
+      "model": "qwen4-35b-a3b-local",
+      "endpoint": "/api/llm/chat",
+      "lastError": "signal is aborted without reason"
+    },
+    "narration": "卯时，雪落无声，竹叶积白。",
+    "decision": {
+      "at": 31,
+      "clock": "06:34",
+      "source": "instinct",
+      "ms": 0,
+      "raw": {
+        "weather": null,
+        "windDir": 124,
+        "bambooSprouts": 0,
+        "sproutZone": "north",
+        "reedSprouts": 2,
+        "fishSpawn": true,
+        "pheasantBrood": false,
+        "motherEats": false,
+        "tigerPrey": "rest",
+        "narration": "卯时，雪落无声，竹叶积白。"
+      },
+      "verdicts": [
+        {
+          "item": "芦苇",
+          "ok": true,
+          "text": "宽水岸边新生 2 丛"
+        },
+        {
+          "item": "鱼繁殖",
+          "ok": true,
+          "text": "潭中添了 1 尾小鱼"
+        },
+        {
+          "item": "虎食性",
+          "ok": true,
+          "text": "歇息"
+        }
+      ],
+      "brief": "【时辰】卯时 06:11（黎明·朝云）。朝云染红了东边的天。\n【天气】当前：雪（雪落无声，竹叶积白），已持续 0 分钟；最近几次：雪。需换天气：否。\n【竹】笋 0，幼竹 25，成竹 87，老竹 25，凋零中 0；共 137/上限 137。出笋配额 ≤ 0。\n【芦苇】共 17 丛/上限 19（新芽 1，枯黄倒伏 7）。出芽配额 ≤ 2。\n【溪鱼】成鱼 2，小鱼 0，上限 8。繁殖：可。不可猎（须留一对保种）。\n【锦鸡】成鸡 4，雏 0，上限 6。孵雏：否（育雏间歇中（余 84 秒））。可猎。\n【角色】斑阑（虎）：献获；母亲（雪兔）：蹦跳。母亲附近有可啃的笋或嫩竹。\n【需求】斑阑：饱足（饱腹 100%）；母亲：尚可（饱腹 52%）。\n【容纳量】溪里按现有芦苇可养 8 尾鱼，林中按现有成竹可养 6 只锦鸡。\n【效用评分】鱼繁殖 0.75，母亲啃竹 0.38，生苇 0.11，出笋 0.00，锦鸡孵雏 0.00，猎锦鸡 0.00，猎溪鱼 0.00。\n【近事】斑阑捕到一只锦鸡，叼去献给母亲"
+    },
+    "nextDecisionIn": 20,
+    "log": [
+      {
+        "id": 1,
+        "t": 0,
+        "clock": "06:05",
+        "kind": "engine",
+        "text": "Interactive Engine v1.0 启动：算力 = 本机 Qwen4（/api/llm/chat）",
+        "src": "engine"
+      },
+      {
+        "id": 2,
+        "t": 6,
+        "clock": "06:11",
+        "kind": "actors",
+        "text": "斑阑捕到一只锦鸡，叼去献给母亲",
+        "src": "world"
+      },
+      {
+        "id": 3,
+        "t": 31,
+        "clock": "06:34",
+        "kind": "flora",
+        "text": "溪岸新生 2 丛芦苇",
+        "src": "instinct"
+      },
+      {
+        "id": 4,
+        "t": 31,
+        "clock": "06:34",
+        "kind": "fauna",
+        "text": "潭中添了 1 尾小鱼",
+        "src": "instinct"
+      },
+      {
+        "id": 5,
+        "t": 31,
+        "clock": "06:34",
+        "kind": "actors",
+        "text": "斑阑的食性改为：歇息",
+        "src": "instinct"
+      },
+      {
+        "id": 6,
+        "t": 31,
+        "clock": "06:34",
+        "kind": "brain",
+        "text": "本能决策（规则）：3 项准、0 项驳",
+        "src": "instinct"
+      },
+      {
+        "id": 7,
+        "t": 44,
+        "clock": "06:47",
+        "kind": "actors",
+        "text": "母亲啃掉了一株嫩竹，还没吃饱",
+        "src": "world"
+      }
+    ],
+    "stages": [
+      "笋",
+      "幼竹",
+      "成竹",
+      "老竹",
+      "凋零"
+    ]
+  },
+  "at": "2026-12-13T16:54:26.504Z"
+}

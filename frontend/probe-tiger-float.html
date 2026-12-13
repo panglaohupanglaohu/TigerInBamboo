@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>probe tiger float</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>loading...</pre><script>
+const o=document.getElementById('o');const f=document.createElement('iframe');f.src='tiger.html';document.body.appendChild(f);
+let started=false;const iv0=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;if(!d||!d.tiger||!d.tiger.group)return;clearInterval(iv0);if(started)return;started=true;run(w,d);}catch(e){}},500);
+function minY(obj){let m=1e9,mx=-1e9;const v={x:0,y:0,z:0};
+ obj.traverse(n=>{if(n.getWorldPosition){try{const p=n.getWorldPosition(new n.position.constructor());if(isFinite(p.y)){m=Math.min(m,p.y);mx=Math.max(mx,p.y);}}catch(e){}}});
+ return [m,mx];}
+function run(w,d){const t0=performance.now(),S=[],errors=[];
+ w.addEventListener('error',e=>errors.push(String(e.message||e.error).slice(0,160)));
+ const iv=setInterval(()=>{const el=(performance.now()-t0)/1000,t=d.tiger,c=d.cub;
+  const st=(w.document.getElementById('tiger-state')||{}).textContent;
+  const [tmin,tmax]=minY(t.group),[cmin,cmax]=c?minY(c.group):[0,0];
+  const s={t:+el.toFixed(1),state:st,stage:t._hunt?t._hunt.stage:null,
+   tp:[+t.group.position.x.toFixed(2),+t.group.position.y.toFixed(3),+t.group.position.z.toFixed(2)],
+   tNodeMinY:+tmin.toFixed(3),tNodeMaxY:+tmax.toFixed(3),
+   cp:c?[+c.group.position.x.toFixed(2),+c.group.position.y.toFixed(3),+c.group.position.z.toFixed(2)]:null,cNodeMinY:+cmin.toFixed(3)};
+  S.push(s);
+  if(d.camera){const p=t.group.position;d.camera.position.set(p.x+7,p.y+3,p.z+7);d.camera.lookAt(p.x,p.y+0.8,p.z);
+   if(d.controls){d.controls.target.set(p.x,p.y+0.8,p.z);d.controls.update&&d.controls.update();}}
+  o.textContent='PROBE float t='+el.toFixed(0)+'s '+JSON.stringify(s)+'\nmaxGroupY='+Math.max(...S.map(x=>x.tp[1])).toFixed(3)+' minNodeY='+Math.min(...S.map(x=>x.tNodeMinY)).toFixed(3)+' maxNodeMinY='+Math.max(...S.map(x=>x.tNodeMinY)).toFixed(3);
+  if(el>=80){clearInterval(iv);
+   const byState={};for(const x of S){const k=(x.state||'?')+'/'+(x.stage||'-');(byState[k]=byState[k]||[]).push(x);}
+   const agg={};for(const k in byState){const a=byState[k];agg[k]={n:a.length,groupY:[+Math.min(...a.map(x=>x.tp[1])).toFixed(3),+Math.max(...a.map(x=>x.tp[1])).toFixed(3)],nodeMinY:[+Math.min(...a.map(x=>x.tNodeMinY)).toFixed(3),+Math.max(...a.map(x=>x.tNodeMinY)).toFixed(3)]};}
+   const worst=[...S].sort((a,b)=>b.tNodeMinY-a.tNodeMinY).slice(0,8);
+   document.title='PROBE_DONE tiger-float';o.textContent='PROBE_DONE '+JSON.stringify({secs:+el.toFixed(1),errors,agg,worst,samples:S.filter((_,i)=>i%5===0)});}
+ },500);}
+</script>

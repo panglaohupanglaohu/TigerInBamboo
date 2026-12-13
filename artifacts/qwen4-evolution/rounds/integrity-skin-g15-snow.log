@@ -1,0 +1,42 @@
+{
+  "tag": "skin-g15",
+  "url": "http://localhost:8931/frontend/evo/tiger-skin-g15-mxjrc7tf/tiger.html",
+  "at": "2026-12-12T01:54:47.467Z",
+  "shots": [
+    "snow-walk-side",
+    "snow-walk-oblique",
+    "snow-walk-top",
+    "snow-walk-front",
+    "snow-walk-cub-side",
+    "snow-walk-cub-top",
+    "snow-crouch-side",
+    "snow-crouch-top",
+    "snow-pounce-side",
+    "snow-pounce-top",
+    "snow-pounce-oblique",
+    "snow-land-side",
+    "snow-land-top"
+  ],
+  "metrics": {
+    "weather": "snow",
+    "mother": {
+      "scale": 0.4,
+      "maxR": 2.109,
+      "spanX": 0.274,
+      "spanY": 1.344,
+      "spanZ": 1.507
+    },
+    "cub": {
+      "scale": 0.192,
+      "maxR": 1.012,
+      "spanX": 0.677,
+      "spanY": 0.579,
+      "spanZ": 0.329
+    },
+    "dist": 9.87,
+    "motherState": "飞扑"
+  },
+  "errors": [
+    "Cannot read properties of null (reading 'state')"
+  ]
+}

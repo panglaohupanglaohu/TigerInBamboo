@@ -1,0 +1,86 @@
+<!doctype html><meta charset=utf-8><title>acc rabbit g16</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>promoting rabbit g16...</pre><script>
+const o=document.getElementById('o');
+fetch('/api/evolution/promote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({genId:'rabbit-g17-mxmcuw89'})})
+.then(r=>r.text()).then(t=>{o.textContent='PROMOTE '+t.slice(0,300);
+ const f=document.createElement('iframe');f.id='f';f.src='tiger.html';document.body.appendChild(f);wait(f);})
+.catch(e=>o.textContent='ERR '+e);
+function wait(f){let started=false;const iv=setInterval(()=>{try{const w=f.contentWindow,d=w.__dbg;
+ if(!d||!d.rabbit)return;clearInterval(iv);if(started)return;started=true;run(w,d);}catch(e){}},500);}
+function run(w,d){
+ const r=d.rabbit;
+ const A={t0:performance.now(),frames:0,maxFrame:0,over100:0,errors:[],states:new Set(),labels:new Set(),
+  walkEpisodes:0,arrivals:0,timeoutEnds:0,stuckEnds:0,otherEnds:0,walkSecs:0,distTravelled:0,
+  maxWalkDur:0,maxTargetDist:0,episodes:[],prevState:String(r.state),epStart:0,epTargetDist:0,lastPos:null,
+  maxClear:-9,minClear:9,maxPitch:-9,minPitch:9,airSamples:0,groundSamples:0,leapPeaks:[],curPeak:0,inAir:false,
+  stressCounts:{},stressSecs:{},minTigerD:9,maxTigerD:0,dbgKeys:Object.keys(d),ghType:typeof(d.groundHeight||w.groundHeight)};
+ w.addEventListener('error',e=>A.errors.push(String(e.message||e.error).slice(0,200)));
+ let last=performance.now();
+ function raf(now){const el=(now-A.t0)/1000,dt=now-last;last=now;
+  if(dt>0&&dt<5000){A.frames++;A.maxFrame=Math.max(A.maxFrame,dt);if(dt>100)A.over100++;}
+  if(el<140)w.requestAnimationFrame(raf);}
+ w.requestAnimationFrame(raf);
+ const iv=setInterval(()=>{
+  const el=(performance.now()-A.t0)/1000;
+  const st=String(r.state); const stress=r._stress||'none'; if(A._prevStress!==stress){A.stressCounts[stress]=(A.stressCounts[stress]||0)+1;A._prevStress=stress;} A.stressSecs[stress]=(A.stressSecs[stress]||0)+0.25; try{if(d.tiger&&d.tiger.group){const td=Math.hypot(d.tiger.group.position.x-r.group.position.x,d.tiger.group.position.z-r.group.position.z);A.minTigerD=Math.min(A.minTigerD,td);A.maxTigerD=Math.max(A.maxTigerD,td);A._td=td;}}catch(e){}A.states.add(st);if(r.stateLabel)A.labels.add(String(r.stateLabel)); A.maternalSecs=(A.maternalSecs||0)+(r.stateLabel==='舔崽'?0.25:0); if(r.stateLabel==='舔崽'&&!A._mat){A.maternalEnters=(A.maternalEnters||0)+1;A._mat=true;} if(r.stateLabel!=='舔崽')A._mat=false; A.restSecs=(A.restSecs||0)+(r.resting?0.25:0); A.home=r.home?[+r.home.x.toFixed(2),+r.home.y.toFixed(2),+r.home.z.toFixed(2)]:null; A.calmT=Math.max(A.calmT||0,r._tigerCalmT||0);
+  const p=r.group.position;
+  if(A.lastPos){const dd=Math.hypot(p.x-A.lastPos.x,p.z-A.lastPos.z);if(dd<2)A.distTravelled+=dd;}
+  A.lastPos={x:p.x,z:p.z};
+  // clearance vs ground if exposed, else vs gait phase baseline tracking
+  const gh=d.groundHeight||w.groundHeight;
+  let clear=null;
+  if(typeof gh==='function'){try{clear=p.y-gh(p.x,p.z);}catch(e){}}
+  if(clear!=null&&isFinite(clear)){
+    A.maxClear=Math.max(A.maxClear,clear);A.minClear=Math.min(A.minClear,clear);
+    if(clear>0.05){A.airSamples++;A.curPeak=Math.max(A.curPeak,clear);A.inAir=true;}
+    else{A.groundSamples++;if(A.inAir&&A.curPeak>0.05)A.leapPeaks.push(+A.curPeak.toFixed(3));A.curPeak=0;A.inAir=false;}
+  }
+  const pitch=r.group.rotation.x;
+  try{const bm=r.entity&&r.entity.boneMap; if(bm&&!A.boneKeys){A.boneKeys=(typeof bm.keys==='function'?[...bm.keys()]:Object.keys(bm)).slice(0,80);}
+   const get=k=>bm?(typeof bm.get==='function'?bm.get(k):bm[k]):null;
+   for(const [nm,k] of [['earL','Ear_L'],['earR','Ear_R'],['bl1','BL1'],['bl2','BL2'],['blFoot','BLFoot'],['fl1','FL1'],['pelvis','Pelvis'],['mid','Mid'],['chest','Chest']]){const b=get(k); if(b){const v=b.rotation.x; A[nm+'Min']=Math.min(A[nm+'Min']??9,v); A[nm+'Max']=Math.max(A[nm+'Max']??-9,v);}}
+   if(d.tiger&&d.tiger.group){A.tigerY=d.tiger.group.position.y;}
+  }catch(e){A.boneErr=String(e).slice(0,120);}
+  A.maxPitch=Math.max(A.maxPitch,pitch);A.minPitch=Math.min(A.minPitch,pitch);
+  const tgt=r._target?Math.hypot(r._target.x-p.x,r._target.z-p.z):null;
+  if(st==='WALK'&&A.prevState!=='WALK'){A.walkEpisodes++;A.epStart=el;A.epTargetDist=tgt||0;A.maxTargetDist=Math.max(A.maxTargetDist,tgt||0);}
+  if(st==='WALK')A.walkSecs+=0.25;
+  if(st!=='WALK'&&A.prevState==='WALK'){
+   const dur=el-A.epStart;A.maxWalkDur=Math.max(A.maxWalkDur,dur);
+   let reason='other';
+   if(A._lastTgt!=null&&A._lastTgt<0.6){reason='arrived';A.arrivals++;}
+   else if(r._stuck>=1.5){reason='stuck';A.stuckEnds++;}
+   else if(A._lastTimer!=null&&A._lastTimer<=0.3){reason='timeout';A.timeoutEnds++;}
+   else A.otherEnds++;
+   A.episodes.push({dur:+dur.toFixed(1),targetDist:+A.epTargetDist.toFixed(2),lastDist:A._lastTgt==null?null:+A._lastTgt.toFixed(2),reason});
+  }
+  A._lastTgt=tgt;A._lastTimer=r._timer;A.prevState=st;
+  if(d.camera&&d.controls){
+   if(el>100&&d.tiger&&d.tiger.group){const tp=d.tiger.group.position;
+    d.controls.target.set(tp.x,tp.y+0.6,tp.z);
+    d.camera.position.set(tp.x+4,tp.y+2,tp.z+4);
+    d.camera.lookAt(tp.x,tp.y+0.6,tp.z);
+   }else{
+    d.controls.target.set(p.x,p.y+0.2,p.z);
+    d.camera.position.set(p.x+1.5,p.y+0.8,p.z+1.5);
+    d.camera.lookAt(p.x,p.y+0.2,p.z);
+   }
+  }
+  o.textContent='ACC rabbit-g17 t='+el.toFixed(0)+'s fps='+(A.frames/Math.max(el,.1)).toFixed(1)+' errors='+A.errors.length+
+   ' stress='+(r._stress||'none')+' tigerD='+(A._td==null?'?':A._td.toFixed(2))+' state='+st+' label='+(r.stateLabel||'')+' clear='+(clear==null?'null':clear.toFixed(3))+' maxClear='+(A.maxClear<-1?'?':A.maxClear.toFixed(3))+
+   ' pitch='+pitch.toFixed(2)+' gait='+(r._gaitCyc==null?'?':r._gaitCyc.toFixed(2))+
+   ' episodes='+A.walkEpisodes+' arrivals='+A.arrivals+' timeout='+A.timeoutEnds+' stuck='+A.stuckEnds+' travelled='+A.distTravelled.toFixed(1)+'m';
+  if(el>=125){clearInterval(iv);
+   const peaks=A.leapPeaks.slice().sort((a,b)=>a-b);
+   const R={secs:+el.toFixed(1),fps:+(A.frames/el).toFixed(1),maxFrame:+A.maxFrame.toFixed(1),over100:A.over100,errors:A.errors,
+    states:[...A.states],labels:[...A.labels],walkEpisodes:A.walkEpisodes,arrivals:A.arrivals,timeoutEnds:A.timeoutEnds,
+    stuckEnds:A.stuckEnds,otherEnds:A.otherEnds,walkSecs:+A.walkSecs.toFixed(1),distTravelled:+A.distTravelled.toFixed(2),
+    maxWalkDur:+A.maxWalkDur.toFixed(1),maxTargetDist:+A.maxTargetDist.toFixed(2),episodes:A.episodes,
+    maxClear:A.maxClear<-1?null:+A.maxClear.toFixed(3),minClear:A.minClear>1?null:+A.minClear.toFixed(3),
+    maxPitch:+A.maxPitch.toFixed(3),minPitch:+A.minPitch.toFixed(3),
+    airSamples:A.airSamples,groundSamples:A.groundSamples,leapCount:peaks.length,
+    leapPeakMedian:peaks.length?peaks[Math.floor(peaks.length/2)]:null,
+    leapPeakMax:peaks.length?peaks[peaks.length-1]:null,dbgKeys:A.dbgKeys,ghType:A.ghType,boneKeys:A.boneKeys||null,boneErr:A.boneErr||null,earL:[A.earLMin,A.earLMax],earR:[A.earRMin,A.earRMax],bl1:[A.bl1Min,A.bl1Max],bl2:[A.bl2Min,A.bl2Max],blFoot:[A.blFootMin,A.blFootMax],fl1:[A.fl1Min,A.fl1Max],pelvis:[A.pelvisMin,A.pelvisMax],mid:[A.midMin,A.midMax],chest:[A.chestMin,A.chestMax],tigerY:A.tigerY,maternalEnters:A.maternalEnters||0,maternalSecs:A.maternalSecs||0,restSecs:A.restSecs||0,home:A.home,maxCalmT:+(A.calmT||0).toFixed(2),stressCounts:A.stressCounts,stressSecs:A.stressSecs,minTigerD:+A.minTigerD.toFixed(2),maxTigerD:+A.maxTigerD.toFixed(2)};
+   document.title='ACC_DONE rabbit-g17';o.textContent='ACC_DONE '+JSON.stringify(R);}
+ },250);
+}
+</script>

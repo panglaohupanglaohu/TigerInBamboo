@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger rabbit g10 rabbit-6</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"rabbit","issueId":"rabbit-6","parent":"rabbit-g9-mxm8pser",
+"evidence":"rabbit-g9(rabbit-1 四段腾跃)已晋升正式画境验收过关:125秒 fps59.9 零报错 18段WALK抵达7 超时0 卡死0 行走39.58m pitch范围[+0.216,-0.297]与蓄力前倾/腾空后仰设计吻合,截图腾空拉身双耳竖起。勿回退 WALK_BUDGET/LEAP_CURVE/距离加权。按 plan roadmap gen3 本代 rabbit-6 配色收口:rabbit.js 顶层 CREAM/PINK/DARK 死常量与 rabbitInk INK 双真源;rabbitInk 腹面85%洗白无腹线。白名单 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js,本代只动 rabbit.js+rabbitInk.js。",
+"notes":"监工最高优先级:只动 frontend/js/rabbit.js + frontend/js/rabbitInk.js。1)删 rabbit.js 死常量 CREAM/PINK/DARK,rabbitInk export RABBIT_PALETTE(paper/flesh/nose/ink/eye 取 INK)为唯一真源,rabbit.js 如需引用再 import,确认无循环引用(rabbitInk 不 import rabbit)。2)inkCoatMaterial 片元腹面洗白前加淡墨腹线 bellyEdge(洗白后仍残留胸腹交界),绒尾底色混 wash 与体白拉开。独立回滚开关(如 BELLY_LINE=false 跳过腹线),每文件≤2补丁块,SEARCH逐字复制≤6行全文唯一。直接输出补丁不要长篇分析。不要动控制器分派/耳骨(rabbit-3)、不要动材质fog/光照(rabbit-4下一代)、不要动 BioEntityMesh。改完自跑正式画境120秒报帧率/零报错。不要测试网页,不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

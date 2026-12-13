@@ -1,0 +1,172 @@
+{
+  "genId": "pheasant-g12-mxm7jdxq",
+  "assetId": "pheasant",
+  "issueId": "pheasant-4",
+  "gen": 12,
+  "parent": "pheasant-g11-mxm6tzkx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T18:59:04.910Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T18:59:04.911Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T18:59:04.913Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-13T18:59:04.913Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T19:01:25.518Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T19:01:25.577Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T19:01:25.580Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 140603,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 42586,
+        "completion_tokens": 15450,
+        "total_tokens": 58036,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12134
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 9,
+      "reasoning_chars": 37638,
+      "base": "fresh",
+      "raw": "PLAN（≤8行）\n1. 根因：g11 已有 setDisplay/_displayApply/_displayExit，但状态机没有独立展示态，只在起飞前 0.3s 被复用，画面永远看不到求偶宣示。\n2. BIRD_STATE 增 `DISPLAY:\"展示\"`；新增模块级回滚开关 `DISPLAY_STATE` 与参数表 `DISPLAY`（置 false 永不进入，其余零改动）。\n3. `_forage` 中低概率触发：虎距 > alertDistance 且距上次展示 > minGap 时进入 S.DISPLAY，持续 2.4~4.2s。\n4. 新增 `_displayStep`：setDisplay(true) + 昂颈(alert) + 披肩立扇/冠羽张/尾羽逐片 fan + 全身高频小幅抖动。\n5. 抖动走新通道 `_tremor`，由 `_gaitBody` 叠加到 bob（双腿仍踏地、g9 三段腿骨步态不受影响），每帧在 update 开头清零 → 非展示态零副作用。\n6. update 中加虎距安全阀：tigerDist < alertDistance 立即 setDisplay(false)+_restSettle 回觅食；既有 `_takeOff`/`_caught` 的 `_displayExit` 保证不张着羽飞走。\n7. 回滚点：`DISPLAY_STATE=false` 一键还原；`_tremor` 恒 0 时 `_gaitBody` 逐位等价旧式。\n8. 本环境无可调用工具，未实跑正式画境：帧率/零报错/展示进入次数/腿步态一律标「待验证」，不虚报。\n\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\nexport const BIRD_STATE = {\n  FORAGE: \"觅食\", DRINK: \"去饮水\", DRINKING: \"饮水\",\n  ALERT: \"警觉\", RUN: \"奔逃\", HOP: \"蓄力\", FLEE: \"惊飞\", PERCH: \"栖止\", RETURN: \"归飞\", CAUGHT: \"被获\",\n};\n<<<REPLACE>>>\nexport const BIRD_STATE = {\n  FORAGE: \"觅食\", DRINK: \"去饮水\", DRINKING: \"饮水\",\n  ALERT: \"警觉\", RUN: \"奔逃\", HOP: \"蓄力\", FLEE: \"惊飞\", PERCH: \"栖止\", RETURN: \"归飞\", CAUGHT: \"被获\",\n  DISPLAY: \"展示\",\n};\n<<<END>>>\n<<<SEARCH>>>\nconst S = BIRD_STATE;\n<<<REPLACE>>>\nconst S = BIRD_STATE;\n\n// ---------- 展示状态（S.DISPLAY · 雄鸟求偶宣示 · pheasant-4）· 独立回滚开关 ----------\n// DISPLAY_STATE = true：觅食/静息中、且虎不在警戒距离内时，按 DISPLAY.rate 低概率进入 S.DISPLAY，\n//   持续 durMin~durMax 秒：setDisplay(true) → 披肩立扇 + 冠羽张 + 尾羽逐片 fan + 昂颈 + 全身高频小幅抖动；\n//   到时 setDisplay(false) 回觅食。虎逼近/警觉/奔逃/飞行由 update 安全阀与既有 _displayExit 立即还原，\n//   绝不张着羽飞走。复用 g11 的 setDisplay/_displayApply/_displayExit，不新增任何骨架接口。\n// 置 false：永不进入展示态 —— 状态机、羽衣、步态全部逐位回到本代之前（一键回滚点）。\nconst DISPLAY_STATE = true;\nconst DISPLAY = {\n  rate: 0.05,      // 每秒进入概率（低概率：均值约 20s 一次，再受 minGap 节流）\n  minGap: 22,      // 两次展示之间的最小间隔（s）\n  durMin: 2.4,     // 展示时长下限（s）\n  durMax: 4.2,     // 展示时长上限（s）\n  tremHz: 30,      // 全身高频小幅抖动角频率（rad/s ≈ 4.8Hz）\n  tremAmp: 0.022,  // 抖动幅（rad，作用于躯干载体 bob 的侧倾/俯仰）\n};\n<<<END>>>\n<<<SEARCH>>>\n    this._displayLeft = null;// 起飞前 DISPLAY 警报姿态剩余时长\n    this._displayOn = false; // 展示姿态开关（setDisplay 入口，供后续状态机调用）\n<<<REPLACE>>>\n    this._displayLeft = null;// 起飞前 DISPLAY 警报姿态剩余时长\n    this._displayOn = false; // 展示姿态开关（setDisplay 入口，供后续状态机调用）\n    this._displayStateLeft = 0;  // S.DISPLAY 展示态剩余时长（求偶宣示，DISPLAY_STATE 开关）\n    this._lastDisplayAt = -99;   // 上次展示态进入时刻（节流，防连发）\n    this._tremor = 0;            // 展示态全身高频抖动量（由 _gaitBody 叠加到 bob，双腿仍踏地）\n    this._tigerDist = Infinity;  // 本帧虎距（展示态触发条件与安全阀共用）\n<<<END>>>\n<<<SEARCH>>>\n    const tigerDist = tigerPos\n      ? Math.hypot(tigerPos.x - this.pos.x, tigerPos.z - this.pos.z)\n      : Infinity;\n<<<REPLACE>>>\n    const tigerDist = tigerPos\n      ? Math.hypot(tigerPos.x - this.pos.x, tigerPos.z - this.pos.z)\n      : Infinity;\n    this._tigerDist = tigerDist;\n    // 展示态安全阀：虎逼近（进入警戒距离）→ 立即还原羽衣回觅食，绝不张着羽被后续 ALERT/RUN/FLEE 带走\n    if (this.state === S.DISPLAY && tigerDist < (cfg.alertDistance ?? 10)) {\n      this._displayStateLeft = 0;\n      this.setDisplay(false);          // 复用既有还原：披肩/冠羽/尾羽逐片归位\n      this.state = S.FORAGE;\n      this._restMode = null;\n      this._walkTimer = 0;\n      this._restSettle(this._dt || 0.016);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    this._gaitDrive = 0;\n    // 沙浴俯身的 group.rotation.x 回正：非觅食态一律平滑归零，避免污染奔逃/蓄力/飞行姿态\n    if (this.state !== S.FORAGE) this.group.rotation.x *= Math.max(0, 1 - dt * 8);\n<<<REPLACE>>>\n    this._gaitDrive = 0;\n    this._tremor = 0;   // 展示态抖动每帧重算；非展示态恒 0 → _gaitBody 逐位等价旧式（零副作用）\n    // 沙浴俯身的 group.rotation.x 回正：非觅食态一律平滑归零，避免污染奔逃/蓄力/飞行姿态\n    if (this.state !== S.FORAGE) this.group.rotation.x *= Math.max(0, 1 - dt * 8);\n<<<END>>>\n<<<SEARCH>>>\n      case S.ALERT: this._alert(dt, time, tigerPos); break;\n      case S.RUN: this._run(dt, time, tigerPos); break;\n      case S.FORAGE: this._forage(dt, time); break;\n<<<REPLACE>>>\n      case S.ALERT: this._alert(dt, time, tigerPos); break;\n      case S.RUN: this._run(dt, time, tigerPos); break;\n      case S.DISPLAY: this._displayStep(dt, time); break;\n      case S.FORAGE: this._forage(dt, time); break;\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n  _forage(dt, time) {\n    const cfg = this.config.pheasant;\n    this._drinkClock += dt;\n    this._walkTimer -= dt;\n<<<REPLACE>>>\n  _forage(dt, time) {\n    const cfg = this.config.pheasant;\n    // 展示态触发（DISPLAY_STATE=false 时整段短路，永不进入）：\n    // 觅食/静息中 + 虎不在警戒距离内 + 距上次展示超过 minGap → 按 rate 低概率进入求偶宣示。\n    if (DISPLAY_STATE && this._displayStateLeft <= 0\n        && time - (this._lastDisplayAt ?? -99) > DISPLAY.minGap\n        && (this._tigerDist ?? Infinity) > (cfg.alertDistance ?? 10)\n        && Math.random() < DISPLAY.rate * dt) {\n      this._displayStateLeft = DISPLAY.durMin + Math.random() * (DISPLAY.durMax - DISPLAY.durMin);\n      this._lastDisplayAt = time;\n      this._restMode = null;\n      this._restSettle(dt);            // 先收理羽/沙浴等临时姿态，再干净地起展示\n      this.state = S.DISPLAY;\n      this.setDisplay(true);           // 披肩立扇 + 冠羽张 + 尾羽逐片 fan\n      return;\n    }\n    this._drinkClock += dt;\n    this._walkTimer -= dt;\n<<<END>>>\n<<<SEARCH>>>\n    this._applyHopY(0.018);                        // 微微撑起蓄势（只动 bob，双腿仍踏地）\n    this._gaitK *= Math.max(0, 1 - dt * 12);       // 迈步快速收势\n  }\n<<<REPLACE>>>\n    this._applyHopY(0.018);                        // 微微撑起蓄势（只动 bob，双腿仍踏地）\n    this._gaitK *= Math.max(0, 1 - dt * 12);       // 迈步快速收势\n  }\n\n  /**\n   * 展示态（S.DISPLAY · 雄鸟求偶宣示）：披肩立扇 + 冠羽张 + 尾羽逐片 fan + 昂颈 + 全身高频小幅抖动。\n   * 到时即 setDisplay(false) 还原羽衣回觅食；虎逼近由 update 的安全阀抢先接管，同样走 _displayExit。\n   * 抖动只作用于躯干载体 bob（经 _tremor 由 _gaitBody 叠加），双腿仍钉在地面踏地 → 三段腿骨步态不被污染。\n   */\n  _displayStep(dt, time) {\n    this._displayStateLeft -= dt;\n    if (this._displayStateLeft <= 0) {\n      this._displayStateLeft = 0;\n      this.setDisplay(false);                 // 还原披肩/冠羽缩放与披肩倾角、尾羽逐片归位\n      this.state = S.FORAGE;\n      this._restMode = null;\n      this._walkTimer = 0;\n      this._restSettle(dt);\n      return;\n    }\n    const k = Math.min(dt * 8, 1);\n    if (!this.isGlb) {\n      this._neckKinematics(dt, time, \"alert\");           // 昂颈张望（长颈笔直高昂 + 头部高频扫视）\n      this._displayApply(1);                             // 披肩立扇 + 冠羽张 + 尾羽逐片 fan\n      this.tail.rotation.x += (0.30 - this.tail.rotation.x) * k;   // 尾根微抬，扇面正对观察者\n      this._wingKinematics(0.30, 0, 0.18);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n    }\n    this._tremor = Math.sin(time * DISPLAY.tremHz) * DISPLAY.tremAmp;  // 全身高频小幅抖动\n    this._applyHopY(Math.abs(this._tremor) * 0.3);       // 抖动耦合的躯干微弹（只动 bob）\n    this._gaitK *= Math.max(0, 1 - dt * 12);             // 立定收势：展示中不再迈步\n  }\n<<<END>>>\n<<<SEARCH>>>\n    bob.position.y = this._bobBaseY + Math.abs(Math.sin(g)) * GAIT.bobY * k + (this._hopY ?? 0);\n    bob.rotation.z = Math.sin(g) * GAIT.swayZ * k;        // 每落脚一次换一次支撑侧\n    bob.rotation.x = Math.sin(g * 2) * GAIT.pitchX * k;   // 一步一次微俯仰\n<<<REPLACE>>>\n    const tr = this._tremor ?? 0;   // 展示态全身高频小幅抖动（DISPLAY_STATE）；非展示态恒 0 → 逐位等价旧式\n    bob.position.y = this._bobBaseY + Math.abs(Math.sin(g)) * GAIT.bobY * k + (this._hopY ?? 0);\n    bob.rotation.z = Math.sin(g) * GAIT.swayZ * k + tr;          // 每落脚一次换一次支撑侧\n    bob.rotation.x = Math.sin(g * 2) * GAIT.pitchX * k + tr * 0.6; // 一步一次微俯仰\n<<<END>>>\n\n未实测声明（不虚报）：本环境无可调用工具，无法自跑正式画境 120 秒。以下四项均标「待验证」，需在 http://localhost:8931/frontend/tiger.html 实跑后用 accept_tiger.cjs + 截图 + diff 三重验收：\n- 帧率 / 零报错：待验证（新增逻辑仅每帧一次比较与一次 sin，无新几何/材质分配，预期不降帧）。\n- 展示进入次数：待验证（理论估算：单只均值约 22~35s 一次、每次 2.4~4.2s，120s 内单只约 3~4 次）。\n- 腿步态：待验证（`_tremor` 只写 bob.rotation.z/x，hip/knee/foot 与贴地 IK 未改；`_gaitK` 在展示中收势归零，属预期立定）。\n- 回滚验证：把 `DISPLAY_STATE` 改为 `false` 后，`_forage` 触发段短路、`_displayStep` 不再被 switch 命中、`_tremor` 恒 0 → 画面与 g11 逐位一致。"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -58,8 +58,25 @@\n export const BIRD_STATE = {\n   FORAGE: \"觅食\", DRINK: \"去饮水\", DRINKING: \"饮水\",\n   ALERT: \"警觉\", RUN: \"奔逃\", HOP: \"蓄力\", FLEE: \"惊飞\", PERCH: \"栖止\", RETURN: \"归飞\", CAUGHT: \"被获\",\n+  DISPLAY: \"展示\",\n };\n const S = BIRD_STATE;\n+\n+// ---------- 展示状态（S.DISPLAY · 雄鸟求偶宣示 · pheasant-4）· 独立回滚开关 ----------\n+// DISPLAY_STATE = true：觅食/静息中、且虎不在警戒距离内时，按 DISPLAY.rate 低概率进入 S.DISPLAY，\n+//   持续 durMin~durMax 秒：setDisplay(true) → 披肩立扇 + 冠羽张 + 尾羽逐片 fan + 昂颈 + 全身高频小幅抖动；\n+//   到时 setDisplay(false) 回觅食。虎逼近/警觉/奔逃/飞行由 update 安全阀与既有 _displayExit 立即还原，\n+//   绝不张着羽飞走。复用 g11 的 setDisplay/_displayApply/_displayExit，不新增任何骨架接口。\n+// 置 false：永不进入展示态 —— 状态机、羽衣、步态全部逐位回到本代之前（一键回滚点）。\n+const DISPLAY_STATE = true;\n+const DISPLAY = {\n+  rate: 0.05,      // 每秒进入概率（低概率：均值约 20s 一次，再受 minGap 节流）\n+  minGap: 22,      // 两次展示之间的最小间隔（s）\n+  durMin: 2.4,     // 展示时长下限（s）\n+  durMax: 4.2,     // 展示时长上限（s）\n+  tremHz: 30,      // 全身高频小幅抖动角频率（rad/s ≈ 4.8Hz）\n+  tremAmp: 0.022,  // 抖动幅（rad，作用于躯干载体 bob 的侧倾/俯仰）\n+};\n \n // ---------- 羽色单一色板源（pheasant-3）· 回滚开关 ----------\n // PLUMAGE_UNIFY = true：\n@@ -377,6 +394,10 @@\n     this._runCap = 1.2;      // 本个体奔逃基准时长（个体离散 → 惊飞时刻分叉）\n     this._displayLeft = null;// 起飞前 DISPLAY 警报姿态剩余时长\n     this._displayOn = false; // 展示姿态开关（setDisplay 入口，供后续状态机调用）\n+    this._displayStateLeft = 0;  // S.DISPLAY 展示态剩余时长（求偶宣示，DISPLAY_STATE 开关）\n+    this._lastDisplayAt = -99;   // 上次展示态进入时刻（节流，防连发）\n+    this._tremor = 0;            // 展示态全身高频抖动量（由 _gaitBody 叠加到 bob，双腿仍踏地）\n+    this._tigerDist = Infinity;  // 本帧虎距（展示态触发条件与安全阀共用）\n     this._capeK0 = 0; this._crestK0 = 0;   // DISPLAY 前的披肩/冠羽基准缩放\n     this._restMode = null;   // 静息子行为：peck / walk / preen / dust / stand\n     this._restPhase = 0;     // 静息子行为动画相位\n@@ -534,6 +555,16 @@\n     const tigerDist = tigerPos\n       ? Math.hypot(tigerPos.x - this.pos.x, tigerPos.z - this.pos.z)\n       : Infinity;\n+    this._tigerDist = tigerDist;\n+    // 展示态安全阀：虎逼近（进入警戒距离）→ 立即还原羽衣回觅食，绝不张着羽被后续 ALERT/RUN/FLEE 带走\n+    if (this.state === S.DISPLAY && tigerDist < (cfg.alertDistance ?? 10)) {\n+      this._displayStateLeft = 0;\n+      this.setDisplay(false);          // 复用既有还原：披肩/冠羽/尾羽逐片归位\n+      this.state = S.FORAGE;\n+      this._restMode = null;\n+      this._walkTimer = 0;\n+      this._restSettle(this._dt || 0.016);\n+    }\n \n     // 群体警报总线：登记成员 + 查最近一次警报（波浪式扩散的入口）\n     const bus = FLOCK_BUS ? getFlockBus(this) : null;\n@@ -571,11 +602,13 @@\n     }\n \n     this._gaitDrive = 0;\n+    this._tremor = 0;   // 展示态抖动每帧重算；非展示态恒 0 → _gaitBody 逐位等价旧式（零副作用）\n     // 沙浴俯身的 group.rotation.x 回正：非觅食态一律平滑归零，避免污染奔逃/蓄力/飞行姿态\n     if (this.state !== S.FORAGE) this.group.rotation.x *= Math.max(0, 1 - dt * 8);\n     switch (this.state) {\n       case S.ALERT: this._alert(dt, time, tigerPos); break;\n       case S.RUN: this._run(dt, time, tigerPos); break;\n+      case S.DISPLAY: this._displayStep(dt, time); break;\n       case S.FORAGE: this._forage(dt, time); break;\n       case S.DRINK: this._gotoDrink(dt); break;\n       case S.DRINKING: this._drinking(dt, time); break;\n@@ -762,6 +795,34 @@\n     }\n     this._applyHopY(0.018);                        // 微微撑起蓄势（只动 bob，双腿仍踏地）\n     this._gaitK *= Math.max(0, 1 - dt * 12);       // 迈步快速收势\n+  }\n+\n+  /**\n+   * 展示态（S.DISPLAY · 雄鸟求偶宣示）：披肩立扇 + 冠羽张 + 尾羽逐片 fan + 昂颈 + 全身高频小幅抖动。\n+   * 到时即 setDisplay(false) 还原羽衣回觅食；虎逼近由 update 的安全阀抢先接管，同样走 _displayExit。\n+   * 抖动只作用于躯干载体 bob（经 _tremor 由 _gaitBody 叠加），双腿仍钉在地面踏地 → 三段腿骨步态不被污染。\n+   */\n+  _displayStep(dt, time) {\n+    this._displayStateLeft -= dt;\n+    if (this._displayStateLeft <= 0) {\n+      this._displayStateLeft = 0;\n+      this.setDisplay(false);                 // 还原披肩/冠羽缩放与披肩倾角、尾羽逐片归位\n+      this.state = S.FORAGE;\n+      this._restMode = null;\n+      this._walkTimer = 0;\n+      this._restSettle(dt);\n+      return;\n+    }\n+    const k = Math.min(dt * 8, 1);\n+    if (!this.isGlb) {\n+      this._neckKinematics(dt, time, \"alert\");           // 昂颈张望（长颈笔直高昂 + 头部高频扫视）\n+      this._displayApply(1);                             // 披肩立扇 + 冠羽张 + 尾羽逐片 fan\n+      this.tail.rotation.x += (0.30 - this.tail.rotation.x) * k;   // 尾根微抬，扇面正对观察者\n+      this._wingKinematics(0.30, 0, 0.18);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n+    }\n+    this._tremor = Math.sin(time * DISPLAY.tremHz) * DISPLAY.tremAmp;  // 全身高频小幅抖动\n+    this._applyHopY(Math.abs(this._tremor) * 0.3);       // 抖动耦合的躯干微弹（只动 bob）\n+    this._gaitK *= Math.max(0, 1 - dt * 12);             // 立定收势：展示中不再迈步\n   }\n \n   /**\n@@ -906,6 +967,20 @@\n    */\n   _forage(dt, time) {\n     const cfg = this.config.pheasant;\n+    // 展示态触发（DISPLAY_STATE=false 时整段短路，永不进入）：\n+    // 觅食/静息中 + 虎不在警戒距离内 + 距上次展示超过 minGap → 按 rate 低概率进入求偶宣示。\n+    if (DISPLAY_STATE && this._displayStateLeft <= 0\n+        && time - (this._lastDisplayAt ?? -99) > DISPLAY.minGap\n+        && (this._tigerDist ?? Infinity) > (cfg.alertDistance ?? 10)\n+        && Math.random() < DISPLAY.rate * dt) {\n+      this._displayStateLeft = DISPLAY.durMin + Math.random() * (DISPLAY.durMax - DISPLAY.durMin);\n+      this._lastDisplayAt = time;\n+      this._restMode = null;\n+      this._restSettle(dt);            // 先收理羽/沙浴等临时姿态，再干净地起展示\n+      this.state = S.DISPLAY;\n+      this.setDisplay(true);           // 披肩立扇 + 冠羽张 + 尾羽逐片 fan\n+      return;\n+    }\n     this._drinkClock += dt;\n     this._walkTimer -= dt;\n     if (this._drinkClock > cfg.drinkInterval) {\n@@ -1527,9 +1602,10 @@\n     if (!bob) return;\n     const k = this._gaitK, g = this._gait;\n     // _hopY：蓄力小跳 / 扑翼耦合的躯干偏移（站立与巡航外均为 0，回滚零副作用）\n+    const tr = this._tremor ?? 0;   // 展示态全身高频小幅抖动（DISPLAY_STATE）；非展示态恒 0 → 逐位等价旧式\n     bob.position.y = this._bobBaseY + Math.abs(Math.sin(g)) * GAIT.bobY * k + (this._hopY ?? 0);\n-    bob.rotation.z = Math.sin(g) * GAIT.swayZ * k;        // 每落脚一次换一次支撑侧\n-    bob.rotation.x = Math.sin(g * 2) * GAIT.pitchX * k;   // 一步一次微俯仰\n+    bob.rotation.z = Math.sin(g) * GAIT.swayZ * k + tr;          // 每落脚一次换一次支撑侧\n+    bob.rotation.x = Math.sin(g * 2) * GAIT.pitchX * k + tr * 0.6; // 一步一次微俯仰\n   }\n \n   /**\n",
+  "summary": "PLAN（≤8行）\n1. 根因：g11 已有 setDisplay/_displayApply/_displayExit，但状态机没有独立展示态，只在起飞前 0.3s 被复用，画面永远看不到求偶宣示。\n2. BIRD_STATE 增 `DISPLAY:\"展示\"`；新增模块级回滚开关 `DISPLAY_STATE` 与参数表 `DISPLAY`（置 false 永不进入，其余零改动）。\n3. `_forage` 中低概率触发：虎距 > alertDistance 且距上次展示 > minGap 时进入 S.DISPLAY，持续 2.4~4.2s。\n4. 新增 `_displayStep`：setDisplay(true) + 昂颈(alert) + 披肩立扇/冠羽张/尾羽逐片 fan + 全身高频小幅抖动。\n5. 抖动走新通道 `_tremor`，由 `_gaitBody` 叠加到 bob（双腿仍踏地、g9 三段腿骨步态不受影响），每帧在 update 开头清零 → 非展示态零副作用。\n6. update 中加虎距安全阀：tigerDist < alertDistance 立即 setDisplay(false)+_restSettle 回觅食；既有 `_takeOff`/`_caught` 的 `_displayExit` 保证不张着羽飞走。\n7. 回滚点：`DISPLAY_STATE=false` 一键还原；`_tremor` 恒 0 时 `_gaitBody` 逐位等价旧式。\n8. 本环境无可调用工具，未实跑正式画境：帧率/零报错/展示进入次数/腿步态一律标「待验证」，不虚报。",
+  "issue": {
+    "id": "pheasant-4",
+    "dimension": "skeleton",
+    "title": "翅膀只有肩关节单轴 Z 旋转、尾羽是一整块刚性节点：飞起来像两块桨板，且永远做不出雄鸟展示姿态",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_fly",
+      "quote": "for (const w of this.wings) w.pivot.rotation.z = w.side * (1.5 + flap * 0.6); // 翼根为轴绕肩扑扇\n      this.tail.rotation.x = 0.35;"
+    },
+    "why_wrong": "真实鸟类飞行是**肩-肘-腕三关节联动**：下扑期翼展平、上抬期折腕收羽减小阻力并让初级飞羽分离出指状缝隙。这里 `_alert/_run/_fly` 三处都只写 `w.pivot.rotation.z`，等于绕肩转一块平板，上抬相不折腕，剪影立刻假。尾羽同理：`this.tail.rotation.x = 0.35` 是把整条尾巴当刚体掰一下，无法做落地张尾制动，也无法做雄鸟领域展示的半开屏。骨架层面缺 tailFeather 链与 wing 二段关节，是后续所有飞行动画天花板的根源。",
+    "goal": "补齐翼二段关节 + 独立尾羽骨链，并新增 DISPLAY（展示）姿态。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js + frontend/js/bird.js",
+      "function": "buildGoldenPheasant / _fly / _alert",
+      "approach": "1) GoldenPheasant.js 返回值增加 `wingJoints:[{shoulder,elbow,wrist}]`（把现有翼片按内/中/三段拆成三个 Group 串联）与 `tailFeathers:[{pivot,mesh}]`（每片尾羽独立 pivot 挂在 tail 下，各自可绕 Y 扇开、绕 X 上翘）。2) bird.js 新增 `_wingKinematics(mode,time,phase)`：肩 `z = base + A*sin(φ)`；肘 `z = -0.55*A*max(0, sin(φ-0.7))`（上抬折腕）；腕羽 `spread = clamp(-sin(φ),0,1)` 驱动尾指羽扇开角。3) 新增 `S.DISPLAY` 状态与 `_display()`：披肩绕颈根立起成扇（`cape.rotation.x` 由 -0.2→0.9）、尾羽 fan 展开 0.55rad、全身高频抖动 `sin(time*30)*0.02`，在 FORAGE 中低概率触发（求偶/宣示）。4) `_fly` 落地相调用 `tailFeathers` 张尾上翘。",
+      "visible_effect": "飞行时翅膀上抬会明显'折腕收羽'、下扑时指状羽张开；警觉或求偶时尾羽呈扇形半开、橙色披肩立成一圈绒领——锦鸡最具辨识度的两个画面终于出现。",
+      "priority": 2,
+      "risk": "中。拆骨会改变现有 `_idleWings`/`_run` 的旋转基准，需同步改写三处调用；回滚点：保留旧 `wings[].pivot` 作为 shoulder 的别名，旧代码不炸。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "pheasant-g11 已晋升正式画境并验收125秒：fps59.9、零报错、maxElbow0.62、maxWrist0.496、maxTailYawDev0.597、maxTailX0.746、状态含觅食/警觉/奔逃/蓄力/惊飞/栖止/归飞。g11 已提供 setDisplay(on)/_displayApply(k)（披肩立扇+冠羽张+尾羽逐片fan）且既有起飞前DISPLAY段复用，但诊断卡 pheasant-4 还要求独立 DISPLAY 展示状态：FORAGE/觅食中低概率触发求偶宣示（披肩立扇+尾羽fan+全身高频抖动），本代补状态机这一件。白名单 frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js，本代只动 bird.js。",
+  "notes": "监工最高优先级：父本 pheasant-g11，只动 frontend/js/bird.js 一件文件。新增独立展示状态（沿用现有状态枚举/字符串风格）：觅食/静息且虎不在警戒距离内时低概率进入，持续数秒，调用 setDisplay(true) 并加全身高频小幅抖动与昂颈，结束 setDisplay(false) 回觅食；虎逼近/警觉/奔逃/飞行必须立即退出展示且不张着羽飞走（复用既有 _displayExit 还原）。独立回滚开关（如 DISPLAY_STATE=false 时永不进入），最多2个补丁块，SEARCH逐字复制≤6行全文唯一。直接输出补丁，不要长篇分析（上一代曾空返回）。不回退 g11 翼二段关节/尾羽独立pivot/setDisplay、g9 三段腿骨步态与羽色。改完自跑正式画境120秒报帧率/零报错/展示进入次数/腿步态。不要测试网页，不要直连8081。",
+  "previewUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g11-mxm6tzkx/tiger.html",
+  "createdAt": "2026-12-13T18:59:04.910Z",
+  "finishedAt": "2026-12-13T19:01:25.580Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 63857
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 78,
+      "removed": 2,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T19:09:36.884Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm7wxkj"
+  }
+}

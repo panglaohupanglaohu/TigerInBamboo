@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>虎面画室</title>
+<style>body{margin:0;background:#e8e2d4}canvas{display:block}#hud{position:fixed;left:8px;top:8px;font:12px/1.5 monospace;color:#333;white-space:pre;background:rgba(255,255,255,.7);padding:4px 8px;border-radius:4px}</style>
+</head>
+<body>
+<div id="hud">loading…</div>
+<script type="module">
+import * as THREE from './assets/vendor/three/three.module.js';
+import { createMoebiusTigerModel } from './assets/swampTiger/moebiusTiger.js';
+import { applySwampTigerV2 } from './assets/swampTiger/swampTigerV2.js';
+
+const Q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(Q.get('bg') ? '#' + Q.get('bg') : '#e8e2d4');
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 100);
+
+const actor = createMoebiusTigerModel(Math.random, { optimizedGeometry: true, anatomy: true });
+scene.add(actor);
+applySwampTigerV2(actor);
+
+window.__lab = { ready: false, THREE, actor, camera, scene };
+
+// 等 V3 蒙皮就绪后测量面部特征位置
+const waitV3 = setInterval(() => {
+  const v3 = actor.userData.tigerV3;
+  if (!v3) return;
+  clearInterval(waitV3);
+  actor.updateWorldMatrix(true, true);
+  // 头骨骼世界位置
+  const headBone = v3.bones.head;
+  const hp = new THREE.Vector3(); headBone.getWorldPosition(hp);
+  // 收集 V3 网格的部件材质名与包围盒（ref 坐标 = pos/uK/tigerScale？实测直接报世界）
+  const parts = [];
+  v3.root.traverse(o => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox?.();
+    parts.push({ name: o.name || '(unnamed)', mat: o.material?.type, skinned: !!o.isSkinnedMesh });
+  });
+  // ref 空间特征点：vRestP/uK。皮肤网格顶点里找面部极值点
+  let skin = null;
+  v3.root.traverse(o => { if (o.isSkinnedMesh && !skin && !o.userData.isOutline) skin = o; });
+  const K = 1.36;
+  const feats = {};
+  if (skin) {
+    const pos = skin.geometry.attributes.position;
+    // 脸前区采样：z>2.18 的顶点（ref 坐标）
+    let minX = 9, maxX = -9, minY = 9, maxY = -9, maxZ = -9, noseTip = null;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) / K, y = pos.getY(i) / K, z = pos.getZ(i) / K;
+      if (z > 2.3 && y > 1.5 && y < 2.9) {
+        if (z > maxZ) { maxZ = z; noseTip = [x, y, z]; }
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+    }
+    feats.faceVerts = { minX, maxX, minY, maxY, noseTip };
+  }
+  window.__lab.measured = { headWorld: hp.toArray(), parts: parts.slice(0, 40), feats, actorScale: actor.scale.x };
+  // 鼻部整形：?nose=sx,sy,sz[,dx,dy,dz] 绕包围盒中心缩放绑定空间顶点（+平移）
+  const nose = v3.root.getObjectByName('nose');
+  if (nose && Q.get('nose')) {
+    const [sx, sy, sz, dx = 0, dy = 0, dz = 0] = Q.get('nose').split(',').map(Number);
+    nose.geometry.computeBoundingBox();
+    const bb = nose.geometry.boundingBox;
+    const c = bb.getCenter(new THREE.Vector3());
+    const pos = nose.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      pos.setXYZ(i,
+        c.x + (pos.getX(i) - c.x) * sx + dx,
+        c.y + (pos.getY(i) - c.y) * sy + dy,
+        c.z + (pos.getZ(i) - c.z) * sz + dz);
+    }
+    pos.needsUpdate = true;
+    nose.geometry.computeBoundingSphere();
+    window.__lab.nosePatched = [sx, sy, sz, dx, dy, dz];
+  }
+  window.__lab.ready = true;
+  document.getElementById('hud').textContent = 'ready';
+}, 200);
+
+// 相机控制：az 方位角(度,0=正前方+z)，el 俯仰，dist 距离，ty 目标偏移
+function placeCamera() {
+  const v3 = actor.userData.tigerV3;
+  if (!v3) return;
+  const headBone = v3.bones.head;
+  const hp = new THREE.Vector3(); headBone.getWorldPosition(hp);
+  const az = (parseFloat(Q.get('az') || '0')) * Math.PI / 180;
+  const el = (parseFloat(Q.get('el') || '0')) * Math.PI / 180;
+  const dist = parseFloat(Q.get('dist') || '0.55');
+  const tx = parseFloat(Q.get('tx') || '0'), ty = parseFloat(Q.get('ty') || '0.02'), tz = parseFloat(Q.get('tz') || '0.1');
+  const target = hp.clone().add(new THREE.Vector3(tx, ty, tz));
+  camera.position.set(
+    target.x + Math.sin(az) * Math.cos(el) * dist,
+    target.y + Math.sin(el) * dist,
+    target.z + Math.cos(az) * Math.cos(el) * dist
+  );
+  camera.lookAt(target);
+}
+
+renderer.setAnimationLoop(() => {
+  if (window.__lab.ready) placeCamera();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

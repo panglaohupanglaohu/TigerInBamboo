@@ -1,0 +1,1 @@
+资产记忆老虎 v1：运行链 moebiusTiger.js 占位枢轴 → tigerAnatomy.js 解剖映射 → tigerSkinV3.js 可见蒙皮。事故 g7：改占位树后映射校验失败静默返回 null，blenderSourceNode 归零，旧枢轴动而可见层乱（耳朝地、下巴朝天）。不得改变占位树结构、重命名节点或绕过映射校验；勿在隐藏层重复加膝骨/重做外观。行为看 js/tiger.js，步态看 tigerTargetV1.js/tigerCoralGait.js，可见腿已有两段 IK、尾八节骨。验收等两虎 V3 加载完，核映射节点数、耳与下颌世界高度、支撑脚离地差、四爪与尾尖轨迹、侧面连续帧。

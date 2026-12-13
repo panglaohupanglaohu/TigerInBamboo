@@ -1,0 +1,6 @@
+page.evaluate: ReferenceError: THREE is not defined
+    at eval (eval at evaluate (:370:30), <anonymous>:6:19)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at placeCam (/Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/tools/model_integrity.cjs:40:13)
+    at /Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/tools/model_integrity.cjs:109:11

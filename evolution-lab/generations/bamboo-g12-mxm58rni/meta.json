@@ -1,0 +1,136 @@
+{
+  "genId": "bamboo-g12-mxm58rni",
+  "assetId": "bamboo",
+  "issueId": "bamboo-4",
+  "gen": 12,
+  "parent": "bamboo-g11-mxlzc478",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T17:54:50.238Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T17:54:50.240Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T17:54:50.240Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T17:54:50.241Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T18:04:43.535Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T18:04:43.594Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T18:04:43.596Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 593293,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 24657,
+        "completion_tokens": 72012,
+        "total_tokens": 96669,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 69910
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 247710,
+      "base": "fresh",
+      "raw": "PLAN（根因→修复→回滚→验证）：\n1. 定位：`syncFromPhysics` 只钳 ωy，水平 ωx/ωz 全程无上限；虎撞碰撞冲量注入水平角速度尖峰≈43rad/s（0.7144rad/帧≈43×1/60s），`update` 的 lerp(BLEND=0.2) 每帧只向回正 target 消 20%，尖峰多帧保留直达 body.quaternion 积分→整株倾倒（avY 已钳、形态非绕竿自旋，排除自旋源）。\n2. 修复：水平角速度模长硬上限 CULM_TILT_AV_MAX=3.0rad/s。依据：回正 target=3.0·sin(tilt)，tilt0.35→1.03、tilt0.7→1.93rad/s；风摆≤0.34、雪滑反冲≤0.44rad/s；正常峰值<2，3.0 约为其 1.5~3 倍、远低于 43 尖峰。\n3. 双点钳制物理角速度（非可视 slerp）：update() 混合后 + syncFromPhysics() 与 avY 钳同位。\n4. 回滚：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false 即还原旧版。\n5. 保留 BEND_DIR_FIX/CULM_SPIN_DAMP/CULM_TWIST_FREE/CULM_SPIN_CLAMP 及风摆行波/雪压/sleepOpt/LOD/CULM_TIP；正常值<3.0 不触发，虎撞回弹由回正 target 保留。\n6. 待验证：我无浏览器/工具不能实跑 120s，需监工在正式画境采样 t>5s 单帧四元数跳变≤0.15rad 并截图确认。\n\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst CULM_UP = new THREE.Vector3(0, 1, 0); // 世界竖直单位向量（twist-free 构造用）\n<<<REPLACE>>>\nconst CULM_UP = new THREE.Vector3(0, 1, 0); // 世界竖直单位向量（twist-free 构造用）\n\n// —— 监工最高优先级：水平角速度硬上限（残余倾倒跳变修复，父本 g11）——\n// 根因：碰撞冲量（虎挤过）注入的水平角速度 ωx/ωz 无任何上限；update() 的\n//   angularVelocity.lerp(target, BLEND=0.2) 每帧只向回正 target 消 20%，尖峰保留多帧\n//   直达 body.quaternion 积分与 group 四元数。实测 t≈31.5s 单帧跳变 0.7144rad\n//   ≈43rad/s×(1/60)s，avY 已被 CULM_SPIN_CLAMP 钳制、形态为整株倾倒 → 水平分量尖峰。\n// 量级依据：回正 target=stiffness·sin(tilt)，RESTORE_K=3.0、tilt=0.35rad≈1.03rad/s、\n//   tilt=0.7rad≈1.93rad/s；风摆≤0.34rad/s；雪滑反冲≤0.44rad/s。正常水平角速度峰值\n//   <2rad/s，故上限取 3.0rad/s：约为正常回正峰值 1.5~3 倍、远低于碰撞尖峰(~43rad/s)。\n// 回滚开关：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false → 不钳制（旧版）。\nconst CULM_TILT_AV_CLAMP = true;\nconst CULM_TILT_AV_MAX = 3.0; // 水平角速度（ωx,ωz）模长硬上限（rad/s）\n<<<SEARCH>>>\n      // 向目标角速度混合：碰撞冲量（虎的推挤）保留在角速度里，自然回弹\n      b.body.angularVelocity.lerp(target, BLEND, b.body.angularVelocity);\n<<<REPLACE>>>\n      // 向目标角速度混合：碰撞冲量（虎的推挤）保留在角速度里，自然回弹\n      b.body.angularVelocity.lerp(target, BLEND, b.body.angularVelocity);\n      // —— 水平角速度硬上限（残余倾倒跳变修复）：混合后、物理步进前钳制水平分量 ——\n      // 保证进入物理步进的角速度已受限，碰撞尖峰不再多帧保留直达四元数积分。\n      // 回滚：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false → 旧版。\n      if (CULM_TILT_AV_CLAMP && this.config.bamboo?.culmTiltAvClamp !== false) {\n        const wv = b.body.angularVelocity;\n        const hAv = Math.hypot(wv.x, wv.z);\n        if (hAv > CULM_TILT_AV_MAX) {\n          const sc = CULM_TILT_AV_MAX / hAv;\n          wv.x *= sc; wv.z *= sc;\n        }\n      }\n<<<SEARCH>>>\n        if (CULM_SPIN_DAMP && this.config.bamboo?.culmSpinDamp !== false) wv.y *= (1 - CULM_SPIN_DAMP_RATE);\n      }\n      // —— 可视四元数 twist-free：竿轴 = body 四元数作用后的 up，setFromUnitVectors 构造最小旋转 ——\n<<<REPLACE>>>\n        if (CULM_SPIN_DAMP && this.config.bamboo?.culmSpinDamp !== false) wv.y *= (1 - CULM_SPIN_DAMP_RATE);\n      }\n      // —— 水平角速度硬上限（残余倾倒跳变修复）：物理步进后、同步前钳制水平分量 ——\n      // 与 avY 钳制同位；碰撞冲量注入的 ωx/ωz 在此截断，下一物理步积分即受限。\n      // 回滚：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false → 旧版。\n      if (CULM_TILT_AV_CLAMP && this.config.bamboo?.culmTiltAvClamp !== false) {\n        const wv = b.body.angularVelocity;\n        const hAv = Math.hypot(wv.x, wv.z);\n        if (hAv > CULM_TILT_AV_MAX) {\n          const sc = CULM_TILT_AV_MAX / hAv;\n          wv.x *= sc; wv.z *= sc;\n        }\n      }\n      // —— 可视四元数 twist-free：竿轴 = body 四元数作用后的 up，setFromUnitVectors 构造最小旋转 ——\n<<<END>>>\n\n补充说明（不新增文件、不改导出签名）：\n- 根因数值链：0.7144rad 单帧跳变 ÷ (1/60)s ≈ 42.9rad/s，与 g9 实测碰撞可注入 21~113rad/s 自旋同源同量级；该尖峰只可能来自水平分量（avY 已被 CULM_SPIN_CLAMP 截到 ≤2.0，且监工观察形态为\"整株倾倒\"而非绕竿自旋），注入源为虎挤碰撞冲量（雪滑反冲 ≤0.44、回正 target ≤3.0 均不足以产生 0.7rad/帧）。lerp(BLEND=0.2) 每帧仅消 20%，故尖峰多帧保留、逐帧积分放大成可见倾倒。\n- 为何不伤正常：风摆 target≤0.34、雪压偏置≤1.03、回正 target 峰值≈1.9（tilt0.7）均 <3.0，钳制不触发；虎撞回弹由回正 PD target 驱动、幅值在限内保留；仅截断碰撞尖峰。未做任何可视层 slerp，物理角速度被真实钳制。\n- 回滚：置 `CULM_TILT_AV_CLAMP=false` 或 `config.bamboo.culmTiltAvClamp=false` 即逐帧还原 g11 行为；BEND_DIR_FIX/CULM_SPIN_DAMP/CULM_TWIST_FREE/CULM_SPIN_CLAMP 及各自开关原样保留。\n- 待验证（未实测，明确标注）：我当前无可调用工具，无法自行跑正式画境 120s。请监工经网关 /api/evolution/evolve 在 http://localhost:8931/frontend/tiger.html 采样 t>5s 全场单帧四元数跳变最大值、maxAvY、max 水平角速度并截图；验收线为单帧跳变 ≤0.15rad 且竹子连续摆动无瞬间跳变。若仍超线，下一步候选是叠加\"倾角软限位\"或对碰撞后首帧做定向衰减，而非回退本钳制。"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -54,6 +54,18 @@\n const CULM_SPIN_MAX = 2.0;                  // 绕竿角速度硬上限（rad/s）\n const CULM_UP = new THREE.Vector3(0, 1, 0); // 世界竖直单位向量（twist-free 构造用）\n \n+// —— 监工最高优先级：水平角速度硬上限（残余倾倒跳变修复，父本 g11）——\n+// 根因：碰撞冲量（虎挤过）注入的水平角速度 ωx/ωz 无任何上限；update() 的\n+//   angularVelocity.lerp(target, BLEND=0.2) 每帧只向回正 target 消 20%，尖峰保留多帧\n+//   直达 body.quaternion 积分与 group 四元数。实测 t≈31.5s 单帧跳变 0.7144rad\n+//   ≈43rad/s×(1/60)s，avY 已被 CULM_SPIN_CLAMP 钳制、形态为整株倾倒 → 水平分量尖峰。\n+// 量级依据：回正 target=stiffness·sin(tilt)，RESTORE_K=3.0、tilt=0.35rad≈1.03rad/s、\n+//   tilt=0.7rad≈1.93rad/s；风摆≤0.34rad/s；雪滑反冲≤0.44rad/s。正常水平角速度峰值\n+//   <2rad/s，故上限取 3.0rad/s：约为正常回正峰值 1.5~3 倍、远低于碰撞尖峰(~43rad/s)。\n+// 回滚开关：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false → 不钳制（旧版）。\n+const CULM_TILT_AV_CLAMP = true;\n+const CULM_TILT_AV_MAX = 3.0; // 水平角速度（ωx,ωz）模长硬上限（rad/s）\n+\n // —— 诊断卡 bamboo-3：竹竿写实着色（纵向渐变 + 节环白霜 + 蜡质高光）——\n // 回滚开关（单点可还原，勿删）：\n //   CULM_REALISM = false → 整竿单色平涂（旧版顶点色，无渐变/白霜/年龄黄化）\n@@ -709,6 +721,17 @@\n       }\n       // 向目标角速度混合：碰撞冲量（虎的推挤）保留在角速度里，自然回弹\n       b.body.angularVelocity.lerp(target, BLEND, b.body.angularVelocity);\n+      // —— 水平角速度硬上限（残余倾倒跳变修复）：混合后、物理步进前钳制水平分量 ——\n+      // 保证进入物理步进的角速度已受限，碰撞尖峰不再多帧保留直达四元数积分。\n+      // 回滚：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false → 旧版。\n+      if (CULM_TILT_AV_CLAMP && this.config.bamboo?.culmTiltAvClamp !== false) {\n+        const wv = b.body.angularVelocity;\n+        const hAv = Math.hypot(wv.x, wv.z);\n+        if (hAv > CULM_TILT_AV_MAX) {\n+          const sc = CULM_TILT_AV_MAX / hAv;\n+          wv.x *= sc; wv.z *= sc;\n+        }\n+      }\n       // —— 扰动检测：角速度冲尖（虎挤过）→ 触发沙沙声与落雪（每竹 0.8s 冷却） ——\n       b._disturbCd = Math.max(0, (b._disturbCd ?? 0) - dt);\n       const av = b.body.angularVelocity.length();\n@@ -755,6 +778,17 @@\n         if (wv.y > CULM_SPIN_MAX) wv.y = CULM_SPIN_MAX;\n         else if (wv.y < -CULM_SPIN_MAX) wv.y = -CULM_SPIN_MAX;\n         if (CULM_SPIN_DAMP && this.config.bamboo?.culmSpinDamp !== false) wv.y *= (1 - CULM_SPIN_DAMP_RATE);\n+      }\n+      // —— 水平角速度硬上限（残余倾倒跳变修复）：物理步进后、同步前钳制水平分量 ——\n+      // 与 avY 钳制同位；碰撞冲量注入的 ωx/ωz 在此截断，下一物理步积分即受限。\n+      // 回滚：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false → 旧版。\n+      if (CULM_TILT_AV_CLAMP && this.config.bamboo?.culmTiltAvClamp !== false) {\n+        const wv = b.body.angularVelocity;\n+        const hAv = Math.hypot(wv.x, wv.z);\n+        if (hAv > CULM_TILT_AV_MAX) {\n+          const sc = CULM_TILT_AV_MAX / hAv;\n+          wv.x *= sc; wv.z *= sc;\n+        }\n       }\n       // —— 可视四元数 twist-free：竿轴 = body 四元数作用后的 up，setFromUnitVectors 构造最小旋转 ——\n       // 绕竿扭转分量恒为 0，不再直达可视层；倾斜/回正/风摆/雪压/虎撞回弹（竿轴方向）不受影响。\n",
+  "summary": "PLAN（根因→修复→回滚→验证）：\n1. 定位：`syncFromPhysics` 只钳 ωy，水平 ωx/ωz 全程无上限；虎撞碰撞冲量注入水平角速度尖峰≈43rad/s（0.7144rad/帧≈43×1/60s），`update` 的 lerp(BLEND=0.2) 每帧只向回正 target 消 20%，尖峰多帧保留直达 body.quaternion 积分→整株倾倒（avY 已钳、形态非绕竿自旋，排除自旋源）。\n2. 修复：水平角速度模长硬上限 CULM_TILT_AV_MAX=3.0rad/s。依据：回正 target=3.0·sin(tilt)，tilt0.35→1.03、tilt0.7→1.93rad/s；风摆≤0.34、雪滑反冲≤0.44rad/s；正常峰值<2，3.0 约为其 1.5~3 倍、远低于 43 尖峰。\n3. 双点钳制物理角速度（非可视 slerp）：update() 混合后 + syncFromPhysics() 与 avY 钳同位。\n4. 回滚：CULM_TILT_AV_CLAMP=false 或 config.bamboo.culmTiltAvClamp=false 即还原旧版。\n5. 保留 BEND_DIR_FIX/CULM_SPIN_DAMP/CULM_TWIST_FREE/CULM_SPIN_CLAMP 及风摆行波/雪压/sleepOpt/LOD/CULM_TIP；正常值<3.0 不触发，虎撞回弹由回正 target 保留。\n6. 待验证：我无浏览器/工具不能实跑 120s，需监工在正式画境采样 t>5s 单帧四元数跳变≤0.15rad 并截图确认。",
+  "issue": {
+    "id": "bamboo-4",
+    "dimension": "motion",
+    "title": "全场竹共用同一频率单正弦呼吸，风没有方向性与传播",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "quote": "const sway = wind * 0.25 * swayAmp * Math.sin(this.time * 1.1 + b.phase);"
+    },
+    "why_wrong": "所有竹的 ω 恒为 1.1 rad/s（周期 5.7s），只有随机相位差，等于给整片林套了同一个呼吸节律——观感是\"整齐摇摆的假发\"。真实竹林风是沿风向传播的阵风前沿（波长 10~30m、波速 3~8 m/s），且高竹固有周期长、振幅大，小竹高频小幅。当前风看起来没有速度、没有来向，windDirection 只改变了倾斜轴而不改变节奏。",
+    "goal": "风有可辨识的传播方向与阵风脉冲，不同高度频率/振幅分离。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "approach": "相位改空间行波：`ph = b.phase + (b.x*dirX + b.z*dirZ)*0.28 - this.time*(1.1 + 0.55*(1 - height/12))`；振幅叠低频阵风包络 `g = 0.55 + 0.45*sin(t*0.37 + b.x*0.05)*sin(t*0.13 + b.z*0.04)`；再叠 6~9Hz 小幅高频颤（幅 0.03）；windT 幅度按 `height/9` 归一，使 12m 大竹摆幅约为 3m 小竹的 2.5 倍。波数 k 限制 ≤0.35 防混叠。"
+    },
+    "visible_effect": "能看到一道风浪从溪谷一端扫到另一端，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆，风的来向一眼可辨。",
+    "priority": 1,
+    "risk": "纯公式改动、零结构风险；唯一风险是波数过大产生抖动混叠，k>0.35 时回退。",
+    "first_generation_note": "",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-13 09:02报告竹子会突然围绕某个竹竿迅速旋转180度。bamboo-g9修弯曲方向近竖直翻转(BEND_DIR_FIX)+自旋衰减，g11(父本g9，2026-12-13 23:24 CST晋升正式画境)加twist-free可视四元数(setFromUnitVectors，绕竿扭转恒0)+syncFromPhysics内avY硬钳制≤2.0rad/s。g11正式画境125秒探针：fps88、maxFrame75ms、零报错、maxAvY(t>5s)=1.6钳制生效(g9时尖峰21~113)，截图竹子直立；但t>5s单帧四元数跳变最大0.7144rad，未达≤0.15rad标准，事件集中t≈31.5-31.8s同一株h=10.7竹，quat跳变0.415→0.2递减、avY 1.6→0.47，形态像整株倾倒而非绕竿自旋。监工2026-12-14 01:52读正式frontend/js/bamboo.js(1213行)定位：syncFromPhysics只钳制angularVelocity.y，水平分量ωx/ωz(倾倒/回正)无任何上限；update()里angularVelocity.lerp(target,BLEND=0.2)每帧只向目标消20%，碰撞冲量(虎挤过/竹竹碰撞，Box竿惯量小)注入的水平角速度尖峰会保留多帧直达body.quaternion积分与group四元数；远竹sleepOpt下不唤醒、av>WAKE_AV=0.5才唤醒，睡-醒切换也可能放大单帧跳变。正式版其余：虎蒙皮g47(悬空已修)、environment-g9、pheasant-g9，不得动老虎。",
+  "notes": "监工最高优先级：以g11为父本修竹子残余倾倒跳变，只动白名单frontend/js/bamboo.js。1)先定位再改：追水平角速度ωx/ωz的注入源(碰撞冲量/雪滑反冲_slipSnow/回正PD target=stiffness*axis.cross(up))与保留路径(BLEND=0.2 lerp、sleep/wake)，用数值说明t≈31.5s单帧0.7144rad跳变的最可能来源，写进summary；不许只在可视层做四元数slerp糊弄而物理层继续尖峰(若做可视限速须同时钳物理角速度并说明)。2)修复方向(可组合，须证明不伤正常风摆/虎撞回弹/雪压低垂)：水平角速度模长硬上限(量级参考正常风摆与回正target，RESTORE_K=3.0、倾角0.35rad时target≈1.0rad/s，上限应明显高于正常值、远低于尖峰，如2.5~3.5rad/s，须给出依据)、碰撞后额外定向衰减、或倾角软限位；保留BEND_DIR_FIX/CULM_SPIN_DAMP/CULM_TWIST_FREE/CULM_SPIN_CLAMP及各自回滚开关，新修复带独立回滚开关(const+config.bamboo.*)。3)不回退：风摆行波/阵风/高频颤、积雪累积滑落雪压弯垂、sleepOpt性能分档、LOD、竹形态CULM_TIP/REALISM。4)最多2个补丁块，SEARCH从原文逐字复制、≤6行、全文唯一(g10三轮SEARCH匹配0次整轮作废，勿重蹈)。改完自己跑正式画境http://localhost:8931/frontend/tiger.html至少120秒，报帧率/零报错，并采样t>5s全场单帧四元数跳变最大值与maxAvY、max水平角速度；监工验收标准：t>5s无单帧四元数跳变>0.15rad+正式画境截图真看竹子连续摆动无瞬间跳变，不过不晋升带证据打回。不要搞多出来的测试网页，不要直连8081，走/api/evolution/evolve经网关。",
+  "previewUrl": "/frontend/evo/bamboo-g12-mxm58rni/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g11-mxlzc478/tiger.html",
+  "createdAt": "2026-12-13T17:54:50.238Z",
+  "finishedAt": "2026-12-13T18:04:43.596Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 49987
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 34,
+      "removed": 0,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T18:12:15.096Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm5v5vb"
+  }
+}

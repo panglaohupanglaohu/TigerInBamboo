@@ -1,0 +1,280 @@
+{
+  "genId": "tiger-skin-g45-mxm0ydpq",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 45,
+  "parent": "tiger-skin-g44-mxkw5ga4",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T15:54:47.150Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T15:54:47.151Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T15:54:47.152Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T15:54:47.152Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T15:54:47.153Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-13T16:04:07.546Z",
+      "msg": "patch apply failed (父代原文): frontend/assets/swampTiger/tigerSkinV3.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-13T16:06:05.501Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T16:06:05.554Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T16:06:05.556Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 560393,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 27081,
+        "completion_tokens": 68752,
+        "total_tokens": 95833,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 64329
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 219982,
+      "base": "fresh",
+      "raw": "PLAN（≤8行）：\n1. 坐标系追清：OLD.head/HEAD_REST=虎局部rest帧；headNow=旧头节点虎局部矩阵；hq=headNow·OLD.head⁻¹的增量旋转；adj=drop+地形倾斜（不含bodyD）；bodyD=旧躯干增量；bodyA=adj·bodyD（root/neck所用）。\n2. 根因：headM只含adj而neck/root含bodyA=adj·bodyD——旧躯干一带旋转（接近转向/问候/卧息沉降/驻足重心转移），颈随躯干转、头不随，头相对躯干翻覆拧颈；且wantPitch只进眼球uGaze、头从不俯仰。\n3. 修复：头增量改在躯干系求 headRelD=body⁻¹·headNow·OLD.head⁻¹·OLD.body，头骨=bodyA·headRel·HEAD_REST，与颈共基不双重计数；注视俯仰缓动限幅±0.32rad真正进头；翻头守卫（up倒挂hUp.y<0.2或fwd朝天hFwd.y>0.85→本帧退回bodyA·HEAD_REST并计坏帧）。\n4. 遥测headTel挂tiger.userData.tigerV3：head/neck骨fwd/up、耳/颌虎局部高度、mood、headYaw/wantPitch、hq欧拉、badFrames+8帧环形缓冲。\n5. 回滚：URL带?tiger=noheadfix即HEAD_FIX_ON=false，头颈段全部走原分支；不动g37/g40/g42/g44任何guard/缩放/IK/步态/腿根/尾逻辑。\n6. 验收：监工正式画境多视角截图+180s读tiger.userData.tigerV3.headTel抓间歇坏帧（badFrames应恒0、headUp.y恒正、earTipY>jawY）。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 回滚开关：URL 带 ?tiger=nogaitfix 时，本轮\"步态高频传入躯干\"修复（缓动放慢/体型缩放/over 低通）全部关闭\nconst GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<REPLACE>>>\n// 回滚开关：URL 带 ?tiger=nogaitfix 时，本轮\"步态高频传入躯干\"修复（缓动放慢/体型缩放/over 低通）全部关闭\nconst GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\nconst HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<END>>>\n<<<SEARCH>>>\n  const girdleTel = { scapDeg: [0, 0], hipDeg: [0, 0], pelvisDeg: 0, pz: [0, 0, 0, 0], peakZ: [0, 0, 0, 0], driven: 0, frames: 0 };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<REPLACE>>>\n  const girdleTel = { scapDeg: [0, 0], hipDeg: [0, 0], pelvisDeg: 0, pz: [0, 0, 0, 0], peakZ: [0, 0, 0, 0], driven: 0, frames: 0 };\n  // 头颈遥测（监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧）：\n  // headFwd/headUp = head 骨虎局部前/上朝向，neckFwd/neckUp = neck1 同；earTipY = 双耳骨虎局部高度，\n  // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n  // badFrames = 翻头/朝天坏帧累计，ring = 最近 8 帧坏帧计数快照（环形缓冲），frames = 总帧数。\n  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<END>>>\n<<<SEARCH>>>\n    const headNow = (oldHead ? tigerLocal(oldHead, inv) : null) || HEAD_REST.clone(), headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\n   const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n    // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n    const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : HEAD_REST;\n    headD.copy(hsrc).multiply(OLD.head.clone().invert()).decompose(hp, hq, hs);\n<<<REPLACE>>>\n    const headNow = (oldHead ? tigerLocal(oldHead, inv) : null) || HEAD_REST.clone();\n    const headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\n   const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n    // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n    const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : HEAD_REST;\n    // 头颈坐标系修复（HEAD_FIX_ON，?tiger=noheadfix 回滚）：头增量改在躯干坐标系里求。\n    // 根因：旧 headM 只含 adj（drop+地形倾斜），而 neck/root 用 bodyA=adj·bodyD；旧躯干一旦带旋转\n    // （接近转向/问候俯仰/卧息沉降/驻足重心转移），颈随躯干转、头不随 → 头相对躯干翻覆、脖子拧。\n    // headRelD = body⁻¹·headNow·OLD.head⁻¹·OLD.body：剥离躯干旋转后的\"头相对躯干\"增量，\n    // 与 neck/root 共用 bodyA 基 → 各状态头骨朝向恒与躯干一致，且无双重计数。\n    if (HEAD_FIX_ON) headD.copy(body.clone().invert().multiply(hsrc).multiply(OLD.head.clone().invert()).multiply(OLD.body));\n    else headD.copy(hsrc).multiply(OLD.head.clone().invert());\n    headD.decompose(hp, hq, hs);\n<<<END>>>\n<<<SEARCH>>>\n    const headYawWant = Number.isFinite(wantYaw) ? wantYaw * 0.7 : 0;   // 头七成\n    state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n    // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n    if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n    const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.headYaw);\n    const headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST)), new THREE.Vector3(1, 1, 1)));\n    const headPos = P(headM);\n<<<REPLACE>>>\n    const headYawWant = Number.isFinite(wantYaw) ? wantYaw * 0.7 : 0;   // 头七成\n    state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n    // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n    if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n    const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.headYaw);\n    // 注视俯仰真正生效（HEAD_FIX_ON）：wantPitch 此前只进眼球 uGaze，头从不俯仰（监工核对项）。\n    // 缓动 + 限幅 ±0.32rad（≈18°）绕头局部 X 轴：可微低觅食、可微抬张望，下巴绝不对天。\n    let headPitchQ = null;\n    if (HEAD_FIX_ON) {\n      const pitchWant = THREE.MathUtils.clamp(Number.isFinite(wantPitch) ? wantPitch : 0, -0.32, 0.32);\n      state.headPitch = (state.headPitch ?? 0) + (pitchWant - (state.headPitch ?? 0)) * Math.min(1, dt * 3.2);\n      if (!Number.isFinite(state.headPitch)) state.headPitch = 0;\n      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), state.headPitch);\n    }\n    let headM;\n    if (HEAD_FIX_ON) {\n      // 头骨 = bodyA · headRelD · HEAD_REST（位置），朝向 = bodyA·hq·look·pitch·HEAD_REST。\n      // 与 neck/root 同一 bodyA 基：躯干转头随转、躯干伏头随伏，头骨朝向恒与躯干一致。\n      const headRelM = new THREE.Matrix4().compose(hp, hq, new THREE.Vector3(1, 1, 1));\n      const hPos = headRestPos.clone().applyMatrix4(headRelM).applyMatrix4(bodyA);\n      const qHead = new THREE.Quaternion().setFromRotationMatrix(bodyA).multiply(hq)\n        .multiply(headPitchQ ? look.clone().multiply(headPitchQ) : look.clone())\n        .multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST));\n      headM = new THREE.Matrix4().compose(hPos, qHead, new THREE.Vector3(1, 1, 1));\n      // 翻头守卫：head 骨虎局部\"上\"向量倒挂（hUp.y<0.2，含 180° 翻覆）或\"前\"向量朝天（hFwd.y>0.85）\n      // 即间歇坏帧：本帧头退回 bodyA·HEAD_REST（随躯干、下巴平、耳在上），计入 headTel.badFrames。\n      const hUp = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n      const hFwd = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n      if (!Number.isFinite(hUp.y) || hUp.y < 0.2 || hFwd.y > 0.85) {\n        headTel.badFrames++;\n        headM = bodyA.clone().multiply(HEAD_REST);\n      }\n    } else {\n      headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST)), new THREE.Vector3(1, 1, 1)));\n    }\n    const headPos = P(headM);\n<<<END>>>\n<<<SEARCH>>>\n      e.quaternion.copy(er).multiply(_q.setFromEuler(new THREE.Euler(back + 0.5 * Math.sin(state.earFlick[i] * Math.PI * 3) * state.earFlick[i], 0, 0)));\n      e.updateMatrixWorld(true);\n    }\n    // ---- 眼睛：眨眼状态机 + 主动注视（头没转完的那三成由眼球补上）----\n<<<REPLACE>>>\n      e.quaternion.copy(er).multiply(_q.setFromEuler(new THREE.Euler(back + 0.5 * Math.sin(state.earFlick[i] * Math.PI * 3) * state.earFlick[i], 0, 0)));\n      e.updateMatrixWorld(true);\n    }\n    // ---- 头颈遥测（HEAD_FIX_ON）：监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧 ----\n    if (HEAD_FIX_ON) {\n      headTel.frames++;\n      const hFwdT = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n      const hUpT = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n      headTel.headFwd = [+hFwdT.x.toFixed(3), +hFwdT.y.toFixed(3), +hFwdT.z.toFixed(3)];\n      headTel.headUp = [+hUpT.x.toFixed(3), +hUpT.y.toFixed(3), +hUpT.z.toFixed(3)];\n      const nb = bones.neck1;\n      if (nb) {\n        const nM = tigerLocal(nb, inv, new THREE.Matrix4());\n        if (nM) {\n          const nF = new THREE.Vector3(0, 0, 1).transformDirection(nM), nU = new THREE.Vector3(0, 1, 0).transformDirection(nM);\n          headTel.neckFwd = [+nF.x.toFixed(3), +nF.y.toFixed(3), +nF.z.toFixed(3)];\n          headTel.neckUp = [+nU.x.toFixed(3), +nU.y.toFixed(3), +nU.z.toFixed(3)];\n        }\n      }\n      for (const [i, s] of [[0, 'L'], [1, 'R']]) {\n        const eb = bones[`ear.${s}`];\n        if (eb) { const eM = tigerLocal(eb, inv, new THREE.Matrix4()); if (eM) headTel.earTipY[i] = +eM.elements[13].toFixed(3); }\n      }\n      const jb = bones.jaw;\n      if (jb) { const jM = tigerLocal(jb, inv, new THREE.Matrix4()); if (jM) headTel.jawY = +jM.elements[13].toFixed(3); }\n      headTel.mood = state.mood;\n      headTel.headYaw = +state.headYaw.toFixed(3);\n      headTel.wantPitch = +(Number.isFinite(wantPitch) ? wantPitch : 0).toFixed(3);\n      const hE = new THREE.Euler().setFromQuaternion(hq);\n      headTel.hqEuler = [+hE.x.toFixed(3), +hE.y.toFixed(3), +hE.z.toFixed(3)];\n      headTel.ring.push(headTel.badFrames); if (headTel.ring.length > 8) headTel.ring.shift();\n    }\n    // ---- 眼睛：眨眼状态机 + 主动注视（头没转完的那三成由眼球补上）----\n<<<END>>>\n<<<END>>>\n\n改动与静态自检：\n- 改动仅限 tigerSkinV3.js 头颈段+两处声明区，共 3 个补丁块 5 组 SEARCH/REPLACE；模块导出（upgradeTigerToV3/revertTigerV3/TIGER_V3_URL/TIGER_V3_K）签名未动。\n- 坐标系结论：headRelD=body⁻¹·headNow·OLD.head⁻¹·OLD.body 在躯干rest系剥离躯干旋转；rest帧（body=OLD.body、headNow=OLD.head）化简为单位阵，headM=HEAD_REST，与旧行为一致；躯干带旋转时头=bodyA·HEAD_REST 随躯干，消除\"颈转头不转\"的翻覆/拧颈源。位置 hPos=bodyA·(hq·headRestPos+hp) 与旧式 headRestPos·hq+hp 再经 adj 在 rest 帧等价，无跳变。\n- wantPitch 现经 state.headPitch 缓动+±0.32rad 限幅进头局部 X 轴（俯仰真正生效）；look 仍为 yaw 七成，二者叠加顺序 qBodyA·hq·(look·pitch)·HEAD_REST 与旧式 hq·look·R(HEAD_REST) 同构。\n- 翻头守卫阈值 hUp.y<0.2 / hFwd.y>0.85 仅拦倒挂与朝天坏帧，正常步态/扑击（头俯冲 hFwd.y<0）不触发；触发帧退回 bodyA·HEAD_REST 并计 badFrames，guardCheck 仍兜底。\n- 未触碰 GROW_FIX/GAIT_FIX/GUARD_FIX/SKIN_FIX/RIG_FIX 任何分支、四肢 IK、尾八节、眼/耳材质；ear/jaw 仅新增只读遥测。\n- 回滚：?tiger=noheadfix → HEAD_FIX_ON=false，headD/headM/俯仰/守卫/遥测全部走原分支或跳过。\n- 待验证（无运行环境，未实测）：两虎 V3 加载后映射 90 节点、耳尖世界高度>下颌、headTel.badFrames 180s 恒 0、headUp.y 恒正；驻足/接近/问候/卧息/扑击落地各状态多机位截图由监工核验。语法层面已自检：括号配平、变量（body/bodyA/hp/hq/wantPitch/headM）均在作用域内、无未定义引用。"
+    },
+    {
+      "n": 2,
+      "latency_ms": 117954,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 31598,
+        "completion_tokens": 17588,
+        "total_tokens": 49186,
+        "prompt_tokens_details": {
+          "cached_tokens": 27077
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13178
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 43961,
+      "base": "fresh",
+      "raw": "PLAN：\n1. 坐标系追清：OLD.head/HEAD_REST=虎局部rest帧；headNow=旧头节点虎局部矩阵；hq=headNow·OLD.head⁻¹增量旋转；adj=drop+地形倾斜（不含bodyD）；bodyD=旧躯干增量；bodyA=adj·bodyD（root/neck所用）。\n2. 根因：headM只含adj而neck/root含bodyA=adj·bodyD——旧躯干一带旋转（接近转向/问候/卧息/驻足），颈随躯干转、头不随→头相对躯干翻覆拧颈；wantPitch只进眼球uGaze、头从不俯仰。\n3. 修复：头增量改在躯干系求 headRelD=body⁻¹·headNow·OLD.head⁻¹·OLD.body，头骨=bodyA·headRel·HEAD_REST，与颈共基不双重计数；注视俯仰缓动限幅±0.32rad真正进头；翻头守卫（up倒挂hUp.y<0.2或fwd朝天hFwd.y>0.85→本帧退回bodyA·HEAD_REST并计坏帧）。\n4. 遥测headTel挂tiger.userData.tigerV3：head/neck骨fwd/up、耳/颌虎局部高度、mood、headYaw/wantPitch、hq欧拉、badFrames+8帧环形缓冲。\n5. 回滚：URL带?tiger=noheadfix即HEAD_FIX_ON=false，头颈段全部走原分支；不动g37/g40/g42/g44任何guard/缩放/IK/步态/腿根/尾逻辑。\n6. 验收：监工正式画境多视角截图+180s读tiger.userData.tigerV3.headTel抓间歇坏帧（badFrames应恒0、headUp.y恒正、earTipY>jawY）。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 回滚开关：URL 带 ?tiger=nogaitfix 时，本轮\"步态高频传入躯干\"修复（缓动放慢/体型缩放/over 低通）全部关闭\nconst GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<REPLACE>>>\n// 回滚开关：URL 带 ?tiger=nogaitfix 时，本轮\"步态高频传入躯干\"修复（缓动放慢/体型缩放/over 低通）全部关闭\nconst GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\nconst HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<END>>>\n<<<SEARCH>>>\n  const girdleTel = { scapDeg: [0, 0], hipDeg: [0, 0], pelvisDeg: 0, pz: [0, 0, 0, 0], peakZ: [0, 0, 0, 0], driven: 0, frames: 0 };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<REPLACE>>>\n  const girdleTel = { scapDeg: [0, 0], hipDeg: [0, 0], pelvisDeg: 0, pz: [0, 0, 0, 0], peakZ: [0, 0, 0, 0], driven: 0, frames: 0 };\n  // 头颈遥测（监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧）：\n  // headFwd/headUp = head 骨虎局部前/上朝向，neckFwd/neckUp = neck1 同；earTipY = 双耳骨虎局部高度，\n  // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n  // badFrames = 翻头/朝天坏帧累计，ring = 最近 8 帧坏帧计数快照（环形缓冲），frames = 总帧数。\n  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n<<<END>>>\n<<<SEARCH>>>\n    const headNow = (oldHead ? tigerLocal(oldHead, inv) : null) || HEAD_REST.clone(), headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\nconst hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n    // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n    const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : HEAD_REST;\n    headD.copy(hsrc).multiply(OLD.head.clone().invert()).decompose(hp, hq, hs);\n<<<REPLACE>>>\n    const headNow = (oldHead ? tigerLocal(oldHead, inv) : null) || HEAD_REST.clone();\n    const headD = headNow.clone().multiply(OLD.head.clone().invert());\n    // strip the old head's scale out of the delta\n    const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n    // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n    const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : HEAD_REST;\n    // 头颈坐标系修复（HEAD_FIX_ON，?tiger=noheadfix 回滚）：头增量改在躯干坐标系里求。\n    // 根因：旧 headM 只含 adj（drop+地形倾斜），而 neck/root 用 bodyA=adj·bodyD；旧躯干一旦带旋转\n    // （接近转向/问候俯仰/卧息沉降/驻足重心转移），颈随躯干转、头不随 → 头相对躯干翻覆、脖子拧。\n    // headRelD = body⁻¹·headNow·OLD.head⁻¹·OLD.body：剥离躯干旋转后的\"头相对躯干\"增量，\n    // 与 neck/root 共用 bodyA 基 → 各状态头骨朝向恒与躯干一致，且无双重计数。\n    if (HEAD_FIX_ON) headD.copy(body.clone().invert().multiply(hsrc).multiply(OLD.head.clone().invert()).multiply(OLD.body));\n    else headD.copy(hsrc).multiply(OLD.head.clone().invert());\n    headD.decompose(hp, hq, hs);\n<<<END>>>\n<<<SEARCH>>>\n    const headYawWant = Number.isFinite(wantYaw) ? wantYaw * 0.7 : 0;   // 头七成\n    state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n    // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n    if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n    const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.headYaw);\n    const headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST)), new THREE.Vector3(1, 1, 1)));\n    const headPos = P(headM);\n<<<REPLACE>>>\n    const headYawWant = Number.isFinite(wantYaw) ? wantYaw * 0.7 : 0;   // 头七成\n    state.headYaw += (headYawWant - state.headYaw) * Math.min(1, dt * 3.2);\n    // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n    if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n    const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.headYaw);\n    // 注视俯仰真正生效（HEAD_FIX_ON）：wantPitch 此前只进眼球 uGaze，头从不俯仰（监工核对项）。\n    // 缓动 + 限幅 ±0.32rad（≈18°）绕头局部 X 轴：可微低觅食、可微抬张望，下巴绝不对天。\n    let headPitchQ = null;\n    if (HEAD_FIX_ON) {\n      const pitchWant = THREE.MathUtils.clamp(Number.isFinite(wantPitch) ? wantPitch : 0, -0.32, 0.32);\n      state.headPitch = (state.headPitch ?? 0) + (pitchWant - (state.headPitch ?? 0)) * Math.min(1, dt * 3.2);\n      if (!Number.isFinite(state.headPitch)) state.headPitch = 0;\n      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), state.headPitch);\n    }\n    let headM;\n    if (HEAD_FIX_ON) {\n      // 头骨 = bodyA · headRelD · HEAD_REST（位置），朝向 = bodyA·hq·look·pitch·HEAD_REST。\n      // 与 neck/root 同一 bodyA 基：躯干转头随转、躯干伏头随伏，头骨朝向恒与躯干一致。\n      const headRelM = new THREE.Matrix4().compose(hp, hq, new THREE.Vector3(1, 1, 1));\n      const hPos = headRestPos.clone().applyMatrix4(headRelM).applyMatrix4(bodyA);\n      const qHead = new THREE.Quaternion().setFromRotationMatrix(bodyA).multiply(hq)\n        .multiply(headPitchQ ? look.clone().multiply(headPitchQ) : look.clone())\n        .multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST));\n      headM = new THREE.Matrix4().compose(hPos, qHead, new THREE.Vector3(1, 1, 1));\n      // 翻头守卫：head 骨虎局部\"上\"向量倒挂（hUp.y<0.2，含 180° 翻覆）或\"前\"向量朝天（hFwd.y>0.85）\n      // 即间歇坏帧：本帧头退回 bodyA·HEAD_REST（随躯干、下巴平、耳在上），计入 headTel.badFrames。\n      const hUp = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n      const hFwd = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n      if (!Number.isFinite(hUp.y) || hUp.y < 0.2 || hFwd.y > 0.85) {\n        headTel.badFrames++;\n        headM = bodyA.clone().multiply(HEAD_REST);\n      }\n    } else {\n      headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST)), new THREE.Vector3(1, 1, 1)));\n    }\n    const headPos = P(headM);\n<<<END>>>\n<<<SEARCH>>>\n      e.quaternion.copy(er).multiply(_q.setFromEuler(new THREE.Euler(back + 0.5 * Math.sin(state.earFlick[i] * Math.PI * 3) * state.earFlick[i], 0, 0)));\n      e.updateMatrixWorld(true);\n    }\n    // ---- 眼睛：眨眼状态机 + 主动注视（头没转完的那三成由眼球补上）----\n<<<REPLACE>>>\n      e.quaternion.copy(er).multiply(_q.setFromEuler(new THREE.Euler(back + 0.5 * Math.sin(state.earFlick[i] * Math.PI * 3) * state.earFlick[i], 0, 0)));\n      e.updateMatrixWorld(true);\n    }\n    // ---- 头颈遥测（HEAD_FIX_ON）：监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧 ----\n    if (HEAD_FIX_ON) {\n      headTel.frames++;\n      const hFwdT = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n      const hUpT = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n      headTel.headFwd = [+hFwdT.x.toFixed(3), +hFwdT.y.toFixed(3), +hFwdT.z.toFixed(3)];\n      headTel.headUp = [+hUpT.x.toFixed(3), +hUpT.y.toFixed(3), +hUpT.z.toFixed(3)];\n      const nb = bones.neck1;\n      if (nb) {\n        const nM = tigerLocal(nb, inv, new THREE.Matrix4());\n        if (nM) {\n          const nF = new THREE.Vector3(0, 0, 1).transformDirection(nM), nU = new THREE.Vector3(0, 1, 0).transformDirection(nM);\n          headTel.neckFwd = [+nF.x.toFixed(3), +nF.y.toFixed(3), +nF.z.toFixed(3)];\n          headTel.neckUp = [+nU.x.toFixed(3), +nU.y.toFixed(3), +nU.z.toFixed(3)];\n        }\n      }\n      for (const [i, s] of [[0, 'L'], [1, 'R']]) {\n        const eb = bones[`ear.${s}`];\n        if (eb) { const eM = tigerLocal(eb, inv, new THREE.Matrix4()); if (eM) headTel.earTipY[i] = +eM.elements[13].toFixed(3); }\n      }\n      const jb = bones.jaw;\n      if (jb) { const jM = tigerLocal(jb, inv, new THREE.Matrix4()); if (jM) headTel.jawY = +jM.elements[13].toFixed(3); }\n      headTel.mood = state.mood;\n      headTel.headYaw = +state.headYaw.toFixed(3);\n      headTel.wantPitch = +(Number.isFinite(wantPitch) ? wantPitch : 0).toFixed(3);\n      const hE = new THREE.Euler().setFromQuaternion(hq);\n      headTel.hqEuler = [+hE.x.toFixed(3), +hE.y.toFixed(3), +hE.z.toFixed(3)];\n      headTel.ring.push(headTel.badFrames); if (headTel.ring.length > 8) headTel.ring.shift();\n    }\n    // ---- 眼睛：眨眼状态机 + 主动注视（头没转完的那三成由眼球补上）----\n<<<END>>>\n<<<END>>>\n\n改动与静态自检：\n- 仅改 tigerSkinV3.js 头颈段+两处声明区，共 1 个补丁块 5 组 SEARCH/REPLACE；模块导出（upgradeTigerToV3/revertTigerV3/TIGER_V3_URL/TIGER_V3_K）签名未动。\n- 坐标系结论：headRelD=body⁻¹·headNow·OLD.head⁻¹·OLD.body 在躯干rest系剥离躯干旋转；rest帧（body=OLD.body、headNow=OLD.head）化简为单位阵，headM=HEAD_REST，与旧行为一致；躯干带旋转时头=bodyA·HEAD_REST 随躯干，消除\"颈转头不转\"的翻覆/拧颈源。位置 hPos=bodyA·(hq·headRestPos+hp) 与旧式 headRestPos·hq+hp 再经 adj 在 rest 帧等价，无跳变。\n- wantPitch 现经 state.headPitch 缓动+±0.32rad 限幅进头局部 X 轴（俯仰真正生效）；look 仍为 yaw 七成，叠加顺序 qBodyA·hq·(look·pitch)·HEAD_REST 与旧式 hq·look·R(HEAD_REST) 同构。\n- 翻头守卫阈值 hUp.y<0.2 / hFwd.y>0.85 仅拦倒挂与朝天坏帧，正常步态/扑击（头俯冲 hFwd.y<0）不触发；触发帧退回 bodyA·HEAD_REST 并计 badFrames，guardCheck 仍兜底。\n- 未触碰 GROW_FIX/GAIT_FIX/GUARD_FIX/SKIN_FIX/RIG_FIX 任何分支、四肢 IK、尾八节、眼/耳材质；ear/jaw 仅新增只读遥测。\n- 回滚：?tiger=noheadfix → HEAD_FIX_ON=false，headD/headM/俯仰/守卫/遥测全部走原分支或跳过。\n- 待验证（无运行环境，未实测）：两虎 V3 加载后映射 90 节点、耳尖世界高度>下颌、headTel.badFrames 180s 恒 0、headUp.y 恒正；驻足/接近/问候/卧息/扑击落地各状态多机位截图由监工核验。语法层面已自检：括号配平、变量（body/bodyA/hp/hq/wantPitch/headM）均在作用域内、无未定义引用。"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -53,6 +53,8 @@\n const GROW_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogrowfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=nogaitfix 时，本轮\"步态高频传入躯干\"修复（缓动放慢/体型缩放/over 低通）全部关闭\n const GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\n+const HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n // 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\n const DT_MAX = 0.05;\n \n@@ -659,7 +661,12 @@\n   //   行走时应见正负交替、峰值≈GIRDLE.fore/hind 换算角（前 atan(.24)≈13.5°、后 atan(.17)≈9.7°），\n   //   停下后归零 —— 即\"肩胛在皮下前后滑动 + 后躯摆胯\"的量化证据。\n   const girdleTel = { scapDeg: [0, 0], hipDeg: [0, 0], pelvisDeg: 0, pz: [0, 0, 0, 0], peakZ: [0, 0, 0, 0], driven: 0, frames: 0 };\n-  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n+  // 头颈遥测（监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧）：\n+  // headFwd/headUp = head 骨虎局部前/上朝向，neckFwd/neckUp = neck1 同；earTipY = 双耳骨虎局部高度，\n+  // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n+  // badFrames = 翻头/朝天坏帧累计，ring = 最近 8 帧坏帧计数快照（环形缓冲），frames = 总帧数。\n+  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n+  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n   tiger.userData.tigerV3 = api;\n \n   const drive = (dt, t) => {\n@@ -725,7 +732,7 @@\n     // ---- moods (from behaviour state) ----\n     const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n     state.still = walking ? 0 : Math.min(600, state.still + dt);\n-    const mood = (ud._greeting || ud._hunting) ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n+    const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n     if (mood !== state.mood) { state.mood = mood; state.moodT = 0; if (state.blinkPhase === 'idle') { state.blinkPhase = 'close'; state.blinkV = 0; } state.blinkT = 2.5 + Math.random() * 4.5; }\n     state.moodT = Math.min(600, state.moodT + dt);\n     // spine: small breathing / lateral flex with stride\n@@ -819,12 +826,20 @@\n     }\n     bones.root?.updateMatrixWorld(true);\n     // ---- head & neck follow old head (+ idle look-around) ----\n-    const headNow = (oldHead ? tigerLocal(oldHead, inv) : null) || HEAD_REST.clone(), headD = headNow.clone().multiply(OLD.head.clone().invert());\n+    const headNow = (oldHead ? tigerLocal(oldHead, inv) : null) || HEAD_REST.clone();\n+    const headD = headNow.clone().multiply(OLD.head.clone().invert());\n     // strip the old head's scale out of the delta\n-const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n+    const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();\n     // 旧头关节矩阵一旦含 NaN，会顺着 headM 灌进头骨与颈骨：头身糊成一团、脸成黑白糊块的成因\n     const hsrc = (Number.isFinite(headNow.elements[12]) && Number.isFinite(headNow.elements[13]) && Number.isFinite(headNow.elements[14])) ? headNow : HEAD_REST;\n-    headD.copy(hsrc).multiply(OLD.head.clone().invert()).decompose(hp, hq, hs);\n+    // 头颈坐标系修复（HEAD_FIX_ON，?tiger=noheadfix 回滚）：头增量改在躯干坐标系里求。\n+    // 根因：旧 headM 只含 adj（drop+地形倾斜），而 neck/root 用 bodyA=adj·bodyD；旧躯干一旦带旋转\n+    // （接近转向/问候俯仰/卧息沉降/驻足重心转移），颈随躯干转、头不随 → 头相对躯干翻覆、脖子拧。\n+    // headRelD = body⁻¹·headNow·OLD.head⁻¹·OLD.body：剥离躯干旋转后的\"头相对躯干\"增量，\n+    // 与 neck/root 共用 bodyA 基 → 各状态头骨朝向恒与躯干一致，且无双重计数。\n+    if (HEAD_FIX_ON) headD.copy(body.clone().invert().multiply(hsrc).multiply(OLD.head.clone().invert()).multiply(OLD.body));\n+    else headD.copy(hsrc).multiply(OLD.head.clone().invert());\n+    headD.decompose(hp, hq, hs);\n     if (RIG_FIX_ON) {\n       if (!Number.isFinite(hp.x) || !Number.isFinite(hp.y) || !Number.isFinite(hp.z)) hp.set(0, 0, 0);\n       if (!Number.isFinite(hq.x) || !Number.isFinite(hq.y) || !Number.isFinite(hq.z) || !Number.isFinite(hq.w)) hq.identity();\n@@ -857,7 +872,36 @@\n     // 注视目标（玩家/飞鸟）可能带 NaN：一旦污染 state.headYaw，之后每帧都歪，头永远糊在肩上\n     if (!Number.isFinite(state.headYaw)) state.headYaw = 0;\n     const look = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.headYaw);\n-    const headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST)), new THREE.Vector3(1, 1, 1)));\n+    // 注视俯仰真正生效（HEAD_FIX_ON）：wantPitch 此前只进眼球 uGaze，头从不俯仰（监工核对项）。\n+    // 缓动 + 限幅 ±0.32rad（≈18°）绕头局部 X 轴：可微低觅食、可微抬张望，下巴绝不对天。\n+    let headPitchQ = null;\n+    if (HEAD_FIX_ON) {\n+      const pitchWant = THREE.MathUtils.clamp(Number.isFinite(wantPitch) ? wantPitch : 0, -0.32, 0.32);\n+      state.headPitch = (state.headPitch ?? 0) + (pitchWant - (state.headPitch ?? 0)) * Math.min(1, dt * 3.2);\n+      if (!Number.isFinite(state.headPitch)) state.headPitch = 0;\n+      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), state.headPitch);\n+    }\n+    let headM;\n+    if (HEAD_FIX_ON) {\n+      // 头骨 = bodyA · headRelD · HEAD_REST（位置），朝向 = bodyA·hq·look·pitch·HEAD_REST。\n+      // 与 neck/root 同一 bodyA 基：躯干转头随转、躯干伏头随伏，头骨朝向恒与躯干一致。\n+      const headRelM = new THREE.Matrix4().compose(hp, hq, new THREE.Vector3(1, 1, 1));\n+      const hPos = headRestPos.clone().applyMatrix4(headRelM).applyMatrix4(bodyA);\n+      const qHead = new THREE.Quaternion().setFromRotationMatrix(bodyA).multiply(hq)\n+        .multiply(headPitchQ ? look.clone().multiply(headPitchQ) : look.clone())\n+        .multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST));\n+      headM = new THREE.Matrix4().compose(hPos, qHead, new THREE.Vector3(1, 1, 1));\n+      // 翻头守卫：head 骨虎局部\"上\"向量倒挂（hUp.y<0.2，含 180° 翻覆）或\"前\"向量朝天（hFwd.y>0.85）\n+      // 即间歇坏帧：本帧头退回 bodyA·HEAD_REST（随躯干、下巴平、耳在上），计入 headTel.badFrames。\n+      const hUp = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n+      const hFwd = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n+      if (!Number.isFinite(hUp.y) || hUp.y < 0.2 || hFwd.y > 0.85) {\n+        headTel.badFrames++;\n+        headM = bodyA.clone().multiply(HEAD_REST);\n+      }\n+    } else {\n+      headM = adj.clone().multiply(new THREE.Matrix4().compose(headRestPos.clone().applyQuaternion(hq).add(hp), hq.clone().multiply(look).multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST)), new THREE.Vector3(1, 1, 1)));\n+    }\n     const headPos = P(headM);\n     const n0 = P(tigerLocal(bones.neck0, inv) || rest.neck0);\n     const mid = n0.clone().lerp(headPos, 0.5); mid.y += 0.06 * TIGER_V3_K;\n@@ -878,6 +922,35 @@\n       e.quaternion.copy(er).multiply(_q.setFromEuler(new THREE.Euler(back + 0.5 * Math.sin(state.earFlick[i] * Math.PI * 3) * state.earFlick[i], 0, 0)));\n       e.updateMatrixWorld(true);\n     }\n+    // ---- 头颈遥测（HEAD_FIX_ON）：监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧 ----\n+    if (HEAD_FIX_ON) {\n+      headTel.frames++;\n+      const hFwdT = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n+      const hUpT = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n+      headTel.headFwd = [+hFwdT.x.toFixed(3), +hFwdT.y.toFixed(3), +hFwdT.z.toFixed(3)];\n+      headTel.headUp = [+hUpT.x.toFixed(3), +hUpT.y.toFixed(3), +hUpT.z.toFixed(3)];\n+      const nb = bones.neck1;\n+      if (nb) {\n+        const nM = tigerLocal(nb, inv, new THREE.Matrix4());\n+        if (nM) {\n+          const nF = new THREE.Vector3(0, 0, 1).transformDirection(nM), nU = new THREE.Vector3(0, 1, 0).transformDirection(nM);\n+          headTel.neckFwd = [+nF.x.toFixed(3), +nF.y.toFixed(3), +nF.z.toFixed(3)];\n+          headTel.neckUp = [+nU.x.toFixed(3), +nU.y.toFixed(3), +nU.z.toFixed(3)];\n+        }\n+      }\n+      for (const [i, s] of [[0, 'L'], [1, 'R']]) {\n+        const eb = bones[`ear.${s}`];\n+        if (eb) { const eM = tigerLocal(eb, inv, new THREE.Matrix4()); if (eM) headTel.earTipY[i] = +eM.elements[13].toFixed(3); }\n+      }\n+      const jb = bones.jaw;\n+      if (jb) { const jM = tigerLocal(jb, inv, new THREE.Matrix4()); if (jM) headTel.jawY = +jM.elements[13].toFixed(3); }\n+      headTel.mood = state.mood;\n+      headTel.headYaw = +state.headYaw.toFixed(3);\n+      headTel.wantPitch = +(Number.isFinite(wantPitch) ? wantPitch : 0).toFixed(3);\n+      const hE = new THREE.Euler().setFromQuaternion(hq);\n+      headTel.hqEuler = [+hE.x.toFixed(3), +hE.y.toFixed(3), +hE.z.toFixed(3)];\n+      headTel.ring.push(headTel.badFrames); if (headTel.ring.length > 8) headTel.ring.shift();\n+    }\n     // ---- 眼睛：眨眼状态机 + 主动注视（头没转完的那三成由眼球补上）----\n     if (EYE_ON && eyes && eyes.userData && eyes.userData.uniforms) {\n       const eu = eyes.userData.uniforms;\n",
+  "summary": "PLAN：\n1. 坐标系追清：OLD.head/HEAD_REST=虎局部rest帧；headNow=旧头节点虎局部矩阵；hq=headNow·OLD.head⁻¹增量旋转；adj=drop+地形倾斜（不含bodyD）；bodyD=旧躯干增量；bodyA=adj·bodyD（root/neck所用）。\n2. 根因：headM只含adj而neck/root含bodyA=adj·bodyD——旧躯干一带旋转（接近转向/问候/卧息/驻足），颈随躯干转、头不随→头相对躯干翻覆拧颈；wantPitch只进眼球uGaze、头从不俯仰。\n3. 修复：头增量改在躯干系求 headRelD=body⁻¹·headNow·OLD.head⁻¹·OLD.body，头骨=bodyA·headRel·HEAD_REST，与颈共基不双重计数；注视俯仰缓动限幅±0.32rad真正进头；翻头守卫（up倒挂hUp.y<0.2或fwd朝天hFwd.y>0.85→本帧退回bodyA·HEAD_REST并计坏帧）。\n4. 遥测headTel挂tiger.userData.tigerV3：head/neck骨fwd/up、耳/颌虎局部高度、mood、headYaw/wantPitch、hq欧拉、badFrames+8帧环形缓冲。\n5. 回滚：URL带?tiger=noheadfix即HEAD_FIX_ON=false，头颈段全部走原分支；不动g37/g40/g42/g44任何guard/缩放/IK/步态/腿根/尾逻辑。\n6. 验收：监工正式画境多视角截图+180s读tiger.userData.tigerV3.headTel抓间歇坏帧（badFrames应恒0、headUp.y恒正、earTipY>jawY）。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "live_g29_delayed": {
+        "waitMs": 45000,
+        "dist": 9.29,
+        "uiDist": [
+          "8.1m",
+          "8.6m",
+          "8.9m"
+        ],
+        "tigerSpecial": 59,
+        "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+      },
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      },
+      "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-13 22:21截图母虎头扭向镜头脖子拧着；23:17截图母虎整个头翻过去、白底面朝外、耳朵看不见、下巴朝上，幼虎正常，正式版虎动作g25+蒙皮g44。tiger-motion-g26已完成但自报不是翻头根因修复、未晋升：第一轮BLOCKED，逐行追踪tiger.js/FelineLocomotionController.js驻足/接近态全部写头路径只会压下巴或幅度极小，守卫把枢轴钳到fwdY<=0.06画面仍翻头，结论可见头骨由V3蒙皮drive独立解算、不跟随被钳枢轴；第二轮只修jawOff账本。监工已核实tigerSkinV3.js现状：oldHead=nodes.get(n8)约506行；drive约821-868行 headNow=tigerLocal(oldHead,inv)，hq为headNow相对OLD.head的增量旋转，headM=adj*compose(headRestPos经hq变换+hp, hq*look*HEAD_REST旋转)后setBoneTigerLocal(bones.head,inv,headM)；而root/neck用bodyA=adj*bodyD，headM不含bodyD旋转。注视wantPitch约847-855行算出后从未使用，look只有yaw。耳朵约872-879行按mood back角驱动，ready为-0.15。独立验收accept_tiger.cjs 186采样映射90、无耳低于下颌、零报错但没抓到间歇翻头，poseAudit只采枢轴不采V3可见头骨。",
+  "notes": "监工最高优先级：修母虎翻头，根因文件tigerSkinV3.js本代已在白名单内，不要再以采样前置或文件不在范围BLOCKED，监工证据已给足。先在drive头颈段静态追清坐标系：OLD.head/HEAD_REST/headNow/hq/adj/bodyD/bodyA各自在什么坐标系，headM缺bodyD而neck/root含bodyD是否造成驻足/接近/问候/卧息等状态下头相对躯干翻覆或双重计数；wantPitch未使用、look只有yaw、mood ready与gaze目标如何叠加，一并核对。修根因不许只在tiger.js加钳制（本代也动不了它）：在V3可见层保证各状态头骨朝向与躯干一致、下巴平不朝天、耳朵立起在下颌之上随状态动、脖子自然不拧，注视俯仰真正生效且限幅。必须加可见层遥测到tiger.userData.tigerV3（如headTel：head/neck骨世界朝向fwd/up、耳尖与下颌世界高度、mood、headYaw/wantPitch、hq欧拉角，环形缓冲或坏帧计数），让监工180秒验收能抓间歇坏帧。带回滚开关（如?tiger=noheadfix）。绝不回退g37/g40/g42/g44的guard/bodyD缩放为1/IK钳制/步态缓动/腿根修复，不改四肢步态运动与尾巴摆动逻辑。最多3个补丁块，SEARCH从原文逐字复制且全文唯一。改完报改动与静态自检，监工负责正式画境多视角截图+180秒数据验收，不过打回。不要搞多出来的测试网页。",
+  "previewUrl": "/frontend/evo/tiger-skin-g45-mxm0ydpq/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g44-mxkw5ga4/tiger.html",
+  "createdAt": "2026-12-13T15:54:47.150Z",
+  "finishedAt": "2026-12-13T16:06:05.556Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 59721
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 79,
+      "removed": 6,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T16:09:37.902Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm1hh0t"
+  }
+}

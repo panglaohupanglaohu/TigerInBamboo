@@ -1,0 +1,171 @@
+// 雪兔智能体：行为层（小半径随机蹦跳、驻足竖耳）
+// 身体由生物生成管线构建：数据仓库 LAGOMORPHA → SALTATORIAL 骨骼 → 程序化蒙皮 → 双跃驱动
+// 体型小，不设物理刚体（不推竹）；耳/绒尾等外观件挂骨骼随动
+import * as THREE from "../assets/vendor/three/three.module.js";
+import { groundHeight, streamQuery } from "./environment.js";
+import { BIOLOGICAL_TAXONOMY } from "./bio/BiologicalTaxonomyRegistry.js";
+import { BioEntityMesh } from "./bio/BioEntityMesh.js";
+import { attachAgentMind } from "./agentMind.js";
+import { applyInkRabbit, buildInkRabbitDetails } from "./rabbitInk.js";
+
+const CREAM = 0xf5f0e6;   // 耳内/绒尾
+const PINK = 0xc98a8a;    // 鼻
+const DARK = 0x1a1410;    // 眼
+
+export class Rabbit {
+  constructor(scene, config, grove) {
+    this.scene = scene;
+    this.config = config;
+    this._grove = grove;               // 竹林环游的目标来源
+    this.state = "IDLE";
+    this.stateLabel = "驻足";
+    this._timer = 2 + Math.random() * 2;   // 状态倒计时
+    this._target = null;               // 当前蹦跳目标点
+    this._heading = Math.random() * Math.PI * 2;
+    this._movingCur = 0;
+    this._gaitCyc = 0;
+    this.home = new THREE.Vector3(-1, 0, 4); // 溪涧东岸的活动中心（环游不离家太远）
+
+    // 生物生成管线：架构自动识别 SALTATORIAL，编译灰兔毛与跳跃骨骼
+    const family = BIOLOGICAL_TAXONOMY.LAGOMORPHA.LEPORIDAE;
+    const species = family.LEPUS.TIMIDUS;
+    this.entity = new BioEntityMesh(family, species);
+    this.group = this.entity;
+    attachAgentMind(this, {
+      id: "rabbit-mother",
+      speciesId: "rabbit",
+      species: species.scientificName,
+      role: "mother",
+      name: "母亲",
+    }, config);
+    this._dialogIntentCd = 2;
+    this.group.position.set(this.home.x, groundHeight(this.home.x, this.home.z), this.home.z);
+    applyInkRabbit(this.entity);          // 灰皮换水墨：留白纸色 + 淡墨罩染 + 墨线描边
+    buildInkRabbitDetails(this.entity);   // 叶形耳（焦墨尖）/ 杏仁墨眼 / 粉鼻人字 / 绒尾
+    scene.add(this.group);
+  }
+
+  /** 环游目标：优先取活动半径内的随机竹竿（逐竹蹦跳即"竹林环游"）；竹稀则绕家转，避开水线 */
+  _pickTarget() {
+    const R = this.config.rabbit?.roamRadius ?? 6;
+    const home = this.home;
+    const cands = (this._grove?.bamboos ?? []).filter(
+      (b) => Math.hypot(b.x - home.x, b.z - home.z) < R
+    );
+    if (cands.length) {
+      const b = cands[(Math.random() * cands.length) | 0];
+      return new THREE.Vector3(b.x + (Math.random() - 0.5) * 1.2, 0, b.z + (Math.random() - 0.5) * 1.2);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = R * (0.4 + Math.random() * 0.6);
+      const x = home.x + Math.cos(a) * r, z = home.z + Math.sin(a) * r;
+      const q = streamQuery(x, z);
+      if (q.d > q.halfW + 1.2) return new THREE.Vector3(x, 0, z);
+    }
+    return home.clone();
+  }
+
+  /** 每帧：驻足 ↔ 蹦跳向目标（竹林环游）；行进只发生在蹬地冲量段（一窜一窜）
+   *  女儿（虎）靠近时，母亲驻足等候 */
+  update(dt, time, tiger) {
+    if (this.config.rabbit?.enabled === false) { this.group.visible = false; return; }
+
+    // 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）
+    const tigerNear = tiger && tiger.group.visible !== false &&
+      tiger.group.position.distanceTo(this.group.position) < 5.0;
+    const tigerDistance = tigerNear ? tiger.group.position.distanceTo(this.group.position) : Infinity;
+    if (tigerNear) {
+      this._target = null;
+      this.state = "IDLE";
+      this._timer = Math.max(this._timer, 0.5);
+    }
+    this._dialogIntentCd = Math.max(0, this._dialogIntentCd - dt);
+    const dialogStart = this.config.dialog?.startDistance ?? 2.0;
+    const tigerHoriz = tiger ? Math.hypot(
+      tiger.group.position.x - this.group.position.x,
+      tiger.group.position.z - this.group.position.z,
+    ) : Infinity;
+    if (tigerHoriz <= dialogStart && this._dialogIntentCd <= 0) {
+      this.mind.signal("dialog", {
+        target: tiger?.mind?.identity?.id || "tiger-banlan",
+        context: "女儿来到身边，母亲想问候她",
+      });
+      this._dialogIntentCd = 5;
+    }
+
+    // —— Interactive Engine 指令：啃竹（走到笋/嫩竹旁啃食 4 秒）与入夜安歇 ——
+    let eating = false;
+    const fg = this._forage;
+    if (fg) {
+      if (fg.b.removed || fg.b.life?.eaten) this._forage = null;
+      else if (!tigerNear) {
+        const dx = fg.b.x - this.group.position.x, dz = fg.b.z - this.group.position.z;
+        if (Math.hypot(dx, dz) > 0.62) {
+          this.state = "WALK"; this._timer = 2;
+          this._target = new THREE.Vector3(fg.b.x, 0, fg.b.z);
+          fg.walk = (fg.walk ?? 0) + dt;
+          if (fg.walk > 45) this._forage = null; // 走不到就作罢
+        } else {
+          eating = true;
+          this.state = "IDLE"; this._timer = 1; this._target = null;
+          this._heading = Math.atan2(dx, dz);
+          fg.t += dt;
+          if (fg.t >= 4) { fg.done?.(); this._forage = null; }
+        }
+      }
+    } else if (this.resting && !tigerNear) {
+      this.state = "IDLE"; this._timer = Math.max(this._timer, 1); this._target = null;
+    }
+
+    this._timer -= dt;
+    if (this.state === "WALK") {
+      const arrived = this._target &&
+        Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) < 0.45;
+      if (arrived || this._timer <= 0) {
+        this.state = "IDLE";
+        this._timer = 1.5 + Math.random() * 2.5;
+        this._target = null;
+      }
+    } else if (this._timer <= 0) {
+      this.state = "WALK";
+      this._timer = 3.5 + Math.random() * 2;
+      this._target = this._pickTarget();
+    }
+
+    // 朝向目标点（越界保护：离家太远先回家）
+    if (this._target) {
+      const dh = Math.hypot(this.group.position.x - this.home.x, this.group.position.z - this.home.z);
+      if (dh > (this.config.rabbit?.roamRadius ?? 6) * 1.8) {
+        this._target = this.home.clone();
+      }
+      this._heading = Math.atan2(
+        this._target.x - this.group.position.x, this._target.z - this.group.position.z
+      );
+    }
+
+    const targetMoving = this.state === "WALK" ? 1 : 0;
+    this._movingCur += (targetMoving - this._movingCur) * Math.min(dt * 4, 1);
+    const moving = this._movingCur;
+
+    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移
+    const speed = this.config.rabbit?.speed ?? 0.7;
+    this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;
+    const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));
+    const yaw = Math.atan2(
+      Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)
+    );
+    this.group.rotation.y += yaw * Math.min(dt * 5, 1);
+    const v = speed * push * moving;
+    this.group.position.x += Math.sin(this.group.rotation.y) * v * dt * 4;
+    this.group.position.z += Math.cos(this.group.rotation.y) * v * dt * 4;
+    // 地面贴合 + 腾空抛物线
+    this.group.position.y =
+      groundHeight(this.group.position.x, this.group.position.z) + push * 0.09 * moving;
+
+    if (eating) this.group.position.y += Math.abs(Math.sin(time * 9)) * 0.012; // 啃食点头
+    this.stateLabel = eating ? `啃${fg.label ?? "竹"}` : this._forage ? "觅竹" : moving > 0.3 ? "蹦跳" : this.resting ? "安歇" : "驻足";
+    this.entity.setBehaviorState(moving > 0.3 ? "WALK" : "IDLE");
+    this.entity.tick({ time, dt, gait: this._gaitCyc, moving });
+  }
+}

@@ -1,0 +1,1 @@
+监工定位：剩余 1 项失败的直接原因在 tools/static-server.mjs：覆盖层文件路径在 EVO_DIR（测试中为 /tmp/tib-evo-test/evolution-lab/...），而 static-server 的 ROOT 是 /private/tmp/tib-evo-test，后续的 `if(!p.startsWith(ROOT)){res.writeHead(403)...}` 把覆盖层文件拒成了 403。resolveEvoPath 已做过穿越校验，所以这个 403 检查应只作用于非覆盖层路径（evo 为 null 时）。请只输出 static-server.mjs 的一个 PATCH，思考简短。

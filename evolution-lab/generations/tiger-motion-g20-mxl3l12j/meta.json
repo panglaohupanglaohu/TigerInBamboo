@@ -1,0 +1,189 @@
+{
+  "genId": "tiger-motion-g20-mxl3l12j",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-4",
+  "gen": 20,
+  "parent": "tiger-motion-g19-mxkxiimj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T00:20:36.907Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T00:20:36.909Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T00:20:36.912Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-13T00:20:36.913Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T00:28:06.275Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T00:28:06.617Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T00:28:06.630Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 449360,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 60100,
+        "completion_tokens": 43654,
+        "total_tokens": 103754,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 36851
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 14,
+      "reasoning_chars": 105326,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 复核发现耗氧链已通，但三处让 visible_effect 读不出来：肋腹扩张把 z（体长）也按侧扩放大→躯干被\"拉长\"而非\"鼓起\"；喘息顶起/胸腹幅度偏小；扑空后 `_huntCd` 一过就重新起猎，喘息窗口被打断。\n2. FelineLocomotionController：BREATH 表新增 PANT_GAIN/PANT_HEAVE/PANT_NECK/RIB_LAT/VERT/LONG，breathPhase 统一产出 chestR/bellyR/heave/jawT/rib*/neckPump，两侧共用同一判据；回滚(off)时胸腹项恒 0、全额给 Root，逐字还原旧行为。\n3. tiger.js：颌枢轴发现扩到 chin/mouth/snout/muzzle 等 Blender 常见命名，找不到才用头骨代理；肋腹改为 x 体宽主扩、y 体高、z 体长微缩。\n4. tiger.js：新增 `_pantHold`，扑空落地写入 10s，期间不发起新伏击、不咆哮，保证\"站雪地上喘十几秒再巡游\"。\n5. 回滚点：`TIGER_BREATH_EXERTION=false` 或 `config.tiger.breathModel=false`（exertion 恒 0、胸腹项归 0、无喘息无体重转移）。\n\n<<<PATCH>>> frontend/js/bio/FelineLocomotionController.js\n<<<SEARCH>>>\nconst BREATH = {\n  HZ_REST: 0.27,     // 静息呼吸率 Hz（≈16 次/分，等价旧实现的 1.7rad/s）\n  HZ_PANT: 1.4,      // EPOC 恢复期喘息率 Hz（≈84 次/分）\n  AMP_REST: 0.008,   // 静息 Root 垂直分量振幅(m)\n  AMP_PANT: 0.03,    // 喘息 Root 垂直分量振幅(m)\n  ROOT_SHARE: 0.3,   // Root 只保留 30% 呼吸分量，其余交给胸腹\n  CHEST: 0.05,       // 胸廓俯仰系数(rad)\n  MID: -0.03,        // 腰荐/腹壁反相系数(rad)\n  BELLY: 0.04,       // 腹壁扩张系数(rad，装配含 Belly 枢轴时生效)\n  JAW_REST: 0.03,    // 静息下颌开度(rad)\n  JAW_PANT: 0.12,    // 喘息下颌开度(rad)\n  JAW_JITTER: 0.035, // 喘息高频抖动(rad)\n  BOB: 0.02,         // 体重转移垂直起伏(m)\n  ROLL: 0.07,        // 对角支撑相侧倾(rad)\n  NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n};\n<<<REPLACE>>>\nconst BREATH = {\n  HZ_REST: 0.27,     // 静息呼吸率 Hz（≈16 次/分，等价旧实现的 1.7rad/s）\n  HZ_PANT: 1.4,      // EPOC 恢复期喘息率 Hz（≈84 次/分）\n  AMP_REST: 0.008,   // 静息 Root 垂直分量振幅(m)\n  AMP_PANT: 0.03,    // 喘息 Root 垂直分量振幅(m)\n  ROOT_SHARE: 0.3,   // Root 只保留 30% 呼吸分量，其余交给胸腹\n  CHEST: 0.05,       // 胸廓俯仰系数(rad)\n  MID: -0.03,        // 腰荐/腹壁反相系数(rad)\n  BELLY: 0.04,       // 腹壁扩张系数(rad，装配含 Belly 枢轴时生效)\n  JAW_REST: 0.03,    // 静息下颌开度(rad)\n  JAW_PANT: 0.12,    // 喘息下颌开度(rad)\n  JAW_JITTER: 0.035, // 喘息高频抖动(rad)\n  BOB: 0.02,         // 体重转移垂直起伏(m)\n  ROLL: 0.08,        // 对角支撑相侧倾(rad)：左右交替压重的主幅度，调小即退回\"匀速平移\"观感\n  NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n  // —— 喘息期机械功放大（EPOC）：让「肋腹一起一伏 + 明显起伏」在画面里一眼可辨 ——\n  PANT_GAIN: 1.7,    // 胸腹俯仰放大：静息 0.6× → 满喘 0.6+0.7×1.7≈1.79×\n  PANT_HEAVE: 0.03,  // 喘息期额外躯干顶起(m)：胸廓上提 + 腹壁前送合成的垂直位移\n  PANT_NECK: 0.07,   // 喘息期颈/头泵动(rad)：吸气抬头、呼气低头送气\n  RIB_LAT: 0.032,    // 肋廓侧向扩张（缩放系数，x＝体宽）：喘息的主观感来源\n  RIB_VERT: 0.02,    // 肋廓背腹向扩张（缩放系数，y＝体高）\n  RIB_LONG: -0.009,  // 体长向微缩（z）：侧扩时体积守恒，杜绝「躯干被拉长」的假扩张\n};\n<<<END>>>\n<<<SEARCH>>>\n    const hz = on ? THREE.MathUtils.lerp(BREATH.HZ_REST, BREATH.HZ_PANT, ex) : BREATH.HZ_REST;\n    let ph = _breathPhase.get(key) ?? 0;\n    ph += d * hz * Math.PI * 2;\n    if (ph > Math.PI * 2) ph -= Math.PI * 2;\n    _breathPhase.set(key, ph);\n    return {\n      hz, ex, phase: ph,\n      breath: Math.sin(ph),\n      amp: on ? THREE.MathUtils.lerp(BREATH.AMP_REST, BREATH.AMP_PANT, ex) : BREATH.AMP_REST,\n      pant: on ? THREE.MathUtils.smoothstep(ex, 0.16, 0.7) : 0,\n      jaw: on ? THREE.MathUtils.lerp(BREATH.JAW_REST, BREATH.JAW_PANT, ex) : BREATH.JAW_REST,\n    };\n  }\n<<<REPLACE>>>\n    const hz = on ? THREE.MathUtils.lerp(BREATH.HZ_REST, BREATH.HZ_PANT, ex) : BREATH.HZ_REST;\n    let ph = _breathPhase.get(key) ?? 0;\n    ph += d * hz * Math.PI * 2;\n    if (ph > Math.PI * 2) ph -= Math.PI * 2;\n    _breathPhase.set(key, ph);\n    const breath = Math.sin(ph);\n    const amp = on ? THREE.MathUtils.lerp(BREATH.AMP_REST, BREATH.AMP_PANT, ex) : BREATH.AMP_REST;\n    const pant = on ? THREE.MathUtils.smoothstep(ex, 0.16, 0.7) : 0;\n    // 机械功增益：静息 0.6×（胸腹轻动）→ 满耗氧 0.6+0.7×PANT_GAIN≈1.79×（肋腹大幅起伏）；\n    // 回滚(off)时恒 0 → 胸腹俯仰与肋腹扩张全部归零，逐字还原旧「胸腹无扩张」\n    const gain = on ? 0.6 + 0.7 * BREATH.PANT_GAIN * ex : 0;\n    const jaw = on ? THREE.MathUtils.lerp(BREATH.JAW_REST, BREATH.JAW_PANT, ex) : BREATH.JAW_REST;\n    return {\n      model: on, hz, ex, phase: ph, breath, amp, pant, gain, jaw,\n      // 下颌目标开度：静息 0.03 → 喘息 0.12rad，叠呼吸微张与 2× 频率高频抖动（bio 侧与场景侧共用）\n      jawT: on ? jaw + breath * 0.012 * (0.4 + ex) + pant * BREATH.JAW_JITTER * Math.sin(ph * 2) : jaw,\n      // 躯干垂直呼吸分量(m)：开启时 Root 只留 30%（余下由胸腹承担）+ 喘息额外顶起；\n      // 回滚时全额给 Root，还原旧「呼吸只体现为 Root 上下浮动」\n      heave: on ? amp * BREATH.ROOT_SHARE + pant * BREATH.PANT_HEAVE : amp,\n      chestR: breath * BREATH.CHEST * gain,       // 胸廓抬起(rad)\n      bellyR: breath * BREATH.MID * gain,         // 腰荐/腹壁反相(rad)\n      ribLat: breath * BREATH.RIB_LAT * gain,     // 肋廓侧扩(缩放系数，x＝体宽)\n      ribVert: breath * BREATH.RIB_VERT * gain,   // 肋廓背腹扩(缩放系数，y＝体高)\n      ribLong: breath * BREATH.RIB_LONG * gain,   // 体长微缩(缩放系数，z)\n      neckPump: breath * BREATH.PANT_NECK * pant, // 颈/头泵动(rad)：无独立颌骨时也能看出「在喘」\n    };\n  }\n<<<END>>>\n<<<SEARCH>>>\n      // 体重转移：|sin(2π·gait)| 每周期两次（对角步态两次承重），不再拿脊椎 yaw 波当弹跳源\n      const bob = Math.abs(Math.sin(gait * Math.PI * 2));\n      root.position.y = ud.baseY + BR.breath * BR.amp * BREATH.ROOT_SHARE + bob * BREATH.BOB * sway * spineAmp;\n      root.rotation.x *= Math.max(0, 1 - d * 5);\n    }\n    // 对角支撑相体重转移：左/右两侧承重差 → 躯干左右交替压重（行走不再是匀速平移）\n    const rollZ = (stanceLoad(gait + 0.25) + stanceLoad(gait)\n                - stanceLoad(gait + 0.75) - stanceLoad(gait + 0.5)) * 0.5 * BREATH.ROLL * sway * spineAmp;\n<<<REPLACE>>>\n      // 体重转移：|sin(2π·gait)| 每周期两次（对角步态两次承重），不再拿脊椎 yaw 波当弹跳源\n      const bob = BR.model ? Math.abs(Math.sin(gait * Math.PI * 2)) : 0;\n      root.position.y = ud.baseY + BR.breath * BR.heave + bob * BREATH.BOB * sway * spineAmp;\n      root.rotation.x *= Math.max(0, 1 - d * 5);\n    }\n    // 对角支撑相体重转移：左/右两侧承重差 → 躯干左右交替压重（行走不再是匀速平移）\n    const rollZ = BR.model\n      ? (stanceLoad(gait + 0.25) + stanceLoad(gait)\n       - stanceLoad(gait + 0.75) - stanceLoad(gait + 0.5)) * 0.5 * BREATH.ROLL * sway * spineAmp\n      : 0;\n<<<END>>>\n<<<SEARCH>>>\n    {\n      const bAmp = 0.6 + 0.7 * BR.ex; // 静息 0.6× → 满耗氧 1.3×\n      if (chest) chest.rotation.x += BR.breath * BREATH.CHEST * bAmp;\n      if (mid) mid.rotation.x += BR.breath * BREATH.MID * bAmp;\n      const belly = boneMap.get(\"Belly\");\n      if (belly) belly.rotation.x += BR.breath * BREATH.BELLY * bAmp;\n    }\n<<<REPLACE>>>\n    {\n      if (chest) chest.rotation.x += BR.chestR;\n      if (mid) mid.rotation.x += BR.bellyR;\n      const belly = boneMap.get(\"Belly\");\n      if (belly) belly.rotation.x += BR.breath * BREATH.BELLY * BR.gain;\n    }\n<<<END>>>\n<<<SEARCH>>>\n    // 喘息下颌：开度随耗氧由 0.03 抬到 0.12rad，并叠 2× 呼吸频率的高频抖动（EPOC 胸腹式喘气）\n    const jawTarget = BR.jaw + BR.breath * 0.012 * (0.4 + BR.ex)\n                    + BR.pant * BREATH.JAW_JITTER * Math.sin(BR.phase * 2);\n<<<REPLACE>>>\n    // 喘息下颌：开度随耗氧由 0.03 抬到 0.12rad，并叠 2× 呼吸频率的高频抖动（EPOC 胸腹式喘气）\n    // 判据与场景侧 tiger.js 同源（breathPhase.jawT），两侧张口不会各算一套而打架\n    const jawTarget = BR.jawT;\n<<<END>>>\n<<<SEARCH>>>\n    // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n    if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n<<<REPLACE>>>\n    // 喘息泵动：颈随呼吸前后送气（吸气抬头、呼气低头），无独立颌骨时也能看出「在喘」\n    if (Neck && BR.neckPump) Neck.rotation.x += BR.neckPump;\n    // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n    if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n<<<END>>>\n<<<SEARCH>>>\nFelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\n<<<REPLACE>>>\nFelineLocomotionController.BREATH = BREATH;                  // 呼吸/喘息系数表（场景侧共用，杜绝两套常数漂移）\nFelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\n<<<END>>>\n<<<END>>>\n\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n    this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n<<<REPLACE>>>\n    this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n    this._pantHold = 0;       // 喘息保持计时(s)：扑空落地写入，期间不发起新伏击、不咆哮（issue tiger-motion-4）\n<<<END>>>\n<<<SEARCH>>>\n    const chestPivot = findPivot(/chest|rib|thorax/i);\n    const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n    const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n    const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n<<<REPLACE>>>\n    const chestPivot = findPivot(/chest|rib|thorax/i);\n    const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n    // 颌枢轴发现：先找真正的下颌骨，再退到口鼻/下颏部件（Blender 导出常把下颚并进 muzzle/snout 命名）。\n    // 找不到才由头骨俯仰代理张口——否则「下颌张开」在画面里根本读不出来。\n    const jawPivot = head\n      ? (findPivot(/jaw|mandible|lower.?jaw/i, head)\n        ?? findPivot(/chin|mouth|snout|muzzle|nostril|tongue|teeth|fang/i, head))\n      : null;\n    const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n<<<END>>>\n<<<SEARCH>>>\n      const breathOn = (this.config?.tiger?.breathModel ?? TIGER_BREATH_EXERTION) !== false;\n      if (breathOn) {\n        const BR = FelineLocomotionController.breathPhase(actor, {\n          dt: ctx.dt, exertion: ctx.exertion ?? this._exertion ?? 0,\n        });\n        const mv = THREE.MathUtils.clamp(ctx.moving ?? 0, 0, 1);\n        const grounded = air <= 0.02 && reach <= 0.02;   // 腾空/飞扑期不压重、不喘\n        const bAmp = 0.6 + 0.7 * BR.ex;                  // 静息 0.6× → 满耗氧 1.3×\n        const chestR = BR.breath * 0.05 * bAmp;          // 胸廓俯仰（肋条抬起）\n        const midR = -BR.breath * 0.03 * bAmp;           // 腰腹反相（腹壁回缩）\n        if (chestPivot) { chestPivot.rotation.x += chestR; chestOff.rx = chestR; }\n        else if (body) { body.rotation.x += chestR; breathOff.rx = chestR; }\n        if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx = midR; }\n        // 躯干起伏：呼吸只留 30% 给 Root，其余由胸腹承担；喘息期胸廓扩张把躯干额外顶起；\n        // 再叠每周期两次的体重转移弹跳（对角步态两次承重，不再拿脊椎 yaw 波当弹跳源）\n        const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n        if (body) { body.position.y += py; breathOff.py = py; }\n        // 肋腹扩张：躯干枢轴不含四肢/头/尾时才做有界缩放（否则退化为俯仰+起伏）\n        if (body && breathScaleOk) {\n          const sx = 1 + BR.breath * 0.022 * bAmp;\n          const sy = 1 + BR.breath * 0.03 * bAmp;\n          body.scale.set(bodyBaseScale.x * sx, bodyBaseScale.y * sy, bodyBaseScale.z * sx);\n          breathOff.sx = sx; breathOff.sy = sy; breathOff.sz = sx;\n        }\n        // 体重转移：对角支撑相左右交替侧倾（行走有压重感，不再匀速平移）\n        if (grounded && mv > 0.05 && body) {\n          const g = ctx.gait ?? 0;\n          const rz = (stanceLoad(g + 0.25) + stanceLoad(g)\n                    - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5 * 0.07 * mv;\n          body.rotation.z += rz;\n          breathOff.rz = rz;\n        }\n        // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；头随喘气微点\n        const jawT = THREE.MathUtils.lerp(0.03, 0.12, BR.ex)\n                   + BR.breath * 0.012 * (0.4 + BR.ex)\n                   + BR.pant * 0.035 * Math.sin(BR.phase * 2);\n        if (jawObj) { jawObj.rotation.x += jawT; jawOff.rx = jawT; }\n        if (head && !jawPivot) {\n          const nod = BR.breath * 0.015 * bAmp;\n          head.rotation.x += nod;\n          headOff.rx += nod;\n        }\n        posed = true; // 枢轴被呼吸改过：必须重解 V3 蒙皮，否则外皮跟不上胸腹起伏\n      }\n<<<REPLACE>>>\n      const breathOn = (this.config?.tiger?.breathModel ?? TIGER_BREATH_EXERTION) !== false;\n      if (breathOn) {\n        const BR = FelineLocomotionController.breathPhase(actor, {\n          dt: ctx.dt, exertion: ctx.exertion ?? this._exertion ?? 0,\n          breathModel: this.config?.tiger?.breathModel,\n        });\n        const mv = THREE.MathUtils.clamp(ctx.moving ?? 0, 0, 1);\n        const grounded = air <= 0.02 && reach <= 0.02;   // 腾空/飞扑期不压重、不喘\n        // 胸廓抬起 ↔ 腰腹回缩：系数与 FelineLocomotionController 同源，喘息期放大到 ~1.8×\n        if (chestPivot) { chestPivot.rotation.x += BR.chestR; chestOff.rx = BR.chestR; }\n        else if (body) { body.rotation.x += BR.chestR; breathOff.rx = BR.chestR; }\n        if (bellyPivot) { bellyPivot.rotation.x += BR.bellyR; bellyOff.rx = BR.bellyR; }\n        // 躯干起伏：呼吸只留 30% 给 Root，其余由胸腹承担；喘息期肋腹把躯干额外顶起；\n        // 再叠每周期两次的体重转移弹跳（对角步态两次承重，不再拿脊椎 yaw 波当弹跳源）。\n        // 躯干枢轴若不含四肢（breathScaleOk），大幅平移会把身体与腿拉开 → 顶起量打折，只当\"抬胸\"。\n        const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n        const heaveK = breathScaleOk ? 0.5 : 1;\n        const py = BR.breath * BR.heave * heaveK + bob;\n        if (body) { body.position.y += py; breathOff.py = py; }\n        // 肋腹扩张：x＝体宽（侧扩为主，喘息的主观感）、y＝体高、z＝体长（微缩，体积守恒）。\n        // 旧写法把 z 也按侧扩系数放大 → 躯干被「拉长」而不是「鼓起来」，肋腹起伏在画面里读不出来。\n        if (body && breathScaleOk) {\n          const sx = 1 + BR.ribLat, sy = 1 + BR.ribVert, sz = 1 + BR.ribLong;\n          body.scale.set(bodyBaseScale.x * sx, bodyBaseScale.y * sy, bodyBaseScale.z * sz);\n          breathOff.sx = sx; breathOff.sy = sy; breathOff.sz = sz;\n        }\n        // 体重转移：对角支撑相左右交替侧倾（行走有压重感，不再匀速平移）\n        if (grounded && mv > 0.05 && body) {\n          const g = ctx.gait ?? 0;\n          const rz = (stanceLoad(g + 0.25) + stanceLoad(g)\n                    - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5\n                    * (FelineLocomotionController.BREATH?.ROLL ?? 0.08) * mv;\n          body.rotation.z += rz;\n          breathOff.rz = rz;\n        }\n        // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；无独立颌骨时头骨俯仰代理 + 颈喉泵动\n        if (jawObj) { jawObj.rotation.x += BR.jawT; jawOff.rx = BR.jawT; }\n        if (head && !jawPivot) {\n          const nod = BR.breath * 0.015 * (0.6 + 0.7 * BR.ex) + BR.neckPump * 0.6;\n          head.rotation.x += nod;\n          headOff.rx += nod;\n        }\n        posed = true; // 枢轴被呼吸改过：必须重解 V3 蒙皮，否则外皮跟不上胸腹起伏\n      }\n<<<END>>>\n<<<SEARCH>>>\n    if (this._huntCd > 0) { this._huntCd -= dt; return null; }\n    const gp = this.group.position;\n    if (!this._hunt) {\n      // 效用评分选猎：score = 1/d + 0.6·(1-警戒) + 0.5·遮蔽 + 0.2·下坡\n<<<REPLACE>>>\n    if (this._huntCd > 0) { this._huntCd -= dt; return null; }\n    const gp = this.group.position;\n    if (!this._hunt) {\n      // 喘息恢复期不发起新伏击（issue tiger-motion-4）：EPOC 未退就再扑，观众永远看不到\n      // 「扑空后站在雪地上喘十几秒」。已开打的狩猎（stalk/sprint/pounce/ponder）不受影响，照常推进。\n      if ((this._pantHold ?? 0) > 0) return null;\n      // 效用评分选猎：score = 1/d + 0.6·(1-警戒) + 0.5·遮蔽 + 0.2·下坡\n<<<END>>>\n<<<SEARCH>>>\n          this._onPounceMiss(H, prey, gp, hcfg);\n          // 扑空落地：耗氧拉满 + 就地喘息（EPOC 恢复期），十几秒后才恢复巡游\n          const tcP = this.config.tiger ?? {};\n          this._exertion = 1;\n          this._pauseLeft = Math.max(this._pauseLeft ?? 0, tcP.exertionPantHold ?? 10);\n<<<REPLACE>>>\n          this._onPounceMiss(H, prey, gp, hcfg);\n          // 扑空落地：耗氧拉满 + 就地喘息（EPOC 恢复期），十几秒后才恢复巡游\n          const tcP = this.config.tiger ?? {};\n          this._exertion = 1;\n          const pantHold = Math.max(1, tcP.exertionPantHold ?? 10);\n          this._pauseLeft = Math.max(this._pauseLeft ?? 0, pantHold);\n          // 喘息保持：期间不发起新伏击、不咆哮（EPOC 期张口是喘不是吼），保证喘息窗口完整可见\n          this._pantHold = Math.max(this._pantHold ?? 0, pantHold);\n<<<END>>>\n<<<SEARCH>>>\n    const roar = this.state === \"驻足\" && Math.sin(time * 0.8) > 0.85;\n<<<REPLACE>>>\n    // 状态映射：行进→WALK；驻足→IDLE；驻足偶发咆哮→ROAR\n    // 喘息恢复期（_pantHold>0）不咆哮：否则张到 0.45rad 的吼叫会盖过 0.12rad 的喘息开度\n    const roar = this.state === \"驻足\" && Math.sin(time * 0.8) > 0.85 && (this._pantHold ?? 0) <= 0;\n<<<END>>>\n<<<SEARCH>>>\n    this._exertion = breathOn\n      ? THREE.MathUtils.clamp((this._exertion ?? 0) + dt * (hard ? 1.5 : -1 / recSec), 0, 1)\n      : 0;\n<<<REPLACE>>>\n    this._exertion = breathOn\n      ? THREE.MathUtils.clamp((this._exertion ?? 0) + dt * (hard ? 1.5 : -1 / recSec), 0, 1)\n      : 0;\n    // 喘息保持计时递减（扑空落地写入）：归零后才允许重新发起伏击，EPOC 恢复期完整可见\n    if (this._pantHold > 0) this._pantHold = Math.max(0, this._pantHold - dt);\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/bio/FelineLocomotionController.js\n+++ b/frontend/js/bio/FelineLocomotionController.js\n@@ -30,8 +30,15 @@\n   JAW_PANT: 0.12,    // 喘息下颌开度(rad)\n   JAW_JITTER: 0.035, // 喘息高频抖动(rad)\n   BOB: 0.02,         // 体重转移垂直起伏(m)\n-  ROLL: 0.07,        // 对角支撑相侧倾(rad)\n+  ROLL: 0.08,        // 对角支撑相侧倾(rad)：左右交替压重的主幅度，调小即退回\"匀速平移\"观感\n   NECK_Y: 1.35,      // 颈/头 yaw 解剖限位(rad)\n+  // —— 喘息期机械功放大（EPOC）：让「肋腹一起一伏 + 明显起伏」在画面里一眼可辨 ——\n+  PANT_GAIN: 1.7,    // 胸腹俯仰放大：静息 0.6× → 满喘 0.6+0.7×1.7≈1.79×\n+  PANT_HEAVE: 0.03,  // 喘息期额外躯干顶起(m)：胸廓上提 + 腹壁前送合成的垂直位移\n+  PANT_NECK: 0.07,   // 喘息期颈/头泵动(rad)：吸气抬头、呼气低头送气\n+  RIB_LAT: 0.032,    // 肋廓侧向扩张（缩放系数，x＝体宽）：喘息的主观感来源\n+  RIB_VERT: 0.02,    // 肋廓背腹向扩张（缩放系数，y＝体高）\n+  RIB_LONG: -0.009,  // 体长向微缩（z）：侧扩时体积守恒，杜绝「躯干被拉长」的假扩张\n };\n // 呼吸相位累积器：频率随耗氧连续变化，直接用 t*hz 会在变速瞬间跳相，故按帧积分\n const _breathPhase = new WeakMap();\n@@ -61,12 +68,26 @@\n     ph += d * hz * Math.PI * 2;\n     if (ph > Math.PI * 2) ph -= Math.PI * 2;\n     _breathPhase.set(key, ph);\n+    const breath = Math.sin(ph);\n+    const amp = on ? THREE.MathUtils.lerp(BREATH.AMP_REST, BREATH.AMP_PANT, ex) : BREATH.AMP_REST;\n+    const pant = on ? THREE.MathUtils.smoothstep(ex, 0.16, 0.7) : 0;\n+    // 机械功增益：静息 0.6×（胸腹轻动）→ 满耗氧 0.6+0.7×PANT_GAIN≈1.79×（肋腹大幅起伏）；\n+    // 回滚(off)时恒 0 → 胸腹俯仰与肋腹扩张全部归零，逐字还原旧「胸腹无扩张」\n+    const gain = on ? 0.6 + 0.7 * BREATH.PANT_GAIN * ex : 0;\n+    const jaw = on ? THREE.MathUtils.lerp(BREATH.JAW_REST, BREATH.JAW_PANT, ex) : BREATH.JAW_REST;\n     return {\n-      hz, ex, phase: ph,\n-      breath: Math.sin(ph),\n-      amp: on ? THREE.MathUtils.lerp(BREATH.AMP_REST, BREATH.AMP_PANT, ex) : BREATH.AMP_REST,\n-      pant: on ? THREE.MathUtils.smoothstep(ex, 0.16, 0.7) : 0,\n-      jaw: on ? THREE.MathUtils.lerp(BREATH.JAW_REST, BREATH.JAW_PANT, ex) : BREATH.JAW_REST,\n+      model: on, hz, ex, phase: ph, breath, amp, pant, gain, jaw,\n+      // 下颌目标开度：静息 0.03 → 喘息 0.12rad，叠呼吸微张与 2× 频率高频抖动（bio 侧与场景侧共用）\n+      jawT: on ? jaw + breath * 0.012 * (0.4 + ex) + pant * BREATH.JAW_JITTER * Math.sin(ph * 2) : jaw,\n+      // 躯干垂直呼吸分量(m)：开启时 Root 只留 30%（余下由胸腹承担）+ 喘息额外顶起；\n+      // 回滚时全额给 Root，还原旧「呼吸只体现为 Root 上下浮动」\n+      heave: on ? amp * BREATH.ROOT_SHARE + pant * BREATH.PANT_HEAVE : amp,\n+      chestR: breath * BREATH.CHEST * gain,       // 胸廓抬起(rad)\n+      bellyR: breath * BREATH.MID * gain,         // 腰荐/腹壁反相(rad)\n+      ribLat: breath * BREATH.RIB_LAT * gain,     // 肋廓侧扩(缩放系数，x＝体宽)\n+      ribVert: breath * BREATH.RIB_VERT * gain,   // 肋廓背腹扩(缩放系数，y＝体高)\n+      ribLong: breath * BREATH.RIB_LONG * gain,   // 体长微缩(缩放系数，z)\n+      neckPump: breath * BREATH.PANT_NECK * pant, // 颈/头泵动(rad)：无独立颌骨时也能看出「在喘」\n     };\n   }\n \n@@ -97,13 +118,15 @@\n       const ud = root.userData ?? (root.userData = {});\n       if (!Number.isFinite(ud.baseY)) ud.baseY = root.position.y; // 缺 baseY 时自愈，杜绝 NaN\n       // 体重转移：|sin(2π·gait)| 每周期两次（对角步态两次承重），不再拿脊椎 yaw 波当弹跳源\n-      const bob = Math.abs(Math.sin(gait * Math.PI * 2));\n-      root.position.y = ud.baseY + BR.breath * BR.amp * BREATH.ROOT_SHARE + bob * BREATH.BOB * sway * spineAmp;\n+      const bob = BR.model ? Math.abs(Math.sin(gait * Math.PI * 2)) : 0;\n+      root.position.y = ud.baseY + BR.breath * BR.heave + bob * BREATH.BOB * sway * spineAmp;\n       root.rotation.x *= Math.max(0, 1 - d * 5);\n     }\n     // 对角支撑相体重转移：左/右两侧承重差 → 躯干左右交替压重（行走不再是匀速平移）\n-    const rollZ = (stanceLoad(gait + 0.25) + stanceLoad(gait)\n-                - stanceLoad(gait + 0.75) - stanceLoad(gait + 0.5)) * 0.5 * BREATH.ROLL * sway * spineAmp;\n+    const rollZ = BR.model\n+      ? (stanceLoad(gait + 0.25) + stanceLoad(gait)\n+       - stanceLoad(gait + 0.75) - stanceLoad(gait + 0.5)) * 0.5 * BREATH.ROLL * sway * spineAmp\n+      : 0;\n \n     // —— 四肢（leap 姿态在末尾统一覆盖） ——\n     if (state === \"WALK\" && !(ctx.leap > 0.02)) {\n@@ -115,11 +138,10 @@\n     // —— 呼吸驱动胸腹：胸廓抬起 ↔ 腰腹回缩（喘息时幅度放大），Root 只留 30% 分量 ——\n     // 必须放在步态分支之后：_gallop/_hop 会绝对重写 Mid/Chest 的 rotation.x，此处叠加才不会被冲掉\n     {\n-      const bAmp = 0.6 + 0.7 * BR.ex; // 静息 0.6× → 满耗氧 1.3×\n-      if (chest) chest.rotation.x += BR.breath * BREATH.CHEST * bAmp;\n-      if (mid) mid.rotation.x += BR.breath * BREATH.MID * bAmp;\n+      if (chest) chest.rotation.x += BR.chestR;\n+      if (mid) mid.rotation.x += BR.bellyR;\n       const belly = boneMap.get(\"Belly\");\n-      if (belly) belly.rotation.x += BR.breath * BREATH.BELLY * bAmp;\n+      if (belly) belly.rotation.x += BR.breath * BREATH.BELLY * BR.gain;\n     }\n \n     // —— 匍匐·蛛行：肘膝关节深折压低身位，肘/膝向体侧外展如蛛行（狩猎潜行） ——\n@@ -179,8 +201,8 @@\n     // —— 头颈 ——\n     const Neck = boneMap.get(\"Neck\"), Head = boneMap.get(\"Head\"), Jaw = boneMap.get(\"Jaw\");\n     // 喘息下颌：开度随耗氧由 0.03 抬到 0.12rad，并叠 2× 呼吸频率的高频抖动（EPOC 胸腹式喘气）\n-    const jawTarget = BR.jaw + BR.breath * 0.012 * (0.4 + BR.ex)\n-                    + BR.pant * BREATH.JAW_JITTER * Math.sin(BR.phase * 2);\n+    // 判据与场景侧 tiger.js 同源（breathPhase.jawT），两侧张口不会各算一套而打架\n+    const jawTarget = BR.jawT;\n     if (state === \"ROAR\") {\n       // 咆哮：昂首 + 下颌大张\n       if (Neck) {\n@@ -206,6 +228,8 @@\n       if (Head) Head.rotation.y += (Math.sin(t * 0.4) * 0.15 - Head.rotation.y) * Math.min(d * 2, 1);\n       if (Jaw) Jaw.rotation.x += (jawTarget - Jaw.rotation.x) * Math.min(d * 6, 1);\n     }\n+    // 喘息泵动：颈随呼吸前后送气（吸气抬头、呼气低头），无独立颌骨时也能看出「在喘」\n+    if (Neck && BR.neckPump) Neck.rotation.x += BR.neckPump;\n     // 颈/头解剖限位：无论走哪条分支，yaw 都钳在限位内（防外部瞄准增量把脖子拧断）\n     if (Neck) Neck.rotation.y = THREE.MathUtils.clamp(Neck.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n     if (Head) Head.rotation.y = THREE.MathUtils.clamp(Head.rotation.y, -BREATH.NECK_Y, BREATH.NECK_Y);\n@@ -463,6 +487,7 @@\n // 颈/头 yaw 解剖限位（静态只读字段）：场景侧 tiger.js 在施加「瞄准/追视」增量之后还要再钳一次合计值，\n // 限位判据必须与驱动器同源，否则会出现「驱动器钳过、增量又拧断」的两套标准（旧实现合计可达 ~2.6rad≈150°）。\n // 回滚：tiger.js 侧 TIGER_HEAD_YAW_CLAMP=false 即不再读这些字段（退回旧「只钳增量」分支）。\n+FelineLocomotionController.BREATH = BREATH;                  // 呼吸/喘息系数表（场景侧共用，杜绝两套常数漂移）\n FelineLocomotionController.NECK_YAW_LIMIT = BREATH.NECK_Y;   // 颈骨单独上限(rad，≈77°)\n FelineLocomotionController.HEAD_YAW_LIMIT = 0.85;            // 头骨单独上限(rad，≈49°)\n FelineLocomotionController.HEAD_TOTAL_YAW_LIMIT = 1.7;       // 颈+头合计上限(rad，≈97°，猫科寰枢关节极限附近)\n\n--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -244,6 +244,7 @@\n     this._restClock = 0;      // 卧息内呼吸相位时钟\n     this._energy = 0.72;      // 捕猎能量 0..1：移动/捕猎消耗、浅睡回补，决定卧息触发与时长\n     this._exertion = 0;       // 耗氧度 0..1（issue tiger-motion-4）：奔跃/飞扑累积，静息按 EPOC 缓释\n+    this._pantHold = 0;       // 喘息保持计时(s)：扑空落地写入，期间不发起新伏击、不咆哮（issue tiger-motion-4）\n     this._distWalked = 0;     // 累计移动里程（米）：超过阈值才允许卧息\n     this.obstacles = []; // 岩石刚体碰撞圈（由 main.js 注入 env.rockObstacles）\n     this.role = \"adult\"; // \"adult\" | \"cub\"（main.js 建 family 时改写为 cub）\n@@ -271,7 +272,12 @@\n     };\n     const chestPivot = findPivot(/chest|rib|thorax/i);\n     const bellyPivot = findPivot(/belly|abdom|flank|stomach/i);\n-    const jawPivot = head ? findPivot(/jaw|mandible/i, head) : null;\n+    // 颌枢轴发现：先找真正的下颌骨，再退到口鼻/下颏部件（Blender 导出常把下颚并进 muzzle/snout 命名）。\n+    // 找不到才由头骨俯仰代理张口——否则「下颌张开」在画面里根本读不出来。\n+    const jawPivot = head\n+      ? (findPivot(/jaw|mandible|lower.?jaw/i, head)\n+        ?? findPivot(/chin|mouth|snout|muzzle|nostril|tongue|teeth|fang/i, head))\n+      : null;\n     const jawObj = jawPivot ?? head; // 无独立颌骨时由头骨俯仰代理张口\n     const bodyBaseScale = body ? body.scale.clone() : null;\n     // 肋腹扩张用有界缩放：仅当躯干枢轴不挂四肢/头/尾时才安全（否则会连腿一起放大）\n@@ -463,42 +469,41 @@\n       if (breathOn) {\n         const BR = FelineLocomotionController.breathPhase(actor, {\n           dt: ctx.dt, exertion: ctx.exertion ?? this._exertion ?? 0,\n+          breathModel: this.config?.tiger?.breathModel,\n         });\n         const mv = THREE.MathUtils.clamp(ctx.moving ?? 0, 0, 1);\n         const grounded = air <= 0.02 && reach <= 0.02;   // 腾空/飞扑期不压重、不喘\n-        const bAmp = 0.6 + 0.7 * BR.ex;                  // 静息 0.6× → 满耗氧 1.3×\n-        const chestR = BR.breath * 0.05 * bAmp;          // 胸廓俯仰（肋条抬起）\n-        const midR = -BR.breath * 0.03 * bAmp;           // 腰腹反相（腹壁回缩）\n-        if (chestPivot) { chestPivot.rotation.x += chestR; chestOff.rx = chestR; }\n-        else if (body) { body.rotation.x += chestR; breathOff.rx = chestR; }\n-        if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx = midR; }\n-        // 躯干起伏：呼吸只留 30% 给 Root，其余由胸腹承担；喘息期胸廓扩张把躯干额外顶起；\n-        // 再叠每周期两次的体重转移弹跳（对角步态两次承重，不再拿脊椎 yaw 波当弹跳源）\n+        // 胸廓抬起 ↔ 腰腹回缩：系数与 FelineLocomotionController 同源，喘息期放大到 ~1.8×\n+        if (chestPivot) { chestPivot.rotation.x += BR.chestR; chestOff.rx = BR.chestR; }\n+        else if (body) { body.rotation.x += BR.chestR; breathOff.rx = BR.chestR; }\n+        if (bellyPivot) { bellyPivot.rotation.x += BR.bellyR; bellyOff.rx = BR.bellyR; }\n+        // 躯干起伏：呼吸只留 30% 给 Root，其余由胸腹承担；喘息期肋腹把躯干额外顶起；\n+        // 再叠每周期两次的体重转移弹跳（对角步态两次承重，不再拿脊椎 yaw 波当弹跳源）。\n+        // 躯干枢轴若不含四肢（breathScaleOk），大幅平移会把身体与腿拉开 → 顶起量打折，只当\"抬胸\"。\n         const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n-        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n+        const heaveK = breathScaleOk ? 0.5 : 1;\n+        const py = BR.breath * BR.heave * heaveK + bob;\n         if (body) { body.position.y += py; breathOff.py = py; }\n-        // 肋腹扩张：躯干枢轴不含四肢/头/尾时才做有界缩放（否则退化为俯仰+起伏）\n+        // 肋腹扩张：x＝体宽（侧扩为主，喘息的主观感）、y＝体高、z＝体长（微缩，体积守恒）。\n+        // 旧写法把 z 也按侧扩系数放大 → 躯干被「拉长」而不是「鼓起来」，肋腹起伏在画面里读不出来。\n         if (body && breathScaleOk) {\n-          const sx = 1 + BR.breath * 0.022 * bAmp;\n-          const sy = 1 + BR.breath * 0.03 * bAmp;\n-          body.scale.set(bodyBaseScale.x * sx, bodyBaseScale.y * sy, bodyBaseScale.z * sx);\n-          breathOff.sx = sx; breathOff.sy = sy; breathOff.sz = sx;\n+          const sx = 1 + BR.ribLat, sy = 1 + BR.ribVert, sz = 1 + BR.ribLong;\n+          body.scale.set(bodyBaseScale.x * sx, bodyBaseScale.y * sy, bodyBaseScale.z * sz);\n+          breathOff.sx = sx; breathOff.sy = sy; breathOff.sz = sz;\n         }\n         // 体重转移：对角支撑相左右交替侧倾（行走有压重感，不再匀速平移）\n         if (grounded && mv > 0.05 && body) {\n           const g = ctx.gait ?? 0;\n           const rz = (stanceLoad(g + 0.25) + stanceLoad(g)\n-                    - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5 * 0.07 * mv;\n+                    - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5\n+                    * (FelineLocomotionController.BREATH?.ROLL ?? 0.08) * mv;\n           body.rotation.z += rz;\n           breathOff.rz = rz;\n         }\n-        // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；头随喘气微点\n-        const jawT = THREE.MathUtils.lerp(0.03, 0.12, BR.ex)\n-                   + BR.breath * 0.012 * (0.4 + BR.ex)\n-                   + BR.pant * 0.035 * Math.sin(BR.phase * 2);\n-        if (jawObj) { jawObj.rotation.x += jawT; jawOff.rx = jawT; }\n+        // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；无独立颌骨时头骨俯仰代理 + 颈喉泵动\n+        if (jawObj) { jawObj.rotation.x += BR.jawT; jawOff.rx = BR.jawT; }\n         if (head && !jawPivot) {\n-          const nod = BR.breath * 0.015 * bAmp;\n+          const nod = BR.breath * 0.015 * (0.6 + 0.7 * BR.ex) + BR.neckPump * 0.6;\n           head.rotation.x += nod;\n           headOff.rx += nod;\n         }\n@@ -1056,6 +1061,9 @@\n     if (this._huntCd > 0) { this._huntCd -= dt; return null; }\n     const gp = this.group.position;\n     if (!this._hunt) {\n+      // 喘息恢复期不发起新伏击（issue tiger-motion-4）：EPOC 未退就再扑，观众永远看不到\n+      // 「扑空后站在雪地上喘十几秒」。已开打的狩猎（stalk/sprint/pounce/ponder）不受影响，照常推进。\n+      if ((this._pantHold ?? 0) > 0) return null;\n       // 效用评分选猎：score = 1/d + 0.6·(1-警戒) + 0.5·遮蔽 + 0.2·下坡\n       // （stalkEnabled=false 时遮蔽项恒 0、评分退化为 -d，等价旧的纯欧氏就近）\n       let best = null, bs = -Infinity, bd = Infinity;\n@@ -1257,7 +1265,10 @@\n           // 扑空落地：耗氧拉满 + 就地喘息（EPOC 恢复期），十几秒后才恢复巡游\n           const tcP = this.config.tiger ?? {};\n           this._exertion = 1;\n-          this._pauseLeft = Math.max(this._pauseLeft ?? 0, tcP.exertionPantHold ?? 10);\n+          const pantHold = Math.max(1, tcP.exertionPantHold ?? 10);\n+          this._pauseLeft = Math.max(this._pauseLeft ?? 0, pantHold);\n+          // 喘息保持：期间不发起新伏击、不咆哮（EPOC 期张口是喘不是吼），保证喘息窗口完整可见\n+          this._pantHold = Math.max(this._pantHold ?? 0, pantHold);\n           this._hunt = { stage: \"ponder\", prey, t: 0, dir: dir.clone(), miss: true, d0: H.d0 ?? 0 };\n           return { label: \"思量\", stage: \"ponder\", targetSpeed: 0, dir, bioState: \"IDLE\", locked: true, crouch: 0.22 };\n         }\n@@ -1680,7 +1691,9 @@\n     const gaitRate = this.role === \"cub\" ? (this.config.tigerFamily?.cubGaitRate ?? 1.55) : 1;\n     this._gaitCyc = (this._gaitCyc + (this._speedCur / 1.25) * (huntCtl?.cadence ?? 1) * gaitRate * dt) % 1;\n     // 状态映射：行进→WALK；驻足→IDLE；驻足偶发咆哮→ROAR\n-    const roar = this.state === \"驻足\" && Math.sin(time * 0.8) > 0.85;\n+    // 状态映射：行进→WALK；驻足→IDLE；驻足偶发咆哮→ROAR\n+    // 喘息恢复期（_pantHold>0）不咆哮：否则张到 0.45rad 的吼叫会盖过 0.12rad 的喘息开度\n+    const roar = this.state === \"驻足\" && Math.sin(time * 0.8) > 0.85 && (this._pantHold ?? 0) <= 0;\n     // 卧息段直接给 SLEEP：眼缝收细、步态停摆、足迹停印（蜷卧/浅睡期另有耳抽动）\n     const bioState = huntCtl?.bioState ?? forageCtl?.bioState ?? restCtl?.bioState\n       ?? (moving > 0.25 ? \"WALK\" : roar ? \"ROAR\" : \"IDLE\");\n@@ -1694,6 +1707,8 @@\n     this._exertion = breathOn\n       ? THREE.MathUtils.clamp((this._exertion ?? 0) + dt * (hard ? 1.5 : -1 / recSec), 0, 1)\n       : 0;\n+    // 喘息保持计时递减（扑空落地写入）：归零后才允许重新发起伏击，EPOC 恢复期完整可见\n+    if (this._pantHold > 0) this._pantHold = Math.max(0, this._pantHold - dt);\n     this.entity.setBehaviorState(bioState);\n     this.entity.tick({\n       time, dt, gait: this._gaitCyc, moving,\n",
+  "summary": "PLAN:\n1. 复核发现耗氧链已通，但三处让 visible_effect 读不出来：肋腹扩张把 z（体长）也按侧扩放大→躯干被\"拉长\"而非\"鼓起\"；喘息顶起/胸腹幅度偏小；扑空后 `_huntCd` 一过就重新起猎，喘息窗口被打断。\n2. FelineLocomotionController：BREATH 表新增 PANT_GAIN/PANT_HEAVE/PANT_NECK/RIB_LAT/VERT/LONG，breathPhase 统一产出 chestR/bellyR/heave/jawT/rib*/neckPump，两侧共用同一判据；回滚(off)时胸腹项恒 0、全额给 Root，逐字还原旧行为。\n3. tiger.js：颌枢轴发现扩到 chin/mouth/snout/muzzle 等 Blender 常见命名，找不到才用头骨代理；肋腹改为 x 体宽主扩、y 体高、z 体长微缩。\n4. tiger.js：新增 `_pantHold`，扑空落地写入 10s，期间不发起新伏击、不咆哮，保证\"站雪地上喘十几秒再巡游\"。\n5. 回滚点：`TIGER_BREATH_EXERTION=false` 或 `config.tiger.breathModel=false`（exertion 恒 0、胸腹项归 0、无喘息无体重转移）。",
+  "issue": {
+    "id": "tiger-motion-4",
+    "dimension": "habit",
+    "title": "呼吸与耗氧完全解耦：剧烈扑击后不喘息，呼吸只体现为 Root 的 8mm 上下浮动",
+    "evidence": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "quote": "root.position.y = root.userData.baseY + Math.sin(t * 1.7) * 0.008 + Math.abs(wave) * 0.02 * sway * spineAmp;"
+    },
+    "why_wrong": "三处不对：(a) 呼吸频率恒为 1.7rad/s≈0.27Hz（16 次/分），无论静息还是刚奔袭完 30 米都一样——200kg 猫科在 EPOC 恢复期呼吸率会升到 60~100 次/分并持续 10~20 秒，这是观众判断'这动物是活的'最强信号之一；(b) 呼吸只作用于 Root 的整体 Y 平移，胸廓/腹壁没有任何扩张，等于'整只虎在轻微上下飘'；(c) 垂直浮动用 `Math.abs(wave)`（脊椎 yaw 波）驱动，把扭转振幅当成弹跳来源，物理上无因果，且每周期只弹一次，而四足对角步态每周期应有两次体重转移。",
+    "goal": "引入耗氧-恢复模型：运动后喘息、胸腹扩张可见、体重转移与步态同相。",
+    "change": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "approach": "1) 新增 `ctx.exertion`（tiger.js 在 gallop/leap 时 +=dt*1.5，其余 -dt/8，clamp 0..1）。2) 呼吸频率 `breathHz = lerp(0.27, 1.4, exertion)`，振幅 `lerp(0.008, 0.03, exertion)`；喘息时 `Jaw.rotation.x` 目标由 0.03 提到 0.12 并叠加高频抖动。3) 呼吸驱动改为胸腹：`Chest.rotation.x += breath*0.05`、`Mid.rotation.x -= breath*0.03`，Root 只保留 30% 分量。4) 垂直浮动改为 `Math.abs(Math.sin(gait*Math.PI*2))`（每周期两次）并叠加对角腿支撑相的侧倾 `root.rotation.z`。"
+    },
+    "visible_effect": "扑空后虎会站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后才恢复巡游；行走时身体有左右交替的体重转移而非匀速平移。",
+    "priority": 2,
+    "risk": "新增 ctx 字段可选，缺省 exertion=0 时行为与现状一致；回滚点：呼吸项系数抽为常量。",
+    "quote_verified": true
+  },
+  "evidence": "User screenshots formal tiger.html g19: refresh 1-30s head reversed chin up then turns back; walking limbs static tail static original gait lost; sudden lift into air likely pounce flight calc.",
+  "notes": "Fix head init orientation from frame1, restore limb swing and tail sway while moving, pounce lift only during real pounce with smooth arc landing. Keep g19 null guards. HARD runtime test headless formal >=180s incl pounce, sample head pitch limb phase tail angle height, zero errors report fps. No test pages.",
+  "previewUrl": "/frontend/evo/tiger-motion-g20-mxl3l12j/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g19-mxkxiimj/tiger.html",
+  "createdAt": "2026-12-13T00:20:36.907Z",
+  "finishedAt": "2026-12-13T00:28:06.630Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 21443
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 117438
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "added": 41,
+      "removed": 16,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 39,
+      "removed": 24,
+      "newFile": false
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "genId": "rabbit-g9-mxm8pser",
+  "assetId": "rabbit",
+  "issueId": "rabbit-1",
+  "gen": 9,
+  "parent": "rabbit-g8-mxm81hg2",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T19:32:03.219Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T19:32:03.221Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T19:32:03.222Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T19:32:03.222Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T19:37:59.750Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T19:37:59.809Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T19:37:59.812Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 356526,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 12298,
+        "completion_tokens": 43156,
+        "total_tokens": 55454,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 41279
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 120583,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）：\n1. 根因：`push` 单半波令高度与水平速度同相同幅（气球式浮沉），位移取被平滑的 `rotation.y` 致转弯侧滑。\n2. 仅改 rabbit.js：按 `_gaitCyc` 分四段非对称——蓄力[0,0.09)下沉前倾、蹬伸[0.09,0.12)冲量拉满、腾空[0.12,0.81) `h=0.17·pow(sin,0.85)` 后仰近匀速、落地[0.81,1)前胸猛沉；腾空:触地=0.69:0.31≈2.2:1。\n3. 水平位移改 `_heading` 积分，`|yaw|` 大时 `v×0.55` 防侧滑走弧线；constructor 设 `rotation.order=\"YXZ\"` 使俯仰绕体侧轴不侧翻。\n4. 回滚：置 `LEAP_CURVE=false` 即逐字恢复旧 `push` 半波+0.09+`rotation.y` 位移；`WALK_BUDGET/STUCK_LIMIT/距离加权` 原样保留未动。\n5. 本环境无执行工具，120s 帧率/零报错/抵达次数无法实测，标待验证；腾空峰值按曲线解析为 0.17m。\n\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\nconst WALK_BUDGET = true;   // true=距离预算+卡死检测；false=旧计时器分支\nconst STUCK_LIMIT = 1.5;    // 连续停滞累计多久（秒）才放弃当前目标\n<<<REPLACE>>>\nconst WALK_BUDGET = true;   // true=距离预算+卡死检测；false=旧计时器分支\nconst STUCK_LIMIT = 1.5;    // 连续停滞累计多久（秒）才放弃当前目标\n\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n<<<END>>>\n<<<SEARCH>>>\n    this.entity = new BioEntityMesh(family, species);\n    this.group = this.entity;\n<<<REPLACE>>>\n    this.entity = new BioEntityMesh(family, species);\n    this.group = this.entity;\n    this.group.rotation.order = \"YXZ\";   // 先 yaw 后局部 pitch：腾跃俯仰绕体侧轴，不侧翻\n<<<END>>>\n<<<SEARCH>>>\n    const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));\n    const yaw = Math.atan2(\n      Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n    );\n    this.group.rotation.y += yaw * Math.min(dt * 5, 1);\n    const v = speed * push * moving;\n<<<REPLACE>>>\n    const u = this._gaitCyc;\n    const yaw = Math.atan2(\n      Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n    );\n    this.group.rotation.y += yaw * Math.min(dt * 5, 1);\n    // —— rabbit-1 四段非对称腾跃：蓄力压缩→蹬伸爆发→腾空滑翔(最长)→落地缓冲；LEAP_CURVE=false 回旧 push 半波 ——\n    let push = 0, leapY = 0, leapPitch = 0;\n    if (LEAP_CURVE) {\n      if (u < 0.09) {            // ① 蓄力压缩：触地下沉、躯干前倾\n        const e = u / 0.09;\n        leapY = -0.025 * Math.sin(e * Math.PI * 0.5);\n        leapPitch = 0.25 * e;\n      } else if (u < 0.12) {     // ② 蹬伸爆发：极短，水平冲量拉满、躯干翻正\n        const p = (u - 0.09) / 0.03;\n        leapY = -0.025 * (1 - p);\n        leapPitch = 0.25 * (1 - p);\n        push = p;\n      } else if (u < 0.81) {     // ③ 腾空滑翔（最长）：h≈0.17m、躯干拉伸后仰、近匀速\n        const a = (u - 0.12) / 0.69;\n        leapY = 0.17 * Math.pow(Math.sin(a * Math.PI), 0.85);\n        leapPitch = -0.30 * Math.sin(a * Math.PI);\n        push = 1;\n      } else {                   // ④ 落地缓冲：前肢先着地、前胸猛沉再弹起\n        const b = (u - 0.81) / 0.19;\n        leapY = -0.03 * Math.sin(b * Math.PI);\n        leapPitch = 0.18 * Math.sin(b * Math.PI);\n        push = 1 - b;\n      }\n    } else {\n      push = Math.max(0, Math.sin(u * Math.PI * 2));   // 旧 push 半波（回滚分支）\n      leapY = push * 0.09;\n    }\n    // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n    const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n    const v = speed * push * moving * turnSlow;\n<<<END>>>\n<<<SEARCH>>>\n    this.group.position.x += Math.sin(this.group.rotation.y) * v * dt * 4;\n    this.group.position.z += Math.cos(this.group.rotation.y) * v * dt * 4;\n    // 地面贴合 + 腾空抛物线\n    this.group.position.y =\n      groundHeight(this.group.position.x, this.group.position.z) + push * 0.09 * moving;\n<<<REPLACE>>>\n    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n    this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n    this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n    // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n    this.group.position.y =\n      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n    if (LEAP_CURVE) this.group.rotation.x = leapPitch * moving; // 躯干俯仰：蓄力/落地前倾、腾空后仰拉伸\n<<<END>>>\n<<<END>>>\n\n回滚/验证说明：\n- 回滚点唯一且独立：`LEAP_CURVE=false` 时 `push/leapY` 走旧半波+0.09、`dirYaw` 回 `rotation.y`、`turnSlow=1`、不写 `rotation.x`，逐字等价旧行为；g8 的 `WALK_BUDGET/STUCK_LIMIT/距离加权` 三处均未触碰。\n- 待验证（本环境无执行工具，不能虚报）：正式画境 120s 的帧率、零报错、抵达次数需在有工具处实测；腾空高度峰值按曲线解析为 0.17m（`leapY` 在 a=0.5 处取满），落地前胸下沉峰值 0.03m、蓄力下沉 0.025m。四肢/骨骼相位与新区段的对齐属 rabbit-3（控制器分派/耳骨），本代未动，符合指令边界。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -16,6 +16,9 @@\n const WALK_BUDGET = true;   // true=距离预算+卡死检测；false=旧计时器分支\n const STUCK_LIMIT = 1.5;    // 连续停滞累计多久（秒）才放弃当前目标\n \n+// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\n+const LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n+\n export class Rabbit {\n   constructor(scene, config, grove) {\n     this.scene = scene;\n@@ -35,6 +38,7 @@\n     const species = family.LEPUS.TIMIDUS;\n     this.entity = new BioEntityMesh(family, species);\n     this.group = this.entity;\n+    this.group.rotation.order = \"YXZ\";   // 先 yaw 后局部 pitch：腾跃俯仰绕体侧轴，不侧翻\n     attachAgentMind(this, {\n       id: \"rabbit-mother\",\n       speciesId: \"rabbit\",\n@@ -179,17 +183,48 @@\n     // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n     const speed = this.config.rabbit?.speed ?? 0.7;\n     this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n-    const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));\n+    const u = this._gaitCyc;\n     const yaw = Math.atan2(\n       Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n     );\n     this.group.rotation.y += yaw * Math.min(dt * 5, 1);\n-    const v = speed * push * moving;\n-    this.group.position.x += Math.sin(this.group.rotation.y) * v * dt * 4;\n-    this.group.position.z += Math.cos(this.group.rotation.y) * v * dt * 4;\n-    // 地面贴合 + 腾空抛物线\n+    // —— rabbit-1 四段非对称腾跃：蓄力压缩→蹬伸爆发→腾空滑翔(最长)→落地缓冲；LEAP_CURVE=false 回旧 push 半波 ——\n+    let push = 0, leapY = 0, leapPitch = 0;\n+    if (LEAP_CURVE) {\n+      if (u < 0.09) {            // ① 蓄力压缩：触地下沉、躯干前倾\n+        const e = u / 0.09;\n+        leapY = -0.025 * Math.sin(e * Math.PI * 0.5);\n+        leapPitch = 0.25 * e;\n+      } else if (u < 0.12) {     // ② 蹬伸爆发：极短，水平冲量拉满、躯干翻正\n+        const p = (u - 0.09) / 0.03;\n+        leapY = -0.025 * (1 - p);\n+        leapPitch = 0.25 * (1 - p);\n+        push = p;\n+      } else if (u < 0.81) {     // ③ 腾空滑翔（最长）：h≈0.17m、躯干拉伸后仰、近匀速\n+        const a = (u - 0.12) / 0.69;\n+        leapY = 0.17 * Math.pow(Math.sin(a * Math.PI), 0.85);\n+        leapPitch = -0.30 * Math.sin(a * Math.PI);\n+        push = 1;\n+      } else {                   // ④ 落地缓冲：前肢先着地、前胸猛沉再弹起\n+        const b = (u - 0.81) / 0.19;\n+        leapY = -0.03 * Math.sin(b * Math.PI);\n+        leapPitch = 0.18 * Math.sin(b * Math.PI);\n+        push = 1 - b;\n+      }\n+    } else {\n+      push = Math.max(0, Math.sin(u * Math.PI * 2));   // 旧 push 半波（回滚分支）\n+      leapY = push * 0.09;\n+    }\n+    // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n+    const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n+    const v = speed * push * moving * turnSlow;\n+    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n+    this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n+    this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n+    // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n     this.group.position.y =\n-      groundHeight(this.group.position.x, this.group.position.z) + push * 0.09 * moving;\n+      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n+    if (LEAP_CURVE) this.group.rotation.x = leapPitch * moving; // 躯干俯仰：蓄力/落地前倾、腾空后仰拉伸\n \n     if (eating) this.group.position.y += Math.abs(Math.sin(time * 9)) * 0.012; // 啃食点头\n     this.stateLabel = eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n",
+  "summary": "PLAN（≤8 行）：\n1. 根因：`push` 单半波令高度与水平速度同相同幅（气球式浮沉），位移取被平滑的 `rotation.y` 致转弯侧滑。\n2. 仅改 rabbit.js：按 `_gaitCyc` 分四段非对称——蓄力[0,0.09)下沉前倾、蹬伸[0.09,0.12)冲量拉满、腾空[0.12,0.81) `h=0.17·pow(sin,0.85)` 后仰近匀速、落地[0.81,1)前胸猛沉；腾空:触地=0.69:0.31≈2.2:1。\n3. 水平位移改 `_heading` 积分，`|yaw|` 大时 `v×0.55` 防侧滑走弧线；constructor 设 `rotation.order=\"YXZ\"` 使俯仰绕体侧轴不侧翻。\n4. 回滚：置 `LEAP_CURVE=false` 即逐字恢复旧 `push` 半波+0.09+`rotation.y` 位移；`WALK_BUDGET/STUCK_LIMIT/距离加权` 原样保留未动。\n5. 本环境无执行工具，120s 帧率/零报错/抵达次数无法实测，标待验证；腾空峰值按曲线解析为 0.17m。",
+  "issue": {
+    "id": "rabbit-1",
+    "dimension": "motion",
+    "title": "腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));"
+    },
+    "why_wrong": "真实兔跳是四段非对称冲量运动：蓄力压缩(触地)→蹬伸爆发(极短)→腾空滑翔(最长，躯干拉伸成流线)→前肢先着地缓冲。用 sin 半波让'高度'与'水平速度'同相同幅，等于把兔子做成上下浮动的气球；且 push*0.09 的腾空高度只有体长(约0.4m)的 0.22 倍，雪兔实测可达 0.5~1 倍体长。位移方向还取的是被平滑过的 group.rotation.y 而非 _heading，转弯时整只兔是斜着'侧滑'出去的。",
+    "goal": "做出可读的'一窜一窜'：蹬地爆发、腾空拉身、落地压缩，且转弯走弧线不打滑。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "approach": "废弃 push 单曲线，改为按 _gaitCyc 分段：u∈[0,0.16] 蓄力(y-=0.025*ease, pitch=+0.25)、u∈[0.16,0.70] 腾空(h=0.17*pow(sin(π*(u-0.16)/0.54),0.85), pitch=-0.30, 水平速度取蹬地末冲量后匀速)、u∈[0.70,1.0] 落地压缩(y-=0.03, pitch=+0.18)。水平位移改用 _heading 积分并对 yaw 误差做减速(转弯时 v*=0.55)，避免斜滑。腾空高度 0.09→0.17，腾空/触地时间比 2.2:1。"
+    },
+    "visible_effect": "兔子离地明显更高、身体在腾空段被拉成一条斜线、落地时前胸猛地一沉再弹起；转弯是漂亮的弧线而不是横着飘。",
+    "priority": 1,
+    "risk": "低。仅改 rabbit.js 局部；回滚点=恢复 push 单行与 0.09 系数。需同步确认 BioEntityMesh.tick 的 gait 相位语义未被改坏。",
+    "quote_verified": true
+  },
+  "evidence": "rabbit-g8(rabbit-2 距离预算)已晋升正式画境验收过关:125秒 fps60 零报错 18段WALK抵达9 超时0 卡死0 行走34.45m 最长段6.5s(旧硬超时上限5.5s) 目标最远5.86m。勿回退 WALK_BUDGET/STUCK_LIMIT/距离加权选竹。本代 rabbit-1:腾跃现为 push=max(0,sin(_gaitCyc*2π)) 半波 + push*0.09 浮沉,高度与水平速度同相,是飘不是窜;腾空高仅0.09m约0.22倍体长;位移取平滑过的 group.rotation.y 转弯侧滑。白名单含 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js,本代只动 rabbit.js。",
+  "notes": "监工最高优先级:只动 frontend/js/rabbit.js。按 _gaitCyc 分段四段非对称:蓄力压缩(触地下沉+pitch前倾)、蹬伸爆发、腾空滑翔最长(高度约0.17m、躯干拉伸 pitch 后仰、水平速度蹬地冲量后近匀速)、落地前肢缓冲压缩;腾空/触地时间比约2.2:1。水平位移改用 _heading 积分、yaw误差大时减速防侧滑,转弯走弧线。保留 g8 全部修复(WALK_BUDGET距离预算/卡死检测/距离加权)。独立回滚开关(如 LEAP_CURVE=false 回旧 push 半波+0.09),最多2个补丁块,SEARCH逐字复制≤6行全文唯一。直接输出补丁不要长篇分析。不要动控制器分派/耳骨(rabbit-3下一代)、不要动 BioEntityMesh/rabbitInk。改完自跑正式画境120秒报帧率/零报错/腾空高度峰值/抵达次数。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g9-mxm8pser/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g8-mxm81hg2/tiger.html",
+  "createdAt": "2026-12-13T19:32:03.219Z",
+  "finishedAt": "2026-12-13T19:37:59.812Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 8362
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 13259
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4163
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 371
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbit.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 41,
+      "removed": 6,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T19:40:38.039Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm90tna"
+  }
+}

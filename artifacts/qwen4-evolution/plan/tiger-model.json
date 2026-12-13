@@ -1,0 +1,171 @@
+{
+ "asset": "tiger-model",
+ "name": "斑阑·湖沼墨虎",
+ "summary": "程序化枢轴虎的骨架只有单轴髋摆与静态球体拼壳，材质又全是无光照 Basic + 低对比黑灰斑纹，导致这只虎在画面里既像贴纸又像钟摆玩具。",
+ "issues": [
+  {
+   "id": "tiger-model-1",
+   "dimension": "model",
+   "title": "躯干由三个低分段球体硬穿插，侧面出现球面交线与多面棱",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel",
+    "quote": "new THREE.SphereGeometry(1, 10, 8),"
+   },
+   "why_wrong": "猫科躯干是一条连续的肌肉轮廓线（肩胛隆起→腰腹收束→髋部外扩），torso/haunch/chest 三个 SphereGeometry(1,10,8) 只做 scale+position 摆放，交界处必然出现两条相交圆环；10×8 分段配 flatShading 让脊背变成折线，描边 addOutline 又会把交线再勾一遍，等于用墨线强调了本该隐藏的接缝。",
+   "goal": "躯干成为单一连续放样体，脊背/腹线可读，无穿插交线。",
+   "change": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel",
+    "approach": "新增 buildTorsoLoft()：沿 z∈[-2.6,2.4] 取 24 个站位，用一条 CatmullRomCurve3 定义每站的 rx/ry（肩胛 +0.18、腰 -0.10、髋 +0.12，保留 WAIST_MUL），以 THREE.LatheGeometry 思路手工生成环形顶点（每站 16 段）并索引成单一 BufferGeometry，替换 torso/haunch/chest 三个 mesh；保留原三球仅作 anatomy 关闭时的降级路径。分段 24×16，法线用 computeVertexNormals 后关闭 flatShading（躯干单独 smooth，四肢仍 flat 以保低多边形风格）。"
+   },
+   "visible_effect": "侧视时背线到臀线是一条顺滑的弧，不再看到胸口/臀部两个球体的\"接缝圈\"；描边只勾外轮廓，虎的剪影立刻变得像动物而不是三个球。",
+   "priority": 1,
+   "risk": "UV 需重算以兼容 V2 的 coatUv 包裹（vTigerSkin.z 方案不依赖 UV，风险低）；回滚点：保留旧三球分支，用 optimizedGeometry=false 即可还原。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-model-2",
+   "dimension": "material",
+   "title": "V2 全身替换为 MeshBasicMaterial 且 fog:false，虎在场景中是无光照贴纸",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/swampTigerV2.js",
+    "function": "applySwampTigerV2",
+    "quote": "result=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;"
+   },
+   "why_wrong": "Basic 材质不接收任何方向光/环境光，也没有 castShadow 的自阴影与高光，虎的体积完全靠贴图明暗伪造；fog:false 让远处的虎与竹溪雾景不衰减，破坏空气透视，近看反而\"浮\"在场景之上。recolor 还把 source 的 side/normal 信息一并丢掉，onBeforeCompile 注入的 face-planes 只用 step() 做二值明暗，进一步压平体积。",
+   "goal": "保留 flat/toon 风格但恢复体积感与雾一致性。",
+   "change": {
+    "file": "frontend/assets/swampTiger/swampTigerV2.js",
+    "function": "applySwampTigerV2 (recolor)",
+    "approach": "把 MeshBasicMaterial 换成 MeshLambertMaterial（或复用 toon.js 的 toonMat 三阶渐变），保留 map/vertexColors；fog 改为 true 并给材质加 fog:true。在已有的 onBeforeCompile 里追加半球光近似：diffuseColor.rgb *= mix(0.72,1.06, vTigerSkin.y*0.5+0.5) 与一个固定方向的 wrap-diffuse（max(dot(N,L),0)*0.6+0.4），并把 face-planes 的 step(.05,lightPlane) 改为 smoothstep(-0.1,0.35,lightPlane) 的三档。customProgramCacheKey 同步改名避免缓存串用。"
+   },
+   "visible_effect": "虎背朝光偏亮、腹侧偏暗，行走时肌肉起伏有明暗流动；远景虎随雾气变淡融入竹林，不再像贴在天空上的剪纸。",
+   "priority": 1,
+   "risk": "Lambert 会增加 shader 开销与阴影 acne；回滚点：把材质构造抽成 coatMaterialFactory 常量，改一行即可退回 Basic。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-model-3",
+   "dimension": "color",
+   "title": "基础斑纹是黑底叠深靛灰，对比度不足 1.4:1，虎纹在暗景中不可见",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "getTigerStripeMap",
+    "quote": "grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");"
+   },
+   "why_wrong": "底色 #141416 与条纹 rgba(48,48,56) 的亮度差只有约 14/48，在 toon 三阶量化 + 描边之后几乎被压成同一块黑；真实虎是橙底黑纹（亮度差 3~4 倍），且斑纹应有大斑（躯干）+ 细纹（四肢/面部）两级尺度与腹部渐白，这里只有一级等宽竖条 repeat(2.2,1.4)，读不出物种。",
+   "goal": "一眼可辨的虎斑：中亮底色 + 高对比黑纹 + 两级尺度 + 腹白。",
+   "change": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "getTigerStripeMap",
+    "approach": "重写贴图：底色改为暖赭 #b8712f→#8a4f22 的纵向渐变（背部深、腹侧浅，用 v 方向 lerp 模拟遮光）；条纹分两层——第一层 9 条宽斑（bw 14~26，rgba(24,20,18,0.95)，边缘用 3 个不同频率 sin 叠加做不规则缺口），第二层 22 条细纹（bw 3~6，alpha 0.55）叠加；y>0.78 区域用 radial 白雾渐变为 #e8dcc2 做腹白；分辨率提到 512×256，repeat 改 (1.6,1.0) 避免细纹糊掉。"
+   },
+   "visible_effect": "虎从墨黑块变成有橙黑斑纹的实体，侧面能数出斑条且每条形状不同；俯视时背部深、体侧渐浅，出现真实的圆柱受光错觉。",
+   "priority": 2,
+   "risk": "V2 的 recolor 会按像素亮度 smoothstep(10,43) 重着色，新贴图亮度分布变化会影响 V2 结果；回滚点：贴图函数单点，改回旧色板即可，或给 V2 的阈值参数化。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-model-4",
+   "dimension": "skeleton",
+   "title": "腿只有髋部单轴正弦摆，无膝关节与触地锁定，脚掌走圆弧",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "updateTiger",
+    "quote": "legs[0].rotation.x = rest.legs[0].x + swing;"
+   },
+   "why_wrong": "legSlots 里每条腿是 Group→upper(圆柱)→paw 的刚性两段，只有髋一个自由度，rotation.x=±0.28 的对称正弦使足端沿圆弧运动： stance 期脚会向后\"拖\"（无地面锁定→滑步），swing 期没有抬脚（脚掌擦地）。代码里那段 `leg.position.y = rest.legPositions[i].y + Math.max(0,-footMinY-...)` 只是把穿地的腿整根上抬，属于症状治疗，会让髋部随步态上下抽动。猫科走步是肩/肘/腕、髋/膝/踝三节链，stance 期足端世界坐标静止。",
+   "goal": "四足有膝/踝弯曲、stance 期足端锁定不滑步、swing 期主动抬脚。",
+   "change": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel / updateTiger",
+    "approach": "1) 腿结构改为 leg(hip)→knee(Group, y=-THIGH_H)→paw，knee 作为可旋转枢轴；2) updateTiger 中用相位 φ=walkPhase+i*π（对角步态保留），髋角 = A_h·sin(φ)，膝角 = A_k·(1-cos(φ))/2 且前后腿符号不同（前腿肘后屈、后腿踝前屈）；3) 加解析 two-bone IK：给定目标足端 local (x, y=0 或 swing 抬升 h·max(0,sin(φ+π/2)), z=hipZ - stride·sin(φ))，用余弦定理解 hip/knee 角，替换现在的直接 rotation.x 赋值；4) stance 期（sin(φ)<0）把足端 z 固定在触地世界点，消除滑步；5) 删除现有 footMinY 上抬 hack，改由 IK 目标 y 控制。"
+   },
+   "visible_effect": "腿出现明显的肘/膝折角，脚掌落地后\"钉\"在地上不再打滑，抬腿时能看见脚掌离地；侧面看步态从钟摆变成真正的行走。",
+   "priority": 1,
+   "risk": "IK 会改变 rest.footPoints 与 V3 蒙皮 drive 的输入，需同步 refreshTigerFootGeometry；回滚点：保留旧 swing 分支，用 userData.gaitMode='legacy' 切换。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-model-5",
+   "dimension": "motion",
+   "title": "尾链是等幅正弦叠加，无惯性与滞后过冲，像电动鞭子",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "updateTiger",
+    "quote": "const ampLR = THREE.MathUtils.lerp(0.1, 0.45, u) * wind;"
+   },
+   "why_wrong": "8 节 joint 每帧直接 j.rotation.z = br.z + sin(gait-phase)*ampLR，是纯运动学开环：没有角速度状态、没有阻尼、没有对转向/加减速的响应，所以尾根到尾尖只是同一正弦的相位平移，末端 ampLR 0.45 反而比根部大 4.5 倍，质量分布（尾根粗、尾尖轻）与振幅分布完全相反。真实虎尾在转向时尾尖滞后过冲、停下后仍有 1~2 次余摆衰减。",
+   "goal": "尾成为受激励的二阶弹簧链，有滞后、过冲与余摆。",
+   "change": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "updateTiger",
+    "approach": "给每个 tailSeg 增加 userData.vel；每帧以目标角 θ_i = br.z + swayBase·sin(gait - i·0.5) 为驱动，积分 vel += (k_i·(θ_i - rot) - c_i·vel)·dt，rot += vel·dt，其中 k_i = lerp(26, 7, u)、c_i = lerp(7.5, 2.2, u)（末梢刚度低阻尼小→自然过冲）；额外注入激励项：读取 tigerGroup 的朝向变化率与 userData._walking 的加速度，作为尾根附加角速度传给第 0 节，让链自行传播。振幅基础值改为 lerp(0.30, 0.16, u) 使根部大、尾尖小。"
+   },
+   "visible_effect": "虎转弯或起步时尾巴会\"甩出去再荡回来\"，停下后尾尖还轻微余摆两下；静止时尾巴缓慢下垂呼吸式摆动，不再是匀速抖动。",
+   "priority": 2,
+   "risk": "弹簧积分在低帧率下可能发散，需 clamp dt≤1/30 并对 vel 限幅；回滚点：vel 不存在时退回原公式（if(!j.userData.vel) 走旧路径）。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-model-6",
+   "dimension": "material",
+   "title": "眼睛是红色圆盘加两盏 PointLight，脸上出现两个亮斑且与场景色板冲突",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel",
+    "quote": "const glow = new THREE.PointLight(EYE_LIGHT, 0.9, 5, 2);"
+   },
+   "why_wrong": "MeshBasicMaterial 的 CylinderGeometry(0.17,0.17,0.03) 是纯红无虹膜/无瞳孔/无高光，任何角度都是同一块红饼，读不出视线方向；两眼各挂一盏 intensity 0.9、distance 5 的点光，在 TIGER_SCALE=0.4 的小模型上光斑半径远大于头骨，会在口鼻与颊部打出两团不属于光源位置的亮斑，还占用两盏实时光预算（已进 localLightRegistry priority 4）。EYE_RED 0xff3b30 与 V2 珊瑚橙/墨黑涂装是两套色温。",
+   "goal": "眼睛有虹膜层次与视线可读性，光照开销减半且不与涂装冲突。",
+   "change": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel",
+    "approach": "1) 眼球改为 SphereGeometry(0.17,12,10) 嵌入眼窝，材质用 64×64 CanvasTexture：琥珀径向渐变（外 0x8a5a1e→内 0xe0b45c）+ 中央竖椭圆黑瞳 + 左上白色高光点，MeshBasicMaterial 保留自发光观感；2) 两盏 PointLight 合并为一盏置于 headGroup (0,0.16,1.1)、intensity 0.55、distance 2.2，颜色改 0xffc46a；3) 追加一个 0.5 单位的 AdditiveBlending sprite 做夜间眼神光晕，替代点光营造\"发光\"。",
+    "visible_effect": "侧看虎眼能看到瞳孔与高光点，转头时眼神方向可读；脸上两团红亮斑消失，取而代之的是柔和的琥珀色眼神光。",
+    "priority": 3,
+    "risk": "registry 中 owner id 由 eye#0/#1 变为单盏，需同步 localLightRegistry 的注销逻辑；回滚点：保留旧双光分支，用 userData.eyeMode 开关。"
+   },
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-model-7",
+   "dimension": "color",
+   "title": "白脚掌是独立圆柱硬切边，像穿了白靴而非毛色渐变",
+   "evidence": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel",
+    "quote": "paw.position.y = -THIGH_H - PAW_H * 0.5 + 0.02;"
+   },
+   "why_wrong": "PAW_WHITE 0xf4f1ea 的圆柱直接接在黑腿圆柱下方，交界处是一条锐利的几何圆边加一圈描边，视觉上等于\"黑裤白靴\"；真实虎的白袜口是不规则毛边，白色比例沿腿长渐变且绕腿起伏。V2 虽用 vertexColors 做了 smoothstep(-2.09,-1.83) 渐变，但 V1 与 anatomy 关闭路径仍是硬边。",
+   "goal": "袜口成为柔和不规则的毛色过渡。",
+   "change": {
+    "file": "frontend/assets/swampTiger/moebiusTiger.js",
+    "function": "createMoebiusTigerModel",
+    "approach": "把 upper+paw 合并为单一 CylinderGeometry(0.28,0.4,THIGH_H+PAW_H,6,6)（纵向 6 段以便顶点色插值），关闭 paw 的独立描边；按顶点 y 计算 t = smoothstep(y, -0.15 + wob, 0.25 + wob)，wob = sin(atan2(z,x)*5)*0.05 制造毛边；顶点色 = lerp(BODY_BLACK, PAW_WHITE, t)，材质开 vertexColors:true 并去掉 map 以免贴图压掉白区；pad 肉垫保留独立 mesh。"
+   },
+   "visible_effect": "腿到爪是渐变的白袜而非拼接的两截圆柱，侧面看不到那条横向硬边和多余描边圈，四肢轮廓连成一体。",
+   "priority": 3,
+   "risk": "合并后 leg 的 mesh 数量变化会影响 refreshTigerFootGeometry 的足底采样（仍按 leg.traverse 收集，兼容）；回滚点：保留旧双圆柱构造为 fallback 分支。",
+   "_quote_verified": true
+  }
+ ],
+ "first_generation": "tiger-model-4（腿部单轴摆→两节 IK 步态）。理由：它是唯一同时决定\"剪影可信度\"与\"运动可信度\"的结构性缺陷——躯干再光滑、斑纹再对比，只要四足还在打滑和擦地，观感就停留在玩具级；且它是 tiger-model-1/5 的前置（IK 需要新的腿层级作为父节点，尾链动力学也依赖同一套 dt 积分框架）。改动集中在 moebiusTiger.js 的腿部构造与 updateTiger，可用 userData.gaitMode 一键回滚，风险可控、收益最直接可见。",
+ "_meta": {
+  "latency": 62.9,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 16910,
+   "completion_tokens": 6059,
+   "total_tokens": 22969,
+   "prompt_tokens_details": {
+    "cached_tokens": 16906
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 2088
+   }
+  },
+  "attempt": 2
+ }
+}

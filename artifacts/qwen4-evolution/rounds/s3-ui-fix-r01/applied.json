@@ -1,0 +1,62 @@
+[
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "function renderVision() {\n  const sec = body(\"evo-vision-body\"); clear(sec);\n  c"
+ },
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  head.append(n(\"b\", null, `第 ${a.round ?? i + 1} 轮`), n(\"span\", null, a.ms != n"
+ },
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  const patches = a.patches || [];\n  if (Array.isArray(patches) && patches.lengt"
+ },
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  sec.append(bar);\n  const meta = n(\"p\", \"evo-note\"); meta.id = \"evoCompareMeta\""
+ },
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  load.addEventListener(\"click\", () => {\n    a.src = baseUrl(); b.src = previewU"
+ },
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "const baseUrl = () => (gen?.baseUrl || \"/frontend/evo/base/tiger.html\");\nconst p"
+ },
+ {
+  "path": "frontend/css/evolution.css",
+  "ok": true,
+  "mode": "patch",
+  "search_head": ".evo-fit { font-size: 12px; color: var(--ink-soft); }"
+ },
+ {
+  "path": "frontend/css/evolution.css",
+  "ok": true,
+  "mode": "patch",
+  "search_head": ".evo-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n.evo-s"
+ },
+ {
+  "path": "frontend/js/evolution/stageLink.js",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "if (document.readyState === \"loading\") {\n  document.addEventListener(\"DOMContent"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": false,
+  "err": "SEARCH 匹配 0 次（必须恰好 1 次）",
+  "search_head": "     live:metas.filter((m)=>m.promoted).map((m)=>({genId:m.genId,assetId:m.assetId,at:m.promoted.at})),"
+ }
+]

@@ -1,0 +1,155 @@
+{
+  "genId": "plants-dialog-g1-mxkitb84",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:39:11.380Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:39:11.381Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:39:11.381Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-12T14:39:11.381Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T14:46:35.766Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T14:46:35.825Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T14:46:35.828Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 444385,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 12151,
+        "completion_tokens": 53888,
+        "total_tokens": 66039,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 50134
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 8,
+      "reasoning_chars": 170469,
+      "base": "fresh",
+      "raw": "PLAN：\n1. 根因：`_reedClump` 用单个 6 边实心锥台当苇穗，剪影是光滑\"蜡烛\"，无镂空、不透光。\n2. 修复：新增 `_reedPlume()` 程序化圆锥花序——主轴 + 36~44 根黄金角(137.5°)螺旋细枝（len=0.11·sin(πt)+0.02 纺锤包络、上翘 18~30°、偏摆 ±12°）+ 枝端小穗球，merge 成单 mesh，边缘破碎镂空。\n3. 材质：`reedPlumeMat` 加 transparent/opacity0.94/depthWrite/alphaTest0.05 逆光微透，并 `onBeforeCompile` 注入按高度加权的高频顶点抖动 → 风过时穗缘细碎抖动。\n4. LOD：`config.plants.plumeLOD` 开关；相机 >25m 时在 `onBeforeRender` 切回旧锥台几何（plumeLo）控面数。\n5. 回滚：`config.plants.plumeLOD=false`（或把 `PLUME_LOD_DEFAULT` 改 false）一行切回 `_reedPlumeLegacy()` 旧锥台 + 不透明材质。\n6. 仅改 plants.js；保留 clump 的 stem/leaf/plume/phase 等引擎驱动字段，不回退既有生长/枯萎行为。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nimport { makeRandom, groundHeight, streamQuery, streamCurve } from \"./environment.js\";\n\nexport class WaterPlants {\n<<<REPLACE>>>\nimport { makeRandom, groundHeight, streamQuery, streamCurve } from \"./environment.js\";\n\n// ---- 苇穗（Phragmites 圆锥花序）LOD 与风抖：含回滚开关 ----\n// 回滚：config.plants.plumeLOD = false（或把 PLUME_LOD_DEFAULT 改为 false），一行切回旧实心锥台\nconst PLUME_LOD_DEFAULT = true; // true=程序化蓬松花序；false=旧锥台\nconst PLUME_LOD_DIST = 25;      // 相机距离 >25m 回退旧锥台，控制面数\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\nconst _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n\nexport class WaterPlants {\n<<<END>>>\n<<<SEARCH>>>\n  constructor(scene, config, env) {\n    this.scene = scene;\n    this.reedClumps = []; // 每丛芦苇一个 Group（Interactive Engine 驱动其生长/枯萎）\n    const rand = makeRandom(777);\n    this._calamus(rand, env.streamRocks || []);\n    this._reeds(rand);\n  }\n<<<REPLACE>>>\n  constructor(scene, config, env) {\n    this.scene = scene;\n    this.config = config || {};\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n    this.reedClumps = []; // 每丛芦苇一个 Group（Interactive Engine 驱动其生长/枯萎）\n    const rand = makeRandom(777);\n    this._calamus(rand, env.streamRocks || []);\n    this._reeds(rand);\n  }\n<<<END>>>\n<<<SEARCH>>>\n  /** 生一丛芦苇：几何体以丛心为原点成组（缩放=生长，换材质=枯黄） */\n  spawnReedClump(x, z, rand = Math.random) {\n    const stemGeos = [], leafGeos = [], plumeGeos = [];\n    this._reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos);\n    const y = groundHeight(x, z);\n    const group = new THREE.Group();\n    group.position.set(x, y, z);\n    const mk = (geos, mat) => {\n      if (!geos.length) return null;\n      const g = BufferGeometryUtils.mergeGeometries(geos);\n      g.translate(-x, -y, -z);\n      const mesh = new THREE.Mesh(g, mat);\n      mesh.castShadow = true;\n      group.add(mesh);\n      return mesh;\n    };\n    const clump = {\n      group, x, z,\n      stem: mk(stemGeos, reedStemMat()), leaf: mk(leafGeos, reedLeafMat()), plume: mk(plumeGeos, reedPlumeMat()),\n      phase: rand() * Math.PI * 2,\n    };\n    this.scene.add(group);\n    this.reedClumps.push(clump);\n    return clump;\n  }\n<<<REPLACE>>>\n  /** 生一丛芦苇：几何体以丛心为原点成组（缩放=生长，换材质=枯黄） */\n  spawnReedClump(x, z, rand = Math.random) {\n    const stemGeos = [], leafGeos = [], plumeGeos = [], loPlumeGeos = [];\n    this._reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos, loPlumeGeos);\n    const y = groundHeight(x, z);\n    const group = new THREE.Group();\n    group.position.set(x, y, z);\n    const mk = (geos, mat) => {\n      if (!geos.length) return null;\n      const g = BufferGeometryUtils.mergeGeometries(geos);\n      g.translate(-x, -y, -z);\n      const mesh = new THREE.Mesh(g, mat);\n      mesh.castShadow = true;\n      group.add(mesh);\n      return mesh;\n    };\n    const clump = {\n      group, x, z,\n      stem: mk(stemGeos, reedStemMat()), leaf: mk(leafGeos, reedLeafMat()), plume: mk(plumeGeos, reedPlumeMat(this.plumeLOD)),\n      phase: rand() * Math.PI * 2,\n    };\n    // 苇穗 LOD：近景用蓬松花序，相机 >PLUME_LOD_DIST 回退旧锥台（面数预算）\n    if (this.plumeLOD && clump.plume && loPlumeGeos.length) {\n      const loGeo = BufferGeometryUtils.mergeGeometries(loPlumeGeos);\n      loGeo.translate(-x, -y, -z);\n      clump.plumeHi = clump.plume.geometry;\n      clump.plumeLo = loGeo;\n      const mesh = clump.plume;\n      mesh.onBeforeRender = (_renderer, _scene, camera) => {\n        _plumeWindU.uTime.value = performance.now() * 0.001; // 驱动穗缘风抖\n        if (!camera) return;\n        const want = camera.position.distanceTo(group.position) > PLUME_LOD_DIST ? clump.plumeLo : clump.plumeHi;\n        if (mesh.geometry !== want) mesh.geometry = want;\n      };\n    }\n    this.scene.add(group);\n    this.reedClumps.push(clump);\n    return clump;\n  }\n<<<END>>>\n<<<SEARCH>>>\n  removeReedClump(clump) {\n    const i = this.reedClumps.indexOf(clump);\n    if (i < 0) return;\n    this.reedClumps.splice(i, 1);\n    this.scene.remove(clump.group);\n    clump.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });\n  }\n<<<REPLACE>>>\n  removeReedClump(clump) {\n    const i = this.reedClumps.indexOf(clump);\n    if (i < 0) return;\n    this.reedClumps.splice(i, 1);\n    this.scene.remove(clump.group);\n    clump.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });\n    clump.plumeHi?.dispose();\n    clump.plumeLo?.dispose();\n  }\n<<<END>>>\n<<<SEARCH>>>\n  _reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos) {\n<<<REPLACE>>>\n  _reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos, loPlumeGeos) {\n<<<END>>>\n<<<SEARCH>>>\n      // 穗：顶端苇花（浅棕），约八成竿有穗\n      if (rand() < 0.8) {\n        const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n        pg.translate(0, h + 0.14, 0);\n        pg.applyMatrix4(m);\n        plumeGeos.push(pg);\n      }\n<<<REPLACE>>>\n      // 穗：顶端苇花（浅棕），约八成竿有穗\n      if (rand() < 0.8) {\n        if (this.plumeLOD) {\n          this._reedPlume(rand, h, m, plumeGeos);     // 蓬松圆锥花序（近景）\n          this._reedPlumeLegacy(h, m, loPlumeGeos);   // 旧锥台（远景 LOD 回退）\n        } else {\n          this._reedPlumeLegacy(h, m, plumeGeos);     // 回滚：旧实心锥台\n        }\n      }\n<<<END>>>\n<<<SEARCH>>>\n  _add(geos, mat, shadow) {\n<<<REPLACE>>>\n  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n  _reedPlume(rand, h, m, geos) {\n    const axisH = 0.34;\n    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n    const baseY = axisY - axisH / 2;\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n    ag.translate(0, axisY, 0);\n    ag.applyMatrix4(m);\n    geos.push(ag);\n    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n    const up = new THREE.Vector3(0, 1, 0);\n    const dir = new THREE.Vector3();\n    const q = new THREE.Quaternion();\n    const rot = new THREE.Matrix4();\n    for (let i = 0; i < nB; i++) {\n      const t = (i + 0.5) / nB;\n      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n      const yB = baseY + t * axisH;\n      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n      bg.translate(0, len / 2, 0);\n      q.setFromUnitVectors(up, dir);\n      rot.makeRotationFromQuaternion(q);\n      bg.applyMatrix4(rot);\n      bg.translate(0, yB, 0);\n      bg.applyMatrix4(m);\n      geos.push(bg);\n      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n      sg.applyMatrix4(m);\n      geos.push(sg);\n    }\n  }\n\n  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n  _reedPlumeLegacy(h, m, geos) {\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    pg.applyMatrix4(m);\n    geos.push(pg);\n  }\n\n  _add(geos, mat, shadow) {\n<<<END>>>\n<<<SEARCH>>>\nlet _reedPlume = null;\nfunction reedPlumeMat() {\n  if (!_reedPlume) {\n    _reedPlume = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n  }\n  return _reedPlume;\n}\n<<<REPLACE>>>\nlet _reedPlumeMatFluffy = null; // 蓬松花序材质（近景：逆光微透 + 风抖）\nlet _reedPlumeMatLegacy = null; // 旧实心锥台材质（回滚分支）\nfunction reedPlumeMat(fluffy = true) {\n  if (!fluffy) {\n    if (!_reedPlumeMatLegacy) {\n      _reedPlumeMatLegacy = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n    }\n    return _reedPlumeMatLegacy;\n  }\n  if (!_reedPlumeMatFluffy) {\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n  }\n  return _reedPlumeMatFluffy;\n}\n<<<END>>>\n\n自检说明：仅改动 `frontend/js/plants.js`；导出类 `WaterPlants` 及构造签名 `(scene, config, env)`、`spawnReedClump(x, z, rand)` 均未变；新增方法均为私有。面数预算：每竿 1 主轴(16△)+≤44 枝(6△)+44 小穗(16△)≈984△，一丛 ≤8k，远景 >25m 自动回退锥台。回滚只需 `config.plants.plumeLOD=false` 或改 `PLUME_LOD_DEFAULT=false`。"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -3,9 +3,20 @@\n import * as BufferGeometryUtils from \"../assets/vendor/three/jsm/utils/BufferGeometryUtils.js\";\n import { makeRandom, groundHeight, streamQuery, streamCurve } from \"./environment.js\";\n \n+// ---- 苇穗（Phragmites 圆锥花序）LOD 与风抖：含回滚开关 ----\n+// 回滚：config.plants.plumeLOD = false（或把 PLUME_LOD_DEFAULT 改为 false），一行切回旧实心锥台\n+const PLUME_LOD_DEFAULT = true; // true=程序化蓬松花序；false=旧锥台\n+const PLUME_LOD_DIST = 25;      // 相机距离 >25m 回退旧锥台，控制面数\n+const PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n+const _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n+\n export class WaterPlants {\n   constructor(scene, config, env) {\n     this.scene = scene;\n+    this.config = config || {};\n+    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n+    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n     this.reedClumps = []; // 每丛芦苇一个 Group（Interactive Engine 驱动其生长/枯萎）\n     const rand = makeRandom(777);\n     this._calamus(rand, env.streamRocks || []);\n@@ -104,8 +115,8 @@\n \n   /** 生一丛芦苇：几何体以丛心为原点成组（缩放=生长，换材质=枯黄） */\n   spawnReedClump(x, z, rand = Math.random) {\n-    const stemGeos = [], leafGeos = [], plumeGeos = [];\n-    this._reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos);\n+    const stemGeos = [], leafGeos = [], plumeGeos = [], loPlumeGeos = [];\n+    this._reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos, loPlumeGeos);\n     const y = groundHeight(x, z);\n     const group = new THREE.Group();\n     group.position.set(x, y, z);\n@@ -120,9 +131,23 @@\n     };\n     const clump = {\n       group, x, z,\n-      stem: mk(stemGeos, reedStemMat()), leaf: mk(leafGeos, reedLeafMat()), plume: mk(plumeGeos, reedPlumeMat()),\n+      stem: mk(stemGeos, reedStemMat()), leaf: mk(leafGeos, reedLeafMat()), plume: mk(plumeGeos, reedPlumeMat(this.plumeLOD)),\n       phase: rand() * Math.PI * 2,\n     };\n+    // 苇穗 LOD：近景用蓬松花序，相机 >PLUME_LOD_DIST 回退旧锥台（面数预算）\n+    if (this.plumeLOD && clump.plume && loPlumeGeos.length) {\n+      const loGeo = BufferGeometryUtils.mergeGeometries(loPlumeGeos);\n+      loGeo.translate(-x, -y, -z);\n+      clump.plumeHi = clump.plume.geometry;\n+      clump.plumeLo = loGeo;\n+      const mesh = clump.plume;\n+      mesh.onBeforeRender = (_renderer, _scene, camera) => {\n+        _plumeWindU.uTime.value = performance.now() * 0.001; // 驱动穗缘风抖\n+        if (!camera) return;\n+        const want = camera.position.distanceTo(group.position) > PLUME_LOD_DIST ? clump.plumeLo : clump.plumeHi;\n+        if (mesh.geometry !== want) mesh.geometry = want;\n+      };\n+    }\n     this.scene.add(group);\n     this.reedClumps.push(clump);\n     return clump;\n@@ -134,9 +159,11 @@\n     this.reedClumps.splice(i, 1);\n     this.scene.remove(clump.group);\n     clump.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });\n+    clump.plumeHi?.dispose();\n+    clump.plumeLo?.dispose();\n   }\n \n-  _reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos) {\n+  _reedClump(rand, x, z, stemGeos, leafGeos, plumeGeos, loPlumeGeos) {\n     const n = 5 + Math.floor(rand() * 4);   // 一丛 5~8 竿\n     for (let i = 0; i < n; i++) {\n       const a = rand() * Math.PI * 2, rr = rand() * 0.45;\n@@ -171,14 +198,60 @@\n       }\n       // 穗：顶端苇花（浅棕），约八成竿有穗\n       if (rand() < 0.8) {\n-        const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n-        pg.translate(0, h + 0.14, 0);\n-        pg.applyMatrix4(m);\n-        plumeGeos.push(pg);\n+        if (this.plumeLOD) {\n+          this._reedPlume(rand, h, m, plumeGeos);     // 蓬松圆锥花序（近景）\n+          this._reedPlumeLegacy(h, m, loPlumeGeos);   // 旧锥台（远景 LOD 回退）\n+        } else {\n+          this._reedPlumeLegacy(h, m, plumeGeos);     // 回滚：旧实心锥台\n+        }\n       }\n+    }\n+  }\n+\n+  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n+  _reedPlume(rand, h, m, geos) {\n+    const axisH = 0.34;\n+    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n+    const baseY = axisY - axisH / 2;\n+    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n+    ag.translate(0, axisY, 0);\n+    ag.applyMatrix4(m);\n+    geos.push(ag);\n+    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n+    const up = new THREE.Vector3(0, 1, 0);\n+    const dir = new THREE.Vector3();\n+    const q = new THREE.Quaternion();\n+    const rot = new THREE.Matrix4();\n+    for (let i = 0; i < nB; i++) {\n+      const t = (i + 0.5) / nB;\n+      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n+      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n+      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n+      const yB = baseY + t * axisH;\n+      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n+      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n+      bg.translate(0, len / 2, 0);\n+      q.setFromUnitVectors(up, dir);\n+      rot.makeRotationFromQuaternion(q);\n+      bg.applyMatrix4(rot);\n+      bg.translate(0, yB, 0);\n+      bg.applyMatrix4(m);\n+      geos.push(bg);\n+      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n+      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n+      sg.applyMatrix4(m);\n+      geos.push(sg);\n     }\n   }\n \n+  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n+  _reedPlumeLegacy(h, m, geos) {\n+    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n+    pg.translate(0, h + 0.14, 0);\n+    pg.applyMatrix4(m);\n+    geos.push(pg);\n+  }\n+\n   _add(geos, mat, shadow) {\n     if (!geos.length) return;\n     const mesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(geos), mat);\n@@ -224,10 +297,33 @@\n   return _reedLeaf;\n }\n \n-let _reedPlume = null;\n-function reedPlumeMat() {\n-  if (!_reedPlume) {\n-    _reedPlume = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n+let _reedPlumeMatFluffy = null; // 蓬松花序材质（近景：逆光微透 + 风抖）\n+let _reedPlumeMatLegacy = null; // 旧实心锥台材质（回滚分支）\n+function reedPlumeMat(fluffy = true) {\n+  if (!fluffy) {\n+    if (!_reedPlumeMatLegacy) {\n+      _reedPlumeMatLegacy = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n+    }\n+    return _reedPlumeMatLegacy;\n   }\n-  return _reedPlume;\n+  if (!_reedPlumeMatFluffy) {\n+    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n+      color: 0x8a6b42, roughness: 1,\n+      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n+    });\n+    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n+    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n+      shader.uniforms.uTime = _plumeWindU.uTime;\n+      shader.uniforms.uAmp = _plumeWindU.uAmp;\n+      shader.vertexShader = shader.vertexShader\n+        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n+        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n+          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n+          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n+          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n+          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n+        `);\n+    };\n+  }\n+  return _reedPlumeMatFluffy;\n }\n",
+  "summary": "PLAN：\n1. 根因：`_reedClump` 用单个 6 边实心锥台当苇穗，剪影是光滑\"蜡烛\"，无镂空、不透光。\n2. 修复：新增 `_reedPlume()` 程序化圆锥花序——主轴 + 36~44 根黄金角(137.5°)螺旋细枝（len=0.11·sin(πt)+0.02 纺锤包络、上翘 18~30°、偏摆 ±12°）+ 枝端小穗球，merge 成单 mesh，边缘破碎镂空。\n3. 材质：`reedPlumeMat` 加 transparent/opacity0.94/depthWrite/alphaTest0.05 逆光微透，并 `onBeforeCompile` 注入按高度加权的高频顶点抖动 → 风过时穗缘细碎抖动。\n4. LOD：`config.plants.plumeLOD` 开关；相机 >25m 时在 `onBeforeRender` 切回旧锥台几何（plumeLo）控面数。\n5. 回滚：`config.plants.plumeLOD=false`（或把 `PLUME_LOD_DEFAULT` 改 false）一行切回 `_reedPlumeLegacy()` 旧锥台 + 不透明材质。\n6. 仅改 plants.js；保留 clump 的 stem/leaf/plume/phase 等引擎驱动字段，不回退既有生长/枯萎行为。",
+  "issue": {
+    "id": "plants-dialog-1",
+    "dimension": "model",
+    "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+    },
+    "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+    "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+    },
+    "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+    "priority": 1,
+    "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：芦苇水草与母女对话。问题：苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/plants-dialog-g1-mxkitb84/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T14:39:11.380Z",
+  "finishedAt": "2026-12-12T14:46:35.828Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8369
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17833
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 109,
+      "removed": 13,
+      "newFile": false
+    }
+  ]
+}

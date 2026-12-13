@@ -1,0 +1,55 @@
+{
+  "genId": "rabbit-g4-mxkhf2m8",
+  "assetId": "rabbit",
+  "issueId": "rabbit-4",
+  "gen": 4,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T14:00:07.424Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T14:00:07.425Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T14:00:07.426Z",
+      "msg": "failed: source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "rabbit-4",
+    "dimension": "material",
+    "title": "MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+    "evidence": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,"
+    },
+    "why_wrong": "场景是水墨溪涧、有雾有日照，而兔皮被显式关掉雾效，唯一的明暗来自 `col *= .9 + .1 * smoothstep(-.2,.2,l)` —— 只有 10% 的调制幅度，等于自发光平涂。后果：远景时兔子不会随雾气变淡，像一张贴在雾上的剪纸；近景时背腹只有 shader 里写死的噪声浓淡，没有随光源方向变化的受光面/背光面，与同样在场景里但走 MeshStandardMaterial 皮毛壳层的其它实体光照不一致。",
+    "goal": "兔皮接入场景雾与主光方向，远融景、近有体积，同时保住水墨的平涂气质。",
+    "change": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "approach": "1) `fog: false` → `fog: true`（MeshBasicMaterial 自带 fog chunk，`#include <map_fragment>` 之后的 `<fog_fragment>` 会自动生效，无需改 chunk）。2) 注入 `uniform vec3 uLightDir;`（由 environment 的日照方向每帧同步），把假光照改为 `float l=dot(normalize(vViewN),normalize(uLightDir)); col *= .74 + .26*smoothstep(-.35,.45,l);` 并在背光侧补一道 `col = mix(col, uWash, smoothstep(-.1,-.5,l)*.12);`。3) 描边材质保留 fog:true 但把线色向 uWash 混 30%，避免远处墨线死黑。",
+      "visible_effect": "兔子站在溪涧深处会随雾气一起淡下去，不再'浮'在雾前；转身时迎光面纸白、背光面泛淡墨灰，身体立刻有了球体积感。",
+      "priority": 2,
+      "risk": "低。只改 rabbitInk.js 两个材质；回滚点=fog 改回 false、光照系数改回 .9+.1。需确认 customProgramCacheKey 因 uniform 变化仍命中正确缓存（key 不含 uniform 值，安全）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：母亲·雪兔。问题：MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/rabbit-g4-mxkhf2m8/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T14:00:07.424Z",
+  "finishedAt": "2026-12-12T14:00:07.426Z",
+  "error": "source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+}

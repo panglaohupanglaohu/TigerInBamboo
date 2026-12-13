@@ -1,0 +1,168 @@
+{
+  "genId": "rabbit-g17-mxmcuw89",
+  "assetId": "rabbit",
+  "issueId": "rabbit-7",
+  "gen": 17,
+  "parent": "rabbit-g16-mxmcbcaq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T21:27:59.913Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T21:27:59.914Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T21:27:59.915Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T21:27:59.916Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T21:33:25.965Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T21:33:26.024Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T21:33:26.026Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 326048,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 19652,
+        "completion_tokens": 39743,
+        "total_tokens": 59395,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 36740
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 6,
+      "reasoning_chars": 121153,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 核实：`streamQuery` 真实存在（environment.js 已导入，`_pickTarget` 在用 `q.d/q.halfW`）；`Head` 骨真实存在（rabbitInk.js `B.get(\"Head\")` 挂眼鼻须），Saltatorial 控制器不写 Head，可安全独占。\n2. 加 `MATERNAL_HOME_REST` 开关（false=原行为）；home 取 `config.rabbit?.home` 数组，streamQuery 校验溪内则 8 向采样推岸。\n3. 母性：虎 d<1.5 + 位置速度<0.15 持续>3s + 非FLEE/威胁<0.3 → 覆盖应激链，走近至 0.8m，Head 骨低俯+左右摆舔崽+dialog；虎动即退。\n4. resting 蜷卧：body y-0.03 + 耳贴背（alert=0/relax=1 已有）；后肢收拢不做——B_L1/B_R1 由 SaltatorialLocomotionController 每帧独占写入，本代禁改该文件，无干净通道。\n5. 回滚：`MATERNAL_HOME_REST=false` 即还原全部三件。\n6. 本环境无可调用工具，120s 正式画境验收（fps/零报错/母性进入次数）需监工代跑，补丁内已留 `stateLabel=\"舔崽\"` 可计数。\n\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\nconst STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n<<<REPLACE>>>\nconst STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n\n// —— rabbit-7 母性/home/resting 回滚开关：置 false 即恢复旧行为（无母性舔崽、home 硬编码(-1,0,4)、resting 无蜷卧下沉）——\nconst MATERNAL_HOME_REST = true;\n<<<END>>>\n<<<SEARCH>>>\n    this.home = new THREE.Vector3(-1, 0, 4); // 溪涧东岸的活动中心（环游不离家太远）\n<<<REPLACE>>>\n    // home 配置化：config.rabbit?.home 数组 [x,y,z] 优先，否则 (-1,0,4)；streamQuery 实证存在（_pickTarget 已用 q.d/q.halfW 判水线）\n    const _hc = MATERNAL_HOME_REST && Array.isArray(this.config.rabbit?.home) ? this.config.rabbit.home : null;\n    this.home = _hc ? new THREE.Vector3().fromArray(_hc) : new THREE.Vector3(-1, 0, 4);\n    if (MATERNAL_HOME_REST) {   // 校验 home 不在溪内，否则 8 方向采样找离岸方向推至安全距离\n      const q0 = streamQuery(this.home.x, this.home.z);\n      if (q0.d <= q0.halfW + 1.0) {\n        let bestA = 0, bestD = q0.d;\n        for (let i = 0; i < 8; i++) {\n          const a = i * Math.PI / 4;\n          const qn = streamQuery(this.home.x + Math.cos(a) * 2, this.home.z + Math.sin(a) * 2);\n          if (qn.d > bestD) { bestD = qn.d; bestA = a; }\n        }\n        for (let r = 0.5; r <= 8; r += 0.5) {\n          const px = this.home.x + Math.cos(bestA) * r, pz = this.home.z + Math.sin(bestA) * r;\n          const qp = streamQuery(px, pz);\n          if (qp.d > qp.halfW + 1.2) { this.home.set(px, 0, pz); break; }\n        }\n      }\n    }\n<<<END>>>\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    if (tigerNear && !STRESS_CHAIN) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n      this._target = null;\n      this.state = \"IDLE\";\n      this._timer = Math.max(this._timer, 0.5);\n    }\n<<<REPLACE>>>\n    if (tigerNear && !STRESS_CHAIN) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n      this._target = null;\n      this.state = \"IDLE\";\n      this._timer = Math.max(this._timer, 0.5);\n    }\n\n    // —— rabbit-7 母性：虎 d<1.5 且静止(位置速度<0.15)>3s 且非 FLEE/威胁未积满 → 母亲走近至 0.8m 舔崽 ——\n    // 头骨通道实证：rabbitInk.js 用 B.get(\"Head\") 挂眼鼻须 → Head 骨真实存在；Saltatorial 控制器不写 Head，可安全独占。\n    let maternal = false;\n    if (MATERNAL_HOME_REST && tigerVisible) {\n      if (!this._prevTigerPos) this._prevTigerPos = new THREE.Vector3().copy(tiger.group.position);\n      const tSpd = tiger.group.position.distanceTo(this._prevTigerPos) / Math.max(dt, 1e-4);\n      this._tigerSpd = (this._tigerSpd ?? 0) + (tSpd - (this._tigerSpd ?? 0)) * Math.min(dt * 10, 1);\n      this._prevTigerPos.copy(tiger.group.position);\n      this._tigerCalmT = (this._tigerSpd ?? 0) < 0.15 ? (this._tigerCalmT ?? 0) + dt : 0;\n      if (tigerDistance < 1.5 && this._tigerCalmT > 3.0 && this._stress !== \"FLEE\" && (this._threatT ?? 0) < 0.3) {\n        maternal = true;\n        this._maternalT = (this._maternalT ?? 0) + dt;\n      } else this._maternalT = 0;\n    } else { this._prevTigerPos = null; this._tigerSpd = 0; this._tigerCalmT = 0; this._maternalT = 0; }\n\n    if (maternal) {\n      stress = null; this._stress = null;   // 母性覆盖应激链（虎已静止非威胁），清 _stress 防下帧锁 FROZEN\n      const tP = tiger.group.position;\n      const mdx = tP.x - this.group.position.x, mdz = tP.z - this.group.position.z;\n      const md = Math.hypot(mdx, mdz) || 1e-4;\n      this._heading = Math.atan2(mdx, mdz);   // 面向虎\n      if (md > 0.85) {\n        this.state = \"WALK\"; this._timer = 2;   // 主动走近\n        this._target = new THREE.Vector3(tP.x - (mdx / md) * 0.8, 0, tP.z - (mdz / md) * 0.8);\n      } else {\n        this.state = \"IDLE\"; this._target = null; this._timer = 1;\n        const head = this.entity.boneMap.get(\"Head\");   // 舔崽：Head 骨低俯+小幅左右摆（实证通道）\n        if (head) {\n          if (this._headBaseX === undefined) { this._headBaseX = head.rotation.x; this._headBaseY = head.rotation.y; }\n          head.rotation.x = this._headBaseX + 0.42 + Math.sin(time * 2.2) * 0.06;\n          head.rotation.y = this._headBaseY + Math.sin(time * 3.5) * 0.15;\n        }\n        if (this._dialogIntentCd <= 0) {   // 母性 dialog（与常规 dialog 共冷却，不双发）\n          this.mind.signal(\"dialog\", {\n            target: tiger?.mind?.identity?.id || \"tiger-banlan\",\n            context: \"女儿安静卧在身旁，母亲低头舔她理毛\",\n          });\n          this._dialogIntentCd = 8;\n        }\n      }\n    } else if (this._headBaseX !== undefined) {   // 退出母性：复位头骨，交还控制权\n      const head = this.entity.boneMap.get(\"Head\");\n      if (head) { head.rotation.x = this._headBaseX; head.rotation.y = this._headBaseY; }\n      this._headBaseX = undefined;\n    }\n<<<END>>>\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n<<<REPLACE>>>\n    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n    // rabbit-7 蜷卧：resting 时 body 下沉 0.03；耳贴背已由 alert=0/relax=1 实现。\n    // 后肢收拢未做：B_L1/B_R1 后肢骨由 SaltatorialLocomotionController 每帧独占写入（本代禁改该文件），无干净通道。\n    if (MATERNAL_HOME_REST && this.resting && !stress && !maternal) this.group.position.y -= 0.03;\n<<<END>>>\n<<<SEARCH>>>\n    this.stateLabel = stress === \"FLEE\" ? \"逃逸\" : stress === \"FROZEN\" ? \"僵直\" : stress === \"ALERT\" ? \"警觉\" : eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n<<<REPLACE>>>\n    this.stateLabel = maternal ? \"舔崽\" : stress === \"FLEE\" ? \"逃逸\" : stress === \"FROZEN\" ? \"僵直\" : stress === \"ALERT\" ? \"警觉\" : eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n<<<END>>>\n<<<SEARCH>>>\n    const earAlert = stress === \"FROZEN\" ? 0.05 : stress === \"ALERT\" ? 1 : stress === \"FLEE\" ? 1 : this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n    const earRelax = stress === \"FROZEN\" ? 0.95 : stress === \"ALERT\" ? 0 : stress === \"FLEE\" ? 0 : this.resting ? 1 : tigerNear ? 0.9 : 0;\n<<<REPLACE>>>\n    const earAlert = maternal ? 0.35 : stress === \"FROZEN\" ? 0.05 : stress === \"ALERT\" ? 1 : stress === \"FLEE\" ? 1 : this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n    const earRelax = maternal ? 0.25 : stress === \"FROZEN\" ? 0.95 : stress === \"ALERT\" ? 0 : stress === \"FLEE\" ? 0 : this.resting ? 1 : tigerNear ? 0.9 : 0;\n<<<END>>>\n<<<END>>>\n\n补充说明（非补丁）：\n- 互斥已核实：母性激活时 `tigerNear` 恒真（d<1.5<5），`_forage`/`resting` 分支条件 `!tigerNear && !stress` 自然被压制，无需额外改动；母性 dialog 与常规 dialog 共用 `_dialogIntentCd`，不会双发。\n- 退出即回应激：虎一旦移动（平滑速度≥0.15）`_tigerCalmT` 归零，母性帧内退出；同帧应激链已按距离置 FROZEN(d<2)/ALERT(2≤d<5)，符合\"立即退出回 ALERT/FROZEN\"。\n- 待验证项（无工具，未实测）：Head 骨 rotation.x 正方向是否为低俯（绑定姿势约定未在本文件可见）；若画面呈仰头，将 `+0.42` 反号即可，属单点可还原。120s 正式画境 fps/零报错/母性进入次数请监工按 accept_tiger.cjs 流程代跑。"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -21,6 +21,9 @@\n // —— rabbit-7 回滚开关：置 false 即恢复旧行为（tigerNear 单分支：5m 内停下等候，无分级应激链）——\n const STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n \n+// —— rabbit-7 母性/home/resting 回滚开关：置 false 即恢复旧行为（无母性舔崽、home 硬编码(-1,0,4)、resting 无蜷卧下沉）——\n+const MATERNAL_HOME_REST = true;\n+\n export class Rabbit {\n   constructor(scene, config, grove) {\n     this.scene = scene;\n@@ -33,7 +36,25 @@\n     this._heading = Math.random() * Math.PI * 2;\n     this._movingCur = 0;\n     this._gaitCyc = 0;\n-    this.home = new THREE.Vector3(-1, 0, 4); // 溪涧东岸的活动中心（环游不离家太远）\n+    // home 配置化：config.rabbit?.home 数组 [x,y,z] 优先，否则 (-1,0,4)；streamQuery 实证存在（_pickTarget 已用 q.d/q.halfW 判水线）\n+    const _hc = MATERNAL_HOME_REST && Array.isArray(this.config.rabbit?.home) ? this.config.rabbit.home : null;\n+    this.home = _hc ? new THREE.Vector3().fromArray(_hc) : new THREE.Vector3(-1, 0, 4);\n+    if (MATERNAL_HOME_REST) {   // 校验 home 不在溪内，否则 8 方向采样找离岸方向推至安全距离\n+      const q0 = streamQuery(this.home.x, this.home.z);\n+      if (q0.d <= q0.halfW + 1.0) {\n+        let bestA = 0, bestD = q0.d;\n+        for (let i = 0; i < 8; i++) {\n+          const a = i * Math.PI / 4;\n+          const qn = streamQuery(this.home.x + Math.cos(a) * 2, this.home.z + Math.sin(a) * 2);\n+          if (qn.d > bestD) { bestD = qn.d; bestA = a; }\n+        }\n+        for (let r = 0.5; r <= 8; r += 0.5) {\n+          const px = this.home.x + Math.cos(bestA) * r, pz = this.home.z + Math.sin(bestA) * r;\n+          const qp = streamQuery(px, pz);\n+          if (qp.d > qp.halfW + 1.2) { this.home.set(px, 0, pz); break; }\n+        }\n+      }\n+    }\n \n     // 生物生成管线：架构自动识别 SALTATORIAL，编译灰兔毛与跳跃骨骼\n     const family = BIOLOGICAL_TAXONOMY.LAGOMORPHA.LEPORIDAE;\n@@ -145,6 +166,52 @@\n       this._target = null;\n       this.state = \"IDLE\";\n       this._timer = Math.max(this._timer, 0.5);\n+    }\n+\n+    // —— rabbit-7 母性：虎 d<1.5 且静止(位置速度<0.15)>3s 且非 FLEE/威胁未积满 → 母亲走近至 0.8m 舔崽 ——\n+    // 头骨通道实证：rabbitInk.js 用 B.get(\"Head\") 挂眼鼻须 → Head 骨真实存在；Saltatorial 控制器不写 Head，可安全独占。\n+    let maternal = false;\n+    if (MATERNAL_HOME_REST && tigerVisible) {\n+      if (!this._prevTigerPos) this._prevTigerPos = new THREE.Vector3().copy(tiger.group.position);\n+      const tSpd = tiger.group.position.distanceTo(this._prevTigerPos) / Math.max(dt, 1e-4);\n+      this._tigerSpd = (this._tigerSpd ?? 0) + (tSpd - (this._tigerSpd ?? 0)) * Math.min(dt * 10, 1);\n+      this._prevTigerPos.copy(tiger.group.position);\n+      this._tigerCalmT = (this._tigerSpd ?? 0) < 0.15 ? (this._tigerCalmT ?? 0) + dt : 0;\n+      if (tigerDistance < 1.5 && this._tigerCalmT > 3.0 && this._stress !== \"FLEE\" && (this._threatT ?? 0) < 0.3) {\n+        maternal = true;\n+        this._maternalT = (this._maternalT ?? 0) + dt;\n+      } else this._maternalT = 0;\n+    } else { this._prevTigerPos = null; this._tigerSpd = 0; this._tigerCalmT = 0; this._maternalT = 0; }\n+\n+    if (maternal) {\n+      stress = null; this._stress = null;   // 母性覆盖应激链（虎已静止非威胁），清 _stress 防下帧锁 FROZEN\n+      const tP = tiger.group.position;\n+      const mdx = tP.x - this.group.position.x, mdz = tP.z - this.group.position.z;\n+      const md = Math.hypot(mdx, mdz) || 1e-4;\n+      this._heading = Math.atan2(mdx, mdz);   // 面向虎\n+      if (md > 0.85) {\n+        this.state = \"WALK\"; this._timer = 2;   // 主动走近\n+        this._target = new THREE.Vector3(tP.x - (mdx / md) * 0.8, 0, tP.z - (mdz / md) * 0.8);\n+      } else {\n+        this.state = \"IDLE\"; this._target = null; this._timer = 1;\n+        const head = this.entity.boneMap.get(\"Head\");   // 舔崽：Head 骨低俯+小幅左右摆（实证通道）\n+        if (head) {\n+          if (this._headBaseX === undefined) { this._headBaseX = head.rotation.x; this._headBaseY = head.rotation.y; }\n+          head.rotation.x = this._headBaseX + 0.42 + Math.sin(time * 2.2) * 0.06;\n+          head.rotation.y = this._headBaseY + Math.sin(time * 3.5) * 0.15;\n+        }\n+        if (this._dialogIntentCd <= 0) {   // 母性 dialog（与常规 dialog 共冷却，不双发）\n+          this.mind.signal(\"dialog\", {\n+            target: tiger?.mind?.identity?.id || \"tiger-banlan\",\n+            context: \"女儿安静卧在身旁，母亲低头舔她理毛\",\n+          });\n+          this._dialogIntentCd = 8;\n+        }\n+      }\n+    } else if (this._headBaseX !== undefined) {   // 退出母性：复位头骨，交还控制权\n+      const head = this.entity.boneMap.get(\"Head\");\n+      if (head) { head.rotation.x = this._headBaseX; head.rotation.y = this._headBaseY; }\n+      this._headBaseX = undefined;\n     }\n     this._dialogIntentCd = Math.max(0, this._dialogIntentCd - dt);\n     const dialogStart = this.config.dialog?.startDistance ?? 2.0;\n@@ -279,6 +346,9 @@\n       groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n     // rabbit-7 应激体态：FROZEN 呼吸加快（高频微起伏）；ALERT 后肢跺脚（周期 y 下压脉冲）\n     if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n+    // rabbit-7 蜷卧：resting 时 body 下沉 0.03；耳贴背已由 alert=0/relax=1 实现。\n+    // 后肢收拢未做：B_L1/B_R1 后肢骨由 SaltatorialLocomotionController 每帧独占写入（本代禁改该文件），无干净通道。\n+    if (MATERNAL_HOME_REST && this.resting && !stress && !maternal) this.group.position.y -= 0.03;\n     if (stress === \"ALERT\") {\n       const th = time % 0.85;\n       if (th < 0.14) this.group.position.y -= 0.013 * Math.sin((th / 0.14) * Math.PI);\n@@ -286,11 +356,11 @@\n     if (LEAP_CURVE) this.group.rotation.x = leapPitch * moving; // 躯干俯仰：蓄力/落地前倾、腾空后仰拉伸\n \n     if (eating) this.group.position.y += Math.abs(Math.sin(time * 9)) * 0.012; // 啃食点头\n-    this.stateLabel = stress === \"FLEE\" ? \"逃逸\" : stress === \"FROZEN\" ? \"僵直\" : stress === \"ALERT\" ? \"警觉\" : eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n+    this.stateLabel = maternal ? \"舔崽\" : stress === \"FLEE\" ? \"逃逸\" : stress === \"FROZEN\" ? \"僵直\" : stress === \"ALERT\" ? \"警觉\" : eating ? `啃${fg.label ?? \"竹\"}` : this._forage ? \"觅竹\" : moving > 0.3 ? \"蹦跳\" : this.resting ? \"安歇\" : \"驻足\";\n     this.entity.setBehaviorState(moving > 0.3 ? \"WALK\" : \"IDLE\");\n     // rabbit-7：耳态接入应激链——FROZEN 耳后压(alert低/relax高)、ALERT/FLEE 耳前竖(alert高/relax低)\n-    const earAlert = stress === \"FROZEN\" ? 0.05 : stress === \"ALERT\" ? 1 : stress === \"FLEE\" ? 1 : this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n-    const earRelax = stress === \"FROZEN\" ? 0.95 : stress === \"ALERT\" ? 0 : stress === \"FLEE\" ? 0 : this.resting ? 1 : tigerNear ? 0.9 : 0;\n+    const earAlert = maternal ? 0.35 : stress === \"FROZEN\" ? 0.05 : stress === \"ALERT\" ? 1 : stress === \"FLEE\" ? 1 : this.resting ? 0 : tigerNear ? 0.1 : moving > 0.3 ? 1 : 0.55;\n+    const earRelax = maternal ? 0.25 : stress === \"FROZEN\" ? 0.95 : stress === \"ALERT\" ? 0 : stress === \"FLEE\" ? 0 : this.resting ? 1 : tigerNear ? 0.9 : 0;\n     this.entity.tick({ time, dt, gait: this._gaitCyc, moving, alert: earAlert, relax: earRelax });\n   }\n }\n",
+  "summary": "PLAN:\n1. 核实：`streamQuery` 真实存在（environment.js 已导入，`_pickTarget` 在用 `q.d/q.halfW`）；`Head` 骨真实存在（rabbitInk.js `B.get(\"Head\")` 挂眼鼻须），Saltatorial 控制器不写 Head，可安全独占。\n2. 加 `MATERNAL_HOME_REST` 开关（false=原行为）；home 取 `config.rabbit?.home` 数组，streamQuery 校验溪内则 8 向采样推岸。\n3. 母性：虎 d<1.5 + 位置速度<0.15 持续>3s + 非FLEE/威胁<0.3 → 覆盖应激链，走近至 0.8m，Head 骨低俯+左右摆舔崽+dialog；虎动即退。\n4. resting 蜷卧：body y-0.03 + 耳贴背（alert=0/relax=1 已有）；后肢收拢不做——B_L1/B_R1 由 SaltatorialLocomotionController 每帧独占写入，本代禁改该文件，无干净通道。\n5. 回滚：`MATERNAL_HOME_REST=false` 即还原全部三件。\n6. 本环境无可调用工具，120s 正式画境验收（fps/零报错/母性进入次数）需监工代跑，补丁内已留 `stateLabel=\"舔崽\"` 可计数。",
+  "issue": {
+    "id": "rabbit-7",
+    "dimension": "habit",
+    "title": "虎靠近只会'停下'，缺兔科应激链与母性动作，home 还硬编码",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "// 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）"
+    },
+    "why_wrong": "兔科的第一反应是僵直冻结(freeze)→耳后压→后肢跺脚报警(thumping)→若威胁持续则爆跳逃逸(flee)，这是捕食者-猎物关系里最经典的行为链，也是画面里最有戏剧性的动作。现在无论虎走多近，母亲都只是把 _timer 顶到 0.5 然后站着，等于把'母亲'写成了路障。另外 `this.home = new THREE.Vector3(-1, 0, 4)` 硬编码且未用 streamQuery 校验，一旦溪涧改道母亲的活动中心可能落在水里；resting 安歇也没有蜷卧姿态，只是停止移动。",
+    "goal": "做出分级应激与母性互动，让'母亲'这个角色有戏。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update / _pickTarget",
+      "approach": "1) tigerNear 拆三级：d<2.0 → FROZEN（停一切、呼吸频率×2、耳后压 alert=-1）；2.0≤d<5.0 → ALERT（耳前竖、每 1.2s 回头一次、后肢 thump 三连击：group.position.y -=0.012 并触发地面涟漪）；虎逼近速度>1.2m/s 且 d<3 持续 0.8s → FLEE（复用 rabbit-1 的腾空曲线，高度×1.6、速度×1.8，连跳 3 次逃离后回 FROZEN）。2) 母性：虎在 1.5m 内静止>3s → 母亲主动走近到 0.8m，头骨低俯+小幅左右摆做'舔崽'，再触发 dialog。3) `this.home = config.rabbit?.home ? new THREE.Vector3().fromArray(config.rabbit.home) : new THREE.Vector3(-1,0,4)`，并用 streamQuery 校验 d>halfW+1，否则沿溪岸投影修正。4) resting 时加蜷卧姿态（body y-0.03、后肢收拢、耳贴背）。",
+      "visible_effect": "虎走近时兔子先僵住、耳朵慢慢向后压平，再开始急促跺脚；虎快速扑近它会猛地窜出去；虎安静待在旁边时，母亲会自己凑过来低头蹭她——母女戏一下就有了。",
+      "priority": 2,
+      "risk": "中。新增状态需与 attachAgentMind 的 dialog 信号、Interactive Engine 的 _forage/resting 互斥，避免 FLEE 与觅食抢状态；回滚点=保留原 tigerNear 单分支，新逻辑用 config.rabbit.stress!==false 开关包裹。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "g16已晋升正式画境125秒验收:fps59.6 maxFrame766.6 over100=1 零报错 WALK17抵达9超时0卡死0 labels含警觉/僵直/驻足/蹦跳/觅竹 stressCounts ALERT6 FROZEN12 stressSecs ALERT45 FROZEN12.25 minTigerD1.99 maxTigerD12.97 earL[-0.642,0.555] BL1真实范围;FLEE本轮未触发(虎逼近速度条件未满足,保留项)。截图62s兔耳竖起前肢落地、双虎在后未受影响,125s后石头透空孔可见。勿回退WALK_BUDGET/LEAP_CURVE/BELLY_LINE/FOG_LIGHT/REAL_BONE_KEYS/EAR_CUP_V2/STRESS_CHAIN/分派三元。",
+  "notes": "监工最高优先级:本代只改 frontend/js/rabbit.js 做 rabbit-7 剩余三件,不要重做应激链。1)母性:虎在1.5m内静止>3s且非FLEE/FROZEN威胁时,母亲主动走近到0.8m,头低俯+小幅左右摆做舔崽(先核实头骨/实体通道,无通道则用group pitch/yaw小幅并写明),触发dialog,与STRESS_CHAIN/_forage/resting互斥,虎移动或逼近立即退出回ALERT/FROZEN。2)home配置化:config.rabbit?.home数组优先否则(-1,0,4),先核实streamQuery/grove溪涧查询符号真实存在再用,不存在写BLOCKED证据不要假设;校验home不在溪内否则沿岸投影修正。3)resting蜷卧:body y-0.03、耳贴背(alert低relax高)、后肢收拢(无骨通道则只做y+耳并写明)。独立回滚开关MATERNAL_HOME_REST(关=原行为)。≤3补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/母性进入次数。不要动rabbitInk/Saltatorial/BioEntityMesh。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g17-mxmcuw89/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g16-mxmcbcaq/tiger.html",
+  "createdAt": "2026-12-13T21:27:59.913Z",
+  "finishedAt": "2026-12-13T21:33:26.026Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 14038
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18679
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/BioEntityMesh.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js",
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 74,
+      "removed": 4,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T21:39:53.518Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmda6ul"
+  }
+}

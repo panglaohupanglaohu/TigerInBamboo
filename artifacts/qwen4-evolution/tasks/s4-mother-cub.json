@@ -1,0 +1,4 @@
+{"allowed":["frontend/js/config.js","frontend/js/tiger.js","frontend/js/main.js","frontend/js/ui.js","frontend/tiger.html","frontend/js/interactive/InteractiveEngine.js","frontend/js/interactive/hud.js"],
+ "context":[{"path":"frontend/js/main.js","ranges":[[49,120],[190,280]]},{"path":"frontend/js/tiger.js","ranges":[[121,230],[448,520]]},{"path":"frontend/js/config.js","ranges":[[1,90],[165,180]]},{"path":"frontend/js/ui.js","between":["export function updateAgentPanel","^}"]},{"path":"frontend/tiger.html","ranges":[[37,55]]},{"path":"frontend/js/interactive/InteractiveEngine.js","grep":"actors|this\\.tiger|snapshot|preyList","cut":200}],
+ "test":"node --input-type=module --check < frontend/js/tiger.js && node --input-type=module --check < frontend/js/main.js && node --input-type=module --check < frontend/js/ui.js && node --input-type=module --check < frontend/js/config.js && node artifacts/qwen4-evolution/acceptance/test_s4_cub.cjs",
+ "max_tokens":20000}

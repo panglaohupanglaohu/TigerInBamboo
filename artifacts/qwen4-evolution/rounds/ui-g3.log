@@ -1,0 +1,7 @@
+{
+ "elapsed_s": 124,
+ "job": "进化任务\nPOST /api/evolution/evolve\ntiger-skin-g3-mxj9exb6\n状态 selfhealing\n进度 60%\n01:28:17\nqueued\n01:28:17\nreading source files\n01:28:17\nread 1 file(s)\n01:28:17\nasking Qwen4 for a patch\n01:30:16\npatch apply failed: frontend/assets/swampTiger/tigerSkinV3.js SEARCH matched 0 times (need exactly 1)\n第 1 轮\n耗时 —\nfinish_reason: stop",
+ "errors": [
+  "console Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

@@ -1,0 +1,37 @@
+监工说明：上一轮起你看不到自己写的 evolution-api.mjs 是监工的疏忽，现在已把当前文件全文附在上方，请在其基础上用 PATCH 修复（不要整体重写，除非必要）。
+验收用的假 Qwen4 返回的 message.content 原样如下（JSON 字符串，
+ 为换行）：
+const ok=`PLAN: 测试补丁\n<<<PATCH frontend/js/tiger.js>>>\n<<<SEARCH>>>\nexport class Tiger {\n<<<REPLACE>>>\nexport class Tiger { // evo-mock-ok\n<<<END>>>\nDONE`;
+验收输出：
+PASS state 返回资产与诊断
+PASS state 含 generations 与 plan.vision
+FAIL overlay base 回落原文件
+  /frontend/evo/base/js/tiger.js → 404 "404 /private/tmp/tib-evo-test/js/tiger.js"
+FAIL overlay base/tiger.html
+PASS 目录穿越被拒
+PASS 原静态路由仍工作
+PASS 原 /api/llm/status 仍工作
+PASS 未知资产 404
+PASS evolve 返回 202 + genId
+FAIL 进化任务完成 status=done (实际 failed no patch applied after 3 round(s))
+  job 诊断: {"stage_log":[{"t":"2026-12-11T16:42:30.968Z","msg":"queued"},{"t":"2026-12-11T16:42:30.969Z","msg":"reading source files"},{"t":"2026-12-11T16:42:30.970Z","msg":"read 1 file(s)"},{"t":"2026-12-11T16:42:30.970Z","msg":"asking Qwen4 for a patch"},{"t":"2026-12-11T16:42:30.981Z","msg":"no patch block parsed (round 1)"},{"t":"2026-12-11T16:42:30.984Z","msg":"no patch block parsed (round 2)"},{"t":"2026-12-11T16:42:30.985Z","msg":"no patch block parsed (round 3)"},{"t":"2026-12-11T16:42:30.985Z","msg":"failed: no patch applied after 3 round(s)"}],"attempts":[{"applied":[],"check":{"ok":false}},{"applied":[],"check":{"ok":false}},{"applied":[],"check":{"ok":false}}]}
+FAIL generation diff 含补丁
+FAIL generation files 列出改动文件
+FAIL 候选代覆盖层返回改后文件
+FAIL 候选代未改文件回落原文件
+PASS 预览阶段原文件未改动
+FAIL 语法闸门触发自修复后成功 (attempts=3, status=failed)
+FAIL promote 写回原文件
+FAIL promote 生成备份目录
+FAIL state.live 记录晋升
+PASS rollback 字节级恢复原文件
+PASS score 写入
+PASS state.scores 可读回
+PASS IE 快照缓存往返
+PASS 审计日志存在
+
+服务端输出末尾:
+static-server: http://localhost:8942/ root=/private/tmp/tib-evo-test qwen=http://127.0.0.1:8081
+
+
+11 项失败

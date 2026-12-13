@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger environment g10 merge</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"environment","issueId":"environment-1","parent":"environment-g9-mxm2u7lc",
+"evidence":"合并债:environment-g1-mxkb6hge(environment-1地形河床+远山,父本base,+234/-4)因并行启动不在晋升链;正式版已到environment-g9(太湖石TAIHU_V3真贯穿孔+TAIHU_V2+雪覆盖,GROUND_SEG=300岸带)。监工核正式environment.js 87345B:无FarRidges/RingGeometry远山层,GROUND_SHORE_BANDS岸带已有。plants-dialog-g8已晋升125秒fps60零报错、风遥测amp0.28 moving:true 13丛。勿回退g8/g9石头与雪、勿动其它资产。",
+"notes":"监工最高优先级:把g1合并进现正式g9——只改frontend/js/environment.js。①补_buildFarRidges远山层叠(2-3圈,雾中由深到淡,独立回滚开关FAR_RIDGES);②贴涧条带:先核现GROUND_SEG300岸带是否已解决涧岸转折,已解决就不要重复造条带/不要降段数,只补缺口并在summary写明核实结果;未解决才加条带且高程取groundHeight同源。保留TAIHU_V2/V3、雪覆盖、groundHeight/streamQuery导出签名逐字不变。≤4补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/远山可见。不要测试网页,不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

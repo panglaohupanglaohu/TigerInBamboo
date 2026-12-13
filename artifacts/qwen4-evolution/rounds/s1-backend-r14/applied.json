@@ -1,0 +1,14 @@
+[
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "import {execFile} from 'child_process';"
+ },
+ {
+  "path": "tools/static-server.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  const evo=resolveEvoPath(pathname);"
+ }
+]

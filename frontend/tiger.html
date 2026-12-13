@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>竹虎溪涧图 · 世界古典美术拟生平台</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/ie.css" />
 </head>
 <body class="scene-page">
   <canvas id="stage"></canvas>
@@ -25,6 +26,7 @@
       <button data-preset="stream" class="preset">溪涧</button>
     </div>
     <div class="hud-group">
+      <button id="dialog-toggle" class="preset" type="button" aria-pressed="false">▶ 开始对话</button>
       <button id="bgm-toggle" class="preset">♪ 静音</button>
       <a class="preset link" href="home.html">展厅</a>
       <a class="preset link" href="lab.html" target="_blank">物种实验室</a>
@@ -83,5 +85,6 @@
   <div id="loading">铺 纸 研 墨 …</div>
 
   <script type="module" src="js/main.js"></script>
+   <script type="module" src="js/evolution/stageLink.js"></script>
 </body>
 </html>

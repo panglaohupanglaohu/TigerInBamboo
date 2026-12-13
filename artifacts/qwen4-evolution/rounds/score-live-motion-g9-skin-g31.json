@@ -1,0 +1,36 @@
+{
+  "live": {
+    "skin": "tiger-skin-g31-mxjt7awu (403ddee7…)",
+    "motion": "tiger-motion-g9-mxjtg24h (e3d25273…)"
+  },
+  "scoredAt": "2026-12-12T10:58+08:00",
+  "run": "multi_pounce_score2.cjs: 2 real pounces via _beginPounce (pheasants exhausted after 2), ~12s land/recover each, +30s settle, snow",
+  "obs": {
+    "momSide": "完整，四肢清楚，无头身断开",
+    "momTop": "俯视躯干仍偏细长、分段鼓包感，尾笔直——可疑拉长未完全排除",
+    "cubSide": "完整，跟在母虎后方",
+    "dist": "8.4-9.6m",
+    "nan": false,
+    "pageerrors": 0
+  },
+  "tigerSpecial": {
+    "model": 12,
+    "material": 7,
+    "color": 7,
+    "skeleton": 11,
+    "motion": 12,
+    "habit": 11,
+    "follow": 4,
+    "total": 64,
+    "pass": false,
+    "gates": {
+      "motion_ge17": false,
+      "habit_ge13": false,
+      "follow_ge13": false,
+      "dist_le3_majority": false,
+      "zero_visible_breakage": "side OK after 2 pounces; top-view elongation suspicious"
+    }
+  },
+  "verdict": "FAIL",
+  "qwen4_finding": "motion-g9 自查出姿态 += 跨帧累积（扑食后拉长/缩腿/头身分离），改为记账撤销+限幅；症状与用户 10:48 描述一致"
+}

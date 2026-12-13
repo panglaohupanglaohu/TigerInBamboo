@@ -1,0 +1,224 @@
+{
+  "genId": "tiger-skin-g40-mxk2gpx1",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 40,
+  "parent": "tiger-skin-g37-mxjxgqo9",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T07:01:30.037Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T07:01:30.038Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T07:01:30.038Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T07:01:30.039Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T07:06:15.051Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T07:06:15.104Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T07:06:15.107Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 285011,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 23880,
+        "completion_tokens": 34274,
+        "total_tokens": 58154,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 31815
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 108405,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因B：bodyD 把旧 body 缩放均值写入 root 骨骼，而腿 IK 目标（pawRest+delta）未同步缩放，扑食累积漂移→躯干拉长、腿显短。改为 bodyD 只保留旋转+平移、缩放强制 1（蒙皮 rest 已是正确尺寸；幼虎缩放在虎组根节点，tigerLocal 已扣除）。\n2. 根因C：IK 目标无距离上限，旧骨骼拉伸时目标无限外移把腿拉向不可达点。在腿 IK 循环内把 target 相对肩点 S 钳到 0.97*(L1+L2)（与 over 计算同一上限）。\n3. 隐患A：drive 开头已先 tiger.updateWorldMatrix 再求逆，补注释固化\"inv 与虎组变换同一时刻、guardCheck 复用同一 inv\"约束。\n4. 按验收要求把 guard 计数挂到 tiger.userData.tigerV3.guard 供长跑读数。\n5. 回滚：本轮新增开关 ?tiger=nogrowfix 一键关闭 B+C 两处改动；原有全部 ?tiger=no* 开关保留不动。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 回滚开关：URL 带 ?tiger=noguardfix2 时，本轮\"延迟炸开\"根因修复二（guard 漂移检查改用虎局部坐标系 + rest 漂移计入 bodyA）全部关闭\nconst GUARD_FIX2_ON = !(typeof location !== 'undefined' && /tiger=noguardfix2/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<REPLACE>>>\n// 回滚开关：URL 带 ?tiger=noguardfix2 时，本轮\"延迟炸开\"根因修复二（guard 漂移检查改用虎局部坐标系 + rest 漂移计入 bodyA）全部关闭\nconst GUARD_FIX2_ON = !(typeof location !== 'undefined' && /tiger=noguardfix2/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=nogrowfix 时，本轮\"坐标累积拉长\"根因修复（bodyD 缩放剥离 + IK 目标钳制）全部关闭\nconst GROW_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogrowfix/.test(location.search || ''));\n// 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\nconst DT_MAX = 0.05;\n<<<END>>>\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n    // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n    dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n    tiger.updateWorldMatrix(true, false);\n    const inv = tiger.matrixWorld.clone().invert();\n<<<REPLACE>>>\n  const drive = (dt, t) => {\n    // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n    dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n    // 隐患A核对（本轮）：inv 必须在虎组变换定稿后现算。tiger.userData.update 先跑\n    // motion/family（改虎组位置/朝向）再跑本 drive；此处先 updateWorldMatrix(true,false)\n    // 把虎组最新世界矩阵定稿再求逆。guardCheck 与 setBoneTigerLocal 全程复用同一 inv，\n    // 保证骨骼局部变换与虎组位移取自同一时刻，杜绝逐帧累积的坐标误差。\n    tiger.updateWorldMatrix(true, false);\n    const inv = tiger.matrixWorld.clone().invert();\n<<<END>>>\n<<<SEARCH>>>\n    if (RIG_FIX_ON) {\n      // 旧关节的非均匀缩放会被整只蒙皮继承 → 母虎拉成细长柱、幼虎压扁贴地。\n      // 只保留三轴均值的均匀缩放，丢弃各轴差异（姿态/步态不受影响）。\n      const bp = new THREE.Vector3(), bq = new THREE.Quaternion(), bs = new THREE.Vector3();\n      bodyD.decompose(bp, bq, bs);\n      let avg;\n      if (SKIN_FIX_ON) {\n        // 列长度求均匀缩放：旧 body 组的剪切/负缩放不再被 decompose 误读成单向拉伸\n        const e = bodyD.elements;\n        const colLen = i => Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]);\n        const lens = [colLen(0), colLen(1), colLen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n        avg = lens.length ? lens.reduce((a, v) => a + v, 0) / lens.length : (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n      } else avg = (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n      const k = THREE.MathUtils.clamp(Number.isFinite(avg) && avg > 0 ? avg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n      bodyD.compose(bp, bq, new THREE.Vector3(k, k, k));\n    }\n<<<REPLACE>>>\n    if (RIG_FIX_ON) {\n      // 旧关节的非均匀缩放会被整只蒙皮继承 → 母虎拉成细长柱、幼虎压扁贴地。\n      const bp = new THREE.Vector3(), bq = new THREE.Quaternion(), bs = new THREE.Vector3();\n      bodyD.decompose(bp, bq, bs);\n      if (GROW_FIX_ON) {\n        // 隐患B修复（本轮，?tiger=nogrowfix 可回滚）：bodyD 只保留旋转+平移，缩放强制为 1。\n        // 理由：蒙皮 rest 已是正确尺寸；旧 body 的缩放随扑食累积漂移时，躯干根骨骼放大\n        // 而腿 IK 目标（pawRest+delta）不动 → 躯干拉长、腿显短（正是截图形态）。\n        // 幼虎的缩小挂在虎组根节点上，tigerLocal 已扣除，不影响此处。\n        bodyD.compose(bp, bq, new THREE.Vector3(1, 1, 1));\n      } else {\n        // 回滚路径：保留三轴均值的均匀缩放，丢弃各轴差异（姿态/步态不受影响）。\n        let avg;\n        if (SKIN_FIX_ON) {\n          // 列长度求均匀缩放：旧 body 组的剪切/负缩放不再被 decompose 误读成单向拉伸\n          const e = bodyD.elements;\n          const colLen = i => Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]);\n          const lens = [colLen(0), colLen(1), colLen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n          avg = lens.length ? lens.reduce((a, v) => a + v, 0) / lens.length : (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n        } else avg = (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n        const k = THREE.MathUtils.clamp(Number.isFinite(avg) && avg > 0 ? avg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n        bodyD.compose(bp, bq, new THREE.Vector3(k, k, k));\n      }\n    }\n<<<END>>>\n<<<SEARCH>>>\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; } };\n  tiger.userData.tigerV3 = api;\n<<<REPLACE>>>\n  // guard 计数暴露给监工长跑验收：tiger.userData.tigerV3.guard 读数应为 0 或个位数\n  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, setMood: m => { state.mood = m; state.moodT = 0; } };\n  tiger.userData.tigerV3 = api;\n<<<END>>>\n<<<SEARCH>>>\n    for (const { L, target, sw, cOff } of plans) {\n      if (!bones[L.a] || !bones[L.b] || !bones[L.c] || !bones[L.paw]) continue;\n      const S = P(tigerLocal(bones[L.a], inv));\n      // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n      if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n      let cPos = target.clone().add(cOff);\n<<<REPLACE>>>\n    for (const { L, target, sw, cOff } of plans) {\n      if (!bones[L.a] || !bones[L.b] || !bones[L.c] || !bones[L.paw]) continue;\n      const S = P(tigerLocal(bones[L.a], inv));\n      // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n      if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n      // 隐患C修复（本轮，?tiger=nogrowfix 可回滚）：IK 目标相对肩点钳制。\n      // 旧骨骼一旦拉伸，target 无限外移，腿骨被拉向不可达点 → 腿变短截/身体拉长。\n      // 上限与 over 计算一致取 0.97*(L1+L2)，直接落到 target 本身。\n      if (GROW_FIX_ON) {\n        const maxReach = 0.97 * (L.L1 + L.L2);\n        const toT = target.clone().sub(S);\n        const dT = toT.length();\n        if (Number.isFinite(dT) && dT > maxReach) target.copy(S).addScaledVector(toT, maxReach / dT);\n      }\n      let cPos = target.clone().add(cOff);\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -45,6 +45,10 @@\n const GUARD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noguardfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=noghost 时，墨线外壳不跟随蒙皮网格局部变换（退回改动前行为）\n const GHOST_FIX_ON = !(typeof location !== 'undefined' && /tiger=noghost/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=noguardfix2 时，本轮\"延迟炸开\"根因修复二（guard 漂移检查改用虎局部坐标系 + rest 漂移计入 bodyA）全部关闭\n+const GUARD_FIX2_ON = !(typeof location !== 'undefined' && /tiger=noguardfix2/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=nogrowfix 时，本轮\"坐标累积拉长\"根因修复（bodyD 缩放剥离 + IK 目标钳制）全部关闭\n+const GROW_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogrowfix/.test(location.search || ''));\n // 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\n const DT_MAX = 0.05;\n \n@@ -546,7 +550,7 @@\n   let geoSnap = null;\n   if (skinMesh && skinMesh.geometry && skinMesh.geometry.attributes && skinMesh.geometry.attributes.position) geoSnap = Float32Array.from(skinMesh.geometry.attributes.position.array);\n \n-  function guardCheck(dt, inv) {\n+  function guardCheck(dt, inv, bodyA) {\n     if (!GUARD_ON) return;\n     root.updateMatrixWorld(true);\n     let badCount = 0;\n@@ -557,18 +561,29 @@\n       if (!bad) {\n         const g = goodT.get(b);\n         if (g) {\n-          // 坐标系修正：GUARD_FIX_ON 时用世界坐标 wp 比较漂移。\n-          // 旧代码误用局部坐标 g.p 与世界坐标 e[12..14] 比较，虎远离原点时所有骨骼每帧都误判为漂移，\n-          // 触发连锁回滚 → 多次扑食后累积炸开（拉长/碎片/头糊）。\n-          const d = (GUARD_FIX_ON && g.wp)\n-            ? Math.hypot(e[12] - g.wp.x, e[13] - g.wp.y, e[14] - g.wp.z)\n-            : Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z);\n+          // 坐标系修正二（GUARD_FIX2_ON）：漂移检查改用虎局部坐标系。\n+          // 旧代码用世界坐标比较：虎在世界中移动时所有骨骼世界坐标每帧都变，\n+          // 扑食等快速移动会让正常位移超过 DRIFT_MAX → 全骨骼误判漂移 → 连锁回滚 → 延迟炸开。\n+          // 虎局部坐标系已扣除虎的世界位移，只剩动画本身的骨骼运动，DRIFT_MAX 足够。\n+          let d;\n+          if (GUARD_FIX2_ON && g.tl) {\n+            tigerLocal(b, inv, _gm);\n+            d = Math.hypot(_gm.elements[12] - g.tl.x, _gm.elements[13] - g.tl.y, _gm.elements[14] - g.tl.z);\n+          } else if (GUARD_FIX_ON && g.wp) {\n+            d = Math.hypot(e[12] - g.wp.x, e[13] - g.wp.y, e[14] - g.wp.z);\n+          } else {\n+            d = Math.hypot(e[12] - g.p.x, e[13] - g.p.y, e[14] - g.p.z);\n+          }\n           if (d > DRIFT_MAX) bad = true;\n         }\n       }\n       if (!bad && rest[nm]) {\n         tigerLocal(b, inv, _gm);\n-        const r = rest[nm].elements, d = Math.hypot(_gm.elements[12] - r[12], _gm.elements[13] - r[13], _gm.elements[14] - r[14]);\n+        // 坐标系修正二（GUARD_FIX2_ON）：rest 漂移检查计入 bodyA。\n+        // 旧代码只跟 rest 比较：bodyD/bodyA 的大位移（扑食时躯干前后移动）会让所有骨骼\n+        // 与 rest 的距离超过 REST_DRIFT_MAX → 全骨骼误判 → 整只虎复位 rest → 拉长/碎片。\n+        const ref = (GUARD_FIX2_ON && bodyA) ? _m.copy(bodyA).multiply(rest[nm]) : rest[nm];\n+        const r = ref.elements, d = Math.hypot(_gm.elements[12] - r[12], _gm.elements[13] - r[13], _gm.elements[14] - r[14]);\n         if (d > REST_DRIFT_MAX) bad = true;\n       }\n       if (bad) {\n@@ -580,7 +595,8 @@\n         b.updateMatrixWorld(true);\n       } else {\n         if (failT.get(b)) failT.set(b, 0);\n-        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone(), wp: GUARD_FIX_ON ? new THREE.Vector3(e[12], e[13], e[14]) : null });\n+        const tl = GUARD_FIX2_ON ? new THREE.Vector3().setFromMatrixPosition(tigerLocal(b, inv, _gm)) : null;\n+        goodT.set(b, { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone(), wp: GUARD_FIX_ON ? new THREE.Vector3(e[12], e[13], e[14]) : null, tl });\n       }\n     }\n     guard.bad = badCount;\n@@ -606,12 +622,17 @@\n   const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0,\n     // 眼：眨眼状态机 + 注视残差（回滚：EYE_ON=false 即整块失效）\n     blinkPhase: 'idle', blinkV: 0, blinkT: 1.4, gaze: new THREE.Vector2(0, 0), headYaw: 0 };\n-  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, setMood: m => { state.mood = m; state.moodT = 0; } };\n+  // guard 计数暴露给监工长跑验收：tiger.userData.tigerV3.guard 读数应为 0 或个位数\n+  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, setMood: m => { state.mood = m; state.moodT = 0; } };\n   tiger.userData.tigerV3 = api;\n \n   const drive = (dt, t) => {\n     // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n     dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n+    // 隐患A核对（本轮）：inv 必须在虎组变换定稿后现算。tiger.userData.update 先跑\n+    // motion/family（改虎组位置/朝向）再跑本 drive；此处先 updateWorldMatrix(true,false)\n+    // 把虎组最新世界矩阵定稿再求逆。guardCheck 与 setBoneTigerLocal 全程复用同一 inv，\n+    // 保证骨骼局部变换与虎组位移取自同一时刻，杜绝逐帧累积的坐标误差。\n     tiger.updateWorldMatrix(true, false);\n     const inv = tiger.matrixWorld.clone().invert();\n     // body: rigid delta of the old body group\n@@ -631,19 +652,27 @@\n     }\n     if (RIG_FIX_ON) {\n       // 旧关节的非均匀缩放会被整只蒙皮继承 → 母虎拉成细长柱、幼虎压扁贴地。\n-      // 只保留三轴均值的均匀缩放，丢弃各轴差异（姿态/步态不受影响）。\n       const bp = new THREE.Vector3(), bq = new THREE.Quaternion(), bs = new THREE.Vector3();\n       bodyD.decompose(bp, bq, bs);\n-      let avg;\n-      if (SKIN_FIX_ON) {\n-        // 列长度求均匀缩放：旧 body 组的剪切/负缩放不再被 decompose 误读成单向拉伸\n-        const e = bodyD.elements;\n-        const colLen = i => Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]);\n-        const lens = [colLen(0), colLen(1), colLen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n-        avg = lens.length ? lens.reduce((a, v) => a + v, 0) / lens.length : (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n-      } else avg = (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n-      const k = THREE.MathUtils.clamp(Number.isFinite(avg) && avg > 0 ? avg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n-      bodyD.compose(bp, bq, new THREE.Vector3(k, k, k));\n+      if (GROW_FIX_ON) {\n+        // 隐患B修复（本轮，?tiger=nogrowfix 可回滚）：bodyD 只保留旋转+平移，缩放强制为 1。\n+        // 理由：蒙皮 rest 已是正确尺寸；旧 body 的缩放随扑食累积漂移时，躯干根骨骼放大\n+        // 而腿 IK 目标（pawRest+delta）不动 → 躯干拉长、腿显短（正是截图形态）。\n+        // 幼虎的缩小挂在虎组根节点上，tigerLocal 已扣除，不影响此处。\n+        bodyD.compose(bp, bq, new THREE.Vector3(1, 1, 1));\n+      } else {\n+        // 回滚路径：保留三轴均值的均匀缩放，丢弃各轴差异（姿态/步态不受影响）。\n+        let avg;\n+        if (SKIN_FIX_ON) {\n+          // 列长度求均匀缩放：旧 body 组的剪切/负缩放不再被 decompose 误读成单向拉伸\n+          const e = bodyD.elements;\n+          const colLen = i => Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]);\n+          const lens = [colLen(0), colLen(1), colLen(2)].filter(v => Number.isFinite(v) && v > 1e-6);\n+          avg = lens.length ? lens.reduce((a, v) => a + v, 0) / lens.length : (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n+        } else avg = (Math.abs(bs.x) + Math.abs(bs.y) + Math.abs(bs.z)) / 3;\n+        const k = THREE.MathUtils.clamp(Number.isFinite(avg) && avg > 0 ? avg : 1, BONE_SCALE_MIN, BONE_SCALE_MAX);\n+        bodyD.compose(bp, bq, new THREE.Vector3(k, k, k));\n+      }\n     }\n     if (!Number.isFinite(bodyD.elements[12]) || !Number.isFinite(bodyD.elements[13]) || !Number.isFinite(bodyD.elements[14])) {\n       bodyD.copy(OLD.body);\n@@ -823,6 +852,15 @@\n       const S = P(tigerLocal(bones[L.a], inv));\n       // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n       if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n+      // 隐患C修复（本轮，?tiger=nogrowfix 可回滚）：IK 目标相对肩点钳制。\n+      // 旧骨骼一旦拉伸，target 无限外移，腿骨被拉向不可达点 → 腿变短截/身体拉长。\n+      // 上限与 over 计算一致取 0.97*(L1+L2)，直接落到 target 本身。\n+      if (GROW_FIX_ON) {\n+        const maxReach = 0.97 * (L.L1 + L.L2);\n+        const toT = target.clone().sub(S);\n+        const dT = toT.length();\n+        if (Number.isFinite(dT) && dT > maxReach) target.copy(S).addScaledVector(toT, maxReach / dT);\n+      }\n       let cPos = target.clone().add(cOff);\n       const reach = 0.985 * (L.L1 + L.L2), dist = cPos.distanceTo(S);\n       if (dist > reach) { const pull = cPos.clone().sub(S).multiplyScalar(reach / dist).add(S).sub(cPos); cPos.add(pull); target.add(pull); }\n@@ -855,7 +893,7 @@\n     }\n     bones.tail0?.updateMatrixWorld(true);\n     // 每帧末体检：坏帧当场回滚，绝不让它成为下一帧的输入（延迟炸开的唯一入口）\n-    guardCheck(dt, inv);\n+    guardCheck(dt, inv, bodyA);\n   };\n   const prev = tiger.userData.update;\n   tiger.userData.update = function (dt, t, runtime) {\n",
+  "summary": "PLAN:\n1. 根因B：bodyD 把旧 body 缩放均值写入 root 骨骼，而腿 IK 目标（pawRest+delta）未同步缩放，扑食累积漂移→躯干拉长、腿显短。改为 bodyD 只保留旋转+平移、缩放强制 1（蒙皮 rest 已是正确尺寸；幼虎缩放在虎组根节点，tigerLocal 已扣除）。\n2. 根因C：IK 目标无距离上限，旧骨骼拉伸时目标无限外移把腿拉向不可达点。在腿 IK 循环内把 target 相对肩点 S 钳到 0.97*(L1+L2)（与 over 计算同一上限）。\n3. 隐患A：drive 开头已先 tiger.updateWorldMatrix 再求逆，补注释固化\"inv 与虎组变换同一时刻、guardCheck 复用同一 inv\"约束。\n4. 按验收要求把 guard 计数挂到 tiger.userData.tigerV3.guard 供长跑读数。\n5. 回滚：本轮新增开关 ?tiger=nogrowfix 一键关闭 B+C 两处改动；原有全部 ?tiger=no* 开关保留不动。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "live_g29_delayed": {
+        "waitMs": 45000,
+        "dist": 9.29,
+        "uiDist": [
+          "8.1m",
+          "8.6m",
+          "8.9m"
+        ],
+        "tigerSpecial": 59,
+        "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+      },
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      },
+      "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": "2026-12-12 14:42 用户截图（线上组合 skin-g35+motion-g9+family-g10，运行一段时间后）：\n母虎躯干显著拉长变细、腿相对变短、背部出现黑块；幼虎同样拉长。\n既有时间线：刷新后约50秒幼虎前腿从胸口断开，约2分钟母虎幼虎躯干拉长，约8分钟仍细长。\n用户原话：老虎的模型应该与自己的坐标系相关联，它的移动坐标系与世界坐标系关联。",
+  "notes": "监工读 tigerSkinV3.js 后的分析（g37 为父本，其 guard 漂移改虎局部系、rest 检查计入 bodyA 两处保留，禁止回退）：\n\n总原则：只允许两个坐标系。世界系只作用于虎组根节点（移动/转向/扑食位移）；\n全部骨骼、IK 目标、rest、guard 检查只在虎局部系内运算。任何一处混用都会随运行时间累积拉伸。\n\n隐患A（inv 时刻不一致）：drive() 开头捕获 inv=tiger.matrixWorld 的逆，guardCheck 与 setBoneTigerLocal 全程用它，\n但 bone.parent.matrixWorld 是实时更新的。若 motion/family 在同一帧内 skin drive 前后改了虎组位置/朝向，\ninv 与 parent.matrixWorld 不在同一时刻，骨骼局部变换被写入一帧的虎位移误差，虎走得越久累积越明显。\n要求：核对 tiger.html 中 motion/family/skin 的更新顺序；inv 必须在虎组变换定稿后于 drive 内现算\n（先 tiger.updateWorldMatrix(true,false) 再求逆），guardCheck 的 tigerLocal 必须用同一时刻的 inv。\n\n隐患B（bodyD 缩放与 IK 目标不同步）：bodyD 把旧 body 组缩放取三轴均值 k（clamp 0.6-1.6）写进 root 骨骼，\n但腿 IK 目标 pawRest+oldPawDelta 与 rest 矩阵未同步缩放。旧 body 缩放随扑食累积漂移时，\n躯干根骨骼放大、脚掌目标不动，结果正是截图形态：躯干拉长、腿显短。\n要求：bodyD 只保留旋转+平移，缩放强制为 1（蒙皮 rest 已是正确尺寸）；\n若认为必须保留缩放，k 钳到 [0.95,1.05] 且 IK 目标同步乘 k。二选一并在注释里写明理由。\n\n隐患C（IK 目标无钳制）：target=pawRest+(oldPawTigerLocal-oldRest) 无距离上限，旧骨骼一旦拉伸目标无限外移，\naimMatrix 把腿骨拉长。要求：target 相对肩点 S 的距离钳到 0.97*(L1+L2)，把已有的 over 计算落到 target 本身。\n\n验证要求：把 guard 计数暴露为 tiger.userData.tigerV3.guard（heals/hardHeals/resets/geoHeals），\n监工长跑验收时读数应为 0 或个位数。补丁只动 frontend/assets/swampTiger/tigerSkinV3.js，\n保留全部 ?tiger=no* 回滚开关，本轮新增改动配新开关。\n\n验收标准：刷新后 50 秒幼虎前腿仍接在身上；2 分钟母虎幼虎躯干不拉长；\n8 分钟并经过多次真实扑食后不拉长、不断开、无碎片；幼虎紧跟母虎（多数距母 <=3m）且不重叠。",
+  "previewUrl": "/frontend/evo/tiger-skin-g40-mxk2gpx1/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g37-mxjxgqo9/tiger.html",
+  "createdAt": "2026-12-12T07:01:30.037Z",
+  "finishedAt": "2026-12-12T07:06:15.107Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 52520
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 60,
+      "removed": 22,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-12T08:10:20.751Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxk4x971"
+  }
+}

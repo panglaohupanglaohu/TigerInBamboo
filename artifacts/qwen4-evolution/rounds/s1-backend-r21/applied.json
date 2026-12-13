@@ -1,0 +1,13 @@
+[
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "function within(parent,target){const r=relative(parent,target);return r&&!r.star"
+ },
+ {
+  "path": "frontend/js/tiger.js",
+  "ok": false,
+  "err": "不在本阶段允许写入的路径"
+ }
+]

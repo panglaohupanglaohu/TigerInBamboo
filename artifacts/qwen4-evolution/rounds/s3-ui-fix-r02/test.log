@@ -1,0 +1,18 @@
+PASS live 不含已回滚的 g4 (live=[])
+PASS vision 不再显示 fitness —
+PASS vision 不再显示 [object Object]
+PASS 维度 fitness 判据文字可见
+PASS 机制摘要可读
+PASS 对比 iframe 高度 ≥560 (实际 640px)
+PASS 候选 iframe URL 含 evoCompare=1 (src=/frontend/evo/tiger-skin-g4-mxj9rhfu/tiger.html?evoCompare=1)
+PASS evoCompare 隐藏 ie-hud 与 agent-panel {"ie-hud":true,"agent-panel":true,"hud":true}
+PASS 无 pageerror 
+page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at /Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/acceptance/test_s3_ui.cjs:43:11
+1 项失败
+

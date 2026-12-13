@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger rabbit g8 rabbit-2</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"rabbit","issueId":"rabbit-2","parent":"base",
+"evidence":"雪兔此前 0/7：rabbit-g3/g6 因 change.file 合并字符串白名单失败（已修 + 拆分），rabbit-g4/g5/g7 因白名单含不存在的 frontend/js/bio/SaltatorialLocomotionController.js 报 source file missing。监工 2026-12-14 已补建该文件占位桩（未被 import、零影响，rabbit-3 时实现）。按 plan roadmap 第一代先做 rabbit-2：WALK 计时器 3.5~5.5s 与平均速度 0.89m/s 不匹配，目标最远 9~12m 根本走不到，跳两下就停换目标。白名单 frontend/js/rabbit.js + frontend/js/rabbitInk.js + frontend/js/bio/BioEntityMesh.js + frontend/js/bio/SaltatorialLocomotionController.js，本代只动 rabbit.js。",
+"notes":"监工最高优先级：只动 frontend/js/rabbit.js 一件文件。WALK 计时改距离预算（按目标距离/实际平均速度估时并留余量、设上下限），加卡死检测替代硬超时（连续一段时间几乎无位移才放弃目标），_pickTarget 按距离加权优先近竹、随机点半径收紧。独立回滚开关（如 WALK_BUDGET=false 回旧计时器），最多2个补丁块，SEARCH逐字复制≤6行全文唯一。直接输出补丁，不要长篇分析。不要动腾跃曲线（rabbit-1 下一代）、不要动 BioEntityMesh/控制器/rabbitInk。改完自跑正式画境120秒报帧率/零报错/兔子抵达目标次数与轨迹连贯性。不要测试网页，不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

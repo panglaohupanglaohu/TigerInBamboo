@@ -1,0 +1,171 @@
+{
+ "asset": "tiger-motion",
+ "name": "斑阑·虎 —— 动作（步态/姿态/呼吸/扑击）",
+ "summary": "状态机分支写得工整、注释也很懂猫科，但足端从未与地面速度做过约束、扑击的腾空参数是死参数、匍匐外展 92° 直接违反猫科解剖——现在的虎是'会转骨头的机器人'，不是'踩得住雪的虎'。",
+ "issues": [
+  {
+   "id": "tiger-motion-1",
+   "dimension": "motion",
+   "title": "步态周期与位移解耦：stride 硬编码 1.25m，足端无支撑期速度匹配 → 全程太空步打滑",
+   "evidence": {
+    "file": "frontend/js/tiger.js",
+    "function": "update",
+    "quote": "this._gaitCyc = (this._gaitCyc + (this._speedCur / 1.25) * (huntCtl?.cadence ?? 1) * dt) % 1;"
+   },
+   "why_wrong": "猫科行走的足印间距必须等于髋-膝-腕链在支撑期实际扫过的弧长，否则接触点在地面上必然滑动。这里周期频率由 `_speedCur / 1.25` 决定（假定步幅恒为 1.25m），而 `_gait` 里髋摆幅只有 `lerp(0.42, -0.62)` × 0.65 ≈ 0.68rad，折算足端行程约 0.7~0.85m，两者差 30~40%，每一步都有一段'脚钉在雪面上被身体拖着走'。更糟的是 `_gait` 支撑期 `fold = 0`、腕骨不做补偿，足底完全刚性，滑动无法被踝部滚动掩盖。同仓库 `frontend/assets/swampTiger/tigerCoralGait.js` 的 `sampleTigerWalk` 已经写了正确解法（`boundarySpeed` 让支撑期导数恰等于 -actorSpeed），但 FelineLocomotionController 完全没用它。",
+   "goal": "支撑期足端在 world space 严格静止，摆动期边界速度连续；慢速接近时步频升高、步幅缩短，而不是整段动画慢放。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "_gait / update",
+    "approach": "1) 把 stride 从常量改为解算量：新增 `strideLen = legSweep * actorScale`，其中 `legSweep = (0.42 - fwd) * shoulderScale * L_upper + ...`，tiger.js 的 `_gaitCyc` 改为 `(this._speedCur / strideLen) * dt`，并让 `SWING` 随速度变化（低速 duty↑，`SWING = lerp(0.28, 0.42, moving)`）。2) 移植 `sampleTigerWalk` 的支撑期导数匹配：在 `_gait` 支撑期分支里对 `kF.rotation.x` 追加 `ankleRoll = -d(travel)/dt * k` 的踝部滚动补偿，使足底切向速度≈0。3) 把 `SWING` 从模块常量改为 `_gait` 内按 `moving` 计算的局部量。"
+   },
+   "visible_effect": "雪地上爪印与身体位移严格对齐，慢速'接近母亲'时不再像溜冰/慢放录像；急停时最后一爪是'钉'住而不是滑出去。",
+   "priority": 1,
+   "risk": "改动 stride 会改变巡游节奏与 `_syncPathT` 的相位感；回滚点：保留 `strideLen` 可退化为常量 1.25 的单行开关。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-motion-2",
+   "dimension": "motion",
+   "title": "扑击腾空相位 air/arc 是死参数：tiger.js 每帧传入，控制器从未读取，飞扑是刚性平板",
+   "evidence": {
+    "file": "frontend/js/tiger.js",
+    "function": "update",
+    "quote": "air: huntCtl?.air ?? 0,         // 腾空弧度相位（0 起跳→1 弧顶→0 落地）"
+   },
+   "why_wrong": "`FelineLocomotionController.update` 解构里只有 `anatomyType/gaitAmp/spineAmp/tailAmp/crouch/leap/locomotion/env`，全文没有 `ctx.air` 与 `ctx.arc` 的任何引用；`_leapPose` 只做 `set(name, v*k)` 的线性姿态混合。真实猫科飞扑是一条有明确阶段的抛物线：起跳前 0.15s 反向下压（anticipation）→ 离地抬头展体（spine extension, 颈前伸）→ 弧顶收肢 → 落地前前肢下探、后肢前收缓冲。现在缺了整条时间轴，虎在空中是一具不变形的硬板，观众读不出'扑'的动量。",
+   "goal": "扑击具备可读的起跳-展体-收肢-落地四段姿态，空中体轴有俯仰，落点前肢先着地。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "_leapPose / update",
+    "approach": "1) `_leapPose(boneMap, k, ctx)` 接收 `air`(0→1→0) 与 `arc`(0→1)：`Root.rotation.x = lerp(-0.28, 0.12, easeOut(arc))`（起跳抬头→落地压平），`Mid/Chest.rotation.x` 用 `sin(air*π)` 做展体-收腹包络。2) 前肢时序错开：`FL1/FR1` 用 `arc` 的 smoothstep(0.55,1) 段单独下探到 -1.35，后肢在 arc<0.4 保持蹬直。3) 在 tiger.js `_huntStep` 起跳前插入 0.12s `anticip` 阶段，令 `crouch` 冲到 0.6 再释放，形成肌肉拉伸-缩短循环。"
+   },
+   "visible_effect": "扑击瞬间能看见虎先沉身蓄力、离地时脊背拉长抬头、弧顶收四肢、落地前两掌先探出扒住猎物——从'平移贴图'变成有动量的捕食。",
+   "priority": 1,
+   "risk": "新增字段全部可选（`ctx.air ?? 0`），旧调用零影响；回滚点：`_leapPose` 保留 k-only 旧签名分支。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-motion-3",
+   "dimension": "motion",
+   "title": "奔跃支撑期 fold=0 全刚性：无落地缓冲、无真正腾空期，像四根木桩戳地",
+   "evidence": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "_gallop",
+    "quote": "const s = (p - SWING) / (1 - SWING);\n        hipX = THREE.MathUtils.lerp(fwd, 0.78, s);\n        fold = 0;"
+   },
+   "why_wrong": "猫科奔跃的识别特征有二：一是两次腾空期（all-feet-off），二是触地瞬间腕/飞节的弹性压缩吸收 2~3 倍体重冲击。这里 `SWING=0.45` 且四腿相位 0/0.12/0.55/0.65，任意时刻至少两腿在支撑，从未出现全腾空；支撑期 `fold = 0` 意味着腿在触地那一帧从'完全折叠'瞬间跳到'完全伸直'，冲击被吃掉在关节角度里而不是形变里。`Root.position.y += Math.max(0, Math.sin(tick)) * 0.06` 只有 6cm 且与脊柱波同相，读不出'飞'。",
+   "goal": "奔跃出现明确的腾空窗口与触地压缩-回弹，躯干有真正的弓-展推进。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "_gallop",
+    "approach": "1) 相位改为旋转型 gallop 序列 BL 0.0 → BR 0.1 → FR 0.42 → FL 0.52，并在 0.2~0.42 / 0.72~0.92 设两个全腾空窗，窗内 `Root.position.y += flightCurve * 0.14`、四肢收拢（前屈后 gather）。2) 支撑期不再 `fold=0`，改为冲击包络 `fold = impactEnv(p) * 0.55`，`impactEnv` 在触地后 0.08 周期内冲到峰值再回弹（模拟腕/飞节压缩）。3) 脊柱 `Mid.rotation.x` 相位相对 `Root.y` 前移 π/2，使弓背发生在腾空收肢而非最高点上。"
+   },
+   "visible_effect": "奔袭时能看见虎真正'飞'起来（腹部离地、四腿收拢），落地时前腕明显下沉一下再弹起，雪被蹬散。",
+   "priority": 2,
+   "risk": "相位重排会改变落足节奏，需与 issue-1 的 stride 解算同时调；回滚点：`_gallop` 内保留 `legacyPhase` 常量开关。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-skeleton-1",
+   "dimension": "skeleton",
+   "title": "单节 Neck 承担 ±0.4rad 扫视，且无肩胛骨：转头像猫头鹰，奔跃丢掉肩胛前送的那 20% 步幅",
+   "evidence": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "update",
+    "quote": "Neck.rotation.y += (Math.sin(t * 0.9) * 0.4 - Neck.rotation.y) * Math.min(dt * 3, 1);"
+   },
+   "why_wrong": "猫科有 7 节颈椎，转头是沿颈链的曲率分布（近头节段曲率大），单骨旋转 0.4rad(23°) 会让头与颈之间出现明显的'断口'折角。更关键的是骨架里只有 `FL1/FL2/FLFoot` 三节，没有 Scapula：真实猫科奔袭中肩胛骨前后滑动贡献约 20% 的步长，缺了它前肢只能绕固定肩点摆动，`_gallop` 里 `k1.rotation.x = hipX * 0.8` 的上限被关节穿模卡死，虎掌'越过头位'只能靠拉长视觉欺骗。",
+   "goal": "颈部呈弧线转动、头始终朝向目标切线；前肢具备肩胛前送/后缩，步幅与'肩部起伏'可见。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js + 装配器",
+    "function": "update / _gallop / _gait",
+    "approach": "1) 无新骨的降级方案：把 Neck 的 0.4rad 拆成 Neck 0.16 / Head 0.14 / Chest 0.10 的曲率分布（`Chest.rotation.y` 加一项 `sin(t*0.9)*0.10*sway`），并在 tiger.js 的 `_aimApplied` 里按同样比例分配（当前 neck 0.3 / head 0.7 改为 0.2/0.5/0.3）。2) 装配器新增 `Scap_L/Scap_R` 骨（父级 Chest，子级 FL1/FR1），`_gait/_gallop` 中 `scap.rotation.z = -hipX * 0.35`（前送时肩胛外展下压），`_gallop` 里前肢 hipX 上限由 0.8 提到 1.05 由肩胛分担。"
+   },
+   "visible_effect": "驻足扫视时脖子是弯着转过去的、不再出现头颈折角；奔跃时肩胛在皮下明显前后滑动，前掌能真正探过头位。",
+   "priority": 2,
+   "risk": "新增骨骼会改变蒙皮权重，需重跑装配；回滚点：Scapula 缺失时 `boneMap.get('Scap_L')` 为空自动跳过，降级为方案 1。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-skeleton-2",
+   "dimension": "skeleton",
+   "title": "匍匐 ROOT_SPLAY=1.6rad(≈92°) 肩髋外展，解剖学不可能，且与 _stalk 的注释自相矛盾",
+   "evidence": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "update",
+    "quote": "const ROOT_SPLAY = 1.6; // 根部外展上限(rad)，≈92°"
+   },
+   "why_wrong": "猫科肩带是肌肉悬吊的可动结构而非球窝关节，前肢外展（abduction）极限约 20~30°，超过即脱位；后肢髋外展更窄。1.6rad≈92° 让肘尖指向体侧、腿呈水平外伸，画面上是螃蟹/蜘蛛而不是猫。更严重的是同一文件 `_stalk` 的文档注释明写'模拟慢、低、稳、少抬爪，而不是爬行动物式外展'，而 `crouch>0.02` 的通用分支却在干外展——两条代码路径对同一姿态给出互斥定义，实际渲染取决于 huntCtl 走哪条，行为不可预测。",
+   "goal": "匍匐靠'肩胛前送 + 肘内收 + 躯干下沉'降低重心，四肢始终收在体下投影内。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "update (crouch 分支)",
+    "approach": "1) `ROOT_SPLAY` 由 1.6 降到 0.32（前）/0.24（后），`k2.rotation.z` 的反向回带系数由 1.25 改为 -0.5（即同向内收，肘尖朝后下而非朝外）。2) 用 `_stalk` 的 `stanceFlex/fold` 逻辑替代外展来压低身位：`k2.rotation.x += cz * 0.55`，`root.position.y -= cz * 0.11`。3) 把 crouch 分支与 `_stalk` 合并为同一实现（`_stalk` 接受 `crouch` 强度参数），删除重复逻辑，消除双定义。"
+   },
+   "visible_effect": "匍匐接近时虎的四肢收在身体正下方、肘尖朝后，脊背压低成一条流畅的弧线，不再是四条腿横着摊开的'蜘蛛虎'。",
+   "priority": 1,
+   "risk": "降低外展会让身位抬高，需同步加大 `root.position.y` 下沉量；回滚点：`ROOT_SPLAY` 提为 ctx 可调参数。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-motion-4",
+   "dimension": "habit",
+   "title": "呼吸与耗氧完全解耦：剧烈扑击后不喘息，呼吸只体现为 Root 的 8mm 上下浮动",
+   "evidence": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "update",
+    "quote": "root.position.y = root.userData.baseY + Math.sin(t * 1.7) * 0.008 + Math.abs(wave) * 0.02 * sway * spineAmp;"
+   },
+   "why_wrong": "三处不对：(a) 呼吸频率恒为 1.7rad/s≈0.27Hz（16 次/分），无论静息还是刚奔袭完 30 米都一样——200kg 猫科在 EPOC 恢复期呼吸率会升到 60~100 次/分并持续 10~20 秒，这是观众判断'这动物是活的'最强信号之一；(b) 呼吸只作用于 Root 的整体 Y 平移，胸廓/腹壁没有任何扩张，等于'整只虎在轻微上下飘'；(c) 垂直浮动用 `Math.abs(wave)`（脊椎 yaw 波）驱动，把扭转振幅当成弹跳来源，物理上无因果，且每周期只弹一次，而四足对角步态每周期应有两次体重转移。",
+   "goal": "引入耗氧-恢复模型：运动后喘息、胸腹扩张可见、体重转移与步态同相。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "update",
+    "approach": "1) 新增 `ctx.exertion`（tiger.js 在 gallop/leap 时 +=dt*1.5，其余 -dt/8，clamp 0..1）。2) 呼吸频率 `breathHz = lerp(0.27, 1.4, exertion)`，振幅 `lerp(0.008, 0.03, exertion)`；喘息时 `Jaw.rotation.x` 目标由 0.03 提到 0.12 并叠加高频抖动。3) 呼吸驱动改为胸腹：`Chest.rotation.x += breath*0.05`、`Mid.rotation.x -= breath*0.03`，Root 只保留 30% 分量。4) 垂直浮动改为 `Math.abs(Math.sin(gait*Math.PI*2))`（每周期两次）并叠加对角腿支撑相的侧倾 `root.rotation.z`。"
+   },
+   "visible_effect": "扑空后虎会站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后才恢复巡游；行走时身体有左右交替的体重转移而非匀速平移。",
+   "priority": 2,
+   "risk": "新增 ctx 字段可选，缺省 exertion=0 时行为与现状一致；回滚点：呼吸项系数抽为常量。",
+   "_quote_verified": true
+  },
+  {
+   "id": "tiger-skeleton-3",
+   "dimension": "skeleton",
+   "title": "异构骨骼集无保护：_legsRelax / _hop 直接解引用 boneMap.get()，缺骨即整帧动画冻结",
+   "evidence": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "_legsRelax",
+    "quote": "const b = boneMap.get(key);\n        b.rotation.x += (0 - b.rotation.x) * k;"
+   },
+   "why_wrong": "文件里其余所有访问都写了 `if (b)` / `if (!tb) break`，唯独 `_legsRelax` 与 `_hop`（`boneMap.get(\"FL1\").rotation.x = ...`）裸解引用。而本资产明确支持 DIGITIGRADE / UNGULIGRADE / SALTATORIAL 三种装配，骨骼集必然异构（SALTATORIAL 才有 Ear_L/Ear_R，其他装配未必有 FLFoot 之外的腕骨）。一旦某套装配缺任一骨，`update` 抛异常 → 整个 entity.tick 中断 → 虎僵在原地且每帧报错，这是最劣化的失败模式。",
+   "goal": "缺骨时优雅降级为'该关节不动'，任何装配组合都不中断动画帧。",
+   "change": {
+    "file": "frontend/js/bio/FelineLocomotionController.js",
+    "function": "_legsRelax / _hop / _gallop",
+    "approach": "1) 统一走一个 `const R = (n) => boneMap.get(n)` 访问器，所有写入改为 `const b = R(n); if (b) b.rotation.x = ...`。2) `_hop` 中前肢四骨、`_gallop` 中脊柱三骨同样加保护。3) 在 `update` 入口做一次 `boneMap.has('FL1')` 能力探测，缺主链时直接 return 并 console.warn 一次（去重），避免逐帧刷屏。"
+   },
+   "visible_effect": "切换不同装配（含 SALTATORIAL 兔形）时不再出现虎突然定住、控制台每帧抛 TypeError 的情况。",
+   "priority": 3,
+   "risk": "纯防御性改动，无视觉风险；回滚点：单文件内改动，可整体 revert。",
+   "_quote_verified": true
+  }
+ ],
+ "first_generation": "先做 tiger-motion-1（步幅-位移解耦与足端速度匹配）。理由：它是唯一影响每一帧、每一个状态的缺陷——巡游、接近母亲、捕猎小步快走全在打滑，而雪面正是本场景最强调的介质，爪印系统（_updatePrints）已经在地面上画印，脚却在滑，视觉矛盾最刺眼。同时它产出的 strideLen 解算与足端基准 datum 正是 tiger-motion-3（奔跃落地压缩）和 tiger-motion-2（扑击落点前肢下探）所依赖的地面接触前提；先立住'脚踩得住'，后续的姿态进化才有可信的落点。tiger-skeleton-2（92° 外展）作为第二批，因为它同样是'一眼假'但只在匍匐时出现。",
+ "_meta": {
+  "latency": 99.5,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 11870,
+   "completion_tokens": 10609,
+   "total_tokens": 22479,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 5993
+   }
+  },
+  "attempt": 1
+ }
+}

@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>trigger pheasant g11 issue4 retry</title><pre id=o>triggering...</pre><script>
+const body={"assetId":"pheasant","issueId":"pheasant-4","parent":"pheasant-g9-mxl4frjt",
+"evidence":"pheasant-g10-mxm613o3 于 2026-12-13T18:35:43Z evolve_failed：qwen4 returned empty content (finish_reason=stop)，网关三轮同提示词调用（337s/489s/299s，estTokens 47398）均空返回，无补丁落盘。正式版仍 pheasant-g9：三段腿骨 _gaitLegs 步态、羽色单一色板源 PLUMAGE_UNIFY、bob 载体，不得回退。诊断卡 pheasant-4：翼只有肩单轴、尾羽整块刚性，飞行像桨板、无展示姿态。白名单 frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js。",
+"notes":"监工最高优先级（重试，缩小范围防空返回）：父本 pheasant-g9，只动白名单 bird.js 与 GoldenPheasant.js。本代只做两件事：1) 翼二段关节 shoulder+elbow/wrist 串联，上抬折腕收羽、下扑展开，旧 wings[].pivot 保留为 shoulder 别名，_fly/_alert/_run/_idleWings 同步；2) 尾羽每片独立 pivot 可绕Y扇开绕X上翘，落地张尾制动，并给一个 setDisplay(on) 入口（披肩立扇+尾羽fan）供后续状态机调用，本代不改状态机。独立回滚开关，每文件最多2个补丁块，SEARCH逐字复制≤6行全文唯一。直接输出补丁，不要长篇分析。改完自跑正式画境120秒报帧率/零报错/腿步态幅度/翼角/尾扇角。不要测试网页，不要直连8081。"};
+fetch('/api/evolution/evolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent=t;document.title='TRIGGER_DONE'}).catch(e=>{document.getElementById('o').textContent='ERR '+e});
+</script>

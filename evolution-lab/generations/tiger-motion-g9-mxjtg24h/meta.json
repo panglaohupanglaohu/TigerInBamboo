@@ -1,0 +1,209 @@
+{
+  "genId": "tiger-motion-g9-mxjtg24h",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-5",
+  "gen": 9,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:49:02.657Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:52:32.017Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:52:32.018Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:52:32.018Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:53:54.013Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:53:54.050Z",
+      "msg": "syntax gate failed (round 1, base=fresh)"
+    },
+    {
+      "t": "2026-12-12T02:54:25.840Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:54:25.878Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T02:54:25.880Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 81994,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 22498,
+        "completion_tokens": 8668,
+        "total_tokens": 31166,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6518
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": "[stdin]:247\n  _buildPath() {\n               ^\n\nSyntaxError: Unexpected token '{'\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:237:5)\n    at Socket.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v22.11.0\n"
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 21587,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 病根：`actor.tick` 里姿态叠加用 `body.rotation.x +=`、`body.position.y -=`、`legs[i].rotation.x = cur*(1-w)+target*w` 逐帧累加/保持，底层不绝对重写时就随扑食次数累积 → 躯干拉长、四肢缩进、头身分离；看门狗只查 NaN 不查这些残留，所以\"一直没查出来\"。\n2. 改为**记账式叠加**：每帧先撤销上帧偏移量，再施加带硬上限的新偏移；w→0 时自动回正，天然自愈。\n3. 奔跃放大改为有界增量（原 `*= 1.8` 复利放大）。\n4. 看门狗扩展：清零姿态记账、复位异常 scale（防\"拉长/细柱\"）、枢轴旋转限幅。\n5. 回滚：把文件顶部 `TIGER_POSE_ACCOUNTING` 改为 `false` 即还原旧累加实现。\n\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\nlet _wdogV = null;\n<<<REPLACE>>>\n// 姿态叠加记账开关（回滚点）：\n//   true  = 记账式叠加：每帧先撤销上帧偏移再施加有界新偏移，扑食若干次后姿态不累积（修复）\n//   false = 还原旧实现：rotation.x += / position.y -= 逐帧累加（复现「拉长/缩腿/头身分离」）\nconst TIGER_POSE_ACCOUNTING = true;\n// 姿态叠加量硬上限（rad / m）：杜绝极端姿态把躯干拉成细柱或压扁贴地\nconst POSE_LIMIT = { leg: 1.15, pitch: 0.7, drop: 0.5, gallop: 0.85 };\n\nlet _wdogV = null;\n<<<END>>>\n<<<SEARCH>>>\n    actor.tick = (ctx) => {\n      actor.userData._baseY = actor.position.y; // 内部 update 写 position.y = _baseY + 行走起伏\n      actor.userData._walking = ctx.moving > 0.22;\n      const air = ctx.air ?? 0;\n      const arc = ctx.arc ?? 0;\n      // 腾空 = 捕猎预备态：V3 'ready' 情绪 → 尾横扬、耳微收（肢体大动作前的猫科姿态）\n      actor.userData._greeting = air > 0.02 || undefined;\n      actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）\n      // —— 姿态叠加：扑跃 / 匍匐 / 奔跃（覆写 V1 枢轴后重解 V3 IK） ——\n      // 参考虎扑食连拍：升空收腿滑翔（1–3 帧）→ 末段前伸备降（4–5 帧）→ 俯冲触地（6–8 帧）\n      const reach = THREE.MathUtils.clamp((arc - 0.45) / 0.4, 0, 1);  // 落段伸展 45%→85%\n      const tuck = air * (1 - reach * 0.7);                          // 升段收拢（伸展后逐步放出）\n      const w = Math.max(tuck * 0.9, reach);                          // 姿态混入权重\n      let posed = false;\n      if (legs && w > 0.02) {\n        for (let i = 0; i < legs.length; i++) {\n          const front = i < 2;\n          const target = front\n            ? tuck * 0.72 - reach * 1.05   // 收拢于胸下 → 前下伸备降\n            : tuck * 0.62 + reach * 0.85;  // 折叠腹下 → 后展配平\n          legs[i].rotation.x = legs[i].rotation.x * (1 - w) + target * w;\n        }\n        posed = true;\n      } else if (legs && ctx.locomotion === \"gallop\") {\n        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）\n        for (let i = 0; i < legs.length; i++) legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n        posed = true;\n      }\n      if (body && (air > 0.02 || reach > 0.02)) {\n        // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n        body.rotation.x += -0.25 * air + 0.55 * reach;\n        posed = true;\n      }\n      if (body && ctx.crouch) { body.position.y -= ctx.crouch * 0.45; posed = true; } // 匍匐：躯干下沉贴地\n      // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n      // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n      if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n    };\n<<<REPLACE>>>\n    // 姿态偏移记账：记录「本帧由姿态叠加注入的偏移量」，下一帧先撤销再施加新值。\n    // 旧实现直接 +=/-= 且 w→0 时保持残值，底层枢轴若非绝对重写就会逐帧累积，\n    // 连续扑食数次后躯干被拉长、四肢缩进、头身分离（用户 10:47/10:48 截图）。\n    const legOff = (actor.userData._poseLegOff ??= (legs ?? []).map(() => 0));\n    const bodyOff = (actor.userData._poseBodyOff ??= { rx: 0, py: 0 });\n    const undoPose = () => {\n      for (let i = 0; i < legOff.length; i++) {\n        if (legOff[i] && legs?.[i]) { legs[i].rotation.x -= legOff[i]; legOff[i] = 0; }\n      }\n      if (body) {\n        if (bodyOff.rx) { body.rotation.x -= bodyOff.rx; bodyOff.rx = 0; }\n        if (bodyOff.py) { body.position.y -= bodyOff.py; bodyOff.py = 0; }\n      }\n    };\n    actor.tick = (ctx) => {\n      actor.userData._baseY = actor.position.y; // 内部 update 写 position.y = _baseY + 行走起伏\n      actor.userData._walking = ctx.moving > 0.22;\n      const air = ctx.air ?? 0;\n      const arc = ctx.arc ?? 0;\n      // 腾空 = 捕猎预备态：V3 'ready' 情绪 → 尾横扬、耳微收（肢体大动作前的猫科姿态）\n      actor.userData._greeting = air > 0.02 || undefined;\n      // ① 先撤销上帧姿态偏移：底层 update 从干净基线插值，偏移不跨帧累积\n      if (TIGER_POSE_ACCOUNTING) undoPose();\n      actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）\n      // —— 姿态叠加：扑跃 / 匍匐 / 奔跃（覆写 V1 枢轴后重解 V3 IK） ——\n      // 参考虎扑食连拍：升空收腿滑翔（1–3 帧）→ 末段前伸备降（4–5 帧）→ 俯冲触地（6–8 帧）\n      const reach = THREE.MathUtils.clamp((arc - 0.45) / 0.4, 0, 1);  // 落段伸展 45%→85%\n      const tuck = air * (1 - reach * 0.7);                          // 升段收拢（伸展后逐步放出）\n      const w = Math.max(tuck * 0.9, reach);                          // 姿态混入权重\n      let posed = false;\n      if (legs && w > 0.02) {\n        for (let i = 0; i < legs.length; i++) {\n          const front = i < 2;\n          const target = front\n            ? tuck * 0.72 - reach * 1.05   // 收拢于胸下 → 前下伸备降\n            : tuck * 0.62 + reach * 0.85;  // 折叠腹下 → 后展配平\n          if (TIGER_POSE_ACCOUNTING) {\n            // 记账式：偏移量有界，w→0 时自动归零回正（四肢不再\"缩进\"后僵住）\n            const add = THREE.MathUtils.clamp(target * w, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n            legs[i].rotation.x += add;\n            legOff[i] = add;\n          } else {\n            legs[i].rotation.x"
+    },
+    {
+      "n": 2,
+      "latency_ms": 31789,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 24897,
+        "completion_tokens": 3506,
+        "total_tokens": 28403,
+        "prompt_tokens_details": {
+          "cached_tokens": 22494
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2606
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 9092,
+      "base": "incremental",
+      "raw": "PLAN:\n1. 上轮补丁在 `actor.tick` 内被截断，留下半行 `legs[i].rotation.x`，导致类体解析失败。\n2. 用唯一锚点补全该 else 分支及 tick 剩余部分（奔跃有界增量、躯干俯仰/下沉记账、V3 重解、闭合 `};`）。\n3. 顺带在看门狗加枢轴旋转限幅与缩放复位（防\"拉长/细柱\"残留）。\n4. 回滚点不变：`TIGER_POSE_ACCOUNTING = false` 还原旧累加实现。\n\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n          } else {\n            legs[i].rotation.x\n<<<REPLACE>>>\n          } else {\n            // 旧实现（回滚分支）：混入后保持残值，跨帧累积\n            legs[i].rotation.x = legs[i].rotation.x * (1 - w) + target * w;\n          }\n        }\n        posed = true;\n      } else if (legs && ctx.locomotion === \"gallop\") {\n        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）—— 有界增量，避免复利放大成细柱\n        for (let i = 0; i < legs.length; i++) {\n          const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n          else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n        }\n        posed = true;\n      }\n      if (body && (air > 0.02 || reach > 0.02)) {\n        // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n        const rx = THREE.MathUtils.clamp(-0.25 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n        body.rotation.x += rx;\n        if (TIGER_POSE_ACCOUNTING) bodyOff.rx = rx;\n        posed = true;\n      }\n      if (body && ctx.crouch) {\n        // 匍匐：躯干下沉贴地（有界且记账撤销，不逐帧下沉穿地）\n        const py = -THREE.MathUtils.clamp(ctx.crouch * 0.45, 0, POSE_LIMIT.drop);\n        body.position.y += py;\n        if (TIGER_POSE_ACCOUNTING) bodyOff.py = py;\n        posed = true;\n      }\n      // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n      // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n      if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n    };\n<<<END>>>\n<<<SEARCH>>>\n      const hw = _wdogV ?? (_wdogV = new THREE.Vector3());\n<<<REPLACE>>>\n      // 姿态残留兜底：枢轴旋转限幅 + 缩放复位（防\"拉长/细柱\"跨帧驻留）\n      const ud0 = this.entity.userData;\n      for (const leg of ud0.anatomyLegs ?? []) {\n        leg.rotation.x = THREE.MathUtils.clamp(leg.rotation.x, -1.6, 1.6);\n        if (leg.scale.x !== 1 || leg.scale.y !== 1 || leg.scale.z !== 1) leg.scale.set(1, 1, 1);\n      }\n      const hw = _wdogV ?? (_wdogV = new THREE.Vector3());\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -118,6 +118,13 @@\n }\n \n \n+// 姿态叠加记账开关（回滚点）：\n+//   true  = 记账式叠加：每帧先撤销上帧偏移再施加有界新偏移，扑食若干次后姿态不累积（修复）\n+//   false = 还原旧实现：rotation.x += / position.y -= 逐帧累加（复现「拉长/缩腿/头身分离」）\n+const TIGER_POSE_ACCOUNTING = true;\n+// 姿态叠加量硬上限（rad / m）：杜绝极端姿态把躯干拉成细柱或压扁贴地\n+const POSE_LIMIT = { leg: 1.15, pitch: 0.7, drop: 0.5, gallop: 0.85 };\n+\n let _wdogV = null;\n \n export class Tiger {\n@@ -159,6 +166,20 @@\n     ]);\n     actor.currentState = \"IDLE\";\n     actor.setBehaviorState = (s) => { actor.currentState = s; };\n+    // 姿态偏移记账：记录「本帧由姿态叠加注入的偏移量」，下一帧先撤销再施加新值。\n+    // 旧实现直接 +=/-= 且 w→0 时保持残值，底层枢轴若非绝对重写就会逐帧累积，\n+    // 连续扑食数次后躯干被拉长、四肢缩进、头身分离（用户 10:47/10:48 截图）。\n+    const legOff = (actor.userData._poseLegOff ??= (legs ?? []).map(() => 0));\n+    const bodyOff = (actor.userData._poseBodyOff ??= { rx: 0, py: 0 });\n+    const undoPose = () => {\n+      for (let i = 0; i < legOff.length; i++) {\n+        if (legOff[i] && legs?.[i]) { legs[i].rotation.x -= legOff[i]; legOff[i] = 0; }\n+      }\n+      if (body) {\n+        if (bodyOff.rx) { body.rotation.x -= bodyOff.rx; bodyOff.rx = 0; }\n+        if (bodyOff.py) { body.position.y -= bodyOff.py; bodyOff.py = 0; }\n+      }\n+    };\n     actor.tick = (ctx) => {\n       actor.userData._baseY = actor.position.y; // 内部 update 写 position.y = _baseY + 行走起伏\n       actor.userData._walking = ctx.moving > 0.22;\n@@ -166,6 +187,8 @@\n       const arc = ctx.arc ?? 0;\n       // 腾空 = 捕猎预备态：V3 'ready' 情绪 → 尾横扬、耳微收（肢体大动作前的猫科姿态）\n       actor.userData._greeting = air > 0.02 || undefined;\n+      // ① 先撤销上帧姿态偏移：底层 update 从干净基线插值，偏移不跨帧累积\n+      if (TIGER_POSE_ACCOUNTING) undoPose();\n       actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）\n       // —— 姿态叠加：扑跃 / 匍匐 / 奔跃（覆写 V1 枢轴后重解 V3 IK） ——\n       // 参考虎扑食连拍：升空收腿滑翔（1–3 帧）→ 末段前伸备降（4–5 帧）→ 俯冲触地（6–8 帧）\n@@ -179,20 +202,40 @@\n           const target = front\n             ? tuck * 0.72 - reach * 1.05   // 收拢于胸下 → 前下伸备降\n             : tuck * 0.62 + reach * 0.85;  // 折叠腹下 → 后展配平\n-          legs[i].rotation.x = legs[i].rotation.x * (1 - w) + target * w;\n+          if (TIGER_POSE_ACCOUNTING) {\n+            // 记账式：偏移量有界，w→0 时自动归零回正（四肢不再\"缩进\"后僵住）\n+            const add = THREE.MathUtils.clamp(target * w, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n+            legs[i].rotation.x += add;\n+            legOff[i] = add;\n+          } else {\n+            // 旧实现（回滚分支）：混入后保持残值，跨帧累积\n+            legs[i].rotation.x = legs[i].rotation.x * (1 - w) + target * w;\n+          }\n         }\n         posed = true;\n       } else if (legs && ctx.locomotion === \"gallop\") {\n-        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）\n-        for (let i = 0; i < legs.length; i++) legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n+        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）—— 有界增量，避免复利放大成细柱\n+        for (let i = 0; i < legs.length; i++) {\n+          const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n+          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n+          else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n+        }\n         posed = true;\n       }\n       if (body && (air > 0.02 || reach > 0.02)) {\n         // 起跳微昂首 → 空中放平 → 落段俯冲（参考序列身体近乎水平、落段才低首）\n-        body.rotation.x += -0.25 * air + 0.55 * reach;\n+        const rx = THREE.MathUtils.clamp(-0.25 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n+        body.rotation.x += rx;\n+        if (TIGER_POSE_ACCOUNTING) bodyOff.rx = rx;\n         posed = true;\n       }\n-      if (body && ctx.crouch) { body.position.y -= ctx.crouch * 0.45; posed = true; } // 匍匐：躯干下沉贴地\n+      if (body && ctx.crouch) {\n+        // 匍匐：躯干下沉贴地（有界且记账撤销，不逐帧下沉穿地）\n+        const py = -THREE.MathUtils.clamp(ctx.crouch * 0.45, 0, POSE_LIMIT.drop);\n+        body.position.y += py;\n+        if (TIGER_POSE_ACCOUNTING) bodyOff.py = py;\n+        posed = true;\n+      }\n       // V3 蒙皮的 IK 在 update 内 drive() 里跑——覆写枢轴后用 dt=0 重解一遍\n       // （dt=0 不推进 pitch/roll/drop 缓动与情绪计时，纯重算骨骼姿态）\n       if (posed || air > 0.02) actor.userData.tigerV3?.drive(0, ctx.time);\n@@ -636,6 +679,12 @@\n       if (!Number.isFinite(this.group.rotation.x + this.group.rotation.y + this.group.rotation.z)) {\n         console.warn(\"[tiger] 组旋转染 NaN，归零\");\n         this.group.rotation.set(0, this.group.rotation.y || 0, 0);\n+      }\n+      // 姿态残留兜底：枢轴旋转限幅 + 缩放复位（防\"拉长/细柱\"跨帧驻留）\n+      const ud0 = this.entity.userData;\n+      for (const leg of ud0.anatomyLegs ?? []) {\n+        leg.rotation.x = THREE.MathUtils.clamp(leg.rotation.x, -1.6, 1.6);\n+        if (leg.scale.x !== 1 || leg.scale.y !== 1 || leg.scale.z !== 1) leg.scale.set(1, 1, 1);\n       }\n       const hw = _wdogV ?? (_wdogV = new THREE.Vector3());\n       this.entity.boneMap.get(\"Head\")?.getWorldPosition(hw);\n",
+  "summary": "PLAN:\n1. 上轮补丁在 `actor.tick` 内被截断，留下半行 `legs[i].rotation.x`，导致类体解析失败。\n2. 用唯一锚点补全该 else 分支及 tick 剩余部分（奔跃有界增量、躯干俯仰/下沉记账、V3 重解、闭合 `};`）。\n3. 顺带在看门狗加枢轴旋转限幅与缩放复位（防\"拉长/细柱\"残留）。\n4. 回滚点不变：`TIGER_POSE_ACCOUNTING = false` 还原旧累加实现。",
+  "issue": {
+    "id": "tiger-motion-5",
+    "dimension": "motion",
+    "title": "走/扑/雪景下虎身看起来被拉长、四肢缩进、头面糊成一团（姿态层）",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "tick",
+      "quote": "integrity shots skin-g7..g13 snow-walk-side / snow-pounce-top; user t9u/t12u/t15u",
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      }
+    },
+    "why_wrong": "多轮仅改 tigerSkinV3 后，雪景 walk 侧视与 pounce 俯视仍出现母虎拉长/四肢不可见/头糊/竖直细柱。这些画面也出现在扑跃与低姿态时段，可能与 tiger.js 姿态叠加（air/arc/crouch/leap）有关。用户要求模型轮廓可辨为虎。",
+    "goal": "雪景下 walk/run/pounce/land/crouch × side/top/oblique：母虎与幼虎四肢与头面可读，不出现细柱/压扁贴地/白碎片主导剪影。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "tick"
+    },
+    "visible_effect": "动态姿态下虎仍像虎，不再像被拉长的碎块。",
+    "priority": 1,
+    "risk": "高。姿态改动影响捕猎观感；需截图硬门。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/tiger.js",
+    "function": "tick",
+    "quote": "integrity shots skin-g7..g13 snow-walk-side / snow-pounce-top; user t9u/t12u/t15u",
+    "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+    "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+    "pounce_repro_1048": {
+      "user_quotes": [
+        "一般是在扑食几次之后就出现拉长的问题",
+        "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+        "应该是模型坐标计算的问题",
+        "Qwen4笨蛋啊"
+      ],
+      "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+      "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+      "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+      "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+    }
+  },
+  "notes": "User quotes (verbatim): 「一般是在扑食几次之后就出现拉长的问题」「因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来」「应该是模型坐标计算的问题」. User live screenshots: 10:47 mother and cub heads detached from bodies, bodies stretched, legs shortened; 10:48 back-to-hip stretched backwards, black blob squeezed out at waist. Repro: appears after several pounces (with landing/recovery), not on fresh load or single pounce. May involve pounce state or coordinate accumulation in tiger.js or tigerSkinV3.js; investigate by symptom. Live tiger.js currently contains a 10:37 pose watchdog; base on live file.",
+  "previewUrl": "/frontend/evo/tiger-motion-g9-mxjtg24h/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T02:49:02.657Z",
+  "finishedAt": "2026-12-12T02:54:25.880Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 32411
+    },
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16082
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 54,
+      "removed": 5,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-12T10:18:52.281Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxk9ijg6"
+  }
+}

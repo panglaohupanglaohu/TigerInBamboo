@@ -1,0 +1,19 @@
+{
+ "before": {
+  "id": "base",
+  "errors": [
+   "click page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-preset=follow]')\n    - locator resolved to <button class=\"preset\" data-preset=\"follow\">随虎</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - element is outside of the viewport\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - element is outside of the viewport\n    - retrying click action\n      - waiting 100ms\n    32 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - element is outside of the viewport\n     - retrying click action\n       - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n"
+  ]
+ },
+ "after": {
+  "id": "tiger-skin-g4-mxj9rhfu",
+  "errors": [
+   "click page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-preset=follow]')\n    - locator resolved to <button class=\"preset\" data-preset=\"follow\">随虎</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - element is outside of the viewport\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - element is outside of the viewport\n    - retrying click action\n      - waiting 100ms\n    32 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - element is outside of the viewport\n     - retrying click action\n       - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n"
+  ]
+ },
+ "page": {
+  "errors": [],
+  "srcA": "/frontend/evo/base/tiger.html",
+  "srcB": "/frontend/evo/tiger-skin-g4-mxj9rhfu/tiger.html"
+ }
+}

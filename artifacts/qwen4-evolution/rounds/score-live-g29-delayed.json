@@ -1,0 +1,41 @@
+{
+  "genId": "tiger-skin-g29-live",
+  "scoredAt": "2026-12-12T10:44:50+08:00",
+  "mode": "LIVE tiger.html after sustained runtime",
+  "waitMs": 45000,
+  "weather": "snow",
+  "liveSkinMd5": "e61d0fb758b1e3300694c91671aec07f",
+  "shots": [
+    "artifacts/qwen4-evolution/shots/model-integrity/live-g29-delayed-key-walk-side.png",
+    "artifacts/qwen4-evolution/shots/model-integrity/live-g29-delayed-key-cub-side.png",
+    "artifacts/qwen4-evolution/shots/model-integrity/live-g29-delayed-key-pounce-top.png"
+  ],
+  "observations": {
+    "walk_side": "母虎侧视基本完整，四肢可见，雪景中站立；幼虎在后方。UI 距母约 8.1m。本帧未见经典炸开。",
+    "cub_side": "幼虎侧视轮廓基本完整；母虎亦可见。UI 距母约 8.6m。本帧未见压扁拉长。",
+    "pounce_top": "俯视未呈现清晰飞扑伸展姿态，画面以水道/圆柱透视为主，虎身比例尚可但动作不像真飞扑。UI 距母约 8.9m。",
+    "pageerror": "无",
+    "scriptDist": 9.29,
+    "user_note": "用户：模型炸开是运行一段时间的结果，Qwen4一直没查不出来 / Qwen4笨蛋啊。45s 本轮三帧未见炸开，但追随距离远超 3m；仍须更长运行与更多动作帧验证延迟炸开。"
+  },
+  "tigerSpecial": {
+    "model": 11,
+    "material": 7,
+    "color": 7,
+    "skeleton": 10,
+    "motion": 10,
+    "habit": 10,
+    "follow": 4,
+    "total": 59,
+    "gates": {
+      "motion_ge17": false,
+      "habit_ge13": false,
+      "follow_ge13": false,
+      "dist_le3_majority": false,
+      "zero_visible_breakage": "ambiguous_at_45s"
+    },
+    "pass": false,
+    "reason": "追随距离 8–9m ≫3m；飞扑俯视不像真飞扑；运动/习惯/追随门槛均未过。45s 雪景三关键未见经典炸开，但不能据此判延迟破损已修复。"
+  },
+  "verdict": "FAIL"
+}

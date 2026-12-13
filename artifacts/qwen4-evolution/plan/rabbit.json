@@ -1,0 +1,172 @@
+{
+ "asset": "rabbit",
+ "name": "母亲·雪兔",
+ "summary": "生物管线与水墨着色做得扎实，但运动层是'猫科控制器+正弦浮沉+超时中断'的拼凑：兔子其实既跳不到想去的地方，也不像兔，且耳/配色/应激三处承诺未兑现。",
+ "issues": [
+  {
+   "id": "rabbit-1",
+   "dimension": "motion",
+   "title": "腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'",
+   "evidence": {
+    "file": "frontend/js/rabbit.js",
+    "function": "update",
+    "quote": "const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));"
+   },
+   "why_wrong": "真实兔跳是四段非对称冲量运动：蓄力压缩(触地)→蹬伸爆发(极短)→腾空滑翔(最长，躯干拉伸成流线)→前肢先着地缓冲。用 sin 半波让'高度'与'水平速度'同相同幅，等于把兔子做成上下浮动的气球；且 push*0.09 的腾空高度只有体长(约0.4m)的 0.22 倍，雪兔实测可达 0.5~1 倍体长。位移方向还取的是被平滑过的 group.rotation.y 而非 _heading，转弯时整只兔是斜着'侧滑'出去的。",
+   "goal": "做出可读的'一窜一窜'：蹬地爆发、腾空拉身、落地压缩，且转弯走弧线不打滑。",
+   "change": {
+    "file": "frontend/js/rabbit.js",
+    "function": "update",
+    "approach": "废弃 push 单曲线，改为按 _gaitCyc 分段：u∈[0,0.16] 蓄力(y-=0.025*ease, pitch=+0.25)、u∈[0.16,0.70] 腾空(h=0.17*pow(sin(π*(u-0.16)/0.54),0.85), pitch=-0.30, 水平速度取蹬地末冲量后匀速)、u∈[0.70,1.0] 落地压缩(y-=0.03, pitch=+0.18)。水平位移改用 _heading 积分并对 yaw 误差做减速(转弯时 v*=0.55)，避免斜滑。腾空高度 0.09→0.17，腾空/触地时间比 2.2:1。"
+   },
+   "visible_effect": "兔子离地明显更高、身体在腾空段被拉成一条斜线、落地时前胸猛地一沉再弹起；转弯是漂亮的弧线而不是横着飘。",
+   "priority": 1,
+   "risk": "低。仅改 rabbit.js 局部；回滚点=恢复 push 单行与 0.09 系数。需同步确认 BioEntityMesh.tick 的 gait 相位语义未被改坏。",
+   "_quote_verified": true
+  },
+  {
+   "id": "rabbit-2",
+   "dimension": "habit",
+   "title": "WALK 计时器 3.5~5.5s 根本走不到目标，'竹林环游'是假的",
+   "evidence": {
+    "file": "frontend/js/rabbit.js",
+    "function": "update",
+    "quote": "this._timer = 3.5 + Math.random() * 2;"
+   },
+   "why_wrong": "算一下：步态频率=speed/0.45=1.556Hz，位移=v*4=2.8*push，push 半波均值 1/π≈0.318 → 平均速度仅 0.89 m/s。3.5~5.5s 只能走 3.1~4.9m，而 _pickTarget 在 roamRadius=6 内取竹、最远可达 9~12m。于是绝大多数跳跃在途中被 `this._timer <= 0` 打断转 IDLE，1.5~4s 后再换一个全新目标——观众看到的是'跳两下停一停、原地换方向再跳两下'，永远到不了任何一根竹子，'环游'与'逐竹蹦跳'的设计注释完全落空。",
+   "goal": "让兔子真的抵达选定的竹子，环游轨迹连贯有目的性。",
+   "change": {
+    "file": "frontend/js/rabbit.js",
+    "function": "update / _pickTarget",
+    "approach": "1) WALK 计时改为距离预算：`const d=this._target.distanceTo(this.group.position); this._timer=THREE.MathUtils.clamp(d/0.89*1.35+0.6,1.2,14);` 2) 增加卡死检测替代硬超时：连续 1.5s 位移<0.02m 才放弃。3) _pickTarget 按距离加权选竹（近竹权重高），并把绕家随机点半径收到 `R*(0.35+0.45*rand)`，保证目标 ≤0.8R。4) 抵达后加 0.2s 的'落定'停顿再进 IDLE。",
+    "visible_effect": "兔子会一路蹦到竹根下才停，中途不再无故折返；长时间观察能看到它沿竹林形成一条真实的游荡路径，而不是在 home 附近抽搐。",
+    "priority": 1,
+    "risk": "低。只影响 rabbit.js 状态机；回滚点=恢复固定 3.5+rand*2。注意觅食分支每帧重置 _timer=2，不受影响。"
+   },
+   "_quote_verified": true
+  },
+  {
+   "id": "rabbit-3",
+   "dimension": "skeleton",
+   "title": "用猫科步态控制器驱动跳跃型兔科，且'竖耳'从未被驱动",
+   "evidence": {
+    "file": "frontend/js/bio/BioEntityMesh.js",
+    "function": "tick",
+    "quote": "FelineLocomotionController.update(this.boneMap, {\n      ...ctx, state: this.currentState, anatomyType: this.anatomyType,"
+   },
+   "why_wrong": "anatomyType 明明传进去了，调用的却是 FelineLocomotionController——猫科是对角线四足小跑，兔科(SALTATORIAL)是后肢主导的三/四连跳，髋-膝-踝三段屈伸幅度、肩肘相位、脊柱屈伸方向完全不同。结果兔子的前肢也在做猫的对角小跑，后肢没有'蓄-蹬-收'。更严重的是 rabbit.js 头部注释承诺'驻足竖耳'，但全文件没有任何耳骨旋转代码，耳廓是 buildInkRabbitDetails 挂上的静态件，永远一个角度——兔科最重要的表情器官(竖耳/压耳/侧听)完全缺失。",
+   "goal": "按解剖类型分派步态控制器，并让耳、尾成为可被行为驱动的表情骨。",
+   "change": {
+    "file": "frontend/js/bio/BioEntityMesh.js + 新建 frontend/js/bio/SaltatorialLocomotionController.js",
+    "function": "tick / 新控制器",
+    "approach": "tick 内改为 `const C = this.anatomyType==='SALTATORIAL'?SaltatorialLocomotionController:FelineLocomotionController; C.update(...)`，Feline 分支原样保留以保护虎。新控制器：后肢 hip/knee/ankle 做蓄(-0.5rad)-蹬(+0.9)-收(-0.3)三段，前肢腾空期前伸、落地期支撑；脊柱骨 S 形屈伸并相位滞后 0.15；新增耳骨通道 `earL/earR.rotation.x = base + alert*0.55 - relax*0.7`、`earTwist` 做侧听微转；尾骨随落地做 0.1rad 弹跳。ctx 增加 alert/relax 字段由 rabbit 传入。",
+    "visible_effect": "兔子后肢出现明显的下蹲蓄力再弹射，前肢在腾空时向前并拢；驻足时双耳竖直微微前倾，虎靠近时耳向后压平，安歇时耳贴背——一眼能读出情绪。",
+    "priority": 2,
+    "risk": "中。BioEntityMesh 为虎/兔共用，必须走 anatomyType 分派而非改 Feline 内部；回滚点=删掉分派三元、恢复直接调用 Feline。耳骨名需在 AnatomyRiggingEngine 的 SALTATORIAL 骨骼表中确认存在，缺失时做 `boneMap.earL ?? null` 空值保护。"
+   },
+   "_quote_verified": true
+  },
+  {
+   "id": "rabbit-4",
+   "dimension": "material",
+   "title": "MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+   "evidence": {
+    "file": "frontend/js/rabbitInk.js",
+    "function": "inkCoatMaterial",
+    "quote": "const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,"
+   },
+   "why_wrong": "场景是水墨溪涧、有雾有日照，而兔皮被显式关掉雾效，唯一的明暗来自 `col *= .9 + .1 * smoothstep(-.2,.2,l)` —— 只有 10% 的调制幅度，等于自发光平涂。后果：远景时兔子不会随雾气变淡，像一张贴在雾上的剪纸；近景时背腹只有 shader 里写死的噪声浓淡，没有随光源方向变化的受光面/背光面，与同样在场景里但走 MeshStandardMaterial 皮毛壳层的其它实体光照不一致。",
+   "goal": "兔皮接入场景雾与主光方向，远融景、近有体积，同时保住水墨的平涂气质。",
+   "change": {
+    "file": "frontend/js/rabbitInk.js",
+    "function": "inkCoatMaterial",
+    "approach": "1) `fog: false` → `fog: true`（MeshBasicMaterial 自带 fog chunk，`#include <map_fragment>` 之后的 `<fog_fragment>` 会自动生效，无需改 chunk）。2) 注入 `uniform vec3 uLightDir;`（由 environment 的日照方向每帧同步），把假光照改为 `float l=dot(normalize(vViewN),normalize(uLightDir)); col *= .74 + .26*smoothstep(-.35,.45,l);` 并在背光侧补一道 `col = mix(col, uWash, smoothstep(-.1,-.5,l)*.12);`。3) 描边材质保留 fog:true 但把线色向 uWash 混 30%，避免远处墨线死黑。",
+    "visible_effect": "兔子站在溪涧深处会随雾气一起淡下去，不再'浮'在雾前；转身时迎光面纸白、背光面泛淡墨灰，身体立刻有了球体积感。",
+    "priority": 2,
+    "risk": "低。只改 rabbitInk.js 两个材质；回滚点=fog 改回 false、光照系数改回 .9+.1。需确认 customProgramCacheKey 因 uniform 变化仍命中正确缓存（key 不含 uniform 值，安全）。"
+   },
+   "_quote_verified": true
+  },
+  {
+   "id": "rabbit-5",
+   "dimension": "model",
+   "title": "耳廓是 14×12 球体的实心桨板，剪影多边形化且没有耳窝",
+   "evidence": {
+    "file": "frontend/js/rabbitInk.js",
+    "function": "buildEarGeometry",
+    "quote": "const g = new THREE.SphereGeometry(1, 14, 12);"
+   },
+   "why_wrong": "耳是雪兔唯一的视觉焦点与表情件，却用 14(经)×12(纬) 的球体变形：SphereGeometry 的纬线均匀分布，耳尖区(t>0.66，宽度包线已收到 0.12)只分到约 4 圈，在宣纸底色的高对比剪影上耳缘会出现肉眼可见的折线。更关键的是 `const cup = 0.16 + 0.1*Math.sin(t*Math.PI)` 只是给整片耳加了个整体厚度，没有内凹的耳窝——正面看是一块实心板，INK.flesh 的赭粉无处安放，逆光也不透。",
+   "goal": "耳缘顺滑、有内凹耳窝与透光薄边，正面能读出'杯状耳'。",
+   "change": {
+    "file": "frontend/js/rabbitInk.js",
+    "function": "buildEarGeometry / buildInkRabbitDetails",
+    "approach": "1) 分段升到 `SphereGeometry(1, 28, 22)`，并把 t 的采样改为非均匀（耳尖区加密）：变形前 `t = pow((v.y+1)/2, 0.8)`。2) 新增内耳面：克隆几何、沿法线内缩 0.005、仅保留 t∈[0.22,0.92] 且 |x|<0.5 的三角面，赋 `MeshBasicMaterial({color:INK.flesh, transparent:true, opacity:0.85, side:THREE.DoubleSide})`，形成耳窝暗粉。3) 耳缘沿轮廓挤出 0.004 薄壁并混入 INK.flesh，逆光时耳缘透粉。4) 耳根加一颗 0.02 半径过渡球消除与头骨的穿插硬边。",
+    "visible_effect": "侧逆光下耳廓边缘是一条流畅的墨线、耳缘透出淡淡的赭粉；正面看双耳中间有凹进去的浅色耳窝，不再是两块白桨板。",
+    "priority": 2,
+    "risk": "低。纯几何/附加网格，回滚点=恢复 14×12 并删除内耳面。注意内耳面需随耳骨挂同一父节点，避免耳动时脱开。"
+   },
+   "_quote_verified": true
+  },
+  {
+   "id": "rabbit-6",
+   "dimension": "color",
+   "title": "CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸",
+   "evidence": {
+    "file": "frontend/js/rabbit.js",
+    "function": "模块顶层",
+    "quote": "const CREAM = 0xf5f0e6;   // 耳内/绒尾"
+   },
+   "why_wrong": "这三个常量在 rabbit.js 全文再未被引用（外观全部由 rabbitInk 的 INK 表决定），是典型的'假配置'——改 CREAM 不会有任何变化，配色出现 rabbit.js 与 rabbitInk.js 两套真源（0xf5f0e6 vs INK.paper 0xf4efe4）。同时 rabbitInk 里 `col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);` 把整个下转面无条件洗到纸色，侧视时胸腹与体侧之间没有任何墨线分界，兔子侧面读作一片空白剪影，缺了水墨'腹线一笔'的定形。",
+   "goal": "配色单一真源、可维护；侧面有一条淡墨腹线把胸腹与体侧分开。",
+   "change": {
+    "file": "frontend/js/rabbit.js + frontend/js/rabbitInk.js",
+    "function": "模块顶层 / inkCoatMaterial 片元",
+    "approach": "1) 删除 rabbit.js 的 CREAM/PINK/DARK，改为 `import { RABBIT_PALETTE } from './rabbitInk.js'`，在 rabbitInk 中 `export const RABBIT_PALETTE = { paper:INK.paper, flesh:INK.flesh, nose:INK.nose, ink:INK.ink, eye:INK.ink };` 作为唯一真源。2) 在腹面洗白之前插入腹线：`float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30)); col = mix(col, uWash, bellyEdge * .32);` 再执行原有的 85% 洗白，使洗白后仍残留一条淡墨胸腹交界线。3) 绒尾底色混 uWash、边缘留白，与体白拉开冷暖。",
+    "visible_effect": "侧面看兔子胸腹与体侧之间多了一道若有若无的淡墨线，形体立刻立住；耳内粉、鼻粉、绒尾灰白与纸白形成明确的三色层次，改一处即全局生效。",
+    "priority": 3,
+    "risk": "极低。回滚点=删掉 bellyEdge 两行、恢复常量。注意 export 后确认无循环引用（rabbitInk 不 import rabbit）。"
+   },
+   "_quote_verified": true
+  },
+  {
+   "id": "rabbit-7",
+   "dimension": "habit",
+   "title": "虎靠近只会'停下'，缺兔科应激链与母性动作，home 还硬编码",
+   "evidence": {
+    "file": "frontend/js/rabbit.js",
+    "function": "update",
+    "quote": "// 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）"
+   },
+   "why_wrong": "兔科的第一反应是僵直冻结(freeze)→耳后压→后肢跺脚报警(thumping)→若威胁持续则爆跳逃逸(flee)，这是捕食者-猎物关系里最经典的行为链，也是画面里最有戏剧性的动作。现在无论虎走多近，母亲都只是把 _timer 顶到 0.5 然后站着，等于把'母亲'写成了路障。另外 `this.home = new THREE.Vector3(-1, 0, 4)` 硬编码且未用 streamQuery 校验，一旦溪涧改道母亲的活动中心可能落在水里；resting 安歇也没有蜷卧姿态，只是停止移动。",
+   "goal": "做出分级应激与母性互动，让'母亲'这个角色有戏。",
+   "change": {
+    "file": "frontend/js/rabbit.js",
+    "function": "update / _pickTarget",
+    "approach": "1) tigerNear 拆三级：d<2.0 → FROZEN（停一切、呼吸频率×2、耳后压 alert=-1）；2.0≤d<5.0 → ALERT（耳前竖、每 1.2s 回头一次、后肢 thump 三连击：group.position.y -=0.012 并触发地面涟漪）；虎逼近速度>1.2m/s 且 d<3 持续 0.8s → FLEE（复用 rabbit-1 的腾空曲线，高度×1.6、速度×1.8，连跳 3 次逃离后回 FROZEN）。2) 母性：虎在 1.5m 内静止>3s → 母亲主动走近到 0.8m，头骨低俯+小幅左右摆做'舔崽'，再触发 dialog。3) `this.home = config.rabbit?.home ? new THREE.Vector3().fromArray(config.rabbit.home) : new THREE.Vector3(-1,0,4)`，并用 streamQuery 校验 d>halfW+1，否则沿溪岸投影修正。4) resting 时加蜷卧姿态（body y-0.03、后肢收拢、耳贴背）。",
+    "visible_effect": "虎走近时兔子先僵住、耳朵慢慢向后压平，再开始急促跺脚；虎快速扑近它会猛地窜出去；虎安静待在旁边时，母亲会自己凑过来低头蹭她——母女戏一下就有了。",
+    "priority": 2,
+    "risk": "中。新增状态需与 attachAgentMind 的 dialog 信号、Interactive Engine 的 _forage/resting 互斥，避免 FLEE 与觅食抢状态；回滚点=保留原 tigerNear 单分支，新逻辑用 config.rabbit.stress!==false 开关包裹。"
+   },
+   "_quote_verified": true
+  }
+ ],
+ "first_generation": "先做 rabbit-2（WALK 计时器与目标距离不匹配）。理由：它是纯 rabbit.js 内的算术错误、零共享文件风险、改动量最小，却是当前所有运动缺陷的放大器——兔子平均速度只有 0.89m/s 而计时器只给 3.5~5.5s，导致它根本到不了任何目标，'环游'在画面上不成立。只有先让兔子能连贯地从一个竹根跳到下一个竹根，rabbit-1 的腾跃曲线、rabbit-3 的后肢蓄蹬、rabbit-7 的爆跳逃逸才有可被看见的舞台；否则这些改进都会被'跳两下就停'吞掉。第二代接 rabbit-1（腾跃曲线），第三代再动共享的 BioEntityMesh 做 rabbit-3 的控制器分派。",
+ "_json_repaired": true,
+ "_meta": {
+  "latency": 114.5,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 6853,
+   "completion_tokens": 12267,
+   "total_tokens": 19120,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 7887
+   }
+  },
+  "attempt": 1
+ }
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "// ---- patch parsing / applying ----\nfunction parsePatches(text){\n  const block"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "    return {content,finish_reason:choice.finish_reason||null,usage:data.usage||n"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "      const att={n:round,latency_ms:Date.now()-t0,finish_reason:'error',usage:nu"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "    const att={n:round,latency_ms:Date.now()-t0,finish_reason:resp.finish_reason"
+ },
+ {
+  "path": "tools/evolution-api.mjs",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "    if(!blocks.length){\n      setStage(meta,'selfhealing',0.55,'no patch block p"
+ }
+]

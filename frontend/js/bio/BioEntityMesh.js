@@ -5,6 +5,10 @@ import * as THREE from "../../assets/vendor/three/three.module.js";
 import { AnatomyRiggingEngine } from "./AnatomyRiggingEngine.js";
 import { ProceduralSkinGenerator } from "./ProceduralSkinGenerator.js";
 import { FelineLocomotionController } from "./FelineLocomotionController.js";
+import { SaltatorialLocomotionController } from "./SaltatorialLocomotionController.js";
+
+// —— rabbit-3 回滚开关：置 false（或删掉 tick 内分派三元）即恢复旧行为（全部走 Feline，护虎）——
+const SALTATORIAL_DISPATCH = true;
 
 // 静态驻留的壳层皮毛顶点膨胀钩子：一次编译，终身复用
 const FUR_VERTEX_HOOK = `
@@ -116,7 +120,10 @@ export class BioEntityMesh extends THREE.Group {
    * @param {Object} ctx - { time, dt, gait, moving }
    */
   tick(ctx) {
-    FelineLocomotionController.update(this.boneMap, {
+    // rabbit-3：按解剖类型分派——SALTATORIAL 走兔科跳跃控制器，其余（虎等）原样 Feline
+    const C = SALTATORIAL_DISPATCH && this.anatomyType === "SALTATORIAL"
+      ? SaltatorialLocomotionController : FelineLocomotionController;
+    C.update(this.boneMap, {
       ...ctx, state: this.currentState, anatomyType: this.anatomyType,
     });
   }

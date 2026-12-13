@@ -1,0 +1,95 @@
+/* Evolution 子页面 · 水墨纸本 */
+:root { --evo-line: rgba(43,38,32,.35); --evo-soft: rgba(43,38,32,.6); }
+.subnav { display: flex; gap: 6px; margin: 18px 0 4px; border-bottom: 1px solid var(--evo-line); padding-bottom: 10px; }
+.subnav button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid rgba(43,38,32,.45); padding: 5px 14px; cursor: pointer; }
+.subnav button:hover { background: rgba(43,38,32,.08); }
+.subnav button.on { background: var(--ink); color: var(--paper); }
+#view-evolution { display: block; }
+.evo { display: grid; gap: 26px; }
+.evo section { border: 1px solid var(--evo-line); background: rgba(255,252,240,.35); padding: 14px 16px 16px; }
+.evo-h { font-size: 18px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; }
+.evo-h small { font-size: 12.5px; font-weight: 400; color: var(--ink-soft); }
+.evo-two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+.evo-body { display: grid; gap: 10px; font-size: 13.5px; }
+.evo-empty { color: var(--ink-soft); font-size: 13px; }
+.evo-note { font-size: 12.5px; color: var(--ink-soft); margin: 0; }
+.evo-err { border: 1px solid var(--cinnabar); color: #8d4a3f; background: rgba(169,74,63,.08); padding: 8px 12px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.evo-vision-text { font-family: "Kaiti SC","STKaiti","KaiTi",serif; font-size: 17px; border-left: 3px solid var(--cinnabar); padding: 2px 12px; margin: 0; }
+.evo-dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.evo-dim { border: 1px solid var(--evo-line); padding: 8px 10px; display: grid; gap: 6px; }
+.evo-dim b { font-size: 14px; font-weight: 600; }
+.evo-fit { font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+.evo-mech { display: grid; gap: 3px; border-top: 1px dashed var(--evo-line); padding-top: 7px; }
+.evo-mech h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 2px; }
+.evo-bar { height: 7px; border: 1px solid var(--evo-line); position: relative; background: rgba(255,252,240,.6); }
+.evo-bar i { position: absolute; inset: 0 auto 0 0; background: var(--bamboo); width: 0; }
+.evo-assets { grid-template-columns: repeat(3, 1fr); }
+.evo-asset { font: inherit; text-align: left; border: 1px solid var(--evo-line); background: rgba(255,252,240,.5); padding: 10px 12px; cursor: pointer; display: grid; gap: 6px; color: var(--ink); }
+.evo-asset:hover { background: rgba(43,38,32,.07); }
+.evo-asset.on { background: var(--ink); color: var(--paper); }
+.evo-asset b { font-size: 14.5px; font-weight: 600; }
+.evo-asset span { font-size: 12.5px; color: var(--ink-soft); }
+.evo-asset.on span { color: rgba(255,252,240,.75); }
+.evo-meta { display: flex; gap: 12px; font-size: 12px; }
+.evo-issue { border: 1px solid var(--evo-line); padding: 11px 13px; display: grid; gap: 8px; background: rgba(255,252,240,.4); }
+.evo-issue-h { display: flex; align-items: baseline; gap: 9px; }
+.evo-issue-h b { font-size: 15px; font-weight: 600; }
+.evo-tag { font-size: 11.5px; border: 1px solid var(--cinnabar); color: var(--cinnabar); padding: 1px 7px; white-space: nowrap; }
+.evo-kv { display: grid; grid-template-columns: 3.4em 1fr; gap: 4px 10px; align-items: baseline; }
+.evo-kv > span:first-child { color: var(--ink-soft); font-size: 12.5px; }
+.evo-code { font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 11.5px; border: 1px solid var(--evo-line); background: rgba(236,226,200,.7); padding: 1px 6px; }
+.evo-quote { grid-column: 1 / -1; font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 150px; overflow: auto; margin: 0; border-left: 2px solid var(--evo-line); padding: 2px 8px; }
+.evo-kv2 { display: grid; grid-template-columns: 5.2em 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
+.evo-kv2 dt { color: var(--ink-soft); } .evo-kv2 dd { margin: 0; }
+.evo-road { border-top: 1px dashed var(--evo-line); padding-top: 7px; display: grid; gap: 3px; font-size: 12.5px; color: var(--ink-soft); }
+.evo-issue button, .evo-toolbar button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid rgba(43,38,32,.45); padding: 4px 12px; cursor: pointer; justify-self: start; }
+.evo-issue button:hover, .evo-toolbar button:hover { background: rgba(43,38,32,.08); }
+.evo-issue button:disabled, .evo-toolbar button:disabled { opacity: .45; cursor: default; }
+.evo-job-head { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.evo-status { font-size: 12.5px; color: var(--ink-soft); }
+.evo-status.ok { color: var(--bamboo); } .evo-status.no { color: var(--cinnabar); }
+.evo-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; max-height: 190px; overflow: auto; }
+.evo-log li { display: grid; grid-template-columns: 62px 46px 1fr; gap: 6px; }
+.evo-log time, .evo-log em { color: var(--ink-soft); font-style: normal; }
+.evo-attempts { display: grid; gap: 8px; }
+.evo-attempt { border: 1px solid var(--evo-line); padding: 8px 10px; display: grid; gap: 6px; }
+.evo-attempt-h { display: flex; gap: 12px; font-size: 12.5px; align-items: baseline; }
+.evo-attempt-h span { color: var(--ink-soft); }
+.evo-patches { list-style: none; margin: 0; padding: 0; font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 11.5px; display: grid; gap: 2px; }
+.evo-patches li.ok::before { content: "✓ "; color: var(--bamboo); }
+.evo-patches li.no { color: #8d4a3f; } .evo-patches li.no::before { content: "✗ "; }
+.evo-syntax { font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 11.5px; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; margin: 0; border-left: 2px solid var(--evo-line); padding: 2px 8px; }
+.evo-group { display: grid; gap: 3px; }
+.evo-group h4 { font-size: 14px; font-weight: 600; margin: 4px 0 2px; }
+.evo-row { font: inherit; text-align: left; font-size: 12.5px; border: 1px solid var(--evo-line); background: transparent; padding: 4px 10px; cursor: pointer; color: var(--ink); }
+.evo-row:hover { background: rgba(43,38,32,.07); }
+.evo-row.on { background: var(--ink); color: var(--paper); }
+.evo-plan h4, .evo-score-card h4, .evo-notes h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 4px; }
+.evo-plan-text { font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 200px; overflow: auto; margin: 0; }
+.evo-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; }
+.evo-files li { display: flex; gap: 10px; align-items: baseline; }
+.evo-add { color: var(--bamboo); } .evo-del { color: var(--cinnabar); }
+.evo-diff { font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 11.5px; line-height: 1.55; white-space: pre; overflow: auto; max-height: 420px; margin: 0; border: 1px solid var(--evo-line); background: rgba(255,252,240,.6); padding: 8px 10px; display: grid; }
+.evo-diff .dl { display: block; }
+.evo-diff .dl.add { background: rgba(107,127,79,.22); }
+.evo-diff .dl.del { background: rgba(169,74,63,.14); }
+.evo-diff .dl.hunk { color: var(--ink-soft); background: rgba(221,208,174,.5); }
+.evo-diff .dl.meta { color: var(--ink-soft); font-weight: 600; }
+.evo-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; }
+.evo-items li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dotted var(--evo-line); padding: 2px 0; }
+.evo-score-card { border: 1px solid var(--evo-line); padding: 9px 11px; display: grid; gap: 6px; }
+.evo-verdict { margin: 0; font-size: 13px; color: var(--cinnabar); }
+.evo-comment { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+.evo-toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.evo-toolbar button { justify-self: auto; }
+.evo-sep { font-size: 12.5px; color: var(--ink-soft); margin-left: 6px; }
+.evo-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.evo-stage { display: block; width: 100%; height: 64vh; min-height: 560px; border: 1px solid var(--evo-line); background: #ddd0ae; }
+.evo-compare-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--bamboo); }
+.evo-ie-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.evo-ie-cell { border: 1px solid var(--evo-line); padding: 5px 9px; display: grid; gap: 1px; }
+.evo-ie-cell span { font-size: 11.5px; color: var(--ink-soft); }
+.evo-ie-cell b { font-size: 13.5px; font-weight: 600; }
+@media (max-width: 900px) {
+  .evo-two, .evo-stages, .evo-assets, .evo-dims, .evo-ie-grid { grid-template-columns: 1fr; }
+}

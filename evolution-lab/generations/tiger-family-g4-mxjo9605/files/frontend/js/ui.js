@@ -1,0 +1,120 @@
+// 视角预设：每个机位都保持屏风画的"平远"构图
+import * as THREE from "../assets/vendor/three/three.module.js";
+
+export class CameraDirector {
+  constructor(camera, controls) {
+    this.camera = camera;
+    this.controls = controls;
+    this.preset = "panorama";
+    this._blend = 0;
+    this._from = new THREE.Vector3();
+    this._fromTarget = new THREE.Vector3();
+    this._bindButtons();
+  }
+
+  _bindButtons() {
+    document.querySelectorAll("#camera-presets .preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#camera-presets .preset").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        this.set(btn.dataset.preset);
+      });
+    });
+  }
+
+  set(preset) {
+    this.preset = preset;
+    this._blend = 0;
+    this._from.copy(this.camera.position);
+    this._fromTarget.copy(this.controls.target);
+    this.controls.enabled = preset === "panorama";
+  }
+
+  update(dt, tiger, pheasant) {
+    if (this.preset === "pheasant" && !pheasant) this.set("panorama"); // 鸟类暂不上场
+    const desired = new THREE.Vector3();
+    const look = new THREE.Vector3();
+    switch (this.preset) {
+      case "follow": {
+        // 随虎：斜后上方，取画谱"回望"之势
+        const back = new THREE.Vector3(0, 0, -1).applyQuaternion(tiger.group.quaternion);
+        // 有幼虎（tiger._familyCub）时取母子中点并后撤抬高，保证「一大一小」同框
+        const cub = tiger._familyCub?.group ?? null;
+        look.copy(tiger.group.position);
+        if (cub) look.add(cub.position).multiplyScalar(0.5);
+        look.y += 1.2;
+        desired.copy(look)
+          .addScaledVector(back, cub ? 8.2 : 6.5)
+          .add(new THREE.Vector3(cub ? 2.8 : 2.2, cub ? 3.6 : 3.0, 0));
+        break;
+      }
+      case "pheasant": {
+        const p = pheasant.group.position;
+        desired.set(p.x + 3.4, p.y + 2.0, p.z + 3.8);
+        look.set(p.x, p.y + 0.3, p.z);
+        break;
+      }
+      case "stream": {
+        // 溪涧平远：低机位顺水而望
+        desired.set(-2, 3.2, -20);
+        look.set(2, 0.2, 8);
+        break;
+      }
+      default: {
+        // 全景：屏风正面，金地为底
+        desired.set(4, 10, 30);
+        look.set(0, 1.5, 0);
+        break;
+      }
+    }
+    if (this.preset === "panorama") {
+      if (this._blend < 1) {
+        this._blend = Math.min(this._blend + dt * 1.5, 1);
+        const k = ease(this._blend);
+        this.camera.position.lerpVectors(this._from, desired, k);
+        this.controls.target.lerpVectors(this._fromTarget, look, k);
+      }
+      this.controls.update();
+      return;
+    }
+    // 平滑趋近目标机位
+    this._blend = Math.min(this._blend + dt * 1.2, 1);
+    const k = ease(this._blend);
+    this.camera.position.lerpVectors(this._from, desired, k);
+    this._from.copy(this.camera.position);
+    this.controls.target.lerp(look, Math.min(dt * 5, 1));
+    this.camera.lookAt(this.controls.target);
+  }
+}
+
+function ease(t) { return t * t * (3 - 2 * t); }
+
+export function updateAgentPanel(tiger, rabbit, custom, pheasants) {
+  const t = document.getElementById("tiger-state");
+  const r = document.getElementById("rabbit-state");
+  const u = document.getElementById("custom-state");
+  const p = document.getElementById("pheasant-state");
+  if (t) {
+    t.textContent = tiger.state;
+    const row = t.closest(".agent");
+    if (row && tiger.agentProfile) {
+      row.dataset.agentId = tiger.agentProfile.id;
+      row.dataset.foodChainLevel = tiger.agentProfile.foodChainLevel;
+      row.dataset.llm = tiger.mind?.llm?.model || "";
+    }
+  }
+  if (r && rabbit) {
+    r.textContent = rabbit.stateLabel;
+    const row = r.closest(".agent");
+    if (row && rabbit.agentProfile) {
+      row.dataset.agentId = rabbit.agentProfile.id;
+      row.dataset.foodChainLevel = rabbit.agentProfile.foodChainLevel;
+      row.dataset.llm = rabbit.mind?.llm?.model || "";
+    }
+  }
+  if (u && custom) u.textContent = custom.stateLabel;
+  if (p && pheasants) {
+    const list = Array.isArray(pheasants) ? pheasants : [pheasants];
+    p.textContent = list.map((x) => x.stateLabel).join(" · ") || "—";
+  }
+}

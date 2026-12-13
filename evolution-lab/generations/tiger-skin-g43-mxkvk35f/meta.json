@@ -1,0 +1,143 @@
+{
+  "genId": "tiger-skin-g43-mxkvk35f",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-5",
+  "gen": 43,
+  "parent": "tiger-skin-g42-mxk51stb",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T20:35:56.019Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T20:35:56.020Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T20:35:56.020Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T20:35:56.021Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T20:40:51.548Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T20:40:51.606Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T20:40:51.609Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 295526,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 23015,
+        "completion_tokens": 33302,
+        "total_tokens": 56317,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 30394
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 96166,
+      "base": "fresh",
+      "raw": "## PLAN\n\n1. 根因一：`pz` 用体长（foreZ-hindZ≈3.3）归一，而落点实际前后摆幅只有 0.2~0.6 → `pz` 永远停在 0.1 量级，肩胛/髋只转 1°，皮下纹丝不动（\"绑了却像没驱动\"的真实成因）。\n2. 根因二：上臂根 `S` 读**上一帧骨骼位置**再累加 `gShift`，等于逐帧积分；偏移有残差时肩/胯缓慢漂离躯干，长跑必脱节露白缝。\n3. 修法①：每腿维护\"实测摆幅峰值\"`peakZ`（快升慢降 + 上下限钳制），`pz` 吃满 [-1,1]，肩胛转到 ~13.5°、髋 ~9.7°。\n4. 修法②：`S` 改为锚定 `bodyA*rest[上臂]` 再叠加\"肩胛驱动端相对中性端的纯位移\"，零漂移且腿根严格贴肩胛/髋末端。\n5. 修法③：骨盆摆胯改走虎局部坐标系（绕体轴 upAxis、过骨盆原点）+ `setBoneTigerLocal`，继承 NaN 守卫与均匀缩放钳制，加 `swayEnv` 包络淡入淡出。\n6. 回滚：URL 加 `?tiger=noscap` → `SCAP_ON=false`，肩胛/髋 aim、pelvis 摆胯、S 偏移全部跳过，退回 rest 姿态（等价改动前）。\n7. 不动 g37/g40/g42 的坐标系、guard、bodyD 缩放剥离、IK 钳制、步态缓动；躯干仍由 bodyA 刚性驱动，不拉长。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n// 腰带驱动幅度（相对腰带骨长的比例）：前肢同向滑动、后肢反向摆胯\nconst GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n<<<REPLACE>>>\n// 腰带驱动幅度（相对腰带骨长的比例）：前肢同向滑动、后肢反向摆胯\n// peakFloor/peakDecay：pz 归一所用\"实测前后摆幅峰值\"的跟踪参数（快升慢降）。\n// 用体长归一时 pz 只有 0.1 量级 → 肩胛转 1°，皮下纹丝不动；改用实测摆幅后 pz 吃满 [-1,1]。\nconst GIRDLE = { fore: -0.24, hind: 0.17, sink: 0.05, pelvis: 0.07, shoulder: 0.06, peakFloor: 0.14, peakDecay: 0.28 };\n<<<END>>>\n<<<SEARCH>>>\n    const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n    const bodyA = adj.clone().multiply(bodyD);\n    if (bones.root) setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n<<<REPLACE>>>\n    const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n    const bodyA = adj.clone().multiply(bodyD);\n    // 体轴单位向量（虎局部）：骨盆摆胯与肩胛/髋滑移共用同一份，避免两处各算一遍导致轴向不一致\n    const fwdAxis = new THREE.Vector3(0, 0, 1).transformDirection(bodyA);\n    const upAxis = new THREE.Vector3(0, 1, 0).transformDirection(bodyA);\n    const gDown = new THREE.Vector3(0, -1, 0);   // 腰带下沉方向（肩胛前伸时肩背略沉）\n    if (bones.root) setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n<<<END>>>\n<<<SEARCH>>>\n    // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走\n    if (SCAP_ON && bones.pelvis) {\n      const hipSway = walking ? GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) : 0;\n      bones.pelvis.quaternion.copy(restLocal.pelvis).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hipSway));\n      bones.pelvis.updateMatrixWorld(true);\n    }\n<<<REPLACE>>>\n    // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走。\n    // 改走虎局部坐标系：绕\"体轴 upAxis\"、过骨盆原点拧转，再交给 setBoneTigerLocal。\n    // 旧写法直接改骨骼局部四元数——局部 Y 轴朝向由骨骼自身决定（猜错就变成 roll/俯仰而非摆胯），\n    // 且绕开了 NaN 守卫与均匀缩放钳制。swayEnv 包络让停下时摆胯平滑淡出而不是硬切回 rest。\n    if (SCAP_ON && bones.pelvis) {\n      const envWant = walking ? 1 : 0;\n      const envNow = (state.swayEnv ?? 0) + (envWant - (state.swayEnv ?? 0)) * Math.min(1, (dt || 0) * 3);\n      state.swayEnv = Number.isFinite(envNow) ? envNow : 0;\n      const hipSway = GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) * state.swayEnv;\n      const pm = bodyA.clone().multiply(rest.pelvis);\n      if (Number.isFinite(hipSway) && Math.abs(hipSway) > 1e-5) {\n        const pp = P(pm);\n        const swayM = new THREE.Matrix4().makeTranslation(pp.x, pp.y, pp.z)\n          .multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromAxisAngle(upAxis, hipSway)))\n          .multiply(new THREE.Matrix4().makeTranslation(-pp.x, -pp.y, -pp.z));\n        pm.premultiply(swayM);\n      }\n      setBoneTigerLocal(bones.pelvis, inv, pm);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    // ---- girdles: 肩胛/髋才是四肢的\"第一关节\"。落点相对静止位的前后量 pz 驱动它们，\n    //      肩背与胯下的蒙皮随之滑移，不再被上臂/大腿硬拉出糖果纸褶皱。----\n    const fwdAxis = new THREE.Vector3(0, 0, 1).transformDirection(bodyA);\n    const girdleLen = Math.max(.4, gait.foreZ - gait.hindZ);\n    for (const { L, target } of plans) {\n      const pz = THREE.MathUtils.clamp((target.z - L.pawRest.z) / girdleLen, -1, 1);\n      L.pz = pz;\n      L.gShift = (L.fore ? GIRDLE.shoulder : -GIRDLE.shoulder) * pz;\n      if (!SCAP_ON) continue;\n      const g = bones[L.g]; if (!g) continue;\n      const restM = bodyA.clone().multiply(rest[L.g]);\n      const dir0 = new THREE.Vector3(0, 1, 0).transformDirection(restM);   // 骨骼轴向自适应，不猜轴\n      const sc = P(rest[L.g]).applyMatrix4(bodyA);\n      const amp = (L.fore ? GIRDLE.fore : GIRDLE.hind) * pz;               // 前肢同向、后肢反向\n      const tip = sc.clone()\n        .addScaledVector(dir0, L.L0)\n        .addScaledVector(fwdAxis, L.L0 * amp)\n        .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n      setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n    }\n<<<REPLACE>>>\n    // ---- girdles: 肩胛/髋才是四肢的\"第一关节\"。落点相对静止位的前后量 pz 驱动它们，\n    //      肩背与胯下的蒙皮随之滑移，不再被上臂/大腿硬拉出糖果纸褶皱。----\n    const girdleLen = Math.max(.4, gait.foreZ - gait.hindZ);\n    const pkCap = Math.max(0.3, 0.45 * girdleLen);   // 峰值上限：单帧异常摆幅不得长期压低 pz\n    for (const { L, target } of plans) {\n      // ① pz 归一分母改用\"实测前后摆幅峰值\"。体长≈3.3 而落点前后摆幅只有 0.2~0.6，\n      //    用体长归一时 pz 永远停在 0.1 量级 → 肩胛只转 1°，皮下纹丝不动（本轮根因）。\n      //    峰值快升慢降：走→跑一个周期内跟上，停下后缓慢回落；idle 时 dz≈0 故 pz≈0，不会空转。\n      const dz = target.z - L.pawRest.z;\n      const adz = Math.abs(Number.isFinite(dz) ? dz : 0);\n      const pk = Number.isFinite(L.peakZ) ? L.peakZ : GIRDLE.peakFloor;\n      L.peakZ = THREE.MathUtils.clamp(Math.max(adz, pk * Math.exp(-(dt || 0) * GIRDLE.peakDecay)), GIRDLE.peakFloor, pkCap);\n      const pz = THREE.MathUtils.clamp(dz / L.peakZ, -1, 1);\n      L.pz = pz;\n      L.gShift = null; L.gTip = null;\n      if (!SCAP_ON) continue;\n      const g = bones[L.g]; if (!g) continue;\n      const restM = bodyA.clone().multiply(rest[L.g]);\n      const dir0 = new THREE.Vector3(0, 1, 0).transformDirection(restM);   // 骨骼轴向自适应，不猜轴\n      const sc = P(rest[L.g]).applyMatrix4(bodyA);\n      const amp = (L.fore ? GIRDLE.fore : GIRDLE.hind) * pz;               // 前肢同向、后肢反向\n      const tip = sc.clone()\n        .addScaledVector(dir0, L.L0)\n        .addScaledVector(fwdAxis, L.L0 * amp)\n        .addScaledVector(gDown, L.L0 * GIRDLE.sink * Math.abs(pz));\n      // ② 驱动端点相对\"中性端点(sc+dir0*L0)\"的纯位移量：上臂/大腿根叠上它，\n      //    就严格跟着肩胛/髋末端走（不露白缝），且每帧从 rest 重新起算、不累积。\n      L.gShift = tip.clone().sub(sc).addScaledVector(dir0, -L.L0);\n      L.gTip = tip;\n      setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n    }\n<<<END>>>\n<<<SEARCH>>>\n      const S = P(tigerLocal(bones[L.a], inv));\n      // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n      if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n<<<REPLACE>>>\n      // 上臂/大腿根锚在\"躯干带动的 rest 位置\"上，再叠加肩胛/髋驱动端的位移量。\n      // 旧写法读上一帧骨骼位置再累加偏移＝逐帧积分：偏移只要有残差，肩/胯就会缓慢漂离躯干，\n      // 长跑（2min/8min）后腿根与肩背脱开、露出白缝。锚定后每帧都从 rest 重新起算，零漂移。\n      const S = P(rest[L.a]).applyMatrix4(bodyA);\n      if (SCAP_ON && L.gShift) S.add(L.gShift);\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -30,7 +30,9 @@\n // 回滚开关：URL 带 ?tiger=noeye 时，眼睑/眨眼/主动注视全部关闭（等价于改动前的\"死眼球\"）\n const EYE_ON = !(typeof location !== 'undefined' && /tiger=noeye/.test(location.search || ''));\n // 腰带驱动幅度（相对腰带骨长的比例）：前肢同向滑动、后肢反向摆胯\n-const GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n+// peakFloor/peakDecay：pz 归一所用\"实测前后摆幅峰值\"的跟踪参数（快升慢降）。\n+// 用体长归一时 pz 只有 0.1 量级 → 肩胛转 1°，皮下纹丝不动；改用实测摆幅后 pz 吃满 [-1,1]。\n+const GIRDLE = { fore: -0.24, hind: 0.17, sink: 0.05, pelvis: 0.07, shoulder: 0.06, peakFloor: 0.14, peakDecay: 0.28 };\n // 回滚开关：URL 带 ?tiger=norigfix 时，蒙皮驱动（aim 限幅/缩放均匀化/NaN 守卫）全部退回改动前行为\n const RIG_FIX_ON = !(typeof location !== 'undefined' && /tiger=norigfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=noskinfix 时，本轮\"坐标计算\"修复（列长度均匀缩放）退回 decompose 路径\n@@ -750,6 +752,10 @@\n     if (!Number.isFinite(state.drop)) state.drop = 0;\n     const adj = new THREE.Matrix4().makeTranslation(0, -state.drop, 0).multiply(tiltM);\n     const bodyA = adj.clone().multiply(bodyD);\n+    // 体轴单位向量（虎局部）：骨盆摆胯与肩胛/髋滑移共用同一份，避免两处各算一遍导致轴向不一致\n+    const fwdAxis = new THREE.Vector3(0, 0, 1).transformDirection(bodyA);\n+    const upAxis = new THREE.Vector3(0, 1, 0).transformDirection(bodyA);\n+    const gDown = new THREE.Vector3(0, -1, 0);   // 腰带下沉方向（肩胛前伸时肩背略沉）\n     if (bones.root) setBoneTigerLocal(bones.root, inv, bodyA.clone().multiply(rest.root));\n     const phase = ud.targetGait?.phase ?? 0;\n     const flex = walking ? 0.05 * Math.sin(phase * Math.PI * 2) : 0;\n@@ -757,11 +763,24 @@\n       bones.spine.quaternion.copy(restLocal.spine).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), flex));\n       bones.chest.quaternion.copy(restLocal.chest).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -flex * 0.6));\n     }\n-    // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走\n+    // 骨盆摆胯：猫科行走时后躯随对侧后肢左右拧转，胯部皮肤因此跟着走。\n+    // 改走虎局部坐标系：绕\"体轴 upAxis\"、过骨盆原点拧转，再交给 setBoneTigerLocal。\n+    // 旧写法直接改骨骼局部四元数——局部 Y 轴朝向由骨骼自身决定（猜错就变成 roll/俯仰而非摆胯），\n+    // 且绕开了 NaN 守卫与均匀缩放钳制。swayEnv 包络让停下时摆胯平滑淡出而不是硬切回 rest。\n     if (SCAP_ON && bones.pelvis) {\n-      const hipSway = walking ? GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) : 0;\n-      bones.pelvis.quaternion.copy(restLocal.pelvis).multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hipSway));\n-      bones.pelvis.updateMatrixWorld(true);\n+      const envWant = walking ? 1 : 0;\n+      const envNow = (state.swayEnv ?? 0) + (envWant - (state.swayEnv ?? 0)) * Math.min(1, (dt || 0) * 3);\n+      state.swayEnv = Number.isFinite(envNow) ? envNow : 0;\n+      const hipSway = GIRDLE.pelvis * Math.sin(phase * Math.PI * 2) * state.swayEnv;\n+      const pm = bodyA.clone().multiply(rest.pelvis);\n+      if (Number.isFinite(hipSway) && Math.abs(hipSway) > 1e-5) {\n+        const pp = P(pm);\n+        const swayM = new THREE.Matrix4().makeTranslation(pp.x, pp.y, pp.z)\n+          .multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromAxisAngle(upAxis, hipSway)))\n+          .multiply(new THREE.Matrix4().makeTranslation(-pp.x, -pp.y, -pp.z));\n+        pm.premultiply(swayM);\n+      }\n+      setBoneTigerLocal(bones.pelvis, inv, pm);\n     }\n     bones.root?.updateMatrixWorld(true);\n     // ---- head & neck follow old head (+ idle look-around) ----\n@@ -852,12 +871,19 @@\n     }\n     // ---- girdles: 肩胛/髋才是四肢的\"第一关节\"。落点相对静止位的前后量 pz 驱动它们，\n     //      肩背与胯下的蒙皮随之滑移，不再被上臂/大腿硬拉出糖果纸褶皱。----\n-    const fwdAxis = new THREE.Vector3(0, 0, 1).transformDirection(bodyA);\n     const girdleLen = Math.max(.4, gait.foreZ - gait.hindZ);\n+    const pkCap = Math.max(0.3, 0.45 * girdleLen);   // 峰值上限：单帧异常摆幅不得长期压低 pz\n     for (const { L, target } of plans) {\n-      const pz = THREE.MathUtils.clamp((target.z - L.pawRest.z) / girdleLen, -1, 1);\n+      // ① pz 归一分母改用\"实测前后摆幅峰值\"。体长≈3.3 而落点前后摆幅只有 0.2~0.6，\n+      //    用体长归一时 pz 永远停在 0.1 量级 → 肩胛只转 1°，皮下纹丝不动（本轮根因）。\n+      //    峰值快升慢降：走→跑一个周期内跟上，停下后缓慢回落；idle 时 dz≈0 故 pz≈0，不会空转。\n+      const dz = target.z - L.pawRest.z;\n+      const adz = Math.abs(Number.isFinite(dz) ? dz : 0);\n+      const pk = Number.isFinite(L.peakZ) ? L.peakZ : GIRDLE.peakFloor;\n+      L.peakZ = THREE.MathUtils.clamp(Math.max(adz, pk * Math.exp(-(dt || 0) * GIRDLE.peakDecay)), GIRDLE.peakFloor, pkCap);\n+      const pz = THREE.MathUtils.clamp(dz / L.peakZ, -1, 1);\n       L.pz = pz;\n-      L.gShift = (L.fore ? GIRDLE.shoulder : -GIRDLE.shoulder) * pz;\n+      L.gShift = null; L.gTip = null;\n       if (!SCAP_ON) continue;\n       const g = bones[L.g]; if (!g) continue;\n       const restM = bodyA.clone().multiply(rest[L.g]);\n@@ -867,15 +893,21 @@\n       const tip = sc.clone()\n         .addScaledVector(dir0, L.L0)\n         .addScaledVector(fwdAxis, L.L0 * amp)\n-        .addScaledVector(_v2.set(0, -1, 0), L.L0 * GIRDLE.sink * Math.abs(pz));\n+        .addScaledVector(gDown, L.L0 * GIRDLE.sink * Math.abs(pz));\n+      // ② 驱动端点相对\"中性端点(sc+dir0*L0)\"的纯位移量：上臂/大腿根叠上它，\n+      //    就严格跟着肩胛/髋末端走（不露白缝），且每帧从 rest 重新起算、不累积。\n+      L.gShift = tip.clone().sub(sc).addScaledVector(dir0, -L.L0);\n+      L.gTip = tip;\n       setBoneTigerLocal(g, inv, aimMatrix(restM, sc, tip));\n     }\n     // ---- legs: IK onto the old paws' motion, never longer than the real leg ----\n     for (const { L, target, sw, cOff } of plans) {\n       if (!bones[L.a] || !bones[L.b] || !bones[L.c] || !bones[L.paw]) continue;\n-      const S = P(tigerLocal(bones[L.a], inv));\n-      // 肩点随肩胛/髋的滑动同步沿体轴进退，上臂/大腿根部不脱开\n-      if (SCAP_ON) S.addScaledVector(fwdAxis, L.gShift || 0);\n+      // 上臂/大腿根锚在\"躯干带动的 rest 位置\"上，再叠加肩胛/髋驱动端的位移量。\n+      // 旧写法读上一帧骨骼位置再累加偏移＝逐帧积分：偏移只要有残差，肩/胯就会缓慢漂离躯干，\n+      // 长跑（2min/8min）后腿根与肩背脱开、露出白缝。锚定后每帧都从 rest 重新起算，零漂移。\n+      const S = P(rest[L.a]).applyMatrix4(bodyA);\n+      if (SCAP_ON && L.gShift) S.add(L.gShift);\n       // 隐患C修复（本轮，?tiger=nogrowfix 可回滚）：IK 目标相对肩点钳制。\n       // 旧骨骼一旦拉伸，target 无限外移，腿骨被拉向不可达点 → 腿变短截/身体拉长。\n       // 上限与 over 计算一致取 0.97*(L1+L2)，直接落到 target 本身。\n",
+  "summary": "## PLAN\n\n1. 根因一：`pz` 用体长（foreZ-hindZ≈3.3）归一，而落点实际前后摆幅只有 0.2~0.6 → `pz` 永远停在 0.1 量级，肩胛/髋只转 1°，皮下纹丝不动（\"绑了却像没驱动\"的真实成因）。\n2. 根因二：上臂根 `S` 读**上一帧骨骼位置**再累加 `gShift`，等于逐帧积分；偏移有残差时肩/胯缓慢漂离躯干，长跑必脱节露白缝。\n3. 修法①：每腿维护\"实测摆幅峰值\"`peakZ`（快升慢降 + 上下限钳制），`pz` 吃满 [-1,1]，肩胛转到 ~13.5°、髋 ~9.7°。\n4. 修法②：`S` 改为锚定 `bodyA*rest[上臂]` 再叠加\"肩胛驱动端相对中性端的纯位移\"，零漂移且腿根严格贴肩胛/髋末端。\n5. 修法③：骨盆摆胯改走虎局部坐标系（绕体轴 upAxis、过骨盆原点）+ `setBoneTigerLocal`，继承 NaN 守卫与均匀缩放钳制，加 `swayEnv` 包络淡入淡出。\n6. 回滚：URL 加 `?tiger=noscap` → `SCAP_ON=false`，肩胛/髋 aim、pelvis 摆胯、S 偏移全部跳过，退回 rest 姿态（等价改动前）。\n7. 不动 g37/g40/g42 的坐标系、guard、bodyD 缩放剥离、IK 钳制、步态缓动；躯干仍由 bodyA 刚性驱动，不拉长。",
+  "issue": {
+    "id": "tiger-skin-5",
+    "dimension": "skeleton",
+    "title": "scap 与 hip 骨骼绑定了却从不驱动，肩胛/髋部皮肤被上臂硬拉",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "quote": "{ s, fore: true, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },"
+    },
+    "why_wrong": "names 里明明注册了 `'scap','hip'`，但 legs 表只取 a/b/c/paw 四节，drive 的 IK 循环也只 setBoneTigerLocal 这四根。真猫科行走时肩胛骨随前肢前后滑动 10~15°、骨盆随后肢反向旋转，肩胛是前肢真正的\"第一关节\"。现在 humerus 在动而 scap 死在 rest 姿态，肩背部蒙皮会被拉出糖果纸式褶皱；后躯同理，髋部皮肤与大腿脱节，步态一眼假。",
+    "goal": "把肩胛/髋纳入驱动链，让肩部与胯部皮肤随肢滑动",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "approach": "① 在腿部循环里算落点相对前后 `pz=THREE.MathUtils.clamp((target.z-L.pawRest.z)/Math.max(.4,gait.foreZ-gait.hindZ),-1,1)`。② 前肢：`const sc=P(rest['scap.'+s]); const tip=sc.clone().add(new THREE.Vector3(0,-.12,-.34*pz)).applyMatrix4(bodyA); setBoneTigerLocal(bones['scap.'+s], inv, aimMatrix(bodyA.clone().multiply(rest['scap.'+s]), sc, tip));`（aimMatrix 用 restDir 自适应轴朝向，无需猜骨骼轴向）。③ 后肢 hip 用反向 `+.22*pz`。④ 给 pelvis 叠加 trot 相位旋转：`bones.pelvis` 在 root 之上加 `Y 轴 ±0.06*sin(phase*2π)`，做出猫科的摆胯。⑤ IK 的肩点 S 同步沿体轴前后挪 `0.06*pz`，避免上臂根部脱开。⑥ 加 `?tiger=noscap` 回滚开关。"
+    },
+    "visible_effect": "走/跑时肩胛骨在皮下明显前后滑动，肩部不再出现拉扯褶皱；后躯随骨盆轻微摆胯，整体步态从\"机械腿\"变成猫科的四分体传导。",
+    "priority": 1,
+    "risk": "中。scap 轴朝向若与预期不符会出现反向滑动，需目视校准符号；回滚点=noscap 开关直接跳过第②③步。",
+    "quote_verified": true
+  },
+  "evidence": "2026-12-12 22:55 与 23:01 用户正式画境截图：老虎腿与躯体连接部分有问题——腿根/髋部/肩部出现白缝，腿像插上去的与躯干脱节；夜间截图躯干显长、肩背黑块、腿部发白。\n对应诊断 tiger-skin-5：scap 与 hip 骨骼绑定了却从不驱动，肩胛/髋部皮肤被上臂硬拉。",
+  "notes": "监工要求（父本 g42，只动 frontend/assets/swampTiger/tigerSkinV3.js）：\n1. 驱动 scap/hip 骨骼随步态与躯干姿态运动，腿根皮肤随肩胛/髋骨一起动，衔接处不得露白缝、不得脱节；\n2. 腿根顶点权重过渡平滑，上臂摆动时髋肩皮肤不被硬拉出裂口；\n3. 不得回退 g37/g40/g42 的坐标系、guard、bodyD 缩放、IK 钳制、步态缓动修复；躯干不得拉长；\n4. 新增回滚开关；不要搞测试网页，改完直接晋升正式画境 http://localhost:8931/frontend/tiger.html 验收。\n验收：行走/扑食时四腿根部与躯干无白缝无脱节，50s/2min/8min 不拉长不断开。",
+  "previewUrl": "/frontend/evo/tiger-skin-g43-mxkvk35f/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g42-mxk51stb/tiger.html",
+  "createdAt": "2026-12-12T20:35:56.019Z",
+  "finishedAt": "2026-12-12T20:40:51.609Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 55103
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 44,
+      "removed": 12,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-12T20:49:35.857Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxkw1nqk"
+  }
+}

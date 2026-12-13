@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-12T02:37:26.467Z",
+  "genId": "tiger-skin-g27-mxjspcsx",
+  "scored_on": "LIVE http://localhost:8931/frontend/tiger.html",
+  "promoted": true,
+  "model_integrity": "FAIL",
+  "tiger_special": {
+    "total": 68,
+    "pass": false,
+    "model": {
+      "s": 10,
+      "max": 15,
+      "note": "侧视走动完整；俯视扑跃未真正采到(画面仍WALK斜后)，不能判过"
+    },
+    "material": {
+      "s": 7,
+      "max": 10
+    },
+    "color": {
+      "s": 8,
+      "max": 10
+    },
+    "skeleton": {
+      "s": 10,
+      "max": 15,
+      "note": "侧视可读；俯视扑跃未验证，暂不给满档"
+    },
+    "motion": {
+      "s": 12,
+      "max": 20,
+      "note": "未达17；扑跃关键角未过"
+    },
+    "habit": {
+      "s": 9,
+      "max": 15
+    },
+    "follow": {
+      "s": 8,
+      "max": 15,
+      "note": "标签距母3.3~5.0m，多数未≤3"
+    }
+  },
+  "shots": [
+    "artifacts/qwen4-evolution/shots/model-integrity/live-g27-key-walk-side.png 母虎侧视完整",
+    "artifacts/qwen4-evolution/shots/model-integrity/live-g27-key-cub-side.png 母幼同框完整 距母4.1m",
+    "artifacts/qwen4-evolution/shots/model-integrity/live-g27-key-pounce-top.png 非真俯视扑跃(WALK斜后) 不能作通过依据"
+  ],
+  "pageerror": "Cannot read properties of undefined (reading 'x')",
+  "rollback": "evolution-lab/backups/mxjsyj2k 或 artifacts/qwen4-evolution/backup/pre-g27-live/tigerSkinV3.js"
+}

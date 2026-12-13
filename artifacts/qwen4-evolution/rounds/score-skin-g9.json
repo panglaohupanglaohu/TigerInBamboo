@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-12T01:27:43.455Z",
+  "genId": "tiger-skin-g9-mxjqe9g3",
+  "qwen4": true,
+  "kicked_at_local": "2026-12-12 09:23:39 +0800",
+  "finished_at_utc": "2026-12-12T01:25:39.145Z",
+  "promoted": false,
+  "model_integrity": "FAIL",
+  "observations": [
+    "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+    "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+    "cub 包围盒 spanZ 仍异常偏小（0.16）",
+    "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+  ],
+  "tiger_special_estimate": {
+    "total": 58,
+    "pass": false,
+    "note": "partial visual improvement; breakage remains in walk/top-like views"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "genId": "rabbit-g1-mxkhdwty",
+  "assetId": "rabbit",
+  "issueId": "rabbit-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-12T13:59:13.270Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T13:59:13.271Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T13:59:13.272Z",
+      "msg": "failed: source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "rabbit-1",
+    "dimension": "motion",
+    "title": "腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));"
+    },
+    "why_wrong": "真实兔跳是四段非对称冲量运动：蓄力压缩(触地)→蹬伸爆发(极短)→腾空滑翔(最长，躯干拉伸成流线)→前肢先着地缓冲。用 sin 半波让'高度'与'水平速度'同相同幅，等于把兔子做成上下浮动的气球；且 push*0.09 的腾空高度只有体长(约0.4m)的 0.22 倍，雪兔实测可达 0.5~1 倍体长。位移方向还取的是被平滑过的 group.rotation.y 而非 _heading，转弯时整只兔是斜着'侧滑'出去的。",
+    "goal": "做出可读的'一窜一窜'：蹬地爆发、腾空拉身、落地压缩，且转弯走弧线不打滑。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "approach": "废弃 push 单曲线，改为按 _gaitCyc 分段：u∈[0,0.16] 蓄力(y-=0.025*ease, pitch=+0.25)、u∈[0.16,0.70] 腾空(h=0.17*pow(sin(π*(u-0.16)/0.54),0.85), pitch=-0.30, 水平速度取蹬地末冲量后匀速)、u∈[0.70,1.0] 落地压缩(y-=0.03, pitch=+0.18)。水平位移改用 _heading 积分并对 yaw 误差做减速(转弯时 v*=0.55)，避免斜滑。腾空高度 0.09→0.17，腾空/触地时间比 2.2:1。"
+    },
+    "visible_effect": "兔子离地明显更高、身体在腾空段被拉成一条斜线、落地时前胸猛地一沉再弹起；转弯是漂亮的弧线而不是横着飘。",
+    "priority": 1,
+    "risk": "低。仅改 rabbit.js 局部；回滚点=恢复 push 单行与 0.09 系数。需同步确认 BioEntityMesh.tick 的 gait 相位语义未被改坏。",
+    "quote_verified": true
+  },
+  "evidence": "监工队列：按 plan.json 诊断逐条演化。资产：母亲·雪兔。问题：腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'",
+  "notes": "只修改本资产白名单文件；保留此前世代已修复的行为，不要回退；新增回滚开关；改完自检语法。",
+  "previewUrl": "/frontend/evo/rabbit-g1-mxkhdwty/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T13:59:13.270Z",
+  "finishedAt": "2026-12-12T13:59:13.272Z",
+  "error": "source file missing: frontend/js/bio/SaltatorialLocomotionController.js"
+}

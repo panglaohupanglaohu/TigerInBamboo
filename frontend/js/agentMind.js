@@ -34,7 +34,7 @@ export class AgentMind {
     this.llm = Object.freeze({
       enabled: shared.enabled !== false,
       endpoint: shared.endpoint || "/api/llm/chat",
-      model: shared.model || "glm-5.1",
+      model: shared.model || "qwen4-35b-a3b-local",
     });
     this._intents = [];
     this._lastIntentAt = new Map();

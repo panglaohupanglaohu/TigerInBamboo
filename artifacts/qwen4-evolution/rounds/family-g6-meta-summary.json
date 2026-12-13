@@ -1,0 +1,11 @@
+{
+  "genId": "tiger-family-g6-mxjpx2p1",
+  "status": "done",
+  "parent": "tiger-family-g4-mxjo9605",
+  "files": [
+    "frontend/js/main.js"
+  ],
+  "createdAt": "2026-12-12T01:10:18.086Z",
+  "finishedAt": "2026-12-12T01:14:14.548Z",
+  "summary": "PLAN\n1. 根因：`updateTigerCub` 先跑完整 `cub.update`（含成虎巡逻/觅母），幼虎被自己的 path 拉走，跟随只用固定低速（≤2.4），母虎奔袭/涉水时必然掉队到 20m+。\n2. tiger.js：新增可选 `_externalDrive`（默认 null，成虎行为完全不变）；存在时跳过捕食/觅母/巡游自主位移，位移·朝向·速度由外部写入，步态/骨骼/足迹/缠尾照常 → 不打滑、不瞬移、模型不破损。\n3. main.js：记录母虎真实轨迹环形缓冲，每帧回溯 `followDistance` 米取「母虎身后轨迹点」+侧后偏移作为幼虎目标；速度 = 母虎当前速度 + 误差 P 项（上限防瞬移），母虎停则目标停、幼虎随之停；岩石圈避让防穿模。\n4. 角标改用水平距离，文案随距离收敛。\n5. 回滚：`CUB_TRAIL_FOLLOW=false` 或 `?cubTrail=0` 即走保留的 `updateTigerCubLegacy` 原分支；tiger.js 侧 `_externalDrive=null` 即原逻辑。"
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "path": "frontend/js/evolution/evolution.js",
+  "ok": true,
+  "mode": "file",
+  "bytes": 23496
+ },
+ {
+  "path": "frontend/css/evolution.css",
+  "ok": true,
+  "mode": "file",
+  "bytes": 8398
+ },
+ {
+  "path": "frontend/engine.html",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  <link rel=\"stylesheet\" href=\"css/style.css\" />"
+ },
+ {
+  "path": "frontend/engine.html",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  </header>\n\n  <h2>四问 <small>引擎对每个域都要回答这四件事</small></h2>"
+ },
+ {
+  "path": "frontend/engine.html",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  <iframe id=\"stageFrame\" title=\"竹虎溪涧图 · 画境\"></iframe>\n</div>"
+ },
+ {
+  "path": "frontend/engine.html",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  import { DOMAINS, LOOP, IE_CHANNEL, TIMING, PRACTICES } from \"./js/interactive"
+ },
+ {
+  "path": "frontend/engine.html",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  ch.onmessage = (e) => { if (e.data?.type === \"state\") render(e.data.state); };"
+ },
+ {
+  "path": "frontend/engine.html",
+  "ok": true,
+  "mode": "patch",
+  "search_head": "  setInterval(() => {\n    if (performance.now() - lastSeen > 4000) {\n      $(\"pi"
+ }
+]

@@ -1,0 +1,174 @@
+{
+  "genId": "rabbit-g11-mxm9n7ay",
+  "assetId": "rabbit",
+  "issueId": "rabbit-4",
+  "gen": 11,
+  "parent": "rabbit-g10-mxm9658o",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T19:58:02.170Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T19:58:02.172Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T19:58:02.172Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T19:58:02.173Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T20:05:23.837Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T20:05:23.896Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T20:05:23.898Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 441662,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 13412,
+        "completion_tokens": 52572,
+        "total_tokens": 65984,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 50661
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 8,
+      "reasoning_chars": 177990,
+      "base": "fresh",
+      "raw": "PLAN（根因与改法）：\n1. 根因：`inkCoatMaterial` 显式 `fog:false`，明暗只有 10% 视空间假光照，兔皮既不融雾也无体积。\n2. 新增 `FOG_LIGHT` 开关与 `LIGHT_DIR`（世界空间归一化主光，沿用本文件既有 `(-.35,.75,.55)`；environment.js 未暴露日照同步点，故固定、不做每帧同步）。\n3. 填充/描边 `fog` 改 `FOG_LIGHT`；顶点新增 `vWorldN = modelMatrix*objectNormal`（蒙皮后），片元 `dot(vWorldN,uLightDir)` 做 `.74+.26` 方向光 + 背光 wash。\n4. 注入只碰 `<common>`/`<map_fragment>`，`<fog_fragment>`/`<fog_vertex>` 原样保留，雾链路不断。\n5. 描边片元按雾深向 `uWash` 混 35%（`USE_FOG`/`FOG_EXP2` 双守卫，无雾自动跳过），远处不死黑。\n6. `customProgramCacheKey` 追加 `-foglight/-legacy` 分支后缀，避免缓存串。\n7. 回滚：`FOG_LIGHT=false` 即回旧 `fog:false` + `.9+.1`；耳/眼材质、耳几何、控制器、应激均未动。\n8. 本人无可调用工具，120 秒帧率/零报错未实测，标记为待验证。\n\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n// ---------- 蒙皮水墨材质（皮） ----------\nfunction inkCoatMaterial(isOutline = false, tail = false) {\n  const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,\n    side: isOutline ? THREE.BackSide : THREE.FrontSide,\n<<<REPLACE>>>\n// ---------- 蒙皮水墨材质（皮） ----------\n// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\nconst FOG_LIGHT = true;\n// 主光方向（世界空间，已归一化）。来源：沿用本文件既有假光照向量 (-.35,.75,.55)，\n// 与虎/场景日照同法；environment.js 未暴露日照方向同步点，故此处固定，不做每帧同步。\nconst LIGHT_DIR = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();\n\nfunction inkCoatMaterial(isOutline = false, tail = false) {\n  const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: FOG_LIGHT,   // rabbit-4：接入场景雾（MeshBasicMaterial 自带 fog chunk，<fog_fragment> 未被注入破坏）\n    side: isOutline ? THREE.BackSide : THREE.FrontSide,\n<<<END>>>\n<<<SEARCH>>>\n      uOutline: { value: 0.008 }, // 兔小距远，描边要阔到可在半米外读出线质\n      uTail: { value: tail ? 1.0 : 0.0 }, // 绒尾专用：底色压淡墨，与体白拉开\n    });\n<<<REPLACE>>>\n      uOutline: { value: 0.008 }, // 兔小距远，描边要阔到可在半米外读出线质\n      uTail: { value: tail ? 1.0 : 0.0 }, // 绒尾专用：底色压淡墨，与体白拉开\n      uLightDir: { value: LIGHT_DIR.clone() }, // rabbit-4：世界空间主光方向（来源见 LIGHT_DIR 注释）\n    });\n<<<END>>>\n<<<SEARCH>>>\n        uniform float uOutline;\n        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN;\n<<<REPLACE>>>\n        uniform float uOutline;\n        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN; varying vec3 vWorldN;\n<<<END>>>\n<<<SEARCH>>>\n        vRestP = position; vRestN = normal;\n        #ifdef USE_SKINNING\n        vViewN = normalize(normalMatrix * objectNormal);\n        #else\n        vViewN = normalize(normalMatrix * normal);\n        #endif\n<<<REPLACE>>>\n        vRestP = position; vRestN = normal;\n        #ifdef USE_SKINNING\n        vViewN = normalize(normalMatrix * objectNormal);\n        #else\n        vViewN = normalize(normalMatrix * normal);\n        #endif\n        // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n        vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n<<<END>>>\n<<<SEARCH>>>\n        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash;\n        uniform float uTail;\n        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN;\n<<<REPLACE>>>\n        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash;\n        uniform float uTail; uniform vec3 uLightDir;\n        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN; varying vec3 vWorldN;\n<<<END>>>\n<<<SEARCH>>>\n        // 微光衰减：与虎同法的假光照\n        float l = dot(normalize(vViewN), normalize(vec3(-.35, .75, .55)));\n        col *= .9 + .1 * smoothstep(-.2, .2, l);\n        diffuseColor.rgb = col * diffuse;`);\n<<<REPLACE>>>\n        ${FOG_LIGHT ? `// rabbit-4：方向光（世界空间主光，与 vWorldN 直接点乘，无需 viewMatrix）\n        vec3 L = normalize(uLightDir);\n        float l = dot(normalize(vWorldN), L);\n        float lit = smoothstep(-.35, .45, l);\n        col *= .74 + .26 * lit;\n        col = mix(col, uWash, smoothstep(.1, .5, -l) * .12);` : `// 旧假光照（FOG_LIGHT=false 回滚分支）：与虎同法，仅 10% 调制\n        float l = dot(normalize(vViewN), normalize(vec3(-.35, .75, .55)));\n        col *= .9 + .1 * smoothstep(-.2, .2, l);`}\n        diffuseColor.rgb = col * diffuse;`);\n<<<END>>>\n<<<SEARCH>>>\n    if (isOutline) return;\n<<<REPLACE>>>\n    if (isOutline) {\n      // rabbit-4：远处墨线不死黑 —— 随雾深向淡墨晕过渡，再交给标准 <fog_fragment> 混合\n      shader.fragmentShader = shader.fragmentShader\n        .replace(\"#include <common>\", \"#include <common>\\n        uniform vec3 uWash;\")\n        .replace(\"#include <map_fragment>\", `\n        #ifdef USE_FOG\n          #ifdef FOG_EXP2\n            float rFF = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n          #else\n            float rFF = smoothstep( fogNear, fogFar, vFogDepth );\n          #endif\n          diffuseColor.rgb = mix( diffuseColor.rgb, uWash, rFF * .35 );\n        #endif`);\n      return;\n    }\n<<<END>>>\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\");\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "diff": "--- a/frontend/js/rabbitInk.js\n+++ b/frontend/js/rabbitInk.js\n@@ -22,10 +22,16 @@\n const BELLY_LINE = true;\n \n // ---------- 蒙皮水墨材质（皮） ----------\n+// —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——\n+const FOG_LIGHT = true;\n+// 主光方向（世界空间，已归一化）。来源：沿用本文件既有假光照向量 (-.35,.75,.55)，\n+// 与虎/场景日照同法；environment.js 未暴露日照方向同步点，故此处固定，不做每帧同步。\n+const LIGHT_DIR = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();\n+\n function inkCoatMaterial(isOutline = false, tail = false) {\n   const m = new THREE.MeshBasicMaterial({\n     color: isOutline ? INK.ink : 0xffffff,\n-    fog: false,\n+    fog: FOG_LIGHT,   // rabbit-4：接入场景雾（MeshBasicMaterial 自带 fog chunk，<fog_fragment> 未被注入破坏）\n     side: isOutline ? THREE.BackSide : THREE.FrontSide,\n   });\n   m.onBeforeCompile = (shader) => {\n@@ -36,11 +42,12 @@\n       uWash: { value: new THREE.Color(INK.wash) },\n       uOutline: { value: 0.008 }, // 兔小距远，描边要阔到可在半米外读出线质\n       uTail: { value: tail ? 1.0 : 0.0 }, // 绒尾专用：底色压淡墨，与体白拉开\n+      uLightDir: { value: LIGHT_DIR.clone() }, // rabbit-4：世界空间主光方向（来源见 LIGHT_DIR 注释）\n     });\n     shader.vertexShader = shader.vertexShader\n       .replace(\"#include <common>\", `#include <common>\n         uniform float uOutline;\n-        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN;\n+        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN; varying vec3 vWorldN;\n         float rnH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float rnN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnH(i),rnH(i+vec2(1,0)),f.x),mix(rnH(i+vec2(0,1)),rnH(i+vec2(1,1)),f.x),f.y);}`)\n       .replace(\"#include <skinning_vertex>\", `#include <skinning_vertex>\n@@ -50,6 +57,8 @@\n         #else\n         vViewN = normalize(normalMatrix * normal);\n         #endif\n+        // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘\n+        vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );\n         ${isOutline ? `\n         // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔\n         float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);\n@@ -58,12 +67,26 @@\n         #else\n         transformed += normalize(normal) * uOutline * press;\n         #endif` : \"\"}`);\n-    if (isOutline) return;\n+    if (isOutline) {\n+      // rabbit-4：远处墨线不死黑 —— 随雾深向淡墨晕过渡，再交给标准 <fog_fragment> 混合\n+      shader.fragmentShader = shader.fragmentShader\n+        .replace(\"#include <common>\", \"#include <common>\\n        uniform vec3 uWash;\")\n+        .replace(\"#include <map_fragment>\", `\n+        #ifdef USE_FOG\n+          #ifdef FOG_EXP2\n+            float rFF = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n+          #else\n+            float rFF = smoothstep( fogNear, fogFar, vFogDepth );\n+          #endif\n+          diffuseColor.rgb = mix( diffuseColor.rgb, uWash, rFF * .35 );\n+        #endif`);\n+      return;\n+    }\n     shader.fragmentShader = shader.fragmentShader\n       .replace(\"#include <common>\", `#include <common>\n         uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash;\n-        uniform float uTail;\n-        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN;\n+        uniform float uTail; uniform vec3 uLightDir;\n+        varying vec3 vRestP; varying vec3 vRestN; varying vec3 vViewN; varying vec3 vWorldN;\n         float rH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float rN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rH(i),rH(i+vec2(1,0)),f.x),mix(rH(i+vec2(0,1)),rH(i+vec2(1,1)),f.x),f.y);}`)\n       .replace(\"#include <map_fragment>\", `\n@@ -113,12 +136,17 @@\n         // 转折处淡墨晕一笔（兼作体积）\n         col = mix(col, uWash, smoothstep(.55, 1.0, fr) * .18);\n \n-        // 微光衰减：与虎同法的假光照\n+        ${FOG_LIGHT ? `// rabbit-4：方向光（世界空间主光，与 vWorldN 直接点乘，无需 viewMatrix）\n+        vec3 L = normalize(uLightDir);\n+        float l = dot(normalize(vWorldN), L);\n+        float lit = smoothstep(-.35, .45, l);\n+        col *= .74 + .26 * lit;\n+        col = mix(col, uWash, smoothstep(.1, .5, -l) * .12);` : `// 旧假光照（FOG_LIGHT=false 回滚分支）：与虎同法，仅 10% 调制\n         float l = dot(normalize(vViewN), normalize(vec3(-.35, .75, .55)));\n-        col *= .9 + .1 * smoothstep(-.2, .2, l);\n+        col *= .9 + .1 * smoothstep(-.2, .2, l);`}\n         diffuseColor.rgb = col * diffuse;`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\");\n+  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n   return m;\n }\n \n",
+  "summary": "PLAN（根因与改法）：\n1. 根因：`inkCoatMaterial` 显式 `fog:false`，明暗只有 10% 视空间假光照，兔皮既不融雾也无体积。\n2. 新增 `FOG_LIGHT` 开关与 `LIGHT_DIR`（世界空间归一化主光，沿用本文件既有 `(-.35,.75,.55)`；environment.js 未暴露日照同步点，故固定、不做每帧同步）。\n3. 填充/描边 `fog` 改 `FOG_LIGHT`；顶点新增 `vWorldN = modelMatrix*objectNormal`（蒙皮后），片元 `dot(vWorldN,uLightDir)` 做 `.74+.26` 方向光 + 背光 wash。\n4. 注入只碰 `<common>`/`<map_fragment>`，`<fog_fragment>`/`<fog_vertex>` 原样保留，雾链路不断。\n5. 描边片元按雾深向 `uWash` 混 35%（`USE_FOG`/`FOG_EXP2` 双守卫，无雾自动跳过），远处不死黑。\n6. `customProgramCacheKey` 追加 `-foglight/-legacy` 分支后缀，避免缓存串。\n7. 回滚：`FOG_LIGHT=false` 即回旧 `fog:false` + `.9+.1`；耳/眼材质、耳几何、控制器、应激均未动。\n8. 本人无可调用工具，120 秒帧率/零报错未实测，标记为待验证。",
+  "issue": {
+    "id": "rabbit-4",
+    "dimension": "material",
+    "title": "MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+    "evidence": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,"
+    },
+    "why_wrong": "场景是水墨溪涧、有雾有日照，而兔皮被显式关掉雾效，唯一的明暗来自 `col *= .9 + .1 * smoothstep(-.2,.2,l)` —— 只有 10% 的调制幅度，等于自发光平涂。后果：远景时兔子不会随雾气变淡，像一张贴在雾上的剪纸；近景时背腹只有 shader 里写死的噪声浓淡，没有随光源方向变化的受光面/背光面，与同样在场景里但走 MeshStandardMaterial 皮毛壳层的其它实体光照不一致。",
+    "goal": "兔皮接入场景雾与主光方向，远融景、近有体积，同时保住水墨的平涂气质。",
+    "change": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "approach": "1) `fog: false` → `fog: true`（MeshBasicMaterial 自带 fog chunk，`#include <map_fragment>` 之后的 `<fog_fragment>` 会自动生效，无需改 chunk）。2) 注入 `uniform vec3 uLightDir;`（由 environment 的日照方向每帧同步），把假光照改为 `float l=dot(normalize(vViewN),normalize(uLightDir)); col *= .74 + .26*smoothstep(-.35,.45,l);` 并在背光侧补一道 `col = mix(col, uWash, smoothstep(-.1,-.5,l)*.12);`。3) 描边材质保留 fog:true 但把线色向 uWash 混 30%，避免远处墨线死黑。",
+      "visible_effect": "兔子站在溪涧深处会随雾气一起淡下去，不再'浮'在雾前；转身时迎光面纸白、背光面泛淡墨灰，身体立刻有了球体积感。",
+      "priority": 2,
+      "risk": "低。只改 rabbitInk.js 两个材质；回滚点=fog 改回 false、光照系数改回 .9+.1。需确认 customProgramCacheKey 因 uniform 变化仍命中正确缓存（key 不含 uniform 值，安全）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "rabbit-g10(rabbit-6配色)已晋升正式画境验收过关:125秒 fps59.4 零报错 WALK24段抵达12 超时0 卡死0 行走47.3m pitch[+0.192,-0.297],截图侧面背灰腹白耳尖墨色绒尾与体白拉开。勿回退 WALK_BUDGET/LEAP_CURVE/BELLY_LINE/RABBIT_PALETTE/uTail。本代 rabbit-4:rabbitInk inkCoatMaterial MeshBasicMaterial fog:false+10%假光照,远景不融雾近景无体积。白名单 rabbit.js/rabbitInk.js/BioEntityMesh.js/SaltatorialLocomotionController.js,本代只动 rabbitInk.js。",
+  "notes": "监工最高优先级:只动 frontend/js/rabbitInk.js。1)fog:false改fog:true(填充与描边材质都核,MeshBasicMaterial自带fog chunk;确认onBeforeCompile注入不破坏fog_fragment,描边远处不死黑可向wash混)。2)假光照 .9+.1 改方向光:uLightDir uniform,若场景日照方向有现成暴露/同步点就接,没有就用与场景主光一致的固定归一化方向并在注释写明来源,不要编造每帧同步;迎光纸白背光淡墨,幅度克制保水墨平涂(.74+.26量级),背光侧补wash。3)独立回滚开关(如FOG_LIGHT=false回旧fog/假光照,或注释写清回滚点),customProgramCacheKey随新分支更新避免缓存串。≤3补丁块,SEARCH逐字复制≤6行全文唯一。直接输出补丁不要长篇分析。不要动耳几何(rabbit-5)、控制器(rabbit-3)、应激(rabbit-7)。改完自跑正式画境120秒报帧率/零报错。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g11-mxm9n7ay/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g10-mxm9658o/tiger.html",
+  "createdAt": "2026-12-13T19:58:02.170Z",
+  "finishedAt": "2026-12-13T20:05:23.898Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 14083
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 9942
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4163
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 371
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "added": 36,
+      "removed": 8,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T20:09:31.573Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxma1z8z"
+  }
+}

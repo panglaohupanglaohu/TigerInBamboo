@@ -72,11 +72,18 @@ export const DEFAULT_CONFIG = {
   agentLlm: {             // 所有生物智能体共用；供应商密钥只保存在后端
     enabled: true,
     endpoint: "/api/llm/chat",
-    model: "glm-5.1",
+    model: "qwen4-35b-a3b-local",
   },
   dialog: {
     enabled: true,
     interval: 26,          // 母女对话触发间隔（秒）
+    startDistance: 2.0,    // 虎与母亲距离 ≤ 此值（米）才开始母女对话
+    tts: {                 // 语音朗读：Microsoft Edge TTS 神经语音（同源 /api/tts）；失败回落浏览器 speechSynthesis
+      engine: "edge-tts",
+      endpoint: "/api/tts",
+      daughterVoice: "zh-CN-XiaoyiNeural",   // 虎（女儿）：活泼女声
+      motherVoice: "zh-CN-XiaoxiaoNeural",   // 兔（妈妈）：温暖女声
+    },
     daughter: {            // 虎（女儿）：语音与大模型接口单独配置
       voiceName: "auto",   // 嗓音：auto 自动选中文女声
       voiceRate: 1.0,      // 语速
@@ -84,7 +91,7 @@ export const DEFAULT_CONFIG = {
       voiceVolume: 0.9,    // 音量 0~1
       llmEndpoint: "/api/llm/chat", // 走同源后端代理，浏览器不接触密钥
       llmApiKey: "",
-      llmModel: "glm-5.1",
+      llmModel: "qwen4-35b-a3b-local",
     },
     mother: {              // 兔（母亲）
       voiceName: "auto",
@@ -93,13 +100,13 @@ export const DEFAULT_CONFIG = {
       voiceVolume: 0.9,
       llmEndpoint: "/api/llm/chat",
       llmApiKey: "",
-      llmModel: "glm-5.1",
+      llmModel: "qwen4-35b-a3b-local",
     },
   },
   sceneEdit: {           // 拟生场景 · 对话编辑（大模型，OpenAI 兼容接口）
     llmEndpoint: "/api/llm/chat", // 与所有智能体共用同源代理
     llmApiKey: "",
-    llmModel: "glm-5.1",
+    llmModel: "qwen4-35b-a3b-local",
   },
   ecology: {
     // 逻辑接口预留：标记不在此处强行改变捕食状态机，由后续规则查询。
@@ -182,7 +189,7 @@ function merge(base, override) {
 function withAgentLlmDefaults(config) {
   const shared = config.agentLlm || DEFAULT_CONFIG.agentLlm;
   const endpoint = shared.endpoint || "/api/llm/chat";
-  const model = shared.model || "glm-5.1";
+  const model = shared.model || "qwen4-35b-a3b-local";
   for (const role of [config.dialog?.daughter, config.dialog?.mother, config.sceneEdit]) {
     if (!role) continue;
     role.llmEndpoint ||= endpoint;

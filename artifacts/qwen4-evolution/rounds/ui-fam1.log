@@ -1,0 +1,15 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.evaluateAll: ReferenceError: asset is not defined
+    at eval (eval at evaluate (:370:30), <anonymous>:3:36)
+    at Array.find (<anonymous>)
+    at eval (eval at evaluate (:370:30), <anonymous>:3:15)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/tools/ui_evolve.cjs:20:55 {
+  log: []
+}
+
+Node.js v22.11.0

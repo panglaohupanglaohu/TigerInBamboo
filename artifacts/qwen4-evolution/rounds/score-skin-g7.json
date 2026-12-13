@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-12T01:14:35.033Z",
+  "genId": "tiger-skin-g7-mxjpwp70",
+  "qwen4": true,
+  "kicked_at_local": "2026-12-12 09:10:00 +0800",
+  "finished_at_utc": "2026-12-12T01:11:34.216Z",
+  "promoted": false,
+  "model_integrity": "FAIL",
+  "tiger_special_estimate": {
+    "total": 54,
+    "pass": false,
+    "model": {
+      "score": 9,
+      "max": 15,
+      "reason": "雪景侧/俯/扑仍见拉长、白碎片、头糊；幼虎仍压扁/头大"
+    },
+    "material": {
+      "score": 7,
+      "max": 10
+    },
+    "color": {
+      "score": 8,
+      "max": 10
+    },
+    "skeleton": {
+      "score": 9,
+      "max": 15,
+      "reason": "低姿态/扑跃下骨架驱动仍不可读"
+    },
+    "motion": {
+      "score": 11,
+      "max": 20
+    },
+    "habit": {
+      "score": 9,
+      "max": 15
+    },
+    "follow": {
+      "score": 8,
+      "max": 15,
+      "reason": "本 overlay 角标距母可到0.2~0.9m，但线上仍是g4；且模型破损时跟随分不得单独过关"
+    }
+  },
+  "supervisor_shots": [
+    "artifacts/qwen4-evolution/shots/model-integrity/skin-g7-snow-walk-side.png",
+    "artifacts/qwen4-evolution/shots/model-integrity/skin-g7-snow-walk-top.png",
+    "artifacts/qwen4-evolution/shots/model-integrity/skin-g7-snow-walk-cub-side.png",
+    "artifacts/qwen4-evolution/shots/model-integrity/skin-g7-snow-pounce-top.png",
+    "artifacts/qwen4-evolution/shots/model-integrity/skin-g7-snow-pounce-side.png"
+  ],
+  "observations": [
+    "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+    "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+    "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+    "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+    "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+  ]
+}

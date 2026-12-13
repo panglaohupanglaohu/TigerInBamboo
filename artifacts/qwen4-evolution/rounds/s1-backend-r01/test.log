@@ -1,0 +1,9 @@
+
+/Users/panglaohu/Downloads/TigerInBamboo/tools/evolution-api.mjs:132
+    const gre = /<<<SEARCH>>>([\s\S]*?)<<<REPLACE>>>([\s\S]*?)
+                ^
+
+SyntaxError: Invalid regular expression: missing /
+    at checkSyntax (node:internal/main/check_syntax:74:5)
+
+Node.js v22.11.0

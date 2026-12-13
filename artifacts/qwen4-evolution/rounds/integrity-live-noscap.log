@@ -1,0 +1,31 @@
+{
+  "tag": "live-noscap",
+  "url": "http://localhost:8931/frontend/tiger.html?tiger=noscap",
+  "at": "2026-12-12T01:02:32.293Z",
+  "shots": [
+    "walk-side",
+    "walk-front",
+    "walk-oblique",
+    "walk-rear",
+    "run-side",
+    "run-oblique",
+    "pounce-side",
+    "pounce-oblique",
+    "pounce-front",
+    "land-side",
+    "preset-follow",
+    "preset-stream",
+    "preset-panorama"
+  ],
+  "shotDir": "/Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/shots/model-integrity",
+  "diag": {
+    "tigerState": "巡游",
+    "tigerScale": 0.4,
+    "cubScale": 0.192,
+    "dist": 2.82,
+    "bones": 38,
+    "skinned": 5,
+    "href": "http://localhost:8931/frontend/tiger.html?tiger=noscap"
+  },
+  "errors": []
+}

@@ -1,0 +1,179 @@
+{
+  "genId": "tiger-skin-g20-mxjrxkf7",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-3",
+  "gen": 20,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T02:06:40.291Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T02:12:53.009Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T02:12:53.010Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-12T02:12:53.010Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T02:13:33.607Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T02:13:33.641Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T02:13:33.644Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 40597,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 15758,
+        "completion_tokens": 4533,
+        "total_tokens": 20291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3356
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 11368,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 挂壳时同步 coat 节点的 position/quaternion/scale，并设 renderOrder-1，消除错位双线。\n2. 墨线壳材质 depthWrite=true，避免穿插出第二道边。\n3. outline 分支加视距补偿：按 -(modelViewMatrix*transformed).z 缩放线宽，clamp(0.55,2.4)。\n4. OUTLINE_W 按 ref 单位 0.03 重新标定（乘回 TIGER_V3_K）。\n5. 回滚开关 SHELL_FIX_ON：URL 加 ?tiger=noshellfix 即退回旧行为（不复制变换、不做距离补偿）。\n6. 导出签名、函数名、参数全部不变。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst OUTLINE_W = 0.03;\n<<<REPLACE>>>\n// 墨线基准宽：几何坐标已是 ref*K，按 ref 单位 0.03 标定需乘回 K（否则实际只有 0.022）\nconst OUTLINE_W = 0.03 * TIGER_V3_K;\n<<<END>>>\n<<<SEARCH>>>\nconst SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n<<<REPLACE>>>\nconst SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=noshellfix 时，墨线壳退回旧行为（不复制局部变换、不做视距补偿）\nconst SHELL_FIX_ON = !(typeof location !== 'undefined' && /tiger=noshellfix/.test(location.search || ''));\n<<<END>>>\n<<<SEARCH>>>\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n<<<REPLACE>>>\n      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W }, uFix: { value: SHELL_FIX_ON ? 1 : 0 },\n<<<END>>>\n<<<SEARCH>>>\n        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<REPLACE>>>\n        uniform float uOutline;${isOutline ? 'uniform float uFix;' : ''}varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n<<<END>>>\n<<<SEARCH>>>\n        ${isOutline ? `\n        // 提按顿挫：线宽沿形体起伏，粗处如重按、细处如提笔\n        float press=.35+1.45*lnN(position.zy*1.7+position.x*.9)*lnN(position.yz*4.3+7.);\n        #ifdef USE_SKINNING\n        transformed+=normalize(objectNormal)*uOutline*press;\n        #else\n        transformed+=normalize(normal)*uOutline*press;\n        #endif` : ''}`);\n<<<REPLACE>>>\n        ${isOutline ? `\n        // 提按顿挫：线宽沿形体起伏，粗处如重按、细处如提笔\n        float press=.35+1.45*lnN(position.zy*1.7+position.x*.9)*lnN(position.yz*4.3+7.);\n        // 屏幕补偿：物体空间定宽远处碎成锯齿、近处糊成一团；按视距放大，远近同一笔锋\n        float dv=-(modelViewMatrix*vec4(transformed,1.0)).z;\n        float wid=uOutline*press*mix(1.0,clamp(dv*0.055,0.55,2.4),uFix);\n        #ifdef USE_SKINNING\n        transformed+=normalize(objectNormal)*wid;\n        #else\n        transformed+=normalize(normal)*wid;\n        #endif` : ''}`);\n<<<END>>>\n<<<SEARCH>>>\n  const coat = coatMaterial(sideMap, faceMap), line = coatMaterial(sideMap, faceMap, true);\n  const outlines = [];\n<<<REPLACE>>>\n  const coat = coatMaterial(sideMap, faceMap), line = coatMaterial(sideMap, faceMap, true);\n  line.depthWrite = true; // 墨线壳写深度，杜绝与本体互相穿插出的第二道边\n  const outlines = [];\n<<<END>>>\n<<<SEARCH>>>\n  for (const [o, shell] of outlines) o.parent.add(shell);\n<<<REPLACE>>>\n  for (const [o, shell] of outlines) {\n    if (SHELL_FIX_ON) {\n      // 壳是兄弟节点，必须同步原网格的局部变换，否则 GLB 里带非单位变换的 coat 节点会整体偏移\n      shell.position.copy(o.position);\n      shell.quaternion.copy(o.quaternion);\n      shell.scale.copy(o.scale);\n      shell.renderOrder = (o.renderOrder || 0) - 1;\n    }\n    o.parent.add(shell);\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -12,7 +12,8 @@\n export const TIGER_V3_URL = new URL('tiger-v3.glb', BASE).href;\n export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)\n const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };\n-const OUTLINE_W = 0.03;\n+// 墨线基准宽：几何坐标已是 ref*K，按 ref 单位 0.03 标定需乘回 K（否则实际只有 0.022）\n+const OUTLINE_W = 0.03 * TIGER_V3_K;\n // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）\n const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };\n // Old V1 rig rest frames (tiger-local), measured from the shipped rig.\n@@ -27,6 +28,8 @@\n const LEG_SIDE = ['R', 'L', 'R', 'L'];\n // 回滚开关：URL 带 ?tiger=noscap 时，肩胛/髋/摆胯全部退回 rest 姿态（等价于改动前的行为）\n const SCAP_ON = !(typeof location !== 'undefined' && /tiger=noscap/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=noshellfix 时，墨线壳退回旧行为（不复制局部变换、不做视距补偿）\n+const SHELL_FIX_ON = !(typeof location !== 'undefined' && /tiger=noshellfix/.test(location.search || ''));\n // 腰带驱动幅度（相对腰带骨长的比例）：前肢同向滑动、后肢反向摆胯\n const GIRDLE = { fore: -0.20, hind: 0.13, sink: 0.05, pelvis: 0.06, shoulder: 0.06 };\n \n@@ -37,14 +40,14 @@\n   if (isOutline) m.color.set(INK.line);\n   m.onBeforeCompile = shader => {\n     Object.assign(shader.uniforms, {\n-      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },\n+      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W }, uFix: { value: SHELL_FIX_ON ? 1 : 0 },\n       uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) }, uAmber: { value: new THREE.Color(INK.eye) },\n       uPaper: { value: new THREE.Color(INK.paper) }, uOchre: { value: new THREE.Color(INK.ochre) }, uOchreDeep: { value: new THREE.Color(INK.ochreDeep) },\n       uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n     });\n     shader.vertexShader = shader.vertexShader\n       .replace('#include <common>', `#include <common>\n-        uniform float uOutline;varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n+        uniform float uOutline;${isOutline ? 'uniform float uFix;' : ''}varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n         float lnH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float lnN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lnH(i),lnH(i+vec2(1,0)),f.x),mix(lnH(i+vec2(0,1)),lnH(i+vec2(1,1)),f.x),f.y);}`)\n       .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n@@ -57,10 +60,13 @@\n         ${isOutline ? `\n         // 提按顿挫：线宽沿形体起伏，粗处如重按、细处如提笔\n         float press=.35+1.45*lnN(position.zy*1.7+position.x*.9)*lnN(position.yz*4.3+7.);\n+        // 屏幕补偿：物体空间定宽远处碎成锯齿、近处糊成一团；按视距放大，远近同一笔锋\n+        float dv=-(modelViewMatrix*vec4(transformed,1.0)).z;\n+        float wid=uOutline*press*mix(1.0,clamp(dv*0.055,0.55,2.4),uFix);\n         #ifdef USE_SKINNING\n-        transformed+=normalize(objectNormal)*uOutline*press;\n+        transformed+=normalize(objectNormal)*wid;\n         #else\n-        transformed+=normalize(normal)*uOutline*press;\n+        transformed+=normalize(normal)*wid;\n         #endif` : ''}`);\n     if (isOutline) return;\n     shader.fragmentShader = shader.fragmentShader\n@@ -370,6 +376,7 @@\n     }\n   }\n   const coat = coatMaterial(sideMap, faceMap), line = coatMaterial(sideMap, faceMap, true);\n+  line.depthWrite = true; // 墨线壳写深度，杜绝与本体互相穿插出的第二道边\n   const outlines = [];\n   root.traverse(o => {\n     if (!o.isMesh) return;\n@@ -383,7 +390,16 @@\n       outlines.push([o, shell]);\n     } else o.material = partMaterial(kind === 'ink' ? 'pupil' : kind);\n   });\n-  for (const [o, shell] of outlines) o.parent.add(shell);\n+  for (const [o, shell] of outlines) {\n+    if (SHELL_FIX_ON) {\n+      // 壳是兄弟节点，必须同步原网格的局部变换，否则 GLB 里带非单位变换的 coat 节点会整体偏移\n+      shell.position.copy(o.position);\n+      shell.quaternion.copy(o.quaternion);\n+      shell.scale.copy(o.scale);\n+      shell.renderOrder = (o.renderOrder || 0) - 1;\n+    }\n+    o.parent.add(shell);\n+  }\n   tiger.add(root);\n \n   // ---- old rig handles ----\n",
+  "summary": "PLAN:\n1. 挂壳时同步 coat 节点的 position/quaternion/scale，并设 renderOrder-1，消除错位双线。\n2. 墨线壳材质 depthWrite=true，避免穿插出第二道边。\n3. outline 分支加视距补偿：按 -(modelViewMatrix*transformed).z 缩放线宽，clamp(0.55,2.4)。\n4. OUTLINE_W 按 ref 单位 0.03 重新标定（乘回 TIGER_V3_K）。\n5. 回滚开关 SHELL_FIX_ON：URL 加 ?tiger=noshellfix 即退回旧行为（不复制变换、不做距离补偿）。\n6. 导出签名、函数名、参数全部不变。",
+  "issue": {
+    "id": "tiger-skin-3",
+    "dimension": "material",
+    "title": "墨线外壳作为兄弟节点挂上去却不继承原网格的局部变换，线宽也不做屏幕补偿",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "quote": "for (const [o, shell] of outlines) o.parent.add(shell);"
+    },
+    "why_wrong": "shell 只 `shell.bind(o.skeleton, o.bindMatrix)`，从未复制 `o.position/quaternion/scale`。GLB 里 coat 节点只要带任何非单位局部变换（导出器很常见），墨线壳就会整体偏移，出现双线或黑边错位；蒙皮网格尤其明显，因为 bindMatrix 与 shell 自身 matrixWorld 不再一致。另外 `transformed+=normalize(objectNormal)*uOutline*press;` 是物体空间定宽，远处线细成锯齿、贴近看又糊成一团，不符合\"提按顿挫\"的笔意。",
+    "goal": "墨线严格贴轮廓，且线宽在远近之间稳定",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "approach": "① 挂壳时同步变换：`shell.position.copy(o.position); shell.quaternion.copy(o.quaternion); shell.scale.copy(o.scale); shell.renderOrder=(o.renderOrder||0)-1;`（保持兄弟节点，避免 skinned 子节点变换叠加两次）。② 线宽做距离补偿，在 coatMaterial 的 outline 分支里：`float dv=-(modelViewMatrix*vec4(transformed,1.0)).z; transformed+=normalize(objectNormal)*uOutline*press*clamp(dv*0.055,0.55,2.4);`。③ 给 shell 设 `material.depthWrite=true` 并确认 `OUTLINE_W` 以 ref units 标定（当前 0.03 是几何单位，除以 TIGER_V3_K 后实际只有 0.022）。"
+    },
+    "visible_effect": "全身墨线均匀贴合、无错位双线；远看轮廓不碎、近看虎脸不糊，笔触粗细随距离保持同一\"笔锋\"。",
+    "priority": 2,
+    "risk": "低。若原本 coat 节点就是单位变换则视觉无变化；回滚点=删掉三行 copy 即回到现状。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "clock": "06:42",
+    "shichen": "卯时",
+    "phase": "黎明·朝云",
+    "weather": {
+      "label": "雪",
+      "wind": 0.3,
+      "temp": -5
+    },
+    "actors": {
+      "tiger": "献获",
+      "mother": "啃嫩竹",
+      "tigerPrey": "rest",
+      "huntable": 1,
+      "motherEating": true
+    },
+    "needs": {
+      "tiger": {
+        "value": 0.97,
+        "active": false,
+        "text": "饱足"
+      },
+      "mother": {
+        "value": 0.39,
+        "active": true,
+        "text": "饿了"
+      }
+    },
+    "brain": {
+      "model": "qwen4-35b-a3b-local",
+      "online": false,
+      "pending": false
+    },
+    "at": 1797041196364
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g20-mxjrxkf7/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T02:06:40.291Z",
+  "finishedAt": "2026-12-12T02:13:33.644Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 36206
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 22,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

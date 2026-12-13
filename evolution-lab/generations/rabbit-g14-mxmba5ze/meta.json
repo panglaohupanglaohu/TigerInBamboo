@@ -1,0 +1,172 @@
+{
+  "genId": "rabbit-g14-mxmba5ze",
+  "assetId": "rabbit",
+  "issueId": "rabbit-3",
+  "gen": 14,
+  "parent": "rabbit-g13-mxmanzt1",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T20:43:53.162Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T20:43:53.164Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T20:43:53.164Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-13T20:43:53.165Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T20:47:29.177Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T20:47:29.236Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T20:47:29.239Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 216010,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 16299,
+        "completion_tokens": 26349,
+        "total_tokens": 42648,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 23682
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 75760,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）：\n1. 根因：g13 候选键 Hip_L/Knee_L/Spine1 等在真实 boneMap 全不存在，四肢/脊柱通道从未写入；本代只改 SaltatorialLocomotionController.js。\n2. 骨名映射到实测键：后肢 B{s}1/B{s}2/B{s}Foot（BL1/BL2/BLFoot、BR1/BRR… 即 BR1/BR2/BRFoot），前肢 F{s}1/F{s}2/F{s}Foot，脊柱 Pelvis/Mid/Chest。\n3. 保留旧候选键兜底 + pickBone 空值保护；新增常量开关 REAL_BONE_KEYS（置 false 即回 g13 旧键分支=回滚点）。\n4. baseRot 首帧基准：新增 armed=moving<0.02，仅未起跳帧锁基准；已起跳且无基准时 baseRot 返回 null，由 setRotX 跳过该通道，杜绝逐帧累加漂移（首帧即 IDLE，基准=绑定姿势）。\n5. 脊柱相位滞后 0.15 与 S 形交替符号保留，幅度 0.12→0.06 克制防扭曲。\n6. 耳 Ear_L/Ear_R 与尾 Tail1-3 通道逐字未动（仍直用 baseRot，默认 armed，行为同 g13）。\n7. 回滚：REAL_BONE_KEYS=false（或删 K 包装）即恢复 g13；BioEntityMesh 的 SALTATORIAL_DISPATCH 分派三元不动。\n8. 本会话无可执行工具，120 秒正式画境实测无法自跑，帧率/零报错/BL1 与 Ear_L rotation.x 范围标记为待验证，附探针供监工复核。\n\n<<<PATCH>>> frontend/js/bio/SaltatorialLocomotionController.js\n<<<SEARCH>>>\nconst TAU = Math.PI * 2;\nconst clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);\nconst smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };\n<<<REPLACE>>>\nconst TAU = Math.PI * 2;\nconst clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);\nconst smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };\n\n// —— rabbit-3 g14 回滚开关：置 false 即退回 g13 旧候选键分支（Hip_L/Knee_L/Spine1… 实测全不命中，四肢/脊柱静止）——\nconst REAL_BONE_KEYS = true;\n// 真实键优先、旧候选键兜底；开关关闭时只走旧候选键（可还原的原始分支）\nconst K = (real, legacy) => (REAL_BONE_KEYS ? [real, ...legacy] : legacy);\n<<<END>>>\n<<<SEARCH>>>\n// 首帧记录骨骼基准姿态，之后只叠加增量，不破坏绑定姿势\nfunction baseRot(bone, axis) {\n  const key = \"_saltBase\" + axis;\n  if (bone.userData[key] === undefined) bone.userData[key] = bone.rotation[axis];\n  return bone.userData[key];\n}\n<<<REPLACE>>>\n// 首帧记录骨骼基准姿态，之后只叠加增量，不破坏绑定姿势\n// g14：armed=false（已起跳）且尚无基准时返回 null —— 由 setRotX 跳过该通道，防首帧带姿态锁偏\nfunction baseRot(bone, axis, armed = true) {\n  const key = \"_saltBase\" + axis;\n  if (bone.userData[key] === undefined) {\n    if (!armed) return null;\n    bone.userData[key] = bone.rotation[axis];\n  }\n  return bone.userData[key];\n}\n\n// 基准+增量写入 rotation[axis]；无基准且已起跳时跳过（防逐帧累加漂移）。耳/尾仍直用 baseRot（同 g13）\nfunction setRotX(bone, axis, delta, armed) {\n  if (!bone) return;\n  const b = baseRot(bone, axis, armed);\n  if (b === null) return;\n  bone.rotation[axis] = b + delta;\n}\n<<<END>>>\n<<<SEARCH>>>\n    const alert = clamp01(ctx.alert ?? 0.5);\n    const relax = clamp01(ctx.relax ?? 0);\n<<<REPLACE>>>\n    const alert = clamp01(ctx.alert ?? 0.5);\n    const relax = clamp01(ctx.relax ?? 0);\n    const armed = moving < 0.02;   // g14：仅\"未起跳\"帧锁定基准姿态（首帧即 IDLE，moving=0 → 基准=绑定姿势）\n<<<END>>>\n<<<SEARCH>>>\n      const hip = pickBone(boneMap, [`Hip_${s}`, `HindLeg_${s}`, `Hind_${s}`, `Thigh_${s}`]);\n      const knee = pickBone(boneMap, [`Knee_${s}`, `HindKnee_${s}`, `Shin_${s}`]);\n      const ankle = pickBone(boneMap, [`Ankle_${s}`, `HindAnkle_${s}`, `Hock_${s}`, `Foot_${s}`]);\n      if (hip) hip.rotation.x = baseRot(hip, \"x\") + hind.hip * moving;\n      if (knee) knee.rotation.x = baseRot(knee, \"x\") + hind.knee * moving;\n      if (ankle) ankle.rotation.x = baseRot(ankle, \"x\") + hind.ankle * moving;\n<<<REPLACE>>>\n      const hip = pickBone(boneMap, K(`B${s}1`, [`Hip_${s}`, `HindLeg_${s}`, `Hind_${s}`, `Thigh_${s}`]));\n      const knee = pickBone(boneMap, K(`B${s}2`, [`Knee_${s}`, `HindKnee_${s}`, `Shin_${s}`]));\n      const ankle = pickBone(boneMap, K(`B${s}Foot`, [`Ankle_${s}`, `HindAnkle_${s}`, `Hock_${s}`, `Foot_${s}`]));\n      setRotX(hip, \"x\", hind.hip * moving, armed);\n      setRotX(knee, \"x\", hind.knee * moving, armed);\n      setRotX(ankle, \"x\", hind.ankle * moving, armed);\n<<<END>>>\n<<<SEARCH>>>\n      const sh = pickBone(boneMap, [`Shoulder_${s}`, `Foreleg_${s}`, `FrontLeg_${s}`, `Arm_${s}`]);\n      const el = pickBone(boneMap, [`Elbow_${s}`, `ForeKnee_${s}`, `Forearm_${s}`]);\n      if (sh) sh.rotation.x = baseRot(sh, \"x\") + fore.shoulder * moving;\n      if (el) el.rotation.x = baseRot(el, \"x\") + fore.elbow * moving;\n<<<REPLACE>>>\n      const sh = pickBone(boneMap, K(`F${s}1`, [`Shoulder_${s}`, `Foreleg_${s}`, `FrontLeg_${s}`, `Arm_${s}`]));\n      const el = pickBone(boneMap, K(`F${s}2`, [`Elbow_${s}`, `ForeKnee_${s}`, `Forearm_${s}`]));\n      const ft = pickBone(boneMap, K(`F${s}Foot`, [`ForeFoot_${s}`, `Wrist_${s}`]));\n      setRotX(sh, \"x\", fore.shoulder * moving, armed);\n      setRotX(el, \"x\", fore.elbow * moving, armed);\n      setRotX(ft, \"x\", fore.elbow * 0.5 * moving, armed);\n<<<END>>>\n<<<SEARCH>>>\n    const spine = [];\n    for (const k of [\"Spine1\", \"Spine2\", \"Spine3\", \"Spine4\"]) {\n      const b = pickBone(boneMap, [k]); if (b) spine.push(b);\n    }\n<<<REPLACE>>>\n    const spine = [];\n    for (const k of REAL_BONE_KEYS ? [\"Pelvis\", \"Mid\", \"Chest\"] : [\"Spine1\", \"Spine2\", \"Spine3\", \"Spine4\"]) {\n      const b = pickBone(boneMap, [k]); if (b) spine.push(b);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    spine.forEach((b, i) => {\n      const sign = i % 2 === 0 ? 1 : -1;\n      const amp = 0.12 * (1 - i * 0.18);\n      b.rotation.x = baseRot(b, \"x\") + Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving);\n    });\n<<<REPLACE>>>\n    spine.forEach((b, i) => {\n      const sign = i % 2 === 0 ? 1 : -1;\n      const amp = 0.06 * (1 - i * 0.2);   // g14：幅度克制，防脊柱扭曲\n      setRotX(b, \"x\", Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving), armed);\n    });\n<<<END>>>\n<<<END>>>\n\n改动说明（baseRot 首帧基准）：g13 的 baseRot 在首次调用即锁基准；若首帧已带姿态会永久锁偏。本代新增 armed=moving<0.02，仅在\"未起跳\"帧记录基准——rabbit.js 首帧为 IDLE、_movingCur=0，故基准=绑定姿势；已起跳且尚无基准时 baseRot 返回 null，由 setRotX 跳过该通道，避免\"无基准却逐帧累加\"的漂移。耳/尾仍直用 baseRot（默认 armed=true），行为与 g13 完全一致。\n\n验证状态（诚实声明）：本会话无可调用工具，无法自跑正式画境 120 秒，故帧率/零报错/BL1 与 Ear_L rotation.x 范围均为【待验证】，未实测不虚报。请监工用既有数据探针在正式画境（http://localhost:8931/frontend/tiger.html）对 rabbit.entity.boneMap 采样：\n- BL1/BL2/BLFoot、FL1/FL2/FLFoot、Pelvis/Mid/Chest 应不再为 null（g13 探针全 null 的缺陷应消失）；\n- BL1.rotation.x 预期在绑定基准附近随蓄(-0.5)/蹬(+0.9)/收(-0.3)波动，moving=1 时约覆盖 [base-0.5, base+0.9]；\n- Ear_L.rotation.x 预期约 [base-0.7, base+0.55]（alert*0.55 - relax*0.7，g13 实测 [-0.579,0.555] 量级应复现）；\n- 同时记录 fps、maxFrame、over100、控制台报错数。\n回滚：将 REAL_BONE_KEYS 置 false（或删 K 包装）即恢复 g13 旧键分支；BioEntityMesh 的 SALTATORIAL_DISPATCH 分派三元未动。"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/SaltatorialLocomotionController.js"
+  ],
+  "diff": "--- a/frontend/js/bio/SaltatorialLocomotionController.js\n+++ b/frontend/js/bio/SaltatorialLocomotionController.js\n@@ -8,6 +8,11 @@\n const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);\n const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };\n \n+// —— rabbit-3 g14 回滚开关：置 false 即退回 g13 旧候选键分支（Hip_L/Knee_L/Spine1… 实测全不命中，四肢/脊柱静止）——\n+const REAL_BONE_KEYS = true;\n+// 真实键优先、旧候选键兜底；开关关闭时只走旧候选键（可还原的原始分支）\n+const K = (real, legacy) => (REAL_BONE_KEYS ? [real, ...legacy] : legacy);\n+\n // 按候选键取首个存在的骨骼（兼容 Map.get 与对象下标），缺失返回 null\n function pickBone(boneMap, keys) {\n   if (!boneMap) return null;\n@@ -20,12 +25,24 @@\n }\n \n // 首帧记录骨骼基准姿态，之后只叠加增量，不破坏绑定姿势\n-function baseRot(bone, axis) {\n+// g14：armed=false（已起跳）且尚无基准时返回 null —— 由 setRotX 跳过该通道，防首帧带姿态锁偏\n+function baseRot(bone, axis, armed = true) {\n   const key = \"_saltBase\" + axis;\n-  if (bone.userData[key] === undefined) bone.userData[key] = bone.rotation[axis];\n+  if (bone.userData[key] === undefined) {\n+    if (!armed) return null;\n+    bone.userData[key] = bone.rotation[axis];\n+  }\n   return bone.userData[key];\n }\n \n+// 基准+增量写入 rotation[axis]；无基准且已起跳时跳过（防逐帧累加漂移）。耳/尾仍直用 baseRot（同 g13）\n+function setRotX(bone, axis, delta, armed) {\n+  if (!bone) return;\n+  const b = baseRot(bone, axis, armed);\n+  if (b === null) return;\n+  bone.rotation[axis] = b + delta;\n+}\n+\n // 后肢三段目标角增量（rad）：蓄 0~0.09 / 蹬 0.09~0.12 / 腾 0.12~0.81 / 落 0.81~1（与 rabbit.js LEAP_CURVE 对齐）\n function hindTargets(u) {\n   const crouch = smooth(0.0, 0.09, u) * (1 - smooth(0.09, 0.12, u));\n@@ -56,31 +73,34 @@\n     const time = ctx.time ?? 0;\n     const alert = clamp01(ctx.alert ?? 0.5);\n     const relax = clamp01(ctx.relax ?? 0);\n+    const armed = moving < 0.02;   // g14：仅\"未起跳\"帧锁定基准姿态（首帧即 IDLE，moving=0 → 基准=绑定姿势）\n \n     // 后肢：髋-膝-踝 蓄-蹬-收（左右同相；骨骼缺失自动跳过）\n     const hind = hindTargets(u);\n     for (const s of [\"L\", \"R\"]) {\n-      const hip = pickBone(boneMap, [`Hip_${s}`, `HindLeg_${s}`, `Hind_${s}`, `Thigh_${s}`]);\n-      const knee = pickBone(boneMap, [`Knee_${s}`, `HindKnee_${s}`, `Shin_${s}`]);\n-      const ankle = pickBone(boneMap, [`Ankle_${s}`, `HindAnkle_${s}`, `Hock_${s}`, `Foot_${s}`]);\n-      if (hip) hip.rotation.x = baseRot(hip, \"x\") + hind.hip * moving;\n-      if (knee) knee.rotation.x = baseRot(knee, \"x\") + hind.knee * moving;\n-      if (ankle) ankle.rotation.x = baseRot(ankle, \"x\") + hind.ankle * moving;\n+      const hip = pickBone(boneMap, K(`B${s}1`, [`Hip_${s}`, `HindLeg_${s}`, `Hind_${s}`, `Thigh_${s}`]));\n+      const knee = pickBone(boneMap, K(`B${s}2`, [`Knee_${s}`, `HindKnee_${s}`, `Shin_${s}`]));\n+      const ankle = pickBone(boneMap, K(`B${s}Foot`, [`Ankle_${s}`, `HindAnkle_${s}`, `Hock_${s}`, `Foot_${s}`]));\n+      setRotX(hip, \"x\", hind.hip * moving, armed);\n+      setRotX(knee, \"x\", hind.knee * moving, armed);\n+      setRotX(ankle, \"x\", hind.ankle * moving, armed);\n     }\n \n     // 前肢：腾空前伸 / 落地支撑\n     const fore = foreTargets(u);\n     for (const s of [\"L\", \"R\"]) {\n-      const sh = pickBone(boneMap, [`Shoulder_${s}`, `Foreleg_${s}`, `FrontLeg_${s}`, `Arm_${s}`]);\n-      const el = pickBone(boneMap, [`Elbow_${s}`, `ForeKnee_${s}`, `Forearm_${s}`]);\n-      if (sh) sh.rotation.x = baseRot(sh, \"x\") + fore.shoulder * moving;\n-      if (el) el.rotation.x = baseRot(el, \"x\") + fore.elbow * moving;\n+      const sh = pickBone(boneMap, K(`F${s}1`, [`Shoulder_${s}`, `Foreleg_${s}`, `FrontLeg_${s}`, `Arm_${s}`]));\n+      const el = pickBone(boneMap, K(`F${s}2`, [`Elbow_${s}`, `ForeKnee_${s}`, `Forearm_${s}`]));\n+      const ft = pickBone(boneMap, K(`F${s}Foot`, [`ForeFoot_${s}`, `Wrist_${s}`]));\n+      setRotX(sh, \"x\", fore.shoulder * moving, armed);\n+      setRotX(el, \"x\", fore.elbow * moving, armed);\n+      setRotX(ft, \"x\", fore.elbow * 0.5 * moving, armed);\n     }\n \n     // 脊柱 S 形屈伸：相位滞后 0.15 周期，沿链交替符号\n     const ph = (u - 0.15 + 1) % 1;\n     const spine = [];\n-    for (const k of [\"Spine1\", \"Spine2\", \"Spine3\", \"Spine4\"]) {\n+    for (const k of REAL_BONE_KEYS ? [\"Pelvis\", \"Mid\", \"Chest\"] : [\"Spine1\", \"Spine2\", \"Spine3\", \"Spine4\"]) {\n       const b = pickBone(boneMap, [k]); if (b) spine.push(b);\n     }\n     if (!spine.length) {\n@@ -90,8 +110,8 @@\n     }\n     spine.forEach((b, i) => {\n       const sign = i % 2 === 0 ? 1 : -1;\n-      const amp = 0.12 * (1 - i * 0.18);\n-      b.rotation.x = baseRot(b, \"x\") + Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving);\n+      const amp = 0.06 * (1 - i * 0.2);   // g14：幅度克制，防脊柱扭曲\n+      setRotX(b, \"x\", Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving), armed);\n     });\n \n     // 耳（Ear_L/Ear_R）：alert 前竖、relax 后压贴背、侧听微转（骨名缺失则跳过，不抛错）\n",
+  "summary": "PLAN（≤8 行）：\n1. 根因：g13 候选键 Hip_L/Knee_L/Spine1 等在真实 boneMap 全不存在，四肢/脊柱通道从未写入；本代只改 SaltatorialLocomotionController.js。\n2. 骨名映射到实测键：后肢 B{s}1/B{s}2/B{s}Foot（BL1/BL2/BLFoot、BR1/BRR… 即 BR1/BR2/BRFoot），前肢 F{s}1/F{s}2/F{s}Foot，脊柱 Pelvis/Mid/Chest。\n3. 保留旧候选键兜底 + pickBone 空值保护；新增常量开关 REAL_BONE_KEYS（置 false 即回 g13 旧键分支=回滚点）。\n4. baseRot 首帧基准：新增 armed=moving<0.02，仅未起跳帧锁基准；已起跳且无基准时 baseRot 返回 null，由 setRotX 跳过该通道，杜绝逐帧累加漂移（首帧即 IDLE，基准=绑定姿势）。\n5. 脊柱相位滞后 0.15 与 S 形交替符号保留，幅度 0.12→0.06 克制防扭曲。\n6. 耳 Ear_L/Ear_R 与尾 Tail1-3 通道逐字未动（仍直用 baseRot，默认 armed，行为同 g13）。\n7. 回滚：REAL_BONE_KEYS=false（或删 K 包装）即恢复 g13；BioEntityMesh 的 SALTATORIAL_DISPATCH 分派三元不动。\n8. 本会话无可执行工具，120 秒正式画境实测无法自跑，帧率/零报错/BL1 与 Ear_L rotation.x 范围标记为待验证，附探针供监工复核。",
+  "issue": {
+    "id": "rabbit-3",
+    "dimension": "skeleton",
+    "title": "用猫科步态控制器驱动跳跃型兔科，且'竖耳'从未被驱动",
+    "evidence": {
+      "file": "frontend/js/bio/BioEntityMesh.js",
+      "function": "tick",
+      "quote": "FelineLocomotionController.update(this.boneMap, {\n      ...ctx, state: this.currentState, anatomyType: this.anatomyType,"
+    },
+    "why_wrong": "anatomyType 明明传进去了，调用的却是 FelineLocomotionController——猫科是对角线四足小跑，兔科(SALTATORIAL)是后肢主导的三/四连跳，髋-膝-踝三段屈伸幅度、肩肘相位、脊柱屈伸方向完全不同。结果兔子的前肢也在做猫的对角小跑，后肢没有'蓄-蹬-收'。更严重的是 rabbit.js 头部注释承诺'驻足竖耳'，但全文件没有任何耳骨旋转代码，耳廓是 buildInkRabbitDetails 挂上的静态件，永远一个角度——兔科最重要的表情器官(竖耳/压耳/侧听)完全缺失。",
+    "goal": "按解剖类型分派步态控制器，并让耳、尾成为可被行为驱动的表情骨。",
+    "change": {
+      "file": "frontend/js/bio/BioEntityMesh.js + frontend/js/bio/SaltatorialLocomotionController.js",
+      "function": "tick / 新控制器",
+      "approach": "tick 内改为 `const C = this.anatomyType==='SALTATORIAL'?SaltatorialLocomotionController:FelineLocomotionController; C.update(...)`，Feline 分支原样保留以保护虎。新控制器：后肢 hip/knee/ankle 做蓄(-0.5rad)-蹬(+0.9)-收(-0.3)三段，前肢腾空期前伸、落地期支撑；脊柱骨 S 形屈伸并相位滞后 0.15；新增耳骨通道 `earL/earR.rotation.x = base + alert*0.55 - relax*0.7`、`earTwist` 做侧听微转；尾骨随落地做 0.1rad 弹跳。ctx 增加 alert/relax 字段由 rabbit 传入。",
+      "visible_effect": "兔子后肢出现明显的下蹲蓄力再弹射，前肢在腾空时向前并拢；驻足时双耳竖直微微前倾，虎靠近时耳向后压平，安歇时耳贴背——一眼能读出情绪。",
+      "priority": 2,
+      "risk": "中。BioEntityMesh 为虎/兔共用，必须走 anatomyType 分派而非改 Feline 内部；回滚点=删掉分派三元、恢复直接调用 Feline。耳骨名需在 AnatomyRiggingEngine 的 SALTATORIAL 骨骼表中确认存在，缺失时做 `boneMap.earL ?? null` 空值保护。"
+    },
+    "quote_verified": true
+  },
+  "evidence": "g13已晋升正式画境125秒验收:fps60 maxFrame50 over100=0 零报错 WALK16抵达4超时0卡死0;耳通道生效 earL/earR rotation.x范围[-0.579,0.555];截图双虎贴地耳朵立起下巴平未受影响。但后肢/前肢/脊柱骨名全部未命中:hipL/kneeL/ankleL探针null。监工实测boneMap真实键=[Root,Pelvis,Mid,Chest,Neck,Head,Jaw,Ear_L,Ear_R,FL1,FL2,FLFoot,FR1,FR2,FRFoot,BL1,BL2,BLFoot,BR1,BR2,BRFoot,Tail1,Tail2,Tail3,Tail4,Tail5]。g13候选键Hip_L/Knee_L/Ankle_L/Shoulder_L/Spine1等不存在,蓄-蹬-收从未驱动。勿回退分派三元/耳尾通道/WALK_BUDGET/LEAP_CURVE/BELLY_LINE/FOG_LIGHT。",
+  "notes": "监工最高优先级:本代只改 frontend/js/bio/SaltatorialLocomotionController.js 骨名映射到真实键:后肢左 BL1(髋)/BL2(膝)/BLFoot(踝),右 BR1/BR2/BRFoot;前肢 FL1/FL2/FLFoot,FR1/FR2/FRFoot;脊柱 Pelvis/Mid/Chest(相位滞后0.15,S形交替符号,幅度克制勿扭曲);耳 Ear_L/Ear_R 与尾 Tail1-3 保持g13不变。保留候选键回退与空值保护、baseRot、hindTargets/foreTargets曲线与回滚开关。注意baseRot首帧基准:若首帧已带姿态会锁偏,能改则在首次moving前记录或用已知绑定值,改动须说明。≤2补丁块,SEARCH逐字≤6行唯一。直接输出补丁。改完自跑正式画境120秒报帧率/零报错/BL1与Ear_L rotation.x范围。不要动BioEntityMesh/rabbit.js/耳几何(rabbit-5)/应激(rabbit-7)。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/rabbit-g14-mxmba5ze/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g13-mxmanzt1/tiger.html",
+  "createdAt": "2026-12-13T20:43:53.162Z",
+  "finishedAt": "2026-12-13T20:47:29.239Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 4600
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 10193
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 15686
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/BioEntityMesh.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js",
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "added": 35,
+      "removed": 15,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T20:55:16.949Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmbotlg"
+  }
+}

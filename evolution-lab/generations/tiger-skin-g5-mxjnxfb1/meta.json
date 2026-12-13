@@ -1,0 +1,85 @@
+{
+  "genId": "tiger-skin-g5-mxjnxfb1",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-1",
+  "gen": 5,
+  "parent": "base",
+  "status": "failed",
+  "progress": 0,
+  "stage_log": [
+    {
+      "t": "2026-12-12T00:14:35.197Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T00:18:00.173Z",
+      "msg": "marked failed: server restarted"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-skin-1",
+    "dimension": "model",
+    "title": "鼻/耳运行时顶点整形后不重算法线，墨缘与耳背白斑长在错误面上",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "quote": "const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;"
+    },
+    "why_wrong": "该段只改 position（`pos.needsUpdate = true; nose.geometry.computeBoundingSphere();`），全程没有 `computeVertexNormals()`。而非均匀缩放必然改变法线方向：partMaterial('nose') 的墨缘与鼻孔完全靠 `normalize(vNn).z` 判定（`col=mix(col,uInk,(1.-smoothstep(.3,.75,normalize(vNn).z))*.55);`），ear 材质更直接用 `if(vRestN.z>0.)` 硬分前/背面。结果是鼻镜墨缘按变形前的法线画、耳背白斑可能翻到正面，转头时还会闪面。另外这些魔数是按当前 GLB 的包围盒写死的，重导出模型即失效。",
+    "goal": "整形数据化、法线自洽，且可一键回退到原始网格",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "approach": "① 抽 `bakeShape(geo, fn)` 工具：遍历 position 应用 fn → `geo.computeVertexNormals()` → `geo.userData.baked=true` 防重复烘焙（upgradeTigerToV3 可能被二次调用）；鼻、耳都走它。② 把 SX/SY/SZ/DX/DY/DZ 与耳的 1.38/0.52/0.85 等魔数提到模块顶部 `NOSE_SHAPE`/`EAR_SHAPE` 常量表并注明单位是 ref units。③ ear 片元的 `vRestN.z>0.` 改成 `smoothstep(-.15,.15,vRestN.z)` 过渡，消除硬分界。④ 加 `?tiger=rawparts` 开关跳过整形，便于和 Blender 里修好的版本做 A/B，最终把整形烘焙进 GLB 后删除这段。"
+    },
+    "visible_effect": "鼻镜的墨缘、鼻翼两道墨弧和鼻孔位置正确，不再像贴上去的粉色块；耳背白斑稳定长在背面，甩头时不闪面。",
+    "priority": 2,
+    "risk": "低。法线重算会让鼻/耳明暗略变，属预期；回滚点=保留 `?tiger=rawparts` 分支与旧 GLB。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "clock": "07:38",
+    "shichen": "辰时",
+    "phase": "上午",
+    "weather": {
+      "label": "雪",
+      "wind": 0.4,
+      "temp": -5
+    },
+    "actors": {
+      "tiger": "献获",
+      "mother": "驻足",
+      "tigerPrey": "pheasant",
+      "huntable": 5,
+      "motherEating": false
+    },
+    "needs": {
+      "tiger": {
+        "value": 0.86,
+        "active": false,
+        "text": "饱足"
+      },
+      "mother": {
+        "value": 0.53,
+        "active": false,
+        "text": "尚可"
+      }
+    },
+    "brain": {
+      "model": "qwen4-35b-a3b-ultra",
+      "online": true,
+      "pending": false
+    },
+    "at": 1797034474181
+  },
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-skin-g5-mxjnxfb1/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T00:14:35.197Z",
+  "finishedAt": "2026-12-12T00:18:00.173Z",
+  "error": "server restarted"
+}

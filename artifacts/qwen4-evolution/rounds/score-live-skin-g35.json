@@ -1,0 +1,18 @@
+{
+ "live": {"skin": "tiger-skin-g35-mxjuawpv", "motion": "tiger-motion-g9-mxjtg24h", "main": "tiger-family-g8-mxjtyhiq"},
+ "promotedAt": "2026-12-12T11:36:14+08:00",
+ "scoredAt": "2026-12-12T11:55+08:00",
+ "run": "longrun_score.cjs: fresh load, cub locomotion 0-38s, 4 real pounces, run to 480s, side/top/follow shots",
+ "obs": {
+  "afterRefreshCub": "刷新后幼虎位置持续前进：约30s内从(0.67,1.04)走到(18.5,3.0)，本轮未复现原地踏步；但起步慢（首个2s窗口只走0.18，母虎走2.79），母虎跑开时距母一度到11.6m",
+  "pounces": "4次真实扑食触发成功(d=7.0/9.1/6.5/10.6)；其中3次 waited=0，扑食过程可能未完整展开",
+  "after8min": "运行480s后侧视/俯视/跟随：母虎与幼虎轮廓完整，未见明显拉长、断开或碎片；本轮未复现用户11:25截图的拉长",
+  "ghosting": "跟随视角连续帧未见明显双影，但静态截图不足以确认重影/拖尾已消除",
+  "followSamples": "扑食后至8分钟 29次采样距母：≤3m 23/29，均值2.42，最大4.13；结束时6.78m；刷新后前40s多次>7m，最高11.6m",
+  "pageerrors": 0,
+  "nan": false
+ },
+ "tigerSpecial": {"model": 14, "material": 8, "color": 8, "skeleton": 13, "motion": 13, "habit": 11, "follow": 8, "total": 75, "pass": false,
+  "gates": {"score_ge_90": false, "follow_majority_le3_whole_run": false, "ghosting_confirmed_fixed": false}},
+ "verdict": "FAIL"
+}

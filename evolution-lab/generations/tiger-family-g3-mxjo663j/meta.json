@@ -1,0 +1,165 @@
+{
+  "genId": "tiger-family-g3-mxjo663j",
+  "assetId": "tiger-family",
+  "issueId": "tiger-family-2",
+  "gen": 3,
+  "parent": "tiger-family-g1-mxjo27qw",
+  "status": "failed",
+  "progress": 0.4,
+  "stage_log": [
+    {
+      "t": "2026-12-12T00:21:23.167Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T00:21:23.169Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T00:21:23.169Z",
+      "msg": "read 7 file(s)"
+    },
+    {
+      "t": "2026-12-12T00:21:23.170Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T00:21:23.195Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-12T00:21:23.207Z",
+      "msg": "retry 2 after error"
+    },
+    {
+      "t": "2026-12-12T00:21:23.219Z",
+      "msg": "failed: qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36459 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 25,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36289 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}"
+      },
+      "error": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36289 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 12,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36374 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}"
+      },
+      "error": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36374 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 3,
+      "latency_ms": 12,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36459 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}"
+      },
+      "error": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36459 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}",
+      "reasoning_chars": 0,
+      "raw": ""
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-family-2",
+    "dimension": "model",
+    "title": "幼虎 group.scale 写成绝对值 0.5，反而比母虎(约0.4)更大；面板幼虎行与同框可读性不足",
+    "evidence": {
+      "file": "frontend/js/main.js",
+      "function": "boot",
+      "quote": "cub.group.scale.setScalar(familyCfg.cubScale);"
+    },
+    "why_wrong": "实测 cubScale=0.5、tigerScale=0.4，幼虎体型大于母虎，违背「一小一老」。跟随距离显示 9.5m 过远，同框难。",
+    "goal": "幼虎最终世界缩放 = 母虎当前 scale.x * cubScale(默认0.48)；初始落点紧贴母虎侧后(<3m)；面板固定显示幼虎状态；大胆微调幼体外观标记 userData.age='cub'。",
+    "change": {
+      "file": "frontend/js/main.js",
+      "function": "boot / updateTigerCub",
+      "approach": "setScalar(tiger.group.scale.x * cubScale)；跟随目标距缩小；保证两只虎同在镜头内。可顺手改 tiger.js 让 role==='cub' 时步频更快。"
+    },
+    "visible_effect": "随虎视角下清楚看到一大一小，幼虎明显更小且跟在母虎附近。",
+    "priority": 1,
+    "risk": "低",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/main.js",
+    "function": "boot",
+    "quote": "cub.group.scale.setScalar(familyCfg.cubScale);"
+  },
+  "notes": "实测反馈：cub.group.scale.x=0.5 而母虎=0.4，幼虎更大了。必须改为相对母虎缩放。跟随距离实测9.5m太远。大胆修到肉眼一小一老。",
+  "previewUrl": "/frontend/evo/tiger-family-g3-mxjo663j/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-family-g1-mxjo27qw/tiger.html",
+  "createdAt": "2026-12-12T00:21:23.167Z",
+  "finishedAt": "2026-12-12T00:21:23.219Z",
+  "reading": [
+    {
+      "path": "frontend/js/main.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 15351
+    },
+    {
+      "path": "frontend/js/config.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8853
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 30866
+    },
+    {
+      "path": "frontend/js/ui.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 3802
+    },
+    {
+      "path": "frontend/tiger.html",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 3495
+    },
+    {
+      "path": "frontend/js/interactive/InteractiveEngine.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 21258
+    },
+    {
+      "path": "frontend/js/interactive/hud.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 6685
+    }
+  ],
+  "inherited": [
+    "frontend/js/main.js"
+  ],
+  "error": "qwen4 http 400: {\"error\": {\"type\": \"invalid_request_error\", \"message\": \"request exceeds the context window: prompt (36459 tokens) leaves no room to answer in the context (32768); requests are never truncated\"}}"
+}

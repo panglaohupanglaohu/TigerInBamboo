@@ -38,8 +38,14 @@ export class CameraDirector {
       case "follow": {
         // 随虎：斜后上方，取画谱"回望"之势
         const back = new THREE.Vector3(0, 0, -1).applyQuaternion(tiger.group.quaternion);
-        desired.copy(tiger.group.position).addScaledVector(back, 6.5).add(new THREE.Vector3(2.2, 3.0, 0));
-        look.copy(tiger.group.position).add(new THREE.Vector3(0, 1.2, 0));
+        // 有幼虎（tiger._familyCub）时取母子中点并后撤抬高，保证「一大一小」同框
+        const cub = tiger._familyCub?.group ?? null;
+        look.copy(tiger.group.position);
+        if (cub) look.add(cub.position).multiplyScalar(0.5);
+        look.y += 1.2;
+        desired.copy(look)
+          .addScaledVector(back, cub ? 8.2 : 6.5)
+          .add(new THREE.Vector3(cub ? 2.8 : 2.2, cub ? 3.6 : 3.0, 0));
         break;
       }
       case "pheasant": {

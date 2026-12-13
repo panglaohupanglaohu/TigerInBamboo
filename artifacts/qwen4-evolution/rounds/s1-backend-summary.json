@@ -1,0 +1,51 @@
+[
+ {
+  "round": 25,
+  "latency": 28.2,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 15894,
+   "completion_tokens": 3069,
+   "total_tokens": 18963,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 1222
+   }
+  },
+  "applied": [
+   {
+    "path": "tools/evolution-api.mjs",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "// ---- pipeline ----\nfunction log(meta,msg){"
+   },
+   {
+    "path": "tools/evolution-api.mjs",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  let assistantText='';\n  let work={};\n  for(const f of readFiles)work[f.path]=f"
+   },
+   {
+    "path": "tools/evolution-api.mjs",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "    assistantText=resp.content;\n    const {blocks,summary,parseError}=parsePatch"
+   },
+   {
+    "path": "tools/evolution-api.mjs",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "    const badApply=applied.filter((a)=>!a.ok);\n    if(badApply.length){\n      se"
+   },
+   {
+    "path": "tools/evolution-api.mjs",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "    if(!syntaxOk){\n      setStage(meta,'selfhealing',0.8,'syntax gate failed (ro"
+   }
+  ],
+  "test_exit": 0
+ }
+]

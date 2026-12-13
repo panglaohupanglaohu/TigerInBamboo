@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>probe plants g8</title><style>body{margin:0}iframe{width:100vw;height:84vh;border:0}#o{font:12px monospace;background:#111;color:#9f9;padding:6px;white-space:pre-wrap}</style><pre id=o>probing...</pre><script>
+const o=document.getElementById('o');
+const f=document.createElement('iframe');f.src='tiger.html';document.body.appendChild(f);
+let n=0;
+const iv=setInterval(()=>{n++;try{const w=f.contentWindow,d=w.__dbg;if(!d||!d.plants)return;
+ const p=d.plants;
+ const info={n,dbgKeys:Object.keys(d),plantsType:typeof p,plantsKeys:p&&typeof p==='object'?Object.keys(p).slice(0,60):null,
+  windGuard:p.windGuard,reedWind:p.reedWind,shaderFx:p.shaderFx,plumeLOD:p.plumeLOD,
+  reedClumps:p.reedClumps?p.reedClumps.length:null,windUniforms:p.windUniforms?Object.keys(p.windUniforms):null,
+  uWindAmp:p.windUniforms&&p.windUniforms.uWindAmp?p.windUniforms.uWindAmp.value:null,
+  reedWindGlobal:w.__reedWind||null,ds:Object.assign({},w.document.documentElement.dataset),
+  methods:p&&Object.getOwnPropertyNames(Object.getPrototypeOf(p)).slice(0,60)};
+ o.textContent='PROBE '+JSON.stringify(info).slice(0,3000);
+ if(n>20){clearInterval(iv);document.title='PROBE_DONE';}
+}catch(e){o.textContent='ERR '+e;}},1000);
+</script>

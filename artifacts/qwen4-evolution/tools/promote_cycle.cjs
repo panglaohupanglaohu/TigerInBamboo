@@ -1,0 +1,26 @@
+const {chromium}=require('/Users/panglaohu/Downloads/GenAIWorkPipeline/envs/rea-tests/node_modules/playwright');
+const gen=process.argv[2];const S=__dirname+'/../shots/';const {execSync}=require('child_process');
+const F='/Users/panglaohu/Downloads/TigerInBamboo/frontend/assets/swampTiger/tigerSkinV3.js';
+const md5=()=>execSync('md5 -q '+F).toString().trim();
+(async()=>{
+ const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+ const ctx=await b.newContext({viewport:{width:1440,height:1000}});const errs=[];const out={md5_0:md5()};
+ const t=await ctx.newPage();let reloads=0;t.on('framenavigated',f=>{if(f===t.mainFrame())reloads++;});t.on('pageerror',e=>errs.push('tiger '+e.message));
+ await t.goto('http://localhost:8931/frontend/tiger.html');
+ const p=await ctx.newPage();p.on('pageerror',e=>errs.push('engine '+e.message));p.on('dialog',d=>d.accept());
+ await p.goto('http://localhost:8931/frontend/engine.html#evolution');await p.waitForTimeout(8000);
+ await p.click('#evo-assets [data-asset="tiger-skin"]');await p.waitForTimeout(800);
+ await p.click(`#evo-lineage [data-gen="${gen}"]`);await p.waitForTimeout(1500);
+ await p.click('#evoPromote');await p.waitForTimeout(1200);
+ await t.bringToFront();await t.screenshot({path:S+'promote-tiger-toast.png'});await p.bringToFront();
+ await p.waitForTimeout(3000);out.md5_promoted=md5();out.reloads_after_promote=reloads;
+ out.pill=await p.locator('#evoLive').innerText().catch(()=>null);
+ out.ieNotices=(await p.locator('#evo-ie').innerText()).split('Evolution → IE')[1]?.slice(0,300);
+ await p.locator('#evo-actions').screenshot({path:S+'promote-actions.png'}).catch(()=>{});
+ await p.locator('#evo-ie').screenshot({path:S+'promote-ie.png'}).catch(()=>{});
+ await t.bringToFront();await t.waitForTimeout(15000);await t.evaluate(()=>document.querySelector('[data-preset=follow]').click());await t.waitForTimeout(8000);
+ await t.screenshot({path:S+'promote-live-tiger.png'});
+ await p.bringToFront();await p.click('#evoRollback');await p.waitForTimeout(4000);out.md5_rolledback=md5();out.reloads_after_rollback=reloads;
+ out.pill2=await p.locator('#evoLive').innerText().catch(()=>null);
+ out.errors=errs;console.log(JSON.stringify(out,null,1));await b.close();
+})();

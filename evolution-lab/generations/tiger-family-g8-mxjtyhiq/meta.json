@@ -1,0 +1,154 @@
+{
+  "genId": "tiger-family-g8-mxjtyhiq",
+  "assetId": "tiger-family",
+  "issueId": "tiger-family-4",
+  "gen": 8,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-12T03:03:22.418Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-12T03:12:38.674Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-12T03:12:38.674Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-12T03:12:38.675Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-12T03:17:39.556Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-12T03:21:38.325Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-12T03:21:38.359Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-12T03:21:38.362Z",
+      "msg": "done"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 300881,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "fetch failed"
+      },
+      "error": "fetch failed",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 238769,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 21889,
+        "completion_tokens": 29242,
+        "total_tokens": 51131,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25626
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/main.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 80243,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）：\n1. 根因：`updateTigerCub` 先跑完整 `cub.update`（成虎巡逻/觅母/驻足），幼虎自走巡逻线；随后仅以 ≤2.4m/s 追「母虎当前点后方」，扑猎瞬移/奔袭后永远拉不近（8–26m）。\n2. 修复：新增母虎轨迹采样环（~6s），幼虎目标改为「母虎身后 followDistance 弧长处的轨迹点 + 侧后偏置」，真正贴母虎走过的路。\n3. 速度分档：远追（≤5m/s 上限，不瞬移）、近随（≥母速）、母停幼停；近距时朝向对齐母虎行进方向。\n4. 不再调用 `cub.update`，改为直接驱动 `entity.tick/_updatePrints/_updateTailCurl/物理刚体/缩放/贴地`，杜绝成虎行为覆写位置。\n5. 回滚点：常量 `CUB_TRAIL_FOLLOW=false` 即还原旧分支（先 `cub.update` 再覆写）。\n6. 验收：角标距母多数 ≤3m，同框一大一小紧跟；模型/步态/足迹/涟漪链路不变。\n\n<<<PATCH>>> frontend/js/main.js\n<<<SEARCH>>>\n  const _cubPrevTiger = tiger.group.position.clone();\n  const _cubHeading = new THREE.Vector3(0, 0, 1);\n  const _cubSide = new THREE.Vector3();\n  const _cubTarget = new THREE.Vector3();\n  const _cubMove = new THREE.Vector3();\n  /** 幼虎跟随：落后母虎一段距离，落后过多则提速追赶；带蹦跳感与朝向平滑。 */\n  function updateTigerCub(cub, tiger, dt, time, cfg) {\n    if (!cub) return;\n    const g = cub.group, tp = tiger.group.position;\n    const dx = tp.x - _cubPrevTiger.x, dz = tp.z - _cubPrevTiger.z;\n    if (dx * dx + dz * dz > 1e-6) _cubHeading.set(dx, 0, dz).normalize();\n    _cubPrevTiger.copy(tp);\n    _cubSide.set(-_cubHeading.z, 0, _cubHeading.x);\n    _cubTarget.copy(tp).addScaledVector(_cubHeading, -cfg.followDistance).addScaledVector(_cubSide, 0.55);\n    _cubTarget.y = 0;\n    cub.update(dt, time, grove, rabbit); // 步态/呼吸照跑，位置随后被跟随逻辑覆写\n    const d = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n    const speed = d > cfg.catchUpDistance ? 2.4 : d > cfg.followDistance * 1.8 ? 1.45 : 0.85;\n    _cubMove.set(_cubTarget.x - g.position.x, 0, _cubTarget.z - g.position.z);\n    const md = _cubMove.length();\n    if (md > 1e-3) {\n      const step = Math.min(md, speed * dt);\n      g.position.x += (_cubMove.x / md) * step;\n      g.position.z += (_cubMove.z / md) * step;\n      const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n      let dyaw = yaw - g.rotation.y;\n      while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n      while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n      g.rotation.y += dyaw * Math.min(1, dt * 6);\n    }\n    g.scale.setScalar(cubTargetScale(cfg)); // 相对母虎 scale.x 缩放，防内部动画复位体型\n    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);\n    g.position.y = groundHeight(g.position.x, g.position.z) + hop; // 贴地 + 幼崽蹦跳感\n    cub._speedCur = speed;\n  }\n<<<REPLACE>>>\n  const _cubPrevTiger = tiger.group.position.clone();\n  const _cubHeading = new THREE.Vector3(0, 0, 1);\n  const _cubSide = new THREE.Vector3();\n  const _cubTarget = new THREE.Vector3();\n  const _cubMove = new THREE.Vector3();\n  // ——— 幼虎轨迹跟随开关（回滚点）：\n  //   true  = 轨迹跟随：幼虎贴母虎近期轨迹侧后随行，母停幼停，多数时刻距母≤3m（修复掉队 8~26m）\n  //   false = 还原旧版：先跑完整 cub.update（含成虎巡逻行为）再覆写位置（复现「自走巡逻线掉队」）\n  const CUB_TRAIL_FOLLOW = true;\n  const _cubTrail = []; // 母虎近期轨迹采样 [{x,z}]，尾为最新；幼虎沿此轨迹行进\n  const CUB_TRAIL_MAX = 360; // ~6s@60fps，足够覆盖 followDistance 弧长回溯\n  /** 幼虎跟随：贴母虎走过的轨迹侧后随行；母停幼停、母急幼追，距离收敛≤3m。\n   *  不跑成虎巡逻/觅母/驻足行为，直接驱动步态/呼吸/足迹/缠尾/物理，杜绝幼虎自走巡逻线。 */\n  function updateTigerCub(cub, tiger, dt, time, cfg) {\n    if (!cub) return;\n    const g = cub.group, tp = tiger.group.position;\n    const dx = tp.x - _cubPrevTiger.x, dz = tp.z - _cubPrevTiger.z;\n    if (dx * dx + dz * dz > 1e-6) _cubHeading.set(dx, 0, dz).normalize();\n    _cubPrevTiger.copy(tp);\n\n    // ——— 回滚分支：旧版「先跑成虎行为再覆写位置」 ———\n    if (!CUB_TRAIL_FOLLOW) {\n      _cubSide.set(-_cubHeading.z, 0, _cubHeading.x);\n      _cubTarget.copy(tp).addScaledVector(_cubHeading, -cfg.followDistance).addScaledVector(_cubSide, 0.55);\n      _cubTarget.y = 0;\n      cub.update(dt, time, grove, rabbit);\n      const d = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n      const speed = d > cfg.catchUpDistance ? 2.4 : d > cfg.followDistance * 1.8 ? 1.45 : 0.85;\n      _cubMove.set(_cubTarget.x - g.position.x, 0, _cubTarget.z - g.position.z);\n      const md = _cubMove.length();\n      if (md > 1e-3) {\n        const step = Math.min(md, speed * dt);\n        g.position.x += (_cubMove.x / md) * step;\n        g.position.z += (_cubMove.z / md) * step;\n        const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n        let dyaw = yaw - g.rotation.y;\n        while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n        while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n        g.rotation.y += dyaw * Math.min(1, dt * 6);\n      }\n      g.scale.setScalar(cubTargetScale(cfg));\n      const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);\n      g.position.y = groundHeight(g.position.x, g.position.z) + hop;\n      cub._speedCur = speed;\n      return;\n    }\n\n    // ——— 轨迹采样：母虎每移动 >0.03m 记一点（飞扑段逐帧入轨，不丢转弯/涉水路径） ———\n    const lastP = _cubTrail[_cubTrail.length - 1];\n    if (!lastP || Math.hypot(tp.x - lastP.x, tp.z - lastP.z) > 0.03) {\n      _cubTrail.push({ x: tp.x, z: tp.z });\n      if (_cubTrail.length > CUB_TRAIL_MAX) _cubTrail.shift();\n    }\n\n    // ——— 跟随目标：母虎身后 followDistance 弧长处的轨迹点（贴母虎走过的路，不切弯） ———\n    let tx = tp.x - _cubHeading.x * cfg.followDistance;\n    let tz = tp.z - _cubHeading.z * cfg.followDistance;\n    let tdx = -_cubHeading.x, tdz = -_cubHeading.z; // 轨迹切向（指向母虎）\n    let acc = 0;\n    for (let i = _cubTrail.length - 1; i > 0; i--) {\n      const a = _cubTrail[i], b = _cubTrail[i - 1];\n      const sx = a.x - b.x, sz = a.z - b.z;\n      const segLen = Math.hypot(sx, sz);\n      if (segLen < 1e-6) continue;\n      if (acc + segLen >= cfg.followDistance) {\n        const t = (cfg.followDistance - acc) / segLen;\n        tx = a.x - sx * t;\n        tz = a.z - sz * t;\n        tdx = sx / segLen; tdz = sz / segLen;\n        break;\n      }\n      acc += segLen;\n    }\n    // 侧后偏置：垂直轨迹方向侧移 0.45m，幼虎恒走母虎侧后（不挡道、不穿模）\n    tx += -tdz * 0.45;\n    tz += tdx * 0.45;\n\n    // ——— 速度分档：远追近随、母停幼停；上限 5m/s 平滑追赶不瞬移 ———\n    const motherSpeed = tiger._speedCur ?? 0;\n    const md = Math.hypot(tx - g.position.x, tz - g.position.z);\n    let speed;\n    if (md > 6.0) speed = 5.0;\n    else if (md > 2.5) speed = Math.min(Math.max(motherSpeed + 1.6, 2.6), 4.2);\n    else if (md > 0.7) speed = Math.max(motherSpeed * 1.05, 1.1);\n    else speed = Math.max(motherSpeed * 0.6, 0.5);\n\n    // ——— 位移：朝目标匀速推进（不瞬移），朝向平滑转向运动方向 ———\n    _cubMove.set(tx - g.position.x, 0, tz - g.position.z);\n    const moveLen = _cubMove.length();\n    if (moveLen > 1e-3) {\n      const step = Math.min(moveLen, speed * dt);\n      g.position.x += (_cubMove.x / moveLen) * step;\n      g.position.z += (_cubMove.z / moveLen) * step;\n      const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n      let dyaw = yaw - g.rotation.y;\n      while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n      while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n      g.rotation.y += dyaw * Math.min(1, dt * 7);\n    }\n    // 近距同行：距母较近且母虎行进中，朝向缓对齐母虎行进方向（一大一小同向感）\n    const dToMother = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n    if (dToMother < cfg.followDistance * 1.8 && motherSpeed > 0.15) {\n      const yaw = Math.atan2(_cubHeading.x, _cubHeading.z);\n      let dyaw = yaw - g.rotation.y;\n      while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n      while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n      g.rotation.y += dyaw * Math.min(1, dt * 3.5);\n    }\n\n    // ——— 步态/呼吸/足迹/缠尾：直接驱动 entity 枢轴，不跑成虎行为层 ———\n    const baseSpeed = 1.15 * (config.tiger.speed ?? 1);\n    cub._speedCur += (speed - cub._speedCur) * Math.min(dt * 4, 1);\n    const moving = THREE.MathUtils.clamp(cub._speedCur / baseSpeed, 0, 1);\n    const gaitRate = config.tigerFamily?.cubGaitRate ?? 1.55;\n    cub._gaitCyc = (cub._gaitCyc + (cub._speedCur / 1.25) * gaitRate * dt) % 1;\n    cub.entity.setBehaviorState(moving > 0.25 ? \"WALK\" : \"IDLE\");\n    cub.entity.tick({\n      time, dt, gait: cub._gaitCyc, moving,\n      gaitAmp: 1, locomotion: undefined,\n      leap: 0, air: 0, arc: 0, crouch: 0,\n    });\n    cub._updatePrints(moving);\n    cub._updateTailCurl(dt, grove);\n\n    // ——— 物理刚体随动：kinematic 速度量限幅，推竹不穿模 ———\n    if (cub.body) {\n      const bp = cub.body.position;\n      const inv = 1 / Math.max(dt, 1e-4);\n      const vx = THREE.MathUtils.clamp((g.position.x - bp.x) * inv, -4, 4);\n      const vz = THREE.MathUtils.clamp((g.position.z - bp.z) * inv, -4, 4);\n      cub.body.velocity.set(vx, 0, vz);\n      bp.set(g.position.x, g.position.y, g.position.z);\n      cub.body.quaternion.setFromEuler(0, g.rotation.y, 0);\n    }\n\n    // ——— 缩放/贴地/蹦跳：相对母虎 scale.x，防内部动画复位体型 ———\n    g.scale.setScalar(cubTargetScale(cfg));\n    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);\n    g.position.y = groundHeight(g.position.x, g.position.z) + hop;\n\n    // ——— NaN 兜底：异常染值时贴回母虎侧后，不炸模不掉队 ———\n    if (!Number.isFinite(g.position.x + g.position.y + g.position.z)) {\n      const rx = tp.x + 0.75, rz = tp.z + 1.15;\n      g.position.set(rx, groundHeight(rx, rz), rz);\n    }\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/main.js"
+  ],
+  "diff": "--- a/frontend/js/main.js\n+++ b/frontend/js/main.js\n@@ -119,35 +119,146 @@\n   const _cubSide = new THREE.Vector3();\n   const _cubTarget = new THREE.Vector3();\n   const _cubMove = new THREE.Vector3();\n-  /** 幼虎跟随：落后母虎一段距离，落后过多则提速追赶；带蹦跳感与朝向平滑。 */\n+  // ——— 幼虎轨迹跟随开关（回滚点）：\n+  //   true  = 轨迹跟随：幼虎贴母虎近期轨迹侧后随行，母停幼停，多数时刻距母≤3m（修复掉队 8~26m）\n+  //   false = 还原旧版：先跑完整 cub.update（含成虎巡逻行为）再覆写位置（复现「自走巡逻线掉队」）\n+  const CUB_TRAIL_FOLLOW = true;\n+  const _cubTrail = []; // 母虎近期轨迹采样 [{x,z}]，尾为最新；幼虎沿此轨迹行进\n+  const CUB_TRAIL_MAX = 360; // ~6s@60fps，足够覆盖 followDistance 弧长回溯\n+  /** 幼虎跟随：贴母虎走过的轨迹侧后随行；母停幼停、母急幼追，距离收敛≤3m。\n+   *  不跑成虎巡逻/觅母/驻足行为，直接驱动步态/呼吸/足迹/缠尾/物理，杜绝幼虎自走巡逻线。 */\n   function updateTigerCub(cub, tiger, dt, time, cfg) {\n     if (!cub) return;\n     const g = cub.group, tp = tiger.group.position;\n     const dx = tp.x - _cubPrevTiger.x, dz = tp.z - _cubPrevTiger.z;\n     if (dx * dx + dz * dz > 1e-6) _cubHeading.set(dx, 0, dz).normalize();\n     _cubPrevTiger.copy(tp);\n-    _cubSide.set(-_cubHeading.z, 0, _cubHeading.x);\n-    _cubTarget.copy(tp).addScaledVector(_cubHeading, -cfg.followDistance).addScaledVector(_cubSide, 0.55);\n-    _cubTarget.y = 0;\n-    cub.update(dt, time, grove, rabbit); // 步态/呼吸照跑，位置随后被跟随逻辑覆写\n-    const d = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n-    const speed = d > cfg.catchUpDistance ? 2.4 : d > cfg.followDistance * 1.8 ? 1.45 : 0.85;\n-    _cubMove.set(_cubTarget.x - g.position.x, 0, _cubTarget.z - g.position.z);\n-    const md = _cubMove.length();\n-    if (md > 1e-3) {\n-      const step = Math.min(md, speed * dt);\n-      g.position.x += (_cubMove.x / md) * step;\n-      g.position.z += (_cubMove.z / md) * step;\n+\n+    // ——— 回滚分支：旧版「先跑成虎行为再覆写位置」 ———\n+    if (!CUB_TRAIL_FOLLOW) {\n+      _cubSide.set(-_cubHeading.z, 0, _cubHeading.x);\n+      _cubTarget.copy(tp).addScaledVector(_cubHeading, -cfg.followDistance).addScaledVector(_cubSide, 0.55);\n+      _cubTarget.y = 0;\n+      cub.update(dt, time, grove, rabbit);\n+      const d = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n+      const speed = d > cfg.catchUpDistance ? 2.4 : d > cfg.followDistance * 1.8 ? 1.45 : 0.85;\n+      _cubMove.set(_cubTarget.x - g.position.x, 0, _cubTarget.z - g.position.z);\n+      const md = _cubMove.length();\n+      if (md > 1e-3) {\n+        const step = Math.min(md, speed * dt);\n+        g.position.x += (_cubMove.x / md) * step;\n+        g.position.z += (_cubMove.z / md) * step;\n+        const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n+        let dyaw = yaw - g.rotation.y;\n+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n+        g.rotation.y += dyaw * Math.min(1, dt * 6);\n+      }\n+      g.scale.setScalar(cubTargetScale(cfg));\n+      const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);\n+      g.position.y = groundHeight(g.position.x, g.position.z) + hop;\n+      cub._speedCur = speed;\n+      return;\n+    }\n+\n+    // ——— 轨迹采样：母虎每移动 >0.03m 记一点（飞扑段逐帧入轨，不丢转弯/涉水路径） ———\n+    const lastP = _cubTrail[_cubTrail.length - 1];\n+    if (!lastP || Math.hypot(tp.x - lastP.x, tp.z - lastP.z) > 0.03) {\n+      _cubTrail.push({ x: tp.x, z: tp.z });\n+      if (_cubTrail.length > CUB_TRAIL_MAX) _cubTrail.shift();\n+    }\n+\n+    // ——— 跟随目标：母虎身后 followDistance 弧长处的轨迹点（贴母虎走过的路，不切弯） ———\n+    let tx = tp.x - _cubHeading.x * cfg.followDistance;\n+    let tz = tp.z - _cubHeading.z * cfg.followDistance;\n+    let tdx = -_cubHeading.x, tdz = -_cubHeading.z; // 轨迹切向（指向母虎）\n+    let acc = 0;\n+    for (let i = _cubTrail.length - 1; i > 0; i--) {\n+      const a = _cubTrail[i], b = _cubTrail[i - 1];\n+      const sx = a.x - b.x, sz = a.z - b.z;\n+      const segLen = Math.hypot(sx, sz);\n+      if (segLen < 1e-6) continue;\n+      if (acc + segLen >= cfg.followDistance) {\n+        const t = (cfg.followDistance - acc) / segLen;\n+        tx = a.x - sx * t;\n+        tz = a.z - sz * t;\n+        tdx = sx / segLen; tdz = sz / segLen;\n+        break;\n+      }\n+      acc += segLen;\n+    }\n+    // 侧后偏置：垂直轨迹方向侧移 0.45m，幼虎恒走母虎侧后（不挡道、不穿模）\n+    tx += -tdz * 0.45;\n+    tz += tdx * 0.45;\n+\n+    // ——— 速度分档：远追近随、母停幼停；上限 5m/s 平滑追赶不瞬移 ———\n+    const motherSpeed = tiger._speedCur ?? 0;\n+    const md = Math.hypot(tx - g.position.x, tz - g.position.z);\n+    let speed;\n+    if (md > 6.0) speed = 5.0;\n+    else if (md > 2.5) speed = Math.min(Math.max(motherSpeed + 1.6, 2.6), 4.2);\n+    else if (md > 0.7) speed = Math.max(motherSpeed * 1.05, 1.1);\n+    else speed = Math.max(motherSpeed * 0.6, 0.5);\n+\n+    // ——— 位移：朝目标匀速推进（不瞬移），朝向平滑转向运动方向 ———\n+    _cubMove.set(tx - g.position.x, 0, tz - g.position.z);\n+    const moveLen = _cubMove.length();\n+    if (moveLen > 1e-3) {\n+      const step = Math.min(moveLen, speed * dt);\n+      g.position.x += (_cubMove.x / moveLen) * step;\n+      g.position.z += (_cubMove.z / moveLen) * step;\n       const yaw = Math.atan2(_cubMove.x, _cubMove.z);\n       let dyaw = yaw - g.rotation.y;\n       while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n       while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n-      g.rotation.y += dyaw * Math.min(1, dt * 6);\n+      g.rotation.y += dyaw * Math.min(1, dt * 7);\n     }\n-    g.scale.setScalar(cubTargetScale(cfg)); // 相对母虎 scale.x 缩放，防内部动画复位体型\n-    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);\n-    g.position.y = groundHeight(g.position.x, g.position.z) + hop; // 贴地 + 幼崽蹦跳感\n-    cub._speedCur = speed;\n+    // 近距同行：距母较近且母虎行进中，朝向缓对齐母虎行进方向（一大一小同向感）\n+    const dToMother = Math.hypot(tp.x - g.position.x, tp.z - g.position.z);\n+    if (dToMother < cfg.followDistance * 1.8 && motherSpeed > 0.15) {\n+      const yaw = Math.atan2(_cubHeading.x, _cubHeading.z);\n+      let dyaw = yaw - g.rotation.y;\n+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;\n+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;\n+      g.rotation.y += dyaw * Math.min(1, dt * 3.5);\n+    }\n+\n+    // ——— 步态/呼吸/足迹/缠尾：直接驱动 entity 枢轴，不跑成虎行为层 ———\n+    const baseSpeed = 1.15 * (config.tiger.speed ?? 1);\n+    cub._speedCur += (speed - cub._speedCur) * Math.min(dt * 4, 1);\n+    const moving = THREE.MathUtils.clamp(cub._speedCur / baseSpeed, 0, 1);\n+    const gaitRate = config.tigerFamily?.cubGaitRate ?? 1.55;\n+    cub._gaitCyc = (cub._gaitCyc + (cub._speedCur / 1.25) * gaitRate * dt) % 1;\n+    cub.entity.setBehaviorState(moving > 0.25 ? \"WALK\" : \"IDLE\");\n+    cub.entity.tick({\n+      time, dt, gait: cub._gaitCyc, moving,\n+      gaitAmp: 1, locomotion: undefined,\n+      leap: 0, air: 0, arc: 0, crouch: 0,\n+    });\n+    cub._updatePrints(moving);\n+    cub._updateTailCurl(dt, grove);\n+\n+    // ——— 物理刚体随动：kinematic 速度量限幅，推竹不穿模 ———\n+    if (cub.body) {\n+      const bp = cub.body.position;\n+      const inv = 1 / Math.max(dt, 1e-4);\n+      const vx = THREE.MathUtils.clamp((g.position.x - bp.x) * inv, -4, 4);\n+      const vz = THREE.MathUtils.clamp((g.position.z - bp.z) * inv, -4, 4);\n+      cub.body.velocity.set(vx, 0, vz);\n+      bp.set(g.position.x, g.position.y, g.position.z);\n+      cub.body.quaternion.setFromEuler(0, g.rotation.y, 0);\n+    }\n+\n+    // ——— 缩放/贴地/蹦跳：相对母虎 scale.x，防内部动画复位体型 ———\n+    g.scale.setScalar(cubTargetScale(cfg));\n+    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);\n+    g.position.y = groundHeight(g.position.x, g.position.z) + hop;\n+\n+    // ——— NaN 兜底：异常染值时贴回母虎侧后，不炸模不掉队 ———\n+    if (!Number.isFinite(g.position.x + g.position.y + g.position.z)) {\n+      const rx = tp.x + 0.75, rz = tp.z + 1.15;\n+      g.position.set(rx, groundHeight(rx, rz), rz);\n+    }\n   }\n   // 面板：幼虎状态行（母虎行由 updateAgentPanel 负责，此处独立追加，互不影响）\n   const cubPanel = (() => {\n",
+  "summary": "PLAN（≤8 行）：\n1. 根因：`updateTigerCub` 先跑完整 `cub.update`（成虎巡逻/觅母/驻足），幼虎自走巡逻线；随后仅以 ≤2.4m/s 追「母虎当前点后方」，扑猎瞬移/奔袭后永远拉不近（8–26m）。\n2. 修复：新增母虎轨迹采样环（~6s），幼虎目标改为「母虎身后 followDistance 弧长处的轨迹点 + 侧后偏置」，真正贴母虎走过的路。\n3. 速度分档：远追（≤5m/s 上限，不瞬移）、近随（≥母速）、母停幼停；近距时朝向对齐母虎行进方向。\n4. 不再调用 `cub.update`，改为直接驱动 `entity.tick/_updatePrints/_updateTailCurl/物理刚体/缩放/贴地`，杜绝成虎行为覆写位置。\n5. 回滚点：常量 `CUB_TRAIL_FOLLOW=false` 即还原旧分支（先 `cub.update` 再覆写）。\n6. 验收：角标距母多数 ≤3m，同框一大一小紧跟；模型/步态/足迹/涟漪链路不变。",
+  "issue": {
+    "id": "tiger-family-4",
+    "dimension": "habit",
+    "title": "幼虎路线未贴母虎轨迹：仍掉队远超3m，且像在走自己的巡逻线",
+    "evidence": {
+      "file": "frontend/js/main.js",
+      "function": "updateTigerCub",
+      "quote": "live-default integrity diag dist=24.28; UI「距母 24.6m · 追赶母虎」; cub.update(...) still called inside updateTigerCub",
+      "live_1058_follow": "LIVE 10:58 多次扑食后：幼虎距母 8.4–9.6m（另一轮 26m）；要求多数采样 ≤3m 且走母虎走过的轨迹。幼虎 UI 显示「追赶母虎」但始终拉不近。"
+    },
+    "why_wrong": "线上（family-g4）幼虎跟随角标常显示距母十余米至二十余米；integrity 采样末态 dist≈24m。updateTigerCub 内仍先调用完整 cub.update（含成虎巡逻行为），再覆写位置。用户要求幼虎路线由母虎决定，跟在侧后方并贴着母虎走过的轨迹，母虎转弯/涉水/扑猎/停下时幼虎相应跟上或旁停，不能穿模、不能突兀瞬移、不能掉队。",
+    "goal": "一段时间内采样母幼轨迹：多数时刻跟随距离≤3m；幼虎路径贴母虎近期轨迹（侧后方），母虎停下时幼虎也在附近停下；同框截图能直接看出一大一小紧跟；且不得引入模型破损。",
+    "change": {
+      "file": "frontend/js/main.js",
+      "function": "updateTigerCub"
+    },
+    "visible_effect": "角标距母多数≤3m，同框一大一小紧跟，幼虎不再独自巡逻甩开。",
+    "priority": 1,
+    "risk": "中。跟随过猛可能穿模或瞬移；需轨迹采样+同框截图验收。",
+    "quote_verified": true
+  },
+  "evidence": {
+    "file": "frontend/js/main.js",
+    "function": "updateTigerCub",
+    "quote": "live-default integrity diag dist=24.28; UI「距母 24.6m · 追赶母虎」; cub.update(...) still called inside updateTigerCub",
+    "live_1058_follow": "LIVE 10:58 多次扑食后：幼虎距母 8.4–9.6m（另一轮 26m）；要求多数采样 ≤3m 且走母虎走过的轨迹。幼虎 UI 显示「追赶母虎」但始终拉不近。"
+  },
+  "notes": "Live now: skin g31 + motion g9. Phenomenon: LIVE 10:58 多次扑食后：幼虎距母 8.4–9.6m（另一轮 26m）；要求多数采样 ≤3m 且走母虎走过的轨迹。幼虎 UI 显示「追赶母虎」但始终拉不近。 用户要求：幼虎必须紧跟母虎走过的路线。请按现象自查根因，不限文件。",
+  "previewUrl": "/frontend/evo/tiger-family-g8-mxjtyhiq/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-12T03:03:22.418Z",
+  "finishedAt": "2026-12-12T03:21:38.362Z",
+  "reading": [
+    {
+      "path": "frontend/js/main.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16164
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 34585
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/main.js",
+      "added": 129,
+      "removed": 18,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-12T03:22:24.934Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxjumz39"
+  }
+}

@@ -1,0 +1,100 @@
+[
+ {
+  "round": 1,
+  "latency": 152.2,
+  "finish": "length",
+  "usage": {
+   "prompt_tokens": 9028,
+   "completion_tokens": 20000,
+   "total_tokens": 29028,
+   "prompt_tokens_details": {
+    "cached_tokens": 9024
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 7259
+   }
+  },
+  "applied": [
+   {
+    "path": "frontend/js/evolution/evolution.js",
+    "ok": true,
+    "mode": "file",
+    "bytes": 23496
+   },
+   {
+    "path": "frontend/css/evolution.css",
+    "ok": true,
+    "mode": "file",
+    "bytes": 8398
+   },
+   {
+    "path": "frontend/engine.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  <link rel=\"stylesheet\" href=\"css/style.css\" />"
+   },
+   {
+    "path": "frontend/engine.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  </header>\n\n  <h2>四问 <small>引擎对每个域都要回答这四件事</small></h2>"
+   },
+   {
+    "path": "frontend/engine.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  <iframe id=\"stageFrame\" title=\"竹虎溪涧图 · 画境\"></iframe>\n</div>"
+   },
+   {
+    "path": "frontend/engine.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  import { DOMAINS, LOOP, IE_CHANNEL, TIMING, PRACTICES } from \"./js/interactive"
+   },
+   {
+    "path": "frontend/engine.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  ch.onmessage = (e) => { if (e.data?.type === \"state\") render(e.data.state); };"
+   },
+   {
+    "path": "frontend/engine.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "  setInterval(() => {\n    if (performance.now() - lastSeen > 4000) {\n      $(\"pi"
+   }
+  ],
+  "test_exit": 1
+ },
+ {
+  "round": 2,
+  "latency": 15.5,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 21166,
+   "completion_tokens": 1052,
+   "total_tokens": 22218,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 305
+   }
+  },
+  "applied": [
+   {
+    "path": "frontend/js/evolution/stageLink.js",
+    "ok": true,
+    "mode": "file",
+    "bytes": 1678
+   },
+   {
+    "path": "frontend/tiger.html",
+    "ok": true,
+    "mode": "patch",
+    "search_head": "<script type=\"module\" src=\"js/main.js\"></script>"
+   }
+  ],
+  "test_exit": 0
+ }
+]

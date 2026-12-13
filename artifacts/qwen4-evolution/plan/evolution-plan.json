@@ -1,0 +1,717 @@
+{
+ "vision": "把 Qwen4 从「聊天模型」升级为「驻场美术+动画师+行为设计师」：Evolution 子系统以本次逐文件源码诊断出的 63 条缺陷为唯一任务清单，按资产维度（模型/材质/配色/骨骼/动作/习性）排定世代路线；每一代由服务端把该资产相关源文件原文 + 缺陷卡 + Interactive Engine 回传的实时适应度证据（帧率、 actors 状态、flora 指标、事件志）打包成 32k 上下文请求，Qwen4 只输出「统一 diff 补丁 + 变更说明 + 自检清单」；补丁经语法闸门（node --check / 模块解析 / 白名单校验）与自修复重试后，写入 /frontend/evo/<jobId>/g<gen>/ 覆盖层，原文件永不改动；用户在 engine.html 的 Evolution 页里用两个并排 iframe（基线 tiger.html 与覆盖层 tiger.html）同屏对照，配合逐行 diff、世代谱系、评分面板一键晋升或回滚，晋升即把覆盖层落回 /frontend/ 并广播给 Interactive Engine 与画境，使「哪里设计得不对→Qwen4 改代码→肉眼看到变好→指标证明变好」形成可审计的闭环。",
+ "dimensions": [
+  {
+   "id": "model",
+   "name": "模型与几何",
+   "fitness": "剪影与轮廓在 3 个固定机位截图下可判读：无穿插交线、无平口截断、无多边形化硬边；面数增量 ≤ 预算 15% 且 60fps 不掉帧；关键部件（竹梢/苇穗/耳窝/躯干放样/尾羽）在 follow 机位下能被肉眼指认。"
+  },
+  {
+   "id": "material",
+   "name": "材质与着色",
+   "fitness": "材质在场景主光方向下产生可读的受光/背光分离（明度差 ≥ 25%），fog 与场景一致（远景淡出量与地形一致），透明队列排序伪影为 0；虹彩/透光/晶光等效果仅在指定视角区间出现，正面平视不闪。"
+  },
+  {
+   "id": "color",
+   "name": "配色与斑纹",
+   "fitness": "关键色板为单一真源（无死常量、无两套打架色板）；主体与背景对比度 ≥ 2.5:1 可辨；存在明确的三段式明度结构（背/侧/腹或基/中/梢）；昼夜 tint 联动生效，黄昏与正午截图色相偏移可测。"
+  },
+  {
+   "id": "skeleton",
+   "name": "骨骼层级与绑定",
+   "fitness": "每个承诺的关节都被驱动（无绑定即死骨）；缺骨时优雅降级不抛异常、不冻结动画帧；次级链（耳/尾/枝/叶/雪）相对主链有可测的相位滞后（0.08~0.35s）与过冲；解剖角度在合法区间（如肩髋外展 ≤ 45°）。"
+  },
+  {
+   "id": "motion",
+   "name": "动作与步态",
+   "fitness": "足端在支撑期 world-space 速度 ≈ 0（打滑位移 < 2cm/s，与地面印迹对齐）；腾空/落地/回弹三段可辨；呼吸与耗氧耦合（剧烈运动后喘息持续 ≥ 8s）；扑翼/摆尾为非对称波形且个体相位离散度 > 0.3。"
+  },
+  {
+   "id": "habit",
+   "name": "习性与行为",
+   "fitness": "行为序列可被事件志复述（潜行→爆发→扑空/命中→放弃/缓存）；同类行为重复间隔 ≥ 3 次不重样；状态转移有前置条件而非纯随机；捕猎/进食/休息形成能量闭环；惊飞与逃逸策略随介质与目击者数量分叉。"
+  }
+ ],
+ "assets": [
+  {
+   "id": "bamboo",
+   "name": "竹林（翠竹·雪压·虎扰回弹）",
+   "files": [
+    "frontend/js/bamboo.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "bamboo-4",
+     "why_first": "唯一只改 update() 内一行公式、零几何/材质风险的改动，却是 bamboo-1 竿身弯曲与 bamboo-5 枝叶次级运动的驱动源；先把风做对，后续弯曲才有正确输入。",
+     "acceptance": "follow 机位下能看到一道风浪沿溪谷方向扫过，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆；风来向可辨；uWindAmp=0 时画面回到基线（一键回滚验证）。"
+    },
+    {
+     "gen": 2,
+     "issue": "bamboo-1",
+     "why_first": "依赖 gen1 的角速度信号；竹竿从「整根斜倒的门板」变成「弹性竿」是竹林可信度的最大单点。",
+     "acceptance": "虎穿林时竹竿呈自下而上渐增曲率的弓形，节处有折角感；回弹时梢先动基节后动，滞后 ≥ 0.15s；无整根刚性斜倒。"
+    },
+    {
+     "gen": 3,
+     "issue": "bamboo-2",
+     "why_first": "叶片是纯色矩形纸条且整片林进透明队列，是密林处闪烁与「绿纸条」观感的根因；改完为 gen5 的枝叶色彩层次打底。",
+     "acceptance": "叶片呈披针形带尖与中脉折角；transparent=false 或 alphaTest 路径渲染，密林逆光处无排序闪烁；draw call 不增加。"
+    },
+    {
+     "gen": 4,
+     "issue": "bamboo-5",
+     "why_first": "需要 gen2 的竿身曲率与 gen3 的叶片几何作为载体，才能做出竿→枝→叶→雪的四级传递。",
+     "acceptance": "虎穿过时竹叶先翻起抖动露出叶背浅色，比竿慢半拍回位；叶背/叶面色差可辨；雪层随后二次抖落。"
+    },
+    {
+     "gen": 5,
+     "issue": "bamboo-3",
+     "why_first": "在已有正确风与叶片之上做纵向渐变、节环白霜与蜡质高光，收益直接叠加在剪影与体积上。",
+     "acceptance": "近景竹脚发黄起霜，竿身出现随视角滑动的蜡质高光带；远景竹林呈基部黄褐、上部青翠的纵深层次；无死常量色板残留。"
+    },
+    {
+     "gen": 6,
+     "issue": "bamboo-6",
+     "why_first": "兑现注释承诺的「雪压竹梢」，需要 gen4 的次级链来抖落雪团，属季节叙事收口。",
+     "acceptance": "持续降雪后竹梢明显低垂、叶上雪层变厚发白；停雪或虎撞后缓慢弹直并滑落一团雪；雪量随 weather.snow 累积可测。"
+    },
+    {
+     "gen": 7,
+     "issue": "bamboo-7",
+     "why_first": "收尾性几何打磨（渐细竹梢、无缝节间、真圆柱），风险低但需在前六代稳定后进行。",
+     "acceptance": "竹梢渐细成尖不再是截断管；节间无 4% 透光缝；近景竿身圆柱感成立，面数增量在预算内。"
+    }
+   ]
+  },
+  {
+   "id": "environment",
+   "name": "溪涧环境（地形·山石·溪水·雾雪·光照）",
+   "files": [
+    "frontend/js/environment.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "environment-7",
+     "why_first": "溪水是场景唯一动态主体，aSpeed 已算好流速却没驱动几何，属「数据到位、落地缺失」的最高性价比缺口；改动集中在 _buildStream 的 shader，uWaveAmp 一个 uniform 即可回滚。",
+     "acceptance": "窄处（STREAM_HALF=0.85）起急浪白沫翻涌、宽处（2.3）近镜面；阳光斜射时波峰有跳动高光；两岸出现随水流破碎的泡沫带；uWaveAmp=0 回到基线。"
+    },
+    {
+     "gen": 2,
+     "issue": "environment-5",
+     "why_first": "与 gen1 同批次的第二个快赢，两者叠加后溪涧从「贴图分色」变成「有水有岸」，且为 gen6 的石色重算提供同一套水线高度函数。",
+     "acceptance": "溪岸出现发白泡沫线→深色湿石→带绿斑浸润带→雪的连续四段过渡；无硬切换边界；水线随水位/降雪变化。"
+    },
+    {
+     "gen": 3,
+     "issue": "environment-4",
+     "why_first": "水面有了位移后，常量反射色会立刻暴露为「贴花玻璃」；深度色分层与昼夜联动让 gen1 的浪真正入戏。",
+     "acceptance": "溪水浅处见石、深处泛青；转头时高光带随视角扫过；入夜/黄昏水色随天光变化，与 sky 状态一致。"
+    },
+    {
+     "gen": 4,
+     "issue": "environment-3",
+     "why_first": "在岸带与水色成立后，用一张 attribute 分离干雪/湿土/水线并加雪面晶光，是「同一张地面看起来不同材质」的关键。",
+     "acceptance": "阳光斜照时雪面出现细密随镜头呼吸的晶光闪点；涧边湿土明显变暗发亮；roughness 不再全场常量 0.95。"
+    },
+    {
+     "gen": 5,
+     "issue": "environment-1",
+     "why_first": "地形分辨率与远山层叠属结构性改动，放在水面/岸带稳定后做，避免与 shader 改动互相干扰。",
+     "acceptance": "岸线不再是折线，可见涧底卵石坡与岸肩连续转折；远景出现 2~3 层由深到淡的山脊剪影；构建耗时不劣化。"
+    },
+    {
+     "gen": 6,
+     "issue": "environment-6",
+     "why_first": "复用 gen2 的水线高度函数重算太湖石顶点色，把石头从「摆在雪地上」变成「长在溪里」。",
+     "acceptance": "每块石底部有深色湿带+绿苔，往上变干灰，顶部压白与雪壳衔接；不再出现顶深底浅的反向湿度。"
+    },
+    {
+     "gen": 7,
+     "issue": "environment-2",
+     "why_first": "streamQuery 线性扫 240 点属性能优化，放在最后以免在几何/shader 大改期间引入回归。",
+     "acceptance": "力场连续可微，岸坡雪面阴影无沿溪环状台阶带；构建期从百毫秒级降到几十毫秒（performance.now 可测）。"
+    }
+   ]
+  },
+  {
+   "id": "pheasant",
+   "name": "红腹锦鸡群",
+   "files": [
+    "frontend/js/bird.js",
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bio/AvianBodyBuilder.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "pheasant-5",
+     "why_first": "行走体起伏是死代码、腿骨从未被引用，锦鸡全程贴地滑行——这是最刺眼的「一眼假」，且修好腿部后 gen6 的群居觅食才有可信的移动。",
+     "acceptance": "锦鸡行走时双腿交替迈步、身体有步态相位驱动的上下起伏；不再贴地滑行；同屏多只相位不同步。"
+    },
+    {
+     "gen": 2,
+     "issue": "pheasant-3",
+     "why_first": "PHEASANT_PLUMAGE 是死代码、两套色板打架；先统一色源，gen5 的虹彩材质才有唯一注入点，属依赖前置。",
+     "acceptance": "锦鸡羽色全部来自 PHEASANT_PLUMAGE 且可覆盖；删除死代码；改一处色板值，画面所有锦鸡同步变化（可验证）。"
+    },
+    {
+     "gen": 3,
+     "issue": "pheasant-6",
+     "why_first": "起飞/落地是锦鸡最常被看见的动作，完美对称正弦弧+全局同频扑翼让「群」变成「克隆」；改动集中在 bird.js 状态机，风险可控。",
+     "acceptance": "起飞有蓄力下蹲、落地有拉平减速；扑翼为非对称波形且个体相位离散；同屏不再齐刷刷同相位。"
+    },
+    {
+     "gen": 4,
+     "issue": "pheasant-4",
+     "why_first": "翼二段关节与尾羽骨链是 gen3 飞行波形与 DISPLAY 展示姿态的结构前提，必须在羽色/虹彩之前定型。",
+     "acceptance": "翅膀有肩+腕二段折叠，尾羽可独立展开；雄鸟能做出展示姿态（开屏式扇形尾+披扇张开）；飞行不再像两块桨板。"
+    },
+    {
+     "gen": 5,
+     "issue": "pheasant-2",
+     "why_first": "在几何与色板都定型后加结构虹彩与 sheen，并修描边屏幕空间宽度，避免后续几何变动导致描边错位返工。",
+     "acceptance": "上背翠绿/钴蓝肩斑随视角出现结构色偏移；绒羽有 sheen；描边在远近之间宽度近似恒定，无粗黑糊边。"
+    },
+    {
+     "gen": 6,
+     "issue": "pheasant-7",
+     "why_first": "「群」字名不副实是最后一块叙事缺口，需要 gen1 的腿部与 gen3 的飞行作为执行载体。",
+     "acceptance": "一只受惊后同群在 1~2s 内依次警报惊飞（非全体同时）；逃逸目标随栖木/地形分叉；静置期出现沙浴/理羽动作。"
+    },
+    {
+     "gen": 7,
+     "issue": "pheasant-1",
+     "why_first": "ageK 异速生长是长线叙事（雏→亚成→成鸟），需要前面所有骨骼/材质稳定后才能安全引入非线性比例。",
+     "acceptance": "幼鸟呈圆头短尾披肩未张开的毛球形态；随时间尾羽抽长、披扇撑开，肉眼可辨「这只长大了」而非单纯变大。"
+    }
+   ]
+  },
+  {
+   "id": "plants-dialog",
+   "name": "芦苇水草与母女对话",
+   "files": [
+    "frontend/js/plants.js",
+    "frontend/js/dialog.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "plants-dialog-4",
+     "why_first": "phase 字段与 clump 分组已预留，只需补 aFlex/aAnchor attribute 与共享 uniform 顶点位移，零几何改动、零美术资产、可一键归零，肉眼收益最大且与对话/AI 逻辑完全隔离。",
+     "acceptance": "一阵风过芦苇从根到梢依次弯倒再弹回，叶与穗比竿晚半拍；沿宽阔水面可见一道波顺岸线推进；uWindAmp=0 回到静止。"
+    },
+    {
+     "gen": 2,
+     "issue": "plants-dialog-1",
+     "why_first": "羽化后的碎剪影正是 gen3 透光所需载体，两者叠加才有「逆光芦花」这一记重拳；实心锥「蜡烛」是岸线剪影最大破绽。",
+     "acceptance": "岸线剪影从一排蜡烛变成毛茸茸芦花；风过时穗缘细碎抖动；逆光下穗尖发亮可见一根根枝；面数不超预算。"
+    },
+    {
+     "gen": 3,
+     "issue": "plants-dialog-3",
+     "why_first": "与 gen2 同批次叠加：没有根梢渐变与薄叶透光，羽化穗会显得像灰团；不增加贴图与排序成本。",
+     "acceptance": "太阳在芦苇丛背后时叶缘发亮、叶肉半透；同一丛从泥到穗下呈绿→赭→黄纵向过渡；背光面不再死黑。"
+    },
+    {
+     "gen": 4,
+     "issue": "plants-dialog-6",
+     "why_first": "台词复读是最容易被用户感知的「AI 没变聪明」，属纯 dialog.js 内算术改动，与植物改动零耦合，可独立验证。",
+     "acceptance": "连续 20 轮无同一句复读；母女走近时台词变短变亲昵、走远时变隔空喊话（可由事件志统计验证）。"
+    },
+    {
+     "gen": 5,
+     "issue": "plants-dialog-2",
+     "why_first": "叶片横截面与扭转是消除「同一张纸复制粘贴」重复感的关键，放在风动与透光之后做，效果可被 gen1/gen3 直接放大。",
+     "acceptance": "侧光下每片叶出现高光中脉与暗色卷边；一丛内叶片朝向与扭度各异；无纸片感。"
+    },
+    {
+     "gen": 6,
+     "issue": "plants-dialog-5",
+     "why_first": "斑块化布点是生成期改动，需在材质/风动定型后做，避免返工重烘焙。",
+     "acceptance": "岸线出现疏密有致的斑块，斑块间露出泥滩碎石；水线处有几丛基部浸在水下；前景—中景层次遮挡成立。"
+    },
+    {
+     "gen": 7,
+     "issue": "plants-dialog-7",
+     "why_first": "对话驱动身体属跨模块（dialog→rabbit 骨骼）改动，风险最高，放在最后并单独可回滚。",
+     "acceptance": "说话时孩子停下滑步、头转向母亲，耳朵随语调轻颤；气泡弹出—停留—淡出；母女呈「在看对方说话」而非各自朝前放字幕。"
+    }
+   ]
+  },
+  {
+   "id": "rabbit",
+   "name": "母亲·雪兔",
+   "files": [
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js",
+    "frontend/js/bio/BioEntityMesh.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "rabbit-2",
+     "why_first": "纯 rabbit.js 内的算术错误、零共享文件风险、改动量最小，却是所有运动缺陷的放大器：平均速度 0.89m/s 而计时器只给 3.5~5.5s，兔子根本到不了目标，「环游」在画面上不成立。",
+     "acceptance": "兔子能连贯抵达选定竹根（抵达率 ≥ 90%，可由 target 距离/耗时统计）；环游轨迹连贯有目的性，不再跳两下就停。"
+    },
+    {
+     "gen": 2,
+     "issue": "rabbit-1",
+     "why_first": "有了可达目标作为舞台，腾跃曲线才有可被看见的效果；正弦半波+0.09m 浮沉是「飘」不是「窜」。",
+     "acceptance": "离地明显更高，腾空段身体拉成斜线，落地前胸猛沉再弹起；转弯走弧线不打滑；一窜一窜节奏可读。"
+    },
+    {
+     "gen": 3,
+     "issue": "rabbit-6",
+     "why_first": "CREAM/PINK/DARK 是失效死常量、腹面被 85% 洗白，属零风险配色收口，且为 gen4 的水墨材质提供唯一色源。",
+     "acceptance": "配色单一真源可维护；侧面出现淡墨腹线分开胸腹与体侧；腹面不再是一张白纸。"
+    },
+    {
+     "gen": 4,
+     "issue": "rabbit-4",
+     "why_first": "MeshBasicMaterial + fog:false 让兔子像贴纸；在配色定型后接入雾与主光，同时保住水墨平涂气质。",
+     "acceptance": "兔皮接入场景雾与主光方向，远景融景、近景有体积；明暗分离可读但仍是水墨平涂气质，无塑料感。"
+    },
+    {
+     "gen": 5,
+     "issue": "rabbit-3",
+     "why_first": "按解剖类型分派步态控制器是结构性改动（涉及共享 BioEntityMesh），需在兔子运动与材质稳定后做，并让耳/尾成为可被 gen7 行为驱动的表情骨。",
+     "acceptance": "跳跃型兔科使用专属控制器，不再套用猫科步态；耳与尾可被行为驱动（竖耳/贴耳/甩尾），相位滞后可测。"
+    },
+    {
+     "gen": 6,
+     "issue": "rabbit-5",
+     "why_first": "耳廓几何打磨（耳窝、透光薄边）需要 gen5 的耳骨与 gen4 的材质作为载体。",
+     "acceptance": "耳缘顺滑无多边形化，有内凹耳窝与透光薄边；正面能读出杯状耳；剪影干净。"
+    },
+    {
+     "gen": 7,
+     "issue": "rabbit-7",
+     "why_first": "分级应激与母性互动是「母亲」角色的戏眼，需要 gen5 的表情骨与 gen1/2 的可达运动作为执行前提。",
+     "acceptance": "虎靠近时呈分级应激（警觉→贴地→爆跳逃逸）而非只会停下；出现母性动作（护幼/引导）；home 不再硬编码，随场景配置变化。"
+    }
+   ]
+  },
+  {
+   "id": "tiger-habit",
+   "name": "斑阑·虎 —— 习性系统",
+   "files": [
+    "frontend/js/tiger.js",
+    "frontend/js/agentMind.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "tiger-habit-2",
+     "why_first": "整套习性的叙事骨架：「压低身子摸近→爆发→截击」一旦成立，画面立刻从巡逻机器人追鸡变成真实捕猎；且它产出的 H.d0 与 H.stalkQ 正是 tiger-habit-3 命中率模型的必需输入，属依赖前置；改动集中在 _huntStep，可用 config.hunt.stalkEnabled 一键回滚。",
+     "acceptance": "虎发现锦鸡后压低前身贴竹影蛇形摸近，摸到十几米才爆冲；锦鸡抬头警戒时虎立刻停住伏低放弃；事件志可复述 stalk→burst 序列。"
+    },
+    {
+     "gen": 2,
+     "issue": "tiger-habit-4",
+     "why_first": "没有卧息，虎 100% 时间在动，观感仍是机器人；rest 与捕猎能量耦合后 gen1 的 stalk 才有节奏对比。",
+     "acceptance": "午后虎走到高处卧倒、侧身蜷缩，胸口缓慢起伏、耳朵偶尔抖动；醒前前爪前伸弓背伸懒腰再起；rest 时长与捕猎能量相关。"
+    },
+    {
+     "gen": 3,
+     "issue": "tiger-habit-1",
+     "why_first": "把硬编码环线降级为领地锚点图，让每次路线不同；标记行为需要 gen2 的 rest 提供「非捕猎时段」的容器。",
+     "acceptance": "虎不再重复同一条圈，在竹林/涧边/岩坡间换路；偶尔在边界竹丛抬后腿标记，地上留深色气味痕并随时间淡去。"
+    },
+    {
+     "gen": 4,
+     "issue": "tiger-habit-3",
+     "why_first": "依赖 gen1 的 stalkQ 与 d0；命中率成为可解释函数后，扑空才有可信后果，捕猎叙事闭环。",
+     "acceptance": "潜行后的短距飞扑几乎必中；隔二三十米硬跳基本扑空，锦鸡真的逃掉，虎转头盯其飞走方向愣一下再放弃。"
+    },
+    {
+     "gen": 5,
+     "issue": "tiger-habit-6",
+     "why_first": "缠竹尾是环境交互的物理直觉修正，改动局部（_updateTailCurl），且与 gen3 的锚点路径（会经过竹丛）直接相关。",
+     "acceptance": "奔跑经过竹丛时尾巴平直后扬不再乱卷；竹边停下数秒后尾巴慢慢绕上竹竿；走开时啪地弹开并甩尾梢。"
+    },
+    {
+     "gen": 6,
+     "issue": "tiger-habit-5",
+     "why_first": "足迹介质感知需要 gen1~3 的稳定步态时序与地形/水面查询，放在其后避免与运动改动互相污染。",
+     "acceptance": "过涧时水面荡开涟漪而非灰印；泥地脚印深且带泥边；奔跃出现「后两枚+前两枚」成簇落点；岩石上无浮空脏印。"
+    },
+    {
+     "gen": 7,
+     "issue": "tiger-habit-7",
+     "why_first": "食物缓存是能量闭环的最后一环，且只在「无母亲在场」分支生效，风险隔离，适合收尾。",
+     "acceptance": "无母亲在场时虎把猎物拖到竹根下刨土埋住并留新翻土；过一阵自己走回扒开取食；猎物不再凭空蒸发。"
+    }
+   ]
+  },
+  {
+   "id": "tiger-model",
+   "name": "斑阑·湖沼墨虎（枢轴骨架与涂装）",
+   "files": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js",
+    "frontend/assets/swampTiger/tigerCoralGait.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "tiger-model-4",
+     "why_first": "唯一同时决定剪影可信度与运动可信度的结构性缺陷——躯干再光滑、斑纹再对比，只要四足打滑擦地，观感就停在玩具级；且它是 tiger-model-1/5 的前置（IK 需要新腿层级作父节点，尾链动力学依赖同一套 dt 积分框架）。改动集中在腿部构造与 updateTiger，可用 userData.gaitMode 一键回滚。",
+     "acceptance": "腿出现明显肘/膝折角；stance 期足端钉住不打滑（位移 < 2cm/s）；swing 期可见脚掌离地；侧面步态从钟摆变成真正行走。"
+    },
+    {
+     "gen": 2,
+     "issue": "tiger-model-1",
+     "why_first": "IK 腿层级定型后重做躯干放样，避免球体穿插与后续腿部动画互相干扰；剪影是虎的第一印象。",
+     "acceptance": "侧视背线到臀线是一条顺滑弧，看不到胸口/臀部球体接缝圈；描边只勾外轮廓；剪影像动物而非三个球。"
+    },
+    {
+     "gen": 3,
+     "issue": "tiger-model-2",
+     "why_first": "V2 全身 MeshBasicMaterial + fog:false 让虎成为无光照贴纸；在几何定型后统一接入场景光场，与 tiger-skin-2 同批但作用于枢轴层。",
+     "acceptance": "虎背朝光偏亮、腹侧偏暗，行走时肌肉起伏有明暗流动；远景随雾气变淡融入竹林，不再像贴在天空上的剪纸。"
+    },
+    {
+     "gen": 4,
+     "issue": "tiger-model-3",
+     "why_first": "斑纹对比度不足 1.4:1 在暗景中不可见；有了受光层后重做斑纹才能真正读出体积。",
+     "acceptance": "虎从墨黑块变成可数斑条的实体，每条形状不同；俯视背深体侧渐浅，出现圆柱受光错觉；对比度 ≥ 2.5:1。"
+    },
+    {
+     "gen": 5,
+     "issue": "tiger-model-5",
+     "why_first": "尾链二阶弹簧依赖 gen1 建立的 dt 积分框架，放在其后实现成本最低。",
+     "acceptance": "转弯或起步时尾巴甩出去再荡回来，停下后尾尖余摆两下；静止时缓慢下垂呼吸式摆动，不再匀速抖动。"
+    },
+    {
+     "gen": 6,
+     "issue": "tiger-model-7",
+     "why_first": "白脚掌硬切边属局部配色打磨，需在斑纹重做后一并处理，避免二次返工。",
+     "acceptance": "腿到爪是渐变白袜而非拼接两截圆柱；侧面看不到横向硬边与多余描边圈；四肢轮廓连成一体。"
+    },
+    {
+     "gen": 7,
+     "issue": "tiger-model-6",
+     "why_first": "眼睛与 PointLight 属开销与色板冲突修正，放在最后，且需与 tiger-skin-6 的眨眼/注视协同。",
+     "acceptance": "眼睛有虹膜层次与可读视线；移除两盏 PointLight（光照开销减半）；脸上无亮斑，与场景色板不冲突。"
+    }
+   ]
+  },
+  {
+   "id": "tiger-motion",
+   "name": "斑阑·虎 —— 动作（步态/姿态/呼吸/扑击）",
+   "files": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "tiger-motion-1",
+     "why_first": "唯一影响每一帧、每一个状态的缺陷——巡游、接近母亲、捕猎小步快走全在打滑，而雪面正是本场景最强调的介质；_updatePrints 已在地面画印，脚却在滑，视觉矛盾最刺眼。它产出的 strideLen 解算与足端 datum 正是 tiger-motion-3/2 的地面接触前提。",
+     "acceptance": "雪地上爪印与身体位移严格对齐；慢速接近母亲时不再像溜冰/慢放；急停时最后一爪是钉住而非滑出；支撑期足端 world 速度 ≈ 0。"
+    },
+    {
+     "gen": 2,
+     "issue": "tiger-skeleton-2",
+     "why_first": "同为「一眼假」但只在匍匐时出现，且与 tiger-habit-2 的 stalk 潜行直接冲突（92° 外展违反猫科解剖）；改动局限在 crouch 分支，风险低。",
+     "acceptance": "匍匐时四肢收在身体正下方、肘尖朝后，脊背压低成流畅弧线；肩髋外展 ≤ 45°；不再是四条腿横摊的蜘蛛虎。"
+    },
+    {
+     "gen": 3,
+     "issue": "tiger-motion-2",
+     "why_first": "依赖 gen1 的落点 datum；扑击腾空参数是死参数，修好后 tiger.js 每帧传入的 air/arc 才真正生效。",
+     "acceptance": "扑击可见沉身蓄力→离地脊背拉长抬头→弧顶收四肢→落地前两掌先探出扒住猎物；空中体轴有俯仰；不再是平移贴图。"
+    },
+    {
+     "gen": 4,
+     "issue": "tiger-motion-3",
+     "why_first": "奔跃的落地压缩与腾空窗口需要 gen1 的足端约束与 gen3 的空中姿态框架，顺序不可颠倒。",
+     "acceptance": "奔袭时腹部离地、四腿收拢有明确腾空窗口；落地前腕明显下沉一下再弹起；雪被蹬散；躯干有弓-展推进。"
+    },
+    {
+     "gen": 5,
+     "issue": "tiger-skeleton-1",
+     "why_first": "肩胛与颈部弧线是结构性补骨，需在步态与奔跃定型后加入，否则会牵动已调好的相位。",
+     "acceptance": "驻足扫视时脖子弯着转过去、无头颈折角；奔跃时肩胛在皮下前后滑动，前掌能真正探过头位，步幅增加约 20%。"
+    },
+    {
+     "gen": 6,
+     "issue": "tiger-motion-4",
+     "why_first": "耗氧-恢复模型是「活物感」的收口，需要前面所有运动强度数据作为耗氧输入。",
+     "acceptance": "扑空后虎站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后恢复巡游；行走时有左右交替体重转移而非匀速平移。"
+    },
+    {
+     "gen": 7,
+     "issue": "tiger-skeleton-3",
+     "why_first": "异构骨骼集保护属健壮性收尾，放在最后以免在功能开发期被反复触碰。",
+     "acceptance": "切换不同装配（含 SALTATORIAL 兔形）时不再出现虎突然定住或控制台每帧抛 TypeError；缺骨时该关节静默不动。"
+    }
+   ]
+  },
+  {
+   "id": "tiger-skin",
+   "name": "斑阑·虎 V3 蒙皮外皮",
+   "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+   ],
+   "roadmap": [
+    {
+     "gen": 1,
+     "issue": "tiger-skin-2",
+     "why_first": "整只虎是无光照不吃雾的 MeshBasicMaterial，是「贴纸感」的根因；在光场统一后，gen4 的明度结构与 gen6 的墨线才有正确的受光基础。",
+     "acceptance": "黄昏时虎身整体压暗偏冷、林荫下出现明确受光背/背光侧；走远或入雾自然淡出；与竹石溪水处在同一光场。"
+    },
+    {
+     "gen": 2,
+     "issue": "tiger-skin-6",
+     "why_first": "眼睛不会眨不会看是「活物感」提升最大的一条，且不依赖几何改动，可独立验证与回滚。",
+     "acceptance": "虎会眨眼、会盯住观察者；走近时视线跟过来，头先转七成眼再补三成；头眼协调无脱节。"
+    },
+    {
+     "gen": 3,
+     "issue": "tiger-skin-5",
+     "why_first": "scap/hip 绑定了却从不驱动，肩胛皮肤被上臂硬拉；需与 tiger-motion 的肩胛前送（tiger-skeleton-1）同步，故排在其后。",
+     "acceptance": "走/跑时肩胛骨在皮下明显前后滑动，肩部无拉扯褶皱；后躯随骨盆轻微摆胯；步态呈猫科四分体传导。"
+    },
+    {
+     "gen": 4,
+     "issue": "tiger-skin-7",
+     "why_first": "尾链弹簧-阻尼+行波与每帧对象分配消除，属性能与观感双收益，放在骨骼驱动稳定后做。",
+     "acceptance": "尾有惯性、滞后与行波延迟，情绪参数交叉淡入；每帧 new 对象数降为 0（可用 performance 面板验证）；无 GC 卡顿。"
+    },
+    {
+     "gen": 5,
+     "issue": "tiger-skin-4",
+     "why_first": "从步态模块导入的珊瑚调色板是死代码；在光场与驱动定型后建立背腹三段明度与可时变 tint，收益直接叠加。",
+     "acceptance": "虎背明显加重、腹胁提亮，体积鼓出；条纹更断更焦符合墨分五色；黄昏偏暖、夜里偏冷，与场景时间同步。"
+    },
+    {
+     "gen": 6,
+     "issue": "tiger-skin-3",
+     "why_first": "墨线外壳不继承局部变换且线宽无屏幕补偿，属描边质量收口，需在几何/涂装稳定后统一处理。",
+     "acceptance": "全身墨线均匀贴合、无错位双线；远看轮廓不碎、近看虎脸不糊；笔触粗细随距离保持同一笔锋。"
+    },
+    {
+     "gen": 7,
+     "issue": "tiger-skin-1",
+     "why_first": "运行时顶点整形不重算法线属正确性修复，改动局部且需一键回退，适合最后做。",
+     "acceptance": "鼻镜墨缘、鼻翼两道墨弧与鼻孔位置正确，不再像贴上去的粉色块；耳背白斑稳定长在背面，甩头时不闪面；可一键回退原始网格。"
+    }
+   ]
+  }
+ ],
+ "mechanism": {
+  "overlay": "覆盖层以「代际目录」存储：/frontend/evo/<jobId>/manifest.json 记录 {jobId, assetId, gen, baseCommit, files:[相对路径], patch, status, score}；Qwen4 产出的补丁只允许写入 /frontend/evo/<jobId>/g<gen>/<相对路径>，原 /frontend/ 文件永不改动。服务端在 static-server.mjs 中新增中间件：凡请求路径匹配 ^/frontend/evo/([^/]+)/(g\\d+)/(.*)$，先剥掉前缀得到真实相对路径，若覆盖层目录存在该文件则返回覆盖层内容（并注入 <base> 与 ?__evo=gen 查询串以便前端识别），否则回落到 /frontend/<相对路径> 原文件；/frontend/evo/<jobId>/g<gen>/tiger.html 与 engine.html 由服务端用原文件内容即时生成（虚拟路由，不落盘），因此页面内所有 js/... 与 assets/... 相对路径会自动走覆盖层解析。回滚 = 把该代目录重命名为 g<gen>.disabled 或直接从 manifest 移除该文件映射，无需触碰原文件；晋升 = 将覆盖层文件按 manifest 顺序复制回 /frontend/ 并写入 .evo-backup/<timestamp>/<相对路径> 的原文件快照，同时更新 manifest.status=promoted。并排对比时左 iframe 用 /frontend/tiger.html（基线），右 iframe 用 /frontend/evo/<jobId>/g<gen>/tiger.html（候选），两者共享同一 BroadcastChannel 频道名后缀以隔离事件。",
+  "evolve_loop": [
+   "1. 取诊断：从 /api/evolution/state 读取该资产的 roadmap，定位当前待做的 gen 与 issue 卡（id/dimension/title/goal/visible_effect/file/function）。",
+   "2. 采集证据：从 Interactive Engine 拉取最近 N 秒 snapshot（fps、actors.tiger 状态与速度、flora.bamboo 指标、weather、事件志），筛出与该 issue 维度相关的指标作为适应度基线。",
+   "3. 组装上下文：读取该 issue 涉及文件的原文（单文件超限时按 function 名切片），拼成 system（角色=资深程序化美术/动画师，只输出 unified diff）+ user（缺陷卡 + 原文 + 项目事实 + 验收标准 + 上一代失败原因）的 32k 内请求，max_tokens 设 14000 以容纳 reasoning。",
+   "4. 后台异步请求：POST /api/evolution/evolve 立即返回 jobId，服务端以队列串行调用 http://127.0.0.1:8081/v1/chat/completions（单请求 1~5 分钟），前端每 3s 轮询 /api/evolution/job 显示阶段进度（reading→thinking→patching→checking→selfhealing→diffing→previewing）。",
+   "5. 语法闸门：对补丁逐文件应用后执行 node --check（纯 JS）与 ESM 解析检查（import 路径可解析、无循环新增），并做白名单校验（路径必须在该 issue 声明的 file 列表内）。",
+   "6. 自修复：闸门失败则把错误原文回喂 Qwen4 要求最小修复，最多 3 轮；仍失败则标记 job=failed 并保留失败日志供人工查看。",
+   "7. 生成 diff：产出 unified diff + 变更摘要 + 自检清单（是否新增 uniform、是否可一键回滚、面数/DrawCall 估算），写入 manifest。",
+   "8. 预览与评分：生成覆盖层代际目录，返回并排预览 URL；用户在双 iframe 中对照，评分面板按 7 项打分并写入 /api/evolution/score，≥ pass_line 可晋升，否则 rollback 并记录失败原因进入下一代的 prompt。"
+  ],
+  "api": [
+   {
+    "method": "GET",
+    "path": "/api/evolution/state",
+    "body": "",
+    "returns": "{jobs:[{jobId,assetId,gen,status,score}],current:{assetId,gen,issue},lineage:[{gen,issue,status,score,promotedAt}],whitelist:[...],ieLinked:boolean}"
+   },
+   {
+    "method": "POST",
+    "path": "/api/evolution/evolve",
+    "body": "{assetId,gen?,issue?,mode:'next'|'issue'|'retry',focus?:'follow'|'stream'|'panorama',evidence?:{fps,actors,flora,weather,log},notes?:string,force?:boolean}",
+    "returns": "{jobId,assetId,gen,issue,status:'queued',pollUrl:'/api/evolution/job?id=<jobId>'}"
+   },
+   {
+    "method": "GET",
+    "path": "/api/evolution/job?id=<jobId>",
+    "body": "",
+    "returns": "{jobId,status:'queued|reading|thinking|patching|checking|selfhealing|diffing|previewing|done|failed',progress:0~1,stage_log:[{t,msg}],attempt:int,previewUrl?:'/frontend/evo/<jobId>/g<gen>/tiger.html',error?:string}"
+   },
+   {
+    "method": "GET",
+    "path": "/api/evolution/generation?jobId=&gen=",
+    "body": "",
+    "returns": "{jobId,gen,issue,dimension,files:[{path,added,removed,hunks}],diff:'unified diff 全文',summary,checklist:[{item,ok}],metrics:{fpsBefore,fpsAfter,drawCalls,triangles},rollbackHint}"
+   },
+   {
+    "method": "GET",
+    "path": "/api/evolution/diff?jobId=&gen=&path=",
+    "body": "",
+    "returns": "单文件 diff 与并排原文（left=基线,right=候选），供 diff 面板逐文件切换"
+   },
+   {
+    "method": "POST",
+    "path": "/api/evolution/promote",
+    "body": "{jobId,gen,scope?:'asset'|'file',files?:[path],note?:string}",
+    "returns": "{ok,promoted:[path],backupDir:'/frontend/.evo-backup/<ts>/',ieNotified:true,nextGen:int}"
+   },
+   {
+    "method": "POST",
+    "path": "/api/evolution/rollback",
+    "body": "{jobId,gen?,toGen?:int,reason?:string}",
+    "returns": "{ok,disabled:[path],activeGen:int,restoredFrom:backupDir}"
+   },
+   {
+    "method": "POST",
+    "path": "/api/evolution/score",
+    "body": "{jobId,gen,scores:{visual,anatomy,habit,consistency,safety,perf,ie},total:number,verdict:'promote'|'reject'|'hold',comment:string}",
+    "returns": "{ok,total,pass_line,verdict,recorded:true}"
+   },
+   {
+    "method": "GET",
+    "path": "/api/evolution/lineage?assetId=",
+    "body": "",
+    "returns": "世代谱系树：[{gen,issue,status,score,delta,children:[gen]}]，含被拒世代与失败原因"
+   },
+   {
+    "method": "POST",
+    "path": "/api/evolution/preview",
+    "body": "{jobId,gen,side:'left'|'right',preset:'panorama|follow|stream'}",
+    "returns": "{ok,url,iframeId,presetApplied:true}（供并排 iframe 切机位）"
+   },
+   {
+    "method": "GET",
+    "path": "/api/evolution/ie/snapshot",
+    "body": "",
+    "returns": "最近缓存的 Interactive Engine snapshot（fps/actors/flora/weather/needs/decision/log），作为适应度证据源"
+   },
+   {
+    "method": "POST",
+    "path": "/api/evolution/feedback",
+    "body": "{jobId,gen,metric:'fps'|'打滑位移'|'抵达率'|'复读率',value:number,note?:string}",
+    "returns": "{ok,recorded,usedAsEvidence:true}（把画境实测指标写回该代评分）"
+   },
+   {
+    "method": "GET",
+    "path": "/api/evolution/queue",
+    "body": "",
+    "returns": "串行任务队列状态与当前 LLM 请求耗时估计"
+   }
+  ],
+  "safety": "四道闸门：①白名单——只允许修改各资产 roadmap 中声明的文件路径，任何越界路径（如 main.js、index.html、服务端文件）直接拒绝；②语法闸门——node --check + ESM 解析 + 关键导出符号存在性检查，失败进入最多 3 轮自修复，仍失败标记 failed 且不生成预览；③备份与不可变基线——晋升前把原文件快照写入 /frontend/.evo-backup/<timestamp>/，覆盖层目录对基线只读，原文件在预览阶段永不被写；④可回滚设计——每个 issue 卡要求 Qwen4 在 checklist 中声明回滚开关（uniform/config/userData 键），晋升时校验该开关存在，缺失则降级为 hold 并提示人工确认。此外：LLM 请求串行排队避免 32k 上下文互相污染；单次补丁 diff 行数上限 800 行，超限自动拆分；所有晋升/回滚写审计日志（谁、何时、哪代、评分、原因），可在谱系面板追溯。"
+ },
+ "evolution_page": {
+  "nav": "engine.html 顶部 header 增加水墨风分段导航（细边框方角按钮组，沿用 var(--ink)/var(--paper)/var(--cinnabar) 变量）：「引擎」/「演化」/「画境」，用 hash 路由 #/engine 与 #/evolution 切换两个 <section>，默认 #/engine 保持现有单页行为不变；「演化」按钮右侧挂一枚 cinnabar 小圆点，当有 job 完成或待评分时点亮；导航下方保留 iframe#stageFrame 供两个页面共用，Evolution 页则使用自己的双 iframe 容器 #evoStageA/#evoStageB。",
+  "sections": [
+   {
+    "id": "evo-head",
+    "title": "世代控制台",
+    "content": "当前资产选择器（9 个资产下拉）+ 当前世代 issue 卡（id/维度/标题/目标/可见效果/涉及文件与函数）+ 路线图谱条（gen1..gen7 圆点，已晋升为实心 bamboo 绿、被拒为 cinnabar 空心、进行中为呼吸动画）。",
+    "interactions": "点圆点跳到该代详情；「触发新一轮进化」按钮（可选 mode=next/指定 issue、可选 focus 机位、可填 notes 与粘贴 IE 证据）；「重试上一代」按钮；进行中显示阶段进度条与 stage_log 滚动。"
+   },
+   {
+    "id": "evo-compare",
+    "title": "进化前后并排实时预览",
+    "content": "左右两个同源 iframe：左 = /frontend/tiger.html（基线，只读），右 = /frontend/evo/<jobId>/g<gen>/tiger.html（候选覆盖层）；顶部一条同步工具栏。",
+    "interactions": "机位同步按钮组 [全景|随虎|溪涧]（在两个 iframe 内分别 click [data-preset=...]）；时间缩放同步（0.25×/1×/4×，经 BroadcastChannel 下发 timeScale）；「同刻对齐」按钮让两边跳到同一 shichen；分屏比例拖拽；单屏切换；「A/B 互换」；截图对比（各截一张并排存档到该代记录）。"
+   },
+   {
+    "id": "evo-diff",
+    "title": "代码 Diff 与变更说明",
+    "content": "逐文件 unified diff（新增行 bamboo 绿底、删除行 cinnabar 底），左侧文件树列出该代改动的文件与函数；右侧为 Qwen4 的变更摘要、自检清单（是否新增 uniform/是否可一键回滚/面数与 DrawCall 估算）与失败重试日志。",
+    "interactions": "文件树切换；「仅看该函数」折叠；复制 diff / 下载 .patch；「按文件回滚」（scope=file）；「标记为需人工复核」。"
+   },
+   {
+    "id": "evo-lineage",
+    "title": "世代谱系",
+    "content": "树状谱系图：主干为 gen1→gen7 路线，分支显示被拒世代与其失败原因、评分 delta、晋升时间戳；每个节点可展开查看该代的 issue 卡与评分明细。",
+    "interactions": "点节点加载该代 diff 与预览；「回滚到此代」；「从此代分叉重试」（携带失败原因进入下一代 prompt）；导出谱系 JSON。"
+   },
+   {
+    "id": "evo-score",
+    "title": "评分面板",
+    "content": "7 项加权评分（视觉可辨增益 0.22 / 解剖与物理可信度 0.18 / 习性与叙事 0.15 / 代码安全与可回滚 0.13 / 场景一致性 0.12 / 性能预算 0.10 / IE 指标改善 0.10），pass_line 0.72；每项 1~5 星 + 评语；自动填入 IE 实测项（fps、打滑位移、抵达率、复读率）。",
+    "interactions": "滑杆/星级打分；「用 IE 证据自动填分」；提交后显示总分与 verdict（晋升/暂缓/拒绝）；「晋升并落回原文件」与「拒绝并回滚」两个主按钮（带二次确认与审计记录）。"
+   },
+   {
+    "id": "evo-ie",
+    "title": "Interactive Engine 联动面板",
+    "content": "上半区显示从 IE 收到的实时 snapshot（clock/shichen/weather/flora{bamboo,reed}/actors{tiger,tigerPrey,mother}/needs/utilities/decision/log 尾部 20 条）与 fps 曲线；下半区显示 Evolution 回传给 IE 的通知队列（新世代就绪、已晋升、已回滚、待评分）。",
+    "interactions": "「把当前 snapshot 作为证据喂给下一代」；「聚焦某资产」（IE 侧高亮该资产并采集其专属指标）；「在画境中复现该 issue」（下发 cmd 让 tiger.html 切到能暴露该缺陷的场景/天气/时间）；「通知 IE 显示晋升横幅」。"
+   },
+   {
+    "id": "evo-safety",
+    "title": "安全与审计",
+    "content": "白名单文件清单、备份目录列表、审计日志表（时间/操作/世代/文件/评分/原因）、当前 LLM 队列与耗时估计。",
+    "interactions": "「查看备份」列出 .evo-backup 快照并可下载；「强制回滚到基线」；「取消排队任务」；「导出审计报告」。"
+   }
+  ]
+ },
+ "ie_bridge": {
+  "ie_to_evolution": [
+   "fps / frameMs 时序（最近 60s 均值与 P95）→ 作为「性能预算」维度的硬指标，超过基线 15% 直接扣性能分并阻止晋升。",
+   "snapshot.actors.tiger（状态、速度、是否打滑、是否卧息）与 actors.mother / tigerPrey → 作为习性与动作维度的适应度证据：stalk 是否出现、扑空率、rest 时长、兔子抵达率。",
+   "snapshot.flora{bamboo{shoot,young,mature,wither},bambooTotal,reedTotal} → 校验植物类改动没有破坏生长/枯荣统计，作为「无回归」判据。",
+   "snapshot.weather{label,wind,snow} 与 sky/shichen → 让 Evolution 在指定天气/时辰下复现 issue（雪压竹梢必须在降雪+特定时辰下验收；水面高光必须在斜射光下验收）。",
+   "snapshot.log（事件志尾部）与 narration → 直接作为 prompt 素材喂给 Qwen4，让它看到「虎刚才为什么扑空」「台词是否复读」这类真实行为证据。",
+   "snapshot.needs / utilities / decision / brain{online,model,lastMs} → 判断行为决策链是否因改动而改变，作为习性维度的因果证据；brain.pending 用于判断 LLM 是否繁忙以调度 evolve 队列。",
+   "画境实测的派生指标（由 Evolution 侧脚本从 iframe 内采集）：足端打滑位移 cm/s、腾空窗口占比、扑翼相位离散度、台词复读率、竹竿回弹滞后秒数 → 通过 POST /api/evolution/feedback 写回该代评分。"
+  ],
+  "evolution_to_ie": [
+   "{type:'gen.ready', assetId, gen, issue, previewUrl} → engine.html 在「此刻」区显示待评分卡片，并把 Evolution 导航的 cinnabar 圆点点亮。",
+   "{type:'gen.promoted', assetId, gen, files, score} → IE 在事件志插入一条 src='evolution' 的记录，并在 iframe#stageFrame 上叠加一条水墨风晋升横幅（含「查看 diff / 回滚」按钮）。",
+   "{type:'gen.rolledback', assetId, gen, reason} → IE 事件志记录回滚，画境 iframe 强制 reload 回基线，避免用户继续看已废弃代。",
+   "{type:'evo.focus', assetId, preset, weather, shichen} → IE 收到后驱动画境切到能暴露该缺陷的场景条件（如 bamboo-6 需要 weather=snow + 特定 shichen），并把该资产的专属指标加入采集清单。",
+   "{type:'evo.evidence.request', assetId, windowSec} → IE 回传指定时间窗的 snapshot 聚合，供 Evolution 组装 prompt。",
+   "{type:'evo.score.updated', jobId, gen, total, verdict} → engine.html 评分面板与谱系图即时刷新，IE 侧显示当前最优世代标记。"
+  ],
+  "bus": "单一共享总线：在 engine.html 内建立 window.EvoBus（一个极简 EventEmitter + 不可变 state store），同时桥接两条通道——BroadcastChannel('interactive-engine')（既有 IE 协议，Evolution 只读订阅 state/hello，只写 cmd）与新增 BroadcastChannel('evolution-bus')（{type:'gen.ready'|'gen.promoted'|'gen.rolledback'|'evo.focus'|'evo.evidence.request'|'evo.score.updated'|'job.progress'}）。EvoBus 负责：①统一时间戳与 jobId 关联，使一条 IE 事件能追到具体世代；②节流（IE state 每 500ms 合并一次，避免 iframe 双开时事件风暴）；③隔离（并排预览的两个 iframe 用频道后缀 ?__evo=base / ?__evo=g<gen> 区分，事件带 side 字段，防止基线 iframe 的 fps 污染候选代评分）；④持久化（最近 200 条事件写入 sessionStorage，刷新页面后谱系与联动面板可恢复）；⑤跨 iframe 调用统一走 postMessage 白名单（只允许 click preset、setTimeScale、reload、screenshot 四类指令），避免任意脚本注入。"
+ },
+ "scoring": {
+  "by": "AIDriveAI",
+  "items": [
+   {
+    "name": "视觉可辨增益（并排预览下肉眼能否一眼看出变好）",
+    "weight": 0.22
+   },
+   {
+    "name": "解剖与物理可信度（几何/比例/步态/足端接触是否站得住）",
+    "weight": 0.18
+   },
+   {
+    "name": "习性与叙事（行为序列是否可被事件志复述、是否脱离脚本感）",
+    "weight": 0.15
+   },
+   {
+    "name": "代码安全与可回滚（白名单内、有回滚开关、无死代码、diff 可读）",
+    "weight": 0.13
+   },
+   {
+    "name": "场景一致性（光/雾/时辰/色板与竹石溪水同处一个光场）",
+    "weight": 0.12
+   },
+   {
+    "name": "性能预算（fps P95 不劣化 >15%、DrawCall/面数/每帧分配受控）",
+    "weight": 0.1
+   },
+   {
+    "name": "IE 指标改善（打滑位移、抵达率、复读率、相位离散度等实测值）",
+    "weight": 0.1
+   }
+  ],
+  "pass_line": 0.72
+ },
+ "_meta": {
+  "latency": 131.2,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 12349,
+   "completion_tokens": 13129,
+   "total_tokens": 25478,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 1687
+   }
+  },
+  "attempt": 1
+ }
+}

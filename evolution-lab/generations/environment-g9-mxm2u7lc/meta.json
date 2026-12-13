@@ -1,0 +1,151 @@
+{
+  "genId": "environment-g9-mxm2u7lc",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 9,
+  "parent": "environment-g8-mxm29ltv",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T16:47:31.824Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T16:47:31.825Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T16:47:31.826Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T16:47:31.827Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T17:01:22.395Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T17:01:22.455Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T17:01:22.459Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 830568,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 31047,
+        "completion_tokens": 87921,
+        "total_tokens": 118968,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 83188
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 265074,
+      "base": "fresh",
+      "raw": "<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  geo.userData.cavity = cav; // 供 snowCrust：凹处积雪\n  geo.translate(0, -bb.min.y, 0);\n  geo.userData.height = bb.max.y - bb.min.y;\n  return geo;\n}\n<<<REPLACE>>>\n  geo.userData.cavity = cav; // 供 snowCrust：凹处积雪\n  geo.translate(0, -bb.min.y, 0);\n  geo.userData.height = bb.max.y - bb.min.y;\n  return geo;\n}\n\n// ── 回滚开关：太湖石 V3（监工最高优先级：真孔洞·透空孔眼，瘦皱漏透）──\n// TAIHU_V3 = true  → 大石由 2~3 个环面（torus）竖向叠合构成真贯穿孔眼（透光透景，非贴图暗斑）；\n//                    加大中频脊状噪声皱褶幅度与沟壑深度 + 多处深凹陷窝洞；小石为实体但皱褶更深。\n//                    保留平滑法线（无硬棱面）；雪壳仍只落朝上缓坡与凹处、陡面露石。\n// TAIHU_V3 = false → 完全回到 V2（g8）行为，一键回滚。\nconst TAIHU_V3 = true;\n\n/** 太湖石 V3：环面叠合出真孔洞 + 强皱褶 + 深窝洞。\n *  holes>0：holes 个环面竖向叠合（孔轴水平、朝向互异、竖向错动），构成 2~3 个透空孔眼；\n *  holes=0：实体小石（icosahedron），皱褶更深、窝洞更多。\n *  产出带 color / userData.mottle / userData.cavity / userData.height / userData.taihuV3，\n *  与 recolorByWater、snowCrust 完全兼容。 */\nfunction taihuGeometryV3(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n  const rnd = makeRandom((Math.floor(seed * 997) + 13) >>> 0);\n  const TAU = Math.PI * 2;\n  const v = new THREE.Vector3();\n  const nrm = new THREE.Vector3();\n  const mergeGeos = BufferGeometryUtils.mergeGeometries || BufferGeometryUtils.mergeBufferGeometries;\n\n  // ── 皱褶噪声（皱）：低频凸瓣 + 中频脊状沟壑（幅度加大）+ 高频细纹 ──\n  const wrinkleAt = (x, y, z) => {\n    const lo = vnoise2(x * 1.25 + seed * 0.7, z * 1.25 - seed * 0.3) * 0.6\n             + vnoise2(y * 1.05 - seed * 0.5, (x + z) * 0.55 + seed * 0.2) * 0.4;\n    const g1 = vnoise2(x * 2.7 + seed, z * 2.7 - seed * 0.7);\n    const g2 = vnoise2(y * 3.3 - seed * 1.3, (x + z) * 2.9 + seed * 0.5);\n    const g3 = vnoise2((x - z) * 4.5 + seed * 2.1, y * 4.3 - seed);\n    const ridge = 1 - Math.abs(g1 * 0.5 + g2 * 0.35 + g3 * 0.15 - 0.5) * 2; // 1 = 沟脊中心\n    const hi = vnoise2(x * 7.1 - seed * 0.9, z * 7.1 + seed * 1.7) * 0.6\n             + vnoise2(y * 8.3 + seed * 0.4, (x - z) * 6.9) * 0.4;\n    return { lo: lo - 0.5, ridge: ridge - 0.5, hi: hi - 0.5 };\n  };\n\n  // ── 深凹陷窝洞（漏）：方向 + 角半径 + 深度，多处 ──\n  const pocketCount = holes > 0 ? 5 + Math.floor(rnd() * 4) : 6 + Math.floor(rnd() * 5);\n  const pockets = [];\n  for (let i = 0; i < pocketCount; i++) {\n    const u = rnd() * 2 - 1;\n    const th = rnd() * TAU;\n    const sr = Math.sqrt(Math.max(0, 1 - u * u));\n    pockets.push({\n      x: sr * Math.cos(th), y: u, z: sr * Math.sin(th),\n      r: 0.36 + rnd() * 0.34,\n      depth: 0.20 + rnd() * 0.22,\n    });\n  }\n\n  // ── 基础几何 ──\n  let geo;\n  const holeSpecs = [];\n  if (holes > 0) {\n    // 大石：holes 个环面竖向叠合。环面默认环在 XY 平面、孔轴沿 Z（水平）；\n    // rotateY 让孔轴在水平面内转向随机朝向；竖向错动叠合、孔轴互异 → 多方向透空孔眼。\n    const baseR = 0.55 + rnd() * 0.08;\n    const ringDefs = [];\n    for (let i = 0; i < holes; i++) {\n      const scale = 1 - i * 0.18;\n      const R = baseR * scale;\n      const r = R * (0.46 + rnd() * 0.08);\n      ringDefs.push({ R, r });\n    }\n    const parts = [];\n    let cy = ringDefs[0].R + ringDefs[0].r; // 第一环底部贴地\n    for (let i = 0; i < holes; i++) {\n      const { R, r } = ringDefs[i];\n      const tg = new THREE.TorusGeometry(R, r, 24, 48);\n      const ang = rnd() * TAU;\n      tg.rotateY(ang);\n      tg.translate(0, cy, 0);\n      holeSpecs.push({\n        cy,\n        ax: Math.sin(ang), ay: 0, az: Math.cos(ang),\n        clearR: R - r,\n        reach: R + 0.5,\n      });\n      parts.push(tg);\n      if (i + 1 < holes) {\n        const nx = ringDefs[i + 1];\n        // 上一环孔口之上、又与上一环顶部叠合成整体：cy' = cy + C_i + O_{i+1} + margin\n        cy = cy + (R - r) + (nx.R + nx.r) + 0.05;\n      }\n    }\n    geo = mergeGeos(parts, false);\n  } else {\n    // 小石：实体 icosahedron（皱褶更深由下方噪声保证）\n    geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 4));\n  }\n\n  const pos = geo.attributes.position;\n  const nor = geo.attributes.normal;\n\n  // ── 皱褶位移（沿法线）：中频脊状幅度加大；环面石收紧防孔壁翻折 ──\n  const dispScale = holes > 0 ? 0.5 : 1.0;\n  for (let i = 0; i < pos.count; i++) {\n    v.fromBufferAttribute(pos, i);\n    nrm.fromBufferAttribute(nor, i).normalize();\n    const w = wrinkleAt(v.x, v.y, v.z);\n    const disp = (w.lo * 0.32 + w.ridge * 0.40 + w.hi * 0.13) * dispScale;\n    v.addScaledVector(nrm, disp);\n    pos.setXYZ(i, v.x, v.y, v.z);\n  }\n\n  // ── 深凹陷窝洞：沿\"指向质心\"方向内压，并记录凹陷量供雪壳/压暗 ──\n  geo.computeBoundingBox();\n  let bb = geo.boundingBox;\n  const ccx = (bb.min.x + bb.max.x) / 2;\n  const ccy = (bb.min.y + bb.max.y) / 2;\n  const ccz = (bb.min.z + bb.max.z) / 2;\n  const cav = new Float32Array(pos.count);\n  for (let i = 0; i < pos.count; i++) {\n    v.fromBufferAttribute(pos, i);\n    const dx = v.x - ccx, dy = v.y - ccy, dz = v.z - ccz;\n    const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;\n    const nx = dx / len, ny = dy / len, nz = dz / len;\n    let amt = 0;\n    for (let pi = 0; pi < pockets.length; pi++) {\n      const p = pockets[pi];\n      const d = nx * p.x + ny * p.y + nz * p.z;\n      if (d > 0) {\n        const ang = Math.acos(Math.min(1, d));\n        if (ang < p.r) {\n          const t = 1 - ang / p.r;\n          const k = t * t * (3 - 2 * t);\n          amt = Math.max(amt, k * p.depth);\n        }\n      }\n    }\n    cav[i] = amt;\n    if (amt > 0.001) pos.setXYZ(i, v.x - nx * amt, v.y - ny * amt, v.z - nz * amt);\n  }\n\n  // ── 孔洞保通：把侵入孔口的顶点推回孔壁外，确保透空孔眼真实可见 ──\n  for (let hi = 0; hi < holeSpecs.length; hi++) {\n    const h = holeSpecs[hi];\n    const minR = h.clearR * 0.7;\n    for (let i = 0; i < pos.count; i++) {\n      v.fromBufferAttribute(pos, i);\n      const rx = v.x, ry = v.y - h.cy, rz = v.z; // 孔心在 (0, cy, 0)\n      if (rx * rx + ry * ry + rz * rz > h.reach * h.reach) continue;\n      const along = rx * h.ax + ry * h.ay + rz * h.az;\n      const px = rx - h.ax * along, py = ry - h.ay * along, pz = rz - h.az * along;\n      const dPerp = Math.sqrt(px * px + py * py + pz * pz);\n      if (dPerp < minR && dPerp > 1e-6) {\n        const push = (minR - dPerp) / dPerp;\n        pos.setXYZ(i, v.x + px * push, v.y + py * push, v.z + pz * push);\n      }\n    }\n  }\n\n  // ── 全局塑形：竖向拉伸（瘦）→ 平移落地 → 束腰 + 底部外展（生根）──\n  const sv = 1 + (stretch - 1) * 0.5;\n  for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) * sv);\n  geo.computeBoundingBox();\n  bb = geo.boundingBox;\n  const H = bb.max.y - bb.min.y;\n  geo.translate(0, -bb.min.y, 0);\n  for (let i = 0; i < pos.count; i++) {\n    const t = pos.getY(i) / H;\n    let f = 1 - waist * 0.5 * Math.exp(-(((t - 0.45) / 0.30) ** 2));\n    if (t < flareFrom) f *= 1 + (flareFrom - t) * flareK * 0.7;\n    pos.setX(i, pos.getX(i) * f);\n    pos.setZ(i, pos.getZ(i) * f);\n  }\n\n  geo.computeVertexNormals();\n\n  // ── 基础灰阶顶点色 + 皱褶明暗底子 + 窝洞压暗（与 recolorByWater 衔接）──\n  const colors = new Float32Array(pos.count * 3);\n  const mottle = new Float32Array(pos.count);\n  const base = new THREE.Color(0x9d968a);\n  const c = new THREE.Color();\n  for (let i = 0; i < pos.count; i++) {\n    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);\n    const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55\n            + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;\n    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);\n    mottle[i] = k * (1 - cav[i] * 0.65);\n    c.copy(base).multiplyScalar(mottle[i]);\n    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n  }\n  geo.setAttribute(\"color\", new THREE.BufferAttribute(colors, 3));\n  geo.userData.mottle = mottle;\n  geo.userData.cavity = cav;\n  geo.userData.height = H;\n  geo.userData.taihuV3 = true;\n  return geo;\n}\n<<<END>>>\n<<<SEARCH>>>\nfunction taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35 } = {}) {\n  if (TAIHU_V2) return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n<<<REPLACE>>>\nfunction taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n  if (TAIHU_V3) return taihuGeometryV3(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });\n  if (TAIHU_V2) return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n<<<END>>>\n<<<SEARCH>>>\n  const cav = geo.userData.cavity; // V2 孔洞凹陷量（V1 为 undefined）\n  const y0 = TAIHU_V2 ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2 抬高雪线，只覆顶部 22~38%\n<<<REPLACE>>>\n  const cav = geo.userData.cavity; // V2/V3 孔洞凹陷量（V1 为 undefined）\n  const smoothRock = TAIHU_V2 || geo.userData.taihuV3; // V2/V3：圆润平滑 + 缓坡/凹处积雪\n  const y0 = smoothRock ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2/V3 抬高雪线，只覆顶部 22~38%\n<<<END>>>\n<<<SEARCH>>>\n    let snow;\n    if (TAIHU_V2) {\n<<<REPLACE>>>\n    let snow;\n    if (smoothRock) {\n<<<END>>>\n<<<SEARCH>>>\n      const lift = TAIHU_V2 ? 0.03 : 0.035;\n<<<REPLACE>>>\n      const lift = smoothRock ? 0.03 : 0.035;\n<<<END>>>\n<<<SEARCH>>>\n      placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n        taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n        TAIHU_V2 ? rockMat : facetMat); // V2 小石平滑着色，去 flatShading 棱角面\n<<<REPLACE>>>\n      placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n        taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n        (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat); // V2/V3 小石平滑着色，去 flatShading 棱角面\n<<<END>>>\n<<<SEARCH>>>\n        const geo = main\n          ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28 })\n          : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34 });\n<<<REPLACE>>>\n        const geo = main\n          ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28, holes: 3 })\n          : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n<<<END>>>\n\nPLAN:\n1. 新增 TAIHU_V3 开关与 taihuGeometryV3：大石用 2~3 个环面竖向叠合，孔轴水平且朝向互异，构成真贯穿孔眼（透光透景，非贴图暗斑）。\n2. 加大中频脊状噪声皱褶幅度与沟壑深度，另加 5~10 处深凹陷窝洞；孔口做\"保通\"推挤，确保不被噪声/凹陷填塞。\n3. 保留平滑法线（computeVertexNormals，无硬棱面）；雪壳沿用\"朝上缓坡+凹处\"逻辑，snowCrust 兼容 V3。\n4. _buildRocks 给两组组石传 holes:3 / holes:2，涧边小石 holes:0（实体深皱）。\n5. 湿度分色 recolorByWater 不受影响（V3 照常输出 mottle/height/cavity）。\n6. 回滚：TAIHU_V3=false 即整体回到 V2（g8）；溪涧地形、水面、老虎一律不动。\n\n说明（待验证项，如实标注）：我无运行环境，以下未经实测，需在正式画境验证——\n- 近景截图能否看见透空孔（孔净空半径约 0.7×(R−r)，主石世界尺度下孔径明显）；\n- 环面叠合处经噪声后是否仍呈\"一石\"而非\"三环\"（若过于分离，可减小叠合 margin 0.05 或增大 dispScale）；\n- 120 秒帧率与零报错（顶点量与 V2 同量级：大石 3×环面、小石仍 detail 4）。\n若孔洞被地形/雪壳遮挡或形态偏\"甜甜圈\"，回滚开关 TAIHU_V3=false 可立即还原 g8，再调参重上。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -362,7 +362,194 @@\n   geo.userData.height = bb.max.y - bb.min.y;\n   return geo;\n }\n+\n+// ── 回滚开关：太湖石 V3（监工最高优先级：真孔洞·透空孔眼，瘦皱漏透）──\n+// TAIHU_V3 = true  → 大石由 2~3 个环面（torus）竖向叠合构成真贯穿孔眼（透光透景，非贴图暗斑）；\n+//                    加大中频脊状噪声皱褶幅度与沟壑深度 + 多处深凹陷窝洞；小石为实体但皱褶更深。\n+//                    保留平滑法线（无硬棱面）；雪壳仍只落朝上缓坡与凹处、陡面露石。\n+// TAIHU_V3 = false → 完全回到 V2（g8）行为，一键回滚。\n+const TAIHU_V3 = true;\n+\n+/** 太湖石 V3：环面叠合出真孔洞 + 强皱褶 + 深窝洞。\n+ *  holes>0：holes 个环面竖向叠合（孔轴水平、朝向互异、竖向错动），构成 2~3 个透空孔眼；\n+ *  holes=0：实体小石（icosahedron），皱褶更深、窝洞更多。\n+ *  产出带 color / userData.mottle / userData.cavity / userData.height / userData.taihuV3，\n+ *  与 recolorByWater、snowCrust 完全兼容。 */\n+function taihuGeometryV3(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n+  const rnd = makeRandom((Math.floor(seed * 997) + 13) >>> 0);\n+  const TAU = Math.PI * 2;\n+  const v = new THREE.Vector3();\n+  const nrm = new THREE.Vector3();\n+  const mergeGeos = BufferGeometryUtils.mergeGeometries || BufferGeometryUtils.mergeBufferGeometries;\n+\n+  // ── 皱褶噪声（皱）：低频凸瓣 + 中频脊状沟壑（幅度加大）+ 高频细纹 ──\n+  const wrinkleAt = (x, y, z) => {\n+    const lo = vnoise2(x * 1.25 + seed * 0.7, z * 1.25 - seed * 0.3) * 0.6\n+             + vnoise2(y * 1.05 - seed * 0.5, (x + z) * 0.55 + seed * 0.2) * 0.4;\n+    const g1 = vnoise2(x * 2.7 + seed, z * 2.7 - seed * 0.7);\n+    const g2 = vnoise2(y * 3.3 - seed * 1.3, (x + z) * 2.9 + seed * 0.5);\n+    const g3 = vnoise2((x - z) * 4.5 + seed * 2.1, y * 4.3 - seed);\n+    const ridge = 1 - Math.abs(g1 * 0.5 + g2 * 0.35 + g3 * 0.15 - 0.5) * 2; // 1 = 沟脊中心\n+    const hi = vnoise2(x * 7.1 - seed * 0.9, z * 7.1 + seed * 1.7) * 0.6\n+             + vnoise2(y * 8.3 + seed * 0.4, (x - z) * 6.9) * 0.4;\n+    return { lo: lo - 0.5, ridge: ridge - 0.5, hi: hi - 0.5 };\n+  };\n+\n+  // ── 深凹陷窝洞（漏）：方向 + 角半径 + 深度，多处 ──\n+  const pocketCount = holes > 0 ? 5 + Math.floor(rnd() * 4) : 6 + Math.floor(rnd() * 5);\n+  const pockets = [];\n+  for (let i = 0; i < pocketCount; i++) {\n+    const u = rnd() * 2 - 1;\n+    const th = rnd() * TAU;\n+    const sr = Math.sqrt(Math.max(0, 1 - u * u));\n+    pockets.push({\n+      x: sr * Math.cos(th), y: u, z: sr * Math.sin(th),\n+      r: 0.36 + rnd() * 0.34,\n+      depth: 0.20 + rnd() * 0.22,\n+    });\n+  }\n+\n+  // ── 基础几何 ──\n+  let geo;\n+  const holeSpecs = [];\n+  if (holes > 0) {\n+    // 大石：holes 个环面竖向叠合。环面默认环在 XY 平面、孔轴沿 Z（水平）；\n+    // rotateY 让孔轴在水平面内转向随机朝向；竖向错动叠合、孔轴互异 → 多方向透空孔眼。\n+    const baseR = 0.55 + rnd() * 0.08;\n+    const ringDefs = [];\n+    for (let i = 0; i < holes; i++) {\n+      const scale = 1 - i * 0.18;\n+      const R = baseR * scale;\n+      const r = R * (0.46 + rnd() * 0.08);\n+      ringDefs.push({ R, r });\n+    }\n+    const parts = [];\n+    let cy = ringDefs[0].R + ringDefs[0].r; // 第一环底部贴地\n+    for (let i = 0; i < holes; i++) {\n+      const { R, r } = ringDefs[i];\n+      const tg = new THREE.TorusGeometry(R, r, 24, 48);\n+      const ang = rnd() * TAU;\n+      tg.rotateY(ang);\n+      tg.translate(0, cy, 0);\n+      holeSpecs.push({\n+        cy,\n+        ax: Math.sin(ang), ay: 0, az: Math.cos(ang),\n+        clearR: R - r,\n+        reach: R + 0.5,\n+      });\n+      parts.push(tg);\n+      if (i + 1 < holes) {\n+        const nx = ringDefs[i + 1];\n+        // 上一环孔口之上、又与上一环顶部叠合成整体：cy' = cy + C_i + O_{i+1} + margin\n+        cy = cy + (R - r) + (nx.R + nx.r) + 0.05;\n+      }\n+    }\n+    geo = mergeGeos(parts, false);\n+  } else {\n+    // 小石：实体 icosahedron（皱褶更深由下方噪声保证）\n+    geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 4));\n+  }\n \n+  const pos = geo.attributes.position;\n+  const nor = geo.attributes.normal;\n+\n+  // ── 皱褶位移（沿法线）：中频脊状幅度加大；环面石收紧防孔壁翻折 ──\n+  const dispScale = holes > 0 ? 0.5 : 1.0;\n+  for (let i = 0; i < pos.count; i++) {\n+    v.fromBufferAttribute(pos, i);\n+    nrm.fromBufferAttribute(nor, i).normalize();\n+    const w = wrinkleAt(v.x, v.y, v.z);\n+    const disp = (w.lo * 0.32 + w.ridge * 0.40 + w.hi * 0.13) * dispScale;\n+    v.addScaledVector(nrm, disp);\n+    pos.setXYZ(i, v.x, v.y, v.z);\n+  }\n+\n+  // ── 深凹陷窝洞：沿\"指向质心\"方向内压，并记录凹陷量供雪壳/压暗 ──\n+  geo.computeBoundingBox();\n+  let bb = geo.boundingBox;\n+  const ccx = (bb.min.x + bb.max.x) / 2;\n+  const ccy = (bb.min.y + bb.max.y) / 2;\n+  const ccz = (bb.min.z + bb.max.z) / 2;\n+  const cav = new Float32Array(pos.count);\n+  for (let i = 0; i < pos.count; i++) {\n+    v.fromBufferAttribute(pos, i);\n+    const dx = v.x - ccx, dy = v.y - ccy, dz = v.z - ccz;\n+    const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;\n+    const nx = dx / len, ny = dy / len, nz = dz / len;\n+    let amt = 0;\n+    for (let pi = 0; pi < pockets.length; pi++) {\n+      const p = pockets[pi];\n+      const d = nx * p.x + ny * p.y + nz * p.z;\n+      if (d > 0) {\n+        const ang = Math.acos(Math.min(1, d));\n+        if (ang < p.r) {\n+          const t = 1 - ang / p.r;\n+          const k = t * t * (3 - 2 * t);\n+          amt = Math.max(amt, k * p.depth);\n+        }\n+      }\n+    }\n+    cav[i] = amt;\n+    if (amt > 0.001) pos.setXYZ(i, v.x - nx * amt, v.y - ny * amt, v.z - nz * amt);\n+  }\n+\n+  // ── 孔洞保通：把侵入孔口的顶点推回孔壁外，确保透空孔眼真实可见 ──\n+  for (let hi = 0; hi < holeSpecs.length; hi++) {\n+    const h = holeSpecs[hi];\n+    const minR = h.clearR * 0.7;\n+    for (let i = 0; i < pos.count; i++) {\n+      v.fromBufferAttribute(pos, i);\n+      const rx = v.x, ry = v.y - h.cy, rz = v.z; // 孔心在 (0, cy, 0)\n+      if (rx * rx + ry * ry + rz * rz > h.reach * h.reach) continue;\n+      const along = rx * h.ax + ry * h.ay + rz * h.az;\n+      const px = rx - h.ax * along, py = ry - h.ay * along, pz = rz - h.az * along;\n+      const dPerp = Math.sqrt(px * px + py * py + pz * pz);\n+      if (dPerp < minR && dPerp > 1e-6) {\n+        const push = (minR - dPerp) / dPerp;\n+        pos.setXYZ(i, v.x + px * push, v.y + py * push, v.z + pz * push);\n+      }\n+    }\n+  }\n+\n+  // ── 全局塑形：竖向拉伸（瘦）→ 平移落地 → 束腰 + 底部外展（生根）──\n+  const sv = 1 + (stretch - 1) * 0.5;\n+  for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) * sv);\n+  geo.computeBoundingBox();\n+  bb = geo.boundingBox;\n+  const H = bb.max.y - bb.min.y;\n+  geo.translate(0, -bb.min.y, 0);\n+  for (let i = 0; i < pos.count; i++) {\n+    const t = pos.getY(i) / H;\n+    let f = 1 - waist * 0.5 * Math.exp(-(((t - 0.45) / 0.30) ** 2));\n+    if (t < flareFrom) f *= 1 + (flareFrom - t) * flareK * 0.7;\n+    pos.setX(i, pos.getX(i) * f);\n+    pos.setZ(i, pos.getZ(i) * f);\n+  }\n+\n+  geo.computeVertexNormals();\n+\n+  // ── 基础灰阶顶点色 + 皱褶明暗底子 + 窝洞压暗（与 recolorByWater 衔接）──\n+  const colors = new Float32Array(pos.count * 3);\n+  const mottle = new Float32Array(pos.count);\n+  const base = new THREE.Color(0x9d968a);\n+  const c = new THREE.Color();\n+  for (let i = 0; i < pos.count; i++) {\n+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);\n+    const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55\n+            + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;\n+    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);\n+    mottle[i] = k * (1 - cav[i] * 0.65);\n+    c.copy(base).multiplyScalar(mottle[i]);\n+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n+  }\n+  geo.setAttribute(\"color\", new THREE.BufferAttribute(colors, 3));\n+  geo.userData.mottle = mottle;\n+  geo.userData.cavity = cav;\n+  geo.userData.height = H;\n+  geo.userData.taihuV3 = true;\n+  return geo;\n+}\n+\n // ── 地面材质：湿度分带 + 干雪晶光（回滚开关）──\n // GROUND_WET_SHADER = true  → 顶点 attribute aWet 驱动 roughness/暗部，干雪区叠加视角相关晶光闪点\n // GROUND_WET_SHADER = false → 完全回到原始行为：全场常量 roughness 0.95、二值湿土顶点色、无闪点、无注入\n@@ -433,7 +620,8 @@\n // 【environment-6 修订】上面注释里的\"顶点色顶深底浅\"已作废：那是把\"岩石受风化\"的逻辑套到溪石上，\n //   溪涧石恰恰相反——近水段常年潮湿色深发黑附苔，顶部干燥覆雪更浅更冷。\n //   本函数只出中性灰底子，湿度三段色改由 recolorByWater() 在摆放变换落定后按世界高度重算。\n-function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35 } = {}) {\n+function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n+  if (TAIHU_V3) return taihuGeometryV3(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });\n   if (TAIHU_V2) return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n   let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n   const pos = geo.attributes.position;\n@@ -487,8 +675,9 @@\n function snowCrust(geo, rand) {\n   const pos = geo.attributes.position, nor = geo.attributes.normal, idx = geo.index;\n   const H = geo.userData.height;\n-  const cav = geo.userData.cavity; // V2 孔洞凹陷量（V1 为 undefined）\n-  const y0 = TAIHU_V2 ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2 抬高雪线，只覆顶部 22~38%\n+  const cav = geo.userData.cavity; // V2/V3 孔洞凹陷量（V1 为 undefined）\n+  const smoothRock = TAIHU_V2 || geo.userData.taihuV3; // V2/V3：圆润平滑 + 缓坡/凹处积雪\n+  const y0 = smoothRock ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2/V3 抬高雪线，只覆顶部 22~38%\n   geo.userData.snowFrac = y0 / H;       // 记下雪壳起始高度占比：recolorByWater 据此对齐顶点雪色，避免双重白打架\n   const ok = new Uint8Array(pos.count);\n   const verts = pos.array.slice();\n@@ -496,7 +685,7 @@\n   for (let i = 0; i < pos.count; i++) {\n     const y = verts[i * 3 + 1], ny = nors[i * 3 + 1];\n     let snow;\n-    if (TAIHU_V2) {\n+    if (smoothRock) {\n       const px = verts[i * 3], pz = verts[i * 3 + 2];\n       // 边缘噪声：打直雪线，雪边自然过渡，不整块白顶\n       const edgeN = vnoise2(px * 2.1 + 5.0, pz * 2.1 - 3.0) * 0.55\n@@ -510,7 +699,7 @@\n     }\n     if (snow) {\n       ok[i] = 1;\n-      const lift = TAIHU_V2 ? 0.03 : 0.035;\n+      const lift = smoothRock ? 0.03 : 0.035;\n       verts[i * 3] += nors[i * 3] * lift;\n       verts[i * 3 + 1] += nors[i * 3 + 1] * lift;\n       verts[i * 3 + 2] += nors[i * 3 + 2] * lift;\n@@ -1246,7 +1435,7 @@\n       const s = 0.35 + rand() * 0.75;\n       placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n         taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n-        TAIHU_V2 ? rockMat : facetMat); // V2 小石平滑着色，去 flatShading 棱角面\n+        (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat); // V2/V3 小石平滑着色，去 flatShading 棱角面\n       if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 }); // 过矮的汀石可迈过，不列入\n       const q = streamQuery(x, z);\n       if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 }); // 会碰水的石\n@@ -1267,8 +1456,8 @@\n         const s = main ? gs : gs * (0.5 + rand() * 0.15);\n         const h = main ? gs * (1.2 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 高度压低，峰不刺天\n         const geo = main\n-          ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28 })\n-          : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34 });\n+          ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28, holes: 3 })\n+          : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n         const lean = 0.14 + rand() * 0.18;\n         const pose = k === layIdx ? \"lay\"\n           : main ? null\n",
+  "summary": "",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14 00:46实测反馈：石头做的太圆滑了。上一版太俊俏棱角多，这一版又过圆滑像鹅卵石，都不像太湖石。 用户00:47指出：你那他妈有孔洞啊——g8根本没有孔洞。",
+  "notes": "监工最高优先级：在g8基础上把石头做成真太湖石，平衡点在两版之间。太湖石瘦皱漏透：轮廓清瘦嶙峋、起伏大，表面沟壑皱褶深、多孔洞凹陷和透空感，局部凸起嶙峋但转折不尖锐，不要大面积平整棱面，也不要整体圆滑像鹅卵石。做法：加大中频噪声位移幅度和皱褶深度，必须做出真孔洞：每块大石至少2-3个透空孔眼（能透光透景的贯穿孔，用环面/挖洞几何或CSG式构造实现，不许只用贴图暗斑假装），加多处深凹陷窝洞；验收近景截图必须能看见透空孔，保留平滑法线避免硬棱面，雪只落朝上缓坡和凹处、陡面露石。只动白名单frontend/js/environment.js，带回滚开关，保留溪涧地形水面。改完自己跑正式画境http://localhost:8931/frontend/tiger.html至少120秒报帧率零报错，近景截图石头；直接晋升正式环境验收，不要搞多出来的测试网页。老虎不要动。",
+  "previewUrl": "/frontend/evo/environment-g9-mxm2u7lc/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g8-mxm29ltv/tiger.html",
+  "createdAt": "2026-12-13T16:47:31.824Z",
+  "finishedAt": "2026-12-13T17:01:22.459Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 66323
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 197,
+      "removed": 8,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T17:09:44.203Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm3mrnt"
+  }
+}

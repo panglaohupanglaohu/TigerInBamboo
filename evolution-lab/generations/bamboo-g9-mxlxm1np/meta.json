@@ -1,0 +1,136 @@
+{
+  "genId": "bamboo-g9-mxlxm1np",
+  "assetId": "bamboo",
+  "issueId": "bamboo-4",
+  "gen": 9,
+  "parent": "bamboo-g8-mxkw2noz",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T14:21:12.805Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T14:21:12.807Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T14:21:12.808Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T14:21:12.809Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T14:28:38.186Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T14:28:38.248Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T14:28:38.252Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 445376,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 21978,
+        "completion_tokens": 51965,
+        "total_tokens": 73943,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 49441
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 167207,
+      "base": "fresh",
+      "raw": "PLAN（根因与回滚）：\n1. 静态追踪定位：`syncFromPhysics` 弯曲方向 `(dx,dz)` 在竹竿过近竖直（`s=sin(tilt)→0`）时，倾斜向 `(-v.z/s, v.x/s)` 随 `(v.x,v.z)` 过零发生 180° 翻转，且旧版在 `s=1e-3` 硬切换到角速度向；`segBend` 有 0.05~0.28s 平滑滞后、翻转瞬间仍非零 → 四节嵌套段同时反弯，观感即整竿突旋。回正轴 `axis×up` 近竖直方向不定为次因（幅值随 sin(tilt)→0）。\n2. 修复：按 `s` 用 smoothstep 平滑混合倾斜向/角速度向，使方向过竖直连续；另对绕竿自旋（角速度 Y 分量）定向衰减，抑制碰撞注入的绕轴突旋。竹节/雪压/风摆/g8 唤醒策略不动。\n3. 回滚：`BEND_DIR_FIX=false`（或 `config.bamboo.bendDirFix=false`）还原硬切换分支；`CULM_SPIN_DAMP=false`（或 `config.bamboo.culmSpinDamp=false`）关闭自旋衰减。\n4. 本机无运行时工具，相邻帧倾角连续性采样与 120s 帧率/零报错验证标记为待验证。\n\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n<<<REPLACE>>>\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n\n// —— 监工最高优先级：竹竿绕自身轴 180° 突旋修复（诊断卡 bamboo-8）——\n// 根因：syncFromPhysics 的弯曲方向 (dx,dz) 在竹竿过近竖直（s=sin(tilt)→0）时，\n//   倾斜向 (-v.z/s, v.x/s) 随 (v.x,v.z) 过零而 180° 翻转；旧版又在 s=1e-3 处硬切换\n//   到角速度向。segBend 有 0.05~0.28s 平滑滞后、翻转瞬间仍非零 → 四节嵌套段同时\n//   反向弯折，观感即\"整竿突然绕轴甩转 180°\"。回正轴 axis×up 在近竖直方向同样不定，\n//   但其幅值随 sin(tilt)→0，属次因。\n// 回滚开关（单点可还原，勿删）：\n//   BEND_DIR_FIX = false 或 config.bamboo.bendDirFix = false\n//     → 旧版「s>1e-3 用倾斜向，否则用角速度向」的硬切换分支。\nconst BEND_DIR_FIX = true;\nconst BEND_DIR_BLEND_S = 0.03; // 方向混合过渡区（sin(tilt) 阈值，rad）：s 小于此值偏向角速度向\n\n// 绕竿自旋抑制：虎撞等碰撞冲量可注入绕竿轴（局部 Y）的角速度，使枝叶看似绕竿突旋。\n// 回正/风/雪扭矩均无 Y 分量，lerp 每帧仅衰减 20%，残余自旋仍可见 → 定向衰减 Y 分量。\n// 只动角速度 Y 分量，不影响倾斜回正、风摆、雪压与碰撞回弹（水平分量）。\n// 回滚开关：CULM_SPIN_DAMP = false 或 config.bamboo.culmSpinDamp = false → 不衰减（旧版）。\nconst CULM_SPIN_DAMP = true;\nconst CULM_SPIN_DAMP_RATE = 0.2; // 每帧对绕竿自旋的额外衰减比例\n<<<END>>>\n<<<SEARCH>>>\n      // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n      let dx = 0, dz = 0;\n      if (s > 1e-3) { dx = -v.z / s; dz = v.x / s; }\n      else {\n        const w = b.body.angularVelocity; // 近竖直时退化：沿角速度方向\n        const sw = Math.hypot(w.x, w.z);\n        if (sw > 1e-3) { dx = w.x / sw; dz = w.z / sw; }\n      }\n<<<REPLACE>>>\n      // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n      // 诊断卡 bamboo-8：过近竖直时倾斜向 (-v.z/s, v.x/s) 随 (v.x,v.z) 过零 180° 翻转，\n      // 旧版在 s=1e-3 硬切换到角速度向 → 方向突跳、四节同时反弯（整竿突旋观感）。\n      // 新版按 s 平滑混合：s 小→角速度向（过竖直连续），s 大→倾斜向（保持弓形）。\n      // 回滚：BEND_DIR_FIX=false 或 config.bamboo.bendDirFix=false → 旧版硬切换分支。\n      let dx = 0, dz = 0;\n      const w = b.body.angularVelocity;\n      const sw = Math.hypot(w.x, w.z);\n      const wdx = sw > 1e-3 ? w.x / sw : 0;\n      const wdz = sw > 1e-3 ? w.z / sw : 0;\n      if (BEND_DIR_FIX && this.config.bamboo?.bendDirFix !== false) {\n        const tdx = s > 1e-6 ? -v.z / s : 0;\n        const tdz = s > 1e-6 ? v.x / s : 0;\n        const u = Math.min(1, s / BEND_DIR_BLEND_S);\n        const bw = u * u * (3 - 2 * u); // smoothstep：0=角速度向，1=倾斜向\n        dx = tdx * bw + wdx * (1 - bw);\n        dz = tdz * bw + wdz * (1 - bw);\n        const dn = Math.hypot(dx, dz);\n        if (dn > 1e-6) { dx /= dn; dz /= dn; }\n      } else if (s > 1e-3) {\n        dx = -v.z / s; dz = v.x / s;\n      } else if (sw > 1e-3) {\n        dx = wdx; dz = wdz;\n      }\n<<<END>>>\n<<<SEARCH>>>\n      // —— 扰动检测：角速度冲尖（虎挤过）→ 触发沙沙声与落雪（每竹 0.8s 冷却） ——\n      b._disturbCd = Math.max(0, (b._disturbCd ?? 0) - dt);\n      const av = b.body.angularVelocity.length();\n      if (av > 0.7 && b._disturbCd <= 0) {\n        b._disturbCd = 0.8;\n        this.onDisturb?.(b, Math.min(av / 3, 1));\n        // 诊断卡 bamboo-6：虎撞抖落一大团雪（削雪 → 偏置骤减 → 竹随即回弹）\n        if (snowOn && b.snowLoad > 0.12) this._slipSnow(b, 0.7 + b.snowLoad * 0.5, 0.55);\n      }\n    }\n<<<REPLACE>>>\n      // —— 扰动检测：角速度冲尖（虎挤过）→ 触发沙沙声与落雪（每竹 0.8s 冷却） ——\n      b._disturbCd = Math.max(0, (b._disturbCd ?? 0) - dt);\n      const av = b.body.angularVelocity.length();\n      if (av > 0.7 && b._disturbCd <= 0) {\n        b._disturbCd = 0.8;\n        this.onDisturb?.(b, Math.min(av / 3, 1));\n        // 诊断卡 bamboo-6：虎撞抖落一大团雪（削雪 → 偏置骤减 → 竹随即回弹）\n        if (snowOn && b.snowLoad > 0.12) this._slipSnow(b, 0.7 + b.snowLoad * 0.5, 0.55);\n      }\n      // —— 诊断卡 bamboo-8：绕竿自旋抑制（只衰减角速度 Y 分量，不动水平分量）——\n      // 回滚：CULM_SPIN_DAMP=false 或 config.bamboo.culmSpinDamp=false → 不衰减。\n      if (CULM_SPIN_DAMP && this.config.bamboo?.culmSpinDamp !== false) {\n        b.body.angularVelocity.y *= (1 - CULM_SPIN_DAMP_RATE);\n      }\n    }\n<<<END>>>\n\n补充说明（非补丁）：\n- 根因判断依据：`(v.x,v.z)` 是竿轴世界倾斜方向在局部系的投影，过竖直必过零；归一化方向 `(−v.z/s, v.x/s)` 在过零瞬间符号翻转即 180° 跳变，而 `segBend` 因 τ 滞后仍携带旧弯量，四段嵌套同时反弯被放大成整竿甩转。混合权重 `bw` 在 `s→0` 时趋于 0，使翻转发生在权重为零处，方向连续；`s` 增大后恢复倾斜向，弓形语义不变。\n- 自旋衰减只作用于 `angularVelocity.y`：回正/风/雪目标扭矩均无 Y 分量，lerp 本就每帧衰减 20%，此处仅加速清除碰撞注入的绕竿轴残余自旋，不触碰水平回正与碰撞回弹。\n- 待验证项（本机无工具，未实测）：正式画境 120s 运行、相邻帧倾角/四元数连续性采样、帧率与零报错。请在 `http://localhost:8931/frontend/tiger.html` 复核；若仍有跳变，请回传跳变帧的 `s`、`dx/dz`、`angularVelocity.y` 采样值以便进一步定位。"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -22,6 +22,25 @@\n const BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\n const BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n \n+// —— 监工最高优先级：竹竿绕自身轴 180° 突旋修复（诊断卡 bamboo-8）——\n+// 根因：syncFromPhysics 的弯曲方向 (dx,dz) 在竹竿过近竖直（s=sin(tilt)→0）时，\n+//   倾斜向 (-v.z/s, v.x/s) 随 (v.x,v.z) 过零而 180° 翻转；旧版又在 s=1e-3 处硬切换\n+//   到角速度向。segBend 有 0.05~0.28s 平滑滞后、翻转瞬间仍非零 → 四节嵌套段同时\n+//   反向弯折，观感即\"整竿突然绕轴甩转 180°\"。回正轴 axis×up 在近竖直方向同样不定，\n+//   但其幅值随 sin(tilt)→0，属次因。\n+// 回滚开关（单点可还原，勿删）：\n+//   BEND_DIR_FIX = false 或 config.bamboo.bendDirFix = false\n+//     → 旧版「s>1e-3 用倾斜向，否则用角速度向」的硬切换分支。\n+const BEND_DIR_FIX = true;\n+const BEND_DIR_BLEND_S = 0.03; // 方向混合过渡区（sin(tilt) 阈值，rad）：s 小于此值偏向角速度向\n+\n+// 绕竿自旋抑制：虎撞等碰撞冲量可注入绕竿轴（局部 Y）的角速度，使枝叶看似绕竿突旋。\n+// 回正/风/雪扭矩均无 Y 分量，lerp 每帧仅衰减 20%，残余自旋仍可见 → 定向衰减 Y 分量。\n+// 只动角速度 Y 分量，不影响倾斜回正、风摆、雪压与碰撞回弹（水平分量）。\n+// 回滚开关：CULM_SPIN_DAMP = false 或 config.bamboo.culmSpinDamp = false → 不衰减（旧版）。\n+const CULM_SPIN_DAMP = true;\n+const CULM_SPIN_DAMP_RATE = 0.2; // 每帧对绕竿自旋的额外衰减比例\n+\n // —— 诊断卡 bamboo-3：竹竿写实着色（纵向渐变 + 节环白霜 + 蜡质高光）——\n // 回滚开关（单点可还原，勿删）：\n //   CULM_REALISM = false → 整竿单色平涂（旧版顶点色，无渐变/白霜/年龄黄化）\n@@ -686,6 +705,11 @@\n         // 诊断卡 bamboo-6：虎撞抖落一大团雪（削雪 → 偏置骤减 → 竹随即回弹）\n         if (snowOn && b.snowLoad > 0.12) this._slipSnow(b, 0.7 + b.snowLoad * 0.5, 0.55);\n       }\n+      // —— 诊断卡 bamboo-8：绕竿自旋抑制（只衰减角速度 Y 分量，不动水平分量）——\n+      // 回滚：CULM_SPIN_DAMP=false 或 config.bamboo.culmSpinDamp=false → 不衰减。\n+      if (CULM_SPIN_DAMP && this.config.bamboo?.culmSpinDamp !== false) {\n+        b.body.angularVelocity.y *= (1 - CULM_SPIN_DAMP_RATE);\n+      }\n     }\n     // —— 诊断卡 bamboo-5 性能补丁：本帧唤醒/更新计数（供无头浏览器验收采样）——\n     const perf = this.perf || (this.perf = { wakes: 0, bendTicks: 0, pivotTicks: 0, total: 0 });\n@@ -753,12 +777,28 @@\n       // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n       const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n       // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n+      // 诊断卡 bamboo-8：过近竖直时倾斜向 (-v.z/s, v.x/s) 随 (v.x,v.z) 过零 180° 翻转，\n+      // 旧版在 s=1e-3 硬切换到角速度向 → 方向突跳、四节同时反弯（整竿突旋观感）。\n+      // 新版按 s 平滑混合：s 小→角速度向（过竖直连续），s 大→倾斜向（保持弓形）。\n+      // 回滚：BEND_DIR_FIX=false 或 config.bamboo.bendDirFix=false → 旧版硬切换分支。\n       let dx = 0, dz = 0;\n-      if (s > 1e-3) { dx = -v.z / s; dz = v.x / s; }\n-      else {\n-        const w = b.body.angularVelocity; // 近竖直时退化：沿角速度方向\n-        const sw = Math.hypot(w.x, w.z);\n-        if (sw > 1e-3) { dx = w.x / sw; dz = w.z / sw; }\n+      const w = b.body.angularVelocity;\n+      const sw = Math.hypot(w.x, w.z);\n+      const wdx = sw > 1e-3 ? w.x / sw : 0;\n+      const wdz = sw > 1e-3 ? w.z / sw : 0;\n+      if (BEND_DIR_FIX && this.config.bamboo?.bendDirFix !== false) {\n+        const tdx = s > 1e-6 ? -v.z / s : 0;\n+        const tdz = s > 1e-6 ? v.x / s : 0;\n+        const u = Math.min(1, s / BEND_DIR_BLEND_S);\n+        const bw = u * u * (3 - 2 * u); // smoothstep：0=角速度向，1=倾斜向\n+        dx = tdx * bw + wdx * (1 - bw);\n+        dz = tdz * bw + wdz * (1 - bw);\n+        const dn = Math.hypot(dx, dz);\n+        if (dn > 1e-6) { dx /= dn; dz /= dn; }\n+      } else if (s > 1e-3) {\n+        dx = -v.z / s; dz = v.x / s;\n+      } else if (sw > 1e-3) {\n+        dx = wdx; dz = wdz;\n       }\n       for (let i = 0; i < K; i++) {\n         const t = (i + 0.5) / K; // 段中心高度比\n",
+  "summary": "PLAN（根因与回滚）：\n1. 静态追踪定位：`syncFromPhysics` 弯曲方向 `(dx,dz)` 在竹竿过近竖直（`s=sin(tilt)→0`）时，倾斜向 `(-v.z/s, v.x/s)` 随 `(v.x,v.z)` 过零发生 180° 翻转，且旧版在 `s=1e-3` 硬切换到角速度向；`segBend` 有 0.05~0.28s 平滑滞后、翻转瞬间仍非零 → 四节嵌套段同时反弯，观感即整竿突旋。回正轴 `axis×up` 近竖直方向不定为次因（幅值随 sin(tilt)→0）。\n2. 修复：按 `s` 用 smoothstep 平滑混合倾斜向/角速度向，使方向过竖直连续；另对绕竿自旋（角速度 Y 分量）定向衰减，抑制碰撞注入的绕轴突旋。竹节/雪压/风摆/g8 唤醒策略不动。\n3. 回滚：`BEND_DIR_FIX=false`（或 `config.bamboo.bendDirFix=false`）还原硬切换分支；`CULM_SPIN_DAMP=false`（或 `config.bamboo.culmSpinDamp=false`）关闭自旋衰减。\n4. 本机无运行时工具，相邻帧倾角连续性采样与 120s 帧率/零报错验证标记为待验证。",
+  "issue": {
+    "id": "bamboo-4",
+    "dimension": "motion",
+    "title": "全场竹共用同一频率单正弦呼吸，风没有方向性与传播",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "quote": "const sway = wind * 0.25 * swayAmp * Math.sin(this.time * 1.1 + b.phase);"
+    },
+    "why_wrong": "所有竹的 ω 恒为 1.1 rad/s（周期 5.7s），只有随机相位差，等于给整片林套了同一个呼吸节律——观感是\"整齐摇摆的假发\"。真实竹林风是沿风向传播的阵风前沿（波长 10~30m、波速 3~8 m/s），且高竹固有周期长、振幅大，小竹高频小幅。当前风看起来没有速度、没有来向，windDirection 只改变了倾斜轴而不改变节奏。",
+    "goal": "风有可辨识的传播方向与阵风脉冲，不同高度频率/振幅分离。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "approach": "相位改空间行波：`ph = b.phase + (b.x*dirX + b.z*dirZ)*0.28 - this.time*(1.1 + 0.55*(1 - height/12))`；振幅叠低频阵风包络 `g = 0.55 + 0.45*sin(t*0.37 + b.x*0.05)*sin(t*0.13 + b.z*0.04)`；再叠 6~9Hz 小幅高频颤（幅 0.03）；windT 幅度按 `height/9` 归一，使 12m 大竹摆幅约为 3m 小竹的 2.5 倍。波数 k 限制 ≤0.35 防混叠。"
+    },
+    "visible_effect": "能看到一道风浪从溪谷一端扫到另一端，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆，风的来向一眼可辨。",
+    "priority": 1,
+    "risk": "纯公式改动、零结构风险；唯一风险是波数过大产生抖动混叠，k>0.35 时回退。",
+    "first_generation_note": "",
+    "quote_verified": true
+  },
+  "evidence": "用户实测：竹子会突然围绕某个竹竿迅速旋转180度。监工已读 frontend/js/bamboo.js：update() 中风向 dirX=sin(dirRad),dirZ=cos(dirRad)（571-573行），行波相位 ph=phase*JITTER+s*k-t*omega（642行），sway=wind*0.25*swayAmp*hAmp*g*sin(ph)（648行），windT.set(sway*dirZ,0,-sway*dirX)（658行）；回正 target=axis.cross(up)*stiffness（629-631行）；angularVelocity.lerp(target,BLEND)（约684行）；syncFromPhysics 分段 seg.rotation.x/z=dx/dz*segBend（771-772行），次级枢轴 pivot.rotation 由 rel+flutter 驱动（835-858行）。请运行时采样定位角度跳变点：是风向突变、相位符号翻转、回正轴在近竖直时方向翻转、还是枢轴 rel 计算跳变，不要猜，先采样证明再修。",
+  "notes": "监工最高优先级：修竹子突然围绕竹竿迅速旋转180度。先运行时采样每株竹的 group 四元数/倾角/枢轴角连续性，定位跳变帧与状态，再修根因；不许只加钳制掩盖。保留竹节/雪压/风摆/性能优化（g8 唤醒策略），带回滚开关，只动白名单文件。改完自己跑正式画境 http://localhost:8931/frontend/tiger.html 至少120秒，采样竹子角度连续性（相邻帧倾角变化）、报帧率与零报错；不要搞多出来的测试网页。老虎步态与模型不要动。",
+  "previewUrl": "/frontend/evo/bamboo-g9-mxlxm1np/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g8-mxkw2noz/tiger.html",
+  "createdAt": "2026-12-13T14:21:12.805Z",
+  "finishedAt": "2026-12-13T14:28:38.252Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 46405
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 45,
+      "removed": 5,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T14:41:08.940Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxlyboll"
+  }
+}

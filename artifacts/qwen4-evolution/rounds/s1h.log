@@ -1,0 +1,83 @@
+[01:23:24] s1-backend r23 prompt 43809 chars
+{"round": 23, "latency": 46.2, "finish": "stop", "usage": {"prompt_tokens": 15055, "completion_tokens": 5739, "total_tokens": 20794, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 3350}}, "applied": [{"path": "tools/evolution-api.mjs", "ok": true, "mode": "patch", "search_head": "// 两段式解析：先切 PATCH 块（容忍块尾无 END），再在块内切多组 SEARCH/REPLACE。\nfunction parsePatches(tex"}, {"path": "tools/evolution-api.mjs", "ok": true, "mode": "patch", "search_head": "    assistantText=resp.content;\n    const {blocks,summary}=parsePatches(assistan"}], "test_exit": 1}
+IL generation diff 含补丁
+FAIL generation files 列出改动文件
+PASS 候选代覆盖层返回改后文件
+PASS 候选代未改文件回落原文件
+PASS 预览阶段原文件未改动
+FAIL 语法闸门触发自修复后成功 (attempts=3, status=failed)
+FAIL 一个 PATCH 块内多组 SEARCH/REPLACE 全部应用 (status=failed no patch applied after 3 round(s): [stdin]:745
+<<<END>>>
+^^
+
+SyntaxError: Unexpected token '<<'
+    at checkSyntax (node:internal/main/check_syntax:74:5)
+    at node:internal/main/check_syntax:45:5
+    at Socket.<anonymous> (node:internal/process/execution:237:5)
+    at Socket.emit (node:events:530:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_)
+PASS 每轮 attempts[].raw 保存 Qwen4 原始输出（审计用）
+PASS 每轮 attempts[].reasoning_chars 记录推理长度
+FAIL PATCH 头之后每组 SEARCH/REPLACE 各自以 END 结尾（真实 Qwen4 的写法）也全部应用 (status=failed no patch applied after 3 round(s): [stdin]:745
+<<<END>>>
+^^
+
+SyntaxError: Unexpected token '<<'
+    at checkSyntax (node:internal/main/check_syntax:74:5)
+    at node:internal/main/check_syntax:45:5
+    at Socket.<anonymous> (node:internal/process/execution:237:5)
+    at Socket.emit (node:events:530:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_)
+FAIL promote 写回原文件
+FAIL promote 生成备份目录
+FAIL state.live 记录晋升
+PASS rollback 字节级恢复原文件
+PASS score 写入
+PASS state.scores 可读回
+PASS IE 快照缓存往返
+PASS 审计日志存在
+
+服务端输出末尾:
+static-server: http://localhost:8942/ root=/private/tmp/tib-evo-test qwen=http://127.0.0.1:8081
+
+
+9 项失败
+
+
+[01:24:14] s1-backend r24 prompt 48699 chars
+{"round": 24, "latency": 25.3, "finish": "stop", "usage": {"prompt_tokens": 16904, "completion_tokens": 2496, "total_tokens": 19400, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 1807}}, "applied": [{"path": "tools/evolution-api.mjs", "ok": true, "mode": "patch", "search_head": "    const after=iSearch+sTok.length;\n    const nextSearch=src.indexOf(sTok,after"}], "test_exit": 0}
+PASS state 返回资产与诊断
+PASS state 含 generations 与 plan.vision
+PASS overlay base 回落原文件
+PASS overlay base/tiger.html
+PASS 目录穿越被拒
+PASS 原静态路由仍工作
+PASS 原 /api/llm/status 仍工作
+PASS 未知资产 404
+PASS evolve 返回 202 + genId
+PASS 进化任务完成 status=done (实际 done )
+PASS generation diff 含补丁
+PASS generation files 列出改动文件
+PASS 候选代覆盖层返回改后文件
+PASS 候选代未改文件回落原文件
+PASS 预览阶段原文件未改动
+PASS 语法闸门触发自修复后成功 (attempts=2, status=done)
+PASS 一个 PATCH 块内多组 SEARCH/REPLACE 全部应用 (status=done )
+PASS 每轮 attempts[].raw 保存 Qwen4 原始输出（审计用）
+PASS 每轮 attempts[].reasoning_chars 记录推理长度
+PASS PATCH 头之后每组 SEARCH/REPLACE 各自以 END 结尾（真实 Qwen4 的写法）也全部应用 (status=done )
+PASS promote 写回原文件
+PASS promote 生成备份目录
+PASS state.live 记录晋升
+PASS rollback 字节级恢复原文件
+PASS score 写入
+PASS state.scores 可读回
+PASS IE 快照缓存往返
+PASS 审计日志存在
+
+ALL PASS
+
+
+STAGE PASS

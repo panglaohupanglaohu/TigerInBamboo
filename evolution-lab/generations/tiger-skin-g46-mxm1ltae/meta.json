@@ -1,0 +1,236 @@
+{
+  "genId": "tiger-skin-g46-mxm1ltae",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-8",
+  "gen": 46,
+  "parent": "tiger-skin-g45-mxm0ydpq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T16:13:00.422Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T16:13:00.423Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T16:13:00.424Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T16:13:00.425Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T16:13:00.425Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-13T16:21:23.713Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T16:21:23.772Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T16:21:23.775Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 503288,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 28916,
+        "completion_tokens": 60150,
+        "total_tokens": 89066,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 56511
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 183582,
+      "base": "fresh",
+      "raw": "PLAN（可见层=tigerSkinV3.js 头骨驱动/守卫/遥测；不动占位树与解剖映射）：\n1. 证据：g45 守卫拿骨局部(0,1,0)/(0,0,1)当上/前，正常姿态 headUp=[0,.004,1]、headFwd=[-.031,1,-.004] 双命中→每帧锁头(badFrames≈frames)。\n2. 根因：head 骨解剖轴=骨局部+Z上/+Y前（监工实测+HEAD_REST核实），守卫/遥测轴向用错。\n3. 改动：新增 restAxisToward 从 HEAD_REST/rest.neck1 核实解剖轴；守卫与 headTel 改解剖轴；俯仰改绕解剖横轴(-1,0,0)令目标在上=抬头；mood 恢复 _hunting。\n4. 回滚：?tiger=noheadfix 使 HEAD_FIX_ON=false，守卫/遥测/俯仰整块失效（mood 的 _hunting 为独立小修，_hunting 缺失时安全无操作）。\n5. 验收：正式画境多视角截图+180s，badFrames 近0且≪frames、headUp.y>0.2、headFwd.y不朝天、ear>jaw、headYaw/pitch 真实变化、步态/尾不回退。待实测。\n\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  return outJoint.copy(S).addScaledVector(u, a).addScaledVector(v, h);\n}\n\nexport function upgradeTigerToV3(tiger, opts = {}) {\n<<<REPLACE>>>\n  return outJoint.copy(S).addScaledVector(u, a).addScaledVector(v, h);\n}\n\n/** 由骨骼 rest 矩阵核实解剖轴：返回映射到虎局部 target(上/前) 最接近的骨局部单位轴（含负向）。\n *  监工要求从 HEAD_REST/rest.head 核实 head 骨解剖轴；g45 误用骨局部 (0,1,0)/(0,0,1) 当上/前导致每帧误判锁头。 */\nfunction restAxisToward(restM, target) {\n  if (!restM) return null;\n  let best = null, bestDot = -2;\n  for (const a of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {\n    const d = new THREE.Vector3(a[0], a[1], a[2]).transformDirection(restM);\n    const dot = d.dot(target);\n    if (dot > bestDot) { bestDot = dot; best = new THREE.Vector3(a[0], a[1], a[2]); }\n  }\n  return best;\n}\n\nexport function upgradeTigerToV3(tiger, opts = {}) {\n<<<END>>>\n<<<SEARCH>>>\n  const P = m => (m ? new THREE.Vector3().setFromMatrixPosition(m) : new THREE.Vector3());\n  // 头骨 rest 兜底：缺 head 骨时退回旧 V1 头帧，颈/头链与须眼仍可构建\n  const HEAD_REST = rest.head || OLD.head;\n<<<REPLACE>>>\n  const P = m => (m ? new THREE.Vector3().setFromMatrixPosition(m) : new THREE.Vector3());\n  // 头骨 rest 兜底：缺 head 骨时退回旧 V1 头帧，颈/头链与须眼仍可构建\n  const HEAD_REST = rest.head || OLD.head;\n  // ---- head/neck 解剖轴核实（监工最高优先级指令 1/2）----\n  // 监工实测正常姿态：head 骨局部 +Z → 虎局部 +Y(上)、骨局部 +Y → 虎局部 +Z(前)。\n  // restAxisToward 从 HEAD_REST/rest.neck1 自动核实（取映射到虎上/前最近的骨局部轴，含负向），\n  // 守卫与 headTel 一律改用解剖轴；g45 拿骨局部 (0,1,0)/(0,0,1) 当上/前，正常姿态双双命中阈值 → 每帧锁头。\n  const _upT = new THREE.Vector3(0, 1, 0), _fwT = new THREE.Vector3(0, 0, 1);\n  const headUpAxis = restAxisToward(HEAD_REST, _upT) || new THREE.Vector3(0, 0, 1);\n  const headFwdAxis = restAxisToward(HEAD_REST, _fwT) || new THREE.Vector3(0, 1, 0);\n  const neckUpAxis = restAxisToward(rest.neck1, _upT) || new THREE.Vector3(0, 0, -1);\n  const neckFwdAxis = restAxisToward(rest.neck1, _fwT) || new THREE.Vector3(0, 1, 0);\n<<<END>>>\n<<<SEARCH>>>\n  // 头颈遥测（监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧）：\n  // headFwd/headUp = head 骨虎局部前/上朝向，neckFwd/neckUp = neck1 同；earTipY = 双耳骨虎局部高度，\n  // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n  // badFrames = 翻头/朝天坏帧累计，ring = 最近 8 帧坏帧计数快照（环形缓冲），frames = 总帧数。\n  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n<<<REPLACE>>>\n  // 头颈遥测（监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧）：\n  // headFwd/headUp = head 骨解剖前/上（虎局部单位向量，由 HEAD_REST 核实：骨局部+Y=前、+Z=上）；\n  // neckFwd/neckUp = neck1 解剖前/上（由 rest.neck1 核实）；earTipY = 双耳骨虎局部高度，\n  // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n  // badFrames = 真翻覆/朝天坏帧累计（解剖轴判定，正常帧不增长），ring = 最近 8 帧坏帧计数快照，frames = 总帧数。\n  const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n<<<END>>>\n<<<SEARCH>>>\n    const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n<<<REPLACE>>>\n    // mood ready 条件（监工指令 4）：恢复 _hunting——狩猎/接近时耳朵前压成 ready，不因 g45 只留 _greeting 而回退；_hunting 缺失时为安全无操作。\n    const mood = (ud._greeting || ud._hunting) ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n<<<END>>>\n<<<SEARCH>>>\n      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), state.headPitch);\n<<<REPLACE>>>\n      // 俯仰符号核实（监工指令 3）：head 骨解剖横轴=骨局部+X→虎局部-X，俯仰在虎 rest 系施加。\n      // 目标在上(wantPitch>0)需绕虎-X 正转=抬头；原 (1,0,0) 正转=低头，与眼球 uGaze(上) 相反，故取解剖横轴 (-1,0,0)。\n      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-1, 0, 0), state.headPitch);\n<<<END>>>\n<<<SEARCH>>>\n      headM = new THREE.Matrix4().compose(hPos, qHead, new THREE.Vector3(1, 1, 1));\n      // 翻头守卫：head 骨虎局部\"上\"向量倒挂（hUp.y<0.2，含 180° 翻覆）或\"前\"向量朝天（hFwd.y>0.85）\n      // 即间歇坏帧：本帧头退回 bodyA·HEAD_REST（随躯干、下巴平、耳在上），计入 headTel.badFrames。\n      const hUp = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n      const hFwd = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n      if (!Number.isFinite(hUp.y) || hUp.y < 0.2 || hFwd.y > 0.85) {\n        headTel.badFrames++;\n        headM = bodyA.clone().multiply(HEAD_REST);\n      }\n<<<REPLACE>>>\n      headM = new THREE.Matrix4().compose(hPos, qHead, new THREE.Vector3(1, 1, 1));\n      // 翻头守卫（解剖轴，监工指令 1）：head 骨解剖上=headUpAxis、解剖前=headFwdAxis（由 HEAD_REST 核实）。\n      // 正常姿态 hUp.y≈1、hFwd.y≈0，不得触发；只有真翻覆（hUp.y<0.2，含 180°）或朝天（hFwd.y>0.85）才计数并退回。\n      const hUp = headUpAxis.clone().transformDirection(headM);\n      const hFwd = headFwdAxis.clone().transformDirection(headM);\n      if (!Number.isFinite(hUp.y) || hUp.y < 0.2 || hFwd.y > 0.85) {\n        headTel.badFrames++;\n        headM = bodyA.clone().multiply(HEAD_REST);\n      }\n<<<END>>>\n<<<SEARCH>>>\n    // ---- 头颈遥测（HEAD_FIX_ON）：监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧 ----\n    if (HEAD_FIX_ON) {\n      headTel.frames++;\n      const hFwdT = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n      const hUpT = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n      headTel.headFwd = [+hFwdT.x.toFixed(3), +hFwdT.y.toFixed(3), +hFwdT.z.toFixed(3)];\n      headTel.headUp = [+hUpT.x.toFixed(3), +hUpT.y.toFixed(3), +hUpT.z.toFixed(3)];\n      const nb = bones.neck1;\n      if (nb) {\n        const nM = tigerLocal(nb, inv, new THREE.Matrix4());\n        if (nM) {\n          const nF = new THREE.Vector3(0, 0, 1).transformDirection(nM), nU = new THREE.Vector3(0, 1, 0).transformDirection(nM);\n          headTel.neckFwd = [+nF.x.toFixed(3), +nF.y.toFixed(3), +nF.z.toFixed(3)];\n          headTel.neckUp = [+nU.x.toFixed(3), +nU.y.toFixed(3), +nU.z.toFixed(3)];\n        }\n      }\n<<<REPLACE>>>\n    // ---- 头颈遥测（HEAD_FIX_ON）：监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧 ----\n    // 字段语义（监工指令 2）：headFwd/headUp = head 骨解剖前/上（虎局部单位向量）；neckFwd/neckUp = neck1 解剖前/上。\n    if (HEAD_FIX_ON) {\n      headTel.frames++;\n      const hFwdT = headFwdAxis.clone().transformDirection(headM);\n      const hUpT = headUpAxis.clone().transformDirection(headM);\n      headTel.headFwd = [+hFwdT.x.toFixed(3), +hFwdT.y.toFixed(3), +hFwdT.z.toFixed(3)];\n      headTel.headUp = [+hUpT.x.toFixed(3), +hUpT.y.toFixed(3), +hUpT.z.toFixed(3)];\n      const nb = bones.neck1;\n      if (nb) {\n        const nM = tigerLocal(nb, inv, new THREE.Matrix4());\n        if (nM) {\n          const nF = neckFwdAxis.clone().transformDirection(nM), nU = neckUpAxis.clone().transformDirection(nM);\n          headTel.neckFwd = [+nF.x.toFixed(3), +nF.y.toFixed(3), +nF.z.toFixed(3)];\n          headTel.neckUp = [+nU.x.toFixed(3), +nU.y.toFixed(3), +nU.z.toFixed(3)];\n        }\n      }\n<<<END>>>\n静态自检（未实测，待监工正式画境核验）：\n- 语法/作用域：restAxisToward 为模块级函数声明（提升可用）；headUpAxis/headFwdAxis/neckUpAxis/neckFwdAxis 在 buildTigerV3 内定义，drive 闭包可见；无未定义引用。\n- 导出签名：TIGER_V3_URL / TIGER_V3_K / upgradeTigerToV3 / revertTigerV3 均未改动。\n- 轴向：守卫与 headTel 改用 HEAD_REST/rest.neck1 核实的解剖轴；正常帧 hUp.y≈1、hFwd.y≈0，不再误触发（badFrames 应近 0）。\n- 俯仰：(-1,0,0) 使 wantPitch>0=抬头，与眼球 uGaze 方向一致；yaw 仍绕 (0,1,0) 解剖上轴，符号已核对正确。\n- 回滚：?tiger=noheadfix → HEAD_FIX_ON=false，守卫/遥测/俯仰整块失效；mood 的 _hunting 为独立小修。\n- 待验证：需 180s 实测 badFrames≪frames、headUp.y>0.2、headFwd.y 不朝天、ear>jaw、headYaw/pitch 真实变化、四肢步态与尾摆动不回退。"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -413,6 +413,19 @@\n   return outJoint.copy(S).addScaledVector(u, a).addScaledVector(v, h);\n }\n \n+/** 由骨骼 rest 矩阵核实解剖轴：返回映射到虎局部 target(上/前) 最接近的骨局部单位轴（含负向）。\n+ *  监工要求从 HEAD_REST/rest.head 核实 head 骨解剖轴；g45 误用骨局部 (0,1,0)/(0,0,1) 当上/前导致每帧误判锁头。 */\n+function restAxisToward(restM, target) {\n+  if (!restM) return null;\n+  let best = null, bestDot = -2;\n+  for (const a of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {\n+    const d = new THREE.Vector3(a[0], a[1], a[2]).transformDirection(restM);\n+    const dot = d.dot(target);\n+    if (dot > bestDot) { bestDot = dot; best = new THREE.Vector3(a[0], a[1], a[2]); }\n+  }\n+  return best;\n+}\n+\n export function upgradeTigerToV3(tiger, opts = {}) {\n   if (!tiger.userData.tigerV3Pending) tiger.userData.tigerV3Pending = buildTigerV3(tiger, opts);\n   return tiger.userData.tigerV3Pending;\n@@ -531,6 +544,15 @@\n   const P = m => (m ? new THREE.Vector3().setFromMatrixPosition(m) : new THREE.Vector3());\n   // 头骨 rest 兜底：缺 head 骨时退回旧 V1 头帧，颈/头链与须眼仍可构建\n   const HEAD_REST = rest.head || OLD.head;\n+  // ---- head/neck 解剖轴核实（监工最高优先级指令 1/2）----\n+  // 监工实测正常姿态：head 骨局部 +Z → 虎局部 +Y(上)、骨局部 +Y → 虎局部 +Z(前)。\n+  // restAxisToward 从 HEAD_REST/rest.neck1 自动核实（取映射到虎上/前最近的骨局部轴，含负向），\n+  // 守卫与 headTel 一律改用解剖轴；g45 拿骨局部 (0,1,0)/(0,0,1) 当上/前，正常姿态双双命中阈值 → 每帧锁头。\n+  const _upT = new THREE.Vector3(0, 1, 0), _fwT = new THREE.Vector3(0, 0, 1);\n+  const headUpAxis = restAxisToward(HEAD_REST, _upT) || new THREE.Vector3(0, 0, 1);\n+  const headFwdAxis = restAxisToward(HEAD_REST, _fwT) || new THREE.Vector3(0, 1, 0);\n+  const neckUpAxis = restAxisToward(rest.neck1, _upT) || new THREE.Vector3(0, 0, -1);\n+  const neckFwdAxis = restAxisToward(rest.neck1, _fwT) || new THREE.Vector3(0, 1, 0);\n   const legSpecs = ['L', 'R'].flatMap(s => [\n     { s, fore: true, g: `scap.${s}`, a: `hum.${s}`, b: `rad.${s}`, c: `mc.${s}`, paw: `fpaw.${s}` },\n     { s, fore: false, g: `hip.${s}`, a: `fem.${s}`, b: `tib.${s}`, c: `mt.${s}`, paw: `hpaw.${s}` },\n@@ -662,9 +684,10 @@\n   //   停下后归零 —— 即\"肩胛在皮下前后滑动 + 后躯摆胯\"的量化证据。\n   const girdleTel = { scapDeg: [0, 0], hipDeg: [0, 0], pelvisDeg: 0, pz: [0, 0, 0, 0], peakZ: [0, 0, 0, 0], driven: 0, frames: 0 };\n   // 头颈遥测（监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧）：\n-  // headFwd/headUp = head 骨虎局部前/上朝向，neckFwd/neckUp = neck1 同；earTipY = 双耳骨虎局部高度，\n+  // headFwd/headUp = head 骨解剖前/上（虎局部单位向量，由 HEAD_REST 核实：骨局部+Y=前、+Z=上）；\n+  // neckFwd/neckUp = neck1 解剖前/上（由 rest.neck1 核实）；earTipY = 双耳骨虎局部高度，\n   // jawY = 下颌骨虎局部高度（耳应恒高于颌）；mood/headYaw/wantPitch/hqEuler = 驱动输入；\n-  // badFrames = 翻头/朝天坏帧累计，ring = 最近 8 帧坏帧计数快照（环形缓冲），frames = 总帧数。\n+  // badFrames = 真翻覆/朝天坏帧累计（解剖轴判定，正常帧不增长），ring = 最近 8 帧坏帧计数快照，frames = 总帧数。\n   const headTel = { headFwd: [0, 0, 1], headUp: [0, 1, 0], neckFwd: [0, 0, 1], neckUp: [0, 1, 0], earTipY: [0, 0], jawY: 0, mood: '', headYaw: 0, wantPitch: 0, hqEuler: [0, 0, 0], badFrames: 0, frames: 0, ring: [] };\n   const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n   tiger.userData.tigerV3 = api;\n@@ -732,7 +755,8 @@\n     // ---- moods (from behaviour state) ----\n     const ud = tiger.userData, walking = !!ud._walking && !ud._drinking;\n     state.still = walking ? 0 : Math.min(600, state.still + dt);\n-    const mood = ud._greeting ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n+    // mood ready 条件（监工指令 4）：恢复 _hunting——狩猎/接近时耳朵前压成 ready，不因 g45 只留 _greeting 而回退；_hunting 缺失时为安全无操作。\n+    const mood = (ud._greeting || ud._hunting) ? 'ready' : ud._companion ? 'relaxed' : (ud._mode === 'drink' || ud._drinking) ? 'calm' : walking ? 'relaxed' : (state.still > 6 ? 'irritated' : 'relaxed');\n     if (mood !== state.mood) { state.mood = mood; state.moodT = 0; if (state.blinkPhase === 'idle') { state.blinkPhase = 'close'; state.blinkV = 0; } state.blinkT = 2.5 + Math.random() * 4.5; }\n     state.moodT = Math.min(600, state.moodT + dt);\n     // spine: small breathing / lateral flex with stride\n@@ -879,7 +903,9 @@\n       const pitchWant = THREE.MathUtils.clamp(Number.isFinite(wantPitch) ? wantPitch : 0, -0.32, 0.32);\n       state.headPitch = (state.headPitch ?? 0) + (pitchWant - (state.headPitch ?? 0)) * Math.min(1, dt * 3.2);\n       if (!Number.isFinite(state.headPitch)) state.headPitch = 0;\n-      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), state.headPitch);\n+      // 俯仰符号核实（监工指令 3）：head 骨解剖横轴=骨局部+X→虎局部-X，俯仰在虎 rest 系施加。\n+      // 目标在上(wantPitch>0)需绕虎-X 正转=抬头；原 (1,0,0) 正转=低头，与眼球 uGaze(上) 相反，故取解剖横轴 (-1,0,0)。\n+      headPitchQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-1, 0, 0), state.headPitch);\n     }\n     let headM;\n     if (HEAD_FIX_ON) {\n@@ -891,10 +917,10 @@\n         .multiply(headPitchQ ? look.clone().multiply(headPitchQ) : look.clone())\n         .multiply(new THREE.Quaternion().setFromRotationMatrix(HEAD_REST));\n       headM = new THREE.Matrix4().compose(hPos, qHead, new THREE.Vector3(1, 1, 1));\n-      // 翻头守卫：head 骨虎局部\"上\"向量倒挂（hUp.y<0.2，含 180° 翻覆）或\"前\"向量朝天（hFwd.y>0.85）\n-      // 即间歇坏帧：本帧头退回 bodyA·HEAD_REST（随躯干、下巴平、耳在上），计入 headTel.badFrames。\n-      const hUp = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n-      const hFwd = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n+      // 翻头守卫（解剖轴，监工指令 1）：head 骨解剖上=headUpAxis、解剖前=headFwdAxis（由 HEAD_REST 核实）。\n+      // 正常姿态 hUp.y≈1、hFwd.y≈0，不得触发；只有真翻覆（hUp.y<0.2，含 180°）或朝天（hFwd.y>0.85）才计数并退回。\n+      const hUp = headUpAxis.clone().transformDirection(headM);\n+      const hFwd = headFwdAxis.clone().transformDirection(headM);\n       if (!Number.isFinite(hUp.y) || hUp.y < 0.2 || hFwd.y > 0.85) {\n         headTel.badFrames++;\n         headM = bodyA.clone().multiply(HEAD_REST);\n@@ -923,17 +949,18 @@\n       e.updateMatrixWorld(true);\n     }\n     // ---- 头颈遥测（HEAD_FIX_ON）：监工 180s 长跑直接读 tiger.userData.tigerV3.headTel 抓间歇坏帧 ----\n+    // 字段语义（监工指令 2）：headFwd/headUp = head 骨解剖前/上（虎局部单位向量）；neckFwd/neckUp = neck1 解剖前/上。\n     if (HEAD_FIX_ON) {\n       headTel.frames++;\n-      const hFwdT = new THREE.Vector3(0, 0, 1).transformDirection(headM);\n-      const hUpT = new THREE.Vector3(0, 1, 0).transformDirection(headM);\n+      const hFwdT = headFwdAxis.clone().transformDirection(headM);\n+      const hUpT = headUpAxis.clone().transformDirection(headM);\n       headTel.headFwd = [+hFwdT.x.toFixed(3), +hFwdT.y.toFixed(3), +hFwdT.z.toFixed(3)];\n       headTel.headUp = [+hUpT.x.toFixed(3), +hUpT.y.toFixed(3), +hUpT.z.toFixed(3)];\n       const nb = bones.neck1;\n       if (nb) {\n         const nM = tigerLocal(nb, inv, new THREE.Matrix4());\n         if (nM) {\n-          const nF = new THREE.Vector3(0, 0, 1).transformDirection(nM), nU = new THREE.Vector3(0, 1, 0).transformDirection(nM);\n+          const nF = neckFwdAxis.clone().transformDirection(nM), nU = neckUpAxis.clone().transformDirection(nM);\n           headTel.neckFwd = [+nF.x.toFixed(3), +nF.y.toFixed(3), +nF.z.toFixed(3)];\n           headTel.neckUp = [+nU.x.toFixed(3), +nU.y.toFixed(3), +nU.z.toFixed(3)];\n         }\n",
+  "summary": "PLAN（可见层=tigerSkinV3.js 头骨驱动/守卫/遥测；不动占位树与解剖映射）：\n1. 证据：g45 守卫拿骨局部(0,1,0)/(0,0,1)当上/前，正常姿态 headUp=[0,.004,1]、headFwd=[-.031,1,-.004] 双命中→每帧锁头(badFrames≈frames)。\n2. 根因：head 骨解剖轴=骨局部+Z上/+Y前（监工实测+HEAD_REST核实），守卫/遥测轴向用错。\n3. 改动：新增 restAxisToward 从 HEAD_REST/rest.neck1 核实解剖轴；守卫与 headTel 改解剖轴；俯仰改绕解剖横轴(-1,0,0)令目标在上=抬头；mood 恢复 _hunting。\n4. 回滚：?tiger=noheadfix 使 HEAD_FIX_ON=false，守卫/遥测/俯仰整块失效（mood 的 _hunting 为独立小修，_hunting 缺失时安全无操作）。\n5. 验收：正式画境多视角截图+180s，badFrames 近0且≪frames、headUp.y>0.2、headFwd.y不朝天、ear>jaw、headYaw/pitch 真实变化、步态/尾不回退。待实测。",
+  "issue": {
+    "id": "tiger-skin-8",
+    "dimension": "model",
+    "title": "雪景/低姿态下虎身网格破损：幼虎被压扁拉长，母虎偶发白碎片与头面糊成一团",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "user shots: /workspace/evolution-eval/user-broken-tiger-t9u.png , user-broken-tiger-t12u.png; integrity shots under artifacts/qwen4-evolution/shots/model-integrity/",
+      "user_shots": [
+        "user-broken-tiger-t9u.png: 雪景侧视，母虎腾跃拉长、四肢不可见、肩背白碎片、头成黑白糊团；幼虎头大脱节、背黑碎片、腿细断",
+        "user-broken-tiger-t12u.png: 雪景侧视，母虎轮廓基本完整（头被裁），幼虎贴地被压扁横向拉长，背部长黑条，腿成短截，尾下垂",
+        "user-broken-tiger-t15u.png: 俯视雪景，上方虎几乎竖直立起成细长黑柱、腹腿条纹露两侧，像整只被竖起/翻转拉长；下方较小动物黑白大块趴地，头身四肢不清、尾翘，像散开扭曲"
+      ],
+      "g7_fail_observations": [
+        "雪景 walk 侧视：母虎仍横向拉长、四肢几乎不可见、肩背白碎片、头成黑白糊团",
+        "雪景 walk 俯视：母虎仍细长变形，头糊，白碎片",
+        "雪景 walk 幼虎侧视：幼虎仍头大脱节、身体挤成一团、背黑碎片",
+        "雪景 pounce 俯视：仍见竖直/拉长破损，与用户 t15u 同类",
+        "角标距母可到 ≤1m（本 overlay 上），但模型完整性未过硬门 → 不晋升"
+      ],
+      "g8_fail_observations": [
+        "页面运行时报错 fixM.applyToVector3 is not a function（蒙皮驱动异常）",
+        "雪景多机位截图仍可见母虎拉长/白碎片/头糊，或机位下虎几乎不可读",
+        "相对 g7 未通过模型完整性硬门 → 不晋升"
+      ],
+      "g9_fail_observations": [
+        "部分机位改善：snow-pounce-side 母虎与幼虎四肢/头面可读，未见明显白碎片",
+        "仍失败：snow-walk-side / walk-cub-side 仍见竖直细长柱状/头糊/幼虎黑白糊团，接近用户 t15u",
+        "cub 包围盒 spanZ 仍异常偏小（0.16）",
+        "无运行时 pageerror；但完整性硬门未过 → 不晋升"
+      ],
+      "g10_fail_observations": [
+        "snow-walk-side: mother still elongated, white shoulder shards, head blob; cub crumpled",
+        "snow-pounce-top: vertical thin-column mother + crumpled cub (user t15u class)",
+        "integrity gate FAIL; not promoted"
+      ],
+      "g11_fail_observations": [
+        "bbox maxR collapsed to ~0.09 (suspicious); only 4/110 meshes visible in diag",
+        "snow-walk-side: still elongated mother + white shards + head blob",
+        "snow-pounce-top: still vertical thin-column mother + crumpled cub (t15u class)",
+        "regression vs some g9 angles → not promoted; next parent back to g9"
+      ],
+      "g12_fail_observations": [
+        "snow-walk-side still FAIL: elongated mother, white shards, head blob, crumpled cub",
+        "snow-pounce-top/side look improved (readable tiger silhouette in those frames)",
+        "hard gate requires ALL angles/actions; walk-side still broken → not promoted"
+      ],
+      "g13_fail_observations": [
+        "snow-walk-side still elongated + white shards + head blob",
+        "snow-pounce-top still vertical thin-column mother (t15u class); cub more intact",
+        "skin-only iterates g7-g13 have not cleared hard gate"
+      ],
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "t16u": "雪景侧视母虎背脊到肩黑色长条",
+      "user_shots_extra": [
+        "t17u:母虎拧歪，背/腿侧竖大块黑片夹白碎片；幼虎趴低背竖两黑片",
+        "t18u:母虎拉歪背竖大黑白片；幼虎贴地背竖两黑片",
+        "用户:应该是模型坐标计算的问题"
+      ],
+      "live_g27_fail": [
+        "俯视扑跃关键角未采到/未过",
+        "距母3.3-5m未稳过≤3",
+        "pageerror reading x",
+        "用户t17u/t18u背上竖黑白片仍需清"
+      ],
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "live_g29_delayed": {
+        "waitMs": 45000,
+        "dist": 9.29,
+        "uiDist": [
+          "8.1m",
+          "8.6m",
+          "8.9m"
+        ],
+        "tigerSpecial": 59,
+        "note": "LIVE g29 after 45s snow: no classic explode in 3 key shots; follow FAIL; pounce-top not real pounce. User: 因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来；Qwen4笨蛋啊。"
+      },
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      },
+      "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+    },
+    "why_wrong": "用户连续三张雪景破损图：侧视腾跃碎裂、幼虎压扁贴地、俯视成竖直细长黑柱。竹林部分机位可读，破损与雪景/姿态/机位/幼虎缩放组合相关。晋升硬门槛：可见破损不得晋升。 关键：破损不是刚加载就出现，而是运行一段时间后才炸开；短时截图会误判为已修好。",
+    "goal": "多机位（侧/正/斜/随虎）× 多动作（走/跑/扑跃/落地/匍匐）× 雪景与非雪景：母虎与幼虎轮廓可辨为虎，无网格碎裂、无白/黑碎片穿插、无头身脱节、无身体异常压扁或单向拉伸；幼虎相对母虎明显更小但仍保有四肢与头尾可读。",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive"
+    },
+    "visible_effect": "雪景同框截图里一大一小两只虎均轮廓完整、条纹与四肢可读，不再出现被压扁贴地或肩背白碎片的破损。",
+    "priority": 1,
+    "risk": "高。改蒙皮/骨骼驱动可能影响已有步态；必须保留可回滚路径，并由多机位截图硬门核验。",
+    "quote_verified": true
+  },
+  "evidence": "g45监工正式画境验收未过关（已晋升验收、保留上线待本代覆盖，不记修好）：画面母虎耳朵立起、头向前、未见翻头，fps约93、零报错，状态含接近/驻足/巡游；但headTel证明翻头守卫轴向假设错误、每帧误触发把头锁死在bodyA*HEAD_REST：t=17s headFwd(骨局部(0,0,1)变换)=[-0.031,1,-0.004]、headUp(骨局部(0,1,0)变换)=[0,0.004,1]、neckFwd=[0.035,-0.998,-0.058]、neckUp=[-0.058,-0.06,0.997]、earTipY=[3.313,3.292]。即head骨解剖学上方向约等于骨局部+Z、解剖学前方向约等于骨局部+Y，g45守卫却用hUp=(0,1,0)且hUp.y<0.2、hFwd=(0,0,1)且hFwd.y>0.85判定，正常姿态必然双双命中；约115s时badFrames与frames同为10875量级，等于每帧重置，headRelD/look/headPitch全部被守卫吞掉，这是锁头不是根因修复。另g45把mood的ready条件从(_greeting||_hunting)改成只有_greeting，summary未说明，狩猎时耳朵状态可能回退。",
+  "notes": "监工最高优先级：以g45为父本只修守卫/遥测轴向与被锁死的头动，不要推翻g45的body相对头增量方向、不要回退g37/g40/g42/g44。1)先从HEAD_REST/rest.head与耳/颌/颈骨位置核实head骨解剖轴：监工实测正常姿态骨局部+Z->虎局部+Y(上)、骨局部+Y->虎局部+Z(前)，守卫与headTel必须改用解剖轴（或与HEAD_REST轴向做相对比较），正常帧badFrames不得增长，只有真翻覆/朝天才计数并退回。2)headTel改报解剖fwd/up（字段语义写清），保留earTipY/jawY/mood/headYaw/wantPitch/hqEuler/badFrames/frames。3)核实look yaw与headPitch的旋转轴与符号在新坐标系下正确（yaw绕解剖上轴、pitch绕解剖横轴），头必须能随注视/状态真实转动，下巴平、耳朵立起在下颌之上随状态动、脖子自然不拧。4)mood ready条件：恢复_hunting或在summary给出可验证理由，狩猎/接近耳朵不得无故回退。5)回滚开关?tiger=noheadfix保留。最多3个补丁块，SEARCH逐字复制全文唯一。改完报静态自检；监工正式画境多视角截图+180秒验收：badFrames应近0且远小于frames、解剖up.y正常>0.2、fwd.y不朝天、ear>jaw、headYaw/pitch有真实变化、四肢步态运动与尾巴摆动不回退，不过打回。不要搞多出来的测试网页，不要直连8081。",
+  "previewUrl": "/frontend/evo/tiger-skin-g46-mxm1ltae/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g45-mxm0ydpq/tiger.html",
+  "createdAt": "2026-12-13T16:13:00.422Z",
+  "finishedAt": "2026-12-13T16:21:23.775Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 64271
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 38,
+      "removed": 11,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T16:25:00.377Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxm218t3"
+  }
+}
