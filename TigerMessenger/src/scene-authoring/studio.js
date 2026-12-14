@@ -1,4 +1,5 @@
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
+import {mountTidalPanel} from '../system-workshop/tidal-panel.js';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r2';
 import {mountSourceService} from './source-service.js';
 import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r17';
@@ -96,8 +97,9 @@ const stylePanel=mountStylePanel({host:document.querySelector('.studio-docks'),r
 agentPanel=mountAgentPanel({host:document.querySelector('.agent'),request,getRecipe:()=>recipe,capabilities:CAPABILITIES,status,openSource:id=>learning.openSource(id),
  onInsert:cap=>change(()=>{if(!recipe.nodes.some(n=>n.id===cap.id))insertCapability(cap);selected=cap.id;}),onScanned:()=>render(),onExperience:()=>render()});
 agentPanel.generate=()=>document.querySelector('.agent-actions .primary')?.click();
+const quarters=mountTidalPanel({request,status,focus:id=>scenePicker.focus(id)});
 learning=mountLearningWorkshop({
- growth:{request,refresh:()=>scenePicker.refresh(),onPreview:async item=>{
+ growth:{request,refresh:()=>scenePicker.refresh(),onQuarter:id=>{learning.showScene();tabs.set('scene');return quarters.preview(id);},onPreview:async item=>{
   const {scene,layer}=item;
   if(views[layer]?.agent.current())throw Error('请先处理该层正在预览的候选');
   await scenePicker.focus(scene);
@@ -331,7 +333,7 @@ function goRecent(x){const t=x.target;$(t.tab)?.click();
  setTimeout(()=>{const c=document.querySelector('#capability-sidebar .cap-item[data-capability-id="'+CSS.escape(x.id)+'"]');if(!c)return;c.closest('details')?.setAttribute('open','');c.scrollIntoView({block:'center'});c.classList.add('cap-flash');setTimeout(()=>c.classList.remove('cap-flash'),2400);},700);}
 fetch(new URL('./catalog/capability-maturity.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.rows))recentMaturity=d;renderRecent();}).catch(()=>renderRecent());
 renderRecent();window.addEventListener('tm:experience',()=>renderRecent());
-const scenePicker=mountScenePicker({request,onConnect,status,onList:learning.setScenes,onChange:s=>{if(!connected)return;document.body.dataset.sceneBattle=BATTLE_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneMountain=MOUNTAIN_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneBuilding=BUILDING_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneApostles=s.id==='apostles'?'1':'0';setTimeout(()=>{objectBrowser.load();views.object?.scan();if(s.plugin==='generic'){currentSceneLabel=s.label;if(views.gscene)views.gscene.refresh();else import('../system-workshop/gscene-workshop.js?v=contract-r1').then(m=>{views.gscene=m.mountGsceneWorkshop({host:$('gscene-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneLabel:()=>currentSceneLabel});views.gscene.scan();});}
+const scenePicker=mountScenePicker({request,onConnect,status,onList:rows=>{learning.setScenes(rows);quarters.ready(rows);},onChange:s=>{quarters.select(s.id);if(!connected)return;document.body.dataset.sceneBattle=BATTLE_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneMountain=MOUNTAIN_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneBuilding=BUILDING_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneApostles=s.id==='apostles'?'1':'0';setTimeout(()=>{objectBrowser.load();views.object?.scan();if(s.plugin==='generic'){currentSceneLabel=s.label;if(views.gscene)views.gscene.refresh();else import('../system-workshop/gscene-workshop.js?v=contract-r1').then(m=>{views.gscene=m.mountGsceneWorkshop({host:$('gscene-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneLabel:()=>currentSceneLabel});views.gscene.scan();});}
  if(MOUNTAIN_SCENE_IDS.has(s.id)){const label=s.label;if(!views.mountain)import('../system-workshop/mountain-workshop.js?v=mountain-r29t').then(m=>{views.mountain=m.mountMountainWorkshop({host:$('mountain-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>label});views.mountain.scan();});}
  // R56–R60 建筑管线（building-workshop.js）：高山圣城、水晶城；候选是独立网格，已有建筑与存档不动
  if(BUILDING_SCENE_IDS.has(s.id)){if(views.building){views.building.renderScope?.();views.building.scan();}else import('../system-workshop/building-workshop.js?v=building-r1').then(m=>{m.ensureBuildingPane();views.building=m.mountBuildingWorkshop({host:$('building-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>document.querySelector('#scene option:checked')?.textContent||''});views.building.scan();});}assemblePanel?.refresh();

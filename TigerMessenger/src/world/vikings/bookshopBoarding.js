@@ -138,6 +138,7 @@ export function createBookshopBoarding({ scene, pedestrians, duke, leebai, dukeG
   };
 
   const hud = document.createElement('div');
+  hud.id = 'viking-boarding-hud';
   hud.style.cssText = 'position:fixed;left:16px;top:96px;z-index:6;background:rgba(32,24,22,.82);color:#f6e7cf;border-radius:10px;padding:6px 12px;font:13px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif;display:none;pointer-events:none';
   document.body.appendChild(hud);
   const travellers = [];   // {m, path:[world], i, ship, clone, actor}

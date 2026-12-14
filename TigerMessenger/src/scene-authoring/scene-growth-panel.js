@@ -1,4 +1,5 @@
 import { GROWTH_LAYERS, layersFor, scanGrowth, generateRecipe, verifyRecipe, growthStore } from './scene-growth.js';
+import { tidalRecipes } from '../system-workshop/tidal-panel.js';
 
 const names = { ...GROWTH_LAYERS, voxel: '体素', planet: '球系统（全局）', battle: '战役', fx: '表现',
   relief: '地貌', mountain: '山形', building: '建筑', 'apostles-terrain': '十二门徒地形' };
@@ -24,7 +25,7 @@ function badge(text) {
   return b;
 }
 
-export function mountGrowthPanel({ host, request, getExperience, refresh, onPreview, onTrace }) {
+export function mountGrowthPanel({ host, request, getExperience, refresh, onPreview, onTrace, onQuarter }) {
   const root = node('section');
   root.id = 'scene-growth';
   root.setAttribute('aria-label', '场景能力生长');
@@ -127,6 +128,19 @@ export function mountGrowthPanel({ host, request, getExperience, refresh, onPrev
     const lines = new Set(caps.flatMap(c => c.lines));
     summary.textContent = `查看场景能力树 · ${lines.size} 条线 / ${caps.length} 个可选能力（按层匹配，不代表已验证）`;
     list.replaceChildren();
+    // Authored compositions reference existing lines; they are not learned model
+    // recipes, and do not change the source nodes' certification or counts.
+    const id = selected().id, recipe = tidalRecipes[id];
+    if (recipe && onQuarter) {
+      const group = node('details');
+      group.append(node('summary',`Astra 原创组合 · ${recipe.name}`),
+        node('p',recipe.rules.join(' → ')),button('在系统工坊预览街区',()=>onQuarter(id)));
+      for (const source of recipe.sources) {
+        const cap = model.caps.find(c=>c.id===source);
+        if (cap) group.append(button('关联 · '+cap.name,()=>onTrace(source)));
+      }
+      list.append(group);
+    }
     for (const key of layers) {
       const group = node('details'), items = caps.filter(c => c.layer === key);
       group.append(node('summary', `${names[key]} · ${items.length}`));

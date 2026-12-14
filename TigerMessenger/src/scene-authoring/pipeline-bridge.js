@@ -7,6 +7,7 @@ import {playtestSceneId} from './playtest-target.js?v=playtest-r1';
 /** Studio-edit + capture-clean CSS: hide play HUD chrome while framing in the workshop. */
 const STUDIO_EDIT_CSS=`
 body.studio-edit #hud,
+body.studio-edit #viking-boarding-hud,
 body.studio-edit #rescue-campaign,
 body.studio-edit #touch-controls,
 body.studio-edit #learnpanel,
@@ -55,9 +56,33 @@ export function mountPipelineBridge(plugin){
  const baseline=plugin.settings(),store=createVersionStore(localStorage);let current=null;
  // 当前作用的场景：莫西斯湖走场景编辑插件；其余场景走通用场景插件（generic-scene.js）
  let activeScene=plugin.id;const gs=()=>activeScene===plugin.id?null:plugin.sceneAdapter?.(activeScene)||null;const edits=()=>{const g=gs();return g?g.objectEditor:plugin.objectEdits?.();};
+ let quarter=null,quarterRequest=0;
+ const clearQuarter=()=>{
+  quarterRequest++;
+  if(!quarter)return;
+  quarter.dispose();quarter=null;
+  window.parent.postMessage({type:'tm.quarter.closed'},location.origin);
+ };
  function reply(id,result,error){window.parent.postMessage({type:'tm.pipeline.reply',id,result,error},location.origin);}
  const listener=e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='tm.pipeline.command')return;const {id,action,payload}=e.data;
+ if(['open','play','scenes.focus','scenes.editor','camera.planet','cap.preview','objects.picking','objects.select'].includes(action))clearQuarter();
  try{let result;switch(action){
+ case 'quarter.preview':{
+  if(!['apostles','morris-lake'].includes(activeScene)||activeScene!==payload?.id||!document.body.classList.contains('studio-edit'))throw Error('请先进入对应实景');
+  clearQuarter();
+  const epoch=quarterRequest;
+  result=import('../system-workshop/tidal-candidate.js').then(({previewQuarter})=>{
+   if(epoch!==quarterRequest)throw Error('实景已切换');
+   quarter=previewQuarter(activeScene,payload.compact===true,plugin,clearQuarter);
+   return {sites:quarter.sites};
+  });
+  break;
+ }
+ case 'quarter.show':{
+  if(!quarter||activeScene!==payload?.id)throw Error('候选已关闭，请重新预览');
+  quarter.show(payload.on===true);result={showing:payload.on===true};break;
+ }
+ case 'quarter.revert':clearQuarter();result={closed:true};break;
  // 海面统一（world/seaStyle/seaStyle.js）：只接受样式数值，不接受代码；莫西斯湖与圣城海湾不动
  case 'sea.state':case 'sea.preview':case 'sea.compare':case 'sea.revert':case 'sea.commit':case 'sea.reset':case 'sea.cost':{
   const sea=globalThis.__tmSeaStyle;if(!sea)throw Error('海面统一模块还没加载（刷新游戏后再试）');
@@ -251,6 +276,7 @@ export function mountPipelineBridge(plugin){
  reply(id,result);
  }catch(err){reply(id,null,err.message);}};
  window.addEventListener('message',listener);return()=>{
+  clearQuarter();
   style.remove();
   document.body.classList.remove('studio-edit');
   try{setCaptureMode(false);}catch{}
