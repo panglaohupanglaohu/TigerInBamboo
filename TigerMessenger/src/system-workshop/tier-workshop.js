@@ -273,13 +273,14 @@ export function mountTierWorkshop({ host, sideHost, tier, sideTier = tier, stora
     catch (e) { setNote('扫描失败：' + e.message); }
     finally { busy = false; renderActions(); }
   }
-  async function generate() {
-    const steps = sorted().filter((n) => n.enabled && !n.pending && caps.some((c) => c.id === n.id)).map((n) => ({ id: n.id, params: n.params || {} }));
-    const waiting = pipe.nodes.filter((n) => n.pending), skipNote = waiting.length ? `（跳过 ${waiting.length} 个待完成能力）` : '';
+  async function generate(learned) {
+    // Replay only the checked recipe. Don't merge, reorder or overwrite the user's pipeline draft.
+    const steps = learned?.recipe?.steps ?? sorted().filter((n) => n.enabled && !n.pending && caps.some((c) => c.id === n.id)).map((n) => ({ id: n.id, params: n.params || {} }));
+    const waiting = pipe.nodes.filter((n) => n.pending), skipNote = learned ? '（学习配方预览，原管线不变）' : waiting.length ? `（跳过 ${waiting.length} 个待完成能力）` : '';
     if (!steps.length) { setNote(waiting.length ? `管线里只有待完成的能力（${waiting.length} 个），还没有能执行的节点；再拖入 ⚙ 能力后执行。` : '管线是空的：从左栏把 ⚙ 能力拖进来，或扫描后按 Router 建议加入。'); return; }
     busy = true; renderActions(); setNote('改造 Worker 执行中：' + steps.map((s) => caps.find((c) => c.id === s.id).name).join(' → ') + skipNote);
-    try { const c = await agent.generate({ steps, goal: pipe.goal }); finishRun(c); renderResult(c); setNote((c.verification.status === 'fail' ? '候选验证未通过：不能写入。调整参数后重试，或放弃。' : '候选已预览。确认前不会写入。') + skipNote); status(tier + ' 候选：' + c.verification.summary); }
-    catch (e) { if (run) finishRun(null, e.message); setNote('执行失败：' + e.message); }
+    try { const c = await agent.generate({ steps, goal: learned?.goal ?? pipe.goal, learned: learned?.evidence }); finishRun(c); renderResult(c); setNote((c.verification.status === 'fail' ? '候选验证未通过：不能写入。调整参数后重试，或放弃。' : '候选已预览。确认前不会写入。') + skipNote); status(tier + ' 候选：' + c.verification.summary); return c; }
+    catch (e) { if (run) finishRun(null, e.message); setNote('执行失败：' + e.message); if (learned) throw e; }
     finally { busy = false; renderActions(); }
   }
   const pickWorkshop = (cat) => cat.workshops.find((w) => w.id === tier) || (domains ? { id: tier, domains: domains.map((d) => ({ nodes: [], counts: { refactored: 0, partial: 0, original: 0 }, ...d })) } : null);

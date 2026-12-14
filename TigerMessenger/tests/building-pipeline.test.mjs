@@ -52,7 +52,8 @@ test('building layer: registered in worker-host, adapters, studio, lineage, brid
   assert.match(read('../src/pipeline-engine/worker-host.js'), /worker-adapters\.js\?v=[\w-]+/);
   assert.match(read('../src/pipeline-engine/worker-adapters.js'), /building\/capabilities\.js\?v=building-r2/);
   const studio = read('../src/scene-authoring/studio.js');
-  assert.match(studio, /building-workshop\.js\?v=building-r1/); assert.match(studio, /BUILDING_SCENE_IDS=new Set\(\['citadel','crystal'\]\)/); assert.match(studio, /buildingCaps\.some/);
+  assert.match(studio, /building-workshop\.js\?v=building-r1/); assert.match(studio, /BUILDING_SCENE_IDS=new Set\(BUILDING_SCENES\)/); assert.match(studio, /buildingCaps\.some/);
+  assert.match(read('../src/scene-authoring/scene-growth.js'), /BUILDING_SCENES = \['citadel', 'crystal'\]/);
   assert.match(read('../tools/refactor/build-capability-lineage.mjs'), /describeBuildingCapabilities\(\)\.map/);
   const bridge = read('../src/scene-authoring/pipeline-bridge.js');
   for (const c of ['probe', 'preview', 'compare', 'revert', 'commit', 'unadopt', 'camera', 'state']) assert.match(bridge, new RegExp(`case 'building\\.${c}'`), c);

@@ -1,7 +1,8 @@
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r2';
 import {mountSourceService} from './source-service.js';
-import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r16';
+import {mountLearningWorkshop} from './learning-workshop.js?v=maturity-r17';
+import {BUILDING_SCENES} from './scene-growth.js';
 import {scanPipelineText,registerScannedCapabilities} from './capability-scanner.js';
 import {CAPABILITIES,makeRecipe,validateRecipe,registerCodeCapabilities,codeMetaOf} from './pipeline-model.js';
 import {mountAgentPanel} from './agent-panel.js?v=cap-r1';
@@ -16,7 +17,7 @@ import {renderNodeDetail} from '../system-workshop/catalog-view.js?v=code-r2';
 import {mountCapabilitySidebar,makeDropZone} from '../system-workshop/capability-sidebar.js?v=cap-detail-r1';
 import {mountReacodeShelf} from '../system-workshop/reacode-shelf.js?v=rea-r1';
 import {toast,toneOf} from './ui-toast.js?v=refresh-r10';
-import {mountScenePicker} from '../system-workshop/scene-picker.js?v=sys-r16';
+import {mountScenePicker} from '../system-workshop/scene-picker.js?v=growth-r1';
 import {playtestSceneId,sceneShortName} from './playtest-target.js?v=playtest-r1';
 import {stillFirstSteps,loadPhaseIndex} from './still-first.js?v=still-r1';
 // 能力代码库：直接加载 REACodeRefactoring/src/capabilities/registry.js（学习工坊新增的能力代码，刷新即可用）
@@ -96,6 +97,17 @@ agentPanel=mountAgentPanel({host:document.querySelector('.agent'),request,getRec
  onInsert:cap=>change(()=>{if(!recipe.nodes.some(n=>n.id===cap.id))insertCapability(cap);selected=cap.id;}),onScanned:()=>render(),onExperience:()=>render()});
 agentPanel.generate=()=>document.querySelector('.agent-actions .primary')?.click();
 learning=mountLearningWorkshop({
+ growth:{request,refresh:()=>scenePicker.refresh(),onPreview:async item=>{
+  const {scene,layer}=item;
+  if(views[layer]?.agent.current())throw Error('请先处理该层正在预览的候选');
+  await scenePicker.focus(scene);
+  if(!await waitFor(()=>!!views[layer],20000)||window.__tmCurrentScene!==scene)throw Error('场景或工坊未就绪');
+  const result=await views[layer].generate(item);
+  if(!result?.previewed||result.preview?.ok===false)throw Error(result?.preview?.reason||'预览未得到回执');
+  learning.showScene();
+  tabs.set(layer==='object'?'object':'scene');
+  status(`已复用「${item.recipe.name}」预览 · 未写入，可对照或放弃`);
+ }},
  getCapabilities:()=>[...CAPABILITIES.filter(c=>c.code),...objectCaps,...planetCaps,...gsceneCaps],
  // 学习工坊「能力成长」：系统里真正能执行的能力、它们的执行经验、管线里放了却不能执行的节点
  getExecutables:()=>[...CAPABILITIES.filter(SCENE_EXEC).map(c=>({id:c.id,name:c.name,tier:'scene',clips:sceneClips(c),modules:(c.provenance?.modules||[]).map(m=>m.path)})),...gsceneCaps.map(c=>({...c,tier:'scene'})),...battleCaps.map(c=>({...c,tier:'scene'})),...mountainCaps.map(c=>({...c,tier:'scene',modules:(c.sources||[]).filter(x=>x.includes('REACodeRefactoring/')).map(x=>x.split('REACodeRefactoring/')[1])})),...fxCaps.map(c=>({...c,tier:'scene',modules:(c.sources||[]).filter(x=>x.includes('REACodeRefactoring/')).map(x=>x.split('REACodeRefactoring/')[1])})),...apostlesCaps.map(c=>({...c,tier:'scene'})),...lightlifeCaps.map(c=>({...c,tier:'scene'})),...reliefCaps.map(c=>({...c,tier:'scene'})),...buildingCaps.map(c=>({...c,tier:'scene'})),...planetCaps.map(c=>({...c,tier:'planet'})),...objectCaps.map(c=>({...c,tier:'object'}))],
@@ -130,7 +142,7 @@ const openSource=id=>learning.openSource(id);
 const SCENE_EXEC=c=>['editor','live','code'].includes(c.mode);
 const sceneClips=c=>[...new Set([...(c.sourceVideos||[]),...(c.provenance?.records||[]).map(r=>r.id)].map(String).filter(id=>/^\d{16,20}$/.test(id)))];
 let tabs=null,planetCaps=[],objectCaps=[],gsceneCaps=[],battleCaps=[],mountainCaps=[],fxCaps=[],apostlesCaps=[],lightlifeCaps=[],reliefCaps=[],buildingCaps=[],currentSceneLabel='';const views={};
-const BATTLE_SCENE_IDS=new Set(['apostles','moss','citadel','bookshop']);const MOUNTAIN_SCENE_IDS=new Set(['citadel']);const BUILDING_SCENE_IDS=new Set(['citadel','crystal']);
+const BATTLE_SCENE_IDS=new Set(FOCUS_LAYERS.battle.scenes);const MOUNTAIN_SCENE_IDS=new Set(FOCUS_LAYERS.mountain.scenes);const BUILDING_SCENE_IDS=new Set(BUILDING_SCENES);
 const sidebar=mountCapabilitySidebar($('capability-sidebar'),{sceneLayers:LAYERS,getTier:()=>tabs?.tier||initialTier||'scene',
  sources:{scene:()=>[...CAPABILITIES.filter(SCENE_EXEC).map(c=>({id:c.id,name:c.name,description:c.description,group:classifyCapability(c)[0],clips:sceneClips(c),modules:(c.provenance?.modules||[]).map(m=>m.path)})),...gsceneCaps.map(c=>({...c,id:c.id,name:c.name+'（通用场景）',description:c.does,group:c.domain==='atmosphere'?'light':'world'})),...battleCaps.map(c=>({...c,name:c.name+'（战役）',description:c.does,group:'combat',domain:'battle'})),...mountainCaps.map(c=>({...c,name:c.name+'（山形）',description:c.does,group:'terrain',domain:'mountain'})),...fxCaps.map(c=>({...c,name:c.name+'（表现层）',description:c.does,group:{campaign:'combat',camera:'world','water-effects':'water','ui-decoration':'effects',tools:'foundation'}[c.line]||'world',domain:'fx'})),...lightlifeCaps.map(c=>({...c,name:c.name+'（光影与生命）',description:c.does,group:'light',domain:'lightlife'})),...apostlesCaps.map(c=>({...c,name:c.name+'（十二门徒地形）',description:c.does,group:'terrain',domain:'apostles-terrain'})),...reliefCaps.map(c=>({...c,name:c.name+'（地貌管线）',description:c.does,group:'terrain',domain:'relief'})),...buildingCaps.map(c=>({...c,name:c.name+'（建筑）',description:c.does,group:'building',domain:'building'}))],
   planet:()=>planetCaps,object:()=>objectCaps},
@@ -149,7 +161,7 @@ const focusFor=ids=>{for(const [k,l] of Object.entries(FOCUS_OF)){const caps=l()
 const TIER_CN={planet:'球系统',scene:'场景',object:'物件'};
 const waitFor=async(ok,ms)=>{const end=Date.now()+ms;while(Date.now()<end&&!ok())await new Promise(r=>setTimeout(r,60));return ok();};
 // 子管线的「家」：当前场景跑不了这类能力（建筑 / 十二门徒地形 / 通用场景 / 光影与生命）就自动切到能跑的场景，等子管线挂载后再加入
-const SCENE_HOME={building:{caps:()=>buildingCaps,scenes:['citadel','crystal'],name:'建筑'},apostlesTerrain:{caps:()=>apostlesCaps,scenes:['apostles'],name:'十二门徒地形'},gscene:{caps:()=>gsceneCaps,scenes:null,name:'通用场景'},lightlife:{caps:()=>lightlifeCaps,scenes:null,name:'光影与生命'}};
+const SCENE_HOME={building:{caps:()=>buildingCaps,scenes:BUILDING_SCENES,name:'建筑'},apostlesTerrain:{caps:()=>apostlesCaps,scenes:['apostles'],name:'十二门徒地形'},gscene:{caps:()=>gsceneCaps,scenes:null,name:'通用场景'},lightlife:{caps:()=>lightlifeCaps,scenes:null,name:'光影与生命'}};
 async function ensureSceneHome(ids){
   for(const [key,h] of Object.entries(SCENE_HOME)){const caps=h.caps();if(!(ids.length&&ids.every(id=>caps.some(c=>c.id===id))))continue;
     const sel=$('scene'),cur=window.__tmCurrentScene,home=s=>h.scenes?h.scenes.includes(s):s!=='morris-lake';if(views[key]&&home(cur))return true;   // 莫西斯湖是体素场景、没有 REA 根对象：通用子管线（光影与生命 / 通用场景）挂在上面也跑不了，要切走
@@ -319,7 +331,7 @@ function goRecent(x){const t=x.target;$(t.tab)?.click();
  setTimeout(()=>{const c=document.querySelector('#capability-sidebar .cap-item[data-capability-id="'+CSS.escape(x.id)+'"]');if(!c)return;c.closest('details')?.setAttribute('open','');c.scrollIntoView({block:'center'});c.classList.add('cap-flash');setTimeout(()=>c.classList.remove('cap-flash'),2400);},700);}
 fetch(new URL('./catalog/capability-maturity.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.rows))recentMaturity=d;renderRecent();}).catch(()=>renderRecent());
 renderRecent();window.addEventListener('tm:experience',()=>renderRecent());
-mountScenePicker({request,onConnect,status,onChange:s=>{if(!connected)return;document.body.dataset.sceneBattle=BATTLE_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneMountain=MOUNTAIN_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneBuilding=BUILDING_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneApostles=s.id==='apostles'?'1':'0';setTimeout(()=>{objectBrowser.load();views.object?.scan();if(s.plugin==='generic'){currentSceneLabel=s.label;if(views.gscene)views.gscene.refresh();else import('../system-workshop/gscene-workshop.js?v=contract-r1').then(m=>{views.gscene=m.mountGsceneWorkshop({host:$('gscene-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneLabel:()=>currentSceneLabel});views.gscene.scan();});}
+const scenePicker=mountScenePicker({request,onConnect,status,onList:learning.setScenes,onChange:s=>{if(!connected)return;document.body.dataset.sceneBattle=BATTLE_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneMountain=MOUNTAIN_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneBuilding=BUILDING_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneApostles=s.id==='apostles'?'1':'0';setTimeout(()=>{objectBrowser.load();views.object?.scan();if(s.plugin==='generic'){currentSceneLabel=s.label;if(views.gscene)views.gscene.refresh();else import('../system-workshop/gscene-workshop.js?v=contract-r1').then(m=>{views.gscene=m.mountGsceneWorkshop({host:$('gscene-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneLabel:()=>currentSceneLabel});views.gscene.scan();});}
  if(MOUNTAIN_SCENE_IDS.has(s.id)){const label=s.label;if(!views.mountain)import('../system-workshop/mountain-workshop.js?v=mountain-r29t').then(m=>{views.mountain=m.mountMountainWorkshop({host:$('mountain-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>label});views.mountain.scan();});}
  // R56–R60 建筑管线（building-workshop.js）：高山圣城、水晶城；候选是独立网格，已有建筑与存档不动
  if(BUILDING_SCENE_IDS.has(s.id)){if(views.building){views.building.renderScope?.();views.building.scan();}else import('../system-workshop/building-workshop.js?v=building-r1').then(m=>{m.ensureBuildingPane();views.building=m.mountBuildingWorkshop({host:$('building-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>document.querySelector('#scene option:checked')?.textContent||''});views.building.scan();});}assemblePanel?.refresh();

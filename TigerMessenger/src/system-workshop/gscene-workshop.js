@@ -4,6 +4,7 @@
  * 旁边是这个场景的「风格（逐个材质）」和「草稿 / 定稿」面板（参考 GenAIWorkPipeline：交付前人工确认，定稿 = 游戏启动用的版本）。
  */
 import { describeGsceneCapabilities } from './gscene/capabilities.js?v=contract-r2';
+import { scopeMaterials } from '../scene-authoring/scene-growth.js';
 import { mountTierWorkshop } from './tier-workshop.js?v=preload-r3';
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
@@ -61,7 +62,11 @@ export function mountGsceneWorkshop({ host, sideHost, request, openSource, statu
       experienceKey: 'gscene',
       transformUrl: new URL('./gscene/transform-worker.js?v=engine-r1', import.meta.url), verifyUrl: new URL('./gscene/verify-worker.js?v=contract-r1', import.meta.url),
       hooks: {
-        input: async () => (await request('gscene.style.get')).materials,
+        input: async learned => {
+          const state = await request('gscene.style.get');
+          if (learned && (state.previewing || state.scene !== globalThis.__tmCurrentScene)) throw Error('请先处理现有预览并确认目标场景');
+          return learned ? scopeMaterials(state.materials) : state.materials;
+        },
         scanMsg: (materials) => ({ materials }),
         runMsg: (materials, steps) => ({ materials, steps }),
         verifyMsg: (materials, scan, run) => ({ materials, colors: run.colors, steps: run.report }),

@@ -79,9 +79,14 @@ function sample(t) {
   return { chart, half, site, meshes, tris, clipped };
 }
 
-export function probeLightLife({ id } = {}) {
+export function probeLightLife({ id, sampleOnly = false } = {}) {
   const t = globalThis.__tmSceneTargets?.().find((x) => x.id === id);
   if (!t?.dir || !t?.root) return { ok: false, reason: `场景 ${id} 未注册或没有根对象` };
+  // Learning needs a fresh copy; switching the workshop probe would revert an active preview.
+  if (sampleOnly) {
+    if (cur?.plan) return { ok: false, reason: '请先处理光影与生命工坊正在预览的候选' };
+    return { ok: true, id, site: sample(t).site };
+  }
   if (cur && cur.id !== id) revertLightLife();
   if (!cur) { const t0 = performance.now(), s = sample(t); cur = { id, label: t.label || id, ...s, ms: Math.round(performance.now() - t0), swapped: [], life: null, comparing: false, raf: 0 }; }
   const c = cur, land = c.site.h.filter((v) => v > 0).length, build = c.site.kind.filter((k) => k === 2).length;

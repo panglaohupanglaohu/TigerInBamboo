@@ -9,7 +9,7 @@ import { viewerTitle } from '../scene-authoring/playtest-target.js?v=playtest-r1
 const $ = (id) => document.getElementById(id);
 const TAG = { workbench: '完整插件', generic: '通用插件', 'morris-target': '通用插件 + 构建面板', 'editor:citadel': '通用插件 + 构建面板', 'editor:crystal': '通用插件 + 构建面板', view: '仅查看' };
 
-export function mountScenePicker({ request, onConnect, status, onChange }) {
+export function mountScenePicker({ request, onConnect, status, onChange, onList }) {
   const select = $('scene'), hint = select.parentElement.querySelector('span');
   const editorB = document.createElement('button'); editorB.type = 'button'; editorB.textContent = '打开构建面板'; editorB.hidden = true; select.after(editorB);
   let scenes = [{ id: 'morris-lake', label: '莫西斯湖 · 湖上建筑群', edit: 'workbench' }];
@@ -47,12 +47,24 @@ export function mountScenePicker({ request, onConnect, status, onChange }) {
   select.onchange = async () => {
     const id = select.value, prev = window.__tmCurrentScene;
     window.__tmCurrentScene = id; reflect();
-    try { await request(id === 'morris-lake' ? 'open' : 'scenes.focus', { id }); status?.(`实景切到：${current().label}`); }
+    try {
+      const result = await request(id === 'morris-lake' ? 'open' : 'scenes.focus', { id });
+      if (result?.active && result.active !== id) throw Error('场景适配器尚未就绪');
+      status?.(`实景切到：${current().label}`);
+      return current().id === id;
+    }
     catch (e) { window.__tmCurrentScene = prev; render(); status?.('切换场景失败：' + e.message); }
   };
   editorB.onclick = () => request('scenes.editor', { id: window.__tmCurrentScene }).then((r) => status?.('已打开构建面板：' + (r?.label || ''))).catch((e) => status?.(e.message));
   // 游戏连上时其余场景可能还在加载（main.js 稍后才登记场景表）：轮询到列表稳定；点开下拉时也刷新一次
-  const refresh = async () => { const list = await request('scenes.list'); if (Array.isArray(list) && list.length && list.length !== scenes.length) { scenes = list; render(); } return list?.length || 0; };
+  const refresh = async () => {
+    const list = await request('scenes.list');
+    if (Array.isArray(list) && list.length) {
+      if (JSON.stringify(list) !== JSON.stringify(scenes)) { scenes = list; render(); }
+      onList?.(list);
+    }
+    return list?.length || 0;
+  };
   onConnect.push(async () => {
     for (let i = 0; i < 40; i++) {
       try { if ((await refresh()) > 1) return; } catch {}
@@ -61,5 +73,9 @@ export function mountScenePicker({ request, onConnect, status, onChange }) {
   });
   select.addEventListener('focus', () => refresh().catch(() => {}));
   render();
-  return { current };
+  return { current, refresh, async focus(id) {
+    if (!scenes.some(s => s.id === id)) throw Error('此场景尚未载入');
+    select.value = id;
+    if (!await select.onchange()) throw Error('场景切换未完成，未复用配方');
+  } };
 }

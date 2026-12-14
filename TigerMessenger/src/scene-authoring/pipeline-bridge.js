@@ -96,6 +96,29 @@ export function mountPipelineBridge(plugin){
  case 'gscene.drafts.remove':{const g=gs();if(!g)throw Error('当前不是通用插件场景');result=g.drafts.remove(String(payload?.id||''));break;}
  case 'scenes.status':{const id=String(payload?.id||activeScene);if(id===plugin.id){result={scene:id,label:plugin.name,plugin:'workbench',checks:[{name:'场景编辑插件',passed:true,detail:'体素建造 / 物件 / 风格 / 草稿 / 定稿'},{name:'物件登记',passed:listSceneObjects().length>0,detail:listSceneObjects().length+' 个对象'}]};break;}const g=plugin.sceneAdapter?.(id);if(!g)throw Error('这个场景还没有根对象，无法接入');result=g.status();break;}
  case 'scenes.list':result=plugin.listScenes?.()||[{id:plugin.id,label:plugin.name,edit:'workbench'}];break;
+ // Read the requested scene, never fall back to the editor's active scene or change its camera.
+ case 'scenes.sample':{
+  const id=payload?.id;
+  if(!plugin.listScenes?.().some(s=>s.id===id))throw Error('场景尚未登记');
+  const adapter=id===plugin.id?null:plugin.sceneAdapter?.(id);
+  if(payload.layer==='object'){
+   const ed=id===plugin.id?plugin.objectEdits?.():adapter?.objectEditor;
+   if(!ed)throw Error('场景没有物件适配器');
+   result={scene:id,rows:ed.layout().map(r=>({...r,outOfScope:false}))};
+  }else if(payload.layer==='gscene'&&adapter){
+   const state=adapter.style.state();
+   if(state.previewing)throw Error('请先处理该场景正在预览的风格候选');
+   result={scene:state.scene,rows:state.materials};
+  }else if(payload.layer==='lightlife'&&adapter){
+   result=import('../world/rea/lightlifeCandidate.js?v=light-r66').then(async m=>{
+    await waitTmScene();
+    const r=m.probeLightLife({id,sampleOnly:true});
+    if(!r.ok)throw Error(r.reason);
+    return {scene:r.id,site:r.site};
+   });
+  }else throw Error('场景没有此采样层');
+  break;
+ }
  case 'scenes.focus':{if(typeof plugin.frameScene!=='function')throw Error('此插件不支持场景切换');const id=String(payload?.id||'');if(!/^[\w:-]{1,64}$/.test(id))throw Error('场景 id 无效');document.getElementById('start-btn')?.click();setGroup(null);document.body.classList.add('studio-edit');setCaptureMode(true);if(id!==plugin.id){activeScene=plugin.sceneAdapter?.(id)?id:plugin.id;}else activeScene=plugin.id;result={...plugin.frameScene(id,{preserveCamera:payload?.preserveCamera===true}),active:activeScene};break;}
  case 'scenes.editor':{const id=String(payload?.id||'');if(!/^[\w:-]{1,64}$/.test(id))throw Error('场景 id 无效');result=plugin.openSceneEditor?.(id);break;}
  case 'planet.state':result=plugin.planetState?.()||null;break;

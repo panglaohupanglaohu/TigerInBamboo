@@ -4,6 +4,7 @@ import {renderCapabilityMap} from '../../../townscaper-web/REACodeRefactoring/sr
 import {renderCapabilityTree} from '../../../townscaper-web/REACodeRefactoring/src/ui/capability-tree.js?v=maturity-r3';
 import {buildCapabilityEvolution} from '../../../townscaper-web/REACodeRefactoring/src/core/capability-evolution.js';
 import {decoratePhaseCards} from './learning-phase-status.js?v=phase-r2';
+import {mountGrowthPanel} from './scene-growth-panel.js';
 import {onCatalogChange,loadCatalog} from '../system-workshop/catalog-view.js?v=code-r2';
 import {renderCodeLibrary} from './code-library-view.js';
 import {renderReacodeLedger} from './reacode-ledger-view.js?v=ledger-r1';
@@ -21,7 +22,7 @@ import {BRANCHES,buildLineIndex,groupByLine,shortLine,linePaths} from './learnin
 import {renderLearningFlow,renderVideoWalk,renderRebuilt} from './learning-flow.js?v=flow-r8';
 import {createVerdictStore} from './video-verdicts.js?v=verdict-r1';
 // Reuse current REACodeRefactoring data; never copy the stale sidebar snapshot.
-export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}),onAddCapability=()=>{},onLocateCapability=()=>{},onAddCode=null,getCapabilities=()=>[],onUseCombination=()=>{},getExecutables=()=>[],getExperience=()=>({}),getDemand=()=>[],onUseExecutable=null,onUseGoal=null,experienceStore=null}={}){
+export function mountLearningWorkshop({growth,getUsage=()=>({present:false,adapters:[]}),onAddCapability=()=>{},onLocateCapability=()=>{},onAddCode=null,getCapabilities=()=>[],onUseCombination=()=>{},getExecutables=()=>[],getExperience=()=>({}),getDemand=()=>[],onUseExecutable=null,onUseGoal=null,experienceStore=null}={}){
  const host=document.getElementById('learning-workshop'),root=new URL('../townscaper-web/REACodeRefactoring/',location.href);const VIEWS=[['flow','学习管线'],['video','逐个视频'],['rebuilt','重构出的能力'],['map','能力地图'],['tree','能力树'],['lineage','队列与闭环'],['roadmap','需求与能力组合'],['radar','✦ 智能体资产雷达'],['evolution','时间线与能力演进'],['pipeline','方法登记·按能力线'],['videos','视频与笔记'],['ledger','REACode 全集·标注重构'],['code','重构库模块明细'],['architecture','模块职责·按能力线'],['inventory','源码归类与差距'],['files','全目录重构状态']];
  // r63：一条学习管线、四个阶段。首屏是「视频 → 初学 REACode → 重构能力 → 能力树」连线视图；其余视图按它属于哪一段归位，不再有「总览 / 补学嫁接 / 代码对账」这类交叉页签
  const STAGES=[['flow','学习管线','视频（看到的效果）→ 初学 REACode（第一次学会）→ 重构能力（重新构造出来的能力）→ 能力树（可执行能力接系统工坊）。点任一节点顺着连线双向追溯；「逐个视频」一页看一条完整链条。',['flow','video'],['pipeline']],
@@ -61,6 +62,10 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
  host.append(metrics,nav,sub,search,stats,content);
  const progressSection=host.querySelector('#learning-progress');for(const node of [metrics,nav,sub,search,stats,content])host.insertBefore(node,progressSection);
  let fileRender=null,evolutionState=null,model=null,modelError=null,flowQuery='';
+ const panel=growth&&mountGrowthPanel({...growth,host,getExperience,onTrace:id=>{
+   flowFocus={type:'cap',id};flowQuery='';mode='flow';render();content.scrollIntoView({block:'start'});
+ }});
+ if(panel)sub.before(host.querySelector('#scene-growth'));
  const verdictStore=createVerdictStore({catalogUrl:new URL('./catalog/video-verdicts.json',import.meta.url).href});
  const qs=new URLSearchParams(location.search);let flowGroup=['branch','line','round'].includes(qs.get('learningGroup'))?qs.get('learningGroup'):'branch',flowPhase=['still','motion'].includes(qs.get('learningPhase'))?qs.get('learningPhase'):'all',walkVideo=qs.get('video'),flowFocus=(f=>f==='all'?null:f&&f.includes(':')?{type:f.slice(0,f.indexOf(':')),id:f.slice(f.indexOf(':')+1)}:undefined)(qs.get('learningFocus'));
  const viewName=Object.fromEntries(VIEWS),stageTabs=[],tabs=[];
@@ -121,7 +126,8 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
   };
   if(mode==='tree'){
    renderCapabilityTree(content,{evolution:buildCapabilityEvolution(data.learn,data.pipeline),modules:codeCatalog?.modules||[],alignment:codeCatalog?.alignment||[],executables:getExecutables(),experience:getExperience(),demand:getDemand(),consumers:sceneConsumers,jev:treeJev,maturity:treeMaturity,line:lineageLine,
-    onState:s=>{lineageLine=s.line;},onUse:onUseExecutable?x=>{onUseExecutable(x);}:null,onUseGoal:onUseGoal?g=>{onUseGoal(g);}:null,onOpenLine:id=>{lineageLine=id;mode='map';render();}});
+    onState:s=>{lineageLine=s.line;panel?.annotate();},onUse:onUseExecutable?x=>{onUseExecutable(x);}:null,onUseGoal:onUseGoal?g=>{onUseGoal(g);}:null,onOpenLine:id=>{lineageLine=id;mode='map';render();}});
+   panel?.annotate();
    renderTechConstellation(content,{evolution:buildCapabilityEvolution(data.learn,data.pipeline),modules:codeCatalog?.modules||[],alignment:codeCatalog?.alignment||[],executables:getExecutables(),experience:getExperience(),demand:getDemand(),consumers:sceneConsumers,jev:treeJev},{onPick:id=>{const row=content.querySelector(`.ctree [data-line="${CSS.escape(id)}"]`);row?.click();row?.scrollIntoView({block:'center',behavior:'smooth'});}});
   }else if(mode==='map'){
    renderCapabilityMap(content,{evolution:buildCapabilityEvolution(data.learn,data.pipeline),modules:codeCatalog?.modules||[],alignment:codeCatalog?.alignment||[],executables:getExecutables(),experience:getExperience(),demand:getDemand(),consumers:sceneConsumers,consumer:lineageConsumer,line:lineageLine,
@@ -180,6 +186,7 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
   if(mode==='flow')renderLearningFlow(content,{...opts,focus:flowFocus,query:flowQuery,group:flowGroup,phase:flowPhase,onGroup:g=>{flowGroup=g;render();},onPhase:ph=>{flowPhase=ph;render();},onFocus:toFocus,onWalk:id=>{walkVideo=id||walkVideo;mode='video';render();}});
   else if(mode==='video'){const r=renderVideoWalk(content,{...opts,verdicts:verdictStore,videoId:walkVideo,onNav:id=>{walkVideo=id;render();host.scrollIntoView({block:'start'});},onFocus:toFocus});walkVideo=r.id;}
   else renderRebuilt(content,{...opts,query:flowQuery,onFocus:toFocus});
+  panel?.annotate();
   setUrl();
  }
  search.oninput=render;
@@ -189,7 +196,7 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
  // P7 逐视频裁决：catalog 里已写回的 + 本机未写回的；⑧ 只由用户点击产生
  verdictStore.load().then(()=>{if(mode==='video'&&model&&!host.hidden)render();});
  // 场景消费清单（tools/refactor/scan-scene-consumers.mjs 生成）：能力网的场景诊断用
- fetch(new URL('./catalog/learning-pipeline.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(d=>{model=d;refreshMeta();if(['flow','video','rebuilt'].includes(mode)&&!host.hidden)render();}).catch(e=>{modelError=e.message;refreshMeta();if(['flow','video','rebuilt'].includes(mode)&&!host.hidden)render();});
+ fetch(new URL('./catalog/learning-pipeline.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(d=>{model=d;refreshMeta();panel?.setModel(d);if(['flow','video','rebuilt'].includes(mode)&&!host.hidden)render();}).catch(e=>{modelError=e.message;refreshMeta();if(['flow','video','rebuilt'].includes(mode)&&!host.hidden)render();});
  // R23 九级成熟度（tools/refactor/build-capability-maturity.mjs 生成）：没有这份文件时树照常显示，只是不标级别
  fetch(new URL('./catalog/capability-maturity.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.rows)){treeMaturity=d;refreshMeta();if(mode==='tree'&&loaded&&!host.hidden)render();}}).catch(()=>{});
  fetch(new URL('./catalog/reacode-file-status.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Number.isFinite(d?.total)){fileStatus={total:d.total,generatedAt:d.generatedAt};refreshMeta();}}).catch(()=>{});
@@ -205,5 +212,5 @@ export function mountLearningWorkshop({getUsage=()=>({present:false,adapters:[]}
  window.addEventListener('tm.learning.radar',()=>{mode='radar';activate(true);});
  window.addEventListener('tm.learning.roadmap',()=>{mode='roadmap';search.value='';activate(true);});
  sceneTab.onclick=()=>activate(false);learnTab.onclick=()=>activate(true);activate(location.hash==='#learning');
- return {async openSource(query,section='pipeline'){activate(true);await ensure();mode=section;search.value=query;render();},refresh:render,showScene:()=>activate(false)};
+ return {setScenes:panel?.setScenes,async openSource(query,section='pipeline'){activate(true);await ensure();mode=section;search.value=query;render();},refresh:render,showScene:()=>activate(false)};
 }

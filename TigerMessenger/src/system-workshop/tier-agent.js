@@ -38,27 +38,40 @@ export function createTierAgent({ tier, transformUrl, verifyUrl, capabilities, h
 
   return {
     log, watchdog: dog, experience: exp,
-    async scan() {
+    async scan(learned) {
       emit({ type: 'phase', phase: 'scan' });
-      const localInput=await hooks.input();const scope=context();
+      const localInput=await hooks.input(learned);const scope=context();
       const localScan = await withRetry(transform, { type: 'scan', ...hooks.scanMsg(localInput), context:scope }, T.scan, emit);
       assertEngineContext(scope,context());input=localInput;scan=localScan;scanInputs.set(localScan,localInput);emit({ type: 'phase', phase: 'scanned', count: scan.matches.reduce((a, m) => a + m.count, 0) });
       return scan;
     },
     route: (goal, selected) => routeByKeywords(goal, capabilities, scan?.matches || [], selected),
     lastScan: () => scan,
-    async generate({ steps, goal = '' }) {
+    async generate({ steps, goal = '', learned }) {
       if(generating)throw Error('PipeLineEngine正在生成候选');generating=true;try{
       if (!steps.length) throw new Error('管线里没有启用的可执行能力节点');
+      if (learned && current) throw Error('请先处理工坊中正在预览的候选');
       if (current) await this.discard();
-      const baselineScan=await this.scan();const scope=context();const baseline=scanInputs.get(baselineScan);
+      const baselineScan=await this.scan(learned);const scope=context();const baseline=scanInputs.get(baselineScan);
       emit({ type: 'phase', phase: 'transform', steps: steps.map((s) => s.id) });
       const run = await withRetry(transform, { type: 'run', ...hooks.runMsg(baseline, steps), context:scope }, T.run, emit);
       await validateEngineOutput(run);emit({ type: 'phase', phase: 'verify' });
       const verification = await withRetry(verifier, hooks.verifyMsg(baseline, baselineScan, run, steps), T.verify, emit);
+      if (learned && (run.engine.planHash !== learned.planHash || run.engine.inputHash !== learned.inputHash ||
+        verification.status !== 'pass' || !verification.checks?.length || verification.checks.some(c => c.status !== 'pass') ||
+        run.report.some(r => r.status !== 'applied'))) throw Error('作用范围、样本或验证结果变化，请重新验证配方');
       assertExecutionScope(run.engine,context());current = { id: tier + '-' + Date.now().toString(36), goal, steps:run.engine.steps, input:baseline, run, engine:run.engine, report: run.report, verification };
       emit({ type: 'phase', phase: 'preview' });
-      current.preview = await hooks.preview(current);current.previewed=true;
+      try {
+        current.preview = await hooks.preview(current);
+        if (learned && !(current.preview?.ok === true || current.preview?.previewing > 0)) {
+          throw Error(current.preview?.reason || '工坊没有预览任何目标');
+        }
+        current.previewed = true;
+      } catch (e) {
+        if (learned) current = null;
+        throw e;
+      }
       remember(rowOf(current, 'previewed'));
       emit({ type: 'phase', phase: 'review', status: verification.status });
       return current;
