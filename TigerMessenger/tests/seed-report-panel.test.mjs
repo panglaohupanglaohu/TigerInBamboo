@@ -14,16 +14,16 @@ test('要不要挂：登记了才挂；山形 auto 不挂（R28 自带）；体�
 test('tier-workshop：seedReport 默认 auto，按 storageKey || tier 找登记；面板放在侧栏「来源详情」之前', () => {
   const s = read('../src/system-workshop/tier-workshop.js');
   assert.match(s, /seedReport = 'auto' \}\) \{/);
-  assert.match(s, /import\('\.\/seed-report-panel\.js\?v=seeds-r63'\)/);
+  assert.match(s, /import\('\.\/seed-report-panel\.js\?v=seeds-r64'\)/);
   assert.match(s, /key: so\.layer \|\| storageKey \|\| tier/);
   assert.match(s, /side\.insertBefore\(p\.root, detail\)/);
 });
 
-test('同一模块同一版本号：面板 / Worker / 登记表都引 seed-report.js?v=seeds-r61、seed-layers.js?v=seeds-r61；Worker 用 seeds-r62', () => {
+test('同一模块同一版本号：面板 / Worker / 登记表都引 seed-report.js?v=seeds-r61、seed-layers.js?v=seeds-r62；Worker 用 seeds-r63', () => {
   const panel = read('../src/system-workshop/seed-report-panel.js'), worker = read('../src/system-workshop/seed-report-worker.js'), layers = read('../src/system-workshop/seed-layers.js');
-  for (const s of [panel, worker]) { assert.match(s, /seed-layers\.js\?v=seeds-r61/); assert.match(s, /seed-report\.js\?v=seeds-r61/); }
+  for (const s of [panel, worker]) { assert.match(s, /seed-layers\.js\?v=seeds-r62/); assert.match(s, /seed-report\.js\?v=seeds-r61/); }
   assert.match(layers, /seed-report\.js\?v=seeds-r61/);
-  assert.match(panel, /seed-report-worker\.js\?v=seeds-r62/);
+  assert.match(panel, /seed-report-worker\.js\?v=seeds-r63/);
   assert.doesNotMatch(panel, /localStorage/); assert.doesNotMatch(worker, /localStorage/);
 });
 
