@@ -4087,13 +4087,25 @@ function shapeBaiqinTerrace(rock) {
     const x=p.x-mid.x,z=p.z-mid.z;
     const top=THREE.MathUtils.smoothstep(p.y,bounds.max.y-1.85,bounds.max.y-.65);
     const u=x-.94+.13*z,w=z+.14-.16*u;
-    // Two irregular breaks of slope, with a broad perch on the upper ledge.
-    const r=Math.max(Math.abs(u)*.94,Math.abs(w)*.84,Math.abs(u*.68+w*.59),Math.abs(u*.72-w*.62));
-    const flank=THREE.MathUtils.clamp((1.41-r)/.78,0,1);
-    const shelf=Math.max(0,1-Math.abs(u+.45)*.68-Math.abs(w-.76)*.91);
-    const seam=Math.sin(11*w-5*u)+.52*Math.cos(19*w+3*u);
-    const rise=1.23*flank+flank*(1-flank)*(.45*seam+.36*u)+.36*shelf;
-    const shade=1+flank*(1-flank)*(.38*seam-.24);
+    // Oblique fracture planes terminate at different heights. A broken
+    // shoulder runs down to the left and a short spur catches the right.
+    const crown=Math.min(1.33-.18*u-.12*w,1.42+.08*u+.18*w,
+      1.84+1.36*u-.57*w,2.19-1.7*u+.15*w,2.01+1.41*w+.45*u,2.34-2.17*w-.3*u);
+    const left=Math.min(.91+.33*u-.12*w,1.55+.89*u-.5*w,2.19+1.19*w-.08*u,.12-.57*w+.24*u);
+    const spur=Math.min(.77+.36*u-.18*w,1.21+1.31*u+.24*w,1.59-.84*w-.25*u,-.62+1.17*w-.37*u);
+    const ledge=Math.max(0,crown,left,spur);
+    const seam=Math.sin(9*w+3*u)+.6*Math.cos(13*u-2*w);
+    const edge=THREE.MathUtils.smoothstep(ledge,0,.5)*(1-THREE.MathUtils.smoothstep(ledge,.87,1.28));
+    const rise=ledge+edge*(.105*seam-.19*Math.exp(-Math.abs(w+.36*u+.42)*12));
+    // Shear the right wall by elevation rather than changing height alone:
+    // the lip must project beyond the foot, with real downward-facing rock.
+    const smooth=THREE.MathUtils.smoothstep;
+    const right=smooth(w,-.18,.57)*smooth(u,-1.2,-.32)*(1-smooth(u,.55,1.42));
+    const lip=smooth(rise,.36,1.11);
+    const notch=right*smooth(rise,.04,.31)*(1-lip);
+    p.z+=top*(right*lip*.82-notch*.46);
+    p.x-=top*right*lip*.17;
+    const shade=(1+edge*(.095*seam-.11))*(1-.28*notch);
     p.y+=top*(rise-.205*z-.045*x);
     p.applyMatrix4(inv);
     xyz.push(p.x,p.y,p.z);tex.push(v[3]+rise*.13,v[4]+rise*.26);rgb.push(v[5]*shade,v[6]*shade,v[7]*shade);

@@ -1,3 +1,4 @@
+import {TerraceFlights} from "./aviary/flights.js";
 import {buildScroll} from "./aviary/scroll.js";
 import * as T from "../assets/vendor/three/three.module.js";
 import {groundHeight} from "./environment.js";
@@ -44,11 +45,13 @@ export class SongBirds {
   }
   const priority=['BQ091','BQ093','BQ065','BQ011','BQ013','BQ004','BQ062','BQ019','BQ054','BQ002','BQ017','BQ018','BQ041','BQ045','BQ048'];
   this.views=[...new Set([...priority,...this.flock.map(b=>b.id)])].map(id=>this.flock.find(b=>b.id===id));
+  this.flights=new TerraceFlights(this.flock,this.scroll);
   this.update(0);
  }
  update(dt,tiger,cub,camera){
   this.time+=dt;
   this.scroll.grow(this.time);
+  this.flights.update(this.time);
   this.chorus.update(this,camera);
   for(const b of this.flock){
     const {root,head,wings,home,phase,pose}=b,pos=root.position,t=this.time+phase;
@@ -73,17 +76,21 @@ export class SongBirds {
       continue;
     }
     const danger=[tiger,cub].some(p=>p&&Math.hypot(home.x-p.x,home.z-p.z,b.onStone?home.y-p.y:0)<(b.forage?3.2:2.25));
-    if(danger)b.until=this.time+5+Math.sin(phase);
-    const flee=this.time<b.until;
-    b.travel=T.MathUtils.clamp(b.travel+(flee?dt:-dt)/(1.1+.16*Math.sin(phase)),0,1);
+    if(danger){b.launch=0;b.until=Math.max(b.until||0,this.time+5+Math.sin(phase))}
+    const flee=this.time<b.until&&this.time>=(b.launch||0);
+    const duration=.85+home.distanceTo(b.away)/5.8+.12*Math.sin(phase);
+    b.travel=T.MathUtils.clamp(b.travel+(flee?dt:-dt)/duration,0,1);
     const u=b.travel,flight=Math.min(1,u*10,(1-u)*10);
-    pos.lerpVectors(home,b.away,u);pos.y+=Math.sin(Math.PI*u)*1.29;
+    const along=u*u*(3-2*u),arch=4*u*(1-u);
+    pos.lerpVectors(home,b.away,along);
+    pos.y+=arch*(b.onStone?Math.max(1.35,(this.flights.clearance||4)-Math.min(home.y,b.away.y)+.45):1.29);
+    pos.z+=arch*(b.bend||0);
     const far=!!camera && camera.position.distanceToSquared(pos)>3600;
     if(b.proxy.visible!==!!far){
       for(const child of root.children)child.visible=!far;
       b.proxy.visible=!!far;
     }
-    root.rotation.y=flight?Math.atan2(b.away.x-home.x,b.away.z-home.z)+(flee?0:Math.PI):b.angle;
+    root.rotation.y=flight?Math.atan2((b.away.x-home.x)*6*u*(1-u),(b.away.z-home.z)*6*u*(1-u)+(b.bend||0)*4*(1-2*u))+(flee?0:Math.PI):b.angle;
     if(far&&!b.forage)continue;
     const beat=t*(b.type==='dove'?26:43);
     const pulse=Math.max(0,Math.sin(t*(2.6+.51*Math.sin(phase))))**5;
