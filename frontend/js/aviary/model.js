@@ -3,14 +3,15 @@ import {mergeGeometries} from "../../assets/vendor/three/jsm/utils/BufferGeometr
 const V=T.Vector3;
 // Local +Z bill, +Y crown. Back, breast, cap, remiges, edging, bill, length, tail, bill depth.
 export const types={
+ hwamei:["画眉","906041 d9a674 985f38 694632 b38755 d69b4b",.23,.92,.037],
  sparrow:["树麻雀型","966540 e9d5b5 965138 43312a d9ad78 29232a",.145,.63,.077],
  myna:["冠八哥型","303139 292934 181923 191922 c6bba8 e3ca95",.257,.79,.053],
  whiteeye:["绣眼型","8d9644 f2e6be 9eab42 4c5439 bdc677 433831",.108,.59,.032],
  tit:["白脸山雀型","474750 e8d9bc 24232c 282a33 d0cdb8 292430",.13,.73,.042],
- dove:["鳞斑鸠型","a97d61 e2baa0 ad9d95 654d44 d8ad85 51444a",.325,.97,.042],
+ dove:["珠颈斑鸠","a97d61 e2baa0 ad9d95 654d44 d8ad85 51444a",.325,.97,.042],
  collar:["领鸠型","a6897b dccac0 989195 736469 dbb999 493939",.29,.95,.039],
  wax:["太平鸟型","b49079 e5c1a5 bc8b72 403e45 ebc78e 39262a",.185,.68,.055],
- blue:["蓝翅长尾型","9c8978 f0ddbf 243344 497392 a4c8d3 3c3332",.307,1.43,.041],
+ blue:["灰喜鹊","988f84 f4e8d7 1d1f26 688bad b6d1df 353334",.33,1.62,.041],
  black:["乌羽长尾型","272532 302e38 191724 171822 686274 393134",.275,1.19,.049],
  brow:["白眉雀型","967357 e5cfad 503836 473534 e5cfaf 72563e",.146,.71,.05],
  redcap:["朱顶雀型","a99b82 f6e6cd 9b2636 63544a ded1b8 cda474",.126,.66,.065],
@@ -122,8 +123,11 @@ export function buildBird(parent,type){
    feet.line('#95664b',[x,.022,0],[xx,.002,z],.013,.009);
    feet.line('#503c32',[xx,.002,z],[xx,-.048,z*.85],.009,.002);
   }
-  const ring=tiny?.054:.039;
-  face.oval(tiny?ivory:'#c89558',s*.186,.026,.051,.014,ring,ring);
+  if(type==='hwamei')face.oval(ivory,s*.18,.049,-.052,.014,.012,.113,.16);
+  if(type==='dove')for(let i=-2;i<=2;i++)for(const j of [-1,1])
+   body.oval(ivory,s*.207,.428+i*.018+j*.012,.218+i*.032-j*.006,.007,.008,.009);
+  const ring=tiny||type==='hwamei'?.054:.039;
+  face.oval(tiny||type==='hwamei'?ivory:'#c89558',s*.186,.026,.051,.014,ring,ring);
   face.oval('#120f13',s*.192,.026,.051,.013,.032,.032);
   face.oval('#fffdf1',s*.205,.038,.062,.004,.007,.008);
   if(type==='sparrow')face.oval(dark,s*.18,-.055,-.071,.016,.04,.046);

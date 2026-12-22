@@ -13,9 +13,9 @@ console.log(await p.evaluate(async()=>{
  const heights=[s.pine,s.plum].map(t=>new T.Box3().setFromObject(t).max.y-t.position.y);
  for(const key of ['home','away']){
  const a=[...s.sites.values()].map(b=>b[key].toArray());
- if(new Set(a.map(v=>v.join())).size!==90||!a.flat().every(Number.isFinite))throw Error(key);
+ if(new Set(a.map(v=>v.join())).size!==97||!a.flat().every(Number.isFinite))throw Error(key);
  }
- if(heights[0]<=s.bambooHeight||Math.abs(s.plum.scale.x*4.1/(1.1*s.bambooHeight)-2/3)>1e-6||!s.stone)throw Error("bank");
+ if(heights[0]<=s.bambooHeight||Math.abs(s.plum.userData.initialScale*4.1/(1.1*s.bambooHeight)-2/3)>1e-6||!s.stone)throw Error("bank");
  const span=s.pine.userData.rootCentre.clone().sub(s.plum.userData.rootCentre);
  if(Math.hypot(span.x,span.z)>1.1||Math.abs(s.plum.rotation.y-s.yaw+.19-Math.PI/3-Math.PI/2)>1e-6)throw Error('placement');
  return [span,heights,s.bambooHeight,s.centre,grove.bamboos.length,s.pine.userData.foot,s.plum.userData.foot];

@@ -92,4 +92,12 @@ export const register = [
   ["BQ088","sparrow",416,2366,"feed",1],
   ["BQ089","streak",332,1031,"look",1],
   ["BQ090","streak",156,1141,"probe",1],
+  // 补景个体，坐标仅作分群参考，不计入原画手标。
+  ["BQ091","hwamei",462,1650,"call",1],
+  ["BQ092","hwamei",480,1710,"probe",1],
+  ["BQ093","blue",688,402,"look",1],
+  ["BQ094","blue",703,419,"call",1],
+  ["BQ095","blue",731,437,"look",1],
+  ["BQ096","dove",339,248,"preen",1],
+  ["BQ097","dove",405,1640,"look",1],
 ];

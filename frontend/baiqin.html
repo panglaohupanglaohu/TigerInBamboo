@@ -24,7 +24,7 @@ a{text-align:center;padding:.6em;text-decoration:none}select{background:#fff9ed;
 import {register} from './assets/baiqin/register.js';
 import {types} from './js/aviary/model.js';
 const el=s=>document.querySelector(s),select=el('select');
-el('#summary').textContent='手工初标 '+register.length+' 个位置 · '+Object.keys(types).length+' 种造型。名称依形态暂定，位置与物种仍待校订。';
+el('#summary').textContent='手工初标 90 个位置，补景 7 只 · '+Object.keys(types).length+' 种造型。名称依形态暂定，位置与物种仍待校订。';
 for(const [k,[name]] of Object.entries(types))select.add(new Option(name,k));
 const poses={feed:'觅食',look:'顾盼',probe:'俯探',preen:'理羽',call:'仰首'};
 const candidate=new URLSearchParams(location.search).has('creek');

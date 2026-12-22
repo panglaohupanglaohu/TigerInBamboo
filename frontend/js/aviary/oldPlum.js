@@ -69,7 +69,7 @@ export function oldPlum(root,index,barkMat){
   const points=[trunk[id],...coords.map(a=>P(a).add(new V(0,(random()-.5)*.045,(random()-.5)*.08)))];
   const limb=branch(points,id===3?.054:.028,.004,'#29292d');
   const dir=Math.sign(points.at(-1).x-points[0].x);
-  const slots=[.16,.29,.42,.55,.68,.81];
+  const slots=[.13,.245,.41,.54,.66,.81];
   for(const u of slots){
    const p=limb.getPointAt(u);
    p.y+=(id===3?.054:.028)*(1-u)+.004*u;
@@ -163,13 +163,21 @@ export function plumBrush(root,wood,sprouts,random,flowerScale=1){
    sprouts.line('#e6b553',centre.toArray(),tip.toArray(),.00035,.00086);
   }
  }
+
+ function rise(p,base,min){
+  const up=new V(0,1,0).applyQuaternion(root.quaternion.clone().invert());
+  p.addScaledVector(up,Math.max(0,min-p.clone().sub(base).dot(up)));
+ }
  function spray(origin,dir,length,dy,dz){
   const tip=origin.clone().add(new V(dir*length,dy,dz));
+  rise(tip,origin,.13);
   const middle=origin.clone().lerp(tip,.58).add(new V(.022,random()*.084-.047,.027));
+  rise(middle,origin,.035);rise(tip,middle,.05);
   const twig=branch([origin,middle,tip],.0058,.00087,'#29292d');
   for(const u of [.25+random()*.16,.66+random()*.17]){
    const p=twig.getPointAt(u);
    const spur=p.clone().add(new V(dir*.047,.066*random()-.021,.039));
+   rise(spur,p,.035);
    const short=branch([p,spur],.0026,.001,'#29292d');
    for(let j=0;j<4;j++)bloom(short.getPointAt(.1+j*.29));
    bloom(twig.getPointAt(u+.07));

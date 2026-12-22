@@ -3,13 +3,16 @@ import * as T from "../assets/vendor/three/three.module.js";
 import {groundHeight} from "./environment.js";
 import {register} from "../assets/baiqin/register.js";
 import {types,buildBird,joint} from "./aviary/model.js";
+import {crane} from "./aviary/crane.js";
 import {bird} from "./aviary/legacy.js";
 export const PLUM_SCALE=true;
 // 目标体长 / 当前体长（当前含 1.55 倍）。花径 0.072m。
-const PLUM_BIRD_K={whiteeye:3.10,willow:3.29,redcap:3.09,leaf:2.88,brow:2.63,rose:2.47,tit:2.51,sparrow:2.39,streak:2.34,
+const PLUM_BIRD_K={hwamei:2.1,whiteeye:3.10,willow:3.29,redcap:3.09,leaf:2.88,brow:2.63,rose:2.47,tit:2.51,sparrow:2.39,streak:2.34,
  wax:2.04,creek:2.03,rock:1.80,myna:2.48,dove:2.06,collar:2.16,cheek:2.09,black:2.22,blue:2.04};
 
+import {Chorus} from "./aviary/calls.js";
 export class SongBirds {
+ chorus=new Chorus();
  constructor(scene,grove,rocks){
   this.time=0;
   const habitat=joint(scene);
@@ -34,16 +37,18 @@ export class SongBirds {
   });
   // Keep earlier species available outside the painting register.
   for(let i=0;i<3;i++){
-    const b=bird(habitat,i?4:3);
+    const b=i?crane(habitat):bird(habitat,3);
     if(PLUM_SCALE&&!i)b.root.scale.multiplyScalar(1.55); // 鹌鹑体长约 5 朵梅花
     this.flock.push({...b,phase:i-1,id:i?'crane'+i:'quail'});
   }
-  const priority=['BQ065','BQ011','BQ013','BQ004','BQ062','BQ019','BQ054','BQ002','BQ017','BQ018','BQ041','BQ045','BQ048'];
+  const priority=['BQ091','BQ093','BQ065','BQ011','BQ013','BQ004','BQ062','BQ019','BQ054','BQ002','BQ017','BQ018','BQ041','BQ045','BQ048'];
   this.views=[...new Set([...priority,...this.flock.map(b=>b.id)])].map(id=>this.flock.find(b=>b.id===id));
   this.update(0);
  }
  update(dt,tiger,cub,camera){
   this.time+=dt;
+  this.scroll.grow(this.time);
+  this.chorus.update(this,camera);
   for(const b of this.flock){
     const {root,head,wings,home,phase,pose}=b,pos=root.position,t=this.time+phase;
     if(!home){
@@ -51,7 +56,11 @@ export class SongBirds {
         const a=this.time*.135+phase*.092;
         pos.set(2+13*Math.sin(a),11.5+phase*.65+Math.sin(t*.75)*.38,-2+11*Math.cos(a)+phase*1.4);
         root.rotation.y=Math.atan2(13*Math.cos(a),-11*Math.sin(a));
-        wings.forEach((w,j)=>{w.scale.x=1.74;w.rotation.z=(j?1:-1)*Math.sin(t*4.1)*.47});
+        const flap=T.MathUtils.smoothstep(Math.sin(t*.68),-.8,.2);
+        wings.forEach(({shoulder,wrist,s})=>{
+          shoulder.rotation.z=s*(.105+flap*Math.sin(t*4.1)*.56);
+          wrist.rotation.z=s*(-.12+flap*Math.sin(t*4.1-.94)*.38);
+        });
       }else{
         const near=[tiger,cub].some(p=>p&&Math.hypot(p.x+7,p.z-4)<3.8);
         b.escape=T.MathUtils.damp(b.escape||0,near?1:0,2.5,dt);
@@ -76,7 +85,7 @@ export class SongBirds {
     root.rotation.y=flight?Math.atan2(b.away.x-home.x,b.away.z-home.z)+(flee?0:Math.PI):b.angle;
     if(far&&!b.forage)continue;
     const beat=t*(b.type==='dove'?26:43);
-    const pulse=Math.max(0,Math.sin(t*2.8))**5;
+    const pulse=Math.max(0,Math.sin(t*(2.6+.51*Math.sin(phase))))**5;
     const feeding=b.forage&&!u;
     if(feeding){
       const hop=Math.max(0,Math.sin(t*3.1));
@@ -99,7 +108,7 @@ export class SongBirds {
   const b=this.views[i];if(!b)return false;
   look.copy(b.root.position);
   if(b.k===4){
-   look.y+=.33;eye.set(look.x+Math.cos(b.root.rotation.y)*5,look.y+1.85,look.z-Math.sin(b.root.rotation.y)*5);
+   eye.set(look.x+Math.cos(b.root.rotation.y)*2.45,look.y+.65,look.z-Math.sin(b.root.rotation.y)*2.45);
   }else{
    const length=b.type?types[b.type][2]:.22;
    look.y+=b.root.scale.x*.56;

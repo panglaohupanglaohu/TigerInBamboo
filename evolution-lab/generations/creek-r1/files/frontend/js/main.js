@@ -481,6 +481,7 @@ async function boot() {
   const birds = new SongBirds(scene, grove, env._allStones);
   window.__dbg.birds = birds;
   director.birds = birds;
+  birds.sfx=sfx; birds.bgm=bgm;
   document.getElementById("camera-presets")?.addEventListener("click", () => {
     engineHud.compact(["birds","pine","plum","scroll"].includes(director.preset));
   });
