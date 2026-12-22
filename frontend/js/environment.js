@@ -2867,6 +2867,17 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
         rockTex.needsUpdate = true;
       } catch (e) { /* 仍失败：保持原贴图，不阻断建场 */ }
     });
+    // Pages may deliver geometry seconds before the rock atlas. Let the
+    // vertex colours show through until the loader replaces this white pixel.
+    if (!rockTex.image) {
+      const white = document.createElement('canvas');
+      white.width = white.height = 1;
+      const ctx = white.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, 1, 1);
+      rockTex.image = white;
+      rockTex.needsUpdate = true;
+    }
     rockTex.colorSpace = THREE.SRGBColorSpace;
     rockTex.anisotropy = 4;
     rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; // V4 补的 box 投影 uv 超出 [0,1] 时平铺，斧劈皴笔触不拉伸
