@@ -34,7 +34,7 @@ export class AgentMind {
     this.llm = Object.freeze({
       enabled: shared.enabled !== false,
       endpoint: shared.endpoint || "/api/llm/chat",
-      model: shared.model || "qwen4-35b-a3b-local",
+      model: shared.model || "Glimmer-1.5",
     });
     this._intents = [];
     this._lastIntentAt = new Map();
@@ -79,7 +79,7 @@ export class AgentMind {
   }
 
   /** 调用统一后端模型；失败返回 null，让行为层决定是否采用本地脚本。 */
-  async chat(messages, { maxTokens = 120, temperature = 0.75 } = {}) {
+  async chat(messages, { maxTokens = 1200, temperature = 0.75 } = {}) {
     if (!this.llm.enabled || !this.llm.endpoint) return null;
     try {
       const response = await fetch(this.llm.endpoint, {

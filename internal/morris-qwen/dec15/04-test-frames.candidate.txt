@@ -1,0 +1,220 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { court } from '../src/procgen/landscape/court.js';
+import { arcade } from '../src/procgen/landscape/arcade.js';
+
+function makeFrame(width, depth) {
+  return {
+    width,
+    depth,
+    point(u, v, y = 0) {
+      return { x: u, y, z: v };
+    },
+  };
+}
+
+const PARAMS = { height: 3, bays: 3 };
+
+function assertCommonConstraints(members, frame) {
+  assert.ok(Array.isArray(members), 'result must be an array');
+  for (const m of members) {
+    assert.equal(typeof m.kind, 'string', `member missing kind`);
+    assert.ok(Number.isFinite(m.a.x) && Number.isFinite(m.a.y) && Number.isFinite(m.a.z),
+      `member ${m.kind} has non-finite point a`);
+    assert.ok(Number.isFinite(m.b.x) && Number.isFinite(m.b.y) && Number.isFinite(m.b.z),
+      `member ${m.kind} has non-finite point b`);
+    assert.notDeepStrictEqual(m.a, m.b, `member ${m.kind} has identical endpoints a and b`);
+    assert.ok(Number.isFinite(m.radius) && m.radius > 0,
+      `member ${m.kind} radius must be positive finite, got ${m.radius}`);
+    assert.ok(Math.abs(m.a.x) <= frame.width / 2 + 1e-9,
+      `member ${m.kind} a.x=${m.a.x} exceeds |x|≤${frame.width / 2}`);
+    assert.ok(Math.abs(m.b.x) <= frame.width / 2 + 1e-9,
+      `member ${m.kind} b.x=${m.b.x} exceeds |x|≤${frame.width / 2}`);
+    assert.ok(Math.abs(m.a.z) <= frame.depth / 2 + 1e-9,
+      `member ${m.kind} a.z=${m.a.z} exceeds |z|≤${frame.depth / 2}`);
+    assert.ok(Math.abs(m.b.z) <= frame.depth / 2 + 1e-9,
+      `member ${m.kind} b.z=${m.b.z} exceeds |z|≤${frame.depth / 2}`);
+  }
+
+  const seen = new Set();
+  for (const m of members) {
+    const key = JSON.stringify([m.a.x, m.a.y, m.a.z, m.b.x, m.b.y, m.b.z]);
+    assert.ok(!seen.has(key), `duplicate member detected: ${m.kind} [${key}]`);
+    seen.add(key);
+  }
+}
+
+describe('landscape structure – common constraints', () => {
+  it('returns null for a too-small plot (width < 4)', () => {
+    const frame = makeFrame(2, 2);
+    const result = court(frame, PARAMS);
+    assert.equal(result, null);
+  });
+
+  it('does not mutate the frame object', () => {
+    const frame = makeFrame(10, 8);
+    const snapshot = JSON.parse(JSON.stringify(frame));
+    court(frame, PARAMS);
+    assert.deepStrictEqual(frame.width, snapshot.width);
+    assert.deepStrictEqual(frame.depth, snapshot.depth);
+    assert.deepStrictEqual(frame.point(1, 2, 3), snapshot.point(1, 2, 3));
+  });
+
+  it('court members satisfy common constraints', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    assert.ok(members !== null, 'court should not return null for valid plot');
+    assertCommonConstraints(members, frame);
+  });
+
+  it('arcade members satisfy common constraints', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    assert.ok(members !== null, 'arcade should not return null for valid plot');
+    assertCommonConstraints(members, frame);
+  });
+});
+
+describe('landscape structure – court (Chinese style)', () => {
+  it('has at least 12 columns', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const columns = members.filter(m => m.kind === 'column');
+    assert.ok(columns.length >= 12, `expected ≥12 columns, got ${columns.length}`);
+  });
+
+  it('contains beam members', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const beams = members.filter(m => m.kind === 'beam');
+    assert.ok(beams.length > 0, 'expected at least one beam');
+  });
+
+  it('contains ridge members', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const ridges = members.filter(m => m.kind === 'ridge');
+    assert.ok(ridges.length > 0, 'expected at least one ridge');
+  });
+
+  it('contains rafter members', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const rafters = members.filter(m => m.kind === 'rafter');
+    assert.ok(rafters.length > 0, 'expected at least one rafter');
+  });
+
+  it('contains eave members', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const eaves = members.filter(m => m.kind === 'eave');
+    assert.ok(eaves.length > 0, 'expected at least one eave');
+  });
+
+  it('eaves have height variation (not all same y)', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const eaves = members.filter(m => m.kind === 'eave');
+    const yValues = new Set(eaves.map(m => Math.round(m.a.y * 1000)));
+    assert.ok(yValues.size > 1, `expected eave height variation, got uniform y=${[...yValues]}`);
+  });
+
+  it('column tops connect to beams (shared endpoint)', () => {
+    const frame = makeFrame(10, 8);
+    const members = court(frame, PARAMS);
+    const columns = members.filter(m => m.kind === 'column');
+    const beams = members.filter(m => m.kind === 'beam');
+
+    function ptKey(p) {
+      return `${p.x.toFixed(6)},${p.y.toFixed(6)},${p.z.toFixed(6)}`;
+    }
+
+    const beamEndpoints = new Set();
+    for (const b of beams) {
+      beamEndpoints.add(ptKey(b.a));
+      beamEndpoints.add(ptKey(b.b));
+    }
+
+    let connectedCount = 0;
+    for (const col of columns) {
+      if (beamEndpoints.has(ptKey(col.a)) || beamEndpoints.has(ptKey(col.b))) {
+        connectedCount++;
+      }
+    }
+    assert.ok(connectedCount > 0, 'expected at least one column top to connect to a beam endpoint');
+  });
+});
+
+describe('landscape structure – arcade (Western style)', () => {
+  it('has exactly 3 load-bearing walls with height property', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const walls = members.filter(m => m.kind === 'wall');
+    assert.equal(walls.length, 3, `expected exactly 3 walls, got ${walls.length}`);
+    for (const w of walls) {
+      assert.ok(Number.isFinite(w.height) && w.height > 0,
+        `wall must have positive finite height, got ${w.height}`);
+    }
+  });
+
+  it('has exactly 4 piers', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const piers = members.filter(m => m.kind === 'pier');
+    assert.equal(piers.length, 4, `expected exactly 4 piers, got ${piers.length}`);
+  });
+
+  it('has at least 3 semicircular arches totaling ≥30 segments', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const arches = members.filter(m => m.kind === 'arch');
+    assert.ok(arches.length >= 30, `expected ≥30 arch segments total, got ${arches.length}`);
+
+    // Verify they form at least 3 distinct arches by checking x-range clusters
+    const archXCenters = arches.map(m => (m.a.x + m.b.x) / 2);
+    const uniqueClusters = new Set();
+    for (const cx of archXCenters) {
+      let found = false;
+      for (const u of uniqueClusters) {
+        if (Math.abs(cx - u) < 1.5) { found = true; break; }
+      }
+      if (!found) uniqueClusters.add(cx);
+    }
+    assert.ok(uniqueClusters.size >= 3, `expected ≥3 distinct arch clusters, got ${uniqueClusters.size}`);
+  });
+
+  it('contains tie members', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const ties = members.filter(m => m.kind === 'tie');
+    assert.ok(ties.length > 0, 'expected at least one tie member');
+  });
+
+  it('contains rafter members', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const rafters = members.filter(m => m.kind === 'rafter');
+    assert.ok(rafters.length > 0, 'expected at least one rafter member');
+  });
+
+  it('contains ridge members', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const ridges = members.filter(m => m.kind === 'ridge');
+    assert.ok(ridges.length > 0, 'expected at least one ridge member');
+  });
+
+  it('roof ridge is higher than arch apex', () => {
+    const frame = makeFrame(10, 8);
+    const members = arcade(frame, PARAMS);
+    const ridges = members.filter(m => m.kind === 'ridge');
+    const arches = members.filter(m => m.kind === 'arch');
+
+    const maxRidgeY = Math.max(...ridges.map(m => Math.max(m.a.y, m.b.y)));
+    const maxArchY = Math.max(...arches.map(m => Math.max(m.a.y, m.b.y)));
+
+    assert.ok(maxRidgeY > maxArchY,
+      `ridge y=${maxRidgeY} should be higher than arch apex y=${maxArchY}`);
+  });
+});

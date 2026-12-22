@@ -1,0 +1,113 @@
+import {shoreMap} from './shore-map.js';
+
+export function shoreCheck(request, initialDepth = 3) {
+  const sec = document.createElement('section');
+  sec.dataset.shoreCheck = '';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '核验莫西斯湖实景岸线';
+
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.textContent = '清除结果';
+  clearBtn.hidden = true;
+
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', '岸线核验步骤');
+  for (let i = 0; i <= 4; i++) {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = i === 0 ? '只核对地块' : `核对后筛查 ${i} 圈`;
+    select.appendChild(opt);
+  }
+  select.value = String(initialDepth);
+
+  const note = document.createElement('p');
+  note.textContent = '只读核对当前地形和内存存档副本，保留原场景。';
+
+  const out = document.createElement('output');
+  Object.assign(out.style, { display: 'block', whiteSpace: 'pre-line', overflowWrap: 'anywhere' });
+  out.setAttribute('aria-live', 'polite');
+
+  sec.append(btn, clearBtn, select, note, out);
+
+  function resetView() {
+    sec.querySelector('figure')?.remove();
+    out.textContent = '';
+    clearBtn.hidden = true;
+  }
+
+  select.addEventListener('change', resetView);
+
+  clearBtn.addEventListener('click', () => {
+    sec.querySelector('figure')?.remove();
+    out.textContent = '';
+    clearBtn.hidden = true;
+  });
+
+  btn.addEventListener('click', async () => {
+    sec.querySelector('figure')?.remove();
+    btn.disabled = true;
+    select.disabled = true;
+    out.textContent = '正在核验…';
+    try {
+      const r = await request('shore.audit', { depth: Number(select.value) });
+      const lines = [];
+
+      if (r.engine) {
+        lines.push(`引擎 ${r.engine.name} planHash=${r.engine.planHash.slice(0, 10)}`);
+        if (Array.isArray(r.report)) {
+          for (const step of r.report) {
+            lines.push(`${step.id} ${step.count}`);
+          }
+        }
+      }
+
+      lines.push(
+        `总面数 ${r.sourceFaces}`,
+        `裁切水面面数 ${r.waterFaces}`,
+        `闭环数 ${r.loops}`,
+        `岸线采样（含闭合点） ${r.shorePoints}`,
+        `四向往返最大误差 ${r.maxError.toExponential(3)} m`
+      );
+
+      if (r.town) {
+        const t = r.town;
+        if (t.ring) sec.insertBefore(shoreMap(t.ring), out);
+        lines.push(
+          `存档列核对 ${t.columns}`,
+          `非空列 ${t.occupied}`,
+          `岸点命中 ${t.mapped} 界外 ${t.outside}`,
+          `命中地块 ${t.cells} 受限地块 ${t.restricted}`,
+          `格心偏移往返误差 ${t.maxError.toExponential(3)} m`
+        );
+        if (t.sample) {
+          lines.push(`示例格号 ${t.sample.cellId} 实心掩码 ${t.sample.solid} 岩石掩码 ${t.sample.rock}`);
+        }
+      } else {
+        lines.push('未提供真实地块');
+      }
+
+      const s = r.sample;
+      if (s) {
+        lines.push(
+          `参考格，非存档编号 (${s.x.toFixed(3)}, ${s.y.toFixed(3)}, ${s.z.toFixed(3)})`,
+          `面地址 fi=${s.face.fi} 地块 i=${s.plot.i}, k=${s.plot.k}`,
+          `体素 i=${s.voxel.i}, j=${s.voxel.j}, k=${s.voxel.k} 六角 q=${s.hex.q}, r=${s.hex.r}`
+        );
+      }
+
+      out.textContent = lines.join('\n');
+      clearBtn.hidden = false;
+    } catch (e) {
+      out.textContent = `核验失败 ${e.message || e}`;
+      clearBtn.hidden = false;
+    } finally {
+      btn.disabled = false;
+      select.disabled = false;
+    }
+  });
+
+  return sec;
+}

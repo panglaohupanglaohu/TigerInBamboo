@@ -1,0 +1,119 @@
+css
+/* === workshop-guide.css — final patch === */
+
+/* ── 1. Pressed / selected states ── */
+
+html[data-theme] body #workflow-bar > button[aria-pressed="true"],
+html[data-theme] body #learning-actions > button[aria-pressed="true"] {
+  background: #155e59 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme] body #workflow-bar > button[data-step="library"] {
+  margin-left: auto !important;
+  border: 2px solid cyan !important;
+  color: var(--ink) !important;
+  background: var(--panel) !important;
+}
+
+/* ── 2. Learning stats & workshop ── */
+
+#learning-stats {
+  padding: 8px 0 !important;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+}
+
+#learning-workshop:not([data-action="trace"]) > #learning-stats {
+  display: none !important;
+}
+
+#learning-workshop[data-action="grow"] #scene-growth > div:first-of-type {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+#learning-workshop[data-action="grow"] #scene-growth > div:first-of-type > button {
+  margin-left: auto !important;
+}
+
+#growth-guide {
+  background: color-mix(in srgb, cyan 10%, transparent) !important;
+  border-radius: 8px !important;
+  border: 1px solid color-mix(in srgb, cyan 30%, var(--panel)) !important;
+}
+
+#growth-guide ol {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  list-style: none !important;
+  counter-reset: guide-step !important;
+  padding-left: 0 !important;
+}
+
+#growth-guide ol li {
+  counter-increment: guide-step !important;
+}
+
+#growth-guide ol li::before {
+  content: counter(guide-step) ". " !important;
+  font-weight: 700 !important;
+}
+
+#growth-guide ol li[aria-current="step"] {
+  font-weight: bold !important;
+  background: cyan !important;
+  color: #fff !important;
+  border-radius: 4px !important;
+  padding: 2px 6px !important;
+}
+
+#growth-guide ol li small {
+  display: inline !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+@media (max-width: 850px) {
+  #scene-growth fieldset > * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ── 3. Narrow screens ≤ 850 px ── */
+
+@media (max-width: 850px) {
+  body > header {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    position: static !important;
+  }
+
+  body > header > * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #workflow-bar .scene {
+    width: 100% !important;
+  }
+
+  #workflow-bar select {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+
+  #learning-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}

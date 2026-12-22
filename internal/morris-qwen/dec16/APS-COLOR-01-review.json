@@ -1,0 +1,18 @@
+{
+  "task": "APS-COLOR-01",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/world/apostlesCoast.js",
+    "hash": null
+  },
+  "model": "qwen4-35b-a3b-ultra",
+  "receipt": "chatcmpl-b8e7783df63a42149616aaa6",
+  "hashes": {
+    "APS-COLOR-01.response.json": "eda41ab1b718451ed95ab8263c7f3b768f86718db237f9a699468c2578fc9589",
+    "APS-COLOR-01.candidate.txt": "36bfdcc6c5e3eedab43382a1733f8cfcd5bb88f633d538381cd2bef3c1d831a6",
+    "APS-COLOR-01.request.json": "a14cb38f359e24c3cbe3dd3d21eafb768a70ff69402df2059cea4014ef6a1b70",
+    "APS-COLOR-01.baseline.json": "731397654e8ee108a9db55b139e2fea6c22a3fb6d538fd19e5e9d15408d8a53c"
+  },
+  "accepted": false,
+  "review": "首稿插入色槽，错位且第12槽遗漏，拒绝应用。"
+}

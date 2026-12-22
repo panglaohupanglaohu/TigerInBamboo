@@ -1,0 +1,170 @@
+{
+  "genId": "environment-g53-mxvyoqdm",
+  "assetId": "environment",
+  "issueId": "environment-7",
+  "gen": 53,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-20T14:48:59.530Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-20T14:48:59.532Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-20T14:48:59.532Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-20T14:48:59.533Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-20T14:59:42.285Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-20T14:59:42.314Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-20T14:59:42.319Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 642751,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8619,
+        "prompt_tokens": 78269,
+        "total_tokens": 86888,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 13,
+      "groups": 13,
+      "reasoning_chars": 14818,
+      "base": "fresh",
+      "raw": "PLAN\n1. 仅改 frontend/js/environment.js，新增 INK_WASH_ROCKS / INK_WASH_STREAM 开关。\n2. 溪石改圆厚山石：低频圆润、无孔洞、无瘦皱，底面压平，石脚按地面下 0.12m 落座。\n3. 石色改灰绿/灰褐淡墨，石顶与转折处加成簇深墨点，石脚压深。\n4. 溪水改浅纸色淡墨：细密平行流线、绕石衍射与石脚云头白沫。\n5. 删除石高三分之一下沉，统一用地面埋深落座。\n6. 回滚：INK_WASH_ROCKS=false 回 V4 太湖石，INK_WASH_STREAM=false 回原水色。\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n// ── 回滚开关：溪石湿度分色（environment-6）──\n<<<REPLACE>>>// ── 回滚开关：淡墨圆厚山石 + 淡墨溪流（监工最高优先级，覆盖太湖石方向）──\n// INK_WASH_ROCKS = true  → 溪石改圆厚山石：低频圆润、无孔洞、无瘦皱，石脚贴水线；\n// INK_WASH_ROCKS = false → 回到 V4 太湖石（一键回滚）。\n// INK_WASH_STREAM = true → 水色改浅纸色淡墨；false → 回原浅滩/深槽水色。\nconst INK_WASH_ROCKS = true;\nconst INK_WASH_STREAM = true;\n\n// ── 回滚开关：溪石湿度分色（environment-6）──\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226);\nconst C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c);\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378); // 监工：过渡带向青蓝推纯（原 0x84a8a2 偏灰绿，与湿带青绿拉不开渐变）\nconst C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\nconst C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n<<<REPLACE>>>\nconst C_ROCK_WET = INK_WASH_ROCKS ? new THREE.Color(0x5f6a5c) : (ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226));\nconst C_ROCK_MOSS = INK_WASH_ROCKS ? new THREE.Color(0x46503f) : (ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c));\nconst C_ROCK_MID = INK_WASH_ROCKS ? new THREE.Color(0x9aa38f) : (ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378));\nconst C_ROCK_DRY = INK_WASH_ROCKS ? new THREE.Color(0xd8d0bd) : new THREE.Color(0xd9d3c8);\nconst C_ROCK_SNOW = INK_WASH_ROCKS ? new THREE.Color(0xf2efe6) : new THREE.Color(0xf2f5f6);\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst C_ROCK_UP = new THREE.Color(0x8fa6b2); // 上部青蓝灰（冷于干白、浅于青蓝，衔接雪壳）\n<<<REPLACE>>>\nconst C_ROCK_UP = INK_WASH_ROCKS ? new THREE.Color(0xbdb49e) : new THREE.Color(0x8fa6b2);\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    if (wetMask > 0.02) {\n      const n = vnoise2(v.x * 3.3 + 11.3, v.z * 3.3 - 7.7) * 0.62\n              + vnoise2(v.y * 4.1 - 3.9, (v.x - v.z) * 2.3) * 0.38;\n      const mossW = THREE.MathUtils.clamp((n - 0.44) * 2.4, 0, 1) * wetMask * (0.18 + 0.54 * nearW);\n      c.lerp(C_ROCK_MOSS, mossW);\n    }\n<<<REPLACE>>>\n    if (wetMask > 0.02) {\n      const n = vnoise2(v.x * 3.3 + 11.3, v.z * 3.3 - 7.7) * 0.62\n              + vnoise2(v.y * 4.1 - 3.9, (v.x - v.z) * 2.3) * 0.38;\n      const mossW = THREE.MathUtils.clamp((n - 0.44) * 2.4, 0, 1) * wetMask * (0.18 + 0.54 * nearW);\n      c.lerp(C_ROCK_MOSS, mossW);\n    }\n    if (INK_WASH_ROCKS) {\n      // 成簇深墨点：只在石顶朝上与转折处成簇出现，不均匀撒满\n      const cn = vnoise2(v.x * 4.7 + 23.1, v.z * 4.7 - 9.4) * 0.65\n               + vnoise2(v.y * 5.3, (v.x - v.z) * 3.1) * 0.35;\n      const topGate = THREE.MathUtils.smoothstep(nv.y, 0.25, 0.65);\n      const cluster = THREE.MathUtils.smoothstep(cn, 0.68, 0.84) * topGate;\n      if (cluster > 0.01) c.lerp(C_ROCK_MOSS, cluster * 0.55);\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nfunction taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n  if (TAIHU_V4) return taihuGeometryV4(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });\n<<<REPLACE>>>\nfunction taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n  if (INK_WASH_ROCKS) {\n    // 淡墨圆厚山石：低频圆润、无孔洞、无瘦皱；横向略宽、竖向压厚，底面压平坐地\n    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n    const pos = geo.attributes.position;\n    const v = new THREE.Vector3();\n    for (let i = 0; i < pos.count; i++) {\n      v.fromBufferAttribute(pos, i);\n      const n = v.clone().normalize();\n      const lo = vnoise2(n.x * 1.4 + seed, n.z * 1.4 - seed * 0.6) * 0.6\n               + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n      const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n               + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n      const r = 1 + (lo - 0.5) * 0.34 + (hi - 0.5) * 0.12;\n      let y = n.y * r * 0.95;\n      if (y < -0.55) y = -0.55 + (y + 0.55) * 0.35;\n      if (y > 0.85) y = 0.85 + (y - 0.85) * 0.55;\n      const xz = r * 1.12;\n      pos.setXYZ(i, n.x * xz, y, n.z * xz);\n    }\n    geo.computeVertexNormals();\n    geo.computeBoundingBox();\n    const bb = geo.boundingBox;\n    const colors = new Float32Array(pos.count * 3);\n    const mottle = new Float32Array(pos.count);\n    const base = new THREE.Color(0xbdb5a6);\n    const c = new THREE.Color();\n    for (let i = 0; i < pos.count; i++) {\n      const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);\n      const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55\n              + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;\n      const k = THREE.MathUtils.clamp(0.88 + nz * 0.22, 0.86, 1.08);\n      const cn = vnoise2(px * 3.6 + seed * 2.3, pz * 3.6 - seed);\n      const topGate = THREE.MathUtils.smoothstep((py - bb.min.y) / Math.max(bb.max.y - bb.min.y, 1e-6), 0.55, 0.85);\n      const cluster = THREE.MathUtils.smoothstep(cn, 0.70, 0.84) * topGate;\n      mottle[i] = k * (1 - cluster * 0.38);\n      c.copy(base).multiplyScalar(mottle[i]);\n      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n    }\n    geo.setAttribute(\"color\", new THREE.BufferAttribute(colors, 3));\n    geo.userData.mottle = mottle;\n    geo.userData.cavity = new Float32Array(pos.count);\n    geo.translate(0, -bb.min.y, 0);\n    geo.userData.height = bb.max.y - bb.min.y;\n    return geo;\n  }\n  if (TAIHU_V4) return taihuGeometryV4(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      uShallowCol: { value: new THREE.Color(0.553, 0.533, 0.471) }, // 浅滩水体色 = 卵石 0x8d8878\n      uDeepCol: { value: new THREE.Color(0.435, 0.541, 0.525) },   // 深槽水体色 = 青碧 0x6f8a86\n<<<REPLACE>>>\n      uShallowCol: { value: INK_WASH_STREAM ? new THREE.Color(0.82, 0.79, 0.70) : new THREE.Color(0.553, 0.533, 0.471) },\n      uDeepCol: { value: INK_WASH_STREAM ? new THREE.Color(0.62, 0.64, 0.58) : new THREE.Color(0.435, 0.541, 0.525) },\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n            foam += smoothstep(rr + 0.7, rr * 0.9, d) * 0.5;\n<<<REPLACE>>>\n            foam += smoothstep(rr + 0.7, rr * 0.9, d) * 0.9;\n            foam += smoothstep(rr + 0.55, rr * 0.85, d) * (0.45 + 0.55 * vnoise(vec2(d * 9.0 - uTime * 1.6, atan(dv.y, dv.x) * 2.0)));\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n          vec3 bed = mix(vec3(0.42, 0.40, 0.35), vec3(0.74, 0.70, 0.60), pid);\n<<<REPLACE>>>\n          vec3 bed = mix(vec3(0.58, 0.55, 0.48), vec3(0.80, 0.77, 0.68), pid);\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n          float ln = vnoise(vec2(across * 8.0 + warp, flow * 0.85));\n          float lines = smoothstep(0.60, 0.635, ln) * smoothstep(0.70, 0.665, ln);\n          float ln2 = vnoise(vec2(across * 15.0 - warp, flow * 1.5 + 9.0));\n          lines += smoothstep(0.66, 0.685, ln2) * smoothstep(0.73, 0.705, ln2) * 0.6;\n          col = mix(col, vec3(0.95, 0.97, 0.94), clamp(lines, 0.0, 1.0) * (0.3 + 0.45 * deepF) * clamp(spd * 0.55, 0.35, 1.0));\n<<<REPLACE>>>\n          float ln = vnoise(vec2(across * 24.0 + warp, flow * 0.85));\n          float lines = smoothstep(0.60, 0.635, ln) * smoothstep(0.70, 0.665, ln);\n          float ln2 = vnoise(vec2(across * 42.0 - warp, flow * 1.5 + 9.0));\n          lines += smoothstep(0.66, 0.685, ln2) * smoothstep(0.73, 0.705, ln2) * 0.6;\n          float ln3 = vnoise(vec2(across * 60.0 + warp * 0.5, flow * 2.2 + 21.0));\n          lines += smoothstep(0.68, 0.70, ln3) * smoothstep(0.74, 0.72, ln3) * 0.45;\n          col = mix(col, vec3(0.96, 0.95, 0.90), clamp(lines, 0.0, 1.0) * (0.35 + 0.45 * deepF) * clamp(spd * 0.55, 0.35, 1.0));\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      if (!ROCK_BODY_SEAT) {\n        rock.position.y = pose === \"lay\" ? y - 0.06 - s * 0.3 : y - 0.06 - targetH / 3;\n      }\n<<<REPLACE>>>\n      if (!ROCK_BODY_SEAT) {\n        rock.position.y = y - ROCK_BODY_BURY;\n      }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      const off = 1.8 + rand() * 2.2;\n<<<REPLACE>>>\n      const off = 0.55 + rand() * 1.5;\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const target = _bestCand.pos;\n    const gy = groundHeight(target.x, target.z);\n    const originX = rock.position.x, originZ = rock.position.z;\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n<<<REPLACE>>>\n    const target = _bestCand.pos;\n    const gy = groundHeight(target.x, target.z);\n    const originX = rock.position.x, originZ = rock.position.z;\n    rock.position.set(target.x, gy - CAM_AIM_SEAT_BURY, target.z);\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const target = candidates[0].pos;\n    // 搬石 + 重算湿度色（世界矩阵落定后）\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n<<<REPLACE>>>\n    const target = candidates[0].pos;\n    // 搬石 + 重算湿度色（世界矩阵落定后）\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - CAM_AIM_SEAT_BURY, target.z);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -303,6 +303,13 @@\n export function waterLevelAt(x, z) {\n   return streamQuery(x, z).elev - 0.12;\n }\n+\n+// ── 回滚开关：淡墨圆厚山石 + 淡墨溪流（监工最高优先级，覆盖太湖石方向）──\n+// INK_WASH_ROCKS = true  → 溪石改圆厚山石：低频圆润、无孔洞、无瘦皱，石脚贴水线；\n+// INK_WASH_ROCKS = false → 回到 V4 太湖石（一键回滚）。\n+// INK_WASH_STREAM = true → 水色改浅纸色淡墨；false → 回原浅滩/深槽水色。\n+const INK_WASH_ROCKS = true;\n+const INK_WASH_STREAM = true;\n \n // ── 回滚开关：溪石湿度分色（environment-6）──\n // ROCK_WATER_RECOLOR = true  → 石头摆放（平移/旋转/缩放）落定后，按\"顶点相对水面/地面的高度\"重算顶点色：\n@@ -319,16 +326,16 @@\n const ROCK_AQUA_PALETTE = true;\n // 监工修订（g13 后）：湿/过渡两带向青绿-青蓝推纯，干白与雪色不动；\n // 原 0x27443c/0x77837f 偏灰，被深色贴图一乘就显不出，配合贴图减乘色让青蓝明确。\n-const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226);\n-const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c);\n-const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378); // 监工：过渡带向青蓝推纯（原 0x84a8a2 偏灰绿，与湿带青绿拉不开渐变）\n-const C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\n-const C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n+const C_ROCK_WET = INK_WASH_ROCKS ? new THREE.Color(0x5f6a5c) : (ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226));\n+const C_ROCK_MOSS = INK_WASH_ROCKS ? new THREE.Color(0x46503f) : (ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c));\n+const C_ROCK_MID = INK_WASH_ROCKS ? new THREE.Color(0x9aa38f) : (ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378));\n+const C_ROCK_DRY = INK_WASH_ROCKS ? new THREE.Color(0xd8d0bd) : new THREE.Color(0xd9d3c8);\n+const C_ROCK_SNOW = INK_WASH_ROCKS ? new THREE.Color(0xf2efe6) : new THREE.Color(0xf2f5f6);\n // ── 回滚开关：上部青蓝灰渐变（监工②去分段）──\n // ROCK_UPPER_GRADIENT = true  → 湿带之上不再横切成干白，改 青绿→青蓝→青蓝灰 连续渐变；\n // ROCK_UPPER_GRADIENT = false → 原三段横切色带（一键回滚）。\n const ROCK_UPPER_GRADIENT = true;\n-const C_ROCK_UP = new THREE.Color(0x8fa6b2); // 上部青蓝灰（冷于干白、浅于青蓝，衔接雪壳）\n+const C_ROCK_UP = INK_WASH_ROCKS ? new THREE.Color(0xbdb49e) : new THREE.Color(0x8fa6b2);\n \n // ── 回滚开关：贴图乘色减弱（监工：深色 rocks_taihu 把顶点色整体压黑，青绿/青蓝显不出）──\n // ROCK_TEX_LIGHTEN = true  → 贴图加载后 canvas 逐像素\"去褐偏 + 抬暗部\"：笔触保留、底色变浅，\n@@ -386,6 +393,14 @@\n               + vnoise2(v.y * 4.1 - 3.9, (v.x - v.z) * 2.3) * 0.38;\n       const mossW = THREE.MathUtils.clamp((n - 0.44) * 2.4, 0, 1) * wetMask * (0.18 + 0.54 * nearW);\n       c.lerp(C_ROCK_MOSS, mossW);\n+    }\n+    if (INK_WASH_ROCKS) {\n+      // 成簇深墨点：只在石顶朝上与转折处成簇出现，不均匀撒满\n+      const cn = vnoise2(v.x * 4.7 + 23.1, v.z * 4.7 - 9.4) * 0.65\n+               + vnoise2(v.y * 5.3, (v.x - v.z) * 3.1) * 0.35;\n+      const topGate = THREE.MathUtils.smoothstep(nv.y, 0.25, 0.65);\n+      const cluster = THREE.MathUtils.smoothstep(cn, 0.68, 0.84) * topGate;\n+      if (cluster > 0.01) c.lerp(C_ROCK_MOSS, cluster * 0.55);\n     }\n     if (mottle) c.multiplyScalar(mottle[i]); // 保留皱褶明暗底子，不让色带变成平涂\n     // 顶面积雪：朝上法线 × 高度门（与 snowCrust 的 y0 对齐）→ 压向雪色，上限 ROCK_SNOW_CAP\n@@ -1843,6 +1858,51 @@\n //   溪涧石恰恰相反——近水段常年潮湿色深发黑附苔，顶部干燥覆雪更浅更冷。\n //   本函数只出中性灰底子，湿度三段色改由 recolorByWater() 在摆放变换落定后按世界高度重算。\n function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n+  if (INK_WASH_ROCKS) {\n+    // 淡墨圆厚山石：低频圆润、无孔洞、无瘦皱；横向略宽、竖向压厚，底面压平坐地\n+    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n+    const pos = geo.attributes.position;\n+    const v = new THREE.Vector3();\n+    for (let i = 0; i < pos.count; i++) {\n+      v.fromBufferAttribute(pos, i);\n+      const n = v.clone().normalize();\n+      const lo = vnoise2(n.x * 1.4 + seed, n.z * 1.4 - seed * 0.6) * 0.6\n+               + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n+      const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n+               + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n+      const r = 1 + (lo - 0.5) * 0.34 + (hi - 0.5) * 0.12;\n+      let y = n.y * r * 0.95;\n+      if (y < -0.55) y = -0.55 + (y + 0.55) * 0.35;\n+      if (y > 0.85) y = 0.85 + (y - 0.85) * 0.55;\n+      const xz = r * 1.12;\n+      pos.setXYZ(i, n.x * xz, y, n.z * xz);\n+    }\n+    geo.computeVertexNormals();\n+    geo.computeBoundingBox();\n+    const bb = geo.boundingBox;\n+    const colors = new Float32Array(pos.count * 3);\n+    const mottle = new Float32Array(pos.count);\n+    const base = new THREE.Color(0xbdb5a6);\n+    const c = new THREE.Color();\n+    for (let i = 0; i < pos.count; i++) {\n+      const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);\n+      const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55\n+              + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;\n+      const k = THREE.MathUtils.clamp(0.88 + nz * 0.22, 0.86, 1.08);\n+      const cn = vnoise2(px * 3.6 + seed * 2.3, pz * 3.6 - seed);\n+      const topGate = THREE.MathUtils.smoothstep((py - bb.min.y) / Math.max(bb.max.y - bb.min.y, 1e-6), 0.55, 0.85);\n+      const cluster = THREE.MathUtils.smoothstep(cn, 0.70, 0.84) * topGate;\n+      mottle[i] = k * (1 - cluster * 0.38);\n+      c.copy(base).multiplyScalar(mottle[i]);\n+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n+    }\n+    geo.setAttribute(\"color\", new THREE.BufferAttribute(colors, 3));\n+    geo.userData.mottle = mottle;\n+    geo.userData.cavity = new Float32Array(pos.count);\n+    geo.translate(0, -bb.min.y, 0);\n+    geo.userData.height = bb.max.y - bb.min.y;\n+    return geo;\n+  }\n   if (TAIHU_V4) return taihuGeometryV4(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });\n   if (TAIHU_V3) return taihuGeometryV3(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });\n   if (TAIHU_V2) return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n@@ -2411,8 +2471,8 @@\n       uSkyRef: { value: new THREE.Color(0.91, 0.86, 0.72) }, // 原始常量天色：回滚基准，外部仍可写入\n       uSkyTop: { value: new THREE.Color(0.64, 0.75, 0.85) },     // 天顶色（昼夜/天气写入）\n       uSkyBottom: { value: new THREE.Color(0.93, 0.88, 0.76) },  // 地平线色（黄昏偏橙、雪天偏青）\n-      uShallowCol: { value: new THREE.Color(0.553, 0.533, 0.471) }, // 浅滩水体色 = 卵石 0x8d8878\n-      uDeepCol: { value: new THREE.Color(0.435, 0.541, 0.525) },   // 深槽水体色 = 青碧 0x6f8a86\n+      uShallowCol: { value: INK_WASH_STREAM ? new THREE.Color(0.82, 0.79, 0.70) : new THREE.Color(0.553, 0.533, 0.471) },\n+      uDeepCol: { value: INK_WASH_STREAM ? new THREE.Color(0.62, 0.64, 0.58) : new THREE.Color(0.435, 0.541, 0.525) },\n       uBedMap: { value: bedTex },                        // 256² 涧底高程（RG = 16bit 定点）\n       uBedParams: { value: new THREE.Vector4(-bedR, -bedR, bedR * 2, bedR * 2) }, // xy=原点 zw=边长\n       uBedHeight: { value: new THREE.Vector2(BED_H_MIN, BED_H_SPAN) },           // 编码下限/量程\n@@ -2552,7 +2612,8 @@\n             float att = exp(-max(d - rr, 0.0) * 1.1) * smoothstep(rr * 0.7, rr + 0.25, d);\n             ring += sin(phase) * att * 0.5;\n             ringGrad += (dv / d) * (13.0 * cos(phase) - 1.1 * sin(phase) * step(rr, d)) * att * 0.5;\n-            foam += smoothstep(rr + 0.7, rr * 0.9, d) * 0.5;\n+            foam += smoothstep(rr + 0.7, rr * 0.9, d) * 0.9;\n+            foam += smoothstep(rr + 0.55, rr * 0.85, d) * (0.45 + 0.55 * vnoise(vec2(d * 9.0 - uTime * 1.6, atan(dv.y, dv.x) * 2.0)));\n             boost += exp(-max(d - rr, 0.0) * 0.9) * 0.8;\n           }\n \n@@ -2605,7 +2666,7 @@\n           // —— 清溪见底：透过水看到的卵石涧床，随波折射微晃 ——\n           float pedge;\n           float pid = pebbles(vWorld.xz * 5.5 + N.xz * 0.6, pedge);\n-          vec3 bed = mix(vec3(0.42, 0.40, 0.35), vec3(0.74, 0.70, 0.60), pid);\n+          vec3 bed = mix(vec3(0.58, 0.55, 0.48), vec3(0.80, 0.77, 0.68), pid);\n           bed *= 0.78 + 0.22 * smoothstep(0.0, 0.22, pedge);     // 石缝压暗\n           bed = mix(bed, vec3(0.50, 0.56, 0.44), smoothstep(0.75, 1.0, pid) * 0.5); // 零星青苔石\n \n@@ -2629,11 +2690,13 @@\n \n           // —— 线描水纹：顺流的细长笔线，急处密而亮、缓处疏 ——\n           float warp = vnoise(vec2(flow * 0.55, across * 3.0)) * 1.3;\n-          float ln = vnoise(vec2(across * 8.0 + warp, flow * 0.85));\n+          float ln = vnoise(vec2(across * 24.0 + warp, flow * 0.85));\n           float lines = smoothstep(0.60, 0.635, ln) * smoothstep(0.70, 0.665, ln);\n-          float ln2 = vnoise(vec2(across * 15.0 - warp, flow * 1.5 + 9.0));\n+          float ln2 = vnoise(vec2(across * 42.0 - warp, flow * 1.5 + 9.0));\n           lines += smoothstep(0.66, 0.685, ln2) * smoothstep(0.73, 0.705, ln2) * 0.6;\n-          col = mix(col, vec3(0.95, 0.97, 0.94), clamp(lines, 0.0, 1.0) * (0.3 + 0.45 * deepF) * clamp(spd * 0.55, 0.35, 1.0));\n+          float ln3 = vnoise(vec2(across * 60.0 + warp * 0.5, flow * 2.2 + 21.0));\n+          lines += smoothstep(0.68, 0.70, ln3) * smoothstep(0.74, 0.72, ln3) * 0.45;\n+          col = mix(col, vec3(0.96, 0.95, 0.90), clamp(lines, 0.0, 1.0) * (0.35 + 0.45 * deepF) * clamp(spd * 0.55, 0.35, 1.0));\n \n           // —— 天光与日光：方向性天穹反射（reflect(-V,N).y 梯度）+ 菲涅尔 + 随视角扫过的高光带 ——\n           vec3 V = normalize(cameraPosition - vWorld);\n@@ -2766,7 +2829,7 @@\n         rock.rotation.x = pose.x; rock.rotation.z = pose.z;\n       }\n       if (!ROCK_BODY_SEAT) {\n-        rock.position.y = pose === \"lay\" ? y - 0.06 - s * 0.3 : y - 0.06 - targetH / 3;\n+        rock.position.y = y - ROCK_BODY_BURY;\n       }\n       // ── 孔轴定向（监工最高优先级）：有孔石把局部 +X 孔轴扇形中心转向溪心，孔轴朝向溪面/观者一侧 ──\n       // 局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)；令其等于溪向 → θ=atan2(-溪向z, 溪向x)。\n@@ -2845,7 +2908,7 @@\n       const t = rand();\n       const p = streamCurve.getPointAt(t);\n       const sideSign = rand() > 0.5 ? 1 : -1;\n-      const off = 1.8 + rand() * 2.2;\n+      const off = 0.55 + rand() * 1.5;\n       const x = p.x + sideSign * off;\n       const z = p.z + (rand() - 0.5) * 3;\n       const s = 0.35 + rand() * 0.75;\n@@ -3066,7 +3129,7 @@\n     const target = _bestCand.pos;\n     const gy = groundHeight(target.x, target.z);\n     const originX = rock.position.x, originZ = rock.position.z;\n-    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n+    rock.position.set(target.x, gy - CAM_AIM_SEAT_BURY, target.z);\n     if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n     // 孔轴沿两相机连线：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)，令其平行 (axisX,0,axisZ)\n     rock.rotation.y = Math.atan2(-axisZ, axisX);\n@@ -3611,7 +3674,7 @@\n     const target = candidates[0].pos;\n     // 搬石 + 重算湿度色（世界矩阵落定后）\n     const gy = groundHeight(target.x, target.z);\n-    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n+    rock.position.set(target.x, gy - CAM_AIM_SEAT_BURY, target.z);\n     if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n     rock.updateWorldMatrix(true, false);\n     if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n",
+  "summary": "PLAN\n1. 仅改 frontend/js/environment.js，新增 INK_WASH_ROCKS / INK_WASH_STREAM 开关。\n2. 溪石改圆厚山石：低频圆润、无孔洞、无瘦皱，底面压平，石脚按地面下 0.12m 落座。\n3. 石色改灰绿/灰褐淡墨，石顶与转折处加成簇深墨点，石脚压深。\n4. 溪水改浅纸色淡墨：细密平行流线、绕石衍射与石脚云头白沫。\n5. 删除石高三分之一下沉，统一用地面埋深落座。\n6. 回滚：INK_WASH_ROCKS=false 回 V4 太湖石，INK_WASH_STREAM=false 回原水色。",
+  "issue": {
+    "id": "environment-7",
+    "dimension": "motion",
+    "title": "水面顶点零位移，只有 UV 在滚——水是平的，没有波、没有岸线泡沫",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildStream (vertexShader)",
+      "quote": "vec4 wp = modelMatrix * vec4(position, 1.0);"
+    },
+    "why_wrong": "vertexShader 里 position 原封不动送进 modelMatrix，说明整条溪的几何是一张绝对平整的 ribbon，所有\"水感\"全靠 fragment 的噪声颜色伪造。后果有三：① 没有轮廓起伏，侧视时水面是一条直线，急流处本该有翻涌的白浪；② 法线是常量，高光不会随波形闪动；③ 岸线没有泡沫，水与岸的交界是硬边。aSpeed 已经辛苦按 v=Q/宽 算出了流速，却只传进 varying 做颜色，几何上完全没被用上——这是最浪费的一处。",
+    "goal": "让水面有真实起伏、随流速变化的波形与岸线泡沫",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildStream (vertexShader / fragmentShader)",
+      "approach": "① vertexShader 加 3 组方向正弦（Gerstner 简化版）：for i in 0..2 { dir=normalize(vec2(cos(a_i),sin(a_i))); y += A_i*sin(dot(dir,wp.xz)*k_i + uTime*w_i); }，A_i = 0.02+0.05*vSpeed（急流振幅大、缓流几乎平），k_i 取 3.0/6.5/11.0，w_i 与 vSpeed 正相关；② 用解析偏导求法线 n = normalize(vec3(-dy/dx, 1.0, -dy/dz)) 传给 fragment，替换现有常量法线；③ fragment 里用 vUv.x 到 0/1 的距离做岸带：foam = smoothstep(0.12,0.0,min(vUv.x,1.0-vUv.x)) * (0.5+0.5*vnoise(vUv*vec2(6.0,20.0)-uTime*vSpeed))，混入 0xf4f7f8；④ 顺带把 uvs 的 t*40 改为按累计弧长/2.0 计算，保证各段纹理密度一致。"
+    },
+    "visible_effect": "窄处（STREAM_HALF=0.85）水面明显起急浪、白沫翻涌，宽处（2.3）几乎镜面；阳光斜射时波峰上有一串跳动的高光；溪岸两侧出现随水流破碎的白色泡沫带。",
+    "priority": 1,
+    "risk": "顶点位移会让水面与 groundHeight 的涧底在岸线处穿插——把振幅按岸带距离衰减（靠近 vUv.x=0/1 时 A→0）；位移过大会破坏 uFootRipples 的涟漪相位，需把涟漪项加在位移之后。回滚：uniform uWaveAmp 默认 0 即完全还原当前平面水。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "监工最高优先级指令，覆盖诊断卡。只动 frontend/js/environment.js，候选只写入覆盖层。\n\n把溪流和旁边的石头改成自然界的、如参考截图所示的那种溪流与石头。只改溪水和溪边石头，不改老虎、竹子、雪兔和其他资产。不要沿用穿孔太湖石的瘦、皱、漏、透方向。\n\n参考图是一幅淡墨山水（参考图未随请求发送，以下文字描述即参考）：\n- 水是浅米色纸面上的淡墨水流，不是平贴的蓝色或青色色带。\n- 水流用许多细而平行的曲线顺着溪道走，遇到石头就绕开，在石前收拢，在石后散开，并出现回旋。\n- 水线和岸边、石脚相接处有白色、云头状的卷边浪花，边缘是连续弧线，不是硬边白条。\n- 溪边是几块大的圆厚山石，左右夹着水道，石面有深浅墨色皴染，受光面浅，背光和石脚深。\n- 石色是灰绿、灰褐的淡墨，和纸色、水色同一套色，不要鲜艳青绿或青蓝。\n- 石面上有成簇的深墨点，像点苔，集中在石顶和转折处，不要均匀撒满，也不要写成写实苔藓贴图。\n- 石头坐在水里或紧贴水线，石脚被水流和浪花围住，不能像摆在雪地上的独立道具。\n\n验收（溪涧机位）：水流顺着溪道并绕石；石脚和水线有白色卷边浪花；溪边石头是圆厚山石，有深浅皴染和成簇墨点，不以穿孔瘦石为主；整体是淡墨浅纸色山水；无破面、拉伸或闪烁。",
+  "previewUrl": "/frontend/evo/environment-g53-mxvyoqdm/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-20T14:48:59.530Z",
+  "finishedAt": "2026-12-20T14:59:42.319Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 185953
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 80,
+      "removed": 17,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-20T15:00:29.986Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxvz3j4w"
+  }
+}

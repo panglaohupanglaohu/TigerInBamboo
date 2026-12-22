@@ -1,0 +1,142 @@
+{
+  "genId": "plants-dialog-g18-mxwta8m3",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-5",
+  "gen": 18,
+  "parent": "plants-dialog-g15-mxwfwskj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T05:05:31.419Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T05:05:31.420Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T05:05:31.421Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T05:05:31.422Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T05:18:20.826Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T05:18:20.849Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T05:18:20.852Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 769404,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 12526,
+        "prompt_tokens": 40230,
+        "total_tokens": 52756,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 39080,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 母丛抽取加最小间距并补足至8个，上限改14，预算不足时按每母丛≥4丛截母丛数。\n2. 每母丛目标丛数按4~9与水宽密度缩放，总目标超reedBudget时削减，运行时再以totalMade硬截断。\n3. 子丛仍用高斯接受与水线平方离岸分布，保留斑块内密、斑间留空。\n4. 每侧已有斑块时约半数定向补一丛浅水浸水丛，整丛下沉保证基部没水。\n5. 回滚：config.plants.reedPatch=false 一行切回 _reedsLegacy 旧等距分布。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst REED_MOTHER_CAP = 10;       // 母丛数上限：母丛越少斑块越大，与 budget 一起锁住总丛数\n<<<REPLACE>>>\nconst REED_MOTHER_CAP = 14;       // 母丛数上限（诊断目标 8~14）：与 budget 一起锁住总丛数\n<<<SEARCH>>>\n    // ① 母丛点：稀疏抽取，斑块之间留出裸地\n    const mothers = [];\n    for (let i = 0; i < spots.length && mothers.length < REED_MOTHER_CAP; i++) {\n      if (rand() < REED_MOTHER_P) mothers.push(spots[i]);\n    }\n    if (!mothers.length) mothers.push(spots[spots.length >> 1]); // 兜底：岸线不能一丛不剩\n    const share = Math.max(3, Math.floor(budget / mothers.length)); // 每母丛配额\n    const perSide = Math.max(2, Math.ceil(share / 2));\n<<<REPLACE>>>\n    // ① 母丛点：稀疏抽取 + 最小间距（≥5 个采样点），斑块之间留出裸地；不足 8 个时按间距补足\n    const mothers = [];\n    const motherIdx = new Set();\n    let lastIdx = -99;\n    for (let i = 0; i < spots.length && mothers.length < REED_MOTHER_CAP; i++) {\n      if (rand() < REED_MOTHER_P && i - lastIdx >= 5) { mothers.push(spots[i]); motherIdx.add(i); lastIdx = i; }\n    }\n    for (let i = 0; i < spots.length && mothers.length < 8; i++) {\n      if (motherIdx.has(i)) continue;\n      let ok = true;\n      for (const mi of motherIdx) if (Math.abs(mi - i) < 4) { ok = false; break; }\n      if (ok) { mothers.push(spots[i]); motherIdx.add(i); }\n    }\n    mothers.sort((a, b) => a.t - b.t);\n    if (!mothers.length) mothers.push(spots[spots.length >> 1]); // 兜底：岸线不能一丛不剩\n    const maxMothers = Math.max(1, Math.min(REED_MOTHER_CAP, Math.floor(budget / 4)));\n    if (mothers.length > maxMothers) mothers.length = maxMothers;\n    // 每母丛目标丛数：4~9 丛 × 水宽密度（宽水更密），总目标超 reedBudget 时从最大目标起削减\n    const targets = mothers.map((s) => {\n      const dens = 0.7 + Math.min(s.hw, 4) * 0.3;\n      return Math.max(4, Math.min(9, Math.round((4 + rand() * 5) * (dens / 1.3))));\n    });\n    let targetSum = targets.reduce((a, b) => a + b, 0);\n    while (targetSum > budget) {\n      let bi = -1;\n      for (let i = 0; i < targets.length; i++) if (targets[i] > 3 && (bi < 0 || targets[i] > targets[bi])) bi = i;\n      if (bi < 0) break;\n      targets[bi]--; targetSum--;\n    }\n    let totalMade = 0;\n<<<SEARCH>>>\n    for (const s of mothers) {\n      streamCurve.getTangentAt(s.t, tan);\n      side.crossVectors(up, tan).normalize();\n      // ⑤ 密度随水面半宽缩放：宽水处每母丛更密\n      const dens = 0.7 + Math.min(s.hw, 4) * 0.3;\n      const nTry = Math.max(8, Math.round((10 + rand() * 8) * dens));\n      let made = 0;\n      for (const sg of [-1, 1]) {           // 两岸各自成斑\n        if (made >= share) break;\n<<<REPLACE>>>\n    for (let mi = 0; mi < mothers.length; mi++) {\n      const s = mothers[mi];\n      const target = targets[mi];\n      const perSide = Math.max(1, Math.ceil(target / 2));\n      streamCurve.getTangentAt(s.t, tan);\n      side.crossVectors(up, tan).normalize();\n      // ⑤ 密度随水面半宽缩放：宽水处每母丛更密（已计入 target，nTry 再放大一次提高成丛率）\n      const dens = 0.7 + Math.min(s.hw, 4) * 0.3;\n      const nTry = Math.max(8, Math.round((10 + rand() * 8) * dens));\n      let made = 0;\n      for (const sg of [-1, 1]) {           // 两岸各自成斑\n        if (made >= target || totalMade >= budget) break;\n<<<SEARCH>>>\n        for (let k = 0; k < nTry && sideMade < perSide && made < share; k++) {\n<<<REPLACE>>>\n        for (let k = 0; k < nTry && sideMade < perSide && made < target && totalMade < budget; k++) {\n<<<SEARCH>>>\n          const clump = this.spawnReedClump(cx, cz, rand);\n          if (!clump) continue;\n          // 浸水丛整丛下沉：竿基没入水面，形成前景—中景的水线遮挡层次\n          if (sink > 0) clump.group.position.y -= sink;\n          sideMade++; made++;\n        }\n      }\n    }\n  }\n<<<REPLACE>>>\n          const clump = this.spawnReedClump(cx, cz, rand);\n          if (!clump) continue;\n          // 浸水丛整丛下沉：竿基没入水面，形成前景—中景的水线遮挡层次\n          if (sink > 0) clump.group.position.y -= sink;\n          sideMade++; made++; totalMade++;\n        }\n        // ④ 兜底：本侧已有斑块但一丛未进浅水时，约半数母丛定向补一丛浸水丛\n        if (sideMade > 0 && made < target && totalMade < budget && rand() < 0.45) {\n          for (let p = 0; p < 4 && made < target && totalMade < budget; p++) {\n            const soff = s.hw - 0.15 - rand() * 0.75;\n            const sx = s.p.x + side.x * sg * soff + (rand() - 0.5) * 0.6;\n            const sz = s.p.z + side.z * sg * soff + (rand() - 0.5) * 0.6;\n            const q = streamQuery(sx, sz);\n            if (q.d >= q.halfW || q.d < q.halfW - REED_SHALLOW_DEPTH) continue;\n            const clump = this.spawnReedClump(sx, sz, rand);\n            if (!clump) continue;\n            clump.group.position.y -= REED_SINK_MIN + rand() * REED_SINK_SPAN;\n            sideMade++; made++; totalMade++;\n            break;\n          }\n        }\n      }\n    }\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -53,7 +53,7 @@\n const REED_PATCH_DEFAULT = true;  // true=斑块化芦苇荡；false=旧等距排布（走 _reedsLegacy）\n const REED_BUDGET_DEFAULT = 32;   // 芦苇总丛数上限（面数预算），config.plants.reedBudget 可覆盖\n const REED_MOTHER_P = 0.18;       // 宽阔岸线采样点成为「母丛」的概率：母丛之间自然裸出泥滩碎石\n-const REED_MOTHER_CAP = 10;       // 母丛数上限：母丛越少斑块越大，与 budget 一起锁住总丛数\n+const REED_MOTHER_CAP = 14;       // 母丛数上限（诊断目标 8~14）：与 budget 一起锁住总丛数\n const REED_PATCH_SIGMA = 1.2;     // 子丛高斯斑块标准差 σ（米）：斑内密、斑缘疏\n const REED_SHALLOW_P = 0.20;      // 落在浅水带（d<halfW）的子丛比例\n const REED_SHALLOW_DEPTH = 1.1;   // 浅水带宽度（米）：只许退到水线内 1.1m，不进深潭\n@@ -307,30 +307,55 @@\n     const budget = Math.max(6, this.reedBudget | 0);\n     const up = new THREE.Vector3(0, 1, 0), tan = new THREE.Vector3(), side = new THREE.Vector3();\n     const twoSigma2 = 2 * REED_PATCH_SIGMA * REED_PATCH_SIGMA;\n-    // ① 母丛点：稀疏抽取，斑块之间留出裸地\n+    // ① 母丛点：稀疏抽取 + 最小间距（≥5 个采样点），斑块之间留出裸地；不足 8 个时按间距补足\n     const mothers = [];\n+    const motherIdx = new Set();\n+    let lastIdx = -99;\n     for (let i = 0; i < spots.length && mothers.length < REED_MOTHER_CAP; i++) {\n-      if (rand() < REED_MOTHER_P) mothers.push(spots[i]);\n+      if (rand() < REED_MOTHER_P && i - lastIdx >= 5) { mothers.push(spots[i]); motherIdx.add(i); lastIdx = i; }\n     }\n+    for (let i = 0; i < spots.length && mothers.length < 8; i++) {\n+      if (motherIdx.has(i)) continue;\n+      let ok = true;\n+      for (const mi of motherIdx) if (Math.abs(mi - i) < 4) { ok = false; break; }\n+      if (ok) { mothers.push(spots[i]); motherIdx.add(i); }\n+    }\n+    mothers.sort((a, b) => a.t - b.t);\n     if (!mothers.length) mothers.push(spots[spots.length >> 1]); // 兜底：岸线不能一丛不剩\n-    const share = Math.max(3, Math.floor(budget / mothers.length)); // 每母丛配额\n-    const perSide = Math.max(2, Math.ceil(share / 2));\n-    for (const s of mothers) {\n+    const maxMothers = Math.max(1, Math.min(REED_MOTHER_CAP, Math.floor(budget / 4)));\n+    if (mothers.length > maxMothers) mothers.length = maxMothers;\n+    // 每母丛目标丛数：4~9 丛 × 水宽密度（宽水更密），总目标超 reedBudget 时从最大目标起削减\n+    const targets = mothers.map((s) => {\n+      const dens = 0.7 + Math.min(s.hw, 4) * 0.3;\n+      return Math.max(4, Math.min(9, Math.round((4 + rand() * 5) * (dens / 1.3))));\n+    });\n+    let targetSum = targets.reduce((a, b) => a + b, 0);\n+    while (targetSum > budget) {\n+      let bi = -1;\n+      for (let i = 0; i < targets.length; i++) if (targets[i] > 3 && (bi < 0 || targets[i] > targets[bi])) bi = i;\n+      if (bi < 0) break;\n+      targets[bi]--; targetSum--;\n+    }\n+    let totalMade = 0;\n+    for (let mi = 0; mi < mothers.length; mi++) {\n+      const s = mothers[mi];\n+      const target = targets[mi];\n+      const perSide = Math.max(1, Math.ceil(target / 2));\n       streamCurve.getTangentAt(s.t, tan);\n       side.crossVectors(up, tan).normalize();\n-      // ⑤ 密度随水面半宽缩放：宽水处每母丛更密\n+      // ⑤ 密度随水面半宽缩放：宽水处每母丛更密（已计入 target，nTry 再放大一次提高成丛率）\n       const dens = 0.7 + Math.min(s.hw, 4) * 0.3;\n       const nTry = Math.max(8, Math.round((10 + rand() * 8) * dens));\n       let made = 0;\n       for (const sg of [-1, 1]) {           // 两岸各自成斑\n-        if (made >= share) break;\n+        if (made >= target || totalMade >= budget) break;\n         // ③ 锚点离岸距离：平方分布把锚点压向水线\n         const offM = s.hw + 0.12 + Math.pow(rand(), 2.0) * 1.7;\n         const ax = s.p.x + side.x * sg * offM;\n         const az = s.p.z + side.z * sg * offM;\n         const R = 1.5 + rand() * 2.5;       // ② 斑块半径 1.5~4.0m\n         let sideMade = 0;\n-        for (let k = 0; k < nTry && sideMade < perSide && made < share; k++) {\n+        for (let k = 0; k < nTry && sideMade < perSide && made < target && totalMade < budget; k++) {\n           const rr = R * Math.sqrt(rand()); // 圆盘内均匀投点\n           const ang = rand() * Math.PI * 2;\n           if (rand() >= Math.exp(-(rr * rr) / twoSigma2)) continue; // 高斯接受 → 斑块\n@@ -350,8 +375,23 @@\n           if (!clump) continue;\n           // 浸水丛整丛下沉：竿基没入水面，形成前景—中景的水线遮挡层次\n           if (sink > 0) clump.group.position.y -= sink;\n-          sideMade++; made++;\n+          sideMade++; made++; totalMade++;\n         }\n+        // ④ 兜底：本侧已有斑块但一丛未进浅水时，约半数母丛定向补一丛浸水丛\n+        if (sideMade > 0 && made < target && totalMade < budget && rand() < 0.45) {\n+          for (let p = 0; p < 4 && made < target && totalMade < budget; p++) {\n+            const soff = s.hw - 0.15 - rand() * 0.75;\n+            const sx = s.p.x + side.x * sg * soff + (rand() - 0.5) * 0.6;\n+            const sz = s.p.z + side.z * sg * soff + (rand() - 0.5) * 0.6;\n+            const q = streamQuery(sx, sz);\n+            if (q.d >= q.halfW || q.d < q.halfW - REED_SHALLOW_DEPTH) continue;\n+            const clump = this.spawnReedClump(sx, sz, rand);\n+            if (!clump) continue;\n+            clump.group.position.y -= REED_SINK_MIN + rand() * REED_SINK_SPAN;\n+            sideMade++; made++; totalMade++;\n+            break;\n+          }\n+        }\n       }\n     }\n   }\n",
+  "summary": "PLAN:\n1. 母丛抽取加最小间距并补足至8个，上限改14，预算不足时按每母丛≥4丛截母丛数。\n2. 每母丛目标丛数按4~9与水宽密度缩放，总目标超reedBudget时削减，运行时再以totalMade硬截断。\n3. 子丛仍用高斯接受与水线平方离岸分布，保留斑块内密、斑间留空。\n4. 每侧已有斑块时约半数定向补一丛浅水浸水丛，整丛下沉保证基部没水。\n5. 回滚：config.plants.reedPatch=false 一行切回 _reedsLegacy 旧等距分布。",
+  "issue": {
+    "id": "plants-dialog-5",
+    "dimension": "habit",
+    "title": "芦苇等距排布、离岸距离固定，是\"栅栏\"不是\"芦苇荡\"",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reeds",
+      "quote": "const off = s.hw + 0.5 + rand() * 0.8;"
+    },
+    "why_wrong": "i += 3 的等步长采样 + rand()>0.75 的均匀剔除，得到的是沿曲线均匀分布的等距点列；离岸距离被锁死在 hw+0.5~hw+1.3 的窄带里，永远没有一丛长进水线。真实芦苇是克隆植物，靠根状茎成斑块扩张，斑块内密、斑块间裸，且最适生带就在水陆交界处甚至浅水浸 base。当前分布既无斑块尺度，也无水深梯度。",
+    "goal": "生成有斑块结构、有疏密梯度、部分浸水的自然芦苇荡。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reeds",
+      "approach": "①先做母丛点：从 spots 里按 rand()<0.18 抽 8~14 个母丛；②每个母丛在半径 1.5~4.0m 内撒 4~9 个子丛，接受概率 p=exp(-d²/(2σ²))，σ=1.2，形成斑块；③离岸距离改为 off = s.hw + 0.12 + Math.pow(rand(),2.0)*1.7（平方分布把多数丛压向水线）；④允许 20% 的子丛落在 d<hw 的浅水带：此时 y 取 streamQuery 给出的水面高度，竿基部 0.25m 用更深的浸水泥色（配合 issue-3 的 aH ramp 自然实现）；⑤密度随 hw 缩放：宽水处每母丛子丛数 ×(0.7+hw*0.3)。"
+    },
+    "visible_effect": "岸线出现疏密有致的芦苇荡斑块，斑块之间露出泥滩与碎石；水线处有几丛直接站在水里、基部浸在水下，画面有了前景—中景的层次遮挡。",
+    "priority": 2,
+    "risk": "总丛数可能上升导致面数增加；用 config.plants.reedBudget 上限截断。回滚点：保留旧 _reedsLegacy() 分支。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. plants-dialog-5: 芦苇等距排布、离岸距离固定，是\"栅栏\"不是\"芦苇荡\"。目标：生成有斑块结构（母丛+子丛聚集、斑块间留空）、有疏密梯度、多数丛靠近水线、部分子丛浸在浅水里的自然芦苇荡；用 reedBudget 控制总丛数。只在当前线上父本 plants-dialog-g15-mxwfwskj 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/plants-dialog-g18-mxwta8m3/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "createdAt": "2026-12-21T05:05:31.419Z",
+  "finishedAt": "2026-12-21T05:18:20.852Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 43811
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 50,
+      "removed": 10,
+      "newFile": false
+    }
+  ]
+}

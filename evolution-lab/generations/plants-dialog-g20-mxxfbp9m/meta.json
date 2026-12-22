@@ -1,0 +1,138 @@
+{
+  "genId": "plants-dialog-g20-mxxfbp9m",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-1",
+  "gen": 20,
+  "parent": "plants-dialog-g15-mxwfwskj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T15:22:31.210Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T15:22:31.211Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T15:22:31.212Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T15:22:31.212Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T15:29:32.144Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T15:29:32.166Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T15:29:32.168Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 420931,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6478,
+        "prompt_tokens": 40130,
+        "total_tokens": 46608,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 22891,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 保留父本已晋升的蓬松花序、LOD与风场，只做候选增强，不改导出签名。\n2. 拓宽 sin(πt) 包络并放大枝端小穗，穗缘更破碎、更透光。\n3. 提高穗缘风抖幅度，并给穗尖加随 aPlumeW 的暖色微光，逆光更亮。\n4. 面数不变：枝数、段数、球段数均不增，仍在预算内。\n5. 回滚：config.plants.plumeLOD=false（或 PLUME_LOD_DEFAULT=false）即切回旧实心锥台与旧材质。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n<<<REPLACE>>>\nconst PLUME_WIND_AMP = 0.012;   // 穗缘风抖幅度（米）\n<<<SEARCH>>>\n      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n<<<REPLACE>>>\n      const len = 0.14 * Math.sin(Math.PI * t) + 0.025; // 纺锤形包络：更宽更蓬松，边缘更破碎\n<<<SEARCH>>>\n      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n<<<REPLACE>>>\n      const sg = new THREE.SphereGeometry(0.014, 4, 3); // ③ 枝端小穗鼓包：略大，枝端更可辨\n<<<SEARCH>>>\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\" + gateDecl)\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = ${gateExpr};\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n<<<REPLACE>>>\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\\nvarying float vPlumeW;\" + gateDecl)\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = ${gateExpr};\n          vPlumeW = plumeW;\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <common>', '#include <common>\\nvarying float vPlumeW;')\n        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n          totalEmissiveRadiance += vec3( 1.0, 0.82, 0.55 ) * vPlumeW * 0.22;`);\n    };\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -7,7 +7,7 @@\n // 回滚：config.plants.plumeLOD = false（或把 PLUME_LOD_DEFAULT 改为 false），一行切回旧实心锥台\n const PLUME_LOD_DEFAULT = true; // true=程序化蓬松花序；false=旧锥台\n const PLUME_LOD_DIST = 25;      // 相机距离 >25m 回退旧锥台，控制面数\n-const PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n+const PLUME_WIND_AMP = 0.012;   // 穗缘风抖幅度（米）\n // ---- 穗头—茎顶衔接（监工最高优先级）：含回滚开关 ----\n // 回滚：config.plants.plumeFollow = false（或把 PLUME_FOLLOW_DEFAULT 改为 false）→\n //       穗头退回旧「滞后 0.5s、flutter 不门控」，会复现穗头与茎顶脱节；正常验收必须保持 true。\n@@ -629,7 +629,7 @@\n     const rot = new THREE.Matrix4();\n     for (let i = 0; i < nB; i++) {\n       const t = (i + 0.5) / nB;\n-      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n+      const len = 0.14 * Math.sin(Math.PI * t) + 0.025; // 纺锤形包络：更宽更蓬松，边缘更破碎\n       const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n       const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n       const yB = baseY + t * axisH;\n@@ -644,7 +644,7 @@\n       writePlumeW(bg, h);\n       bg.applyMatrix4(m);\n       geos.push(bg);\n-      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n+      const sg = new THREE.SphereGeometry(0.014, 4, 3); // ③ 枝端小穗鼓包：略大，枝端更可辨\n       sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n       if (this.reedWind) writeReedFlex(sg, 'plume', h);\n       writePlumeW(sg, h);\n@@ -1277,13 +1277,18 @@\n       const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n       const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n       shader.vertexShader = shader.vertexShader\n-        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\" + gateDecl)\n+        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\\nvarying float vPlumeW;\" + gateDecl)\n         .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n           float plumeW = ${gateExpr};\n+          vPlumeW = plumeW;\n           float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n           transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n           transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n         `);\n+      shader.fragmentShader = shader.fragmentShader\n+        .replace('#include <common>', '#include <common>\\nvarying float vPlumeW;')\n+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n+          totalEmissiveRadiance += vec3( 1.0, 0.82, 0.55 ) * vPlumeW * 0.22;`);\n     };\n     // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n     // follow=true：lag=0（与茎同相）+ flutter 按 aPlumeW 门控 → 穗头刚性跟随茎顶、不断开；\n",
+  "summary": "PLAN:\n1. 保留父本已晋升的蓬松花序、LOD与风场，只做候选增强，不改导出签名。\n2. 拓宽 sin(πt) 包络并放大枝端小穗，穗缘更破碎、更透光。\n3. 提高穗缘风抖幅度，并给穗尖加随 aPlumeW 的暖色微光，逆光更亮。\n4. 面数不变：枝数、段数、球段数均不增，仍在预算内。\n5. 回滚：config.plants.plumeLOD=false（或 PLUME_LOD_DEFAULT=false）即切回旧实心锥台与旧材质。",
+  "issue": {
+    "id": "plants-dialog-1",
+    "dimension": "model",
+    "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+    },
+    "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+    "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+    },
+    "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+    "priority": 1,
+    "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. plants-dialog-1: 苇穗是实心圆锥台，远看像插在竿顶的蜡烛。只在当前线上父本 plants-dialog-g15-mxwfwskj 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/plants-dialog-g20-mxxfbp9m/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "createdAt": "2026-12-21T15:22:31.210Z",
+  "finishedAt": "2026-12-21T15:29:32.168Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 43811
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 9,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

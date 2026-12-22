@@ -2895,3 +2895,28 @@ window.addEventListener("keydown", (e) => {
     }
   }
 });
+
+// Original Dragon March score, shared with the game's music and mute controls.
+const qinTracks = new Map();
+export function processionDrive(t){
+  const u=Math.max(0,Math.min(1,(t-4)/12));
+  return .18+.82*u*u*(3-2*u);
+}
+export function qinScore(section,restart=false) {
+  for (const [key,a] of qinTracks) if (section!==key) a.pause();
+  if (!bgmOwnership.request('qin',!!section,{priority:130}) || !section) return;
+  if (!qinTracks.has(section)) {
+    const track=bgmAudio('qin',new URL('../../music/qin-'+(section==='march'?'conch-body':section==='procession'?'conch':section)+'.m4a',import.meta.url).href);
+    track.loop=section!=='procession';
+    if(!track.loop)track.onended=()=>{
+      track.currentTime=16;
+      qinScore('procession');
+    };
+    qinTracks.set(section,track);
+  }
+  const audio=qinTracks.get(section);
+  if(restart)audio.currentTime=0;
+  audio.volume=.65;
+  if(audio.paused) audio.play().catch(()=>{});
+  return audio;
+}

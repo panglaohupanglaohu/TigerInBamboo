@@ -1,0 +1,135 @@
+{
+  "genId": "environment-g26-mxn8055n",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 26,
+  "parent": "environment-g25-mxn6wdi7",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T11:59:52.859Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T11:59:52.860Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T11:59:52.860Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T11:59:52.861Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T12:07:55.435Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T12:07:55.511Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T12:07:55.517Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 482572,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 58425,
+        "completion_tokens": 53012,
+        "total_tokens": 111437,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 50728
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 157197,
+      "base": "fresh",
+      "raw": "PLAN（g26 主石落岸真因修复）：\n1. 真因：g25 候选点横向偏移 hw+2.2 小于主石世界半宽(≈2.1)+余量，石体压溪半沉；且搬石后未刷新包围球、无实际世界 bbox 诊断，数值与画面对不上。\n2. 修 _calibrateMainStoneG25：候选偏移改为 hw+石半宽+0.5，新增常量开关 CAM_AIM_BANK_FIX。\n3. 搬石后 computeBoundingSphere 防过期剔除；新增 Box3.setFromObject 诊断，报 bbox min/max/size/顶Y/孔口世界Y/groundHeight/水面Y/距溪心/halfWidth/石半宽/孔径比。\n4. 回滚：CAM_AIM_BANK_FIX=false 还原 g25 的 hw+2.2；TAIHU_CAM_AIM=false 整体回滚取景。\n5. 不动竹子/老虎/环面，保留 FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY 等全部既有开关。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_CAM_AIM = true;\nconst CAM_AIM_NDC_MARGIN = 0.85; // NDC 判定\"稳在画面内\"的阈值（|x|,|y| 均小于该值才算在框内）\n<<<REPLACE>>>\nconst TAIHU_CAM_AIM = true;\nconst CAM_AIM_NDC_MARGIN = 0.85; // NDC 判定\"稳在画面内\"的阈值（|x|,|y| 均小于该值才算在框内）\n// ── 回滚开关：g26 主石落岸偏移（监工：offset>=hw+石半宽+0.5，石体完整落岸不压溪不半沉）──\n// CAM_AIM_BANK_FIX = true  → 候选点横向偏移 = hw + 主石世界半宽 + 0.5，主石完整落在溪岸前景。\n// CAM_AIM_BANK_FIX = false → 回滚 g25：固定偏移 hw + 2.2（石体可能压溪半沉）。\nconst CAM_AIM_BANK_FIX = true;\n<<<END>>>\n<<<SEARCH>>>\n    // 候选点：沿溪岸采样，限 z∈[-14,8]（溪畔前景带，z>-20 且全景画面内），要求落两机位视锥内、贴岸不堵溪\n    const candidates = [];\n    for (let t = 0.0; t <= 1.0; t += 0.02) {\n      const p = streamCurve.getPointAt(t);\n      if (p.z < -14 || p.z > 8) continue;\n      const tan = streamCurve.getTangentAt(t);\n      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n      const hw = halfWidthAt(t);\n      for (const sgn of [1, -1]) {\n        const cx = p.x + side.x * sgn * (hw + 2.2);\n        const cz = p.z + side.z * sgn * (hw + 2.2);\n        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n<<<REPLACE>>>\n    // 候选点：沿溪岸采样，限 z∈[-14,8]（溪畔前景带，z>-20 且全景画面内），要求落两机位视锥内、贴岸不堵溪\n    // g26：横向偏移必须容纳主石世界半宽（监工：offset>=hw+石半宽+0.5，石体完整落岸不压溪不半沉）\n    if (!rock.geometry.boundingBox) rock.geometry.computeBoundingBox();\n    const _gb = rock.geometry.boundingBox;\n    const stoneHalfW = Math.max(_gb.max.x - _gb.min.x, _gb.max.z - _gb.min.z) / 2 * rock.scale.x;\n    const candidates = [];\n    for (let t = 0.0; t <= 1.0; t += 0.02) {\n      const p = streamCurve.getPointAt(t);\n      if (p.z < -14 || p.z > 8) continue;\n      const tan = streamCurve.getTangentAt(t);\n      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n      const hw = halfWidthAt(t);\n      for (const sgn of [1, -1]) {\n        const off = CAM_AIM_BANK_FIX ? (hw + stoneHalfW + 0.5) : (hw + 2.2);\n        const cx = p.x + side.x * sgn * off;\n        const cz = p.z + side.z * sgn * off;\n        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n<<<END>>>\n<<<SEARCH>>>\n    rock.rotation.y = Math.atan2(-axisZ, axisX);\n    rock.updateWorldMatrix(true, false);\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n    this._reportMainStoneSummaryG25(cams);\n  }\n<<<REPLACE>>>\n    rock.rotation.y = Math.atan2(-axisZ, axisX);\n    rock.updateWorldMatrix(true, false);\n    // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n    rock.geometry.computeBoundingSphere();\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n    // g26：Box3.setFromObject 报主石实际世界 bbox（监工：定位数值与画面不一致真因）\n    {\n      const bb3 = new THREE.Box3().setFromObject(rock);\n      const q = streamQuery(target.x, target.z);\n      const wl = q.elev - 0.12;\n      const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n      const mouthY = rock.position.y + holeFrac * stoneH;\n      const sz = bb3.getSize(new THREE.Vector3());\n      const holeWorldD = 2 * (rock.geometry.userData.holeRadiusAvg || 0) * (rock.geometry.userData.widthNorm || 1) * rock.scale.x;\n      const parts = [];\n      parts.push(\"bboxMin(\" + bb3.min.x.toFixed(2) + \",\" + bb3.min.y.toFixed(2) + \",\" + bb3.min.z.toFixed(2) + \")\");\n      parts.push(\"bboxMax(\" + bb3.max.x.toFixed(2) + \",\" + bb3.max.y.toFixed(2) + \",\" + bb3.max.z.toFixed(2) + \")\");\n      parts.push(\"size(\" + sz.x.toFixed(2) + \",\" + sz.y.toFixed(2) + \",\" + sz.z.toFixed(2) + \")\");\n      parts.push(\"顶Y=\" + bb3.max.y.toFixed(2));\n      parts.push(\"孔口世界Y=\" + mouthY.toFixed(2));\n      parts.push(\"目标点groundHeight=\" + gy.toFixed(2));\n      parts.push(\"水面Y=\" + wl.toFixed(2));\n      parts.push(\"距溪心=\" + q.d.toFixed(2) + \" halfWidth=\" + q.halfW.toFixed(2));\n      parts.push(\"石半宽=\" + stoneHalfW.toFixed(2));\n      parts.push(\"孔径/石高=\" + (holeWorldD / Math.max(stoneH, 1e-6)).toFixed(2));\n      parts.push(\"石顶高出岸面=\" + (bb3.max.y - gy).toFixed(2) + \" 孔口高出水面=\" + (mouthY - wl).toFixed(2));\n      console.log(\"[taihuBoxG26] \" + parts.join(\" \"));\n    }\n    this._reportMainStoneSummaryG25(cams);\n  }\n<<<END>>>\n\n改动说明（非补丁正文）：\n- 根因链：候选点 `hw+2.2` 仅比主石世界半宽（几何 z 展幅 1.05×scale 4.0÷2≈2.1）多 0.1，石体近缘几乎贴进涧床下切带（该带地面被拉向 elev-0.55，低于水面 elev-0.12），于是主石\"压溪半沉\"、孔口没入岸坡，NDC 预测孔口处自然无孔；搬石发生在首帧 update，几何包围球未重算、也无实际世界 bbox 佐证，导致 summary 数值与渲染画面对不上。\n- 修复：偏移抬到 `hw+石半宽+0.5`，主石完整落岸；搬石后 `computeBoundingSphere()` 防过期剔除；`[taihuBoxG26]` 一次性报出监工要求的全部量（bbox min/max/size、顶Y、孔口世界Y、目标点 groundHeight、水面Y、距溪心/halfWidth、石半宽、孔径/石高、石顶高出岸面、孔口高出水面），可与 `[taihuCamAimG25Summary]` 双 NDC 及 `[taihuNDC]` 逐帧值互相核对。\n- 回滚点：`CAM_AIM_BANK_FIX=false` 即还原 g25 的 `hw+2.2` 分支；`TAIHU_CAM_AIM=false` 整体回滚取景。未触碰竹子/老虎/环面与任何既有回滚开关，导出签名不变。\n- 待验证：我无运行工具，无法自跑 120 秒；请在正式页观察 `[taihuBoxG26]`/`[taihuCamAimG25Summary]`/`[taihuNDC]` 与帧率、报错，确认主石瘦高立岸、孔内见背景后再晋升。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -705,6 +705,10 @@\n // TAIHU_CAM_AIM = false → 回滚 g23：主石留原组石位置，孔轴只朝溪心（一键还原）。\n const TAIHU_CAM_AIM = true;\n const CAM_AIM_NDC_MARGIN = 0.85; // NDC 判定\"稳在画面内\"的阈值（|x|,|y| 均小于该值才算在框内）\n+// ── 回滚开关：g26 主石落岸偏移（监工：offset>=hw+石半宽+0.5，石体完整落岸不压溪不半沉）──\n+// CAM_AIM_BANK_FIX = true  → 候选点横向偏移 = hw + 主石世界半宽 + 0.5，主石完整落在溪岸前景。\n+// CAM_AIM_BANK_FIX = false → 回滚 g25：固定偏移 hw + 2.2（石体可能压溪半沉）。\n+const CAM_AIM_BANK_FIX = true;\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -2396,6 +2400,10 @@\n     const ll = Math.sqrt(lx * lx + lz * lz) || 1;\n     const axisX = lx / ll, axisZ = lz / ll;\n     // 候选点：沿溪岸采样，限 z∈[-14,8]（溪畔前景带，z>-20 且全景画面内），要求落两机位视锥内、贴岸不堵溪\n+    // g26：横向偏移必须容纳主石世界半宽（监工：offset>=hw+石半宽+0.5，石体完整落岸不压溪不半沉）\n+    if (!rock.geometry.boundingBox) rock.geometry.computeBoundingBox();\n+    const _gb = rock.geometry.boundingBox;\n+    const stoneHalfW = Math.max(_gb.max.x - _gb.min.x, _gb.max.z - _gb.min.z) / 2 * rock.scale.x;\n     const candidates = [];\n     for (let t = 0.0; t <= 1.0; t += 0.02) {\n       const p = streamCurve.getPointAt(t);\n@@ -2404,8 +2412,9 @@\n       const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n       const hw = halfWidthAt(t);\n       for (const sgn of [1, -1]) {\n-        const cx = p.x + side.x * sgn * (hw + 2.2);\n-        const cz = p.z + side.z * sgn * (hw + 2.2);\n+        const off = CAM_AIM_BANK_FIX ? (hw + stoneHalfW + 0.5) : (hw + 2.2);\n+        const cx = p.x + side.x * sgn * off;\n+        const cz = p.z + side.z * sgn * off;\n         const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n         let inAll = true;\n         for (const cam of cams) {\n@@ -2430,7 +2439,32 @@\n     // 孔轴沿两相机连线：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)，令其平行 (axisX,0,axisZ)\n     rock.rotation.y = Math.atan2(-axisZ, axisX);\n     rock.updateWorldMatrix(true, false);\n+    // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n+    rock.geometry.computeBoundingSphere();\n     if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n+    // g26：Box3.setFromObject 报主石实际世界 bbox（监工：定位数值与画面不一致真因）\n+    {\n+      const bb3 = new THREE.Box3().setFromObject(rock);\n+      const q = streamQuery(target.x, target.z);\n+      const wl = q.elev - 0.12;\n+      const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n+      const mouthY = rock.position.y + holeFrac * stoneH;\n+      const sz = bb3.getSize(new THREE.Vector3());\n+      const holeWorldD = 2 * (rock.geometry.userData.holeRadiusAvg || 0) * (rock.geometry.userData.widthNorm || 1) * rock.scale.x;\n+      const parts = [];\n+      parts.push(\"bboxMin(\" + bb3.min.x.toFixed(2) + \",\" + bb3.min.y.toFixed(2) + \",\" + bb3.min.z.toFixed(2) + \")\");\n+      parts.push(\"bboxMax(\" + bb3.max.x.toFixed(2) + \",\" + bb3.max.y.toFixed(2) + \",\" + bb3.max.z.toFixed(2) + \")\");\n+      parts.push(\"size(\" + sz.x.toFixed(2) + \",\" + sz.y.toFixed(2) + \",\" + sz.z.toFixed(2) + \")\");\n+      parts.push(\"顶Y=\" + bb3.max.y.toFixed(2));\n+      parts.push(\"孔口世界Y=\" + mouthY.toFixed(2));\n+      parts.push(\"目标点groundHeight=\" + gy.toFixed(2));\n+      parts.push(\"水面Y=\" + wl.toFixed(2));\n+      parts.push(\"距溪心=\" + q.d.toFixed(2) + \" halfWidth=\" + q.halfW.toFixed(2));\n+      parts.push(\"石半宽=\" + stoneHalfW.toFixed(2));\n+      parts.push(\"孔径/石高=\" + (holeWorldD / Math.max(stoneH, 1e-6)).toFixed(2));\n+      parts.push(\"石顶高出岸面=\" + (bb3.max.y - gy).toFixed(2) + \" 孔口高出水面=\" + (mouthY - wl).toFixed(2));\n+      console.log(\"[taihuBoxG26] \" + parts.join(\" \"));\n+    }\n     this._reportMainStoneSummaryG25(cams);\n   }\n \n",
+  "summary": "PLAN（g26 主石落岸真因修复）：\n1. 真因：g25 候选点横向偏移 hw+2.2 小于主石世界半宽(≈2.1)+余量，石体压溪半沉；且搬石后未刷新包围球、无实际世界 bbox 诊断，数值与画面对不上。\n2. 修 _calibrateMainStoneG25：候选偏移改为 hw+石半宽+0.5，新增常量开关 CAM_AIM_BANK_FIX。\n3. 搬石后 computeBoundingSphere 防过期剔除；新增 Box3.setFromObject 诊断，报 bbox min/max/size/顶Y/孔口世界Y/groundHeight/水面Y/距溪心/halfWidth/石半宽/孔径比。\n4. 回滚：CAM_AIM_BANK_FIX=false 还原 g25 的 hw+2.2；TAIHU_CAM_AIM=false 整体回滚取景。\n5. 不动竹子/老虎/环面，保留 FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY 等全部既有开关。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "监工2026-12-14晋升g25正式画境验收未过:运行>120秒仅已知3个404无新报错,数值[taihuCamAimG25Summary]主石(0.69,-1.82,0.78)全景孔口NDC(0.036,0.024)溪涧NDC(0.023,0.165)最大夹角21.9度均在画面内,但卯时全景/辰时溪涧/辰时全景+裁剪截图均未见透空孔透景,画面中心溪弯只有一块深青低扁slab半沉溪中,无瘦高单体无青绿切面墨边,NDC预测孔口处无孔。数值过不等于画面过。",
+  "notes": "监工最高优先级:只动frontend/js/environment.js。g26先定位数值与画面不一致真因再修:搬石后用Box3.setFromObject报主石实际世界bbox min/max/size/顶Y/孔口世界Y/目标点groundHeight/水面Y/距溪心与halfWidth/石半宽,核对summary的NDC孔口与实际渲染位置;嫌疑候选点offset=hw+2.2小于主石半宽约2.1加余量导致石体压溪半沉、groundHeight与地形水面不一致、boundingSphere过期frustum剔除、recolor二次调用压暗。修复要求:主石完整落在溪岸前景不压溪不半沉(offset>=hw+石半宽+0.5),石顶与孔口明显高出岸面水面,瘦高深皱青绿切面墨边,主孔直径>=0.35石高且孔内见背景,配石2孔;保留双机位硬编码NDC与孔轴双夹角<25度、青绿渐变/雪斑块/FAR_RIDGE_V2远山三层/WATER_PHASE_WRAP水波纹/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY/TAIHU_CAM_AIM回滚,禁环面,不碰竹子老虎,补丁块<=8,SEARCH禁反引号模板串console.log行,改完自跑120秒报帧率零报错与Box3/双NDC。不要建测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/environment-g26-mxn8055n/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g25-mxn6wdi7/tiger.html",
+  "createdAt": "2026-12-14T11:59:52.859Z",
+  "finishedAt": "2026-12-14T12:07:55.517Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 126467
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 36,
+      "removed": 2,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T12:11:12.219Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxn8epcp"
+  }
+}

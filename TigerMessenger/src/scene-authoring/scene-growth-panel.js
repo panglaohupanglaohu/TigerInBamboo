@@ -1,10 +1,15 @@
+import {shoreCheck} from './shore-check.js';
+import {yingzaoPanel} from './yingzao-panel.js';
+import {columnAdapter} from '../procgen/landscape/column-adapter.js';
 import { GROWTH_LAYERS, layersFor, scanGrowth, generateRecipe, verifyRecipe, growthStore } from './scene-growth.js';
 import { tidalRecipes } from '../system-workshop/tidal-panel.js';
 
 const names = { ...GROWTH_LAYERS, voxel: '体素', planet: '球系统（全局）', battle: '战役', fx: '表现',
   relief: '地貌', mountain: '山形', building: '建筑', 'apostles-terrain': '十二门徒地形' };
 const goals = { object: '让同类物件朝向自然变化，偏角不超过 30 度，保留位置和尺寸',
-  gscene: '轻微提升明暗层次（倍率略大于 1），保持色相，限制感知色差', lightlife: '为场景加入柔和的体素遮蔽，保留原样' };
+  gscene: '轻微提升明暗层次（倍率略大于 1），保持色相，限制感知色差', lightlife: '为场景加入柔和的体素遮蔽，保留原样',
+  relief: '在可改陆地上做出连续软坡，建筑、轨道和海岸保持不动',
+  building: '在可建空地上摆一组房子和路，已有建筑、轨道和海岸保持不动' };
 const node = (tag, text) => {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
@@ -19,7 +24,7 @@ const button = (label, run) => {
 const stateOf = item => ({ verified: '✓ 副本已验证', failed: '未通过', candidate: item.evidence ?
   (item.evidence.status === 'verified' ? '上次通过 · 待复核' : '上次未过 · 待复核') : '候选' }[item.status]);
 function badge(text) {
-  const b = node('span', `Qwen4 补充 · ${text}`);
+  const b = node('span', `Glimmer-1.5 补充 · ${text}`);
   b.className = 'growth-source';
   b.title = '仅标记本机模型生成的组合配方，原能力与成熟度不变';
   return b;
@@ -28,6 +33,12 @@ function badge(text) {
 export function mountGrowthPanel({ host, request, getExperience, refresh, onPreview, onTrace, onQuarter }) {
   const root = node('section');
   root.id = 'scene-growth';
+  let plan;
+  import('./landscape-progress.js').then(m => {
+    plan=m.landscapeProgress(request);
+    root.prepend(plan.element);
+    plan.setScenes(scenes);
+  }).catch(err => console.warn('Failed to load landscape progress panel:', err));
   root.setAttribute('aria-label', '场景能力生长');
   const header = node('div'), count = node('small', '等待游戏登记场景…');
   const retry = button('刷新场景', () => run('正在读取场景…', async () => {
@@ -41,10 +52,10 @@ export function mountGrowthPanel({ host, request, getExperience, refresh, onPrev
   goal.setAttribute('aria-label', '学习目标');
   goal.maxLength = 160;
   const scanBtn = button('扫描实景', () => run('采样中…', sample));
-  const generate = button('本机 Qwen4 生成候选', () => run('正在生成…', async () => {
+  const generate = button('本机 Glimmer-1.5 生成候选', () => run('正在生成…', async () => {
     await sample();
     const context = scan, target = goal.value.trim() || goal.placeholder;
-    message.textContent = '本机 Qwen4 正在组合可用步骤…';
+    message.textContent = '本机 Glimmer-1.5 正在组合可用步骤…';
     const recipe = await generateRecipe(scan, target, store.read(scan));
     if (context !== scan) throw Error('场景已变化，请重新生成');
     store.propose(scan, recipe, target);
@@ -65,7 +76,39 @@ export function mountGrowthPanel({ host, request, getExperience, refresh, onPrev
   const selected = () => scenes.find(s => s.id === scene.value);
   const ready = () => !!(model && selected() && layer.value);
   // Add separate recipe leaves to TigerMessenger's host, not the shared REA library.
+  const shoreCaps = columnAdapter.catalog();
   function annotate() {
+    const treeDrawer = host.querySelector('.ctree-drawer');
+    const building=host.querySelector('.ctree-line[data-line="building"]');
+    if(building&&!building.querySelector('[data-yingzao-tag]')){
+      const tag=node('small','营造法式');
+      tag.dataset.yingzaoTag='';
+      building.append(tag);
+    }
+    if(building?.matches('.selected')&&treeDrawer&&!treeDrawer.querySelector('[data-yingzao]'))
+      treeDrawer.prepend(yingzaoPanel());
+    for (const cap of shoreCaps) {
+      const row = host.querySelector('.ctree-line[data-line="'+cap.line+'"]');
+      if (!row) continue;
+      if (!row.querySelector('[data-shore-cap]')) {
+        const tag = node('small', '实景核验');
+        tag.dataset.shoreCap = cap.id;
+        tag.title = cap.name;
+        row.append(tag);
+      }
+      if (!row.matches('.selected') || !treeDrawer || treeDrawer.querySelector('[data-shore-node]')) continue;
+      const section = node('section');
+      section.dataset.shoreNode = cap.id;
+      section.append(node('h3', cap.name + ' · 只读'),
+        node('p', cap.requires ? '先核对地块，再沿共边筛查相邻空格。' : '按真实四边地块核对岸点与体素列，可追加邻格筛查。'),
+        shoreCheck(request, cap.params?.depth?.default ?? (cap.id==='shore.locate'?0:3)));
+      const source = node('details');
+      source.append(node('summary', '执行来源与依赖'));
+      for (const entry of shoreCaps) source.append(node('p', entry.id+' · '+entry.implementation));
+      source.append(node('p','REA · core/spatial.js、core/world.js、world/save.js · Glimmer-1.5 局部实现'));
+      section.append(source);
+      treeDrawer.prepend(section);
+    }
     host.querySelectorAll('[data-supplement]').forEach(n => n.remove());
     if (!store || !model) return;
     const byLine = new Map(), byCap = new Map();
@@ -134,7 +177,14 @@ export function mountGrowthPanel({ host, request, getExperience, refresh, onPrev
     if (recipe && onQuarter) {
       const group = node('details');
       group.append(node('summary',`Astra 原创组合 · ${recipe.name}`),
-        node('p',recipe.rules.join(' → ')),button('在系统工坊预览街区',()=>onQuarter(id)));
+        node('p',recipe.rules.join(' → ')),button('在系统工坊预览街区',()=>onQuarter(id,'fusion')));
+      if (recipe.lesson) {
+        const link=node('a','学习对照 · Oskar 边层级平滑 ↗');
+        link.href=recipe.lesson;
+        link.target='_blank';
+        link.rel='noopener';
+        group.append(button('在十二门徒对比山体平滑',()=>onQuarter(id,'relief')),link);
+      }
       for (const source of recipe.sources) {
         const cap = model.caps.find(c=>c.id===source);
         if (cap) group.append(button('关联 · '+cap.name,()=>onTrace(source)));
@@ -168,7 +218,7 @@ export function mountGrowthPanel({ host, request, getExperience, refresh, onPrev
       const title = node('summary');
       title.append(badge(stateOf(item)), ` ${item.recipe.name} ｜ ${description}`);
       detail.append(title, node('p', `目标：${item.goal}`),
-        node('p', `Qwen4 补充组合与参数 · ${item.source.model} · ${item.source.completion}`), node('code', JSON.stringify(item.recipe.steps)));
+        node('p', `Glimmer-1.5 补充组合与参数 · ${item.source.model} · ${item.source.completion}`), node('code', JSON.stringify(item.recipe.steps)));
       if (proof) {
         detail.append(node('p', `上次验证 · ${proof.changed} 项作用 · ${proof.issue || '所有检查通过'} · ${proof.planHash.slice(0,12)}`));
         for (const c of proof.checks) detail.append(node('small', `${c.name} · ${c.status} · ${c.detail}`));
@@ -227,6 +277,7 @@ export function mountGrowthPanel({ host, request, getExperience, refresh, onPrev
     annotate,
     setModel(value) { model = value; if (scenes.length) reset(); },
     setScenes(rows) {
+      plan?.setScenes(rows);
       if (!rows?.length) return;
       if (JSON.stringify(rows) === JSON.stringify(scenes)) return;
       const previous = scene.value;

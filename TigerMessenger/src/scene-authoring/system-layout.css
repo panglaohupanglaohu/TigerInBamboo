@@ -1,0 +1,138 @@
+#workflow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  order: -10;
+  gap: 8px;
+  margin: 10px 14px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#workflow-bar > button {
+  min-height: 34px;
+}
+
+#workflow-bar > button[aria-pressed="true"],
+#workflow-bar > button[aria-expanded="true"] {
+  background: #155e59 !important;
+  box-shadow: none !important;
+  color: white !important;
+}
+
+#workflow-bar .scene {
+  display: flex;
+  align-items: center;
+}
+
+#workflow-bar .scene label {
+  color: var(--ink);
+  font-size: 13px;
+  margin-right: 8px;
+}
+
+#workflow-bar .scene select {
+  width: 200px;
+}
+
+#workflow-bar .scene span {
+  display: none;
+}
+
+#workflow-bar .pipe-tabs {
+  width: 100%;
+}
+
+#system-workshop[data-step] .sys-main {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#system-workshop[data-step] .viewer-region {
+  order: -3 !important;
+}
+
+#system-workshop[data-step][data-library="closed"]:not([hidden]) {
+  grid-template-columns: 1fr !important;
+}
+
+#system-workshop[data-step][data-library="closed"]:not([hidden]) #capability-sidebar {
+  display: none !important;
+}
+
+@media (max-width: 1199px) {
+  #system-workshop[data-step]:not([hidden]) {
+    grid-template-columns: 1fr !important;
+  }
+  #system-workshop[data-step] #capability-sidebar {
+    max-height: 38vh !important;
+    position: static !important;
+  }
+}
+
+@media (max-width: 959px) {
+  #system-workshop[data-step] .viewer-region {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#system-workshop[data-step]:not([data-step="records"]) #scan-report,
+#system-workshop[data-step]:not([data-step="records"]) #defaults-strip,
+#system-workshop[data-step]:not([data-step="records"]) #recent-additions,
+#system-workshop[data-step]:not([data-step="records"]) #defaults-summary {
+  display: none !important;
+}
+
+#system-workshop[data-step]:not([data-step="compose"]) #auto-assemble,
+#system-workshop[data-step]:not([data-step="compose"]) .pipe-region,
+#system-workshop[data-step]:not([data-step="compose"]) #workflow-bar .pipe-tabs {
+  display: none !important;
+}
+
+/* compose mode: keep viewer-side visible with constrained height */
+#system-workshop[data-step="compose"] #viewer-side {
+  max-height: clamp(300px, 42vh, 475px) !important;
+  overflow-y: auto !important;
+}
+
+#system-workshop[data-step="compose"] .viewer-main .viewport {
+  height: clamp(245px, 31vh, 410px) !important;
+}
+
+/* records mode: hide non-dock children of viewer-side, two-column viewer-region */
+#system-workshop[data-step="records"] #viewer-side > :not(.studio-docks) {
+  display: none !important;
+}
+
+#system-workshop[data-step="records"] .viewer-region {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+
+@media (max-width: 959px) {
+  #system-workshop[data-step="records"] .viewer-region {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#system-workshop[data-step="review"] #scene-object-browser {
+  display: none !important;
+}
+
+/* hide #scene-versions when not records and not review */
+#system-workshop[data-step]:not([data-step="records"]):not([data-step="review"]) #scene-versions {
+  display: none !important;
+}
+
+#system-workshop[data-step="records"] .viewport,
+#system-workshop[data-step="records"] .viewport-bar,
+#system-workshop[data-step="records"] .bottom,
+#system-workshop[data-step="records"] #scene-object-browser,
+#system-workshop[data-step="records"] #tidal-panel {
+  display: none !important;
+}
+
+#system-workshop[data-step="records"] #recent-additions {
+  max-height: none !important;
+  overflow: visible !important;
+}

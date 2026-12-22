@@ -1,0 +1,171 @@
+{
+  "genId": "environment-g38-mxnl9kdh",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 38,
+  "parent": "environment-g37-mxnkrfuk",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T18:11:07.493Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T18:11:07.495Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T18:11:07.495Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T18:11:07.496Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T18:11:33.885Z",
+      "msg": "patch apply failed (父代原文): frontend/js/environment.js SEARCH matched 2 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-14T18:11:36.488Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T18:11:36.550Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T18:11:36.554Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 26388,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 70074,
+        "completion_tokens": 190,
+        "total_tokens": 70264,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": false,
+          "err": "SEARCH matched 2 times (need exactly 1)"
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. `_keepLargestComponent` 的 `removedTris += 3` 改为 `+= 1`，使日志删除三角形数真实。\n2. `taihuGeometryV4` 中 `geo.setIndex(indices)` 改为 `geo.setIndex(cleanIndices)`，使最大连通分量过滤真正生效。\n3. 回滚：将 `cleanIndices` 改回 `indices` 即还原；`removedTris` 改回 `+= 3` 即还原日志。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    else { removedTris += 3; }\n<<<REPLACE>>>\n    else { removedTris += 1; }\n<<<END>>>\n<<<SEARCH>>>\n  geo.setIndex(indices);\n<<<REPLACE>>>\n  geo.setIndex(cleanIndices);\n<<<END>>>\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 2603,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 70351,
+        "completion_tokens": 225,
+        "total_tokens": 70576,
+        "prompt_tokens_details": {
+          "cached_tokens": 70263
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. `_keepLargestComponent` 的 `removedTris += 3` 改为 `+= 1`，使日志删除三角形数真实。\n2. `taihuGeometryV4` 中 `geo.setIndex(indices)` 改为 `geo.setIndex(cleanIndices)`，需包含前一行 `setAttribute(\"position\"...)` 保证唯一匹配。\n3. 回滚：将 `cleanIndices` 改回 `indices`；`removedTris` 改回 `+= 3`。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    else { removedTris += 3; }\n<<<REPLACE>>>\n    else { removedTris += 1; }\n<<<END>>>\n<<<SEARCH>>>\n  geo.setAttribute(\"position\", new THREE.BufferAttribute(posAttr, 3));\n  geo.setIndex(indices);\n<<<REPLACE>>>\n  geo.setAttribute(\"position\", new THREE.BufferAttribute(posAttr, 3));\n  geo.setIndex(cleanIndices);\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -858,6 +858,29 @@\n   return { positions: new Float32Array(positions), indices };\n }\n \n+function _keepLargestComponent(indices, label) {\n+  if (!indices || indices.length < 6) return indices;\n+  const parent = new Map();\n+  function find(x) { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; }\n+  function union(a, b) { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); }\n+  for (let i = 0; i < indices.length; i++) { if (!parent.has(indices[i])) parent.set(indices[i], indices[i]); }\n+  for (let i = 0; i < indices.length; i += 3) { union(indices[i], indices[i + 1]); union(indices[i + 1], indices[i + 2]); }\n+  const compCount = new Map();\n+  for (const v of parent.keys()) { const r = find(v); compCount.set(r, (compCount.get(r) || 0) + 1); }\n+  let maxComp = -1, maxVerts = 0;\n+  for (const [r, cnt] of compCount) { if (cnt > maxVerts) { maxVerts = cnt; maxComp = r; } }\n+  const totalTris = indices.length / 3;\n+  const kept = [];\n+  let removedTris = 0;\n+  for (let i = 0; i < indices.length; i += 3) {\n+    if (find(indices[i]) === maxComp) { kept.push(indices[i], indices[i + 1], indices[i + 2]); }\n+    else { removedTris += 1; }\n+  }\n+  const keptTris = kept.length / 3;\n+  console.log(\"[keepLargestComp] \" + label + \" 分量数=\" + compCount.size + \" 删除三角形=\" + removedTris + \"/\" + totalTris + \" 最大分量占比=\" + (keptTris / Math.max(totalTris, 1) * 100).toFixed(1) + \"%\");\n+  return kept;\n+}\n+\n /** 太湖石 V4：SDF 元球融合 + 元胞侵蚀 + Surface Nets 等值面提取。\n  *  瘦：竖向元球链平滑融合；皱：多频脊状噪声；漏/透：球链 Subtract 真贯穿孔；\n  *  窝洞：表面小球 Subtract + 阈值化噪声元胞侵蚀。产出与 recolorByWater / snowCrust 全兼容。\n@@ -1054,6 +1077,11 @@\n     return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK }); // 退化兜底\n   }\n \n+  const cleanIndices = _keepLargestComponent(indices, \"taihuV4_seed\" + seed.toFixed(1));\n+  if (!cleanIndices.length) {\n+    return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n+  }\n+\n   // ── 格点坐标 → 世界坐标 + 窝洞凹陷量 ──\n   const vCount = gridPos.length / 3;\n   const posAttr = new Float32Array(gridPos.length);\n@@ -1095,7 +1123,7 @@\n \n   const geo = new THREE.BufferGeometry();\n   geo.setAttribute(\"position\", new THREE.BufferAttribute(posAttr, 3));\n-  geo.setIndex(indices);\n+  geo.setIndex(cleanIndices);\n \n   // ── 全局塑形：竖向拉伸（瘦）→ 落地 → 束腰 + 底部外展（生根）──\n   const pos = geo.attributes.position;\n@@ -1532,9 +1560,11 @@\n     if (ok[a] && ok[b] && ok[c]) tris.push(a, b, c);\n   }\n   if (!tris.length) { geo.userData.snowFrac = null; return null; }\n+  const cleanTris = _keepLargestComponent(tris, \"snowCrust\");\n+  if (!cleanTris.length) { geo.userData.snowFrac = null; return null; }\n   const sg = new THREE.BufferGeometry();\n   sg.setAttribute(\"position\", new THREE.BufferAttribute(verts, 3));\n-  sg.setIndex(tris);\n+  sg.setIndex(cleanTris);\n   sg.computeVertexNormals();\n   return sg;\n }\n@@ -2900,15 +2930,10 @@\n         const p25 = ysAllP[Math.min(ysAllP.length - 1, Math.floor((ysAllP.length - 1) * 0.25))];\n         const stoneH = bbC.max.y - bbC.min.y;\n         let delta = 0;\n-        // ── 下沉条件：soleGap>0.02 || fakeSeat（监工：占比<2%或跨度<石宽30%）──\n-        if (pass === 0 && (soleGap > 0.02 || fakeSeat)) {\n-          if (fakeSeat) {\n-            // fakeSeat下沉量=使p25降到中心terrainY+石高*0.18与sole降到refY-0.085两者取更深\n-            const targetP25 = refY + stoneH * 0.18;\n-            delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n-          } else {\n-            delta = (refY - 0.085) - sole;\n-          }\n+        // ── 无条件p25落座（监工：废弃fakeSeat/soleGap门槛，每块石都检查p25是否高于refY+石高8%）──\n+        if (pass === 0) {\n+          const targetP25 = refY + stoneH * 0.08;\n+          delta = Math.min(0, targetP25 - p25);\n           mesh.position.y += delta;\n           mesh.updateWorldMatrix(true, false);\n           mesh.geometry.computeBoundingSphere();\n@@ -2922,8 +2947,10 @@\n             + \" sole=\" + sole.toFixed(3) + \" p25=\" + p25.toFixed(3)\n             + \" 接触占比=\" + (contactRatio * 100).toFixed(1) + \"%\"\n             + \" 跨度=\" + spanMax.toFixed(3) + \" 石宽=\" + stoneW.toFixed(3)\n+            + \" stoneH=\" + stoneH.toFixed(3)\n             + \" terrainY=\" + refY.toFixed(3) + \" soleGap=\" + soleGap.toFixed(3)\n-            + \" 下沉量=\" + delta.toFixed(3) + \" fakeSeat=\" + (fakeSeat ? \"Y\" : \"N\")\n+            + \" p25目标=\" + (refY + stoneH * 0.08).toFixed(3)\n+            + \" 下沉量=\" + delta.toFixed(3)\n             + \" 识别=\" + (meta ? meta.reason : \"?\"));\n         }\n \n",
+  "summary": "PLAN:\n1. `_keepLargestComponent` 的 `removedTris += 3` 改为 `+= 1`，使日志删除三角形数真实。\n2. `taihuGeometryV4` 中 `geo.setIndex(indices)` 改为 `geo.setIndex(cleanIndices)`，需包含前一行 `setAttribute(\"position\"...)` 保证唯一匹配。\n3. 回滚：将 `cleanIndices` 改回 `indices`；`removedTris` 改回 `+= 3`。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g37(environment-g37-mxnkrfuk,父本base=正式版g36)已完成但监工核diff打回未晋升:①无条件p25落座已真改(delta=Math.min(0,(refY+stoneH*0.08)-p25),逐石summary齐);②snowCrust已用cleanTris setIndex;但taihuGeometryV4只算了const cleanIndices=_keepLargestComponent(indices,...)做空检查,后面仍是geo.setIndex(indices)(候选文件第1126行),cleanIndices从未被使用,石体浮空碎片过滤是空转,左前景浮石/主石上方石板不会消失。另_keepLargestComponent里removedTris+=3计的是索引数不是三角形数,日志删除数虚报3倍。正式版仍g36画面不过:左前景3-4石浮空、顶部石簇浮空、主石上方石板浮空、右侧柱石浮空、主孔未见透景。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改summary标签。父本=g37候选(已含无条件p25落座+snowCrust最大分量过滤,全部保留不许回退)。只动frontend/js/environment.js,不碰竹子老虎,保留taihuGround116/this._groundMesh/中心单点探针/ROCK_BODY_SEAT/远山三层/WATER_PHASE_WRAP/回滚。补丁块<=3,SEARCH<=4行逐字唯一,禁反引号/模板串/console.log行进SEARCH。核心改动两件缺一打回:①taihuGeometryV4把geo.setIndex(indices)改geo.setIndex(cleanIndices),使最大连通分量过滤真生效;自检全文cleanIndices除定义与空检查外必须被setIndex引用。②_keepLargestComponent的removedTris改每删一三角形+=1,日志删除三角形数与分量数/最大分量占比真实。主孔>=0.35石高朝双相机真透景禁环面雪不封孔,p25下沉不埋孔。自跑正式画境>=120秒零新报错,报帧率+逐石p25下沉summary+每块石分量数/删除三角形数,不建测试网页。",
+  "previewUrl": "/frontend/evo/environment-g38-mxnl9kdh/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g37-mxnkrfuk/tiger.html",
+  "createdAt": "2026-12-14T18:11:07.493Z",
+  "finishedAt": "2026-12-14T18:11:36.554Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 157883
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 39,
+      "removed": 12,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T18:26:27.660Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxnltadn"
+  }
+}

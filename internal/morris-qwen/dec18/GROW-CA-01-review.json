@@ -1,0 +1,19 @@
+{
+  "task": "GROW-CA-01",
+  "model": "qwen4-35b-a3b-ultra",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/procgen/landscape/succession.js",
+    "hash": null
+  },
+  "sha256": {
+    "GROW-CA-01.baseline.json": "d2fd5c3f0cf621dd0bf1fd1058790e2c9f86baaf201b36d47d636122129b432e",
+    "GROW-CA-01.candidate.txt": "0a05a03fe680fa434b03eab171846aac48522cbfce56ce43f1273b5644cb20de",
+    "GROW-CA-01.request.json": "abfbb32b991ab5cf78458f9af96b82dbd8186cbb563ca5d1e38efec02d0d4f42",
+    "GROW-CA-01.response.json": "06018f4e3c250ae264faa58523730b6e90d0f868e368ff826427a9eb7ca8ab46",
+    "succession.js": "e1dc0b24d0f3b123080a635fb82cfe470422823141fc6c77f627599295e5f49c"
+  },
+  "review": "只采用去除围栏后的纯函数 growEdges。同步迭代，邻接编号和掩码有校验。限定稠密数组与不超过一万点的小任务，工坊限制 0 至 4 轮。未执行模型命令。",
+  "tests": "node --test tests/{landscape-*,scene-growth,growth-resources}.test.mjs 61 passed. Includes synchronous growth and mask exclusions.",
+  "scope": "局部通过，未验收游戏地形替换。"
+}

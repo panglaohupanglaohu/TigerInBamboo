@@ -1,0 +1,39 @@
+import {indexSurface} from './surface-index.js';
+import {connectedWater} from './connected-water.js';
+import {cutWater} from './cut-water.js';
+import {shoreline} from './shoreline.js';
+import {heightAt} from './locate.js';
+import {createAddressMap} from './address.js';
+
+export function auditPolarShore({pos,ix,level,rings,segments,scales}){
+  for(const n of[rings,segments])if(!Number.isInteger(n)||n<1)throw Error('环/段须正整数');
+  if(!Number.isFinite(level))throw Error('水位须有限');
+  const R=rings,S=segments,V=(R+1)*S;
+  if(pos.length!==V*3||ix.length%3!==0)throw Error('长度不符');
+  for(let i=0;i<V*3;i++)if(!Number.isFinite(pos[i]))throw Error('坐标须有限');
+  const vx=[],vz=[],h=[],faces=[];
+  for(let r=0;r<=R;r++){const t=r/R*Math.PI*2;for(let s=0;s<S;s++){
+    const a=s/S*Math.PI*2,i=(r*S+s)*3;vx.push(pos[i]);vz.push(pos[i+2]);h.push(pos[i+1]);}}
+  for(let r=0;r<R;r++)for(let s=0;s<S;s++){const n=(s+1)%S,a=r*S+s,b=r*S+n,c=(r+1)*S+s,d=(r+1)*S+n;
+    faces.push({id:faces.length,v0:a,v1:b,v2:c});faces.push({id:faces.length,v0:b,v1:d,v2:c});}
+  for(let i=0;i<ix.length;i+=3)for(let k=0;k<3;k++){const v=ix[i+k];if(!Number.isInteger(v)||v<0||v>=V)throw Error('索引越界');}
+  const ids=[];
+  for(let i=0;i<ix.length;i+=3){const[v0,v1,v2]=ix.slice(i,i+3);
+    if(new Set([v0,v1,v2]).size===3){const ax=vx[v1]-vx[v0],az=vz[v1]-vz[v0],bx=vx[v2]-vx[v0],bz=vz[v2]-vz[v0];
+      if(ax*bz-az*bx<=0)throw Error('三角面朝向不一致');faces.push({id:faces.length,v0,v1,v2});}}
+  const grid=indexSurface({vx,vz,faces,res:2});
+  const{wet,overflow}=connectedWater(grid,h,level,0);
+  if(overflow)throw Error('水面溢出');if(!wet.some(Boolean))throw Error('无水');
+  const{positions,indices}=cutWater(grid,h,level,wet);
+  const{closed,loops}=shoreline(positions,indices);
+  if(!closed)throw Error('岸线不闭合');if(loops.length!==1)throw Error('岸线不止一环');
+  if(!loops[0].length)throw Error('空岸');
+  const maxError=Math.max(...loops.flatMap(l=>l.map(p=>Math.abs(heightAt(grid,p.x,p.z,h)-level))));
+  if(maxError>=1e-6)throw Error('岸线高度误差过大');
+  const map=createAddressMap(grid,h,scales);
+  const p=loops[0][0],a=map.at(p.x,p.z);
+  for(const fn of['fromFace','fromPlot','fromVoxel','fromHex']){const r=map[fn](a[fn==='fromFace'?'face':fn==='fromPlot'?'plot':fn==='fromVoxel'?'voxel':'hex']);
+    if(!r)throw Error('地址为空');for(const k of['x','y','z'])if(!Number.isFinite(r[k]))throw Error('地址坐标须有限');
+    if(Math.abs(r.x-p.x)>=1e-6||Math.abs(r.y-level)>=1e-6||Math.abs(r.z-p.z)>=1e-6)throw Error('地址还原偏差过大');}
+  return{level,sourceFaces:ix.length/3,waterFaces:indices.length/3,shorePoints:loops[0].length,loops:loops.length,maxError,sample:a};
+}

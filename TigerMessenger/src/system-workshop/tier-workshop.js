@@ -287,5 +287,5 @@ export function mountTierWorkshop({ host, sideHost, tier, sideTier = tier, stora
   onCatalogChange((cat) => { workshop = pickWorkshop(cat); renderPipeline(); });
   loadCatalog().then((cat) => { workshop = pickWorkshop(cat); renderPipeline(); }).catch((e) => { lanes.textContent = e.message; });
   renderActions(); renderScope();
-  return { agent, scan: doScan, generate, preloadFromScan, add, addSet, addPending, renderScope, setNote, btn, showDetail: (node) => { renderNodeDetail(detail, node, { openSource }); detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, get pipeline() { return pipe; }, setGoal(g) { pipe.goal = goal.value = g; save(); renderRoute(); } };
+  return { agent, isBusy: () => busy, scan: doScan, generate, preloadFromScan, add, addSet, addPending, renderScope, setNote, btn, showDetail: (node) => { renderNodeDetail(detail, node, { openSource }); detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, get pipeline() { return pipe; }, setGoal(g) { pipe.goal = goal.value = g; save(); renderRoute(); } };
 }

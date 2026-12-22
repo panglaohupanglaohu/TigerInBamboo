@@ -1,0 +1,124 @@
+{
+  "tasks": [
+    {
+      "task": "MORRIS-01-ADDRESS",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-ac1fce9c4ce442eab39424cf",
+      "review": "退回，原点重复偏移且拒绝负高度",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/address.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-ADDRESS.baseline.json": "3d51ef12a8d6925f9d26ea6c8ed2522b93da6a60237ec900f8dc513ec773729c",
+        "MORRIS-01-ADDRESS.candidate.txt": "6949d20556f7be0d91fae1a3992decff8fc5b87e4a95867966f702d980857ba4",
+        "MORRIS-01-ADDRESS.request.json": "047a21152edc9bf74d1a1fe51358f1f6aa5022a6cf37e5563a8fbe7894c68ce8",
+        "MORRIS-01-ADDRESS.response.json": "c54009fdcf339aca879ef320d628b0f56bf7a2a9a06db090e9b62a2c75c3bdfd"
+      }
+    },
+    {
+      "task": "MORRIS-01-ADDRESS-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-92c7ef13b6174a81b5829173",
+      "review": "校正坐标原点，浮点边界待修",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/address.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-ADDRESS-r1.baseline.json": "3d51ef12a8d6925f9d26ea6c8ed2522b93da6a60237ec900f8dc513ec773729c",
+        "MORRIS-01-ADDRESS-r1.candidate.txt": "17fb6f0d3faa53c33234131b1016df4e639171bbb0033646e1610ed1d7005e28",
+        "MORRIS-01-ADDRESS-r1.request.json": "ec9f3563e8c1bb719b9aac4ddca992f39239abc1ca2745705ac14dbbece65938",
+        "MORRIS-01-ADDRESS-r1.response.json": "cc3974ce5565736b6a29fef87695f2d5eb6212ed11d1663f46b9c643ea28fae1"
+      }
+    },
+    {
+      "task": "MORRIS-01-ADDRESS-r2",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-35276d657bd744c4b3dc5f0e",
+      "review": "保留原导入，仅接入审查过的 stableFloor 及其调用",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/address.js",
+        "hash": "17fb6f0d3faa53c33234131b1016df4e639171bbb0033646e1610ed1d7005e28"
+      },
+      "sha256": {
+        "MORRIS-01-ADDRESS-r2.baseline.json": "800f5b5cf423dd02cc4cd45192c715181201a10e953f39df3004646085af35b7",
+        "MORRIS-01-ADDRESS-r2.candidate.txt": "3e92a8c7ec40d704412b2a25521e4117c0b2f6e0e8097e09f3468c394426c2f7",
+        "MORRIS-01-ADDRESS-r2.request.json": "9ebc0194bb2d7a78de6a58ce2a76968ab2a6005a606af65c1578ed40437689c6",
+        "MORRIS-01-ADDRESS-r2.response.json": "b02e3368cba421b95904ee2904b575c69c091239ab208bfd47141388e6207b7a"
+      }
+    },
+    {
+      "task": "MORRIS-01-AUDIT",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-bc278faf2dce4a1d93b129c2",
+      "review": "退回，自建面覆盖原始索引，漏焊接且仅核首点",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/audit-polar-shore.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-AUDIT.baseline.json": "f27d84b794a5f88b98cfac10942e26055477e8a4800a1048d9d0b4487d608da2",
+        "MORRIS-01-AUDIT.candidate.txt": "f6e5dae4760ac358fe4e53e8df152565fa407daede375348ddb8b5ded7f4937d",
+        "MORRIS-01-AUDIT.request.json": "6c082afda0bf66761da77f21941089237f1be741ff06bd2aa45c2b4f1d8f542b",
+        "MORRIS-01-AUDIT.response.json": "b4001a173e4e0dfa0d552eca762350b62f772778d4ce8fdb6c4bc03a0c7f412c"
+      }
+    },
+    {
+      "task": "MORRIS-01-AUDIT-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-525c4d1e6d224bc18e0ceb01",
+      "review": "保留原始索引，验证全环及四种地址",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/audit-polar-shore.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-AUDIT-r1.baseline.json": "f27d84b794a5f88b98cfac10942e26055477e8a4800a1048d9d0b4487d608da2",
+        "MORRIS-01-AUDIT-r1.candidate.txt": "519b181e2febabd912e44abf9d141b65b15fda8b8e0244326bb6ac9463ddddb5",
+        "MORRIS-01-AUDIT-r1.request.json": "b0ac4e57319fd789f5bd2cefde83e9736b2c0ddc112816dbf5ab5a652114e4d9",
+        "MORRIS-01-AUDIT-r1.response.json": "4463dbfacbbb30ec8303c1c8763f43fa6ba8c0fe456d076ff9f91b20ca83ec53"
+      }
+    },
+    {
+      "task": "MORRIS-01-CONTROL",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-98afd140f3624d69a52d373e",
+      "review": "退回，输出换行、精度与参考格说明不足",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-check.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-CONTROL.baseline.json": "d0ce6e99c94d49ee8374cb6f330d4ae9cb81fe03824e9ebb45f6c9f1b1cae8e9",
+        "MORRIS-01-CONTROL.candidate.txt": "ebd075872d11309760f5d398164da989a81a3f344ab51fd7147cb9401910e70f",
+        "MORRIS-01-CONTROL.request.json": "b5056d90f4c6be4cdf4cc1cd7034af5c090501ac98649e4c07cd23488476cfd7",
+        "MORRIS-01-CONTROL.response.json": "122838f7c221154f4eea15fdb16913eece7009b4165b5330cef537388278af7d"
+      }
+    },
+    {
+      "task": "MORRIS-01-CONTROL-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-15f849be72024f25bfd27411",
+      "review": "接入只读按钮，展示采样口径与误差",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-check.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-CONTROL-r1.baseline.json": "d0ce6e99c94d49ee8374cb6f330d4ae9cb81fe03824e9ebb45f6c9f1b1cae8e9",
+        "MORRIS-01-CONTROL-r1.candidate.txt": "7802f8a9e32c257eedd006fe3ceebd39bbe9458fcaa25125dcc4e524b91dd01a",
+        "MORRIS-01-CONTROL-r1.request.json": "7a6a7e1c71f554bf70c9bdf6ff4afd4aafe6fc727bf2b4736861ba259aff5b1e",
+        "MORRIS-01-CONTROL-r1.response.json": "08e492adcd15f8533c0be58c2e4dd28cfdfa20737c988d1af8d0351cb44c9d50"
+      }
+    }
+  ],
+  "tests": "TigerMessenger/docs/WORKSHOP_LOG.md MORRIS-01 岸线四向定位"
+}

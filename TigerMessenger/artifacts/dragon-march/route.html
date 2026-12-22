@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>龙纛十八骑 · 跨区奔袭</title>
+<style>
+body{background:#0d2028;color:#fff4dd;font:16px/1.6 system-ui;margin:auto;max-width:960px}main{padding:24px}header,footer{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,p{margin:0}h1{font-size:28px}p,small{color:#b5cccc}a{color:#ffcc79;text-decoration:none}a:hover{text-decoration:underline}svg{background:#13323e;border-radius:14px;display:block;width:100%;margin:16px 0}text{fill:#fff0d1;font-size:17px;font-weight:600}input{width:100%;accent-color:#f1b650;margin:15px 0}output{color:#82e0ce}footer{border-top:1px solid #39505a;padding-top:14px;margin-top:16px}
+</style>
+<main><header><div><h1>龙纛十八骑 · 跨区奔袭</h1><p>实机采样　／　球面经纬展开　／　每米一个轨迹点</p></div><a href="../../?autostart=1&dragonPatrol=1&vikingAuto=0">进入游戏跟随巡游 ↗</a></header>
+<svg viewBox="0 0 912 420" role="img" aria-label="十二门徒外海经旧港湾至高山圣城，再向西折返绕行南侧海域抵达书店镇">
+<defs><pattern id="g" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" stroke="#214552" fill="none"/></pattern></defs>
+<rect width="912" height="420" fill="url(#g)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline id="full" stroke="#6bd8ce" stroke-width="4"/><polyline id="done" stroke="#ffbd61" stroke-width="5"/></g>
+<g id="marks"></g><circle id="head" r="8" fill="#ffbd61" stroke="white" stroke-width="3"/>
+<text x="10" y="142" style="font-size:14px">十二门徒外海</text><text x="10" y="164">0 米</text>
+<text x="247" y="143">旧港湾 · 124 米</text><text x="430" y="85">高山圣城 · 166 米</text>
+<text x="865" y="350" text-anchor="end">书店镇 · 918 米</text>
+<text x="490" y="199" style="fill:#80d2ca;font-size:26px">918 米　连续海路</text>
+<text x="490" y="230" style="fill:#afc6cc;font-size:15px;font-weight:400">巡游原路折返 · 远征在圣城切入陆战</text>
+</svg>
+<header><output></output><small>拖动滑块查看领骑位置</small></header>
+<input type="range" min="0" max="918" value="166" aria-label="行进里程">
+<p>巡游经过信使 35 米内时，全景跟随 10 秒。离开 55 米后才能再次触发。</p>
+<footer><a href="courier.png">十秒全景 ↗</a><a href="patrol.png">十八骑实景 ↗</a><a href="lake.png">白鲸湖独立巡游 ↗</a><a href="../../?autostart=1&dragonMarch=1">进入远征 ↗</a></footer>
+</main>
+<script type="module">
+const data=await fetch('course.json').then(r=>r.json());
+const points=data.points.map(([x,y])=>[270+x*4.5,288-y*4.5].join(','));
+const el=s=>document.querySelector(s),slider=el('input');
+el('#full').setAttribute('points',points.join(' '));
+for(const {at} of data.stops){
+ const [x,y]=points[at].split(',');
+ el('#marks').insertAdjacentHTML('beforeend','<circle cx="'+x+'" cy="'+y+'" r="6" stroke="#fbda94" fill="#15313d" stroke-width="3"/>');
+}
+slider.oninput=()=>{
+ const i=+slider.value;
+ const [x,y]=points[i].split(',');
+ el('#head').setAttribute('cx',x);el('#head').setAttribute('cy',y);
+ el('#done').setAttribute('points',points.slice(0,i+1).join(' '));
+ el('output').textContent=i+' / '+data.run+' 米　'+(data.stops.find(s=>s.at===i)?.label??'前往'+data.stops.find(s=>s.at>i).label);
+};
+slider.oninput();
+</script></html>

@@ -1,0 +1,40 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "筛选街道通行回归证据",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 3,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 610,
+  "output": 111,
+  "cost_usd": 0.000257,
+  "errors": [],
+  "answered": 3
+ },
+ "decisions": {
+  "a": {
+   "choice": "test",
+   "confidence": 0.34,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "b": {
+   "choice": "partial",
+   "confidence": 0.56,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "c": {
+   "choice": "reject",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

@@ -1,0 +1,153 @@
+```javascript
+export function portico(style) {
+  if (style !== 'east' && style !== 'west') throw new Error('style must be east or west');
+  const parts = [];
+  const P = (kind, a, b, w, c) => {
+    if (w <= 0) return;
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    if (dx * dx + dy * dy + dz * dz < 1e-12) return;
+    parts.push({ kind, a, b, width: w, color: c });
+  };
+  const Y = (x, z) => {
+    const t = Math.abs(z) / 2.8;
+    if (style === 'east') {
+      return 4.1 + 1.8 * (1 - t) ** 2 + 0.6 * (Math.abs(x) / 5.5) ** 4 * t ** 2;
+    }
+    return 5.7 - 1.7 * t;
+  };
+
+  if (style === 'east') {
+    const xs = [-4.5, -1.5, 1.5, 4.5], zs = [-2, 2];
+
+    // Columns from 0 to 3.3
+    for (const x of xs) for (const z of zs) {
+      P('column', [x, 0, z], [x, 3.3, z], 0.25, '#8B2500');
+    }
+
+    // 3 layers of bracket sets (斗拱) from 3.3 to 3.75
+    // Layer 1: 3.3–3.45, width 0.6
+    for (const x of xs) for (const z of zs) {
+      P('bracket', [x - 0.3, 3.3, z], [x + 0.3, 3.45, z], 0.12, '#A0522D');
+      P('bracket', [x, 3.3, z - 0.3], [x, 3.45, z + 0.3], 0.12, '#A0522D');
+    }
+    // Layer 2: 3.45–3.6, width 0.9
+    for (const x of xs) for (const z of zs) {
+      P('bracket', [x - 0.45, 3.45, z], [x + 0.45, 3.6, z], 0.12, '#A0522D');
+      P('bracket', [x, 3.45, z - 0.45], [x, 3.6, z + 0.45], 0.12, '#A0522D');
+    }
+    // Layer 3: 3.6–3.75, width 1.2
+    for (const x of xs) for (const z of zs) {
+      P('bracket', [x - 0.6, 3.6, z], [x + 0.6, 3.75, z], 0.12, '#A0522D');
+      P('bracket', [x, 3.6, z - 0.6], [x, 3.75, z + 0.6], 0.12, '#A0522D');
+    }
+
+    // 托木 from 3.75 to Y(x,z) at each column axis
+    for (const x of xs) for (const z of zs) {
+      const yTop = Y(x, z);
+      P('bracket', [x, 3.75, z], [x, yTop, z], 0.15, '#DAA520');
+    }
+
+    // Horizontal beams at z=±2
+    for (const z of zs) {
+      P('beam', [-4.5, 3.3, z], [4.5, 3.3, z], 0.2, '#8B2500');
+      P('beam', [-4.5, 3.75, z], [4.5, 3.75, z], 0.15, '#DAA520');
+    }
+    // Cross beams along x at each column x
+    for (const x of xs) {
+      P('beam', [x, 3.3, -2], [x, 3.3, 2], 0.18, '#8B2500');
+    }
+
+    // 17 columns of rafters (椽条) following roof surface, y - 0.05
+    for (let i = 0; i < 17; i++) {
+      const x = -4.5 + i * (9 / 16);
+      for (let j = 0; j < 16; j++) {
+        const z1 = -2.8 + j * (5.6 / 16);
+        const z2 = -2.8 + (j + 1) * (5.6 / 16);
+        const y1 = Y(x, z1) - 0.05;
+        const y2 = Y(x, z2) - 0.05;
+        P('rafter', [x, y1, z1], [x, y2, z2], 0.08, '#8B4513');
+      }
+    }
+
+    // Ridge
+    P('ridge', [-5, 5.9, 0], [5, 5.9, 0], 0.2, '#DAA520');
+
+  } else {
+    // west
+    const xs = [-4.5, -1.5, 1.5, 4.5], zs = [-2, 2];
+
+    // Side walls: 10 vertical columns per side at x=±4.5, z from -1.8 to 1.8 step 0.4
+    for (const x of [-4.5, 4.5]) {
+      for (let z = -1.8; z <= 1.8 + 1e-9; z += 0.4) {
+        const yTop = Y(x, z);
+        P('wall', [x, 0, z], [x, yTop, z], 0.4, '#C2B280');
+      }
+    }
+
+    // Piers at 8 positions (xs × zs) from 0 to 2.35
+    for (const x of xs) for (const z of zs) {
+      P('pier', [x, 0, z], [x, 2.35, z], 0.5, '#C2B280');
+    }
+
+    // Supplementary columns from 2.35 to Y(x,z) at each pier position
+    for (const x of xs) for (const z of zs) {
+      const yTop = Y(x, z);
+      P('pier', [x, 2.35, z], [x, yTop, z], 0.35, '#C2B280');
+    }
+
+    // Arches: 96 segments total (3 bays × 32 segments each)
+    for (const z of zs) {
+      for (let bay = 0; bay < 3; bay++) {
+        const cx = (xs[bay] + xs[bay + 1]) / 2;
+        const r = (xs[bay + 1] - xs[bay]) / 2;
+        for (let s = 0; s < 32; s++) {
+          const a1 = Math.PI * s / 32, a2 = Math.PI * (s + 1) / 32;
+          P('arch',
+            [cx - r * Math.cos(a1), 2.35 + r * Math.sin(a1), z],
+            [cx - r * Math.cos(a2), 2.35 + r * Math.sin(a2), z],
+            0.2, '#B8A878');
+        }
+      }
+    }
+
+    // Arch crown beam at y=3.96
+    for (const z of zs) {
+      P('beam', [-4.5, 3.96, z], [4.5, 3.96, z], 0.2, '#A0926B');
+    }
+
+    // Horizontal tie beams at z=±2
+    for (const z of zs) {
+      P('beam', [-4.5, 2.35, z], [4.5, 2.35, z], 0.2, '#A0926B');
+    }
+
+    // Triangular trusses from Y(x,±2) to ridge and horizontal tie beams
+    for (const x of xs) {
+      const yL = Y(x, -2);
+      const yR = Y(x, 2);
+      // Left rafter: from (x, yL, -2) to ridge (x, 5.7, 0)
+      P('truss', [x, yL, -2], [x, 5.7, 0], 0.15, '#A0926B');
+      // Right rafter: from (x, yR, 2) to ridge (x, 5.7, 0)
+      P('truss', [x, yR, 2], [x, 5.7, 0], 0.15, '#A0926B');
+      // Horizontal tie beam at base of truss
+      P('truss', [x, yL, -2], [x, yR, 2], 0.12, '#A0926B');
+    }
+
+    // Ridge
+    P('ridge', [-5, 5.7, 0], [5, 5.7, 0], 0.2, '#A0926B');
+  }
+
+  // Roof surface: 25 columns × 17 rows
+  const roof = [];
+  for (let i = 0; i < 25; i++) {
+    const x = -5.5 + i * (11 / 24);
+    const row = [];
+    for (let j = 0; j < 17; j++) {
+      const z = -2.8 + j * (5.6 / 16);
+      row.push([x, Y(x, z), z]);
+    }
+    roof.push(row);
+  }
+
+  return { parts, roof };
+}
+```

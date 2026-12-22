@@ -1,0 +1,90 @@
+import { locate } from './locate.js';
+import { hexAt, hexCenter } from './hex.js';
+
+export function createAddressMap(grid, heights, opts) {
+  const { plotSize, voxelSize, hexSize, ox = 0, oy = 0, oz = 0 } = opts;
+  if (![plotSize, voxelSize, hexSize].every(v => Number.isFinite(v) && v > 0)) return null;
+  if (![ox, oy, oz].every(Number.isFinite)) return null;
+
+  const faces = grid.faces;
+  const vx = grid.vx, vz = grid.vz;
+  const nH = heights.length;
+
+  function safeIdx(n) {
+    return Number.isSafeInteger(n) && n >= 0 && n < nH;
+  }
+
+  function at(x, z) {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) throw new TypeError('non-finite coordinate');
+    const loc = locate(grid, x - ox, z - oz);
+    if (loc === null) return null;
+    const { fi, u, v, w } = loc;
+    const f = faces[fi];
+    const y = heights[f.v0] * u + heights[f.v1] * v + heights[f.v2] * w;
+
+    const px = x - ox, pz = z - oz;
+    const pi = Math.floor(px / plotSize), pk = Math.floor(pz / plotSize);
+    const pdx = px - pi * plotSize, pdz = pz - pk * plotSize;
+
+    const vi = Math.floor(x / voxelSize), vk = Math.floor(z / voxelSize);
+    const vj = Math.floor(y / voxelSize);
+    const vdx = x - vi * voxelSize, vdy = y - vj * voxelSize, vdz = z - vk * voxelSize;
+
+    const h = hexAt(x, z, hexSize, ox, oz);
+    const hc = hexCenter(h.q, h.r, hexSize, ox, oz);
+    const hdx = x - hc.x, hdz = z - hc.z;
+
+    return {
+      x, y, z,
+      face: { fi, u, v, w },
+      plot: { i: pi, k: pk, dx: pdx, dz: pdz },
+      voxel: { i: vi, j: vj, k: vk, dx: vdx, dy: vdy, dz: vdz },
+      hex: { q: h.q, r: h.r, dx: hdx, dz: hdz }
+    };
+  }
+
+  function fromPlot(p) {
+    if (!p || !Number.isSafeInteger(p.i) || !Number.isSafeInteger(p.k)) return null;
+    if (![p.dx, p.dz].every(Number.isFinite)) return null;
+    const x = ox + p.i * plotSize + p.dx;
+    const z = oz + p.k * plotSize + p.dz;
+    return at(x, z);
+  }
+
+  function fromVoxel(v) {
+    if (!v || !Number.isSafeInteger(v.i) || !Number.isSafeInteger(v.j) || !Number.isSafeInteger(v.k)) return null;
+    if (![v.dx, v.dy, v.dz].every(Number.isFinite)) return null;
+    const x = v.i * voxelSize + v.dx;
+    const z = v.k * voxelSize + v.dz;
+    const y = v.j * voxelSize + v.dy;
+    if (!safeIdx(v.j)) return null;
+    const r = at(x, z);
+    if (r === null) return null;
+    if (Math.abs(y - r.y) > 1e-7) return null;
+    return r;
+  }
+
+  function fromHex(h) {
+    if (!h || !Number.isSafeInteger(h.q) || !Number.isSafeInteger(h.r)) return null;
+    if (![h.dx, h.dz].every(Number.isFinite)) return null;
+    const c = hexCenter(h.q, h.r, hexSize, ox, oz);
+    const x = c.x + h.dx;
+    const z = c.z + h.dz;
+    return at(x, z);
+  }
+
+  function fromFace(f) {
+    if (!f || !Number.isSafeInteger(f.fi)) return null;
+    if (f.fi < 0 || f.fi >= faces.length) return null;
+    const { u, v, w } = f;
+    if (![u, v, w].every(Number.isFinite)) return null;
+    if (u < -1e-9 || v < -1e-9 || w < -1e-9) return null;
+    if (Math.abs(u + v + w - 1) > 1e-6) return null;
+    const face = faces[f.fi];
+    const x = ox + vx[face.v0] * u + vx[face.v1] * v + vx[face.v2] * w;
+    const z = oz + vz[face.v0] * u + vz[face.v1] * v + vz[face.v2] * w;
+    return at(x, z);
+  }
+
+  return { at, fromPlot, fromVoxel, fromHex, fromFace };
+}

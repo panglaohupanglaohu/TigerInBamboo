@@ -1,0 +1,135 @@
+{
+  "genId": "environment-g51-mxotw8m4",
+  "assetId": "environment",
+  "issueId": "environment-7",
+  "gen": 51,
+  "parent": "environment-g50-mxo73hmz",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-15T15:00:28.444Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-15T15:00:28.447Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-15T15:00:28.451Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-15T15:00:28.453Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-15T15:01:12.416Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-15T15:01:12.551Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-15T15:01:12.557Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 43960,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 80915,
+        "completion_tokens": 895,
+        "total_tokens": 81810,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 3,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 候选评分改为偏侧选点：全景|ndc.x|∈[0.45,0.75]，溪涧|ndc.x|≤0.85，按||ndc.x|-0.60|最小+maxAng25排序。\n2. 客石落点校验：target+各自ox/oz距溪心>halfW，不压溪心。\n3. summary新增[taihuStoneMove]报选中点数据。\n4. 回滚：TAIHU_CAM_AIM_BISECT=false还原原排序逻辑。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        candidates.push({ pos: cand, distLine, maxAng25 });\n      }\n    }\n    if (candidates.length === 0) {\n<<<REPLACE>>>\n        const ndcP = cand.clone().project(cams[0]);\n        const ndcS = cand.clone().project(cams[1]);\n        const absNdcPx = Math.abs(ndcP.x);\n        if (absNdcPx < 0.45 || absNdcPx > 0.75) continue;\n        if (Math.abs(ndcS.x) > 0.85) continue;\n        let guestOk = true;\n        for (let gi = 1; gi < this._group1Stones.length; gi++) {\n          const st = this._group1Stones[gi];\n          const gq = streamQuery(cx + st.ox, cz + st.oz);\n          if (gq.d <= gq.halfW) { guestOk = false; break; }\n        }\n        if (!guestOk) continue;\n        candidates.push({ pos: cand, distLine, maxAng25, ndcPx: ndcP.x, ndcPy: ndcP.y, ndcSx: ndcS.x });\n      }\n    }\n    const _sideCandCount = candidates.length;\n    if (candidates.length === 0) {\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    if (TAIHU_CAM_AIM_BISECT) {\n      candidates.sort((a, b) => a.maxAng25 - b.maxAng25 || a.distLine - b.distLine);\n    } else {\n      candidates.sort((a, b) => a.distLine - b.distLine);\n    }\n<<<REPLACE>>>\n    if (TAIHU_CAM_AIM_BISECT) {\n      candidates.sort((a, b) => Math.abs(Math.abs(a.ndcPx) - 0.60) - Math.abs(Math.abs(b.ndcPx) - 0.60) || a.maxAng25 - b.maxAng25);\n    } else {\n      candidates.sort((a, b) => a.distLine - b.distLine);\n    }\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const target = candidates[0].pos;\n    const gy = groundHeight(target.x, target.z);\n    const originX = rock.position.x, originZ = rock.position.z;\n<<<REPLACE>>>\n    const _bestCand = candidates[0];\n    console.log(\"[taihuStoneMove] xz=(\" + _bestCand.pos.x.toFixed(2) + \",\" + _bestCand.pos.z.toFixed(2) + \") 全景ndc=(\" + _bestCand.ndcPx.toFixed(3) + \",\" + _bestCand.ndcPy.toFixed(3) + \") 溪涧ndcx=\" + _bestCand.ndcSx.toFixed(3) + \" maxAng25=\" + _bestCand.maxAng25.toFixed(1) + \" 候选总数=\" + candidates.length + \" 偏侧候选数=\" + _sideCandCount);\n    const target = _bestCand.pos;\n    const gy = groundHeight(target.x, target.z);\n    const originX = rock.position.x, originZ = rock.position.z;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -3001,19 +3001,34 @@\n             if (a1 > maxAng25) maxAng25 = a1;\n           }\n         }\n-        candidates.push({ pos: cand, distLine, maxAng25 });\n+        const ndcP = cand.clone().project(cams[0]);\n+        const ndcS = cand.clone().project(cams[1]);\n+        const absNdcPx = Math.abs(ndcP.x);\n+        if (absNdcPx < 0.45 || absNdcPx > 0.75) continue;\n+        if (Math.abs(ndcS.x) > 0.85) continue;\n+        let guestOk = true;\n+        for (let gi = 1; gi < this._group1Stones.length; gi++) {\n+          const st = this._group1Stones[gi];\n+          const gq = streamQuery(cx + st.ox, cz + st.oz);\n+          if (gq.d <= gq.halfW) { guestOk = false; break; }\n+        }\n+        if (!guestOk) continue;\n+        candidates.push({ pos: cand, distLine, maxAng25, ndcPx: ndcP.x, ndcPy: ndcP.y, ndcSx: ndcS.x });\n       }\n     }\n+    const _sideCandCount = candidates.length;\n     if (candidates.length === 0) {\n       console.log(\"[taihuCamAimG25] 溪畔前景带(z∈[-14,8])无两机位共同视锥候选点，主石保持原位\");\n       return;\n     }\n     if (TAIHU_CAM_AIM_BISECT) {\n-      candidates.sort((a, b) => a.maxAng25 - b.maxAng25 || a.distLine - b.distLine);\n+      candidates.sort((a, b) => Math.abs(Math.abs(a.ndcPx) - 0.60) - Math.abs(Math.abs(b.ndcPx) - 0.60) || a.maxAng25 - b.maxAng25);\n     } else {\n       candidates.sort((a, b) => a.distLine - b.distLine);\n     }\n-    const target = candidates[0].pos;\n+    const _bestCand = candidates[0];\n+    console.log(\"[taihuStoneMove] xz=(\" + _bestCand.pos.x.toFixed(2) + \",\" + _bestCand.pos.z.toFixed(2) + \") 全景ndc=(\" + _bestCand.ndcPx.toFixed(3) + \",\" + _bestCand.ndcPy.toFixed(3) + \") 溪涧ndcx=\" + _bestCand.ndcSx.toFixed(3) + \" maxAng25=\" + _bestCand.maxAng25.toFixed(1) + \" 候选总数=\" + candidates.length + \" 偏侧候选数=\" + _sideCandCount);\n+    const target = _bestCand.pos;\n     const gy = groundHeight(target.x, target.z);\n     const originX = rock.position.x, originZ = rock.position.z;\n     rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n",
+  "summary": "PLAN:\n1. 候选评分改为偏侧选点：全景|ndc.x|∈[0.45,0.75]，溪涧|ndc.x|≤0.85，按||ndc.x|-0.60|最小+maxAng25排序。\n2. 客石落点校验：target+各自ox/oz距溪心>halfW，不压溪心。\n3. summary新增[taihuStoneMove]报选中点数据。\n4. 回滚：TAIHU_CAM_AIM_BISECT=false还原原排序逻辑。",
+  "issue": {
+    "id": "environment-7",
+    "dimension": "motion",
+    "title": "水面顶点零位移，只有 UV 在滚——水是平的，没有波、没有岸线泡沫",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildStream (vertexShader)",
+      "quote": "vec4 wp = modelMatrix * vec4(position, 1.0);"
+    },
+    "why_wrong": "vertexShader 里 position 原封不动送进 modelMatrix，说明整条溪的几何是一张绝对平整的 ribbon，所有\"水感\"全靠 fragment 的噪声颜色伪造。后果有三：① 没有轮廓起伏，侧视时水面是一条直线，急流处本该有翻涌的白浪；② 法线是常量，高光不会随波形闪动；③ 岸线没有泡沫，水与岸的交界是硬边。aSpeed 已经辛苦按 v=Q/宽 算出了流速，却只传进 varying 做颜色，几何上完全没被用上——这是最浪费的一处。",
+    "goal": "让水面有真实起伏、随流速变化的波形与岸线泡沫",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildStream (vertexShader / fragmentShader)",
+      "approach": "① vertexShader 加 3 组方向正弦（Gerstner 简化版）：for i in 0..2 { dir=normalize(vec2(cos(a_i),sin(a_i))); y += A_i*sin(dot(dir,wp.xz)*k_i + uTime*w_i); }，A_i = 0.02+0.05*vSpeed（急流振幅大、缓流几乎平），k_i 取 3.0/6.5/11.0，w_i 与 vSpeed 正相关；② 用解析偏导求法线 n = normalize(vec3(-dy/dx, 1.0, -dy/dz)) 传给 fragment，替换现有常量法线；③ fragment 里用 vUv.x 到 0/1 的距离做岸带：foam = smoothstep(0.12,0.0,min(vUv.x,1.0-vUv.x)) * (0.5+0.5*vnoise(vUv*vec2(6.0,20.0)-uTime*vSpeed))，混入 0xf4f7f8；④ 顺带把 uvs 的 t*40 改为按累计弧长/2.0 计算，保证各段纹理密度一致。"
+    },
+    "visible_effect": "窄处（STREAM_HALF=0.85）水面明显起急浪、白沫翻涌，宽处（2.3）几乎镜面；阳光斜射时波峰上有一串跳动的高光；溪岸两侧出现随水流破碎的白色泡沫带。",
+    "priority": 1,
+    "risk": "顶点位移会让水面与 groundHeight 的涧底在岸线处穿插——把振幅按岸带距离衰减（靠近 vUv.x=0/1 时 A→0）；位移过大会破坏 uFootRipples 的涟漪相位，需把涟漪项加在位移之后。回滚：uniform uWaveAmp 默认 0 即完全还原当前平面水。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-15 22:57截图要求把主石挪到其他位置:现挡在竹林中间太突兀。正式版environment-g50-mxo73hmz:环秀主客组群首次成立(主石+2客石整组同移、客距0.62gs、高比0.62/0.45、lean朝主石)、零悬空、溪涧透空孔透景、全景主孔偏暗、主石仍bulky,形态待用户判定。根因在_calibrateMainStoneG25候选评分:candidates按maxAng25/distLine升序取最优,等于把整组放在两机位连线正中央/全景画面中央,正挡竹林。",
+  "notes": "监工最高优先级,覆盖诊断卡,禁止颜色-only/只改summary/只放宽判据/删allFinite。父本=environment-g50-mxo73hmz(=正式版),只动frontend/js/environment.js。补丁块<=4,每块SEARCH<=3行逐字唯一,禁反引号/模板串/console.log行进SEARCH,变量作用域自检,新增变量必须被引用,禁死代码。本轮只做挪位一件做透:整组主客同移至溪畔组群位置、临水而立、不挡竹林视线。硬指标缺一打回:1)候选点评分改为偏侧选点——全景相机(cams[0])投影|ndc.x|落在0.45~0.75侧三分区(禁画面中央|ndc.x|<0.45),溪涧相机(cams[1])仍在框内|ndc.x|<=0.85;评分以| |ndc.x|-0.60 |最小为主、maxAng25为次,不得再以distLine最小为主选中央点;summary新增[taihuStoneMove]报选中点xz、全景ndc.x/ndc.y、溪涧ndc.x、maxAng25、候选总数与偏侧候选数,数值来自实际计算。2)整组三块一起挪:沿用g50整组同移(delta在set前捕获originX/originZ、只捕获第一组3块、客石同delta+逐块Box3落座+obstacles同步+recolorByWater),禁只搬主石;选中点须校验两块客石落点(target+各自ox/oz)不压溪心(streamQuery距溪心>halfW)不堵溪,校验不过该候选弃选。3)临水而立保持:横向偏移仍hw+stoneHalfW+0.5贴岸不半沉,候选带z范围可放宽但须两机位在框。保留不回退:环秀主客布局(角度0.72π/1.28π、高比0.62/0.45、客距0.62gs、lean0.16)、零悬空落座(p25/ROCK_BODY_SEAT/Box3埋深)、enclosed透空孔(tr0.72、scaleF封顶1.15/1.25、主石stretch1.85 waist0.56、逐孔summary)、setIndex(cleanIndices)、snowCrust cleanTris、BISECT、链外tDiag修复、远山三层、水波纹。透空孔朝向:孔轴仍沿两机位连线/双视角等角,挪位后maxAng25若明显变大须在summary报出,不得为挪位牺牲到孔完全不可见。自跑120秒报帧率+零报错+逐石soleGap+enclosed逐孔+[taihuGroupMove]+[taihuStoneMove]。不要建测试网页,走/api/evolution/evolve经网关8082禁直连8081。",
+  "previewUrl": "/frontend/evo/environment-g51-mxotw8m4/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g50-mxo73hmz/tiger.html",
+  "createdAt": "2026-12-15T15:00:28.444Z",
+  "finishedAt": "2026-12-15T15:01:12.557Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 182931
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 18,
+      "removed": 3,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-15T15:05:50.287Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxou34y3"
+  }
+}

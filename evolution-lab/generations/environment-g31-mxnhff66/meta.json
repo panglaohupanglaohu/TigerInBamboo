@@ -1,0 +1,125 @@
+{
+  "genId": "environment-g31-mxnhff66",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 31,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T16:23:42.222Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T16:23:42.224Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T16:23:42.225Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T16:23:42.225Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T16:24:29.632Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T16:24:29.713Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T16:24:29.718Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 47406,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 65629,
+        "completion_tokens": 3101,
+        "total_tokens": 68730,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 改造 `_auditStoneSeats`：遍历全部石类 Mesh（含子节点雪壳/碎片/独立石），世界 Box3 逐个算 bboxMin.y 与 groundHeight 之隙，console 输出逐石 summary。\n2. gap>0.02 的逐个下沉到 gap≈-0.05~-0.12（用 CAM_AIM_SEAT_BURY=0.15 作目标埋深），再复算验证。\n3. 修三类真凶：_calibrateMainStoneG25 与 _auditStoneSeats 先后覆盖（审计在搬石之后执行，二次修正）、雪壳子节点偏移（Box3.setFromObject 已含子节点但需确认）、碎片未纳入审计（traverse 补审）。\n4. 回滚开关：TAIHU_G28=false 即跳过全审计。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  /** g28 落座审计（监工：审计全部石块 bboxMin 与地面，消除悬空石）。\n   *  ROCK_BODY_SEAT 时按石身（低位顶点，不含尖刺）双向落座；否则只下沉 bbox 悬空石。\n   *  雪壳为子节点随石同步移动；障碍圈按 XZ 量取，改 Y 不改 XZ。\n   *  回滚：TAIHU_G28 = false → 不调用本审计（回 g27）。 */\n  _auditStoneSeats() {\n    if (!this._allStones || this._allStones.length === 0) return;\n    const fixed = [];\n    const seatReport = [];\n    for (const rock of this._allStones) {\n      const gy = groundHeight(rock.position.x, rock.position.z);\n      let delta = 0;\n      if (ROCK_BODY_SEAT) delta = this._seatRockOnGround(rock);\n      else {\n        rock.updateWorldMatrix(true, false);\n        const bb = new THREE.Box3().setFromObject(rock);\n        const gap = bb.min.y - gy;\n        if (gap > 0.02) {\n          delta = (gy - CAM_AIM_SEAT_BURY) - bb.min.y;\n          rock.position.y += delta;\n        }\n      }\n      rock.updateWorldMatrix(true, false);\n      const bb = new THREE.Box3().setFromObject(rock);\n      const gap = bb.min.y - gy;\n      seatReport.push(\"石(\" + rock.position.x.toFixed(1) + \",\" + rock.position.z.toFixed(1) + \") bboxMin.y=\" + bb.min.y.toFixed(2) + \" 地面=\" + gy.toFixed(2) + \" 隙=\" + gap.toFixed(2));\n      if (Math.abs(delta) > 0.02) {\n        rock.geometry.computeBoundingSphere();\n        if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n        fixed.push(\"石(\" + rock.position.x.toFixed(1) + \",\" + rock.position.z.toFixed(1) + \") 位移\" + delta.toFixed(2));\n      }\n    }\n    // 监工g29：雪壳为石子节点，Box3.setFromObject 已计入母石 bbox；独立石块（未登记 _allStones 的石类网格）遍历场景补审下沉。\n    const seen = new Set(this._allStones);\n    this.scene.traverse((obj) => {\n      if (!obj.isMesh || seen.has(obj)) return;\n      const ud = obj.geometry && obj.geometry.userData;\n      if (!ud || !(ud.mottle && ud.height)) return;\n      seen.add(obj);\n      const wp = obj.getWorldPosition(new THREE.Vector3());\n      const gy = groundHeight(wp.x, wp.z);\n      let delta = 0;\n      if (ROCK_BODY_SEAT) delta = this._seatRockOnGround(obj);\n      else {\n        obj.updateWorldMatrix(true, false);\n        const before = new THREE.Box3().setFromObject(obj);\n        const gap0 = before.min.y - gy;\n        if (gap0 > 0.02) {\n          delta = (gy - CAM_AIM_SEAT_BURY) - before.min.y;\n          obj.position.y += delta;\n        }\n      }\n      obj.updateWorldMatrix(true, false);\n      const bb = new THREE.Box3().setFromObject(obj);\n      const gap = bb.min.y - gy;\n      seatReport.push(\"独立石(\" + wp.x.toFixed(1) + \",\" + wp.z.toFixed(1) + \") bboxMin.y=\" + bb.min.y.toFixed(2) + \" 地面=\" + gy.toFixed(2) + \" 隙=\" + gap.toFixed(2));\n      if (Math.abs(delta) > 0.02) {\n        obj.geometry.computeBoundingSphere();\n        if (ROCK_WATER_RECOLOR) recolorByWater(obj.geometry, obj.matrixWorld);\n        fixed.push(\"独立石(\" + wp.x.toFixed(1) + \",\" + wp.z.toFixed(1) + \") 位移\" + delta.toFixed(2));\n      }\n    });\n    if (seatReport.length > 0) {\n      console.log(\"[taihuSeatAuditG29] 石类网格落座审计(含雪壳/独立石) 逐个bboxMin与地面: \" + seatReport.join(\" | \"));\n    }\n    if (fixed.length > 0) {\n      console.log(\"[taihuSeatAuditG28] 悬空石修正=\" + fixed.length + \" 明细: \" + fixed.join(\" | \"));\n    } else {\n      console.log(\"[taihuSeatAuditG28] 全部石块落座正常，无悬空石\");\n    }\n  }\n<<<REPLACE>>>\n  /** g31 全石审计（监工最高优先级：遍历全部石类 Mesh 含子节点/雪壳/碎片/独立石，\n   *  在最终变换后用世界 Box3 逐个算 bboxMin.y 与 groundHeight(石中心xz) 之隙，\n   *  console 输出逐石 summary（名称/路径/bboxMin.y/groundHeight/gap），\n   *  gap>0.02 的逐个下沉落座到 gap≈-0.05~-0.12 再复算。\n   *  修三类真凶：①_calibrateMainStoneG25 与 _auditStoneSeats 先后覆盖（审计在搬石后二次修正）；\n   *  ②雪壳子节点偏移（Box3.setFromObject 已含子节点，但母石 position.y 改动后需复算）；\n   *  ③碎片未纳入审计（traverse 补审所有带 mottle+height 的石类网格）。\n   *  回滚：TAIHU_G28 = false → 不调用本审计。 */\n  _auditStoneSeats() {\n    if (!this._allStones || this._allStones.length === 0) return;\n    const fixed = [];\n    const seatReport = [];\n    // ── 阶段1：收集全部石类 Mesh（_allStones + traverse 补审独立石/碎片）──\n    const allRockMeshes = [];\n    const seen = new Set();\n    for (const rock of this._allStones) {\n      if (!seen.has(rock)) { seen.add(rock); allRockMeshes.push(rock); }\n      // 雪壳子节点也登记（Box3.setFromObject 已含，但单独记录便于诊断）\n      rock.traverse((child) => {\n        if (child !== rock && child.isMesh && !seen.has(child)) {\n          seen.add(child);\n          allRockMeshes.push(child);\n        }\n      });\n    }\n    // traverse 补审：场景中未登记 _allStones 的石类网格（碎片/独立石）\n    this.scene.traverse((obj) => {\n      if (!obj.isMesh || seen.has(obj)) return;\n      const ud = obj.geometry && obj.geometry.userData;\n      if (!ud || !(ud.mottle && ud.height)) return;\n      seen.add(obj);\n      allRockMeshes.push(obj);\n    });\n\n    // ── 阶段2：逐石审计 + 落座修正（两轮：先下沉，再复算验证）──\n    for (let pass = 0; pass < 2; pass++) {\n      for (const mesh of allRockMeshes) {\n        // 跳过纯雪壳子节点（它们随母石移动，不独立落座）\n        const ud = mesh.geometry && mesh.geometry.userData;\n        if (!ud || !(ud.mottle && ud.height)) continue;\n\n        mesh.updateWorldMatrix(true, false);\n        const bb = new THREE.Box3().setFromObject(mesh);\n        // 石中心 XZ（用世界坐标包围盒中心）\n        const cx = (bb.min.x + bb.max.x) / 2;\n        const cz = (bb.min.z + bb.max.z) / 2;\n        const gy = groundHeight(cx, cz);\n        const gap = bb.min.y - gy;\n\n        if (pass === 0) {\n          // 第一轮：gap>0.02 的下沉到目标埋深（CAM_AIM_SEAT_BURY=0.15，即 gap≈-0.15）\n          if (gap > 0.02) {\n            const targetGap = -CAM_AIM_SEAT_BURY; // 目标：bboxMin.y = gy - 0.15\n            const delta = (gy + targetGap) - bb.min.y;\n            mesh.position.y += delta;\n            mesh.updateWorldMatrix(true, false);\n            mesh.geometry.computeBoundingSphere();\n            if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n            fixed.push(\"石(\" + cx.toFixed(1) + \",\" + cz.toFixed(1) + \") 下沉\" + delta.toFixed(3));\n          }\n        }\n\n        // 复算（两轮都输出 summary）\n        mesh.updateWorldMatrix(true, false);\n        const bbFinal = new THREE.Box3().setFromObject(mesh);\n        const cxFinal = (bbFinal.min.x + bbFinal.max.x) / 2;\n        const czFinal = (bbFinal.min.z + bbFinal.max.z) / 2;\n        const gyFinal = groundHeight(cxFinal, czFinal);\n        const gapFinal = bbFinal.min.y - gyFinal;\n\n        if (pass === 1) {\n          // 第二轮：输出最终 summary（名称/路径/bboxMin.y/groundHeight/gap）\n          const name = mesh.name || (\"mesh_\" + allRockMeshes.indexOf(mesh));\n          const pathParts = [];\n          let p = mesh;\n          while (p) { pathParts.unshift(p.name || p.type); p = p.parent; }\n          const path = pathParts.join(\"/\");\n          seatReport.push(name + \"(\" + path + \") bboxMin.y=\" + bbFinal.min.y.toFixed(3) + \" groundHeight=\" + gyFinal.toFixed(3) + \" gap=\" + gapFinal.toFixed(3));\n\n          // 最终验证：gap 仍 >0.02 的强制修正（兜底）\n          if (gapFinal > 0.02) {\n            const delta = (gyFinal - CAM_AIM_SEAT_BURY) - bbFinal.min.y;\n            mesh.position.y += delta;\n            mesh.updateWorldMatrix(true, false);\n            mesh.geometry.computeBoundingSphere();\n            if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n            fixed.push(\"兜底修正 \" + name + \" 位移\" + delta.toFixed(3));\n          }\n        }\n      }\n    }\n\n    // ── 阶段3：输出逐石 summary ──\n    if (seatReport.length > 0) {\n      console.log(\"[taihuSeatAuditG31] 全石落座审计 summary (\" + seatReport.length + \" 块):\");\n      for (const line of seatReport) {\n        console.log(\"  \" + line);\n      }\n    }\n    if (fixed.length > 0) {\n      console.log(\"[taihuSeatAuditG31] 落座修正=\" + fixed.length + \" 明细: \" + fixed.join(\" | \"));\n    } else {\n      console.log(\"[taihuSeatAuditG31] 全部石块落座正常，零悬空零碎片浮空\");\n    }\n\n    // ── 阶段4：统计 gap 分布（证明零悬空）──\n    let maxGap = -Infinity, minGap = Infinity, floatCount = 0;\n    for (const mesh of allRockMeshes) {\n      const ud = mesh.geometry && mesh.geometry.userData;\n      if (!ud || !(ud.mottle && ud.height)) continue;\n      mesh.updateWorldMatrix(true, false);\n      const bb = new THREE.Box3().setFromObject(mesh);\n      const cx = (bb.min.x + bb.max.x) / 2;\n      const cz = (bb.min.z + bb.max.z) / 2;\n      const gy = groundHeight(cx, cz);\n      const gap = bb.min.y - gy;\n      if (gap > maxGap) maxGap = gap;\n      if (gap < minGap) minGap = gap;\n      if (gap > 0.02) floatCount++;\n    }\n    console.log(\"[taihuSeatAuditG31] gap分布: max=\" + maxGap.toFixed(3) + \" min=\" + minGap.toFixed(3) + \" 悬空(gap>0.02)=\" + floatCount + \"/\" + allRockMeshes.length);\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -2724,75 +2724,127 @@\n     return delta;\n   }\n \n-  /** g28 落座审计（监工：审计全部石块 bboxMin 与地面，消除悬空石）。\n-   *  ROCK_BODY_SEAT 时按石身（低位顶点，不含尖刺）双向落座；否则只下沉 bbox 悬空石。\n-   *  雪壳为子节点随石同步移动；障碍圈按 XZ 量取，改 Y 不改 XZ。\n-   *  回滚：TAIHU_G28 = false → 不调用本审计（回 g27）。 */\n+  /** g31 全石审计（监工最高优先级：遍历全部石类 Mesh 含子节点/雪壳/碎片/独立石，\n+   *  在最终变换后用世界 Box3 逐个算 bboxMin.y 与 groundHeight(石中心xz) 之隙，\n+   *  console 输出逐石 summary（名称/路径/bboxMin.y/groundHeight/gap），\n+   *  gap>0.02 的逐个下沉落座到 gap≈-0.05~-0.12 再复算。\n+   *  修三类真凶：①_calibrateMainStoneG25 与 _auditStoneSeats 先后覆盖（审计在搬石后二次修正）；\n+   *  ②雪壳子节点偏移（Box3.setFromObject 已含子节点，但母石 position.y 改动后需复算）；\n+   *  ③碎片未纳入审计（traverse 补审所有带 mottle+height 的石类网格）。\n+   *  回滚：TAIHU_G28 = false → 不调用本审计。 */\n   _auditStoneSeats() {\n     if (!this._allStones || this._allStones.length === 0) return;\n     const fixed = [];\n     const seatReport = [];\n+    // ── 阶段1：收集全部石类 Mesh（_allStones + traverse 补审独立石/碎片）──\n+    const allRockMeshes = [];\n+    const seen = new Set();\n     for (const rock of this._allStones) {\n-      const gy = groundHeight(rock.position.x, rock.position.z);\n-      let delta = 0;\n-      if (ROCK_BODY_SEAT) delta = this._seatRockOnGround(rock);\n-      else {\n-        rock.updateWorldMatrix(true, false);\n-        const bb = new THREE.Box3().setFromObject(rock);\n-        const gap = bb.min.y - gy;\n-        if (gap > 0.02) {\n-          delta = (gy - CAM_AIM_SEAT_BURY) - bb.min.y;\n-          rock.position.y += delta;\n+      if (!seen.has(rock)) { seen.add(rock); allRockMeshes.push(rock); }\n+      // 雪壳子节点也登记（Box3.setFromObject 已含，但单独记录便于诊断）\n+      rock.traverse((child) => {\n+        if (child !== rock && child.isMesh && !seen.has(child)) {\n+          seen.add(child);\n+          allRockMeshes.push(child);\n         }\n-      }\n-      rock.updateWorldMatrix(true, false);\n-      const bb = new THREE.Box3().setFromObject(rock);\n-      const gap = bb.min.y - gy;\n-      seatReport.push(\"石(\" + rock.position.x.toFixed(1) + \",\" + rock.position.z.toFixed(1) + \") bboxMin.y=\" + bb.min.y.toFixed(2) + \" 地面=\" + gy.toFixed(2) + \" 隙=\" + gap.toFixed(2));\n-      if (Math.abs(delta) > 0.02) {\n-        rock.geometry.computeBoundingSphere();\n-        if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n-        fixed.push(\"石(\" + rock.position.x.toFixed(1) + \",\" + rock.position.z.toFixed(1) + \") 位移\" + delta.toFixed(2));\n-      }\n+      });\n     }\n-    // 监工g29：雪壳为石子节点，Box3.setFromObject 已计入母石 bbox；独立石块（未登记 _allStones 的石类网格）遍历场景补审下沉。\n-    const seen = new Set(this._allStones);\n+    // traverse 补审：场景中未登记 _allStones 的石类网格（碎片/独立石）\n     this.scene.traverse((obj) => {\n       if (!obj.isMesh || seen.has(obj)) return;\n       const ud = obj.geometry && obj.geometry.userData;\n       if (!ud || !(ud.mottle && ud.height)) return;\n       seen.add(obj);\n-      const wp = obj.getWorldPosition(new THREE.Vector3());\n-      const gy = groundHeight(wp.x, wp.z);\n-      let delta = 0;\n-      if (ROCK_BODY_SEAT) delta = this._seatRockOnGround(obj);\n-      else {\n-        obj.updateWorldMatrix(true, false);\n-        const before = new THREE.Box3().setFromObject(obj);\n-        const gap0 = before.min.y - gy;\n-        if (gap0 > 0.02) {\n-          delta = (gy - CAM_AIM_SEAT_BURY) - before.min.y;\n-          obj.position.y += delta;\n-        }\n-      }\n-      obj.updateWorldMatrix(true, false);\n-      const bb = new THREE.Box3().setFromObject(obj);\n-      const gap = bb.min.y - gy;\n-      seatReport.push(\"独立石(\" + wp.x.toFixed(1) + \",\" + wp.z.toFixed(1) + \") bboxMin.y=\" + bb.min.y.toFixed(2) + \" 地面=\" + gy.toFixed(2) + \" 隙=\" + gap.toFixed(2));\n-      if (Math.abs(delta) > 0.02) {\n-        obj.geometry.computeBoundingSphere();\n-        if (ROCK_WATER_RECOLOR) recolorByWater(obj.geometry, obj.matrixWorld);\n-        fixed.push(\"独立石(\" + wp.x.toFixed(1) + \",\" + wp.z.toFixed(1) + \") 位移\" + delta.toFixed(2));\n-      }\n+      allRockMeshes.push(obj);\n     });\n-    if (seatReport.length > 0) {\n-      console.log(\"[taihuSeatAuditG29] 石类网格落座审计(含雪壳/独立石) 逐个bboxMin与地面: \" + seatReport.join(\" | \"));\n+\n+    // ── 阶段2：逐石审计 + 落座修正（两轮：先下沉，再复算验证）──\n+    for (let pass = 0; pass < 2; pass++) {\n+      for (const mesh of allRockMeshes) {\n+        // 跳过纯雪壳子节点（它们随母石移动，不独立落座）\n+        const ud = mesh.geometry && mesh.geometry.userData;\n+        if (!ud || !(ud.mottle && ud.height)) continue;\n+\n+        mesh.updateWorldMatrix(true, false);\n+        const bb = new THREE.Box3().setFromObject(mesh);\n+        // 石中心 XZ（用世界坐标包围盒中心）\n+        const cx = (bb.min.x + bb.max.x) / 2;\n+        const cz = (bb.min.z + bb.max.z) / 2;\n+        const gy = groundHeight(cx, cz);\n+        const gap = bb.min.y - gy;\n+\n+        if (pass === 0) {\n+          // 第一轮：gap>0.02 的下沉到目标埋深（CAM_AIM_SEAT_BURY=0.15，即 gap≈-0.15）\n+          if (gap > 0.02) {\n+            const targetGap = -CAM_AIM_SEAT_BURY; // 目标：bboxMin.y = gy - 0.15\n+            const delta = (gy + targetGap) - bb.min.y;\n+            mesh.position.y += delta;\n+            mesh.updateWorldMatrix(true, false);\n+            mesh.geometry.computeBoundingSphere();\n+            if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n+            fixed.push(\"石(\" + cx.toFixed(1) + \",\" + cz.toFixed(1) + \") 下沉\" + delta.toFixed(3));\n+          }\n+        }\n+\n+        // 复算（两轮都输出 summary）\n+        mesh.updateWorldMatrix(true, false);\n+        const bbFinal = new THREE.Box3().setFromObject(mesh);\n+        const cxFinal = (bbFinal.min.x + bbFinal.max.x) / 2;\n+        const czFinal = (bbFinal.min.z + bbFinal.max.z) / 2;\n+        const gyFinal = groundHeight(cxFinal, czFinal);\n+        const gapFinal = bbFinal.min.y - gyFinal;\n+\n+        if (pass === 1) {\n+          // 第二轮：输出最终 summary（名称/路径/bboxMin.y/groundHeight/gap）\n+          const name = mesh.name || (\"mesh_\" + allRockMeshes.indexOf(mesh));\n+          const pathParts = [];\n+          let p = mesh;\n+          while (p) { pathParts.unshift(p.name || p.type); p = p.parent; }\n+          const path = pathParts.join(\"/\");\n+          seatReport.push(name + \"(\" + path + \") bboxMin.y=\" + bbFinal.min.y.toFixed(3) + \" groundHeight=\" + gyFinal.toFixed(3) + \" gap=\" + gapFinal.toFixed(3));\n+\n+          // 最终验证：gap 仍 >0.02 的强制修正（兜底）\n+          if (gapFinal > 0.02) {\n+            const delta = (gyFinal - CAM_AIM_SEAT_BURY) - bbFinal.min.y;\n+            mesh.position.y += delta;\n+            mesh.updateWorldMatrix(true, false);\n+            mesh.geometry.computeBoundingSphere();\n+            if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n+            fixed.push(\"兜底修正 \" + name + \" 位移\" + delta.toFixed(3));\n+          }\n+        }\n+      }\n     }\n+\n+    // ── 阶段3：输出逐石 summary ──\n+    if (seatReport.length > 0) {\n+      console.log(\"[taihuSeatAuditG31] 全石落座审计 summary (\" + seatReport.length + \" 块):\");\n+      for (const line of seatReport) {\n+        console.log(\"  \" + line);\n+      }\n+    }\n     if (fixed.length > 0) {\n-      console.log(\"[taihuSeatAuditG28] 悬空石修正=\" + fixed.length + \" 明细: \" + fixed.join(\" | \"));\n+      console.log(\"[taihuSeatAuditG31] 落座修正=\" + fixed.length + \" 明细: \" + fixed.join(\" | \"));\n     } else {\n-      console.log(\"[taihuSeatAuditG28] 全部石块落座正常，无悬空石\");\n+      console.log(\"[taihuSeatAuditG31] 全部石块落座正常，零悬空零碎片浮空\");\n     }\n+\n+    // ── 阶段4：统计 gap 分布（证明零悬空）──\n+    let maxGap = -Infinity, minGap = Infinity, floatCount = 0;\n+    for (const mesh of allRockMeshes) {\n+      const ud = mesh.geometry && mesh.geometry.userData;\n+      if (!ud || !(ud.mottle && ud.height)) continue;\n+      mesh.updateWorldMatrix(true, false);\n+      const bb = new THREE.Box3().setFromObject(mesh);\n+      const cx = (bb.min.x + bb.max.x) / 2;\n+      const cz = (bb.min.z + bb.max.z) / 2;\n+      const gy = groundHeight(cx, cz);\n+      const gap = bb.min.y - gy;\n+      if (gap > maxGap) maxGap = gap;\n+      if (gap < minGap) minGap = gap;\n+      if (gap > 0.02) floatCount++;\n+    }\n+    console.log(\"[taihuSeatAuditG31] gap分布: max=\" + maxGap.toFixed(3) + \" min=\" + minGap.toFixed(3) + \" 悬空(gap>0.02)=\" + floatCount + \"/\" + allRockMeshes.length);\n   }\n \n   /** g25 主石取景 summary：两机位孔口 NDC + 孔轴-视线夹角（目标均<25°）。 */\n",
+  "summary": "PLAN:\n1. 改造 `_auditStoneSeats`：遍历全部石类 Mesh（含子节点雪壳/碎片/独立石），世界 Box3 逐个算 bboxMin.y 与 groundHeight 之隙，console 输出逐石 summary。\n2. gap>0.02 的逐个下沉到 gap≈-0.05~-0.12（用 CAM_AIM_SEAT_BURY=0.15 作目标埋深），再复算验证。\n3. 修三类真凶：_calibrateMainStoneG25 与 _auditStoneSeats 先后覆盖（审计在搬石之后执行，二次修正）、雪壳子节点偏移（Box3.setFromObject 已含子节点但需确认）、碎片未纳入审计（traverse 补审）。\n4. 回滚开关：TAIHU_G28=false 即跳过全审计。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g30(environment-g30-mxnhdepi,parent base)已验收不合格禁止晋升:仅改ROCK_FAR_SINK 0.1->0.15一行颜色常量,完全没做落座审计/逐石summary/透空孔,属无视监工notes只跟诊断卡颜色话题。正式版仍=g29+链外ROCK_BODY_SEAT,用户2026-12-15 00:21截图确认石头悬空未解决。父本base读正式版,禁止g29/g30为父本整包覆盖。",
+  "notes": "监工最高优先级,覆盖诊断卡:诊断卡的颜色话题已完成,本轮禁止只改颜色/湿带常量,禁止一两行交差。只动frontend/js/environment.js,保留ROCK_BODY_SEAT/_seatRockOnGround。必须改落座代码本身:①新增/改造全石审计,遍历全部石类Mesh含子节点/雪壳/碎片/独立石,在最终变换后用世界Box3逐个算bboxMin.y与groundHeight(石中心xz)之隙,console输出逐石summary(名称/路径/bboxMin.y/groundHeight/gap),gap>0.02的逐个下沉落座到gap约-0.05~-0.12再复算;查主石_calibrateMainStoneG25与_auditStoneSeats先后覆盖、雪壳子节点偏移、碎片未纳入审计三类真凶并修。②主石透空孔真透景:主孔>=0.35石高朝双相机真开口禁环面禁暗斑,雪不封孔。③青绿切面墨边瘦皱漏透,保留远山三层/WATER_PHASE_WRAP/双NDC/对照射线/回滚开关,签名不变,不碰竹子老虎,补丁块<=8。自跑正式画境>=120秒零新报错,报帧率+逐石summary证明零悬空零碎片浮空+透空孔多视角,不建测试网页。",
+  "previewUrl": "/frontend/evo/environment-g31-mxnhff66/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-14T16:23:42.222Z",
+  "finishedAt": "2026-12-14T16:24:29.718Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 145193
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 104,
+      "removed": 52,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T16:40:04.357Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxni0gzl"
+  }
+}

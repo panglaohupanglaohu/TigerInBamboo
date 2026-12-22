@@ -142,15 +142,45 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
     const a = c.pts[i], b = c.pts[(i + 1) % c.n];
     const [nx, nz] = edgeOut(c, i);
     const out = [nx, 0, nz];
-    const rows = [[0.0, 0.085], [0.1 * L, 0.06], [0.3 * L, 0.022], [0.62 * L, 0.004], [L - 0.055, 0.0]];
+    // 2026-12-19 用户要求：建筑基座深入水下、与山体融合（莫西斯湖 world.deepPlinth，其余场景照旧）。
+    // 水线以下排面外鼓加宽（石驳岸的斜收分），并按深度把水色浸进石色——台面水面不写深度，
+    // 水下几何本来就会透出来，浸染让它读作「淹没」而不是透视错误。近岸处基座插入水下岸坡即融合。
+    const deep = typeof world.deepPlinth === 'function' ? (world.deepPlinth(c) || 0) : typeof world.deepPlinth === 'number' ? world.deepPlinth : 0;
+    // v2：水下五排、褪色到与湖水同色——基座不是悬空截断，而是溶解进深水。
+    // 底端外鼓略微回收，配合褪色读作没入深渊；近岸潜没围裙段则插入河床、与山体相接。
+    const UW = 8;
+    const rows = deep > 0
+      ? [...Array.from({ length: UW }, (_, k) => [-deep * L * (1 - k / UW), 0.108 - 0.02 * (k / UW)]), [0.0, 0.085], [0.1 * L, 0.06], [0.3 * L, 0.022], [0.62 * L, 0.004], [L - 0.055, 0.0]]
+      : [[0.0, 0.085], [0.1 * L, 0.06], [0.3 * L, 0.022], [0.62 * L, 0.004], [L - 0.055, 0.0]];
     const dbgBase = debugModules && debugParts ? sigColorFor('base', moduleSig(c, 1)) : null;
     if (dbgBase) { partSigs.base.add(moduleSig(c, 1)); partQuads.base += rows.length + 2; }
+    // 平滑梯度：颜色只取决于绝对深度，排间共享边界色 → 完全无条纹。
+    // 方向修正（v3 曾颠倒）：水线处微染湿石色，越深越染，底端几乎纯水色——基座溶进湖里。
+    // 褪色目标比水面反照率略亮：垂直面烘焙后先天暗于水平水面，需要补偿才能视觉上消失。
+    const sunken = deep > 0 ? (() => {
+      // 水线处立即「湿石化」（45% 深青），随深度继续染暗到底端近乎全深青——
+      // 烘培增益让立面先天偏亮，所以目标色压到湖水渲染色（实测 #5898a2）的一半以下。
+      const stone = w.c('#6d6f76'), water = w.c('#21525e');
+      return (y) => {
+        const t = Math.min(1, Math.max(0, -y / (deep * L)));
+        const f = 0.45 + 0.55 * t ** 0.6;
+        return { r: stone.r * (1 - f) + water.r * f, g: stone.g * (1 - f) + water.g * f, b: stone.b * (1 - f) + water.b * f };
+      };
+    })() : null;
+    const darkRows = deep > 0 ? UW + 2 : 2;   // 深基座模式下水面头两排仍是深色石
     for (let r = 0; r < rows.length - 1; r++) {
       const [y0, f0] = rows[r];
       const [y1, f1] = rows[r + 1];
       const a0 = flare(a, f0), b0 = flare(b, f0), a1 = flare(a, f1), b1 = flare(b, f1);
       const shade = (0.86 + 0.05 * r) * (0.96 + 0.08 * hash01(c.id * 7 + i * 3 + r));
-      w.quad([a0[0], y0, a0[1]], [b0[0], y0, b0[1]], [b1[0], y1, b1[1]], [a1[0], y1, a1[1]], out, dbgBase ?? (r < 2 ? K.stoneDark : K.stone), shade);
+      if (sunken && y0 < -1e-9) {
+        const c0 = sunken(y0), c1 = sunken(Math.min(y1, 0));
+        w.triC([a0[0], y0, a0[1]], [b0[0], y0, b0[1]], [b1[0], y1, b1[1]], out, c0, c0, c1);
+        w.triC([a0[0], y0, a0[1]], [b1[0], y1, b1[1]], [a1[0], y1, a1[1]], out, c0, c1, c1);
+        continue;
+      }
+      const col = r < darkRows ? K.stoneDark : K.stone;
+      w.quad([a0[0], y0, a0[1]], [b0[0], y0, b0[1]], [b1[0], y1, b1[1]], [a1[0], y1, a1[1]], out, dbgBase ?? col, shade);
     }
     const o = 0.012, ya = L - 0.055, yb = L + 0.006;
     w.quad([a.x + nx * o, ya, a.z + nz * o], [b.x + nx * o, ya, b.z + nz * o], [b.x + nx * o, yb, b.z + nz * o], [a.x + nx * o, yb, a.z + nz * o], out, dbgBase ?? K.band, 1);

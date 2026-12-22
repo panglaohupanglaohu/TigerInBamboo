@@ -1,0 +1,187 @@
+{
+  "genId": "environment-g16-mxmmlpgb",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 16,
+  "parent": "environment-g15-mxmlf7io",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T02:00:47.387Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T02:00:47.388Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T02:00:47.389Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T02:00:47.389Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T02:04:20.227Z",
+      "msg": "patch apply failed (父代原文): frontend/js/environment.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-14T02:18:38.456Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T02:18:38.650Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T02:18:38.653Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 212836,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 45572,
+        "completion_tokens": 22448,
+        "total_tokens": 68020,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20083
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 58972,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）：\n1. 根因：V4 元球链 smin k=0.16 融合过弱 + 半径抖动 ±18% + 间距过宽 → 竖向\"叠球\"轮廓；TAIHU_V4_WIDTH=1.85 把凸瓣横向拉成扁盘；placeStone scale(s=3.1, sy≈1.1) 使世界宽高比 >1，石体矮胖；大孔径球链在弱融合体上切出水平断差 → 观感叠盘且孔口不可辨。\n2. 修法：新增 TAIHU_V4_MONO 开关；true 时 smin k→0.42、球数 7~9、间距收紧 r*(0.72~1.0)、半径抖动收窄 ±12%、TAIHU_V4_WIDTH→1.30、孔径收窄适配窄体；false 完整回滚 g15 参数。\n3. 保留：加宽 UV 生成、FAR_RIDGE_V2、WATER_PHASE_WRAP、ROCK_AQUA_PALETTE 青绿显色、全部 export 签名、既有回滚开关。\n4. 回滚方式：TAIHU_V4_MONO=false 一键还原 g15 叠盘前参数；或 TAIHU_V4=false 退回 V3。\n5. 不动竹子/老虎/水面/地面/远山；仅改 taihuGeometryV4 内部参数与一个常量。\n6. 验收待自跑：正式画境 120s 零新报错 + 帧率 + 多视角截图（本轮无工具，标待验证）。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n// ── 回滚开关：太湖石 V4 加宽 + UV + 大孔（监工：主石≥3孔、配石≥2孔，中上部横向贯穿、近景可透景）──\n// TAIHU_V4_FIX = true  → 塑形后把 x/z 展幅归一到 TAIHU_V4_WIDTH；贯穿孔半径/跨度加大保证多视角透空；逐顶点补 box 投影 uv。\n// TAIHU_V4_FIX = false → V4 回到原窄体（x/z≈0.8）且不带 uv（map 采样成黑，仅紧急回滚）。\nconst TAIHU_V4_FIX = true;\nconst TAIHU_V4_WIDTH = 1.85; // 目标 x/z 展幅（监工要求 1.7~2.0，取中值）\n<<<REPLACE>>>\n// ── 回滚开关：太湖石 V4 加宽 + UV + 大孔（监工：主石≥3孔、配石≥2孔，中上部横向贯穿、近景可透景）──\n// TAIHU_V4_FIX = true  → 塑形后把 x/z 展幅归一到 TAIHU_V4_WIDTH；贯穿孔半径/跨度加大保证多视角透空；逐顶点补 box 投影 uv。\n// TAIHU_V4_FIX = false → V4 回到原窄体（x/z≈0.8）且不带 uv（map 采样成黑，仅紧急回滚）。\nconst TAIHU_V4_FIX = true;\n// ── 回滚开关：太湖石 V4 单体化（修\"叠盘\"根因）──\n// TAIHU_V4_MONO = true  → 元球 smin 融合半径 0.16→0.42（消除竖向叠球轮廓）、球数 7~9、间距收紧、\n//                         半径抖动收窄、x/z 展幅 1.85→1.30（瘦长单体）、孔径适配窄体；\n//                         石体成为单一连续瘦形，贯穿孔落在实体上真正透空。\n// TAIHU_V4_MONO = false → 完整回滚 g15 参数（弱融合 + 宽体 + 大孔），一键还原叠盘前行为。\nconst TAIHU_V4_MONO = true;\nconst TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.30 : 1.85; // MONO：瘦长单体 1.30；回滚：g15 宽体 1.85\n<<<END>>>\n<<<SEARCH>>>\n  // ── 元球链（瘦）：竖向叠合 5~7 球，半径递变、轴线微弯 ──\n  const balls = [];\n  const ballCount = 5 + Math.floor(rnd() * 3);\n  let by = 0.14;\n  const baseR = TAIHU_V4_FIX ? 0.50 + rnd() * 0.14 : 0.40 + rnd() * 0.10;\n  let ax = 0, az = 0;\n  for (let i = 0; i < ballCount; i++) {\n    const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n    const r = baseR * (1 - t * 0.30) * (0.82 + rnd() * 0.36);\n    ax += (rnd() - 0.5) * 0.06;\n    az += (rnd() - 0.5) * 0.06;\n    balls.push({ x: ax, y: by, z: az, r });\n    by += r * (0.95 + rnd() * 0.45);\n  }\n  const stoneTop = by;\n<<<REPLACE>>>\n  // ── 元球链（瘦）：竖向叠合，半径递变、轴线微弯 ──\n  // TAIHU_V4_MONO：球数增多 + 间距收紧 + 半径抖动收窄 → 强融合后为单一连续瘦长柱体，杜绝\"叠球/叠盘\"轮廓\n  const balls = [];\n  const ballCount = TAIHU_V4_MONO ? 7 + Math.floor(rnd() * 3) : 5 + Math.floor(rnd() * 3);\n  let by = 0.14;\n  const baseR = TAIHU_V4_FIX ? 0.50 + rnd() * 0.14 : 0.40 + rnd() * 0.10;\n  let ax = 0, az = 0;\n  for (let i = 0; i < ballCount; i++) {\n    const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n    const r = baseR * (1 - t * 0.30) * (TAIHU_V4_MONO ? 0.88 + rnd() * 0.24 : 0.82 + rnd() * 0.36);\n    ax += (rnd() - 0.5) * 0.06;\n    az += (rnd() - 0.5) * 0.06;\n    balls.push({ x: ax, y: by, z: az, r });\n    by += r * (TAIHU_V4_MONO ? 0.72 + rnd() * 0.28 : 0.95 + rnd() * 0.45);\n  }\n  const stoneTop = by;\n<<<END>>>\n<<<SEARCH>>>\n    // 元球平滑融合（瘦）\n    let d = 1e9;\n    for (let i = 0; i < balls.length; i++) {\n      const b = balls[i];\n      const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, 0.16);\n    }\n<<<REPLACE>>>\n    // 元球平滑融合（瘦）：MONO 加大融合半径 k，使相邻球完全融为连续体表，消除水平凸棱（叠盘根因）\n    let d = 1e9;\n    const fuseK = TAIHU_V4_MONO ? 0.42 : 0.16;\n    for (let i = 0; i < balls.length; i++) {\n      const b = balls[i];\n      const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, fuseK);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    const tr = TAIHU_V4_THROUGH ? 0.34 + rnd() * 0.16\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n<<<REPLACE>>>\n    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n<<<END>>>\n<<<PATCH>>>\n\n说明（非补丁部分）：\n- 改动仅 4 处，全部在 taihuGeometryV4 及其常量区；export 签名、recolorByWater、snowCrust、_buildRocks、水面/地面/远山/降水逻辑零改动。\n- 青绿显色链（ROCK_AQUA_PALETTE → C_ROCK_WET/MOSS/MID → recolorByWater → ROCK_TEX_LIGHTEN）完整保留。\n- 加宽 UV（box 投影 + ROCK_UV_SCALE）、FAR_RIDGE_V2、WATER_PHASE_WRAP、STREAM_OPTIMIZE、GROUND_SHORE_BANDS 等开关与逻辑未触碰。\n- 回滚：TAIHU_V4_MONO=false 还原 g15 全部参数；TAIHU_V4=false 退 V3。\n- 待验证项（本轮无执行工具）：正式画境 120s 零新报错、帧率、多视角透孔截图——需部署后自跑确认。"
+    },
+    {
+      "n": 2,
+      "latency_ms": 858229,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 48024,
+        "completion_tokens": 146517,
+        "total_tokens": 194541,
+        "prompt_tokens_details": {
+          "cached_tokens": 45568
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 144439
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 518215,
+      "base": "fresh",
+      "raw": "PLAN（≤8 行）：\n1. 根因：V4 元球 smin k=0.16 融合过弱 + 半径抖动 ±18% + 间距过宽 → 竖向叠球轮廓；TAIHU_V4_WIDTH=1.85 把凸瓣横向拉成扁盘；placeStone scale(s=3.1, sy≈1.1) 使世界宽高比>1，石体矮胖；大孔径球链在弱融合体上切出水平断差 → 观感叠盘且孔口不可辨。\n2. 修法：新增 TAIHU_V4_MONO 开关；true 时 smin k→0.42、球数 7~9、间距收紧 r*(0.72~1.0)、半径抖动收窄 ±12%、TAIHU_V4_WIDTH→1.30、孔径收窄适配窄体；false 完整回滚 g15 参数。\n3. 保留：加宽 UV 生成、FAR_RIDGE_V2、WATER_PHASE_WRAP、ROCK_AQUA_PALETTE 青绿显色、全部 export 签名、既有回滚开关。\n4. 回滚：TAIHU_V4_MONO=false 一键还原 g15 叠盘前参数；或 TAIHU_V4=false 退回 V3。\n5. 不动竹子/老虎/水面/地面/远山；仅改 taihuGeometryV4 内部参数与一个常量。\n6. 验收待自跑：正式画境 120s 零新报错 + 帧率 + 多视角截图（本轮无工具，标待验证）。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_V4_FIX = true;\nconst TAIHU_V4_WIDTH = 1.85; // 目标 x/z 展幅（监工要求 1.7~2.0，取中值）\n<<<REPLACE>>>\nconst TAIHU_V4_FIX = true;\n// ── 回滚开关：太湖石 V4 单体化（修\"叠盘\"根因）──\n// TAIHU_V4_MONO = true  → 元球 smin 融合半径 0.16→0.42（消除竖向叠球轮廓）、球数 7~9、间距收紧、\n//                         半径抖动收窄、x/z 展幅 1.85→1.30（瘦长单体）、孔径适配窄体；\n//                         石体成为单一连续瘦形，贯穿孔落在实体上真正透空。\n// TAIHU_V4_MONO = false → 完整回滚 g15 参数（弱融合 + 宽体 + 大孔），一键还原叠盘前行为。\nconst TAIHU_V4_MONO = true;\nconst TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.30 : 1.85; // MONO：瘦长单体 1.30；回滚：g15 宽体 1.85\n<<<END>>>\n<<<SEARCH>>>\n  // ── 元球链（瘦）：竖向叠合 5~7 球，半径递变、轴线微弯 ──\n  const balls = [];\n  const ballCount = 5 + Math.floor(rnd() * 3);\n  let by = 0.14;\n  const baseR = TAIHU_V4_FIX ? 0.50 + rnd() * 0.14 : 0.40 + rnd() * 0.10;\n  let ax = 0, az = 0;\n  for (let i = 0; i < ballCount; i++) {\n    const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n    const r = baseR * (1 - t * 0.30) * (0.82 + rnd() * 0.36);\n    ax += (rnd() - 0.5) * 0.06;\n    az += (rnd() - 0.5) * 0.06;\n    balls.push({ x: ax, y: by, z: az, r });\n    by += r * (0.95 + rnd() * 0.45);\n  }\n  const stoneTop = by;\n<<<REPLACE>>>\n  // ── 元球链（瘦）：竖向叠合，半径递变、轴线微弯 ──\n  // TAIHU_V4_MONO：球数增多 + 间距收紧 + 半径抖动收窄 → 强融合后为单一连续瘦长柱体，杜绝\"叠球/叠盘\"轮廓\n  const balls = [];\n  const ballCount = TAIHU_V4_MONO ? 7 + Math.floor(rnd() * 3) : 5 + Math.floor(rnd() * 3);\n  let by = 0.14;\n  const baseR = TAIHU_V4_FIX ? 0.50 + rnd() * 0.14 : 0.40 + rnd() * 0.10;\n  let ax = 0, az = 0;\n  for (let i = 0; i < ballCount; i++) {\n    const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n    const r = baseR * (1 - t * 0.30) * (TAIHU_V4_MONO ? 0.88 + rnd() * 0.24 : 0.82 + rnd() * 0.36);\n    ax += (rnd() - 0.5) * 0.06;\n    az += (rnd() - 0.5) * 0.06;\n    balls.push({ x: ax, y: by, z: az, r });\n    by += r * (TAIHU_V4_MONO ? 0.72 + rnd() * 0.28 : 0.95 + rnd() * 0.45);\n  }\n  const stoneTop = by;\n<<<END>>>\n<<<SEARCH>>>\n    // 元球平滑融合（瘦）\n    let d = 1e9;\n    for (let i = 0; i < balls.length; i++) {\n      const b = balls[i];\n      const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, 0.16);\n    }\n<<<REPLACE>>>\n    // 元球平滑融合（瘦）：MONO 加大融合半径 k，使相邻球完全融为连续体表，消除水平凸棱（叠盘根因）\n    let d = 1e9;\n    const fuseK = TAIHU_V4_MONO ? 0.42 : 0.16;\n    for (let i = 0; i < balls.length; i++) {\n      const b = balls[i];\n      const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, fuseK);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    const tr = TAIHU_V4_THROUGH ? 0.34 + rnd() * 0.16\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n<<<REPLACE>>>\n    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n<<<END>>>\n<<<PATCH>>>\n\n说明（非补丁部分）：\n- 改动仅 4 处，全部在 taihuGeometryV4 及其常量区；export 签名、recolorByWater、snowCrust、_buildRocks、水面/地面/远山/降水逻辑零改动。\n- 青绿显色链（ROCK_AQUA_PALETTE → C_ROCK_WET/MOSS/MID → recolorByWater → ROCK_TEX_LIGHTEN）完整保留。\n- 加宽 UV（box 投影 + ROCK_UV_SCALE）、FAR_RIDGE_V2、WATER_PHASE_WRAP、STREAM_OPTIMIZE、GROUND_SHORE_BANDS 等开关与逻辑未触碰。\n- 回滚：TAIHU_V4_MONO=false 还原 g15 全部参数；TAIHU_V4=false 退 V3。\n- 待验证项（本轮无执行工具）：正式画境 120s 零新报错、帧率、多视角透孔截图——需部署后自跑确认。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -618,7 +618,13 @@\n // TAIHU_V4_FIX = true  → 塑形后把 x/z 展幅归一到 TAIHU_V4_WIDTH；贯穿孔半径/跨度加大保证多视角透空；逐顶点补 box 投影 uv。\n // TAIHU_V4_FIX = false → V4 回到原窄体（x/z≈0.8）且不带 uv（map 采样成黑，仅紧急回滚）。\n const TAIHU_V4_FIX = true;\n-const TAIHU_V4_WIDTH = 1.85; // 目标 x/z 展幅（监工要求 1.7~2.0，取中值）\n+// ── 回滚开关：太湖石 V4 单体化（修\"叠盘\"根因）──\n+// TAIHU_V4_MONO = true  → 元球 smin 融合半径 0.16→0.42（消除竖向叠球轮廓）、球数 7~9、间距收紧、\n+//                         半径抖动收窄、x/z 展幅 1.85→1.30（瘦长单体）、孔径适配窄体；\n+//                         石体成为单一连续瘦形，贯穿孔落在实体上真正透空。\n+// TAIHU_V4_MONO = false → 完整回滚 g15 参数（弱融合 + 宽体 + 大孔），一键还原叠盘前行为。\n+const TAIHU_V4_MONO = true;\n+const TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.30 : 1.85; // MONO：瘦长单体 1.30；回滚：g15 宽体 1.85\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -720,19 +726,20 @@\n function taihuGeometryV4(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n   const rnd = makeRandom((Math.floor(seed * 997) + 29) >>> 0);\n \n-  // ── 元球链（瘦）：竖向叠合 5~7 球，半径递变、轴线微弯 ──\n+  // ── 元球链（瘦）：竖向叠合，半径递变、轴线微弯 ──\n+  // TAIHU_V4_MONO：球数增多 + 间距收紧 + 半径抖动收窄 → 强融合后为单一连续瘦长柱体，杜绝\"叠球/叠盘\"轮廓\n   const balls = [];\n-  const ballCount = 5 + Math.floor(rnd() * 3);\n+  const ballCount = TAIHU_V4_MONO ? 7 + Math.floor(rnd() * 3) : 5 + Math.floor(rnd() * 3);\n   let by = 0.14;\n   const baseR = TAIHU_V4_FIX ? 0.50 + rnd() * 0.14 : 0.40 + rnd() * 0.10;\n   let ax = 0, az = 0;\n   for (let i = 0; i < ballCount; i++) {\n     const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n-    const r = baseR * (1 - t * 0.30) * (0.82 + rnd() * 0.36);\n+    const r = baseR * (1 - t * 0.30) * (TAIHU_V4_MONO ? 0.88 + rnd() * 0.24 : 0.82 + rnd() * 0.36);\n     ax += (rnd() - 0.5) * 0.06;\n     az += (rnd() - 0.5) * 0.06;\n     balls.push({ x: ax, y: by, z: az, r });\n-    by += r * (0.95 + rnd() * 0.45);\n+    by += r * (TAIHU_V4_MONO ? 0.72 + rnd() * 0.28 : 0.95 + rnd() * 0.45);\n   }\n   const stoneTop = by;\n \n@@ -745,7 +752,7 @@\n     const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);\n     const ang = rnd() * Math.PI * 2;\n     const dx = Math.cos(ang), dz = Math.sin(ang);\n-    const tr = TAIHU_V4_THROUGH ? 0.34 + rnd() * 0.16\n+    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n              : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n     const spheres = [];\n     const steps = TAIHU_V4_THROUGH ? 8 : 6;\n@@ -796,12 +803,13 @@\n     const eD = Math.sqrt(ex * ex + ey * ey + ez * ez);\n     if (eD > 0.24) return eD; // 远离场：平滑融合不受影响\n \n-    // 元球平滑融合（瘦）\n+    // 元球平滑融合（瘦）：MONO 加大融合半径 k，使相邻球完全融为连续体表，消除水平凸棱（叠盘根因）\n     let d = 1e9;\n+    const fuseK = TAIHU_V4_MONO ? 0.42 : 0.16;\n     for (let i = 0; i < balls.length; i++) {\n       const b = balls[i];\n       const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n-      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, 0.16);\n+      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, fuseK);\n     }\n     // 贯穿孔 Subtract（漏/透）\n     for (let i = 0; i < tunnels.length; i++) {\n",
+  "summary": "PLAN（≤8 行）：\n1. 根因：V4 元球 smin k=0.16 融合过弱 + 半径抖动 ±18% + 间距过宽 → 竖向叠球轮廓；TAIHU_V4_WIDTH=1.85 把凸瓣横向拉成扁盘；placeStone scale(s=3.1, sy≈1.1) 使世界宽高比>1，石体矮胖；大孔径球链在弱融合体上切出水平断差 → 观感叠盘且孔口不可辨。\n2. 修法：新增 TAIHU_V4_MONO 开关；true 时 smin k→0.42、球数 7~9、间距收紧 r*(0.72~1.0)、半径抖动收窄 ±12%、TAIHU_V4_WIDTH→1.30、孔径收窄适配窄体；false 完整回滚 g15 参数。\n3. 保留：加宽 UV 生成、FAR_RIDGE_V2、WATER_PHASE_WRAP、ROCK_AQUA_PALETTE 青绿显色、全部 export 签名、既有回滚开关。\n4. 回滚：TAIHU_V4_MONO=false 一键还原 g15 叠盘前参数；或 TAIHU_V4=false 退回 V3。\n5. 不动竹子/老虎/水面/地面/远山；仅改 taihuGeometryV4 内部参数与一个常量。\n6. 验收待自跑：正式画境 120s 零新报错 + 帧率 + 多视角截图（本轮无工具，标待验证）。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g15已晋升正式画境验收>120秒仅已知3个404：日光下青绿已显、远山三层起伏保留；但石头呈叠盘/扁盘堆叠形态，透空孔全景/溪涧近景/日光三视角均未见透景，不记过关。",
+  "notes": "监工最高优先级：只动frontend/js/environment.js，父本g15。保留青绿显色。先定位叠盘根因：taihuGeometryV4的y向剖面/waist/stretch与placeStone的scale(s,h)是否把石体压成多层扁盘、Subtract球链孔是否被元球融合填回或孔轴与石体比例使孔口不可见；修到瘦皱漏透的单体太湖石（不是叠盘），主石3孔配石2孔中上部横向真贯穿，近景多视角透过孔能看见背景，禁止环面拼凑与暗斑假装。保留加宽uv、FAR_RIDGE_V2、WATER_PHASE_WRAP、签名与回滚开关，不动竹子老虎。自跑正式画境120秒零新报错报帧率，多视角截图。不要测试网页。",
+  "previewUrl": "/frontend/evo/environment-g16-mxmmlpgb/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g15-mxmlf7io/tiger.html",
+  "createdAt": "2026-12-14T02:00:47.387Z",
+  "finishedAt": "2026-12-14T02:18:38.653Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 97771
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 16,
+      "removed": 8,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T02:25:09.519Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmnh1n1"
+  }
+}

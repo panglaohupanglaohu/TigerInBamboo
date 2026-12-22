@@ -1,6 +1,6 @@
 // Interactive Engine —— 环境与生态的交互决策器。
 // 在这幅画的世界里：有什么、在哪里、怎么动、何时发生，都由本引擎说了算。
-// 回路：感知（世界快照）→ 决策（本地 Qwen4）→ 裁决（规则层）→ 执行（执行器）→ 反馈（事件志）。
+// 回路：感知（世界快照）→ 决策（本地 Glimmer-1.5）→ 裁决（规则层）→ 执行（执行器）→ 反馈（事件志）。
 import * as THREE from "../../assets/vendor/three/three.module.js";
 import { IE_NAME, IE_VERSION, IE_CHANNEL, TIMING, WEATHER, WEATHER_KEYS, BAMBOO_STAGES, shichen, phaseOfDay, fmtClock } from "./manifest.js";
 import { Atmosphere, hourToCyclePos, cyclePosToHour } from "./atmosphere.js";
@@ -58,7 +58,7 @@ export class InteractiveEngine {
         else if (m?.type === "cmd") this.command(m.cmd);
       };
     } catch { this.channel = null; }
-    this.record("engine", `${IE_NAME} v${IE_VERSION} 启动：算力 = 本机 Qwen4（${this.brain.endpoint}）`, "engine");
+    this.record("engine", `${IE_NAME} v${IE_VERSION} 启动：算力 = 本机 Glimmer-1.5（${this.brain.endpoint}）`, "engine");
   }
 
   // ---------------- 时钟 ----------------
@@ -186,7 +186,7 @@ export class InteractiveEngine {
     const f = this.facts(f0.weatherDue); // 决策往返期间世界已变：按最新事实裁决
     const verdicts = [];
     const V = (item, ok, text) => verdicts.push({ item, ok, text });
-    const who = source === "qwen4" ? "Qwen4" : "本能";
+    const who = source === "glimmer" ? "Glimmer-1.5" : "本能";
 
     // 天气：到期才换；不得连续三次相同
     if (f.weatherDue) {
@@ -217,7 +217,7 @@ export class InteractiveEngine {
       if (got > 0) this.record("flora", `溪岸新生 ${got} 丛芦苇`, source);
     }
 
-    // 保林线 / 保苇线（规则层稳态补位：Qwen4 给得少时，鞭根自会出笋）
+    // 保林线 / 保苇线（规则层稳态补位：Glimmer-1.5 给得少时，鞭根自会出笋）
     const floorB = this.flora.floorSprouts();
     if (floorB > 0) {
       const got = this.flora.requestSprouts(floorB, "any");
@@ -248,7 +248,7 @@ export class InteractiveEngine {
     const pi = this.flock.immigrateIfNeeded(this.tiger.group.position);
     if (pi) { V("锦鸡迁入", true, `族群将绝，林外飞来 ${pi} 只`); this.record("fauna", `林外飞来 ${pi} 只锦鸡`, "rule"); }
 
-    // 母亲啃竹：由需求驱动（饿到阈值自己会去吃）；Qwen4 的意见只在「尚可」区间起作用
+    // 母亲啃竹：由需求驱动（饿到阈值自己会去吃）；Glimmer-1.5 的意见只在「尚可」区间起作用
     if (d.motherEats && !this.needs.mother.active) {
       if (this.needs.mother.value >= this.needs.mother.high) V("母亲啃竹", false, "驳回：母亲饱足");
       else if (this.atmo.isNight) V("母亲啃竹", false, "驳回：入夜安歇");
@@ -258,7 +258,7 @@ export class InteractiveEngine {
       V("母亲啃竹", true, this.atmo.isNight ? "饿了，但入夜安歇，天亮再吃" : `饿了（饱腹 ${Math.round(this.needs.mother.value * 100)}%），自行觅竹，吃饱为止`);
     }
 
-    // 虎的食性：饿了才猎，猎到饱腹过阈值才歇（需求迟滞）；猎哪一族由 Qwen4 定，保种线由规则定
+    // 虎的食性：饿了才猎，猎到饱腹过阈值才歇（需求迟滞）；猎哪一族由 Glimmer-1.5 定，保种线由规则定
     let prey = ["pheasant", "fish", "rest"].includes(d.tigerPrey) ? d.tigerPrey : "rest";
     const nt = this.needs.tiger, pct = Math.round(nt.value * 100);
     if (prey === "fish" && !f.fishHuntable) { V("虎食性", false, "猎鱼驳回：成鱼不足 3 尾，须保种"); prey = f.pheasantHuntable ? "pheasant" : "rest"; }
@@ -292,7 +292,7 @@ export class InteractiveEngine {
     this.atmo.setWeather(kind, { wind: Number.isFinite(+d.wind) ? +d.wind : undefined, windDir: Number.isFinite(+d.windDir) ? +d.windDir : undefined });
     this.weather.kind = kind; this.weather.since = this.t;
     this.weather.history.push(kind); if (this.weather.history.length > 8) this.weather.history.shift();
-    this.record("weather", `天气：${WEATHER[prev].label} → ${WEATHER[kind].label}（${who}）`, who === "Qwen4" ? "qwen4" : "rule");
+    this.record("weather", `天气：${WEATHER[prev].label} → ${WEATHER[kind].label}（${who}）`, who === "Glimmer-1.5" ? "glimmer" : "rule");
   }
 
   /** 让母亲去啃最近的笋/嫩竹；返回描述或 null */
@@ -308,7 +308,7 @@ export class InteractiveEngine {
     return `${Math.hypot(b.x - rb.group.position.x, b.z - rb.group.position.z).toFixed(1)}m 外的${label}`;
   }
 
-  /** 效用评分（utility AI）：各候选动作此刻有多值得做，0..1。给 Qwen4 参考，也给人看。 */
+  /** 效用评分（utility AI）：各候选动作此刻有多值得做，0..1。给 Glimmer-1.5 参考，也给人看。 */
   utilities(f) {
     const cl = (x) => Math.min(1, Math.max(0, x));
     const day = this.atmo.isNight ? 0.25 : 1;
@@ -328,7 +328,7 @@ export class InteractiveEngine {
     if (!cmd) return;
     if (cmd.type === "timeScale") { this.timeScale = THREE.MathUtils.clamp(+cmd.value || 1, 0.25, 60); this.record("engine", `世界流速 ×${this.timeScale}`, "user"); }
     else if (cmd.type === "decide") { this._nextDecisionAt = this.t; }
-    else if (cmd.type === "weatherNow") { this.weather.since = this.t - TIMING.weatherPeriod; this.record("engine", "请愿：提前换天，交 Qwen4 定夺", "user"); }
+    else if (cmd.type === "weatherNow") { this.weather.since = this.t - TIMING.weatherPeriod; this.record("engine", "请愿：提前换天，交 Glimmer-1.5 定夺", "user"); }
     else if (cmd.type === "jump" && Number.isFinite(+cmd.hour)) {
       this._dayOffset += ((hourToCyclePos(+cmd.hour) - hourToCyclePos(this.hour)) + TIMING.dayLength) % TIMING.dayLength;
       this.record("engine", `请愿：拨动日晷至 ${fmtClock(+cmd.hour)}`, "user");

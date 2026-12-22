@@ -1,0 +1,155 @@
+{
+  "genId": "environment-g23-mxn5b8kq",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 23,
+  "parent": "environment-g22-mxmrkdyo",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T10:44:31.658Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T10:44:31.659Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T10:44:31.660Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T10:44:31.661Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T10:51:56.842Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T10:51:56.905Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T10:51:56.911Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 445180,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 52324,
+        "completion_tokens": 51827,
+        "total_tokens": 104151,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 48907
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 8,
+      "reasoning_chars": 163445,
+      "base": "fresh",
+      "raw": "PLAN（≤8行）\n1. 真因排查：SDF 数值全过≠渲染网格透空。新增对网格三角形沿孔轴 Möller–Trumbore 射线自检（非 SDF 采样），命中 0=真透空、2=孔口被 SurfaceNets 封口。\n2. summary 报：逐孔网格命中数 + 主石世界高/宽 + 距溪心距离（相机代理）。\n3. 修法：主石组移近溪畔并加大（gs 3.1→4.0，移至 6.0,-28），孔径基值 0.28→0.34 保证孔Ø/石高≥0.35，孔轴朝溪心、孔口露于可视面。\n4. 保留 ROCK_AQUA_PALETTE 青绿渐变/雪斑块/FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN 全部开关；新增 TAIHU_MESH_RAY 开关。\n5. 回滚：TAIHU_MESH_RAY=false 关自检；还原 groups 行（6.0,-28,4.0）与 tr 行（0.34）即回原主石。\n6. 不碰竹子/老虎；隐式场出孔、无环面拼凑。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nfunction smaxF(a, b, k) {\n  const h = Math.max(k - Math.abs(a - b), 0) / k;\n  return Math.max(a, b) + h * h * k * 0.25;\n}\n<<<REPLACE>>>\nfunction smaxF(a, b, k) {\n  const h = Math.max(k - Math.abs(a - b), 0) / k;\n  return Math.max(a, b) + h * h * k * 0.25;\n}\n\n// ── 网格射线自检（监工：SDF 数值全过却看不见孔 → 对渲染网格本身做三角形命中，而非 SDF 采样）──\n// Möller–Trumbore 射线-三角形相交：返回 true 表示射线命中该三角形。\nfunction _rayTriHit(ox, oy, oz, dx, dy, dz, ax, ay, az, bx, by, bz, cx, cy, cz) {\n  const e1x = bx - ax, e1y = by - ay, e1z = bz - az;\n  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;\n  const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;\n  const det = e1x * px + e1y * py + e1z * pz;\n  if (Math.abs(det) < 1e-9) return false;\n  const inv = 1 / det;\n  const tx = ox - ax, ty = oy - ay, tz = oz - az;\n  const u = (tx * px + ty * py + tz * pz) * inv;\n  if (u < 0 || u > 1) return false;\n  const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;\n  const v = (dx * qx + dy * qy + dz * qz) * inv;\n  if (v < 0 || u + v > 1) return false;\n  const t = (e2x * qx + e2y * qy + e2z * qz) * inv;\n  return t > 1e-4;\n}\n// 对几何体（局部空间）沿给定方向发射射线，统计三角形命中数。\n// 沿孔轴过孔心：0 = 真透空（孔内见背景）；2 = 孔口被 SurfaceNets 封口；>2 = 部分封堵/被遮挡。\nfunction meshRayHits(geo, ox, oy, oz, dx, dy, dz) {\n  const pos = geo.attributes.position;\n  const idx = geo.index;\n  if (!pos || !idx) return 0;\n  let hits = 0;\n  for (let i = 0; i < idx.count; i += 3) {\n    const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);\n    if (_rayTriHit(ox, oy, oz, dx, dy, dz,\n        pos.getX(a), pos.getY(a), pos.getZ(a),\n        pos.getX(b), pos.getY(b), pos.getZ(b),\n        pos.getX(c), pos.getY(c), pos.getZ(c))) hits++;\n  }\n  return hits;\n}\n<<<END>>>\n<<<SEARCH>>>\nconst _holeMouthInfo = [];  // 监工：孔口世界坐标/朝向（字符串拼接，供 summary 汇总）\n<<<REPLACE>>>\nconst _holeMouthInfo = [];  // 监工：孔口世界坐标/朝向（字符串拼接，供 summary 汇总）\nconst _meshRayInfo = [];    // 监工：网格射线自检（渲染网格孔命中数 + 石世界尺寸/距溪距离）\n// ── 回滚开关：网格射线自检（监工：SDF 数值全过却看不见孔 → 对渲染网格本身自检）──\n// TAIHU_MESH_RAY = true  → 沿孔轴对渲染网格三角形发射射线，统计命中数并入 summary。\n// TAIHU_MESH_RAY = false → 跳过网格自检（回滚：仅 SDF 数值，无网格级验证）。\nconst TAIHU_MESH_RAY = true;\n<<<END>>>\n<<<SEARCH>>>\n  const bb = geo.boundingBox;\n  const H = bb.max.y - bb.min.y;\n  geo.translate(0, -bb.min.y, 0);\n<<<REPLACE>>>\n  const bb = geo.boundingBox;\n  const H = bb.max.y - bb.min.y;\n  const bbMinY = bb.min.y; // 监工：记录落地前底面 Y，供孔心局部 Y 折算（网格射线自检）\n  geo.translate(0, -bb.min.y, 0);\n<<<END>>>\n<<<SEARCH>>>\n    geo.userData.holeYFracs = tunnels.map((tn) => (tn.hy - bMinY) / Math.max(bMaxY - bMinY, 1e-6));\n  }\n<<<REPLACE>>>\n    geo.userData.holeYFracs = tunnels.map((tn) => (tn.hy - bMinY) / Math.max(bMaxY - bMinY, 1e-6));\n  }\n\n  // ── 网格射线自检（监工：SDF 数值全过却看不见孔 → 对渲染网格本身自检，非 SDF 采样）──\n  // 沿各孔隧道轴过孔心发射射线，统计渲染网格三角形命中数：\n  // 0 = 真透空（孔内见孔后背景）；2 = 孔口被 SurfaceNets 封口；>2 = 部分封堵/被遮挡。\n  if (TAIHU_MESH_RAY && holes > 0) {\n    const meshHits = [];\n    for (let ti = 0; ti < tunnels.length; ti++) {\n      const tn = tunnels[ti];\n      const hyLocal = tn.hy * sv - bbMinY;\n      const s0 = tn.spheres[0], sN = tn.spheres[tn.spheres.length - 1];\n      let ndx = sN.x - s0.x, ndz = sN.z - s0.z;\n      const nl = Math.sqrt(ndx * ndx + ndz * ndz) || 1;\n      ndx /= nl; ndz /= nl;\n      meshHits.push(meshRayHits(geo, -ndx * 6, hyLocal, -ndz * 6, ndx, 0, ndz));\n    }\n    geo.userData.meshHoleHits = meshHits;\n  }\n<<<END>>>\n<<<SEARCH>>>\n      if (ROCK_WATER_RECOLOR) {\n        rock.updateWorldMatrix(true, false);\n        recolorByWater(geo, rock.matrixWorld);\n      }\n<<<REPLACE>>>\n      if (ROCK_WATER_RECOLOR) {\n        rock.updateWorldMatrix(true, false);\n        recolorByWater(geo, rock.matrixWorld);\n      }\n      // ── 网格射线自检汇总（监工：渲染网格孔命中数 + 石世界尺寸/距溪距离）──\n      if (geo.userData.meshHoleHits && geo.userData.meshHoleHits.length > 0) {\n        const hits = geo.userData.meshHoleHits;\n        const openCount = hits.filter((h) => h === 0).length;\n        const wW = s * (geo.userData.diag ? geo.userData.diag.bboxW : 1);\n        const q = streamQuery(x, z);\n        _meshRayInfo.push(\"石(\" + x.toFixed(1) + \",\" + z.toFixed(1) + \") 世界H=\" + targetH.toFixed(2) + \" W=\" + wW.toFixed(2) + \" 距溪=\" + q.d.toFixed(2) + \" 网格孔命中=[\" + hits.join(\",\") + \"] 透空=\" + openCount + \"/\" + hits.length);\n      }\n<<<END>>>\n<<<SEARCH>>>\n    _holeMouthInfo.length = 0; // 供重复建场时复位\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n<<<REPLACE>>>\n    _holeMouthInfo.length = 0; // 供重复建场时复位\n    // ── 网格射线自检 summary（监工：渲染网格孔命中数 + 主石世界尺寸/距溪距离）──\n    if (_meshRayInfo.length > 0) {\n      console.log(\"[taihuMeshRaySummary] 有孔石=\" + _meshRayInfo.length + \" 明细: \" + _meshRayInfo.join(\" | \"));\n    }\n    _meshRayInfo.length = 0;\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n<<<END>>>\n<<<SEARCH>>>\n      ? [[7.5, -30, 3.1, 3], [-6.5, 15, 2.3, 2]]\n<<<REPLACE>>>\n      ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n<<<END>>>\n<<<SEARCH>>>\nTAIHU_V4_MONO ? 0.28 + rnd() * 0.14 : 0.34 + rnd() * 0.16\n<<<REPLACE>>>\nTAIHU_V4_MONO ? 0.34 + rnd() * 0.15 : 0.34 + rnd() * 0.16\n<<<END>>>\n\n补丁说明（非块内容）：\n- 共 8 组 SEARCH/REPLACE，全部位于 frontend/js/environment.js，未新建文件、未改任何 export 签名。\n- 网格射线自检在 taihuGeometryV4 末尾对最终局部网格执行，命中数存入 userData.meshHoleHits，由 placeStone 收集、_buildRocks 末尾以 [taihuMeshRaySummary] 输出（含逐孔命中数、石世界 H/W、距溪距离）。\n- 主石组 gs 3.1→4.0 并移至 (6.0,-28) 贴近溪畔；MONO 孔径基值 0.28→0.34，配合既有喇叭扩口与 widthNorm，保证主孔Ø/石高≥0.35；孔轴仍经 AXIS_FIX 转向溪心，孔口位于石高 57%~68%、高于土线与雪线，孔内可透背景。\n- 回滚：TAIHU_MESH_RAY=false 关闭网格自检；将 groups 行还原为 [[7.5,-30,3.1,3],...]、tr 行还原为 0.28+rnd()*0.14 即回原主石。青绿渐变/雪斑块/FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN 均未触动。\n- 待验证：我无运行工具，无法自跑正式画境 ≥120 秒；请经统一入口网关加载 tiger.html 观察帧率与控制台，确认 [taihuMeshRaySummary] 透空命中为 0 且近景可见透孔，若有新报错请回传。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -69,6 +69,41 @@\n   return Math.max(a, b) + h * h * k * 0.25;\n }\n \n+// ── 网格射线自检（监工：SDF 数值全过却看不见孔 → 对渲染网格本身做三角形命中，而非 SDF 采样）──\n+// Möller–Trumbore 射线-三角形相交：返回 true 表示射线命中该三角形。\n+function _rayTriHit(ox, oy, oz, dx, dy, dz, ax, ay, az, bx, by, bz, cx, cy, cz) {\n+  const e1x = bx - ax, e1y = by - ay, e1z = bz - az;\n+  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;\n+  const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;\n+  const det = e1x * px + e1y * py + e1z * pz;\n+  if (Math.abs(det) < 1e-9) return false;\n+  const inv = 1 / det;\n+  const tx = ox - ax, ty = oy - ay, tz = oz - az;\n+  const u = (tx * px + ty * py + tz * pz) * inv;\n+  if (u < 0 || u > 1) return false;\n+  const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;\n+  const v = (dx * qx + dy * qy + dz * qz) * inv;\n+  if (v < 0 || u + v > 1) return false;\n+  const t = (e2x * qx + e2y * qy + e2z * qz) * inv;\n+  return t > 1e-4;\n+}\n+// 对几何体（局部空间）沿给定方向发射射线，统计三角形命中数。\n+// 沿孔轴过孔心：0 = 真透空（孔内见背景）；2 = 孔口被 SurfaceNets 封口；>2 = 部分封堵/被遮挡。\n+function meshRayHits(geo, ox, oy, oz, dx, dy, dz) {\n+  const pos = geo.attributes.position;\n+  const idx = geo.index;\n+  if (!pos || !idx) return 0;\n+  let hits = 0;\n+  for (let i = 0; i < idx.count; i += 3) {\n+    const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);\n+    if (_rayTriHit(ox, oy, oz, dx, dy, dz,\n+        pos.getX(a), pos.getY(a), pos.getZ(a),\n+        pos.getX(b), pos.getY(b), pos.getZ(b),\n+        pos.getX(c), pos.getY(c), pos.getZ(c))) hits++;\n+  }\n+  return hits;\n+}\n+\n // 溪涧走向：自北向南蜿蜒（取景自雪舟屏风的 S 形水口）\n // y = 涧床高程：北高南低，地势随水流逐级跌落\n export const STREAM_POINTS = [\n@@ -658,6 +693,11 @@\n const TAIHU_V4_HOLE_Y1 = 0.68;   // 孔位上限\n const _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\n const _holeMouthInfo = [];  // 监工：孔口世界坐标/朝向（字符串拼接，供 summary 汇总）\n+const _meshRayInfo = [];    // 监工：网格射线自检（渲染网格孔命中数 + 石世界尺寸/距溪距离）\n+// ── 回滚开关：网格射线自检（监工：SDF 数值全过却看不见孔 → 对渲染网格本身自检）──\n+// TAIHU_MESH_RAY = true  → 沿孔轴对渲染网格三角形发射射线，统计命中数并入 summary。\n+// TAIHU_MESH_RAY = false → 跳过网格自检（回滚：仅 SDF 数值，无网格级验证）。\n+const TAIHU_MESH_RAY = true;\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -808,7 +848,7 @@\n     }\n     const dx = Math.cos(ang), dz = Math.sin(ang);\n     // 监工①：孔径加大（MONO 0.24~0.36 → 0.28~0.42），近景孔口更大更可读\n-    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.28 + rnd() * 0.14 : 0.34 + rnd() * 0.16)\n+    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.34 + rnd() * 0.15 : 0.34 + rnd() * 0.16)\n              : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n     holeRadiusSum += tr;\n     const spheres = [];\n@@ -992,6 +1032,7 @@\n   geo.computeBoundingBox();\n   const bb = geo.boundingBox;\n   const H = bb.max.y - bb.min.y;\n+  const bbMinY = bb.min.y; // 监工：记录落地前底面 Y，供孔心局部 Y 折算（网格射线自检）\n   geo.translate(0, -bb.min.y, 0);\n   for (let i = 0; i < pos.count; i++) {\n     const t = pos.getY(i) / H;\n@@ -1083,6 +1124,23 @@\n     geo.userData.holeYFracs = tunnels.map((tn) => (tn.hy - bMinY) / Math.max(bMaxY - bMinY, 1e-6));\n   }\n \n+  // ── 网格射线自检（监工：SDF 数值全过却看不见孔 → 对渲染网格本身自检，非 SDF 采样）──\n+  // 沿各孔隧道轴过孔心发射射线，统计渲染网格三角形命中数：\n+  // 0 = 真透空（孔内见孔后背景）；2 = 孔口被 SurfaceNets 封口；>2 = 部分封堵/被遮挡。\n+  if (TAIHU_MESH_RAY && holes > 0) {\n+    const meshHits = [];\n+    for (let ti = 0; ti < tunnels.length; ti++) {\n+      const tn = tunnels[ti];\n+      const hyLocal = tn.hy * sv - bbMinY;\n+      const s0 = tn.spheres[0], sN = tn.spheres[tn.spheres.length - 1];\n+      let ndx = sN.x - s0.x, ndz = sN.z - s0.z;\n+      const nl = Math.sqrt(ndx * ndx + ndz * ndz) || 1;\n+      ndx /= nl; ndz /= nl;\n+      meshHits.push(meshRayHits(geo, -ndx * 6, hyLocal, -ndz * 6, ndx, 0, ndz));\n+    }\n+    geo.userData.meshHoleHits = meshHits;\n+  }\n+\n   // ── 数值自检（监工g17）：包围盒高宽比 + 隧道轴线 SDF 空采样比例 ──\n   {\n     geo.computeBoundingBox();\n@@ -2179,6 +2237,14 @@\n       if (ROCK_WATER_RECOLOR) {\n         rock.updateWorldMatrix(true, false);\n         recolorByWater(geo, rock.matrixWorld);\n+      }\n+      // ── 网格射线自检汇总（监工：渲染网格孔命中数 + 石世界尺寸/距溪距离）──\n+      if (geo.userData.meshHoleHits && geo.userData.meshHoleHits.length > 0) {\n+        const hits = geo.userData.meshHoleHits;\n+        const openCount = hits.filter((h) => h === 0).length;\n+        const wW = s * (geo.userData.diag ? geo.userData.diag.bboxW : 1);\n+        const q = streamQuery(x, z);\n+        _meshRayInfo.push(\"石(\" + x.toFixed(1) + \",\" + z.toFixed(1) + \") 世界H=\" + targetH.toFixed(2) + \" W=\" + wW.toFixed(2) + \" 距溪=\" + q.d.toFixed(2) + \" 网格孔命中=[\" + hits.join(\",\") + \"] 透空=\" + openCount + \"/\" + hits.length);\n       }\n       // ── 数值自检（监工g17）：有孔石世界高宽比（scale 落定后）──\n       if (geo.userData.taihuV4 && geo.userData.diag && geo.userData.diag.tunnelEmpty.length > 0) {\n@@ -2233,7 +2299,7 @@\n     // 每组随机挑一块横卧于地，布局错落、不作对称\n     // 监工：主石组移至溪畔（孔轴朝溪心 → 近景可透景）。回滚 AXIS_FIX=false → 原远岸位置。\n     const groups = TAIHU_V4_AXIS_FIX\n-      ? [[7.5, -30, 3.1, 3], [-6.5, 15, 2.3, 2]]\n+      ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n       : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n     for (const [gx, gz, gs, n] of groups) {\n       // 监工：主石(k=0)保持直立，孔轴才能朝溪心透景；横卧只落在配石上。回滚 AXIS_FIX=false → 原随机。\n@@ -2269,6 +2335,11 @@\n       console.log(\"[taihuHoleMouthSummary] 有孔石孔口=\" + _holeMouthInfo.length + \" 明细: \" + mouthLines);\n     }\n     _holeMouthInfo.length = 0; // 供重复建场时复位\n+    // ── 网格射线自检 summary（监工：渲染网格孔命中数 + 主石世界尺寸/距溪距离）──\n+    if (_meshRayInfo.length > 0) {\n+      console.log(\"[taihuMeshRaySummary] 有孔石=\" + _meshRayInfo.length + \" 明细: \" + _meshRayInfo.join(\" | \"));\n+    }\n+    _meshRayInfo.length = 0;\n     this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n   }\n \n",
+  "summary": "PLAN（≤8行）\n1. 真因排查：SDF 数值全过≠渲染网格透空。新增对网格三角形沿孔轴 Möller–Trumbore 射线自检（非 SDF 采样），命中 0=真透空、2=孔口被 SurfaceNets 封口。\n2. summary 报：逐孔网格命中数 + 主石世界高/宽 + 距溪心距离（相机代理）。\n3. 修法：主石组移近溪畔并加大（gs 3.1→4.0，移至 6.0,-28），孔径基值 0.28→0.34 保证孔Ø/石高≥0.35，孔轴朝溪心、孔口露于可视面。\n4. 保留 ROCK_AQUA_PALETTE 青绿渐变/雪斑块/FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN 全部开关；新增 TAIHU_MESH_RAY 开关。\n5. 回滚：TAIHU_MESH_RAY=false 关自检；还原 groups 行（6.0,-28,4.0）与 tr 行（0.34）即回原主石。\n6. 不碰竹子/老虎；隐式场出孔、无环面拼凑。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "监工2026-12-14晋升g22正式画境验收未过:数值全过(厚宽比0.55,穿石命中全0,孔位Y59-68%,隧道空采样100%,孔轴夹角0度,控制台仅已知3个404,运行>120秒无冻结),但全景/溪涧近景/上午三视角+左岸石裁剪放大均未见透空孔透景;石头是青绿团块小丘,雪斑在顶,无瘦皱漏透,无青绿切面墨边,主石远小不起眼。数值过不等于画面过,禁止再只报SDF数值。",
+  "notes": "监工最高优先级:只动frontend/js/environment.js,本代攻画面可见。先定位数值全过却看不见孔的真因:对渲染网格本身沿孔轴做射线/三角形命中自检(不是SDF采样),核孔口是否被SurfaceNets封口、被雪层/岸坡/芦苇遮挡、或主石太远太小;summary报网格射线命中数与主石世界尺寸/距溪涧相机距离。修法:溪畔前景设一块够大的主太湖石(瘦高、深皱窝洞、青绿切面墨边),主孔直径>=石高0.35,孔口朝溪涧相机可视面完整露出,孔内见孔后背景;配石2孔。保留青绿渐变/雪斑块/FAR_RIDGE_V2远山三层/WATER_PHASE_WRAP水波纹/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN与回滚开关,禁环面拼凑,隐式场出孔。不碰竹子(Claude版枝叶雪<=0.09)/老虎。补丁块<=8,SEARCH逐字唯一,严禁反引号模板串console.log行进SEARCH。改完自跑正式画境>=120秒报帧率零新报错。不要测试网页,走统一入口网关,禁止直连8081。",
+  "previewUrl": "/frontend/evo/environment-g23-mxn5b8kq/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g22-mxmrkdyo/tiger.html",
+  "createdAt": "2026-12-14T10:44:31.658Z",
+  "finishedAt": "2026-12-14T10:51:56.911Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 111148
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 73,
+      "removed": 2,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T10:55:06.811Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxn5ouns"
+  }
+}

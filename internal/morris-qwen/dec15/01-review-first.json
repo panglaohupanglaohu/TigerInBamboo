@@ -1,0 +1,117 @@
+{
+  "task": "MORRIS-01",
+  "basis": "01-shared-base.json",
+  "applied": [],
+  "verdicts": {
+    "01-topology": {
+      "review": "rejected: missing version module; no actual constrained subdivision, centroid water approximation.",
+      "id": "chatcmpl-e81dc6696917495ba33a2386",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "613a25b20a9481388869fb17f245de66577fec1a63a6ade729751c4724455e02",
+        ".response.json": "939ccf508e942988c1068539cc382282f00ba838e4c6bb74368acf095dfcf87b",
+        ".candidate.txt": "82ace8c3788e79d2d16b5ad719fae8f410a5a8f3f1e40fe7496a0320b73376bd"
+      }
+    },
+    "01-topology-r2": {
+      "review": "rejected: bounds [-6,6], res=1; 364/364 downward, 7 false interior boundary, 70/1456 missed subdivided centroids, tiny quad expected 277 but empty.",
+      "id": "chatcmpl-5aa9d42ecda747798d754c89",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "4e54fe6eb0261478c7ed59fdeb455307738674f67ba5766da7a973fa6c6da3e2",
+        ".response.json": "a4391da4eb050c6b37fdc554ff8f81fffe4433f9b64904a7c0561030ee3f4113",
+        ".candidate.txt": "75d00d5ee48fa24600d920a900e521d4a94d246387e923b5cea97f5bab8ee2ae"
+      }
+    },
+    "01-clip-r2": {
+      "review": "rejected: water on bed, centroid wet test. Request intermediary acknowledgment is transport reminder, not model reply.",
+      "id": "chatcmpl-b8d6fd30825d46a7af709f35",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "6dc2829d160e1e85260a46e8f9fe7db90b4c2822305aa3fd2eb2b7c1e0b52313",
+        ".response.json": "5eb8a1e0ee7302a4cb4fd40284af39f17707ff87fa9d96a48284fe27dcd94dd5",
+        ".candidate.txt": "5d982e2efdc74262a980b7356b0c21930cf3d2d6001163fdf228f42b61b36ed6"
+      }
+    },
+    "01-grid-r3": {
+      "review": "rejected: bounds [-6,6], res=1 returned vx.length=14 vz.length=5 faces.length=3; locate(0,0)=null.",
+      "id": "chatcmpl-50895f7e0a314d8f94de517e",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "194c48f98b19f4955f9067b23ddb2548f0e20965a5f7f639204b45bf91e0d5ad",
+        ".response.json": "91b6872dea514f0531fb0e83cc4212a351b11acd299b98fabb6c84c759a35f5b",
+        ".candidate.txt": "fcb710e4cdf04cb3ec63be94b56aa52b85984d01a0da24767c803a8cdc3cc2e0"
+      }
+    },
+    "01-clip-r3": {
+      "review": "rejected: lines 21,41,80,113 scan n², emit bed not level, index loss at crossing, opposite interior edges never cancelled.",
+      "id": "chatcmpl-041bbdd6d62047bcb468a451",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "36773b92c43b0d3ab428418aa34c3682d9a72a94ce9c1f6b9af44a9f236bda94",
+        ".response.json": "62ca19620c99599d9064084b50d1bf0e81493c7768d1306b8cc9e838e790bc62",
+        ".candidate.txt": "55ba2959e36fb34fcc145b45b293d188f088f7fdca6a197bf79943d69b3adc9b"
+      }
+    },
+    "01-parcels-r3": {
+      "review": "rejected: typeof array test drops typed coords; mishandles cellId=0, reinterprets IDs as coordinates.",
+      "id": "chatcmpl-d99bda57a0f2480cbf956a19",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "a2dc415551aecffd56d3148ab2e3911093662d1255ebfcd2541bd05ab9dc0471",
+        ".response.json": "409cc11fe2ae93746fda7dde65e7b8d4e1e0e6da7e808e1d54557f2f5bd94739",
+        ".candidate.txt": "e46e20a667378683c7f2915c39bd0bbbf338b81920d23d05b8a06969b3a74aeb"
+      }
+    },
+    "01-lattice-min": {
+      "review": "isolated: 338/338 non-equilateral,182/338 downward,z in [0,11.258330249197702] not covering [-6,6]. No integration.",
+      "id": "chatcmpl-f67e85f2312e4c67abb2cbb4",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "976928a508ff34f9b9533720fbec8694be0a8c1d4ac2bda040161eb9fa0dafd5",
+        ".response.json": "382f86f138dabe47e795963e770a1b48abe36f4cd8dbbd67ac0fa4a1835a5a51",
+        ".candidate.txt": "2d085d5b38bee5970a25cf6e891bc5ba6f67304048e8d2650097c6e1bf3661c1"
+      }
+    },
+    "01-parcels-min": {
+      "review": "isolated: cells 0,1 and voxels 0:0,1:1 overlap same fi=0; faceCells[0]=1, faceVoxels[0]=1:1, loses previous occupants. No integration.",
+      "id": "chatcmpl-783ad5460d0845299213232e",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "5c8337451afdaab97ead57401cb8163eb8c1c72a72eef6f76d9ad009eabed0f4",
+        ".response.json": "7ff7ed527949e879dba04bd68dac2a1fdeadfca8d2d7277b2d2f9010d37559dd",
+        ".candidate.txt": "f6719abc17b459181d51111fd5775613f48c7079a7b2e4cb9c1c147edee5e4fe"
+      }
+    },
+    "01-index-min": {
+      "review": "geometry passed square: four boundary vertices, neighbors 2,3,3,2. Require cleanup of dead key loop and input checks.",
+      "id": "chatcmpl-27fdfceb2bcf471abc28cad5",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "9677650da05b760be74fe0674ff86f188f18ab3fe5034dcc8cd9b98a55b4ffc2",
+        ".response.json": "b990c1b9182e94d5a6f33b2a2bae6a777ff352f2179d1b4412b1317b836f36d0",
+        ".candidate.txt": "2f769f90af10f31362ec7e8971b011ddc6564692a11457d5642ac6ed2206e816"
+      }
+    },
+    "01-locate-min": {
+      "review": "geometry passed: (0.2,0.3) in triangle [0,0;0,1;1,0] barycentric .5,.3,.2 gives height .8. Request O(1) lookup.",
+      "id": "chatcmpl-625cdad39e644988b829b85e",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "7adcf8afddd02c9b11877a64546a16418cf3114f5f97d02e587d2c66e94b896d",
+        ".response.json": "2a56847b99fe02eabb9a9958aaa0506122de6099f3d3a277063934cd01717bb0",
+        ".candidate.txt": "32bc9f1e2b51abb57b692f5d20f6ee8b539fdcb3bc17c96b746d7d9ba85a9025"
+      }
+    },
+    "01-tests": {
+      "review": "rejected: treats arrays as numbers, conflates face and vertex count, tautology || true.",
+      "id": "chatcmpl-4a58b707bb4e44df8c81c644",
+      "model": "qwen4-35b-a3b-ultra",
+      "sha256": {
+        ".request.json": "73f9b9806c78a3caaca3c9a92a9bab149e4c132079ab0f4789c72b3b83ddc1af",
+        ".response.json": "1071682ac13845d30a6fe15c507fbc51957be44e088db65367aa0f75c7b2a2cb",
+        ".candidate.txt": "35a209bbfff10124bafb63cc971f9d6b084c5f68e91c40bf6e0ee6a55d3b163d"
+      }
+    }
+  }
+}

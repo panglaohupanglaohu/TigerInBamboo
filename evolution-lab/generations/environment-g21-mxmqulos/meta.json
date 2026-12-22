@@ -1,0 +1,183 @@
+{
+  "genId": "environment-g21-mxmqulos",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 21,
+  "parent": "environment-g19-mxmov5cb",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T03:59:40.876Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T03:59:40.877Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T03:59:40.878Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T03:59:40.878Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T04:06:52.790Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T04:06:52.865Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T04:06:52.870Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 431911,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 49529,
+        "completion_tokens": 48242,
+        "total_tokens": 97771,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 44205
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 15,
+      "reasoning_chars": 122288,
+      "base": "fresh",
+      "raw": "PLAN（6 行）：\n1. 孔口可读：孔径 0.24~0.36→0.28~0.42、球链 8→12 段、沿轴距离驱动喇叭扩口、孔位上移 0.50~0.68 避入土段；孔壁环带按\"到球链距离≈球半径\"压暗成墨边描口。\n2. 去分段：recolorByWater 湿/干过渡带加宽，上部目标色改青蓝灰 C_ROCK_UP，取消横向切色；新增 ROCK_UPPER_GRADIENT 回滚开关。\n3. 雪帽：snowCrust 朝上阈值改 0.40+噪声*0.42，雪破碎成斑块只落朝上缓坡/凹处，不成平顶帽。\n4. 瘦皱去团块：皱褶幅度 wrA 0.11→0.16、wrB 0.05→0.07，窝洞半径加大，打破元球团块轮廓。\n5. summary：新增 _holeMouthInfo 收集孔口世界坐标/朝向，字符串拼接输出；日志锚定 this.rockObstacles 字面行插入，SEARCH 全程不含反引号/模板串/console.log 行。\n6. 回滚：ROCK_UPPER_GRADIENT=false 还原三段横切；TAIHU_V4_HOLE_LAST/HOLE_STAND/AXIS_FIX、FAR_RIDGE_V2、WATER_PHASE_WRAP、青绿配色与导出签名全保留；仅动 environment.js。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const hy = stoneTop * (TAIHU_V4_AXIS_FIX ? 0.40 + rnd() * 0.22\n             : (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45));\n<<<REPLACE>>>\n    // 监工①：孔位上移（0.40~0.62 → 0.50~0.68），避开入土段与底部外展，孔口朝溪面完整露出\n    const hy = stoneTop * (TAIHU_V4_AXIS_FIX ? 0.50 + rnd() * 0.18\n             : (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45));\n<<<END>>>\n<<<SEARCH>>>\n    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n    holeRadiusSum += tr;\n<<<REPLACE>>>\n    // 监工①：孔径加大（MONO 0.24~0.36 → 0.28~0.42），近景孔口更大更可读\n    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.28 + rnd() * 0.14 : 0.34 + rnd() * 0.16)\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n    holeRadiusSum += tr;\n<<<END>>>\n<<<SEARCH>>>\n    const steps = TAIHU_V4_THROUGH ? 8 : 6;\n<<<REPLACE>>>\n    const steps = TAIHU_V4_THROUGH ? 12 : 6; // 监工①：加密球链，喇叭扩口在孔口处解析更足\n<<<END>>>\n<<<SEARCH>>>\n        r: tr * (0.82 + rnd() * 0.36),\n<<<REPLACE>>>\n        // 监工①：喇叭扩口——沿轴距离越大（越近孔口）半径越大，孔口外张成喇叭状\n        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.4 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n<<<END>>>\n<<<END>>>\n<<<SEARCH>>>\n  const vCount = gridPos.length / 3;\n  const posAttr = new Float32Array(gridPos.length);\n  const cav = new Float32Array(vCount);\n<<<REPLACE>>>\n  const vCount = gridPos.length / 3;\n  const posAttr = new Float32Array(gridPos.length);\n  const cav = new Float32Array(vCount);\n  const rim = new Float32Array(vCount); // 监工①：孔口环带墨边量（SDF 空间判定，索引与塑形后顶点一致）\n<<<END>>>\n<<<SEARCH>>>\n      if (d < p.r * 2.4) cavAmt = Math.max(cavAmt, 1 - d / (p.r * 2.4));\n    }\n    cav[i] = cavAmt;\n  }\n<<<REPLACE>>>\n      if (d < p.r * 2.4) cavAmt = Math.max(cavAmt, 1 - d / (p.r * 2.4));\n    }\n    cav[i] = cavAmt;\n    // 监工①：墨边描口——孔壁环带（到球链距离≈球半径处）压暗，孔口描一圈墨边\n    let rimAmt = 0;\n    for (let ti = 0; ti < tunnels.length; ti++) {\n      const tsp = tunnels[ti].spheres;\n      for (let sj = 0; sj < tsp.length; sj++) {\n        const ts = tsp[sj];\n        const rdx = wx - ts.x, rdy = wy - ts.y, rdz = wz - ts.z;\n        const rd = Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);\n        const band = Math.abs(rd - ts.r * 1.02);\n        if (band < 0.17) rimAmt = Math.max(rimAmt, 1 - band / 0.17);\n      }\n    }\n    rim[i] = rimAmt;\n  }\n<<<END>>>\n<<<SEARCH>>>\n    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);\n    mottle[i] = k * (1 - cav[i] * 0.72); // 窝洞压暗加深 → 切面墨边\n<<<REPLACE>>>\n    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);\n    mottle[i] = k * (1 - cav[i] * 0.72) * (1 - rim[i] * 0.62); // 窝洞+孔口环带压暗 → 切面墨边/墨描孔口\n<<<END>>>\n<<<END>>>\n<<<SEARCH>>>\nconst C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\nconst C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n<<<REPLACE>>>\nconst C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\nconst C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n// ── 回滚开关：上部青蓝灰渐变（监工②去分段）──\n// ROCK_UPPER_GRADIENT = true  → 湿带之上不再横切成干白，改 青绿→青蓝→青蓝灰 连续渐变；\n// ROCK_UPPER_GRADIENT = false → 原三段横切色带（一键回滚）。\nconst ROCK_UPPER_GRADIENT = true;\nconst C_ROCK_UP = new THREE.Color(0x8fa6b2); // 上部青蓝灰（冷于干白、浅于青蓝，衔接雪壳）\n<<<END>>>\n<<<SEARCH>>>\n    const wMid = THREE.MathUtils.smoothstep(hRel, ROCK_WET_TOP - 0.1, ROCK_WET_TOP + 0.45);\n    const wDry = THREE.MathUtils.smoothstep(hRel, ROCK_DRY_TOP - 0.55, ROCK_DRY_TOP + 0.1);\n    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(C_ROCK_DRY, wDry);\n<<<REPLACE>>>\n    // 监工②：加宽湿/干过渡带 + 上部改青蓝灰渐变，取消\"上灰下深青\"的横向切色分段\n    const wMid = THREE.MathUtils.smoothstep(hRel, ROCK_WET_TOP - 0.1, ROCK_WET_TOP + (ROCK_UPPER_GRADIENT ? 1.05 : 0.45));\n    const wDry = THREE.MathUtils.smoothstep(hRel, ROCK_DRY_TOP - (ROCK_UPPER_GRADIENT ? 1.55 : 0.55), ROCK_DRY_TOP + (ROCK_UPPER_GRADIENT ? 1.35 : 0.1));\n    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(ROCK_UPPER_GRADIENT ? C_ROCK_UP : C_ROCK_DRY, wDry);\n<<<END>>>\n<<<END>>>\n<<<SEARCH>>>\n      const gentle = ny > 0.55 && y > yEff;                        // 朝上缓坡：雪落即积\n      const pocket = cav && cav[i] > 0.3 && ny > 0.3 && y > y0 * 0.8; // 凹处积雪（漏/透凹槽）\n<<<REPLACE>>>\n      // 监工③：雪只落朝上缓坡与凹处，按噪声破碎成斑块，不成平顶白帽\n      const patchN = vnoise2(px * 4.3 + 17.0, pz * 4.3 - 11.0) * 0.6 + vnoise2(y * 5.1, px + pz) * 0.4;\n      const gentle = ny > 0.40 + patchN * 0.42 && y > yEff;\n      const pocket = cav && cav[i] > 0.3 && ny > 0.22 && y > y0 * 0.62; // 凹处积雪（漏/透凹槽）\n<<<END>>>\n<<<END>>>\n<<<SEARCH>>>\n      const wrA = TAIHU_V4_AXIS_FIX ? 0.11 : 0.075;\n      const wrB = TAIHU_V4_AXIS_FIX ? 0.05 : 0.032;\n      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * wrA;\n      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * wrB;\n<<<REPLACE>>>\n      // 监工③：皱褶加深去元球团块感（瘦皱）；频率受网格步长限制不再加，只加大幅度\n      const wrA = TAIHU_V4_AXIS_FIX ? 0.16 : 0.075;\n      const wrB = TAIHU_V4_AXIS_FIX ? 0.07 : 0.032;\n      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * wrA;\n      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * wrB;\n<<<END>>>\n<<<SEARCH>>>\n      r: TAIHU_V4_AXIS_FIX ? 0.11 + rnd() * 0.15 // 窝洞加深（漏/墨边底子）\n         : (TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10),\n<<<REPLACE>>>\n      r: TAIHU_V4_AXIS_FIX ? 0.14 + rnd() * 0.19 // 窝洞加深加大（漏/墨边底子/去团块）\n         : (TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10),\n<<<END>>>\n<<<END>>>\n<<<SEARCH>>>\nconst _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\n<<<REPLACE>>>\nconst _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\nconst _holeMouthInfo = [];  // 监工：孔口世界坐标/朝向（字符串拼接，供 summary 汇总）\n<<<END>>>\n<<<SEARCH>>>\n        _holeAxisAngles.push(angDeg); // 监工：逐块收集，供 _buildRocks 末尾 summary\n<<<REPLACE>>>\n        _holeAxisAngles.push(angDeg); // 监工：逐块收集，供 _buildRocks 末尾 summary\n        // 监工：孔口世界坐标/朝向（字符串拼接，不用模板串）\n        const mouthX = rock.position.x + axX * stoneWorldW * 0.5;\n        const mouthY = rock.position.y + targetH * 0.52;\n        const mouthZ = rock.position.z + axZ * stoneWorldW * 0.5;\n        _holeMouthInfo.push(\"孔口世界坐标(\" + mouthX.toFixed(2) + \", \" + mouthY.toFixed(2) + \", \" + mouthZ.toFixed(2) + \") 朝向(\" + axX.toFixed(2) + \", 0.00, \" + axZ.toFixed(2) + \") 与溪心夹角\" + angDeg.toFixed(1) + \"° 孔世界直径\" + holeWorldD.toFixed(2));\n<<<END>>>\n<<<SEARCH>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n<<<REPLACE>>>\n    // ── 孔口世界坐标/朝向 summary（监工：字符串拼接，不用模板串）──\n    if (_holeMouthInfo.length > 0) {\n      const mouthLines = _holeMouthInfo.join(\" | \");\n      console.log(\"[taihuHoleMouthSummary] 有孔石孔口=\" + _holeMouthInfo.length + \" 明细: \" + mouthLines);\n    }\n    _holeMouthInfo.length = 0; // 供重复建场时复位\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n<<<END>>>\n<<<END>>>\n\n改动说明（与监工指令逐条对应）：\n- ①孔口可读：孔径加大 + 球链 8→12 段 + 沿轴距离驱动的喇叭扩口 + 孔位上移避入土段；墨边描口用新增 rim 数组在 SDF 空间按\"到球链距离≈球半径\"判定孔壁环带并压暗顶点色（索引与塑形后顶点一一对应，不会错位）。主石孔轴朝溪心逻辑（TAIHU_V4_AXIS_FIX + HOLE_STAND）原样保留。\n- ②去分段：recolorByWater 的 wMid/wDry 过渡带大幅加宽，上部目标色由干白改青蓝灰 C_ROCK_UP，青绿湿带保留；ROCK_UPPER_GRADIENT=false 即回原三段横切。\n- ③雪/形：snowCrust 朝上阈值改噪声驱动（0.40~0.82），雪成斑块落朝上缓坡与凹处；皱褶幅度与窝洞半径加大去团块。\n- summary：_holeMouthInfo 逐块收集孔口世界坐标/朝向/夹角/孔经，字符串拼接输出；所有 SEARCH 均为不含反引号/模板串/console.log 的字面行，日志锚定相邻字面行插入，规避 g20 整包被拒。\n- 回滚点：ROCK_UPPER_GRADIENT（新）、TAIHU_V4_THROUGH/AXIS_FIX/HOLE_LAST/HOLE_STAND/MONO/FIX、ROCK_AQUA_PALETTE、ROCK_WATER_RECOLOR、FAR_RIDGE_V2、WATER_PHASE_WRAP 全保留；导出签名未变；未触碰竹子/老虎。\n\n待验证（无工具，未实测）：语法与建场零报错、120 秒运行、孔口透景与雪帽破碎效果需以 diff + accept_tiger.cjs 数据 + 画面截图三重验收，当前仅文本补丁，标记为待验证。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -255,6 +255,11 @@\n const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378); // 监工：过渡带向青蓝推纯（原 0x84a8a2 偏灰绿，与湿带青绿拉不开渐变）\n const C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\n const C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n+// ── 回滚开关：上部青蓝灰渐变（监工②去分段）──\n+// ROCK_UPPER_GRADIENT = true  → 湿带之上不再横切成干白，改 青绿→青蓝→青蓝灰 连续渐变；\n+// ROCK_UPPER_GRADIENT = false → 原三段横切色带（一键回滚）。\n+const ROCK_UPPER_GRADIENT = true;\n+const C_ROCK_UP = new THREE.Color(0x8fa6b2); // 上部青蓝灰（冷于干白、浅于青蓝，衔接雪壳）\n \n // ── 回滚开关：贴图乘色减弱（监工：深色 rocks_taihu 把顶点色整体压黑，青绿/青蓝显不出）──\n // ROCK_TEX_LIGHTEN = true  → 贴图加载后 canvas 逐像素\"去褐偏 + 抬暗部\"：笔触保留、底色变浅，\n@@ -299,9 +304,10 @@\n     const refY = THREE.MathUtils.lerp(gh - ROCK_FAR_SINK, wl, nearW);\n     const hRel = v.y - refY;\n     // 三段色带：湿黑 → 过渡灰 → 干白，smoothstep 连续插值，无硬边\n-    const wMid = THREE.MathUtils.smoothstep(hRel, ROCK_WET_TOP - 0.1, ROCK_WET_TOP + 0.45);\n-    const wDry = THREE.MathUtils.smoothstep(hRel, ROCK_DRY_TOP - 0.55, ROCK_DRY_TOP + 0.1);\n-    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(C_ROCK_DRY, wDry);\n+    // 监工②：加宽湿/干过渡带 + 上部改青蓝灰渐变，取消\"上灰下深青\"的横向切色分段\n+    const wMid = THREE.MathUtils.smoothstep(hRel, ROCK_WET_TOP - 0.1, ROCK_WET_TOP + (ROCK_UPPER_GRADIENT ? 1.05 : 0.45));\n+    const wDry = THREE.MathUtils.smoothstep(hRel, ROCK_DRY_TOP - (ROCK_UPPER_GRADIENT ? 1.55 : 0.55), ROCK_DRY_TOP + (ROCK_UPPER_GRADIENT ? 1.35 : 0.1));\n+    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(ROCK_UPPER_GRADIENT ? C_ROCK_UP : C_ROCK_DRY, wDry);\n     // 水边石：整石向青绿矿物色推（nearW=1 通体青绿青蓝切面；远石保留湿/干/雪三段）\n     if (nearW > 0.01) c.lerp(C_ROCK_WET, nearW * 0.65);\n     // 苔绿：只在湿带内按噪声斑驳；近水石苔多，远水石仅零星地衣\n@@ -643,6 +649,7 @@\n // TAIHU_V4_HOLE_STAND = false → 回滚 g18：配石可横卧、无 summary（一键还原）。\n const TAIHU_V4_HOLE_STAND = true;\n const _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\n+const _holeMouthInfo = [];  // 监工：孔口世界坐标/朝向（字符串拼接，供 summary 汇总）\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -771,7 +778,8 @@\n   let holeRadiusSum = 0;\n   for (let i = 0; i < holes; i++) {\n     // 孔位上限 0.72→0.62（AXIS_FIX）：避开雪帽（雪线~0.62H），孔口不被雪遮；下限 0.40 保孔在土线之上\n-    const hy = stoneTop * (TAIHU_V4_AXIS_FIX ? 0.40 + rnd() * 0.22\n+    // 监工①：孔位上移（0.40~0.62 → 0.50~0.68），避开入土段与底部外展，孔口朝溪面完整露出\n+    const hy = stoneTop * (TAIHU_V4_AXIS_FIX ? 0.50 + rnd() * 0.18\n              : (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45));\n     // 孔轴定向（AXIS_FIX）：局部空间收拢为朝 +X 的扇形（3孔±34°、2孔±17°），\n     // placeStone 再把 +X 转向溪心 → 孔轴朝向溪面/观者一侧，近景多视角可透景；否则随机朝向（多背对相机）\n@@ -782,11 +790,12 @@\n       ang = rnd() * Math.PI * 2;\n     }\n     const dx = Math.cos(ang), dz = Math.sin(ang);\n-    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n+    // 监工①：孔径加大（MONO 0.24~0.36 → 0.28~0.42），近景孔口更大更可读\n+    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.28 + rnd() * 0.14 : 0.34 + rnd() * 0.16)\n              : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n     holeRadiusSum += tr;\n     const spheres = [];\n-    const steps = TAIHU_V4_THROUGH ? 8 : 6;\n+    const steps = TAIHU_V4_THROUGH ? 12 : 6; // 监工①：加密球链，喇叭扩口在孔口处解析更足\n     const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);\n     for (let j = 0; j <= steps; j++) {\n       const t = j / steps;\n@@ -794,7 +803,8 @@\n         x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n         y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n         z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n-        r: tr * (0.82 + rnd() * 0.36),\n+        // 监工①：喇叭扩口——沿轴距离越大（越近孔口）半径越大，孔口外张成喇叭状\n+        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.4 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n       });\n     }\n     tunnels.push({ spheres, k: 0.08 });\n@@ -813,7 +823,7 @@\n       x: b.x + sr * Math.cos(th) * b.r * 0.92,\n       y: b.y + u * b.r * 0.92,\n       z: b.z + sr * Math.sin(th) * b.r * 0.92,\n-      r: TAIHU_V4_AXIS_FIX ? 0.11 + rnd() * 0.15 // 窝洞加深（漏/墨边底子）\n+      r: TAIHU_V4_AXIS_FIX ? 0.14 + rnd() * 0.19 // 窝洞加深加大（漏/墨边底子/去团块）\n          : (TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10),\n     });\n   }\n@@ -853,8 +863,9 @@\n         d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n       }\n       // 深皱沟壑（AXIS_FIX）：皱褶幅度加大，石面沟壑更深（去桩化）\n-      const wrA = TAIHU_V4_AXIS_FIX ? 0.11 : 0.075;\n-      const wrB = TAIHU_V4_AXIS_FIX ? 0.05 : 0.032;\n+      // 监工③：皱褶加深去元球团块感（瘦皱）；频率受网格步长限制不再加，只加大幅度\n+      const wrA = TAIHU_V4_AXIS_FIX ? 0.16 : 0.075;\n+      const wrB = TAIHU_V4_AXIS_FIX ? 0.07 : 0.032;\n       d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * wrA;\n       d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * wrB;\n       const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n@@ -924,6 +935,7 @@\n   const vCount = gridPos.length / 3;\n   const posAttr = new Float32Array(gridPos.length);\n   const cav = new Float32Array(vCount);\n+  const rim = new Float32Array(vCount); // 监工①：孔口环带墨边量（SDF 空间判定，索引与塑形后顶点一致）\n   for (let i = 0; i < vCount; i++) {\n     const wx = ox + gridPos[i * 3] * step;\n     const wy = oy + gridPos[i * 3 + 1] * step;\n@@ -937,6 +949,19 @@\n       if (d < p.r * 2.4) cavAmt = Math.max(cavAmt, 1 - d / (p.r * 2.4));\n     }\n     cav[i] = cavAmt;\n+    // 监工①：墨边描口——孔壁环带（到球链距离≈球半径处）压暗，孔口描一圈墨边\n+    let rimAmt = 0;\n+    for (let ti = 0; ti < tunnels.length; ti++) {\n+      const tsp = tunnels[ti].spheres;\n+      for (let sj = 0; sj < tsp.length; sj++) {\n+        const ts = tsp[sj];\n+        const rdx = wx - ts.x, rdy = wy - ts.y, rdz = wz - ts.z;\n+        const rd = Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);\n+        const band = Math.abs(rd - ts.r * 1.02);\n+        if (band < 0.17) rimAmt = Math.max(rimAmt, 1 - band / 0.17);\n+      }\n+    }\n+    rim[i] = rimAmt;\n   }\n \n   const geo = new THREE.BufferGeometry();\n@@ -1006,7 +1031,7 @@\n     const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55\n             + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;\n     const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);\n-    mottle[i] = k * (1 - cav[i] * 0.72); // 窝洞压暗加深 → 切面墨边\n+    mottle[i] = k * (1 - cav[i] * 0.72) * (1 - rim[i] * 0.62); // 窝洞+孔口环带压暗 → 切面墨边/墨描孔口\n     c.copy(base).multiplyScalar(mottle[i]);\n     colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n   }\n@@ -1221,8 +1246,10 @@\n       const edgeN = vnoise2(px * 2.1 + 5.0, pz * 2.1 - 3.0) * 0.55\n                   + vnoise2(y * 3.3, px - pz) * 0.45;\n       const yEff = y0 + (edgeN - 0.5) * H * 0.38;\n-      const gentle = ny > 0.55 && y > yEff;                        // 朝上缓坡：雪落即积\n-      const pocket = cav && cav[i] > 0.3 && ny > 0.3 && y > y0 * 0.8; // 凹处积雪（漏/透凹槽）\n+      // 监工③：雪只落朝上缓坡与凹处，按噪声破碎成斑块，不成平顶白帽\n+      const patchN = vnoise2(px * 4.3 + 17.0, pz * 4.3 - 11.0) * 0.6 + vnoise2(y * 5.1, px + pz) * 0.4;\n+      const gentle = ny > 0.40 + patchN * 0.42 && y > yEff;\n+      const pocket = cav && cav[i] > 0.3 && ny > 0.22 && y > y0 * 0.62; // 凹处积雪（漏/透凹槽）\n       snow = gentle || pocket;\n     } else {\n       snow = y > y0 && ny > 0.35;\n@@ -2111,6 +2138,11 @@\n         const dot = (axX * tsx + axZ * tsz) / tl;\n         const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n         _holeAxisAngles.push(angDeg); // 监工：逐块收集，供 _buildRocks 末尾 summary\n+        // 监工：孔口世界坐标/朝向（字符串拼接，不用模板串）\n+        const mouthX = rock.position.x + axX * stoneWorldW * 0.5;\n+        const mouthY = rock.position.y + targetH * 0.52;\n+        const mouthZ = rock.position.z + axZ * stoneWorldW * 0.5;\n+        _holeMouthInfo.push(\"孔口世界坐标(\" + mouthX.toFixed(2) + \", \" + mouthY.toFixed(2) + \", \" + mouthZ.toFixed(2) + \") 朝向(\" + axX.toFixed(2) + \", 0.00, \" + axZ.toFixed(2) + \") 与溪心夹角\" + angDeg.toFixed(1) + \"° 孔世界直径\" + holeWorldD.toFixed(2));\n         console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n       }\n     };\n@@ -2169,6 +2201,12 @@\n       const avgAng = _holeAxisAngles.reduce((a, b) => a + b, 0) / _holeAxisAngles.length;\n       console.log(`[taihuAxisSummary] 有孔石=${_holeAxisAngles.length} 孔轴-溪心夹角逐块=[${_holeAxisAngles.map((a) => a.toFixed(1)).join(\", \")}]° 最大=${maxAng.toFixed(1)}° 平均=${avgAng.toFixed(1)}°`);\n     }\n+    // ── 孔口世界坐标/朝向 summary（监工：字符串拼接，不用模板串）──\n+    if (_holeMouthInfo.length > 0) {\n+      const mouthLines = _holeMouthInfo.join(\" | \");\n+      console.log(\"[taihuHoleMouthSummary] 有孔石孔口=\" + _holeMouthInfo.length + \" 明细: \" + mouthLines);\n+    }\n+    _holeMouthInfo.length = 0; // 供重复建场时复位\n     this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n   }\n \n",
+  "summary": "PLAN（6 行）：\n1. 孔口可读：孔径 0.24~0.36→0.28~0.42、球链 8→12 段、沿轴距离驱动喇叭扩口、孔位上移 0.50~0.68 避入土段；孔壁环带按\"到球链距离≈球半径\"压暗成墨边描口。\n2. 去分段：recolorByWater 湿/干过渡带加宽，上部目标色改青蓝灰 C_ROCK_UP，取消横向切色；新增 ROCK_UPPER_GRADIENT 回滚开关。\n3. 雪帽：snowCrust 朝上阈值改 0.40+噪声*0.42，雪破碎成斑块只落朝上缓坡/凹处，不成平顶帽。\n4. 瘦皱去团块：皱褶幅度 wrA 0.11→0.16、wrB 0.05→0.07，窝洞半径加大，打破元球团块轮廓。\n5. summary：新增 _holeMouthInfo 收集孔口世界坐标/朝向，字符串拼接输出；日志锚定 this.rockObstacles 字面行插入，SEARCH 全程不含反引号/模板串/console.log 行。\n6. 回滚：ROCK_UPPER_GRADIENT=false 还原三段横切；TAIHU_V4_HOLE_LAST/HOLE_STAND/AXIS_FIX、FAR_RIDGE_V2、WATER_PHASE_WRAP、青绿配色与导出签名全保留；仅动 environment.js。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g20失败:no patch applied after 3 rounds,每轮2个SEARCH matched 0 times(疑含反引号模板串的console.log行),其余11-12块可应用但整包被拒,g20无产出父本仍g19。g19正式画境三视角:孔轴夹角逐块0度隧道空采样100%,但透空孔未见透景(凹口/暗斑),主石上灰下深青横切分段,平顶雪帽,团块桩形。",
+  "notes": "监工最高优先级:只动frontend/js/environment.js,父本g19。硬约束防重蹈g20:补丁块≤6;SEARCH逐字抄父代≤5行全文件唯一;SEARCH严禁反引号/模板串/console.log行,改日志锚定相邻字面行插入。内容:①孔口可读:孔径加大+喇叭扩口+墨边描口,主石至少1孔溪涧近景见孔后背景,孔口朝溪面完整露出;②去分段:上部改青蓝灰渐变取消横切;③雪落朝上缓坡凹处噪声破碎不成平顶帽,瘦皱去团块。summary报孔口世界坐标朝向(字符串拼接不用模板串)。保留青绿/FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST/TAIHU_V4_HOLE_STAND/回滚,签名不变,不碰竹子老虎。自跑120秒零新报错。不要测试网页。",
+  "previewUrl": "/frontend/evo/environment-g21-mxmqulos/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g19-mxmov5cb/tiger.html",
+  "createdAt": "2026-12-14T03:59:40.876Z",
+  "finishedAt": "2026-12-14T04:06:52.870Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 105765
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 51,
+      "removed": 13,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T04:10:01.103Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmr7w99"
+  }
+}

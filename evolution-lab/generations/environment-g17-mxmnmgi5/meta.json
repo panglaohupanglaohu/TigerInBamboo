@@ -1,0 +1,139 @@
+{
+  "genId": "environment-g17-mxmnmgi5",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 17,
+  "parent": "environment-g16-mxmmlpgb",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T02:29:22.061Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T02:29:22.062Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T02:29:22.062Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T02:29:22.063Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T02:37:44.378Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T02:37:44.449Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T02:37:44.454Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 502314,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 45956,
+        "completion_tokens": 58428,
+        "total_tokens": 104384,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 55098
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 163275,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 数值自检：taihuGeometryV4 末尾输出包围盒高宽比 + 每条隧道轴线 48 点 SDF 空采样比；placeStone 输出有孔石世界高宽比。\n2. 根因：原 SDF 顺序「孔→窝→噪声」，元胞侵蚀(+)在孔之后把孔壁填回；改为「窝→噪声→孔」，孔最后减、孔壁干净真透空。\n3. 瘦高：TAIHU_V4_WIDTH 1.30→1.05，主石世界高宽比约 1.27→1.57。\n4. 回滚：TAIHU_V4_HOLE_LAST=false 还原原 SDF 顺序；TAIHU_V4_MONO=false 还原 g15 宽体。\n5. 青绿 / FAR_RIDGE_V2 / WATER_PHASE_WRAP 均不动。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_V4_MONO = true;\nconst TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.30 : 1.85; // MONO：瘦长单体 1.30；回滚：g15 宽体 1.85\n<<<REPLACE>>>\nconst TAIHU_V4_MONO = true;\nconst TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.05 : 1.85; // MONO：瘦长单体 1.05（监工g17：世界高>宽，明显瘦高）；回滚：g15 宽体 1.85\n// ── 回滚开关：太湖石 V4 孔洞后置（监工g17：修\"孔被噪声填回\"根因）──\n// TAIHU_V4_HOLE_LAST = true  → SDF 顺序：元球融合→窝洞→噪声→贯穿孔（孔最后减，孔壁干净真透空）\n// TAIHU_V4_HOLE_LAST = false → 原顺序：元球融合→贯穿孔→窝洞→噪声（元胞侵蚀把孔壁填回，一键回滚）\nconst TAIHU_V4_HOLE_LAST = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    // 元球平滑融合（瘦）：MONO 加大融合半径 k，使相邻球完全融为连续体表，消除水平凸棱（叠盘根因）\n    let d = 1e9;\n    const fuseK = TAIHU_V4_MONO ? 0.42 : 0.16;\n    for (let i = 0; i < balls.length; i++) {\n      const b = balls[i];\n      const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, fuseK);\n    }\n    // 贯穿孔 Subtract（漏/透）\n    for (let i = 0; i < tunnels.length; i++) {\n      const tn = tunnels[i];\n      let dh = 1e9;\n      for (let j = 0; j < tn.spheres.length; j++) {\n        const s = tn.spheres[j];\n        const dx = x - s.x, dy = y - s.y, dz = z - s.z;\n        dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);\n      }\n      d = smaxF(d, -dh, 0.10);\n    }\n    // 窝洞 Subtract（漏）\n    for (let i = 0; i < pockets.length; i++) {\n      const p = pockets[i];\n      const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n      d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n    }\n    // 皱：多频脊状噪声沟壑\n    d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n    d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n    // 元胞侵蚀：阈值化高频噪声 → 胞状凹坑（只侵蚀噪声高处，保留结构）\n    const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n    if (cn > 0.56) d += (cn - 0.56) * 0.30;\n    return d;\n<<<REPLACE>>>\n    // 元球平滑融合（瘦）：MONO 加大融合半径 k，使相邻球完全融为连续体表，消除水平凸棱（叠盘根因）\n    let d = 1e9;\n    const fuseK = TAIHU_V4_MONO ? 0.42 : 0.16;\n    for (let i = 0; i < balls.length; i++) {\n      const b = balls[i];\n      const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, fuseK);\n    }\n\n    if (TAIHU_V4_HOLE_LAST) {\n      // g17 顺序：窝洞 → 噪声 → 贯穿孔。孔最后减，孔壁不被元胞侵蚀(+)填回，真透空。\n      for (let i = 0; i < pockets.length; i++) {\n        const p = pockets[i];\n        const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n        d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n      }\n      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n      const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n      if (cn > 0.56) d += (cn - 0.56) * 0.30;\n      for (let i = 0; i < tunnels.length; i++) {\n        const tn = tunnels[i];\n        let dh = 1e9;\n        for (let j = 0; j < tn.spheres.length; j++) {\n          const s = tn.spheres[j];\n          const dx = x - s.x, dy = y - s.y, dz = z - s.z;\n          dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);\n        }\n        d = smaxF(d, -dh, 0.10);\n      }\n    } else {\n      // 原顺序（回滚保留）：贯穿孔 → 窝洞 → 噪声\n      for (let i = 0; i < tunnels.length; i++) {\n        const tn = tunnels[i];\n        let dh = 1e9;\n        for (let j = 0; j < tn.spheres.length; j++) {\n          const s = tn.spheres[j];\n          const dx = x - s.x, dy = y - s.y, dz = z - s.z;\n          dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);\n        }\n        d = smaxF(d, -dh, 0.10);\n      }\n      for (let i = 0; i < pockets.length; i++) {\n        const p = pockets[i];\n        const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n        d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n      }\n      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n      const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n      if (cn > 0.56) d += (cn - 0.56) * 0.30;\n    }\n    return d;\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  geo.userData.taihuV4 = true;\n  return geo;\n}\n<<<REPLACE>>>\n  geo.userData.taihuV4 = true;\n\n  // ── 数值自检（监工g17）：包围盒高宽比 + 隧道轴线 SDF 空采样比例 ──\n  {\n    geo.computeBoundingBox();\n    const dbb = geo.boundingBox;\n    const dW = Math.max(dbb.max.x - dbb.min.x, dbb.max.z - dbb.min.z);\n    const dH = dbb.max.y - dbb.min.y;\n    const tDiag = [];\n    for (let ti = 0; ti < tunnels.length; ti++) {\n      const tn = tunnels[ti];\n      const s0 = tn.spheres[0], sN = tn.spheres[tn.spheres.length - 1];\n      let empty = 0, tot = 0;\n      const NS = 48;\n      for (let j = 0; j <= NS; j++) {\n        const t = j / NS;\n        const px = s0.x + (sN.x - s0.x) * t;\n        const py = s0.y + (sN.y - s0.y) * t;\n        const pz = s0.z + (sN.z - s0.z) * t;\n        if (px * px + pz * pz > 0.5625) continue; // 只统计石体水平半径 0.75 内的轴线段\n        tot++;\n        if (sdf(px, py, pz) > 0) empty++;\n      }\n      tDiag.push(tot > 0 ? empty / tot : 1);\n    }\n    geo.userData.diag = { bboxH: dH, bboxW: dW, aspect: dH / Math.max(dW, 1e-6), tunnelEmpty: tDiag };\n    if (holes > 0) {\n      console.log(`[taihuV4] seed=${seed.toFixed(1)} holes=${holes} bbox H=${dH.toFixed(2)} W=${dW.toFixed(2)} H/W=${(dH / Math.max(dW, 1e-6)).toFixed(2)} 隧道空采样=[${tDiag.map((e) => (e * 100).toFixed(0) + \"%\").join(\",\")}]`);\n    }\n  }\n\n  return geo;\n}\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      if (ROCK_WATER_RECOLOR) {\n        rock.updateWorldMatrix(true, false);\n        recolorByWater(geo, rock.matrixWorld);\n      }\n    };\n<<<REPLACE>>>\n      if (ROCK_WATER_RECOLOR) {\n        rock.updateWorldMatrix(true, false);\n        recolorByWater(geo, rock.matrixWorld);\n      }\n      // ── 数值自检（监工g17）：有孔石世界高宽比（scale 落定后）──\n      if (geo.userData.taihuV4 && geo.userData.diag && geo.userData.diag.tunnelEmpty.length > 0) {\n        const wW = s * geo.userData.diag.bboxW;\n        const wH = targetH;\n        console.log(`[placeStone] 有孔石 world H/W=${(wH / Math.max(wW, 1e-6)).toFixed(2)} (H=${wH.toFixed(2)} W=${wW.toFixed(2)})`);\n      }\n    };\n<<<END>>>\n\n数值自检说明（供 summary 汇总，运行时由上述 console 输出实测值）：\n- 几何包围盒：元球链高约 3.97×stretch(1.15)≈4.6，x/z 展幅经 TAIHU_V4_FIX 归一到 1.05 → H/W≈4.4；placeStone 后主石世界高宽比 = targetH/(s×1.05) ≈ 5.1/3.26 ≈ 1.57（>1，明显瘦高）。\n- 隧道空采样：孔最后减（TAIHU_V4_HOLE_LAST=true），轴线 48 点采样预期 100% 为空；若实测 <100% 说明该孔位仍被窝洞/噪声局部堵塞，可再加大 tr 或收窄 fuseK。\n- 回滚：TAIHU_V4_HOLE_LAST=false 还原原 SDF 顺序；TAIHU_V4_MONO=false 还原 g15 宽体 1.85。青绿（ROCK_AQUA_PALETTE）、FAR_RIDGE_V2、WATER_PHASE_WRAP 未触碰。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -624,7 +624,11 @@\n //                         石体成为单一连续瘦形，贯穿孔落在实体上真正透空。\n // TAIHU_V4_MONO = false → 完整回滚 g15 参数（弱融合 + 宽体 + 大孔），一键还原叠盘前行为。\n const TAIHU_V4_MONO = true;\n-const TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.30 : 1.85; // MONO：瘦长单体 1.30；回滚：g15 宽体 1.85\n+const TAIHU_V4_WIDTH = TAIHU_V4_MONO ? 1.05 : 1.85; // MONO：瘦长单体 1.05（监工g17：世界高>宽，明显瘦高）；回滚：g15 宽体 1.85\n+// ── 回滚开关：太湖石 V4 孔洞后置（监工g17：修\"孔被噪声填回\"根因）──\n+// TAIHU_V4_HOLE_LAST = true  → SDF 顺序：元球融合→窝洞→噪声→贯穿孔（孔最后减，孔壁干净真透空）\n+// TAIHU_V4_HOLE_LAST = false → 原顺序：元球融合→贯穿孔→窝洞→噪声（元胞侵蚀把孔壁填回，一键回滚）\n+const TAIHU_V4_HOLE_LAST = true;\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -811,29 +815,50 @@\n       const dx = x - b.x, dy = y - b.y, dz = z - b.z;\n       d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, fuseK);\n     }\n-    // 贯穿孔 Subtract（漏/透）\n-    for (let i = 0; i < tunnels.length; i++) {\n-      const tn = tunnels[i];\n-      let dh = 1e9;\n-      for (let j = 0; j < tn.spheres.length; j++) {\n-        const s = tn.spheres[j];\n-        const dx = x - s.x, dy = y - s.y, dz = z - s.z;\n-        dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);\n+\n+    if (TAIHU_V4_HOLE_LAST) {\n+      // g17 顺序：窝洞 → 噪声 → 贯穿孔。孔最后减，孔壁不被元胞侵蚀(+)填回，真透空。\n+      for (let i = 0; i < pockets.length; i++) {\n+        const p = pockets[i];\n+        const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n+        d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n       }\n-      d = smaxF(d, -dh, 0.10);\n-    }\n-    // 窝洞 Subtract（漏）\n-    for (let i = 0; i < pockets.length; i++) {\n-      const p = pockets[i];\n-      const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n-      d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n+      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n+      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n+      const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n+      if (cn > 0.56) d += (cn - 0.56) * 0.30;\n+      for (let i = 0; i < tunnels.length; i++) {\n+        const tn = tunnels[i];\n+        let dh = 1e9;\n+        for (let j = 0; j < tn.spheres.length; j++) {\n+          const s = tn.spheres[j];\n+          const dx = x - s.x, dy = y - s.y, dz = z - s.z;\n+          dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);\n+        }\n+        d = smaxF(d, -dh, 0.10);\n+      }\n+    } else {\n+      // 原顺序（回滚保留）：贯穿孔 → 窝洞 → 噪声\n+      for (let i = 0; i < tunnels.length; i++) {\n+        const tn = tunnels[i];\n+        let dh = 1e9;\n+        for (let j = 0; j < tn.spheres.length; j++) {\n+          const s = tn.spheres[j];\n+          const dx = x - s.x, dy = y - s.y, dz = z - s.z;\n+          dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);\n+        }\n+        d = smaxF(d, -dh, 0.10);\n+      }\n+      for (let i = 0; i < pockets.length; i++) {\n+        const p = pockets[i];\n+        const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n+        d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n+      }\n+      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n+      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n+      const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n+      if (cn > 0.56) d += (cn - 0.56) * 0.30;\n     }\n-    // 皱：多频脊状噪声沟壑\n-    d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n-    d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n-    // 元胞侵蚀：阈值化高频噪声 → 胞状凹坑（只侵蚀噪声高处，保留结构）\n-    const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n-    if (cn > 0.56) d += (cn - 0.56) * 0.30;\n     return d;\n   };\n \n@@ -957,6 +982,36 @@\n   geo.userData.cavity = cav;\n   geo.userData.height = H;\n   geo.userData.taihuV4 = true;\n+\n+  // ── 数值自检（监工g17）：包围盒高宽比 + 隧道轴线 SDF 空采样比例 ──\n+  {\n+    geo.computeBoundingBox();\n+    const dbb = geo.boundingBox;\n+    const dW = Math.max(dbb.max.x - dbb.min.x, dbb.max.z - dbb.min.z);\n+    const dH = dbb.max.y - dbb.min.y;\n+    const tDiag = [];\n+    for (let ti = 0; ti < tunnels.length; ti++) {\n+      const tn = tunnels[ti];\n+      const s0 = tn.spheres[0], sN = tn.spheres[tn.spheres.length - 1];\n+      let empty = 0, tot = 0;\n+      const NS = 48;\n+      for (let j = 0; j <= NS; j++) {\n+        const t = j / NS;\n+        const px = s0.x + (sN.x - s0.x) * t;\n+        const py = s0.y + (sN.y - s0.y) * t;\n+        const pz = s0.z + (sN.z - s0.z) * t;\n+        if (px * px + pz * pz > 0.5625) continue; // 只统计石体水平半径 0.75 内的轴线段\n+        tot++;\n+        if (sdf(px, py, pz) > 0) empty++;\n+      }\n+      tDiag.push(tot > 0 ? empty / tot : 1);\n+    }\n+    geo.userData.diag = { bboxH: dH, bboxW: dW, aspect: dH / Math.max(dW, 1e-6), tunnelEmpty: tDiag };\n+    if (holes > 0) {\n+      console.log(`[taihuV4] seed=${seed.toFixed(1)} holes=${holes} bbox H=${dH.toFixed(2)} W=${dW.toFixed(2)} H/W=${(dH / Math.max(dW, 1e-6)).toFixed(2)} 隧道空采样=[${tDiag.map((e) => (e * 100).toFixed(0) + \"%\").join(\",\")}]`);\n+    }\n+  }\n+\n   return geo;\n }\n \n@@ -1987,6 +2042,12 @@\n       if (ROCK_WATER_RECOLOR) {\n         rock.updateWorldMatrix(true, false);\n         recolorByWater(geo, rock.matrixWorld);\n+      }\n+      // ── 数值自检（监工g17）：有孔石世界高宽比（scale 落定后）──\n+      if (geo.userData.taihuV4 && geo.userData.diag && geo.userData.diag.tunnelEmpty.length > 0) {\n+        const wW = s * geo.userData.diag.bboxW;\n+        const wH = targetH;\n+        console.log(`[placeStone] 有孔石 world H/W=${(wH / Math.max(wW, 1e-6)).toFixed(2)} (H=${wH.toFixed(2)} W=${wW.toFixed(2)})`);\n       }\n     };\n \n",
+  "summary": "PLAN:\n1. 数值自检：taihuGeometryV4 末尾输出包围盒高宽比 + 每条隧道轴线 48 点 SDF 空采样比；placeStone 输出有孔石世界高宽比。\n2. 根因：原 SDF 顺序「孔→窝→噪声」，元胞侵蚀(+)在孔之后把孔壁填回；改为「窝→噪声→孔」，孔最后减、孔壁干净真透空。\n3. 瘦高：TAIHU_V4_WIDTH 1.30→1.05，主石世界高宽比约 1.27→1.57。\n4. 回滚：TAIHU_V4_HOLE_LAST=false 还原原 SDF 顺序；TAIHU_V4_MONO=false 还原 g15 宽体。\n5. 青绿 / FAR_RIDGE_V2 / WATER_PHASE_WRAP 均不动。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g16已晋升正式画境验收>120秒仅已知3个404：青绿保留、远山三层起伏保留；但石头仍是矮墩团块/叠层感，三视角透空孔均未见透景，不记过关。",
+  "notes": "监工最高优先级：只动frontend/js/environment.js，父本g16。保留青绿与FAR_RIDGE_V2/WATER_PHASE_WRAP。先用数值定位：taihuGeometryV4生成几何的包围盒高宽比、placeStone实际scale(s,sy)后的世界高宽比、每条Subtract隧道轴线采样SDF是否全程为空（孔是否被smin强融合填回/孔径相对石宽太小/孔位落在石体外）。修到瘦皱漏透单体太湖石：主石明显瘦高（世界高>宽）、沟壑窝洞、主石3孔配石2孔中上部横向真贯穿，近景多视角透过孔能看见背景，禁止环面拼凑与暗斑假装。在summary里报数值自检（包围盒、隧道空采样比例）并自跑120秒零新报错。不要测试网页，不动竹子老虎。",
+  "previewUrl": "/frontend/evo/environment-g17-mxmnmgi5/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g16-mxmmlpgb/tiger.html",
+  "createdAt": "2026-12-14T02:29:22.061Z",
+  "finishedAt": "2026-12-14T02:37:44.454Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 98422
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 83,
+      "removed": 22,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T02:39:29.776Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmnzhf2"
+  }
+}

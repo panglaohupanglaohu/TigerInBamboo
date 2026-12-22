@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Some local servers serve index.html directly at the slashless directory.
+    if (/\/TigerMessenger$/.test(location.pathname)) {
+      history.replaceState(history.state, "", location.pathname + "/" + location.search + location.hash);
+    }
+  </script>
   <title>TigerMessenger · 二次元</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
@@ -1660,6 +1666,8 @@
             <button type="button" id="quest-war-go">发动攻击</button>
             <button type="button" id="quest-war-back">召回</button>
           </div>
+          <button type="button" id="dragon-patrol" title="跨区海路连续往返，白鲸湖独立巡游">龙纛十八骑 · 跟随巡游</button>
+          <button type="button" id="dragon-march" title="十二门徒外海 → 旧港湾 → 高山圣城回援 → 书店镇和解" style="background:#842d20;color:#ffdf94;border:1px solid #ba8c38;padding:7px;border-radius:7px;cursor:pointer">龙纛骑士团 · 踏浪远征</button>
           <button type="button" id="quest-war-viking" title="维京远征直奔高山圣城登陆战，龙纛下压">直达圣城战（维京＋龙纛）</button>
           <button type="button" id="quest-war-cam" title="圣城战时镜头自动盯住登陆与龙纛下压的交战处；再点一次回到跟随玩家">观战镜头：开</button>
           <div id="quest-war-status"></div>

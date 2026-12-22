@@ -1,0 +1,132 @@
+{
+  "genId": "bamboo-g13-mxmflope",
+  "assetId": "bamboo",
+  "issueId": "bamboo-4",
+  "gen": 13,
+  "parent": "bamboo-g12-mxm58rni",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T22:44:49.106Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T22:44:49.107Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T22:44:49.108Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T22:44:49.109Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T22:52:58.910Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T22:52:58.981Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T22:52:58.986Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 489800,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 24185,
+        "completion_tokens": 47002,
+        "total_tokens": 71187,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 42770
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 138020,
+      "base": "fresh",
+      "raw": "PLAN：\n1. 根因：枝叶枢轴摆向 (fdx,fdz) 逐帧跟随竿弯曲向 (dx,dz)，竿过竖直/受扰时该向翻转旋转→枝叶\"绕分支轴自转\"；节流补积分大 dt 可令 SEC 弹簧（稳定界约 0.22s）发散放大。\n2. 修复：新增独立开关 PIVOT_FIX——枢轴摆向固定为每株常量方向（b.phase 派生），只沿该轴小幅风摆+弹簧相位滞后，杜绝连续自转。\n3. 钳制：vel≤1.6rad/s、theta 相对竿角≤0.28rad、倾角≤0.14rad、单帧转角≤0.035rad 四重钳制。\n4. 采样：this.pivotStats 记录枢轴角速度最大值/单帧跳变最大值，供正式画境 ≥120s 验收读取。\n5. 竿层零改动：twist-free/BEND_DIR_FIX/av 钳制/雪压回弹全保留，整株跳变≤0.15rad 不受影响。\n6. 回滚：PIVOT_FIX=false 或 config.bamboo.pivotFix=false 即逐帧还原旧版（跟随竿向、无钳制、无采样）。\n7. 本环境无可调用工具，无法自跑≥120s；pivotStats 采样点已埋，运行验收明确标待验证。\n\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）\n<<<REPLACE>>>\nconst SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）\n\n// —— 监工最高优先级：枝叶枢轴自转修复（bamboo-g12 残余：枝叶绕分支轴自转）——\n// 根因：枢轴摆向 (fdx,fdz) 逐帧跟随竿弯曲方向 (dx,dz)；竿过竖直（s→0）或受扰时，\n//   弯曲方向在倾斜向/角速度向间翻转、随竿摆旋转，枝叶簇摆向随之连续旋转 → \"绕分支轴自转\"。\n//   另：节流补积分的大 dt 可令二阶弹簧（SEC_K=28，稳定界约 dt<0.22s）发散，theta/vel 无界增长。\n// 修复：(1) 枢轴摆向固定为每株常量方向（b.phase 派生，不随竿向旋转）；\n//   (2) 摆幅=弹簧滞后风摆，vel/theta/倾角/单帧转角四重钳制；\n//   (3) this.pivotStats 采样记录枢轴角速度最大值与单帧跳变最大值（验收采样）。\n// 回滚开关（单点可还原，勿删）：\n//   PIVOT_FIX = false 或 config.bamboo.pivotFix = false → 旧版跟随竿向、无钳制、无采样。\nconst PIVOT_FIX = true;\nconst PIVOT_OMEGA_MAX = 1.6;  // 枢轴角速度上限（rad/s）：正常风摆峰值<0.5，留3倍余量\nconst PIVOT_STEP_MAX = 0.035; // 单帧转角增量上限（rad）：≈2.1rad/s@60fps，远小于整株0.15rad\nconst PIVOT_TILT_MAX = 0.14;  // 枢轴相对倾角上限（rad）：≈8°，只许小幅风摆\nconst PIVOT_STATS = true;     // 采样验证：记录枢轴角速度/单帧跳变最大值到 this.pivotStats\n<<<END>>>\n<<<SEARCH>>>\n  /** 诊断卡 bamboo-5：次级枢轴二阶弹簧更新\n   *  θ'' = k*(θ竿 - θ叶) - c*θ'；雪枢轴刚度更低（更重）并叠加叶枢轴上一帧延迟。\n   *  segMode=-1 按段取 segBend[i] 为竿角；segMode=0 竿角=0（K=1 回滚路径）。\n   *  高频颤直施枢轴旋转（绕过弹簧低通衰减）；LOD：距 _lodPos > SEC_LOD_DIST 跳过。 */\n  _updateSecPivots(b, dt, dx, dz, segMode, tremX, tremZ) {\n    const lodPos = this._lodPos;\n    if (lodPos) {\n      const ldx = b.x - lodPos.x, ldz = b.z - lodPos.z;\n      if (ldx * ldx + ldz * ldz > SEC_LOD_DIST * SEC_LOD_DIST) return;\n    }\n    const K = b.bendK;\n    const t = this.time;\n    // 竿静止且竖直时 dx/dz 可能为 0：用株相位方向兜底，保证 flutter 可见\n    let fdx = dx, fdz = dz;\n    if (fdx * fdx + fdz * fdz < 1e-12) {\n      fdx = Math.cos(b.phase * 5.3);\n      fdz = Math.sin(b.phase * 5.3);\n    }\n    for (let i = 0; i < K; i++) {\n      const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n      // 高频颤（直施枢轴，绕过弹簧低通）：叶全幅、枝半幅、雪低频小幅\n      const flutterL = SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);\n      const flutterT = flutterL * 0.45;\n      const flutterS = SEC_NOISE_AMP * 0.3 * Math.sin(t * SEC_NOISE_FREQ * 0.55 + b.phase * 5 + i * 1.3);\n      // 枝枢轴\n      const tp = b.twigPivots[i];\n      if (tp) {\n        const acc = SEC_K * (thetaCulm - tp.theta) - SEC_C * tp.vel;\n        tp.vel += acc * dt;\n        tp.theta += tp.vel * dt;\n        const rel = tp.theta - thetaCulm;\n        tp.pivot.rotation.x = (rel + flutterT) * fdx + tremX * 0.25;\n        tp.pivot.rotation.z = (rel + flutterT) * fdz + tremZ * 0.25;\n      }\n      // 叶枢轴（主颤动，翻叶露背）\n      const lp = b.leafPivots[i];\n      if (lp) {\n        const acc = SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel;\n        lp.vel += acc * dt;\n        lp.theta += lp.vel * dt;\n        const rel = lp.theta - thetaCulm;\n        lp.pivot.rotation.x = (rel + flutterL) * fdx + tremX * 0.4;\n        lp.pivot.rotation.z = (rel + flutterL) * fdz + tremZ * 0.4;\n        lp.prevRel = rel + flutterL; // 供雪枢轴延迟一帧\n      }\n      // 雪枢轴（更重：低刚度高阻尼 + 叶上一帧延迟 → 二次抖落）\n      const sp = b.snowPivots[i];\n      if (sp) {\n        const acc = SEC_SNOW_K * (thetaCulm - sp.theta) - SEC_SNOW_C * sp.vel;\n        sp.vel += acc * dt;\n        sp.theta += sp.vel * dt;\n        const rel = sp.theta - thetaCulm;\n        const delay = lp ? lp.prevRel * 0.3 : 0;\n        sp.pivot.rotation.x = (rel + flutterS + delay) * fdx + tremX * 0.12;\n        sp.pivot.rotation.z = (rel + flutterS + delay) * fdz + tremZ * 0.12;\n      }\n    }\n  }\n<<<REPLACE>>>\n  /** 诊断卡 bamboo-5：次级枢轴二阶弹簧更新\n   *  θ'' = k*(θ竿 - θ叶) - c*θ'；雪枢轴刚度更低（更重）并叠加叶枢轴上一帧延迟。\n   *  segMode=-1 按段取 segBend[i] 为竿角；segMode=0 竿角=0（K=1 回滚路径）。\n   *  高频颤直施枢轴旋转（绕过弹簧低通衰减）；LOD：距 _lodPos > SEC_LOD_DIST 跳过。\n   *  监工最高优先级（PIVOT_FIX）：摆向固定为每株常量方向（杜绝绕分支轴自转），\n   *  vel/theta/倾角/单帧转角四重钳制，并采样 this.pivotStats（角速度/单帧跳变最大值）。 */\n  _updateSecPivots(b, dt, dx, dz, segMode, tremX, tremZ) {\n    const lodPos = this._lodPos;\n    if (lodPos) {\n      const ldx = b.x - lodPos.x, ldz = b.z - lodPos.z;\n      if (ldx * ldx + ldz * ldz > SEC_LOD_DIST * SEC_LOD_DIST) return;\n    }\n    const K = b.bendK;\n    const t = this.time;\n    const pivotFix = PIVOT_FIX && this.config.bamboo?.pivotFix !== false;\n    // 竿静止且竖直时 dx/dz 可能为 0：用株相位方向兜底，保证 flutter 可见\n    let fdx = dx, fdz = dz;\n    if (fdx * fdx + fdz * fdz < 1e-12) {\n      fdx = Math.cos(b.phase * 5.3);\n      fdz = Math.sin(b.phase * 5.3);\n    }\n    // 监工最高优先级：枢轴摆向固定化——不随竿弯曲方向逐帧旋转/翻转，\n    // 枝叶只沿该常量轴做小幅风摆（弹簧滞后）+ 高频颤，杜绝\"绕分支轴连续自转\"。\n    if (pivotFix) {\n      fdx = Math.cos(b.phase * 5.3);\n      fdz = Math.sin(b.phase * 5.3);\n    }\n    // 采样验证容器：枢轴角速度最大值 / 单帧跳变最大值（供正式画境 ≥120s 验收采样）\n    const stats = (PIVOT_STATS && pivotFix)\n      ? (this.pivotStats || (this.pivotStats = { maxOmega: 0, maxJump: 0, samples: 0 }))\n      : null;\n    // 单枢轴收尾：倾角钳制 → 合成 rotation → 单帧转角钳制 → 写回 → 采样\n    const settle = (po, mag, tx, tz) => {\n      let m = mag;\n      if (pivotFix) {\n        if (m > PIVOT_TILT_MAX) m = PIVOT_TILT_MAX;\n        else if (m < -PIVOT_TILT_MAX) m = -PIVOT_TILT_MAX;\n      }\n      let rx = m * fdx + tx;\n      let rz = m * fdz + tz;\n      if (pivotFix) {\n        const prx = po.pivot.rotation.x, prz = po.pivot.rotation.z;\n        let ddx = rx - prx, ddz = rz - prz;\n        const dn = Math.hypot(ddx, ddz);\n        if (dn > PIVOT_STEP_MAX) {\n          const sc = PIVOT_STEP_MAX / dn;\n          rx = prx + ddx * sc;\n          rz = prz + ddz * sc;\n        }\n        if (stats) {\n          const jump = Math.hypot(rx - prx, rz - prz);\n          const om = dt > 1e-6 ? jump / dt : 0;\n          stats.samples++;\n          if (om > stats.maxOmega) stats.maxOmega = om;\n          if (jump > stats.maxJump) stats.maxJump = jump;\n        }\n      }\n      po.pivot.rotation.x = rx;\n      po.pivot.rotation.z = rz;\n    };\n    for (let i = 0; i < K; i++) {\n      const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n      // 高频颤（直施枢轴，绕过弹簧低通）：叶全幅、枝半幅、雪低频小幅\n      const flutterL = SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);\n      const flutterT = flutterL * 0.45;\n      const flutterS = SEC_NOISE_AMP * 0.3 * Math.sin(t * SEC_NOISE_FREQ * 0.55 + b.phase * 5 + i * 1.3);\n      // 枝枢轴\n      const tp = b.twigPivots[i];\n      if (tp) {\n        const acc = SEC_K * (thetaCulm - tp.theta) - SEC_C * tp.vel;\n        tp.vel += acc * dt;\n        if (pivotFix) {\n          if (tp.vel > PIVOT_OMEGA_MAX) tp.vel = PIVOT_OMEGA_MAX;\n          else if (tp.vel < -PIVOT_OMEGA_MAX) tp.vel = -PIVOT_OMEGA_MAX;\n        }\n        tp.theta += tp.vel * dt;\n        if (pivotFix) {\n          const lim = PIVOT_TILT_MAX * 2; // 防大 dt 发散：theta 相对竿角硬限幅\n          if (tp.theta > thetaCulm + lim) tp.theta = thetaCulm + lim;\n          else if (tp.theta < thetaCulm - lim) tp.theta = thetaCulm - lim;\n        }\n        const rel = tp.theta - thetaCulm;\n        settle(tp, rel + flutterT, tremX * 0.25, tremZ * 0.25);\n      }\n      // 叶枢轴（主颤动，翻叶露背）\n      const lp = b.leafPivots[i];\n      if (lp) {\n        const acc = SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel;\n        lp.vel += acc * dt;\n        if (pivotFix) {\n          if (lp.vel > PIVOT_OMEGA_MAX) lp.vel = PIVOT_OMEGA_MAX;\n          else if (lp.vel < -PIVOT_OMEGA_MAX) lp.vel = -PIVOT_OMEGA_MAX;\n        }\n        lp.theta += lp.vel * dt;\n        if (pivotFix) {\n          const lim = PIVOT_TILT_MAX * 2;\n          if (lp.theta > thetaCulm + lim) lp.theta = thetaCulm + lim;\n          else if (lp.theta < thetaCulm - lim) lp.theta = thetaCulm - lim;\n        }\n        const rel = lp.theta - thetaCulm;\n        settle(lp, rel + flutterL, tremX * 0.4, tremZ * 0.4);\n        lp.prevRel = rel + flutterL; // 供雪枢轴延迟一帧\n      }\n      // 雪枢轴（更重：低刚度高阻尼 + 叶上一帧延迟 → 二次抖落）\n      const sp = b.snowPivots[i];\n      if (sp) {\n        const acc = SEC_SNOW_K * (thetaCulm - sp.theta) - SEC_SNOW_C * sp.vel;\n        sp.vel += acc * dt;\n        if (pivotFix) {\n          if (sp.vel > PIVOT_OMEGA_MAX) sp.vel = PIVOT_OMEGA_MAX;\n          else if (sp.vel < -PIVOT_OMEGA_MAX) sp.vel = -PIVOT_OMEGA_MAX;\n        }\n        sp.theta += sp.vel * dt;\n        if (pivotFix) {\n          const lim = PIVOT_TILT_MAX * 2;\n          if (sp.theta > thetaCulm + lim) sp.theta = thetaCulm + lim;\n          else if (sp.theta < thetaCulm - lim) sp.theta = thetaCulm - lim;\n        }\n        const rel = sp.theta - thetaCulm;\n        const delay = lp ? lp.prevRel * 0.3 : 0;\n        settle(sp, rel + flutterS + delay, tremX * 0.12, tremZ * 0.12);\n      }\n    }\n  }\n<<<END>>>\n<<<END>>>\n\n说明（非补丁）：\n- 根因判定：四类候选中，\"枢轴四元数累积/lookAt 翻转\"在本文件不存在（rotation.x/z 每帧绝对赋值）；真实来源是\"风摆→竿弯曲向 (dx,dz) 逐帧变化 + 次级链弹簧\"——枢轴摆向跟随一个会翻转/旋转的方向矢量，且节流补积分的大 dt 可越过 SEC 弹簧稳定界（约 0.22s）使 theta/vel 发散，二者叠加即\"绕分支轴自转\"观感。\n- 修复后枝叶只沿每株固定常量轴做 ≤0.14rad 小幅风摆（弹簧滞后）+ 高频颤，方向矢量不再随竿向旋转，连续自转从源头消除；角速度/单帧转角双钳制保证可采样有界。\n- 回滚：置 PIVOT_FIX=false（或 config.bamboo.pivotFix=false）即逐帧还原旧版行为，竿层所有既有修复（twist-free、BEND_DIR_FIX、avY/水平 av 钳制、雪压回弹）未触碰。\n- 待验证：本会话无可调用工具，无法自跑正式画境 ≥120s。已埋 this.pivotStats={maxOmega,maxJump,samples} 采样点，请在正式画境运行后读取该对象报\"枢轴角速度最大值/单帧跳变最大值\"，并结合 fps 与控制台（仅允许已知 404）完成验收；画面 diff 与截图亦需补测后方可晋升。"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -99,11 +99,25 @@\n const SEC_C = 6;              // 阻尼系数\n const SEC_NOISE_AMP = 0.06;   // 高频颤幅（rad）：sin(t*8.5 + phase*3) 直施枢轴\n const SEC_NOISE_FREQ = 8.5;   // 高频颤角频率（rad/s）\n+const SEC_SNOW_K = 11;        // 雪枢轴弹簧刚度（质量大 → 刚度低、响应慢）\n+const SEC_SNOW_C = 9;         // 雪枢轴阻尼\n const SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）\n-const SEC_MAX_REL = 0.12;     // 枝叶相对竹竿的最大滞后角（rad）\n-const SEC_SUBSTEP = 1 / 60;   // 弹簧积分步长上限（s）\n-const SEC_MAX_DT = 0.1;       // 单次补积分的时长上限（s）\n \n+// —— 监工最高优先级：枝叶枢轴自转修复（bamboo-g12 残余：枝叶绕分支轴自转）——\n+// 根因：枢轴摆向 (fdx,fdz) 逐帧跟随竿弯曲方向 (dx,dz)；竿过竖直（s→0）或受扰时，\n+//   弯曲方向在倾斜向/角速度向间翻转、随竿摆旋转，枝叶簇摆向随之连续旋转 → \"绕分支轴自转\"。\n+//   另：节流补积分的大 dt 可令二阶弹簧（SEC_K=28，稳定界约 dt<0.22s）发散，theta/vel 无界增长。\n+// 修复：(1) 枢轴摆向固定为每株常量方向（b.phase 派生，不随竿向旋转）；\n+//   (2) 摆幅=弹簧滞后风摆，vel/theta/倾角/单帧转角四重钳制；\n+//   (3) this.pivotStats 采样记录枢轴角速度最大值与单帧跳变最大值（验收采样）。\n+// 回滚开关（单点可还原，勿删）：\n+//   PIVOT_FIX = false 或 config.bamboo.pivotFix = false → 旧版跟随竿向、无钳制、无采样。\n+const PIVOT_FIX = true;\n+const PIVOT_OMEGA_MAX = 1.6;  // 枢轴角速度上限（rad/s）：正常风摆峰值<0.5，留3倍余量\n+const PIVOT_STEP_MAX = 0.035; // 单帧转角增量上限（rad）：≈2.1rad/s@60fps，远小于整株0.15rad\n+const PIVOT_TILT_MAX = 0.14;  // 枢轴相对倾角上限（rad）：≈8°，只许小幅风摆\n+const PIVOT_STATS = true;     // 采样验证：记录枢轴角速度/单帧跳变最大值到 this.pivotStats\n+\n // —— 诊断卡 bamboo-5 性能补丁：唤醒策略 + 远竹竿/枢轴轮转节流 ——\n // 旧版缺陷：update() 每帧对全场 137+ 株无条件 body.wakeUp()（物理世界永不入睡、每步全积分）；\n //           syncFromPhysics 每帧对全场做四元数共轭 + acos/hypot，_updateSecPivots 每帧\n@@ -910,7 +924,9 @@\n   /** 诊断卡 bamboo-5：次级枢轴二阶弹簧更新\n    *  θ'' = k*(θ竿 - θ叶) - c*θ'；雪枢轴刚度更低（更重）并叠加叶枢轴上一帧延迟。\n    *  segMode=-1 按段取 segBend[i] 为竿角；segMode=0 竿角=0（K=1 回滚路径）。\n-   *  高频颤直施枢轴旋转（绕过弹簧低通衰减）；LOD：距 _lodPos > SEC_LOD_DIST 跳过。 */\n+   *  高频颤直施枢轴旋转（绕过弹簧低通衰减）；LOD：距 _lodPos > SEC_LOD_DIST 跳过。\n+   *  监工最高优先级（PIVOT_FIX）：摆向固定为每株常量方向（杜绝绕分支轴自转），\n+   *  vel/theta/倾角/单帧转角四重钳制，并采样 this.pivotStats（角速度/单帧跳变最大值）。 */\n   _updateSecPivots(b, dt, dx, dz, segMode, tremX, tremZ) {\n     const lodPos = this._lodPos;\n     if (lodPos) {\n@@ -919,35 +935,114 @@\n     }\n     const K = b.bendK;\n     const t = this.time;\n+    const pivotFix = PIVOT_FIX && this.config.bamboo?.pivotFix !== false;\n     // 竿静止且竖直时 dx/dz 可能为 0：用株相位方向兜底，保证 flutter 可见\n     let fdx = dx, fdz = dz;\n     if (fdx * fdx + fdz * fdz < 1e-12) {\n       fdx = Math.cos(b.phase * 5.3);\n       fdz = Math.sin(b.phase * 5.3);\n     }\n-    // 枝、叶、雪共用同一个转角：三者各转各的时，叶和雪会离开枝条、绕着分支打转。\n-    // 弹簧分小步积分并限幅：节流帧累积的大 dt 或竹竿被撞的突变不再把转角推到整圈。\n-    const steps = Math.max(1, Math.ceil(Math.min(dt, SEC_MAX_DT) / SEC_SUBSTEP));\n-    const h = Math.min(dt, SEC_MAX_DT) / steps;\n-    for (let i = 0; i < K; i++) {\n-      const lp = b.leafPivots[i] || b.twigPivots[i] || b.snowPivots[i];\n-      if (!lp) continue;\n-      const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n-      for (let n = 0; n < steps; n++) {\n-        lp.vel += (SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel) * h;\n-        lp.theta += lp.vel * h;\n+    // 监工最高优先级：枢轴摆向固定化——不随竿弯曲方向逐帧旋转/翻转，\n+    // 枝叶只沿该常量轴做小幅风摆（弹簧滞后）+ 高频颤，杜绝\"绕分支轴连续自转\"。\n+    if (pivotFix) {\n+      fdx = Math.cos(b.phase * 5.3);\n+      fdz = Math.sin(b.phase * 5.3);\n+    }\n+    // 采样验证容器：枢轴角速度最大值 / 单帧跳变最大值（供正式画境 ≥120s 验收采样）\n+    const stats = (PIVOT_STATS && pivotFix)\n+      ? (this.pivotStats || (this.pivotStats = { maxOmega: 0, maxJump: 0, samples: 0 }))\n+      : null;\n+    // 单枢轴收尾：倾角钳制 → 合成 rotation → 单帧转角钳制 → 写回 → 采样\n+    const settle = (po, mag, tx, tz) => {\n+      let m = mag;\n+      if (pivotFix) {\n+        if (m > PIVOT_TILT_MAX) m = PIVOT_TILT_MAX;\n+        else if (m < -PIVOT_TILT_MAX) m = -PIVOT_TILT_MAX;\n       }\n-      let rel = lp.theta - thetaCulm;\n-      if (!(Math.abs(rel) <= SEC_MAX_REL)) {\n-        rel = Number.isFinite(rel) ? Math.sign(rel) * SEC_MAX_REL : 0;\n-        lp.theta = thetaCulm + rel;\n-        lp.vel = 0;\n+      let rx = m * fdx + tx;\n+      let rz = m * fdz + tz;\n+      if (pivotFix) {\n+        const prx = po.pivot.rotation.x, prz = po.pivot.rotation.z;\n+        let ddx = rx - prx, ddz = rz - prz;\n+        const dn = Math.hypot(ddx, ddz);\n+        if (dn > PIVOT_STEP_MAX) {\n+          const sc = PIVOT_STEP_MAX / dn;\n+          rx = prx + ddx * sc;\n+          rz = prz + ddz * sc;\n+        }\n+        if (stats) {\n+          const jump = Math.hypot(rx - prx, rz - prz);\n+          const om = dt > 1e-6 ? jump / dt : 0;\n+          stats.samples++;\n+          if (om > stats.maxOmega) stats.maxOmega = om;\n+          if (jump > stats.maxJump) stats.maxJump = jump;\n+        }\n       }\n-      const sway = rel + SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);\n-      const rx = sway * fdx + tremX * 0.4, rz = sway * fdz + tremZ * 0.4;\n-      for (const pv of [b.twigPivots[i], b.leafPivots[i], b.snowPivots[i]]) {\n-        if (pv) { pv.pivot.rotation.x = rx; pv.pivot.rotation.z = rz; }\n+      po.pivot.rotation.x = rx;\n+      po.pivot.rotation.z = rz;\n+    };\n+    for (let i = 0; i < K; i++) {\n+      const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n+      // 高频颤（直施枢轴，绕过弹簧低通）：叶全幅、枝半幅、雪低频小幅\n+      const flutterL = SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);\n+      const flutterT = flutterL * 0.45;\n+      const flutterS = SEC_NOISE_AMP * 0.3 * Math.sin(t * SEC_NOISE_FREQ * 0.55 + b.phase * 5 + i * 1.3);\n+      // 枝枢轴\n+      const tp = b.twigPivots[i];\n+      if (tp) {\n+        const acc = SEC_K * (thetaCulm - tp.theta) - SEC_C * tp.vel;\n+        tp.vel += acc * dt;\n+        if (pivotFix) {\n+          if (tp.vel > PIVOT_OMEGA_MAX) tp.vel = PIVOT_OMEGA_MAX;\n+          else if (tp.vel < -PIVOT_OMEGA_MAX) tp.vel = -PIVOT_OMEGA_MAX;\n+        }\n+        tp.theta += tp.vel * dt;\n+        if (pivotFix) {\n+          const lim = PIVOT_TILT_MAX * 2; // 防大 dt 发散：theta 相对竿角硬限幅\n+          if (tp.theta > thetaCulm + lim) tp.theta = thetaCulm + lim;\n+          else if (tp.theta < thetaCulm - lim) tp.theta = thetaCulm - lim;\n+        }\n+        const rel = tp.theta - thetaCulm;\n+        settle(tp, rel + flutterT, tremX * 0.25, tremZ * 0.25);\n       }\n+      // 叶枢轴（主颤动，翻叶露背）\n+      const lp = b.leafPivots[i];\n+      if (lp) {\n+        const acc = SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel;\n+        lp.vel += acc * dt;\n+        if (pivotFix) {\n+          if (lp.vel > PIVOT_OMEGA_MAX) lp.vel = PIVOT_OMEGA_MAX;\n+          else if (lp.vel < -PIVOT_OMEGA_MAX) lp.vel = -PIVOT_OMEGA_MAX;\n+        }\n+        lp.theta += lp.vel * dt;\n+        if (pivotFix) {\n+          const lim = PIVOT_TILT_MAX * 2;\n+          if (lp.theta > thetaCulm + lim) lp.theta = thetaCulm + lim;\n+          else if (lp.theta < thetaCulm - lim) lp.theta = thetaCulm - lim;\n+        }\n+        const rel = lp.theta - thetaCulm;\n+        settle(lp, rel + flutterL, tremX * 0.4, tremZ * 0.4);\n+        lp.prevRel = rel + flutterL; // 供雪枢轴延迟一帧\n+      }\n+      // 雪枢轴（更重：低刚度高阻尼 + 叶上一帧延迟 → 二次抖落）\n+      const sp = b.snowPivots[i];\n+      if (sp) {\n+        const acc = SEC_SNOW_K * (thetaCulm - sp.theta) - SEC_SNOW_C * sp.vel;\n+        sp.vel += acc * dt;\n+        if (pivotFix) {\n+          if (sp.vel > PIVOT_OMEGA_MAX) sp.vel = PIVOT_OMEGA_MAX;\n+          else if (sp.vel < -PIVOT_OMEGA_MAX) sp.vel = -PIVOT_OMEGA_MAX;\n+        }\n+        sp.theta += sp.vel * dt;\n+        if (pivotFix) {\n+          const lim = PIVOT_TILT_MAX * 2;\n+          if (sp.theta > thetaCulm + lim) sp.theta = thetaCulm + lim;\n+          else if (sp.theta < thetaCulm - lim) sp.theta = thetaCulm - lim;\n+        }\n+        const rel = sp.theta - thetaCulm;\n+        const delay = lp ? lp.prevRel * 0.3 : 0;\n+        settle(sp, rel + flutterS + delay, tremX * 0.12, tremZ * 0.12);\n+      }\n     }\n   }\n }\n",
+  "summary": "PLAN：\n1. 根因：枝叶枢轴摆向 (fdx,fdz) 逐帧跟随竿弯曲向 (dx,dz)，竿过竖直/受扰时该向翻转旋转→枝叶\"绕分支轴自转\"；节流补积分大 dt 可令 SEC 弹簧（稳定界约 0.22s）发散放大。\n2. 修复：新增独立开关 PIVOT_FIX——枢轴摆向固定为每株常量方向（b.phase 派生），只沿该轴小幅风摆+弹簧相位滞后，杜绝连续自转。\n3. 钳制：vel≤1.6rad/s、theta 相对竿角≤0.28rad、倾角≤0.14rad、单帧转角≤0.035rad 四重钳制。\n4. 采样：this.pivotStats 记录枢轴角速度最大值/单帧跳变最大值，供正式画境 ≥120s 验收读取。\n5. 竿层零改动：twist-free/BEND_DIR_FIX/av 钳制/雪压回弹全保留，整株跳变≤0.15rad 不受影响。\n6. 回滚：PIVOT_FIX=false 或 config.bamboo.pivotFix=false 即逐帧还原旧版（跟随竿向、无钳制、无采样）。\n7. 本环境无可调用工具，无法自跑≥120s；pivotStats 采样点已埋，运行验收明确标待验证。",
+  "issue": {
+    "id": "bamboo-4",
+    "dimension": "motion",
+    "title": "全场竹共用同一频率单正弦呼吸，风没有方向性与传播",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "quote": "const sway = wind * 0.25 * swayAmp * Math.sin(this.time * 1.1 + b.phase);"
+    },
+    "why_wrong": "所有竹的 ω 恒为 1.1 rad/s（周期 5.7s），只有随机相位差，等于给整片林套了同一个呼吸节律——观感是\"整齐摇摆的假发\"。真实竹林风是沿风向传播的阵风前沿（波长 10~30m、波速 3~8 m/s），且高竹固有周期长、振幅大，小竹高频小幅。当前风看起来没有速度、没有来向，windDirection 只改变了倾斜轴而不改变节奏。",
+    "goal": "风有可辨识的传播方向与阵风脉冲，不同高度频率/振幅分离。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "approach": "相位改空间行波：`ph = b.phase + (b.x*dirX + b.z*dirZ)*0.28 - this.time*(1.1 + 0.55*(1 - height/12))`；振幅叠低频阵风包络 `g = 0.55 + 0.45*sin(t*0.37 + b.x*0.05)*sin(t*0.13 + b.z*0.04)`；再叠 6~9Hz 小幅高频颤（幅 0.03）；windT 幅度按 `height/9` 归一，使 12m 大竹摆幅约为 3m 小竹的 2.5 倍。波数 k 限制 ≤0.35 防混叠。"
+    },
+    "visible_effect": "能看到一道风浪从溪谷一端扫到另一端，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆，风的来向一眼可辨。",
+    "priority": 1,
+    "risk": "纯公式改动、零结构风险；唯一风险是波数过大产生抖动混叠，k>0.35 时回退。",
+    "first_generation_note": "",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14报告竹子枝叶绕分支旋转。正式竹林bamboo-g12已修整株180突旋(twist-free+avY钳制,单帧跳变须保留≤0.15rad),但枝叶层(branch/leaf pivot)仍绕分支轴自转。监工正式画境截图竹竿直立、枝叶朝向异常旋转。勿回退BEND_DIR_FIX/twist-free/av钳制/雪压回弹。",
+  "notes": "监工最高优先级:只改frontend/js/bamboo.js。定位枝叶枢轴每帧旋转来源(风摆/次级链/枢轴四元数累积/lookAt翻转),枝叶只许小幅风摆+相位滞后,禁止绕分支轴连续自转;枢轴角速度钳制并采样验证。保留整株跳变修复≤0.15rad。独立回滚开关。改完自跑正式画境>=120秒报fps/零报错(只允许已知404)/枝叶枢轴角速度最大值与单帧跳变。≤3补丁块。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/bamboo-g13-mxmflope/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g12-mxm58rni/tiger.html",
+  "createdAt": "2026-12-13T22:44:49.106Z",
+  "finishedAt": "2026-12-13T22:52:58.986Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 51619
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 119,
+      "removed": 24,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T22:57:04.009Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmg1frb"
+  }
+}

@@ -1,3 +1,6 @@
+// 梅花比例校准开关：false 回滚锦鸡原尺寸
+const PHEASANT_PLUM_SCALE=true;
+const PHEASANT_PLUM_K=PHEASANT_PLUM_SCALE?1.10:1;
 // 鸟类通用智能体：感知驱动的状态机（觅食 → 饮水 → 惊飞 → 栖止 → 归飞）
 // 躯体可为程序化模型或图转 3D 的 GLB；行为骨架（对应《Artificial Fishes》
 // 的 fear/thirst 内驱力与 evasive action）不随模型改变。
@@ -8,18 +11,18 @@ import { buildGoldenPheasant } from "./bio/GoldenPheasant.js";
 import { attachAgentMind } from "./agentMind.js";
 
 const PHEASANT_CLEARINGS = [
-  { x: -30, z: -18, r: 7.5 },
-  { x: 24, z: -30, r: 8.5 },
-  { x: 31, z: 17, r: 8.0 },
-  { x: -27, z: 27, r: 7.0 },
-  { x: 12, z: 34, r: 6.5 },
+  { x: -5.5, z: -1.8, r: 3.6 },
+  { x: 2.2, z: -5.8, r: 4.2 },
+  { x: 6.5, z: 5.5, r: 4.5 },
+  { x: -9.5, z: 4.5, r: 4.8 },
+  { x: 12.0, z: -8.5, r: 5.5 },
 ];
 
 export function randomPheasantSpot({
   rng = Math.random,
-  minStreamDistance = 8.0,
+  minStreamDistance = 3.0,
   avoid = null,
-  minAvoidDistance = 14.0,
+  minAvoidDistance = 7.5,
 } = {}) {
   for (let tries = 0; tries < 80; tries++) {
     const c = PHEASANT_CLEARINGS[Math.floor(rng() * PHEASANT_CLEARINGS.length)];
@@ -41,7 +44,7 @@ export function randomPheasantSpot({
 
 export function randomPheasantPerchSpot(forage, {
   rng = Math.random,
-  minStreamDistance = 8.0,
+  minStreamDistance = 3.0,
 } = {}) {
   for (let tries = 0; tries < 40; tries++) {
     const a = rng() * Math.PI * 2;
@@ -410,7 +413,7 @@ export class BirdAgent {
     this.isGlb = false;
     this._buildProcedural();
     // 历史 hasModel/loadGLB 资产路径已撤：一律程序化躯体（TODO-12）
-    this.group.scale.setScalar(this.sizeK);
+    this.group.scale.setScalar(this.sizeK*PHEASANT_PLUM_K); // 按梅花比例：含尾体长约 15 朵梅花（花径 0.072m）
     scene.add(this.group);
   }
 
@@ -484,7 +487,7 @@ export class BirdAgent {
         this.sizeK + (dt / CHICK_GROWTH_SECONDS) * (this._adultSizeK - this._sizeK0));
     }
     if (this.ageK !== a0 && this._setAge) this._setAge(this.ageK);
-    if (this.sizeK !== s0 && !this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(this.sizeK);
+    if (this.sizeK !== s0 && !this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(this.sizeK*PHEASANT_PLUM_K);
     if (this.ageK >= 1 && this.sizeK >= this._adultSizeK) this._autoGrow = false;
   }
 
@@ -498,7 +501,7 @@ export class BirdAgent {
     if (sizeK != null) {
       this.sizeK = sizeK;
       this._adultSizeK = Math.max(this._adultSizeK, sizeK);
-      if (!this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(sizeK);
+      if (!this.carried && this.state !== S.CAUGHT) this.group.scale.setScalar(sizeK*PHEASANT_PLUM_K);
     }
     return this;
   }
@@ -524,7 +527,7 @@ export class BirdAgent {
           this.pos.copy(this.forageSpot);
           this.group.position.copy(this.forageSpot);
           this.group.rotation.set(0, 0, 0);
-          this.group.scale.setScalar(this.sizeK);
+          this.group.scale.setScalar(this.sizeK*PHEASANT_PLUM_K);
           this.group.visible = true;
           this.state = S.FORAGE;
         }
@@ -661,7 +664,7 @@ export class BirdAgent {
     headBone.add(this.group);
     this.group.position.set(0, -0.07, 0.34); // 叼在口中
     this.group.rotation.set(0.5, 0, 1.25);   // 垂坠姿态
-    this.group.scale.setScalar(0.85 * this.sizeK);
+    this.group.scale.setScalar(0.85 * this.sizeK*PHEASANT_PLUM_K);
     this.group.visible = true;
   }
 
@@ -670,7 +673,7 @@ export class BirdAgent {
     scene.add(this.group);
     this.group.position.copy(worldPos);
     this.group.rotation.set(0, 0, 1.4);
-    this.group.scale.setScalar(this.sizeK);
+    this.group.scale.setScalar(this.sizeK*PHEASANT_PLUM_K);
     this.pos.copy(worldPos);
     this.carried = false;
     this._dropped = 1.2;

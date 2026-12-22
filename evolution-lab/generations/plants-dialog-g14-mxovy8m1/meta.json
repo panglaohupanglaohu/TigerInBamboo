@@ -1,0 +1,154 @@
+{
+  "genId": "plants-dialog-g14-mxovy8m1",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-1",
+  "gen": 14,
+  "parent": "plants-dialog-g13-mxoqtnuj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-15T15:58:00.985Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-15T15:58:00.988Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-15T15:58:00.989Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-15T15:58:00.991Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-15T15:58:42.311Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-15T15:58:42.425Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-15T15:58:42.431Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 41319,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 41163,
+        "completion_tokens": 2358,
+        "total_tokens": 43521,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 构造器初始化 orchidClumps=[]、orchidSeasonT=0.25（春升段）、_orchidTickAt=-1e9。\n2. _orchidClump：merged 几何 translate(-x,-y0,-z) 后 mesh.position.set(x,y0,z)，登记 clump 表含 phase 错峰。\n3. orchidLeafMat 注入 uSeasonDry uniform，bladeRamp 输出混枯黄褐；shaderFx=false 时 material.color 同步回落。\n4. leafMesh.onBeforeRender chainBeforeRender 串联节流(~150ms)推进季节时钟、更新全丛 scale/花显隐/uSeasonDry/material.color、写 __orchidSeason。\n5. __orchidSummary 追加 season 字段。回滚：ORCHID_DEFAULT=false 一行切回无兰草层。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n    this._calamus(rand, env.streamRocks || []);\n<<<REPLACE>>>\n    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n    this.orchidClumps = [];\n    this.orchidSeasonT = 0.25;\n    this._orchidTickAt = -1e9;\n    this._calamus(rand, env.streamRocks || []);\n<<<END>>>\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n      const merged = BufferGeometryUtils.mergeGeometries(leafGeos);\n      const frame = shoreFrame(x, z);\n      writeReedAnchor(merged, frame, rand() * Math.PI * 2);\n      const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n      mesh.castShadow = true;\n      this.scene.add(mesh);\n    }\n    if (flowerGeos.length) {\n      const merged = BufferGeometryUtils.mergeGeometries(flowerGeos);\n      const frame = shoreFrame(x, z);\n      writeReedAnchor(merged, frame, 0);\n      const mesh = new THREE.Mesh(merged, orchidFlowerMat());\n      this.scene.add(mesh);\n    }\n<<<REPLACE>>>\n      const phase = rand() * Math.PI * 2;\n      const merged = BufferGeometryUtils.mergeGeometries(leafGeos);\n      merged.translate(-x, -y0, -z);\n      const frame = shoreFrame(x, z);\n      writeReedAnchor(merged, frame, phase);\n      const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n      mesh.position.set(x, y0, z);\n      mesh.castShadow = true;\n      this.scene.add(mesh);\n      let fMesh = null;\n      if (flowerGeos.length) {\n        const fm = BufferGeometryUtils.mergeGeometries(flowerGeos);\n        fm.translate(-x, -y0, -z);\n        writeReedAnchor(fm, frame, phase);\n        fMesh = new THREE.Mesh(fm, orchidFlowerMat());\n        fMesh.position.set(x, y0, z);\n        this.scene.add(fMesh);\n      }\n      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase });\n    }\n<<<END>>>\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    try { window.__orchidSummary = _oSum; } catch (_) {}\n  }\n\n  _orchidClump(rand, x, z) {\n<<<REPLACE>>>\n    _oSum.season = { seasonT: this.orchidSeasonT, yearSec: 900 };\n    try { window.__orchidSummary = _oSum; } catch (_) {}\n  }\n\n  _orchidClump(rand, x, z) {\n<<<END>>>\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n      mesh.castShadow = true;\n      this.scene.add(mesh);\n      let fMesh = null;\n<<<REPLACE>>>\n      mesh.castShadow = true;\n      chainBeforeRender(mesh, () => this._tickOrchidSeason());\n      this.scene.add(mesh);\n      let fMesh = null;\n<<<END>>>\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    if (fx) applyBladeFx(_orchidLeaf, { base: 0x1e5c38, mid: 0x3a8f5c, tip: 0x6dbb7a, key: 'orchidLeaf' });\n    // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）\n<<<REPLACE>>>\n    if (fx) applyBladeFx(_orchidLeaf, { base: 0x1e5c38, mid: 0x3a8f5c, tip: 0x6dbb7a, key: 'orchidLeaf' });\n    const _prevOBC = typeof _orchidLeaf.onBeforeCompile === 'function' ? _orchidLeaf.onBeforeCompile : null;\n    const _ownKeyRaw = _orchidLeaf.customProgramCacheKey;\n    const _ownKeyFn = (typeof _ownKeyRaw === 'function') ? _ownKeyRaw.bind(_orchidLeaf) : null;\n    _orchidLeaf.onBeforeCompile = (shader, renderer) => {\n      if (_prevOBC) _prevOBC(shader, renderer);\n      shader.uniforms.uSeasonDry = _orchidSeasonU.uSeasonDry;\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <common>', '#include <common>\\nuniform float uSeasonDry;')\n        .replace('return mix( c, uCTip, smoothstep( 0.50, 0.97, h ) );', 'return mix( mix( c, uCTip, smoothstep( 0.50, 0.97, h ) ), vec3( 0.48, 0.36, 0.18 ), uSeasonDry * 0.72 );');\n    };\n    _orchidLeaf.customProgramCacheKey = () => {\n      let b = 'std';\n      if (_ownKeyFn) { try { const k = _ownKeyFn(); if (typeof k === 'string' && k) b = k; } catch (_) {} }\n      return b + '|seasonDry';\n    };\n    // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）\n<<<END>>>\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n// ---------- 岸芷汀兰材质工厂 ----------\nlet _orchidLeaf = null;\n<<<REPLACE>>>\n// ---------- 岸芷汀兰季节化：共享 uniform + 驱动 ----------\nconst _orchidSeasonU = { uSeasonDry: { value: 0 } };\n\n/** 季节时钟懒读 + vigor 平滑曲线 + 全丛形态/颜色/花显隐更新（~150ms 节流） */\nWaterPlants.prototype._tickOrchidSeason = function () {\n  const nowMs = performance.now();\n  if (nowMs - this._orchidTickAt < 150) return;\n  this._orchidTickAt = nowMs;\n  let worldT;\n  try { worldT = window.__dbg?.engine?.t; } catch (_) {}\n  if (!Number.isFinite(worldT)) worldT = performance.now() * 0.001;\n  const seasonT = ((worldT / 900) % 1 + 1) % 1;\n  this.orchidSeasonT = seasonT;\n  // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变\n  const pi = Math.PI;\n  let vigor;\n  if (seasonT < 0.25) vigor = 0.5 - 0.5 * Math.cos(pi * seasonT / 0.25);\n  else if (seasonT < 0.5) vigor = 1.0;\n  else if (seasonT < 0.75) vigor = 0.5 + 0.5 * Math.cos(pi * (seasonT - 0.5) / 0.25);\n  else vigor = 0.5 * (1 + Math.cos(pi * (seasonT - 0.75) / 0.25));\n  const scaleY = 0.35 + vigor * 1.0;\n  const scaleXZ = 0.6 + vigor * 0.65;\n  const dry = 1 - vigor;\n  const flowerVis = vigor > 0.45;\n  const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;\n  _orchidSeasonU.uSeasonDry.value = dry;\n  const mat = orchidLeafMat(this.shaderFx);\n  if (!this.shaderFx) {\n    const c = new THREE.Color(0x3a8f5c).lerp(new THREE.Color(0x7a6b3a), dry * 0.72);\n    mat.color.copy(c);\n  }\n  for (const cl of this.orchidClumps) {\n    if (!cl.leafMesh) continue;\n    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);\n    if (cl.flowerMesh) {\n      cl.flowerMesh.visible = flowerVis;\n      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);\n    }\n  }\n  let ts = 1;\n  try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}\n  try {\n    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };\n  } catch (_) {}\n};\n\n// ---------- 岸芷汀兰材质工厂 ----------\nlet _orchidLeaf = null;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -134,6 +134,9 @@\n     _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n     this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n+    this.orchidClumps = [];\n+    this.orchidSeasonT = 0.25;\n+    this._orchidTickAt = -1e9;\n     this._calamus(rand, env.streamRocks || []);\n     this._reeds(rand);\n     if (this.orchid) this._orchids(rand);\n@@ -698,6 +701,7 @@\n       }\n     }\n     const _oSum = { clumps: made, leafMin: ORCHID_LEAF_MIN, leafMax: ORCHID_LEAF_MAX, lenMin: ORCHID_LEN_MIN, lenMax: ORCHID_LEN_MAX, flowerP: ORCHID_FLOWER_P, flowerN: ORCHID_FLOWER_N, shoreMin: ORCHID_SHORE_MIN, shoreMax: ORCHID_SHORE_MAX, windAmp: ORCHID_WIND_AMP, windFreq: ORCHID_WIND_FREQ };\n+    _oSum.season = { seasonT: this.orchidSeasonT, yearSec: 900 };\n     try { window.__orchidSummary = _oSum; } catch (_) {}\n   }\n \n@@ -760,19 +764,26 @@\n     }\n     // 合并几何，单次 draw call\n     if (leafGeos.length) {\n+      const phase = rand() * Math.PI * 2;\n       const merged = BufferGeometryUtils.mergeGeometries(leafGeos);\n+      merged.translate(-x, -y0, -z);\n       const frame = shoreFrame(x, z);\n-      writeReedAnchor(merged, frame, rand() * Math.PI * 2);\n+      writeReedAnchor(merged, frame, phase);\n       const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n+      mesh.position.set(x, y0, z);\n       mesh.castShadow = true;\n+      chainBeforeRender(mesh, () => this._tickOrchidSeason());\n       this.scene.add(mesh);\n-    }\n-    if (flowerGeos.length) {\n-      const merged = BufferGeometryUtils.mergeGeometries(flowerGeos);\n-      const frame = shoreFrame(x, z);\n-      writeReedAnchor(merged, frame, 0);\n-      const mesh = new THREE.Mesh(merged, orchidFlowerMat());\n-      this.scene.add(mesh);\n+      let fMesh = null;\n+      if (flowerGeos.length) {\n+        const fm = BufferGeometryUtils.mergeGeometries(flowerGeos);\n+        fm.translate(-x, -y0, -z);\n+        writeReedAnchor(fm, frame, phase);\n+        fMesh = new THREE.Mesh(fm, orchidFlowerMat());\n+        fMesh.position.set(x, y0, z);\n+        this.scene.add(fMesh);\n+      }\n+      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase });\n     }\n   }\n \n@@ -1111,6 +1122,52 @@\n }\n \n // ---------- 材质 ----------\n+// ---------- 岸芷汀兰季节化：共享 uniform + 驱动 ----------\n+const _orchidSeasonU = { uSeasonDry: { value: 0 } };\n+\n+/** 季节时钟懒读 + vigor 平滑曲线 + 全丛形态/颜色/花显隐更新（~150ms 节流） */\n+WaterPlants.prototype._tickOrchidSeason = function () {\n+  const nowMs = performance.now();\n+  if (nowMs - this._orchidTickAt < 150) return;\n+  this._orchidTickAt = nowMs;\n+  let worldT;\n+  try { worldT = window.__dbg?.engine?.t; } catch (_) {}\n+  if (!Number.isFinite(worldT)) worldT = performance.now() * 0.001;\n+  const seasonT = ((worldT / 900) % 1 + 1) % 1;\n+  this.orchidSeasonT = seasonT;\n+  // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变\n+  const pi = Math.PI;\n+  let vigor;\n+  if (seasonT < 0.25) vigor = 0.5 - 0.5 * Math.cos(pi * seasonT / 0.25);\n+  else if (seasonT < 0.5) vigor = 1.0;\n+  else if (seasonT < 0.75) vigor = 0.5 + 0.5 * Math.cos(pi * (seasonT - 0.5) / 0.25);\n+  else vigor = 0.5 * (1 + Math.cos(pi * (seasonT - 0.75) / 0.25));\n+  const scaleY = 0.35 + vigor * 1.0;\n+  const scaleXZ = 0.6 + vigor * 0.65;\n+  const dry = 1 - vigor;\n+  const flowerVis = vigor > 0.45;\n+  const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;\n+  _orchidSeasonU.uSeasonDry.value = dry;\n+  const mat = orchidLeafMat(this.shaderFx);\n+  if (!this.shaderFx) {\n+    const c = new THREE.Color(0x3a8f5c).lerp(new THREE.Color(0x7a6b3a), dry * 0.72);\n+    mat.color.copy(c);\n+  }\n+  for (const cl of this.orchidClumps) {\n+    if (!cl.leafMesh) continue;\n+    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);\n+    if (cl.flowerMesh) {\n+      cl.flowerMesh.visible = flowerVis;\n+      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);\n+    }\n+  }\n+  let ts = 1;\n+  try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}\n+  try {\n+    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };\n+  } catch (_) {}\n+};\n+\n // ---------- 岸芷汀兰材质工厂 ----------\n let _orchidLeaf = null;\n function orchidLeafMat(fx = SHADER_FX_DEFAULT) {\n@@ -1119,6 +1176,21 @@\n       color: 0x3a8f5c, roughness: 0.7, side: THREE.DoubleSide, // 兰草翠绿偏深\n     });\n     if (fx) applyBladeFx(_orchidLeaf, { base: 0x1e5c38, mid: 0x3a8f5c, tip: 0x6dbb7a, key: 'orchidLeaf' });\n+    const _prevOBC = typeof _orchidLeaf.onBeforeCompile === 'function' ? _orchidLeaf.onBeforeCompile : null;\n+    const _ownKeyRaw = _orchidLeaf.customProgramCacheKey;\n+    const _ownKeyFn = (typeof _ownKeyRaw === 'function') ? _ownKeyRaw.bind(_orchidLeaf) : null;\n+    _orchidLeaf.onBeforeCompile = (shader, renderer) => {\n+      if (_prevOBC) _prevOBC(shader, renderer);\n+      shader.uniforms.uSeasonDry = _orchidSeasonU.uSeasonDry;\n+      shader.fragmentShader = shader.fragmentShader\n+        .replace('#include <common>', '#include <common>\\nuniform float uSeasonDry;')\n+        .replace('return mix( c, uCTip, smoothstep( 0.50, 0.97, h ) );', 'return mix( mix( c, uCTip, smoothstep( 0.50, 0.97, h ) ), vec3( 0.48, 0.36, 0.18 ), uSeasonDry * 0.72 );');\n+    };\n+    _orchidLeaf.customProgramCacheKey = () => {\n+      let b = 'std';\n+      if (_ownKeyFn) { try { const k = _ownKeyFn(); if (typeof k === 'string' && k) b = k; } catch (_) {} }\n+      return b + '|seasonDry';\n+    };\n     // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）\n     injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: 0 });\n   }\n",
+  "summary": "PLAN:\n1. 构造器初始化 orchidClumps=[]、orchidSeasonT=0.25（春升段）、_orchidTickAt=-1e9。\n2. _orchidClump：merged 几何 translate(-x,-y0,-z) 后 mesh.position.set(x,y0,z)，登记 clump 表含 phase 错峰。\n3. orchidLeafMat 注入 uSeasonDry uniform，bladeRamp 输出混枯黄褐；shaderFx=false 时 material.color 同步回落。\n4. leafMesh.onBeforeRender chainBeforeRender 串联节流(~150ms)推进季节时钟、更新全丛 scale/花显隐/uSeasonDry/material.color、写 __orchidSeason。\n5. __orchidSummary 追加 season 字段。回滚：ORCHID_DEFAULT=false 一行切回无兰草层。",
+  "issue": {
+    "id": "plants-dialog-1",
+    "dimension": "model",
+    "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+    },
+    "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+    "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+    },
+    "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+    "priority": 1,
+    "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-15 23:03截图:岸芷汀兰20倍速也没变化,应随季节郁郁葱葱。监工核代码根因:20倍速是InteractiveEngine.timeScale,dtWorld驱动flora.js芦苇/竹子生命周期,但plants.js兰草丛_orchidClump几何烘焙世界坐标、mesh在原点、未登记任何clump表、无季节引用,故永远静止;正式版plants-dialog-g13-mxoqtnuj,clumps=24叶长0.28-0.52m偏小白花难辨。",
+  "notes": "监工最高优先级,覆盖诊断卡。父本=plants-dialog-g13-mxoqtnuj(=正式版),只动frontend/js/plants.js,本轮只做岸芷汀兰季节化一件做透。硬指标缺一打回:1)登记兰草丛:this.orchidClumps表存每丛leafMesh/flowerMesh/x/z/y0/phase(小相位差错峰,禁全场同步跳变);几何必须rebase——merged几何translate(-x,-y0,-z)后mesh.position.set(x,y0,z),否则scale会把世界坐标一起缩放整丛漂移,这是本轮头号坑。2)季节时钟:读window.__dbg?.engine?.t(世界秒,已含timeScale,20倍速自动加速;plants构造时engine未建,必须运行时懒读,读不到回落performance.now()*0.001);一年=900世界秒(对齐manifest ecologyCycle,20倍速约45真实秒一轮生长衰败可见,1倍速15分钟);seasonT=(worldT/900)%1,vigor为平滑曲线(春升夏盛秋衰冬枯,禁阶梯跳变),开场相位落在春季上升段。3)形态随vigor连续变化:叶scaleY冬约0.35→夏约1.35、scaleXZ冬约0.6→夏约1.25(夏须比g13明显郁郁葱葱成势);花只在vigor>0.45显现且scale随vigor放大到约1.6(花盛可见),秋冬收敛隐藏,禁花茎叶脱节(花与叶同丛同相位)。4)叶色随季节:夏深翠绿、秋冬枯黄褐;注意applyBladeFx的bladeRamp覆写diffuseColor,只改material.color无效,必须走shader uniform(如uSeasonDry共享uniform注入orchid叶材质,与applyBladeFx/injectReedWind的onBeforeCompile串联不互相覆盖,cacheKey保持唯一);shaderFx=false时material.color同步枯黄回落。5)驱动:leafMesh onBeforeRender用chainBeforeRender串联节流推进(约每100-200ms更新一次即可,禁每帧全表重算造成卡顿,禁覆盖既有回调);更新window.__orchidSeason={seasonT,vigor,scaleY,scaleXZ,dry,flowerVisible,worldT,timeScale}数值来自实际计算,__orchidSummary保留并加season字段。保留不回退:g13弧垂叶白花成丛/ORCHID_DEFAULT回滚开关/flutter=0低频慢波非抖动/writeReedFlex局部坐标/sm定义/aFlex属性集一致、g10穗lag/aPlumeW/PLUME_INSERT=0.10、g9 customProgramCacheKey判空、芦苇/菖蒲零改动。补丁块<=5,每块SEARCH<=3行逐字唯一,禁反引号/模板串/console.log行进SEARCH,变量作用域自检,新增变量必须被引用,禁死代码/只改summary/只改颜色不改形态。自跑120秒报帧率+零报错+__orchidSeason在1倍与20倍速下的seasonT/vigor/scaleY变化实测。不要建测试网页,走/api/evolution/evolve经网关8082禁直连8081。",
+  "previewUrl": "/frontend/evo/plants-dialog-g14-mxovy8m1/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g13-mxoqtnuj/tiger.html",
+  "createdAt": "2026-12-15T15:58:00.985Z",
+  "finishedAt": "2026-12-15T15:58:42.431Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 50343
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 42436
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 80,
+      "removed": 8,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-15T16:00:28.444Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxow1ee2"
+  }
+}

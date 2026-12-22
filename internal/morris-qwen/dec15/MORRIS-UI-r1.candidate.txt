@@ -1,0 +1,1 @@
+import('./landscape-progress.js').then(m => root.prepend(m.landscapeProgress())).catch(err => console.warn('Failed to load landscape progress panel:', err));

@@ -121,6 +121,15 @@ export function cavalrySlots(n, face, shape = 'line', { lat = 0.3, dep = 0.55 } 
     if (n >= 5) raw.push({ l: 0, f: 0, rank: 0, hold: face });
     for (let i = 0; i < k; i++) { const a = (i / k) * TAU; raw.push({ l: Math.sin(a) * r, f: Math.cos(a) * r, rank: 1, hold: face + a }); }
     banner = 0;
+  } else if (shape === 'chevron') {
+    // Standard at the point, paired wings, one rearguard for an even count.
+    raw.push({l:0,f:0,rank:0});
+    banner=0;
+    for(let i=1;i<n;i++){
+      const row=Math.ceil(i/2);
+      const side=i===n-1&&n%2===0?0:i%2?-1:1;
+      raw.push({l:side*row*lat,f:-row*dep,rank:row});
+    }
   } else if (shape === 'wedge') {
     let r = 0, left = n;
     while (left > 0) { const w = Math.min(left, r + 1); for (let c = 0; c < w; c++) raw.push({ l: (c - (w - 1) / 2) * lat * 1.08, f: -r * dep * 0.9, rank: r }); left -= w; r++; }

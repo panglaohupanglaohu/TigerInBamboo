@@ -1,0 +1,22 @@
+{
+  "task": "APS-SHAPE-01",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/system-workshop/terrace-shape.js",
+    "hash": null
+  },
+  "model": "qwen4-35b-a3b-ultra",
+  "receipt": "chatcmpl-f15ed810b6f14ea2ab2031d3",
+  "files": {
+    "APS-SHAPE-01.candidate.txt": "1085b9f532fd9bbf0db9de6dc30708915010ce1ea2033957cb08e054970dcd83",
+    "APS-SHAPE-01.response.json": "9f6fb0c33a9446ea0edb9cff4d088cf675ff31dda9bc1dfc1fa934f7636ae4d7",
+    "APS-SHAPE-01.baseline.json": "4db9a887c57448b7144822addfbfe800c6479482ae212bd17ec71984c1e7f232",
+    "APS-SHAPE-01.request.json": "48ebf685b6d7f97d2f8ab78b50a5138987d668e490baad698721a5237ab17a23"
+  },
+  "review": "仅核对 REA shape.mode、切面与有效坐标并统计崖顶和崖脚位移。无命令、存储或写回。移动数量不代表审美或通行结论。",
+  "tests": [
+    "tests/apostles-smoothing.test.mjs 3/3",
+    "tests/apostles-smoothing-browser.mjs 融合三档同机位，关闭 0/8340，普通和层级各 8340/8340，三档通过碰撞检查。"
+  ],
+  "accepted": true
+}

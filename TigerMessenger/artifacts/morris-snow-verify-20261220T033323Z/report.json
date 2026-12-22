@@ -1,0 +1,40 @@
+{
+ "errors": [],
+ "activated": "toggle-not-found",
+ "diag": {
+  "count": 1848,
+  "buckets": {
+   "plinth-sub": {
+    "n": 88,
+    "upSum": 7.816644300706685,
+    "upMax": 0.4762454330921173,
+    "upAvg": 0.089
+   },
+   "plinth-mid": {
+    "n": 48,
+    "upSum": 0.21760430559515953,
+    "upMax": 1,
+    "upAvg": 0.005
+   },
+   "lv1-top": {
+    "n": 40,
+    "upSum": 0,
+    "upMax": 0,
+    "upAvg": 0
+   },
+   "lv2": {
+    "n": 90,
+    "upSum": 0,
+    "upMax": 0,
+    "upAvg": 0
+   },
+   "high": {
+    "n": 350,
+    "upSum": 77.07549172639847,
+    "upMax": 0.6690387725830078,
+    "upAvg": 0.22
+   }
+  }
+ },
+ "pass": true
+}

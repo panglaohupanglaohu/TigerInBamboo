@@ -1,0 +1,141 @@
+{
+  "genId": "pheasant-g14-mxwnjgcy",
+  "assetId": "pheasant",
+  "issueId": "pheasant-2",
+  "gen": 14,
+  "parent": "pheasant-g12-mxm7jdxq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T02:24:43.666Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T02:24:43.667Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T02:24:43.669Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T02:24:43.669Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T02:30:01.158Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T02:30:01.182Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T02:30:01.184Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 317488,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 4509,
+        "prompt_tokens": 42748,
+        "total_tokens": 47257,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 3,
+      "reasoning_chars": 12878,
+      "base": "fresh",
+      "raw": "PLAN:\n1. fillMat 改 MeshPhysicalMaterial：sheen+iridescence，保留 vertexColors。\n2. 新增 iriMat（iridescence 1.0、roughness 0.28），仅用于躯干与折叠翼的翠绿/钴蓝区。\n3. featherMat 改 Physical：sheen 绒羽亮晕，保留 DoubleSide。\n4. lineMat 改视距+模型缩放补偿的屏幕空间近似恒宽描边。\n5. 回滚：PHEASANT_IRIDESCENCE 置 false 即全部退回旧 Standard 材质。\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\nlet _fill = null, _feather = null, _line = null;\nfunction fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\nfunction featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\nfunction lineMat() {\n  if (_line) return _line;\n  _line = new THREE.MeshBasicMaterial({ color: BASE_PAL.ink, side: THREE.BackSide, fog: true });\n  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n  _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n  return _line;\n}\n<<<REPLACE>>>\n// 结构色/绒羽虹彩开关（回滚点）：置 false 时 fillMat/featherMat/iriMat 全部退回旧 MeshStandardMaterial。\nconst PHEASANT_IRIDESCENCE = true;\nlet _fill = null, _feather = null, _line = null, _iri = null;\nfunction fillMat() {\n  if (_fill) return _fill;\n  _fill = PHEASANT_IRIDESCENCE\n    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.0, sheen: 0.7, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.6, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420] })\n    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 });\n  return _fill;\n}\nfunction iriMat() {\n  if (_iri) return _iri;\n  _iri = PHEASANT_IRIDESCENCE\n    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.0, sheen: 0.9, sheenRoughness: 0.25, sheenColor: new THREE.Color(0xffd9a0), iridescence: 1.0, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420], polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })\n    : fillMat();\n  return _iri;\n}\nfunction featherMat() {\n  if (_feather) return _feather;\n  _feather = PHEASANT_IRIDESCENCE\n    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.25, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420], side: THREE.DoubleSide })\n    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide });\n  return _feather;\n}\nfunction lineMat() {\n  if (_line) return _line;\n  _line = new THREE.MeshBasicMaterial({ color: BASE_PAL.ink, side: THREE.BackSide, fog: true });\n  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n  float vd = -(modelViewMatrix * vec4(transformed, 1.0)).z;\n  transformed += normalize(normal) * 0.0032 * clamp(vd * 0.10, 0.55, 2.6) * length(modelMatrix[0].xyz);`); };\n  _line.customProgramCacheKey = () => \"golden-pheasant-line-vd\";\n  return _line;\n}\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n  }, 22));\n<<<REPLACE>>>\n  }, 22), iriMat());\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n    }, 14));\n<<<REPLACE>>>\n    }, 14), iriMat());\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/GoldenPheasant.js"
+  ],
+  "diff": "--- a/frontend/js/bio/GoldenPheasant.js\n+++ b/frontend/js/bio/GoldenPheasant.js\n@@ -35,14 +35,37 @@\n const sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\n const _c = new THREE.Color();\n \n-let _fill = null, _feather = null, _line = null;\n-function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\n-function featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\n+// 结构色/绒羽虹彩开关（回滚点）：置 false 时 fillMat/featherMat/iriMat 全部退回旧 MeshStandardMaterial。\n+const PHEASANT_IRIDESCENCE = true;\n+let _fill = null, _feather = null, _line = null, _iri = null;\n+function fillMat() {\n+  if (_fill) return _fill;\n+  _fill = PHEASANT_IRIDESCENCE\n+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.0, sheen: 0.7, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.6, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420] })\n+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 });\n+  return _fill;\n+}\n+function iriMat() {\n+  if (_iri) return _iri;\n+  _iri = PHEASANT_IRIDESCENCE\n+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.0, sheen: 0.9, sheenRoughness: 0.25, sheenColor: new THREE.Color(0xffd9a0), iridescence: 1.0, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420], polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })\n+    : fillMat();\n+  return _iri;\n+}\n+function featherMat() {\n+  if (_feather) return _feather;\n+  _feather = PHEASANT_IRIDESCENCE\n+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.25, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420], side: THREE.DoubleSide })\n+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide });\n+  return _feather;\n+}\n function lineMat() {\n   if (_line) return _line;\n   _line = new THREE.MeshBasicMaterial({ color: BASE_PAL.ink, side: THREE.BackSide, fog: true });\n-  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n-  _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n+  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n+  float vd = -(modelViewMatrix * vec4(transformed, 1.0)).z;\n+  transformed += normalize(normal) * 0.0032 * clamp(vd * 0.10, 0.55, 2.6) * length(modelMatrix[0].xyz);`); };\n+  _line.customProgramCacheKey = () => \"golden-pheasant-line-vd\";\n   return _line;\n }\n \n@@ -112,7 +135,7 @@\n     c.lerp(P.rump, top * sm(0.25, -0.05, z));                    // 下背至腰：金黄（rumpColor 可覆盖）\n     c.lerp(P.green, top * sm(0.12, 0.42, z));                    // 上背：翠绿（backColor 可覆盖）\n     c.lerp(P.scarlet, top * sm(-0.62, -0.9, z));                 // 尾上覆羽根部回到朱红\n-  }, 22));\n+  }, 22), iriMat());\n \n   // ---------- 颈、披肩、头 ----------\n   const spine = new THREE.Group(); spine.position.set(0, 0.25, 0.115); bob.add(spine);\n@@ -193,7 +216,7 @@\n       c.lerp(P.blue, sm(0.25, 0.6, z) * sm(-0.5, 0.2, y));       // 肩部石青翼斑（wingPatchColor）\n       c.lerp(P.tailDark, sm(-0.2, -0.85, z));                    // 飞羽梢墨褐\n       if (z < -0.1 && Math.abs(((z * 5.5) % 1 + 1) % 1 - 0.5) < 0.12) c.lerp(P.buff, 0.75); // 飞羽浅色羽缘\n-    }, 14));\n+    }, 14), iriMat());\n     folded.position.set(side * 0.006, -0.036, -0.075); folded.rotation.x = -0.22;\n     // 展翼时才现出的飞羽扇面：肩→肘→腕 三段串联（三段零位位移互相抵消，与旧版「翼片直挂 pivot」逐位等价）\n     const elbow = new THREE.Group(); elbow.position.set(0, -0.004, -0.06); pivot.add(elbow);\n",
+  "summary": "PLAN:\n1. fillMat 改 MeshPhysicalMaterial：sheen+iridescence，保留 vertexColors。\n2. 新增 iriMat（iridescence 1.0、roughness 0.28），仅用于躯干与折叠翼的翠绿/钴蓝区。\n3. featherMat 改 Physical：sheen 绒羽亮晕，保留 DoubleSide。\n4. lineMat 改视距+模型缩放补偿的屏幕空间近似恒宽描边。\n5. 回滚：PHEASANT_IRIDESCENCE 置 false 即全部退回旧 Standard 材质。",
+  "issue": {
+    "id": "pheasant-2",
+    "dimension": "material",
+    "title": "羽色用无虹彩的 Standard 材质：锦鸡的结构色（翠绿上背/钴蓝肩斑）被压成哑光色块；描边厚度写死常量",
+    "evidence": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "fillMat",
+      "quote": "function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }"
+    },
+    "why_wrong": "红腹锦鸡的翠绿上背与金属绿腰羽是**结构色**（羽毛羽小支的微纳结构干涉生色），随观察角从绿→铜→紫偏移；橙色披肩是强各向异性的'金丝'绒羽。`roughness:0.72, metalness:0.02` 的纯漫反射模型在物理上直接抹掉了这一特征，画面里锦鸡像刷了丙烯的塑料玩具。另外 `lineMat` 的 `transformed += normalize(normal) * 0.0032;` 是对象空间常量偏移，不随 `sizeK` 与视距补偿：雏鸟（sizeK<1）墨线细到消失，近景特写又糊成一团黑边。",
+    "goal": "给上背/腰/肩斑加视角相关的结构虹彩与绒羽 sheen；描边改为屏幕空间近似恒定宽度。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "fillMat / lineMat",
+      "approach": "1) `fillMat` 换 `MeshPhysicalMaterial({vertexColors:true, roughness:0.52, metalness:0.0, sheen:0.7, sheenRoughness:0.3, sheenColor:new THREE.Color(0xffd9a0), iridescence:0.6, iridescenceIOR:1.55, iridescenceThicknessRange:[180,420]})`；因 iridescence 强度无法由 vertexColors 驱动，把躯干拆成两个 mesh：主体（fillMat）+ '结构色区'覆层（上背/腰/肩斑的独立几何，用 `iridescence:1.0, roughness:0.28` 的 iriMat），覆层用 polygonOffset 防 z-fighting。2) `lineMat.onBeforeCompile` 里改为屏幕空间补偿：`float vd = -(modelViewMatrix*vec4(transformed,1.0)).z; transformed += normalize(normal)*0.0032*clamp(vd*0.10,0.55,2.6);` 并乘 `length(modelMatrix[0].xyz)` 抵消 group.scale。3) 羽片材质 `featherMat` 加 `sheen` 与轻微 `transmission` 边缘透光。",
+      "visible_effect": "转动镜头时锦鸡上背的翠绿会泛出金属绿→铜红的流动光泽，披肩橙羽在逆光下有一圈绒边亮晕；无论远观还是贴近，工笔墨线粗细一致不再糊/不再消失。",
+      "priority": 2,
+      "risk": "中。MeshPhysicalMaterial+iridescence 增加 shader 变体与移动端开销；用 `config.pheasant.hiQuality` 开关，低端机回退旧 fillMat。拆 mesh 会增加 draw call，需与 outline 合并策略一起评估。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/pheasant-g14-mxwnjgcy/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "createdAt": "2026-12-21T02:24:43.666Z",
+  "finishedAt": "2026-12-21T02:30:01.184Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 67374
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "added": 30,
+      "removed": 7,
+      "newFile": false
+    }
+  ]
+}

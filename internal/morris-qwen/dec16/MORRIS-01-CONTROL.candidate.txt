@@ -1,0 +1,34 @@
+export function shoreCheck(request) {
+  const sec = document.createElement('section');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '核验莫西斯湖实景岸线';
+  const out = document.createElement('output');
+  Object.assign(out.style, { display: 'block', overflowWrap: 'anywhere' });
+  out.setAttribute('aria-live', 'polite');
+  const note = document.createElement('p');
+  note.textContent = '只读核对局部网格，不修改场景。';
+  sec.append(btn, note, out);
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const r = await request('shore.audit', {});
+      const s = r.sample;
+      out.textContent = [
+        `总面数: ${r.sourceFaces}`,
+        `裁切水面面数: ${r.waterFaces}`,
+        `闭环数: ${r.loops}`,
+        `岸点数: ${r.shorePoints}`,
+        `四向往返最大误差: ${r.maxError.toExponential(3)} m`,
+        `首点示例 — 坐标(${s.x},${s.y},${s.z})`,
+        `面地址 fi=${s.face.fi} | 地块 i=${s.plot.i},k=${s.plot.k}`,
+        `体素 i=${s.voxel.i},j=${s.voxel.j},k=${s.voxel.k} | 六角 q=${s.hex.q},r=${s.hex.r}`
+      ].join('\n');
+    } catch (e) {
+      out.textContent = `核验失败: ${e.message || e}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  return sec;
+}

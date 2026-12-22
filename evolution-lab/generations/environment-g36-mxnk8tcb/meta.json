@@ -1,0 +1,141 @@
+{
+  "genId": "environment-g36-mxnk8tcb",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 36,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T17:42:32.843Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T17:42:32.844Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T17:42:32.845Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T17:42:32.845Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T17:43:17.796Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T17:43:17.863Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T17:43:17.867Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 44948,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 69733,
+        "completion_tokens": 2951,
+        "total_tokens": 72684,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 探针改中心单点：删dx/dz十字探针取最低terrainY，refY=中心terrainY（pass0/pass1/阶段5三处）。\n2. pass0接触斑计算从soleGap>0.02分支内移出为无条件执行。\n3. 下沉条件改 soleGap>0.02||fakeSeat；fakeSeat下沉量取targetP25与sole降到refY-0.085两者更深。\n4. 逐石summary报中心xz/sole/p25/接触占比/跨度/石宽/中心terrainY/下沉量/fakeSeat标记，雪壳报数。\n5. 回滚：TAIHU_G28=false跳过整个审计；ROCK_BODY_SEAT=false回退旧落座。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        // sole下方地形Y：仅用中心探针（禁取最低terrainY掩盖落点）\n        const bb = new THREE.Box3().setFromObject(mesh);\n        const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n        const dx = (bb.max.x - bb.min.x) * 0.4, dz = (bb.max.z - bb.min.z) * 0.4;\n        const probes = [[cx,cz],[cx+dx,cz],[cx-dx,cz],[cx,cz+dz],[cx,cz-dz]];\n        let terrainY = Infinity;\n        for (const [px, pz] of probes) {\n          const ty = this._terrainRayDownAt(px, pz);\n          if (ty !== null && ty < terrainY) terrainY = ty;\n        }\n        const gy = groundHeight(cx, cz);\n        const refY = isFinite(terrainY) ? terrainY : gy;\n<<<REPLACE>>>\n        // sole下方地形Y：仅用中心单点探针（监工：删dx/dz十字探针取最低，refY=中心terrainY）\n        const bb = new THREE.Box3().setFromObject(mesh);\n        const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n        const gy = groundHeight(cx, cz);\n        const tyC = this._terrainRayDownAt(cx, cz);\n        const refY = tyC !== null ? tyC : gy;\n<<<END>>>\n<<<SEARCH>>>\n          let terrainYF = Infinity;\n          const dx2 = (bbF.max.x - bbF.min.x) * 0.4, dz2 = (bbF.max.z - bbF.min.z) * 0.4;\n          for (const [px, pz] of [[cxF,czF],[cxF+dx2,czF],[cxF-dx2,czF],[cxF,czF+dz2],[cxF,czF-dz2]]) {\n            const ty = this._terrainRayDownAt(px, pz);\n            if (ty !== null && ty < terrainYF) terrainYF = ty;\n          }\n          const gyF = groundHeight(cxF, czF);\n          const refYF = isFinite(terrainYF) ? terrainYF : gyF;\n<<<REPLACE>>>\n          const gyF = groundHeight(cxF, czF);\n          const tyCF = this._terrainRayDownAt(cxF, czF);\n          const refYF = tyCF !== null ? tyCF : gyF;\n<<<END>>>\n<<<SEARCH>>>\n        if (pass === 0 && soleGap > 0.02) {\n          // 接触斑判据：sole+0.15内顶点占比及xz跨度\n          const bbC = new THREE.Box3().setFromObject(mesh);\n          const stoneW = Math.max(bbC.max.x - bbC.min.x, bbC.max.z - bbC.min.z);\n          let contactCnt = 0, cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;\n          for (let ci = 0; ci < posA.count; ci += step) {\n            v.fromBufferAttribute(posA, ci).applyMatrix4(m);\n            if (v.y <= sole + 0.15) {\n              contactCnt++;\n              if (v.x < cMinX) cMinX = v.x; if (v.x > cMaxX) cMaxX = v.x;\n              if (v.z < cMinZ) cMinZ = v.z; if (v.z > cMaxZ) cMaxZ = v.z;\n            }\n          }\n          const contactRatio = contactCnt / Math.max(Math.floor(posA.count / step), 1);\n          const spanX = cMaxX - cMinX, spanZ = cMaxZ - cMinZ;\n          const spanMax = Math.max(spanX, spanZ);\n          const fakeSeat = contactRatio < 0.02 || spanMax < stoneW * 0.30;\n          let delta; // 监工链外修复 g35: delta 须块外可见 (fixed.push 引用)\n          if (fakeSeat) {\n            // 下沉到接触斑达标或p25=中心terrainY+石高*0.18先到者\n            const ysAll = [];\n            for (let si = 0; si < posA.count; si += step) { v.fromBufferAttribute(posA, si).applyMatrix4(m); ysAll.push(v.y); }\n            ysAll.sort((a, b) => a - b);\n            const p25 = ysAll[Math.min(ysAll.length - 1, Math.floor((ysAll.length - 1) * 0.25))];\n            const stoneH = bbC.max.y - bbC.min.y;\n            const targetP25 = refY + stoneH * 0.18;\n            delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n            mesh.position.y += delta;\n          } else {\n            delta = (refY - 0.085) - sole;\n            mesh.position.y += delta;\n          }\n          mesh.updateWorldMatrix(true, false);\n          mesh.geometry.computeBoundingSphere();\n          if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n          fixed.push(\"石(\" + cx.toFixed(1) + \",\" + cz.toFixed(1) + \") sole下沉\" + delta.toFixed(3));\n        }\n<<<REPLACE>>>\n        // ── pass0：无条件算接触斑（监工：从soleGap>0.02分支内移出，每块石都算）──\n        const bbC = new THREE.Box3().setFromObject(mesh);\n        const stoneW = Math.max(bbC.max.x - bbC.min.x, bbC.max.z - bbC.min.z);\n        let contactCnt = 0, cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;\n        for (let ci = 0; ci < posA.count; ci += step) {\n          v.fromBufferAttribute(posA, ci).applyMatrix4(m);\n          if (v.y <= sole + 0.15) {\n            contactCnt++;\n            if (v.x < cMinX) cMinX = v.x; if (v.x > cMaxX) cMaxX = v.x;\n            if (v.z < cMinZ) cMinZ = v.z; if (v.z > cMaxZ) cMaxZ = v.z;\n          }\n        }\n        const contactRatio = contactCnt / Math.max(Math.floor(posA.count / step), 1);\n        const spanX = cMaxX - cMinX, spanZ = cMaxZ - cMinZ;\n        const spanMax = Math.max(spanX, spanZ);\n        const fakeSeat = contactRatio < 0.02 || spanMax < stoneW * 0.30;\n        // p25（供summary与fakeSeat下沉量计算）\n        const ysAllP = [];\n        for (let si = 0; si < posA.count; si += step) { v.fromBufferAttribute(posA, si).applyMatrix4(m); ysAllP.push(v.y); }\n        ysAllP.sort((a, b) => a - b);\n        const p25 = ysAllP[Math.min(ysAllP.length - 1, Math.floor((ysAllP.length - 1) * 0.25))];\n        const stoneH = bbC.max.y - bbC.min.y;\n        let delta = 0;\n        // ── 下沉条件：soleGap>0.02 || fakeSeat（监工：占比<2%或跨度<石宽30%）──\n        if (pass === 0 && (soleGap > 0.02 || fakeSeat)) {\n          if (fakeSeat) {\n            // fakeSeat下沉量=使p25降到中心terrainY+石高*0.18与sole降到refY-0.085两者取更深\n            const targetP25 = refY + stoneH * 0.18;\n            delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n          } else {\n            delta = (refY - 0.085) - sole;\n          }\n          mesh.position.y += delta;\n          mesh.updateWorldMatrix(true, false);\n          mesh.geometry.computeBoundingSphere();\n          if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n          fixed.push(\"石(\" + cx.toFixed(1) + \",\" + cz.toFixed(1) + \") sole下沉\" + delta.toFixed(3));\n        }\n        // ── 逐石summary（监工：报中心xz/sole/p25/接触占比/跨度/石宽/中心terrainY/下沉量/fakeSeat标记）──\n        if (pass === 0) {\n          const nameS = mesh.name || (\"mesh_\" + allRockMeshes.indexOf(mesh));\n          seatReport.push(nameS + \" cx=\" + cx.toFixed(2) + \" cz=\" + cz.toFixed(2)\n            + \" sole=\" + sole.toFixed(3) + \" p25=\" + p25.toFixed(3)\n            + \" 接触占比=\" + (contactRatio * 100).toFixed(1) + \"%\"\n            + \" 跨度=\" + spanMax.toFixed(3) + \" 石宽=\" + stoneW.toFixed(3)\n            + \" terrainY=\" + refY.toFixed(3) + \" soleGap=\" + soleGap.toFixed(3)\n            + \" 下沉量=\" + delta.toFixed(3) + \" fakeSeat=\" + (fakeSeat ? \"Y\" : \"N\")\n            + \" 识别=\" + (meta ? meta.reason : \"?\"));\n        }\n<<<END>>>\n<<<SEARCH>>>\n      let terrainY = Infinity;\n      const dx = (bb.max.x - bb.min.x) * 0.4, dz = (bb.max.z - bb.min.z) * 0.4;\n      for (const [px, pz] of [[cx,cz],[cx+dx,cz],[cx-dx,cz],[cx,cz+dz],[cx,cz-dz]]) {\n        const ty = this._terrainRayDownAt(px, pz);\n        if (ty !== null && ty < terrainY) terrainY = ty;\n      }\n      const gy = groundHeight(cx, cz);\n      const refY = isFinite(terrainY) ? terrainY : gy;\n<<<REPLACE>>>\n      const gy = groundHeight(cx, cz);\n      const tyS = this._terrainRayDownAt(cx, cz);\n      const refY = tyS !== null ? tyS : gy;\n<<<END>>>\n<<<SEARCH>>>\n    if (seatReport.length > 0) {\n      console.log(\"[taihuSeatAuditG32] 全石落座审计: 石类Mesh=\" + meshCount.rock + \" 雪壳=\" + meshCount.snowShell + \" 地形=\" + meshCount.terrain + \" 水=\" + meshCount.water + \" 竹=\" + meshCount.bamboo + \" 其他=\" + meshCount.other + \" 石类未审计=\" + rockUnauidted);\n<<<REPLACE>>>\n    if (seatReport.length > 0) {\n      console.log(\"[taihuSeatAuditG32] 全石落座审计: 石类Mesh=\" + meshCount.rock + \" 雪壳=\" + meshCount.snowShell + \" 地形=\" + meshCount.terrain + \" 水=\" + meshCount.water + \" 竹=\" + meshCount.bamboo + \" 其他=\" + meshCount.other + \" 石类未审计=\" + rockUnauidted);\n      console.log(\"[taihuSeatAuditG32] 逐石summary(含接触斑): \" + seatReport.length + \"条\");\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -2869,57 +2869,63 @@\n         ys.sort((a, b) => a - b);\n         const sole = ys[Math.min(ys.length - 1, Math.floor((ys.length - 1) * 0.05))];\n \n-        // sole下方地形Y：仅用中心探针（禁取最低terrainY掩盖落点）\n+        // sole下方地形Y：仅用中心单点探针（监工：删dx/dz十字探针取最低，refY=中心terrainY）\n         const bb = new THREE.Box3().setFromObject(mesh);\n         const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n-        const dx = (bb.max.x - bb.min.x) * 0.4, dz = (bb.max.z - bb.min.z) * 0.4;\n-        const probes = [[cx,cz],[cx+dx,cz],[cx-dx,cz],[cx,cz+dz],[cx,cz-dz]];\n-        let terrainY = Infinity;\n-        for (const [px, pz] of probes) {\n-          const ty = this._terrainRayDownAt(px, pz);\n-          if (ty !== null && ty < terrainY) terrainY = ty;\n-        }\n-        const gy = groundHeight(cx, cz);\n-        const refY = isFinite(terrainY) ? terrainY : gy;\n+        const gy = groundHeight(cx, cz);\n+        const tyC = this._terrainRayDownAt(cx, cz);\n+        const refY = tyC !== null ? tyC : gy;\n         const soleGap = sole - refY;\n \n-        if (pass === 0 && soleGap > 0.02) {\n-          // 接触斑判据：sole+0.15内顶点占比及xz跨度\n-          const bbC = new THREE.Box3().setFromObject(mesh);\n-          const stoneW = Math.max(bbC.max.x - bbC.min.x, bbC.max.z - bbC.min.z);\n-          let contactCnt = 0, cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;\n-          for (let ci = 0; ci < posA.count; ci += step) {\n-            v.fromBufferAttribute(posA, ci).applyMatrix4(m);\n-            if (v.y <= sole + 0.15) {\n-              contactCnt++;\n-              if (v.x < cMinX) cMinX = v.x; if (v.x > cMaxX) cMaxX = v.x;\n-              if (v.z < cMinZ) cMinZ = v.z; if (v.z > cMaxZ) cMaxZ = v.z;\n-            }\n+        // ── pass0：无条件算接触斑（监工：从soleGap>0.02分支内移出，每块石都算）──\n+        const bbC = new THREE.Box3().setFromObject(mesh);\n+        const stoneW = Math.max(bbC.max.x - bbC.min.x, bbC.max.z - bbC.min.z);\n+        let contactCnt = 0, cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;\n+        for (let ci = 0; ci < posA.count; ci += step) {\n+          v.fromBufferAttribute(posA, ci).applyMatrix4(m);\n+          if (v.y <= sole + 0.15) {\n+            contactCnt++;\n+            if (v.x < cMinX) cMinX = v.x; if (v.x > cMaxX) cMaxX = v.x;\n+            if (v.z < cMinZ) cMinZ = v.z; if (v.z > cMaxZ) cMaxZ = v.z;\n           }\n-          const contactRatio = contactCnt / Math.max(Math.floor(posA.count / step), 1);\n-          const spanX = cMaxX - cMinX, spanZ = cMaxZ - cMinZ;\n-          const spanMax = Math.max(spanX, spanZ);\n-          const fakeSeat = contactRatio < 0.02 || spanMax < stoneW * 0.30;\n-          let delta; // 监工链外修复 g35: delta 须块外可见 (fixed.push 引用)\n+        }\n+        const contactRatio = contactCnt / Math.max(Math.floor(posA.count / step), 1);\n+        const spanX = cMaxX - cMinX, spanZ = cMaxZ - cMinZ;\n+        const spanMax = Math.max(spanX, spanZ);\n+        const fakeSeat = contactRatio < 0.02 || spanMax < stoneW * 0.30;\n+        // p25（供summary与fakeSeat下沉量计算）\n+        const ysAllP = [];\n+        for (let si = 0; si < posA.count; si += step) { v.fromBufferAttribute(posA, si).applyMatrix4(m); ysAllP.push(v.y); }\n+        ysAllP.sort((a, b) => a - b);\n+        const p25 = ysAllP[Math.min(ysAllP.length - 1, Math.floor((ysAllP.length - 1) * 0.25))];\n+        const stoneH = bbC.max.y - bbC.min.y;\n+        let delta = 0;\n+        // ── 下沉条件：soleGap>0.02 || fakeSeat（监工：占比<2%或跨度<石宽30%）──\n+        if (pass === 0 && (soleGap > 0.02 || fakeSeat)) {\n           if (fakeSeat) {\n-            // 下沉到接触斑达标或p25=中心terrainY+石高*0.18先到者\n-            const ysAll = [];\n-            for (let si = 0; si < posA.count; si += step) { v.fromBufferAttribute(posA, si).applyMatrix4(m); ysAll.push(v.y); }\n-            ysAll.sort((a, b) => a - b);\n-            const p25 = ysAll[Math.min(ysAll.length - 1, Math.floor((ysAll.length - 1) * 0.25))];\n-            const stoneH = bbC.max.y - bbC.min.y;\n+            // fakeSeat下沉量=使p25降到中心terrainY+石高*0.18与sole降到refY-0.085两者取更深\n             const targetP25 = refY + stoneH * 0.18;\n             delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n-            mesh.position.y += delta;\n           } else {\n             delta = (refY - 0.085) - sole;\n-            mesh.position.y += delta;\n           }\n+          mesh.position.y += delta;\n           mesh.updateWorldMatrix(true, false);\n           mesh.geometry.computeBoundingSphere();\n           if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n           fixed.push(\"石(\" + cx.toFixed(1) + \",\" + cz.toFixed(1) + \") sole下沉\" + delta.toFixed(3));\n         }\n+        // ── 逐石summary（监工：报中心xz/sole/p25/接触占比/跨度/石宽/中心terrainY/下沉量/fakeSeat标记）──\n+        if (pass === 0) {\n+          const nameS = mesh.name || (\"mesh_\" + allRockMeshes.indexOf(mesh));\n+          seatReport.push(nameS + \" cx=\" + cx.toFixed(2) + \" cz=\" + cz.toFixed(2)\n+            + \" sole=\" + sole.toFixed(3) + \" p25=\" + p25.toFixed(3)\n+            + \" 接触占比=\" + (contactRatio * 100).toFixed(1) + \"%\"\n+            + \" 跨度=\" + spanMax.toFixed(3) + \" 石宽=\" + stoneW.toFixed(3)\n+            + \" terrainY=\" + refY.toFixed(3) + \" soleGap=\" + soleGap.toFixed(3)\n+            + \" 下沉量=\" + delta.toFixed(3) + \" fakeSeat=\" + (fakeSeat ? \"Y\" : \"N\")\n+            + \" 识别=\" + (meta ? meta.reason : \"?\"));\n+        }\n \n         // 复算sole与soleGap\n         if (pass === 1) {\n@@ -2933,14 +2939,9 @@\n           const soleFinal = ys2[Math.min(ys2.length - 1, Math.floor((ys2.length - 1) * 0.05))];\n           const bbF = new THREE.Box3().setFromObject(mesh);\n           const cxF = (bbF.min.x + bbF.max.x) / 2, czF = (bbF.min.z + bbF.max.z) / 2;\n-          let terrainYF = Infinity;\n-          const dx2 = (bbF.max.x - bbF.min.x) * 0.4, dz2 = (bbF.max.z - bbF.min.z) * 0.4;\n-          for (const [px, pz] of [[cxF,czF],[cxF+dx2,czF],[cxF-dx2,czF],[cxF,czF+dz2],[cxF,czF-dz2]]) {\n-            const ty = this._terrainRayDownAt(px, pz);\n-            if (ty !== null && ty < terrainYF) terrainYF = ty;\n-          }\n           const gyF = groundHeight(cxF, czF);\n-          const refYF = isFinite(terrainYF) ? terrainYF : gyF;\n+          const tyCF = this._terrainRayDownAt(cxF, czF);\n+          const refYF = tyCF !== null ? tyCF : gyF;\n           const soleGapFinal = soleFinal - refYF;\n \n           const name = mesh.name || (\"mesh_\" + allRockMeshes.indexOf(mesh));\n@@ -2986,6 +2987,7 @@\n     // ── 阶段4：输出逐石 summary + gap分布（用soleGap）──\n     if (seatReport.length > 0) {\n       console.log(\"[taihuSeatAuditG32] 全石落座审计: 石类Mesh=\" + meshCount.rock + \" 雪壳=\" + meshCount.snowShell + \" 地形=\" + meshCount.terrain + \" 水=\" + meshCount.water + \" 竹=\" + meshCount.bamboo + \" 其他=\" + meshCount.other + \" 石类未审计=\" + rockUnauidted);\n+      console.log(\"[taihuSeatAuditG32] 逐石summary(含接触斑): \" + seatReport.length + \"条\");\n       for (const line of seatReport) {\n         console.log(\"  \" + line);\n       }\n@@ -3016,14 +3018,9 @@\n       const sole = ys3[Math.min(ys3.length - 1, Math.floor((ys3.length - 1) * 0.05))];\n       const bb = new THREE.Box3().setFromObject(mesh);\n       const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n-      let terrainY = Infinity;\n-      const dx = (bb.max.x - bb.min.x) * 0.4, dz = (bb.max.z - bb.min.z) * 0.4;\n-      for (const [px, pz] of [[cx,cz],[cx+dx,cz],[cx-dx,cz],[cx,cz+dz],[cx,cz-dz]]) {\n-        const ty = this._terrainRayDownAt(px, pz);\n-        if (ty !== null && ty < terrainY) terrainY = ty;\n-      }\n-      const gy = groundHeight(cx, cz);\n-      const refY = isFinite(terrainY) ? terrainY : gy;\n+      const gy = groundHeight(cx, cz);\n+      const tyS = this._terrainRayDownAt(cx, cz);\n+      const refY = tyS !== null ? tyS : gy;\n       const soleGap = sole - refY;\n       if (soleGap > maxSoleGap) maxSoleGap = soleGap;\n       if (soleGap < minSoleGap) minSoleGap = soleGap;\n",
+  "summary": "PLAN:\n1. 探针改中心单点：删dx/dz十字探针取最低terrainY，refY=中心terrainY（pass0/pass1/阶段5三处）。\n2. pass0接触斑计算从soleGap>0.02分支内移出为无条件执行。\n3. 下沉条件改 soleGap>0.02||fakeSeat；fakeSeat下沉量取targetP25与sole降到refY-0.085两者更深。\n4. 逐石summary报中心xz/sole/p25/接触占比/跨度/石宽/中心terrainY/下沉量/fakeSeat标记，雪壳报数。\n5. 回滚：TAIHU_G28=false跳过整个审计；ROCK_BODY_SEAT=false回退旧落座。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g35(environment-g35-mxnjlwqx)已晋升但画面不过+曾崩溃:①delta声明在if/else块内、块外fixed.push引用delta.toFixed致ReferenceError,正式画境空白冻结,监工链外最小修复(let delta提升声明,注释标明)后恢复,此修复必须保留勿回退;②地形身份修复后sole/terrainY与g33逐值相同(mesh_23 sole=0.619 terrainY=0.742),证明缓存原本就选对地面,terrainY是真的;③接触斑判据写在if(pass===0&&soleGap>0.02)分支内,而31块石soleGap全<=0.003,接触斑永远不触发,左前景3石/顶部石簇/主石上方石板/右侧柱石仍整块浮空,主孔未见透景(截图environment-g35-acc1/acc2.jpg)。父本base=正式版g35+delta修复。禁g30为父本。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改阈值/只改summary标签。只动frontend/js/environment.js,保留taihuGround116/this._groundMesh/delta提升声明/ROCK_BODY_SEAT/远山三层/WATER_PHASE_WRAP/回滚,不碰竹子老虎。补丁块<=5,SEARCH<=4行逐字唯一,禁反引号/模板串/console.log行进SEARCH,新逻辑只放REPLACE侧,所有块外引用的变量必须块外声明(let delta教训,自检作用域)。核心改动:_auditStoneSeats pass0对每块石无条件算接触斑(sole+0.15内顶点占比+cx跨度,现有代码从soleGap>0.02分支内移出),下沉条件改 soleGap>0.02 || fakeSeat(占比<2%或跨度<石宽30%);fakeSeat下沉量=使p25降到中心terrainY+石高*0.18(现有targetP25公式)与sole降到refY-0.085两者取更深;逐石summary报中心xz/sole/p25/接触占比/跨度/石宽/中心terrainY/下沉量/fakeSeat标记,雪壳报数。探针真改中心单点:删dx/dz十字探针取最低terrainY的代码(不是只改注释),refY=中心terrainY。主孔>=0.35石高朝双相机真透景禁环面雪不封孔,下沉不埋孔。自跑正式画境>=120秒零新报错,报帧率+逐石summary,不建测试网页。",
+  "previewUrl": "/frontend/evo/environment-g36-mxnk8tcb/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-14T17:42:32.843Z",
+  "finishedAt": "2026-12-14T17:43:17.867Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 156401
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 47,
+      "removed": 50,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T17:54:37.796Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxnkocpv"
+  }
+}

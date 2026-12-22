@@ -52,3 +52,29 @@ test('harbour leaves the live lake and protected margin intact, with one connect
   assert.deepEqual(w.snapshot(),original);
   assert.equal(w.version,version);
 });
+
+import { terraceFusion } from '../src/system-workshop/terrace-fusion.js';
+
+test('native terrace fusion preserves rock, river and clearance, rejects overhangs and restored sites',()=>{
+  const grid=buildQuadGrid({radius:5,hexSize:1,seed:17});
+  const world=new World(grid);
+  for(const c of grid.cells)world.fill(c,3,{rock:true});
+  world.river[4]=1;
+  const original=world.snapshot();
+  const layer=y=>[-10,y,-10,-10,y,10,10,y,10, -10,y,-10,10,y,10,10,y,-10];
+  const position={array:layer(3)};
+  const st={grid,world,rock:{geometry:{attributes:{position}}},L:1,bendU:()=>0,maxLevelAt:c=>c.cx<0?3:8};
+  const plan=terraceFusion(st,false);
+  assert.ok(plan?.blocks.length);
+  assert.deepEqual(world.snapshot(),original);
+  assert.deepEqual(plan.world.rock,world.rock);
+  assert.deepEqual(plan.world.river,world.river);
+  for (const id of plan.lots) {
+    const c=grid.cells[id];
+    assert.ok(c.cx>=0 && !world.river[id] && plan.world.topIsBuilt(c));
+    assert.ok(c.edgeNeighbors.some(i=>plan.streets.flat().includes(i)));
+  }
+  assert.equal(terraceFusion({...st,restored:true},false),null);
+  position.array.push(...layer(1));
+  assert.equal(terraceFusion(st,false),null);
+});

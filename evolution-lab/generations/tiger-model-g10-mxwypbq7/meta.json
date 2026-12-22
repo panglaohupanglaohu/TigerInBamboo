@@ -1,0 +1,91 @@
+{
+  "genId": "tiger-model-g10-mxwypbq7",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-3",
+  "gen": 10,
+  "parent": "tiger-model-g7-mxkm8cqb",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T07:37:13.375Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T07:37:13.376Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T07:37:13.376Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T07:37:13.377Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T07:37:13.377Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T07:41:23.076Z",
+      "msg": "failed: BLOCKED: 旧卡前提已失效——moebiusTiger.js 中 rgba(48,48,56) 仅在 TIGER_OCHRE_STRIPE=false 回滚分支，当前父本已启用 512×256 暖赭双层贴图且 repeat(1.6,1.0)；该占位贴图被 V3 隐藏，实际可见虎皮由 swampTigerV2.js 重绘并经未提供的 tigerSkinV3.js 驱动，未实测 V3 加载后对比度，不能在隐藏层重做赭纹；正确文件为 frontend/assets/swampTiger/tigerSkinV3.js。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-model-3",
+    "dimension": "color",
+    "title": "基础斑纹是黑底叠深靛灰，对比度不足 1.4:1，虎纹在暗景中不可见",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "getTigerStripeMap",
+      "quote": "grad.addColorStop(0.35, \"rgba(48,48,56,0.95)\");"
+    },
+    "why_wrong": "底色 #141416 与条纹 rgba(48,48,56) 的亮度差只有约 14/48，在 toon 三阶量化 + 描边之后几乎被压成同一块黑；真实虎是橙底黑纹（亮度差 3~4 倍），且斑纹应有大斑（躯干）+ 细纹（四肢/面部）两级尺度与腹部渐白，这里只有一级等宽竖条 repeat(2.2,1.4)，读不出物种。",
+    "goal": "一眼可辨的虎斑：中亮底色 + 高对比黑纹 + 两级尺度 + 腹白。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "getTigerStripeMap",
+      "approach": "重写贴图：底色改为暖赭 #b8712f→#8a4f22 的纵向渐变（背部深、腹侧浅，用 v 方向 lerp 模拟遮光）；条纹分两层——第一层 9 条宽斑（bw 14~26，rgba(24,20,18,0.95)，边缘用 3 个不同频率 sin 叠加做不规则缺口），第二层 22 条细纹（bw 3~6，alpha 0.55）叠加；y>0.78 区域用 radial 白雾渐变为 #e8dcc2 做腹白；分辨率提到 512×256，repeat 改 (1.6,1.0) 避免细纹糊掉。"
+    },
+    "visible_effect": "虎从墨黑块变成有橙黑斑纹的实体，侧面能数出斑条且每条形状不同；俯视时背部深、体侧渐浅，出现真实的圆柱受光错觉。",
+    "priority": 2,
+    "risk": "V2 的 recolor 会按像素亮度 smoothstep(10,43) 重着色，新贴图亮度分布变化会影响 V2 结果；回滚点：贴图函数单点，改回旧色板即可，或给 V2 的阈值参数化。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-model-3: 基础斑纹是黑底叠深靛灰，对比度不足 1.4:1，虎纹在暗景中不可见。只在当前线上父本 tiger-model-g7-mxkm8cqb 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-model-g10-mxwypbq7/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-model-g7-mxkm8cqb/tiger.html",
+  "createdAt": "2026-12-21T07:37:13.375Z",
+  "finishedAt": "2026-12-21T07:41:23.076Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 44883
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18687
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "error": "BLOCKED: 旧卡前提已失效——moebiusTiger.js 中 rgba(48,48,56) 仅在 TIGER_OCHRE_STRIPE=false 回滚分支，当前父本已启用 512×256 暖赭双层贴图且 repeat(1.6,1.0)；该占位贴图被 V3 隐藏，实际可见虎皮由 swampTigerV2.js 重绘并经未提供的 tigerSkinV3.js 驱动，未实测 V3 加载后对比度，不能在隐藏层重做赭纹；正确文件为 frontend/assets/swampTiger/tigerSkinV3.js。"
+}

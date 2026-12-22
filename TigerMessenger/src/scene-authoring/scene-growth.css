@@ -29,3 +29,24 @@
 #learning-workshop .ctree-line .growth-source { grid-column:1/-1 }
 #learning-workshop [data-supplement="details"] { margin:10px 0; overflow-wrap:anywhere }
 #learning-workshop [data-supplement="details"] code { display:block; margin:8px 0; white-space:normal }
+
+#learning-workshop [data-shore-node] {padding:12px; border:1px solid var(--line); border-radius:10px; margin-bottom:12px; overflow-wrap:anywhere}
+#learning-workshop [data-shore-cap] {color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+#learning-workshop [data-shore-check] :is(button,select) {margin:3px 4px 3px 0; max-width:100%}
+
+/* The planning panel has light labels but native menus use a light background. */
+#scene-growth [data-growth-resources] select,
+#scene-growth [data-growth-resources] select option {
+  color-scheme:light;
+  color:#132e33;
+  background-color:#fffdf6;
+  font-weight:500;
+}
+#scene-growth [data-growth-resources] select:focus-visible {
+  outline:3px solid #ffcf82;
+  outline-offset:2px;
+}
+#scene-growth [data-growth-resources] select option:checked {
+  color:#132e33 !important;
+  background-color:#cce7ed !important;
+}

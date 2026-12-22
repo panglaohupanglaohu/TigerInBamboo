@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>十二门徒 · 台地排屋对照</title>
+<style>
+body{margin:4vw auto;max-width:1240px;background:#f6f3eb;color:#233e42;font:16px/1.65 system-ui;padding:0 4vw}h1{margin:.25em 0;font-size:clamp(24px,4vw,40px)}a{color:#136564}figure{position:relative;margin:24px 0 10px}img{width:100%;display:block;border-radius:12px}#after{position:absolute;inset:0;clip-path:inset(0 0 0 44%)}i{position:absolute;top:0;bottom:0;left:44%;border-left:2px solid white}b{position:absolute;top:12px;left:14px;background:#173333dd;color:white;padding:4px 12px;border-radius:4px}b:last-child{right:14px;left:auto}input{width:100%;accent-color:#17665e}small{color:#556660}header{display:flex;justify-content:space-between;flex-wrap:wrap}</style>
+<header><small>十二门徒　/　同机位对照</small><a href="../../pipeline.html?astra=apostles">进入系统工坊预览 ↗</a></header>
+<h1>沿台地留街，沿街长出排屋</h1>
+<p>从真实岩面筛选同高地块，避开河道、洞口和已编辑岩体。把排屋写入临时体素副本，让建筑与地形共享网格和烘焙光照。</p>
+<figure><img src="before.png" alt="原始岩体"><img id="after" src="after.png" alt="融合台地排屋"><i></i><b>原景</b><b>融合预览</b></figure>
+<input type="range" value="44" aria-label="原景占比" oninput="document.querySelector('#after').style.clipPath='inset(0 0 0 '+this.value+'%)';document.querySelector('i').style.left=this.value+'%'">
+<small>拖动滑块对照　·　<a href="before.png">查看原景</a>　/　<a href="after.png">查看融合预览</a>　·　街道已按格连通，角色实走与建筑碰撞尚未验收。</small></html>

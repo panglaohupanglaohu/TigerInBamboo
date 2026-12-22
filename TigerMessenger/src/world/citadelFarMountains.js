@@ -43,6 +43,7 @@ export function createCitadelFarMountains({ scene, skyMat, getCenters, radius = 
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
   const U = skyMat.uniforms;
   const uniforms = {
+    uCoast: { value: false },
     uTex: { value: paintRidges() }, uCam: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3(0, 1, 0) },
     uEast: { value: new THREE.Vector3(1, 0, 0) }, uNorth: { value: new THREE.Vector3(0, 0, 1) },
     uR: { value: 400 }, uDip: { value: 0 }, uHeight: { value: 0.1 }, uOpacity: { value: 0 },
@@ -55,7 +56,7 @@ export function createCitadelFarMountains({ scene, skyMat, getCenters, radius = 
       void main(){ vUv=uv; float az=uv.x*6.2831853; float el=-uDip-0.003+uv.y*uHeight;
         vec3 dir=cos(el)*(cos(az)*uEast+sin(az)*uNorth)+sin(el)*uUp;
         gl_Position=projectionMatrix*viewMatrix*vec4(uCam+dir*uR,1.0); }`,
-    fragmentShader: `uniform sampler2D uTex;uniform vec3 uTop,uMid,uBot,uGlowGold;uniform float uOpacity,uGlow;varying vec2 vUv;
+    fragmentShader: `uniform bool uCoast;uniform sampler2D uTex;uniform vec3 uTop,uMid,uBot,uGlowGold;uniform float uOpacity,uGlow;varying vec2 vUv;
       void main(){ vec3 m=texture2D(uTex,vec2(vUv.x*3.0,vUv.y)).rgb; float a=max(m.r,m.g); if(a<0.01||uOpacity<=0.0) discard;
         vec3 haze=mix(uBot,uMid,0.6);
         vec3 farCol=mix(haze,uTop,0.35)*0.86;                          // 远层：淡，接近天色
@@ -63,6 +64,11 @@ export function createCitadelFarMountains({ scene, skyMat, getCenters, radius = 
         nearCol=mix(nearCol,haze,0.45*(1.0-smoothstep(0.0,0.5,vUv.y))); // 山脚贴海面处更雾
         vec3 col=mix(farCol,nearCol,m.g);
         col+=uGlowGold*m.b*m.g*(0.12+0.35*uGlow);                     // 山脊一线暖边（黄昏更明显）
+        // The workshop uses a separate daytime sky. Do not inherit the planet sunset.
+        if(uCoast){
+          vec3 ridge=mix(vec3(.62,.76,.81),vec3(.40,.56,.63),m.g);
+          col=mix(vec3(.66,.80,.83),ridge,smoothstep(.0,.38,vUv.y));
+        }
         gl_FragColor=vec4(col,a*uOpacity); }`,
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -71,6 +77,7 @@ export function createCitadelFarMountains({ scene, skyMat, getCenters, radius = 
   const up = new THREE.Vector3(), worldY = new THREE.Vector3(0, 1, 0);
   let weight = 0;
   mesh.onBeforeRender = (_r, _s, camera) => {
+    uniforms.uCoast.value = camera.userData.apostlesCoast === true;
     const cam = camera.getWorldPosition(uniforms.uCam.value), dist = cam.length();
     uniforms.uUp.value.copy(cam).normalize();
     uniforms.uEast.value.crossVectors(worldY, uniforms.uUp.value); if (uniforms.uEast.value.lengthSq() < 1e-6) uniforms.uEast.value.set(1, 0, 0);

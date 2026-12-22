@@ -1,0 +1,33 @@
+{
+  "tag": "live-default",
+  "url": "http://localhost:8931/frontend/tiger.html",
+  "at": "2026-12-12T01:01:33.381Z",
+  "shots": [
+    "walk-side",
+    "walk-front",
+    "walk-oblique",
+    "walk-rear",
+    "run-side",
+    "run-oblique",
+    "pounce-side",
+    "pounce-oblique",
+    "pounce-front",
+    "land-side",
+    "preset-follow",
+    "preset-stream",
+    "preset-panorama"
+  ],
+  "shotDir": "/Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/shots/model-integrity",
+  "diag": {
+    "tigerState": "飞扑",
+    "tigerScale": 0.4,
+    "cubScale": 0.192,
+    "dist": 24.28,
+    "bones": 38,
+    "skinned": 5,
+    "href": "http://localhost:8931/frontend/tiger.html"
+  },
+  "errors": [
+    "Cannot read properties of undefined (reading 'state')"
+  ]
+}

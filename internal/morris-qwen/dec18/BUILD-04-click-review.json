@@ -1,0 +1,24 @@
+[
+  {
+    "task": "BUILD-04-BAY",
+    "review": "通过。8种布局，连续开间共用柱列，分段收檐。",
+    "files": {
+      "BUILD-04-BAY.baseline.json": "620341e0dd9f999ccab84a49ad212fdc297bfc6e3128fc77762dff3ce9fe43b0",
+      "BUILD-04-BAY.candidate.txt": "30978dbc3fe1bd22931647074cf0c4635434554d7c9846f8f75f6cfca3c8de4f",
+      "BUILD-04-BAY.response.json": "4724b4a89d3e4e8b9e3232b52899bf2c46fb8192ff2a408a9171d8c9d379359a",
+      "BUILD-04-BAY.request.json": "d53eee64325780c2c355b0d50c690600306b59a173dc89914fcd9b81a043f931"
+    },
+    "integratedHash": "5b3d0fd6779280874fc474bf9cd76f5290a57f2b408cfec592c1d67a44c08a3e"
+  },
+  {
+    "task": "BUILD-04-BAYINK",
+    "review": "通过。限定中式杆件，木色、灰青及旧铜，西式构件不经此函数。",
+    "files": {
+      "BUILD-04-BAYINK.baseline.json": "fd5c847f814562162fcdbe894f998c029bd91f55100d83da8fd257d3c22c464d",
+      "BUILD-04-BAYINK.response.json": "0c8ba8f3ef718e546d241459eb7f2b1b43369933140835e2f4a103e322f2ae84",
+      "BUILD-04-BAYINK.candidate.txt": "f4893408b39168a8a64cb806ef89f8b7a1380efb8f6bb10ed12272e9cde82ec1",
+      "BUILD-04-BAYINK.request.json": "1a1b1371518479df08fd29323ce6cc63f316f1140fe8d34a36db20bb23fd7616"
+    },
+    "integratedHash": "b2e266d5ff4115395530191a14c771b333b38d2e45373901d184442107ad6286"
+  }
+]

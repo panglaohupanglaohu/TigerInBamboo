@@ -1,0 +1,170 @@
+{
+  "genId": "environment-g55-mxwko5ee",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 55,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T01:04:23.894Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T01:04:23.896Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T01:04:23.897Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T01:04:23.898Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T01:14:53.304Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T01:14:53.332Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T01:14:53.337Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 629405,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 7548,
+        "prompt_tokens": 81559,
+        "total_tokens": 89107,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 14,
+      "reasoning_chars": 15091,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 新增 INK_WASH_FACET_ROCKS 开关：关则回滚平滑 rockMat、原 detail 与原石组数量。\n2. 重写 INK_WASH_ROCKS 几何：detail 2 + 5 组确定性斜切平面 + 硬阶梯断层 + 非对称斜脊，toNonIndexed 后算面法线成硬折面。\n3. 溪石与大山石改用 flatShading 的 facetMat，保留顶点色与 recolorByWater 湿带/苔/顶白。\n4. 沿溪石组 7→14 处，主石放大尺差，副石 2~4 块、水边小石 5~8 块，部分探入浅水并记 nearWater。\n5. 大山石组主石压低为宽卧磐石，配石扩至 9/7 块层叠咬合，小石不入 obstacles。\n6. 全部石块仍经 placeStone→_seatRockOnGround，低位顶点埋入地面 0.12m，不悬空。\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst INK_WASH_ROCKS = true;\nconst INK_WASH_STREAM = true;\n<<<REPLACE>>>\nconst INK_WASH_ROCKS = true;\nconst INK_WASH_STREAM = true;\n// ── 回滚开关：硬折面斧劈石（监工最高优先级）──\n// INK_WASH_FACET_ROCKS = true  → 斜切平面+硬阶梯+flatShading，沿溪14组、大山石组9/7块层叠。\n// INK_WASH_FACET_ROCKS = false → 回滚平滑 rockMat、原 detail 3、沿溪7组、大山石组3/2块。\nconst INK_WASH_FACET_ROCKS = true;\n<<<END>>>\n<<<SEARCH>>>\n    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n    const pos = geo.attributes.position;\n    const v = new THREE.Vector3();\n    for (let i = 0; i < pos.count; i++) {\n      v.fromBufferAttribute(pos, i);\n      const n = v.clone().normalize();\n      const lo = vnoise2(n.x * 1.4 + seed, n.z * 1.4 - seed * 0.6) * 0.6\n               + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n      const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n               + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n      const r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n<<<REPLACE>>>\n    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, INK_WASH_FACET_ROCKS ? 2 : 3));\n    let pos = geo.attributes.position;\n    const v = new THREE.Vector3();\n    // 斧劈切面：5 组确定性斜切平面，法线越过阈值处向内削成陡直折面（非平滑噪声拉伸）\n    const _prnd = makeRandom((Math.floor(seed * 997) + 41) >>> 0);\n    const _planes = [];\n    for (let pi = 0; pi < 5; pi++) {\n      const pa = _prnd() * Math.PI * 2;\n      const pt = (_prnd() - 0.5) * 1.1;\n      _planes.push({ x: Math.cos(pa), y: pt, z: Math.sin(pa), th: 0.52 + _prnd() * 0.26, k: 0.55 + _prnd() * 0.45 });\n    }\n    for (let i = 0; i < pos.count; i++) {\n      v.fromBufferAttribute(pos, i);\n      const n = v.clone().normalize();\n      const lo = vnoise2(n.x * 1.4 + seed, n.z * 1.4 - seed * 0.6) * 0.6\n               + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n      const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n               + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n      let r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n      if (INK_WASH_FACET_ROCKS) {\n        for (const pl of _planes) {\n          const d = n.x * pl.x + n.y * pl.y + n.z * pl.z;\n          if (d > pl.th) r *= Math.max(0.62, 1 - (d - pl.th) * pl.k * 2.4);\n        }\n        // 非对称斜脊：东上侧隆起成锐脊，西侧削低，杜绝对称馒头\n        if (n.x > 0.45 && n.y > 0.05) r *= 1.07;\n        if (n.x < -0.55) r *= 0.92;\n      }\n<<<END>>>\n<<<SEARCH>>>\n      const layer = Math.round(y / 0.30) * 0.30;\n      y = layer + (y - layer) * 0.35;\n<<<REPLACE>>>\n      const layer = Math.round(y / (INK_WASH_FACET_ROCKS ? 0.22 : 0.30)) * (INK_WASH_FACET_ROCKS ? 0.22 : 0.30);\n      y = layer + (y - layer) * (INK_WASH_FACET_ROCKS ? 0.10 : 0.35); // 硬阶梯断台：层内几乎不插值\n      if (INK_WASH_FACET_ROCKS && n.x > 0.4) y += 0.06; // 斜脊抬高一侧\n<<<END>>>\n<<<SEARCH>>>\n      pos.setXYZ(i, Math.cos(thF) * rad * xz, y, Math.sin(thF) * rad * xz);\n    }\n    geo.computeVertexNormals();\n    geo.computeBoundingBox();\n<<<REPLACE>>>\n      pos.setXYZ(i, Math.cos(thF) * rad * xz, y, Math.sin(thF) * rad * xz);\n    }\n    if (INK_WASH_FACET_ROCKS) { geo = geo.toNonIndexed(); pos = geo.attributes.position; } // 面法线：棱脊硬朗\n    geo.computeVertexNormals();\n    geo.computeBoundingBox();\n<<<END>>>\n<<<SEARCH>>>\n        placeStone(x, z, s, s * hFrac,\n          taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n          rockMat, pose);\n<<<REPLACE>>>\n        placeStone(x, z, s, s * hFrac,\n          taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n          INK_WASH_FACET_ROCKS ? facetMat : rockMat, pose);\n<<<END>>>\n<<<SEARCH>>>\n      for (let node = 0; node < 7; node++) {\n        const t = 0.07 + node * 0.13 + rand() * 0.03;\n<<<REPLACE>>>\n      for (let node = 0; node < (INK_WASH_FACET_ROCKS ? 14 : 7); node++) {\n        const t = INK_WASH_FACET_ROCKS ? 0.03 + node * 0.068 + rand() * 0.02 : 0.07 + node * 0.13 + rand() * 0.03;\n<<<END>>>\n<<<SEARCH>>>\n        const mainS = 0.85 + rand() * 0.45;\n<<<REPLACE>>>\n        const mainS = INK_WASH_FACET_ROCKS ? 0.9 + rand() * 0.9 : 0.85 + rand() * 0.45;\n<<<END>>>\n<<<SEARCH>>>\n        const auxCount = 1 + Math.floor(rand() * 3);\n<<<REPLACE>>>\n        const auxCount = INK_WASH_FACET_ROCKS ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 3);\n<<<END>>>\n<<<SEARCH>>>\n          _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n            mainS * (0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n<<<REPLACE>>>\n          _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n            mainS * (INK_WASH_FACET_ROCKS ? 0.38 + rand() * 0.28 : 0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n<<<END>>>\n<<<SEARCH>>>\n        const pebCount = 3 + Math.floor(rand() * 3);\n<<<REPLACE>>>\n        const pebCount = INK_WASH_FACET_ROCKS ? 5 + Math.floor(rand() * 4) : 3 + Math.floor(rand() * 3);\n<<<END>>>\n<<<SEARCH>>>\n            0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n<<<REPLACE>>>\n            INK_WASH_FACET_ROCKS ? 0.18 + rand() * 0.34 : 0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n<<<END>>>\n<<<SEARCH>>>\n    const groups = TAIHU_V4_AXIS_FIX\n      ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n<<<REPLACE>>>\n    const groups = INK_WASH_FACET_ROCKS\n      ? [[6.0, -28, 4.0, 9], [-6.5, 15, 2.3, 7]]\n      : (TAIHU_V4_AXIS_FIX\n      ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]]);\n<<<END>>>\n<<<SEARCH>>>\n        const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n        const d = main ? 0 : gs * 0.62;\n        const s = main ? gs : gs * 0.55;\n        const h = main ? gs * 1.35 : gs * 1.15 * (guestHFracs[guestIdx] || 0.45);\n<<<REPLACE>>>\n        const a = main ? 0 : (guestAngles[guestIdx] || (INK_WASH_FACET_ROCKS ? 2.1 + guestIdx * 1.7 : Math.PI));\n        const d = main ? 0 : gs * (INK_WASH_FACET_ROCKS ? 0.62 + (guestIdx % 3) * 0.24 : 0.62);\n        const s = main ? gs : (INK_WASH_FACET_ROCKS ? Math.max(0.28, gs * (0.55 - guestIdx * 0.09)) : gs * 0.55);\n        const h = main ? (INK_WASH_FACET_ROCKS ? gs * 0.85 : gs * 1.35) : gs * (INK_WASH_FACET_ROCKS ? 0.78 : 1.15) * (guestHFracs[guestIdx] || 0.45);\n<<<END>>>\n<<<SEARCH>>>\n        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n<<<REPLACE>>>\n        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, INK_WASH_FACET_ROCKS ? facetMat : rockMat, pose);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -310,6 +310,10 @@\n // INK_WASH_STREAM = true → 水色改浅纸色淡墨；false → 回原浅滩/深槽水色。\n const INK_WASH_ROCKS = true;\n const INK_WASH_STREAM = true;\n+// ── 回滚开关：硬折面斧劈石（监工最高优先级）──\n+// INK_WASH_FACET_ROCKS = true  → 斜切平面+硬阶梯+flatShading，沿溪14组、大山石组9/7块层叠。\n+// INK_WASH_FACET_ROCKS = false → 回滚平滑 rockMat、原 detail 3、沿溪7组、大山石组3/2块。\n+const INK_WASH_FACET_ROCKS = true;\n \n // ── 回滚开关：溪石湿度分色（environment-6）──\n // ROCK_WATER_RECOLOR = true  → 石头摆放（平移/旋转/缩放）落定后，按\"顶点相对水面/地面的高度\"重算顶点色：\n@@ -1860,9 +1864,17 @@\n function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n   if (INK_WASH_ROCKS) {\n     // 宋画横卧磐石：宽大于高、八角折面、层状阶梯、顶面微倾、石脚外展接地\n-    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n-    const pos = geo.attributes.position;\n+    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, INK_WASH_FACET_ROCKS ? 2 : 3));\n+    let pos = geo.attributes.position;\n     const v = new THREE.Vector3();\n+    // 斧劈切面：5 组确定性斜切平面，法线越过阈值处向内削成陡直折面（非平滑噪声拉伸）\n+    const _prnd = makeRandom((Math.floor(seed * 997) + 41) >>> 0);\n+    const _planes = [];\n+    for (let pi = 0; pi < 5; pi++) {\n+      const pa = _prnd() * Math.PI * 2;\n+      const pt = (_prnd() - 0.5) * 1.1;\n+      _planes.push({ x: Math.cos(pa), y: pt, z: Math.sin(pa), th: 0.52 + _prnd() * 0.26, k: 0.55 + _prnd() * 0.45 });\n+    }\n     for (let i = 0; i < pos.count; i++) {\n       v.fromBufferAttribute(pos, i);\n       const n = v.clone().normalize();\n@@ -1870,10 +1882,20 @@\n                + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n       const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n                + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n-      const r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n+      let r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n+      if (INK_WASH_FACET_ROCKS) {\n+        for (const pl of _planes) {\n+          const d = n.x * pl.x + n.y * pl.y + n.z * pl.z;\n+          if (d > pl.th) r *= Math.max(0.62, 1 - (d - pl.th) * pl.k * 2.4);\n+        }\n+        // 非对称斜脊：东上侧隆起成锐脊，西侧削低，杜绝对称馒头\n+        if (n.x > 0.45 && n.y > 0.05) r *= 1.07;\n+        if (n.x < -0.55) r *= 0.92;\n+      }\n       let y = n.y * r * 0.62;\n-      const layer = Math.round(y / 0.30) * 0.30;\n-      y = layer + (y - layer) * 0.35;\n+      const layer = Math.round(y / (INK_WASH_FACET_ROCKS ? 0.22 : 0.30)) * (INK_WASH_FACET_ROCKS ? 0.22 : 0.30);\n+      y = layer + (y - layer) * (INK_WASH_FACET_ROCKS ? 0.10 : 0.35); // 硬阶梯断台：层内几乎不插值\n+      if (INK_WASH_FACET_ROCKS && n.x > 0.4) y += 0.06; // 斜脊抬高一侧\n       if (y > 0.42) y = 0.42 + (y - 0.42) * 0.35;\n       if (y < -0.42) y = -0.42 + (y + 0.42) * 0.22;\n       y += n.x * 0.07;\n@@ -1884,6 +1906,7 @@\n       const xz = r * 1.45 * (1 + (n.y < -0.3 ? 0.18 : 0));\n       pos.setXYZ(i, Math.cos(thF) * rad * xz, y, Math.sin(thF) * rad * xz);\n     }\n+    if (INK_WASH_FACET_ROCKS) { geo = geo.toNonIndexed(); pos = geo.attributes.position; } // 面法线：棱脊硬朗\n     geo.computeVertexNormals();\n     geo.computeBoundingBox();\n     const bb = geo.boundingBox;\n@@ -2915,37 +2938,37 @@\n       const _placeClusterStone = (x, z, s, hFrac, pose) => {\n         placeStone(x, z, s, s * hFrac,\n           taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n-          rockMat, pose);\n+          INK_WASH_FACET_ROCKS ? facetMat : rockMat, pose);\n         if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 });\n         const q = streamQuery(x, z);\n         if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 });\n       };\n-      for (let node = 0; node < 7; node++) {\n-        const t = 0.07 + node * 0.13 + rand() * 0.03;\n+      for (let node = 0; node < (INK_WASH_FACET_ROCKS ? 14 : 7); node++) {\n+        const t = INK_WASH_FACET_ROCKS ? 0.03 + node * 0.068 + rand() * 0.02 : 0.07 + node * 0.13 + rand() * 0.03;\n         const p = streamCurve.getPointAt(t);\n         const tan = streamCurve.getTangentAt(t);\n         const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n         const sideSign = node % 2 === 0 ? 1 : -1;\n         const hw = halfWidthAt(t);\n-        const mainS = 0.85 + rand() * 0.45;\n+        const mainS = INK_WASH_FACET_ROCKS ? 0.9 + rand() * 0.9 : 0.85 + rand() * 0.45;\n         const mainOff = hw + 0.35 + rand() * 0.5;\n         const mx = p.x + side.x * sideSign * mainOff;\n         const mz = p.z + side.z * sideSign * mainOff;\n         _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n-        const auxCount = 1 + Math.floor(rand() * 3);\n+        const auxCount = INK_WASH_FACET_ROCKS ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 3);\n         for (let a = 0; a < auxCount; a++) {\n           const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n           const dist = mainS * (0.85 + rand() * 0.35);\n           _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n-            mainS * (0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n+            mainS * (INK_WASH_FACET_ROCKS ? 0.38 + rand() * 0.28 : 0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n             { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n         }\n-        const pebCount = 3 + Math.floor(rand() * 3);\n+        const pebCount = INK_WASH_FACET_ROCKS ? 5 + Math.floor(rand() * 4) : 3 + Math.floor(rand() * 3);\n         for (let b = 0; b < pebCount; b++) {\n           const toward = 0.55 + rand() * 0.5;\n           _placeClusterStone(mx - side.x * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n             mz - side.z * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n-            0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n+            INK_WASH_FACET_ROCKS ? 0.18 + rand() * 0.34 : 0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n         }\n       }\n     } else {\n@@ -2970,9 +2993,11 @@\n     // 大山石：龙安寺式组石 —— 两组（3 块 / 2 块），粗者端庄为主、细者斜倚为配；\n     // 每组随机挑一块横卧于地，布局错落、不作对称\n     // 监工：主石组移至溪畔（孔轴朝溪心 → 近景可透景）。回滚 AXIS_FIX=false → 原远岸位置。\n-    const groups = TAIHU_V4_AXIS_FIX\n+    const groups = INK_WASH_FACET_ROCKS\n+      ? [[6.0, -28, 4.0, 9], [-6.5, 15, 2.3, 7]]\n+      : (TAIHU_V4_AXIS_FIX\n       ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n-      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n+      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]]);\n     this._group1Stones = []; // 第一组全部石引用+相对偏移，供整组同移\n     for (const [gx, gz, gs, n] of groups) {\n       const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n@@ -2981,10 +3006,10 @@\n         const guestIdx = k - 1;\n         const guestAngles = [Math.PI * 0.72, Math.PI * 1.28];\n         const guestHFracs = [0.62, 0.45];\n-        const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n-        const d = main ? 0 : gs * 0.62;\n-        const s = main ? gs : gs * 0.55;\n-        const h = main ? gs * 1.35 : gs * 1.15 * (guestHFracs[guestIdx] || 0.45);\n+        const a = main ? 0 : (guestAngles[guestIdx] || (INK_WASH_FACET_ROCKS ? 2.1 + guestIdx * 1.7 : Math.PI));\n+        const d = main ? 0 : gs * (INK_WASH_FACET_ROCKS ? 0.62 + (guestIdx % 3) * 0.24 : 0.62);\n+        const s = main ? gs : (INK_WASH_FACET_ROCKS ? Math.max(0.28, gs * (0.55 - guestIdx * 0.09)) : gs * 0.55);\n+        const h = main ? (INK_WASH_FACET_ROCKS ? gs * 0.85 : gs * 1.35) : gs * (INK_WASH_FACET_ROCKS ? 0.78 : 1.15) * (guestHFracs[guestIdx] || 0.45);\n         const geo = main\n           ? taihuGeometry(rand() * 100, { stretch: 1.85, flareK: 0.5, waist: 0.56, holes: 1 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n@@ -2994,7 +3019,7 @@\n         const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n           : main ? null\n           : { x: toMainZ * lean, z: -toMainX * lean };\n-        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n+        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, INK_WASH_FACET_ROCKS ? facetMat : rockMat, pose);\n         const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n         obstacles.push(_obsEntry);\n         if (main && !this._mainStone) {\n",
+  "summary": "PLAN:\n1. 新增 INK_WASH_FACET_ROCKS 开关：关则回滚平滑 rockMat、原 detail 与原石组数量。\n2. 重写 INK_WASH_ROCKS 几何：detail 2 + 5 组确定性斜切平面 + 硬阶梯断层 + 非对称斜脊，toNonIndexed 后算面法线成硬折面。\n3. 溪石与大山石改用 flatShading 的 facetMat，保留顶点色与 recolorByWater 湿带/苔/顶白。\n4. 沿溪石组 7→14 处，主石放大尺差，副石 2~4 块、水边小石 5~8 块，部分探入浅水并记 nearWater。\n5. 大山石组主石压低为宽卧磐石，配石扩至 9/7 块层叠咬合，小石不入 obstacles。\n6. 全部石块仍经 placeStone→_seatRockOnGround，低位顶点埋入地面 0.12m，不悬空。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "用户原话：「石头就大大小小，错落有致，坚硬如斯」（参考李唐《万壑松风图》溪边石组局部）。\n\n【画面目标（对照李唐《万壑松风图》）】\n1. 坚硬如斯：石体必须棱角分明、切面陡峭方折，具有宋画“斧劈皴”般的硬朗斜劈平面、锐利棱脊与阶梯状断台；彻底消除 g54 中像巨大褐色馒头/圆土豆/软泥包一样的圆鼓造型。\n2. 大大小小：石块尺幅反差必须非常明显——既有宽厚沉稳的主磐石压阵，又有紧贴其旁的中等棱石，更有大量大小不一的方折小石与水边碎石块；绝不能只有几颗孤零零的大圆块。\n3. 错落有致：石头之间必须互相依靠、前后咬合、高低叠压，从岸坡层层错落延伸到溪水边缘，并有部分低矮坚硬的石块自然探入浅水边，让溪水从石间绕流而过。\n4. 质感与明暗：摆脱闷糊的深褐泥块感，改用硬朗的墨青灰/青石色系，受光顶面与折面偏浅灰赭、陡直切面与石脚浸水带深暗如墨、石隙略带深苔色，强化面与面之间的硬朗明暗转折。\n\n【针对当前 frontend/js/environment.js（g54）的具体改造要求（仅改 frontend/js/environment.js）】\n1. 材质改用硬折面着色：当前 INK_WASH_ROCKS 下溪石和大山石组都用了平滑着色的 rockMat（flatShading:false），加上 mergeVertices + computeVertexNormals() 把棱角全磨软了。请为 INK_WASH_ROCKS 使用带 flatShading: true 的坚硬岩石材质（如 facetMat 或新建 dedicated 硬石材质，roughness 约 0.88~0.92），让每个劈面边界清晰硬朗。\n2. 重写 taihuGeometry 的 INK_WASH_ROCKS 分支：不要只用低频平滑噪声+温和八角吸附把球体拉扁！请通过多组确定性随机斜切平面（plane clipping / 斧劈切面）+ 明显阶梯断层 + 非对称斜脊与硬折棱角，塑造真正方折坚硬的宋画岩石几何体（建议 detail 2 或 3 配合硬切面与 flatShading，避免圆滑球感）；不同 seed 与形态参数应产生宽卧磐石、斜劈棱石、矮方石、锐角小石等多样轮廓。\n3. 改造大山石组（groups）：当前主石组 [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]] 把 s=4.0 的圆鼓几何体直接放大，在默认视角左侧形成一个巨大的褐色大圆包，且只有 2~3 块孤石。请在 INK_WASH_ROCKS 模式下保留 this._mainStone / this._mainStoneObs / this._group1Stones 与 obstacles 接口不变的前提下，将主石压低削方为宽厚层叠的方折磐石（绝非高圆馒头），并在其周围紧密依偎、前后错落摆放多块中高副石与 6~10 块大小不等的坚硬小石，形成真正的层叠咬合石组。\n4. 丰富沿溪两岸与水边的错落石群：当前 INK_WASH_ROCKS 沿溪仅 7 组，两岸大片空旷。请增加到 12~16 处沿溪左右岸交替错落的石组（覆盖默认视角与溪涧视角可见河段），每组由 1 块主磐石 + 2~4 块贴身斜倚的中石 + 5~8 块大小参差、有尖有方的水边小石构成，允许部分低矮棱石探入溪边浅水处（并把近水石记入 nearWater 供溪水绕石波纹使用）。保持小石（s < 0.5）不加入 obstacles 以免阻挡老虎，大石如实加入 obstacles；所有石块通过 _seatRockOnGround 稳稳嵌入地面/水底不悬空。\n5. 保持现有开关与接口兼容，不改老虎、竹林、对话、语音和其余文件，不加白色平盖或圆球雪帽。",
+  "previewUrl": "/frontend/evo/environment-g55-mxwko5ee/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-21T01:04:23.894Z",
+  "finishedAt": "2026-12-21T01:14:53.337Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 191612
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 45,
+      "removed": 20,
+      "newFile": false
+    }
+  ]
+}

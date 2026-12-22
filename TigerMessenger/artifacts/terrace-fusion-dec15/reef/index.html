@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>十二门徒 · 台地排屋对照</title>
+<style>
+body{margin:4vw auto;max-width:1240px;background:#f6f3eb;color:#233e42;font:16px/1.65 system-ui;padding:0 4vw}h1{margin:.25em 0;font-size:clamp(24px,4vw,40px)}a{color:#136564}figure{position:relative;margin:24px 0 10px}img{width:100%;display:block;border-radius:12px}#after{position:absolute;inset:0;clip-path:inset(0 0 0 44%)}i{position:absolute;top:0;bottom:0;left:44%;border-left:2px solid white}b{position:absolute;top:12px;left:14px;background:#173333dd;color:white;padding:4px 12px;border-radius:4px}b:last-child{right:14px;left:auto}input{width:100%;accent-color:#17665e}small{color:#556660}header{display:flex;justify-content:space-between;flex-wrap:wrap}</style>
+<header><small>十二门徒　/　同机位对照</small><a href="../../../pipeline.html?astra=apostles">进入系统工坊预览 ↗</a></header>
+<h1>石灰岩台地 · 林缘与排屋</h1>
+<p>同一机位对照上一版排屋和这次改造。保留岩柱与洞口的体素，分层生成崖面，在避开街道的台地上种树。按信使胶囊检测街道，遇阻时撤掉冲突地块的建筑并重新烘焙。</p>
+<p>4 片岩体　·　49 组建筑　·　179 格街道　·　477 株乔木　·　4,323 株灌木<br>原始路线 1,254 点，退让前受阻 184 点，原位复测受阻 0 点。变形后信使胶囊沿街采样 1,259 点，受阻 0 点。向 110 个临街地块探测，全部有碰撞响应。</p><figure><img src="../after.png" alt="上一版排屋"><img id="after" src="after.png" alt="融合台地排屋"><i></i><b>上一版</b><b>本次改造</b></figure>
+<input type="range" value="44" aria-label="上一版占比" oninput="document.querySelector('#after').style.clipPath='inset(0 0 0 '+this.value+'%)';document.querySelector('i').style.left=this.value+'%'">
+<small>拖动滑块对照　·　<a href="before.png">查看原景</a>　/　<a href="after.png">查看融合预览</a>　·　<a href="dual-check.png">工坊记录</a>　·　胶囊采样仅覆盖候选街道与临街建筑，未替换游戏默认场景。</small></html>

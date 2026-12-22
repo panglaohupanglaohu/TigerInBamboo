@@ -1,0 +1,111 @@
+```javascript
+export function addPurlins(parts, xs) {
+  const rafters = parts.filter(p => p.kind === 'rafter');
+  if (rafters.length === 0) throw new Error('No rafter parts found');
+
+  const nRows = rafters.length / 16;
+  const rows = [];
+  for (let r = 0; r < nRows; r++) {
+    rows.push(rafters.slice(r * 16, (r + 1) * 16));
+  }
+
+  const purlinZs = [-2, -1, 0, 1, 2];
+  const beamTopY = 3.825;
+  const rafterHalfW = 0.04;
+  const purlinHalfW = 0.07;
+  const strutHalfW = 0.0625;
+  const strutW = 0.125;
+  const purlinW = 0.14;
+  const rafterW = 0.08;
+
+  function getRafterBottomAtZ(row, z) {
+    const sample = z + (z < 0 ? -0.07 : 0.07);
+    for (let i = 0; i < row.length - 1; i++) {
+      const a = row[i];
+      const b = row[i + 1];
+      if (a.a[2] <= sample && b.a[2] >= sample) {
+        const za = a.a[2];
+        const zb = b.a[2];
+        const ya = a.a[1];
+        const yb = b.a[1];
+        const t = (sample - za) / (zb - za);
+        const centerH = ya + t * (yb - ya);
+        const slope = (yb - ya) / (zb - za);
+        const bottom = centerH - rafterHalfW * Math.sqrt(1 + slope * slope);
+        return bottom;
+      }
+    }
+    throw new Error('No rafter segment found for sample z=' + sample);
+  }
+
+  function getPurlinTopY(row, pz) {
+    const b1 = getRafterBottomAtZ(row, pz - purlinHalfW);
+    const b2 = getRafterBottomAtZ(row, pz + purlinHalfW);
+    return Math.min(b1, b2);
+  }
+
+  const existingStruts = parts.filter(p => p.kind === 'strut');
+  const strutSet = new Set();
+  for (const s of existingStruts) {
+    const key = s.a[0].toFixed(6) + ',' + s.a[2].toFixed(6);
+    strutSet.add(key);
+  }
+
+  const newParts = [];
+
+  for (const pz of purlinZs) {
+    for (let xi = 0; xi < xs.length - 1; xi++) {
+      const xLeft = xs[xi];
+      const xRight = xs[xi + 1];
+
+      let lowestBottom = Infinity;
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        const topY = getPurlinTopY(row, pz);
+        if (topY < lowestBottom) {
+          lowestBottom = topY;
+        }
+      }
+
+      const purlinTopY = lowestBottom;
+      const purlinBotY = purlinTopY - purlinW;
+
+      newParts.push({
+        kind: 'purlin',
+        a: [xLeft, purlinTopY - purlinHalfW, pz],
+        b: [xRight, purlinTopY - purlinHalfW, pz],
+        width: purlinW,
+        color: '#874322'
+      });
+
+      for (const xCol of [xLeft, xRight]) {
+        const strutKey = xCol.toFixed(6) + ',' + pz.toFixed(6);
+        if (strutSet.has(strutKey)) {
+          continue;
+        }
+        strutSet.add(strutKey);
+
+        const strutTopY = purlinBotY;
+        const strutBotY = beamTopY;
+
+        if (strutTopY <= strutBotY) {
+          throw new Error(
+            'Strut top y=' + strutTopY + ' not above beam top y=' + strutBotY +
+            ' at x=' + xCol + ' z=' + pz
+          );
+        }
+
+        newParts.push({
+          kind: 'strut',
+          a: [xCol, strutBotY, pz],
+          b: [xCol, strutTopY, pz],
+          width: strutW,
+          color: '#943722'
+        });
+      }
+    }
+  }
+
+  parts.push(...newParts);
+}
+```

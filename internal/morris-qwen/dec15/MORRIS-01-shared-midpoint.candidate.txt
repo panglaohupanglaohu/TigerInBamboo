@@ -1,0 +1,58 @@
+```javascript
+export function sharedMidpoint(a, b, state) {
+  const { vx, vz, heights, locked, edges } = state;
+
+  if (!Number.isInteger(a) || !Number.isInteger(b)) {
+    throw new Error("Indices must be integers");
+  }
+  if (a === b) {
+    throw new Error("Indices must be distinct");
+  }
+  const n = vx.length;
+  if (a < 0 || a >= n || b < 0 || b >= n) {
+    throw new Error("Index out of range");
+  }
+
+  const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+
+  const existing = edges.get(key);
+  if (existing !== undefined) {
+    return existing;
+  }
+
+  const idx = vx.length;
+
+  vx.push((vx[a] + vx[b]) * 0.5);
+  vz.push((vz[a] + vz[b]) * 0.5);
+  heights.push((heights[a] + heights[b]) * 0.5);
+  locked.push(locked[a] === 1 && locked[b] === 1 ? 1 : 0);
+
+  edges.set(key, idx);
+
+  return idx;
+}
+```
+
+**Walkthrough of the failing example:**
+
+| Step | Call | Key | Action | Result |
+|------|------|-----|--------|--------|
+| 1 | `(1, 0)` | `"0:1"` | Cache miss → push midpoint `(1.0, 3.0)`, h `4.0`, locked `1` (both endpoints locked) | returns **2**, caches `"0:1"→2` |
+| 2 | `(0, 1)` | `"0:1"` | Cache hit → return stored index | returns **2** |
+
+State after both calls:
+
+```
+vx      = [0, 2, 1]       // one new vertex appended
+vz      = [2, 4, 3]
+heights = [2, 6, 4]
+locked  = [1, 1, 1]
+edges   = Map { "0:1" → 2 }
+```
+
+**Key design points:**
+
+- **Canonical key** `min:max` ensures `(1,0)` and `(0,1)` produce the same string `"0:1"` — direction-independent reuse.
+- **Plain arrays** (`push`) instead of fixed typed arrays — no out-of-bounds writes.
+- **No face mutation during iteration** — this function only touches `vx`, `vz`, `heights`, `locked`, and `edges`; it never reads or writes any face/topology structure.
+- **Locked propagation**: `1` only when *both* endpoints are locked, otherwise `0`.

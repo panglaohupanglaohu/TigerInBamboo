@@ -1,0 +1,133 @@
+{
+  "genId": "anzhi-g16-mxwqhtyd",
+  "assetId": "anzhi",
+  "issueId": "anzhi-2",
+  "gen": 16,
+  "parent": "plants-dialog-g14-mxovy8m1",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T03:47:26.821Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T03:47:26.824Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T03:47:26.824Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T03:47:26.825Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T03:54:21.254Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T03:54:21.276Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T03:54:21.279Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 414428,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6906,
+        "prompt_tokens": 23608,
+        "total_tokens": 30514,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 16096,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 目标：兰草季节 vigor 按每丛 phase 错峰，不再全场同步涨落。\n2. 新增 ORCHID_PHASE_SPAN=±0.05 年（±45 世界秒），由每丛 seasonPhase 映射为固定偏移。\n3. _tickOrchidSeason 改为 vigorAt(localT)，localT=seasonT+offset 归一化，余弦曲线保持平滑无跳变。\n4. 每丛叶 scale 与花显现/花 scale 共用各自错峰 vigor；共享材质枯黄 uniform 用全场均值 vigor。\n5. 900 世界秒一年的季节时钟不变，导出签名不变。\n6. 回滚：config.plants.orchidStagger=false 或 ORCHID_STAGGER_DEFAULT 改为 false，offset 归零即恢复旧全场同步。\n7. 仅改 frontend/js/plants.js 内部常量、构造与季节 tick。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\nconst ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n<<<REPLACE>>>\nconst ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\nconst ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n// ---- 季节错峰（回滚开关）：config.plants.orchidStagger=false 或 ORCHID_STAGGER_DEFAULT=false → offset 归零，恢复全场同步 ----\nconst ORCHID_STAGGER_DEFAULT = true; // true=每丛 phase 错峰；false=旧全场同一 vigor\nconst ORCHID_PHASE_SPAN = 0.05;      // 季节相位偏移半幅（年）：±0.05 年=±45 世界秒，足够错峰又不致同屏一盛一枯\n<<<END>>>\n<<<SEARCH>>>\n    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n    this.orchidClumps = [];\n<<<REPLACE>>>\n    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n    // 季节错峰开关（回滚点）：config.plants.orchidStagger=false → 全场同步旧行为\n    this.orchidStagger = this.config.plants?.orchidStagger ?? ORCHID_STAGGER_DEFAULT;\n    this.orchidClumps = [];\n<<<END>>>\n<<<SEARCH>>>\n      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase });\n<<<REPLACE>>>\n      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase, seasonPhase: phase });\n<<<END>>>\n<<<SEARCH>>>\n  const seasonT = ((worldT / 900) % 1 + 1) % 1;\n  this.orchidSeasonT = seasonT;\n  // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变\n  const pi = Math.PI;\n  let vigor;\n  if (seasonT < 0.25) vigor = 0.5 - 0.5 * Math.cos(pi * seasonT / 0.25);\n  else if (seasonT < 0.5) vigor = 1.0;\n  else if (seasonT < 0.75) vigor = 0.5 + 0.5 * Math.cos(pi * (seasonT - 0.5) / 0.25);\n  else vigor = 0.5 * (1 + Math.cos(pi * (seasonT - 0.75) / 0.25));\n  const scaleY = 0.35 + vigor * 1.0;\n  const scaleXZ = 0.6 + vigor * 0.65;\n  const dry = 1 - vigor;\n  const flowerVis = vigor > 0.45;\n  const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;\n  _orchidSeasonU.uSeasonDry.value = dry;\n  const mat = orchidLeafMat(this.shaderFx);\n  if (!this.shaderFx) {\n    const c = new THREE.Color(0x3a8f5c).lerp(new THREE.Color(0x7a6b3a), dry * 0.72);\n    mat.color.copy(c);\n  }\n  for (const cl of this.orchidClumps) {\n    if (!cl.leafMesh) continue;\n    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);\n    if (cl.flowerMesh) {\n      cl.flowerMesh.visible = flowerVis;\n      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);\n    }\n  }\n  let ts = 1;\n  try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}\n  try {\n    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };\n  } catch (_) {}\n<<<REPLACE>>>\n  const seasonT = ((worldT / 900) % 1 + 1) % 1;\n  this.orchidSeasonT = seasonT;\n  // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变\n  const pi = Math.PI;\n  const vigorAt = (t) => {\n    if (t < 0.25) return 0.5 - 0.5 * Math.cos(pi * t / 0.25);\n    if (t < 0.5) return 1.0;\n    if (t < 0.75) return 0.5 + 0.5 * Math.cos(pi * (t - 0.5) / 0.25);\n    return 0.5 * (1 + Math.cos(pi * (t - 0.75) / 0.25));\n  };\n  // 错峰：每丛用固定 seasonPhase 映射 ±ORCHID_PHASE_SPAN 的季节偏移，localT 归一化后走同一平滑曲线\n  const stagger = this.orchidStagger !== false;\n  const clumpStates = [];\n  let vigorSum = 0, vigorCount = 0;\n  for (const cl of this.orchidClumps) {\n    if (!cl.leafMesh) continue;\n    const ph = Number.isFinite(cl.seasonPhase) ? cl.seasonPhase : (Number.isFinite(cl.phase) ? cl.phase : 0);\n    const offset = stagger ? ((ph / (2 * pi)) - 0.5) * 2 * ORCHID_PHASE_SPAN : 0;\n    const localT = ((seasonT + offset) % 1 + 1) % 1;\n    const vigor = vigorAt(localT);\n    const scaleY = 0.35 + vigor * 1.0;\n    const scaleXZ = 0.6 + vigor * 0.65;\n    const flowerVis = vigor > 0.45;\n    const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;\n    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);\n    if (cl.flowerMesh) {\n      cl.flowerMesh.visible = flowerVis;\n      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);\n    }\n    vigorSum += vigor; vigorCount++;\n    clumpStates.push({ x: cl.x, z: cl.z, phase: ph, offset, localT, vigor, scaleY, scaleXZ, flowerVisible: flowerVis });\n  }\n  // 共享材质的枯黄 uniform 用全场均值 vigor；每丛 scale/花显现已用各自错峰 vigor\n  const vigor = vigorCount ? vigorSum / vigorCount : vigorAt(seasonT);\n  const scaleY = 0.35 + vigor * 1.0;\n  const scaleXZ = 0.6 + vigor * 0.65;\n  const dry = 1 - vigor;\n  const flowerVis = vigor > 0.45;\n  _orchidSeasonU.uSeasonDry.value = dry;\n  const mat = orchidLeafMat(this.shaderFx);\n  if (!this.shaderFx) {\n    const c = new THREE.Color(0x3a8f5c).lerp(new THREE.Color(0x7a6b3a), dry * 0.72);\n    mat.color.copy(c);\n  }\n  let ts = 1;\n  try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}\n  try {\n    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts, stagger, phaseSpan: ORCHID_PHASE_SPAN, clumps: clumpStates };\n  } catch (_) {}\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -75,6 +75,9 @@\n const ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏\n const ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\n const ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n+// ---- 季节错峰（回滚开关）：config.plants.orchidStagger=false 或 ORCHID_STAGGER_DEFAULT=false → offset 归零，恢复全场同步 ----\n+const ORCHID_STAGGER_DEFAULT = true; // true=每丛 phase 错峰；false=旧全场同一 vigor\n+const ORCHID_PHASE_SPAN = 0.05;      // 季节相位偏移半幅（年）：±0.05 年=±45 世界秒，足够错峰又不致同屏一盛一枯\n \n // ---- 风场守卫 / 只读遥测（本代新增，独立回滚开关）----\n // 回滚：config.plants.windGuard = false（或把 WIND_GUARD_DEFAULT 改为 false）→ 守卫与遥测全关，\n@@ -134,6 +137,8 @@\n     _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n     this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n+    // 季节错峰开关（回滚点）：config.plants.orchidStagger=false → 全场同步旧行为\n+    this.orchidStagger = this.config.plants?.orchidStagger ?? ORCHID_STAGGER_DEFAULT;\n     this.orchidClumps = [];\n     this.orchidSeasonT = 0.25;\n     this._orchidTickAt = -1e9;\n@@ -783,7 +788,7 @@\n         fMesh.position.set(x, y0, z);\n         this.scene.add(fMesh);\n       }\n-      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase });\n+      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase, seasonPhase: phase });\n     }\n   }\n \n@@ -1137,34 +1142,50 @@\n   this.orchidSeasonT = seasonT;\n   // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变\n   const pi = Math.PI;\n-  let vigor;\n-  if (seasonT < 0.25) vigor = 0.5 - 0.5 * Math.cos(pi * seasonT / 0.25);\n-  else if (seasonT < 0.5) vigor = 1.0;\n-  else if (seasonT < 0.75) vigor = 0.5 + 0.5 * Math.cos(pi * (seasonT - 0.5) / 0.25);\n-  else vigor = 0.5 * (1 + Math.cos(pi * (seasonT - 0.75) / 0.25));\n+  const vigorAt = (t) => {\n+    if (t < 0.25) return 0.5 - 0.5 * Math.cos(pi * t / 0.25);\n+    if (t < 0.5) return 1.0;\n+    if (t < 0.75) return 0.5 + 0.5 * Math.cos(pi * (t - 0.5) / 0.25);\n+    return 0.5 * (1 + Math.cos(pi * (t - 0.75) / 0.25));\n+  };\n+  // 错峰：每丛用固定 seasonPhase 映射 ±ORCHID_PHASE_SPAN 的季节偏移，localT 归一化后走同一平滑曲线\n+  const stagger = this.orchidStagger !== false;\n+  const clumpStates = [];\n+  let vigorSum = 0, vigorCount = 0;\n+  for (const cl of this.orchidClumps) {\n+    if (!cl.leafMesh) continue;\n+    const ph = Number.isFinite(cl.seasonPhase) ? cl.seasonPhase : (Number.isFinite(cl.phase) ? cl.phase : 0);\n+    const offset = stagger ? ((ph / (2 * pi)) - 0.5) * 2 * ORCHID_PHASE_SPAN : 0;\n+    const localT = ((seasonT + offset) % 1 + 1) % 1;\n+    const vigor = vigorAt(localT);\n+    const scaleY = 0.35 + vigor * 1.0;\n+    const scaleXZ = 0.6 + vigor * 0.65;\n+    const flowerVis = vigor > 0.45;\n+    const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;\n+    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);\n+    if (cl.flowerMesh) {\n+      cl.flowerMesh.visible = flowerVis;\n+      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);\n+    }\n+    vigorSum += vigor; vigorCount++;\n+    clumpStates.push({ x: cl.x, z: cl.z, phase: ph, offset, localT, vigor, scaleY, scaleXZ, flowerVisible: flowerVis });\n+  }\n+  // 共享材质的枯黄 uniform 用全场均值 vigor；每丛 scale/花显现已用各自错峰 vigor\n+  const vigor = vigorCount ? vigorSum / vigorCount : vigorAt(seasonT);\n   const scaleY = 0.35 + vigor * 1.0;\n   const scaleXZ = 0.6 + vigor * 0.65;\n   const dry = 1 - vigor;\n   const flowerVis = vigor > 0.45;\n-  const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;\n   _orchidSeasonU.uSeasonDry.value = dry;\n   const mat = orchidLeafMat(this.shaderFx);\n   if (!this.shaderFx) {\n     const c = new THREE.Color(0x3a8f5c).lerp(new THREE.Color(0x7a6b3a), dry * 0.72);\n     mat.color.copy(c);\n   }\n-  for (const cl of this.orchidClumps) {\n-    if (!cl.leafMesh) continue;\n-    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);\n-    if (cl.flowerMesh) {\n-      cl.flowerMesh.visible = flowerVis;\n-      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);\n-    }\n-  }\n   let ts = 1;\n   try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}\n   try {\n-    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };\n+    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts, stagger, phaseSpan: ORCHID_PHASE_SPAN, clumps: clumpStates };\n   } catch (_) {}\n };\n \n",
+  "summary": "PLAN:\n1. 目标：兰草季节 vigor 按每丛 phase 错峰，不再全场同步涨落。\n2. 新增 ORCHID_PHASE_SPAN=±0.05 年（±45 世界秒），由每丛 seasonPhase 映射为固定偏移。\n3. _tickOrchidSeason 改为 vigorAt(localT)，localT=seasonT+offset 归一化，余弦曲线保持平滑无跳变。\n4. 每丛叶 scale 与花显现/花 scale 共用各自错峰 vigor；共享材质枯黄 uniform 用全场均值 vigor。\n5. 900 世界秒一年的季节时钟不变，导出签名不变。\n6. 回滚：config.plants.orchidStagger=false 或 ORCHID_STAGGER_DEFAULT 改为 false，offset 归零即恢复旧全场同步。\n7. 仅改 frontend/js/plants.js 内部常量、构造与季节 tick。",
+  "issue": {
+    "id": "anzhi-2",
+    "dimension": "motion",
+    "title": "季节化 phase 未错峰，全场兰草同步涨落（g14 缺项）",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "orchidClumps / __orchidSeason",
+      "quote": "g14 diff 核实：phase 登记未用于错峰（全场同步平滑变化、无跳变）"
+    },
+    "why_wrong": "自然群落各丛物候有先后，全场同一 vigor 曲线同步放大缩小，20 倍速下像整齐开关，季节感假。",
+    "goal": "各丛按 phase 错峰春升夏盛秋衰冬枯，过渡平滑无跳变。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "__orchidSeason",
+      "approach": "vigor 计算引入每丛 phase 偏移（季节相位错开一小段），叶 scale/花显现/叶色枯黄共用错峰后的 vigor；不改 900 世界秒一年的季节时钟。"
+    },
+    "visible_effect": "20 倍速下兰草此起彼伏先后盛衰，像活的溪岸群落。",
+    "priority": 2,
+    "risk": "phase 偏移过大导致同屏一丛盛一丛枯过头；偏移量须小且平滑。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote",
+  "previewUrl": "/frontend/evo/anzhi-g16-mxwqhtyd/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g14-mxovy8m1/tiger.html",
+  "createdAt": "2026-12-21T03:47:26.821Z",
+  "finishedAt": "2026-12-21T03:54:21.279Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 53634
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 37,
+      "removed": 16,
+      "newFile": false
+    }
+  ]
+}

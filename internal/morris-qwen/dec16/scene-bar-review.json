@@ -1,0 +1,56 @@
+{
+  "tasks": [
+    {
+      "task": "SCENES-BAR-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-21cbd644392a424f84bbf9c7",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/system-workshop/scene-shortcuts.js",
+        "hash": null
+      },
+      "sha256": {
+        "SCENES-BAR-01.baseline.json": "b7a19e5efa416e1b4b5c359ee5111967a19f28ee265a88dd5fff733f5e373312",
+        "SCENES-BAR-01.request.json": "f3d955114b5e3639b97a7443a5743f4a8a12c78d76ed9f792cf52feff7e553bf",
+        "SCENES-BAR-01.response.json": "cb6093f9ca069aa79f7defe3f76a9f6de9dc4036398917833428bbe5418da8cd",
+        "SCENES-BAR-01.candidate.txt": "3f2c24517b178d72618b734fc074b9a3e0088f1b2392c99a9bc0550340f516b6"
+      },
+      "review": "退回，缺少新增实景入口与完整登记判断"
+    },
+    {
+      "task": "SCENES-BAR-02",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-dc7df3a69400400e96d19e0c",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/system-workshop/scene-shortcuts.js",
+        "hash": null
+      },
+      "sha256": {
+        "SCENES-BAR-02.baseline.json": "b7a19e5efa416e1b4b5c359ee5111967a19f28ee265a88dd5fff733f5e373312",
+        "SCENES-BAR-02.response.json": "70fde7b70ea391c3bd62548b4e4ad7dbf26d1cd45fec883a8f9659bd1a01d514",
+        "SCENES-BAR-02.candidate.txt": "64765a994e1fea97f9f5577ae09a2001304fb427c4dbeb8d38505fe22d2600f4",
+        "SCENES-BAR-02.request.json": "53c1c535e07625f8ca0f04abf42b8d1386dc61a9e62556550d632e962720b367"
+      },
+      "review": "接入，动态场景名使用实际label字段，回退与轮询由选择器管理"
+    },
+    {
+      "task": "SCENES-CSS-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-b9720053fa9d4daf8fe764bc",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/scene-shortcuts.css",
+        "hash": null
+      },
+      "sha256": {
+        "SCENES-CSS-01.candidate.txt": "24e6ddba18e4f31b48dc059391d4c2ea923704337c6b31dd765df3a6d0403e4c",
+        "SCENES-CSS-01.response.json": "fcf0bf7eb23e57b43750d33035b915d4180796b59e97b04fdaa3f1220ddb0c0a",
+        "SCENES-CSS-01.baseline.json": "ec7757cabf6e6eb76c23c2ef790664602a5d5d01e91a3460e636bd2862e69060",
+        "SCENES-CSS-01.request.json": "f91a42277b407fe49912317e256f27f2035c36af7ac2d39c5acc113c6aaccac1"
+      },
+      "review": "接入，移除标记、保留等待提示和横排状态"
+    }
+  ],
+  "tests": "TigerMessenger/docs/WORKSHOP_LOG.md SCENES-BAR"
+}

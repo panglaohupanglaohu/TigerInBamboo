@@ -1,0 +1,17 @@
+{
+  "task": "DRAGON-CREST-01",
+  "model": "qwen4-35b-a3b-ultra",
+  "receipt": "chatcmpl-7c0e7169e8c94c9da78f075d",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/world/vikings/dragonCrest.js",
+    "hash": null
+  },
+  "accepted": false,
+  "reason": "生成截断，未通过完整性检查",
+  "hashes": {
+    "DRAGON-CREST-01.request.json": "75f34276c60d4668a87a144995699f7b9afdecdeac75a1fd7052378b6207eb13",
+    "DRAGON-CREST-01.response.json": "3d26dfb67123e632ffac9129fd752a1e04a17f4960980c597a07e1b78550e1bc",
+    "DRAGON-CREST-01.baseline.json": "da5c581b55751a9b1af0837ab47ca5e37fcee39c65831a222da6ea2ccfc039fc"
+  }
+}

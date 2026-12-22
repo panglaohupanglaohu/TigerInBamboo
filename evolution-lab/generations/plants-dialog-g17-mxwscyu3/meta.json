@@ -1,0 +1,150 @@
+{
+  "genId": "plants-dialog-g17-mxwscyu3",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-3",
+  "gen": 17,
+  "parent": "plants-dialog-g15-mxwfwskj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T04:39:39.099Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T04:39:39.102Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T04:39:39.103Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T04:39:39.103Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T05:03:14.106Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T05:03:14.128Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T05:03:14.130Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 1415002,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 23729,
+        "prompt_tokens": 40210,
+        "total_tokens": 63939,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 88142,
+      "base": "fresh",
+      "raw": "PLAN\n1. 保留 shaderFx 回滚开关与现有 aH、风场注入，仅增强透光与色阶锐度。\n2. 提高 REED_WRAP/RIM/TRANS/FILL，背光面 wrap+fill 与叶缘 fresnel 更亮。\n3. 收窄 bladeRamp 基部到中段 smoothstep，绿到赭的纵向过渡更分明。\n4. 菖蒲与兰草合并网格补挂 updateBladeSun，透光跟随真实太阳方向。\n5. 回滚：config.plants.shaderFx=false 或 SHADER_FX_DEFAULT=false 即恢复旧 flat color；常量改回原值亦可。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst REED_WRAP = 0.55;\n<<<REPLACE>>>\nconst REED_WRAP = 0.65;\n<<<SEARCH>>>\nconst REED_RIM = 0.22;\n<<<REPLACE>>>\nconst REED_RIM = 0.30;\n<<<SEARCH>>>\nconst REED_TRANS = 0.55;\n<<<REPLACE>>>\nconst REED_TRANS = 0.72;\n<<<SEARCH>>>\nconst REED_FILL = 0.20;\n<<<REPLACE>>>\nconst REED_FILL = 0.30;\n<<<SEARCH>>>\nsmoothstep( 0.03, 0.56, h )\n<<<REPLACE>>>\nsmoothstep( 0.02, 0.48, h )\n<<<SEARCH>>>\n    const mesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(geos), mat);\n    mesh.castShadow = shadow;\n    this.scene.add(mesh);\n<<<REPLACE>>>\n    const mesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(geos), mat);\n    mesh.castShadow = shadow;\n    if (this.shaderFx && typeof mat.onBeforeCompile === 'function') {\n      mesh.onBeforeRender = (_r, scene, camera) => updateBladeSun(scene, camera);\n    }\n    this.scene.add(mesh);\n<<<SEARCH>>>\n      chainBeforeRender(mesh, () => this._tickOrchidSeason());\n<<<REPLACE>>>\n      chainBeforeRender(mesh, () => this._tickOrchidSeason());\n      if (this.shaderFx) chainBeforeRender(mesh, (_r, scene, camera) => updateBladeSun(scene, camera));\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -34,10 +34,10 @@\n //       材质工厂直接返回原始 MeshStandardMaterial，几何也不写 aH、不挂 onBeforeRender，\n //       画面即回到旧「整丛单一 flat color」。\n const SHADER_FX_DEFAULT = true; // true=根梢渐变+薄叶透光；false=旧单一 albedo\n-const REED_WRAP = 0.55;         // wrap diffuse 半宽：越大背光面越亮、越\"透\"\n-const REED_RIM = 0.22;          // 边缘 fresnel 提亮强度\n-const REED_TRANS = 0.55;        // 叶肉透光：太阳在叶背后时透向相机的强度\n-const REED_FILL = 0.20;         // 背光面补光：把 Lambert 归零处抬起来，避免死黑\n+const REED_WRAP = 0.65;         // wrap diffuse 半宽：越大背光面越亮、越\"透\"\n+const REED_RIM = 0.30;          // 边缘 fresnel 提亮强度\n+const REED_TRANS = 0.72;        // 叶肉透光：太阳在叶背后时透向相机的强度\n+const REED_FILL = 0.30;         // 背光面补光：把 Lambert 归零处抬起来，避免死黑\n \n // ---- 芦苇风场（悬臂梁弯倒 + 叶穗滞后 + 顺岸线行波）：含回滚开关 ----\n // 回滚：config.plants.reedWind = false（或把 REED_WIND_DEFAULT 改为 false）→ 一行切回旧「绝对静止的雕塑」；\n@@ -773,6 +773,7 @@\n       mesh.position.set(x, y0, z);\n       mesh.castShadow = true;\n       chainBeforeRender(mesh, () => this._tickOrchidSeason());\n+      if (this.shaderFx) chainBeforeRender(mesh, (_r, scene, camera) => updateBladeSun(scene, camera));\n       this.scene.add(mesh);\n       let fMesh = null;\n       if (flowerGeos.length) {\n@@ -791,6 +792,9 @@\n     if (!geos.length) return;\n     const mesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(geos), mat);\n     mesh.castShadow = shadow;\n+    if (this.shaderFx && typeof mat.onBeforeCompile === 'function') {\n+      mesh.onBeforeRender = (_r, scene, camera) => updateBladeSun(scene, camera);\n+    }\n     this.scene.add(mesh);\n   }\n }\n@@ -893,7 +897,7 @@\n uniform vec3 uCTip;\n varying float vBladeH;\n vec3 bladeRamp( float h ) {\n-\tvec3 c = mix( uCBase, uCMid, smoothstep( 0.03, 0.56, h ) );\n+\tvec3 c = mix( uCBase, uCMid, smoothstep( 0.02, 0.48, h ) );\n \treturn mix( c, uCTip, smoothstep( 0.50, 0.97, h ) );\n }`)\n       .replace('#include <color_fragment>', `#include <color_fragment>\n",
+  "summary": "PLAN\n1. 保留 shaderFx 回滚开关与现有 aH、风场注入，仅增强透光与色阶锐度。\n2. 提高 REED_WRAP/RIM/TRANS/FILL，背光面 wrap+fill 与叶缘 fresnel 更亮。\n3. 收窄 bladeRamp 基部到中段 smoothstep，绿到赭的纵向过渡更分明。\n4. 菖蒲与兰草合并网格补挂 updateBladeSun，透光跟随真实太阳方向。\n5. 回滚：config.plants.shaderFx=false 或 SHADER_FX_DEFAULT=false 即恢复旧 flat color；常量改回原值亦可。",
+  "issue": {
+    "id": "plants-dialog-3",
+    "dimension": "material",
+    "title": "整丛单一 flat color，无根梢渐变、无薄叶透光",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "reedLeafMat",
+      "quote": "color: 0xcfa06b, roughness: 0.85, side: THREE.DoubleSide, // 浅赭石"
+    },
+    "why_wrong": "真实芦苇从基部暗绿褐→中段赭→梢部干黄有明显纵向色阶，且薄叶是半透介质，逆光时叶肉透光、中脉不透。当前 MeshStandardMaterial 只有 albedo 常数，Lambert 项在背光面直接归零，叶片背面死黑；整丛一个色值让远景芦苇像一块土色剪影纸。",
+    "goal": "做出根—梢色阶与薄叶透光（wrap diffuse + 边缘 fresnel），不增加贴图与排序成本。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "reedLeafMat / calamusLeafMat / reedStemMat",
+      "approach": "①在 spawnReedClump 的 mk() 里为每个 geometry 写入 attribute aH = 局部 y / 该竿高度（0~1）；②材质加 onBeforeCompile：片元里用 vH 做三段 ramp（基部 0x6f7a3f、中部 0xcfa06b、梢部 0xe9cd9f）mix 到 diffuseColor；③注入 wrap lighting：float w=0.55; float ndl=max(0.,(dot(N,L)+w)/(1.+w)); 替换标准光照的 dot(N,L) 项，模拟透光；④加 fresnel 边缘提亮 pow(1.-dot(N,V),3.)*0.22；⑤customProgramCacheKey 返回 'reedLeaf' 防止 shader 复用错乱。保持 opaque，不引入 transparent 排序问题。"
+    },
+    "visible_effect": "太阳在芦苇丛背后时整片叶子边缘发亮、叶肉半透；同一丛从泥里到穗下能看到绿→赭→黄的纵向过渡，背光面不再死黑。",
+    "priority": 1,
+    "risk": "onBeforeCompile 与 three 版本 shader chunk 名耦合；回滚点：材质工厂里加 if(!config.plants.shaderFx) 直接返回原材质。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. plants-dialog-3: 芦苇整丛单一 flat color，无根梢渐变、无薄叶透光。目标：做出根（暗绿褐）—中段（赭）—梢（干黄）的纵向色阶，以及薄叶透光（wrap diffuse + 边缘 fresnel），逆光时叶缘发亮、背光面不再死黑；保持 opaque，不增加贴图与排序成本。只在当前线上父本 plants-dialog-g15-mxwfwskj 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/plants-dialog-g17-mxwscyu3/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "createdAt": "2026-12-21T04:39:39.099Z",
+  "finishedAt": "2026-12-21T05:03:14.130Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 43811
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 9,
+      "removed": 5,
+      "newFile": false
+    }
+  ]
+}

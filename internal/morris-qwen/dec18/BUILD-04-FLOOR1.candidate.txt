@@ -1,0 +1,31 @@
+```js
+import * as T from 'three';
+export function storey(T,{count,left,right}){
+const lo=-count*1.5-(left?.13:.48),hi=count*1.5+(right?.13:.48),w=hi-lo,cx=(lo+hi)/2;
+const B=[],M=new T.Matrix4(),C=new T.Color();
+const box=(x,y,z,sx,sy,sz,c)=>{B.push([x,y,z,sx,sy,sz,c])};
+box(cx,3.9375,0,w,.225,5.24,'#896650');
+const rail=(x1,x2,z)=>{
+box((x1+x2)/2,4.95,z,x2-x1,.06,.06,'#724033');
+box((x1+x2)/2,4.38,z,x2-x1,.04,.04,'#6b8e8e');
+for(let x=x1;x<=x2+.01;x+=.25)box(x,4.5,z,.04,.9,.04,'#724033');
+};
+rail(lo,hi,2.56);rail(lo,hi,-2.56);
+if(!left){const x=lo+.06;
+box(x,4.95,0,.06,.06,5.12,'#724033');box(x,4.38,0,.04,.04,5.12,'#6b8e8e');
+for(let z=-2.5;z<=2.51;z+=.25)box(x,4.5,z,.04,.9,.04,'#724033');
+box(x,4.5,2.56,.06,.9,.06,'#724033');box(x,4.5,-2.56,.06,.9,.06,'#724033');}
+if(!right){const x=hi-.06;
+box(x,4.95,0,.06,.06,5.12,'#724033');box(x,4.38,0,.04,.04,5.12,'#6b8e8e');
+for(let z=-2.5;z<=2.51;z+=.25)box(x,4.5,z,.04,.9,.04,'#724033');
+box(x,4.5,2.56,.06,.9,.06,'#724033');box(x,4.5,-2.56,.06,.9,.06,'#724033');}
+const g=new T.BoxGeometry(1,1,1),m=new T.MeshLambertMaterial();
+const mesh=new T.InstancedMesh(g,m,B.length);mesh.name='gallery';
+for(let i=0;i<B.length;i++){const[x,y,z,sx,sy,sz,c]=B[i];
+M.setPosition(x,y,z);mesh.setMatrixAt(i,M);
+mesh.setColorAt(i,C.set(c));
+const s=new T.Matrix4().makeScale(sx,sy,sz);
+M.multiply(s);mesh.setMatrixAt(i,M);}
+mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;
+return mesh;}
+```

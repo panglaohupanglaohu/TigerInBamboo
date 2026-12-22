@@ -1,0 +1,167 @@
+{
+  "genId": "environment-g18-mxmo4y5c",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 18,
+  "parent": "environment-g17-mxmnmgi5",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T02:43:44.736Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T02:43:44.738Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T02:43:44.738Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T02:43:44.739Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T02:55:42.695Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T02:55:42.756Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T02:55:42.759Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 717955,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 47316,
+        "completion_tokens": 80077,
+        "total_tokens": 127393,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 75089
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 11,
+      "reasoning_chars": 227743,
+      "base": "fresh",
+      "raw": "PLAN（根因→修法→回滚）：\n1. 根因：孔轴=局部随机 ang ⊕ 摆放随机 rotation.y，与溪向/相机完全解耦，透景锥命中率仅约14%；48³网格边缘与雪帽遮上沿为次因，孔径/石宽比尚可。\n2. 新增独立开关 TAIHU_V4_AXIS_FIX（默认 true；置 false 一键回滚 g17 全部行为）。\n3. 孔轴在局部收拢为朝 +X 扇形（3孔±34°/2孔±17°），placeStone 再把 +X 转向溪心 → 孔轴朝溪面/观者一侧，近景多视角可透景。\n4. 孔位上限 0.72→0.62 避雪帽；有孔石 48³→56³ 防吞孔口；主石组移至溪畔 (7.5,-30)/(-6.5,15) 且主石保持直立（横卧只落配石）。\n5. 去桩化：轴线游走 0.06→0.10 侧倾、皱褶 0.075→0.11 深沟壑、窝洞加深成墨边；雪仍只落朝上缓坡凹处（不动 snowCrust 逻辑）。\n6. 诊断日志（build 期一次性）：孔世界直径/石宽、孔轴-溪心夹角、扇形张角。\n7. 回滚：TAIHU_V4_AXIS_FIX=false 即还原；不改导出签名，不动竹子/老虎/青绿/FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_V4_HOLE_LAST = true;\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst TAIHU_V4_HOLE_LAST = true;\n// ── 回滚开关：太湖石 V4 孔轴定向 + 去桩化（监工最高优先级：修\"隧道SDF全空但画面不见透景\"）──\n// TAIHU_V4_AXIS_FIX = true  → ①孔轴局部收拢为朝+X扇形(3孔±34°/2孔±17°)，placeStone 把+X转向溪心，孔轴朝溪面/观者；\n//                            ②孔位上限0.72→0.62避雪帽；③有孔石网格48³→56³防吞孔口；\n//                            ④轴线游走加大侧倾、皱褶加深、窝洞墨边加重（去桩化）；⑤主石组移至溪畔、主石保持直立。\n// TAIHU_V4_AXIS_FIX = false → 完全回到 g17 行为（孔轴随机、原孔位/网格/石形、组石原位、横卧随机），一键回滚。\nconst TAIHU_V4_AXIS_FIX = true;\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>\n<<<SEARCH>>>\n  for (let i = 0; i < ballCount; i++) {\n    const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n    const r = baseR * (1 - t * 0.30) * (TAIHU_V4_MONO ? 0.88 + rnd() * 0.24 : 0.82 + rnd() * 0.36);\n    ax += (rnd() - 0.5) * 0.06;\n    az += (rnd() - 0.5) * 0.06;\n    balls.push({ x: ax, y: by, z: az, r });\n    by += r * (TAIHU_V4_MONO ? 0.72 + rnd() * 0.28 : 0.95 + rnd() * 0.45);\n  }\n<<<REPLACE>>>\n  for (let i = 0; i < ballCount; i++) {\n    const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n    // 去桩化（AXIS_FIX）：轴线游走加大 → 石身侧倾带斜势，不再笔直如桩；收顶由半径递变自然形成\n    const wander = TAIHU_V4_AXIS_FIX ? 0.10 : 0.06;\n    const r = baseR * (1 - t * 0.30) * (TAIHU_V4_MONO ? 0.88 + rnd() * 0.24 : 0.82 + rnd() * 0.36);\n    ax += (rnd() - 0.5) * wander;\n    az += (rnd() - 0.5) * wander;\n    balls.push({ x: ax, y: by, z: az, r });\n    by += r * (TAIHU_V4_MONO ? 0.72 + rnd() * 0.28 : 0.95 + rnd() * 0.45);\n  }\n<<<END>>>\n<<<SEARCH>>>\n  const tunnels = [];\n  for (let i = 0; i < holes; i++) {\n    const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);\n    const ang = rnd() * Math.PI * 2;\n    const dx = Math.cos(ang), dz = Math.sin(ang);\n    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n    const spheres = [];\n    const steps = TAIHU_V4_THROUGH ? 8 : 6;\n    const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);\n    for (let j = 0; j <= steps; j++) {\n      const t = j / steps;\n      spheres.push({\n        x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n        z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        r: tr * (0.82 + rnd() * 0.36),\n      });\n    }\n    tunnels.push({ spheres, k: 0.08 });\n  }\n<<<REPLACE>>>\n  const tunnels = [];\n  let holeRadiusSum = 0;\n  for (let i = 0; i < holes; i++) {\n    // 孔位上限 0.72→0.62（AXIS_FIX）：避开雪帽（雪线~0.62H），孔口不被雪遮；下限 0.40 保孔在土线之上\n    const hy = stoneTop * (TAIHU_V4_AXIS_FIX ? 0.40 + rnd() * 0.22\n             : (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45));\n    // 孔轴定向（AXIS_FIX）：局部空间收拢为朝 +X 的扇形（3孔±34°、2孔±17°），\n    // placeStone 再把 +X 转向溪心 → 孔轴朝向溪面/观者一侧，近景多视角可透景；否则随机朝向（多背对相机）\n    let ang;\n    if (TAIHU_V4_AXIS_FIX) {\n      ang = (i - (holes - 1) / 2) * 0.6; // 0.6rad≈34°/孔间距\n    } else {\n      ang = rnd() * Math.PI * 2;\n    }\n    const dx = Math.cos(ang), dz = Math.sin(ang);\n    const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n    holeRadiusSum += tr;\n    const spheres = [];\n    const steps = TAIHU_V4_THROUGH ? 8 : 6;\n    const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);\n    for (let j = 0; j <= steps; j++) {\n      const t = j / steps;\n      spheres.push({\n        x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n        z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        r: tr * (0.82 + rnd() * 0.36),\n      });\n    }\n    tunnels.push({ spheres, k: 0.08 });\n  }\n  const holeRadiusAvg = holes > 0 ? holeRadiusSum / holes : 0;\n<<<END>>>\n<<<SEARCH>>>\n      r: TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10,\n<<<REPLACE>>>\n      r: TAIHU_V4_AXIS_FIX ? 0.11 + rnd() * 0.15 // 窝洞加深（漏/墨边底子）\n         : (TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10),\n<<<END>>>\n<<<SEARCH>>>\n      // g17 顺序：窝洞 → 噪声 → 贯穿孔。孔最后减，孔壁不被元胞侵蚀(+)填回，真透空。\n      for (let i = 0; i < pockets.length; i++) {\n        const p = pockets[i];\n        const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n        d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n      }\n      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n<<<REPLACE>>>\n      // g17 顺序：窝洞 → 噪声 → 贯穿孔。孔最后减，孔壁不被元胞侵蚀(+)填回，真透空。\n      for (let i = 0; i < pockets.length; i++) {\n        const p = pockets[i];\n        const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n        d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n      }\n      // 深皱沟壑（AXIS_FIX）：皱褶幅度加大，石面沟壑更深（去桩化）\n      const wrA = TAIHU_V4_AXIS_FIX ? 0.11 : 0.075;\n      const wrB = TAIHU_V4_AXIS_FIX ? 0.05 : 0.032;\n      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * wrA;\n      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * wrB;\n<<<END>>>\n<<<SEARCH>>>\n  const N = holes > 0 ? (TAIHU_V4_THROUGH ? 48 : 40) : 28;\n<<<REPLACE>>>\n  const N = holes > 0 ? (TAIHU_V4_AXIS_FIX ? 56 : (TAIHU_V4_THROUGH ? 48 : 40)) : 28;\n<<<END>>>\n<<<SEARCH>>>\n        pos.setX(i, wcx + (pos.getX(i) - wcx) * wk);\n        pos.setZ(i, wcz + (pos.getZ(i) - wcz) * wk);\n      }\n    }\n  }\n  geo.computeVertexNormals();\n<<<REPLACE>>>\n        pos.setX(i, wcx + (pos.getX(i) - wcx) * wk);\n        pos.setZ(i, wcz + (pos.getZ(i) - wcz) * wk);\n      }\n      geo.userData.widthNorm = wk; // 供 placeStone 诊断折算孔世界直径\n    }\n  }\n  geo.computeVertexNormals();\n<<<END>>>\n<<<SEARCH>>>\n  geo.userData.mottle = mottle;\n  geo.userData.cavity = cav;\n  geo.userData.height = H;\n  geo.userData.taihuV4 = true;\n<<<REPLACE>>>\n  geo.userData.mottle = mottle;\n  geo.userData.cavity = cav;\n  geo.userData.height = H;\n  geo.userData.taihuV4 = true;\n  // 孔轴定向数据（AXIS_FIX）：扇形中心朝局部 +X；placeStone 据此把孔轴转向溪心\n  if (TAIHU_V4_AXIS_FIX && holes > 0) {\n    geo.userData.holeAxisLocal = { x: 1, z: 0 };\n    geo.userData.holeRadiusAvg = holeRadiusAvg;\n    geo.userData.holeSpread = holes > 1 ? 0.6 * (holes - 1) : 0;\n  }\n<<<END>>>\n<<<SEARCH>>>\n        if (pose) { rock.rotation.x = pose.x; rock.rotation.z = pose.z; }\n      }\n      rock.castShadow = rock.receiveShadow = true;\n<<<REPLACE>>>\n        if (pose) { rock.rotation.x = pose.x; rock.rotation.z = pose.z; }\n      }\n      // ── 孔轴定向（监工最高优先级）：有孔石把局部 +X 孔轴扇形中心转向溪心，孔轴朝向溪面/观者一侧 ──\n      // 局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)；令其等于溪向 → θ=atan2(-溪向z, 溪向x)。\n      // 卧石不定向（放倒后孔轴变竖直，无法透景）；主石已由 layIdx 保证直立。\n      // 回滚：TAIHU_V4_AXIS_FIX = false → 不进入，rotation.y 保持随机（g17）。\n      if (TAIHU_V4_AXIS_FIX && geo.userData.holeAxisLocal && pose !== \"lay\") {\n        const q = streamQuery(x, z);\n        const tsx = q.cx - x, tsz = q.cz - z;\n        const tl = Math.sqrt(tsx * tsx + tsz * tsz) || 1;\n        rock.rotation.y = Math.atan2(-tsz / tl, tsx / tl);\n      }\n      rock.castShadow = rock.receiveShadow = true;\n<<<END>>>\n<<<SEARCH>>>\n      // ── 数值自检（监工g17）：有孔石世界高宽比（scale 落定后）──\n      if (geo.userData.taihuV4 && geo.userData.diag && geo.userData.diag.tunnelEmpty.length > 0) {\n        const wW = s * geo.userData.diag.bboxW;\n        const wH = targetH;\n        console.log(`[placeStone] 有孔石 world H/W=${(wH / Math.max(wW, 1e-6)).toFixed(2)} (H=${wH.toFixed(2)} W=${wW.toFixed(2)})`);\n      }\n    };\n<<<REPLACE>>>\n      // ── 数值自检（监工g17）：有孔石世界高宽比（scale 落定后）──\n      if (geo.userData.taihuV4 && geo.userData.diag && geo.userData.diag.tunnelEmpty.length > 0) {\n        const wW = s * geo.userData.diag.bboxW;\n        const wH = targetH;\n        console.log(`[placeStone] 有孔石 world H/W=${(wH / Math.max(wW, 1e-6)).toFixed(2)} (H=${wH.toFixed(2)} W=${wW.toFixed(2)})`);\n      }\n      // ── 数值自检（监工）：孔世界直径/石宽 + 孔轴-溪心夹角分布 ──\n      if (TAIHU_V4_AXIS_FIX && geo.userData.holeAxisLocal && geo.userData.holeRadiusAvg > 0) {\n        const wk = geo.userData.widthNorm || 1;\n        const holeWorldD = 2 * geo.userData.holeRadiusAvg * wk * s;\n        const stoneWorldW = TAIHU_V4_WIDTH * s;\n        const q = streamQuery(x, z);\n        const tsx = q.cx - x, tsz = q.cz - z;\n        const tl = Math.sqrt(tsx * tsx + tsz * tsz) || 1;\n        const axX = Math.cos(rock.rotation.y), axZ = -Math.sin(rock.rotation.y);\n        const dot = (axX * tsx + axZ * tsz) / tl;\n        const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n        console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n      }\n    };\n<<<END>>>\n<<<SEARCH>>>\n    // 大山石：龙安寺式组石 —— 两组（3 块 / 2 块），粗者端庄为主、细者斜倚为配；\n    // 每组随机挑一块横卧于地，布局错落、不作对称\n    const groups = [\n      [-21, -27, 3.1, 3], [17, 21, 2.3, 2],\n    ];\n    for (const [gx, gz, gs, n] of groups) {\n      const layIdx = Math.floor(rand() * n); // 本组横卧的那一块\n<<<REPLACE>>>\n    // 大山石：龙安寺式组石 —— 两组（3 块 / 2 块），粗者端庄为主、细者斜倚为配；\n    // 每组随机挑一块横卧于地，布局错落、不作对称\n    // 监工：主石组移至溪畔（孔轴朝溪心 → 近景可透景）。回滚 AXIS_FIX=false → 原远岸位置。\n    const groups = TAIHU_V4_AXIS_FIX\n      ? [[7.5, -30, 3.1, 3], [-6.5, 15, 2.3, 2]]\n      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n    for (const [gx, gz, gs, n] of groups) {\n      // 监工：主石(k=0)保持直立，孔轴才能朝溪心透景；横卧只落在配石上。回滚 AXIS_FIX=false → 原随机。\n      const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -629,6 +629,12 @@\n // TAIHU_V4_HOLE_LAST = true  → SDF 顺序：元球融合→窝洞→噪声→贯穿孔（孔最后减，孔壁干净真透空）\n // TAIHU_V4_HOLE_LAST = false → 原顺序：元球融合→贯穿孔→窝洞→噪声（元胞侵蚀把孔壁填回，一键回滚）\n const TAIHU_V4_HOLE_LAST = true;\n+// ── 回滚开关：太湖石 V4 孔轴定向 + 去桩化（监工最高优先级：修\"隧道SDF全空但画面不见透景\"）──\n+// TAIHU_V4_AXIS_FIX = true  → ①孔轴局部收拢为朝+X扇形(3孔±34°/2孔±17°)，placeStone 把+X转向溪心，孔轴朝溪面/观者；\n+//                            ②孔位上限0.72→0.62避雪帽；③有孔石网格48³→56³防吞孔口；\n+//                            ④轴线游走加大侧倾、皱褶加深、窝洞墨边加重（去桩化）；⑤主石组移至溪畔、主石保持直立。\n+// TAIHU_V4_AXIS_FIX = false → 完全回到 g17 行为（孔轴随机、原孔位/网格/石形、组石原位、横卧随机），一键回滚。\n+const TAIHU_V4_AXIS_FIX = true;\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -739,9 +745,11 @@\n   let ax = 0, az = 0;\n   for (let i = 0; i < ballCount; i++) {\n     const t = ballCount > 1 ? i / (ballCount - 1) : 0;\n+    // 去桩化（AXIS_FIX）：轴线游走加大 → 石身侧倾带斜势，不再笔直如桩；收顶由半径递变自然形成\n+    const wander = TAIHU_V4_AXIS_FIX ? 0.10 : 0.06;\n     const r = baseR * (1 - t * 0.30) * (TAIHU_V4_MONO ? 0.88 + rnd() * 0.24 : 0.82 + rnd() * 0.36);\n-    ax += (rnd() - 0.5) * 0.06;\n-    az += (rnd() - 0.5) * 0.06;\n+    ax += (rnd() - 0.5) * wander;\n+    az += (rnd() - 0.5) * wander;\n     balls.push({ x: ax, y: by, z: az, r });\n     by += r * (TAIHU_V4_MONO ? 0.72 + rnd() * 0.28 : 0.95 + rnd() * 0.45);\n   }\n@@ -752,12 +760,23 @@\n   // （半径0.13~0.31）且孔位偏低（20%~65%），近景看不透。现加大孔径、孔位移中上部、跨度加长到\n   // 3.0（远超石体半径，孔口必落在石体内横向贯穿）、球链加密到 8 段保证连续成管。\n   const tunnels = [];\n+  let holeRadiusSum = 0;\n   for (let i = 0; i < holes; i++) {\n-    const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);\n-    const ang = rnd() * Math.PI * 2;\n+    // 孔位上限 0.72→0.62（AXIS_FIX）：避开雪帽（雪线~0.62H），孔口不被雪遮；下限 0.40 保孔在土线之上\n+    const hy = stoneTop * (TAIHU_V4_AXIS_FIX ? 0.40 + rnd() * 0.22\n+             : (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45));\n+    // 孔轴定向（AXIS_FIX）：局部空间收拢为朝 +X 的扇形（3孔±34°、2孔±17°），\n+    // placeStone 再把 +X 转向溪心 → 孔轴朝向溪面/观者一侧，近景多视角可透景；否则随机朝向（多背对相机）\n+    let ang;\n+    if (TAIHU_V4_AXIS_FIX) {\n+      ang = (i - (holes - 1) / 2) * 0.6; // 0.6rad≈34°/孔间距\n+    } else {\n+      ang = rnd() * Math.PI * 2;\n+    }\n     const dx = Math.cos(ang), dz = Math.sin(ang);\n     const tr = TAIHU_V4_THROUGH ? (TAIHU_V4_MONO ? 0.24 + rnd() * 0.12 : 0.34 + rnd() * 0.16)\n              : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n+    holeRadiusSum += tr;\n     const spheres = [];\n     const steps = TAIHU_V4_THROUGH ? 8 : 6;\n     const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);\n@@ -772,6 +791,7 @@\n     }\n     tunnels.push({ spheres, k: 0.08 });\n   }\n+  const holeRadiusAvg = holes > 0 ? holeRadiusSum / holes : 0;\n \n   // ── 窝洞（漏）：贴元球表面小球 Subtract ──\n   const pockets = [];\n@@ -785,7 +805,8 @@\n       x: b.x + sr * Math.cos(th) * b.r * 0.92,\n       y: b.y + u * b.r * 0.92,\n       z: b.z + sr * Math.sin(th) * b.r * 0.92,\n-      r: TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10,\n+      r: TAIHU_V4_AXIS_FIX ? 0.11 + rnd() * 0.15 // 窝洞加深（漏/墨边底子）\n+         : (TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10),\n     });\n   }\n \n@@ -823,8 +844,11 @@\n         const dx = x - p.x, dy = y - p.y, dz = z - p.z;\n         d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);\n       }\n-      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;\n-      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;\n+      // 深皱沟壑（AXIS_FIX）：皱褶幅度加大，石面沟壑更深（去桩化）\n+      const wrA = TAIHU_V4_AXIS_FIX ? 0.11 : 0.075;\n+      const wrB = TAIHU_V4_AXIS_FIX ? 0.05 : 0.032;\n+      d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * wrA;\n+      d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * wrB;\n       const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);\n       if (cn > 0.56) d += (cn - 0.56) * 0.30;\n       for (let i = 0; i < tunnels.length; i++) {\n@@ -864,7 +888,7 @@\n \n   // ── 网格求值：大石（有孔）加密以承载真透空孔，小石 28³ ──\n   // TAIHU_V4_THROUGH：有孔石 40³→48³，孔径在格点上采样更足，Surface Nets 不被离散化糊死。\n-  const N = holes > 0 ? (TAIHU_V4_THROUGH ? 48 : 40) : 28;\n+  const N = holes > 0 ? (TAIHU_V4_AXIS_FIX ? 56 : (TAIHU_V4_THROUGH ? 48 : 40)) : 28;\n   const S = N + 1;\n   const spanX = maxX - minX, spanY = maxY - minY, spanZ = maxZ - minZ;\n   const maxSpan = Math.max(spanX, spanY, spanZ);\n@@ -939,6 +963,7 @@\n         pos.setX(i, wcx + (pos.getX(i) - wcx) * wk);\n         pos.setZ(i, wcz + (pos.getZ(i) - wcz) * wk);\n       }\n+      geo.userData.widthNorm = wk; // 供 placeStone 诊断折算孔世界直径\n     }\n   }\n   geo.computeVertexNormals();\n@@ -982,6 +1007,12 @@\n   geo.userData.cavity = cav;\n   geo.userData.height = H;\n   geo.userData.taihuV4 = true;\n+  // 孔轴定向数据（AXIS_FIX）：扇形中心朝局部 +X；placeStone 据此把孔轴转向溪心\n+  if (TAIHU_V4_AXIS_FIX && holes > 0) {\n+    geo.userData.holeAxisLocal = { x: 1, z: 0 };\n+    geo.userData.holeRadiusAvg = holeRadiusAvg;\n+    geo.userData.holeSpread = holes > 1 ? 0.6 * (holes - 1) : 0;\n+  }\n \n   // ── 数值自检（监工g17）：包围盒高宽比 + 隧道轴线 SDF 空采样比例 ──\n   {\n@@ -2022,6 +2053,16 @@\n       } else {\n         rock.position.set(x, y - 0.06 - targetH / 3, z); // 下沉 1/3\n         if (pose) { rock.rotation.x = pose.x; rock.rotation.z = pose.z; }\n+      }\n+      // ── 孔轴定向（监工最高优先级）：有孔石把局部 +X 孔轴扇形中心转向溪心，孔轴朝向溪面/观者一侧 ──\n+      // 局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)；令其等于溪向 → θ=atan2(-溪向z, 溪向x)。\n+      // 卧石不定向（放倒后孔轴变竖直，无法透景）；主石已由 layIdx 保证直立。\n+      // 回滚：TAIHU_V4_AXIS_FIX = false → 不进入，rotation.y 保持随机（g17）。\n+      if (TAIHU_V4_AXIS_FIX && geo.userData.holeAxisLocal && pose !== \"lay\") {\n+        const q = streamQuery(x, z);\n+        const tsx = q.cx - x, tsz = q.cz - z;\n+        const tl = Math.sqrt(tsx * tsx + tsz * tsz) || 1;\n+        rock.rotation.y = Math.atan2(-tsz / tl, tsx / tl);\n       }\n       rock.castShadow = rock.receiveShadow = true;\n       this.scene.add(rock);\n@@ -2049,6 +2090,19 @@\n         const wH = targetH;\n         console.log(`[placeStone] 有孔石 world H/W=${(wH / Math.max(wW, 1e-6)).toFixed(2)} (H=${wH.toFixed(2)} W=${wW.toFixed(2)})`);\n       }\n+      // ── 数值自检（监工）：孔世界直径/石宽 + 孔轴-溪心夹角分布 ──\n+      if (TAIHU_V4_AXIS_FIX && geo.userData.holeAxisLocal && geo.userData.holeRadiusAvg > 0) {\n+        const wk = geo.userData.widthNorm || 1;\n+        const holeWorldD = 2 * geo.userData.holeRadiusAvg * wk * s;\n+        const stoneWorldW = TAIHU_V4_WIDTH * s;\n+        const q = streamQuery(x, z);\n+        const tsx = q.cx - x, tsz = q.cz - z;\n+        const tl = Math.sqrt(tsx * tsx + tsz * tsz) || 1;\n+        const axX = Math.cos(rock.rotation.y), axZ = -Math.sin(rock.rotation.y);\n+        const dot = (axX * tsx + axZ * tsz) / tl;\n+        const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n+        console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n+      }\n     };\n \n     // 小山石：涧边点景 —— 底部粗、多棱面（flatShading）、轮廓不规则，杜绝方棱锥\n@@ -2073,11 +2127,13 @@\n \n     // 大山石：龙安寺式组石 —— 两组（3 块 / 2 块），粗者端庄为主、细者斜倚为配；\n     // 每组随机挑一块横卧于地，布局错落、不作对称\n-    const groups = [\n-      [-21, -27, 3.1, 3], [17, 21, 2.3, 2],\n-    ];\n+    // 监工：主石组移至溪畔（孔轴朝溪心 → 近景可透景）。回滚 AXIS_FIX=false → 原远岸位置。\n+    const groups = TAIHU_V4_AXIS_FIX\n+      ? [[7.5, -30, 3.1, 3], [-6.5, 15, 2.3, 2]]\n+      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n     for (const [gx, gz, gs, n] of groups) {\n-      const layIdx = Math.floor(rand() * n); // 本组横卧的那一块\n+      // 监工：主石(k=0)保持直立，孔轴才能朝溪心透景；横卧只落在配石上。回滚 AXIS_FIX=false → 原随机。\n+      const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n       for (let k = 0; k < n; k++) {\n         const main = k === 0;\n         const a = main ? 0 : rand() * Math.PI * 2;\n",
+  "summary": "PLAN（根因→修法→回滚）：\n1. 根因：孔轴=局部随机 ang ⊕ 摆放随机 rotation.y，与溪向/相机完全解耦，透景锥命中率仅约14%；48³网格边缘与雪帽遮上沿为次因，孔径/石宽比尚可。\n2. 新增独立开关 TAIHU_V4_AXIS_FIX（默认 true；置 false 一键回滚 g17 全部行为）。\n3. 孔轴在局部收拢为朝 +X 扇形（3孔±34°/2孔±17°），placeStone 再把 +X 转向溪心 → 孔轴朝溪面/观者一侧，近景多视角可透景。\n4. 孔位上限 0.72→0.62 避雪帽；有孔石 48³→56³ 防吞孔口；主石组移至溪畔 (7.5,-30)/(-6.5,15) 且主石保持直立（横卧只落配石）。\n5. 去桩化：轴线游走 0.06→0.10 侧倾、皱褶 0.075→0.11 深沟壑、窝洞加深成墨边；雪仍只落朝上缓坡凹处（不动 snowCrust 逻辑）。\n6. 诊断日志（build 期一次性）：孔世界直径/石宽、孔轴-溪心夹角、扇形张角。\n7. 回滚：TAIHU_V4_AXIS_FIX=false 即还原；不改导出签名，不动竹子/老虎/青绿/FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g17已晋升正式画境>120秒仅已知3个404。数值自检:隧道空采样全部100%,有孔石世界H/W=1.46~2.39,青绿保留,远山三层起伏保留,双虎贴地。但三视角截图(全景/溪涧近景/日光)透空孔仍未见透景,石头呈青绿桩/柱状平顶雪帽,瘦皱漏透未成,不记过关。",
+  "notes": "监工最高优先级:只动frontend/js/environment.js,父本g17。保留青绿/FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST。先定位为何隧道SDF全空但画面不见透景:查placeStone的rotation.y随机朝向使孔轴多背对溪涧/相机、孔半径相对世界石宽太小、SurfaceNets分辨率吞孔口、孔位高度被雪帽/地形遮挡,summary报数值(孔世界直径/石宽、孔轴与溪向夹角分布)。修到:主石3孔配石2孔孔口明显,至少溪畔主石孔轴朝向溪面/观者一侧,近景多视角透过孔能看见背景;石形去桩化:收顶斜势/侧倾/深皱沟壑/窝洞墨边,雪只落朝上缓坡凹处不平顶。禁止环面拼凑与暗斑假装。带独立回滚开关,自跑120秒零新报错。不要测试网页,不动竹子老虎。",
+  "previewUrl": "/frontend/evo/environment-g18-mxmo4y5c/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g17-mxmnmgi5/tiger.html",
+  "createdAt": "2026-12-14T02:43:44.736Z",
+  "finishedAt": "2026-12-14T02:55:42.759Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 101180
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 68,
+      "removed": 12,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T02:59:38.052Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmopdq9"
+  }
+}

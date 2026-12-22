@@ -1,0 +1,141 @@
+{
+  "genId": "environment-g49-mxntuz6f",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 49,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T22:11:43.383Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T22:11:43.385Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T22:11:43.386Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T22:11:43.386Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T22:12:34.644Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T22:12:34.726Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T22:12:34.732Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 51256,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 79090,
+        "completion_tokens": 2207,
+        "total_tokens": 81297,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 大山石组改确定性主客布局：k=0主峰最高，k>=1客石按固定方位拱揖、高度依次0.62/0.45倍主石，间距>=0.35gs。\n2. 捕获第一组全部石引用与相对偏移(this._group1Stones)。\n3. _calibrateMainStoneG25搬主石时客石按同一delta平移并逐块Box3复算落座+obstacles同步。\n4. summary报每组主客高/间距/谷宽。\n5. 回滚：删除_group1Stones相关代码即还原随机堆放行为。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    for (const [gx, gz, gs, n] of groups) {\n      // 监工：主石(k=0)保持直立，孔轴才能朝溪心透景；横卧只落在配石上。回滚 AXIS_FIX=false → 原随机。\n      const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n<<<REPLACE>>>\n    this._group1Stones = []; // 第一组全部石引用+相对偏移，供整组同移\n    for (const [gx, gz, gs, n] of groups) {\n      const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const main = k === 0;\n        const a = main ? 0 : rand() * Math.PI * 2;\n        const d = main ? 0 : gs * (0.8 + rand() * 0.5);\n        const s = main ? gs : gs * (0.5 + rand() * 0.15);\n        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n<<<REPLACE>>>\n        const main = k === 0;\n        const guestIdx = k - 1;\n        const guestAngles = [Math.PI * 0.72, Math.PI * 1.28];\n        const guestHFracs = [0.62, 0.45];\n        const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n        const d = main ? 0 : gs * 0.38;\n        const s = main ? gs : gs * 0.55;\n        const h = main ? gs * 1.65 : gs * 1.65 * (guestHFracs[guestIdx] || 0.45);\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const lean = 0.14 + rand() * 0.18;\n        // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n        // 且横卧石不参与孔轴定向，诊断读到随机角（166.6° 即来源于此）。回滚 TAIHU_V4_HOLE_STAND=false → 原横卧。\n        const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n          : main ? null\n          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n<<<REPLACE>>>\n        const lean = 0.16;\n        const toMainX = main ? 0 : -Math.cos(a);\n        const toMainZ = main ? 0 : -Math.sin(a);\n        const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n          : main ? null\n          : { x: toMainZ * lean, z: -toMainX * lean };\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        if (main && !this._mainStone) {\n          // 监工：捕获第一组主石（gs 最大者）引用 + 碰撞圈 + 世界高/底宽，供相机取景搬石与重算湿度色\n          this._mainStone = _lastPlacedRock;\n          this._mainStoneObs = _obsEntry;\n          this._mainStoneH = h;\n          this._mainStoneS = s;\n        }\n<<<REPLACE>>>\n        if (main && !this._mainStone) {\n          this._mainStone = _lastPlacedRock;\n          this._mainStoneObs = _obsEntry;\n          this._mainStoneH = h;\n          this._mainStoneS = s;\n        }\n        const _sx = gx + Math.cos(a) * d, _sz = gz + Math.sin(a) * d;\n        this._group1Stones.push({ mesh: _lastPlacedRock, ox: _sx - gx, oz: _sz - gz, obs: _obsEntry, h });\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n    if (_holeAxisAngles.length > 0) {\n<<<REPLACE>>>\n    // ── 组群主客 summary ──\n    if (this._group1Stones && this._group1Stones.length > 0) {\n      const g0 = this._group1Stones[0];\n      const parts = [];\n      for (let gi = 0; gi < this._group1Stones.length; gi++) {\n        const st = this._group1Stones[gi];\n        const dist = Math.sqrt(st.ox * st.ox + st.oz * st.oz);\n        parts.push(\"石\" + gi + \" h=\" + st.h.toFixed(2) + \" 偏移=(\" + st.ox.toFixed(2) + \",\" + st.oz.toFixed(2) + \") 距主=\" + dist.toFixed(2));\n      }\n      const guest0 = this._group1Stones[1], guest1 = this._group1Stones[2];\n      const gapW = guest0 && guest1 ? Math.sqrt((guest0.ox - guest1.ox) ** 2 + (guest0.oz - guest1.oz) ** 2) : 0;\n      console.log(\"[taihuGroupSummary] 第一组主客: 主h=\" + g0.h.toFixed(2) + \" 客间距>=\" + (this._group1Stones[1] ? Math.sqrt(this._group1Stones[1].ox ** 2 + this._group1Stones[1].oz ** 2).toFixed(2) : \"?\") + \" 谷宽=\" + gapW.toFixed(2) + \" | \" + parts.join(\" | \"));\n    }\n    // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n    if (_holeAxisAngles.length > 0) {\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const seatY0 = rock.position.y;\n    let seatMinY0 = 0;\n    {\n      const bb0 = new THREE.Box3().setFromObject(rock);\n      seatMinY0 = bb0.min.y;\n      if (CAM_AIM_SEAT_FIX) {\n        rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb0.min.y;\n        rock.updateWorldMatrix(true, false);\n      }\n    }\n<<<REPLACE>>>\n    const seatY0 = rock.position.y;\n    let seatMinY0 = 0;\n    {\n      const bb0 = new THREE.Box3().setFromObject(rock);\n      seatMinY0 = bb0.min.y;\n      if (CAM_AIM_SEAT_FIX) {\n        rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb0.min.y;\n        rock.updateWorldMatrix(true, false);\n      }\n    }\n    // ── 整组同移：客石按同一delta平移并逐块Box3复算落座+obstacles同步 ──\n    if (this._group1Stones && this._group1Stones.length > 0) {\n      const dx = target.x - rock.position.x, dz = target.z - rock.position.z;\n      for (let gi = 1; gi < this._group1Stones.length; gi++) {\n        const st = this._group1Stones[gi];\n        if (!st.mesh) continue;\n        st.mesh.position.x += dx;\n        st.mesh.position.z += dz;\n        const gyG = groundHeight(st.mesh.position.x, st.mesh.position.z);\n        const bbG = new THREE.Box3().setFromObject(st.mesh);\n        st.mesh.position.y += (gyG - CAM_AIM_SEAT_BURY) - bbG.min.y;\n        st.mesh.updateWorldMatrix(true, false);\n        if (st.obs) { st.obs.x = st.mesh.position.x; st.obs.z = st.mesh.position.z; }\n        if (ROCK_WATER_RECOLOR) recolorByWater(st.mesh.geometry, st.mesh.matrixWorld);\n      }\n    }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -2864,36 +2864,53 @@\n     const groups = TAIHU_V4_AXIS_FIX\n       ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n       : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n+    this._group1Stones = []; // 第一组全部石引用+相对偏移，供整组同移\n     for (const [gx, gz, gs, n] of groups) {\n-      // 监工：主石(k=0)保持直立，孔轴才能朝溪心透景；横卧只落在配石上。回滚 AXIS_FIX=false → 原随机。\n       const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n       for (let k = 0; k < n; k++) {\n         const main = k === 0;\n-        const a = main ? 0 : rand() * Math.PI * 2;\n-        const d = main ? 0 : gs * (0.8 + rand() * 0.5);\n-        const s = main ? gs : gs * (0.5 + rand() * 0.15);\n-        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n+        const guestIdx = k - 1;\n+        const guestAngles = [Math.PI * 0.72, Math.PI * 1.28];\n+        const guestHFracs = [0.62, 0.45];\n+        const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n+        const d = main ? 0 : gs * 0.38;\n+        const s = main ? gs : gs * 0.55;\n+        const h = main ? gs * 1.65 : gs * 1.65 * (guestHFracs[guestIdx] || 0.45);\n         const geo = main\n           ? taihuGeometry(rand() * 100, { stretch: 1.85, flareK: 0.5, waist: 0.56, holes: 1 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n-        const lean = 0.14 + rand() * 0.18;\n-        // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n-        // 且横卧石不参与孔轴定向，诊断读到随机角（166.6° 即来源于此）。回滚 TAIHU_V4_HOLE_STAND=false → 原横卧。\n+        const lean = 0.16;\n+        const toMainX = main ? 0 : -Math.cos(a);\n+        const toMainZ = main ? 0 : -Math.sin(a);\n         const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n           : main ? null\n-          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n+          : { x: toMainZ * lean, z: -toMainX * lean };\n         placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n         const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n         obstacles.push(_obsEntry);\n         if (main && !this._mainStone) {\n-          // 监工：捕获第一组主石（gs 最大者）引用 + 碰撞圈 + 世界高/底宽，供相机取景搬石与重算湿度色\n           this._mainStone = _lastPlacedRock;\n           this._mainStoneObs = _obsEntry;\n           this._mainStoneH = h;\n           this._mainStoneS = s;\n         }\n+        const _sx = gx + Math.cos(a) * d, _sz = gz + Math.sin(a) * d;\n+        this._group1Stones.push({ mesh: _lastPlacedRock, ox: _sx - gx, oz: _sz - gz, obs: _obsEntry, h });\n       }\n     }\n+    // ── 组群主客 summary ──\n+    if (this._group1Stones && this._group1Stones.length > 0) {\n+      const g0 = this._group1Stones[0];\n+      const parts = [];\n+      for (let gi = 0; gi < this._group1Stones.length; gi++) {\n+        const st = this._group1Stones[gi];\n+        const dist = Math.sqrt(st.ox * st.ox + st.oz * st.oz);\n+        parts.push(\"石\" + gi + \" h=\" + st.h.toFixed(2) + \" 偏移=(\" + st.ox.toFixed(2) + \",\" + st.oz.toFixed(2) + \") 距主=\" + dist.toFixed(2));\n+      }\n+      const guest0 = this._group1Stones[1], guest1 = this._group1Stones[2];\n+      const gapW = guest0 && guest1 ? Math.sqrt((guest0.ox - guest1.ox) ** 2 + (guest0.oz - guest1.oz) ** 2) : 0;\n+      console.log(\"[taihuGroupSummary] 第一组主客: 主h=\" + g0.h.toFixed(2) + \" 客间距>=\" + (this._group1Stones[1] ? Math.sqrt(this._group1Stones[1].ox ** 2 + this._group1Stones[1].oz ** 2).toFixed(2) : \"?\") + \" 谷宽=\" + gapW.toFixed(2) + \" | \" + parts.join(\" | \"));\n+    }\n     // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n     if (_holeAxisAngles.length > 0) {\n       const maxAng = Math.max(..._holeAxisAngles);\n@@ -3014,6 +3031,22 @@\n       if (CAM_AIM_SEAT_FIX) {\n         rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb0.min.y;\n         rock.updateWorldMatrix(true, false);\n+      }\n+    }\n+    // ── 整组同移：客石按同一delta平移并逐块Box3复算落座+obstacles同步 ──\n+    if (this._group1Stones && this._group1Stones.length > 0) {\n+      const dx = target.x - rock.position.x, dz = target.z - rock.position.z;\n+      for (let gi = 1; gi < this._group1Stones.length; gi++) {\n+        const st = this._group1Stones[gi];\n+        if (!st.mesh) continue;\n+        st.mesh.position.x += dx;\n+        st.mesh.position.z += dz;\n+        const gyG = groundHeight(st.mesh.position.x, st.mesh.position.z);\n+        const bbG = new THREE.Box3().setFromObject(st.mesh);\n+        st.mesh.position.y += (gyG - CAM_AIM_SEAT_BURY) - bbG.min.y;\n+        st.mesh.updateWorldMatrix(true, false);\n+        if (st.obs) { st.obs.x = st.mesh.position.x; st.obs.z = st.mesh.position.z; }\n+        if (ROCK_WATER_RECOLOR) recolorByWater(st.mesh.geometry, st.mesh.matrixWorld);\n       }\n     }\n     // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n",
+  "summary": "PLAN:\n1. 大山石组改确定性主客布局：k=0主峰最高，k>=1客石按固定方位拱揖、高度依次0.62/0.45倍主石，间距>=0.35gs。\n2. 捕获第一组全部石引用与相对偏移(this._group1Stones)。\n3. _calibrateMainStoneG25搬主石时客石按同一delta平移并逐块Box3复算落座+obstacles同步。\n4. summary报每组主客高/间距/谷宽。\n5. 回滚：删除_group1Stones相关代码即还原随机堆放行为。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g48 environment-g48-mxnrtkjp已晋升正式画境(backup backups/mxns70zo,父本base):主石stretch1.85/waist0.56,tr系数0.72。控制台:seed35/80.2 enclosed=是保持,seed14.2/42 allFinite=false仍回退,seed23无enclosed主孔。用户2026-12-15 05:34新规矩:太湖石基础之上讲究石头组合,查环秀山庄——戈裕良钩带法、主客二山呼应、主峰统领客山拱揖、外合内分、以势取胜不以单峰取姿、涡洞相套洞穴大小错杂、两条幽谷人字形分山引水、开合收放虚实明暗、临水驳岸悬岩断壁、步移景异。监工核代码:_buildRocks大山石两组[[6,-28,4,3],[-6.5,15,2.3,2]]配石角度/距离/大小全随机(rand a/d/s/h)=单块堆放;且_calibrateMainStoneG25只搬主石到溪畔前景,配石留在原地,组合搬移即散。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改summary标签/只放宽判据/删allFinite。父本=base即正式版g48严禁回退。只动frontend/js/environment.js。补丁块<=5,每块SEARCH<=3行逐字唯一,禁反引号/模板串/console.log行进SEARCH,变量作用域自检,新增变量必须被引用。全部保留:tr0.20~0.26与holes>1/i>0系数0.72,holes>1 scaleF封顶1.15单孔1.25,主石holes=1 stretch1.85 waist0.56,balls-only enclosed两处,逐孔summary+failN,hy质心,隧道中心xz插值偏移,enlarge预估选档,holeG28b enclosed/wallThick,扩口0.2,p25落座+逐石summary,setIndex(cleanIndices),snowCrust cleanTris,removedTris+=1,BISECT,链外tDiag修复,远山三层,水波纹,回滚,零悬空与透空孔不回退。本轮只做环秀组合两件缺一打回:1)主客确定性布局替代随机堆放:大山石组内k=0主峰统领最高,k>=1客石按固定相对方位拱揖(分列主石两侧偏后、朝主石斜倚lean方向指向主石),高低错落客石高依次约主石0.62/0.45倍(禁rand决定a/d/s/h),石间留峡谷缝(客石与主石间距>=0.35gs且两客石之间留幽谷开口朝溪),外合内分:外轮廓收拢、内留谷道;第二组同理主客呼应。summary报每组主客高/间距/谷宽数值。2)整组同移:捕获第一组全部石引用与相对偏移,_calibrateMainStoneG25搬主石时客石按同一delta平移并逐块Box3复算落座(bboxMin.y=groundHeight-埋深,零悬空),碰撞圈obstacles同步更新,禁只搬主石散组。目标:全景+溪涧两视角主客组群成势、步移景异,溪涧enclosed透空孔透景保持,逐石soleGap约0。自跑120秒报帧率+逐石soleGap+enclosed逐孔summary+组群summary。",
+  "previewUrl": "/frontend/evo/environment-g49-mxntuz6f/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-14T22:11:43.383Z",
+  "finishedAt": "2026-12-14T22:12:34.732Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 180530
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 43,
+      "removed": 10,
+      "newFile": false
+    }
+  ]
+}

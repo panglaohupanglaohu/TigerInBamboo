@@ -1,0 +1,142 @@
+src/procgen/landscape/surface-index.js
+
+```js
+export function indexSurface({ vx, vz, faces, res }) {
+  const n = vx.length;
+  const neighbors = Array.from({ length: n }, () => new Set());
+  for (const f of faces) {
+    const [a, b, c] = [f.v0, f.v1, f.v2];
+    neighbors[a].add(b); neighbors[a].add(c);
+    neighbors[b].add(a); neighbors[b].add(c);
+    neighbors[c].add(a); neighbors[c].add(c === a ? b : a);
+  }
+  const edgeCount = new Map();
+  for (const f of faces) {
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      edgeCount.set(key, (edgeCount.get(key) || 0) + 1);
+    }
+  }
+  for (const [, cnt] of edgeCount) {
+    if (cnt > 2) throw new Error('non-manifold edge');
+  }
+  const boundary = vx.map((_, i) => {
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const key = i < j ? `${i},${j}` : `${j},${i}`;
+      if ((edgeCount.get(key) || 0) === 1) return true;
+    }
+    return false;
+  });
+  const buckets = new Map();
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i];
+    const cx = (vx[f.v0] + vx[f.v1] + vx[f.v2]) / 3;
+    const cz = (vz[f.v0] + vz[f.v1] + vz[f.v2]) / 3;
+    const bx = Math.floor(cx / res);
+    const bz = Math.floor(cz / res);
+    const key = `${bx},${bz}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(i);
+  }
+  return {
+    vx: [...vx], vz: [...vz], faces, res,
+    neighbors: neighbors.map(s => [...s]),
+    boundary, buckets
+  };
+}
+```
+
+src/procgen/landscape/locate.js
+
+```js
+export function locate(grid, x, z) {
+  const bx = Math.floor(x / grid.res);
+  const bz = Math.floor(z / grid.res);
+  const candidates = grid.buckets.get(`${bx},${bz}`) || [];
+  for (const fi of candidates) {
+    const f = grid.faces[fi];
+    const ax = grid.vx[f.v0], az = grid.vz[f.v0];
+    const bx2 = grid.vx[f.v1], bz2 = grid.vz[f.v1];
+    const cx = grid.vx[f.v2], cz = grid.vz[f.v2];
+    const d = (bz2 - cz) * (ax - cx) + (cx - bx2) * (az - cz);
+    if (Math.abs(d) < 1e-10) continue;
+    const u = ((bz2 - cz) * (x - cx) + (cx - bx2) * (z - cz)) / d;
+    const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
+    const w = 1 - u - v;
+    if (u >= -1e-9 && v >= -1e-9 && w >= -1e-9) {
+      return { fi, u: Math.max(0, u), v: Math.max(0, v), w: Math.max(0, w) };
+    }
+  }
+  return null;
+}
+
+export function heightAt(grid, x, z, heights) {
+  const loc = locate(grid, x, z);
+  if (!loc) return NaN;
+  const f = grid.faces[loc.fi];
+  return heights[f.v0] * loc.u + heights[f.v1] * loc.v + heights[f.v2] * loc.w;
+}
+```
+
+tests/landscape-surface.test.mjs
+
+```js
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { indexSurface } from '../src/procgen/landscape/surface-index.js';
+import { locate, heightAt } from '../src/procgen/landscape/locate.js';
+
+const R = 1, vx = [0], vz = [0];
+for (let i = 0; i < 6; i++) {
+  const a = Math.PI / 3 * i;
+  vx.push(R * Math.cos(a)); vz.push(R * Math.sin(a));
+}
+const faces = [];
+for (let i = 0; i < 6; i++) faces.push({ id: faces.length, v0: 0, v1: i + 1, v2: ((i + 1) % 6) + 1 });
+const grid = indexSurface({ vx, vz, faces, res: 2 });
+
+describe('surface-index', () => {
+  it('center has 6 mutual neighbors', () => {
+    for (let i = 1; i <= 6; i++) {
+      assert(grid.neighbors[0].includes(i));
+      assert(grid.neighbors[i].includes(0));
+    }
+  });
+  it('boundary excludes center', () => {
+    assert.equal(grid.boundary[0], false);
+  });
+});
+
+describe('locate', () => {
+  it('face centroids locate correctly with ~1/3 weights', () => {
+    for (const f of faces) {
+      const cx = (vx[f.v0] + vx[f.v1] + vx[f.v2]) / 3;
+      const cz = (vz[f.v0] + vz[f.v1] + vz[f.v2]) / 3;
+      const loc = locate(grid, cx, cz);
+      assert(loc && Math.abs(loc.u - 1/3) < 0.01 && Math.abs(loc.v - 1/3) < 0.01 && Math.abs(loc.w - 1/3) < 0.01);
+    }
+  });
+  it('outside returns null', () => {
+    assert.equal(locate(grid, 99, 99), null);
+  });
+});
+
+describe('heightAt', () => {
+  it('linear plane interpolation', () => {
+    const h = vx.map((x, i) => x + vz[i]);
+    const loc = locate(grid, 0.5, 0);
+    assert(Math.abs(heightAt(grid, 0.5, 0, h) - 0.5) < 0.01);
+  });
+  it('outside returns NaN', () => {
+    assert(isNaN(heightAt(grid, 99, 99, [0])));
+  });
+});
+
+describe('non-manifold rejection', () => {
+  it('throws on shared edge >2 faces', () => {
+    const bad = [{ id: 0, v0: 0, v1: 1, v2: 2 }, { id: 1, v0: 0, v1: 1, v2: 3 }];
+    assert.throws(() => indexSurface({ vx: [0,1,0,0], vz: [0,0,1,-1], faces: bad, res: 1 }));
+  });
+});
+```

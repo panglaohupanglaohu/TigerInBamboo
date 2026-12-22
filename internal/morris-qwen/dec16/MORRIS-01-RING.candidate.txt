@@ -1,0 +1,44 @@
+export function shoreRing(points, { index, grid, scale, world, allowed }) {
+  const hitIds = new Set();
+  for (const p of points) {
+    const c = index.cellAt(p.x / scale, p.z / scale);
+    if (c !== null && c !== undefined) hitIds.add(c.id);
+  }
+  const nbIds = new Set();
+  for (const id of hitIds) {
+    for (const n of grid.cells[id].edgeNeighbors) {
+      if (n < 0) continue;
+      const nc = grid.cells[n];
+      if (nc.edgeNeighbors.includes(id)) nbIds.add(n);
+    }
+  }
+  const polygons = [];
+  for (const id of hitIds) {
+    const c = grid.cells[id];
+    polygons.push({
+      id,
+      hit: true,
+      allowed: !!allowed(c),
+      occupied: world.solid[id] !== 0,
+      pts: c.pts.map(p => [p.x * scale, p.z * scale])
+    });
+  }
+  for (const id of nbIds) {
+    if (hitIds.has(id)) continue;
+    const c = grid.cells[id];
+    polygons.push({
+      id,
+      hit: false,
+      allowed: !!allowed(c),
+      occupied: world.solid[id] !== 0,
+      pts: c.pts.map(p => [p.x * scale, p.z * scale])
+    });
+  }
+  const freeNeighbors = [];
+  for (const id of nbIds) {
+    if (hitIds.has(id)) continue;
+    const c = grid.cells[id];
+    if (!!allowed(c) && world.solid[id] === 0) freeNeighbors.push(id);
+  }
+  return { line: points.map(p => [p.x, p.z]), polygons, freeNeighbors };
+}

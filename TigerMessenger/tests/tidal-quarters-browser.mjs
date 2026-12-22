@@ -51,6 +51,12 @@ try {
     await waitFor('对照原景');
     assert.equal(await page.locator('#scene').inputValue(),id);
     console.log(id,await status());
+    if(id==='apostles'){
+      const audit=await panel.locator('small').textContent();
+      console.log(audit);
+      assert.match(audit,/原线 1254 点，受阻 184 → 0 ·/);
+      assert.match(audit,/信使胶囊 [1-9]\d* 点，受阻 0 · 临街碰撞 ([1-9]\d*)\/\1 ·/);
+    }
     await settle();
     await page.screenshot({path:join(out,id+'-workshop.png')});
     const css = await stage();
@@ -82,8 +88,11 @@ try {
     await page.locator('#play').evaluate(b=>b.click());
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('游玩检验：'));
     assert.deepEqual(await state(),baseline);
+    // Return from the full-screen play check before interacting with the workshop.
+    await page.evaluate(async()=>{if(document.fullscreenElement) await document.exitFullscreen();});
   }
-  await page.locator('#learning-workshop-tab').evaluate(b=>b.click());
+  await page.locator('#learning-workshop-tab').click();
+  await page.locator('#learning-actions [data-action=grow]').click();
   const tree = page.locator('#scene-growth');
   await tree.getByLabel('学习场景').selectOption('apostles');
   await tree.getByText('Astra 原创组合 · 岬上灯市',{exact:true}).waitFor({state:'attached'});

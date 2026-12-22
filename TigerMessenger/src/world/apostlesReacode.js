@@ -59,7 +59,12 @@ function lowBlobGeometry(blobs,detail,puff){
 const SHRUB_LOW=lowBlobGeometry([[0,.032,0,.034],[.03,.024,.014,.027],[-.028,.022,-.01,.027],[.008,.05,-.016,.024],[-.01,.026,.03,.024]],0,.5);
 // vegetation.js CROWNS (same blobs) at detail 1 instead of 2: 400 instead of 1600 triangles per tree.
 const CROWNS_LOW=[[[0,.30,0,.16],[.11,.25,.04,.12],[-.1,.26,-.03,.12],[.02,.40,-.02,.11],[0,.24,.11,.1]],[[0,.34,0,.13],[.06,.46,.02,.1],[-.07,.28,.05,.1],[.07,.26,-.06,.09]],[[0,.26,0,.19],[.14,.22,.05,.13],[-.13,.22,.03,.13],[.03,.36,.08,.12],[-.04,.38,-.08,.12],[.08,.2,-.12,.11]]].map(b=>lowBlobGeometry(b,1,.65));
-function withPalette(fn){if(APOSTLES_LOOK.palette)return fn();const saved={...TERRAIN};Object.assign(TERRAIN,APOSTLE_TERRAIN);try{return fn();}finally{Object.assign(TERRAIN,saved);}}
+function withPalette(fn,terrain){
+ if(!terrain && APOSTLES_LOOK.palette)return fn();
+ const saved={...TERRAIN};
+ try{Object.assign(TERRAIN,terrain??APOSTLE_TERRAIN);return fn();}
+ finally{Object.assign(TERRAIN,saved);}
+}
 
 /** Lobe height (metres) at a point: the highest lobe whose (noisy) ellipse contains it. */
 function lobeHeight(lobes,metres,x,z,seed,amp=.34,fq=.09){
@@ -148,17 +153,23 @@ export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,r
   const bandPhase=makeRng(seed+99)()*6.28,tmp=new THREE.Color(),vn=new THREE.Vector3();
   // ---- mesh pass: WorldMesh (incremental chunks + bake), then limestone bands, wet foot, sphere bend
   const meshPass=()=>{if(!wm.rebuild()&&rock.geometry===wm.geometry)return false;
-   const src=wm.geometry,pos=src.attributes.position,nor=src.attributes.normal,out=src.attributes.aOutline,col=src.attributes.color,k=S/Rw,foot=FOOT_M/S;
+   rock.geometry=finishMesh(wm.geometry);return true;};
+  const finishMesh=(src,coast=false)=>{const pos=src.attributes.position,nor=src.attributes.normal,out=src.attributes.aOutline,col=src.attributes.color,k=S/Rw,foot=FOOT_M/S;
    for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let y=pos.getY(i);
     if(Math.abs(nor.getY(i))<.55&&y*S>1.2){const ym=y*S,n=fbm(x*.35,z*.35,{octaves:2,freq:1,seed:seed+41}),b=Math.sin(ym*1.15+n*2.4+bandPhase),c=Math.sin(ym*.43+n*1.7+bandPhase*.7);
-     tmp.setRGB(col.getX(i),col.getY(i),col.getZ(i));if(b>.55)tmp.lerp(BAND_WARM,(b-.55)*.9);else if(c<-.35)tmp.lerp(BAND_COOL,(-.35-c)*.75);else if(b<-.7)tmp.lerp(BAND_PALE,(-.7-b)*1.2);col.setXYZ(i,tmp.r,tmp.g,tmp.b);}
+     tmp.setRGB(col.getX(i),col.getY(i),col.getZ(i));if(coast)tmp.multiplyScalar(1+.055*b);else if(b>.55)tmp.lerp(BAND_WARM,(b-.55)*.9);else if(c<-.35)tmp.lerp(BAND_COOL,(-.35-c)*.75);else if(b<-.7)tmp.lerp(BAND_PALE,(-.7-b)*1.2);col.setXYZ(i,tmp.r,tmp.g,tmp.b);}
     const ym=y*S;if(ym<1.6){tmp.setRGB(col.getX(i),col.getY(i),col.getZ(i)).lerp(WET,(1-ym/1.6)*.5);col.setXYZ(i,tmp.r,tmp.g,tmp.b);}
     if(y<1e-4){y=-foot;tmp.setRGB(col.getX(i),col.getY(i),col.getZ(i)).lerp(WET_DEEP,.8);col.setXYZ(i,tmp.r,tmp.g,tmp.b);}
     pos.setY(i,y-bendU(x,z));
     for(const a of[nor,out]){const nx=a.getX(i),ny=a.getY(i),nz=a.getZ(i);vn.set(nx+ny*x*k,ny-(nx*x+nz*z)*k,nz+ny*z*k).normalize();a.setXYZ(i,vn.x,vn.y,vn.z);}}
-   src.computeBoundingBox();src.computeBoundingSphere();rock.geometry=src;return true;};
-  const shorePass=force=>{if(!force&&!wm.shoreDirty)return;const shore=buildShore(world,grid,index,{posts:wm.posts,shape:wm.shape});
+   src.computeBoundingBox();src.computeBoundingSphere();return src;};
+  const makeShore=(source,posts,shape)=>{
+   const shore=buildShore(source,grid,index,{posts,shape});
    const sp=shore.skirt.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,sp.getY(i)+.04/S-bendU(x,z));}shore.skirt.computeBoundingSphere();
+   return shore;
+  };
+  const shorePass=force=>{if(!force&&!wm.shoreDirty)return;
+   const shore=makeShore(world,wm.posts,wm.shape);
    skirt.geometry.dispose();waves.geometry.dispose();skirt.geometry=shore.skirt;waves.geometry=shore.waves;};
   const mtx=new THREE.Matrix4(),vp=new THREE.Vector3();
   const vegPass=()=>{veg.refresh(world,wm.shape,wm.garden||{},seed);let plants=0;
@@ -175,7 +186,20 @@ export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,r
   const center=group.localToWorld(src.boundingSphere.center.clone());
   const st={id,name:APOSTLE_MASS_NAMES[id]||id,spire,S,L,Rw,group,rock,world,grid,index,wm,veg,hover,center,r:src.boundingSphere.radius*S,editing:false,restored,
    lodNear:[veg.tufts,veg.tuftInk,veg.flowers].filter(Boolean),lodMid:[veg.shrubs,veg.trunks,...veg.crowns.map(c=>c.m)].filter(Boolean),
-   bendU,maxLevelAt,clip,generate,refresh};
+   bendU,maxLevelAt,clip,generate,refresh,
+   previewShore(copy,geometry){
+    const shore=makeShore(copy,geometry.userData.posts,geometry.userData.shape);
+    return [[skirt,shore.skirt],[waves,shore.waves]];
+   },
+   bakePreview:(copy,mode="hierarchical",palette)=>withPalette(()=>{
+    const preview=new WorldMesh(copy,{levelHeight:L});
+    preview.shapeOptions={mode};
+    preview.rebuild();
+    const geometry=finishMesh(preview.geometry,!!palette);
+    geometry.userData.shape=preview.shape;
+    geometry.userData.posts=preview.posts;
+    return geometry;
+   },palette?.terrain)};
   states.push(st);
   const tris=wm.stats.triangles;report.triangles+=tris;
   let draws=0;group.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&o.visible&&o!==hover)draws++;});report.drawCalls+=draws;

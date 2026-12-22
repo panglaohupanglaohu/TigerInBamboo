@@ -1,0 +1,95 @@
+export function court(frame, { height = 3, bays = 3 } = {}) {
+  const { width: W, depth: D } = frame;
+  if (W < 5 || D < 5) return null;
+  if (!Number.isInteger(bays) || bays < 3 || bays % 2 === 0) return null;
+  if ((W - 1) / bays < 1) return null;
+
+  const P = (u, v, y) => frame.point(u, v, y);
+  const s = [];
+  const hw = W / 2 - 0.5, hd = D / 2 - 0.5;
+  const R = 0.15, BR = 0.1, ER = 0.06, RR = 0.08;
+
+  // Evenly spaced axes from −hw to +hw and −hd to +hd
+  const bx = Array.from({ length: bays + 1 }, (_, i) => -hw + (i * 2 * hw) / bays);
+  const by = Array.from({ length: bays + 1 }, (_, i) => -hd + (i * 2 * hd) / bays);
+
+  const col = (a, b) => s.push({ kind: 'column', a, b, radius: R });
+  const beam = (a, b) => {
+    const d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    if (d > 0.01) s.push({ kind: 'beam', a, b, radius: BR });
+  };
+
+  // ── Front & rear colonnades (bays+1 columns each row) ──
+  const fv = -hd, rv = hd;
+  const fc = bx.map(x => P(x, fv, 0)), fb = bx.map(x => P(x, fv, height));
+  const rc = bx.map(x => P(x, rv, 0)), rb = bx.map(x => P(x, rv, height));
+  for (let i = 0; i <= bays; i++) { col(fc[i], fb[i]); col(rc[i], rb[i]); }
+
+  // Beams connecting column tops front & rear
+  for (let i = 0; i < bays; i++) { beam(fb[i], fb[i + 1]); beam(rb[i], rb[i + 1]); }
+
+  // ── Side corridors: inner columns at u = ±(hw − corridorDepth) ──
+  const cd = Math.min(W, D) * 0.15;
+  const lix = -hw + cd, rix = hw - cd;
+  const nSide = Math.max(2, bays - 1);
+  const sideV = Array.from({ length: nSide + 1 }, (_, i) => fv + (i * D) / nSide);
+
+  for (const x of [lix, rix]) {
+    const sc = sideV.map(v => P(x, v, 0)), sb = sideV.map(v => P(x, v, height));
+    for (let i = 0; i <= nSide; i++) col(sc[i], sb[i]);
+    for (let i = 0; i < nSide; i++) beam(sb[i], sb[i + 1]);
+  }
+
+  // Cross beams linking front/rear to side corridors
+  for (const x of [lix, rix]) {
+    beam(fb[0], P(x, fv, height));
+    beam(rb[0], P(x, rv, height));
+    beam(fb[bays], P(x, fv, height));
+    beam(rb[bays], P(x, rv, height));
+  }
+
+  // ── Rear pavilion: one extra row forward of rear colonnade ──
+  const pvF = hd - cd * 2.5;
+  const pvc = bx.map(x => P(x, pvF, 0)), pvb = bx.map(x => P(x, pvF, height));
+  for (let i = 0; i <= bays; i++) col(pvc[i], pvb[i]);
+  for (let i = 0; i < bays; i++) beam(pvb[i], pvb[i + 1]);
+
+  // ── Rear pavilion roof ──
+  const ridgeV = (pvF + rv) / 2;
+  const rY = height * 1.6, cY = height * 1.05;
+  const overhang = Math.min(0.25, cd * 0.4);
+
+  // Ridge along u at midpoint between pavilion-front and rear rows
+  const rl = P(-hw * 0.7, ridgeV, rY), rr = P(hw * 0.7, ridgeV, rY);
+  s.push({ kind: 'ridge', a: rl, b: rr, radius: RR });
+
+  // Eave points at each column axis (front and back of pavilion)
+  const eaveF = bx.map(x => P(x, pvF - overhang, cY));
+  const eaveB = bx.map(x => P(x, rv + overhang, cY));
+
+  // Rafters: ridge → column top → eave tip (no floating members)
+  for (let i = 0; i <= bays; i++) {
+    s.push({ kind: 'rafter', a: P(bx[i], ridgeV, rY), b: pvb[i], radius: ER });
+    s.push({ kind: 'rafter', a: rb[i], b: eaveB[i], radius: ER });
+    s.push({ kind: 'rafter', a: pvb[i], b: eaveF[i], radius: ER });
+  }
+
+  // Curved eaves: corner points raised above mid-span (翼角上翘)
+  const lift = height * 0.2;
+  for (let i = 0; i < bays; i++) {
+    const t = i / bays;
+    const curve = Math.sin(Math.PI * t) * lift;
+
+    // Front eave segment
+    const efL = P(bx[i], pvF - overhang, cY + curve);
+    const efR = P(bx[i + 1], pvF - overhang, cY + curve);
+    s.push({ kind: 'eave', a: efL, b: efR, radius: ER });
+
+    // Rear eave segment
+    const ebL = P(bx[i], rv + overhang, cY + curve);
+    const ebR = P(bx[i + 1], rv + overhang, cY + curve);
+    s.push({ kind: 'eave', a: ebL, b: ebR, radius: ER });
+  }
+
+  return s;
+}

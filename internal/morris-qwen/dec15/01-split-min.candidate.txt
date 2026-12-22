@@ -1,0 +1,41 @@
+import { indexSurface } from './surface-index.js';
+
+export function subdivide(grid, heights, locked) {
+  const { vx, vz, faces, res } = grid;
+  const nV = vx.length;
+  const nvx = new Float64Array(vx);
+  const nvz = new Float64Array(vz);
+  const nh = new Float64Array(heights);
+  const nl = new Uint8Array(locked);
+  const edgeMap = new Map();
+  let nN = 0;
+
+  for (let f = 0; f < faces.length; f++) {
+    const { v0, v1, v2 } = faces[f];
+    const pairs = [[v0, v1], [v1, v2], [v2, v0]];
+    const mid = [];
+    for (let e = 0; e < 3; e++) {
+      const a = pairs[e][0], b = pairs[e][1];
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const key = lo * nV + hi;
+      let m = edgeMap.get(key);
+      if (m === undefined) {
+        m = nV + nN++;
+        edgeMap.set(key, m);
+        nvx[m] = (vx[a] + vx[b]) * 0.5;
+        nvz[m] = (vz[a] + vz[b]) * 0.5;
+        nh[m] = (heights[a] + heights[b]) * 0.5;
+        nl[m] = (locked[a] && locked[b]) ? 1 : 0;
+      }
+      mid.push(m);
+    }
+    const [ma, mb, mc] = mid;
+    faces.push({ id: faces.length, v0: v0, v1: ma, v2: mc });
+    faces.push({ id: faces.length, v0: ma, v1: v1, v2: mb });
+    faces.push({ id: faces.length, v0: mc, v1: mb, v2: v2 });
+    faces.push({ id: faces.length, v0: ma, v1: mb, v2: mc });
+  }
+
+  const nr = res >> 1;
+  return indexSurface({ vx: nvx, vz: nvz, faces, res: nr });
+}

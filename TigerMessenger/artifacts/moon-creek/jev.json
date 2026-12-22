@@ -1,0 +1,33 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "月湖移植一株老松，筛选复核方式",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 2,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 473,
+  "output": 61,
+  "cost_usd": 5.7e-05,
+  "errors": [],
+  "answered": 2
+ },
+ "decisions": {
+  "root": {
+   "choice": "geometry",
+   "confidence": 0.86,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "crown": {
+   "choice": "geometry",
+   "confidence": 0.62,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

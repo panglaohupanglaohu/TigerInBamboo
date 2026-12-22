@@ -1,0 +1,33 @@
+export function arcade(frame, { height = 3, bays = 3 } = {}) {
+  const { width: w, depth: d } = frame;
+  if (w < 5 || d < 5) return null;
+  if (bays < 3 || bays % 2 !== 1) return null;
+  const R = [], hw = w / 2, hd = d / 2, pr = 0.18, ar = 0.14;
+  const P = (u, v, y) => frame.point(u, v, y);
+  const add = (kind, a, b, radius, extra) => {
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    if (dx * dx + dy * dy + dz * dz < 1e-8) return;
+    R.push({ kind, a, b, radius, ...extra });
+  };
+  const bw = w / bays, cr = bw / 2;
+  for (let i = 0; i <= bays; i++) {
+    const u = -hw + i * bw;
+    add('pier', P(u, -hd, 0), P(u, -hd, height), pr);
+  }
+  for (let i = 0; i < bays; i++) {
+    const uL = -hw + i * bw, uR = uL + bw, uM = uL + cr;
+    add('arch', P(uL, -hd, height), P(uM, -hd, height + cr), ar);
+    add('arch', P(uM, -hd, height + cr), P(uR, -hd, height), ar);
+  }
+  add('wall', P(-hw, hd, 0), P(-hw, -hd, 0), pr, { height });
+  add('wall', P(hw, hd, 0), P(hw, -hd, 0), pr, { height });
+  const rh = height + cr;
+  for (let j = 0; j < bays; j++) {
+    const v = -hd + j * (d / (bays - 1));
+    add('tie', P(-hw, v, height), P(hw, v, height), ar);
+    add('rafter', P(-hw, v, height), P(0, v, rh), ar);
+    add('rafter', P(hw, v, height), P(0, v, rh), ar);
+  }
+  add('ridge', P(0, -hd, rh), P(0, hd, rh), pr);
+  return R;
+}

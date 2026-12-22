@@ -1,0 +1,160 @@
+import { locate } from './topology.js';
+
+export function clipLake(grid, heights, level, seed = { x: 0, z: 0 }) {
+  const { vx, vz, faces } = grid;
+  const nF = faces.length;
+  const loc = locate(grid, seed.x, seed.z);
+  if (!loc) return { positions: [], indices: [], loops: [], waterMask: new Uint8Array(nF), closed: false };
+
+  const h0 = heights[faces[loc.fi].v0], h1 = heights[faces[loc.fi].v1], h2 = heights[faces[loc.fi].v2];
+  if (loc.u * h0 + loc.v * h1 + loc.w * h2 >= level)
+    return { positions: [], indices: [], loops: [], waterMask: new Uint8Array(nF), closed: false };
+
+  // BFS from seed through wet faces sharing edges with a strictly-sub-level vertex
+  const visited = new Uint8Array(nF);
+  const queue = [loc.fi];
+  visited[loc.fi] = 1;
+  for (let qi = 0; qi < queue.length; qi++) {
+    const fi = queue[qi], f = faces[fi];
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      if (heights[a] >= level && heights[b] >= level) continue; // no strictly-wet endpoint on this edge
+      for (let nf = 0; nf < nF; nf++) {
+        if (visited[nf]) continue;
+        const g = faces[nf];
+        if ((g.v0 === a && g.v1 === b) || (g.v1 === a && g.v2 === b) || (g.v2 === a && g.v0 === b) ||
+            (g.v0 === b && g.v1 === a) || (g.v1 === b && g.v2 === a) || (g.v2 === b && g.v0 === a)) {
+          visited[nf] = 1;
+          queue.push(nf);
+        }
+      }
+    }
+  }
+
+  // Sutherland-Hodgman clip each visited face against y <= level, collect unique vertices + triangles
+  const positions = [], indices = [];
+  const vKey = new Map(), eKey = new Map();
+  let overflow = false;
+
+  function vid(id) {
+    if (vKey.has(id)) return vKey.get(id);
+    const i = positions.length / 3;
+    positions.push(vx[id], heights[id], vz[id]);
+    vKey.set(id, i);
+    return i;
+  }
+
+  function eid(a, b) {
+    const k = a < b ? `${a},${b}` : `${b},${a}`;
+    if (eKey.has(k)) return eKey.get(k);
+    const i = positions.length / 3;
+    const u = Math.min(a, b), v = Math.max(a, b);
+    const t = (level - heights[u]) / (heights[v] - heights[u]);
+    positions.push(vx[u] + t * (vx[v] - vx[u]), level, vz[u] + t * (vz[v] - vz[u]));
+    eKey.set(k, i);
+    return i;
+  }
+
+  for (let fi = 0; fi < nF; fi++) {
+    if (!visited[fi]) continue;
+    const f = faces[fi];
+    const ids = [f.v0, f.v1, f.v2];
+    const hs = [heights[f.v0], heights[f.v1], heights[f.v2]];
+
+    // Sutherland-Hodgman: keep vertices with y <= level, clip edges at level
+    const polyIds = [], polyHs = [];
+    for (let i = 0; i < 3; i++) {
+      const j = (i + 1) % 3;
+      if (hs[i] <= level) { polyIds.push(ids[i]); polyHs.push(hs[i]); }
+      if ((hs[i] <= level) !== (hs[j] <= level)) {
+        const t = (level - hs[i]) / (hs[j] - hs[i]);
+        polyIds.push(-1); // sentinel for edge intersection i→j
+        polyHs.push(level);
+      }
+    }
+
+    if (polyIds.length < 3) continue;
+
+    // Map polygon vertices to global indices
+    const polyVid = polyIds.map((id, i) => {
+      if (id >= 0) return vid(id);
+      const edgeFrom = ids[i], edgeTo = ids[(i + 1) % 3];
+      // find which original edge this intersection lies on
+      for (let k = 0; k < 3; k++) {
+        if (ids[k] === edgeFrom && ids[(k + 1) % 3] === edgeTo) return eid(ids[k], ids[(k + 1) % 3]);
+      }
+      return vid(edgeFrom); // fallback
+    });
+
+    // Fan triangulation, reject degenerate
+    for (let i = 1; i < polyVid.length - 1; i++) {
+      const a = polyVid[0], b = polyVid[i], c = polyVid[i + 1];
+      if (a !== b && b !== c && a !== c) indices.push(a, b, c);
+    }
+
+    // Check overflow: any original vertex strictly above level on boundary edge?
+    for (let i = 0; i < 3; i++) {
+      const j = (i + 1) % 3;
+      if (hs[i] > level && hs[j] > level) { /* both dry, no overflow here */ }
+      else if (hs[i] > level || hs[j] > level) { /* one wet, one dry — clipped, not overflow */ }
+    }
+    // Overflow: face has a vertex above level but we still visited it (shouldn't happen in BFS, but check)
+    if (hs[0] > level && hs[1] > level && hs[2] > level) overflow = true;
+  }
+
+  // Build waterMask
+  const waterMask = new Uint8Array(nF);
+  for (let fi = 0; fi < nF; fi++) if (visited[fi]) waterMask[fi] = 1;
+
+  // Shoreline: directed edges appearing exactly once in triangle indices
+  const edgeCount = new Map();
+  for (let i = 0; i < indices.length; i += 3) {
+    const tri = [indices[i], indices[i + 1], indices[i + 2]];
+    for (let j = 0; j < 3; j++) {
+      const a = tri[j], b = tri[(j + 1) % 3];
+      const k = `${a},${b}`;
+      edgeCount.set(k, (edgeCount.get(k) || 0) + 1);
+    }
+  }
+
+  // Extract shore edges (count === 1) and chain into loops
+  const shoreEdges = [];
+  for (const [k, cnt] of edgeCount) {
+    if (cnt === 1) {
+      const [a, b] = k.split(',').map(Number);
+      shoreEdges.push([a, b]);
+    }
+  }
+
+  const loops = [];
+  const used = new Set();
+  for (let i = 0; i < shoreEdges.length; i++) {
+    if (used.has(i)) continue;
+    const loop = [];
+    let cur = i;
+    while (cur !== -1 && !used.has(cur)) {
+      used.add(cur);
+      const [a, b] = shoreEdges[cur];
+      loop.push({ x: positions[a * 3], z: positions[a * 3 + 2] });
+      // find next edge starting at b
+      let next = -1;
+      for (let j = 0; j < shoreEdges.length; j++) {
+        if (!used.has(j) && shoreEdges[j][0] === b) { next = j; break; }
+      }
+      cur = next;
+    }
+    // Check closure: last point should connect back to first
+    if (loop.length > 0) {
+      const first = loop[0], last = loop[loop.length - 1];
+      const dx = first.x - last.x, dz = first.z - last.z;
+      if (dx * dx + dz * dz < 1e-10) loop.push({ x: first.x, z: first.z }); // close
+    }
+    if (loop.length >= 3) loops.push(loop);
+  }
+
+  const closed = !overflow && loops.every(l => {
+    const f = l[0], last = l[l.length - 1];
+    return Math.abs(f.x - last.x) < 1e-8 && Math.abs(f.z - last.z) < 1e-8;
+  });
+
+  return { positions, indices, loops, waterMask, closed };
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "task": "BUILD-04-PURL",
+    "review": "拒绝。单椽段外推整坡，檩轴误用顶面。",
+    "files": {
+      "BUILD-04-PURL.request.json": "dcc7821e1102427a6f04f4a897ca8b245881ae6fae501e617fb4c94c186adadc",
+      "BUILD-04-PURL.baseline.json": "7803931aa4ce12838b65f7d433e40df4709b77add359093da4ce472f92065b84",
+      "BUILD-04-PURL.candidate.txt": "6655850ab04446ef2695a23794c333df75f1cdcf13a4b61ae4055e0df67dafcd",
+      "BUILD-04-PURL.response.json": "eb616e6ad2ef87d9696281631b9909938ffded3c5e6eadd996a4c6a50b0e4797"
+    },
+    "integratedHash": null
+  },
+  {
+    "task": "BUILD-04-PURL1",
+    "review": "拒绝。上下两层重复偏移，脊檩和斜坡高度计算失真。",
+    "files": {
+      "BUILD-04-PURL1.candidate.txt": "140477cf1452f9457bf2441fea38875db67ebc684a31c8760ea6fe6b5b450f31",
+      "BUILD-04-PURL1.response.json": "3dc39cb97a1630d49f510601ecb42b9e6bf7611ff362ca5b9fcf94e05ec405ef",
+      "BUILD-04-PURL1.request.json": "e126d1fdb6c7372699c4cad84f0d6f6e9ca3a1226652978c9258c00ddbbd113f",
+      "BUILD-04-PURL1.baseline.json": "7803931aa4ce12838b65f7d433e40df4709b77add359093da4ce472f92065b84"
+    },
+    "integratedHash": null
+  },
+  {
+    "task": "BUILD-04-PURL2",
+    "review": "采用。沿外侧接触线插值，实际杆件双向射线复验。限同高椽排、梁顶 3.825 m。",
+    "files": {
+      "BUILD-04-PURL2.request.json": "ee65d460648028b6aadaf7e6c73218564f20971bc512ea8e7ddf113f0676f089",
+      "BUILD-04-PURL2.candidate.txt": "b77c3ef685e12ca1146edfeb912a12eff2aad7a110f289fb192448bb78f1a542",
+      "BUILD-04-PURL2.response.json": "e9c28f1e056766b9a245daeb2e666bd49c3ea20c77b05ed74098525a7d9d2001",
+      "BUILD-04-PURL2.baseline.json": "7803931aa4ce12838b65f7d433e40df4709b77add359093da4ce472f92065b84"
+    },
+    "integratedHash": "2160c4c878fccb92d95a19cd1c7f6d81a0d633fecea1aaa9880a36d1cfae99e3"
+  },
+  {
+    "task": "BUILD-04-DOU",
+    "review": "拒绝。后排挑向错误。",
+    "files": {
+      "BUILD-04-DOU.candidate.txt": "1c0fc46e14847593e7dc3e393ffb50fe63fb0d6d7c770795f93bb5a3508913df",
+      "BUILD-04-DOU.response.json": "bad089f9ac71b4182b8d3e349b1305ae43c787bfc89122afd314bba9642c50c5",
+      "BUILD-04-DOU.baseline.json": "755fd0af591e9ab8386da149048fcc3baea0f6167888f1ad855932a2a170f3a1",
+      "BUILD-04-DOU.request.json": "54e1b112ce9f188fd586c17c6cb3497404efc22f138218e09c85f896becab081"
+    },
+    "integratedHash": null
+  },
+  {
+    "task": "BUILD-04-DOU1",
+    "review": "采用。按柱排正负控制出挑，柱头连续承托。",
+    "files": {
+      "BUILD-04-DOU1.response.json": "8f71af1b0679dc6bc1b8073ad6dc98b3b91e2681bcf3b557cd149043b4733981",
+      "BUILD-04-DOU1.candidate.txt": "0e93695a450f653310e6688bdde9e19d0035b980e65b656c93e460e45a2458b8",
+      "BUILD-04-DOU1.baseline.json": "755fd0af591e9ab8386da149048fcc3baea0f6167888f1ad855932a2a170f3a1",
+      "BUILD-04-DOU1.request.json": "540df0fdf4990e55f67a64fad9277e910d386e7bf8596e824be23659e5f6e8d6"
+    },
+    "integratedHash": "697087b87777f5ad94e56f3d4ee7bb9866d0ada39813460f6430522dda1ecbad"
+  },
+  {
+    "task": "BUILD-04-EAVE",
+    "review": "部分采用。保留底网及瓦当，剔除重复跨边封口。",
+    "files": {
+      "BUILD-04-EAVE.request.json": "0bde8519fac26e5642547e8b2aab02793bd52cf040343704514fd4c68de66761",
+      "BUILD-04-EAVE.baseline.json": "ad4fd4455aa743346e1632314b8fe40a9f7baf8f2642b2f70ba6a7d5e8bed14b",
+      "BUILD-04-EAVE.candidate.txt": "5774a76b4efb2beadc2c8cab5ea361b681f54fb5e507704e45c35a56ff83a0cc",
+      "BUILD-04-EAVE.response.json": "b3187d313a02e1cf08eae73d858d17e82a6360832cb536fbab6a92618ea1910d"
+    },
+    "integratedHash": "a72e42ab8de4dea7cd223d64ad124f2d10814b3fc51449003b3db9893b24cb62"
+  },
+  {
+    "task": "BUILD-04-EAVE1",
+    "review": "拒绝。把单个索引传给接收数组的函数。",
+    "files": {
+      "BUILD-04-EAVE1.response.json": "97e8f27fe899dd8d8d0844b6a3aa18e71f00c01e4a0c7af99137b917513c9c13",
+      "BUILD-04-EAVE1.candidate.txt": "76093f30d58398b9adcea6d3fbc5c5920d6c36100a6f1cfc49b0641fd3c6af54",
+      "BUILD-04-EAVE1.baseline.json": "ad4fd4455aa743346e1632314b8fe40a9f7baf8f2642b2f70ba6a7d5e8bed14b",
+      "BUILD-04-EAVE1.request.json": "a0928d0c9e76034d279c54a120d4c617dc0d2fbbf9e258918d9d29c9b0bbef2c"
+    },
+    "integratedHash": null
+  },
+  {
+    "task": "BUILD-04-EAVE2",
+    "review": "只采用四条边的数组与调用。去除无关声明。",
+    "files": {
+      "BUILD-04-EAVE2.request.json": "65321e33dc4fe3ecd294fbf2c703eab7b65f344130db196557c36a3b6fc924da",
+      "BUILD-04-EAVE2.response.json": "e83999053c3b4a7f20c18efa496f2ba6e2cec54ad528b61b31438e3d7683f2d1",
+      "BUILD-04-EAVE2.candidate.txt": "33ada4250ab64b34c8ba53b51791c94b8c92622e9afbfd7b8d04c248bf154550",
+      "BUILD-04-EAVE2.baseline.json": "ad4fd4455aa743346e1632314b8fe40a9f7baf8f2642b2f70ba6a7d5e8bed14b"
+    },
+    "integratedHash": "a72e42ab8de4dea7cd223d64ad124f2d10814b3fc51449003b3db9893b24cb62"
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "genId": "tiger-motion-g36-mxxjozvu",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-4",
+  "gen": 36,
+  "parent": "tiger-motion-g29-mxoozjsx",
+  "status": "failed",
+  "progress": 0.4,
+  "stage_log": [
+    {
+      "t": "2026-12-21T17:24:49.962Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T17:24:49.963Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T17:24:49.963Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T17:24:49.964Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T17:24:49.964Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T18:04:50.021Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-21T18:45:11.052Z",
+      "msg": "retry 2 after error"
+    },
+    {
+      "t": "2026-12-21T19:25:34.079Z",
+      "msg": "failed: Glimmer-1.5 timeout after 2400000ms"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 2400056,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "Glimmer-1.5 timeout after 2400000ms"
+      },
+      "error": "Glimmer-1.5 timeout after 2400000ms",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 2419028,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "Glimmer-1.5 timeout after 2400000ms"
+      },
+      "error": "Glimmer-1.5 timeout after 2400000ms",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 3,
+      "latency_ms": 2419023,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "Glimmer-1.5 timeout after 2400000ms"
+      },
+      "error": "Glimmer-1.5 timeout after 2400000ms",
+      "reasoning_chars": 0,
+      "raw": ""
+    }
+  ],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-motion-4",
+    "dimension": "habit",
+    "title": "呼吸与耗氧完全解耦：剧烈扑击后不喘息，呼吸只体现为 Root 的 8mm 上下浮动",
+    "evidence": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "quote": "root.position.y = root.userData.baseY + Math.sin(t * 1.7) * 0.008 + Math.abs(wave) * 0.02 * sway * spineAmp;"
+    },
+    "why_wrong": "三处不对：(a) 呼吸频率恒为 1.7rad/s≈0.27Hz（16 次/分），无论静息还是刚奔袭完 30 米都一样——200kg 猫科在 EPOC 恢复期呼吸率会升到 60~100 次/分并持续 10~20 秒，这是观众判断'这动物是活的'最强信号之一；(b) 呼吸只作用于 Root 的整体 Y 平移，胸廓/腹壁没有任何扩张，等于'整只虎在轻微上下飘'；(c) 垂直浮动用 `Math.abs(wave)`（脊椎 yaw 波）驱动，把扭转振幅当成弹跳来源，物理上无因果，且每周期只弹一次，而四足对角步态每周期应有两次体重转移。",
+    "goal": "引入耗氧-恢复模型：运动后喘息、胸腹扩张可见、体重转移与步态同相。",
+    "change": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "approach": "1) 新增 `ctx.exertion`（tiger.js 在 gallop/leap 时 +=dt*1.5，其余 -dt/8，clamp 0..1）。2) 呼吸频率 `breathHz = lerp(0.27, 1.4, exertion)`，振幅 `lerp(0.008, 0.03, exertion)`；喘息时 `Jaw.rotation.x` 目标由 0.03 提到 0.12 并叠加高频抖动。3) 呼吸驱动改为胸腹：`Chest.rotation.x += breath*0.05`、`Mid.rotation.x -= breath*0.03`，Root 只保留 30% 分量。4) 垂直浮动改为 `Math.abs(Math.sin(gait*Math.PI*2))`（每周期两次）并叠加对角腿支撑相的侧倾 `root.rotation.z`。"
+    },
+    "visible_effect": "扑空后虎会站在雪地上明显起伏喘息、下颌张开、肋腹一起一伏，十几秒后才恢复巡游；行走时身体有左右交替的体重转移而非匀速平移。",
+    "priority": 2,
+    "risk": "新增 ctx 字段可选，缺省 exertion=0 时行为与现状一致；回滚点：呼吸项系数抽为常量。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-motion-4: 呼吸与耗氧完全解耦：剧烈扑击后不喘息，呼吸只体现为 Root 的 8mm 上下浮动。只在当前线上父本 tiger-motion-g29-mxoozjsx 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-motion-g36-mxxjozvu/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g29-mxoozjsx/tiger.html",
+  "createdAt": "2026-12-21T17:24:49.962Z",
+  "finishedAt": "2026-12-21T19:25:34.079Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 21560
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 119574
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "error": "Glimmer-1.5 timeout after 2400000ms"
+}

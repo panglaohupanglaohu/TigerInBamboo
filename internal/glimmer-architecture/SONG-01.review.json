@@ -1,0 +1,17 @@
+{
+  "task": "SONG-01",
+  "reviewer": "Codex",
+  "status": "rejected",
+  "reasons": [
+    "矩形侧坡宽深倒置，角线不闭合",
+    "坡面绕序不一致，顶点退化"
+  ],
+  "replacement": "TigerMessenger/src/procgen/landscape/song-roof.js",
+  "tests": "TigerMessenger/tests/song-plan.test.mjs",
+  "sha256": {
+    "SONG-01.response.json": "6fec9a785cb36b04b48aceb8cc4afb07976bcb917bd16f30fcf9cf9157df55ef",
+    "SONG-01.candidate.txt": "792e4f9453ecdb373c5104c14643c33728fdd5cce46b4c76b2b9bf17fa5c38ef",
+    "SONG-01.request.json": "fe0ab5e1d2bee0bc285cc79251f8dea67e961cc47ae45ee6d7e44e77b0c60de5",
+    "song-roof.js": "5205274aa5f08d419187ce1a88c91f0fc5d422faacf952b6a4a1bdc4f4261f39"
+  }
+}

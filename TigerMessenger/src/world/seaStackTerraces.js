@@ -1,3 +1,4 @@
+import {loadTrail,clearTrailPlants} from './apostlesTerraces.js';
 import {connectedSeaStackLandscapeEnabled,planConnectedSeaStackBanks,buildConnectedSeaStackBank} from './seaStackConnectedLandscape.js';
 import {twelveApostlesTargetEnabled,buildTwelveApostlesTarget} from './twelveApostlesTarget.js?v=shell-coral-20261024';
 import {apostlesReacodeEnabled,buildTwelveApostlesReacodeSteps} from './apostlesReacode.js?v=apostles-r5';
@@ -109,6 +110,16 @@ export function* seatTerracedSeaStacksSteps(scene, radius=160, railCurves={}, pr
         if(target.editor)morrisViewer.apostles=target.editor;scene.userData.seaStackTerraceAudit=target.report.masses;
         try{publishSeaStackSurfaceContract(scene,target.rocks,ocean);}catch(error){console.warn('[twelve-apostles-target] surface contract skipped',error);}
         const live=new Set();scene.traverse(o=>{if(o.geometry)live.add(o.geometry);});for(const geometry of discarded)if(!live.has(geometry))geometry.dispose();
+        const slope=target.rocks.find(m=>m.userData.apostleMass==='front-left');
+        if(slope&&!target.report.masses.find(p=>p.id==='front-left')?.restoredEdit){
+          try{
+            const route=loadTrail(THREE,slope);
+            const plants=slope.parent.getObjectByName('apostle-reacode-vegetation');
+            if(plants)route.cleared=clearTrailPlants(THREE,route,plants);
+            Object.defineProperty(scene.userData,'songTrail',{value:route,configurable:true});
+          }
+          catch(e){console.warn('[松风栈道] 岩面已变化，保留原山',e);}
+        }
         scene.userData.seaStackCollisionSurfaces=target.rocks;scene.userData.seaStackCloudSurfaces=target.rocks;
         return;
       }

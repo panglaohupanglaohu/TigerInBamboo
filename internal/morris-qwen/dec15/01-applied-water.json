@@ -1,0 +1,26 @@
+{
+  "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+  "files": {
+    "src/procgen/landscape/connected-water.js": {
+      "source": "01-wet-min",
+      "response": "chatcmpl-c7c43926d6204f8bb55309e2",
+      "sha256": "2536f2e7a797d446b0282d828622c68f2b826473e61c72a8c0c8491ace57c379"
+    },
+    "src/procgen/landscape/shoreline.js": {
+      "source": "01-loops-min",
+      "response": "chatcmpl-a2aebc8eb4594a61ba80b100",
+      "sha256": "31ce60e56bfbaa8505eabce191594a61e75f2254c1573a4ef1c7870bb1d91771"
+    },
+    "tests/landscape-water.test.mjs": {
+      "source": "01-test-water-r1",
+      "response": "chatcmpl-97d879dca9044226b2a5e6ae",
+      "sha256": "b0accc894aa3b2093caa501f8abc66630adcc887c6b62b76029ed2059cad83c0"
+    }
+  },
+  "before": "absent",
+  "input": "01-test-water",
+  "failedQA": "2 failures: object is not iterable, branch case shares an edge",
+  "feedback": "01-test-water-r1.request.json",
+  "exit": 0,
+  "retest": "▶ surface-index\n  ✔ center has 6 mutual neighbors (0.277708ms)\n  ✔ boundary excludes center (0.058042ms)\n✔ surface-index (0.78525ms)\n▶ locate\n  ✔ face centroids locate correctly with ~1/3 weights (0.577ms)\n  ✔ face centroids return fi equal to face id (0.103291ms)\n  ✔ outside returns null (0.051583ms)\n✔ locate (0.844667ms)\n▶ heightAt\n  ✔ linear plane interpolation (0.09675ms)\n  ✔ outside returns NaN (0.045875ms)\n✔ heightAt (0.235375ms)\n▶ non-manifold rejection\n  ✔ throws on shared edge >2 faces (0.249375ms)\n✔ non-manifold rejection (0.304042ms)\n▶ connectedWater\n  ✔ floods from interior seed without overflow (0.542958ms)\n  ✔ overflows from boundary seed (0.045625ms)\n  ✔ dry seed yields no wet vertices (0.039083ms)\n✔ connectedWater (1.11675ms)\n▶ shoreline\n  ✔ closed square loop of 5 points with no diagonal (0.170709ms)\n  ✔ empty face is not closed (0.031417ms)\n  ✔ two triangles sharing only one vertex form a fork, not closed (0.096333ms)\n✔ shoreline (0.814667ms)\nℹ tests 14\nℹ suites 6\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.459416\n"
+}

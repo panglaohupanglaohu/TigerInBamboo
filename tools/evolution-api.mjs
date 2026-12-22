@@ -17,18 +17,40 @@ const ROOT=(()=>{
   try{return realpathSync(p);}catch{return p;}
 })();
 const EVO_DIR=process.env.EVOLUTION_DIR||join(ROOT,'evolution-lab');
-const QWEN=(process.env.EVOLUTION_QWEN_URL||'http://127.0.0.1:8081').replace(/\/$/,'');
-const MODEL=process.env.EVOLUTION_QWEN_MODEL||'qwen4-35b-a3b-ultra';
+// 2026-12-20：演化规划改由本机 Glimmer-1.5（llama.cpp，127.0.0.1:8081）完成。
+// 旧默认网关 8082 已不再运行；需要经网关时用 EVOLUTION_QWEN_URL 显式指定。
+const QWEN=(process.env.EVOLUTION_QWEN_URL||'http://127.0.0.1:8081').replace(/\/+$/,'').replace(/\/v1$/,'');
+const MODEL=process.env.EVOLUTION_QWEN_MODEL||'Glimmer-1.5';
 const GEN_ROOT=join(EVO_DIR,'generations');
 const BACKUP_ROOT=join(EVO_DIR,'backups');
 const PLAN_FILE=join(EVO_DIR,'plan.json');
 const SCORES_FILE=join(EVO_DIR,'scores.json');
 const AUDIT_FILE=join(EVO_DIR,'audit.jsonl');
 const IE_FILE=join(EVO_DIR,'ie-snapshot.json');
-const LLM_TIMEOUT_MS=40*60*1000; // 用户定：有些问题 Qwen4 能在 30 分钟内做完，留 10 分钟余量
+const LLM_TIMEOUT_MS=25*60*1000;
 const BIG_FILE=400000;
-const CONTEXT_BUDGET=262144; // Strata Ultra /v1/models
-const MAX_OUTPUT_TOKENS=CONTEXT_BUDGET;
+// Single-slot service. The input window is not a generation quota.
+const MAX_OUTPUT_TOKENS=16384;
+const SCENE_RESERVE=32768;
+const PAUSE_FILE=join(EVO_DIR,'queue-pause.json');
+const EFFORT='medium';
+async function readLocal(path){
+  const r=await fetch(QWEN+path,{signal:AbortSignal.timeout(4000)});
+  if(!r.ok)throw Error(path+' HTTP '+r.status);
+  return r.json();
+}
+async function modelSnapshot(){
+  const [models,settings]=await Promise.allSettled([readLocal('/v1/models'),readLocal('/props')]);
+  const list=models.value?.data;
+  const liveModel=Array.isArray(list)?list.find(m=>m.id===MODEL)||list[0]:null;
+  const props=settings.value;
+  const context=Number(props?.default_generation_settings?.n_ctx);
+  const error=models.reason||settings.reason;
+  const liveError=error?(error.name==='TimeoutError'?'探测超时，尚未确认服务状态':error.message):
+    liveModel?.id!==MODEL?'服务模型与请求不一致':
+    !Number.isSafeInteger(context)||context<=0?'无法确认上下文长度':null;
+  return {props,liveModel,context,liveError};
+}
 
 // ---- runtime-built protocol markers (never literal in this file) ----
 const MK=(s)=>'<'+'<<'+s+'>>'+'>';
@@ -80,6 +102,17 @@ function assetList(plan){
   if(Array.isArray(a))return a;
   return Object.keys(a).map((k)=>({id:k,...a[k]}));
 }
+// 岸芷汀兰 2026-12-16 自 plants-dialog 拆出单独立卡（plan.assets.anzhi，只动 plants.js）。
+// 拆卡前 g11~g14 挂在 plants-dialog 名下（issueId 亦借 plants-dialog-1），meta 原样不改写，
+// state 输出时按 genId 归到 anzhi：正式版 plants-dialog-g14（季节化）显示在岸芷卡下，
+// 芦苇/对话卡只剩 g1~g10。g11/g12 已打回禁晋升（前端 BANNED 同步登记）。
+const ANZHI_LEGACY_GENS=new Set([
+  'plants-dialog-g11-mxoqkva6',
+  'plants-dialog-g12-mxoqq7kh',
+  'plants-dialog-g13-mxoqtnuj',
+  'plants-dialog-g14-mxovy8m1',
+]);
+const displayAssetId=(m)=>ANZHI_LEGACY_GENS.has(m.genId)?'anzhi':m.assetId;
 
 // ---- generation meta ----
 function genDir(genId){return join(GEN_ROOT,genId);}
@@ -121,27 +154,58 @@ export function recoverEvolutionQueue(){
   pump();
 }
 
-// ---- queue (serial: only one Qwen4 call at a time) ----
+// Evolution has one dedicated slot. Never stop the shared llama-server.
 let runningGenId=null;
 const waiting=[];
 let pumping=false;
+let pauseReason=readJson(PAUSE_FILE,null)?.reason||'';
+let currentCall=null;
+const RUN_LIMIT_MS=30*60*1000;
+let deadline=0,restSince=0;
+function guardRuntime(){
+  const now=Date.now();
+  if(!deadline||now-restSince>=5*60*1000)deadline=now+RUN_LIMIT_MS;
+  else deadline+=now-restSince; // count active work, not idle time
+  const timer=setTimeout(()=>setPaused('连续演化已达 30 分钟，请待设备冷却后手动恢复'),Math.max(0,deadline-now));
+  return ()=>{clearTimeout(timer);restSince=Date.now();};
+}
+const queueState=()=>({running:runningGenId,waiting:waiting.slice(),paused:!!pauseReason,reason:pauseReason,runLimitMs:RUN_LIMIT_MS,deadline:runningGenId?deadline:null});
+function setPaused(reason){
+  if(!reason&&!pauseReason)return;
+  if(reason){
+    writeJson(PAUSE_FILE+'.tmp',{reason,at:nowIso()});
+    renameSync(PAUSE_FILE+'.tmp',PAUSE_FILE);
+  }else rmSync(PAUSE_FILE,{force:true});
+  pauseReason=reason;
+  audit(reason?'queue_pause':'queue_resume',{reason,genId:runningGenId});
+  if(reason)currentCall?.abort();
+  else {deadline=0;pump();}
+}
+
 function enqueue(genId){
   waiting.push(genId);
   pump();
 }
 function pump(){
-  if(pumping)return;
+  if(pumping||pauseReason)return;
   pumping=true;
   (async()=>{
     try{
-      while(waiting.length){
+      while(waiting.length&&!pauseReason){
         const genId=waiting.shift();
         runningGenId=genId;
         const meta=loadMeta(genId);
-        if(!meta){continue;}
+        if(!meta){runningGenId=null;continue;}
+        currentCall=new AbortController();
+        const rest=guardRuntime();
         try{
           await runPipeline(meta);
         }catch(e){
+          if(currentCall.signal.aborted){
+            waiting.unshift(genId);
+            setStage(meta,'queued',0,'演化已中断，恢复后将从父代重新生成，不使用本次未完成的输出');
+            continue;
+          }
           meta.status='failed';
           meta.error=String((e&&e.message)||e);
           meta.finishedAt=nowIso();
@@ -149,7 +213,7 @@ function pump(){
           saveMeta(meta);
           audit('evolve_failed',{genId,error:meta.error});
         }finally{
-          runningGenId=null;
+          rest();currentCall=null;runningGenId=null;
         }
       }
     }finally{
@@ -159,53 +223,73 @@ function pump(){
 }
 
 // ---- Qwen4 ----
-function clampMaxTokens(promptChars){
-  const estPrompt=Math.ceil((promptChars||0)/1.6);
-  const n=CONTEXT_BUDGET-estPrompt-4096;
-  if(n<1024)throw new Error('Strata 上下文预算不足，请拆分任务');
-  return Math.min(MAX_OUTPUT_TOKENS,n);
+// No character-count fallback: oversizing the input can evict the live scene.
+async function clampMaxTokens(messages,context){
+  const content=messages.map(m=>m.content).join('\n');
+  const signal=AbortSignal.any([currentCall.signal,AbortSignal.timeout(15000)]);
+  let tokens;
+  try{
+    const r=await fetch(QWEN+'/tokenize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content}),signal});
+    const j=r.ok&&await r.json();
+    if(!Array.isArray(j.tokens)||!j.tokens.length)throw Error('empty token count');
+    tokens=j.tokens.length+16*(messages.length+1);
+  }catch{throw Error('分词服务未响应，无法确认画境预留空间');}
+  const available=context-tokens-1024;
+  if(available<1024)throw Error('Glimmer-1.5 上下文预算不足，请拆分任务');
+  return Math.min(MAX_OUTPUT_TOKENS,available);
 }
 // 用 http.request 而非 fetch：Node fetch(undici) 默认 300 秒等响应头超时，
 // 非流式生成超过 5 分钟就被 fetch failed 整轮作废。原生 http 只受 LLM_TIMEOUT_MS 约束。
-function postJsonLong(urlStr,bodyObj,timeoutMs){
+function postJsonLong(urlStr,bodyObj,timeoutMs,extraHeaders){
   return new Promise((resolve,reject)=>{
     const u=new URL(urlStr);
     const payload=Buffer.from(JSON.stringify(bodyObj),'utf8');
     const req=httpRequest({
-      hostname:u.hostname,port:u.port,path:u.pathname+u.search,method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json','Content-Length':payload.length},
+      signal:currentCall.signal,hostname:u.hostname,port:u.port,path:u.pathname+u.search,method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json','Content-Length':payload.length,...(extraHeaders||{})},
     },(res)=>{
       const chunks=[];
       res.on('error',reject);
       res.on('data',(c)=>chunks.push(c));
       res.on('end',()=>resolve({status:res.statusCode,text:Buffer.concat(chunks).toString('utf8')}));
     });
-    const timer=setTimeout(()=>req.destroy(new Error('qwen4 timeout after '+timeoutMs+'ms')),timeoutMs);
+    const timer=setTimeout(()=>req.destroy(new Error('Glimmer-1.5 timeout after '+timeoutMs+'ms')),timeoutMs);
     req.on('error',(e)=>{clearTimeout(timer);reject(e);});
     req.on('close',()=>clearTimeout(timer));
     req.end(payload);
   });
 }
-async function callQwen(messages,promptChars){
+async function callGlimmer(messages){
+  currentCall.signal.throwIfAborted();
+  const {context,liveError,props}=await modelSnapshot();
+  currentCall.signal.throwIfAborted();
+  if(liveError||!(props?.total_slots>=2)){
+    const reason=liveError||'未检测到双槽，已为画境保留唯一推理槽';
+    setPaused(reason);
+    throw Error(reason);
+  }
   const body={
-    model:MODEL,
+    model:MODEL,id_slot:1,
     messages,
-    temperature:0.2,
-    max_tokens:clampMaxTokens(promptChars),
+    temperature:0.15,
+    top_p:0.7,
+    max_tokens:await clampMaxTokens(messages,context-SCENE_RESERVE),
+    chat_template_kwargs:{reasoning_effort:EFFORT},
   };
-  const {status,text}=await postJsonLong(QWEN+'/v1/chat/completions',body,LLM_TIMEOUT_MS);
+  currentCall.signal.throwIfAborted();
+  const {status,text}=await postJsonLong(QWEN+'/v1/chat/completions',body,LLM_TIMEOUT_MS,{'x-caller':'evolution','x-project':'tigerinbamboo'});
   let data=null;
   try{data=JSON.parse(text);}catch{data=null;}
   if(status<200||status>=300){
-    const err=new Error('qwen4 http '+status+': '+String(text).slice(0,500));
+    const err=new Error('Glimmer-1.5 http '+status+': '+String(text).slice(0,500));
     err.httpStatus=status;
     throw err;
   }
-  if(!data)throw new Error('qwen4 returned non-json');
+  if(!data)throw new Error('Glimmer-1.5 returned non-json');
   const choice=(data.choices&&data.choices[0])||{};
   const msg=choice.message||{};
   const content=typeof msg.content==='string'?msg.content:'';
-  if(!content.trim())throw new Error('qwen4 returned empty content (finish_reason='+(choice.finish_reason||'?')+')');
+  if(!content.trim())throw new Error('Glimmer-1.5 returned empty content (finish_reason='+(choice.finish_reason||'?')+')');
   const reasoning=typeof msg.reasoning_content==='string'?msg.reasoning_content:'';
   return {content,finish_reason:choice.finish_reason||null,usage:data.usage||null,latency_ms:null,reasoning_chars:reasoning.length};
 }
@@ -213,9 +297,8 @@ async function callQwen(messages,promptChars){
 // ---- prompt ----
 function systemPrompt(){
   return [
-    '你是本机 Qwen4，《竹虎溪涧图》的驻场技术美术/动画/行为工程师。',
-    '你直接修改 three.js 场景源码，让画面里的缺陷被真正修好。',
-    '请充分思考根因，完整追踪坐标计算、骨骼变换与状态流转，不要草率打补丁；思考充分后再输出精确补丁。',
+    '你是本机 Glimmer-1.5，《竹虎溪涧图》的驻场技术美术。只改给出的源码，让石头贴地、让行走带动根节点。',
+    '思考写进 PLAN，不超过 8 行。PLAN 之后只许出现补丁块，不要重述任务，不要另给方案。',
     '',
     '输出协议（严格遵守，路径相对仓库根）：',
     '1) 先写不超过 8 行的中文 PLAN。',
@@ -235,6 +318,9 @@ function systemPrompt(){
     '- 必须保留一个回滚/开关点（例如一个常量开关或可还原的原始分支），并在 PLAN 里说明如何回滚。',
     '- 不要编造仓库里不存在的接口、文件或函数。',
     '- 你没有可调用工具，只输出文本补丁。',
+    '- 摆石头：网格最低一圈顶点贴在 groundHeight(x,z) 下 0.08 到 0.18 米。禁止用石高的三分之一当埋深，禁止把 position.y 写成一个与地面无关的常数。',
+    '- 行走：步态相位只能随根节点本帧的水平位移增加。walk 时根节点必须沿朝向前进 speed*dt。禁止只改腿的 rotation、position 却不改 group.position。',
+    '- 合法补丁只替换已经出现在文件原文里的片段。SEARCH 必须逐字命中且只命中一次。',
   ].join('\n');
 }
 
@@ -603,7 +689,7 @@ async function runPipeline(meta){
   meta.inherited=inherited;
 
   // 2. thinking
-  setStage(meta,'thinking',0.2,'asking Qwen4 for a patch');
+  setStage(meta,'thinking',0.2,'asking Glimmer-1.5 for a patch');
   const ieSnap=readJson(IE_FILE,null);
   const acceptance=(asset.roadmap||[]).filter((r)=>r&&r.issue===meta.issueId).map((r)=>r.acceptance).filter(Boolean).join('\n');
   const userPrompt=buildUserPrompt({
@@ -632,8 +718,14 @@ async function runPipeline(meta){
     const t0=Date.now();
     let resp;
     try{
-      resp=await callQwen(messages,messages.reduce((n,m)=>n+m.content.length,0));
+      resp=await callGlimmer(messages);
     }catch(e){
+      if(currentCall.signal.aborted)throw e;
+      if(e.message.includes('分词服务未响应')){setPaused(e.message);throw e;}
+      if(e.message.includes('timeout after')){
+        setPaused('演化请求超时，停止连续重试');
+        throw e;
+      }
       const att={n:round,latency_ms:Math.max(0,Number(Date.now()-t0)||0),finish_reason:'error',usage:null,applied:[],check:{ok:false,output:String((e&&e.message)||e)},error:String((e&&e.message)||e),reasoning_chars:0,raw:String(assistantText||'').slice(0,60000)};
       meta.attempts.push(att);
       saveMeta(meta);
@@ -847,12 +939,13 @@ async function buildState(){
       scoring:plan.scoring||null,
     },
     assets:assetList(plan).map((a)=>({id:a.id,name:a.name,summary:a.summary,files:a.files||[],roadmap:a.roadmap||[],issues:a.issues||[]})),
-    generations:metas.map(genSummary),
+    generations:metas.map((m)=>({...genSummary(m),assetId:displayAssetId(m)})),
     scores:Array.isArray(scores)?scores:[],
     ie:ie?{snapshot:ie.snapshot,at:ie.at}:null,
-    queue:{running:runningGenId,waiting:waiting.slice()},
+    queue:queueState(),
     tigerContractVersion:1,
-    live:metas.filter((m)=>m.promoted&&!m.rolledBack).map((m)=>({genId:m.genId,assetId:m.assetId,at:m.promoted.at})),
+    planner:{model:MODEL,endpoint:QWEN,chatCompletions:QWEN+'/v1/chat/completions'},
+    live:metas.filter((m)=>m.promoted&&!m.rolledBack).map((m)=>({genId:m.genId,assetId:displayAssetId(m),at:m.promoted.at})),
   };
 }
 
@@ -879,71 +972,88 @@ function pickIssue(plan,assetId,issueId){
 }
 
 
+// 读取 8081 上正在运行的 llama-server 命令行，作为“实际启动参数”；读不到就返回 null，不编造。
+function readRunningServerArgs(){
+  return new Promise((resolve)=>{
+    let port='8081';
+    try{port=new URL(QWEN).port||'80';}catch{}
+    execFile('lsof',['-nP','-iTCP:'+port,'-sTCP:LISTEN','-t'],{timeout:4000},(err,out)=>{
+      const pid=String(out||'').trim().split(/\s+/)[0];
+      if(err||!pid)return resolve(null);
+      execFile('ps',['-o','stat=,command=','-p',pid],{timeout:4000},(err2,cmd)=>{
+        const [,stat,line]=String(cmd||'').trim().match(/^(\S+)\s+(.+)$/)||[];
+        if(err2||!line)return resolve(null);
+        if(!/llama-server$/.test(line.split(/\s+/)[0]))return resolve(null);
+        const args=line.split(/\s+/);
+        resolve({pid:Number(pid),paused:stat.startsWith('T'),args});
+      });
+    });
+  });
+}
+
+// 演化页“Glimmer-1.5 本地模型详细设置”：报告 8081 上正在运行的 Glimmer-1.5 与演化接口实际配置。
+// 不再读取 ~/.local/state/strata/launch 下的旧 Strata/Qwen4 启动文件。
 async function readStrataStatus(){
-  const home=process.env.HOME||'/Users/panglaohu';
-  const launchDir=join(home,'.local','state','strata','launch');
-  let launchFile=null, launchCfg=null, choicesCfg=null;
-  try{
-    if(existsSync(launchDir)){
-      const jsons=readdirSync(launchDir)
-        .filter((f)=>f.endsWith('.json')&&!f.endsWith('.choices.json'))
-        .map((f)=>({f,mt:statSync(join(launchDir,f)).mtimeMs}))
-        .sort((a,b)=>b.mt-a.mt);
-      if(jsons.length){
-        launchFile=jsons[0].f;
-        launchCfg=readJson(join(launchDir,launchFile),null);
-        const cf=launchFile.replace(/\.json$/,'.choices.json');
-        if(existsSync(join(launchDir,cf)))choicesCfg=readJson(join(launchDir,cf),null);
-      }
-    }
-  }catch{}
-  let liveModel=null, online=false, liveError=null;
-  try{
-    const ac=new AbortController();
-    const tm=setTimeout(()=>ac.abort(),4000);
-    try{
-      const r=await fetch(QWEN+'/v1/models',{signal:ac.signal});
-      if(r.ok){
-        const j=await r.json();
-        liveModel=(j&&Array.isArray(j.data)&&j.data[0])||null;
-        online=!!liveModel;
-      }else{
-        liveError='HTTP '+r.status;
-      }
-    }finally{clearTimeout(tm);}
-  }catch(e){
-    liveError=String((e&&e.message)||e);
-  }
+  const [snapshot,proc,slots]=await Promise.all([
+    modelSnapshot(),readRunningServerArgs(),readLocal('/slots').catch(()=>null)
+  ]);
+  const {liveModel,props}=snapshot;
+  const liveError=proc?.paused?'模型进程已暂停，请在本机恢复进程':snapshot.liveError;
+  const online=!liveError;
+  const busy=online&&Array.isArray(slots)&&slots.length?slots.every(s=>s.is_processing):null;
+  const args=(proc&&proc.args)||[];
+  const argVal=(name)=>{const i=args.indexOf(name);return i>=0&&i+1<args.length?args[i+1]:null;};
+  const meta=(liveModel&&liveModel.meta)||{};
+  const nCtx=props&&props.default_generation_settings?props.default_generation_settings.n_ctx:null;
   return {
-    online,
+    online,busy,paused:!!proc?.paused,queue:queueState(),
+    lanes:[0,1].map(id=>({id,busy:Array.isArray(slots)?slots.find(s=>s.id===id)?.is_processing??null:null})),
     liveError,
     endpoint:QWEN,
     requestedModel:MODEL,
     liveModel,
-    launchFile,
-    launchConfig:launchCfg?{
-      model_name:launchCfg.model_name,
-      shape_title:launchCfg.shape_title,
-      arch:launchCfg.arch,
-      backend:launchCfg.backend,
-      port:launchCfg.port,
-      host:launchCfg.host,
-      thinking:launchCfg.thinking,
-      effort:launchCfg.effort,
-      qwen4_mtp_mode:launchCfg.qwen4_mtp_mode,
-      qwen4_mtp_spec:launchCfg.qwen4_mtp_spec,
-      drafting:launchCfg.drafting,
-      args:launchCfg.args||[],
-      env:launchCfg.env||{},
-      log:launchCfg.log||null,
+    modelMatches:!!(liveModel&&liveModel.id===MODEL),
+    service:props?{
+      engine:'llama.cpp',
+      build:props.build_info||null,
+      modelAlias:props.model_alias||null,
+      modelFile:props.model_path||null,
+      quantization:props.model_ftype||meta.ftype||null,
+      servedContext:nCtx,
+      trainedContext:meta.n_ctx_train||null,
+      slots:props.total_slots||null,
+      modalities:props.modalities||null,
+      reasoningEffortSupported:!!(props.chat_template_caps&&props.chat_template_caps.supports_reasoning_effort),
     }:null,
-    choices:choicesCfg,
+    launch:{
+      source:proc?'运行中进程（pid '+proc.pid+'）的命令行':'未能读取运行中进程',
+      pid:proc?proc.pid:null,
+
+      contextFlag:argVal('-c')||argVal('--ctx-size'),
+      kvCacheK:argVal('-ctk')||argVal('--cache-type-k')||'f16',
+      kvCacheV:argVal('-ctv')||argVal('--cache-type-v')||'f16',
+      flashAttn:argVal('-fa')||argVal('--flash-attn')||'auto',
+      reasoningEffort:argVal('--reasoning-effort'),
+      alias:argVal('--alias'),
+      port:argVal('--port'),
+      parallel:argVal('-np')||argVal('--parallel'),
+      gpuLayers:argVal('-ngl')||argVal('--n-gpu-layers'),
+      mmproj:argVal('--mmproj'),
+    },
     evolutionApi:{
-      contextBudget:CONTEXT_BUDGET,
+      evolutionEndpoint:'/api/evolution/*（8931 Python 后端转发到本机 Node 演化服务 8932）',
+      modelEndpoint:QWEN,
+      chatCompletions:QWEN+'/v1/chat/completions',
+      model:MODEL,
+      sceneReserve:SCENE_RESERVE,contextBudget:nCtx?Math.max(0,nCtx-SCENE_RESERVE):null,
+      contextBudgetSource:'运行中服务 /props，无法确认时停止演化请求',
       maxOutputTokens:MAX_OUTPUT_TOKENS,
+      outputLimitRule:'每次请求 max_tokens = min(单次输出上限, 上下文预算 - 提示 token - 1024)；提示 token 由 Glimmer-1.5 的 /tokenize 计数并预留模板开销（无法计数时不生成）；结果小于 1024 时直接报“上下文预算不足”，不发送请求',
       bigFileChars:BIG_FILE,
       llmTimeoutMs:LLM_TIMEOUT_MS,
-      temperature:0.2,
+      temperature:0.15,
+      topP:0.7,
+      reasoningEffort:EFFORT,
     },
     checkedAt:nowIso(),
   };
@@ -961,7 +1071,16 @@ export async function handleEvolution(req,res,pathname,url){
       sendJson(res,200,await readStrataStatus());
       return true;
     }
+    if(seg==='queue'&&req.method==='POST'){
+      if(!req.headers['content-type']?.startsWith('application/json')){sendJson(res,415,{error:'JSON required'});return true;}
+      const body=await readJsonBody(req);
+      if(typeof body.paused!=='boolean'){sendJson(res,400,{error:'paused must be boolean'});return true;}
+      setPaused(body.paused?'用户暂停':'');
+      sendJson(res,200,queueState());
+      return true;
+    }
     if(seg==='evolve'&&req.method==='POST'){
+      if(pauseReason){sendJson(res,409,{error:'演化已暂停，请先恢复队列'});return true;}
       const body=await readJsonBody(req);
       const assetId=String(body.assetId||'');
       const picked=pickIssue(loadPlan(),assetId,body.issueId?String(body.issueId):null);
@@ -969,7 +1088,10 @@ export async function handleEvolution(req,res,pathname,url){
       const {asset,issue}=picked;
       const parent=body.parent&&String(body.parent)!=='base'?String(body.parent):(body.parent==='base'?'base':'base');
       if(parent!=='base'&&loadMeta(parent)?.status!=='done'){sendJson(res,409,{error:'parent generation not complete: '+parent});return true;}
-      const genNum=allMetas().filter((m)=>m.assetId===assetId).length+1;
+      // anzhi 世代续拆卡前 plants-dialog-g14 编号：首个新代 anzhi-g15，不回退成 g1/g5。
+      const genNum=assetId==='anzhi'
+        ? Math.max(14,...allMetas().filter((m)=>m.assetId==='anzhi').map((m)=>Number(m.gen)||0))+1
+        : allMetas().filter((m)=>m.assetId===assetId).length+1;
       const genId=assetId+'-g'+genNum+'-'+Date.now().toString(36);
       const meta={
         genId,

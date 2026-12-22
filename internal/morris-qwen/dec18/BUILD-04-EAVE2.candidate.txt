@@ -1,0 +1,6 @@
+const row = [];
+const e0 = edge(Array.from({length:C},(_,z)=>z), false);
+const e1 = edge(Array.from({length:R},(_,x)=>x*C+(C-1)), false);
+const e2 = edge(Array.from({length:C},(_,z)=>(R-1)*C+(C-1-z)), false);
+const e3 = edge(Array.from({length:R},(_,x)=>(R-1-x)*C), false);
+const bg = [];

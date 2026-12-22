@@ -1,0 +1,33 @@
+export function triangularLattice({ bounds = [-76, 76], res = 1 } = {}) {
+  const [minX, maxX] = bounds;
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX) || minX >= maxX) throw new RangeError('invalid bounds');
+  if (!Number.isFinite(res) || res <= 0) throw new RangeError('invalid res');
+  const rowH = (Math.sqrt(3) / 2) * res;
+  const nCols = Math.floor((maxX - minX) / res);
+  const nRows = Math.floor((maxX - minX) / rowH);
+  if ((nCols + 1) * (nRows + 1) >= 500000) throw new RangeError('too many vertices');
+  const vx = [], vz = [];
+  for (let r = 0; r <= nRows; r++) {
+    const off = (r & 1) ? res * 0.5 : 0;
+    for (let c = -1; c <= nCols; c++) {
+      vx.push(minX + c * res + off);
+      vz.push(r * rowH);
+    }
+  }
+  const W = nCols + 2;
+  const faces = [];
+  let id = 0;
+  for (let r = 0; r < nRows; r++) {
+    for (let c = 0; c <= nCols; c++) {
+      const a = r * W + c, b = a + 1, d = a + W, e = d + 1;
+      if (r & 1) {
+        faces.push({ id: id++, v0: a, v1: d, v2: b });
+        faces.push({ id: id++, v0: b, v1: d, v2: e });
+      } else {
+        faces.push({ id: id++, v0: a, v1: b, v2: e });
+        faces.push({ id: id++, v0: a, v1: e, v2: d });
+      }
+    }
+  }
+  return { vx, vz, faces, res };
+}

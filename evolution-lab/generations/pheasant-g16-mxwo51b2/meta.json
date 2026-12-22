@@ -1,0 +1,152 @@
+{
+  "genId": "pheasant-g16-mxwo51b2",
+  "assetId": "pheasant",
+  "issueId": "pheasant-3",
+  "gen": 16,
+  "parent": "pheasant-g12-mxm7jdxq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T02:41:30.590Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T02:41:30.591Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T02:41:30.592Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T02:41:30.593Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T02:54:07.854Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T02:54:07.897Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T02:54:07.901Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 757260,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 12197,
+        "prompt_tokens": 42809,
+        "total_tokens": 55006,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 4,
+      "reasoning_chars": 41813,
+      "base": "fresh",
+      "raw": "PLAN：\n1. 修复腿色覆盖被 shape.legColor 覆盖的死代码：顶层 legColor 优先，shape 仅作 palette 无腿色时的回落，bird 侧把 shape.legColor 提升为顶层。\n2. 删除 PHEASANT_PLUMAGE.shape 中重复的 legColor，腿色只由顶层 legColor 单一驱动。\n3. lab 自定义鸟透传全部 *Color 与 shape 给 buildAvianBody，翼/尾/背/披肩色不再被丢弃。\n4. 保留 PLUMAGE_UNIFY 开关：置 false 退回旧 buildGoldenPheasant({height:0.42}) 调用；本补丁两处 legColor 逻辑可单独还原。\n5. 导出签名不变，改一处 config.pheasant.plumage.legColor / wingColor 等即全群同步变色。\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n//   ③ shape.crestCount / tailCount / tailLen / tailW / legColor 真正驱动冠羽片数、尾羽扇面与腿色；\n<<<REPLACE>>>\n//   ③ shape.crestCount / tailCount / tailLen / tailW 真正驱动冠羽片数与尾羽扇面，腿色由顶层 legColor 驱动；\n<<<SEARCH>>>\n  shape: { crestCount: 7, tailLen: 0.68, tailW: 0.034, tailCount: 7, legColor: 0xd3ae4c },\n<<<REPLACE>>>\n  shape: { crestCount: 7, tailLen: 0.68, tailW: 0.034, tailCount: 7 },\n<<<SEARCH>>>\n    const over = (this.config && this.config.pheasant && this.config.pheasant.plumage) || null;\n    const plumage = over\n      ? Object.assign({}, PHEASANT_PLUMAGE, over, {\n          shape: Object.assign({}, PHEASANT_PLUMAGE.shape, over.shape),\n        })\n      : PHEASANT_PLUMAGE;\n    const params = this.opts.bodyColor != null\n      ? {\n          height: 0.42,\n          bodyColor: this.opts.bodyColor,\n          accentColor: this.opts.accentColor ?? 0xd9a520,\n          neckColor: this.opts.neckColor ?? 0x1f5f3f,\n          crestColor: this.opts.crestColor ?? 0xe3b93a,\n        }\n      : plumage;\n<<<REPLACE>>>\n    const over = (this.config && this.config.pheasant && this.config.pheasant.plumage) || null;\n    const plumage = over\n      ? Object.assign({}, PHEASANT_PLUMAGE, over, {\n          shape: Object.assign({}, PHEASANT_PLUMAGE.shape, over.shape),\n        })\n      : PHEASANT_PLUMAGE;\n    // shape.legColor 仅作旧入口：顶层 legColor 未给时提升为顶层色板值，避免 builder 里 shape 覆盖顶层\n    if (over && over.shape && over.shape.legColor != null && over.legColor == null) {\n      plumage.legColor = over.shape.legColor;\n    }\n    // lab 自定义鸟与锦鸡共用同一套羽色键：全部 *Color / shape 透传给 buildAvianBody，\n    // 不再只传 4 项导致 wing/tail/back/cape 等色在通用禽体上失效（死代码删除）\n    const params = this.opts.bodyColor != null\n      ? {\n          height: 0.42,\n          bodyColor: this.opts.bodyColor,\n          accentColor: this.opts.accentColor ?? 0xd9a520,\n          neckColor: this.opts.neckColor ?? 0x1f5f3f,\n          crestColor: this.opts.crestColor ?? 0xe3b93a,\n          wingColor: this.opts.wingColor,\n          tailColor: this.opts.tailColor,\n          tailBaseColor: this.opts.tailBaseColor,\n          backColor: this.opts.backColor,\n          rumpColor: this.opts.rumpColor,\n          capeColor: this.opts.capeColor,\n          capeEdgeColor: this.opts.capeEdgeColor,\n          wingPatchColor: this.opts.wingPatchColor,\n          shape: this.opts.shape ?? {},\n        }\n      : null;\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n  const P = makePal(palette || {});\n  if (shape.legColor != null) P.leg = C(shape.legColor);\n<<<REPLACE>>>\n  const P = makePal(palette || {});\n  // shape.legColor 仅作 palette 未给腿色时的回落：顶层 legColor 优先，避免 shape 旧值覆盖 config 覆盖层\n  if (shape.legColor != null && (palette == null || palette.legColor == null)) P.leg = C(shape.legColor);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js",
+    "frontend/js/bio/GoldenPheasant.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -84,7 +84,7 @@\n //      { palette, shape } 真正注入 buildGoldenPheasant —— 旧版「锦鸡分支一个羽色字段都不传、\n //      色值全来自 builder 内部硬编码 PAL」的死代码删除；\n //   ② 色值对齐 builder 的矿物色基准（0xe02a12→0xc23a22 等），默认与旧画面逐位等价；\n-//   ③ shape.crestCount / tailCount / tailLen / tailW / legColor 真正驱动冠羽片数、尾羽扇面与腿色；\n+//   ③ shape.crestCount / tailCount / tailLen / tailW 真正驱动冠羽片数与尾羽扇面，腿色由顶层 legColor 驱动；\n //   ④ 启用 builder 新返回的 bob（躯干起伏载体）与 hip/knee/foot 三段腿骨\n //      → 步态相位 _gait 驱动双腿交替迈步 + 躯干上下起伏/左右摆/微俯仰。\n // 置 false：一键回滚旧观 —— 锦鸡分支退回 buildGoldenPheasant({height:0.42}) 旧调用，\n@@ -107,7 +107,7 @@\n   capeColor: 0xe08a2e,      // 披肩橙\n   capeEdgeColor: 0x14100c,  // 披肩墨色扇贝纹\n   legColor: 0xd3ae4c,       // 跗跖黄\n-  shape: { crestCount: 7, tailLen: 0.68, tailW: 0.034, tailCount: 7, legColor: 0xd3ae4c },\n+  shape: { crestCount: 7, tailLen: 0.68, tailW: 0.034, tailCount: 7 },\n };\n \n /** 一键换装入口：config.pheasant.plumage = PHEASANT_PLUMAGE_PRESETS.baiXian 即整群切换配色 */\n@@ -425,6 +425,12 @@\n           shape: Object.assign({}, PHEASANT_PLUMAGE.shape, over.shape),\n         })\n       : PHEASANT_PLUMAGE;\n+    // shape.legColor 仅作旧入口：顶层 legColor 未给时提升为顶层色板值，避免 builder 里 shape 覆盖顶层\n+    if (over && over.shape && over.shape.legColor != null && over.legColor == null) {\n+      plumage.legColor = over.shape.legColor;\n+    }\n+    // lab 自定义鸟与锦鸡共用同一套羽色键：全部 *Color / shape 透传给 buildAvianBody，\n+    // 不再只传 4 项导致 wing/tail/back/cape 等色在通用禽体上失效（死代码删除）\n     const params = this.opts.bodyColor != null\n       ? {\n           height: 0.42,\n@@ -432,8 +438,17 @@\n           accentColor: this.opts.accentColor ?? 0xd9a520,\n           neckColor: this.opts.neckColor ?? 0x1f5f3f,\n           crestColor: this.opts.crestColor ?? 0xe3b93a,\n+          wingColor: this.opts.wingColor,\n+          tailColor: this.opts.tailColor,\n+          tailBaseColor: this.opts.tailBaseColor,\n+          backColor: this.opts.backColor,\n+          rumpColor: this.opts.rumpColor,\n+          capeColor: this.opts.capeColor,\n+          capeEdgeColor: this.opts.capeEdgeColor,\n+          wingPatchColor: this.opts.wingPatchColor,\n+          shape: this.opts.shape ?? {},\n         }\n-      : plumage;\n+      : null;\n     // 画中锦鸡用专门的工笔重彩造型；lab 自定义鸟（传入 bodyColor）仍走通用禽体\n     const built = this.opts.bodyColor != null\n       ? buildAvianBody(params)\n\n--- a/frontend/js/bio/GoldenPheasant.js\n+++ b/frontend/js/bio/GoldenPheasant.js\n@@ -84,7 +84,8 @@\n export function buildGoldenPheasant({ height = 0.42, palette = null, shape = {}, ageK = 1 } = {}) {\n   // 单一色板源：palette（PHEASANT_PLUMAGE 或 config.pheasant.plumage 覆盖层）注入基准色板\n   const P = makePal(palette || {});\n-  if (shape.legColor != null) P.leg = C(shape.legColor);\n+  // shape.legColor 仅作 palette 未给腿色时的回落：顶层 legColor 优先，避免 shape 旧值覆盖 config 覆盖层\n+  if (shape.legColor != null && (palette == null || palette.legColor == null)) P.leg = C(shape.legColor);\n   const group = new THREE.Group();\n   const root = new THREE.Group();\n   root.scale.setScalar(height / 0.42);\n",
+  "summary": "PLAN：\n1. 修复腿色覆盖被 shape.legColor 覆盖的死代码：顶层 legColor 优先，shape 仅作 palette 无腿色时的回落，bird 侧把 shape.legColor 提升为顶层。\n2. 删除 PHEASANT_PLUMAGE.shape 中重复的 legColor，腿色只由顶层 legColor 单一驱动。\n3. lab 自定义鸟透传全部 *Color 与 shape 给 buildAvianBody，翼/尾/背/披肩色不再被丢弃。\n4. 保留 PLUMAGE_UNIFY 开关：置 false 退回旧 buildGoldenPheasant({height:0.42}) 调用；本补丁两处 legColor 逻辑可单独还原。\n5. 导出签名不变，改一处 config.pheasant.plumage.legColor / wingColor 等即全群同步变色。",
+  "issue": {
+    "id": "pheasant-3",
+    "dimension": "color",
+    "title": "PHEASANT_PLUMAGE 整块调色板是死代码：锦鸡分支根本没把它传进建模函数，两套色板互相打架",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_buildProcedural",
+      "quote": "const built = this.opts.bodyColor != null ? buildAvianBody(params) : buildGoldenPheasant({ height: 0.42 });"
+    },
+    "why_wrong": "上面精心写了 14 项羽色（bodyColor 0xe02a12、capeColor 0xf07818、wingPatchColor 0x2456d8、backColor 0x12a34f…）外加 `shape:{crestCount:7, tailLen:0.68, tailCount:7}`，但锦鸡分支调用 `buildGoldenPheasant({height:0.42})` 时**一个字段都没传**，实际颜色全部来自 GoldenPheasant.js 内部硬编码的 `PAL`。后果：①改 config 换羽色对锦鸡完全无效；②两套色值还不一致（0xe02a12 vs PAL.scarlet 0xc23a22、0x2456d8 vs PAL.blue 0x2f4f96），lab 自定义鸟与锦鸡站在一起色系统割裂；③`shape` 里的冠羽数/尾羽数/尾长永远不生效，形态无法调参。",
+    "goal": "单一色板源：PHEASANT_PLUMAGE 作为可覆盖层真正注入建模函数，删除死代码。",
+    "change": {
+      "file": "frontend/js/bird.js + frontend/js/bio/GoldenPheasant.js",
+      "function": "_buildProcedural / buildGoldenPheasant",
+      "approach": "1) GoldenPheasant.js 把 `const PAL = {...}` 改为 `const BASE_PAL = {...}` 与 `function makePal(over={}){ const p = Object.assign({}, BASE_PAL); if(over.bodyColor) p.scarlet = C(over.bodyColor); if(over.capeColor) p.cape = C(over.capeColor); if(over.backColor) p.green = C(over.backColor); if(over.wingPatchColor) p.blue = C(over.wingPatchColor); if(over.tailBaseColor) p.buff = C(over.tailBaseColor); return p; }`，`buildGoldenPheasant({height, palette, shape})` 内部全部 `PAL.x` 改为闭包 `P.x`。2) bird.js 改为 `buildGoldenPheasant({ height:0.42, palette: PHEASANT_PLUMAGE, shape: PHEASANT_PLUMAGE.shape })`，crestCount/tailCount/tailLen 真正驱动冠羽与尾羽的循环次数与长度。3) 把 PHEASANT_PLUMAGE 的色值对齐到矿物色基准（0xe02a12→0xc23a22 等），并在 config.pheasant.plumage 暴露覆盖入口，支持一键切换白鹇/血雉/环颈雉配色。",
+      "visible_effect": "在 config 里改一个 hex 就能整群换羽色；冠羽/尾羽片数可调；锦鸡与 lab 自定义鸟终于处在同一套色板体系里，同屏不再'两种画风'。",
+      "priority": 1,
+      "risk": "低。属重构+接线，默认 palette 与现 PAL 等价时画面零变化。风险点是 makePal 后所有 `PAL.` 引用需批量替换，建议先全局搜索替换再跑视觉回归。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "候选只生成不晋升。监工继续推进其他资产演化。",
+  "previewUrl": "/frontend/evo/pheasant-g16-mxwo51b2/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "createdAt": "2026-12-21T02:41:30.590Z",
+  "finishedAt": "2026-12-21T02:54:07.901Z",
+  "reading": [
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 67374
+    },
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 18,
+      "removed": 3,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "added": 2,
+      "removed": 1,
+      "newFile": false
+    }
+  ]
+}

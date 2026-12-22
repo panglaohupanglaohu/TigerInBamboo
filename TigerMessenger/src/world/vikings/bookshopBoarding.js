@@ -70,7 +70,10 @@ function deckSlots(ship, n) {
   }
   while (out.length < n) out.push(out.length ? out[out.length % Math.max(1, out.length)].clone() : new THREE.Vector3(c.x, c.y, c.z));
   const bowLocal = new THREE.Vector3(); bowLocal[long] = 1;
-  return { slots: out, bowLocal, length: size[long] };
+  // Rotation-independent hull footprint about the pilot pivot, in world metres.
+  const scale=ship.getWorldScale(new THREE.Vector3());
+  const berthRadius=Math.hypot((Math.abs(c.x)+size.x/2)*scale.x,(Math.abs(c.z)+size.z/2)*scale.z);
+  return { slots: out, bowLocal, length: size[long], berthRadius };
 }
 
 /** 一船甲板上的维京人（REA 维京外观，按世界尺寸放大）；每帧按船的位姿重写实例矩阵 */

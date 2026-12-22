@@ -15,7 +15,7 @@ export function installMoonLakePresentation({lake,camera,cameraRig}){
   tag.style.cssText='position:fixed;z-index:215;pointer-events:none;transform:translate(-50%,-100%);background:#fff8d6ed;color:#244c36;border:1px solid #56765c;border-radius:6px;padding:3px 7px;font:bold 13px system-ui;box-shadow:0 2px 4px #0003';
   document.body.append(tag);tags.push(tag);
  }
- const views={全景:[[0,15,32],[0,3,0]],松月:[[18,8,25],[-3,4,1]],低斜松:[[-19,5,15],[-5,3,1]],俯视:[[0,37,3],[0,0,0]]};
+ const views={溪涧松:[[-7.25,2.45,1.65],[-7.35,2,7.5]],全景:[[0,15,32],[0,3,0]],松月:[[18,8,25],[-3,4,1]],低斜松:[[-19,5,15],[-5,3,1]],俯视:[[0,37,3],[0,0,0]]};
  let saved=null,lastAudit=-Infinity;
  function aim(eye,target){handle.active=true;lake.viewerOverride=camera.position;lastAudit=-Infinity;lake.group.updateWorldMatrix(true,true);camera.position.copy(lake.group.localToWorld(eye));camera.up.set(0,1,0).transformDirection(lake.group.matrixWorld);camera.lookAt(lake.group.localToWorld(target));camera.fov=48;camera.zoom=1;camera.far=Math.max(camera.far,700);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);handle.update(1,0);}
  const handle={active:false,view:null,
@@ -28,7 +28,7 @@ export function installMoonLakePresentation({lake,camera,cameraRig}){
     const tree=trees[i],tag=tags[i];if(!tree){tag.hidden=true;continue;}
     const box=new T.Box3().setFromObject(tree),anchor=box.getCenter(new T.Vector3()),up=new T.Vector3(0,1,0).transformDirection(lake.group.matrixWorld);anchor.addScaledVector(up,box.getSize(new T.Vector3()).length()*.3);
     const ndc=anchor.project(camera),onScreen=ndc.z>=-1&&ndc.z<=1&&Math.abs(ndc.x)<.98&&Math.abs(ndc.y)<.98;
-    tag.hidden=!onScreen;tag.style.left=`${(ndc.x*.5+.5)*innerWidth}px`;tag.style.top=`${(-ndc.y*.5+.5)*innerHeight}px`;
+    tag.hidden=handle.view==="溪涧松"||!onScreen;tag.style.left=`${(ndc.x*.5+.5)*innerWidth}px`;tag.style.top=`${(-ndc.y*.5+.5)*innerHeight}px`;
     let meshes=0,enabledMeshes=0;tree.traverse(o=>{if(!o.isMesh)return;meshes++;let n=o,enabled=true;while(n){if(!n.visible)enabled=false;n=n.parent;}if(enabled)enabledMeshes++;});
     rows.push({uuid:tree.uuid,name:tree.name,position:tree.position.toArray(),meshes,enabledMeshes,labelOnScreen:onScreen,occlusionVerified:false});
    }

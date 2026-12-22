@@ -421,26 +421,27 @@ export class FelineLocomotionController {
       const p = ((gait + L.phase) % 1 + 1) % 1;
       let hipX, fold;
       // 前腿前探极限比后腿更深（-0.62 vs -0.48）：虎掌向前跨幅更大（匍匐同走此分支）
-      const fwd = L.front ? -0.62 : -0.48;
+      // 髋摆幅放大（回滚：改回 -0.62/-0.48 即还原旧步幅，配合 tiger.js TIGER_STRIDE_LEN=1.25）
+      const fwd = L.front ? -0.95 : -0.72;
       if (p < SWING) {
         // 摆动期：腿由后向前摆（hipX +→−），关节主动折叠防爪蹭地
         const s = p / SWING;
-        hipX = THREE.MathUtils.lerp(0.42, fwd, Math.pow(s, 0.75));
+        hipX = THREE.MathUtils.lerp(0.62, fwd, Math.pow(s, 0.75));
         fold = Math.sin(Math.PI * s); // 0→1→0，摆动中段折叠最深
       } else {
         // 支撑期：爪钉地，腿整体由前向后蹬（hipX −→+），关节舒展
         const s = (p - SWING) / (1 - SWING);
-        hipX = THREE.MathUtils.lerp(fwd, 0.42, s);
+        hipX = THREE.MathUtils.lerp(fwd, 0.62, s);
         fold = 0;
       }
       hipX *= moving; fold *= moving;
       const k1 = boneMap.get(L.k1), k2 = boneMap.get(L.k2), kF = boneMap.get(L.kF);
       if (L.front) {
-        if (k1) k1.rotation.x = hipX * 0.65;                  // 肩：前后摆
+        if (k1) k1.rotation.x = hipX * 0.85;                  // 肩：前后摆（放大匹配 strideLen=1.70）
         if (k2) k2.rotation.x = fold * 0.95;                  // 肘：仅向后折（绝不前凸）
         if (kF) kF.rotation.x = fold * 0.4 - hipX * 0.25;     // 腕：抬爪向后收、落地放平
       } else {
-        if (k1) k1.rotation.x = hipX * 0.55;                  // 髋：前后摆
+        if (k1) k1.rotation.x = hipX * 0.72;                  // 髋：前后摆（放大匹配 strideLen=1.70）
         if (k2) k2.rotation.x = fold * 0.9;                   // 膝：屈曲 → 小腿后收、膝盖前凸
         if (kF) kF.rotation.x = fold * 0.55;                  // 飞节（踝）：向后折
       }

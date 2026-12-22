@@ -1,0 +1,73 @@
+export function court(frame, { height = 3, bays = 3 } = {}) {
+  const { width: W, depth: D } = frame;
+  if (W < 5 || D < 5) return null;
+  if (bays < 3 || bays % 2 === 0) return null;
+  const P = (u, v, y) => frame.point(u, v, y);
+  const R = 0.15, BR = 0.1, ER = 0.06, RR = 0.08;
+  const s = [], hw = W / 2 - 0.3, hd = D / 2 - 0.3;
+  const bx = Array.from({ length: bays + 1 }, (_, i) => -hw + (i * W - 0.6) / bays);
+  const col = (a, b) => s.push({ kind: 'column', a, b, radius: R });
+  const beam = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z); if (d > 0.01) s.push({ kind: 'beam', a, b, radius: BR }); };
+  // Front & rear colonnades (bays+1 columns each row)
+  const fv = -hd, rv = hd;
+  const fc = bx.map(x => P(x, fv, 0)), fb = bx.map(x => P(x, fv, height));
+  const rc = bx.map(x => P(x, rv, 0)), rb = bx.map(x => P(x, rv, height));
+  for (let i = 0; i <= bays; i++) { col(fc[i], fb[i]); col(rc[i], rb[i]); }
+  // Beams connecting column tops front & rear
+  for (let i = 0; i < bays; i++) { beam(fb[i], fb[i + 1]); beam(rb[i], rb[i + 1]); }
+  // Side corridors: inner columns along u=±(hw−corridorDepth)
+  const cd = Math.min(W, D) * 0.15;
+  const lix = -hw + cd, rix = hw - cd;
+  const nSide = Math.max(2, bays - 1);
+  const sideV = Array.from({ length: nSide + 1 }, (_, i) => fv + (i * D - 0.6) / nSide);
+  for (const x of [lix, rix]) {
+    const sc = sideV.map(v => P(x, v, 0)), sb = sideV.map(v => P(x, v, height));
+    for (let i = 0; i <= nSide; i++) col(sc[i], sb[i]);
+    for (let i = 0; i < nSide; i++) beam(sb[i], sb[i + 1]);
+  }
+  // Cross beams linking front/rear to side corridors
+  for (const x of [lix, rix]) { beam(fb[0], P(x, fv, height)); beam(rb[0], P(x, rv, height)); beam(fb[bays], P(x, fv, height)); beam(rb[bays], P(x, rv, height)); }
+  // Rear pavilion: two rows of columns with depth
+  const pvF = hd - cd * 2.5, pvB = hd;
+  const pvRows = [pvF, (pvF + pvB) / 2, pvB];
+  for (const v of pvRows) {
+    const rowC = bx.map(x => P(x, v, 0)), rowB = bx.map(x => P(x, v, height));
+    for (let i = 0; i <= bays; i++) col(rowC[i], rowB[i]);
+    for (let i = 0; i < bays; i++) beam(rowB[i], rowB[i + 1]);
+  }
+  // Ridge along center of rear pavilion
+  const rY = height * 1.6, midU = 0, midV = (pvF + pvB) / 2;
+  const rl = P(midU - hw * 0.7, midV, rY), rr = P(midU + hw * 0.7, midV, rY);
+  s.push({ kind: 'ridge', a: rl, b: rr, radius: RR });
+  // Eave segments with upturned wing corners (分段曲檐，翼角上翘)
+  const eY = height * 1.15, cY = height * 1.0;
+  const segs = Math.max(bays, 3);
+  for (let i = 0; i < segs; i++) {
+    const t0 = -hw * 0.8 + (i / segs) * hw * 1.6;
+    const t1 = -hw * 0.8 + ((i + 1) / segs) * hw * 1.6;
+    // Front eave
+    const efL = P(t0, pvF - cd * 0.5, cY), efR = P(t1, pvF - cd * 0.5, cY);
+    s.push({ kind: 'eave', a: efL, b: efR, radius: ER });
+    // Rear eave
+    const ebL = P(t0, pvB + cd * 0.3, cY), ebR = P(t1, pvB + cd * 0.3, cY);
+    s.push({ kind: 'eave', a: ebL, b: ebR, radius: ER });
+    // Wing corners: upturned at edges
+    if (i === 0 || i === segs - 1) {
+      const uSign = i === 0 ? -1 : 1;
+      const tipU = uSign * hw * 0.85;
+      for (const ev of [pvF - cd * 0.5, pvB + cd * 0.3]) {
+        const base = P(t0 + (i === segs - 1 ? (t1 - t0) : 0), ev, cY);
+        const tip = P(tipU, ev - uSign * cd * 0.2, cY + height * 0.35);
+        s.push({ kind: 'eave', a: base, b: tip, radius: ER });
+      }
+    }
+  }
+  // Rafters from ridge to eaves
+  const nRaf = Math.max(bays + 1, 4);
+  for (let i = 0; i < nRaf; i++) {
+    const u = -hw * 0.7 + (i / (nRaf - 1)) * hw * 1.4;
+    s.push({ kind: 'rafter', a: P(u, midV, rY), b: P(u, pvF - cd * 0.5, cY), radius: ER });
+    s.push({ kind: 'rafter', a: P(u, midV, rY), b: P(u, pvB + cd * 0.3, cY), radius: ER });
+  }
+  return s;
+}

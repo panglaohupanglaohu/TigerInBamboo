@@ -1,0 +1,140 @@
+{
+  "genId": "environment-g56-mxwl70bb",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 56,
+  "parent": "environment-g55-mxwko5ee",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T01:19:03.767Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T01:19:03.768Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T01:19:03.769Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T01:19:03.769Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T01:28:36.381Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T01:28:36.409Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T01:28:36.412Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 572610,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 7025,
+        "prompt_tokens": 81968,
+        "total_tokens": 88993,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 5,
+      "groups": 5,
+      "reasoning_chars": 15804,
+      "base": "fresh",
+      "raw": "PLAN\n1. 目标：兔子家园(-1,4)清场，大石只留上下游远岸。\n2. 新增 RABBIT_CORE_CLEAR 开关，置 false 即回滚全部本轮改动。\n3. INK_WASH_FACET 下跳过 _calibrateMainStoneG25 搬石，并过滤距家园<18m候选。\n4. 沿溪组中心<8.5m时跳过大/中石，仅留 s<=0.45 小石。\n5. groups[0] 保持 (6,-28)，groups[1] 外移到 z=19。\n6. 保留 facetMat、_seatRockOnGround 埋深0.12、recolorByWater 与小石不入 obstacles。\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst INK_WASH_FACET_ROCKS = true;\n<<<REPLACE>>>\nconst INK_WASH_FACET_ROCKS = true;\n// ── 回滚开关：兔子核心区清场（监工最高优先级）──\n// RABBIT_CORE_CLEAR = true  → INK_WASH_FACET 下跳过 _calibrateMainStoneG25 搬石、候选过滤<18m、\n//                              沿溪组中心<8.5m 只留 s<=0.45 小石；groups[1] 外移 z>=18。\n// RABBIT_CORE_CLEAR = false → 完全回滚本轮清场（恢复搬石与大/中石）。\nconst RABBIT_CORE_CLEAR = true;\nconst RABBIT_HOME_X = -1;\nconst RABBIT_HOME_Z = 4;\nconst RABBIT_CORE_R = 8.5;\nconst RABBIT_CAM_AIM_MIN_DIST = 18;\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  _calibrateMainStoneG25() {\n    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n<<<REPLACE>>>\n  _calibrateMainStoneG25() {\n    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n    // 兔子清场：INK_WASH_FACET 下主石组留在上游远岸 (6,-28)，禁止搬到兔子旁\n    if (RABBIT_CORE_CLEAR && INK_WASH_ROCKS && INK_WASH_FACET_ROCKS) return;\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const off = hw + stoneHalfW + extra;\n        const cx = p.x + side.x * sgn * off;\n        const cz = p.z + side.z * sgn * off;\n        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n<<<REPLACE>>>\n        const off = hw + stoneHalfW + extra;\n        const cx = p.x + side.x * sgn * off;\n        const cz = p.z + side.z * sgn * off;\n        if (RABBIT_CORE_CLEAR && Math.hypot(cx - RABBIT_HOME_X, cz - RABBIT_HOME_Z) < RABBIT_CAM_AIM_MIN_DIST) continue;\n        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const mainS = INK_WASH_FACET_ROCKS ? 0.9 + rand() * 0.9 : 0.85 + rand() * 0.45;\n        const mainOff = hw + 0.35 + rand() * 0.5;\n        const mx = p.x + side.x * sideSign * mainOff;\n        const mz = p.z + side.z * sideSign * mainOff;\n        _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n        const auxCount = INK_WASH_FACET_ROCKS ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 3);\n        for (let a = 0; a < auxCount; a++) {\n          const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n          const dist = mainS * (0.85 + rand() * 0.35);\n          _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n            mainS * (INK_WASH_FACET_ROCKS ? 0.38 + rand() * 0.28 : 0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n            { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n        }\n        const pebCount = INK_WASH_FACET_ROCKS ? 5 + Math.floor(rand() * 4) : 3 + Math.floor(rand() * 3);\n        for (let b = 0; b < pebCount; b++) {\n          const toward = 0.55 + rand() * 0.5;\n          _placeClusterStone(mx - side.x * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n            mz - side.z * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n            INK_WASH_FACET_ROCKS ? 0.18 + rand() * 0.34 : 0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n        }\n<<<REPLACE>>>\n        const mainS = INK_WASH_FACET_ROCKS ? 0.9 + rand() * 0.9 : 0.85 + rand() * 0.45;\n        const mainOff = hw + 0.35 + rand() * 0.5;\n        const mx = p.x + side.x * sideSign * mainOff;\n        const mz = p.z + side.z * sideSign * mainOff;\n        const _inRabbitCore = RABBIT_CORE_CLEAR && Math.hypot(mx - RABBIT_HOME_X, mz - RABBIT_HOME_Z) < RABBIT_CORE_R;\n        if (!_inRabbitCore) {\n          _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n          const auxCount = INK_WASH_FACET_ROCKS ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 3);\n          for (let a = 0; a < auxCount; a++) {\n            const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n            const dist = mainS * (0.85 + rand() * 0.35);\n            _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n              mainS * (INK_WASH_FACET_ROCKS ? 0.38 + rand() * 0.28 : 0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n              { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n          }\n        }\n        const pebCount = _inRabbitCore ? 2 + Math.floor(rand() * 2) : (INK_WASH_FACET_ROCKS ? 5 + Math.floor(rand() * 4) : 3 + Math.floor(rand() * 3));\n        for (let b = 0; b < pebCount; b++) {\n          const toward = 0.55 + rand() * 0.5;\n          _placeClusterStone(mx - side.x * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n            mz - side.z * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n            _inRabbitCore ? Math.min(0.45, 0.18 + rand() * 0.27) : (INK_WASH_FACET_ROCKS ? 0.18 + rand() * 0.34 : 0.28 + rand() * 0.3), 0.85 + rand() * 0.25, null);\n        }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const groups = INK_WASH_FACET_ROCKS\n      ? [[6.0, -28, 4.0, 9], [-6.5, 15, 2.3, 7]]\n<<<REPLACE>>>\n    const groups = INK_WASH_FACET_ROCKS\n      ? [[6.0, -28, 4.0, 9], [-6.5, 19, 2.3, 7]]\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -310,6 +310,19 @@\n // INK_WASH_STREAM = true → 水色改浅纸色淡墨；false → 回原浅滩/深槽水色。\n const INK_WASH_ROCKS = true;\n const INK_WASH_STREAM = true;\n+// ── 回滚开关：硬折面斧劈石（监工最高优先级）──\n+// INK_WASH_FACET_ROCKS = true  → 斜切平面+硬阶梯+flatShading，沿溪14组、大山石组9/7块层叠。\n+// INK_WASH_FACET_ROCKS = false → 回滚平滑 rockMat、原 detail 3、沿溪7组、大山石组3/2块。\n+const INK_WASH_FACET_ROCKS = true;\n+// ── 回滚开关：兔子核心区清场（监工最高优先级）──\n+// RABBIT_CORE_CLEAR = true  → INK_WASH_FACET 下跳过 _calibrateMainStoneG25 搬石、候选过滤<18m、\n+//                              沿溪组中心<8.5m 只留 s<=0.45 小石；groups[1] 外移 z>=18。\n+// RABBIT_CORE_CLEAR = false → 完全回滚本轮清场（恢复搬石与大/中石）。\n+const RABBIT_CORE_CLEAR = true;\n+const RABBIT_HOME_X = -1;\n+const RABBIT_HOME_Z = 4;\n+const RABBIT_CORE_R = 8.5;\n+const RABBIT_CAM_AIM_MIN_DIST = 18;\n \n // ── 回滚开关：溪石湿度分色（environment-6）──\n // ROCK_WATER_RECOLOR = true  → 石头摆放（平移/旋转/缩放）落定后，按\"顶点相对水面/地面的高度\"重算顶点色：\n@@ -1860,9 +1873,17 @@\n function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n   if (INK_WASH_ROCKS) {\n     // 宋画横卧磐石：宽大于高、八角折面、层状阶梯、顶面微倾、石脚外展接地\n-    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n-    const pos = geo.attributes.position;\n+    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, INK_WASH_FACET_ROCKS ? 2 : 3));\n+    let pos = geo.attributes.position;\n     const v = new THREE.Vector3();\n+    // 斧劈切面：5 组确定性斜切平面，法线越过阈值处向内削成陡直折面（非平滑噪声拉伸）\n+    const _prnd = makeRandom((Math.floor(seed * 997) + 41) >>> 0);\n+    const _planes = [];\n+    for (let pi = 0; pi < 5; pi++) {\n+      const pa = _prnd() * Math.PI * 2;\n+      const pt = (_prnd() - 0.5) * 1.1;\n+      _planes.push({ x: Math.cos(pa), y: pt, z: Math.sin(pa), th: 0.52 + _prnd() * 0.26, k: 0.55 + _prnd() * 0.45 });\n+    }\n     for (let i = 0; i < pos.count; i++) {\n       v.fromBufferAttribute(pos, i);\n       const n = v.clone().normalize();\n@@ -1870,10 +1891,20 @@\n                + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n       const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n                + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n-      const r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n+      let r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n+      if (INK_WASH_FACET_ROCKS) {\n+        for (const pl of _planes) {\n+          const d = n.x * pl.x + n.y * pl.y + n.z * pl.z;\n+          if (d > pl.th) r *= Math.max(0.62, 1 - (d - pl.th) * pl.k * 2.4);\n+        }\n+        // 非对称斜脊：东上侧隆起成锐脊，西侧削低，杜绝对称馒头\n+        if (n.x > 0.45 && n.y > 0.05) r *= 1.07;\n+        if (n.x < -0.55) r *= 0.92;\n+      }\n       let y = n.y * r * 0.62;\n-      const layer = Math.round(y / 0.30) * 0.30;\n-      y = layer + (y - layer) * 0.35;\n+      const layer = Math.round(y / (INK_WASH_FACET_ROCKS ? 0.22 : 0.30)) * (INK_WASH_FACET_ROCKS ? 0.22 : 0.30);\n+      y = layer + (y - layer) * (INK_WASH_FACET_ROCKS ? 0.10 : 0.35); // 硬阶梯断台：层内几乎不插值\n+      if (INK_WASH_FACET_ROCKS && n.x > 0.4) y += 0.06; // 斜脊抬高一侧\n       if (y > 0.42) y = 0.42 + (y - 0.42) * 0.35;\n       if (y < -0.42) y = -0.42 + (y + 0.42) * 0.22;\n       y += n.x * 0.07;\n@@ -1884,6 +1915,7 @@\n       const xz = r * 1.45 * (1 + (n.y < -0.3 ? 0.18 : 0));\n       pos.setXYZ(i, Math.cos(thF) * rad * xz, y, Math.sin(thF) * rad * xz);\n     }\n+    if (INK_WASH_FACET_ROCKS) { geo = geo.toNonIndexed(); pos = geo.attributes.position; } // 面法线：棱脊硬朗\n     geo.computeVertexNormals();\n     geo.computeBoundingBox();\n     const bb = geo.boundingBox;\n@@ -2915,37 +2947,40 @@\n       const _placeClusterStone = (x, z, s, hFrac, pose) => {\n         placeStone(x, z, s, s * hFrac,\n           taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n-          rockMat, pose);\n+          INK_WASH_FACET_ROCKS ? facetMat : rockMat, pose);\n         if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 });\n         const q = streamQuery(x, z);\n         if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 });\n       };\n-      for (let node = 0; node < 7; node++) {\n-        const t = 0.07 + node * 0.13 + rand() * 0.03;\n+      for (let node = 0; node < (INK_WASH_FACET_ROCKS ? 14 : 7); node++) {\n+        const t = INK_WASH_FACET_ROCKS ? 0.03 + node * 0.068 + rand() * 0.02 : 0.07 + node * 0.13 + rand() * 0.03;\n         const p = streamCurve.getPointAt(t);\n         const tan = streamCurve.getTangentAt(t);\n         const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n         const sideSign = node % 2 === 0 ? 1 : -1;\n         const hw = halfWidthAt(t);\n-        const mainS = 0.85 + rand() * 0.45;\n+        const mainS = INK_WASH_FACET_ROCKS ? 0.9 + rand() * 0.9 : 0.85 + rand() * 0.45;\n         const mainOff = hw + 0.35 + rand() * 0.5;\n         const mx = p.x + side.x * sideSign * mainOff;\n         const mz = p.z + side.z * sideSign * mainOff;\n-        _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n-        const auxCount = 1 + Math.floor(rand() * 3);\n-        for (let a = 0; a < auxCount; a++) {\n-          const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n-          const dist = mainS * (0.85 + rand() * 0.35);\n-          _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n-            mainS * (0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n-            { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n+        const _inRabbitCore = RABBIT_CORE_CLEAR && Math.hypot(mx - RABBIT_HOME_X, mz - RABBIT_HOME_Z) < RABBIT_CORE_R;\n+        if (!_inRabbitCore) {\n+          _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n+          const auxCount = INK_WASH_FACET_ROCKS ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 3);\n+          for (let a = 0; a < auxCount; a++) {\n+            const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n+            const dist = mainS * (0.85 + rand() * 0.35);\n+            _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n+              mainS * (INK_WASH_FACET_ROCKS ? 0.38 + rand() * 0.28 : 0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n+              { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n+          }\n         }\n-        const pebCount = 3 + Math.floor(rand() * 3);\n+        const pebCount = _inRabbitCore ? 2 + Math.floor(rand() * 2) : (INK_WASH_FACET_ROCKS ? 5 + Math.floor(rand() * 4) : 3 + Math.floor(rand() * 3));\n         for (let b = 0; b < pebCount; b++) {\n           const toward = 0.55 + rand() * 0.5;\n           _placeClusterStone(mx - side.x * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n             mz - side.z * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n-            0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n+            _inRabbitCore ? Math.min(0.45, 0.18 + rand() * 0.27) : (INK_WASH_FACET_ROCKS ? 0.18 + rand() * 0.34 : 0.28 + rand() * 0.3), 0.85 + rand() * 0.25, null);\n         }\n       }\n     } else {\n@@ -2970,9 +3005,11 @@\n     // 大山石：龙安寺式组石 —— 两组（3 块 / 2 块），粗者端庄为主、细者斜倚为配；\n     // 每组随机挑一块横卧于地，布局错落、不作对称\n     // 监工：主石组移至溪畔（孔轴朝溪心 → 近景可透景）。回滚 AXIS_FIX=false → 原远岸位置。\n-    const groups = TAIHU_V4_AXIS_FIX\n+    const groups = INK_WASH_FACET_ROCKS\n+      ? [[6.0, -28, 4.0, 9], [-6.5, 19, 2.3, 7]]\n+      : (TAIHU_V4_AXIS_FIX\n       ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n-      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n+      : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]]);\n     this._group1Stones = []; // 第一组全部石引用+相对偏移，供整组同移\n     for (const [gx, gz, gs, n] of groups) {\n       const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n@@ -2981,10 +3018,10 @@\n         const guestIdx = k - 1;\n         const guestAngles = [Math.PI * 0.72, Math.PI * 1.28];\n         const guestHFracs = [0.62, 0.45];\n-        const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n-        const d = main ? 0 : gs * 0.62;\n-        const s = main ? gs : gs * 0.55;\n-        const h = main ? gs * 1.35 : gs * 1.15 * (guestHFracs[guestIdx] || 0.45);\n+        const a = main ? 0 : (guestAngles[guestIdx] || (INK_WASH_FACET_ROCKS ? 2.1 + guestIdx * 1.7 : Math.PI));\n+        const d = main ? 0 : gs * (INK_WASH_FACET_ROCKS ? 0.62 + (guestIdx % 3) * 0.24 : 0.62);\n+        const s = main ? gs : (INK_WASH_FACET_ROCKS ? Math.max(0.28, gs * (0.55 - guestIdx * 0.09)) : gs * 0.55);\n+        const h = main ? (INK_WASH_FACET_ROCKS ? gs * 0.85 : gs * 1.35) : gs * (INK_WASH_FACET_ROCKS ? 0.78 : 1.15) * (guestHFracs[guestIdx] || 0.45);\n         const geo = main\n           ? taihuGeometry(rand() * 100, { stretch: 1.85, flareK: 0.5, waist: 0.56, holes: 1 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n@@ -2994,7 +3031,7 @@\n         const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n           : main ? null\n           : { x: toMainZ * lean, z: -toMainX * lean };\n-        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n+        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, INK_WASH_FACET_ROCKS ? facetMat : rockMat, pose);\n         const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n         obstacles.push(_obsEntry);\n         if (main && !this._mainStone) {\n@@ -3066,6 +3103,8 @@\n    *  回滚：TAIHU_CAM_AIM = false → update 不调用本方法，主石保持原位（g23 行为）。 */\n   _calibrateMainStoneG25() {\n     if (!TAIHU_CAM_AIM || !this._mainStone) return;\n+    // 兔子清场：INK_WASH_FACET 下主石组留在上游远岸 (6,-28)，禁止搬到兔子旁\n+    if (RABBIT_CORE_CLEAR && INK_WASH_ROCKS && INK_WASH_FACET_ROCKS) return;\n     const rock = this._mainStone;\n     const cams = this._buildAimCameras();\n     const stoneH = this._mainStoneH || 4;\n@@ -3093,6 +3132,7 @@\n         const off = hw + stoneHalfW + extra;\n         const cx = p.x + side.x * sgn * off;\n         const cz = p.z + side.z * sgn * off;\n+        if (RABBIT_CORE_CLEAR && Math.hypot(cx - RABBIT_HOME_X, cz - RABBIT_HOME_Z) < RABBIT_CAM_AIM_MIN_DIST) continue;\n         const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n         let inAll = true;\n         for (const cam of cams) {\n",
+  "summary": "PLAN\n1. 目标：兔子家园(-1,4)清场，大石只留上下游远岸。\n2. 新增 RABBIT_CORE_CLEAR 开关，置 false 即回滚全部本轮改动。\n3. INK_WASH_FACET 下跳过 _calibrateMainStoneG25 搬石，并过滤距家园<18m候选。\n4. 沿溪组中心<8.5m时跳过大/中石，仅留 s<=0.45 小石。\n5. groups[0] 保持 (6,-28)，groups[1] 外移到 z=19。\n6. 保留 facetMat、_seatRockOnGround 埋深0.12、recolorByWater 与小石不入 obstacles。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "用户最新指令：「那块大的你挪走别在兔子旁边」，并且要继续保持「石头就大大小小，错落有致，坚硬如斯」（在 g55 基础上改，仅改 frontend/js/environment.js）。\n\n【问题定位（已在 g55 实景截图与世界坐标中确认）】\n1. 雪兔（rabbit）的默认家园在 (-1, 0, 4)，主要活动范围 roamRadius ≈ 6m（集中在 z ∈ [-2, 10] 溪畔）。\n2. 当前代码中 _calibrateMainStoneG25()（受 TAIHU_CAM_AIM 控制）把主石组 _mainStone / _group1Stones（s = 4.0 的巨型大石）强行搬到了 (-10.53, 3.95)，正好紧挨着兔子所在区域（溪涧视角里就堵在兔子旁边右侧，全景视角左侧也很突兀）。\n3. 另外沿溪石组中有一块中大石落在了 (0.11, 6.28)（s ≈ 1.48，距兔子仅 2.5m），离兔子太近。\n\n【本轮必须完成的改动（基于 g55，仅改 frontend/js/environment.js）】\n1. 挪走兔子旁边的大石头：\n   - 在 INK_WASH_ROCKS 模式下，禁止 _calibrateMainStoneG25() 把主石组搬到兔子附近（最稳妥：在 INK_WASH_ROCKS && INK_WASH_FACET_ROCKS 下直接跳过 _calibrateMainStoneG25() 的搬石逻辑，或严格过滤掉距兔子家园 (-1, 4) 小于 18 米的所有候选点），同时让 groups[0]（原 [6.0, -28, 4.0, 3]）稳稳留在远离兔子的上游远岸（z <= -22，距 (-1, 4) 超过 25 米），不要出现在兔子旁边。\n   - groups[1]（原 [-6.5, 15, 2.3, 2]）也保持在远离兔子核心区的位置（或略微外移到 z >= 18、离岸错落），不要压在兔子旁边。\n2. 清理兔子核心区（距 (-1, 4) 半径 8 米以内）的大型石块：\n   - 沿溪石组循环中，若石组中心距 (-1, 4) 小于 8.5 米，跳过生成大型主石与中石，仅在溪水边缘零星点缀低矮小角石/碎石（s <= 0.45），确保兔子身旁开阔自然，没有任何大石堵在兔子旁边。\n   - 把其余沿溪石组（大块压阵磐石 + 贴身斜倚中石 + 大量大小不一的硬朗小角石）错落排布在兔子核心区之外的溪岸上下游，保持全景视角与溪涧视角都能清楚看到「大大小小、错落有致、坚硬如斯」的宋画溪石群。\n3. 保留 g55 已经做得很好的硬折面 facetMat（flatShading: true）、多平面斜切斧劈几何与阶梯断层、全部石块 _seatRockOnGround 接地不悬空、小石不入 obstacles；不改老虎、对话、语音与其余文件。",
+  "previewUrl": "/frontend/evo/environment-g56-mxwl70bb/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g55-mxwko5ee/tiger.html",
+  "createdAt": "2026-12-21T01:19:03.767Z",
+  "finishedAt": "2026-12-21T01:28:36.412Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 193577
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 66,
+      "removed": 26,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-21T01:30:25.204Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxwllm41"
+  }
+}

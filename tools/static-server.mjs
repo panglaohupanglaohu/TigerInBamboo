@@ -1,6 +1,6 @@
 // Minimal static file server for the TigerInBamboo workspace.
 // Usage: node tools/static-server.mjs [port]   (serves the repo root)
-// Also proxies /api/llm/chat → local Qwen4 (Strata Ultra on 8081) to avoid browser CORS.
+// Also proxies /api/llm/chat → local Glimmer-1.5 (llama.cpp on 8081) to avoid browser CORS.
 import {createServer} from 'http';
 import {createReadStream,statSync} from 'fs';
 import {extname,join,normalize} from 'path';
@@ -10,7 +10,7 @@ import {handleEvolution,resolveEvoPath,recoverEvolutionQueue} from './evolution-
 const ROOT=normalize(join(new URL('.',import.meta.url).pathname,'..'));
 const PORT=+(process.argv[2]||8931);
 const QWEN_URL=(process.env.LOCAL_QWEN_URL||'http://127.0.0.1:8081').replace(/\/$/, '');
-const QWEN_MODEL=process.env.LOCAL_QWEN_MODEL||'qwen4-35b-a3b-ultra';
+const QWEN_MODEL=process.env.LOCAL_QWEN_MODEL||'Glimmer-1.5';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.ico':'image/x-icon','.wasm':'application/wasm','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.mp4':'video/mp4','.m4v':'video/mp4','.webm':'video/webm','.mov':'video/quicktime','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.md':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.map':'application/json'};
 
 function readBody(req){
@@ -52,23 +52,26 @@ async function proxyLlmChat(req,res){
     res.end(JSON.stringify({error:'messages required'}));
     return;
   }
-  const maxTokens=Math.max(16,Math.min(Number(payload.max_tokens)||80,256));
-  const temperature=Math.max(0,Math.min(Number(payload.temperature)||0.75,1.5));
+  const maxTokens=Math.max(600,Math.min(Number(payload.max_tokens)||400,1600));
+  const temperature=Math.max(0,Math.min(Number(payload.temperature??0.15),0.2));
+  const topP=Math.max(0.05,Math.min(Number(payload.top_p)||0.7,0.7));
   const upstreamBody={
     model:QWEN_MODEL,
+    id_slot:0,
     messages:messages.slice(0,24).map((m)=>({
       role:String(m?.role||'user'),
       content:String(m?.content??'').slice(0,8000),
     })),
     max_tokens:maxTokens,
     temperature,
-    chat_template_kwargs:{enable_thinking:false},
+    top_p:topP,
+    chat_template_kwargs:{reasoning_effort:'low'},
   };
   try{
     const upstream=await fetch(`${QWEN_URL}/v1/chat/completions`,{
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(upstreamBody),
+      body:JSON.stringify(upstreamBody),signal:AbortSignal.timeout(90000),
     });
     const text=await upstream.text();
     res.writeHead(upstream.status,{
@@ -88,7 +91,7 @@ async function proxyLlmChat(req,res){
     res.end(text);
   }catch(e){
     res.writeHead(503,{'Content-Type':'application/json'});
-    res.end(JSON.stringify({error:'local Qwen4 unreachable', detail:String(e)}));
+    res.end(JSON.stringify({error:'local Glimmer-1.5 unreachable', detail:String(e)}));
   }
 }
 
@@ -157,7 +160,7 @@ createServer(async (req,res)=>{
       provider:QWEN_URL,
       model:QWEN_MODEL,
       proxy:'/api/llm/chat',
-      engine:'local-qwen4',
+      engine:'local-glimmer-1.5',
     }));
     return;
   }
@@ -170,6 +173,11 @@ createServer(async (req,res)=>{
   else p=normalize(join(ROOT,pathname));
   if(!(evo||p.startsWith(ROOT))){res.writeHead(403);res.end();return;}
   let st;try{st=statSync(p);}catch{res.writeHead(404);res.end('404 '+p);return;}
+  if(st.isDirectory() && pathname==='/TigerMessenger'){
+    res.writeHead(308,{Location:'/TigerMessenger/'+url.search});
+    res.end();
+    return;
+  }
   if(st.isDirectory()){p=join(p,'index.html');try{st=statSync(p);}catch{res.writeHead(404);res.end();return;}}
   const size=st.size,head=req.method==='HEAD';
   const base={'Content-Type':MIME[extname(p).toLowerCase()]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-cache'};
@@ -192,6 +200,6 @@ createServer(async (req,res)=>{
   createReadStream(p).pipe(res);
  }catch(e){res.writeHead(500);res.end(String(e));}
 }).listen(PORT,()=>{
-  console.log(`static-server: http://localhost:${PORT}/ root=${ROOT} qwen=${QWEN_URL}`);
-  if(PORT===8931||process.env.EVOLUTION_DIR)recoverEvolutionQueue();
+  console.log(`static-server: http://localhost:${PORT}/ root=${ROOT} glimmer=${QWEN_URL} model=${QWEN_MODEL}`);
+  if(PORT===8931||PORT===8932||process.env.EVOLUTION_DIR)recoverEvolutionQueue();
 });

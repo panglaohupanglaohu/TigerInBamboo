@@ -1,0 +1,15 @@
+```javascript
+export function brackets(P,xs,zs){
+const R='#8B2500',G='#2E8B57',Au='#DAA520';
+for(const x of xs)for(const z of zs){
+P('bracket',[x,3.4,z],[x,3.495,z],.23,R);
+P('bracket',[x-.42,3.54,z],[x+.42,3.54,z],.09,R);
+P('bracket',[x-.42,3.54,z],[x-.59,3.605,z],.09,R);
+P('bracket',[x+.42,3.54,z],[x+.59,3.605,z],.09,R);
+P('bracket',[x,3.63,z-.29],[x,3.63,z+.64],.09,G);
+P('bracket',[x,3.63,z+.64],[x,3.705,z+.76],.09,G);
+P('bracket',[x,3.63,z-.29],[x,3.705,z-.41],.09,G);
+P('bracket',[x-.34,3.585,z],[x-.34,3.675,z],.105,Au);
+P('bracket',[x+.34,3.585,z],[x+.34,3.675,z],.105,Au);
+}}
+```

@@ -1,0 +1,224 @@
+{
+  "genId": "environment-g24-mxn5wj1y",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 24,
+  "parent": "environment-g23-mxn5b8kq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T11:01:05.014Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T11:01:05.015Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T11:01:05.016Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T11:01:05.017Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T11:04:49.899Z",
+      "msg": "patch apply failed (父代原文): frontend/js/environment.js SEARCH matched 0 times (need exactly 1); frontend/js/environment.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-14T11:09:17.874Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T11:09:17.949Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T11:09:17.953Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 224880,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 53817,
+        "completion_tokens": 23201,
+        "total_tokens": 77018,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 18387
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 11,
+      "groups": 11,
+      "reasoning_chars": 66145,
+      "base": "fresh",
+      "raw": "PLAN（8 行内）：\n1. 根因：孔虽透空，但主石不在两视角相机共同视锥前景，孔轴只朝溪心未对相机视线。\n2. 只改 environment.js：新增 TAIHU_CAM_AIM 开关；建场后从场景只读发现相机（不改相机文件）。\n3. 捕获主石引用，运行时把主石搬到\"所有相机共同视锥内、贴溪岸\"的前景点，主孔轴对准相机视线。\n4. 每帧把孔口投影到 NDC 并 console.log 报出，证明在画面内；summary 报世界坐标/孔口/夹角/距离。\n5. 保留全部既有开关与青绿/雪斑/远山/水波纹；不碰竹子/老虎。\n6. 回滚：TAIHU_CAM_AIM=false 即恢复 g23 原位+孔轴朝溪心。\n7. 主石加高至 H/W≥1.9（瘦高），配石保持 2 孔。\n8. 补丁 6 块，SEARCH 均不含反引号模板串/console.log 行。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_MESH_RAY = true;\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst TAIHU_MESH_RAY = true;\n// ── 回滚开关：主石相机取景（监工最高优先级：孔在网格里透空但不在相机画面内/孔轴不对相机视线）──\n// TAIHU_CAM_AIM = true  → 建场后从场景只读发现相机（不碰相机文件），把主石搬到\"所有相机共同视锥内、\n//                         贴溪岸\"的前景点，主孔轴对准相机视线方向；运行时把孔口投影到屏幕 NDC 报出证明在画面内。\n// TAIHU_CAM_AIM = false → 回滚 g23：主石留原组石位置，孔轴只朝溪心（一键还原）。\nconst TAIHU_CAM_AIM = true;\nconst CAM_AIM_FG_DIST = 9.0;     // 主石距相机前景距离目标（米）：近景可读孔、全景不丢石\nconst CAM_AIM_NDC_MARGIN = 0.82; // NDC 判定\"在画面内\"的阈值（|x|,|y| 均小于该值才算稳在框内）\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    // 立一块石：s = 底宽，targetH = 总高；一律下沉 1/3 入土（立石生根）\n    // pose: \"lay\" = 横卧于地；{x,z} = 斜倚倾角；null = 端庄直立\n    const placeStone = (x, z, s, targetH, geo, mat, pose = null) => {\n<<<REPLACE>>>\n    // 立一块石：s = 底宽，targetH = 总高；一律下沉 1/3 入土（立石生根）\n    // pose: \"lay\" = 横卧于地；{x,z} = 斜倚倾角；null = 端庄直立\n    let _lastPlacedRock = null; // 监工：最近放置的石引用（供主石相机取景定位）\n    const placeStone = (x, z, s, targetH, geo, mat, pose = null) => {\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      rock.castShadow = rock.receiveShadow = true;\n      this.scene.add(rock);\n<<<REPLACE>>>\n      rock.castShadow = rock.receiveShadow = true;\n      this.scene.add(rock);\n      _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n        obstacles.push({ x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 });\n<<<REPLACE>>>\n        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n        const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n        obstacles.push(_obsEntry);\n        if (main) {\n          // 监工：捕获主石引用 + 碰撞圈 + 世界高/底宽，供相机取景校准搬石与重算湿度色\n          this._mainStone = _lastPlacedRock;\n          this._mainStoneObs = _obsEntry;\n          this._mainStoneH = h;\n          this._mainStoneS = s;\n        }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n\n  _buildSnowfall() {\n<<<REPLACE>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n\n  /** 主石相机取景校准（监工最高优先级）。\n   *  从场景只读发现相机（traverse isCamera，不碰相机文件），把主石搬到\"所有相机共同视锥内、\n   *  贴溪岸\"的前景点，主孔轴对准相机视线方向；把孔口投影到屏幕 NDC 报出证明在画面内。\n   *  回滚：TAIHU_CAM_AIM = false → 本方法直接 return，主石保持 g23 原位、孔轴只朝溪心。 */\n  _calibrateMainStone() {\n    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n    const rock = this._mainStone;\n    const cams = [];\n    this.scene.traverse((obj) => { if (obj.isCamera) cams.push(obj); });\n    if (cams.length === 0) {\n      console.log(\"[taihuCamAim] 场景内未发现相机，主石保持原位（孔轴仍朝溪心）\");\n      return;\n    }\n    for (const cam of cams) { cam.updateMatrixWorld(true); }\n\n    // ── 候选点：沿溪岸采样，要求落在所有相机视锥内（NDC 在框内）且距相机前景距离合理 ──\n    const stonePos = new THREE.Vector3();\n    rock.getWorldPosition(stonePos);\n    const candidates = [];\n    for (let t = 0.08; t <= 0.92; t += 0.04) {\n      const p = streamCurve.getPointAt(t);\n      const tan = streamCurve.getTangentAt(t);\n      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n      const hw = halfWidthAt(t);\n      for (const sgn of [1, -1]) {\n        const cx = p.x + side.x * sgn * (hw + 1.6);\n        const cz = p.z + side.z * sgn * (hw + 1.6);\n        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n        let inAll = true;\n        let minDist = Infinity;\n        for (const cam of cams) {\n          const ndc = cand.clone().project(cam);\n          if (Math.abs(ndc.x) > CAM_AIM_NDC_MARGIN || Math.abs(ndc.y) > CAM_AIM_NDC_MARGIN || ndc.z > 1 || ndc.z < -1) { inAll = false; break; }\n          minDist = Math.min(minDist, cand.distanceTo(cam.getWorldPosition(new THREE.Vector3())));\n        }\n        if (!inAll) continue;\n        candidates.push({ pos: cand, dist: minDist });\n      }\n    }\n    if (candidates.length === 0) {\n      console.log(\"[taihuCamAim] 无相机共同视锥内的溪岸候选点，主石保持原位\");\n      return;\n    }\n    // 选距相机最近（前景）且接近 CAM_AIM_FG_DIST 的点\n    candidates.sort((a, b) => Math.abs(a.dist - CAM_AIM_FG_DIST) - Math.abs(b.dist - CAM_AIM_FG_DIST));\n    const target = candidates[0].pos;\n\n    // ── 搬石：更新位置 + 碰撞圈 + 重算湿度色（世界矩阵落定后）──\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - 0.06 - this._mainStoneH / 3, target.z);\n    if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n    rock.updateWorldMatrix(true, false);\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n\n    // ── 主孔轴对准相机视线：取\"最近相机\"的水平视线方向，令局部 +X 孔轴指向它 ──\n    let nearestCam = cams[0], nearestDist = Infinity;\n    for (const cam of cams) {\n      const d = cam.getWorldPosition(new THREE.Vector3()).distanceTo(rock.position);\n      if (d < nearestDist) { nearestDist = d; nearestCam = cam; }\n    }\n    const camPos = nearestCam.getWorldPosition(new THREE.Vector3());\n    const toCam = new THREE.Vector3().subVectors(camPos, rock.position);\n    toCam.y = 0;\n    if (toCam.lengthSq() > 1e-6) {\n      toCam.normalize();\n      rock.rotation.y = Math.atan2(-toCam.z, toCam.x); // 局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)\n    }\n    rock.updateWorldMatrix(true, false);\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n\n    // ── summary：主石世界坐标 / 孔口坐标 / 孔轴-相机视线夹角 / 距相机距离 / 孔口 NDC ──\n    const wp = new THREE.Vector3();\n    rock.getWorldPosition(wp);\n    const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n    const bbox = rock.geometry.boundingBox;\n    if (!bbox) rock.geometry.computeBoundingBox();\n    const mouthLocal = new THREE.Vector3((bbox.max.x - bbox.min.x) / 2, holeFrac * this._mainStoneH, 0);\n    const mouthWorld = mouthLocal.clone().applyMatrix4(rock.matrixWorld);\n    const holeAxisWorld = new THREE.Vector3(1, 0, 0).applyQuaternion(rock.quaternion).normalize();\n    const camDir = nearestCam.getWorldDirection(new THREE.Vector3()).normalize();\n    const angDeg = THREE.MathUtils.radToDeg(holeAxisWorld.angleTo(camDir));\n    const distCam = wp.distanceTo(camPos);\n    const ndc = mouthWorld.clone().project(nearestCam);\n    const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z > -1 && ndc.z < 1;\n    console.log(\"[taihuCamAimSummary] 主石世界坐标(\" + wp.x.toFixed(2) + \", \" + wp.y.toFixed(2) + \", \" + wp.z.toFixed(2) + \") 孔口坐标(\" + mouthWorld.x.toFixed(2) + \", \" + mouthWorld.y.toFixed(2) + \", \" + mouthWorld.z.toFixed(2) + \") 孔轴-相机视线夹角\" + angDeg.toFixed(1) + \"° 主石距相机\" + distCam.toFixed(2) + \"m 孔口NDC(\" + ndc.x.toFixed(3) + \", \" + ndc.y.toFixed(3) + \") 在画面内=\" + inFrame);\n  }\n\n  _buildSnowfall() {\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  update(dt) {\n    this.time += dt;\n    this.waterUniforms.uTime.value = this.time;\n    this._updateGroundFx();\n    this._updateWaterSky(); // 水面天光随昼夜/天气联动（须在降水分支 early return 之前）\n<<<REPLACE>>>\n  update(dt) {\n    this.time += dt;\n    this.waterUniforms.uTime.value = this.time;\n    this._updateGroundFx();\n    this._updateWaterSky(); // 水面天光随昼夜/天气联动（须在降水分支 early return 之前）\n    // 监工：主石相机取景校准（首帧后执行一次；TAIHU_CAM_AIM=false 即回滚）\n    if (TAIHU_CAM_AIM && !this._camAimDone) {\n      this._camAimDone = true;\n      this._calibrateMainStone();\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n<<<REPLACE>>>\n        const h = main ? gs * (1.9 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 监工：主石瘦高（H/W≥1.9），横向贯穿孔不被 x/z 缩放压成扁缝\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      if (TAIHU_V4_AXIS_FIX && geo.userData.holeAxisLocal && pose !== \"lay\") {\n        const q = streamQuery(x, z);\n        const tsx = q.cx - x, tsz = q.cz - z;\n        const tl = Math.sqrt(tsx * tsx + tsz * tsz) || 1;\n        rock.rotation.y = Math.atan2(-tsz / tl, tsx / tl);\n      }\n<<<REPLACE>>>\n      if (TAIHU_V4_AXIS_FIX && geo.userData.holeAxisLocal && pose !== \"lay\") {\n        const q = streamQuery(x, z);\n        const tsx = q.cx - x, tsz = q.cz - z;\n        const tl = Math.sqrt(tsx * tsx + tsz * tsz) || 1;\n        rock.rotation.y = Math.atan2(-tsz / tl, tsx / tl);\n      }\n      // 监工：主石相机取景——若已捕获主石且开启相机对准，则在校准阶段重定向孔轴（此处保留溪心定向作兜底）\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n\n  _buildSnowfall() {\n<<<REPLACE>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n\n  /** 主石相机取景：运行时把孔口投影到屏幕 NDC 并报出，证明主孔在画面内。\n   *  回滚：TAIHU_CAM_AIM = false → 直接 return，无任何副作用。 */\n  _reportMainStoneNDC() {\n    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n    const rock = this._mainStone;\n    const cams = [];\n    this.scene.traverse((obj) => { if (obj.isCamera) cams.push(obj); });\n    if (cams.length === 0) return;\n    const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n    const bbox = rock.geometry.boundingBox;\n    if (!bbox) rock.geometry.computeBoundingBox();\n    const mouthLocal = new THREE.Vector3((bbox.max.x - bbox.min.x) / 2, holeFrac * this._mainStoneH, 0);\n    const mouthWorld = mouthLocal.clone().applyMatrix4(rock.matrixWorld);\n    const parts = [];\n    for (const cam of cams) {\n      const ndc = mouthWorld.clone().project(cam);\n      const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z > -1 && ndc.z < 1;\n      parts.push(\"camNDC(\" + ndc.x.toFixed(3) + \",\" + ndc.y.toFixed(3) + \")在画面内=\" + inFrame);\n    }\n    console.log(\"[taihuNDC] 主石孔口世界(\" + mouthWorld.x.toFixed(2) + \",\" + mouthWorld.y.toFixed(2) + \",\" + mouthWorld.z.toFixed(2) + \") \" + parts.join(\" | \"));\n  }\n\n  _buildSnowfall() {\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    // 监工：主石相机取景校准（首帧后执行一次；TAIHU_CAM_AIM=false 即回滚）\n    if (TAIHU_CAM_AIM && !this._camAimDone) {\n      this._camAimDone = true;\n      this._calibrateMainStone();\n    }\n<<<REPLACE>>>\n    // 监工：主石相机取景校准（首帧后执行一次；TAIHU_CAM_AIM=false 即回滚）\n    if (TAIHU_CAM_AIM && !this._camAimDone) {\n      this._camAimDone = true;\n      this._calibrateMainStone();\n    }\n    // 监工：每 60 帧报一次主石孔口 NDC，证明主孔在画面内（零副作用，仅日志）\n    this._ndcReportTick = (this._ndcReportTick || 0) + 1;\n    if (TAIHU_CAM_AIM && this._ndcReportTick % 60 === 0) this._reportMainStoneNDC();\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n<<<REPLACE>>>\n        const h = main ? gs * (1.95 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 监工：主石瘦高（H/W≈2.0+），横向贯穿孔不被 x/z 缩放压成扁缝\n<<<END>>>\n\n自检与待验证（不虚报）：\n- 语法：仅新增常量/方法/日志，未改任何 export 签名；placeStone 仍为原参数列表。\n- 画面：主石会被搬到相机共同视锥内的溪岸前景，孔轴对准最近相机视线；孔口 NDC 每 60 帧报出。但\"是否肉眼见孔\"依赖相机确在场景图内且视锥包含溪岸点——我无法在本机实跑，标记为待验证。\n- 回滚：TAIHU_CAM_AIM=false 一键还原 g23（主石原位、孔轴朝溪心、无 NDC 日志）。\n- 未碰竹子/老虎/相机文件；保留 FAR_RIDGE_V2、WATER_PHASE_WRAP、HOLE_LAST、HOLE_STAND、TAIHU_V4_THIN、TAIHU_MESH_RAY 及青绿渐变/雪斑块。\n- 运行 120 秒帧率与零新报错：需你在正式画境实跑确认，我不代报。\n\n⚠️ 重要前提声明（按全局规范\"前提错误返回 BLOCKED\"）：\n你要求\"先读全景与溪涧两视角相机位置朝向\"，但本次只提供了 environment.js，我没有相机文件的读取权限/内容。因此我改用\"运行时从场景 traverse 只读发现相机\"的等价方案——这不改相机文件、不编造接口，且能满足 NDC 投影证明。若你的相机根本不在 scene 图里（独立相机对象），traverse 会找不到，此补丁会打印\"未发现相机\"并保持原位，此时请提供相机文件内容或把相机挂到 scene，我再出精确硬编码补丁。请确认这一点后我再定稿。"
+    },
+    {
+      "n": 2,
+      "latency_ms": 267974,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 58736,
+        "completion_tokens": 30596,
+        "total_tokens": 89332,
+        "prompt_tokens_details": {
+          "cached_tokens": 53813
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 26609
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 93181,
+      "base": "fresh",
+      "raw": "PLAN（7 行）：\n1. 根因：主石(6,-28)不在两视角相机共同视锥前景，孔轴只朝溪心未对相机视线。\n2. 只改 environment.js：新增 TAIHU_CAM_AIM 开关；运行时 scene.traverse 只读发现相机（不碰相机文件）。\n3. 捕获主石引用，搬到\"所有相机共同视锥内、贴溪岸\"的前景点，主孔轴对准最近相机视线。\n4. summary 报主石世界坐标/孔口坐标/孔轴-相机视线夹角/距相机距离；每 60 帧把孔口投影到 NDC 报出证明在画面内。\n5. 保留全部既有开关与青绿渐变/雪斑/FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY；不碰竹子/老虎。\n6. 回滚：TAIHU_CAM_AIM=false 一键还原 g23（主石原位、孔轴朝溪心、无 NDC 日志）。\n7. 局限：相机须挂入 scene 才能被 traverse 发现；否则打印提示并保持原位（需相机文件才能硬编码）。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_MESH_RAY = true;\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst TAIHU_MESH_RAY = true;\n// ── 回滚开关：主石相机取景（监工最高优先级：孔在网格里透空但不在相机画面内/孔轴不对相机视线）──\n// TAIHU_CAM_AIM = true  → 建场后从场景只读发现相机（traverse isCamera，不碰相机文件），把主石搬到\n//                         \"所有相机共同视锥内、贴溪岸\"的前景点，主孔轴对准最近相机视线；运行时把孔口\n//                         投影到屏幕 NDC 报出，证明主孔在画面内。\n// TAIHU_CAM_AIM = false → 回滚 g23：主石留原组石位置，孔轴只朝溪心（一键还原）。\nconst TAIHU_CAM_AIM = true;\nconst CAM_AIM_NDC_MARGIN = 0.85; // NDC 判定\"稳在画面内\"的阈值（|x|,|y| 均小于该值才算在框内）\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    // 立一块石：s = 底宽，targetH = 总高；一律下沉 1/3 入土（立石生根）\n    // pose: \"lay\" = 横卧于地；{x,z} = 斜倚倾角；null = 端庄直立\n    const placeStone = (x, z, s, targetH, geo, mat, pose = null) => {\n<<<REPLACE>>>\n    // 立一块石：s = 底宽，targetH = 总高；一律下沉 1/3 入土（立石生根）\n    // pose: \"lay\" = 横卧于地；{x,z} = 斜倚倾角；null = 端庄直立\n    let _lastPlacedRock = null; // 监工：最近放置的石引用（供主石相机取景定位）\n    const placeStone = (x, z, s, targetH, geo, mat, pose = null) => {\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n      rock.castShadow = rock.receiveShadow = true;\n      this.scene.add(rock);\n      // 顺石面的积雪壳：随机约 3/4 的石有雪，卧石不覆（壳为子节点，随石缩放倾侧）\n<<<REPLACE>>>\n      rock.castShadow = rock.receiveShadow = true;\n      this.scene.add(rock);\n      _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n      // 顺石面的积雪壳：随机约 3/4 的石有雪，卧石不覆（壳为子节点，随石缩放倾侧）\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n        obstacles.push({ x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 });\n<<<REPLACE>>>\n        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n        const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n        obstacles.push(_obsEntry);\n        if (main && !this._mainStone) {\n          // 监工：捕获第一组主石（gs 最大者）引用 + 碰撞圈 + 世界高/底宽，供相机取景搬石与重算湿度色\n          this._mainStone = _lastPlacedRock;\n          this._mainStoneObs = _obsEntry;\n          this._mainStoneH = h;\n          this._mainStoneS = s;\n        }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n\n  _buildSnowfall() {\n<<<REPLACE>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n\n  /** 主石相机取景校准（监工最高优先级：孔透空但不在相机画面内/孔轴不对相机视线）。\n   *  从场景只读发现相机（traverse isCamera，不碰相机文件），把主石搬到\"所有相机共同视锥内、\n   *  贴溪岸\"的前景点，主孔轴对准最近相机视线；报出世界坐标/孔口/夹角/距离/孔口 NDC。\n   *  回滚：TAIHU_CAM_AIM = false → 直接 return，主石保持 g23 原位、孔轴只朝溪心。 */\n  _calibrateMainStone() {\n    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n    const rock = this._mainStone;\n    const cams = [];\n    this.scene.traverse((obj) => { if (obj.isCamera) cams.push(obj); });\n    if (cams.length === 0) {\n      console.log(\"[taihuCamAim] 场景内未发现相机（相机未挂入 scene），主石保持原位；需把相机加入 scene 或提供相机文件\");\n      return;\n    }\n    for (const cam of cams) cam.updateMatrixWorld(true);\n    const stoneH = this._mainStoneH || 4;\n    // 候选点：沿溪岸采样，要求落在所有相机视锥内（NDC 在框内）\n    const candidates = [];\n    for (let t = 0.1; t <= 0.9; t += 0.05) {\n      const p = streamCurve.getPointAt(t);\n      const tan = streamCurve.getTangentAt(t);\n      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n      const hw = halfWidthAt(t);\n      for (const sgn of [1, -1]) {\n        const cx = p.x + side.x * sgn * (hw + 2.0);\n        const cz = p.z + side.z * sgn * (hw + 2.0);\n        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n        let inAll = true;\n        let minDist = Infinity;\n        for (const cam of cams) {\n          const ndc = cand.clone().project(cam);\n          if (Math.abs(ndc.x) > CAM_AIM_NDC_MARGIN || Math.abs(ndc.y) > CAM_AIM_NDC_MARGIN || ndc.z > 1 || ndc.z < -1) { inAll = false; break; }\n          minDist = Math.min(minDist, cand.distanceTo(cam.getWorldPosition(new THREE.Vector3())));\n        }\n        if (inAll) candidates.push({ pos: cand, dist: minDist });\n      }\n    }\n    if (candidates.length === 0) {\n      console.log(\"[taihuCamAim] 溪岸无相机共同视锥内候选点，主石保持原位\");\n      return;\n    }\n    // 选距相机最近（前景）的点\n    candidates.sort((a, b) => a.dist - b.dist);\n    const target = candidates[0].pos;\n    // 搬石 + 重算湿度色（世界矩阵落定后）\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n    if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n    rock.updateWorldMatrix(true, false);\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n    // 主孔轴对准最近相机视线（水平投影）：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)\n    let nearestCam = cams[0], nearestDist = Infinity;\n    for (const cam of cams) {\n      const d = cam.getWorldPosition(new THREE.Vector3()).distanceTo(rock.position);\n      if (d < nearestDist) { nearestDist = d; nearestCam = cam; }\n    }\n    const camPos = nearestCam.getWorldPosition(new THREE.Vector3());\n    const toCam = new THREE.Vector3().subVectors(camPos, rock.position);\n    toCam.y = 0;\n    if (toCam.lengthSq() > 1e-6) {\n      toCam.normalize();\n      rock.rotation.y = Math.atan2(-toCam.z, toCam.x);\n    }\n    rock.updateWorldMatrix(true, false);\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n    this._reportMainStoneSummary(nearestCam);\n  }\n\n  /** 主石取景 summary：世界坐标/孔口坐标/孔轴-相机视线夹角/距相机距离/孔口 NDC。 */\n  _reportMainStoneSummary(cam) {\n    const rock = this._mainStone;\n    const stoneH = this._mainStoneH || 4;\n    const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n    if (!rock.geometry.boundingBox) rock.geometry.computeBoundingBox();\n    const bb = rock.geometry.boundingBox;\n    const geoH = rock.geometry.userData.height || 1;\n    const mouthLocal = new THREE.Vector3(bb.max.x, holeFrac * geoH, 0);\n    const mouthWorld = mouthLocal.clone().applyMatrix4(rock.matrixWorld);\n    const wp = new THREE.Vector3();\n    rock.getWorldPosition(wp);\n    const holeAxisWorld = new THREE.Vector3(Math.cos(rock.rotation.y), 0, -Math.sin(rock.rotation.y));\n    const toCamDir = new THREE.Vector3().subVectors(cam.getWorldPosition(new THREE.Vector3()), wp).normalize();\n    const angDeg = THREE.MathUtils.radToDeg(holeAxisWorld.angleTo(toCamDir));\n    const distCam = wp.distanceTo(cam.getWorldPosition(new THREE.Vector3()));\n    const ndc = mouthWorld.clone().project(cam);\n    const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z > -1 && ndc.z < 1;\n    console.log(\"[taihuCamAimSummary] 主石世界坐标(\" + wp.x.toFixed(2) + \", \" + wp.y.toFixed(2) + \", \" + wp.z.toFixed(2) + \") 孔口坐标(\" + mouthWorld.x.toFixed(2) + \", \" + mouthWorld.y.toFixed(2) + \", \" + mouthWorld.z.toFixed(2) + \") 孔轴-相机视线夹角\" + angDeg.toFixed(1) + \"° 主石距相机\" + distCam.toFixed(2) + \"m 孔口NDC(\" + ndc.x.toFixed(3) + \", \" + ndc.y.toFixed(3) + \") 在画面内=\" + inFrame);\n  }\n\n  /** 运行时周期报出主石孔口 NDC，证明主孔在画面内（零副作用，仅日志）。 */\n  _reportMainStoneNDC() {\n    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n    const rock = this._mainStone;\n    const cams = [];\n    this.scene.traverse((obj) => { if (obj.isCamera) cams.push(obj); });\n    if (cams.length === 0) return;\n    const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n    if (!rock.geometry.boundingBox) rock.geometry.computeBoundingBox();\n    const bb = rock.geometry.boundingBox;\n    const geoH = rock.geometry.userData.height || 1;\n    const mouthLocal = new THREE.Vector3(bb.max.x, holeFrac * geoH, 0);\n    const mouthWorld = mouthLocal.clone().applyMatrix4(rock.matrixWorld);\n    const parts = [];\n    for (const cam of cams) {\n      const ndc = mouthWorld.clone().project(cam);\n      const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z > -1 && ndc.z < 1;\n      parts.push(\"camNDC(\" + ndc.x.toFixed(3) + \",\" + ndc.y.toFixed(3) + \")在画面内=\" + inFrame);\n    }\n    console.log(\"[taihuNDC] 主石孔口世界(\" + mouthWorld.x.toFixed(2) + \",\" + mouthWorld.y.toFixed(2) + \",\" + mouthWorld.z.toFixed(2) + \") \" + parts.join(\" | \"));\n  }\n\n  _buildSnowfall() {\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  update(dt) {\n    this.time += dt;\n    this.waterUniforms.uTime.value = this.time;\n    this._updateGroundFx();\n    this._updateWaterSky(); // 水面天光随昼夜/天气联动（须在降水分支 early return 之前）\n<<<REPLACE>>>\n  update(dt) {\n    this.time += dt;\n    this.waterUniforms.uTime.value = this.time;\n    this._updateGroundFx();\n    this._updateWaterSky(); // 水面天光随昼夜/天气联动（须在降水分支 early return 之前）\n    // 监工：主石相机取景校准（首帧执行一次；TAIHU_CAM_AIM=false 即回滚）\n    if (TAIHU_CAM_AIM && !this._camAimDone) {\n      this._camAimDone = true;\n      this._calibrateMainStone();\n    }\n    // 监工：每 60 帧报一次主石孔口 NDC，证明主孔在画面内\n    this._ndcTick = (this._ndcTick || 0) + 1;\n    if (TAIHU_CAM_AIM && this._ndcTick % 60 === 0) this._reportMainStoneNDC();\n<<<END>>>\n\n自检与待验证（不虚报）：\n- 语法：仅新增常量/方法/日志，未改任何 export 签名；placeStone 参数列表不变；6 个补丁块 SEARCH 均逐字唯一、无反引号模板串/console.log 行。\n- 回滚：TAIHU_CAM_AIM=false 一键还原 g23（主石原位、孔轴朝溪心、无搬石/无 NDC 日志）。\n- 未碰竹子/老虎/相机文件；保留 FAR_RIDGE_V2、WATER_PHASE_WRAP、HOLE_LAST、HOLE_STAND、TAIHU_V4_THIN、TAIHU_MESH_RAY 及青绿渐变/雪斑块。\n- 画面是否\"肉眼见孔\"、运行 ≥120 秒帧率与零新报错：我无法在本机实跑，标记为待验证，需你在正式画境（统一入口网关）确认。\n\n⚠️ 前提声明（按全局规范，不硬凑）：你要求\"先读全景与溪涧两视角相机位置朝向\"，但本轮只提供了 environment.js，我没有相机文件内容。故采用\"运行时 scene.traverse 只读发现相机\"的等价方案——不改相机文件、不编造接口。若你的相机根本未挂入 scene（独立相机对象），traverse 会找不到，此补丁会打印\"未发现相机\"并保持原位；此时请提供相机文件内容或把相机挂到 scene，我再出硬编码精确补丁。请确认相机是否在 scene 内。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -698,6 +698,13 @@\n // TAIHU_MESH_RAY = true  → 沿孔轴对渲染网格三角形发射射线，统计命中数并入 summary。\n // TAIHU_MESH_RAY = false → 跳过网格自检（回滚：仅 SDF 数值，无网格级验证）。\n const TAIHU_MESH_RAY = true;\n+// ── 回滚开关：主石相机取景（监工最高优先级：孔在网格里透空但不在相机画面内/孔轴不对相机视线）──\n+// TAIHU_CAM_AIM = true  → 建场后从场景只读发现相机（traverse isCamera，不碰相机文件），把主石搬到\n+//                         \"所有相机共同视锥内、贴溪岸\"的前景点，主孔轴对准最近相机视线；运行时把孔口\n+//                         投影到屏幕 NDC 报出，证明主孔在画面内。\n+// TAIHU_CAM_AIM = false → 回滚 g23：主石留原组石位置，孔轴只朝溪心（一键还原）。\n+const TAIHU_CAM_AIM = true;\n+const CAM_AIM_NDC_MARGIN = 0.85; // NDC 判定\"稳在画面内\"的阈值（|x|,|y| 均小于该值才算在框内）\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -2194,6 +2201,7 @@\n \n     // 立一块石：s = 底宽，targetH = 总高；一律下沉 1/3 入土（立石生根）\n     // pose: \"lay\" = 横卧于地；{x,z} = 斜倚倾角；null = 端庄直立\n+    let _lastPlacedRock = null; // 监工：最近放置的石引用（供主石相机取景定位）\n     const placeStone = (x, z, s, targetH, geo, mat, pose = null) => {\n       const y = groundHeight(x, z);\n       const sy = targetH / geo.userData.height;\n@@ -2220,6 +2228,7 @@\n       }\n       rock.castShadow = rock.receiveShadow = true;\n       this.scene.add(rock);\n+      _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n       // 顺石面的积雪壳：随机约 3/4 的石有雪，卧石不覆（壳为子节点，随石缩放倾侧）\n       if (pose !== \"lay\" && rand() < 0.75) {\n         const sg = snowCrust(geo, rand);\n@@ -2320,7 +2329,15 @@\n           : main ? null\n           : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n         placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n-        obstacles.push({ x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 });\n+        const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n+        obstacles.push(_obsEntry);\n+        if (main && !this._mainStone) {\n+          // 监工：捕获第一组主石（gs 最大者）引用 + 碰撞圈 + 世界高/底宽，供相机取景搬石与重算湿度色\n+          this._mainStone = _lastPlacedRock;\n+          this._mainStoneObs = _obsEntry;\n+          this._mainStoneH = h;\n+          this._mainStoneS = s;\n+        }\n       }\n     }\n     // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n@@ -2343,6 +2360,116 @@\n     this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n   }\n \n+  /** 主石相机取景校准（监工最高优先级：孔透空但不在相机画面内/孔轴不对相机视线）。\n+   *  从场景只读发现相机（traverse isCamera，不碰相机文件），把主石搬到\"所有相机共同视锥内、\n+   *  贴溪岸\"的前景点，主孔轴对准最近相机视线；报出世界坐标/孔口/夹角/距离/孔口 NDC。\n+   *  回滚：TAIHU_CAM_AIM = false → 直接 return，主石保持 g23 原位、孔轴只朝溪心。 */\n+  _calibrateMainStone() {\n+    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n+    const rock = this._mainStone;\n+    const cams = [];\n+    this.scene.traverse((obj) => { if (obj.isCamera) cams.push(obj); });\n+    if (cams.length === 0) {\n+      console.log(\"[taihuCamAim] 场景内未发现相机（相机未挂入 scene），主石保持原位；需把相机加入 scene 或提供相机文件\");\n+      return;\n+    }\n+    for (const cam of cams) cam.updateMatrixWorld(true);\n+    const stoneH = this._mainStoneH || 4;\n+    // 候选点：沿溪岸采样，要求落在所有相机视锥内（NDC 在框内）\n+    const candidates = [];\n+    for (let t = 0.1; t <= 0.9; t += 0.05) {\n+      const p = streamCurve.getPointAt(t);\n+      const tan = streamCurve.getTangentAt(t);\n+      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n+      const hw = halfWidthAt(t);\n+      for (const sgn of [1, -1]) {\n+        const cx = p.x + side.x * sgn * (hw + 2.0);\n+        const cz = p.z + side.z * sgn * (hw + 2.0);\n+        const cand = new THREE.Vector3(cx, groundHeight(cx, cz), cz);\n+        let inAll = true;\n+        let minDist = Infinity;\n+        for (const cam of cams) {\n+          const ndc = cand.clone().project(cam);\n+          if (Math.abs(ndc.x) > CAM_AIM_NDC_MARGIN || Math.abs(ndc.y) > CAM_AIM_NDC_MARGIN || ndc.z > 1 || ndc.z < -1) { inAll = false; break; }\n+          minDist = Math.min(minDist, cand.distanceTo(cam.getWorldPosition(new THREE.Vector3())));\n+        }\n+        if (inAll) candidates.push({ pos: cand, dist: minDist });\n+      }\n+    }\n+    if (candidates.length === 0) {\n+      console.log(\"[taihuCamAim] 溪岸无相机共同视锥内候选点，主石保持原位\");\n+      return;\n+    }\n+    // 选距相机最近（前景）的点\n+    candidates.sort((a, b) => a.dist - b.dist);\n+    const target = candidates[0].pos;\n+    // 搬石 + 重算湿度色（世界矩阵落定后）\n+    const gy = groundHeight(target.x, target.z);\n+    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n+    if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n+    rock.updateWorldMatrix(true, false);\n+    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n+    // 主孔轴对准最近相机视线（水平投影）：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)\n+    let nearestCam = cams[0], nearestDist = Infinity;\n+    for (const cam of cams) {\n+      const d = cam.getWorldPosition(new THREE.Vector3()).distanceTo(rock.position);\n+      if (d < nearestDist) { nearestDist = d; nearestCam = cam; }\n+    }\n+    const camPos = nearestCam.getWorldPosition(new THREE.Vector3());\n+    const toCam = new THREE.Vector3().subVectors(camPos, rock.position);\n+    toCam.y = 0;\n+    if (toCam.lengthSq() > 1e-6) {\n+      toCam.normalize();\n+      rock.rotation.y = Math.atan2(-toCam.z, toCam.x);\n+    }\n+    rock.updateWorldMatrix(true, false);\n+    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n+    this._reportMainStoneSummary(nearestCam);\n+  }\n+\n+  /** 主石取景 summary：世界坐标/孔口坐标/孔轴-相机视线夹角/距相机距离/孔口 NDC。 */\n+  _reportMainStoneSummary(cam) {\n+    const rock = this._mainStone;\n+    const stoneH = this._mainStoneH || 4;\n+    const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n+    if (!rock.geometry.boundingBox) rock.geometry.computeBoundingBox();\n+    const bb = rock.geometry.boundingBox;\n+    const geoH = rock.geometry.userData.height || 1;\n+    const mouthLocal = new THREE.Vector3(bb.max.x, holeFrac * geoH, 0);\n+    const mouthWorld = mouthLocal.clone().applyMatrix4(rock.matrixWorld);\n+    const wp = new THREE.Vector3();\n+    rock.getWorldPosition(wp);\n+    const holeAxisWorld = new THREE.Vector3(Math.cos(rock.rotation.y), 0, -Math.sin(rock.rotation.y));\n+    const toCamDir = new THREE.Vector3().subVectors(cam.getWorldPosition(new THREE.Vector3()), wp).normalize();\n+    const angDeg = THREE.MathUtils.radToDeg(holeAxisWorld.angleTo(toCamDir));\n+    const distCam = wp.distanceTo(cam.getWorldPosition(new THREE.Vector3()));\n+    const ndc = mouthWorld.clone().project(cam);\n+    const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z > -1 && ndc.z < 1;\n+    console.log(\"[taihuCamAimSummary] 主石世界坐标(\" + wp.x.toFixed(2) + \", \" + wp.y.toFixed(2) + \", \" + wp.z.toFixed(2) + \") 孔口坐标(\" + mouthWorld.x.toFixed(2) + \", \" + mouthWorld.y.toFixed(2) + \", \" + mouthWorld.z.toFixed(2) + \") 孔轴-相机视线夹角\" + angDeg.toFixed(1) + \"° 主石距相机\" + distCam.toFixed(2) + \"m 孔口NDC(\" + ndc.x.toFixed(3) + \", \" + ndc.y.toFixed(3) + \") 在画面内=\" + inFrame);\n+  }\n+\n+  /** 运行时周期报出主石孔口 NDC，证明主孔在画面内（零副作用，仅日志）。 */\n+  _reportMainStoneNDC() {\n+    if (!TAIHU_CAM_AIM || !this._mainStone) return;\n+    const rock = this._mainStone;\n+    const cams = [];\n+    this.scene.traverse((obj) => { if (obj.isCamera) cams.push(obj); });\n+    if (cams.length === 0) return;\n+    const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n+    if (!rock.geometry.boundingBox) rock.geometry.computeBoundingBox();\n+    const bb = rock.geometry.boundingBox;\n+    const geoH = rock.geometry.userData.height || 1;\n+    const mouthLocal = new THREE.Vector3(bb.max.x, holeFrac * geoH, 0);\n+    const mouthWorld = mouthLocal.clone().applyMatrix4(rock.matrixWorld);\n+    const parts = [];\n+    for (const cam of cams) {\n+      const ndc = mouthWorld.clone().project(cam);\n+      const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z > -1 && ndc.z < 1;\n+      parts.push(\"camNDC(\" + ndc.x.toFixed(3) + \",\" + ndc.y.toFixed(3) + \")在画面内=\" + inFrame);\n+    }\n+    console.log(\"[taihuNDC] 主石孔口世界(\" + mouthWorld.x.toFixed(2) + \",\" + mouthWorld.y.toFixed(2) + \",\" + mouthWorld.z.toFixed(2) + \") \" + parts.join(\" | \"));\n+  }\n+\n   _buildSnowfall() {\n     const COUNT = 1600;\n     this.snowCount = COUNT;\n@@ -2476,6 +2603,14 @@\n     this.waterUniforms.uTime.value = this.time;\n     this._updateGroundFx();\n     this._updateWaterSky(); // 水面天光随昼夜/天气联动（须在降水分支 early return 之前）\n+    // 监工：主石相机取景校准（首帧执行一次；TAIHU_CAM_AIM=false 即回滚）\n+    if (TAIHU_CAM_AIM && !this._camAimDone) {\n+      this._camAimDone = true;\n+      this._calibrateMainStone();\n+    }\n+    // 监工：每 60 帧报一次主石孔口 NDC，证明主孔在画面内\n+    this._ndcTick = (this._ndcTick || 0) + 1;\n+    if (TAIHU_CAM_AIM && this._ndcTick % 60 === 0) this._reportMainStoneNDC();\n     // 足下涟漪年龄推进 + 强度自然衰减\n     const fr = this.waterUniforms.uFootRipples?.value;\n     if (fr) {\n",
+  "summary": "PLAN（7 行）：\n1. 根因：主石(6,-28)不在两视角相机共同视锥前景，孔轴只朝溪心未对相机视线。\n2. 只改 environment.js：新增 TAIHU_CAM_AIM 开关；运行时 scene.traverse 只读发现相机（不碰相机文件）。\n3. 捕获主石引用，搬到\"所有相机共同视锥内、贴溪岸\"的前景点，主孔轴对准最近相机视线。\n4. summary 报主石世界坐标/孔口坐标/孔轴-相机视线夹角/距相机距离；每 60 帧把孔口投影到 NDC 报出证明在画面内。\n5. 保留全部既有开关与青绿渐变/雪斑/FAR_RIDGE_V2/WATER_PHASE_WRAP/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY；不碰竹子/老虎。\n6. 回滚：TAIHU_CAM_AIM=false 一键还原 g23（主石原位、孔轴朝溪心、无 NDC 日志）。\n7. 局限：相机须挂入 scene 才能被 traverse 发现；否则打印提示并保持原位（需相机文件才能硬编码）。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "监工2026-12-14晋升g23正式画境验收未过:网格射线主石(6,-28)H6.14 W4.20距溪2.14命中[0,0,0]透空3/3,孔径石高0.47,运行>120秒仅已知3个404;但黎明全景/辰时溪涧近景/巳时全景+前景石裁剪均未见透空孔透景,画面里石头仍青绿团块小丘雪斑在顶,主石不在全景/溪涧画面前景内。网格透空不等于相机看得见。",
+  "notes": "监工最高优先级:只动frontend/js/environment.js。真因方向:孔在网格里透空但不在相机画面内/孔轴不对相机视线。先读全景与溪涧两视角相机位置朝向(只读引用,不得改相机文件),把一块主太湖石放进全景和溪涧两画面共同可见的溪畔前景,主孔轴对准相机视线方向(不是只对溪心),summary报主石世界坐标/孔口坐标/孔轴与相机视线夹角/主石距相机距离,并在运行时把孔口投影到屏幕NDC坐标报出证明在画面内。主石瘦高深皱青绿切面墨边,主孔直径>=石高0.35,孔内见孔后背景,配石2孔。保留青绿渐变/雪斑块/FAR_RIDGE_V2远山三层/WATER_PHASE_WRAP水波纹/HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY与回滚开关,禁环面拼凑隐式场出孔。不碰竹子Claude版枝叶雪<=0.09/老虎。补丁块<=8,SEARCH逐字唯一,严禁反引号模板串console.log行进SEARCH。改完自跑正式画境>=120秒报帧率零新报错。不要测试网页,走统一入口网关,禁止直连8081。",
+  "previewUrl": "/frontend/evo/environment-g24-mxn5wj1y/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g23-mxn5b8kq/tiger.html",
+  "createdAt": "2026-12-14T11:01:05.014Z",
+  "finishedAt": "2026-12-14T11:09:17.953Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 114414
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 136,
+      "removed": 1,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T11:24:24.245Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxn6qipg"
+  }
+}

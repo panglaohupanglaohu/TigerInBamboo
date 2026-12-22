@@ -1,13 +1,14 @@
+import {riderScale} from './dragonJourney.js';
 // 龙纛队的可见形象。战斗逻辑仍是 REA 单位；这里给每个 REA 单位挂一个模型，每帧跟随位置，
 // 并让 vendor battle.js 跳过该单位的方块画法（u.tmRig）。
-// 2026-12-08 用户：龙纛下压改为 10 骑——宋式金甲骑士跨莫西斯湖造型的披锦战马（dragonSoldier.createDragonCavalry）。
+// 2026-12-08 用户：龙纛下压改为 18 骑——唐式骑士与披甲战马（dragonSoldier.createDragonCavalry）。
 // 步兵形象（createDragonSoldier）保留，`createDragonRig(stage, kind, { mounted: false })` 可取回。
 import * as THREE from 'three';
 import { createDragonSoldier, createDragonCavalry, animateDragonCavalry } from './dragonSoldier.js?v=cav-r1';
 import { SOLDIER_HEIGHT_M } from '../rea/reaBattleStage.js?v=smoke-r7';
 
 const DRAGON_SCALE = 3;        // 用户指定：步兵放大 3 倍
-const CAVALRY_SCALE = 2.4;     // 骑士身高倍率：人马合计高约 3.0/2.1 × 2.4 × 1.2 ≈ 4.1 m，与原 3.6 m 步兵同一视觉量级
+const CAVALRY_SCALE = 2.4*riderScale;
 
 /** kind: 'pike' | 'foot' | 'bow'。返回已加进 stage.anchor 的模型（初始隐藏）。 */
 export function createDragonRig(stage, kind, { mounted = true } = {}) {
@@ -17,7 +18,16 @@ export function createDragonRig(stage, kind, { mounted = true } = {}) {
   else { const box = new THREE.Box3().setFromObject(root); k = (DRAGON_SCALE * SOLDIER_HEIGHT_M / stage.scale) / Math.max(1e-6, box.max.y - box.min.y); }
   root.scale.setScalar(k);
   root.name = `dragon-rig-${kind}`;
-  root.traverse((o) => { o.frustumCulled = false; });
+  // warpMaterials binds uniforms to one stage. Never patch the shared patrol templates.
+  const materials=stage.riderMaterials??=new Map();
+  function local(m){
+    if(!materials.has(m))materials.set(m,m.clone());
+    return materials.get(m);
+  }
+  root.traverse(o=>{
+    o.frustumCulled=false;
+    if(o.material)o.material=Array.isArray(o.material)?o.material.map(local):local(o.material);
+  });
   root.userData.rig = { mounted, k, x: null, z: null, t: 0, speed: 0, face: null };
   stage.anchor.add(root);
   root.visible = false;
@@ -37,7 +47,8 @@ export function syncDragonRig(stage, u) {
   const r = u.tmRig; if (!r) return;
   const vo = stage.view.visualOffset ? stage.view.visualOffset(u.x, u.z) : 0, rig = r.userData.rig;
   r.visible = true;
-  r.position.set(u.x, (u.y || 0) + vo, u.z);
+  const surface=rig?.mounted&&!u.onBoat&&!u.fall ? stage.exactAt?.(u.x,u.z) : null;
+  r.position.set(u.x, Number.isFinite(surface)?surface:(u.y || 0) + vo, u.z);
   if (!rig?.mounted) { r.rotation.set(u.dead ? Math.PI / 2 : 0, u.face || 0, 0, 'YXZ'); return; }
   const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0.001, now - (rig.t || now))); rig.t = now;
   if (rig.x != null) { const v = Math.hypot(u.x - rig.x, u.z - rig.z) / dt; rig.speed += (v - rig.speed) * Math.min(1, dt * 6); }
@@ -56,4 +67,43 @@ export function syncDragonRig(stage, u) {
     rig.recoil = Math.max(0, (rig.recoil || 0) - dt * 4);
     c.rider.rotation.x += rig.recoil * 0.2;
   }
+}
+
+// Aim at the rendered riders, not the quantized navigation floors. Check the
+// centre and both wings and tilt above occluders without changing orbit yaw.
+export function frameRiders(stage,units,cam,dt,view){
+  if(!units.length)return false;
+  const pts=units.map(u=>{
+    const y=u.tmRig?.position.y??(u.y+stage.view.visualOffset(u.x,u.z));
+    return stage.toWorld(u.x,y+(u.tmRig?2.1*riderScale:.7)/stage.scale,u.z);
+  });
+  const at=pts.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1/pts.length);
+  const up=at.clone().normalize();
+  const direction=stage.north.clone().applyAxisAngle(up,view.yaw);
+  direction.addScaledVector(up,-up.dot(direction)).normalize();
+  const span=Math.max(...pts.map(p=>p.distanceTo(at)))+2.6;
+  const half=Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect));
+  const r=Math.max(14,span/Math.sin(half))*view.zoom*(view.mode==='overview'?1.2:1);
+  const eye=p=>at.clone().addScaledVector(up,Math.sin(p)*r).addScaledVector(direction,Math.cos(p)*r);
+  const state=stage.riderCamera??={timer:0,lift:0};
+  state.timer-=dt;
+  if(state.timer<=0&&view.sight){
+    state.timer=.4;
+    const ignore=m=>{for(let o=m;o;o=o.parent)if(o===stage.anchor)return true;return false;};
+    const across=up.clone().cross(direction);
+    pts.sort((a,b)=>a.dot(across)-b.dot(across));
+    const sample=[pts[0],pts[pts.length>>1],pts.at(-1)];
+    let best=Infinity;
+    for(const pitch of [view.pitch,Math.max(view.pitch,1),Math.max(view.pitch,1.36)]){
+      const pos=eye(pitch);
+      const hits=sample.filter(p=>view.sight(p,pos,ignore)!=null).length;
+      if(hits<best){best=hits;state.goal=pitch-view.pitch;}
+      if(!best)break;
+    }
+    if(!state.ready){state.lift=state.goal;state.ready=true;}
+  }
+  state.lift+=((state.goal||0)-state.lift)*(1-Math.exp(-dt*6));
+  cam.up.copy(up);cam.position.copy(eye(Math.min(1.42,view.pitch+state.lift)));
+  cam.lookAt(at);cam.updateMatrixWorld(true);
+  return true;
 }

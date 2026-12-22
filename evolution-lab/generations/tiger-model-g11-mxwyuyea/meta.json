@@ -1,0 +1,91 @@
+{
+  "genId": "tiger-model-g11-mxwyuyea",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-4",
+  "gen": 11,
+  "parent": "tiger-model-g7-mxkm8cqb",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T07:41:36.034Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T07:41:36.035Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T07:41:36.035Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T07:41:36.036Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T07:41:36.036Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T07:46:25.017Z",
+      "msg": "failed: BLOCKED: 旧卡前提已不成立——moebiusTiger.js 默认 TIGER_GAIT_MODE='ik'，已有 knee 两段 IK，诊断引文仅存于 legacy 回滚分支；可见 V3 腿由 tigerSkinV3.js/tigerTargetV1.js 驱动，stance 锁定数学已在 tigerCoralGait.js 的 sampleTigerWalk 中实现，根节点位移与相位耦合在 js/tiger.js；上述生效文件未提供且不在可写范围，改占位树还会触发 tigerAnatomy 校验失败。正确文件：frontend/assets/swampTiger/tigerSkinV3.js（及 tigerTargetV1.js、js/tiger.js）。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-model-4",
+    "dimension": "skeleton",
+    "title": "腿只有髋部单轴正弦摆，无膝关节与触地锁定，脚掌走圆弧",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "updateTiger",
+      "quote": "legs[0].rotation.x = rest.legs[0].x + swing;"
+    },
+    "why_wrong": "legSlots 里每条腿是 Group→upper(圆柱)→paw 的刚性两段，只有髋一个自由度，rotation.x=±0.28 的对称正弦使足端沿圆弧运动： stance 期脚会向后\"拖\"（无地面锁定→滑步），swing 期没有抬脚（脚掌擦地）。代码里那段 `leg.position.y = rest.legPositions[i].y + Math.max(0,-footMinY-...)` 只是把穿地的腿整根上抬，属于症状治疗，会让髋部随步态上下抽动。猫科走步是肩/肘/腕、髋/膝/踝三节链，stance 期足端世界坐标静止。",
+    "goal": "四足有膝/踝弯曲、stance 期足端锁定不滑步、swing 期主动抬脚。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel / updateTiger",
+      "approach": "1) 腿结构改为 leg(hip)→knee(Group, y=-THIGH_H)→paw，knee 作为可旋转枢轴；2) updateTiger 中用相位 φ=walkPhase+i*π（对角步态保留），髋角 = A_h·sin(φ)，膝角 = A_k·(1-cos(φ))/2 且前后腿符号不同（前腿肘后屈、后腿踝前屈）；3) 加解析 two-bone IK：给定目标足端 local (x, y=0 或 swing 抬升 h·max(0,sin(φ+π/2)), z=hipZ - stride·sin(φ))，用余弦定理解 hip/knee 角，替换现在的直接 rotation.x 赋值；4) stance 期（sin(φ)<0）把足端 z 固定在触地世界点，消除滑步；5) 删除现有 footMinY 上抬 hack，改由 IK 目标 y 控制。"
+    },
+    "visible_effect": "腿出现明显的肘/膝折角，脚掌落地后\"钉\"在地上不再打滑，抬腿时能看见脚掌离地；侧面看步态从钟摆变成真正的行走。",
+    "priority": 1,
+    "risk": "IK 会改变 rest.footPoints 与 V3 蒙皮 drive 的输入，需同步 refreshTigerFootGeometry；回滚点：保留旧 swing 分支，用 userData.gaitMode='legacy' 切换。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-model-4: 腿只有髋部单轴正弦摆，无膝关节与触地锁定，脚掌走圆弧。只在当前线上父本 tiger-model-g7-mxkm8cqb 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-model-g11-mxwyuyea/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-model-g7-mxkm8cqb/tiger.html",
+  "createdAt": "2026-12-21T07:41:36.034Z",
+  "finishedAt": "2026-12-21T07:46:25.017Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 44883
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18687
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "error": "BLOCKED: 旧卡前提已不成立——moebiusTiger.js 默认 TIGER_GAIT_MODE='ik'，已有 knee 两段 IK，诊断引文仅存于 legacy 回滚分支；可见 V3 腿由 tigerSkinV3.js/tigerTargetV1.js 驱动，stance 锁定数学已在 tigerCoralGait.js 的 sampleTigerWalk 中实现，根节点位移与相位耦合在 js/tiger.js；上述生效文件未提供且不在可写范围，改占位树还会触发 tigerAnatomy 校验失败。正确文件：frontend/assets/swampTiger/tigerSkinV3.js（及 tigerTargetV1.js、js/tiger.js）。"
+}

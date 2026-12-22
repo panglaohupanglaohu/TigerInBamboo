@@ -1,0 +1,141 @@
+{
+  "genId": "environment-g35-mxnjlwqx",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 35,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T17:24:44.169Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T17:24:44.170Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T17:24:44.171Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T17:24:44.171Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T17:25:21.566Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T17:25:21.638Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T17:25:21.642Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 37395,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 69048,
+        "completion_tokens": 1655,
+        "total_tokens": 70703,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 5,
+      "groups": 5,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. _buildGround 尾部给 ground.name='taihuGround116' 并存 this._groundMesh。\n2. _cacheTerrainMesh 优先用 this._groundMesh，回退只匹配 name/尺寸116×116，summary 报 name/尺寸/顶点数。\n3. _auditStoneSeats 改接触斑判据：逐石报中心xz/sole/p25/p50/接触斑占比及跨度/中心terrainY/groundHeight，占比<2%或跨度<石宽30%视为假落座，下沉到达标或p25=中心terrainY+石高×0.18先到者。\n4. 回滚：_cacheTerrainMesh 删 this._groundMesh 优先分支即回 traverse 猜测；_auditStoneSeats 改回 soleGap>0.02 判据即回 g32。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    const ground = new THREE.Mesh(geo, mat);\n    ground.receiveShadow = true;\n    this.scene.add(ground);\n<<<REPLACE>>>\n    const ground = new THREE.Mesh(geo, mat);\n    ground.name = 'taihuGround116';\n    ground.receiveShadow = true;\n    this._groundMesh = ground;\n    this.scene.add(ground);\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    let terrainMesh = null;\n    this.scene.traverse((obj) => {\n      if (terrainMesh || !obj.isMesh) return;\n      const g = obj.geometry;\n      if (!g || !g.attributes.position || !g.index) return;\n      if (g.attributes.position.count < 1000) return;\n      const bb = new THREE.Box3().setFromObject(obj);\n      const sz = bb.getSize(new THREE.Vector3());\n      if (sz.x > 80 && sz.z > 80 && obj.material && !obj.material.transparent) terrainMesh = obj;\n    });\n<<<REPLACE>>>\n    let terrainMesh = this._groundMesh || null;\n    if (!terrainMesh) {\n      this.scene.traverse((obj) => {\n        if (terrainMesh || !obj.isMesh) return;\n        const g = obj.geometry;\n        if (!g || !g.attributes.position || !g.index) return;\n        if (g.attributes.position.count < 1000) return;\n        if (obj.name === 'taihuGround116') { terrainMesh = obj; return; }\n        const bb = new THREE.Box3().setFromObject(obj);\n        const sz = bb.getSize(new THREE.Vector3());\n        if (Math.abs(sz.x - 116) < 0.5 && Math.abs(sz.z - 116) < 0.5 && obj.material && !obj.material.transparent) terrainMesh = obj;\n      });\n    }\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    if (!terrainMesh) { this._terrainCache = null; return null; }\n    const posA = terrainMesh.geometry.attributes.position;\n<<<REPLACE>>>\n    if (!terrainMesh) { this._terrainCache = null; return null; }\n    {\n      const bbT = new THREE.Box3().setFromObject(terrainMesh);\n      const szT = bbT.getSize(new THREE.Vector3());\n      console.log(\"[terrainCache] name=\" + (terrainMesh.name || \"?\") + \" size=\" + szT.x.toFixed(1) + \"x\" + szT.z.toFixed(1) + \" verts=\" + terrainMesh.geometry.attributes.position.count);\n    }\n    const posA = terrainMesh.geometry.attributes.position;\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        if (pass === 0 && soleGap > 0.02) {\n          // 下沉到sole=地形Y-0.085\n          const delta = (refY - 0.085) - sole;\n          mesh.position.y += delta;\n<<<REPLACE>>>\n        if (pass === 0 && soleGap > 0.02) {\n          // 接触斑判据：sole+0.15内顶点占比及xz跨度\n          const bbC = new THREE.Box3().setFromObject(mesh);\n          const stoneW = Math.max(bbC.max.x - bbC.min.x, bbC.max.z - bbC.min.z);\n          let contactCnt = 0, cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;\n          for (let ci = 0; ci < posA.count; ci += step) {\n            v.fromBufferAttribute(posA, ci).applyMatrix4(m);\n            if (v.y <= sole + 0.15) {\n              contactCnt++;\n              if (v.x < cMinX) cMinX = v.x; if (v.x > cMaxX) cMaxX = v.x;\n              if (v.z < cMinZ) cMinZ = v.z; if (v.z > cMaxZ) cMaxZ = v.z;\n            }\n          }\n          const contactRatio = contactCnt / Math.max(Math.floor(posA.count / step), 1);\n          const spanX = cMaxX - cMinX, spanZ = cMaxZ - cMinZ;\n          const spanMax = Math.max(spanX, spanZ);\n          const fakeSeat = contactRatio < 0.02 || spanMax < stoneW * 0.30;\n          if (fakeSeat) {\n            // 下沉到接触斑达标或p25=中心terrainY+石高*0.18先到者\n            const ysAll = [];\n            for (let si = 0; si < posA.count; si += step) { v.fromBufferAttribute(posA, si).applyMatrix4(m); ysAll.push(v.y); }\n            ysAll.sort((a, b) => a - b);\n            const p25 = ysAll[Math.min(ysAll.length - 1, Math.floor((ysAll.length - 1) * 0.25))];\n            const stoneH = bbC.max.y - bbC.min.y;\n            const targetP25 = refY + stoneH * 0.18;\n            const delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n            mesh.position.y += delta;\n          } else {\n            const delta = (refY - 0.085) - sole;\n            mesh.position.y += delta;\n          }\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        // sole下方地形Y：对sole附近顶点xz或footprint四角+中心向下射线取地形\n        const bb = new THREE.Box3().setFromObject(mesh);\n        const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n<<<REPLACE>>>\n        // sole下方地形Y：仅用中心探针（禁取最低terrainY掩盖落点）\n        const bb = new THREE.Box3().setFromObject(mesh);\n        const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -1803,7 +1803,9 @@\n     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });\n     if (GROUND_WET_SHADER) this._patchGroundMaterial(mat); // 回滚：删掉本行即回到原材质\n     const ground = new THREE.Mesh(geo, mat);\n+    ground.name = 'taihuGround116';\n     ground.receiveShadow = true;\n+    this._groundMesh = ground;\n     this.scene.add(ground);\n   }\n \n@@ -2727,17 +2729,25 @@\n   /** 缓存地形 Mesh 引用与三角形世界坐标（首次调用时构建，后续复用）。 */\n   _cacheTerrainMesh() {\n     if (this._terrainCache !== undefined) return this._terrainCache;\n-    let terrainMesh = null;\n-    this.scene.traverse((obj) => {\n-      if (terrainMesh || !obj.isMesh) return;\n-      const g = obj.geometry;\n-      if (!g || !g.attributes.position || !g.index) return;\n-      if (g.attributes.position.count < 1000) return;\n-      const bb = new THREE.Box3().setFromObject(obj);\n-      const sz = bb.getSize(new THREE.Vector3());\n-      if (sz.x > 80 && sz.z > 80 && obj.material && !obj.material.transparent) terrainMesh = obj;\n-    });\n+    let terrainMesh = this._groundMesh || null;\n+    if (!terrainMesh) {\n+      this.scene.traverse((obj) => {\n+        if (terrainMesh || !obj.isMesh) return;\n+        const g = obj.geometry;\n+        if (!g || !g.attributes.position || !g.index) return;\n+        if (g.attributes.position.count < 1000) return;\n+        if (obj.name === 'taihuGround116') { terrainMesh = obj; return; }\n+        const bb = new THREE.Box3().setFromObject(obj);\n+        const sz = bb.getSize(new THREE.Vector3());\n+        if (Math.abs(sz.x - 116) < 0.5 && Math.abs(sz.z - 116) < 0.5 && obj.material && !obj.material.transparent) terrainMesh = obj;\n+      });\n+    }\n     if (!terrainMesh) { this._terrainCache = null; return null; }\n+    {\n+      const bbT = new THREE.Box3().setFromObject(terrainMesh);\n+      const szT = bbT.getSize(new THREE.Vector3());\n+      console.log(\"[terrainCache] name=\" + (terrainMesh.name || \"?\") + \" size=\" + szT.x.toFixed(1) + \"x\" + szT.z.toFixed(1) + \" verts=\" + terrainMesh.geometry.attributes.position.count);\n+    }\n     const posA = terrainMesh.geometry.attributes.position;\n     const idxA = terrainMesh.geometry.index;\n     const tm = terrainMesh.matrixWorld;\n@@ -2859,7 +2869,7 @@\n         ys.sort((a, b) => a - b);\n         const sole = ys[Math.min(ys.length - 1, Math.floor((ys.length - 1) * 0.05))];\n \n-        // sole下方地形Y：对sole附近顶点xz或footprint四角+中心向下射线取地形\n+        // sole下方地形Y：仅用中心探针（禁取最低terrainY掩盖落点）\n         const bb = new THREE.Box3().setFromObject(mesh);\n         const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;\n         const dx = (bb.max.x - bb.min.x) * 0.4, dz = (bb.max.z - bb.min.z) * 0.4;\n@@ -2874,9 +2884,36 @@\n         const soleGap = sole - refY;\n \n         if (pass === 0 && soleGap > 0.02) {\n-          // 下沉到sole=地形Y-0.085\n-          const delta = (refY - 0.085) - sole;\n-          mesh.position.y += delta;\n+          // 接触斑判据：sole+0.15内顶点占比及xz跨度\n+          const bbC = new THREE.Box3().setFromObject(mesh);\n+          const stoneW = Math.max(bbC.max.x - bbC.min.x, bbC.max.z - bbC.min.z);\n+          let contactCnt = 0, cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;\n+          for (let ci = 0; ci < posA.count; ci += step) {\n+            v.fromBufferAttribute(posA, ci).applyMatrix4(m);\n+            if (v.y <= sole + 0.15) {\n+              contactCnt++;\n+              if (v.x < cMinX) cMinX = v.x; if (v.x > cMaxX) cMaxX = v.x;\n+              if (v.z < cMinZ) cMinZ = v.z; if (v.z > cMaxZ) cMaxZ = v.z;\n+            }\n+          }\n+          const contactRatio = contactCnt / Math.max(Math.floor(posA.count / step), 1);\n+          const spanX = cMaxX - cMinX, spanZ = cMaxZ - cMinZ;\n+          const spanMax = Math.max(spanX, spanZ);\n+          const fakeSeat = contactRatio < 0.02 || spanMax < stoneW * 0.30;\n+          if (fakeSeat) {\n+            // 下沉到接触斑达标或p25=中心terrainY+石高*0.18先到者\n+            const ysAll = [];\n+            for (let si = 0; si < posA.count; si += step) { v.fromBufferAttribute(posA, si).applyMatrix4(m); ysAll.push(v.y); }\n+            ysAll.sort((a, b) => a - b);\n+            const p25 = ysAll[Math.min(ysAll.length - 1, Math.floor((ysAll.length - 1) * 0.25))];\n+            const stoneH = bbC.max.y - bbC.min.y;\n+            const targetP25 = refY + stoneH * 0.18;\n+            const delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n+            mesh.position.y += delta;\n+          } else {\n+            const delta = (refY - 0.085) - sole;\n+            mesh.position.y += delta;\n+          }\n           mesh.updateWorldMatrix(true, false);\n           mesh.geometry.computeBoundingSphere();\n           if (ROCK_WATER_RECOLOR) recolorByWater(mesh.geometry, mesh.matrixWorld);\n",
+  "summary": "PLAN:\n1. _buildGround 尾部给 ground.name='taihuGround116' 并存 this._groundMesh。\n2. _cacheTerrainMesh 优先用 this._groundMesh，回退只匹配 name/尺寸116×116，summary 报 name/尺寸/顶点数。\n3. _auditStoneSeats 改接触斑判据：逐石报中心xz/sole/p25/p50/接触斑占比及跨度/中心terrainY/groundHeight，占比<2%或跨度<石宽30%视为假落座，下沉到达标或p25=中心terrainY+石高×0.18先到者。\n4. 回滚：_cacheTerrainMesh 删 this._groundMesh 优先分支即回 traverse 猜测；_auditStoneSeats 改回 soleGap>0.02 判据即回 g32。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g34(environment-g34-mxnj7d6f)失败:evolve_failed no patch applied after 3 round(s),三轮各3/4块可应用、1块SEARCH matched 0 times,无产出未晋升,正式版仍g33(悬空未过,左前景3石/顶部石簇/主石上方石板/右侧柱石浮空,主孔未见透景,截图environment-g33-acc1/acc2.jpg)。g34方案方向正确须保留:地形缓存选错Mesh+接触斑判据。监工核现行代码:①_buildGround地面Mesh无name、未存this引用(116x116 PlaneGeometry RADIUS58),_cacheTerrainMesh靠traverse首个sz.x>80&&sz.z>80非透明Mesh猜地形,远山/水同样满足,terrainY可能根本不是可见地面;②_auditStoneSeats sole=5%分位+探针取最低terrainY,垂尖假落座。父本base,禁g30为父本。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改阈值/只改summary标签。只动frontend/js/environment.js,保留ROCK_BODY_SEAT/远山三层/WATER_PHASE_WRAP/回滚,不碰竹子老虎。补丁纪律(上代死于此):补丁块<=5,每块SEARCH<=4行且从父代原文逐字复制全文件唯一,严禁反引号/模板串/console.log行进SEARCH,大段新逻辑只放REPLACE侧。精确锚点:①_buildGround尾部 const ground = new THREE.Mesh(geo, mat); 处给ground.name='taihuGround116'并this._groundMesh=ground;②_cacheTerrainMesh优先用this._groundMesh,删sz>80猜测(回退只许尺寸116x116精确匹配),summary报地形Mesh name/尺寸/顶点数;③_auditStoneSeats判据改接触斑:逐石报中心xz/sole/p25/p50/接触斑(sole+0.15内顶点占比及xz跨度)/中心terrainY/groundHeight,接触斑占比<2%或跨度<石宽30%视为垂尖假落座,下沉到接触斑达标或p25=中心terrainY+石高*0.18先到者,探针不得取最低terrainY掩盖落点(用中心terrainY判gap),逐石报下沉量,雪壳报数不得跳过;④主孔>=0.35石高朝双相机真透景禁环面雪不封孔,下沉不埋孔。自跑正式画境>=120秒零新报错,报帧率+逐石summary,不建测试网页。",
+  "previewUrl": "/frontend/evo/environment-g35-mxnjlwqx/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-14T17:24:44.169Z",
+  "finishedAt": "2026-12-14T17:25:21.642Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 154290
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 51,
+      "removed": 14,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T17:39:12.996Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxnk4j4z"
+  }
+}

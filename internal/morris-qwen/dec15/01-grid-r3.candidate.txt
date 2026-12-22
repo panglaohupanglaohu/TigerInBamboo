@@ -1,0 +1,120 @@
+const V='1.0';
+function buildGrid({bounds=[-76,76],res=1}={}){
+  if(!Array.isArray(bounds)||bounds.length<2)throw new Error('bounds');
+  const[x0,x1]=bounds;if(!(x1>x0))throw new Error('range');
+  if(!Number.isFinite(res)||res<1||!Number.isInteger(res))throw new Error('res');
+  const h=(x1-x0)/2,cx=(x0+x1)/2,cz=(x1+x0)/2;
+  const s=(h/res)*2/Math.sqrt(3),r=res+1,nr=2*r+1;
+  const vz=new Float64Array(nr);for(let i=0;i<nr;i++)vz[i]=cz-h+i*s*Math.sqrt(3)/2;
+  const vx=[],vy=[];
+  for(let ri=0;ri<nr;ri++){const o=ri&1,c=Math.floor(ri/2),n=c+1;
+    for(let ci=0;ci<=n;ci++)vx.push(cx-h+(c+(o?.5:0))*s,undefined);
+    vy.push(n+1);}
+  let off=0;const idx=[];for(let ri=0;ri<nr;ri++){idx.push(off);off+=vy[ri];}
+  for(let i=0;i<vx.length;i++)if(vx[i]===undefined)vx[i]=cx-h+(Math.floor(i-idx[Math.floor((i>=idx.length?nr-1:0))])+(0))*s;
+  // rebuild vx properly
+  const vxA=[];off=0;for(let ri=0;ri<nr;ri++){const o=ri&1,c=Math.floor(ri/2),n=c+1;
+    for(let ci=0;ci<=n;ci++)vxA.push(cx-h+(c+(o?.5:0))*s);off+=n+1;}
+  const px=new Float64Array(vxA),pz=vz.slice();
+  const faces=[],fv=[];
+  for(let ri=0;ri<nr-1;ri++){const o=ri&1,n=Math.floor(ri/2)+1,ro=(ri+1)&1,rn=Math.floor((ri+1)/2)+1;
+    if(o===0){for(let ci=0;ci<n;ci++){const a=idx[ri]+ci,b=idx[ri]+ci+1,c=idx[ri+1]+ci,d=idx[ri+1]+ci+1;
+      fv.push([a,b,c],[b,d,c]);}
+      const a=idx[ri]+n,b=idx[ri+1]+n;if(px[b]>px[a])fv.push([a,b,nr>0?idx[ri+1]+rn-1:a]);else fv.push([a,b,idx[ri+1]+rn-1]);}
+    else{for(let ci=0;ci<n;ci++){const a=idx[ri]+ci,b=idx[ri]+ci+1,c=idx[ri+1]+ci,d=idx[ri+1]+ci+1;
+      fv.push([a,b,d],[a,d,c]);}
+      const a=idx[ri],b=idx[ri+1];if(px[b]>px[a])fv.push([a,b,idx[ri+1]]);else fv.push([a,b,idx[ri+1]+rn-1]);}}
+  // filter valid upward faces
+  for(const[a,b,c]of fv){const ax=px[a],az=pz[a],bx=px[b],bz=pz[b],cx2=px[c],cz2=pz[c];
+    if((bx-ax)*(cz2-az)-(bz-az)*(cx2-ax)<0)faces.push({id:faces.length,v0:a,v1:b,v2:c});}
+  const nv=px.length,nf=faces.length;
+  // neighbors
+  const eMap=new Map();const addE=(a,b)=>{const k=a<b?a*1e7+b:b*1e7+a;if(!eMap.has(k))eMap.set(k,[]);eMap.get(k).push([a,b]);};
+  for(const f of faces){addE(f.v0,f.v1);addE(f.v1,f.v2);addE(f.v2,f.v0);}
+  const nb=Array.from({length:nf},()=>new Set());
+  for(const es of eMap.values())if(es.length===2){const[a,b]=es[0],[c,d]=es[1];
+    const f1=faces.findIndex(f=>(f.v0===a&&f.v1===b)||(f.v0===b&&f.v1===a)||(f.v0===a&&f.v2===b)||(f.v0===b&&f.v2===a));
+    const f2=faces.findIndex(f=>(f.v0===c&&f.v1===d)||(f.v0===d&&f.v1===c)||(f.v0===c&&f.v2===d)||(f.v0===d&&f.v2===c));
+    if(f1>=0&&f2>=0){nb[f1].add(f2);nb[f2].add(f1);}}
+  const neighbors=nb.map(s=>[...s]);
+  // boundary
+  const bnd=new Uint8Array(nv);for(const es of eMap.values())if(es.length===1){bnd[es[0][0]]=1;bnd[es[0][1]]=1;}
+  // spatial index
+  const cellSize=s*2;const si={};
+  for(let fi=0;fi<nf;fi++){const f=faces[fi];
+    const mnx=Math.min(px[f.v0],px[f.v1],px[f.v2]),mxx=Math.max(px[f.v0],px[f.v1],px[f.v2]);
+    const mnz=Math.min(pz[f.v0],pz[f.v1],pz[f.v2]),mxz=Math.max(pz[f.v0],pz[f.v1],pz[f.v2]);
+    const bc0=Math.floor((mnx-cx)/cellSize),bc1=Math.floor((mxx-cx)/cellSize);
+    const br0=Math.floor((mnz-cz)/cellSize),br1=Math.floor((mxz-cz)/cellSize);
+    for(let br=br0;br<=br1;br++)for(let bc=bc0;bc<=bc1;bc++){const k=br*1e5+bc;if(!si[k])si[k]=[];si[k].push(fi);}}
+  return{vx:px,vz:pz,faces,neighbors,boundary:bnd,res,version:V,_si:si,_cs:cellSize,_cx:cx,_cz:cz};
+}
+function locate(grid,x,z){
+  if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+  const{vx,vz,faces,_si,_cs,_cx,_cz}=grid;
+  const bc=Math.floor((x-_cx)/_cs),br=Math.floor((z-_cz)/_cs);
+  const bucket=_si[br*1e5+bc];if(!bucket)return null;
+  for(const fi of bucket){const f=faces[fi];
+    const ax=vx[f.v0],az=vz[f.v0],bx=vx[f.v1],bz=vz[f.v1],cx2=vx[f.v2],cz2=vz[f.v2];
+    const d=(bz-cz2)*(ax-cx2)+(cx2-bx)*(az-cz2);if(d===0)continue;
+    const u=((bz-cz2)*(x-cx2)+(cx2-bx)*(z-cz2))/d;
+    const v=((cz2-az)*(x-cx2)+(ax-cx2)*(z-cz2))/d;
+    const w=1-u-v;if(u>=0&&v>=0&&w>=0)return{fi,u,v,w};}
+  return null;
+}
+function heightAt(grid,x,z,heights){
+  const loc=locate(grid,x,z);if(!loc)return 0;
+  const f=grid.faces[loc.fi];return heights[f.v0]*loc.u+heights[f.v1]*loc.v+heights[f.v2]*loc.w;
+}
+function subdivide(grid,heights,locked){
+  const{vx,vz,faces}=grid;const nv=vx.length;
+  const midMap=new Map();const newH=[...heights];const newL=[...locked];
+  const eMid=(a,b)=>{const k=a<b?a*1e7+b:b*1e7+a;if(midMap.has(k))return midMap.get(k);
+    const mi=nv+midMap.size;midMap.set(k,mi);
+    newH.push((heights[a]+heights[b])/2);newL.push(locked[a]&&locked[b]?1:0);
+    return mi;};
+  const nf=faces.length;const nFaces=[];
+  for(let fi=0;fi<nf;fi++){const f=faces[fi];
+    const a=f.v0,b=f.v1,c=f.v2;
+    const ab=eMid(a,b),bc2=eMid(b,c),ca=eMid(c,a);
+    nFaces.push({id:nFaces.length,v0:a,v1:ab,v2:ca});
+    nFaces.push({id:nFaces.length,v0:ab,v1:b,v2:bc2});
+    nFaces.push({id:nFaces.length,v0:ca,v1:bc2,v2:c});
+    nFaces.push({id:nFaces.length,v0:ab,v1:bc2,v2:ca});}
+  const allX=new Float64Array(nv+midMap.size),allZ=new Float64Array(nv+midMap.size);
+  for(let i=0;i<nv;i++){allX[i]=vx[i];allZ[i]=vz[i];}
+  let mi=nv;for(const[k,v]of midMap){const a=Math.floor(k/1e7),b=k%1e7;
+    allX[mi]=(vx[a]+vx[b])/2;allZ[mi]=(vz[a]+vz[b])/2;mi++;}
+  const g2=buildGrid({bounds:[-76,76],res:grid.res});
+  // rebuild topology on new mesh
+  const px=allX,pz=allZ,nFacesArr=nFaces,nf2=nFacesArr.length;
+  const eMap=new Map();const addE=(a,b)=>{const k=a<b?a*1e7+b:b*1e7+a;if(!eMap.has(k))eMap.set(k,[]);eMap.get(k).push([a,b]);};
+  for(const f of nFacesArr){addE(f.v0,f.v1);addE(f.v1,f.v2);addE(f.v2,f.v0);}
+  const nb=Array.from({length:nf2},()=>new Set());
+  const edgeToFace=new Map();
+  for(let fi=0;fi<nf2;fi++){const f=nFacesArr[fi];
+    for(const[a,b]of[[f.v0,f.v1],[f.v1,f.v2],[f.v2,f.v0]]){const k=a<b?a*1e7+b:b*1e7+a;if(!edgeToFace.has(k))edgeToFace.set(k,[]);edgeToFace.get(k).push(fi);}}
+  for(const es of edgeToFace.values())if(es.length===2){nb[es[0]].add(es[1]);nb[es[1]].add(es[0]);}
+  const neighbors=Array.from(nb,s=>[...s]);
+  const bnd=new Uint8Array(px.length);for(const es of eMap.values())if(es.length===1){bnd[es[0][0]]=1;bnd[es[0][1]]=1;}
+  const cellSize=(76*2/grid.res)*2/Math.sqrt(3);const si={};
+  for(let fi=0;fi<nf2;fi++){const f=nFacesArr[fi];
+    const mnx=Math.min(px[f.v0],px[f.v1],px[f.v2]),mxx=Math.max(px[f.v0],px[f.v1],px[f.v2]);
+    const mnz=Math.min(pz[f.v0],pz[f.v1],pz[f.v2]),mxz=Math.max(pz[f.v0],pz[f.v1],pz[f.v2]);
+    for(let br=Math.floor(mnz/cellSize);br<=Math.floor(mxz/cellSize);br++)for(let bc=Math.floor(mnx/cellSize);bc<=Math.floor(mxx/cellSize);bc++){const k=br*1e5+bc;if(!si[k])si[k]=[];si[k].push(fi);}}
+  return{grid:{vx:px,vz:pz,faces:nFacesArr,neighbors,boundary:bnd,res:grid.res,version:V,_si:si,_cs:cellSize,_cx:0,_cz:0},heights:newH,locked:newL};
+}
+function smoothHeights(grid,heights,locked,{iterations=2,lambda=.4,maxDisp=.5}={}){
+  const h=[...heights];const{faces,neighbors,boundary}=grid;
+  for(let it=0;it<iterations;it++){const nh=[...h];
+    for(let fi=0;fi<faces.length;fi++)for(const vi of[faces[fi].v0,faces[fi].v1,faces[fi].v2]){
+      if(boundary[vi]||locked[vi])continue;
+      let sum=0,cnt=0;for(const ni of neighbors[fi])for(const vj of[faces[ni].v0,faces[ni].v1,faces[ni].v2]){
+        if(vj!==vi){sum+=h[vj];cnt++;}}
+      if(cnt>0){const avg=sum/cnt;nh[vi]=h[vi]+lambda*(avg-h[vi]);
+        const d=nh[vi]-h[vi];if(Math.abs(d)>maxDisp)nh[vi]=h[vi]+Math.sign(d)*maxDisp;}}
+    for(let i=0;i<h.length;i++)if(!Number.isFinite(nh[i]))nh[i]=h[i];
+    h.splice(0,h.length,...nh);}
+  return h;
+}
+export{buildGrid,locate,heightAt,subdivide,smoothHeights};

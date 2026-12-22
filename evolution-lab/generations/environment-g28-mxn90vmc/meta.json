@@ -1,0 +1,185 @@
+{
+  "genId": "environment-g28-mxn90vmc",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 28,
+  "parent": "environment-g27-mxn8k4zk",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T12:28:26.772Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T12:28:26.773Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T12:28:26.774Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T12:28:26.775Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T12:33:50.762Z",
+      "msg": "retry 1 after error"
+    },
+    {
+      "t": "2026-12-14T12:45:24.198Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T12:45:24.277Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T12:45:24.282Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 323987,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": ""
+    },
+    {
+      "n": 2,
+      "latency_ms": 691433,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 60345,
+        "completion_tokens": 74660,
+        "total_tokens": 135005,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 69383
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 5,
+      "groups": 11,
+      "reasoning_chars": 232782,
+      "base": "fresh",
+      "raw": "PLAN（根因与改法，≤8 行）：\n1. 根因：g27 孔心是 `holeYFrac×stoneH` 估算值，非真实孔位；且无对照射线，无法证伪 raycast，\"穿孔\"结论不可信。\n2. `taihuGeometryV4` 塑形后新增\"孔轴/孔口导出\"：把 SDF 隧道轴线经同一套塑形映射到局部空间，用孔壁顶点（rimTun/rim）投影求孔口/孔心/真透空半径，存 `userData.holeG28`。\n3. 射线诊断重写：先打对照射线到主石 bbox 中心下部实心处（必命中，证伪 raycast），再打孔射线到 holeG28 真实孔心，报朝相机孔口坐标与真透空直径。\n4. 新增 `_auditStoneSeats`：逐石量世界 bboxMin.y 与 groundHeight，悬空(>0.02)则下沉埋深 0.15；雪壳为子节点随动，障碍圈按 XZ 不受影响。\n5. 回滚：`TAIHU_G28=false` 还原 g27（孔心 holeYFrac×stoneH、无对照射线、不审计）。\n6. 待验证：我无执行环境，对照/孔射线数值、真透空直径、画面透景均需自跑 120s 后核实，未实测。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  const rim = new Float32Array(vCount); // 监工①：孔口环带墨边量（SDF 空间判定，索引与塑形后顶点一致）\n<<<REPLACE>>>\n  const rim = new Float32Array(vCount); // 监工①：孔口环带墨边量（SDF 空间判定，索引与塑形后顶点一致）\n  const rimTun = new Int8Array(vCount); // g28：逐顶点记录所属隧道序号（-1=非孔壁），供孔口/孔心导出\n<<<END>>>\n<<<SEARCH>>>\n    let rimAmt = 0;\n    for (let ti = 0; ti < tunnels.length; ti++) {\n      const tsp = tunnels[ti].spheres;\n      for (let sj = 0; sj < tsp.length; sj++) {\n        const ts = tsp[sj];\n        const rdx = wx - ts.x, rdy = wy - ts.y, rdz = wz - ts.z;\n        const rd = Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);\n        const band = Math.abs(rd - ts.r * 1.02);\n        if (band < 0.17) rimAmt = Math.max(rimAmt, 1 - band / 0.17);\n      }\n    }\n    rim[i] = rimAmt;\n<<<REPLACE>>>\n    let rimAmt = 0;\n    let rimTunIdx = -1;\n    for (let ti = 0; ti < tunnels.length; ti++) {\n      const tsp = tunnels[ti].spheres;\n      for (let sj = 0; sj < tsp.length; sj++) {\n        const ts = tsp[sj];\n        const rdx = wx - ts.x, rdy = wy - ts.y, rdz = wz - ts.z;\n        const rd = Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);\n        const band = Math.abs(rd - ts.r * 1.02);\n        if (band < 0.17) {\n          const amt = 1 - band / 0.17;\n          if (amt > rimAmt) { rimAmt = amt; rimTunIdx = ti; }\n        }\n      }\n    }\n    rim[i] = rimAmt;\n    rimTun[i] = rimTunIdx;\n<<<END>>>\n<<<SEARCH>>>\n  const bbMinY = bb.min.y; // 监工：记录落地前底面 Y，供孔心局部 Y 折算（网格射线自检）\n<<<REPLACE>>>\n  const bbMinY = bb.min.y; // 监工：记录落地前底面 Y，供孔心局部 Y 折算（网格射线自检）\n  let wk = 0, wcx = 0, wcz = 0, tk = 0, tcx = 0; // g28：塑形参数外提，供孔轴/孔口映射到最终局部空间\n<<<END>>>\n<<<SEARCH>>>\n      const wk = TAIHU_V4_WIDTH / extMax;\n      const wcx = (wb.min.x + wb.max.x) / 2;\n      const wcz = (wb.min.z + wb.max.z) / 2;\n<<<REPLACE>>>\n      wk = TAIHU_V4_WIDTH / extMax;\n      wcx = (wb.min.x + wb.max.x) / 2;\n      wcz = (wb.min.z + wb.max.z) / 2;\n<<<END>>>\n<<<SEARCH>>>\n      const tk = Math.min(1, (TAIHU_V4_THIN_K * zExt) / xExt);\n      const tcx = (tb.min.x + tb.max.x) / 2;\n<<<REPLACE>>>\n      tk = Math.min(1, (TAIHU_V4_THIN_K * zExt) / xExt);\n      tcx = (tb.min.x + tb.max.x) / 2;\n<<<END>>>\n<<<SEARCH>>>\n  geo.computeVertexNormals();\n\n  // ── UV：box 投影（按主导法线轴选投影面）+ 世界尺度平铺 ──\n<<<REPLACE>>>\n  geo.computeVertexNormals();\n\n  // ── g28 孔轴/孔口导出（监工：孔心须由实际隧道轴线/孔口顶点世界坐标导出，禁 holeYFrac×stoneH）──\n  // 把 SDF 空间隧道轴线两端经\"同一套塑形变换\"映射到最终局部空间，再用孔壁顶点(rimTun/rim)投影到轴线，\n  // 求轴向范围 → 孔口中心/孔心/真透空半径。产出 userData.holeG28 供 placeStone 与相机射线诊断使用。\n  if (holes > 0) {\n    const mapLocal = (x, y, z) => {\n      const yy = y * sv - bbMinY;\n      const t = yy / H;\n      let f = 1 - waist * 0.5 * Math.exp(-(((t - 0.45) / 0.30) ** 2));\n      if (t < flareFrom) f *= 1 + (flareFrom - t) * flareK * 0.7;\n      let xx = x * f, zz = z * f;\n      if (TAIHU_V4_FIX && wk > 0) { xx = wcx + (xx - wcx) * wk; zz = wcz + (zz - wcz) * wk; }\n      if (TAIHU_V4_THIN && tk > 0) { xx = tcx + (xx - tcx) * tk; }\n      return { x: xx, y: yy, z: zz };\n    };\n    const posH = geo.attributes.position;\n    const holeG28 = [];\n    for (let ti = 0; ti < tunnels.length; ti++) {\n      const tn = tunnels[ti];\n      const s0 = tn.spheres[0], sN = tn.spheres[tn.spheres.length - 1];\n      const a0 = mapLocal(s0.x, s0.y, s0.z);\n      const a1 = mapLocal(sN.x, sN.y, sN.z);\n      let adx = a1.x - a0.x, ady = a1.y - a0.y, adz = a1.z - a0.z;\n      const al = Math.sqrt(adx * adx + ady * ady + adz * adz) || 1;\n      adx /= al; ady /= al; adz /= al;\n      let pMin = Infinity, pMax = -Infinity, maxPerp = 0;\n      for (let i = 0; i < posH.count; i++) {\n        if (rimTun[i] !== ti || rim[i] < 0.2) continue;\n        const vx = posH.getX(i) - a0.x, vy = posH.getY(i) - a0.y, vz = posH.getZ(i) - a0.z;\n        const proj = vx * adx + vy * ady + vz * adz;\n        const px = vx - adx * proj, py = vy - ady * proj, pz = vz - adz * proj;\n        const perp = Math.sqrt(px * px + py * py + pz * pz);\n        if (proj < pMin) pMin = proj;\n        if (proj > pMax) pMax = proj;\n        if (perp > maxPerp) maxPerp = perp;\n      }\n      if (pMin === Infinity) continue;\n      const mouthA = { x: a0.x + adx * pMin, y: a0.y + ady * pMin, z: a0.z + adz * pMin };\n      const mouthB = { x: a0.x + adx * pMax, y: a0.y + ady * pMax, z: a0.z + adz * pMax };\n      holeG28.push({\n        center: { x: (mouthA.x + mouthB.x) / 2, y: (mouthA.y + mouthB.y) / 2, z: (mouthA.z + mouthB.z) / 2 },\n        dir: { x: adx, y: ady, z: adz },\n        mouthA, mouthB, openR: maxPerp,\n      });\n    }\n    geo.userData.holeG28 = holeG28;\n  }\n\n  // ── UV：box 投影（按主导法线轴选投影面）+ 世界尺度平铺 ──\n<<<END>>>\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst CAM_AIM_SEAT_BURY = 0.15; // 目标埋深（米）：bboxMin.y = groundHeight - 该值\n<<<REPLACE>>>\nconst CAM_AIM_SEAT_BURY = 0.15; // 目标埋深（米）：bboxMin.y = groundHeight - 该值\n// ── 回滚开关：g28 证伪射线 + 落座审计（监工：对照射线证伪 raycast、消除悬空石）──\n// TAIHU_G28 = true  → 对照射线（实心处必命中）+ 孔射线（孔心由 userData.holeG28 实际几何导出）+ 全石落座审计。\n// TAIHU_G28 = false → 回滚 g27：孔心仍用 holeYFrac×stoneH、不打对照射线、不审计落座。\nconst TAIHU_G28 = true;\n<<<END>>>\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    {\n      const holeFracR = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n      const holeCenter = new THREE.Vector3(rock.position.x, rock.position.y + holeFracR * stoneH, rock.position.z);\n      const rayNames = [\"全景\", \"溪涧\"];\n      const rayParts = [];\n      for (let i = 0; i < cams.length; i++) {\n        const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n        const dir = new THREE.Vector3().subVectors(holeCenter, camPos).normalize();\n        const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n        const hits = ray.intersectObject(rock, false);\n        const firstHit = hits.length > 0 ? hits[0] : null;\n        rayParts.push(rayNames[i] + \"相机→孔心(\" + holeCenter.x.toFixed(2) + \",\" + holeCenter.y.toFixed(2) + \",\" + holeCenter.z.toFixed(2) + \") 首个命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无\") + \" 命中主石=\" + (firstHit ? \"是\" : \"否(穿孔)\"));\n      }\n<<<REPLACE>>>\n    {\n      const rayNames = [\"全景\", \"溪涧\"];\n      const rayParts = [];\n      if (TAIHU_G28) {\n        // g28 证伪射线：先打对照射线到主石实心处（bbox 中心下部，必在实体内）。\n        // 若对照也无命中 → raycast 失效（boundingSphere 过期/matrixWorld 未更新/几何索引），先修再谈穿孔。\n        const bbR = new THREE.Box3().setFromObject(rock);\n        const solidPt = new THREE.Vector3(\n          (bbR.min.x + bbR.max.x) / 2,\n          bbR.min.y + (bbR.max.y - bbR.min.y) * 0.25,\n          (bbR.min.z + bbR.max.z) / 2\n        );\n        for (let i = 0; i < cams.length; i++) {\n          const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n          const dir = new THREE.Vector3().subVectors(solidPt, camPos).normalize();\n          const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n          const hits = ray.intersectObject(rock, false);\n          const firstHit = hits.length > 0 ? hits[0] : null;\n          rayParts.push(\"对照\" + rayNames[i] + \"→实心(\" + solidPt.x.toFixed(2) + \",\" + solidPt.y.toFixed(2) + \",\" + solidPt.z.toFixed(2) + \") 命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无(射线失效!)\") + (firstHit ? \"\" : \" [疑boundingSphere过期/matrixWorld未更新/几何索引失效]\"));\n        }\n        // 孔射线：孔心由 userData.holeG28（实际隧道轴线/孔口顶点导出），禁 holeYFrac×stoneH。\n        const holeG28 = rock.geometry.userData.holeG28;\n        if (holeG28 && holeG28.length > 0) {\n          let main = holeG28[0];\n          for (const h of holeG28) if (h.openR > main.openR) main = h;\n          const mw = new THREE.Vector3(main.center.x, main.center.y, main.center.z).applyMatrix4(rock.matrixWorld);\n          const mA = new THREE.Vector3(main.mouthA.x, main.mouthA.y, main.mouthA.z).applyMatrix4(rock.matrixWorld);\n          const mB = new THREE.Vector3(main.mouthB.x, main.mouthB.y, main.mouthB.z).applyMatrix4(rock.matrixWorld);\n          const openDWorld = 2 * main.openR * rock.scale.x;\n          for (let i = 0; i < cams.length; i++) {\n            const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n            const dir = new THREE.Vector3().subVectors(mw, camPos).normalize();\n            const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n            const hits = ray.intersectObject(rock, false);\n            const firstHit = hits.length > 0 ? hits[0] : null;\n            const mouth = mA.distanceTo(camPos) < mB.distanceTo(camPos) ? mA : mB;\n            rayParts.push(\"孔\" + rayNames[i] + \"→孔心(\" + mw.x.toFixed(2) + \",\" + mw.y.toFixed(2) + \",\" + mw.z.toFixed(2) + \") 命中=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无(穿孔)\") + \" 朝相机孔口(\" + mouth.x.toFixed(2) + \",\" + mouth.y.toFixed(2) + \",\" + mouth.z.toFixed(2) + \") 真透空直径=\" + openDWorld.toFixed(2) + \"(需>=\" + (0.35 * stoneH).toFixed(2) + \")\");\n          }\n        } else {\n          rayParts.push(\"孔射线跳过:userData.holeG28缺失\");\n        }\n      } else {\n        // g27 回滚分支：孔心 = holeYFrac×stoneH（保留原始行为）\n        const holeFracR = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n        const holeCenter = new THREE.Vector3(rock.position.x, rock.position.y + holeFracR * stoneH, rock.position.z);\n        for (let i = 0; i < cams.length; i++) {\n          const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n          const dir = new THREE.Vector3().subVectors(holeCenter, camPos).normalize();\n          const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n          const hits = ray.intersectObject(rock, false);\n          const firstHit = hits.length > 0 ? hits[0] : null;\n          rayParts.push(rayNames[i] + \"相机→孔心(\" + holeCenter.x.toFixed(2) + \",\" + holeCenter.y.toFixed(2) + \",\" + holeCenter.z.toFixed(2) + \") 首个命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无\") + \" 命中主石=\" + (firstHit ? \"是\" : \"否(穿孔)\"));\n        }\n      }\n<<<END>>>\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  _buildRocks() {\n    _holeAxisAngles.length = 0; // 清空上一轮孔轴夹角记录（监工 summary 用）\n<<<REPLACE>>>\n  _buildRocks() {\n    this._allStones = []; // g28：收集全部石块，供落座审计\n    _holeAxisAngles.length = 0; // 清空上一轮孔轴夹角记录（监工 summary 用）\n<<<END>>>\n<<<SEARCH>>>\n      rock.castShadow = rock.receiveShadow = true;\n      this.scene.add(rock);\n      _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n<<<REPLACE>>>\n      rock.castShadow = rock.receiveShadow = true;\n      this.scene.add(rock);\n      this._allStones.push(rock); // g28：登记石块供落座审计\n      _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n<<<END>>>\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    this._reportMainStoneSummaryG25(cams);\n  }\n\n  /** g25 主石取景 summary：两机位孔口 NDC + 孔轴-视线夹角（目标均<25°）。 */\n<<<REPLACE>>>\n    this._reportMainStoneSummaryG25(cams);\n    if (TAIHU_G28) this._auditStoneSeats();\n  }\n\n  /** g28 落座审计（监工：审计全部石块 bboxMin 与地面，消除悬空石）。\n   *  悬空判据：世界 bboxMin.y > groundHeight + 0.02。处理：下沉使 bboxMin.y = groundHeight - CAM_AIM_SEAT_BURY。\n   *  雪壳为子节点随石同步移动；障碍圈按 XZ 量取，下沉只改 Y 不改 XZ，无需同步。\n   *  回滚：TAIHU_G28 = false → 不调用本审计（回 g27）。 */\n  _auditStoneSeats() {\n    if (!this._allStones || this._allStones.length === 0) return;\n    const fixed = [];\n    for (const rock of this._allStones) {\n      rock.updateWorldMatrix(true, false);\n      const bb = new THREE.Box3().setFromObject(rock);\n      const gy = groundHeight(rock.position.x, rock.position.z);\n      const gap = bb.min.y - gy;\n      if (gap > 0.02) {\n        rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb.min.y;\n        rock.updateWorldMatrix(true, false);\n        rock.geometry.computeBoundingSphere();\n        if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n        fixed.push(\"石(\" + rock.position.x.toFixed(1) + \",\" + rock.position.z.toFixed(1) + \") 悬空\" + gap.toFixed(2) + \"→埋深\" + CAM_AIM_SEAT_BURY.toFixed(2));\n      }\n    }\n    if (fixed.length > 0) {\n      console.log(\"[taihuSeatAuditG28] 悬空石修正=\" + fixed.length + \" 明细: \" + fixed.join(\" | \"));\n    } else {\n      console.log(\"[taihuSeatAuditG28] 全部石块落座正常，无悬空石\");\n    }\n  }\n\n  /** g25 主石取景 summary：两机位孔口 NDC + 孔轴-视线夹角（目标均<25°）。 */\n<<<END>>>\n<<<END>>>\n\n改动说明与待验证（如实报告，不虚报完成）：\n- 已实现：对照射线证伪（实心处必命中并报距离）、孔心改由实际隧道轴线/孔口顶点导出（userData.holeG28）、朝相机孔口坐标与真透空直径上报、全石落座审计消除悬空石。回滚开关 TAIHU_G28=false 完整还原 g27。\n- 未实测（我无执行环境，无法自跑 120s）：对照射线/孔射线的实际数值、真透空直径是否≥0.35石高、溪涧与全景截图孔内透景、孔缘墨边、雪不封孔——全部待你在正式画境自跑 120s 后，用 [taihuHoleRayG27]（含对照+孔射线）与 [taihuSeatAuditG28] 日志及截图核实。\n- 未触碰：竹子、老虎、FAR_RIDGE_V2、WATER_PHASE_WRAP、落座埋深 0.15、双 NDC/双夹角逻辑；模块导出签名未变。\n- 若对照射线仍报\"无(射线失效!)\"，说明问题在 raycast 管线本身（boundingSphere/matrixWorld/几何索引），需先修管线再谈穿孔；若对照命中而孔射线穿孔，则孔真实透空，需进一步核对截图取景。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -717,6 +717,10 @@\n // CAM_AIM_SEAT_FIX = false → 回滚 g26：下沉 targetH/3（石体半沉地下，溪涧视角见悬空/半沉石）。\n const CAM_AIM_SEAT_FIX = true;\n const CAM_AIM_SEAT_BURY = 0.15; // 目标埋深（米）：bboxMin.y = groundHeight - 该值\n+// ── 回滚开关：g28 证伪射线 + 落座审计（监工：对照射线证伪 raycast、消除悬空石）──\n+// TAIHU_G28 = true  → 对照射线（实心处必命中）+ 孔射线（孔心由 userData.holeG28 实际几何导出）+ 全石落座审计。\n+// TAIHU_G28 = false → 回滚 g27：孔心仍用 holeYFrac×stoneH、不打对照射线、不审计落座。\n+const TAIHU_G28 = true;\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -1012,6 +1016,7 @@\n   const posAttr = new Float32Array(gridPos.length);\n   const cav = new Float32Array(vCount);\n   const rim = new Float32Array(vCount); // 监工①：孔口环带墨边量（SDF 空间判定，索引与塑形后顶点一致）\n+  const rimTun = new Int8Array(vCount); // g28：逐顶点记录所属隧道序号（-1=非孔壁），供孔口/孔心导出\n   for (let i = 0; i < vCount; i++) {\n     const wx = ox + gridPos[i * 3] * step;\n     const wy = oy + gridPos[i * 3 + 1] * step;\n@@ -1027,6 +1032,7 @@\n     cav[i] = cavAmt;\n     // 监工①：墨边描口——孔壁环带（到球链距离≈球半径处）压暗，孔口描一圈墨边\n     let rimAmt = 0;\n+    let rimTunIdx = -1;\n     for (let ti = 0; ti < tunnels.length; ti++) {\n       const tsp = tunnels[ti].spheres;\n       for (let sj = 0; sj < tsp.length; sj++) {\n@@ -1034,10 +1040,14 @@\n         const rdx = wx - ts.x, rdy = wy - ts.y, rdz = wz - ts.z;\n         const rd = Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);\n         const band = Math.abs(rd - ts.r * 1.02);\n-        if (band < 0.17) rimAmt = Math.max(rimAmt, 1 - band / 0.17);\n+        if (band < 0.17) {\n+          const amt = 1 - band / 0.17;\n+          if (amt > rimAmt) { rimAmt = amt; rimTunIdx = ti; }\n+        }\n       }\n     }\n     rim[i] = rimAmt;\n+    rimTun[i] = rimTunIdx;\n   }\n \n   const geo = new THREE.BufferGeometry();\n@@ -1052,6 +1062,7 @@\n   const bb = geo.boundingBox;\n   const H = bb.max.y - bb.min.y;\n   const bbMinY = bb.min.y; // 监工：记录落地前底面 Y，供孔心局部 Y 折算（网格射线自检）\n+  let wk = 0, wcx = 0, wcz = 0, tk = 0, tcx = 0; // g28：塑形参数外提，供孔轴/孔口映射到最终局部空间\n   geo.translate(0, -bb.min.y, 0);\n   for (let i = 0; i < pos.count; i++) {\n     const t = pos.getY(i) / H;\n@@ -1066,9 +1077,9 @@\n     const wb = geo.boundingBox;\n     const extMax = Math.max(wb.max.x - wb.min.x, wb.max.z - wb.min.z);\n     if (extMax > 1e-6) {\n-      const wk = TAIHU_V4_WIDTH / extMax;\n-      const wcx = (wb.min.x + wb.max.x) / 2;\n-      const wcz = (wb.min.z + wb.max.z) / 2;\n+      wk = TAIHU_V4_WIDTH / extMax;\n+      wcx = (wb.min.x + wb.max.x) / 2;\n+      wcz = (wb.min.z + wb.max.z) / 2;\n       for (let i = 0; i < pos.count; i++) {\n         pos.setX(i, wcx + (pos.getX(i) - wcx) * wk);\n         pos.setZ(i, wcz + (pos.getZ(i) - wcz) * wk);\n@@ -1085,8 +1096,8 @@\n     const xExt = tb.max.x - tb.min.x;\n     const zExt = tb.max.z - tb.min.z;\n     if (xExt > 1e-6 && zExt > 1e-6) {\n-      const tk = Math.min(1, (TAIHU_V4_THIN_K * zExt) / xExt);\n-      const tcx = (tb.min.x + tb.max.x) / 2;\n+      tk = Math.min(1, (TAIHU_V4_THIN_K * zExt) / xExt);\n+      tcx = (tb.min.x + tb.max.x) / 2;\n       for (let i = 0; i < pos.count; i++) {\n         pos.setX(i, tcx + (pos.getX(i) - tcx) * tk);\n       }\n@@ -1095,6 +1106,53 @@\n   }\n   geo.computeVertexNormals();\n \n+  // ── g28 孔轴/孔口导出（监工：孔心须由实际隧道轴线/孔口顶点世界坐标导出，禁 holeYFrac×stoneH）──\n+  // 把 SDF 空间隧道轴线两端经\"同一套塑形变换\"映射到最终局部空间，再用孔壁顶点(rimTun/rim)投影到轴线，\n+  // 求轴向范围 → 孔口中心/孔心/真透空半径。产出 userData.holeG28 供 placeStone 与相机射线诊断使用。\n+  if (holes > 0) {\n+    const mapLocal = (x, y, z) => {\n+      const yy = y * sv - bbMinY;\n+      const t = yy / H;\n+      let f = 1 - waist * 0.5 * Math.exp(-(((t - 0.45) / 0.30) ** 2));\n+      if (t < flareFrom) f *= 1 + (flareFrom - t) * flareK * 0.7;\n+      let xx = x * f, zz = z * f;\n+      if (TAIHU_V4_FIX && wk > 0) { xx = wcx + (xx - wcx) * wk; zz = wcz + (zz - wcz) * wk; }\n+      if (TAIHU_V4_THIN && tk > 0) { xx = tcx + (xx - tcx) * tk; }\n+      return { x: xx, y: yy, z: zz };\n+    };\n+    const posH = geo.attributes.position;\n+    const holeG28 = [];\n+    for (let ti = 0; ti < tunnels.length; ti++) {\n+      const tn = tunnels[ti];\n+      const s0 = tn.spheres[0], sN = tn.spheres[tn.spheres.length - 1];\n+      const a0 = mapLocal(s0.x, s0.y, s0.z);\n+      const a1 = mapLocal(sN.x, sN.y, sN.z);\n+      let adx = a1.x - a0.x, ady = a1.y - a0.y, adz = a1.z - a0.z;\n+      const al = Math.sqrt(adx * adx + ady * ady + adz * adz) || 1;\n+      adx /= al; ady /= al; adz /= al;\n+      let pMin = Infinity, pMax = -Infinity, maxPerp = 0;\n+      for (let i = 0; i < posH.count; i++) {\n+        if (rimTun[i] !== ti || rim[i] < 0.2) continue;\n+        const vx = posH.getX(i) - a0.x, vy = posH.getY(i) - a0.y, vz = posH.getZ(i) - a0.z;\n+        const proj = vx * adx + vy * ady + vz * adz;\n+        const px = vx - adx * proj, py = vy - ady * proj, pz = vz - adz * proj;\n+        const perp = Math.sqrt(px * px + py * py + pz * pz);\n+        if (proj < pMin) pMin = proj;\n+        if (proj > pMax) pMax = proj;\n+        if (perp > maxPerp) maxPerp = perp;\n+      }\n+      if (pMin === Infinity) continue;\n+      const mouthA = { x: a0.x + adx * pMin, y: a0.y + ady * pMin, z: a0.z + adz * pMin };\n+      const mouthB = { x: a0.x + adx * pMax, y: a0.y + ady * pMax, z: a0.z + adz * pMax };\n+      holeG28.push({\n+        center: { x: (mouthA.x + mouthB.x) / 2, y: (mouthA.y + mouthB.y) / 2, z: (mouthA.z + mouthB.z) / 2 },\n+        dir: { x: adx, y: ady, z: adz },\n+        mouthA, mouthB, openR: maxPerp,\n+      });\n+    }\n+    geo.userData.holeG28 = holeG28;\n+  }\n+\n   // ── UV：box 投影（按主导法线轴选投影面）+ 世界尺度平铺 ──\n   // V4 由 Surface Nets 生成，原本只有 position/color/normal、缺 uv → rockMat 的 map 采样成黑。\n   // 逐顶点补 uv：取主导法线轴对应投影面，坐标乘 ROCK_UV_SCALE，配合贴图 RepeatWrapping 平铺出斧劈皴笔触。\n@@ -2142,6 +2200,7 @@\n   }\n \n   _buildRocks() {\n+    this._allStones = []; // g28：收集全部石块，供落座审计\n     _holeAxisAngles.length = 0; // 清空上一轮孔轴夹角记录（监工 summary 用）\n     const rand = makeRandom(99);\n     // ── 斧劈皴拼版贴图（rocks_taihu.png）：加载后按 ROCK_TEX_LIGHTEN 减乘色 ──\n@@ -2241,6 +2300,7 @@\n       }\n       rock.castShadow = rock.receiveShadow = true;\n       this.scene.add(rock);\n+      this._allStones.push(rock); // g28：登记石块供落座审计\n       _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n       // 顺石面的积雪壳：随机约 3/4 的石有雪，卧石不覆（壳为子节点，随石缩放倾侧）\n       if (pose !== \"lay\" && rand() < 0.75) {\n@@ -2502,23 +2562,92 @@\n     // 从全景(4,10,30)与溪涧(-2,3.2,-20)向孔心 raycast，报首个命中距离与是否命中主石。\n     // 回滚：本段为只读诊断（零副作用），CAM_AIM_SEAT_FIX=false 时仍执行；删本段即回滚。\n     {\n-      const holeFracR = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n-      const holeCenter = new THREE.Vector3(rock.position.x, rock.position.y + holeFracR * stoneH, rock.position.z);\n       const rayNames = [\"全景\", \"溪涧\"];\n       const rayParts = [];\n-      for (let i = 0; i < cams.length; i++) {\n-        const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n-        const dir = new THREE.Vector3().subVectors(holeCenter, camPos).normalize();\n-        const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n-        const hits = ray.intersectObject(rock, false);\n-        const firstHit = hits.length > 0 ? hits[0] : null;\n-        rayParts.push(rayNames[i] + \"相机→孔心(\" + holeCenter.x.toFixed(2) + \",\" + holeCenter.y.toFixed(2) + \",\" + holeCenter.z.toFixed(2) + \") 首个命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无\") + \" 命中主石=\" + (firstHit ? \"是\" : \"否(穿孔)\"));\n+      if (TAIHU_G28) {\n+        // g28 证伪射线：先打对照射线到主石实心处（bbox 中心下部，必在实体内）。\n+        // 若对照也无命中 → raycast 失效（boundingSphere 过期/matrixWorld 未更新/几何索引），先修再谈穿孔。\n+        const bbR = new THREE.Box3().setFromObject(rock);\n+        const solidPt = new THREE.Vector3(\n+          (bbR.min.x + bbR.max.x) / 2,\n+          bbR.min.y + (bbR.max.y - bbR.min.y) * 0.25,\n+          (bbR.min.z + bbR.max.z) / 2\n+        );\n+        for (let i = 0; i < cams.length; i++) {\n+          const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n+          const dir = new THREE.Vector3().subVectors(solidPt, camPos).normalize();\n+          const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n+          const hits = ray.intersectObject(rock, false);\n+          const firstHit = hits.length > 0 ? hits[0] : null;\n+          rayParts.push(\"对照\" + rayNames[i] + \"→实心(\" + solidPt.x.toFixed(2) + \",\" + solidPt.y.toFixed(2) + \",\" + solidPt.z.toFixed(2) + \") 命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无(射线失效!)\") + (firstHit ? \"\" : \" [疑boundingSphere过期/matrixWorld未更新/几何索引失效]\"));\n+        }\n+        // 孔射线：孔心由 userData.holeG28（实际隧道轴线/孔口顶点导出），禁 holeYFrac×stoneH。\n+        const holeG28 = rock.geometry.userData.holeG28;\n+        if (holeG28 && holeG28.length > 0) {\n+          let main = holeG28[0];\n+          for (const h of holeG28) if (h.openR > main.openR) main = h;\n+          const mw = new THREE.Vector3(main.center.x, main.center.y, main.center.z).applyMatrix4(rock.matrixWorld);\n+          const mA = new THREE.Vector3(main.mouthA.x, main.mouthA.y, main.mouthA.z).applyMatrix4(rock.matrixWorld);\n+          const mB = new THREE.Vector3(main.mouthB.x, main.mouthB.y, main.mouthB.z).applyMatrix4(rock.matrixWorld);\n+          const openDWorld = 2 * main.openR * rock.scale.x;\n+          for (let i = 0; i < cams.length; i++) {\n+            const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n+            const dir = new THREE.Vector3().subVectors(mw, camPos).normalize();\n+            const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n+            const hits = ray.intersectObject(rock, false);\n+            const firstHit = hits.length > 0 ? hits[0] : null;\n+            const mouth = mA.distanceTo(camPos) < mB.distanceTo(camPos) ? mA : mB;\n+            rayParts.push(\"孔\" + rayNames[i] + \"→孔心(\" + mw.x.toFixed(2) + \",\" + mw.y.toFixed(2) + \",\" + mw.z.toFixed(2) + \") 命中=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无(穿孔)\") + \" 朝相机孔口(\" + mouth.x.toFixed(2) + \",\" + mouth.y.toFixed(2) + \",\" + mouth.z.toFixed(2) + \") 真透空直径=\" + openDWorld.toFixed(2) + \"(需>=\" + (0.35 * stoneH).toFixed(2) + \")\");\n+          }\n+        } else {\n+          rayParts.push(\"孔射线跳过:userData.holeG28缺失\");\n+        }\n+      } else {\n+        // g27 回滚分支：孔心 = holeYFrac×stoneH（保留原始行为）\n+        const holeFracR = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n+        const holeCenter = new THREE.Vector3(rock.position.x, rock.position.y + holeFracR * stoneH, rock.position.z);\n+        for (let i = 0; i < cams.length; i++) {\n+          const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n+          const dir = new THREE.Vector3().subVectors(holeCenter, camPos).normalize();\n+          const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n+          const hits = ray.intersectObject(rock, false);\n+          const firstHit = hits.length > 0 ? hits[0] : null;\n+          rayParts.push(rayNames[i] + \"相机→孔心(\" + holeCenter.x.toFixed(2) + \",\" + holeCenter.y.toFixed(2) + \",\" + holeCenter.z.toFixed(2) + \") 首个命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无\") + \" 命中主石=\" + (firstHit ? \"是\" : \"否(穿孔)\"));\n+        }\n       }\n       console.log(\"[taihuHoleRayG27] \" + rayParts.join(\" | \"));\n     }\n     this._reportMainStoneSummaryG25(cams);\n+    if (TAIHU_G28) this._auditStoneSeats();\n   }\n \n+  /** g28 落座审计（监工：审计全部石块 bboxMin 与地面，消除悬空石）。\n+   *  悬空判据：世界 bboxMin.y > groundHeight + 0.02。处理：下沉使 bboxMin.y = groundHeight - CAM_AIM_SEAT_BURY。\n+   *  雪壳为子节点随石同步移动；障碍圈按 XZ 量取，下沉只改 Y 不改 XZ，无需同步。\n+   *  回滚：TAIHU_G28 = false → 不调用本审计（回 g27）。 */\n+  _auditStoneSeats() {\n+    if (!this._allStones || this._allStones.length === 0) return;\n+    const fixed = [];\n+    for (const rock of this._allStones) {\n+      rock.updateWorldMatrix(true, false);\n+      const bb = new THREE.Box3().setFromObject(rock);\n+      const gy = groundHeight(rock.position.x, rock.position.z);\n+      const gap = bb.min.y - gy;\n+      if (gap > 0.02) {\n+        rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb.min.y;\n+        rock.updateWorldMatrix(true, false);\n+        rock.geometry.computeBoundingSphere();\n+        if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n+        fixed.push(\"石(\" + rock.position.x.toFixed(1) + \",\" + rock.position.z.toFixed(1) + \") 悬空\" + gap.toFixed(2) + \"→埋深\" + CAM_AIM_SEAT_BURY.toFixed(2));\n+      }\n+    }\n+    if (fixed.length > 0) {\n+      console.log(\"[taihuSeatAuditG28] 悬空石修正=\" + fixed.length + \" 明细: \" + fixed.join(\" | \"));\n+    } else {\n+      console.log(\"[taihuSeatAuditG28] 全部石块落座正常，无悬空石\");\n+    }\n+  }\n+\n   /** g25 主石取景 summary：两机位孔口 NDC + 孔轴-视线夹角（目标均<25°）。 */\n   _reportMainStoneSummaryG25(cams) {\n     const rock = this._mainStone;\n",
+  "summary": "PLAN（根因与改法，≤8 行）：\n1. 根因：g27 孔心是 `holeYFrac×stoneH` 估算值，非真实孔位；且无对照射线，无法证伪 raycast，\"穿孔\"结论不可信。\n2. `taihuGeometryV4` 塑形后新增\"孔轴/孔口导出\"：把 SDF 隧道轴线经同一套塑形映射到局部空间，用孔壁顶点（rimTun/rim）投影求孔口/孔心/真透空半径，存 `userData.holeG28`。\n3. 射线诊断重写：先打对照射线到主石 bbox 中心下部实心处（必命中，证伪 raycast），再打孔射线到 holeG28 真实孔心，报朝相机孔口坐标与真透空直径。\n4. 新增 `_auditStoneSeats`：逐石量世界 bboxMin.y 与 groundHeight，悬空(>0.02)则下沉埋深 0.15；雪壳为子节点随动，障碍圈按 XZ 不受影响。\n5. 回滚：`TAIHU_G28=false` 还原 g27（孔心 holeYFrac×stoneH、无对照射线、不审计）。\n6. 待验证：我无执行环境，对照/孔射线数值、真透空直径、画面透景均需自跑 120s 后核实，未实测。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "监工2026-12-14晋升g27正式画境验收未过:运行>120秒仅已知3个404无新报错,卯时全景/辰时溪涧/辰时全景+溪涧裁剪均未见透空孔透景,主石整面深青近黑大slab无瘦皱漏透无青绿切面墨边,主石上方仍有悬空石块.数值[taihuSeatG27]bboxMin.y修正-1.82到0.14埋深0.15孔口Y4.32;[taihuHoleRayG27]双相机向孔心(0.54,4.32,1.15)均无命中报穿孔,但截图该处是实心石面,射线证明与画面矛盾;双NDC在框内最大夹角18.7度.远山三层起伏水波纹竹竿直立双虎贴地保留.",
+  "notes": "监工最高优先级:只动frontend/js/environment.js.g28先证伪射线:加对照射线从双相机向主石实心处(bbox中心下部)raycast必须命中并报距离,若对照也无命中说明raycast失效(boundingSphere过期/matrixWorld未更新/几何索引),先修再谈穿孔;孔心不得用holeYFrac乘stoneH推算,须由实际隧道轴线/孔口顶点世界坐标导出并报孔口在朝相机表面位置;主孔真透空直径>=0.35石高,溪涧与全景截图孔内见孔后背景雪地竹林,孔缘墨边,雪不封孔;审计全部石块bboxMin与地面,消除悬空石(雪壳障碍物阴影随石同步移动);石面提亮青绿切面墨边,瘦高深皱,禁环面隐式场出孔;保留落座埋深0.15双NDC双夹角<25度远山三层FAR_RIDGE_V2水波纹WATER_PHASE_WRAP各开关回滚,不碰竹子老虎,补丁块<=8,SEARCH禁反引号模板串console.log行,自跑120秒报对照射线与孔射线.不要建测试网页不要直连8081.",
+  "previewUrl": "/frontend/evo/environment-g28-mxn90vmc/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g27-mxn8k4zk/tiger.html",
+  "createdAt": "2026-12-14T12:28:26.772Z",
+  "finishedAt": "2026-12-14T12:45:24.282Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 131558
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 144,
+      "removed": 15,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T12:54:10.463Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxn9xyql"
+  }
+}

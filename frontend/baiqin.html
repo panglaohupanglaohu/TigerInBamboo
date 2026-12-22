@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三友百禽 · 画境图录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efdf;color:#332c21;font:16px/1.6 serif}
+main{display:grid;grid-template-columns:minmax(320px,3fr) minmax(300px,2fr);max-width:1280px;margin:auto}
+figure{position:relative;margin:0}img{width:100%;display:block}
+aside{position:sticky;top:0;height:100vh;padding:4vh 7%;display:flex;flex-direction:column;gap:12px}
+h1,p{margin:0}h1{font-size:clamp(25px,3vw,40px);letter-spacing:.14em}small{color:#835538}
+button,a,select{color:inherit;font:inherit;cursor:pointer}
+figure button{position:absolute;border:1px solid #f7edc8;width:15px;height:15px;border-radius:50%;background:#8738269c;transform:translate(-50%,-50%);padding:0}
+figure button.active{outline:2px solid white;outline-offset:4px;background:#b93218;z-index:1}
+#list{overflow:auto;min-height:120px}#list button{display:block;background:none;border:0;border-bottom:1px solid #d9cdbb;width:100%;padding:.55em;text-align:left}
+#list .active,a{background:#344b3e;color:#fff9e5}
+a{text-align:center;padding:.6em;text-decoration:none}select{background:#fff9ed;padding:.4em}
+@media(max-width:680px){main{display:block}aside{position:relative;height:auto;padding:18px}#list{height:32vh}}
+</style>
+<main><figure><img src="assets/baiqin/reference.jpg" alt="边景昭《三友百禽图》"></figure>
+<aside><small>竹虎溪涧图　/　禽鸟资产　01</small><h1>三友百禽</h1>
+<p>明 · 边景昭　　画中记载 97 只</p><small id="summary"></small>
+<select aria-label="筛选形态"><option value="">全部形态</option></select>
+<div id="list"></div><div id="info"></div><a id="go">到溪边看它 →</a></aside></main>
+<script type="module">
+import {register} from './assets/baiqin/register.js';
+import {types} from './js/aviary/model.js';
+const el=s=>document.querySelector(s),select=el('select');
+el('#summary').textContent='手工初标 '+register.length+' 个位置 · '+Object.keys(types).length+' 种造型。名称依形态暂定，位置与物种仍待校订。';
+for(const [k,[name]] of Object.entries(types))select.add(new Option(name,k));
+const poses={feed:'觅食',look:'顾盼',probe:'俯探',preen:'理羽',call:'仰首'};
+const candidate=new URLSearchParams(location.search).has('creek');
+function show(row,scroll){
+ const [id,k,x,y,pose,v]=row;
+ for(const b of document.querySelectorAll('button'))b.classList.toggle('active',b.dataset.id===id);
+ el('#info').textContent=id+'　'+types[k][0]+' · '+poses[pose]+'　版本 '+v;
+ el('#go').href=(candidate?'/frontend/evo/creek-r1/':'/')+'tiger.html?bird='+id;
+ if(scroll)el('figure .active').scrollIntoView({block:'center'});
+ else el('#list .active').scrollIntoView({block:'nearest'});
+}
+for(const row of register){
+ const [id,k,x,y,pose]=row;
+ for(const map of [true,false]){
+ const b=document.createElement('button');b.dataset.id=id;b.dataset.type=k;
+ b.title=id+'　'+types[k][0]+' · '+poses[pose];b.setAttribute('aria-label',b.title);
+ if(map){b.style.left=(100*x/1261)+'%';b.style.top=(100*y/2450)+'%'}
+ else b.textContent=b.title;
+ b.onclick=()=>show(row,!map);el(map?'figure':'#list').append(b);
+ }}
+select.onchange=()=>{
+ for(const b of document.querySelectorAll('button'))b.style.display=!select.value||b.dataset.type===select.value?'':'none';
+ show(register.find(r=>!select.value||r[1]===select.value),true);
+};
+show(register[0],false);
+</script></html>

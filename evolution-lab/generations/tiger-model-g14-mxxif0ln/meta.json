@@ -1,0 +1,141 @@
+{
+  "genId": "tiger-model-g14-mxxif0ln",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-7",
+  "gen": 14,
+  "parent": "tiger-model-g7-mxkm8cqb",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T16:49:04.715Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T16:49:04.716Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T16:49:04.717Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T16:49:04.718Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T16:49:04.718Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T16:59:41.893Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T16:59:41.915Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T16:59:41.917Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 637175,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 10875,
+        "prompt_tokens": 27155,
+        "total_tokens": 38030,
+        "prompt_tokens_details": {
+          "cached_tokens": 10
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 36802,
+      "base": "fresh",
+      "raw": "可见层：V3 驱动的 Blender 爪 n55/n62/n69/n76 由 swampTigerV2.js 第二次重建决定；moebius 占位已含 TIGER_SOCK_BLEND 且被 V3 隐藏，改其树会破坏 anatomy 映射，故不动。\n故障证据：V2 第二次重建仅用 smoothstep(y,-2.075,-1.85)，袜口为水平直线；第一次同名编辑随后被覆盖，无效。\n最小改动：仅在第二次重建的顶点色里按绕爪中心角加 5/3 频 wobble 偏移阈值，保留渐变色与几何/IK/节点结构。\n回滚：新增 V2_SOCK_WOBBLE=true，置 false 即 wob=0 逐字还原原水平渐变。\n验收：待验证——需等两虎 V3 加载完成，侧面连续帧查四爪袜口起伏、无横向硬线，并核对映射/耳下颌高度未变。\ncandidate only，不晋升；导出签名 applySwampTigerV2 不变。\n<<<PATCH>>> frontend/assets/swampTiger/swampTigerV2.js\n<<<SEARCH>>>\nconst V2_LIT_COAT=true;\n<<<REPLACE>>>\nconst V2_LIT_COAT=true;\n// tiger-model-7 回滚开关：true=可见爪袜口按绕爪角 5/3 频 wobble 起伏；false 即 wob=0，还原原水平 smoothstep(-2.075,-1.85) 渐变。\nconst V2_SOCK_WOBBLE=true;\n<<<SEARCH>>>\nconst c=new THREE.Color(0xe2d7bf).lerp(new THREE.Color(0xbf8748),THREE.MathUtils.smoothstep(p.getY(i),-2.075,-1.85));colors.push(c.r,c.g,c.b);\n<<<REPLACE>>>\nconst ang=Math.atan2(p.getZ(i)-part.c[2],p.getX(i)-part.c[0]);const wob=V2_SOCK_WOBBLE?(Math.sin(ang*5)*.62+Math.sin(ang*3+1.7)*.38)*.05:0;const c=new THREE.Color(0xe2d7bf).lerp(new THREE.Color(0xbf8748),THREE.MathUtils.smoothstep(p.getY(i),-2.075+wob,-1.85+wob));colors.push(c.r,c.g,c.b);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/swampTigerV2.js\n+++ b/frontend/assets/swampTiger/swampTigerV2.js\n@@ -1,6 +1,33 @@\n import * as THREE from '../vendor/three/three.module.js';\n import { TIGER_CORAL_PALETTE } from './tigerCoralGait.js';\n import {applyTigerTargetV1} from './tigerTargetV1.js';\n+// ===== tiger-model-2 回滚开关 =====\n+// V2_LIT_COAT=true：虎皮走 MeshLambertMaterial（吃方向光/环境光）+ fog:true（随竹溪雾衰减），\n+// 并在 onBeforeCompile 追加半球光与固定方向 wrap-diffuse，恢复 flat/toon 下的体积。\n+// 置 false 即逐字还原旧 MeshBasicMaterial(fog:false) 的“无光照贴纸”外观（shader 注入一并关闭）。\n+const V2_LIT_COAT=true;\n+// tiger-model-7 回滚开关：true=可见爪袜口按绕爪角 5/3 频 wobble 起伏；false 即 wob=0，还原原水平 smoothstep(-2.075,-1.85) 渐变。\n+const V2_SOCK_WOBBLE=true;\n+// 固定方向主光（与面部 plane 同侧：上前方），用于 wrap-diffuse 近似。\n+const V2_KEY_LIGHT='vec3(-.35,.65,.7)';\n+// 三档明暗：半球光（背亮腹暗）× wrap-diffuse。height=体轴高度，n=物体空间法线。\n+const V2_SHADE_GLSL=`float tigerShade(float height,vec3 n){\n+ float hemi=clamp(height*.5+.5,0.,1.);\n+ float wrap=max(dot(normalize(n),normalize(${V2_KEY_LIGHT})),0.);\n+ return mix(.76,1.05,hemi)*(wrap*.55+.45);\n+}`;\n+// 唯一材质构造点：回滚只改 V2_LIT_COAT 一行。basic:true 的件（虎眼）两态都保持 Basic。\n+const coatMaterialFactory=(params={})=>{\n+ const opts=Object.assign({},params);\n+ const forceBasic=opts.basic===true;\n+ delete opts.basic;\n+ if(V2_LIT_COAT&&!forceBasic)return new THREE.MeshLambertMaterial(Object.assign({fog:true},opts));\n+ return new THREE.MeshBasicMaterial(Object.assign({fog:false},opts));\n+};\n+// 取骨骼变形后的物体空间法线（行走时明暗随肌肉流动）；chunk 缺失时退回属性法线。\n+const skinnedNormalHook=(src,varying)=>src.includes('#include <defaultnormal_vertex>')\n+ ?src.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\\n'+varying+'=normalize(objectNormal);')\n+ :src.replace('#include <begin_vertex>','#include <begin_vertex>\\n'+varying+'=normalize(normal);');\n // An opt-in V2 coat on the existing articulated tiger. Original Blender data stays intact.\n export function applySwampTigerV2(tiger){\n  if(tiger.userData.swampTigerV2Ready)return;\n@@ -17,8 +44,10 @@\n       for(let i=0;i<pixels.data.length;i+=4){const mix=THREE.MathUtils.smoothstep(pixels.data[i],10,43);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([52,51,61][c]*(1-mix)+[205,143,72][c]*mix);}\n       ctx.putImageData(pixels,0,0);map=new THREE.CanvasTexture(canvas);map.flipY=source.map.flipY;map.wrapS=source.map.wrapS;map.wrapT=source.map.wrapT;map.repeat.copy(source.map.repeat);map.offset.copy(source.map.offset);map.colorSpace=THREE.SRGBColorSpace;textures.set(source.map,map);\n      }\n-     result=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;\n-    }else if(source.name==='Tiger_V3_Deep_Ink'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side,fog:false});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side,fog:false});result.name='V2_Ivory';}\n+     // tiger-model-2：保留 source 的 side/vertexColors/透明信息（旧 recolor 只留 side，顶点色被丢弃）\n+     const carry={side:source.side,vertexColors:!!source.vertexColors,transparent:!!source.transparent,opacity:typeof source.opacity==='number'?source.opacity:1,alphaTest:typeof source.alphaTest==='number'?source.alphaTest:0};\n+     result=coatMaterialFactory(Object.assign({map,color:0xffffff},carry));result.name='V2_'+source.name;\n+    }else if(source.name==='Tiger_V3_Deep_Ink'){result=coatMaterialFactory(Object.assign({color:TIGER_CORAL_PALETTE.stripe},carry));result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=coatMaterialFactory(Object.assign({color:TIGER_CORAL_PALETTE.ivory},carry));result.name='V2_Ivory';}\n     materials.set(source,result);return result;\n    };\n    node.material=Array.isArray(node.material)?node.material.map(recolor):recolor(node.material);\n@@ -34,30 +63,33 @@\n   const edit=(id,fn)=>{const m=byId.get(id);if(!m?.geometry)return;m.geometry=m.geometry.clone();const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)fn(p,i);p.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();return m;};\n   edit('n9',(p,i)=>{const y=p.getY(i);if(y>0){p.setY(i,y*.82);p.setX(i,p.getX(i)*.95);}});\n   for(const [id,side]of [['n19',-1],['n21',1]]){\n-   const eye=edit(id,(p,i)=>{p.setX(i,side*.59+(p.getX(i)-side*.59)*.7);p.setY(i,.09+(p.getY(i)-.09)*.55);});if(eye)eye.material=new THREE.MeshBasicMaterial({color:0xb68b3f,fog:false});\n+   const eye=edit(id,(p,i)=>{p.setX(i,side*.59+(p.getX(i)-side*.59)*.7);p.setY(i,.09+(p.getY(i)-.09)*.55);});if(eye)eye.material=coatMaterialFactory({color:0xb68b3f,basic:true});\n    const brow=byId.get('add:Tiger_Heavy_Brow_'+id);if(brow){brow.geometry=brow.geometry.clone();brow.geometry.computeBoundingBox();const c=brow.geometry.boundingBox.getCenter(new THREE.Vector3());brow.geometry.translate(-c.x,-c.y,-c.z).scale(.8,.38,.65).translate(c.x,c.y-.035,c.z-.10);}\n    const pupil=byId.get('add:Tiger_Round_Pupil_'+id);if(pupil){pupil.geometry=pupil.geometry.clone();pupil.geometry.computeBoundingBox();const c=pupil.geometry.boundingBox.getCenter(new THREE.Vector3());pupil.geometry.translate(-c.x,-c.y,-c.z).scale(.5,.55,1).translate(c.x,c.y,c.z);}\n   }\n-  const bridge=byId.get('add:Tiger_Broad_Nasal_Bridge');if(bridge)bridge.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.coat,fog:false});\n+  const bridge=byId.get('add:Tiger_Broad_Nasal_Bridge');if(bridge)bridge.material=coatMaterialFactory({color:TIGER_CORAL_PALETTE.coat});\n   const muzzle=byId.get('n23');if(muzzle){muzzle.geometry=muzzle.geometry.clone();muzzle.geometry.scale(.9,.85,1);}\n-  if(head)for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,fog:false}));pad.scale.set(.29,.20,.22);pad.position.set(side*.24,-.37,1.18);pad.name='v2-tiger-whisker-pad';head.add(pad);}\n+  if(head)for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),coatMaterialFactory({color:TIGER_CORAL_PALETTE.ivory}));pad.scale.set(.29,.20,.22);pad.position.set(side*.24,-.37,1.18);pad.name='v2-tiger-whisker-pad';head.add(pad);}\n   // Upper-leg mass, narrow wrists and bent hind hocks; retain all four animated pivots.\n   for(const id of ['n53','n60','n67','n74']){\n    edit(id,(p,i)=>{const y=p.getY(i),rear=id==='n67'||id==='n74',muscle=rear?.72+.52*THREE.MathUtils.smoothstep(y,-1.3,.5):.72+.4*THREE.MathUtils.smoothstep(y,-1.5,.4);p.setX(i,p.getX(i)*muscle);if(rear)p.setZ(i,p.getZ(i)-.20*Math.exp(-Math.pow((y+1.1)/.4,2))+.12*THREE.MathUtils.smoothstep(y,-.5,.5));else p.setZ(i,p.getZ(i)*muscle);});\n   }\n   for(const id of ['n55','n62','n69','n76']){\n    const paw=edit(id,(p,i)=>{p.setX(i,p.getX(i)*.84);p.setZ(i,.22+(p.getZ(i)-.22)*.86);});if(!paw)continue;\n-   const p=paw.geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const c=new THREE.Color(0xe4d9bd).lerp(new THREE.Color(0xc18a4b),THREE.MathUtils.smoothstep(p.getY(i),-2.09,-1.83));colors.push(c.r,c.g,c.b);}paw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n+   const p=paw.geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const c=new THREE.Color(0xe4d9bd).lerp(new THREE.Color(0xc18a4b),THREE.MathUtils.smoothstep(p.getY(i),-2.09,-1.83));colors.push(c.r,c.g,c.b);}paw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=coatMaterialFactory({vertexColors:true});\n   }\n   // Pale throat and belly remain part of the skin, not separate white armour pieces.\n   for(const id of ['n2','n6']){const mesh=byId.get(id);if(!mesh)continue;mesh.material.onBeforeCompile=shader=>{\n-   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerSkin;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerSkin=position;');\n-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerSkin;').replace('#include <color_fragment>',`#include <color_fragment>\n+   shader.vertexShader=skinnedNormalHook(shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerSkin;\\nvarying vec3 vTigerSkinNormal;'),'vTigerSkinNormal').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerSkin=position;');\n+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerSkin;\\nvarying vec3 vTigerSkinNormal;\\n'+(V2_LIT_COAT?V2_SHADE_GLSL:'')).replace('#include <color_fragment>',`#include <color_fragment>\n+    ${V2_LIT_COAT?`// tiger-model-2：半球光+wrap-diffuse 先压出背亮腹暗，法线含蒙皮，行走时明暗流动\n+    float tigerCoatShade=tigerShade(vTigerSkin.y,vTigerSkinNormal);\n+    diffuseColor.rgb*=tigerCoatShade;`:''}\n     float belly=1.-smoothstep(-.82,-.35,vTigerSkin.y);\n     float throat=smoothstep(1.7,2.3,vTigerSkin.z)*(1.-smoothstep(-.3,.35,vTigerSkin.y));\n-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);`);\n-  };mesh.material.customProgramCacheKey=()=> 'swamp-tiger-belly-40';}\n-  for(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,fog:false});}\n+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651)${V2_LIT_COAT?'*tigerCoatShade':''},max(belly,throat)*.9);`);\n+  };mesh.material.customProgramCacheKey=()=> 'swamp-tiger-belly-41';}\n+  for(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=coatMaterialFactory({color:TIGER_CORAL_PALETTE.stripe});}\n   // Muzzle relief: a defined chin, lip cleft and shaded whisker pads.\n   const chin=byId.get('add:Tiger_Ivory_Chin');if(chin){chin.geometry=chin.geometry.clone();chin.geometry.computeBoundingBox();const c=chin.geometry.boundingBox.getCenter(new THREE.Vector3());chin.geometry.translate(-c.x,-c.y,-c.z).scale(.8,.55,.84).translate(c.x,c.y+.045,c.z);}\n   if(head){\n@@ -70,7 +102,7 @@\n   for(const id of ['n15','n17']){\n    const ear=byId.get(id);if(!ear)continue;ear.geometry=ear.geometry.clone();ear.geometry.computeBoundingBox();const c=ear.geometry.boundingBox.getCenter(new THREE.Vector3());\n    for(const n of [ear,byId.get('add:Tiger_Round_Ear_Inner_'+id)]){if(!n?.geometry)continue;n.geometry=n.geometry.clone();const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setX(i,c.x+(p.getX(i)-c.x)*.87);p.setY(i,c.y+(p.getY(i)-c.y)*.72-.075);}p.needsUpdate=true;n.geometry.computeVertexNormals();n.geometry.computeBoundingSphere();}\n-   const inner=byId.get('add:Tiger_Round_Ear_Inner_'+id);if(inner){const p=inner.geometry.attributes.position,col=[];for(let i=0;i<p.count;i++){const shade=.5+.5*THREE.MathUtils.smoothstep(p.getY(i),c.y-.2,c.y+.12);const color=new THREE.Color(0xc0a88d).multiplyScalar(shade);col.push(color.r,color.g,color.b);}inner.geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));inner.material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});}\n+   const inner=byId.get('add:Tiger_Round_Ear_Inner_'+id);if(inner){const p=inner.geometry.attributes.position,col=[];for(let i=0;i<p.count;i++){const shade=.5+.5*THREE.MathUtils.smoothstep(p.getY(i),c.y-.2,c.y+.12);const color=new THREE.Color(0xc0a88d).multiplyScalar(shade);col.push(color.r,color.g,color.b);}inner.geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));inner.material=coatMaterialFactory({vertexColors:true,side:THREE.DoubleSide});}\n   }\n \n   // Cheek ruff follows the jaw in overlapping fur lobes rather than a spherical face edge.\n@@ -79,7 +111,7 @@\n    for(let j=0;j<4;j++){\n     const g=new THREE.SphereGeometry(1,14,10),p=g.attributes.position,col=[];\n     for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i);p.setXYZ(i,x*(.14+j*.014),y*(.28-j*.018),z*.18);const c=new THREE.Color(j===0?0xc48b4f:0xded9c5).multiplyScalar(.73+.27*THREE.MathUtils.smoothstep(y,-1,.7));col.push(c.r,c.g,c.b);}\n-    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const fur=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));fur.name='v2-tiger-cheek-ruff';fur.position.set(side*(.80+j*.027),-.08-j*.13,.33+j*.055);fur.rotation.z=side*.35;head.add(fur);\n+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const fur=new THREE.Mesh(g,coatMaterialFactory({vertexColors:true}));fur.name='v2-tiger-cheek-ruff';fur.position.set(side*(.80+j*.027),-.08-j*.13,.33+j*.055);fur.rotation.z=side*.35;head.add(fur);\n    }\n   }\n \n@@ -99,25 +131,28 @@\n   // Restrained ink-and-flat-colour facial planes make cheekbones and nose readable.\n   for(const id of ['n9','n23','n25','add:Tiger_Broad_Nasal_Bridge']){\n    const m=byId.get(id);if(!m?.isMesh)continue;m.material=m.material.clone();m.material.onBeforeCompile=shader=>{\n-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerFaceNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerFaceNormal=normalize(normal);');\n+    shader.vertexShader=skinnedNormalHook(shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerFaceNormal;'),'vTigerFaceNormal');\n     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerFaceNormal;').replace('#include <color_fragment>',`#include <color_fragment>\n      float lightPlane=dot(normalize(vTigerFaceNormal),normalize(vec3(-.35,.65,.7)));\n-     diffuseColor.rgb*=.91+.09*step(.05,lightPlane);`);\n-   };m.material.customProgramCacheKey=()=> 'swamp-tiger-face-planes-46';\n+     ${V2_LIT_COAT?`// tiger-model-2：二值 step(.05) 换成三档 smoothstep，颧骨/鼻梁恢复暗部-中间调-高光\n+     float planeLit=smoothstep(-.10,.35,lightPlane);\n+     float planeRim=smoothstep(.35,.78,lightPlane);\n+     diffuseColor.rgb*=mix(mix(.84,.99,planeLit),1.07,planeRim);`:`diffuseColor.rgb*=.91+.09*step(.05,lightPlane);`}`);\n+   };m.material.customProgramCacheKey=()=> 'swamp-tiger-face-planes-47';\n   }\n \n   // A shared body-space wrap carries stripes continuously across chest and torso joins.\n   for(const id of ['n2','n6']){const m=byId.get(id);if(!m)continue;const previous=m.material.onBeforeCompile;m.material.onBeforeCompile=shader=>{previous(shader);shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP\n    vec2 coatUv=vec2(vTigerSkin.z*.18+.5,atan(vTigerSkin.y,vTigerSkin.x)/6.2831853+.5);\n    diffuseColor*=texture2D(map,coatUv);\n-   #endif`);};m.material.customProgramCacheKey=()=> 'swamp-tiger-continuous-coat-47';}\n+   #endif`);};m.material.customProgramCacheKey=()=> 'swamp-tiger-continuous-coat-48';}\n \n   // Four rounded toes and a compact heel replace the flat slipper-like paw mesh.\n   for(const id of ['n55','n62','n69','n76']){\n    const paw=byId.get(id);if(!paw)continue;const positions=[],normals=[],colors=[];\n    const pieces=[{c:[0,-1.915,.04],r:[.29,.18,.31]},...[-.24,-.08,.08,.24].map((x,i)=>({c:[x,-1.935,.44-(i===0||i===3?.035:0)],r:[.095,.16,.22]}))];\n-   for(const part of pieces){const g=new THREE.SphereGeometry(1,16,10).toNonIndexed();g.scale(...part.r).translate(...part.c);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){positions.push(p.getX(i),p.getY(i),p.getZ(i));normals.push(n.getX(i),n.getY(i),n.getZ(i));const c=new THREE.Color(0xe2d7bf).lerp(new THREE.Color(0xbf8748),THREE.MathUtils.smoothstep(p.getY(i),-2.075,-1.85));colors.push(c.r,c.g,c.b);}g.dispose();}\n-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();paw.geometry=g;paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n+   for(const part of pieces){const g=new THREE.SphereGeometry(1,16,10).toNonIndexed();g.scale(...part.r).translate(...part.c);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){positions.push(p.getX(i),p.getY(i),p.getZ(i));normals.push(n.getX(i),n.getY(i),n.getZ(i));const ang=Math.atan2(p.getZ(i)-part.c[2],p.getX(i)-part.c[0]);const wob=V2_SOCK_WOBBLE?(Math.sin(ang*5)*.62+Math.sin(ang*3+1.7)*.38)*.05:0;const c=new THREE.Color(0xe2d7bf).lerp(new THREE.Color(0xbf8748),THREE.MathUtils.smoothstep(p.getY(i),-2.075+wob,-1.85+wob));colors.push(c.r,c.g,c.b);}g.dispose();}\n+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();paw.geometry=g;paw.material=coatMaterialFactory({vertexColors:true});\n   }\n \n   // Scapular rise and tucked abdomen replace the straight barrel silhouette.\n@@ -126,14 +161,17 @@\n \n   // Limb bands follow the leg's long axis; the former oversized U-shaped marks are removed.\n   for(const id of ['n53','n60','n67','n74']){\n-   const m=byId.get(id);if(!m)continue;m.material=new THREE.MeshBasicMaterial({map:byId.get('n2').material.map,fog:false});m.material.onBeforeCompile=shader=>{\n-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerLeg; varying vec3 vTigerLegNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerLeg=position;vTigerLegNormal=normal;');\n-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerLeg; varying vec3 vTigerLegNormal;').replace('#include <map_fragment>',`#ifdef USE_MAP\n+   const m=byId.get(id);if(!m)continue;m.material=coatMaterialFactory({map:byId.get('n2').material.map});m.material.onBeforeCompile=shader=>{\n+    shader.vertexShader=skinnedNormalHook(shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerLeg; varying vec3 vTigerLegNormal;'),'vTigerLegNormal').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerLeg=position;');\n+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerLeg; varying vec3 vTigerLegNormal;\\n'+(V2_LIT_COAT?V2_SHADE_GLSL:'')).replace('#include <map_fragment>',`#ifdef USE_MAP\n      vec2 legUv=vec2(vTigerLeg.y*.14+.52,atan(vTigerLeg.z,vTigerLeg.x)/6.2831853+.5);\n      diffuseColor*=texture2D(map,legUv);\n-     diffuseColor.rgb*=.91+.09*step(.05,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8))));\n-     #endif`);\n-   };m.material.customProgramCacheKey=()=> 'swamp-tiger-limb-coat-50';\n+     #endif\n+     ${V2_LIT_COAT?`// tiger-model-2：腿部三档 smoothstep + 半球/wrap，行走时肌肉起伏有明暗流动\n+     float legPlane=dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8)));\n+     diffuseColor.rgb*=mix(mix(.86,1.,smoothstep(-.10,.35,legPlane)),1.06,smoothstep(.35,.80,legPlane));\n+     diffuseColor.rgb*=tigerShade(vTigerLeg.y*.35,vTigerLegNormal);`:`diffuseColor.rgb*=.91+.09*step(.05,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8))));`}`);\n+   };m.material.customProgramCacheKey=()=> 'swamp-tiger-limb-coat-51';\n   }\n   for(const id of ['n57','n64','n71','n78'])edit(id,(p,i)=>{p.setX(i,p.getX(i)*.72);p.setZ(i,.22+(p.getZ(i)-.22)*.72);});\n \n",
+  "summary": "可见层：V3 驱动的 Blender 爪 n55/n62/n69/n76 由 swampTigerV2.js 第二次重建决定；moebius 占位已含 TIGER_SOCK_BLEND 且被 V3 隐藏，改其树会破坏 anatomy 映射，故不动。\n故障证据：V2 第二次重建仅用 smoothstep(y,-2.075,-1.85)，袜口为水平直线；第一次同名编辑随后被覆盖，无效。\n最小改动：仅在第二次重建的顶点色里按绕爪中心角加 5/3 频 wobble 偏移阈值，保留渐变色与几何/IK/节点结构。\n回滚：新增 V2_SOCK_WOBBLE=true，置 false 即 wob=0 逐字还原原水平渐变。\n验收：待验证——需等两虎 V3 加载完成，侧面连续帧查四爪袜口起伏、无横向硬线，并核对映射/耳下颌高度未变。\ncandidate only，不晋升；导出签名 applySwampTigerV2 不变。",
+  "issue": {
+    "id": "tiger-model-7",
+    "dimension": "color",
+    "title": "白脚掌是独立圆柱硬切边，像穿了白靴而非毛色渐变",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel",
+      "quote": "paw.position.y = -THIGH_H - PAW_H * 0.5 + 0.02;"
+    },
+    "why_wrong": "PAW_WHITE 0xf4f1ea 的圆柱直接接在黑腿圆柱下方，交界处是一条锐利的几何圆边加一圈描边，视觉上等于\"黑裤白靴\"；真实虎的白袜口是不规则毛边，白色比例沿腿长渐变且绕腿起伏。V2 虽用 vertexColors 做了 smoothstep(-2.09,-1.83) 渐变，但 V1 与 anatomy 关闭路径仍是硬边。",
+    "goal": "袜口成为柔和不规则的毛色过渡。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel",
+      "approach": "把 upper+paw 合并为单一 CylinderGeometry(0.28,0.4,THIGH_H+PAW_H,6,6)（纵向 6 段以便顶点色插值），关闭 paw 的独立描边；按顶点 y 计算 t = smoothstep(y, -0.15 + wob, 0.25 + wob)，wob = sin(atan2(z,x)*5)*0.05 制造毛边；顶点色 = lerp(BODY_BLACK, PAW_WHITE, t)，材质开 vertexColors:true 并去掉 map 以免贴图压掉白区；pad 肉垫保留独立 mesh。"
+    },
+    "visible_effect": "腿到爪是渐变的白袜而非拼接的两截圆柱，侧面看不到那条横向硬边和多余描边圈，四肢轮廓连成一体。",
+    "priority": 3,
+    "risk": "合并后 leg 的 mesh 数量变化会影响 refreshTigerFootGeometry 的足底采样（仍按 leg.traverse 收集，兼容）；回滚点：保留旧双圆柱构造为 fallback 分支。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-model-7: 白脚掌是独立圆柱硬切边，像穿了白靴而非毛色渐变。只在当前线上父本 tiger-model-g7-mxkm8cqb 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-model-g14-mxxif0ln/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-model-g7-mxkm8cqb/tiger.html",
+  "createdAt": "2026-12-21T16:49:04.715Z",
+  "finishedAt": "2026-12-21T16:59:41.917Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 44883
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18687
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "added": 63,
+      "removed": 25,
+      "newFile": false
+    }
+  ]
+}

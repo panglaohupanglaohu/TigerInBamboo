@@ -1,0 +1,5 @@
+    if (env._groundMesh) {
+      const _gm = env._groundMesh.material;
+      const _k = THREE.MathUtils.clamp(this.snowCover * (twi * 1.15 + dayF * 0.22), 0, 1);
+      _gm.color.setRGB(1 + 0.85 * _k, 1 + 1.25 * _k, 1 + 1.65 * _k);
+    }

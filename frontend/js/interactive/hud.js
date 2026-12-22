@@ -11,7 +11,7 @@ export function mountEngineHud(engine) {
   root.innerHTML = `
     <button class="ie-head" type="button" aria-expanded="true" title="收起 / 展开">
       <b>${IE_NAME}</b>
-      <span class="ie-brain"><i class="ie-dot" data-k="dot"></i><span data-k="brain">本机 Qwen4 · 待命</span></span>
+      <span class="ie-brain"><i class="ie-dot" data-k="dot"></i><span data-k="brain">本机 Glimmer-1.5 · 待命</span></span>
     </button>
     <div class="ie-body">
       <div class="ie-clock"><strong data-k="clock">—</strong><span data-k="phase">—</span></div>
@@ -39,7 +39,7 @@ export function mountEngineHud(engine) {
       <ul class="ie-list" data-k="log"></ul>
       <div class="ie-ctl">
         ${SPEEDS.map((s) => `<button type="button" data-speed="${s}" title="世界流速">×${s}</button>`).join("")}
-        <button type="button" data-act="decide" title="立刻向本机 Qwen4 请一次决策">请决策</button>
+        <button type="button" data-act="decide" title="立刻向本机 Glimmer-1.5 请一次决策">请决策</button>
         <span class="grow"></span>
         <a href="engine.html" target="_blank" rel="noopener">能力图谱 ↗</a>
       </div>
@@ -52,9 +52,19 @@ export function mountEngineHud(engine) {
   const head = root.querySelector(".ie-head");
   let folded = false;
   try { folded = localStorage.getItem("ie.hud.folded") === "1"; } catch { /* 隐私模式 */ }
-  const setFold = (v) => { folded = v; root.classList.toggle("folded", v); head.setAttribute("aria-expanded", String(!v)); try { localStorage.setItem("ie.hud.folded", v ? "1" : "0"); } catch { /* 忽略 */ } };
+  let temporary = false;
+  const setFold = (v) => {
+    folded = v;
+    root.classList.toggle("folded", v || temporary);
+    head.setAttribute("aria-expanded", String(!v && !temporary));
+  };
   setFold(folded);
-  head.addEventListener("click", () => setFold(!folded));
+  head.addEventListener("click", () => {
+    const next = !(folded || temporary);
+    temporary = false;
+    setFold(next);
+    try { localStorage.setItem("ie.hud.folded", next ? "1" : "0"); } catch { /* 隐私模式 */ }
+  });
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -68,7 +78,7 @@ export function mountEngineHud(engine) {
     const s = engine.snapshot();
     const br = s.brain;
     el.dot.className = "ie-dot " + (br.pending ? "busy" : br.online === true ? "on" : br.online === false ? "off" : "");
-    el.brain.textContent = br.pending ? "本机 Qwen4 · 思量中" : br.online === true ? `本机 Qwen4 · ${(br.lastMs / 1000).toFixed(1)}s` : br.online === false ? "Qwen4 未应 · 本能代行" : "本机 Qwen4 · 待命";
+    el.brain.textContent = br.pending ? "本机 Glimmer-1.5 · 思量中" : br.online === true ? `本机 Glimmer-1.5 · ${(br.lastMs / 1000).toFixed(1)}s` : br.online === false ? "Glimmer-1.5 未应 · 本能代行" : "本机 Glimmer-1.5 · 待命";
     if (folded) return;
     el.clock.textContent = `${s.shichen} ${s.clock}`;
     el.phase.textContent = `${s.phase} · ${s.sky.desc}`;
@@ -92,7 +102,7 @@ export function mountEngineHud(engine) {
       const key = `${d.at}:${d.verdicts.length}`;
       if (key !== lastVerdictKey) {
         lastVerdictKey = key;
-        el.dmeta.textContent = `${d.clock} · ${d.source === "qwen4" ? `Qwen4 ${(d.ms / 1000).toFixed(1)}s` : "本能"}`;
+        el.dmeta.textContent = `${d.clock} · ${["glimmer","qwen4"].includes(d.source) ? `Glimmer-1.5 ${(d.ms / 1000).toFixed(1)}s` : "本能"}`;
         el.verdicts.replaceChildren(...d.verdicts.slice(0, 7).map((v) => {
           const li = document.createElement("li"); li.className = v.ok ? "ok" : "no";
           const span = document.createElement("span"); span.textContent = `${v.item}：${v.text}`; li.append(span); return li;
@@ -113,5 +123,5 @@ export function mountEngineHud(engine) {
 
   let cd = 0;
   render();
-  return { root, render, update(dt) { cd -= dt; if (cd <= 0) { cd = 0.5; render(); } } };
+  return { root, render, compact(v) { temporary = v; setFold(folded); }, update(dt) { cd -= dt; if (cd <= 0) { cd = 0.5; render(); } } };
 }

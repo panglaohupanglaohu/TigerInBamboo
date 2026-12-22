@@ -1,0 +1,101 @@
+export function drawDragon(g) {
+  g.save();
+
+  // S-curve body
+  const body = new Path2D('M58,42 C70,30 95,28 110,40 C130,56 140,50 155,60 C170,72 175,90 160,100 C145,110 120,108 105,95 C88,80 78,85 65,78 C52,72 48,60 58,42Z');
+  g.fillStyle = '#B22222';
+  g.fill(body);
+
+  // Head
+  const head = new Path2D('M58,42 C50,38 38,30 28,32 C18,34 14,42 16,50 C18,56 24,62 32,64 C40,66 50,62 58,56Z');
+  g.fill(head);
+
+  // Jaw / mouth open left
+  const jaw = new Path2D('M28,50 L14,54 L18,60 L32,64Z');
+  g.fillStyle = '#8B0000';
+  g.fill(jaw);
+
+  // Horns
+  g.strokeStyle = '#DAA520';
+  g.lineWidth = 2.5;
+  g.lineCap = 'round';
+  const horn1 = new Path2D('M36,32 C34,22 38,14 44,12');
+  g.stroke(horn1);
+  const horn2 = new Path2D('M44,30 C44,20 50,14 56,12');
+  g.stroke(horn2);
+
+  // Whiskers / beard
+  g.strokeStyle = '#DAA520';
+  g.lineWidth = 1.5;
+  const whisk1 = new Path2D('M18,56 C14,62 16,72 22,78');
+  g.stroke(whisk1);
+  const whisk2 = new Path2D('M22,60 C18,68 20,80 28,86');
+  g.stroke(whisk2);
+
+  // Mane along neck
+  g.fillStyle = '#DAA520';
+  const mane = new Path2D('M44,30 C48,24 54,20 58,22 C56,28 52,34 48,36Z');
+  g.fill(mane);
+  const mane2 = new Path2D('M52,28 C56,22 62,18 66,20 C64,26 58,32 54,34Z');
+  g.fill(mane2);
+
+  // Dorsal spikes along S-body
+  g.fillStyle = '#DAA520';
+  const spikes = new Path2D(
+    'M72,32 L76,22 L80,32 ' +
+    'M92,30 L96,18 L100,30 ' +
+    'M115,42 L120,32 L124,44 ' +
+    'M140,54 L146,44 L150,56 ' +
+    'M162,72 L168,62 L170,74 ' +
+    'M168,90 L174,82 L174,94'
+  );
+  g.fill(spikes);
+
+  // Claws - front
+  g.fillStyle = '#DAA520';
+  const claw1 = new Path2D('M62,68 L56,74 L52,72 L56,68Z');
+  g.fill(claw1);
+  const claw2 = new Path2D('M90,90 L84,96 L80,94 L86,88Z');
+  g.fill(claw2);
+
+  // Tail tip
+  g.fillStyle = '#B22222';
+  const tail = new Path2D('M160,100 C170,104 180,108 190,104 C196,100 197,94 192,90 C188,88 182,90 178,94 C174,98 168,100 160,100Z');
+  g.fill(tail);
+
+  // Tail flame tufts
+  g.fillStyle = '#DAA520';
+  const tf = new Path2D('M190,104 L197,110 L194,102 L197,96 L192,90Z');
+  g.fill(tf);
+
+  // Gold eye
+  g.beginPath();
+  g.arc(30, 42, 4, 0, Math.PI * 2);
+  g.fillStyle = '#FFD700';
+  g.fill();
+  g.beginPath();
+  g.arc(30, 42, 1.8, 0, Math.PI * 2);
+  g.fillStyle = '#000';
+  g.fill();
+
+  // Nostril smoke curl
+  g.strokeStyle = '#DAA520';
+  g.lineWidth = 1;
+  const smoke = new Path2D('M16,48 C12,44 14,38 18,36');
+  g.stroke(smoke);
+
+  // Belly scales (subtle lines)
+  g.strokeStyle = '#8B0000';
+  g.lineWidth = 0.8;
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5;
+    const bx = 65 + t * 90;
+    const by = 72 - Math.sin(t * Math.PI) * 14;
+    g.beginPath();
+    g.moveTo(bx, by);
+    g.lineTo(bx + 8, by + 3);
+    g.stroke();
+  }
+
+  g.restore();
+}

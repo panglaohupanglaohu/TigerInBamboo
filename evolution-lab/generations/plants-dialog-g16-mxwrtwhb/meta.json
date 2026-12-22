@@ -1,0 +1,150 @@
+{
+  "genId": "plants-dialog-g16-mxwrtwhb",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-2",
+  "gen": 16,
+  "parent": "plants-dialog-g15-mxwfwskj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T04:24:49.583Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T04:24:49.584Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T04:24:49.585Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T04:24:49.585Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T04:37:01.030Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T04:37:01.052Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T04:37:01.055Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 731444,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 11864,
+        "prompt_tokens": 40233,
+        "total_tokens": 52097,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 38013,
+      "base": "fresh",
+      "raw": "父本已含 _leafGeo 横截面/扭转/复合下垂，本轮只强化可见度，不重写、不动导出签名。\n芦苇/菖蒲宽度分段 4→6（偶数保中脉顶点）、菖蒲长度 5→6，V 折与扭转插值更平滑。\n中脉深 0.014→0.018、菖蒲 0.012→0.016，侧光高光脊与暗卷边对比更强。\n修兰草叶顶点循环内 rand() 锯齿：droop/twist 逐叶抽一次并加绕轴扭转，与 _leafGeo 同序。\n全部变形仍在局部空间、applyMatrix4 之前；索引几何不变，merge 与风场属性不受影响。\n回滚：把上述常量改回 4/5、0.014/0.012 并还原兰草循环，或 config.plants.leafSection=false 切旧纸片分支。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst LEAF_MIDRIB = 0.014;\n<<<REPLACE>>>\nconst LEAF_MIDRIB = 0.018;\n<<<SEARCH>>>\nconst REED_SEG_W = 4;\n<<<REPLACE>>>\nconst REED_SEG_W = 6;\n<<<SEARCH>>>\nconst CALAMUS_SEG_W = 4;\n<<<REPLACE>>>\nconst CALAMUS_SEG_W = 6;\n<<<SEARCH>>>\nconst CALAMUS_SEG_L = 5;\n<<<REPLACE>>>\nconst CALAMUS_SEG_L = 6;\n<<<SEARCH>>>\nmidrib: 0.012\n<<<REPLACE>>>\nmidrib: 0.016\n<<<SEARCH>>>\n      const g = new THREE.PlaneGeometry(0.025, len, 3, 8);\n<<<REPLACE>>>\n      const droopAmt = 0.7 + rand() * 0.3;\n      const twist = (rand() - 0.5) * 0.9;\n      const g = new THREE.PlaneGeometry(0.025, len, 4, 8);\n<<<SEARCH>>>\n        // 弧垂：基部挺起(t小→y高)，叶尖下垂成弧（抛物线+外翻）\n        const droopAmt = 0.7 + rand() * 0.3;\n        let ny = pos.getY(u) - droopAmt * t * t * len * 0.55;\n        let nz = pos.getZ(u) + droopAmt * t * t * len * 0.40;\n        // 中脉微脊\n        nz -= (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n        pos.setXYZ(u, nx, ny, nz);\n<<<REPLACE>>>\n        // 中脉微脊\n        let nz = pos.getZ(u) - (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n        // 扭转：绕叶轴旋转 (x, z)，叶尖扭度最大（droop/twist 逐叶抽一次，不在顶点循环内 rand）\n        const ang = twist * t;\n        const ca = Math.cos(ang), sa = Math.sin(ang);\n        const tx = nx * ca - nz * sa;\n        nz = nx * sa + nz * ca;\n        nx = tx;\n        // 弧垂：基部挺起(t小→y高)，叶尖下垂成弧（抛物线+外翻）\n        const ny = pos.getY(u) - droopAmt * t * t * len * 0.55;\n        nz += droopAmt * t * t * len * 0.40;\n        pos.setXYZ(u, nx, ny, nz);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -21,13 +21,13 @@\n // 回滚：config.plants.leafSection = false（或把 LEAF_SECTION_DEFAULT 改为 false），\n //       一行切回旧「宽度 1 段纸片 + 单向 Z 弧」；把 *_SEG_W 常量改回 1 亦等效。\n const LEAF_SECTION_DEFAULT = true; // true=有横截面/扭转；false=旧纸片叶\n-const LEAF_MIDRIB = 0.014;         // 中脉脊深（米）：叶缘相对中脉内卷的量\n+const LEAF_MIDRIB = 0.018;         // 中脉脊深（米）：叶缘相对中脉内卷的量\n const LEAF_TWIST = 1.3;            // 沿长度随机扭转幅度（弧度，约 ±0.65）\n const LEAF_TAPER = 0.30;           // 叶尖收窄比例，消除\"矩形纸条\"轮廓\n-const REED_SEG_W = 4;              // 芦苇叶宽度分段：取偶数使中脉正中恰有顶点，法线在此成锐利高光脊\n+const REED_SEG_W = 6;              // 芦苇叶宽度分段：取偶数使中脉正中恰有顶点，法线在此成锐利高光脊\n const REED_SEG_L = 6;              // 芦苇叶长度分段\n-const CALAMUS_SEG_W = 4;           // 菖蒲叶宽度分段（同上取偶数）\n-const CALAMUS_SEG_L = 5;           // 菖蒲叶长度分段\n+const CALAMUS_SEG_W = 6;           // 菖蒲叶宽度分段（同上取偶数）\n+const CALAMUS_SEG_L = 6;           // 菖蒲叶长度分段\n \n // ---- 根—梢色阶 + 薄叶透光（wrap diffuse + 边缘 fresnel）：含回滚开关 ----\n // 回滚：config.plants.shaderFx = false（或把 SHADER_FX_DEFAULT 改为 false），\n@@ -224,7 +224,7 @@\n       const bend = 0.25 + rand() * 0.35;\n       // 剑形叶：中脉脊 + 叶缘内卷 + 随机扭转 + 外弯（回滚 leafSection=false → 旧纸片）\n       const g = this._leafGeo(rand, 0.075, len, CALAMUS_SEG_W, CALAMUS_SEG_L, bend, {\n-        legacyZ: 0.6, midrib: 0.012, taper: 0.45, twist: 0.9, sink: 0.12, curl: 0.55,\n+        legacyZ: 0.6, midrib: 0.016, taper: 0.45, twist: 0.9, sink: 0.12, curl: 0.55,\n       });\n       const m = new THREE.Matrix4()\n         .makeTranslation(x, y0, z)\n@@ -712,7 +712,9 @@\n     for (let i = 0; i < nL; i++) {\n       const len = ORCHID_LEN_MIN + rand() * (ORCHID_LEN_MAX - ORCHID_LEN_MIN);\n       // 细长带状弧垂叶：基部挺起、叶尖自然下垂成弧（非直立尖刺）\n-      const g = new THREE.PlaneGeometry(0.025, len, 3, 8);\n+      const droopAmt = 0.7 + rand() * 0.3;\n+      const twist = (rand() - 0.5) * 0.9;\n+      const g = new THREE.PlaneGeometry(0.025, len, 4, 8);\n       g.translate(0, len / 2, 0);\n       const pos = g.attributes.position;\n       for (let u = 0; u < pos.count; u++) {\n@@ -720,12 +722,17 @@\n         const px = pos.getX(u);\n         // 叶尖收窄\n         let nx = px * (1 - 0.6 * t * t);\n+        // 中脉微脊\n+        let nz = pos.getZ(u) - (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n+        // 扭转：绕叶轴旋转 (x, z)，叶尖扭度最大（droop/twist 逐叶抽一次，不在顶点循环内 rand）\n+        const ang = twist * t;\n+        const ca = Math.cos(ang), sa = Math.sin(ang);\n+        const tx = nx * ca - nz * sa;\n+        nz = nx * sa + nz * ca;\n+        nx = tx;\n         // 弧垂：基部挺起(t小→y高)，叶尖下垂成弧（抛物线+外翻）\n-        const droopAmt = 0.7 + rand() * 0.3;\n-        let ny = pos.getY(u) - droopAmt * t * t * len * 0.55;\n-        let nz = pos.getZ(u) + droopAmt * t * t * len * 0.40;\n-        // 中脉微脊\n-        nz -= (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n+        const ny = pos.getY(u) - droopAmt * t * t * len * 0.55;\n+        nz += droopAmt * t * t * len * 0.40;\n         pos.setXYZ(u, nx, ny, nz);\n       }\n       g.computeVertexNormals();\n",
+  "summary": "父本已含 _leafGeo 横截面/扭转/复合下垂，本轮只强化可见度，不重写、不动导出签名。\n芦苇/菖蒲宽度分段 4→6（偶数保中脉顶点）、菖蒲长度 5→6，V 折与扭转插值更平滑。\n中脉深 0.014→0.018、菖蒲 0.012→0.016，侧光高光脊与暗卷边对比更强。\n修兰草叶顶点循环内 rand() 锯齿：droop/twist 逐叶抽一次并加绕轴扭转，与 _leafGeo 同序。\n全部变形仍在局部空间、applyMatrix4 之前；索引几何不变，merge 与风场属性不受影响。\n回滚：把上述常量改回 4/5、0.014/0.012 并还原兰草循环，或 config.plants.leafSection=false 切旧纸片分支。",
+  "issue": {
+    "id": "plants-dialog-2",
+    "dimension": "model",
+    "title": "叶片宽度方向只有 1 段，是纯纸片，无中脉折痕也无扭转",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const lg = new THREE.PlaneGeometry(0.05, len, 1, 3);"
+    },
+    "why_wrong": "宽度 1 段意味着叶片横截面永远是一条直线，无法表现禾本科叶片标志性的 V 形对折与中脉脊；所有弯曲只写 Z（pos.setZ(u, pos.getZ(u) + droop*t*t*len*0.8)），是单向平面弧，叶尖只会朝一个方向\"塌\"，没有绕叶轴的 twist，也没有下垂后外翻的回弹。侧光下叶片是一片均匀亮度的平板，塑料感极强。菖蒲的 PlaneGeometry(0.075, len, 1, 4) 同病。",
+    "goal": "给叶片真实横截面（中脉凸起、叶缘内卷）与沿长度的随机扭转、下垂—外翻复合曲线。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump / _calamusClump",
+      "approach": "分段数改为 (3, 6)（菖蒲 (3,5)）。顶点循环里在现有 droop 之前插入：①截面：hw=0.025，z += -Math.abs(x)/hw * 0.014 * (1 - t*0.55)（中脉成脊、叶缘内卷）；②扭转：ang = twist*t，twist=(rand()-0.5)*1.3，对 (x,z) 做二维旋转；③复合下垂：y -= droop*t*t*len*0.30; z += droop*t*t*len*0.55，让叶尖先垂后翻。注意先算截面/扭转再 applyMatrix4(lm)，避免被竿身旋转污染。"
+    },
+    "visible_effect": "侧光下每片叶出现一条高光中脉和一条暗色卷边，一丛里叶片朝向、扭度各不相同，彻底消除\"同一张纸复制粘贴\"的重复感。",
+    "priority": 2,
+    "risk": "顶点数×6，merge 后总量仍很小；回滚点：把分段数常量抽成 SEG_W/SEG_L 改回 1 即可。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. plants-dialog-2: 芦苇/菖蒲叶片宽度方向只有 1 段，是纯纸片，无中脉折痕也无扭转。目标：给叶片真实横截面（中脉凸起、叶缘内卷）、沿长度的随机扭转、下垂后外翻的复合曲线，使侧光下每片叶有高光中脉与暗色卷边，一丛里叶片朝向、扭度各不相同。只在当前线上父本 plants-dialog-g15-mxwfwskj 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/plants-dialog-g16-mxwrtwhb/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "createdAt": "2026-12-21T04:24:49.583Z",
+  "finishedAt": "2026-12-21T04:37:01.055Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 43811
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 18,
+      "removed": 11,
+      "newFile": false
+    }
+  ]
+}

@@ -1,8 +1,4 @@
-// 龙纛骑兵战马（2026-12-08 用户：「龙纛下压士兵改成 10 人，必须骑马，马匹参考莫比斯湖里面马的造型」）。
-// 造型取自 src/world/morrisHorse.js 的程序化挽马：同一组躯干 / 颈头有机椭球参数（morrisOrganicMesh）、
-// 带距毛的粗腿、长鬃长尾、两侧垂到腹下的锦缎鞍披 + 金边 + 流苏、金辔头。
-// 不同处：不加载 horse-v13 蒙皮资产（6 MB × 10 匹太重），按材质合并网格，10 匹马共享几何与材质；
-// 鞍披换成龙纛队的朱红底金纹。马本地 +Z 为前、蹄底 y=0，肩高约 2.3（未缩放单位，与莫里斯马一致）。
+// 龙纛十八骑。唐俑参考的披甲战马，按材质合并，共用几何。马本地 +Z 为前，蹄底 y=0。
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { organicEllipsoidSurface } from '../morrisOrganicMesh.js?v=horse-organic-r1';
@@ -33,14 +29,14 @@ export function compactByMaterial(group) {
   return group;
 }
 
-const COATS = { pike: 0xe7dec4, foot: 0x94633f, bow: 0x46372e };   // 莫西斯湖三匹马的毛色：米白 / 栗 / 黑褐
+const COATS = { pike: 0xbdb7a2, foot: 0x683b27, bow: 0x292626 };   // 莫西斯湖三匹马的毛色：米白 / 栗 / 黑褐
 const templates = {};
 
 function build(kind) {
   const coat = COATS[kind] ?? COATS.foot, light = new T.Color(coat).getHSL({}).l > .55;
   const M = (c, r = .8, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
   const skin = M(coat), mane = M(light ? 0xcbb995 : 0x2c231d), hoof = M(0x302f2b), ivory = M(light ? 0xf6e8c8 : 0xd9c9a6), dark = M(0x1b2424);
-  const velvet = M(0xa3241c, .95, 0, { side: T.DoubleSide }), gold = M(0xc9a04a, .35, .8), blue = M(0x4b3a8f, .9);
+  const velvet = M(0x823327, .95, 0, { side: T.DoubleSide }), gold = M(0xc99c61, .58, .28), blue = M(0x1d4255, .9);
   const root = new T.Group(); root.name = `dragon-horse-${kind}`;
   const body = new T.Group(), neck = new T.Group(), tail = new T.Group(); body.name = 'horse-body'; neck.name = 'horse-neck'; tail.name = 'horse-tail';
   root.add(body, neck, tail);
@@ -52,10 +48,9 @@ function build(kind) {
   let li = 0;
   for (const x of [-.43, .43]) for (const z of [-.83, .7]) {
     const leg = new T.Group(); leg.name = `horse-leg-${li}`; leg.position.set(x, 1.6, z); root.add(leg);
-    ell(leg, skin, [0, -.48, 0], [.21, .62, .23]);
+    ell(leg, skin, [0, -.48, 0], [.16, .62, .175]);
     const knee = new T.Group(); knee.name = `horse-knee-${li}`; knee.position.set(0, -.86, 0);
-    ell(knee, skin, [0, -.18, .06], [.13, .38, .14]); ell(knee, ivory, [0, -.45, .04], [.19, .17, .21]); ell(knee, hoof, [0, -.61, .1], [.19, .12, .27]);
-    for (let f = 0; f < 6; f++) { const a = f * Math.PI / 3; tube(knee, ivory, [[Math.cos(a) * .12, -.40, Math.sin(a) * .12 + .04], [Math.cos(a) * .17, -.54, Math.sin(a) * .17 + .06], [Math.cos(a) * .2, -.67, Math.sin(a) * .19 + .09]], .016, 4); }
+    ell(knee, skin, [0, -.18, .06], [.089, .38, .10]); ell(knee, ivory, [0, -.45, .04], [.108, .14, .125]); ell(knee, hoof, [0, -.61, .1], [.127, .105, .184]);
     compactByMaterial(knee); compactByMaterial(leg); leg.add(knee); li++;
   }
   // 颈头：耳、眼、鼻孔、长鬃、金辔头（额带 / 颊带 / 鼻带）+ 额前红缨
@@ -72,6 +67,52 @@ function build(kind) {
   tube(neck, gold, [[-.2, 1.3, 1.12], [0, 1.39, 1.14], [.2, 1.3, 1.12]], .026);
   ell(neck, velvet, [0, 1.52, .86], [.05, .11, .05]); ell(neck, gold, [0, 1.63, .8], [.045, .045, .045]);   // 当卢红缨
   tube(neck, velvet, [[-.3, .42, .22], [0, .3, .38], [.3, .42, .22]], .05); for (const x of [-.18, 0, .18]) ell(neck, gold, [x, .26 - Math.abs(x) * -.3, .36 - Math.abs(x) * .5], [.055, .06, .045]);   // 攀胸 + 金铃
+  // Tang figurine silhouette: a bell-shaped chamfron collar continuing to the chest.
+  const lamellar=M(({pike:0x849087,foot:0xa87640,bow:0x343c3b})[kind]??0x63776f,.78,.13,{side:T.DoubleSide});
+  // Subtle pigment variation, baked once in the shared material texture.
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fbf7ed';ctx.fillRect(0,0,256,256);
+  let seed=317;
+  const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
+  for(let j=0;j<1000;j++){
+    ctx.fillStyle=j%2?'#41241848':'#23626840';
+    ctx.beginPath();ctx.arc(rand()*256,rand()*256,rand()**4*6+.5,0,Math.PI*2);ctx.fill();
+  }
+  lamellar.map=new T.CanvasTexture(canvas);lamellar.map.colorSpace=T.SRGBColorSpace;
+  const trim=M(0x502d23),bronze=M(0xc69a5b,.58,.24);
+  const profile=[[-.64,.72,.61,-.015],[-.48,.735,.62,-.015],[.07,.65,.57,.01],[.58,.496,.493,.13],[.94,.373,.415,.28],[1.23,.284,.331,.42],[1.45,.222,.256,.49]];
+  function ring([y,w,d,z],a){
+    return [Math.sin(a)*w,y+.048*Math.cos(a),z+d*Math.cos(a)];
+  }
+  const pts=[],tri=[];
+  for(let j=0;j<profile.length;j++)for(let i=0;i<=24;i++){
+    const a=2*Math.PI*i/24,k=pts.length/3;
+    pts.push(...ring(profile[j],a));
+    if(j&&i)tri.push(k-26,k-25,k,k-26,k,k-1);
+  }
+  const shell=new T.BufferGeometry();shell.setAttribute('position',new T.Float32BufferAttribute(pts,3));shell.setAttribute('uv',new T.Float32BufferAttribute(Array.from({length:pts.length/3},(_,i)=>[i%25/24,Math.floor(i/25)/6]).flat(),2));shell.setIndex(tri);shell.computeVertexNormals();
+  neck.add(new T.Mesh(shell,lamellar));
+  for(const j of [0,1,3,5])tube(neck,j===1?velvet:trim,Array.from({length:25},(_,i)=>ring(profile[j],i*Math.PI/12)),j===1?.065:.023);
+  for(let i=-5;i<=5;i++){
+    const a=i*Math.PI/8;
+    tube(neck,trim,profile.map(row=>ring(row,a)),.009);
+    for(const j of [1,3,5])ell(neck,bronze,ring(profile[j],a),[.032,.032,.032]);
+  }
+  for(const side of [-1,1]){
+    ell(neck,dark,[side*.232,1.43,.72],[.036,.04,.06]);
+    tube(neck,trim,[[side*.205,1.56,.68],[side*.245,1.36,.86],[side*.184,1.23,1.12]],.026);
+  }
+  ell(neck,bronze,[0,1.46,.956],[.147,.065,.288]).rotation.x=.51;
+  ell(neck,trim,[0,1.19,1.253],[.165,.085,.051]);
+  ell(neck,gold,[0,1.61,.74],[.052,.068,.08]);
+  if(light){
+    const spot=M(0x675447);
+    for(const s of [-1,1])for(let k=0;k<12;k++){
+      const r=.026+.019*(1+Math.cos(k*2.8));
+      ell(body,spot,[s*(.28+.27*Math.sin(k*2.4)),1.83+.26*Math.sin(k*1.4),-1.23+.12*Math.sin(k*2.4)**2],[r,r*1.24,r]);
+      ell(neck,spot,[s*(.28-.05*(k%3)),.54+(k%6)*.14,.22+.16*(k%2)],[r,r*1.2,r]);
+    }
+  }
   // 尾
   tail.position.set(0, 1.9, -1.12);
   for (let i = 0; i < 10; i++) tube(tail, mane, [[Math.sin(i * 1.3) * .08, 0, 0], [Math.sin(i * 1.3) * .14, -.55, -.24], [Math.sin(i * 1.3) * .17, -1.3, -.18]], .03, 5);
@@ -80,11 +121,13 @@ function build(kind) {
     const pos = [], idx = [];
     for (let j = 0; j <= 12; j++) for (let i = 0; i <= 6; i++) { const u = j / 12, z = -1.03 + u * 2.0, v = i / 6, y = 2.22 - v * (1.14 + .055 * Math.cos(u * Math.PI * 8)), x = s * (.44 + .24 * Math.sin(v * Math.PI * .8)); pos.push(x, y, z); }
     for (let j = 0; j < 12; j++) for (let i = 0; i < 6; i++) { const a = j * 7 + i; idx.push(a, a + 7, a + 1, a + 1, a + 7, a + 8); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); body.add(new T.Mesh(g, velvet));
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv",new T.Float32BufferAttribute(Array.from({length:pos.length/3},(_,i)=>[Math.floor(i/7)/12,i%7/6]).flat(),2)); g.setIndex(idx); g.computeVertexNormals(); body.add(new T.Mesh(g, lamellar));
     for (const y of [1.14, 2.15]) tube(body, gold, Array.from({ length: 9 }, (_, i) => [s * (y < 1.5 ? .68 : .47), y, -1.03 + i * .25]), .03);
-    for (let k = 0; k < 4; k++) { const z = -.75 + k * .5; tube(body, gold, [[s * .69, 1.24, z], [s * .71, 1.5, z + .15], [s * .67, 1.8, z - .1], [s * .58, 2.12, z + .05]], .018, 6); }
-    for (let k = 0; k < 9; k++) { const z = -.98 + k * .245; ell(body, gold, [s * .7, .96, z], [.04, .13, .04]); }
-    for (let k = 0; k < 3; k++) { const z = -.55 + k * .55; ell(body, blue, [s * .713, 1.65, z], [.024, .14, .11]); ell(body, gold, [s * .735, 1.65, z], [.014, .06, .06]); }
+    tube(body,velvet,[[s*.655,1.23,-1.03],[s*.697,1.19,0],[s*.655,1.23,.97]],.067);
+    for(let k=0;k<11;k++){
+      const z=-.96+k*.19;
+      ell(body,bronze,[s*.688,1.21,z],[.031,.035,.035]);
+    }
     for (const z of [-.98, .98]) tube(body, gold, [[s * .46, 2.15, z], [s * .62, 1.72, z], [s * .69, 1.14, z]], .028);
     // 马镫
     tube(body, dark, [[s * .52, 2.1, .05], [s * .66, 1.6, .1], [s * .68, 1.22, .12]], .014, 4);

@@ -1,0 +1,252 @@
+{
+  "tag": "live-g31-multipounce",
+  "url": "http://localhost:8931/frontend/tiger.html",
+  "N": 6,
+  "settleMs": 25000,
+  "dist": 12.83,
+  "errs": [
+    "Cannot read properties of undefined (reading 'x')"
+  ],
+  "log": [
+    {
+      "phase": "base",
+      "mom": {
+        "bones": 38,
+        "maxSpan": 8.961,
+        "nan": false,
+        "state": "飞扑"
+      },
+      "cub": {
+        "bones": 38,
+        "maxSpan": 7.557,
+        "nan": false,
+        "state": "接近"
+      }
+    },
+    {
+      "phase": "pounce1",
+      "start": {
+        "x": 12.9,
+        "z": -4.09
+      },
+      "mid": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      },
+      "after": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      }
+    },
+    {
+      "phase": "pounce2",
+      "start": {
+        "x": 12.9,
+        "z": -4.09
+      },
+      "mid": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      },
+      "after": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      }
+    },
+    {
+      "phase": "pounce3",
+      "start": {
+        "x": 12.9,
+        "z": -4.09
+      },
+      "mid": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      },
+      "after": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      }
+    },
+    {
+      "phase": "pounce4",
+      "start": {
+        "x": 12.9,
+        "z": -4.09
+      },
+      "mid": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      },
+      "after": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      }
+    },
+    {
+      "phase": "pounce5",
+      "start": {
+        "x": 12.9,
+        "z": -4.09
+      },
+      "mid": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      },
+      "after": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      }
+    },
+    {
+      "phase": "pounce6",
+      "start": {
+        "x": 12.9,
+        "z": -4.09
+      },
+      "mid": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      },
+      "after": {
+        "mom": {
+          "bones": 38,
+          "maxSpan": 8.961,
+          "nan": false,
+          "state": "飞扑"
+        },
+        "cub": {
+          "bones": 38,
+          "maxSpan": 7.557,
+          "nan": false,
+          "state": "接近"
+        }
+      }
+    },
+    {
+      "phase": "late",
+      "mom": {
+        "bones": 38,
+        "maxSpan": 8.961,
+        "nan": false,
+        "state": "飞扑"
+      },
+      "cub": {
+        "bones": 38,
+        "maxSpan": 7.557,
+        "nan": false,
+        "state": "接近"
+      }
+    }
+  ]
+}

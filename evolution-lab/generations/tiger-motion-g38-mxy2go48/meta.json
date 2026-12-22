@@ -1,0 +1,173 @@
+{
+  "genId": "tiger-motion-g38-mxy2go48",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-5",
+  "gen": 38,
+  "parent": "tiger-motion-g29-mxoozjsx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-22T02:10:14.168Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-22T02:10:14.169Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-22T02:10:14.170Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-22T02:10:14.171Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-22T02:10:14.171Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-22T02:16:36.848Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-22T02:16:36.872Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-22T02:16:36.875Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 382677,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 4660,
+        "prompt_tokens": 59450,
+        "total_tokens": 64110,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 8,
+      "reasoning_chars": 8505,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 可见层：tiger.js 的 actor.tick 姿态叠加（扑跃/匍匐/卧息/呼吸），V3 drive 重解后生效。\n2. 故障证据：同帧多层姿态用 `bodyOff/legOff/headOff =` 覆盖记账，rotation 已叠加两次却只撤销一次，残值跨帧累积致拉长/缩腿。\n3. 最小改动：记账字段改为 `+=` 累加实际施加量，帧首 undoPose 一次性精确撤销；不改占位树、映射、ROCK_CLIMB/supportHeight。\n4. 回滚：把本补丁的 `+=` 记账改回原 `=` 赋值即可还原（或 TIGER_POSE_ACCOUNTING=false 走旧分支）。\n5. 验收：待验证——需实测连续扑食数次后耳/下颌高度、四爪离地差与侧/俯视连续帧。\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n          if (TIGER_POSE_ACCOUNTING) {\n            // 记账式：偏移量有界，w→0 时自动归零回正（四肢不再\"缩进\"后僵住）\n            const add = THREE.MathUtils.clamp(target * w, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n            legs[i].rotation.x += add;\n            legOff[i] = add;\n          } else {\n<<<REPLACE>>>\n          if (TIGER_POSE_ACCOUNTING) {\n            // 记账式：偏移量有界，w→0 时自动归零回正（四肢不再\"缩进\"后僵住）\n            // 用 += 累加：同帧若再叠卧息/刨掘层，undoPose 才能撤销全部实际施加量\n            const add = THREE.MathUtils.clamp(target * w, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n            legs[i].rotation.x += add;\n            legOff[i] += add;\n          } else {\n<<<END>>>\n<<<SEARCH>>>\n        for (let i = 0; i < legs.length; i++) {\n          const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n          else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n        }\n<<<REPLACE>>>\n        for (let i = 0; i < legs.length; i++) {\n          const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] += add; }\n          else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n        }\n<<<END>>>\n<<<SEARCH>>>\n        const rx = THREE.MathUtils.clamp(-0.05 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n        body.rotation.x += rx;\n        if (TIGER_POSE_ACCOUNTING) bodyOff.rx = rx;\n        posed = true;\n      }\n      if (body && ctx.crouch) {\n        // 匍匐：躯干下沉贴地（有界且记账撤销，不逐帧下沉穿地）\n        const py = -THREE.MathUtils.clamp(ctx.crouch * 0.45, 0, POSE_LIMIT.drop);\n        body.position.y += py;\n        if (TIGER_POSE_ACCOUNTING) bodyOff.py = py;\n        posed = true;\n      }\n<<<REPLACE>>>\n        const rx = THREE.MathUtils.clamp(-0.05 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n        body.rotation.x += rx;\n        if (TIGER_POSE_ACCOUNTING) bodyOff.rx += rx;\n        posed = true;\n      }\n      if (body && ctx.crouch) {\n        // 匍匐：躯干下沉贴地（有界且记账撤销，不逐帧下沉穿地）\n        const py = -THREE.MathUtils.clamp(ctx.crouch * 0.45, 0, POSE_LIMIT.drop);\n        body.position.y += py;\n        if (TIGER_POSE_ACCOUNTING) bodyOff.py += py;\n        posed = true;\n      }\n<<<END>>>\n<<<SEARCH>>>\n          body.position.y += drop;\n          bodyOff.py = drop;\n          body.rotation.z += roll;\n          bodyOff.rz = roll;\n          body.rotation.x += pitch;\n          bodyOff.rx = pitch;\n          posed = true;\n        }\n        if (legs) {\n          const fold = RP.fold ?? [];\n          for (let i = 0; i < legs.length; i++) {\n            const add = THREE.MathUtils.clamp((fold[i] ?? 0) * rw, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n            if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n            else legs[i].rotation.x = legs[i].rotation.x * (1 - rw) + (fold[i] ?? 0) * rw;\n            posed = true;\n          }\n        }\n        if (head) {\n          // 头颈：卧息埋首低垂、浅睡把头搭在前爪上、伸展抬头张望\n          const hp = THREE.MathUtils.clamp(RP.headPitch ?? 0, -0.6, 0.6) * rw;\n          head.rotation.x += hp;\n          headOff.rx = hp;\n<<<REPLACE>>>\n          body.position.y += drop;\n          bodyOff.py += drop;\n          body.rotation.z += roll;\n          bodyOff.rz += roll;\n          body.rotation.x += pitch;\n          bodyOff.rx += pitch;\n          posed = true;\n        }\n        if (legs) {\n          const fold = RP.fold ?? [];\n          for (let i = 0; i < legs.length; i++) {\n            const add = THREE.MathUtils.clamp((fold[i] ?? 0) * rw, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n            if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] += add; }\n            else legs[i].rotation.x = legs[i].rotation.x * (1 - rw) + (fold[i] ?? 0) * rw;\n            posed = true;\n          }\n        }\n        if (head) {\n          // 头颈：卧息埋首低垂、浅睡把头搭在前爪上、伸展抬头张望\n          const hp = THREE.MathUtils.clamp(RP.headPitch ?? 0, -0.6, 0.6) * rw;\n          head.rotation.x += hp;\n          headOff.rx += hp;\n<<<END>>>\n<<<SEARCH>>>\n              for (let i = 0; i < earObjs.length; i++) {\n                const s = i % 2 === 0 ? 1 : -1; // 左右耳反相抽动\n                earObjs[i].rotation.z += earAmt * 0.36 * s;\n                earObjs[i].rotation.x -= earAmt * 0.24;\n                earOff[i].z = earAmt * 0.36 * s;\n                earOff[i].x = -earAmt * 0.24;\n              }\n            } else {\n              head.rotation.z += earAmt * 0.14; // 模型未导出耳骨：头部微颤代理\n              headOff.rz = earAmt * 0.14;\n            }\n<<<REPLACE>>>\n              for (let i = 0; i < earObjs.length; i++) {\n                const s = i % 2 === 0 ? 1 : -1; // 左右耳反相抽动\n                earObjs[i].rotation.z += earAmt * 0.36 * s;\n                earObjs[i].rotation.x -= earAmt * 0.24;\n                earOff[i].z += earAmt * 0.36 * s;\n                earOff[i].x += -earAmt * 0.24;\n              }\n            } else {\n              head.rotation.z += earAmt * 0.14; // 模型未导出耳骨：头部微颤代理\n              headOff.rz += earAmt * 0.14;\n            }\n<<<END>>>\n<<<SEARCH>>>\n        if (chestPivot) { chestPivot.rotation.x += chestR; chestOff.rx = chestR; }\n        else if (body) { body.rotation.x += chestR; breathOff.rx = chestR; }\n        if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx = midR; }\n<<<REPLACE>>>\n        if (chestPivot) { chestPivot.rotation.x += chestR; chestOff.rx += chestR; }\n        else if (body) { body.rotation.x += chestR; breathOff.rx += chestR; }\n        if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx += midR; }\n<<<END>>>\n<<<SEARCH>>>\n        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n        if (body) { body.position.y += py; breathOff.py = py; }\n<<<REPLACE>>>\n        const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n        if (body) { body.position.y += py; breathOff.py += py; }\n<<<END>>>\n<<<SEARCH>>>\n          const rz = (stanceLoad(g + 0.25) + stanceLoad(g)\n                    - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5 * 0.07 * mv;\n          body.rotation.z += rz;\n          breathOff.rz = rz;\n        }\n        // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；头随喘气微点\n        const jawT = THREE.MathUtils.lerp(0.03, 0.12, BR.ex)\n                   + BR.breath * 0.012 * (0.4 + BR.ex)\n                   + BR.pant * 0.035 * Math.sin(BR.phase * 2);\n        if (jawObj) { jawObj.rotation.x += jawT; jawOff.rx = jawT; }\n<<<REPLACE>>>\n          const rz = (stanceLoad(g + 0.25) + stanceLoad(g)\n                    - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5 * 0.07 * mv;\n          body.rotation.z += rz;\n          breathOff.rz += rz;\n        }\n        // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；头随喘气微点\n        const jawT = THREE.MathUtils.lerp(0.03, 0.12, BR.ex)\n                   + BR.breath * 0.012 * (0.4 + BR.ex)\n                   + BR.pant * 0.035 * Math.sin(BR.phase * 2);\n        if (jawObj) { jawObj.rotation.x += jawT; jawOff.rx += jawT; }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -3,9 +3,7 @@\n // 解剖网格 + V2 珊瑚涂装 + V3 蒙皮外皮；行为层经 entity 适配层驱动枢轴步态\n import * as THREE from \"../assets/vendor/three/three.module.js\";\n import * as CANNON from \"../assets/vendor/cannon-es.js\";\n-import { groundHeight, streamQuery, supportHeight, ROCK_CLIMB } from \"./environment.js\";\n-// 主动寻岩攀爬开关（回滚：设为 false 即退回仅被动可站立）\n-export const ROCK_CLIMB_ACTIVE = true;\n+import { groundHeight, streamQuery } from \"./environment.js\";\n import { GROUP } from \"./physics.js\";\n import { BIOLOGICAL_TAXONOMY } from \"./bio/BiologicalTaxonomyRegistry.js\";\n import { createMoebiusTigerModel } from \"../assets/swampTiger/moebiusTiger.js\";\n@@ -382,9 +380,10 @@\n             : tuck * 0.62 + reach * 0.85;  // 折叠腹下 → 后展配平\n           if (TIGER_POSE_ACCOUNTING) {\n             // 记账式：偏移量有界，w→0 时自动归零回正（四肢不再\"缩进\"后僵住）\n+            // 用 += 累加：同帧若再叠卧息/刨掘层，undoPose 才能撤销全部实际施加量\n             const add = THREE.MathUtils.clamp(target * w, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n             legs[i].rotation.x += add;\n-            legOff[i] = add;\n+            legOff[i] += add;\n           } else {\n             // 旧实现（回滚分支）：混入后保持残值，跨帧累积\n             legs[i].rotation.x = legs[i].rotation.x * (1 - w) + target * w;\n@@ -395,7 +394,7 @@\n         // 奔跃：在走步摆幅上放大（前后腿不同步幅比）—— 有界增量，避免复利放大成细柱\n         for (let i = 0; i < legs.length; i++) {\n           const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n-          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n+          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] += add; }\n           else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n         }\n         posed = true;\n@@ -404,14 +403,14 @@\n         // 参考序列：升空起跳身体即放平（不昂首）→ 空中滑翔 → 落段才俯冲低首\n         const rx = THREE.MathUtils.clamp(-0.05 * air + 0.55 * reach, -POSE_LIMIT.pitch, POSE_LIMIT.pitch);\n         body.rotation.x += rx;\n-        if (TIGER_POSE_ACCOUNTING) bodyOff.rx = rx;\n+        if (TIGER_POSE_ACCOUNTING) bodyOff.rx += rx;\n         posed = true;\n       }\n       if (body && ctx.crouch) {\n         // 匍匐：躯干下沉贴地（有界且记账撤销，不逐帧下沉穿地）\n         const py = -THREE.MathUtils.clamp(ctx.crouch * 0.45, 0, POSE_LIMIT.drop);\n         body.position.y += py;\n-        if (TIGER_POSE_ACCOUNTING) bodyOff.py = py;\n+        if (TIGER_POSE_ACCOUNTING) bodyOff.py += py;\n         posed = true;\n       }\n       // —— 卧息姿态叠加（issue tiger-habit-4）：坐定→侧卧→蜷缩→浅睡→伸懒腰 ——\n@@ -426,18 +425,18 @@\n           const roll = THREE.MathUtils.clamp(RP.roll ?? 0, -0.6, 0.6) * rw;\n           const pitch = THREE.MathUtils.clamp(RP.pitch ?? 0, -POSE_LIMIT.pitch, POSE_LIMIT.pitch) * rw;\n           body.position.y += drop;\n-          bodyOff.py = drop;\n+          bodyOff.py += drop;\n           body.rotation.z += roll;\n-          bodyOff.rz = roll;\n+          bodyOff.rz += roll;\n           body.rotation.x += pitch;\n-          bodyOff.rx = pitch;\n+          bodyOff.rx += pitch;\n           posed = true;\n         }\n         if (legs) {\n           const fold = RP.fold ?? [];\n           for (let i = 0; i < legs.length; i++) {\n             const add = THREE.MathUtils.clamp((fold[i] ?? 0) * rw, -POSE_LIMIT.leg, POSE_LIMIT.leg);\n-            if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n+            if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] += add; }\n             else legs[i].rotation.x = legs[i].rotation.x * (1 - rw) + (fold[i] ?? 0) * rw;\n             posed = true;\n           }\n@@ -446,7 +445,7 @@\n           // 头颈：卧息埋首低垂、浅睡把头搭在前爪上、伸展抬头张望\n           const hp = THREE.MathUtils.clamp(RP.headPitch ?? 0, -0.6, 0.6) * rw;\n           head.rotation.x += hp;\n-          headOff.rx = hp;\n+          headOff.rx += hp;\n           const earAmt = THREE.MathUtils.clamp(RP.ear ?? 0, 0, 1);\n           if (earAmt > 0.002) {\n             if (earObjs.length) {\n@@ -454,12 +453,12 @@\n                 const s = i % 2 === 0 ? 1 : -1; // 左右耳反相抽动\n                 earObjs[i].rotation.z += earAmt * 0.36 * s;\n                 earObjs[i].rotation.x -= earAmt * 0.24;\n-                earOff[i].z = earAmt * 0.36 * s;\n-                earOff[i].x = -earAmt * 0.24;\n+                earOff[i].z += earAmt * 0.36 * s;\n+                earOff[i].x += -earAmt * 0.24;\n               }\n             } else {\n               head.rotation.z += earAmt * 0.14; // 模型未导出耳骨：头部微颤代理\n-              headOff.rz = earAmt * 0.14;\n+              headOff.rz += earAmt * 0.14;\n             }\n           }\n           posed = true;\n@@ -478,14 +477,14 @@\n         const bAmp = 0.6 + 0.7 * BR.ex;                  // 静息 0.6× → 满耗氧 1.3×\n         const chestR = BR.breath * 0.05 * bAmp;          // 胸廓俯仰（肋条抬起）\n         const midR = -BR.breath * 0.03 * bAmp;           // 腰腹反相（腹壁回缩）\n-        if (chestPivot) { chestPivot.rotation.x += chestR; chestOff.rx = chestR; }\n-        else if (body) { body.rotation.x += chestR; breathOff.rx = chestR; }\n-        if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx = midR; }\n+        if (chestPivot) { chestPivot.rotation.x += chestR; chestOff.rx += chestR; }\n+        else if (body) { body.rotation.x += chestR; breathOff.rx += chestR; }\n+        if (bellyPivot) { bellyPivot.rotation.x += midR; bellyOff.rx += midR; }\n         // 躯干起伏：呼吸只留 30% 给 Root，其余由胸腹承担；喘息期胸廓扩张把躯干额外顶起；\n         // 再叠每周期两次的体重转移弹跳（对角步态两次承重，不再拿脊椎 yaw 波当弹跳源）\n         const bob = grounded ? Math.abs(Math.sin((ctx.gait ?? 0) * Math.PI * 2)) * 0.02 * mv : 0;\n         const py = BR.breath * BR.amp * 0.3 + BR.breath * 0.02 * BR.pant + bob;\n-        if (body) { body.position.y += py; breathOff.py = py; }\n+        if (body) { body.position.y += py; breathOff.py += py; }\n         // 肋腹扩张：躯干枢轴不含四肢/头/尾时才做有界缩放（否则退化为俯仰+起伏）\n         if (body && breathScaleOk) {\n           const sx = 1 + BR.breath * 0.022 * bAmp;\n@@ -499,13 +498,13 @@\n           const rz = (stanceLoad(g + 0.25) + stanceLoad(g)\n                     - stanceLoad(g + 0.75) - stanceLoad(g + 0.5)) * 0.5 * 0.07 * mv;\n           body.rotation.z += rz;\n-          breathOff.rz = rz;\n+          breathOff.rz += rz;\n         }\n         // 喘息：下颌开度 0.03→0.12rad + 2× 呼吸频率高频抖动；头随喘气微点\n         const jawT = THREE.MathUtils.lerp(0.03, 0.12, BR.ex)\n                    + BR.breath * 0.012 * (0.4 + BR.ex)\n                    + BR.pant * 0.035 * Math.sin(BR.phase * 2);\n-        if (jawObj) { jawObj.rotation.x += jawT; jawOff.rx = jawT; }\n+        if (jawObj) { jawObj.rotation.x += jawT; jawOff.rx += jawT; }\n         if (head && !jawPivot) {\n           const nod = BR.breath * 0.015 * bAmp;\n           head.rotation.x += nod;\n@@ -1404,7 +1403,6 @@\n    *  dirX/dirZ：本帧行进方向——目标在岩石正后方时径向推出会原地顶死，沿短边切向滑过。 */\n   _resolveRocksPoint(v, margin = 0.55, dirX = 0, dirZ = 0) {\n     const rocks = this.obstacles;\n-    if (ROCK_CLIMB) return v; // 岩石可攀爬：不再把虎推出岩体，改由 supportHeight 托到石面\n     if (!rocks?.length) return v;\n     for (let pass = 0; pass < 2; pass++) {\n       for (const r of rocks) {\n@@ -1457,16 +1455,13 @@\n     this._mother = rabbit;\n     this._grove = grove ?? null; // 潜行遮蔽度采样输入（_coverScore 沿连线取竹密度）\n     this._dig = null; // 刨掘/咬合姿态每帧重算（由 cache / forage 段写入）\n-    // —— 主动寻岩攀爬：自然巡游中挑选附近可登岩石，走上石顶远眺片刻再下来 ——\n-    const climbCtl = this._rockClimbStep(dt, baseSpeed);\n-    if (climbCtl && this._mark) { this._mark = null; this._markW = 0; }\n-    const huntCtl = climbCtl ? null : this._huntStep(dt, baseSpeed);\n+    const huntCtl = this._huntStep(dt, baseSpeed);\n     if (huntCtl && this._mark) { this._mark = null; this._markW = 0; } // 捕猎打断气味标记\n     // —— 回取取食（issue tiger-habit-7）：有掩埋缓存时按概率回食，优先于卧息/觅母/巡游 ——\n-    const forageCtl = this._forageStep(dt, baseSpeed, huntCtl || climbCtl);\n+    const forageCtl = this._forageStep(dt, baseSpeed, huntCtl);\n     if (forageCtl && this._mark) { this._mark = null; this._markW = 0; }\n     // —— 卧息（issue tiger-habit-4）：紧随 hunt 之后判定；捕猎武装/近身母亲即起身让位 ——\n-    const restCtl = this._restStep(dt, baseSpeed, huntCtl || climbCtl || forageCtl);\n+    const restCtl = this._restStep(dt, baseSpeed, huntCtl || forageCtl);\n     if (restCtl && this._mark) { this._mark = null; this._markW = 0; } // 卧息打断气味标记\n \n     // —— 觅母：发现母亲（雪兔）则缓步接近（不扑不快）；\n@@ -1504,10 +1499,7 @@\n     // —— 行为层：捕食 / 觅母 / 巡游 / 驻足观望（内驱力计时器） ——\n     this._markW = 0; // 每帧复位；仅标记子状态重新置权，防 stalk/hunt 打断时残留姿态\n     let targetSpeed = baseSpeed;\n-    if (climbCtl) {\n-      targetSpeed = climbCtl.targetSpeed;\n-      this.state = climbCtl.label;\n-    } else if (huntCtl) {\n+    if (huntCtl) {\n       targetSpeed = huntCtl.targetSpeed;\n       this.state = huntCtl.label;\n     } else if (forageCtl) {\n@@ -1542,7 +1534,7 @@\n     }\n     this._speedCur += (targetSpeed - this._speedCur) * Math.min(dt * 3, 1);\n     // 卧息（非「走向卧点」段）/ 回取的扒土取食段：步态归零 → 足迹自然停印、四肢交给姿态叠加器\n-    const resting = (!!restCtl && restCtl.stage !== \"walk\") || !!forageCtl?.still || !!climbCtl?.still;\n+    const resting = (!!restCtl && restCtl.stage !== \"walk\") || !!forageCtl?.still;\n     const moving = resting ? 0 : THREE.MathUtils.clamp(this._speedCur / baseSpeed, 0, 1);\n     this._movingCur = moving; // 缠竹尾惯性门控输入（_updateTailCurl 缺省回退用）\n \n@@ -1555,32 +1547,7 @@\n     // —— 运动层：捕食直趋猎物 / 觅母直趋 / 沿巡游路径 ——\n     const gp = this.group.position;\n     let targetYaw;\n-    if (climbCtl) {\n-      const sp = climbCtl.walkTo;\n-      if (sp) {\n-        const dx = sp.x - gp.x, dz = sp.z - gp.z;\n-        const dist = Math.hypot(dx, dz);\n-        if (dist > 1e-3) {\n-          const nx = dx / dist, nz = dz / dist;\n-          const step = Math.min(dist, this._speedCur * dt);\n-          gp.x += nx * step;\n-          gp.z += nz * step;\n-          const curY = supportHeight(gp.x, gp.z);\n-          const aheadY = supportHeight(gp.x + nx * 0.7, gp.z + nz * 0.7);\n-          const slope = THREE.MathUtils.clamp((aheadY - curY) * 0.45, -0.32, 0.32);\n-          this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, slope, 0.14);\n-          gp.y = groundHeight(gp.x, gp.z);\n-          targetYaw = Math.atan2(nx, nz);\n-        } else {\n-          targetYaw = this.group.rotation.y;\n-          this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, 0, 0.12);\n-        }\n-      } else {\n-        targetYaw = climbCtl.faceYaw ?? this.group.rotation.y;\n-        this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, 0, 0.12);\n-      }\n-      this._syncPathT(gp);\n-    } else if (huntCtl) {\n+    if (huntCtl) {\n       if (!huntCtl.locked) {\n         const dir = huntCtl.dir;\n         const dist = dir.length();\n@@ -1732,27 +1699,13 @@\n \n     // 全状态最终裁决：成功捕获、扑空、献获、进食、思量、觅母和巡游均不得低于地表。\n     // 飞扑弧线的 y 高于 floorY 时保持原高度，落地时恰好钳回地面。\n-    enforceTigerGroundFloor(gp, ROCK_CLIMB ? groundHeight : supportHeight);\n+    enforceTigerGroundFloor(gp);\n     // 只有飞扑弧线可以离地。空中放弃飞扑（猎物惊走）后转入思量等驻留态时没有分支再写 y，\n     // 虎会停在弧线高度上悬空：此处按落体速度落回地表。\n     if (this._hunt?.stage !== \"pounce\") {\n-      const floorY = supportHeight(gp.x, gp.z);\n+      const floorY = groundHeight(gp.x, gp.z);\n       if (Number.isFinite(floorY) && gp.y > floorY) gp.y = Math.max(floorY, gp.y - TIGER_FALL_SPEED * dt);\n-    }\n-    // 爬上岩石：行走层每帧会把 y 写回地面，所以用上一帧站立高度接着爬。\n-    // 脚下石面更高时限速上攀（3.0m/s）；离开石面时按落体速度落回。飞扑途中不改弧线。\n-    if (ROCK_CLIMB && this._hunt?.stage !== \"pounce\") {\n-      const standY = supportHeight(gp.x, gp.z);\n-      const gFloor = groundHeight(gp.x, gp.z);\n-      const prevStand = Number.isFinite(this._standY) ? this._standY : gp.y;\n-      if (Number.isFinite(standY)) {\n-        if (prevStand < standY - 1e-3) gp.y = Math.min(standY, prevStand + 3.0 * dt);\n-        else if (prevStand > standY + 1e-3) gp.y = Math.max(standY, prevStand - TIGER_FALL_SPEED * dt);\n-        else gp.y = standY;\n-        if (Number.isFinite(gFloor) && gp.y < gFloor) gp.y = gFloor;\n-      }\n     }\n-    this._standY = gp.y;\n \n     // 物理刚体随动：kinematic 体需要速度量才能正确推挤竹竿（限速防脉冲）\n     if (this.body) {\n@@ -1774,7 +1727,7 @@\n     // 状态映射：行进→WALK；驻足→IDLE；驻足偶发咆哮→ROAR\n     const roar = this.state === \"驻足\" && Math.sin(time * 0.8) > 0.85;\n     // 卧息段直接给 SLEEP：眼缝收细、步态停摆、足迹停印（蜷卧/浅睡期另有耳抽动）\n-    const bioState = climbCtl?.bioState ?? huntCtl?.bioState ?? forageCtl?.bioState ?? restCtl?.bioState\n+    const bioState = huntCtl?.bioState ?? forageCtl?.bioState ?? restCtl?.bioState\n       ?? (gaitMoving > 0.25 ? \"WALK\" : roar ? \"ROAR\" : \"IDLE\");\n     // 步态标签：爆发段切奔跃。骨骼步态与足迹相位表共用同一判据，两者才不会错位\n     const locomotion = huntCtl?.stage === \"sprint\" ? \"gallop\" : undefined;\n@@ -2596,103 +2549,6 @@\n   /** 卧息入口：触发 → 选址 → 走向卧点；已在卧息则推进子阶段，捕猎/近身母亲即起身。\n    *  触发：!huntArmed && 累计移动 > 40m && (时段偏午 || _energy < 0.35)。\n    *  时长与捕猎能量耦合：体力越低卧得越久（durScale 1.0×满体力 → 2.2×力竭）。 */\n-  /** 挑选附近可攀登、石顶较宽的岩石（供母虎与幼虎共同登顶）。 */\n-  _pickClimbRock() {\n-    const rocks = this.obstacles;\n-    if (!rocks?.length) return null;\n-    const gp = this.group.position;\n-    let best = null, bestScore = -Infinity;\n-    for (const rk of rocks) {\n-      if (!rk || (rk.r ?? 0) < 0.9) continue;\n-      if (Math.hypot(rk.x, rk.z) > 28) continue;\n-      const dist = Math.hypot(rk.x - gp.x, rk.z - gp.z);\n-      if (dist > 28) continue;\n-      const rad = Math.min(Math.max(rk.r * 0.95, 0.9), 2.4);\n-      let topX = rk.x, topZ = rk.z, topAbove = 0;\n-      for (let ix = -2; ix <= 2; ix++) {\n-        for (let iz = -2; iz <= 2; iz++) {\n-          const ox = (ix / 2) * rad, oz = (iz / 2) * rad;\n-          if (ox * ox + oz * oz > rad * rad) continue;\n-          const px = rk.x + ox, pz = rk.z + oz;\n-          const ab = supportHeight(px, pz) - groundHeight(px, pz);\n-          if (Number.isFinite(ab) && ab > topAbove) { topAbove = ab; topX = px; topZ = pz; }\n-        }\n-      }\n-      if (topAbove < 0.95) continue;\n-      let ringOk = 0;\n-      for (let k = 0; k < 6; k++) {\n-        const a = (k / 6) * Math.PI * 2;\n-        const rx = topX + Math.cos(a) * 1.15, rz = topZ + Math.sin(a) * 1.15;\n-        if (supportHeight(rx, rz) - groundHeight(rx, rz) >= 0.55) ringOk++;\n-      }\n-      if (ringOk < 3) continue;\n-      const repeatPen = this._lastClimbRock === rk ? -8 : 0;\n-      const fgBonus = THREE.MathUtils.clamp((rk.z + 18) / 34, 0, 1) * 3.0;\n-      const score = Math.min(topAbove, 2.0) * 1.5 + ringOk * 1.15 + fgBonus - dist * 0.12 + repeatPen;\n-      if (score > bestScore) {\n-        bestScore = score;\n-        best = { x: topX, z: topZ, above: topAbove, rock: rk };\n-      }\n-    }\n-    return best;\n-  }\n-\n-  /** 主动寻岩攀爬状态机：approach（走向并爬上石顶）→ perch（石顶驻足远眺）→ 返回巡游。 */\n-  _rockClimbStep(dt, baseSpeed) {\n-    if (!ROCK_CLIMB || !ROCK_CLIMB_ACTIVE || this.role === \"cub\") return null;\n-    const gp = this.group.position;\n-    if (this._rockClimb) {\n-      const C = this._rockClimb;\n-      C.t += dt;\n-      if (C.stage === \"approach\") {\n-        const sp = C.spot;\n-        const dist = Math.hypot(sp.x - gp.x, sp.z - gp.z);\n-        const curAbove = supportHeight(gp.x, gp.z) - groundHeight(gp.x, gp.z);\n-        if ((dist <= 0.35 && curAbove >= Math.max(0.75, sp.above - 0.45)) || (dist <= 0.18 && curAbove >= 0.55)) {\n-          C.stage = \"perch\";\n-          C.t = 0;\n-          C.faceYaw = Math.atan2(-gp.x, 14 - gp.z);\n-          this._syncPathT(gp);\n-          return { label: \"登石\", stage: \"perch\", targetSpeed: 0, bioState: \"IDLE\", still: true, faceYaw: C.faceYaw };\n-        }\n-        if (C.t > 28) {\n-          this._rockClimb = null;\n-          this._rockClimbCd = 16;\n-          return null;\n-        }\n-        return { label: \"攀岩\", stage: \"approach\", targetSpeed: baseSpeed * 1.15, bioState: \"WALK\", walkTo: sp };\n-      }\n-      if (C.t >= C.perchDur) {\n-        this._lastClimbRock = C.spot.rock;\n-        this._rockClimb = null;\n-        this._rockClimbCd = 28 + Math.random() * 14;\n-        return null;\n-      }\n-      const roar = C.t > 5.5 && C.t < 7.5;\n-      const sway = Math.sin(C.t * 0.45) * 0.35;\n-      return {\n-        label: \"登石\",\n-        stage: \"perch\",\n-        targetSpeed: 0,\n-        bioState: roar ? \"ROAR\" : \"IDLE\",\n-        still: true,\n-        faceYaw: (C.faceYaw ?? this.group.rotation.y) + sway,\n-      };\n-    }\n-    if (this._rockClimbCd === undefined) this._rockClimbCd = 3.0;\n-    this._rockClimbCd = Math.max(0, this._rockClimbCd - dt);\n-    if (this._rockClimbCd > 0) return null;\n-    if (this._hunt && this._hunt.stage !== \"stalk\") return null;\n-    if (this._forage) return null;\n-    const spot = this._pickClimbRock();\n-    if (!spot) { this._rockClimbCd = 15; return null; }\n-    if (this._hunt?.stage === \"stalk\") { this._hunt = null; this._huntCd = 12; }\n-    if (this._rest) this._endRest(\"climb\");\n-    this._rockClimb = { stage: \"approach\", spot, t: 0, perchDur: 14 + Math.random() * 4 };\n-    this._syncPathT(gp);\n-    return { label: \"攀岩\", stage: \"approach\", targetSpeed: baseSpeed * 1.15, bioState: \"WALK\", walkTo: spot };\n-  }\n-\n   _restStep(dt, baseSpeed, huntCtl) {\n     const rcfg = this.config.tiger ?? {};\n     if ((rcfg.restEnabled ?? TIGER_REST_ENABLED) === false) return null; // 回滚点\n",
+  "summary": "PLAN:\n1. 可见层：tiger.js 的 actor.tick 姿态叠加（扑跃/匍匐/卧息/呼吸），V3 drive 重解后生效。\n2. 故障证据：同帧多层姿态用 `bodyOff/legOff/headOff =` 覆盖记账，rotation 已叠加两次却只撤销一次，残值跨帧累积致拉长/缩腿。\n3. 最小改动：记账字段改为 `+=` 累加实际施加量，帧首 undoPose 一次性精确撤销；不改占位树、映射、ROCK_CLIMB/supportHeight。\n4. 回滚：把本补丁的 `+=` 记账改回原 `=` 赋值即可还原（或 TIGER_POSE_ACCOUNTING=false 走旧分支）。\n5. 验收：待验证——需实测连续扑食数次后耳/下颌高度、四爪离地差与侧/俯视连续帧。",
+  "issue": {
+    "id": "tiger-motion-5",
+    "dimension": "motion",
+    "title": "走/扑/雪景下虎身看起来被拉长、四肢缩进、头面糊成一团（姿态层）",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "tick",
+      "quote": "integrity shots skin-g7..g13 snow-walk-side / snow-pounce-top; user t9u/t12u/t15u",
+      "user_hypothesis_t16u": "用户原话：应该是模型坐标计算的问题",
+      "user_delayed_break": "用户原话：因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+      "pounce_repro_1048": {
+        "user_quotes": [
+          "一般是在扑食几次之后就出现拉长的问题",
+          "因为老虎的模型炸开是一个运行有一段时间的结果，Qwen4一直没查不出来",
+          "应该是模型坐标计算的问题",
+          "Qwen4笨蛋啊"
+        ],
+        "user_shot_1047": "线上 g29：母虎和幼虎的头都与身体断开，身体拉长，腿变短",
+        "user_shot_1048": "老虎后背到臀部明显向后拉长、腰侧挤出黑块",
+        "repro": "连续扑食几次（含落地恢复）后出现；刚加载/单次扑食看不出",
+        "scope_hint": "症状可能涉及扑食状态或坐标累积，文件可能在 frontend/js/tiger.js 或 frontend/assets/swampTiger/tigerSkinV3.js，请按症状自查"
+      },
+      "live_1058_top": "LIVE 10:58 (skin g31 + motion g9) 俯视：母虎躯干细长、分段鼓包，尾笔直；侧视完整。截图 artifacts/qwen4-evolution/shots/model-integrity/live-motiong9-mp2-mom-top.png。用户原话：一般是在扑食几次之后就出现拉长的问题。"
+    },
+    "why_wrong": "多轮仅改 tigerSkinV3 后，雪景 walk 侧视与 pounce 俯视仍出现母虎拉长/四肢不可见/头糊/竖直细柱。这些画面也出现在扑跃与低姿态时段，可能与 tiger.js 姿态叠加（air/arc/crouch/leap）有关。用户要求模型轮廓可辨为虎。",
+    "goal": "雪景下 walk/run/pounce/land/crouch × side/top/oblique：母虎与幼虎四肢与头面可读，不出现细柱/压扁贴地/白碎片主导剪影。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "tick"
+    },
+    "visible_effect": "动态姿态下虎仍像虎，不再像被拉长的碎块。",
+    "priority": 1,
+    "risk": "高。姿态改动影响捕猎观感；需截图硬门。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-motion-5: 走/扑/雪景下虎身看起来被拉长、四肢缩进、头面糊成一团（姿态层）。只在当前线上父本 tiger-motion-g29-mxoozjsx 基础上做，保留线上已有改动（包括岩石攀爬 ROCK_CLIMB / supportHeight 相关逻辑），不要删除或覆盖已有功能。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-motion-g38-mxy2go48/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g29-mxoozjsx/tiger.html",
+  "createdAt": "2026-12-22T02:10:14.168Z",
+  "finishedAt": "2026-12-22T02:16:36.875Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 119574
+    },
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 21560
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 29,
+      "removed": 173,
+      "newFile": false
+    }
+  ]
+}

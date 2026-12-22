@@ -1,0 +1,38 @@
+export function coastPalette(terrain, town) {
+  return {
+    terrain: {
+      ...terrain,
+      rock: '#b6b5a7',
+      rockShade: '#949f9d',
+      rockPale: '#cfc8b2',
+      rockDark: '#647981',
+      strata: '#83867d',
+      grass: '#96aa79',
+      grassDeep: '#748f6d',
+      moss: '#b2b780',
+      mossDeep: '#83966a',
+      lip: '#e0c697',
+      sand: '#d6c39e',
+      sandBright: '#e3d7b6'
+    },
+    town: {
+      ...town,
+      colors: [
+        ...town.colors.slice(0, 1),
+        '#d69c49',
+        ...town.colors.slice(1, 2),
+        '#70915b',
+        ...town.colors.slice(2, 3),
+        '#417994',
+        ...town.colors.slice(3, 7),
+        '#e8d9b8',
+        ...town.colors.slice(7, 9),
+        '#b24939',
+        ...town.colors.slice(9, 12)
+      ]
+    },
+    scrub: ['#b38e50', '#c9ad69', '#71834e', '#859758', '#c38143'],
+    grove: ['#284e43', '#456948', '#356049'],
+    road: '#ead5ad'
+  };
+}

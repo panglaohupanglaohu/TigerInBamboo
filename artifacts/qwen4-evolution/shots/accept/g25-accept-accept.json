@@ -1,0 +1,11735 @@
+{
+ "tag": "g25-accept",
+ "url": "http://localhost:8931/frontend/tiger.html",
+ "secs": 120,
+ "verdict": {
+  "mappedOk": true,
+  "noFlip": true,
+  "fpsOk": false,
+  "noErrors": true,
+  "pass": false
+ },
+ "perf": {
+  "frames": 518,
+  "longFrames": 505
+ },
+ "avgFps": 4.3,
+ "flipMom": 0,
+ "flipCub": 0,
+ "sampleCount": 186,
+ "mappedMom": [
+  90
+ ],
+ "mappedCub": [
+  90
+ ],
+ "states": [
+  "潜行/stalk",
+  "爆冲/sprint",
+  "飞扑/pounce",
+  "空捕/pounce",
+  "献获/carry",
+  "相伴/-"
+ ],
+ "boneNames": {
+  "mom": [],
+  "cub": []
+ },
+ "errs": [],
+ "samples": [
+  {
+   "t": 11,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 0,
+    "earY": null,
+    "jawY": null,
+    "headY": null,
+    "earBelowJaw": null,
+    "feetY": [],
+    "tailTipY": null,
+    "guard": null,
+    "pos": [
+     0,
+     0.21,
+     0.03
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 0,
+    "earY": null,
+    "jawY": null,
+    "headY": null,
+    "earBelowJaw": null,
+    "feetY": [],
+    "tailTipY": null,
+    "guard": null,
+    "pos": [
+     0.75,
+     0.33,
+     0.48
+    ]
+   }
+  },
+  {
+   "t": 18,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.317,
+    "jawY": 1.091,
+    "headY": 1.163,
+    "earBelowJaw": false,
+    "feetY": [
+     0.373,
+     0.241,
+     0.305,
+     0.241
+    ],
+    "tailTipY": 1.099,
+    "guard": {
+     "heals": 15,
+     "hardHeals": 7,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.5115
+    },
+    "pos": [
+     -0.14,
+     0.19,
+     0.31
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.879,
+    "jawY": 0.772,
+    "headY": 0.807,
+    "earBelowJaw": false,
+    "feetY": [
+     0.375,
+     0.333,
+     0.367,
+     0.334
+    ],
+    "tailTipY": 0.381,
+    "guard": {
+     "heals": 12,
+     "hardHeals": 8,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.5115
+    },
+    "pos": [
+     0.92,
+     0.28,
+     -0.15
+    ]
+   }
+  },
+  {
+   "t": 22,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.415,
+    "jawY": 1.186,
+    "headY": 1.254,
+    "earBelowJaw": false,
+    "feetY": [
+     0.265,
+     0.296,
+     0.265,
+     0.379
+    ],
+    "tailTipY": 1.159,
+    "guard": {
+     "heals": 33,
+     "hardHeals": 15,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2232000000476841
+    },
+    "pos": [
+     -0.35,
+     0.21,
+     0.66
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.862,
+    "jawY": 0.753,
+    "headY": 0.786,
+    "earBelowJaw": false,
+    "feetY": [
+     0.302,
+     0.274,
+     0.33,
+     0.3
+    ],
+    "tailTipY": 0.436,
+    "guard": {
+     "heals": 12,
+     "hardHeals": 8,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2232000000476841
+    },
+    "pos": [
+     0.87,
+     0.24,
+     -0.5
+    ]
+   }
+  },
+  {
+   "t": 22,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.375,
+    "jawY": 1.147,
+    "headY": 1.216,
+    "earBelowJaw": false,
+    "feetY": [
+     0.248,
+     0.303,
+     0.248,
+     0.374
+    ],
+    "tailTipY": 1.047,
+    "guard": {
+     "heals": 36,
+     "hardHeals": 16,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3232000000476842
+    },
+    "pos": [
+     -0.37,
+     0.19,
+     0.72
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.855,
+    "jawY": 0.745,
+    "headY": 0.778,
+    "earBelowJaw": false,
+    "feetY": [
+     0.307,
+     0.255,
+     0.346,
+     0.283
+    ],
+    "tailTipY": 0.33,
+    "guard": {
+     "heals": 12,
+     "hardHeals": 8,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3232000000476842
+    },
+    "pos": [
+     0.82,
+     0.23,
+     -0.53
+    ]
+   }
+  },
+  {
+   "t": 23,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.366,
+    "jawY": 1.14,
+    "headY": 1.209,
+    "earBelowJaw": false,
+    "feetY": [
+     0.259,
+     0.348,
+     0.259,
+     0.354
+    ],
+    "tailTipY": 1.089,
+    "guard": {
+     "heals": 37,
+     "hardHeals": 17,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4232000000476843
+    },
+    "pos": [
+     -0.39,
+     0.2,
+     0.78
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.829,
+    "jawY": 0.719,
+    "headY": 0.752,
+    "earBelowJaw": false,
+    "feetY": [
+     0.299,
+     0.254,
+     0.324,
+     0.266
+    ],
+    "tailTipY": 0.3,
+    "guard": {
+     "heals": 12,
+     "hardHeals": 8,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4232000000476843
+    },
+    "pos": [
+     0.76,
+     0.22,
+     -0.55
+    ]
+   }
+  },
+  {
+   "t": 23,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.406,
+    "jawY": 1.181,
+    "headY": 1.249,
+    "earBelowJaw": false,
+    "feetY": [
+     0.278,
+     0.422,
+     0.278,
+     0.34
+    ],
+    "tailTipY": 1.228,
+    "guard": {
+     "heals": 38,
+     "hardHeals": 17,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.05
+    },
+    "pos": [
+     -0.4,
+     0.22,
+     0.87
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.878,
+    "jawY": 0.769,
+    "headY": 0.801,
+    "earBelowJaw": false,
+    "feetY": [
+     0.317,
+     0.306,
+     0.336,
+     0.334
+    ],
+    "tailTipY": 0.462,
+    "guard": {
+     "heals": 14,
+     "hardHeals": 8,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.05
+    },
+    "pos": [
+     0.68,
+     0.26,
+     -0.57
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.407,
+    "jawY": 1.183,
+    "headY": 1.251,
+    "earBelowJaw": false,
+    "feetY": [
+     0.272,
+     0.386,
+     0.274,
+     0.314
+    ],
+    "tailTipY": 1.173,
+    "guard": {
+     "heals": 38,
+     "hardHeals": 17,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -0.4,
+     0.22,
+     0.93
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.901,
+    "jawY": 0.792,
+    "headY": 0.824,
+    "earBelowJaw": false,
+    "feetY": [
+     0.288,
+     0.309,
+     0.332,
+     0.338
+    ],
+    "tailTipY": 0.428,
+    "guard": {
+     "heals": 15,
+     "hardHeals": 9,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     0.63,
+     0.25,
+     -0.58
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.415,
+    "jawY": 1.19,
+    "headY": 1.257,
+    "earBelowJaw": false,
+    "feetY": [
+     0.258,
+     0.308,
+     0.296,
+     0.287
+    ],
+    "tailTipY": 1.031,
+    "guard": {
+     "heals": 40,
+     "hardHeals": 17,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.25
+    },
+    "pos": [
+     -0.4,
+     0.2,
+     0.99
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.895,
+    "jawY": 0.786,
+    "headY": 0.817,
+    "earBelowJaw": false,
+    "feetY": [
+     0.277,
+     0.317,
+     0.318,
+     0.351
+    ],
+    "tailTipY": 0.314,
+    "guard": {
+     "heals": 15,
+     "hardHeals": 9,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.25
+    },
+    "pos": [
+     0.57,
+     0.25,
+     -0.59
+    ]
+   }
+  },
+  {
+   "t": 25,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.48,
+    "jawY": 1.253,
+    "headY": 1.318,
+    "earBelowJaw": false,
+    "feetY": [
+     0.283,
+     0.287,
+     0.346,
+     0.309
+    ],
+    "tailTipY": 1.061,
+    "guard": {
+     "heals": 42,
+     "hardHeals": 19,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.35
+    },
+    "pos": [
+     -0.39,
+     0.23,
+     1.05
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.865,
+    "jawY": 0.755,
+    "headY": 0.788,
+    "earBelowJaw": false,
+    "feetY": [
+     0.268,
+     0.324,
+     0.297,
+     0.348
+    ],
+    "tailTipY": 0.323,
+    "guard": {
+     "heals": 15,
+     "hardHeals": 9,
+     "resets": 3,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     0.48,
+     0.24,
+     -0.59
+    ]
+   }
+  },
+  {
+   "t": 25,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.503,
+    "jawY": 1.276,
+    "headY": 1.34,
+    "earBelowJaw": false,
+    "feetY": [
+     0.298,
+     0.298,
+     0.421,
+     0.314
+    ],
+    "tailTipY": 1.163,
+    "guard": {
+     "heals": 45,
+     "hardHeals": 20,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -0.37,
+     0.24,
+     1.1
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.874,
+    "jawY": 0.768,
+    "headY": 0.798,
+    "earBelowJaw": false,
+    "feetY": [
+     0.273,
+     0.251,
+     0.325,
+     0.303
+    ],
+    "tailTipY": 0.409,
+    "guard": {
+     "heals": 18,
+     "hardHeals": 9,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     0.36,
+     0.22,
+     -0.59
+    ]
+   }
+  },
+  {
+   "t": 26,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.498,
+    "jawY": 1.271,
+    "headY": 1.335,
+    "earBelowJaw": false,
+    "feetY": [
+     0.297,
+     0.297,
+     0.44,
+     0.3
+    ],
+    "tailTipY": 1.122,
+    "guard": {
+     "heals": 48,
+     "hardHeals": 21,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -0.35,
+     0.24,
+     1.16
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.877,
+    "jawY": 0.771,
+    "headY": 0.802,
+    "earBelowJaw": false,
+    "feetY": [
+     0.298,
+     0.254,
+     0.383,
+     0.293
+    ],
+    "tailTipY": 0.432,
+    "guard": {
+     "heals": 24,
+     "hardHeals": 11,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     0.27,
+     0.23,
+     -0.58
+    ]
+   }
+  },
+  {
+   "t": 26,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.478,
+    "jawY": 1.25,
+    "headY": 1.314,
+    "earBelowJaw": false,
+    "feetY": [
+     0.27,
+     0.269,
+     0.384,
+     0.269
+    ],
+    "tailTipY": 0.965,
+    "guard": {
+     "heals": 50,
+     "hardHeals": 23,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.65
+    },
+    "pos": [
+     -0.33,
+     0.22,
+     1.22
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.85,
+    "jawY": 0.742,
+    "headY": 0.773,
+    "earBelowJaw": false,
+    "feetY": [
+     0.309,
+     0.243,
+     0.343,
+     0.28
+    ],
+    "tailTipY": 0.319,
+    "guard": {
+     "heals": 30,
+     "hardHeals": 13,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.65
+    },
+    "pos": [
+     0.19,
+     0.22,
+     -0.57
+    ]
+   }
+  },
+  {
+   "t": 27,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.481,
+    "jawY": 1.253,
+    "headY": 1.317,
+    "earBelowJaw": false,
+    "feetY": [
+     0.316,
+     0.29,
+     0.436,
+     0.29
+    ],
+    "tailTipY": 1.015,
+    "guard": {
+     "heals": 52,
+     "hardHeals": 23,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -0.3,
+     0.24,
+     1.27
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.847,
+    "jawY": 0.738,
+    "headY": 0.769,
+    "earBelowJaw": false,
+    "feetY": [
+     0.275,
+     0.248,
+     0.313,
+     0.294
+    ],
+    "tailTipY": 0.271,
+    "guard": {
+     "heals": 34,
+     "hardHeals": 17,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     0.13,
+     0.21,
+     -0.55
+    ]
+   }
+  },
+  {
+   "t": 27,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.467,
+    "jawY": 1.241,
+    "headY": 1.306,
+    "earBelowJaw": false,
+    "feetY": [
+     0.38,
+     0.308,
+     0.425,
+     0.308
+    ],
+    "tailTipY": 1.17,
+    "guard": {
+     "heals": 54,
+     "hardHeals": 25,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -0.27,
+     0.25,
+     1.32
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.859,
+    "jawY": 0.752,
+    "headY": 0.782,
+    "earBelowJaw": false,
+    "feetY": [
+     0.227,
+     0.248,
+     0.288,
+     0.297
+    ],
+    "tailTipY": 0.364,
+    "guard": {
+     "heals": 40,
+     "hardHeals": 19,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     0.08,
+     0.2,
+     -0.54
+    ]
+   }
+  },
+  {
+   "t": 28,
+   "mom": {
+    "state": "潜行",
+    "hunt": "stalk",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.469,
+    "jawY": 1.243,
+    "headY": 1.309,
+    "earBelowJaw": false,
+    "feetY": [
+     0.439,
+     0.31,
+     0.401,
+     0.31
+    ],
+    "tailTipY": 1.157,
+    "guard": {
+     "heals": 57,
+     "hardHeals": 26,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -0.24,
+     0.26,
+     1.38
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.84,
+    "jawY": 0.735,
+    "headY": 0.765,
+    "earBelowJaw": false,
+    "feetY": [
+     0.214,
+     0.251,
+     0.258,
+     0.29
+    ],
+    "tailTipY": 0.404,
+    "guard": {
+     "heals": 41,
+     "hardHeals": 20,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     0.02,
+     0.19,
+     -0.52
+    ]
+   }
+  },
+  {
+   "t": 28,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.546,
+    "jawY": 1.321,
+    "headY": 1.387,
+    "earBelowJaw": false,
+    "feetY": [
+     0.43,
+     0.298,
+     0.426,
+     0.38
+    ],
+    "tailTipY": 1.125,
+    "guard": {
+     "heals": 60,
+     "hardHeals": 27,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -0.23,
+     0.24,
+     1.45
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.816,
+    "jawY": 0.711,
+    "headY": 0.742,
+    "earBelowJaw": false,
+    "feetY": [
+     0.214,
+     0.266,
+     0.241,
+     0.308
+    ],
+    "tailTipY": 0.324,
+    "guard": {
+     "heals": 41,
+     "hardHeals": 20,
+     "resets": 4,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     0.03,
+     0.19,
+     -0.47
+    ]
+   }
+  },
+  {
+   "t": 29,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.606,
+    "jawY": 1.38,
+    "headY": 1.444,
+    "earBelowJaw": false,
+    "feetY": [
+     0.313,
+     0.32,
+     0.422,
+     0.443
+    ],
+    "tailTipY": 1.09,
+    "guard": {
+     "heals": 62,
+     "hardHeals": 27,
+     "resets": 0,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -0.24,
+     0.26,
+     1.61
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.839,
+    "jawY": 0.73,
+    "headY": 0.76,
+    "earBelowJaw": false,
+    "feetY": [
+     0.224,
+     0.205,
+     0.272,
+     0.265
+    ],
+    "tailTipY": 0.213,
+    "guard": {
+     "heals": 44,
+     "hardHeals": 20,
+     "resets": 5,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -0.09,
+     0.18,
+     -0.37
+    ]
+   }
+  },
+  {
+   "t": 29,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.597,
+    "jawY": 1.372,
+    "headY": 1.437,
+    "earBelowJaw": false,
+    "feetY": [
+     0.336,
+     0.402,
+     0.399,
+     0.526
+    ],
+    "tailTipY": 1.259,
+    "guard": {
+     "heals": 66,
+     "hardHeals": 28,
+     "resets": 1,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -0.25,
+     0.28,
+     1.81
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.796,
+    "jawY": 0.689,
+    "headY": 0.721,
+    "earBelowJaw": false,
+    "feetY": [
+     0.253,
+     0.193,
+     0.262,
+     0.234
+    ],
+    "tailTipY": 0.326,
+    "guard": {
+     "heals": 51,
+     "hardHeals": 22,
+     "resets": 6,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -0.23,
+     0.16,
+     -0.23
+    ]
+   }
+  },
+  {
+   "t": 30,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.548,
+    "jawY": 1.321,
+    "headY": 1.393,
+    "earBelowJaw": false,
+    "feetY": [
+     0.358,
+     0.459,
+     0.416,
+     0.452
+    ],
+    "tailTipY": 1.341,
+    "guard": {
+     "heals": 71,
+     "hardHeals": 30,
+     "resets": 2,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -0.25,
+     0.29,
+     2.06
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.773,
+    "jawY": 0.665,
+    "headY": 0.696,
+    "earBelowJaw": false,
+    "feetY": [
+     0.174,
+     0.227,
+     0.207,
+     0.252
+    ],
+    "tailTipY": 0.385,
+    "guard": {
+     "heals": 56,
+     "hardHeals": 25,
+     "resets": 7,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -0.38,
+     0.15,
+     -0.06
+    ]
+   }
+  },
+  {
+   "t": 33,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.384,
+    "jawY": 1.157,
+    "headY": 1.237,
+    "earBelowJaw": false,
+    "feetY": [
+     0.361,
+     0.239,
+     0.418,
+     0.25
+    ],
+    "tailTipY": 1.275,
+    "guard": {
+     "heals": 114,
+     "hardHeals": 36,
+     "resets": 9,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -0.36,
+     0.18,
+     4.75
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.901,
+    "jawY": 0.794,
+    "headY": 0.827,
+    "earBelowJaw": false,
+    "feetY": [
+     0.319,
+     0.343,
+     0.345,
+     0.371
+    ],
+    "tailTipY": 0.497,
+    "guard": {
+     "heals": 120,
+     "hardHeals": 36,
+     "resets": 21,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -0.73,
+     0.28,
+     2.56
+    ]
+   }
+  },
+  {
+   "t": 34,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.262,
+    "jawY": 1.039,
+    "headY": 1.121,
+    "earBelowJaw": false,
+    "feetY": [
+     0.187,
+     0.224,
+     0.176,
+     0.213
+    ],
+    "tailTipY": 1.13,
+    "guard": {
+     "heals": 119,
+     "hardHeals": 37,
+     "resets": 10,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -0.38,
+     0.07,
+     5.09
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.878,
+    "jawY": 0.77,
+    "headY": 0.803,
+    "earBelowJaw": false,
+    "feetY": [
+     0.333,
+     0.29,
+     0.36,
+     0.313
+    ],
+    "tailTipY": 0.366,
+    "guard": {
+     "heals": 128,
+     "hardHeals": 36,
+     "resets": 23,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -0.74,
+     0.26,
+     2.89
+    ]
+   }
+  },
+  {
+   "t": 34,
+   "mom": {
+    "state": "爆冲",
+    "hunt": "sprint",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.126,
+    "jawY": 0.901,
+    "headY": 0.978,
+    "earBelowJaw": false,
+    "feetY": [
+     0.016,
+     0.042,
+     0.042,
+     0.038
+    ],
+    "tailTipY": 0.943,
+    "guard": {
+     "heals": 126,
+     "hardHeals": 37,
+     "resets": 12,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -0.4,
+     -0.09,
+     5.6
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.918,
+    "jawY": 0.812,
+    "headY": 0.845,
+    "earBelowJaw": false,
+    "feetY": [
+     0.366,
+     0.337,
+     0.38,
+     0.36
+    ],
+    "tailTipY": 0.403,
+    "guard": {
+     "heals": 141,
+     "hardHeals": 38,
+     "resets": 25,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -0.76,
+     0.3,
+     3.37
+    ]
+   }
+  },
+  {
+   "t": 35,
+   "mom": {
+    "state": "飞扑",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.219,
+    "jawY": 0.99,
+    "headY": 1.062,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.012,
+     -0.063,
+     0.076,
+     0.048
+    ],
+    "tailTipY": 0.211,
+    "guard": {
+     "heals": 134,
+     "hardHeals": 39,
+     "resets": 13,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -0.4,
+     -0.12,
+     5.77
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.861,
+    "jawY": 0.752,
+    "headY": 0.787,
+    "earBelowJaw": false,
+    "feetY": [
+     0.334,
+     0.323,
+     0.334,
+     0.326
+    ],
+    "tailTipY": 0.492,
+    "guard": {
+     "heals": 148,
+     "hardHeals": 39,
+     "resets": 27,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -0.63,
+     0.26,
+     4.14
+    ]
+   }
+  },
+  {
+   "t": 35,
+   "mom": {
+    "state": "飞扑",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 2.119,
+    "jawY": 1.896,
+    "headY": 1.959,
+    "earBelowJaw": false,
+    "feetY": [
+     0.945,
+     0.802,
+     0.922,
+     0.997
+    ],
+    "tailTipY": 1.515,
+    "guard": {
+     "heals": 146,
+     "hardHeals": 39,
+     "resets": 15,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -0.68,
+     0.74,
+     8.41
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.991,
+    "jawY": 0.883,
+    "headY": 0.915,
+    "earBelowJaw": false,
+    "feetY": [
+     0.462,
+     0.385,
+     0.447,
+     0.428
+    ],
+    "tailTipY": 0.799,
+    "guard": {
+     "heals": 176,
+     "hardHeals": 39,
+     "resets": 30,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -0.91,
+     0.35,
+     6.78
+    ]
+   }
+  },
+  {
+   "t": 36,
+   "mom": {
+    "state": "飞扑",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 2.646,
+    "jawY": 2.423,
+    "headY": 2.488,
+    "earBelowJaw": false,
+    "feetY": [
+     1.422,
+     1.542,
+     1.641,
+     1.454
+    ],
+    "tailTipY": 2.021,
+    "guard": {
+     "heals": 161,
+     "hardHeals": 39,
+     "resets": 17,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -0.87,
+     1.28,
+     10.17
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.82,
+    "jawY": 0.713,
+    "headY": 0.745,
+    "earBelowJaw": false,
+    "feetY": [
+     0.352,
+     0.264,
+     0.266,
+     0.338
+    ],
+    "tailTipY": 0.613,
+    "guard": {
+     "heals": 190,
+     "hardHeals": 39,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -1.1,
+     0.19,
+     8.53
+    ]
+   }
+  },
+  {
+   "t": 36,
+   "mom": {
+    "state": "飞扑",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 2.082,
+    "jawY": 1.872,
+    "headY": 1.966,
+    "earBelowJaw": false,
+    "feetY": [
+     1.634,
+     1.46,
+     1.361,
+     1.226
+    ],
+    "tailTipY": 2.721,
+    "guard": {
+     "heals": 182,
+     "hardHeals": 39,
+     "resets": 20,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -1.15,
+     1.17,
+     12.8
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.536,
+    "jawY": 0.428,
+    "headY": 0.469,
+    "earBelowJaw": false,
+    "feetY": [
+     0.254,
+     0.183,
+     0.126,
+     0.088
+    ],
+    "tailTipY": 0.774,
+    "guard": {
+     "heals": 212,
+     "hardHeals": 39,
+     "resets": 35,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -1.37,
+     0.06,
+     11.17
+    ]
+   }
+  },
+  {
+   "t": 37,
+   "mom": {
+    "state": "空捕",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.434,
+    "jawY": 1.205,
+    "headY": 1.27,
+    "earBelowJaw": false,
+    "feetY": [
+     0.172,
+     0.172,
+     0.172,
+     0.172
+    ],
+    "tailTipY": 0.717,
+    "guard": {
+     "heals": 213,
+     "hardHeals": 46,
+     "resets": 24,
+     "geoHeals": 0,
+     "bad": 7,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.42,
+     0.12,
+     15.44
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.139,
+    "jawY": 0.029,
+    "headY": 0.061,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.467,
+     -0.467,
+     -0.467,
+     -0.467
+    ],
+    "tailTipY": -0.205,
+    "guard": {
+     "heals": 241,
+     "hardHeals": 45,
+     "resets": 39,
+     "geoHeals": 0,
+     "bad": 7,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.65,
+     -0.49,
+     13.81
+    ]
+   }
+  },
+  {
+   "t": 37,
+   "mom": {
+    "state": "空捕",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.301,
+    "jawY": 1.073,
+    "headY": 1.138,
+    "earBelowJaw": false,
+    "feetY": [
+     0.039,
+     0.039,
+     0.039,
+     0.039
+    ],
+    "tailTipY": 0.585,
+    "guard": {
+     "heals": 227,
+     "hardHeals": 46,
+     "resets": 26,
+     "geoHeals": 0,
+     "bad": 7,
+     "geoT": 0.122
+    },
+    "pos": [
+     -1.46,
+     -0.02,
+     15.83
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.047,
+    "jawY": -0.063,
+    "headY": -0.031,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.559,
+     -0.559,
+     -0.559,
+     -0.559
+    ],
+    "tailTipY": -0.297,
+    "guard": {
+     "heals": 255,
+     "hardHeals": 45,
+     "resets": 41,
+     "geoHeals": 0,
+     "bad": 7,
+     "geoT": 0.122
+    },
+    "pos": [
+     -1.69,
+     -0.58,
+     14.2
+    ]
+   }
+  },
+  {
+   "t": 38,
+   "mom": {
+    "state": "空捕",
+    "hunt": "pounce",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.728,
+    "jawY": 0.5,
+    "headY": 0.565,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.534,
+     -0.534,
+     -0.534,
+     -0.534
+    ],
+    "tailTipY": 0.012,
+    "guard": {
+     "heals": 248,
+     "hardHeals": 46,
+     "resets": 29,
+     "geoHeals": 0,
+     "bad": 7,
+     "geoT": 0.15500000000000003
+    },
+    "pos": [
+     -1.53,
+     -0.59,
+     16.41
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.129,
+    "jawY": -0.239,
+    "headY": -0.207,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.735,
+     -0.735,
+     -0.735,
+     -0.735
+    ],
+    "tailTipY": -0.473,
+    "guard": {
+     "heals": 276,
+     "hardHeals": 45,
+     "resets": 44,
+     "geoHeals": 0,
+     "bad": 7,
+     "geoT": 0.15500000000000003
+    },
+    "pos": [
+     -1.76,
+     -0.76,
+     14.78
+    ]
+   }
+  },
+  {
+   "t": 38,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.234,
+    "jawY": 0.007,
+    "headY": 0.081,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.997,
+     -0.893,
+     -0.931,
+     -0.855
+    ],
+    "tailTipY": -0.886,
+    "guard": {
+     "heals": 262,
+     "hardHeals": 46,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.18800000000000006
+    },
+    "pos": [
+     -1.58,
+     -1.05,
+     16.89
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.288,
+    "jawY": -0.393,
+    "headY": -0.36,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.811,
+     -0.875,
+     -0.787,
+     -0.857
+    ],
+    "tailTipY": -0.798,
+    "guard": {
+     "heals": 290,
+     "hardHeals": 45,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.18800000000000006
+    },
+    "pos": [
+     -1.8,
+     -0.9,
+     15.17
+    ]
+   }
+  },
+  {
+   "t": 39,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.252,
+    "jawY": 0.025,
+    "headY": 0.098,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.992,
+     -0.895,
+     -0.918,
+     -0.832
+    ],
+    "tailTipY": -0.929,
+    "guard": {
+     "heals": 262,
+     "hardHeals": 46,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.21000000000000008
+    },
+    "pos": [
+     -1.58,
+     -1.05,
+     16.88
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.279,
+    "jawY": -0.388,
+    "headY": -0.355,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.808,
+     -0.863,
+     -0.784,
+     -0.844
+    ],
+    "tailTipY": -0.814,
+    "guard": {
+     "heals": 290,
+     "hardHeals": 45,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.21000000000000008
+    },
+    "pos": [
+     -1.8,
+     -0.89,
+     15.17
+    ]
+   }
+  },
+  {
+   "t": 39,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.278,
+    "jawY": 0.051,
+    "headY": 0.123,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.984,
+     -0.896,
+     -0.899,
+     -0.799
+    ],
+    "tailTipY": -0.97,
+    "guard": {
+     "heals": 262,
+     "hardHeals": 46,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2430000000000001
+    },
+    "pos": [
+     -1.58,
+     -1.04,
+     16.87
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.316,
+    "jawY": -0.42,
+    "headY": -0.387,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.82,
+     -0.894,
+     -0.802,
+     -0.883
+    ],
+    "tailTipY": -0.851,
+    "guard": {
+     "heals": 290,
+     "hardHeals": 45,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2430000000000001
+    },
+    "pos": [
+     -1.81,
+     -0.92,
+     15.19
+    ]
+   }
+  },
+  {
+   "t": 40,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.301,
+    "jawY": 0.074,
+    "headY": 0.145,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.976,
+     -0.895,
+     -0.883,
+     -0.772
+    ],
+    "tailTipY": -0.853,
+    "guard": {
+     "heals": 262,
+     "hardHeals": 46,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.27600000000000013
+    },
+    "pos": [
+     -1.58,
+     -1.03,
+     16.85
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.312,
+    "jawY": -0.42,
+    "headY": -0.386,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.819,
+     -0.874,
+     -0.809,
+     -0.869
+    ],
+    "tailTipY": -0.759,
+    "guard": {
+     "heals": 290,
+     "hardHeals": 45,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.27600000000000013
+    },
+    "pos": [
+     -1.82,
+     -0.91,
+     15.2
+    ]
+   }
+  },
+  {
+   "t": 40,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.313,
+    "jawY": 0.085,
+    "headY": 0.156,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.971,
+     -0.893,
+     -0.876,
+     -0.759
+    ],
+    "tailTipY": -0.699,
+    "guard": {
+     "heals": 262,
+     "hardHeals": 46,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.29800000000000015
+    },
+    "pos": [
+     -1.58,
+     -1.03,
+     16.84
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.316,
+    "jawY": -0.422,
+    "headY": -0.388,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.814,
+     -0.878,
+     -0.807,
+     -0.877
+    ],
+    "tailTipY": -0.712,
+    "guard": {
+     "heals": 293,
+     "hardHeals": 46,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.29800000000000015
+    },
+    "pos": [
+     -1.82,
+     -0.91,
+     15.21
+    ]
+   }
+  },
+  {
+   "t": 41,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.325,
+    "jawY": 0.097,
+    "headY": 0.166,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.964,
+     -0.886,
+     -0.87,
+     -0.748
+    ],
+    "tailTipY": -0.52,
+    "guard": {
+     "heals": 265,
+     "hardHeals": 47,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.3310000000000002
+    },
+    "pos": [
+     -1.57,
+     -1.02,
+     16.82
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.33,
+    "jawY": -0.439,
+    "headY": -0.405,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.848,
+     -0.892,
+     -0.835,
+     -0.888
+    ],
+    "tailTipY": -0.632,
+    "guard": {
+     "heals": 297,
+     "hardHeals": 48,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.3310000000000002
+    },
+    "pos": [
+     -1.83,
+     -0.93,
+     15.23
+    ]
+   }
+  },
+  {
+   "t": 41,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.329,
+    "jawY": 0.1,
+    "headY": 0.168,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.96,
+     -0.878,
+     -0.87,
+     -0.747
+    ],
+    "tailTipY": -0.506,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.3640000000000002
+    },
+    "pos": [
+     -1.57,
+     -1.01,
+     16.8
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.321,
+    "jawY": -0.43,
+    "headY": -0.397,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.833,
+     -0.885,
+     -0.838,
+     -0.876
+    ],
+    "tailTipY": -0.62,
+    "guard": {
+     "heals": 301,
+     "hardHeals": 50,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.3640000000000002
+    },
+    "pos": [
+     -1.84,
+     -0.93,
+     15.25
+    ]
+   }
+  },
+  {
+   "t": 42,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.328,
+    "jawY": 0.099,
+    "headY": 0.166,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.957,
+     -0.873,
+     -0.872,
+     -0.752
+    ],
+    "tailTipY": -0.566,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.38600000000000023
+    },
+    "pos": [
+     -1.57,
+     -1.01,
+     16.78
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.318,
+    "jawY": -0.423,
+    "headY": -0.389,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.824,
+     -0.882,
+     -0.83,
+     -0.871
+    ],
+    "tailTipY": -0.667,
+    "guard": {
+     "heals": 304,
+     "hardHeals": 51,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.38600000000000023
+    },
+    "pos": [
+     -1.84,
+     -0.92,
+     15.26
+    ]
+   }
+  },
+  {
+   "t": 42,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.321,
+    "jawY": 0.092,
+    "headY": 0.158,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.955,
+     -0.872,
+     -0.878,
+     -0.764
+    ],
+    "tailTipY": -0.665,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.41900000000000026
+    },
+    "pos": [
+     -1.57,
+     -1.01,
+     16.76
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.331,
+    "jawY": -0.439,
+    "headY": -0.406,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.856,
+     -0.889,
+     -0.858,
+     -0.878
+    ],
+    "tailTipY": -0.716,
+    "guard": {
+     "heals": 308,
+     "hardHeals": 53,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.41900000000000026
+    },
+    "pos": [
+     -1.85,
+     -0.94,
+     15.28
+    ]
+   }
+  },
+  {
+   "t": 43,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.312,
+    "jawY": 0.083,
+    "headY": 0.15,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.952,
+     -0.861,
+     -0.88,
+     -0.776
+    ],
+    "tailTipY": -0.696,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.4520000000000003
+    },
+    "pos": [
+     -1.57,
+     -1.01,
+     16.74
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.331,
+    "jawY": -0.438,
+    "headY": -0.404,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.88,
+     -0.88,
+     -0.871,
+     -0.865
+    ],
+    "tailTipY": -0.719,
+    "guard": {
+     "heals": 309,
+     "hardHeals": 54,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.4520000000000003
+    },
+    "pos": [
+     -1.85,
+     -0.94,
+     15.3
+    ]
+   }
+  },
+  {
+   "t": 43,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.251,
+    "jawY": 0.023,
+    "headY": 0.097,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.944,
+     -0.814,
+     -0.89,
+     -0.826
+    ],
+    "tailTipY": -0.817,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.5520000000000004
+    },
+    "pos": [
+     -1.57,
+     -1.01,
+     16.66
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.295,
+    "jawY": -0.403,
+    "headY": -0.37,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.885,
+     -0.861,
+     -0.855,
+     -0.835
+    ],
+    "tailTipY": -0.833,
+    "guard": {
+     "heals": 309,
+     "hardHeals": 54,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.5520000000000004
+    },
+    "pos": [
+     -1.86,
+     -0.93,
+     15.38
+    ]
+   }
+  },
+  {
+   "t": 44,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.212,
+    "jawY": -0.015,
+    "headY": 0.067,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.822,
+     -0.833,
+     -0.847,
+     -0.854
+    ],
+    "tailTipY": -0.606,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.7020000000000005
+    },
+    "pos": [
+     -1.57,
+     -0.98,
+     16.53
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.35,
+    "jawY": -0.457,
+    "headY": -0.424,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.93,
+     -0.879,
+     -0.914,
+     -0.858
+    ],
+    "tailTipY": -0.841,
+    "guard": {
+     "heals": 315,
+     "hardHeals": 56,
+     "resets": 46,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7020000000000005
+    },
+    "pos": [
+     -1.88,
+     -0.96,
+     15.5
+    ]
+   }
+  },
+  {
+   "t": 44,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.309,
+    "jawY": 0.082,
+    "headY": 0.157,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.781,
+     -0.847,
+     -0.76,
+     -0.833
+    ],
+    "tailTipY": -0.462,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8520000000000006
+    },
+    "pos": [
+     -1.57,
+     -0.95,
+     16.38
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.356,
+    "jawY": -0.461,
+    "headY": -0.43,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.937,
+     -0.968,
+     -0.911,
+     -0.925
+    ],
+    "tailTipY": -0.784,
+    "guard": {
+     "heals": 320,
+     "hardHeals": 56,
+     "resets": 47,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8520000000000006
+    },
+    "pos": [
+     -1.95,
+     -1,
+     15.62
+    ]
+   }
+  },
+  {
+   "t": 45,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.354,
+    "jawY": 0.125,
+    "headY": 0.198,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.803,
+     -0.9,
+     -0.723,
+     -0.82
+    ],
+    "tailTipY": -0.777,
+    "guard": {
+     "heals": 269,
+     "hardHeals": 49,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9520000000000007
+    },
+    "pos": [
+     -1.57,
+     -0.95,
+     16.29
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.341,
+    "jawY": -0.449,
+    "headY": -0.418,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.896,
+     -0.953,
+     -0.841,
+     -0.919
+    ],
+    "tailTipY": -0.888,
+    "guard": {
+     "heals": 326,
+     "hardHeals": 58,
+     "resets": 47,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.9520000000000007
+    },
+    "pos": [
+     -2.02,
+     -0.98,
+     15.68
+    ]
+   }
+  },
+  {
+   "t": 45,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.386,
+    "jawY": 0.158,
+    "headY": 0.227,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.77,
+     -0.875,
+     -0.702,
+     -0.794
+    ],
+    "tailTipY": -0.733,
+    "guard": {
+     "heals": 272,
+     "hardHeals": 50,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1020000000000008
+    },
+    "pos": [
+     -1.57,
+     -0.93,
+     16.14
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.373,
+    "jawY": -0.48,
+    "headY": -0.448,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.955,
+     -0.957,
+     -0.928,
+     -0.915
+    ],
+    "tailTipY": -0.863,
+    "guard": {
+     "heals": 333,
+     "hardHeals": 60,
+     "resets": 48,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1020000000000008
+    },
+    "pos": [
+     -2.11,
+     -1.01,
+     15.78
+    ]
+   }
+  },
+  {
+   "t": 46,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.416,
+    "jawY": 0.188,
+    "headY": 0.257,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.744,
+     -0.818,
+     -0.717,
+     -0.726
+    ],
+    "tailTipY": -0.393,
+    "guard": {
+     "heals": 276,
+     "hardHeals": 52,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.252000000000001
+    },
+    "pos": [
+     -1.57,
+     -0.89,
+     15.99
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.393,
+    "jawY": -0.5,
+    "headY": -0.469,
+    "earBelowJaw": false,
+    "feetY": [
+     -1.01,
+     -0.954,
+     -0.974,
+     -0.895
+    ],
+    "tailTipY": -0.798,
+    "guard": {
+     "heals": 339,
+     "hardHeals": 62,
+     "resets": 48,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.252000000000001
+    },
+    "pos": [
+     -2.17,
+     -1.04,
+     15.91
+    ]
+   }
+  },
+  {
+   "t": 46,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.385,
+    "jawY": 0.159,
+    "headY": 0.236,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.794,
+     -0.761,
+     -0.743,
+     -0.712
+    ],
+    "tailTipY": -0.57,
+    "guard": {
+     "heals": 279,
+     "hardHeals": 53,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.352000000000001
+    },
+    "pos": [
+     -1.57,
+     -0.89,
+     15.89
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.369,
+    "jawY": -0.478,
+    "headY": -0.447,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.972,
+     -0.915,
+     -0.931,
+     -0.911
+    ],
+    "tailTipY": -0.876,
+    "guard": {
+     "heals": 346,
+     "hardHeals": 64,
+     "resets": 49,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.352000000000001
+    },
+    "pos": [
+     -2.2,
+     -1,
+     16
+    ]
+   }
+  },
+  {
+   "t": 47,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.348,
+    "jawY": 0.123,
+    "headY": 0.202,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.764,
+     -0.672,
+     -0.779,
+     -0.691
+    ],
+    "tailTipY": -0.535,
+    "guard": {
+     "heals": 282,
+     "hardHeals": 54,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0
+    },
+    "pos": [
+     -1.58,
+     -0.87,
+     15.73
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.374,
+    "jawY": -0.478,
+    "headY": -0.448,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.956,
+     -0.999,
+     -0.917,
+     -0.958
+    ],
+    "tailTipY": -0.915,
+    "guard": {
+     "heals": 350,
+     "hardHeals": 64,
+     "resets": 49,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0
+    },
+    "pos": [
+     -2.2,
+     -1.02,
+     16.15
+    ]
+   }
+  },
+  {
+   "t": 47,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.373,
+    "jawY": 0.144,
+    "headY": 0.221,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.757,
+     -0.636,
+     -0.772,
+     -0.621
+    ],
+    "tailTipY": -0.211,
+    "guard": {
+     "heals": 285,
+     "hardHeals": 55,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.58,
+     -0.85,
+     15.63
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.372,
+    "jawY": -0.478,
+    "headY": -0.447,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.915,
+     -0.978,
+     -0.872,
+     -0.944
+    ],
+    "tailTipY": -0.721,
+    "guard": {
+     "heals": 354,
+     "hardHeals": 68,
+     "resets": 49,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.1
+    },
+    "pos": [
+     -2.18,
+     -1,
+     16.25
+    ]
+   }
+  },
+  {
+   "t": 48,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.431,
+    "jawY": 0.205,
+    "headY": 0.278,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.782,
+     -0.645,
+     -0.705,
+     -0.655
+    ],
+    "tailTipY": -0.44,
+    "guard": {
+     "heals": 289,
+     "hardHeals": 57,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.25
+    },
+    "pos": [
+     -1.59,
+     -0.84,
+     15.48
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.372,
+    "jawY": -0.48,
+    "headY": -0.449,
+    "earBelowJaw": false,
+    "feetY": [
+     -1.003,
+     -0.971,
+     -0.951,
+     -0.936
+    ],
+    "tailTipY": -0.865,
+    "guard": {
+     "heals": 358,
+     "hardHeals": 71,
+     "resets": 50,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.25
+    },
+    "pos": [
+     -2.14,
+     -1.03,
+     16.39
+    ]
+   }
+  },
+  {
+   "t": 48,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.534,
+    "jawY": 0.309,
+    "headY": 0.375,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.772,
+     -0.768,
+     -0.608,
+     -0.647
+    ],
+    "tailTipY": -0.754,
+    "guard": {
+     "heals": 294,
+     "hardHeals": 58,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -1.59,
+     -0.84,
+     15.32
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.418,
+    "jawY": -0.522,
+    "headY": -0.491,
+    "earBelowJaw": false,
+    "feetY": [
+     -1.021,
+     -0.952,
+     -0.987,
+     -0.94
+    ],
+    "tailTipY": -0.955,
+    "guard": {
+     "heals": 369,
+     "hardHeals": 73,
+     "resets": 51,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -2.09,
+     -1.05,
+     16.53
+    ]
+   }
+  },
+  {
+   "t": 49,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.558,
+    "jawY": 0.334,
+    "headY": 0.398,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.712,
+     -0.76,
+     -0.621,
+     -0.644
+    ],
+    "tailTipY": -0.32,
+    "guard": {
+     "heals": 296,
+     "hardHeals": 60,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.6,
+     -0.81,
+     15.22
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.366,
+    "jawY": -0.475,
+    "headY": -0.444,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.958,
+     -0.993,
+     -0.925,
+     -0.942
+    ],
+    "tailTipY": -0.754,
+    "guard": {
+     "heals": 375,
+     "hardHeals": 74,
+     "resets": 53,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.95,
+     -1.02,
+     16.57
+    ]
+   }
+  },
+  {
+   "t": 49,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.449,
+    "jawY": 0.222,
+    "headY": 0.298,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.62,
+     -0.745,
+     -0.558,
+     -0.706
+    ],
+    "tailTipY": -0.227,
+    "guard": {
+     "heals": 300,
+     "hardHeals": 62,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.65
+    },
+    "pos": [
+     -1.61,
+     -0.81,
+     15.06
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.394,
+    "jawY": -0.5,
+    "headY": -0.468,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.953,
+     -0.984,
+     -0.932,
+     -0.947
+    ],
+    "tailTipY": -0.765,
+    "guard": {
+     "heals": 382,
+     "hardHeals": 80,
+     "resets": 55,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.65
+    },
+    "pos": [
+     -1.78,
+     -1.02,
+     16.61
+    ]
+   }
+  },
+  {
+   "t": 50,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.346,
+    "jawY": 0.121,
+    "headY": 0.202,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.633,
+     -0.705,
+     -0.669,
+     -0.748
+    ],
+    "tailTipY": -0.58,
+    "guard": {
+     "heals": 305,
+     "hardHeals": 63,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -1.62,
+     -0.83,
+     14.91
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.369,
+    "jawY": -0.478,
+    "headY": -0.447,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.985,
+     -0.939,
+     -0.945,
+     -0.888
+    ],
+    "tailTipY": -0.964,
+    "guard": {
+     "heals": 387,
+     "hardHeals": 80,
+     "resets": 56,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -1.63,
+     -1.01,
+     16.6
+    ]
+   }
+  },
+  {
+   "t": 50,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.391,
+    "jawY": 0.166,
+    "headY": 0.243,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.686,
+     -0.668,
+     -0.686,
+     -0.689
+    ],
+    "tailTipY": -0.236,
+    "guard": {
+     "heals": 309,
+     "hardHeals": 64,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -1.63,
+     -0.82,
+     14.8
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.333,
+    "jawY": -0.441,
+    "headY": -0.409,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.92,
+     -0.862,
+     -0.892,
+     -0.861
+    ],
+    "tailTipY": -0.723,
+    "guard": {
+     "heals": 392,
+     "hardHeals": 82,
+     "resets": 57,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -1.54,
+     -0.96,
+     16.57
+    ]
+   }
+  },
+  {
+   "t": 51,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.486,
+    "jawY": 0.261,
+    "headY": 0.333,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.77,
+     -0.702,
+     -0.68,
+     -0.645
+    ],
+    "tailTipY": -0.175,
+    "guard": {
+     "heals": 313,
+     "hardHeals": 66,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -1.64,
+     -0.83,
+     14.65
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.276,
+    "jawY": -0.385,
+    "headY": -0.353,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.844,
+     -0.881,
+     -0.819,
+     -0.845
+    ],
+    "tailTipY": -0.588,
+    "guard": {
+     "heals": 396,
+     "hardHeals": 88,
+     "resets": 58,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -1.41,
+     -0.91,
+     16.49
+    ]
+   }
+  },
+  {
+   "t": 51,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.486,
+    "jawY": 0.26,
+    "headY": 0.328,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.812,
+     -0.738,
+     -0.718,
+     -0.585
+    ],
+    "tailTipY": -0.827,
+    "guard": {
+     "heals": 316,
+     "hardHeals": 67,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -1.65,
+     -0.87,
+     14.5
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.251,
+    "jawY": -0.361,
+    "headY": -0.327,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.776,
+     -0.816,
+     -0.781,
+     -0.799
+    ],
+    "tailTipY": -0.769,
+    "guard": {
+     "heals": 400,
+     "hardHeals": 88,
+     "resets": 59,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -1.32,
+     -0.86,
+     16.37
+    ]
+   }
+  },
+  {
+   "t": 52,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.466,
+    "jawY": 0.238,
+    "headY": 0.304,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.802,
+     -0.701,
+     -0.729,
+     -0.622
+    ],
+    "tailTipY": -0.598,
+    "guard": {
+     "heals": 321,
+     "hardHeals": 68,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -1.66,
+     -0.86,
+     14.39
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.167,
+    "jawY": -0.275,
+    "headY": -0.243,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.761,
+     -0.732,
+     -0.731,
+     -0.711
+    ],
+    "tailTipY": -0.627,
+    "guard": {
+     "heals": 403,
+     "hardHeals": 89,
+     "resets": 59,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -1.27,
+     -0.8,
+     16.29
+    ]
+   }
+  },
+  {
+   "t": 52,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.404,
+    "jawY": 0.178,
+    "headY": 0.251,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.768,
+     -0.714,
+     -0.709,
+     -0.703
+    ],
+    "tailTipY": -0.135,
+    "guard": {
+     "heals": 325,
+     "hardHeals": 70,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -1.67,
+     -0.86,
+     14.24
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.165,
+    "jawY": -0.275,
+    "headY": -0.241,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.725,
+     -0.675,
+     -0.719,
+     -0.676
+    ],
+    "tailTipY": -0.402,
+    "guard": {
+     "heals": 406,
+     "hardHeals": 94,
+     "resets": 60,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -1.22,
+     -0.77,
+     16.15
+    ]
+   }
+  },
+  {
+   "t": 53,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.338,
+    "jawY": 0.116,
+    "headY": 0.195,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.734,
+     -0.799,
+     -0.731,
+     -0.783
+    ],
+    "tailTipY": -0.599,
+    "guard": {
+     "heals": 329,
+     "hardHeals": 72,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.68,
+     -0.9,
+     14.08
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.119,
+    "jawY": -0.225,
+    "headY": -0.192,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.66,
+     -0.701,
+     -0.635,
+     -0.682
+    ],
+    "tailTipY": -0.612,
+    "guard": {
+     "heals": 412,
+     "hardHeals": 96,
+     "resets": 61,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.19,
+     -0.74,
+     16
+    ]
+   }
+  },
+  {
+   "t": 53,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.342,
+    "jawY": 0.118,
+    "headY": 0.196,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.696,
+     -0.793,
+     -0.712,
+     -0.799
+    ],
+    "tailTipY": -0.597,
+    "guard": {
+     "heals": 331,
+     "hardHeals": 72,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.2
+    },
+    "pos": [
+     -1.69,
+     -0.89,
+     13.98
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.088,
+    "jawY": -0.195,
+    "headY": -0.161,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.586,
+     -0.643,
+     -0.574,
+     -0.647
+    ],
+    "tailTipY": -0.55,
+    "guard": {
+     "heals": 415,
+     "hardHeals": 98,
+     "resets": 62,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.2
+    },
+    "pos": [
+     -1.18,
+     -0.68,
+     15.91
+    ]
+   }
+  },
+  {
+   "t": 54,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.335,
+    "jawY": 0.109,
+    "headY": 0.183,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.704,
+     -0.812,
+     -0.678,
+     -0.817
+    ],
+    "tailTipY": -0.165,
+    "guard": {
+     "heals": 335,
+     "hardHeals": 74,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.35
+    },
+    "pos": [
+     -1.7,
+     -0.89,
+     13.82
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.042,
+    "jawY": -0.15,
+    "headY": -0.116,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.619,
+     -0.594,
+     -0.598,
+     -0.583
+    ],
+    "tailTipY": -0.344,
+    "guard": {
+     "heals": 424,
+     "hardHeals": 101,
+     "resets": 63,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.35
+    },
+    "pos": [
+     -1.16,
+     -0.66,
+     15.76
+    ]
+   }
+  },
+  {
+   "t": 54,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.365,
+    "jawY": 0.138,
+    "headY": 0.211,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.756,
+     -0.855,
+     -0.746,
+     -0.759
+    ],
+    "tailTipY": -0.624,
+    "guard": {
+     "heals": 339,
+     "hardHeals": 76,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.71,
+     -0.92,
+     13.67
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.062,
+    "jawY": -0.167,
+    "headY": -0.132,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.612,
+     -0.558,
+     -0.619,
+     -0.546
+    ],
+    "tailTipY": -0.478,
+    "guard": {
+     "heals": 427,
+     "hardHeals": 104,
+     "resets": 64,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.16,
+     -0.65,
+     15.61
+    ]
+   }
+  },
+  {
+   "t": 55,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.442,
+    "jawY": 0.221,
+    "headY": 0.288,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.849,
+     -0.845,
+     -0.736,
+     -0.686
+    ],
+    "tailTipY": -0.863,
+    "guard": {
+     "heals": 341,
+     "hardHeals": 76,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.6
+    },
+    "pos": [
+     -1.72,
+     -0.91,
+     13.57
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.003,
+    "jawY": -0.106,
+    "headY": -0.072,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.544,
+     -0.546,
+     -0.53,
+     -0.534
+    ],
+    "tailTipY": -0.504,
+    "guard": {
+     "heals": 433,
+     "hardHeals": 104,
+     "resets": 65,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.6
+    },
+    "pos": [
+     -1.16,
+     -0.61,
+     15.51
+    ]
+   }
+  },
+  {
+   "t": 55,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.467,
+    "jawY": 0.245,
+    "headY": 0.309,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.843,
+     -0.781,
+     -0.745,
+     -0.691
+    ],
+    "tailTipY": -0.397,
+    "guard": {
+     "heals": 345,
+     "hardHeals": 78,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -1.73,
+     -0.9,
+     13.41
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.009,
+    "jawY": -0.097,
+    "headY": -0.063,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.493,
+     -0.561,
+     -0.473,
+     -0.556
+    ],
+    "tailTipY": -0.342,
+    "guard": {
+     "heals": 437,
+     "hardHeals": 108,
+     "resets": 66,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -1.16,
+     -0.59,
+     15.37
+    ]
+   }
+  },
+  {
+   "t": 56,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.333,
+    "jawY": 0.107,
+    "headY": 0.182,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.847,
+     -0.724,
+     -0.824,
+     -0.678
+    ],
+    "tailTipY": -0.507,
+    "guard": {
+     "heals": 349,
+     "hardHeals": 80,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -1.74,
+     -0.91,
+     13.26
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.028,
+    "jawY": -0.079,
+    "headY": -0.045,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.534,
+     -0.533,
+     -0.514,
+     -0.509
+    ],
+    "tailTipY": -0.411,
+    "guard": {
+     "heals": 439,
+     "hardHeals": 112,
+     "resets": 67,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -1.16,
+     -0.59,
+     15.22
+    ]
+   }
+  },
+  {
+   "t": 56,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.299,
+    "jawY": 0.071,
+    "headY": 0.151,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.798,
+     -0.708,
+     -0.81,
+     -0.731
+    ],
+    "tailTipY": -0.695,
+    "guard": {
+     "heals": 350,
+     "hardHeals": 81,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -1.75,
+     -0.91,
+     13.15
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.071,
+    "jawY": -0.038,
+    "headY": -0.005,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.523,
+     -0.473,
+     -0.498,
+     -0.443
+    ],
+    "tailTipY": -0.486,
+    "guard": {
+     "heals": 444,
+     "hardHeals": 114,
+     "resets": 68,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -1.17,
+     -0.55,
+     15.12
+    ]
+   }
+  },
+  {
+   "t": 57,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.344,
+    "jawY": 0.122,
+    "headY": 0.199,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.723,
+     -0.759,
+     -0.721,
+     -0.759
+    ],
+    "tailTipY": -0.344,
+    "guard": {
+     "heals": 354,
+     "hardHeals": 83,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -1.76,
+     -0.88,
+     13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.046,
+    "jawY": -0.061,
+    "headY": -0.027,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.511,
+     -0.495,
+     -0.495,
+     -0.482
+    ],
+    "tailTipY": -0.358,
+    "guard": {
+     "heals": 452,
+     "hardHeals": 116,
+     "resets": 70,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -1.17,
+     -0.56,
+     14.97
+    ]
+   }
+  },
+  {
+   "t": 57,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.389,
+    "jawY": 0.168,
+    "headY": 0.239,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.725,
+     -0.82,
+     -0.697,
+     -0.778
+    ],
+    "tailTipY": -0.498,
+    "guard": {
+     "heals": 358,
+     "hardHeals": 85,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -1.78,
+     -0.89,
+     12.84
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.042,
+    "jawY": -0.066,
+    "headY": -0.034,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.509,
+     -0.56,
+     -0.436,
+     -0.528
+    ],
+    "tailTipY": -0.438,
+    "guard": {
+     "heals": 458,
+     "hardHeals": 120,
+     "resets": 70,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -1.18,
+     -0.59,
+     14.83
+    ]
+   }
+  },
+  {
+   "t": 58,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.404,
+    "jawY": 0.181,
+    "headY": 0.252,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.73,
+     -0.842,
+     -0.628,
+     -0.779
+    ],
+    "tailTipY": -0.8,
+    "guard": {
+     "heals": 360,
+     "hardHeals": 85,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -1.78,
+     -0.9,
+     12.74
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.044,
+    "jawY": -0.066,
+    "headY": -0.033,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.481,
+     -0.534,
+     -0.483,
+     -0.512
+    ],
+    "tailTipY": -0.501,
+    "guard": {
+     "heals": 465,
+     "hardHeals": 122,
+     "resets": 71,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -1.19,
+     -0.57,
+     14.73
+    ]
+   }
+  },
+  {
+   "t": 58,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.444,
+    "jawY": 0.216,
+    "headY": 0.286,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.674,
+     -0.815,
+     -0.652,
+     -0.728
+    ],
+    "tailTipY": -0.594,
+    "guard": {
+     "heals": 364,
+     "hardHeals": 87,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.05
+    },
+    "pos": [
+     -1.8,
+     -0.87,
+     12.59
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.043,
+    "jawY": -0.066,
+    "headY": -0.035,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.572,
+     -0.532,
+     -0.53,
+     -0.508
+    ],
+    "tailTipY": -0.44,
+    "guard": {
+     "heals": 469,
+     "hardHeals": 122,
+     "resets": 71,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.05
+    },
+    "pos": [
+     -1.2,
+     -0.6,
+     14.58
+    ]
+   }
+  },
+  {
+   "t": 59,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.461,
+    "jawY": 0.234,
+    "headY": 0.3,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.726,
+     -0.816,
+     -0.688,
+     -0.689
+    ],
+    "tailTipY": -0.508,
+    "guard": {
+     "heals": 366,
+     "hardHeals": 89,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -1.8,
+     -0.87,
+     12.48
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0,
+    "jawY": -0.109,
+    "headY": -0.076,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.589,
+     -0.534,
+     -0.563,
+     -0.491
+    ],
+    "tailTipY": -0.429,
+    "guard": {
+     "heals": 473,
+     "hardHeals": 126,
+     "resets": 71,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -1.2,
+     -0.62,
+     14.48
+    ]
+   }
+  },
+  {
+   "t": 59,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.456,
+    "jawY": 0.237,
+    "headY": 0.303,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.833,
+     -0.775,
+     -0.737,
+     -0.71
+    ],
+    "tailTipY": -0.798,
+    "guard": {
+     "heals": 370,
+     "hardHeals": 91,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.3
+    },
+    "pos": [
+     -1.81,
+     -0.89,
+     12.33
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0,
+    "jawY": -0.107,
+    "headY": -0.076,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.592,
+     -0.624,
+     -0.561,
+     -0.574
+    ],
+    "tailTipY": -0.605,
+    "guard": {
+     "heals": 478,
+     "hardHeals": 126,
+     "resets": 72,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.3
+    },
+    "pos": [
+     -1.21,
+     -0.65,
+     14.34
+    ]
+   }
+  },
+  {
+   "t": 60,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.427,
+    "jawY": 0.206,
+    "headY": 0.278,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.811,
+     -0.704,
+     -0.748,
+     -0.65
+    ],
+    "tailTipY": -0.665,
+    "guard": {
+     "heals": 371,
+     "hardHeals": 91,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -1.82,
+     -0.87,
+     12.22
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.014,
+    "jawY": -0.122,
+    "headY": -0.09,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.563,
+     -0.62,
+     -0.524,
+     -0.59
+    ],
+    "tailTipY": -0.541,
+    "guard": {
+     "heals": 484,
+     "hardHeals": 128,
+     "resets": 72,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -1.22,
+     -0.65,
+     14.24
+    ]
+   }
+  },
+  {
+   "t": 64,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.442,
+    "jawY": 0.219,
+    "headY": 0.287,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.7,
+     -0.81,
+     -0.627,
+     -0.742
+    ],
+    "tailTipY": -0.773,
+    "guard": {
+     "heals": 390,
+     "hardHeals": 100,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1326999999284748
+    },
+    "pos": [
+     -1.88,
+     -0.86,
+     11.47
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.136,
+    "jawY": -0.244,
+    "headY": -0.214,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.765,
+     -0.75,
+     -0.707,
+     -0.7
+    ],
+    "tailTipY": -0.741,
+    "guard": {
+     "heals": 523,
+     "hardHeals": 143,
+     "resets": 78,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1326999999284748
+    },
+    "pos": [
+     -1.27,
+     -0.8,
+     13.52
+    ]
+   }
+  },
+  {
+   "t": 64,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.489,
+    "jawY": 0.263,
+    "headY": 0.329,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.655,
+     -0.788,
+     -0.638,
+     -0.68
+    ],
+    "tailTipY": -0.712,
+    "guard": {
+     "heals": 392,
+     "hardHeals": 100,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.232699999928475
+    },
+    "pos": [
+     -1.89,
+     -0.84,
+     11.37
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.179,
+    "jawY": -0.287,
+    "headY": -0.256,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.798,
+     -0.748,
+     -0.761,
+     -0.692
+    ],
+    "tailTipY": -0.767,
+    "guard": {
+     "heals": 528,
+     "hardHeals": 143,
+     "resets": 79,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.232699999928475
+    },
+    "pos": [
+     -1.28,
+     -0.82,
+     13.42
+    ]
+   }
+  },
+  {
+   "t": 65,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.515,
+    "jawY": 0.295,
+    "headY": 0.36,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.776,
+     -0.738,
+     -0.671,
+     -0.625
+    ],
+    "tailTipY": -0.471,
+    "guard": {
+     "heals": 394,
+     "hardHeals": 100,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.382699999928475
+    },
+    "pos": [
+     -1.9,
+     -0.83,
+     11.21
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.179,
+    "jawY": -0.284,
+    "headY": -0.253,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.774,
+     -0.768,
+     -0.727,
+     -0.725
+    ],
+    "tailTipY": -0.621,
+    "guard": {
+     "heals": 533,
+     "hardHeals": 147,
+     "resets": 80,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.382699999928475
+    },
+    "pos": [
+     -1.29,
+     -0.81,
+     13.27
+    ]
+   }
+  },
+  {
+   "t": 65,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.456,
+    "jawY": 0.237,
+    "headY": 0.308,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.79,
+     -0.698,
+     -0.72,
+     -0.646
+    ],
+    "tailTipY": -0.577,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4826999999284751
+    },
+    "pos": [
+     -1.91,
+     -0.84,
+     11.11
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.181,
+    "jawY": -0.289,
+    "headY": -0.258,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.762,
+     -0.8,
+     -0.731,
+     -0.755
+    ],
+    "tailTipY": -0.693,
+    "guard": {
+     "heals": 537,
+     "hardHeals": 147,
+     "resets": 80,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.4826999999284751
+    },
+    "pos": [
+     -1.3,
+     -0.83,
+     13.18
+    ]
+   }
+  },
+  {
+   "t": 66,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.413,
+    "jawY": 0.194,
+    "headY": 0.269,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.791,
+     -0.654,
+     -0.753,
+     -0.587
+    ],
+    "tailTipY": -0.702,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.05
+    },
+    "pos": [
+     -1.91,
+     -0.85,
+     11
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.223,
+    "jawY": -0.331,
+    "headY": -0.299,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.754,
+     -0.813,
+     -0.714,
+     -0.788
+    ],
+    "tailTipY": -0.778,
+    "guard": {
+     "heals": 541,
+     "hardHeals": 151,
+     "resets": 80,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.05
+    },
+    "pos": [
+     -1.31,
+     -0.84,
+     13.08
+    ]
+   }
+  },
+  {
+   "t": 66,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.368,
+    "jawY": 0.147,
+    "headY": 0.225,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.733,
+     -0.622,
+     -0.766,
+     -0.615
+    ],
+    "tailTipY": -0.453,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -1.92,
+     -0.83,
+     10.9
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.224,
+    "jawY": -0.332,
+    "headY": -0.3,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.817,
+     -0.812,
+     -0.779,
+     -0.77
+    ],
+    "tailTipY": -0.744,
+    "guard": {
+     "heals": 544,
+     "hardHeals": 151,
+     "resets": 81,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -1.31,
+     -0.86,
+     12.98
+    ]
+   }
+  },
+  {
+   "t": 67,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.388,
+    "jawY": 0.163,
+    "headY": 0.24,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.702,
+     -0.626,
+     -0.725,
+     -0.652
+    ],
+    "tailTipY": -0.269,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.25
+    },
+    "pos": [
+     -1.93,
+     -0.82,
+     10.8
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.246,
+    "jawY": -0.354,
+    "headY": -0.322,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.852,
+     -0.809,
+     -0.816,
+     -0.771
+    ],
+    "tailTipY": -0.685,
+    "guard": {
+     "heals": 548,
+     "hardHeals": 151,
+     "resets": 81,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.25
+    },
+    "pos": [
+     -1.32,
+     -0.88,
+     12.88
+    ]
+   }
+  },
+  {
+   "t": 67,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.432,
+    "jawY": 0.208,
+    "headY": 0.281,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.698,
+     -0.737,
+     -0.666,
+     -0.706
+    ],
+    "tailTipY": -0.571,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -1.94,
+     -0.84,
+     10.64
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.232,
+    "jawY": -0.342,
+    "headY": -0.309,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.792,
+     -0.77,
+     -0.774,
+     -0.769
+    ],
+    "tailTipY": -0.711,
+    "guard": {
+     "heals": 557,
+     "hardHeals": 152,
+     "resets": 82,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -1.33,
+     -0.85,
+     12.74
+    ]
+   }
+  },
+  {
+   "t": 68,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.459,
+    "jawY": 0.239,
+    "headY": 0.31,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.675,
+     -0.765,
+     -0.63,
+     -0.711
+    ],
+    "tailTipY": -0.666,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.95,
+     -0.83,
+     10.54
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.218,
+    "jawY": -0.327,
+    "headY": -0.295,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.774,
+     -0.81,
+     -0.751,
+     -0.784
+    ],
+    "tailTipY": -0.772,
+    "guard": {
+     "heals": 561,
+     "hardHeals": 153,
+     "resets": 83,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.34,
+     -0.85,
+     12.64
+    ]
+   }
+  },
+  {
+   "t": 68,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.496,
+    "jawY": 0.279,
+    "headY": 0.348,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.65,
+     -0.757,
+     -0.547,
+     -0.697
+    ],
+    "tailTipY": -0.47,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.6
+    },
+    "pos": [
+     -1.96,
+     -0.81,
+     10.44
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.255,
+    "jawY": -0.365,
+    "headY": -0.331,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.77,
+     -0.816,
+     -0.753,
+     -0.814
+    ],
+    "tailTipY": -0.675,
+    "guard": {
+     "heals": 561,
+     "hardHeals": 153,
+     "resets": 83,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.6
+    },
+    "pos": [
+     -1.35,
+     -0.85,
+     12.54
+    ]
+   }
+  },
+  {
+   "t": 69,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.474,
+    "jawY": 0.254,
+    "headY": 0.324,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.649,
+     -0.757,
+     -0.564,
+     -0.708
+    ],
+    "tailTipY": -0.365,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -1.97,
+     -0.81,
+     10.33
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.254,
+    "jawY": -0.362,
+    "headY": -0.328,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.809,
+     -0.799,
+     -0.793,
+     -0.783
+    ],
+    "tailTipY": -0.637,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 153,
+     "resets": 84,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -1.35,
+     -0.86,
+     12.44
+    ]
+   }
+  },
+  {
+   "t": 69,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.494,
+    "jawY": 0.27,
+    "headY": 0.338,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.627,
+     -0.771,
+     -0.61,
+     -0.678
+    ],
+    "tailTipY": -0.598,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -1.98,
+     -0.83,
+     10.23
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.257,
+    "jawY": -0.364,
+    "headY": -0.33,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.841,
+     -0.794,
+     -0.823,
+     -0.786
+    ],
+    "tailTipY": -0.745,
+    "guard": {
+     "heals": 570,
+     "hardHeals": 153,
+     "resets": 84,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -1.36,
+     -0.87,
+     12.34
+    ]
+   }
+  },
+  {
+   "t": 70,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.554,
+    "jawY": 0.329,
+    "headY": 0.393,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.742,
+     -0.736,
+     -0.629,
+     -0.592
+    ],
+    "tailTipY": -0.692,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -1.99,
+     -0.81,
+     10.08
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.233,
+    "jawY": -0.342,
+    "headY": -0.308,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.778,
+     -0.745,
+     -0.775,
+     -0.753
+    ],
+    "tailTipY": -0.707,
+    "guard": {
+     "heals": 580,
+     "hardHeals": 157,
+     "resets": 85,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -1.37,
+     -0.83,
+     12.2
+    ]
+   }
+  },
+  {
+   "t": 70,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.552,
+    "jawY": 0.333,
+    "headY": 0.397,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.745,
+     -0.688,
+     -0.649,
+     -0.607
+    ],
+    "tailTipY": -0.43,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -2,
+     -0.8,
+     9.97
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.223,
+    "jawY": -0.329,
+    "headY": -0.296,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.764,
+     -0.8,
+     -0.749,
+     -0.783
+    ],
+    "tailTipY": -0.656,
+    "guard": {
+     "heals": 580,
+     "hardHeals": 157,
+     "resets": 85,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -1.38,
+     -0.84,
+     12.1
+    ]
+   }
+  },
+  {
+   "t": 71,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.52,
+    "jawY": 0.304,
+    "headY": 0.37,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.746,
+     -0.649,
+     -0.682,
+     -0.547
+    ],
+    "tailTipY": -0.404,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -2.01,
+     -0.8,
+     9.87
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.257,
+    "jawY": -0.362,
+    "headY": -0.328,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.749,
+     -0.818,
+     -0.735,
+     -0.82
+    ],
+    "tailTipY": -0.667,
+    "guard": {
+     "heals": 583,
+     "hardHeals": 160,
+     "resets": 86,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -1.39,
+     -0.85,
+     12
+    ]
+   }
+  },
+  {
+   "t": 71,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.436,
+    "jawY": 0.218,
+    "headY": 0.29,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.756,
+     -0.616,
+     -0.734,
+     -0.568
+    ],
+    "tailTipY": -0.577,
+    "guard": {
+     "heals": 395,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -2.02,
+     -0.81,
+     9.77
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.266,
+    "jawY": -0.373,
+    "headY": -0.339,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.78,
+     -0.806,
+     -0.786,
+     -0.803
+    ],
+    "tailTipY": -0.739,
+    "guard": {
+     "heals": 587,
+     "hardHeals": 160,
+     "resets": 86,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -1.4,
+     -0.86,
+     11.9
+    ]
+   }
+  },
+  {
+   "t": 72,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.456,
+    "jawY": 0.231,
+    "headY": 0.308,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.658,
+     -0.585,
+     -0.658,
+     -0.6
+    ],
+    "tailTipY": -0.459,
+    "guard": {
+     "heals": 397,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -2.04,
+     -0.77,
+     9.61
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.208,
+    "jawY": -0.314,
+    "headY": -0.281,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.794,
+     -0.734,
+     -0.776,
+     -0.704
+    ],
+    "tailTipY": -0.705,
+    "guard": {
+     "heals": 591,
+     "hardHeals": 162,
+     "resets": 88,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -1.41,
+     -0.82,
+     11.75
+    ]
+   }
+  },
+  {
+   "t": 72,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.501,
+    "jawY": 0.272,
+    "headY": 0.348,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.603,
+     -0.62,
+     -0.587,
+     -0.607
+    ],
+    "tailTipY": -0.259,
+    "guard": {
+     "heals": 399,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0
+    },
+    "pos": [
+     -2.05,
+     -0.75,
+     9.51
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.236,
+    "jawY": -0.341,
+    "headY": -0.307,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.792,
+     -0.736,
+     -0.787,
+     -0.741
+    ],
+    "tailTipY": -0.639,
+    "guard": {
+     "heals": 596,
+     "hardHeals": 164,
+     "resets": 89,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0
+    },
+    "pos": [
+     -1.41,
+     -0.83,
+     11.66
+    ]
+   }
+  },
+  {
+   "t": 73,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.523,
+    "jawY": 0.301,
+    "headY": 0.375,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.57,
+     -0.641,
+     -0.551,
+     -0.623
+    ],
+    "tailTipY": -0.329,
+    "guard": {
+     "heals": 399,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.1
+    },
+    "pos": [
+     -2.06,
+     -0.73,
+     9.41
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.216,
+    "jawY": -0.324,
+    "headY": -0.291,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.782,
+     -0.796,
+     -0.768,
+     -0.77
+    ],
+    "tailTipY": -0.685,
+    "guard": {
+     "heals": 599,
+     "hardHeals": 167,
+     "resets": 89,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.42,
+     -0.84,
+     11.56
+    ]
+   }
+  },
+  {
+   "t": 73,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.532,
+    "jawY": 0.315,
+    "headY": 0.387,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.541,
+     -0.663,
+     -0.513,
+     -0.638
+    ],
+    "tailTipY": -0.543,
+    "guard": {
+     "heals": 400,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2
+    },
+    "pos": [
+     -2.07,
+     -0.72,
+     9.3
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.24,
+    "jawY": -0.349,
+    "headY": -0.316,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.768,
+     -0.829,
+     -0.716,
+     -0.81
+    ],
+    "tailTipY": -0.784,
+    "guard": {
+     "heals": 605,
+     "hardHeals": 169,
+     "resets": 89,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.2
+    },
+    "pos": [
+     -1.43,
+     -0.86,
+     11.46
+    ]
+   }
+  },
+  {
+   "t": 74,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.577,
+    "jawY": 0.359,
+    "headY": 0.432,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.475,
+     -0.594,
+     -0.435,
+     -0.585
+    ],
+    "tailTipY": -0.345,
+    "guard": {
+     "heals": 401,
+     "hardHeals": 101,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     -2.09,
+     -0.66,
+     9.15
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.197,
+    "jawY": -0.304,
+    "headY": -0.271,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.761,
+     -0.763,
+     -0.736,
+     -0.735
+    ],
+    "tailTipY": -0.657,
+    "guard": {
+     "heals": 612,
+     "hardHeals": 171,
+     "resets": 90,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     -1.44,
+     -0.81,
+     11.31
+    ]
+   }
+  },
+  {
+   "t": 74,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.649,
+    "jawY": 0.426,
+    "headY": 0.497,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.433,
+     -0.552,
+     -0.433,
+     -0.499
+    ],
+    "tailTipY": -0.249,
+    "guard": {
+     "heals": 404,
+     "hardHeals": 102,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -2.1,
+     -0.62,
+     9.05
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.193,
+    "jawY": -0.302,
+    "headY": -0.269,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.793,
+     -0.755,
+     -0.761,
+     -0.734
+    ],
+    "tailTipY": -0.643,
+    "guard": {
+     "heals": 616,
+     "hardHeals": 171,
+     "resets": 90,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -1.45,
+     -0.82,
+     11.22
+    ]
+   }
+  },
+  {
+   "t": 75,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.713,
+    "jawY": 0.485,
+    "headY": 0.554,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.511,
+     -0.516,
+     -0.431,
+     -0.417
+    ],
+    "tailTipY": -0.392,
+    "guard": {
+     "heals": 404,
+     "hardHeals": 102,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -2.12,
+     -0.61,
+     8.94
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.227,
+    "jawY": -0.337,
+    "headY": -0.303,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.806,
+     -0.752,
+     -0.788,
+     -0.716
+    ],
+    "tailTipY": -0.718,
+    "guard": {
+     "heals": 620,
+     "hardHeals": 175,
+     "resets": 90,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -1.46,
+     -0.84,
+     11.12
+    ]
+   }
+  },
+  {
+   "t": 75,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.79,
+    "jawY": 0.567,
+    "headY": 0.633,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.517,
+     -0.47,
+     -0.403,
+     -0.388
+    ],
+    "tailTipY": -0.509,
+    "guard": {
+     "heals": 405,
+     "hardHeals": 102,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.65
+    },
+    "pos": [
+     -2.13,
+     -0.57,
+     8.84
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.194,
+    "jawY": -0.303,
+    "headY": -0.271,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.782,
+     -0.79,
+     -0.74,
+     -0.752
+    ],
+    "tailTipY": -0.771,
+    "guard": {
+     "heals": 623,
+     "hardHeals": 175,
+     "resets": 91,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.65
+    },
+    "pos": [
+     -1.46,
+     -0.83,
+     11.02
+    ]
+   }
+  },
+  {
+   "t": 76,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.858,
+    "jawY": 0.642,
+    "headY": 0.705,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.439,
+     -0.355,
+     -0.361,
+     -0.213
+    ],
+    "tailTipY": -0.257,
+    "guard": {
+     "heals": 408,
+     "hardHeals": 102,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -2.15,
+     -0.49,
+     8.69
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.187,
+    "jawY": -0.296,
+    "headY": -0.263,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.727,
+     -0.78,
+     -0.662,
+     -0.754
+    ],
+    "tailTipY": -0.631,
+    "guard": {
+     "heals": 631,
+     "hardHeals": 179,
+     "resets": 91,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -1.47,
+     -0.81,
+     10.87
+    ]
+   }
+  },
+  {
+   "t": 76,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.846,
+    "jawY": 0.63,
+    "headY": 0.696,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.404,
+     -0.304,
+     -0.353,
+     -0.206
+    ],
+    "tailTipY": -0.21,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -2.16,
+     -0.46,
+     8.59
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.191,
+    "jawY": -0.3,
+    "headY": -0.267,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.756,
+     -0.773,
+     -0.738,
+     -0.737
+    ],
+    "tailTipY": -0.651,
+    "guard": {
+     "heals": 638,
+     "hardHeals": 179,
+     "resets": 92,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -1.48,
+     -0.82,
+     10.77
+    ]
+   }
+  },
+  {
+   "t": 77,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.878,
+    "jawY": 0.657,
+    "headY": 0.724,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.381,
+     -0.238,
+     -0.297,
+     -0.221
+    ],
+    "tailTipY": -0.33,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -2.18,
+     -0.44,
+     8.48
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.186,
+    "jawY": -0.294,
+    "headY": -0.263,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.809,
+     -0.771,
+     -0.762,
+     -0.74
+    ],
+    "tailTipY": -0.778,
+    "guard": {
+     "heals": 642,
+     "hardHeals": 180,
+     "resets": 93,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -1.49,
+     -0.83,
+     10.68
+    ]
+   }
+  },
+  {
+   "t": 77,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.985,
+    "jawY": 0.757,
+    "headY": 0.824,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.251,
+     -0.271,
+     -0.151,
+     -0.18
+    ],
+    "tailTipY": -0.088,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -2.2,
+     -0.35,
+     8.33
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.165,
+    "jawY": -0.274,
+    "headY": -0.242,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.767,
+     -0.705,
+     -0.726,
+     -0.703
+    ],
+    "tailTipY": -0.675,
+    "guard": {
+     "heals": 645,
+     "hardHeals": 180,
+     "resets": 94,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -1.5,
+     -0.8,
+     10.53
+    ]
+   }
+  },
+  {
+   "t": 78,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.011,
+    "jawY": 0.787,
+    "headY": 0.856,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.163,
+     -0.238,
+     -0.107,
+     -0.165
+    ],
+    "tailTipY": 0.083,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -2.21,
+     -0.3,
+     8.23
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.16,
+    "jawY": -0.265,
+    "headY": -0.235,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.763,
+     -0.789,
+     -0.723,
+     -0.737
+    ],
+    "tailTipY": -0.661,
+    "guard": {
+     "heals": 645,
+     "hardHeals": 180,
+     "resets": 94,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -1.51,
+     -0.81,
+     10.43
+    ]
+   }
+  },
+  {
+   "t": 78,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.013,
+    "jawY": 0.794,
+    "headY": 0.865,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.095,
+     -0.214,
+     -0.025,
+     -0.17
+    ],
+    "tailTipY": -0.026,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -2.23,
+     -0.27,
+     8.12
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.185,
+    "jawY": -0.291,
+    "headY": -0.26,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.746,
+     -0.8,
+     -0.684,
+     -0.767
+    ],
+    "tailTipY": -0.73,
+    "guard": {
+     "heals": 651,
+     "hardHeals": 182,
+     "resets": 94,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -1.52,
+     -0.83,
+     10.33
+    ]
+   }
+  },
+  {
+   "t": 79,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.999,
+    "jawY": 0.782,
+    "headY": 0.857,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.034,
+     -0.134,
+     -0.004,
+     -0.149
+    ],
+    "tailTipY": 0.045,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0
+    },
+    "pos": [
+     -2.25,
+     -0.21,
+     7.97
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.135,
+    "jawY": -0.244,
+    "headY": -0.214,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.753,
+     -0.746,
+     -0.701,
+     -0.687
+    ],
+    "tailTipY": -0.73,
+    "guard": {
+     "heals": 659,
+     "hardHeals": 184,
+     "resets": 95,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0
+    },
+    "pos": [
+     -1.53,
+     -0.79,
+     10.19
+    ]
+   }
+  },
+  {
+   "t": 79,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.067,
+    "jawY": 0.846,
+    "headY": 0.921,
+    "earBelowJaw": false,
+    "feetY": [
+     0.029,
+     -0.042,
+     0.015,
+     -0.05
+    ],
+    "tailTipY": 0.337,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.1
+    },
+    "pos": [
+     -2.26,
+     -0.15,
+     7.87
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.15,
+    "jawY": -0.254,
+    "headY": -0.224,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.774,
+     -0.734,
+     -0.735,
+     -0.681
+    ],
+    "tailTipY": -0.678,
+    "guard": {
+     "heals": 663,
+     "hardHeals": 184,
+     "resets": 95,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.54,
+     -0.8,
+     10.09
+    ]
+   }
+  },
+  {
+   "t": 80,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.149,
+    "jawY": 0.921,
+    "headY": 0.995,
+    "earBelowJaw": false,
+    "feetY": [
+     0.015,
+     0.027,
+     0.033,
+     0.051
+    ],
+    "tailTipY": 0.37,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2
+    },
+    "pos": [
+     -2.28,
+     -0.11,
+     7.77
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.181,
+    "jawY": -0.286,
+    "headY": -0.255,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.786,
+     -0.718,
+     -0.751,
+     -0.703
+    ],
+    "tailTipY": -0.657,
+    "guard": {
+     "heals": 667,
+     "hardHeals": 189,
+     "resets": 97,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.2
+    },
+    "pos": [
+     -1.55,
+     -0.81,
+     9.99
+    ]
+   }
+  },
+  {
+   "t": 80,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.194,
+    "jawY": 0.968,
+    "headY": 1.04,
+    "earBelowJaw": false,
+    "feetY": [
+     0.011,
+     0.074,
+     0.039,
+     0.105
+    ],
+    "tailTipY": 0.166,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.3
+    },
+    "pos": [
+     -2.29,
+     -0.08,
+     7.66
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.147,
+    "jawY": -0.256,
+    "headY": -0.225,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.761,
+     -0.766,
+     -0.705,
+     -0.716
+    ],
+    "tailTipY": -0.728,
+    "guard": {
+     "heals": 673,
+     "hardHeals": 191,
+     "resets": 97,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.3
+    },
+    "pos": [
+     -1.56,
+     -0.81,
+     9.89
+    ]
+   }
+  },
+  {
+   "t": 81,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.242,
+    "jawY": 1.024,
+    "headY": 1.094,
+    "earBelowJaw": false,
+    "feetY": [
+     0.035,
+     0.171,
+     0.062,
+     0.236
+    ],
+    "tailTipY": 0.266,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -2.32,
+     -0.02,
+     7.51
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.138,
+    "jawY": -0.244,
+    "headY": -0.212,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.682,
+     -0.735,
+     -0.644,
+     -0.712
+    ],
+    "tailTipY": -0.669,
+    "guard": {
+     "heals": 679,
+     "hardHeals": 192,
+     "resets": 98,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -1.58,
+     -0.76,
+     9.75
+    ]
+   }
+  },
+  {
+   "t": 81,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.26,
+    "jawY": 1.043,
+    "headY": 1.115,
+    "earBelowJaw": false,
+    "feetY": [
+     0.08,
+     0.198,
+     0.094,
+     0.244
+    ],
+    "tailTipY": 0.543,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -2.33,
+     0.03,
+     7.41
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.165,
+    "jawY": -0.27,
+    "headY": -0.239,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.738,
+     -0.756,
+     -0.706,
+     -0.714
+    ],
+    "tailTipY": -0.61,
+    "guard": {
+     "heals": 687,
+     "hardHeals": 192,
+     "resets": 99,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -1.59,
+     -0.79,
+     9.65
+    ]
+   }
+  },
+  {
+   "t": 82,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.32,
+    "jawY": 1.102,
+    "headY": 1.171,
+    "earBelowJaw": false,
+    "feetY": [
+     0.122,
+     0.241,
+     0.172,
+     0.244
+    ],
+    "tailTipY": 0.476,
+    "guard": {
+     "heals": 410,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.65
+    },
+    "pos": [
+     -2.35,
+     0.05,
+     7.3
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.141,
+    "jawY": -0.25,
+    "headY": -0.219,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.761,
+     -0.724,
+     -0.714,
+     -0.693
+    ],
+    "tailTipY": -0.63,
+    "guard": {
+     "heals": 692,
+     "hardHeals": 193,
+     "resets": 99,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.65
+    },
+    "pos": [
+     -1.6,
+     -0.79,
+     9.55
+    ]
+   }
+  },
+  {
+   "t": 82,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.424,
+    "jawY": 1.196,
+    "headY": 1.262,
+    "earBelowJaw": false,
+    "feetY": [
+     0.171,
+     0.143,
+     0.272,
+     0.246
+    ],
+    "tailTipY": 0.173,
+    "guard": {
+     "heals": 412,
+     "hardHeals": 104,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -2.37,
+     0.07,
+     7.15
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.151,
+    "jawY": -0.259,
+    "headY": -0.226,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.734,
+     -0.683,
+     -0.706,
+     -0.681
+    ],
+    "tailTipY": -0.703,
+    "guard": {
+     "heals": 701,
+     "hardHeals": 197,
+     "resets": 100,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -1.62,
+     -0.77,
+     9.4
+    ]
+   }
+  },
+  {
+   "t": 83,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.466,
+    "jawY": 1.241,
+    "headY": 1.306,
+    "earBelowJaw": false,
+    "feetY": [
+     0.235,
+     0.166,
+     0.31,
+     0.267
+    ],
+    "tailTipY": 0.442,
+    "guard": {
+     "heals": 414,
+     "hardHeals": 106,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -2.39,
+     0.11,
+     7.05
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.157,
+    "jawY": -0.265,
+    "headY": -0.233,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.74,
+     -0.76,
+     -0.709,
+     -0.72
+    ],
+    "tailTipY": -0.638,
+    "guard": {
+     "heals": 701,
+     "hardHeals": 197,
+     "resets": 100,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9000000000000002
+    },
+    "pos": [
+     -1.63,
+     -0.8,
+     9.31
+    ]
+   }
+  },
+  {
+   "t": 83,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.482,
+    "jawY": 1.262,
+    "headY": 1.326,
+    "earBelowJaw": false,
+    "feetY": [
+     0.28,
+     0.187,
+     0.411,
+     0.266
+    ],
+    "tailTipY": 0.59,
+    "guard": {
+     "heals": 417,
+     "hardHeals": 107,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -2.41,
+     0.13,
+     6.95
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.13,
+    "jawY": -0.239,
+    "headY": -0.206,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.661,
+     -0.717,
+     -0.63,
+     -0.696
+    ],
+    "tailTipY": -0.517,
+    "guard": {
+     "heals": 707,
+     "hardHeals": 199,
+     "resets": 100,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -1.64,
+     -0.75,
+     9.21
+    ]
+   }
+  },
+  {
+   "t": 84,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.433,
+    "jawY": 1.217,
+    "headY": 1.282,
+    "earBelowJaw": false,
+    "feetY": [
+     0.315,
+     0.18,
+     0.357,
+     0.243
+    ],
+    "tailTipY": 0.274,
+    "guard": {
+     "heals": 421,
+     "hardHeals": 109,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -2.43,
+     0.13,
+     6.79
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.121,
+    "jawY": -0.23,
+    "headY": -0.198,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.717,
+     -0.693,
+     -0.685,
+     -0.676
+    ],
+    "tailTipY": -0.669,
+    "guard": {
+     "heals": 712,
+     "hardHeals": 201,
+     "resets": 101,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -1.66,
+     -0.76,
+     9.04
+    ]
+   }
+  },
+  {
+   "t": 84,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.45,
+    "jawY": 1.232,
+    "headY": 1.298,
+    "earBelowJaw": false,
+    "feetY": [
+     0.293,
+     0.189,
+     0.334,
+     0.29
+    ],
+    "tailTipY": 0.276,
+    "guard": {
+     "heals": 423,
+     "hardHeals": 109,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -2.45,
+     0.13,
+     6.69
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.098,
+    "jawY": -0.208,
+    "headY": -0.175,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.682,
+     -0.623,
+     -0.666,
+     -0.586
+    ],
+    "tailTipY": -0.606,
+    "guard": {
+     "heals": 718,
+     "hardHeals": 203,
+     "resets": 101,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -1.67,
+     -0.71,
+     8.94
+    ]
+   }
+  },
+  {
+   "t": 85,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.531,
+    "jawY": 1.304,
+    "headY": 1.368,
+    "earBelowJaw": false,
+    "feetY": [
+     0.213,
+     0.258,
+     0.336,
+     0.345
+    ],
+    "tailTipY": 0.664,
+    "guard": {
+     "heals": 427,
+     "hardHeals": 111,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -2.48,
+     0.16,
+     6.54
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.075,
+    "jawY": -0.182,
+    "headY": -0.149,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.628,
+     -0.645,
+     -0.605,
+     -0.625
+    ],
+    "tailTipY": -0.428,
+    "guard": {
+     "heals": 727,
+     "hardHeals": 205,
+     "resets": 102,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -1.69,
+     -0.69,
+     8.79
+    ]
+   }
+  },
+  {
+   "t": 85,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.506,
+    "jawY": 1.282,
+    "headY": 1.347,
+    "earBelowJaw": false,
+    "feetY": [
+     0.211,
+     0.29,
+     0.302,
+     0.36
+    ],
+    "tailTipY": 0.522,
+    "guard": {
+     "heals": 429,
+     "hardHeals": 113,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0
+    },
+    "pos": [
+     -2.49,
+     0.16,
+     6.44
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": -0.042,
+    "jawY": -0.149,
+    "headY": -0.116,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.577,
+     -0.63,
+     -0.556,
+     -0.61
+    ],
+    "tailTipY": -0.477,
+    "guard": {
+     "heals": 732,
+     "hardHeals": 206,
+     "resets": 102,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0
+    },
+    "pos": [
+     -1.7,
+     -0.66,
+     8.69
+    ]
+   }
+  },
+  {
+   "t": 86,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.417,
+    "jawY": 1.199,
+    "headY": 1.268,
+    "earBelowJaw": false,
+    "feetY": [
+     0.201,
+     0.324,
+     0.231,
+     0.388
+    ],
+    "tailTipY": 0.282,
+    "guard": {
+     "heals": 433,
+     "hardHeals": 113,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -2.52,
+     0.15,
+     6.28
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.017,
+    "jawY": -0.091,
+    "headY": -0.057,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.539,
+     -0.528,
+     -0.525,
+     -0.512
+    ],
+    "tailTipY": -0.486,
+    "guard": {
+     "heals": 740,
+     "hardHeals": 207,
+     "resets": 103,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -1.72,
+     -0.59,
+     8.52
+    ]
+   }
+  },
+  {
+   "t": 86,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.434,
+    "jawY": 1.217,
+    "headY": 1.286,
+    "earBelowJaw": false,
+    "feetY": [
+     0.224,
+     0.366,
+     0.273,
+     0.369
+    ],
+    "tailTipY": 0.594,
+    "guard": {
+     "heals": 435,
+     "hardHeals": 115,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.25
+    },
+    "pos": [
+     -2.54,
+     0.17,
+     6.18
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.017,
+    "jawY": -0.087,
+    "headY": -0.054,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.566,
+     -0.509,
+     -0.549,
+     -0.496
+    ],
+    "tailTipY": -0.378,
+    "guard": {
+     "heals": 744,
+     "hardHeals": 209,
+     "resets": 104,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.25
+    },
+    "pos": [
+     -1.74,
+     -0.59,
+     8.42
+    ]
+   }
+  },
+  {
+   "t": 87,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.443,
+    "jawY": 1.224,
+    "headY": 1.294,
+    "earBelowJaw": false,
+    "feetY": [
+     0.272,
+     0.297,
+     0.32,
+     0.344
+    ],
+    "tailTipY": 0.745,
+    "guard": {
+     "heals": 438,
+     "hardHeals": 116,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.35
+    },
+    "pos": [
+     -2.56,
+     0.18,
+     6.08
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.078,
+    "jawY": -0.028,
+    "headY": 0.007,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.472,
+     -0.423,
+     -0.475,
+     -0.419
+    ],
+    "tailTipY": -0.228,
+    "guard": {
+     "heals": 744,
+     "hardHeals": 213,
+     "resets": 104,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.35
+    },
+    "pos": [
+     -1.75,
+     -0.51,
+     8.33
+    ]
+   }
+  },
+  {
+   "t": 87,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.461,
+    "jawY": 1.232,
+    "headY": 1.302,
+    "earBelowJaw": false,
+    "feetY": [
+     0.3,
+     0.241,
+     0.347,
+     0.292
+    ],
+    "tailTipY": 0.357,
+    "guard": {
+     "heals": 441,
+     "hardHeals": 117,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -2.58,
+     0.16,
+     5.93
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.123,
+    "jawY": 0.015,
+    "headY": 0.048,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.418,
+     -0.453,
+     -0.4,
+     -0.437
+    ],
+    "tailTipY": -0.387,
+    "guard": {
+     "heals": 749,
+     "hardHeals": 215,
+     "resets": 106,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -1.77,
+     -0.49,
+     8.18
+    ]
+   }
+  },
+  {
+   "t": 88,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.452,
+    "jawY": 1.227,
+    "headY": 1.297,
+    "earBelowJaw": false,
+    "feetY": [
+     0.337,
+     0.227,
+     0.39,
+     0.269
+    ],
+    "tailTipY": 0.418,
+    "guard": {
+     "heals": 444,
+     "hardHeals": 118,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.6
+    },
+    "pos": [
+     -2.6,
+     0.16,
+     5.82
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.173,
+    "jawY": 0.069,
+    "headY": 0.103,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.328,
+     -0.38,
+     -0.317,
+     -0.383
+    ],
+    "tailTipY": -0.287,
+    "guard": {
+     "heals": 754,
+     "hardHeals": 215,
+     "resets": 107,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.6
+    },
+    "pos": [
+     -1.79,
+     -0.41,
+     8.05
+    ]
+   }
+  },
+  {
+   "t": 88,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.397,
+    "jawY": 1.178,
+    "headY": 1.251,
+    "earBelowJaw": false,
+    "feetY": [
+     0.358,
+     0.253,
+     0.387,
+     0.24
+    ],
+    "tailTipY": 0.822,
+    "guard": {
+     "heals": 448,
+     "hardHeals": 120,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -2.62,
+     0.18,
+     5.67
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.259,
+    "jawY": 0.149,
+    "headY": 0.183,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.321,
+     -0.296,
+     -0.3,
+     -0.275
+    ],
+    "tailTipY": -0.039,
+    "guard": {
+     "heals": 756,
+     "hardHeals": 221,
+     "resets": 108,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -1.81,
+     -0.37,
+     7.91
+    ]
+   }
+  },
+  {
+   "t": 89,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.395,
+    "jawY": 1.177,
+    "headY": 1.25,
+    "earBelowJaw": false,
+    "feetY": [
+     0.358,
+     0.264,
+     0.343,
+     0.265
+    ],
+    "tailTipY": 0.625,
+    "guard": {
+     "heals": 451,
+     "hardHeals": 121,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -2.64,
+     0.17,
+     5.57
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.279,
+    "jawY": 0.171,
+    "headY": 0.205,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.289,
+     -0.227,
+     -0.285,
+     -0.209
+    ],
+    "tailTipY": -0.079,
+    "guard": {
+     "heals": 761,
+     "hardHeals": 222,
+     "resets": 108,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -1.82,
+     -0.32,
+     7.81
+    ]
+   }
+  },
+  {
+   "t": 89,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.408,
+    "jawY": 1.186,
+    "headY": 1.258,
+    "earBelowJaw": false,
+    "feetY": [
+     0.277,
+     0.271,
+     0.302,
+     0.301
+    ],
+    "tailTipY": 0.352,
+    "guard": {
+     "heals": 452,
+     "hardHeals": 122,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -2.66,
+     0.15,
+     5.47
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.39,
+    "jawY": 0.283,
+    "headY": 0.317,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.172,
+     -0.17,
+     -0.147,
+     -0.148
+    ],
+    "tailTipY": -0.139,
+    "guard": {
+     "heals": 768,
+     "hardHeals": 222,
+     "resets": 110,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -1.84,
+     -0.22,
+     7.69
+    ]
+   }
+  },
+  {
+   "t": 90,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.459,
+    "jawY": 1.231,
+    "headY": 1.301,
+    "earBelowJaw": false,
+    "feetY": [
+     0.262,
+     0.336,
+     0.293,
+     0.373
+    ],
+    "tailTipY": 0.785,
+    "guard": {
+     "heals": 456,
+     "hardHeals": 124,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1000000000000003
+    },
+    "pos": [
+     -2.69,
+     0.17,
+     5.31
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.399,
+    "jawY": 0.29,
+    "headY": 0.323,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.127,
+     -0.183,
+     -0.099,
+     -0.167
+    ],
+    "tailTipY": 0.068,
+    "guard": {
+     "heals": 774,
+     "hardHeals": 223,
+     "resets": 111,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1000000000000003
+    },
+    "pos": [
+     -1.86,
+     -0.22,
+     7.54
+    ]
+   }
+  },
+  {
+   "t": 90,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.45,
+    "jawY": 1.226,
+    "headY": 1.296,
+    "earBelowJaw": false,
+    "feetY": [
+     0.236,
+     0.361,
+     0.268,
+     0.424
+    ],
+    "tailTipY": 0.846,
+    "guard": {
+     "heals": 459,
+     "hardHeals": 125,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -2.7,
+     0.17,
+     5.21
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.482,
+    "jawY": 0.373,
+    "headY": 0.407,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.055,
+     -0.084,
+     -0.05,
+     -0.064
+    ],
+    "tailTipY": 0.22,
+    "guard": {
+     "heals": 778,
+     "hardHeals": 225,
+     "resets": 112,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -1.88,
+     -0.13,
+     7.44
+    ]
+   }
+  },
+  {
+   "t": 91,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.382,
+    "jawY": 1.162,
+    "headY": 1.233,
+    "earBelowJaw": false,
+    "feetY": [
+     0.216,
+     0.338,
+     0.225,
+     0.343
+    ],
+    "tailTipY": 0.356,
+    "guard": {
+     "heals": 462,
+     "hardHeals": 127,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -2.73,
+     0.15,
+     5.06
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.53,
+    "jawY": 0.421,
+    "headY": 0.453,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.08,
+     -0.036,
+     -0.044,
+     0.009
+    ],
+    "tailTipY": -0.029,
+    "guard": {
+     "heals": 783,
+     "hardHeals": 229,
+     "resets": 113,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -1.9,
+     -0.11,
+     7.3
+    ]
+   }
+  },
+  {
+   "t": 91,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.399,
+    "jawY": 1.181,
+    "headY": 1.252,
+    "earBelowJaw": false,
+    "feetY": [
+     0.245,
+     0.309,
+     0.271,
+     0.321
+    ],
+    "tailTipY": 0.527,
+    "guard": {
+     "heals": 465,
+     "hardHeals": 128,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -2.75,
+     0.15,
+     4.96
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.582,
+    "jawY": 0.474,
+    "headY": 0.506,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.003,
+     0.056,
+     0.025,
+     0.054
+    ],
+    "tailTipY": 0.089,
+    "guard": {
+     "heals": 790,
+     "hardHeals": 230,
+     "resets": 114,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -1.92,
+     -0.04,
+     7.2
+    ]
+   }
+  },
+  {
+   "t": 92,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.481,
+    "jawY": 1.254,
+    "headY": 1.322,
+    "earBelowJaw": false,
+    "feetY": [
+     0.282,
+     0.244,
+     0.328,
+     0.313
+    ],
+    "tailTipY": 0.919,
+    "guard": {
+     "heals": 469,
+     "hardHeals": 130,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -2.77,
+     0.16,
+     4.8
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.639,
+    "jawY": 0.531,
+    "headY": 0.562,
+    "earBelowJaw": false,
+    "feetY": [
+     0.062,
+     0.018,
+     0.108,
+     0.059
+    ],
+    "tailTipY": 0.28,
+    "guard": {
+     "heals": 800,
+     "hardHeals": 234,
+     "resets": 115,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.1
+    },
+    "pos": [
+     -1.94,
+     -0.01,
+     7.03
+    ]
+   }
+  },
+  {
+   "t": 92,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.465,
+    "jawY": 1.238,
+    "headY": 1.305,
+    "earBelowJaw": false,
+    "feetY": [
+     0.294,
+     0.203,
+     0.337,
+     0.273
+    ],
+    "tailTipY": 0.646,
+    "guard": {
+     "heals": 472,
+     "hardHeals": 131,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.2
+    },
+    "pos": [
+     -2.79,
+     0.14,
+     4.7
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.694,
+    "jawY": 0.585,
+    "headY": 0.616,
+    "earBelowJaw": false,
+    "feetY": [
+     0.159,
+     0.094,
+     0.165,
+     0.129
+    ],
+    "tailTipY": 0.307,
+    "guard": {
+     "heals": 803,
+     "hardHeals": 238,
+     "resets": 116,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.2
+    },
+    "pos": [
+     -1.96,
+     0.07,
+     6.93
+    ]
+   }
+  },
+  {
+   "t": 93,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.4,
+    "jawY": 1.177,
+    "headY": 1.246,
+    "earBelowJaw": false,
+    "feetY": [
+     0.305,
+     0.182,
+     0.361,
+     0.216
+    ],
+    "tailTipY": 0.333,
+    "guard": {
+     "heals": 474,
+     "hardHeals": 133,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     -2.82,
+     0.13,
+     4.55
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.73,
+    "jawY": 0.624,
+    "headY": 0.655,
+    "earBelowJaw": false,
+    "feetY": [
+     0.106,
+     0.143,
+     0.152,
+     0.176
+    ],
+    "tailTipY": 0.134,
+    "guard": {
+     "heals": 813,
+     "hardHeals": 240,
+     "resets": 118,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     -1.98,
+     0.08,
+     6.79
+    ]
+   }
+  },
+  {
+   "t": 93,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.42,
+    "jawY": 1.2,
+    "headY": 1.268,
+    "earBelowJaw": false,
+    "feetY": [
+     0.334,
+     0.192,
+     0.338,
+     0.253
+    ],
+    "tailTipY": 0.785,
+    "guard": {
+     "heals": 477,
+     "hardHeals": 134,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -2.83,
+     0.14,
+     4.45
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.755,
+    "jawY": 0.648,
+    "headY": 0.679,
+    "earBelowJaw": false,
+    "feetY": [
+     0.152,
+     0.203,
+     0.18,
+     0.244
+    ],
+    "tailTipY": 0.375,
+    "guard": {
+     "heals": 819,
+     "hardHeals": 241,
+     "resets": 118,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -2,
+     0.13,
+     6.69
+    ]
+   }
+  },
+  {
+   "t": 94,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.427,
+    "jawY": 1.209,
+    "headY": 1.276,
+    "earBelowJaw": false,
+    "feetY": [
+     0.246,
+     0.208,
+     0.308,
+     0.289
+    ],
+    "tailTipY": 0.926,
+    "guard": {
+     "heals": 480,
+     "hardHeals": 135,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -2.85,
+     0.13,
+     4.35
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.844,
+    "jawY": 0.735,
+    "headY": 0.766,
+    "earBelowJaw": false,
+    "feetY": [
+     0.232,
+     0.219,
+     0.291,
+     0.274
+    ],
+    "tailTipY": 0.532,
+    "guard": {
+     "heals": 823,
+     "hardHeals": 246,
+     "resets": 119,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -2.02,
+     0.19,
+     6.56
+    ]
+   }
+  },
+  {
+   "t": 94,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.447,
+    "jawY": 1.222,
+    "headY": 1.286,
+    "earBelowJaw": false,
+    "feetY": [
+     0.153,
+     0.206,
+     0.258,
+     0.286
+    ],
+    "tailTipY": 0.278,
+    "guard": {
+     "heals": 482,
+     "hardHeals": 137,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -2.88,
+     0.09,
+     4.19
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.781,
+    "jawY": 0.677,
+    "headY": 0.708,
+    "earBelowJaw": false,
+    "feetY": [
+     0.234,
+     0.179,
+     0.277,
+     0.203
+    ],
+    "tailTipY": 0.25,
+    "guard": {
+     "heals": 829,
+     "hardHeals": 249,
+     "resets": 121,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -2.04,
+     0.15,
+     6.42
+    ]
+   }
+  },
+  {
+   "t": 95,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.458,
+    "jawY": 1.233,
+    "headY": 1.296,
+    "earBelowJaw": false,
+    "feetY": [
+     0.155,
+     0.242,
+     0.245,
+     0.355
+    ],
+    "tailTipY": 0.309,
+    "guard": {
+     "heals": 486,
+     "hardHeals": 138,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -2.89,
+     0.1,
+     4.09
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.838,
+    "jawY": 0.731,
+    "headY": 0.763,
+    "earBelowJaw": false,
+    "feetY": [
+     0.262,
+     0.237,
+     0.292,
+     0.285
+    ],
+    "tailTipY": 0.304,
+    "guard": {
+     "heals": 837,
+     "hardHeals": 249,
+     "resets": 123,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -2.06,
+     0.2,
+     6.32
+    ]
+   }
+  },
+  {
+   "t": 95,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.403,
+    "jawY": 1.182,
+    "headY": 1.247,
+    "earBelowJaw": false,
+    "feetY": [
+     0.153,
+     0.269,
+     0.212,
+     0.329
+    ],
+    "tailTipY": 0.854,
+    "guard": {
+     "heals": 490,
+     "hardHeals": 140,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -2.92,
+     0.1,
+     3.94
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.803,
+    "jawY": 0.696,
+    "headY": 0.727,
+    "earBelowJaw": false,
+    "feetY": [
+     0.182,
+     0.23,
+     0.219,
+     0.289
+    ],
+    "tailTipY": 0.505,
+    "guard": {
+     "heals": 841,
+     "hardHeals": 253,
+     "resets": 124,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -2.08,
+     0.16,
+     6.18
+    ]
+   }
+  },
+  {
+   "t": 96,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.39,
+    "jawY": 1.171,
+    "headY": 1.236,
+    "earBelowJaw": false,
+    "feetY": [
+     0.132,
+     0.26,
+     0.222,
+     0.279
+    ],
+    "tailTipY": 0.633,
+    "guard": {
+     "heals": 493,
+     "hardHeals": 141,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -2.94,
+     0.08,
+     3.84
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.827,
+    "jawY": 0.723,
+    "headY": 0.755,
+    "earBelowJaw": false,
+    "feetY": [
+     0.231,
+     0.27,
+     0.274,
+     0.292
+    ],
+    "tailTipY": 0.477,
+    "guard": {
+     "heals": 844,
+     "hardHeals": 255,
+     "resets": 125,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -2.11,
+     0.2,
+     6.05
+    ]
+   }
+  },
+  {
+   "t": 96,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.399,
+    "jawY": 1.179,
+    "headY": 1.243,
+    "earBelowJaw": false,
+    "feetY": [
+     0.127,
+     0.136,
+     0.249,
+     0.244
+    ],
+    "tailTipY": 0.174,
+    "guard": {
+     "heals": 495,
+     "hardHeals": 143,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -2.95,
+     0.06,
+     3.73
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.887,
+    "jawY": 0.779,
+    "headY": 0.81,
+    "earBelowJaw": false,
+    "feetY": [
+     0.293,
+     0.263,
+     0.331,
+     0.315
+    ],
+    "tailTipY": 0.293,
+    "guard": {
+     "heals": 847,
+     "hardHeals": 255,
+     "resets": 126,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -2.12,
+     0.24,
+     5.95
+    ]
+   }
+  },
+  {
+   "t": 97,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.432,
+    "jawY": 1.207,
+    "headY": 1.27,
+    "earBelowJaw": false,
+    "feetY": [
+     0.183,
+     0.121,
+     0.264,
+     0.232
+    ],
+    "tailTipY": 0.574,
+    "guard": {
+     "heals": 499,
+     "hardHeals": 144,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -2.98,
+     0.07,
+     3.58
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.813,
+    "jawY": 0.706,
+    "headY": 0.738,
+    "earBelowJaw": false,
+    "feetY": [
+     0.28,
+     0.216,
+     0.284,
+     0.251
+    ],
+    "tailTipY": 0.466,
+    "guard": {
+     "heals": 855,
+     "hardHeals": 257,
+     "resets": 127,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -2.15,
+     0.19,
+     5.81
+    ]
+   }
+  },
+  {
+   "t": 97,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.41,
+    "jawY": 1.185,
+    "headY": 1.248,
+    "earBelowJaw": false,
+    "feetY": [
+     0.207,
+     0.11,
+     0.331,
+     0.195
+    ],
+    "tailTipY": 0.732,
+    "guard": {
+     "heals": 502,
+     "hardHeals": 145,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -3,
+     0.06,
+     3.48
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.875,
+    "jawY": 0.767,
+    "headY": 0.798,
+    "earBelowJaw": false,
+    "feetY": [
+     0.262,
+     0.276,
+     0.31,
+     0.31
+    ],
+    "tailTipY": 0.571,
+    "guard": {
+     "heals": 858,
+     "hardHeals": 262,
+     "resets": 127,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -2.16,
+     0.23,
+     5.71
+    ]
+   }
+  },
+  {
+   "t": 98,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.336,
+    "jawY": 1.113,
+    "headY": 1.179,
+    "earBelowJaw": false,
+    "feetY": [
+     0.187,
+     0.085,
+     0.266,
+     0.142
+    ],
+    "tailTipY": 0.448,
+    "guard": {
+     "heals": 504,
+     "hardHeals": 147,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0
+    },
+    "pos": [
+     -3.01,
+     0.03,
+     3.38
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.887,
+    "jawY": 0.778,
+    "headY": 0.81,
+    "earBelowJaw": false,
+    "feetY": [
+     0.282,
+     0.334,
+     0.315,
+     0.379
+    ],
+    "tailTipY": 0.453,
+    "guard": {
+     "heals": 860,
+     "hardHeals": 264,
+     "resets": 128,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0
+    },
+    "pos": [
+     -2.18,
+     0.26,
+     5.62
+    ]
+   }
+  },
+  {
+   "t": 98,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.332,
+    "jawY": 1.113,
+    "headY": 1.179,
+    "earBelowJaw": false,
+    "feetY": [
+     0.177,
+     0.096,
+     0.215,
+     0.18
+    ],
+    "tailTipY": 0.214,
+    "guard": {
+     "heals": 507,
+     "hardHeals": 148,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -3.04,
+     0.03,
+     3.22
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.867,
+    "jawY": 0.758,
+    "headY": 0.79,
+    "earBelowJaw": false,
+    "feetY": [
+     0.282,
+     0.264,
+     0.314,
+     0.303
+    ],
+    "tailTipY": 0.324,
+    "guard": {
+     "heals": 870,
+     "hardHeals": 265,
+     "resets": 129,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -2.21,
+     0.23,
+     5.44
+    ]
+   }
+  },
+  {
+   "t": 99,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.375,
+    "jawY": 1.153,
+    "headY": 1.217,
+    "earBelowJaw": false,
+    "feetY": [
+     0.101,
+     0.111,
+     0.207,
+     0.217
+    ],
+    "tailTipY": 0.568,
+    "guard": {
+     "heals": 510,
+     "hardHeals": 149,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.25
+    },
+    "pos": [
+     -3.06,
+     0.03,
+     3.12
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.884,
+    "jawY": 0.774,
+    "headY": 0.807,
+    "earBelowJaw": false,
+    "feetY": [
+     0.337,
+     0.283,
+     0.379,
+     0.312
+    ],
+    "tailTipY": 0.536,
+    "guard": {
+     "heals": 874,
+     "hardHeals": 270,
+     "resets": 130,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.25
+    },
+    "pos": [
+     -2.22,
+     0.26,
+     5.35
+    ]
+   }
+  },
+  {
+   "t": 99,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.342,
+    "jawY": 1.116,
+    "headY": 1.181,
+    "earBelowJaw": false,
+    "feetY": [
+     0.054,
+     0.134,
+     0.145,
+     0.204
+    ],
+    "tailTipY": 0.456,
+    "guard": {
+     "heals": 514,
+     "hardHeals": 151,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -3.08,
+     0,
+     2.97
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.824,
+    "jawY": 0.716,
+    "headY": 0.749,
+    "earBelowJaw": false,
+    "feetY": [
+     0.256,
+     0.268,
+     0.279,
+     0.292
+    ],
+    "tailTipY": 0.478,
+    "guard": {
+     "heals": 878,
+     "hardHeals": 277,
+     "resets": 131,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -2.25,
+     0.21,
+     5.2
+    ]
+   }
+  },
+  {
+   "t": 100,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.287,
+    "jawY": 1.061,
+    "headY": 1.128,
+    "earBelowJaw": false,
+    "feetY": [
+     0.038,
+     0.161,
+     0.092,
+     0.24
+    ],
+    "tailTipY": 0.124,
+    "guard": {
+     "heals": 516,
+     "hardHeals": 153,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -3.1,
+     -0.02,
+     2.87
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.87,
+    "jawY": 0.763,
+    "headY": 0.795,
+    "earBelowJaw": false,
+    "feetY": [
+     0.277,
+     0.325,
+     0.302,
+     0.336
+    ],
+    "tailTipY": 0.328,
+    "guard": {
+     "heals": 882,
+     "hardHeals": 277,
+     "resets": 132,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -2.27,
+     0.25,
+     5.1
+    ]
+   }
+  },
+  {
+   "t": 100,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.271,
+    "jawY": 1.046,
+    "headY": 1.115,
+    "earBelowJaw": false,
+    "feetY": [
+     0.055,
+     0.18,
+     0.098,
+     0.203
+    ],
+    "tailTipY": 0.285,
+    "guard": {
+     "heals": 518,
+     "hardHeals": 153,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.6
+    },
+    "pos": [
+     -3.12,
+     -0.01,
+     2.76
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.866,
+    "jawY": 0.757,
+    "headY": 0.791,
+    "earBelowJaw": false,
+    "feetY": [
+     0.309,
+     0.357,
+     0.316,
+     0.349
+    ],
+    "tailTipY": 0.429,
+    "guard": {
+     "heals": 889,
+     "hardHeals": 279,
+     "resets": 133,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.6
+    },
+    "pos": [
+     -2.29,
+     0.26,
+     4.98
+    ]
+   }
+  },
+  {
+   "t": 101,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.263,
+    "jawY": 1.041,
+    "headY": 1.11,
+    "earBelowJaw": false,
+    "feetY": [
+     0.081,
+     0.093,
+     0.137,
+     0.148
+    ],
+    "tailTipY": 0.591,
+    "guard": {
+     "heals": 522,
+     "hardHeals": 155,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -3.14,
+     -0.02,
+     2.61
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.845,
+    "jawY": 0.74,
+    "headY": 0.773,
+    "earBelowJaw": false,
+    "feetY": [
+     0.313,
+     0.262,
+     0.324,
+     0.28
+    ],
+    "tailTipY": 0.572,
+    "guard": {
+     "heals": 898,
+     "hardHeals": 282,
+     "resets": 134,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -2.31,
+     0.23,
+     4.83
+    ]
+   }
+  },
+  {
+   "t": 101,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.272,
+    "jawY": 1.048,
+    "headY": 1.115,
+    "earBelowJaw": false,
+    "feetY": [
+     0.072,
+     0.043,
+     0.118,
+     0.112
+    ],
+    "tailTipY": 0.304,
+    "guard": {
+     "heals": 524,
+     "hardHeals": 156,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -3.16,
+     -0.04,
+     2.51
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.844,
+    "jawY": 0.737,
+    "headY": 0.772,
+    "earBelowJaw": false,
+    "feetY": [
+     0.338,
+     0.292,
+     0.353,
+     0.287
+    ],
+    "tailTipY": 0.474,
+    "guard": {
+     "heals": 898,
+     "hardHeals": 282,
+     "resets": 134,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -2.33,
+     0.25,
+     4.74
+    ]
+   }
+  },
+  {
+   "t": 102,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.265,
+    "jawY": 1.037,
+    "headY": 1.106,
+    "earBelowJaw": false,
+    "feetY": [
+     0.127,
+     0.027,
+     0.197,
+     0.081
+    ],
+    "tailTipY": 0.187,
+    "guard": {
+     "heals": 528,
+     "hardHeals": 158,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -3.19,
+     -0.04,
+     2.36
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.824,
+    "jawY": 0.716,
+    "headY": 0.75,
+    "earBelowJaw": false,
+    "feetY": [
+     0.248,
+     0.277,
+     0.266,
+     0.292
+    ],
+    "tailTipY": 0.333,
+    "guard": {
+     "heals": 905,
+     "hardHeals": 283,
+     "resets": 135,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -2.35,
+     0.21,
+     4.59
+    ]
+   }
+  },
+  {
+   "t": 102,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.212,
+    "jawY": 0.985,
+    "headY": 1.056,
+    "earBelowJaw": false,
+    "feetY": [
+     0.159,
+     0.041,
+     0.189,
+     0.043
+    ],
+    "tailTipY": 0.512,
+    "guard": {
+     "heals": 531,
+     "hardHeals": 159,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1000000000000003
+    },
+    "pos": [
+     -3.2,
+     -0.03,
+     2.25
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.828,
+    "jawY": 0.723,
+    "headY": 0.757,
+    "earBelowJaw": false,
+    "feetY": [
+     0.264,
+     0.335,
+     0.264,
+     0.351
+    ],
+    "tailTipY": 0.535,
+    "guard": {
+     "heals": 910,
+     "hardHeals": 283,
+     "resets": 136,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1000000000000003
+    },
+    "pos": [
+     -2.37,
+     0.24,
+     4.49
+    ]
+   }
+  },
+  {
+   "t": 103,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.199,
+    "jawY": 0.974,
+    "headY": 1.045,
+    "earBelowJaw": false,
+    "feetY": [
+     0.15,
+     0.04,
+     0.136,
+     0.05
+    ],
+    "tailTipY": 0.504,
+    "guard": {
+     "heals": 534,
+     "hardHeals": 160,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -3.22,
+     -0.05,
+     2.15
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.847,
+    "jawY": 0.741,
+    "headY": 0.775,
+    "earBelowJaw": false,
+    "feetY": [
+     0.302,
+     0.305,
+     0.314,
+     0.318
+    ],
+    "tailTipY": 0.551,
+    "guard": {
+     "heals": 913,
+     "hardHeals": 287,
+     "resets": 137,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2000000000000004
+    },
+    "pos": [
+     -2.39,
+     0.24,
+     4.37
+    ]
+   }
+  },
+  {
+   "t": 103,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.205,
+    "jawY": 0.98,
+    "headY": 1.051,
+    "earBelowJaw": false,
+    "feetY": [
+     0.049,
+     0.052,
+     0.081,
+     0.092
+    ],
+    "tailTipY": 0.118,
+    "guard": {
+     "heals": 538,
+     "hardHeals": 162,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -3.25,
+     -0.07,
+     2
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.817,
+    "jawY": 0.709,
+    "headY": 0.743,
+    "earBelowJaw": false,
+    "feetY": [
+     0.308,
+     0.245,
+     0.331,
+     0.252
+    ],
+    "tailTipY": 0.295,
+    "guard": {
+     "heals": 918,
+     "hardHeals": 287,
+     "resets": 138,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -2.41,
+     0.21,
+     4.23
+    ]
+   }
+  },
+  {
+   "t": 104,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.228,
+    "jawY": 1.003,
+    "headY": 1.073,
+    "earBelowJaw": false,
+    "feetY": [
+     0.04,
+     0.084,
+     0.076,
+     0.134
+    ],
+    "tailTipY": 0.285,
+    "guard": {
+     "heals": 538,
+     "hardHeals": 163,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -3.27,
+     -0.05,
+     1.9
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.824,
+    "jawY": 0.718,
+    "headY": 0.753,
+    "earBelowJaw": false,
+    "feetY": [
+     0.311,
+     0.275,
+     0.309,
+     0.281
+    ],
+    "tailTipY": 0.412,
+    "guard": {
+     "heals": 922,
+     "hardHeals": 288,
+     "resets": 139,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4500000000000006
+    },
+    "pos": [
+     -2.43,
+     0.23,
+     4.13
+    ]
+   }
+  },
+  {
+   "t": 104,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.209,
+    "jawY": 0.981,
+    "headY": 1.051,
+    "earBelowJaw": false,
+    "feetY": [
+     0.012,
+     0.124,
+     0.034,
+     0.182
+    ],
+    "tailTipY": 0.477,
+    "guard": {
+     "heals": 542,
+     "hardHeals": 165,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -3.29,
+     -0.06,
+     1.74
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.806,
+    "jawY": 0.697,
+    "headY": 0.73,
+    "earBelowJaw": false,
+    "feetY": [
+     0.214,
+     0.258,
+     0.239,
+     0.286
+    ],
+    "tailTipY": 0.434,
+    "guard": {
+     "heals": 926,
+     "hardHeals": 290,
+     "resets": 140,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -2.45,
+     0.18,
+     3.98
+    ]
+   }
+  },
+  {
+   "t": 105,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.149,
+    "jawY": 0.922,
+    "headY": 0.994,
+    "earBelowJaw": false,
+    "feetY": [
+     0.004,
+     0.093,
+     -0.009,
+     0.12
+    ],
+    "tailTipY": 0.238,
+    "guard": {
+     "heals": 544,
+     "hardHeals": 165,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2
+    },
+    "pos": [
+     -3.31,
+     -0.08,
+     1.64
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.814,
+    "jawY": 0.705,
+    "headY": 0.739,
+    "earBelowJaw": false,
+    "feetY": [
+     0.253,
+     0.293,
+     0.266,
+     0.29
+    ],
+    "tailTipY": 0.352,
+    "guard": {
+     "heals": 929,
+     "hardHeals": 292,
+     "resets": 141,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2
+    },
+    "pos": [
+     -2.48,
+     0.2,
+     3.86
+    ]
+   }
+  },
+  {
+   "t": 105,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.179,
+    "jawY": 0.955,
+    "headY": 1.027,
+    "earBelowJaw": false,
+    "feetY": [
+     0.049,
+     0.078,
+     0.061,
+     0.089
+    ],
+    "tailTipY": 0.245,
+    "guard": {
+     "heals": 548,
+     "hardHeals": 167,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.35
+    },
+    "pos": [
+     -3.33,
+     -0.07,
+     1.49
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.783,
+    "jawY": 0.675,
+    "headY": 0.707,
+    "earBelowJaw": false,
+    "feetY": [
+     0.224,
+     0.182,
+     0.25,
+     0.215
+    ],
+    "tailTipY": 0.26,
+    "guard": {
+     "heals": 935,
+     "hardHeals": 293,
+     "resets": 142,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     -2.5,
+     0.15,
+     3.71
+    ]
+   }
+  },
+  {
+   "t": 106,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.234,
+    "jawY": 1.008,
+    "headY": 1.077,
+    "earBelowJaw": false,
+    "feetY": [
+     0.059,
+     0.038,
+     0.101,
+     0.086
+    ],
+    "tailTipY": 0.424,
+    "guard": {
+     "heals": 551,
+     "hardHeals": 168,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -3.35,
+     -0.06,
+     1.39
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.789,
+    "jawY": 0.681,
+    "headY": 0.714,
+    "earBelowJaw": false,
+    "feetY": [
+     0.268,
+     0.214,
+     0.271,
+     0.232
+    ],
+    "tailTipY": 0.406,
+    "guard": {
+     "heals": 938,
+     "hardHeals": 294,
+     "resets": 142,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -2.52,
+     0.18,
+     3.62
+    ]
+   }
+  },
+  {
+   "t": 106,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.217,
+    "jawY": 0.992,
+    "headY": 1.061,
+    "earBelowJaw": false,
+    "feetY": [
+     0.069,
+     0.01,
+     0.126,
+     0.055
+    ],
+    "tailTipY": 0.371,
+    "guard": {
+     "heals": 554,
+     "hardHeals": 169,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -3.37,
+     -0.07,
+     1.28
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.824,
+    "jawY": 0.715,
+    "headY": 0.747,
+    "earBelowJaw": false,
+    "feetY": [
+     0.224,
+     0.238,
+     0.263,
+     0.279
+    ],
+    "tailTipY": 0.381,
+    "guard": {
+     "heals": 941,
+     "hardHeals": 295,
+     "resets": 143,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.5499999999999999
+    },
+    "pos": [
+     -2.53,
+     0.18,
+     3.52
+    ]
+   }
+  },
+  {
+   "t": 107,
+   "mom": {
+    "state": "献获",
+    "hunt": "carry",
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.193,
+    "jawY": 0.965,
+    "headY": 1.034,
+    "earBelowJaw": false,
+    "feetY": [
+     0.109,
+     -0.01,
+     0.162,
+     0.016
+    ],
+    "tailTipY": 0.076,
+    "guard": {
+     "heals": 558,
+     "hardHeals": 171,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -3.39,
+     -0.08,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.764,
+    "jawY": 0.654,
+    "headY": 0.687,
+    "earBelowJaw": false,
+    "feetY": [
+     0.174,
+     0.23,
+     0.199,
+     0.246
+    ],
+    "tailTipY": 0.205,
+    "guard": {
+     "heals": 948,
+     "hardHeals": 297,
+     "resets": 144,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -2.56,
+     0.14,
+     3.35
+    ]
+   }
+  },
+  {
+   "t": 107,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.209,
+    "jawY": 0.982,
+    "headY": 1.052,
+    "earBelowJaw": false,
+    "feetY": [
+     0.122,
+     -0.007,
+     0.18,
+     0.026
+    ],
+    "tailTipY": 0.255,
+    "guard": {
+     "heals": 558,
+     "hardHeals": 171,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -3.39,
+     -0.06,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.755,
+    "jawY": 0.648,
+    "headY": 0.68,
+    "earBelowJaw": false,
+    "feetY": [
+     0.174,
+     0.179,
+     0.214,
+     0.204
+    ],
+    "tailTipY": 0.278,
+    "guard": {
+     "heals": 950,
+     "hardHeals": 298,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8000000000000002
+    },
+    "pos": [
+     -2.58,
+     0.13,
+     3.27
+    ]
+   }
+  },
+  {
+   "t": 108,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.206,
+    "jawY": 0.982,
+    "headY": 1.05,
+    "earBelowJaw": false,
+    "feetY": [
+     0.11,
+     -0.013,
+     0.176,
+     0.017
+    ],
+    "tailTipY": 0.33,
+    "guard": {
+     "heals": 558,
+     "hardHeals": 171,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -3.39,
+     -0.07,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.748,
+    "jawY": 0.641,
+    "headY": 0.671,
+    "earBelowJaw": false,
+    "feetY": [
+     0.158,
+     0.123,
+     0.192,
+     0.172
+    ],
+    "tailTipY": 0.276,
+    "guard": {
+     "heals": 950,
+     "hardHeals": 298,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.9500000000000003
+    },
+    "pos": [
+     -2.59,
+     0.1,
+     3.19
+    ]
+   }
+  },
+  {
+   "t": 108,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.191,
+    "jawY": 0.967,
+    "headY": 1.034,
+    "earBelowJaw": false,
+    "feetY": [
+     0.085,
+     -0.032,
+     0.157,
+     -0.002
+    ],
+    "tailTipY": 0.083,
+    "guard": {
+     "heals": 558,
+     "hardHeals": 171,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.763,
+    "jawY": 0.655,
+    "headY": 0.686,
+    "earBelowJaw": false,
+    "feetY": [
+     0.176,
+     0.137,
+     0.221,
+     0.181
+    ],
+    "tailTipY": 0.172,
+    "guard": {
+     "heals": 950,
+     "hardHeals": 298,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0500000000000003
+    },
+    "pos": [
+     -2.59,
+     0.11,
+     3.16
+    ]
+   }
+  },
+  {
+   "t": 109,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.211,
+    "jawY": 0.987,
+    "headY": 1.054,
+    "earBelowJaw": false,
+    "feetY": [
+     0.096,
+     -0.017,
+     0.174,
+     0.016
+    ],
+    "tailTipY": 0.055,
+    "guard": {
+     "heals": 558,
+     "hardHeals": 171,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -3.39,
+     -0.07,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.763,
+    "jawY": 0.656,
+    "headY": 0.686,
+    "earBelowJaw": false,
+    "feetY": [
+     0.185,
+     0.14,
+     0.245,
+     0.18
+    ],
+    "tailTipY": 0.159,
+    "guard": {
+     "heals": 950,
+     "hardHeals": 298,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1500000000000004
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.14
+    ]
+   }
+  },
+  {
+   "t": 109,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.23,
+    "jawY": 1.006,
+    "headY": 1.072,
+    "earBelowJaw": false,
+    "feetY": [
+     0.101,
+     -0.006,
+     0.186,
+     0.03
+    ],
+    "tailTipY": 0.28,
+    "guard": {
+     "heals": 561,
+     "hardHeals": 172,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -3.39,
+     -0.06,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.737,
+    "jawY": 0.629,
+    "headY": 0.66,
+    "earBelowJaw": false,
+    "feetY": [
+     0.179,
+     0.128,
+     0.227,
+     0.158
+    ],
+    "tailTipY": 0.267,
+    "guard": {
+     "heals": 953,
+     "hardHeals": 299,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3000000000000005
+    },
+    "pos": [
+     -2.6,
+     0.1,
+     3.11
+    ]
+   }
+  },
+  {
+   "t": 110,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.222,
+    "jawY": 0.999,
+    "headY": 1.064,
+    "earBelowJaw": false,
+    "feetY": [
+     0.086,
+     -0.018,
+     0.176,
+     0.02
+    ],
+    "tailTipY": 0.147,
+    "guard": {
+     "heals": 562,
+     "hardHeals": 173,
+     "resets": 31,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -3.39,
+     -0.07,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.741,
+    "jawY": 0.633,
+    "headY": 0.664,
+    "earBelowJaw": false,
+    "feetY": [
+     0.187,
+     0.137,
+     0.229,
+     0.164
+    ],
+    "tailTipY": 0.224,
+    "guard": {
+     "heals": 954,
+     "hardHeals": 300,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.4000000000000006
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 110,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.233,
+    "jawY": 1.005,
+    "headY": 1.07,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.038,
+     0.038
+    ],
+    "tailTipY": -0.01,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.05
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.721,
+    "jawY": 0.613,
+    "headY": 0.644,
+    "earBelowJaw": false,
+    "feetY": [
+     0.168,
+     0.119,
+     0.211,
+     0.144
+    ],
+    "tailTipY": 0.15,
+    "guard": {
+     "heals": 954,
+     "hardHeals": 300,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.05
+    },
+    "pos": [
+     -2.6,
+     0.09,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 111,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.241,
+    "jawY": 1.013,
+    "headY": 1.077,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.044,
+     0.044
+    ],
+    "tailTipY": 0.014,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.734,
+    "jawY": 0.627,
+    "headY": 0.658,
+    "earBelowJaw": false,
+    "feetY": [
+     0.183,
+     0.134,
+     0.225,
+     0.158
+    ],
+    "tailTipY": 0.265,
+    "guard": {
+     "heals": 954,
+     "hardHeals": 300,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.15000000000000002
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 111,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.247,
+    "jawY": 1.019,
+    "headY": 1.083,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.049,
+     0.049
+    ],
+    "tailTipY": 0.028,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.25
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.75,
+    "jawY": 0.641,
+    "headY": 0.672,
+    "earBelowJaw": false,
+    "feetY": [
+     0.136,
+     0.136,
+     0.176,
+     0.176
+    ],
+    "tailTipY": 0.164,
+    "guard": {
+     "heals": 960,
+     "hardHeals": 302,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 2,
+     "geoT": 0.25
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 112,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.252,
+    "jawY": 1.024,
+    "headY": 1.088,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.053,
+     0.053
+    ],
+    "tailTipY": 0.006,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.743,
+    "jawY": 0.633,
+    "headY": 0.665,
+    "earBelowJaw": false,
+    "feetY": [
+     0.131,
+     0.131,
+     0.17,
+     0.17
+    ],
+    "tailTipY": 0.181,
+    "guard": {
+     "heals": 967,
+     "hardHeals": 305,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.39999999999999997
+    },
+    "pos": [
+     -2.6,
+     0.1,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 112,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.254,
+    "jawY": 1.025,
+    "headY": 1.09,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.054,
+     0.054
+    ],
+    "tailTipY": -0.007,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.747,
+    "jawY": 0.638,
+    "headY": 0.669,
+    "earBelowJaw": false,
+    "feetY": [
+     0.14,
+     0.14,
+     0.176,
+     0.176
+    ],
+    "tailTipY": 0.223,
+    "guard": {
+     "heals": 970,
+     "hardHeals": 306,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.49999999999999994
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 113,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.253,
+    "jawY": 1.024,
+    "headY": 1.089,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.055,
+     0.055
+    ],
+    "tailTipY": 0.011,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.65
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.73,
+    "jawY": 0.62,
+    "headY": 0.652,
+    "earBelowJaw": false,
+    "feetY": [
+     0.13,
+     0.13,
+     0.161,
+     0.161
+    ],
+    "tailTipY": 0.266,
+    "guard": {
+     "heals": 974,
+     "hardHeals": 308,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.65
+    },
+    "pos": [
+     -2.6,
+     0.1,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 113,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.25,
+    "jawY": 1.022,
+    "headY": 1.087,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.035,
+     -0.035,
+     0.054,
+     0.054
+    ],
+    "tailTipY": 0.018,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.739,
+    "jawY": 0.63,
+    "headY": 0.662,
+    "earBelowJaw": false,
+    "feetY": [
+     0.144,
+     0.144,
+     0.172,
+     0.172
+    ],
+    "tailTipY": 0.287,
+    "guard": {
+     "heals": 976,
+     "hardHeals": 310,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7500000000000001
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 114,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.247,
+    "jawY": 1.018,
+    "headY": 1.083,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.032,
+     -0.032,
+     0.052,
+     0.052
+    ],
+    "tailTipY": 0.011,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.734,
+    "jawY": 0.624,
+    "headY": 0.656,
+    "earBelowJaw": false,
+    "feetY": [
+     0.144,
+     0.144,
+     0.167,
+     0.167
+    ],
+    "tailTipY": 0.265,
+    "guard": {
+     "heals": 979,
+     "hardHeals": 311,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 114,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.24,
+    "jawY": 1.011,
+    "headY": 1.077,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.027,
+     -0.027,
+     0.049,
+     0.049
+    ],
+    "tailTipY": 0.02,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.731,
+    "jawY": 0.621,
+    "headY": 0.654,
+    "earBelowJaw": false,
+    "feetY": [
+     0.149,
+     0.149,
+     0.167,
+     0.167
+    ],
+    "tailTipY": 0.221,
+    "guard": {
+     "heals": 983,
+     "hardHeals": 313,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.0000000000000002
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 115,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.234,
+    "jawY": 1.005,
+    "headY": 1.071,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.023,
+     -0.023,
+     0.046,
+     0.046
+    ],
+    "tailTipY": 0.051,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.1000000000000003
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.726,
+    "jawY": 0.616,
+    "headY": 0.649,
+    "earBelowJaw": false,
+    "feetY": [
+     0.149,
+     0.149,
+     0.164,
+     0.164
+    ],
+    "tailTipY": 0.201,
+    "guard": {
+     "heals": 986,
+     "hardHeals": 314,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.1000000000000003
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 115,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.224,
+    "jawY": 0.995,
+    "headY": 1.062,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.017,
+     -0.017,
+     0.041,
+     0.041
+    ],
+    "tailTipY": 0.074,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.723,
+    "jawY": 0.613,
+    "headY": 0.646,
+    "earBelowJaw": false,
+    "feetY": [
+     0.152,
+     0.152,
+     0.162,
+     0.162
+    ],
+    "tailTipY": 0.203,
+    "guard": {
+     "heals": 990,
+     "hardHeals": 316,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.2500000000000004
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 116,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.217,
+    "jawY": 0.988,
+    "headY": 1.056,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.013,
+     -0.013,
+     0.037,
+     0.037
+    ],
+    "tailTipY": 0.062,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.72,
+    "jawY": 0.61,
+    "headY": 0.644,
+    "earBelowJaw": false,
+    "feetY": [
+     0.153,
+     0.153,
+     0.161,
+     0.161
+    ],
+    "tailTipY": 0.22,
+    "guard": {
+     "heals": 992,
+     "hardHeals": 318,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 1.3500000000000005
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 116,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.205,
+    "jawY": 0.975,
+    "headY": 1.044,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.009,
+     -0.009,
+     0.03,
+     0.03
+    ],
+    "tailTipY": 0.058,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.717,
+    "jawY": 0.607,
+    "headY": 0.641,
+    "earBelowJaw": false,
+    "feetY": [
+     0.154,
+     0.154,
+     0.159,
+     0.159
+    ],
+    "tailTipY": 0.271,
+    "guard": {
+     "heals": 996,
+     "hardHeals": 320,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 117,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.198,
+    "jawY": 0.969,
+    "headY": 1.038,
+    "earBelowJaw": false,
+    "feetY": [
+     -0.006,
+     -0.006,
+     0.026,
+     0.026
+    ],
+    "tailTipY": 0.078,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.1
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.718,
+    "jawY": 0.608,
+    "headY": 0.642,
+    "earBelowJaw": false,
+    "feetY": [
+     0.157,
+     0.157,
+     0.161,
+     0.161
+    ],
+    "tailTipY": 0.306,
+    "guard": {
+     "heals": 999,
+     "hardHeals": 321,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.1
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 117,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.194,
+    "jawY": 0.965,
+    "headY": 1.034,
+    "earBelowJaw": false,
+    "feetY": [
+     0,
+     0,
+     0.025,
+     0.025
+    ],
+    "tailTipY": 0.091,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.2
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.705,
+    "jawY": 0.595,
+    "headY": 0.629,
+    "earBelowJaw": false,
+    "feetY": [
+     0.145,
+     0.145,
+     0.148,
+     0.148
+    ],
+    "tailTipY": 0.302,
+    "guard": {
+     "heals": 1002,
+     "hardHeals": 322,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.2
+    },
+    "pos": [
+     -2.6,
+     0.1,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 118,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.186,
+    "jawY": 0.957,
+    "headY": 1.027,
+    "earBelowJaw": false,
+    "feetY": [
+     0.004,
+     0.004,
+     0.021,
+     0.021
+    ],
+    "tailTipY": 0.082,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.35
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.718,
+    "jawY": 0.608,
+    "headY": 0.642,
+    "earBelowJaw": false,
+    "feetY": [
+     0.159,
+     0.159,
+     0.161,
+     0.161
+    ],
+    "tailTipY": 0.275,
+    "guard": {
+     "heals": 1006,
+     "hardHeals": 324,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.35
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 118,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.182,
+    "jawY": 0.953,
+    "headY": 1.023,
+    "earBelowJaw": false,
+    "feetY": [
+     0.007,
+     0.007,
+     0.019,
+     0.019
+    ],
+    "tailTipY": 0.091,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.711,
+    "jawY": 0.601,
+    "headY": 0.635,
+    "earBelowJaw": false,
+    "feetY": [
+     0.15,
+     0.15,
+     0.154,
+     0.154
+    ],
+    "tailTipY": 0.231,
+    "guard": {
+     "heals": 1008,
+     "hardHeals": 326,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.44999999999999996
+    },
+    "pos": [
+     -2.6,
+     0.1,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 119,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.177,
+    "jawY": 0.948,
+    "headY": 1.019,
+    "earBelowJaw": false,
+    "feetY": [
+     0.009,
+     0.009,
+     0.016,
+     0.016
+    ],
+    "tailTipY": 0.129,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.6
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.721,
+    "jawY": 0.611,
+    "headY": 0.645,
+    "earBelowJaw": false,
+    "feetY": [
+     0.157,
+     0.157,
+     0.163,
+     0.163
+    ],
+    "tailTipY": 0.21,
+    "guard": {
+     "heals": 1012,
+     "hardHeals": 328,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.6
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 119,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.176,
+    "jawY": 0.947,
+    "headY": 1.018,
+    "earBelowJaw": false,
+    "feetY": [
+     0.01,
+     0.01,
+     0.016,
+     0.016
+    ],
+    "tailTipY": 0.132,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.717,
+    "jawY": 0.607,
+    "headY": 0.641,
+    "earBelowJaw": false,
+    "feetY": [
+     0.149,
+     0.149,
+     0.158,
+     0.158
+    ],
+    "tailTipY": 0.202,
+    "guard": {
+     "heals": 1015,
+     "hardHeals": 329,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.7000000000000001
+    },
+    "pos": [
+     -2.6,
+     0.1,
+     3.1
+    ]
+   }
+  },
+  {
+   "t": 120,
+   "mom": {
+    "state": "相伴",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 1.176,
+    "jawY": 0.947,
+    "headY": 1.018,
+    "earBelowJaw": false,
+    "feetY": [
+     0.01,
+     0.01,
+     0.016,
+     0.016
+    ],
+    "tailTipY": 0.102,
+    "guard": {
+     "heals": 566,
+     "hardHeals": 173,
+     "resets": 32,
+     "geoHeals": 0,
+     "bad": 0,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -3.39,
+     -0.09,
+     1.13
+    ]
+   },
+   "cub": {
+    "state": "巡游",
+    "hunt": null,
+    "mapped": 90,
+    "boneCount": 38,
+    "earY": 0.725,
+    "jawY": 0.616,
+    "headY": 0.649,
+    "earBelowJaw": false,
+    "feetY": [
+     0.152,
+     0.152,
+     0.165,
+     0.165
+    ],
+    "tailTipY": 0.231,
+    "guard": {
+     "heals": 1019,
+     "hardHeals": 331,
+     "resets": 145,
+     "geoHeals": 0,
+     "bad": 1,
+     "geoT": 0.8500000000000002
+    },
+    "pos": [
+     -2.6,
+     0.11,
+     3.1
+    ]
+   }
+  }
+ ]
+}

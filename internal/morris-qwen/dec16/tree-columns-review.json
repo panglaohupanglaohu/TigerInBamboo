@@ -1,0 +1,56 @@
+{
+  "tasks": [
+    {
+      "task": "TREE-COLUMN-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-5f9ffe0078124a00999fc228",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/column-adapter.js",
+        "hash": null
+      },
+      "sha256": {
+        "TREE-COLUMN-01.baseline.json": "1f3f7d46ec60c715ca0986d00fb3c40340b60cbe463743e392f33a22d465eb52",
+        "TREE-COLUMN-01.request.json": "563fad326f91b927a0de8bce298f725150aa2657fbbe95d56d90e5b162c16239",
+        "TREE-COLUMN-01.candidate.txt": "71897b0852e50cf73073dece35f4ac0d22ee853049152ceac78ad5ab987939aa",
+        "TREE-COLUMN-01.response.json": "f834b19d89e0dc286041352522bf7118f909991e45ec51d956418b4d69221d82"
+      },
+      "review": "仅使用真实输入重建空间索引，复用定位与筛查模块；验证顺序、重复步骤、参数和回执"
+    },
+    {
+      "task": "TREE-COLUMN-SNAPSHOT",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-f6425bdfc4ef473ea673d2de",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/column-input.js",
+        "hash": null
+      },
+      "sha256": {
+        "TREE-COLUMN-SNAPSHOT.baseline.json": "80128119eadceb2cc0214cb3d45fb5e0625479eeeac67ac6df98f05231243dfc",
+        "TREE-COLUMN-SNAPSHOT.response.json": "80ed9baeb6a55465805acb87b5387cf917b2b379721dd6975b1450396de3eb13",
+        "TREE-COLUMN-SNAPSHOT.candidate.txt": "1eb9560baf11bfea27786575a20d928b24f2878e24553c5f3dbc12df8fba5bb7",
+        "TREE-COLUMN-SNAPSHOT.request.json": "951335fcc74cade456546e38f8d199c50bc5d5d132a203cae6e1bfde20340d9b"
+      },
+      "review": "仅结构化输入，复制四个存档数组，核对地块尺寸与有限坐标"
+    },
+    {
+      "task": "TREE-COLUMN-UI",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-df68bcbd766d4af581ee0eac",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-check.js",
+        "hash": "84a2e61e202c91c7932ee4d0191290fddb0efc4b9378c99433a39af59bd87599"
+      },
+      "sha256": {
+        "TREE-COLUMN-UI.candidate.txt": "d6d98bd2edd9c1531e7268b0f7f5920b3b79644843c1bf8c45165d1873907688",
+        "TREE-COLUMN-UI.response.json": "96f26521486f08c6cdd0c7251f578b6c9738929f2adc52e85f6b8e8e84fe2a45",
+        "TREE-COLUMN-UI.request.json": "0d167d5da8161496d9ea8e3dca26d02550574640691a483e7123b580f95e6642",
+        "TREE-COLUMN-UI.baseline.json": "7da6a4d30004b6f04e09937dfe884b4ceec5d5e04fab4dd08b82e1eb682e46c9"
+      },
+      "review": "接入两个入口，复用清除逻辑，参数变化丢弃旧图"
+    }
+  ],
+  "tests": "TigerMessenger/docs/WORKSHOP_LOG.md TREE-COLUMN"
+}

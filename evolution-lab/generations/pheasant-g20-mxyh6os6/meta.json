@@ -1,0 +1,142 @@
+{
+  "genId": "pheasant-g20-mxyh6os6",
+  "assetId": "pheasant",
+  "issueId": "pheasant-4",
+  "gen": 20,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-22T09:02:22.710Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-22T09:02:22.711Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-22T09:02:22.713Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-22T09:02:22.713Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-22T09:09:34.435Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-22T09:09:34.468Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-22T09:09:34.474Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 431720,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3801,
+        "prompt_tokens": 43182,
+        "total_tokens": 46983,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 10250,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 强化翼二段折叠：增大肘/腕折腕系数与腕部指状羽张开量，上抬相收羽更明显。\n2. 强化展示姿态：披肩立扇角度与缩放、尾羽扇开更醒目，展示时双翼微张露出腕羽。\n3. 修复进入奔逃时展示羽衣可能残留：_enterRun 先 setDisplay(false) 还原。\n4. 不改 PHEASANT_CLEARINGS、environment/tiger/main，导出签名不变。\n5. 回滚：置 WING_TAIL_RIG=false 或 DISPLAY_STATE=false，或还原本补丁的系数/新增行。\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n  _enterRun(tigerPos, time, follower) {\n    const cfg = this.config.pheasant;\n    const base = cfg.runDuration ?? 1.2;\n    this.state = S.RUN;\n<<<REPLACE>>>\n  _enterRun(tigerPos, time, follower) {\n    const cfg = this.config.pheasant;\n    const base = cfg.runDuration ?? 1.2;\n    if (this._displayOn) this.setDisplay(false);   // 奔逃前先收展示羽衣，避免披肩/尾扇残留到疾窜\n    this.state = S.RUN;\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n    if (this.cape) {\n      if (this._capeK0) this.cape.scale.setScalar(this._capeK0 * (1 + 0.45 * k));\n      this.cape.rotation.x = (this._capeRx0 ?? 0) + 0.46 * k;\n    }\n    if (this.crest && this._crestK0) this.crest.scale.setScalar(this._crestK0 * (1 + 0.3 * k));\n    this._tailFan(0.9 * k, 0.6 * k);\n<<<REPLACE>>>\n    if (this.cape) {\n      if (this._capeK0) this.cape.scale.setScalar(this._capeK0 * (1 + 0.6 * k));\n      this.cape.rotation.x = (this._capeRx0 ?? 0) + 0.72 * k;\n    }\n    if (this.crest && this._crestK0) this.crest.scale.setScalar(this._crestK0 * (1 + 0.35 * k));\n    this._tailFan(1.0 * k, 0.75 * k);\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n      this._wingKinematics(0.30, 0, 0.18);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n<<<REPLACE>>>\n      this._wingKinematics(0.55, 0, 0.45);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n    const up = Math.max(0, wave), down = Math.max(0, -wave);\n    const fold = 0.62 * up - 0.2 * down;\n    for (const w of this.wings) {\n      if (!w.elbow || !w.wrist) continue;\n      w.elbow.rotation.z = -w.side * fold;\n      w.wrist.rotation.z = -w.side * fold * 0.8;\n      w.wrist.rotation.y = w.side * spread * 0.4;\n      for (const f of w.fanFeathers || []) {\n        f.mesh.rotation.x = f.base + spread * (0.05 + 0.3 * f.k);\n        f.pivot.rotation.z = spread * (f.k - 0.5) * 0.8;\n      }\n    }\n<<<REPLACE>>>\n    const up = Math.max(0, wave), down = Math.max(0, -wave);\n    const fold = 0.88 * up - 0.28 * down;\n    for (const w of this.wings) {\n      if (!w.elbow || !w.wrist) continue;\n      w.elbow.rotation.z = -w.side * fold;\n      w.wrist.rotation.z = -w.side * fold;\n      w.wrist.rotation.y = w.side * spread * 0.55;\n      for (const f of w.fanFeathers || []) {\n        f.mesh.rotation.x = f.base + spread * (0.06 + 0.42 * f.k);\n        f.pivot.rotation.z = spread * (f.k - 0.5) * 1.15;\n      }\n    }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -693,6 +693,7 @@\n   _enterRun(tigerPos, time, follower) {\n     const cfg = this.config.pheasant;\n     const base = cfg.runDuration ?? 1.2;\n+    if (this._displayOn) this.setDisplay(false);   // 奔逃前先收展示羽衣，避免披肩/尾扇残留到疾窜\n     this.state = S.RUN;\n     // 首发满程、跟随者短程，再乘个体离散 → 惊飞时刻自然分叉，不再被同一根线牵着\n     this._runCap = base * (follower ? FLOCK.followerRunK : 1) * (0.85 + Math.random() * 0.35);\n@@ -777,11 +778,11 @@\n   _displayApply(k) {\n     if (this.isGlb || !(k > 0)) return;\n     if (this.cape) {\n-      if (this._capeK0) this.cape.scale.setScalar(this._capeK0 * (1 + 0.45 * k));\n-      this.cape.rotation.x = (this._capeRx0 ?? 0) + 0.46 * k;\n+      if (this._capeK0) this.cape.scale.setScalar(this._capeK0 * (1 + 0.6 * k));\n+      this.cape.rotation.x = (this._capeRx0 ?? 0) + 0.72 * k;\n     }\n-    if (this.crest && this._crestK0) this.crest.scale.setScalar(this._crestK0 * (1 + 0.3 * k));\n-    this._tailFan(0.9 * k, 0.6 * k);\n+    if (this.crest && this._crestK0) this.crest.scale.setScalar(this._crestK0 * (1 + 0.35 * k));\n+    this._tailFan(1.0 * k, 0.75 * k);\n   }\n   /** 起飞前 0.3s DISPLAY：颈羽（披肩）张、冠羽张、尾半开上翘、昂颈扫视、翼根微张欲起 */\n   _displayPose(dt, time) {\n@@ -818,7 +819,7 @@\n       this._neckKinematics(dt, time, \"alert\");           // 昂颈张望（长颈笔直高昂 + 头部高频扫视）\n       this._displayApply(1);                             // 披肩立扇 + 冠羽张 + 尾羽逐片 fan\n       this.tail.rotation.x += (0.30 - this.tail.rotation.x) * k;   // 尾根微抬，扇面正对观察者\n-      this._wingKinematics(0.30, 0, 0.18);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n+      this._wingKinematics(0.55, 0, 0.45);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n     }\n     this._tremor = Math.sin(time * DISPLAY.tremHz) * DISPLAY.tremAmp;  // 全身高频小幅抖动\n     this._applyHopY(Math.abs(this._tremor) * 0.3);       // 抖动耦合的躯干微弹（只动 bob）\n@@ -1524,15 +1525,15 @@\n     for (const w of this.wings) w.pivot.rotation.z = w.side * shoulderZ;\n     if (!WING_TAIL_RIG || this.isGlb) return;\n     const up = Math.max(0, wave), down = Math.max(0, -wave);\n-    const fold = 0.62 * up - 0.2 * down;\n+    const fold = 0.88 * up - 0.28 * down;\n     for (const w of this.wings) {\n       if (!w.elbow || !w.wrist) continue;\n       w.elbow.rotation.z = -w.side * fold;\n-      w.wrist.rotation.z = -w.side * fold * 0.8;\n-      w.wrist.rotation.y = w.side * spread * 0.4;\n+      w.wrist.rotation.z = -w.side * fold;\n+      w.wrist.rotation.y = w.side * spread * 0.55;\n       for (const f of w.fanFeathers || []) {\n-        f.mesh.rotation.x = f.base + spread * (0.05 + 0.3 * f.k);\n-        f.pivot.rotation.z = spread * (f.k - 0.5) * 0.8;\n+        f.mesh.rotation.x = f.base + spread * (0.06 + 0.42 * f.k);\n+        f.pivot.rotation.z = spread * (f.k - 0.5) * 1.15;\n       }\n     }\n   }\n",
+  "summary": "PLAN:\n1. 强化翼二段折叠：增大肘/腕折腕系数与腕部指状羽张开量，上抬相收羽更明显。\n2. 强化展示姿态：披肩立扇角度与缩放、尾羽扇开更醒目，展示时双翼微张露出腕羽。\n3. 修复进入奔逃时展示羽衣可能残留：_enterRun 先 setDisplay(false) 还原。\n4. 不改 PHEASANT_CLEARINGS、environment/tiger/main，导出签名不变。\n5. 回滚：置 WING_TAIL_RIG=false 或 DISPLAY_STATE=false，或还原本补丁的系数/新增行。",
+  "issue": {
+    "id": "pheasant-4",
+    "dimension": "skeleton",
+    "title": "翅膀只有肩关节单轴 Z 旋转、尾羽是一整块刚性节点：飞起来像两块桨板，且永远做不出雄鸟展示姿态",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_fly",
+      "quote": "for (const w of this.wings) w.pivot.rotation.z = w.side * (1.5 + flap * 0.6); // 翼根为轴绕肩扑扇\n      this.tail.rotation.x = 0.35;"
+    },
+    "why_wrong": "真实鸟类飞行是**肩-肘-腕三关节联动**：下扑期翼展平、上抬期折腕收羽减小阻力并让初级飞羽分离出指状缝隙。这里 `_alert/_run/_fly` 三处都只写 `w.pivot.rotation.z`，等于绕肩转一块平板，上抬相不折腕，剪影立刻假。尾羽同理：`this.tail.rotation.x = 0.35` 是把整条尾巴当刚体掰一下，无法做落地张尾制动，也无法做雄鸟领域展示的半开屏。骨架层面缺 tailFeather 链与 wing 二段关节，是后续所有飞行动画天花板的根源。",
+    "goal": "补齐翼二段关节 + 独立尾羽骨链，并新增 DISPLAY（展示）姿态。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js + frontend/js/bird.js",
+      "function": "buildGoldenPheasant / _fly / _alert",
+      "approach": "1) GoldenPheasant.js 返回值增加 `wingJoints:[{shoulder,elbow,wrist}]`（把现有翼片按内/中/三段拆成三个 Group 串联）与 `tailFeathers:[{pivot,mesh}]`（每片尾羽独立 pivot 挂在 tail 下，各自可绕 Y 扇开、绕 X 上翘）。2) bird.js 新增 `_wingKinematics(mode,time,phase)`：肩 `z = base + A*sin(φ)`；肘 `z = -0.55*A*max(0, sin(φ-0.7))`（上抬折腕）；腕羽 `spread = clamp(-sin(φ),0,1)` 驱动尾指羽扇开角。3) 新增 `S.DISPLAY` 状态与 `_display()`：披肩绕颈根立起成扇（`cape.rotation.x` 由 -0.2→0.9）、尾羽 fan 展开 0.55rad、全身高频抖动 `sin(time*30)*0.02`，在 FORAGE 中低概率触发（求偶/宣示）。4) `_fly` 落地相调用 `tailFeathers` 张尾上翘。",
+      "visible_effect": "飞行时翅膀上抬会明显'折腕收羽'、下扑时指状羽张开；警觉或求偶时尾羽呈扇形半开、橙色披肩立成一圈绒领——锦鸡最具辨识度的两个画面终于出现。",
+      "priority": 2,
+      "risk": "中。拆骨会改变现有 `_idleWings`/`_run` 的旋转基准，需同步改写三处调用；回滚点：保留旧 `wings[].pivot` 作为 shoulder 的别名，旧代码不炸。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "按明·边景昭《三友百禽图》宋元院体工笔意境细化红腹锦鸡：1) 丰富羽色层次（金冠、橙黑斑披肩、绯红胸腹、翠绿背羽、金黄腰羽与长尾横斑的工笔渐变与羽片叠压），避免平面色块；2) 细化双翼二段关节折叠/展翅与尾羽扇形层次，增强停歇理羽、低头啄食与受惊起飞的自然流畅度；3) 严格保留 frontend/js/bird.js 中已调近的 PHEASANT_CLEARINGS 活动区，让锦鸡留在主视角溪畔竹下与小石群可见区域；4) 绝对不要改动 environment.js、tiger.js、main.js，确保 environment-g56 石头与 ROCK_CLIMB / supportHeight 完好。",
+  "previewUrl": "/frontend/evo/pheasant-g20-mxyh6os6/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-22T09:02:22.710Z",
+  "finishedAt": "2026-12-22T09:09:34.474Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 67385
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 11,
+      "removed": 10,
+      "newFile": false
+    }
+  ]
+}

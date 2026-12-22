@@ -458,15 +458,71 @@ if (entryBookshop && !entryParams.has('tour') && entryParams.get('spawn') !== 'l
   P.camDist = 14;
   cameraRig.setDist(14);
 }
+import {startTerraceWalk} from './world/terraceWalk.js';
+let trailWalk=null,trailLaunched=false;
+function enterTrail(route,guided){
+  const walk=startTerraceWalk(route,player,cameraRig);
+  trailWalk=guided?walk:null;
+  playerGroup.userData._quatInit=false;
+  syncPlayerVisual(player,playerGroup,route);
+  if(guided)showToast('松风栈道 · 信使登山中，按方向键或空格接管',5);
+}
 let gameStarted = false;
+let march=null, marchLoading=false, marchWanted=entryParams.get("dragonMarch")==="1", treaty=false;
+function launchMarch(){
+  if(march||marchLoading)return;
+  if(vikingBoarding||vikingBoardingLoading||vikingMusterWanted||globalThis.__tmBattleStage||player.riding){
+    showToast("请先结束当前战役或下车，再出征",3);
+    marchWanted=false;
+    return;
+  }
+  marchLoading=true;
+  import('./world/vikings/dragonMarch.js').then(({createDragonMarch})=>{
+    march=globalThis.__tmDragonMarch=createDragonMarch({scene,camera,targets:globalThis.__tmSceneTargets,
+      finish(signed){
+        treaty ||= signed;
+        march=globalThis.__tmDragonMarch=null;
+        setBattleCam(false);
+      }});
+    setBattleCam(true);
+  }).catch(e=>{console.error(e);showToast('远征未能启动 · '+e.message,5);})
+    .finally(()=>{marchLoading=marchWanted=false;});
+}
+document.getElementById('dragon-march')?.addEventListener('click',()=>{if(!gameStarted)elStartBtn.click();launchMarch();});
+import {courierEncounter} from './world/vikings/dragonEncounter.js';
+const nearbyRiders=courierEncounter();
+let patrol=null, patrolLoading=false, followPatrol=entryParams.get('dragonPatrol')==='1';
+const activeCitadel=()=>globalThis.__tmVikingCitadel?.done?null:globalThis.__tmVikingCitadel;
+const battleDirector=()=>march||activeCitadel()||patrol;
+document.getElementById('dragon-patrol')?.addEventListener('click',()=>{
+ if(!gameStarted)elStartBtn.click();
+ if(patrol)setBattleCam(true);else followPatrol=true;
+});
+function updatePatrol(dt){
+ const reliefReady=activeCitadel()?.stage?.battle.units.some(u=>u.tmDragon&&u.tmRig?.visible);
+ if(march||reliefReady){
+  if(patrol){patrol.dispose();patrol=globalThis.__tmDragonPatrol=null;}
+  return;
+ }
+ if(patrol){patrol.update(dt,globalThis.__tmBattleCam===true);return;}
+ if(marchLoading||marchWanted||patrolLoading||!gameStarted||globalThis.__tmStartup?.status!=='ready')return;
+ patrolLoading=true;
+ import('./world/vikings/dragonPatrol.js').then(({createPatrol})=>{
+  if(march||marchLoading){patrolLoading=false;return;}
+  patrol=globalThis.__tmDragonPatrol=createPatrol(scene,globalThis.__tmSceneTargets,messenger.landmarks.citySeaLake);
+  if(followPatrol)setBattleCam(true);
+  followPatrol=patrolLoading=false;
+ }).catch(e=>console.error('[dragonPatrol]',e));
+}
 // 圣城战观战镜头：可操控的环绕镜头。开着时右键拖动 / 中键 / 滚轮 / 触控环视改的是观战镜头而不是送信人镜头；
 // Tab 或焦点条切 前线 / 维京 / 龙纛 / 全景；Esc 或 WASD 回到送信人视角
 const battleView = { mode: "front", yaw: 0, pitch: 0.6, zoom: 1, sight: null, ground: null };
 const BATTLE_FOCI = [["front", "前线"], ["viking", "维京"], ["dragon", "龙纛"], ["overview", "全景"]];
 function battleCamActive() {
-  return globalThis.__tmBattleCam === true && !!globalThis.__tmVikingCitadel && !globalThis.__tmVikingCitadel.done;
+  return globalThis.__tmBattleCam === true && !!battleDirector() && !battleDirector().done;
 }
-function setBattleCam(on) {
+function setBattleCam(on,automatic=false) {
+  if(!automatic)nearbyRiders.cancel();
   globalThis.__tmBattleCam = !!on;
   if (on) Object.assign(battleView, { mode: "front", yaw: 0, pitch: 0.6, zoom: 1 });
   else cameraRig.snapToPlayer?.();
@@ -490,13 +546,13 @@ function syncBattleBar(on) {
       const f = ev.target.closest("button")?.dataset.focus;
       if (!f) return;
       if (f === "exit") setBattleCam(false);
-      else { battleView.mode = f; battleView.yaw = 0; battleView.zoom = 1; }
+      else { nearbyRiders.cancel(); battleView.mode = f; battleView.yaw = 0; battleView.zoom = 1; }
     });
     document.body.appendChild(battleBar);
   }
   battleBar.style.display = "";
-  const info = globalThis.__tmVikingCitadel?.camInfo;
-  const txt = info ? `${info.label}${info.n ? ` · ${info.n} 人` : ""}` : "";
+  const info = battleDirector()?.camInfo;
+  const txt = nearbyRiders.active ? `十八骑经过 · ${Math.max(0,Math.ceil((nearbyRiders.until-performance.now())/1000))} 秒` : info ? `${info.label}${info.n ? ` · ${info.n} 人` : ""}` : "";
   const el = battleBar.querySelector(".bcb-info");
   if (el.textContent !== txt) el.textContent = txt;
   for (const b of battleBar.querySelectorAll("button[data-focus]")) b.classList.toggle("on", b.dataset.focus === battleView.mode);
@@ -507,6 +563,7 @@ window.addEventListener("keydown", (e) => {
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if (e.code === "Tab") {
     e.preventDefault();
+    nearbyRiders.cancel();
     const i = BATTLE_FOCI.findIndex(([id]) => id === battleView.mode);
     battleView.mode = BATTLE_FOCI[(i + (e.shiftKey ? BATTLE_FOCI.length - 1 : 1)) % BATTLE_FOCI.length][0];
     battleView.yaw = 0; battleView.zoom = 1;
@@ -1846,6 +1903,10 @@ globalThis.__tmWatchCitadelBattle=()=>{try{
   {const up=new THREE.Vector3(land.position.x,land.position.y,land.position.z).normalize(),fw=vt.look.clone().sub(up.clone().multiplyScalar(vt.look.dot(up)));if(fw.lengthSq()>1e-10)fw.normalize();else fw.set(land.forward.x,land.forward.y,land.forward.z);(player.forward??=new THREE.Vector3()).copy(fw);(player.facing??=new THREE.Vector3()).copy(fw);}playerGroup.position.copy(player.position);
   cameraRig.snapToPlayer?.();return true;}catch(e){console.warn('[watchCitadel]',e);return false;}};
 globalThis.__tmPlaytestAt=id=>{const t=globalThis.__tmSceneTargets().find(x=>x.id===id);if(!t?.dir)return {placed:false,id,reason:'找不到场景'};if(player.riding)return {placed:false,id,label:t.label,reason:'玩家在载具上'};
+ if(id==='apostles'&&scene.userData.songTrail){
+  enterTrail(scene.userData.songTrail,false);
+  return {placed:true,id,label:t.label,distance:0};
+ }
  const v=new THREE.Vector3(),land=choosePlaytestLanding({dir:t.dir,radius:PLANET_RADIUS,groundAt:p=>playerSupportRadius(v.set(p.x,p.y,p.z)),waterAt:p=>PLANET_RADIUS+batianOceanLevelAt(v.set(p.x,p.y,p.z))});
  if(!land)return {placed:false,id,label:t.label,reason:'场景附近没有可站立的陆地'};
  player.position.set(land.position.x,land.position.y,land.position.z);player.velocity.set(0,0,0);player.onGround=true;player.groundR=player.position.length();player.checkpoint?.copy(player.position);
@@ -1954,6 +2015,7 @@ const tigerCompanion = createTigerCompanion({
     back.addEventListener("click", () => { batianFleet.retreat(); });
     document.getElementById("quest-war-viking")?.addEventListener("click", (ev) => {
       const btn = ev.currentTarget;
+      if(march||marchLoading||treaty){showToast(treaty?"书店镇已停战":"龙纛正在远征",3);return;}
       if (btn.disabled) return;
       btn.disabled = true;
       if (!gameStarted) elStartBtn.click();   // 开场卡片还盖着画面时先进游戏
@@ -2289,6 +2351,8 @@ const motherPortForGuard=messenger?.landmarks?.crystalMotherPort;
 const portEdgeGuard=createEdgeGuard({getZone:()=>motherPortForGuard?.root,supportRadius:playerSupportRadius,toast:text=>showToast(text),
   getNetworkMeshes:()=>(motherPortForGuard?.records||[]).map(r=>r.mesh).filter(m=>m&&!/rail/.test(m.name)),zoneRadius:13,zoneY:[-12,24],label:'母塔港'});
 function samplePlayerLocalGround(position){
+  const tread=scene.userData.songTrail?.support(position);
+  if(tread!=null)return tread;
   const flowerGround=messenger?.morrisIsland?.sampleGroundRadius(position);
   if(flowerGround!=null)return flowerGround;
   // Other authored regions have older radial support providers. They must not
@@ -2468,7 +2532,26 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
     const physicsSteps = Math.max(1, Math.ceil(dt / (1 / 120)));
     const physicsDt = dt / physicsSteps;
     if(courierMeshCollision.enabled)courierMeshCollision.refresh(player.position, dt);
-    for (let step = 0; step < physicsSteps; step++) stepPlayerPhysics(physicsDt);
+    const trail=scene.userData.songTrail;
+    if(trail&&!trailLaunched&&entryParams.get('tour')==='mountain-song'&&globalThis.__tmStartup?.status==='ready'){
+      trailLaunched=true;
+      if(!gameStarted)elStartBtn.click();
+      enterTrail(trail,true);
+    }
+    if(trailWalk&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyJ'].some(k=>keys[k])){
+      if(!trailWalk.state.finished&&!trailWalk.state.stalled)showToast('松风栈道 · 已切换为手动行走',2);
+      trailWalk=null;
+    }
+    const guiding=trailWalk&&!trailWalk.state.finished&&!trailWalk.state.stalled;
+    for(let step=0;step<physicsSteps;step++){
+      const state=trailWalk?.state;
+      stepPlayerPhysics(physicsDt,state&&!state.finished&&!state.stalled?trailWalk.control:null);
+    }
+    if(guiding){
+      const {finished,stalled,index}=trailWalk.state;
+      if(finished)showToast('松风栈道 · 已抵达第 '+(index+1)+' 座平台，可自由行走',3);
+      else if(stalled)showToast('松风栈道 · 前往第 '+(index+1)+' 座平台时受阻，请手动绕行',5);
+    }
   }
   frameCpuMark("physicsAndRide");
 
@@ -2525,6 +2608,10 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
   if (tramRide.isRiding()) tramRide.update(0);
   robotOperations?.update(dt);
   // 维京远征：?vikingMuster=1 / __tmStartVikingMuster()；正式战役下距主战场（默认十二门徒，?vikingSite=moss 切回苔庭）开战 ≤16 分钟自动集结（离港=战前10分钟）
+  if(marchWanted&&gameStarted&&globalThis.__tmStartup?.status==='ready')launchMarch();
+  updatePatrol(dt);
+  march?.update(dt);
+  if(!march&&!marchWanted&&!marchLoading&&!treaty){
   maybeAutoVikingMuster(performance.now());
   if(vikingMusterWanted&&!vikingBoarding&&!vikingBoardingLoading&&robotOperations?.pedestrians){vikingBoardingLoading=true;import('./world/vikings/bookshopBoarding.js').then(m=>{const get=n=>{let hit=null;scene.traverse(o=>{if(!hit&&o.name===n&&o.visible)hit=o;});return hit;};if(!get('duke-coastal-steam-freighter')||!get('bookshop-steam-parts-freighter')){vikingBoardingLoading=false;if(!globalThis.__tmBoardingWaitWarned){globalThis.__tmBoardingWaitWarned=true;console.warn('[vikingBoarding] 等两条船都可见再登船（Duke 号未建出时远征不启动）');}return;}vikingBoarding=m.createBookshopBoarding({scene,pedestrians:robotOperations.pedestrians,duke:get('duke-coastal-steam-freighter'),leebai:get('bookshop-steam-parts-freighter'),dukeGangway:get('duke-gangway'),onDepart:()=>{if(vikingCargoRide)vikingCargoRide.departed=true;}}).start();import('./world/vikings/campaignDirector.js?v=smoke-r3').then(c=>{vikingCampaign=c.createVikingCampaign({scene,camera,boarding:vikingBoarding,targets:()=>globalThis.__tmSceneTargets?.()||[],getFleet:()=>batianFleet,syncBatian:new URLSearchParams(location.search).get('vikingSyncBatian')!=='0',onPhase:p=>{if(p==='citadel')setBattleCam(true);}});}).catch(e=>console.warn('[vikingCampaign]',e));return import('./player/cargoRide.js').then(c=>{vikingCargoRide=c.createCargoRide({player,scene,cargo:get('harbor-suspended-cargo'),trolley:get('harbor-cargo-trolley'),leebai:get('bookshop-steam-parts-freighter'),duke:get('duke-coastal-steam-freighter'),dukeGangway:get('duke-gangway'),isMustering:()=>!!vikingBoarding?.active&&!vikingBoarding.departed,toast:showToast});});}).catch(e=>console.warn('[vikingBoarding]',e));}
   vikingBoarding?.update(dt);
@@ -2535,6 +2622,7 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
   if(globalThis.__tmBattleAt===undefined){globalThis.__tmBattleAt=new URLSearchParams(location.search).get('battleAt');
     if(!globalThis.__tmBattleAt){try{for(const id of['apostles','moss','citadel','bookshop'])if(localStorage.getItem('tm.battle.adopted.v1:'+id)){globalThis.__tmBattleAt=id;break;}globalThis.__tmBattleAt||=null;}catch{globalThis.__tmBattleAt=null;}}}
   if(globalThis.__tmBattleAt&&!globalThis.__tmBattleStarted&&globalThis.__tmStartup?.status==='ready'){globalThis.__tmBattleStarted=true;import('./world/rea/sceneBattle.js').then(m=>{const r=m.startSceneBattle({scene,camera,id:globalThis.__tmBattleAt,scale:new URLSearchParams(location.search).get('battleScale'),gridRadius:new URLSearchParams(location.search).get('battleRadius')});if(r?.ok&&r.focus&&!player.riding&&new URLSearchParams(location.search).get('battleFocus')!=='0'){const bp=new THREE.Vector3().fromArray(r.focus);player.position.copy(bp);player.velocity.set(0,0,0);player.onGround=true;player.groundR=bp.length();player.checkpoint?.copy(bp);playerGroup.position.copy(bp);}}).catch(e=>console.warn('[sceneBattle]',e));}
+  }
   frameCpuMark("robotsAndGuardian");
   robotGreeting.update();
   const kunRollActive=bgmWhale?.userData?.victoryRoll?.active===true;
@@ -2551,7 +2639,7 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
   // 故事板时间线（无故事板时内部直接返回）
   storyEngine.update(dt);
 
-  syncPlayerVisual(player, playerGroup);
+  syncPlayerVisual(player, playerGroup,scene.userData.songTrail);
 
   const upLen = player.position.length() || 1;
   const ux = player.position.x / upLen;
@@ -2568,7 +2656,14 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
   // 驾驶舱第一人称（飞行器 / 气泡艇）由各自 update 写相机，跳过第三人称跟随
   const cockpitView =
     scoutAircraftRide?.isRiding?.() || aircraftRide.isRiding?.() || bubblePodRide.isRiding?.();
-  const battleCamOn=battleCamActive()&&!cockpitView&&globalThis.__tmVikingCitadel.cameraPose(camera,dt,pp=>playerSupportRadius(pp.clone()),battleView);
+  const director=battleDirector();
+  const allowPass=gameStarted&&!cockpitView&&!player.riding&&!targetCityInspection?.active&&!moonLakeInspection?.active&&!morrisInspection?.active&&!swampTourCamera&&!batianFollowCamera&&(!globalThis.__tmBattleCam||nearbyRiders.active);
+  const pass=nearbyRiders.update(performance.now(),director,player.position,allowPass);
+  if(pass==='enter'){
+    setBattleCam(true,true);
+    Object.assign(battleView,{mode:'overview',pitch:.79,yaw:.47});
+  }else if(pass==='exit')setBattleCam(false);
+  const battleCamOn=battleCamActive()&&!cockpitView&&battleDirector().cameraPose(camera,dt,pp=>playerSupportRadius(pp.clone()),battleView);
   syncBattleBar(battleCamOn);
   if (battleCamOn) { /* 观战镜头接管相机 */ }
   else if (!cockpitView&&!targetCityInspection?.active&&!moonLakeInspection?.active&&!morrisInspection?.active) {
@@ -2884,6 +2979,7 @@ morrisViewer.buildEditors=[
 ].filter(Boolean);
 window.__tm = {
   courierMeshCollision, // 信使↔可见网格胶囊碰撞：report / measure / groundProbe
+  get terraceWalk(){return trailWalk?.state;},
   stepPlayerPhysics, // 审计用：一次物理子步（可传入 control 回调）
   batianTargets,
   get gateApproachRailings() { return gateApproachRailings; },

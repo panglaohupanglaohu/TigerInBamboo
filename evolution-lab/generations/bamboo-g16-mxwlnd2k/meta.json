@@ -1,0 +1,126 @@
+{
+  "genId": "bamboo-g16-mxwlnd2k",
+  "assetId": "bamboo",
+  "issueId": "bamboo-1",
+  "gen": 16,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T01:31:46.796Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T01:31:46.797Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T01:31:46.798Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T01:31:46.798Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T01:42:21.904Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T01:42:21.926Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T01:42:21.928Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 635106,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 10829,
+        "prompt_tokens": 24220,
+        "total_tokens": 35049,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 3,
+      "reasoning_chars": 30782,
+      "base": "fresh",
+      "raw": "诊断：现有分段弯曲已存在，但 tau 按 t 线性插值使首末段实际滞后仅约 0.12s，曲率指数 1.5 与增益偏弱，弓形压不过刚性倾角。\n改 frontend/js/bamboo.js 常量：新增 BEND_POW=2.0、BEND_MAX 0.28、倾角/角速度增益提高、基部 tau 0.36s。\ntau 改按段索引取首末极值，保证任意 K≥2 梢/基滞后 ≥0.15s。\n驱动角速度改用水平分量，避免绕竿自旋误驱动弯曲。\n保持 SEGMENTED 与 config.bamboo.segmented 回滚开关及导出签名不变。\n回滚：SEGMENTED=false 或 config.bamboo.segmented=false 退回 K=1 刚性竿；或还原上述常量与 tau 公式。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst BEND_MAX = 0.22;       // 每段局部弯角系数（诊断卡公式 pow(t,1.5)*0.22）\nconst BEND_DRIVE_MAX = 1.2;  // 驱动量上限（对应 clamp(|ω|,0,1.2)）\nconst BEND_TILT_GAIN = 1.4;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒\nconst BEND_AV_GAIN = 0.3;    // 角速度增益：虎挤过时的冲击响应\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n<<<REPLACE>>>\nconst BEND_MAX = 0.28;       // 每段局部弯角系数（pow(t,BEND_POW) 分布，梢段主弯、基段近直）\nconst BEND_POW = 2.0;        // 曲率分布指数：基部几乎不动、梢部位移最大，节处折角更明显\nconst BEND_DRIVE_MAX = 1.2;  // 驱动量上限（对应 clamp(|ω|,0,1.2)）\nconst BEND_TILT_GAIN = 1.8;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒\nconst BEND_AV_GAIN = 0.45;   // 角速度增益：虎挤过时的冲击响应\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.36;  // 基部响应时间常数（s）——基节后动，首末段 tau 差 0.31s，滞后 ≥0.15s\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n      for (let i = 0; i < K; i++) {\n        const t = (i + 0.5) / K; // 段中心高度比\n        const target = drive * Math.pow(t, 1.5) * BEND_MAX;\n        // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动\n        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);\n<<<REPLACE>>>\n      for (let i = 0; i < K; i++) {\n        const t = (i + 0.5) / K; // 段中心高度比\n        const target = drive * Math.pow(t, BEND_POW) * BEND_MAX;\n        // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动\n        // tau 按段索引取首末极值（而非按 t 线性插值），任意 K≥2 首末段滞后差恒为 BEND_TAU_BASE-BEND_TAU_TIP\n        const tau = K > 1 ? BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * ((K - 1 - i) / (K - 1)) : BEND_TAU_TIP;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n      const s = Math.hypot(v.x, v.z); // sin(tilt)\n      const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));\n      const av = b.body.angularVelocity.length();\n      // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n<<<REPLACE>>>\n      const s = Math.hypot(v.x, v.z); // sin(tilt)\n      const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));\n      const av = Math.hypot(b.body.angularVelocity.x, b.body.angularVelocity.z); // 仅水平角速度驱动弯曲，绕竿自旋不误弯\n      // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -15,12 +15,13 @@\n // \"单一 merged stalk + 整竿刚性旋转\"（K=1，不分段、不弯曲）。\n const SEGMENTED = true;\n const BEND_SEGMENTS = 4;     // K：嵌套段数，每段含 segCount/K 个节间\n-const BEND_MAX = 0.22;       // 每段局部弯角系数（诊断卡公式 pow(t,1.5)*0.22）\n+const BEND_MAX = 0.28;       // 每段局部弯角系数（pow(t,BEND_POW) 分布，梢段主弯、基段近直）\n+const BEND_POW = 2.0;        // 曲率分布指数：基部几乎不动、梢部位移最大，节处折角更明显\n const BEND_DRIVE_MAX = 1.2;  // 驱动量上限（对应 clamp(|ω|,0,1.2)）\n-const BEND_TILT_GAIN = 1.4;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒\n-const BEND_AV_GAIN = 0.3;    // 角速度增益：虎挤过时的冲击响应\n+const BEND_TILT_GAIN = 1.8;  // 倾角增益：保证竹竿斜倒时仍呈弓形而非刚性斜倒\n+const BEND_AV_GAIN = 0.45;   // 角速度增益：虎挤过时的冲击响应\n const BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\n-const BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n+const BEND_TAU_BASE = 0.36;  // 基部响应时间常数（s）——基节后动，首末段 tau 差 0.31s，滞后 ≥0.15s\n \n // —— 监工最高优先级：竹竿绕自身轴 180° 突旋修复（诊断卡 bamboo-8）——\n // 根因：syncFromPhysics 的弯曲方向 (dx,dz) 在竹竿过近竖直（s=sin(tilt)→0）时，\n@@ -846,7 +847,7 @@\n       v.set(0, 1, 0).applyQuaternion(qi);\n       const s = Math.hypot(v.x, v.z); // sin(tilt)\n       const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));\n-      const av = b.body.angularVelocity.length();\n+      const av = Math.hypot(b.body.angularVelocity.x, b.body.angularVelocity.z); // 仅水平角速度驱动弯曲，绕竿自旋不误弯\n       // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n       const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n       // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n@@ -875,9 +876,10 @@\n       }\n       for (let i = 0; i < K; i++) {\n         const t = (i + 0.5) / K; // 段中心高度比\n-        const target = drive * Math.pow(t, 1.5) * BEND_MAX;\n+        const target = drive * Math.pow(t, BEND_POW) * BEND_MAX;\n         // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动\n-        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);\n+        // tau 按段索引取首末极值（而非按 t 线性插值），任意 K≥2 首末段滞后差恒为 BEND_TAU_BASE-BEND_TAU_TIP\n+        const tau = K > 1 ? BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * ((K - 1 - i) / (K - 1)) : BEND_TAU_TIP;\n         const a = Math.min(1, bdt / tau);\n         b.segBend[i] += (target - b.segBend[i]) * a;\n         const seg = b.segGroups[i];\n",
+  "summary": "诊断：现有分段弯曲已存在，但 tau 按 t 线性插值使首末段实际滞后仅约 0.12s，曲率指数 1.5 与增益偏弱，弓形压不过刚性倾角。\n改 frontend/js/bamboo.js 常量：新增 BEND_POW=2.0、BEND_MAX 0.28、倾角/角速度增益提高、基部 tau 0.36s。\ntau 改按段索引取首末极值，保证任意 K≥2 梢/基滞后 ≥0.15s。\n驱动角速度改用水平分量，避免绕竿自旋误驱动弯曲。\n保持 SEGMENTED 与 config.bamboo.segmented 回滚开关及导出签名不变。\n回滚：SEGMENTED=false 或 config.bamboo.segmented=false 退回 K=1 刚性竿；或还原上述常量与 tau 公式。",
+  "issue": {
+    "id": "bamboo-1",
+    "dimension": "model",
+    "title": "整竿单一 Box 刚体 + 整体旋转，竹竿不会弯只会\"倒\"",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne",
+      "quote": "body.addShape(new CANNON.Box(new CANNON.Vec3(radius, height / 2, radius)));"
+    },
+    "why_wrong": "竹（Phyllostachys）受风/雪载时是连续 S 形弯曲：曲率在节间最大、节处近似铰点，基部几乎不动、梢部位移最大。当前一根 Box 刚体配底部 PointToPoint 球铰，只允许整竿绕竹脚做 rigid-body 旋转，8~12m 长竿倾斜时是\"电线杆被推倒\"的形态学错误——基部无曲率、梢部轨迹是圆弧而非悬链线，动画上属于典型的 rigid-pole 缺陷。",
+    "goal": "竿身出现自下而上渐增的曲率，节处有折角感，虎挤过时呈弓形弯而非整根斜倒。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne / syncFromPhysics",
+      "approach": "保留刚体只负责碰撞与整体倾角；把 stalk 从单一 merged mesh 改为 K=4 段嵌套 Group（segGroup[i] 挂在 segGroup[i-1] 顶端，每段只含 segCount/K 个节间）。在 syncFromPhysics 中按 `bend_i = clamp(|ω|,0,1.2) * pow(t_i,1.5) * 0.22` 给各段分配局部 rotation.z/x，t_i 为该段中心高度比。更省的做法：给 bambooMaterial 加 onBeforeCompile，按 local y 的平方把顶点沿刚体角速度方向偏移（零额外 draw call，但需同步 customDepthMaterial 保证阴影一致）。"
+    },
+    "visible_effect": "虎穿林时竹竿弯成弓形、竹梢扫过头顶，回弹时梢先动基节后动，出现明显的\"弹性竿\"滞后感，而不是整根竹像门板一样斜过去。",
+    "priority": 1,
+    "risk": "分段 Group 增加矩阵更新与阴影开销；回滚点：保留原 merged stalk 分支（config.bamboo.segmented=false 时走旧路径）。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "按演化页已有诊断卡 bamboo-1 推进竹林资产演化（仅改竹林相关文件，不改石头、老虎、对话、语音；保持现有接口兼容并提供回滚开关）。",
+  "previewUrl": "/frontend/evo/bamboo-g16-mxwlnd2k/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-21T01:31:46.796Z",
+  "finishedAt": "2026-12-21T01:42:21.928Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 51511
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 9,
+      "removed": 7,
+      "newFile": false
+    }
+  ]
+}

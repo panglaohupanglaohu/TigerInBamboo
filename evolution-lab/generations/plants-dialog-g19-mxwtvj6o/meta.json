@@ -1,0 +1,130 @@
+{
+  "genId": "plants-dialog-g19-mxwtvj6o",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-6",
+  "gen": 19,
+  "parent": "plants-dialog-g15-mxwfwskj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T05:22:04.896Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T05:22:04.897Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T05:22:04.898Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T05:22:04.898Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T05:34:47.526Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T05:34:47.548Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T05:34:47.550Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 762627,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 12416,
+        "prompt_tokens": 40086,
+        "total_tokens": 52502,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/dialog.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/dialog.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 2,
+      "reasoning_chars": 44155,
+      "base": "fresh",
+      "raw": "PLAN\n1. 目标：_pickFresh 在有效语气池内整池走完前不复读，池子够大时连续 20 轮不复读。\n2. 记忆窗口改为有效候选数-1；语气池走完只在语气池内重洗并避开上一句，不退回无语气全集，保住远近/事件调制。\n3. _start 中 LLM 句命中该说话方近期记忆时改走去重回落，并把新句记入记忆，堵住智能体复读出口。\n4. 回滚：config.dialog.freshPick=false 时 _pickFresh 直接 return _pick、_start 去重关闭，行为回到改动前。\n5. 不改导出签名，不动 bodyFx 等已晋升改动，仅改 frontend/js/dialog.js 两处。\n<<<PATCH>>> frontend/js/dialog.js\n<<<SEARCH>>>\n  _pickFresh(arr, key, n, sig = _lineText, tag = \"\") {\n    const list = (arr || []).filter(Boolean);\n    if (!list.length) return null;\n    if (!this.freshPick) return _pick(list); // ← 回滚点：无记忆随机，等价改动前\n    const recent = this._recent[key] || (this._recent[key] = []);\n    const want = Number.isFinite(n) ? n : Math.min(this._recentN, list.length - 1);\n    const cap = Math.max(0, Math.min(want, Math.max(0, list.length - 1)));\n    const fresh = (src) => src.filter((it) => !recent.includes(sig(it)));\n    let pool = tag ? fresh(list.filter((it) => _lineTag(it) === tag)) : [];\n    if (!pool.length) pool = fresh(list);\n    if (!pool.length) {\n      const tagged = tag ? list.filter((it) => _lineTag(it) === tag) : [];\n      pool = _shuffled(tagged.length ? tagged : list);\n    }\n    const hit = pool[Math.floor(Math.random() * pool.length)];\n    const text = sig(hit);\n    if (cap > 0 && recent.includes(text)) this._repeatHits++; // 验收指标：应恒为 0\n    recent.push(text);\n    while (recent.length > cap) recent.shift();\n    this._publishStats();\n    return hit;\n  }\n<<<REPLACE>>>\n  _pickFresh(arr, key, n, sig = _lineText, tag = \"\") {\n    const list = (arr || []).filter(Boolean);\n    if (!list.length) return null;\n    if (!this.freshPick) return _pick(list); // ← 回滚点：无记忆随机，等价改动前\n    const recent = this._recent[key] || (this._recent[key] = []);\n    const tagged = tag ? list.filter((it) => _lineTag(it) === tag) : [];\n    const effective = tagged.length ? tagged : list;\n    // 记忆窗口取有效候选数-1：同一语气/同一池内整池走完前不复读，池子够大时 20 轮不复读；\n    // 显式传入 n 时仍以 n 为准。语气池走完只在语气池内重洗并避开上一句，不退回无语气全集。\n    const want = Number.isFinite(n) ? n : Math.max(0, effective.length - 1);\n    const cap = Math.max(0, Math.min(want, Math.max(0, effective.length - 1)));\n    const fresh = (src) => src.filter((it) => !recent.includes(sig(it)));\n    let pool = tagged.length ? fresh(tagged) : [];\n    if (!pool.length && tagged.length) {\n      const last = recent[recent.length - 1];\n      const alt = tagged.filter((it) => sig(it) !== last);\n      pool = _shuffled(alt.length ? alt : tagged);\n    }\n    if (!pool.length) pool = fresh(list);\n    if (!pool.length) {\n      const last = recent[recent.length - 1];\n      const alt = list.filter((it) => sig(it) !== last);\n      pool = _shuffled(alt.length ? alt : list);\n    }\n    const hit = pool[Math.floor(Math.random() * pool.length)];\n    const text = sig(hit);\n    if (cap > 0 && recent.includes(text)) this._repeatHits++; // 验收指标：应恒为 0\n    recent.push(text);\n    while (recent.length > cap) recent.shift();\n    this._publishStats();\n    return hit;\n  }\n<<<SEARCH>>>\n      for (let i = 0; i < AGENT_TURNS; i++) {\n        if (!this._running) break;\n        const text = await this._generateTurn(who, turnHistory, i, initiator, scene);\n        const clean = sanitizeDialogueText(text) || this._fallbackLine(who, i, initiator, turnHistory, scene);\n        lines.push({ who, text: clean, tag: this._range || \"\" });\n        turnHistory.push({ who, text: clean });\n        who = who === \"tiger\" ? \"rabbit\" : \"tiger\";\n      }\n<<<REPLACE>>>\n      for (let i = 0; i < AGENT_TURNS; i++) {\n        if (!this._running) break;\n        const text = await this._generateTurn(who, turnHistory, i, initiator, scene);\n        let clean = sanitizeDialogueText(text);\n        // LLM 句也受近期记忆约束：命中该说话方最近用过的台词就改走去重回落，避免智能体复读\n        if (this.freshPick && clean && (this._recent[who] || []).includes(clean)) clean = \"\";\n        if (!clean) clean = this._fallbackLine(who, i, initiator, turnHistory, scene);\n        else {\n          const rec = this._recent[who] || (this._recent[who] = []);\n          rec.push(clean);\n          while (rec.length > 12) rec.shift();\n          this._publishStats();\n        }\n        lines.push({ who, text: clean, tag: this._range || \"\" });\n        turnHistory.push({ who, text: clean });\n        who = who === \"tiger\" ? \"rabbit\" : \"tiger\";\n      }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/dialog.js"
+  ],
+  "diff": "--- a/frontend/js/dialog.js\n+++ b/frontend/js/dialog.js\n@@ -333,14 +333,24 @@\n     if (!list.length) return null;\n     if (!this.freshPick) return _pick(list); // ← 回滚点：无记忆随机，等价改动前\n     const recent = this._recent[key] || (this._recent[key] = []);\n-    const want = Number.isFinite(n) ? n : Math.min(this._recentN, list.length - 1);\n-    const cap = Math.max(0, Math.min(want, Math.max(0, list.length - 1)));\n+    const tagged = tag ? list.filter((it) => _lineTag(it) === tag) : [];\n+    const effective = tagged.length ? tagged : list;\n+    // 记忆窗口取有效候选数-1：同一语气/同一池内整池走完前不复读，池子够大时 20 轮不复读；\n+    // 显式传入 n 时仍以 n 为准。语气池走完只在语气池内重洗并避开上一句，不退回无语气全集。\n+    const want = Number.isFinite(n) ? n : Math.max(0, effective.length - 1);\n+    const cap = Math.max(0, Math.min(want, Math.max(0, effective.length - 1)));\n     const fresh = (src) => src.filter((it) => !recent.includes(sig(it)));\n-    let pool = tag ? fresh(list.filter((it) => _lineTag(it) === tag)) : [];\n+    let pool = tagged.length ? fresh(tagged) : [];\n+    if (!pool.length && tagged.length) {\n+      const last = recent[recent.length - 1];\n+      const alt = tagged.filter((it) => sig(it) !== last);\n+      pool = _shuffled(alt.length ? alt : tagged);\n+    }\n     if (!pool.length) pool = fresh(list);\n     if (!pool.length) {\n-      const tagged = tag ? list.filter((it) => _lineTag(it) === tag) : [];\n-      pool = _shuffled(tagged.length ? tagged : list);\n+      const last = recent[recent.length - 1];\n+      const alt = list.filter((it) => sig(it) !== last);\n+      pool = _shuffled(alt.length ? alt : list);\n     }\n     const hit = pool[Math.floor(Math.random() * pool.length)];\n     const text = sig(hit);\n@@ -484,7 +494,16 @@\n       for (let i = 0; i < AGENT_TURNS; i++) {\n         if (!this._running) break;\n         const text = await this._generateTurn(who, turnHistory, i, initiator, scene);\n-        const clean = sanitizeDialogueText(text) || this._fallbackLine(who, i, initiator, turnHistory, scene);\n+        let clean = sanitizeDialogueText(text);\n+        // LLM 句也受近期记忆约束：命中该说话方最近用过的台词就改走去重回落，避免智能体复读\n+        if (this.freshPick && clean && (this._recent[who] || []).includes(clean)) clean = \"\";\n+        if (!clean) clean = this._fallbackLine(who, i, initiator, turnHistory, scene);\n+        else {\n+          const rec = this._recent[who] || (this._recent[who] = []);\n+          rec.push(clean);\n+          while (rec.length > 12) rec.shift();\n+          this._publishStats();\n+        }\n         lines.push({ who, text: clean, tag: this._range || \"\" });\n         turnHistory.push({ who, text: clean });\n         who = who === \"tiger\" ? \"rabbit\" : \"tiger\";\n",
+  "summary": "PLAN\n1. 目标：_pickFresh 在有效语气池内整池走完前不复读，池子够大时连续 20 轮不复读。\n2. 记忆窗口改为有效候选数-1；语气池走完只在语气池内重洗并避开上一句，不退回无语气全集，保住远近/事件调制。\n3. _start 中 LLM 句命中该说话方近期记忆时改走去重回落，并把新句记入记忆，堵住智能体复读出口。\n4. 回滚：config.dialog.freshPick=false 时 _pickFresh 直接 return _pick、_start 去重关闭，行为回到改动前。\n5. 不改导出签名，不动 bodyFx 等已晋升改动，仅改 frontend/js/dialog.js 两处。",
+  "issue": {
+    "id": "plants-dialog-6",
+    "dimension": "habit",
+    "title": "台词用无记忆随机抽取，几轮后必然复读",
+    "evidence": {
+      "file": "frontend/js/dialog.js",
+      "function": "_pick",
+      "quote": "const _pick = (arr) => arr[Math.floor(Math.random() * arr.length)];"
+    },
+    "why_wrong": "DAUGHTER_FOLLOWS 只有 4 条、MOTHER_FOLLOWS 只有 3 条，纯 Math.random 无\"最近已用\"约束，按生日问题算 3~4 轮内重复概率就超过 60%。观众连续听两遍\"妈妈最好了。\"会立刻识破这是脚本循环，前面所有 LLM 拟真努力归零。同时 _pick 完全不读环境，雪天和晴天说同一句话。",
+    "goal": "消除可感知重复，并让台词选择受距离/天气/事件调制。",
+    "change": {
+      "file": "frontend/js/dialog.js",
+      "function": "_pick → DialogSystem._pickFresh",
+      "approach": "①在 DialogSystem 上维护 this._recent={tiger:[],rabbit:[]}，_pickFresh(arr,key,n=Math.min(3,arr.length-1))：先剔除 _recent[key] 中的最近 n 条，再随机；不足则整表 Fisher-Yates 洗牌后取；抽完 push 进 _recent 并截断到 n。②给 DIALOGUES/ENV_LINES 每条加可选 tag（'shout' 远、'whisper' 近、'event' 献获后），在 _nextLine 里按 _motherDistance() 过滤：>6m 优先 shout，<1.5m 优先 whisper，无匹配再退回全集。③ENV_LINES 的键改为按当前天气+时段实时取，而非构造时固定。"
+    },
+    "visible_effect": "连续十几轮不再听到同一句复读；母女走近时台词变短变亲昵、走远时变成隔空喊话，听觉上有了空间与关系变化。",
+    "priority": 1,
+    "risk": "过滤后可能出现空候选；已用\"退回全集\"兜底。回滚点：_pickFresh 内部直接 return _pick(arr)。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. plants-dialog-6: 台词用无记忆随机抽取，几轮后必然复读。目标：避免最近用过的台词短期内重复，连续多轮对话不再复读；可选让台词受距离/天气调制。只在当前线上父本 plants-dialog-g15-mxwfwskj 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/plants-dialog-g19-mxwtvj6o/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "createdAt": "2026-12-21T05:22:04.896Z",
+  "finishedAt": "2026-12-21T05:34:47.550Z",
+  "reading": [
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 43811
+    },
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/dialog.js",
+      "added": 25,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

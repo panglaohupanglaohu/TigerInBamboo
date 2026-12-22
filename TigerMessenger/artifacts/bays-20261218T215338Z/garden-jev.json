@@ -1,0 +1,47 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "按验收手段归类楼阁预览检查",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 4,
+  "requests": 1,
+  "cache_hits": 2,
+  "input": 521,
+  "output": 61,
+  "cost_usd": 6.3e-05,
+  "errors": [],
+  "answered": 4
+ },
+ "decisions": {
+  "click": {
+   "choice": "browser",
+   "confidence": 0.9,
+   "model": "jev-1.14.0",
+   "cached": true,
+   "accepted": true
+  },
+  "draft": {
+   "choice": "browser",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": true,
+   "accepted": true
+  },
+  "garden": {
+   "choice": "browser",
+   "confidence": 0.44,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "piles": {
+   "choice": "geometry",
+   "confidence": 0.64,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

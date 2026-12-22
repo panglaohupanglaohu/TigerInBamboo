@@ -1,0 +1,35 @@
+```javascript
+export function seatRoof(parts, style) {
+  const e = style === 'east';
+  return parts.filter(p => !(
+    !e && p.kind === 'beam' && p.a[1] === 2.35 && p.b[1] === 2.35
+  )).map(p => {
+    const q = { ...p, a: [...p.a], b: [...p.b] };
+    if (e) {
+      if (q.kind === 'rafter') { q.a[1] -= 0.12; q.b[1] -= 0.12; }
+      else if (q.kind === 'bracket' && q.a[0] === q.b[0] && q.a[2] === q.b[2] && Math.min(q.a[1], q.b[1]) >= 3.75) {
+        if (q.a[1] > q.b[1]) q.a[1] -= 0.17; else q.b[1] -= 0.17;
+      }
+    } else {
+      if (q.kind === 'wall' && Math.abs(q.a[0] - q.b[0]) < 1e-6 && Math.abs(q.a[2] - q.b[2]) < 1e-6) {
+        if (q.a[1] > q.b[1]) q.a[1] -= 0.16; else q.b[1] -= 0.16;
+      }
+      else if (q.kind === 'pier' && Math.max(q.a[1], q.b[1]) > 4) {
+        if (q.a[1] > q.b[1]) q.a[1] -= 0.16; else q.b[1] -= 0.16;
+      }
+      else if (q.kind === 'truss') q.a[1] -= 0.11, q.b[1] -= 0.11;
+    }
+    return q;
+  });
+}
+```
+
+**修改点说明：**
+
+1. **wall 分支**：原条件 `q.a[1] === q.b[1] && q.a[1] > 0` 要求两端等高，但实际 wall 是竖直的、上端 b 更高（如 `a=[4.5,0,-1.8]`, `b=[4.5,4.607,-1.8]`）。改为检测竖直 wall（x/z 坐标相同），然后只降低**上端**（y 值较大的一端）0.16。
+
+2. **truss 分支**：下降量从 `0.16` 改为 `0.11`，避免西式梁/屋架的承托与斜屋面脱开太多。
+
+3. **pier 分支**：保持不变，仍只降低上端 0.16，与 wall 共用逻辑但条件独立（pier 要求 `max(y) > 4`）。
+
+4. **east 分支**：完全不变。

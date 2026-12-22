@@ -1,0 +1,11 @@
+{
+ "provider":"http://127.0.0.1:8081/v1",
+ "model":"Glimmer-1.5",
+ "temperature":0.15,
+ "max_tokens":4200,
+ "reasoning_effort":"low",
+ "role":"构件算法供稿",
+ "reviewer":"Codex",
+ "automaticApply":false,
+ "parallel":1
+}

@@ -1,0 +1,219 @@
+{
+  "genId": "environment-g19-mxmov5cb",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 19,
+  "parent": "environment-g18-mxmo4y5c",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T03:04:07.115Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T03:04:07.116Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T03:04:07.117Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T03:04:07.118Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T03:12:54.034Z",
+      "msg": "patch apply failed (父代原文): frontend/js/environment.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-14T03:17:01.106Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T03:17:01.181Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T03:17:01.186Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 526915,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 48926,
+        "completion_tokens": 58399,
+        "total_tokens": 107325,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 56389
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 8,
+      "groups": 8,
+      "reasoning_chars": 188141,
+      "base": "fresh",
+      "raw": "PLAN（8 行内）：\n1. 复核孔轴数学：rotation.y=θ 时局部+X→世界(cosθ,0,−sinθ)，atan2(−tsz/tl, tsx/tl) 符号本身正确；166.6° 根因是配石被 rotation.z=π/2 横卧后孔轴翻成竖直且未定向，诊断读到随机角，且无逐块汇总。\n2. 新增 TAIHU_V4_HOLE_STAND 开关：有孔石一律直立/斜倚不横卧，孔轴保持水平并朝溪心，近景可透景。\n3. placeStone 逐块收集孔轴-溪心夹角，_buildRocks 末尾输出 summary（逐块数值+最大/平均），目标全部<30°。\n4. 去分段：C_ROCK_MID 向青蓝推纯；雪线上移、雪色上限微降，弱化石顶白帽横切感。\n5. 回滚：TAIHU_V4_HOLE_STAND=false 还原横卧与旧配色路径；FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST 及导出签名一律不动。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_V4_AXIS_FIX = true;\nconst ROCK_UV_SCALE = 55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst TAIHU_V4_AXIS_FIX = true;\n// ── 回滚开关：太湖石 V4 有孔石直立 + 孔轴夹角 summary（监工：夹角166.6°→<30°、近景真透景）──\n// TAIHU_V4_HOLE_STAND = true  → 有孔石一律不横卧：横卧 rotation.z=π/2 会把局部孔轴(+X)翻成竖直(+Y)，\n//                               孔口朝天地、近景只能看到暗斑；且横卧石不参与孔轴定向，诊断读到随机角。\n//                               改为配石只斜倚不横卧，孔轴保持水平并朝溪心；placeStone 逐块收集夹角，\n//                               _buildRocks 末尾输出 summary（逐块数值 + 最大/平均）。\n// TAIHU_V4_HOLE_STAND = false → 回滚 g18：配石可横卧、无 summary（一键还原）。\nconst TAIHU_V4_HOLE_STAND = true;\nconst _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\nconst ROCK_UV_SCALE = 55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x84a8a2) : new THREE.Color(0x8a8378);\n<<<REPLACE>>>\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378); // 监工：过渡带向青蓝推纯（原 0x84a8a2 偏灰绿，与湿带青绿拉不开渐变）\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst ROCK_SNOW_CAP = 0.7;   // 雪色项上限：顶点色与雪壳双重白，防过曝\n<<<REPLACE>>>\nconst ROCK_SNOW_CAP = 0.6;   // 雪色项上限：顶点色与雪壳双重白，防过曝（监工：微降，弱化石顶白帽横切感）\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  const y0 = smoothRock ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2/V3 抬高雪线，只覆顶部 22~38%\n<<<REPLACE>>>\n  const y0 = smoothRock ? H * (0.70 + rand() * 0.14) : H * (0.55 + rand() * 0.2); // 监工：雪线再上移，只覆顶部 16~30% 朝上缓坡/凹处，去平顶白帽\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n        console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n<<<REPLACE>>>\n        const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n        _holeAxisAngles.push(angDeg); // 监工：逐块收集，供 _buildRocks 末尾 summary\n        console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const lean = 0.14 + rand() * 0.18;\n        const pose = k === layIdx ? \"lay\"\n          : main ? null\n          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n<<<REPLACE>>>\n        const lean = 0.14 + rand() * 0.18;\n        // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n        // 且横卧石不参与孔轴定向，诊断读到随机角（166.6° 即来源于此）。回滚 TAIHU_V4_HOLE_STAND=false → 原横卧。\n        const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n          : main ? null\n          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n<<<END>>>\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n<<<REPLACE>>>\n    // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n    if (_holeAxisAngles.length > 0) {\n      const maxAng = Math.max(..._holeAxisAngles);\n      const avgAng = _holeAxisAngles.reduce((a, b) => a + b, 0) / _holeAxisAngles.length;\n      console.log(`[taihuAxisSummary] 有孔石=${_holeAxisAngles.length} 孔轴-溪心夹角逐块=[${_holeAxisAngles.map((a) => a.toFixed(1)).join(\", \")}]° 最大=${maxAng.toFixed(1)}° 平均=${avgAng.toFixed(1)}°`);\n    }\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 247072,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 51023,
+        "completion_tokens": 27042,
+        "total_tokens": 78065,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25107
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 8,
+      "reasoning_chars": 76622,
+      "base": "fresh",
+      "raw": "PLAN：\n1. 复核孔轴数学：rotation.y=θ 时局部+X→世界(cosθ,0,−sinθ)，atan2(−tsz/tl, tsx/tl) 符号本身正确；166.6° 根因是配石被 rotation.z=π/2 横卧后孔轴翻成竖直且未定向，诊断读到随机角，且无逐块汇总。\n2. 新增 TAIHU_V4_HOLE_STAND 开关：有孔石一律直立/斜倚不横卧，孔轴保持水平并朝溪心，近景可透景。\n3. placeStone 逐块收集孔轴-溪心夹角，_buildRocks 末尾输出 summary（逐块数值+最大/平均），目标全部<30°。\n4. 去分段：C_ROCK_MID 向青蓝推纯；雪线上移、雪色上限微降，弱化石顶白帽横切感。\n5. 回滚：TAIHU_V4_HOLE_STAND=false 还原横卧与旧配色路径；FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST 及导出签名一律不动。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_V4_AXIS_FIX = true;\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst TAIHU_V4_AXIS_FIX = true;\n// ── 回滚开关：太湖石 V4 有孔石直立 + 孔轴夹角 summary（监工：夹角166.6°→<30°、近景真透景）──\n// TAIHU_V4_HOLE_STAND = true  → 有孔石一律不横卧：横卧 rotation.z=π/2 会把局部孔轴(+X)翻成竖直(+Y)，\n//                               孔口朝天地、近景只能看到暗斑；且横卧石不参与孔轴定向，诊断读到随机角。\n//                               改为配石只斜倚不横卧，孔轴保持水平并朝溪心；placeStone 逐块收集夹角，\n//                               _buildRocks 末尾输出 summary（逐块数值 + 最大/平均）。\n// TAIHU_V4_HOLE_STAND = false → 回滚 g18：配石可横卧、无 summary（一键还原）。\nconst TAIHU_V4_HOLE_STAND = true;\nconst _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>\n<<<SEARCH>>>\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x84a8a2) : new THREE.Color(0x8a8378);\n<<<REPLACE>>>\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378); // 监工：过渡带向青蓝推纯（原 0x84a8a2 偏灰绿，与湿带青绿拉不开渐变）\n<<<END>>>\n<<<SEARCH>>>\nconst ROCK_SNOW_CAP = 0.7;   // 雪色项上限：顶点色与雪壳双重白，防过曝\n<<<REPLACE>>>\nconst ROCK_SNOW_CAP = 0.6;   // 雪色项上限：顶点色与雪壳双重白，防过曝（监工：微降，弱化石顶白帽横切感）\n<<<END>>>\n<<<SEARCH>>>\n  const y0 = smoothRock ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2/V3 抬高雪线，只覆顶部 22~38%\n<<<REPLACE>>>\n  const y0 = smoothRock ? H * (0.70 + rand() * 0.14) : H * (0.55 + rand() * 0.2); // 监工：雪线再上移，只覆顶部 16~30% 朝上缓坡/凹处，去平顶白帽\n<<<END>>>\n<<<SEARCH>>>\n  _buildRocks() {\n    const rand = makeRandom(99);\n<<<REPLACE>>>\n  _buildRocks() {\n    _holeAxisAngles.length = 0; // 清空上一轮孔轴夹角记录（监工 summary 用）\n    const rand = makeRandom(99);\n<<<END>>>\n<<<SEARCH>>>\n        const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n        console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n<<<REPLACE>>>\n        const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n        _holeAxisAngles.push(angDeg); // 监工：逐块收集，供 _buildRocks 末尾 summary\n        console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n<<<END>>>\n<<<SEARCH>>>\n        const lean = 0.14 + rand() * 0.18;\n        const pose = k === layIdx ? \"lay\"\n          : main ? null\n          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n<<<REPLACE>>>\n        const lean = 0.14 + rand() * 0.18;\n        // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n        // 且横卧石不参与孔轴定向，诊断读到随机角（166.6° 即来源于此）。回滚 TAIHU_V4_HOLE_STAND=false → 原横卧。\n        const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n          : main ? null\n          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n<<<END>>>\n<<<SEARCH>>>\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n<<<REPLACE>>>\n    // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n    if (_holeAxisAngles.length > 0) {\n      const maxAng = Math.max(..._holeAxisAngles);\n      const avgAng = _holeAxisAngles.reduce((a, b) => a + b, 0) / _holeAxisAngles.length;\n      console.log(`[taihuAxisSummary] 有孔石=${_holeAxisAngles.length} 孔轴-溪心夹角逐块=[${_holeAxisAngles.map((a) => a.toFixed(1)).join(\", \")}]° 最大=${maxAng.toFixed(1)}° 平均=${avgAng.toFixed(1)}°`);\n    }\n    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n  }\n<<<END>>>\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -242,7 +242,7 @@\n const ROCK_WATER_RECOLOR = true;\n const ROCK_WET_TOP = 0.25;   // 基准面以上 0.25m 以内：常年浸湿带（湿黑 + 苔）\n const ROCK_DRY_TOP = 1.2;    // 基准面以上 1.2m 以外：干燥带（白偏冷，与雪壳衔接）\n-const ROCK_SNOW_CAP = 0.7;   // 雪色项上限：顶点色与雪壳双重白，防过曝\n+const ROCK_SNOW_CAP = 0.6;   // 雪色项上限：顶点色与雪壳双重白，防过曝（监工：微降，弱化石顶白帽横切感）\n const ROCK_FAR_SINK = 0.1;   // 远离溪涧时基准面 = 当地地面下 0.10m（石脚入土的一圈暗色）\n // ── 回滚开关：水边石青绿配色（监工：水边石青绿、山水青蓝切面墨边）──\n // ROCK_AQUA_PALETTE = true  → 湿带青绿（青黑发润）、过渡青灰、干白偏冷；窝洞压暗加深成切面墨边。\n@@ -252,7 +252,7 @@\n // 原 0x27443c/0x77837f 偏灰，被深色贴图一乘就显不出，配合贴图减乘色让青蓝明确。\n const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226);\n const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c);\n-const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x84a8a2) : new THREE.Color(0x8a8378);\n+const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6fa3b0) : new THREE.Color(0x8a8378); // 监工：过渡带向青蓝推纯（原 0x84a8a2 偏灰绿，与湿带青绿拉不开渐变）\n const C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\n const C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n \n@@ -635,6 +635,14 @@\n //                            ④轴线游走加大侧倾、皱褶加深、窝洞墨边加重（去桩化）；⑤主石组移至溪畔、主石保持直立。\n // TAIHU_V4_AXIS_FIX = false → 完全回到 g17 行为（孔轴随机、原孔位/网格/石形、组石原位、横卧随机），一键回滚。\n const TAIHU_V4_AXIS_FIX = true;\n+// ── 回滚开关：太湖石 V4 有孔石直立 + 孔轴夹角 summary（监工：夹角166.6°→<30°、近景真透景）──\n+// TAIHU_V4_HOLE_STAND = true  → 有孔石一律不横卧：横卧 rotation.z=π/2 会把局部孔轴(+X)翻成竖直(+Y)，\n+//                               孔口朝天地、近景只能看到暗斑；且横卧石不参与孔轴定向，诊断读到随机角。\n+//                               改为配石只斜倚不横卧，孔轴保持水平并朝溪心；placeStone 逐块收集夹角，\n+//                               _buildRocks 末尾输出 summary（逐块数值 + 最大/平均）。\n+// TAIHU_V4_HOLE_STAND = false → 回滚 g18：配石可横卧、无 summary（一键还原）。\n+const TAIHU_V4_HOLE_STAND = true;\n+const _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -1199,7 +1207,7 @@\n   const H = geo.userData.height;\n   const cav = geo.userData.cavity; // V2/V3 孔洞凹陷量（V1 为 undefined）\n   const smoothRock = TAIHU_V2 || geo.userData.taihuV3 || geo.userData.taihuV4; // V2/V3/V4：圆润平滑 + 缓坡/凹处积雪\n-  const y0 = smoothRock ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2/V3 抬高雪线，只覆顶部 22~38%\n+  const y0 = smoothRock ? H * (0.70 + rand() * 0.14) : H * (0.55 + rand() * 0.2); // 监工：雪线再上移，只覆顶部 16~30% 朝上缓坡/凹处，去平顶白帽\n   geo.userData.snowFrac = y0 / H;       // 记下雪壳起始高度占比：recolorByWater 据此对齐顶点雪色，避免双重白打架\n   const ok = new Uint8Array(pos.count);\n   const verts = pos.array.slice();\n@@ -1969,6 +1977,7 @@\n   }\n \n   _buildRocks() {\n+    _holeAxisAngles.length = 0; // 清空上一轮孔轴夹角记录（监工 summary 用）\n     const rand = makeRandom(99);\n     // ── 斧劈皴拼版贴图（rocks_taihu.png）：加载后按 ROCK_TEX_LIGHTEN 减乘色 ──\n     // 监工：原深色贴图直接乘顶点色，把水边石整体压成深褐近黑，青绿/青蓝矿物色显不出来。\n@@ -2101,6 +2110,7 @@\n         const axX = Math.cos(rock.rotation.y), axZ = -Math.sin(rock.rotation.y);\n         const dot = (axX * tsx + axZ * tsz) / tl;\n         const angDeg = Math.acos(THREE.MathUtils.clamp(dot, -1, 1)) * 180 / Math.PI;\n+        _holeAxisAngles.push(angDeg); // 监工：逐块收集，供 _buildRocks 末尾 summary\n         console.log(`[taihuAxis] 孔Ø/石宽=${(holeWorldD / Math.max(stoneWorldW, 1e-6)).toFixed(2)} (孔Ø=${holeWorldD.toFixed(2)} 石宽=${stoneWorldW.toFixed(2)}) 孔轴-溪心夹角=${angDeg.toFixed(1)}° 扇形张角=${((geo.userData.holeSpread || 0) * 180 / Math.PI).toFixed(0)}°`);\n       }\n     };\n@@ -2144,13 +2154,21 @@\n           ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28, holes: 3 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n         const lean = 0.14 + rand() * 0.18;\n-        const pose = k === layIdx ? \"lay\"\n+        // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n+        // 且横卧石不参与孔轴定向，诊断读到随机角（166.6° 即来源于此）。回滚 TAIHU_V4_HOLE_STAND=false → 原横卧。\n+        const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n           : main ? null\n           : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n         placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n         obstacles.push({ x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 });\n       }\n     }\n+    // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n+    if (_holeAxisAngles.length > 0) {\n+      const maxAng = Math.max(..._holeAxisAngles);\n+      const avgAng = _holeAxisAngles.reduce((a, b) => a + b, 0) / _holeAxisAngles.length;\n+      console.log(`[taihuAxisSummary] 有孔石=${_holeAxisAngles.length} 孔轴-溪心夹角逐块=[${_holeAxisAngles.map((a) => a.toFixed(1)).join(\", \")}]° 最大=${maxAng.toFixed(1)}° 平均=${avgAng.toFixed(1)}°`);\n+    }\n     this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）\n   }\n \n",
+  "summary": "PLAN：\n1. 复核孔轴数学：rotation.y=θ 时局部+X→世界(cosθ,0,−sinθ)，atan2(−tsz/tl, tsx/tl) 符号本身正确；166.6° 根因是配石被 rotation.z=π/2 横卧后孔轴翻成竖直且未定向，诊断读到随机角，且无逐块汇总。\n2. 新增 TAIHU_V4_HOLE_STAND 开关：有孔石一律直立/斜倚不横卧，孔轴保持水平并朝溪心，近景可透景。\n3. placeStone 逐块收集孔轴-溪心夹角，_buildRocks 末尾输出 summary（逐块数值+最大/平均），目标全部<30°。\n4. 去分段：C_ROCK_MID 向青蓝推纯；雪线上移、雪色上限微降，弱化石顶白帽横切感。\n5. 回滚：TAIHU_V4_HOLE_STAND=false 还原横卧与旧配色路径；FAR_RIDGE_V2/WATER_PHASE_WRAP/TAIHU_V4_HOLE_LAST 及导出签名一律不动。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g18晋升正式画境>120秒三视角截图验收：透空孔仍未见透景，主石上灰下绿分段、平顶雪帽、桩团形。控制台数值：[taihuAxis] 孔径/石宽=0.52 孔轴-溪心夹角=166.6度 扇形张角=34度；隧道空采样100%。夹角166.6度证明孔轴指向溪心反方向，朝向符号反了。",
+  "notes": "监工最高优先级：只动frontend/js/environment.js，父本environment-g18。先修孔轴朝向符号：实测孔轴-溪心夹角166.6度，等于朝反方向，查placeStone把+X转向溪心的rotation.y计算（atan2参数顺序/符号、局部+X与孔轴定义是否差180度），修到诊断日志夹角小于30度且summary报每块有孔石夹角数值；主石3孔配石2孔近景多视角真透景（能看见孔后背景，不是暗斑）。同时去分段：主石上灰下绿横切分段改渐变青绿青蓝切面、墨边只在窝洞，雪不平顶只落朝上缓坡凹处，瘦皱漏透去桩团。保留青绿、FAR_RIDGE_V2远山三层起伏错峰、WATER_PHASE_WRAP水波纹、TAIHU_V4_HOLE_LAST孔后置、回滚开关，签名不变。不碰竹子老虎。改完自跑正式画境120秒零新报错报帧率与夹角数值。不要建测试网页。",
+  "previewUrl": "/frontend/evo/environment-g19-mxmov5cb/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g18-mxmo4y5c/tiger.html",
+  "createdAt": "2026-12-14T03:04:07.115Z",
+  "finishedAt": "2026-12-14T03:17:01.186Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 104432
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 22,
+      "removed": 4,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T03:25:35.729Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmpmrn3"
+  }
+}

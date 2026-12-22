@@ -1,0 +1,85 @@
+{
+  "genId": "tiger-habit-g9-mxwv8584",
+  "assetId": "tiger-habit",
+  "issueId": "tiger-habit-2",
+  "gen": 9,
+  "parent": "tiger-habit-g7-mxkaw4nw",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T05:59:52.948Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T05:59:52.949Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T05:59:52.950Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T05:59:52.951Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T05:59:52.951Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T06:09:02.617Z",
+      "msg": "failed: BLOCKED: 诊断卡引文 `if (d < bd)` 在当前父本 frontend/js/tiger.js 的 _huntStep 中不存在；该函数已实现效用评分选猎、stalk/stalkAbort、burst、_coverScore、_logHunt、H.d0/H.stalkQ 及 config.hunt.stalkEnabled 回滚，重复补丁会破坏已晋升改动。正确文件仍为 frontend/js/tiger.js，需先实测验收而非重改。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-habit-2",
+    "dimension": "habit",
+    "title": "选猎只看欧氏距离，发现即狂奔，缺潜行接近阶段",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "_huntStep",
+      "quote": "if (!p.group.visible || p.state === \"被获\") continue;\n        const d = gp.distanceTo(p.pos);\n        if (d < bd) { bd = d; best = p; }"
+    },
+    "why_wrong": "虎是伏击型猎手，成功率高度依赖「隐蔽接近」：会利用灌草遮蔽走 S 形，压到 10~20m 才爆发，冲刺距离超过 20m 成功率骤降。这里 `d < bd` 纯就近，且 15~30m 直接 `targetSpeed: baseSpeed * 3.0` 直线狂奔——猎物早该跑了，画面变成追逐战而非捕猎，也不符合猫科能量策略（一次失败代价极大）。",
+    "goal": "引入效用评分选猎 + stalk 潜行阶段，让「接近—爆发—截击」三段节奏成立。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "_huntStep（选猎段 + switch 新增 case \"stalk\"）",
+      "approach": "1) 选猎改为打分：score = 1.0/d + 0.6*(1-prey.alert) + 0.5*coverScore(gp→prey) + 0.2*downhill；coverScore 沿连线采样 5 点，用 grove.nearestTo 的密度均值归一。2) 新增 stage:\"stalk\"：当 12<d≤stalkDistance 时进入，targetSpeed = baseSpeed*0.32、crouch 0.55、bioState \"SNEAK\"，dir 加垂直偏移做 S 形（offset = sin(t*1.6)*1.8 * 右向量，遮蔽低时加大）。3) 每 0.4s 重估：prey.state 变「警戒」或 coverScore<0.15 → 中止回 null 并设 _huntCd=4。4) 只有 d<12 或 prey 惊飞才转 sprint→pounce。5) 记录 H.d0（起跳距离）与 H.stalkQ（潜行质量 0~1）供 issue-3 使用。"
+    },
+    "visible_effect": "虎发现锦鸡后不再直线狂奔，而是压低前身贴竹影蛇形摸近，摸到十几米才猛地爆冲；若锦鸡抬头警戒，虎会立刻停住伏低放弃。",
+    "priority": 1,
+    "risk": "stalk 会让捕猎频率下降，需把 _huntCd 从 6 降到 3 补偿；回滚：config.hunt.stalkEnabled=false 直接走原 sprint 分支。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-habit-2: 选猎只看欧氏距离，发现即狂奔，缺潜行接近阶段。只在当前线上父本 tiger-habit-g7-mxkaw4nw 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-habit-g9-mxwv8584/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-habit-g7-mxkaw4nw/tiger.html",
+  "createdAt": "2026-12-21T05:59:52.948Z",
+  "finishedAt": "2026-12-21T06:09:02.617Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 103201
+    },
+    {
+      "path": "frontend/js/agentMind.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 3938
+    }
+  ],
+  "inherited": [
+    "frontend/js/agentMind.js",
+    "frontend/js/tiger.js"
+  ],
+  "error": "BLOCKED: 诊断卡引文 `if (d < bd)` 在当前父本 frontend/js/tiger.js 的 _huntStep 中不存在；该函数已实现效用评分选猎、stalk/stalkAbort、burst、_coverScore、_logHunt、H.d0/H.stalkQ 及 config.hunt.stalkEnabled 回滚，重复补丁会破坏已晋升改动。正确文件仍为 frontend/js/tiger.js，需先实测验收而非重改。"
+}

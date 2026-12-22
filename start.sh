@@ -13,8 +13,8 @@ if [ -f "$ROOT/.env.local" ]; then
   . "$ROOT/.env.local"
   set +a
 fi
-export LLM_BASE_URL="${LLM_BASE_URL:-https://models.sjtu.edu.cn/api/v1}"
-export LLM_MODEL="${LLM_MODEL:-glm-5.1}"
+export LLM_BASE_URL="${LLM_BASE_URL:-http://127.0.0.1:8081/v1}"
+export LLM_MODEL="${LLM_MODEL:-Glimmer-1.5}"
 
 PORTS="8931 7862 7863 7864"
 

@@ -1,0 +1,133 @@
+{
+  "genId": "anzhi-g18-mxwrcg3e",
+  "assetId": "anzhi",
+  "issueId": "anzhi-4",
+  "gen": 18,
+  "parent": "plants-dialog-g14-mxovy8m1",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T04:11:15.194Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T04:11:15.195Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T04:11:15.195Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T04:11:15.196Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T04:14:03.436Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T04:14:03.458Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T04:14:03.460Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 168240,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2461,
+        "prompt_tokens": 23612,
+        "total_tokens": 26073,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 5659,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 开场 seasonT≈0 时 vigor 仅 0.057，兰草收敛无花；需把开场相位推入夏盛段。\n2. 新增 ORCHID_SEASON_OFFSET_DEFAULT=0.38，落在 0.25~0.5 的 vigor=1 区间。\n3. 构造时解析 config.plants.orchidSeasonOffset，初值 orchidSeasonT 同步为偏移值。\n4. _tickOrchidSeason 计算 seasonT 时加偏移，900 世界秒/年周期与 20 倍速约 45 秒一轮不变。\n5. 遥测 window.__orchidSeason 增加 seasonOffset 便于验收。\n6. 回滚：config.plants.orchidSeasonOffset=false，或把 ORCHID_SEASON_OFFSET_DEFAULT 改为 0，即恢复原始相位。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n<<<REPLACE>>>\nconst ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n// ---- 开场相位偏移（监工诊断 anzhi-4）：含回滚开关 ----\n// 回滚：config.plants.orchidSeasonOffset=false（或把 ORCHID_SEASON_OFFSET_DEFAULT 改为 0）\n//       → seasonT 回到 worldT/900 原始相位，开场早春收敛；周期 900 世界秒/年不变。\nconst ORCHID_SEASON_OFFSET_DEFAULT = 0.38; // 开场落在夏盛段（0.25~0.5，vigor=1）：成片兰草、白花可见\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n    this.orchidClumps = [];\n    this.orchidSeasonT = 0.25;\n<<<REPLACE>>>\n    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n    // 开场相位偏移（回滚点）：config.plants.orchidSeasonOffset=false → 偏移 0，回到原始相位；\n    // 传数值则按该相位归一化使用；未传则用默认 0.38（夏盛）。\n    const _orchidOff = this.config.plants?.orchidSeasonOffset;\n    this.orchidSeasonOffset = typeof _orchidOff === 'number' && Number.isFinite(_orchidOff)\n      ? ((_orchidOff % 1) + 1) % 1 : (_orchidOff === false ? 0 : ORCHID_SEASON_OFFSET_DEFAULT);\n    this.orchidClumps = [];\n    this.orchidSeasonT = this.orchidSeasonOffset;\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n  const seasonT = ((worldT / 900) % 1 + 1) % 1;\n<<<REPLACE>>>\n  const seasonT = (((worldT / 900 + (this.orchidSeasonOffset ?? ORCHID_SEASON_OFFSET_DEFAULT)) % 1) + 1) % 1;\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };\n<<<REPLACE>>>\n    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts, seasonOffset: this.orchidSeasonOffset ?? ORCHID_SEASON_OFFSET_DEFAULT };\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -75,6 +75,10 @@\n const ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏\n const ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\n const ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n+// ---- 开场相位偏移（监工诊断 anzhi-4）：含回滚开关 ----\n+// 回滚：config.plants.orchidSeasonOffset=false（或把 ORCHID_SEASON_OFFSET_DEFAULT 改为 0）\n+//       → seasonT 回到 worldT/900 原始相位，开场早春收敛；周期 900 世界秒/年不变。\n+const ORCHID_SEASON_OFFSET_DEFAULT = 0.38; // 开场落在夏盛段（0.25~0.5，vigor=1）：成片兰草、白花可见\n \n // ---- 风场守卫 / 只读遥测（本代新增，独立回滚开关）----\n // 回滚：config.plants.windGuard = false（或把 WIND_GUARD_DEFAULT 改为 false）→ 守卫与遥测全关，\n@@ -134,8 +138,13 @@\n     _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n     this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n+    // 开场相位偏移（回滚点）：config.plants.orchidSeasonOffset=false → 偏移 0，回到原始相位；\n+    // 传数值则按该相位归一化使用；未传则用默认 0.38（夏盛）。\n+    const _orchidOff = this.config.plants?.orchidSeasonOffset;\n+    this.orchidSeasonOffset = typeof _orchidOff === 'number' && Number.isFinite(_orchidOff)\n+      ? ((_orchidOff % 1) + 1) % 1 : (_orchidOff === false ? 0 : ORCHID_SEASON_OFFSET_DEFAULT);\n     this.orchidClumps = [];\n-    this.orchidSeasonT = 0.25;\n+    this.orchidSeasonT = this.orchidSeasonOffset;\n     this._orchidTickAt = -1e9;\n     this._calamus(rand, env.streamRocks || []);\n     this._reeds(rand);\n@@ -1133,7 +1142,7 @@\n   let worldT;\n   try { worldT = window.__dbg?.engine?.t; } catch (_) {}\n   if (!Number.isFinite(worldT)) worldT = performance.now() * 0.001;\n-  const seasonT = ((worldT / 900) % 1 + 1) % 1;\n+  const seasonT = (((worldT / 900 + (this.orchidSeasonOffset ?? ORCHID_SEASON_OFFSET_DEFAULT)) % 1) + 1) % 1;\n   this.orchidSeasonT = seasonT;\n   // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变\n   const pi = Math.PI;\n@@ -1164,7 +1173,7 @@\n   let ts = 1;\n   try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}\n   try {\n-    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };\n+    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts, seasonOffset: this.orchidSeasonOffset ?? ORCHID_SEASON_OFFSET_DEFAULT };\n   } catch (_) {}\n };\n \n",
+  "summary": "PLAN:\n1. 开场 seasonT≈0 时 vigor 仅 0.057，兰草收敛无花；需把开场相位推入夏盛段。\n2. 新增 ORCHID_SEASON_OFFSET_DEFAULT=0.38，落在 0.25~0.5 的 vigor=1 区间。\n3. 构造时解析 config.plants.orchidSeasonOffset，初值 orchidSeasonT 同步为偏移值。\n4. _tickOrchidSeason 计算 seasonT 时加偏移，900 世界秒/年周期与 20 倍速约 45 秒一轮不变。\n5. 遥测 window.__orchidSeason 增加 seasonOffset 便于验收。\n6. 回滚：config.plants.orchidSeasonOffset=false，或把 ORCHID_SEASON_OFFSET_DEFAULT 改为 0，即恢复原始相位。",
+  "issue": {
+    "id": "anzhi-4",
+    "dimension": "color",
+    "title": "开场早春收敛小丛，第一眼不是郁郁葱葱（g14 缺项）",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "__orchidSeason",
+      "quote": "开场 seasonT≈0.04、vigor 0.057 早春收敛小丛，非夏盛（2026-12-16 监工实测）"
+    },
+    "why_wrong": "用户刷新第一眼看到的是收敛小丛，要等季节推进才盛，与「岸芷汀兰 郁郁葱葱」的呈现预期相反。",
+    "goal": "开场落在兰草可看的盛期，季节仍随世界时间自然推进。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "__orchidSeason",
+      "approach": "季节时钟加开场相位偏移，使 seasonT 开场落在春末夏初盛期；900 世界秒一年、20 倍速约 45 秒一轮的周期不变。"
+    },
+    "visible_effect": "刷新即见溪岸兰草郁郁葱葱、白花可见，随后仍能看四季轮转。",
+    "priority": 4,
+    "risk": "相位偏移与 flora 芦苇/竹子生命周期季节不一致；须对照全场季节观感验收。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote",
+  "previewUrl": "/frontend/evo/anzhi-g18-mxwrcg3e/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g14-mxovy8m1/tiger.html",
+  "createdAt": "2026-12-21T04:11:15.194Z",
+  "finishedAt": "2026-12-21T04:14:03.460Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 53634
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 12,
+      "removed": 3,
+      "newFile": false
+    }
+  ]
+}

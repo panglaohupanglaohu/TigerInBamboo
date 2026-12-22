@@ -1,0 +1,138 @@
+{
+  "genId": "environment-g54-mxwhb7he",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 54,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-20T23:30:21.218Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-20T23:30:21.220Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-20T23:30:21.221Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-20T23:30:21.221Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-20T23:45:26.516Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-20T23:45:26.551Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-20T23:45:26.556Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 905294,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8728,
+        "prompt_tokens": 80633,
+        "total_tokens": 89361,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 16281,
+      "base": "fresh",
+      "raw": "PLAN\n1. 仅改 environment.js 溪石：INK_WASH_ROCKS 分支改为宽低八角折面、层状阶梯、顶微倾、石脚外展的横卧磐石。\n2. 摆放改为 7 处溪岸石组：1 主石 + 1~3 紧贴辅石 + 3~5 顺坡入水碎石，同步 obstacles 与 streamRocks 绕石锚点。\n3. 保留 _seatRockOnGround：最低一圈贴 groundHeight 下 0.12m，石脚在水下自动半浸，禁三分之一下沉。\n4. INK_WASH_ROCKS 时关闭生硬雪壳子节点，顶面只靠 recolorByWater 雪色过渡；苔点扩至侧面转折缝隙成簇。\n5. 大组石高改宽低比例，与簇石统一宽厚比 1.6~2.6。\n6. 回滚：INK_WASH_ROCKS=false 即恢复 V4 太湖石、雪壳与原散石循环；ROCK_BODY_SEAT=false 退回旧落座。\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  if (INK_WASH_ROCKS) {\n    // 淡墨圆厚山石：低频圆润、无孔洞、无瘦皱；横向略宽、竖向压厚，底面压平坐地\n    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n    const pos = geo.attributes.position;\n    const v = new THREE.Vector3();\n    for (let i = 0; i < pos.count; i++) {\n      v.fromBufferAttribute(pos, i);\n      const n = v.clone().normalize();\n      const lo = vnoise2(n.x * 1.4 + seed, n.z * 1.4 - seed * 0.6) * 0.6\n               + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n      const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n               + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n      const r = 1 + (lo - 0.5) * 0.34 + (hi - 0.5) * 0.12;\n      let y = n.y * r * 0.95;\n      if (y < -0.55) y = -0.55 + (y + 0.55) * 0.35;\n      if (y > 0.85) y = 0.85 + (y - 0.85) * 0.55;\n      const xz = r * 1.12;\n      pos.setXYZ(i, n.x * xz, y, n.z * xz);\n    }\n<<<REPLACE>>>\n  if (INK_WASH_ROCKS) {\n    // 宋画横卧磐石：宽大于高、八角折面、层状阶梯、顶面微倾、石脚外展接地\n    let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n    const pos = geo.attributes.position;\n    const v = new THREE.Vector3();\n    for (let i = 0; i < pos.count; i++) {\n      v.fromBufferAttribute(pos, i);\n      const n = v.clone().normalize();\n      const lo = vnoise2(n.x * 1.4 + seed, n.z * 1.4 - seed * 0.6) * 0.6\n               + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n      const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n               + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n      const r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n      let y = n.y * r * 0.62;\n      const layer = Math.round(y / 0.30) * 0.30;\n      y = layer + (y - layer) * 0.35;\n      if (y > 0.42) y = 0.42 + (y - 0.42) * 0.35;\n      if (y < -0.42) y = -0.42 + (y + 0.42) * 0.22;\n      y += n.x * 0.07;\n      const rad = Math.sqrt(n.x * n.x + n.z * n.z) || 1;\n      const th = Math.atan2(n.z, n.x);\n      const thSnap = Math.round(th / (Math.PI / 4)) * (Math.PI / 4);\n      const thF = thSnap + (th - thSnap) * 0.35;\n      const xz = r * 1.45 * (1 + (n.y < -0.3 ? 0.18 : 0));\n      pos.setXYZ(i, Math.cos(thF) * rad * xz, y, Math.sin(thF) * rad * xz);\n    }\n<<<END>>>\n<<<SEARCH>>>\n    if (INK_WASH_ROCKS) {\n      // 成簇深墨点：只在石顶朝上与转折处成簇出现，不均匀撒满\n      const cn = vnoise2(v.x * 4.7 + 23.1, v.z * 4.7 - 9.4) * 0.65\n               + vnoise2(v.y * 5.3, (v.x - v.z) * 3.1) * 0.35;\n      const topGate = THREE.MathUtils.smoothstep(nv.y, 0.25, 0.65);\n      const cluster = THREE.MathUtils.smoothstep(cn, 0.68, 0.84) * topGate;\n      if (cluster > 0.01) c.lerp(C_ROCK_MOSS, cluster * 0.55);\n    }\n<<<REPLACE>>>\n    if (INK_WASH_ROCKS) {\n      // 成簇深墨点：石顶朝上与侧面转折缝隙成簇出现，不均匀撒满\n      const cn = vnoise2(v.x * 4.7 + 23.1, v.z * 4.7 - 9.4) * 0.65\n               + vnoise2(v.y * 5.3, (v.x - v.z) * 3.1) * 0.35;\n      const topGate = THREE.MathUtils.smoothstep(nv.y, 0.25, 0.65);\n      const cluster = THREE.MathUtils.smoothstep(cn, 0.68, 0.84) * (topGate * 0.85 + 0.25);\n      if (cluster > 0.01) c.lerp(C_ROCK_MOSS, cluster * 0.6);\n    }\n<<<END>>>\n<<<SEARCH>>>\n      if (pose !== \"lay\" && rand() < 0.75) {\n<<<REPLACE>>>\n      if (!INK_WASH_ROCKS && pose !== \"lay\" && rand() < 0.75) {\n<<<END>>>\n<<<SEARCH>>>\n    const obstacles = []; // 岩石刚体碰撞圈（虎行走/捕猎绕行用）\n    const nearWater = [];\n    for (let i = 0; i < 26; i++) {\n      const t = rand();\n      const p = streamCurve.getPointAt(t);\n      const sideSign = rand() > 0.5 ? 1 : -1;\n      const off = 0.55 + rand() * 1.5;\n      const x = p.x + sideSign * off;\n      const z = p.z + (rand() - 0.5) * 3;\n      const s = 0.35 + rand() * 0.75;\n      placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n        taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n        (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat); // V2/V3 小石平滑着色，去 flatShading 棱角面\n      if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 }); // 过矮的汀石可迈过，不列入\n      const q = streamQuery(x, z);\n      if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 }); // 会碰水的石\n    }\n<<<REPLACE>>>\n    const obstacles = []; // 岩石刚体碰撞圈（虎行走/捕猎绕行用）\n    const nearWater = [];\n    if (INK_WASH_ROCKS) {\n      const _placeClusterStone = (x, z, s, hFrac, pose) => {\n        placeStone(x, z, s, s * hFrac,\n          taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n          rockMat, pose);\n        if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 });\n        const q = streamQuery(x, z);\n        if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 });\n      };\n      for (let node = 0; node < 7; node++) {\n        const t = 0.07 + node * 0.13 + rand() * 0.03;\n        const p = streamCurve.getPointAt(t);\n        const tan = streamCurve.getTangentAt(t);\n        const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n        const sideSign = node % 2 === 0 ? 1 : -1;\n        const hw = halfWidthAt(t);\n        const mainS = 0.85 + rand() * 0.45;\n        const mainOff = hw + 0.35 + rand() * 0.5;\n        const mx = p.x + side.x * sideSign * mainOff;\n        const mz = p.z + side.z * sideSign * mainOff;\n        _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n        const auxCount = 1 + Math.floor(rand() * 3);\n        for (let a = 0; a < auxCount; a++) {\n          const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n          const dist = mainS * (0.85 + rand() * 0.35);\n          _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n            mainS * (0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n            { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n        }\n        const pebCount = 3 + Math.floor(rand() * 3);\n        for (let b = 0; b < pebCount; b++) {\n          const toward = 0.55 + rand() * 0.5;\n          _placeClusterStone(mx - side.x * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n            mz - side.z * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n            0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n        }\n      }\n    } else {\n      for (let i = 0; i < 26; i++) {\n        const t = rand();\n        const p = streamCurve.getPointAt(t);\n        const sideSign = rand() > 0.5 ? 1 : -1;\n        const off = 0.55 + rand() * 1.5;\n        const x = p.x + sideSign * off;\n        const z = p.z + (rand() - 0.5) * 3;\n        const s = 0.35 + rand() * 0.75;\n        placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n          taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n          (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat);\n        if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 });\n        const q = streamQuery(x, z);\n        if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 });\n      }\n    }\n<<<END>>>\n<<<SEARCH>>>\n        const h = main ? gs * 1.65 : gs * 1.65 * (guestHFracs[guestIdx] || 0.45);\n<<<REPLACE>>>\n        const h = main ? gs * 1.35 : gs * 1.15 * (guestHFracs[guestIdx] || 0.45);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -395,12 +395,12 @@\n       c.lerp(C_ROCK_MOSS, mossW);\n     }\n     if (INK_WASH_ROCKS) {\n-      // 成簇深墨点：只在石顶朝上与转折处成簇出现，不均匀撒满\n+      // 成簇深墨点：石顶朝上与侧面转折缝隙成簇出现，不均匀撒满\n       const cn = vnoise2(v.x * 4.7 + 23.1, v.z * 4.7 - 9.4) * 0.65\n                + vnoise2(v.y * 5.3, (v.x - v.z) * 3.1) * 0.35;\n       const topGate = THREE.MathUtils.smoothstep(nv.y, 0.25, 0.65);\n-      const cluster = THREE.MathUtils.smoothstep(cn, 0.68, 0.84) * topGate;\n-      if (cluster > 0.01) c.lerp(C_ROCK_MOSS, cluster * 0.55);\n+      const cluster = THREE.MathUtils.smoothstep(cn, 0.68, 0.84) * (topGate * 0.85 + 0.25);\n+      if (cluster > 0.01) c.lerp(C_ROCK_MOSS, cluster * 0.6);\n     }\n     if (mottle) c.multiplyScalar(mottle[i]); // 保留皱褶明暗底子，不让色带变成平涂\n     // 顶面积雪：朝上法线 × 高度门（与 snowCrust 的 y0 对齐）→ 压向雪色，上限 ROCK_SNOW_CAP\n@@ -1859,7 +1859,7 @@\n //   本函数只出中性灰底子，湿度三段色改由 recolorByWater() 在摆放变换落定后按世界高度重算。\n function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {\n   if (INK_WASH_ROCKS) {\n-    // 淡墨圆厚山石：低频圆润、无孔洞、无瘦皱；横向略宽、竖向压厚，底面压平坐地\n+    // 宋画横卧磐石：宽大于高、八角折面、层状阶梯、顶面微倾、石脚外展接地\n     let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));\n     const pos = geo.attributes.position;\n     const v = new THREE.Vector3();\n@@ -1870,12 +1870,19 @@\n                + vnoise2(n.y * 1.2 - seed * 0.4, (n.x + n.z) * 0.9) * 0.4;\n       const hi = vnoise2(n.x * 3.2 + seed * 1.7, n.z * 3.2 - seed) * 0.6\n                + vnoise2(n.y * 3.4, (n.x - n.z) * 2.6) * 0.4;\n-      const r = 1 + (lo - 0.5) * 0.34 + (hi - 0.5) * 0.12;\n-      let y = n.y * r * 0.95;\n-      if (y < -0.55) y = -0.55 + (y + 0.55) * 0.35;\n-      if (y > 0.85) y = 0.85 + (y - 0.85) * 0.55;\n-      const xz = r * 1.12;\n-      pos.setXYZ(i, n.x * xz, y, n.z * xz);\n+      const r = 1 + (lo - 0.5) * 0.30 + (hi - 0.5) * 0.08;\n+      let y = n.y * r * 0.62;\n+      const layer = Math.round(y / 0.30) * 0.30;\n+      y = layer + (y - layer) * 0.35;\n+      if (y > 0.42) y = 0.42 + (y - 0.42) * 0.35;\n+      if (y < -0.42) y = -0.42 + (y + 0.42) * 0.22;\n+      y += n.x * 0.07;\n+      const rad = Math.sqrt(n.x * n.x + n.z * n.z) || 1;\n+      const th = Math.atan2(n.z, n.x);\n+      const thSnap = Math.round(th / (Math.PI / 4)) * (Math.PI / 4);\n+      const thF = thSnap + (th - thSnap) * 0.35;\n+      const xz = r * 1.45 * (1 + (n.y < -0.3 ? 0.18 : 0));\n+      pos.setXYZ(i, Math.cos(thF) * rad * xz, y, Math.sin(thF) * rad * xz);\n     }\n     geo.computeVertexNormals();\n     geo.computeBoundingBox();\n@@ -2847,7 +2854,7 @@\n       this._allStones.push(rock); // g28：登记石块供落座审计\n       _lastPlacedRock = rock; // 监工：记录最近放置的石，供主石相机取景引用\n       // 顺石面的积雪壳：随机约 3/4 的石有雪，卧石不覆（壳为子节点，随石缩放倾侧）\n-      if (pose !== \"lay\" && rand() < 0.75) {\n+      if (!INK_WASH_ROCKS && pose !== \"lay\" && rand() < 0.75) {\n         const sg = snowCrust(geo, rand);\n         if (sg) {\n           const snow = new THREE.Mesh(sg, snowMat);\n@@ -2904,20 +2911,59 @@\n     // 小山石：涧边点景 —— 底部粗、多棱面（flatShading）、轮廓不规则，杜绝方棱锥\n     const obstacles = []; // 岩石刚体碰撞圈（虎行走/捕猎绕行用）\n     const nearWater = [];\n-    for (let i = 0; i < 26; i++) {\n-      const t = rand();\n-      const p = streamCurve.getPointAt(t);\n-      const sideSign = rand() > 0.5 ? 1 : -1;\n-      const off = 0.55 + rand() * 1.5;\n-      const x = p.x + sideSign * off;\n-      const z = p.z + (rand() - 0.5) * 3;\n-      const s = 0.35 + rand() * 0.75;\n-      placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n-        taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n-        (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat); // V2/V3 小石平滑着色，去 flatShading 棱角面\n-      if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 }); // 过矮的汀石可迈过，不列入\n-      const q = streamQuery(x, z);\n-      if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 }); // 会碰水的石\n+    if (INK_WASH_ROCKS) {\n+      const _placeClusterStone = (x, z, s, hFrac, pose) => {\n+        placeStone(x, z, s, s * hFrac,\n+          taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n+          rockMat, pose);\n+        if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 });\n+        const q = streamQuery(x, z);\n+        if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 });\n+      };\n+      for (let node = 0; node < 7; node++) {\n+        const t = 0.07 + node * 0.13 + rand() * 0.03;\n+        const p = streamCurve.getPointAt(t);\n+        const tan = streamCurve.getTangentAt(t);\n+        const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();\n+        const sideSign = node % 2 === 0 ? 1 : -1;\n+        const hw = halfWidthAt(t);\n+        const mainS = 0.85 + rand() * 0.45;\n+        const mainOff = hw + 0.35 + rand() * 0.5;\n+        const mx = p.x + side.x * sideSign * mainOff;\n+        const mz = p.z + side.z * sideSign * mainOff;\n+        _placeClusterStone(mx, mz, mainS, 1.25 + rand() * 0.2, null);\n+        const auxCount = 1 + Math.floor(rand() * 3);\n+        for (let a = 0; a < auxCount; a++) {\n+          const ang = (a / Math.max(auxCount, 1)) * Math.PI * 2 + rand() * 0.6;\n+          const dist = mainS * (0.85 + rand() * 0.35);\n+          _placeClusterStone(mx + Math.cos(ang) * dist, mz + Math.sin(ang) * dist,\n+            mainS * (0.55 + rand() * 0.2), 1.15 + rand() * 0.25,\n+            { x: Math.sin(ang) * 0.14, z: -Math.cos(ang) * 0.14 });\n+        }\n+        const pebCount = 3 + Math.floor(rand() * 3);\n+        for (let b = 0; b < pebCount; b++) {\n+          const toward = 0.55 + rand() * 0.5;\n+          _placeClusterStone(mx - side.x * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n+            mz - side.z * sideSign * toward * mainS + (rand() - 0.5) * 0.8,\n+            0.28 + rand() * 0.3, 0.85 + rand() * 0.25, null);\n+        }\n+      }\n+    } else {\n+      for (let i = 0; i < 26; i++) {\n+        const t = rand();\n+        const p = streamCurve.getPointAt(t);\n+        const sideSign = rand() > 0.5 ? 1 : -1;\n+        const off = 0.55 + rand() * 1.5;\n+        const x = p.x + sideSign * off;\n+        const z = p.z + (rand() - 0.5) * 3;\n+        const s = 0.35 + rand() * 0.75;\n+        placeStone(x, z, s, s * (1.6 + rand() * 0.8),\n+          taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),\n+          (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat);\n+        if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 });\n+        const q = streamQuery(x, z);\n+        if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 });\n+      }\n     }\n     this.streamRocks = nearWater.slice(0, 16); // 供水 shader 绕石波纹用\n \n@@ -2938,7 +2984,7 @@\n         const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n         const d = main ? 0 : gs * 0.62;\n         const s = main ? gs : gs * 0.55;\n-        const h = main ? gs * 1.65 : gs * 1.65 * (guestHFracs[guestIdx] || 0.45);\n+        const h = main ? gs * 1.35 : gs * 1.15 * (guestHFracs[guestIdx] || 0.45);\n         const geo = main\n           ? taihuGeometry(rand() * 100, { stretch: 1.85, flareK: 0.5, waist: 0.56, holes: 1 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n",
+  "summary": "PLAN\n1. 仅改 environment.js 溪石：INK_WASH_ROCKS 分支改为宽低八角折面、层状阶梯、顶微倾、石脚外展的横卧磐石。\n2. 摆放改为 7 处溪岸石组：1 主石 + 1~3 紧贴辅石 + 3~5 顺坡入水碎石，同步 obstacles 与 streamRocks 绕石锚点。\n3. 保留 _seatRockOnGround：最低一圈贴 groundHeight 下 0.12m，石脚在水下自动半浸，禁三分之一下沉。\n4. INK_WASH_ROCKS 时关闭生硬雪壳子节点，顶面只靠 recolorByWater 雪色过渡；苔点扩至侧面转折缝隙成簇。\n5. 大组石高改宽低比例，与簇石统一宽厚比 1.6~2.6。\n6. 回滚：INK_WASH_ROCKS=false 即恢复 V4 太湖石、雪壳与原散石循环；ROCK_BODY_SEAT=false 退回旧落座。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "监工最高优先级指令：本次只改 frontend/js/environment.js 中「溪边石头的造型与摆放」，在现有已上线的 environment-g53 基础上演进，不要回滚 g53 的淡墨溪流，不要改动老虎、竹子、雪兔、对话或语音。\n\n【当前画面核心问题】\n当前溪边石头仍是深褐色、低多边形、棱面分明的圆鼓块（由 IcosahedronGeometry 加低频噪声生成，像切面圆球或土豆），顶上还扣着一块生硬平盖；石头彼此分开散落在坡地上，有的石底微悬未扎根，表面几乎没有宋画皴法和清晰苔点，也没有与溪水夹岸咬合。\n\n【目标：参照中国宋代山水画（李唐《万壑松风图》、郭熙《早春图》、范宽《溪山行旅图》、马远《山径春行图》、巨然《溪山兰若图》、燕文贵《溪山楼观图》）中的溪边石头】\n\n1. 造型（轮廓、体量与石分三面）：\n- 彻底摆脱圆球/土豆轮廓，改为宋画溪边典型的「横卧磐石 + 方折层叠岸石」：整体宽大于高、低伏稳重（宽厚比约 1.6~2.6 : 1），石脚宽阔接地，不再上大下小或圆底悬空。\n- 明确塑造「石分三面」与层状/斧劈折面：顶面略平缓微倾（受光面）、侧面有硬朗的斜削切面与阶梯式岩层转折（类似李唐/马远斧劈与范宽厚重块面的结合），不要光滑圆球也不要穿孔太湖石。\n- 拉开体量层次：主石宽大厚重（横卧压岸）、辅石中等偏斜（倚靠主石）、浅滩碎石低矮扁平（3~5 块成组）。\n\n2. 表面肌理（配色、皴法与苔点）：\n- 去掉深褐色重闷感与石头顶上生硬的平面雪盖贴片（可将顶部雪壳弱化为极自然的受光浅灰过渡或关闭生硬盖帽，避免像戴帽子）。\n- 配色统一为宋画淡墨与绢本山水的暖灰赭、青灰、淡墨灰：受光顶面偏浅米灰/暖灰，侧面折面中灰青褐，石脚与水线接触处明显压暗为湿润深墨灰绿。\n- 增强石面皴法与点苔表现：通过程序化画布贴图或高密度顶点/法线细节，在侧面做出斜向斧劈/层理皴纹与明暗层次；在石脊、顶面边缘与转折缝隙处点出「清晰可辨、三五成簇、大小疏密有致」的浓墨苔点（点苔），不要均匀撒满，也不要模糊成一团灰。\n\n3. 摆放（大小石组合、扎根坡岸与半浸溪水）：\n- 按宋画「攒三聚五、大小相间、互相咬合」组织石群：不要把石头彼此分开单独摆放！每处主要溪岸节点由 1 块横卧主石 + 1~3 块紧贴或半叠压在主石两侧/石脚的辅石 + 数块更低矮的碎石构成连贯石组，石与石之间有自然咬合与高低错落，整条溪岸疏密有致（弯道/窄口处密，平直段疏）。\n- 与坡岸、溪水的关系：所有石头底部必须深深扎入坡土或溪床（按坡度下埋 0.25~0.55m，彻底消除悬空）；大石横卧岸边「夹住溪道」，辅石与小石顺坡延伸至水际并「半浸在溪水中」，石脚没入水线以下，配合现有溪流绕石波纹与石脚白沫（并同步更新绕石障碍列表 _rockObs / water foam 锚点，让溪水真正绕石而流）。\n- 保持原有溪流通道畅通与构图平衡，不遮挡主要视线，不破坏其他资产，保留回滚开关并保证语法与模块解析通过。",
+  "previewUrl": "/frontend/evo/environment-g54-mxwhb7he/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-20T23:30:21.218Z",
+  "finishedAt": "2026-12-20T23:45:26.556Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 189300
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 72,
+      "removed": 26,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-20T23:48:00.209Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxwhxwls"
+  }
+}

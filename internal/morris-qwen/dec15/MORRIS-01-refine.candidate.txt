@@ -1,0 +1,61 @@
+```javascript
+import { sharedMidpoint } from './shared-midpoint.js';
+import { indexSurface } from './surface-index.js';
+
+export function refine(grid, heights, locked) {
+  const vx = Array.from(grid.vx);
+  const vz = Array.from(grid.vz);
+  const h = Array.from(heights);
+  const lk = Array.from(locked);
+  const faces = grid.faces;
+  const res = grid.res / 2;
+
+  if (vx.length !== vz.length) {
+    throw new Error('Mismatched vertex coordinate lengths');
+  }
+  if (vx.length !== h.length || vx.length !== lk.length) {
+    throw new Error('Mismatched vertex attribute lengths');
+  }
+  if (vx.length > 0xffffffff) {
+    throw new Error('Vertex limit exceeded');
+  }
+
+  const edges = new Map();
+  const state = { vx, vz, heights: h, locked: lk, edges };
+
+  const parentFace = [];
+  let nextId = 0;
+
+  for (let fi = 0; fi < faces.length; fi++) {
+    const f = faces[fi];
+    const v0 = f.v0;
+    const v1 = f.v1;
+    const v2 = f.v2;
+
+    const e01 = sharedMidpoint(v0, v1, state);
+    const e12 = sharedMidpoint(v1, v2, state);
+    const e20 = sharedMidpoint(v2, v0, state);
+
+    parentFace.push(nextId, nextId + 1, nextId + 2, nextId + 3);
+    nextId += 4;
+
+    // Corner at v0
+    faces.push({ id: nextId - 4, v0, v1: e01, v2: e20 });
+    // Corner at v1
+    faces.push({ id: nextId - 3, v0: e01, v1: v2, v2: e12 });
+    // Corner at v2
+    faces.push({ id: nextId - 2, v0: e20, v1: e12, v2: v0 });
+    // Center triangle
+    faces.push({ id: nextId - 1, v0: e01, v1: e12, v2: e20 });
+  }
+
+  const newFaces = faces.slice(0);
+
+  return {
+    grid: indexSurface({ vx, vz, faces: newFaces, res }),
+    heights: Float64Array.from(h),
+    locked: Uint8Array.from(lk),
+    parentFace: Uint32Array.from(parentFace)
+  };
+}
+```

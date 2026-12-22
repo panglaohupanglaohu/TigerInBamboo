@@ -1,0 +1,63 @@
+export function mountSceneShortcuts(select, refresh) {
+  const SCENES = {
+    'morris-lake': '莫西斯湖', bookshop: '书店镇', apostles: '十二门徒',
+    moss: '苔庭', citadel: '高山圣城', 'old-port': '旧港湾',
+    swamp: '湖沼', 'moon-lake': '月湖', gate: '叹息之门', crystal: '水晶城'
+  };
+  const ids = Object.keys(SCENES);
+  const total = ids.length;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'scene-shortcuts';
+  wrap.setAttribute('role', 'group');
+  wrap.setAttribute('aria-label', '选择实景');
+
+  const btns = {};
+  for (const id of ids) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.sceneId = id;
+    b.textContent = SCENES[id];
+    b.disabled = true;
+    b.title = '等待场景登记';
+    b.addEventListener('click', () => {
+      if (b.disabled || select.value === id) return;
+      select.value = id;
+      if (typeof select.onchange === 'function') select.onchange();
+    });
+    wrap.appendChild(b);
+    btns[id] = b;
+  }
+
+  const status = document.createElement('small');
+  status.setAttribute('role', 'status');
+  wrap.appendChild(status);
+
+  const rb = document.createElement('button');
+  rb.type = 'button';
+  rb.textContent = '刷新场景';
+  rb.addEventListener('click', async () => {
+    try { await refresh(); } catch (e) { status.textContent = '刷新失败: ' + e.message; }
+  });
+  wrap.appendChild(rb);
+
+  select.parentElement.appendChild(wrap);
+
+  return function sync(rows, currentId, busy = false) {
+    const reg = new Set((rows || []).map(r => r.id));
+    let count = 0;
+    for (const id of ids) {
+      const b = btns[id];
+      const ok = reg.has(id);
+      if (ok) count++;
+      b.disabled = !ok || busy;
+      b.title = ok ? '' : '等待场景登记';
+      b.setAttribute('aria-pressed', String(id === currentId));
+    }
+    status.textContent = count < total
+      ? `${count}/${total} 已登记，等待加载…`
+      : `${count}/${total} 已登记`;
+    if (count < total) status.style.color = 'gray';
+    else status.style.color = '';
+  };
+}

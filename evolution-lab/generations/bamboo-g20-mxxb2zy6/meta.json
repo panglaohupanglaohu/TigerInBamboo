@@ -1,0 +1,132 @@
+{
+  "genId": "bamboo-g20-mxxb2zy6",
+  "assetId": "bamboo",
+  "issueId": "bamboo-1",
+  "gen": 20,
+  "parent": "bamboo-g15-mxooercx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T13:23:46.686Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T13:23:46.689Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T13:23:46.690Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T13:23:46.691Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T13:31:04.455Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T13:31:04.481Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T13:31:04.484Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 437763,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 7187,
+        "prompt_tokens": 24255,
+        "total_tokens": 31442,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 21556,
+      "base": "fresh",
+      "raw": "PLAN\n1. 保留父本 K=4 嵌套段与刚体只管倾角/碰撞，不改导出签名。\n2. 增强弯曲驱动：倾角/角速度增益与每段弯角上限上调，pow(t,1.5) 保持自下而上渐增曲率与节间折角。\n3. 拉大梢/基时间常数差至 0.30s，保证回弹梢先动、基节后动。\n4. 新增 BEND_BOOST 开关（及 config.bamboo.bendBoost），false 即恢复旧增益 0.22/1.4/0.3/0.28；SEGMENTED=false 仍可退回整竿刚性。\n5. 仅改 frontend/js/bamboo.js 的常量与 syncFromPhysics 弯曲计算。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n<<<REPLACE>>>\nconst BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\nconst BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n// —— 弯曲可见度增强（candidate）：虎挤时旧增益弯角过小、弓形不明显 ——\n// 回滚开关（单点可还原，勿删）：\n//   BEND_BOOST = false 或 config.bamboo.bendBoost = false\n//     → 旧增益 BEND_MAX=0.22 / BEND_TILT_GAIN=1.4 / BEND_AV_GAIN=0.3 / BEND_TAU_BASE=0.28。\nconst BEND_BOOST = true;\nconst BEND_MAX_BOOST = 0.30;          // 每段弯角上限（旧 0.22）：梢段饱和时约 17°，节间折角肉眼可见\nconst BEND_TILT_GAIN_BOOST = 2.4;     // 倾角增益（旧 1.4）：斜倒时弯曲随倾角同步放大，仍呈弓形\nconst BEND_AV_GAIN_BOOST = 0.6;       // 角速度增益（旧 0.3）：虎挤冲击响应翻倍\nconst BEND_TAU_BASE_BOOST = 0.35;     // 基部时间常数（旧 0.28）：梢/基滞后差 0.30s ≥ 0.15s\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n<<<REPLACE>>>\n      const bendBoost = BEND_BOOST && this.config.bamboo?.bendBoost !== false;\n      const drive = Math.min(BEND_DRIVE_MAX, tilt * (bendBoost ? BEND_TILT_GAIN_BOOST : BEND_TILT_GAIN) + av * (bendBoost ? BEND_AV_GAIN_BOOST : BEND_AV_GAIN));\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n        const target = drive * Math.pow(t, 1.5) * BEND_MAX;\n<<<REPLACE>>>\n        const target = drive * Math.pow(t, 1.5) * (bendBoost ? BEND_MAX_BOOST : BEND_MAX);\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);\n<<<REPLACE>>>\n        const tau = BEND_TAU_TIP + ((bendBoost ? BEND_TAU_BASE_BOOST : BEND_TAU_BASE) - BEND_TAU_TIP) * (1 - t);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -21,6 +21,15 @@\n const BEND_AV_GAIN = 0.3;    // 角速度增益：虎挤过时的冲击响应\n const BEND_TAU_TIP = 0.05;   // 梢部响应时间常数（s）——梢先动\n const BEND_TAU_BASE = 0.28;  // 基部响应时间常数（s）——基节后动，梢/基滞后差 ≥0.15s\n+// —— 弯曲可见度增强（candidate）：虎挤时旧增益弯角过小、弓形不明显 ——\n+// 回滚开关（单点可还原，勿删）：\n+//   BEND_BOOST = false 或 config.bamboo.bendBoost = false\n+//     → 旧增益 BEND_MAX=0.22 / BEND_TILT_GAIN=1.4 / BEND_AV_GAIN=0.3 / BEND_TAU_BASE=0.28。\n+const BEND_BOOST = true;\n+const BEND_MAX_BOOST = 0.30;          // 每段弯角上限（旧 0.22）：梢段饱和时约 17°，节间折角肉眼可见\n+const BEND_TILT_GAIN_BOOST = 2.4;     // 倾角增益（旧 1.4）：斜倒时弯曲随倾角同步放大，仍呈弓形\n+const BEND_AV_GAIN_BOOST = 0.6;       // 角速度增益（旧 0.3）：虎挤冲击响应翻倍\n+const BEND_TAU_BASE_BOOST = 0.35;     // 基部时间常数（旧 0.28）：梢/基滞后差 0.30s ≥ 0.15s\n \n // —— 监工最高优先级：竹竿绕自身轴 180° 突旋修复（诊断卡 bamboo-8）——\n // 根因：syncFromPhysics 的弯曲方向 (dx,dz) 在竹竿过近竖直（s=sin(tilt)→0）时，\n@@ -848,7 +857,8 @@\n       const tilt = Math.acos(Math.min(1, Math.max(-1, v.y)));\n       const av = b.body.angularVelocity.length();\n       // 驱动量：倾角为主（斜倒时仍呈弓形），角速度叠加冲击响应（虎挤过）\n-      const drive = Math.min(BEND_DRIVE_MAX, tilt * BEND_TILT_GAIN + av * BEND_AV_GAIN);\n+      const bendBoost = BEND_BOOST && this.config.bamboo?.bendBoost !== false;\n+      const drive = Math.min(BEND_DRIVE_MAX, tilt * (bendBoost ? BEND_TILT_GAIN_BOOST : BEND_TILT_GAIN) + av * (bendBoost ? BEND_AV_GAIN_BOOST : BEND_AV_GAIN));\n       // 弯曲方向（局部 XZ 平面单位向量）：沿倾斜方向继续\"倒\"，成弓形\n       // 诊断卡 bamboo-8：过近竖直时倾斜向 (-v.z/s, v.x/s) 随 (v.x,v.z) 过零 180° 翻转，\n       // 旧版在 s=1e-3 硬切换到角速度向 → 方向突跳、四节同时反弯（整竿突旋观感）。\n@@ -875,9 +885,9 @@\n       }\n       for (let i = 0; i < K; i++) {\n         const t = (i + 0.5) / K; // 段中心高度比\n-        const target = drive * Math.pow(t, 1.5) * BEND_MAX;\n+        const target = drive * Math.pow(t, 1.5) * (bendBoost ? BEND_MAX_BOOST : BEND_MAX);\n         // 梢部 tau 小（响应快）、基部 tau 大（滞后）→ 回弹梢先动、基节后动\n-        const tau = BEND_TAU_TIP + (BEND_TAU_BASE - BEND_TAU_TIP) * (1 - t);\n+        const tau = BEND_TAU_TIP + ((bendBoost ? BEND_TAU_BASE_BOOST : BEND_TAU_BASE) - BEND_TAU_TIP) * (1 - t);\n         const a = Math.min(1, bdt / tau);\n         b.segBend[i] += (target - b.segBend[i]) * a;\n         const seg = b.segGroups[i];\n",
+  "summary": "PLAN\n1. 保留父本 K=4 嵌套段与刚体只管倾角/碰撞，不改导出签名。\n2. 增强弯曲驱动：倾角/角速度增益与每段弯角上限上调，pow(t,1.5) 保持自下而上渐增曲率与节间折角。\n3. 拉大梢/基时间常数差至 0.30s，保证回弹梢先动、基节后动。\n4. 新增 BEND_BOOST 开关（及 config.bamboo.bendBoost），false 即恢复旧增益 0.22/1.4/0.3/0.28；SEGMENTED=false 仍可退回整竿刚性。\n5. 仅改 frontend/js/bamboo.js 的常量与 syncFromPhysics 弯曲计算。",
+  "issue": {
+    "id": "bamboo-1",
+    "dimension": "model",
+    "title": "整竿单一 Box 刚体 + 整体旋转，竹竿不会弯只会\"倒\"",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne",
+      "quote": "body.addShape(new CANNON.Box(new CANNON.Vec3(radius, height / 2, radius)));"
+    },
+    "why_wrong": "竹（Phyllostachys）受风/雪载时是连续 S 形弯曲：曲率在节间最大、节处近似铰点，基部几乎不动、梢部位移最大。当前一根 Box 刚体配底部 PointToPoint 球铰，只允许整竿绕竹脚做 rigid-body 旋转，8~12m 长竿倾斜时是\"电线杆被推倒\"的形态学错误——基部无曲率、梢部轨迹是圆弧而非悬链线，动画上属于典型的 rigid-pole 缺陷。",
+    "goal": "竿身出现自下而上渐增的曲率，节处有折角感，虎挤过时呈弓形弯而非整根斜倒。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne / syncFromPhysics",
+      "approach": "保留刚体只负责碰撞与整体倾角；把 stalk 从单一 merged mesh 改为 K=4 段嵌套 Group（segGroup[i] 挂在 segGroup[i-1] 顶端，每段只含 segCount/K 个节间）。在 syncFromPhysics 中按 `bend_i = clamp(|ω|,0,1.2) * pow(t_i,1.5) * 0.22` 给各段分配局部 rotation.z/x，t_i 为该段中心高度比。更省的做法：给 bambooMaterial 加 onBeforeCompile，按 local y 的平方把顶点沿刚体角速度方向偏移（零额外 draw call，但需同步 customDepthMaterial 保证阴影一致）。"
+    },
+    "visible_effect": "虎穿林时竹竿弯成弓形、竹梢扫过头顶，回弹时梢先动基节后动，出现明显的\"弹性竿\"滞后感，而不是整根竹像门板一样斜过去。",
+    "priority": 1,
+    "risk": "分段 Group 增加矩阵更新与阴影开销；回滚点：保留原 merged stalk 分支（config.bamboo.segmented=false 时走旧路径）。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. bamboo-1: 整竿单一 Box 刚体 + 整体旋转，竹竿不会弯只会倒。只在当前线上父本 bamboo-g15-mxooercx 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/bamboo-g20-mxxb2zy6/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g15-mxooercx/tiger.html",
+  "createdAt": "2026-12-21T13:23:46.686Z",
+  "finishedAt": "2026-12-21T13:31:04.484Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 51511
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 13,
+      "removed": 3,
+      "newFile": false
+    }
+  ]
+}

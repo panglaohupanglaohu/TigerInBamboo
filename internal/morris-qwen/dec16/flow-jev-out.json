@@ -1,0 +1,54 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "设计双工坊的默认工作步骤",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 5,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 899,
+  "output": 218,
+  "cost_usd": 0.000108,
+  "errors": [],
+  "answered": 5
+ },
+ "decisions": {
+  "a": {
+   "choice": "live",
+   "confidence": 0.77,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "b": {
+   "choice": "records",
+   "confidence": 0.43,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "c": {
+   "choice": "compose",
+   "confidence": 0.99,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "d": {
+   "choice": "review",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "e": {
+   "choice": "records",
+   "confidence": 0.99,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

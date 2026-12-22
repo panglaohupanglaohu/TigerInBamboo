@@ -1,0 +1,155 @@
+{
+  "genId": "baiqin-g1-mxyjk683",
+  "assetId": "baiqin",
+  "issueId": "baiqin-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-22T10:08:51.075Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-22T10:08:51.077Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-22T10:08:51.079Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-22T10:08:51.079Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-22T10:14:13.194Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-22T10:14:13.264Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-22T10:14:13.271Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 322114,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3439,
+        "prompt_tokens": 6838,
+        "total_tokens": 10277,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/songBirds.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/songBirds.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 7,
+      "groups": 7,
+      "reasoning_chars": 3871,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅改 legacy.js 的 k===4 分支与 songBirds.js 的 b.k===4 分支，其它鸟与百禽不动。\n2. legacy.js 加 CRANE_GONGBI 开关：颈改三段锥形 S 弯、黑喉白颈、丹顶加扁、喙细长、双腿后伸分黑跗。\n3. 翼改肩-肘-腕三段 pivot，肘/腕存入 userData，后缘与翼尖墨黑次级飞羽。\n4. songBirds.js 加同名开关：两鹤半径/高度/角速/相位错开，周期扇动与展翼滑翔交替，身体轻起伏。\n5. 滑翔时翼微上反并驱动肘腕滞后摆动，扇动时三段协同。\n6. 回滚：两文件 CRANE_GONGBI 改为 false 即恢复原颈翼与原同高盘旋。\n7. 不触碰 environment/tiger/main/bird/scroll，不改导出签名。\n\n<<<PATCH>>> frontend/js/aviary/legacy.js\n<<<SEARCH>>>\nconst V = T.Vector3, up = new V(0,1,0);\n<<<REPLACE>>>\nconst CRANE_GONGBI = true;\nconst V = T.Vector3, up = new V(0,1,0);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/legacy.js\n<<<SEARCH>>>\n  if(crane) {\n    body.rod(cap,[0,y,.42],[0,y,2.2],.185,.1);\n    body.rod(back,[0,y+.1,.44],[0,y+.07,2.24],.102,.063);\n    face.oval(\"#d72d25\",0,.156,0,.112,.05,.147);\n  }\n<<<REPLACE>>>\n  if(crane && CRANE_GONGBI) {\n    body.rod(cap,[0,y-.03,.42],[0,y+.06,1.12],.155,.105);\n    body.rod(back,[0,y+.06,1.12],[0,y+.15,1.78],.105,.072);\n    body.rod(back,[0,y+.15,1.78],[0,y+.12,2.2],.072,.052);\n    body.rod(cap,[.075*s0(y),y-.02,.55],[.075*s0(y),y+.04,1.05],.045,.03);\n    face.oval(\"#d72d25\",0,.165,0,.132,.042,.16);\n  } else if(crane) {\n    body.rod(cap,[0,y,.42],[0,y,2.2],.185,.1);\n    body.rod(back,[0,y+.1,.44],[0,y+.07,2.24],.102,.063);\n    face.oval(\"#d72d25\",0,.156,0,.112,.05,.147);\n  }\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/legacy.js\n<<<SEARCH>>>\n  face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane?.39:k===2?.255:.18)],k===0?.159:r*.28,.009);\n<<<REPLACE>>>\n  face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane&&CRANE_GONGBI?.54:crane?.39:k===2?.255:.18)],crane&&CRANE_GONGBI?.032:k===0?.159:r*.28,.007);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/legacy.js\n<<<SEARCH>>>\n    if(crane) {\n      body.rod(leg,[.12*s,.55,-.22],[.104*s,.42,-2.16],.043,.021);\n      for(const d of [-1,1])body.rod(leg,[.104*s,.42,-2.16],[.104*s+.045*d,.41,-2.33],.018,.002);\n    }\n<<<REPLACE>>>\n    if(crane && CRANE_GONGBI) {\n      body.rod(leg,[.12*s,.55,-.22],[.104*s,.44,-1.55],.036,.024);\n      body.rod(mark,[.104*s,.44,-1.55],[.1*s,.42,-2.62],.024,.016);\n      for(const d of [-1,1])body.rod(mark,[.1*s,.42,-2.62],[.1*s+.05*d,.41,-2.8],.016,.002);\n    } else if(crane) {\n      body.rod(leg,[.12*s,.55,-.22],[.104*s,.42,-2.16],.043,.021);\n      for(const d of [-1,1])body.rod(leg,[.104*s,.42,-2.16],[.104*s+.045*d,.41,-2.33],.018,.002);\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/legacy.js\n<<<SEARCH>>>\n    const pivot=group(root,s*.26,y+.12,.19);\n    const feathers=paint(pivot);\n    for(let i=0;i<9;i++) {\n      const f=i/8;\n      feathers.oval(crane&&i>4?mark:wing,s*(.71-f*.35),0,.12-f*.59,.63-f*.135,.048,.118,0,s*(.15+.63*f));\n    }\n    feathers.finish(); wings.push(pivot);\n<<<REPLACE>>>\n    const pivot=group(root,s*.26,y+.12,.19);\n    if(crane && CRANE_GONGBI) {\n      const shoulder=paint(pivot);\n      for(let i=0;i<4;i++) {\n        const f=i/8;\n        shoulder.oval(wing,s*(.71-f*.35),0,.12-f*.59,.63-f*.135,.048,.118,0,s*(.15+.63*f));\n      }\n      shoulder.finish();\n      const elbow=group(pivot,s*.42,0,-.28);\n      const elbowPaint=paint(elbow);\n      for(let i=4;i<7;i++) {\n        const f=i/8;\n        elbowPaint.oval(mark,s*(.71-f*.35),0,.12-f*.59,.6-f*.13,.046,.115,0,s*(.15+.63*f));\n      }\n      elbowPaint.finish();\n      const wrist=group(elbow,s*.3,0,-.22);\n      const wristPaint=paint(wrist);\n      for(let i=7;i<9;i++) {\n        const f=i/8;\n        wristPaint.oval(mark,s*(.71-f*.35),0,.12-f*.59,.58-f*.13,.044,.11,0,s*(.15+.63*f));\n      }\n      wristPaint.finish();\n      pivot.userData.elbow=elbow; pivot.userData.wrist=wrist;\n    } else {\n      const feathers=paint(pivot);\n      for(let i=0;i<9;i++) {\n        const f=i/8;\n        feathers.oval(crane&&i>4?mark:wing,s*(.71-f*.35),0,.12-f*.59,.63-f*.135,.048,.118,0,s*(.15+.63*f));\n      }\n      feathers.finish();\n    }\n    wings.push(pivot);\n<<<END>>>\n<<<PATCH>>> frontend/js/songBirds.js\n<<<SEARCH>>>\nimport {bird} from \"./aviary/legacy.js\";\n<<<REPLACE>>>\nimport {bird} from \"./aviary/legacy.js\";\nconst CRANE_GONGBI = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/songBirds.js\n<<<SEARCH>>>\n      if(b.k===4){\n        const a=this.time*.135+phase*.092;\n        pos.set(2+13*Math.sin(a),11.5+phase*.65+Math.sin(t*.75)*.38,-2+11*Math.cos(a)+phase*1.4);\n        root.rotation.y=Math.atan2(13*Math.cos(a),-11*Math.sin(a));\n        wings.forEach((w,j)=>{w.scale.x=1.74;w.rotation.z=(j?1:-1)*Math.sin(t*4.1)*.47});\n      }else{\n<<<REPLACE>>>\n      if(b.k===4){\n        if(CRANE_GONGBI){\n          const hi=phase>0.5?1:0;\n          const R=hi?14.6:12.4, speed=hi?.112:.138, baseY=hi?13.4:11.2;\n          const a=this.time*speed+phase*1.7+hi*2.4;\n          const glide=Math.max(0,Math.sin(t*.38+phase*2.3+hi*1.2));\n          const gliding=glide>.55;\n          pos.set(2+R*Math.sin(a),baseY+Math.sin(t*.75+hi*2)*.3+(gliding?Math.sin(t*1.15+hi)*.28:0),-2+R*.85*Math.cos(a));\n          root.rotation.y=Math.atan2(R*Math.cos(a),-R*.85*Math.sin(a));\n          root.rotation.z=gliding?.06*Math.sin(t*1.15+hi):0;\n          wings.forEach((w,j)=>{\n            const s=j?1:-1;\n            w.scale.x=1.74;\n            if(gliding){\n              w.rotation.z=s*.14;\n              if(w.userData.elbow)w.userData.elbow.rotation.z=s*.08;\n              if(w.userData.wrist)w.userData.wrist.rotation.z=s*.06;\n            }else{\n              const flap=Math.sin(t*4.1+phase*1.3+hi*.8);\n              w.rotation.z=s*flap*.47;\n              if(w.userData.elbow)w.userData.elbow.rotation.z=s*Math.sin(t*4.1+phase*1.3-.6)*.34;\n              if(w.userData.wrist)w.userData.wrist.rotation.z=s*Math.sin(t*4.1+phase*1.3-1.15)*.28;\n            }\n          });\n        }else{\n          const a=this.time*.135+phase*.092;\n          pos.set(2+13*Math.sin(a),11.5+phase*.65+Math.sin(t*.75)*.38,-2+11*Math.cos(a)+phase*1.4);\n          root.rotation.y=Math.atan2(13*Math.cos(a),-11*Math.sin(a));\n          wings.forEach((w,j)=>{w.scale.x=1.74;w.rotation.z=(j?1:-1)*Math.sin(t*4.1)*.47});\n        }\n      }else{\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/legacy.js",
+    "frontend/js/songBirds.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/legacy.js\n+++ b/frontend/js/aviary/legacy.js\n@@ -11,6 +11,7 @@\n  [\"#805c39\",\"#e0be91\",\"#96683f\",\"#755137\",\"#63472f\",\"#594536\",\"#c48b56\",\"#f5daa7\"],\n  [\"#fdfbf5\",\"#fffdf6\",\"#171821\",\"#faf9f4\",\"#19191e\",\"#b7a57b\",\"#292b30\",\"#191920\"]\n ];\n+const CRANE_GONGBI = true;\n const V = T.Vector3, up = new V(0,1,0);\n const ink = new T.MeshStandardMaterial({vertexColors:true,roughness:.89});\n function group(parent,x=0,y=0,z=0) {\n@@ -51,7 +52,13 @@\n   const y=crane?.68:.65;\n   body.oval(back,0,y,0,.39,.405,.72,-.19);\n   body.oval(belly,0,y-.096,.14,.364,.341,.62,-.22);\n-  if(crane) {\n+  if(crane && CRANE_GONGBI) {\n+    body.rod(cap,[0,y-.03,.42],[0,y+.06,1.12],.155,.105);\n+    body.rod(back,[0,y+.06,1.12],[0,y+.15,1.78],.105,.072);\n+    body.rod(back,[0,y+.15,1.78],[0,y+.12,2.2],.072,.052);\n+    body.rod(cap,[.075*s0(y),y-.02,.55],[.075*s0(y),y+.04,1.05],.045,.03);\n+    face.oval(\"#d72d25\",0,.165,0,.132,.042,.16);\n+  } else if(crane) {\n     body.rod(cap,[0,y,.42],[0,y,2.2],.185,.1);\n     body.rod(back,[0,y+.1,.44],[0,y+.07,2.24],.102,.063);\n     face.oval(\"#d72d25\",0,.156,0,.112,.05,.147);\n@@ -59,7 +66,7 @@\n   const r=crane?.18:.328;\n   face.oval(cap,0,0,0,r,r,r*1.08);\n   if(k===2 || quail) face.oval(belly,0,-.145,.043,.307,.214,.32);\n-  face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane?.39:k===2?.255:.18)],k===0?.159:r*.28,.009);\n+  face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane&&CRANE_GONGBI?.54:crane?.39:k===2?.255:.18)],crane&&CRANE_GONGBI?.032:k===0?.159:r*.28,.007);\n   if(k===2) face.rod(bill,[0,-.06,.57],[0,-.12,.56],.022,.004);\n   for(const s of [-1,1]) {\n     if(k===2 || quail) face.oval(quail?mark:\"#191822\",s*.299,quail?.089:0,0,.038,.068,.255);\n@@ -68,7 +75,11 @@\n     face.oval(k===1?\"#e9904e\":\"#b6884b\",s*r*.894,.024,r*.416,r*.115,r*.197,r*.19);\n     face.oval(\"#111017\",s*r*.946,.027,r*.424,r*.116,r*.16,r*.16);\n     face.oval(\"#fffced\",s*r*1.036,.046,r*.477,.011,.012,.012);\n-    if(crane) {\n+    if(crane && CRANE_GONGBI) {\n+      body.rod(leg,[.12*s,.55,-.22],[.104*s,.44,-1.55],.036,.024);\n+      body.rod(mark,[.104*s,.44,-1.55],[.1*s,.42,-2.62],.024,.016);\n+      for(const d of [-1,1])body.rod(mark,[.1*s,.42,-2.62],[.1*s+.05*d,.41,-2.8],.016,.002);\n+    } else if(crane) {\n       body.rod(leg,[.12*s,.55,-.22],[.104*s,.42,-2.16],.043,.021);\n       for(const d of [-1,1])body.rod(leg,[.104*s,.42,-2.16],[.104*s+.045*d,.41,-2.33],.018,.002);\n     }\n@@ -81,12 +92,37 @@\n       }\n     }\n     const pivot=group(root,s*.26,y+.12,.19);\n-    const feathers=paint(pivot);\n-    for(let i=0;i<9;i++) {\n-      const f=i/8;\n-      feathers.oval(crane&&i>4?mark:wing,s*(.71-f*.35),0,.12-f*.59,.63-f*.135,.048,.118,0,s*(.15+.63*f));\n+    if(crane && CRANE_GONGBI) {\n+      const shoulder=paint(pivot);\n+      for(let i=0;i<4;i++) {\n+        const f=i/8;\n+        shoulder.oval(wing,s*(.71-f*.35),0,.12-f*.59,.63-f*.135,.048,.118,0,s*(.15+.63*f));\n+      }\n+      shoulder.finish();\n+      const elbow=group(pivot,s*.42,0,-.28);\n+      const elbowPaint=paint(elbow);\n+      for(let i=4;i<7;i++) {\n+        const f=i/8;\n+        elbowPaint.oval(mark,s*(.71-f*.35),0,.12-f*.59,.6-f*.13,.046,.115,0,s*(.15+.63*f));\n+      }\n+      elbowPaint.finish();\n+      const wrist=group(elbow,s*.3,0,-.22);\n+      const wristPaint=paint(wrist);\n+      for(let i=7;i<9;i++) {\n+        const f=i/8;\n+        wristPaint.oval(mark,s*(.71-f*.35),0,.12-f*.59,.58-f*.13,.044,.11,0,s*(.15+.63*f));\n+      }\n+      wristPaint.finish();\n+      pivot.userData.elbow=elbow; pivot.userData.wrist=wrist;\n+    } else {\n+      const feathers=paint(pivot);\n+      for(let i=0;i<9;i++) {\n+        const f=i/8;\n+        feathers.oval(crane&&i>4?mark:wing,s*(.71-f*.35),0,.12-f*.59,.63-f*.135,.048,.118,0,s*(.15+.63*f));\n+      }\n+      feathers.finish();\n     }\n-    feathers.finish(); wings.push(pivot);\n+    wings.push(pivot);\n     if(!crane){\n       body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n       for(let i=0;i<5;i++) {\n\n--- a/frontend/js/songBirds.js\n+++ b/frontend/js/songBirds.js\n@@ -4,6 +4,7 @@\n import {register} from \"../assets/baiqin/register.js\";\n import {types,buildBird,joint} from \"./aviary/model.js\";\n import {bird} from \"./aviary/legacy.js\";\n+const CRANE_GONGBI = true;\n \n export class SongBirds {\n  constructor(scene,grove,rocks){\n@@ -42,10 +43,35 @@\n     const {root,head,wings,home,phase,pose}=b,pos=root.position,t=this.time+phase;\n     if(!home){\n       if(b.k===4){\n-        const a=this.time*.135+phase*.092;\n-        pos.set(2+13*Math.sin(a),11.5+phase*.65+Math.sin(t*.75)*.38,-2+11*Math.cos(a)+phase*1.4);\n-        root.rotation.y=Math.atan2(13*Math.cos(a),-11*Math.sin(a));\n-        wings.forEach((w,j)=>{w.scale.x=1.74;w.rotation.z=(j?1:-1)*Math.sin(t*4.1)*.47});\n+        if(CRANE_GONGBI){\n+          const hi=phase>0.5?1:0;\n+          const R=hi?14.6:12.4, speed=hi?.112:.138, baseY=hi?13.4:11.2;\n+          const a=this.time*speed+phase*1.7+hi*2.4;\n+          const glide=Math.max(0,Math.sin(t*.38+phase*2.3+hi*1.2));\n+          const gliding=glide>.55;\n+          pos.set(2+R*Math.sin(a),baseY+Math.sin(t*.75+hi*2)*.3+(gliding?Math.sin(t*1.15+hi)*.28:0),-2+R*.85*Math.cos(a));\n+          root.rotation.y=Math.atan2(R*Math.cos(a),-R*.85*Math.sin(a));\n+          root.rotation.z=gliding?.06*Math.sin(t*1.15+hi):0;\n+          wings.forEach((w,j)=>{\n+            const s=j?1:-1;\n+            w.scale.x=1.74;\n+            if(gliding){\n+              w.rotation.z=s*.14;\n+              if(w.userData.elbow)w.userData.elbow.rotation.z=s*.08;\n+              if(w.userData.wrist)w.userData.wrist.rotation.z=s*.06;\n+            }else{\n+              const flap=Math.sin(t*4.1+phase*1.3+hi*.8);\n+              w.rotation.z=s*flap*.47;\n+              if(w.userData.elbow)w.userData.elbow.rotation.z=s*Math.sin(t*4.1+phase*1.3-.6)*.34;\n+              if(w.userData.wrist)w.userData.wrist.rotation.z=s*Math.sin(t*4.1+phase*1.3-1.15)*.28;\n+            }\n+          });\n+        }else{\n+          const a=this.time*.135+phase*.092;\n+          pos.set(2+13*Math.sin(a),11.5+phase*.65+Math.sin(t*.75)*.38,-2+11*Math.cos(a)+phase*1.4);\n+          root.rotation.y=Math.atan2(13*Math.cos(a),-11*Math.sin(a));\n+          wings.forEach((w,j)=>{w.scale.x=1.74;w.rotation.z=(j?1:-1)*Math.sin(t*4.1)*.47});\n+        }\n       }else{\n         const near=[tiger,cub].some(p=>p&&Math.hypot(p.x+7,p.z-4)<3.8);\n         b.escape=T.MathUtils.damp(b.escape||0,near?1:0,2.5,dt);\n",
+  "summary": "PLAN:\n1. 仅改 legacy.js 的 k===4 分支与 songBirds.js 的 b.k===4 分支，其它鸟与百禽不动。\n2. legacy.js 加 CRANE_GONGBI 开关：颈改三段锥形 S 弯、黑喉白颈、丹顶加扁、喙细长、双腿后伸分黑跗。\n3. 翼改肩-肘-腕三段 pivot，肘/腕存入 userData，后缘与翼尖墨黑次级飞羽。\n4. songBirds.js 加同名开关：两鹤半径/高度/角速/相位错开，周期扇动与展翼滑翔交替，身体轻起伏。\n5. 滑翔时翼微上反并驱动肘腕滞后摆动，扇动时三段协同。\n6. 回滚：两文件 CRANE_GONGBI 改为 false 即恢复原颈翼与原同高盘旋。\n7. 不触碰 environment/tiger/main/bird/scroll，不改导出签名。",
+  "issue": {
+    "id": "baiqin-1",
+    "dimension": "model",
+    "title": "天上盘旋的两只丹顶鹤造型粗糙：颈如粗管、无墨黑喉颈与次级飞羽墨色层次，双翼为单片平板，两鹤同高同相位",
+    "evidence": {
+      "file": "frontend/js/aviary/legacy.js",
+      "function": "bird",
+      "quote": "body.rod(cap,[0,y,.42],[0,y,2.2],.185,.1);"
+    },
+    "why_wrong": "宋画丹顶鹤讲究洁白体羽、丹红顶冠、墨黑的喉颈与颈侧黑带、翼后缘墨黑次级飞羽如墨尾、修长前伸的颈喙与后伸细长双腿。当前 legacy.js 中 k===4 的鹤颈部是一根等粗圆柱，喉颈没有黑色，翼尖墨色只靠 i>4 的单色羽片，翅膀只有一个肩部 pivot 整体绕 Z 摆动，且 songBirds.js 中两只鹤沿同一圆轨道、相位固定，缺少高低错落与扇动/滑翔交替。",
+    "goal": "把主视角天上盘旋的两只丹顶鹤细化为宋画工笔丹顶鹤，并让双鹤高低错落、扇动与滑翔起伏自然呼应。",
+    "change": {
+      "file": "frontend/js/aviary/legacy.js + frontend/js/songBirds.js",
+      "function": "bird / SongBirds.update",
+      "approach": "1) legacy.js 仅针对 crane(k===4) 分支：颈部改为由粗到细的锥形并略呈 S 弯前伸，喉部与颈前侧加墨黑带，头顶丹红冠加大并略扁，喙细长前伸；翼分肩-肘-腕三段（新增肘/腕 pivot 或在现有 pivot 内做分段羽片），翼后缘与翼尖用墨黑次级飞羽形成宋画鹤的黑色翼尾；双腿细长向后伸直并带黑色跗跖。保持其他 k（雀、鸠、伯劳、鹌鹑）造型不变。2) songBirds.js 仅针对 b.k===4 分支：两鹤半径/高度错开，扇动频率与相位不同，周期性插入展翼滑翔（翼保持微上反角、身体随气流轻起伏），保证在默认主视角天空中清晰可见、比例协调。3) 保留一个常量开关（如 CRANE_GONGBI=false）可回滚到原造型与原盘旋。"
+    },
+    "visible_effect": "主视角天空中两只丹顶鹤一高一低盘旋，白羽、丹顶、墨颈、墨色翼尖清晰可辨，颈喙前伸、双腿后伸，翅膀分段扇动并间歇滑翔，呈宋画工笔意趣。",
+    "priority": 1,
+    "risk": "低。只改鹤分支；通过常量开关回滚。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "用户优先级：先把天上飞的两只仙鹤（丹顶鹤）细化。按明·边文进（边景昭）《三友百禽图》宋元院体工笔意境细化 frontend/js/aviary/legacy.js 中 k===4 的丹顶鹤造型与 frontend/js/songBirds.js 中两只盘旋鹤的飞行动作：1) 洁白体羽、丹红顶冠、墨黑次级飞羽/翼尖与喉颈黑带；2) 修长前伸的颈喙与后伸细长双腿；3) 双翼肩-肘-腕分段自然扇动，并间歇展翼滑翔、身体随气流轻起伏；4) 双鹤高低错落、相互呼应地盘旋，在默认主视角天空中清晰可见、比例协调；5) 不要改变鹌鹑及其它 legacy 鸟、不要改变 90 只百禽的落位与比例。只允许修改 frontend/js/aviary/legacy.js 与 frontend/js/songBirds.js；绝对不要改动 frontend/js/environment.js、frontend/js/tiger.js、frontend/js/main.js、frontend/js/bird.js、frontend/js/aviary/scroll.js，不破坏 environment-g56 石头与 ROCK_CLIMB / ROCK_CLIMB_ACTIVE / supportHeight。保留常量开关以便回滚。",
+  "previewUrl": "/frontend/evo/baiqin-g1-mxyjk683/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-22T10:08:51.075Z",
+  "finishedAt": "2026-12-22T10:14:13.271Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/legacy.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4708
+    },
+    {
+      "path": "frontend/js/songBirds.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4890
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/legacy.js",
+      "added": 44,
+      "removed": 8,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/songBirds.js",
+      "added": 30,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

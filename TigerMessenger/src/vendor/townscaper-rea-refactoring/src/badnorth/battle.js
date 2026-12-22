@@ -44,6 +44,7 @@ import { BattleC02 } from './battle-c02.js';  // 第 56 批 C02：不规则血�
  */
 
 import * as THREE from 'three';
+import { dragonFlightGeometry, flightTrail, drawDragonFlight } from './dragon-flight.js';
 import { buildNav } from '../world/navgraph.js';
 import { BattleNavigation } from '../world/battle-navigation.js';
 import { buildLayeredFlowField } from './flowfield.js';
@@ -261,7 +262,7 @@ export class Battle {
   }
 
   /* ------------------------------------------------------------ 开局 */
-  start(world) {
+  start(world, { emptyGarrison = false } = {}) {
     this.stop();
     this.world = world;
     // 902069261304287232 / 901842167508992000（第 115 轮）：主战斗默认走「导航面内连续流向」——
@@ -288,7 +289,7 @@ export class Battle {
     for (const c of world.bnHouses || []) this.houses.push({ cell: c, burn: 0, lost: false, door: this.#walkNeighbor(c) });
     // 守军三队，站在小屋旁边的台地上
     const spots = this.houses.map((h) => h.door).filter(Boolean);
-    for (let s = 0; s < 3; s++) {
+    for (let s = 0; !emptyGarrison && s < 3; s++) {
       const at = spots[s % Math.max(1, spots.length)] || cells.find((c) => world.top(c) >= 2);
       if (!at) break;
       const squad = { id: s, archer: s === 2, pike: s === 1, flag: this.#flag(FLAG[s], s), goal: at, goalFloor: world.top(at), members: [], alive: true };
@@ -320,7 +321,7 @@ export class Battle {
       cloth.geometry.dispose();cloth.material.map?.dispose();cloth.material.dispose();
     }
     for (const b of this.boats) this.group.remove(b.mesh);
-    for (const a of this.arrows) { a.mesh.parent?.remove(a.mesh); a.trail?.parent?.remove(a.trail); }
+    for (const a of this.arrows) { a.mesh.parent?.remove(a.mesh); a.trail?.parent?.remove(a.trail); a.trail?.geometry.dispose(); }
     this.spriteBatch.clear();
     this.unitShadows.clear();
     this.mBody.count = this.mHead.count = this.mShield.count = this.mSpear.count = this.mSpearTip.count = this.mStun.count = 0;
@@ -479,16 +480,17 @@ export class Battle {
   #step(u, dx, dz, sep, plan) {
     const nav = this.navigation;
     if (!nav) return 0;
-    if (nav.move(u, u.x + dx + (sep?.x ?? 0), u.z + dz + (sep?.z ?? 0), plan)) return 1;
-    if (nav.move(u, u.x + dx, u.z + dz, plan)) return 1;
+    const move=(unit,x,z,route)=>(!unit.tmCanMove || unit.tmCanMove(x,z)) && nav.move(unit,x,z,route);
+    if (move(u, u.x + dx + (sep?.x ?? 0), u.z + dz + (sep?.z ?? 0), plan)) return 1;
+    if (move(u, u.x + dx, u.z + dz, plan)) return 1;
     // 沿 ±45°/±90° 侧滑：贴住拐角顶点时直行全被拒，但沿任一可走边滑一步是通的（实测可走满步长）。
     // 只换方向、不放开合法性检查 —— 侧滑出去后下一帧直行就会通过。
     for (const a of [Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2]) {
       const ca = Math.cos(a), sa = Math.sin(a);
-      if (nav.move(u, u.x + dx * ca - dz * sa, u.z + dx * sa + dz * ca, plan)) { this.slideSteps = (this.slideSteps ?? 0) + 1; return 1; }
+      if (move(u, u.x + dx * ca - dz * sa, u.z + dx * sa + dz * ca, plan)) { this.slideSteps = (this.slideSteps ?? 0) + 1; return 1; }
     }
     for (let k = 2; k <= 16; k *= 2) {
-      if (nav.move(u, u.x + dx / k, u.z + dz / k, plan)) { this.crawlSteps = (this.crawlSteps ?? 0) + 1; return 1 / k; }
+      if (move(u, u.x + dx / k, u.z + dz / k, plan)) { this.crawlSteps = (this.crawlSteps ?? 0) + 1; return 1 / k; }
     }
     this.stuckSteps = (this.stuckSteps ?? 0) + 1;
     return 0;
@@ -585,6 +587,11 @@ export class Battle {
     pos.needsUpdate = true;
     // 883447205176238083：菱形标记是 billboard（片里无论绕到哪一侧都是正菱形，不跟着旗面翻）
     if (f.userData.marker) f.userData.marker.quaternion.copy(this.view.camera.quaternion);
+  }
+  // The expedition encounters an existing shore party, without a landing boat.
+  spawnShoreParty(cells) {
+    if (!this.running || !cells.length || cells.some(c=>!c || this.world.top(c)<1)) throw Error('驻地无效');
+    return cells.map((cell,i)=>this.#spawn(TEAM.VIK,cell,null,i));
   }
   #spawn(team, cell, squad, k, pos = null, kind = 'small') {
     const a = (k / 8) * Math.PI * 2, r = 0.12 + (k % 2) * 0.1;
@@ -1013,7 +1020,7 @@ export class Battle {
       // 最近的敌人
       let foe = null, fd = 1e9;
       for (const v of alive) { if (v.team === u.team || v.onBoat && u.team === TEAM.VIK) continue; const d = Math.hypot(v.x - u.x, v.z - u.z); if (d < fd) { fd = d; foe = v; } }
-      const archer = u.squad?.archer;
+      const archer = u.tmDragon || u.squad?.archer;
       const reach = u.squad?.pike ? 0.44 : 0.28;   // 矛兵够得更远，先出手（903647529203634176）
       // 架矛（903647529203634176 frame-0100/0120：敌人还没到身前，整排矛已压平指向来敌，形成一排放射线）
       if (u.squad?.pike) u.brace = foe && fd < 1.6 && fd >= reach ? Math.atan2(foe.x - u.x, foe.z - u.z) : null;
@@ -1032,6 +1039,7 @@ export class Battle {
       }
       if (archer && foe && foe.team === TEAM.VIK && fd < 4.5 && u.cd <= 0) {
         u.cd = 1.6 + Math.random() * 0.6;
+        if(u.tmDragon)u.face=Math.atan2(foe.x-u.x,foe.z-u.z);
         this.#shoot(u, foe);
       }
       // 走：守军走向小队目标，维京人走向最近的小屋（站在门口）
@@ -1047,7 +1055,7 @@ export class Battle {
         if (!goal && this.infoSharing !== false) { const k = (this.infoGraph ??= new InfoGraph()).goalFor(u, this, alive); if (k) { goal = k.cell; goalFloor = k.floor; } }
         if (!goal && open.length) goal = open.reduce((a, h) => (Math.hypot(h.door.cx - u.x, h.door.cz - u.z) < Math.hypot(a.door.cx - u.x, a.door.cz - u.z) ? h : a)).door;
       }
-      if (u.tmGoal && (u.team === TEAM.VIK || u.tmViking) && !(foe && fd < 0.6 && foe.team !== u.team)) { goal = u.tmGoal; goalFloor = w.top(goal); }   // [opt-in] 外部导航目标（苔庭：扑向霸天重甲兵），近身守军仍优先
+      if (u.tmGoal && (u.team === TEAM.VIK || u.tmViking) && (u.tmDragon || !(foe && fd < 0.6 && foe.team !== u.team))) { goal = u.tmGoal; goalFloor = w.top(goal); }   // [opt-in] 外部导航目标（苔庭：扑向霸天重甲兵），近身守军仍优先
       if (!goal) continue;
       const plan=this.navigation.plan(u,goal,goalFloor??w.top(goal));
       if(!plan)continue; // Never fall back to a straight line through blocked voxels.
@@ -1108,13 +1116,18 @@ export class Battle {
       a.t += dt / a.dur;
       const t = Math.min(1, a.t);
       // 987267068495003648（G5）：无阻力解析 shot 与烘表（带 drag）shot 共用一个求位置函数
-      const T = t * a.dur, ps = projectileState(a.from, a.to, a.shot, T, G), x = ps.x, y = ps.y, z = ps.z;
+      const T = t * a.dur;
+      const ps = a.flight ? a.flight(T) : projectileState(a.from, a.to, a.shot, T, G);
+      const {x,y,z} = ps;
       const from=a.previous??{x:a.from[0],y:a.from[1],z:a.from[2]},to={x,y,z};
-      if (!this.navigation.clearSegment(from,to)) { a.stuck=true; a.mesh.position.set(from.x,from.y,from.z); if(a.trail)a.trail.visible=false; continue; }
+      if (!(a.shooter?.tmDragon && this.view.riderSegmentClear ? this.view.riderSegmentClear(from,to) : this.navigation.clearSegment(from,to))) { a.stuck=true; a.mesh.position.set(from.x,from.y,from.z); if(a.trail)a.trail.visible=false; continue; }
       a.previous=to;
-      a.mesh.position.set(x, y, z);
-      if (a.trail) { const pa = a.trail.geometry.attributes.position; pa.setXYZ(1, x, y, z); pa.needsUpdate = true; a.trail.geometry.computeBoundingSphere(); }
-      a.mesh.lookAt(ps.look[0], ps.look[1], ps.look[2]);
+      if (a.flight) drawDragonFlight(a.mesh, a.trail, T, a.flight);
+      else {
+        a.mesh.position.set(x, y, z);
+        if (a.trail) { const pa = a.trail.geometry.attributes.position; pa.setXYZ(1, x, y, z); pa.needsUpdate = true; a.trail.geometry.computeBoundingSphere(); }
+        a.mesh.lookAt(ps.look[0], ps.look[1], ps.look[2]);
+      }
       if (t >= 1) {
         a.stuck = true;
         if (a.trail) a.trail.visible = false;   // 落定后轨迹线收掉，只留插在地上的箭
@@ -1130,7 +1143,7 @@ export class Battle {
         }
       }
     }
-    if (this.arrows.length > 160) { const old = this.arrows.shift(); old.mesh.parent?.remove(old.mesh); old.trail?.parent?.remove(old.trail); }
+    if (this.arrows.length > 160) { const old = this.arrows.shift(); old.mesh.parent?.remove(old.mesh); old.trail?.parent?.remove(old.trail); old.trail?.geometry.dispose(); }
     // 小队全灭
     for (const sq of this.squads) if (sq.alive && sq.members.every((u) => u.dead)) { sq.alive = false; sq.flag.visible = false; sq.flag.userData.cloth.visible = false; if (this.selected === sq) { this.selected = null; this.scale = 1; } this.#hud(); }
     // [opt-in] knockoffWater：溺水下沉计时 + 水花扩散
@@ -1580,24 +1593,30 @@ export class Battle {
       groundAt: (x, z) => { const c = this.#cellAt(x, z); return c ? this.world.top(c) * L : null; } });
   }
   #shoot(u, foe) {
-    const m = new THREE.Mesh(this.arrowGeo, this.arrowMat);
+    const dragon = !!u.tmDragon;
+    const geo = dragon ? (this.dragonArrowGeo ??= dragonFlightGeometry()) : this.arrowGeo;
+    const m = new THREE.Mesh(geo, this.arrowMat);
     this.group.add(m);
     const lead = 0.25;
     // [TM] 箭沿可见地面飞：u.y 是未做山体修正的舞台高度；骑手目标点取马鞍上的弓位，否则箭从马腹/地里射出
     const vo = this.view.visualOffset || null, lift = (x) => x.tmRig?.userData?.rig?.mounted ? 0.26 : 0.15 * (x.bodyScale ?? 1), aim = (x) => x.tmRig?.userData?.rig?.mounted ? 0.2 : 0.08 * (x.bodyScale ?? 1);
     const to = [foe.x + (Math.random() - 0.5) * lead, foe.y + (vo ? vo(foe.x, foe.z) : 0) + aim(foe), foe.z + (Math.random() - 0.5) * lead];
     const from = [u.x, u.y + (vo ? vo(u.x, u.z) : 0) + lift(u), u.z];
+    if(dragon && u.tmRig?.visible)from[1]=u.tmRig.position.y+u.tmRig.scale.y*2.05;
     const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
     const contract = this.shotContract;
     const shot = pickBallisticShot(this.projectileTable??defaultBallisticTable, dist, to[1] - from[1],
       contract ? (s) => contract.validate(from, to, s, G).ok : null);
     if (!shot) { this.group.remove(m); return; }   // 查表没有解或契约全拒：够不着/不合法
     // 轨迹线：从出箭点到箭当前位置，随箭一起长；落定就收掉
-    const tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.Float32BufferAttribute([from[0], from[1], from[2], from[0], from[1], from[2]], 3));
+    const flight = dragon ? time => projectileState(from, to, shot, time, G) : null;
+    const tg = dragon ? flightTrail() : new THREE.BufferGeometry();
+    if (!dragon) tg.setAttribute('position', new THREE.Float32BufferAttribute([from[0], from[1], from[2], from[0], from[1], from[2]], 3));
     const trail = new THREE.Line(tg, this.arrowTrailMat);
     trail.frustumCulled = false; trail.renderOrder = 4; this.group.add(trail);
-    this.arrows.push({ mesh: m, trail, from, to, t: 0, dur: shot.time, shot, target: foe, stuck: false, shooter: u });   // shooter：[opt-in] unitPromotion 箭杀记账
+    if (flight) drawDragonFlight(m, trail, 0, flight);
+    if(dragon)u.tmShots=(u.tmShots||0)+1;
+    this.arrows.push({ mesh: m, trail, flight, from, to, t: 0, dur: shot.time, shot, target: foe, stuck: false, shooter: u });   // shooter：[opt-in] unitPromotion 箭杀记账
   }
 
   #draw() {

@@ -1,0 +1,49 @@
+{
+  "at": "20261220T230058540213Z",
+  "output": "/Users/panglaohu/Downloads/TigerInBamboo/TigerMessenger/artifacts/workshop-tests/20261220T230058540213Z",
+  "checks": [
+    {
+      "name": "learning-snapshot",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "unit",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 16.37
+    },
+    {
+      "name": "video-verdicts-py",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.04
+    },
+    {
+      "name": "source-bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.61
+    },
+    {
+      "name": "watchdog",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "refactor-code",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.8
+    },
+    {
+      "name": "scene-growth",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.26
+    }
+  ],
+  "browserIsolation": "new non-persistent Playwright context; never user profile"
+}

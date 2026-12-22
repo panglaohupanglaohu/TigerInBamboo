@@ -67,13 +67,20 @@ export function mountPipelineBridge(plugin){
  const listener=e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='tm.pipeline.command')return;const {id,action,payload}=e.data;
  if(['open','play','scenes.focus','scenes.editor','camera.planet','cap.preview','objects.picking','objects.select'].includes(action))clearQuarter();
  try{let result;switch(action){
+ case 'shore.view':result=plugin.shoreView(payload);break;
+ case 'shore.audit':{
+  if(!plugin.shoreSource)throw Error('缺少单层极坐标地形与水位');
+  result=import('./shore-run.js').then(({runShore})=>runShore(plugin.shoreSource(),payload?.depth,plugin.id,payload?.rounds,payload?.offset));
+  break;
+ }
  case 'quarter.preview':{
   if(!['apostles','morris-lake'].includes(activeScene)||activeScene!==payload?.id||!document.body.classList.contains('studio-edit'))throw Error('请先进入对应实景');
+  const retainedOrbit=payload.keepView===true && payload.fusion===true ? quarter?.fusionOrbit : null;
   clearQuarter();
   const epoch=quarterRequest;
   result=import('../system-workshop/tidal-candidate.js').then(({previewQuarter})=>{
    if(epoch!==quarterRequest)throw Error('实景已切换');
-   quarter=previewQuarter(activeScene,payload.compact===true,plugin,clearQuarter);
+   quarter=previewQuarter(activeScene,payload.compact===true,plugin,clearQuarter,payload.fusion===true,payload.shapeMode,retainedOrbit,payload.reliefOnly===true,payload.coast===true);
    return {sites:quarter.sites};
   });
   break;
@@ -134,6 +141,20 @@ export function mountPipelineBridge(plugin){
    const state=adapter.style.state();
    if(state.previewing)throw Error('请先处理该场景正在预览的风格候选');
    result={scene:state.scene,rows:state.materials};
+  }else if(payload.layer==='relief'&&(id==='old-port'||id==='moss')){
+   result=import('../world/rea/reliefCandidate.js?v=relief-r3').then(async m=>{
+    await waitTmScene();
+    const r=m.probeRelief({id});
+    if(!r.ok)throw Error(r.reason||'地貌采样失败');
+    return {scene:r.scene,site:{ok:true,scene:r.scene,label:r.label,n:r.n,cell:r.cell,h:r.h,cls:r.cls,seed:r.seed,source:'probe'}};
+   });
+  }else if(payload.layer==='building'&&(id==='citadel'||id==='crystal')){
+   result=import('../world/rea/buildingCandidate.js?v=building-r3').then(async m=>{
+    const s=await waitTmScene();
+    const r=m.probeBuilding({scene:s,id});
+    if(!r.ok)throw Error(r.reason||'建筑采样失败');
+    return {scene:r.id,site:{ok:true,source:'probe',scene:{id:r.id,label:r.label},field:r.field,terrain:r.terrain,mountainSig:r.mountainSig}};
+   });
   }else if(payload.layer==='lightlife'&&adapter){
    result=import('../world/rea/lightlifeCandidate.js?v=light-r66').then(async m=>{
     await waitTmScene();

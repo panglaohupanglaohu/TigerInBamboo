@@ -1,0 +1,200 @@
+{
+  "tasks": [
+    {
+      "task": "BUILD-04-A",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "退回。曲率、檐高、墙体与托木错误。",
+      "files": {
+        "BUILD-04-A.baseline.json": "f53dcd6b308503c0fbce576f10dc9724c676da84a9b2880dbe863824923c3bb5",
+        "BUILD-04-A.request.json": "c44fce363faacb9d61de7985732366380c36cde4e08b6af0a5556c5f35c67931",
+        "BUILD-04-A.response.json": "26fe00981a549de5b441120f79082b92426882d2d4d3d518b939ec01e3ecf62a",
+        "BUILD-04-A.candidate.txt": "7a0a8ba5b6739622fb30bc82e9601cecae73d6908c7db4c49680b874d9608485"
+      },
+      "finalModuleSHA256": "1f46f87d7c9774ca6bbba51810e5a6ec3c36e391729a5727d044922017a526af"
+    },
+    {
+      "task": "BUILD-04-A1",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "部分采纳。拱券为两排共192段，修正数量注释。斜斗拱交 A2 替换。",
+      "files": {
+        "BUILD-04-A1.baseline.json": "f53dcd6b308503c0fbce576f10dc9724c676da84a9b2880dbe863824923c3bb5",
+        "BUILD-04-A1.request.json": "6efcb3c2404f439fe0369e8898b740e59dec99f9dc2cb94e93f985bc077292a5",
+        "BUILD-04-A1.response.json": "a24a6042799e17a89b235e0bb23b4dd94562c43732f599ae8c6d3d34a505f276",
+        "BUILD-04-A1.candidate.txt": "2a41ad6c10338a941914ad581df1013d1fec310e6775c53fefec9fa84b007a3f"
+      },
+      "finalModuleSHA256": "1f46f87d7c9774ca6bbba51810e5a6ec3c36e391729a5727d044922017a526af"
+    },
+    {
+      "task": "BUILD-04-A2",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "采用水平叠木片段。",
+      "files": {
+        "BUILD-04-A2.baseline.json": "f53dcd6b308503c0fbce576f10dc9724c676da84a9b2880dbe863824923c3bb5",
+        "BUILD-04-A2.request.json": "db742feddcc4613737d7e08525578128ca1ebf34de14189142e70bb158a9a8e5",
+        "BUILD-04-A2.response.json": "91e6d04fff3bf2096e3337ddd12b66dc45e129c9e16de9a3ff071181ee67671f",
+        "BUILD-04-A2.candidate.txt": "351ceedca1493ead688ca6dc3830e47d9e2abf1a689e5a00a9e4c95fd39707ff"
+      },
+      "finalModuleSHA256": "1f46f87d7c9774ca6bbba51810e5a6ec3c36e391729a5727d044922017a526af"
+    },
+    {
+      "task": "BUILD-04-B",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "退回。法向朝下、瓦垄轴错、脊线循环清空。",
+      "files": {
+        "BUILD-04-B.baseline.json": "02f76a36b0938f5d66cdaf3cfaefdcac5674a276863607f1897c5f3d3410621c",
+        "BUILD-04-B.request.json": "c15b2339649e3a0ecc5852e3fcf7c9bd134bf7642dbcc56dec44512cf3b31389",
+        "BUILD-04-B.response.json": "71baf31a1be4e4133ac83d593ec4be7c19929ae809b8d8bb94a68ae606000716",
+        "BUILD-04-B.candidate.txt": "f48d6e8cd187c2fa8376930d434e7441c4638809d44ce2f96f7e7937481b78ee"
+      },
+      "finalModuleSHA256": "7a65a31e162b0e3bf373511cf75d20d9aa823ee6152951d79af3332d67507874"
+    },
+    {
+      "task": "BUILD-04-B1",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "length",
+      "review": "截断，不直接应用。",
+      "files": {
+        "BUILD-04-B1.baseline.json": "02f76a36b0938f5d66cdaf3cfaefdcac5674a276863607f1897c5f3d3410621c",
+        "BUILD-04-B1.request.json": "6b32fb063702909fdd6c16df65505057de180bba1f41608664339ead1dd352ea",
+        "BUILD-04-B1.response.json": "d9781a1bd4b8b6460b4be2e17a73ce496ff86540972d263833f145537576e595",
+        "BUILD-04-B1.candidate.txt": "295fddf17369ed8108bb7259cb759830067e96b9f599e00a5a2a30efe4627fc2"
+      },
+      "finalModuleSHA256": "7a65a31e162b0e3bf373511cf75d20d9aa823ee6152951d79af3332d67507874"
+    },
+    {
+      "task": "BUILD-04-B2",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "单独返修檐边，交 B-final 合并。",
+      "files": {
+        "BUILD-04-B2.baseline.json": "02f76a36b0938f5d66cdaf3cfaefdcac5674a276863607f1897c5f3d3410621c",
+        "BUILD-04-B2.request.json": "e737e43e0e5be96e019cf62f060fdffa50e90f80587b661dfe134df15195dc0c",
+        "BUILD-04-B2.response.json": "f312ce853244b2c52d6099581a6bd52dcb9de737f3c215dfc27b8c51843a74fa",
+        "BUILD-04-B2.candidate.txt": "09186389e56089a75eea770bfb3739dc668592e1c46efff2b84811ad80705958"
+      },
+      "finalModuleSHA256": "7a65a31e162b0e3bf373511cf75d20d9aa823ee6152951d79af3332d67507874"
+    },
+    {
+      "task": "BUILD-04-B-final",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "采用完整渲染器，检查 400 瓦垄、72 条脊线与封檐。",
+      "files": {
+        "BUILD-04-B-final.baseline.json": "02f76a36b0938f5d66cdaf3cfaefdcac5674a276863607f1897c5f3d3410621c",
+        "BUILD-04-B-final.request.json": "f88742480da97c03d9075ab98144a7d45795e5c0df95c593be9265b666403e96",
+        "BUILD-04-B-final.response.json": "b35bd8de35cd72649c44cd13966119b6130bb6691ad35ffb3ef5563f29d8eb3d",
+        "BUILD-04-B-final.candidate.txt": "59f215fa7d6688490da641c72078b0366dc0a7cf9a5310ff872394931132539e"
+      },
+      "finalModuleSHA256": "7a65a31e162b0e3bf373511cf75d20d9aa823ee6152951d79af3332d67507874"
+    },
+    {
+      "task": "BUILD-04-C",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "退回。浮缝、悬桩和重复实例。",
+      "files": {
+        "BUILD-04-C.baseline.json": "4369975c6faf3ebb3b36cee8936e0250821c62a46161b011315fc75dfb25c185",
+        "BUILD-04-C.request.json": "1c35f4e39ef72de4213c4f43d0a7e0f3831fd8921ec841f8940f638b7f508143",
+        "BUILD-04-C.response.json": "4eef445004c2309dff35eda9d294a5674884a7690e52c9e5c2263d0b4da857d1",
+        "BUILD-04-C.candidate.txt": "7d95e8b10c1367185468b98e92eca1dd7a520efea50eb00083585d7904c40242"
+      },
+      "finalModuleSHA256": "ddb37b66ae0e57919c400a7dd713a1d69a2d775b56e20377edee491f264c31b9"
+    },
+    {
+      "task": "BUILD-04-C1",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "采用。平台十二桩，桥桩取地形高度。",
+      "files": {
+        "BUILD-04-C1.baseline.json": "4369975c6faf3ebb3b36cee8936e0250821c62a46161b011315fc75dfb25c185",
+        "BUILD-04-C1.request.json": "63710f9fbab2011854bf423e1ac8bbb816157555e496e533afbe24dc59237048",
+        "BUILD-04-C1.response.json": "19a4b5bb45280dbdc6b58c675acd06697a7d0fd1171675c20778f4ce71f398c8",
+        "BUILD-04-C1.candidate.txt": "eb30d31d94e25c5a37f4b2e79981e000223d65dc940581eea9825937e9446dac"
+      },
+      "finalModuleSHA256": "ddb37b66ae0e57919c400a7dd713a1d69a2d775b56e20377edee491f264c31b9"
+    },
+    {
+      "task": "BUILD-04-D",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "退回。错误地对水平墙做降高，未处理实际竖墙。",
+      "files": {
+        "BUILD-04-D.baseline.json": "118f1ff0a46f09ace5bbb20cb99ed000dcf4b178a54b60b02933a60723c7d604",
+        "BUILD-04-D.request.json": "1009657514e6b12bfbd523ce07fa66c63757140be8074e30c5ba43d7f6932cbb",
+        "BUILD-04-D.response.json": "c004484721c770b444f876a73a47e6afd726ef6c5cb6eafb57d1c0d4a99426e5",
+        "BUILD-04-D.candidate.txt": "95fe181c8d15eadb10c8135552c699ac898c14ef2e0af9e6409e8b89b0abdab1"
+      },
+      "finalModuleSHA256": "1f46f87d7c9774ca6bbba51810e5a6ec3c36e391729a5727d044922017a526af"
+    },
+    {
+      "task": "BUILD-04-D1",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "采用独立 seatRoof。按实景截图暴露的穿瓦问题复测所有构件角点（有意露出屋脊除外），检查水平拱洞不再有横杆。",
+      "files": {
+        "BUILD-04-D1.baseline.json": "118f1ff0a46f09ace5bbb20cb99ed000dcf4b178a54b60b02933a60723c7d604",
+        "BUILD-04-D1.request.json": "91b3d09f113658afaf1293f1f9bfe465f186b0cd3cdc1e05280732a21254b425",
+        "BUILD-04-D1.response.json": "6d042f5af9fdd8045bd2c2aaefaaff5d2e3726a2b12833939419018d6e8fa403",
+        "BUILD-04-D1.candidate.txt": "ba26548d10ec6c40cd712fbb8e21a093326ca88d2d1620c96716f5b91a937ab1"
+      },
+      "finalModuleSHA256": "1f46f87d7c9774ca6bbba51810e5a6ec3c36e391729a5727d044922017a526af"
+    },
+    {
+      "task": "BUILD-04-E",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "通过。桥头到背栏前的12秒人眼视线。测试721个时刻、终点停留和非法参数。",
+      "files": {
+        "BUILD-04-E.baseline.json": "6ff0db9f15396e0dbd82c3ead6ab1fd75e1c5f5da914d38c3793b91362b133cf",
+        "BUILD-04-E.request.json": "037d890c65b206eb59ee4ed162b272fb9632e96eae144f16025965987b3ffc4b",
+        "BUILD-04-E.response.json": "2876609bb38df5d6caf6508a90d308fc0eccb6f0f8d47098293b237b88869965",
+        "BUILD-04-E.candidate.txt": "214481929b5fee5d38032bdf573aa139fc9d49d735cc49b285f53210f5bf4e32"
+      },
+      "finalModuleSHA256": "9c0d68c7e8d8769e12e10eb8b7eeeba2681fc8f06c1a32f79dd95f545cf9b032"
+    },
+    {
+      "task": "BUILD-04-F",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "环路第153行的中心至湖侧路沿高差0.546米。改接真实网格内缘，抽取实景行做双向排列、NaN、越界回归。",
+      "files": {
+        "BUILD-04-F.baseline.json": "6fe3622cf6c9c488e9428697f56840cda15e28605bf45013782a65cc5a4a7c5b",
+        "BUILD-04-F.request.json": "7c41cf63b92800242271756e213697c5a494994d32a824875c035a40ad7b9d18",
+        "BUILD-04-F.response.json": "2bf3fbb1b1dea2f2838c8571d505ec29c6aece88154668c97edecf9ed4996aa6",
+        "BUILD-04-F.candidate.txt": "c2f58ba057c9c2474060c992f6016207df2f55a97cdc2193ef1761ffb93b5853"
+      },
+      "finalModuleSHA256": "6d18909c7a209fb570ac4de457997795dd7ce9cc1a0be6839a2c693b81319329"
+    },
+    {
+      "task": "BUILD-04-F1",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "退回。插值选错相邻点，错误使用对侧路沿，未接入。",
+      "files": {
+        "BUILD-04-F1.baseline.json": "e3714e3b075898064f61ad7a564663b46231df2347a64d784b63c91598ddea63",
+        "BUILD-04-F1.request.json": "10209c65c158956dc74a815be11e414fbd59b54e8b99e5a9b7f0347bbc5d6a9d",
+        "BUILD-04-F1.response.json": "b8b68912a731f9530b5e0e3adbc345a2b2330d9acd0c509235aa7d4277d137f2",
+        "BUILD-04-F1.candidate.txt": "dd394d300cb3b2eb5b7e71685dc26d37141d67c94015f6ed367e57e65266000d"
+      },
+      "finalModuleSHA256": "6d18909c7a209fb570ac4de457997795dd7ce9cc1a0be6839a2c693b81319329"
+    },
+    {
+      "task": "BUILD-04-F2",
+      "model": "qwen4-35b-a3b-ultra",
+      "reason": "stop",
+      "review": "确认接点以第0至1或第4至3列数据插值。环路153行恢复约4.384米。",
+      "files": {
+        "BUILD-04-F2.baseline.json": "e3714e3b075898064f61ad7a564663b46231df2347a64d784b63c91598ddea63",
+        "BUILD-04-F2.request.json": "0e894eb057f159577317b90285364621d0551e6a248e5a07727ae9d3aa84fe6a",
+        "BUILD-04-F2.response.json": "bb4a00ee9f5d87b97d5faf8b237668c04e95d25af5173f350c76175cbd408ae9",
+        "BUILD-04-F2.candidate.txt": "db6182209635e778eb3defdf35bb67665485f61fa065004d82a73160935b7a5f"
+      },
+      "finalModuleSHA256": "6d18909c7a209fb570ac4de457997795dd7ce9cc1a0be6839a2c693b81319329"
+    }
+  ],
+  "tests": "node --test tests/portico.test.mjs · 7/7。静态几何检测不包含角色实走。"
+}

@@ -1,0 +1,36 @@
+export function auditShoreColumns(points, { grid, index, scale, world, restored, allowed }) {
+  if (!Array.isArray(points) || points.length < 2) throw new Error('points');
+  const n = points.length;
+  if (Math.abs(points[n - 1].x - points[0].x) > 1e-9 || Math.abs(points[n - 1].z - points[0].z) > 1e-9)
+    throw new Error('not closed');
+  if (!Number.isFinite(scale) || scale <= 0) throw new Error('scale');
+  const cells = grid.cells;
+  for (const k of ['solid', 'rock', 'river', 'color']) {
+    if (world[k].length !== restored[k].length) throw new Error(k + ' length');
+    for (let i = 0; i < world[k].length; i++)
+      if (world[k][i] !== restored[k][i]) throw new Error(k + '[' + i + ']');
+  }
+  let occupied = 0, mapped = 0, outside = 0, maxError = 0;
+  const hitCells = new Set(), restrictedSet = new Set();
+  let sample = null;
+  for (let i = 0; i < n - 1; i++) {
+    const p = points[i];
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) throw new Error('point ' + i);
+    const cell = index.cellAt(p.x / scale, p.z / scale);
+    if (!cell) { outside++; continue; }
+    mapped++;
+    hitCells.add(cell.id);
+    if (!allowed(cell)) restrictedSet.add(cell.id);
+    const dx = p.x / scale - cell.cx, dz = p.z / scale - cell.cz;
+    maxError = Math.max(maxError, Math.abs(dx * scale - (p.x - cell.cx * scale)), Math.abs(dz * scale - (p.z - cell.cz * scale)));
+    if (!sample) sample = { cellId: cell.id, dx, dz, solid: world.solid[cell.id], rock: world.rock[cell.id] };
+  }
+  for (const c of cells) {
+    const back = index.cellAt(c.cx, c.cz);
+    if (!back || back.id !== c.id) throw new Error('cellAt mismatch ' + c.id);
+    let cnt = 0;
+    for (let i = 0; i < world.solid.length; i++) if (world.solid[i] !== 0) cnt++;
+    occupied += cnt > 0 ? 1 : 0;
+  }
+  return { columns: cells.length, occupied, mapped, outside, cells: hitCells.size, restricted: restrictedSet.size, maxError, sample };
+}

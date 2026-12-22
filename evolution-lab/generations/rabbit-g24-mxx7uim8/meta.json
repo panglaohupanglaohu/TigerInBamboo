@@ -1,0 +1,165 @@
+{
+  "genId": "rabbit-g24-mxx7uim8",
+  "assetId": "rabbit",
+  "issueId": "rabbit-3",
+  "gen": 24,
+  "parent": "rabbit-g18-mxmf26rq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T11:53:12.128Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T11:53:12.129Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T11:53:12.130Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-21T11:53:12.130Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T12:08:37.487Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T12:08:37.537Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T12:08:37.540Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 925356,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 15904,
+        "prompt_tokens": 21176,
+        "total_tokens": 37080,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 47822,
+      "base": "fresh",
+      "raw": "PLAN\n1. 诊断：兔已分派Saltatorial，但相位按时间推进、位移push*4脱钩，耳/尾基准未守卫且幅度过小。\n2. rabbit.js：新增GAIT_BY_DISPLACEMENT，根节点沿朝向speed*dt前进，相位只按本帧水平位移/0.45推进。\n3. Saltatorial：耳/尾基准只在未起跳帧锁定，耳侧听与尾落地弹跳幅度放大，脊柱滞后0.15幅度提至可见。\n4. 保留BioEntityMesh的SALTATORIAL_DISPATCH与REAL_BONE_KEYS分派，虎仍走Feline。\n5. 回滚：GAIT_BY_DISPLACEMENT=false恢复旧时间相位+push*4；SALTATORIAL_DISPATCH=false恢复全Feline；REAL_BONE_KEYS=false恢复旧骨键。\n6. 导出签名不变，不新增文件/接口。\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n<<<REPLACE>>>\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n\n// —— rabbit-3/行走回滚开关：置 false 即恢复旧行为（相位按时间推进 + push*4 位移）——\nconst GAIT_BY_DISPLACEMENT = true; // true=相位只随本帧水平位移推进、根节点沿朝向 speed*dt 前进；false=旧时间相位分支\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n    const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n    this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n    const u = this._gaitCyc;\n<<<REPLACE>>>\n    // 步态相位推进：GAIT_BY_DISPLACEMENT 时相位只随本帧实际水平位移推进（见下方位移处），此处先取当前相位算腾跃曲线\n    const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n    const u = this._gaitCyc;\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n    const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n    const v = speed * push * moving * turnSlow;\n    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n    this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n    this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n<<<REPLACE>>>\n    // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n    const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n    if (GAIT_BY_DISPLACEMENT) {\n      // 根节点沿朝向前进 speed*dt（moving/turnSlow 调制），步态相位只随本帧实际水平位移增加\n      const v = speed * moving * turnSlow;\n      const dx = Math.sin(dirYaw) * v * dt;\n      const dz = Math.cos(dirYaw) * v * dt;\n      this._gaitCyc = (this._gaitCyc + Math.hypot(dx, dz) / 0.45) % 1;\n      this.group.position.x += dx;\n      this.group.position.z += dz;\n    } else {\n      // 回滚：旧时间相位 + push*4 位移\n      const v = speed * push * moving * turnSlow;\n      this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n      this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n      this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/SaltatorialLocomotionController.js\n<<<SEARCH>>>\n    spine.forEach((b, i) => {\n      const sign = i % 2 === 0 ? 1 : -1;\n      const amp = 0.06 * (1 - i * 0.2);   // g14：幅度克制，防脊柱扭曲\n      setRotX(b, \"x\", Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving), armed);\n    });\n<<<REPLACE>>>\n    spine.forEach((b, i) => {\n      const sign = i % 2 === 0 ? 1 : -1;\n      const amp = 0.11 * (1 - i * 0.2);   // 相位滞后 0.15（ph），幅度提至肉眼可见的 S 形屈伸\n      setRotX(b, \"x\", Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving), armed);\n    });\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/SaltatorialLocomotionController.js\n<<<SEARCH>>>\n    // 耳（Ear_L/Ear_R）：alert 前竖、relax 后压贴背、侧听微转（骨名缺失则跳过，不抛错）\n    const twist = Math.sin(time * 0.9) * 0.12 * (1 - moving) * (1 - relax);\n    for (const [s, sign] of [[\"L\", -1], [\"R\", 1]]) {\n      const ear = pickBone(boneMap, [`Ear_${s}`, `ear${s}`, `Ear${s}`]);\n      if (!ear) continue;\n      ear.rotation.x = baseRot(ear, \"x\") + alert * 0.55 - relax * 0.7;\n      ear.rotation.y = baseRot(ear, \"y\") + twist * sign;\n    }\n<<<REPLACE>>>\n    // 耳（Ear_L/Ear_R）：alert 前竖、relax 后压贴背、侧听微转（骨名缺失则跳过，不抛错）\n    // 基准只在未起跳帧锁定（armed），防首帧带姿态锁偏；未锁定则跳过本帧\n    const twist = Math.sin(time * 0.9) * 0.18 * (1 - moving) * (1 - relax);\n    for (const [s, sign] of [[\"L\", -1], [\"R\", 1]]) {\n      const ear = pickBone(boneMap, [`Ear_${s}`, `ear${s}`, `Ear${s}`]);\n      if (!ear) continue;\n      const bx = baseRot(ear, \"x\", armed);\n      const by = baseRot(ear, \"y\", armed);\n      if (bx === null || by === null) continue;\n      ear.rotation.x = bx + alert * 0.55 - relax * 0.7;\n      ear.rotation.y = by + twist * sign;\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/SaltatorialLocomotionController.js\n<<<SEARCH>>>\n    // 尾（Tail1/Tail3）：随落地做弹跳\n    const land = smooth(0.81, 0.9, u) * (1 - smooth(0.9, 1.0, u));\n    for (const k of [\"Tail1\", \"Tail2\", \"Tail3\"]) {\n      const b = pickBone(boneMap, [k]);\n      if (!b) continue;\n      b.rotation.x = baseRot(b, \"x\") + Math.sin(u * TAU) * 0.05 + land * 0.1 * moving;\n    }\n<<<REPLACE>>>\n    // 尾（Tail1/Tail3）：随落地做弹跳（幅度放大至肉眼可见，基准只在未起跳帧锁定）\n    const land = smooth(0.81, 0.9, u) * (1 - smooth(0.9, 1.0, u));\n    for (const k of [\"Tail1\", \"Tail2\", \"Tail3\"]) {\n      const b = pickBone(boneMap, [k]);\n      if (!b) continue;\n      const bb = baseRot(b, \"x\", armed);\n      if (bb === null) continue;\n      b.rotation.x = bb + Math.sin(u * TAU) * 0.18 * moving + land * 0.28 * moving;\n    }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/SaltatorialLocomotionController.js",
+    "frontend/js/rabbit.js"
+  ],
+  "diff": "--- a/frontend/js/bio/SaltatorialLocomotionController.js\n+++ b/frontend/js/bio/SaltatorialLocomotionController.js\n@@ -110,25 +110,31 @@\n     }\n     spine.forEach((b, i) => {\n       const sign = i % 2 === 0 ? 1 : -1;\n-      const amp = 0.06 * (1 - i * 0.2);   // g14：幅度克制，防脊柱扭曲\n+      const amp = 0.11 * (1 - i * 0.2);   // 相位滞后 0.15（ph），幅度提至肉眼可见的 S 形屈伸\n       setRotX(b, \"x\", Math.sin(ph * TAU + sign * 0.6) * amp * (0.35 + 0.65 * moving), armed);\n     });\n \n     // 耳（Ear_L/Ear_R）：alert 前竖、relax 后压贴背、侧听微转（骨名缺失则跳过，不抛错）\n-    const twist = Math.sin(time * 0.9) * 0.12 * (1 - moving) * (1 - relax);\n+    // 基准只在未起跳帧锁定（armed），防首帧带姿态锁偏；未锁定则跳过本帧\n+    const twist = Math.sin(time * 0.9) * 0.18 * (1 - moving) * (1 - relax);\n     for (const [s, sign] of [[\"L\", -1], [\"R\", 1]]) {\n       const ear = pickBone(boneMap, [`Ear_${s}`, `ear${s}`, `Ear${s}`]);\n       if (!ear) continue;\n-      ear.rotation.x = baseRot(ear, \"x\") + alert * 0.55 - relax * 0.7;\n-      ear.rotation.y = baseRot(ear, \"y\") + twist * sign;\n+      const bx = baseRot(ear, \"x\", armed);\n+      const by = baseRot(ear, \"y\", armed);\n+      if (bx === null || by === null) continue;\n+      ear.rotation.x = bx + alert * 0.55 - relax * 0.7;\n+      ear.rotation.y = by + twist * sign;\n     }\n \n-    // 尾（Tail1/Tail3）：随落地做弹跳\n+    // 尾（Tail1/Tail3）：随落地做弹跳（幅度放大至肉眼可见，基准只在未起跳帧锁定）\n     const land = smooth(0.81, 0.9, u) * (1 - smooth(0.9, 1.0, u));\n     for (const k of [\"Tail1\", \"Tail2\", \"Tail3\"]) {\n       const b = pickBone(boneMap, [k]);\n       if (!b) continue;\n-      b.rotation.x = baseRot(b, \"x\") + Math.sin(u * TAU) * 0.05 + land * 0.1 * moving;\n+      const bb = baseRot(b, \"x\", armed);\n+      if (bb === null) continue;\n+      b.rotation.x = bb + Math.sin(u * TAU) * 0.18 * moving + land * 0.28 * moving;\n     }\n   },\n };\n\n--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -18,6 +18,9 @@\n // —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\n const LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n \n+// —— rabbit-3/行走回滚开关：置 false 即恢复旧行为（相位按时间推进 + push*4 位移）——\n+const GAIT_BY_DISPLACEMENT = true; // true=相位只随本帧水平位移推进、根节点沿朝向 speed*dt 前进；false=旧时间相位分支\n+\n // —— rabbit-7 回滚开关：置 false 即恢复旧行为（tigerNear 单分支：5m 内停下等候，无分级应激链）——\n const STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n \n@@ -300,9 +303,8 @@\n     this._movingCur += (targetMoving - this._movingCur) * Math.min(dt * 4, 1);\n     const moving = stress === \"FLEE\" ? 1 : this._movingCur;   // FLEE 立即满腾跃曲线（复用 LEAP_CURVE）\n \n-    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n+    // 步态相位推进：GAIT_BY_DISPLACEMENT 时相位只随本帧实际水平位移推进（见下方位移处），此处先取当前相位算腾跃曲线\n     const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n-    this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n     const u = this._gaitCyc;\n     const yaw = Math.atan2(\n       Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n@@ -337,10 +339,22 @@\n     }\n     // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n     const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n-    const v = speed * push * moving * turnSlow;\n-    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n-    this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n-    this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n+    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n+    if (GAIT_BY_DISPLACEMENT) {\n+      // 根节点沿朝向前进 speed*dt（moving/turnSlow 调制），步态相位只随本帧实际水平位移增加\n+      const v = speed * moving * turnSlow;\n+      const dx = Math.sin(dirYaw) * v * dt;\n+      const dz = Math.cos(dirYaw) * v * dt;\n+      this._gaitCyc = (this._gaitCyc + Math.hypot(dx, dz) / 0.45) % 1;\n+      this.group.position.x += dx;\n+      this.group.position.z += dz;\n+    } else {\n+      // 回滚：旧时间相位 + push*4 位移\n+      const v = speed * push * moving * turnSlow;\n+      this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n+      this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n+      this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n+    }\n     // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n     this.group.position.y =\n       groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n",
+  "summary": "PLAN\n1. 诊断：兔已分派Saltatorial，但相位按时间推进、位移push*4脱钩，耳/尾基准未守卫且幅度过小。\n2. rabbit.js：新增GAIT_BY_DISPLACEMENT，根节点沿朝向speed*dt前进，相位只按本帧水平位移/0.45推进。\n3. Saltatorial：耳/尾基准只在未起跳帧锁定，耳侧听与尾落地弹跳幅度放大，脊柱滞后0.15幅度提至可见。\n4. 保留BioEntityMesh的SALTATORIAL_DISPATCH与REAL_BONE_KEYS分派，虎仍走Feline。\n5. 回滚：GAIT_BY_DISPLACEMENT=false恢复旧时间相位+push*4；SALTATORIAL_DISPATCH=false恢复全Feline；REAL_BONE_KEYS=false恢复旧骨键。\n6. 导出签名不变，不新增文件/接口。",
+  "issue": {
+    "id": "rabbit-3",
+    "dimension": "skeleton",
+    "title": "用猫科步态控制器驱动跳跃型兔科，且'竖耳'从未被驱动",
+    "evidence": {
+      "file": "frontend/js/bio/BioEntityMesh.js",
+      "function": "tick",
+      "quote": "FelineLocomotionController.update(this.boneMap, {\n      ...ctx, state: this.currentState, anatomyType: this.anatomyType,"
+    },
+    "why_wrong": "anatomyType 明明传进去了，调用的却是 FelineLocomotionController——猫科是对角线四足小跑，兔科(SALTATORIAL)是后肢主导的三/四连跳，髋-膝-踝三段屈伸幅度、肩肘相位、脊柱屈伸方向完全不同。结果兔子的前肢也在做猫的对角小跑，后肢没有'蓄-蹬-收'。更严重的是 rabbit.js 头部注释承诺'驻足竖耳'，但全文件没有任何耳骨旋转代码，耳廓是 buildInkRabbitDetails 挂上的静态件，永远一个角度——兔科最重要的表情器官(竖耳/压耳/侧听)完全缺失。",
+    "goal": "按解剖类型分派步态控制器，并让耳、尾成为可被行为驱动的表情骨。",
+    "change": {
+      "file": "frontend/js/bio/BioEntityMesh.js + frontend/js/bio/SaltatorialLocomotionController.js",
+      "function": "tick / 新控制器",
+      "approach": "tick 内改为 `const C = this.anatomyType==='SALTATORIAL'?SaltatorialLocomotionController:FelineLocomotionController; C.update(...)`，Feline 分支原样保留以保护虎。新控制器：后肢 hip/knee/ankle 做蓄(-0.5rad)-蹬(+0.9)-收(-0.3)三段，前肢腾空期前伸、落地期支撑；脊柱骨 S 形屈伸并相位滞后 0.15；新增耳骨通道 `earL/earR.rotation.x = base + alert*0.55 - relax*0.7`、`earTwist` 做侧听微转；尾骨随落地做 0.1rad 弹跳。ctx 增加 alert/relax 字段由 rabbit 传入。",
+      "visible_effect": "兔子后肢出现明显的下蹲蓄力再弹射，前肢在腾空时向前并拢；驻足时双耳竖直微微前倾，虎靠近时耳向后压平，安歇时耳贴背——一眼能读出情绪。",
+      "priority": 2,
+      "risk": "中。BioEntityMesh 为虎/兔共用，必须走 anatomyType 分派而非改 Feline 内部；回滚点=删掉分派三元、恢复直接调用 Feline。耳骨名需在 AnatomyRiggingEngine 的 SALTATORIAL 骨骼表中确认存在，缺失时做 `boneMap.earL ?? null` 空值保护。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. rabbit-3: 用猫科步态控制器驱动跳跃型兔科，且'竖耳'从未被驱动。只在当前线上父本 rabbit-g18-mxmf26rq 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/rabbit-g24-mxx7uim8/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g18-mxmf26rq/tiger.html",
+  "createdAt": "2026-12-21T11:53:12.128Z",
+  "finishedAt": "2026-12-21T12:08:37.540Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 5435
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17965
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 19663
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "added": 12,
+      "removed": 6,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 20,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

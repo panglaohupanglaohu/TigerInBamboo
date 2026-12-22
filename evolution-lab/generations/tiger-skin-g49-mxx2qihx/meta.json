@@ -1,0 +1,132 @@
+{
+  "genId": "tiger-skin-g49-mxx2qihx",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-3",
+  "gen": 49,
+  "parent": "tiger-skin-g47-mxm46e3m",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T09:30:07.269Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T09:30:07.274Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T09:30:07.275Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T09:30:07.275Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T09:30:07.276Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T09:39:05.488Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T09:39:05.512Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T09:39:05.515Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 538212,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8889,
+        "prompt_tokens": 29832,
+        "total_tokens": 38721,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 32524,
+      "base": "fresh",
+      "raw": "可见层：tigerSkinV3.js 的 V3 coat 墨线外壳与 outline 着色，不动占位树与解剖映射。\n证据：父本已用 GHOST_FIX_ON 同步 shell 变换，但线宽仍为物体空间定宽，shell 缺 renderOrder/depthWrite 显式设置，OUTLINE_W 未按 ref 标定。\n最小改动：outline 分支按视距补偿线宽，shell 补 renderOrder/depthWrite，OUTLINE_W 改为 0.03*TIGER_V3_K。\n回滚：?tiger=noghost 退回原 shell 变换/排序行为；线宽与 OUTLINE_W 改回原式即恢复。\n验收：待验证——V3 加载完成后近远对比全身贴合无双线、远不碎近不糊。\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst OUTLINE_W = 0.03;\n<<<REPLACE>>>\nconst OUTLINE_W = 0.03 * TIGER_V3_K; // ref 0.03 → 几何单位（回滚：改回 0.03）\n<<<SEARCH>>>\n        #ifdef USE_SKINNING\n        transformed+=normalize(objectNormal)*uOutline*press;\n        #else\n        transformed+=normalize(normal)*uOutline*press;\n        #endif\n<<<REPLACE>>>\n        float dv=-(modelViewMatrix*vec4(transformed,1.0)).z;\n        float dw=clamp(dv*0.055,0.55,2.4);\n        #ifdef USE_SKINNING\n        transformed+=normalize(objectNormal)*uOutline*press*dw;\n        #else\n        transformed+=normalize(normal)*uOutline*press*dw;\n        #endif\n<<<SEARCH>>>\n      if (GHOST_FIX_ON) {\n        shell.position.copy(o.position);\n        shell.quaternion.copy(o.quaternion);\n        shell.scale.copy(o.scale);\n        shell.matrixAutoUpdate = true;\n      }\n<<<REPLACE>>>\n      if (GHOST_FIX_ON) {\n        shell.position.copy(o.position);\n        shell.quaternion.copy(o.quaternion);\n        shell.scale.copy(o.scale);\n        shell.renderOrder = (o.renderOrder || 0) - 1;\n        shell.material.depthWrite = true;\n        shell.matrixAutoUpdate = true;\n      }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -12,7 +12,7 @@\n export const TIGER_V3_URL = new URL('tiger-v3.glb', BASE).href;\n export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)\n const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };\n-const OUTLINE_W = 0.03;\n+const OUTLINE_W = 0.03 * TIGER_V3_K; // ref 0.03 → 几何单位（回滚：改回 0.03）\n // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）\n const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };\n // Old V1 rig rest frames (tiger-local), measured from the shipped rig.\n@@ -92,10 +92,12 @@\n         ${isOutline ? `\n         // 提按顿挫：线宽沿形体起伏，粗处如重按、细处如提笔\n         float press=.35+1.45*lnN(position.zy*1.7+position.x*.9)*lnN(position.yz*4.3+7.);\n+        float dv=-(modelViewMatrix*vec4(transformed,1.0)).z;\n+        float dw=clamp(dv*0.055,0.55,2.4);\n         #ifdef USE_SKINNING\n-        transformed+=normalize(objectNormal)*uOutline*press;\n+        transformed+=normalize(objectNormal)*uOutline*press*dw;\n         #else\n-        transformed+=normalize(normal)*uOutline*press;\n+        transformed+=normalize(normal)*uOutline*press*dw;\n         #endif` : ''}`);\n     if (isOutline) return;\n     shader.fragmentShader = shader.fragmentShader\n@@ -511,6 +513,8 @@\n         shell.position.copy(o.position);\n         shell.quaternion.copy(o.quaternion);\n         shell.scale.copy(o.scale);\n+        shell.renderOrder = (o.renderOrder || 0) - 1;\n+        shell.material.depthWrite = true;\n         shell.matrixAutoUpdate = true;\n       }\n       shell.frustumCulled = false; shell.name = 'tiger-v3-ink-outline'; shell.userData.isOutline = true;\n",
+  "summary": "可见层：tigerSkinV3.js 的 V3 coat 墨线外壳与 outline 着色，不动占位树与解剖映射。\n证据：父本已用 GHOST_FIX_ON 同步 shell 变换，但线宽仍为物体空间定宽，shell 缺 renderOrder/depthWrite 显式设置，OUTLINE_W 未按 ref 标定。\n最小改动：outline 分支按视距补偿线宽，shell 补 renderOrder/depthWrite，OUTLINE_W 改为 0.03*TIGER_V3_K。\n回滚：?tiger=noghost 退回原 shell 变换/排序行为；线宽与 OUTLINE_W 改回原式即恢复。\n验收：待验证——V3 加载完成后近远对比全身贴合无双线、远不碎近不糊。",
+  "issue": {
+    "id": "tiger-skin-3",
+    "dimension": "material",
+    "title": "墨线外壳作为兄弟节点挂上去却不继承原网格的局部变换，线宽也不做屏幕补偿",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "quote": "for (const [o, shell] of outlines) o.parent.add(shell);"
+    },
+    "why_wrong": "shell 只 `shell.bind(o.skeleton, o.bindMatrix)`，从未复制 `o.position/quaternion/scale`。GLB 里 coat 节点只要带任何非单位局部变换（导出器很常见），墨线壳就会整体偏移，出现双线或黑边错位；蒙皮网格尤其明显，因为 bindMatrix 与 shell 自身 matrixWorld 不再一致。另外 `transformed+=normalize(objectNormal)*uOutline*press;` 是物体空间定宽，远处线细成锯齿、贴近看又糊成一团，不符合\"提按顿挫\"的笔意。",
+    "goal": "墨线严格贴轮廓，且线宽在远近之间稳定",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "approach": "① 挂壳时同步变换：`shell.position.copy(o.position); shell.quaternion.copy(o.quaternion); shell.scale.copy(o.scale); shell.renderOrder=(o.renderOrder||0)-1;`（保持兄弟节点，避免 skinned 子节点变换叠加两次）。② 线宽做距离补偿，在 coatMaterial 的 outline 分支里：`float dv=-(modelViewMatrix*vec4(transformed,1.0)).z; transformed+=normalize(objectNormal)*uOutline*press*clamp(dv*0.055,0.55,2.4);`。③ 给 shell 设 `material.depthWrite=true` 并确认 `OUTLINE_W` 以 ref units 标定（当前 0.03 是几何单位，除以 TIGER_V3_K 后实际只有 0.022）。"
+    },
+    "visible_effect": "全身墨线均匀贴合、无错位双线；远看轮廓不碎、近看虎脸不糊，笔触粗细随距离保持同一\"笔锋\"。",
+    "priority": 2,
+    "risk": "低。若原本 coat 节点就是单位变换则视觉无变化；回滚点=删掉三行 copy 即回到现状。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-skin-3: 墨线外壳作为兄弟节点挂上去却不继承原网格的局部变换，线宽也不做屏幕补偿。只在当前线上父本 tiger-skin-g47-mxm46e3m 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-skin-g49-mxx2qihx/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g47-mxm46e3m/tiger.html",
+  "createdAt": "2026-12-21T09:30:07.269Z",
+  "finishedAt": "2026-12-21T09:39:05.515Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 69755
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 7,
+      "removed": 3,
+      "newFile": false
+    }
+  ]
+}

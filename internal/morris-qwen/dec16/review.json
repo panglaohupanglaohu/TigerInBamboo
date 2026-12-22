@@ -1,0 +1,57 @@
+{
+  "MORRIS-01-HEX": {
+    "model": "qwen4-35b-a3b-ultra",
+    "receipt": "chatcmpl-9047b84907434c358ff9f3f6",
+    "review": "退回，逆变换错误及负零",
+    "applied": false,
+    "hashes": {
+      "request.json": "b76b2ae3076bec0f24e3bd7f65e3a4ea336be43545c80a944174da897ced0d21",
+      "response.json": "fc3890d155a907524cafeecd415692cf94d6ee0faeaf1d95a62fa4f4e84efdb6",
+      "candidate.txt": "e8ee576103ca4faac1ebb49ab84feef89deaa8491233b3248ae0b5ab5ce5f278"
+    }
+  },
+  "MORRIS-01-HEX-r1": {
+    "model": "qwen4-35b-a3b-ultra",
+    "receipt": "chatcmpl-a07664ec5fcc4474be2537fc",
+    "review": "退回，cubeRound 未消除负零",
+    "applied": false,
+    "hashes": {
+      "request.json": "e10a0bb6622bddf6d8e8da8e9f6e07a7aa007b553d2dc0a0cc064eb78bf8cbf1",
+      "response.json": "1c87c9271da3e5cccaa652e949c38b6fc3b32baccc110066cf5cd8d0ee29fee1",
+      "candidate.txt": "bf82b5eb238301078811edbe0a3fd2d9a1ee2dd4fb6cb0e1ea552901d75bb7f8"
+    }
+  },
+  "MORRIS-01-HEX-r2": {
+    "model": "qwen4-35b-a3b-ultra",
+    "receipt": "chatcmpl-db32e428574144e0a97f8463",
+    "review": "通过，1875 中心及邻域、溢出测试。独立模块未接实景",
+    "applied": true,
+    "hashes": {
+      "request.json": "fdd655518487afdc8d625d672fb0f48e553d753b4af72a9b1e661e91dea8455b",
+      "response.json": "cf39172dbb95279bbbe40033338126e4596f92d71bd8e5312237ba633c432359",
+      "candidate.txt": "1666e5e8c913a0882a2ec59975a5a66ab214e0d2fbb485abd1aa2fdc2014c675"
+    }
+  },
+  "TREE-UI-01": {
+    "model": "qwen4-35b-a3b-ultra",
+    "receipt": "chatcmpl-453040b179884a468127b772",
+    "review": "退回，宽屏空列、任务分工缺失",
+    "applied": false,
+    "hashes": {
+      "request.json": "e182f2f78ecb75f19ebb299c61c9d65697b5cad583934d78494ecb5037002125",
+      "response.json": "aa80eaa93238391ad6663770b77f6005dbb5787924f773e8ea32924c6181b18b",
+      "candidate.txt": "1aa4fc5f89a6bd4cbc7332aa3c289c64bc09d3f28c33682fe4ab4f94013e32e2"
+    }
+  },
+  "TREE-UI-01-r1": {
+    "model": "qwen4-35b-a3b-ultra",
+    "receipt": "chatcmpl-1b1159312e744e4a8e41b2b1",
+    "review": "通过，学习工坊四卡片、展开、390px 视窗检查。隔离游戏 iframe",
+    "applied": true,
+    "hashes": {
+      "request.json": "3bcde6489575e9c009a447db78789e97604bbfb68ae5077cc8034a6360fd1195",
+      "response.json": "cb9bc4614fcadcb6ac237c6ff5dc745711da0409a13b7ec84d563ab18310e7d3",
+      "candidate.txt": "60f8c8257beea49e4deb11cd0b1b55003625af982c96a18b2e78ec89ee378cc0"
+    }
+  }
+}

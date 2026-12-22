@@ -1,0 +1,61 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "区分规则的证据层级，不推断缺页",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 6,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 1113,
+  "output": 219,
+  "cost_usd": 0.000134,
+  "errors": [],
+  "answered": 6
+ },
+ "decisions": {
+  "module": {
+   "choice": "source",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "dou": {
+   "choice": "source",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "qicai": {
+   "choice": "derived",
+   "confidence": 0.89,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "units": {
+   "choice": "game",
+   "confidence": 0.98,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "roof": {
+   "choice": "source",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "palette": {
+   "choice": "game",
+   "confidence": 0.98,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

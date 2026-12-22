@@ -1,3 +1,6 @@
+import {mountWorkshopFlow} from './workshop-flow.js';
+import {mountGuide} from './workshop-guide.js';
+let setWorkshopStep;
 import {mountObjectBrowser} from './object-browser.js?v=sys-r15';
 import {mountTidalPanel} from '../system-workshop/tidal-panel.js';
 import {mountCapabilityLibrary,classifyCapability,LAYERS,layerInsertionIndex} from './capability-library.js?v=cap-r2';
@@ -10,7 +13,7 @@ import {mountAgentPanel} from './agent-panel.js?v=cap-r1';
 import {mountStylePanel} from './style-panel.js?v=style-r1';
 import {experienceFor} from './agent/orchestrator.js?v=cap-r1';
 import {experienceStore} from './agent/runtime.js?v=sys-r15';
-import {mountSystemTabs} from '../system-workshop/system-tabs.js?v=sys-r18';
+import {mountSystemTabs} from '../system-workshop/system-tabs.js?v=sys-r19';
 import {FOCUS_LAYERS,sceneForFocus} from '../system-workshop/layer-focus.js?v=focus-r1';
 import {buildRecentAdditions,SCENE_NAMES} from '../system-workshop/recent-additions.js?v=recent-r1';
 import {readRows as readExperienceRows} from './agent/experience.js';
@@ -18,7 +21,7 @@ import {renderNodeDetail} from '../system-workshop/catalog-view.js?v=code-r2';
 import {mountCapabilitySidebar,makeDropZone} from '../system-workshop/capability-sidebar.js?v=cap-detail-r1';
 import {mountReacodeShelf} from '../system-workshop/reacode-shelf.js?v=rea-r1';
 import {toast,toneOf} from './ui-toast.js?v=refresh-r10';
-import {mountScenePicker} from '../system-workshop/scene-picker.js?v=growth-r1';
+import {mountScenePicker} from '../system-workshop/scene-picker.js?v=shortcuts-r2';
 import {playtestSceneId,sceneShortName} from './playtest-target.js?v=playtest-r1';
 import {stillFirstSteps,loadPhaseIndex} from './still-first.js?v=still-r1';
 // 能力代码库：直接加载 REACodeRefactoring/src/capabilities/registry.js（学习工坊新增的能力代码，刷新即可用）
@@ -31,7 +34,7 @@ let salvageNote='';
 try{const saved=localStorage.getItem(KEY);if(saved){const raw=JSON.parse(saved);try{recipe=validateRecipe(structuredClone(raw));}catch(first){if(!Array.isArray(raw?.nodes))throw first;const seen=new Set(),dropped=[];raw.nodes=raw.nodes.filter(n=>{const ok=!!n&&CAPABILITIES.some(c=>c.id===n.id)&&!seen.has(n.id)&&typeof n.enabled==='boolean';if(ok)seen.add(n.id);else dropped.push(n?.id||'?');return ok;});recipe=validateRecipe(raw);salvageNote='已恢复保存的管线；'+dropped.length+' 个失效节点已移除（'+dropped.slice(0,4).join('、')+(dropped.length>4?' 等':'')+'）。';}}}catch(e){$('status').textContent='管线恢复失败：'+e.message;}
 function status(message){$('status').textContent=message;}
 if(salvageNote)setTimeout(()=>toast(salvageNote,'warn',5200),1200);
-function request(action,payload){if(!connected&&action!=='connect')return Promise.reject(Error('游戏尚未连接，请等待场景加载'));const timeout=/^(battle\.(probe|preview)|terrain\.rea\.(probe|preview)|mountain\.(probe|preview|commit)|apostles\.look\.(probe|checks|view)|relief\.(probe|preview)|lightlife\.(probe|preview)|building\.(probe|preview|commit))$/.test(action)?90000:10000;return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('场景响应超时'));},timeout);pending.set(id,{resolve,reject,timer});$('game').contentWindow.postMessage({type:'tm.pipeline.command',id,action,payload},location.origin);});}
+function request(action,payload){if(!connected&&action!=='connect')return Promise.reject(Error('游戏尚未连接，请等待场景加载'));const timeout=/^(battle\.(probe|preview)|terrain\.rea\.(probe|preview)|mountain\.(probe|preview|commit)|apostles\.look\.(probe|checks|view)|relief\.(probe|preview)|lightlife\.(probe|preview)|building\.(probe|preview|commit)|scenes\.sample|shore\.audit|quarter\.preview|scenes\.focus)$/.test(action)?90000:10000;return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('场景响应超时: '+action));},timeout);pending.set(id,{resolve,reject,timer});$('game').contentWindow.postMessage({type:'tm.pipeline.command',id,action,payload},location.origin);});}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('game').contentWindow||e.data?.type!=='tm.pipeline.reply')return;const entry=pending.get(e.data.id);if(!entry)return;clearTimeout(entry.timer);pending.delete(e.data.id);e.data.error?entry.reject(Error(e.data.error)):entry.resolve(e.data.result);});
 function change(fn){undo.push(structuredClone(recipe));redo.length=0;fn();recipe.discovered=CAPABILITIES.filter(c=>c.scanned&&recipe.nodes.some(n=>n.id===c.id));recipe.code=codeMetaOf(recipe);render();}
 function button(text,fn,label){const b=document.createElement('button');b.textContent=text;if(label)b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();fn();};return b;}
@@ -99,14 +102,18 @@ agentPanel=mountAgentPanel({host:document.querySelector('.agent'),request,getRec
 agentPanel.generate=()=>document.querySelector('.agent-actions .primary')?.click();
 const quarters=mountTidalPanel({request,status,focus:id=>scenePicker.focus(id)});
 learning=mountLearningWorkshop({
- growth:{request,refresh:()=>scenePicker.refresh(),onQuarter:id=>{learning.showScene();tabs.set('scene');return quarters.preview(id);},onPreview:async item=>{
+ growth:{request,refresh:()=>scenePicker.refresh(),onQuarter:(id,kind)=>{setWorkshopStep?.('live');learning.showScene();tabs.set('scene');return quarters.preview(id,kind);},onPreview:async item=>{
   const {scene,layer}=item;
   if(views[layer]?.agent.current())throw Error('请先处理该层正在预览的候选');
   await scenePicker.focus(scene);
-  if(!await waitFor(()=>!!views[layer],20000)||window.__tmCurrentScene!==scene)throw Error('场景或工坊未就绪');
+  // Scene focus may mount a tier and start an automatic scan on its Worker.
+  if(!await waitFor(()=>views[layer] && !views[layer].isBusy?.(),90000))throw Error('等待工坊加载或扫描超时');
+  if(window.__tmCurrentScene!==scene)throw Error('目标场景已切换，请重新选择');
+  if(views[layer].agent.current())throw Error('请先处理该层正在预览的候选');
   const result=await views[layer].generate(item);
   if(!result?.previewed||result.preview?.ok===false)throw Error(result?.preview?.reason||'预览未得到回执');
   learning.showScene();
+  setWorkshopStep?.('compose');
   tabs.set(layer==='object'?'object':'scene');
   status(`已复用「${item.recipe.name}」预览 · 未写入，可对照或放弃`);
  }},
@@ -119,7 +126,7 @@ learning=mountLearningWorkshop({
  getDemand:()=>{const out=recipe.nodes.map(n=>CAPABILITIES.find(c=>c.id===n.id)).filter(c=>c&&!SCENE_EXEC(c)).map(c=>({id:c.id,name:c.name,clips:sceneClips(c),reason:'场景管线里已有这个节点，但没有执行适配'})),seen=new Set(out.map(d=>d.id));
   for(const k of['planet','object','gscene','battle','mountain','fx','apostles-terrain','relief','lightlife']){let pipe=null;try{pipe=JSON.parse(localStorage.getItem('tm.'+k+'.pipeline.v2')||'null');}catch{}for(const n of pipe?.nodes||[]){if(!n.pending||seen.has(n.id))continue;seen.add(n.id);out.push({id:String(n.id),name:n.name||String(n.id),clips:[],reason:'「'+k+'」管线里有这个节点，但还没有执行适配'});}}return out;},
  // 能力树「目标路径」：切到系统工坊对应场景，把这条路径上的能力整组放进它的专用管线
- onUseGoal:async g=>{learning.showScene();const scene={mountain:'citadel'}[g.id],view={mountain:'mountain'}[g.id];if(!scene)return status('这个目标还没有专用管线。');tabs.set('scene');const sel=$('scene');if(window.__tmCurrentScene!==scene){if(![...sel.options].some(o=>o.value===scene))return status('游戏场景列表还没加载完，稍后再点。');sel.value=scene;sel.dispatchEvent(new Event('change'));}for(let i=0;i<200&&!views[view];i++)await new Promise(r=>setTimeout(r,100));if(!views[view])return status('专用管线还没挂载，请稍后重试。');const sf=stillFirstSteps(g.needs,await loadPhaseIndex());for(const n of sf.steps)dropInto('scene',n.id);const ns=sf.phases.filter(p=>p==='still').length;status('已把「'+g.name+'」的 '+g.needs.length+' 个能力按先静后动放进管线（静 '+ns+' → 动 '+(sf.steps.length-ns)+'）：点 ▶ 执行管线。');},
+ onUseGoal:async g=>{setWorkshopStep?.('compose');learning.showScene();const scene={mountain:'citadel'}[g.id],view={mountain:'mountain'}[g.id];if(!scene)return status('这个目标还没有专用管线。');tabs.set('scene');const sel=$('scene');if(window.__tmCurrentScene!==scene){if(![...sel.options].some(o=>o.value===scene))return status('游戏场景列表还没加载完，稍后再点。');sel.value=scene;sel.dispatchEvent(new Event('change'));}for(let i=0;i<200&&!views[view];i++)await new Promise(r=>setTimeout(r,100));if(!views[view])return status('专用管线还没挂载，请稍后重试。');const sf=stillFirstSteps(g.needs,await loadPhaseIndex());for(const n of sf.steps)dropInto('scene',n.id);const ns=sf.phases.filter(p=>p==='still').length;status('已把「'+g.name+'」的 '+g.needs.length+' 个能力按先静后动放进管线（静 '+ns+' → 动 '+(sf.steps.length-ns)+'）：点 ▶ 执行管线。');},
  // 学习工坊里的「加入管线」全部走系统工坊同一条全能路由（跨层切工坊、子管线等挂载、排队串行、结果浮动提示），先切回系统工坊让人看到落点
  onUseExecutable:x=>{learning.showScene();return routeActivate({id:x.id,name:x.name,tier:x.tier});},
  onUseCombination:async d=>{
@@ -127,7 +134,7 @@ learning=mountLearningWorkshop({
   // 先静后动：一组能力进管线前，静态能力排在动态能力前面（同层保持原顺序）
   d={...d,steps:stillFirstSteps(d.steps,await loadPhaseIndex()).steps};
   if(d.steps.length&&(d.tier!=='scene'||d.steps.every(st=>sceneRoutable(st.id)))&&!d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id))){await routeActivate({set:d.steps,name:d.name,tier:d.tier});const goal=d.name+'：'+d.contract+'；验收：'+d.accept;if(d.tier!=='scene'&&views[d.tier]?.setGoal)views[d.tier].setGoal(goal);else if(d.tier==='scene')change(()=>{recipe.goal=goal;});return true;}
-  tabs.set(d.tier);const generic=d.tier==='scene'&&d.steps.length&&d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id));
+  setWorkshopStep?.("compose");tabs.set(d.tier);const generic=d.tier==='scene'&&d.steps.length&&d.steps.every(step=>gsceneCaps.some(cap=>cap.id===step.id));
   if(generic&&!views.gscene){status('请先选择书店镇等通用场景，再加入材质组合。');return false;}
   if(d.tier!=='scene'){for(let i=0;i<100&&!views[d.tier];i++)await new Promise(r=>setTimeout(r,50));if(!views[d.tier]){status('工坊尚未加载，请重试。');return false;}}
   dropSet(d.tier,{set:d.steps,name:d.name});const goal=d.name+'：'+d.contract+'；验收：'+d.accept;
@@ -148,7 +155,7 @@ const BATTLE_SCENE_IDS=new Set(FOCUS_LAYERS.battle.scenes);const MOUNTAIN_SCENE_
 const sidebar=mountCapabilitySidebar($('capability-sidebar'),{sceneLayers:LAYERS,getTier:()=>tabs?.tier||initialTier||'scene',
  sources:{scene:()=>[...CAPABILITIES.filter(SCENE_EXEC).map(c=>({id:c.id,name:c.name,description:c.description,group:classifyCapability(c)[0],clips:sceneClips(c),modules:(c.provenance?.modules||[]).map(m=>m.path)})),...gsceneCaps.map(c=>({...c,id:c.id,name:c.name+'（通用场景）',description:c.does,group:c.domain==='atmosphere'?'light':'world'})),...battleCaps.map(c=>({...c,name:c.name+'（战役）',description:c.does,group:'combat',domain:'battle'})),...mountainCaps.map(c=>({...c,name:c.name+'（山形）',description:c.does,group:'terrain',domain:'mountain'})),...fxCaps.map(c=>({...c,name:c.name+'（表现层）',description:c.does,group:{campaign:'combat',camera:'world','water-effects':'water','ui-decoration':'effects',tools:'foundation'}[c.line]||'world',domain:'fx'})),...lightlifeCaps.map(c=>({...c,name:c.name+'（光影与生命）',description:c.does,group:'light',domain:'lightlife'})),...apostlesCaps.map(c=>({...c,name:c.name+'（十二门徒地形）',description:c.does,group:'terrain',domain:'apostles-terrain'})),...reliefCaps.map(c=>({...c,name:c.name+'（地貌管线）',description:c.does,group:'terrain',domain:'relief'})),...buildingCaps.map(c=>({...c,name:c.name+'（建筑）',description:c.does,group:'building',domain:'building'}))],
   planet:()=>planetCaps,object:()=>objectCaps},
- onOpen:item=>{if(item.tier==='scene'){if(item.node)renderNodeDetail($('inspector'),item.node,{openSource});else{const n=recipe.nodes.find(x=>x.id===item.id);if(n){selected=n.id;render();}else status(item.name+'：双击或拖进中间的场景管线。');}}else views[item.tier]?.showDetail(item.node||{id:item.id,exec:'code',title:item.name,text:item.desc,date:'',code:[item.id]});},
+ onOpen:item=>{setWorkshopStep?.("compose");if(item.tier==='scene'){if(item.node)renderNodeDetail($('inspector'),item.node,{openSource});else{const n=recipe.nodes.find(x=>x.id===item.id);if(n){selected=n.id;render();}else status(item.name+'：双击或拖进中间的场景管线。');}}else views[item.tier]?.showDetail(item.node||{id:item.id,exec:'code',title:item.name,text:item.desc,date:'',code:[item.id]});},
  onActivate:d=>routeActivate(d),
  // 扫描能力库：新封装的能力代码登记成场景管线可执行节点
  onScan:codeCaps=>{try{registerCodeCapabilities(CAPABILITIES,codeCaps);codeLibraryError='';}catch(e){status('能力代码登记失败：'+e.message);}}});
@@ -180,6 +187,7 @@ async function ensureSceneHome(ids){
 let routeChain=Promise.resolve();
 function routeActivate(d){const run=routeChain.then(()=>routeActivateNow(d)).catch(e=>{console.error(e);toast('加入「'+(d.name||d.id)+'」失败：'+e.message,'bad',4200);});routeChain=run;return run;}
 async function routeActivateNow(d){
+  setWorkshopStep?.("compose");
   const ids=d.set?d.set.map(x=>x.id):[d.id];
   let target=d.tier||d.into||'scene';
   if(target!=='scene'&&!d.set&&sceneRoutable(d.id))target='scene';
@@ -357,8 +365,10 @@ tabs=mountSystemTabs({learning,initial:initialTier,request,isConnected:()=>conne
  planet:()=>import('../system-workshop/planet-workshop.js?v=contract-r1').then(m=>{views.planet=m.mountPlanetWorkshop({host:$('planet-workshop'),sideHost:$('viewer-side'),request,reloadGame,onConnect,isConnected:()=>connected,lookAt:(lon,lat)=>tabs.lookAt(lon,lat),openSource,status});if(connected)views.planet.scan();else onConnect.push(()=>views.planet.scan());}),
  object:()=>import('../system-workshop/object-workshop.js?v=contract-r1').then(m=>{const w=views.object=m.mountObjectWorkshop({host:$('object-workshop'),sideHost:$('viewer-side'),request,openSource,status});if(connected)w.scan();else onConnect.push(()=>w.scan());}),
 }});
+setWorkshopStep=mountWorkshopFlow(tabs);
+mountGuide();
 $('open-radar-btn')?.addEventListener('click',()=>window.dispatchEvent(new Event('tm.learning.radar')));
-window.addEventListener('tm.system.focus',e=>{const t=e.detail?.tier;if(t&&tabs)tabs.set(t);});
+window.addEventListener('tm.system.focus',e=>{const t=e.detail?.tier;if(t&&tabs){setWorkshopStep?.("compose");tabs.set(t);}});
 // mountSystemTabs 的 set() 在返回前同步触发 onTier→sidebar.render()，那时 tabs 还没赋值、getTier() 落到 hash（#mountain 等直达）会渲染空侧栏；赋值完成后补一次渲染。
 sidebar.render();
 

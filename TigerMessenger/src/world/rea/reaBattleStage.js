@@ -23,6 +23,8 @@ const SKIP = /tram|rail|wire|cable|catenary|pine|tree|shrub|leaf|leaves|bush|flo
 // 2026-11-29：可走街面白名单——SKIP 里的 tree 会误中 s·tree·t、ring 会误中 ring-street，圣城旧城内外环街 / 放射街 / 轴街都没采到，
 // 龙纛甲士按下面的老地面画、埋在街面下约 5 m（观战镜头里只看到矛尖）。只放行街面本身，街边填充房 / 灯 / 机位照旧跳过
 const WALK_STREET = /(?:ring|axial|radial|wing|waterfront|public|side|cross)-streets?(?:-\d+)?$/i;   // 只看网格自己的名字
+const ROAD=/(?:^|[-_ ])(?:roads?|streets?|avenue|alley|lanes?|paving|pavement|walkway|boardwalk|promenade|footpath|path|stairs?|steps?|tread|landing|quay|walk-bridge)(?:$|[-_ ])/i;
+const roadMesh=o=>(ROAD.test(o.name)||WALK_STREET.test(o.name))&&!/post|rail|bar-|pillar|pier-|wall|roof|house|lamp|tree(?!t)/i.test(o.name);
 const HOUSE = /house|hall|temple|shrine|pavilion|hut|tower|gate|building|roof|tea/i;
 
 // 大网格（星球表面等）只截出离舞台中心 r 以内的三角形，做一个临时世界坐标网格给射线用（原网格不动）
@@ -96,7 +98,44 @@ export class ReaBattleStage {
       visualOffset: (x, z) => { const c = this.index.cellAt(x, z); if (!c) return 0; const top = this.world.top(c); if (!top) return 0;
         // R36（只在作战计划打开 footing 且拱洞已挖空时）：站在洞底的人按洞底的实景高度画——细网格采的是拱顶，照旧算会把人画进拱里 / 地下
         if (this.archesOn && this.footing) { const a = this.archByCell?.get(c.id); if (a) { const u = this.#unitAt(x, z); if (u && (u.navFloor ?? top) < top) return a.groundY - u.navFloor * levelHeight; } }
-        const f = this.fineAt(x, z), ty0 = f ?? this.trueY.get(c.id), e = this.exactAt?.(x, z), ty = e != null && ty0 != null && Math.abs(e - ty0) < 0.75 ? e : ty0; return ty == null ? 0 : ty - top * levelHeight; },
+        // 2026-12-19 用户截图「蓝色士兵悬空」：fine（细网格四角）与 exact（精确点）冲突时原逻辑按
+        // 0.75 容差拒绝 exact、采用 fine——但崖脚位置 fine 采到的是旁边高岩顶，exact 才是脚下真地面，
+        // 容差把正确答案拒之门外，兵被画在岩顶高度悬在半空。冲突时改按「谁离格心高 trueY 近用谁」：
+        // 崖脚 → exact 近 trueY（低）胜出；头顶步行桥 → fine 近 trueY（街面）胜出，原防桥洞意图不变。
+        const f = this.fineAt(x, z), cellY = this.trueY.get(c.id), e = this.exactAt?.(x, z);
+        let ty;
+        if (e != null && f != null) {
+          if (Math.abs(e - f) < 0.75) ty = e;
+          else if (cellY != null) ty = Math.abs(e - cellY) <= Math.abs(f - cellY) ? e : f;
+          else ty = f;
+        } else if (e != null) {
+          // 只有精确命中时：与格心高差超过一层半就不可信（桥下 / 崖沿），退回格心高
+          ty = cellY != null && Math.abs(e - cellY) <= this.L * 1.5 ? e : (cellY ?? e);
+        } else ty = f ?? cellY;
+        if (ty == null) return 0;
+        // 2026-12-19 复验收尾：单位行走/跨格时逻辑 y 会偏离 cell 顶高（top·levelHeight），
+        // 原式按格顶高折算画位，偏差原样残留成悬空/陷地（实测残差恰等于 u.y−top·lh）。
+        // 画的就是脚下那点地，直接锚到单位自身逻辑高度：drawn = u.y + (ty − u.y) = ty，脚贴实景地面。
+        // 船上（u.y 是船高）与坠落（悬空动画）状态除外，退回格顶高折算；旗/弹等无单位坐标精确匹配，亦走旧路径。
+        const u = this.#unitAt(x, z);
+        if (u && !u.onBoat && !u.fall && !u.dead) return ty - u.y;
+        return ty - top * levelHeight; },
+
+    };
+    // Mounted effects are rendered on the sampled surface. Test them in the
+    // same coordinates, preserving built/covered voxels for multi-level sites.
+    this.view.riderSegmentClear=(a,b)=>{
+      const count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)/.05));
+      for(let i=0;i<=count;i++){
+        const t=i/count,x=a.x+t*(b.x-a.x),z=a.z+t*(b.z-a.z),y=a.y+t*(b.y-a.y);
+        if(!Number.isFinite(x+y+z))return false;
+        const c=this.index.cellAt(x,z);
+        if(!c)continue;
+        if(this.houseCells.has(c.id)||this.world.topIsBuilt(c)||this.archByCell?.has(c.id)){
+          if(this.world.isSolid(c,Math.floor(y/this.L)+1))return false;
+        }else if(y<(this.exactAt(x,z)??this.trueY.get(c.id)??0))return false;
+      }
+      return true;
     };
     this.battle = new Battle(this.view);
     this.battle.hud.style.top = '128px';
@@ -129,7 +168,7 @@ export class ReaBattleStage {
       const big = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > radius;
       for (let p = o; p; p = p.parent) if ((!p.visible && !p.userData.distanceCulled) || p.userData.reaBattleStage || p.userData.reaIgnore) return;   // reaIgnore：远征大船等临时物体   // 不采别的战场舞台里的船 / 兵
       const path = `${o.name}<${o.parent?.name || ''}`;
-      if (SKIP.test(path) && !WALK_STREET.test(o.name)) return;
+      if (SKIP.test(path) && !roadMesh(o)) return;
       // 2026-11-10 用户截图「红袍为何站在空中」：圣城双层轨桥 / 高架被采成了地面。一格 8 m 只取格心一个高度，
       // 格心落在桥面上 → 整格都是桥面高 → 站在格子靠桥外那部分的兵就悬在半空。桥 / 高架不是战场地面，不采。
       // 步行桥（independent-short-walk-bridge 等可走的桥面）要采样进导航；轨桥 / 高架仍跳过
@@ -152,7 +191,7 @@ export class ReaBattleStage {
     const R2 = (radius / this.scale + 2) ** 2;
     for (const o of meshes) {
       const g = o.geometry, pos = g.attributes.position, ix = g.index?.array, n = ix ? ix.length : pos.count, oi = objs.push(o) - 1;
-      isHouse[oi] = !!houseFilter && houseFilter.test(`${o.name}<${o.parent?.name || ''}<${o.parent?.parent?.name || ''}`);
+      isHouse[oi] = !roadMesh(o) && !!houseFilter && houseFilter.test(`${o.name}<${o.parent?.name || ''}<${o.parent?.parent?.name || ''}`);
       m.copy(o.matrixWorld);
       const flip = m.determinant() < 0 ? -1 : 1;   // R34：镜像物体的三角形绕序反过来
       for (let i = 0; i < n; i += 3) {
@@ -196,14 +235,15 @@ export class ReaBattleStage {
       }
       return out.sort((p, q) => q.y - p.y);
     };
-    let land = 0, maxLv = 0, rays = 0; const houses = []; this.trueY = new Map();
+    let land = 0, maxLv = 0, rays = 0; const houses = []; this.trueY = new Map(); this.roads=new Set();this.houseCells=new Set();
     for (const c of this.grid.cells) {
       const hit = heightAt(c.cx, c.cz); rays++;
       if (!hit) continue;
       if (hit.y * this.scale < 0.25) continue;                         // 实景高出海面不到 25 cm = 海
       const lv = Math.min(MAX_LEVEL, Math.max(1, Math.round(hit.y / this.L)));   // 露出海面的地至少 1 层（苔庭这种低岛）
       this.world.fill(c, lv, { rock: true }); land++; maxLv = Math.max(maxLv, lv); this.trueY.set(c.id, hit.y);
-      if (hit.house) houses.push({ c, lv });
+      if(roadMesh(hit.object))this.roads.add(c.id);
+      if (hit.house) {this.houseCells.add(c.id);houses.push({ c, lv });}
     }
     this.sampleTris = nt / 10;
     // 2026-11-29 画单位用的精确地面高：细网格 4 m 一格，窄的抬高街面（圣城旧城内环街，宽约 3 m、比广场高 3.6 m）会被漏掉 → 人埋进街面。
@@ -312,7 +352,7 @@ export class ReaBattleStage {
     if (Math.max(a, b, c, d) - Math.min(a, b, c, d) > this.L * 1.5) return Math.max(...[[a, (1 - u) * (1 - v)], [b, u * (1 - v)], [c, (1 - u) * v], [d, u * v]].sort((p, q) => q[1] - p[1]).slice(0, 1).map((p) => p[0]));   // 跨崖：取最近角，不在崖面上插值
     return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
   }
-  start() { this.battle.start(this.world); this.running = true; this.warpMaterials(); return this; }
+  start(options) { this.battle.start(this.world,options); this.running = true; this.warpMaterials(); return this; }
   stop() { this.battle.stop(); this.running = false; }
   update(dt) { if (this.running) { this.battle.update(Math.min(dt, 0.1)); this.#updateSmoke(Math.min(dt, 0.1)); this.warpMaterials(); } }
   /** 真烟：vendor Smoke 挂在舞台 anchor 下（卡片位置在 REA 局部坐标，warpMaterials 负责贴球）。失败则退回空桩，战斗照打。 */
@@ -376,5 +416,5 @@ export class ReaBattleStage {
       }
     });
   }
-  dispose() { this.stop(); this.view.smoke?.dispose?.(); this.anchor.removeFromParent(); this.battle.hud?.remove(); }
+  dispose() { this.stop(); this.riderMaterials?.forEach(m=>m.dispose());this.riderMaterials?.clear(); this.view.smoke?.dispose?.(); this.anchor.removeFromParent(); this.battle.hud?.remove(); }
 }

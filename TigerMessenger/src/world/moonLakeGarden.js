@@ -1,3 +1,4 @@
+import {createCreekPine} from '../assets/creekPine.js';
 import * as T from 'three';
 import {createMoonLakeCompanionPine} from '../assets/moonLakePineCompanions.js';
 import {mergeStaticGroup} from './geometryMerge.js';
@@ -18,9 +19,14 @@ export function createMoonLakeGarden(lakeGroup,{planetRadius=160,surfaceHeightAt
  const root=new T.Group();root.name='moon-lake-oskar-natural-garden';lakeGroup.add(root);
  let sampler=surfaceHeightAt;const sampleCache=new Map();
  const height=(x,z)=>{const key=x.toFixed(5)+','+z.toFixed(5);if(sampleCache.has(key))return sampleCache.get(key);const v=sampler?sampler(x,z):Math.sqrt((planetRadius+.6)**2-x*x-z*z)-(planetRadius+.78);const y=typeof v==='number'?v:v?.height,result=Number.isFinite(y)?y:null;sampleCache.set(key,result);return result;};
- const report={version:4,readabilityRevision:4,target:'greg-moon-target-v2.png',layout:'Greg four NEW individually authored2/4/5/6; lean left clears floating crescent, smaller rear spread, low left windswept, right foreground arching; original ancient pine and forest retained separately',originalLakeChanged:false,originalPineChanged:false,originalForestChanged:false,moonChanged:false,surface:surfaceHeightAt?'caller-final-local-surface':'source-analytic-sphere',navigationVerified:false,sites:[],rejected:[],groundcover:[],draws:0,triangles:0};
+ const report={version:4,readabilityRevision:4,target:'greg-moon-target-v2.png',layout:'Greg four NEW individually authored2/4/5/6; lean left clears floating crescent, smaller rear spread, lower left Tiger in Bamboo creek pine, right foreground arching; original ancient pine and forest retained separately',originalLakeChanged:false,originalPineChanged:false,originalForestChanged:false,moonChanged:false,surface:surfaceHeightAt?'caller-final-local-surface':'source-analytic-sphere',navigationVerified:false,sites:[],rejected:[],groundcover:[],draws:0,triangles:0};
  const trees=[],colliders=[],owners=[],plantings=[];
- for(const s of sites){const model=createMoonLakeCompanionPine({role:s.role}),y=height(s.x,s.z),radius=model.report.rootRadius;
+ for(const s of sites){
+  const y=height(s.x,s.z);
+  const model=s.role==='windswept'&&y!==null
+    ?createCreekPine((x,z)=>(height(s.x+x,s.z+z)??y)-y)
+    :createMoonLakeCompanionPine({role:s.role});
+  const radius=model.report.rootRadius;
   const probes=[[s.x,s.z],[s.x+radius,s.z],[s.x-radius,s.z],[s.x,s.z+radius],[s.x,s.z-radius]].map(([x,z])=>height(x,z));
   const pathGap=Math.hypot(s.x,s.z)-radius-4.7;
   if(y===null||probes.some(p=>p===null)||Math.max(...probes)-Math.min(...probes)>.65||pathGap<.7){report.rejected.push({id:s.id,reason:'missing/steep support or root intrudes ring',probes,pathGap});model.dispose();continue;}

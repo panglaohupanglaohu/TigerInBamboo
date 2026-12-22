@@ -1,0 +1,272 @@
+{
+  "genId": "plants-dialog-g10-mxmgkoq3",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-1",
+  "gen": 10,
+  "parent": "plants-dialog-g9-mxmehdtt",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T23:12:02.091Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T23:12:02.093Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T23:12:02.094Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-13T23:12:02.094Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T23:29:00.509Z",
+      "msg": "patch apply failed (父代原文): frontend/js/plants.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-13T23:32:27.315Z",
+      "msg": "retry 2 after error"
+    },
+    {
+      "t": "2026-12-13T23:35:09.174Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T23:35:09.246Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T23:35:09.250Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 1018414,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 35510,
+        "completion_tokens": 100034,
+        "total_tokens": 135544,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 94763
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 10,
+      "reasoning_chars": 307736,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 根因：穗材质 `uLag=0.50` 与茎 `lag=0` 相位差，弯摆时穗相对茎顶错位可达 ~0.23m；且穗基部 flutter/微抖不门控，贴茎端也被抖脱 →「断开一截」。\n2. 修法①：穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致。\n3. 修法②：新增顶点属性 `aPlumeW`（茎顶以下=0、穗尖=1）门控 flutter 与穗缘微抖，基部刚性随茎。\n4. 修法③：新增「插入塞」光杆圆柱下插茎顶 `PLUME_INSERT=0.10m` 实体重叠，杜绝静态断口（蓬松穗/远景锥台都加）。\n5. 回滚：`config.plants.plumeFollow=false`（或 `PLUME_FOLLOW_DEFAULT=false`）退回旧 lag0.5/不门控；g9 cacheKeySafe、g8 风场、叶滞后、竹子、老虎、dialog.js 均不动。\n6. 仅改 frontend/js/plants.js。\n7. 待验证：本环境无运行工具，120s 零报错+帧率+近景截图须在有工具处实测，我不虚报完成。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n<<<REPLACE>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n// ---- 穗头—茎顶衔接（监工最高优先级）：含回滚开关 ----\n// 回滚：config.plants.plumeFollow = false（或把 PLUME_FOLLOW_DEFAULT 改为 false）→\n//       穗头退回旧「滞后 0.5s、flutter 不门控」，会复现穗头与茎顶脱节；正常验收必须保持 true。\nconst PLUME_FOLLOW_DEFAULT = true; // true=穗头刚性跟随茎顶；false=旧滞后行为（会脱节）\nconst PLUME_INSERT = 0.10;         // 穗头基部向下插入茎顶深度（米）：实体重叠，杜绝静态断口\nconst PLUME_TIP_SPAN = 0.30;       // 茎顶以上风抖门控渐变高度（米）：aPlumeW 由 0 升到 1\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n<<<END>>>\n<<<SEARCH>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n<<<REPLACE>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\nlet _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\n<<<END>>>\n<<<SEARCH>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n<<<REPLACE>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n    // 穗头随茎顶开关（回滚点）：config.plants.plumeFollow=false 切回旧「滞后0.5s、会脱节」\n    this.plumeFollow = this.config.plants?.plumeFollow ?? PLUME_FOLLOW_DEFAULT;\n<<<END>>>\n<<<SEARCH>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n<<<REPLACE>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n<<<END>>>\n<<<SEARCH>>>\n  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n  _reedPlume(rand, h, m, geos) {\n    const axisH = 0.34;\n    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n    const baseY = axisY - axisH / 2;\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n    ag.translate(0, axisY, 0);\n    if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n    ag.applyMatrix4(m);\n    geos.push(ag);\n    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n    const up = new THREE.Vector3(0, 1, 0);\n    const dir = new THREE.Vector3();\n    const q = new THREE.Quaternion();\n    const rot = new THREE.Matrix4();\n    for (let i = 0; i < nB; i++) {\n      const t = (i + 0.5) / nB;\n      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n      const yB = baseY + t * axisH;\n      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n      bg.translate(0, len / 2, 0);\n      q.setFromUnitVectors(up, dir);\n      rot.makeRotationFromQuaternion(q);\n      bg.applyMatrix4(rot);\n      bg.translate(0, yB, 0);\n      if (this.reedWind) writeReedFlex(bg, 'plume', h);\n      bg.applyMatrix4(m);\n      geos.push(bg);\n      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n      if (this.reedWind) writeReedFlex(sg, 'plume', h);\n      sg.applyMatrix4(m);\n      geos.push(sg);\n    }\n  }\n<<<REPLACE>>>\n  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n  _reedPlume(rand, h, m, geos) {\n    const axisH = 0.34;\n    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n    const baseY = axisY - axisH / 2;\n    // ⓪ 插入塞：光杆圆柱向下延伸 PLUME_INSERT 插进茎顶内部，与茎实体重叠 → 静态无断口；\n    //    无细枝不会穿出茎壁。茎顶以下 aPlumeW=0，风摆时完全随茎顶走、不脱节。\n    const plugH = PLUME_INSERT + 0.05;\n    const plug = new THREE.CylinderGeometry(0.006, 0.010, plugH, 4);\n    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n    writePlumeW(plug, h);\n    plug.applyMatrix4(m);\n    geos.push(plug);\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n    ag.translate(0, axisY, 0);\n    if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n    writePlumeW(ag, h);\n    ag.applyMatrix4(m);\n    geos.push(ag);\n    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n    const up = new THREE.Vector3(0, 1, 0);\n    const dir = new THREE.Vector3();\n    const q = new THREE.Quaternion();\n    const rot = new THREE.Matrix4();\n    for (let i = 0; i < nB; i++) {\n      const t = (i + 0.5) / nB;\n      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n      const yB = baseY + t * axisH;\n      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n      bg.translate(0, len / 2, 0);\n      q.setFromUnitVectors(up, dir);\n      rot.makeRotationFromQuaternion(q);\n      bg.applyMatrix4(rot);\n      bg.translate(0, yB, 0);\n      if (this.reedWind) writeReedFlex(bg, 'plume', h);\n      writePlumeW(bg, h);\n      bg.applyMatrix4(m);\n      geos.push(bg);\n      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n      if (this.reedWind) writeReedFlex(sg, 'plume', h);\n      writePlumeW(sg, h);\n      sg.applyMatrix4(m);\n      geos.push(sg);\n    }\n  }\n<<<END>>>\n<<<SEARCH>>>\n  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n  _reedPlumeLegacy(h, m, geos) {\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n    pg.applyMatrix4(m);\n    geos.push(pg);\n  }\n<<<REPLACE>>>\n  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n  _reedPlumeLegacy(h, m, geos) {\n    // 插入塞：与蓬松穗同一衔接逻辑，远景 LOD 回退时穗头也不脱节\n    const plugH = PLUME_INSERT + 0.05;\n    const plug = new THREE.CylinderGeometry(0.008, 0.012, plugH, 5);\n    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n    writePlumeW(plug, h);\n    plug.applyMatrix4(m);\n    geos.push(plug);\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n    writePlumeW(pg, h);\n    pg.applyMatrix4(m);\n    geos.push(pg);\n  }\n<<<END>>>\n<<<SEARCH>>>\n/**\n * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。\n<<<REPLACE>>>\n/**\n * 写 attribute aPlumeW：穗头风抖/微颤的「离茎顶高度」门控权重。\n * 0=茎顶及以下（插入段，完全随茎顶弯摆，绝不脱节）；1=穗尖（自由摆动+细碎抖动）。\n * 必须在 geometry 仍处于竿身局部坐标系（竿基=原点、竿顶 y=h）时调用，与 writeReedFlex 同址。\n */\nfunction writePlumeW(g, h, span = PLUME_TIP_SPAN) {\n  const pos = g.attributes.position;\n  if (!pos) return g;\n  const n = pos.count;\n  let a = g.attributes.aPlumeW;\n  if (!a || a.count !== n) {\n    a = new THREE.BufferAttribute(new Float32Array(n), 1);\n    g.setAttribute('aPlumeW', a);\n  }\n  const s = span > 1e-5 ? span : 1e-5;\n  for (let i = 0; i < n; i++) {\n    a.setX(i, Math.min(1, Math.max(0, (pos.getY(i) - h) / s)));\n  }\n  a.needsUpdate = true;\n  return g;\n}\n\n/**\n * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。\n<<<END>>>\n<<<SEARCH>>>\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n<<<REPLACE>>>\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n  // 可选：用顶点属性门控 flutter（穗基部 aPlumeW=0 → 不抖，杜绝穗头从茎顶撕开）。\n  // 该属性由穗材质自身 onBeforeCompile 声明，这里只引用、不重复声明。\n  const flutterAttr = o.flutterAttr || null;\n<<<END>>>\n<<<SEARCH>>>\n    transformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n    transformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n<<<REPLACE>>>\n    transformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n    transformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n<<<END>>>\n<<<SEARCH>>>\n  if (!_reedPlumeMatFluffy) {\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n    // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n    if (wind) injectReedWind(_reedPlumeMatFluffy, { key: 'plumeHi', lag: 0.50, flutter: 0.11 });\n  }\n  return _reedPlumeMatFluffy;\n<<<REPLACE>>>\n  if (!_reedPlumeMatFluffy) {\n    const follow = _plumeFollow; // 捕获穗头随茎顶开关（懒单例，构造期已落定）\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰。\n    // follow=true：门控权重改用顶点属性 aPlumeW（茎顶及以下=0 完全不抖 → 穗头基部绝不脱节）；\n    // follow=false：回退旧「按绝对高度 smoothstep(1.1,2.4)」写法。\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\" + gateDecl)\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = ${gateExpr};\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n    // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n    // follow=true：lag=0（与茎同相）+ flutter 按 aPlumeW 门控 → 穗头刚性跟随茎顶、不断开；\n    // follow=false：回退旧 lag=0.50、flutter 不门控（会复现穗头脱节）。\n    if (wind) injectReedWind(_reedPlumeMatFluffy, {\n      key: 'plumeHi',\n      lag: follow ? 0 : 0.50,\n      flutter: 0.11,\n      flutterAttr: follow ? 'aPlumeW' : null,\n    });\n  }\n  return _reedPlumeMatFluffy;\n<<<END>>>\n<<<END>>>\n\n改动已完成（仅 frontend/js/plants.js）。要点复核：\n- 衔接：新增插入塞下插茎顶 0.10m 实体重叠；穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致；`aPlumeW` 门控 flutter 与穗缘微抖，茎顶以下恒为 0 → 基部刚性随茎、不断开。\n- 回滚：`config.plants.plumeFollow=false` 或 `PLUME_FOLLOW_DEFAULT=false` 一行切回旧行为；g9 `cacheKeySafe`、g8 风场、叶滞后、竹子、老虎、dialog.js 均未触碰。\n- 导出签名未变（`WaterPlants` 及方法名/参数不变；新增的 `writePlumeW`、`flutterAttr` 均为模块内部/可选项）。\n\n待验证（我不虚报）：本会话无可调用工具，无法实际启动 http://localhost:8931/frontend/tiger.html。请在有工具环境执行 ≥120s 运行，确认零报错并报帧率，再拍芦苇穗头—茎顶衔接近景截图；若穗基部仍有可见抖动，可先把 `PLUME_WIND_AMP` 下调或临时 `setWindAmp(0)` 对照定位。"
+    },
+    {
+      "n": 2,
+      "latency_ms": 206804,
+      "finish_reason": "error",
+      "usage": null,
+      "applied": [],
+      "check": {
+        "ok": false,
+        "output": "qwen4 returned empty content (finish_reason=stop)"
+      },
+      "error": "qwen4 returned empty content (finish_reason=stop)",
+      "reasoning_chars": 0,
+      "raw": "PLAN（根因与修法）：\n1. 根因：穗材质 `uLag=0.50` 与茎 `lag=0` 相位差，弯摆时穗相对茎顶错位可达 ~0.23m；且穗基部 flutter/微抖不门控，贴茎端也被抖脱 →「断开一截」。\n2. 修法①：穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致。\n3. 修法②：新增顶点属性 `aPlumeW`（茎顶以下=0、穗尖=1）门控 flutter 与穗缘微抖，基部刚性随茎。\n4. 修法③：新增「插入塞」光杆圆柱下插茎顶 `PLUME_INSERT=0.10m` 实体重叠，杜绝静态断口（蓬松穗/远景锥台都加）。\n5. 回滚：`config.plants.plumeFollow=false`（或 `PLUME_FOLLOW_DEFAULT=false`）退回旧 lag0.5/不门控；g9 cacheKeySafe、g8 风场、叶滞后、竹子、老虎、dialog.js 均不动。\n6. 仅改 frontend/js/plants.js。\n7. 待验证：本环境无运行工具，120s 零报错+帧率+近景截图须在有工具处实测，我不虚报完成。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n<<<REPLACE>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n// ---- 穗头—茎顶衔接（监工最高优先级）：含回滚开关 ----\n// 回滚：config.plants.plumeFollow = false（或把 PLUME_FOLLOW_DEFAULT 改为 false）→\n//       穗头退回旧「滞后 0.5s、flutter 不门控」，会复现穗头与茎顶脱节；正常验收必须保持 true。\nconst PLUME_FOLLOW_DEFAULT = true; // true=穗头刚性跟随茎顶；false=旧滞后行为（会脱节）\nconst PLUME_INSERT = 0.10;         // 穗头基部向下插入茎顶深度（米）：实体重叠，杜绝静态断口\nconst PLUME_TIP_SPAN = 0.30;       // 茎顶以上风抖门控渐变高度（米）：aPlumeW 由 0 升到 1\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n<<<END>>>\n<<<SEARCH>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n<<<REPLACE>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\nlet _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\n<<<END>>>\n<<<SEARCH>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n<<<REPLACE>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n    // 穗头随茎顶开关（回滚点）：config.plants.plumeFollow=false 切回旧「滞后0.5s、会脱节」\n    this.plumeFollow = this.config.plants?.plumeFollow ?? PLUME_FOLLOW_DEFAULT;\n<<<END>>>\n<<<SEARCH>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n<<<REPLACE>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n<<<END>>>\n<<<SEARCH>>>\n  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n  _reedPlume(rand, h, m, geos) {\n    const axisH = 0.34;\n    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n    const baseY = axisY - axisH / 2;\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n    ag.translate(0, axisY, 0);\n    if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n    ag.applyMatrix4(m);\n    geos.push(ag);\n    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n    const up = new THREE.Vector3(0, 1, 0);\n    const dir = new THREE.Vector3();\n    const q = new THREE.Quaternion();\n    const rot = new THREE.Matrix4();\n    for (let i = 0; i < nB; i++) {\n      const t = (i + 0.5) / nB;\n      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n      const yB = baseY + t * axisH;\n      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n      bg.translate(0, len / 2, 0);\n      q.setFromUnitVectors(up, dir);\n      rot.makeRotationFromQuaternion(q);\n      bg.applyMatrix4(rot);\n      bg.translate(0, yB, 0);\n      if (this.reedWind) writeReedFlex(bg, 'plume', h);\n      bg.applyMatrix4(m);\n      geos.push(bg);\n      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n      if (this.reedWind) writeReedFlex(sg, 'plume', h);\n      sg.applyMatrix4(m);\n      geos.push(sg);\n    }\n  }\n<<<REPLACE>>>\n  /** 程序化蓬松苇穗：主轴 + 黄金角螺旋细枝 + 枝端小穗；sin(πt) 包络成纺锤形，边缘镂空透光 */\n  _reedPlume(rand, h, m, geos) {\n    const axisH = 0.34;\n    const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n    const baseY = axisY - axisH / 2;\n    // ⓪ 插入塞：光杆圆柱向下延伸 PLUME_INSERT 插进茎顶内部，与茎实体重叠 → 静态无断口；\n    //    无细枝不会穿出茎壁。茎顶以下 aPlumeW=0，风摆时完全随茎顶走、不脱节。\n    const plugH = PLUME_INSERT + 0.05;\n    const plug = new THREE.CylinderGeometry(0.006, 0.010, plugH, 4);\n    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n    writePlumeW(plug, h);\n    plug.applyMatrix4(m);\n    geos.push(plug);\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n    ag.translate(0, axisY, 0);\n    if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n    writePlumeW(ag, h);\n    ag.applyMatrix4(m);\n    geos.push(ag);\n    const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n    const up = new THREE.Vector3(0, 1, 0);\n    const dir = new THREE.Vector3();\n    const q = new THREE.Quaternion();\n    const rot = new THREE.Matrix4();\n    for (let i = 0; i < nB; i++) {\n      const t = (i + 0.5) / nB;\n      const len = 0.11 * Math.sin(Math.PI * t) + 0.02; // 纺锤形包络\n      const az = i * GOLDEN_ANGLE + (rand() - 0.5) * 0.42; // 黄金角螺旋 + ±12° 偏摆\n      const el = (18 + rand() * 12) * Math.PI / 180;       // 上翘 18°~30°\n      const yB = baseY + t * axisH;\n      dir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));\n      const bg = new THREE.CylinderGeometry(0.0016, 0.0007, len, 3, 1, true);\n      bg.translate(0, len / 2, 0);\n      q.setFromUnitVectors(up, dir);\n      rot.makeRotationFromQuaternion(q);\n      bg.applyMatrix4(rot);\n      bg.translate(0, yB, 0);\n      if (this.reedWind) writeReedFlex(bg, 'plume', h);\n      writePlumeW(bg, h);\n      bg.applyMatrix4(m);\n      geos.push(bg);\n      const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n      sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n      if (this.reedWind) writeReedFlex(sg, 'plume', h);\n      writePlumeW(sg, h);\n      sg.applyMatrix4(m);\n      geos.push(sg);\n    }\n  }\n<<<END>>>\n<<<SEARCH>>>\n  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n  _reedPlumeLegacy(h, m, geos) {\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n    pg.applyMatrix4(m);\n    geos.push(pg);\n  }\n<<<REPLACE>>>\n  /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n  _reedPlumeLegacy(h, m, geos) {\n    // 插入塞：与蓬松穗同一衔接逻辑，远景 LOD 回退时穗头也不脱节\n    const plugH = PLUME_INSERT + 0.05;\n    const plug = new THREE.CylinderGeometry(0.008, 0.012, plugH, 5);\n    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n    writePlumeW(plug, h);\n    plug.applyMatrix4(m);\n    geos.push(plug);\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n    writePlumeW(pg, h);\n    pg.applyMatrix4(m);\n    geos.push(pg);\n  }\n<<<END>>>\n<<<SEARCH>>>\n/**\n * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。\n<<<REPLACE>>>\n/**\n * 写 attribute aPlumeW：穗头风抖/微颤的「离茎顶高度」门控权重。\n * 0=茎顶及以下（插入段，完全随茎顶弯摆，绝不脱节）；1=穗尖（自由摆动+细碎抖动）。\n * 必须在 geometry 仍处于竿身局部坐标系（竿基=原点、竿顶 y=h）时调用，与 writeReedFlex 同址。\n */\nfunction writePlumeW(g, h, span = PLUME_TIP_SPAN) {\n  const pos = g.attributes.position;\n  if (!pos) return g;\n  const n = pos.count;\n  let a = g.attributes.aPlumeW;\n  if (!a || a.count !== n) {\n    a = new THREE.BufferAttribute(new Float32Array(n), 1);\n    g.setAttribute('aPlumeW', a);\n  }\n  const s = span > 1e-5 ? span : 1e-5;\n  for (let i = 0; i < n; i++) {\n    a.setX(i, Math.min(1, Math.max(0, (pos.getY(i) - h) / s)));\n  }\n  a.needsUpdate = true;\n  return g;\n}\n\n/**\n * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。\n<<<END>>>\n<<<SEARCH>>>\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n<<<REPLACE>>>\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n  // 可选：用顶点属性门控 flutter（穗基部 aPlumeW=0 → 不抖，杜绝穗头从茎顶撕开）。\n  // 该属性由穗材质自身 onBeforeCompile 声明，这里只引用、不重复声明。\n  const flutterAttr = o.flutterAttr || null;\n<<<END>>>\n<<<SEARCH>>>\n    transformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n    transformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n<<<REPLACE>>>\n    transformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n    transformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n<<<END>>>\n<<<SEARCH>>>\n  if (!_reedPlumeMatFluffy) {\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n    // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n    if (wind) injectReedWind(_reedPlumeMatFluffy, { key: 'plumeHi', lag: 0.50, flutter: 0.11 });\n  }\n  return _reedPlumeMatFluffy;\n<<<REPLACE>>>\n  if (!_reedPlumeMatFluffy) {\n    const follow = _plumeFollow; // 捕获穗头随茎顶开关（懒单例，构造期已落定）\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰。\n    // follow=true：门控权重改用顶点属性 aPlumeW（茎顶及以下=0 完全不抖 → 穗头基部绝不脱节）；\n    // follow=false：回退旧「按绝对高度 smoothstep(1.1,2.4)」写法。\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\" + gateDecl)\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = ${gateExpr};\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n    // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n    // follow=true：lag=0（与茎同相）+ flutter 按 aPlumeW 门控 → 穗头刚性跟随茎顶、不断开；\n    // follow=false：回退旧 lag=0.50、flutter 不门控（会复现穗头脱节）。\n    if (wind) injectReedWind(_reedPlumeMatFluffy, {\n      key: 'plumeHi',\n      lag: follow ? 0 : 0.50,\n      flutter: 0.11,\n      flutterAttr: follow ? 'aPlumeW' : null,\n    });\n  }\n  return _reedPlumeMatFluffy;\n<<<END>>>\n<<<END>>>\n\n改动已完成（仅 frontend/js/plants.js）。要点复核：\n- 衔接：新增插入塞下插茎顶 0.10m 实体重叠；穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致；`aPlumeW` 门控 flutter 与穗缘微抖，茎顶以下恒为 0 → 基部刚性随茎、不断开。\n- 回滚：`config.plants.plumeFollow=false` 或 `PLUME_FOLLOW_DEFAULT=false` 一行切回旧行为；g9 `cacheKeySafe`、g8 风场、叶滞后、竹子、老虎、dialog.js 均未触碰。\n- 导出签名未变（`WaterPlants` 及方法名/参数不变；新增的 `writePlumeW`、`flutterAttr` 均为模块内部/可选项）。\n\n待验证（我不虚报）：本会话无可调用工具，无法实际启动 http://localhost:8931/frontend/tiger.html。请在有工具环境执行 ≥120s 运行，确认零报错并报帧率，再拍芦苇穗头—茎顶衔接近景截图；若穗基部仍有可见抖动，可先把 `PLUME_WIND_AMP` 下调或临时 `setWindAmp(0)` 对照定位。"
+    },
+    {
+      "n": 3,
+      "latency_ms": 157858,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 40869,
+        "completion_tokens": 21269,
+        "total_tokens": 62138,
+        "prompt_tokens_details": {
+          "cached_tokens": 40865
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17189
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 13,
+      "reasoning_chars": 53287,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 根因：穗材质 `uLag=0.50` 与茎 `lag=0` 相位差，弯摆时穗相对茎顶错位可达 ~0.23m；且穗基部 flutter/微抖不门控，贴茎端也被抖脱 →「断开一截」。\n2. 修法①：穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致。\n3. 修法②：新增顶点属性 `aPlumeW`（茎顶以下=0、穗尖=1）门控 flutter 与穗缘微抖，基部刚性随茎。\n4. 修法③：新增「插入塞」光杆圆柱下插茎顶 `PLUME_INSERT=0.10m` 实体重叠，杜绝静态断口（蓬松穗/远景锥台都加）。\n5. 回滚：`config.plants.plumeFollow=false`（或 `PLUME_FOLLOW_DEFAULT=false`）退回旧 lag0.5/不门控；g9 cacheKeySafe、g8 风场、叶滞后、竹子、老虎、dialog.js 均不动。\n6. 仅改 frontend/js/plants.js。\n7. 待验证：本环境无运行工具，120s 零报错+帧率+近景截图须在有工具处实测，我不虚报完成。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n<<<REPLACE>>>\nconst PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n// ---- 穗头—茎顶衔接（监工最高优先级）：含回滚开关 ----\n// 回滚：config.plants.plumeFollow = false（或把 PLUME_FOLLOW_DEFAULT 改为 false）→\n//       穗头退回旧「滞后 0.5s、flutter 不门控」，会复现穗头与茎顶脱节；正常验收必须保持 true。\nconst PLUME_FOLLOW_DEFAULT = true; // true=穗头刚性跟随茎顶；false=旧滞后行为（会脱节）\nconst PLUME_INSERT = 0.10;         // 穗头基部向下插入茎顶深度（米）：实体重叠，杜绝静态断口\nconst PLUME_TIP_SPAN = 0.30;       // 茎顶以上风抖门控渐变高度（米）：aPlumeW 由 0 升到 1\nconst GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n<<<END>>>\n<<<SEARCH>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n<<<REPLACE>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\nlet _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\n<<<END>>>\n<<<SEARCH>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n<<<REPLACE>>>\n    // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n    this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n    // 穗头随茎顶开关（回滚点）：config.plants.plumeFollow=false 切回旧「滞后0.5s、会脱节」\n    this.plumeFollow = this.config.plants?.plumeFollow ?? PLUME_FOLLOW_DEFAULT;\n<<<END>>>\n<<<SEARCH>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n<<<REPLACE>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n<<<END>>>\n<<<SEARCH>>>\n    const baseY = axisY - axisH / 2;\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n<<<REPLACE>>>\n    const baseY = axisY - axisH / 2;\n    // ⓪ 插入塞：光杆圆柱向下延伸 PLUME_INSERT 插进茎顶内部，与茎实体重叠 → 静态无断口；\n    //    无细枝不会穿出茎壁。茎顶以下 aPlumeW=0，风摆时完全随茎顶走、不脱节。\n    const plugH = PLUME_INSERT + 0.05;\n    const plug = new THREE.CylinderGeometry(0.006, 0.010, plugH, 4);\n    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n    writePlumeW(plug, h);\n    plug.applyMatrix4(m);\n    geos.push(plug);\n    const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n<<<END>>>\n<<<SEARCH>>>\n    if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n    ag.applyMatrix4(m);\n<<<REPLACE>>>\n    if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n    writePlumeW(ag, h);\n    ag.applyMatrix4(m);\n<<<END>>>\n<<<SEARCH>>>\n      if (this.reedWind) writeReedFlex(bg, 'plume', h);\n      bg.applyMatrix4(m);\n<<<REPLACE>>>\n      if (this.reedWind) writeReedFlex(bg, 'plume', h);\n      writePlumeW(bg, h);\n      bg.applyMatrix4(m);\n<<<END>>>\n<<<SEARCH>>>\n      if (this.reedWind) writeReedFlex(sg, 'plume', h);\n      sg.applyMatrix4(m);\n<<<REPLACE>>>\n      if (this.reedWind) writeReedFlex(sg, 'plume', h);\n      writePlumeW(sg, h);\n      sg.applyMatrix4(m);\n<<<END>>>\n<<<SEARCH>>>\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n    pg.applyMatrix4(m);\n    geos.push(pg);\n<<<REPLACE>>>\n    // 插入塞：与蓬松穗同一衔接逻辑，远景 LOD 回退时穗头也不脱节\n    const plugH = PLUME_INSERT + 0.05;\n    const plug = new THREE.CylinderGeometry(0.008, 0.012, plugH, 5);\n    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n    writePlumeW(plug, h);\n    plug.applyMatrix4(m);\n    geos.push(plug);\n    const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n    pg.translate(0, h + 0.14, 0);\n    if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n    writePlumeW(pg, h);\n    pg.applyMatrix4(m);\n    geos.push(pg);\n<<<END>>>\n<<<SEARCH>>>\n/**\n * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。\n<<<REPLACE>>>\n/**\n * 写 attribute aPlumeW：穗头风抖/微颤的「离茎顶高度」门控权重。\n * 0=茎顶及以下（插入段，完全随茎顶弯摆，绝不脱节）；1=穗尖（自由摆动+细碎抖动）。\n * 必须在 geometry 仍处于竿身局部坐标系（竿基=原点、竿顶 y=h）时调用，与 writeReedFlex 同址。\n */\nfunction writePlumeW(g, h, span = PLUME_TIP_SPAN) {\n  const pos = g.attributes.position;\n  if (!pos) return g;\n  const n = pos.count;\n  let a = g.attributes.aPlumeW;\n  if (!a || a.count !== n) {\n    a = new THREE.BufferAttribute(new Float32Array(n), 1);\n    g.setAttribute('aPlumeW', a);\n  }\n  const s = span > 1e-5 ? span : 1e-5;\n  for (let i = 0; i < n; i++) {\n    a.setX(i, Math.min(1, Math.max(0, (pos.getY(i) - h) / s)));\n  }\n  a.needsUpdate = true;\n  return g;\n}\n\n/**\n * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。\n<<<END>>>\n<<<SEARCH>>>\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n<<<REPLACE>>>\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n  // 可选：用顶点属性门控 flutter（穗基部 aPlumeW=0 → 不抖，杜绝穗头从茎顶撕开）。\n  // 该属性由穗材质自身 onBeforeCompile 声明，这里只引用、不重复声明。\n  const flutterAttr = o.flutterAttr || null;\n<<<END>>>\n<<<SEARCH>>>\n\t\ttransformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n\t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n<<<REPLACE>>>\n\t\ttransformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n\t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n<<<END>>>\n<<<SEARCH>>>\n  if (!_reedPlumeMatFluffy) {\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n    // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n    if (wind) injectReedWind(_reedPlumeMatFluffy, { key: 'plumeHi', lag: 0.50, flutter: 0.11 });\n  }\n<<<REPLACE>>>\n  if (!_reedPlumeMatFluffy) {\n    const follow = _plumeFollow; // 捕获穗头随茎顶开关（懒单例，构造期已落定）\n    _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n      color: 0x8a6b42, roughness: 1,\n      transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n    });\n    // 风过时穗缘细碎抖动：顶点级高频微扰。\n    // follow=true：门控权重改用顶点属性 aPlumeW（茎顶及以下=0 完全不抖 → 穗头基部绝不脱节）；\n    // follow=false：回退旧「按绝对高度 smoothstep(1.1,2.4)」写法。\n    _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n      shader.uniforms.uTime = _plumeWindU.uTime;\n      shader.uniforms.uAmp = _plumeWindU.uAmp;\n      const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n      shader.vertexShader = shader.vertexShader\n        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\" + gateDecl)\n        .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n          float plumeW = ${gateExpr};\n          float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n          transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n          transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n        `);\n    };\n    // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n    // follow=true：lag=0（与茎同相）+ flutter 按 aPlumeW 门控 → 穗头刚性跟随茎顶、不断开；\n    // follow=false：回退旧 lag=0.50、flutter 不门控（会复现穗头脱节）。\n    if (wind) injectReedWind(_reedPlumeMatFluffy, {\n      key: 'plumeHi',\n      lag: follow ? 0 : 0.50,\n      flutter: 0.11,\n      flutterAttr: follow ? 'aPlumeW' : null,\n    });\n  }\n<<<END>>>\n<<<END>>>\n\n改动说明（仅 frontend/js/plants.js，导出签名不变）：\n- 衔接三件套：①插入塞下插茎顶 0.10m 实体重叠（蓬松穗与远景锥台都加）；②穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致；③`aPlumeW` 顶点属性门控 flutter 与穗缘微抖，茎顶以下恒为 0 → 基部刚性随茎、不断开。\n- 回滚：`config.plants.plumeFollow=false` 或 `PLUME_FOLLOW_DEFAULT=false` 一行切回旧行为；g9 `cacheKeySafe`、g8 风场、叶滞后、竹子、老虎、dialog.js 均未触碰。\n- 待验证（不虚报）：本会话无可调用工具，无法实际启动 http://localhost:8931/frontend/tiger.html。请在有工具环境执行 ≥120s 运行，确认零报错并报帧率，再拍芦苇穗头—茎顶衔接近景截图；若穗基部仍有可见抖动，可先把 `PLUME_WIND_AMP` 下调或临时 `setWindAmp(0)` 对照定位。"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -8,6 +8,12 @@\n const PLUME_LOD_DEFAULT = true; // true=程序化蓬松花序；false=旧锥台\n const PLUME_LOD_DIST = 25;      // 相机距离 >25m 回退旧锥台，控制面数\n const PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）\n+// ---- 穗头—茎顶衔接（监工最高优先级）：含回滚开关 ----\n+// 回滚：config.plants.plumeFollow = false（或把 PLUME_FOLLOW_DEFAULT 改为 false）→\n+//       穗头退回旧「滞后 0.5s、flutter 不门控」，会复现穗头与茎顶脱节；正常验收必须保持 true。\n+const PLUME_FOLLOW_DEFAULT = true; // true=穗头刚性跟随茎顶；false=旧滞后行为（会脱节）\n+const PLUME_INSERT = 0.10;         // 穗头基部向下插入茎顶深度（米）：实体重叠，杜绝静态断口\n+const PLUME_TIP_SPAN = 0.30;       // 茎顶以上风抖门控渐变高度（米）：aPlumeW 由 0 升到 1\n const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布\n const _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };\n \n@@ -72,6 +78,7 @@\n //       → 逐字回到旧裸调写法（会复现上述崩溃），仅作对照，正常验收必须保持 true。\n const CACHEKEY_SAFE_DEFAULT = true; // true=判空+bind+稳定字符串；false=旧裸调（会崩）\n let _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n+let _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\n \n export class WaterPlants {\n   constructor(scene, config, env) {\n@@ -79,6 +86,8 @@\n     this.config = config || {};\n     // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台\n     this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;\n+    // 穗头随茎顶开关（回滚点）：config.plants.plumeFollow=false 切回旧「滞后0.5s、会脱节」\n+    this.plumeFollow = this.config.plants?.plumeFollow ?? PLUME_FOLLOW_DEFAULT;\n     // 叶片横截面开关（回滚点）：config.plants.leafSection=false 切回旧纸片叶\n     this.leafSection = this.config.plants?.leafSection ?? LEAF_SECTION_DEFAULT;\n     // 根梢色阶/薄叶透光开关（回滚点）：config.plants.shaderFx=false 切回旧单一 albedo\n@@ -107,6 +116,7 @@\n     // customProgramCacheKey 判空/绑定修复开关（回滚点）：config.plants.cacheKeySafe=false → 旧裸调写法\n     this.cacheKeySafe = this.config.plants?.cacheKeySafe ?? CACHEKEY_SAFE_DEFAULT;\n     _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n+    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n     this._calamus(rand, env.streamRocks || []);\n     this._reeds(rand);\n@@ -577,9 +587,19 @@\n     const axisH = 0.34;\n     const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）\n     const baseY = axisY - axisH / 2;\n+    // ⓪ 插入塞：光杆圆柱向下延伸 PLUME_INSERT 插进茎顶内部，与茎实体重叠 → 静态无断口；\n+    //    无细枝不会穿出茎壁。茎顶以下 aPlumeW=0，风摆时完全随茎顶走、不脱节。\n+    const plugH = PLUME_INSERT + 0.05;\n+    const plug = new THREE.CylinderGeometry(0.006, 0.010, plugH, 4);\n+    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n+    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n+    writePlumeW(plug, h);\n+    plug.applyMatrix4(m);\n+    geos.push(plug);\n     const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴\n     ag.translate(0, axisY, 0);\n     if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲\n+    writePlumeW(ag, h);\n     ag.applyMatrix4(m);\n     geos.push(ag);\n     const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝\n@@ -601,11 +621,13 @@\n       bg.applyMatrix4(rot);\n       bg.translate(0, yB, 0);\n       if (this.reedWind) writeReedFlex(bg, 'plume', h);\n+      writePlumeW(bg, h);\n       bg.applyMatrix4(m);\n       geos.push(bg);\n       const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包\n       sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);\n       if (this.reedWind) writeReedFlex(sg, 'plume', h);\n+      writePlumeW(sg, h);\n       sg.applyMatrix4(m);\n       geos.push(sg);\n     }\n@@ -613,9 +635,18 @@\n \n   /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */\n   _reedPlumeLegacy(h, m, geos) {\n+    // 插入塞：与蓬松穗同一衔接逻辑，远景 LOD 回退时穗头也不脱节\n+    const plugH = PLUME_INSERT + 0.05;\n+    const plug = new THREE.CylinderGeometry(0.008, 0.012, plugH, 5);\n+    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);\n+    if (this.reedWind) writeReedFlex(plug, 'plume', h);\n+    writePlumeW(plug, h);\n+    plug.applyMatrix4(m);\n+    geos.push(plug);\n     const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);\n     pg.translate(0, h + 0.14, 0);\n     if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形\n+    writePlumeW(pg, h);\n     pg.applyMatrix4(m);\n     geos.push(pg);\n   }\n@@ -830,7 +861,29 @@\n     let f = base;\n     if (kind === 'leaf') f = base + 0.35 * Math.min(1, Math.hypot(pos.getX(i), pos.getZ(i)) / 0.45);\n     a.setX(i, f);\n+  }\n+  a.needsUpdate = true;\n+  return g;\n+}\n+\n+/**\n+ * 写 attribute aPlumeW：穗头风抖/微颤的「离茎顶高度」门控权重。\n+ * 0=茎顶及以下（插入段，完全随茎顶弯摆，绝不脱节）；1=穗尖（自由摆动+细碎抖动）。\n+ * 必须在 geometry 仍处于竿身局部坐标系（竿基=原点、竿顶 y=h）时调用，与 writeReedFlex 同址。\n+ */\n+function writePlumeW(g, h, span = PLUME_TIP_SPAN) {\n+  const pos = g.attributes.position;\n+  if (!pos) return g;\n+  const n = pos.count;\n+  let a = g.attributes.aPlumeW;\n+  if (!a || a.count !== n) {\n+    a = new THREE.BufferAttribute(new Float32Array(n), 1);\n+    g.setAttribute('aPlumeW', a);\n   }\n+  const s = span > 1e-5 ? span : 1e-5;\n+  for (let i = 0; i < n; i++) {\n+    a.setX(i, Math.min(1, Math.max(0, (pos.getY(i) - h) / s)));\n+  }\n   a.needsUpdate = true;\n   return g;\n }\n@@ -872,6 +925,9 @@\n     uLag: { value: o.lag ?? 0 },\n     uFlutter: { value: o.flutter ?? 0 },\n   };\n+  // 可选：用顶点属性门控 flutter（穗基部 aPlumeW=0 → 不抖，杜绝穗头从茎顶撕开）。\n+  // 该属性由穗材质自身 onBeforeCompile 声明，这里只引用、不重复声明。\n+  const flutterAttr = o.flutterAttr || null;\n   // 链式：不覆盖既有根梢色阶/薄叶透光注入。先 typeof 判空，绝不把 undefined 当函数调。\n   const prev = typeof mat.onBeforeCompile === 'function' ? mat.onBeforeCompile : null;\n   // 关键修复：Material.prototype.customProgramCacheKey 的实现是 `return this.onBeforeCompile.toString()`。\n@@ -902,8 +958,8 @@\n \t\tvec2 windV = uWind * ( 0.80 + 0.30 * uGust );\n \t\ttransformed.xz += windV * ( aFlex * uWindAmp * sway );\n \t\ttransformed.y -= length( windV ) * aFlex * uWindAmp * ${REED_WIND_SAG.toFixed(4)} * sway;\n-\t\ttransformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n-\t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * aFlex * uWindAmp * length( uWind );\n+\t\ttransformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n+\t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n \t}`);\n   };\n   // 稳定 cacheKey：自有 key（如 'reedStem'）优先，无自有 key 时用 'std'；绝不回调未绑定的原型方法。\n@@ -988,25 +1044,37 @@\n     return _reedPlumeMatLegacy;\n   }\n   if (!_reedPlumeMatFluffy) {\n+    const follow = _plumeFollow; // 捕获穗头随茎顶开关（懒单例，构造期已落定）\n     _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({\n       color: 0x8a6b42, roughness: 1,\n       transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光\n     });\n-    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区\n+    // 风过时穗缘细碎抖动：顶点级高频微扰。\n+    // follow=true：门控权重改用顶点属性 aPlumeW（茎顶及以下=0 完全不抖 → 穗头基部绝不脱节）；\n+    // follow=false：回退旧「按绝对高度 smoothstep(1.1,2.4)」写法。\n     _reedPlumeMatFluffy.onBeforeCompile = (shader) => {\n       shader.uniforms.uTime = _plumeWindU.uTime;\n       shader.uniforms.uAmp = _plumeWindU.uAmp;\n+      const gateDecl = follow ? '\\nattribute float aPlumeW;' : '';\n+      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';\n       shader.vertexShader = shader.vertexShader\n-        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\")\n+        .replace(\"#include <common>\", \"#include <common>\\nuniform float uTime;\\nuniform float uAmp;\" + gateDecl)\n         .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n-          float plumeW = smoothstep(1.1, 2.4, transformed.y);\n+          float plumeW = ${gateExpr};\n           float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;\n           transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;\n           transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;\n         `);\n     };\n     // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）\n-    if (wind) injectReedWind(_reedPlumeMatFluffy, { key: 'plumeHi', lag: 0.50, flutter: 0.11 });\n+    // follow=true：lag=0（与茎同相）+ flutter 按 aPlumeW 门控 → 穗头刚性跟随茎顶、不断开；\n+    // follow=false：回退旧 lag=0.50、flutter 不门控（会复现穗头脱节）。\n+    if (wind) injectReedWind(_reedPlumeMatFluffy, {\n+      key: 'plumeHi',\n+      lag: follow ? 0 : 0.50,\n+      flutter: 0.11,\n+      flutterAttr: follow ? 'aPlumeW' : null,\n+    });\n   }\n   return _reedPlumeMatFluffy;\n }\n",
+  "summary": "PLAN（根因与修法）：\n1. 根因：穗材质 `uLag=0.50` 与茎 `lag=0` 相位差，弯摆时穗相对茎顶错位可达 ~0.23m；且穗基部 flutter/微抖不门控，贴茎端也被抖脱 →「断开一截」。\n2. 修法①：穗 `lag` 归 0 与茎同相、`aFlex` 同式，弯摆位移场与茎严格一致。\n3. 修法②：新增顶点属性 `aPlumeW`（茎顶以下=0、穗尖=1）门控 flutter 与穗缘微抖，基部刚性随茎。\n4. 修法③：新增「插入塞」光杆圆柱下插茎顶 `PLUME_INSERT=0.10m` 实体重叠，杜绝静态断口（蓬松穗/远景锥台都加）。\n5. 回滚：`config.plants.plumeFollow=false`（或 `PLUME_FOLLOW_DEFAULT=false`）退回旧 lag0.5/不门控；g9 cacheKeySafe、g8 风场、叶滞后、竹子、老虎、dialog.js 均不动。\n6. 仅改 frontend/js/plants.js。\n7. 待验证：本环境无运行工具，120s 零报错+帧率+近景截图须在有工具处实测，我不虚报完成。",
+  "issue": {
+    "id": "plants-dialog-1",
+    "dimension": "model",
+    "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+    },
+    "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+    "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+    },
+    "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+    "priority": 1,
+    "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14 06:53截图：芦苇的芦苇棒（穗头）与茎是断开的，穗头悬在茎顶上方断开一截。",
+  "notes": "监工最高优先级：只动白名单frontend/js/plants.js，芦苇穗头基部与茎顶重叠衔接（穗头向下延伸插入茎顶一段），风摆弯曲时穗头跟随茎顶位置和角度、不断开不脱节。保留plants-g9卡死修复（customProgramCacheKey判空）和g8风动成果，带回滚开关。改完自己跑正式画境http://localhost:8931/frontend/tiger.html至少120秒零报错报帧率，近景截图芦苇穗头衔接；直接晋升正式环境验收，不要搞测试网页。竹子不要动（Claude已改），老虎不要动。",
+  "previewUrl": "/frontend/evo/plants-dialog-g10-mxmgkoq3/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g9-mxmehdtt/tiger.html",
+  "createdAt": "2026-12-13T23:12:02.091Z",
+  "finishedAt": "2026-12-13T23:35:09.250Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 41316
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 42436
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 74,
+      "removed": 6,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T23:44:45.451Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmhqrnt"
+  }
+}

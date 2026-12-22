@@ -3,7 +3,9 @@
 // 解剖网格 + V2 珊瑚涂装 + V3 蒙皮外皮；行为层经 entity 适配层驱动枢轴步态
 import * as THREE from "../assets/vendor/three/three.module.js";
 import * as CANNON from "../assets/vendor/cannon-es.js";
-import { groundHeight, streamQuery } from "./environment.js";
+import { groundHeight, streamQuery, supportHeight, ROCK_CLIMB } from "./environment.js";
+// 主动寻岩攀爬开关（回滚：设为 false 即退回仅被动可站立）
+export const ROCK_CLIMB_ACTIVE = true;
 import { GROUP } from "./physics.js";
 import { BIOLOGICAL_TAXONOMY } from "./bio/BiologicalTaxonomyRegistry.js";
 import { createMoebiusTigerModel } from "../assets/swampTiger/moebiusTiger.js";
@@ -161,6 +163,7 @@ const TIGER_REST_CHAIN = [
     pose: { drop: 0.14, roll: 0.06, pitch: 0.32, headPitch: -0.22, fold: [-1.05, -1.05, 0.20, 0.20] } },
 ];
 
+const TIGER_FALL_SPEED = 9; // 非飞扑状态下离地时的回落速度（m/s）
 let _wdogV = null;
 const _coverV = new THREE.Vector3(); // 遮蔽采样游标（_coverScore 复用，避免每次新建向量）
 const _printV = new THREE.Vector3(); // 足部朝向投影游标（_footYaw 复用）
@@ -218,6 +221,8 @@ const TIGER_HEAD_TOTAL_YAW = FelineLocomotionController.HEAD_TOTAL_YAW_LIMIT ?? 
 
 // 支撑相承重曲线（与 FelineLocomotionController 同一判据）：摆动期 0、支撑期中段 1。
 // 对角步态下左右两侧承重差 → 躯干左右交替压重，行走不再是匀速平移。
+// 步幅解算量（回滚点）：改回 1.25 即还原旧硬编码 strideLen，每米周期数回到 0.8。
+const TIGER_STRIDE_LEN = 1.70; // 有效步长(m)：放大髋摆幅后足端实际扫弧≈1.65m，取 1.70 使每周期位移≈strideLen
 const TIGER_SWING = 0.35;
 function stanceLoad(phase) {
   const q = ((phase % 1) + 1) % 1;
@@ -524,6 +529,13 @@ export class Tiger {
     }, config);
     this._dialogIntentCd = 0;
     scene.add(this.group);
+    // 出生就站在巡游路径起点。否则根节点停在原点，步态已经在踏，身体还没上路。
+    {
+      const p0 = this.path.getPointAt(0);
+      const tan0 = this.path.getTangentAt(0);
+      this.group.position.set(p0.x, groundHeight(p0.x, p0.z), p0.z);
+      this.group.rotation.y = Math.atan2(tan0.x, tan0.z);
+    }
 
     // —— 足迹：步态落地时留下爪印，离虎 5 米外消逝 ——
     this._prints = [];
@@ -1392,6 +1404,7 @@ export class Tiger {
    *  dirX/dirZ：本帧行进方向——目标在岩石正后方时径向推出会原地顶死，沿短边切向滑过。 */
   _resolveRocksPoint(v, margin = 0.55, dirX = 0, dirZ = 0) {
     const rocks = this.obstacles;
+    if (ROCK_CLIMB) return v; // 岩石可攀爬：不再把虎推出岩体，改由 supportHeight 托到石面
     if (!rocks?.length) return v;
     for (let pass = 0; pass < 2; pass++) {
       for (const r of rocks) {
@@ -1444,13 +1457,16 @@ export class Tiger {
     this._mother = rabbit;
     this._grove = grove ?? null; // 潜行遮蔽度采样输入（_coverScore 沿连线取竹密度）
     this._dig = null; // 刨掘/咬合姿态每帧重算（由 cache / forage 段写入）
-    const huntCtl = this._huntStep(dt, baseSpeed);
+    // —— 主动寻岩攀爬：自然巡游中挑选附近可登岩石，走上石顶远眺片刻再下来 ——
+    const climbCtl = this._rockClimbStep(dt, baseSpeed);
+    if (climbCtl && this._mark) { this._mark = null; this._markW = 0; }
+    const huntCtl = climbCtl ? null : this._huntStep(dt, baseSpeed);
     if (huntCtl && this._mark) { this._mark = null; this._markW = 0; } // 捕猎打断气味标记
     // —— 回取取食（issue tiger-habit-7）：有掩埋缓存时按概率回食，优先于卧息/觅母/巡游 ——
-    const forageCtl = this._forageStep(dt, baseSpeed, huntCtl);
+    const forageCtl = this._forageStep(dt, baseSpeed, huntCtl || climbCtl);
     if (forageCtl && this._mark) { this._mark = null; this._markW = 0; }
     // —— 卧息（issue tiger-habit-4）：紧随 hunt 之后判定；捕猎武装/近身母亲即起身让位 ——
-    const restCtl = this._restStep(dt, baseSpeed, huntCtl || forageCtl);
+    const restCtl = this._restStep(dt, baseSpeed, huntCtl || climbCtl || forageCtl);
     if (restCtl && this._mark) { this._mark = null; this._markW = 0; } // 卧息打断气味标记
 
     // —— 觅母：发现母亲（雪兔）则缓步接近（不扑不快）；
@@ -1488,7 +1504,10 @@ export class Tiger {
     // —— 行为层：捕食 / 觅母 / 巡游 / 驻足观望（内驱力计时器） ——
     this._markW = 0; // 每帧复位；仅标记子状态重新置权，防 stalk/hunt 打断时残留姿态
     let targetSpeed = baseSpeed;
-    if (huntCtl) {
+    if (climbCtl) {
+      targetSpeed = climbCtl.targetSpeed;
+      this.state = climbCtl.label;
+    } else if (huntCtl) {
       targetSpeed = huntCtl.targetSpeed;
       this.state = huntCtl.label;
     } else if (forageCtl) {
@@ -1523,7 +1542,7 @@ export class Tiger {
     }
     this._speedCur += (targetSpeed - this._speedCur) * Math.min(dt * 3, 1);
     // 卧息（非「走向卧点」段）/ 回取的扒土取食段：步态归零 → 足迹自然停印、四肢交给姿态叠加器
-    const resting = (!!restCtl && restCtl.stage !== "walk") || !!forageCtl?.still;
+    const resting = (!!restCtl && restCtl.stage !== "walk") || !!forageCtl?.still || !!climbCtl?.still;
     const moving = resting ? 0 : THREE.MathUtils.clamp(this._speedCur / baseSpeed, 0, 1);
     this._movingCur = moving; // 缠竹尾惯性门控输入（_updateTailCurl 缺省回退用）
 
@@ -1536,7 +1555,32 @@ export class Tiger {
     // —— 运动层：捕食直趋猎物 / 觅母直趋 / 沿巡游路径 ——
     const gp = this.group.position;
     let targetYaw;
-    if (huntCtl) {
+    if (climbCtl) {
+      const sp = climbCtl.walkTo;
+      if (sp) {
+        const dx = sp.x - gp.x, dz = sp.z - gp.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 1e-3) {
+          const nx = dx / dist, nz = dz / dist;
+          const step = Math.min(dist, this._speedCur * dt);
+          gp.x += nx * step;
+          gp.z += nz * step;
+          const curY = supportHeight(gp.x, gp.z);
+          const aheadY = supportHeight(gp.x + nx * 0.7, gp.z + nz * 0.7);
+          const slope = THREE.MathUtils.clamp((aheadY - curY) * 0.45, -0.32, 0.32);
+          this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, slope, 0.14);
+          gp.y = groundHeight(gp.x, gp.z);
+          targetYaw = Math.atan2(nx, nz);
+        } else {
+          targetYaw = this.group.rotation.y;
+          this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, 0, 0.12);
+        }
+      } else {
+        targetYaw = climbCtl.faceYaw ?? this.group.rotation.y;
+        this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, 0, 0.12);
+      }
+      this._syncPathT(gp);
+    } else if (huntCtl) {
       if (!huntCtl.locked) {
         const dir = huntCtl.dir;
         const dist = dir.length();
@@ -1643,7 +1687,11 @@ export class Tiger {
         const y = groundHeight(p.x, p.z);
         const ahead = this.path.getPointAt(Math.min(this.pathT + 0.01, 1)); // 开放曲线前方点钳制，不回卷到起点
         const slope = (groundHeight(ahead.x, ahead.z) - y) * 0.8;
-        gp.set(p.x, y, p.z);
+        // 沿切向走出这一步，不要瞬移到路径点上。路径点若在石体内，瞬移会被岩石推出再弹回，
+        // 根节点净位移为 0，腿却照样踏步（走在原地）。
+        const step = this._speedCur * dt;
+        gp.x += tan.x * step;
+        gp.z += tan.z * step;
         this._resolveRocksPoint(gp, 0.55, tan.x, tan.z); // 岩石刚体：路径穿石处滑绕而过
         gp.y = groundHeight(gp.x, gp.z);
         targetYaw = Math.atan2(tan.x, tan.z);
@@ -1658,6 +1706,25 @@ export class Tiger {
       && !this._hunt.caught
       && huntPrey.state !== "被获" && !["ponder", "carry", "stalk", "stalkAbort"].includes(this._hunt.stage);
     if (trackPrey) targetYaw = Math.atan2(huntPrey.pos.x - gp.x, huntPrey.pos.z - gp.z);
+    // 步态在踏而根节点几乎没往前：沿当前朝向补上这一步。驻足、标记、卧息不补。
+    const holdStill = resting || this._pauseLeft > 0 || !!this._mark;
+    const prevXZ = this._locomotionPrev;
+    let advanced = prevXZ ? Math.hypot(gp.x - prevXZ.x, gp.z - prevXZ.z) : this._speedCur * dt;
+    const wantStep = holdStill ? 0 : targetSpeed * dt;
+    if (wantStep > 0.004 && advanced < wantStep * 0.45) {
+      const yaw = this.group.rotation.y;
+      const lack = wantStep - advanced;
+      gp.x += Math.sin(yaw) * lack;
+      gp.z += Math.cos(yaw) * lack;
+      this._resolveRocksPoint(gp, 0.55, Math.sin(yaw), Math.cos(yaw));
+      gp.y = groundHeight(gp.x, gp.z);
+      advanced = prevXZ ? Math.hypot(gp.x - prevXZ.x, gp.z - prevXZ.z) : wantStep;
+      this._syncPathT(gp);
+    }
+    this._locomotionPrev = { x: gp.x, z: gp.z };
+    this.group.userData._speed = holdStill ? 0 : this._speedCur;
+    const gaitMoving = holdStill || advanced < 0.002 ? 0 : moving;
+
     // 角速度限幅：巡游/常态掉头 ≤2.2 rad/s（换路不瞬移），追猎略放宽保持锁定
     const yawErr = shortestAngle(this.group.rotation.y, targetYaw);
     const yawMax = (trackPrey ? 3.5 : 2.2) * dt;
@@ -1665,7 +1732,27 @@ export class Tiger {
 
     // 全状态最终裁决：成功捕获、扑空、献获、进食、思量、觅母和巡游均不得低于地表。
     // 飞扑弧线的 y 高于 floorY 时保持原高度，落地时恰好钳回地面。
-    enforceTigerGroundFloor(gp);
+    enforceTigerGroundFloor(gp, ROCK_CLIMB ? groundHeight : supportHeight);
+    // 只有飞扑弧线可以离地。空中放弃飞扑（猎物惊走）后转入思量等驻留态时没有分支再写 y，
+    // 虎会停在弧线高度上悬空：此处按落体速度落回地表。
+    if (this._hunt?.stage !== "pounce") {
+      const floorY = supportHeight(gp.x, gp.z);
+      if (Number.isFinite(floorY) && gp.y > floorY) gp.y = Math.max(floorY, gp.y - TIGER_FALL_SPEED * dt);
+    }
+    // 爬上岩石：行走层每帧会把 y 写回地面，所以用上一帧站立高度接着爬。
+    // 脚下石面更高时限速上攀（3.0m/s）；离开石面时按落体速度落回。飞扑途中不改弧线。
+    if (ROCK_CLIMB && this._hunt?.stage !== "pounce") {
+      const standY = supportHeight(gp.x, gp.z);
+      const gFloor = groundHeight(gp.x, gp.z);
+      const prevStand = Number.isFinite(this._standY) ? this._standY : gp.y;
+      if (Number.isFinite(standY)) {
+        if (prevStand < standY - 1e-3) gp.y = Math.min(standY, prevStand + 3.0 * dt);
+        else if (prevStand > standY + 1e-3) gp.y = Math.max(standY, prevStand - TIGER_FALL_SPEED * dt);
+        else gp.y = standY;
+        if (Number.isFinite(gFloor) && gp.y < gFloor) gp.y = gFloor;
+      }
+    }
+    this._standY = gp.y;
 
     // 物理刚体随动：kinematic 体需要速度量才能正确推挤竹竿（限速防脉冲）
     if (this.body) {
@@ -1682,12 +1769,13 @@ export class Tiger {
     // 步态相位按速度积分；匍匐时叠加 cadence（小步快走），使脚下与位移严格同步、不打滑
     // 幼虎小步快跑：role==='cub' 时步频加快（config.tigerFamily.cubGaitRate）
     const gaitRate = this.role === "cub" ? (this.config.tigerFamily?.cubGaitRate ?? 1.55) : 1;
-    this._gaitCyc = (this._gaitCyc + (this._speedCur / 1.25) * (huntCtl?.cadence ?? 1) * gaitRate * dt) % 1;
+    const strideLen = this.config.tiger?.strideLen ?? TIGER_STRIDE_LEN;
+    this._gaitCyc = (this._gaitCyc + (advanced / strideLen) * (huntCtl?.cadence ?? 1) * gaitRate) % 1;
     // 状态映射：行进→WALK；驻足→IDLE；驻足偶发咆哮→ROAR
     const roar = this.state === "驻足" && Math.sin(time * 0.8) > 0.85;
     // 卧息段直接给 SLEEP：眼缝收细、步态停摆、足迹停印（蜷卧/浅睡期另有耳抽动）
-    const bioState = huntCtl?.bioState ?? forageCtl?.bioState ?? restCtl?.bioState
-      ?? (moving > 0.25 ? "WALK" : roar ? "ROAR" : "IDLE");
+    const bioState = climbCtl?.bioState ?? huntCtl?.bioState ?? forageCtl?.bioState ?? restCtl?.bioState
+      ?? (gaitMoving > 0.25 ? "WALK" : roar ? "ROAR" : "IDLE");
     // 步态标签：爆发段切奔跃。骨骼步态与足迹相位表共用同一判据，两者才不会错位
     const locomotion = huntCtl?.stage === "sprint" ? "gallop" : undefined;
     // —— 耗氧-恢复模型（issue tiger-motion-4）：只有奔跃/飞扑算剧烈耗氧，日常巡游不算 ——
@@ -1700,7 +1788,7 @@ export class Tiger {
       : 0;
     this.entity.setBehaviorState(bioState);
     this.entity.tick({
-      time, dt, gait: this._gaitCyc, moving,
+      time, dt, gait: this._gaitCyc, moving: gaitMoving,
       gaitAmp: huntCtl?.gaitAmp ?? 1,
       locomotion, // 爆发切奔跃步态
       leap: huntCtl?.leap ?? 0,       // 飞跃姿态（出膛直线）
@@ -2508,6 +2596,103 @@ export class Tiger {
   /** 卧息入口：触发 → 选址 → 走向卧点；已在卧息则推进子阶段，捕猎/近身母亲即起身。
    *  触发：!huntArmed && 累计移动 > 40m && (时段偏午 || _energy < 0.35)。
    *  时长与捕猎能量耦合：体力越低卧得越久（durScale 1.0×满体力 → 2.2×力竭）。 */
+  /** 挑选附近可攀登、石顶较宽的岩石（供母虎与幼虎共同登顶）。 */
+  _pickClimbRock() {
+    const rocks = this.obstacles;
+    if (!rocks?.length) return null;
+    const gp = this.group.position;
+    let best = null, bestScore = -Infinity;
+    for (const rk of rocks) {
+      if (!rk || (rk.r ?? 0) < 0.9) continue;
+      if (Math.hypot(rk.x, rk.z) > 28) continue;
+      const dist = Math.hypot(rk.x - gp.x, rk.z - gp.z);
+      if (dist > 28) continue;
+      const rad = Math.min(Math.max(rk.r * 0.95, 0.9), 2.4);
+      let topX = rk.x, topZ = rk.z, topAbove = 0;
+      for (let ix = -2; ix <= 2; ix++) {
+        for (let iz = -2; iz <= 2; iz++) {
+          const ox = (ix / 2) * rad, oz = (iz / 2) * rad;
+          if (ox * ox + oz * oz > rad * rad) continue;
+          const px = rk.x + ox, pz = rk.z + oz;
+          const ab = supportHeight(px, pz) - groundHeight(px, pz);
+          if (Number.isFinite(ab) && ab > topAbove) { topAbove = ab; topX = px; topZ = pz; }
+        }
+      }
+      if (topAbove < 0.95) continue;
+      let ringOk = 0;
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        const rx = topX + Math.cos(a) * 1.15, rz = topZ + Math.sin(a) * 1.15;
+        if (supportHeight(rx, rz) - groundHeight(rx, rz) >= 0.55) ringOk++;
+      }
+      if (ringOk < 3) continue;
+      const repeatPen = this._lastClimbRock === rk ? -8 : 0;
+      const fgBonus = THREE.MathUtils.clamp((rk.z + 18) / 34, 0, 1) * 3.0;
+      const score = Math.min(topAbove, 2.0) * 1.5 + ringOk * 1.15 + fgBonus - dist * 0.12 + repeatPen;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x: topX, z: topZ, above: topAbove, rock: rk };
+      }
+    }
+    return best;
+  }
+
+  /** 主动寻岩攀爬状态机：approach（走向并爬上石顶）→ perch（石顶驻足远眺）→ 返回巡游。 */
+  _rockClimbStep(dt, baseSpeed) {
+    if (!ROCK_CLIMB || !ROCK_CLIMB_ACTIVE || this.role === "cub") return null;
+    const gp = this.group.position;
+    if (this._rockClimb) {
+      const C = this._rockClimb;
+      C.t += dt;
+      if (C.stage === "approach") {
+        const sp = C.spot;
+        const dist = Math.hypot(sp.x - gp.x, sp.z - gp.z);
+        const curAbove = supportHeight(gp.x, gp.z) - groundHeight(gp.x, gp.z);
+        if ((dist <= 0.35 && curAbove >= Math.max(0.75, sp.above - 0.45)) || (dist <= 0.18 && curAbove >= 0.55)) {
+          C.stage = "perch";
+          C.t = 0;
+          C.faceYaw = Math.atan2(-gp.x, 14 - gp.z);
+          this._syncPathT(gp);
+          return { label: "登石", stage: "perch", targetSpeed: 0, bioState: "IDLE", still: true, faceYaw: C.faceYaw };
+        }
+        if (C.t > 28) {
+          this._rockClimb = null;
+          this._rockClimbCd = 16;
+          return null;
+        }
+        return { label: "攀岩", stage: "approach", targetSpeed: baseSpeed * 1.15, bioState: "WALK", walkTo: sp };
+      }
+      if (C.t >= C.perchDur) {
+        this._lastClimbRock = C.spot.rock;
+        this._rockClimb = null;
+        this._rockClimbCd = 28 + Math.random() * 14;
+        return null;
+      }
+      const roar = C.t > 5.5 && C.t < 7.5;
+      const sway = Math.sin(C.t * 0.45) * 0.35;
+      return {
+        label: "登石",
+        stage: "perch",
+        targetSpeed: 0,
+        bioState: roar ? "ROAR" : "IDLE",
+        still: true,
+        faceYaw: (C.faceYaw ?? this.group.rotation.y) + sway,
+      };
+    }
+    if (this._rockClimbCd === undefined) this._rockClimbCd = 3.0;
+    this._rockClimbCd = Math.max(0, this._rockClimbCd - dt);
+    if (this._rockClimbCd > 0) return null;
+    if (this._hunt && this._hunt.stage !== "stalk") return null;
+    if (this._forage) return null;
+    const spot = this._pickClimbRock();
+    if (!spot) { this._rockClimbCd = 15; return null; }
+    if (this._hunt?.stage === "stalk") { this._hunt = null; this._huntCd = 12; }
+    if (this._rest) this._endRest("climb");
+    this._rockClimb = { stage: "approach", spot, t: 0, perchDur: 14 + Math.random() * 4 };
+    this._syncPathT(gp);
+    return { label: "攀岩", stage: "approach", targetSpeed: baseSpeed * 1.15, bioState: "WALK", walkTo: spot };
+  }
+
   _restStep(dt, baseSpeed, huntCtl) {
     const rcfg = this.config.tiger ?? {};
     if ((rcfg.restEnabled ?? TIGER_REST_ENABLED) === false) return null; // 回滚点

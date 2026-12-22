@@ -1,0 +1,132 @@
+{
+  "genId": "tiger-skin-g51-mxx3l38h",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-6",
+  "gen": 51,
+  "parent": "tiger-skin-g47-mxm46e3m",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T09:53:53.825Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T09:53:53.826Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T09:53:53.827Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T09:53:53.827Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T09:53:53.827Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T10:00:40.906Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T10:00:40.929Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T10:00:40.931Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 407078,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6547,
+        "prompt_tokens": 29942,
+        "total_tokens": 36489,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 3,
+      "reasoning_chars": 23326,
+      "base": "fresh",
+      "raw": "PLAN\n可见层：tigerSkinV3.js 的 buildEyes 眼球 shader 与 drive 每帧写入，旧枢轴/占位树不动。\n故障证据：shared 的 uBlink/uGaze/uLid 已建但未注入 shader.uniforms，GPU 恒取默认值；靠近时 gDist<2.6 每帧重触发眨眼。\n最小改动：注入 shared 并同步每眼 shader 引用；靠近强制眨眼加 _proxBlink 一次性标志。\n头眼协调保留：头取 wantYaw*0.7，残差经 60ms saccade 限幅 0.22 写 uGaze，眨眼非对称 0.09/0.07s。\n验收：V3 加载后近看眨眼、注视跟随、头转七成眼补三成；待实测（无运行环境）。\n回滚：?tiger=noeye 关闭 EYE_ON，或撤销 shared 注入即退回死眼球。\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n    mat.onBeforeCompile = shader => {\n      Object.assign(shader.uniforms, {\n        uAmber: { value: new THREE.Color(INK.eye) }, uAmberDeep: { value: new THREE.Color('#8A5A14') },\n        uInk: { value: new THREE.Color(INK.ink) }, uSd: { value: sd },\n      });\n<<<REPLACE>>>\n    mat.onBeforeCompile = shader => {\n      Object.assign(shader.uniforms, shared, {\n        uAmber: { value: new THREE.Color(INK.eye) }, uAmberDeep: { value: new THREE.Color('#8A5A14') },\n        uInk: { value: new THREE.Color(INK.ink) }, uSd: { value: sd },\n      });\n      mat.userData.shader = shader;\n<<<SEARCH>>>\n      if (state.blinkPhase === 'idle') {\n        state.blinkT -= dt;\n        if (state.blinkT <= 0 || gDist < 2.6) { state.blinkPhase = 'close'; state.blinkV = 0; }   // 靠近时强制一次\n      } else if (state.blinkPhase === 'close') {\n<<<REPLACE>>>\n      if (state.blinkPhase === 'idle') {\n        state.blinkT -= dt;\n        if (gDist >= 2.6) state._proxBlink = false;\n        if (state.blinkT <= 0 || (gDist < 2.6 && !state._proxBlink)) { state.blinkPhase = 'close'; state.blinkV = 0; if (gDist < 2.6) state._proxBlink = true; }   // 靠近时强制一次（同一接近只触发一次）\n      } else if (state.blinkPhase === 'close') {\n<<<SEARCH>>>\n      eu.uGaze.value.set(state.gaze.x + trem, state.gaze.y + trem * 0.6);\n<<<REPLACE>>>\n      eu.uGaze.value.set(state.gaze.x + trem, state.gaze.y + trem * 0.6);\n      for (const e of eyes.userData.eyes || []) { const su = e.mat?.userData?.shader?.uniforms; if (su) { if (su.uBlink) su.uBlink.value = eu.uBlink.value; if (su.uGaze) su.uGaze.value.copy(eu.uGaze.value); } }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -277,10 +277,11 @@\n     const geo = new THREE.SphereGeometry(1, 28, 20);\n     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });\n     mat.onBeforeCompile = shader => {\n-      Object.assign(shader.uniforms, {\n+      Object.assign(shader.uniforms, shared, {\n         uAmber: { value: new THREE.Color(INK.eye) }, uAmberDeep: { value: new THREE.Color('#8A5A14') },\n         uInk: { value: new THREE.Color(INK.ink) }, uSd: { value: sd },\n       });\n+      mat.userData.shader = shader;\n       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\\nvarying vec3 vEp;')\n         .replace('#include <begin_vertex>', '#include <begin_vertex>\\nvEp=position;');\n       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\\nuniform vec3 uAmber;uniform vec3 uAmberDeep;uniform vec3 uInk;uniform float uSd;uniform float uBlink;uniform vec2 uGaze;uniform vec3 uLid;varying vec3 vEp;')\n@@ -1023,7 +1024,8 @@\n       const eu = eyes.userData.uniforms;\n       if (state.blinkPhase === 'idle') {\n         state.blinkT -= dt;\n-        if (state.blinkT <= 0 || gDist < 2.6) { state.blinkPhase = 'close'; state.blinkV = 0; }   // 靠近时强制一次\n+        if (gDist >= 2.6) state._proxBlink = false;\n+        if (state.blinkT <= 0 || (gDist < 2.6 && !state._proxBlink)) { state.blinkPhase = 'close'; state.blinkV = 0; if (gDist < 2.6) state._proxBlink = true; }   // 靠近时强制一次（同一接近只触发一次）\n       } else if (state.blinkPhase === 'close') {\n         state.blinkV = Math.min(1, state.blinkV + dt / 0.09);                                     // 闭合 0.09s\n         if (state.blinkV >= 1) state.blinkPhase = 'open';\n@@ -1043,6 +1045,7 @@\n       if (!Number.isFinite(state.gaze.y)) state.gaze.y = 0;\n       const trem = 0.0045 * Math.sin(t * 21.3) + 0.003 * Math.sin(t * 37.9);\n       eu.uGaze.value.set(state.gaze.x + trem, state.gaze.y + trem * 0.6);\n+      for (const e of eyes.userData.eyes || []) { const su = e.mat?.userData?.shader?.uniforms; if (su) { if (su.uBlink) su.uBlink.value = eu.uBlink.value; if (su.uGaze) su.uGaze.value.copy(eu.uGaze.value); } }\n     }\n     // ---- girdles: 肩胛/髋才是四肢的\"第一关节\"。落点相对静止位的前后量 pz 驱动它们，\n     //      肩背与胯下的蒙皮随之滑移，不再被上臂/大腿硬拉出糖果纸褶皱。----\n",
+  "summary": "PLAN\n可见层：tigerSkinV3.js 的 buildEyes 眼球 shader 与 drive 每帧写入，旧枢轴/占位树不动。\n故障证据：shared 的 uBlink/uGaze/uLid 已建但未注入 shader.uniforms，GPU 恒取默认值；靠近时 gDist<2.6 每帧重触发眨眼。\n最小改动：注入 shared 并同步每眼 shader 引用；靠近强制眨眼加 _proxBlink 一次性标志。\n头眼协调保留：头取 wantYaw*0.7，残差经 60ms saccade 限幅 0.22 写 uGaze，眨眼非对称 0.09/0.07s。\n验收：V3 加载后近看眨眼、注视跟随、头转七成眼补三成；待实测（无运行环境）。\n回滚：?tiger=noeye 关闭 EYE_ON，或撤销 shared 注入即退回死眼球。",
+  "issue": {
+    "id": "tiger-skin-6",
+    "dimension": "motion",
+    "title": "眼睛是画死的球面：不会眨、不会看，头在转而视线永远锁死",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildEyes",
+      "quote": "eye.quaternion.setFromEuler(new THREE.Euler(-0.05, sd * 0.10, 0, 'YXZ'));"
+    },
+    "why_wrong": "眼球朝向在 buildEyes 里一次性写死，drive 从头到尾没有引用过 eyes；虹膜位置更是烘进 shader 的常量偏置 `d.x-=uSd*0.018;`。于是：① 没有眼睑、没有眨眼（猫科约 12~20 次/分），长时间凝视直接踩进恐怖谷；② 头靠 `state.look` 随机转 ±0.55 rad，眼睛却一动不动，观感是\"戴了两只假眼珠\"；③ 作为 companion，虎永远不会真正看向玩家或飞鸟，交互反馈为零。",
+    "goal": "给眼睛加眨眼与主动注视，并做头眼协调",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildEyes / drive",
+      "approach": "① 眼材质加 `uBlink`(0..1)、`uGaze`(vec2)、`uLid`(取 uCoat 色) uniform。② 眨眼 shader：`float edge=mix(.62,-.55,uBlink); float lid=smoothstep(edge,edge+.22,q.y); col=mix(col,uLid,lid);` 并让瞳孔随闭合微压 `pupil*=1.-.25*uBlink`。③ drive 里维护 `blinkT`：间隔 `2.5+Math.random()*4.5`s，闭合 0.09s / 张开 0.07s 非对称缓动；mood 切换与靠近玩家时强制一次。④ 注视：`d+=uGaze;` 替换固定偏置（外转保留为常量），uGaze 目标取 `tiger.userData.lookAt`（玩家/鸟），无目标时退化为 state.lookTarget + 缓慢漂移；限幅 `length<0.22`，用 60ms 快速 saccade + 微 tremor。⑤ 头眼协调：头只转到目标的 70%，剩余 30% 由眼补上。"
+    },
+    "visible_effect": "虎会眨眼、会盯住你；你走近时它的视线跟过来、头先转七成眼再补三成——\"活物感\"提升最大的一条改动。",
+    "priority": 1,
+    "risk": "低。全部是新增 uniform，不写就退回原状；回滚点=删掉 uBlink/uGaze 两行注入。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-skin-6: 眼睛是画死的球面：不会眨、不会看，头在转而视线永远锁死。只在当前线上父本 tiger-skin-g47-mxm46e3m 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-skin-g51-mxx3l38h/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g47-mxm46e3m/tiger.html",
+  "createdAt": "2026-12-21T09:53:53.825Z",
+  "finishedAt": "2026-12-21T10:00:40.931Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 69755
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 5,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

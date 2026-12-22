@@ -1,0 +1,120 @@
+{
+  "genId": "bamboo-g17-mxwm7qxp",
+  "assetId": "bamboo",
+  "issueId": "bamboo-2",
+  "gen": 17,
+  "parent": "bamboo-g15-mxooercx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T01:47:37.885Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T01:47:37.886Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T01:47:37.887Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T01:47:37.887Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T01:55:59.059Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T01:55:59.082Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T01:55:59.084Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 501171,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8427,
+        "prompt_tokens": 24066,
+        "total_tokens": 32493,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 30320,
+      "base": "fresh",
+      "raw": "PLAN：保留 LEAF_LANCEOLATE 开关与导出签名，仅细化 makeLeafGeoProto 的披针形采样。\n叶宽 0.08→0.095、中脉折深 0.028→0.045，采样由 5 站增至 9 站并在 0.37 处取最宽。\n轮廓由折线变平滑弧线、两端收尖，V 形中脉法线差增大，逆光下中脉反光更明显。\n材质保持 transparent:false 不透明队列，仍为单原型合并几何，draw call 不增。\n回滚：置 LEAF_LANCEOLATE=false 恢复矩形 PlaneGeometry 叶与 transparent 材质，或还原本补丁常量。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n  const L = 1.05, HW = 0.08, FOLD = 0.028;\n  const ts = [0, 0.28, 0.5, 0.72, 1];\n<<<REPLACE>>>\n  const L = 1.05, HW = 0.095, FOLD = 0.045;\n  const ts = [0, 0.12, 0.25, 0.37, 0.5, 0.65, 0.8, 0.92, 1];\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -1050,8 +1050,8 @@\n     return g;\n   }\n   // 披针形：叶基/叶尖收尖，最宽处约在 37% 叶长；中脉沿 z 折成脊（V 形截面）\n-  const L = 1.05, HW = 0.08, FOLD = 0.028;\n-  const ts = [0, 0.28, 0.5, 0.72, 1];\n+  const L = 1.05, HW = 0.095, FOLD = 0.045;\n+  const ts = [0, 0.12, 0.25, 0.37, 0.5, 0.65, 0.8, 0.92, 1];\n   const halfW = (t) => HW * Math.sin(Math.PI * Math.pow(t, 0.7));\n   const foldH = (t) => FOLD * Math.sin(Math.PI * t);\n   const pos = [], idx = [], rowStart = [], isPoint = [];\n",
+  "summary": "PLAN：保留 LEAF_LANCEOLATE 开关与导出签名，仅细化 makeLeafGeoProto 的披针形采样。\n叶宽 0.08→0.095、中脉折深 0.028→0.045，采样由 5 站增至 9 站并在 0.37 处取最宽。\n轮廓由折线变平滑弧线、两端收尖，V 形中脉法线差增大，逆光下中脉反光更明显。\n材质保持 transparent:false 不透明队列，仍为单原型合并几何，draw call 不增。\n回滚：置 LEAF_LANCEOLATE=false 恢复矩形 PlaneGeometry 叶与 transparent 材质，或还原本补丁常量。",
+  "issue": {
+    "id": "bamboo-2",
+    "dimension": "material",
+    "title": "竹叶是纯色矩形纸条，且整片林进透明队列导致排序闪烁",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "leafMaterial",
+      "quote": "color: 0x39663c, roughness: 0.85, side: THREE.DoubleSide,"
+    },
+    "why_wrong": "leafGeoProto 是 PlaneGeometry(1.05, 0.15) 的矩形，没有叶基收窄与叶尖，近看是绿纸条；材质又设 transparent:true / opacity:0.95，把成千上万片叶推进透明渲染队列——three.js 只按 mesh 排序而非三角形排序，同一 leafMesh 内的叶互相穿插时会出现整片叶盖住另一片的错误遮挡与深度闪烁，而 0.95 的不透明度几乎没换来任何视觉收益，纯付代价。",
+    "goal": "叶片有披针形轮廓与中脉折角，且不透明队列渲染、无排序伪影。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "leafMaterial / leafGeoProto 定义处",
+      "approach": "两条路二选一：(A) 纯几何——把 leafGeoProto 换成自定义 BufferGeometry 披针形（8 顶点，中脉处沿 z 折 V 形截面，两端收尖），材质去掉 transparent 改 opaque；(B) 贴图——用 canvas 程序化画 64×8 叶形 alpha（含中脉与 3 条侧脉）做 alphaMap，材质改 `transparent:false, alphaTest:0.5`。同时把叶法线统一朝上偏 20° 以接天光，避免 DoubleSide 下背面全黑。"
+    },
+    "visible_effect": "竹叶从\"绿色纸条\"变成有尖有弧、带中脉反光的叶片；密林处不再出现整片叶压盖邻叶的闪烁，逆光时叶缘干净。",
+    "priority": 1,
+    "risk": "alphaTest 有硬边锯齿，需配合 MSAA 或提高 alpha 贴图分辨率；回滚点：材质参数集中在一处，改回 transparent 即可。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/bamboo-g17-mxwm7qxp/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g15-mxooercx/tiger.html",
+  "createdAt": "2026-12-21T01:47:37.885Z",
+  "finishedAt": "2026-12-21T01:55:59.084Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 51511
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 2,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

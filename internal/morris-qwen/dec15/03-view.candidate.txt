@@ -1,0 +1,24 @@
+export function blockedViews(views, buildings) {
+  return views.map(({ from: o, to: e }) => {
+    const dx = e.x - o.x, dy = e.y - o.y, dz = e.z - o.z;
+    let best = Infinity, hit = null;
+    for (const b of buildings) {
+      let tmin = 0, tmax = 1;
+      for (const [d, lo, hi] of [[dx, b.min.x, b.max.x], [dy, b.min.y, b.max.y], [dz, b.min.z, b.max.z]]) {
+        if (Math.abs(d) < 1e-12) {
+          if (o[d === dx ? 'x' : d === dy ? 'y' : 'z'] < lo || o[d === dx ? 'x' : d === dy ? 'y' : 'z'] > hi) { tmin = 2; break; }
+        } else {
+          const inv = 1 / d;
+          let t1 = (lo - (d === dx ? o.x : d === dy ? o.y : o.z)) * inv;
+          let t2 = (hi - (d === dx ? o.x : d === dy ? o.y : o.z)) * inv;
+          if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+          if (t1 > tmin) tmin = t1;
+          if (t2 < tmax) tmax = t2;
+          if (tmin > tmax) break;
+        }
+      }
+      if (tmin <= tmax && tmin < best) { best = tmin; hit = b.id; }
+    }
+    return hit;
+  });
+}

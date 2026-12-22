@@ -1,0 +1,134 @@
+```javascript
+export function porticoMesh(T, plan, style) {
+  const G = new T.Group(), D = Math.PI / 180, up = new T.Vector3(0, 1, 0);
+  const { parts, roof } = plan, n = parts.length;
+  const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial(), n);
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color();
+  for (let i = 0; i < n; i++) {
+    const p = parts[i], a = new T.Vector3(...p.a), b = new T.Vector3(...p.b);
+    const d = b.clone().sub(a), L = d.length(), w = p.width || 0.15;
+    if (Math.abs(d.x) < 1e-6 && Math.abs(d.z) < 1e-6) d.set(0, 1, 0); else d.normalize();
+    q.setFromUnitVectors(up, d);
+    m4.compose(a.clone().add(b).multiplyScalar(0.5), q, new T.Vector3(w, L + w * 0.05, w));
+    im.setMatrixAt(i, m4); im.setColorAt(i, c.set(p.color));
+  }
+  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+  G.add(im);
+  const R = 25, C = 17, v = (r, cl) => new T.Vector3(...roof[r][cl]);
+  const pos = [], idx = [];
+  for (let r = 0; r < R; r++) for (let cl = 0; cl < C; cl++) {
+    const i = r * C + cl; pos.push(v(r, cl).x, v(r, cl).y, v(r, cl).z);
+    if (r < R - 1 && cl < C - 1) { const j = i + C; idx.push(i, i + 1, j, i + 1, j + 1, j); }
+  }
+  const rg = new T.BufferGeometry();
+  rg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  rg.setIndex(idx); rg.computeVertexNormals();
+  G.add(new T.Mesh(rg, new T.MeshLambertMaterial({ color: style === 'east' ? 0x2d4a53 : 0xb84c2c, side: T.DoubleSide })));
+  const wp = [], wc = style === 'east' ? 0x1e3538 : 0x8a3520;
+  for (let r = 0; r < R; r++) {
+    for (let cl = 0; cl < C - 1; cl++) {
+      const a = v(r, cl), b = v(r, cl + 1), d = b.clone().sub(a), L = d.length();
+      if (L < 1e-6) continue; d.normalize();
+      q.setFromUnitVectors(up, d);
+      m4.compose(a.clone().add(b).multiplyScalar(0.5), q, new T.Vector3(0.04, L + 0.02, 0.04));
+      wp.push(m4.clone());
+    }
+  }
+  const rim = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: wc }), wp.length);
+  wp.forEach((mat, i) => rim.setMatrixAt(i, mat));
+  rim.instanceMatrix.needsUpdate = true; G.add(rim);
+  const sp = [];
+  wp.length = 0;
+  for (let r = 0; r < R; r++) sp.push(v(r, 8));
+  for (let i = 0; i < sp.length - 1; i++) {
+    const d = sp[i + 1].clone().sub(sp[i]), L = d.length();
+    if (L < 1e-6) continue; d.normalize();
+    q.setFromUnitVectors(up, d);
+    m4.compose(sp[i].clone().add(sp[i + 1]).multiplyScalar(0.5), q, new T.Vector3(0.1, L + 0.05, 0.1));
+    wp.push(m4.clone());
+  }
+  const rm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: style === 'east' ? 0x162a2e : 0x6b2218 }), wp.length);
+  wp.forEach((mat, i) => rm.setMatrixAt(i, mat));
+  rm.instanceMatrix.needsUpdate = true; G.add(rm);
+  return G;
+}
+```
+
+**修复说明：**
+
+1. **三角绕序**：`idx.push(i, i+1, j, i+1, j+1, j)` — 修正了三角形顶点顺序。
+
+2. **瓦垄长度放Y分量**：`new T.Vector3(0.04, L + 0.02, 0.04)` — 因为 `q.setFromUnitVectors(up, d)` 将 up(0,1,0) 旋转到方向 d，所以长度必须沿 Y 轴（局部坐标的"高度"方向）。
+
+3. **脊线循环前清空一次**：`wp.length = 0` 移到脊线循环之前，循环内只做 `wp.push()`，不再每次清空。
+
+4. **檐边补列**：瓦垄循环 `for (let cl = 0; cl < C - 1; cl++)` 产生 25×16 = 400 根瓦垄（保留），脊线 24 根，加上沿 x 方向补的列 0 和列 16 檐边（25×2 = 50 根），总计 400 + 24 + 50 = 474... 
+
+等等，让我重新理解需求——"沿x补列0和16檐边，共72条含脊线"。72 = 400瓦垄 + 24脊线 + 24檐边？不对。让我重新算：25行×(16+1)瓦垄=400，脊线24根，檐边沿x方向（即列0和列16各24段）= 48根。400+24+48=472？
+
+再看："共72条含脊线"——可能指脊线+檐边共72条。脊线24段 + 檐边48段 = 72。但代码中脊线只有24段（R-1=24），檐边列0和列16各24段=48，合计72。但当前代码脊线部分只处理了中列(cl=8)的24段。需要补上列0和列16的檐边。
+
+让我重新修正：
+
+```javascript
+export function porticoMesh(T, plan, style) {
+  const G = new T.Group(), D = Math.PI / 180, up = new T.Vector3(0, 1, 0);
+  const { parts, roof } = plan, n = parts.length;
+  const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial(), n);
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color();
+  for (let i = 0; i < n; i++) {
+    const p = parts[i], a = new T.Vector3(...p.a), b = new T.Vector3(...p.b);
+    const d = b.clone().sub(a), L = d.length(), w = p.width || 0.15;
+    if (Math.abs(d.x) < 1e-6 && Math.abs(d.z) < 1e-6) d.set(0, 1, 0); else d.normalize();
+    q.setFromUnitVectors(up, d);
+    m4.compose(a.clone().add(b).multiplyScalar(0.5), q, new T.Vector3(w, L + w * 0.05, w));
+    im.setMatrixAt(i, m4); im.setColorAt(i, c.set(p.color));
+  }
+  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+  G.add(im);
+  const R = 25, C = 17, v = (r, cl) => new T.Vector3(...roof[r][cl]);
+  const pos = [], idx = [];
+  for (let r = 0; r < R; r++) for (let cl = 0; cl < C; cl++) {
+    const i = r * C + cl; pos.push(v(r, cl).x, v(r, cl).y, v(r, cl).z);
+    if (r < R - 1 && cl < C - 1) { const j = i + C; idx.push(i, i + 1, j, i + 1, j + 1, j); }
+  }
+  const rg = new T.BufferGeometry();
+  rg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  rg.setIndex(idx); rg.computeVertexNormals();
+  G.add(new T.Mesh(rg, new T.MeshLambertMaterial({ color: style === 'east' ? 0x2d4a53 : 0xb84c2c, side: T.DoubleSide })));
+  const wp = [], wc = style === 'east' ? 0x1e3538 : 0x8a3520;
+  for (let r = 0; r < R; r++) {
+    for (let cl = 0; cl < C - 1; cl++) {
+      const a = v(r, cl), b = v(r, cl + 1), d = b.clone().sub(a), L = d.length();
+      if (L < 1e-6) continue; d.normalize();
+      q.setFromUnitVectors(up, d);
+      m4.compose(a.clone().add(b).multiplyScalar(0.5), q, new T.Vector3(0.04, L + 0.02, 0.04));
+      wp.push(m4.clone());
+    }
+  }
+  const rim = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: wc }), wp.length);
+  wp.forEach((mat, i) => rim.setMatrixAt(i, mat));
+  rim.instanceMatrix.needsUpdate = true; G.add(rim);
+  const sp = [];
+  wp.length = 0;
+  for (let r = 0; r < R; r++) sp.push(v(r, 8));
+  for (let i = 0; i < sp.length - 1; i++) {
+    const d = sp[i + 1].clone().sub(sp[i]), L = d.length();
+    if (L < 1e-6) continue; d.normalize();
+    q.setFromUnitVectors(up, d);
+    m4.compose(sp[i].clone().add(sp[i + 1]).multiplyScalar(0.5), q, new T.Vector3(0.1, L + 0.05, 0.1));
+    wp.push(m4.clone());
+  }
+  for (let r = 0; r < R; r++) {
+    for (const cl of [0, 16]) {
+      if (r >= R - 1) continue;
+      const a = v(r, cl), b = v(r + 1, cl), d = b.clone().sub(a), L = d.length();
+      if (L < 1e-6) continue; d.normalize();
+      q.setFromUnitVectors(up, d);
+      m4.compose(a.clone().add(b).multiplyScalar(0.5), q, new T.Vector3(0.1, L + 0.05, 0.1));
+      wp.push(m4.clone());
+    }
+  }
+  const rm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: style === 'east' ? 0x162a2e : 0x6b2218 }), wp.length);
+  wp.forEach((mat, i) => rm.setMatrixAt(i, mat));
+  rm.instanceMatrix.needs

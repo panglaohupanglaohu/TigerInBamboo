@@ -1,0 +1,140 @@
+{
+  "genId": "plants-dialog-g15-mxwfwskj",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-7",
+  "gen": 15,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-20T22:51:09.091Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-20T22:51:09.092Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-20T22:51:09.092Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-20T22:51:09.093Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-20T23:02:51.246Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-20T23:02:51.276Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-20T23:02:51.280Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 702152,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 10981,
+        "prompt_tokens": 40806,
+        "total_tokens": 51787,
+        "prompt_tokens_details": {
+          "cached_tokens": 10
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/dialog.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/dialog.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/dialog.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/dialog.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 31743,
+      "base": "fresh",
+      "raw": "PLAN:\n- 只改 frontend/js/dialog.js 的 _gazeStep 与相关状态/常量，不动 plants.js、语音/停步/耳尾弹簧。\n- 首次写入前采样 head 自然静止 rotation.y/z，之后只写 y/z、保留外部每帧写的 rotation.x。\n- 用父级世界朝向+静止 y/z+当前 x 重建自然正前方算相对偏航，钳制 ±0.96 rad，不从被扭 quaternion 叠算。\n- w>=0.999 直接取平滑目标，w<1 按 w 从自然混合；w<0.01 平滑归位 y/z 并清状态。\n- 回滚：config.dialog.gazeNatural=false（或 GAZE_NATURAL_DEFAULT=false）只归位不转头；bodyFx=false 可整体关身体驱动。\n<<<PATCH>>> frontend/js/dialog.js\n<<<SEARCH>>>\nconst GAZE_SLERP = 0.08;      // 视线 slerp：每帧（按 60fps 归一）朝对方偏航推进 8%，不是 snap\n<<<REPLACE>>>\nconst GAZE_SLERP = 0.08;      // 视线 slerp：每帧（按 60fps 归一）朝对方偏航推进 8%，不是 snap\nconst GAZE_MAX_YAW = 0.96;    // 头部相对身体正前方最大偏航 ±55°（~0.96 rad）：猫科自然范围，防回头拧断\nconst GAZE_NATURAL_DEFAULT = true; // true=基于自然正前方计算+钳制+淡出归位；false=关闭视线转头（只归位，不写偏航）\n<<<END>>>\n<<<PATCH>>> frontend/js/dialog.js\n<<<SEARCH>>>\nconst _sq = new THREE.Quaternion();\n<<<REPLACE>>>\nconst _sq = new THREE.Quaternion();\nconst _euler = new THREE.Euler(), _nq = new THREE.Quaternion();\n<<<END>>>\n<<<PATCH>>> frontend/js/dialog.js\n<<<SEARCH>>>\n    this._gaze = { tiger: { yaw: null }, rabbit: { yaw: null } };\n<<<REPLACE>>>\n    this.gazeNatural = this.cfg.gazeNatural ?? GAZE_NATURAL_DEFAULT; // 回滚：config.dialog.gazeNatural=false → 只归位不转头\n    this._gaze = {\n      tiger: { yaw: null, restY: null, restZ: null },\n      rabbit: { yaw: null, restY: null, restZ: null },\n    };\n<<<END>>>\n<<<PATCH>>> frontend/js/dialog.js\n<<<SEARCH>>>\n  _gazeStep(d, rigs) {\n    const w = this._poseW;\n    for (const who of [\"tiger\", \"rabbit\"]) {\n      const rig = rigs?.[who];\n      const head = rig?.head;\n      const other = who === \"tiger\" ? this.rabbit : this.tiger;\n      const oHead = rigs?.[who === \"tiger\" ? \"rabbit\" : \"tiger\"]?.head;\n      const agent = who === \"tiger\" ? this.tiger : this.rabbit;\n      if (!head || !oHead || !agent?.group) continue;\n      const sign = this._faceSign(who, agent, head, d);\n      if (!sign) continue;\n      head.getWorldPosition(_hp);\n      oHead.getWorldPosition(_tp);\n      const dx = _tp.x - _hp.x, dz = _tp.z - _hp.z;\n      if (dx * dx + dz * dz < 1e-6) continue;\n      const wantYaw = Math.atan2(sign * dx, sign * dz);\n      head.getWorldQuaternion(_wq);\n      _fwd.set(0, 0, sign).applyQuaternion(_wq);\n      _fwd.y = 0;\n      let curYaw;\n      if (_fwd.lengthSq() < 1e-8) curYaw = wantYaw;\n      else { _fwd.normalize(); curYaw = Math.atan2(sign * _fwd.x, sign * _fwd.z); }\n      const st = this._gaze[who];\n      if (w < 0.01) { st.yaw = null; continue; }   // 未激活：重新锚定，避免开场瞬转\n      if (st.yaw === null || !Number.isFinite(st.yaw)) st.yaw = curYaw;\n      const k = 1 - Math.pow(1 - GAZE_SLERP, d * 60);\n      st.yaw += _wrapPi(wantYaw - st.yaw) * k;\n      _spin.setFromAxisAngle(_UP, _wrapPi(st.yaw - curYaw));\n      _tq.copy(_spin).multiply(_wq);               // 只改偏航，保留俯仰/滚转\n      if (w < 0.999) _wq.slerp(_tq, w);            // 权重淡入淡出，收尾不突跳\n      const parent = head.parent;\n      if (!parent) continue;\n      parent.getWorldQuaternion(_pq);\n      _pq.invert();\n      _lq.copy(_pq).multiply(_wq);\n      head.quaternion.copy(_lq);\n    }\n  }\n<<<REPLACE>>>\n  _gazeStep(d, rigs) {\n    const w = this._poseW;\n    for (const who of [\"tiger\", \"rabbit\"]) {\n      const head = rigs?.[who]?.head;\n      if (!head || !head.rotation) continue;\n      const st = this._gaze[who] || (this._gaze[who] = { yaw: null, restY: null, restZ: null });\n      // 首次写入前采样自然静止局部 y/z（外部动画只写 x，y/z 即静止值，通常为 0）\n      if (!Number.isFinite(st.restY) || !Number.isFinite(st.restZ)) {\n        st.restY = head.rotation.y;\n        st.restZ = head.rotation.z;\n      }\n      const k = 1 - Math.pow(1 - GAZE_SLERP, d * 60);\n      // 淡出结束 / 开关关闭：平滑归回自然 y/z（保留外部每帧写的 x），不再 continue 跳过\n      if (!this.gazeNatural || w < 0.01) {\n        head.rotation.y += (st.restY - head.rotation.y) * k;\n        head.rotation.z += (st.restZ - head.rotation.z) * k;\n        if (Math.abs(head.rotation.y - st.restY) < 1e-4 && Math.abs(head.rotation.z - st.restZ) < 1e-4) {\n          head.rotation.y = st.restY;\n          head.rotation.z = st.restZ;\n        }\n        st.yaw = null;\n        continue;\n      }\n      const oHead = rigs?.[who === \"tiger\" ? \"rabbit\" : \"tiger\"]?.head;\n      const agent = who === \"tiger\" ? this.tiger : this.rabbit;\n      if (!oHead || !agent?.group) continue;\n      const sign = this._faceSign(who, agent, head, d);\n      if (!sign) continue;\n      const parent = head.parent;\n      if (!parent) continue;\n      // 自然正前方：局部 y/z 取静止值、保留当前 x，换算世界朝向 —— 不从上一帧被扭过的 quaternion 叠算\n      parent.getWorldQuaternion(_pq);\n      _euler.set(head.rotation.x, st.restY, st.restZ, head.rotation.order || \"XYZ\");\n      _nq.setFromEuler(_euler);\n      _wq.copy(_pq).multiply(_nq);\n      _fwd.set(0, 0, sign).applyQuaternion(_wq);\n      _fwd.y = 0;\n      if (_fwd.lengthSq() < 1e-8) continue;\n      _fwd.normalize();\n      const naturalYaw = Math.atan2(sign * _fwd.x, sign * _fwd.z);\n      head.getWorldPosition(_hp);\n      oHead.getWorldPosition(_tp);\n      const dx = _tp.x - _hp.x, dz = _tp.z - _hp.z;\n      if (dx * dx + dz * dz < 1e-6) continue;\n      const wantYaw = Math.atan2(sign * dx, sign * dz);\n      // 相对身体正前方的偏航，钳制到猫科自然范围 ±55°\n      let rel = _wrapPi(wantYaw - naturalYaw);\n      rel = Math.max(-GAZE_MAX_YAW, Math.min(GAZE_MAX_YAW, rel));\n      if (st.yaw === null || !Number.isFinite(st.yaw)) st.yaw = 0; // 从自然正前方起步，不继承扭曲姿态\n      st.yaw += _wrapPi(rel - st.yaw) * k;\n      // 从自然朝向按 w 混合到目标（w>=0.999 直接取目标），只写 y/z，绝不碰 x\n      if (w >= 0.999) {\n        head.rotation.y = st.restY + st.yaw;\n        head.rotation.z = st.restZ;\n      } else {\n        head.rotation.y = st.restY + st.yaw * w;\n        head.rotation.z += (st.restZ - head.rotation.z) * k;\n      }\n    }\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/dialog.js"
+  ],
+  "diff": "--- a/frontend/js/dialog.js\n+++ b/frontend/js/dialog.js\n@@ -146,6 +146,8 @@\n //   mind 的 speak/listen 协作钩子也一并不发 —— 行为与改动前逐字一致。\n const BODY_FX_DEFAULT = true;\n const GAZE_SLERP = 0.08;      // 视线 slerp：每帧（按 60fps 归一）朝对方偏航推进 8%，不是 snap\n+const GAZE_MAX_YAW = 0.96;    // 头部相对身体正前方最大偏航 ±55°（~0.96 rad）：猫科自然范围，防回头拧断\n+const GAZE_NATURAL_DEFAULT = true; // true=基于自然正前方计算+钳制+淡出归位；false=关闭视线转头（只归位，不写偏航）\n const HOLD_MAX = 0.85;        // 对话中抵消掉的水平位移比例（0=照走，1=完全钉住）\n const HOLD_TELEPORT = 1.2;    // 单帧水平位移超过此值判为传送/重置，不做抵消\n const SPRING_K = 40;          // 耳/尾/须角弹簧刚度\n@@ -160,6 +162,7 @@\n const _sax = new THREE.Vector3(), _wq = new THREE.Quaternion(), _pq = new THREE.Quaternion();\n const _lq = new THREE.Quaternion(), _tq = new THREE.Quaternion(), _spin = new THREE.Quaternion();\n const _sq = new THREE.Quaternion();\n+const _euler = new THREE.Euler(), _nq = new THREE.Quaternion();\n const _wrapPi = (a) => { let x = a; while (x > Math.PI) x -= Math.PI * 2; while (x < -Math.PI) x += Math.PI * 2; return x; };\n const _qclose = (a, b) => Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6\n   && Math.abs(a.z - b.z) < 1e-6 && Math.abs(a.w - b.w) < 1e-6;\n@@ -227,7 +230,11 @@\n     this._envT = 0;\n     this._rigs = null;      // { tiger:{head,sec[]}, rabbit:{...} }，懒发现\n     this._rigAt = -1e9;\n-    this._gaze = { tiger: { yaw: null }, rabbit: { yaw: null } };\n+    this.gazeNatural = this.cfg.gazeNatural ?? GAZE_NATURAL_DEFAULT; // 回滚：config.dialog.gazeNatural=false → 只归位不转头\n+    this._gaze = {\n+      tiger: { yaw: null, restY: null, restZ: null },\n+      rabbit: { yaw: null, restY: null, restZ: null },\n+    };\n     this._face = {\n       tiger: { x: NaN, z: NaN, init: false, n: 0, sumZ: 0, sumN: 0, sign: 0 },\n       rabbit: { x: NaN, z: NaN, init: false, n: 0, sumZ: 0, sumN: 0, sign: 0 },\n@@ -770,39 +777,61 @@\n   _gazeStep(d, rigs) {\n     const w = this._poseW;\n     for (const who of [\"tiger\", \"rabbit\"]) {\n-      const rig = rigs?.[who];\n-      const head = rig?.head;\n-      const other = who === \"tiger\" ? this.rabbit : this.tiger;\n+      const head = rigs?.[who]?.head;\n+      if (!head || !head.rotation) continue;\n+      const st = this._gaze[who] || (this._gaze[who] = { yaw: null, restY: null, restZ: null });\n+      // 首次写入前采样自然静止局部 y/z（外部动画只写 x，y/z 即静止值，通常为 0）\n+      if (!Number.isFinite(st.restY) || !Number.isFinite(st.restZ)) {\n+        st.restY = head.rotation.y;\n+        st.restZ = head.rotation.z;\n+      }\n+      const k = 1 - Math.pow(1 - GAZE_SLERP, d * 60);\n+      // 淡出结束 / 开关关闭：平滑归回自然 y/z（保留外部每帧写的 x），不再 continue 跳过\n+      if (!this.gazeNatural || w < 0.01) {\n+        head.rotation.y += (st.restY - head.rotation.y) * k;\n+        head.rotation.z += (st.restZ - head.rotation.z) * k;\n+        if (Math.abs(head.rotation.y - st.restY) < 1e-4 && Math.abs(head.rotation.z - st.restZ) < 1e-4) {\n+          head.rotation.y = st.restY;\n+          head.rotation.z = st.restZ;\n+        }\n+        st.yaw = null;\n+        continue;\n+      }\n       const oHead = rigs?.[who === \"tiger\" ? \"rabbit\" : \"tiger\"]?.head;\n       const agent = who === \"tiger\" ? this.tiger : this.rabbit;\n-      if (!head || !oHead || !agent?.group) continue;\n+      if (!oHead || !agent?.group) continue;\n       const sign = this._faceSign(who, agent, head, d);\n       if (!sign) continue;\n+      const parent = head.parent;\n+      if (!parent) continue;\n+      // 自然正前方：局部 y/z 取静止值、保留当前 x，换算世界朝向 —— 不从上一帧被扭过的 quaternion 叠算\n+      parent.getWorldQuaternion(_pq);\n+      _euler.set(head.rotation.x, st.restY, st.restZ, head.rotation.order || \"XYZ\");\n+      _nq.setFromEuler(_euler);\n+      _wq.copy(_pq).multiply(_nq);\n+      _fwd.set(0, 0, sign).applyQuaternion(_wq);\n+      _fwd.y = 0;\n+      if (_fwd.lengthSq() < 1e-8) continue;\n+      _fwd.normalize();\n+      const naturalYaw = Math.atan2(sign * _fwd.x, sign * _fwd.z);\n       head.getWorldPosition(_hp);\n       oHead.getWorldPosition(_tp);\n       const dx = _tp.x - _hp.x, dz = _tp.z - _hp.z;\n       if (dx * dx + dz * dz < 1e-6) continue;\n       const wantYaw = Math.atan2(sign * dx, sign * dz);\n-      head.getWorldQuaternion(_wq);\n-      _fwd.set(0, 0, sign).applyQuaternion(_wq);\n-      _fwd.y = 0;\n-      let curYaw;\n-      if (_fwd.lengthSq() < 1e-8) curYaw = wantYaw;\n-      else { _fwd.normalize(); curYaw = Math.atan2(sign * _fwd.x, sign * _fwd.z); }\n-      const st = this._gaze[who];\n-      if (w < 0.01) { st.yaw = null; continue; }   // 未激活：重新锚定，避免开场瞬转\n-      if (st.yaw === null || !Number.isFinite(st.yaw)) st.yaw = curYaw;\n-      const k = 1 - Math.pow(1 - GAZE_SLERP, d * 60);\n-      st.yaw += _wrapPi(wantYaw - st.yaw) * k;\n-      _spin.setFromAxisAngle(_UP, _wrapPi(st.yaw - curYaw));\n-      _tq.copy(_spin).multiply(_wq);               // 只改偏航，保留俯仰/滚转\n-      if (w < 0.999) _wq.slerp(_tq, w);            // 权重淡入淡出，收尾不突跳\n-      const parent = head.parent;\n-      if (!parent) continue;\n-      parent.getWorldQuaternion(_pq);\n-      _pq.invert();\n-      _lq.copy(_pq).multiply(_wq);\n-      head.quaternion.copy(_lq);\n+      // 相对身体正前方的偏航，钳制到猫科自然范围 ±55°\n+      let rel = _wrapPi(wantYaw - naturalYaw);\n+      rel = Math.max(-GAZE_MAX_YAW, Math.min(GAZE_MAX_YAW, rel));\n+      if (st.yaw === null || !Number.isFinite(st.yaw)) st.yaw = 0; // 从自然正前方起步，不继承扭曲姿态\n+      st.yaw += _wrapPi(rel - st.yaw) * k;\n+      // 从自然朝向按 w 混合到目标（w>=0.999 直接取目标），只写 y/z，绝不碰 x\n+      if (w >= 0.999) {\n+        head.rotation.y = st.restY + st.yaw;\n+        head.rotation.z = st.restZ;\n+      } else {\n+        head.rotation.y = st.restY + st.yaw * w;\n+        head.rotation.z += (st.restZ - head.rotation.z) * k;\n+      }\n     }\n   }\n \n",
+  "summary": "PLAN:\n- 只改 frontend/js/dialog.js 的 _gazeStep 与相关状态/常量，不动 plants.js、语音/停步/耳尾弹簧。\n- 首次写入前采样 head 自然静止 rotation.y/z，之后只写 y/z、保留外部每帧写的 rotation.x。\n- 用父级世界朝向+静止 y/z+当前 x 重建自然正前方算相对偏航，钳制 ±0.96 rad，不从被扭 quaternion 叠算。\n- w>=0.999 直接取平滑目标，w<1 按 w 从自然混合；w<0.01 平滑归位 y/z 并清状态。\n- 回滚：config.dialog.gazeNatural=false（或 GAZE_NATURAL_DEFAULT=false）只归位不转头；bodyFx=false 可整体关身体驱动。",
+  "issue": {
+    "id": "plants-dialog-7",
+    "dimension": "habit",
+    "title": "说话时角色身体毫无反应，只是\"站着放字幕\"",
+    "evidence": {
+      "file": "frontend/js/dialog.js",
+      "function": "update",
+      "quote": "if (this._convo.left <= 0) this._nextLine();"
+    },
+    "why_wrong": "整条 update 路径只做 _place(camera) 与文本推进，_nextLine 也只管气泡与 TTS。角色在说话时仍在按 mind 的原有意图走位、头朝运动方向，视线不交汇——行为学上，对话必然伴随 gaze coupling、姿态静止与呼吸/耳尾的次级运动。缺了这三样，母女像两块会走路的字幕板。",
+    "goal": "让对话驱动身体：停步、视线交汇、耳尾次级弹簧、气泡缓动。",
+    "change": {
+      "file": "frontend/js/dialog.js",
+      "function": "_nextLine / _showLine",
+      "approach": "①在显示某句时向说话方发 speak 事件、向对方发 listen 事件：this.rabbit.mind?.inject('speak',{target:this.tiger,dur}) / this.tiger.mind?.inject('listen',{target:this.rabbit,dur})，mind 内把 locomotion 目标速度置 0 并启用 headLookAt（slerp 系数 0.08/帧，而非 snap，避免\"转头如机械\"）；②给耳/尾/须加角弹簧（k=40, damping=6），在每句起始施加一次冲量，之后随 TTS 音量包络持续小幅激励；③气泡加 CSS 过渡：transform scale(.86)→1 + opacity 0→1 共 200ms ease-out，句尾 300ms 淡出后再 _nextLine，避免硬切。"
+    },
+    "visible_effect": "说话时孩子会停下滑步、把头转向母亲，耳朵随语调轻颤；气泡弹出—停留—淡出，母女真正\"在看对方说话\"，而不是各自朝前放字幕。",
+    "priority": 2,
+    "risk": "注入 mind 事件可能与既有意图冲突；用低优先级通道 + dur 到期自动释放。回滚点：注释掉两行 inject 即恢复原状。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "【专项修复任务】修复大老虎对话后脖子/头部一直扭着的问题（只改 frontend/js/dialog.js，不要改 frontend/js/plants.js）。\n\n【已定位根因】\n1. frontend/js/main.js 中 DialogSystem 只接入了大老虎与雪兔（幼虎不在其中），因此只有大老虎出现脖子一直扭着。\n2. frontend/js/dialog.js 的 _gazeStep(d, rigs) 直接改写 head.quaternion，但：\n   - 当对话结束权重 w < 0.01 时，代码执行 `if (w < 0.01) { st.yaw = null; continue; }` 直接跳过，没有把 head 的偏航/侧倾恢复回自然正前方；\n   - 老虎动画 moebiusTiger.js 每帧只重写 headGroup.rotation.x（俯仰），不会重置 rotation.y 与 rotation.z，导致对话写进去的偏航和侧倾永久残留在头颈上；\n   - 并且每帧 head.getWorldQuaternion(_wq) 读到的是上一帧已经被扭过的头部朝向，导致 w 淡出时 _wq.slerp(_tq, w) 并不是淡回自然朝向，而是留在扭曲姿态；\n   - 另外 `if (w < 0.999) _wq.slerp(_tq, w);` 缺少 else 分支，w 到达 1 时 _wq 没有更新为 _tq；\n   - 对话转头也没有对相对身体正前方的偏航角做上限钳制，对方在身后时会把头拧得过于夸张。\n\n【修复要求】\n1. 只修改 frontend/js/dialog.js 中与视线转头（_gazeStep 及相关状态初始化）相关的代码，不要改动语音/字幕/停步/耳尾弹簧逻辑，也不要修改 plants.js。\n2. 记录每个角色 head 的自然静止局部 rotation.y 与 rotation.z（首次写入前采样，若原本就是 0 则为 0），每帧始终保留外部动画写入的 head.rotation.x（低头喝水/俯仰）。\n3. 计算转头目标时，基于「自然正前方」（即把 head 的局部 rotation.y/z 视为静止值、保留当前 rotation.x 时的世界朝向，或基于 head.parent 世界朝向）来计算相对偏航，不要从上一帧被扭曲后的 head.quaternion 叠算。\n4. 限制头部相对身体正前方的最大偏航角在猫科自然范围内（例如 ±55° / ~0.96 rad），避免回头拧断脖子。\n5. 对话进行中按权重 w 从自然朝向平滑 slerp 到目标朝向（包括 w >= 0.999 时直接取目标朝向，补全缺失分支）；对话淡出及结束后（w 趋近 0 直到 w < 0.01），必须将 head 的局部 rotation.y 和 rotation.z 平滑归回自然静止值（不要破坏外部每帧写的 rotation.x），确保对话结束后大老虎头颈完全回到自然朝向，不再残留歪头或扭颈。\n6. 不得破坏模型、步态、低头喝水、母幼跟随，也不得引入幼虎异常。",
+  "previewUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-20T22:51:09.091Z",
+  "finishedAt": "2026-12-20T23:02:51.280Z",
+  "reading": [
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 42461
+    },
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/dialog.js",
+      "added": 54,
+      "removed": 25,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-20T23:03:45.808Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxwgd0gf"
+  }
+}

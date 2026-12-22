@@ -1,0 +1,179 @@
+export function mapParcels(grid, cells, voxels = [], scale = 3) {
+  const s = (typeof scale === 'number' && isFinite(scale) && scale > 0) ? scale : 1;
+  const cellFaces = new Map(), faceCells = new Map();
+  const voxelFaces = new Map(), faceVoxels = new Map();
+
+  if (!grid || !Array.isArray(grid.faces)) return { cellFaces, faceCells, voxelFaces, faceVoxels };
+
+  const vx = grid.vx, vz = grid.vz;
+  if (!Array.isArray(vx) || !Array.isArray(vz)) return { cellFaces, faceCells, voxelFaces, faceVoxels };
+
+  const faces = grid.faces;
+  const nf = faces.length;
+
+  // Spatial hash of triangle bounding boxes (in meters)
+  const BUCKET = s * 2;
+  const buckets = new Map();
+
+  function bkey(bx, bz) { return bx * 73856093 ^ bz * 19349663; }
+
+  for (let i = 0; i < nf; i++) {
+    const f = faces[i];
+    if (!f || f.v0 == null || f.v1 == null || f.v2 == null) continue;
+    const ax = vx[f.v0], az = vz[f.v0];
+    const bx = vx[f.v1], bz = vz[f.v1];
+    const cx = vx[f.v2], cz = vz[f.v2];
+    if (!isFinite(ax) || !isFinite(az) || !isFinite(bx) || !isFinite(bz) || !isFinite(cx) || !isFinite(cz)) continue;
+    const minX = Math.min(ax, bx, cx), maxX = Math.max(ax, bx, cx);
+    const minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
+    const x0 = Math.floor(minX / BUCKET), x1 = Math.floor(maxX / BUCKET);
+    const z0 = Math.floor(minZ / BUCKET), z1 = Math.floor(maxZ / BUCKET);
+    for (let bxi = x0; bxi <= x1; bxi++) {
+      for (let bzi = z0; bzi <= z1; bzi++) {
+        const k = bkey(bxi, bzi);
+        let arr = buckets.get(k);
+        if (!arr) { arr = []; buckets.set(k, arr); }
+        arr.push(i);
+      }
+    }
+  }
+
+  // SAT convex polygon intersection (touching excluded via strict epsilon)
+  const EPS = 1e-9;
+
+  function satOverlap(polyA, polyB) {
+    for (let p = 0; p < 2; p++) {
+      const poly = p === 0 ? polyA : polyB;
+      const len = poly.length;
+      for (let i = 0; i < len; i++) {
+        const j = (i + 1) % len;
+        const nx = -(poly[j].z - poly[i].z);
+        const nz = poly[j].x - poly[i].x;
+        let minA = Infinity, maxA = -Infinity;
+        for (let k = 0; k < polyA.length; k++) {
+          const d = polyA[k].x * nx + polyA[k].z * nz;
+          if (d < minA) minA = d;
+          if (d > maxA) maxA = d;
+        }
+        let minB = Infinity, maxB = -Infinity;
+        for (let k = 0; k < polyB.length; k++) {
+          const d = polyB[k].x * nx + polyB[k].z * nz;
+          if (d < minB) minB = d;
+          if (d > maxB) maxB = d;
+        }
+        if (maxA <= minB + EPS || maxB <= minA + EPS) return false;
+      }
+    }
+    return true;
+  }
+
+  // Build triangle vertex arrays once
+  const triVerts = new Array(nf);
+  for (let i = 0; i < nf; i++) {
+    const f = faces[i];
+    if (!f || f.v0 == null) { triVerts[i] = null; continue; }
+    triVerts[i] = [
+      { x: vx[f.v0], z: vz[f.v0] },
+      { x: vx[f.v1], z: vz[f.v1] },
+      { x: vx[f.v2], z: vz[f.v2] }
+    ];
+  }
+
+  // Process cells → faceCells / cellFaces
+  if (Array.isArray(cells)) {
+    for (let ci = 0; ci < cells.length; ci++) {
+      const cell = cells[ci];
+      if (!cell || !Array.isArray(cell.pts) || cell.pts.length < 3) continue;
+      const pts = [];
+      let valid = true;
+      for (let pi = 0; pi < cell.pts.length; pi++) {
+        const px = cell.pts[pi].x * s, pz = cell.pts[pi].z * s;
+        if (!isFinite(px) || !isFinite(pz)) { valid = false; break; }
+        pts.push({ x: px, z: pz });
+      }
+      if (!valid) continue;
+
+      let cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;
+      for (let pi = 0; pi < pts.length; pi++) {
+        if (pts[pi].x < cMinX) cMinX = pts[pi].x;
+        if (pts[pi].x > cMaxX) cMaxX = pts[pi].x;
+        if (pts[pi].z < cMinZ) cMinZ = pts[pi].z;
+        if (pts[pi].z > cMaxZ) cMaxZ = pts[pi].z;
+      }
+
+      const seen = new Set();
+      const bx0 = Math.floor(cMinX / BUCKET), bx1 = Math.floor(cMaxX / BUCKET);
+      const bz0 = Math.floor(cMinZ / BUCKET), bz1 = Math.floor(cMaxZ / BUCKET);
+      for (let bxi = bx0; bxi <= bx1; bxi++) {
+        for (let bzi = bz0; bzi <= bz1; bzi++) {
+          const arr = buckets.get(bkey(bxi, bzi));
+          if (!arr) continue;
+          for (let ai = 0; ai < arr.length; ai++) {
+            const fi = arr[ai];
+            if (seen.has(fi)) continue;
+            seen.add(fi);
+            const tv = triVerts[fi];
+            if (!tv) continue;
+            if (satOverlap(pts, tv)) {
+              let fa = faceCells.get(fi);
+              if (!fa) { fa = []; faceCells.set(fi, fa); }
+              fa.push(cell.id);
+              let ca = cellFaces.get(cell.id);
+              if (!ca) { ca = []; cellFaces.set(cell.id, ca); }
+              ca.push(fi);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Process voxels → faceVoxels / voxelFaces
+  if (Array.isArray(voxels)) {
+    for (let vi = 0; vi < voxels.length; vi++) {
+      const vox = voxels[vi];
+      if (!vox || !vox.cellId) continue;
+      const parts = String(vox.cellId).split(':');
+      const cx = parseFloat(parts[0]), cz = parseFloat(parts[1]);
+      if (!isFinite(cx) || !isFinite(cz)) continue;
+      const layer = vox.layer != null ? vox.layer : 0;
+      const vKey = parts[0] + ':' + layer;
+
+      // Voxel occupies unit cell [cx, cx+1] × [cz, cz+1] in meters
+      const vMinX = cx, vMaxX = cx + 1, vMinZ = cz, vMaxZ = cz + 1;
+      const bx0 = Math.floor(vMinX / BUCKET), bx1 = Math.floor(vMaxX / BUCKET);
+      const bz0 = Math.floor(vMinZ / BUCKET), bz1 = Math.floor(vMaxZ / BUCKET);
+
+      // Build voxel quad for SAT
+      const vQuad = [
+        { x: vMinX, z: vMinZ }, { x: vMaxX, z: vMinZ },
+        { x: vMaxX, z: vMaxZ }, { x: vMinX, z: vMaxZ }
+      ];
+
+      const seen = new Set();
+      for (let bxi = bx0; bxi <= bx1; bxi++) {
+        for (let bzi = bz0; bzi <= bz1; bzi++) {
+          const arr = buckets.get(bkey(bxi, bzi));
+          if (!arr) continue;
+          for (let ai = 0; ai < arr.length; ai++) {
+            const fi = arr[ai];
+            if (seen.has(fi)) continue;
+            seen.add(fi);
+            const tv = triVerts[fi];
+            if (!tv) continue;
+            if (satOverlap(vQuad, tv)) {
+              let fa = faceVoxels.get(fi);
+              if (!fa) { fa = []; faceVoxels.set(fi, fa); }
+              fa.push(vKey);
+              let va = voxelFaces.get(vKey);
+              if (!va) { va = []; voxelFaces.set(vKey, va); }
+              va.push(fi);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return { cellFaces, faceCells, voxelFaces, faceVoxels };
+}

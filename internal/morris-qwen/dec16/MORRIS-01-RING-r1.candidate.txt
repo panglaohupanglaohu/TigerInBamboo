@@ -1,0 +1,41 @@
+export function shoreRing(points, { index, grid, scale, world, allowed }) {
+  const hitIds = new Set();
+  for (const p of points) {
+    const c = index.cellAt(p.x / scale, p.z / scale);
+    if (c !== null && c !== undefined) hitIds.add(c.id);
+  }
+
+  const nbIds = new Set();
+  for (const id of hitIds) {
+    const cell = grid.cells[id];
+    if (!cell) throw Error(`shoreRing: missing cell ${id}`);
+    for (const n of cell.edgeNeighbors) {
+      if (n === -1) continue;
+      const nc = grid.cells[n];
+      if (!nc) throw Error(`shoreRing: non-reciprocal or missing neighbor ${n} from ${id}`);
+      if (!nc.edgeNeighbors.includes(id)) {
+        throw Error(`shoreRing: non-reciprocal edge ${id} -> ${n}`);
+      }
+      nbIds.add(n);
+    }
+  }
+
+  const polygons = [];
+  for (const id of new Set([...hitIds, ...nbIds])) {
+    const c = grid.cells[id];
+    if (!c) throw Error(`shoreRing: missing cell ${id}`);
+    polygons.push({
+      id,
+      hit: hitIds.has(id),
+      allowed: !!allowed(c),
+      occupied: world.solid[id] !== 0,
+      pts: c.pts.map(p => [p.x * scale, p.z * scale])
+    });
+  }
+
+  const freeNeighbors = polygons.filter(
+    p => !p.hit && p.allowed && !p.occupied
+  ).length;
+
+  return { line: points.map(p => [p.x, p.z]), polygons, freeNeighbors };
+}

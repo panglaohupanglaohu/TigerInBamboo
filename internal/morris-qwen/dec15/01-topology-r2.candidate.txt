@@ -1,0 +1,382 @@
+export const VERSION = '1.0.0';
+export const SCALE = { unit: 'meter', islandRadius: 67, quadToGrid: 3 };
+
+const SQRT3_2 = Math.sqrt(3) / 2;
+const EPS = 1e-8;
+
+/**
+ * Build staggered-triangle grid with equal-length edges and 6-neighbor interior.
+ * Returns { version, res, rowH, colsPerRow, rowCount, minX, maxX, minZ, maxZ,
+ *           vx[], vz[], faces[{id,v0,v1,v2}], neighbors[vi][], boundary[vi] }
+ */
+export function buildGrid({ bounds = [-76, 76], res = 1.0 } = {}) {
+  if (!Array.isArray(bounds) || bounds.length !== 2) throw new Error('bounds must be [min,max]');
+  const [minX, maxX] = bounds;
+  if (typeof minX !== 'number' || typeof maxX !== 'number' || minX >= maxX) throw new Error('invalid bounds');
+  if (typeof res !== 'number' || res <= EPS) throw new Error('res must be positive');
+
+  const minZ = minX, maxZ = maxX;
+  const rowH = res * SQRT3_2;
+  const colsPerRow = Math.ceil((maxX - minX) / res) + 2;
+  const rowCount = Math.ceil((maxZ - minZ) / rowH) + 1;
+
+  const vx = [], vz = [];
+  for (let r = 0; r < rowCount; r++) {
+    const off = (r & 1) ? res * 0.5 : 0;
+    for (let c = 0; c < colsPerRow; c++) {
+      vx.push(minX + c * res + off);
+      vz.push(minZ + r * rowH);
+    }
+  }
+
+  const faces = [];
+  let fid = 0;
+
+  function pushFace(v0, v1, v2) {
+    // Ensure CCW winding (cross product > 0 in XZ for Y-up)
+    const ax = vx[v0], az = vz[v0];
+    const bx = vx[v1], bz = vz[v1];
+    const cx = vx[v2], cz = vz[v2];
+    const cross = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+    if (cross < EPS) {
+      // Swap to ensure positive area
+      [v1, v2] = [v2, v1];
+    }
+    faces.push({ id: fid++, v0, v1, v2 });
+  }
+
+  for (let r = 0; r < rowCount - 1; r++) {
+    const base = r * colsPerRow;
+    const next = base + colsPerRow;
+    const odd = r & 1;
+
+    for (let c = 0; c < colsPerRow - 1; c++) {
+      if (odd) {
+        // Odd row offset right: diagonal goes from top-right to bottom-left
+        // Triangle A: (r,c), (r+1,c), (r+1,c+1) — left-pointing
+        pushFace(base + c, next + c, next + c + 1);
+        // Triangle B: (r,c), (r+1,c+1), (r,c+1) — right-pointing  
+        pushFace(base + c, next + c + 1, base + c + 1);
+      } else {
+        // Even row no offset: diagonal goes from top-left to bottom-right
+        // Triangle A: (r,c), (r,c+1), (r+1,c) — left-pointing
+        pushFace(base + c, base + c + 1, next + c);
+        // Triangle B: (r,c+1), (r+1,c+1), (r+1,c) — right-pointing
+        pushFace(base + c + 1, next + c + 1, next + c);
+      }
+    }
+  }
+
+  // Build neighbor lists and boundary flags
+  const nV = vx.length;
+  const neighbors = Array.from({ length: nV }, () => new Set());
+  const boundary = new Uint8Array(nV);
+
+  for (const f of faces) {
+    const [a, b, c] = [f.v0, f.v1, f.v2];
+    neighbors[a].add(b); neighbors[a].add(c);
+    neighbors[b].add(a); neighbors[b].add(c);
+    neighbors[c].add(a); neighbors[c].add(b);
+  }
+
+  // Mark boundary vertices (on grid edge)
+  for (let vi = 0; vi < nV; vi++) {
+    const x = vx[vi], z = vz[vi];
+    if (x <= minX + EPS || x >= maxX - EPS || z <= minZ + EPS || z >= maxZ - EPS) {
+      boundary[vi] = 1;
+    }
+  }
+
+  // Convert neighbor sets to arrays
+  const neighborsArr = neighbors.map(s => Array.from(s));
+
+  return {
+    version: VERSION, res, rowH, colsPerRow, rowCount,
+    minX, maxX, minZ, maxZ, vx, vz, faces,
+    neighbors: neighborsArr, boundary,
+  };
+}
+
+/**
+ * Locate point (x,z) in grid. Returns { fi, u, v, w } or null.
+ */
+export function locate(grid, x, z) {
+  if (!grid || !Array.isArray(grid.faces)) throw new Error('invalid grid');
+  const { minX, maxX, minZ, maxZ, res, rowH, colsPerRow, faces, vx, vz } = grid;
+  if (typeof x !== 'number' || typeof z !== 'number') return null;
+  if (x < minX - res || x > maxX + res || z < minZ - res || z > maxZ + res) return null;
+
+  let r0 = Math.floor((z - minZ) / rowH);
+  r0 = Math.max(0, Math.min(r0, grid.rowCount - 2));
+
+  for (let dr = -1; dr <= 1; dr++) {
+    const r = r0 + dr;
+    if (r < 0 || r >= grid.rowCount - 1) continue;
+    
+    for (let c = 0; c < colsPerRow - 1; c++) {
+      const fi0 = (r * (colsPerRow - 1) + c) * 2;
+      for (let k = 0; k < 2; k++) {
+        const fi = fi0 + k;
+        if (fi >= faces.length) continue;
+        const f = faces[fi];
+        const bary = barycentric(grid, x, z, f);
+        if (bary && bary.u >= -EPS && bary.v >= -EPS && bary.w >= -EPS) {
+          return { fi, u: bary.u, v: bary.v, w: bary.w };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function barycentric(grid, px, pz, f) {
+  const ax = grid.vx[f.v0], az = grid.vz[f.v0];
+  const bx = grid.vx[f.v1], bz = grid.vz[f.v1];
+  const cx = grid.vx[f.v2], cz = grid.vz[f.v2];
+  const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+  if (Math.abs(d) < EPS) return null;
+  const u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d;
+  const v = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d;
+  return { u, v, w: 1 - u - v };
+}
+
+/**
+ * Get height at arbitrary (x,z) from per-vertex heights.
+ */
+export function heightAt(grid, x, z, heights) {
+  const loc = locate(grid, x, z);
+  if (!loc || !heights) return NaN;
+  const f = grid.faces[loc.fi];
+  return heights[f.v0] * loc.u + heights[f.v1] * loc.v + heights[f.v2] * loc.w;
+}
+
+/**
+ * Subdivide grid by edge midpoints. Preserves old vertex order, adds new midpoints.
+ * locked: Uint8Array (1 = don't smooth). Boundary and locked propagate to midpoints.
+ * Returns { grid, heights, locked } with subdivided topology.
+ */
+export function subdivide(grid, heights, locked) {
+  if (!grid || !heights) throw new Error('invalid args');
+  
+  const { vx, vz, faces, res } = grid;
+  const nV = vx.length;
+  const edgeMap = new Map(); // edgeKey → midpoint vertex index
+  
+  // Build edge → midpoint map
+  for (const f of faces) {
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      if (!edgeMap.has(key)) {
+        const mx = (vx[a] + vx[b]) / 2;
+        const mz = (vz[a] + vz[b]) / 2;
+        edgeMap.set(key, { x: mx, z: mz });
+      }
+    }
+  }
+  
+  // Add new vertices
+  const newVx = [...vx];
+  const newVz = [...vz];
+  const midpoints = Array.from(edgeMap.values());
+  for (const mp of midpoints) {
+    newVx.push(mp.x);
+    newVz.push(mp.z);
+  }
+  
+  // Propagate locked and boundary to midpoints
+  const newLocked = new Uint8Array(newVx.length);
+  const newBoundary = new Uint8Array(newVx.length);
+  
+  for (let vi = 0; vi < nV; vi++) {
+    newLocked[vi] = locked ? locked[vi] : 0;
+    newBoundary[vi] = grid.boundary[vi];
+  }
+  
+  // Map edges to midpoint indices and propagate locks
+  let midIdx = nV;
+  for (const [key, mp] of edgeMap) {
+    const [a, b] = key.split('_').map(Number);
+    newLocked[midIdx] = (locked && locked[a] && locked[b]) ? 1 : 0;
+    newBoundary[midIdx] = (grid.boundary[a] || grid.boundary[b]) ? 1 : 0;
+    edgeMap.set(key, midIdx);
+    midIdx++;
+  }
+  
+  // Build subdivided faces: each original triangle → 4 triangles
+  const newFaces = [];
+  let fid = 0;
+  
+  for (const f of faces) {
+    const [a, b, c] = [f.v0, f.v1, f.v2];
+    const ab = edgeMap.get(a < b ? `${a}_${b}` : `${b}_${a}`);
+    const bc = edgeMap.get(b < c ? `${b}_${c}` : `${c}_${b}`);
+    const ca = edgeMap.get(c < a ? `${c}_${a}` : `${a}_${c}`);
+    
+    // 4 sub-triangles
+    newFaces.push({ id: fid++, v0: a, v1: ab, v2: ca });
+    newFaces.push({ id: fid++, v0: ab, v1: b, v2: bc });
+    newFaces.push({ id: fid++, v0: ca, v1: bc, v2: c });
+    newFaces.push({ id: fid++, v0: ab, v1: bc, v2: ca });
+  }
+  
+  // Build neighbor lists
+  const nVNew = newVx.length;
+  const neighbors = Array.from({ length: nVNew }, () => new Set());
+  for (const f of newFaces) {
+    const [a, b, c] = [f.v0, f.v1, f.v2];
+    neighbors[a].add(b); neighbors[a].add(c);
+    neighbors[b].add(a); neighbors[b].add(c);
+    neighbors[c].add(a); neighbors[c].add(b);
+  }
+  
+  const neighborsArr = neighbors.map(s => Array.from(s));
+  
+  // Interpolate heights and locked to new vertices
+  const newHeights = new Float64Array(nVNew);
+  for (let vi = 0; vi < nV; vi++) {
+    newHeights[vi] = heights[vi];
+  }
+  
+  let idx = nV;
+  for (const [key, mpIdx] of edgeMap) {
+    if (typeof mpIdx === 'number') {
+      const [a, b] = key.split('_').map(Number);
+      newHeights[mpIdx] = (heights[a] + heights[b]) / 2;
+    }
+  }
+  
+  const subGrid = {
+    version: VERSION, res: res / 2, rowH: grid.rowH / 2,
+    colsPerRow: grid.colsPerRow * 2 - 1, rowCount: grid.rowCount * 2 - 1,
+    minX: grid.minX, maxX: grid.maxX, minZ: grid.minZ, maxZ: grid.maxZ,
+    vx: newVx, vz: newVz, faces: newFaces,
+    neighbors: neighborsArr, boundary: newBoundary,
+  };
+  
+  return { grid: subGrid, heights: newHeights, locked: newLocked };
+}
+
+/**
+ * Constrained Laplacian smoothing. locked vertices don't move. Boundary doesn't move.
+ * maxDisp: maximum displacement per iteration.
+ */
+export function smoothHeights(grid, heights, locked, { iterations = 3, lambda = 0.5, maxDisp = 1.0 } = {}) {
+  if (!grid || !heights) throw new Error('invalid args');
+  
+  const { neighbors, boundary } = grid;
+  const h = Float64Array.from(heights);
+  
+  for (let iter = 0; iter < iterations; iter++) {
+    const next = Float64Array.from(h);
+    for (let vi = 0; vi < h.length; vi++) {
+      if ((locked && locked[vi]) || boundary[vi]) continue;
+      
+      const nb = neighbors[vi];
+      if (!nb || nb.length === 0) continue;
+      
+      let sum = 0, cnt = 0;
+      for (const ni of nb) {
+        sum += h[ni]; cnt++;
+      }
+      
+      const target = sum / cnt;
+      const disp = lambda * (target - h[vi]);
+      const clampedDisp = Math.max(-maxDisp, Math.min(maxDisp, disp));
+      next[vi] = h[vi] + clampedDisp;
+    }
+    h.set(next);
+  }
+  
+  return h;
+}
+
+/**
+ * Map REA quad cells and voxels to grid faces using spatial hashing.
+ * scale: quad-to-grid conversion factor (default 3).
+ * Returns { cellFaces, faceCells, voxelFaces, faceVoxels } — all Maps.
+ */
+export function mapParcels(grid, cells, voxels, scale = 3) {
+  if (!grid || !Array.isArray(cells)) throw new Error('invalid args');
+  
+  const { minX, maxX, minZ, maxZ, res, faces } = grid;
+  const bucketSize = res * 2;
+  const spatialHash = new Map();
+  
+  // Build spatial hash for faces
+  function faceKey(fi) {
+    const f = faces[fi];
+    const cx = (grid.vx[f.v0] + grid.vx[f.v1] + grid.vx[f.v2]) / 3;
+    const cz = (grid.vz[f.v0] + grid.vz[f.v1] + grid.vz[f.v2]) / 3;
+    return `${Math.floor(cx / bucketSize)}_${Math.floor(cz / bucketSize)}`;
+  }
+  
+  for (let fi = 0; fi < faces.length; fi++) {
+    const key = faceKey(fi);
+    if (!spatialHash.has(key)) spatialHash.set(key, []);
+    spatialHash.get(key).push(fi);
+  }
+  
+  // Map cells to faces
+  const cellFaces = new Map();
+  const faceCells = new Map();
+  
+  for (const cell of cells) {
+    if (!cell.pts || !Array.isArray(cell.pts)) continue;
+    
+    // Find faces that intersect with cell (positive area intersection)
+    const hits = [];
+    for (let fi = 0; fi < faces.length; fi++) {
+      const f = faces[fi];
+      const fcx = (grid.vx[f.v0] + grid.vx[f.v1] + grid.vx[f.v2]) / 3;
+      const fcz = (grid.vz[f.v0] + grid.vz[f.v1] + grid.vz[f.v2]) / 3;
+      
+      // Check if face center is inside cell
+      if (pointInQuad(cell.pts, fcx, fcz)) {
+        hits.push(fi);
+      }
+    }
+    
+    cellFaces.set(cell.id, hits);
+    for (const fi of hits) {
+      if (!faceCells.has(fi)) faceCells.set(fi, []);
+      faceCells.get(fi).push(cell.id);
+    }
+  }
+  
+  // Map voxels to faces
+  const voxelFaces = new Map();
+  const faceVoxels = new Map();
+  
+  if (Array.isArray(voxels)) {
+    for (const v of voxels) {
+      const cell = cells.find(c => c.id === v.cellId);
+      if (!cell) continue;
+      
+      const key = `${v.cellId}:${v.layer}`;
+      const hits = cellFaces.get(v.cellId) || [];
+      voxelFaces.set(key, hits);
+      
+      for (const fi of hits) {
+        if (!faceVoxels.has(fi)) faceVoxels.set(fi, []);
+        faceVoxels.get(fi).push(key);
+      }
+    }
+  }
+  
+  return { cellFaces, faceCells, voxelFaces, faceVoxels };
+}
+
+function pointInQuad(pts, x, z) {
+  let sign = 0;
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % n];
+    const k = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
+    if (Math.abs(k) < 1e-9) continue;
+    const s = Math.sign(k);
+    if (sign === 0) sign = s;
+    else if (s !== sign) return false;
+  }
+  return true;
+}

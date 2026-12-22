@@ -1,0 +1,257 @@
+// lake-clip.js — water-level triangle clipping, seed-connected lakes, real shoreline loops.
+import { locate } from './topology.js';
+
+const EPS = 1e-9;
+const AREA_EPS = 1e-7; // degenerate-area threshold (m²)
+
+/**
+ * Clip terrain at water level, flood-fill from seed, return water mesh + shoreline.
+ * @param {object} grid - topology grid with vx, vz, faces[{id,v0,v1,v2}], neighbors
+ * @param {Float64Array|number[]} heights - per-vertex elevation (y)
+ * @param {number} level - water surface elevation
+ * @param {{x:number,z:number}} seed - lake seed point in island xz coords
+ * @returns {{positions:number[],indices:number[],loops:Array,waterMask:Uint8Array,closed:boolean}}
+ */
+export function clipLake(grid, heights, level, seed = { x: 0, z: 0 }) {
+  if (!grid || !grid.faces || !heights) return emptyResult();
+  if (typeof level !== 'number' || !isFinite(level)) return emptyResult();
+  if (!seed || typeof seed.x !== 'number' || typeof seed.z !== 'number') return emptyResult();
+
+  const { vx, vz, faces } = grid;
+  const nV = vx.length;
+  const nF = faces.length;
+
+  // --- vertex classification: 0=dry(>level), 1=wet(<level), 2=exactly level ---
+  const vType = new Uint8Array(nV);
+  for (let i = 0; i < nV; i++) {
+    const d = heights[i] - level;
+    vType[i] = d < -EPS ? 1 : d > EPS ? 0 : 2;
+  }
+
+  // --- classify faces: wet if any vertex is wet and centroid below level ---
+  // A face is "wet" (submerged) if its centroid height < level.
+  // Equal-level plateau vertices don't make a face submerged by themselves.
+  const faceWet = new Uint8Array(nF);
+  for (let fi = 0; fi < nF; fi++) {
+    const f = faces[fi];
+    const ch = (heights[f.v0] + heights[f.v1] + heights[f.v2]) / 3;
+    faceWet[fi] = ch < level - EPS ? 1 : 0;
+  }
+
+  // --- find seed face ---
+  const loc = locate(grid, seed.x, seed.z);
+  if (!loc) return emptyResult();
+  const seedFi = loc.fi;
+  if (!faceWet[seedFi]) return emptyResult(); // seed not underwater
+
+  // --- build edge→faces adjacency (only for wet faces) ---
+  const edgeMap = new Map(); // "v0_v1" → [fi,...]
+  for (let fi = 0; fi < nF; fi++) {
+    if (!faceWet[fi]) continue;
+    const f = faces[fi];
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      let arr = edgeMap.get(key);
+      if (!arr) { arr = []; edgeMap.set(key, arr); }
+      arr.push(fi);
+    }
+  }
+
+  // --- flood fill from seed through shared wet edges (positive-length wet edges only) ---
+  const visited = new Uint8Array(nF);
+  const queue = [seedFi];
+  visited[seedFi] = 1;
+  let overflow = false;
+
+  while (queue.length > 0) {
+    const fi = queue.pop();
+    const f = faces[fi];
+    // check boundary: if any vertex is on grid boundary, mark overflow
+    for (const vi of [f.v0, f.v1, f.v2]) {
+      if (isBoundary(grid, vi)) { overflow = true; break; }
+    }
+    const nbrs = grid.neighbors[f.v0] || [];
+    // traverse via edge adjacency
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      const edgeFaces = edgeMap.get(key);
+      if (!edgeFaces) continue;
+      // only traverse if edge has positive length (not degenerate)
+      const dx = vx[a] - vx[b], dz = vz[a] - vz[b];
+      if (dx * dx + dz * dz < AREA_EPS) continue;
+      for (const nfi of edgeFaces) {
+        if (!visited[nfi] && faceWet[nfi]) {
+          visited[nfi] = 1;
+          queue.push(nfi);
+        }
+      }
+    }
+  }
+
+  // --- build waterMask from flood fill result ---
+  const waterMask = new Uint8Array(nF);
+  for (let fi = 0; fi < nF; fi++) {
+    waterMask[fi] = visited[fi] ? 1 : 0;
+  }
+
+  // --- collect shoreline edges: wet face edges shared with dry/non-wet faces ---
+  const shoreEdgeSet = new Set(); // "v0_v1" keys
+  for (let fi = 0; fi < nF; fi++) {
+    if (!visited[fi]) continue;
+    const f = faces[fi];
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      const edgeFaces = edgeMap.get(key);
+      // shore if this edge borders a non-wet face or has only one wet face
+      let isShore = false;
+      if (!edgeFaces || edgeFaces.length === 1) {
+        isShore = true;
+      } else {
+        for (const ofi of edgeFaces) {
+          if (!visited[ofi]) { isShore = true; break; }
+        }
+      }
+      if (isShore) shoreEdgeSet.add(key);
+    }
+  }
+
+  // --- compute intersection points on shoreline edges at water level ---
+  // For each shore edge, find where it crosses the water plane.
+  const interPt = new Map(); // vertex pair key → {x,z} or null (no crossing)
+  for (const key of shoreEdgeSet) {
+    const [a, b] = key.split('_').map(Number);
+    const ha = heights[a], hb = heights[b];
+    const da = ha - level, db = hb - level;
+    if (Math.abs(da) < EPS && Math.abs(db) < EPS) {
+      // both at level — edge is on surface, use midpoint as representative
+      interPt.set(key, { x: (vx[a] + vx[b]) / 2, z: (vz[a] + vz[b]) / 2 });
+    } else if (Math.abs(da) < EPS) {
+      interPt.set(key, { x: vx[a], z: vz[a] });
+    } else if (Math.abs(db) < EPS) {
+      interPt.set(key, { x: vx[b], z: vz[b] });
+    } else {
+      const t = da / (da - db);
+      if (t > 0 && t < 1) {
+        interPt.set(key, { x: vx[a] + t * (vx[b] - vx[a]), z: vz[a] + t * (vz[b] - vz[a]) });
+      } else {
+        interPt.set(key, null); // no valid crossing
+      }
+    }
+  }
+
+  // --- build shoreline loops from connected intersection points ---
+  // Build adjacency among shore edges via shared vertices
+  const vertEdges = new Map(); // vertex → [edgeKey]
+  for (const key of shoreEdgeSet) {
+    const [a, b] = key.split('_').map(Number);
+    if (!vertEdges.has(a)) vertEdges.set(a, []);
+    if (!vertEdges.has(b)) vertEdges.set(b, []);
+    vertEdges.get(a).push(key);
+    vertEdges.get(b).push(key);
+  }
+
+  const loops = [];
+  const usedEdges = new Set();
+
+  for (const startKey of shoreEdgeSet) {
+    if (usedEdges.has(startKey)) continue;
+    const loop = traceLoop(startKey, shoreEdgeSet, vertEdges, interPt, usedEdges);
+    if (loop.length >= 3) loops.push(loop);
+  }
+
+  // --- build water mesh positions and indices ---
+  const positions = [];
+  const indices = [];
+  const posMap = new Map(); // "x_z" → index in positions array
+
+  function getVertIndex(x, z, y) {
+    const key = `${x.toFixed(6)}_${z.toFixed(6)}`;
+    let idx = posMap.get(key);
+    if (idx === undefined) {
+      idx = positions.length / 3;
+      positions.push(x, y, z);
+      posMap.set(key, idx);
+    }
+    return idx;
+  }
+
+  for (let fi = 0; fi < nF; fi++) {
+    if (!visited[fi]) continue;
+    const f = faces[fi];
+    const triVerts = [];
+    for (const vi of [f.v0, f.v1, f.v2]) {
+      const h = heights[vi];
+      const y = Math.min(h, level); // water surface at min(terrain, level)
+      const idx = getVertIndex(vx[vi], vz[vi], y);
+      triVerts.push(idx);
+    }
+    // skip degenerate (all same point)
+    if (triVerts[0] === triVerts[1] && triVerts[1] === triVerts[2]) continue;
+    indices.push(triVerts[0], triVerts[1], triVerts[2]);
+  }
+
+  const closed = !overflow && loops.length > 0;
+  return { positions, indices, loops, waterMask, closed };
+}
+
+/** Trace a shoreline loop starting from an edge. */
+function traceLoop(startKey, shoreEdgeSet, vertEdges, interPt, usedEdges) {
+  const loop = [];
+  let currentKey = startKey;
+  let prevVert = -1;
+  const maxIter = shoreEdgeSet.size + 1;
+
+  for (let iter = 0; iter < maxIter; iter++) {
+    if (usedEdges.has(currentKey)) break;
+    usedEdges.add(currentKey);
+
+    const [a, b] = currentKey.split('_').map(Number);
+    const pt = interPt.get(currentKey);
+    if (!pt) break; // no valid intersection
+
+    // determine which end is the "exit" (not prevVert)
+    let exitVert;
+    if (prevVert === -1) {
+      loop.push({ x: pt.x, z: pt.z });
+      exitVert = b;
+      prevVert = a;
+    } else {
+      // we arrived at one end, need to go to the other
+      if (a === prevVert) { exitVert = b; }
+      else { exitVert = a; }
+      loop.push({ x: pt.x, z: pt.z });
+      prevVert = exitVert;
+    }
+
+    // find next unused shore edge from exitVert
+    const candidates = vertEdges.get(exitVert) || [];
+    let nextKey = null;
+    for (const ck of candidates) {
+      if (!usedEdges.has(ck) && shoreEdgeSet.has(ck)) {
+        nextKey = ck;
+        break;
+      }
+    }
+
+    if (!nextKey) break; // open end — don't force close
+    currentKey = nextKey;
+
+    // check if we've looped back to start
+    if (currentKey === startKey) break;
+  }
+
+  return loop;
+}
+
+/** Check if vertex is on grid boundary. */
+function isBoundary(grid, vi) {
+  const x = grid.vx[vi], z = grid.vz[vi];
+  const eps = grid.res * 0.01;
+  return x <= grid.minX + eps || x >= grid.maxX - eps ||
+         z <= grid.minZ + eps || z >= grid.maxZ - eps;
+}
+
+/** Return empty result for invalid inputs. */
+function emptyResult() {
+  return { positions: [], indices: [], loops: [], waterMask: new Uint8Array(0), closed: false };
+}

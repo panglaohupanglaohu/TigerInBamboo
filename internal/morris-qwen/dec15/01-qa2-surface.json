@@ -1,0 +1,17 @@
+{
+  "src/procgen/landscape/surface-index.js": {
+    "response": "chatcmpl-f4dfcdd4d1e14d18be45f270",
+    "source": "01-index-style",
+    "sha256": "c287029cbccfcf2d45857422e6db06d0024cf7235eafea3690cdcd91a375c164"
+  },
+  "src/procgen/landscape/locate.js": {
+    "response": "chatcmpl-c1d2bc99174e41a990ed20c4",
+    "source": "01-locate-perf",
+    "sha256": "1028644635fb4041504e8dca2465cc07925f7db62c60fc0540dedc47b3272853"
+  },
+  "tests/landscape-surface.test.mjs": {
+    "response": "chatcmpl-a183bc3569b840d0b981ca03",
+    "source": "01-test-surface-r2",
+    "sha256": "bb5aadcebdd2079674d7d11680551eeb32b7201486edebbadd41496a5f586810"
+  }
+}

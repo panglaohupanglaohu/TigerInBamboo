@@ -6,12 +6,26 @@
 //   · 战场舞台采样（reaBattleStage）把它当地面 → 导航走的正是扶手梯级，不是土坡
 import * as THREE from 'three';
 
-const W = 2.7;          // 通行净宽（米）
+export const MOUNTAIN_PATH_WIDTH = 10.8;          // 通行净宽（米）
+const W = MOUNTAIN_PATH_WIDTH;
 const DECK = 0.16;      // 踏步面高出场地高度（米）
 const THICK = 0.34;     // 踏步厚度
 const POST = 0.14;      // 立柱截面
 const RAIL_TOP = 0.92;  // 上横杆高（踏步面起算）
 const RAIL_MID = 0.5;   // 中横杆高
+
+// Reserve cells whose footprint overlaps the widened deck, including corner landings.
+export function pathwayCells({n,step,half},route=[]) {
+  const cells=new Set();
+  const reach=Math.ceil((W/2+step/2)/step)-1;
+  for(const [x,,z] of route){
+    const i=Math.round((x+half)/step), j=Math.round((z+half)/step);
+    for(let a=i-reach;a<=i+reach;a++) for(let b=j-reach;b<=j+reach;b++){
+      if(a>=0&&b>=0&&a<n&&b<n) cells.add(b*n+a);
+    }
+  }
+  return cells;
+}
 
 export function buildMountainPathway(c, plan, { ground = null } = {}) {
   const { chart, n, step, half } = c, route = plan?.pathway?.route;
@@ -133,6 +147,6 @@ export function buildMountainPathway(c, plan, { ground = null } = {}) {
     }
   }
   group.userData.walkPath = pts.map((p, k) => toW(p.x, p.y + DECK, p.z, new THREE.Vector3()).toArray());
-  group.userData.report = { route: m, rise: plan.pathway?.rise, onGround: !!ground, ...report };
+  group.userData.report = { route: m, width: W, rise: plan.pathway?.rise, onGround: !!ground, ...report };
   return { group, report: group.userData.report, dispose() { group.removeFromParent(); geos.forEach((g) => g.dispose()); stone.dispose(); stoneDark.dispose(); wood.dispose(); } };
 }

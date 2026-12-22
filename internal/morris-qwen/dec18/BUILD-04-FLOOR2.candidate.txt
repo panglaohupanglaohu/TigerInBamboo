@@ -1,0 +1,40 @@
+```js
+export function storey(T, { count, left, right }) {
+  const lo = -count * 1.5 - (left !== false ? 0.13 : 0.48);
+  const hi = count * 1.5 + (right !== false ? 0.13 : 0.48);
+  const M = new T.Matrix4(), C = new T.Color();
+  const boxes = [];
+  boxes.push({ w: hi - lo, h: 0.225, d: 5.24, x: (lo + hi) / 2, y: 3.9375, z: 0, c: 0x896650 });
+  for (const z of [-2.56, 2.56]) {
+    boxes.push({ w: hi - lo, h: 0.06, d: 0.06, x: (lo + hi) / 2, y: 4.95, z, c: 0x724033 });
+    boxes.push({ w: hi - lo, h: 0.06, d: 0.06, x: (lo + hi) / 2, y: 4.38, z, c: 0x6b8e8e });
+    for (let x = lo; x <= hi + 0.01; x += 0.25)
+      boxes.push({ w: 0.04, h: 0.9, d: 0.04, x, y: 4.5, z, c: 0x724033 });
+  }
+  if (left === false) {
+    const x = lo + 0.06;
+    boxes.push({ w: 0.06, h: 0.06, d: 5.12, x, y: 4.95, z: 0, c: 0x724033 });
+    boxes.push({ w: 0.06, h: 0.06, d: 5.12, x, y: 4.38, z: 0, c: 0x6b8e8e });
+    for (let z = -2.5; z <= 2.51; z += 0.25)
+      boxes.push({ w: 0.04, h: 0.9, d: 0.04, x, y: 4.5, z, c: 0x724033 });
+  }
+  if (right === false) {
+    const x = hi - 0.06;
+    boxes.push({ w: 0.06, h: 0.06, d: 5.12, x, y: 4.95, z: 0, c: 0x724033 });
+    boxes.push({ w: 0.06, h: 0.06, d: 5.12, x, y: 4.38, z: 0, c: 0x6b8e8e });
+    for (let z = -2.5; z <= 2.51; z += 0.25)
+      boxes.push({ w: 0.04, h: 0.9, d: 0.04, x, y: 4.5, z, c: 0x724033 });
+  }
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial(), boxes.length);
+  mesh.name = 'gallery';
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    M.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y, b.z);
+    mesh.setMatrixAt(i, M);
+    mesh.setColorAt(i, C.set(b.c));
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
+  return mesh;
+}
+```

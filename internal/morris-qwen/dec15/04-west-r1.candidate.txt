@@ -1,0 +1,103 @@
+export function arcade(frame, { height = 3, bays = 3 } = {}) {
+  const { width: w, depth: d } = frame;
+  if (w < 5 || d < 5) return null;
+  if (bays < 3 || bays % 2 !== 1) return null;
+
+  const R = [];
+  const hw = w / 2, hd = d / 2;
+  const pr = 0.18, ar = 0.14;
+  const inset = 0.2;
+  const segs = 10;
+
+  const bw = w / bays;
+  if (bw < 1) return null;
+
+  const P = (u, v, y) => frame.point(u, v, y);
+
+  const add = (kind, a, b, radius, extra) => {
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    if (dx * dx + dy * dy + dz * dz < 1e-8) return;
+    R.push({ kind, a, b, radius, ...extra });
+  };
+
+  const cr = bw / 2;
+  const springH = height;
+  const crownH = springH + cr;
+
+  // Pier positions (inset from edges)
+  for (let i = 0; i <= bays; i++) {
+    let u = -hw + i * bw;
+    if (i === 0) u += inset;
+    else if (i === bays) u -= inset;
+    add('pier', P(u, -hd + inset, 0), P(u, -hd + inset, springH), pr);
+  }
+
+  // Arches: semicircular with >=10 equal-angle segments per arch
+  for (let i = 0; i < bays; i++) {
+    const uL = -hw + i * bw;
+    const uR = uL + bw;
+    const uM = uL + cr;
+
+    let xL = uL, xR = uR;
+    if (i === 0) xL += inset;
+    if (i === bays - 1) xR -= inset;
+
+    // Semicircle: center at (uM, springH), radius cr
+    // Parametric: angle from PI to 0 (left springing to right springing)
+    for (let s = 0; s < segs; s++) {
+      const a0 = Math.PI - (Math.PI * s) / segs;
+      const a1 = Math.PI - (Math.PI * (s + 1)) / segs;
+
+      let u0 = uM + cr * Math.cos(a0);
+      let u1 = uM + cr * Math.cos(a1);
+      const y0 = springH + cr * Math.sin(a0);
+      const y1 = springH + cr * Math.sin(a1);
+
+      // Clamp to inset boundaries for end arches
+      if (i === 0) {
+        u0 = Math.max(u0, xL);
+        u1 = Math.max(u1, xL);
+      }
+      if (i === bays - 1) {
+        u0 = Math.min(u0, xR);
+        u1 = Math.min(u1, xR);
+      }
+
+      add('arch', P(u0, -hd + inset, y0), P(u1, -hd + inset, y1), ar);
+    }
+
+    // Vertical strut from arch crown to front horizontal tie beam
+    add('strut', P(uM, -hd + inset, crownH), P(uM, -hd + inset, springH + 2 * cr), ar);
+  }
+
+  // Front horizontal tie beam at crown height (top of arches)
+  const frontV = -hd + inset;
+  add('tie', P(-hw + inset, frontV, crownH), P(hw - inset, frontV, crownH), ar);
+
+  // Three load-bearing walls: left, right, and back — up to tie beam bottom (crown height)
+  const wallTop = crownH;
+  add('wall', P(-hw + inset, hd - inset, 0), P(-hw + inset, -hd + inset, 0), pr, { height: wallTop });
+  add('wall', P(hw - inset, hd - inset, 0), P(hw - inset, -hd + inset, 0), pr, { height: wallTop });
+  add('wall', P(-hw + inset, hd - inset, 0), P(hw - inset, hd - inset, 0), pr, { height: wallTop });
+
+  // Roof trusses sitting on tie beams at crown height
+  const rh = crownH + cr; // ridge higher than crown
+  for (let j = 0; j < bays; j++) {
+    let v = -hd + j * (d / (bays - 1));
+    if (j === 0) v += inset;
+    else if (j === bays - 1) v -= inset;
+
+    // Tie beam at crown height for this truss position
+    add('tie', P(-hw + inset, v, crownH), P(hw - inset, v, crownH), ar);
+
+    // Rafter left: from left wall top to ridge
+    add('rafter', P(-hw + inset, v, crownH), P(0, v, rh), ar);
+    // Rafter right: from right wall top to ridge
+    add('rafter', P(hw - inset, v, crownH), P(0, v, rh), ar);
+  }
+
+  // Ridge beam
+  add('ridge', P(0, -hd + inset, rh), P(0, hd - inset, rh), pr);
+
+  return R;
+}

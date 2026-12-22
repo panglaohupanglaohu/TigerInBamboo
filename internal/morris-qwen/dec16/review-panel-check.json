@@ -1,0 +1,17 @@
+{
+  "task": "FLOW-REVIEW-01",
+  "model": "qwen4-35b-a3b-ultra",
+  "receipt": "chatcmpl-3fe26943ac2541739de3e90a",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/scene-authoring/review-layout.css",
+    "hash": null
+  },
+  "sha256": {
+    "FLOW-REVIEW-01.response.json": "b2b2fb974430ffa1797cc9f63e742e322b83c68cb4672ebcc9f2de4ec7badc55",
+    "FLOW-REVIEW-01.request.json": "7996c92df461803e3cfaf96d007ded944b2e092e1a73ac063e175a214a77e3c3",
+    "FLOW-REVIEW-01.candidate.txt": "bdd111cb848fb589241cb3737bc71a1c528e8c320ae7e81db9dffa28df7fda15",
+    "FLOW-REVIEW-01.baseline.json": "b35385d1e6a250bdebd0618f202b48562f77b997a3d87ab923c9aa220c62b2ce"
+  },
+  "review": "去掉语言标记，限制到管线区域，允许滚动。桌面、手机导航及书店镇实景对照和放弃通过。"
+}

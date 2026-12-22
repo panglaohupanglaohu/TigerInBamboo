@@ -1,0 +1,158 @@
+{
+  "genId": "pheasant-g18-mxwp0u41",
+  "assetId": "pheasant",
+  "issueId": "pheasant-7",
+  "gen": 18,
+  "parent": "pheasant-g12-mxm7jdxq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T03:06:14.257Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T03:06:14.258Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T03:06:14.259Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T03:06:14.260Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T03:25:18.163Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T03:25:18.186Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T03:25:18.189Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 1143903,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 18894,
+        "prompt_tokens": 43018,
+        "total_tokens": 61912,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 7,
+      "reasoning_chars": 61317,
+      "base": "fresh",
+      "raw": "PLAN\n1. 修复 FlockBus 共享：优先 scene.userData，避免 config 被逐只克隆时总线分裂。\n2. _flockCrowding 同时惩罚同伴已选 _runTarget，波浪后到的鸟避开先到落点，逃逸目标分叉。\n3. _raiseAlarm 记录 _alarmSeen 防自触发；_enterRun 先收 DISPLAY 羽，避免张羽奔逃。\n4. 沙浴扬尘改为上穿阈值每周期喷 2 粒，贯穿整段 6~10 粒；理羽时俯身回正。\n5. 保持导出签名与 _walkToward 根节点位移、步态相位来源不变，不做腿-only 动画。\n6. 回滚：FLOCK_BUS=false 退回旧总线与固定 14m 逃逸；沙浴/理羽两处还原 SEARCH 段即可。\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\nfunction getFlockBus(agent) {\n  if (!FLOCK_BUS) return null;\n  const cfg = agent.config;\n  if (cfg) {\n    if (!cfg._flock) cfg._flock = new FlockBus();\n    return cfg._flock;\n  }\n  const ud = agent.scene && agent.scene.userData;\n  if (ud) {\n    if (!ud._flock) ud._flock = new FlockBus();\n    return ud._flock;\n  }\n  return null;\n}\n<<<REPLACE>>>\nfunction getFlockBus(agent) {\n  if (!FLOCK_BUS) return null;\n  // 优先 scene.userData：scene 是全群共享的唯一对象，config 若被逐只克隆则 _flock 会分裂成每只一只\n  const ud = agent.scene && agent.scene.userData;\n  if (ud) {\n    if (!ud._flock) ud._flock = new FlockBus();\n    return ud._flock;\n  }\n  const cfg = agent.config;\n  if (cfg) {\n    if (!cfg._flock) cfg._flock = new FlockBus();\n    return cfg._flock;\n  }\n  return null;\n}\n<<<SEARCH>>>\n  _raiseAlarm(tigerPos, time) {\n    const bus = getFlockBus(this);\n    if (bus) bus.alarm(this, this.pos, tigerPos, time);\n<<<REPLACE>>>\n  _raiseAlarm(tigerPos, time) {\n    const bus = getFlockBus(this);\n    if (bus) { bus.alarm(this, this.pos, tigerPos, time); this._alarmSeen = bus.seq; }\n<<<SEARCH>>>\n    this._displayLeft = null;\n    this._alarmWait = 0;\n    this._restMode = null;\n    this._restSettle(this._dt || 0.016);\n    this._raiseAlarm(tigerPos, time);\n<<<REPLACE>>>\n    this._displayLeft = null;\n    this._alarmWait = 0;\n    this._restMode = null;\n    if (this._displayOn) this.setDisplay(false);   // 从 DISPLAY/警报姿态转 RUN 时先收羽，避免张着披肩奔逃\n    this._displayStateLeft = 0;\n    this._restSettle(this._dt || 0.016);\n    this._raiseAlarm(tigerPos, time);\n<<<SEARCH>>>\n  _flockCrowding(x, z, bus) {\n    if (!bus) return 0;\n    let p = 0;\n    for (const m of bus.members) {\n      if (m === this || m.dead || !m.group || !m.group.visible) continue;\n      const d = Math.hypot(x - m.pos.x, z - m.pos.z);\n      if (d < FLOCK.crowdR) p += (1 - d / FLOCK.crowdR) * FLOCK.crowdW;\n    }\n    return p;\n  }\n<<<REPLACE>>>\n  _flockCrowding(x, z, bus) {\n    if (!bus) return 0;\n    let p = 0;\n    for (const m of bus.members) {\n      if (m === this || m.dead || !m.group || !m.group.visible) continue;\n      const d = Math.hypot(x - m.pos.x, z - m.pos.z);\n      if (d < FLOCK.crowdR) p += (1 - d / FLOCK.crowdR) * FLOCK.crowdW;\n      // 只看同伴当前位置时，6~14m 外的候选永远 >3m、惩罚恒为 0，全群仍挤向同一落点。\n      // 同时惩罚同伴已选的奔逃/飞行目标（_runTarget），波浪后到的鸟会避开先到的落点 → 目标分叉。\n      const tgt = m._runTarget || (m.state === S.RUN || m.state === S.HOP || m.state === S.FLEE ? m._target : null);\n      if (tgt) {\n        const td = Math.hypot(x - tgt.x, z - tgt.z);\n        if (td < FLOCK.crowdR) p += (1 - td / FLOCK.crowdR) * FLOCK.crowdW;\n      }\n    }\n    return p;\n  }\n<<<SEARCH>>>\n      this._restMode = \"dust\";\n      this._walkTimer = 2.8 + Math.random() * 2.4;\n      this._dustSpawned = 0;\n<<<REPLACE>>>\n      this._restMode = \"dust\";\n      this._walkTimer = 2.8 + Math.random() * 2.4;\n      this._dustSpawned = 0;\n      this._dustPrevPump = 0;\n<<<SEARCH>>>\n    // 刨土扬尘：每次「刨」到峰值喷 2 粒，单次沙浴累计 6~10 粒\n    if (pump > 0.82 && (this._dustSpawned ?? 0) < 10) {\n      this._dustSpawned = (this._dustSpawned ?? 0) + 2;\n      this._dustBurst(2);\n    }\n<<<REPLACE>>>\n    // 刨土扬尘：只在 pump 上穿 0.82 时喷 2 粒（每刨一周期一次），单次沙浴累计 6~10 粒；\n    // 旧版每帧判 pump>0.82 会在首个峰值连喷 10 粒、其余周期无尘，沙浴后半段看不到扬尘。\n    if (pump > 0.82 && (this._dustPrevPump ?? 0) <= 0.82 && (this._dustSpawned ?? 0) < 10) {\n      this._dustSpawned = (this._dustSpawned ?? 0) + 2;\n      this._dustBurst(2);\n    }\n    this._dustPrevPump = pump;\n<<<SEARCH>>>\n  _preen(dt, time) {\n    this._restPhase = (this._restPhase ?? 0) + dt * 7.5;\n    const s = Math.sin(this._restPhase);\n    const side = this._preenSide ?? 1;\n<<<REPLACE>>>\n  _preen(dt, time) {\n    this._restPhase = (this._restPhase ?? 0) + dt * 7.5;\n    const s = Math.sin(this._restPhase);\n    const side = this._preenSide ?? 1;\n    this.group.rotation.x *= Math.max(0, 1 - dt * 8);   // 从沙浴俯身回正，避免理羽时仍前倾\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -272,16 +272,17 @@\n \n function getFlockBus(agent) {\n   if (!FLOCK_BUS) return null;\n-  const cfg = agent.config;\n-  if (cfg) {\n-    if (!cfg._flock) cfg._flock = new FlockBus();\n-    return cfg._flock;\n-  }\n+  // 优先 scene.userData：scene 是全群共享的唯一对象，config 若被逐只克隆则 _flock 会分裂成每只一只\n   const ud = agent.scene && agent.scene.userData;\n   if (ud) {\n     if (!ud._flock) ud._flock = new FlockBus();\n     return ud._flock;\n   }\n+  const cfg = agent.config;\n+  if (cfg) {\n+    if (!cfg._flock) cfg._flock = new FlockBus();\n+    return cfg._flock;\n+  }\n   return null;\n }\n \n@@ -703,6 +704,8 @@\n     this._displayLeft = null;\n     this._alarmWait = 0;\n     this._restMode = null;\n+    if (this._displayOn) this.setDisplay(false);   // 从 DISPLAY/警报姿态转 RUN 时先收羽，避免张着披肩奔逃\n+    this._displayStateLeft = 0;\n     this._restSettle(this._dt || 0.016);\n     this._raiseAlarm(tigerPos, time);\n   }\n@@ -710,7 +713,7 @@\n   /** 发出警报：向全群广播 + 可选警报啭鸣（0.8s 节流，避免同屏叠成一片） */\n   _raiseAlarm(tigerPos, time) {\n     const bus = getFlockBus(this);\n-    if (bus) bus.alarm(this, this.pos, tigerPos, time);\n+    if (bus) { bus.alarm(this, this.pos, tigerPos, time); this._alarmSeen = bus.seq; }\n     if (!ALARM_CALL_AUDIO) return;\n     if (time - (this._lastCall ?? -99) < 0.8) return;\n     this._lastCall = time;\n@@ -875,6 +878,13 @@\n       if (m === this || m.dead || !m.group || !m.group.visible) continue;\n       const d = Math.hypot(x - m.pos.x, z - m.pos.z);\n       if (d < FLOCK.crowdR) p += (1 - d / FLOCK.crowdR) * FLOCK.crowdW;\n+      // 只看同伴当前位置时，6~14m 外的候选永远 >3m、惩罚恒为 0，全群仍挤向同一落点。\n+      // 同时惩罚同伴已选的奔逃/飞行目标（_runTarget），波浪后到的鸟会避开先到的落点 → 目标分叉。\n+      const tgt = m._runTarget || (m.state === S.RUN || m.state === S.HOP || m.state === S.FLEE ? m._target : null);\n+      if (tgt) {\n+        const td = Math.hypot(x - tgt.x, z - tgt.z);\n+        if (td < FLOCK.crowdR) p += (1 - td / FLOCK.crowdR) * FLOCK.crowdW;\n+      }\n     }\n     return p;\n   }\n@@ -1044,6 +1054,7 @@\n       this._restMode = \"dust\";\n       this._walkTimer = 2.8 + Math.random() * 2.4;\n       this._dustSpawned = 0;\n+      this._dustPrevPump = 0;\n       this._restSettle(this._dt || 0.016);\n     } else {                              // 静立\n       this._restMode = \"stand\";\n@@ -1057,6 +1068,7 @@\n     this._restPhase = (this._restPhase ?? 0) + dt * 7.5;\n     const s = Math.sin(this._restPhase);\n     const side = this._preenSide ?? 1;\n+    this.group.rotation.x *= Math.max(0, 1 - dt * 8);   // 从沙浴俯身回正，避免理羽时仍前倾\n     if (!this.isGlb) {\n       const n1 = this.head, n2 = this.headBone, hg = this.headGroup;\n       const k = Math.min(dt * 8, 1);\n@@ -1094,11 +1106,13 @@\n       this._wingKinematics(0.6 + Math.abs(pump) * 0.24, 0, 0.15);\n       this.tail.rotation.x += (0.12 + pump * 0.06 - this.tail.rotation.x) * k;\n     }\n-    // 刨土扬尘：每次「刨」到峰值喷 2 粒，单次沙浴累计 6~10 粒\n-    if (pump > 0.82 && (this._dustSpawned ?? 0) < 10) {\n+    // 刨土扬尘：只在 pump 上穿 0.82 时喷 2 粒（每刨一周期一次），单次沙浴累计 6~10 粒；\n+    // 旧版每帧判 pump>0.82 会在首个峰值连喷 10 粒、其余周期无尘，沙浴后半段看不到扬尘。\n+    if (pump > 0.82 && (this._dustPrevPump ?? 0) <= 0.82 && (this._dustSpawned ?? 0) < 10) {\n       this._dustSpawned = (this._dustSpawned ?? 0) + 2;\n       this._dustBurst(2);\n     }\n+    this._dustPrevPump = pump;\n   }\n \n   /** 退出沙浴/理羽等临时姿态：屈膝、躯干下沉、俯身、尾张一律平滑归零 */\n",
+  "summary": "PLAN\n1. 修复 FlockBus 共享：优先 scene.userData，避免 config 被逐只克隆时总线分裂。\n2. _flockCrowding 同时惩罚同伴已选 _runTarget，波浪后到的鸟避开先到落点，逃逸目标分叉。\n3. _raiseAlarm 记录 _alarmSeen 防自触发；_enterRun 先收 DISPLAY 羽，避免张羽奔逃。\n4. 沙浴扬尘改为上穿阈值每周期喷 2 粒，贯穿整段 6~10 粒；理羽时俯身回正。\n5. 保持导出签名与 _walkToward 根节点位移、步态相位来源不变，不做腿-only 动画。\n6. 回滚：FLOCK_BUS=false 退回旧总线与固定 14m 逃逸；沙浴/理羽两处还原 SEARCH 段即可。",
+  "issue": {
+    "id": "pheasant-7",
+    "dimension": "habit",
+    "title": "'锦鸡群'实为孤立个体：无警报通讯、惊飞策略单一（一律直线飞离14m落 perch），且静置期无沙浴/理羽",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_escapeTarget",
+      "quote": "const x = this.pos.x + Math.sin(a) * 14, z = this.pos.z + Math.cos(a) * 14;"
+    },
+    "why_wrong": "红腹锦鸡是集群雉类：受惊时先由个体发出 alarm call，全群进入警觉冻结，随后**奔入密灌丛**跑开，只有被逼近到很近才爆发性起飞；候选方向会互相避让。当前 `_escapeTarget` 只按固定 14m + 避开河床筛选，完全不看植被覆盖度、不看同伴位置，也不区分'远处警觉'与'被逼到跟前'——所以一发现老虎，所有锦鸡同时起飞、朝大致相同方向飞走，像被同一根线牵着；而平时 FORAGE 状态除了随机啄地什么也不做，缺少沙浴、理羽这些雉类标志性静息行为，长时间观察很空。",
+    "goal": "建立群体警报总线与栖境感知的逃逸决策，补齐静息行为库。",
+    "change": {
+      "file": "frontend/js/bird.js",
+      "function": "update / _escapeTarget / _forage",
+      "approach": "1) 新增 `FlockBus`（挂 `this.config._flock` 或 scene.userData）：任一鸟进入 RUN 时 `bus.alarm(this.pos, tigerPos, time)`；`update` 感知层开头查 bus，12m 内同伴若处于 FORAGE/DRINK 则以 0.15~0.6s 的随机延迟依次转入 ALERT→RUN，形成波浪式扩散而非同时炸开。2) `_escapeTarget` 改为候选评分：对 8 个方向各采样 6/10/14m 三点，得分 = `coverDensity(x,z)*2 + distToTiger*0.3 - flockCrowding(x,z)`（coverDensity 复用场景植被/岩石噪声，flockCrowding 惩罚同伴 3m 内），取最高分；并把起飞阈值改为 `tigerDist < cfg.fleeDistance*0.55` 才 `_takeOff`，否则持续奔逃入灌丛。3) 起飞前 0.3s 插入 DISPLAY 式警报姿态（颈羽张、尾半开）+ 可选 WebAudio 警报啭鸣。4) `_forage` 的行为轮盘扩展：`r<0.55 啄食 / r<0.75 踱步 / r<0.85 PREEN（尾尾腺梳理，头转向尾根部+颈侧蹭）/ r<0.92 DUSTBATH（卧地、半张翅快速刨土，配 6~10 粒 dust 粒子）/ 其余静立`。",
+      "visible_effect": "发现危险时不再'全体同时同向飞走'，而是一只先警觉、其余先后炸开呈波浪状向不同方向奔入灌丛；平时能看到低头刨沙浴、扭头梳理尾羽、抖羽这些细碎小动作，长时间盯屏也不空。",
+      "priority": 2,
+      "risk": "中。FlockBus 引入跨 agent 耦合，需保证 N≤8 时 O(N²) 可接受；coverDensity 依赖场景噪声函数是否已导出。回滚：FlockBus 为空对象时行为退化为现状。"
+    },
+    "first_generation": "先做 pheasant-5（行走起伏死代码 + 腿骨未接通）。理由：这是本资产唯一的'纯 bug 级'缺陷——`_walkToward` 里那行 `this.pos.y += ...` 被 `update` 末尾的 `this.pos.y = groundHeight(...)` 每帧覆盖，等于从未生效，而 `built.legs` 根本没被存进 this，导致双腿是死的。修完之后锦鸡立刻从'贴地滑行的贴图'变成'会颠、会迈步、头颈与脚步同相'的活物，视觉收益最大、改动只在 bird.js 一个文件、且可用注释一行回滚。 pheasant-3（色板死代码）作为第二批并行推进，因为它同样是接线级重构、零画面风险，却解锁了后续所有换羽/换种的调参能力。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "候选只生成不晋升。",
+  "previewUrl": "/frontend/evo/pheasant-g18-mxwp0u41/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "createdAt": "2026-12-21T03:06:14.257Z",
+  "finishedAt": "2026-12-21T03:25:18.189Z",
+  "reading": [
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 67374
+    },
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 22,
+      "removed": 8,
+      "newFile": false
+    }
+  ]
+}

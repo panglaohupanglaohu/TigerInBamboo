@@ -1,0 +1,201 @@
+{
+  "genId": "environment-g42-mxnnperb",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 42,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T19:19:25.943Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T19:19:25.944Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T19:19:25.945Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T19:19:25.945Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T19:20:05.970Z",
+      "msg": "patch apply failed (父代原文): frontend/js/environment.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-14T19:20:16.938Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T19:20:17.010Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T19:20:17.014Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 40025,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 77757,
+        "completion_tokens": 1629,
+        "total_tokens": 79386,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. enclosed判据：新增balls-only SDF（只元球smin融合），取隧道中间球spheres[floor(len/2)]，ballsSDF<-(tr*0.8)才算孔心在石体内。两处校验同改。\n2. 删rock引用：summary世界openR改报局部值；enlarge目标直径改0.35*H(targetOpenR=H*0.175)，scaleF上限1.25，放大后enclosed复检不通过回退原geo。\n3. 形态收窄：喇叭扩口0.4→0.2，主石waist 0.28→0.38。\n4. 回滚：TAIHU_V4_MONO=false还原g15参数；ROCK_WATER_RECOLOR=false关湿度分色。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.4 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n<<<REPLACE>>>\n        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.2 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n<<<END>>>\n<<<SEARCH>>>\n          ? taihuGeometry(rand() * 100, { stretch: 1.7, flareK: 0.5, waist: 0.28, holes: 1 })\n<<<REPLACE>>>\n          ? taihuGeometry(rand() * 100, { stretch: 1.7, flareK: 0.5, waist: 0.38, holes: 1 })\n<<<END>>>\n<<<SEARCH>>>\n      const s0e = tunnels[holeG28.indexOf(h)].spheres[0];\n      const cSDF = mapLocalE(s0e.x, s0e.y, s0e.z);\n      const sdfVal = sdf(cSDF.x, cSDF.y, cSDF.z);\n<<<REPLACE>>>\n      const tnE = tunnels[holeG28.indexOf(h)];\n      const midBall = tnE.spheres[Math.floor(tnE.spheres.length / 2)];\n      let ballsD = 1e9;\n      for (let bi = 0; bi < balls.length; bi++) {\n        const b = balls[bi];\n        const bx = midBall.x - b.x, byy = midBall.y - b.y, bz = midBall.z - b.z;\n        ballsD = sminF(ballsD, Math.sqrt(bx * bx + byy * byy + bz * bz) - b.r, TAIHU_V4_MONO ? 0.42 : 0.16);\n      }\n      const trE = tnE.spheres.reduce((a, s) => a + s.r, 0) / tnE.spheres.length;\n      const sdfVal = ballsD;\n<<<END>>>\n<<<SEARCH>>>\n        h.enclosed = sdfVal < 0 && allFinite && minOpenR <= maxOpenR;\n        h.wallThick = Math.max(0, -sdfVal);\n<<<REPLACE>>>\n        h.enclosed = ballsD < -(trE * 0.8) && allFinite && minOpenR <= maxOpenR;\n        h.wallThick = Math.max(0, -ballsD - trE);\n<<<END>>>\n<<<SEARCH>>>\n      const targetOpenR = H * 0.225; // 直径=0.45*H（世界0.35~0.55倍石高区间）\n      if (mainHole.openR < targetOpenR && mainHole.openR > 1e-6) {\n        const scaleF = targetOpenR / mainHole.openR;\n<<<REPLACE>>>\n      const targetOpenR = H * 0.175; // 直径=0.35*H（监工：目标直径改0.35*H）\n      if (mainHole.openR < targetOpenR && mainHole.openR > 1e-6) {\n        const scaleF = Math.min(1.25, targetOpenR / mainHole.openR); // 上限1.25\n<<<END>>>\n<<<SEARCH>>>\n                  mH.enclosed = sdfV2 < 0 && allF2 && minOR2 <= maxOR2;\n                  mH.wallThick = Math.max(0, -sdfV2);\n                  console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" tr=\" + trAvg.toFixed(3) + \" hy占比=\" + hyFrac.toFixed(2) + \" 孔心(\" + mH.center.x.toFixed(2) + \",\" + mH.center.y.toFixed(2) + \",\" + mH.center.z.toFixed(2) + \") 壁厚上=\" + mH.wallThick.toFixed(3) + \" openR局部=\" + minOR2.toFixed(3) + \" 世界=\" + (minOR2 * rock.scale.x).toFixed(3) + \" enclosed=\" + (mH.enclosed ? \"是\" : \"否\"));\n<<<REPLACE>>>\n                  const midB2 = tn2.spheres[Math.floor(tn2.spheres.length / 2)];\n                  let bD2 = 1e9;\n                  for (let bi2 = 0; bi2 < balls.length; bi2++) {\n                    const b2 = balls[bi2];\n                    const bx2 = midB2.x - b2.x, by2 = midB2.y - b2.y, bz2 = midB2.z - b2.z;\n                    bD2 = sminF(bD2, Math.sqrt(bx2 * bx2 + by2 * by2 + bz2 * bz2) - b2.r, TAIHU_V4_MONO ? 0.42 : 0.16);\n                  }\n                  mH.enclosed = bD2 < -(trAvg * 0.8) && allF2 && minOR2 <= maxOR2;\n                  mH.wallThick = Math.max(0, -bD2 - trAvg);\n                  console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" tr=\" + trAvg.toFixed(3) + \" hy占比=\" + hyFrac.toFixed(2) + \" 孔心(\" + mH.center.x.toFixed(2) + \",\" + mH.center.y.toFixed(2) + \",\" + mH.center.z.toFixed(2) + \") ballsSDF=\" + bD2.toFixed(3) + \" 壁厚=\" + mH.wallThick.toFixed(3) + \" openR局部=\" + minOR2.toFixed(3) + \" enclosed=\" + (mH.enclosed ? \"是\" : \"否\"));\n                  if (!mH.enclosed) { console.log(\"[taihuEnclosedG41] 放大后enclosed复检不通过,回退原geo\"); return geo; }\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 10967,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 79473,
+        "completion_tokens": 1622,
+        "total_tokens": 81095,
+        "prompt_tokens_details": {
+          "cached_tokens": 79385
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. enclosed判据：新增balls-only SDF，取隧道中间球spheres[floor(len/2)]，ballsSDF<-(tr*0.8)才算孔心在石体内。两处校验同改。\n2. 删rock引用：summary世界openR改报局部值；enlarge目标直径改0.35*H(targetOpenR=H*0.175)，scaleF上限1.25，放大后enclosed复检不通过回退原geo。\n3. 形态收窄：喇叭扩口0.4→0.2，主石waist 0.28→0.38。\n4. 回滚：TAIHU_V4_MONO=false还原g15参数；ROCK_WATER_RECOLOR=false关湿度分色。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.4 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n<<<REPLACE>>>\n        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.2 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n<<<END>>>\n<<<SEARCH>>>\n          ? taihuGeometry(rand() * 100, { stretch: 1.7, flareK: 0.5, waist: 0.28, holes: 1 })\n<<<REPLACE>>>\n          ? taihuGeometry(rand() * 100, { stretch: 1.7, flareK: 0.5, waist: 0.38, holes: 1 })\n<<<END>>>\n<<<SEARCH>>>\n        const s0e = tunnels[holeG28.indexOf(h)].spheres[0];\n        const cSDF = mapLocalE(s0e.x, s0e.y, s0e.z);\n        const sdfVal = sdf(cSDF.x, cSDF.y, cSDF.z);\n<<<REPLACE>>>\n        const tnE = tunnels[holeG28.indexOf(h)];\n        const midBall = tnE.spheres[Math.floor(tnE.spheres.length / 2)];\n        let ballsD = 1e9;\n        for (let bi = 0; bi < balls.length; bi++) {\n          const b = balls[bi];\n          const bx = midBall.x - b.x, byy = midBall.y - b.y, bz = midBall.z - b.z;\n          ballsD = sminF(ballsD, Math.sqrt(bx * bx + byy * byy + bz * bz) - b.r, TAIHU_V4_MONO ? 0.42 : 0.16);\n        }\n        const trE = tnE.spheres.reduce((a, s) => a + s.r, 0) / tnE.spheres.length;\n        const sdfVal = ballsD;\n<<<END>>>\n<<<SEARCH>>>\n        h.enclosed = sdfVal < 0 && allFinite && minOpenR <= maxOpenR;\n        h.wallThick = Math.max(0, -sdfVal);\n<<<REPLACE>>>\n        h.enclosed = ballsD < -(trE * 0.8) && allFinite && minOpenR <= maxOpenR;\n        h.wallThick = Math.max(0, -ballsD - trE);\n<<<END>>>\n<<<SEARCH>>>\n      const targetOpenR = H * 0.225; // 直径=0.45*H（世界0.35~0.55倍石高区间）\n      if (mainHole.openR < targetOpenR && mainHole.openR > 1e-6) {\n        const scaleF = targetOpenR / mainHole.openR;\n<<<REPLACE>>>\n      const targetOpenR = H * 0.175; // 直径=0.35*H（监工：目标直径改0.35*H）\n      if (mainHole.openR < targetOpenR && mainHole.openR > 1e-6) {\n        const scaleF = Math.min(1.25, targetOpenR / mainHole.openR); // 上限1.25\n<<<END>>>\n<<<SEARCH>>>\n                  mH.enclosed = sdfV2 < 0 && allF2 && minOR2 <= maxOR2;\n                  mH.wallThick = Math.max(0, -sdfV2);\n                  console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" tr=\" + trAvg.toFixed(3) + \" hy占比=\" + hyFrac.toFixed(2) + \" 孔心(\" + mH.center.x.toFixed(2) + \",\" + mH.center.y.toFixed(2) + \",\" + mH.center.z.toFixed(2) + \") 壁厚上=\" + mH.wallThick.toFixed(3) + \" openR局部=\" + minOR2.toFixed(3) + \" 世界=\" + (minOR2 * rock.scale.x).toFixed(3) + \" enclosed=\" + (mH.enclosed ? \"是\" : \"否\"));\n<<<REPLACE>>>\n                  const midB2 = tn2.spheres[Math.floor(tn2.spheres.length / 2)];\n                  let bD2 = 1e9;\n                  for (let bi2 = 0; bi2 < balls.length; bi2++) {\n                    const b2 = balls[bi2];\n                    const bx2 = midB2.x - b2.x, by2 = midB2.y - b2.y, bz2 = midB2.z - b2.z;\n                    bD2 = sminF(bD2, Math.sqrt(bx2 * bx2 + by2 * by2 + bz2 * bz2) - b2.r, TAIHU_V4_MONO ? 0.42 : 0.16);\n                  }\n                  mH.enclosed = bD2 < -(trAvg * 0.8) && allF2 && minOR2 <= maxOR2;\n                  mH.wallThick = Math.max(0, -bD2 - trAvg);\n                  console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" tr=\" + trAvg.toFixed(3) + \" hy占比=\" + hyFrac.toFixed(2) + \" 孔心(\" + mH.center.x.toFixed(2) + \",\" + mH.center.y.toFixed(2) + \",\" + mH.center.z.toFixed(2) + \") ballsSDF=\" + bD2.toFixed(3) + \" 壁厚=\" + mH.wallThick.toFixed(3) + \" openR局部=\" + minOR2.toFixed(3) + \" enclosed=\" + (mH.enclosed ? \"是\" : \"否\"));\n                  if (!mH.enclosed) { console.log(\"[taihuEnclosedG41] 放大后enclosed复检不通过,回退原geo\"); return geo; }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -954,7 +954,7 @@\n         y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n         z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n         // 监工①：喇叭扩口——沿轴距离越大（越近孔口）半径越大，孔口外张成喇叭状\n-        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.4 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n+        r: tr * (0.82 + rnd() * 0.36) * (1 + 0.2 * THREE.MathUtils.smoothstep(Math.abs((t - 0.5) * span), 0.28, 0.6)),\n       });\n     }\n     tunnels.push({ spheres, k: 0.08, hy });\n@@ -1267,9 +1267,16 @@\n       const ebb = geo.boundingBox;\n       const localW = Math.max(ebb.max.x - ebb.min.x, ebb.max.z - ebb.min.z);\n       for (const h of holeG28) {\n-        const s0e = tunnels[holeG28.indexOf(h)].spheres[0];\n-        const cSDF = mapLocalE(s0e.x, s0e.y, s0e.z);\n-        const sdfVal = sdf(cSDF.x, cSDF.y, cSDF.z);\n+        const tnE = tunnels[holeG28.indexOf(h)];\n+        const midBall = tnE.spheres[Math.floor(tnE.spheres.length / 2)];\n+        let ballsD = 1e9;\n+        for (let bi = 0; bi < balls.length; bi++) {\n+          const b = balls[bi];\n+          const bx = midBall.x - b.x, byy = midBall.y - b.y, bz = midBall.z - b.z;\n+          ballsD = sminF(ballsD, Math.sqrt(bx * bx + byy * byy + bz * bz) - b.r, TAIHU_V4_MONO ? 0.42 : 0.16);\n+        }\n+        const trE = tnE.spheres.reduce((a, s) => a + s.r, 0) / tnE.spheres.length;\n+        const sdfVal = ballsD;\n         let p1x = -h.dir.z, p1y = 0, p1z = h.dir.x;\n         let p1l = Math.sqrt(p1x * p1x + p1y * p1y + p1z * p1z);\n         if (p1l < 1e-6) { p1x = 1; p1y = 0; p1z = 0; p1l = 1; }\n@@ -1286,8 +1293,8 @@\n           if (t < minOpenR) minOpenR = t;\n         }\n         const maxOpenR = 0.30 * localW;\n-        h.enclosed = sdfVal < 0 && allFinite && minOpenR <= maxOpenR;\n-        h.wallThick = Math.max(0, -sdfVal);\n+        h.enclosed = ballsD < -(trE * 0.8) && allFinite && minOpenR <= maxOpenR;\n+        h.wallThick = Math.max(0, -ballsD - trE);\n       }\n     }\n   }\n@@ -1420,9 +1427,9 @@\n       let mainHole = null;\n       for (const h of hg28) { if (!h.enclosed) continue; if (!mainHole || h.openR > mainHole.openR) mainHole = h; }\n       if (!mainHole) { console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" 无enclosed主孔,跳过enlarge\"); return geo; }\n-      const targetOpenR = H * 0.225; // 直径=0.45*H（世界0.35~0.55倍石高区间）\n+      const targetOpenR = H * 0.175; // 直径=0.35*H（监工：目标直径改0.35*H）\n       if (mainHole.openR < targetOpenR && mainHole.openR > 1e-6) {\n-        const scaleF = targetOpenR / mainHole.openR;\n+        const scaleF = Math.min(1.25, targetOpenR / mainHole.openR); // 上限1.25\n         for (const tn of tunnels) {\n           for (const s of tn.spheres) s.r *= scaleF;\n         }\n@@ -1680,9 +1687,17 @@\n                     if (t < minOR2) minOR2 = t;\n                   }\n                   const maxOR2 = 0.30 * lW2;\n-                  mH.enclosed = sdfV2 < 0 && allF2 && minOR2 <= maxOR2;\n-                  mH.wallThick = Math.max(0, -sdfV2);\n-                  console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" tr=\" + trAvg.toFixed(3) + \" hy占比=\" + hyFrac.toFixed(2) + \" 孔心(\" + mH.center.x.toFixed(2) + \",\" + mH.center.y.toFixed(2) + \",\" + mH.center.z.toFixed(2) + \") 壁厚上=\" + mH.wallThick.toFixed(3) + \" openR局部=\" + minOR2.toFixed(3) + \" 世界=\" + (minOR2 * rock.scale.x).toFixed(3) + \" enclosed=\" + (mH.enclosed ? \"是\" : \"否\"));\n+                  const midB2 = tn2.spheres[Math.floor(tn2.spheres.length / 2)];\n+                  let bD2 = 1e9;\n+                  for (let bi2 = 0; bi2 < balls.length; bi2++) {\n+                    const b2 = balls[bi2];\n+                    const bx2 = midB2.x - b2.x, by2 = midB2.y - b2.y, bz2 = midB2.z - b2.z;\n+                    bD2 = sminF(bD2, Math.sqrt(bx2 * bx2 + by2 * by2 + bz2 * bz2) - b2.r, TAIHU_V4_MONO ? 0.42 : 0.16);\n+                  }\n+                  mH.enclosed = bD2 < -(trAvg * 0.8) && allF2 && minOR2 <= maxOR2;\n+                  mH.wallThick = Math.max(0, -bD2 - trAvg);\n+                  console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" tr=\" + trAvg.toFixed(3) + \" hy占比=\" + hyFrac.toFixed(2) + \" 孔心(\" + mH.center.x.toFixed(2) + \",\" + mH.center.y.toFixed(2) + \",\" + mH.center.z.toFixed(2) + \") ballsSDF=\" + bD2.toFixed(3) + \" 壁厚=\" + mH.wallThick.toFixed(3) + \" openR局部=\" + minOR2.toFixed(3) + \" enclosed=\" + (mH.enclosed ? \"是\" : \"否\"));\n+                  if (!mH.enclosed) { console.log(\"[taihuEnclosedG41] 放大后enclosed复检不通过,回退原geo\"); return geo; }\n                 } else {\n                   console.log(\"[taihuEnclosedG41] seed=\" + seed.toFixed(1) + \" holes=\" + holes + \" 放大后无enclosed主孔\");\n                 }\n@@ -2826,7 +2841,7 @@\n         const s = main ? gs : gs * (0.5 + rand() * 0.15);\n         const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n         const geo = main\n-          ? taihuGeometry(rand() * 100, { stretch: 1.7, flareK: 0.5, waist: 0.28, holes: 1 })\n+          ? taihuGeometry(rand() * 100, { stretch: 1.7, flareK: 0.5, waist: 0.38, holes: 1 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n         const lean = 0.14 + rand() * 0.18;\n         // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n",
+  "summary": "PLAN:\n1. enclosed判据：新增balls-only SDF，取隧道中间球spheres[floor(len/2)]，ballsSDF<-(tr*0.8)才算孔心在石体内。两处校验同改。\n2. 删rock引用：summary世界openR改报局部值；enlarge目标直径改0.35*H(targetOpenR=H*0.175)，scaleF上限1.25，放大后enclosed复检不通过回退原geo。\n3. 形态收窄：喇叭扩口0.4→0.2，主石waist 0.28→0.38。\n4. 回滚：TAIHU_V4_MONO=false还原g15参数；ROCK_WATER_RECOLOR=false关湿度分色。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g41已晋升正式画境(promote 2026-12-14T19:14:51Z,backup mxnnjixg,父本base)。监工核diff:+94/-5,tr收紧0.20~0.26,主石holes 3->1,enclosed校验+enlarge门控。刷新正式画境运行>120秒(卯时06:14->巳时09:05)无冻结,控制台3个已知404。截图environment-g41-acc1全景卯时/acc2溪涧卯时/acc3溪涧辰时逐块看:石头全部贴地零悬空零碎片浮空保持;溪涧视角主石(seed35)首次出现enclosed透空孔,孔内透见后景竹林溪面,两时点均可见。但全景视角主孔只呈横向暗缝未见透景;主石仍 bulky 团块,孔口横宽如大嘴,顶部桥壁薄,未成瘦皱漏透,形态等用户判定,不记石头修好。监工核代码+控制台:enclosed判据数学失效,5块有孔石全部报无enclosed主孔跳过enlarge(seed23/42/14.2/35/80.2),enlarge从未触发;根因sdf()含隧道Subtract,隧道球心sdf必为正,且取spheres[0]是隧道入口端石外点(x=-1.5dx),sdf<0永假。另放大后summary引用未定义rock.scale.x(taihuGeometryV4作用域无rock),enclosed一旦真触发enlarge成功分支必ReferenceError崩装裱,g39同类。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改summary标签/只放大孔径。父本=base即正式版g41,严禁回退。全部保留:tr 0.20~0.26,主石holes=1,p25无条件落座+逐石summary,geo.setIndex(cleanIndices),snowCrust setIndex(cleanTris),removedTris+=1,TAIHU_CAM_AIM_BISECT,taihuGround116/this._groundMesh/ROCK_BODY_SEAT/远山三层/WATER_PHASE_WRAP/链外tDiag修复/回滚。只动frontend/js/environment.js,不碰竹子老虎。补丁块<=6,SEARCH<=4行逐字唯一,禁反引号/模板串/console.log行进SEARCH,禁环面拼凑,变量作用域自检(引用变量必须在taihuGeometryV4内有定义)。任务三件缺一打回:1)修enclosed判据:新增balls-only SDF(只元球smin融合,不含隧道/窝洞/噪声),取隧道中间球spheres[floor(len/2)]球心,ballsSDF<-(tr*0.8)才算孔心在石体内且壁厚=-ballsSDF-tr;perp16射线全有限且minOpenR<=0.30*局部石宽保留;两处校验(放大前geo与放大后geo2)同改,summary报ballsSDF/壁厚/enclosed,主石seed类必须能报enclosed=是。2)删未定义rock引用:summary世界openR改报局部值或乘widthNorm,禁止rock.*出现在taihuGeometryV4内;enlarge目标直径改0.35*H(targetOpenR=H*0.175),scaleF上限1.25,放大后enclosed复检不通过则回退原geo(不返回geo2)。3)形态收窄:喇叭扩口系数0.4->0.2(孔口横宽收窄),主石waist 0.28->0.38收腰显瘦,hy保持石高0.42~0.60,雪不封孔;目标溪涧+全景两视角enclosed孔透景,孔宽<=0.55石宽,顶部桥壁>=0.18石高。自跑120秒报帧率+逐石soleGap+enclosed summary,零悬空不回退。",
+  "previewUrl": "/frontend/evo/environment-g42-mxnnperb/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-14T19:19:25.943Z",
+  "finishedAt": "2026-12-14T19:20:17.014Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 176935
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 27,
+      "removed": 12,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T19:26:03.110Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxnnxx7q"
+  }
+}

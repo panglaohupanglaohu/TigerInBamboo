@@ -38,6 +38,9 @@ export const UI_DEV=q.get('dev')!=='0'&&q.get('release')!=='1';
 
 const state={group:null,monitor:false};
 try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');if(EDIT_GROUPS.some(g=>g.id===s.group))state.group=s.group;state.monitor=!!s.monitor;}catch{}
+// A playtest opened from the editor inherits its browser storage. Start the
+// guided walk with the player HUD without overwriting the other tab's choice.
+if(q.get('tour')==='mountain-song')state.group=null;
 if(q.has('editor'))state.group=EDIT_GROUPS.some(g=>g.id===q.get('editor'))?q.get('editor'):null;
 const listeners=new Set();
 let installed=false,dock=null;

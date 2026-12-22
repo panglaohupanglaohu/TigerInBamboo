@@ -1,0 +1,36 @@
+```javascript
+export function landing(T, length, bed) {
+  const g = new T.Group(), W = 0.15, pH = 0.3, pY = -pH / 2, dY = 0.005;
+  const mW = new T.MeshLambertMaterial({ color: 0x8B6914 }), mD = new T.MeshLambertMaterial({ color: 0xA07828 });
+  const mP = new T.MeshLambertMaterial({ color: 0x5C4033 }), mR = new T.MeshLambertMaterial({ color: 0x6B5B3A });
+  const I = (geo, mat, ps) => { const m = new T.InstancedMesh(geo, mat, ps.length), d = new T.Object3D(); ps.forEach((p, i) => { d.position.set(...p); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.instanceMatrix.needsUpdate = true; return m; };
+  const B = (w, h, d, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); };
+  B(12, pH, 6, 0, pY, 0, mW);
+  const dk = []; for (let x = -5.5; x <= 5.5; x += 0.5) dk.push([x, dY, 0]);
+  g.add(I(new T.BoxGeometry(0.04, 0.01, 5.8), mD, dk));
+  const dm = new T.Object3D();
+  const pI = new T.InstancedMesh(new T.BoxGeometry(0.2, 1, 0.2), mP, 12);
+  let pi = 0;
+  for (const x of [-4.5, -1.5, 1.5, 4.5]) for (const z of [-2, 2]) { const h = -pH - bed(x, z); dm.position.set(x, bed(x, z) + h / 2, z); dm.scale.set(1, h, 1); dm.updateMatrix(); pI.setMatrixAt(pi++, dm.matrix); }
+  for (const x of [-5.75, 5.75]) for (const z of [-2.75, 2.75]) { const h = -pH - bed(x, z); dm.position.set(x, bed(x, z) + h / 2, z); dm.scale.set(1, h, 1); dm.updateMatrix(); pI.setMatrixAt(pi++, dm.matrix); }
+  pI.instanceMatrix.needsUpdate = true; g.add(pI);
+  B(2.4, pH, length - 3, 0, pY, 3 + (length - 3) / 2, mW);
+  const bd = []; for (let z = 3.5; z < length; z += 0.5) bd.push([0, dY, z]);
+  g.add(I(new T.BoxGeometry(2.2, 0.01, 0.04), mD, bd));
+  const rp = []; for (let z = 3.5; z <= length; z += 1.5) { rp.push([-1.15, 0.5, z], [1.15, 0.5, z]); }
+  g.add(I(new T.BoxGeometry(0.06, 1, 0.06), mR, rp));
+  B(0.06, 0.06, length - 3, -1.15, 1, 3 + (length - 3) / 2, mR);
+  B(0.06, 0.06, length - 3, 1.15, 1, 3 + (length - 3) / 2, mR);
+  const pp = []; for (let z = 5; z < length; z += 3) { if (bed(-0.9, z) < -0.31) pp.push([-0.9, z]); if (bed(0.9, z) < -0.31) pp.push([0.9, z]); }
+  if (pp.length > 0) {
+    const ppI = new T.InstancedMesh(new T.BoxGeometry(0.15, 1, 0.15), mP, pp.length);
+    pp.forEach((p, i) => { const h = -pH - bed(p[0], p[1]); dm.position.set(p[0], bed(p[0], p[1]) + h / 2, p[1]); dm.scale.set(1, h, 1); dm.updateMatrix(); ppI.setMatrixAt(i, dm.matrix); });
+    ppI.instanceMatrix.needsUpdate = true; g.add(ppI);
+  }
+  const rl = []; for (let z = -2.5; z <= 2.5; z += 1) { rl.push([-5.85, 0.5, z], [5.85, 0.5, z]); }
+  for (let x = -5.5; x <= 5.5; x += 1) rl.push([x, 0.5, -2.9]);
+  g.add(I(new T.BoxGeometry(0.06, 1, 0.06), mR, rl));
+  B(0.06, 0.06, 5.5, -5.85, 1, 0, mR); B(0.06, 0.06, 5.5, 5.85, 1, 0, mR); B(11.5, 0.06, 0.06, 0, 1, -2.9, mR);
+  return g;
+}
+```

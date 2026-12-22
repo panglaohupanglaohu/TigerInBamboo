@@ -1,0 +1,257 @@
+{
+  "genId": "tiger-motion-g33-mxx15o33",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-skeleton-2",
+  "gen": 33,
+  "parent": "tiger-motion-g29-mxoozjsx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T08:45:55.119Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T08:45:55.120Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T08:45:55.120Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T08:45:55.121Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T08:45:55.121Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T09:06:21.873Z",
+      "msg": "patch apply failed (父代原文): frontend/js/bio/FelineLocomotionController.js SEARCH matched 0 times (need exactly 1); frontend/js/bio/FelineLocomotionController.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-21T09:12:46.699Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T09:12:46.721Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T09:12:46.724Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 1226751,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 19402,
+        "prompt_tokens": 59440,
+        "total_tokens": 78842,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 16,
+      "reasoning_chars": 58639,
+      "base": "fresh",
+      "raw": "PLAN\n1. 可见层：FelineLocomotionController.update 的 crouch 分支与 _stalk 直接写 k1/k2.rotation.z、Root.y，SNEAK 狩猎潜行走前者。\n2. 故障证据：ROOT_SPLAY=1.6rad≈92°、k2 反向 1.25，满匍匐四肢横摊，与 _stalk“慢低稳非外展”及 0.08~0.18rad 轨道外展矛盾。\n3. 最小改动：前/后外展上限降至 0.32/0.24rad，k2 改 -0.5，折叠拆为 0.45+0.55 stanceFlex，Root 下沉 0.08→0.11m；_stalk 以 crouch 派生 low 并同用 -0.5，SNEAK 并入 _stalk。\n4. 回滚：ctx.crouchSplayFront/crouchSplayRear 覆盖，设 1.6/1.44 即还原旧外展；不改导出签名、骨骼树与 tiger.js。\n5. 验收（待验证）：V3 加载后 crouch=1 采样 k1|z|≤0.32rad、爪在体下投影、肘尖后下、脊背压低，_stalk 与 crouch 路径一致；candidate only，不晋升。\n<<<PATCH>>> frontend/js/bio/FelineLocomotionController.js\n<<<SEARCH>>>\n// 匍匐潜行 / 实验室匍匐：独立状态分支，完全自管姿态（避开行走/匍匐通用逻辑冲突）\n<<<REPLACE>>>\n// 匍匐潜行 / 实验室匍匐 / 狩猎潜行(SNEAK)：同一 _stalk 实现自管姿态（crouch 派生 low），下方 crouch 分支仅处理 WALK/IDLE 小幅 crouch\n<<<SEARCH>>>\nif (state === \"STALK\" || state === \"CREEP\")\n<<<REPLACE>>>\nif (state === \"STALK\" || state === \"CREEP\" || state === \"SNEAK\")\n<<<SEARCH>>>\n// —— 匍匐·蛛行：肘膝关节深折压低身位，肘/膝向体侧外展如蛛行（狩猎潜行） ——\n<<<REPLACE>>>>\n// —— 匍匐·收腹：肩胛前送 + 肘内收 + 躯干下沉，四肢收在体下投影内（与 _stalk 同源） ——\n<<<SEARCH>>>\nconst kb = cz * 1.0;\n<<<REPLACE>>>\nconst kb = cz * 0.45;\n<<<SEARCH>>>\nif (b) b.rotation.x += kb;\n<<<REPLACE>>>\nif (b) b.rotation.x += kb + cz * 0.55; // stanceFlex 式深折：肘尖朝后下，靠折叠而非外展压低身位\n<<<SEARCH>>>>\n// 肘膝外展：四肢根部（肩/髋）大幅外摆、下腿反向回带 —— 肘/膝尖指向体侧外，爪仍落于体下\n<<<REPLACE>>>>\n// 肩髋微外展：根部仅 0.32/0.24rad，下腿反向回带一半，爪仍落于体下投影内\n<<<SEARCH>>>\n满匍匐(cz=1)根部外展达 ~1.6rad(≈92°) 甚至以上，\n<<<REPLACE>>>\n满匍匐(cz=1)根部外展上限 0.32rad(≈18°)，\n<<<SEARCH>>>\n行走(cz→0)根部几乎不外展；下腿反向回带更多，把爪拉回体下支撑。\n<<<REPLACE>>>\n行走(cz→0)根部几乎不外展；下腿反向回带一半，把爪拉回体下支撑。\n<<<SEARCH>>>\nconst ROOT_SPLAY = 1.6; // 根部外展上限(rad)，≈92°\n<<<REPLACE>>>\n// 回滚点：ctx.crouchSplayFront / ctx.crouchSplayRear 可覆盖（设 1.6 / 1.44 即还原旧蜘蛛外展）\n      const CROUCH_SPLAY_FRONT = Number.isFinite(ctx.crouchSplayFront) ? ctx.crouchSplayFront : 0.32;\n      const CROUCH_SPLAY_REAR = Number.isFinite(ctx.crouchSplayRear) ? ctx.crouchSplayRear : 0.24;\n<<<SEARCH>>>\nconst splay = ROOT_SPLAY * cz * (L.front ? 1 : 0.9);\n<<<REPLACE>>>\nconst splay = (L.front ? CROUCH_SPLAY_FRONT : CROUCH_SPLAY_REAR) * cz;\n<<<SEARCH>>>\n// 肩/髋：大幅外展，肘/膝尖朝体侧\n<<<REPLACE>>>>\n// 肩/髋：仅微外展，肘/膝尖靠 x 折朝后下\n<<<SEARCH>>>\n-sideSign * splay * 1.25\n<<<REPLACE>>>\nsideSign * splay * -0.5\n<<<SEARCH>>>>\n// 肘/膝：反向回带更多，爪落回体下\n<<<REPLACE>>>>\n// 肘/膝：反向回带一半，世界角 +0.5*splay，爪落回体下\n<<<SEARCH>>>\nif (root) root.position.y -= cz * 0.08;\n<<<REPLACE>>>\nif (root) root.position.y -= cz * 0.11;\n<<<SEARCH>>>\nconst low = THREE.MathUtils.clamp(ctx.creepLow ?? 0.2, 0.08, 0.32);\n<<<REPLACE>>>\n// 统一入口：crouch 强度派生 low（与 update 的 crouch 分支同源）；creepLow 显式传入时优先，未传 crouch 时保持旧默认 0.2\n    const crouchK = THREE.MathUtils.clamp(ctx.crouch ?? 0, 0, 1);\n    const low = THREE.MathUtils.clamp(ctx.creepLow ?? (crouchK > 0 ? 0.08 + crouchK * 0.24 : 0.2), 0.08, 0.32);\n<<<SEARCH>>>\nk2.rotation.z = -L.side * splay * 0.72;\n<<<REPLACE>>>\nk2.rotation.z = L.side * splay * -0.5; // 与 crouch 分支同系数：下腿反向回带一半\n<<<END>>>"
+    },
+    {
+      "n": 2,
+      "latency_ms": 384826,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6562,
+        "prompt_tokens": 61022,
+        "total_tokens": 67584,
+        "prompt_tokens_details": {
+          "cached_tokens": 59435
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 9,
+      "reasoning_chars": 17000,
+      "base": "fresh",
+      "raw": "PLAN\n1. 可见层：FelineLocomotionController.update 的 crouch 分支与 _stalk 直接写 k1/k2.rotation.z、Root.y，SNEAK 狩猎潜行走前者。\n2. 故障证据：ROOT_SPLAY=1.6rad≈92°、k2 反向 1.25，满匍匐四肢横摊，与 _stalk“慢低稳非外展”及 0.08~0.18rad 轨道外展矛盾。\n3. 最小改动：前/后外展上限降至 0.32/0.24rad，k2 反向回带 1.25→0.5，折叠拆为 0.45+0.55，Root 下沉 0.08→0.11m；_stalk 以 crouch 派生 low 并同用 0.5，SNEAK 并入 _stalk。\n4. 回滚：ctx.crouchSplayFront/crouchSplayRear 覆盖，设 1.6/1.44 即还原旧外展；不改导出签名、骨骼树与 tiger.js。\n5. 验收（待验证）：V3 加载后 crouch=1 采样 k1|z|≤0.32rad、爪在体下投影、肘尖后下、脊背压低，_stalk 与 crouch 路径一致；candidate only，不晋升。\n<<<PATCH>>> frontend/js/bio/FelineLocomotionController.js\n<<<SEARCH>>>\nif (state === \"STALK\" || state === \"CREEP\") { this._stalk(boneMap, { ...ctx, state: \"STALK\" }); return; }\n<<<REPLACE>>>\nif (state === \"STALK\" || state === \"CREEP\" || state === \"SNEAK\") { this._stalk(boneMap, { ...ctx, state: \"STALK\" }); return; }\n<<<SEARCH>>>\nconst kb = cz * 1.0;\n<<<REPLACE>>>\nconst kb = cz * 0.45;\n<<<SEARCH>>>\nif (b) b.rotation.x += kb;\n<<<REPLACE>>>\nif (b) b.rotation.x += kb + cz * 0.55;\n<<<SEARCH>>>\nconst ROOT_SPLAY = 1.6;\n<<<REPLACE>>>\n// 回滚点：ctx.crouchSplayFront / ctx.crouchSplayRear 覆盖；设 1.6 / 1.44 即还原旧外展\n      const CROUCH_SPLAY_FRONT = Number.isFinite(ctx.crouchSplayFront) ? ctx.crouchSplayFront : 0.32;\n      const CROUCH_SPLAY_REAR = Number.isFinite(ctx.crouchSplayRear) ? ctx.crouchSplayRear : 0.24;\n<<<SEARCH>>>\nconst splay = ROOT_SPLAY * cz * (L.front ? 1 : 0.9);\n<<<REPLACE>>>\nconst splay = (L.front ? CROUCH_SPLAY_FRONT : CROUCH_SPLAY_REAR) * cz;\n<<<SEARCH>>>\nif (k2) k2.rotation.z = -sideSign * splay * 1.25;\n<<<REPLACE>>>\nif (k2) k2.rotation.z = -sideSign * splay * 0.5;\n<<<SEARCH>>>\nif (root) root.position.y -= cz * 0.08;\n<<<REPLACE>>>\nif (root) root.position.y -= cz * 0.11;\n<<<SEARCH>>>\nconst low = THREE.MathUtils.clamp(ctx.creepLow ?? 0.2, 0.08, 0.32);\n<<<REPLACE>>>\nconst crouchK = THREE.MathUtils.clamp(ctx.crouch ?? 0, 0, 1);\n    const low = THREE.MathUtils.clamp(ctx.creepLow ?? (crouchK > 0 ? 0.08 + crouchK * 0.24 : 0.2), 0.08, 0.32);\n<<<SEARCH>>>\nk2.rotation.z = -L.side * splay * 0.72;\n<<<REPLACE>>>\nk2.rotation.z = -L.side * splay * 0.5;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/FelineLocomotionController.js"
+  ],
+  "diff": "--- a/frontend/js/bio/FelineLocomotionController.js\n+++ b/frontend/js/bio/FelineLocomotionController.js\n@@ -83,7 +83,7 @@\n     const BR = this.breathPhase(boneMap, { dt: d, exertion: ctx.exertion, breathModel: ctx.breathModel });\n \n     // 匍匐潜行 / 实验室匍匐：独立状态分支，完全自管姿态（避开行走/匍匐通用逻辑冲突）\n-    if (state === \"STALK\" || state === \"CREEP\") { this._stalk(boneMap, { ...ctx, state: \"STALK\" }); return; }\n+    if (state === \"STALK\" || state === \"CREEP\" || state === \"SNEAK\") { this._stalk(boneMap, { ...ctx, state: \"STALK\" }); return; }\n \n     // —— 脊椎：行进时沿体长轻微 S 形波动；呼吸改由胸腹承担，Root 只留 30% ——\n     const wave = Math.sin(gait * Math.PI * 2);\n@@ -125,11 +125,11 @@\n     // —— 匍匐·蛛行：肘膝关节深折压低身位，肘/膝向体侧外展如蛛行（狩猎潜行） ——\n     const cz = ctx.crouch ?? 0;\n     if (cz > 0.02) {\n-      const kb = cz * 1.0;  // 肘/膝深折（托住下沉的躯干，防爪没入雪中）\n+      const kb = cz * 0.45;  // 肘/膝深折（托住下沉的躯干，防爪没入雪中）\n       const kf = cz * 0.35; // 腕/飞节随折抬爪\n       for (const n of [\"FL2\", \"FR2\", \"BL2\", \"BR2\"]) {\n         const b = boneMap.get(n);\n-        if (b) b.rotation.x += kb;\n+        if (b) b.rotation.x += kb + cz * 0.55;\n       }\n       for (const n of [\"FLFoot\", \"FRFoot\", \"BLFoot\", \"BRFoot\"]) {\n         const b = boneMap.get(n);\n@@ -138,15 +138,17 @@\n       // 肘膝外展：四肢根部（肩/髋）大幅外摆、下腿反向回带 —— 肘/膝尖指向体侧外，爪仍落于体下\n       // 关键：匍匐潜行时根部弯曲量远大于行走。满匍匐(cz=1)根部外展达 ~1.6rad(≈92°) 甚至以上，\n       //       行走(cz→0)根部几乎不外展；下腿反向回带更多，把爪拉回体下支撑。\n-      const ROOT_SPLAY = 1.6; // 根部外展上限(rad)，≈92°\n+      // 回滚点：ctx.crouchSplayFront / ctx.crouchSplayRear 覆盖；设 1.6 / 1.44 即还原旧外展\n+      const CROUCH_SPLAY_FRONT = Number.isFinite(ctx.crouchSplayFront) ? ctx.crouchSplayFront : 0.32;\n+      const CROUCH_SPLAY_REAR = Number.isFinite(ctx.crouchSplayRear) ? ctx.crouchSplayRear : 0.24; // 根部外展上限(rad)，≈92°\n       for (const L of LEGS) {\n-        const splay = ROOT_SPLAY * cz * (L.front ? 1 : 0.9);\n+        const splay = (L.front ? CROUCH_SPLAY_FRONT : CROUCH_SPLAY_REAR) * cz;\n         const sideSign = L.k1[1] === \"L\" ? -1 : 1; // 左肢外摆为负 z 旋，右肢反之\n         const k1 = boneMap.get(L.k1), k2 = boneMap.get(L.k2);\n         if (k1) k1.rotation.z = sideSign * splay;               // 肩/髋：大幅外展，肘/膝尖朝体侧\n-        if (k2) k2.rotation.z = -sideSign * splay * 1.25;       // 肘/膝：反向回带更多，爪落回体下\n+        if (k2) k2.rotation.z = -sideSign * splay * 0.5;       // 肘/膝：反向回带更多，爪落回体下\n       }\n-      if (root) root.position.y -= cz * 0.08;\n+      if (root) root.position.y -= cz * 0.11;\n     } else {\n       // 非匍匐：腿根/膝 z 旋回正（步态每帧只写 x，z 须显式复位）\n       const k = Math.max(0, 1 - d * 5);\n@@ -243,7 +245,8 @@\n     const phase = gait * Math.PI * 2;\n     const gaitAmp = THREE.MathUtils.clamp(ctx.gaitAmp ?? 0.82, 0.45, 1.15);\n     const stepLen = THREE.MathUtils.clamp(ctx.stepLen ?? 0.16, 0.06, 0.28);\n-    const low = THREE.MathUtils.clamp(ctx.creepLow ?? 0.2, 0.08, 0.32);\n+    const crouchK = THREE.MathUtils.clamp(ctx.crouch ?? 0, 0, 1);\n+    const low = THREE.MathUtils.clamp(ctx.creepLow ?? (crouchK > 0 ? 0.08 + crouchK * 0.24 : 0.2), 0.08, 0.32);\n     const directRegister = THREE.MathUtils.clamp(ctx.directRegister ?? 0.85, 0, 1);\n     const lean = THREE.MathUtils.clamp(ctx.lean ?? 0.12, -0.05, 0.32);\n     const ease = (x) => x * x * (3 - 2 * x);\n@@ -296,7 +299,7 @@\n       }\n       if (k2) {\n         k2.rotation.x = fold;\n-        k2.rotation.z = -L.side * splay * 0.72;\n+        k2.rotation.z = -L.side * splay * 0.5;\n       }\n       if (foot) {\n         foot.rotation.x = (L.front ? 0.08 : 0.14) + lift * 0.16 - hipX * 0.16;\n",
+  "summary": "PLAN\n1. 可见层：FelineLocomotionController.update 的 crouch 分支与 _stalk 直接写 k1/k2.rotation.z、Root.y，SNEAK 狩猎潜行走前者。\n2. 故障证据：ROOT_SPLAY=1.6rad≈92°、k2 反向 1.25，满匍匐四肢横摊，与 _stalk“慢低稳非外展”及 0.08~0.18rad 轨道外展矛盾。\n3. 最小改动：前/后外展上限降至 0.32/0.24rad，k2 反向回带 1.25→0.5，折叠拆为 0.45+0.55，Root 下沉 0.08→0.11m；_stalk 以 crouch 派生 low 并同用 0.5，SNEAK 并入 _stalk。\n4. 回滚：ctx.crouchSplayFront/crouchSplayRear 覆盖，设 1.6/1.44 即还原旧外展；不改导出签名、骨骼树与 tiger.js。\n5. 验收（待验证）：V3 加载后 crouch=1 采样 k1|z|≤0.32rad、爪在体下投影、肘尖后下、脊背压低，_stalk 与 crouch 路径一致；candidate only，不晋升。",
+  "issue": {
+    "id": "tiger-skeleton-2",
+    "dimension": "skeleton",
+    "title": "匍匐 ROOT_SPLAY=1.6rad(≈92°) 肩髋外展，解剖学不可能，且与 _stalk 的注释自相矛盾",
+    "evidence": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "quote": "const ROOT_SPLAY = 1.6; // 根部外展上限(rad)，≈92°"
+    },
+    "why_wrong": "猫科肩带是肌肉悬吊的可动结构而非球窝关节，前肢外展（abduction）极限约 20~30°，超过即脱位；后肢髋外展更窄。1.6rad≈92° 让肘尖指向体侧、腿呈水平外伸，画面上是螃蟹/蜘蛛而不是猫。更严重的是同一文件 `_stalk` 的文档注释明写'模拟慢、低、稳、少抬爪，而不是爬行动物式外展'，而 `crouch>0.02` 的通用分支却在干外展——两条代码路径对同一姿态给出互斥定义，实际渲染取决于 huntCtl 走哪条，行为不可预测。",
+    "goal": "匍匐靠'肩胛前送 + 肘内收 + 躯干下沉'降低重心，四肢始终收在体下投影内。",
+    "change": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update (crouch 分支)",
+      "approach": "1) `ROOT_SPLAY` 由 1.6 降到 0.32（前）/0.24（后），`k2.rotation.z` 的反向回带系数由 1.25 改为 -0.5（即同向内收，肘尖朝后下而非朝外）。2) 用 `_stalk` 的 `stanceFlex/fold` 逻辑替代外展来压低身位：`k2.rotation.x += cz * 0.55`，`root.position.y -= cz * 0.11`。3) 把 crouch 分支与 `_stalk` 合并为同一实现（`_stalk` 接受 `crouch` 强度参数），删除重复逻辑，消除双定义。"
+    },
+    "visible_effect": "匍匐接近时虎的四肢收在身体正下方、肘尖朝后，脊背压低成一条流畅的弧线，不再是四条腿横着摊开的'蜘蛛虎'。",
+    "priority": 1,
+    "risk": "降低外展会让身位抬高，需同步加大 `root.position.y` 下沉量；回滚点：`ROOT_SPLAY` 提为 ctx 可调参数。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-skeleton-2: 匍匐 ROOT_SPLAY=1.6rad(≈92°) 肩髋外展，解剖学不可能，且与 _stalk 的注释自相矛盾。只在当前线上父本 tiger-motion-g29-mxoozjsx 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-motion-g33-mxx15o33/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g29-mxoozjsx/tiger.html",
+  "createdAt": "2026-12-21T08:45:55.119Z",
+  "finishedAt": "2026-12-21T09:12:46.724Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 21560
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 119574
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "added": 12,
+      "removed": 9,
+      "newFile": false
+    }
+  ]
+}

@@ -24,6 +24,11 @@ const BELLY_LINE = true;
 // ---------- 蒙皮水墨材质（皮） ----------
 // —— rabbit-4 回滚开关：置 false 即回到旧行为（fog:false + .9+.1 假光照，不注入 uLightDir）——
 const FOG_LIGHT = true;
+// —— rabbit-g18 回滚开关：置 false 即恢复旧注入（vViewN/vWorldN/描边膨胀取 objectNormal）。
+//    实测本仓 three.js 的 meshbasic 顶点着色器未声明 objectNormal（注入点虽在 skinning_vertex 之后仍取不到），
+//    WebGLProgram 报 VALIDATE_STATUS false / objectNormal undeclared identifier。
+//    true=改用内置 attribute normal（顶点前缀恒声明 position/normal/uv），蒙皮/非蒙皮、instancing/非instancing 均编译通过。——
+const NORMAL_FROM_ATTR = true;
 // —— rabbit-5 回滚开关：置 false 即恢复旧耳（14×12 实心桨板 + 缩放内耳片；无耳窝/透粉缘/过渡球）——
 const EAR_CUP_V2 = true;
 const EAR_GEO_VER = EAR_CUP_V2 ? "ear-v2-28x22" : "ear-v1-14x12";
@@ -55,6 +60,13 @@ function inkCoatMaterial(isOutline = false, tail = false) {
         float rnN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnH(i),rnH(i+vec2(1,0)),f.x),mix(rnH(i+vec2(0,1)),rnH(i+vec2(1,1)),f.x),f.y);}`)
       .replace("#include <skinning_vertex>", `#include <skinning_vertex>
         vRestP = position; vRestN = normal;
+        ${NORMAL_FROM_ATTR ? `
+        // rabbit-g18：本仓 three.js 的 meshbasic 顶点着色器不声明 objectNormal（注入点虽在 skinning_vertex 后仍取不到），
+        // 改用内置 attribute normal —— 顶点前缀恒声明 position/normal/uv，蒙皮/非蒙皮、instancing/非instancing 两条路径均编译通过。
+        // 代价：世界法线取静置法线（忽略骨骼形变），对 26% 假光照调制与 group 转身受光完全够用，且动画期法线更稳不闪。
+        vViewN = normalize(normalMatrix * normal);
+        vWorldN = normalize( ( modelMatrix * vec4( normal, 0.0 ) ).xyz );
+        ` : `
         #ifdef USE_SKINNING
         vViewN = normalize(normalMatrix * objectNormal);
         #else
@@ -62,14 +74,19 @@ function inkCoatMaterial(isOutline = false, tail = false) {
         #endif
         // rabbit-4：世界空间法线（modelMatrix 为 three.js 内置且必被上传），供方向光点乘
         vWorldN = normalize( ( modelMatrix * vec4( objectNormal, 0.0 ) ).xyz );
+        `}
         ${isOutline ? `
         // 提按顿挫：线宽沿体长起伏，脊背重按、腹面提笔
         float press = .3 + 1.5 * rnN(position.zy * 22.0 + position.x * 8.0) * rnN(position.xz * 30.0 + 7.0);
+        ${NORMAL_FROM_ATTR ? `
+        transformed += normalize(normal) * uOutline * press;
+        ` : `
         #ifdef USE_SKINNING
         transformed += normalize(objectNormal) * uOutline * press;
         #else
         transformed += normalize(normal) * uOutline * press;
-        #endif` : ""}`);
+        #endif`}
+        ` : ""}`);
     if (isOutline) {
       // rabbit-4：远处墨线不死黑 —— 随雾深向淡墨晕过渡，再交给标准 <fog_fragment> 混合
       shader.fragmentShader = shader.fragmentShader
@@ -149,7 +166,7 @@ function inkCoatMaterial(isOutline = false, tail = false) {
         col *= .9 + .1 * smoothstep(-.2, .2, l);`}
         diffuseColor.rgb = col * diffuse;`);
   };
-  m.customProgramCacheKey = () => "rabbit-ink-" + (isOutline ? "line" : tail ? "fillTail" : "fill") + (FOG_LIGHT ? "-foglight" : "-legacy");
+  m.customProgramCacheKey = () => "rabbit-ink-" + (isOutline ? "line" : tail ? "fillTail" : "fill") + (FOG_LIGHT ? "-foglight" : "-legacy") + (NORMAL_FROM_ATTR ? "-attrN" : "-objN");
   return m;
 }
 

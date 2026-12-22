@@ -1,0 +1,64 @@
+#workflow-bar .scene {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#workflow-bar .scene select {
+  width: 200px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#workflow-bar .scene .scene-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+#workflow-bar .scene .scene-shortcuts button[data-scene-id] {
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#workflow-bar .scene .scene-shortcuts button[data-scene-id][aria-pressed="true"] {
+  background: #155e59 !important;
+  color: #fff !important;
+  border-color: #155e59 !important;
+}
+
+#workflow-bar .scene .scene-shortcuts button[data-scene-id]:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+
+}
+
+#workflow-bar .scene small {
+  font-size: 0.75rem;
+  color: var(--ink);
+  opacity: 0.7;
+  align-self: center;
+}
+
+@media (max-width: 420px) {
+  #workflow-bar .scene select {
+    width: 100%;
+  }
+
+  #workflow-bar .scene .scene-shortcuts button[data-scene-id] {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+}

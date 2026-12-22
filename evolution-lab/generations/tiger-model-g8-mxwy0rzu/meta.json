@@ -1,0 +1,91 @@
+{
+  "genId": "tiger-model-g8-mxwy0rzu",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-1",
+  "gen": 8,
+  "parent": "tiger-model-g7-mxkm8cqb",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T07:18:08.058Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T07:18:08.059Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T07:18:08.060Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T07:18:08.061Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T07:18:08.061Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T07:22:42.641Z",
+      "msg": "failed: BLOCKED: 可见躯干是 tigerSkinV3.js 的 Blender 蒙皮 n2/n6，V3 隐藏 moebiusTiger.js 占位网格；该文件已含 TORSO_LOFT/buildTorsoLoft，改占位树 3 球→1 网格会触发 prepareTigerAnatomy 数量/顺序校验返回 null，属隐藏层重做；正确文件 frontend/assets/swampTiger/tigerSkinV3.js 未提供、不在可写范围，需在 V3 可见层处理并实测两虎加载后侧面连续帧，待验证。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-model-1",
+    "dimension": "model",
+    "title": "躯干由三个低分段球体硬穿插，侧面出现球面交线与多面棱",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel",
+      "quote": "new THREE.SphereGeometry(1, 10, 8),"
+    },
+    "why_wrong": "猫科躯干是一条连续的肌肉轮廓线（肩胛隆起→腰腹收束→髋部外扩），torso/haunch/chest 三个 SphereGeometry(1,10,8) 只做 scale+position 摆放，交界处必然出现两条相交圆环；10×8 分段配 flatShading 让脊背变成折线，描边 addOutline 又会把交线再勾一遍，等于用墨线强调了本该隐藏的接缝。",
+    "goal": "躯干成为单一连续放样体，脊背/腹线可读，无穿插交线。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "createMoebiusTigerModel",
+      "approach": "新增 buildTorsoLoft()：沿 z∈[-2.6,2.4] 取 24 个站位，用一条 CatmullRomCurve3 定义每站的 rx/ry（肩胛 +0.18、腰 -0.10、髋 +0.12，保留 WAIST_MUL），以 THREE.LatheGeometry 思路手工生成环形顶点（每站 16 段）并索引成单一 BufferGeometry，替换 torso/haunch/chest 三个 mesh；保留原三球仅作 anatomy 关闭时的降级路径。分段 24×16，法线用 computeVertexNormals 后关闭 flatShading（躯干单独 smooth，四肢仍 flat 以保低多边形风格）。"
+    },
+    "visible_effect": "侧视时背线到臀线是一条顺滑的弧，不再看到胸口/臀部两个球体的\"接缝圈\"；描边只勾外轮廓，虎的剪影立刻变得像动物而不是三个球。",
+    "priority": 1,
+    "risk": "UV 需重算以兼容 V2 的 coatUv 包裹（vTigerSkin.z 方案不依赖 UV，风险低）；回滚点：保留旧三球分支，用 optimizedGeometry=false 即可还原。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-model-1: 躯干由三个低分段球体硬穿插，侧面出现球面交线与多面棱。只在当前线上父本 tiger-model-g7-mxkm8cqb 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-model-g8-mxwy0rzu/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-model-g7-mxkm8cqb/tiger.html",
+  "createdAt": "2026-12-21T07:18:08.058Z",
+  "finishedAt": "2026-12-21T07:22:42.641Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 44883
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18687
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "error": "BLOCKED: 可见躯干是 tigerSkinV3.js 的 Blender 蒙皮 n2/n6，V3 隐藏 moebiusTiger.js 占位网格；该文件已含 TORSO_LOFT/buildTorsoLoft，改占位树 3 球→1 网格会触发 prepareTigerAnatomy 数量/顺序校验返回 null，属隐藏层重做；正确文件 frontend/assets/swampTiger/tigerSkinV3.js 未提供、不在可写范围，需在 V3 可见层处理并实测两虎加载后侧面连续帧，待验证。"
+}

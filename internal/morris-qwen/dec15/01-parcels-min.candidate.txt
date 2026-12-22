@@ -1,0 +1,77 @@
+export function mapParcels(grid, cells, voxels = [], scale = 3) {
+  const res = grid.res;
+  const faces = grid.faces;
+  const buckets = grid.buckets;
+  const cellFaces = new Map();
+  const faceCells = new Map();
+  const voxelFaces = new Map();
+  const faceVoxels = new Map();
+
+  function overlaps(a, b) {
+    for (let p = 0; p < 2; p++) {
+      const poly = p === 0 ? a : b;
+      const other = p === 0 ? b : a;
+      for (let i = 0; i < poly.length; i++) {
+        const j = (i + 1) % poly.length;
+        const nx = -(poly[j].z - poly[i].z);
+        const nz = poly[j].x - poly[i].x;
+        let minA = Infinity, maxA = -Infinity;
+        for (let k = 0; k < a.length; k++) {
+          const d = a[k].x * nx + a[k].z * nz;
+          if (d < minA) minA = d;
+          if (d > maxA) maxA = d;
+        }
+        let minB = Infinity, maxB = -Infinity;
+        for (let k = 0; k < b.length; k++) {
+          const d = b[k].x * nx + b[k].z * nz;
+          if (d < minB) minB = d;
+          if (d > maxB) maxB = d;
+        }
+        if (minA >= maxB || minB >= maxA) return false;
+      }
+    }
+    return true;
+  }
+
+  for (const cell of cells) {
+    const pts = cell.pts.map(p => ({ x: p.x * scale, z: p.z * scale }));
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.z < minZ) minZ = p.z;
+      if (p.z > maxZ) maxZ = p.z;
+    }
+    const bxMin = Math.floor(minX / res);
+    const bxMax = Math.floor(maxX / res);
+    const bzMin = Math.floor(minZ / res);
+    const bzMax = Math.floor(maxZ / res);
+    const seen = new Set();
+    for (let bx = bxMin; bx <= bxMax; bx++) {
+      for (let bz = bzMin; bz <= bzMax; bz++) {
+        const arr = buckets.get(bx + ',' + bz);
+        if (!arr) continue;
+        for (const fi of arr) {
+          if (seen.has(fi)) continue;
+          seen.add(fi);
+          const f = faces[fi];
+          const tri = [grid.vx[f.v0], grid.vz[f.v0], grid.vx[f.v1], grid.vz[f.v1], grid.vx[f.v2], grid.vz[f.v2]].reduce((a, v, i) => { if (i % 2 === 0) a.push({ x: v, z: 0 }); else { a[a.length - 1].z = v; } return a; }, []);
+          if (overlaps(pts, tri)) {
+            faceCells.set(fi, cell.id);
+          }
+        }
+      }
+    }
+    cellFaces.set(cell.id, [...faceCells.entries()].filter(([, c]) => c === cell.id).map(([f]) => f));
+  }
+
+  for (const v of voxels) {
+    const key = v.cellId + ':' + v.layer;
+    voxelFaces.set(key, cellFaces.get(v.cellId) || []);
+    for (const fi of voxelFaces.get(key)) {
+      faceVoxels.set(fi, key);
+    }
+  }
+
+  return { cellFaces, faceCells, voxelFaces, faceVoxels };
+}

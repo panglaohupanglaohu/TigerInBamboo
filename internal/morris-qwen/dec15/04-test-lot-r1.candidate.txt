@@ -1,0 +1,59 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { lotFrame } from '../src/procgen/landscape/lot-frame.js';
+
+describe('lotFrame', () => {
+  const rect = [{x:-5,z:-3},{x:5,z:-3},{x:5,z:3},{x:-5,z:3}];
+
+  it('10×6 rectangle setback .2 yields conservative net lot', () => {
+    const r = lotFrame(rect, 0, .2);
+    assert.ok(r.width > 8 && r.width <= 9.6);
+    assert.ok(r.depth > 5 && r.depth <= 5.6);
+    for (const lx of [-r.width / 2, r.width / 2]) {
+      for (const lz of [-r.depth / 2, r.depth / 2]) {
+        const p = r.point(lx, lz);
+        assert.ok(Math.abs(p.x) <= 4.800001);
+        assert.ok(Math.abs(p.z) <= 2.800001);
+        assert.equal(p.y, 0);
+      }
+    }
+  });
+
+  it('center maps to centroid', () => {
+    const r = lotFrame(rect, 0, .2);
+    const c = r.point(0, 0);
+    assert.ok(Math.abs(c.x) < 1e-9 && Math.abs(c.z) < 1e-9);
+  });
+
+  it('reversed winding produces same frame', () => {
+    const rev = [...rect].reverse();
+    const a = lotFrame(rect, 0, .2), b = lotFrame(rev, 0, .2);
+    assert.ok(Math.abs(a.width - b.width) < 1e-9);
+    assert.ok(Math.abs(a.depth - b.depth) < 1e-9);
+  });
+
+  it('different entrance edge rotates axes', () => {
+    const a = lotFrame(rect, 0, .2), b = lotFrame(rect, 1, .2);
+    assert.ok(Math.abs(a.width - b.depth) < 1e-6 && Math.abs(a.depth - b.width) < 1e-6);
+  });
+
+  it('self-intersecting quad returns null', () => {
+    const bad = [{x:0,z:0},{x:5,z:5},{x:-5,z:5},{x:5,z:0}];
+    assert.equal(lotFrame(bad, 0, .2), null);
+  });
+
+  it('concave polygon returns null', () => {
+    const conc = [{x:0,z:0},{x:10,z:0},{x:3,z:3},{x:0,z:10}];
+    assert.equal(lotFrame(conc, 0, .2), null);
+  });
+
+  it('too narrow lot returns null', () => {
+    const thin = [{x:-.05,z:-3},{x:.05,z:-3},{x:.05,z:3},{x:-.05,z:3}];
+    assert.equal(lotFrame(thin, 0, .2), null);
+  });
+
+  it('degenerate (duplicate point) returns null', () => {
+    const deg = [{x:0,z:0},{x:5,z:0},{x:5,z:0},{x:0,z:3}];
+    assert.equal(lotFrame(deg, 0, .2), null);
+  });
+});

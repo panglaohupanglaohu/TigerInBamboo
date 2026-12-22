@@ -41,7 +41,7 @@ test('换件：vendor 导航小组是新版（旧件快照还在）', (t) => {
   const src = fs.readFileSync(join(VENDOR, 'world/battle-navigation.js'), 'utf8');
   for (const k of ['finePortals', 'footHeight', 'measureFooting', 'stairAt', 'buildFinePortals']) assert.ok(src.includes(k), 'battle-navigation 缺 ' + k);
   assert.match(fs.readFileSync(join(VENDOR, 'world/layerednav.js'), 'utf8'), /function stats\(\)/);
-  assert.match(fs.readFileSync(join(VENDOR, 'world/layerednav.js'), 'utf8'), /treeTo\(goal,\{allow=null\}=\{\}\)/);
+  assert.match(fs.readFileSync(join(VENDOR, 'world/layerednav.js'), 'utf8'), /treeTo\(goal,\{allow=null,cost=null\}=\{\}\)/);
   for (const f of ['world/battle-navigation.js', 'world/layerednav.js', 'world/navgraph.js', 'core/path-samples.js', 'core/minheap.js', 'core/portal-aim.js', 'core/world.js'])
     assert.ok(fs.existsSync(join(here, 'fixtures/vendor-nav-legacy/src', f)), '旧件快照缺 ' + f);
   // world.js 后来已随嵌入房/多格实例快照特性同步过（splicedHouses/houseInstances 入快照），要求与最新库逐字一致；battle.js / traffic.js 的换批另记

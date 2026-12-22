@@ -1,0 +1,676 @@
+{
+ "tag": "live-skin-g35",
+ "url": "http://localhost:8931/frontend/tiger.html",
+ "N": 4,
+ "totalMs": 480000,
+ "tEndSec": 480,
+ "boneNames": [],
+ "locoSegs": [
+  {
+   "t": 10,
+   "cubMove": 0.96,
+   "momMove": 1.04,
+   "footMotion": 4.24,
+   "dist": 1.53,
+   "label": "幼虎 · WALK · 体型 48% · 距母 1.3m · 依偎随行"
+  },
+  {
+   "t": 13,
+   "cubMove": 1.1,
+   "momMove": 1.45,
+   "footMotion": 6.46,
+   "dist": 2.14,
+   "label": "幼虎 · WALK · 体型 48% · 距母 1.9m · 依偎随行"
+  },
+  {
+   "t": 15,
+   "cubMove": 1.52,
+   "momMove": 1.53,
+   "footMotion": 6.24,
+   "dist": 2.18,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.2m · 依偎随行"
+  },
+  {
+   "t": 17,
+   "cubMove": 1.55,
+   "momMove": 1.55,
+   "footMotion": 6.25,
+   "dist": 2.25,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.2m · 依偎随行"
+  },
+  {
+   "t": 19,
+   "cubMove": 1.62,
+   "momMove": 8.89,
+   "footMotion": 6.69,
+   "dist": 9.59,
+   "label": "幼虎 · WALK · 体型 48% · 距母 8.7m · 追赶母虎"
+  },
+  {
+   "t": 21,
+   "cubMove": 2.25,
+   "momMove": 10,
+   "footMotion": 9.6,
+   "dist": 17.24,
+   "label": "幼虎 · WALK · 体型 48% · 距母 13.9m · 追赶母虎"
+  },
+  {
+   "t": 23,
+   "cubMove": 2.25,
+   "momMove": 7.45,
+   "footMotion": 9.01,
+   "dist": 22.42,
+   "label": "幼虎 · WALK · 体型 48% · 距母 22.7m · 追赶母虎"
+  },
+  {
+   "t": 25,
+   "cubMove": 2.5,
+   "momMove": 0,
+   "footMotion": 10.35,
+   "dist": 19.95,
+   "label": "幼虎 · WALK · 体型 48% · 距母 21.2m · 追赶母虎"
+  },
+  {
+   "t": 27,
+   "cubMove": 2.25,
+   "momMove": 0,
+   "footMotion": 9.15,
+   "dist": 17.72,
+   "label": "幼虎 · WALK · 体型 48% · 距母 18.2m · 追赶母虎"
+  },
+  {
+   "t": 29,
+   "cubMove": 2.25,
+   "momMove": 0,
+   "footMotion": 9.01,
+   "dist": 15.48,
+   "label": "幼虎 · WALK · 体型 48% · 距母 16.7m · 追赶母虎"
+  },
+  {
+   "t": 31,
+   "cubMove": 2.5,
+   "momMove": 0,
+   "footMotion": 10.07,
+   "dist": 12.99,
+   "label": "幼虎 · WALK · 体型 48% · 距母 13.7m · 追赶母虎"
+  },
+  {
+   "t": 33,
+   "cubMove": 2.25,
+   "momMove": 0.01,
+   "footMotion": 9.55,
+   "dist": 10.67,
+   "label": "幼虎 · WALK · 体型 48% · 距母 10.7m · 追赶母虎"
+  },
+  {
+   "t": 35,
+   "cubMove": 2.5,
+   "momMove": 0.35,
+   "footMotion": 10.16,
+   "dist": 7.82,
+   "label": "幼虎 · WALK · 体型 48% · 距母 9.0m · 追赶母虎"
+  },
+  {
+   "t": 37,
+   "cubMove": 2.49,
+   "momMove": 2.77,
+   "footMotion": 10,
+   "dist": 7.06,
+   "label": "幼虎 · WALK · 体型 48% · 距母 6.7m · 追赶母虎"
+  }
+ ],
+ "geomLog": [
+  {
+   "t": 42,
+   "ph": "afterRefresh",
+   "mom": {
+    "nan": false,
+    "state": "空捕",
+    "horiz": 9.91,
+    "h": 3.63
+   },
+   "cub": {
+    "nan": false,
+    "state": "巡游",
+    "horiz": 8.75,
+    "h": 3.73
+   }
+  }
+ ],
+ "pounces": [
+  {
+   "i": 1,
+   "t": 55,
+   "ok": "no-pheasant",
+   "midMom": 9.82,
+   "midCub": 8.72,
+   "after": {
+    "mom": {
+     "nan": false,
+     "state": "献获",
+     "horiz": 8.9,
+     "h": 3.65
+    },
+    "cub": {
+     "nan": false,
+     "state": "巡游",
+     "horiz": 9.23,
+     "h": 3.71
+    },
+    "dist": 3.11
+   },
+   "waited": 12000
+  },
+  {
+   "i": 2,
+   "t": 69,
+   "ok": "no-pheasant",
+   "midMom": 9.13,
+   "midCub": 8.55,
+   "after": {
+    "mom": {
+     "nan": false,
+     "state": "献获",
+     "horiz": 9.21,
+     "h": 3.76
+    },
+    "cub": {
+     "nan": false,
+     "state": "巡游",
+     "horiz": 8.84,
+     "h": 3.63
+    },
+    "dist": 2.25
+   },
+   "waited": 12000
+  },
+  {
+   "i": 3,
+   "t": 82,
+   "ok": "no-pheasant",
+   "midMom": 9.3,
+   "midCub": 8.85,
+   "after": {
+    "mom": {
+     "nan": false,
+     "state": "献获",
+     "horiz": 8.87,
+     "h": 3.76
+    },
+    "cub": {
+     "nan": false,
+     "state": "巡游",
+     "horiz": 8.91,
+     "h": 3.65
+    },
+    "dist": 2.3
+   },
+   "waited": 12000
+  },
+  {
+   "i": 4,
+   "t": 96,
+   "ok": "no-pheasant",
+   "midMom": 9.24,
+   "midCub": 8.87,
+   "after": {
+    "mom": {
+     "nan": false,
+     "state": "献获",
+     "horiz": 9.04,
+     "h": 3.75
+    },
+    "cub": {
+     "nan": false,
+     "state": "巡游",
+     "horiz": 8.8,
+     "h": 3.73
+    },
+    "dist": 2.3
+   },
+   "waited": 12000
+  }
+ ],
+ "samples": [
+  {
+   "t": 96,
+   "dist": 2.3,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    10.987,
+    26.141
+   ],
+   "momH": 9.04,
+   "momV": 3.75,
+   "cubH": 8.8,
+   "cubV": 3.73,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 111,
+   "dist": 2.3,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    9.494,
+    23.283
+   ],
+   "momH": 8.94,
+   "momV": 3.61,
+   "cubH": 8.85,
+   "cubV": 3.61,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 126,
+   "dist": 2.3,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    8.15,
+    20.325
+   ],
+   "momH": 8.84,
+   "momV": 3.76,
+   "cubH": 8.96,
+   "cubV": 3.73,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 141,
+   "dist": 2.31,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    6.892,
+    17.44
+   ],
+   "momH": 9.04,
+   "momV": 3.59,
+   "cubH": 9,
+   "cubV": 3.63,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 156,
+   "dist": 2.31,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    5.275,
+    14.517
+   ],
+   "momH": 8.82,
+   "momV": 3.75,
+   "cubH": 8.83,
+   "cubV": 3.7,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 171,
+   "dist": 2.36,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    3.248,
+    11.988
+   ],
+   "momH": 8.87,
+   "momV": 3.6,
+   "cubH": 8.94,
+   "cubV": 3.67,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 186,
+   "dist": 2.29,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    1.339,
+    9.62
+   ],
+   "momH": 8.89,
+   "momV": 3.74,
+   "cubH": 8.9,
+   "cubV": 3.63,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 201,
+   "dist": 2.48,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.5m · 依偎随行",
+   "cp": [
+    0.082,
+    6.802
+   ],
+   "momH": 8.82,
+   "momV": 3.57,
+   "cubH": 8.64,
+   "cubV": 3.64,
+   "nan": false,
+   "hunt": "carry"
+  },
+  {
+   "t": 216,
+   "dist": 1.71,
+   "label": "幼虎 · WALK · 体型 48% · 距母 1.7m · 依偎随行",
+   "cp": [
+    -0.257,
+    5.614
+   ],
+   "momH": 9,
+   "momV": 3.7,
+   "cubH": 8.9,
+   "cubV": 3.76,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 231,
+   "dist": 1.23,
+   "label": "幼虎 · WALK · 体型 48% · 距母 1.4m · 依偎随行",
+   "cp": [
+    -0.359,
+    5.244
+   ],
+   "momH": 8.75,
+   "momV": 3.58,
+   "cubH": 8.77,
+   "cubV": 3.57,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 246,
+   "dist": 3.24,
+   "label": "幼虎 · WALK · 体型 48% · 距母 3.2m · 追赶母虎",
+   "cp": [
+    -1.463,
+    6.513
+   ],
+   "momH": 8.83,
+   "momV": 3.63,
+   "cubH": 8.63,
+   "cubV": 3.62,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 261,
+   "dist": 3.17,
+   "label": "幼虎 · WALK · 体型 48% · 距母 3.2m · 追赶母虎",
+   "cp": [
+    0.731,
+    9.62
+   ],
+   "momH": 8.84,
+   "momV": 3.74,
+   "cubH": 8.82,
+   "cubV": 3.6,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 276,
+   "dist": 2.95,
+   "label": "幼虎 · WALK · 体型 48% · 距母 3.0m · 小跑跟随",
+   "cp": [
+    3.874,
+    12.116
+   ],
+   "momH": 8.78,
+   "momV": 3.59,
+   "cubH": 9.08,
+   "cubV": 3.58,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 291,
+   "dist": 2.98,
+   "label": "幼虎 · WALK · 体型 48% · 距母 3.0m · 小跑跟随",
+   "cp": [
+    7.736,
+    11.436
+   ],
+   "momH": 9.28,
+   "momV": 3.75,
+   "cubH": 8.89,
+   "cubV": 3.71,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 306,
+   "dist": 2.16,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.2m · 依偎随行",
+   "cp": [
+    10.423,
+    9.048
+   ],
+   "momH": 9.02,
+   "momV": 3.71,
+   "cubH": 9.07,
+   "cubV": 3.74,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 321,
+   "dist": 2.3,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    11.621,
+    7.189
+   ],
+   "momH": 8.89,
+   "momV": 3.59,
+   "cubH": 8.9,
+   "cubV": 3.7,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 336,
+   "dist": 2.3,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    12.822,
+    3.297
+   ],
+   "momH": 8.79,
+   "momV": 3.76,
+   "cubH": 8.73,
+   "cubV": 3.6,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 351,
+   "dist": 2.3,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    12.968,
+    -0.718
+   ],
+   "momH": 8.6,
+   "momV": 3.7,
+   "cubH": 8.8,
+   "cubV": 3.7,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 366,
+   "dist": 2.32,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    12.1,
+    -4.551
+   ],
+   "momH": 8.96,
+   "momV": 3.57,
+   "cubH": 9.11,
+   "cubV": 3.7,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 381,
+   "dist": 2.31,
+   "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+   "cp": [
+    10.222,
+    -8.17
+   ],
+   "momH": 8.92,
+   "momV": 3.71,
+   "cubH": 8.96,
+   "cubV": 3.6,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 396,
+   "dist": 1.72,
+   "label": "幼虎 · WALK · 体型 48% · 距母 1.7m · 依偎随行",
+   "cp": [
+    8.54,
+    -10.148
+   ],
+   "momH": 8.87,
+   "momV": 3.7,
+   "cubH": 8.82,
+   "cubV": 3.58,
+   "nan": false,
+   "hunt": null
+  },
+  {
+   "t": 411,
+   "dist": 6.93,
+   "label": "幼虎 · WALK · 体型 48% · 距母 7.8m · 追赶母虎",
+   "cp": [
+    5.72,
+    -8.614
+   ],
+   "momH": 8.94,
+   "momV": 3.61,
+   "cubH": 9.15,
+   "cubV": 3.58,
+   "nan": false,
+   "hunt": "ponder"
+  },
+  {
+   "t": 426,
+   "dist": 7.13,
+   "label": "幼虎 · WALK · 体型 48% · 距母 7.8m · 追赶母虎",
+   "cp": [
+    3.728,
+    -1.529
+   ],
+   "momH": 8.89,
+   "momV": 3.61,
+   "cubH": 8.8,
+   "cubV": 3.52,
+   "nan": false,
+   "hunt": "ponder"
+  },
+  {
+   "t": 441,
+   "dist": 7.77,
+   "label": "幼虎 · WALK · 体型 48% · 距母 8.8m · 追赶母虎",
+   "cp": [
+    1.503,
+    5.834
+   ],
+   "momH": 9.02,
+   "momV": 3.61,
+   "cubH": 8.82,
+   "cubV": 3.58,
+   "nan": false,
+   "hunt": "ponder"
+  },
+  {
+   "t": 456,
+   "dist": 7.9,
+   "label": "幼虎 · WALK · 体型 48% · 距母 7.9m · 追赶母虎",
+   "cp": [
+    -1.554,
+    11.752
+   ],
+   "momH": 9.91,
+   "momV": 3.86,
+   "cubH": 8.61,
+   "cubV": 3.59,
+   "nan": false,
+   "hunt": "pounce"
+  },
+  {
+   "t": 471,
+   "dist": 0.52,
+   "label": "幼虎 · WALK · 体型 48% · 距母 0.2m · 依偎随行",
+   "cp": [
+    -1.339,
+    17.499
+   ],
+   "momH": 8.73,
+   "momV": 3.59,
+   "cubH": 8.53,
+   "cubV": 3.61,
+   "nan": false,
+   "hunt": "carry"
+  }
+ ],
+ "final": {
+  "cp": [
+   -0.84,
+   13.904
+  ],
+  "tp": [
+   -1.521,
+   11.701
+  ],
+  "dist": 2.33,
+  "feet": [
+   [
+    -0.913,
+    -0.48,
+    14.262
+   ],
+   [
+    -0.697,
+    -0.397,
+    14.426
+   ],
+   [
+    -0.979,
+    -0.429,
+    13.548
+   ],
+   [
+    -0.788,
+    -0.383,
+    13.313
+   ]
+  ],
+  "label": "幼虎 · WALK · 体型 48% · 距母 2.3m · 依偎随行",
+  "cstate": "巡游",
+  "tstate": "献获",
+  "hunt": "carry",
+  "mom": {
+   "nan": false,
+   "state": "献获",
+   "horiz": 8.41,
+   "h": 3.64
+  },
+  "cub": {
+   "nan": false,
+   "state": "巡游",
+   "horiz": 8.52,
+   "h": 3.63
+  }
+ },
+ "errs": []
+}

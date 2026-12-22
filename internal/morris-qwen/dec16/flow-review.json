@@ -1,0 +1,259 @@
+{
+  "tasks": [
+    {
+      "task": "FLOW-CSS-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-a19b895b49c84dc7a5896b24",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-flow.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-CSS-01.baseline.json": "27ccfdc5c52e81d3cfea39a5698117b651c473ff716860a3188da6e95823b5bb",
+        "FLOW-CSS-01.request.json": "c5ad97de236d50ac2b5345112de23434957604265a6fe2d16ea5ab32a86b934b",
+        "FLOW-CSS-01.response.json": "8edcd3677a6f163d7c378746a9ae24e28cb8243a88002d175b51105f86c452bf"
+      },
+      "review": "退回，输出截断"
+    },
+    {
+      "task": "FLOW-CSS-02",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-963f66e711b44544a69c1fa2",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-flow.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-CSS-02.baseline.json": "27ccfdc5c52e81d3cfea39a5698117b651c473ff716860a3188da6e95823b5bb",
+        "FLOW-CSS-02.candidate.txt": "4ec44ec169dcdc5dd74529b29f122ed9c10200fb0cfb87b0c34bda6b64b44fff",
+        "FLOW-CSS-02.request.json": "4f45f0c5460e3954f7274dcd09b61121d0954d900739d4e8742542770f6800b5",
+        "FLOW-CSS-02.response.json": "b1661306f9ce993a9cc71700454ee662f630d1879dce78fd38f06fa9fd302e3b"
+      },
+      "review": "退回，样式影响全局"
+    },
+    {
+      "task": "FLOW-CSS-03",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-163293983ffb4a1f9fb80cd1",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-flow.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-CSS-03.baseline.json": "27ccfdc5c52e81d3cfea39a5698117b651c473ff716860a3188da6e95823b5bb",
+        "FLOW-CSS-03.candidate.txt": "c5ce5e0df1c04da8ac60fec86b7ff293d759f4d501a06e372102f83d5e790f71",
+        "FLOW-CSS-03.request.json": "32de7d2d2e14292516702389f976ef074758d9a846607924638209650c0afa38",
+        "FLOW-CSS-03.response.json": "a00661f6a81a11c6b3c90fdeec7d1ccfada4b9fe5b4857146555e61c6eb64a03"
+      },
+      "review": "退回，学习页被隐藏，拆分任务"
+    },
+    {
+      "task": "FLOW-GUIDE-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-e2e187c7ee0845d1ae86da5a",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-guide.js",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-GUIDE-01.baseline.json": "0953a6be78304aed03057e643a2d4466f928167d04909638276d69f5203213e9",
+        "FLOW-GUIDE-01.candidate.txt": "eb0b6a8865dc3c1b863330c5c66b1469cc2892be5f74f3658b086b9f3be2fff9",
+        "FLOW-GUIDE-01.request.json": "861ae1836702a7d2cd827f8df19c8c19b04ae6187072a9dab744509d89cf3739",
+        "FLOW-GUIDE-01.response.json": "68ebd158a7bfc42560e9d3be4c570ecdd31bd0b58adacaf91b39ba3ae9732937"
+      },
+      "review": "退回，配方容器不匹配"
+    },
+    {
+      "task": "FLOW-GUIDE-02",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-4fe157c7a5774f6ca47031d2",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-guide.js",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-GUIDE-02.baseline.json": "0953a6be78304aed03057e643a2d4466f928167d04909638276d69f5203213e9",
+        "FLOW-GUIDE-02.candidate.txt": "235a5bc3222e6966ce92b33af50a6e2743053d461d8632c7bc37e19dfec8cbda",
+        "FLOW-GUIDE-02.request.json": "97670922c260e4d6e3f403a0d67cceb6ed667fd174fcb1c925c4211bdc6c8e16",
+        "FLOW-GUIDE-02.response.json": "d86b024324006dcf1ed9cad96d19ddbaf4414db18c7d1d876b0bc11d4202c80f"
+      },
+      "review": "接入，步骤提示与统计折叠"
+    },
+    {
+      "task": "FLOW-GUIDE-CSS-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-4057118bf1404af98779a6e4",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-guide.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-GUIDE-CSS-r1.baseline.json": "d4ec42cdf04f8d5e3076530aec2c571c0f61f45915659ac5d63f293f6e6eef31",
+        "FLOW-GUIDE-CSS-r1.candidate.txt": "d030e5753a570f2b59689a0c0ec41621f0f33ece9436115e5bc4d871736e6c5f",
+        "FLOW-GUIDE-CSS-r1.request.json": "ce41e397faab40bd8c259b95c5944faa92b4e5eb3ebc5f9b70f799e721ed6043",
+        "FLOW-GUIDE-CSS-r1.response.json": "73b04b2f212cdeb45bb3b12a0130ac917b139414efd3916b17782e65693747b2"
+      },
+      "review": "接入，步骤样式"
+    },
+    {
+      "task": "FLOW-GUIDE-CSS",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-bb9901ca15a84a81a74e1b11",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-guide.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-GUIDE-CSS.baseline.json": "d4ec42cdf04f8d5e3076530aec2c571c0f61f45915659ac5d63f293f6e6eef31",
+        "FLOW-GUIDE-CSS.candidate.txt": "85b093dfad7860300a3bcac2ce7c557c0a59586439eab66847f6d58f49e8c29d",
+        "FLOW-GUIDE-CSS.request.json": "1d5226ef3b8599ed4ece2565fcb671622ca2f032ab2f9632e2db2fe35af90e7c",
+        "FLOW-GUIDE-CSS.response.json": "3f931c632e225034251c1222ce5f1dc109e4a19fefddd1868c94355992a9365b"
+      },
+      "review": "退回，步骤对比度不足"
+    },
+    {
+      "task": "FLOW-INSPECT-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-e218aa075d274eb591a265d5",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/system-layout.css",
+        "hash": "a19abf46f964234195731e566d3cf8a5ece2c0740edb51412dd1d57de77fe46d"
+      },
+      "sha256": {
+        "FLOW-INSPECT-01.baseline.json": "115ceda94dc660b9a943a66877fb24fb3de46cb726715ba5c6c642bd76a5ea6f",
+        "FLOW-INSPECT-01.candidate.txt": "c749f99cda0f3f6c6e000e8b990baa8872a2a37782b5b8a4457bd67265c8a201",
+        "FLOW-INSPECT-01.request.json": "47194253836dcd85b62bcade28331a7e3d0797b02a110b350de375ae87bc8362",
+        "FLOW-INSPECT-01.response.json": "c5f98ee87850eff82b62befce270cefdd1325285667773f05eca9c814ac50412"
+      },
+      "review": "接入，移除语言标记，编排时保留属性栏"
+    },
+    {
+      "task": "FLOW-SHELL-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-c97fdfeb4d924af384e8064d",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-flow.js",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-SHELL-01.baseline.json": "3477766c15045b5aead06c707af6993fa45c27d0bcdfae7729502f38cba34a70",
+        "FLOW-SHELL-01.candidate.txt": "7d560fdb83a090395536dc3a850ef8d72f809191d118e517e49057d1d4698a55",
+        "FLOW-SHELL-01.request.json": "1d95cdda08b85d100e106934755ab39b5cd8fca04375fe7bdbbef378937c07c1",
+        "FLOW-SHELL-01.response.json": "1bc951e0ac8abd4a75d14c9953b678b583ac3e82d99e17958e4b0edfa1156e27"
+      },
+      "review": "退回，切换状态与深链接未同步"
+    },
+    {
+      "task": "FLOW-SHELL-02",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-59db42f3a4ab46739c098c9f",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/workshop-flow.js",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-SHELL-02.baseline.json": "3477766c15045b5aead06c707af6993fa45c27d0bcdfae7729502f38cba34a70",
+        "FLOW-SHELL-02.candidate.txt": "0c1e8c57d3ee80e9e9887d1d0a945b3c10c87289133542ad8c7b46110d3ac5b6",
+        "FLOW-SHELL-02.request.json": "c2ce8ac39573e5e1c1c7ebcf0d8236d135908dc6387d742bb16ee35c704d311a",
+        "FLOW-SHELL-02.response.json": "d42db6f8e93738314b0b52c3ecb1f4965ea6cf588a6951d3d4281cd776b8556f"
+      },
+      "review": "接入，导航与深链接"
+    },
+    {
+      "task": "FLOW-TIMEOUT",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-5337e16549a442a0b999016f",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/studio.js",
+        "hash": "c92ba55c4a506efa6d482849c17000b8df30bdb373a93d75389ae032d464753a"
+      },
+      "sha256": {
+        "FLOW-TIMEOUT.baseline.json": "c8d7730ca9d60d160254d3b68a64a68db1589171296e32f83c42b114a13fa586",
+        "FLOW-TIMEOUT.candidate.txt": "df04947a4da6f6c15864d6f69791e961c503425680db3a4b2af59f82f7ed0002",
+        "FLOW-TIMEOUT.request.json": "12893b0161a0d32ffe7a4ed749f9ad9ee0995c410d437807f81d137f5d90db6e",
+        "FLOW-TIMEOUT.response.json": "7a8c2d622957079e00c3dbb53cbc7a5182926a829ad476ebf71c44ff9c11463a"
+      },
+      "review": "接入，仅合并 request 中的长任务范围"
+    },
+    {
+      "task": "FLOW-VIS-LEARN-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-5b4e9f4f22a9415ba8e643e8",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/learning-layout.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-VIS-LEARN-r1.baseline.json": "722d269891f6eacb9bd87fbc907f5ce0b38e68fc225509e91170596a38135992",
+        "FLOW-VIS-LEARN-r1.candidate.txt": "4f96510a9ab19d6c8d8d172db5a88b81e4172654f1cf893cc8b8b7c5293e4b75",
+        "FLOW-VIS-LEARN-r1.request.json": "6f424924c12869c69d7034183653de65f6d6b5820e643505425c7ef59476d1de",
+        "FLOW-VIS-LEARN-r1.response.json": "7f98f02e5a115813a16ad359c08c1f28f9c9e8fdc808537b8cf2819475482142"
+      },
+      "review": "接入，移除语言标记"
+    },
+    {
+      "task": "FLOW-VIS-LEARN",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-427d5b43af064ee9be9f776c",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/learning-layout.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-VIS-LEARN.baseline.json": "722d269891f6eacb9bd87fbc907f5ce0b38e68fc225509e91170596a38135992",
+        "FLOW-VIS-LEARN.candidate.txt": "f5b7273b4a95e79dd14a9bd9227c57cadf0d7841dcbeea7931674a9ef26dcc93",
+        "FLOW-VIS-LEARN.request.json": "ed0535bb8ca2d7a8857a4ad126fb3e700879020c2dcffe9176585a149ae57bf8",
+        "FLOW-VIS-LEARN.response.json": "d54c6b7226ef0af7875b7099b08e5fd16ef6a58b9bae8764e011063e241d42a9"
+      },
+      "review": "退回，选择器同时匹配全部按钮"
+    },
+    {
+      "task": "FLOW-VIS-SYS-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-f2aa086e809a40d19062724b",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/system-layout.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-VIS-SYS-r1.baseline.json": "9bf7672558a230b8ecc3370b9e16bcdd8b7c399ff7c3dcb10741c914e36b52a3",
+        "FLOW-VIS-SYS-r1.candidate.txt": "2b2a12f2ff9856ea0afc94c35ee1e5011059c9e7a1567656fd04e488b4c1e45d",
+        "FLOW-VIS-SYS-r1.request.json": "d799a8ba5ae288dbf24fe6e7c5aece32a57ac3ba09cd918a787af14cfba5d5a3",
+        "FLOW-VIS-SYS-r1.response.json": "3b99179732304a140b5926398f100717e1f945524f9faa3b976690169a151d95"
+      },
+      "review": "中间版，已由 INSPECT-01 替代"
+    },
+    {
+      "task": "FLOW-VIS-SYS",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-0c3cef8ccb484e138beae39e",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/system-layout.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-VIS-SYS.baseline.json": "9bf7672558a230b8ecc3370b9e16bcdd8b7c399ff7c3dcb10741c914e36b52a3",
+        "FLOW-VIS-SYS.candidate.txt": "432107d6ac288ae2785945d8d254f7adbde56dc6068471c0ee39a494e6acc0cd",
+        "FLOW-VIS-SYS.request.json": "f214e242150b14e57530818529149fef6603a395fe3866a2e2b36208bb4c9a20",
+        "FLOW-VIS-SYS.response.json": "6c055fdcb86f2ef695c9d84829ca63140c716ef08885fb15c537fdd5da38937b"
+      },
+      "review": "退回，样式优先级不足"
+    }
+  ],
+  "tests": "TigerMessenger/docs/WORKSHOP_LOG.md 2026-12-16"
+}

@@ -11,7 +11,7 @@ import { adoptKey, adoptRecord, fieldSignature, shouldAutoDeploy } from '../../s
 import { morrisViewer } from '../morrisViewer.js';
 import * as THREE from 'three';
 import { ReaBattleStage } from './reaBattleStage.js?v=smoke-r6';
-import { buildMountainPathway } from './mountainPathway.js?v=pathway-r3';
+import { buildMountainPathway, pathwayCells, MOUNTAIN_PATH_WIDTH } from './mountainPathway.js?v=pathway-r4';
 import { buildVoxelMesh, buildVoxelMountain } from './mountainVoxel.js?v=voxel-v2-r2';
 import { softenPlan } from './mountainSoftField.js?v=soft-r4';
 import bakedCitadel from './mountainDefaultCitadel.js?v=default-r2';
@@ -197,7 +197,7 @@ function stageSurface(meshes, { n, step, half, chart }) {
 function moveVegetation(c, plan) {
   const oldS = stageSurface(c.meshes.terrain, c), newS = c.mesh ? stageSurface([c.mesh], c) : null;
   const { n, step, half, chart } = c, w = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(), m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), moved = [];
-  const route = Array.isArray(plan.pathway?.route) ? plan.pathway.route : [], clear = 2.7 / 2 + 1.1;
+  const route = Array.isArray(plan.pathway?.route) ? plan.pathway.route : [], clear = MOUNTAIN_PATH_WIDTH / 2 + 1.1;
   const onPath = (x, z) => { for (let k = 1; k < route.length; k++) { const [ax, , az] = route[k - 1], [bx, , bz] = route[k], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < clear) return true; } return false; };
   const stats = { instances: 0, pieces: 0, shifted: 0, cleared: 0, kept: 0 };
   /** 世界点 → { d 位移米, clear 是否清掉 } ；null = 不动 */
@@ -343,7 +343,7 @@ export function previewMountain({ scene, id = 'citadel', plan } = {}) {
   for (const o of [...c.meshes.terrain, ...c.meshes.overlay]) if (o.visible) { o.visible = false; c.hidden.push(o); }
   // protect.railFree 只放开轨道带的地形改动，不再隐藏任何轨道实体：rail 分类里实际是双层桥下层台面 / 拱 / 墩，
   // tram-crossing-retained-global-supports 里是整条跨海轨道的高架台面——之前一并隐藏，铁轨就悬空只剩柱子。
-  c.moved = moveVegetation(c, plan); globalThis.__tmMountainVeg = { stats: c.moved.stats, moved: c.moved, terrain: c.meshes.terrain, c }; c.plan = plan; c.corridorSet = null; c.comparing = false; c.auto = false;
+  c.moved = moveVegetation(c, plan); globalThis.__tmMountainVeg = { stats: c.moved.stats, moved: c.moved, terrain: c.meshes.terrain, c }; c.plan = plan; c.corridorSet = pathwayCells(c, plan.pathway?.route ?? []); c.comparing = false; c.auto = false;
   installGround(c, plan);
   return { ok: true, id, triangles: c.mesh.geometry.attributes.position.count / 3, hiddenMeshes: c.hidden.map((o) => o.name), vegetationMoved: c.moved.length, vegetation: c.moved.stats || null, ground: true, pathway: c.pathway?.report || null };
 }
@@ -368,14 +368,7 @@ export function editMountainBrush(worldPoint, dLv = 1, { radius = 0, dry = false
   chart.worldToStage(worldPoint, s);
   const ci0 = Math.round((s.x + half) / step), cj0 = Math.round((s.z + half) / step);
   if (ci0 < 0 || cj0 < 0 || ci0 >= n || cj0 >= n) return { ok: false, reason: '超出山体范围' };
-  let corridor = c.corridorSet;
-  if (!corridor) {
-    corridor = c.corridorSet = new Set();
-    if (Array.isArray(c.plan.pathway?.route)) for (const [x, , z] of c.plan.pathway.route) {
-      const ci2 = Math.round((x + half) / step), cj2 = Math.round((z + half) / step);
-      if (ci2 >= 0 && cj2 >= 0 && ci2 < n && cj2 < n) corridor.add(cj2 * n + ci2);
-    }
-  }
+  const corridor = c.corridorSet ??= pathwayCells(c, c.plan.pathway?.route ?? []);
   const q0 = cj0 * n + ci0, why = (q) => (c.cls?.[q] === 1 ? '建筑保护区：山只适配建筑，不压建筑' : c.cls?.[q] === 2 ? '轨道保护区' : corridor.has(q) ? '扶手栈道走廊：改了楼梯会被岩体埋住' : null);
   const L = Math.max(1, c.plan.terrace.level || 7), top = c.plan.terrace.soft ? 15 : 12;
   const lvOf = (q) => (Number.isFinite(c.plan.h[q]) && c.plan.h[q] > 0.3 ? Math.round(c.plan.h[q] / L) : 0);

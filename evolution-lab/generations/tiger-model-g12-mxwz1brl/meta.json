@@ -1,0 +1,91 @@
+{
+  "genId": "tiger-model-g12-mxwz1brl",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-5",
+  "gen": 12,
+  "parent": "tiger-model-g7-mxkm8cqb",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T07:46:33.297Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T07:46:33.298Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T07:46:33.299Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T07:46:33.299Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T07:46:33.300Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T07:52:27.121Z",
+      "msg": "failed: BLOCKED: 当前父本 moebiusTiger.js 的 updateTiger 默认路径已是二阶弹簧链（TIGER_TAIL_SPRING、userData.vel、k/c 插值、ampRoot 0.30→ampTip 0.16、dt≤1/30、转向/加速度激励），诊断引文 ampLR=lerp(0.1,0.45,u) 仅存于回滚分支，前提已不成立；是否经 V3 可见须核对未提供的 frontend/assets/swampTiger/tigerSkinV3.js 的 drive 是否读取尾枢轴，正确文件为 tigerSkinV3.js，不硬凑补丁以免破坏占位树映射。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-model-5",
+    "dimension": "motion",
+    "title": "尾链是等幅正弦叠加，无惯性与滞后过冲，像电动鞭子",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "updateTiger",
+      "quote": "const ampLR = THREE.MathUtils.lerp(0.1, 0.45, u) * wind;"
+    },
+    "why_wrong": "8 节 joint 每帧直接 j.rotation.z = br.z + sin(gait-phase)*ampLR，是纯运动学开环：没有角速度状态、没有阻尼、没有对转向/加减速的响应，所以尾根到尾尖只是同一正弦的相位平移，末端 ampLR 0.45 反而比根部大 4.5 倍，质量分布（尾根粗、尾尖轻）与振幅分布完全相反。真实虎尾在转向时尾尖滞后过冲、停下后仍有 1~2 次余摆衰减。",
+    "goal": "尾成为受激励的二阶弹簧链，有滞后、过冲与余摆。",
+    "change": {
+      "file": "frontend/assets/swampTiger/moebiusTiger.js",
+      "function": "updateTiger",
+      "approach": "给每个 tailSeg 增加 userData.vel；每帧以目标角 θ_i = br.z + swayBase·sin(gait - i·0.5) 为驱动，积分 vel += (k_i·(θ_i - rot) - c_i·vel)·dt，rot += vel·dt，其中 k_i = lerp(26, 7, u)、c_i = lerp(7.5, 2.2, u)（末梢刚度低阻尼小→自然过冲）；额外注入激励项：读取 tigerGroup 的朝向变化率与 userData._walking 的加速度，作为尾根附加角速度传给第 0 节，让链自行传播。振幅基础值改为 lerp(0.30, 0.16, u) 使根部大、尾尖小。"
+    },
+    "visible_effect": "虎转弯或起步时尾巴会\"甩出去再荡回来\"，停下后尾尖还轻微余摆两下；静止时尾巴缓慢下垂呼吸式摆动，不再是匀速抖动。",
+    "priority": 2,
+    "risk": "弹簧积分在低帧率下可能发散，需 clamp dt≤1/30 并对 vel 限幅；回滚点：vel 不存在时退回原公式（if(!j.userData.vel) 走旧路径）。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-model-5: 尾链是等幅正弦叠加，无惯性与滞后过冲，像电动鞭子。只在当前线上父本 tiger-model-g7-mxkm8cqb 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-model-g12-mxwz1brl/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-model-g7-mxkm8cqb/tiger.html",
+  "createdAt": "2026-12-21T07:46:33.297Z",
+  "finishedAt": "2026-12-21T07:52:27.121Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 44883
+    },
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 18687
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/moebiusTiger.js",
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "error": "BLOCKED: 当前父本 moebiusTiger.js 的 updateTiger 默认路径已是二阶弹簧链（TIGER_TAIL_SPRING、userData.vel、k/c 插值、ampRoot 0.30→ampTip 0.16、dt≤1/30、转向/加速度激励），诊断引文 ampLR=lerp(0.1,0.45,u) 仅存于回滚分支，前提已不成立；是否经 V3 可见须核对未提供的 frontend/assets/swampTiger/tigerSkinV3.js 的 drive 是否读取尾枢轴，正确文件为 tigerSkinV3.js，不硬凑补丁以免破坏占位树映射。"
+}

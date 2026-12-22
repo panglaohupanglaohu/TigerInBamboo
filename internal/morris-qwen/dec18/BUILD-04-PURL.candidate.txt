@@ -1,0 +1,57 @@
+```javascript
+export function addPurlins(parts, xs) {
+  const hw = 0.04;
+  const pw = 0.07;
+  const sw = 0.0625;
+  const beamTop = 3.825;
+  const purlinZs = [-2, -1, 0, 1, 2];
+  const purlinColor = '#874322';
+  const strutColor = '#943722';
+
+  const rafters = parts.filter(function (p) { return p.kind === 'rafter'; });
+  if (rafters.length === 0) return;
+
+  const r0 = rafters[0];
+  const slope = (r0.b[1] - r0.a[1]) / (r0.b[2] - r0.a[2]);
+  const yAtZ = function (z) { return r0.a[1] + slope * (z - r0.a[2]); };
+  const rafterBottom = function (z) {
+    return yAtZ(z) - hw * Math.sqrt(1 + slope * slope);
+  };
+
+  const strutSet = new Set();
+
+  for (let pi = 0; pi < purlinZs.length; pi++) {
+    const pz = purlinZs[pi];
+    const topY = rafterBottom(pz - pw);
+
+    for (let xi = 0; xi < xs.length - 1; xi++) {
+      parts.push({
+        kind: 'purlin',
+        a: [xs[xi], topY, pz],
+        b: [xs[xi + 1], topY, pz],
+        width: 0.14,
+        color: purlinColor
+      });
+    }
+
+    for (let xi = 0; xi < xs.length; xi++) {
+      const key = xi + ':' + pi;
+      if (strutSet.has(key)) continue;
+      strutSet.add(key);
+
+      const botY = beamTop;
+      const topStrutY = topY - pw;
+
+      if (topStrutY > botY) {
+        parts.push({
+          kind: 'strut',
+          a: [xs[xi], botY, pz],
+          b: [xs[xi], topStrutY, pz],
+          width: 0.125,
+          color: strutColor
+        });
+      }
+    }
+  }
+}
+```

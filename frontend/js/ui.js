@@ -35,6 +35,21 @@ export class CameraDirector {
     const desired = new THREE.Vector3();
     const look = new THREE.Vector3();
     switch (this.preset) {
+      case "scroll":
+      case "plum":
+      case "pine": {
+        const scroll=this.birds?.scroll;
+        if(!scroll){this.set("panorama");return}
+        scroll.frame(this.preset,this.scrollIndex??0,this.camera,desired,look);
+        break;
+      }
+      case "birds": {
+        if (!this.birds?.frame(this.birdIndex ?? 0, desired, look)) {
+          this.set("panorama");
+          return;
+        }
+        break;
+      }
       case "follow": {
         // 随虎：斜后上方，取画谱"回望"之势
         const back = new THREE.Vector3(0, 0, -1).applyQuaternion(tiger.group.quaternion);
@@ -62,8 +77,8 @@ export class CameraDirector {
       }
       default: {
         // 全景：屏风正面，金地为底
-        desired.set(4, 10, 30);
-        look.set(0, 1.5, 0);
+        desired.set(-20, 13.2, -7);
+        look.set(6.25, 7, -.3);
         break;
       }
     }

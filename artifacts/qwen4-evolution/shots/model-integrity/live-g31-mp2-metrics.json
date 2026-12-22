@@ -1,0 +1,280 @@
+{
+  "tag": "live-g31-mp2",
+  "url": "http://localhost:8931/frontend/tiger.html",
+  "N": 6,
+  "settleMs": 25000,
+  "dist": 25.56,
+  "errs": [],
+  "log": [
+    {
+      "ph": "base",
+      "mom": {
+        "cnt": 4296,
+        "nan": false,
+        "state": "飞扑",
+        "horiz": 10.02,
+        "h": 3.71
+      },
+      "cub": {
+        "cnt": 4296,
+        "nan": false,
+        "state": "接近",
+        "horiz": 9.92,
+        "h": 3.71
+      },
+      "hunt": "pounce"
+    },
+    {
+      "ph": "pounce1",
+      "ok": "ok d=11.8 dur=1.18",
+      "mid": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "飞扑",
+          "horiz": 10.02,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 8.83,
+          "h": 3.75
+        },
+        "hunt": "pounce"
+      },
+      "after": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "思量",
+          "horiz": 10.01,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 8.91,
+          "h": 3.69
+        },
+        "hunt": "ponder"
+      },
+      "waited": 12000
+    },
+    {
+      "ph": "pounce2",
+      "ok": "ok d=6.3 dur=1.18",
+      "mid": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "飞扑",
+          "horiz": 10.03,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 8.95,
+          "h": 3.71
+        },
+        "hunt": "pounce"
+      },
+      "after": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "思量",
+          "horiz": 10,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 9.07,
+          "h": 3.75
+        },
+        "hunt": "ponder"
+      },
+      "waited": 12000
+    },
+    {
+      "ph": "pounce3",
+      "ok": "ok d=6.3 dur=1.19",
+      "mid": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "飞扑",
+          "horiz": 10.01,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 9.95,
+          "h": 3.71
+        },
+        "hunt": "pounce"
+      },
+      "after": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 8.89,
+          "h": 3.76
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 10.01,
+          "h": 3.71
+        },
+        "hunt": "carry"
+      },
+      "waited": 12000
+    },
+    {
+      "ph": "pounce4",
+      "ok": "no-pheasant",
+      "mid": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 8.89,
+          "h": 3.75
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 10.01,
+          "h": 3.71
+        },
+        "hunt": "carry"
+      },
+      "after": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 9.94,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "巡游",
+          "horiz": 8.91,
+          "h": 3.68
+        },
+        "hunt": "carry"
+      },
+      "waited": 12000
+    },
+    {
+      "ph": "pounce5",
+      "ok": "no-pheasant",
+      "mid": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 9.01,
+          "h": 3.75
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "巡游",
+          "horiz": 10.01,
+          "h": 3.71
+        },
+        "hunt": "carry"
+      },
+      "after": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 9.96,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "巡游",
+          "horiz": 8.86,
+          "h": 3.69
+        },
+        "hunt": "carry"
+      },
+      "waited": 12000
+    },
+    {
+      "ph": "pounce6",
+      "ok": "no-pheasant",
+      "mid": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 9.96,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "巡游",
+          "horiz": 8.92,
+          "h": 3.74
+        },
+        "hunt": "carry"
+      },
+      "after": {
+        "mom": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "献获",
+          "horiz": 9.98,
+          "h": 3.71
+        },
+        "cub": {
+          "cnt": 4296,
+          "nan": false,
+          "state": "接近",
+          "horiz": 9.11,
+          "h": 3.61
+        },
+        "hunt": "carry"
+      },
+      "waited": 12000
+    },
+    {
+      "ph": "late",
+      "mom": {
+        "cnt": 4296,
+        "nan": false,
+        "state": "献获",
+        "horiz": 10.01,
+        "h": 3.71
+      },
+      "cub": {
+        "cnt": 4296,
+        "nan": false,
+        "state": "接近",
+        "horiz": 9.04,
+        "h": 3.7
+      },
+      "hunt": "carry"
+    }
+  ]
+}

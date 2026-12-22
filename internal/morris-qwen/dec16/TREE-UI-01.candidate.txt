@@ -1,0 +1,90 @@
+import { roadmap } from './growth-roadmap.js';
+
+export function landscapeProgress() {
+  const d = document.createElement('details');
+  d.open = true;
+  d.style.cssText = 'margin:1em 0;font-family:system-ui,sans-serif;';
+
+  // summary
+  const sum = document.createElement('summary');
+  sum.style.cssText = 'cursor:pointer;font-size:1.1em;font-weight:600;';
+  const passed = roadmap.filter(n => n.stage === '实景验收').length;
+  sum.textContent = `跨场景能力规划 ${passed}/${roadmap.length} 实景验收`;
+  d.appendChild(sum);
+
+  // disclaimer
+  const note = document.createElement('p');
+  note.style.cssText = 'font-size:.75em;color:#888;margin:.3em 0 .6em;';
+  note.textContent = '规划与验收记录 · 不计入可执行能力。Astra 规划和复核，Qwen4 实现细节。';
+  d.appendChild(note);
+
+  // grid
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6em;';
+  d.appendChild(grid);
+
+  const stageMap = new Map();
+  roadmap.forEach(n => stageMap.set(n.id, n.stage));
+
+  roadmap.forEach(node => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#faf6ee;border:1px solid #ddd;border-radius:6px;padding:.5em .6em;font-size:.85em;';
+
+    // id + title + stage
+    const head = document.createElement('p');
+    head.style.cssText = 'margin:0 0 .25em;font-weight:600;';
+    head.textContent = `${node.id} ${node.title}【${node.stage}】`;
+    card.appendChild(head);
+
+    // evidence
+    const ev = document.createElement('p');
+    ev.style.cssText = 'margin:.15em 0;color:#555;';
+    ev.textContent = `证据：${node.evidence}`;
+    card.appendChild(ev);
+
+    // next
+    const nx = document.createElement('p');
+    nx.style.cssText = 'margin:.15em 0;color:#333;';
+    nx.textContent = `下一步：${node.next}`;
+    card.appendChild(nx);
+
+    // upstream pending
+    const pending = node.requires.filter(r => stageMap.get(r) !== '实景验收');
+    if (pending.length) {
+      const up = document.createElement('p');
+      up.style.cssText = 'margin:.15em 0;color:#b45309;font-size:.8em;';
+      const titles = pending.map(r => {
+        const dep = roadmap.find(n => n.id === r);
+        return `${r} ${dep ? dep.title : ''}`;
+      });
+      up.textContent = `接入前待验：${titles.join('、')}`;
+      card.appendChild(up);
+    }
+
+    // nested details
+    const det = document.createElement('details');
+    det.style.cssText = 'margin-top:.3em;font-size:.82em;';
+    const dSum = document.createElement('summary');
+    dSum.style.cssText = 'cursor:pointer;color:#666;';
+    dSum.textContent = '展开详情';
+    det.appendChild(dSum);
+
+    const fields = [
+      ['读取', node.read],
+      ['产出', node.write],
+      ['保护', node.protect],
+      ['通过条件', node.gate]
+    ];
+    fields.forEach(([label, val]) => {
+      const p = document.createElement('p');
+      p.style.cssText = 'margin:.15em 0;';
+      p.textContent = `${label}：${val}`;
+      det.appendChild(p);
+    });
+
+    card.appendChild(det);
+    grid.appendChild(card);
+  });
+
+  return d;
+}

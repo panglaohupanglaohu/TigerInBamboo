@@ -33,7 +33,7 @@ function handle(type, payload) {
   if (!verb) return;
   const asset = (payload && payload.assetId) || "资产";
   const genId = (payload && payload.genId) || "—";
-  const text = `Qwen4 演化已${verb}：${asset} ${genId}，${isOverlay() ? "覆盖层预览不重载" : "1.5 秒后重载画境"}`;
+  const text = `Glimmer-1.5 演化已${verb}：${asset} ${genId}，${isOverlay() ? "覆盖层预览不重载" : "1.5 秒后重载画境"}`;
   toast(text);
   if (isOverlay()) return;
   setTimeout(() => { location.reload(); }, 1500);

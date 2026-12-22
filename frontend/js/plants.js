@@ -8,6 +8,12 @@ import { makeRandom, groundHeight, streamQuery, streamCurve } from "./environmen
 const PLUME_LOD_DEFAULT = true; // true=程序化蓬松花序；false=旧锥台
 const PLUME_LOD_DIST = 25;      // 相机距离 >25m 回退旧锥台，控制面数
 const PLUME_WIND_AMP = 0.008;   // 穗缘风抖幅度（米）
+// ---- 穗头—茎顶衔接（监工最高优先级）：含回滚开关 ----
+// 回滚：config.plants.plumeFollow = false（或把 PLUME_FOLLOW_DEFAULT 改为 false）→
+//       穗头退回旧「滞后 0.5s、flutter 不门控」，会复现穗头与茎顶脱节；正常验收必须保持 true。
+const PLUME_FOLLOW_DEFAULT = true; // true=穗头刚性跟随茎顶；false=旧滞后行为（会脱节）
+const PLUME_INSERT = 0.10;         // 穗头基部向下插入茎顶深度（米）：实体重叠，杜绝静态断口
+const PLUME_TIP_SPAN = 0.30;       // 茎顶以上风抖门控渐变高度（米）：aPlumeW 由 0 升到 1
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 黄金角 ≈137.5°，细枝螺旋排布
 const _plumeWindU = { uTime: { value: 0 }, uAmp: { value: PLUME_WIND_AMP } };
 
@@ -55,6 +61,21 @@ const REED_INLAND_MAX = 3.0;      // 离岸最远（米）：超出则弃，保�
 const REED_SINK_MIN = 0.10;       // 浸水丛整丛下沉下限（米）：保证竿基没入水面
 const REED_SINK_SPAN = 0.14;      // 浸水丛下沉随机幅度（米）
 
+// ---- 岸芷汀兰（溪岸兰草层）：含回滚开关 ----
+// 回滚：config.plants.orchid = false（或把 ORCHID_DEFAULT 改为 false）→ 一行切回无兰草层
+const ORCHID_DEFAULT = true;       // true=沿溪岸生成兰草丛；false=不生成
+const ORCHID_BUDGET = 24;          // 兰草总丛数上限（面数预算）
+const ORCHID_LEAF_MIN = 7;         // 每丛最少叶数
+const ORCHID_LEAF_MAX = 13;        // 每丛最多叶数
+const ORCHID_LEN_MIN = 0.28;       // 叶长下限（米）
+const ORCHID_LEN_MAX = 0.52;       // 叶长上限（米）
+const ORCHID_FLOWER_P = 0.18;      // 每丛出现白花的概率（克制，不成花海）
+const ORCHID_FLOWER_N = 2;         // 白花小朵数（每丛最多）
+const ORCHID_SHORE_MIN = 0.15;     // 距水线最近距离（米）：不堵溪涧
+const ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏
+const ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动
+const ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致
+
 // ---- 风场守卫 / 只读遥测（本代新增，独立回滚开关）----
 // 回滚：config.plants.windGuard = false（或把 WIND_GUARD_DEFAULT 改为 false）→ 守卫与遥测全关，
 //       风场数学、顶点位移、画面与改动前逐字一致；画面级回滚仍用 setWindAmp(0) / uWindAmp=0。
@@ -72,6 +93,7 @@ const WIND_TEL_MS = 250;          // 遥测写入节流（毫秒）：4Hz 足够
 //       → 逐字回到旧裸调写法（会复现上述崩溃），仅作对照，正常验收必须保持 true。
 const CACHEKEY_SAFE_DEFAULT = true; // true=判空+bind+稳定字符串；false=旧裸调（会崩）
 let _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖
+let _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）
 
 export class WaterPlants {
   constructor(scene, config, env) {
@@ -79,6 +101,8 @@ export class WaterPlants {
     this.config = config || {};
     // 苇穗 LOD 开关（回滚点）：config.plants.plumeLOD=false 切回旧实心锥台
     this.plumeLOD = this.config.plants?.plumeLOD ?? PLUME_LOD_DEFAULT;
+    // 穗头随茎顶开关（回滚点）：config.plants.plumeFollow=false 切回旧「滞后0.5s、会脱节」
+    this.plumeFollow = this.config.plants?.plumeFollow ?? PLUME_FOLLOW_DEFAULT;
     // 叶片横截面开关（回滚点）：config.plants.leafSection=false 切回旧纸片叶
     this.leafSection = this.config.plants?.leafSection ?? LEAF_SECTION_DEFAULT;
     // 根梢色阶/薄叶透光开关（回滚点）：config.plants.shaderFx=false 切回旧单一 albedo
@@ -107,9 +131,15 @@ export class WaterPlants {
     // customProgramCacheKey 判空/绑定修复开关（回滚点）：config.plants.cacheKeySafe=false → 旧裸调写法
     this.cacheKeySafe = this.config.plants?.cacheKeySafe ?? CACHEKEY_SAFE_DEFAULT;
     _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定
+    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定
     const rand = makeRandom(777);
+    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;
+    this.orchidClumps = [];
+    this.orchidSeasonT = 0.25;
+    this._orchidTickAt = -1e9;
     this._calamus(rand, env.streamRocks || []);
     this._reeds(rand);
+    if (this.orchid) this._orchids(rand);
   }
 
   // ---------- 菖蒲：靠水小石旁，翠绿叶、开白花 ----------
@@ -577,9 +607,19 @@ export class WaterPlants {
     const axisH = 0.34;
     const axisY = h + 0.14;            // 主轴中心（底端略插入竿顶，避免接缝）
     const baseY = axisY - axisH / 2;
+    // ⓪ 插入塞：光杆圆柱向下延伸 PLUME_INSERT 插进茎顶内部，与茎实体重叠 → 静态无断口；
+    //    无细枝不会穿出茎壁。茎顶以下 aPlumeW=0，风摆时完全随茎顶走、不脱节。
+    const plugH = PLUME_INSERT + 0.05;
+    const plug = new THREE.CylinderGeometry(0.006, 0.010, plugH, 4);
+    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);
+    if (this.reedWind) writeReedFlex(plug, 'plume', h);
+    writePlumeW(plug, h);
+    plug.applyMatrix4(m);
+    geos.push(plug);
     const ag = new THREE.CylinderGeometry(0.006, 0.01, axisH, 4); // ① 主轴
     ag.translate(0, axisY, 0);
     if (this.reedWind) writeReedFlex(ag, 'plume', h); // 竿身局部系：tc=y/h 可 >1 → 穗梢自然过冲
+    writePlumeW(ag, h);
     ag.applyMatrix4(m);
     geos.push(ag);
     const nB = 36 + Math.floor(rand() * 9); // ② 36~44 根细枝
@@ -601,11 +641,13 @@ export class WaterPlants {
       bg.applyMatrix4(rot);
       bg.translate(0, yB, 0);
       if (this.reedWind) writeReedFlex(bg, 'plume', h);
+      writePlumeW(bg, h);
       bg.applyMatrix4(m);
       geos.push(bg);
       const sg = new THREE.SphereGeometry(0.012, 4, 3); // ③ 枝端小穗鼓包
       sg.translate(dir.x * len, yB + dir.y * len, dir.z * len);
       if (this.reedWind) writeReedFlex(sg, 'plume', h);
+      writePlumeW(sg, h);
       sg.applyMatrix4(m);
       geos.push(sg);
     }
@@ -613,11 +655,136 @@ export class WaterPlants {
 
   /** 旧实心锥台苇穗：回滚分支 / LOD 远景回退用 */
   _reedPlumeLegacy(h, m, geos) {
+    // 插入塞：与蓬松穗同一衔接逻辑，远景 LOD 回退时穗头也不脱节
+    const plugH = PLUME_INSERT + 0.05;
+    const plug = new THREE.CylinderGeometry(0.008, 0.012, plugH, 5);
+    plug.translate(0, h - PLUME_INSERT + plugH / 2, 0);
+    if (this.reedWind) writeReedFlex(plug, 'plume', h);
+    writePlumeW(plug, h);
+    plug.applyMatrix4(m);
+    geos.push(plug);
     const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);
     pg.translate(0, h + 0.14, 0);
     if (this.reedWind) writeReedFlex(pg, 'plume', h); // 远近两套穗都要能弯，LOD 切换才不跳形
+    writePlumeW(pg, h);
     pg.applyMatrix4(m);
     geos.push(pg);
+  }
+
+  // ---------- 岸芷汀兰：溪岸水线旁兰草丛，细长带状弧垂叶 + 白花点缀 ----------
+  _orchids(rand) {
+    const spots = [];
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80;
+      const p = streamCurve.getPointAt(t);
+      const q = streamQuery(p.x, p.z);
+      if (q.halfW > 0.6) spots.push({ t, p, hw: q.halfW });
+    }
+    if (!spots.length) return;
+    const up = new THREE.Vector3(0, 1, 0), tan = new THREE.Vector3(), side = new THREE.Vector3();
+    let made = 0;
+    for (let i = 0; i < spots.length && made < ORCHID_BUDGET; i += 2) {
+      const s = spots[i];
+      streamCurve.getTangentAt(s.t, tan);
+      side.crossVectors(up, tan).normalize();
+      for (const sg of [-1, 1]) {
+        if (made >= ORCHID_BUDGET) break;
+        // 近水密远岸疏：平方分布把多数丛压向水线
+        const off = s.hw + ORCHID_SHORE_MIN + Math.pow(rand(), 2.0) * (ORCHID_SHORE_MAX - ORCHID_SHORE_MIN);
+        const cx = s.p.x + side.x * sg * off + (rand() - 0.5) * 0.6;
+        const cz = s.p.z + side.z * sg * off + (rand() - 0.5) * 0.6;
+        const q = streamQuery(cx, cz);
+        if (q.d < q.halfW + ORCHID_SHORE_MIN) continue; // 不堵溪涧
+        if (q.d > q.halfW + ORCHID_SHORE_MAX) continue; // 太远不要
+        this._orchidClump(rand, cx, cz);
+        made++;
+      }
+    }
+    const _oSum = { clumps: made, leafMin: ORCHID_LEAF_MIN, leafMax: ORCHID_LEAF_MAX, lenMin: ORCHID_LEN_MIN, lenMax: ORCHID_LEN_MAX, flowerP: ORCHID_FLOWER_P, flowerN: ORCHID_FLOWER_N, shoreMin: ORCHID_SHORE_MIN, shoreMax: ORCHID_SHORE_MAX, windAmp: ORCHID_WIND_AMP, windFreq: ORCHID_WIND_FREQ };
+    _oSum.season = { seasonT: this.orchidSeasonT, yearSec: 900 };
+    try { window.__orchidSummary = _oSum; } catch (_) {}
+  }
+
+  _orchidClump(rand, x, z) {
+    const leafGeos = [], flowerGeos = [];
+    const y0 = groundHeight(x, z);
+    const nL = ORCHID_LEAF_MIN + Math.floor(rand() * (ORCHID_LEAF_MAX - ORCHID_LEAF_MIN + 1));
+    for (let i = 0; i < nL; i++) {
+      const len = ORCHID_LEN_MIN + rand() * (ORCHID_LEN_MAX - ORCHID_LEN_MIN);
+      // 细长带状弧垂叶：基部挺起、叶尖自然下垂成弧（非直立尖刺）
+      const g = new THREE.PlaneGeometry(0.025, len, 3, 8);
+      g.translate(0, len / 2, 0);
+      const pos = g.attributes.position;
+      for (let u = 0; u < pos.count; u++) {
+        const t = Math.max(pos.getY(u), 0) / len;
+        const px = pos.getX(u);
+        // 叶尖收窄
+        let nx = px * (1 - 0.6 * t * t);
+        // 弧垂：基部挺起(t小→y高)，叶尖下垂成弧（抛物线+外翻）
+        const droopAmt = 0.7 + rand() * 0.3;
+        let ny = pos.getY(u) - droopAmt * t * t * len * 0.55;
+        let nz = pos.getZ(u) + droopAmt * t * t * len * 0.40;
+        // 中脉微脊
+        nz -= (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);
+        pos.setXYZ(u, nx, ny, nz);
+      }
+      g.computeVertexNormals();
+      const ang = rand() * Math.PI * 2;
+      const tilt = 0.15 + rand() * 0.35; // 基部微外倾
+      const m = new THREE.Matrix4()
+        .makeTranslation(x, y0, z)
+        .multiply(new THREE.Matrix4().makeRotationY(ang))
+        .multiply(new THREE.Matrix4().makeRotationX(tilt));
+      writeReedFlex(g, 'leaf', len);
+      g.applyMatrix4(m);
+      if (this.shaderFx) writeAH(g, y0, len);
+      leafGeos.push(g);
+    }
+    // 白花点缀：克制，低概率出现
+    if (rand() < ORCHID_FLOWER_P) {
+      const nF = 1 + Math.floor(rand() * ORCHID_FLOWER_N);
+      for (let i = 0; i < nF; i++) {
+        const fh = 0.18 + rand() * 0.12;
+        const fa = rand() * Math.PI * 2, fr = 0.03 + rand() * 0.06;
+        const fx = x + Math.cos(fa) * fr, fz = z + Math.sin(fa) * fr;
+        const fy = groundHeight(fx, fz);
+        // 细茎
+        const sg = new THREE.CylinderGeometry(0.003, 0.005, fh, 4);
+        sg.translate(0, fh / 2, 0);
+        const sm = new THREE.Matrix4().makeTranslation(fx, fy, fz);
+        writeReedFlex(sg, 'leaf', fh);
+        sg.applyMatrix4(sm);
+        if (this.shaderFx) writeAH(sg, fy, fh);
+        leafGeos.push(sg); // 茎同叶色
+        // 小白花球
+        const fg = new THREE.SphereGeometry(0.015, 5, 4);
+        fg.translate(fx + (rand() - 0.5) * 0.02, fy + fh, fz + (rand() - 0.5) * 0.02);
+        flowerGeos.push(fg);
+      }
+    }
+    // 合并几何，单次 draw call
+    if (leafGeos.length) {
+      const phase = rand() * Math.PI * 2;
+      const merged = BufferGeometryUtils.mergeGeometries(leafGeos);
+      merged.translate(-x, -y0, -z);
+      const frame = shoreFrame(x, z);
+      writeReedAnchor(merged, frame, phase);
+      const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));
+      mesh.position.set(x, y0, z);
+      mesh.castShadow = true;
+      chainBeforeRender(mesh, () => this._tickOrchidSeason());
+      this.scene.add(mesh);
+      let fMesh = null;
+      if (flowerGeos.length) {
+        const fm = BufferGeometryUtils.mergeGeometries(flowerGeos);
+        fm.translate(-x, -y0, -z);
+        writeReedAnchor(fm, frame, phase);
+        fMesh = new THREE.Mesh(fm, orchidFlowerMat());
+        fMesh.position.set(x, y0, z);
+        this.scene.add(fMesh);
+      }
+      this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase });
+    }
   }
 
   _add(geos, mat, shadow) {
@@ -836,6 +1003,28 @@ function writeReedFlex(g, kind, h) {
 }
 
 /**
+ * 写 attribute aPlumeW：穗头风抖/微颤的「离茎顶高度」门控权重。
+ * 0=茎顶及以下（插入段，完全随茎顶弯摆，绝不脱节）；1=穗尖（自由摆动+细碎抖动）。
+ * 必须在 geometry 仍处于竿身局部坐标系（竿基=原点、竿顶 y=h）时调用，与 writeReedFlex 同址。
+ */
+function writePlumeW(g, h, span = PLUME_TIP_SPAN) {
+  const pos = g.attributes.position;
+  if (!pos) return g;
+  const n = pos.count;
+  let a = g.attributes.aPlumeW;
+  if (!a || a.count !== n) {
+    a = new THREE.BufferAttribute(new Float32Array(n), 1);
+    g.setAttribute('aPlumeW', a);
+  }
+  const s = span > 1e-5 ? span : 1e-5;
+  for (let i = 0; i < n; i++) {
+    a.setX(i, Math.min(1, Math.max(0, (pos.getY(i) - h) / s)));
+  }
+  a.needsUpdate = true;
+  return g;
+}
+
+/**
  * 写 attribute aAnchor（vec2）：x=沿溪岸线弧长坐标（米，含丛内沿切向偏移），y=丛内局部高度+本丛 phase。
  * x 供行波相位（波顺岸线推进、两岸依次弯倒），y 供叶/穗高频抖动的错相。
  * 必须在 mergeGeometries + translate(-x,-y,-z) 之后调用。
@@ -872,6 +1061,9 @@ function injectReedWind(mat, o) {
     uLag: { value: o.lag ?? 0 },
     uFlutter: { value: o.flutter ?? 0 },
   };
+  // 可选：用顶点属性门控 flutter（穗基部 aPlumeW=0 → 不抖，杜绝穗头从茎顶撕开）。
+  // 该属性由穗材质自身 onBeforeCompile 声明，这里只引用、不重复声明。
+  const flutterAttr = o.flutterAttr || null;
   // 链式：不覆盖既有根梢色阶/薄叶透光注入。先 typeof 判空，绝不把 undefined 当函数调。
   const prev = typeof mat.onBeforeCompile === 'function' ? mat.onBeforeCompile : null;
   // 关键修复：Material.prototype.customProgramCacheKey 的实现是 `return this.onBeforeCompile.toString()`。
@@ -902,8 +1094,8 @@ attribute vec2 aAnchor;`)
 		vec2 windV = uWind * ( 0.80 + 0.30 * uGust );
 		transformed.xz += windV * ( aFlex * uWindAmp * sway );
 		transformed.y -= length( windV ) * aFlex * uWindAmp * ${REED_WIND_SAG.toFixed(4)} * sway;
-		transformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * aFlex * uWindAmp * length( uWind );
-		transformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * aFlex * uWindAmp * length( uWind );
+		transformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );
+		transformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );
 	}`);
   };
   // 稳定 cacheKey：自有 key（如 'reedStem'）优先，无自有 key 时用 'std'；绝不回调未绑定的原型方法。
@@ -930,6 +1122,89 @@ function chainBeforeRender(mesh, fn) {
 }
 
 // ---------- 材质 ----------
+// ---------- 岸芷汀兰季节化：共享 uniform + 驱动 ----------
+const _orchidSeasonU = { uSeasonDry: { value: 0 } };
+
+/** 季节时钟懒读 + vigor 平滑曲线 + 全丛形态/颜色/花显隐更新（~150ms 节流） */
+WaterPlants.prototype._tickOrchidSeason = function () {
+  const nowMs = performance.now();
+  if (nowMs - this._orchidTickAt < 150) return;
+  this._orchidTickAt = nowMs;
+  let worldT;
+  try { worldT = window.__dbg?.engine?.t; } catch (_) {}
+  if (!Number.isFinite(worldT)) worldT = performance.now() * 0.001;
+  const seasonT = ((worldT / 900) % 1 + 1) % 1;
+  this.orchidSeasonT = seasonT;
+  // vigor：春(0→0.25)升、夏(0.25→0.5)盛、秋(0.5→0.75)衰、冬(0.75→1)枯，平滑余弦无阶梯跳变
+  const pi = Math.PI;
+  let vigor;
+  if (seasonT < 0.25) vigor = 0.5 - 0.5 * Math.cos(pi * seasonT / 0.25);
+  else if (seasonT < 0.5) vigor = 1.0;
+  else if (seasonT < 0.75) vigor = 0.5 + 0.5 * Math.cos(pi * (seasonT - 0.5) / 0.25);
+  else vigor = 0.5 * (1 + Math.cos(pi * (seasonT - 0.75) / 0.25));
+  const scaleY = 0.35 + vigor * 1.0;
+  const scaleXZ = 0.6 + vigor * 0.65;
+  const dry = 1 - vigor;
+  const flowerVis = vigor > 0.45;
+  const fScale = flowerVis ? Math.min(1.6, 0.8 + (vigor - 0.45) / 0.55 * 0.8) : 0.001;
+  _orchidSeasonU.uSeasonDry.value = dry;
+  const mat = orchidLeafMat(this.shaderFx);
+  if (!this.shaderFx) {
+    const c = new THREE.Color(0x3a8f5c).lerp(new THREE.Color(0x7a6b3a), dry * 0.72);
+    mat.color.copy(c);
+  }
+  for (const cl of this.orchidClumps) {
+    if (!cl.leafMesh) continue;
+    cl.leafMesh.scale.set(scaleXZ, scaleY, scaleXZ);
+    if (cl.flowerMesh) {
+      cl.flowerMesh.visible = flowerVis;
+      if (flowerVis) cl.flowerMesh.scale.set(fScale, fScale, fScale);
+    }
+  }
+  let ts = 1;
+  try { ts = window.__dbg?.engine?.timeScale ?? 1; } catch (_) {}
+  try {
+    window.__orchidSeason = { seasonT, vigor, scaleY, scaleXZ, dry, flowerVisible: flowerVis, worldT, timeScale: ts };
+  } catch (_) {}
+};
+
+// ---------- 岸芷汀兰材质工厂 ----------
+let _orchidLeaf = null;
+function orchidLeafMat(fx = SHADER_FX_DEFAULT) {
+  if (!_orchidLeaf) {
+    _orchidLeaf = new THREE.MeshStandardMaterial({
+      color: 0x3a8f5c, roughness: 0.7, side: THREE.DoubleSide, // 兰草翠绿偏深
+    });
+    if (fx) applyBladeFx(_orchidLeaf, { base: 0x1e5c38, mid: 0x3a8f5c, tip: 0x6dbb7a, key: 'orchidLeaf' });
+    const _prevOBC = typeof _orchidLeaf.onBeforeCompile === 'function' ? _orchidLeaf.onBeforeCompile : null;
+    const _ownKeyRaw = _orchidLeaf.customProgramCacheKey;
+    const _ownKeyFn = (typeof _ownKeyRaw === 'function') ? _ownKeyRaw.bind(_orchidLeaf) : null;
+    _orchidLeaf.onBeforeCompile = (shader, renderer) => {
+      if (_prevOBC) _prevOBC(shader, renderer);
+      shader.uniforms.uSeasonDry = _orchidSeasonU.uSeasonDry;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uSeasonDry;')
+        .replace('return mix( c, uCTip, smoothstep( 0.50, 0.97, h ) );', 'return mix( mix( c, uCTip, smoothstep( 0.50, 0.97, h ) ), vec3( 0.48, 0.36, 0.18 ), uSeasonDry * 0.72 );');
+    };
+    _orchidLeaf.customProgramCacheKey = () => {
+      let b = 'std';
+      if (_ownKeyFn) { try { const k = _ownKeyFn(); if (typeof k === 'string' && k) b = k; } catch (_) {} }
+      return b + '|seasonDry';
+    };
+    // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）
+    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: 0 });
+  }
+  return _orchidLeaf;
+}
+
+let _orchidFlower = null;
+function orchidFlowerMat() {
+  if (!_orchidFlower) {
+    _orchidFlower = new THREE.MeshStandardMaterial({ color: 0xf5f5ec, roughness: 0.6 }); // 小白花
+  }
+  return _orchidFlower;
+}
+
 let _calamusLeaf = null;
 function calamusLeafMat(fx = SHADER_FX_DEFAULT) {
   if (!_calamusLeaf) {
@@ -988,25 +1263,37 @@ function reedPlumeMat(fluffy = true, wind = REED_WIND_DEFAULT) {
     return _reedPlumeMatLegacy;
   }
   if (!_reedPlumeMatFluffy) {
+    const follow = _plumeFollow; // 捕获穗头随茎顶开关（懒单例，构造期已落定）
     _reedPlumeMatFluffy = new THREE.MeshStandardMaterial({
       color: 0x8a6b42, roughness: 1,
       transparent: true, opacity: 0.94, depthWrite: true, alphaTest: 0.05, // 逆光透光
     });
-    // 风过时穗缘细碎抖动：顶点级高频微扰，按高度加权只作用于上部穗区
+    // 风过时穗缘细碎抖动：顶点级高频微扰。
+    // follow=true：门控权重改用顶点属性 aPlumeW（茎顶及以下=0 完全不抖 → 穗头基部绝不脱节）；
+    // follow=false：回退旧「按绝对高度 smoothstep(1.1,2.4)」写法。
     _reedPlumeMatFluffy.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = _plumeWindU.uTime;
       shader.uniforms.uAmp = _plumeWindU.uAmp;
+      const gateDecl = follow ? '\nattribute float aPlumeW;' : '';
+      const gateExpr = follow ? 'aPlumeW' : 'smoothstep( 1.1, 2.4, transformed.y )';
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uAmp;")
+        .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uAmp;" + gateDecl)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
-          float plumeW = smoothstep(1.1, 2.4, transformed.y);
+          float plumeW = ${gateExpr};
           float plumePhase = transformed.x * 13.7 + transformed.z * 17.3;
           transformed.x += sin(uTime * 11.0 + plumePhase) * uAmp * plumeW;
           transformed.z += cos(uTime * 8.3 + plumePhase * 1.31) * uAmp * plumeW;
         `);
     };
     // 回滚：wind=false → 只保留上面这条穗缘微抖，竿身不再弯（等价于改动前）
-    if (wind) injectReedWind(_reedPlumeMatFluffy, { key: 'plumeHi', lag: 0.50, flutter: 0.11 });
+    // follow=true：lag=0（与茎同相）+ flutter 按 aPlumeW 门控 → 穗头刚性跟随茎顶、不断开；
+    // follow=false：回退旧 lag=0.50、flutter 不门控（会复现穗头脱节）。
+    if (wind) injectReedWind(_reedPlumeMatFluffy, {
+      key: 'plumeHi',
+      lag: follow ? 0 : 0.50,
+      flutter: 0.11,
+      flutterAttr: follow ? 'aPlumeW' : null,
+    });
   }
   return _reedPlumeMatFluffy;
 }

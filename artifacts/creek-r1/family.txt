@@ -1,0 +1,3 @@
+tdx = _cubHeading.x; tdz = _cubHeading.z;
+cub._speedCur += ((moveLen > 1e-3 ? Math.min(moveLen, speed * dt) / Math.max(dt, 1e-6) : 0) - cub._speedCur) * Math.min(dt * 4, 1);
+cub._gaitCyc = (cub._gaitCyc + ((moveLen > 1e-3 ? Math.min(moveLen, speed * dt) : 0) / 1.25) * gaitRate) % 1;

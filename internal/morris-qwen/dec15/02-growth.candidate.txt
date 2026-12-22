@@ -1,0 +1,30 @@
+export function succession(grid, { slope, moisture, water, protectedMask, roads, seeds, iterations = 4 }) {
+  const n = seeds.length;
+  let cur = new Uint8Array(seeds), nxt = new Uint8Array(n);
+  for (let it = 0; it < iterations; it++) {
+    nxt.set(cur);
+    for (let i = 0; i < n; i++) {
+      if (water[i] || roads[i]) { nxt[i] = cur[i]; continue; }
+      if (protectedMask[i]) { nxt[i] = cur[i]; continue; }
+      const nb = grid.neighbors[i], len = nb.length;
+      let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+      for (let j = 0; j < len; j++) {
+        const v = cur[nb[j]];
+        if (v === 0) c0++; else if (v === 1) c1++;
+        else if (v === 2) c2++; else if (v === 3) c3++; else c4++;
+      }
+      const s = slope[i], m = moisture[i];
+      if (cur[i] === 0 && m > 0.6 && s < 0.15 && c1 + c3 > 0) { nxt[i] = 1; }
+      else if (cur[i] <= 2 && m > 0.4 && s < 0.35 && c3 >= 2) { nxt[i] = cur[i] === 3 ? 3 : 2; }
+      else if (cur[i] === 2 && m > 0.5 && s < 0.3 && c3 >= 1) { nxt[i] = 3; }
+      else if (cur[i] === 4 && s < 0.1 && roads[i] === 0) {
+        let nearRoad = false;
+        for (let j = 0; j < len; j++) { if (roads[nb[j]]) { nearRoad = true; break; } }
+        if (!nearRoad) for (let j = 0; j < len; j++) { if (cur[nb[j]] === 4 && roads[nb[j]]) { nearRoad = true; break; } }
+        if (nearRoad && c4 >= 2 && c1 === 0) nxt[i] = 4;
+      }
+    }
+    const tmp = cur; cur = nxt; nxt = tmp;
+  }
+  return cur;
+}

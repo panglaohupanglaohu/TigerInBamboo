@@ -85,7 +85,7 @@
   <header class="top">
     <div>
       <h1>Interactive Engine</h1>
-      <p class="lede">《竹虎溪涧图》的环境与生态交互决策器。画里<b>有什么、在哪里、怎么动、何时发生</b>，都由它定夺。每一次决策的算力只来自<b>本机的 Qwen4</b>（同源代理 → 127.0.0.1:8081），不调用任何外部模型；本机模型不应时，由纯规则的「本能」代行。</p>
+      <p class="lede">《竹虎溪涧图》的环境与生态交互决策器。画里<b>有什么、在哪里、怎么动、何时发生</b>，都由它定夺。每一次决策的算力只来自<b>本机的 Glimmer-1.5</b>（同源代理 → 127.0.0.1:8081），不调用任何外部模型；本机模型不应时，由纯规则的「本能」代行。</p>
     </div>
     <div class="link">
       <span class="pill" id="pill"><i></i><span id="pillText">未接入画境</span></span>
@@ -99,17 +99,17 @@
   <nav class="subnav" id="subnav">
     <button type="button" data-view="engine" class="on">能力图谱 · Interactive Engine</button>
     <button type="button" data-view="evolution">Evolution · 演化</button>
-    <button type="button" data-view="gateway">Gateway · 网关</button>
+    <button type="button" data-view="gateway">Interface · 接口</button>
   </nav>
 
   <div class="box" id="strataPanel" style="margin:14px 0 18px">
     <h4 style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-      <span>Strata 本地模型详细设置 <small id="strataBadge" style="font-weight:normal;opacity:.8;margin-left:8px">加载中…</small></span>
+      <span>Glimmer-1.5 本地模型详细设置 <small id="strataBadge" style="font-weight:normal;opacity:.8;margin-left:8px">加载中…</small></span>
       <button type="button" id="strataRefresh" style="padding:3px 10px;font-size:12px;cursor:pointer">刷新</button>
     </h4>
-    <div id="strataGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:13px;line-height:1.5;margin-top:8px"></div>
+    <div id="strataGrid" style="overflow-wrap:anywhere;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;font-size:13px;line-height:1.5;margin-top:8px"></div>
     <details style="margin-top:10px;font-size:12px">
-      <summary style="cursor:pointer;opacity:.85">展开完整 Strata 启动参数与演化接口配置</summary>
+      <summary style="cursor:pointer;opacity:.85">展开 Glimmer-1.5 启动参数与演化接口配置</summary>
       <pre id="strataRaw" style="margin-top:8px;max-height:260px;overflow:auto;font-size:11.5px;white-space:pre-wrap;word-break:break-all">—</pre>
     </details>
   </div>
@@ -147,12 +147,12 @@
     <div><span>拨日晷</span><button data-hour="6.1">日出</button><button data-hour="12">正午</button><button data-hour="17.5">黄昏</button><button data-hour="23">子夜</button></div>
     <div><span>请愿</span><button data-act="decide">请决策</button><button data-act="weatherNow">提前换天</button></div>
   </div>
-  <p class="note">这些按钮只是「请愿」：流速与日晷改的是钟；换成哪种天气、出多少笋、谁可繁殖，仍由引擎与本机 Qwen4 定夺。</p>
+  <p class="note">这些按钮只是「请愿」：流速与日晷改的是钟；换成哪种天气、出多少笋、谁可繁殖，仍由引擎与本机 Glimmer-1.5 定夺。</p>
   <div class="now" style="margin-top:16px">
     <div>
       <div class="narr" id="narr">接入画境后，这里显示引擎写下的旁白。</div>
-      <div class="box"><h4>交给 Qwen4 的世界快照<span id="briefMeta"></span></h4><pre id="brief" class="empty">尚无决策。</pre></div>
-      <div class="box" style="margin-top:14px"><h4>Qwen4 交回的意图<span id="rawMeta"></span></h4><pre id="raw" class="empty">—</pre></div>
+      <div class="box"><h4>交给 Glimmer-1.5 的世界快照<span id="briefMeta"></span></h4><pre id="brief" class="empty">尚无决策。</pre></div>
+      <div class="box" style="margin-top:14px"><h4>Glimmer-1.5 交回的意图<span id="rawMeta"></span></h4><pre id="raw" class="empty">—</pre></div>
     </div>
     <div>
       <div class="box"><h4>规则层裁决<span id="vMeta"></span></h4><ul class="v" id="verdicts"><li class="empty" style="list-style:none">—</li></ul></div>
@@ -166,35 +166,34 @@
   <section id="view-evolution" hidden></section>
 
   <section id="view-gateway" hidden>
-    <h2>Qwen4 Strata 网关 <small>统一入口：Muse / Grok Bot / Evolution 共用一套工程记忆</small></h2>
+    <h2>Glimmer-1.5 推理与演化接口 <small>直连本机 llama.cpp 8081（旧 8082 网关已停用）</small></h2>
     <div class="box">
       <h4 style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-        <span>网关状态 <small id="gwBadge" style="font-weight:normal;opacity:.8;margin-left:8px">未检查</small></span>
+        <span>Glimmer-1.5 接口状态 <small id="gwBadge" style="font-weight:normal;opacity:.8;margin-left:8px">未检查</small></span>
         <button type="button" id="gwCheck" style="padding:3px 10px;font-size:12px;cursor:pointer">检查状态</button>
       </h4>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:13px;line-height:1.6;margin-top:8px">
-        <div><strong>网关地址</strong><br><code>http://127.0.0.1:8082/v1</code>（OpenAI 兼容）</div>
-        <div><strong>上游推理</strong><br>Strata <code>http://127.0.0.1:8081</code> · qwen4-35b-a3b-ultra</div>
-        <div><strong>上下文预算</strong><br>262,144 token，超额自动钳制 max_tokens</div>
-        <div><strong>队列</strong><br>串行执行，一次一个推理，不并行抢 GPU；失败重试 3 次</div>
-        <div><strong>审计日志</strong><br><code>evolution-lab/gateway-audit.jsonl</code></div>
-        <div><strong>启动命令</strong><br><code>ELECTRON_RUN_AS_NODE=1 /Applications/Devin.app/Contents/MacOS/Devin tools/qwen-gateway.mjs</code></div>
+        <div><strong>推理地址</strong><br>llama.cpp <code>http://127.0.0.1:8081/v1</code>（OpenAI 兼容 · 模型 <code>Glimmer-1.5</code>）</div>
+        <div><strong>演化接口</strong><br><code>/api/evolution/*</code>（8931 Python 后端转发至本机 Node 演化服务 <code>8932</code>）</div>
+        <div><strong>短对话与画境决策</strong><br>同源 /api/llm/chat · low · 600–1,600 token（含推理）。画境与短对话使用槽 0，演化使用槽 1。</div>
+        <div><strong>演化任务</strong><br><span id="queueStatus">读取中…</span></div>
+        <div><strong>演化审计日志</strong><br><code>evolution-lab/audit.jsonl</code></div>
+        <div><strong>启动脚本</strong><br><code>/Users/panglaohu/models/start-glimmer-1.5.sh</code></div>
       </div>
     </div>
     <div class="box" style="margin-top:14px">
-      <h4>分层工程记忆（docs/memory/，按请求自动注入）</h4>
-      <ul class="v">
-        <li><strong>全局</strong> global.md —— 所有请求：先理解再修改、禁止虚报、BLOCKED 纠错</li>
-        <li><strong>项目</strong> tigerinbamboo.md —— 命中 TigerInBamboo/竹虎或请求头 x-project: tigerinbamboo</li>
-        <li><strong>资产</strong> tiger-asset.md —— 命中老虎资产：骨架映射事故与验收标准</li>
-      </ul>
-      <p class="note">调用方用请求头 <code>x-caller: muse|grok-bot|evolution</code> 标识自己，审计日志按调用方记录。项目任务禁止直连 8081，否则不带工程记忆。</p>
-    </div>
-    <div class="box" style="margin-top:14px">
-      <h4>接入示例</h4>
-      <pre style="font-size:12px;white-space:pre-wrap;word-break:break-all">curl http://127.0.0.1:8082/v1/chat/completions \
-  -H 'Content-Type: application/json' -H 'x-caller: muse' -H 'x-project: tigerinbamboo' \
-  -d '{"model":"qwen4-35b-a3b-ultra","messages":[{"role":"user","content":"..."}]}'</pre>
+      <div style="margin-bottom:12px;line-height:1.7">
+        <button type="button" id="toggleQueue" disabled>暂停演化</button>
+        <span id="laneStatus" role="status"></span>
+        <div class="note">只中断演化推理，保留队列。手动恢复时从父代重新生成。连续演化 30 分钟自动暂停，空闲满 5 分钟重计。双槽共享 GPU。</div>
+      </div>
+      <button id="checkInference" type="button" disabled>实测一次短推理</button>
+      <span id="inferenceResult" role="status">只发送本机算术题，不提交演化任务。</span>
+      <h4>接入示例（直连 Glimmer-1.5 / 8081）</h4>
+      <pre style="font-size:12px;white-space:pre-wrap;word-break:break-all">curl http://127.0.0.1:8081/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"Glimmer-1.5","messages":[{"role":"user","content":"..."}],"max_tokens":600,"chat_template_kwargs":{"reasoning_effort":"low"}}'</pre>
+      <p class="note">注：旧 Qwen4 时代的中转网关 <code>http://127.0.0.1:8082</code>（<code>tools/qwen-gateway.mjs</code>）已停用，所有本机调用均直连 <code>127.0.0.1:8081</code> 或经 <code>8931 /api/llm/chat</code>、<code>/api/evolution/*</code> 转发。</p>
       <pre id="gwRaw" style="margin-top:8px;font-size:11.5px;white-space:pre-wrap;word-break:break-all">—</pre>
     </div>
   </section>
@@ -205,51 +204,109 @@
   import { mountEvolution } from "./js/evolution/evolution.js";
   const $ = (id) => document.getElementById(id);
   const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  // ---- Strata 本地模型详细设置 ----
+  // ---- Glimmer-1.5 本地模型详细设置 ----
+  let checking=false;
   async function loadStrataSettings() {
+    if(checking)return;
+    checking=true;
+    const test=$("checkInference");
+    test.disabled=true;
+    $("toggleQueue").disabled=true;
     const badge = $("strataBadge");
     const grid = $("strataGrid");
     const raw = $("strataRaw");
     if (!badge || !grid || !raw) return;
-    badge.textContent = "读取中…";
+    badge.textContent = $("gwBadge").textContent = "读取中…";
     try {
-      const r = await fetch("/api/evolution/strata", { cache: "no-store" });
+      const r = await fetch("/api/evolution/strata", { cache: "no-store",signal:AbortSignal.timeout(12000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const d = await r.json();
       const lm = d.liveModel || {};
-      const lc = d.launchConfig || {};
-      const ch = d.choices || {};
+      const sv = d.service || {};
+      const la = d.launch || {};
       const ea = d.evolutionApi || {};
-      const ctxLen = lm.context_length || lm.max_model_len || ch.context || "—";
-      const outLen = (lm.limit && lm.limit.output) || "—";
-      badge.textContent = d.online
-        ? `在线 · ${lm.id || d.requestedModel} · ${d.launchFile || ""}`
-        : `离线（${d.liveError || "未响应"}）`;
+      const fmt = (v) => (v === null || v === undefined || v === "" ? "—" : Number(v).toLocaleString());
+      const yn = (v) => (v === null || v === undefined ? "—" : v ? "有" : "无");
+      const budgetWarn = sv.servedContext && ea.contextBudget && Number(ea.contextBudget)+Number(ea.sceneReserve||0) !== Number(sv.servedContext)
+        ? "\n⚠ 演化上下文预算与服务实际上下文不一致" : "";
+      const ready=d.online&&d.modelMatches;
+      badge.textContent=$("gwBadge").textContent=ready
+        ? `在线 · ${lm.id} · ${d.busy===true?"全部槽位忙碌":d.busy===false?"有空闲槽位":"槽位状态未知"}`
+        : (d.paused?"暂停 · ":"不可用 · ")+(d.liveError||"未确认模型");
+      $("gwRaw").textContent=JSON.stringify(d,null,2);
+      $("queueStatus").textContent=`串行 · ${ea.reasoningEffort} · 单次最多 ${fmt(ea.maxOutputTokens)} token · 连续运行上限 ${d.queue?.runLimitMs/60000} 分钟`;
+      const lane=id=>d.lanes?.find(l=>l.id===id)?.busy;
+      const label=id=>lane(id)===true?"运行中":lane(id)===false?"空闲":"未知";
+      const q=d.queue||{}, btn=$("toggleQueue");
+      btn.disabled=!d.queue;
+      btn.textContent=q.paused?"恢复演化":"暂停演化";
+      btn.dataset.paused=String(!!q.paused);
+      $("laneStatus").textContent=`画境 0 · ${label(0)}　演化 1 · ${label(1)}　${q.paused?"已暂停 · "+q.reason:q.running||"无演化任务"} · 等待 ${q.waiting?.length??0} 项`;
+      test.disabled=!ready||lane(0)===true||testing;
+      const ctxNote=sv.servedContext&&sv.trainedContext&&sv.servedContext>=sv.trainedContext?"（达到训练上限）":"";
       const items = [
-        ["模型 / 地址", `${lm.id || d.requestedModel}\n${d.endpoint} (${lc.backend || "metal"})`],
-        ["上下文 / 最大输出", `上下文：${Number(ctxLen).toLocaleString()} token\n最大输出：${Number(outLen).toLocaleString()} token`],
-        ["思考与推理深度", `thinking：${lc.thinking ?? ch.thinking ?? "—"} · effort：${lc.effort ?? ch.effort ?? "—"}\nMTP：${lc.qwen4_mtp_mode ?? ch.mtp ?? "—"} (spec ${lc.qwen4_mtp_spec ?? "—"})`],
-        ["量化与视觉", `PLE：${ch.ple || "—"} · vision：${ch.vision || "—"}\n架构：${lc.arch || "—"}`],
-        ["演化接口机制", `上下文预算：${Number(ea.contextBudget || 0).toLocaleString()} · 单次输出上限：${Number(ea.maxOutputTokens || 0).toLocaleString()}\n大文件阈值：${Number(ea.bigFileChars || 0).toLocaleString()} 字符 · 超时：${Math.round((ea.llmTimeoutMs || 0)/60000)} 分钟 · temp：${ea.temperature}`],
+        ["模型 / 演化调用地址", `${lm.id || d.requestedModel} · ${sv.engine || "llama.cpp"} ${sv.build || ""}\n${ea.chatCompletions || d.endpoint}`],
+        ["实际启动参数", `-c ${la.contextFlag ?? "—"} · -ctk ${la.kvCacheK ?? "—"} -ctv ${la.kvCacheV ?? "—"} · -fa ${la.flashAttn ?? "—"}\n--reasoning-effort ${la.reasoningEffort ?? "—"} · --alias ${la.alias ?? "—"} · --port ${la.port ?? "—"} · -np ${la.parallel ?? "—"}\n${la.source || ""}`],
+        ["上下文", `服务实际上下文：${fmt(sv.servedContext)} token\n模型训练上限：${fmt(sv.trainedContext)} token${ctxNote}`],
+        ["量化与视觉", `量化：${sv.quantization || "—"} · 视觉投影参数：${la.mmproj ? "已指定" : "—"}\n图像输入：${yn(sv.modalities && sv.modalities.vision)} · 并行槽：${sv.slots ?? "—"}`],
+        ["演化接口配置", `模型地址：${ea.modelEndpoint || d.endpoint} · 模型：${ea.model || d.requestedModel}\n画境预留：${fmt(ea.sceneReserve)} · 演化预算：${fmt(ea.contextBudget)} · 单次输出上限：${fmt(ea.maxOutputTokens)}${budgetWarn}\n思考强度：${ea.reasoningEffort || "low"} · 超时：${Math.round((ea.llmTimeoutMs || 0)/60000)} 分钟 · temp：${ea.temperature} · top_p：${ea.topP ?? "—"}\n大文件阈值：${fmt(ea.bigFileChars)} 字符`],
+        ["演化输出额度规则", `${ea.outputLimitRule || "—"}`],
       ];
-      grid.innerHTML = items.map(([k, v]) =>
-        `<div style="padding:8px 10px;border:1px solid rgba(128,128,128,.22);border-radius:8px;background:rgba(128,128,128,.06)"><div style="font-weight:600;opacity:.75;margin-bottom:3px">${k}</div><div style="white-space:pre-line">${v}</div></div>`
-      ).join("");
+      grid.replaceChildren(...items.map(([k,v])=>{
+        const card=document.createElement("div"),label=document.createElement("strong");
+        card.style.cssText="padding:10px;border:1px solid #0002;border-radius:8px;background:#00000006;white-space:pre-line";
+        label.textContent=k;card.append(label,"\n"+v);return card;
+      }));
       raw.textContent = JSON.stringify({
-        launchFile: d.launchFile,
-        liveModel: lm,
-        launchConfig: lc,
-        choices: ch,
         evolutionApi: ea,
+        launch: la,
+        service: sv,
+        liveModel: lm,
+        endpoint: d.endpoint,
+        requestedModel: d.requestedModel,
+        online: d.online,
+        checkedAt: d.checkedAt,
       }, null, 2);
     } catch (e) {
-      badge.textContent = "读取失败：" + (e && e.message ? e.message : e);
+      grid.replaceChildren();$("laneStatus").textContent="队列状态未知";
+      raw.textContent=$("gwRaw").textContent=$("queueStatus").textContent="未获取当前配置";
+      badge.textContent=$("gwBadge").textContent="演化接口读取失败 · "+e.message;
+    } finally {
+      checking=false;
     }
   }
   $("strataRefresh")?.addEventListener("click", loadStrataSettings);
+  $("toggleQueue").onclick=async function(){
+    this.disabled=true;
+    try{
+      const response=await fetch("/api/evolution/queue",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({paused:this.dataset.paused!=="true"}),signal:AbortSignal.timeout(6000)});
+      if(!response.ok)throw Error("HTTP "+response.status);
+      await loadStrataSettings();
+    }catch(e){$("laneStatus").textContent="操作未确认，请刷新 · "+e.message;this.disabled=false;}
+  };
+  let testing=false;
+  $("checkInference").onclick=async()=>{
+    const output=$("inferenceResult");
+    testing=true;$("checkInference").disabled=true;
+    output.textContent="等待本机推理…";
+    const start=performance.now();
+    try{
+      const status=await fetch("/api/llm/status",{cache:"no-store",signal:AbortSignal.timeout(5000)}).then(r=>r.json());
+      if(status.model!=="Glimmer-1.5"||!/^http:\/\/(127\.0\.0\.1|localhost):8081(\/v1)?\/?$/.test(status.provider))
+        throw Error("短对话代理未指向本机 Glimmer-1.5");
+      const response=await fetch("/api/llm/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({messages:[{role:"user",content:"只回答数字，17+6等于多少？"}],temperature:0,max_tokens:600}),signal:AbortSignal.timeout(95000)});
+      if(!response.ok)throw Error("HTTP "+response.status);
+      const data=await response.json();
+      if(data.model!==status.model||data.choices?.[0]?.message?.content?.trim()!=="23")throw Error("模型或答案不符");
+      output.textContent=`实测通过 · ${data.model} · 17 + 6 = 23 · ${((performance.now()-start)/1000).toFixed(1)} 秒`;
+    }catch(e){output.textContent="实测失败 · "+e.message;}
+    finally{testing=false;await loadStrataSettings();}
+  };
   loadStrataSettings();
 
-  const SRC = { qwen4: "Qwen4", rule: "规则", world: "画中", user: "请愿", engine: "引擎", instinct: "本能" };
+  const SRC = { glimmer: "Glimmer-1.5", qwen4: "Glimmer-1.5", rule: "规则", world: "画中", user: "请愿", engine: "引擎", instinct: "本能" };
 
   $("loop").innerHTML = LOOP.map((s) => `<li data-step="${s.id}"><strong>${s.name}</strong><p>${s.text}</p></li>`).join("");
   $("domains").innerHTML = DOMAINS.map((d) => `
@@ -287,8 +344,8 @@
   function render(s) {
     lastSeen = performance.now();
     const br = s.brain;
-    $("pill").className = "pill " + (br.pending ? "busy" : "on");
-    $("pillText").textContent = br.pending ? "已接入 · Qwen4 思量中" : br.online === false ? "已接入 · Qwen4 未应，本能代行" : `已接入 · 本机 ${br.model}${br.lastMs ? " · " + (br.lastMs / 1000).toFixed(1) + "s" : ""}`;
+    $("pill").className = "pill " + (br.pending ? "busy" : br.online ? "on" : "");
+    $("pillText").textContent = br.pending ? "已接入 · Glimmer-1.5 思量中" : br.online === false ? "画境上次决策 · 规则代行 · "+(br.lastError||"未收到结果") : !br.online ? "画境已接入 · 等待首次决策" : `画境上次决策 · ${br.model}${br.lastMs ? " · " + (br.lastMs / 1000).toFixed(1) + "s" : ""}`;
     $("clockNote").textContent = `世界流速 ×${s.timeScale} · 已运行 ${mmss(s.t)}`;
     for (const b of document.querySelectorAll("[data-speed]")) b.classList.toggle("on", +b.dataset.speed === s.timeScale);
     for (const li of document.querySelectorAll("#loop li")) li.classList.toggle("live", br.pending ? li.dataset.step === "decide" : false);
@@ -326,7 +383,7 @@
       $("brief").className = ""; $("brief").textContent = d.brief || "—";
       $("briefMeta").textContent = `${d.clock} 发出`;
       $("raw").className = ""; $("raw").textContent = JSON.stringify(d.raw, null, 1);
-      $("rawMeta").textContent = d.source === "qwen4" ? `本机 Qwen4 · ${(d.ms / 1000).toFixed(1)}s` : "本能（规则）";
+      $("rawMeta").textContent = ["glimmer","qwen4"].includes(d.source) ? `本机 Glimmer-1.5 · ${(d.ms / 1000).toFixed(1)}s` : "本能（规则）";
       $("vMeta").textContent = `${d.verdicts.filter((v) => v.ok).length} 准 · ${d.verdicts.filter((v) => !v.ok).length} 驳`;
       $("verdicts").replaceChildren(...d.verdicts.map((v) => { const li = document.createElement("li"); if (!v.ok) li.className = "no"; li.textContent = `${v.item}：${v.text}`; return li; }));
     }
@@ -369,7 +426,7 @@
     $("view-engine").hidden = view !== "engine";
     $("view-evolution").hidden = view !== "evolution";
     $("view-gateway").hidden = view !== "gateway";
-    if (view === "gateway") checkGateway();
+    if (view === "gateway") loadStrataSettings();
     for (const b of document.querySelectorAll("#subnav button")) b.classList.toggle("on", b.dataset.view === view);
     if (view === "evolution" && !evoMounted) {
       evoMounted = true;
@@ -385,22 +442,8 @@
   window.addEventListener("hashchange", () => setView(location.hash.replace("#", "") || "engine"));
   setView(location.hash.replace("#", "") || "engine");
 
-  // ---- 网关状态检查 ----
-  async function checkGateway() {
-    const badge = $("gwBadge"), raw = $("gwRaw");
-    if (!badge || !raw) return;
-    badge.textContent = "检查中…";
-    try {
-      const r = await fetch("http://127.0.0.1:8082/health", { cache: "no-store" });
-      const d = await r.json();
-      badge.textContent = d.ok ? "在线 · " + d.gateway : "异常";
-      raw.textContent = JSON.stringify(d, null, 2);
-    } catch (err) {
-      badge.textContent = "离线（未启动）";
-      raw.textContent = "网关未响应：" + (err && err.message ? err.message : err) + "\n启动：ELECTRON_RUN_AS_NODE=1 /Applications/Devin.app/Contents/MacOS/Devin tools/qwen-gateway.mjs";
-    }
-  }
-  $("gwCheck")?.addEventListener("click", checkGateway);
+  // ---- Glimmer-1.5 接口状态检查 ----
+  $("gwCheck").addEventListener("click",loadStrataSettings);
 
   // ---- Evolution → IE：晋升/回滚后刷新画境并请引擎重新决策 ----
   function onEvoGen(p, verb) {

@@ -1,0 +1,141 @@
+{
+  "genId": "bamboo-g21-mxxbsk0v",
+  "assetId": "bamboo",
+  "issueId": "bamboo-4",
+  "gen": 21,
+  "parent": "bamboo-g15-mxooercx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T13:43:39.103Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T13:43:39.105Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T13:43:39.106Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T13:43:39.106Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T13:48:57.751Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T13:48:57.789Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T13:48:57.796Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 318644,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3617,
+        "prompt_tokens": 24248,
+        "total_tokens": 27865,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 9070,
+      "base": "fresh",
+      "raw": "PLAN\n- 保留 WIND_WAVE 回滚开关与既有分段/雪/自旋修复，仅调 bamboo-4 风公式参数。\n- 角频率改为 1.1+0.55*(1-h/12)，波速约 3.9~5.4m/s，k=0.28≤0.35 保持行波相干。\n- 阵风包络改为 0.37/0.13 rad/s，颤动幅 0.005→0.03（6~9Hz 仅梢段直施）。\n- 高度振幅钳制改为 0.5~1.25，使 12m/3m 摆幅比≈2.5。\n- 回滚：WIND_WAVE=false 或 config.bamboo.windWave=false 退旧单正弦；wind=0 回基线。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst WIND_OMEGA0 = 0.63;\n<<<REPLACE>>>\nconst WIND_OMEGA0 = 1.1;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst WIND_OMEGA_SPAN = 0.25;\n<<<REPLACE>>>\nconst WIND_OMEGA_SPAN = 0.55;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst WIND_GUST_T1 = 0.15;\n<<<REPLACE>>>\nconst WIND_GUST_T1 = 0.37;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst WIND_GUST_T2 = 0.08;\n<<<REPLACE>>>\nconst WIND_GUST_T2 = 0.13;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst WIND_TREMOR = 0.005;\n<<<REPLACE>>>\nconst WIND_TREMOR = 0.03;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst hAmp = Math.min(1.35, Math.max(0.35, b.height / 9));\n<<<REPLACE>>>\nconst hAmp = Math.min(1.25, Math.max(0.5, b.height / 9));\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -81,14 +81,14 @@\n const WIND_WAVE = true;\n const WIND_K = 0.28;            // 空间波数 k（rad/m）：波长 2π/k ≈ 22m，落在 10~30m 区间\n const WIND_K_MAX = 0.35;        // 波数上限：k>0.35 时钳制，防空间混叠抖动\n-const WIND_OMEGA0 = 0.63;       // 12m 大竹基准角频率（rad/s，周期≈10s）\n-const WIND_OMEGA_SPAN = 0.25;   // 高度分频跨度：矮竹角频率 += 0.25*(1-h/12)，小竹略快\n+const WIND_OMEGA0 = 1.1;       // 12m 大竹基准角频率（rad/s，周期≈10s）\n+const WIND_OMEGA_SPAN = 0.55;   // 高度分频跨度：矮竹角频率 += 0.25*(1-h/12)，小竹略快\n const WIND_PHASE_JITTER = 0.12; // 株间相位抖动系数：保持行波相干（调大→风浪破碎，勿超 0.2）\n-const WIND_GUST_T1 = 0.15;      // 阵风包络时间频率 1（rad/s，周期≈42s）\n-const WIND_GUST_T2 = 0.08;      // 阵风包络时间频率 2（rad/s，周期≈79s）\n+const WIND_GUST_T1 = 0.37;      // 阵风包络时间频率 1（rad/s，周期≈42s）\n+const WIND_GUST_T2 = 0.13;      // 阵风包络时间频率 2（rad/s，周期≈79s）\n const WIND_GUST_X = 0.05;       // 阵风包络空间缓变系数（x）\n const WIND_GUST_Z = 0.04;       // 阵风包络空间缓变系数（z）\n-const WIND_TREMOR = 0.005;      // 低频微摆幅（rad，大幅降低防抖动）\n+const WIND_TREMOR = 0.03;      // 低频微摆幅（rad，大幅降低防抖动）\n \n // —— 诊断卡 bamboo-5：枝叶雪次级运动（独立枢轴 + 二阶弹簧 + 高频颤 + 雪滞后）——\n // 旧版缺陷：枝/叶/雪与竿完全刚性绑定，无次级运动，塑料模型感。\n@@ -696,7 +696,7 @@\n         const g = 0.55 + 0.45 *\n           Math.sin(t * WIND_GUST_T1 + b.x * WIND_GUST_X) *\n           Math.sin(t * WIND_GUST_T2 + b.z * WIND_GUST_Z);\n-        const hAmp = Math.min(1.35, Math.max(0.35, b.height / 9)); // 振幅按高度归一\n+        const hAmp = Math.min(1.25, Math.max(0.5, b.height / 9)); // 振幅按高度归一\n         sway = wind * 0.25 * swayAmp * hAmp * g * Math.sin(ph);\n         // 6~9Hz 高频颤：物理 PD 对 >1Hz 驱动衰减数十倍，存下由 syncFromPhysics 直施梢段\n         const tf = 6 + 3 * (0.5 + 0.5 * Math.sin(b.phase * 7.13));\n",
+  "summary": "PLAN\n- 保留 WIND_WAVE 回滚开关与既有分段/雪/自旋修复，仅调 bamboo-4 风公式参数。\n- 角频率改为 1.1+0.55*(1-h/12)，波速约 3.9~5.4m/s，k=0.28≤0.35 保持行波相干。\n- 阵风包络改为 0.37/0.13 rad/s，颤动幅 0.005→0.03（6~9Hz 仅梢段直施）。\n- 高度振幅钳制改为 0.5~1.25，使 12m/3m 摆幅比≈2.5。\n- 回滚：WIND_WAVE=false 或 config.bamboo.windWave=false 退旧单正弦；wind=0 回基线。",
+  "issue": {
+    "id": "bamboo-4",
+    "dimension": "motion",
+    "title": "全场竹共用同一频率单正弦呼吸，风没有方向性与传播",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "quote": "const sway = wind * 0.25 * swayAmp * Math.sin(this.time * 1.1 + b.phase);"
+    },
+    "why_wrong": "所有竹的 ω 恒为 1.1 rad/s（周期 5.7s），只有随机相位差，等于给整片林套了同一个呼吸节律——观感是\"整齐摇摆的假发\"。真实竹林风是沿风向传播的阵风前沿（波长 10~30m、波速 3~8 m/s），且高竹固有周期长、振幅大，小竹高频小幅。当前风看起来没有速度、没有来向，windDirection 只改变了倾斜轴而不改变节奏。",
+    "goal": "风有可辨识的传播方向与阵风脉冲，不同高度频率/振幅分离。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update",
+      "approach": "相位改空间行波：`ph = b.phase + (b.x*dirX + b.z*dirZ)*0.28 - this.time*(1.1 + 0.55*(1 - height/12))`；振幅叠低频阵风包络 `g = 0.55 + 0.45*sin(t*0.37 + b.x*0.05)*sin(t*0.13 + b.z*0.04)`；再叠 6~9Hz 小幅高频颤（幅 0.03）；windT 幅度按 `height/9` 归一，使 12m 大竹摆幅约为 3m 小竹的 2.5 倍。波数 k 限制 ≤0.35 防混叠。"
+    },
+    "visible_effect": "能看到一道风浪从溪谷一端扫到另一端，竹成片倒伏再依次回弹；小竹高频细抖、大竹慢幅重摆，风的来向一眼可辨。",
+    "priority": 1,
+    "risk": "纯公式改动、零结构风险；唯一风险是波数过大产生抖动混叠，k>0.35 时回退。",
+    "first_generation_note": "",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. bamboo-4: 全场竹共用同一频率单正弦呼吸，风没有方向性与传播。只在当前线上父本 bamboo-g15-mxooercx 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/bamboo-g21-mxxbsk0v/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g15-mxooercx/tiger.html",
+  "createdAt": "2026-12-21T13:43:39.103Z",
+  "finishedAt": "2026-12-21T13:48:57.796Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 51511
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 6,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

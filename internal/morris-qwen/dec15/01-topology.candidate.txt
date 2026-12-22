@@ -1,0 +1,435 @@
+// topology.js — TigerMessenger procgen spatial kernel (phase 1)
+// Pure data, deterministic, no Three.js / no side-effects.
+
+import { VERSION } from '../version.js';
+
+/* ── constants ─────────────────────────────────────────────── */
+
+const SQRT3_2 = Math.sqrt(3) / 2;
+const EPS = 1e-8;
+
+/* ── grid construction ─────────────────────────────────────── */
+
+/**
+ * Build a regular staggered-triangle (hex-adjacent) mesh.
+ * Row r has vertices at x = col*res + (r%2)*res/2, z = r*rowH.
+ * Each quad between two rows splits into 2 triangles with consistent CCW winding (Y-up).
+ * Returns { version, res, rowH, cols, rows, minX, maxX, minZ, maxZ,
+ *           vx[], vz[], faces[{id,v0,v1,v2,cx,cz}], vFaces[] }
+ */
+export function buildGrid({
+  bounds = [-76, 76],
+  res = 1.0,
+} = {}) {
+  const [minX, maxX] = bounds;
+  const minZ = minX, maxZ = maxX;          // square region
+  const rowH = res * SQRT3_2;
+
+  // vertex layout: row-major, odd rows offset +res/2 in x
+  const colsPerRow = Math.ceil((maxX - minX) / res) + 2;
+  const rowCount   = Math.ceil((maxZ - minZ) / rowH) + 1;
+
+  const vx = [], vz = [];
+  for (let r = 0; r < rowCount; r++) {
+    const off = (r & 1) ? res * 0.5 : 0;
+    for (let c = 0; c < colsPerRow; c++) {
+      vx.push(minX + c * res + off);
+      vz.push(minZ + r * rowH);
+    }
+  }
+
+  const vFaces = [];                       // vertex → face indices
+  const faces = [];
+  let fid = 0;
+
+  for (let r = 0; r < rowCount - 1; r++) {
+    const base = r * colsPerRow;
+    const next = base + colsPerRow;
+    const odd  = r & 1;
+
+    for (let c = 0; c < colsPerRow - 1; c++) {
+      if (odd) {
+        // ▽ upper-left:  (r,c+1) (r+1,c) (r+1,c+1)
+        const a = base + c + 1, b = next + c, d = next + c + 1;
+        pushFace(a, b, d);
+        // △ lower-right: (r,c) (r,c+1) (r+1,c+1) — wait, need consistent winding
+        // Actually for odd row offset right:
+        // ▽: top-right(r,c+1), bot-left(r+1,c), bot-right(r+1,c+1)
+        // △: top-left(r,c), top-right(r,c+1), bot-right(r+1,c+1)
+        const e = base + c;
+        pushFace(e, a, d);
+      } else {
+        // even row (no offset):
+        // ▽: top-left(r,c), bot-left(r+1,c), bot-right(r+1,c+1)
+        const a = base + c, b = next + c, d = next + c + 1;
+        pushFace(a, b, d);
+        // △: top-left(r,c), bot-right(r+1,c+1), top-right(r,c+1)
+        const e = base + c + 1;
+        pushFace(a, d, e);
+      }
+    }
+  }
+
+  function pushFace(v0, v1, v2) {
+    const cx = (vx[v0] + vx[v1] + vx[v2]) / 3;
+    const cz = (vz[v0] + vz[v1] + vz[v2]) / 3;
+    faces.push({ id: fid++, v0, v1, v2, cx, cz });
+    for (const vi of [v0, v1, v2]) {
+      if (!vFaces[vi]) vFaces[vi] = [];
+      vFaces[vi].push(fid - 1);
+    }
+  }
+
+  return {
+    version: VERSION, res, rowH, colsPerRow, rowCount,
+    minX, maxX, minZ, maxZ, vx, vz, faces, vFaces,
+  };
+}
+
+/* ── point location & barycentric interpolation ────────────── */
+
+/**
+ * Find the face containing (x,z). Uses row estimate then local scan.
+ * Returns { fi, u, v, w } or null if outside grid.
+ */
+export function locate(grid, x, z) {
+  const { minX, maxX, minZ, maxZ, res, rowH, colsPerRow, faces } = grid;
+  if (x < minX - res || x > maxX + res || z < minZ - res || z > maxZ + res) return null;
+
+  // estimate row
+  let r0 = Math.floor((z - minZ) / rowH);
+  r0 = Math.max(0, Math.min(r0, grid.rowCount - 2));
+
+  // scan faces in rows r0-1 .. r0+1
+  for (let dr = -1; dr <= 1; dr++) {
+    const r = r0 + dr;
+    if (r < 0 || r >= grid.rowCount - 1) continue;
+    const base = r * colsPerRow;
+    for (let c = 0; c < colsPerRow - 1; c++) {
+      // two faces per quad: indices depend on row parity but we just scan all
+      const fi0 = (r * (colsPerRow - 1) + c) * 2;
+      for (let k = 0; k < 2; k++) {
+        const fi = fi0 + k;
+        if (fi >= faces.length) continue;
+        const f = faces[fi];
+        const bary = barycentric(grid, x, z, f);
+        if (bary && bary.u >= -EPS && bary.v >= -EPS && bary.w >= -EPS) {
+          return { fi, u: bary.u, v: bary.v, w: bary.w };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Barycentric coords of P in triangle (v0,v1,v2). Returns {u,v,w} or null. */
+function barycentric(grid, px, pz, f) {
+  const ax = grid.vx[f.v0], az = grid.vz[f.v0];
+  const bx = grid.vx[f.v1], bz = grid.vz[f.v1];
+  const cx = grid.vx[f.v2], cz = grid.vz[f.v2];
+  const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+  if (Math.abs(d) < EPS) return null;
+  const u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d;
+  const v = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d;
+  return { u, v, w: 1 - u - v };
+}
+
+/** Interpolate a per-vertex scalar over face fi using barycentric result. */
+export function interp(grid, loc, vals) {
+  const f = grid.faces[loc.fi];
+  return vals[f.v0] * loc.u + vals[f.v1] * loc.v + vals[f.v2] * loc.w;
+}
+
+/** Height at arbitrary (x,z) from per-vertex height array. */
+export function heightAt(grid, x, z, heights) {
+  const loc = locate(grid, x, z);
+  if (!loc) return NaN;
+  return interp(grid, loc, heights);
+}
+
+/* ── quad-cell ↔ face mapping (sparse, no full cross-product) ─ */
+
+/**
+ * Map REA quad cells {id, pts:[{x,z}], cx, cz} to grid faces.
+ * For each cell center, locate the containing face; collect unique face ids.
+ * Returns Map<cellId, number[]> — sparse, O(cells × local-scan).
+ */
+export function mapCellsToFaces(grid, cells) {
+  const m = new Map();
+  for (const cell of cells) {
+    const loc = locate(grid, cell.cx, cell.cz);
+    if (!loc) continue;
+    let arr = m.get(cell.id);
+    if (!arr) { arr = []; m.set(cell.id, arr); }
+    arr.push(loc.fi);
+  }
+  return m;
+}
+
+/**
+ * Reverse: given a face id, find which quad cells contain it.
+ * Uses cell bounding-box pre-check. Returns number[] of cell ids.
+ */
+export function mapFacesToCells(grid, cells, faceIds) {
+  // build bbox index for cells (once per call)
+  const bboxes = cells.map(c => {
+    let mnx = Infinity, mxx = -Infinity, mnz = Infinity, mxz = -Infinity;
+    for (const p of c.pts) {
+      if (p.x < mnx) mnx = p.x; if (p.x > mxx) mxx = p.x;
+      if (p.z < mnz) mnz = p.z; if (p.z > mxz) mxz = p.z;
+    }
+    return { id: c.id, mnx, mxx, mnz, mxz };
+  });
+
+  const result = new Map();
+  for (const fi of faceIds) {
+    const f = grid.faces[fi];
+    if (!f) continue;
+    const hits = [];
+    for (const bb of bboxes) {
+      if (f.cx >= bb.mnx && f.cx <= bb.mxx && f.cz >= bb.mnz && f.cz <= bb.mxz) {
+        hits.push(bb.id);
+      }
+    }
+    result.set(fi, hits);
+  }
+  return result;
+}
+
+/**
+ * Map voxel (cellId + layer) to face ids via cell center.
+ * voxels: [{cellId, layer}] → Map<voxelKey, fi[]>
+ */
+export function mapVoxelsToFaces(grid, cells, voxels) {
+  const cellMap = new Map();
+  for (const c of cells) cellMap.set(c.id, c);
+
+  const result = new Map();
+  for (const v of voxels) {
+    const cell = cellMap.get(v.cellId);
+    if (!cell) continue;
+    const loc = locate(grid, cell.cx, cell.cz);
+    if (!loc) continue;
+    const key = `${v.cellId}:${v.layer}`;
+    result.set(key, [loc.fi]);
+  }
+  return result;
+}
+
+/* ── edge subdivision & constrained smoothing ──────────────── */
+
+/**
+ * Build edge adjacency from faces. Each edge keyed by sorted vertex pair.
+ * Returns Map<edgeKey, {v0,v1,faces:[fi]}> — shared edges have 2 faces.
+ */
+export function buildEdgeAdj(grid) {
+  const edges = new Map();
+  for (let fi = 0; fi < grid.faces.length; fi++) {
+    const f = grid.faces[fi];
+    for (const [a, b] of [[f.v0, f.v1], [f.v1, f.v2], [f.v2, f.v0]]) {
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      let e = edges.get(key);
+      if (!e) { e = { v0: Math.min(a, b), v1: Math.max(a, b), faces: [] }; edges.set(key, e); }
+      e.faces.push(fi);
+    }
+  }
+  return edges;
+}
+
+/**
+ * Constrained Laplacian smoothing on per-vertex heights.
+ * locked: Uint8Array (1 = don't move). Preserves cliff lines, river mouths, etc.
+ * iterations: number of passes. lambda: relaxation factor (0..1).
+ * Returns new Float64Array (does not mutate input).
+ */
+export function smoothHeights(grid, heights, locked, { iterations = 3, lambda = 0.5 } = {}) {
+  const edgeAdj = buildEdgeAdj(grid);
+  // vertex → neighbor list
+  const nbrs = new Array(grid.vx.length);
+  for (const e of edgeAdj.values()) {
+    if (!nbrs[e.v0]) nbrs[e.v0] = [];
+    if (!nbrs[e.v1]) nbrs[e.v1] = [];
+    nbrs[e.v0].push(e.v1);
+    nbrs[e.v1].push(e.v0);
+  }
+
+  const h = Float64Array.from(heights);
+  for (let iter = 0; iter < iterations; iter++) {
+    const next = Float64Array.from(h);
+    for (let vi = 0; vi < h.length; vi++) {
+      if (locked[vi]) continue;
+      const nb = nbrs[vi];
+      if (!nb || nb.length === 0) continue;
+      let sum = 0, cnt = 0;
+      for (const ni of nb) {
+        sum += h[ni]; cnt++;
+      }
+      next[vi] = h[vi] + lambda * (sum / cnt - h[vi]);
+    }
+    h.set(next);
+  }
+  return h;
+}
+
+/* ── water / shoreline computation ─────────────────────────── */
+
+/**
+ * Clip terrain triangles against water level, producing:
+ *   - landMask: Uint8Array per face (1=land, 0=water)
+ *   - waterFaces: [{id, verts:[{x,z,y}], edges}] — upward-facing water polygons
+ *   - shoreEdges: [{v0,v1,x0,z0,x1,z1}] — closed shoreline segments
+ *   - lakes: connected components of water faces (BFS on shared edges)
+ *   - oceanSeeds: face indices at grid boundary that are water (ocean source)
+ *
+ * heights: Float64Array per vertex.  waterLevel: scalar.
+ */
+export function computeWater(grid, heights, waterLevel) {
+  const { faces, vx, vz } = grid;
+  const nF = faces.length;
+  const landMask = new Uint8Array(nF);
+
+  // classify each face & find intersection edges
+  const edgeIntersect = new Map(); // edgeKey → [{x,z}] intersection point(s)
+
+  for (let fi = 0; fi < nF; fi++) {
+    const f = faces[fi];
+    const h0 = heights[f.v0], h1 = heights[f.v1], h2 = heights[f.v2];
+    const d0 = h0 - waterLevel, d1 = h1 - waterLevel, d2 = h2 - waterLevel;
+
+    // all above or all below → pure land or pure water
+    if (d0 >= 0 && d1 >= 0 && d2 >= 0) { landMask[fi] = 1; continue; }
+    if (d0 <= 0 && d1 <= 0 && d2 <= 0) { landMask[fi] = 0; continue; }
+
+    // mixed: clip triangle at waterLevel, produce sub-triangles
+    landMask[fi] = classifyMixed(grid, fi, heights, waterLevel, edgeIntersect);
+  }
+
+  // extract shoreline edges (edges where one side is land, other is water)
+  const edgeAdj = buildEdgeAdj(grid);
+  const shoreEdges = [];
+  for (const [key, e] of edgeAdj) {
+    if (e.faces.length !== 2) continue;
+    const a = landMask[e.faces[0]], b = landMask[e.faces[1]];
+    if (a === b) continue; // both same → not shore
+
+    // compute intersection points on this edge at waterLevel
+    const pts = intersectEdge(grid, e.v0, e.v1, heights, waterLevel);
+    for (const p of pts) {
+      shoreEdges.push({ v0: e.v0, v1: e.v1, x: p.x, z: p.z });
+    }
+  }
+
+  // build water faces (sub-triangles below water level)
+  const waterFaces = [];
+  for (let fi = 0; fi < nF; fi++) {
+    if (landMask[fi] === 1) continue;
+    const f = faces[fi];
+    const verts = [f.v0, f.v1, f.v2].map((vi, i) => ({
+      x: vx[vi], z: vz[vi], y: Math.min(heights[vi], waterLevel),
+    }));
+    waterFaces.push({ id: fi, verts });
+  }
+
+  // find ocean seeds (boundary faces that are water)
+  const oceanSeeds = [];
+  for (let fi = 0; fi < nF; fi++) {
+    if (landMask[fi] !== 0) continue;
+    const f = faces[fi];
+    for (const vi of [f.v0, f.v1, f.v2]) {
+      if (vx[vi] <= grid.minX + EPS || vx[vi] >= grid.maxX - EPS ||
+          vz[vi] <= grid.minZ + EPS || vz[vi] >= grid.maxZ - EPS) {
+        oceanSeeds.push(fi);
+        break;
+      }
+    }
+  }
+
+  // connected components of water faces (lakes vs ocean)
+  const lakes = findWaterComponents(grid, landMask, edgeAdj, oceanSeeds);
+
+  return { version: VERSION, landMask, waterFaces, shoreEdges, lakes, oceanSeeds };
+}
+
+/** Classify a mixed face; returns 1 if centroid is above water (land). */
+function classifyMixed(grid, fi, heights, wl, edgeIntersect) {
+  const f = grid.faces[fi];
+  const ch = (heights[f.v0] + heights[f.v1] + heights[f.v2]) / 3;
+  return ch >= wl ? 1 : 0;
+}
+
+/** Find intersection point(s) of edge with water plane. Returns [{x,z}] or []. */
+function intersectEdge(grid, v0, v1, heights, wl) {
+  const x0 = grid.vx[v0], z0 = grid.vz[v0], h0 = heights[v0];
+  const x1 = grid.vx[v1], z1 = grid.vz[v1], h1 = heights[v1];
+  const dh = h1 - h0;
+  if (Math.abs(dh) < EPS) return [];
+  const t = (wl - h0) / dh;
+  if (t < 0 || t > 1) return [];
+  return [{ x: x0 + t * (x1 - x0), z: z0 + t * (z1 - z0) }];
+}
+
+/** BFS water faces into connected components. Returns [{faces:[], isOcean:bool}]. */
+function findWaterComponents(grid, landMask, edgeAdj, oceanSeeds) {
+  const nF = grid.faces.length;
+  const visited = new Uint8Array(nF);
+  const components = [];
+
+  // build face adjacency for water faces only
+  const fAdj = new Map(); // fi → [adjacent water fi]
+  for (const e of edgeAdj.values()) {
+    if (e.faces.length !== 2) continue;
+    const [a, b] = e.faces;
+    if (landMask[a] || landMask[b]) continue; // skip non-water edges
+    if (!fAdj.has(a)) fAdj.set(a, []);
+    if (!fAdj.has(b)) fAdj.set(b, []);
+    fAdj.get(a).push(b);
+    fAdj.get(b).push(a);
+  }
+
+  const oceanSet = new Set(oceanSeeds);
+
+  for (let fi = 0; fi < nF; fi++) {
+    if (landMask[fi] || visited[fi]) continue;
+    // BFS
+    const queue = [fi];
+    const comp = [];
+    let isOcean = false;
+    visited[fi] = 1;
+    while (queue.length) {
+      const cur = queue.pop();
+      comp.push(cur);
+      if (oceanSet.has(cur)) isOcean = true;
+      for (const nb of (fAdj.get(cur) || [])) {
+        if (!visited[nb]) { visited[nb] = 1; queue.push(nb); }
+      }
+    }
+    components.push({ faces: comp, isOcean });
+  }
+
+  return components;
+}
+
+/* ── semantic lock helpers ─────────────────────────────────── */
+
+/**
+ * Create a locked-vertex mask from semantic points.
+ * locks: [{x,z}] — cliff lines, river mouths, bridge heads, thresholds.
+ * radius: snap distance in meters.
+ * Returns Uint8Array (1 = locked).
+ */
+export function buildLockMask(grid, locks, radius = 1.5) {
+  const mask = new Uint8Array(grid.vx.length);
+  for (const lock of locks) {
+    // find nearest vertices within radius
+    for (let vi = 0; vi < grid.vx.length; vi++) {
+      const dx = grid.vx[vi] - lock.x, dz = grid.vz[vi] - lock.z;
+      if (dx * dx + dz * dz <= radius * radius) mask[vi] = 1;
+    }
+  }
+  return mask;
+}
+
+/* ── unified scale & version export ────────────────────────── */
+
+export const SCALE = { unit: 'meter', islandRadius: 67, quadToGrid: 1 / 3 };
+export { VERSION };

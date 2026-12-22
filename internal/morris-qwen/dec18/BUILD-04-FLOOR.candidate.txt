@@ -1,0 +1,93 @@
+```javascript
+export function storey(T, run) {
+  const { count, left, right } = run;
+  const g = new T.Group();
+  g.name = 'gallery';
+
+  const hw = count * 1.5 + (left ? 0.13 : 0.48) + (right ? 0.13 : 0.48);
+  const hd = 2.62;
+  const yb = 3.825, yt = 4.05, yrt = 4.95;
+  const th = yt - yb;
+
+  const parts = [];
+  const cols = [];
+
+  function box(cx, cy, cz, sx, sy, sz, r, gr, b) {
+    parts.push({ cx, cy, cz, sx, sy, sz });
+    cols.push(r, gr, b);
+  }
+
+  // 楼板
+  box(0, (yb + yt) / 2, 0, hw * 2, th, hd * 2, 0.55, 0.38, 0.22);
+
+  // 前栏杆 z=hd
+  // 扶手
+  box(0, yrt - 0.04, hd, hw * 2, 0.08, 0.1, 0.52, 0.28, 0.18);
+  // 底梁
+  box(0, yt + 0.06, hd, hw * 2, 0.12, 0.08, 0.52, 0.28, 0.18);
+  // 密竖条
+  const nV = Math.max(Math.floor(hw * 2 / 0.18), 4);
+  for (let i = 0; i <= nV; i++) {
+    const x = -hw + (2 * hw * i) / nV;
+    box(x, (yt + yrt) / 2, hd, 0.04, yrt - yt, 0.04, 0.52, 0.28, 0.18);
+  }
+  // 灰青横档
+  const midY = (yt + yrt) / 2;
+  box(0, midY, hd, hw * 2, 0.05, 0.06, 0.45, 0.52, 0.55);
+
+  // 后栏杆 z=-hd
+  box(0, yrt - 0.04, -hd, hw * 2, 0.08, 0.1, 0.52, 0.28, 0.18);
+  box(0, yt + 0.06, -hd, hw * 2, 0.12, 0.08, 0.52, 0.28, 0.18);
+  for (let i = 0; i <= nV; i++) {
+    const x = -hw + (2 * hw * i) / nV;
+    box(x, (yt + yrt) / 2, -hd, 0.04, yrt - yt, 0.04, 0.52, 0.28, 0.18);
+  }
+  box(0, midY, -hd, hw * 2, 0.05, 0.06, 0.45, 0.52, 0.55);
+
+  // 左栏杆 x=-hw（仅 left=false 时生成）
+  if (!left) {
+    box(-hw, yrt - 0.04, 0, 0.1, 0.08, hd * 2, 0.52, 0.28, 0.18);
+    box(-hw, yt + 0.06, 0, 0.08, 0.12, hd * 2, 0.52, 0.28, 0.18);
+    const nSL = Math.max(Math.floor(hd * 2 / 0.18), 4);
+    for (let i = 0; i <= nSL; i++) {
+      const z = -hd + (2 * hd * i) / nSL;
+      box(-hw, (yt + yrt) / 2, z, 0.04, yrt - yt, 0.04, 0.52, 0.28, 0.18);
+    }
+    box(-hw, midY, 0, 0.06, 0.05, hd * 2, 0.45, 0.52, 0.55);
+  }
+
+  // 右栏杆 x=hw（仅 right=false 时生成）
+  if (!right) {
+    box(hw, yrt - 0.04, 0, 0.1, 0.08, hd * 2, 0.52, 0.28, 0.18);
+    box(hw, yt + 0.06, 0, 0.08, 0.12, hd * 2, 0.52, 0.28, 0.18);
+    const nSR = Math.max(Math.floor(hd * 2 / 0.18), 4);
+    for (let i = 0; i <= nSR; i++) {
+      const z = -hd + (2 * hd * i) / nSR;
+      box(hw, (yt + yrt) / 2, z, 0.04, yrt - yt, 0.04, 0.52, 0.28, 0.18);
+    }
+    box(hw, midY, 0, 0.06, 0.05, hd * 2, 0.45, 0.52, 0.55);
+  }
+
+  // 单个 InstancedMesh 批量渲染
+  const geo = new T.BoxGeometry(1, 1, 1);
+  const mat = new T.MeshStandardMaterial({ vertexColors: true });
+  const im = new T.InstancedMesh(geo, mat, parts.length);
+  const m4 = new T.Matrix4();
+  const c = new T.Color();
+
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    m4.makeScale(p.sx, p.sy, p.sz);
+    m4.setPosition(p.cx, p.cy, p.cz);
+    im.setMatrixAt(i, m4);
+    c.setRGB(cols[i * 3], cols[i * 3 + 1], cols[i * 3 + 2]);
+    im.setColorAt(i, c);
+  }
+
+  im.instanceMatrix.needsUpdate = true;
+  im.instanceColor.needsUpdate = true;
+  g.add(im);
+
+  return g;
+}
+```

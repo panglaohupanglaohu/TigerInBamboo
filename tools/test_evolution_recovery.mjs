@@ -19,11 +19,17 @@ for(const genId of ['interrupted','blocked']){
 }
 let requests=0;
 const server=createServer(async(req,res)=>{
+  if(req.url==='/props')return res.end(JSON.stringify({total_slots:2,default_generation_settings:{n_ctx:1048576}}));
+  if(req.url==='/v1/models')return res.end(JSON.stringify({data:[{id:'Glimmer-1.5'}]}));
+  if(req.url==='/tokenize')return res.end(JSON.stringify({tokens:[1,2,3]}));
+  assert.equal(req.url,'/v1/chat/completions');
   let body='';
   for await(const chunk of req)body+=chunk;
-  const {messages,max_tokens}=JSON.parse(body);
+  const {messages,max_tokens,chat_template_kwargs,id_slot}=JSON.parse(body);
+  assert.equal(id_slot,1);
+  assert.equal(chat_template_kwargs.reasoning_effort,'medium');
   assert.match(messages[0].content,/tiger-model-g7-mxkm8cqb/);
-  assert.ok(max_tokens<262144);
+  assert.equal(max_tokens,16384);
   const blocked=messages[1].content.includes('## 用户备注 notes\nblocked');
   const partial=`<<<PATCH>>> ${rel}\n<<<SEARCH>>>\n  tigerGroup.userData.tailSegs = tailSegs;\n`;
   const content=blocked?'BLOCKED: 请检查 V3':requests++===0?partial:
@@ -33,7 +39,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 try{
   process.env.EVOLUTION_DIR=dir;
-  process.env.EVOLUTION_QWEN_URL=`http://127.0.0.1:${server.address().port}`;
+  process.env.EVOLUTION_QWEN_URL=`http://127.0.0.1:${server.address().port}/v1/`;
   const {recoverEvolutionQueue}=await import('./evolution-api.mjs');
   recoverEvolutionQueue();
   const read=id=>JSON.parse(readFileSync(join(dir,'generations',id,'meta.json')));

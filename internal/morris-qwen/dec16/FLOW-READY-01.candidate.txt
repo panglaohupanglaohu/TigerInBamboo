@@ -1,0 +1,20 @@
+css
+#system-workshop:has(.pipe-region > .tier-pane:not([hidden]) > .tier-agent .agent-actions button) #workflow-bar > button[data-step="review"]:not([aria-pressed="true"])::after {
+  content: "待对照";
+  display: inline-block;
+  margin-left: 0.35em;
+  padding: 0.1em 0.4em;
+  font-size: 0.7em;
+  line-height: 1.2;
+  vertical-align: middle;
+  border-radius: 4px;
+  background: #f5e6b8;
+  color: #3a2e00;
+}
+
+@media (prefers-color-scheme: dark) {
+  #system-workshop:has(.pipe-region > .tier-pane:not([hidden]) > .tier-agent .agent-actions button) #workflow-bar > button[data-step="review"]:not([aria-pressed="true"])::after {
+    background: #c9a84c;
+    color: #1a1200;
+  }
+}

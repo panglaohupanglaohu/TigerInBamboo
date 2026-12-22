@@ -1,0 +1,136 @@
+{
+  "genId": "bamboo-g19-mxwmrix9",
+  "assetId": "bamboo",
+  "issueId": "bamboo-6",
+  "gen": 19,
+  "parent": "bamboo-g15-mxooercx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T02:03:00.621Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T02:03:00.622Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T02:03:00.623Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T02:03:00.623Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T02:13:18.158Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T02:13:18.181Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T02:13:18.184Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 617533,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 10541,
+        "prompt_tokens": 24104,
+        "total_tokens": 34645,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 33471,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 修复 _snowClimate：weather.snow/snowfall>0 即判降雪，不再只靠 kind/label。\n2. 积雪自滑改阈值+冷却触发并削至阈值下，持续降雪可反复滑落。\n3. 薄雪随 snowLoad 显隐，厚雪保留；无雪时不再预置积雪。\n4. 积雪>0.02 时唤醒休眠竹体，使雪重偏置真正驱动倾斜。\n5. 风向兼容 windDir 兜底，避免 NaN 污染角速度。\n6. 回滚：SNOW_LOAD=false 或 config.bamboo.snowLoad=false，恢复旧版静态雪与休眠策略。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n  _snowClimate() {\n    const w = this.config.weather || {};\n    const kind = String(w.kind || '');\n    const label = String(w.label || '');\n    const raw = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow, numOr(w.precip, 0))));\n    const snowy = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0;\n    let fall = 0;\n    if (snowy) fall = raw > 0 ? Math.min(1, raw) : 0.65; // 判为雪天但未给强度 → 中雪\n<<<REPLACE>>>\n  _snowClimate() {\n    const w = this.config.weather || {};\n    const kind = String(w.kind || '');\n    const label = String(w.label || '');\n    const snowRaw = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow, NaN)));\n    const raw = isFinite(snowRaw) ? snowRaw : numOr(w.precip, 0);\n    const snowy = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0\n      || (isFinite(snowRaw) && snowRaw > 0) || w.snow === true;\n    let fall = 0;\n    if (snowy) fall = raw > 0 ? Math.min(1, raw) : 0.65; // 判为雪天但未给强度 → 中雪\n<<<END>>>\n<<<SEARCH>>>\n      snowMesh: segSnows.length ? segSnows[segSnows.length - 1] : null,\n<<<REPLACE>>>\n      snowMesh: segSnows.length ? segSnows[segSnows.length - 1] : null,\n      segSnows,\n<<<END>>>\n<<<SEARCH>>>\n    const { wind, windDirection } = this.config.weather;\n<<<REPLACE>>>\n    const weather = this.config.weather || {};\n    const wind = numOr(weather.wind, 0);\n    const windDirection = numOr(weather.windDirection, numOr(weather.windDir, 0));\n<<<END>>>\n<<<SEARCH>>>\n        if (prev < SNOW_SLIP_AT && b.snowLoad >= SNOW_SLIP_AT && b._snowSlipCd <= 0) {\n          b._snowSlipCd = SNOW_SLIP_CD;\n          this._slipSnow(b, 0.55 + b.snowLoad * 0.45, 0.22); // 积满自滑一团，留余雪\n        }\n        const shells = b.segSnowThicks;\n        if (shells && shells.length) {\n          const on = b.snowLoad > SNOW_THICK_ON;\n          for (let i = 0; i < shells.length; i++) if (shells[i].visible !== on) shells[i].visible = on;\n        }\n<<<REPLACE>>>\n        if (b.snowLoad >= SNOW_SLIP_AT && b._snowSlipCd <= 0) {\n          b._snowSlipCd = SNOW_SLIP_CD;\n          this._slipSnow(b, 0.55 + b.snowLoad * 0.45, 0.35); // 积满自滑一团，削至阈值下防重复触发\n        }\n        const shells = b.segSnowThicks;\n        if (shells && shells.length) {\n          const on = b.snowLoad > SNOW_THICK_ON;\n          for (let i = 0; i < shells.length; i++) if (shells[i].visible !== on) shells[i].visible = on;\n        }\n        // 薄雪亦随积雪显隐：无雪时不预置积雪，降雪后才覆叶（回滚 snowOn=false 时保持旧版常显）\n        const thin = b.segSnows;\n        if (thin && thin.length) {\n          const on = b.snowLoad > 0.05;\n          for (let i = 0; i < thin.length; i++) if (thin[i].visible !== on) thin[i].visible = on;\n        }\n<<<END>>>\n<<<SEARCH>>>\n      if (!sleepOpt || near || mid || strongWind\n          || b.body.angularVelocity.length() > WAKE_AV) {\n<<<REPLACE>>>\n      if (!sleepOpt || near || mid || strongWind\n          || (snowOn && b.snowLoad > 0.02)\n          || b.body.angularVelocity.length() > WAKE_AV) {\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -237,8 +237,10 @@\n     const w = this.config.weather || {};\n     const kind = String(w.kind || '');\n     const label = String(w.label || '');\n-    const raw = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow, numOr(w.precip, 0))));\n-    const snowy = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0;\n+    const snowRaw = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow, NaN)));\n+    const raw = isFinite(snowRaw) ? snowRaw : numOr(w.precip, 0);\n+    const snowy = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0\n+      || (isFinite(snowRaw) && snowRaw > 0) || w.snow === true;\n     let fall = 0;\n     if (snowy) fall = raw > 0 ? Math.min(1, raw) : 0.65; // 判为雪天但未给强度 → 中雪\n     const temp = numOr(w.temp, 0);\n@@ -571,6 +573,7 @@\n       twigMesh: segTwigs.length ? segTwigs[segTwigs.length - 1] : null,\n       leafMesh: segLeaves.length ? segLeaves[segLeaves.length - 1] : null,\n       snowMesh: segSnows.length ? segSnows[segSnows.length - 1] : null,\n+      segSnows,\n       // 诊断卡 bamboo-5：次级枢轴（按段索引，null=该段无此类枝叶雪）\n       usePivots, twigPivots, leafPivots, snowPivots,\n       // 诊断卡 bamboo-6：雪压竹梢状态（snowLoad 0~1，可被引擎/诊断直接读取）\n@@ -620,7 +623,9 @@\n     this.time += dt;\n     this._dt = dt; // 供 syncFromPhysics 的分段弯曲做时间积分\n     this._lodPos = tigerPos || null; // 诊断卡 bamboo-5：LOD 参考点（距此 >SEC_LOD_DIST 跳过枢轴）\n-    const { wind, windDirection } = this.config.weather;\n+    const weather = this.config.weather || {};\n+    const wind = numOr(weather.wind, 0);\n+    const windDirection = numOr(weather.windDirection, numOr(weather.windDir, 0));\n     const dirRad = (windDirection * Math.PI) / 180;\n     const dirX = Math.sin(dirRad), dirZ = Math.cos(dirRad); // 与降水同一风向\n     const stiffness = this.config.bamboo?.stiffness ?? RESTORE_K;\n@@ -665,15 +670,21 @@\n         const l = prev + (clim.fall * SNOW_ACCUM_RATE * b.snowBias - clim.melt) * dt;\n         b.snowLoad = l < 0 ? 0 : (l > 1 ? 1 : l);\n         b._snowSlipCd = Math.max(0, b._snowSlipCd - dt);\n-        if (prev < SNOW_SLIP_AT && b.snowLoad >= SNOW_SLIP_AT && b._snowSlipCd <= 0) {\n+        if (b.snowLoad >= SNOW_SLIP_AT && b._snowSlipCd <= 0) {\n           b._snowSlipCd = SNOW_SLIP_CD;\n-          this._slipSnow(b, 0.55 + b.snowLoad * 0.45, 0.22); // 积满自滑一团，留余雪\n+          this._slipSnow(b, 0.55 + b.snowLoad * 0.45, 0.35); // 积满自滑一团，削至阈值下防重复触发\n         }\n         const shells = b.segSnowThicks;\n         if (shells && shells.length) {\n           const on = b.snowLoad > SNOW_THICK_ON;\n           for (let i = 0; i < shells.length; i++) if (shells[i].visible !== on) shells[i].visible = on;\n         }\n+        // 薄雪亦随积雪显隐：无雪时不预置积雪，降雪后才覆叶（回滚 snowOn=false 时保持旧版常显）\n+        const thin = b.segSnows;\n+        if (thin && thin.length) {\n+          const on = b.snowLoad > 0.05;\n+          for (let i = 0; i < thin.length; i++) if (thin[i].visible !== on) thin[i].visible = on;\n+        }\n       }\n       snowSum += b.snowLoad;\n       if (b.snowLoad > snowMax) snowMax = b.snowLoad;\n@@ -723,6 +734,7 @@\n       // 新版：仅「近虎 / 中距 / 强风 / 受扰（角速度尖峰）」时唤醒；远竹静置后自然入睡。\n       // 回滚：sleepOpt=false → 等价旧版每帧全场唤醒。\n       if (!sleepOpt || near || mid || strongWind\n+          || (snowOn && b.snowLoad > 0.02)\n           || b.body.angularVelocity.length() > WAKE_AV) {\n         b.body.wakeUp();\n         nWake++;\n",
+  "summary": "PLAN:\n1. 修复 _snowClimate：weather.snow/snowfall>0 即判降雪，不再只靠 kind/label。\n2. 积雪自滑改阈值+冷却触发并削至阈值下，持续降雪可反复滑落。\n3. 薄雪随 snowLoad 显隐，厚雪保留；无雪时不再预置积雪。\n4. 积雪>0.02 时唤醒休眠竹体，使雪重偏置真正驱动倾斜。\n5. 风向兼容 windDir 兜底，避免 NaN 污染角速度。\n6. 回滚：SNOW_LOAD=false 或 config.bamboo.snowLoad=false，恢复旧版静态雪与休眠策略。",
+  "issue": {
+    "id": "bamboo-6",
+    "dimension": "habit",
+    "title": "\"雪压竹梢\"只是建模期一次性静态贴雪，无累积、无雪重弯垂",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "emitBranch",
+      "quote": "if (rand() < 0.42) {"
+    },
+    "why_wrong": "文件头注释承诺\"雪压竹梢\"，但积雪量在建模时由 `rand() < 0.42` 一次性决定，与 config.weather 的降雪强度、持续时间、温度完全无关；无论下多久雪，竹的姿态与积雪厚度恒定不变。行为学上雪压是竹林最标志性的生态反应：湿雪可达竿重数倍，使竹梢持续低垂、雪落后弹回并抖落。当前这条核心生态行为在代码里根本不存在，只有\"被虎挤才落雪\"。",
+    "goal": "积雪随降雪累积、竹梢随雪重持续下垂、雪落后回弹并滑落一团雪。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "update / _buildOne / spawnSnowBurst",
+      "approach": "每竹加 `snowLoad`(0~1)：update 中按 `weather.snowfall` 累积、按温度线性融化；把 snowLoad 作为静态偏置扭矩而非冲量施加——`target.x -= snowLoad * 0.30 * (b.height/10)`，并 clamp 总倾角 ≤0.35 rad 防倒。snowMesh 用 2 层（薄雪/厚雪）按 snowLoad 切换可见性或做顶点沿法线膨胀；snowLoad 跨越 0.7 阈值时触发一次 spawnSnowBurst 滑落，停雪后随回正自然弹直。"
+    },
+    "visible_effect": "持续降雪后竹梢明显低垂、叶上雪层变厚发白；停雪或虎撞后竹慢慢弹直并抖落一大团雪，画面出现\"雪压竹头低\"的季节感。",
+    "priority": 2,
+    "risk": "静态偏置与风摆叠加可能超限导致竹竿穿地；clamp 倾角 + 回滚点：snowLoad 恒为 0 即恢复原状。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/bamboo-g19-mxwmrix9/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g15-mxooercx/tiger.html",
+  "createdAt": "2026-12-21T02:03:00.621Z",
+  "finishedAt": "2026-12-21T02:13:18.184Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 51511
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 17,
+      "removed": 5,
+      "newFile": false
+    }
+  ]
+}

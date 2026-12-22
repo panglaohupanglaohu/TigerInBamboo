@@ -1,0 +1,143 @@
+{
+  "genId": "environment-g27-mxn8k4zk",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 27,
+  "parent": "environment-g26-mxn8055n",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T12:15:25.760Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T12:15:25.762Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T12:15:25.763Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T12:15:25.764Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T12:20:33.151Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T12:20:33.225Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T12:20:33.229Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 307386,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 59246,
+        "completion_tokens": 33435,
+        "total_tokens": 92681,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 30630
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 100966,
+      "base": "fresh",
+      "raw": "PLAN（g27 纵向落座 + 穿孔证明）：\n1. 根因：g26 主石下沉 targetH/3，IE快照 bboxMin.y=-1.82 低于 groundHeight=0.29 达 2.11，石体下半沉入地下、溪涧视角见悬空深色石。\n2. 搬石后先 Box3 量 bbox，再调 position.y 使 bboxMin.y=groundHeight-0.15（只埋0.15防悬空），复量 Box3，summary 报修正前后 position.y/bboxMin.y/groundHeight/孔口Y。\n3. 新增双相机孔心射线：全景(4,10,30)与溪涧(-2,3.2,-20)向孔心 raycast，报首个命中距离与是否命中主石，证明视线穿孔而非撞石面。\n4. 孔缘墨边 0.62→0.78 加强使孔截图可辨；保留双NDC双夹角<25°、青绿切面墨边、FAR_RIDGE_V2、WATER_PHASE_WRAP 及各回滚开关，禁环面、不碰竹子老虎。\n5. 回滚：CAM_AIM_SEAT_FIX=false 还原 g26 下沉1/3；TAIHU_RIM_INK 改回 0.62 还原墨边；射线段为只读诊断、删即回滚。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst TAIHU_V4_HOLE_Y0 = 0.57;   // 孔位下限（占石高比）\nconst TAIHU_V4_HOLE_Y1 = 0.68;   // 孔位上限\n<<<REPLACE>>>\nconst TAIHU_V4_HOLE_Y0 = 0.57;   // 孔位下限（占石高比）\nconst TAIHU_V4_HOLE_Y1 = 0.68;   // 孔位上限\n// ── 回滚开关：g27 孔缘墨边强度（监工：加强使孔截图可辨）──\n// TAIHU_RIM_INK = 0.78 → 孔口环带压暗加强；回滚改 0.62（g26 原值）。\nconst TAIHU_RIM_INK = 0.78;\n<<<END>>>\n<<<SEARCH>>>\nconst CAM_AIM_BANK_FIX = true;\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<REPLACE>>>\nconst CAM_AIM_BANK_FIX = true;\n// ── 回滚开关：g27 主石纵向落座（监工最高优先级：修\"石体下半沉入地下\"）──\n// CAM_AIM_SEAT_FIX = true  → 搬石后 Box3 量 bbox，调 position.y 使 bboxMin.y = groundHeight - 0.15（只埋 0.15 防悬空）。\n// CAM_AIM_SEAT_FIX = false → 回滚 g26：下沉 targetH/3（石体半沉地下，溪涧视角见悬空/半沉石）。\nconst CAM_AIM_SEAT_FIX = true;\nconst CAM_AIM_SEAT_BURY = 0.15; // 目标埋深（米）：bboxMin.y = groundHeight - 该值\nconst ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n<<<END>>>\n<<<SEARCH>>>\n    mottle[i] = k * (1 - cav[i] * 0.72) * (1 - rim[i] * 0.62); // 窝洞+孔口环带压暗 → 切面墨边/墨描孔口\n<<<REPLACE>>>\n    mottle[i] = k * (1 - cav[i] * 0.72) * (1 - rim[i] * TAIHU_RIM_INK); // 窝洞+孔口环带压暗 → 切面墨边/墨描孔口（g27 墨边加强）\n<<<END>>>\n<<<SEARCH>>>\n    candidates.sort((a, b) => a.distLine - b.distLine);\n    const target = candidates[0].pos;\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n    if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n    // 孔轴沿两相机连线：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)，令其平行 (axisX,0,axisZ)\n    rock.rotation.y = Math.atan2(-axisZ, axisX);\n    rock.updateWorldMatrix(true, false);\n    // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n    rock.geometry.computeBoundingSphere();\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n<<<REPLACE>>>\n    candidates.sort((a, b) => a.distLine - b.distLine);\n    const target = candidates[0].pos;\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n    if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n    // 孔轴沿两相机连线：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)，令其平行 (axisX,0,axisZ)\n    rock.rotation.y = Math.atan2(-axisZ, axisX);\n    rock.updateWorldMatrix(true, false);\n    // ── g27 纵向落座（监工最高优先级）：先 Box3 量 bbox，再调 position.y 使 bboxMin.y = gy - 0.15 ──\n    // 根因：g26 下沉 targetH/3，石体下半沉入地下（IE快照 bboxMin.y=-1.82 < groundHeight=0.29，沉 2.11）。\n    // 回滚：CAM_AIM_SEAT_FIX = false → 保持 g26 下沉 1/3（一键还原）。\n    const seatY0 = rock.position.y;\n    let seatMinY0 = 0;\n    {\n      const bb0 = new THREE.Box3().setFromObject(rock);\n      seatMinY0 = bb0.min.y;\n      if (CAM_AIM_SEAT_FIX) {\n        rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb0.min.y;\n        rock.updateWorldMatrix(true, false);\n      }\n    }\n    // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n    rock.geometry.computeBoundingSphere();\n    if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n    // g27：复量 Box3 + 落座 summary（修正前后 position.y / bboxMin.y / groundHeight / 孔口Y）\n    const seatBB = new THREE.Box3().setFromObject(rock);\n    {\n      const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n      const mouthY = rock.position.y + holeFrac * stoneH;\n      const seatParts = [];\n      seatParts.push(\"修正前position.y=\" + seatY0.toFixed(2) + \" bboxMin.y=\" + seatMinY0.toFixed(2));\n      seatParts.push(\"修正后position.y=\" + rock.position.y.toFixed(2) + \" bboxMin.y=\" + seatBB.min.y.toFixed(2));\n      seatParts.push(\"groundHeight=\" + gy.toFixed(2) + \" 埋深=\" + (gy - seatBB.min.y).toFixed(2));\n      seatParts.push(\"孔口Y=\" + mouthY.toFixed(2) + \" 孔口高出岸面=\" + (mouthY - gy).toFixed(2));\n      console.log(\"[taihuSeatG27] \" + seatParts.join(\" \"));\n    }\n<<<END>>>\n<<<SEARCH>>>\n    this._reportMainStoneSummaryG25(cams);\n<<<REPLACE>>>\n    // ── g27 双相机孔心射线 summary（监工：证明视线穿孔而非撞石面）──\n    // 从全景(4,10,30)与溪涧(-2,3.2,-20)向孔心 raycast，报首个命中距离与是否命中主石。\n    // 回滚：本段为只读诊断（零副作用），CAM_AIM_SEAT_FIX=false 时仍执行；删本段即回滚。\n    {\n      const holeFracR = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n      const holeCenter = new THREE.Vector3(rock.position.x, rock.position.y + holeFracR * stoneH, rock.position.z);\n      const rayNames = [\"全景\", \"溪涧\"];\n      const rayParts = [];\n      for (let i = 0; i < cams.length; i++) {\n        const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n        const dir = new THREE.Vector3().subVectors(holeCenter, camPos).normalize();\n        const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n        const hits = ray.intersectObject(rock, false);\n        const firstHit = hits.length > 0 ? hits[0] : null;\n        rayParts.push(rayNames[i] + \"相机→孔心(\" + holeCenter.x.toFixed(2) + \",\" + holeCenter.y.toFixed(2) + \",\" + holeCenter.z.toFixed(2) + \") 首个命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无\") + \" 命中主石=\" + (firstHit ? \"是\" : \"否(穿孔)\"));\n      }\n      console.log(\"[taihuHoleRayG27] \" + rayParts.join(\" | \"));\n    }\n    this._reportMainStoneSummaryG25(cams);\n<<<END>>>\n\n补丁说明（非块内容）：\n- 落座修正只在 `_calibrateMainStoneG25` 内生效：先量 `Box3.setFromObject(rock)` 得修正前 `bboxMin.y`，再 `position.y += (gy-0.15)-bboxMin.y`，复量后由 `[taihuSeatG27]` 报修正前后 position.y/bboxMin.y/groundHeight/孔口Y 与埋深；`recolorByWater` 在落座后重算，湿/干/雪三段色随新世界高度对齐。\n- `[taihuHoleRayG27]` 用 `THREE.Raycaster` 从两硬编码机位向孔心发射、`intersectObject(rock,false)` 只测主石本体（不含雪壳子节点），报首个命中距离与是否命中主石；命中主石=视线撞石面，未命中=穿孔见背景。\n- 孔缘墨边 `TAIHU_RIM_INK=0.78` 经 `mottle` 乘入顶点色，`recolorByWater` 保留该底子，孔口环带更黑、截图可辨。\n- 未实测：需按监工要求自跑 120 秒，核对 `[taihuSeatG27]`/`[taihuHoleRayG27]`/`[taihuBoxG26]`/`[taihuCamAimG25Summary]`（双NDC在框内、最大夹角<25°）与帧率零报错；若射线仍命中主石，说明孔轴与机位视线夹角过大，需另行调孔轴朝向而非再动落座。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -691,6 +691,9 @@\n const TAIHU_V4_THIN_K = 0.55;    // 轴向厚度/石宽 目标比（≤0.6）\n const TAIHU_V4_HOLE_Y0 = 0.57;   // 孔位下限（占石高比）\n const TAIHU_V4_HOLE_Y1 = 0.68;   // 孔位上限\n+// ── 回滚开关：g27 孔缘墨边强度（监工：加强使孔截图可辨）──\n+// TAIHU_RIM_INK = 0.78 → 孔口环带压暗加强；回滚改 0.62（g26 原值）。\n+const TAIHU_RIM_INK = 0.78;\n const _holeAxisAngles = []; // 每块有孔石孔轴-溪心夹角（度），供 summary 汇总\n const _holeMouthInfo = [];  // 监工：孔口世界坐标/朝向（字符串拼接，供 summary 汇总）\n const _meshRayInfo = [];    // 监工：网格射线自检（渲染网格孔命中数 + 石世界尺寸/距溪距离）\n@@ -709,6 +712,11 @@\n // CAM_AIM_BANK_FIX = true  → 候选点横向偏移 = hw + 主石世界半宽 + 0.5，主石完整落在溪岸前景。\n // CAM_AIM_BANK_FIX = false → 回滚 g25：固定偏移 hw + 2.2（石体可能压溪半沉）。\n const CAM_AIM_BANK_FIX = true;\n+// ── 回滚开关：g27 主石纵向落座（监工最高优先级：修\"石体下半沉入地下\"）──\n+// CAM_AIM_SEAT_FIX = true  → 搬石后 Box3 量 bbox，调 position.y 使 bboxMin.y = groundHeight - 0.15（只埋 0.15 防悬空）。\n+// CAM_AIM_SEAT_FIX = false → 回滚 g26：下沉 targetH/3（石体半沉地下，溪涧视角见悬空/半沉石）。\n+const CAM_AIM_SEAT_FIX = true;\n+const CAM_AIM_SEAT_BURY = 0.15; // 目标埋深（米）：bboxMin.y = groundHeight - 该值\n const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸\n \n /** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：\n@@ -1117,7 +1125,7 @@\n     const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55\n             + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;\n     const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);\n-    mottle[i] = k * (1 - cav[i] * 0.72) * (1 - rim[i] * 0.62); // 窝洞+孔口环带压暗 → 切面墨边/墨描孔口\n+    mottle[i] = k * (1 - cav[i] * 0.72) * (1 - rim[i] * TAIHU_RIM_INK); // 窝洞+孔口环带压暗 → 切面墨边/墨描孔口（g27 墨边加强）\n     c.copy(base).multiplyScalar(mottle[i]);\n     colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;\n   }\n@@ -2439,9 +2447,34 @@\n     // 孔轴沿两相机连线：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)，令其平行 (axisX,0,axisZ)\n     rock.rotation.y = Math.atan2(-axisZ, axisX);\n     rock.updateWorldMatrix(true, false);\n+    // ── g27 纵向落座（监工最高优先级）：先 Box3 量 bbox，再调 position.y 使 bboxMin.y = gy - 0.15 ──\n+    // 根因：g26 下沉 targetH/3，石体下半沉入地下（IE快照 bboxMin.y=-1.82 < groundHeight=0.29，沉 2.11）。\n+    // 回滚：CAM_AIM_SEAT_FIX = false → 保持 g26 下沉 1/3（一键还原）。\n+    const seatY0 = rock.position.y;\n+    let seatMinY0 = 0;\n+    {\n+      const bb0 = new THREE.Box3().setFromObject(rock);\n+      seatMinY0 = bb0.min.y;\n+      if (CAM_AIM_SEAT_FIX) {\n+        rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb0.min.y;\n+        rock.updateWorldMatrix(true, false);\n+      }\n+    }\n     // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n     rock.geometry.computeBoundingSphere();\n     if (ROCK_WATER_RECOLOR) recolorByWater(rock.geometry, rock.matrixWorld);\n+    // g27：复量 Box3 + 落座 summary（修正前后 position.y / bboxMin.y / groundHeight / 孔口Y）\n+    const seatBB = new THREE.Box3().setFromObject(rock);\n+    {\n+      const holeFrac = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n+      const mouthY = rock.position.y + holeFrac * stoneH;\n+      const seatParts = [];\n+      seatParts.push(\"修正前position.y=\" + seatY0.toFixed(2) + \" bboxMin.y=\" + seatMinY0.toFixed(2));\n+      seatParts.push(\"修正后position.y=\" + rock.position.y.toFixed(2) + \" bboxMin.y=\" + seatBB.min.y.toFixed(2));\n+      seatParts.push(\"groundHeight=\" + gy.toFixed(2) + \" 埋深=\" + (gy - seatBB.min.y).toFixed(2));\n+      seatParts.push(\"孔口Y=\" + mouthY.toFixed(2) + \" 孔口高出岸面=\" + (mouthY - gy).toFixed(2));\n+      console.log(\"[taihuSeatG27] \" + seatParts.join(\" \"));\n+    }\n     // g26：Box3.setFromObject 报主石实际世界 bbox（监工：定位数值与画面不一致真因）\n     {\n       const bb3 = new THREE.Box3().setFromObject(rock);\n@@ -2464,6 +2497,24 @@\n       parts.push(\"孔径/石高=\" + (holeWorldD / Math.max(stoneH, 1e-6)).toFixed(2));\n       parts.push(\"石顶高出岸面=\" + (bb3.max.y - gy).toFixed(2) + \" 孔口高出水面=\" + (mouthY - wl).toFixed(2));\n       console.log(\"[taihuBoxG26] \" + parts.join(\" \"));\n+    }\n+    // ── g27 双相机孔心射线 summary（监工：证明视线穿孔而非撞石面）──\n+    // 从全景(4,10,30)与溪涧(-2,3.2,-20)向孔心 raycast，报首个命中距离与是否命中主石。\n+    // 回滚：本段为只读诊断（零副作用），CAM_AIM_SEAT_FIX=false 时仍执行；删本段即回滚。\n+    {\n+      const holeFracR = rock.geometry.userData.holeYFracs ? Math.max(...rock.geometry.userData.holeYFracs) : 0.6;\n+      const holeCenter = new THREE.Vector3(rock.position.x, rock.position.y + holeFracR * stoneH, rock.position.z);\n+      const rayNames = [\"全景\", \"溪涧\"];\n+      const rayParts = [];\n+      for (let i = 0; i < cams.length; i++) {\n+        const camPos = cams[i].getWorldPosition(new THREE.Vector3());\n+        const dir = new THREE.Vector3().subVectors(holeCenter, camPos).normalize();\n+        const ray = new THREE.Raycaster(camPos, dir, 0.1, 300);\n+        const hits = ray.intersectObject(rock, false);\n+        const firstHit = hits.length > 0 ? hits[0] : null;\n+        rayParts.push(rayNames[i] + \"相机→孔心(\" + holeCenter.x.toFixed(2) + \",\" + holeCenter.y.toFixed(2) + \",\" + holeCenter.z.toFixed(2) + \") 首个命中距离=\" + (firstHit ? firstHit.distance.toFixed(2) : \"无\") + \" 命中主石=\" + (firstHit ? \"是\" : \"否(穿孔)\"));\n+      }\n+      console.log(\"[taihuHoleRayG27] \" + rayParts.join(\" | \"));\n     }\n     this._reportMainStoneSummaryG25(cams);\n   }\n",
+  "summary": "PLAN（g27 纵向落座 + 穿孔证明）：\n1. 根因：g26 主石下沉 targetH/3，IE快照 bboxMin.y=-1.82 低于 groundHeight=0.29 达 2.11，石体下半沉入地下、溪涧视角见悬空深色石。\n2. 搬石后先 Box3 量 bbox，再调 position.y 使 bboxMin.y=groundHeight-0.15（只埋0.15防悬空），复量 Box3，summary 报修正前后 position.y/bboxMin.y/groundHeight/孔口Y。\n3. 新增双相机孔心射线：全景(4,10,30)与溪涧(-2,3.2,-20)向孔心 raycast，报首个命中距离与是否命中主石，证明视线穿孔而非撞石面。\n4. 孔缘墨边 0.62→0.78 加强使孔截图可辨；保留双NDC双夹角<25°、青绿切面墨边、FAR_RIDGE_V2、WATER_PHASE_WRAP 及各回滚开关，禁环面、不碰竹子老虎。\n5. 回滚：CAM_AIM_SEAT_FIX=false 还原 g26 下沉1/3；TAIHU_RIM_INK 改回 0.62 还原墨边；射线段为只读诊断、删即回滚。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "监工2026-12-14晋升g26正式画境验收未过:运行>120秒仅已知3个404无新报错,卯时全景/溪涧/辰时全景+裁剪均未见透空孔透景,主石仍深青低扁slab,溪涧视角见悬空深色石块.数值[taihuBoxG26]bboxMin(-1.84,-1.82,-0.20)bboxMax(2.61,4.36,2.60)size(4.45,6.18,2.79)顶Y4.36孔口Y2.36目标groundHeight0.29水面0距溪心4.46halfWidth1.95石半宽2.10孔径比0.47;主石(0.54,-1.82,1.15)双NDC在框内最大夹角22.1度.真因:横向落岸修了纵向未修,bboxMin.y=-1.82低于地面0.29共2.11,石体下半沉入地下.",
+  "notes": "监工最高优先级:只动frontend/js/environment.js.g27修纵向落座:搬石后先Box3量bbox,再调rock.position.y使bboxMin.y=目标groundHeight-0.15(只埋0.15防悬空),复量Box3,summary报修正前后position.y/bboxMin.y/groundHeight/孔口Y;孔口完整高出岸面,主孔直径>=0.35石高,孔内见背景,雪不得封孔口,孔缘墨边加强使孔截图可辨;新增双相机孔心射线summary:从全景(4,10,30)与溪涧(-2,3.2,-20)向孔心raycast,报首个命中距离与是否命中主石,证明视线穿孔而非撞石面;保留双NDC双夹角<25度,青绿切面墨边,远山三层FAR_RIDGE_V2,水波纹WATER_PHASE_WRAP,HOLE_LAST/HOLE_STAND/TAIHU_V4_THIN/TAIHU_MESH_RAY/TAIHU_CAM_AIM/CAM_AIM_BANK_FIX回滚,禁环面,不碰竹子老虎,补丁块<=8,SEARCH禁反引号模板串console.log行,自跑120秒报帧率零报错与Box/NDC/射线.不要建测试网页,不要直连8081.",
+  "previewUrl": "/frontend/evo/environment-g27-mxn8k4zk/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g26-mxn8055n/tiger.html",
+  "createdAt": "2026-12-14T12:15:25.760Z",
+  "finishedAt": "2026-12-14T12:20:33.229Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 128589
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 52,
+      "removed": 1,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T12:24:19.680Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxn8vkyl"
+  }
+}

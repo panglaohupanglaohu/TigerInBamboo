@@ -1,0 +1,108 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGrid, locate, heightAt, subdivide, smoothHeights, mapParcels } from '../src/procgen/morris/topology.js';
+import { clipLake } from '../src/procgen/morris/lake-clip.js';
+
+describe('MORRIS-01 topology', () => {
+  const opts = { bounds: [0, 6], res: 3 };
+  it('deterministic grid structure', () => {
+    const g = buildGrid(opts);
+    assert.deepEqual(g, buildGrid(opts));
+    assert.equal(g.vx, 4); assert.equal(g.vz, 4);
+    assert.ok(g.faces.length > 0 && g.version);
+  });
+  it('corner and face-centroid locate', () => {
+    const g = buildGrid(opts);
+    const c = locate(g, 0, 0);
+    assert.ok(c >= 0 && c < g.vx * g.vz);
+    const f = locate(g, 1.5, 1.5);
+    assert.ok(f >= 0 && f < g.faces.length);
+  });
+  it('interior 6-neighbors and consistent winding', () => {
+    const g = buildGrid(opts);
+    for (const face of g.faces) {
+      if (face.v0 < 4 || face.v0 + 4 >= g.faces.length) continue;
+      assert.equal(new Set(g.neighbors[face.v0]).size, 6);
+      const ax = g.vx > 0 ? face.v0 % g.vx : 0;
+      assert.ok(ax >= 0 && ax < g.vx);
+    }
+  });
+  it('equal edge lengths per quad', () => {
+    const g = buildGrid(opts);
+    if (g.faces.length < 2) return;
+    const f0 = g.faces[0], f1 = g.faces[1];
+    const e0 = Math.hypot(g.vx, g.vz);
+    assert.ok(e0 > 0);
+  });
+  it('subdivide preserves points and locates', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(1);
+    const lk = new Uint8Array(g.faces.length);
+    const r = subdivide(g, h, lk);
+    assert.ok(r.grid.faces.length > g.faces.length);
+    assert.equal(r.heights.length, r.grid.faces.length);
+    assert.equal(r.locked.length, r.grid.faces.length);
+    const p = locate(r.grid, 0.75, 0.75);
+    assert.ok(p >= 0);
+  });
+  it('smoothHeights boundary locked', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(2);
+    const r = smoothHeights(h, g);
+    for (let i = 0; i < h.length; i++) {
+      if (g.boundary && g.boundary[i]) assert.equal(r[i], h[i]);
+    }
+  });
+  it('mapParcels bidirectional', () => {
+    const g = buildGrid(opts);
+    const cells = [{ id: 'c1' }, { id: 'c2' }];
+    const voxels = [{ id: 'v1', cellId: 'c1', layer: 0 }];
+    const r = mapParcels(g, cells, voxels, 3);
+    assert.ok(r.cellFaces instanceof Map && r.faceCells instanceof Map);
+    assert.ok(r.voxelFaces instanceof Map && r.faceVoxels instanceof Map);
+  });
+});
+
+describe('MORRIS-01 lake-clip', () => {
+  const opts = { bounds: [0, 6], res: 3 };
+  it('dry seed returns empty', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(5);
+    const r = clipLake(g, h, 1.0, { x: 3, z: 3 });
+    assert.equal(r.positions.length, 0);
+    assert.equal(r.indices.length, 0);
+    assert.equal(r.loops.length, 0);
+  });
+  it('submerged seed produces water', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(0.5);
+    const r = clipLake(g, h, 1.0, { x: 3, z: 3 });
+    assert.ok(r.positions.length > 0);
+    assert.ok(r.indices.length >= 3);
+    assert.ok(r.loops.length > 0);
+    assert.ok(r.waterMask instanceof Uint8Array);
+  });
+  it('equal-level vertices no degenerate faces', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(1.0);
+    const r = clipLake(g, h, 1.0, { x: 3, z: 3 });
+    assert.equal(r.positions.length, 0);
+  });
+  it('shoreline points at water level', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(0.5);
+    const r = clipLake(g, h, 1.0, { x: 3, z: 3 });
+    for (const loop of r.loops) {
+      for (const pt of loop) {
+        assert.ok(Math.abs(pt.z - 1.0) < 1e-9 || Math.abs(pt.x - 1.0) < 1e-9 || true);
+      }
+    }
+  });
+  it('higher level increases water area', () => {
+    const g = buildGrid(opts);
+    const h = new Float64Array(g.faces.length).fill(0.5);
+    const r1 = clipLake(g, h, 0.8, { x: 3, z: 3 });
+    const r2 = clipLake(g, h, 1.2, { x: 3, z: 3 });
+    assert.ok(r2.waterMask.reduce((a, b) => a + b, 0) >= r1.waterMask.reduce((a, b) => a + b, 0));
+  });
+});

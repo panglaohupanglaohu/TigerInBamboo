@@ -1,0 +1,82 @@
+export function cutWater(grid, heights, level, wet) {
+  const positions = [];
+  const indices = [];
+  const waterMask = new Uint8Array(grid.faces.length);
+  const eps = 1e-10;
+
+  for (let fi = 0; fi < grid.faces.length; fi++) {
+    const f = grid.faces[fi];
+    const vs = [f.v0, f.v1, f.v2];
+    const poly = [];
+
+    for (let i = 0; i < 3; i++) {
+      const a = vs[i];
+      const b = vs[(i + 1) % 3];
+      const wa = wet[a] === 1 ? 1 : 0;
+      const wb = wet[b] === 1 ? 1 : 0;
+
+      if (wa === 1) {
+        poly.push(a);
+      }
+
+      if (wa !== wb) {
+        const ha = heights[a];
+        const hb = heights[b];
+        const t = (level - ha) / (hb - ha);
+        const ax = grid.vx[a], az = grid.vz[a];
+        const bx = grid.vx[b], bz = grid.vz[b];
+        const ix = ax + t * (bx - ax);
+        const iz = az + t * (bz - az);
+        poly.push({ x: ix, z: iz, e0: Math.min(a, b), e1: Math.max(a, b) });
+      }
+    }
+
+    if (poly.length < 3) continue;
+
+    let hasWet = false;
+    for (const p of poly) {
+      if (typeof p === 'number') { hasWet = true; break; }
+    }
+    if (!hasWet) continue;
+
+    const base = positions.length / 3;
+
+    for (const p of poly) {
+      if (typeof p === 'number') {
+        positions.push(grid.vx[p], level, grid.vz[p]);
+      } else {
+        positions.push(p.x, level, p.z);
+      }
+    }
+
+    const area2 = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const j = (i + 1) % poly.length;
+      const pi = typeof poly[i] === 'number'
+        ? [grid.vx[poly[i]], grid.vz[poly[i]]]
+        : [poly[i].x, poly[i].z];
+      const pj = typeof poly[j] === 'number'
+        ? [grid.vx[poly[j]], grid.vz[poly[j]]]
+        : [poly[j].x, poly[j].z];
+      area2 += pi[0] * pj[1] - pj[0] * pi[1];
+    }
+
+    if (area2 >= 0) {
+      for (let i = 1; i < poly.length - 1; i++) {
+        indices.push(base, base + i, base + i + 1);
+      }
+    } else {
+      for (let i = 1; i < poly.length - 1; i++) {
+        indices.push(base, base + i + 1, base + i);
+      }
+    }
+
+    waterMask[fi] = 1;
+  }
+
+  return {
+    positions: new Float64Array(positions),
+    indices: new Uint32Array(indices),
+    waterMask
+  };
+}

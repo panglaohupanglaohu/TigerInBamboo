@@ -1,0 +1,31 @@
+{
+  "tag": "live-nofamily",
+  "url": "http://localhost:8931/frontend/tiger.html?family=0",
+  "at": "2026-12-12T01:04:10.189Z",
+  "shots": [
+    "walk-side",
+    "walk-front",
+    "walk-oblique",
+    "walk-rear",
+    "run-side",
+    "run-oblique",
+    "pounce-side",
+    "pounce-oblique",
+    "pounce-front",
+    "land-side",
+    "preset-follow",
+    "preset-stream",
+    "preset-panorama"
+  ],
+  "shotDir": "/Users/panglaohu/Downloads/TigerInBamboo/artifacts/qwen4-evolution/shots/model-integrity",
+  "diag": {
+    "tigerState": "巡游",
+    "tigerScale": 0.4,
+    "cubScale": null,
+    "dist": null,
+    "bones": 38,
+    "skinned": 5,
+    "href": "http://localhost:8931/frontend/tiger.html?family=0"
+  },
+  "errors": []
+}

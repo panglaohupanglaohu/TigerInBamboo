@@ -139,7 +139,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "agentLlm": {               # 所有生物智能体共用；密钥由后端进程环境持有
         "enabled": True,
         "endpoint": "/api/llm/chat",
-        "model": "glm-5.1",
+        "model": "Glimmer-1.5",
     },
     "dialog": {                 # 母女对话（虎为女、兔为母）：由智能体意图触发
         "enabled": True,
@@ -151,7 +151,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "voiceVolume": 0.9,     # 音量 0~1
             "llmEndpoint": "/api/llm/chat",  # 走同源后端，浏览器不接触密钥
             "llmApiKey": "",
-            "llmModel": "glm-5.1",
+            "llmModel": "Glimmer-1.5",
         },
         "mother": {             # 兔（母亲）
             "voiceName": "auto",
@@ -160,13 +160,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "voiceVolume": 0.9,
             "llmEndpoint": "/api/llm/chat",
             "llmApiKey": "",
-            "llmModel": "glm-5.1",
+            "llmModel": "Glimmer-1.5",
         },
     },
     "sceneEdit": {
         "llmEndpoint": "/api/llm/chat",
         "llmApiKey": "",
-        "llmModel": "glm-5.1",
+        "llmModel": "Glimmer-1.5",
     },
     # 物种关系矩阵：参考 Tu & Terzopoulos《Artificial Fishes》的
     # predator-prey / 内驱力（fear, hunger）模型
@@ -249,7 +249,7 @@ def _with_agent_llm_defaults(config: dict[str, Any]) -> dict[str, Any]:
     """让旧存档中的空 LLM 字段继承统一智能体代理，且不把服务端密钥下发给浏览器。"""
     shared = config.get("agentLlm") or {}
     endpoint = str(shared.get("endpoint") or "/api/llm/chat")
-    model = str(shared.get("model") or os.environ.get("LLM_MODEL") or "glm-5.1")
+    model = str(shared.get("model") or os.environ.get("LLM_MODEL") or "Glimmer-1.5")
     dialog = config.get("dialog") or {}
     for role in ("daughter", "mother"):
         role_config = dialog.get(role)
@@ -480,7 +480,7 @@ def llm_status() -> dict:
     return {
         "available": bool(str(get_runtime("LLM_API_KEY", "") or "").strip()),
         "provider": _llm_base_url(),
-        "model": str(get_runtime("LLM_MODEL", "glm-5.1") or "glm-5.1"),
+        "model": str(get_runtime("LLM_MODEL", "Glimmer-1.5") or "Glimmer-1.5"),
         "proxy": "/api/llm/chat",
     }
 
@@ -506,15 +506,24 @@ async def llm_chat(payload: dict = Body(...)) -> JSONResponse:
     if not messages:
         raise HTTPException(status_code=400, detail="messages 中没有可用消息")
 
-    model = str(get_runtime("LLM_MODEL", "glm-5.1") or "glm-5.1")
+    model = str(get_runtime("LLM_MODEL", "Glimmer-1.5") or "Glimmer-1.5")
     max_tokens = max(32, min(int(payload.get("max_tokens") or 400), 1600))
-    temperature = max(0.0, min(float(payload.get("temperature") or 0.75), 1.5))
+    # Glimmer-1.5 spends part of the budget on reasoning (even at low effort), so the
+    # small caller limits (120 dialog / 240 brain) truncate the answer. Give it room.
+    max_tokens = max(max_tokens, 600)
+    temperature = max(0.0, min(float(payload.get("temperature", 0.75)), 1.5))
     upstream_body = {
         "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
     }
+    if model == "Glimmer-1.5":
+        upstream_body["chat_template_kwargs"] = {"reasoning_effort": "low"}
+        if _llm_base_url() in {"http://127.0.0.1:8081/v1", "http://localhost:8081/v1"}:
+            upstream_body["id_slot"] = 0  # Interactive requests cannot occupy the evolution slot.
+        if "top_p" in payload:
+            upstream_body["top_p"] = max(0.05, min(float(payload["top_p"]), 1.0))
     try:
         upstream = await get_proxy_client().post(
             _llm_chat_url(),
@@ -623,7 +632,7 @@ def _object_reference_server_url() -> str:
 
 def _llm_base_url() -> str:
     """OpenAI-compatible provider base URL; credentials remain server-side."""
-    return str(get_runtime("LLM_BASE_URL", "https://models.sjtu.edu.cn/api/v1") or "").strip().rstrip("/")
+    return str(get_runtime("LLM_BASE_URL", "http://127.0.0.1:8081/v1") or "").strip().rstrip("/")
 
 
 def _llm_chat_url() -> str:
@@ -1260,6 +1269,47 @@ def home_page() -> FileResponse:
 @app.get("/config.html")
 def config_page() -> FileResponse:
     return FileResponse(FRONTEND / "config.html")
+
+
+# 演化页接口：/api/evolution/* 与候选代预览 /frontend/evo/* 由 Node 演化服务
+# （tools/static-server.mjs + tools/evolution-api.mjs，默认 127.0.0.1:8932）提供，这里只做同源转发。
+EVOLUTION_UPSTREAM = os.environ.get("EVOLUTION_UPSTREAM", "http://127.0.0.1:8932").rstrip("/")
+
+
+async def _proxy_evolution(request: Request) -> Response:
+    url = EVOLUTION_UPSTREAM + request.url.path
+    if request.url.query:
+        url += "?" + request.url.query
+    headers = {k: v for k, v in request.headers.items() if k.lower() not in ("host", "content-length", "connection")}
+    body = await request.body()
+    try:
+        upstream = await get_proxy_client().request(
+            request.method,
+            url,
+            content=body,
+            headers=headers,
+            timeout=httpx.Timeout(connect=5.0, read=300.0, write=60.0, pool=5.0),
+        )
+    except httpx.HTTPError as exc:
+        return JSONResponse(
+            status_code=502,
+            content={"error": f"演化服务 {EVOLUTION_UPSTREAM} 不可用：{exc.__class__.__name__}"},
+        )
+    out_headers = {}
+    for k in ("cache-control", "content-range", "accept-ranges", "x-tts-engine", "x-tts-voice"):
+        if k in upstream.headers:
+            out_headers[k] = upstream.headers[k]
+    return Response(
+        content=upstream.content,
+        status_code=upstream.status_code,
+        media_type=upstream.headers.get("content-type"),
+        headers=out_headers,
+    )
+
+
+for _evo_prefix in ("/api/evolution", "/frontend/evo", "/api/tts"):
+    app.add_api_route(_evo_prefix, _proxy_evolution, methods=["GET", "POST", "HEAD", "OPTIONS"], include_in_schema=False)
+    app.add_api_route(_evo_prefix + "/{evo_path:path}", _proxy_evolution, methods=["GET", "POST", "HEAD", "OPTIONS"], include_in_schema=False)
 
 
 # 二次元子项目：仓库根 TigerMessenger/（须在 frontend 的 "/" 挂载之前）

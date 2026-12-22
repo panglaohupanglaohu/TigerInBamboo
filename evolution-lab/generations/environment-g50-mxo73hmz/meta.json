@@ -1,0 +1,139 @@
+{
+  "genId": "environment-g50-mxo73hmz",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 50,
+  "parent": "environment-g49-mxntuz6f",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-15T04:22:15.563Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-15T04:22:15.564Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-15T04:22:15.570Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-15T04:22:15.572Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-15T04:22:55.940Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-15T04:22:56.018Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-15T04:22:56.028Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 40364,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 79540,
+        "completion_tokens": 1077,
+        "total_tokens": 80617,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 客石间距 gs*0.38→gs*0.62，留峡谷缝。\n2. _group1Stones 只 push 第一组（length<3 才 push），第二组不进数组。\n3. delta 真算：在 rock.position.set(target...) 之前捕获 originX/originZ，整组同移 dx/dz，summary 报数值与逐块前后 xz。\n4. 回滚：CAM_AIM_SEAT_FIX=false 还原 g26 下沉；ROCK_WATER_RECOLOR=false 关湿度分色。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        const d = main ? 0 : gs * 0.38;\n<<<REPLACE>>>\n        const d = main ? 0 : gs * 0.62;\n<<<END>>>\n<<<SEARCH>>>\n        this._group1Stones.push({ mesh: _lastPlacedRock, ox: _sx - gx, oz: _sz - gz, obs: _obsEntry, h });\n<<<REPLACE>>>\n        if (this._group1Stones.length < 3) this._group1Stones.push({ mesh: _lastPlacedRock, ox: _sx - gx, oz: _sz - gz, obs: _obsEntry, h });\n<<<END>>>\n<<<SEARCH>>>\n    const target = candidates[0].pos;\n    const gy = groundHeight(target.x, target.z);\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n<<<REPLACE>>>\n    const target = candidates[0].pos;\n    const gy = groundHeight(target.x, target.z);\n    const originX = rock.position.x, originZ = rock.position.z;\n    rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n<<<END>>>\n<<<SEARCH>>>\n    if (this._group1Stones && this._group1Stones.length > 0) {\n      const dx = target.x - rock.position.x, dz = target.z - rock.position.z;\n      for (let gi = 1; gi < this._group1Stones.length; gi++) {\n        const st = this._group1Stones[gi];\n        if (!st.mesh) continue;\n        st.mesh.position.x += dx;\n        st.mesh.position.z += dz;\n        const gyG = groundHeight(st.mesh.position.x, st.mesh.position.z);\n        const bbG = new THREE.Box3().setFromObject(st.mesh);\n        st.mesh.position.y += (gyG - CAM_AIM_SEAT_BURY) - bbG.min.y;\n        st.mesh.updateWorldMatrix(true, false);\n        if (st.obs) { st.obs.x = st.mesh.position.x; st.obs.z = st.mesh.position.z; }\n        if (ROCK_WATER_RECOLOR) recolorByWater(st.mesh.geometry, st.mesh.matrixWorld);\n      }\n    }\n<<<REPLACE>>>\n    const _gdx = target.x - originX, _gdz = target.z - originZ;\n    console.log(\"[taihuGroupMove] 捕获块数=\" + (this._group1Stones ? this._group1Stones.length : 0) + \" dx=\" + _gdx.toFixed(3) + \" dz=\" + _gdz.toFixed(3));\n    if (this._group1Stones && this._group1Stones.length > 0) {\n      for (let gi = 1; gi < this._group1Stones.length; gi++) {\n        const st = this._group1Stones[gi];\n        if (!st.mesh) continue;\n        const _bx = st.mesh.position.x, _bz = st.mesh.position.z;\n        st.mesh.position.x += _gdx;\n        st.mesh.position.z += _gdz;\n        const gyG = groundHeight(st.mesh.position.x, st.mesh.position.z);\n        const bbG = new THREE.Box3().setFromObject(st.mesh);\n        st.mesh.position.y += (gyG - CAM_AIM_SEAT_BURY) - bbG.min.y;\n        st.mesh.updateWorldMatrix(true, false);\n        if (st.obs) { st.obs.x = st.mesh.position.x; st.obs.z = st.mesh.position.z; }\n        if (ROCK_WATER_RECOLOR) recolorByWater(st.mesh.geometry, st.mesh.matrixWorld);\n        console.log(\"[taihuGroupMove] 客石\" + gi + \" xz前(\" + _bx.toFixed(3) + \",\" + _bz.toFixed(3) + \") xz后(\" + st.mesh.position.x.toFixed(3) + \",\" + st.mesh.position.z.toFixed(3) + \") dx=\" + _gdx.toFixed(3) + \" dz=\" + _gdz.toFixed(3));\n      }\n    }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -2864,36 +2864,53 @@\n     const groups = TAIHU_V4_AXIS_FIX\n       ? [[6.0, -28, 4.0, 3], [-6.5, 15, 2.3, 2]]\n       : [[-21, -27, 3.1, 3], [17, 21, 2.3, 2]];\n+    this._group1Stones = []; // 第一组全部石引用+相对偏移，供整组同移\n     for (const [gx, gz, gs, n] of groups) {\n-      // 监工：主石(k=0)保持直立，孔轴才能朝溪心透景；横卧只落在配石上。回滚 AXIS_FIX=false → 原随机。\n       const layIdx = TAIHU_V4_AXIS_FIX && n > 1 ? 1 + Math.floor(rand() * (n - 1)) : Math.floor(rand() * n);\n       for (let k = 0; k < n; k++) {\n         const main = k === 0;\n-        const a = main ? 0 : rand() * Math.PI * 2;\n-        const d = main ? 0 : gs * (0.8 + rand() * 0.5);\n-        const s = main ? gs : gs * (0.5 + rand() * 0.15);\n-        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n+        const guestIdx = k - 1;\n+        const guestAngles = [Math.PI * 0.72, Math.PI * 1.28];\n+        const guestHFracs = [0.62, 0.45];\n+        const a = main ? 0 : (guestAngles[guestIdx] || Math.PI);\n+        const d = main ? 0 : gs * 0.62;\n+        const s = main ? gs : gs * 0.55;\n+        const h = main ? gs * 1.65 : gs * 1.65 * (guestHFracs[guestIdx] || 0.45);\n         const geo = main\n           ? taihuGeometry(rand() * 100, { stretch: 1.85, flareK: 0.5, waist: 0.56, holes: 1 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n-        const lean = 0.14 + rand() * 0.18;\n-        // 监工：有孔石一律直立/斜倚，不横卧——横卧 rotation.z=π/2 把孔轴(+X)翻成竖直(+Y)，近景无法透景，\n-        // 且横卧石不参与孔轴定向，诊断读到随机角（166.6° 即来源于此）。回滚 TAIHU_V4_HOLE_STAND=false → 原横卧。\n+        const lean = 0.16;\n+        const toMainX = main ? 0 : -Math.cos(a);\n+        const toMainZ = main ? 0 : -Math.sin(a);\n         const pose = (k === layIdx && !TAIHU_V4_HOLE_STAND) ? \"lay\"\n           : main ? null\n-          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };\n+          : { x: toMainZ * lean, z: -toMainX * lean };\n         placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);\n         const _obsEntry = { x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 };\n         obstacles.push(_obsEntry);\n         if (main && !this._mainStone) {\n-          // 监工：捕获第一组主石（gs 最大者）引用 + 碰撞圈 + 世界高/底宽，供相机取景搬石与重算湿度色\n           this._mainStone = _lastPlacedRock;\n           this._mainStoneObs = _obsEntry;\n           this._mainStoneH = h;\n           this._mainStoneS = s;\n         }\n+        const _sx = gx + Math.cos(a) * d, _sz = gz + Math.sin(a) * d;\n+        if (this._group1Stones.length < 3) this._group1Stones.push({ mesh: _lastPlacedRock, ox: _sx - gx, oz: _sz - gz, obs: _obsEntry, h });\n       }\n     }\n+    // ── 组群主客 summary ──\n+    if (this._group1Stones && this._group1Stones.length > 0) {\n+      const g0 = this._group1Stones[0];\n+      const parts = [];\n+      for (let gi = 0; gi < this._group1Stones.length; gi++) {\n+        const st = this._group1Stones[gi];\n+        const dist = Math.sqrt(st.ox * st.ox + st.oz * st.oz);\n+        parts.push(\"石\" + gi + \" h=\" + st.h.toFixed(2) + \" 偏移=(\" + st.ox.toFixed(2) + \",\" + st.oz.toFixed(2) + \") 距主=\" + dist.toFixed(2));\n+      }\n+      const guest0 = this._group1Stones[1], guest1 = this._group1Stones[2];\n+      const gapW = guest0 && guest1 ? Math.sqrt((guest0.ox - guest1.ox) ** 2 + (guest0.oz - guest1.oz) ** 2) : 0;\n+      console.log(\"[taihuGroupSummary] 第一组主客: 主h=\" + g0.h.toFixed(2) + \" 客间距>=\" + (this._group1Stones[1] ? Math.sqrt(this._group1Stones[1].ox ** 2 + this._group1Stones[1].oz ** 2).toFixed(2) : \"?\") + \" 谷宽=\" + gapW.toFixed(2) + \" | \" + parts.join(\" | \"));\n+    }\n     // ── 孔轴夹角 summary（监工：每块有孔石夹角数值 + 最大/平均，目标全部<30°）──\n     if (_holeAxisAngles.length > 0) {\n       const maxAng = Math.max(..._holeAxisAngles);\n@@ -2998,6 +3015,7 @@\n     }\n     const target = candidates[0].pos;\n     const gy = groundHeight(target.x, target.z);\n+    const originX = rock.position.x, originZ = rock.position.z;\n     rock.position.set(target.x, gy - 0.06 - stoneH / 3, target.z);\n     if (this._mainStoneObs) { this._mainStoneObs.x = target.x; this._mainStoneObs.z = target.z; }\n     // 孔轴沿两相机连线：局部 +X 经 rotation.y=θ 指向 (cosθ,0,-sinθ)，令其平行 (axisX,0,axisZ)\n@@ -3014,6 +3032,25 @@\n       if (CAM_AIM_SEAT_FIX) {\n         rock.position.y += (gy - CAM_AIM_SEAT_BURY) - bb0.min.y;\n         rock.updateWorldMatrix(true, false);\n+      }\n+    }\n+    // ── 整组同移：客石按同一delta平移并逐块Box3复算落座+obstacles同步 ──\n+    const _gdx = target.x - originX, _gdz = target.z - originZ;\n+    console.log(\"[taihuGroupMove] 捕获块数=\" + (this._group1Stones ? this._group1Stones.length : 0) + \" dx=\" + _gdx.toFixed(3) + \" dz=\" + _gdz.toFixed(3));\n+    if (this._group1Stones && this._group1Stones.length > 0) {\n+      for (let gi = 1; gi < this._group1Stones.length; gi++) {\n+        const st = this._group1Stones[gi];\n+        if (!st.mesh) continue;\n+        const _bx = st.mesh.position.x, _bz = st.mesh.position.z;\n+        st.mesh.position.x += _gdx;\n+        st.mesh.position.z += _gdz;\n+        const gyG = groundHeight(st.mesh.position.x, st.mesh.position.z);\n+        const bbG = new THREE.Box3().setFromObject(st.mesh);\n+        st.mesh.position.y += (gyG - CAM_AIM_SEAT_BURY) - bbG.min.y;\n+        st.mesh.updateWorldMatrix(true, false);\n+        if (st.obs) { st.obs.x = st.mesh.position.x; st.obs.z = st.mesh.position.z; }\n+        if (ROCK_WATER_RECOLOR) recolorByWater(st.mesh.geometry, st.mesh.matrixWorld);\n+        console.log(\"[taihuGroupMove] 客石\" + gi + \" xz前(\" + _bx.toFixed(3) + \",\" + _bz.toFixed(3) + \") xz后(\" + st.mesh.position.x.toFixed(3) + \",\" + st.mesh.position.z.toFixed(3) + \") dx=\" + _gdx.toFixed(3) + \" dz=\" + _gdz.toFixed(3));\n       }\n     }\n     // g26：搬石后刷新包围球，防 frustum 剔除用过期球（监工嫌疑③）\n",
+  "summary": "PLAN:\n1. 客石间距 gs*0.38→gs*0.62，留峡谷缝。\n2. _group1Stones 只 push 第一组（length<3 才 push），第二组不进数组。\n3. delta 真算：在 rock.position.set(target...) 之前捕获 originX/originZ，整组同移 dx/dz，summary 报数值与逐块前后 xz。\n4. 回滚：CAM_AIM_SEAT_FIX=false 还原 g26 下沉；ROCK_WATER_RECOLOR=false 关湿度分色。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g49 environment-g49-mxntuz6f(父本base=正式版g48,22:11:43Z evolve,22:12:34Z done,+43/-10只动environment.js,node--check过)监工核代码打回未晋升:1)整组同移是死代码——_calibrateMainStoneG25先rock.position.set(target.x,...,target.z),之后才算dx=target.x-rock.position.x,dz同理,dx=dz恒0,客石原地不动,主石仍单独搬走组群散架,正是本轮要修的缺陷;2)_group1Stones无条件push两组共5块石,非第一组3块,一旦delta修好第二组会被一起搬走;3)客石距d=0.38gs而客石s=0.55gs主石s=gs,客石中心埋进主石体内,无峡谷缝。确定性主客布局部分(角度0.72π/1.28π,高0.62/0.45,lean朝主石)保留。正式版仍g48:零悬空,全景+溪涧enclosed透景,主石bulky未过关形态等用户判定。环秀组合规矩不变:主峰统领客山拱揖,外合内分,峡谷幽谷,临水而立,零悬空与透空孔不回退。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改summary标签/只放宽判据/删allFinite。父本=environment-g49-mxntuz6f保留其确定性主客布局严禁回退到随机堆放,正式版g48全部落座/enclosed/链外tDiag修复保留。只动frontend/js/environment.js。补丁块<=4,每块SEARCH<=3行逐字唯一,禁反引号/模板串/console.log行进SEARCH,变量作用域自检,新增变量必须被引用。本轮只修g49三处硬伤缺一打回:1)delta真算:在rock.position.set(target...)之前捕获主石原位originX/originZ(或在_group1Stones[0]存原位x/z),整组同移dx=target.x-originX,dz=target.z-originZ,禁在set之后用target减rock.position;summary报[taihuGroupMove] dx/dz数值与每块客石移动前后xz,dx/dz不得为0。2)只捕获第一组:_group1Stones只push第一组3块(如length<3才push),第二组石不进数组不被搬;summary报捕获块数=3。3)客石间距d由gs*0.38改gs*0.62,留峡谷缝,角度/高比/lean不变。客石同delta平移后逐块Box3复算落座bboxMin.y=groundHeight-埋深,obstacles同步,recolorByWater保留。保留:tr系数0.72,scaleF封顶1.15/1.25,主石stretch1.85 waist0.56,enclosed逐孔summary+failN,hy质心,隧道中心xz插值,enlarge预估选档,p25落座,setIndex(cleanIndices),snowCrust cleanTris,BISECT,远山三层,水波纹,零悬空与透空孔不回退。自跑120秒报帧率+逐石soleGap+enclosed逐孔summary+组群summary+groupMove summary。",
+  "previewUrl": "/frontend/evo/environment-g50-mxo73hmz/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g49-mxntuz6f/tiger.html",
+  "createdAt": "2026-12-15T04:22:15.563Z",
+  "finishedAt": "2026-12-15T04:22:56.028Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 182389
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 47,
+      "removed": 10,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-15T04:25:37.995Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxo77tu0"
+  }
+}

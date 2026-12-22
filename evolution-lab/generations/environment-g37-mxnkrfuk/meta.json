@@ -1,0 +1,137 @@
+{
+  "genId": "environment-g37-mxnkrfuk",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 37,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T17:57:01.820Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T17:57:01.822Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T17:57:01.822Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T17:57:01.823Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T17:57:39.876Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T17:57:39.944Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T17:57:39.951Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 38053,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 69887,
+        "completion_tokens": 1746,
+        "total_tokens": 71633,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 5,
+      "groups": 5,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 并查集工具函数 `_keepLargestComponent` 加在 `surfaceNetsExtract` 之后（块外声明）。\n2. `taihuGeometryV4`：`surfaceNetsExtract` 产出 indices 后立即调用并查集，只保留最大连通分量三角形，console 报分量数/删除数/占比。\n3. `snowCrust`：tris 构建后同样调用并查集删浮空碎片。\n4. `_auditStoneSeats` pass0：废弃 soleGap/fakeSeat 门槛，改无条件 `delta=Math.min(0,(refY+stoneH*0.08)-p25)` 下沉；summary 报 cx/cz/sole/p25/stoneH/refY/p25目标/下沉量。\n5. 回滚：`TAIHU_V4_MONO=false` 还原几何参数；删 `_keepLargestComponent` 调用即回滚碎片删除；pass0 条件改回 `soleGap>0.02||fakeSeat` 即回滚落座。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  return { positions: new Float32Array(positions), indices };\n}\n\n/** 太湖石 V4：SDF 元球融合\n<<<REPLACE>>>\n  return { positions: new Float32Array(positions), indices };\n}\n\nfunction _keepLargestComponent(indices, label) {\n  if (!indices || indices.length < 6) return indices;\n  const parent = new Map();\n  function find(x) { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; }\n  function union(a, b) { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); }\n  for (let i = 0; i < indices.length; i++) { if (!parent.has(indices[i])) parent.set(indices[i], indices[i]); }\n  for (let i = 0; i < indices.length; i += 3) { union(indices[i], indices[i + 1]); union(indices[i + 1], indices[i + 2]); }\n  const compCount = new Map();\n  for (const v of parent.keys()) { const r = find(v); compCount.set(r, (compCount.get(r) || 0) + 1); }\n  let maxComp = -1, maxVerts = 0;\n  for (const [r, cnt] of compCount) { if (cnt > maxVerts) { maxVerts = cnt; maxComp = r; } }\n  const totalTris = indices.length / 3;\n  const kept = [];\n  let removedTris = 0;\n  for (let i = 0; i < indices.length; i += 3) {\n    if (find(indices[i]) === maxComp) { kept.push(indices[i], indices[i + 1], indices[i + 2]); }\n    else { removedTris += 3; }\n  }\n  const keptTris = kept.length / 3;\n  console.log(\"[keepLargestComp] \" + label + \" 分量数=\" + compCount.size + \" 删除三角形=\" + removedTris + \"/\" + totalTris + \" 最大分量占比=\" + (keptTris / Math.max(totalTris, 1) * 100).toFixed(1) + \"%\");\n  return kept;\n}\n\n/** 太湖石 V4：SDF 元球融合\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  const { positions: gridPos, indices } = surfaceNetsExtract(grid, N);\n  if (!gridPos.length || !indices.length) {\n    return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK }); // 退化兜底\n  }\n\n  // ── 格点坐标 → 世界坐标 + 窝洞凹陷量 ──\n<<<REPLACE>>>\n  const { positions: gridPos, indices } = surfaceNetsExtract(grid, N);\n  if (!gridPos.length || !indices.length) {\n    return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK }); // 退化兜底\n  }\n\n  const cleanIndices = _keepLargestComponent(indices, \"taihuV4_seed\" + seed.toFixed(1));\n  if (!cleanIndices.length) {\n    return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n  }\n\n  // ── 格点坐标 → 世界坐标 + 窝洞凹陷量 ──\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n  if (!tris.length) { geo.userData.snowFrac = null; return null; }\n  const sg = new THREE.BufferGeometry();\n  sg.setAttribute(\"position\", new THREE.BufferAttribute(verts, 3));\n  sg.setIndex(tris);\n  sg.computeVertexNormals();\n  return sg;\n<<<REPLACE>>>\n  if (!tris.length) { geo.userData.snowFrac = null; return null; }\n  const cleanTris = _keepLargestComponent(tris, \"snowCrust\");\n  if (!cleanTris.length) { geo.userData.snowFrac = null; return null; }\n  const sg = new THREE.BufferGeometry();\n  sg.setAttribute(\"position\", new THREE.BufferAttribute(verts, 3));\n  sg.setIndex(cleanTris);\n  sg.computeVertexNormals();\n  return sg;\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n        // ── 下沉条件：soleGap>0.02 || fakeSeat（监工：占比<2%或跨度<石宽30%）──\n        if (pass === 0 && (soleGap > 0.02 || fakeSeat)) {\n          if (fakeSeat) {\n            // fakeSeat下沉量=使p25降到中心terrainY+石高*0.18与sole降到refY-0.085两者取更深\n            const targetP25 = refY + stoneH * 0.18;\n            delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n          } else {\n            delta = (refY - 0.085) - sole;\n          }\n<<<REPLACE>>>\n        // ── 无条件p25落座（监工：废弃fakeSeat/soleGap门槛，每块石都检查p25是否高于refY+石高8%）──\n        if (pass === 0) {\n          const targetP25 = refY + stoneH * 0.08;\n          delta = Math.min(0, targetP25 - p25);\n<<<END>>>\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\n            + \" terrainY=\" + refY.toFixed(3) + \" soleGap=\" + soleGap.toFixed(3)\n            + \" 下沉量=\" + delta.toFixed(3) + \" fakeSeat=\" + (fakeSeat ? \"Y\" : \"N\")\n            + \" 识别=\" + (meta ? meta.reason : \"?\"));\n<<<REPLACE>>>\n            + \" stoneH=\" + stoneH.toFixed(3)\n            + \" terrainY=\" + refY.toFixed(3) + \" soleGap=\" + soleGap.toFixed(3)\n            + \" p25目标=\" + (refY + stoneH * 0.08).toFixed(3)\n            + \" 下沉量=\" + delta.toFixed(3)\n            + \" 识别=\" + (meta ? meta.reason : \"?\"));\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -856,6 +856,29 @@\n   }\n \n   return { positions: new Float32Array(positions), indices };\n+}\n+\n+function _keepLargestComponent(indices, label) {\n+  if (!indices || indices.length < 6) return indices;\n+  const parent = new Map();\n+  function find(x) { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; }\n+  function union(a, b) { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); }\n+  for (let i = 0; i < indices.length; i++) { if (!parent.has(indices[i])) parent.set(indices[i], indices[i]); }\n+  for (let i = 0; i < indices.length; i += 3) { union(indices[i], indices[i + 1]); union(indices[i + 1], indices[i + 2]); }\n+  const compCount = new Map();\n+  for (const v of parent.keys()) { const r = find(v); compCount.set(r, (compCount.get(r) || 0) + 1); }\n+  let maxComp = -1, maxVerts = 0;\n+  for (const [r, cnt] of compCount) { if (cnt > maxVerts) { maxVerts = cnt; maxComp = r; } }\n+  const totalTris = indices.length / 3;\n+  const kept = [];\n+  let removedTris = 0;\n+  for (let i = 0; i < indices.length; i += 3) {\n+    if (find(indices[i]) === maxComp) { kept.push(indices[i], indices[i + 1], indices[i + 2]); }\n+    else { removedTris += 3; }\n+  }\n+  const keptTris = kept.length / 3;\n+  console.log(\"[keepLargestComp] \" + label + \" 分量数=\" + compCount.size + \" 删除三角形=\" + removedTris + \"/\" + totalTris + \" 最大分量占比=\" + (keptTris / Math.max(totalTris, 1) * 100).toFixed(1) + \"%\");\n+  return kept;\n }\n \n /** 太湖石 V4：SDF 元球融合 + 元胞侵蚀 + Surface Nets 等值面提取。\n@@ -1054,6 +1077,11 @@\n     return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK }); // 退化兜底\n   }\n \n+  const cleanIndices = _keepLargestComponent(indices, \"taihuV4_seed\" + seed.toFixed(1));\n+  if (!cleanIndices.length) {\n+    return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });\n+  }\n+\n   // ── 格点坐标 → 世界坐标 + 窝洞凹陷量 ──\n   const vCount = gridPos.length / 3;\n   const posAttr = new Float32Array(gridPos.length);\n@@ -1532,9 +1560,11 @@\n     if (ok[a] && ok[b] && ok[c]) tris.push(a, b, c);\n   }\n   if (!tris.length) { geo.userData.snowFrac = null; return null; }\n+  const cleanTris = _keepLargestComponent(tris, \"snowCrust\");\n+  if (!cleanTris.length) { geo.userData.snowFrac = null; return null; }\n   const sg = new THREE.BufferGeometry();\n   sg.setAttribute(\"position\", new THREE.BufferAttribute(verts, 3));\n-  sg.setIndex(tris);\n+  sg.setIndex(cleanTris);\n   sg.computeVertexNormals();\n   return sg;\n }\n@@ -2900,15 +2930,10 @@\n         const p25 = ysAllP[Math.min(ysAllP.length - 1, Math.floor((ysAllP.length - 1) * 0.25))];\n         const stoneH = bbC.max.y - bbC.min.y;\n         let delta = 0;\n-        // ── 下沉条件：soleGap>0.02 || fakeSeat（监工：占比<2%或跨度<石宽30%）──\n-        if (pass === 0 && (soleGap > 0.02 || fakeSeat)) {\n-          if (fakeSeat) {\n-            // fakeSeat下沉量=使p25降到中心terrainY+石高*0.18与sole降到refY-0.085两者取更深\n-            const targetP25 = refY + stoneH * 0.18;\n-            delta = Math.min((refY - 0.085) - sole, targetP25 - p25);\n-          } else {\n-            delta = (refY - 0.085) - sole;\n-          }\n+        // ── 无条件p25落座（监工：废弃fakeSeat/soleGap门槛，每块石都检查p25是否高于refY+石高8%）──\n+        if (pass === 0) {\n+          const targetP25 = refY + stoneH * 0.08;\n+          delta = Math.min(0, targetP25 - p25);\n           mesh.position.y += delta;\n           mesh.updateWorldMatrix(true, false);\n           mesh.geometry.computeBoundingSphere();\n@@ -2922,8 +2947,10 @@\n             + \" sole=\" + sole.toFixed(3) + \" p25=\" + p25.toFixed(3)\n             + \" 接触占比=\" + (contactRatio * 100).toFixed(1) + \"%\"\n             + \" 跨度=\" + spanMax.toFixed(3) + \" 石宽=\" + stoneW.toFixed(3)\n+            + \" stoneH=\" + stoneH.toFixed(3)\n             + \" terrainY=\" + refY.toFixed(3) + \" soleGap=\" + soleGap.toFixed(3)\n-            + \" 下沉量=\" + delta.toFixed(3) + \" fakeSeat=\" + (fakeSeat ? \"Y\" : \"N\")\n+            + \" p25目标=\" + (refY + stoneH * 0.08).toFixed(3)\n+            + \" 下沉量=\" + delta.toFixed(3)\n             + \" 识别=\" + (meta ? meta.reason : \"?\"));\n         }\n \n",
+  "summary": "PLAN:\n1. 并查集工具函数 `_keepLargestComponent` 加在 `surfaceNetsExtract` 之后（块外声明）。\n2. `taihuGeometryV4`：`surfaceNetsExtract` 产出 indices 后立即调用并查集，只保留最大连通分量三角形，console 报分量数/删除数/占比。\n3. `snowCrust`：tris 构建后同样调用并查集删浮空碎片。\n4. `_auditStoneSeats` pass0：废弃 soleGap/fakeSeat 门槛，改无条件 `delta=Math.min(0,(refY+stoneH*0.08)-p25)` 下沉；summary 报 cx/cz/sole/p25/stoneH/refY/p25目标/下沉量。\n5. 回滚：`TAIHU_V4_MONO=false` 还原几何参数；删 `_keepLargestComponent` 调用即回滚碎片删除；pass0 条件改回 `soleGap>0.02||fakeSeat` 即回滚落座。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g36(environment-g36-mxnk8tcb)已晋升正式画境(backup mxnkocpv)但画面不过,截图environment-g36-acc1/acc2.jpg:左前景3-4石整块浮空影子分离、顶部石簇浮空、溪涧视角主石上方石板整块浮在空中、右侧柱石浮空、主孔未见透景,与g35无异。监工核控制台逐石summary定位判据失效:接触占比10.8-19.6%、跨度68-91%石宽、fakeSeat全N、下沉量全0.000(mesh_26接触11.4%跨度0.987/石宽1.443、mesh_28接触19.6%、mesh_30接触10.8%跨度1.081/1.457)。根因:sole是5%分位,sole+0.15带内必然有>10%顶点且跨度宽,占比<2%或跨度<30%石宽的fakeSeat判据数学上永不触发。p25与terrainY差:mesh_26 p25=1.000 terrainY=0.747差0.253、mesh_30差0.325、mesh_34差0.246,可见石身底远高于地面。父本base=正式版g36。禁g30为父本。",
+  "notes": "监工最高优先级,覆盖诊断卡颜色话题,禁止颜色-only/只改阈值/只改summary标签/只调fakeSeat阈值。只动frontend/js/environment.js,保留taihuGround116/this._groundMesh/delta提升声明/中心单点探针/ROCK_BODY_SEAT/远山三层/WATER_PHASE_WRAP/回滚,不碰竹子老虎。补丁块<=5,SEARCH<=4行逐字唯一,禁反引号/模板串/console.log行进SEARCH,新逻辑只放REPLACE侧,块外引用变量块外声明。核心改动两件,缺一打回:①废弃fakeSeat判据下沉,改无条件p25落座目标:_auditStoneSeats pass0每块石 delta=Math.min(0,(refY+stoneH*0.08)-p25),即p25高于中心terrainY+石高8%就下沉到该目标,不再以soleGap/fakeSeat为门槛;逐石summary报cx/cz/sole/p25/stoneH/refY/p25目标/下沉量。②删浮空碎片:taihuGeometryV4在surfaceNetsExtract产出indices后(建geo前或setIndex前)用并查集按indices求连通分量,只保留最大分量的三角形,其余分量三角形全部删除,console报每块石分量数/删除三角形数/最大分量占比;snowCrust同样只保留最大连通分量三角形(雪壳碎片是主石上方浮空石板嫌疑)。主孔>=0.35石高朝双相机真透景禁环面雪不封孔,下沉不埋孔。自跑正式画境>=120秒零新报错,报帧率+逐石summary+分量删除数,不建测试网页。",
+  "previewUrl": "/frontend/evo/environment-g37-mxnkrfuk/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-14T17:57:01.820Z",
+  "finishedAt": "2026-12-14T17:57:39.951Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 156332
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 38,
+      "removed": 11,
+      "newFile": false
+    }
+  ]
+}

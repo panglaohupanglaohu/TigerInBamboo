@@ -1,0 +1,17 @@
+{
+  "src/procgen/landscape/connected-water.js": {
+    "source": "01-wet-min",
+    "response": "chatcmpl-c7c43926d6204f8bb55309e2",
+    "sha256": "2536f2e7a797d446b0282d828622c68f2b826473e61c72a8c0c8491ace57c379"
+  },
+  "src/procgen/landscape/shoreline.js": {
+    "source": "01-loops-min",
+    "response": "chatcmpl-a2aebc8eb4594a61ba80b100",
+    "sha256": "31ce60e56bfbaa8505eabce191594a61e75f2254c1573a4ef1c7870bb1d91771"
+  },
+  "tests/landscape-water.test.mjs": {
+    "source": "01-test-water-r1",
+    "response": "chatcmpl-97d879dca9044226b2a5e6ae",
+    "sha256": "b0accc894aa3b2093caa501f8abc66630adcc887c6b62b76029ed2059cad83c0"
+  }
+}

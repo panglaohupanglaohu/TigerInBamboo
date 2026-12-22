@@ -1,0 +1,170 @@
+{
+  "genId": "tiger-skin-g52-mxx3z31d",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-7",
+  "gen": 52,
+  "parent": "tiger-skin-g47-mxm46e3m",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T10:04:46.753Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T10:04:46.756Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T10:04:46.757Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T10:04:46.757Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T10:04:46.758Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T10:17:01.662Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T10:17:01.694Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T10:17:01.698Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 734903,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 12182,
+        "prompt_tokens": 29790,
+        "total_tokens": 41972,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 13,
+      "groups": 13,
+      "reasoning_chars": 24113,
+      "base": "fresh",
+      "raw": "PLAN\n1) candidate only，不晋升；仅改 frontend/assets/swampTiger/tigerSkinV3.js 的 V3 可见尾链与腿 IK 驱动。\n2) 故障证据：尾 sway 仅由全局 t 正弦决定，与躯干角速度解耦；每帧 new Euler/Vector3 造成 GC 抖动。\n3) 最小改动：尾改为弹簧-阻尼+行波（近端刚、远端软），目标耦合 bodyD 的 Y 角速度，情绪参数交叉淡入。\n4) 零分配：模块级复用 _e/_v3a/_v3b/_q2/_q3/_legE/_legM 及 aim/solve 临时量，替换尾与腿循环内的 new。\n5) 回滚：URL 带 ?tiger=notailfix 时 TAIL_FIX_ON=false，尾退回原正弦直驱分支。\n6) 验收待实测：等两虎 V3 加载后查转向过冲、停下衰减、侧面连续帧行波延迟与 performance 面板分配。\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n<<<REPLACE>>>\nconst GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n// 回滚开关：URL 带 ?tiger=notailfix 时，尾弹簧-阻尼/行波/情绪交叉淡入退回原纯时间正弦直驱\nconst TAIL_FIX_ON = !(typeof location !== 'undefined' && /tiger=notailfix/.test(location.search || ''));\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n<<<REPLACE>>>\nconst _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\nconst _e = new THREE.Euler(), _v3a = new THREE.Vector3(), _v3b = new THREE.Vector3();\nconst _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();\nconst _legE = new THREE.Vector3(), _legM = new THREE.Matrix4();\nconst _solA = new THREE.Vector3(), _solB = new THREE.Vector3(), _solC = new THREE.Vector3();\nconst _aimQ = new THREE.Quaternion(), _aimRq = new THREE.Quaternion(), _aimOne = new THREE.Vector3(1, 1, 1);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const restDir = _aimV.set(0, 1, 0).transformDirection(rest);\n  const rq = new THREE.Quaternion().setFromRotationMatrix(rest);\n  const dir = _aimV2.copy(to).sub(from);\n<<<REPLACE>>>\n  const restDir = _aimV.set(0, 1, 0).transformDirection(rest);\n  _aimRq.setFromRotationMatrix(rest);\n  const dir = _aimV2.copy(to).sub(from);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  let q;\n  if (dot < -0.9995) {\n    // 反平行：setFromUnitVectors 的旋转轴在此处不确定，帧间抖动即 180° 翻转（背脊竖黑片/白碎片的成因）\n    _aimX.set(Math.abs(restDir.y) < 0.9 ? 0 : 1, Math.abs(restDir.y) < 0.9 ? 1 : 0, 0);\n    _aimY.crossVectors(restDir, _aimX).normalize();\n    _aimZ.crossVectors(restDir, _aimY).normalize();\n    _aimM.makeBasis(_aimY, _aimZ, restDir.clone().negate());\n    q = new THREE.Quaternion().setFromRotationMatrix(_aimM);\n  } else {\n    q = new THREE.Quaternion().setFromUnitVectors(restDir, dir);\n  }\n  if (RIG_FIX_ON) {\n    // 摆角限幅：只削奇异点附近的突变，正常步态（<83°）不受影响\n    const ang = 2 * Math.acos(THREE.MathUtils.clamp(Math.abs(q.w), -1, 1));\n    if (ang > AIM_MAX) q.slerp(_IDENT_Q, 1 - AIM_MAX / ang);\n  }\n  return out.compose(from, q.multiply(rq), new THREE.Vector3(1, 1, 1));\n<<<REPLACE>>>\n  if (dot < -0.9995) {\n    // 反平行：setFromUnitVectors 的旋转轴在此处不确定，帧间抖动即 180° 翻转（背脊竖黑片/白碎片的成因）\n    _aimX.set(Math.abs(restDir.y) < 0.9 ? 0 : 1, Math.abs(restDir.y) < 0.9 ? 1 : 0, 0);\n    _aimY.crossVectors(restDir, _aimX).normalize();\n    _aimZ.crossVectors(restDir, _aimY).normalize();\n    _aimM.makeBasis(_aimY, _aimZ, _aimX.copy(restDir).negate());\n    _aimQ.setFromRotationMatrix(_aimM);\n  } else {\n    _aimQ.setFromUnitVectors(restDir, dir);\n  }\n  if (RIG_FIX_ON) {\n    // 摆角限幅：只削奇异点附近的突变，正常步态（<83°）不受影响\n    const ang = 2 * Math.acos(THREE.MathUtils.clamp(Math.abs(_aimQ.w), -1, 1));\n    if (ang > AIM_MAX) _aimQ.slerp(_IDENT_Q, 1 - AIM_MAX / ang);\n  }\n  return out.compose(from, _aimQ.multiply(_aimRq), _aimOne);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const d0 = _v.copy(T).sub(S); let d = d0.length();\n<<<REPLACE>>>\n  const d0 = _solA.copy(T).sub(S); let d = d0.length();\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const u = d0.clone().multiplyScalar(1 / d);\n<<<REPLACE>>>\n  const u = _solB.copy(d0).multiplyScalar(1 / d);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const v = pole.clone().addScaledVector(u, -pole.dot(u));\n<<<REPLACE>>>\n  const v = _solC.copy(pole).addScaledVector(u, -pole.dot(u));\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0,\n<<<REPLACE>>>\n  const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0,\n    tailPos: new Float32Array(8), tailVel: new Float32Array(8), tailAmp: 0.10, tailFreq: 1.6, tailPhase: 2.2, tailLift0: 0, tailLift1: 0, tailTip: 0, tailBase: 0.3, tailYaw: 0, tailYawRate: 0, tailYawInit: false,\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n<<<REPLACE>>>\n  const TAIL_MOODS = {\n    relaxed: { amp: 0.10, freq: 1.6, phase: 2.2, lift0: 0, lift1: 0, tip: 0, base: 0.3 },\n    calm: { amp: 0.05, freq: 1.1, phase: 2.0, lift0: 0, lift1: 0, tip: 0, base: 0.0 },\n    irritated: { amp: 0.32, freq: 6.5, phase: 3.2, lift0: 0.22, lift1: 0, tip: 0, base: 0.25 },\n    ready: { amp: 0.25, freq: 18, phase: 0, lift0: 0.24, lift1: 0.05, tip: 1, base: 0 },\n  };\n  const drive = (dt, t) => {\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n      if (GROW_FIX_ON) {\n        const maxReach = 0.97 * (L.L1 + L.L2);\n        const toT = target.clone().sub(S);\n        const dT = toT.length();\n        if (Number.isFinite(dT) && dT > maxReach) target.copy(S).addScaledVector(toT, maxReach / dT);\n      }\n<<<REPLACE>>>\n      if (GROW_FIX_ON) {\n        const maxReach = 0.97 * (L.L1 + L.L2);\n        const toT = _v3a.copy(target).sub(S);\n        const dT = toT.length();\n        if (Number.isFinite(dT) && dT > maxReach) target.copy(S).addScaledVector(toT, maxReach / dT);\n      }\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n      let cPos = target.clone().add(cOff);\n      const reach = 0.985 * (L.L1 + L.L2), dist = cPos.distanceTo(S);\n      if (dist > reach) { const pull = cPos.clone().sub(S).multiplyScalar(reach / dist).add(S).sub(cPos); cPos.add(pull); target.add(pull); }\n      const pole = new THREE.Vector3(0, 0, L.fore ? -1 : 1).applyQuaternion(yawQ);\n      const E = solveTwoBone(S, cPos, L.L1, L.L2, pole, new THREE.Vector3());\n<<<REPLACE>>>\n      const cPos = _v3b.copy(target).add(cOff);\n      const reach = 0.985 * (L.L1 + L.L2), dist = cPos.distanceTo(S);\n      if (dist > reach) { _v3a.copy(cPos).sub(S).multiplyScalar(reach / dist).add(S).sub(cPos); cPos.add(_v3a); target.add(_v3a); }\n      const pole = _v3a.set(0, 0, L.fore ? -1 : 1).applyQuaternion(yawQ);\n      const E = solveTwoBone(S, cPos, L.L1, L.L2, pole, _legE);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n      const curl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 0.9 : 0.6) * sw);\n      setBoneTigerLocal(bones[L.paw], inv, new THREE.Matrix4().compose(target, yawQ.clone().multiply(curl).multiply(new THREE.Quaternion().setFromRotationMatrix(rest[L.paw])), new THREE.Vector3(1, 1, 1)));\n<<<REPLACE>>>\n      _q.setFromAxisAngle(_aimX.set(1, 0, 0), (L.fore ? 0.9 : 0.6) * sw);\n      setBoneTigerLocal(bones[L.paw], inv, _legM.compose(target, _q2.copy(yawQ).multiply(_q).multiply(_q3.setFromRotationMatrix(rest[L.paw])), _aimOne));\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n    // ---- tail: hang + old tail motion + mood ----\n    const m = state.mood, mt = state.moodT;\n    for (let i = 0; i < 8; i++) {\n      const u = i / 7, b = bones[`tail${i}`];\n      if (!b) continue;\n      let bend = TAIL_HANG[i], sway = 0, lift = 0;\n      const old = oldTail[i];\n      if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) sway += oz; if (Number.isFinite(oy)) sway += oy; }\n      if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) sway += oldTailRoot.rotation.z * 0.5;\n      if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);\n      else if (m === 'calm') sway += 0.05 * Math.sin(t * 1.1 - u * 2) * u;\n      else if (m === 'irritated') { // horizontal whip left-right\n        lift = i < 4 ? 0.22 : 0; sway += 0.32 * Math.sin(t * 6.5 - u * 3.2) * (0.25 + u);\n      } else if (m === 'ready') { // horizontal, only the end twitching\n        lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0);\n      }\n      if (!Number.isFinite(sway)) sway = 0;\n      b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n    }\n    bones.tail0?.updateMatrixWorld(true);\n<<<REPLACE>>>\n    // ---- tail: hang + old tail motion + mood ----\n    // TAIL_FIX_ON：弹簧-阻尼行波 + 情绪参数交叉淡入 + 躯干角速度耦合；?tiger=notailfix 退回下方旧正弦直驱\n    const m = state.mood;\n    if (TAIL_FIX_ON) {\n      const tm = TAIL_MOODS[m] || TAIL_MOODS.relaxed;\n      const bk = Math.min(1, (dt || 0) * 4);\n      state.tailAmp += (tm.amp - state.tailAmp) * bk;\n      state.tailFreq += (tm.freq - state.tailFreq) * bk;\n      state.tailPhase += (tm.phase - state.tailPhase) * bk;\n      state.tailLift0 += (tm.lift0 - state.tailLift0) * bk;\n      state.tailLift1 += (tm.lift1 - state.tailLift1) * bk;\n      state.tailTip += (tm.tip - state.tailTip) * bk;\n      state.tailBase += (tm.base - state.tailBase) * bk;\n      _q.setFromRotationMatrix(bodyD);\n      const yaw = Math.atan2(2 * (_q.w * _q.y + _q.x * _q.z), 1 - 2 * (_q.y * _q.y + _q.z * _q.z));\n      if (!state.tailYawInit) { state.tailYaw = yaw; state.tailYawInit = true; state.tailYawRate = 0; }\n      else if (dt > 1e-4) {\n        let dyaw = yaw - state.tailYaw;\n        if (dyaw > Math.PI) dyaw -= Math.PI * 2; else if (dyaw < -Math.PI) dyaw += Math.PI * 2;\n        const raw = THREE.MathUtils.clamp(dyaw / dt, -2, 2);\n        state.tailYawRate += (raw - state.tailYawRate) * Math.min(1, dt * 6);\n        state.tailYaw = yaw;\n      }\n      const sdt = dt > 1e-4 ? dt : 0.016;\n      for (let i = 0; i < 8; i++) {\n        const u = i / 7, b = bones[`tail${i}`];\n        if (!b) continue;\n        let oldSway = 0;\n        const old = oldTail[i];\n        if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) oldSway += oz; if (Number.isFinite(oy)) oldSway += oy; }\n        if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) oldSway += oldTailRoot.rotation.z * 0.5;\n        const shape = (1 - state.tailTip) * (state.tailBase + u) + state.tailTip * (u > 0.7 ? (u - 0.7) / 0.3 : 0);\n        let tgt = state.tailAmp * Math.sin(t * state.tailFreq - u * state.tailPhase) * shape - state.tailYawRate * 0.6 * (0.2 + u) + oldSway;\n        tgt = THREE.MathUtils.clamp(Number.isFinite(tgt) ? tgt : 0, -0.7, 0.7);\n        const lift = i < 4 ? state.tailLift0 : state.tailLift1;\n        const k = 20 - 11 * u, c = 2 * Math.sqrt(k) * 0.65;\n        state.tailVel[i] += (k * (tgt - state.tailPos[i]) - c * state.tailVel[i]) * sdt;\n        state.tailPos[i] += state.tailVel[i] * sdt;\n        if (!Number.isFinite(state.tailPos[i])) { state.tailPos[i] = tgt; state.tailVel[i] = 0; }\n        b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(_e.set(TAIL_HANG[i] + lift, 0, state.tailPos[i])));\n      }\n    } else {\n      for (let i = 0; i < 8; i++) {\n        const u = i / 7, b = bones[`tail${i}`];\n        if (!b) continue;\n        let bend = TAIL_HANG[i], sway = 0, lift = 0;\n        const old = oldTail[i];\n        if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) sway += oz; if (Number.isFinite(oy)) sway += oy; }\n        if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) sway += oldTailRoot.rotation.z * 0.5;\n        if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);\n        else if (m === 'calm') sway += 0.05 * Math.sin(t * 1.1 - u * 2) * u;\n        else if (m === 'irritated') { lift = i < 4 ? 0.22 : 0; sway += 0.32 * Math.sin(t * 6.5 - u * 3.2) * (0.25 + u); }\n        else if (m === 'ready') { lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0); }\n        if (!Number.isFinite(sway)) sway = 0;\n        b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(_e.set(bend + lift, 0, sway)));\n      }\n    }\n    bones.tail0?.updateMatrixWorld(true);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -53,6 +53,8 @@\n const GROW_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogrowfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=nogaitfix 时，本轮\"步态高频传入躯干\"修复（缓动放慢/体型缩放/over 低通）全部关闭\n const GAIT_FIX_ON = !(typeof location !== 'undefined' && /tiger=nogaitfix/.test(location.search || ''));\n+// 回滚开关：URL 带 ?tiger=notailfix 时，尾弹簧-阻尼/行波/情绪交叉淡入退回原纯时间正弦直驱\n+const TAIL_FIX_ON = !(typeof location !== 'undefined' && /tiger=notailfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=noheadfix 时，本轮\"头颈坐标系\"修复（body 相对头增量 + 注视俯仰生效 + 翻头守卫 + 遥测）全部关闭\n const HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=nosolefix 时，本轮\"母虎悬空\"修复（V3 足骨 rest 基线误差剥离 + 旧足节点世界矩阵现算）全部关闭\n@@ -63,6 +65,11 @@\n const DT_MAX = 0.05;\n \n const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();\n+const _e = new THREE.Euler(), _v3a = new THREE.Vector3(), _v3b = new THREE.Vector3();\n+const _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();\n+const _legE = new THREE.Vector3(), _legM = new THREE.Matrix4();\n+const _solA = new THREE.Vector3(), _solB = new THREE.Vector3(), _solC = new THREE.Vector3();\n+const _aimQ = new THREE.Quaternion(), _aimRq = new THREE.Quaternion(), _aimOne = new THREE.Vector3(1, 1, 1);\n const _aimV = new THREE.Vector3(), _aimV2 = new THREE.Vector3(), _aimX = new THREE.Vector3(), _aimY = new THREE.Vector3(), _aimZ = new THREE.Vector3(), _aimM = new THREE.Matrix4();\n const _IDENT_Q = new THREE.Quaternion();\n const _gm = new THREE.Matrix4();\n@@ -371,43 +378,42 @@\n   // 缺 rest/from/to 守卫：退回单位阵，避免 transformDirection(undefined) 抛异常\n   if (!rest || !from || !to) { out.identity(); return out; }\n   const restDir = _aimV.set(0, 1, 0).transformDirection(rest);\n-  const rq = new THREE.Quaternion().setFromRotationMatrix(rest);\n+  _aimRq.setFromRotationMatrix(rest);\n   const dir = _aimV2.copy(to).sub(from);\n   const len = dir.length();\n   // 退化守卫：from==to 时 normalize(0) 会把 NaN 灌进整条骨骼链 → 网格碎成黑/白片\n   if (!Number.isFinite(len) || len < 1e-5) { out.copy(rest); return out; }\n   dir.multiplyScalar(1 / len);\n   const dot = THREE.MathUtils.clamp(restDir.dot(dir), -1, 1);\n-  let q;\n   if (dot < -0.9995) {\n     // 反平行：setFromUnitVectors 的旋转轴在此处不确定，帧间抖动即 180° 翻转（背脊竖黑片/白碎片的成因）\n     _aimX.set(Math.abs(restDir.y) < 0.9 ? 0 : 1, Math.abs(restDir.y) < 0.9 ? 1 : 0, 0);\n     _aimY.crossVectors(restDir, _aimX).normalize();\n     _aimZ.crossVectors(restDir, _aimY).normalize();\n-    _aimM.makeBasis(_aimY, _aimZ, restDir.clone().negate());\n-    q = new THREE.Quaternion().setFromRotationMatrix(_aimM);\n+    _aimM.makeBasis(_aimY, _aimZ, _aimX.copy(restDir).negate());\n+    _aimQ.setFromRotationMatrix(_aimM);\n   } else {\n-    q = new THREE.Quaternion().setFromUnitVectors(restDir, dir);\n+    _aimQ.setFromUnitVectors(restDir, dir);\n   }\n   if (RIG_FIX_ON) {\n     // 摆角限幅：只削奇异点附近的突变，正常步态（<83°）不受影响\n-    const ang = 2 * Math.acos(THREE.MathUtils.clamp(Math.abs(q.w), -1, 1));\n-    if (ang > AIM_MAX) q.slerp(_IDENT_Q, 1 - AIM_MAX / ang);\n+    const ang = 2 * Math.acos(THREE.MathUtils.clamp(Math.abs(_aimQ.w), -1, 1));\n+    if (ang > AIM_MAX) _aimQ.slerp(_IDENT_Q, 1 - AIM_MAX / ang);\n   }\n-  return out.compose(from, q.multiply(rq), new THREE.Vector3(1, 1, 1));\n+  return out.compose(from, _aimQ.multiply(_aimRq), _aimOne);\n }\n \n function solveTwoBone(S, T, L1, L2, pole, outJoint) {\n-  const d0 = _v.copy(T).sub(S); let d = d0.length();\n+  const d0 = _solA.copy(T).sub(S); let d = d0.length();\n   // 退化守卫：肩点与落点重合时 u=normalize(0)=0，整条腿骨骼变 NaN → 四肢消失/碎片\n   if (!Number.isFinite(d) || d < 1e-5) {\n     const u0 = _aimV.set(0, -1, 0);\n     return outJoint.copy(S).addScaledVector(u0, L1 * 0.5);\n   }\n-  const u = d0.clone().multiplyScalar(1 / d);\n+  const u = _solB.copy(d0).multiplyScalar(1 / d);\n   d = Math.min(Math.max(d, Math.abs(L1 - L2) + 1e-3), L1 + L2 - 1e-4);\n   const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));\n-  const v = pole.clone().addScaledVector(u, -pole.dot(u));\n+  const v = _solC.copy(pole).addScaledVector(u, -pole.dot(u));\n   const vl = v.length();\n   // pole 与骨轴平行时 v 退化为零向量：改用稳定正交基，避免肘/膝翻转\n   if (vl < 1e-4) {\n@@ -688,6 +694,7 @@\n   }\n \n   const state = { mood: 'relaxed', moodT: 0, look: 0, lookTarget: 0, lookT: 0, earT: [0, 0], earFlick: [0, 0], still: 0,\n+    tailPos: new Float32Array(8), tailVel: new Float32Array(8), tailAmp: 0.10, tailFreq: 1.6, tailPhase: 2.2, tailLift0: 0, tailLift1: 0, tailTip: 0, tailBase: 0.3, tailYaw: 0, tailYawRate: 0, tailYawInit: false,\n     // 眼：眨眼状态机 + 注视残差（回滚：EYE_ON=false 即整块失效）\n     blinkPhase: 'idle', blinkV: 0, blinkT: 1.4, gaze: new THREE.Vector2(0, 0), headYaw: 0 };\n   // guard 计数暴露给监工长跑验收：tiger.userData.tigerV3.guard 读数应为 0 或个位数\n@@ -718,6 +725,12 @@\n   const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n   tiger.userData.tigerV3 = api;\n \n+  const TAIL_MOODS = {\n+    relaxed: { amp: 0.10, freq: 1.6, phase: 2.2, lift0: 0, lift1: 0, tip: 0, base: 0.3 },\n+    calm: { amp: 0.05, freq: 1.1, phase: 2.0, lift0: 0, lift1: 0, tip: 0, base: 0.0 },\n+    irritated: { amp: 0.32, freq: 6.5, phase: 3.2, lift0: 0.22, lift1: 0, tip: 0, base: 0.25 },\n+    ready: { amp: 0.25, freq: 18, phase: 0, lift0: 0.24, lift1: 0.05, tip: 1, base: 0 },\n+  };\n   const drive = (dt, t) => {\n     // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n     dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n@@ -1101,39 +1114,77 @@\n       // 上限与 over 计算一致取 0.97*(L1+L2)，直接落到 target 本身。\n       if (GROW_FIX_ON) {\n         const maxReach = 0.97 * (L.L1 + L.L2);\n-        const toT = target.clone().sub(S);\n+        const toT = _v3a.copy(target).sub(S);\n         const dT = toT.length();\n         if (Number.isFinite(dT) && dT > maxReach) target.copy(S).addScaledVector(toT, maxReach / dT);\n       }\n-      let cPos = target.clone().add(cOff);\n+      const cPos = _v3b.copy(target).add(cOff);\n       const reach = 0.985 * (L.L1 + L.L2), dist = cPos.distanceTo(S);\n-      if (dist > reach) { const pull = cPos.clone().sub(S).multiplyScalar(reach / dist).add(S).sub(cPos); cPos.add(pull); target.add(pull); }\n-      const pole = new THREE.Vector3(0, 0, L.fore ? -1 : 1).applyQuaternion(yawQ);\n-      const E = solveTwoBone(S, cPos, L.L1, L.L2, pole, new THREE.Vector3());\n+      if (dist > reach) { _v3a.copy(cPos).sub(S).multiplyScalar(reach / dist).add(S).sub(cPos); cPos.add(_v3a); target.add(_v3a); }\n+      const pole = _v3a.set(0, 0, L.fore ? -1 : 1).applyQuaternion(yawQ);\n+      const E = solveTwoBone(S, cPos, L.L1, L.L2, pole, _legE);\n       setBoneTigerLocal(bones[L.a], inv, aimMatrix(bodyA.clone().multiply(rest[L.a]), S, E));\n       setBoneTigerLocal(bones[L.b], inv, aimMatrix(bodyA.clone().multiply(rest[L.b]), E, cPos));\n       setBoneTigerLocal(bones[L.c], inv, aimMatrix(bodyA.clone().multiply(rest[L.c]), cPos, target));\n-      const curl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 0.9 : 0.6) * sw);\n-      setBoneTigerLocal(bones[L.paw], inv, new THREE.Matrix4().compose(target, yawQ.clone().multiply(curl).multiply(new THREE.Quaternion().setFromRotationMatrix(rest[L.paw])), new THREE.Vector3(1, 1, 1)));\n+      _q.setFromAxisAngle(_aimX.set(1, 0, 0), (L.fore ? 0.9 : 0.6) * sw);\n+      setBoneTigerLocal(bones[L.paw], inv, _legM.compose(target, _q2.copy(yawQ).multiply(_q).multiply(_q3.setFromRotationMatrix(rest[L.paw])), _aimOne));\n     }\n     // ---- tail: hang + old tail motion + mood ----\n-    const m = state.mood, mt = state.moodT;\n-    for (let i = 0; i < 8; i++) {\n-      const u = i / 7, b = bones[`tail${i}`];\n-      if (!b) continue;\n-      let bend = TAIL_HANG[i], sway = 0, lift = 0;\n-      const old = oldTail[i];\n-      if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) sway += oz; if (Number.isFinite(oy)) sway += oy; }\n-      if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) sway += oldTailRoot.rotation.z * 0.5;\n-      if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);\n-      else if (m === 'calm') sway += 0.05 * Math.sin(t * 1.1 - u * 2) * u;\n-      else if (m === 'irritated') { // horizontal whip left-right\n-        lift = i < 4 ? 0.22 : 0; sway += 0.32 * Math.sin(t * 6.5 - u * 3.2) * (0.25 + u);\n-      } else if (m === 'ready') { // horizontal, only the end twitching\n-        lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0);\n+    // TAIL_FIX_ON：弹簧-阻尼行波 + 情绪参数交叉淡入 + 躯干角速度耦合；?tiger=notailfix 退回下方旧正弦直驱\n+    const m = state.mood;\n+    if (TAIL_FIX_ON) {\n+      const tm = TAIL_MOODS[m] || TAIL_MOODS.relaxed;\n+      const bk = Math.min(1, (dt || 0) * 4);\n+      state.tailAmp += (tm.amp - state.tailAmp) * bk;\n+      state.tailFreq += (tm.freq - state.tailFreq) * bk;\n+      state.tailPhase += (tm.phase - state.tailPhase) * bk;\n+      state.tailLift0 += (tm.lift0 - state.tailLift0) * bk;\n+      state.tailLift1 += (tm.lift1 - state.tailLift1) * bk;\n+      state.tailTip += (tm.tip - state.tailTip) * bk;\n+      state.tailBase += (tm.base - state.tailBase) * bk;\n+      _q.setFromRotationMatrix(bodyD);\n+      const yaw = Math.atan2(2 * (_q.w * _q.y + _q.x * _q.z), 1 - 2 * (_q.y * _q.y + _q.z * _q.z));\n+      if (!state.tailYawInit) { state.tailYaw = yaw; state.tailYawInit = true; state.tailYawRate = 0; }\n+      else if (dt > 1e-4) {\n+        let dyaw = yaw - state.tailYaw;\n+        if (dyaw > Math.PI) dyaw -= Math.PI * 2; else if (dyaw < -Math.PI) dyaw += Math.PI * 2;\n+        const raw = THREE.MathUtils.clamp(dyaw / dt, -2, 2);\n+        state.tailYawRate += (raw - state.tailYawRate) * Math.min(1, dt * 6);\n+        state.tailYaw = yaw;\n       }\n-      if (!Number.isFinite(sway)) sway = 0;\n-      b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));\n+      const sdt = dt > 1e-4 ? dt : 0.016;\n+      for (let i = 0; i < 8; i++) {\n+        const u = i / 7, b = bones[`tail${i}`];\n+        if (!b) continue;\n+        let oldSway = 0;\n+        const old = oldTail[i];\n+        if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) oldSway += oz; if (Number.isFinite(oy)) oldSway += oy; }\n+        if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) oldSway += oldTailRoot.rotation.z * 0.5;\n+        const shape = (1 - state.tailTip) * (state.tailBase + u) + state.tailTip * (u > 0.7 ? (u - 0.7) / 0.3 : 0);\n+        let tgt = state.tailAmp * Math.sin(t * state.tailFreq - u * state.tailPhase) * shape - state.tailYawRate * 0.6 * (0.2 + u) + oldSway;\n+        tgt = THREE.MathUtils.clamp(Number.isFinite(tgt) ? tgt : 0, -0.7, 0.7);\n+        const lift = i < 4 ? state.tailLift0 : state.tailLift1;\n+        const k = 20 - 11 * u, c = 2 * Math.sqrt(k) * 0.65;\n+        state.tailVel[i] += (k * (tgt - state.tailPos[i]) - c * state.tailVel[i]) * sdt;\n+        state.tailPos[i] += state.tailVel[i] * sdt;\n+        if (!Number.isFinite(state.tailPos[i])) { state.tailPos[i] = tgt; state.tailVel[i] = 0; }\n+        b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(_e.set(TAIL_HANG[i] + lift, 0, state.tailPos[i])));\n+      }\n+    } else {\n+      for (let i = 0; i < 8; i++) {\n+        const u = i / 7, b = bones[`tail${i}`];\n+        if (!b) continue;\n+        let bend = TAIL_HANG[i], sway = 0, lift = 0;\n+        const old = oldTail[i];\n+        if (old) { const oz = old.rotation.z - (old.userData.baseRot?.z || 0), oy = old.rotation.y - (old.userData.baseRot?.y || 0); if (Number.isFinite(oz)) sway += oz; if (Number.isFinite(oy)) sway += oy; }\n+        if (i === 0 && oldTailRoot && Number.isFinite(oldTailRoot.rotation.z)) sway += oldTailRoot.rotation.z * 0.5;\n+        if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);\n+        else if (m === 'calm') sway += 0.05 * Math.sin(t * 1.1 - u * 2) * u;\n+        else if (m === 'irritated') { lift = i < 4 ? 0.22 : 0; sway += 0.32 * Math.sin(t * 6.5 - u * 3.2) * (0.25 + u); }\n+        else if (m === 'ready') { lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0); }\n+        if (!Number.isFinite(sway)) sway = 0;\n+        b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(_e.set(bend + lift, 0, sway)));\n+      }\n     }\n     bones.tail0?.updateMatrixWorld(true);\n     // ---- 足底遥测（SOLE_FIX_ON / FOOT_TEL_ON，?tiger=nofoottel 回滚）----\n",
+  "summary": "PLAN\n1) candidate only，不晋升；仅改 frontend/assets/swampTiger/tigerSkinV3.js 的 V3 可见尾链与腿 IK 驱动。\n2) 故障证据：尾 sway 仅由全局 t 正弦决定，与躯干角速度解耦；每帧 new Euler/Vector3 造成 GC 抖动。\n3) 最小改动：尾改为弹簧-阻尼+行波（近端刚、远端软），目标耦合 bodyD 的 Y 角速度，情绪参数交叉淡入。\n4) 零分配：模块级复用 _e/_v3a/_v3b/_q2/_q3/_legE/_legM 及 aim/solve 临时量，替换尾与腿循环内的 new。\n5) 回滚：URL 带 ?tiger=notailfix 时 TAIL_FIX_ON=false，尾退回原正弦直驱分支。\n6) 验收待实测：等两虎 V3 加载后查转向过冲、停下衰减、侧面连续帧行波延迟与 performance 面板分配。",
+  "issue": {
+    "id": "tiger-skin-7",
+    "dimension": "motion",
+    "title": "尾巴是纯时间正弦，没有惯性、没有行波延迟，且每帧 new 大量对象",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "quote": "if (m === 'relaxed') sway += 0.10 * Math.sin(t * 1.6 - u * 2.2) * (0.3 + u);"
+    },
+    "why_wrong": "尾巴是被动动力学结构：应当滞后于躯干、转向时过冲、停下后继续摆几下才衰减。现在 sway 只由全局时间 t 的正弦决定，与身体角速度、加速度完全解耦——起步瞬间尾梢就在正确相位，急停时立刻静止，读起来像一根会晃的天线。`b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));` 每根骨每帧 new 一个 Euler（8×60=480 次/秒），leg 循环里还每帧 new pole/clone 若干 Vector3，纯属 GC 抖动。mood 也是每帧从布尔标志重算、`if (mood !== state.mood) { state.mood = mood; state.moodT = 0; }` 无滞回，标志一抖尾耳就瞬移。",
+    "goal": "尾链改为弹簧-阻尼+行波，情绪参数交叉淡入，消除每帧分配",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "drive",
+      "approach": "① 模块级复用 `_e=new THREE.Euler()`、`_v3a/_v3b`，替换 tail 与 leg 循环里的 new。② 新增 `tailPos[8",
+      "tailVel[8": "与 2 帧历史环形缓冲：目标 `tgt=moodAmp*sin(t*f-u*2.2) - bodyYawRate*0.9*(0.2+u)`（bodyYawRate 由相邻帧 bodyD 的 Y 角差/dt 求得），积分 `vel+=((tgt-pos"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-skin-7: 尾巴是纯时间正弦，没有惯性、没有行波延迟，且每帧 new 大量对象。只在当前线上父本 tiger-skin-g47-mxm46e3m 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-skin-g52-mxx3z31d/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g47-mxm46e3m/tiger.html",
+  "createdAt": "2026-12-21T10:04:46.753Z",
+  "finishedAt": "2026-12-21T10:17:01.698Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 69755
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 85,
+      "removed": 34,
+      "newFile": false
+    }
+  ]
+}

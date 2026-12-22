@@ -1,0 +1,139 @@
+{
+  "genId": "pheasant-g21-mxyj9rja",
+  "assetId": "pheasant",
+  "issueId": "pheasant-7",
+  "gen": 21,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-22T10:00:45.478Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-22T10:00:45.479Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-22T10:00:45.481Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-22T10:00:45.482Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-22T10:07:00.346Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-22T10:07:00.381Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-22T10:07:00.387Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 374863,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2995,
+        "prompt_tokens": 43588,
+        "total_tokens": 46583,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 3,
+      "reasoning_chars": 8054,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 修复跟随者二次广播：仅首发鸟向 FlockBus 发警报，避免警报世代反复重置、波浪拖过 2 秒。\n2. 沙浴扬尘改为峰值边沿触发：每刨一峰喷一次，6~10 粒分布在整个沙浴期而非首峰耗尽。\n3. 保留 PHEASANT_CLEARINGS、minStreamDistance=3.0、翼二段与 DISPLAY 改动，只改 frontend/js/bird.js。\n4. 回滚：恢复 _raiseAlarm 无条件调用与原 pump>0.82 连续喷尘分支即可；FLOCK_BUS=false 仍可整体退回旧逃逸。\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n    this._restMode = null;\n    this._restSettle(this._dt || 0.016);\n    this._raiseAlarm(tigerPos, time);\n  }\n\n  /** 发出警报：向全群广播 + 可选警报啭鸣（0.8s 节流，避免同屏叠成一片） */\n  _raiseAlarm(tigerPos, time) {\n    const bus = getFlockBus(this);\n    if (bus) bus.alarm(this, this.pos, tigerPos, time);\n<<<REPLACE>>>\n    this._restMode = null;\n    this._restSettle(this._dt || 0.016);\n    this._raiseAlarm(tigerPos, time, follower);\n  }\n\n  /** 发出警报：向全群广播 + 可选警报啭鸣（0.8s 节流，避免同屏叠成一片）。\n   *  仅首发鸟广播：跟随者再广播会重置 bus.seq，使未触发的同伴重新排队、波浪拖过 1~2s。 */\n  _raiseAlarm(tigerPos, time, follower = false) {\n    const bus = getFlockBus(this);\n    if (bus && !follower) bus.alarm(this, this.pos, tigerPos, time);\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n    } else if (r < 0.92) {                // DUSTBATH 卧地刨沙\n      this._restMode = \"dust\";\n      this._walkTimer = 2.8 + Math.random() * 2.4;\n      this._dustSpawned = 0;\n      this._restSettle(this._dt || 0.016);\n<<<REPLACE>>>\n    } else if (r < 0.92) {                // DUSTBATH 卧地刨沙\n      this._restMode = \"dust\";\n      this._walkTimer = 2.8 + Math.random() * 2.4;\n      this._dustSpawned = 0;\n      this._dustPeak = false;             // 扬尘峰值边沿触发：每刨一峰喷一次\n      this._restSettle(this._dt || 0.016);\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n    // 刨土扬尘：每次「刨」到峰值喷 2 粒，单次沙浴累计 6~10 粒\n    if (pump > 0.82 && (this._dustSpawned ?? 0) < 10) {\n      this._dustSpawned = (this._dustSpawned ?? 0) + 2;\n      this._dustBurst(2);\n    }\n<<<REPLACE>>>\n    // 刨土扬尘：峰值边沿触发（每刨一峰喷 2 粒），单次沙浴累计 6~10 粒、分布全程而非首峰耗尽\n    if (pump > 0.82 && !this._dustPeak && (this._dustSpawned ?? 0) < 10) {\n      this._dustPeak = true;\n      this._dustSpawned = (this._dustSpawned ?? 0) + 2;\n      this._dustBurst(2);\n    } else if (pump < 0.3) this._dustPeak = false;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -704,13 +704,14 @@\n     this._alarmWait = 0;\n     this._restMode = null;\n     this._restSettle(this._dt || 0.016);\n-    this._raiseAlarm(tigerPos, time);\n+    this._raiseAlarm(tigerPos, time, follower);\n   }\n \n-  /** 发出警报：向全群广播 + 可选警报啭鸣（0.8s 节流，避免同屏叠成一片） */\n-  _raiseAlarm(tigerPos, time) {\n+  /** 发出警报：向全群广播 + 可选警报啭鸣（0.8s 节流，避免同屏叠成一片）。\n+   *  仅首发鸟广播：跟随者再广播会重置 bus.seq，使未触发的同伴重新排队、波浪拖过 1~2s。 */\n+  _raiseAlarm(tigerPos, time, follower = false) {\n     const bus = getFlockBus(this);\n-    if (bus) bus.alarm(this, this.pos, tigerPos, time);\n+    if (bus && !follower) bus.alarm(this, this.pos, tigerPos, time);\n     if (!ALARM_CALL_AUDIO) return;\n     if (time - (this._lastCall ?? -99) < 0.8) return;\n     this._lastCall = time;\n@@ -1044,6 +1045,7 @@\n       this._restMode = \"dust\";\n       this._walkTimer = 2.8 + Math.random() * 2.4;\n       this._dustSpawned = 0;\n+      this._dustPeak = false;             // 扬尘峰值边沿触发：每刨一峰喷一次\n       this._restSettle(this._dt || 0.016);\n     } else {                              // 静立\n       this._restMode = \"stand\";\n@@ -1094,11 +1096,12 @@\n       this._wingKinematics(0.6 + Math.abs(pump) * 0.24, 0, 0.15);\n       this.tail.rotation.x += (0.12 + pump * 0.06 - this.tail.rotation.x) * k;\n     }\n-    // 刨土扬尘：每次「刨」到峰值喷 2 粒，单次沙浴累计 6~10 粒\n-    if (pump > 0.82 && (this._dustSpawned ?? 0) < 10) {\n+    // 刨土扬尘：峰值边沿触发（每刨一峰喷 2 粒），单次沙浴累计 6~10 粒、分布全程而非首峰耗尽\n+    if (pump > 0.82 && !this._dustPeak && (this._dustSpawned ?? 0) < 10) {\n+      this._dustPeak = true;\n       this._dustSpawned = (this._dustSpawned ?? 0) + 2;\n       this._dustBurst(2);\n-    }\n+    } else if (pump < 0.3) this._dustPeak = false;\n   }\n \n   /** 退出沙浴/理羽等临时姿态：屈膝、躯干下沉、俯身、尾张一律平滑归零 */\n",
+  "summary": "PLAN:\n1. 修复跟随者二次广播：仅首发鸟向 FlockBus 发警报，避免警报世代反复重置、波浪拖过 2 秒。\n2. 沙浴扬尘改为峰值边沿触发：每刨一峰喷一次，6~10 粒分布在整个沙浴期而非首峰耗尽。\n3. 保留 PHEASANT_CLEARINGS、minStreamDistance=3.0、翼二段与 DISPLAY 改动，只改 frontend/js/bird.js。\n4. 回滚：恢复 _raiseAlarm 无条件调用与原 pump>0.82 连续喷尘分支即可；FLOCK_BUS=false 仍可整体退回旧逃逸。",
+  "issue": {
+    "id": "pheasant-7",
+    "dimension": "habit",
+    "title": "'锦鸡群'实为孤立个体：无警报通讯、惊飞策略单一（一律直线飞离14m落 perch），且静置期无沙浴/理羽",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_escapeTarget",
+      "quote": "const x = this.pos.x + Math.sin(a) * 14, z = this.pos.z + Math.cos(a) * 14;"
+    },
+    "why_wrong": "红腹锦鸡是集群雉类：受惊时先由个体发出 alarm call，全群进入警觉冻结，随后**奔入密灌丛**跑开，只有被逼近到很近才爆发性起飞；候选方向会互相避让。当前 `_escapeTarget` 只按固定 14m + 避开河床筛选，完全不看植被覆盖度、不看同伴位置，也不区分'远处警觉'与'被逼到跟前'——所以一发现老虎，所有锦鸡同时起飞、朝大致相同方向飞走，像被同一根线牵着；而平时 FORAGE 状态除了随机啄地什么也不做，缺少沙浴、理羽这些雉类标志性静息行为，长时间观察很空。",
+    "goal": "建立群体警报总线与栖境感知的逃逸决策，补齐静息行为库。",
+    "change": {
+      "file": "frontend/js/bird.js",
+      "function": "update / _escapeTarget / _forage",
+      "approach": "1) 新增 `FlockBus`（挂 `this.config._flock` 或 scene.userData）：任一鸟进入 RUN 时 `bus.alarm(this.pos, tigerPos, time)`；`update` 感知层开头查 bus，12m 内同伴若处于 FORAGE/DRINK 则以 0.15~0.6s 的随机延迟依次转入 ALERT→RUN，形成波浪式扩散而非同时炸开。2) `_escapeTarget` 改为候选评分：对 8 个方向各采样 6/10/14m 三点，得分 = `coverDensity(x,z)*2 + distToTiger*0.3 - flockCrowding(x,z)`（coverDensity 复用场景植被/岩石噪声，flockCrowding 惩罚同伴 3m 内），取最高分；并把起飞阈值改为 `tigerDist < cfg.fleeDistance*0.55` 才 `_takeOff`，否则持续奔逃入灌丛。3) 起飞前 0.3s 插入 DISPLAY 式警报姿态（颈羽张、尾半开）+ 可选 WebAudio 警报啭鸣。4) `_forage` 的行为轮盘扩展：`r<0.55 啄食 / r<0.75 踱步 / r<0.85 PREEN（尾尾腺梳理，头转向尾根部+颈侧蹭）/ r<0.92 DUSTBATH（卧地、半张翅快速刨土，配 6~10 粒 dust 粒子）/ 其余静立`。",
+      "visible_effect": "发现危险时不再'全体同时同向飞走'，而是一只先警觉、其余先后炸开呈波浪状向不同方向奔入灌丛；平时能看到低头刨沙浴、扭头梳理尾羽、抖羽这些细碎小动作，长时间盯屏也不空。",
+      "priority": 2,
+      "risk": "中。FlockBus 引入跨 agent 耦合，需保证 N≤8 时 O(N²) 可接受；coverDensity 依赖场景噪声函数是否已导出。回滚：FlockBus 为空对象时行为退化为现状。"
+    },
+    "first_generation": "先做 pheasant-5（行走起伏死代码 + 腿骨未接通）。理由：这是本资产唯一的'纯 bug 级'缺陷——`_walkToward` 里那行 `this.pos.y += ...` 被 `update` 末尾的 `this.pos.y = groundHeight(...)` 每帧覆盖，等于从未生效，而 `built.legs` 根本没被存进 this，导致双腿是死的。修完之后锦鸡立刻从'贴地滑行的贴图'变成'会颠、会迈步、头颈与脚步同相'的活物，视觉收益最大、改动只在 bird.js 一个文件、且可用注释一行回滚。 pheasant-3（色板死代码）作为第二批并行推进，因为它同样是接线级重构、零画面风险，却解锁了后续所有换羽/换种的调参能力。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "按明·边景昭《三友百禽图》宋元院体工笔意境细化红腹锦鸡群：1) 一只受惊后同群在1~2s内依次转头警报、再先后惊飞，逃逸方向与落点随竹林/小石/溪岸分叉，不要全体同时直线飞离；2) 静置期增加低头啄食、理羽、沙浴/抖羽等工笔小品动作，动作克制自然；3) 严格保留 frontend/js/bird.js 中已调近的 PHEASANT_CLEARINGS（{x:-5.5,z:-1.8}、{x:2.2,z:-5.8}、{x:6.5,z:5.5}、{x:-9.5,z:4.5}、{x:12.0,z:-8.5}）及 minStreamDistance=3.0，不要把锦鸡挪回远处；4) 保留上一轮 g20 的翼二段折叠与展示姿态改动；5) 绝对不要改动 frontend/js/environment.js、frontend/js/tiger.js、frontend/js/main.js、frontend/js/songBirds.js、frontend/js/aviary/*，不破坏 environment-g56 石头与 ROCK_CLIMB / ROCK_CLIMB_ACTIVE / supportHeight。只改 pheasant 资产文件。",
+  "previewUrl": "/frontend/evo/pheasant-g21-mxyj9rja/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-22T10:00:45.478Z",
+  "finishedAt": "2026-12-22T10:07:00.387Z",
+  "reading": [
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 67385
+    },
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 10,
+      "removed": 7,
+      "newFile": false
+    }
+  ]
+}

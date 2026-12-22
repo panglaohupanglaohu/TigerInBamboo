@@ -1,0 +1,57 @@
+export function hipRoof(T,width,depth,rise,ink){
+const w=width/2,d=depth/2,SEG=12,DEP=8,LIFT=0.32;
+const f=t=>1-Math.pow(1-t,1.7);
+const pt=(slope,u,t)=>{
+ const s=1-t,ax=w*s,az=d*s;
+ const lift=LIFT*s*Math.pow(Math.abs(u),3);
+ const y=rise*f(t)+lift;
+ if(slope===0)return new T.Vector3(u*ax,y,az);
+ if(slope===1)return new T.Vector3(u*ax,y,-az);
+ if(slope===2)return new T.Vector3(az,y,u*ax);
+ return new T.Vector3(-az,y,u*ax);
+};
+const pos=[],idx=[];
+for(let s=0;s<4;s++){
+ const base=pos.length/3;
+ for(let j=0;j<DEP;j++)for(let i=0;i<=SEG;i++)pos.push(...pt(s,-1+2*i/SEG,j/(DEP-1)).toArray());
+ const apex=pos.length/3;pos.push(0,rise,0);
+ for(let j=0;j<DEP-1;j++)for(let i=0;i<SEG;i++){
+  const a=base+j*(SEG+1)+i,b=a+1,c=a+SEG+1,e=c+1;
+  if(s%2===0)idx.push(a,c,b,b,c,e);else idx.push(a,b,c,b,e,c);
+ }
+ const last=base+(DEP-1)*(SEG+1);
+ for(let i=0;i<SEG;i++){
+  if(s%2===0)idx.push(last+i,apex,last+i+1);else idx.push(last+i,last+i+1,apex);
+ }
+}
+const geo=new T.BufferGeometry();
+geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+geo.setIndex(idx);geo.computeVertexNormals();
+const roof=new T.Mesh(geo,new T.MeshStandardMaterial({color:ink.tile,roughness:.9,metalness:0,side:T.DoubleSide}));
+const group=new T.Group();group.add(roof);
+const dummy=new T.Object3D(),mats=[];
+const addRod=(a,b)=>{
+ const dir=b.clone().sub(a),len=dir.length();if(len<1e-6)return;
+ dummy.position.copy(a).add(b).multiplyScalar(.5);
+ dummy.position.y+=.025;
+ dummy.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),dir.normalize());
+ dummy.scale.set(1,1,len);dummy.updateMatrix();mats.push(dummy.matrix.clone());
+};
+const ridge=(slope,u)=>{
+ for(let j=0;j<DEP;j++){
+  const t0=j/DEP,t1=(j+1)/DEP;
+  addRod(pt(slope,u,t0),pt(slope,u,t1));
+ }
+};
+for(let s=0;s<4;s++){
+ for(const u of[-.6,-.3,0,.3,.6])ridge(s,u);
+ ridge(s,-1);ridge(s,1);
+ for(let i=0;i<SEG;i++)addRod(pt(s,-1+2*i/SEG,0),pt(s,-1+2*(i+1)/SEG,0));
+}
+const inst=new T.InstancedMesh(new T.BoxGeometry(.055,.045,1),new T.MeshStandardMaterial({color:ink.edge,roughness:.7,metalness:.1}),mats.length);
+mats.forEach((m,i)=>inst.setMatrixAt(i,m));inst.instanceMatrix.needsUpdate=true;
+group.add(inst);
+const bead=new T.Mesh(new T.SphereGeometry(.09,16,12),new T.MeshStandardMaterial({color:0xb87333,roughness:.3,metalness:.9}));
+bead.position.set(0,rise+.07,0);group.add(bead);
+return group;
+}

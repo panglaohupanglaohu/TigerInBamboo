@@ -1,0 +1,18 @@
+{
+  "task": "DRAGON-CREST-02",
+  "model": "qwen4-35b-a3b-ultra",
+  "receipt": "chatcmpl-78cccd91286944e2b707cfc5",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/world/vikings/dragonCrest.js",
+    "hash": null
+  },
+  "accepted": false,
+  "reason": "盘龙轮廓不足，未采用。按提供的历史图另绘。",
+  "hashes": {
+    "DRAGON-CREST-02.request.json": "c67dff7eca5de8d29c15ba2aff1a261395bee668ce371d419f213600573df1e2",
+    "DRAGON-CREST-02.candidate.txt": "52bd8370ed0ba686ba7eaf0954c9032294ca1ef7b96c7394ae96126954df7735",
+    "DRAGON-CREST-02.response.json": "ad254b97ec24049f81c9552f4678490d43d636a3de90891fa06d8ec317c3442a",
+    "DRAGON-CREST-02.baseline.json": "da5c581b55751a9b1af0837ab47ca5e37fcee39c65831a222da6ea2ccfc039fc"
+  }
+}

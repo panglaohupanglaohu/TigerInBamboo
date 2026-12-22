@@ -259,13 +259,14 @@ export async function planVoyage(solver, from, to, { step = 10, maxSide = 90, ma
 }
 
 /** 战场外的锚地：从战场中心朝来船方向往外，找第一处够深、离中心 ≥ minDist、船宽走廊有水的水面 */
-export function findAnchorage(solver, centre, toward, { minDist = 48, maxDist = 160, margin = 8, obstacles = null } = {}) {
+export function findAnchorage(solver, centre, toward, { minDist = 48, maxDist = 160, margin = 8, obstacles = null, reserved = [] } = {}) {
   OBSTACLES = obstacles;
   const c = centre.clone().normalize(), t = toward.clone().normalize();
   const fwd = t.clone().addScaledVector(c, -t.dot(c)).normalize(), side = new THREE.Vector3().crossVectors(c, fwd).normalize();
   for (let d = minDist; d <= maxDist; d += 6) for (const a of [0, 0.35, -0.35, 0.7, -0.7]) {
     const dir = fwd.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a));
     const p = c.clone().multiplyScalar(R).addScaledVector(dir, d).normalize();
+    if (reserved.some(slot=>p.distanceTo(slot.dir)*R < slot.clearance)) continue;
     if (corridorWet(solver, p, side, margin) && corridorWet(solver, p, dir, margin)) return p;
   }
   return null;

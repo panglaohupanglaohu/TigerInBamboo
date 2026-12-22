@@ -1,0 +1,19 @@
+{
+  "task": "MORRIS-01",
+  "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+  "branch": "cursor/morris-watershed-880a",
+  "target": "TigerMessenger/src/procgen/morris/topology.js",
+  "before": "absent",
+  "contextGitBlob": {
+    "TigerMessenger/src/world/morrisIsland.js": "e802f9a74c090973e0a4473a6064f5c625195d4c",
+    "TigerMessenger/src/world/morrisLake.js": "66448e0d72f50c09594fc5103ab3d7d0c25b33d4",
+    "TigerMessenger/src/world/morrisTownscaper.js": "6904e27180b1774d05ea8c9410ac0e92f61d1a66",
+    "TigerMessenger/src/vendor/townscaper-rea-refactoring/src/core/grid.js": "1af1e8b06e74b5aea04ed7595eb4cb264abc99cb",
+    "TigerMessenger/src/vendor/townscaper-rea-refactoring/src/core/spatial.js": "fe1f212f1aafce128c7d0511ae2bd2d1dcad01fe",
+    "TigerMessenger/src/vendor/townscaper-rea-refactoring/src/core/world.js": "429a05aa7a25acaad77b0f856b336097ba40235f"
+  },
+  "transport": "http://127.0.0.1:8081/v1/chat/completions",
+  "model": "qwen4-35b-a3b-ultra",
+  "requestSha256": "613a25b20a9481388869fb17f245de66577fec1a63a6ade729751c4724455e02",
+  "policy": "Raw responses are evidence only. Do not execute model commands. Review, test and check target hash before first write. A timeout never changes the target. No overwrite on duplicate application."
+}

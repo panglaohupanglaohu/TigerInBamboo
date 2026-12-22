@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>龙纛十八骑 · 秦王破阵乐</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131c21;color:#fff3dc;font:16px/1.6 system-ui}main{max-width:1080px;margin:auto;padding:26px}header{position:relative;border-radius:15px;overflow:hidden}header img{width:100%;display:block}h1{margin:0;font: bold clamp(24px,5vw,44px) serif}p{color:#ccb998}section{padding:22px 0}audio{width:100%;margin-top:15px}button,a{font:inherit;color:#ffdfab;background:#263239;border:1px solid #665c4a;border-radius:7px;cursor:pointer;padding:7px 13px;margin:4px 5px 4px 0;display:inline-block;text-decoration:none}button[aria-pressed=true],a.play{background:#f5c374;color:#221c14}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}figure{margin:0}figure img{display:block;width:100%;border-radius:8px}figure a{padding:0;border:none}figcaption{color:#cbbfa9}
+</style>
+<main><p>龙纛十八骑　／　游戏原创配乐</p><h1>秦王破阵乐</h1>
+<section><button data-song="procession" aria-pressed="true">海螺号 · 战鼓 · 大提琴</button><button data-song="brass">重鼓与长号</button><button data-song="steel">钢铁洪流</button><button data-song="drums">战鼓</button><button data-song="original">原编曲</button>
+<audio controls loop preload="metadata" src="../../music/qin-conch.m4a"></audio>
+<p>新版引子 16 秒　·　三折十二阵　·　每折 16 秒</p>
+<a class="play" href="../../?autostart=1&dragonPatrol=1&vikingAuto=0">跟随十八骑</a><a href="../../?autostart=1&dragonMarch=1">旧港湾 → 高山圣城 → 书店镇</a><a href="../../music/qin-truce.m4a">书店镇 · 和解</a></section>
+<p><a href="route.html">查看跨区路线图 ↗</a>　海路连续往返，白鲸湖可独立切换。路线图上，金点是领骑，浅绿带是队形通过的范围，棕色是障碍。</p><h2>实机跟拍 · 旧港湾方向的人字阵</h2><header><img src="patrol.png?v=route22" alt="游戏界面内的十八骑"></header>
+<h2>实机巡游与战场</h2><article id="game"></article><h2>人马造型与阵列展示</h2><article id="models"></article>
+</main>
+<script>
+const player=document.querySelector('audio');
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ const t=Math.max(0,player.currentTime-(player.src.includes('qin-conch')?16:0));
+ for(const k of document.querySelectorAll('button'))k.setAttribute('aria-pressed',k===b);
+ player.src=b.dataset.song==='procession'?'../../music/qin-conch.m4a':'../../music/qin-march'+(b.dataset.song==='original'?'':'-'+b.dataset.song)+'.m4a';
+ player.currentTime=b.dataset.song==="procession"?0:t;player.play();
+};
+for(const [id,list] of Object.entries({game:{lake:"白鲸湖 · 人字阵",game:"跨区奔袭 · 海路起点",courier:"信使靠近 · 十秒全景","field-citadel":"高山圣城 · 回援",end:"书店镇 · 和解"},models:{formation:"队形示意 · 前后各一骑，两翼各八骑",charge:"十八骑破浪",breakers:"马蹄碎浪",riders:'人马群像',armor:'胸甲与兜鍪',horse:'战马披甲',banner:'盘龙大纛'}})){
+ document.getElementById(id).innerHTML=Object.entries(list).map(([src,title])=>'<figure><a href="'+src+'.png"><img loading="lazy" alt="'+title+'" src="'+src+'.png"></a><figcaption>'+title+'</figcaption></figure>').join('');
+}
+</script></html>

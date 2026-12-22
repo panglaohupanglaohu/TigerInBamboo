@@ -1,0 +1,153 @@
+{
+  "genId": "anzhi-g15-mxwq2p5k",
+  "assetId": "anzhi",
+  "issueId": "anzhi-1",
+  "gen": 15,
+  "parent": "plants-dialog-g14-mxovy8m1",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T03:35:40.760Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T03:35:40.763Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T03:35:40.763Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T03:35:40.764Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T03:40:07.998Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T03:40:08.020Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T03:40:08.022Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 267233,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 4249,
+        "prompt_tokens": 23722,
+        "total_tokens": 27971,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 9,
+      "groups": 9,
+      "reasoning_chars": 8840,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 提高兰草预算与单丛密度：丛数24→56、叶数7-13→14-22、叶长0.28-0.52→0.42-0.78m。\n2. 提高白花可辨性：概率0.18→0.55、朵数上限2→3、花球与花茎同步放大、叶宽0.025→0.035m。\n3. 采样步长i+=2→i+=1并加卫星丛斑块化（主丛旁0.4-0.9m概率补丛），保留水线距离校验不挡溪。\n4. 逐丛落座：叶丛与花丛mesh下沉ORCHID_SINK=0.02m贴groundHeight，不改季节化/芦苇逻辑。\n5. 回滚：把上述常量与步长/卫星概率改回原值即可；或config.plants.orchid=false一行关整层。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst ORCHID_BUDGET = 24;          // 兰草总丛数上限（面数预算）\nconst ORCHID_LEAF_MIN = 7;         // 每丛最少叶数\nconst ORCHID_LEAF_MAX = 13;        // 每丛最多叶数\nconst ORCHID_LEN_MIN = 0.28;       // 叶长下限（米）\nconst ORCHID_LEN_MAX = 0.52;       // 叶长上限（米）\nconst ORCHID_FLOWER_P = 0.18;      // 每丛出现白花的概率（克制，不成花海）\nconst ORCHID_FLOWER_N = 2;         // 白花小朵数（每丛最多）\nconst ORCHID_SHORE_MIN = 0.15;     // 距水线最近距离（米）：不堵溪涧\nconst ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏\n<<<REPLACE>>>\nconst ORCHID_BUDGET = 56;          // 兰草总丛数上限（面数预算）：成片带，回滚改回24\nconst ORCHID_LEAF_MIN = 14;        // 每丛最少叶数：回滚改回7\nconst ORCHID_LEAF_MAX = 22;        // 每丛最多叶数：回滚改回13\nconst ORCHID_LEN_MIN = 0.42;       // 叶长下限（米）：回滚改回0.28\nconst ORCHID_LEN_MAX = 0.78;       // 叶长上限（米）：回滚改回0.52\nconst ORCHID_FLOWER_P = 0.55;      // 每丛出现白花的概率：白花点点可辨，回滚改回0.18\nconst ORCHID_FLOWER_N = 3;         // 白花小朵数（每丛最多）：回滚改回2\nconst ORCHID_SHORE_MIN = 0.25;     // 距水线最近距离（米）：不堵溪涧\nconst ORCHID_SHORE_MAX = 3.6;      // 距水线最远距离（米）：成带不散\nconst ORCHID_PATCH_P = 0.55;       // 卫星丛概率：主丛旁补丛成斑块，回滚改回0\nconst ORCHID_SINK = 0.02;          // 逐丛下沉（米）：叶基贴地不悬空\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    for (let i = 0; i < spots.length && made < ORCHID_BUDGET; i += 2) {\n<<<REPLACE>>>\n    for (let i = 0; i < spots.length && made < ORCHID_BUDGET; i += 1) {\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        this._orchidClump(rand, cx, cz);\n        made++;\n<<<REPLACE>>>\n        this._orchidClump(rand, cx, cz);\n        made++;\n        // 斑块化：主丛旁以 ORCHID_PATCH_P 概率再落一丛卫星丛（0.4~0.9m 内），成片不均布\n        if (made < ORCHID_BUDGET && rand() < ORCHID_PATCH_P) {\n          const sa = rand() * Math.PI * 2, sr = 0.4 + rand() * 0.5;\n          const sx = cx + Math.cos(sa) * sr, sz = cz + Math.sin(sa) * sr;\n          const sq = streamQuery(sx, sz);\n          if (sq.d >= sq.halfW + ORCHID_SHORE_MIN && sq.d <= sq.halfW + ORCHID_SHORE_MAX) {\n            this._orchidClump(rand, sx, sz);\n            made++;\n          }\n        }\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n      const g = new THREE.PlaneGeometry(0.025, len, 3, 8);\n<<<REPLACE>>>\n      const g = new THREE.PlaneGeometry(0.035, len, 3, 8);\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        nz -= (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n<<<REPLACE>>>\n        nz -= (Math.abs(px) / 0.0175) * 0.006 * (1 - t * 0.5);\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        const fh = 0.18 + rand() * 0.12;\n<<<REPLACE>>>\n        const fh = 0.32 + rand() * 0.18;\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        const fg = new THREE.SphereGeometry(0.015, 5, 4);\n<<<REPLACE>>>\n        const fg = new THREE.SphereGeometry(0.022, 6, 5);\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n      const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n      mesh.position.set(x, y0, z);\n<<<REPLACE>>>\n      const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n      mesh.position.set(x, y0 - ORCHID_SINK, z);\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        fMesh = new THREE.Mesh(fm, orchidFlowerMat());\n        fMesh.position.set(x, y0, z);\n<<<REPLACE>>>\n        fMesh = new THREE.Mesh(fm, orchidFlowerMat());\n        fMesh.position.set(x, y0 - ORCHID_SINK, z);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -64,15 +64,17 @@\n // ---- 岸芷汀兰（溪岸兰草层）：含回滚开关 ----\n // 回滚：config.plants.orchid = false（或把 ORCHID_DEFAULT 改为 false）→ 一行切回无兰草层\n const ORCHID_DEFAULT = true;       // true=沿溪岸生成兰草丛；false=不生成\n-const ORCHID_BUDGET = 24;          // 兰草总丛数上限（面数预算）\n-const ORCHID_LEAF_MIN = 7;         // 每丛最少叶数\n-const ORCHID_LEAF_MAX = 13;        // 每丛最多叶数\n-const ORCHID_LEN_MIN = 0.28;       // 叶长下限（米）\n-const ORCHID_LEN_MAX = 0.52;       // 叶长上限（米）\n-const ORCHID_FLOWER_P = 0.18;      // 每丛出现白花的概率（克制，不成花海）\n-const ORCHID_FLOWER_N = 2;         // 白花小朵数（每丛最多）\n-const ORCHID_SHORE_MIN = 0.15;     // 距水线最近距离（米）：不堵溪涧\n-const ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏\n+const ORCHID_BUDGET = 56;          // 兰草总丛数上限（面数预算）：成片带，回滚改回24\n+const ORCHID_LEAF_MIN = 14;        // 每丛最少叶数：回滚改回7\n+const ORCHID_LEAF_MAX = 22;        // 每丛最多叶数：回滚改回13\n+const ORCHID_LEN_MIN = 0.42;       // 叶长下限（米）：回滚改回0.28\n+const ORCHID_LEN_MAX = 0.78;       // 叶长上限（米）：回滚改回0.52\n+const ORCHID_FLOWER_P = 0.55;      // 每丛出现白花的概率：白花点点可辨，回滚改回0.18\n+const ORCHID_FLOWER_N = 3;         // 白花小朵数（每丛最多）：回滚改回2\n+const ORCHID_SHORE_MIN = 0.25;     // 距水线最近距离（米）：不堵溪涧\n+const ORCHID_SHORE_MAX = 3.6;      // 距水线最远距离（米）：成带不散\n+const ORCHID_PATCH_P = 0.55;       // 卫星丛概率：主丛旁补丛成斑块，回滚改回0\n+const ORCHID_SINK = 0.02;          // 逐丛下沉（米）：叶基贴地不悬空\n const ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\n const ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n \n@@ -683,7 +685,7 @@\n     if (!spots.length) return;\n     const up = new THREE.Vector3(0, 1, 0), tan = new THREE.Vector3(), side = new THREE.Vector3();\n     let made = 0;\n-    for (let i = 0; i < spots.length && made < ORCHID_BUDGET; i += 2) {\n+    for (let i = 0; i < spots.length && made < ORCHID_BUDGET; i += 1) {\n       const s = spots[i];\n       streamCurve.getTangentAt(s.t, tan);\n       side.crossVectors(up, tan).normalize();\n@@ -698,6 +700,16 @@\n         if (q.d > q.halfW + ORCHID_SHORE_MAX) continue; // 太远不要\n         this._orchidClump(rand, cx, cz);\n         made++;\n+        // 斑块化：主丛旁以 ORCHID_PATCH_P 概率再落一丛卫星丛（0.4~0.9m 内），成片不均布\n+        if (made < ORCHID_BUDGET && rand() < ORCHID_PATCH_P) {\n+          const sa = rand() * Math.PI * 2, sr = 0.4 + rand() * 0.5;\n+          const sx = cx + Math.cos(sa) * sr, sz = cz + Math.sin(sa) * sr;\n+          const sq = streamQuery(sx, sz);\n+          if (sq.d >= sq.halfW + ORCHID_SHORE_MIN && sq.d <= sq.halfW + ORCHID_SHORE_MAX) {\n+            this._orchidClump(rand, sx, sz);\n+            made++;\n+          }\n+        }\n       }\n     }\n     const _oSum = { clumps: made, leafMin: ORCHID_LEAF_MIN, leafMax: ORCHID_LEAF_MAX, lenMin: ORCHID_LEN_MIN, lenMax: ORCHID_LEN_MAX, flowerP: ORCHID_FLOWER_P, flowerN: ORCHID_FLOWER_N, shoreMin: ORCHID_SHORE_MIN, shoreMax: ORCHID_SHORE_MAX, windAmp: ORCHID_WIND_AMP, windFreq: ORCHID_WIND_FREQ };\n@@ -712,7 +724,7 @@\n     for (let i = 0; i < nL; i++) {\n       const len = ORCHID_LEN_MIN + rand() * (ORCHID_LEN_MAX - ORCHID_LEN_MIN);\n       // 细长带状弧垂叶：基部挺起、叶尖自然下垂成弧（非直立尖刺）\n-      const g = new THREE.PlaneGeometry(0.025, len, 3, 8);\n+      const g = new THREE.PlaneGeometry(0.035, len, 3, 8);\n       g.translate(0, len / 2, 0);\n       const pos = g.attributes.position;\n       for (let u = 0; u < pos.count; u++) {\n@@ -725,7 +737,7 @@\n         let ny = pos.getY(u) - droopAmt * t * t * len * 0.55;\n         let nz = pos.getZ(u) + droopAmt * t * t * len * 0.40;\n         // 中脉微脊\n-        nz -= (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n+        nz -= (Math.abs(px) / 0.0175) * 0.006 * (1 - t * 0.5);\n         pos.setXYZ(u, nx, ny, nz);\n       }\n       g.computeVertexNormals();\n@@ -744,7 +756,7 @@\n     if (rand() < ORCHID_FLOWER_P) {\n       const nF = 1 + Math.floor(rand() * ORCHID_FLOWER_N);\n       for (let i = 0; i < nF; i++) {\n-        const fh = 0.18 + rand() * 0.12;\n+        const fh = 0.32 + rand() * 0.18;\n         const fa = rand() * Math.PI * 2, fr = 0.03 + rand() * 0.06;\n         const fx = x + Math.cos(fa) * fr, fz = z + Math.sin(fa) * fr;\n         const fy = groundHeight(fx, fz);\n@@ -757,7 +769,7 @@\n         if (this.shaderFx) writeAH(sg, fy, fh);\n         leafGeos.push(sg); // 茎同叶色\n         // 小白花球\n-        const fg = new THREE.SphereGeometry(0.015, 5, 4);\n+        const fg = new THREE.SphereGeometry(0.022, 6, 5);\n         fg.translate(fx + (rand() - 0.5) * 0.02, fy + fh, fz + (rand() - 0.5) * 0.02);\n         flowerGeos.push(fg);\n       }\n@@ -770,7 +782,7 @@\n       const frame = shoreFrame(x, z);\n       writeReedAnchor(merged, frame, phase);\n       const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n-      mesh.position.set(x, y0, z);\n+      mesh.position.set(x, y0 - ORCHID_SINK, z);\n       mesh.castShadow = true;\n       chainBeforeRender(mesh, () => this._tickOrchidSeason());\n       this.scene.add(mesh);\n@@ -780,7 +792,7 @@\n         fm.translate(-x, -y0, -z);\n         writeReedAnchor(fm, frame, phase);\n         fMesh = new THREE.Mesh(fm, orchidFlowerMat());\n-        fMesh.position.set(x, y0, z);\n+        fMesh.position.set(x, y0 - ORCHID_SINK, z);\n         this.scene.add(fMesh);\n       }\n       this.orchidClumps.push({ leafMesh: mesh, flowerMesh: fMesh, x, z, y0, phase });\n",
+  "summary": "PLAN:\n1. 提高兰草预算与单丛密度：丛数24→56、叶数7-13→14-22、叶长0.28-0.52→0.42-0.78m。\n2. 提高白花可辨性：概率0.18→0.55、朵数上限2→3、花球与花茎同步放大、叶宽0.025→0.035m。\n3. 采样步长i+=2→i+=1并加卫星丛斑块化（主丛旁0.4-0.9m概率补丛），保留水线距离校验不挡溪。\n4. 逐丛落座：叶丛与花丛mesh下沉ORCHID_SINK=0.02m贴groundHeight，不改季节化/芦苇逻辑。\n5. 回滚：把上述常量与步长/卫星概率改回原值即可；或config.plants.orchid=false一行关整层。",
+  "issue": {
+    "id": "anzhi-1",
+    "dimension": "model",
+    "title": "兰草丛偏小、白花难辨，郁郁葱葱未成势（g13 截图验收）",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_orchidClump",
+      "quote": "__orchidSummary 实测 clumps=24、每丛叶 7-13、叶长 0.28-0.52m、白花概率 0.18、距水线 0.15-2.8m（2026-12-15 监工实测）"
+    },
+    "why_wrong": "用户原意「岸芷汀兰 郁郁葱葱」，现丛数与叶长撑不起成片感，溪涧视角白花难辨，远看只是溪岸零星绿丛。",
+    "goal": "溪岸兰草成片郁郁葱葱，弧叶垂拂、白花可辨，疏密有致不挡溪流。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_orchidClump",
+      "approach": "加大丛数/每丛叶数/叶长与白花概率，沿溪岸斑块化加密，逐丛贴地落座；只动 plants.js 兰草段，不回退 g14 季节化（orchidClumps 登记、几何 rebase、uSeasonDry）与芦苇。"
+    },
+    "visible_effect": "全景溪岸一条郁郁葱葱的兰草带，白花点点，溪流与过溪走廊仍通透。",
+    "priority": 1,
+    "risk": "加密后遮挡溪流/石组或面数上升；验收逐丛落座+双视角截图，形态等用户判定。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote",
+  "previewUrl": "/frontend/evo/anzhi-g15-mxwq2p5k/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g14-mxovy8m1/tiger.html",
+  "createdAt": "2026-12-21T03:35:40.760Z",
+  "finishedAt": "2026-12-21T03:40:08.022Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 53634
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 28,
+      "removed": 16,
+      "newFile": false
+    }
+  ]
+}

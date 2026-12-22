@@ -2,7 +2,7 @@
 import * as THREE from "../assets/vendor/three/three.module.js";
 import { OrbitControls } from "../assets/vendor/three/jsm/controls/OrbitControls.js";
 import { loadConfig } from "./config.js";
-import { Environment, streamQuery, streamCurve, groundHeight } from "./environment.js";
+import { Environment, streamQuery, streamCurve, groundHeight, supportHeight } from "./environment.js";
 import { BambooGrove } from "./bamboo.js";
 import { Tiger } from "./tiger.js";
 import { Rabbit } from "./rabbit.js";
@@ -13,6 +13,7 @@ import { PhysicsWorld } from "./physics.js";
 import { BgmPlayer } from "./bgm.js";
 import { DialogSystem } from "./dialog.js";
 import { CustomAgent, loadSavedSpecies } from "./custom.js";
+import { SongBirds } from "./songBirds.js";
 import { BirdAgent, randomPheasantPerchSpot, randomPheasantSpot } from "./bird.js";
 import { TigerSfx } from "./sfx.js";
 import { InteractiveEngine } from "./interactive/InteractiveEngine.js";
@@ -64,7 +65,7 @@ async function boot() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 300);
-  camera.position.set(4, 10, 30);
+  camera.position.set(-20, 13.2, -7);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
@@ -72,7 +73,7 @@ async function boot() {
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.minDistance = 4;
   controls.maxDistance = 70;
-  controls.target.set(0, 1.5, 0);
+  controls.target.set(6.25, 7, -.3);
 
   const physics = new PhysicsWorld(config);
   const env = new Environment(scene, config, physics);
@@ -117,6 +118,15 @@ async function boot() {
   const _cubPrevTiger = tiger.group.position.clone();
   const _cubHeading = new THREE.Vector3(0, 0, 1);
   const _cubSide = new THREE.Vector3();
+  function smoothCubStand(cub, g, standY, dt) {
+    if (!Number.isFinite(standY)) return standY;
+    const prev = Number.isFinite(cub._standY) ? cub._standY : standY;
+    let y = standY;
+    if (prev < standY - 1e-3) y = Math.min(standY, prev + 2.4 * dt);
+    else if (prev > standY + 1e-3) y = Math.max(standY, prev - 9 * dt);
+    cub._standY = y;
+    return y;
+  }
   const _cubTarget = new THREE.Vector3();
   const _cubMove = new THREE.Vector3();
   // ——— 幼虎轨迹跟随开关（回滚点）：
@@ -156,7 +166,7 @@ async function boot() {
       }
       g.scale.setScalar(cubTargetScale(cfg));
       const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);
-      g.position.y = groundHeight(g.position.x, g.position.z) + hop;
+      g.position.y = smoothCubStand(cub, g, supportHeight(g.position.x, g.position.z), dt) + hop;
       cub._speedCur = speed;
       return;
     }
@@ -223,21 +233,46 @@ async function boot() {
       tx += -tdz * 0.45;
       tz += tdx * 0.45;
 
-      // 速度分档：远追近随、母停幼停；上限 8m/s
+      // ——— 母虎登石时：幼虎主动寻母虎身旁石顶落脚点跟上，不停在石脚 ———
+      const motherAbove = supportHeight(tp.x, tp.z) - groundHeight(tp.x, tp.z);
+      const motherOnRock = motherAbove > 0.35 || tiger._rockClimb?.stage === "perch";
+      if (motherOnRock) {
+        const curTargetAbove = supportHeight(tx, tz) - groundHeight(tx, tz);
+        if (curTargetAbove < 0.4 || tiger._rockClimb?.stage === "perch") {
+          let bestX = tx, bestZ = tz, bestScore = -Infinity, bestAbove = 0;
+          for (const rad of [0.95, 1.25]) {
+            for (let k = 0; k < 12; k++) {
+              const ang = (k / 12) * Math.PI * 2;
+              const px = tp.x + Math.cos(ang) * rad;
+              const pz = tp.z + Math.sin(ang) * rad;
+              const ab = supportHeight(px, pz) - groundHeight(px, pz);
+              if (!Number.isFinite(ab) || ab < 0.4) continue;
+              const dCub = Math.hypot(px - g.position.x, pz - g.position.z);
+              const sc = ab * 3.0 - dCub * 0.25;
+              if (sc > bestScore) { bestScore = sc; bestX = px; bestZ = pz; bestAbove = ab; }
+            }
+          }
+          if (bestAbove >= 0.4) { tx = bestX; tz = bestZ; }
+        }
+      }
+
+      // 速度分档：远追近随、母停幼停（母虎在石顶且幼虎尚未登顶时保持上攀速度）；上限 8m/s
       const md = Math.hypot(tx - g.position.x, tz - g.position.z);
       if (md > 8.0) speed = 8.0;
       else if (md > 4.0) speed = Math.min(Math.max(motherSpeed + 2.5, 4.0), 6.5);
       else if (md > 2.0) speed = Math.min(Math.max(motherSpeed + 1.5, 3.0), 5.0);
       else if (md > 0.8) speed = Math.max(motherSpeed + 0.5, 1.2);
+      else if (motherOnRock && md > 0.25) speed = Math.max(motherSpeed + 0.8, 1.5);
       else speed = motherSpeed > 0.1 ? motherSpeed * 0.95 : 0;
     }
 
-    // ——— 防穿模：距母过近时沿远离方向推开目标点 ———
-    if (!inPounce && dToMother < 1.1) {
+    // ——— 防穿模：距母过近时沿远离方向推开目标点（在石顶略收紧间距，避免把幼虎推下石缘） ———
+    const _minSep = (supportHeight(tp.x, tp.z) - groundHeight(tp.x, tp.z) > 0.35) ? 0.98 : 1.1;
+    if (!inPounce && dToMother < _minSep) {
       const ax = g.position.x - tp.x, az = g.position.z - tp.z;
       const al = Math.hypot(ax, az);
       if (al > 0.01) {
-        const push = (1.1 - al) * 0.6;
+        const push = (_minSep - al) * 0.6;
         tx += (ax / al) * push;
         tz += (az / al) * push;
       }
@@ -297,7 +332,7 @@ async function boot() {
     // ——— 缩放/贴地/蹦跳：相对母虎 scale.x ———
     g.scale.setScalar(cubTargetScale(cfg));
     const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);
-    g.position.y = groundHeight(g.position.x, g.position.z) + hop + pounceArcY;
+    g.position.y = smoothCubStand(cub, g, supportHeight(g.position.x, g.position.z), dt) + hop + pounceArcY;
 
     // ——— NaN 兜底 ———
     if (!Number.isFinite(g.position.x + g.position.y + g.position.z)) {
@@ -306,8 +341,9 @@ async function boot() {
     }
   }
   // 面板：幼虎状态行（母虎行由 updateAgentPanel 负责，此处独立追加，互不影响）
+  const SHOW_CUB_HUD = false; // 隐藏左下角幼虎状态浮条，避免遮挡视角菜单
   const cubPanel = (() => {
-    if (!cub) return null;
+    if (!SHOW_CUB_HUD || !cub) return null;
     const el = document.createElement("div");
     el.id = "agent-cub";
     el.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:40;padding:6px 10px;"
@@ -433,7 +469,7 @@ async function boot() {
   const scenery = new Scenery(scene);
   const plants = new WaterPlants(scene, config, env); // 菖蒲（靠水石旁，翠叶白花）+ 芦苇（阔水两岸，浅赭叶）
   const director = new CameraDirector(camera, controls);
-  // Interactive Engine：环境与生态的交互决策器（天气/光照/草木/鸟鱼/食性/对话语境），算力 = 本机 Qwen4
+  // Interactive Engine：环境与生态的交互决策器（天气/光照/草木/鸟鱼/食性/对话语境），算力 = 本机 Glimmer-1.5
   const engine = new InteractiveEngine({ scene, env, grove, plants, tiger, rabbit, pheasants, dialog, config, camera });
   const engineHud = mountEngineHud(engine);
   {
@@ -442,6 +478,49 @@ async function boot() {
   }
   window.__dbg = { tiger, cub, rabbit, dialog, custom, pheasants, sfx, camera, controls, director, physics, grove, bgm, engine, env, plants }; // 调试钩子：截图/调试用（cub=幼虎，family 关闭时为 null）
   if (config.style?.cameraPreset) director.set(config.style.cameraPreset);
+
+  const birds = new SongBirds(scene, grove, env._allStones);
+  window.__dbg.birds = birds;
+  director.birds = birds;
+  document.getElementById("camera-presets")?.addEventListener("click", () => {
+    engineHud.compact(["birds","pine","plum","scroll"].includes(director.preset));
+  });
+  const scrollButton=document.querySelector('[data-preset="scroll"]');
+  const scrollViews=["全幅","松梢","梅枝","石畔"];
+  scrollButton?.addEventListener("click",()=>{
+    director.scrollIndex=((director.scrollIndex??-1)+1)%scrollViews.length;
+    scrollButton.textContent="三友百禽 · "+scrollViews[director.scrollIndex]+" ›";
+  });
+  const scrollNumber=Number(new URLSearchParams(location.search).get("scroll"));
+  if(scrollButton && scrollViews[scrollNumber-1]){
+    director.scrollIndex=scrollNumber-2;
+    scrollButton.click();
+  }
+  for(const key of ["plum","pine"]){
+    if(Number(new URLSearchParams(location.search).get(key))>0)
+      document.querySelector(`[data-preset="${key}"]`)?.click();
+  }
+  const birdButton = document.querySelector('[data-preset="birds"]');
+  function selectBird(i) {
+    director.birdIndex = i;
+    birdButton.textContent = birds.views[i].root.name + " " + birds.views[i].id + " ›";
+    birdButton.title = "点击切换下一只，或用左右方向键逐只浏览";
+  }
+  birdButton?.addEventListener("click", () => selectBird(((director.birdIndex ?? -1)+1)%birds.views.length));
+  window.addEventListener("keydown", e => {
+    if (!birdButton || director.preset !== "birds" || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+    if (!["ArrowLeft","ArrowRight"].includes(e.key)) return;
+    const count=birds.views.length;
+    selectBird((director.birdIndex + (e.key === "ArrowRight" ? 1 : -1) + count) % count);
+    director.set("birds");
+    e.preventDefault();
+  });
+  const birdView = new URLSearchParams(location.search).get("bird");
+  const birdNumber = /^\d+$/.test(birdView) ? Number(birdView) : birds.views.findIndex(b => b.id === birdView);
+  if (birdButton && birds.views[birdNumber]) {
+    director.birdIndex = birdNumber-1;
+    birdButton.click();
+  }
 
   // 静音切换按钮
   const muteBtn = document.getElementById("bgm-toggle");
@@ -506,6 +585,7 @@ async function boot() {
     snowSplash.update(dt);                   // 跃起落点雪花飞溅推进
     physics.step(dt);                        // Cannon 解算：虎推竹、碰撞
     grove.syncFromPhysics();                 // 物理位姿写回可视模型
+    birds.update(dt, tiger.group.position, cub?.group.position, camera);
     director.update(dt, tiger, pheasants[0] ?? null);
 
     hudClock += dt;

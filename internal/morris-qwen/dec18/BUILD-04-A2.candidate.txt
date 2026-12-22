@@ -1,0 +1,14 @@
+```js
+// Bracket sets (斗拱) — horizontal beams, 3 layers
+const bracketLayers = [
+  { y: 3.375, halfLen: 0.3 },
+  { y: 3.525, halfLen: 0.45 },
+  { y: 3.675, halfLen: 0.6 },
+];
+for (const { y, halfLen } of bracketLayers) {
+  for (const x of xs) for (const z of zs) {
+    P('bracket', [x - halfLen, y, z], [x + halfLen, y, z], 0.15, '#A0522D');
+    P('bracket', [x, y, z - halfLen], [x, y, z + halfLen], 0.15, '#A0522D');
+  }
+}
+```

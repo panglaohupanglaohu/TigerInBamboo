@@ -81,14 +81,14 @@ const CULM_WAXY = true;
 const WIND_WAVE = true;
 const WIND_K = 0.28;            // 空间波数 k（rad/m）：波长 2π/k ≈ 22m，落在 10~30m 区间
 const WIND_K_MAX = 0.35;        // 波数上限：k>0.35 时钳制，防空间混叠抖动
-const WIND_OMEGA0 = 1.1;        // 12m 大竹基准角频率（rad/s）
-const WIND_OMEGA_SPAN = 0.55;   // 高度分频跨度：矮竹角频率 += 0.55*(1-h/12)，小竹高频
+const WIND_OMEGA0 = 0.63;       // 12m 大竹基准角频率（rad/s，周期≈10s）
+const WIND_OMEGA_SPAN = 0.25;   // 高度分频跨度：矮竹角频率 += 0.25*(1-h/12)，小竹略快
 const WIND_PHASE_JITTER = 0.12; // 株间相位抖动系数：保持行波相干（调大→风浪破碎，勿超 0.2）
-const WIND_GUST_T1 = 0.37;      // 阵风包络时间频率 1（rad/s）
-const WIND_GUST_T2 = 0.13;      // 阵风包络时间频率 2（rad/s）
+const WIND_GUST_T1 = 0.15;      // 阵风包络时间频率 1（rad/s，周期≈42s）
+const WIND_GUST_T2 = 0.08;      // 阵风包络时间频率 2（rad/s，周期≈79s）
 const WIND_GUST_X = 0.05;       // 阵风包络空间缓变系数（x）
 const WIND_GUST_Z = 0.04;       // 阵风包络空间缓变系数（z）
-const WIND_TREMOR = 0.03;       // 6~9Hz 高频颤幅（rad，直施梢段）
+const WIND_TREMOR = 0.005;      // 低频微摆幅（rad，大幅降低防抖动）
 
 // —— 诊断卡 bamboo-5：枝叶雪次级运动（独立枢轴 + 二阶弹簧 + 高频颤 + 雪滞后）——
 // 旧版缺陷：枝/叶/雪与竿完全刚性绑定，无次级运动，塑料模型感。
@@ -97,11 +97,12 @@ const WIND_TREMOR = 0.03;       // 6~9Hz 高频颤幅（rad，直施梢段）
 const SECONDARY_MOTION = true;
 const SEC_K = 28;             // 弹簧刚度：θ'' = k*(θ竿 - θ叶) - c*θ'
 const SEC_C = 6;              // 阻尼系数
-const SEC_NOISE_AMP = 0.06;   // 高频颤幅（rad）：sin(t*8.5 + phase*3) 直施枢轴
-const SEC_NOISE_FREQ = 8.5;   // 高频颤角频率（rad/s）
-const SEC_SNOW_K = 11;        // 雪枢轴弹簧刚度（质量大 → 刚度低、响应慢）
-const SEC_SNOW_C = 9;         // 雪枢轴阻尼
+const SEC_NOISE_AMP = 0.015;  // 低频微摆幅（rad）：sin(t*0.8 + phase*3) 直施枢轴
+const SEC_NOISE_FREQ = 0.8;   // 低频角频率（rad/s，周期≈7.9s）
 const SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）
+const SEC_MAX_REL = 0.12;     // 枝叶相对竹竿的最大滞后角（rad）
+const SEC_SUBSTEP = 1 / 60;   // 弹簧积分步长上限（s）
+const SEC_MAX_DT = 0.1;       // 单次补积分的时长上限（s）
 
 // —— 诊断卡 bamboo-5 性能补丁：唤醒策略 + 远竹竿/枢轴轮转节流 ——
 // 旧版缺陷：update() 每帧对全场 137+ 株无条件 body.wakeUp()（物理世界永不入睡、每步全积分）；
@@ -169,6 +170,13 @@ export class BambooGrove {
     this.snowMax = 0;      // 诊断卡 bamboo-6：全场最大积雪量（验收"雪量可测"）
     this._generate(patrolCurve);
     this._initSnowBurst();
+    const hs = this.bamboos.map(b => b.height).sort((a, b) => a - b);
+    const n = hs.length;
+    const mainCt = this.bamboos.filter(b => !b.small).length;
+    this.heightSummary = {
+      count: n, min: hs[0], median: hs[Math.floor(n / 2)], max: hs[n - 1],
+      mainPct: Math.round(mainCt / n * 100), subPct: Math.round((n - mainCt) / n * 100),
+    };
   }
 
   /** 落雪粒子池：竹被挤扰时竹顶积雪簌落（固定池，循环复用） */
@@ -315,7 +323,7 @@ export class BambooGrove {
       if (Math.abs(sx) > 40 || Math.abs(sz) > 40) continue;
       this.bamboos.push(this._buildOne(sx, sz, rand, {
         small: true,
-        height: (2 + rand()) * parent.segH,
+        height: (1.5 + rand() * 3.5) * parent.segH,
         radius: parent.radius / 4,
       }));
     }
@@ -337,7 +345,7 @@ export class BambooGrove {
           if (distToStream(bx, bz) < 2.3) continue;
           this.bamboos.push(this._buildOne(bx, bz, rand, {
             small: true,
-            height: 2.2 + rand() * 1.2,
+            height: 1.8 + rand() * 2.4,
             radius: 0.024 + rand() * 0.008,
           }));
         }
@@ -347,7 +355,7 @@ export class BambooGrove {
 
   _buildOne(x, z, rand, opts = {}) {
     const small = !!opts.small;
-    const height = opts.height ?? (7.5 + rand() * 4.5);  // 大竹 8~12 米
+    const height = opts.height ?? (rand() < 0.6 ? 10 + rand() * 4 : 7 + rand() * 2.5);
     const radius = opts.radius ?? (0.09 + rand() * 0.05); // 大竹碗口粗；小竹 = 大竹 1/4
     const group = new THREE.Group();
     const baseY = groundHeight(x, z);
@@ -924,43 +932,28 @@ export class BambooGrove {
       fdx = Math.cos(b.phase * 5.3);
       fdz = Math.sin(b.phase * 5.3);
     }
+    // 枝、叶、雪共用同一个转角：三者各转各的时，叶和雪会离开枝条、绕着分支打转。
+    // 弹簧分小步积分并限幅：节流帧累积的大 dt 或竹竿被撞的突变不再把转角推到整圈。
+    const steps = Math.max(1, Math.ceil(Math.min(dt, SEC_MAX_DT) / SEC_SUBSTEP));
+    const h = Math.min(dt, SEC_MAX_DT) / steps;
     for (let i = 0; i < K; i++) {
+      const lp = b.leafPivots[i] || b.twigPivots[i] || b.snowPivots[i];
+      if (!lp) continue;
       const thetaCulm = segMode < 0 ? b.segBend[i] : 0;
-      // 高频颤（直施枢轴，绕过弹簧低通）：叶全幅、枝半幅、雪低频小幅
-      const flutterL = SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);
-      const flutterT = flutterL * 0.45;
-      const flutterS = SEC_NOISE_AMP * 0.3 * Math.sin(t * SEC_NOISE_FREQ * 0.55 + b.phase * 5 + i * 1.3);
-      // 枝枢轴
-      const tp = b.twigPivots[i];
-      if (tp) {
-        const acc = SEC_K * (thetaCulm - tp.theta) - SEC_C * tp.vel;
-        tp.vel += acc * dt;
-        tp.theta += tp.vel * dt;
-        const rel = tp.theta - thetaCulm;
-        tp.pivot.rotation.x = (rel + flutterT) * fdx + tremX * 0.25;
-        tp.pivot.rotation.z = (rel + flutterT) * fdz + tremZ * 0.25;
+      for (let n = 0; n < steps; n++) {
+        lp.vel += (SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel) * h;
+        lp.theta += lp.vel * h;
       }
-      // 叶枢轴（主颤动，翻叶露背）
-      const lp = b.leafPivots[i];
-      if (lp) {
-        const acc = SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel;
-        lp.vel += acc * dt;
-        lp.theta += lp.vel * dt;
-        const rel = lp.theta - thetaCulm;
-        lp.pivot.rotation.x = (rel + flutterL) * fdx + tremX * 0.4;
-        lp.pivot.rotation.z = (rel + flutterL) * fdz + tremZ * 0.4;
-        lp.prevRel = rel + flutterL; // 供雪枢轴延迟一帧
+      let rel = lp.theta - thetaCulm;
+      if (!(Math.abs(rel) <= SEC_MAX_REL)) {
+        rel = Number.isFinite(rel) ? Math.sign(rel) * SEC_MAX_REL : 0;
+        lp.theta = thetaCulm + rel;
+        lp.vel = 0;
       }
-      // 雪枢轴（更重：低刚度高阻尼 + 叶上一帧延迟 → 二次抖落）
-      const sp = b.snowPivots[i];
-      if (sp) {
-        const acc = SEC_SNOW_K * (thetaCulm - sp.theta) - SEC_SNOW_C * sp.vel;
-        sp.vel += acc * dt;
-        sp.theta += sp.vel * dt;
-        const rel = sp.theta - thetaCulm;
-        const delay = lp ? lp.prevRel * 0.3 : 0;
-        sp.pivot.rotation.x = (rel + flutterS + delay) * fdx + tremX * 0.12;
-        sp.pivot.rotation.z = (rel + flutterS + delay) * fdz + tremZ * 0.12;
+      const sway = rel + SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);
+      const rx = sway * fdx + tremX * 0.4, rz = sway * fdz + tremZ * 0.4;
+      for (const pv of [b.twigPivots[i], b.leafPivots[i], b.snowPivots[i]]) {
+        if (pv) { pv.pivot.rotation.x = rx; pv.pivot.rotation.z = rz; }
       }
     }
   }

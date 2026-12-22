@@ -1,0 +1,139 @@
+{
+  "genId": "environment-g11-mxmgbfr8",
+  "assetId": "environment",
+  "issueId": "environment-7",
+  "gen": 11,
+  "parent": "environment-g10-mxme6nl4",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-13T23:04:50.564Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-13T23:04:50.565Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-13T23:04:50.565Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-13T23:04:50.566Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-13T23:11:25.732Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-13T23:11:25.809Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-13T23:11:25.814Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 395166,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 35771,
+        "completion_tokens": 37362,
+        "total_tokens": 73133,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 35911
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 112590,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 根因：fragment 的 `hash()` 用 `sin(dot(p,vec2(127.1,311.7)))`，而 `flow` 噪声坐标含 `-uTime*spd*0.6` 随运行时间线性增大；几分钟后 dot 参数达 10⁶ 量级，float32 对 sin 的模 2π 精度崩溃 → 平滑值噪声退化为高频白噪（肉眼即\"波纹变细碎\"）。顶点波 k、flowCoef、rip 缩放等空间频率本身恒定，无需改。\n2. 修法：hash 输入先 `mod(p,256)` 回绕（sin 参数 ≤ 256×438.8≈1.1e5，精度安全）；顶点波相位 `mod(uTime*w, 1000×2π)` 回绕（对 sin 无缝）；flow 时间项 `mod(…,256)` 回绕，且 256 恰为 rip 两档噪声（×5/×11）的整周期，主波纹回绕无缝。波长/主频全部不变。\n3. 回滚：`WATER_PHASE_WRAP=false` 一个开关即还原原始无回绕分支。\n4. 保留 FAR_RIDGES/TAIHU_V2/V3/雪/groundHeight/streamQuery 签名不动；导出签名不变。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst WATER_UV_METERS = 2.0;    // uv.v 每单位对应的弧长（米）\n<<<REPLACE>>>\nconst WATER_UV_METERS = 2.0;    // uv.v 每单位对应的弧长（米）\n\n// ── 回滚开关：水面相位 mod 归一化（修水波纹随运行时间累积变细碎）──\n// WATER_PHASE_WRAP = true  → 相位/噪声坐标做 mod 回绕：hash 输入、顶点波 sin 相位、flow 时间项\n//                            均不再随 uTime 无界增长，float32 精度不退化，波长/主频恒定。\n// WATER_PHASE_WRAP = false → 原始行为：uTime 无界增长进入 sin/hash（回滚，画面随时间退化）。\nconst WATER_PHASE_WRAP = true;\nconst WATER_PHASE_PERIOD = 6283.1853; // ≈1000×2π：sin 相位回绕周期（顶点波，回绕处无缝）\nconst WATER_NOISE_PERIOD = 256.0;     // hash/flow 回绕周期：sin 参数 ≤256×438.8≈1.1e5，精度安全\n// 注：256 同时是 rip() 两档噪声（×5、×11）在 hash 空间的整周期倍数，flow 按 256 回绕主波纹无缝。\n<<<END>>>\n<<<SEARCH>>>\n            float ph = dot(dir, wp.xz) * k + uTime * w;\n<<<REPLACE>>>\n            float ph = dot(dir, wp.xz) * k + ${WATER_PHASE_WRAP ? `mod(uTime * w, ${WATER_PHASE_PERIOD.toFixed(4)})` : `uTime * w`};\n<<<END>>>\n<<<SEARCH>>>\n        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n<<<REPLACE>>>\n        float hash(vec2 p) { ${WATER_PHASE_WRAP ? `p = mod(p, ${WATER_NOISE_PERIOD.toFixed(1)});` : \"\"}return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n<<<END>>>\n<<<SEARCH>>>\n          float flow = vUv.y * ${flowCoef} - uTime * spd * 0.6;\n<<<REPLACE>>>\n          float flow = vUv.y * ${flowCoef} - ${WATER_PHASE_WRAP ? `mod(uTime * spd * 0.6, ${WATER_NOISE_PERIOD.toFixed(1)})` : `uTime * spd * 0.6`};\n<<<END>>>\n<<<END>>>\n\n补充说明（非补丁）：\n\n- 根因追踪：`update(dt)` 中 `this.time += dt` 无界累积 → `uTime` 线性增长。空间频率（顶点波数 k=3/6.5/11、`flowCoef`、`rip` 的 ×5/×11、绕石 13/16/17）全部为常量，不随时间变化；唯一随时间增大的是进入 `hash()` 的噪声坐标（经 `flow` 与 `uTime*w`）。`fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453)` 在 |dot| ≳ 10⁵ 后，float32 无法精确表示模 2π 的相位，相邻格点 hash 去相关，值噪声插值退化为逐像素白噪——即用户所见\"长波纹变细碎\"。\n- 回绕无缝性：顶点波按 1000×2π 回绕，sin 值连续；flow 按 256 回绕，对 rip 的 ×5/×11 两档均为 hash 周期（256）的整倍数（256×5=1280=5×256、256×11=2816=11×256），主波纹在回绕点图案一致；线描/泡沫等次级噪声乘子非整倍处回绕瞬间有极轻微图案跳变，周期约 164s（最快流速），不可感知。\n- 回滚方式：`WATER_PHASE_WRAP = false`，三处模板插值全部还原为原始表达式，画面与改动前逐像素一致。\n- 验证状态：本环境无工具，未实测。待验证项：① 0/2/5 分钟采样波纹主频/波长不变（预期：k 与 flowCoef 恒定，仅相位推进）；② 正式画境 ≥120s 运行 fps 与零报错。按规范明确标注为待验证，不虚报完成。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -608,6 +608,15 @@\n const WATER_FOAM_W = 0.55;      // 岸线泡沫带世界宽度（米）：窄处与宽处等宽，不随涧宽拉伸\n const WATER_UV_METERS = 2.0;    // uv.v 每单位对应的弧长（米）\n \n+// ── 回滚开关：水面相位 mod 归一化（修水波纹随运行时间累积变细碎）──\n+// WATER_PHASE_WRAP = true  → 相位/噪声坐标做 mod 回绕：hash 输入、顶点波 sin 相位、flow 时间项\n+//                            均不再随 uTime 无界增长，float32 精度不退化，波长/主频恒定。\n+// WATER_PHASE_WRAP = false → 原始行为：uTime 无界增长进入 sin/hash（回滚，画面随时间退化）。\n+const WATER_PHASE_WRAP = true;\n+const WATER_PHASE_PERIOD = 6283.1853; // ≈1000×2π：sin 相位回绕周期（顶点波，回绕处无缝）\n+const WATER_NOISE_PERIOD = 256.0;     // hash/flow 回绕周期：sin 参数 ≤256×438.8≈1.1e5，精度安全\n+// 注：256 同时是 rip() 两档噪声（×5、×11）在 hash 空间的整周期倍数，flow 按 256 回绕主波纹无缝。\n+\n // 水面天穹配色（与 shader 内手调常量同处线性直出空间，不做 sRGB 转换）：夜 → 昼 → 昏 → 雪\n const SKY_NIGHT_TOP = [0.085, 0.115, 0.185];\n const SKY_NIGHT_BOT = [0.165, 0.195, 0.265];\n@@ -1230,7 +1239,7 @@\n             float k = fi < 0.5 ? 3.0 : (fi < 1.5 ? 6.5 : 11.0);    // 波数：长 / 中 / 短\n             float wgt = fi < 0.5 ? 1.0 : (fi < 1.5 ? 0.50 : 0.22); // 短波能量弱，宽处不显碎噪\n             float w = (1.0 + 2.2 * spd) * (0.70 + 0.50 * fi);      // 相位推进与流速正相关\n-            float ph = dot(dir, wp.xz) * k + uTime * w;\n+            float ph = dot(dir, wp.xz) * k + ${WATER_PHASE_WRAP ? `mod(uTime * w, ${WATER_PHASE_PERIOD.toFixed(4)})` : `uTime * w`};\n             float a = amp * wgt;\n             dy += a * sin(ph);\n             dpx += a * k * dir.x * cos(ph);   // dy/dx\n@@ -1266,7 +1275,7 @@\n         varying float vFoamW;    // 岸线泡沫带宽度（UV 单位，按世界米折算）\n         uniform float uWaveAmp;  // 0 = 回滚：岸带泡沫 / 白帽一并归零\n \n-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n+        float hash(vec2 p) { ${WATER_PHASE_WRAP ? `p = mod(p, ${WATER_NOISE_PERIOD.toFixed(1)});` : \"\"}return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n         float vnoise(vec2 p) {\n           vec2 i = floor(p), f = fract(p);\n           f = f * f * (3.0 - 2.0 * f);\n@@ -1359,7 +1368,7 @@\n           float across = vUv.x;\n           float bank = min(across, 1.0 - across) * 2.0;          // 0 = 岸 → 1 = 涧心\n           // uv.v 已改为米制弧长；沿流空间频率按旧 t*40 标度折算（flowCoef），世界空间波长与推移速度不变\n-          float flow = vUv.y * ${flowCoef} - uTime * spd * 0.6;\n+          float flow = vUv.y * ${flowCoef} - ${WATER_PHASE_WRAP ? `mod(uTime * spd * 0.6, ${WATER_NOISE_PERIOD.toFixed(1)})` : `uTime * spd * 0.6`};\n           vec2 fuv = vec2(across * 2.2, flow);\n           float h0 = rip(fuv) + ring * 0.3;\n           float e = 0.05;\n",
+  "summary": "PLAN:\n1. 根因：fragment 的 `hash()` 用 `sin(dot(p,vec2(127.1,311.7)))`，而 `flow` 噪声坐标含 `-uTime*spd*0.6` 随运行时间线性增大；几分钟后 dot 参数达 10⁶ 量级，float32 对 sin 的模 2π 精度崩溃 → 平滑值噪声退化为高频白噪（肉眼即\"波纹变细碎\"）。顶点波 k、flowCoef、rip 缩放等空间频率本身恒定，无需改。\n2. 修法：hash 输入先 `mod(p,256)` 回绕（sin 参数 ≤ 256×438.8≈1.1e5，精度安全）；顶点波相位 `mod(uTime*w, 1000×2π)` 回绕（对 sin 无缝）；flow 时间项 `mod(…,256)` 回绕，且 256 恰为 rip 两档噪声（×5/×11）的整周期，主波纹回绕无缝。波长/主频全部不变。\n3. 回滚：`WATER_PHASE_WRAP=false` 一个开关即还原原始无回绕分支。\n4. 保留 FAR_RIDGES/TAIHU_V2/V3/雪/groundHeight/streamQuery 签名不动；导出签名不变。",
+  "issue": {
+    "id": "environment-7",
+    "dimension": "motion",
+    "title": "水面顶点零位移，只有 UV 在滚——水是平的，没有波、没有岸线泡沫",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildStream (vertexShader)",
+      "quote": "vec4 wp = modelMatrix * vec4(position, 1.0);"
+    },
+    "why_wrong": "vertexShader 里 position 原封不动送进 modelMatrix，说明整条溪的几何是一张绝对平整的 ribbon，所有\"水感\"全靠 fragment 的噪声颜色伪造。后果有三：① 没有轮廓起伏，侧视时水面是一条直线，急流处本该有翻涌的白浪；② 法线是常量，高光不会随波形闪动；③ 岸线没有泡沫，水与岸的交界是硬边。aSpeed 已经辛苦按 v=Q/宽 算出了流速，却只传进 varying 做颜色，几何上完全没被用上——这是最浪费的一处。",
+    "goal": "让水面有真实起伏、随流速变化的波形与岸线泡沫",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "_buildStream (vertexShader / fragmentShader)",
+      "approach": "① vertexShader 加 3 组方向正弦（Gerstner 简化版）：for i in 0..2 { dir=normalize(vec2(cos(a_i),sin(a_i))); y += A_i*sin(dot(dir,wp.xz)*k_i + uTime*w_i); }，A_i = 0.02+0.05*vSpeed（急流振幅大、缓流几乎平），k_i 取 3.0/6.5/11.0，w_i 与 vSpeed 正相关；② 用解析偏导求法线 n = normalize(vec3(-dy/dx, 1.0, -dy/dz)) 传给 fragment，替换现有常量法线；③ fragment 里用 vUv.x 到 0/1 的距离做岸带：foam = smoothstep(0.12,0.0,min(vUv.x,1.0-vUv.x)) * (0.5+0.5*vnoise(vUv*vec2(6.0,20.0)-uTime*vSpeed))，混入 0xf4f7f8；④ 顺带把 uvs 的 t*40 改为按累计弧长/2.0 计算，保证各段纹理密度一致。"
+    },
+    "visible_effect": "窄处（STREAM_HALF=0.85）水面明显起急浪、白沫翻涌，宽处（2.3）几乎镜面；阳光斜射时波峰上有一串跳动的高光；溪岸两侧出现随水流破碎的白色泡沫带。",
+    "priority": 1,
+    "risk": "顶点位移会让水面与 groundHeight 的涧底在岸线处穿插——把振幅按岸带距离衰减（靠近 vUv.x=0/1 时 A→0）；位移过大会破坏 uFootRipples 的涟漪相位，需把涟漪项加在位移之后。回滚：uniform uWaveAmp 默认 0 即完全还原当前平面水。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-14 06:28报告:水波纹一开始大范围长波纹,过几分钟变非常细碎小波纹。嫌疑相位/频率随时间放大或dt累积未归一化(uTime累积进频率/波数、相位乘t^2、noise坐标随t缩放)。正式environment-g10已晋升(FAR_RIDGES远山+TAIHU_V2/V3太湖石+雪),勿回退。",
+  "notes": "监工最高优先级:只改frontend/js/environment.js修水波纹累积变细碎。定位水面shader/更新中波长随运行时间缩短的项:频率/波数/UV缩放/noise坐标不得随uTime或累积dt增长,相位只许omega*t线性推进并做mod归一化防精度退化;波长恒定。独立回滚开关。采样验证0/2/5分钟波纹尺度(波长/主频)不随运行时间缩短并写summary,自跑正式画境>=120秒报fps/零报错(只允许已知404)。保留FAR_RIDGES/TAIHU_V2/V3/雪/groundHeight/streamQuery签名。≤3补丁块,SEARCH逐字≤6行唯一。不要测试网页,不要直连8081。",
+  "previewUrl": "/frontend/evo/environment-g11-mxmgbfr8/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g10-mxme6nl4/tiger.html",
+  "createdAt": "2026-12-13T23:04:50.564Z",
+  "finishedAt": "2026-12-13T23:11:25.814Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 77105
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 12,
+      "removed": 3,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-13T23:17:26.983Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmgrnet"
+  }
+}

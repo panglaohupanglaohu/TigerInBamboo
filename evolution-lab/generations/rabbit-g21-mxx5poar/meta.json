@@ -1,0 +1,165 @@
+{
+  "genId": "rabbit-g21-mxx5poar",
+  "assetId": "rabbit",
+  "issueId": "rabbit-1",
+  "gen": 21,
+  "parent": "rabbit-g18-mxmf26rq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T10:53:26.979Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T10:53:26.980Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T10:53:26.981Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-21T10:53:26.981Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T11:05:52.609Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T11:05:52.656Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T11:05:52.660Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 745627,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 12747,
+        "prompt_tokens": 21112,
+        "total_tokens": 33859,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 6,
+      "reasoning_chars": 30516,
+      "base": "fresh",
+      "raw": "PLAN\n1. 废弃 dt 直推相位与 *4 位移：先按上一帧相位算四段曲线，再以 _heading 积分 speed*dt 位移，相位只按本帧实际位移/步长推进。\n2. 四段改为蓄力[0,0.13)、蹬伸[0.13,0.16)、腾空[0.16,0.70)高0.17m后仰-0.30、落地[0.70,1)下沉-0.03前倾+0.18，push 恒>0 防相位卡死。\n3. 转弯用 _heading 积分并按 yaw 误差减速至最低0.55倍，走弧线不侧滑；同步 Saltatorial 腿/尾相位窗到 0.13/0.16/0.70。\n4. 步长0.45m 固定，速度只改频率；WALK_BUDGET 均速改 speed*0.57 与新步态匹配。\n5. 回滚：LEAP_CURVE=false 即恢复旧 push 半波+0.09、rotation.y 位移与旧相位推进，导出签名不变。\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n<<<REPLACE>>>\n// —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\nconst LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\nconst LEAP_STRIDE = 0.45;   // 一周期步长（米）：相位只随累计水平位移 / 步长推进\n<<<SEARCH>>>\n      // 距离预算：均速 = speed*4/π（蹬地半波均值 1/π，speed=0.7 → 0.89m/s），\n      // 留 50% 余量 + 1.0s 起步/转向损耗，上下限防极端值\n      const avg = Math.max(0.2, (this.config.rabbit?.speed ?? 0.7) * 4 / Math.PI);\n<<<REPLACE>>>\n      // 距离预算：步长固定 0.45m、push 分段均值约 0.57，故均速 ≈ speed*0.57，\n      // 留 50% 余量 + 1.0s 起步/转向损耗，上下限防极端值\n      const avg = Math.max(0.2, (this.config.rabbit?.speed ?? 0.7) * 0.57);\n<<<SEARCH>>>\n    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n    const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n    this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n    const u = this._gaitCyc;\n    const yaw = Math.atan2(\n      Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n    );\n    this.group.rotation.y += yaw * Math.min(dt * 5, 1);\n    // —— rabbit-1 四段非对称腾跃：蓄力压缩→蹬伸爆发→腾空滑翔(最长)→落地缓冲；LEAP_CURVE=false 回旧 push 半波 ——\n    let push = 0, leapY = 0, leapPitch = 0;\n    if (LEAP_CURVE) {\n      if (u < 0.09) {            // ① 蓄力压缩：触地下沉、躯干前倾\n        const e = u / 0.09;\n        leapY = -0.025 * Math.sin(e * Math.PI * 0.5);\n        leapPitch = 0.25 * e;\n      } else if (u < 0.12) {     // ② 蹬伸爆发：极短，水平冲量拉满、躯干翻正\n        const p = (u - 0.09) / 0.03;\n        leapY = -0.025 * (1 - p);\n        leapPitch = 0.25 * (1 - p);\n        push = p;\n      } else if (u < 0.81) {     // ③ 腾空滑翔（最长）：h≈0.17m、躯干拉伸后仰、近匀速\n        const a = (u - 0.12) / 0.69;\n        leapY = 0.17 * Math.pow(Math.sin(a * Math.PI), 0.85);\n        leapPitch = -0.30 * Math.sin(a * Math.PI);\n        push = 1;\n      } else {                   // ④ 落地缓冲：前肢先着地、前胸猛沉再弹起\n        const b = (u - 0.81) / 0.19;\n        leapY = -0.03 * Math.sin(b * Math.PI);\n        leapPitch = 0.18 * Math.sin(b * Math.PI);\n        push = 1 - b;\n      }\n    } else {\n      push = Math.max(0, Math.sin(u * Math.PI * 2));   // 旧 push 半波（回滚分支）\n      leapY = push * 0.09;\n    }\n    // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n    const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n    const v = speed * push * moving * turnSlow;\n    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n    this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n    this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n<<<REPLACE>>>\n    // 步态相位只随本帧实际水平位移推进（见下方 disp/LEAP_STRIDE）：先用上一帧位移定下的相位算曲线，再算位移\n    const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n    const u = this._gaitCyc;\n    const yaw = Math.atan2(\n      Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n    );\n    this.group.rotation.y += yaw * Math.min(dt * 5, 1);\n    // —— rabbit-1 四段非对称腾跃：蓄力[0,0.13)→蹬伸[0.13,0.16)→腾空[0.16,0.70)→落地[0.70,1)；LEAP_CURVE=false 回旧 push 半波 ——\n    let push = 0, leapY = 0, leapPitch = 0;\n    if (LEAP_CURVE) {\n      if (u < 0.13) {            // ① 蓄力压缩：触地下沉、躯干前倾，push 恒>0 故相位不卡死\n        const e = u / 0.13;\n        leapY = -0.025 * Math.sin(e * Math.PI * 0.5);\n        leapPitch = 0.25 * e;\n        push = 0.18 + 0.12 * e;\n      } else if (u < 0.16) {     // ② 蹬伸爆发：极短，水平冲量拉满、躯干翻正\n        const p = (u - 0.13) / 0.03;\n        leapY = -0.025 * (1 - p);\n        leapPitch = 0.25 * (1 - p);\n        push = 0.30 + 0.70 * p;\n      } else if (u < 0.70) {     // ③ 腾空滑翔：h=0.17m、躯干拉伸后仰、水平速度取蹬地末冲量后匀速\n        const a = (u - 0.16) / 0.54;\n        leapY = 0.17 * Math.pow(Math.sin(a * Math.PI), 0.85);\n        leapPitch = -0.30 * Math.sin(a * Math.PI);\n        push = 1;\n      } else {                   // ④ 落地缓冲：前肢先着地、前胸猛沉再弹起，push 递减但恒>0\n        const b = (u - 0.70) / 0.30;\n        leapY = -0.03 * Math.sin(b * Math.PI);\n        leapPitch = 0.18 * Math.sin(b * Math.PI);\n        push = 0.65 - 0.40 * b;\n      }\n    } else {\n      push = Math.max(0, Math.sin(u * Math.PI * 2));   // 旧 push 半波（回滚分支）\n      leapY = push * 0.09;\n    }\n    // 水平位移按 _heading 积分（峰值 push=1 时恰为 speed*dt）+ yaw 误差减速防侧滑（转弯走弧线，最低 0.55 倍）\n    const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n    const v = speed * push * moving * turnSlow;\n    const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n    const dx = Math.sin(dirYaw) * v * dt;\n    const dz = Math.cos(dirYaw) * v * dt;\n    this.group.position.x += dx;\n    this.group.position.z += dz;\n    // 相位推进只认本帧实际位移：静止时冻结、蓄力慢爬时慢走、腾空匀速时匀速走\n    if (LEAP_CURVE) {\n      this._gaitCyc = (this._gaitCyc + Math.hypot(dx, dz) / LEAP_STRIDE) % 1;\n    } else {\n      this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;   // 旧相位推进（回滚分支）\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/SaltatorialLocomotionController.js\n<<<SEARCH>>>\n// 后肢三段目标角增量（rad）：蓄 0~0.09 / 蹬 0.09~0.12 / 腾 0.12~0.81 / 落 0.81~1（与 rabbit.js LEAP_CURVE 对齐）\nfunction hindTargets(u) {\n  const crouch = smooth(0.0, 0.09, u) * (1 - smooth(0.09, 0.12, u));\n  const push = smooth(0.09, 0.115, u) * (1 - smooth(0.12, 0.22, u));\n  const tuck = smooth(0.12, 0.30, u) * (1 - smooth(0.81, 0.95, u));\n  const reach = smooth(0.81, 0.92, u) * (1 - smooth(0.95, 1.0, u));\n<<<REPLACE>>>\n// 后肢三段目标角增量（rad）：蓄 0~0.13 / 蹬 0.13~0.16 / 腾 0.16~0.70 / 落 0.70~1（与 rabbit.js LEAP_CURVE 对齐）\nfunction hindTargets(u) {\n  const crouch = smooth(0.0, 0.13, u) * (1 - smooth(0.13, 0.16, u));\n  const push = smooth(0.13, 0.16, u) * (1 - smooth(0.16, 0.28, u));\n  const tuck = smooth(0.16, 0.36, u) * (1 - smooth(0.70, 0.92, u));\n  const reach = smooth(0.70, 0.88, u) * (1 - smooth(0.95, 1.0, u));\n<<<SEARCH>>>\nfunction foreTargets(u) {\n  const tuck = smooth(0.12, 0.30, u) * (1 - smooth(0.81, 0.95, u));\n  const reach = smooth(0.81, 0.92, u) * (1 - smooth(0.95, 1.0, u));\n<<<REPLACE>>>\nfunction foreTargets(u) {\n  const tuck = smooth(0.16, 0.36, u) * (1 - smooth(0.70, 0.92, u));\n  const reach = smooth(0.70, 0.88, u) * (1 - smooth(0.95, 1.0, u));\n<<<SEARCH>>>\n    const land = smooth(0.81, 0.9, u) * (1 - smooth(0.9, 1.0, u));\n<<<REPLACE>>>\n    const land = smooth(0.70, 0.80, u) * (1 - smooth(0.90, 1.0, u));\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -17,6 +17,7 @@\n \n // —— rabbit-1 回滚开关：置 false 即恢复旧行为（push 半波 + 0.09 浮沉、按 rotation.y 位移）——\n const LEAP_CURVE = true;    // true=四段非对称腾跃曲线；false=旧 push 单曲线分支\n+const LEAP_STRIDE = 0.45;   // 一周期步长（米）：相位只随累计水平位移 / 步长推进\n \n // —— rabbit-7 回滚开关：置 false 即恢复旧行为（tigerNear 单分支：5m 内停下等候，无分级应激链）——\n const STRESS_CHAIN = true;  // true=三级应激 FROZEN/ALERT/FLEE；false=原 tigerNear 单分支\n@@ -272,9 +273,9 @@\n     } else if (this._timer <= 0) {\n       this.state = \"WALK\";\n       this._target = this._pickTarget();\n-      // 距离预算：均速 = speed*4/π（蹬地半波均值 1/π，speed=0.7 → 0.89m/s），\n+      // 距离预算：步长固定 0.45m、push 分段均值约 0.57，故均速 ≈ speed*0.57，\n       // 留 50% 余量 + 1.0s 起步/转向损耗，上下限防极端值\n-      const avg = Math.max(0.2, (this.config.rabbit?.speed ?? 0.7) * 4 / Math.PI);\n+      const avg = Math.max(0.2, (this.config.rabbit?.speed ?? 0.7) * 0.57);\n       const d = this._target\n         ? Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) : 0;\n       this._timer = WALK_BUDGET\n@@ -300,47 +301,55 @@\n     this._movingCur += (targetMoving - this._movingCur) * Math.min(dt * 4, 1);\n     const moving = stress === \"FLEE\" ? 1 : this._movingCur;   // FLEE 立即满腾跃曲线（复用 LEAP_CURVE）\n \n-    // 步态相位推进：每周期一次腾跃，蹬地段才有水平位移\n+    // 步态相位只随本帧实际水平位移推进（见下方 disp/LEAP_STRIDE）：先用上一帧位移定下的相位算曲线，再算位移\n     const speed = (this.config.rabbit?.speed ?? 0.7) * (stress === \"FLEE\" ? 1.8 : 1);   // rabbit-7：逃逸提速×1.8 → 连跳\n-    this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;\n     const u = this._gaitCyc;\n     const yaw = Math.atan2(\n       Math.sin(this._heading - this.group.rotation.y), Math.cos(this._heading - this.group.rotation.y)\n     );\n     this.group.rotation.y += yaw * Math.min(dt * 5, 1);\n-    // —— rabbit-1 四段非对称腾跃：蓄力压缩→蹬伸爆发→腾空滑翔(最长)→落地缓冲；LEAP_CURVE=false 回旧 push 半波 ——\n+    // —— rabbit-1 四段非对称腾跃：蓄力[0,0.13)→蹬伸[0.13,0.16)→腾空[0.16,0.70)→落地[0.70,1)；LEAP_CURVE=false 回旧 push 半波 ——\n     let push = 0, leapY = 0, leapPitch = 0;\n     if (LEAP_CURVE) {\n-      if (u < 0.09) {            // ① 蓄力压缩：触地下沉、躯干前倾\n-        const e = u / 0.09;\n+      if (u < 0.13) {            // ① 蓄力压缩：触地下沉、躯干前倾，push 恒>0 故相位不卡死\n+        const e = u / 0.13;\n         leapY = -0.025 * Math.sin(e * Math.PI * 0.5);\n         leapPitch = 0.25 * e;\n-      } else if (u < 0.12) {     // ② 蹬伸爆发：极短，水平冲量拉满、躯干翻正\n-        const p = (u - 0.09) / 0.03;\n+        push = 0.18 + 0.12 * e;\n+      } else if (u < 0.16) {     // ② 蹬伸爆发：极短，水平冲量拉满、躯干翻正\n+        const p = (u - 0.13) / 0.03;\n         leapY = -0.025 * (1 - p);\n         leapPitch = 0.25 * (1 - p);\n-        push = p;\n-      } else if (u < 0.81) {     // ③ 腾空滑翔（最长）：h≈0.17m、躯干拉伸后仰、近匀速\n-        const a = (u - 0.12) / 0.69;\n+        push = 0.30 + 0.70 * p;\n+      } else if (u < 0.70) {     // ③ 腾空滑翔：h=0.17m、躯干拉伸后仰、水平速度取蹬地末冲量后匀速\n+        const a = (u - 0.16) / 0.54;\n         leapY = 0.17 * Math.pow(Math.sin(a * Math.PI), 0.85);\n         leapPitch = -0.30 * Math.sin(a * Math.PI);\n         push = 1;\n-      } else {                   // ④ 落地缓冲：前肢先着地、前胸猛沉再弹起\n-        const b = (u - 0.81) / 0.19;\n+      } else {                   // ④ 落地缓冲：前肢先着地、前胸猛沉再弹起，push 递减但恒>0\n+        const b = (u - 0.70) / 0.30;\n         leapY = -0.03 * Math.sin(b * Math.PI);\n         leapPitch = 0.18 * Math.sin(b * Math.PI);\n-        push = 1 - b;\n+        push = 0.65 - 0.40 * b;\n       }\n     } else {\n       push = Math.max(0, Math.sin(u * Math.PI * 2));   // 旧 push 半波（回滚分支）\n       leapY = push * 0.09;\n     }\n-    // 水平位移按 _heading 积分 + yaw 误差减速防侧滑（转弯走弧线）\n+    // 水平位移按 _heading 积分（峰值 push=1 时恰为 speed*dt）+ yaw 误差减速防侧滑（转弯走弧线，最低 0.55 倍）\n     const turnSlow = LEAP_CURVE ? 1 - 0.45 * Math.min(Math.abs(yaw) / 0.7, 1) : 1;\n     const v = speed * push * moving * turnSlow;\n     const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n-    this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n-    this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n+    const dx = Math.sin(dirYaw) * v * dt;\n+    const dz = Math.cos(dirYaw) * v * dt;\n+    this.group.position.x += dx;\n+    this.group.position.z += dz;\n+    // 相位推进只认本帧实际位移：静止时冻结、蓄力慢爬时慢走、腾空匀速时匀速走\n+    if (LEAP_CURVE) {\n+      this._gaitCyc = (this._gaitCyc + Math.hypot(dx, dz) / LEAP_STRIDE) % 1;\n+    } else {\n+      this._gaitCyc = (this._gaitCyc + (speed / 0.45) * dt * Math.max(moving, 0.01)) % 1;   // 旧相位推进（回滚分支）\n+    }\n     // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n     this.group.position.y =\n       groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n\n--- a/frontend/js/bio/SaltatorialLocomotionController.js\n+++ b/frontend/js/bio/SaltatorialLocomotionController.js\n@@ -43,12 +43,12 @@\n   bone.rotation[axis] = b + delta;\n }\n \n-// 后肢三段目标角增量（rad）：蓄 0~0.09 / 蹬 0.09~0.12 / 腾 0.12~0.81 / 落 0.81~1（与 rabbit.js LEAP_CURVE 对齐）\n+// 后肢三段目标角增量（rad）：蓄 0~0.13 / 蹬 0.13~0.16 / 腾 0.16~0.70 / 落 0.70~1（与 rabbit.js LEAP_CURVE 对齐）\n function hindTargets(u) {\n-  const crouch = smooth(0.0, 0.09, u) * (1 - smooth(0.09, 0.12, u));\n-  const push = smooth(0.09, 0.115, u) * (1 - smooth(0.12, 0.22, u));\n-  const tuck = smooth(0.12, 0.30, u) * (1 - smooth(0.81, 0.95, u));\n-  const reach = smooth(0.81, 0.92, u) * (1 - smooth(0.95, 1.0, u));\n+  const crouch = smooth(0.0, 0.13, u) * (1 - smooth(0.13, 0.16, u));\n+  const push = smooth(0.13, 0.16, u) * (1 - smooth(0.16, 0.28, u));\n+  const tuck = smooth(0.16, 0.36, u) * (1 - smooth(0.70, 0.92, u));\n+  const reach = smooth(0.70, 0.88, u) * (1 - smooth(0.95, 1.0, u));\n   return {\n     hip: -0.5 * crouch + 0.9 * push - 0.3 * tuck + 0.25 * reach,\n     knee: 0.7 * crouch - 0.3 * push + 0.5 * tuck - 0.15 * reach,\n@@ -58,8 +58,8 @@\n \n // 前肢：腾空前伸并拢、落地支撑缓冲\n function foreTargets(u) {\n-  const tuck = smooth(0.12, 0.30, u) * (1 - smooth(0.81, 0.95, u));\n-  const reach = smooth(0.81, 0.92, u) * (1 - smooth(0.95, 1.0, u));\n+  const tuck = smooth(0.16, 0.36, u) * (1 - smooth(0.70, 0.92, u));\n+  const reach = smooth(0.70, 0.88, u) * (1 - smooth(0.95, 1.0, u));\n   return {\n     shoulder: -0.45 * tuck + 0.2 * reach,\n     elbow: 0.35 * tuck - 0.25 * reach,\n@@ -124,7 +124,7 @@\n     }\n \n     // 尾（Tail1/Tail3）：随落地做弹跳\n-    const land = smooth(0.81, 0.9, u) * (1 - smooth(0.9, 1.0, u));\n+    const land = smooth(0.70, 0.80, u) * (1 - smooth(0.90, 1.0, u));\n     for (const k of [\"Tail1\", \"Tail2\", \"Tail3\"]) {\n       const b = pickBone(boneMap, [k]);\n       if (!b) continue;\n",
+  "summary": "PLAN\n1. 废弃 dt 直推相位与 *4 位移：先按上一帧相位算四段曲线，再以 _heading 积分 speed*dt 位移，相位只按本帧实际位移/步长推进。\n2. 四段改为蓄力[0,0.13)、蹬伸[0.13,0.16)、腾空[0.16,0.70)高0.17m后仰-0.30、落地[0.70,1)下沉-0.03前倾+0.18，push 恒>0 防相位卡死。\n3. 转弯用 _heading 积分并按 yaw 误差减速至最低0.55倍，走弧线不侧滑；同步 Saltatorial 腿/尾相位窗到 0.13/0.16/0.70。\n4. 步长0.45m 固定，速度只改频率；WALK_BUDGET 均速改 speed*0.57 与新步态匹配。\n5. 回滚：LEAP_CURVE=false 即恢复旧 push 半波+0.09、rotation.y 位移与旧相位推进，导出签名不变。",
+  "issue": {
+    "id": "rabbit-1",
+    "dimension": "motion",
+    "title": "腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "const push = Math.max(0, Math.sin(this._gaitCyc * Math.PI * 2));"
+    },
+    "why_wrong": "真实兔跳是四段非对称冲量运动：蓄力压缩(触地)→蹬伸爆发(极短)→腾空滑翔(最长，躯干拉伸成流线)→前肢先着地缓冲。用 sin 半波让'高度'与'水平速度'同相同幅，等于把兔子做成上下浮动的气球；且 push*0.09 的腾空高度只有体长(约0.4m)的 0.22 倍，雪兔实测可达 0.5~1 倍体长。位移方向还取的是被平滑过的 group.rotation.y 而非 _heading，转弯时整只兔是斜着'侧滑'出去的。",
+    "goal": "做出可读的'一窜一窜'：蹬地爆发、腾空拉身、落地压缩，且转弯走弧线不打滑。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "approach": "废弃 push 单曲线，改为按 _gaitCyc 分段：u∈[0,0.16] 蓄力(y-=0.025*ease, pitch=+0.25)、u∈[0.16,0.70] 腾空(h=0.17*pow(sin(π*(u-0.16)/0.54),0.85), pitch=-0.30, 水平速度取蹬地末冲量后匀速)、u∈[0.70,1.0] 落地压缩(y-=0.03, pitch=+0.18)。水平位移改用 _heading 积分并对 yaw 误差做减速(转弯时 v*=0.55)，避免斜滑。腾空高度 0.09→0.17，腾空/触地时间比 2.2:1。"
+    },
+    "visible_effect": "兔子离地明显更高、身体在腾空段被拉成一条斜线、落地时前胸猛地一沉再弹起；转弯是漂亮的弧线而不是横着飘。",
+    "priority": 1,
+    "risk": "低。仅改 rabbit.js 局部；回滚点=恢复 push 单行与 0.09 系数。需同步确认 BioEntityMesh.tick 的 gait 相位语义未被改坏。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. rabbit-1: 腾跃用正弦半波+0.09m 浮沉，是'飘'不是'窜'。只在当前线上父本 rabbit-g18-mxmf26rq 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/rabbit-g21-mxx5poar/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g18-mxmf26rq/tiger.html",
+  "createdAt": "2026-12-21T10:53:26.979Z",
+  "finishedAt": "2026-12-21T11:05:52.660Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17965
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 19663
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 27,
+      "removed": 18,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "added": 8,
+      "removed": 8,
+      "newFile": false
+    }
+  ]
+}

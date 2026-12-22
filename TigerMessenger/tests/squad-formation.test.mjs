@@ -53,3 +53,15 @@ test('收进格子：阵位整体缩进不规则四边形格内，避免在格�
   const wide = blockSlots(4, 0, { spacing: 0.05 });
   assert.deepEqual(fitToCell(wide, cell, 0.03), wide, '本来就在格内的不动');
 });
+test('龙纛人字阵：一骑领纛，八对分翼，一骑压后',async()=>{
+ const {cavalrySlots}=await import('../src/world/vikings/squadFormation.js');
+ const {slots,banner}=cavalrySlots(18,0,'chevron');
+ assert.equal(banner,0);
+ assert.equal(slots.length,18);
+ assert.equal(slots[17].x,0);
+ for(let i=1;i<=15;i+=2){
+  assert.equal(slots[i].x,-slots[i+1].x);
+  assert.equal(slots[i].z,slots[i+1].z);
+  assert.ok(slots[i].z<slots[i-1].z);
+ }
+});

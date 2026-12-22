@@ -1,0 +1,47 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "筛选海崖聚落改造措施",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 4,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 719,
+  "output": 147,
+  "cost_usd": 0.000302,
+  "errors": [],
+  "answered": 4
+ },
+ "decisions": {
+  "a": {
+   "choice": "reject",
+   "confidence": 0.55,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "b": {
+   "choice": "reject",
+   "confidence": 0.4,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "c": {
+   "choice": "visual",
+   "confidence": 0.66,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "d": {
+   "choice": "test",
+   "confidence": 0.25,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

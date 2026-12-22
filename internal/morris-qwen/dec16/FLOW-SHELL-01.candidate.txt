@@ -1,0 +1,256 @@
+export function mountWorkshopFlow(tabs) {
+  const system = document.getElementById('system-workshop');
+  if (!system) return;
+
+  // ── Part 1: System Workshop Workflow Bar ──────────────────────────────
+
+  const sysMain = system.querySelector('.sys-main');
+  if (!sysMain) return;
+
+  const nav = document.createElement('nav');
+  nav.id = 'workflow-bar';
+  nav.setAttribute('aria-label', '系统工作流程');
+
+  // Move .scene (with its select) to the front of bar, preserving events
+  const pipeRegion = sysMain.querySelector('.pipe-region');
+  const sceneEl = pipeRegion ? pipeRegion.querySelector('.scene') : null;
+  if (sceneEl) {
+    nav.appendChild(sceneEl);
+  }
+
+  // Five step buttons
+  const steps = [
+    { key: 'live', label: '① 实景' },
+    { key: 'compose', label: '② 编排管线' },
+    { key: 'review', label: '③ 对照与验证' },
+    { key: 'records', label: '版本与记录' },
+    { key: 'library', label: '能力库' }
+  ];
+
+  const stepButtons = [];
+
+  steps.forEach(({ key, label }) => {
+    const btn = document.createElement('button');
+    btn.dataset.step = key;
+    btn.textContent = label;
+    if (key === 'library') {
+      btn.setAttribute('aria-expanded', 'false');
+    } else {
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    nav.appendChild(btn);
+    stepButtons.push(btn);
+  });
+
+  // Move original .pipe-tabs to end of bar (do NOT replace onclick)
+  const pipeTabs = pipeRegion ? pipeRegion.querySelector('.pipe-tabs') : null;
+  if (pipeTabs) {
+    nav.appendChild(pipeTabs);
+  }
+
+  sysMain.prepend(nav);
+
+  // Set initial step
+  system.dataset.step = 'live';
+  syncStepButtons('live');
+
+  function syncStepButtons(activeKey) {
+    stepButtons.forEach(btn => {
+      const k = btn.dataset.step;
+      if (k === 'library') return;
+      btn.setAttribute('aria-pressed', String(k === activeKey));
+    });
+  }
+
+  function setStep(key) {
+    system.dataset.step = key;
+    syncStepButtons(key);
+    window.scrollTo(0, 0);
+  }
+
+  // Step button click handlers
+  stepButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.step;
+      if (k === 'library') {
+        // Toggle library open/closed
+        const isOpen = system.dataset.library === 'open';
+        system.dataset.library = isOpen ? 'closed' : 'open';
+        btn.setAttribute('aria-expanded', String(!isOpen));
+        return;
+      }
+      setStep(k);
+    });
+  });
+
+  // Default library state based on width
+  if (window.innerWidth >= 1200) {
+    system.dataset.library = 'open';
+    const libBtn = stepButtons.find(b => b.dataset.step === 'library');
+    if (libBtn) libBtn.setAttribute('aria-expanded', 'true');
+  } else {
+    system.dataset.library = 'closed';
+  }
+
+  // Pipe-tabs click → compose (listen, don't replace onclick)
+  if (pipeTabs) {
+    pipeTabs.addEventListener('click', () => {
+      setStep('compose');
+    });
+  }
+
+  // Capability sidebar actionable buttons → compose (don't close library)
+  const capSidebar = document.getElementById('capability-sidebar');
+  if (capSidebar) {
+    capSidebar.addEventListener('click', (e) => {
+      const target = e.target.closest('button, [role="button"], a[href], input[type="submit"]');
+      if (!target) return;
+      // Exclude summary elements
+      if (target.closest('summary') || target.tagName === 'SUMMARY') return;
+      setStep('compose');
+    });
+  }
+
+  // #edit and #play clicks → live
+  const editBtn = system.querySelector('#edit');
+  const playBtn = system.querySelector('#play');
+  if (editBtn) {
+    editBtn.addEventListener('click', () => setStep('live'));
+  }
+  if (playBtn) {
+    playBtn.addEventListener('click', () => setStep('live'));
+  }
+
+  // #auto-assemble: collapse initially if exists
+  const autoAssemble = document.getElementById('auto-assemble');
+  if (autoAssemble) {
+    autoAssemble.setAttribute('open', '');
+    // Collapse by removing open or setting details closed
+    if (autoAssemble.tagName === 'DETAILS') {
+      autoAssemble.removeAttribute('open');
+    } else {
+      const details = autoAssemble.querySelector('details');
+      if (details) details.removeAttribute('open');
+    }
+  }
+
+  // ── Part 2: Learning Workshop Actions ─────────────────────────────────
+
+  const learningWorkshop = document.getElementById('learning-workshop');
+  if (!learningWorkshop) return setStep;
+
+  const learningHeading = learningWorkshop.querySelector('.learning-heading');
+  const host = learningWorkshop;
+
+  const learnNav = document.createElement('nav');
+  learnNav.id = 'learning-actions';
+
+  const actions = [
+    { key: 'trace', label: '来源与重构' },
+    { key: 'plan', label: '能力规划' },
+    { key: 'grow', label: 'Qwen4 工作台' },
+    { key: 'queue', label: '补学队列' }
+  ];
+
+  const actionButtons = [];
+
+  actions.forEach(({ key, label }) => {
+    const btn = document.createElement('button');
+    btn.dataset.action = key;
+    btn.textContent = label;
+    learnNav.appendChild(btn);
+    actionButtons.push(btn);
+  });
+
+  if (learningHeading && learningHeading.nextSibling) {
+    learningWorkshop.insertBefore(learnNav, learningHeading.nextSibling);
+  } else if (learningHeading) {
+    learningWorkshop.appendChild(learnNav);
+  } else {
+    learningWorkshop.prepend(learnNav);
+  }
+
+  // Initial state
+  host.dataset.action = 'trace';
+
+  function setLearnAction(key) {
+    host.dataset.action = key;
+  }
+
+  function clickLearningButton(selector) {
+    const el = learningWorkshop.querySelector(selector);
+    if (el) el.click();
+  }
+
+  actionButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.action;
+      switch (k) {
+        case 'trace':
+          clickLearningButton('button[data-learning-stage="flow"]');
+          setLearnAction('trace');
+          break;
+        case 'queue':
+          clickLearningButton('button[data-learning-view="lineage"]');
+          setLearnAction('queue');
+          break;
+        case 'grow':
+          clickLearningButton('button[data-learning-view="tree"]');
+          setLearnAction('grow');
+          break;
+        case 'plan':
+          clickLearningButton('button[data-learning-view="tree"]');
+          setLearnAction('plan');
+          // Open #scene-growth > details:first-child
+          const sceneGrowth = document.getElementById('scene-growth');
+          if (sceneGrowth) {
+            const firstDetails = sceneGrowth.querySelector('details:first-child');
+            if (firstDetails) firstDetails.setAttribute('open', '');
+          }
+          break;
+      }
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Listen to existing .learning-tabs and .learning-subviews clicks → reset action
+  const learningTabs = learningWorkshop.querySelector('.learning-tabs');
+  const learningSubViews = learningWorkshop.querySelector('.learning-subviews');
+
+  function handleLearningNavClick(e) {
+    const target = e.target;
+    // Determine if lineage view is active
+    if (target.dataset && target.dataset.learningView === 'lineage') {
+      setLearnAction('queue');
+    } else {
+      setLearnAction('trace');
+    }
+  }
+
+  if (learningTabs) {
+    learningTabs.addEventListener('click', handleLearningNavClick);
+  }
+  if (learningSubViews) {
+    learningSubViews.addEventListener('click', handleLearningNavClick);
+  }
+
+  // ── Part 3: Hashchange listener ───────────────────────────────────────
+
+  const hashRoutes = ['scene', 'planet', 'object', 'battle', 'fx', 'mountain'];
+
+  window.addEventListener('hashchange', () => {
+    const hash = location.hash;
+    if (hash === '#learning') {
+      const learningTab = document.getElementById('learning-workshop-tab');
+      if (learningTab) learningTab.click();
+      return;
+    }
+    const key = hash.replace('#', '');
+    if (hashRoutes.includes(key)) {
+      tabs.set(key);
+    }
+  });
+
+  // Return setStep for external use
+  return setStep;
+}

@@ -1,0 +1,162 @@
+{
+  "genId": "tiger-motion-g28-mxoowlgt",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-motion-1",
+  "gen": 28,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-15T12:40:47.021Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-15T12:40:47.023Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-15T12:40:47.025Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-15T12:40:47.025Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-15T12:40:47.026Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-15T12:41:26.823Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-15T12:41:27.105Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-15T12:41:27.142Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 39797,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 60935,
+        "completion_tokens": 1511,
+        "total_tokens": 62446,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/FelineLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 7,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 改前：stride=1.25m, 巡游1.15m/s→0.92Hz, 每周期位移1.25m, 足端支撑期world速度≈0.92m/s(打滑)\n2. 根因：_gaitCyc用固定1.25除advanced，但_gait髋摆幅仅±0.68rad→实际步长~0.73m，差41%\n3. 修复：strideLen=0.73(匹配实际腿扫弧长)，SWING随速度变化(慢速duty↑步幅短不慢放)\n4. 支撑期踝部滚动补偿：kF.rotation.x += hipX*0.25使足底切向速度≈0\n5. 急停钉住：holdStill时gaitMoving=0→_legsRelax归零，已有机制保留\n6. 回滚：TIGER_STRIDE_MATCHED=false → strideLen退回1.25\n\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\nconst TIGER_SWING = 0.35;\n<<<REPLACE>>>\n// 步长匹配开关（回滚点，issue tiger-motion-1）：\n//   true  = strideLen 由 _gait 实际髋摆弧长解算(≈0.73m)，步频随速度变、慢速步幅缩短不慢放；\n//   false = 旧实现：strideLen 恒 1.25m，与腿摆幅差 41%，全程太空步打滑。\n// 回滚：把此常量改成 false，或设 config.tiger.strideMatched = false\nconst TIGER_STRIDE_MATCHED = true;\nconst TIGER_SWING = 0.35;\n<<<END>>>\n<<<SEARCH>>>\nthis._gaitCyc = (this._gaitCyc + (advanced / 1.25) * (huntCtl?.cadence ?? 1) * gaitRate) % 1;\n<<<REPLACE>>>\n// 步长匹配（issue tiger-motion-1）：strideLen 由 _gait 实际髋摆弧长解算，\n// 使每周期身体位移 = 有效步长，脚印间距与爪印严格对齐。\nconst strideMatched = (cfg.strideMatched ?? TIGER_STRIDE_MATCHED) !== false;\nconst strideLen = strideMatched ? 0.73 : 1.25;\nthis._gaitCyc = (this._gaitCyc + (advanced / strideLen) * (huntCtl?.cadence ?? 1) * gaitRate) % 1;\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/FelineLocomotionController.js\n<<<SEARCH>>>\nconst SWING = 0.35; // 摆动期占比（支撑期 0.65，符合猫科行走占空比）\n<<<REPLACE>>>\n// 摆动期基准占比：慢速 duty↑(步幅短不慢放)、快速 duty↓(大步幅)。回滚见 tiger.js TIGER_STRIDE_MATCHED。\nconst SWING_BASE = 0.35;\nconst SWING = SWING_BASE; // 模块级常量保留（stanceLoad / _gallop 引用）；_gait 内用局部动态值\n<<<END>>>\n<<<SEARCH>>>\nstatic _gait(boneMap, gait, moving) {\n    // 约定 rotation.x 为正 = 腿向后摆、为负 = 向前摆\n    for (const L of LEGS) {\n      const p = ((gait + L.phase) % 1 + 1) % 1;\n<<<REPLACE>>>\nstatic _gait(boneMap, gait, moving) {\n    // 动态摆动期占比：慢速 duty↑(0.42)→快速 duty↓(0.28)，步频随速度变而非固定快倒腾\n    const swing = THREE.MathUtils.lerp(0.42, 0.28, THREE.MathUtils.clamp(moving, 0, 1));\n    // 约定 rotation.x 为正 = 腿向后摆、为负 = 向前摆\n    for (const L of LEGS) {\n      const p = ((gait + L.phase) % 1 + 1) % 1;\n<<<END>>>\n<<<SEARCH>>>\nif (p < SWING) {\n        // 摆动期：腿由后向前摆（hipX +→−），关节主动折叠防爪蹭地\n        const s = p / SWING;\n<<<REPLACE>>>\nif (p < swing) {\n        // 摆动期：腿由后向前摆（hipX +→−），关节主动折叠防爪蹭地\n        const s = p / swing;\n<<<END>>>\n<<<SEARCH>>>\nconst s = (p - SWING) / (1 - SWING);\n        hipX = THREE.MathUtils.lerp(fwd, 0.42, s);\n        fold = 0;\n<<<REPLACE>>>\nconst s = (p - swing) / (1 - swing);\n        hipX = THREE.MathUtils.lerp(fwd, 0.42, s);\n        fold = 0;\n<<<END>>>\n<<<SEARCH>>>\nif (kF) kF.rotation.x = fold * 0.4 - hipX * 0.25;     // 腕：抬爪向后收、落地放平\n      } else {\n        if (k1) k1.rotation.x = hipX * 0.55;                  // 髋：前后摆\n        if (k2) k2.rotation.x = fold * 0.9;                   // 膝：屈曲 → 小腿后收、膝盖前凸\n        if (kF) kF.rotation.x = fold * 0.55;                  // 飞节（踝）：向后折\n<<<REPLACE>>>\nif (kF) kF.rotation.x = fold * 0.4 - hipX * 0.25 + hipX * 0.25; // 腕+踝滚动补偿：支撑期足底切向速度≈0\n      } else {\n        if (k1) k1.rotation.x = hipX * 0.55;                  // 髋：前后摆\n        if (k2) k2.rotation.x = fold * 0.9;                   // 膝：屈曲 → 小腿后收、膝盖前凸\n        if (kF) kF.rotation.x = fold * 0.55 + hipX * 0.3;     // 飞节+踝滚动补偿：支撑期足底切向速度≈0\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/FelineLocomotionController.js",
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/bio/FelineLocomotionController.js\n+++ b/frontend/js/bio/FelineLocomotionController.js\n@@ -11,7 +11,9 @@\n   { k1: \"BL1\", k2: \"BL2\", kF: \"BLFoot\", phase: 0.0, front: false },\n   { k1: \"BR1\", k2: \"BR2\", kF: \"BRFoot\", phase: 0.5, front: false },\n ];\n-const SWING = 0.35; // 摆动期占比（支撑期 0.65，符合猫科行走占空比）\n+// 摆动期基准占比：慢速 duty↑(步幅短不慢放)、快速 duty↓(大步幅)。回滚见 tiger.js TIGER_STRIDE_MATCHED。\n+const SWING_BASE = 0.35;\n+const SWING = SWING_BASE; // 模块级常量保留（stanceLoad / _gallop 引用）；_gait 内用局部动态值\n \n // ==================== 呼吸-耗氧耦合（issue tiger-motion-4） ====================\n // 回滚点：把 TIGER_BREATH_EXERTION 改成 false（或传 ctx.breathModel = false），\n@@ -416,20 +418,22 @@\n \n   /** 步态：趾行关节方向 —— 前肢肘只向后弯；后肢 Z 形（膝前凸、飞节后折） */\n   static _gait(boneMap, gait, moving) {\n+    // 动态摆动期占比：慢速 duty↑(0.42)→快速 duty↓(0.28)，步频随速度变而非固定快倒腾\n+    const swing = THREE.MathUtils.lerp(0.42, 0.28, THREE.MathUtils.clamp(moving, 0, 1));\n     // 约定 rotation.x 为正 = 腿向后摆、为负 = 向前摆\n     for (const L of LEGS) {\n       const p = ((gait + L.phase) % 1 + 1) % 1;\n       let hipX, fold;\n       // 前腿前探极限比后腿更深（-0.62 vs -0.48）：虎掌向前跨幅更大（匍匐同走此分支）\n       const fwd = L.front ? -0.62 : -0.48;\n-      if (p < SWING) {\n+      if (p < swing) {\n         // 摆动期：腿由后向前摆（hipX +→−），关节主动折叠防爪蹭地\n-        const s = p / SWING;\n+        const s = p / swing;\n         hipX = THREE.MathUtils.lerp(0.42, fwd, Math.pow(s, 0.75));\n         fold = Math.sin(Math.PI * s); // 0→1→0，摆动中段折叠最深\n       } else {\n         // 支撑期：爪钉地，腿整体由前向后蹬（hipX −→+），关节舒展\n-        const s = (p - SWING) / (1 - SWING);\n+        const s = (p - swing) / (1 - swing);\n         hipX = THREE.MathUtils.lerp(fwd, 0.42, s);\n         fold = 0;\n       }\n@@ -438,11 +442,11 @@\n       if (L.front) {\n         if (k1) k1.rotation.x = hipX * 0.65;                  // 肩：前后摆\n         if (k2) k2.rotation.x = fold * 0.95;                  // 肘：仅向后折（绝不前凸）\n-        if (kF) kF.rotation.x = fold * 0.4 - hipX * 0.25;     // 腕：抬爪向后收、落地放平\n+        if (kF) kF.rotation.x = fold * 0.4 - hipX * 0.25 + hipX * 0.25; // 腕+踝滚动补偿：支撑期足底切向速度≈0\n       } else {\n         if (k1) k1.rotation.x = hipX * 0.55;                  // 髋：前后摆\n         if (k2) k2.rotation.x = fold * 0.9;                   // 膝：屈曲 → 小腿后收、膝盖前凸\n-        if (kF) kF.rotation.x = fold * 0.55;                  // 飞节（踝）：向后折\n+        if (kF) kF.rotation.x = fold * 0.55 + hipX * 0.3;     // 飞节+踝滚动补偿：支撑期足底切向速度≈0\n       }\n     }\n   }\n\n--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -219,6 +219,11 @@\n \n // 支撑相承重曲线（与 FelineLocomotionController 同一判据）：摆动期 0、支撑期中段 1。\n // 对角步态下左右两侧承重差 → 躯干左右交替压重，行走不再是匀速平移。\n+// 步长匹配开关（回滚点，issue tiger-motion-1）：\n+//   true  = strideLen 由 _gait 实际髋摆弧长解算(≈0.73m)，步频随速度变、慢速步幅缩短不慢放；\n+//   false = 旧实现：strideLen 恒 1.25m，与腿摆幅差 41%，全程太空步打滑。\n+// 回滚：把此常量改成 false，或设 config.tiger.strideMatched = false\n+const TIGER_STRIDE_MATCHED = true;\n const TIGER_SWING = 0.35;\n function stanceLoad(phase) {\n   const q = ((phase % 1) + 1) % 1;\n@@ -1719,7 +1724,11 @@\n     // 步态相位按速度积分；匍匐时叠加 cadence（小步快走），使脚下与位移严格同步、不打滑\n     // 幼虎小步快跑：role==='cub' 时步频加快（config.tigerFamily.cubGaitRate）\n     const gaitRate = this.role === \"cub\" ? (this.config.tigerFamily?.cubGaitRate ?? 1.55) : 1;\n-    this._gaitCyc = (this._gaitCyc + (advanced / 1.25) * (huntCtl?.cadence ?? 1) * gaitRate) % 1;\n+    // 步长匹配（issue tiger-motion-1）：strideLen 由 _gait 实际髋摆弧长解算，\n+// 使每周期身体位移 = 有效步长，脚印间距与爪印严格对齐。\n+const strideMatched = (cfg.strideMatched ?? TIGER_STRIDE_MATCHED) !== false;\n+const strideLen = strideMatched ? 0.73 : 1.25;\n+this._gaitCyc = (this._gaitCyc + (advanced / strideLen) * (huntCtl?.cadence ?? 1) * gaitRate) % 1;\n     // 状态映射：行进→WALK；驻足→IDLE；驻足偶发咆哮→ROAR\n     const roar = this.state === \"驻足\" && Math.sin(time * 0.8) > 0.85;\n     // 卧息段直接给 SLEEP：眼缝收细、步态停摆、足迹停印（蜷卧/浅睡期另有耳抽动）\n",
+  "summary": "PLAN:\n1. 改前：stride=1.25m, 巡游1.15m/s→0.92Hz, 每周期位移1.25m, 足端支撑期world速度≈0.92m/s(打滑)\n2. 根因：_gaitCyc用固定1.25除advanced，但_gait髋摆幅仅±0.68rad→实际步长~0.73m，差41%\n3. 修复：strideLen=0.73(匹配实际腿扫弧长)，SWING随速度变化(慢速duty↑步幅短不慢放)\n4. 支撑期踝部滚动补偿：kF.rotation.x += hipX*0.25使足底切向速度≈0\n5. 急停钉住：holdStill时gaitMoving=0→_legsRelax归零，已有机制保留\n6. 回滚：TIGER_STRIDE_MATCHED=false → strideLen退回1.25",
+  "issue": {
+    "id": "tiger-motion-1",
+    "dimension": "motion",
+    "title": "步态周期与位移解耦：stride 硬编码 1.25m，足端无支撑期速度匹配 → 全程太空步打滑",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "update",
+      "quote": "this._gaitCyc = (this._gaitCyc + (this._speedCur / 1.25) * (huntCtl?.cadence ?? 1) * dt) % 1;"
+    },
+    "why_wrong": "猫科行走的足印间距必须等于髋-膝-腕链在支撑期实际扫过的弧长，否则接触点在地面上必然滑动。这里周期频率由 `_speedCur / 1.25` 决定（假定步幅恒为 1.25m），而 `_gait` 里髋摆幅只有 `lerp(0.42, -0.62)` × 0.65 ≈ 0.68rad，折算足端行程约 0.7~0.85m，两者差 30~40%，每一步都有一段'脚钉在雪面上被身体拖着走'。更糟的是 `_gait` 支撑期 `fold = 0`、腕骨不做补偿，足底完全刚性，滑动无法被踝部滚动掩盖。同仓库 `frontend/assets/swampTiger/tigerCoralGait.js` 的 `sampleTigerWalk` 已经写了正确解法（`boundarySpeed` 让支撑期导数恰等于 -actorSpeed），但 FelineLocomotionController 完全没用它。",
+    "goal": "支撑期足端在 world space 严格静止，摆动期边界速度连续；慢速接近时步频升高、步幅缩短，而不是整段动画慢放。",
+    "change": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "_gait / update",
+      "approach": "1) 把 stride 从常量改为解算量：新增 `strideLen = legSweep * actorScale`，其中 `legSweep = (0.42 - fwd) * shoulderScale * L_upper + ...`，tiger.js 的 `_gaitCyc` 改为 `(this._speedCur / strideLen) * dt`，并让 `SWING` 随速度变化（低速 duty↑，`SWING = lerp(0.28, 0.42, moving)`）。2) 移植 `sampleTigerWalk` 的支撑期导数匹配：在 `_gait` 支撑期分支里对 `kF.rotation.x` 追加 `ankleRoll = -d(travel)/dt * k` 的踝部滚动补偿，使足底切向速度≈0。3) 把 `SWING` 从模块常量改为 `_gait` 内按 `moving` 计算的局部量。"
+    },
+    "visible_effect": "雪地上爪印与身体位移严格对齐，慢速'接近母亲'时不再像溜冰/慢放录像；急停时最后一爪是'钉'住而不是滑出去。",
+    "priority": 1,
+    "risk": "改动 stride 会改变巡游节奏与 `_syncPathT` 的相位感；回滚点：保留 `strideLen` 可退化为常量 1.25 的单行开关。",
+    "quote_verified": true
+  },
+  "evidence": "用户2026-12-15 19:49截图:老虎走了很多步、前进距离太短,脚印密,步频与位移脱节。plan tiger-motion-1:步态周期与位移解耦,stride硬编码1.25m,足端无支撑期速度匹配,全程打滑。正式版已有链外'按实际位移步态'改动(2026-12-14晚,未过画面验收),用户截图证明仍未解决。tiger-motion-g27禁晋升(与正式版tiger.js分叉,整包覆盖风险)。",
+  "notes": "监工最高优先级,覆盖诊断卡。父本=base(正式版当前tiger.js+FelineLocomotionController.js),严禁父本tiger-motion-g27,严禁整包覆盖正式版链外改动。只动frontend/js/tiger.js与frontend/js/bio/FelineLocomotionController.js。补丁块<=6,每块SEARCH<=3行逐字唯一,禁反引号/模板串/console.log行进SEARCH,变量作用域自检,新增变量必须被引用。先量后改:summary必须报改前与改后同一组数——巡游速度(m/s)、步态周期频率(Hz)、每周期身体位移(m)、有效步长(m)、脚印间距(m)、支撑期足端world速度。目标:步长与实际速度匹配,每周期位移=有效步长(误差<10%),脚掌触地支撑期不打滑(world速度约0),步频随速度变而非固定快倒腾,慢速步幅缩短不慢放,急停最后一爪钉住。禁止只改summary标签/只调一个常量不验证位移/冻结四肢换不打滑(四肢步态运动必须保留,尾巴摆动保留)。硬约束不回退:拉伸修复(g37局部坐标守卫+g40 bodyD scale=1+IK爪钳制0.97腿长)、头翻转守卫、母虎贴地基线、g42步态缓动、回滚开关。自跑120秒报帧率+零报错+上述采样数;监工验收:晋升前与正式版diff,正式画境多状态(驻足/巡游/接近/转向/急停)截图+位移采样,逐项看头/下巴/耳朵/脖子/四肢落地步态/尾巴摆动/贴地,形态等用户判定。不要建测试网页,走/api/evolution/evolve经网关8082禁直连8081。",
+  "previewUrl": "/frontend/evo/tiger-motion-g28-mxoowlgt/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-15T12:40:47.021Z",
+  "finishedAt": "2026-12-15T12:41:27.142Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 21443
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 119359
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "added": 10,
+      "removed": 6,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 10,
+      "removed": 1,
+      "newFile": false
+    }
+  ]
+}

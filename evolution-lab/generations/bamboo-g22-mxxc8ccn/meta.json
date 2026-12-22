@@ -1,0 +1,136 @@
+{
+  "genId": "bamboo-g22-mxxc8ccn",
+  "assetId": "bamboo",
+  "issueId": "bamboo-5",
+  "gen": 22,
+  "parent": "bamboo-g15-mxooercx",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T13:55:55.655Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T13:55:55.657Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T13:55:55.658Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T13:55:55.659Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T14:03:58.862Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T14:03:58.894Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T14:03:58.898Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 483202,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 5983,
+        "prompt_tokens": 24193,
+        "total_tokens": 30176,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 12348,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 保留分段竿与已晋升改动，仅改 bamboo-5 次级运动：枝/叶/雪由共用转角改为各自独立二阶弹簧。\n2. 叶刚度高、阻尼低并加 8.5Hz 高频噪声与更大限幅，翻起露浅色叶背；枝居中，雪刚度低且延迟一帧抖落。\n3. 枢轴仍按段挂在 segGroups（段基约 0/0.25/0.5/0.75H），不破坏分段弯曲与 LOD 节流。\n4. 回滚：SECONDARY_MOTION=false 或 config.bamboo.secondaryMotion=false，usePivots=false 时 mesh 直挂 segGroups、_secPivotStep 直接返回，恢复旧版刚性绑定。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst SEC_K = 28;             // 弹簧刚度：θ'' = k*(θ竿 - θ叶) - c*θ'\nconst SEC_C = 6;              // 阻尼系数\nconst SEC_NOISE_AMP = 0.015;  // 低频微摆幅（rad）：sin(t*0.8 + phase*3) 直施枢轴\nconst SEC_NOISE_FREQ = 0.8;   // 低频角频率（rad/s，周期≈7.9s）\nconst SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）\nconst SEC_MAX_REL = 0.12;     // 枝叶相对竹竿的最大滞后角（rad）\nconst SEC_SUBSTEP = 1 / 60;   // 弹簧积分步长上限（s）\nconst SEC_MAX_DT = 0.1;       // 单次补积分的时长上限（s）\n<<<REPLACE>>>\nconst SEC_K = 28;             // 枝弹簧刚度：θ'' = k*(θ竿 - θ枝) - c*θ'\nconst SEC_C = 6;              // 枝阻尼系数\nconst SEC_LEAF_K = 52;        // 叶弹簧刚度：高刚度低阻尼 → 2~5 倍竿角速度的高频颤\nconst SEC_LEAF_C = 5;         // 叶阻尼系数\nconst SEC_SNOW_K = 14;        // 雪弹簧刚度：更重更软 → 滞后抖落\nconst SEC_SNOW_C = 7;         // 雪阻尼系数\nconst SEC_NOISE_AMP = 0.015;  // 兼容旧字段（现由各类型噪声幅值取代）\nconst SEC_NOISE_FREQ = 8.5;   // 高频颤角频率（rad/s）：sin(t*8.5 + phase*3) 直施枢轴\nconst SEC_TWIG_NOISE_AMP = 0.035; // 枝高频噪声幅（rad）\nconst SEC_LEAF_NOISE_AMP = 0.10;  // 叶高频噪声幅（rad）：足够翻面露叶背\nconst SEC_SNOW_NOISE_AMP = 0.03;  // 雪高频噪声幅（rad）：延迟一帧施加\nconst SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）\nconst SEC_MAX_REL = 0.12;     // 枝相对竹竿的最大滞后角（rad）\nconst SEC_LEAF_MAX_REL = 0.24; // 叶相对竹竿的最大滞后角（rad）：翻面所需\nconst SEC_SNOW_MAX_REL = 0.10; // 雪相对竹竿的最大滞后角（rad）\nconst SEC_SUBSTEP = 1 / 60;   // 弹簧积分步长上限（s）\nconst SEC_MAX_DT = 0.1;       // 单次补积分的时长上限（s）\n<<<END>>>\n<<<SEARCH>>>\n          twigPivots[k] = { pivot: p, theta: 0, vel: 0 };\n<<<REPLACE>>>\n          twigPivots[k] = { pivot: p, theta: 0, vel: 0, prevSway: 0 };\n<<<END>>>\n<<<SEARCH>>>\n          leafPivots[k] = { pivot: p, theta: 0, vel: 0, prevRel: 0 };\n<<<REPLACE>>>\n          leafPivots[k] = { pivot: p, theta: 0, vel: 0, prevRel: 0, prevSway: 0 };\n<<<END>>>\n<<<SEARCH>>>\n          snowPivots[k] = { pivot: p, theta: 0, vel: 0 };\n<<<REPLACE>>>\n          snowPivots[k] = { pivot: p, theta: 0, vel: 0, prevSway: 0 };\n<<<END>>>\n<<<SEARCH>>>\n    // 枝、叶、雪共用同一个转角：三者各转各的时，叶和雪会离开枝条、绕着分支打转。\n    // 弹簧分小步积分并限幅：节流帧累积的大 dt 或竹竿被撞的突变不再把转角推到整圈。\n    const steps = Math.max(1, Math.ceil(Math.min(dt, SEC_MAX_DT) / SEC_SUBSTEP));\n    const h = Math.min(dt, SEC_MAX_DT) / steps;\n    for (let i = 0; i < K; i++) {\n      const lp = b.leafPivots[i] || b.twigPivots[i] || b.snowPivots[i];\n      if (!lp) continue;\n      const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n      for (let n = 0; n < steps; n++) {\n        lp.vel += (SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel) * h;\n        lp.theta += lp.vel * h;\n      }\n      let rel = lp.theta - thetaCulm;\n      if (!(Math.abs(rel) <= SEC_MAX_REL)) {\n        rel = Number.isFinite(rel) ? Math.sign(rel) * SEC_MAX_REL : 0;\n        lp.theta = thetaCulm + rel;\n        lp.vel = 0;\n      }\n      const sway = rel + SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);\n      const rx = sway * fdx + tremX * 0.4, rz = sway * fdz + tremZ * 0.4;\n      for (const pv of [b.twigPivots[i], b.leafPivots[i], b.snowPivots[i]]) {\n        if (pv) { pv.pivot.rotation.x = rx; pv.pivot.rotation.z = rz; }\n      }\n    }\n<<<REPLACE>>>\n    // 枝/叶/雪各自独立二阶弹簧：叶高频颤并翻面、雪低刚度且延迟一帧抖落，\n    // 形成竿→枝→叶→雪四级传递。弹簧分小步积分并限幅，防节流大 dt 推到整圈。\n    // 回滚：SECONDARY_MOTION=false 时 usePivots=false，_secPivotStep 直接返回（旧版刚性）。\n    const steps = Math.max(1, Math.ceil(Math.min(dt, SEC_MAX_DT) / SEC_SUBSTEP));\n    const h = Math.min(dt, SEC_MAX_DT) / steps;\n    const specs = [\n      { arr: b.twigPivots, k: SEC_K, c: SEC_C, amp: SEC_TWIG_NOISE_AMP, maxRel: SEC_MAX_REL, trem: 0.4, delay: false, ph: 0 },\n      { arr: b.leafPivots, k: SEC_LEAF_K, c: SEC_LEAF_C, amp: SEC_LEAF_NOISE_AMP, maxRel: SEC_LEAF_MAX_REL, trem: 0.6, delay: false, ph: 1.7 },\n      { arr: b.snowPivots, k: SEC_SNOW_K, c: SEC_SNOW_C, amp: SEC_SNOW_NOISE_AMP, maxRel: SEC_SNOW_MAX_REL, trem: 0.2, delay: true, ph: 3.4 },\n    ];\n    for (const spec of specs) {\n      for (let i = 0; i < K; i++) {\n        const pv = spec.arr[i];\n        if (!pv) continue;\n        const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n        for (let n = 0; n < steps; n++) {\n          pv.vel += (spec.k * (thetaCulm - pv.theta) - spec.c * pv.vel) * h;\n          pv.theta += pv.vel * h;\n        }\n        let rel = pv.theta - thetaCulm;\n        if (!(Math.abs(rel) <= spec.maxRel)) {\n          rel = Number.isFinite(rel) ? Math.sign(rel) * spec.maxRel : 0;\n          pv.theta = thetaCulm + rel;\n          pv.vel = 0;\n        }\n        const noise = spec.amp * (Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1 + spec.ph)\n          + 0.45 * Math.sin(t * 13.7 + b.phase * 5 + i * 1.3));\n        const sway = rel + noise;\n        const apply = spec.delay ? (pv.prevSway ?? 0) : sway;\n        if (spec.delay) pv.prevSway = sway;\n        pv.pivot.rotation.x = apply * fdx + tremX * spec.trem;\n        pv.pivot.rotation.z = apply * fdz + tremZ * spec.trem;\n      }\n    }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -95,12 +95,21 @@\n // 回滚开关（单点可还原，勿删）：\n //   SECONDARY_MOTION = false 或 config.bamboo.secondaryMotion = false → 旧版刚性绑定（mesh 直挂 segGroup）\n const SECONDARY_MOTION = true;\n-const SEC_K = 28;             // 弹簧刚度：θ'' = k*(θ竿 - θ叶) - c*θ'\n-const SEC_C = 6;              // 阻尼系数\n-const SEC_NOISE_AMP = 0.015;  // 低频微摆幅（rad）：sin(t*0.8 + phase*3) 直施枢轴\n-const SEC_NOISE_FREQ = 0.8;   // 低频角频率（rad/s，周期≈7.9s）\n+const SEC_K = 28;             // 枝弹簧刚度：θ'' = k*(θ竿 - θ枝) - c*θ'\n+const SEC_C = 6;              // 枝阻尼系数\n+const SEC_LEAF_K = 52;        // 叶弹簧刚度：高刚度低阻尼 → 2~5 倍竿角速度的高频颤\n+const SEC_LEAF_C = 5;         // 叶阻尼系数\n+const SEC_SNOW_K = 14;        // 雪弹簧刚度：更重更软 → 滞后抖落\n+const SEC_SNOW_C = 7;         // 雪阻尼系数\n+const SEC_NOISE_AMP = 0.015;  // 兼容旧字段（现由各类型噪声幅值取代）\n+const SEC_NOISE_FREQ = 8.5;   // 高频颤角频率（rad/s）：sin(t*8.5 + phase*3) 直施枢轴\n+const SEC_TWIG_NOISE_AMP = 0.035; // 枝高频噪声幅（rad）\n+const SEC_LEAF_NOISE_AMP = 0.10;  // 叶高频噪声幅（rad）：足够翻面露叶背\n+const SEC_SNOW_NOISE_AMP = 0.03;  // 雪高频噪声幅（rad）：延迟一帧施加\n const SEC_LOD_DIST = 25;      // LOD：距观察者 >25m 跳过枢轴更新（性能）\n-const SEC_MAX_REL = 0.12;     // 枝叶相对竹竿的最大滞后角（rad）\n+const SEC_MAX_REL = 0.12;     // 枝相对竹竿的最大滞后角（rad）\n+const SEC_LEAF_MAX_REL = 0.24; // 叶相对竹竿的最大滞后角（rad）：翻面所需\n+const SEC_SNOW_MAX_REL = 0.10; // 雪相对竹竿的最大滞后角（rad）\n const SEC_SUBSTEP = 1 / 60;   // 弹簧积分步长上限（s）\n const SEC_MAX_DT = 0.1;       // 单次补积分的时长上限（s）\n \n@@ -486,7 +495,7 @@\n           const p = new THREE.Group();\n           segGroups[k].add(p);\n           p.add(m);\n-          twigPivots[k] = { pivot: p, theta: 0, vel: 0 };\n+          twigPivots[k] = { pivot: p, theta: 0, vel: 0, prevSway: 0 };\n         } else {\n           segGroups[k].add(m);\n         }\n@@ -499,7 +508,7 @@\n           const p = new THREE.Group();\n           segGroups[k].add(p);\n           p.add(m);\n-          leafPivots[k] = { pivot: p, theta: 0, vel: 0, prevRel: 0 };\n+          leafPivots[k] = { pivot: p, theta: 0, vel: 0, prevRel: 0, prevSway: 0 };\n         } else {\n           segGroups[k].add(m);\n         }\n@@ -513,7 +522,7 @@\n           const p = new THREE.Group();\n           segGroups[k].add(p);\n           p.add(m);\n-          snowPivots[k] = { pivot: p, theta: 0, vel: 0 };\n+          snowPivots[k] = { pivot: p, theta: 0, vel: 0, prevSway: 0 };\n           snowParent = p;\n         } else {\n           segGroups[k].add(m);\n@@ -932,28 +941,38 @@\n       fdx = Math.cos(b.phase * 5.3);\n       fdz = Math.sin(b.phase * 5.3);\n     }\n-    // 枝、叶、雪共用同一个转角：三者各转各的时，叶和雪会离开枝条、绕着分支打转。\n-    // 弹簧分小步积分并限幅：节流帧累积的大 dt 或竹竿被撞的突变不再把转角推到整圈。\n+    // 枝/叶/雪各自独立二阶弹簧：叶高频颤并翻面、雪低刚度且延迟一帧抖落，\n+    // 形成竿→枝→叶→雪四级传递。弹簧分小步积分并限幅，防节流大 dt 推到整圈。\n+    // 回滚：SECONDARY_MOTION=false 时 usePivots=false，_secPivotStep 直接返回（旧版刚性）。\n     const steps = Math.max(1, Math.ceil(Math.min(dt, SEC_MAX_DT) / SEC_SUBSTEP));\n     const h = Math.min(dt, SEC_MAX_DT) / steps;\n-    for (let i = 0; i < K; i++) {\n-      const lp = b.leafPivots[i] || b.twigPivots[i] || b.snowPivots[i];\n-      if (!lp) continue;\n-      const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n-      for (let n = 0; n < steps; n++) {\n-        lp.vel += (SEC_K * (thetaCulm - lp.theta) - SEC_C * lp.vel) * h;\n-        lp.theta += lp.vel * h;\n-      }\n-      let rel = lp.theta - thetaCulm;\n-      if (!(Math.abs(rel) <= SEC_MAX_REL)) {\n-        rel = Number.isFinite(rel) ? Math.sign(rel) * SEC_MAX_REL : 0;\n-        lp.theta = thetaCulm + rel;\n-        lp.vel = 0;\n-      }\n-      const sway = rel + SEC_NOISE_AMP * Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1);\n-      const rx = sway * fdx + tremX * 0.4, rz = sway * fdz + tremZ * 0.4;\n-      for (const pv of [b.twigPivots[i], b.leafPivots[i], b.snowPivots[i]]) {\n-        if (pv) { pv.pivot.rotation.x = rx; pv.pivot.rotation.z = rz; }\n+    const specs = [\n+      { arr: b.twigPivots, k: SEC_K, c: SEC_C, amp: SEC_TWIG_NOISE_AMP, maxRel: SEC_MAX_REL, trem: 0.4, delay: false, ph: 0 },\n+      { arr: b.leafPivots, k: SEC_LEAF_K, c: SEC_LEAF_C, amp: SEC_LEAF_NOISE_AMP, maxRel: SEC_LEAF_MAX_REL, trem: 0.6, delay: false, ph: 1.7 },\n+      { arr: b.snowPivots, k: SEC_SNOW_K, c: SEC_SNOW_C, amp: SEC_SNOW_NOISE_AMP, maxRel: SEC_SNOW_MAX_REL, trem: 0.2, delay: true, ph: 3.4 },\n+    ];\n+    for (const spec of specs) {\n+      for (let i = 0; i < K; i++) {\n+        const pv = spec.arr[i];\n+        if (!pv) continue;\n+        const thetaCulm = segMode < 0 ? b.segBend[i] : 0;\n+        for (let n = 0; n < steps; n++) {\n+          pv.vel += (spec.k * (thetaCulm - pv.theta) - spec.c * pv.vel) * h;\n+          pv.theta += pv.vel * h;\n+        }\n+        let rel = pv.theta - thetaCulm;\n+        if (!(Math.abs(rel) <= spec.maxRel)) {\n+          rel = Number.isFinite(rel) ? Math.sign(rel) * spec.maxRel : 0;\n+          pv.theta = thetaCulm + rel;\n+          pv.vel = 0;\n+        }\n+        const noise = spec.amp * (Math.sin(t * SEC_NOISE_FREQ + b.phase * 3 + i * 2.1 + spec.ph)\n+          + 0.45 * Math.sin(t * 13.7 + b.phase * 5 + i * 1.3));\n+        const sway = rel + noise;\n+        const apply = spec.delay ? (pv.prevSway ?? 0) : sway;\n+        if (spec.delay) pv.prevSway = sway;\n+        pv.pivot.rotation.x = apply * fdx + tremX * spec.trem;\n+        pv.pivot.rotation.z = apply * fdz + tremZ * spec.trem;\n       }\n     }\n   }\n",
+  "summary": "PLAN:\n1. 保留分段竿与已晋升改动，仅改 bamboo-5 次级运动：枝/叶/雪由共用转角改为各自独立二阶弹簧。\n2. 叶刚度高、阻尼低并加 8.5Hz 高频噪声与更大限幅，翻起露浅色叶背；枝居中，雪刚度低且延迟一帧抖落。\n3. 枢轴仍按段挂在 segGroups（段基约 0/0.25/0.5/0.75H），不破坏分段弯曲与 LOD 节流。\n4. 回滚：SECONDARY_MOTION=false 或 config.bamboo.secondaryMotion=false，usePivots=false 时 mesh 直挂 segGroups、_secPivotStep 直接返回，恢复旧版刚性绑定。",
+  "issue": {
+    "id": "bamboo-5",
+    "dimension": "skeleton",
+    "title": "枝/叶/雪与竿完全刚性绑定，没有任何次级运动",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "syncFromPhysics",
+      "quote": "off.set(0, -b.height / 2, 0).applyQuaternion(b.group.quaternion.copy(b.body.quaternion));"
+    },
+    "why_wrong": "可视组只有一个 Group，stalk/twigMesh/leafMesh/snowMesh 四个 mesh 全部刚性挂在其下，每帧只同步整体位姿。真实竹受扰时弯曲沿高度传递有滞后，枝叶因惯性产生竿角速度 2~5 倍的高频颤动并翻露浅色叶背，雪因质量更大而滞后抖落。当前虎挤过只有整根竹在转，叶一动不动，是塑料模型感的主因。",
+    "goal": "叶与枝有独立的高频颤动与翻面，滞后于竿半拍回位。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "_buildOne / update / syncFromPhysics",
+      "approach": "在 _buildOne 中把 twigMesh 挂到 twigPivot（y=0.45H）、leafMesh+snowMesh 挂到 leafPivot（y=0.72H）两个次级枢轴上。update 中给每个枢轴跑二阶弹簧：`θ'' = k*(θ竿 - θ叶) - c*θ' + noise`，k≈28、c≈6，噪声用 sin(t*8.5 + b.phase*3) 提供高频；snowPivot 再延迟一帧（雪更重）。远处 LOD（距相机 >25m）跳过枢轴更新。"
+    },
+    "visible_effect": "虎穿过竹林时竹叶先\"哗\"地翻起抖动、露出叶背浅色，比竿慢半拍回位；竹顶积雪随后二次抖落，形成竿→枝→叶→雪的四级传递。",
+    "priority": 2,
+    "risk": "每竹多 2~3 个 Object3D 与矩阵更新，需配 LOD；回滚点：pivot 存在时挂 pivot、不存在时直挂 group。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. bamboo-5: 枝/叶/雪与竿完全刚性绑定，没有任何次级运动。只在当前线上父本 bamboo-g15-mxooercx 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/bamboo-g22-mxxc8ccn/tiger.html",
+  "baseUrl": "/frontend/evo/bamboo-g15-mxooercx/tiger.html",
+  "createdAt": "2026-12-21T13:55:55.655Z",
+  "finishedAt": "2026-12-21T14:03:58.898Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 51511
+    }
+  ],
+  "inherited": [
+    "frontend/js/bamboo.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 47,
+      "removed": 28,
+      "newFile": false
+    }
+  ]
+}

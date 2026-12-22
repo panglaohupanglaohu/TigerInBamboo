@@ -1,0 +1,18 @@
+{
+  "task": "APS-COLOR-02",
+  "baseline": {
+    "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+    "target": "TigerMessenger/src/world/apostlesCoast.js",
+    "hash": null
+  },
+  "model": "qwen4-35b-a3b-ultra",
+  "receipt": "chatcmpl-f34481670b82447e968ae281",
+  "hashes": {
+    "APS-COLOR-02.request.json": "776b647ad4c1fc1d9011d68c6a99e05565de6aabe559747d4d4f2471be788546",
+    "APS-COLOR-02.response.json": "d13b84fc1bd7dcff1734c56e101e2a6295f35d40059514dbcda9d91e06d103a5",
+    "APS-COLOR-02.candidate.txt": "9f1bf480725c735317277d3e3e3e9bde0f85263ceb97f5ba57c196232dfa7899",
+    "APS-COLOR-02.baseline.json": "731397654e8ee108a9db55b139e2fea6c22a3fb6d538fd19e5e9d15408d8a53c"
+  },
+  "accepted": true,
+  "review": "按下标覆盖副本，保留色槽长度和未指定色，tests/apostles-coast.test.mjs 通过。"
+}

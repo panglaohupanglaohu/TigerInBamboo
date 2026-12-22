@@ -2,6 +2,10 @@ import {PipeLineEngine} from './PipeLineEngine.js';
 const catalog=(caps,module,canRun,describe)=>caps.map(c=>{if(!canRun(c))throw Error('能力缺少实现 '+c.meta.id);return{...(describe?describe().find(row=>row.id===c.meta.id):c.meta),executable:true,implementation:module+'#'+c.meta.id};});
 /** Each adapter imports the live capability code; this file contains no copied algorithms. */
 export async function createWorkerEngine(kind){
+ if(kind==='shore-columns'){
+  const {columnAdapter}=await import('../procgen/landscape/column-adapter.js');
+  return new PipeLineEngine(columnAdapter);
+ }
  if(kind==='object'){
   const m=await import('../system-workshop/object/capabilities.js?v=contract-r2');return new PipeLineEngine({id:'object',catalog:()=>catalog(m.OBJECT_CAPABILITIES,'src/system-workshop/object/capabilities.js',c=>typeof c.run==='function',m.describeObjectCapabilities),scan:layout=>({matches:m.matchObjects(layout)}),execute:(layout,steps,onStep)=>m.runObjectPlan(layout,steps,onStep)});
  }

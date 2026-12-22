@@ -1,0 +1,47 @@
+```javascript
+export function portico(style) {
+  if (style !== 'east' && style !== 'west') throw new Error('style must be east or west');
+  const xs = [-4.5, -1.5, 1.5, 4.5], zs = [-2, 2], parts = [];
+  const P = (kind, a, b, w, c) => parts.push({ kind, a, b, width: w, color: c });
+  if (style === 'east') {
+    for (const x of xs) for (const z of zs) {
+      P('column', [x, 0, z], [x, 3.3, z], 0.25, '#8B2500');
+      P('bracket', [x - 0.3, 3.3, z], [x + 0.3, 3.5, z], 0.12, '#A0522D');
+      P('bracket', [x, 3.5, z - 0.3], [x, 3.7, z], 0.1, '#DAA520');
+    }
+    for (const z of zs) { P('beam', [-4.5, 3.3, z], [4.5, 3.3, z], 0.2, '#8B2500'); P('beam', [-4.5, 3.7, z], [4.5, 3.7, z], 0.15, '#DAA520'); }
+    for (const x of xs) P('beam', [x, 3.3, -2], [x, 3.3, 2], 0.18, '#8B2500');
+    P('ridge', [-5, 5.9, 0], [5, 5.9, 0], 0.2, '#DAA520');
+  } else {
+    for (const x of xs) for (const z of zs) P('pier', [x, 0, z], [x, 2.35, z], 0.5, '#C2B280');
+    for (const z of zs) for (let i = 0; i < 3; i++) {
+      const cx = (xs[i] + xs[i + 1]) / 2, r = 1.5;
+      for (let s = 0; s < 16; s++) {
+        const a1 = Math.PI * s / 16, a2 = Math.PI * (s + 1) / 16;
+        P('arch', [cx - r * Math.cos(a1), 2.35 + r * Math.sin(a1), z], [cx - r * Math.cos(a2), 2.35 + r * Math.sin(a2), z], 0.2, '#B8A878');
+      }
+    }
+    for (const x of [-4.5, 4.5]) P('wall', [x, 0, -2], [x, 0, 2], 0.4, '#C2B280');
+    for (const z of zs) P('beam', [-4.5, 2.35, z], [4.5, 2.35, z], 0.2, '#A0926B');
+    for (const x of xs) { P('truss', [x, 2.35, -2], [x, 5.7, 0], 0.15, '#A0926B'); P('truss', [x, 2.35, 2], [x, 5.7, 0], 0.15, '#A0926B'); }
+    P('ridge', [-5, 5.7, 0], [5, 5.7, 0], 0.2, '#A0926B');
+  }
+  const roof = [];
+  for (let i = 0; i < 25; i++) {
+    const x = -5.5 + i * (11 / 24), row = [];
+    for (let j = 0; j < 17; j++) {
+      const z = -2.8 + j * (5.6 / 16), t = Math.abs(z) / 2.8;
+      let y;
+      if (style === 'east') {
+        const base = 5.9 - 1.8 * t, curve = 0.4 * t * t, upturn = 0.6 * Math.pow(Math.abs(x) / 5.5, 4) * t * t;
+        y = base - curve + upturn;
+      } else {
+        y = 5.7 - 1.7 * t;
+      }
+      row.push([x, y, z]);
+    }
+    roof.push(row);
+  }
+  return { parts, roof };
+}
+```

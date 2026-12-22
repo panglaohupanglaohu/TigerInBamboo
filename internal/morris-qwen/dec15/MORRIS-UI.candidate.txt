@@ -1,0 +1,96 @@
+```javascript
+// landscape-progress.js
+export function landscapeProgress() {
+  const d = document.createElement('details');
+  d.open = true;
+  d.style.cssText = 'margin:0 0 1.2em;font-family:"PingFang SC","Noto Sans SC",system-ui,sans-serif;color:#3a2e1f;background:linear-gradient(135deg,#faf6f0,#f3ece0);border:1px solid #e0d5c4;border-radius:12px;padding:0;overflow:hidden;';
+
+  const sum = document.createElement('summary');
+  sum.textContent = '莫西斯湖 · 能力生长进度 · 0/4 组实景验收';
+  sum.style.cssText = 'cursor:pointer;padding:.75em 1.1em;font-size:.95rem;font-weight:700;color:#5a3e28;background:#efe7d8;border-bottom:1px solid #ddd2c0;letter-spacing:.04em;list-style:none;';
+  d.appendChild(sum);
+
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.85em;padding:1em;';
+
+  const cards = [
+    {
+      id: '01',
+      title: '空间与湖岸',
+      have: '已有三角面索引、重心定位、连通水域与边界追踪',
+      need: '缺六邻/地块/体素互定位、锁线细分、水位裁切与连续湖盆'
+    },
+    {
+      id: '02',
+      title: '地貌生长',
+      have: '已有径流与WFC适配',
+      need: '待接入湖支流、冲淤、坡湿演替与可走路桥'
+    },
+    {
+      id: '03',
+      title: '形态与美感',
+      have: '已有岸线曲线与视廊计算',
+      need: '待锁定河口桥头、同机位对照和人工选择'
+    },
+    {
+      id: '04',
+      title: '构筑语法',
+      have: '中式亭廊与西式拱廊仅有候选',
+      need: '待同地块支撑、净空、通行及水路不变验证'
+    }
+  ];
+
+  cards.forEach(c => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#fffdf8;border:1px solid #e6ddd0;border-radius:10px;padding:.9em 1em;display:flex;flex-direction:column;gap:.45em;box-shadow:0 1px 4px rgba(90,62,40,.06);';
+
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;align-items:baseline;gap:.5em;';
+
+    const num = document.createElement('span');
+    num.textContent = c.id;
+    num.style.cssText = 'font-size:1.3rem;font-weight:800;color:#b89a6a;line-height:1;';
+    head.appendChild(num);
+
+    const title = document.createElement('span');
+    title.textContent = c.title;
+    title.style.cssText = 'font-size:.92rem;font-weight:700;color:#4a3525;';
+    head.appendChild(title);
+
+    card.appendChild(head);
+
+    const haveEl = document.createElement('div');
+    haveEl.textContent = c.have;
+    haveEl.style.cssText = 'font-size:.82rem;color:#6b8c5a;line-height:1.5;padding-left:.15em;border-left:3px solid #a3c78a;padding:.25em 0 .25em .6em;';
+    card.appendChild(haveEl);
+
+    const needEl = document.createElement('div');
+    needEl.textContent = c.need;
+    needEl.style.cssText = 'font-size:.82rem;color:#9a7044;line-height:1.5;padding-left:.15em;border-left:3px solid #d4b87a;padding:.25em 0 .25em .6em;';
+    card.appendChild(needEl);
+
+    grid.appendChild(card);
+  });
+
+  d.appendChild(grid);
+
+  const footer = document.createElement('div');
+  footer.textContent = 'Qwen4 · 12月15日复核快照 · 既有配方统计不计入实景验收。先验莫西斯湖，再验十二门徒悬垂与崖线。';
+  footer.style.cssText = 'padding:.65em 1.1em;font-size:.75rem;color:#8a7a66;background:#f0e9dc;border-top:1px solid #ddd2c0;line-height:1.6;letter-spacing:.02em;';
+  d.appendChild(footer);
+
+  return d;
+}
+```
+
+// PANEL-PATCH
+
+```javascript
+// ▼ Insert INSIDE mountGrowthPanel, immediately after root.id='scene-growth';
+try {
+  const { landscapeProgress } = await import('./landscape-progress.js');
+  root.prepend(landscapeProgress());
+} catch (e) {
+  console.warn('[landscape-progress] 加载失败:', e);
+}
+```

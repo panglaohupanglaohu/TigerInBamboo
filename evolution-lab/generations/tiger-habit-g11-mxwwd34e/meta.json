@@ -1,0 +1,85 @@
+{
+  "genId": "tiger-habit-g11-mxwwd34e",
+  "assetId": "tiger-habit",
+  "issueId": "tiger-habit-4",
+  "gen": 11,
+  "parent": "tiger-habit-g7-mxkaw4nw",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T06:31:43.118Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T06:31:43.119Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T06:31:43.120Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T06:31:43.120Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T06:31:43.121Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T06:43:51.019Z",
+      "msg": "failed: BLOCKED: 前提已失效——父本 frontend/js/tiger.js 已完整实现卧息链：TIGER_REST_ENABLED/TIGER_REST_CHAIN（sit/lie/curl/doze/stretch）、_restStep/_restPhaseStep/_endRest/_pickRestSpot/_applyRestTail、update 中 hunt 后的 _restStep 调用、actor.tick 内 rest 叠加并 drive(0) 重解、能量耦合 durScale；重复补丁只会破坏已晋升改动。正确文件即 frontend/js/tiger.js，无需改动，须待 V3 加载后实测耳/下颌高度与卧姿可见性验收。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-habit-4",
+    "dimension": "habit",
+    "title": "没有休息/卧息状态，「驻足」只是站着发呆",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "constructor",
+      "quote": "this._pauseTimer = (config.tiger.pauseInterval ?? 16) * (0.9 + Math.random() * 0.5); // 首次驻足计时"
+    },
+    "why_wrong": "this.state 全程只有 \"巡游\"，pause 只是停止推进 pathT、四肢仍立正支撑。家猫科日均休息 16~18h、其中大量浅睡，且会挑选高视点/背风/近水源的卧点，睡前有转圈压窝、睡醒有伸懒腰。缺了这一层，虎永远在「工作」，生态感为零，也让 issue-2 的潜行显得没有体力代价。",
+    "goal": "补齐 rest 行为链：选址—卧下—蜷缩—浅睡—苏醒伸展，并与捕猎能量耦合。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "新增 _restStep(dt)，在 update 主循环 hunt 之后调用",
+      "approach": "1) 触发：!huntArmed && 累计移动>40m && (时段偏午 || _energy<0.35)。2) 选址：对 anchorPoints 打分 = 0.5*height + 0.3*视野(到涧/空地距离) + 0.2*背风，选最高者，_syncPathT 到该点。3) 子阶段计时：sit(1.8s，后腿折、前肢直)→lie(5s，body.rotation.z=0.35 侧倾、position.y-=0.55、四肢折叠 rotation.x)→curl(6s，尾绕体侧，复用 _updateTailCurl 的 amps 反向)→doze(10s，呼吸 sin(t*0.9)*0.02 叠 body.position.y，耳骨骼每 2~4s 随机抽动)→stretch(2.5s，前肢前伸 body.rotation.x=-0.4、臀部抬高)→起身。4) 期间 ctx.moving=0、bioState \"SLEEP\"，_updatePrints 自然停印。"
+    },
+    "visible_effect": "午后虎会走到高处卧倒、侧身蜷成一团，胸口缓慢起伏、耳朵偶尔抖一下；睡醒前爪前伸弓背拉个懒腰再站起来继续走。",
+    "priority": 1,
+    "risk": "卧姿直接改 body/legs 枢轴会与 V3 drive() 的 IK 打架，须在卧息期间用 dt=0 重解并锁住 leg 目标；回滚：config.tiger.restEnabled=false。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-habit-4: 没有休息/卧息状态，「驻足」只是站着发呆。只在当前线上父本 tiger-habit-g7-mxkaw4nw 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-habit-g11-mxwwd34e/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-habit-g7-mxkaw4nw/tiger.html",
+  "createdAt": "2026-12-21T06:31:43.118Z",
+  "finishedAt": "2026-12-21T06:43:51.019Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 103201
+    },
+    {
+      "path": "frontend/js/agentMind.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 3938
+    }
+  ],
+  "inherited": [
+    "frontend/js/agentMind.js",
+    "frontend/js/tiger.js"
+  ],
+  "error": "BLOCKED: 前提已失效——父本 frontend/js/tiger.js 已完整实现卧息链：TIGER_REST_ENABLED/TIGER_REST_CHAIN（sit/lie/curl/doze/stretch）、_restStep/_restPhaseStep/_endRest/_pickRestSpot/_applyRestTail、update 中 hunt 后的 _restStep 调用、actor.tick 内 rest 叠加并 drive(0) 重解、能量耦合 durScale；重复补丁只会破坏已晋升改动。正确文件即 frontend/js/tiger.js，无需改动，须待 V3 加载后实测耳/下颌高度与卧姿可见性验收。"
+}

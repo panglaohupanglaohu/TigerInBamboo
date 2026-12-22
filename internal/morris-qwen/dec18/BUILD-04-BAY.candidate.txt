@@ -1,0 +1,29 @@
+```javascript
+export function bayRuns(mask) {
+  if (!Number.isInteger(mask) || mask < 0 || mask > 7)
+    throw new Error('mask must be integer 0..7');
+  const runs = [];
+  let i = 0;
+  while (i < 3) {
+    if (mask & (1 << i)) {
+      const first = i;
+      while (i < 3 && (mask & (1 << i))) i++;
+      const last = i - 1;
+      runs.push({ first, last, center: (first + last - 2) * 1.5, count: last - first + 1 });
+    } else {
+      i++;
+    }
+  }
+  return runs;
+}
+
+export function bayFrame(count) {
+  if (!Number.isInteger(count) || count < 1 || count > 3)
+    throw new Error('count must be integer 1..3');
+  const half = count * 1.5;
+  const axes = Array.from({ length: count + 1 }, (_, i) => -half + i * 3);
+  const intervals = Math.ceil(16 * count / 3);
+  const roofSteps = count * 6 + 6;
+  return { half, axes, intervals, roofSteps };
+}
+```

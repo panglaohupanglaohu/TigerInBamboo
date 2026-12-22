@@ -1,0 +1,138 @@
+{
+  "genId": "plants-dialog-g13-mxoqtnuj",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-1",
+  "gen": 13,
+  "parent": "plants-dialog-g12-mxoqq7kh",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-15T13:34:29.371Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-15T13:34:29.372Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-15T13:34:29.373Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-15T13:34:29.375Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-15T13:34:49.524Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-15T13:34:49.612Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-15T13:34:49.617Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 20148,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 40338,
+        "completion_tokens": 481,
+        "total_tokens": 40819,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 0,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 监工打回两件事：① `_orchidClump` 花茎 `sg.applyMatrix4(sm)` 的 `sm` 未定义（被删），需恢复；② `orchidLeafMat` flutter 接了 `ORCHID_WIND_AMP*ORCHID_WIND_FREQ=0.042`，6rad/s 高频抖动，改回 0。\n2. Patch1：在 `sg.translate(0, fh/2, 0)` 与 `writeReedFlex(sg,'leaf',fh)` 之间插入 `const sm = new THREE.Matrix4().makeTranslation(fx,fy,fz);`，`sm` 被下方 `applyMatrix4(sm)` 引用。\n3. Patch2：`flutter: ORCHID_WIND_AMP * ORCHID_WIND_FREQ` → `flutter: 0`；`ORCHID_WIND_AMP/FREQ` 仍被 `_oSum` 遥测引用，不删。\n4. 回滚点：Patch1 删除新增行即回到崩溃态（仅对照）；Patch2 flutter=0 本身即回滚值，如需恢复旧抖动改回原表达式即可。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        sg.translate(0, fh / 2, 0);\n        writeReedFlex(sg, 'leaf', fh);\n        sg.applyMatrix4(sm);\n<<<REPLACE>>>\n        sg.translate(0, fh / 2, 0);\n        const sm = new THREE.Matrix4().makeTranslation(fx, fy, fz);\n        writeReedFlex(sg, 'leaf', fh);\n        sg.applyMatrix4(sm);\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: ORCHID_WIND_AMP * ORCHID_WIND_FREQ });\n<<<REPLACE>>>\n    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: 0 });\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -60,6 +60,21 @@\n const REED_INLAND_MAX = 3.0;      // 离岸最远（米）：超出则弃，保持岸线苇带、斑间露滩\n const REED_SINK_MIN = 0.10;       // 浸水丛整丛下沉下限（米）：保证竿基没入水面\n const REED_SINK_SPAN = 0.14;      // 浸水丛下沉随机幅度（米）\n+\n+// ---- 岸芷汀兰（溪岸兰草层）：含回滚开关 ----\n+// 回滚：config.plants.orchid = false（或把 ORCHID_DEFAULT 改为 false）→ 一行切回无兰草层\n+const ORCHID_DEFAULT = true;       // true=沿溪岸生成兰草丛；false=不生成\n+const ORCHID_BUDGET = 24;          // 兰草总丛数上限（面数预算）\n+const ORCHID_LEAF_MIN = 7;         // 每丛最少叶数\n+const ORCHID_LEAF_MAX = 13;        // 每丛最多叶数\n+const ORCHID_LEN_MIN = 0.28;       // 叶长下限（米）\n+const ORCHID_LEN_MAX = 0.52;       // 叶长上限（米）\n+const ORCHID_FLOWER_P = 0.18;      // 每丛出现白花的概率（克制，不成花海）\n+const ORCHID_FLOWER_N = 2;         // 白花小朵数（每丛最多）\n+const ORCHID_SHORE_MIN = 0.15;     // 距水线最近距离（米）：不堵溪涧\n+const ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏\n+const ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\n+const ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n \n // ---- 风场守卫 / 只读遥测（本代新增，独立回滚开关）----\n // 回滚：config.plants.windGuard = false（或把 WIND_GUARD_DEFAULT 改为 false）→ 守卫与遥测全关，\n@@ -118,8 +133,10 @@\n     _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n     _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n+    this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n     this._calamus(rand, env.streamRocks || []);\n     this._reeds(rand);\n+    if (this.orchid) this._orchids(rand);\n   }\n \n   // ---------- 菖蒲：靠水小石旁，翠绿叶、开白花 ----------\n@@ -651,6 +668,114 @@\n     geos.push(pg);\n   }\n \n+  // ---------- 岸芷汀兰：溪岸水线旁兰草丛，细长带状弧垂叶 + 白花点缀 ----------\n+  _orchids(rand) {\n+    const spots = [];\n+    for (let i = 0; i <= 80; i++) {\n+      const t = i / 80;\n+      const p = streamCurve.getPointAt(t);\n+      const q = streamQuery(p.x, p.z);\n+      if (q.halfW > 0.6) spots.push({ t, p, hw: q.halfW });\n+    }\n+    if (!spots.length) return;\n+    const up = new THREE.Vector3(0, 1, 0), tan = new THREE.Vector3(), side = new THREE.Vector3();\n+    let made = 0;\n+    for (let i = 0; i < spots.length && made < ORCHID_BUDGET; i += 2) {\n+      const s = spots[i];\n+      streamCurve.getTangentAt(s.t, tan);\n+      side.crossVectors(up, tan).normalize();\n+      for (const sg of [-1, 1]) {\n+        if (made >= ORCHID_BUDGET) break;\n+        // 近水密远岸疏：平方分布把多数丛压向水线\n+        const off = s.hw + ORCHID_SHORE_MIN + Math.pow(rand(), 2.0) * (ORCHID_SHORE_MAX - ORCHID_SHORE_MIN);\n+        const cx = s.p.x + side.x * sg * off + (rand() - 0.5) * 0.6;\n+        const cz = s.p.z + side.z * sg * off + (rand() - 0.5) * 0.6;\n+        const q = streamQuery(cx, cz);\n+        if (q.d < q.halfW + ORCHID_SHORE_MIN) continue; // 不堵溪涧\n+        if (q.d > q.halfW + ORCHID_SHORE_MAX) continue; // 太远不要\n+        this._orchidClump(rand, cx, cz);\n+        made++;\n+      }\n+    }\n+    const _oSum = { clumps: made, leafMin: ORCHID_LEAF_MIN, leafMax: ORCHID_LEAF_MAX, lenMin: ORCHID_LEN_MIN, lenMax: ORCHID_LEN_MAX, flowerP: ORCHID_FLOWER_P, flowerN: ORCHID_FLOWER_N, shoreMin: ORCHID_SHORE_MIN, shoreMax: ORCHID_SHORE_MAX, windAmp: ORCHID_WIND_AMP, windFreq: ORCHID_WIND_FREQ };\n+    try { window.__orchidSummary = _oSum; } catch (_) {}\n+  }\n+\n+  _orchidClump(rand, x, z) {\n+    const leafGeos = [], flowerGeos = [];\n+    const y0 = groundHeight(x, z);\n+    const nL = ORCHID_LEAF_MIN + Math.floor(rand() * (ORCHID_LEAF_MAX - ORCHID_LEAF_MIN + 1));\n+    for (let i = 0; i < nL; i++) {\n+      const len = ORCHID_LEN_MIN + rand() * (ORCHID_LEN_MAX - ORCHID_LEN_MIN);\n+      // 细长带状弧垂叶：基部挺起、叶尖自然下垂成弧（非直立尖刺）\n+      const g = new THREE.PlaneGeometry(0.025, len, 3, 8);\n+      g.translate(0, len / 2, 0);\n+      const pos = g.attributes.position;\n+      for (let u = 0; u < pos.count; u++) {\n+        const t = Math.max(pos.getY(u), 0) / len;\n+        const px = pos.getX(u);\n+        // 叶尖收窄\n+        let nx = px * (1 - 0.6 * t * t);\n+        // 弧垂：基部挺起(t小→y高)，叶尖下垂成弧（抛物线+外翻）\n+        const droopAmt = 0.7 + rand() * 0.3;\n+        let ny = pos.getY(u) - droopAmt * t * t * len * 0.55;\n+        let nz = pos.getZ(u) + droopAmt * t * t * len * 0.40;\n+        // 中脉微脊\n+        nz -= (Math.abs(px) / 0.0125) * 0.006 * (1 - t * 0.5);\n+        pos.setXYZ(u, nx, ny, nz);\n+      }\n+      g.computeVertexNormals();\n+      const ang = rand() * Math.PI * 2;\n+      const tilt = 0.15 + rand() * 0.35; // 基部微外倾\n+      const m = new THREE.Matrix4()\n+        .makeTranslation(x, y0, z)\n+        .multiply(new THREE.Matrix4().makeRotationY(ang))\n+        .multiply(new THREE.Matrix4().makeRotationX(tilt));\n+      writeReedFlex(g, 'leaf', len);\n+      g.applyMatrix4(m);\n+      if (this.shaderFx) writeAH(g, y0, len);\n+      leafGeos.push(g);\n+    }\n+    // 白花点缀：克制，低概率出现\n+    if (rand() < ORCHID_FLOWER_P) {\n+      const nF = 1 + Math.floor(rand() * ORCHID_FLOWER_N);\n+      for (let i = 0; i < nF; i++) {\n+        const fh = 0.18 + rand() * 0.12;\n+        const fa = rand() * Math.PI * 2, fr = 0.03 + rand() * 0.06;\n+        const fx = x + Math.cos(fa) * fr, fz = z + Math.sin(fa) * fr;\n+        const fy = groundHeight(fx, fz);\n+        // 细茎\n+        const sg = new THREE.CylinderGeometry(0.003, 0.005, fh, 4);\n+        sg.translate(0, fh / 2, 0);\n+        const sm = new THREE.Matrix4().makeTranslation(fx, fy, fz);\n+        writeReedFlex(sg, 'leaf', fh);\n+        sg.applyMatrix4(sm);\n+        if (this.shaderFx) writeAH(sg, fy, fh);\n+        leafGeos.push(sg); // 茎同叶色\n+        // 小白花球\n+        const fg = new THREE.SphereGeometry(0.015, 5, 4);\n+        fg.translate(fx + (rand() - 0.5) * 0.02, fy + fh, fz + (rand() - 0.5) * 0.02);\n+        flowerGeos.push(fg);\n+      }\n+    }\n+    // 合并几何，单次 draw call\n+    if (leafGeos.length) {\n+      const merged = BufferGeometryUtils.mergeGeometries(leafGeos);\n+      const frame = shoreFrame(x, z);\n+      writeReedAnchor(merged, frame, rand() * Math.PI * 2);\n+      const mesh = new THREE.Mesh(merged, orchidLeafMat(this.shaderFx));\n+      mesh.castShadow = true;\n+      this.scene.add(mesh);\n+    }\n+    if (flowerGeos.length) {\n+      const merged = BufferGeometryUtils.mergeGeometries(flowerGeos);\n+      const frame = shoreFrame(x, z);\n+      writeReedAnchor(merged, frame, 0);\n+      const mesh = new THREE.Mesh(merged, orchidFlowerMat());\n+      this.scene.add(mesh);\n+    }\n+  }\n+\n   _add(geos, mat, shadow) {\n     if (!geos.length) return;\n     const mesh = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(geos), mat);\n@@ -986,6 +1111,28 @@\n }\n \n // ---------- 材质 ----------\n+// ---------- 岸芷汀兰材质工厂 ----------\n+let _orchidLeaf = null;\n+function orchidLeafMat(fx = SHADER_FX_DEFAULT) {\n+  if (!_orchidLeaf) {\n+    _orchidLeaf = new THREE.MeshStandardMaterial({\n+      color: 0x3a8f5c, roughness: 0.7, side: THREE.DoubleSide, // 兰草翠绿偏深\n+    });\n+    if (fx) applyBladeFx(_orchidLeaf, { base: 0x1e5c38, mid: 0x3a8f5c, tip: 0x6dbb7a, key: 'orchidLeaf' });\n+    // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）\n+    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: 0 });\n+  }\n+  return _orchidLeaf;\n+}\n+\n+let _orchidFlower = null;\n+function orchidFlowerMat() {\n+  if (!_orchidFlower) {\n+    _orchidFlower = new THREE.MeshStandardMaterial({ color: 0xf5f5ec, roughness: 0.6 }); // 小白花\n+  }\n+  return _orchidFlower;\n+}\n+\n let _calamusLeaf = null;\n function calamusLeafMat(fx = SHADER_FX_DEFAULT) {\n   if (!_calamusLeaf) {\n",
+  "summary": "PLAN:\n1. 监工打回两件事：① `_orchidClump` 花茎 `sg.applyMatrix4(sm)` 的 `sm` 未定义（被删），需恢复；② `orchidLeafMat` flutter 接了 `ORCHID_WIND_AMP*ORCHID_WIND_FREQ=0.042`，6rad/s 高频抖动，改回 0。\n2. Patch1：在 `sg.translate(0, fh/2, 0)` 与 `writeReedFlex(sg,'leaf',fh)` 之间插入 `const sm = new THREE.Matrix4().makeTranslation(fx,fy,fz);`，`sm` 被下方 `applyMatrix4(sm)` 引用。\n3. Patch2：`flutter: ORCHID_WIND_AMP * ORCHID_WIND_FREQ` → `flutter: 0`；`ORCHID_WIND_AMP/FREQ` 仍被 `_oSum` 遥测引用，不删。\n4. 回滚点：Patch1 删除新增行即回到崩溃态（仅对照）；Patch2 flutter=0 本身即回滚值，如需恢复旧抖动改回原表达式即可。",
+  "issue": {
+    "id": "plants-dialog-1",
+    "dimension": "model",
+    "title": "苇穗是实心圆锥台，远看像插在竿顶的蜡烛",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "quote": "const pg = new THREE.CylinderGeometry(0.02, 0.045, 0.32, 6);"
+    },
+    "why_wrong": "芦苇（Phragmites）花序是松散圆锥花序：中轴+螺旋环布的细枝与小穗，轮廓由 sin(πt) 包络成纺锤形，边缘大量镂空。实心 6 边锥台没有任何镂空与枝端，剪影是一根光滑胡萝卜，逆光时完全不透光，是画面里最\"假\"的剪影元素。",
+    "goal": "做出蓬松、边缘破碎、逆光透光的羽毛状苇穗，且面数可控。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_reedClump",
+      "approach": "删掉单个 pg，改为程序化花序：①主轴 CylinderGeometry(0.006,0.01,0.34,4)；②沿轴生成 36~44 根细枝 CylinderGeometry(0.0016,0.0007,len,3)，len = 0.11*Math.sin(Math.PI*t)+0.02（t 为沿轴归一化高度），方位角用黄金角 137.5°*i 螺旋排布，每根枝再绕自身上翘 18°~30° 并随机偏摆 ±12°；③枝端挂 1 个 0.012 半径低段 SphereGeometry 做小穗鼓包。全部 push 进 plumeGeos 后 merge。面数预算：每竿 ≤44 枝×约 24 三角 ≈ 1k，一丛 8 竿 8k，可接受；给 WaterPlants 加 LOD 开关，相机 >25m 时回退旧锥台。reedPlumeMat 加 transparent:true, opacity:0.94, depthWrite:true, alphaTest:0.05。"
+    },
+    "visible_effect": "岸线剪影从一排\"蜡烛\"变成毛茸茸的芦花，风过时穗缘有细碎抖动，逆光下穗尖发亮、能看出一根根枝。",
+    "priority": 1,
+    "risk": "面数与 drawcall 上升；回滚点：保留 _reedPlumeLegacy() 与 config.plants.plumeLOD 开关，一行切回。",
+    "quote_verified": true
+  },
+  "evidence": "监工打回g12(plants-dialog-g12-mxoqq7kh,未晋升):①花茎段sg.applyMatrix4(sm)的sm定义被删,运行时ReferenceError(node --check查不出);②flutter被接成ORCHID_WIND_AMP*ORCHID_WIND_FREQ=0.042,注入的是6rad/s高频抖动项,与徐徐晃动非抖动相悖。g12其余三件已对:叶/茎writeReedFlex在局部坐标、属性集一致、__orchidSummary数值齐。",
+  "notes": "监工最高优先级,覆盖诊断卡。父本=plants-dialog-g12-mxoqq7kh,只动frontend/js/plants.js,只修两件:①恢复花茎矩阵定义const sm=new THREE.Matrix4().makeTranslation(fx,fy,fz);放在sg.applyMatrix4(sm)之前,writeReedFlex(sg,'leaf',fh)保持在applyMatrix4之前;②orchidLeafMat的injectReedWind flutter改回0(低频慢波靠行波sway,禁高频抖动),ORCHID_WIND_AMP/FREQ保留在__orchidSummary遥测引用即可,不许再接flutter。补丁块<=2,每块SEARCH<=3行逐字唯一,禁反引号/模板串/console.log行进SEARCH,新增变量必须被引用,自查每个被引用变量都有定义。硬约束不回退:g10穗lag同相/aPlumeW门控/PLUME_INSERT=0.10/plumeFollow开关、g9 customProgramCacheKey判空、兰草弧垂叶白花成丛与ORCHID_DEFAULT回滚开关、__orchidSummary保留。自跑120秒报帧率+零报错;监工验收:晋升前与正式版diff,正式画境全景+溪涧近景截图真看弧叶白花成丛+连续观察风摆无抖动,形态等用户判定。不要建测试网页,走/api/evolution/evolve经网关8082禁直连8081。",
+  "previewUrl": "/frontend/evo/plants-dialog-g13-mxoqtnuj/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g12-mxoqq7kh/tiger.html",
+  "createdAt": "2026-12-15T13:34:29.371Z",
+  "finishedAt": "2026-12-15T13:34:49.617Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 50308
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 42436
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 147,
+      "removed": 0,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-15T13:36:26.576Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxoqw6a5"
+  }
+}

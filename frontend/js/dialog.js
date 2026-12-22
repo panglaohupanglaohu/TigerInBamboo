@@ -1,5 +1,5 @@
 // 母女对话协调器：开口意图由虎/兔各自的 AgentMind 产生；本模块编排多轮对白与呈现。
-// 文本走统一同源 LLM 代理（本地 Qwen4），失败回落内置脚本；语音为 Microsoft Edge TTS 神经语音（同源 /api/tts），失败回落浏览器 speechSynthesis。
+// 文本走统一同源 LLM 代理（本地 Glimmer-1.5），失败回落内置脚本；语音为 Microsoft Edge TTS 神经语音（同源 /api/tts），失败回落浏览器 speechSynthesis。
 import * as THREE from "../assets/vendor/three/three.module.js";
 
 // ---- 台词去重 / 距离·天气调制：唯一回滚开关 ----
@@ -137,7 +137,7 @@ const ENV_LINES_V2 = {
     { tiger: { t: "妈妈，我睡不着。", tag: "whisper" }, rabbit: { t: "数着风睡，妈妈在。", tag: "whisper" } },
   ],
 };
-const AGENT_TURNS = 4; // 一轮固定四句：虎兔交替，均为本地 Qwen4 智能体
+const AGENT_TURNS = 4; // 一轮固定四句：虎兔交替，均为本地 Glimmer-1.5 智能体
 
 // ---- 对话驱动身体：停步 / 视线交汇 / 耳尾次级弹簧 / 气泡缓动（plants-dialog-7）----
 // 回滚：config.dialog.bodyFx = false，或把下面 BODY_FX_DEFAULT 改成 false。
@@ -146,6 +146,8 @@ const AGENT_TURNS = 4; // 一轮固定四句：虎兔交替，均为本地 Qwen4
 //   mind 的 speak/listen 协作钩子也一并不发 —— 行为与改动前逐字一致。
 const BODY_FX_DEFAULT = true;
 const GAZE_SLERP = 0.08;      // 视线 slerp：每帧（按 60fps 归一）朝对方偏航推进 8%，不是 snap
+const GAZE_MAX_YAW = 0.96;    // 头部相对身体正前方最大偏航 ±55°（~0.96 rad）：猫科自然范围，防回头拧断
+const GAZE_NATURAL_DEFAULT = true; // true=基于自然正前方计算+钳制+淡出归位；false=关闭视线转头（只归位，不写偏航）
 const HOLD_MAX = 0.85;        // 对话中抵消掉的水平位移比例（0=照走，1=完全钉住）
 const HOLD_TELEPORT = 1.2;    // 单帧水平位移超过此值判为传送/重置，不做抵消
 const SPRING_K = 40;          // 耳/尾/须角弹簧刚度
@@ -160,6 +162,7 @@ const _hp = new THREE.Vector3(), _tp = new THREE.Vector3(), _fwd = new THREE.Vec
 const _sax = new THREE.Vector3(), _wq = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 const _lq = new THREE.Quaternion(), _tq = new THREE.Quaternion(), _spin = new THREE.Quaternion();
 const _sq = new THREE.Quaternion();
+const _euler = new THREE.Euler(), _nq = new THREE.Quaternion();
 const _wrapPi = (a) => { let x = a; while (x > Math.PI) x -= Math.PI * 2; while (x < -Math.PI) x += Math.PI * 2; return x; };
 const _qclose = (a, b) => Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6
   && Math.abs(a.z - b.z) < 1e-6 && Math.abs(a.w - b.w) < 1e-6;
@@ -227,7 +230,11 @@ export class DialogSystem {
     this._envT = 0;
     this._rigs = null;      // { tiger:{head,sec[]}, rabbit:{...} }，懒发现
     this._rigAt = -1e9;
-    this._gaze = { tiger: { yaw: null }, rabbit: { yaw: null } };
+    this.gazeNatural = this.cfg.gazeNatural ?? GAZE_NATURAL_DEFAULT; // 回滚：config.dialog.gazeNatural=false → 只归位不转头
+    this._gaze = {
+      tiger: { yaw: null, restY: null, restZ: null },
+      rabbit: { yaw: null, restY: null, restZ: null },
+    };
     this._face = {
       tiger: { x: NaN, z: NaN, init: false, n: 0, sumZ: 0, sumN: 0, sign: 0 },
       rabbit: { x: NaN, z: NaN, init: false, n: 0, sumZ: 0, sumN: 0, sign: 0 },
@@ -570,12 +577,12 @@ export class DialogSystem {
     const agent = who === "tiger" ? this.tiger : this.rabbit;
     const system = who === "tiger"
       ? (
-        "你是名叫斑阑的小老虎女儿，也是画中本地智能体（本机 Qwen4）。" +
+        "你是名叫斑阑的小老虎女儿，也是画中本地智能体（本机 Glimmer-1.5）。" +
         "对方是你亲爱的雪兔母亲。用中文口语说一两句，天真亲昵，不要书面腔。" +
         "你们正在互相语音交谈；只输出你说出口的话。"
       )
       : (
-        "你是雪兔母亲，也是画中本地智能体（本机 Qwen4）。" +
+        "你是雪兔母亲，也是画中本地智能体（本机 Glimmer-1.5）。" +
         "女儿斑阑是一只小老虎（女孩）。用中文口语说一两句关心或叮嘱，温柔溺爱，不要书面腔。禁止叫儿子。" +
         "你们正在互相语音交谈；只输出你说出口的话。"
       );
@@ -770,39 +777,61 @@ export class DialogSystem {
   _gazeStep(d, rigs) {
     const w = this._poseW;
     for (const who of ["tiger", "rabbit"]) {
-      const rig = rigs?.[who];
-      const head = rig?.head;
-      const other = who === "tiger" ? this.rabbit : this.tiger;
+      const head = rigs?.[who]?.head;
+      if (!head || !head.rotation) continue;
+      const st = this._gaze[who] || (this._gaze[who] = { yaw: null, restY: null, restZ: null });
+      // 首次写入前采样自然静止局部 y/z（外部动画只写 x，y/z 即静止值，通常为 0）
+      if (!Number.isFinite(st.restY) || !Number.isFinite(st.restZ)) {
+        st.restY = head.rotation.y;
+        st.restZ = head.rotation.z;
+      }
+      const k = 1 - Math.pow(1 - GAZE_SLERP, d * 60);
+      // 淡出结束 / 开关关闭：平滑归回自然 y/z（保留外部每帧写的 x），不再 continue 跳过
+      if (!this.gazeNatural || w < 0.01) {
+        head.rotation.y += (st.restY - head.rotation.y) * k;
+        head.rotation.z += (st.restZ - head.rotation.z) * k;
+        if (Math.abs(head.rotation.y - st.restY) < 1e-4 && Math.abs(head.rotation.z - st.restZ) < 1e-4) {
+          head.rotation.y = st.restY;
+          head.rotation.z = st.restZ;
+        }
+        st.yaw = null;
+        continue;
+      }
       const oHead = rigs?.[who === "tiger" ? "rabbit" : "tiger"]?.head;
       const agent = who === "tiger" ? this.tiger : this.rabbit;
-      if (!head || !oHead || !agent?.group) continue;
+      if (!oHead || !agent?.group) continue;
       const sign = this._faceSign(who, agent, head, d);
       if (!sign) continue;
+      const parent = head.parent;
+      if (!parent) continue;
+      // 自然正前方：局部 y/z 取静止值、保留当前 x，换算世界朝向 —— 不从上一帧被扭过的 quaternion 叠算
+      parent.getWorldQuaternion(_pq);
+      _euler.set(head.rotation.x, st.restY, st.restZ, head.rotation.order || "XYZ");
+      _nq.setFromEuler(_euler);
+      _wq.copy(_pq).multiply(_nq);
+      _fwd.set(0, 0, sign).applyQuaternion(_wq);
+      _fwd.y = 0;
+      if (_fwd.lengthSq() < 1e-8) continue;
+      _fwd.normalize();
+      const naturalYaw = Math.atan2(sign * _fwd.x, sign * _fwd.z);
       head.getWorldPosition(_hp);
       oHead.getWorldPosition(_tp);
       const dx = _tp.x - _hp.x, dz = _tp.z - _hp.z;
       if (dx * dx + dz * dz < 1e-6) continue;
       const wantYaw = Math.atan2(sign * dx, sign * dz);
-      head.getWorldQuaternion(_wq);
-      _fwd.set(0, 0, sign).applyQuaternion(_wq);
-      _fwd.y = 0;
-      let curYaw;
-      if (_fwd.lengthSq() < 1e-8) curYaw = wantYaw;
-      else { _fwd.normalize(); curYaw = Math.atan2(sign * _fwd.x, sign * _fwd.z); }
-      const st = this._gaze[who];
-      if (w < 0.01) { st.yaw = null; continue; }   // 未激活：重新锚定，避免开场瞬转
-      if (st.yaw === null || !Number.isFinite(st.yaw)) st.yaw = curYaw;
-      const k = 1 - Math.pow(1 - GAZE_SLERP, d * 60);
-      st.yaw += _wrapPi(wantYaw - st.yaw) * k;
-      _spin.setFromAxisAngle(_UP, _wrapPi(st.yaw - curYaw));
-      _tq.copy(_spin).multiply(_wq);               // 只改偏航，保留俯仰/滚转
-      if (w < 0.999) _wq.slerp(_tq, w);            // 权重淡入淡出，收尾不突跳
-      const parent = head.parent;
-      if (!parent) continue;
-      parent.getWorldQuaternion(_pq);
-      _pq.invert();
-      _lq.copy(_pq).multiply(_wq);
-      head.quaternion.copy(_lq);
+      // 相对身体正前方的偏航，钳制到猫科自然范围 ±55°
+      let rel = _wrapPi(wantYaw - naturalYaw);
+      rel = Math.max(-GAZE_MAX_YAW, Math.min(GAZE_MAX_YAW, rel));
+      if (st.yaw === null || !Number.isFinite(st.yaw)) st.yaw = 0; // 从自然正前方起步，不继承扭曲姿态
+      st.yaw += _wrapPi(rel - st.yaw) * k;
+      // 从自然朝向按 w 混合到目标（w>=0.999 直接取目标），只写 y/z，绝不碰 x
+      if (w >= 0.999) {
+        head.rotation.y = st.restY + st.yaw;
+        head.rotation.z = st.restZ;
+      } else {
+        head.rotation.y = st.restY + st.yaw * w;
+        head.rotation.z += (st.restZ - head.rotation.z) * k;
+      }
     }
   }
 
@@ -963,7 +992,7 @@ export class DialogSystem {
         "最终只输出角色真正说出口的台词，不得使用圆括号、方括号或任何括号补充动作和语气。" +
         "涉及母亲称谓时只能说‘妈妈’，禁止使用‘娘亲’‘娘’‘母亲’‘妈咪’等同义称呼。" },
       { role: "user", content: user },
-    ], { maxTokens: 120, temperature: 0.8 });
+    ], { maxTokens: 1200, temperature: 0.8 });
     return sanitizeDialogueText(raw) || null;
   }
 

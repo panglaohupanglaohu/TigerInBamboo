@@ -72,7 +72,7 @@ export const DEFAULT_CONFIG = {
   agentLlm: {             // 所有生物智能体共用；供应商密钥只保存在后端
     enabled: true,
     endpoint: "/api/llm/chat",
-    model: "qwen4-35b-a3b-local",
+    model: "Glimmer-1.5",
   },
   dialog: {
     enabled: true,
@@ -91,7 +91,7 @@ export const DEFAULT_CONFIG = {
       voiceVolume: 0.9,    // 音量 0~1
       llmEndpoint: "/api/llm/chat", // 走同源后端代理，浏览器不接触密钥
       llmApiKey: "",
-      llmModel: "qwen4-35b-a3b-local",
+      llmModel: "Glimmer-1.5",
     },
     mother: {              // 兔（母亲）
       voiceName: "auto",
@@ -100,13 +100,13 @@ export const DEFAULT_CONFIG = {
       voiceVolume: 0.9,
       llmEndpoint: "/api/llm/chat",
       llmApiKey: "",
-      llmModel: "qwen4-35b-a3b-local",
+      llmModel: "Glimmer-1.5",
     },
   },
   sceneEdit: {           // 拟生场景 · 对话编辑（大模型，OpenAI 兼容接口）
     llmEndpoint: "/api/llm/chat", // 与所有智能体共用同源代理
     llmApiKey: "",
-    llmModel: "qwen4-35b-a3b-local",
+    llmModel: "Glimmer-1.5",
   },
   ecology: {
     // 逻辑接口预留：标记不在此处强行改变捕食状态机，由后续规则查询。
@@ -189,7 +189,7 @@ function merge(base, override) {
 function withAgentLlmDefaults(config) {
   const shared = config.agentLlm || DEFAULT_CONFIG.agentLlm;
   const endpoint = shared.endpoint || "/api/llm/chat";
-  const model = shared.model || "qwen4-35b-a3b-local";
+  const model = shared.model || "Glimmer-1.5";
   for (const role of [config.dialog?.daughter, config.dialog?.mother, config.sceneEdit]) {
     if (!role) continue;
     role.llmEndpoint ||= endpoint;

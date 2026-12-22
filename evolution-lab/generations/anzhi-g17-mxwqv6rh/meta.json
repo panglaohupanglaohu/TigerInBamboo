@@ -1,0 +1,153 @@
+{
+  "genId": "anzhi-g17-mxwqv6rh",
+  "assetId": "anzhi",
+  "issueId": "anzhi-3",
+  "gen": 17,
+  "parent": "plants-dialog-g14-mxovy8m1",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T03:57:49.949Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T03:57:49.952Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T03:57:49.952Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T03:57:49.954Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T04:06:06.951Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T04:06:06.974Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T04:06:06.976Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 496997,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8390,
+        "prompt_tokens": 23644,
+        "total_tokens": 32034,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 9,
+      "groups": 9,
+      "reasoning_chars": 21706,
+      "base": "fresh",
+      "raw": "PLAN\n1. 目标：兰叶/茎/花同相低频次级摆动，替代 flutter=0 的僵硬。\n2. injectReedWind 增加 uFlutterFreq：默认 6.0 保持芦苇不变，传入时钳制 0.8~2.0 rad/s；兰用 1.35 rad/s、幅度 0.035。\n3. 兰叶与兰花同 lag=0.15、同频同幅注入风场；花球改局部系写 aFlex 后平移，与茎顶同相。\n4. 新增 ORCHID_FLUTTER 开关与全局 _orchidFlutter，构造期在建材质前落定。\n5. 回滚：config.plants.orchidFlutter=false（首构前）或 ORCHID_FLUTTER_DEFAULT 改 false 即恢复 flutter=0。\n6. 属性集核对：叶/茎均有 aFlex(+aH)，花均有 aFlex，merge 后统一写 aAnchor，无不一致属性。\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\nconst ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n<<<REPLACE>>>\nconst ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\nconst ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n// ---- 兰草低频次级摆动（本代新增，独立回滚开关）----\n// 回滚：config.plants.orchidFlutter = false（或把 ORCHID_FLUTTER_DEFAULT 改为 false）→ flutter=0，恢复 g13 静态次级运动。\nconst ORCHID_FLUTTER_DEFAULT = true; // true=低频小幅次级摆动；false=回滚 flutter=0\nconst ORCHID_FLUTTER_AMP = 0.035;  // 次级摆动幅度钳制：位移约 1cm 量级，远小于主摆动\nconst ORCHID_FLUTTER_FREQ = 1.35;  // 次级摆动频率钳制（rad/s）：0.8~2.0，远低于 6.0 高频抖动\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\nlet _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\n<<<REPLACE>>>\nlet _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\nlet _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\nlet _orchidFlutter = ORCHID_FLUTTER_DEFAULT; // WaterPlants 构造时用 config.plants.orchidFlutter 覆盖（兰材质是懒单例）\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n<<<REPLACE>>>\n    _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n    _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n    _orchidFlutter = this.config.plants?.orchidFlutter ?? ORCHID_FLUTTER_DEFAULT; // 同上：兰材质工厂是懒单例，必须在建材质之前落定\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n  const u = {\n    uWindTime: _reedWindU.uWindTime,\n    uWind: _reedWindU.uWind,\n    uGust: _reedWindU.uGust,\n    uWindAmp: _reedWindU.uWindAmp,\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n  };\n<<<REPLACE>>>\n  const flutterFreq = Number.isFinite(o.flutterFreq) ? Math.min(2.0, Math.max(0.8, o.flutterFreq)) : 6.0;\n  const u = {\n    uWindTime: _reedWindU.uWindTime,\n    uWind: _reedWindU.uWind,\n    uGust: _reedWindU.uGust,\n    uWindAmp: _reedWindU.uWindAmp,\n    uLag: { value: o.lag ?? 0 },\n    uFlutter: { value: o.flutter ?? 0 },\n    uFlutterFreq: { value: flutterFreq },\n  };\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nuniform float uLag;\nuniform float uFlutter;\nattribute float aFlex;\nattribute vec2 aAnchor;`)\n<<<REPLACE>>>\nuniform float uLag;\nuniform float uFlutter;\nuniform float uFlutterFreq;\nattribute float aFlex;\nattribute vec2 aAnchor;`)\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n\t\ttransformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n\t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n<<<REPLACE>>>\n\t\ttransformed.x += sin( wt * uFlutterFreq + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n\t\ttransformed.z += cos( wt * uFlutterFreq * 0.8833 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n    // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）\n    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: 0 });\n<<<REPLACE>>>\n    // 低频慢波风摆 + 低频小幅次级摆动：与芦苇共用风场 uniform，但幅度/频率双钳制（叶尖摆幅 ~0.06m，次级 ~1cm）\n    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: _orchidFlutter ? ORCHID_FLUTTER_AMP : 0, flutterFreq: ORCHID_FLUTTER_FREQ });\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\n        // 小白花球\n        const fg = new THREE.SphereGeometry(0.015, 5, 4);\n        fg.translate(fx + (rand() - 0.5) * 0.02, fy + fh, fz + (rand() - 0.5) * 0.02);\n        flowerGeos.push(fg);\n<<<REPLACE>>>\n        // 小白花球：局部系写 aFlex（与茎同 h、同相），再平移到世界，避免花与茎脱节\n        const fg = new THREE.SphereGeometry(0.015, 5, 4);\n        fg.translate((rand() - 0.5) * 0.02, fh, (rand() - 0.5) * 0.02);\n        writeReedFlex(fg, 'leaf', fh);\n        const fgm = new THREE.Matrix4().makeTranslation(fx, fy, fz);\n        fg.applyMatrix4(fgm);\n        flowerGeos.push(fg);\n<<<END>>>\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nlet _orchidFlower = null;\nfunction orchidFlowerMat() {\n  if (!_orchidFlower) {\n    _orchidFlower = new THREE.MeshStandardMaterial({ color: 0xf5f5ec, roughness: 0.6 }); // 小白花\n  }\n  return _orchidFlower;\n}\n<<<REPLACE>>>\nlet _orchidFlower = null;\nfunction orchidFlowerMat() {\n  if (!_orchidFlower) {\n    _orchidFlower = new THREE.MeshStandardMaterial({ color: 0xf5f5ec, roughness: 0.6 }); // 小白花\n    // 与兰叶同 lag、同频同幅注入风场：花与叶/茎同相摆动，不脱节\n    injectReedWind(_orchidFlower, { key: 'orchidFlowerWind', lag: 0.15, flutter: _orchidFlutter ? ORCHID_FLUTTER_AMP : 0, flutterFreq: ORCHID_FLUTTER_FREQ });\n  }\n  return _orchidFlower;\n}\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -75,6 +75,11 @@\n const ORCHID_SHORE_MAX = 2.8;      // 距水线最远距离（米）：远岸疏\n const ORCHID_WIND_AMP = 0.06;      // 叶尖风摆幅度（米）：低频慢波，非抖动\n const ORCHID_WIND_FREQ = 0.7;      // 风摆频率（rad/s）：与竹子 g15 风感一致\n+// ---- 兰草低频次级摆动（本代新增，独立回滚开关）----\n+// 回滚：config.plants.orchidFlutter = false（或把 ORCHID_FLUTTER_DEFAULT 改为 false）→ flutter=0，恢复 g13 静态次级运动。\n+const ORCHID_FLUTTER_DEFAULT = true; // true=低频小幅次级摆动；false=回滚 flutter=0\n+const ORCHID_FLUTTER_AMP = 0.035;  // 次级摆动幅度钳制：位移约 1cm 量级，远小于主摆动\n+const ORCHID_FLUTTER_FREQ = 1.35;  // 次级摆动频率钳制（rad/s）：0.8~2.0，远低于 6.0 高频抖动\n \n // ---- 风场守卫 / 只读遥测（本代新增，独立回滚开关）----\n // 回滚：config.plants.windGuard = false（或把 WIND_GUARD_DEFAULT 改为 false）→ 守卫与遥测全关，\n@@ -94,6 +99,7 @@\n const CACHEKEY_SAFE_DEFAULT = true; // true=判空+bind+稳定字符串；false=旧裸调（会崩）\n let _cacheKeySafe = CACHEKEY_SAFE_DEFAULT; // WaterPlants 构造时用 config.plants.cacheKeySafe 覆盖\n let _plumeFollow = PLUME_FOLLOW_DEFAULT; // WaterPlants 构造时用 config.plants.plumeFollow 覆盖（穗材质是懒单例）\n+let _orchidFlutter = ORCHID_FLUTTER_DEFAULT; // WaterPlants 构造时用 config.plants.orchidFlutter 覆盖（兰材质是懒单例）\n \n export class WaterPlants {\n   constructor(scene, config, env) {\n@@ -132,6 +138,7 @@\n     this.cacheKeySafe = this.config.plants?.cacheKeySafe ?? CACHEKEY_SAFE_DEFAULT;\n     _cacheKeySafe = this.cacheKeySafe; // 材质工厂是模块级懒单例，必须在建材质之前落定\n     _plumeFollow = this.plumeFollow; // 同上：穗材质工厂是懒单例，必须在建材质之前落定\n+    _orchidFlutter = this.config.plants?.orchidFlutter ?? ORCHID_FLUTTER_DEFAULT; // 同上：兰材质工厂是懒单例，必须在建材质之前落定\n     const rand = makeRandom(777);\n     this.orchid = this.config.plants?.orchid ?? ORCHID_DEFAULT;\n     this.orchidClumps = [];\n@@ -756,9 +763,12 @@\n         sg.applyMatrix4(sm);\n         if (this.shaderFx) writeAH(sg, fy, fh);\n         leafGeos.push(sg); // 茎同叶色\n-        // 小白花球\n+        // 小白花球：局部系写 aFlex（与茎同 h、同相），再平移到世界，避免花与茎脱节\n         const fg = new THREE.SphereGeometry(0.015, 5, 4);\n-        fg.translate(fx + (rand() - 0.5) * 0.02, fy + fh, fz + (rand() - 0.5) * 0.02);\n+        fg.translate((rand() - 0.5) * 0.02, fh, (rand() - 0.5) * 0.02);\n+        writeReedFlex(fg, 'leaf', fh);\n+        const fgm = new THREE.Matrix4().makeTranslation(fx, fy, fz);\n+        fg.applyMatrix4(fgm);\n         flowerGeos.push(fg);\n       }\n     }\n@@ -1053,6 +1063,7 @@\n  * 回滚：uWindAmp=0 或 uWind=(0,0) → 位移恒为 0，等价于改动前的绝对静止。\n  */\n function injectReedWind(mat, o) {\n+  const flutterFreq = Number.isFinite(o.flutterFreq) ? Math.min(2.0, Math.max(0.8, o.flutterFreq)) : 6.0;\n   const u = {\n     uWindTime: _reedWindU.uWindTime,\n     uWind: _reedWindU.uWind,\n@@ -1060,6 +1071,7 @@\n     uWindAmp: _reedWindU.uWindAmp,\n     uLag: { value: o.lag ?? 0 },\n     uFlutter: { value: o.flutter ?? 0 },\n+    uFlutterFreq: { value: flutterFreq },\n   };\n   // 可选：用顶点属性门控 flutter（穗基部 aPlumeW=0 → 不抖，杜绝穗头从茎顶撕开）。\n   // 该属性由穗材质自身 onBeforeCompile 声明，这里只引用、不重复声明。\n@@ -1084,6 +1096,7 @@\n uniform float uWindAmp;\n uniform float uLag;\n uniform float uFlutter;\n+uniform float uFlutterFreq;\n attribute float aFlex;\n attribute vec2 aAnchor;`)\n       .replace('#include <begin_vertex>', `#include <begin_vertex>\n@@ -1094,8 +1107,8 @@\n \t\tvec2 windV = uWind * ( 0.80 + 0.30 * uGust );\n \t\ttransformed.xz += windV * ( aFlex * uWindAmp * sway );\n \t\ttransformed.y -= length( windV ) * aFlex * uWindAmp * ${REED_WIND_SAG.toFixed(4)} * sway;\n-\t\ttransformed.x += sin( wt * 6.0 + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n-\t\ttransformed.z += cos( wt * 5.3 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n+\t\ttransformed.x += sin( wt * uFlutterFreq + aAnchor.y * 3.1 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n+\t\ttransformed.z += cos( wt * uFlutterFreq * 0.8833 + aAnchor.y * 2.7 ) * uFlutter * ${flutterAttr || '1.0'} * aFlex * uWindAmp * length( uWind );\n \t}`);\n   };\n   // 稳定 cacheKey：自有 key（如 'reedStem'）优先，无自有 key 时用 'std'；绝不回调未绑定的原型方法。\n@@ -1191,8 +1204,8 @@\n       if (_ownKeyFn) { try { const k = _ownKeyFn(); if (typeof k === 'string' && k) b = k; } catch (_) {} }\n       return b + '|seasonDry';\n     };\n-    // 低频慢波风摆：与芦苇共用风场 uniform，但幅度/频率克制（叶尖摆幅 ~0.06m）\n-    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: 0 });\n+    // 低频慢波风摆 + 低频小幅次级摆动：与芦苇共用风场 uniform，但幅度/频率双钳制（叶尖摆幅 ~0.06m，次级 ~1cm）\n+    injectReedWind(_orchidLeaf, { key: 'orchidWind', lag: 0.15, flutter: _orchidFlutter ? ORCHID_FLUTTER_AMP : 0, flutterFreq: ORCHID_FLUTTER_FREQ });\n   }\n   return _orchidLeaf;\n }\n@@ -1201,6 +1214,8 @@\n function orchidFlowerMat() {\n   if (!_orchidFlower) {\n     _orchidFlower = new THREE.MeshStandardMaterial({ color: 0xf5f5ec, roughness: 0.6 }); // 小白花\n+    // 与兰叶同 lag、同频同幅注入风场：花与叶/茎同相摆动，不脱节\n+    injectReedWind(_orchidFlower, { key: 'orchidFlowerWind', lag: 0.15, flutter: _orchidFlutter ? ORCHID_FLUTTER_AMP : 0, flutterFreq: ORCHID_FLUTTER_FREQ });\n   }\n   return _orchidFlower;\n }\n",
+  "summary": "PLAN\n1. 目标：兰叶/茎/花同相低频次级摆动，替代 flutter=0 的僵硬。\n2. injectReedWind 增加 uFlutterFreq：默认 6.0 保持芦苇不变，传入时钳制 0.8~2.0 rad/s；兰用 1.35 rad/s、幅度 0.035。\n3. 兰叶与兰花同 lag=0.15、同频同幅注入风场；花球改局部系写 aFlex 后平移，与茎顶同相。\n4. 新增 ORCHID_FLUTTER 开关与全局 _orchidFlutter，构造期在建材质前落定。\n5. 回滚：config.plants.orchidFlutter=false（首构前）或 ORCHID_FLUTTER_DEFAULT 改 false 即恢复 flutter=0。\n6. 属性集核对：叶/茎均有 aFlex(+aH)，花均有 aFlex，merge 后统一写 aAnchor，无不一致属性。",
+  "issue": {
+    "id": "anzhi-3",
+    "dimension": "motion",
+    "title": "风摆徐徐无抖动未实证，flutter=0 后次级运动可能太僵",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "_orchidClump",
+      "quote": "g12 flutter 接成 0.042 高频抖动已打回，g13 flutter=0；静态截图不能证明风摆徐徐无抖动（2026-12-15 监工验收）"
+    },
+    "why_wrong": "用户要风带动徐徐晃动、保留安静禅意；关掉 flutter 避开了抖动，但叶面可能只剩整体摆动、缺次级柔感，未动态验过。",
+    "goal": "弧叶随风徐徐晃动，叶/茎/花同相不脱节，无高频抖动。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "_orchidClump",
+      "approach": "低频小幅次级摆动（频率与幅度双钳制），与现有 flex 局部坐标契约一致，叶/茎/花属性集保持一致防 merge 崩；动态连续截图验收。"
+    },
+    "visible_effect": "风过溪岸兰草成片徐徐起伏，安静不躁。",
+    "priority": 3,
+    "risk": "重蹈 g11 属性集不一致 merge 崩、g12 高频抖动；补丁须逐项核属性集与频率。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote",
+  "previewUrl": "/frontend/evo/anzhi-g17-mxwqv6rh/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g14-mxovy8m1/tiger.html",
+  "createdAt": "2026-12-21T03:57:49.949Z",
+  "finishedAt": "2026-12-21T04:06:06.976Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 53634
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js",
+    "frontend/js/plants.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 21,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+css
+/* === 1. data-action=plan: hide specified direct children of #learning-workshop === */
+html[data-theme] #learning-workshop[data-action="plan"] > .learning-tabs,
+html[data-theme] #learning-workshop[data-action="plan"] > .learning-subtabs,
+html[data-theme] #learning-workshop[data-action="plan"] > .learning-content,
+html[data-theme] #learning-workshop[data-action="plan"] > .learning-metrics,
+html[data-theme] #learning-workshop[data-action="plan"] > #learning-progress,
+html[data-theme] #learning-workshop[data-action="plan"] > input,
+html[data-theme] #learning-workshop[data-action="plan"] > p,
+html[data-theme] #learning-workshop[data-action="plan"] > span.muted {
+  display: none !important;
+}
+
+/* === 1. data-action=grow: hide same set === */
+html[data-theme] #learning-workshop[data-action="grow"] > .learning-tabs,
+html[data-theme] #learning-workshop[data-action="grow"] > .learning-subtabs,
+html[data-theme] #learning-workshop[data-action="grow"] > .learning-content,
+html[data-theme] #learning-workshop[data-action="grow"] > .learning-metrics,
+html[data-theme] #learning-workshop[data-action="grow"] > #learning-progress,
+html[data-theme] #learning-workshop[data-action="grow"] > input,
+html[data-theme] #learning-workshop[data-action="grow"] > p,
+html[data-theme] #learning-workshop[data-action="grow"] > span.muted {
+  display: none !important;
+}
+
+/* === 1. data-action=queue: hide only .learning-metrics === */
+html[data-theme] #learning-workshop[data-action="queue"] > .learning-metrics {
+  display: none !important;
+}
+
+/* === 2. trace & queue: hide #scene-growth === */
+html[data-theme] #learning-workshop[data-action="trace"] #scene-growth,
+html[data-theme] #learning-workshop[data-action="queue"] #scene-growth {
+  display: none !important;
+}
+
+/* === 2. plan & grow: force show #scene-growth === */
+html[data-theme] #learning-workshop[data-action="plan"] #scene-growth,
+html[data-theme] #learning-workshop[data-action="grow"] #scene-growth {
+  display: block !important;
+}
+
+/* === 3. plan only: hide all direct children of #scene-growth except details:first-child === */
+html[data-theme] #learning-workshop[data-action="plan"] #scene-growth > *:not(details:first-child) {
+  display: none !important;
+}
+
+/* === 3. grow only: hide details:first-child in #scene-growth === */
+html[data-theme] #learning-workshop[data-action="grow"] #scene-growth > details:first-child {
+  display: none !important;
+}
+
+/* === 4. #learning-actions layout & card style === */
+html[data-theme] #learning-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  background: var(--panel) !important;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+/* === 4. button aria-pressed=true active state === */
+html[data-theme] #learning-actions > button[aria-pressed="true"] {
+  background: #155e59 !important;
+  color: #fff !important;
+}
+
+/* === 4. dark theme: plan details div cards get dark text for light bg === */
+html[data-theme="dark"] #learning-workshop[data-action="plan"] #scene-growth > details > div {
+  color: #1a1a1a !important;
+}

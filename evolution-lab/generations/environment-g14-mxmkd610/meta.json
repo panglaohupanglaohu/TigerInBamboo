@@ -1,0 +1,139 @@
+{
+  "genId": "environment-g14-mxmkd610",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 14,
+  "parent": "environment-g13-mxmjn970",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T00:58:09.732Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T00:58:09.733Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T00:58:09.734Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T00:58:09.734Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T01:10:16.186Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T01:10:16.260Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T01:10:16.264Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 726451,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 43834,
+        "completion_tokens": 66998,
+        "total_tokens": 110832,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 63259
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 197658,
+      "base": "fresh",
+      "raw": "PLAN（5 行）：\n1. 青绿显色：贴图加载后 canvas 逐像素\"去褐偏+抬暗部\"（ROCK_TEX_LIGHTEN/LIFT/HUE_KEEP）减弱深色贴图乘色；湿/过渡带向青蓝推纯（ROCK_AQUA_PALETTE 内改色）。\n2. 真透空孔：TAIHU_V4_THROUGH 加大孔径（球半径 0.21~0.48）、孔位移中上部（40~72%）、跨度 3.0 加密球链 8 段、有孔石网格 48³；Subtract 在元球融合后执行不被填回、跨度超石体必贯穿。\n3. 回滚：ROCK_TEX_LIGHTEN=false 回原贴图；TAIHU_V4_THROUGH=false 回原孔径/孔位/网格；ROCK_AQUA_PALETTE=false 回湿黑。\n4. 保留 TAIHU_V4_FIX 加宽/uv、FAR_RIDGE_V2、WATER_PHASE_WRAP 与全部导出签名；不动竹/虎。\n5. 未实测：本环境无工具，待正式画境 120s 零报错+帧率+多视角截图验证（标待验证）。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst ROCK_AQUA_PALETTE = true;\nconst C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x27443c) : new THREE.Color(0x3a3226);\nconst C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x4c6a45) : new THREE.Color(0x55603c);\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x77837f) : new THREE.Color(0x8a8378);\nconst C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\nconst C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n<<<REPLACE>>>\nconst ROCK_AQUA_PALETTE = true;\n// 监工修订（g13 后）：湿/过渡两带向青绿-青蓝推纯，干白与雪色不动；\n// 原 0x27443c/0x77837f 偏灰，被深色贴图一乘就显不出，配合贴图减乘色让青蓝明确。\nconst C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x2c5a52) : new THREE.Color(0x3a3226);\nconst C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x4d6e48) : new THREE.Color(0x55603c);\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6f918e) : new THREE.Color(0x8a8378);\nconst C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\nconst C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n\n// ── 回滚开关：贴图乘色减弱（监工：深色 rocks_taihu 把顶点色整体压黑，青绿/青蓝显不出）──\n// ROCK_TEX_LIGHTEN = true  → 贴图加载后 canvas 逐像素\"去褐偏 + 抬暗部\"：笔触保留、底色变浅，\n//                            顶点色（青绿三段）不再被乘成近黑，日光下明确显色。\n// ROCK_TEX_LIGHTEN = false → 原深色贴图直接乘色（回滚：石头深褐近黑）。\nconst ROCK_TEX_LIGHTEN = true;\nconst ROCK_TEX_LIFT = 0.60;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡\nconst ROCK_TEX_HUE_KEEP = 0.30; // 去褐偏：仅保留 30% 原色相，避免深褐底色污染青绿\n\n// ── 回滚开关：太湖石 V4 真透空孔加宽（监工：主石≥3孔、配石≥2孔，中上部横向贯穿、近景可透景）──\n// TAIHU_V4_THROUGH = true  → 加大孔径、孔位移至石体中上部、贯穿跨度加长并加密球链、有孔石网格加密，\n//                            保证 Subtract 球链在元球融合之后执行不被填回、孔口落在石体内横向贯穿。\n// TAIHU_V4_THROUGH = false → 回退原 V4 孔径/孔位/网格（回滚）。\nconst TAIHU_V4_THROUGH = true;\n<<<END>>>\n<<<SEARCH>>>\n  // ── 真贯穿孔（漏/透）：水平/斜向球链，Subtract 出真实拓扑孔洞 ──\n  const tunnels = [];\n  for (let i = 0; i < holes; i++) {\n    const hy = stoneTop * (0.20 + rnd() * 0.45);\n    const ang = rnd() * Math.PI * 2;\n    const dx = Math.cos(ang), dz = Math.sin(ang);\n    const tr = TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075;\n    const spheres = [];\n    const steps = 6;\n    for (let j = 0; j <= steps; j++) {\n      const t = j / steps;\n      const span = TAIHU_V4_FIX ? 2.6 : 1.6;\n      spheres.push({\n        x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n        z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        r: tr * (0.82 + rnd() * 0.36),\n      });\n    }\n    tunnels.push({ spheres, k: 0.08 });\n  }\n<<<REPLACE>>>\n  // ── 真贯穿孔（漏/透）：水平/斜向球链，Subtract 出真实拓扑孔洞 ──\n  // 监工修订（TAIHU_V4_THROUGH）自查：Subtract 在元球融合之后执行，孔不会被填回；原孔偏小\n  // （半径0.13~0.31）且孔位偏低（20%~65%），近景看不透。现加大孔径、孔位移中上部、跨度加长到\n  // 3.0（远超石体半径，孔口必落在石体内横向贯穿）、球链加密到 8 段保证连续成管。\n  const tunnels = [];\n  for (let i = 0; i < holes; i++) {\n    const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);\n    const ang = rnd() * Math.PI * 2;\n    const dx = Math.cos(ang), dz = Math.sin(ang);\n    const tr = TAIHU_V4_THROUGH ? 0.26 + rnd() * 0.15\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n    const spheres = [];\n    const steps = TAIHU_V4_THROUGH ? 8 : 6;\n    const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);\n    for (let j = 0; j <= steps; j++) {\n      const t = j / steps;\n      spheres.push({\n        x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n        z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n        r: tr * (0.82 + rnd() * 0.36),\n      });\n    }\n    tunnels.push({ spheres, k: 0.08 });\n  }\n<<<END>>>\n<<<SEARCH>>>\n  // ── 网格求值：大石（有孔）40³，小石 28³ ──\n  const N = holes > 0 ? 40 : 28;\n<<<REPLACE>>>\n  // ── 网格求值：大石（有孔）加密以承载真透空孔，小石 28³ ──\n  // TAIHU_V4_THROUGH：有孔石 40³→48³，孔径在格点上采样更足，Surface Nets 不被离散化糊死。\n  const N = holes > 0 ? (TAIHU_V4_THROUGH ? 48 : 40) : 28;\n<<<END>>>\n<<<SEARCH>>>\n  _buildRocks() {\n    const rand = makeRandom(99);\n    // 斧劈皴拼版贴图（rocks_taihu.png：原生分辨率笔触 ×4，不放大所以不糊）\n    const rockTex = new THREE.TextureLoader().load(\"assets/textures/rocks_taihu.png\");\n    rockTex.colorSpace = THREE.SRGBColorSpace;\n    rockTex.anisotropy = 4;\n    rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; // V4 补的 box 投影 uv 超出 [0,1] 时平铺，斧劈皴笔触不拉伸\n    // 贴图 × 顶点色（基础灰阶 + recolorByWater 的湿/干/雪三段，见 environment-6）\n    const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95 });\n    const facetMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95, flatShading: true });\n    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf6f8f6, roughness: 1 });\n<<<REPLACE>>>\n  _buildRocks() {\n    const rand = makeRandom(99);\n    // ── 斧劈皴拼版贴图（rocks_taihu.png）：加载后按 ROCK_TEX_LIGHTEN 减乘色 ──\n    // 监工：原深色贴图直接乘顶点色，把水边石整体压成深褐近黑，青绿/青蓝矿物色显不出来。\n    // 处理 = 逐像素\"去褐偏(保留少量笔触色相) + 抬暗部\"，笔触保留、底色变浅，顶点色得以显色。\n    // 回滚：ROCK_TEX_LIGHTEN = false → 原样贴图直接乘色。\n    const rockTex = new THREE.TextureLoader().load(\"assets/textures/rocks_taihu.png\", (tex) => {\n      if (!ROCK_TEX_LIGHTEN || !tex.image) return;\n      try {\n        const img = tex.image;\n        const w = img.naturalWidth || img.width || 0;\n        const h = img.naturalHeight || img.height || 0;\n        if (w <= 0 || h <= 0) return;\n        const cv = document.createElement(\"canvas\");\n        cv.width = w; cv.height = h;\n        const ctx = cv.getContext(\"2d\");\n        ctx.drawImage(img, 0, 0);\n        const id = ctx.getImageData(0, 0, w, h);\n        const d = id.data;\n        for (let i = 0; i < d.length; i += 4) {\n          const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];\n          const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;\n          const r = lum + (r0 - lum) * ROCK_TEX_HUE_KEEP; // 去深褐底色对青绿的污染\n          const g = lum + (g0 - lum) * ROCK_TEX_HUE_KEEP;\n          const b = lum + (b0 - lum) * ROCK_TEX_HUE_KEEP;\n          d[i]     = r + (255 - r) * ROCK_TEX_LIFT; // 抬暗部：笔触保留、整体提亮\n          d[i + 1] = g + (255 - g) * ROCK_TEX_LIFT;\n          d[i + 2] = b + (255 - b) * ROCK_TEX_LIFT;\n        }\n        ctx.putImageData(id, 0, 0);\n        tex.image = cv;\n        tex.needsUpdate = true;\n      } catch (e) { /* 提亮失败退回原贴图，不阻断建场 */ }\n    });\n    rockTex.colorSpace = THREE.SRGBColorSpace;\n    rockTex.anisotropy = 4;\n    rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; // V4 补的 box 投影 uv 超出 [0,1] 时平铺，斧劈皴笔触不拉伸\n    // 贴图 × 顶点色（基础灰阶 + recolorByWater 的湿/干/雪三段，见 environment-6）\n    // recolorByWater 在 placeStone 内对每块石（含 V4 全部石头）摆放落定后调用，覆盖无遗漏。\n    const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95 });\n    const facetMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95, flatShading: true });\n    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf6f8f6, roughness: 1 });\n<<<END>>>\n<<<END>>>\n\n说明（非补丁内容，供监工核对）：\n- 青绿显色根因是 `map: rockTex` 深色贴图与顶点色相乘后整体压黑；现于贴图 onLoad 内做去褐偏+抬暗部，保留斧劈皴笔触的同时让 `recolorByWater` 的青绿三段显色。已核 `placeStone` 对每块石（含 V4 全部）在摆放落定后调用 `recolorByWater`，覆盖无遗漏。\n- 透空孔自查结论：SDF 中元球融合在前、`smaxF(d,-dh)` Subtract 在后，孔不会被填回；原孔半径仅 0.13~0.31 且孔位偏低，故近景看不透。现加大孔径、孔位移中上部、跨度 3.0 远超石体半径保证横向贯穿，并有孔石网格 40³→48³ 提升采样。\n- 回滚点：`ROCK_TEX_LIGHTEN`、`TAIHU_V4_THROUGH`、`ROCK_AQUA_PALETTE` 三个常量开关；`TAIHU_V4_FIX`/`FAR_RIDGE_V2`/`WATER_PHASE_WRAP` 与全部导出签名未动。\n- 待验证：本环境无可调用工具，120s 零报错、帧率与多视角透景截图需在正式画境实测确认。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -248,12 +248,28 @@\n // ROCK_AQUA_PALETTE = true  → 湿带青绿（青黑发润）、过渡青灰、干白偏冷；窝洞压暗加深成切面墨边。\n // ROCK_AQUA_PALETTE = false → 原湿黑色系（environment-6 初版），一键回滚。\n const ROCK_AQUA_PALETTE = true;\n-const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x27443c) : new THREE.Color(0x3a3226);\n-const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x4c6a45) : new THREE.Color(0x55603c);\n-const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x77837f) : new THREE.Color(0x8a8378);\n+// 监工修订（g13 后）：湿/过渡两带向青绿-青蓝推纯，干白与雪色不动；\n+// 原 0x27443c/0x77837f 偏灰，被深色贴图一乘就显不出，配合贴图减乘色让青蓝明确。\n+const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x2c5a52) : new THREE.Color(0x3a3226);\n+const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x4d6e48) : new THREE.Color(0x55603c);\n+const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6f918e) : new THREE.Color(0x8a8378);\n const C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\n const C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n \n+// ── 回滚开关：贴图乘色减弱（监工：深色 rocks_taihu 把顶点色整体压黑，青绿/青蓝显不出）──\n+// ROCK_TEX_LIGHTEN = true  → 贴图加载后 canvas 逐像素\"去褐偏 + 抬暗部\"：笔触保留、底色变浅，\n+//                            顶点色（青绿三段）不再被乘成近黑，日光下明确显色。\n+// ROCK_TEX_LIGHTEN = false → 原深色贴图直接乘色（回滚：石头深褐近黑）。\n+const ROCK_TEX_LIGHTEN = true;\n+const ROCK_TEX_LIFT = 0.60;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡\n+const ROCK_TEX_HUE_KEEP = 0.30; // 去褐偏：仅保留 30% 原色相，避免深褐底色污染青绿\n+\n+// ── 回滚开关：太湖石 V4 真透空孔加宽（监工：主石≥3孔、配石≥2孔，中上部横向贯穿、近景可透景）──\n+// TAIHU_V4_THROUGH = true  → 加大孔径、孔位移至石体中上部、贯穿跨度加长并加密球链、有孔石网格加密，\n+//                            保证 Subtract 球链在元球融合之后执行不被填回、孔口落在石体内横向贯穿。\n+// TAIHU_V4_THROUGH = false → 回退原 V4 孔径/孔位/网格（回滚）。\n+const TAIHU_V4_THROUGH = true;\n+\n /** 溪石湿度分色（environment-6）。\n  *  必须在摆放变换（position/rotation/scale）落定之后调用，否则世界高度算错、色带整体错位。\n  *  geo    —— taihuGeometry 产物：底面已 translate 到 y=0，带基础灰阶 color / userData.mottle / userData.height\n@@ -719,17 +735,21 @@\n   const stoneTop = by;\n \n   // ── 真贯穿孔（漏/透）：水平/斜向球链，Subtract 出真实拓扑孔洞 ──\n+  // 监工修订（TAIHU_V4_THROUGH）自查：Subtract 在元球融合之后执行，孔不会被填回；原孔偏小\n+  // （半径0.13~0.31）且孔位偏低（20%~65%），近景看不透。现加大孔径、孔位移中上部、跨度加长到\n+  // 3.0（远超石体半径，孔口必落在石体内横向贯穿）、球链加密到 8 段保证连续成管。\n   const tunnels = [];\n   for (let i = 0; i < holes; i++) {\n-    const hy = stoneTop * (0.20 + rnd() * 0.45);\n+    const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);\n     const ang = rnd() * Math.PI * 2;\n     const dx = Math.cos(ang), dz = Math.sin(ang);\n-    const tr = TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075;\n+    const tr = TAIHU_V4_THROUGH ? 0.26 + rnd() * 0.15\n+             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n     const spheres = [];\n-    const steps = 6;\n+    const steps = TAIHU_V4_THROUGH ? 8 : 6;\n+    const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);\n     for (let j = 0; j <= steps; j++) {\n       const t = j / steps;\n-      const span = TAIHU_V4_FIX ? 2.6 : 1.6;\n       spheres.push({\n         x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,\n         y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,\n@@ -807,8 +827,9 @@\n     return d;\n   };\n \n-  // ── 网格求值：大石（有孔）40³，小石 28³ ──\n-  const N = holes > 0 ? 40 : 28;\n+  // ── 网格求值：大石（有孔）加密以承载真透空孔，小石 28³ ──\n+  // TAIHU_V4_THROUGH：有孔石 40³→48³，孔径在格点上采样更足，Surface Nets 不被离散化糊死。\n+  const N = holes > 0 ? (TAIHU_V4_THROUGH ? 48 : 40) : 28;\n   const S = N + 1;\n   const spanX = maxX - minX, spanY = maxY - minY, spanZ = maxZ - minZ;\n   const maxSpan = Math.max(spanX, spanY, spanZ);\n@@ -1853,12 +1874,43 @@\n \n   _buildRocks() {\n     const rand = makeRandom(99);\n-    // 斧劈皴拼版贴图（rocks_taihu.png：原生分辨率笔触 ×4，不放大所以不糊）\n-    const rockTex = new THREE.TextureLoader().load(\"assets/textures/rocks_taihu.png\");\n+    // ── 斧劈皴拼版贴图（rocks_taihu.png）：加载后按 ROCK_TEX_LIGHTEN 减乘色 ──\n+    // 监工：原深色贴图直接乘顶点色，把水边石整体压成深褐近黑，青绿/青蓝矿物色显不出来。\n+    // 处理 = 逐像素\"去褐偏(保留少量笔触色相) + 抬暗部\"，笔触保留、底色变浅，顶点色得以显色。\n+    // 回滚：ROCK_TEX_LIGHTEN = false → 原样贴图直接乘色。\n+    const rockTex = new THREE.TextureLoader().load(\"assets/textures/rocks_taihu.png\", (tex) => {\n+      if (!ROCK_TEX_LIGHTEN || !tex.image) return;\n+      try {\n+        const img = tex.image;\n+        const w = img.naturalWidth || img.width || 0;\n+        const h = img.naturalHeight || img.height || 0;\n+        if (w <= 0 || h <= 0) return;\n+        const cv = document.createElement(\"canvas\");\n+        cv.width = w; cv.height = h;\n+        const ctx = cv.getContext(\"2d\");\n+        ctx.drawImage(img, 0, 0);\n+        const id = ctx.getImageData(0, 0, w, h);\n+        const d = id.data;\n+        for (let i = 0; i < d.length; i += 4) {\n+          const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];\n+          const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;\n+          const r = lum + (r0 - lum) * ROCK_TEX_HUE_KEEP; // 去深褐底色对青绿的污染\n+          const g = lum + (g0 - lum) * ROCK_TEX_HUE_KEEP;\n+          const b = lum + (b0 - lum) * ROCK_TEX_HUE_KEEP;\n+          d[i]     = r + (255 - r) * ROCK_TEX_LIFT; // 抬暗部：笔触保留、整体提亮\n+          d[i + 1] = g + (255 - g) * ROCK_TEX_LIFT;\n+          d[i + 2] = b + (255 - b) * ROCK_TEX_LIFT;\n+        }\n+        ctx.putImageData(id, 0, 0);\n+        tex.image = cv;\n+        tex.needsUpdate = true;\n+      } catch (e) { /* 提亮失败退回原贴图，不阻断建场 */ }\n+    });\n     rockTex.colorSpace = THREE.SRGBColorSpace;\n     rockTex.anisotropy = 4;\n     rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; // V4 补的 box 投影 uv 超出 [0,1] 时平铺，斧劈皴笔触不拉伸\n     // 贴图 × 顶点色（基础灰阶 + recolorByWater 的湿/干/雪三段，见 environment-6）\n+    // recolorByWater 在 placeStone 内对每块石（含 V4 全部石头）摆放落定后调用，覆盖无遗漏。\n     const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95 });\n     const facetMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95, flatShading: true });\n     const snowMat = new THREE.MeshStandardMaterial({ color: 0xf6f8f6, roughness: 1 });\n",
+  "summary": "PLAN（5 行）：\n1. 青绿显色：贴图加载后 canvas 逐像素\"去褐偏+抬暗部\"（ROCK_TEX_LIGHTEN/LIFT/HUE_KEEP）减弱深色贴图乘色；湿/过渡带向青蓝推纯（ROCK_AQUA_PALETTE 内改色）。\n2. 真透空孔：TAIHU_V4_THROUGH 加大孔径（球半径 0.21~0.48）、孔位移中上部（40~72%）、跨度 3.0 加密球链 8 段、有孔石网格 48³；Subtract 在元球融合后执行不被填回、跨度超石体必贯穿。\n3. 回滚：ROCK_TEX_LIGHTEN=false 回原贴图；TAIHU_V4_THROUGH=false 回原孔径/孔位/网格；ROCK_AQUA_PALETTE=false 回湿黑。\n4. 保留 TAIHU_V4_FIX 加宽/uv、FAR_RIDGE_V2、WATER_PHASE_WRAP 与全部导出签名；不动竹/虎。\n5. 未实测：本环境无工具，待正式画境 120s 零报错+帧率+多视角截图验证（标待验证）。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g13已晋升正式画境验收120秒零新报错：体宽已加宽不再细柱、贴图笔触可见、远山三层起伏错峰；但三张截图石头仍深褐近黑、无青绿青蓝切面，透空孔一处都看不见能透景。",
+  "notes": "监工最高优先级：只动frontend/js/environment.js，父本g13。修两项：1青绿显色：现顶点色乘深色rocks_taihu贴图后整体压黑，须让水边石日光下明确青绿/青蓝矿物色、平整切面、墨边只在窝洞沟壑，雪只落朝上缓坡；可减弱贴图乘色或提亮顶点色并核recolorByWater是否真覆盖V4全部石头。2真透空孔：主石至少3孔、配石至少2孔，孔径相对加宽后石体足够大、位于石体中上部横向贯穿，近景多视角能透过孔看见背景，禁止环面拼凑和暗斑假装；先自查Subtract球链是否被元球融合填回或孔位落在石体外。保留TAIHU_V4_FIX加宽与uv、FAR_RIDGE_V2、WATER_PHASE_WRAP、签名与回滚开关，不动竹子老虎。改完自跑正式画境120秒零报错报帧率，多视角截图。不要测试网页。",
+  "previewUrl": "/frontend/evo/environment-g14-mxmkd610/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g13-mxmjn970/tiger.html",
+  "createdAt": "2026-12-14T00:58:09.732Z",
+  "finishedAt": "2026-12-14T01:10:16.264Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 93978
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 63,
+      "removed": 11,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T01:24:26.976Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmlaz1a"
+  }
+}

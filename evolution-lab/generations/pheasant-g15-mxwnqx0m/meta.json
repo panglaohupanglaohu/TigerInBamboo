@@ -1,0 +1,137 @@
+{
+  "genId": "pheasant-g15-mxwnqx0m",
+  "assetId": "pheasant",
+  "issueId": "pheasant-1",
+  "gen": 15,
+  "parent": "pheasant-g12-mxm7jdxq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T02:30:31.846Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T02:30:31.846Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T02:30:31.847Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T02:30:31.848Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T02:37:55.150Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T02:37:55.179Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T02:37:55.181Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 443300,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6721,
+        "prompt_tokens": 42636,
+        "total_tokens": 49357,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 17815,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 现状 setAgeK 仅线性缩放尾/披肩/冠，缺头、腿与非线性曲线，雏鸟仍像等比成鸟。\n2. 在 GoldenPheasant.js 加 ALLOMETRIC_GROWTH 开关，setAgeK 按诊断公式算 tailK/headK/capeK/crestK/legK。\n3. 尾用 pow(k,1.7) 末段抽长，披肩用 sm(0.45,1.0,k) 折扇撑开，头放大、腿缩短并同步 restY 保持贴地。\n4. ageK=1 时五项均为 1，成鸟逐位不变；bird.js 已传 ageK 且 _grow 同步推进 ageK/sizeK，无需改签名。\n5. 回滚：ALLOMETRIC_GROWTH 置 false 即恢复旧线性缩放，或 bird.js 的 AGE_GROWTH 置 false 停自动成长。\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\nconst sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\n<<<REPLACE>>>\nconst sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\n// 异速生长回滚开关：false 时 setAgeK 退回旧线性缩放（尾 0.6+0.4k / 披肩 0.7+0.3k / 冠 0.75+0.25k，头与腿不缩放）\nconst ALLOMETRIC_GROWTH = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\n  // 异速生长句柄：ageK 只改「比例」（尾羽抽长 / 披肩撑开 / 冠羽收敛）；ageK=1 时逐位等于基准，零变化\n  const setAgeK = (a) => {\n    const k = THREE.MathUtils.clamp(a ?? 1, 0.12, 1);\n    tail.scale.setScalar(0.6 + 0.4 * k);\n    if (cape) cape.scale.setScalar(0.7 + 0.3 * k);\n    if (crest) crest.scale.setScalar(0.75 + 0.25 * k);\n  };\n  setAgeK(ageK);\n<<<REPLACE>>>\n  // 异速生长句柄：ageK 只改「比例」（尾羽抽长 / 披肩撑开 / 冠羽收敛 / 头身比 / 腿长）；ageK=1 时五项均为 1，逐位等于基准，零变化\n  const setAgeK = (a) => {\n    const k = THREE.MathUtils.clamp(a ?? 1, 0, 1);\n    if (!ALLOMETRIC_GROWTH) {\n      tail.scale.setScalar(0.6 + 0.4 * k);\n      if (cape) cape.scale.setScalar(0.7 + 0.3 * k);\n      if (crest) crest.scale.setScalar(0.75 + 0.25 * k);\n      if (headGroup) headGroup.scale.setScalar(1);\n      for (const hip of legs) { hip.scale.setScalar(1); hip.userData.restY = 0.142; }\n      return;\n    }\n    const tailK = THREE.MathUtils.lerp(0.30, 1.0, Math.pow(k, 1.7));\n    const headK = THREE.MathUtils.lerp(1.30, 1.0, k);\n    const capeK = THREE.MathUtils.lerp(0.35, 1.0, sm(0.45, 1.0, k));\n    const crestK = THREE.MathUtils.lerp(0.4, 1.0, k);\n    const legK = THREE.MathUtils.lerp(0.75, 1.0, k);\n    tail.scale.setScalar(tailK);\n    if (headGroup) headGroup.scale.setScalar(headK);\n    if (cape) cape.scale.setScalar(capeK);\n    if (crest) crest.scale.setScalar(crestK);\n    for (const hip of legs) {\n      hip.scale.setScalar(legK);\n      hip.userData.restY = 0.142 * legK;\n    }\n  };\n  setAgeK(ageK);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/GoldenPheasant.js"
+  ],
+  "diff": "--- a/frontend/js/bio/GoldenPheasant.js\n+++ b/frontend/js/bio/GoldenPheasant.js\n@@ -33,6 +33,8 @@\n   return p;\n }\n const sm = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };\n+// 异速生长回滚开关：false 时 setAgeK 退回旧线性缩放（尾 0.6+0.4k / 披肩 0.7+0.3k / 冠 0.75+0.25k，头与腿不缩放）\n+const ALLOMETRIC_GROWTH = true;\n const _c = new THREE.Color();\n \n let _fill = null, _feather = null, _line = null;\n@@ -284,12 +286,30 @@\n     legs.push(hip);\n   }\n \n-  // 异速生长句柄：ageK 只改「比例」（尾羽抽长 / 披肩撑开 / 冠羽收敛）；ageK=1 时逐位等于基准，零变化\n+  // 异速生长句柄：ageK 只改「比例」（尾羽抽长 / 披肩撑开 / 冠羽收敛 / 头身比 / 腿长）；ageK=1 时五项均为 1，逐位等于基准，零变化\n   const setAgeK = (a) => {\n-    const k = THREE.MathUtils.clamp(a ?? 1, 0.12, 1);\n-    tail.scale.setScalar(0.6 + 0.4 * k);\n-    if (cape) cape.scale.setScalar(0.7 + 0.3 * k);\n-    if (crest) crest.scale.setScalar(0.75 + 0.25 * k);\n+    const k = THREE.MathUtils.clamp(a ?? 1, 0, 1);\n+    if (!ALLOMETRIC_GROWTH) {\n+      tail.scale.setScalar(0.6 + 0.4 * k);\n+      if (cape) cape.scale.setScalar(0.7 + 0.3 * k);\n+      if (crest) crest.scale.setScalar(0.75 + 0.25 * k);\n+      if (headGroup) headGroup.scale.setScalar(1);\n+      for (const hip of legs) { hip.scale.setScalar(1); hip.userData.restY = 0.142; }\n+      return;\n+    }\n+    const tailK = THREE.MathUtils.lerp(0.30, 1.0, Math.pow(k, 1.7));\n+    const headK = THREE.MathUtils.lerp(1.30, 1.0, k);\n+    const capeK = THREE.MathUtils.lerp(0.35, 1.0, sm(0.45, 1.0, k));\n+    const crestK = THREE.MathUtils.lerp(0.4, 1.0, k);\n+    const legK = THREE.MathUtils.lerp(0.75, 1.0, k);\n+    tail.scale.setScalar(tailK);\n+    if (headGroup) headGroup.scale.setScalar(headK);\n+    if (cape) cape.scale.setScalar(capeK);\n+    if (crest) crest.scale.setScalar(crestK);\n+    for (const hip of legs) {\n+      hip.scale.setScalar(legK);\n+      hip.userData.restY = 0.142 * legK;\n+    }\n   };\n   setAgeK(ageK);\n \n",
+  "summary": "PLAN:\n1. 现状 setAgeK 仅线性缩放尾/披肩/冠，缺头、腿与非线性曲线，雏鸟仍像等比成鸟。\n2. 在 GoldenPheasant.js 加 ALLOMETRIC_GROWTH 开关，setAgeK 按诊断公式算 tailK/headK/capeK/crestK/legK。\n3. 尾用 pow(k,1.7) 末段抽长，披肩用 sm(0.45,1.0,k) 折扇撑开，头放大、腿缩短并同步 restY 保持贴地。\n4. ageK=1 时五项均为 1，成鸟逐位不变；bird.js 已传 ageK 且 _grow 同步推进 ageK/sizeK，无需改签名。\n5. 回滚：ALLOMETRIC_GROWTH 置 false 即恢复旧线性缩放，或 bird.js 的 AGE_GROWTH 置 false 停自动成长。",
+  "issue": {
+    "id": "pheasant-1",
+    "dimension": "model",
+    "title": "雏鸟只是'缩小的成鸟'：无异速生长，尾羽/披肩/头身比全部等比缩放",
+    "evidence": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "buildGoldenPheasant",
+      "quote": "root.scale.setScalar(height / 0.42);"
+    },
+    "why_wrong": "雉类幼雏与成鸟是典型的异速生长（allometric growth）：亚成体头身比大、尾羽极短（成鸟尾长可达体长3倍）、雄鸟橙色披肩要换羽期才张开。当前 `root.scale.setScalar(height/0.42)` 只做整体均匀缩放，bird.js 里 `this.sizeK` 也是 `this.group.scale.setScalar(this.sizeK)` 一刀切，导致'雏鸟'就是一只迷你版成年雄锦鸡——长尾、大披肩、金冠俱全，生物学上不可能，画面上也失去'成长'的叙事张力。",
+    "goal": "引入 ageK（0=雏/亚成，1=成鸟）驱动非线性肢体比例，让成长过程肉眼可辨。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "buildGoldenPheasant",
+      "approach": "签名改为 `buildGoldenPheasant({ height=0.42, ageK=1 })`；`root.scale.setScalar(height/0.42)` 保留为整体尺度，另加比例层：尾羽长度 `tailK = lerp(0.30,1.0, pow(ageK,1.7))`（尾羽是锦鸡最强特征，必须最后长出来）、头/眼 `headK = lerp(1.30,1.0,ageK)`、披肩半径 `capeK = lerp(0.35,1.0,smoothstep(0.45,1.0,ageK))`、冠羽 `crestK = lerp(0.4,1.0,ageK)`、腿长 `legK = lerp(0.75,1.0,ageK)`。在 bird.js `_buildProcedural` 中传 `ageK: this.opts.ageK ?? this.sizeK`，并把 Interactive Engine 的成长推进改为同时更新 ageK 与 sizeK（sizeK 只管绝对体型，ageK 只管比例）。"
+    },
+    "visible_effect": "幼鸟是圆头、短尾、披肩未张开的'小毛球'；随时间推移尾羽突然抽长、披肩像折扇一样撑开——一眼能看出'这只长大了'，而不是单纯变大。",
+    "priority": 2,
+    "risk": "低。ageK 缺省为 1 时与现状完全一致；回滚只需删掉 ageK 参数分支。注意尾羽长度变化会影响 `_fly` 中的碰撞/落点判定半径。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/pheasant-g15-mxwnqx0m/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "createdAt": "2026-12-21T02:30:31.846Z",
+  "finishedAt": "2026-12-21T02:37:55.181Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 67374
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "added": 25,
+      "removed": 5,
+      "newFile": false
+    }
+  ]
+}

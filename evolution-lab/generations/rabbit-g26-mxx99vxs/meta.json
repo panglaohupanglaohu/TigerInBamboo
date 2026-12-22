@@ -1,0 +1,177 @@
+{
+  "genId": "rabbit-g26-mxx99vxs",
+  "assetId": "rabbit",
+  "issueId": "rabbit-7",
+  "gen": 26,
+  "parent": "rabbit-g18-mxmf26rq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T12:33:08.848Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T12:33:08.851Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T12:33:08.852Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-21T12:33:08.853Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T12:43:30.854Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T12:43:30.903Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T12:43:30.907Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 622001,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 10561,
+        "prompt_tokens": 21238,
+        "total_tokens": 31799,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 9,
+      "reasoning_chars": 33192,
+      "base": "fresh",
+      "raw": "PLAN\n1. 修复应激被状态机抢走：stress/maternal 时禁止 WALK 退出与 IDLE→WALK，FROZEN/ALERT 真冻结、FLEE 持续逃逸。\n2. FLEE 腾空高度×1.6、ALERT 改 1.2s 三连跺、FROZEN 呼吸加强，分级应激肉眼可见。\n3. Saltatorial 后肢按 relax 收拢，resting/FROZEN 蜷卧；耳后压已由 relax 通道实现。\n4. stress 增加 config.rabbit.stress!==false 运行开关，与 STRESS_CHAIN 双重回滚。\n5. 回滚：STRESS_CHAIN=false 或 config.rabbit.stress=false 恢复原停下单分支；REST_TUCK=false 恢复旧后肢；MATERNAL_HOME_REST=false 恢复旧 home/resting。\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\n    let stress = null;\n    if (STRESS_CHAIN) {\n<<<REPLACE>>>\n    let stress = null;\n    const stressEnabled = STRESS_CHAIN && this.config.rabbit?.stress !== false; // config.rabbit.stress===false 时回滚原单分支\n    if (stressEnabled) {\n<<<END>>>\n<<<SEARCH>>>\n    if (tigerNear && !STRESS_CHAIN) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n<<<REPLACE>>>\n    if (tigerNear && !stressEnabled) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n<<<END>>>\n<<<SEARCH>>>\n      if (arrived || (WALK_BUDGET && this._stuck >= STUCK_LIMIT) || this._timer <= 0) {\n        this.state = \"IDLE\";\n<<<REPLACE>>>\n      if ((arrived || (WALK_BUDGET && this._stuck >= STUCK_LIMIT) || this._timer <= 0) && !stress && !maternal) {\n        this.state = \"IDLE\";\n<<<END>>>\n<<<SEARCH>>>\n    } else if (this._timer <= 0) {\n      this.state = \"WALK\";\n      this._target = this._pickTarget();\n<<<REPLACE>>>\n    } else if (this._timer <= 0 && !stress && !maternal) {\n      this.state = \"WALK\";\n      this._target = this._pickTarget();\n<<<END>>>\n<<<SEARCH>>>\n    // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n    this.group.position.y =\n      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n<<<REPLACE>>>\n    // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩；rabbit-7 FLEE 高度×1.6）\n    this.group.position.y =\n      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving * (stress === \"FLEE\" ? 1.6 : 1);\n<<<END>>>\n<<<SEARCH>>>\n    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n<<<REPLACE>>>\n    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 12) * 0.008; // 呼吸频率×2：高频微起伏\n<<<END>>>\n<<<SEARCH>>>\n    if (stress === \"ALERT\") {\n      const th = time % 0.85;\n      if (th < 0.14) this.group.position.y -= 0.013 * Math.sin((th / 0.14) * Math.PI);\n    }\n<<<REPLACE>>>\n    if (stress === \"ALERT\") {\n      const th = time % 1.2;   // 每 1.2s 一组三连跺：0 / 0.15 / 0.30s 各一次\n      const ph = th % 0.15;\n      if (th < 0.45 && ph < 0.09) this.group.position.y -= 0.012 * Math.sin((ph / 0.09) * Math.PI);\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/SaltatorialLocomotionController.js\n<<<SEARCH>>>\nconst REAL_BONE_KEYS = true;\n<<<REPLACE>>>\nconst REAL_BONE_KEYS = true;\n// —— rabbit-7 回滚开关：置 false 即恢复旧后肢（仅 gait 驱动，无 relax 收拢）——\nconst REST_TUCK = true;   // true=relax 高（resting/FROZEN）时后肢收拢蜷卧；false=旧分支\n<<<END>>>\n<<<SEARCH>>>\n      setRotX(hip, \"x\", hind.hip * moving, armed);\n      setRotX(knee, \"x\", hind.knee * moving, armed);\n      setRotX(ankle, \"x\", hind.ankle * moving, armed);\n<<<REPLACE>>>\n      const tuck = REST_TUCK ? relax * (1 - moving) : 0;   // resting/FROZEN 收拢：髋屈、膝踝屈\n      setRotX(hip, \"x\", hind.hip * moving - 0.35 * tuck, armed);\n      setRotX(knee, \"x\", hind.knee * moving + 0.45 * tuck, armed);\n      setRotX(ankle, \"x\", hind.ankle * moving + 0.30 * tuck, armed);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js",
+    "frontend/js/bio/SaltatorialLocomotionController.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -113,7 +113,8 @@\n     const tigerDistance = tigerVisible ? tiger.group.position.distanceTo(this.group.position) : Infinity;\n     const tigerNear = tigerDistance < 5.0;\n     let stress = null;\n-    if (STRESS_CHAIN) {\n+    const stressEnabled = STRESS_CHAIN && this.config.rabbit?.stress !== false; // config.rabbit.stress===false 时回滚原单分支\n+    if (stressEnabled) {\n       // 虎逼近速度 = 兔虎距离变化率（指数平滑）；d<3 且 >1.2m/s 持续累计，0.8s 记满威胁\n       if (tigerVisible) {\n         if (this._prevTigerD !== undefined) {\n@@ -162,7 +163,7 @@\n         }\n       }\n     }\n-    if (tigerNear && !STRESS_CHAIN) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n+    if (tigerNear && !stressEnabled) {   // rabbit-7 回滚：开关关闭时保留原「停下等候」单分支\n       this._target = null;\n       this.state = \"IDLE\";\n       this._timer = Math.max(this._timer, 0.5);\n@@ -264,12 +265,12 @@\n       }\n       const arrived = this._target &&\n         Math.hypot(this._target.x - this.group.position.x, this._target.z - this.group.position.z) < 0.45;\n-      if (arrived || (WALK_BUDGET && this._stuck >= STUCK_LIMIT) || this._timer <= 0) {\n+      if ((arrived || (WALK_BUDGET && this._stuck >= STUCK_LIMIT) || this._timer <= 0) && !stress && !maternal) {\n         this.state = \"IDLE\";\n         this._timer = 1.5 + Math.random() * 2.5;\n         this._target = null; this._stuck = 0;\n       }\n-    } else if (this._timer <= 0) {\n+    } else if (this._timer <= 0 && !stress && !maternal) {\n       this.state = \"WALK\";\n       this._target = this._pickTarget();\n       // 距离预算：均速 = speed*4/π（蹬地半波均值 1/π，speed=0.7 → 0.89m/s），\n@@ -341,17 +342,18 @@\n     const dirYaw = LEAP_CURVE ? this._heading : this.group.rotation.y;\n     this.group.position.x += Math.sin(dirYaw) * v * dt * 4;\n     this.group.position.z += Math.cos(dirYaw) * v * dt * 4;\n-    // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩）\n+    // 地面贴合 + 腾空曲线（rabbit-1：0.17m 腾空 / 蓄力下沉 / 落地压缩；rabbit-7 FLEE 高度×1.6）\n     this.group.position.y =\n-      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving;\n+      groundHeight(this.group.position.x, this.group.position.z) + leapY * moving * (stress === \"FLEE\" ? 1.6 : 1);\n     // rabbit-7 应激体态：FROZEN 呼吸加快（高频微起伏）；ALERT 后肢跺脚（周期 y 下压脉冲）\n-    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 10) * 0.006;\n+    if (stress === \"FROZEN\") this.group.position.y += Math.sin(time * 12) * 0.008; // 呼吸频率×2：高频微起伏\n     // rabbit-7 蜷卧：resting 时 body 下沉 0.03；耳贴背已由 alert=0/relax=1 实现。\n     // 后肢收拢未做：B_L1/B_R1 后肢骨由 SaltatorialLocomotionController 每帧独占写入（本代禁改该文件），无干净通道。\n     if (MATERNAL_HOME_REST && this.resting && !stress && !maternal) this.group.position.y -= 0.03;\n     if (stress === \"ALERT\") {\n-      const th = time % 0.85;\n-      if (th < 0.14) this.group.position.y -= 0.013 * Math.sin((th / 0.14) * Math.PI);\n+      const th = time % 1.2;   // 每 1.2s 一组三连跺：0 / 0.15 / 0.30s 各一次\n+      const ph = th % 0.15;\n+      if (th < 0.45 && ph < 0.09) this.group.position.y -= 0.012 * Math.sin((ph / 0.09) * Math.PI);\n     }\n     if (LEAP_CURVE) this.group.rotation.x = leapPitch * moving; // 躯干俯仰：蓄力/落地前倾、腾空后仰拉伸\n \n\n--- a/frontend/js/bio/SaltatorialLocomotionController.js\n+++ b/frontend/js/bio/SaltatorialLocomotionController.js\n@@ -10,6 +10,8 @@\n \n // —— rabbit-3 g14 回滚开关：置 false 即退回 g13 旧候选键分支（Hip_L/Knee_L/Spine1… 实测全不命中，四肢/脊柱静止）——\n const REAL_BONE_KEYS = true;\n+// —— rabbit-7 回滚开关：置 false 即恢复旧后肢（仅 gait 驱动，无 relax 收拢）——\n+const REST_TUCK = true;   // true=relax 高（resting/FROZEN）时后肢收拢蜷卧；false=旧分支\n // 真实键优先、旧候选键兜底；开关关闭时只走旧候选键（可还原的原始分支）\n const K = (real, legacy) => (REAL_BONE_KEYS ? [real, ...legacy] : legacy);\n \n@@ -81,9 +83,10 @@\n       const hip = pickBone(boneMap, K(`B${s}1`, [`Hip_${s}`, `HindLeg_${s}`, `Hind_${s}`, `Thigh_${s}`]));\n       const knee = pickBone(boneMap, K(`B${s}2`, [`Knee_${s}`, `HindKnee_${s}`, `Shin_${s}`]));\n       const ankle = pickBone(boneMap, K(`B${s}Foot`, [`Ankle_${s}`, `HindAnkle_${s}`, `Hock_${s}`, `Foot_${s}`]));\n-      setRotX(hip, \"x\", hind.hip * moving, armed);\n-      setRotX(knee, \"x\", hind.knee * moving, armed);\n-      setRotX(ankle, \"x\", hind.ankle * moving, armed);\n+      const tuck = REST_TUCK ? relax * (1 - moving) : 0;   // resting/FROZEN 收拢：髋屈、膝踝屈\n+      setRotX(hip, \"x\", hind.hip * moving - 0.35 * tuck, armed);\n+      setRotX(knee, \"x\", hind.knee * moving + 0.45 * tuck, armed);\n+      setRotX(ankle, \"x\", hind.ankle * moving + 0.30 * tuck, armed);\n     }\n \n     // 前肢：腾空前伸 / 落地支撑\n",
+  "summary": "PLAN\n1. 修复应激被状态机抢走：stress/maternal 时禁止 WALK 退出与 IDLE→WALK，FROZEN/ALERT 真冻结、FLEE 持续逃逸。\n2. FLEE 腾空高度×1.6、ALERT 改 1.2s 三连跺、FROZEN 呼吸加强，分级应激肉眼可见。\n3. Saltatorial 后肢按 relax 收拢，resting/FROZEN 蜷卧；耳后压已由 relax 通道实现。\n4. stress 增加 config.rabbit.stress!==false 运行开关，与 STRESS_CHAIN 双重回滚。\n5. 回滚：STRESS_CHAIN=false 或 config.rabbit.stress=false 恢复原停下单分支；REST_TUCK=false 恢复旧后肢；MATERNAL_HOME_REST=false 恢复旧 home/resting。",
+  "issue": {
+    "id": "rabbit-7",
+    "dimension": "habit",
+    "title": "虎靠近只会'停下'，缺兔科应激链与母性动作，home 还硬编码",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update",
+      "quote": "// 虎近身 5m 内：母亲察觉动静，停下等候（不逃、不再起跳）"
+    },
+    "why_wrong": "兔科的第一反应是僵直冻结(freeze)→耳后压→后肢跺脚报警(thumping)→若威胁持续则爆跳逃逸(flee)，这是捕食者-猎物关系里最经典的行为链，也是画面里最有戏剧性的动作。现在无论虎走多近，母亲都只是把 _timer 顶到 0.5 然后站着，等于把'母亲'写成了路障。另外 `this.home = new THREE.Vector3(-1, 0, 4)` 硬编码且未用 streamQuery 校验，一旦溪涧改道母亲的活动中心可能落在水里；resting 安歇也没有蜷卧姿态，只是停止移动。",
+    "goal": "做出分级应激与母性互动，让'母亲'这个角色有戏。",
+    "change": {
+      "file": "frontend/js/rabbit.js",
+      "function": "update / _pickTarget",
+      "approach": "1) tigerNear 拆三级：d<2.0 → FROZEN（停一切、呼吸频率×2、耳后压 alert=-1）；2.0≤d<5.0 → ALERT（耳前竖、每 1.2s 回头一次、后肢 thump 三连击：group.position.y -=0.012 并触发地面涟漪）；虎逼近速度>1.2m/s 且 d<3 持续 0.8s → FLEE（复用 rabbit-1 的腾空曲线，高度×1.6、速度×1.8，连跳 3 次逃离后回 FROZEN）。2) 母性：虎在 1.5m 内静止>3s → 母亲主动走近到 0.8m，头骨低俯+小幅左右摆做'舔崽'，再触发 dialog。3) `this.home = config.rabbit?.home ? new THREE.Vector3().fromArray(config.rabbit.home) : new THREE.Vector3(-1,0,4)`，并用 streamQuery 校验 d>halfW+1，否则沿溪岸投影修正。4) resting 时加蜷卧姿态（body y-0.03、后肢收拢、耳贴背）。",
+      "visible_effect": "虎走近时兔子先僵住、耳朵慢慢向后压平，再开始急促跺脚；虎快速扑近它会猛地窜出去；虎安静待在旁边时，母亲会自己凑过来低头蹭她——母女戏一下就有了。",
+      "priority": 2,
+      "risk": "中。新增状态需与 attachAgentMind 的 dialog 信号、Interactive Engine 的 _forage/resting 互斥，避免 FLEE 与觅食抢状态；回滚点=保留原 tigerNear 单分支，新逻辑用 config.rabbit.stress!==false 开关包裹。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. rabbit-7: 虎靠近只会'停下'，缺兔科应激链与母性动作，home 还硬编码。只在当前线上父本 rabbit-g18-mxmf26rq 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/rabbit-g26-mxx99vxs/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g18-mxmf26rq/tiger.html",
+  "createdAt": "2026-12-21T12:33:08.848Z",
+  "finishedAt": "2026-12-21T12:43:30.907Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17965
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 19663
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 11,
+      "removed": 9,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "added": 6,
+      "removed": 3,
+      "newFile": false
+    }
+  ]
+}

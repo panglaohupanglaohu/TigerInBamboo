@@ -1,0 +1,22 @@
+export function smoothHeights(grid, heights, locked, { iterations = 2, lambda = .4, maxDisp = .5 } = {}) {
+  const n = grid.vx.length;
+  const out = new Float64Array(heights);
+  const orig = new Float64Array(heights);
+  for (let i = 0; i < n; i++) orig[i] = heights[i];
+  const tmp = new Float64Array(n);
+  for (let iter = 0; iter < iterations; iter++) {
+    for (let i = 0; i < n; i++) {
+      if (grid.boundary[i] || locked[i]) { tmp[i] = out[i]; continue; }
+      const nb = grid.neighbors[i];
+      let sum = 0;
+      for (let j = 0; j < nb.length; j++) sum += out[nb[j]];
+      const avg = sum / nb.length;
+      let v = out[i] + lambda * (avg - out[i]);
+      if (v - orig[i] > maxDisp) v = orig[i] + maxDisp;
+      if (orig[i] - v > maxDisp) v = orig[i] - maxDisp;
+      tmp[i] = v;
+    }
+    for (let i = 0; i < n; i++) out[i] = tmp[i];
+  }
+  return out;
+}

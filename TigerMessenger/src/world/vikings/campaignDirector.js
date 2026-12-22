@@ -48,22 +48,32 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
   // 航线异步算；集结一开始就预计算，离港时直接驾船（不再等 10–40 s）
   const HALF_BEAM = { leebai: 6.85, duke: 4.3 };
   const cruiseSpeed = () => Math.max(0.5, Number(new URLSearchParams(location.search).get('vikingSpeed')) || VOYAGE_TIMING.cruiseSpeedMps);   // ?vikingSpeed= 米/秒
+  function reserveBerth(s,k,solver,centre,from,margin,obstacles,quay=null){
+    // Two pilots can each stop up to six metres before the destination.
+    const reserved=ships.slice(0,k).map(other=>({dir:other.anchorage,
+      clearance:(s.berthRadius||30)+(other.berthRadius||30)+15}));
+    const seek=(origin,minDist,maxDist)=>findAnchorage(solver,origin,from,{minDist,maxDist,margin,obstacles,reserved});
+    const slot=(quay&&seek(quay,14,90))||seek(centre,48,180)||seek(centre,80,340)
+      ||findAnchorage(solver,centre,from.clone().negate(),{minDist:48,maxDist:340,margin,obstacles,reserved});
+    if(!slot)throw Error(s.name+' 没有独立的安全泊位');
+    return slot;
+  }
+  let voyageRevision=0;
   function preplanSite() {
     if (planning || routeMeta?.ok) return;
     const centre = ensureSite(); if (!centre) return;
     const solver = createWarshipWaterRoutes(scene, 160);
     const obstacles = createVoyageObstacles(scene);
+    const revision=++voyageRevision;
     planning = true;
     (async () => {
       const out = [], meta = [];
       for (const [k, s] of ships.entries()) {
         const from = (s.posWorld || s.root.getWorldPosition(new THREE.Vector3())).clone().normalize();
         const margin = (HALF_BEAM[s.id] ?? 6) + 2.5;
-        // 主锚地找不到（十二门徒是海上岩柱群，近岸可能没有船宽走廊）→ 放宽再搜一轮；仍没有才退回战场中心方向
-        const anch = findAnchorage(solver, centre, from, { minDist: 48 + k * 16, margin, obstacles })
-          || findAnchorage(solver, centre, from, { minDist: 80, maxDist: 260, margin: Math.max(3, margin - 3), obstacles })
-          || centre;
+        const anch=reserveBerth(s,k,solver,centre,from,margin,obstacles);
         const plan = await planBookshopToSite(solver, from, anch, { site: SITE, shipId: s.id === 'duke' ? 'duke' : 'lee', obstacles, speed: cruiseSpeed() });
+        if(revision!==voyageRevision)return;
         s.plan = plan; s.anchorage = anch;
         meta.push({ id: s.id, len: Math.round(plan.length), sailSec: Math.round(plan.sailSec), source: plan.source, pts: plan.points.length });
         out.push({ ship: s, points: plan.points, speed: plan.speed });
@@ -73,7 +83,7 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
       ships._pendingSite = out;
       planning = false;
       log.push({ phase: 'preplan-' + SITE, note: meta.map((m) => `${m.id}:${m.len}m/${m.sailSec}s/${m.source}`).join(' · '), at: performance.now() });
-    })().catch((e) => { console.warn('[vikingVoyage]', e); planning = false; routeMeta = { ok: false, site: SITE, error: String(e) }; });
+    })().catch((e) => { if(revision!==voyageRevision)return;console.warn('[vikingVoyage]', e); planning = false; routeMeta = { ok: false, site: SITE, error: String(e) }; });
   }
 
   // 新城前港（highland-west-city 本地 (54,0,110) = 前港码头）：维京人在此登陆、直攻新城
@@ -96,12 +106,13 @@ export function createVikingCampaign({ scene, camera, boarding, targets, site = 
     // 圣城：锚地改到旧城码头（旧港整组贴在圣城岸湾，target 'old-port'），离码头 14 m 起找；找锚地时轨桥 / 高架算障碍（航行时仍可从桥下穿）。
     const quay = id === 'citadel' ? dirOf('old-port') : null;
     const berthObstacles = id === 'citadel' ? createVoyageObstacles(scene, { crossRails: false }) : obstacles;
+    ++voyageRevision; // Discard any unfinished preplan for the previous port.
     pilots = []; planning = true;
     (async () => {
       const out = [];
       for (const [k, s] of ships.entries()) {
         const from = s.posWorld.clone().normalize(), margin = (HALF_BEAM[s.id] ?? 6) + 2.5;
-        const anch = (quay && findAnchorage(solver, quay, from, { minDist: 14 + k * 14, maxDist: 90, margin, obstacles: berthObstacles })) || findAnchorage(solver, centre, from, { minDist: 48 + k * 16, margin, obstacles: berthObstacles }) || centre;
+        const anch=reserveBerth(s,k,solver,centre,from,margin,berthObstacles,quay);
         s.berth = quay ? 'old-city-quay' : null;
         let plan;
         if (id !== 'citadel') {

@@ -1,28 +1,25 @@
-// Interactive Engine · 决策脑：只走同源代理 /api/llm/chat → 本机 Qwen4（127.0.0.1:8081），不出本机。
+// Interactive Engine · 决策脑：只走同源代理 /api/llm/chat → 本机 Glimmer-1.5（127.0.0.1:8081），不出本机。
 // 本地模型不可用时回落「本能」（纯规则），绝不改用任何外部模型。
 import { WEATHER, WEATHER_KEYS } from "./manifest.js";
 
 const SYSTEM =
-  "你是 Interactive Engine——古画《竹虎溪涧图》这幅活画的环境与生态决策器。" +
-  "画里有雪竹林、溪涧、芦苇、溪鱼、锦鸡、小老虎斑阑和她的雪兔母亲。此刻画中应当发生什么，由你决定。" +
-  "你要让这个小世界自洽而有生气：天气有来由，草木依光与水而生，族群不绝也不滥。" +
-  "只输出一个 JSON 对象，不要解释，不要代码块标记。";
+  "你是 Interactive Engine 的决策器。只输出一个 JSON 对象，不要解释，不要代码块。" +
+  "键必须与示例完全一致，不能增删。数值用 JSON 数字，布尔用 true/false，空天气用 null。";
 
 const GUIDE = [
-  "守则：",
-  "- 「需换天气」为是时，weather 必须从 clear/cloudy/wind/rain/snow/fog 里选一个，且尽量不同于最近两次；为否时 weather 填 null。",
-  "- 黎明前后宜雾或晴（好见朝云），黄昏宜晴或云（好见晚霞）；雨后宜多出笋；雪天草木迟滞。",
-  "- bambooSprouts、reedSprouts 不得超过给出的配额；竹少于上限八成时应积极出笋。",
-  "- 族群未满且「可」繁殖时，一般应当批准；已注明「否」的不要批准。",
-  "- tigerPrey：斑阑「饿了」才猎，只能选标注「可猎」的一族（参考效用评分，雨天鱼跃宜猎鱼）；不饿、深夜、大雾或都不可猎时选 rest。",
-  "- motherEats：母亲不饱、白天、且有可啃的笋或嫩竹时为 true。",
-  "- 效用评分是规则层算出的参考值（0 到 1，越高越值得做），你可以不照办，但要让世界自洽。",
-  "- narration：一句不超过 30 字的中文旁白，写此刻画中景象，要用到当前的时辰与天气。",
+  "字段约束：",
+  "- weather：需换天气时取 clear、cloudy、wind、rain、snow、fog 之一，且不同于最近两次；不需换时必须是 null。",
+  "- wind：0 到 1。windDir：0 到 359 的整数。",
+  "- bambooSprouts、reedSprouts：整数，0 到配额，不得超过配额。",
+  "- sproutZone：只能是 bank、grove、north、south、any。",
+  "- fishSpawn、pheasantBrood、motherEats：布尔。事实里写明「否」的必须是 false。",
+  "- tigerPrey：只能是 pheasant、fish、rest。不饿、深夜、大雾或都不可猎时必须是 rest。",
+  "- narration：一句中文，不超过 30 字，带上时辰与天气，不要换行。",
 ].join("\n");
 
 const SCHEMA =
-  '{"weather":null,"wind":0.3,"windDir":90,"bambooSprouts":0,"sproutZone":"bank|grove|north|south|any",' +
-  '"reedSprouts":0,"fishSpawn":false,"pheasantBrood":false,"motherEats":false,"tigerPrey":"pheasant|fish|rest","narration":""}';
+  '{"weather":null,"wind":0.3,"windDir":90,"bambooSprouts":1,"sproutZone":"bank",' +
+  '"reedSprouts":0,"fishSpawn":false,"pheasantBrood":false,"motherEats":false,"tigerPrey":"rest","narration":"午时，薄云笼竹。"}';
 
 export function parseDecision(text) {
   if (!text) return null;
@@ -39,7 +36,7 @@ export class Brain {
   constructor(config) {
     const shared = config.agentLlm || {};
     this.endpoint = shared.endpoint || "/api/llm/chat";
-    this.model = shared.model || "qwen4-35b-a3b-local";
+    this.model = shared.model || "Glimmer-1.5";
     this.enabled = shared.enabled !== false;
     this.status = { online: null, calls: 0, fails: 0, lastMs: 0, lastSource: "—", pending: false, model: this.model, endpoint: this.endpoint };
   }
@@ -51,10 +48,8 @@ export class Brain {
       st.pending = true; st.calls++;
       const t0 = performance.now();
       try {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 25000);
         const res = await fetch(this.endpoint, {
-          method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+          method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(95000),
           body: JSON.stringify({
             model: this.model,
             agent: { id: "interactive-engine", role: "world-director" },
@@ -62,17 +57,17 @@ export class Brain {
               { role: "system", content: SYSTEM },
               { role: "user", content: `${brief}\n\n${GUIDE}\n\n按此结构输出 JSON：\n${SCHEMA}` },
             ],
-            max_tokens: 240, temperature: 0.8,
+            max_tokens: 1200, temperature: 0.15, top_p: 0.7,
           }),
         });
-        clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if(data.model!==this.model)throw Error("返回模型与配置不符");
         const decision = parseDecision(data?.choices?.[0]?.message?.content);
         if (!decision) throw new Error("JSON 解析失败");
-        st.online = true; st.lastMs = Math.round(performance.now() - t0); st.lastSource = "qwen4"; st.model = data.model || this.model;
+        st.lastError = ""; st.online = true; st.lastMs = Math.round(performance.now() - t0); st.lastSource = "glimmer"; st.model = data.model || this.model;
         st.pending = false;
-        return { decision, source: "qwen4", ms: st.lastMs };
+        return { decision, source: "glimmer", ms: st.lastMs };
       } catch (err) {
         st.fails++; st.online = false; st.lastError = String(err?.message || err);
       }

@@ -1,0 +1,209 @@
+{
+  "tasks": [
+    {
+      "task": "MORRIS-01-CELLS",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-45aef5a111444183b0623a2c",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/shore-columns.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-CELLS.response.json": "c05eb8171a6060e904e188334a4d30bdc9e0c0cbe80cdedc776f396aed160ab5",
+        "MORRIS-01-CELLS.candidate.txt": "13019f988ceebbc22e49f4afbeb02804ee0dfdba5cf529995cfae3a0a841b057",
+        "MORRIS-01-CELLS.baseline.json": "70f2a5f2e66ceb91c544ff1c997f87fddf5ddb24bae3fbbd65d26961f4dec6fa",
+        "MORRIS-01-CELLS.request.json": "c111f4e47b3dd15a370243a56839cd6a879a8820c1045bda434abcc2ef5aa1aa"
+      },
+      "review": "退回，非空列统计错误、重复全表扫描"
+    },
+    {
+      "task": "MORRIS-01-CELLS-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-359f574456a1429d96119768",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/shore-columns.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-CELLS-r1.response.json": "1f175f24f837763e3d64f0762ef899ac54ec1ce9fdfe5b41c8c96fa76efa2eb7",
+        "MORRIS-01-CELLS-r1.candidate.txt": "3b462af41368040a80c0d4bb299e661c264b800d3737b2185429a198b737979f",
+        "MORRIS-01-CELLS-r1.baseline.json": "70f2a5f2e66ceb91c544ff1c997f87fddf5ddb24bae3fbbd65d26961f4dec6fa",
+        "MORRIS-01-CELLS-r1.request.json": "ba60a361955938c2a6a0c27d5e3a3cdb8cc2dae558a351891cb10e5dad79f202"
+      },
+      "review": "退回，误拒类型化数组"
+    },
+    {
+      "task": "MORRIS-01-CELLS-r2",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-5637484a6aca42bb97246ecf",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/shore-columns.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-CELLS-r2.response.json": "3e7dce4c2195be4283d6d44c6d1541acdd682150952089b809674fd80fa38acc",
+        "MORRIS-01-CELLS-r2.candidate.txt": "c40fc2efdbc83146b00d7a4e3676cad26baa43a16d4eac2bb0772d749211748a",
+        "MORRIS-01-CELLS-r2.baseline.json": "70f2a5f2e66ceb91c544ff1c997f87fddf5ddb24bae3fbbd65d26961f4dec6fa",
+        "MORRIS-01-CELLS-r2.request.json": "dfaa0b29dedf5c1debc1988b72aac2fe2156e893f30ef12590f1d7805b2362e4"
+      },
+      "review": "采用，逐列核对并按真实格心逆算"
+    },
+    {
+      "task": "MORRIS-01-CELLS-UI",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-49e6a9c4742244edafa3ac74",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-check.js",
+        "hash": "7802f8a9e32c257eedd006fe3ceebd39bbe9458fcaa25125dcc4e524b91dd01a"
+      },
+      "sha256": {
+        "MORRIS-01-CELLS-UI.candidate.txt": "eec44a270abbfea578759a81bfdccae124c7879fbae1df01e9e103d0a14f9ed3",
+        "MORRIS-01-CELLS-UI.response.json": "9f856b137b16c6e90a85e51dda95bce32a0b0dbb0d6d00c026f9b717a60ca2d3",
+        "MORRIS-01-CELLS-UI.baseline.json": "81a8eb3b4af9b636d5166d9a5327d28eecd079355059ddd52cc179b4629999a2",
+        "MORRIS-01-CELLS-UI.request.json": "671b19594af4f56803a6342333e98944d423892e37778e4ce2d94bfe48d4351e"
+      },
+      "review": "采用，区分存档格与参考格"
+    },
+    {
+      "task": "MORRIS-01-RING",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-e407d1925d6545b396aff7e9",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/shore-ring.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-RING.request.json": "60ba45e44d9baa302c57557e02f18bd410c07765c60ad7352c4f45b4d2ac7e21",
+        "MORRIS-01-RING.baseline.json": "fb8dac5dce0025f0e7eb9c317f642ab4e7867fd984d014d03f0aca55389741cd",
+        "MORRIS-01-RING.response.json": "28cd538c4aeb5ff58732c2efd485693d544e8ac35a5cc8c39eb451be75519d3c",
+        "MORRIS-01-RING.candidate.txt": "e008dd1cf045825125ed4175dd406f19c2150ef54dd5ddbd5123d8fd68db1f01"
+      },
+      "review": "退回，遗漏不互反的邻边，计数类型错误"
+    },
+    {
+      "task": "MORRIS-01-RING-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-2104bd8043364fe79224422e",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/shore-ring.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-RING-r1.response.json": "ad840f4f736d389d73af09d25bcff0236984712a17e3dc931485f05880f36e70",
+        "MORRIS-01-RING-r1.candidate.txt": "e3d5f33b6ac65d4a6c8a783732f6610987000027894b368b98283ce6f7fda313",
+        "MORRIS-01-RING-r1.request.json": "3ce5e07c3de126fecfdd77fd76827aa808891afa32113e07bdbc488b02179d27",
+        "MORRIS-01-RING-r1.baseline.json": "fb8dac5dce0025f0e7eb9c317f642ab4e7867fd984d014d03f0aca55389741cd"
+      },
+      "review": "采用，共边一圈与受限格统计"
+    },
+    {
+      "task": "MORRIS-01-MAP",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-e2955f45bd794a4886c2eb97",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-map.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-MAP.baseline.json": "2bb41f4eb66a1539854c400cd7122914cf99ae552be90aa4a3393465fd1ed949",
+        "MORRIS-01-MAP.request.json": "d00fca2c32082fc2b388bca935f0db7257c064f20d5c9c4662cf8aa8b220a4a1",
+        "MORRIS-01-MAP.candidate.txt": "c0d9c80aa44f89015e514b582fb9453312c5b5133f7504876aa1c88585034fc8",
+        "MORRIS-01-MAP.response.json": "8fe87c6c0506fcd5a34cb90d8415b1444f92e4cd016696410046c73f6ce3fe16"
+      },
+      "review": "退回，误拒0号格并把共顶点当成共边"
+    },
+    {
+      "task": "MORRIS-01-MAP-r1",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-efd33b433d01487d9737c465",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-map.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-MAP-r1.baseline.json": "2bb41f4eb66a1539854c400cd7122914cf99ae552be90aa4a3393465fd1ed949",
+        "MORRIS-01-MAP-r1.response.json": "349d2635113e703ac6bfe482578c0bc8d2d35ee64b3db2dea6716d0a024a4421",
+        "MORRIS-01-MAP-r1.candidate.txt": "26fa5c134e79496eec37f463ecc1d2a5d7b99b2074b203ecb61da8fece55f2ed",
+        "MORRIS-01-MAP-r1.request.json": "05851227089dc3b9848d11e4fd971764c8dc94733f0c76fbb3ac9fada664ec24"
+      },
+      "review": "仅采用绘制与命中，移除私自推断邻接的尾段"
+    },
+    {
+      "task": "MORRIS-01-MAP-tail",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-7280b25b04944f27955a2f99",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/shore-map.js",
+        "hash": null
+      },
+      "sha256": {
+        "MORRIS-01-MAP-tail.response.json": "424da21dd6991d68ecb5aef86494a83c4fbeb6b74aa70e3fbfca889d7e0506ed",
+        "MORRIS-01-MAP-tail.candidate.txt": "e9f800385bb05160d51fc3a647128220028ff3c0c08aa1ef8b7ef0b727759205",
+        "MORRIS-01-MAP-tail.request.json": "21e4ccefaba0fa57fb9177a67e05af210fe2cb9fa40dfdc6e807c21ef6486509",
+        "MORRIS-01-MAP-tail.baseline.json": "2bb41f4eb66a1539854c400cd7122914cf99ae552be90aa4a3393465fd1ed949"
+      },
+      "review": "采用选择与弹窗逻辑，移除初始隐藏图的多余append，明确格号"
+    },
+    {
+      "task": "FLOW-READY-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-283f98b09e9a4346b4bd1956",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/review-ready.css",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-READY-01.request.json": "9580a30746dc2ec341705ed8b63f98b33c81ae366c6c9495b85228163d71ff60",
+        "FLOW-READY-01.response.json": "9f0fa8ce0763dcfdfedee2b1ed1009cd450a4c50d47a0f23b1272716415526f9",
+        "FLOW-READY-01.candidate.txt": "be693738ada8266707f9f2b462daa260edb74f3041c9fb4eaf7680f85e1430f4",
+        "FLOW-READY-01.baseline.json": "c00ad73f74031d739e9e9589682e0cc907b43e99599184177f4f4252f55ce909"
+      },
+      "review": "未采用，CSS不能排除所有隐藏管线，改为就地操作"
+    },
+    {
+      "task": "FLOW-JUMP-01",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-a0bcfcba4fcb4a8a967c6ed5",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/scene-authoring/review-jump.js",
+        "hash": null
+      },
+      "sha256": {
+        "FLOW-JUMP-01.response.json": "a9c9d8a314b2271b8a855e75d22f6dfc25762252b65b9e545dcc83143d1133ce",
+        "FLOW-JUMP-01.candidate.txt": "905035a1018c065d084c78dc7dfd63d156ede40dfca43a124030c8500bc5c2a5",
+        "FLOW-JUMP-01.request.json": "f0d6271595e06db49c711da4ef435429c4445fc531aae1c36a804e983096f817",
+        "FLOW-JUMP-01.baseline.json": "c06b8376a8083d0e3b6d2217a03668c665883affd624a33bdca2890a3911fb2f"
+      },
+      "review": "采用，直接跳转至候选的对照操作"
+    },
+    {
+      "task": "MORRIS-01-RING-depth",
+      "model": "qwen4-35b-a3b-ultra",
+      "receipt": "chatcmpl-e0739fde01fc4c0ca47c22e0",
+      "baseline": {
+        "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+        "target": "TigerMessenger/src/procgen/landscape/shore-ring.js",
+        "hash": "e3d5f33b6ac65d4a6c8a783732f6610987000027894b368b98283ce6f7fda313"
+      },
+      "sha256": {
+        "MORRIS-01-RING-depth.baseline.json": "1c22826e06bdc798a6d1c245e53cf6036a1b94d846656b6374b88a80291a712c",
+        "MORRIS-01-RING-depth.response.json": "0480cf5795cc50c336679cb23775ba008339a2f07d3056d1fdf0c28d4a32a323",
+        "MORRIS-01-RING-depth.candidate.txt": "8bfbb36d8e1b3eecdfac228c34b03a30a2c8dde84f0ddbccde1d9db6f9eff6de",
+        "MORRIS-01-RING-depth.request.json": "541222fa768dcd7e9a0bbe225228f41551c4c4e9bb5f820096da2befe5d2407a"
+      },
+      "review": "采用。保留第一圈零结果，按共边最短距离分组。测试验证第一圈全受限、后续圈非空、重复格去重和互反边。"
+    }
+  ],
+  "tests": "TigerMessenger/docs/WORKSHOP_LOG.md MORRIS-01 真实地块"
+}

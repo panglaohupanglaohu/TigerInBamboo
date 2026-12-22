@@ -1,0 +1,2241 @@
+// 环境：金笺纸天光、雾气、雪原、溪涧（参考雪舟《四季花鸟图》屏风的水口）、太湖石与落雪
+import * as THREE from "../assets/vendor/three/three.module.js";
+import * as BufferGeometryUtils from "../assets/vendor/three/jsm/utils/BufferGeometryUtils.js";
+
+// ---------- 确定性随机 ----------
+export function makeRandom(seed = 20260718) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+// ---------- 地形起伏 ----------
+function baseHeight(x, z) {
+  return (
+    0.45 * Math.sin(x * 0.10) * Math.cos(z * 0.085) +
+    0.22 * Math.sin(x * 0.27 + 1.7) * Math.sin(z * 0.23 + 0.6) +
+    0.08 * Math.sin(x * 0.9 + z * 0.7)
+  );
+}
+
+// 确定性值噪声（与水面 shader 的 vnoise 同构）：供岸带浸润土/苔绿斑驳用
+function _vhash(ix, iy) {
+  const h = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function vnoise2(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = _vhash(ix, iy), b = _vhash(ix + 1, iy);
+  const c = _vhash(ix, iy + 1), d = _vhash(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+// ── 3D 值噪声（与 vnoise2 同构）：供太湖石 V4 SDF 皱褶/元胞侵蚀用 ──
+function _vhash3(ix, iy, iz) {
+  const h = Math.sin(ix * 127.1 + iy * 311.7 + iz * 74.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function vnoise3(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const fx = x - ix, fy = y - iy, fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const uz = fz * fz * (3 - 2 * fz);
+  const n000 = _vhash3(ix, iy, iz),         n100 = _vhash3(ix + 1, iy, iz);
+  const n010 = _vhash3(ix, iy + 1, iz),     n110 = _vhash3(ix + 1, iy + 1, iz);
+  const n001 = _vhash3(ix, iy, iz + 1),     n101 = _vhash3(ix + 1, iy, iz + 1);
+  const n011 = _vhash3(ix, iy + 1, iz + 1), n111 = _vhash3(ix + 1, iy + 1, iz + 1);
+  const a = n000 + (n100 - n000) * ux;
+  const b = n010 + (n110 - n010) * ux;
+  const c = n001 + (n101 - n001) * ux;
+  const d = n011 + (n111 - n011) * ux;
+  const e = a + (b - a) * uy;
+  const f = c + (d - c) * uy;
+  return e + (f - e) * uz;
+}
+
+// ── SDF 平滑并/差（多项式 smooth min/max，k 为融合半径）──
+function sminF(a, b, k) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+}
+function smaxF(a, b, k) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.max(a, b) + h * h * k * 0.25;
+}
+
+// 溪涧走向：自北向南蜿蜒（取景自雪舟屏风的 S 形水口）
+// y = 涧床高程：北高南低，地势随水流逐级跌落
+export const STREAM_POINTS = [
+  new THREE.Vector3(-7, 1.5, -46),
+  new THREE.Vector3(4, 1.0, -30),
+  new THREE.Vector3(-4, 0.55, -14),
+  new THREE.Vector3(5, 0.1, 1),
+  new THREE.Vector3(-3, -0.45, 15),
+  new THREE.Vector3(4, -1.0, 31),
+  new THREE.Vector3(-5, -1.55, 46),
+];
+// 各控制点的水面半宽：宽窄相间（窄处流急、宽处流缓）
+const STREAM_HALF = [0.9, 1.6, 1.0, 2.0, 0.85, 1.7, 2.3];
+
+export const streamCurve = new THREE.CatmullRomCurve3(STREAM_POINTS, false, "catmullrom", 0.5);
+
+// 预采样用于距离/高程/宽度查询
+const STREAM_SAMPLES = streamCurve.getPoints(240);
+const STREAM_N = STREAM_SAMPLES.length; // 241
+
+// ── 预计算：累计弧长 cumLen[]（弧长感知兜底用）与 z 范围（局部窗口搜索初始提示）──
+const STREAM_CUMLEN = new Float32Array(STREAM_N);
+for (let i = 1; i < STREAM_N; i++) {
+  const a = STREAM_SAMPLES[i - 1], b = STREAM_SAMPLES[i];
+  const sx = b.x - a.x, sz = b.z - a.z;
+  STREAM_CUMLEN[i] = STREAM_CUMLEN[i - 1] + Math.sqrt(sx * sx + sz * sz);
+}
+let _streamZMin = Infinity, _streamZMax = -Infinity;
+for (let i = 0; i < STREAM_N; i++) {
+  const pz = STREAM_SAMPLES[i].z;
+  if (pz < _streamZMin) _streamZMin = pz;
+  if (pz > _streamZMax) _streamZMax = pz;
+}
+// 上次命中的采样索引（局部窗口搜索提示；-1 = 未初始化，改用 z 估计起点）
+let _streamHint = -1;
+
+// ── 回滚开关 ──
+// true  = 优化版 streamQuery：局部窗口搜索 + Catmull-Rom 亚采样平滑（力场连续可微、构建提速）
+// false = 原始行为：全量 O(N) 扫描 + 离散采样值（一键回滚，原实现保留在下方分支）
+const STREAM_OPTIMIZE = true;
+
+function halfWidthAt(t) {
+  const f = THREE.MathUtils.clamp(t, 0, 1) * (STREAM_HALF.length - 1);
+  const i = Math.min(Math.floor(f), STREAM_HALF.length - 2);
+  return THREE.MathUtils.lerp(STREAM_HALF[i], STREAM_HALF[i + 1], f - i);
+}
+
+/** 最近涧心信息：距离 d、高程 elev、该处半宽 halfW、参数 t */
+export function streamQuery(x, z) {
+  if (!STREAM_OPTIMIZE) {
+    // ── 原始实现（回滚保留）：全量扫描 + 离散采样 ──
+    let min = Infinity, best = 0;
+    for (let i = 0; i < STREAM_SAMPLES.length; i++) {
+      const p = STREAM_SAMPLES[i];
+      const dx = p.x - x, dz = p.z - z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < min) { min = d2; best = i; }
+    }
+    const t = best / (STREAM_SAMPLES.length - 1);
+    const s = STREAM_SAMPLES[best];
+    return { d: Math.sqrt(min), elev: s.y, halfW: halfWidthAt(t), t, cx: s.x, cz: s.z };
+  }
+
+  const N = STREAM_N;
+  let min = Infinity, best = 0;
+
+  // ① 局部窗口搜索：以上次索引为中心 ±8；未初始化时用 z 估计起点（溪涧沿 z 大致单调）
+  let hint = _streamHint;
+  if (hint < 0) {
+    const zSpan = _streamZMax - _streamZMin;
+    const fz = zSpan > 1e-9 ? (z - _streamZMin) / zSpan : 0.5;
+    hint = Math.round(THREE.MathUtils.clamp(fz, 0, 1) * (N - 1));
+  }
+  const W = 8;
+  const lo = Math.max(0, hint - W);
+  const hi = Math.min(N - 1, hint + W);
+  for (let i = lo; i <= hi; i++) {
+    const p = STREAM_SAMPLES[i];
+    const dx = p.x - x, dz = p.z - z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < min) { min = d2; best = i; }
+  }
+  // 命中窗口边缘 → 真最近点可能在窗外（传送/快速横跳），全量兜底
+  if ((best === lo && lo > 0) || (best === hi && hi < N - 1)) {
+    min = Infinity; best = 0;
+    for (let i = 0; i < N; i++) {
+      const p = STREAM_SAMPLES[i];
+      const dx = p.x - x, dz = p.z - z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < min) { min = d2; best = i; }
+    }
+  }
+  _streamHint = best;
+
+  // ② Catmull-Rom 亚采样平滑：用 best±1 邻域插值出连续 cx/cz/elev，消除沿溪台阶
+  const p0 = STREAM_SAMPLES[Math.max(0, best - 1)];
+  const p1 = STREAM_SAMPLES[best];
+  const p2 = STREAM_SAMPLES[Math.min(N - 1, best + 1)];
+  const p3 = STREAM_SAMPLES[Math.min(N - 1, best + 2)];
+
+  // 切向（XZ 中心差分 ×0.5 = 单位索引步长切向）估计亚采样偏移 u：u=0 在 best，u=1 在 best+1
+  const tx = (p2.x - p0.x) * 0.5, tz = (p2.z - p0.z) * 0.5;
+  const tl2 = tx * tx + tz * tz;
+  let u = tl2 > 1e-12 ? ((x - p1.x) * tx + (z - p1.z) * tz) / tl2 : 0;
+  if (best === 0) u = Math.max(0, u);
+  if (best === N - 1) u = Math.min(0, u);
+  u = THREE.MathUtils.clamp(u, -1, 1);
+
+  // 依 u 符号选段（best-1→best 或 best→best+1），两段在 best 处 C1 连续
+  let s0, s1, s2, s3, uu;
+  if (u >= 0) { s1 = best; s2 = best + 1; s0 = best - 1; s3 = best + 2; uu = u; }
+  else { s1 = best - 1; s2 = best; s0 = best - 2; s3 = best + 1; uu = u + 1; }
+  const c0 = s0 < 0 ? 0 : s0 > N - 1 ? N - 1 : s0;
+  const c1 = s1 < 0 ? 0 : s1 > N - 1 ? N - 1 : s1;
+  const c2 = s2 < 0 ? 0 : s2 > N - 1 ? N - 1 : s2;
+  const c3 = s3 < 0 ? 0 : s3 > N - 1 ? N - 1 : s3;
+  const q0 = STREAM_SAMPLES[c0], q1 = STREAM_SAMPLES[c1], q2 = STREAM_SAMPLES[c2], q3 = STREAM_SAMPLES[c3];
+  const u2 = uu * uu, u3 = u2 * uu;
+  const crX = 0.5 * (2 * q1.x + (-q0.x + q2.x) * uu + (2 * q0.x - 5 * q1.x + 4 * q2.x - q3.x) * u2 + (-q0.x + 3 * q1.x - 3 * q2.x + q3.x) * u3);
+  const crZ = 0.5 * (2 * q1.z + (-q0.z + q2.z) * uu + (2 * q0.z - 5 * q1.z + 4 * q2.z - q3.z) * u2 + (-q0.z + 3 * q1.z - 3 * q2.z + q3.z) * u3);
+  const crY = 0.5 * (2 * q1.y + (-q0.y + q2.y) * uu + (2 * q0.y - 5 * q1.y + 4 * q2.y - q3.y) * u2 + (-q0.y + 3 * q1.y - 3 * q2.y + q3.y) * u3);
+
+  const tParam = THREE.MathUtils.clamp((best + u) / (N - 1), 0, 1);
+  const ddx = crX - x, ddz = crZ - z;
+  return {
+    d: Math.sqrt(ddx * ddx + ddz * ddz),
+    elev: crY,
+    halfW: halfWidthAt(tParam),
+    t: tParam,
+    cx: crX,
+    cz: crZ,
+  };
+}
+
+export function distToStream(x, z) {
+  return streamQuery(x, z).d;
+}
+
+// 由已求得的 streamQuery 结果计算地面高程（供 groundHeight 与烘焙缓存复用，避免重复求询）
+function _groundFromQuery(x, z, q) {
+  let h = baseHeight(x, z);
+  // 河谷缓坡：地势随涧床高程起伏（宽范围、弱牵引）
+  const vr = q.halfW + 7;
+  if (q.d < vr) {
+    const t = 1 - q.d / vr;
+    h = THREE.MathUtils.lerp(h, q.elev + 0.35, t * t * 0.55);
+  }
+  // 河床下切：水线内拉向涧底（强牵引，随水宽变化）
+  const edge = q.halfW * 0.9;
+  const range = edge + 2.2;
+  if (q.d < range) {
+    const t = THREE.MathUtils.clamp(1 - (q.d - edge) / 2.2, 0, 1);
+    const k = t * t * (3 - 2 * t);
+    h = h * (1 - k) + (q.elev - 0.55) * k;
+  }
+  return h;
+}
+
+export function groundHeight(x, z) {
+  return _groundFromQuery(x, z, streamQuery(x, z));
+}
+
+export function waterLevelAt(x, z) {
+  return streamQuery(x, z).elev - 0.12;
+}
+
+// ── 回滚开关：溪石湿度分色（environment-6）──
+// ROCK_WATER_RECOLOR = true  → 石头摆放（平移/旋转/缩放）落定后，按"顶点相对水面/地面的高度"重算顶点色：
+//                              水线湿黑+苔 → 过渡干灰 → 干白偏冷，朝上顶面再压一层雪色（与雪壳衔接）。
+// ROCK_WATER_RECOLOR = false → 完全不调用 recolorByWater，石头保持 taihuGeometry 的基础灰阶顶点色。
+const ROCK_WATER_RECOLOR = true;
+const ROCK_WET_TOP = 0.25;   // 基准面以上 0.25m 以内：常年浸湿带（湿黑 + 苔）
+const ROCK_DRY_TOP = 1.2;    // 基准面以上 1.2m 以外：干燥带（白偏冷，与雪壳衔接）
+const ROCK_SNOW_CAP = 0.7;   // 雪色项上限：顶点色与雪壳双重白，防过曝
+const ROCK_FAR_SINK = 0.1;   // 远离溪涧时基准面 = 当地地面下 0.10m（石脚入土的一圈暗色）
+// ── 回滚开关：水边石青绿配色（监工：水边石青绿、山水青蓝切面墨边）──
+// ROCK_AQUA_PALETTE = true  → 湿带青绿（青黑发润）、过渡青灰、干白偏冷；窝洞压暗加深成切面墨边。
+// ROCK_AQUA_PALETTE = false → 原湿黑色系（environment-6 初版），一键回滚。
+const ROCK_AQUA_PALETTE = true;
+// 监工修订（g13 后）：湿/过渡两带向青绿-青蓝推纯，干白与雪色不动；
+// 原 0x27443c/0x77837f 偏灰，被深色贴图一乘就显不出，配合贴图减乘色让青蓝明确。
+const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226);
+const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c);
+const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x84a8a2) : new THREE.Color(0x8a8378);
+const C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷
+const C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪
+
+// ── 回滚开关：贴图乘色减弱（监工：深色 rocks_taihu 把顶点色整体压黑，青绿/青蓝显不出）──
+// ROCK_TEX_LIGHTEN = true  → 贴图加载后 canvas 逐像素"去褐偏 + 抬暗部"：笔触保留、底色变浅，
+//                            顶点色（青绿三段）不再被乘成近黑，日光下明确显色。
+// ROCK_TEX_LIGHTEN = false → 原深色贴图直接乘色（回滚：石头深褐近黑）。
+const ROCK_TEX_LIGHTEN = true;
+const ROCK_TEX_LIFT = 0.75;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡（g14 后提亮：深色贴图不再把青绿顶点色乘成近黑）
+const ROCK_TEX_HUE_KEEP = 0.30; // 去褐偏：仅保留 30% 原色相，避免深褐底色污染青绿
+
+// ── 回滚开关：太湖石 V4 真透空孔加宽（监工：主石≥3孔、配石≥2孔，中上部横向贯穿、近景可透景）──
+// TAIHU_V4_THROUGH = true  → 加大孔径、孔位移至石体中上部、贯穿跨度加长并加密球链、有孔石网格加密，
+//                            保证 Subtract 球链在元球融合之后执行不被填回、孔口落在石体内横向贯穿。
+// TAIHU_V4_THROUGH = false → 回退原 V4 孔径/孔位/网格（回滚）。
+const TAIHU_V4_THROUGH = true;
+
+/** 溪石湿度分色（environment-6）。
+ *  必须在摆放变换（position/rotation/scale）落定之后调用，否则世界高度算错、色带整体错位。
+ *  geo    —— taihuGeometry 产物：底面已 translate 到 y=0，带基础灰阶 color / userData.mottle / userData.height
+ *  matrix —— 该石 Mesh 的世界矩阵（rock.matrixWorld）；法线走 normalMatrix，兼容非均匀缩放与倾侧
+ *  逐顶点：hRel = worldY - 基准面高程。基准面在近水处取涧水面（做出水线感），
+ *  在远离溪涧处取当地地面（避免山梁上的干石被刷出一圈"泡在水里"的黑带）。 */
+function recolorByWater(geo, matrix) {
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  const col = geo.attributes.color;
+  if (!pos || !nor || !col) return;
+  const mottle = geo.userData.mottle;
+  const H = geo.userData.height || 1;
+  const hasCrust = geo.userData.snowFrac != null; // 有雪壳 → 顶点雪色按雪壳起始高度对齐
+  const snowFrac = hasCrust ? geo.userData.snowFrac : 0;
+  const v = new THREE.Vector3();
+  const nv = new THREE.Vector3();
+  const nm = new THREE.Matrix3().getNormalMatrix(matrix);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(matrix);          // 顶点世界坐标
+    nv.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); // 世界法线（兼容非均匀缩放）
+    const q = streamQuery(v.x, v.z);
+    const wl = q.elev - 0.12;                    // 该处涧水面高程
+    const gh = _groundFromQuery(v.x, v.z, q);    // 该处地面高程（复用同一次求询，零额外开销）
+    const nearW = 1 - THREE.MathUtils.smoothstep(q.d, q.halfW + 0.6, q.halfW + 6.0);
+    const refY = THREE.MathUtils.lerp(gh - ROCK_FAR_SINK, wl, nearW);
+    const hRel = v.y - refY;
+    // 三段色带：湿黑 → 过渡灰 → 干白，smoothstep 连续插值，无硬边
+    const wMid = THREE.MathUtils.smoothstep(hRel, ROCK_WET_TOP - 0.1, ROCK_WET_TOP + 0.45);
+    const wDry = THREE.MathUtils.smoothstep(hRel, ROCK_DRY_TOP - 0.55, ROCK_DRY_TOP + 0.1);
+    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(C_ROCK_DRY, wDry);
+    // 水边石：整石向青绿矿物色推（nearW=1 通体青绿青蓝切面；远石保留湿/干/雪三段）
+    if (nearW > 0.01) c.lerp(C_ROCK_WET, nearW * 0.65);
+    // 苔绿：只在湿带内按噪声斑驳；近水石苔多，远水石仅零星地衣
+    const wetMask = 1 - wMid;
+    if (wetMask > 0.02) {
+      const n = vnoise2(v.x * 3.3 + 11.3, v.z * 3.3 - 7.7) * 0.62
+              + vnoise2(v.y * 4.1 - 3.9, (v.x - v.z) * 2.3) * 0.38;
+      const mossW = THREE.MathUtils.clamp((n - 0.44) * 2.4, 0, 1) * wetMask * (0.18 + 0.54 * nearW);
+      c.lerp(C_ROCK_MOSS, mossW);
+    }
+    if (mottle) c.multiplyScalar(mottle[i]); // 保留皱褶明暗底子，不让色带变成平涂
+    // 顶面积雪：朝上法线 × 高度门（与 snowCrust 的 y0 对齐）→ 压向雪色，上限 ROCK_SNOW_CAP
+    const nGate = THREE.MathUtils.smoothstep(nv.y, 0.42, 0.78);
+    if (nGate > 0.01) {
+      const hGate = hasCrust
+        ? THREE.MathUtils.smoothstep(pos.getY(i) / H, snowFrac - 0.12, snowFrac + 0.05)
+        : 1; // 无雪壳（卧石/未覆雪）：只按朝上法线压白
+      const snowW = Math.min(ROCK_SNOW_CAP, nGate * hGate);
+      if (snowW > 0.002) c.lerp(C_ROCK_SNOW, snowW);
+    }
+    col.setXYZ(i, c.r, c.g, c.b);
+  }
+  col.needsUpdate = true;
+}
+
+// ── 回滚开关：太湖石 V2（监工最高优先级：瘦、皱、漏、透）──
+// TAIHU_V2 = true  → 提高细分（detail 4）+ 多频平滑噪声位移（皱）+ 孔洞凹陷（漏/透，暗部）+
+//                    平滑法线圆润风化；雪壳只落朝上缓坡与凹处、边缘噪声破碎；小石改平滑着色。
+// TAIHU_V2 = false → 原几何（detail 3 + 正弦皱）+ 原雪壳（整块白顶）+ 小石 flatShading，一键回滚。
+const TAIHU_V2 = true;
+
+/** 太湖石 V2：瘦（竖向拉伸+不规则凸瓣）、皱（脊状噪声沟壑）、漏/透（孔洞凹陷+暗部）。
+ *  表面圆润风化：平滑噪声 + 平滑法线，无尖锐棱角；轮廓不规则但转折圆钝。 */
+function taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK }) {
+  // 提高细分：detail 4（2562 顶点）承载皱褶沟壑与孔洞凹陷；平滑法线做圆润风化
+  let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 4));
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  const n = new THREE.Vector3();
+
+  // ── 孔洞中心（漏/透）：球面确定性随机分布 3~5 处 ──
+  const rnd = makeRandom((Math.floor(seed * 997) + 7) >>> 0);
+  const holes = [];
+  const holeCount = 3 + Math.floor(rnd() * 3);
+  for (let i = 0; i < holeCount; i++) {
+    const u = rnd() * 2 - 1;
+    const th = rnd() * Math.PI * 2;
+    const sr = Math.sqrt(Math.max(0, 1 - u * u));
+    holes.push({
+      x: sr * Math.cos(th), y: u, z: sr * Math.sin(th),
+      r: 0.34 + rnd() * 0.38,      // 角半径
+      depth: 0.30 + rnd() * 0.28,  // 凹陷深度（漏/透用凹陷+暗部表现）
+    });
+  }
+
+  const cav = new Float32Array(pos.count); // 孔洞凹陷量 0..~0.58（供压暗 + 凹处积雪）
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    n.copy(v).normalize();
+    // ── 皱：脊状噪声沟壑（平滑连续，无尖锐棱角）──
+    const g1 = vnoise2(n.x * 2.3 + seed, n.z * 2.3 - seed * 0.7);
+    const g2 = vnoise2(n.y * 3.1 - seed * 1.3, (n.x + n.z) * 2.7 + seed * 0.5);
+    const g3 = vnoise2((n.x - n.z) * 4.3 + seed * 2.1, n.y * 4.1 - seed);
+    const ridge = 1 - Math.abs(g1 * 0.5 + g2 * 0.35 + g3 * 0.15 - 0.5) * 2; // 1 = 沟壑中心
+    // ── 瘦：大尺度不规则凸瓣（低频圆润，打破"俊俏挺拔"的轮廓）──
+    const lobe = vnoise2(n.x * 1.1 + seed * 0.3, n.z * 1.1 + seed * 0.9) * 0.6
+              + vnoise2(n.y * 1.3 - seed * 0.4, n.x * 0.9) * 0.4;
+    let r = 1 + (lobe - 0.5) * 0.5 + (ridge - 0.5) * 0.24;
+    // ── 漏/透：孔洞凹陷（smoothstep 衰减，转折圆钝）──
+    let cavAmt = 0;
+    for (let hi = 0; hi < holes.length; hi++) {
+      const h = holes[hi];
+      const dx = n.x - h.x, dy = n.y - h.y, dz = n.z - h.z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < h.r) {
+        const t = 1 - d / h.r;
+        const k = t * t * (3 - 2 * t);
+        cavAmt = Math.max(cavAmt, k * h.depth);
+      }
+    }
+    r = Math.max(r - cavAmt, 0.3); // 防负半径翻转表面
+    cav[i] = cavAmt;
+    // ── 形体：瘦长拉伸、束腰、顶软封顶、底部外展 ──
+    let y = n.y * r * stretch;
+    if (y > topSoft) y = topSoft + (y - topSoft) * flatK;
+    const waistF = 1 - waist * Math.exp(-((n.y / 0.45) ** 2));
+    const topPinch = n.y > 0.55 ? 1 - (n.y - 0.55) * 0.5 : 1;
+    const baseFlare = n.y < -flareFrom ? 1 + (-n.y - flareFrom) * flareK : 1;
+    const xz = r * waistF * topPinch * baseFlare;
+    pos.setXYZ(i, n.x * xz, y, n.z * xz);
+  }
+  geo.computeVertexNormals();
+
+  // ── 基础灰阶顶点色 + 皱褶明暗底子 + 孔洞压暗（漏/透暗部）──
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const colors = new Float32Array(pos.count * 3);
+  const mottle = new Float32Array(pos.count);
+  const base = new THREE.Color(0x9d968a);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55
+            + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;
+    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);
+    mottle[i] = k * (1 - cav[i] * 0.65); // 孔洞压暗：凹陷背光潮湿更黑（recolorByWater 乘 mottle 后仍保留）
+    c.copy(base).multiplyScalar(mottle[i]);
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.userData.mottle = mottle;
+  geo.userData.cavity = cav; // 供 snowCrust：凹处积雪
+  geo.translate(0, -bb.min.y, 0);
+  geo.userData.height = bb.max.y - bb.min.y;
+  return geo;
+}
+
+// ── 回滚开关：太湖石 V3（监工最高优先级：真孔洞·透空孔眼，瘦皱漏透）──
+// TAIHU_V3 = true  → 大石由 2~3 个环面（torus）竖向叠合构成真贯穿孔眼（透光透景，非贴图暗斑）；
+//                    加大中频脊状噪声皱褶幅度与沟壑深度 + 多处深凹陷窝洞；小石为实体但皱褶更深。
+//                    保留平滑法线（无硬棱面）；雪壳仍只落朝上缓坡与凹处、陡面露石。
+// TAIHU_V3 = false → 完全回到 V2（g8）行为，一键回滚。
+const TAIHU_V3 = true;
+
+/** 太湖石 V3：环面叠合出真孔洞 + 强皱褶 + 深窝洞。
+ *  holes>0：holes 个环面竖向叠合（孔轴水平、朝向互异、竖向错动），构成 2~3 个透空孔眼；
+ *  holes=0：实体小石（icosahedron），皱褶更深、窝洞更多。
+ *  产出带 color / userData.mottle / userData.cavity / userData.height / userData.taihuV3，
+ *  与 recolorByWater、snowCrust 完全兼容。 */
+function taihuGeometryV3(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {
+  const rnd = makeRandom((Math.floor(seed * 997) + 13) >>> 0);
+  const TAU = Math.PI * 2;
+  const v = new THREE.Vector3();
+  const nrm = new THREE.Vector3();
+  const mergeGeos = BufferGeometryUtils.mergeGeometries || BufferGeometryUtils.mergeBufferGeometries;
+
+  // ── 皱褶噪声（皱）：低频凸瓣 + 中频脊状沟壑（幅度加大）+ 高频细纹 ──
+  const wrinkleAt = (x, y, z) => {
+    const lo = vnoise2(x * 1.25 + seed * 0.7, z * 1.25 - seed * 0.3) * 0.6
+             + vnoise2(y * 1.05 - seed * 0.5, (x + z) * 0.55 + seed * 0.2) * 0.4;
+    const g1 = vnoise2(x * 2.7 + seed, z * 2.7 - seed * 0.7);
+    const g2 = vnoise2(y * 3.3 - seed * 1.3, (x + z) * 2.9 + seed * 0.5);
+    const g3 = vnoise2((x - z) * 4.5 + seed * 2.1, y * 4.3 - seed);
+    const ridge = 1 - Math.abs(g1 * 0.5 + g2 * 0.35 + g3 * 0.15 - 0.5) * 2; // 1 = 沟脊中心
+    const hi = vnoise2(x * 7.1 - seed * 0.9, z * 7.1 + seed * 1.7) * 0.6
+             + vnoise2(y * 8.3 + seed * 0.4, (x - z) * 6.9) * 0.4;
+    return { lo: lo - 0.5, ridge: ridge - 0.5, hi: hi - 0.5 };
+  };
+
+  // ── 深凹陷窝洞（漏）：方向 + 角半径 + 深度，多处 ──
+  const pocketCount = holes > 0 ? 5 + Math.floor(rnd() * 4) : 6 + Math.floor(rnd() * 5);
+  const pockets = [];
+  for (let i = 0; i < pocketCount; i++) {
+    const u = rnd() * 2 - 1;
+    const th = rnd() * TAU;
+    const sr = Math.sqrt(Math.max(0, 1 - u * u));
+    pockets.push({
+      x: sr * Math.cos(th), y: u, z: sr * Math.sin(th),
+      r: 0.36 + rnd() * 0.34,
+      depth: 0.20 + rnd() * 0.22,
+    });
+  }
+
+  // ── 基础几何 ──
+  let geo;
+  const holeSpecs = [];
+  if (holes > 0) {
+    // 大石：holes 个环面竖向叠合。环面默认环在 XY 平面、孔轴沿 Z（水平）；
+    // rotateY 让孔轴在水平面内转向随机朝向；竖向错动叠合、孔轴互异 → 多方向透空孔眼。
+    const baseR = 0.55 + rnd() * 0.08;
+    const ringDefs = [];
+    for (let i = 0; i < holes; i++) {
+      const scale = 1 - i * 0.18;
+      const R = baseR * scale;
+      const r = R * (0.46 + rnd() * 0.08);
+      ringDefs.push({ R, r });
+    }
+    const parts = [];
+    let cy = ringDefs[0].R + ringDefs[0].r; // 第一环底部贴地
+    for (let i = 0; i < holes; i++) {
+      const { R, r } = ringDefs[i];
+      const tg = new THREE.TorusGeometry(R, r, 24, 48);
+      const ang = rnd() * TAU;
+      tg.rotateY(ang);
+      tg.translate(0, cy, 0);
+      holeSpecs.push({
+        cy,
+        ax: Math.sin(ang), ay: 0, az: Math.cos(ang),
+        clearR: R - r,
+        reach: R + 0.5,
+      });
+      parts.push(tg);
+      if (i + 1 < holes) {
+        const nx = ringDefs[i + 1];
+        // 上一环孔口之上、又与上一环顶部叠合成整体：cy' = cy + C_i + O_{i+1} + margin
+        cy = cy + (R - r) + (nx.R + nx.r) + 0.05;
+      }
+    }
+    geo = mergeGeos(parts, false);
+  } else {
+    // 小石：实体 icosahedron（皱褶更深由下方噪声保证）
+    geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 4));
+  }
+
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+
+  // ── 皱褶位移（沿法线）：中频脊状幅度加大；环面石收紧防孔壁翻折 ──
+  const dispScale = holes > 0 ? 0.5 : 1.0;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    nrm.fromBufferAttribute(nor, i).normalize();
+    const w = wrinkleAt(v.x, v.y, v.z);
+    const disp = (w.lo * 0.32 + w.ridge * 0.40 + w.hi * 0.13) * dispScale;
+    v.addScaledVector(nrm, disp);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+
+  // ── 深凹陷窝洞：沿"指向质心"方向内压，并记录凹陷量供雪壳/压暗 ──
+  geo.computeBoundingBox();
+  let bb = geo.boundingBox;
+  const ccx = (bb.min.x + bb.max.x) / 2;
+  const ccy = (bb.min.y + bb.max.y) / 2;
+  const ccz = (bb.min.z + bb.max.z) / 2;
+  const cav = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const dx = v.x - ccx, dy = v.y - ccy, dz = v.z - ccz;
+    const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    const nx = dx / len, ny = dy / len, nz = dz / len;
+    let amt = 0;
+    for (let pi = 0; pi < pockets.length; pi++) {
+      const p = pockets[pi];
+      const d = nx * p.x + ny * p.y + nz * p.z;
+      if (d > 0) {
+        const ang = Math.acos(Math.min(1, d));
+        if (ang < p.r) {
+          const t = 1 - ang / p.r;
+          const k = t * t * (3 - 2 * t);
+          amt = Math.max(amt, k * p.depth);
+        }
+      }
+    }
+    cav[i] = amt;
+    if (amt > 0.001) pos.setXYZ(i, v.x - nx * amt, v.y - ny * amt, v.z - nz * amt);
+  }
+
+  // ── 孔洞保通：把侵入孔口的顶点推回孔壁外，确保透空孔眼真实可见 ──
+  for (let hi = 0; hi < holeSpecs.length; hi++) {
+    const h = holeSpecs[hi];
+    const minR = h.clearR * 0.7;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const rx = v.x, ry = v.y - h.cy, rz = v.z; // 孔心在 (0, cy, 0)
+      if (rx * rx + ry * ry + rz * rz > h.reach * h.reach) continue;
+      const along = rx * h.ax + ry * h.ay + rz * h.az;
+      const px = rx - h.ax * along, py = ry - h.ay * along, pz = rz - h.az * along;
+      const dPerp = Math.sqrt(px * px + py * py + pz * pz);
+      if (dPerp < minR && dPerp > 1e-6) {
+        const push = (minR - dPerp) / dPerp;
+        pos.setXYZ(i, v.x + px * push, v.y + py * push, v.z + pz * push);
+      }
+    }
+  }
+
+  // ── 全局塑形：竖向拉伸（瘦）→ 平移落地 → 束腰 + 底部外展（生根）──
+  const sv = 1 + (stretch - 1) * 0.5;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) * sv);
+  geo.computeBoundingBox();
+  bb = geo.boundingBox;
+  const H = bb.max.y - bb.min.y;
+  geo.translate(0, -bb.min.y, 0);
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getY(i) / H;
+    let f = 1 - waist * 0.5 * Math.exp(-(((t - 0.45) / 0.30) ** 2));
+    if (t < flareFrom) f *= 1 + (flareFrom - t) * flareK * 0.7;
+    pos.setX(i, pos.getX(i) * f);
+    pos.setZ(i, pos.getZ(i) * f);
+  }
+
+  geo.computeVertexNormals();
+
+  // ── 基础灰阶顶点色 + 皱褶明暗底子 + 窝洞压暗（与 recolorByWater 衔接）──
+  const colors = new Float32Array(pos.count * 3);
+  const mottle = new Float32Array(pos.count);
+  const base = new THREE.Color(0x9d968a);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55
+            + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;
+    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);
+    mottle[i] = k * (1 - cav[i] * 0.65);
+    c.copy(base).multiplyScalar(mottle[i]);
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.userData.mottle = mottle;
+  geo.userData.cavity = cav;
+  geo.userData.height = H;
+  geo.userData.taihuV3 = true;
+  return geo;
+}
+
+// ── 回滚开关：太湖石 V4（监工最高优先级：隐式场 SDF 元球融合 + 元胞侵蚀 + 等值面提取，真贯穿孔）──
+// TAIHU_V4 = true  → SDF 隐式场：元球多项式平滑融合成瘦长石形（瘦）；水平球链 Subtract 出真实拓扑
+//                    贯穿孔洞（漏/透，多视角可见透空，非环面拼凑、非贴图暗斑）；阈值化高频噪声做
+//                    元胞侵蚀出窝洞沟壑（皱/漏）；Surface Nets（marching cubes 同族对偶等值面法）
+//                    提取网格，绕向由有向体积自检校正。
+// TAIHU_V4 = false → 回到 V3（环面叠合）/ V2 / V1，一键回滚。
+const TAIHU_V4 = true;
+
+// ── 回滚开关：太湖石 V4 加宽 + UV + 大孔（监工：石体加宽到 1.7~2.0、逐顶点补 uv 让斧劈皴贴图显笔触、加大贯穿孔）──
+// TAIHU_V4_FIX = true  → 塑形后把 x/z 展幅归一到 TAIHU_V4_WIDTH；贯穿孔半径/跨度加大保证多视角透空；逐顶点补 box 投影 uv。
+// TAIHU_V4_FIX = false → V4 回到原窄体（x/z≈0.8）且不带 uv（map 采样成黑，仅紧急回滚）。
+const TAIHU_V4_FIX = true;
+const TAIHU_V4_WIDTH = 1.85; // 目标 x/z 展幅（监工要求 1.7~2.0，取中值）
+const ROCK_UV_SCALE = 0.55;  // 世界单位 → UV：斧劈皴笔触按 ~1.8m 一循环平铺，笔画清晰不拉伸
+
+/** Surface Nets 等值面提取（marching cubes 同族对偶法，无需查表）：
+ *  grid —— (N+1)³ 标量场，索引 x + y*S + z*S*S（S=N+1），负值在形内
+ *  N    —— 每维胞数
+ *  返回 { positions: Float32Array（格点坐标）, indices: number[]（已校正绕向）} */
+function surfaceNetsExtract(grid, N) {
+  const S = N + 1, SS = S * S;
+  const positions = [];
+  const indices = [];
+  const vmap = new Int32Array(N * N * N).fill(-1);
+  const gidx = (x, y, z) => x + y * S + z * SS;
+  // 胞内 12 条棱的端点角标（角标 i 的坐标 = (i&1, (i>>1)&1, (i>>2)&1)）
+  const E = [
+    0, 1, 2, 3, 4, 5, 6, 7,
+    0, 2, 4, 6, 1, 3, 5, 7,
+    0, 4, 1, 5, 2, 6, 3, 7,
+  ];
+
+  // ① 逐胞顶点：有符号变化 → 12 棱交点均值
+  const corner = new Float32Array(8);
+  for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let neg = false, pos = false;
+    for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const val = grid[gidx(x + dx, y + dy, z + dz)];
+      corner[dx + dy * 2 + dz * 4] = val;
+      if (val < 0) neg = true; else pos = true;
+    }
+    if (!neg || !pos) continue;
+    let px = 0, py = 0, pz = 0, cnt = 0;
+    for (let e = 0; e < 12; e++) {
+      const a = E[e * 2], b = E[e * 2 + 1];
+      const ax = a & 1, ay = (a >> 1) & 1, az = (a >> 2) & 1;
+      const bx = b & 1, by = (b >> 1) & 1, bz = (b >> 2) & 1;
+      const v0 = corner[a], v1 = corner[b];
+      if ((v0 < 0) === (v1 < 0)) continue;
+      const t = v0 / (v0 - v1);
+      px += ax + t * (bx - ax);
+      py += ay + t * (by - ay);
+      pz += az + t * (bz - az);
+      cnt++;
+    }
+    if (!cnt) continue;
+    vmap[x + y * N + z * N * N] = positions.length / 3;
+    positions.push(x + px / cnt, y + py / cnt, z + pz / cnt);
+  }
+
+  // ② 逐格棱建 quad：符号变化棱 → 4 邻胞顶点；绕向随"内→外"方向校正
+  const cellV = (cx, cy, cz) =>
+    (cx < 0 || cy < 0 || cz < 0 || cx >= N || cy >= N || cz >= N)
+      ? -1 : vmap[cx + cy * N + cz * N * N];
+  const addQuad = (a, b, c, d, flip) => {
+    if (a < 0 || b < 0 || c < 0 || d < 0) return;
+    if (flip) indices.push(a, c, b, a, d, c);
+    else indices.push(a, b, c, a, c, d);
+  };
+
+  for (let z = 0; z <= N; z++) for (let y = 0; y <= N; y++) for (let x = 0; x < N; x++) {
+    const v0 = grid[gidx(x, y, z)], v1 = grid[gidx(x + 1, y, z)];
+    if ((v0 < 0) !== (v1 < 0)) {
+      addQuad(cellV(x, y - 1, z - 1), cellV(x, y, z - 1), cellV(x, y, z), cellV(x, y - 1, z), v1 < 0);
+    }
+  }
+  for (let z = 0; z <= N; z++) for (let x = 0; x <= N; x++) for (let y = 0; y < N; y++) {
+    const v0 = grid[gidx(x, y, z)], v1 = grid[gidx(x, y + 1, z)];
+    if ((v0 < 0) !== (v1 < 0)) {
+      addQuad(cellV(x - 1, y, z - 1), cellV(x - 1, y, z), cellV(x, y, z), cellV(x, y, z - 1), v1 < 0);
+    }
+  }
+  for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) for (let z = 0; z < N; z++) {
+    const v0 = grid[gidx(x, y, z)], v1 = grid[gidx(x, y, z + 1)];
+    if ((v0 < 0) !== (v1 < 0)) {
+      addQuad(cellV(x, y - 1, z), cellV(x, y, z), cellV(x - 1, y, z), cellV(x - 1, y - 1, z), v1 < 0);
+    }
+  }
+
+  // ③ 绕向自检：闭合网格有向体积为正（外法线朝外）；为负整体翻转
+  let vol = 0;
+  const P = positions;
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i] * 3, b = indices[i + 1] * 3, c = indices[i + 2] * 3;
+    vol += P[a] * (P[b + 1] * P[c + 2] - P[b + 2] * P[c + 1])
+         - P[a + 1] * (P[b] * P[c + 2] - P[b + 2] * P[c])
+         + P[a + 2] * (P[b] * P[c + 1] - P[b + 1] * P[c]);
+  }
+  if (vol < 0) {
+    for (let i = 0; i < indices.length; i += 3) {
+      const t = indices[i + 1]; indices[i + 1] = indices[i + 2]; indices[i + 2] = t;
+    }
+  }
+
+  return { positions: new Float32Array(positions), indices };
+}
+
+/** 太湖石 V4：SDF 元球融合 + 元胞侵蚀 + Surface Nets 等值面提取。
+ *  瘦：竖向元球链平滑融合；皱：多频脊状噪声；漏/透：球链 Subtract 真贯穿孔；
+ *  窝洞：表面小球 Subtract + 阈值化噪声元胞侵蚀。产出与 recolorByWater / snowCrust 全兼容。
+ *  topSoft/flatK 在 V4 由元球链半径递变自然实现，参数保留以兼容调用签名。 */
+function taihuGeometryV4(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {
+  const rnd = makeRandom((Math.floor(seed * 997) + 29) >>> 0);
+
+  // ── 元球链（瘦）：竖向叠合 5~7 球，半径递变、轴线微弯 ──
+  const balls = [];
+  const ballCount = 5 + Math.floor(rnd() * 3);
+  let by = 0.14;
+  const baseR = TAIHU_V4_FIX ? 0.50 + rnd() * 0.14 : 0.40 + rnd() * 0.10;
+  let ax = 0, az = 0;
+  for (let i = 0; i < ballCount; i++) {
+    const t = ballCount > 1 ? i / (ballCount - 1) : 0;
+    const r = baseR * (1 - t * 0.30) * (0.82 + rnd() * 0.36);
+    ax += (rnd() - 0.5) * 0.06;
+    az += (rnd() - 0.5) * 0.06;
+    balls.push({ x: ax, y: by, z: az, r });
+    by += r * (0.95 + rnd() * 0.45);
+  }
+  const stoneTop = by;
+
+  // ── 真贯穿孔（漏/透）：水平/斜向球链，Subtract 出真实拓扑孔洞 ──
+  // 监工修订（TAIHU_V4_THROUGH）自查：Subtract 在元球融合之后执行，孔不会被填回；原孔偏小
+  // （半径0.13~0.31）且孔位偏低（20%~65%），近景看不透。现加大孔径、孔位移中上部、跨度加长到
+  // 3.0（远超石体半径，孔口必落在石体内横向贯穿）、球链加密到 8 段保证连续成管。
+  const tunnels = [];
+  for (let i = 0; i < holes; i++) {
+    const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);
+    const ang = rnd() * Math.PI * 2;
+    const dx = Math.cos(ang), dz = Math.sin(ang);
+    const tr = TAIHU_V4_THROUGH ? 0.34 + rnd() * 0.16
+             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);
+    const spheres = [];
+    const steps = TAIHU_V4_THROUGH ? 8 : 6;
+    const span = TAIHU_V4_THROUGH ? 3.0 : (TAIHU_V4_FIX ? 2.6 : 1.6);
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps;
+      spheres.push({
+        x: dx * (t - 0.5) * span + (rnd() - 0.5) * 0.05,
+        y: hy + (rnd() - 0.5) * 0.05 + Math.sin(t * Math.PI) * (rnd() - 0.5) * 0.14,
+        z: dz * (t - 0.5) * span + (rnd() - 0.5) * 0.05,
+        r: tr * (0.82 + rnd() * 0.36),
+      });
+    }
+    tunnels.push({ spheres, k: 0.08 });
+  }
+
+  // ── 窝洞（漏）：贴元球表面小球 Subtract ──
+  const pockets = [];
+  const pocketCount = 7 + Math.floor(rnd() * 6);
+  for (let i = 0; i < pocketCount; i++) {
+    const b = balls[Math.floor(rnd() * balls.length)];
+    const u = rnd() * 2 - 1;
+    const th = rnd() * Math.PI * 2;
+    const sr = Math.sqrt(Math.max(0, 1 - u * u));
+    pockets.push({
+      x: b.x + sr * Math.cos(th) * b.r * 0.92,
+      y: b.y + u * b.r * 0.92,
+      z: b.z + sr * Math.sin(th) * b.r * 0.92,
+      r: TAIHU_V4_FIX ? 0.09 + rnd() * 0.13 : 0.07 + rnd() * 0.10,
+    });
+  }
+
+  // ── 包围盒（SDF 早退 + 网格范围）──
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const b of balls) {
+    minX = Math.min(minX, b.x - b.r); maxX = Math.max(maxX, b.x + b.r);
+    minY = Math.min(minY, b.y - b.r); maxY = Math.max(maxY, b.y + b.r);
+    minZ = Math.min(minZ, b.z - b.r); maxZ = Math.max(maxZ, b.z + b.r);
+  }
+  const pad = 0.30; // 噪声外扩 + 网格留白，保证等值面不触网格边
+  minX -= pad; maxX += pad; minY -= pad; maxY += pad; minZ -= pad; maxZ += pad;
+
+  // ── SDF 求值 ──
+  const sdf = (x, y, z) => {
+    const ex = Math.max(minX - x, 0, x - maxX);
+    const ey = Math.max(minY - y, 0, y - maxY);
+    const ez = Math.max(minZ - z, 0, z - maxZ);
+    const eD = Math.sqrt(ex * ex + ey * ey + ez * ez);
+    if (eD > 0.24) return eD; // 远离场：平滑融合不受影响
+
+    // 元球平滑融合（瘦）
+    let d = 1e9;
+    for (let i = 0; i < balls.length; i++) {
+      const b = balls[i];
+      const dx = x - b.x, dy = y - b.y, dz = z - b.z;
+      d = sminF(d, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.r, 0.16);
+    }
+    // 贯穿孔 Subtract（漏/透）
+    for (let i = 0; i < tunnels.length; i++) {
+      const tn = tunnels[i];
+      let dh = 1e9;
+      for (let j = 0; j < tn.spheres.length; j++) {
+        const s = tn.spheres[j];
+        const dx = x - s.x, dy = y - s.y, dz = z - s.z;
+        dh = sminF(dh, Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, tn.k);
+      }
+      d = smaxF(d, -dh, 0.10);
+    }
+    // 窝洞 Subtract（漏）
+    for (let i = 0; i < pockets.length; i++) {
+      const p = pockets[i];
+      const dx = x - p.x, dy = y - p.y, dz = z - p.z;
+      d = smaxF(d, -(Math.sqrt(dx * dx + dy * dy + dz * dz) - p.r), 0.07);
+    }
+    // 皱：多频脊状噪声沟壑
+    d += (vnoise3(x * 3.1 + seed, y * 3.1, z * 3.1 - seed * 0.7) - 0.5) * 0.075;
+    d += (vnoise3(x * 7.3 - seed * 1.3, y * 7.3 + seed * 0.5, z * 7.3) - 0.5) * 0.032;
+    // 元胞侵蚀：阈值化高频噪声 → 胞状凹坑（只侵蚀噪声高处，保留结构）
+    const cn = vnoise3(x * 5.7 + seed * 1.9, y * 5.7 - seed, z * 5.7 + seed * 0.6);
+    if (cn > 0.56) d += (cn - 0.56) * 0.30;
+    return d;
+  };
+
+  // ── 网格求值：大石（有孔）加密以承载真透空孔，小石 28³ ──
+  // TAIHU_V4_THROUGH：有孔石 40³→48³，孔径在格点上采样更足，Surface Nets 不被离散化糊死。
+  const N = holes > 0 ? (TAIHU_V4_THROUGH ? 48 : 40) : 28;
+  const S = N + 1;
+  const spanX = maxX - minX, spanY = maxY - minY, spanZ = maxZ - minZ;
+  const maxSpan = Math.max(spanX, spanY, spanZ);
+  const step = maxSpan / N;
+  const ox = minX - (maxSpan - spanX) / 2;
+  const oy = minY - (maxSpan - spanY) / 2;
+  const oz = minZ - (maxSpan - spanZ) / 2;
+  const grid = new Float32Array(S * S * S);
+  for (let z = 0; z < S; z++) {
+    const wz = oz + z * step;
+    for (let y = 0; y < S; y++) {
+      const wy = oy + y * step;
+      const row = y * S + z * S * S;
+      for (let x = 0; x < S; x++) grid[row + x] = sdf(ox + x * step, wy, wz);
+    }
+  }
+
+  // ── 等值面提取 ──
+  const { positions: gridPos, indices } = surfaceNetsExtract(grid, N);
+  if (!gridPos.length || !indices.length) {
+    return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK }); // 退化兜底
+  }
+
+  // ── 格点坐标 → 世界坐标 + 窝洞凹陷量 ──
+  const vCount = gridPos.length / 3;
+  const posAttr = new Float32Array(gridPos.length);
+  const cav = new Float32Array(vCount);
+  for (let i = 0; i < vCount; i++) {
+    const wx = ox + gridPos[i * 3] * step;
+    const wy = oy + gridPos[i * 3 + 1] * step;
+    const wz = oz + gridPos[i * 3 + 2] * step;
+    posAttr[i * 3] = wx; posAttr[i * 3 + 1] = wy; posAttr[i * 3 + 2] = wz;
+    let cavAmt = 0;
+    for (let pi = 0; pi < pockets.length; pi++) {
+      const p = pockets[pi];
+      const dx = wx - p.x, dy = wy - p.y, dz = wz - p.z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < p.r * 2.4) cavAmt = Math.max(cavAmt, 1 - d / (p.r * 2.4));
+    }
+    cav[i] = cavAmt;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(posAttr, 3));
+  geo.setIndex(indices);
+
+  // ── 全局塑形：竖向拉伸（瘦）→ 落地 → 束腰 + 底部外展（生根）──
+  const pos = geo.attributes.position;
+  const sv = 1 + (stretch - 1) * 0.5;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) * sv);
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const H = bb.max.y - bb.min.y;
+  geo.translate(0, -bb.min.y, 0);
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getY(i) / H;
+    let f = 1 - waist * 0.5 * Math.exp(-(((t - 0.45) / 0.30) ** 2));
+    if (t < flareFrom) f *= 1 + (flareFrom - t) * flareK * 0.7;
+    pos.setX(i, pos.getX(i) * f);
+    pos.setZ(i, pos.getZ(i) * f);
+  }
+  // ── 加宽石体（监工：x/z 展幅归一到 1.7~2.0，瘦而不作细柱）──
+  if (TAIHU_V4_FIX) {
+    geo.computeBoundingBox();
+    const wb = geo.boundingBox;
+    const extMax = Math.max(wb.max.x - wb.min.x, wb.max.z - wb.min.z);
+    if (extMax > 1e-6) {
+      const wk = TAIHU_V4_WIDTH / extMax;
+      const wcx = (wb.min.x + wb.max.x) / 2;
+      const wcz = (wb.min.z + wb.max.z) / 2;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setX(i, wcx + (pos.getX(i) - wcx) * wk);
+        pos.setZ(i, wcz + (pos.getZ(i) - wcz) * wk);
+      }
+    }
+  }
+  geo.computeVertexNormals();
+
+  // ── UV：box 投影（按主导法线轴选投影面）+ 世界尺度平铺 ──
+  // V4 由 Surface Nets 生成，原本只有 position/color/normal、缺 uv → rockMat 的 map 采样成黑。
+  // 逐顶点补 uv：取主导法线轴对应投影面，坐标乘 ROCK_UV_SCALE，配合贴图 RepeatWrapping 平铺出斧劈皴笔触。
+  {
+    const norA = geo.attributes.normal;
+    const uvArr = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      const nx = norA.getX(i), ny = norA.getY(i), nz = norA.getZ(i);
+      const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+      const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+      let u, v;
+      if (ax >= ay && ax >= az) { u = pz; v = py; }  // ±X 面投 ZY
+      else if (ay >= az)        { u = px; v = pz; }  // ±Y 面投 XZ
+      else                      { u = px; v = py; }  // ±Z 面投 XY
+      uvArr[i * 2] = u * ROCK_UV_SCALE;
+      uvArr[i * 2 + 1] = v * ROCK_UV_SCALE;
+    }
+    geo.setAttribute("uv", new THREE.BufferAttribute(uvArr, 2));
+  }
+
+  // ── 基础灰阶顶点色 + 皱褶明暗 + 窝洞压暗（切面墨边底子）──
+  const colors = new Float32Array(pos.count * 3);
+  const mottle = new Float32Array(pos.count);
+  const base = new THREE.Color(0x9d968a);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const nz = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55
+            + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;
+    const k = THREE.MathUtils.clamp(0.84 + nz * 0.3, 0.8, 1.14);
+    mottle[i] = k * (1 - cav[i] * 0.72); // 窝洞压暗加深 → 切面墨边
+    c.copy(base).multiplyScalar(mottle[i]);
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.userData.mottle = mottle;
+  geo.userData.cavity = cav;
+  geo.userData.height = H;
+  geo.userData.taihuV4 = true;
+  return geo;
+}
+
+// ── 地面材质：湿度分带 + 干雪晶光（回滚开关）──
+// GROUND_WET_SHADER = true  → 顶点 attribute aWet 驱动 roughness/暗部，干雪区叠加视角相关晶光闪点
+// GROUND_WET_SHADER = false → 完全回到原始行为：全场常量 roughness 0.95、二值湿土顶点色、无闪点、无注入
+const GROUND_WET_SHADER = true;
+const GROUND_ROUGH_DRY = 0.92;    // 干雪：冰晶集合体，仍是哑光粉墙级
+const GROUND_ROUGH_WET = 0.38;    // 涧边湿土：含水，粗糙度掉到镜面级
+const GROUND_WET_DARK = 0.66;     // 湿土反照率压暗（略偏冷）
+const GROUND_SPARKLE_SCALE = 9.0;     // 晶粒划格密度（1/世界单位），格边长 ≈ 0.11
+const GROUND_SPARKLE_POW = 48.0;      // 高光锐度（诊断卡建议 180；在 0.11 单位格距下 180 的立体角太窄，闪点会稀到不可见，故降到 48 并用阈值化保持"离散闪点"而非整片提亮）
+const GROUND_SPARKLE_DENSITY = 0.52;  // 晶粒出现率（step 阈值，越大越稀）
+const GROUND_SPARKLE_CAP = 0.5;       // 单像素附加辐射上限（控噪；雪面线性亮度已近 0.9，0.15 经 tonemap 后几乎不可见）
+const GROUND_SPARKLE_FAR = 60.0;      // 闪点距离淡出终点（远处格子小于一个像素 → 淡出抗闪）
+
+// ── 回滚开关：涧岸四段式色彩过渡（environment-5）──
+// true  → 水线泡沫白 → 湿石深 → 浸润带斑驳（湿土+苔绿）→ 干雪 四段连续过渡；
+//         地面网格加密至 300² 以承载 ~0.35m 级泡沫线；新增 aFoam 属性，地面 shader 在泡沫带跳过湿区压暗。
+// false → 完全回到上一代行为：150² 网格 + 连续湿度 lerp 湿土色（GROUND_WET_SHADER 分支原状）。
+const GROUND_SHORE_BANDS = true;
+const GROUND_SEG = GROUND_SHORE_BANDS ? 300 : 150;
+
+// ── 回滚开关：屏风式远山层叠（g1 合并进 g9；诊断 environment-1）──
+// FAR_RIDGES = true  → 在地台（RADIUS 58）之外补 3 圈竖向山脊幕布（62 / 86 / 112m），
+//                      由近及远色调由深到淡，撑起"近景水口—中景坡岸—远景淡山"的空气透视。
+// FAR_RIDGES = false → 一圈都不构建，画面与 g9 逐像素一致；运行时亦可 this.farRidges.visible = false。
+const FAR_RIDGES = true;
+// 圈层参数：r 半径 / segs 环向分段 / base 山脊基准高 / amp 脊线起伏 / seed 噪声种子 / tone 圈层色调
+// ── 回滚开关：远山 V2（监工：三层全部山峦起伏、不许平直顶边、层间错峰）──
+// FAR_RIDGE_V2 = true  → 脊线改多频叠加（低/中/高/细脊）+ 加大峰谷幅度 + ring.phase 层间错峰；
+// FAR_RIDGE_V2 = false → 原 g11 三层噪声脊线，一键回滚。
+const FAR_RIDGE_V2 = true;
+const FAR_RIDGE_RINGS = [
+  { r: 62, segs: 168, base: 8.0, amp: 5.0, seed: 3.1, tone: 0x74868f, phase: 0.0 },
+  { r: 86, segs: 184, base: 14.0, amp: 9.0, seed: 11.7, tone: 0x9aabb1, phase: 2.3 },
+  { r: 112, segs: 200, base: 22.0, amp: 14.0, seed: 27.3, tone: 0xc2c9c6, phase: 5.1 },
+];
+
+// ── 涧水材质：方向性天光反射 + 涧底深度分层（回滚开关）──
+// WATER_SKY_REFLECT = true  → uSkyTop/uSkyBottom 双色天穹，按 reflect(-V,N).y 插值，随昼夜/雪云联动
+//                         false → 两色恒等于原始 uSkyRef，画面与改动前完全一致
+// WATER_BED_DEPTH   = true  → 256² 涧底高程 DataTexture（与 groundHeight 同源），depth = 水面 - 涧底，
+//                             浅滩透底见卵石、深槽滤红端泛青碧
+//                         false → shader 内 uUseBed = 0 短路，退回原始 bank 横剖面近似
+// WATER_SORT_ORDER  = true  → 水面 renderOrder 5、石上雪壳 6，规避透明排序穿帮；false → 原始 2 / 0
+const WATER_SKY_REFLECT = true;
+const WATER_BED_DEPTH = true;
+const WATER_SORT_ORDER = true;
+const BED_TEX_SIZE = 256;   // 涧底高程图边长
+const BED_H_MIN = -4.0;     // 高程编码下限
+const BED_H_SPAN = 8.0;     // 编码量程（覆盖 [-4,4]；16bit 定点 → 分辨率 1.2e-4）
+
+// ── 回滚开关：水面顶点位移（environment-7）──
+// WATER_WAVE_DISPLACE = true  → vertexShader 用 3 组方向正弦（Gerstner 简化）真实抬升水面，
+//                               解析偏导求法线取代常量法线；fragment 追加岸线泡沫带与急流白帽；
+//                               ribbon 横向加密为 M 列，uv.v 改为累计弧长 / WATER_UV_METERS。
+// WATER_WAVE_DISPLACE = false → uWaveAmp = 0：位移、波形法线、白帽、岸带泡沫全部归零，
+//                               画面与"平面水 + 仅 UV 滚动"的基线逐像素一致。
+// 运行时回滚（无需改代码）：env.waterUniforms.uWaveAmp.value = 0;
+const WATER_WAVE_DISPLACE = true;
+const WATER_WAVE_GAIN = 0.7;    // 波幅总增益（窄处急浪 / 宽处近镜面的强度基准）
+const WATER_FOAM_W = 0.55;      // 岸线泡沫带世界宽度（米）：窄处与宽处等宽，不随涧宽拉伸
+const WATER_UV_METERS = 2.0;    // uv.v 每单位对应的弧长（米）
+
+// ── 回滚开关：水面相位 mod 归一化（修水波纹随运行时间累积变细碎）──
+// WATER_PHASE_WRAP = true  → 相位/噪声坐标做 mod 回绕：hash 输入、顶点波 sin 相位、flow 时间项
+//                            均不再随 uTime 无界增长，float32 精度不退化，波长/主频恒定。
+// WATER_PHASE_WRAP = false → 原始行为：uTime 无界增长进入 sin/hash（回滚，画面随时间退化）。
+const WATER_PHASE_WRAP = true;
+const WATER_PHASE_PERIOD = 6283.1853; // ≈1000×2π：sin 相位回绕周期（顶点波，回绕处无缝）
+const WATER_NOISE_PERIOD = 256.0;     // hash/flow 回绕周期：sin 参数 ≤256×438.8≈1.1e5，精度安全
+// 注：256 同时是 rip() 两档噪声（×5、×11）在 hash 空间的整周期倍数，flow 按 256 回绕主波纹无缝。
+
+// 水面天穹配色（与 shader 内手调常量同处线性直出空间，不做 sRGB 转换）：夜 → 昼 → 昏 → 雪
+const SKY_NIGHT_TOP = [0.085, 0.115, 0.185];
+const SKY_NIGHT_BOT = [0.165, 0.195, 0.265];
+const SKY_DAY_TOP = [0.640, 0.750, 0.850];
+const SKY_DAY_BOT = [0.930, 0.880, 0.760];
+const SKY_DUSK_TOP = [0.360, 0.330, 0.470];
+const SKY_DUSK_BOT = [0.990, 0.590, 0.330];
+const SKY_SNOW_TOP = [0.760, 0.840, 0.895];
+const SKY_SNOW_BOT = [0.855, 0.895, 0.925];
+
+// 湿度场：涧边主湿带（越近涧心越湿）× 低洼项（h 越低越湿）。0 = 干雪，1 = 饱和湿土
+function _wetnessAt(q, h) {
+  const band = 1 - THREE.MathUtils.smoothstep(q.d, q.halfW + 0.2, q.halfW + 3.0);
+  if (band <= 0) return 0;
+  const low = 1 - THREE.MathUtils.smoothstep(h, q.elev - 0.3, q.elev + 0.85);
+  return THREE.MathUtils.clamp(band * (0.72 + 0.28 * low), 0, 1);
+}
+
+// 太湖石：瘦、皱、束腰 —— 多频皱褶位移 + 竖向拉伸；顶点色顶深（岩坚）底浅
+// opts: stretch 竖向拉伸；flareK/flareFrom 底部外展强度与起点（小石底粗）；
+//       waist 束腰内收量；topSoft/flatK 尖峰软封顶（大圆润顶，不刺天）
+// 【environment-6 修订】上面注释里的"顶点色顶深底浅"已作废：那是把"岩石受风化"的逻辑套到溪石上，
+//   溪涧石恰恰相反——近水段常年潮湿色深发黑附苔，顶部干燥覆雪更浅更冷。
+//   本函数只出中性灰底子，湿度三段色改由 recolorByWater() 在摆放变换落定后按世界高度重算。
+function taihuGeometry(seed, { stretch = 1.75, flareK = 0.35, flareFrom = 0.6, waist = 0.32, topSoft = 1.25, flatK = 0.35, holes = 0 } = {}) {
+  if (TAIHU_V4) return taihuGeometryV4(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });
+  if (TAIHU_V3) return taihuGeometryV3(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK, holes });
+  if (TAIHU_V2) return taihuGeometryV2(seed, { stretch, flareK, flareFrom, waist, topSoft, flatK });
+  let geo = BufferGeometryUtils.mergeVertices(new THREE.IcosahedronGeometry(1, 3));
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const n = v.clone().normalize();
+    // 皱：多频正弦叠出窝纹（太湖石的"皱"）
+    const w =
+      0.30 * Math.sin(n.x * 5.3 + seed) * Math.sin(n.y * 4.1 + seed * 1.7) * Math.sin(n.z * 4.7 + seed * 0.6) +
+      0.18 * Math.sin(n.x * 11.1 + n.y * 8.3 + seed * 2.1) +
+      0.10 * Math.sin(n.z * 17.3 + n.x * 13.7 + seed * 3.7);
+    const r = 1 + w;
+    // 瘦：竖向拉伸；束腰内收、顶略削、底部外展
+    let y = n.y * r * stretch;
+    if (y > topSoft) y = topSoft + (y - topSoft) * flatK; // 尖峰软封顶：锐尖压成圆顶
+    const waistF = 1 - waist * Math.exp(-((n.y / 0.45) ** 2));
+    const topPinch = n.y > 0.55 ? 1 - (n.y - 0.55) * 0.5 : 1;
+    const baseFlare = n.y < -flareFrom ? 1 + (-n.y - flareFrom) * flareK : 1;
+    const xz = r * waistF * topPinch * baseFlare;
+    pos.setXYZ(i, n.x * xz, y, n.z * xz);
+  }
+  geo.computeVertexNormals();
+  // ── 基础灰阶顶点色（与贴图相乘）──
+  // environment-6：删掉原"顶深底浅"渐变（顶 0x4a3b2a / 近地 0xe8ddca 的 lerp）——
+  // 它给每块石头刷了一层"倒过来的脏"，水线感全丢。这里只留中性石灰 + 噪声斑驳作明暗底子，
+  // 湿/干/雪三段色由 recolorByWater() 在摆放后按世界高度重算。
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const colors = new Float32Array(pos.count * 3);
+  const mottle = new Float32Array(pos.count);
+  const base = new THREE.Color(0x9d968a); // 中性石灰：不偏暖不偏冷，定调交给 recolorByWater
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const n = vnoise2(px * 2.9 + seed, pz * 2.9) * 0.55
+            + vnoise2(py * 3.7 - seed, (px + pz) * 1.9) * 0.45;
+    const k = THREE.MathUtils.clamp(0.84 + n * 0.3, 0.8, 1.14); // 皱褶明暗底子 0.80~1.14
+    mottle[i] = k;
+    c.copy(base).multiplyScalar(k);
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.userData.mottle = mottle; // 供 recolorByWater 复用同一套明暗底子
+  geo.translate(0, -bb.min.y, 0); // 底面落到 y=0，摆放同竹子
+  geo.userData.height = bb.max.y - bb.min.y;
+  return geo;
+}
+
+// 顺山石面的积雪壳：取顶部朝上的三角面，沿法线微微抬出；覆盖高度随机
+function snowCrust(geo, rand) {
+  const pos = geo.attributes.position, nor = geo.attributes.normal, idx = geo.index;
+  const H = geo.userData.height;
+  const cav = geo.userData.cavity; // V2/V3 孔洞凹陷量（V1 为 undefined）
+  const smoothRock = TAIHU_V2 || geo.userData.taihuV3 || geo.userData.taihuV4; // V2/V3/V4：圆润平滑 + 缓坡/凹处积雪
+  const y0 = smoothRock ? H * (0.62 + rand() * 0.16) : H * (0.55 + rand() * 0.2); // V2/V3 抬高雪线，只覆顶部 22~38%
+  geo.userData.snowFrac = y0 / H;       // 记下雪壳起始高度占比：recolorByWater 据此对齐顶点雪色，避免双重白打架
+  const ok = new Uint8Array(pos.count);
+  const verts = pos.array.slice();
+  const nors = nor.array;
+  for (let i = 0; i < pos.count; i++) {
+    const y = verts[i * 3 + 1], ny = nors[i * 3 + 1];
+    let snow;
+    if (smoothRock) {
+      const px = verts[i * 3], pz = verts[i * 3 + 2];
+      // 边缘噪声：打直雪线，雪边自然过渡，不整块白顶
+      const edgeN = vnoise2(px * 2.1 + 5.0, pz * 2.1 - 3.0) * 0.55
+                  + vnoise2(y * 3.3, px - pz) * 0.45;
+      const yEff = y0 + (edgeN - 0.5) * H * 0.38;
+      const gentle = ny > 0.55 && y > yEff;                        // 朝上缓坡：雪落即积
+      const pocket = cav && cav[i] > 0.3 && ny > 0.3 && y > y0 * 0.8; // 凹处积雪（漏/透凹槽）
+      snow = gentle || pocket;
+    } else {
+      snow = y > y0 && ny > 0.35;
+    }
+    if (snow) {
+      ok[i] = 1;
+      const lift = smoothRock ? 0.03 : 0.035;
+      verts[i * 3] += nors[i * 3] * lift;
+      verts[i * 3 + 1] += nors[i * 3 + 1] * lift;
+      verts[i * 3 + 2] += nors[i * 3 + 2] * lift;
+    }
+  }
+  const tris = [];
+  for (let t = 0; t < idx.count; t += 3) {
+    const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2);
+    if (ok[a] && ok[b] && ok[c]) tris.push(a, b, c);
+  }
+  if (!tris.length) { geo.userData.snowFrac = null; return null; }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+  sg.setIndex(tris);
+  sg.computeVertexNormals();
+  return sg;
+}
+
+// ---------- 场景环境 ----------
+export class Environment {
+  constructor(scene, config, physics = null) {
+    this.scene = scene;
+    this.config = config;
+    this.physics = physics;
+    this.time = 0;
+    this._footRippleIdx = 0;
+    this._buildSkyAndLight();
+    this._buildFarRidges(); // 屏风式远山层叠（回滚开关 FAR_RIDGES；删本行即回 g9）
+    this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样
+    this._buildGround();
+    this._buildRocks();   // 先立石：溪涧波纹要绕石衍射
+    this._buildStream();
+    this._buildSnowfall();
+    this._buildRain();
+  }
+
+  _buildSkyAndLight() {
+    const { mist, goldBackground } = this.config.scene;
+    // 金笺纸底色（屏风贴金箔的暖调）
+    const paper = goldBackground ? new THREE.Color(0xe7d9b4) : new THREE.Color(0xdfe4e6);
+    this.scene.background = paper;
+    this.scene.fog = new THREE.FogExp2(paper, 0.008 + mist * 0.02);
+
+    // 暖色主光（如晨光透过纸背）+ 冷色天光补
+    const sun = new THREE.DirectionalLight(0xffe8c4, 1.9);
+    sun.position.set(-24, 30, -14);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
+    sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+    sun.shadow.camera.far = 120;
+    sun.shadow.bias = -0.0008;
+    this.scene.add(sun);
+    this.sun = sun;
+
+    const skyFill = new THREE.HemisphereLight(0xdde6ea, 0xb9a98a, 0.85);
+    this.scene.add(skyFill);
+    this.skyFill = skyFill;
+
+    const rim = new THREE.DirectionalLight(0xcfe0e8, 0.5); // 冷轮廓光，拉开雪竹层次
+    rim.position.set(20, 12, 24);
+    this.scene.add(rim);
+    this.rim = rim;
+  }
+
+  /** 烘焙地面高程与湿土标记到 151×151 网格：_buildGround 与落点查询走双线性采样，避免逐顶点全量求询 */
+  _bakeGroundGrid() {
+    const RADIUS = 58, SEG = GROUND_SEG;
+    const N = SEG + 1; // 151
+    const heights = new Float32Array(N * N);
+    const wet = new Uint8Array(N * N);
+    const wetF = new Float32Array(N * N); // 连续湿度场 0..1（干雪 → 湿土）
+    const step = (RADIUS * 2) / SEG;
+    for (let ix = 0; ix < N; ix++) {
+      _streamHint = -1; // 每列从 z 估计起点，避免跨列陈旧提示锁错分支
+      const x = -RADIUS + ix * step;
+      for (let iz = 0; iz < N; iz++) {
+        const z = -RADIUS + iz * step;
+        const q = streamQuery(x, z);
+        const h = _groundFromQuery(x, z, q);
+        heights[iz * N + ix] = h;
+        wet[iz * N + ix] = q.d < q.halfW + 0.4 ? 1 : 0;
+        wetF[iz * N + ix] = _wetnessAt(q, h); // 复用同一次 streamQuery，零额外求询
+      }
+    }
+    this._groundGrid = { N, RADIUS, step, heights, wet, wetF };
+    _streamHint = -1; // 烘焙完毕，令后续动态查询从 z 估计重新起步
+  }
+
+  /** 双线性采样烘焙高程（越界钳制；无缓存时退化为解析地形） */
+  _sampleGroundGrid(x, z) {
+    const g = this._groundGrid;
+    if (!g) return groundHeight(x, z);
+    const { N, RADIUS, step, heights } = g;
+    const gx = THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1);
+    const gz = THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1);
+    const x0 = Math.floor(gx), z0 = Math.floor(gz);
+    const x1 = Math.min(x0 + 1, N - 1), z1 = Math.min(z0 + 1, N - 1);
+    const fx = gx - x0, fz = gz - z0;
+    const h00 = heights[z0 * N + x0], h10 = heights[z0 * N + x1];
+    const h01 = heights[z1 * N + x0], h11 = heights[z1 * N + x1];
+    const hx0 = h00 + (h10 - h00) * fx;
+    const hx1 = h01 + (h11 - h01) * fx;
+    return hx0 + (hx1 - hx0) * fz;
+  }
+
+  /** 采样湿土标记（最近邻，避免二值插值出中间态） */
+  _sampleGroundWet(x, z) {
+    const g = this._groundGrid;
+    if (!g) {
+      const q = streamQuery(x, z);
+      return q.d < q.halfW + 0.4;
+    }
+    const { N, RADIUS, step, wet } = g;
+    const ix = Math.round(THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1));
+    const iz = Math.round(THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1));
+    return wet[iz * N + ix] === 1;
+  }
+
+  /** 双线性采样连续湿度场（0 = 干雪 … 1 = 饱和湿土）；无缓存时退化为解析计算 */
+  _sampleGroundWetF(x, z) {
+    const g = this._groundGrid;
+    if (!g || !g.wetF) return _wetnessAt(streamQuery(x, z), groundHeight(x, z));
+    const { N, RADIUS, step, wetF } = g;
+    const gx = THREE.MathUtils.clamp((x + RADIUS) / step, 0, N - 1);
+    const gz = THREE.MathUtils.clamp((z + RADIUS) / step, 0, N - 1);
+    const x0 = Math.floor(gx), z0 = Math.floor(gz);
+    const x1 = Math.min(x0 + 1, N - 1), z1 = Math.min(z0 + 1, N - 1);
+    const fx = gx - x0, fz = gz - z0;
+    const a = wetF[z0 * N + x0] + (wetF[z0 * N + x1] - wetF[z0 * N + x0]) * fx;
+    const b = wetF[z1 * N + x0] + (wetF[z1 * N + x1] - wetF[z1 * N + x0]) * fx;
+    return a + (b - a) * fz;
+  }
+
+  /** 屏风式远山层叠（g1 合并进 g9；诊断 environment-1）。
+   *  3 圈竖向"山脊幕布"（不是平铺的 RingGeometry）：
+   *  · 环向按单位圆 cos/sin 采样 vnoise2 → 环向周期、首尾无缝，杜绝接缝裂口；
+   *  · 脊线取 1-|2·prof-1| 得连续峰谷，h 下限 ≥ base*0.62-amp/2 > 0，地平线上不留缝；
+   *  · 底边压到 y=-8，被 58m 地台整体遮挡，只露出脊线以上的剪影；
+   *  · 顶点色自雾脚（趋近纸色）到脊顶（圈层色调）垂直渐变，3 圈色调由深到淡 → 空气透视。
+   *  材质 MeshBasicMaterial + fog:false —— FogExp2 的指数平方衰减在 60~110m 会把远山吃干净，
+   *  空气透视改由圈层色调手工烘焙，任何 mist 取值下都肉眼可见。
+   *  回滚：FAR_RIDGES = false（一行都不构建），或运行时 this.farRidges.visible = false。 */
+  _buildFarRidges() {
+    if (!FAR_RIDGES) return;
+    const paper = this.scene.background && this.scene.background.isColor
+      ? this.scene.background
+      : new THREE.Color(0xe7d9b4);
+    const group = new THREE.Group();
+    group.name = "farRidges";
+    const cHigh = new THREE.Color();
+    const cLow = new THREE.Color();
+    for (const ring of FAR_RIDGE_RINGS) {
+      const S = ring.segs;
+      const pos = new Float32Array((S + 1) * 2 * 3);
+      const col = new Float32Array((S + 1) * 2 * 3);
+      const idx = [];
+      cHigh.set(ring.tone);
+      cLow.copy(cHigh).lerp(paper, 0.7); // 雾脚：趋近纸色，山从雾里长出来
+      for (let i = 0; i <= S; i++) {
+        const a = (i / S) * Math.PI * 2;
+        const nx = Math.cos(a), nz = Math.sin(a); // 单位圆采样 → 环向周期、首尾无缝
+        let prof, ridge, h;
+        if (FAR_RIDGE_V2) {
+          // 三层噪声：低频定势 + 中频峰谷 + 高频细脊；ring.phase 层间错峰，峰脊互不对齐
+          const n1 = vnoise2(nx * 3.3 + ring.seed * 1.3 + ring.phase, nz * 3.3 - ring.seed * 0.7 + ring.phase * 0.4);
+          const n2 = vnoise2(nx * 7.4 - ring.seed * 0.9 + ring.phase * 1.7, nz * 7.4 + ring.seed * 1.1 - ring.phase * 0.6);
+          const n3 = vnoise2(nx * 15.7 + ring.seed * 2.1 - ring.phase * 0.8, nz * 15.7 - ring.seed * 0.5 + ring.phase);
+          prof = n1 * 0.44 + n2 * 0.34 + n3 * 0.22;
+          ridge = 1 - Math.abs(prof * 2 - 1); // 1 = 峰脊，0 = 鞍部
+          // 加大峰谷幅度：顶边明显波动，杜绝平直幕布
+          h = ring.base * (0.48 + 0.52 * ridge) + ring.amp * (prof - 0.5) * 1.25;
+        } else {
+          const n1 = vnoise2(nx * 2.4 + ring.seed, nz * 2.4 - ring.seed * 0.6);
+          const n2 = vnoise2(nx * 5.7 - ring.seed * 1.3, nz * 5.7 + ring.seed * 0.8);
+          const n3 = vnoise2(nx * 12.9 + ring.seed * 0.4, nz * 12.9);
+          prof = n1 * 0.62 + n2 * 0.27 + n3 * 0.11;
+          ridge = 1 - Math.abs(prof * 2 - 1);
+          h = ring.base * (0.62 + 0.38 * ridge) + ring.amp * (prof - 0.5);
+        }
+        const x = nx * ring.r, z = nz * ring.r;
+        const o = i * 6;
+        pos[o] = x; pos[o + 1] = -8; pos[o + 2] = z;     // 底：没入地台之下
+        pos[o + 3] = x; pos[o + 4] = h; pos[o + 5] = z;  // 顶：山脊线
+        col[o] = cLow.r; col[o + 1] = cLow.g; col[o + 2] = cLow.b;
+        col[o + 3] = cHigh.r; col[o + 4] = cHigh.g; col[o + 5] = cHigh.b;
+      }
+      for (let i = 0; i < S; i++) {
+        const b0 = i * 2, t0 = i * 2 + 1, b1 = i * 2 + 2, t1 = i * 2 + 3;
+        idx.push(b0, t0, b1, t0, t1, b1);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      geo.setIndex(idx);
+      geo.computeBoundingSphere();
+      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.name = "farRidge_r" + ring.r;
+      mesh.renderOrder = -1; // 背景层先画，深度测试仍由后续不透明物正常覆盖
+      group.add(mesh);
+    }
+    this.scene.add(group);
+    this.farRidges = group; // 供运行时开关 / 诊断读取
+  }
+
+  _buildGround() {
+    const RADIUS = 58, SEG = GROUND_SEG;
+    const geo = new THREE.PlaneGeometry(RADIUS * 2, RADIUS * 2, SEG, SEG);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const wetAttr = new Float32Array(pos.count); // 连续湿度：干雪 0 → 湿土 1
+    const foamAttr = GROUND_SHORE_BANDS && GROUND_WET_SHADER ? new Float32Array(pos.count) : null; // 泡沫带强度
+    const snow = new THREE.Color(0xf4f6f4);      // 雪面
+    const snowShade = new THREE.Color(0xdfe6e8); // 雪阴处微蓝
+    const wet = new THREE.Color(0x8d8878);       // 涧边湿土（上一代单色，回滚分支用）
+    // ── 四段式岸带配色（environment-5）──
+    const cSubmerged = new THREE.Color(0x5f5a4a); // 水下石
+    const cFoam = new THREE.Color(0xe9eef0);      // 水线泡沫白
+    const cWetStone = new THREE.Color(0x6f6a58);  // 湿石深
+    const cSoil = new THREE.Color(0x9a9382);      // 浸润土
+    const cMoss = new THREE.Color(0x55603c);      // 苔绿
+    const c = new THREE.Color();
+    const cShore = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const h = this._sampleGroundGrid(x, z);
+      pos.setY(i, h);
+      const w = this._sampleGroundWetF(x, z);
+      wetAttr[i] = w;
+      const shade = THREE.MathUtils.clamp(0.5 + h * 0.4, 0, 1);
+      c.copy(snowShade).lerp(snow, shade);
+      if (GROUND_SHORE_BANDS) {
+        // ── 四段式岸带：水线泡沫白 → 湿石深 → 浸润带斑驳（湿土+苔绿）→ 干雪 ──
+        const q = streamQuery(x, z);
+        const s = q.d - q.halfW; // 相对水线的有向距离（<0 水下，>0 岸上）
+        if (s < -0.05) {
+          c.copy(cSubmerged); // 水下涧底石（多被水面遮蔽）
+          if (foamAttr) foamAttr[i] = 0;
+        } else {
+          // 泡沫带宽度与半宽联动：窄处流急 → 泡沫更宽
+          const foamW = 0.35 * THREE.MathUtils.clamp(1.5 / q.halfW, 0.7, 2.0);
+          const wetEnd = 1.4;  // 湿石带外缘
+          const soakEnd = 3.2; // 浸润带外缘 → 干雪
+          // 各带权重：smoothstep 连续过渡，无硬切换边界
+          const wFoam = 1 - THREE.MathUtils.smoothstep(s, foamW - 0.08, foamW + 0.20);
+          const wWet = THREE.MathUtils.smoothstep(s, foamW - 0.08, foamW + 0.20)
+                     * (1 - THREE.MathUtils.smoothstep(s, wetEnd - 0.20, wetEnd + 0.20));
+          const wSoil = THREE.MathUtils.smoothstep(s, wetEnd - 0.20, wetEnd + 0.20);
+          // 苔绿方向项：溪涧自北向南流，岸外法线偏北（迎上游来水）侧加权 1.4，偏南侧 0.6
+          const mossDir = (z - q.cz) < 0 ? 1.4 : 0.6;
+          // 浸润带斑驳：噪声在湿土/苔绿间混合，阈值随 d 增大偏向土色；苔绿占比 ≤25%
+          const n = vnoise2(x * 1.7, z * 1.7);
+          const soilBias = THREE.MathUtils.smoothstep(s, wetEnd, soakEnd);
+          const mossW = Math.min(0.25, THREE.MathUtils.smoothstep(n, 0.55, 0.80) * (1 - 0.6 * soilBias) * 0.18 * mossDir);
+          // 岸带基色 = 三段加权混合
+          cShore.setRGB(
+            wFoam * cFoam.r + wWet * cWetStone.r + wSoil * (cSoil.r + (cMoss.r - cSoil.r) * mossW),
+            wFoam * cFoam.g + wWet * cWetStone.g + wSoil * (cSoil.g + (cMoss.g - cSoil.g) * mossW),
+            wFoam * cFoam.b + wWet * cWetStone.b + wSoil * (cSoil.b + (cMoss.b - cSoil.b) * mossW)
+          );
+          // 岸带 → 干雪：soakEnd 外平滑淡出，无硬边
+          const shoreMask = 1 - THREE.MathUtils.smoothstep(s, soakEnd - 0.3, soakEnd + 0.9);
+          c.lerp(cShore, shoreMask);
+          if (foamAttr) foamAttr[i] = wFoam * shoreMask;
+        }
+      } else if (GROUND_WET_SHADER) {
+        // 上一代：湿土色按连续湿度渐入（回滚保留分支）
+        if (w > 0.001) c.lerp(wet, Math.min(1, w * 1.25));
+      } else if (this._sampleGroundWet(x, z)) {
+        c.copy(wet); // 原始二值湿土色（回滚保留分支）
+      }
+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+    }
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    if (GROUND_WET_SHADER) geo.setAttribute("aWet", new THREE.BufferAttribute(wetAttr, 1));
+    if (foamAttr) geo.setAttribute("aFoam", new THREE.BufferAttribute(foamAttr, 1));
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+    if (GROUND_WET_SHADER) this._patchGroundMaterial(mat); // 回滚：删掉本行即回到原材质
+    const ground = new THREE.Mesh(geo, mat);
+    ground.receiveShadow = true;
+    this.scene.add(ground);
+  }
+
+  /** 地面材质注入（onBeforeCompile）：
+   *  ① aWet 驱动 roughnessFactor：干雪 0.92 → 湿土 0.38，roughness 不再是全场常量；
+   *  ② 湿区 diffuse 压暗偏冷（emissive 恒为黑，"暗部压深"只能落在 diffuse 上）；
+   *  ③ 干雪区按世界 XZ 划格生成稀疏冰晶，做视角/日照相关的极端高光 → 晶光闪点。
+   *  回滚：不调用本方法即与原始 MeshStandardMaterial 完全等价。 */
+  _patchGroundMaterial(mat) {
+    const fx = {
+      uSunDir: { value: new THREE.Vector3(-24, 30, -14).normalize() }, // 同主光，每帧同步
+      uSparkleGain: { value: 1 },                                      // 日照强度/云量调制
+      uRoughDry: { value: GROUND_ROUGH_DRY },
+      uRoughWet: { value: GROUND_ROUGH_WET },
+      uWetDark: { value: GROUND_WET_DARK },
+    };
+    this.groundFx = fx;
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, fx);
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", `#include <common>
+attribute float aWet;
+varying float vWet;
+${GROUND_SHORE_BANDS ? "attribute float aFoam;\nvarying float vFoam;" : ""}
+varying vec3 vGndWorld;`)
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+vWet = aWet;
+${GROUND_SHORE_BANDS ? "vFoam = aFoam;" : ""}
+vGndWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>
+uniform vec3 uSunDir;
+uniform float uSparkleGain;
+uniform float uRoughDry;
+uniform float uRoughWet;
+uniform float uWetDark;
+varying float vWet;
+${GROUND_SHORE_BANDS ? "varying float vFoam;" : ""}
+varying vec3 vGndWorld;
+float gndHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }`)
+        .replace("#include <color_fragment>", `#include <color_fragment>
+// 湿土：反照率压暗并略偏冷；泡沫带（vFoam）跳过压暗，保持发白
+diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( uWetDark, uWetDark * 1.03, uWetDark * 1.12 ), vWet${GROUND_SHORE_BANDS ? " * ( 1.0 - vFoam )" : ""} );`)
+        .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+// 干雪 0.92（哑光冰晶集合体）→ 湿土 0.38（含水镜面反射）
+roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
+        .replace("#include <tonemapping_fragment>", `
+// ── 晶光闪点（diamond dust）：世界 XZ 划格 → 稀疏冰晶 → 视角/日照相关的极端高光 ──
+{
+  float dry = 1.0 - smoothstep( 0.10, 0.34, vWet ); // 只在干雪区闪，湿土不闪
+  if ( dry > 0.002 ) {
+    vec3 toCam = cameraPosition - vGndWorld;
+    float dist = length( toCam );
+    vec2 gp = vGndWorld.xz * ${GROUND_SPARKLE_SCALE.toFixed(2)};
+    vec2 cid = floor( gp );
+    vec2 fc = gp - cid - 0.5;                        // 格内坐标 ∈ [-0.5, 0.5]
+    float h1 = gndHash( cid );
+    float h2 = gndHash( cid + 31.7 );
+    float h3 = gndHash( cid + 77.3 );
+    float alive = step( ${GROUND_SPARKLE_DENSITY.toFixed(2)}, h3 ); // 稀疏晶粒
+    float grain = ( 1.0 - smoothstep( 0.16, 0.44, length( fc ) ) ) * alive;
+    if ( grain > 0.002 ) {
+      // 晶面法线：格内位置 + 每格随机偏移 → 每枚晶粒朝向不同，高光在晶粒内滑动
+      vec3 cN = normalize( vec3( fc.x * 2.6 + ( h1 - 0.5 ), 1.0, fc.y * 2.6 + ( h2 - 0.5 ) ) );
+      vec3 V = toCam / max( dist, 1e-4 );
+      vec3 L = normalize( uSunDir );
+      vec3 Hv = normalize( V + L );
+      float ndh = clamp( dot( cN, Hv ), 0.0, 1.0 );
+      float spec = pow( ndh, ${GROUND_SPARKLE_POW.toFixed(1)} );
+      float glint = smoothstep( 0.15, 0.65, spec );  // 阈值化 → 离散闪点而非整片提亮
+      float graze = mix( 1.25, 0.65, clamp( L.y, 0.0, 1.0 ) ); // 斜照/逆光更亮
+      float sunUp = smoothstep( -0.02, 0.15, L.y );  // 日没地平线即熄
+      float fade = 1.0 - smoothstep( ${(GROUND_SPARKLE_FAR * 0.45).toFixed(1)}, ${GROUND_SPARKLE_FAR.toFixed(1)}, dist );
+      float amp = min( ${GROUND_SPARKLE_CAP.toFixed(2)} * glint * graze * sunUp * uSparkleGain, ${GROUND_SPARKLE_CAP.toFixed(2)} );
+      gl_FragColor.rgb += vec3( 1.0, 0.985, 0.94 ) * amp * grain * dry * fade;
+    }
+  }
+}
+#include <tonemapping_fragment>`);
+    };
+  }
+
+  /** 涧底高程图：把已烘焙的 groundHeight 网格重采样为 256² DataTexture，供水 shader 求真实水深。
+   *  · 数据源 = this._groundGrid.heights（与 _buildGround / _groundY 同一份缓存），杜绝两套高度打架；
+   *  · 高程用 16bit 定点编码进 R/G 两通道（NearestFilter + shader 内手动双线性），
+   *    既避开 8bit 单通道的量化台阶，也避开 GPU 线性插值跨字节错位；
+   *  · 回滚：WATER_BED_DEPTH = false → uUseBed = 0，shader 短路不采样。 */
+  _buildBedMapTexture() {
+    const g = this._groundGrid;
+    const SIZE = BED_TEX_SIZE;
+    if (!g) {
+      const ph = new Uint8Array(4); // 无缓存时的 1×1 占位（uUseBed 同时为 0）
+      const pc = Math.round(THREE.MathUtils.clamp((0 - BED_H_MIN) / BED_H_SPAN, 0, 1) * 65535);
+      ph[0] = (pc >> 8) & 255; ph[1] = pc & 255; ph[2] = 0; ph[3] = 255;
+      const pt = new THREE.DataTexture(ph, 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType);
+      pt.minFilter = pt.magFilter = THREE.NearestFilter;
+      pt.needsUpdate = true;
+      return pt;
+    }
+    const R = g.RADIUS;
+    const span = R * 2;
+    const data = new Uint8Array(SIZE * SIZE * 4);
+    for (let j = 0; j < SIZE; j++) {
+      const z = -R + (j / (SIZE - 1)) * span;
+      for (let i = 0; i < SIZE; i++) {
+        const x = -R + (i / (SIZE - 1)) * span;
+        const h = this._sampleGroundGrid(x, z); // 双线性采样烘焙缓存（越界钳制）
+        const code = Math.round(THREE.MathUtils.clamp((h - BED_H_MIN) / BED_H_SPAN, 0, 1) * 65535);
+        const o = (j * SIZE + i) * 4;
+        data[o] = (code >> 8) & 255;   // 高 8 位
+        data[o + 1] = code & 255;      // 低 8 位
+        data[o + 2] = 0;
+        data[o + 3] = 255;
+      }
+    }
+    const tex = new THREE.DataTexture(data, SIZE, SIZE, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.minFilter = THREE.NearestFilter; // 手动双线性：禁用硬件插值（跨字节会错）
+    tex.magFilter = THREE.NearestFilter;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  _buildStream() {
+    // 沿曲线铺设水面 ribbon：宽度、高程、流速逐段而变
+    // ── environment-7：ribbon 由"每行 2 顶点"加密为 N×M 网格 ──
+    // 原 2 顶点/行意味着横向上只有左右岸线两点：① 任何带横流分量的波形都会被线性插值抹成斜坡；
+    // ② 岸带衰减会把这两点都压成 0，顶点位移将整体失效。故横向必须细分，波形才有真实起伏。
+    const N = 720;   // 沿溪分段：约 0.16m/段，保证 k=11 的短波（波长约 0.57m）不混叠
+    const M = 10;    // 横溪分段（11 列）：横向波长与岸带衰减都有足够采样
+    const COLS = M + 1;
+    const positions = new Float32Array((N + 1) * COLS * 3);
+    const uvs = new Float32Array((N + 1) * COLS * 2);
+    const speeds = new Float32Array((N + 1) * COLS);
+    const halfWs = new Float32Array((N + 1) * COLS);
+    const indices = [];
+    const pt = new THREE.Vector3(), tan = new THREE.Vector3(), side = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    const Q = 2.6; // 流量常数：连续方程 v = Q / 宽（窄处快、宽处慢）
+    // uv.v 改为累计弧长 / WATER_UV_METERS（米制）：各段纹理密度一致，且与涧宽解耦
+    let arcLen = 0;
+    const prevPt = new THREE.Vector3();
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      streamCurve.getPointAt(t, pt);
+      if (i > 0) arcLen += pt.distanceTo(prevPt);
+      prevPt.copy(pt);
+      streamCurve.getTangentAt(t, tan);
+      side.crossVectors(up, tan).normalize();
+      const hw = halfWidthAt(t);
+      const y = pt.y - 0.12; // 水面随涧床高程跌落
+      const v = THREE.MathUtils.clamp(Q / (hw * 1.6), 0.5, 2.6);
+      const vv = arcLen / WATER_UV_METERS;
+      for (let j = 0; j <= M; j++) {
+        const u = j / M;              // 0 = 原 li 侧（+side*hw），1 = 原 ri 侧
+        const s = (1 - 2 * u) * hw;   // 相对涧心的横向偏移（保持原顶点顺序与三角形绕序）
+        const o = i * COLS + j;
+        positions[o * 3] = pt.x + side.x * s;
+        positions[o * 3 + 1] = y;
+        positions[o * 3 + 2] = pt.z + side.z * s;
+        uvs[o * 2] = u;
+        uvs[o * 2 + 1] = vv;
+        speeds[o] = v;
+        halfWs[o] = hw;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < M; j++) {
+        const a = i * COLS + j, b = a + 1, c = (i + 1) * COLS + j, d = c + 1;
+        indices.push(a, b, c, b, d, c); // 与原 (a,b,c2) / (b,d,c2) 绕序完全一致
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+    geo.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
+    geo.setAttribute("aHalfW", new THREE.BufferAttribute(halfWs, 1)); // 岸带衰减/泡沫带宽按世界米折算用
+    geo.setIndex(indices);
+    // 旧标度 uv.v = t*40（t 为弧长归一化参数）→ 新标度 uv.v = arc / WATER_UV_METERS，
+    // 比值 = 总弧长 / (40 * WATER_UV_METERS)。据此折算 fragment 内沿流空间频率，
+    // 使世界空间波长与推移速度与基线一致（uWaveAmp=0 时画面逐像素还原）。
+    const uvRatio = Math.max(arcLen, 1e-3) / (40.0 * WATER_UV_METERS);
+    const flowCoef = THREE.MathUtils.clamp(1.2 / uvRatio, 0.30, 2.40).toFixed(4);
+
+    // 涧水：半透明玻璃质 + 菲涅尔反射（随光照/视角）+ 绕石碎波与衍射环
+    const rockVecs = (this.streamRocks || []).map((r) => new THREE.Vector4(r.x, r.z, r.r, 0));
+    while (rockVecs.length < 16) rockVecs.push(new THREE.Vector4(0, 0, -99, 0));
+    // 涧底高程图：与地面网格共用同一份烘焙缓存，避免两套高度不一致
+    const bedTex = WATER_BED_DEPTH ? this._buildBedMapTexture() : this._buildBedMapTexture.call(this);
+    const bedR = this._groundGrid ? this._groundGrid.RADIUS : 58;
+    this.waterUniforms = {
+      uTime: { value: 0 },
+      uTint: { value: new THREE.Color(1, 1, 1) },        // 昼夜/天气调光（Interactive Engine 写入）
+      uSkyRef: { value: new THREE.Color(0.91, 0.86, 0.72) }, // 原始常量天色：回滚基准，外部仍可写入
+      uSkyTop: { value: new THREE.Color(0.64, 0.75, 0.85) },     // 天顶色（昼夜/天气写入）
+      uSkyBottom: { value: new THREE.Color(0.93, 0.88, 0.76) },  // 地平线色（黄昏偏橙、雪天偏青）
+      uShallowCol: { value: new THREE.Color(0.553, 0.533, 0.471) }, // 浅滩水体色 = 卵石 0x8d8878
+      uDeepCol: { value: new THREE.Color(0.435, 0.541, 0.525) },   // 深槽水体色 = 青碧 0x6f8a86
+      uBedMap: { value: bedTex },                        // 256² 涧底高程（RG = 16bit 定点）
+      uBedParams: { value: new THREE.Vector4(-bedR, -bedR, bedR * 2, bedR * 2) }, // xy=原点 zw=边长
+      uBedHeight: { value: new THREE.Vector2(BED_H_MIN, BED_H_SPAN) },           // 编码下限/量程
+      uUseBed: { value: WATER_BED_DEPTH ? 1 : 0 },       // 0 = 回滚：短路涧底采样
+      uSunDir: { value: new THREE.Vector3(-24, 30, -14).normalize() }, // 同主光
+      uRocks: { value: rockVecs },
+      uWader: { value: new THREE.Vector4(0, 0, 0.55, 0) }, // 涉水者：x,z 位置 / z 半径 / w 强度
+      uFootRipples: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, // per-foot 涟漪池：x,z / z=强度 / w=年龄
+      uWaveAmp: { value: WATER_WAVE_DISPLACE ? 1 : 0 }, // 顶点波幅总开关：0 = 平面水（基线），运行时可即时回滚
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: this.waterUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */`
+        uniform float uTime;
+        uniform float uWaveAmp;      // 0 = 回滚：平面水（与基线逐像素一致）
+        attribute float aSpeed;
+        attribute float aHalfW;      // 该段水面半宽（米）：岸带衰减与泡沫带宽都按世界米折算
+        varying vec2 vUv;
+        varying vec3 vWorld;
+        varying float vSpeed;
+        varying vec3 vWaveN;         // 波形解析法线（世界空间，已归一化）
+        varying float vCrest;        // 归一化波峰高度，约 [-1,1]
+        varying float vFoamW;        // 岸线泡沫带宽度（UV 单位）
+        void main() {
+          vUv = uv;
+          vSpeed = aSpeed;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+
+          float spd = aSpeed;
+          // 岸带衰减：距岸线 0.42m 内振幅归零，避免波峰与涧底/岸坡穿插
+          float bankM = min(vUv.x, 1.0 - vUv.x) * 2.0 * aHalfW;
+          float shore = smoothstep(0.0, 0.42, bankM);
+          // 振幅 = (0.02 + 0.05v) 乘流速增强项：窄处起急浪，宽处近镜面
+          float amp = uWaveAmp * ${WATER_WAVE_GAIN.toFixed(3)} * shore * (0.02 + 0.05 * spd) * (0.45 + 0.55 * spd);
+
+          // 3 组方向正弦（Gerstner 简化：只抬 y、不做水平迁移，ribbon 拓扑不撕裂）
+          float dy = 0.0, dpx = 0.0, dpz = 0.0;
+          for (int i = 0; i < 3; i++) {
+            float fi = float(i);
+            float ang = 0.55 + fi * 2.09;                          // 三组方向互异，避免单一轴向条纹
+            vec2 dir = vec2(cos(ang), sin(ang));
+            float k = fi < 0.5 ? 3.0 : (fi < 1.5 ? 6.5 : 11.0);    // 波数：长 / 中 / 短
+            float wgt = fi < 0.5 ? 1.0 : (fi < 1.5 ? 0.50 : 0.22); // 短波能量弱，宽处不显碎噪
+            float w = (1.0 + 2.2 * spd) * (0.70 + 0.50 * fi);      // 相位推进与流速正相关
+            float ph = dot(dir, wp.xz) * k + ${WATER_PHASE_WRAP ? `mod(uTime * w, ${WATER_PHASE_PERIOD.toFixed(4)})` : `uTime * w`};
+            float a = amp * wgt;
+            dy += a * sin(ph);
+            dpx += a * k * dir.x * cos(ph);   // dy/dx
+            dpz += a * k * dir.y * cos(ph);   // dy/dz
+          }
+          wp.y += dy;
+          vWorld = wp.xyz;
+          vWaveN = normalize(vec3(-dpx, 1.0, -dpz));   // 解析法线，取代原常量 (0,1,0)
+          vCrest = dy / max(amp * 1.72, 1e-4);         // 1.72 = 三组权重和
+          vFoamW = clamp(${WATER_FOAM_W.toFixed(3)} / max(2.0 * aHalfW, 1e-3), 0.05, 0.45);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: /* glsl */`
+        uniform float uTime;
+        uniform vec3 uTint;
+        uniform vec3 uSkyTop;      // 天顶色（昼夜/天气联动）
+        uniform vec3 uSkyBottom;   // 地平线色
+        uniform vec3 uShallowCol;  // 浅滩水体色（卵石）
+        uniform vec3 uDeepCol;     // 深槽水体色（青碧）
+        uniform sampler2D uBedMap; // 256² 涧底高程（RG = 16bit 定点）
+        uniform vec4 uBedParams;   // xy = 图幅原点(x,z)，zw = 图幅边长
+        uniform vec2 uBedHeight;   // x = 编码下限，y = 量程
+        uniform float uUseBed;     // 0 = 回滚：跳过涧底采样
+        uniform vec3 uSunDir;
+        uniform vec4 uRocks[16];
+        uniform vec4 uWader;
+        uniform vec4 uFootRipples[8];
+        varying vec2 vUv;
+        varying vec3 vWorld;
+        varying float vSpeed;
+        varying vec3 vWaveN;     // 顶点波形解析法线（environment-7）
+        varying float vCrest;    // 归一化波峰高度
+        varying float vFoamW;    // 岸线泡沫带宽度（UV 单位，按世界米折算）
+        uniform float uWaveAmp;  // 0 = 回滚：岸带泡沫 / 白帽一并归零
+
+        float hash(vec2 p) { ${WATER_PHASE_WRAP ? `p = mod(p, ${WATER_NOISE_PERIOD.toFixed(1)});` : ""}return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vnoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        // 卵石：Worley 细胞，返回石子编号（明暗）与到石缝的距离
+        float pebbles(vec2 p, out float edge) {
+          vec2 i = floor(p), f = fract(p);
+          float d1 = 8.0, d2 = 8.0, id = 0.0;
+          for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+            vec2 g = vec2(float(x), float(y));
+            vec2 o = vec2(hash(i + g), hash(i + g + 17.3));
+            float d = length(g + o - f);
+            if (d < d1) { d2 = d1; d1 = d; id = hash(i + g + 5.1); } else if (d < d2) { d2 = d; }
+          }
+          edge = d2 - d1;
+          return id;
+        }
+        float rip(vec2 p) { // 两层噪声合成波高（细波，非条带）
+          return vnoise(p * 5.0) * 0.62 + vnoise(p * 11.0 + 31.7) * 0.38;
+        }
+        // ── 涧底高程采样：RG 双通道 16bit 定点 + 手动双线性（NearestFilter，避免跨字节插值错位）──
+        float bedDecode(vec4 t) {
+          float hi = floor(t.r * 255.0 + 0.5);
+          float lo = floor(t.g * 255.0 + 0.5);
+          return (hi * 256.0 + lo) * (uBedHeight.y / 65535.0) + uBedHeight.x;
+        }
+        float bedHeight(vec2 p) {
+          vec2 uv = (p - uBedParams.xy) / uBedParams.zw;
+          vec2 t = uv * ${(BED_TEX_SIZE - 1).toFixed(1)};
+          vec2 i0 = floor(t), f = fract(t);
+          vec2 u0 = (i0 + 0.5) / ${BED_TEX_SIZE.toFixed(1)};
+          float s = 1.0 / ${BED_TEX_SIZE.toFixed(1)};
+          float h00 = bedDecode(texture2D(uBedMap, u0));
+          float h10 = bedDecode(texture2D(uBedMap, u0 + vec2(s, 0.0)));
+          float h01 = bedDecode(texture2D(uBedMap, u0 + vec2(0.0, s)));
+          float h11 = bedDecode(texture2D(uBedMap, u0 + vec2(s, s)));
+          return mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y);
+        }
+
+        void main() {
+          // —— 绕石：衍射环、近石泛白、石后流速加成 ——
+          float ring = 0.0, foam = 0.0, boost = 0.0;
+          vec2 ringGrad = vec2(0.0);
+          for (int i = 0; i < 16; i++) {
+            vec4 rk = uRocks[i];
+            if (rk.z < 0.0) continue;
+            vec2 dv = vWorld.xz - rk.xy;
+            float d = max(length(dv), 1e-3);
+            float rr = rk.z;
+            float phase = d * 13.0 - uTime * (2.5 + vSpeed * 2.0);
+            float att = exp(-max(d - rr, 0.0) * 1.1) * smoothstep(rr * 0.7, rr + 0.25, d);
+            ring += sin(phase) * att * 0.5;
+            ringGrad += (dv / d) * (13.0 * cos(phase) - 1.1 * sin(phase) * step(rr, d)) * att * 0.5;
+            foam += smoothstep(rr + 0.7, rr * 0.9, d) * 0.5;
+            boost += exp(-max(d - rr, 0.0) * 0.9) * 0.8;
+          }
+
+          // —— 涉水者：足下药环外扩 + 近身泛白（虎行于涧，步步生涟） ——
+          if (uWader.w > 0.001) {
+            vec2 dv = vWorld.xz - uWader.xy;
+            float d = max(length(dv), 1e-3);
+            float phase = d * 16.0 - uTime * 5.0;
+            float att = exp(-d * 0.85) * uWader.w;
+            ring += sin(phase) * att;
+            ringGrad += (dv / d) * (16.0 * cos(phase)) * att;
+            foam += smoothstep(0.9, 0.2, d) * 0.35 * uWader.w;
+            boost += exp(-d * 0.7) * 0.5 * uWader.w;
+          }
+
+          // —— 足下涟漪：每只踏水的脚独立生环 + 遇石衍射（虎步生涟，步步清晰）——
+          for (int i = 0; i < 8; i++) {
+            vec4 fr = uFootRipples[i];
+            if (fr.z < 0.001) continue;
+            float age = fr.w;
+            float radius = age * 2.4;                 // 涟漪随时间外扩
+            vec2 dv = vWorld.xz - fr.xy;
+            float d = max(length(dv), 1e-3);
+            float phase = (d - radius) * 17.0;        // 以扩散前缘为波峰
+            float att = exp(-abs(d - radius) * 1.4) * fr.z * smoothstep(2.4, 0.4, age);
+            ring += sin(phase) * att;
+            ringGrad += (dv / d) * (17.0 * cos(phase)) * att;
+            foam += smoothstep(radius + 0.5, radius - 0.2, d) * 0.4 * fr.z * smoothstep(2.4, 0.4, age);
+            boost += exp(-abs(d - radius) * 1.0) * 0.5 * fr.z * smoothstep(2.4, 0.4, age);
+          }
+
+          // —— 波纹场：细波法线，随流速推移（v=Q/宽；遇石再加速）——
+          float spd = vSpeed * (1.0 + boost);
+          float across = vUv.x;
+          float bank = min(across, 1.0 - across) * 2.0;          // 0 = 岸 → 1 = 涧心
+          // uv.v 已改为米制弧长；沿流空间频率按旧 t*40 标度折算（flowCoef），世界空间波长与推移速度不变
+          float flow = vUv.y * ${flowCoef} - ${WATER_PHASE_WRAP ? `mod(uTime * spd * 0.6, ${WATER_NOISE_PERIOD.toFixed(1)})` : `uTime * spd * 0.6`};
+          vec2 fuv = vec2(across * 2.2, flow);
+          float h0 = rip(fuv) + ring * 0.3;
+          float e = 0.05;
+          float hx = rip(fuv + vec2(e, 0.0)) - rip(fuv - vec2(e, 0.0));
+          float hz = rip(fuv + vec2(0.0, e)) - rip(fuv - vec2(0.0, e));
+          // 细波法线 + 绕石/涟漪梯度 + 顶点波形解析法线：三路斜率直接相加。
+          // 涟漪项仍在位移之后参与（ring/ringGrad 由 fragment 侧计算），相位不被顶点位移破坏；
+          // uWaveAmp=0 时 vWaveN=(0,1,0)，第三项恒为 0，与基线法线完全一致。
+          vec3 N = normalize(vec3(-hx * 1.0 - ringGrad.x * 0.12 + vWaveN.x / max(vWaveN.y, 1e-3),
+                                  1.0,
+                                  -hz * 1.0 - ringGrad.y * 0.12 + vWaveN.z / max(vWaveN.y, 1e-3)));
+
+          // —— 清溪见底：透过水看到的卵石涧床，随波折射微晃 ——
+          float pedge;
+          float pid = pebbles(vWorld.xz * 5.5 + N.xz * 0.6, pedge);
+          vec3 bed = mix(vec3(0.42, 0.40, 0.35), vec3(0.74, 0.70, 0.60), pid);
+          bed *= 0.78 + 0.22 * smoothstep(0.0, 0.22, pedge);     // 石缝压暗
+          bed = mix(bed, vec3(0.50, 0.56, 0.44), smoothstep(0.75, 1.0, pid) * 0.5); // 零星青苔石
+
+          // —— 水深分层：烘焙涧底高程（与 groundHeight 同源）+ 微地形 → 浅滩/深槽相间 ——
+          float deepF;
+          if (uUseBed < 0.5) {
+            deepF = smoothstep(0.0, 0.8, bank);   // 回滚短路：不采样涧底图，退回原始横剖面近似
+          } else {
+            float micro = (vnoise(vWorld.xz * 1.35) - 0.5) * 0.34
+                        + (vnoise(vWorld.xz * 3.70 + 19.0) - 0.5) * 0.14; // 涧底起伏 ±0.24
+            float realDepth = clamp(vWorld.y - (bedHeight(vWorld.xz) + micro), 0.0, 1.2);
+            float shore = smoothstep(0.0, 0.55, bank);   // 0 = 水线 → 1 = 离岸
+            deepF = 1.0 - exp(-realDepth * (0.30 + 0.70 * shore) * 1.6);
+          }
+
+          // —— 水色：浅处透底见卵石，深处滤红端泛青碧 ——
+          vec3 body = mix(uShallowCol, uDeepCol, deepF);
+          body *= vec3(mix(1.0, 0.46, deepF), mix(1.0, 0.93, deepF), mix(1.0, 0.96, deepF)); // 水体吸收
+          float seeBed = clamp((1.0 - deepF) * 1.60 - 0.15, 0.0, 1.0);
+          vec3 col = mix(body, bed, seeBed * 0.75) * (0.92 + h0 * 0.14);
+
+          // —— 线描水纹：顺流的细长笔线，急处密而亮、缓处疏 ——
+          float warp = vnoise(vec2(flow * 0.55, across * 3.0)) * 1.3;
+          float ln = vnoise(vec2(across * 8.0 + warp, flow * 0.85));
+          float lines = smoothstep(0.60, 0.635, ln) * smoothstep(0.70, 0.665, ln);
+          float ln2 = vnoise(vec2(across * 15.0 - warp, flow * 1.5 + 9.0));
+          lines += smoothstep(0.66, 0.685, ln2) * smoothstep(0.73, 0.705, ln2) * 0.6;
+          col = mix(col, vec3(0.95, 0.97, 0.94), clamp(lines, 0.0, 1.0) * (0.3 + 0.45 * deepF) * clamp(spd * 0.55, 0.35, 1.0));
+
+          // —— 天光与日光：方向性天穹反射（reflect(-V,N).y 梯度）+ 菲涅尔 + 随视角扫过的高光带 ——
+          vec3 V = normalize(cameraPosition - vWorld);
+          vec3 L = normalize(uSunDir);
+          vec3 Rf = reflect(-V, N);
+          vec3 sky = mix(uSkyBottom, uSkyTop, smoothstep(-0.18, 0.62, Rf.y)); // 地平线 → 天顶
+          float fres = pow(1.0 - max(dot(V, N), 0.0), 3.0);
+          col = mix(col, sky, 0.06 + fres * 0.5);
+          float sunUp = smoothstep(-0.06, 0.16, L.y);   // 日没地平线即熄
+          float ndh = max(dot(reflect(-L, N), V), 0.0);
+          float spec = pow(ndh, 160.0) * (1.0 + boost);   // 碎金核心
+          float sheen = pow(ndh, 14.0) * 0.26;            // 宽幅高光带：转头即扫过水面
+          col += (spec * vec3(1.0, 0.96, 0.82) + sheen * sky * (0.45 + 0.55 * fres)) * sunUp;
+
+          // —— 白沫：拍岸一线 + 绕石泛白 ——
+          float lap = smoothstep(0.11, 0.02, bank + (vnoise(vec2(flow * 3.0, across * 5.0)) - 0.5) * 0.09);
+          foam = clamp(foam * 0.8 + lap * 0.55, 0.0, 1.0);
+          col = mix(col, vec3(0.96, 0.97, 0.95), foam * 0.75);
+
+          // ── environment-7：岸线泡沫带 + 急流波峰白帽 ──
+          // 带宽 vFoamW 由 aHalfW 折算成 UV，使窄处与宽处的泡沫带世界宽度一致（约 WATER_FOAM_W 米）；
+          // 噪声沿 flow 推移，泡沫随水流破碎；uWaveAmp=0 时两项恒为 0，画面与基线一致。
+          float bankDist = bank * 0.5;                       // 0 = 岸线，1 = 涧心
+          float bandMask = 1.0 - smoothstep(0.0, vFoamW, bankDist);
+          float fn = vnoise(vec2(across * 9.0, flow * 7.0)) * 0.65
+                   + vnoise(vec2(across * 21.0 + 5.0, flow * 15.0)) * 0.35;
+          float shoreFoam = bandMask * (0.25 + 0.75 * fn) * clamp(spd * 0.55, 0.25, 1.0) * uWaveAmp;
+          float whitecap = smoothstep(0.40, 0.88, vCrest) * clamp((spd - 0.95) * 1.1, 0.0, 1.0) * uWaveAmp;
+          float newFoam = clamp(shoreFoam * 0.95 + whitecap * 0.80, 0.0, 1.0);
+          col = mix(col, vec3(0.957, 0.969, 0.973), newFoam * 0.80); // 0xf4f7f8 冷白泡沫
+          // 浅滩水薄（低不透明度 → 透底见石），深槽水厚（高不透明度 → 水体泛青）
+          float alpha = (mix(0.46, 0.88, deepF) + fres * 0.10 + foam * 0.28 + newFoam * 0.22) * smoothstep(0.0, 0.06, bank);
+          gl_FragColor = vec4(col * uTint, clamp(alpha, 0.0, 0.9));
+        }`,
+    });
+    const water = new THREE.Mesh(geo, mat);
+    // 透明排序：水面(5) 在石上雪壳/半透明竹枝(6) 之前，避免互相穿插（回滚 WATER_SORT_ORDER=false → 2）
+    water.renderOrder = WATER_SORT_ORDER ? 5 : 2;
+    this.scene.add(water);
+    this.water = water;
+  }
+
+  _buildRocks() {
+    const rand = makeRandom(99);
+    // ── 斧劈皴拼版贴图（rocks_taihu.png）：加载后按 ROCK_TEX_LIGHTEN 减乘色 ──
+    // 监工：原深色贴图直接乘顶点色，把水边石整体压成深褐近黑，青绿/青蓝矿物色显不出来。
+    // 处理 = 逐像素"去褐偏(保留少量笔触色相) + 抬暗部"，笔触保留、底色变浅，顶点色得以显色。
+    // 回滚：ROCK_TEX_LIGHTEN = false → 原样贴图直接乘色。
+    const rockTex = new THREE.TextureLoader().load("assets/textures/rocks_taihu.png", (tex) => {
+      if (!ROCK_TEX_LIGHTEN || !tex.image) return;
+      try {
+        const img = tex.image;
+        const w = img.naturalWidth || img.width || 0;
+        const h = img.naturalHeight || img.height || 0;
+        if (w <= 0 || h <= 0) return;
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const id = ctx.getImageData(0, 0, w, h);
+        const d = id.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+          const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+          const r = lum + (r0 - lum) * ROCK_TEX_HUE_KEEP; // 去深褐底色对青绿的污染
+          const g = lum + (g0 - lum) * ROCK_TEX_HUE_KEEP;
+          const b = lum + (b0 - lum) * ROCK_TEX_HUE_KEEP;
+          d[i]     = r + (255 - r) * ROCK_TEX_LIFT; // 抬暗部：笔触保留、整体提亮
+          d[i + 1] = g + (255 - g) * ROCK_TEX_LIFT;
+          d[i + 2] = b + (255 - b) * ROCK_TEX_LIFT;
+        }
+        ctx.putImageData(id, 0, 0);
+        tex.image = cv;
+        tex.needsUpdate = true;
+      } catch (e) { /* 提亮失败退回原贴图，不阻断建场 */ }
+    }, undefined, () => {
+      // 贴图加载失败（404/解码异常）兜底：生成程序化浅石纹，保证顶点色（青绿三段）不被缺省黑贴图乘成近黑。
+      // 回滚：本回调仅在加载失败时触发；贴图存在时走原提亮路径，画面不受影响。
+      try {
+        const FS = 256;
+        const fcv = document.createElement("canvas");
+        fcv.width = FS; fcv.height = FS;
+        const fctx = fcv.getContext("2d");
+        const fid = fctx.createImageData(FS, FS);
+        const fd = fid.data;
+        for (let py = 0; py < FS; py++) {
+          for (let px = 0; px < FS; px++) {
+            const fi = (py * FS + px) * 4;
+            const fn1 = vnoise2(px * 0.04, py * 0.04);
+            const fn2 = vnoise2(px * 0.14 + 7.3, py * 0.14 - 3.1);
+            const fn = fn1 * 0.6 + fn2 * 0.4;
+            const fbase = 198 + fn * 42; // 浅石灰 198~240，保留笔触噪声
+            fd[fi]     = fbase * 0.96;
+            fd[fi + 1] = fbase;
+            fd[fi + 2] = fbase * 1.02;
+            fd[fi + 3] = 255;
+          }
+        }
+        fctx.putImageData(fid, 0, 0);
+        rockTex.image = fcv;
+        rockTex.needsUpdate = true;
+      } catch (e) { /* 仍失败：保持原贴图，不阻断建场 */ }
+    });
+    rockTex.colorSpace = THREE.SRGBColorSpace;
+    rockTex.anisotropy = 4;
+    rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; // V4 补的 box 投影 uv 超出 [0,1] 时平铺，斧劈皴笔触不拉伸
+    // 贴图 × 顶点色（基础灰阶 + recolorByWater 的湿/干/雪三段，见 environment-6）
+    // recolorByWater 在 placeStone 内对每块石（含 V4 全部石头）摆放落定后调用，覆盖无遗漏。
+    const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95 });
+    const facetMat = new THREE.MeshStandardMaterial({ map: rockTex, vertexColors: true, roughness: 0.95, flatShading: true });
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf6f8f6, roughness: 1 });
+
+    // 立一块石：s = 底宽，targetH = 总高；一律下沉 1/3 入土（立石生根）
+    // pose: "lay" = 横卧于地；{x,z} = 斜倚倾角；null = 端庄直立
+    const placeStone = (x, z, s, targetH, geo, mat, pose = null) => {
+      const y = groundHeight(x, z);
+      const sy = targetH / geo.userData.height;
+      const rock = new THREE.Mesh(geo, mat);
+      rock.scale.set(s, sy, s);
+      rock.rotation.y = rand() * Math.PI * 2;
+      if (pose === "lay") {
+        // 横卧：放倒长轴贴地而卧，略下沉（先卧后转，卧向随机）
+        rock.rotation.z = Math.PI / 2 + (rand() - 0.5) * 0.15;
+        rock.position.set(x, y - 0.06 - s * 0.3, z);
+      } else {
+        rock.position.set(x, y - 0.06 - targetH / 3, z); // 下沉 1/3
+        if (pose) { rock.rotation.x = pose.x; rock.rotation.z = pose.z; }
+      }
+      rock.castShadow = rock.receiveShadow = true;
+      this.scene.add(rock);
+      // 顺石面的积雪壳：随机约 3/4 的石有雪，卧石不覆（壳为子节点，随石缩放倾侧）
+      if (pose !== "lay" && rand() < 0.75) {
+        const sg = snowCrust(geo, rand);
+        if (sg) {
+          const snow = new THREE.Mesh(sg, snowMat);
+          snow.receiveShadow = true;
+          // 透明排序：雪壳排在水面(5)之后，避免与涧水互相穿插（回滚 WATER_SORT_ORDER=false 即回 0）
+          if (WATER_SORT_ORDER) snow.renderOrder = 6;
+          rock.add(snow);
+        }
+      }
+      // ── 溪石湿度分色（environment-6）：必须在 position/rotation/scale 与雪壳都落定之后执行 ──
+      // 用世界矩阵把局部顶点投到世界坐标，再按"相对水面/地面的高度"重算顶点色；早调用会整体错位。
+      // 回滚：ROCK_WATER_RECOLOR = false → 跳过本调用，石头保持 taihuGeometry 的基础灰阶顶点色。
+      if (ROCK_WATER_RECOLOR) {
+        rock.updateWorldMatrix(true, false);
+        recolorByWater(geo, rock.matrixWorld);
+      }
+    };
+
+    // 小山石：涧边点景 —— 底部粗、多棱面（flatShading）、轮廓不规则，杜绝方棱锥
+    const obstacles = []; // 岩石刚体碰撞圈（虎行走/捕猎绕行用）
+    const nearWater = [];
+    for (let i = 0; i < 26; i++) {
+      const t = rand();
+      const p = streamCurve.getPointAt(t);
+      const sideSign = rand() > 0.5 ? 1 : -1;
+      const off = 1.8 + rand() * 2.2;
+      const x = p.x + sideSign * off;
+      const z = p.z + (rand() - 0.5) * 3;
+      const s = 0.35 + rand() * 0.75;
+      placeStone(x, z, s, s * (1.6 + rand() * 0.8),
+        taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 1.0, flareFrom: 0.35, waist: 0.2 }),
+        (TAIHU_V2 || TAIHU_V3) ? rockMat : facetMat); // V2/V3 小石平滑着色，去 flatShading 棱角面
+      if (s >= 0.5) obstacles.push({ x, z, r: s * 1.05 }); // 过矮的汀石可迈过，不列入
+      const q = streamQuery(x, z);
+      if (q.d < q.halfW + 1.2) nearWater.push({ x, z, r: s * 1.15 }); // 会碰水的石
+    }
+    this.streamRocks = nearWater.slice(0, 16); // 供水 shader 绕石波纹用
+
+    // 大山石：龙安寺式组石 —— 两组（3 块 / 2 块），粗者端庄为主、细者斜倚为配；
+    // 每组随机挑一块横卧于地，布局错落、不作对称
+    const groups = [
+      [-21, -27, 3.1, 3], [17, 21, 2.3, 2],
+    ];
+    for (const [gx, gz, gs, n] of groups) {
+      const layIdx = Math.floor(rand() * n); // 本组横卧的那一块
+      for (let k = 0; k < n; k++) {
+        const main = k === 0;
+        const a = main ? 0 : rand() * Math.PI * 2;
+        const d = main ? 0 : gs * (0.8 + rand() * 0.5);
+        const s = main ? gs : gs * (0.5 + rand() * 0.15);
+        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝
+        const geo = main
+          ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28, holes: 3 })
+          : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });
+        const lean = 0.14 + rand() * 0.18;
+        const pose = k === layIdx ? "lay"
+          : main ? null
+          : { x: (rand() - 0.5) * lean, z: (rand() - 0.5) * lean };
+        placeStone(gx + Math.cos(a) * d, gz + Math.sin(a) * d, s, h, geo, rockMat, pose);
+        obstacles.push({ x: gx + Math.cos(a) * d, z: gz + Math.sin(a) * d, r: s * 1.05 });
+      }
+    }
+    this.rockObstacles = obstacles; // 全部岩石刚体碰撞圈（供虎等行走绕行）
+  }
+
+  _buildSnowfall() {
+    const COUNT = 1600;
+    this.snowCount = COUNT;
+    const positions = new Float32Array(COUNT * 3);
+    const rand = makeRandom(7);
+    for (let i = 0; i < COUNT; i++) {
+      positions[i * 3] = (rand() - 0.5) * 110;
+      positions[i * 3 + 1] = rand() * 40;
+      positions[i * 3 + 2] = (rand() - 0.5) * 110;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xffffff, size: 0.14, transparent: true, opacity: 0.85,
+      sizeAttenuation: true, depthWrite: false,
+    });
+    this.snow = new THREE.Points(geo, mat);
+    this.scene.add(this.snow);
+  }
+
+  /** 雨丝：线段而非点 —— 每滴雨是一截短竖线，按风向倾斜 */
+  _buildRain() {
+    const COUNT = 900;
+    this.rainCount = COUNT;
+    const positions = new Float32Array(COUNT * 2 * 3); // 每滴两点
+    const rand = makeRandom(23);
+    this._rainSeeds = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+      this._rainSeeds[i * 3] = (rand() - 0.5) * 110;
+      this._rainSeeds[i * 3 + 1] = rand() * 40;
+      this._rainSeeds[i * 3 + 2] = (rand() - 0.5) * 110;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.LineBasicMaterial({
+      color: 0x8fa5b2, transparent: true, opacity: 0.5, depthWrite: false,
+    });
+    this.rain = new THREE.LineSegments(geo, mat);
+    this.rain.frustumCulled = false;
+    this.rain.visible = false;
+    this.scene.add(this.rain);
+  }
+
+  /** 涉水波纹：生物位置 + 移动强度 → 水 shader 的 uWader（入水才生效，强度平滑） */
+  updateWader(pos, moving = 1) {
+    const u = this.waterUniforms?.uWader;
+    if (!u) return;
+    const q = streamQuery(pos.x, pos.z);
+    const inWater = q.d < q.halfW * 0.95;
+    const target = inWater ? Math.min(moving, 1) : 0;
+    u.value.w += (target - u.value.w) * 0.08; // 渐入渐出
+    if (inWater) {
+      u.value.x = pos.x;
+      u.value.y = pos.z;
+    }
+  }
+
+  /** 单只脚踏入溪水：在接触点触发一道外扩涟漪（绕石自动衍射）。
+   *  采用环状缓冲，最多 8 道并发涟漪；strength 由落脚力度决定。 */
+  spawnFootRipple(x, z, strength = 1) {
+    const arr = this.waterUniforms?.uFootRipples?.value;
+    if (!arr) return;
+    const v = arr[this._footRippleIdx % arr.length];
+    this._footRippleIdx++;
+    v.set(x, z, THREE.MathUtils.clamp(strength, 0, 1.5), 0.0);
+  }
+
+  /** 水面天光联动：把太阳高度角/日照强度/雪云推成 uSkyTop（天顶）与 uSkyBottom（地平线），
+   *  黄昏偏橙、雪天偏青、入夜转靛；并同步 uSunDir，使高光带随日照方位扫过。
+   *  Interactive Engine 也可直接调 setWaterSky(top, bottom) 覆写（传 null 交还自动推算）。
+   *  回滚：WATER_SKY_REFLECT = false → 两色恒等于原始 uSkyRef，与改动前一致。 */
+  _updateWaterSky() {
+    const u = this.waterUniforms;
+    if (!u || !u.uSkyTop) return;
+    const sp = this.sun ? this.sun.position : null;
+    if (sp && sp.lengthSq() > 1e-6) u.uSunDir.value.copy(sp).normalize();
+    if (!WATER_SKY_REFLECT) {
+      u.uSkyTop.value.copy(u.uSkyRef.value);
+      u.uSkyBottom.value.copy(u.uSkyRef.value);
+      return;
+    }
+    if (this._waterSkyOverride) {
+      u.uSkyTop.value.copy(this._waterSkyOverride.top);
+      u.uSkyBottom.value.copy(this._waterSkyOverride.bottom);
+      return;
+    }
+    const el = sp ? sp.y / Math.max(sp.length(), 1e-6) : 0.5;   // sin(太阳高度角)
+    const inten = THREE.MathUtils.clamp((this.sun ? this.sun.intensity : 1.9) / 1.9, 0, 1);
+    const dayF = THREE.MathUtils.clamp(THREE.MathUtils.smoothstep(el, -0.08, 0.28) * (0.30 + 0.70 * inten), 0, 1);
+    const duskF = Math.exp(-(((el - 0.02) / 0.22) ** 2)) * (0.35 + 0.65 * inten);
+    const w = this.config.weather || {};
+    const cloud = THREE.MathUtils.clamp(w.cloud ?? 0, 0, 1);
+    const precip = THREE.MathUtils.clamp((w.snowfall ?? w.precip ?? 0) / 2, 0, 1);
+    const cold = (w.temperature ?? w.temp ?? 12) <= 0.5 ? 1 : 0.2;
+    const kSnow = THREE.MathUtils.clamp(precip * cold * 0.55 + cloud * 0.14, 0, 0.72);
+    const lerp = THREE.MathUtils.lerp;
+    const dk = duskF * 0.85;
+    const bk = Math.min(1, duskF * 1.15);
+    let r = lerp(lerp(SKY_NIGHT_TOP[0], SKY_DAY_TOP[0], dayF), SKY_DUSK_TOP[0], dk);
+    let g = lerp(lerp(SKY_NIGHT_TOP[1], SKY_DAY_TOP[1], dayF), SKY_DUSK_TOP[1], dk);
+    let b = lerp(lerp(SKY_NIGHT_TOP[2], SKY_DAY_TOP[2], dayF), SKY_DUSK_TOP[2], dk);
+    u.uSkyTop.value.setRGB(lerp(r, SKY_SNOW_TOP[0], kSnow), lerp(g, SKY_SNOW_TOP[1], kSnow), lerp(b, SKY_SNOW_TOP[2], kSnow));
+    r = lerp(lerp(SKY_NIGHT_BOT[0], SKY_DAY_BOT[0], dayF), SKY_DUSK_BOT[0], bk);
+    g = lerp(lerp(SKY_NIGHT_BOT[1], SKY_DAY_BOT[1], dayF), SKY_DUSK_BOT[1], bk);
+    b = lerp(lerp(SKY_NIGHT_BOT[2], SKY_DAY_BOT[2], dayF), SKY_DUSK_BOT[2], bk);
+    u.uSkyBottom.value.setRGB(lerp(r, SKY_SNOW_BOT[0], kSnow), lerp(g, SKY_SNOW_BOT[1], kSnow), lerp(b, SKY_SNOW_BOT[2], kSnow));
+  }
+
+  /** 供 Interactive Engine 直接写入水面天色（昼夜/天气联动）；setWaterSky(null) 交还自动推算。 */
+  setWaterSky(top, bottom) {
+    if (top == null || bottom == null) { this._waterSkyOverride = null; return; }
+    if (!this._waterSkyOverride) this._waterSkyOverride = { top: new THREE.Color(), bottom: new THREE.Color() };
+    this._waterSkyOverride.top.set(top);
+    this._waterSkyOverride.bottom.set(bottom);
+  }
+
+  /** 每帧同步地面注入 uniform：太阳方向 + 晶光强度（随日照强度/云量起伏）。
+   *  必须放在 update() 顶部——降雪/降雨分支里有 early return。 */
+  _updateGroundFx() {
+    const fx = this.groundFx;
+    if (!fx) return;
+    const sp = this.sun.position;
+    if (sp.lengthSq() > 1e-6) fx.uSunDir.value.copy(sp).normalize();
+    const inten = THREE.MathUtils.clamp(this.sun.intensity / 1.9, 0, 1.2);
+    const cloud = THREE.MathUtils.clamp(this.config.weather.cloud || 0, 0, 1);
+    fx.uSparkleGain.value = inten * (1 - 0.3 * cloud);
+  }
+
+  update(dt) {
+    this.time += dt;
+    this.waterUniforms.uTime.value = this.time;
+    this._updateGroundFx();
+    this._updateWaterSky(); // 水面天光随昼夜/天气联动（须在降水分支 early return 之前）
+    // 足下涟漪年龄推进 + 强度自然衰减
+    const fr = this.waterUniforms.uFootRipples?.value;
+    if (fr) {
+      for (const v of fr) {
+        if (v.z > 0.001) {
+          v.w += dt;
+          v.z *= 1 - Math.min(dt * 0.9, 0.5); // 衰减
+          if (v.w > 2.4) v.z = 0;
+        }
+      }
+    }
+    // 降水：温度 > 0℃ 下雨，≤ 0℃ 下雪；风向决定水平飘移方向
+    const { temperature, snowfall, wind, windDirection } = this.config.weather;
+    const isRain = temperature > 0;
+    const dirRad = (windDirection * Math.PI) / 180;
+    const dirX = Math.sin(dirRad), dirZ = Math.cos(dirRad); // 0°=北(+Z)，90°=东(+X)
+
+    this.snow.visible = !isRain && snowfall > 0.02;
+    this.rain.visible = isRain && snowfall > 0.02;
+
+    if (isRain) {
+      // 雨：快、斜向风向；强度决定雨滴密度
+      const speed = 11 * (0.6 + snowfall * 0.4);
+      const drift = wind * 4.5;
+      const active = Math.max(1, Math.floor(this.rainCount * Math.min(snowfall / 2, 1)));
+      this.rain.geometry.setDrawRange(0, active * 2); // LineSegments 按顶点计
+      const pos = this.rain.geometry.attributes.position;
+      const seeds = this._rainSeeds;
+      const len = 0.55 + wind * 0.35; // 雨丝长度
+      for (let i = 0; i < this.rainCount; i++) {
+        let y = seeds[i * 3 + 1] - dt * speed * (0.8 + (i % 5) * 0.1);
+        let x = seeds[i * 3] + dt * drift * dirX;
+        let z = seeds[i * 3 + 2] + dt * drift * dirZ;
+        // 与地面碰撞（物理地形高度）：触地重生
+        if (y < this._groundY(x, z)) {
+          y = 36 + Math.random() * 6;
+          x = (Math.random() - 0.5) * 110;
+          z = (Math.random() - 0.5) * 110;
+        }
+        seeds[i * 3] = x; seeds[i * 3 + 1] = y; seeds[i * 3 + 2] = z;
+        // 线段两端：尾端沿落体方向（下落 + 风飘）偏移
+        const vx = drift * dirX * 0.09, vz = drift * dirZ * 0.09;
+        pos.setXYZ(i * 2, x, y, z);
+        pos.setXYZ(i * 2 + 1, x - vx, y + len, z - vz);
+      }
+      pos.needsUpdate = true;
+      return;
+    }
+
+    // 雪：缓、随风向飘，带摇摆；强度决定雪粒密度
+    const active = Math.max(1, Math.floor(this.snowCount * Math.min(snowfall / 2, 1)));
+    this.snow.geometry.setDrawRange(0, active);
+    const pos = this.snow.geometry.attributes.position;
+    const speed = 1.6 * (0.7 + snowfall * 0.3);
+    const drift = wind * 1.4;
+    for (let i = 0; i < this.snowCount; i++) {
+      let y = pos.getY(i) - dt * speed * (0.7 + (i % 7) * 0.08);
+      let x = pos.getX(i) + dt * drift * dirX + dt * wind * 0.5 * Math.sin(this.time * 0.6 + i);
+      let z = pos.getZ(i) + dt * drift * dirZ;
+      // 与地面碰撞（物理地形高度）：触地重生
+      if (y < this._groundY(x, z)) {
+        y = 38 + Math.random() * 4;
+        x = (Math.random() - 0.5) * 110;
+        z = (Math.random() - 0.5) * 110;
+      }
+      pos.setXYZ(i, x, y, z);
+    }
+    pos.needsUpdate = true;
+  }
+
+  /** 落点地形高度：优先物理世界 Heightfield；其次烘焙缓存双线性采样；最后解析地形 */
+  _groundY(x, z) {
+    if (this.physics) return this.physics.heightAt(x, z);
+    if (this._groundGrid) return this._sampleGroundGrid(x, z);
+    return groundHeight(x, z);
+  }
+}

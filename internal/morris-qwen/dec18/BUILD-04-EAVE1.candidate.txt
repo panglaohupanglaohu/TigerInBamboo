@@ -1,0 +1,8 @@
+const row = [];
+const edges = [
+  Array.from({ length: C }, (_, z) => edge(0 * C + z, false)),
+  Array.from({ length: R }, (_, x) => edge(x * C + (C - 1), false)),
+  Array.from({ length: C }, (_, i) => edge((R - 1) * C + (C - 1 - i), false)),
+  Array.from({ length: R }, (_, i) => edge((R - 1 - i) * C + 0, false)),
+];
+const bg = [];

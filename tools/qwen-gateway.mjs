@@ -33,6 +33,7 @@ if(!inProject&&mode!=='on')return [];
 const layers=[readMemory('global.md')];
 if(inProject){
 layers.push(readMemory('tigerinbamboo.md'));
+layers.push(readMemory('scene-actions.md'));
 if(ASSET_RE.test(text)||/老虎|母虎|幼虎/.test(text))layers.push(readMemory('tiger-asset.md'));
 }
 return layers.filter(Boolean);
@@ -86,6 +87,16 @@ res.writeHead(400,{'Content-Type':'application/json'});
 return res.end(JSON.stringify({error:'prompt (~'+estTokens+' tokens) exceeds the '+CONTEXT_BUDGET+' token context; split the task'}));
 }
 const out={...body,messages};
+// Project calls place and animate the scene. High temperature plus strata thinking
+// makes Qwen4 ramble and emit floats / in-place walks. Clamp sampling here so the
+// launch file can stay on the local qwen4 endpoint.
+if(layers.length){
+const t=Number(out.temperature);
+out.temperature=Number.isFinite(t)?Math.min(Math.max(t,0),0.2):0.15;
+const p=Number(out.top_p);
+out.top_p=Number.isFinite(p)?Math.min(Math.max(p,0.05),0.7):0.7;
+out.chat_template_kwargs={...(out.chat_template_kwargs||{}),enable_thinking:false};
+}
 // Only clamp a limit the caller asked for; never invent one.
 if(body.max_tokens!=null)out.max_tokens=Math.min(Number(body.max_tokens),Math.max(1024,CONTEXT_BUDGET-estTokens));
 const data=JSON.stringify(out);
@@ -112,7 +123,7 @@ const path=req.url.split('?')[0].replace(/\/+$/,'');
 try{
 if(req.method==='GET'&&path==='/health'){
 res.writeHead(200,{'Content-Type':'application/json'});
-return res.end(JSON.stringify({ok:true,gateway:'qwen-gateway-v2',upstream:UPSTREAM,contextBudget:CONTEXT_BUDGET,queued}));
+return res.end(JSON.stringify({ok:true,gateway:'qwen-gateway-v2',upstream:UPSTREAM,model:'Glimmer-1.5',contextBudget:CONTEXT_BUDGET,queued,projectSampling:{temperatureMax:0.2,topPMax:0.7,thinking:false}}));
 }
 if(req.method==='GET'&&path==='/v1/models'){
 return await relay('/v1/models',null,res);

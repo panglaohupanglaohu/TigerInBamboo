@@ -1,0 +1,147 @@
+{
+  "genId": "environment-g15-mxmlf7io",
+  "assetId": "environment",
+  "issueId": "environment-6",
+  "gen": 15,
+  "parent": "environment-g14-mxmkd610",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-14T01:27:44.592Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-14T01:27:44.593Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-14T01:27:44.594Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-14T01:27:44.594Z",
+      "msg": "asking Qwen4 for a patch"
+    },
+    {
+      "t": "2026-12-14T01:41:46.288Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-14T01:41:46.355Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-14T01:41:46.359Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 841692,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 45057,
+        "completion_tokens": 93567,
+        "total_tokens": 138624,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 91480
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/environment.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 307409,
+      "base": "fresh",
+      "raw": "PLAN（根因与修法）：\n1. 根因①：`rocks_taihu.png` 若 404/解码失败，`onLoad` 永不执行，`map` 采样缺省黑，顶点色被乘成近黑——青绿/青蓝全被吃掉，且无 onError 兜底。\n2. 根因②：`ROCK_TEX_LIFT=0.60` 抬升不足，深色贴图仍压黑顶点色。\n3. 根因③：湿带 `C_ROCK_WET=0x2c5a52` 线性值过暗，日光下不显青绿。\n4. 修法：贴图 load 增加 onError 程序化浅石纹兜底；`ROCK_TEX_LIFT` 提到 0.75。\n5. 修法：青绿顶点色提亮；`recolorByWater` 按 `nearW` 对整石推青绿矿物色（水边石通体青绿，远石保留湿/干/雪三段）。\n6. 修法：贯穿孔半径加大 + 主石加高降低宽高比，横向孔不被压成扁缝。\n7. 回滚：`ROCK_TEX_LIGHTEN=false` 还原贴图路径；`ROCK_AQUA_PALETTE=false` 还原原配色；`TAIHU_V4_THROUGH=false` 还原原孔径；onError 兜底仅在加载失败时触发，不影响正常路径。\n\n<<<PATCH>>> frontend/js/environment.js\n<<<SEARCH>>>\nconst ROCK_TEX_LIFT = 0.60;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡\n<<<REPLACE>>>\nconst ROCK_TEX_LIFT = 0.75;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡（g14 后提亮：深色贴图不再把青绿顶点色乘成近黑）\n<<<END>>>\n<<<SEARCH>>>\nconst C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x2c5a52) : new THREE.Color(0x3a3226);\nconst C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x4d6e48) : new THREE.Color(0x55603c);\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6f918e) : new THREE.Color(0x8a8378);\n<<<REPLACE>>>\nconst C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226);\nconst C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c);\nconst C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x84a8a2) : new THREE.Color(0x8a8378);\n<<<END>>>\n<<<SEARCH>>>\n    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(C_ROCK_DRY, wDry);\n    // 苔绿：只在湿带内按噪声斑驳；近水石苔多，远水石仅零星地衣\n<<<REPLACE>>>\n    c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(C_ROCK_DRY, wDry);\n    // 水边石：整石向青绿矿物色推（nearW=1 通体青绿青蓝切面；远石保留湿/干/雪三段）\n    if (nearW > 0.01) c.lerp(C_ROCK_WET, nearW * 0.65);\n    // 苔绿：只在湿带内按噪声斑驳；近水石苔多，远水石仅零星地衣\n<<<END>>>\n<<<SEARCH>>>\n      } catch (e) { /* 提亮失败退回原贴图，不阻断建场 */ }\n    });\n<<<REPLACE>>>\n      } catch (e) { /* 提亮失败退回原贴图，不阻断建场 */ }\n    }, undefined, () => {\n      // 贴图加载失败（404/解码异常）兜底：生成程序化浅石纹，保证顶点色（青绿三段）不被缺省黑贴图乘成近黑。\n      // 回滚：本回调仅在加载失败时触发；贴图存在时走原提亮路径，画面不受影响。\n      try {\n        const FS = 256;\n        const fcv = document.createElement(\"canvas\");\n        fcv.width = FS; fcv.height = FS;\n        const fctx = fcv.getContext(\"2d\");\n        const fid = fctx.createImageData(FS, FS);\n        const fd = fid.data;\n        for (let py = 0; py < FS; py++) {\n          for (let px = 0; px < FS; px++) {\n            const fi = (py * FS + px) * 4;\n            const fn1 = vnoise2(px * 0.04, py * 0.04);\n            const fn2 = vnoise2(px * 0.14 + 7.3, py * 0.14 - 3.1);\n            const fn = fn1 * 0.6 + fn2 * 0.4;\n            const fbase = 198 + fn * 42; // 浅石灰 198~240，保留笔触噪声\n            fd[fi]     = fbase * 0.96;\n            fd[fi + 1] = fbase;\n            fd[fi + 2] = fbase * 1.02;\n            fd[fi + 3] = 255;\n          }\n        }\n        fctx.putImageData(fid, 0, 0);\n        rockTex.image = fcv;\n        rockTex.needsUpdate = true;\n      } catch (e) { /* 仍失败：保持原贴图，不阻断建场 */ }\n    });\n<<<END>>>\n<<<SEARCH>>>\n    const tr = TAIHU_V4_THROUGH ? 0.26 + rnd() * 0.15\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n<<<REPLACE>>>\n    const tr = TAIHU_V4_THROUGH ? 0.34 + rnd() * 0.16\n             : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n<<<END>>>\n<<<SEARCH>>>\n        const h = main ? gs * (1.2 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 高度压低，峰不刺天\n<<<REPLACE>>>\n        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n<<<END>>>\n\n改动说明（供监工核对，未实测项已标注）：\n- 贴图兜底是本次\"画面不显\"的主嫌疑修复：原代码只有 `onLoad`，一旦 `rocks_taihu.png` 404，`map` 采样缺省黑，所有顶点色被乘没——这与\"石头深灰近黑、贴图提亮不显\"完全吻合。`onError` 兜底后即使贴图缺失，石头也是浅石灰底，青绿顶点色得以显色。\n- 青绿提亮 + `nearW` 整石推青绿：水边石（`nearW→1`）通体青绿青蓝矿物切面，远石仍保留湿/干/雪三段，不回退 environment-6 的湿度分布修正。\n- 孔径加大 + 主石加高：针对\"横向孔被压扁\"。主石 `targetH` 由 `1.2~1.5×gs` 提到 `1.5~1.8×gs`，降低宽高比，使中上部横向孔在日光下多视角可透景。\n- 保留：加宽 uv（V4 box 投影块未动）、`FAR_RIDGE_V2`、`WATER_PHASE_WRAP`、全部导出签名与回滚开关；未触碰竹子/老虎。\n- 待验证：我无法在本环境运行正式画境，120 秒零新报错、帧率与多视角透孔截图需由监工在 `http://localhost:8931/frontend/tiger.html` 实测确认；若 `rocks_taihu.png` 实际存在且能加载，则兜底不触发，画面变化来自提亮与配色项。"
+    }
+  ],
+  "files": [
+    "frontend/js/environment.js"
+  ],
+  "diff": "--- a/frontend/js/environment.js\n+++ b/frontend/js/environment.js\n@@ -250,9 +250,9 @@\n const ROCK_AQUA_PALETTE = true;\n // 监工修订（g13 后）：湿/过渡两带向青绿-青蓝推纯，干白与雪色不动；\n // 原 0x27443c/0x77837f 偏灰，被深色贴图一乘就显不出，配合贴图减乘色让青蓝明确。\n-const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x2c5a52) : new THREE.Color(0x3a3226);\n-const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x4d6e48) : new THREE.Color(0x55603c);\n-const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x6f918e) : new THREE.Color(0x8a8378);\n+const C_ROCK_WET = ROCK_AQUA_PALETTE ? new THREE.Color(0x4a8a78) : new THREE.Color(0x3a3226);\n+const C_ROCK_MOSS = ROCK_AQUA_PALETTE ? new THREE.Color(0x5c7d4e) : new THREE.Color(0x55603c);\n+const C_ROCK_MID = ROCK_AQUA_PALETTE ? new THREE.Color(0x84a8a2) : new THREE.Color(0x8a8378);\n const C_ROCK_DRY = new THREE.Color(0xd9d3c8);  // 干白偏冷\n const C_ROCK_SNOW = new THREE.Color(0xf2f5f6); // 顶面积雪\n \n@@ -261,7 +261,7 @@\n //                            顶点色（青绿三段）不再被乘成近黑，日光下明确显色。\n // ROCK_TEX_LIGHTEN = false → 原深色贴图直接乘色（回滚：石头深褐近黑）。\n const ROCK_TEX_LIGHTEN = true;\n-const ROCK_TEX_LIFT = 0.60;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡\n+const ROCK_TEX_LIFT = 0.75;     // 抬升强度 out = in + (255-in)*lift，越大越亮、笔触越淡（g14 后提亮：深色贴图不再把青绿顶点色乘成近黑）\n const ROCK_TEX_HUE_KEEP = 0.30; // 去褐偏：仅保留 30% 原色相，避免深褐底色污染青绿\n \n // ── 回滚开关：太湖石 V4 真透空孔加宽（监工：主石≥3孔、配石≥2孔，中上部横向贯穿、近景可透景）──\n@@ -302,6 +302,8 @@\n     const wMid = THREE.MathUtils.smoothstep(hRel, ROCK_WET_TOP - 0.1, ROCK_WET_TOP + 0.45);\n     const wDry = THREE.MathUtils.smoothstep(hRel, ROCK_DRY_TOP - 0.55, ROCK_DRY_TOP + 0.1);\n     c.copy(C_ROCK_WET).lerp(C_ROCK_MID, wMid).lerp(C_ROCK_DRY, wDry);\n+    // 水边石：整石向青绿矿物色推（nearW=1 通体青绿青蓝切面；远石保留湿/干/雪三段）\n+    if (nearW > 0.01) c.lerp(C_ROCK_WET, nearW * 0.65);\n     // 苔绿：只在湿带内按噪声斑驳；近水石苔多，远水石仅零星地衣\n     const wetMask = 1 - wMid;\n     if (wetMask > 0.02) {\n@@ -743,7 +745,7 @@\n     const hy = stoneTop * (TAIHU_V4_THROUGH ? 0.40 + rnd() * 0.32 : 0.20 + rnd() * 0.45);\n     const ang = rnd() * Math.PI * 2;\n     const dx = Math.cos(ang), dz = Math.sin(ang);\n-    const tr = TAIHU_V4_THROUGH ? 0.26 + rnd() * 0.15\n+    const tr = TAIHU_V4_THROUGH ? 0.34 + rnd() * 0.16\n              : (TAIHU_V4_FIX ? 0.16 + rnd() * 0.10 : 0.115 + rnd() * 0.075);\n     const spheres = [];\n     const steps = TAIHU_V4_THROUGH ? 8 : 6;\n@@ -1905,6 +1907,33 @@\n         tex.image = cv;\n         tex.needsUpdate = true;\n       } catch (e) { /* 提亮失败退回原贴图，不阻断建场 */ }\n+    }, undefined, () => {\n+      // 贴图加载失败（404/解码异常）兜底：生成程序化浅石纹，保证顶点色（青绿三段）不被缺省黑贴图乘成近黑。\n+      // 回滚：本回调仅在加载失败时触发；贴图存在时走原提亮路径，画面不受影响。\n+      try {\n+        const FS = 256;\n+        const fcv = document.createElement(\"canvas\");\n+        fcv.width = FS; fcv.height = FS;\n+        const fctx = fcv.getContext(\"2d\");\n+        const fid = fctx.createImageData(FS, FS);\n+        const fd = fid.data;\n+        for (let py = 0; py < FS; py++) {\n+          for (let px = 0; px < FS; px++) {\n+            const fi = (py * FS + px) * 4;\n+            const fn1 = vnoise2(px * 0.04, py * 0.04);\n+            const fn2 = vnoise2(px * 0.14 + 7.3, py * 0.14 - 3.1);\n+            const fn = fn1 * 0.6 + fn2 * 0.4;\n+            const fbase = 198 + fn * 42; // 浅石灰 198~240，保留笔触噪声\n+            fd[fi]     = fbase * 0.96;\n+            fd[fi + 1] = fbase;\n+            fd[fi + 2] = fbase * 1.02;\n+            fd[fi + 3] = 255;\n+          }\n+        }\n+        fctx.putImageData(fid, 0, 0);\n+        rockTex.image = fcv;\n+        rockTex.needsUpdate = true;\n+      } catch (e) { /* 仍失败：保持原贴图，不阻断建场 */ }\n     });\n     rockTex.colorSpace = THREE.SRGBColorSpace;\n     rockTex.anisotropy = 4;\n@@ -1985,7 +2014,7 @@\n         const a = main ? 0 : rand() * Math.PI * 2;\n         const d = main ? 0 : gs * (0.8 + rand() * 0.5);\n         const s = main ? gs : gs * (0.5 + rand() * 0.15);\n-        const h = main ? gs * (1.2 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 高度压低，峰不刺天\n+        const h = main ? gs * (1.5 + rand() * 0.3) : gs * (1.3 + rand() * 0.4); // 主石加高：降低宽高比，横向贯穿孔不被 x/z 缩放压成扁缝\n         const geo = main\n           ? taihuGeometry(rand() * 100, { stretch: 1.3, flareK: 0.5, waist: 0.28, holes: 3 })\n           : taihuGeometry(rand() * 100, { stretch: 1.5, flareK: 0.3, waist: 0.34, holes: 2 });\n",
+  "summary": "PLAN（根因与修法）：\n1. 根因①：`rocks_taihu.png` 若 404/解码失败，`onLoad` 永不执行，`map` 采样缺省黑，顶点色被乘成近黑——青绿/青蓝全被吃掉，且无 onError 兜底。\n2. 根因②：`ROCK_TEX_LIFT=0.60` 抬升不足，深色贴图仍压黑顶点色。\n3. 根因③：湿带 `C_ROCK_WET=0x2c5a52` 线性值过暗，日光下不显青绿。\n4. 修法：贴图 load 增加 onError 程序化浅石纹兜底；`ROCK_TEX_LIFT` 提到 0.75。\n5. 修法：青绿顶点色提亮；`recolorByWater` 按 `nearW` 对整石推青绿矿物色（水边石通体青绿，远石保留湿/干/雪三段）。\n6. 修法：贯穿孔半径加大 + 主石加高降低宽高比，横向孔不被压成扁缝。\n7. 回滚：`ROCK_TEX_LIGHTEN=false` 还原贴图路径；`ROCK_AQUA_PALETTE=false` 还原原配色；`TAIHU_V4_THROUGH=false` 还原原孔径；onError 兜底仅在加载失败时触发，不影响正常路径。",
+  "issue": {
+    "id": "environment-6",
+    "dimension": "color",
+    "title": "太湖石顶点色\"顶深底浅\"，与真实湿度分布正好相反",
+    "evidence": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry",
+      "quote": "const dark = new THREE.Color(0x4a3b2a);   // 顶：岩石坚硬处色深"
+    },
+    "why_wrong": "代码注释写的是\"顶：岩石坚硬处色深 / 近地：色浅\"，这是把\"岩石受风化\"的逻辑套到了溪石上。溪涧里的石头恰恰相反：近水段常年潮湿，色深发黑并附苔藓绿；顶部干燥、且被积雪覆盖，应该更浅更冷。现在每块石头都是上深下浅，等于给所有石头刷了一层\"倒过来的脏\"，水线感全丢，石头看起来像浮在雪上的陶偶。",
+    "goal": "石色按\"相对水面的高度\"重算，做出湿/干/雪三段",
+    "change": {
+      "file": "frontend/js/environment.js",
+      "function": "taihuGeometry → 新增 recolorByWater(geo, worldPos)",
+      "approach": "① taihuGeometry 里只保留基础灰阶顶点色，删掉 dark/light 的 lerp；② 新增 recolorByWater(geo, wx, wz)：在 _buildRocks 完成 translate/scale 之后调用，逐顶点算 hRel = worldY - waterLevelAt(wx+r.x, wz+r.z)；hRel<0.25 → 0x3a3226 湿黑并混 0x55603c 苔（噪声斑驳）；0.25~1.2 → 0x8a8378 过渡；>1.2 → 0xd9d3c8 干白偏冷；③ 顶部朝上法线（n.y>0.6）额外乘雪色 0xf2f5f6，与 snowCrust 的覆盖高度 y0 对齐，避免雪壳和顶点色打架。"
+    },
+    "visible_effect": "每块石头底部一圈深色湿带 + 绿苔，往上变干灰，顶部压白与雪壳衔接；石头真正\"长\"在溪里而不是摆在雪地上。",
+    "priority": 3,
+    "risk": "需要世界坐标，必须在摆放变换之后执行，否则颜色错位；顶点色与雪壳双重白色可能过曝，雪色项上限 0.7。回滚：不调用 recolorByWater 即回到原顶点色。",
+    "quote_verified": true
+  },
+  "evidence": "g14已晋升正式画境验收>120秒仅已知3个404：全景/溪涧近景/日光三截图石头仍深灰近黑、无青绿青蓝切面，透空孔三视角均未见透景，远山三层起伏错峰保留。贴图提亮与加大孔径未在画面显现。",
+  "notes": "监工最高优先级：只动frontend/js/environment.js，父本g14。先定位为何g14改动画面不显：核ROCK_TEX_LIGHTEN的onLoad是否真执行/被缓存或colorSpace抵消、recolorByWater顶点色数值、placeStone缩放是否把石体压成叠盘使横向孔被压扁或孔口被雪壳/相邻石遮挡。修到日光下水边石明确青绿青蓝矿物切面、墨边只在窝洞；主石3孔配石2孔中上部横向贯穿，近景多视角透过孔能看见背景，禁止环面拼凑与暗斑假装，必要时调整石体比例使孔不被压扁。保留加宽uv、FAR_RIDGE_V2、WATER_PHASE_WRAP、签名与回滚开关，不动竹子老虎。改完自跑正式画境120秒零新报错报帧率，多视角截图。不要测试网页。",
+  "previewUrl": "/frontend/evo/environment-g15-mxmlf7io/tiger.html",
+  "baseUrl": "/frontend/evo/environment-g14-mxmkd610/tiger.html",
+  "createdAt": "2026-12-14T01:27:44.592Z",
+  "finishedAt": "2026-12-14T01:41:46.359Z",
+  "reading": [
+    {
+      "path": "frontend/js/environment.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 96564
+    }
+  ],
+  "inherited": [
+    "frontend/js/environment.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/environment.js",
+      "added": 35,
+      "removed": 6,
+      "newFile": false
+    }
+  ],
+  "promoted": {
+    "at": "2026-12-14T01:55:36.291Z",
+    "backupDir": "/Users/panglaohu/Downloads/TigerInBamboo/evolution-lab/backups/mxmmf1eq"
+  }
+}

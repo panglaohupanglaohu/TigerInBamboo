@@ -1,0 +1,24 @@
+const p = polygons.find(q=>q.id===selId);
+  out.textContent = selId + ' ' + (p.hit ? '命中岸线' : '共边邻格') + ' ' + (p.allowed ? '允许' : '受限') + ' ' + (p.occupied ? '占用' : '空');
+  draw();
+ });
+
+ dlg.append(cvs, cap, out);
+ fig.append(dlg);
+
+ zoomBtn.addEventListener('click', () => {
+   dlg.append(cvs, cap, out);
+   dlg.showModal();
+ });
+
+ dlgClose.addEventListener('click', () => dlg.close());
+
+ dlg.addEventListener('close', () => {
+   fig.insertBefore(cvs, btnWrap);
+   fig.insertBefore(cap, btnWrap);
+   fig.insertBefore(out, btnWrap);
+ });
+
+ draw();
+ return fig;
+}

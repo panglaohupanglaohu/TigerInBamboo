@@ -1,0 +1,149 @@
+{
+  "genId": "pheasant-g17-mxwomssk",
+  "assetId": "pheasant",
+  "issueId": "pheasant-6",
+  "gen": 17,
+  "parent": "pheasant-g12-mxm7jdxq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T02:55:19.364Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T02:55:19.365Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T02:55:19.366Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T02:55:19.367Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T03:05:03.613Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T03:05:03.636Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T03:05:03.638Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 584246,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 9179,
+        "prompt_tokens": 42734,
+        "total_tokens": 51913,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 5,
+      "groups": 5,
+      "reasoning_chars": 29786,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 现有三段飞行与个体扑翼已在位，剩余全局同频点在 _displayPose、_hopStep 与展示抖动。\n2. _displayPose 改走 _flapAdvance 个体非对称波形，删除 time*26 同频颤翅。\n3. _hopStep 蓄力段内推进个体扑翼时钟，弹起大下压叠加个体波形，起飞不齐扑。\n4. 展示抖动加 _flapPhase 初相错开，同屏不再同相。\n5. 不动 _walkToward/_gaitStep 的根节点位移与导出签名，飞行旧版仍由 FLIGHT_STATE_MACHINE 开关回滚。\n6. 回滚：三处改动还原原行即可，或置 FLIGHT_STATE_MACHINE=false 回 _flyLegacy。\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n      const trem = Math.sin(time * 26) * 0.06;\n<<<REPLACE>>>\n      const flap = this._flapAdvance(dt, 0.85, 0);\n      const trem = flap * 0.06;\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n      this._wingKinematics(0.78 + trem, trem * 2, 0.5);\n<<<REPLACE>>>\n      this._wingKinematics(0.78 + trem, flap * 0.35, 0.5);\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n      const wing = u < ce\n        ? THREE.MathUtils.lerp(1.15, 0.55, smooth01(u / ce))\n        : 0.55 + 1.55 * Math.sin(d * Math.PI * 0.9);\n<<<REPLACE>>>\n      const flap = this._flapAdvance(dt, u < ce ? 0.55 : 1.35, u < ce ? -1 : 1);\n      const wing = u < ce\n        ? THREE.MathUtils.lerp(1.15, 0.55, smooth01(u / ce)) + flap * 0.12\n        : 0.55 + 1.55 * Math.sin(d * Math.PI * 0.9) + flap * 0.18;\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n      this._wingKinematics(wing, u < ce ? 0.35 : -0.5, 0.25);\n<<<REPLACE>>>\n      this._wingKinematics(wing, flap, 0.25);\n<<<END>>>\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n    this._tremor = Math.sin(time * DISPLAY.tremHz) * DISPLAY.tremAmp;\n<<<REPLACE>>>\n    this._tremor = Math.sin(time * DISPLAY.tremHz + this._flapPhase) * DISPLAY.tremAmp;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -790,8 +790,9 @@\n       this._neckKinematics(dt, time, \"alert\");\n       this._displayApply(1);                                 // 披肩立扇 + 冠羽张 + 尾羽逐片 fan\n       this.tail.rotation.x += (0.46 - this.tail.rotation.x) * k;\n-      const trem = Math.sin(time * 26) * 0.06;\n-      this._wingKinematics(0.78 + trem, trem * 2, 0.5);      // 肩+肘+腕串联，上抬相折腕\n+      const flap = this._flapAdvance(dt, 0.85, 0);\n+      const trem = flap * 0.06;\n+      this._wingKinematics(0.78 + trem, flap * 0.35, 0.5);      // 肩+肘+腕串联，上抬相折腕\n     }\n     this._applyHopY(0.018);                        // 微微撑起蓄势（只动 bob，双腿仍踏地）\n     this._gaitK *= Math.max(0, 1 - dt * 12);       // 迈步快速收势\n@@ -820,7 +821,7 @@\n       this.tail.rotation.x += (0.30 - this.tail.rotation.x) * k;   // 尾根微抬，扇面正对观察者\n       this._wingKinematics(0.30, 0, 0.18);               // 双翼微张，露出腕部指状羽（肩-肘-腕串联）\n     }\n-    this._tremor = Math.sin(time * DISPLAY.tremHz) * DISPLAY.tremAmp;  // 全身高频小幅抖动\n+    this._tremor = Math.sin(time * DISPLAY.tremHz + this._flapPhase) * DISPLAY.tremAmp;  // 全身高频小幅抖动\n     this._applyHopY(Math.abs(this._tremor) * 0.3);       // 抖动耦合的躯干微弹（只动 bob）\n     this._gaitK *= Math.max(0, 1 - dt * 12);             // 立定收势：展示中不再迈步\n   }\n@@ -1248,10 +1249,11 @@\n     if (!this.isGlb) {\n       // 第一次大下扑：下蹲段收翼蓄力 → 弹起段一次大幅下压再上抬\n       const d = THREE.MathUtils.clamp((u - ce) / (1 - ce), 0, 1);\n+      const flap = this._flapAdvance(dt, u < ce ? 0.55 : 1.35, u < ce ? -1 : 1);\n       const wing = u < ce\n-        ? THREE.MathUtils.lerp(1.15, 0.55, smooth01(u / ce))\n-        : 0.55 + 1.55 * Math.sin(d * Math.PI * 0.9);\n-      this._wingKinematics(wing, u < ce ? 0.35 : -0.5, 0.25);   // 蓄力段收翼 / 弹起段展翼下压\n+        ? THREE.MathUtils.lerp(1.15, 0.55, smooth01(u / ce)) + flap * 0.12\n+        : 0.55 + 1.55 * Math.sin(d * Math.PI * 0.9) + flap * 0.18;\n+      this._wingKinematics(wing, flap, 0.25);   // 蓄力段收翼 / 弹起段展翼下压\n       this.tail.rotation.x = THREE.MathUtils.lerp(0.1, 0.5, smooth01(u));\n     }\n     this._neckKinematics(dt, time, u < ce ? \"rest\" : \"extend\");\n",
+  "summary": "PLAN:\n1. 现有三段飞行与个体扑翼已在位，剩余全局同频点在 _displayPose、_hopStep 与展示抖动。\n2. _displayPose 改走 _flapAdvance 个体非对称波形，删除 time*26 同频颤翅。\n3. _hopStep 蓄力段内推进个体扑翼时钟，弹起大下压叠加个体波形，起飞不齐扑。\n4. 展示抖动加 _flapPhase 初相错开，同屏不再同相。\n5. 不动 _walkToward/_gaitStep 的根节点位移与导出签名，飞行旧版仍由 FLIGHT_STATE_MACHINE 开关回滚。\n6. 回滚：三处改动还原原行即可，或置 FLIGHT_STATE_MACHINE=false 回 _flyLegacy。",
+  "issue": {
+    "id": "pheasant-6",
+    "dimension": "motion",
+    "title": "飞行是完美对称正弦弧 + 全局同频扑翼：无起飞蓄力、无落地拉平，同屏多只齐刷刷同相位",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_fly",
+      "quote": "this.pos.y = THREE.MathUtils.lerp(f.from.y, f.to.y, t) + Math.sin(t * Math.PI) * this.opts.flightArc;"
+    },
+    "why_wrong": "①`sin(t*π)` 是对称弧：起飞瞬间没有下蹲蓄力与第一次爆发性下扑，落地瞬间没有抬尾张翼的 flare 制动，鸟像被抛物线'发射'出去再'落'回来；②扑翼 `Math.sin(time*26)` 用全局 time 且频率恒定，所有锦鸡、所有状态下相位完全一致，同屏三只就是三只机械翅膀同步摆动，这是程序化动画最典型的'群体同频穿帮'；③`dur: Math.max(dist/6.5, 1.4)` 线性时长，短距离起飞与长距离滑翔节奏一样。",
+    "goal": "三段式飞行状态机 + 个体化扑翼相位 + 非对称扑翼波形。",
+    "change": {
+      "file": "frontend/js/bird.js",
+      "function": "_takeOff / _fly",
+      "approach": "1) `_takeOff` 增加前置 `S.HOP`（0.28s 原地小跳+下蹲，`body.position.y` 先 -0.02 再弹起，同时第一次大下扑），再进入 FLEE。2) `_fly` 按 t 分三段：t<0.18 TAKEOFF（y 用 easeOutCubic，flightArc*1.15，扑翼频率×1.4）；0.18~0.75 CRUISE（y 用平滑过渡）；t>0.75 LANDING（y 加 `+0.12*sin((t-0.75)/0.25*π)` 的 flare 抬升，`tail.rotation.x` 由 0.35→0.9 张尾上翘，翼展平、频率×0.6 减速）。3) 扑翼相位个体化：构造时 `this._flapPhase = Math.random()*Math.PI*2`，所有 `Math.sin(time*26)` 改为 `Math.sin(time*flapHz*2π + this._flapPhase)`，flapHz 随爬升率与状态在 5~9Hz 间插值。4) 非对称波形：`φ = asin(sin(θ))*0.5 + asin(sin(θ+0.9))*0.5` 使下扑快、上抬慢。5) `dur` 改为 `clamp(dist/6.5, 1.4, 4.0) * (1 + 0.3*(1-tension))`。",
+      "visible_effect": "惊飞时先看到一次明显的下蹲蓄力再弹起，空中翅膀'快下慢上'有节奏感，多只鸟各飞各的不再同步；落地前提尾张翼、抬头减速触地，而不是垂直砸下。",
+      "priority": 2,
+      "risk": "低。纯 bird.js 内改动，不动几何。回滚：保留旧 `_fly` 为 `_flyLegacy`，config 开关切换。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "候选只生成不晋升。",
+  "previewUrl": "/frontend/evo/pheasant-g17-mxwomssk/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "createdAt": "2026-12-21T02:55:19.364Z",
+  "finishedAt": "2026-12-21T03:05:03.638Z",
+  "reading": [
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 67374
+    },
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 8,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

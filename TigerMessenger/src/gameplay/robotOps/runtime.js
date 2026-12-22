@@ -28,6 +28,8 @@ export function createRobotOperations({scene,base,tramSystem,camera,cameraRig,co
  const modelRoot=new THREE.Group();modelRoot.name='robot-live-units';root.add(modelRoot);
  const renderBatch=createRobotRenderBatch(modelRoot);
  const profileEnabled=new URLSearchParams(globalThis.location?.search||'').get('robotProfile')==='1',profileFrames=[];
+ // The workshop iframe shares the player's storage. Only the game owns periodic saves.
+ const autoSave=!(window.parent!==window && new URLSearchParams(location.search).has('authoringEmbed'));
  const templates=new Map(),models=new Map(),landingBays=new Map(),waitingFactories=new Map(),lastTrainProgress=new Map(),previousJobs=new Map();let focusMode=null,elapsed=0,shipment=0,saveTimer=0,eventCursor=0,exerciseNumber=0;
  const api={logistics,combat,models,root,field,message:'三厂各有 3 套首批零件，按三台同型成批出厂。',focus(mode){focusMode=mode;if(!mode)cameraRig?.snapToPlayer?.();},
   freightStatus(id){const s=tramSystem.freightServices.find(s=>s.tram.userData.variant===id);return !s?'待命':s.tram.userData.signalHold?'交汇处让行':s.shuntingBack?'回厂调车':logistics.isHolding(id)?'吊装锁定':waitingFactories.has(id)?'等待同型三台齐备':s.dwell>0?'站内停留':'运行中';},
@@ -156,7 +158,7 @@ export function createRobotOperations({scene,base,tramSystem,camera,cameraRig,co
   const poseEnd=profileEnabled?performance.now():0;
   for(const e of combat.events)if(e.sequence>eventCursor)effects.emit(e);eventCursor=combat.eventSequence;effects.update(dt);
   for(const u of combat.units){const l=logistics.get(u.id);if(!l)continue;l.health=u.hp/u.maxHp;if(u.hp<=0)logistics.markLost(u.id);else if(u.state==='repair')logistics.repair(u.id);else if(l.status==='repair'&&u.hp===u.maxHp)logistics.finishRepair(u.id);}
-  saveTimer+=dt;if(saveTimer>=30){saveTimer=0;const message=api.message;api.save();api.message=message;}
+  if(autoSave)saveTimer+=dt;if(saveTimer>=30){saveTimer=0;const message=api.message;api.save();api.message=message;}
   panel.update(elapsed);
   const batchStart=profileEnabled?performance.now():0;renderBatch.update();
   if(profileEnabled){const end=performance.now();profileFrames.push([end-profileStart,poseEnd-poseStart,end-batchStart]);if(profileFrames.length>60)profileFrames.shift();}

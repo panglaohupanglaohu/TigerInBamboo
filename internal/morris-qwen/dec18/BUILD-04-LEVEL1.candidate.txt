@@ -1,0 +1,44 @@
+```javascript
+import { bayRuns } from './bays.js';
+
+export function levels(h) {
+  if (!Array.isArray(h) || h.length !== 3) {
+    throw new Error('h must be a dense array of length 3');
+  }
+  for (let i = 0; i < 3; i++) {
+    if (!Number.isInteger(h[i]) || h[i] < 0 || h[i] > 5) {
+      throw new Error(`h[${i}] must be an integer 0..5, got ${h[i]}`);
+    }
+  }
+
+  const mask = test => h.reduce((m, v, i) => test(v) ? m | (1 << i) : m, 0);
+
+  const maxH = Math.max(...h);
+  const result = [];
+
+  for (let l = 1; l <= maxH; l++) {
+    const frame = bayRuns(mask(v => v >= l));
+    const roofs = bayRuns(mask(v => v === l));
+    const decks = bayRuns(mask(v => v > l));
+
+    for (const r of roofs) {
+      r.left = r.first > 0 && h[r.first - 1] > l;
+      r.right = r.last < h.length - 1 && h[r.last + 1] > l;
+    }
+
+    for (const d of decks) {
+      d.left = d.first > 0 && h[d.first - 1] === l;
+      d.right = d.last < h.length - 1 && h[d.last + 1] === l;
+    }
+
+    result.push({
+      frame,
+      roofs,
+      decks,
+      y: (l - 1) * 4.05
+    });
+  }
+
+  return result;
+}
+```

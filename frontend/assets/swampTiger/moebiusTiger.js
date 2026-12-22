@@ -481,7 +481,13 @@ export function createMoebiusTigerModel(rnd = Math.random, { optimizedGeometry =
 
   tigerGroup.userData.update = function updateTiger(dt, t) {
     const walking = tigerGroup.userData._walking;
-    if (walking) anim.walkPhase += dt * 7.5;
+    // 步频跟根节点前向位移，不跟时间。腿在踏而根不动时，相位不得空转。
+    const px = tigerGroup.position.x, pz = tigerGroup.position.z;
+    const prev = tigerGroup.userData._gaitXZ;
+    const yaw = tigerGroup.rotation.y;
+    const traveled = prev ? (px - prev.x) * Math.sin(yaw) + (pz - prev.z) * Math.cos(yaw) : 0;
+    tigerGroup.userData._gaitXZ = { x: px, z: pz };
+    if (walking && traveled > 1e-4) anim.walkPhase += (traveled / 0.55) * Math.PI * 2;
     // 对角步态：幅度适中，四足轮换触地，避免“爬坡”感
     const swing = walking ? Math.sin(anim.walkPhase) * 0.28 : 0;
     legs[0].rotation.x = rest.legs[0].x + swing;

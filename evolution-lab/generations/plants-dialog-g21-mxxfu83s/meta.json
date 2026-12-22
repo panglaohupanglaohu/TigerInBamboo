@@ -1,0 +1,146 @@
+{
+  "genId": "plants-dialog-g21-mxxfu83s",
+  "assetId": "plants-dialog",
+  "issueId": "plants-dialog-4",
+  "gen": 21,
+  "parent": "plants-dialog-g15-mxwfwskj",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T15:36:55.432Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T15:36:55.435Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T15:36:55.436Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T15:36:55.436Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T15:56:43.727Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T15:56:43.756Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T15:56:43.761Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 1188290,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 16887,
+        "prompt_tokens": 40144,
+        "total_tokens": 57031,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/plants.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 59075,
+      "base": "fresh",
+      "raw": "保留已晋升的穗跟随、缓存键修复、风场守卫与斑块分布，不改导出签名与几何。\n提高竿梢位移与阵风强度，sway 改为 0..1，弯倒后能完全弹回、岸线行波对比更强。\n提高叶与穗 flutter，phase 经 aAnchor.y 错相的次级滞后更可见，叶 lag 与穗门控不变。\n回滚：setWindAmp(0) 或 config.plants.reedWind=false / REED_WIND_DEFAULT=false 即回到静止；或把本补丁常量改回原值。\n\n<<<PATCH>>> frontend/js/plants.js\n<<<SEARCH>>>\nconst REED_WIND_AMP = 0.28;\n<<<REPLACE>>>\nconst REED_WIND_AMP = 0.36;\n<<<SEARCH>>>\nfloat sway = 0.18 + 0.82 * ( 0.5 + 0.5 * sin( ph ) );\n<<<REPLACE>>>\nfloat sway = 0.5 + 0.5 * sin( ph );\n<<<SEARCH>>>\nMath.pow(fbm1(t * 0.105 + 7.3), 1.6)\n<<<REPLACE>>>\nMath.pow(fbm1(t * 0.105 + 7.3), 1.25)\n<<<SEARCH>>>\n{ key: 'leaf', lag: 0.28, flutter: 0.07 }\n<<<REPLACE>>>\n{ key: 'leaf', lag: 0.28, flutter: 0.13 }\n<<<SEARCH>>>\nflutter: 0.11,\n<<<REPLACE>>>\nflutter: 0.18,\n<<<SEARCH>>>\n{ key: 'plumeLo', lag: 0.50, flutter: 0.05 }\n<<<REPLACE>>>\n{ key: 'plumeLo', lag: 0.50, flutter: 0.09 }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/plants.js"
+  ],
+  "diff": "--- a/frontend/js/plants.js\n+++ b/frontend/js/plants.js\n@@ -43,7 +43,7 @@\n // 回滚：config.plants.reedWind = false（或把 REED_WIND_DEFAULT 改为 false）→ 一行切回旧「绝对静止的雕塑」；\n //       运行时也可 plants.setWindAmp(0) 或 plants.windUniforms.uWind.value.set(0,0)，顶点位移恒为 0，等价于现状。\n const REED_WIND_DEFAULT = true; // true=芦苇随风弯倒回弹；false=旧绝对静止\n-const REED_WIND_AMP = 0.28;     // 竿梢最大水平位移（米）\n+const REED_WIND_AMP = 0.36;     // 竿梢最大水平位移（米）\n const REED_WIND_SAG = 0.2143;   // 弯倒时梢部下沉 / 水平位移 之比（悬臂弧长守恒近似）\n const REED_WAVE_W = 1.25;       // 行波时间频率（rad/s）\n const REED_WAVE_K = 0.50;       // 行波空间频率（rad/m）→ 波长 12.6m、顺岸线推进 2.5m/s\n@@ -481,7 +481,7 @@\n     } else {\n       this._windDirAuto = fbm1(t * 0.031) * Math.PI * 4;        // 风向缓慢摆动\n       tx = Math.cos(this._windDirAuto); tz = Math.sin(this._windDirAuto);\n-      mag = 0.16 + 1.05 * Math.pow(fbm1(t * 0.105 + 7.3), 1.6); // 阵风：静→猛→静\n+      mag = 0.16 + 1.05 * Math.pow(fbm1(t * 0.105 + 7.3), 1.25); // 阵风：静→猛→静\n     }\n     u.uGust.value = Math.min(1, Math.max(0, (mag - 0.16) / 1.05));\n     const k = 1 - Math.pow(0.94, dt * 60);\n@@ -1090,7 +1090,7 @@\n \t{\n \t\tfloat wt = uWindTime - uLag;\n \t\tfloat ph = wt * ${REED_WAVE_W.toFixed(3)} - aAnchor.x * ${REED_WAVE_K.toFixed(3)};\n-\t\tfloat sway = 0.18 + 0.82 * ( 0.5 + 0.5 * sin( ph ) );\n+\t\tfloat sway = 0.5 + 0.5 * sin( ph );\n \t\tvec2 windV = uWind * ( 0.80 + 0.30 * uGust );\n \t\ttransformed.xz += windV * ( aFlex * uWindAmp * sway );\n \t\ttransformed.y -= length( windV ) * aFlex * uWindAmp * ${REED_WIND_SAG.toFixed(4)} * sway;\n@@ -1246,7 +1246,7 @@\n     // 回滚：fx=false → 旧单一 albedo（整丛一个色值、背光面死黑）\n     if (fx) applyBladeFx(_reedLeaf, { base: 0x6f7a3f, mid: 0xcfa06b, tip: 0xe9cd9f, key: 'reedLeaf' });\n     // 叶比竿晚半拍（uLag）+ 高频抖动（uFlutter）= 次级运动\n-    if (wind) injectReedWind(_reedLeaf, { key: 'leaf', lag: 0.28, flutter: 0.07 });\n+    if (wind) injectReedWind(_reedLeaf, { key: 'leaf', lag: 0.28, flutter: 0.13 });\n   }\n   return _reedLeaf;\n }\n@@ -1258,7 +1258,7 @@\n     if (!_reedPlumeMatLegacy) {\n       _reedPlumeMatLegacy = new THREE.MeshStandardMaterial({ color: 0x8a6b42, roughness: 1 }); // 苇穗\n       // 回滚：wind=false → 旧绝对静止\n-      if (wind) injectReedWind(_reedPlumeMatLegacy, { key: 'plumeLo', lag: 0.50, flutter: 0.05 });\n+      if (wind) injectReedWind(_reedPlumeMatLegacy, { key: 'plumeLo', lag: 0.50, flutter: 0.09 });\n     }\n     return _reedPlumeMatLegacy;\n   }\n@@ -1291,7 +1291,7 @@\n     if (wind) injectReedWind(_reedPlumeMatFluffy, {\n       key: 'plumeHi',\n       lag: follow ? 0 : 0.50,\n-      flutter: 0.11,\n+      flutter: 0.18,\n       flutterAttr: follow ? 'aPlumeW' : null,\n     });\n   }\n",
+  "summary": "保留已晋升的穗跟随、缓存键修复、风场守卫与斑块分布，不改导出签名与几何。\n提高竿梢位移与阵风强度，sway 改为 0..1，弯倒后能完全弹回、岸线行波对比更强。\n提高叶与穗 flutter，phase 经 aAnchor.y 错相的次级滞后更可见，叶 lag 与穗门控不变。\n回滚：setWindAmp(0) 或 config.plants.reedWind=false / REED_WIND_DEFAULT=false 即回到静止；或把本补丁常量改回原值。",
+  "issue": {
+    "id": "plants-dialog-4",
+    "dimension": "motion",
+    "title": "phase 存了却没人用，芦苇是绝对静止的雕塑",
+    "evidence": {
+      "file": "frontend/js/plants.js",
+      "function": "spawnReedClump",
+      "quote": "phase: rand() * Math.PI * 2,"
+    },
+    "why_wrong": "clump 里专门存了 phase 并注释\"Interactive Engine 驱动其生长/枯萎\"，但全文件没有任何 update/wind 逻辑，几何又在 mk() 里被 mergeGeometries 烘死成静态 Mesh——没有骨骼、没有顶点动画，风场无从作用。溪涧场景里水在流、竹在摇、芦苇却纹丝不动，是画面\"活气\"的最大缺口。",
+    "goal": "零几何改动地让每丛芦苇按悬臂梁规律随风弯倒、回弹，叶与穗产生滞后次级运动。",
+    "change": {
+      "file": "frontend/js/plants.js",
+      "function": "spawnReedClump / _reedClump",
+      "approach": "①mk() 中为 geometry 写 attribute aFlex：stem 用 (y/h)^1.8，leaf 用 0.35+0.65*(y/h)^2，plume 用 1.0 再乘 1.35（过冲）；同时写 aAnchor=丛心局部坐标。②新建共享 uniform 对象 this.windUniforms={uTime:{value:0},uWind:{value:new THREE.Vector2()},uGust:{value:0}}，在三个 reed 材质的 onBeforeCompile 里注入：pos.xz += uWind*aFlex*0.28*(0.5+0.5*sin(uTime*1.7+aAnchor.x*0.6+aAnchor.z*0.4)); pos.y -= length(uWind)*aFlex*0.06; 叶/穗再叠 sin(uTime*6.0+phase)*0.03*aFlex 的高频滞后。③WaterPlants 新增 update(dt, wind)：uTime+=dt，uWind 向目标风向做 lerp(0.06)，uGust 用 Perlin 噪声驱动；在主动画循环里调用。"
+    },
+    "visible_effect": "一阵风过，芦苇从根到梢依次弯倒再弹回，叶和穗比竿晚半拍甩动；沿宽阔水面能看到一道\"波\"顺着岸线推进，水面与植被终于同步呼吸。",
+    "priority": 1,
+    "risk": "顶点位移不改变法线，强风下光照略平；可用有限差分近似法线。回滚点：uWind 置零即完全静止，等价于现状。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. plants-dialog-4: phase 存了却没人用，芦苇是绝对静止的雕塑。只在当前线上父本 plants-dialog-g15-mxwfwskj 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/plants-dialog-g21-mxxfu83s/tiger.html",
+  "baseUrl": "/frontend/evo/plants-dialog-g15-mxwfwskj/tiger.html",
+  "createdAt": "2026-12-21T15:36:55.432Z",
+  "finishedAt": "2026-12-21T15:56:43.761Z",
+  "reading": [
+    {
+      "path": "frontend/js/plants.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 53634
+    },
+    {
+      "path": "frontend/js/dialog.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 43811
+    }
+  ],
+  "inherited": [
+    "frontend/js/dialog.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/plants.js",
+      "added": 6,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

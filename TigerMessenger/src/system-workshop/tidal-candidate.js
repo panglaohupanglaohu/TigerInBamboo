@@ -1,5 +1,8 @@
 // Workshop-only. Every mesh here is disposable; the player World, edit history,
 // pick proxies and persistence are deliberately not part of this adapter.
+import { coastPalette } from '../world/apostlesCoast.js';
+import { TERRAIN } from '../../../townscaper-web/REACodeRefactoring/src/core/palette.js';
+import { auditTerraceShape } from './terrace-shape.js';
 import * as T from 'three';
 import { morrisViewer as viewer } from '../world/morrisViewer.js';
 import { createViewportOrbit } from '../scene-authoring/viewport-orbit.js';
@@ -10,6 +13,105 @@ import { plateauRuns } from '../../../townscaper-web/REACodeRefactoring/src/core
 import { planQuarter, planHarbour } from './tidal-quarters.js';
 import { buildSurfaceIndex } from '../world/rea/apostles-surface-checks.js?v=apt-r1';
 import { quarterMesh, groundShade } from './quarter-mesh.js';
+
+import { checkTerrace } from './terrace-check.js';
+import { terraceFusion } from './terrace-fusion.js';
+
+// Tint only upward-facing triangles on the reserved lane. The underlying
+// surface remains the same bent mesh, including its original collision plane.
+function finishTerrace(st,plan,geometry,palette) {
+  const {position:p,normal:n,color:c}=geometry.attributes;
+  const lanes=plan.streets.flat().map(i=>st.grid.cells[i]);
+  const sand=new T.Color(palette?.road??'#efd6a0'), tint=new T.Color();
+  for(let i=0;i<p.count;i++) {
+    const x=p.getX(i),z=p.getZ(i),y=p.getY(i)+st.bendU(x,z);
+    tint.fromBufferAttribute(c,i);
+    if(n.getY(i)>.68) {
+      let dist=1;
+      for(const cell of lanes) {
+        if(Math.abs(y-st.world.ground(cell)*st.L)>.29*st.L)continue;
+        dist=Math.min(dist,(cell.cx-x)**2+(cell.cz-z)**2);
+      }
+      if(dist<.55)tint.lerp(sand,.86*(1-dist/.55));
+    }
+    const sun=Math.max(0,-.45*n.getX(i)+.76*n.getY(i)+.46*n.getZ(i));
+    if (palette) {
+      // Cooler ambient light in shadow, warm sun on upward-facing stone.
+      tint.r*=.48+.61*sun;
+      tint.g*=.56+.49*sun;
+      tint.b*=.68+.29*sun;
+    } else tint.multiplyScalar(.55+.48*sun);
+    c.setXYZ(i,tint.r,tint.g,tint.b);
+  }
+}
+function fusionCapes(add, compact, swaps, mode, reliefOnly, coast) {
+  const sites=[], poses=[];
+  for(const st of viewer.apostles?.states || []) {
+    const plan=terraceFusion(st,compact,reliefOnly);
+    if(!plan) continue;
+    const palette=coast ? coastPalette(TERRAIN,plan.world.palette) : null;
+    if(palette) plan.world.palette=palette.town;
+    const mesh=new T.Mesh(st.bakePreview(plan.world,mode,palette),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+    mesh.name='astra-terrace-fusion';
+    mesh.raycast=()=>{};
+    mesh.userData.courierSolid=false;
+    add(st.group,mesh,true,st.world);
+    let audit, initialBlocked;
+    for(let i=0;!reliefOnly && i<=4;i++){
+      audit=checkTerrace(st,plan,mesh,add,i<4,palette);
+      initialBlocked ??= audit.originalBlocked;
+      if(!audit.retry)break;
+      if(!plan.lots.length)throw Error('退让后没有安全建筑用地');
+      mesh.geometry.dispose();
+      mesh.geometry=st.bakePreview(plan.world,mode,palette);
+    }
+    if(!reliefOnly && (audit.originalBlocked || audit.blocked || audit.walls!==plan.lots.length))
+      throw Error(st.id+' 原线受阻 '+audit.originalBlocked+' 点，现线受阻 '+audit.blocked+' 点，临街碰撞 '+audit.walls+'/'+plan.lots.length+'，已撤回');
+    const geometry=mesh.geometry;
+    const shapeAudit=auditTerraceShape(plan.world,geometry.userData.shape,mode);
+    // Use the same final cage for foam and waves. Share only the live materials.
+    for(const [source,shoreGeometry] of st.previewShore(plan.world,geometry)){
+      const shore=new T.Mesh(shoreGeometry,source.material);
+      shore.name='astra-'+source.name;
+      shore.renderOrder=source.renderOrder;
+      shore.frustumCulled=source.frustumCulled;
+      shore.onBeforeRender=source.onBeforeRender;
+      shore.raycast=()=>{};
+      shore.userData.courierSolid=false;
+      add(st.group,shore,false,st.world);
+      swaps.push({source,visible:source.visible});
+    }
+    delete geometry.userData.posts;
+    delete geometry.userData.shape;
+    finishTerrace(st,plan,geometry,palette);
+    swaps.push({source:st.veg.group,visible:st.veg.group.visible});
+    const outline=new T.Mesh(geometry,new T.ShaderMaterial({
+      side:T.BackSide,depthWrite:false,
+      vertexShader:`attribute vec3 aOutline;
+        void main() {
+          vec4 q=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          vec2 dir=(normalMatrix*aOutline).xy;
+          q.xy+=dir/max(length(dir),.001)*q.w*vec2(.00125,.0021);
+          q.z+=.000003*q.w;
+          gl_Position=q;
+        }`,
+      fragmentShader:`void main(){gl_FragColor=vec4(.13,.16,.19,1.);}`
+    }));
+    outline.name='astra-terrace-ink';
+    outline.raycast=()=>{};
+    outline.userData.courierSolid=false;
+    outline.renderOrder=1;
+    add(st.group,outline,true,st.world);
+    swaps.push({source:st.rock,visible:st.rock.visible});
+    const street=plan.streets[0], c=plan.center ?? st.grid.cells[street[Math.floor(street.length/2)]];
+    const y=st.world.ground(c)*st.L-st.bendU(c.cx,c.cz);
+    sites.push({...audit,...shapeAudit,coast,area:plan.area,initialBlocked,id:st.id,houses:plan.blocks.length,street:plan.streets.flat().length,lots:plan.lots.length});
+    poses.push({anchor:st.group,target:[c.cx,y,c.cz],eye:[c.cx+10,y+15,c.cz+20]});
+  }
+  if(!sites.length) throw Error('没有符合保护和承托条件的连片台地');
+  const best=sites.reduce((a,b,i)=>(b.area??b.lots)>(sites[a].area??sites[a].lots)?i:a,0);
+  return {sites,pose:poses[best]};
+}
 
 function capes(add, compact) {
   const states = viewer.apostles?.states || [];
@@ -110,9 +212,18 @@ function frame({anchor, target, eye}) {
   orbit.apply();
 }
 
-export function previewQuarter(id, compact, plugin, stale) {
+export function previewQuarter(id, compact, plugin, stale, fusion=false, mode='hierarchical', retainedOrbit, reliefOnly=false, coast=false) {
+  const swaps=[];
   const parts = [], versions = new Map(), materials = new Set();
   const previous = { orbitInput: viewer.orbitInput, applyTownCamera: viewer.applyTownCamera, planetCamera: viewer.planetCamera };
+  const cameraData=viewer.camera.userData;
+  const previousCoast=cameraData.apostlesCoast;
+  function grade(on){
+    if (!coast || !fusion || id!=='apostles') return;
+    if(on) cameraData.apostlesCoast=true;
+    else if(previousCoast===undefined) delete cameraData.apostlesCoast;
+    else cameraData.apostlesCoast=previousCoast;
+  }
   let timer, orbit;
   function add(parent, mesh, own, world) {
     if (own) materials.add(mesh.material);
@@ -122,26 +233,34 @@ export function previewQuarter(id, compact, plugin, stale) {
   }
   function dispose() {
     clearInterval(timer);
+    grade(false);
+    for(const s of swaps) s.source.visible=s.visible;
     if (orbit && viewer.orbitInput===orbit) {
       Object.assign(viewer,previous);
       previous.applyTownCamera?.();
     }
-    for (const {mesh} of parts) mesh.removeFromParent();
+    for (const {mesh} of parts) { mesh.removeFromParent(); if(mesh.isInstancedMesh) mesh.dispose(); }
     for (const g of new Set(parts.map(p=>p.mesh.geometry))) g.dispose();
     for (const m of materials) m.dispose();
     parts.length = 0;
     materials.clear();
   }
   try {
-    const { sites, pose } = id === 'apostles' ? capes(add,compact) : harbour(add,compact,plugin);
-    frame(pose);
+    const { sites, pose } = id === 'apostles' ? (fusion ? fusionCapes(add,compact,swaps,mode,reliefOnly,coast) : capes(add,compact)) : harbour(add,compact,plugin);
+    for(const s of swaps) s.source.visible=false;
+    if (fusion && retainedOrbit) {
+      viewer.orbitInput=retainedOrbit;
+      viewer.applyTownCamera=retainedOrbit.apply;
+      retainedOrbit.apply();
+    } else frame(pose);
     orbit = viewer.orbitInput;
+    grade(true);
     // The menu dispatches drag/zoom to orbitInput only when planetCamera is
     // truthy; an object/scene target would suppress the lake's overlay pass.
     if (id==='morris-lake') viewer.planetCamera={quarter:id};
     timer = setInterval(()=>{
       for (const [world,version] of versions) if (world.version!==version) { stale(); return; }
     },250);
-    return { sites, dispose, show(on) { for (const {mesh,visible} of parts) mesh.visible = on && visible; } };
+    return { sites, dispose, fusionOrbit: fusion && id==='apostles' ? orbit : null, show(on) { grade(on); for(const s of swaps) s.source.visible=!on && s.visible; for (const {mesh,visible} of parts) mesh.visible = on && visible; } };
   } catch (e) { dispose(); throw e; }
 }

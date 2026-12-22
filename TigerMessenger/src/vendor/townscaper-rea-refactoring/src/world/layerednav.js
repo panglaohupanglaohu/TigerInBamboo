@@ -57,11 +57,11 @@ export function buildLayeredNav(world, { headroom = 1, maxStep = 1, canStep = ()
     return {path:path.reverse(),distance:distance[goal]};
   }
   // allow(edge,fromId)：可选的边过滤（G5：体型重路由——窄于身体直径的通口不进这棵树）。
-  function treeTo(goal,{allow=null}={}) {
+  function treeTo(goal,{allow=null,cost=null}={}) {
     const distance=new Float64Array(nodes.length).fill(Infinity),next=new Int32Array(nodes.length).fill(-1);
     if(!nodes[goal])return {distance,next};
     const reverse=nodes.map(()=>[]);
-    for(let from=0;from<adj.length;from++)for(const e of adj[from])if(!allow||allow(e,from))reverse[e.to].push({from,cost:e.cost});
+    for(let from=0;from<adj.length;from++)for(const e of adj[from])if(!allow||allow(e,from))reverse[e.to].push({from,cost:cost?cost(e,from):e.cost});
     const heap=new MinHeap();distance[goal]=0;heap.push(0,goal);
     while(heap.length){const [d,id]=heap.pop();if(d!==distance[id])continue;
       for(const e of reverse[id]){const nd=d+e.cost;if(nd<distance[e.from]){distance[e.from]=nd;next[e.from]=id;heap.push(nd,e.from);}}

@@ -1,6 +1,7 @@
 // Evolution 子页面 · 《竹虎溪涧图》自演化控制台
 // 无第三方依赖；所有数据来自同源 /api/evolution/*，错误一律上屏，不造假数据。
 
+import { mapPlan } from "./scene-plan.mjs";
 import { tigerContract } from "./tiger-contract.mjs";
 
 const API = {
@@ -12,6 +13,33 @@ const API = {
   rollback: "/api/evolution/rollback",
   ie: "/api/evolution/ie/snapshot"
 };
+
+// ---- 监工登记（2026-12-15 演进页重新规划 v1）----
+// 禁晋升：前缀匹配 genId（asset-gN-），晋升按钮直接禁用，防盯梢/手滑覆盖正式版。
+const BANNED = [
+  { prefix: "bamboo-g13-", why: "会覆盖 Claude 版竹子（branch/leaf/snow ≤0.09rad）" },
+  { prefix: "tiger-motion-g27-", why: "与正式 tiger.js 分叉，晋升即整包覆盖" },
+  { prefix: "tiger-motion-g28-", why: "步态方向反（strideLen 缩小、脚印更密），已打回" },
+  { prefix: "environment-g30-", why: "监工封存，禁晋升" },
+  { prefix: "environment-g49-", why: "整组同移死代码，配石未动，已打回未晋升" },
+  { prefix: "plants-dialog-g11-", why: "岸芷汀兰首代：白花茎缺 aFlex 属性集不一致 merge 会崩，已打回（现归岸芷汀兰卡）" },
+  { prefix: "plants-dialog-g12-", why: "岸芷汀兰纠偏代：花茎 sm 定义被删运行时报错 + flutter 高频抖动，已打回（现归岸芷汀兰卡）" }
+];
+// 链外手改登记：不在候选链内，候选父本须用 base 或携带这些改动，晋升前逐项核对。
+const HAND_EDITS = [
+  { file: "frontend/js/bamboo.js", what: "Claude 竹子修复：branch/leaf/snow 相对旋转 ≤0.09rad，验收 ≤0.1rad" },
+  { file: "frontend/js/environment.js", what: "链外石头落座 ROCK_BODY_SEAT + g35/g39 空白修复（作用域一行）" },
+  { file: "frontend/js/tiger.js", what: "链外老虎步态按实际位移 + g35/g39 同类修复；正式版与 g25/g27 分叉未查清" },
+  { file: "tools/evolution-api.mjs", what: "演化默认直连本机 Glimmer-1.5 127.0.0.1:8081（2026-12-20）；上下文读取 /props，演化单次输出另设上限" }
+];
+const bannedOf = (genId) => BANNED.find((b) => String(genId || "").startsWith(b.prefix)) || null;
+// 岸芷汀兰 2026-12-16 单独立卡：拆卡前 g11~g14 记在 plants-dialog 名下，显示归到 anzhi
+// （后端 state 同口径 remap，8931 重启前后都成立、重复映射无副作用）。正式版 g14 季节化。
+const ANZHI_LEGACY_GENS = new Set([
+  "plants-dialog-g11-mxoqkva6", "plants-dialog-g12-mxoqq7kh",
+  "plants-dialog-g13-mxoqtnuj", "plants-dialog-g14-mxovy8m1"
+]);
+const effAssetId = (g) => (g && ANZHI_LEGACY_GENS.has(g.genId) ? "anzhi" : g?.assetId);
 
 const bus = {
   state: { ie: null, ieAt: 0, selectedAsset: null, selectedGen: null },
@@ -62,20 +90,23 @@ async function api(path, opts) {
 }
 const post = (path, obj) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(obj) });
 
+// 重新规划（2026-12-15）：监工总览置顶 → 资产正式版 → 谱系 → 补丁/评分 → 晋升防护 → 任务/诊断/对比/愿景/联动。
 const SKELETON = `
 <div class="evo">
   <div id="evo-err" class="evo-err" hidden></div>
-  <section id="evo-vision"><h2 class="evo-h">愿景与维度 <small>plan.vision · 六个维度的 fitness</small></h2><div class="evo-body" id="evo-vision-body"></div></section>
-  <section id="evo-assets"><h2 class="evo-h">资产 <small>点击选中一个资产</small></h2><div class="evo-body evo-assets" id="evo-assets-body"></div></section>
-  <section id="evo-issues"><h2 class="evo-h">诊断 <small>Qwen4 找到的问题与改法</small></h2><div class="evo-body" id="evo-issues-body"></div></section>
-  <section id="evo-job"><h2 class="evo-h">进化任务 <small>POST /api/evolution/evolve</small></h2><div class="evo-body" id="evo-job-body"></div></section>
-  <section id="evo-lineage"><h2 class="evo-h">世代谱系 <small>按资产分组</small></h2><div class="evo-body" id="evo-lineage-body"></div></section>
+  <section id="evo-scene"><h2 class="evo-h">竹虎溪涧图 · 五幕演化 <small>先看画面，再选任务</small></h2><div id="evo-scene-body"></div></section>
+  <section id="evo-overview"><h2 class="evo-h">监工总览 <small>串行队列 · 正式版 · 禁晋升 · 链外手改 · 晋升/回滚历史</small></h2><div class="evo-body" id="evo-overview-body"></div></section>
+  <section id="evo-assets"><h2 class="evo-h">资产 <small>点击选中；卡上标正式版世代</small></h2><div class="evo-body evo-assets" id="evo-assets-body"></div></section>
+  <section id="evo-lineage"><h2 class="evo-h">世代谱系 <small>按资产分组，新代在前；【正式】【候选】【禁晋升】【已回滚】</small></h2><div class="evo-body" id="evo-lineage-body"></div></section>
   <div class="evo-two">
-    <section id="evo-diff"><h2 class="evo-h">补丁 <small>Qwen4 的 PLAN 与 unified diff</small></h2><div class="evo-body" id="evo-diff-body"></div></section>
+    <section id="evo-diff"><h2 class="evo-h">补丁 <small>Glimmer-1.5 的 PLAN 与 unified diff</small></h2><div class="evo-body" id="evo-diff-body"></div></section>
     <section id="evo-score"><h2 class="evo-h">评分 <small>AIDriveAI</small></h2><div class="evo-body" id="evo-score-body"></div></section>
   </div>
+  <section id="evo-actions"><h2 class="evo-h">晋升与回滚 <small>写回正式画境；禁晋升世代按钮禁用，覆盖风险先上屏</small></h2><div class="evo-body" id="evo-actions-body"></div></section>
+  <section id="evo-job"><h2 class="evo-h">进化任务 <small>POST /api/evolution/evolve（本机 Glimmer-1.5 · 127.0.0.1:8081）</small></h2><div class="evo-body" id="evo-job-body"></div></section>
+  <section id="evo-issues"><h2 class="evo-h">诊断 <small>Glimmer-1.5 找到的问题与改法（旧卡需复核）</small></h2><div class="evo-body" id="evo-issues-body"></div></section>
   <section id="evo-compare"><h2 class="evo-h">并排对比 <small>基线 / 候选（WebGL 很重，手动加载）</small></h2><div class="evo-body" id="evo-compare-body"></div></section>
-  <section id="evo-actions"><h2 class="evo-h">晋升与回滚 <small>写回正式画境</small></h2><div class="evo-body" id="evo-actions-body"></div></section>
+  <section id="evo-vision"><h2 class="evo-h">历史规划与维度 <small>原始诊断存档，当前任务以五幕演化为准</small></h2><div class="evo-body" id="evo-vision-body"></div></section>
   <section id="evo-ie"><h2 class="evo-h">Interactive Engine 联动 <small>IE ↔ Evolution</small></h2><div class="evo-body" id="evo-ie-body"></div></section>
 </div>`;
 
@@ -101,7 +132,7 @@ async function refresh() {
   clearErr(body("evo-err"));
   if (!selAsset && S.assets?.length) selAsset = S.assets[0].id;
   bus.state.selectedAsset = selAsset;
-  renderVision(); renderAssets(); renderIssues(); renderJob(); renderLineage(); renderScore(); renderActions(); renderCompareMeta(); renderIE();
+  renderScenePlan(); renderOverview(); renderVision(); renderAssets(); renderIssues(); renderJob(); renderLineage(); renderScore(); renderActions(); renderCompareMeta(); renderIE();
   if (selGen) await loadGen(selGen, true);
 }
 
@@ -160,7 +191,125 @@ function renderVision() {
 }
 
 const assetOf = (id) => (S?.assets || []).find((a) => a.id === id) || null;
-const gensOf = (id) => (S?.generations || []).filter((g) => g.assetId === id);
+const gensOf = (id) => (S?.generations || []).filter((g) => effAssetId(g) === id);
+const genById = (id) => (S?.generations || []).find((g) => g.genId === id) || null;
+// 正式版 = 该资产最近一次晋升且未回滚的世代（state.live 同口径，取 promoted.at 最新）。
+function liveOf(assetId) {
+  const live = (S?.live || []).filter((l) => effAssetId(l) === assetId)
+    .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  return live[0] || null;
+}
+const markOf = (g) => bannedOf(g.genId) ? "【禁晋升】"
+  : g.rolledBack ? "【已回滚】"
+  : liveOf(effAssetId(g))?.genId === g.genId ? "【正式】"
+  : g.promoted ? "【曾晋升】" : "【候选】";
+// 父链：选中世代 → 父代 → … → base，防整包覆盖先看清血统。
+function parentChain(g) {
+  const chain = []; let cur = g, guard = 0;
+  while (cur && guard++ < 30) {
+    chain.push(cur.genId);
+    if (!cur.parent || cur.parent === "base") { chain.push("base"); break; }
+    cur = genById(cur.parent);
+    if (!cur) { chain.push("（父代不在谱系内）"); break; }
+  }
+  return chain.join(" ← ");
+}
+
+let focusScene=0;
+function renderScenePlan(){
+  const sec=body("evo-scene-body");
+  const {rows,unassigned}=mapPlan(S.assets);
+  const row=rows[focusScene];
+  const total=rows.reduce((a,r)=>a+r.entries.length,0);
+  const missing=rows.flatMap(r=>r.missing);
+  const stats=n("p","evo-note",`${S.assets.length} 类资产 · 已归入 ${total} 条诊断 · ${S.generations.length} 个世代 · ${S.scores.length} 条评分记录。生成成功不代表实景通过。这里只查看，不启动推理。`);
+  const tabs=n("div","evo-route-tabs");
+  rows.forEach((r,i)=>{
+    const b=n("button",null,`0${i+1}　${r.title}`);
+    b.append(n("small",null,`${r.priority}　${r.entries.length} 条诊断`));
+    b.type="button";b.setAttribute("aria-pressed",String(i===focusScene));
+    b.onclick=()=>{focusScene=i;renderScenePlan();sec.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    tabs.append(b);
+  });
+  sec.replaceChildren(stats,tabs,n("p","evo-aim",row.aim));
+  if(missing.length||unassigned.length)sec.append(n("p","evo-note","待归类或复核编号　"+[...missing,...unassigned.map(x=>x.issue.id)].join("、")));
+  const checks=n("div","evo-route-checks");
+  for(const [label,text] of [["先做什么",row.first],["如何验收 · "+row.view,row.pass]]){
+    const c=n("div","evo-dim");c.append(n("b",null,label),n("span",null,text));checks.append(c);
+  }
+  sec.append(checks,n("p","evo-note","每轮先复现，再查已有补丁。每次只交给 Glimmer 一条已复现的诊断。按同一时辰、天气、机位录制前后画面，人工复核后再决定晋升。"));
+  const more=n("details");more.append(n("summary",null,`其余 ${Math.max(0,row.entries.length-3)} 条诊断`));
+  row.entries.forEach(({asset,issue},i)=>{
+    const gs=gensOf(asset.id).filter(g=>g.issueId===issue.id);
+    const live=liveOf(asset.id);
+    const candidate=gs.filter(g=>g.status==="done"&&!g.promoted&&!g.rolledBack&&!bannedOf(g.genId)).at(-1);
+    const line=n("div","evo-route-line evo-toolbar");
+    const go=n("button",null,"查看诊断");go.type="button";
+    go.onclick=()=>{selectAsset(asset.id);body("evo-issues-body").querySelector('[data-issue="'+issue.id+'"]')?.scrollIntoView({block:"start"});};
+    line.append(n("span",null,issue.id+"　"+issue.title),go);
+    if(candidate){
+      const older=live&&candidate.createdAt<live.at;
+      const compare=n("button",null,`${older?"历史":"选取"} g${candidate.gen} 对比`);
+      compare.title="A 为该代的父本，B 为所选补丁。历史世代可能早于现行版本，勿直接覆盖。";
+      compare.type="button";
+      compare.onclick=async()=>{
+        selectAsset(asset.id);await selectGen(candidate.genId);
+        if(gen?.genId===candidate.genId)body("evo-compare").scrollIntoView({block:"start"});
+        else body("evo-diff-body").scrollIntoView();
+      };
+      line.append(compare);
+    }else line.append(n("small",null,gs.length?"查历史世代":"尚无世代"));
+    (i<3?sec:more).append(line);
+  });
+  if(row.entries.length>3)sec.append(more);
+}
+
+function renderOverview() {
+  const sec = body("evo-overview-body"); if (!sec) return; clear(sec);
+  const q = S?.queue || {};
+  const queueLine = q.paused ? "已暂停 · "+q.reason : q.running ? `运行中 ${q.running}` : "空闲（无运行中任务）";
+  const waitLine = (q.waiting || []).length ? `等待 ${(q.waiting || []).join("、")}` : "等待队列空";
+  const dims = n("div", "evo-dims");
+  dims.style.gridTemplateColumns = "repeat(2, 1fr)";
+  dims.style.alignItems = "start";
+  const cell = (title, lines) => {
+    const c = n("div", "evo-dim"); c.append(n("b", null, title));
+    for (const line of lines) c.append(n("span", "evo-fit", line));
+    dims.append(c);
+  };
+  cell("演化队列 · 槽 1", [queueLine, waitLine, "演化规划由本机 Glimmer-1.5（127.0.0.1:8081）完成，经 /api/evolution/evolve 提交"]);
+  cell("正式版（最近晋升未回滚）", (S?.assets || []).map((a) => {
+    const live = liveOf(a.id);
+    return `${a.name || a.id}：${live ? live.genId + "（" + ts(live.at) + "）" : "base / 无晋升记录"}`;
+  }));
+  cell("禁晋升登记", BANNED.map((b) => `${b.prefix}* — ${b.why}`));
+  cell("链外手改登记（晋升前逐项核对）", HAND_EDITS.map((h) => `${h.file} — ${h.what}`));
+  const toggle=n("button",null,q.paused?"恢复演化":"暂停演化");
+  toggle.type="button";
+  toggle.onclick=async()=>{
+    toggle.disabled=true;
+    try{await post("/api/evolution/queue",{paused:!q.paused});await refresh();}
+    catch(e){toggle.disabled=false;globalErr(e.message);}
+  };
+  sec.append(toggle,n("span","evo-note"," 只暂停演化，画境继续。恢复后从父代重做中断的推理。连续运行上限 30 分钟。"),dims);
+  const hist = [];
+  for (const g of S?.generations || []) {
+    if (g.promoted?.at) hist.push({ at: g.promoted.at, text: `晋升 ${g.genId}${g.promoted.backupDir ? " · backup " + g.promoted.backupDir : ""}` });
+    if (g.rolledBack?.at) hist.push({ at: g.rolledBack.at, text: `回滚 ${g.genId}` });
+  }
+  hist.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const box = n("div", "evo-mech");
+  box.append(n("h4", null, "晋升 / 回滚历史（最近 12 条）"));
+  const ul = n("ul", "evo-log");
+  for (const h of hist.slice(0, 12)) {
+    const li = n("li"); li.style.gridTemplateColumns = "150px 1fr";
+    li.append(n("time", null, ts(h.at)), n("span", null, h.text)); ul.append(li);
+  }
+  if (!hist.length) ul.append(n("li", "evo-empty", "尚无晋升/回滚记录"));
+  box.append(ul);
+  box.append(n("p", "evo-note", "验收证据截图在 Mac artifacts/qwen4-evolution/shots/（只留最近约 10 张）；形态结论等用户眼睛判定，数据/零报错不替代画面。"));
+  sec.append(box);
+}
 
 function renderAssets() {
   const sec = body("evo-assets-body"); clear(sec);
@@ -173,7 +322,8 @@ function renderAssets() {
     card.type = "button"; card.dataset.asset = a.id;
     card.append(n("b", null, a.name || a.id), n("span", null, a.summary || ""));
     const meta = n("div", "evo-meta");
-    meta.append(n("span", null, `诊断 ${(a.issues || []).length} 条`), n("span", null, `已完成世代 ${done}/${gs.length}`));
+    const live = liveOf(a.id);
+    meta.append(n("span", null, `正式 ${live ? live.genId : "base"}`), n("span", null, `诊断 ${(a.issues || []).length} 条`), n("span", null, `生成成功 ${done}/${gs.length}`));
     card.append(meta);
     card.addEventListener("click", () => selectAsset(a.id));
     sec.append(card);
@@ -225,7 +375,7 @@ function renderIssues() {
       r.append(n("b", null, `路线图第 ${rm.gen} 代`), n("span", null, rm.why_first ? "为何先做：" + rm.why_first : ""), n("span", null, rm.acceptance ? "验收：" + rm.acceptance : ""));
       card.append(r);
     }
-    const btn = n("button", null, "让 Qwen4 进化这一条");
+    const btn = n("button", null, "让 Glimmer-1.5 进化这一条");
     btn.type = "button"; btn.dataset.evolve = it.id;
     btn.addEventListener("click", () => startEvolve(it.id));
     card.append(btn);
@@ -282,7 +432,7 @@ async function tick() {
 
 function renderJob() {
   const sec = body("evo-job-body"); clear(sec);
-  if (!job) { sec.append(n("p", "evo-empty", "尚未发起进化任务。选中资产与诊断后，点「让 Qwen4 进化这一条」。")); return; }
+  if (!job) { sec.append(n("p", "evo-empty", "尚未发起进化任务。选中资产与诊断后，点「让 Glimmer-1.5 进化这一条」。")); return; }
   const head = n("div", "evo-job-head");
   head.append(n("b", null, job.genId), n("span", "evo-status " + (job.status === "done" ? "ok" : job.status === "failed" || job.status === "error" ? "no" : ""), "状态 " + (job.status || "—")), n("span", null, "进度 " + Math.round(pct(job.progress)) + "%"));
   sec.append(head);
@@ -332,21 +482,22 @@ function renderLineage() {
   const gs = S?.generations || [];
   if (!gs.length) { sec.append(n("p", "evo-empty", "尚无世代。")); return; }
   const byAsset = new Map();
-  for (const g of gs) { if (!byAsset.has(g.assetId)) byAsset.set(g.assetId, []); byAsset.get(g.assetId).push(g); }
+  for (const g of gs) { const aid = effAssetId(g); if (!byAsset.has(aid)) byAsset.set(aid, []); byAsset.get(aid).push(g); }
   for (const [aid, list] of byAsset) {
     const a = assetOf(aid);
     const grp = n("div", "evo-group");
-    grp.append(n("h4", null, `${a ? a.name : aid} · ${list.length} 代`));
-    for (const g of list) {
+    const live = liveOf(aid);
+    grp.append(n("h4", null, `${a ? a.name : aid} · ${list.length} 代 · 正式 ${live ? live.genId : "base"}`));
+    const sorted = [...list].sort((x, y) => (y.gen || 0) - (x.gen || 0));
+    for (const g of sorted) {
       const row = n("button", "evo-row" + (g.genId === selGen ? " on" : ""));
       row.type = "button"; row.dataset.gen = g.genId;
       const bits = [
-        `第 ${g.gen} 代`, g.genId,
+        markOf(g), `第 ${g.gen} 代`, g.genId,
         "issue " + (g.issueId || "—"),
         "状态 " + (g.status || "—"),
         "父代 " + (g.parent || "—"),
         ts(g.createdAt),
-        g.promoted ? "已晋升" : g.rolledBack ? "已回滚" : "",
         g.score != null ? "评分 " + num(g.score) : ""
       ].filter(Boolean);
       row.append(n("span", null, bits.join(" · ")));
@@ -355,6 +506,8 @@ function renderLineage() {
     }
     sec.append(grp);
   }
+  const sel = selGen ? genById(selGen) : null;
+  if (sel) sec.append(n("p", "evo-note", `选中父链：${parentChain(sel)}`));
 }
 
 async function selectGen(id) {
@@ -380,7 +533,7 @@ function renderDiff() {
   if (!selGen) { sec.append(n("p", "evo-empty", "在谱系里选中一个世代。")); return; }
   if (!gen) { sec.append(n("p", "evo-empty", "尚未载入补丁详情。")); return; }
   const plan = n("div", "evo-plan");
-  plan.append(n("h4", null, "Qwen4 的 PLAN"));
+  plan.append(n("h4", null, "Glimmer-1.5 的 PLAN"));
   const pre = n("pre", "evo-plan-text"); pre.textContent = gen.summary || "（无 PLAN 文本）";
   plan.append(pre); sec.append(plan);
   const files = n("ul", "evo-files");
@@ -525,12 +678,33 @@ function buildActions() {
 function renderActions() {
   const p = body("evoPromote"), r = body("evoRollback"), st = body("evoActionMeta");
   if (!p) return;
-  p.disabled = !selGen; r.disabled = !selGen;
-  st.textContent = selGen ? `选中世代 ${selGen}${gen ? (gen.promoted ? " · 已晋升" : "") + (gen.rolledBack ? " · 已回滚" : "") : ""}` : "未选中世代。";
+  const banned = selGen ? bannedOf(selGen) : null;
+  p.disabled = !selGen || !!banned; r.disabled = !selGen;
+  if (!selGen) { st.textContent = "未选中世代。"; return; }
+  const g = genById(selGen);
+  const risks = [];
+  if (banned) risks.push(`禁晋升：${banned.why}，晋升按钮已禁用`);
+  if (g) {
+    risks.push(`标记 ${markOf(g)} · 父链 ${parentChain(g)}`);
+    const files = (gen?.files || []).map((f) => f.path || f);
+    const hit = HAND_EDITS.filter((h) => files.some((f) => String(f).endsWith(h.file.replace("frontend/", "")) || h.file.endsWith(String(f))));
+    for (const h of hit) risks.push(`覆盖风险：候选含 ${h.file}，链外手改「${h.what}」须确认已携带`);
+    const live = liveOf(effAssetId(g));
+    if (live && live.genId !== g.genId && g.parent !== live.genId && g.parent !== "base")
+      risks.push(`覆盖风险：父代 ${g.parent} 不是当前正式 ${live.genId} 也不是 base，晋升可能整包覆盖正式版改动`);
+    if (g.parent === "base") risks.push("父本 base：链外手改靠 base 携带，晋升前仍须与正式版 diff");
+  }
+  st.textContent = `选中世代 ${selGen}${gen ? (gen.promoted ? " · 已晋升" : "") + (gen.rolledBack ? " · 已回滚" : "") : ""}` +
+    (risks.length ? "\n" + risks.join("\n") : "");
+  st.style.whiteSpace = "pre-line";
 }
 
 async function doAction(kind) {
   if (!selGen) return;
+  if (kind === "promote" && bannedOf(selGen)) {
+    errIn(root.querySelector("#evo-actions"), `禁晋升世代 ${selGen}：${bannedOf(selGen).why}`);
+    return;
+  }
   const sec = root.querySelector("#evo-actions");
   clearErr(sec);
   const word = kind === "promote" ? "晋升" : "回滚";

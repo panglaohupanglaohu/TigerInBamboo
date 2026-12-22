@@ -1,0 +1,145 @@
+{
+  "genId": "pheasant-g13-mxwn5blh",
+  "assetId": "pheasant",
+  "issueId": "pheasant-5",
+  "gen": 13,
+  "parent": "pheasant-g12-mxm7jdxq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T02:13:44.309Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T02:13:44.310Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T02:13:44.311Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-21T02:13:44.312Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T02:24:14.577Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T02:24:14.600Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T02:24:14.603Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 630265,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 9993,
+        "prompt_tokens": 42788,
+        "total_tokens": 52781,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bird.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 31404,
+      "base": "fresh",
+      "raw": "PLAN\n1. 诊断：颈相位用 _neckTick 且立定以 5.5*dt 漂移，与 _gait 不同相；IK 用当前 hip.y 自反馈只纠一半；奔逃步幅加倍但髋摆幅不变，脚掌打滑。\n2. 修复：颈 tick 直接复用 _gait，_gaitStep 仅在有位移时同步 _neckTick，立定不推进。\n3. IK 改用 restY 计算脚掌高，groundOff 可完整贴合 groundHeight 采样。\n4. RUN 时髋摆幅×1.7，与加倍步幅匹配；相位仍只由 _walkToward 实际位移推进，根节点仍按 speed*dt 前进。\n5. 回滚：置 GAIT_ANIM=false 即恢复旧颈墙钟、无腿/躯干步态驱动。\n<<<PATCH>>> frontend/js/bird.js\n<<<SEARCH>>>\n      const tick = GAIT_ANIM ? (this._neckTick ?? time * 5.5) : time * 5.5;\n<<<REPLACE>>>\n      const tick = GAIT_ANIM ? (this._gait ?? time * 5.5) : time * 5.5;\n<<<SEARCH>>>\n    // 颈部顿挫相位：行走时与步态同增量（严格同相），立定时退回旧版 5.5 rad/s\n    this._neckTick = (this._neckTick ?? 0) + (d > 0 ? d : 5.5 * dt);\n<<<REPLACE>>>\n    // 颈部顿挫相位：只随本帧位移推进并与 _gait 严格同相；立定不推进（不再用 5.5*dt 漂移）\n    if (d > 0) this._neckTick = this._gait;\n<<<SEARCH>>>\n      hip.rotation.x = swing * GAIT.hipAmp * k;\n<<<REPLACE>>>\n      const amp = GAIT.hipAmp * (this.state === S.RUN ? 1.7 : 1); // 奔逃步幅加倍时同步加大髋摆幅，脚掌扫掠与根节点位移匹配、不打滑\n      hip.rotation.x = swing * amp * k;\n<<<SEARCH>>>\n      const ly = hip.position.y - (seg[0] * s * Math.cos(t1) + seg[1] * s * Math.cos(t2));\n<<<REPLACE>>>\n      const ly = (hip.userData.restY ?? 0.142) - (seg[0] * s * Math.cos(t1) + seg[1] * s * Math.cos(t2)); // 用静止髋高算脚掌高，避免 groundOff 自反馈只纠一半\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bird.js"
+  ],
+  "diff": "--- a/frontend/js/bird.js\n+++ b/frontend/js/bird.js\n@@ -1459,7 +1459,7 @@\n       // 🦢 行走探头顿挫公式：高频步伐 + 幂次(pow3)让波形在过零处停顿、过渡时爆发\n       // 相位源：行走时复用步态相位 _neckTick（与 _gait 同增量推进 → 头颈前送顿挫与落脚严格同相，\n       // 不再是「头颈和身体各抖各的」）；立定/回滚时退回旧版 5.5 rad/s 墙钟频率，保持原观感。\n-      const tick = GAIT_ANIM ? (this._neckTick ?? time * 5.5) : time * 5.5;\n+      const tick = GAIT_ANIM ? (this._gait ?? time * 5.5) : time * 5.5;\n       const step = Math.sin(tick);\n       const jerk = Math.pow(Math.sin(tick), 3.0);        // 顿挫正弦（停顿→爆发）\n       const jerkC = Math.pow(Math.cos(tick), 3.0);\n@@ -1590,8 +1590,8 @@\n       d = (drive / stride) * dt * Math.PI * 2;\n       this._gait = (this._gait + d) % (Math.PI * 2);\n     }\n-    // 颈部顿挫相位：行走时与步态同增量（严格同相），立定时退回旧版 5.5 rad/s\n-    this._neckTick = (this._neckTick ?? 0) + (d > 0 ? d : 5.5 * dt);\n+    // 颈部顿挫相位：只随本帧位移推进并与 _gait 严格同相；立定不推进（不再用 5.5*dt 漂移）\n+    if (d > 0) this._neckTick = this._gait;\n     this._gaitBody();\n     this._gaitLegs(dt);\n   }\n@@ -1626,7 +1626,8 @@\n       const side = l.side ?? hip.side ?? (i === 0 ? -1 : 1);\n       const ph = g + (side > 0 ? 0 : Math.PI);            // 对角步态：左右腿相差 π\n       const swing = Math.sin(ph);\n-      hip.rotation.x = swing * GAIT.hipAmp * k;           // 正=脚向后（支撑/蹬地），负=脚向前（摆动）\n+      const amp = GAIT.hipAmp * (this.state === S.RUN ? 1.7 : 1); // 奔逃步幅加倍时同步加大髋摆幅，脚掌扫掠与根节点位移匹配、不打滑\n+      hip.rotation.x = swing * amp * k;           // 正=脚向后（支撑/蹬地），负=脚向前（摆动）\n       // 沙浴刨土：立定无步态相位可用，改由 _restPhase 驱动双腿高频交替后扒（_dustKick 由 _dustBath 置 1）\n       if (this._dustKick > 0) {\n         const dp = (this._restPhase ?? 0) + (side > 0 ? 0 : Math.PI * 0.6);\n@@ -1641,7 +1642,7 @@\n       const s = hip.scale.x || 1;\n       const t1 = hip.rotation.x, t2 = t1 + bend;\n       const lx = hip.position.x;\n-      const ly = hip.position.y - (seg[0] * s * Math.cos(t1) + seg[1] * s * Math.cos(t2));\n+      const ly = (hip.userData.restY ?? 0.142) - (seg[0] * s * Math.cos(t1) + seg[1] * s * Math.cos(t2)); // 用静止髋高算脚掌高，避免 groundOff 自反馈只纠一半\n       const lz = hip.position.z - (seg[0] * s * Math.sin(t1) + seg[1] * s * Math.sin(t2));\n       const wx = px + lx * cy + lz * sy;\n       const wz = pz - lx * sy + lz * cy;\n",
+  "summary": "PLAN\n1. 诊断：颈相位用 _neckTick 且立定以 5.5*dt 漂移，与 _gait 不同相；IK 用当前 hip.y 自反馈只纠一半；奔逃步幅加倍但髋摆幅不变，脚掌打滑。\n2. 修复：颈 tick 直接复用 _gait，_gaitStep 仅在有位移时同步 _neckTick，立定不推进。\n3. IK 改用 restY 计算脚掌高，groundOff 可完整贴合 groundHeight 采样。\n4. RUN 时髋摆幅×1.7，与加倍步幅匹配；相位仍只由 _walkToward 实际位移推进，根节点仍按 speed*dt 前进。\n5. 回滚：置 GAIT_ANIM=false 即恢复旧颈墙钟、无腿/躯干步态驱动。",
+  "issue": {
+    "id": "pheasant-5",
+    "dimension": "motion",
+    "title": "行走体起伏是死代码（被 update 无条件覆盖），且腿骨从未被引用——锦鸡全程'贴地滑行'",
+    "evidence": {
+      "file": "frontend/js/bird.js",
+      "function": "_walkToward",
+      "quote": "this.pos.y += Math.abs(Math.sin(performance.now() * 0.012)) * 0.01;"
+    },
+    "why_wrong": "三重错误叠加：①`update` 在 switch 之后无条件执行 `this.pos.y = groundHeight(this.pos.x, this.pos.z);`，把 `_walkToward` 刚加的起伏**每帧抹掉**，这行代码从未产生过任何可见效果；②即便生效，`performance.now()` 是墙钟而非步态相位，与移动速度、帧率、暂停全部解耦，慢放/卡顿即失步；③`_buildProcedural` 只保存了 body/head/headBone/headGroup/spine/wings/tail，**built.legs 从未赋值给 this**，所以双腿是焊死的装饰件。鸟类行走的核心视觉信息就是头颈的前送-后缩顿挫 + 双腿交替支撑相，现在只剩身体平移，观感是'冰上滑行'。",
+    "goal": "把体起伏下沉到骨骼层并用步态相位驱动，同时接通腿部 IK 交替迈步。",
+    "change": {
+      "file": "frontend/js/bird.js",
+      "function": "_buildProcedural / _walkToward / update",
+      "approach": "1) `_buildProcedural` 补 `this.legs = built.legs;`（GoldenPheasant.js 需保证 legs 为 `[{hip,knee,foot,side}]` 结构）。2) 删除 `_walkToward` 里的 `this.pos.y += ...` 与 `performance.now()`。3) 新增步态状态：`this._gait += (speed/strideLen)*dt*Math.PI*2`（strideLen≈0.06），在 `_walkToward` 中驱动——躯干 `this.body.position.y = baseY + Math.abs(Math.sin(this._gait))*0.012`、`this.body.rotation.z = Math.sin(this._gait)*0.05`（左右摇摆）、`this.body.rotation.x = Math.sin(this._gait*2)*0.02`；腿：对角步态 `hip.rotation.x = Math.sin(this._gait + (side>0?0:Math.PI))*0.55`，`knee.rotation.x = Math.max(0, -Math.cos(this._gait + phase))*0.7`，支撑相脚部用 `groundHeight` 采样做贴地 IK 微调。4) 把 `_neckKinematics('walk')` 的 `tick = time*5.5` 改为复用 `this._gait`，让颈部顿挫与脚步严格同相（现在两者频率无关，头颈和身体各抖各的）。5) `_run` 用同一 gait 但 strideLen 加倍、频率×2.8。",
+      "visible_effect": "锦鸡走路时身体一颠一颠、左右微摆，双腿真正交替迈步且脚掌贴地，头颈的前送顿挫与落脚同步——从'滑行贴图'变成'活鸟'。这是本资产收益最大的一处修复。",
+      "priority": 1,
+      "risk": "低-中。需确认 built.legs 的实际字段名；若 GoldenPheasant.js 未生成腿部几何则需先补建（工作量+）。回滚：把 body.position.y 驱动注释掉即回到现状。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/pheasant-g13-mxwn5blh/tiger.html",
+  "baseUrl": "/frontend/evo/pheasant-g12-mxm7jdxq/tiger.html",
+  "createdAt": "2026-12-21T02:13:44.309Z",
+  "finishedAt": "2026-12-21T02:24:14.603Z",
+  "reading": [
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 67374
+    },
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [
+    "frontend/js/bio/GoldenPheasant.js",
+    "frontend/js/bird.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/bird.js",
+      "added": 6,
+      "removed": 5,
+      "newFile": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "errors": [],
+ "pass": false,
+ "boot": "ready",
+ "failure": "frame.evaluate: TypeError: Cannot read properties of undefined (reading 'Raycaster')\n    at eval (eval at evaluate (:311:30), <anonymous>:9:38)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+}

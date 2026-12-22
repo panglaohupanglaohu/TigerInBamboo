@@ -124,7 +124,7 @@ export function applyTigerTargetV1(tiger){
  tiger.userData.update=function(dt,t,runtime){body.position.x=bodyRestXZ[0];body.position.z=bodyRestXZ[1];legIds.forEach((id,i)=>nodes.get(id).position.copy(legRest[i]));oldUpdate.call(this,dt,t,runtime);const swamp=tiger.parent;
   drinkBlend+=(Number(!!tiger.userData._drinking)-drinkBlend)*Math.min(1,dt*4);tiger.rotation.x=0;
   const distance=Math.hypot(tiger.position.x-previousRoot.x,tiger.position.z-previousRoot.z);previousRoot.copy(tiger.position);
-  if(tiger.userData._walking&&distance<1)stridePhase+=distance/tigerStrideLength(tiger.scale.z);
+  if(tiger.userData._walking){const stride=Math.max(.05,tigerStrideLength(Math.abs(tiger.scale.z)||1));stridePhase+=Math.min(distance,stride*.45)/stride;}
   const swingPhases=[],walking=!!tiger.userData._walking&&!tiger.userData._drinking,footPhases=[],footStances=[];
   for(let i=0;i<4;i++){
    const step=sampleTigerWalk(stridePhase,i,walking),travel=step.travel*(tiger.userData._backwalking?-1:1);footPhases.push(step.phase);footStances.push(step.stance);

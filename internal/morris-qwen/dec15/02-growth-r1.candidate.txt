@@ -1,0 +1,48 @@
+export function succession(grid, { slope, moisture, water, protectedMask, roads, seeds, iterations = 4 }) {
+  const n = seeds.length;
+  let cur = new Uint8Array(seeds), nxt = new Uint8Array(n);
+  for (let it = 0; it < iterations; it++) {
+    nxt.set(cur);
+    for (let i = 0; i < n; i++) {
+      if (protectedMask[i]) continue;
+      if (water[i] || roads[i]) { nxt[i] = 0; continue; }
+      const nb = grid.neighbors[i], len = nb.length;
+      let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+      for (let j = 0; j < len; j++) {
+        const v = cur[nb[j]];
+        if (v === 0) c0++; else if (v === 1) c1++;
+        else if (v === 2) c2++; else if (v === 3) c3++; else c4++;
+      }
+      const s = slope[i], m = moisture[i];
+      // Wetland → marsh: requires actual water neighbors, not forest
+      if (cur[i] === 1 && m > 0.6 && s < 0.15) {
+        let hasWaterNb = false;
+        for (let j = 0; j < len; j++) { if (water[nb[j]]) { hasWaterNb = true; break; } }
+        if (hasWaterNb) nxt[i] = 3;
+      }
+      // Marsh → forest: needs marsh neighbors, not bare land
+      else if (cur[i] === 2 && m > 0.4 && s < 0.35) {
+        let hasMarshNb = false;
+        for (let j = 0; j < len; j++) { if (cur[nb[j]] === 3) { hasMarshNb = true; break; } }
+        if (hasMarshNb) nxt[i] = 2;
+      }
+      // Forest → woodland: needs forest neighbors, not bare land
+      else if (cur[i] === 3 && m > 0.5 && s < 0.3) {
+        let hasForestNb = false;
+        for (let j = 0; j < len; j++) { if (cur[nb[j]] === 2) { hasForestNb = true; break; } }
+        if (hasForestNb) nxt[i] = 3;
+      }
+      // Settlement: near road, flat, no wetland neighbors
+      else if (cur[i] === 4 && s < 0.1) {
+        let nearRoad = false;
+        for (let j = 0; j < len; j++) { if (roads[nb[j]]) { nearRoad = true; break; } }
+        if (!nearRoad) for (let j = 0; j < len; j++) { if (cur[nb[j]] === 4 && roads[nb[j]]) { nearRoad = true; break; } }
+        let hasWetlandNb = false;
+        for (let j = 0; j < len; j++) { if (cur[nb[j]] === 1) { hasWetlandNb = true; break; } }
+        if (nearRoad && c4 >= 2 && !hasWetlandNb) nxt[i] = 4;
+      }
+    }
+    const tmp = cur; cur = nxt; nxt = tmp;
+  }
+  return cur;
+}

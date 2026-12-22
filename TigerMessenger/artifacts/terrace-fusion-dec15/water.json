@@ -1,0 +1,21 @@
+{
+  "level": 3,
+  "sourceFaces": 81920,
+  "wetVertices": 37441,
+  "overflow": false,
+  "waterFaces": 75520,
+  "closed": true,
+  "loops": 1,
+  "error": 2.886579864025407e-14,
+  "author": "Astra",
+  "task": "MORRIS-01",
+  "baseline": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+  "sha256": {
+    "TigerMessenger/src/procgen/landscape/cut-water.js": "457e8138e6f1066bb31a32eaa9689f49ad794d8cbdf8ce50e0eccb3a4ab78232",
+    "TigerMessenger/tests/landscape-cut-water.test.mjs": "dbbcd7ff1d3f783879db875773fe7709618acd6190c69b84e4795a1202428e3f",
+    "TigerMessenger/tests/morris-water-replay.mjs": "f7887a155a815a6a44a35cdfe47795a24180111bca5c1a1ee4754721f6ef9250",
+    "/tmp/morris-ground-dec15.json": "290c8357aa3bf71d475ff65363a6f50991e7f903a9c047248bc16cd6bdd1ab04"
+  },
+  "supersedes": "MORRIS-01-water-fixture (quarantined)",
+  "scope": "isolated workshop ground capture and offline replay, not production replacement"
+}

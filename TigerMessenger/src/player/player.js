@@ -70,10 +70,11 @@ export function createPlayer(scene) {
 }
 
 /** 脚底位置 + 法线/朝向 → Group */
-export function syncPlayerVisual(player, playerGroup) {
+export function syncPlayerVisual(player, playerGroup, trail=null) {
   playerGroup.position.copy(player.position);
 
-  const up = surfaceNormal(player.position, _up);
+  const tread=player.onGround&&trail?.footNormal?.(player.position);
+  const up = tread ? _up.copy(tread) : surfaceNormal(player.position, _up);
   let fwd = player.forward || player.facing;
   if (!fwd || fwd.lengthSq() < 1e-6) fwd = new THREE.Vector3(0, 0, 1);
   _fwd.copy(fwd).addScaledVector(up, -fwd.dot(up));
@@ -92,7 +93,7 @@ export function syncPlayerVisual(player, playerGroup) {
 
   // 上下坡平衡倾角：上坡重心前倾（避免后仰），下坡微向后制动
   const speed = player.velocity ? player.velocity.length() : 0;
-  if (player.onGround && speed > 0.5) {
+  if (!tread && player.onGround && speed > 0.5) {
     const slopePitch = _fwd.dot(player.position.clone().normalize());
     if (slopePitch > 0.05) {
       _fwd.addScaledVector(up, -slopePitch * 0.18).normalize();

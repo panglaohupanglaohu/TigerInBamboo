@@ -1,0 +1,136 @@
+{
+  "genId": "tiger-skin-g48-mxx2fd2p",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-1",
+  "gen": 48,
+  "parent": "tiger-skin-g47-mxm46e3m",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T09:21:27.025Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T09:21:27.027Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T09:21:27.028Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-21T09:21:27.029Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T09:21:27.029Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T09:27:15.944Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T09:27:15.968Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T09:27:15.971Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 348915,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 5529,
+        "prompt_tokens": 29947,
+        "total_tokens": 35476,
+        "prompt_tokens_details": {
+          "cached_tokens": 988
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 4,
+      "reasoning_chars": 10027,
+      "base": "fresh",
+      "raw": "PLAN\n可见层：tigerSkinV3.js 的 nose/ear 运行时整形与 ear 片元着色，V3 隐藏旧网格仍读此层。\n故障证据：非均匀缩放后只 needsUpdate+boundingSphere，未 computeVertexNormals，墨缘/白斑按旧法线判定。\n最小改动：抽 bakeShape（改位→重算法线→boundingSphere→baked 防重烘），鼻/耳魔数提为 NOSE_SHAPE/EAR_SHAPE（ref units）。\near 前/背硬分 if(vRestN.z>0.) 改 smoothstep(-.15,.15,vRestN.z) 混合，消除闪面。\n回滚：?tiger=rawparts 跳过整形恢复原始网格；baked 标志防二次调用重复烘焙。\n验收：待验证——需实测两虎 V3 加载后鼻墨缘/鼻孔、耳背白斑甩头不闪；仅语法通过不算。\n仅 candidate，不晋升；保留已晋升改动与导出签名不变。\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst OUTLINE_W = 0.03;\n<<<REPLACE>>>\nconst OUTLINE_W = 0.03;\n// 鼻/耳运行时整形参数（ref units，相对包围盒中心/耳根）；?tiger=rawparts 跳过整形回退原始网格\nconst NOSE_SHAPE = { sx: 0.58, sy: 0.52, sz: 0.65, dx: 0, dy: -0.05, dz: 0.02 };\nconst EAR_SHAPE = { lift: 1.38, pinch: 0.52, tipStart: 0.85, tipOut: 0.06, tipDrop: 0.05, tilt: 0.02 };\nconst RAW_PARTS = typeof location !== 'undefined' && /tiger=rawparts/.test(location.search || '');\n<<<SEARCH>>>\nconst _gm = new THREE.Matrix4();\n<<<REPLACE>>>\nconst _gm = new THREE.Matrix4();\n// 顶点整形烘焙：改位后重算法线并刷新包围球，baked 标志防 upgradeTigerToV3 二次调用重复烘焙\nfunction bakeShape(geo, fn) {\n  if (!geo || geo.userData.baked || !geo.attributes || !geo.attributes.position) return false;\n  const pos = geo.attributes.position;\n  for (let i = 0; i < pos.count; i++) {\n    const r = fn(pos.getX(i), pos.getY(i), pos.getZ(i));\n    if (r) pos.setXYZ(i, r[0], r[1], r[2]);\n  }\n  pos.needsUpdate = true;\n  geo.computeVertexNormals();\n  geo.computeBoundingSphere();\n  geo.userData.baked = true;\n  return true;\n}\n<<<SEARCH>>>\n  // 鼻镜整形：原网格过大，绕包围盒中心压缩并微移，贴近真实虎鼻比例\n  {\n    const nose = root.getObjectByName('nose');\n    if (nose) {\n      nose.geometry.computeBoundingBox();\n      const bb = nose.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3());\n      const pos = nose.geometry.attributes.position;\n      const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;\n      for (let i = 0; i < pos.count; i++) {\n        pos.setXYZ(i, c.x + (pos.getX(i) - c.x) * SX + DX, c.y + (pos.getY(i) - c.y) * SY + DY, c.z + (pos.getZ(i) - c.z) * SZ + DZ);\n      }\n      pos.needsUpdate = true;\n      nose.geometry.computeBoundingSphere();\n    }\n    // 耳朵圆化：尖顶翻折成圆弧形——过高的顶点向外向下翻卷\n    for (const nm of ['ear_L', 'ear_R']) {\n      const ear = root.getObjectByName(nm);\n      if (!ear) continue;\n      ear.geometry.computeBoundingBox();\n      const bb = ear.geometry.boundingBox;\n      const cx = (bb.min.x + bb.max.x) / 2, hw = (bb.max.x - bb.min.x) / 2;\n      const y0 = bb.min.y, hh = bb.max.y - bb.min.y;\n      const ep = ear.geometry.attributes.position;\n      for (let i = 0; i < ep.count; i++) {\n        let x = ep.getX(i), y = ep.getY(i), z = ep.getZ(i);\n        const nx = (x - cx) / hw, ny = (y - y0) / hh;\n        // 虎耳竖立尖三角：整体拉高、上部内收成尖、尖梢微圆——参考照的高立耳\n        {\n          // ① 以耳根为支点拉高 38%\n          y = y0 + (y - y0) * 1.38;\n          // ② 上部向内收：ny 越高收得越多，形成三角尖\n          const pinch = 1 - 0.52 * ny * ny;\n          x = cx + (x - cx) * pinch;\n          // ③ 尖梢微圆：最顶端 15% 稍稍回落外展，不成针尖\n          if (ny > 0.85) {\n            const over = (ny - 0.85) / 0.15;\n            const dir = Math.sign((x - cx) / hw) || (x < cx ? -1 : 1);\n            x += dir * over * over * hw * 0.06;\n            y -= over * over * hh * 0.05;\n          }\n          // ④ 略向前倾（z+），耳杯更朝前\n          z += ny * 0.02;\n        }\n        ep.setXYZ(i, x, y, z);\n      }\n      ep.needsUpdate = true;\n      ear.geometry.computeBoundingSphere();\n    }\n  }\n<<<REPLACE>>>\n  // 鼻镜整形：原网格过大，绕包围盒中心压缩并微移，贴近真实虎鼻比例（?tiger=rawparts 跳过）\n  if (!RAW_PARTS) {\n    const nose = root.getObjectByName('nose');\n    if (nose) {\n      nose.geometry.computeBoundingBox();\n      const c = nose.geometry.boundingBox.getCenter(new THREE.Vector3());\n      bakeShape(nose.geometry, (x, y, z) => [\n        c.x + (x - c.x) * NOSE_SHAPE.sx + NOSE_SHAPE.dx,\n        c.y + (y - c.y) * NOSE_SHAPE.sy + NOSE_SHAPE.dy,\n        c.z + (z - c.z) * NOSE_SHAPE.sz + NOSE_SHAPE.dz,\n      ]);\n    }\n    // 耳朵圆化：尖顶翻折成圆弧形——过高的顶点向外向下翻卷\n    for (const nm of ['ear_L', 'ear_R']) {\n      const ear = root.getObjectByName(nm);\n      if (!ear) continue;\n      ear.geometry.computeBoundingBox();\n      const bb = ear.geometry.boundingBox;\n      const cx = (bb.min.x + bb.max.x) / 2, hw = (bb.max.x - bb.min.x) / 2;\n      const y0 = bb.min.y, hh = bb.max.y - bb.min.y;\n      if (!hw || !hh) continue;\n      bakeShape(ear.geometry, (x, y, z) => {\n        const ny = (y - y0) / hh;\n        // ① 以耳根为支点拉高 ② 上部向内收成尖 ③ 尖梢微圆 ④ 略向前倾\n        y = y0 + (y - y0) * EAR_SHAPE.lift;\n        x = cx + (x - cx) * (1 - EAR_SHAPE.pinch * ny * ny);\n        if (ny > EAR_SHAPE.tipStart) {\n          const over = (ny - EAR_SHAPE.tipStart) / (1 - EAR_SHAPE.tipStart);\n          const dir = Math.sign((x - cx) / hw) || (x < cx ? -1 : 1);\n          x += dir * over * over * hw * EAR_SHAPE.tipOut;\n          y -= over * over * hh * EAR_SHAPE.tipDrop;\n        }\n        z += ny * EAR_SHAPE.tilt;\n        return [x, y, z];\n      });\n    }\n  }\n<<<SEARCH>>>\n        vec3 p=vRestP/uK;vec2 c=vec2(sign(p.x)*.27,2.51);float d=length((p.xy-c)/vec2(.13,.13));\n        vec3 col;\n        if(vRestN.z>0.){col=d<.62?uIvory:(d<.86?uCoat:uInk);}\n        else{float spot=length((p.xy-c-vec2(0.,.01))/vec2(.055,.05));col=spot<1.?uIvory:uInk;}\n        diffuseColor.rgb=col*diffuse;`);\n<<<REPLACE>>>\n        vec3 p=vRestP/uK;vec2 c=vec2(sign(p.x)*.27,2.51);float d=length((p.xy-c)/vec2(.13,.13));\n        vec3 front=d<.62?uIvory:(d<.86?uCoat:uInk);\n        float spot=length((p.xy-c-vec2(0.,.01))/vec2(.055,.05));\n        vec3 back=spot<1.?uIvory:uInk;\n        vec3 col=mix(back,front,smoothstep(-.15,.15,vRestN.z));\n        diffuseColor.rgb=col*diffuse;`);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -13,6 +13,10 @@\n export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)\n const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };\n const OUTLINE_W = 0.03;\n+// 鼻/耳运行时整形参数（ref units，相对包围盒中心/耳根）；?tiger=rawparts 跳过整形回退原始网格\n+const NOSE_SHAPE = { sx: 0.58, sy: 0.52, sz: 0.65, dx: 0, dy: -0.05, dz: 0.02 };\n+const EAR_SHAPE = { lift: 1.38, pinch: 0.52, tipStart: 0.85, tipOut: 0.06, tipDrop: 0.05, tilt: 0.02 };\n+const RAW_PARTS = typeof location !== 'undefined' && /tiger=rawparts/.test(location.search || '');\n // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）\n const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };\n // Old V1 rig rest frames (tiger-local), measured from the shipped rig.\n@@ -66,6 +70,20 @@\n const _aimV = new THREE.Vector3(), _aimV2 = new THREE.Vector3(), _aimX = new THREE.Vector3(), _aimY = new THREE.Vector3(), _aimZ = new THREE.Vector3(), _aimM = new THREE.Matrix4();\n const _IDENT_Q = new THREE.Quaternion();\n const _gm = new THREE.Matrix4();\n+// 顶点整形烘焙：改位后重算法线并刷新包围球，baked 标志防 upgradeTigerToV3 二次调用重复烘焙\n+function bakeShape(geo, fn) {\n+  if (!geo || geo.userData.baked || !geo.attributes || !geo.attributes.position) return false;\n+  const pos = geo.attributes.position;\n+  for (let i = 0; i < pos.count; i++) {\n+    const r = fn(pos.getX(i), pos.getY(i), pos.getZ(i));\n+    if (r) pos.setXYZ(i, r[0], r[1], r[2]);\n+  }\n+  pos.needsUpdate = true;\n+  geo.computeVertexNormals();\n+  geo.computeBoundingSphere();\n+  geo.userData.baked = true;\n+  return true;\n+}\n \n function coatMaterial(sideMap, faceMap, isOutline = false) {\n   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n@@ -196,9 +214,10 @@\n     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\\nuniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform float uK;varying vec3 vRestP;varying vec3 vRestN;')\n       .replace('#include <map_fragment>', `\n         vec3 p=vRestP/uK;vec2 c=vec2(sign(p.x)*.27,2.51);float d=length((p.xy-c)/vec2(.13,.13));\n-        vec3 col;\n-        if(vRestN.z>0.){col=d<.62?uIvory:(d<.86?uCoat:uInk);}\n-        else{float spot=length((p.xy-c-vec2(0.,.01))/vec2(.055,.05));col=spot<1.?uIvory:uInk;}\n+        vec3 front=d<.62?uIvory:(d<.86?uCoat:uInk);\n+        float spot=length((p.xy-c-vec2(0.,.01))/vec2(.055,.05));\n+        vec3 back=spot<1.?uIvory:uInk;\n+        vec3 col=mix(back,front,smoothstep(-.15,.15,vRestN.z));\n         diffuseColor.rgb=col*diffuse;`);\n   };\n   m.customProgramCacheKey = () => 'tiger-v3-ear';\n@@ -444,19 +463,17 @@\n   ]);\n   for (const t of [sideMap, faceMap]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; }\n   const root = gltf.scene; root.name = 'tiger-v3-skin';\n-  // 鼻镜整形：原网格过大，绕包围盒中心压缩并微移，贴近真实虎鼻比例\n-  {\n+  // 鼻镜整形：原网格过大，绕包围盒中心压缩并微移，贴近真实虎鼻比例（?tiger=rawparts 跳过）\n+  if (!RAW_PARTS) {\n     const nose = root.getObjectByName('nose');\n     if (nose) {\n       nose.geometry.computeBoundingBox();\n-      const bb = nose.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3());\n-      const pos = nose.geometry.attributes.position;\n-      const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;\n-      for (let i = 0; i < pos.count; i++) {\n-        pos.setXYZ(i, c.x + (pos.getX(i) - c.x) * SX + DX, c.y + (pos.getY(i) - c.y) * SY + DY, c.z + (pos.getZ(i) - c.z) * SZ + DZ);\n-      }\n-      pos.needsUpdate = true;\n-      nose.geometry.computeBoundingSphere();\n+      const c = nose.geometry.boundingBox.getCenter(new THREE.Vector3());\n+      bakeShape(nose.geometry, (x, y, z) => [\n+        c.x + (x - c.x) * NOSE_SHAPE.sx + NOSE_SHAPE.dx,\n+        c.y + (y - c.y) * NOSE_SHAPE.sy + NOSE_SHAPE.dy,\n+        c.z + (z - c.z) * NOSE_SHAPE.sz + NOSE_SHAPE.dz,\n+      ]);\n     }\n     // 耳朵圆化：尖顶翻折成圆弧形——过高的顶点向外向下翻卷\n     for (const nm of ['ear_L', 'ear_R']) {\n@@ -466,31 +483,21 @@\n       const bb = ear.geometry.boundingBox;\n       const cx = (bb.min.x + bb.max.x) / 2, hw = (bb.max.x - bb.min.x) / 2;\n       const y0 = bb.min.y, hh = bb.max.y - bb.min.y;\n-      const ep = ear.geometry.attributes.position;\n-      for (let i = 0; i < ep.count; i++) {\n-        let x = ep.getX(i), y = ep.getY(i), z = ep.getZ(i);\n-        const nx = (x - cx) / hw, ny = (y - y0) / hh;\n-        // 虎耳竖立尖三角：整体拉高、上部内收成尖、尖梢微圆——参考照的高立耳\n-        {\n-          // ① 以耳根为支点拉高 38%\n-          y = y0 + (y - y0) * 1.38;\n-          // ② 上部向内收：ny 越高收得越多，形成三角尖\n-          const pinch = 1 - 0.52 * ny * ny;\n-          x = cx + (x - cx) * pinch;\n-          // ③ 尖梢微圆：最顶端 15% 稍稍回落外展，不成针尖\n-          if (ny > 0.85) {\n-            const over = (ny - 0.85) / 0.15;\n-            const dir = Math.sign((x - cx) / hw) || (x < cx ? -1 : 1);\n-            x += dir * over * over * hw * 0.06;\n-            y -= over * over * hh * 0.05;\n-          }\n-          // ④ 略向前倾（z+），耳杯更朝前\n-          z += ny * 0.02;\n+      if (!hw || !hh) continue;\n+      bakeShape(ear.geometry, (x, y, z) => {\n+        const ny = (y - y0) / hh;\n+        // ① 以耳根为支点拉高 ② 上部向内收成尖 ③ 尖梢微圆 ④ 略向前倾\n+        y = y0 + (y - y0) * EAR_SHAPE.lift;\n+        x = cx + (x - cx) * (1 - EAR_SHAPE.pinch * ny * ny);\n+        if (ny > EAR_SHAPE.tipStart) {\n+          const over = (ny - EAR_SHAPE.tipStart) / (1 - EAR_SHAPE.tipStart);\n+          const dir = Math.sign((x - cx) / hw) || (x < cx ? -1 : 1);\n+          x += dir * over * over * hw * EAR_SHAPE.tipOut;\n+          y -= over * over * hh * EAR_SHAPE.tipDrop;\n         }\n-        ep.setXYZ(i, x, y, z);\n-      }\n-      ep.needsUpdate = true;\n-      ear.geometry.computeBoundingSphere();\n+        z += ny * EAR_SHAPE.tilt;\n+        return [x, y, z];\n+      });\n     }\n   }\n   const coat = coatMaterial(sideMap, faceMap), line = coatMaterial(sideMap, faceMap, true);\n",
+  "summary": "PLAN\n可见层：tigerSkinV3.js 的 nose/ear 运行时整形与 ear 片元着色，V3 隐藏旧网格仍读此层。\n故障证据：非均匀缩放后只 needsUpdate+boundingSphere，未 computeVertexNormals，墨缘/白斑按旧法线判定。\n最小改动：抽 bakeShape（改位→重算法线→boundingSphere→baked 防重烘），鼻/耳魔数提为 NOSE_SHAPE/EAR_SHAPE（ref units）。\near 前/背硬分 if(vRestN.z>0.) 改 smoothstep(-.15,.15,vRestN.z) 混合，消除闪面。\n回滚：?tiger=rawparts 跳过整形恢复原始网格；baked 标志防二次调用重复烘焙。\n验收：待验证——需实测两虎 V3 加载后鼻墨缘/鼻孔、耳背白斑甩头不闪；仅语法通过不算。\n仅 candidate，不晋升；保留已晋升改动与导出签名不变。",
+  "issue": {
+    "id": "tiger-skin-1",
+    "dimension": "model",
+    "title": "鼻/耳运行时顶点整形后不重算法线，墨缘与耳背白斑长在错误面上",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "quote": "const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;"
+    },
+    "why_wrong": "该段只改 position（`pos.needsUpdate = true; nose.geometry.computeBoundingSphere();`），全程没有 `computeVertexNormals()`。而非均匀缩放必然改变法线方向：partMaterial('nose') 的墨缘与鼻孔完全靠 `normalize(vNn).z` 判定（`col=mix(col,uInk,(1.-smoothstep(.3,.75,normalize(vNn).z))*.55);`），ear 材质更直接用 `if(vRestN.z>0.)` 硬分前/背面。结果是鼻镜墨缘按变形前的法线画、耳背白斑可能翻到正面，转头时还会闪面。另外这些魔数是按当前 GLB 的包围盒写死的，重导出模型即失效。",
+    "goal": "整形数据化、法线自洽，且可一键回退到原始网格",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "buildTigerV3",
+      "approach": "① 抽 `bakeShape(geo, fn)` 工具：遍历 position 应用 fn → `geo.computeVertexNormals()` → `geo.userData.baked=true` 防重复烘焙（upgradeTigerToV3 可能被二次调用）；鼻、耳都走它。② 把 SX/SY/SZ/DX/DY/DZ 与耳的 1.38/0.52/0.85 等魔数提到模块顶部 `NOSE_SHAPE`/`EAR_SHAPE` 常量表并注明单位是 ref units。③ ear 片元的 `vRestN.z>0.` 改成 `smoothstep(-.15,.15,vRestN.z)` 过渡，消除硬分界。④ 加 `?tiger=rawparts` 开关跳过整形，便于和 Blender 里修好的版本做 A/B，最终把整形烘焙进 GLB 后删除这段。"
+    },
+    "visible_effect": "鼻镜的墨缘、鼻翼两道墨弧和鼻孔位置正确，不再像贴上去的粉色块；耳背白斑稳定长在背面，甩头时不闪面。",
+    "priority": 2,
+    "risk": "低。法线重算会让鼻/耳明暗略变，属预期；回滚点=保留 `?tiger=rawparts` 分支与旧 GLB。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-skin-1: 鼻/耳运行时顶点整形后不重算法线，墨缘与耳背白斑长在错误面上。只在当前线上父本 tiger-skin-g47-mxm46e3m 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-skin-g48-mxx2fd2p/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-skin-g47-mxm46e3m/tiger.html",
+  "createdAt": "2026-12-21T09:21:27.025Z",
+  "finishedAt": "2026-12-21T09:27:15.971Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 69755
+    }
+  ],
+  "inherited": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 44,
+      "removed": 37,
+      "newFile": false
+    }
+  ]
+}

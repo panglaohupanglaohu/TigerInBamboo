@@ -1,0 +1,5 @@
+old_8931_pid=59674
+new_8931_pid=47656
+{"available":true,"provider":"http://127.0.0.1:8081","model":"qwen4-35b-a3b-ultra","proxy":"/api/llm/chat","engine":"local-qwen4"}
+{"ok":true,"gateway":"qwen-gateway-v2","upstream":"http://127.0.0.1:8081","model":"qwen4-35b-a3b-ultra","contextBudget":262144,"queued":0,"projectSampling":{"temperatureMax":0.2,"topPMax":0.7,"thinking":false}}
+static-server: http://localhost:8931/ root=/Users/panglaohu/Downloads/TigerInBamboo qwen=http://127.0.0.1:8081

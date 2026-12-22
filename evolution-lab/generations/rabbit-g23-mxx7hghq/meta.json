@@ -1,0 +1,157 @@
+{
+  "genId": "rabbit-g23-mxx7hghq",
+  "assetId": "rabbit",
+  "issueId": "rabbit-6",
+  "gen": 23,
+  "parent": "rabbit-g18-mxmf26rq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T11:43:02.846Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T11:43:02.847Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T11:43:02.848Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-21T11:43:02.849Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T11:49:57.162Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T11:49:57.209Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T11:49:57.214Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 414313,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6879,
+        "prompt_tokens": 21118,
+        "total_tokens": 27997,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbit.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 4,
+      "reasoning_chars": 22615,
+      "base": "fresh",
+      "raw": "PLAN\n1. candidate only，不晋升：只做 rabbit-6 配色单一真源与侧面淡墨腹线，保留已晋升的 g18/步态改动。\n2. rabbit.js 导入并引用 RABBIT_PALETTE，不再自存 CREAM/PINK/DARK 等第二套色表。\n3. rabbitInk.js 将腹线移到 85% 洗白之后再落墨，避免被洗白稀释，胸腹与体侧分界肉眼可见。\n4. 绒尾 uWash 混色与耳内/鼻粉的 INK 来源保持不动，导出签名不变。\n5. 回滚：BELLY_LINE 置 false 即恢复旧全洗白腹面；移除 rabbit.js 的 RABBIT_PALETTE 导入与 this.palette 赋值即回原导入行。\n<<<PATCH>>> frontend/js/rabbit.js\n<<<SEARCH>>>\nimport { applyInkRabbit, buildInkRabbitDetails } from \"./rabbitInk.js\";\n<<<REPLACE>>>\nimport { applyInkRabbit, buildInkRabbitDetails, RABBIT_PALETTE } from \"./rabbitInk.js\";\n<<<SEARCH>>>\n    this._grove = grove;               // 竹林环游的目标来源\n<<<REPLACE>>>\n    this._grove = grove;               // 竹林环游的目标来源\n    this.palette = RABBIT_PALETTE;     // rabbit-6：配色唯一真源（rabbitInk.INK 派生），本类不自存色值\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n        // 腹线一笔：胸腹与体侧交界先落淡墨，再洗白 → 洗白后仍残留一道定形线\n        ${BELLY_LINE ? `float bellyEdge = 1.0 - smoothstep(0.0, 0.12, abs(n.y + 0.30));\n        bellyEdge *= .85 + .3 * grain;\n        col = mix(col, uWash, bellyEdge * .38);` : \"\"}\n\n        // 腹/颊/腿内侧留白更净：下转面墨尽\n        col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);\n<<<REPLACE>>>\n        // 腹/颊/腿内侧留白更净：下转面墨尽\n        col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);\n\n        // 腹线一笔：洗白之后再落淡墨（BELLY_LINE=false 回滚至旧全洗白腹面），胸腹与体侧分界肉眼可见\n        ${BELLY_LINE ? `float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30));\n        bellyEdge *= .85 + .3 * grain;\n        col = mix(col, uWash, bellyEdge * .38);` : \"\"}\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\");\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\") + (BELLY_LINE ? \"-belly\" : \"-nobelly\");\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbit.js",
+    "frontend/js/rabbitInk.js"
+  ],
+  "diff": "--- a/frontend/js/rabbit.js\n+++ b/frontend/js/rabbit.js\n@@ -6,7 +6,7 @@\n import { BIOLOGICAL_TAXONOMY } from \"./bio/BiologicalTaxonomyRegistry.js\";\n import { BioEntityMesh } from \"./bio/BioEntityMesh.js\";\n import { attachAgentMind } from \"./agentMind.js\";\n-import { applyInkRabbit, buildInkRabbitDetails } from \"./rabbitInk.js\";\n+import { applyInkRabbit, buildInkRabbitDetails, RABBIT_PALETTE } from \"./rabbitInk.js\";\n \n // rabbit-6：外观配色唯一真源 = rabbitInk.js 导出的 RABBIT_PALETTE（paper/flesh/nose/ink/eye）\n // 原 CREAM/PINK/DARK 三常量全文再无引用（假配置：改之无任何画面变化），已删除，不再维护第二套色表\n@@ -29,6 +29,7 @@\n     this.scene = scene;\n     this.config = config;\n     this._grove = grove;               // 竹林环游的目标来源\n+    this.palette = RABBIT_PALETTE;     // rabbit-6：配色唯一真源（rabbitInk.INK 派生），本类不自存色值\n     this.state = \"IDLE\";\n     this.stateLabel = \"驻足\";\n     this._timer = 2 + Math.random() * 2;   // 状态倒计时\n\n--- a/frontend/js/rabbitInk.js\n+++ b/frontend/js/rabbitInk.js\n@@ -141,13 +141,13 @@\n         col = mix(col, paper, dry * .55);\n         col = mix(col, uInkLight, smoothstep(.68, .85, streak) * dorsal * .5);      // 干笔焦丝\n \n-        // 腹线一笔：胸腹与体侧交界先落淡墨，再洗白 → 洗白后仍残留一道定形线\n-        ${BELLY_LINE ? `float bellyEdge = 1.0 - smoothstep(0.0, 0.12, abs(n.y + 0.30));\n-        bellyEdge *= .85 + .3 * grain;\n-        col = mix(col, uWash, bellyEdge * .38);` : \"\"}\n-\n         // 腹/颊/腿内侧留白更净：下转面墨尽\n         col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);\n+\n+        // 腹线一笔：洗白之后再落淡墨（BELLY_LINE=false 回滚至旧全洗白腹面），胸腹与体侧分界肉眼可见\n+        ${BELLY_LINE ? `float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30));\n+        bellyEdge *= .85 + .3 * grain;\n+        col = mix(col, uWash, bellyEdge * .38);` : \"\"}\n \n         ${tail ? `// 绒尾：底色压淡墨与体白拉开冷暖，轮廓边缘留白成绒球\n         col = mix(col, uWash * (.93 + .12 * grain), uTail * .5 * (1. - smoothstep(.3, .85, fr)));\n@@ -166,7 +166,7 @@\n         col *= .9 + .1 * smoothstep(-.2, .2, l);`}\n         diffuseColor.rgb = col * diffuse;`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\");\n+  m.customProgramCacheKey = () => \"rabbit-ink-\" + (isOutline ? \"line\" : tail ? \"fillTail\" : \"fill\") + (FOG_LIGHT ? \"-foglight\" : \"-legacy\") + (NORMAL_FROM_ATTR ? \"-attrN\" : \"-objN\") + (BELLY_LINE ? \"-belly\" : \"-nobelly\");\n   return m;\n }\n \n",
+  "summary": "PLAN\n1. candidate only，不晋升：只做 rabbit-6 配色单一真源与侧面淡墨腹线，保留已晋升的 g18/步态改动。\n2. rabbit.js 导入并引用 RABBIT_PALETTE，不再自存 CREAM/PINK/DARK 等第二套色表。\n3. rabbitInk.js 将腹线移到 85% 洗白之后再落墨，避免被洗白稀释，胸腹与体侧分界肉眼可见。\n4. 绒尾 uWash 混色与耳内/鼻粉的 INK 来源保持不动，导出签名不变。\n5. 回滚：BELLY_LINE 置 false 即恢复旧全洗白腹面；移除 rabbit.js 的 RABBIT_PALETTE 导入与 this.palette 赋值即回原导入行。",
+  "issue": {
+    "id": "rabbit-6",
+    "dimension": "color",
+    "title": "CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸",
+    "evidence": {
+      "file": "frontend/js/rabbit.js",
+      "function": "模块顶层",
+      "quote": "const CREAM = 0xf5f0e6;   // 耳内/绒尾"
+    },
+    "why_wrong": "这三个常量在 rabbit.js 全文再未被引用（外观全部由 rabbitInk 的 INK 表决定），是典型的'假配置'——改 CREAM 不会有任何变化，配色出现 rabbit.js 与 rabbitInk.js 两套真源（0xf5f0e6 vs INK.paper 0xf4efe4）。同时 rabbitInk 里 `col = mix(col, paper, smoothstep(-.1, -.6, n.y) * .85);` 把整个下转面无条件洗到纸色，侧视时胸腹与体侧之间没有任何墨线分界，兔子侧面读作一片空白剪影，缺了水墨'腹线一笔'的定形。",
+    "goal": "配色单一真源、可维护；侧面有一条淡墨腹线把胸腹与体侧分开。",
+    "change": {
+      "file": "frontend/js/rabbit.js + frontend/js/rabbitInk.js",
+      "function": "模块顶层 / inkCoatMaterial 片元",
+      "approach": "1) 删除 rabbit.js 的 CREAM/PINK/DARK，改为 `import { RABBIT_PALETTE } from './rabbitInk.js'`，在 rabbitInk 中 `export const RABBIT_PALETTE = { paper:INK.paper, flesh:INK.flesh, nose:INK.nose, ink:INK.ink, eye:INK.ink };` 作为唯一真源。2) 在腹面洗白之前插入腹线：`float bellyEdge = 1.0 - smoothstep(0.0, 0.11, abs(n.y + 0.30)); col = mix(col, uWash, bellyEdge * .32);` 再执行原有的 85% 洗白，使洗白后仍残留一条淡墨胸腹交界线。3) 绒尾底色混 uWash、边缘留白，与体白拉开冷暖。",
+      "visible_effect": "侧面看兔子胸腹与体侧之间多了一道若有若无的淡墨线，形体立刻立住；耳内粉、鼻粉、绒尾灰白与纸白形成明确的三色层次，改一处即全局生效。",
+      "priority": 3,
+      "risk": "极低。回滚点=删掉 bellyEdge 两行、恢复常量。注意 export 后确认无循环引用（rabbitInk 不 import rabbit）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. rabbit-6: CREAM/PINK/DARK 是失效死常量，腹面被 85% 洗白成一张白纸。只在当前线上父本 rabbit-g18-mxmf26rq 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/rabbit-g23-mxx7hghq/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g18-mxmf26rq/tiger.html",
+  "createdAt": "2026-12-21T11:43:02.846Z",
+  "finishedAt": "2026-12-21T11:49:57.214Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17965
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 19663
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbit.js",
+      "added": 2,
+      "removed": 1,
+      "newFile": false
+    },
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "added": 6,
+      "removed": 6,
+      "newFile": false
+    }
+  ]
+}

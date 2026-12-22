@@ -60,8 +60,11 @@ export class BattleNavigation {
     this.refresh();const from=this.unitNode(unit),goal=cell?this.graph.at(cell,floor):-1;
     if(!from||goal<0)return null;
     // 体型重路由（880853661936734211 后续 / G5）：身体直径放不进的通口不进这棵树，按体型分档缓存
-    const need=2*(unit.radius??this.radius)+.01,narrow=need>this.minPortalWidth,key=narrow?goal+':'+need.toFixed(3):goal;
-    let tree=this.trees.get(key);if(!tree){tree=narrow?this.graph.treeTo(goal,{allow:e=>e.portal.width>=need}):this.graph.treeTo(goal);this.trees.set(key,tree);}
+    const need=2*(unit.radius??this.radius)+.01,narrow=need>this.minPortalWidth,roads=unit.tmRoads,key=roads?.size?'road:'+goal+':'+need.toFixed(3):narrow?goal+':'+need.toFixed(3):goal;
+    let tree=this.trees.get(key);if(!tree){tree=roads?.size?this.graph.treeTo(goal,{
+      allow:e=>e.portal.width>=need,
+      cost:(e,id)=>e.cost*(roads.has(this.graph.nodes[id].cell.id)&&roads.has(this.graph.nodes[e.to].cell.id)?1:8)
+    }):narrow?this.graph.treeTo(goal,{allow:e=>e.portal.width>=need}):this.graph.treeTo(goal);this.trees.set(key,tree);}
     if(!Number.isFinite(tree.distance[from.id]))return null;
     const next=this.graph.nodes[tree.next[from.id]]??from;
     return {from,next,goal:this.graph.nodes[goal],arrived:from.id===goal,distance:tree.distance[from.id],tree};

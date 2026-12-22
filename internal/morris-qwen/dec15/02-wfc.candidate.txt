@@ -1,0 +1,63 @@
+src/procgen/landscape/collapse.js
+
+```js
+export function collapse({ neighbors, domains, allowed, seed = 1, maxSteps = 5000 }) {
+  const n = domains.length;
+  const doms = domains.map(d => [...d]);
+  let steps = 0;
+  const queue = [];
+  for (let i = 0; i < n; i++) if (doms[i].length === 1) queue.push(i);
+  while (queue.length > 0 && steps++ < maxSteps) {
+    const v = queue.shift();
+    const t = doms[v][0];
+    for (const w of neighbors[v]) {
+      const ok = allowed[t] || [];
+      const before = doms[w].length;
+      doms[w] = doms[w].filter(c => ok.includes(c));
+      if (doms[w].length === 0) return { ok: false, values: null, reason: 'contradiction', steps };
+      if (doms[w].length < before && doms[w].length === 1) queue.push(w);
+    }
+  }
+  let rng = seed | 0;
+  const rand = () => { rng = (rng * 1664525 + 1013904223) | 0; return (rng >>> 0) / 4294967296; };
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0;[arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  const values = new Array(n).fill(null);
+  const fixed = new Array(n).fill(false);
+  for (let i = 0; i < n; i++) if (domains[i].length === 1) { values[i] = domains[i][0]; fixed[i] = true; }
+  function solve() {
+    if (steps++ >= maxSteps) return false;
+    let minLen = Infinity, minIdx = -1;
+    for (let i = 0; i < n; i++) {
+      if (!fixed[i]) { const l = doms[i].length; if (l < minLen) { minLen = l; minIdx = i; } }
+    }
+    if (minIdx === -1) return true;
+    for (const c of shuffle([...doms[minIdx]])) {
+      if (steps++ >= maxSteps) return false;
+      let ok = true;
+      const changed = [];
+      for (const w of neighbors[minIdx]) {
+        const aOk = (allowed[c] || []).includes(values[w]);
+        const bOk = values[w] === null || (allowed[values[w]] || []).includes(c);
+        if (!aOk || !bOk) { ok = false; break; }
+      }
+      if (!ok) continue;
+      values[minIdx] = c; fixed[minIdx] = true;
+      for (const w of neighbors[minIdx]) {
+        if (!fixed[w]) {
+          const before = doms[w].length;
+          doms[w] = doms[w].filter(x => (allowed[c] || []).includes(x));
+          if (doms[w].length < before) changed.push({ idx: w, prev: [...domains[w]] });
+        }
+      }
+      if (solve()) return true;
+      fixed[minIdx] = false; values[minIdx] = null;
+      for (const ch of changed) doms[ch.idx] = ch.prev;
+    }
+    return false;
+  }
+  const result = solve();
+  return result
+    ? { ok: true, values: [...values], reason: 'success', steps }
+    : { ok: false, values: null, reason: steps >= maxSteps ? 'max_steps' : 'contradiction', steps };
+}
+```

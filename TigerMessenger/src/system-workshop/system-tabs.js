@@ -50,6 +50,7 @@ export function mountSystemTabs({ learning, mount, request, isConnected, onConne
   }
   for (const [k, b] of Object.entries(tabs)) b.onclick = () => set(k);
   $('system-tab').onclick = () => set(focus || tier);
+  $('system-tab').disabled = false;
   $('learning-workshop-tab').onclick = () => openLearning();
   // 星球轨道镜头
   const nudge = (dy, dp, dz) => { cam.yaw += dy; cam.pitch = Math.max(-1.4, Math.min(1.4, cam.pitch + dp)); cam.distance = Math.max(240, Math.min(2000, cam.distance * dz)); applyCamera(); };

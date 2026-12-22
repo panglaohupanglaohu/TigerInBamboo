@@ -1,3 +1,7 @@
+import {createTrailEditor} from '../scene-authoring/trail-editor.js';
+import {createPorticoPreview} from '../scene-authoring/portico-preview.js';
+import {readPorticoDraft,porticoSites} from '../scene-authoring/portico-draft.js';
+import {gardenLanding,mountainLanding} from '../scene-authoring/garden-landing.js';
 import {createViewportOrbit} from '../scene-authoring/viewport-orbit.js';
 import {resolveObjectHit,describeSceneObject} from '../scene-authoring/scene-objects.js';
 import {styleMat} from '../style/materials.js';
@@ -36,9 +40,20 @@ function lakeSurfaceGeometry({edge,ratio,isProtected,scale,segments=256,rings=24
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;}
 export function installMorrisTownscaper({root,terrain,water,edge}){
  const scale=MORRIS_TOWN_SCALE,grid=decorateCells(buildQuadGrid({radius:MORRIS_TOWN_GRID_RADIUS,hexSize:1})),index=buildCellIndex(grid),world=new World(grid);world.palette=PALETTES.town;
+ // 2026-12-19 用户要求：建筑基座入水并与山体融合——深度以层高的倍数传给 plinth 剖面。
+ // 逐格自适应深度（单位：层高 L）：床面在可达范围内就连进河床（嵌入 0.5 场景米），
+ // 深水区封顶 2.6L（约 3.9 场景米）并以褪色收尾。床面高程用地形笛卡尔高度。
+ world.deepPlinth=(c)=>{
+  const cx=c.pts.reduce((a,p)=>a+p.x,0)/c.pts.length*scale,cz=c.pts.reduce((a,p)=>a+p.z,0)/c.pts.length*scale;
+  const bed=terrain.height?.(cx,cz);
+  if(bed==null||!Number.isFinite(bed))return 1.6;
+  const need=(terrain.waterY-bed+0.5)/(scale*0.5);
+  return Math.min(2.6,Math.max(1.0,need));
+ };
  // Anchor: town units -> island-local (lake surface, x3). The stage renders in its own untilted scene.
  const anchor=new T.Group();anchor.name='morris-townscaper-local-frame';anchor.position.y=water.position.y;anchor.scale.setScalar(scale);root.add(anchor);
- const waterGeometry=edge?lakeSurfaceGeometry({edge,ratio:terrain.lakeRatio,isProtected:terrain.isProtected,scale}):water.geometry.clone().scale(1/scale,1/scale,1/scale);water.visible=false;
+ // 与 morrisLake 一致：台面水面外延进岸坡，遮住低于水面的床面环。
+ const waterGeometry=edge?lakeSurfaceGeometry({edge,ratio:Math.min(1,terrain.lakeRatio+.04),isProtected:terrain.isProtected,scale}):water.geometry.clone().scale(1/scale,1/scale,1/scale);water.visible=false;
  const stage=new MorrisTownStage({world,grid,index,waterGeometry,anchor});globalThis.__tmMorrisStage=stage;   // 天气（积雪）从这里调 stage.snowUniform
  // Invisible copy in the game scene: patrol / hoof support raycasts keep hitting the real town surface.
  const mesh=new T.Mesh(stage.worldMesh.geometry,styleMat('morris.townscaper.pick-proxy','MeshBasicMaterial',{visible:false}));mesh.name='morris-user-townscaper-castle';mesh.userData.authoringPickProxy=true;mesh.userData.authoringLabel='湖上建筑与地形';mesh.userData.authoringKind='体素合并网格（只读）';anchor.add(mesh);
@@ -52,11 +67,22 @@ export function installMorrisTownscaper({root,terrain,water,edge}){
  const load=str=>{scene=decodeWorld(str,world);clip();};
  // Edit targets: the lake (default) or one of the Twelve Apostles masses (apostlesReacode.js, morrisViewer.apostles).
  // Every edit path below goes through `target`: world / anchor / allowed / pickRay / updateHover / rebuild / undo / redo.
- const morrisTarget={id:'morris',kind:'morris',name:'莫西斯湖',world,anchor,snapshot:()=>world.snapshot(),restore:s=>world.restore(s),allowed,maxLevel:()=>MAX_LEVEL,clip,pickRay:r=>stage.pickRay(r),updateHover:(h,m)=>stage.updateHover(h,m),rebuild:()=>rebuild(),undo,redo,setEditing(){}};
+ // 2026-12-19 用户要求：湖面建筑不要特别高。新建造限 4 层（约 6 米，高山峡谷湖泊中的低层水镇）；既有存档中的更高建筑保留不动。
+// 2026-12-20 用户定夺：4 层硬顶冻住了改造前的老塔楼（点顶部无反应），放宽到 8 层（约 12 米，仍非高塔）；
+// ?morrisMaxLevel=12 可自定义，0=恢复原始 12 层不限。
+const MORRIS_TOWN_MAX_LEVEL=(()=>{const q=new URLSearchParams(globalThis.location?.search||'').get('morrisMaxLevel');if(q===null)return 8;const v=Number(q);return Number.isFinite(v)&&v>0?Math.min(12,Math.round(v)):8;})();
+const morrisTarget={id:'morris',kind:'morris',name:'莫西斯湖',world,anchor,snapshot:()=>world.snapshot(),restore:s=>world.restore(s),allowed,maxLevel:()=>MORRIS_TOWN_MAX_LEVEL,clip,pickRay:r=>stage.pickRay(r),updateHover:(h,m)=>stage.updateHover(h,m),rebuild:()=>rebuild(),undo,redo,setEditing(){}};
  let target=morrisTarget;
  const versionId=new URLSearchParams(location.search).get('sceneVersion');
  let pinnedVersion=null;
  if(versionId){try{pinnedVersion=resolveSceneVersion(localStorage,'morris-lake',versionId);}catch(e){storageError=e.message;}}
+ // 2026-12-19 湖面缩到 2/3：clip() 会裁掉新岸线外的建筑。首次加载前把当前存档
+ // 原样存进方案列表备份一次，用户可随时读回大湖时代的完整小镇。
+ try{if(!localStorage.getItem('tm.morris.reshape-backup-v1')){
+  const cur=localStorage.getItem(STORAGE);
+  if(cur){const rows=JSON.parse(localStorage.getItem(SAVES)||'[]');if(Array.isArray(rows)){rows.unshift({id:'reshape-'+Date.now(),name:'湖面改造前备份 · 大湖时代',time:Date.now(),data:cur});localStorage.setItem(SAVES,JSON.stringify(rows));}}
+  localStorage.setItem('tm.morris.reshape-backup-v1','1');
+ }}catch(e){console.warn('改造前备份失败',e);}
  try{const saved=pinnedVersion?.data||new URLSearchParams(location.search).get('morrisTown')||localStorage.getItem(STORAGE);if(saved){load(saved);restoredSave=true;}}catch{storageError='存档无法读取';pinnedVersion=null;world.reset();}
  if(!versionId&&!restoredSave){try{const legacy=localStorage.getItem(LEGACY_STORAGE);if(legacy&&migrateLegacyTown(legacy,world)){clip();restoredSave=migrated=true;localStorage.setItem(STORAGE,encode());}}catch{storageError='旧版存档无法迁移';world.reset();}}
  // Named saves from the original REACode menu move to v5 once; the old list is kept untouched as a backup.
@@ -234,9 +260,179 @@ export function installMorrisTownscaper({root,terrain,water,edge}){
   return {...v};};
  let objectEditor=null;const objectEdits=()=>{if(!objectEditor){try{objectEditor=createObjectEditor({sceneId:'morris-lake',getRow:id=>{try{return getSceneObject(id);}catch{return null;}},camera:()=>morrisViewer.camera});}catch(e){console.warn('物件编辑未就绪',e);return null;}}return objectEditor;};
  setTimeout(objectEdits,0);
- const authoring=mountSceneWorkbench({capabilities,objectEdits,styleRuntime:()=>styleRuntime,editorHud:menu.hud,focusObject,clearObjectFocus,setObjectPicking,settings:authoringSettings,apply:applyAuthoringSettings,id:'morris-lake',name:'莫西斯湖',play:id=>{morrisViewer.planetCamera=null;morrisViewer.orbitInput=null;restorePlanetFog();// 游玩检验跟随工坊的当前场景：非莫西斯湖场景先把玩家放到该场景（main.js __tmPlaytestAt），否则玩家仍在莫西斯湖，看到的是莫西斯湖
+ const shoreSource=()=>{
+   const restored=new World(grid);
+   restored.palette=world.palette;
+   if(decodeWorld(encode(),restored)!==scene)throw Error('副本场景不匹配');
+   return {...terrain.shoreSource(),scales:{plotSize:scale,hexSize:scale,voxelSize:1},
+    town:{grid,index,scale,world,restored,allowed,
+     bankFree:terrain.bankFree??((x,z)=>terrain.onBank(x,z,.4)&&!terrain.isProtected(x,z)&&terrain.route.nearest(x,z).distance>terrain.route.shoulder)}};
+  };
+ // Saved planning drafts stay visible in the running game. They are read-only
+ // copies: editing still happens through the shore preview, which hides the
+ // copy for its site while open and rebuilds it from localStorage on close.
+ const bakedPorticos=new Map(),bakedFailures=new Map();
+ function buildingSite(siteId){
+  if(siteId==='apostles-mountain')return mountainLanding(morrisViewer.apostles?.states);
+  return gardenLanding(T,sceneTargets().find(t=>t.id===siteId),sceneRootOf());
+ }
+ let previewSite=null;
+ function syncBakedPortico(siteId){
+  if(previewSite===siteId)return true;
+  let draft;
+  try{draft=readPorticoDraft(siteId);}catch(e){console.warn('亭廊草稿无法读取',siteId,e);return false;}
+  const hash=draft&&JSON.stringify(draft);
+  if(!draft||bakedPorticos.get(siteId)?.draftHash===hash){
+   if(!draft){bakedPorticos.get(siteId)?.dispose();bakedPorticos.delete(siteId);}
+   return true;
+  }
+  bakedPorticos.get(siteId)?.dispose();bakedPorticos.delete(siteId);
+  try{
+   let preview;
+   if(siteId==='moon-lake'||siteId==='moss'||siteId==='apostles'||siteId==='apostles-mountain'){
+    const site=buildingSite(siteId);
+    preview=createPorticoPreview(T,site.root,null,null,site);
+   }else preview=createPorticoPreview(T,root,terrain,shoreSource().town);
+   preview.show('bays',draft.plots,draft.finish,{upperRed:draft.upperRed,upperGold:draft.upperGold,method:draft.method,layout:draft.layout,anchor:draft.anchor,helpers:false});
+   preview.draftHash=hash;
+   bakedPorticos.set(siteId,preview);
+   return true;
+  }catch(e){
+   if((bakedFailures.get(siteId)??0)<2)console.warn('亭廊草稿暂未复原',siteId,e.message);
+   bakedFailures.set(siteId,(bakedFailures.get(siteId)??0)+1);
+   return false;
+  }
+ }
+ {let tries=0;const bake=setInterval(()=>{
+   if(bakedPorticos.size>=porticoSites.length||++tries>60){clearInterval(bake);return;}
+   for(const id of porticoSites)if(!bakedPorticos.has(id))syncBakedPortico(id);
+  },2000);}
+ let shoreOrbit=null,trailEditor=null,savedShoreCamera=null,porticoTrial=null;
+ function shoreView({mode,layout,anchor,options,dx,dy,zoom,pan,mask,heights,plots,finish,upperRed,upperGold,method,siteId='morris-lake',u,v:pickY}){
+  const v=morrisViewer,c=v.camera;
+  function saveCamera(){
+   if(savedShoreCamera)return;
+   const {applyTownCamera,orbitInput,planetCamera}=v;
+   const {position,quaternion,up,fov,near,far}=c.clone(false);
+   savedShoreCamera=()=>{
+    Object.assign(v,{applyTownCamera,orbitInput,planetCamera});
+    c.position.copy(position);c.quaternion.copy(quaternion);c.up.copy(up);
+    Object.assign(c,{fov,near,far});c.updateProjectionMatrix();c.updateMatrixWorld(true);
+   };
+  }
+  const mountain=siteId==='apostles-mountain';
+  const locationId=mountain?'apostles':siteId;
+  if(mode==='trail.exit'||mode==='close'){
+   trailEditor?.dispose();trailEditor=null;
+   if(mode==='trail.exit')return true;
+  }
+  if(mode?.startsWith('trail.')){
+   if(!mountain||!c)throw Error('请先进入十二门徒山地营造');
+   saveCamera();
+   if(mode==='trail.open')trailEditor??=createTrailEditor(T,sceneRootOf(),v);
+   const message=trailEditor.command(mode,u,pickY);
+   return {message,dirty:trailEditor.dirty,recoverable:trailEditor.recoverable};
+  }
+  if(mode==='close'){
+   porticoTrial?.dispose();porticoTrial=null;previewSite=null;
+   if(savedShoreCamera)savedShoreCamera();
+   savedShoreCamera=null;shoreOrbit=null;
+   for(const id of porticoSites)syncBakedPortico(id);
+   return true;
+  }
+  const build=['east','west','bays'].includes(mode);
+  if(build&&previewSite&&previewSite!==siteId){
+   const old=previewSite;
+   porticoTrial.dispose();porticoTrial=null;previewSite=null;syncBakedPortico(old);
+  }
+  if(!trailEditor&&!build&&(mode?.startsWith('bay.')||['walk','orbit','eaves','move'].includes(mode))&&
+     (mode!=='move'||siteId!=='morris-lake')){
+   if(!porticoTrial||previewSite!==siteId)throw Error('SHORE_REOPEN');
+   if(v.orbitInput!==shoreOrbit||v.planetCamera?.scene!== (locationId==='morris-lake'?undefined:locationId)){
+    v.planetCamera=locationId==='morris-lake'?null:{scene:locationId};
+    v.orbitInput=shoreOrbit;v.applyTownCamera=shoreOrbit.apply;shoreOrbit.apply();
+   }
+  }
+  if(mode==='walk'||mode==='orbit'||mode==='eaves'){
+   if(!porticoTrial)throw Error('请先选择亭廊或拱廊');
+   if(mode==='walk'){
+    const start=performance.now();
+    v.applyTownCamera=()=>porticoTrial.walk(c,(performance.now()-start)/1000);
+   }else if(mode==='eaves')v.applyTownCamera=()=>porticoTrial.eaves(c);
+   else v.applyTownCamera=v.orbitInput.apply;
+   v.applyTownCamera();return true;
+  }
+  if(mode==='move'){
+   if(!savedShoreCamera)return false;
+   if(dx||dy)v.orbitInput.drag(dx,dy,pan?1:2);
+   if(zoom)v.orbitInput.wheel(zoom);
+   return true;
+  }
+  if(!c)throw Error('游戏镜头尚未就绪');
+  if(mode==='bay.helpers'&&porticoTrial)return porticoTrial.helpers(options.visible);
+  if(mode==='bay.solve'&&porticoTrial)return porticoTrial.solve(options);
+  if(mode==='bay.fit'&&porticoTrial){
+   const orbit=v.orbitInput,{center,distance}=porticoTrial.framing();
+   orbit.target.copy(center);
+   orbit.state.pitch=.65;
+   orbit.state.distance=Math.min(260,distance*porticoTrial.scale());
+   orbit.apply();return true;
+  }
+  if(mode==='bay.pick')return porticoTrial?.pick(c,u,pickY)??-1;
+  if(mode==='bay.frame'&&porticoTrial){
+   const orbit=v.orbitInput;
+   orbit.target.copy(porticoTrial.target());
+   orbit.state.pitch=1.42;
+   orbit.state.distance=porticoTrial.scale()*(porticoTrial.rise()+32);
+   orbit.apply();
+   return true;
+  }
+  if(!build&&(siteId!=='morris-lake'||!['lake','bank'].includes(mode)))throw Error('当前场景不支持此视图');
+  const garden=siteId==='moon-lake'||siteId==='moss'||siteId==='apostles'||siteId==='apostles-mountain';
+  const previousRise=porticoTrial?.rise()??0;
+  function fitFloors(){
+   const rise=porticoTrial.rise();
+   if(rise===previousRise)return;
+   const orbit=v.orbitInput,scale=porticoTrial.scale();
+   orbit.target.addScaledVector(porticoTrial.up(),(rise-previousRise)*.61*scale);
+   // Keep user orbit and relative zoom when the highest ridge changes.
+   const distance=h=>Math.max(20,14+h*1.8);
+   orbit.state.distance=Math.min(260,Math.max(2*scale,orbit.state.distance*distance(rise)/distance(previousRise)));
+   orbit.apply();
+  }
+  let receipt;
+  if(build){
+   bakedPorticos.get(siteId)?.dispose();bakedPorticos.delete(siteId);
+   const existing=!!porticoTrial;
+   if(!existing&&garden){
+    const site=buildingSite(siteId);
+    porticoTrial=createPorticoPreview(T,site.root,null,null,site);
+   }
+   porticoTrial??=createPorticoPreview(T,root,terrain,shoreSource().town);
+   try{receipt=porticoTrial.show(mode,plots??heights??mask,finish,{upperRed,upperGold,method,layout,anchor});previewSite=siteId;}
+   catch(e){if(!existing){porticoTrial.dispose();porticoTrial=null;}throw e;}
+   if(existing&&v.orbitInput===shoreOrbit){fitFloors();return receipt;}
+  }else{
+   porticoTrial?.dispose();porticoTrial=null;previewSite=null;
+   if(!bakedPorticos.has(siteId))syncBakedPortico(siteId);
+  }
+  saveCamera();
+  const local=(x,y,z)=>root.localToWorld(new T.Vector3(x,y,z)),lake=mode==='lake';
+  c.position.copy(build?porticoTrial.eye():lake?local(20,103,128):local(-14,8,52));
+  const scale=build?porticoTrial.scale():1;
+  if(build)c.up.copy(porticoTrial.up());else c.up.set(0,1,0).transformDirection(root.matrixWorld);
+  c.fov=46;c.near=.1*scale;c.far=Math.max(c.far,1000);
+  const orbit=createViewportOrbit({camera:c,target:build?porticoTrial.target():lake?local(0,3,0):local(10,4.55,64),minDistance:2*scale,maxDistance:260,panRadius:120*scale});
+  // Generic planet scene framing suppresses the Morris water and town pass.
+  shoreOrbit=orbit;v.planetCamera=garden?{scene:locationId}:null;v.orbitInput=orbit;v.applyTownCamera=orbit.apply;orbit.apply();
+  if(build)fitFloors();
+  return receipt??true;
+ }
+ const authoring=mountSceneWorkbench({
+  shoreSource,shoreView,
+  capabilities,objectEdits,styleRuntime:()=>styleRuntime,editorHud:menu.hud,focusObject,clearObjectFocus,setObjectPicking,settings:authoringSettings,apply:applyAuthoringSettings,id:'morris-lake',name:'莫西斯湖',play:id=>{morrisViewer.planetCamera=null;morrisViewer.orbitInput=null;restorePlanetFog();// 游玩检验跟随工坊的当前场景：非莫西斯湖场景先把玩家放到该场景（main.js __tmPlaytestAt），否则玩家仍在莫西斯湖，看到的是莫西斯湖
  const placed=id&&id!=='morris-lake'?globalThis.__tmPlaytestAt?.(id)||{placed:false,id,reason:'游戏未提供场景落点'}:{placed:false,id:'morris-lake'};menu.restoreCamera();morrisViewer.returnToPlayer?.();return placed;},open:()=>{morrisViewer.planetCamera=null;restorePlanetFog();selectTarget('morris');menu.view.frameTown();},framePlanet,listScenes,frameScene,sceneAdapter,openSceneEditor:id=>{const keep=morrisViewer.planetCamera?.scene===id||morrisViewer.planetCamera?.object===id,previous=keep?{camera:morrisViewer.planetCamera,apply:morrisViewer.applyTownCamera,orbit:morrisViewer.orbitInput}:null;const restore=()=>{if(previous){morrisViewer.planetCamera=previous.camera;morrisViewer.applyTownCamera=previous.apply;morrisViewer.orbitInput=previous.orbit;previous.apply?.();}};const row=listScenes().find(x=>x.id===id);if(!row||row.edit==='view'||row.edit==='workbench')throw Error('这个场景没有构建面板');if(row.edit==='morris-target'){selectTarget(id);if(keep)restore();else menu.view.frameTown();return {...row,preserved:!!keep};}const rep=(morrisViewer.fusionTargets||[]).find(t=>t.replaces===row.edit);if(rep){selectTarget(rep.id);return {...row,preserved:false,fusion:rep.id};}const ed=(morrisViewer.buildEditors||[]).find(e=>e.id===row.edit);if(!ed)throw Error('构建面板未加载');if(!keep&&sceneTargets().some(x=>x.id===id))frameScene(id);ed.open();restore();return {...row,preserved:!!keep};},planetState:()=>globalThis.__tmPlanetWorkshop||null,encode,restore:data=>{selectTarget('morris');if(!importText(data))throw Error('存档无法恢复');},validate:data=>{const probe=new World(grid);try{const mode=decodeWorld(data,probe);return {passed:encodeWorld(probe,mode)===data,message:'编码往返不一致',scope:'codec-only'};}catch{return {passed:false,message:'场景编码无效'};}}});
- return{selectTarget,get target(){return target;},town:world,world,grid,index,mesh,stage,anchor,birds:stage.birds,undo,redo,seededCastle,migrated,mountain,encode,
+ return{shoreSource,selectTarget,get target(){return target;},town:world,world,grid,index,mesh,stage,anchor,birds:stage.birds,undo,redo,seededCastle,migrated,mountain,encode,
   update(){const now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-last));last=now;const m=manualTime??(inLake?'day':autoMode());if(m!==lastMode){lastMode=m;stage.setTimeOfDay(m);lighting.setMode(m);menu.syncLighting(m);}stage.update(dt);if(++targetPoll%30===0)refreshTargets();menu.update(false);},
-  dispose(){setObjectPicking(false);window.removeEventListener('pointerdown',pickObjectDown,true);window.removeEventListener('pointerup',pickObjectUp,true);clearObjectFocus();morrisViewer.sceneVersion=null;document.getElementById('scene-version-status')?.remove();authoring.dispose();offLayers();menu.dispose();lighting.dispose();if(morrisViewer.beginTownRender)morrisViewer.beginTownRender=null;morrisViewer.isInMorrisLake=null;stage.dispose();anchor.removeFromParent();panel.remove();if(morrisViewer.renderTownOverlay)morrisViewer.renderTownOverlay=null;morrisViewer.townOverlayActive=null;window.removeEventListener('pointerdown',onDown,true);window.removeEventListener('pointerup',onUp,true);window.removeEventListener('pointermove',onMove,true);window.removeEventListener('pointercancel',onCancel,true);window.removeEventListener('blur',onCancel);window.removeEventListener('contextmenu',context,true);}};
+  dispose(){for(const p of bakedPorticos.values())p.dispose();bakedPorticos.clear();setObjectPicking(false);window.removeEventListener('pointerdown',pickObjectDown,true);window.removeEventListener('pointerup',pickObjectUp,true);clearObjectFocus();morrisViewer.sceneVersion=null;document.getElementById('scene-version-status')?.remove();authoring.dispose();offLayers();menu.dispose();lighting.dispose();if(morrisViewer.beginTownRender)morrisViewer.beginTownRender=null;morrisViewer.isInMorrisLake=null;stage.dispose();anchor.removeFromParent();panel.remove();if(morrisViewer.renderTownOverlay)morrisViewer.renderTownOverlay=null;morrisViewer.townOverlayActive=null;window.removeEventListener('pointerdown',onDown,true);window.removeEventListener('pointerup',onUp,true);window.removeEventListener('pointermove',onMove,true);window.removeEventListener('pointercancel',onCancel,true);window.removeEventListener('blur',onCancel);window.removeEventListener('contextmenu',context,true);}};
 }

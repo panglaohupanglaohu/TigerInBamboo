@@ -1,0 +1,9 @@
+#system-workshop[data-step="review"] .pipe-region:has(.tier-agent .agent-actions button){display:block!important}
+#system-workshop[data-step="review"] .pipe-region>*:not(.tier-pane){display:none!important}
+#system-workshop[data-step="review"] .pipe-region>.tier-pane{grid-template-columns:minmax(0,1fr)!important}
+#system-workshop[data-step="review"] .pipe-region>.tier-pane:not(:has(.tier-agent .agent-actions button)){display:none!important}
+#system-workshop[data-step="review"] .pipe-region>.tier-pane>*:not(.tier-agent){display:none!important}
+#system-workshop[data-step="review"] .pipe-region .tier-agent>*:not(.agent-note):not(.agent-actions):not(.agent-result){display:none!important}
+#system-workshop[data-step="review"] .pipe-region .tier-agent{overflow:auto;max-width:100%}
+
+#system-workshop:not([data-step="compose"]) [data-review-jump] {display:none !important}

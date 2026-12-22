@@ -1,0 +1,85 @@
+{
+  "genId": "tiger-habit-g13-mxwxhr77",
+  "assetId": "tiger-habit",
+  "issueId": "tiger-habit-6",
+  "gen": 13,
+  "parent": "tiger-habit-g7-mxkaw4nw",
+  "status": "failed",
+  "progress": 0.2,
+  "stage_log": [
+    {
+      "t": "2026-12-21T07:03:20.563Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T07:03:20.564Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T07:03:20.565Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-21T07:03:20.566Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T07:03:20.566Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-21T07:17:59.731Z",
+      "msg": "failed: BLOCKED: frontend/js/tiger.js 的 _updateTailCurl 已实现 moving<0.15 且停留>1.2s 门控、moving>0.5 惯性后扬、1.6/4.5 非对称速率、0.4s 甩脱过冲、速度放宽体框、重心偏移/尾尖微抖及 2.1m 补偿与回滚开关，无 dt*5 无条件卷竹残留；尾八节骨的实际可见层须追到 tigerSkinV3.js 的 drive，该文件不在可写提供范围内且未实测 V3 加载，待验证，不硬凑补丁。"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-habit-6",
+    "dimension": "habit",
+    "title": "缠竹尾不看运动状态与惯性，奔跑时也会鬼畜卷竹",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "_updateTailCurl",
+      "quote": "const hit = grove.nearestTo(this.group.position, maxDist);\n      if (hit) {"
+    },
+    "why_wrong": "只要竹子在 1.75m 内，无论虎是静止还是 baseSpeed*3 冲刺，_curlW 都以 dt*5 爬到 1 并把尾节扭到 2.4rad——高速下尾巴应因惯性后扬成直线，不可能卷住竹竿，画面是穿模式鬼畜。另外 local.z 体框写死 (-2.2, 0.3)，体型/速度变化时判定失真，且离开时线性回落没有释放回弹。",
+    "goal": "环境交互服从物理直觉：静止才缠绕，运动时惯性后扬，离开有甩脱。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "_updateTailCurl",
+      "approach": "1) 门控：仅当 moving<0.15 且连续停留 >1.2s 才允许 curl 目标 >0；moving>0.5 时强制目标 0 并置 _tailTrailing=1（尾节 rotation.x 统一后扬 -0.5~-0.9，随速度递增）。2) 速率非对称：上升 dt*1.6（缓慢试探缠绕），下降 dt*4.5 并在跌破 0.3 时触发一次尾梢过冲（Tail5.rotation.y += side*0.6 后 0.4s 回弹）。3) 体框按速度放宽：local.z ∈ (-2.2 - speed*0.3, 0.3)。4) 缠绕成功后叠 body.rotation.z = side*0.06*w 的重心偏移与尾尖微抖 sin(t*6)*0.03。"
+    },
+    "visible_effect": "奔跑经过竹丛时尾巴平直后扬不再乱卷；在竹边停下几秒后尾巴才慢慢绕上竹竿，走开时「啪」地弹开并甩一下尾梢。",
+    "priority": 2,
+    "risk": "门控可能让 tailCurl 触发率骤降，把 tailCurlDistance 从 1.75 提到 2.1 补偿；回滚：config.tiger.tailCurl=false（已有开关）。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-habit-6: 缠竹尾不看运动状态与惯性，奔跑时也会鬼畜卷竹。只在当前线上父本 tiger-habit-g7-mxkaw4nw 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-habit-g13-mxwxhr77/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-habit-g7-mxkaw4nw/tiger.html",
+  "createdAt": "2026-12-21T07:03:20.563Z",
+  "finishedAt": "2026-12-21T07:17:59.731Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 103201
+    },
+    {
+      "path": "frontend/js/agentMind.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 3938
+    }
+  ],
+  "inherited": [
+    "frontend/js/agentMind.js",
+    "frontend/js/tiger.js"
+  ],
+  "error": "BLOCKED: frontend/js/tiger.js 的 _updateTailCurl 已实现 moving<0.15 且停留>1.2s 门控、moving>0.5 惯性后扬、1.6/4.5 非对称速率、0.4s 甩脱过冲、速度放宽体框、重心偏移/尾尖微抖及 2.1m 补偿与回滚开关，无 dt*5 无条件卷竹残留；尾八节骨的实际可见层须追到 tigerSkinV3.js 的 drive，该文件不在可写提供范围内且未实测 V3 加载，待验证，不硬凑补丁。"
+}

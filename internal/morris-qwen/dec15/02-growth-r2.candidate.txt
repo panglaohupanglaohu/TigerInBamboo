@@ -1,0 +1,82 @@
+export function succession(grid, { seeds, slope, moisture, water, roads, protectedMask, iterations = 4 }) {
+  const n = grid.neighbors.length;
+  let cur = new Uint8Array(n);
+  for (let i = 0; i < seeds.length; i++) cur[seeds[i]] = 4;
+
+  for (let iter = 0; iter < iterations; iter++) {
+    const nxt = new Uint8Array(cur);
+
+    for (let i = 0; i < n; i++) {
+      /* Priority 1: protected — keep original value */
+      if (protectedMask[i]) {
+        nxt[i] = cur[i];
+        continue;
+      }
+
+      /* Priority 2: water or road → 0 */
+      if (water[i] || roads[i]) {
+        nxt[i] = 0;
+        continue;
+      }
+
+      const nb = grid.neighbors[i];
+      let cnt3 = 0;
+      for (let k = 0; k < nb.length; k++) {
+        if (cur[nb[k]] === 3) cnt3++;
+      }
+
+      /* Priority 3: existing non-zero preserved,
+         exception: value 2 with ≥2 neighbours of 3, moisture>0.4, slope<0.3 → 3 */
+      if (cur[i] !== 0) {
+        nxt[i] = (cur[i] === 2 && cnt3 >= 2 && moisture[i] > 0.4 && slope[i] < 0.3) ? 3 : cur[i];
+        continue;
+      }
+
+      /* Priority 4: bare land (original value 0) */
+
+      /* 4a: shore — moisture>0.6, slope<0.15, has water neighbour */
+      if (moisture[i] > 0.6 && slope[i] < 0.15) {
+        let hasWaterNb = false;
+        for (let k = 0; k < nb.length; k++) {
+          if (water[nb[k]]) { hasWaterNb = true; break; }
+        }
+        if (hasWaterNb) { nxt[i] = 1; continue; }
+      }
+
+      /* 4b: settlement — moisture<0.5, slope<0.12, has road neighbour,
+         and has a value-4 neighbour not on water or road */
+      if (moisture[i] < 0.5 && slope[i] < 0.12) {
+        let hasRoadNb = false;
+        for (let k = 0; k < nb.length; k++) {
+          if (roads[nb[k]]) { hasRoadNb = true; break; }
+        }
+        if (hasRoadNb) {
+          let hasValid4Nb = false;
+          for (let k = 0; k < nb.length; k++) {
+            const j = nb[k];
+            if (cur[j] === 4 && !water[j] && !roads[j]) { hasValid4Nb = true; break; }
+          }
+          if (hasValid4Nb) { nxt[i] = 4; continue; }
+        }
+      }
+
+      /* 4c: forest edge — moisture>0.4, slope<0.3,
+         and has a value-3 neighbour not on water or road */
+      if (moisture[i] > 0.4 && slope[i] < 0.3) {
+        let hasValid3Nb = false;
+        for (let k = 0; k < nb.length; k++) {
+          const j = nb[k];
+          if (cur[j] === 3 && !water[j] && !roads[j]) { hasValid3Nb = true; break; }
+        }
+        if (hasValid3Nb) { nxt[i] = 2; continue; }
+      }
+
+      /* Otherwise: remain bare land */
+      nxt[i] = 0;
+    }
+
+    cur = nxt;
+  }
+
+  return cur;
+}

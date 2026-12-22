@@ -1,0 +1,13 @@
+    if (env.skyFill) {
+      env.skyFill.color.copy(PAL.hemiSkyNight).lerp(PAL.hemiSkyDay, dayF).lerp(u.uGlow.value, twi * 0.25);
+      env.skyFill.groundColor.copy(PAL.hemiGroundNight).lerp(PAL.hemiGroundDay, dayF);
+      const snowF = this.snowCover * Math.max(dayF, twi * 0.6);
+      if (snowF > 0.001) {
+        _c1.setHex(0xe9f2fb);
+        env.skyFill.color.lerp(_c1, snowF * 0.55);
+        _c1.setHex(0x94a8bf);
+        env.skyFill.groundColor.lerp(_c1, snowF * 0.7);
+      }
+      env.skyFill.intensity = (THREE.MathUtils.lerp(0.3, 0.85, dayF) + twi * 0.18 + snowF * 0.38) * (0.75 + 0.25 * cur.dim);
+    }
+    if (env.rim) env.rim.intensity = THREE.MathUtils.lerp(0.14, 0.5, dayF) * cur.dim;

@@ -1,0 +1,190 @@
+{
+  "genId": "rabbit-g27-mxxalz5u",
+  "assetId": "rabbit",
+  "issueId": "rabbit-4",
+  "gen": 27,
+  "parent": "rabbit-g18-mxmf26rq",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-21T13:10:32.514Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T13:10:32.515Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T13:10:32.516Z",
+      "msg": "read 4 file(s)"
+    },
+    {
+      "t": "2026-12-21T13:10:32.517Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-21T13:18:33.098Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-21T13:18:33.123Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-21T13:18:33.126Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 480581,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8062,
+        "prompt_tokens": 21093,
+        "total_tokens": 29155,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/rabbitInk.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 14,
+      "groups": 14,
+      "reasoning_chars": 23712,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 补齐 rabbit-4 遗漏件：躯干 FOG_LIGHT 已晋升不动，耳/眼/细节件仍 fog:false 与 8% 假光照。\n2. 耳材质改 fog:FOG_LIGHT，新增世界法线 vEWN 与 uLightDir/uWash，改 .74+.26 主光调制加背光淡墨晕。\n3. 眼、耳缘、高光、鼻、唇、须统一 fog:FOG_LIGHT，远景随雾淡化不再浮于雾前。\n4. 耳/眼缓存键追加 foglight/legacy，避免与旧程序串缓存。\n5. 回滚：FOG_LIGHT 置 false 即恢复 fog:false 与耳旧 .92+.08 假光照分支。\n6. candidate only 不晋升；仅改 rabbitInk.js，导出签名不变。\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\nfunction earMaterial(inner = false) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });\n<<<REPLACE>>>\nfunction earMaterial(inner = false) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: FOG_LIGHT });\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n    Object.assign(shader.uniforms, {\n      uPaper: { value: new THREE.Color(INK.paper) },\n      uInk: { value: new THREE.Color(INK.ink) },\n      uInkLight: { value: new THREE.Color(INK.inkLight) },\n      uFlesh: { value: new THREE.Color(INK.flesh) },\n      uLen: { value: 1 },\n    });\n<<<REPLACE>>>\n    Object.assign(shader.uniforms, {\n      uPaper: { value: new THREE.Color(INK.paper) },\n      uInk: { value: new THREE.Color(INK.ink) },\n      uInkLight: { value: new THREE.Color(INK.inkLight) },\n      uWash: { value: new THREE.Color(INK.wash) },\n      uFlesh: { value: new THREE.Color(INK.flesh) },\n      uLen: { value: 1 },\n      uLightDir: { value: LIGHT_DIR.clone() },\n    });\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n    shader.vertexShader = shader.vertexShader\n      .replace(\"#include <common>\", `#include <common>\n        varying vec3 vEP; varying vec3 vEVN;`)\n      .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n        vEP = position; vEVN = normalize(normalMatrix * normal);`);\n<<<REPLACE>>>\n    shader.vertexShader = shader.vertexShader\n      .replace(\"#include <common>\", `#include <common>\n        varying vec3 vEP; varying vec3 vEVN; varying vec3 vEWN;`)\n      .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n        vEP = position; vEVN = normalize(normalMatrix * normal);\n        vEWN = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`);\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n      .replace(\"#include <common>\", `#include <common>\n        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uFlesh;\n        varying vec3 vEP; varying vec3 vEVN;\n<<<REPLACE>>>\n      .replace(\"#include <common>\", `#include <common>\n        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash; uniform vec3 uFlesh;\n        uniform vec3 uLightDir;\n        varying vec3 vEP; varying vec3 vEVN; varying vec3 vEWN;\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n        float l = dot(normalize(vEVN), normalize(vec3(-.35, .75, .55)));\n        col *= .92 + .08 * smoothstep(-.2, .2, l);\n        diffuseColor.rgb = col * diffuse;`);\n<<<REPLACE>>>\n        ${FOG_LIGHT ? `// rabbit-4：耳接入主光（世界法线 x uLightDir，.74+.26 体积调制 + 背光淡墨晕）\n        float l = dot(normalize(vEWN), normalize(uLightDir));\n        col *= .74 + .26 * smoothstep(-.35, .45, l);\n        col = mix(col, uWash, smoothstep(.1, .5, -l) * .12);` : `// 旧假光照（FOG_LIGHT=false 回滚）：视图法线 x 写死向量，仅 8% 调制\n        float l = dot(normalize(vEVN), normalize(vec3(-.35, .75, .55)));\n        col *= .92 + .08 * smoothstep(-.2, .2, l);`}\n        diffuseColor.rgb = col * diffuse;`);\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\") + \"-\" + EAR_GEO_VER;\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\") + \"-\" + EAR_GEO_VER + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\nfunction eyeMaterial() {\n  const m = new THREE.MeshBasicMaterial({ color: INK.ink, fog: false });\n<<<REPLACE>>>\nfunction eyeMaterial() {\n  const m = new THREE.MeshBasicMaterial({ color: INK.ink, fog: FOG_LIGHT });\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n  m.customProgramCacheKey = () => \"rabbit-eye\";\n<<<REPLACE>>>\n  m.customProgramCacheKey = () => \"rabbit-eye\" + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n  const rimMat = EAR_CUP_V2 ? new THREE.MeshBasicMaterial({ color: INK.flesh, fog: false, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false }) : null;\n<<<REPLACE>>>\n  const rimMat = EAR_CUP_V2 ? new THREE.MeshBasicMaterial({ color: INK.flesh, fog: FOG_LIGHT, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false }) : null;\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n    const edge = new THREE.Mesh(earGeo, new THREE.MeshBasicMaterial({ color: INK.ink, fog: false, side: THREE.BackSide }));\n<<<REPLACE>>>\n    const edge = new THREE.Mesh(earGeo, new THREE.MeshBasicMaterial({ color: INK.ink, fog: FOG_LIGHT, side: THREE.BackSide }));\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n        new THREE.MeshBasicMaterial({ color: 0xfffaf0, fog: false })\n<<<REPLACE>>>\n        new THREE.MeshBasicMaterial({ color: 0xfffaf0, fog: FOG_LIGHT })\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n      new THREE.MeshBasicMaterial({ color: INK.nose, fog: false })\n<<<REPLACE>>>\n      new THREE.MeshBasicMaterial({ color: INK.nose, fog: FOG_LIGHT })\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n    const lipMat = new THREE.MeshBasicMaterial({ color: INK.ink, fog: false });\n<<<REPLACE>>>\n    const lipMat = new THREE.MeshBasicMaterial({ color: INK.ink, fog: FOG_LIGHT });\n<<<END>>>\n<<<PATCH>>> frontend/js/rabbitInk.js\n<<<SEARCH>>>\n    const whiskMat = new THREE.MeshBasicMaterial({ color: INK.inkLight, fog: false, transparent: true, opacity: 0.85 });\n<<<REPLACE>>>\n    const whiskMat = new THREE.MeshBasicMaterial({ color: INK.inkLight, fog: FOG_LIGHT, transparent: true, opacity: 0.85 });\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "diff": "--- a/frontend/js/rabbitInk.js\n+++ b/frontend/js/rabbitInk.js\n@@ -239,24 +239,28 @@\n \n // 耳面着色：外白内粉、尖染焦墨（雪兔黑耳尖）、缘勾墨线\n function earMaterial(inner = false) {\n-  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });\n+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: FOG_LIGHT });\n   m.onBeforeCompile = (shader) => {\n     Object.assign(shader.uniforms, {\n       uPaper: { value: new THREE.Color(INK.paper) },\n       uInk: { value: new THREE.Color(INK.ink) },\n       uInkLight: { value: new THREE.Color(INK.inkLight) },\n+      uWash: { value: new THREE.Color(INK.wash) },\n       uFlesh: { value: new THREE.Color(INK.flesh) },\n       uLen: { value: 1 },\n+      uLightDir: { value: LIGHT_DIR.clone() },\n     });\n     shader.vertexShader = shader.vertexShader\n       .replace(\"#include <common>\", `#include <common>\n-        varying vec3 vEP; varying vec3 vEVN;`)\n+        varying vec3 vEP; varying vec3 vEVN; varying vec3 vEWN;`)\n       .replace(\"#include <begin_vertex>\", `#include <begin_vertex>\n-        vEP = position; vEVN = normalize(normalMatrix * normal);`);\n+        vEP = position; vEVN = normalize(normalMatrix * normal);\n+        vEWN = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`);\n     shader.fragmentShader = shader.fragmentShader\n       .replace(\"#include <common>\", `#include <common>\n-        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uFlesh;\n-        varying vec3 vEP; varying vec3 vEVN;\n+        uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uInkLight; uniform vec3 uWash; uniform vec3 uFlesh;\n+        uniform vec3 uLightDir;\n+        varying vec3 vEP; varying vec3 vEVN; varying vec3 vEWN;\n         float eH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float eN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eH(i),eH(i+vec2(1,0)),f.x),mix(eH(i+vec2(0,1)),eH(i+vec2(1,1)),f.x),f.y);}`)\n       .replace(\"#include <map_fragment>\", `\n@@ -278,23 +282,27 @@\n         float rim = smoothstep(.55, .95, abs(vEP.x) / max(0.012, 0.045 * (1. - t * .6)));\n         col = mix(col, uInk, rim * .8);\n         `}\n+        ${FOG_LIGHT ? `// rabbit-4：耳接入主光（世界法线 x uLightDir，.74+.26 体积调制 + 背光淡墨晕）\n+        float l = dot(normalize(vEWN), normalize(uLightDir));\n+        col *= .74 + .26 * smoothstep(-.35, .45, l);\n+        col = mix(col, uWash, smoothstep(.1, .5, -l) * .12);` : `// 旧假光照（FOG_LIGHT=false 回滚）：视图法线 x 写死向量，仅 8% 调制\n         float l = dot(normalize(vEVN), normalize(vec3(-.35, .75, .55)));\n-        col *= .92 + .08 * smoothstep(-.2, .2, l);\n+        col *= .92 + .08 * smoothstep(-.2, .2, l);`}\n         diffuseColor.rgb = col * diffuse;`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\") + \"-\" + EAR_GEO_VER;\n+  m.customProgramCacheKey = () => \"rabbit-ear-\" + (inner ? \"in\" : \"out\") + \"-\" + EAR_GEO_VER + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n   return m;\n }\n \n // ---------- 眼：杏仁墨眼 + 点睛高光 ----------\n function eyeMaterial() {\n-  const m = new THREE.MeshBasicMaterial({ color: INK.ink, fog: false });\n+  const m = new THREE.MeshBasicMaterial({ color: INK.ink, fog: FOG_LIGHT });\n   m.onBeforeCompile = (shader) => {\n     shader.fragmentShader = shader.fragmentShader.replace(\"#include <map_fragment>\", `\n       // 墨眼微泛琥珀暖光，非死黑\n       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.28, .16, .08), .3);`);\n   };\n-  m.customProgramCacheKey = () => \"rabbit-eye\";\n+  m.customProgramCacheKey = () => \"rabbit-eye\" + (FOG_LIGHT ? \"-foglight\" : \"-legacy\");\n   return m;\n }\n \n@@ -330,7 +338,7 @@\n   const cupGeo = EAR_CUP_V2 ? buildEarCupGeometry(earLen) : null;\n   const cupMat = EAR_CUP_V2 ? earMaterial(true) : null;\n   if (cupMat) cupMat.side = THREE.DoubleSide;   // 耳窝薄壳双面，防窝壁背面被剔\n-  const rimMat = EAR_CUP_V2 ? new THREE.MeshBasicMaterial({ color: INK.flesh, fog: false, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false }) : null;\n+  const rimMat = EAR_CUP_V2 ? new THREE.MeshBasicMaterial({ color: INK.flesh, fog: FOG_LIGHT, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false }) : null;\n   const rootGeo = EAR_CUP_V2 ? new THREE.SphereGeometry(earLen * 0.13, 12, 10) : null;\n \n   for (const [key, s] of [[\"Ear_L\", -1], [\"Ear_R\", 1]]) {\n@@ -344,7 +352,7 @@\n     outer.rotation.x = -0.06;               // 整体略后仰\n     outer.castShadow = true;\n     // 墨线扩边：背面墨底微放大，任何角度耳廓都有墨线剪影\n-    const edge = new THREE.Mesh(earGeo, new THREE.MeshBasicMaterial({ color: INK.ink, fog: false, side: THREE.BackSide }));\n+    const edge = new THREE.Mesh(earGeo, new THREE.MeshBasicMaterial({ color: INK.ink, fog: FOG_LIGHT, side: THREE.BackSide }));\n     edge.scale.set(1.1, 1.04, 1.35);\n     edge.position.z = -0.002;\n     outer.add(edge);\n@@ -388,7 +396,7 @@\n       // 点睛：高光一点（炯炯的来源）\n       const hl = new THREE.Mesh(\n         new THREE.SphereGeometry(0.0042, 8, 6),\n-        new THREE.MeshBasicMaterial({ color: 0xfffaf0, fog: false })\n+        new THREE.MeshBasicMaterial({ color: 0xfffaf0, fog: FOG_LIGHT })\n       );\n       hl.position.set(s * 0.0265, 0.0165, 0.0295);\n       head.add(hl);\n@@ -396,13 +404,13 @@\n     // 粉鼻：小而圆\n     const nose = new THREE.Mesh(\n       new THREE.SphereGeometry(0.007, 10, 8),\n-      new THREE.MeshBasicMaterial({ color: INK.nose, fog: false })\n+      new THREE.MeshBasicMaterial({ color: INK.nose, fog: FOG_LIGHT })\n     );\n     nose.scale.set(1.15, 0.75, 0.8);\n     nose.position.set(0, -0.004, 0.047);\n     head.add(nose);\n     // 人字唇线：鼻下两撇弯墨\n-    const lipMat = new THREE.MeshBasicMaterial({ color: INK.ink, fog: false });\n+    const lipMat = new THREE.MeshBasicMaterial({ color: INK.ink, fog: FOG_LIGHT });\n     for (const s of [-1, 1]) {\n       const pts = [];\n       for (let i = 0; i <= 5; i++) {\n@@ -417,7 +425,7 @@\n       head.add(lip);\n     }\n     // 须：三笔淡墨长须，自吻侧散出（上扬、平出、下垂）\n-    const whiskMat = new THREE.MeshBasicMaterial({ color: INK.inkLight, fog: false, transparent: true, opacity: 0.85 });\n+    const whiskMat = new THREE.MeshBasicMaterial({ color: INK.inkLight, fog: FOG_LIGHT, transparent: true, opacity: 0.85 });\n     for (const s of [-1, 1]) {\n       for (let w = 0; w < 3; w++) {\n         const tilt = (w - 1) * 0.35; // 上扬/平/垂\n",
+  "summary": "PLAN:\n1. 补齐 rabbit-4 遗漏件：躯干 FOG_LIGHT 已晋升不动，耳/眼/细节件仍 fog:false 与 8% 假光照。\n2. 耳材质改 fog:FOG_LIGHT，新增世界法线 vEWN 与 uLightDir/uWash，改 .74+.26 主光调制加背光淡墨晕。\n3. 眼、耳缘、高光、鼻、唇、须统一 fog:FOG_LIGHT，远景随雾淡化不再浮于雾前。\n4. 耳/眼缓存键追加 foglight/legacy，避免与旧程序串缓存。\n5. 回滚：FOG_LIGHT 置 false 即恢复 fog:false 与耳旧 .92+.08 假光照分支。\n6. candidate only 不晋升；仅改 rabbitInk.js，导出签名不变。",
+  "issue": {
+    "id": "rabbit-4",
+    "dimension": "material",
+    "title": "MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积",
+    "evidence": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({\n    color: isOutline ? INK.ink : 0xffffff,\n    fog: false,"
+    },
+    "why_wrong": "场景是水墨溪涧、有雾有日照，而兔皮被显式关掉雾效，唯一的明暗来自 `col *= .9 + .1 * smoothstep(-.2,.2,l)` —— 只有 10% 的调制幅度，等于自发光平涂。后果：远景时兔子不会随雾气变淡，像一张贴在雾上的剪纸；近景时背腹只有 shader 里写死的噪声浓淡，没有随光源方向变化的受光面/背光面，与同样在场景里但走 MeshStandardMaterial 皮毛壳层的其它实体光照不一致。",
+    "goal": "兔皮接入场景雾与主光方向，远融景、近有体积，同时保住水墨的平涂气质。",
+    "change": {
+      "file": "frontend/js/rabbitInk.js",
+      "function": "inkCoatMaterial",
+      "approach": "1) `fog: false` → `fog: true`（MeshBasicMaterial 自带 fog chunk，`#include <map_fragment>` 之后的 `<fog_fragment>` 会自动生效，无需改 chunk）。2) 注入 `uniform vec3 uLightDir;`（由 environment 的日照方向每帧同步），把假光照改为 `float l=dot(normalize(vViewN),normalize(uLightDir)); col *= .74 + .26*smoothstep(-.35,.45,l);` 并在背光侧补一道 `col = mix(col, uWash, smoothstep(-.1,-.5,l)*.12);`。3) 描边材质保留 fog:true 但把线色向 uWash 混 30%，避免远处墨线死黑。",
+      "visible_effect": "兔子站在溪涧深处会随雾气一起淡下去，不再'浮'在雾前；转身时迎光面纸白、背光面泛淡墨灰，身体立刻有了球体积感。",
+      "priority": 2,
+      "risk": "低。只改 rabbitInk.js 两个材质；回滚点=fog 改回 false、光照系数改回 .9+.1。需确认 customProgramCacheKey 因 uniform 变化仍命中正确缓存（key 不含 uniform 值，安全）。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. rabbit-4: MeshBasicMaterial + fog:false + 10% 假光照，兔子不融雾也没有体积。只在当前线上父本 rabbit-g18-mxmf26rq 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/rabbit-g27-mxxalz5u/tiger.html",
+  "baseUrl": "/frontend/evo/rabbit-g18-mxmf26rq/tiger.html",
+  "createdAt": "2026-12-21T13:10:32.514Z",
+  "finishedAt": "2026-12-21T13:18:33.126Z",
+  "reading": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 19663
+    },
+    {
+      "path": "frontend/js/rabbit.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 17965
+    },
+    {
+      "path": "frontend/js/bio/BioEntityMesh.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4534
+    },
+    {
+      "path": "frontend/js/bio/SaltatorialLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 5435
+    }
+  ],
+  "inherited": [
+    "frontend/js/rabbitInk.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/rabbitInk.js",
+      "added": 23,
+      "removed": 15,
+      "newFile": false
+    }
+  ]
+}

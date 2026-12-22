@@ -107,3 +107,13 @@
 @media (max-width: 900px) {
   .evo-two, .evo-stages, .evo-assets, .evo-dims, .evo-ie-grid { grid-template-columns: 1fr; }
 }
+
+.evo-route-tabs,.evo-route-checks {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+.evo-route-tabs button {font:inherit;cursor:pointer;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--evo-line);padding:12px}
+.evo-route-tabs button[aria-pressed=true] {background:#29453d;color:#fff8de}
+.evo-route-tabs small {display:block;margin-top:6px}
+.evo-aim {font-size:17px;line-height:1.7;margin:16px 0}
+.evo-route-checks {grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));line-height:1.65;font-size:14px}
+.evo-route-line {border-top:1px solid var(--evo-line);padding:8px 0}
+.evo-route-line>span {flex:1 1 340px;font-size:13px;line-height:1.5}
+#evo-scene summary {cursor:pointer;font-size:14px}

@@ -1,0 +1,55 @@
+{
+  "genId": "tiger-motion-g32-mxx15dsb",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-skeleton-1",
+  "gen": 32,
+  "parent": "tiger-motion-g29-mxoozjsx",
+  "status": "failed",
+  "progress": 0.05,
+  "stage_log": [
+    {
+      "t": "2026-12-21T08:45:41.771Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-21T08:45:41.772Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-21T08:45:41.773Z",
+      "msg": "failed: file not in asset whitelist: 装配器"
+    }
+  ],
+  "attempts": [],
+  "files": [],
+  "diff": "",
+  "summary": "",
+  "issue": {
+    "id": "tiger-skeleton-1",
+    "dimension": "skeleton",
+    "title": "单节 Neck 承担 ±0.4rad 扫视，且无肩胛骨：转头像猫头鹰，奔跃丢掉肩胛前送的那 20% 步幅",
+    "evidence": {
+      "file": "frontend/js/bio/FelineLocomotionController.js",
+      "function": "update",
+      "quote": "Neck.rotation.y += (Math.sin(t * 0.9) * 0.4 - Neck.rotation.y) * Math.min(dt * 3, 1);"
+    },
+    "why_wrong": "猫科有 7 节颈椎，转头是沿颈链的曲率分布（近头节段曲率大），单骨旋转 0.4rad(23°) 会让头与颈之间出现明显的'断口'折角。更关键的是骨架里只有 `FL1/FL2/FLFoot` 三节，没有 Scapula：真实猫科奔袭中肩胛骨前后滑动贡献约 20% 的步长，缺了它前肢只能绕固定肩点摆动，`_gallop` 里 `k1.rotation.x = hipX * 0.8` 的上限被关节穿模卡死，虎掌'越过头位'只能靠拉长视觉欺骗。",
+    "goal": "颈部呈弧线转动、头始终朝向目标切线；前肢具备肩胛前送/后缩，步幅与'肩部起伏'可见。",
+    "change": {
+      "file": "frontend/js/bio/FelineLocomotionController.js + 装配器",
+      "function": "update / _gallop / _gait",
+      "approach": "1) 无新骨的降级方案：把 Neck 的 0.4rad 拆成 Neck 0.16 / Head 0.14 / Chest 0.10 的曲率分布（`Chest.rotation.y` 加一项 `sin(t*0.9)*0.10*sway`），并在 tiger.js 的 `_aimApplied` 里按同样比例分配（当前 neck 0.3 / head 0.7 改为 0.2/0.5/0.3）。2) 装配器新增 `Scap_L/Scap_R` 骨（父级 Chest，子级 FL1/FR1），`_gait/_gallop` 中 `scap.rotation.z = -hipX * 0.35`（前送时肩胛外展下压），`_gallop` 里前肢 hipX 上限由 0.8 提到 1.05 由肩胛分担。"
+    },
+    "visible_effect": "驻足扫视时脖子是弯着转过去的、不再出现头颈折角；奔跃时肩胛在皮下明显前后滑动，前掌能真正探过头位。",
+    "priority": 2,
+    "risk": "新增骨骼会改变蒙皮权重，需重跑装配；回滚点：Scapula 缺失时 `boneMap.get('Scap_L')` 为空自动跳过，降级为方案 1。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "candidate only, do not promote. tiger-skeleton-1: 单节 Neck 承担 ±0.4rad 扫视，且无肩胛骨：转头像猫头鹰，奔跃丢掉肩胛前送的那 20% 步幅。只在当前线上父本 tiger-motion-g29-mxoozjsx 基础上做，保留已晋升改动。candidate only, do not promote.",
+  "previewUrl": "/frontend/evo/tiger-motion-g32-mxx15dsb/tiger.html",
+  "baseUrl": "/frontend/evo/tiger-motion-g29-mxoozjsx/tiger.html",
+  "createdAt": "2026-12-21T08:45:41.771Z",
+  "finishedAt": "2026-12-21T08:45:41.773Z",
+  "error": "file not in asset whitelist: 装配器"
+}

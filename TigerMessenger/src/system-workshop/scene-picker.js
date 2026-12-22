@@ -1,3 +1,4 @@
+import {mountSceneShortcuts} from './scene-shortcuts.js';
 /**
  * scene-picker.js — 「当前场景」下拉：列出游戏里登记的全部场景。
  *   莫西斯湖：场景编辑插件（管线 / 物件 / 风格 / 草稿 / 定稿）
@@ -11,6 +12,12 @@ const TAG = { workbench: '完整插件', generic: '通用插件', 'morris-target
 
 export function mountScenePicker({ request, onConnect, status, onChange, onList }) {
   const select = $('scene'), hint = select.parentElement.querySelector('span');
+  let registered = [], switching = false, generation = 0;
+  const sync = mountSceneShortcuts(select, () => refresh());
+  function updateChoices() {
+    select.disabled = switching || !registered.length;
+    return sync(registered, window.__tmCurrentScene, switching);
+  }
   const editorB = document.createElement('button'); editorB.type = 'button'; editorB.textContent = '打开构建面板'; editorB.hidden = true; select.after(editorB);
   let scenes = [{ id: 'morris-lake', label: '莫西斯湖 · 湖上建筑群', edit: 'workbench' }];
   window.__tmCurrentScene = 'morris-lake';
@@ -45,34 +52,51 @@ export function mountScenePicker({ request, onConnect, status, onChange, onList 
     onChange?.(s);
   }
   select.onchange = async () => {
+    if (switching || !registered.some(row => row.id === select.value)) {
+      select.value = current().id;
+      return false;
+    }
+    switching = true;
     const id = select.value, prev = window.__tmCurrentScene;
-    window.__tmCurrentScene = id; reflect();
+    window.__tmCurrentScene = id;
     try {
+      updateChoices();
+      reflect();
       const result = await request(id === 'morris-lake' ? 'open' : 'scenes.focus', { id });
       if (result?.active && result.active !== id) throw Error('场景适配器尚未就绪');
       status?.(`实景切到：${current().label}`);
       return current().id === id;
     }
     catch (e) { window.__tmCurrentScene = prev; render(); status?.('切换场景失败：' + e.message); }
+    finally { switching = false; updateChoices(); }
   };
   editorB.onclick = () => request('scenes.editor', { id: window.__tmCurrentScene }).then((r) => status?.('已打开构建面板：' + (r?.label || ''))).catch((e) => status?.(e.message));
   // 游戏连上时其余场景可能还在加载（main.js 稍后才登记场景表）：轮询到列表稳定；点开下拉时也刷新一次
   const refresh = async () => {
+    const epoch = generation;
     const list = await request('scenes.list');
+    if (epoch !== generation) return 0;
     if (Array.isArray(list) && list.length) {
+      registered = list;
+      if (!list.some(s => s.id === window.__tmCurrentScene)) window.__tmCurrentScene = list[0].id;
       if (JSON.stringify(list) !== JSON.stringify(scenes)) { scenes = list; render(); }
+      updateChoices();
       onList?.(list);
     }
     return list?.length || 0;
   };
   onConnect.push(async () => {
-    for (let i = 0; i < 40; i++) {
-      try { if ((await refresh()) > 1) return; } catch {}
+    const epoch = ++generation;
+    registered = [];
+    updateChoices();
+    for (let i = 0; i < 40 && generation === epoch; i++) {
+      try { if (await refresh() && updateChoices()) return; } catch {}
       await new Promise((r) => setTimeout(r, 3000));
     }
   });
   select.addEventListener('focus', () => refresh().catch(() => {}));
   render();
+  updateChoices();
   return { current, refresh, async focus(id) {
     if (!scenes.some(s => s.id === id)) throw Error('此场景尚未载入');
     select.value = id;

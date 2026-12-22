@@ -1,0 +1,50 @@
+{
+  "head": "6a87723b7032993b4b22ca29e3a321021e1340bb",
+  "files": {
+    "src/procgen/landscape/collapse.js": {
+      "source": "02-adapter-r2",
+      "response": "chatcmpl-0ce5a4f11a6f4650ac12b3f2",
+      "sha256": "ce0d933a6439bd4a2fa589e7288538ca26531bc05cc3ffeb3c28e92290ac109f"
+    },
+    "tests/landscape-collapse.test.mjs": {
+      "source": "02-test-adapter-r1",
+      "response": "chatcmpl-baf0d1fd3bb649c3a786b3bd",
+      "sha256": "16578a8431cef5990617251cc0ae68fc083d3143a5dff3eb06c710d698f4f871"
+    },
+    "src/procgen/landscape/runoff.js": {
+      "source": "02-flow-r1",
+      "response": "chatcmpl-6a3e1d6048d34d3f9b5a8cc2",
+      "sha256": "05abfff232a6374d259ffdb1b721bb9ed919d18eb4f3f1466778da9cd4a75277"
+    },
+    "tests/landscape-runoff.test.mjs": {
+      "source": "02-test-flow-r2",
+      "response": "chatcmpl-e66053fc90004c849954bc63",
+      "sha256": "acba207f6be833ada2005e050f2a143b7bff41392699a7cfdc7041277fd5a421"
+    },
+    "src/procgen/landscape/coast-curve.js": {
+      "source": "03-curve-r2",
+      "response": "chatcmpl-77853d1bc870430380f99ef2",
+      "sha256": "0f2ebc5d922b82c9db601ef1e34946cbfbb58764a2a8dd8c9a955c7ba11678a3"
+    },
+    "tests/landscape-curve.test.mjs": {
+      "source": "03-test-curve-r1",
+      "response": "chatcmpl-2a4c9b4d95c84e609a06ec33",
+      "sha256": "3b20d7c8c94d77088c8f11131098172fc427a2a5ed8d2da18cf0b882570b38db"
+    },
+    "src/procgen/landscape/view-corridor.js": {
+      "source": "03-view-r1",
+      "response": "chatcmpl-1bd68a6d35c943328ea258f3",
+      "sha256": "9d7d65949f4414e68dead4f8c6243bfdd4f32c1affc4c5519cf4a16e5007b0bb"
+    },
+    "tests/landscape-view.test.mjs": {
+      "source": "03-test-view",
+      "response": "chatcmpl-8ce247ce8a214a7f8e3c8232",
+      "sha256": "890cd04158771bfcde341813d3e07c46318e15b5f7a362c2aa540b255cac92de"
+    }
+  },
+  "before": "absent",
+  "review": "WFC adjacency list and typed mapping failures. First runoff test double-counted flow. Sand endpoints not locked. View direction axes conflated. All returned to Qwen4 and retested.",
+  "exit": 0,
+  "qa": "▶ collapse\n  ✔ odd cycle alternating A/B fails (1.894791ms)\n  ✔ even cycle alternating A/B succeeds (0.597708ms)\n  ✔ pre-locked conflict fails (0.13675ms)\n  ✔ one-way compat rejected (0.113667ms)\n  ✔ same seed yields same result (0.215083ms)\n  ✔ input not mutated (0.809875ms)\n  ✔ pre-locked values not mutated (0.186084ms)\n  ✔ empty domain fails (0.063792ms)\n  ✔ pre-locked compatible succeeds (0.105375ms)\n✔ collapse (4.828792ms)\n✔ shapeCoast smooths sand points, preserves others, respects constraints (0.748375ms)\n✔ shapeCoast keeps open endpoints and locked sand points absolutely fixed (0.127917ms)\n▶ runoff\n  ✔ basic downhill flow and flux conservation at outlets (0.875584ms)\n  ✔ elevation change redirects midpoint flow (0.0985ms)\n  ✔ depression accumulates water and conserves at sinks (0.074291ms)\n  ✔ non-uniform distance, immutability, and input validation (0.146708ms)\n✔ runoff (1.783125ms)\n✔ parallel axis view blocked by nearest building (0.751041ms)\n✔ reversed building order still selects nearest (0.092333ms)\n✔ low building and behind-target building do not block (0.056291ms)\n✔ diagonal view blocked by intersecting building (0.040084ms)\n✔ id=0 is a valid building id (0.038541ms)\nℹ tests 20\nℹ suites 2\nℹ pass 20\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.614458\n",
+  "retest": "▶ collapse\n  ✔ odd cycle alternating A/B fails (1.651041ms)\n  ✔ even cycle alternating A/B succeeds (0.520834ms)\n  ✔ pre-locked conflict fails (0.156375ms)\n  ✔ one-way compat rejected (0.12425ms)\n  ✔ same seed yields same result (0.19725ms)\n  ✔ input not mutated (0.20925ms)\n  ✔ pre-locked values not mutated (0.187292ms)\n  ✔ empty domain fails (0.052125ms)\n  ✔ pre-locked compatible succeeds (0.097458ms)\n✔ collapse (4.429208ms)\n✔ shapeCoast smooths sand points, preserves others, respects constraints (0.816709ms)\n✔ shapeCoast keeps open endpoints and locked sand points absolutely fixed (0.154292ms)\n▶ runoff\n  ✔ basic downhill flow and flux conservation at outlets (0.701375ms)\n  ✔ elevation change redirects midpoint flow (0.112125ms)\n  ✔ depression accumulates water and conserves at sinks (0.066334ms)\n  ✔ non-uniform distance, immutability, and input validation (0.143167ms)\n✔ runoff (1.531417ms)\n▶ surface-index\n  ✔ center has 6 mutual neighbors (0.270792ms)\n  ✔ boundary excludes center (0.04925ms)\n✔ surface-index (0.77725ms)\n▶ locate\n  ✔ face centroids locate correctly with ~1/3 weights (0.530416ms)\n  ✔ face centroids return fi equal to face id (0.088916ms)\n  ✔ outside returns null (0.043959ms)\n✔ locate (0.76025ms)\n▶ heightAt\n  ✔ linear plane interpolation (0.072958ms)\n  ✔ outside returns NaN (0.036375ms)\n✔ heightAt (0.180416ms)\n▶ non-manifold rejection\n  ✔ throws on shared edge >2 faces (0.217708ms)\n✔ non-manifold rejection (0.281083ms)\n✔ parallel axis view blocked by nearest building (0.542ms)\n✔ reversed building order still selects nearest (0.085334ms)\n✔ low building and behind-target building do not block (0.045375ms)\n✔ diagonal view blocked by intersecting building (0.03725ms)\n✔ id=0 is a valid building id (0.032709ms)\n▶ connectedWater\n  ✔ floods from interior seed without overflow (0.725875ms)\n  ✔ overflows from boundary seed (0.076375ms)\n  ✔ dry seed yields no wet vertices (0.048459ms)\n✔ connectedWater (1.302834ms)\n▶ shoreline\n  ✔ closed square loop of 5 points with no diagonal (0.186333ms)\n  ✔ empty face is not closed (0.036542ms)\n  ✔ two triangles sharing only one vertex form a fork, not closed (0.18625ms)\n✔ shoreline (1.035834ms)\nℹ tests 34\nℹ suites 8\nℹ pass 34\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.297167\n"
+}
