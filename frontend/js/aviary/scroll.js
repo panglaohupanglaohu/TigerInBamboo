@@ -72,7 +72,11 @@ function buildBaiqinStones(parent,centre,grove){
 }
 
 // Sample the actual upper faces, rejecting steep rims and discontinuities.
-function platformSeats(stone){
+// 主石左侧削成斜坡后，原平缓台面的停栖位可能不足 58 个；不足时放宽坡度门槛（ny>.83 → >.68）补足斜坡停栖位。
+// 回滚：SCROLL_SLOPE_SEAT_FALLBACK = false → 只用原 .83 门槛。
+const SCROLL_SLOPE_SEAT_FALLBACK=true;
+const SCROLL_STONE_SEATS=58;
+function platformSeats(stone,minNormalY=.83){
  if(!stone)return [];
  stone.updateWorldMatrix(true,false);
  const box=new T.Box3().setFromObject(stone,true),mid=box.getCenter(new T.Vector3());
@@ -81,7 +85,7 @@ function platformSeats(stone){
  function top(x,z){
   ray.ray.origin.set(x,box.max.y+1,z);
   const hit=ray.intersectObject(stone,false)[0];
-  if(hit&&hit.point.y>(terrace?terrace.base-1.37:box.max.y-.86)&&hit.face.normal.clone().transformDirection(stone.matrixWorld).y>.83)return hit.point;
+  if(hit&&hit.point.y>(terrace?terrace.base-1.37:box.max.y-.86)&&hit.face.normal.clone().transformDirection(stone.matrixWorld).y>minNormalY)return hit.point;
  }
  const seats=[],rand=makeRandom(705);
  // Leave a winding strip of exposed stone through the middle. Compact
@@ -100,7 +104,10 @@ function platformSeats(stone){
   let placed=0;
   for(let i=0;i<650&&placed<count;i++){
    const a=rand()*Math.PI*2,r=Math.sqrt(rand())*(1+Math.max(0,i-130)*.005);
-   const x=mid.x+dx+Math.sin(a)*rx*r,z=mid.z+dz+Math.cos(a)*rz*r;
+   const px=(terrace?.x??mid.x)+dx+Math.sin(a)*rx*r,pz=(terrace?.z??mid.z)+dz+Math.cos(a)*rz*r;
+   const {a:turn=0,cx=0,cz=0}=terrace??{};
+   const x=cx+Math.cos(turn)*(px-cx)+Math.sin(turn)*(pz-cz);
+   const z=cz-Math.sin(turn)*(px-cx)+Math.cos(turn)*(pz-cz);
    if(seats.some((q,j)=>Math.hypot(q.x-x,q.z-z)<Math.max(gap,spacing[j])))continue;
    const p=top(x,z);
    if(!p)continue;
@@ -121,6 +128,8 @@ export function buildScroll(parent,grove,rocks=[]){
  const height=m=>(m.geometry.userData.height||1)*m.scale.y;
  const stone=bank.sort((a,b)=>height(b)-height(a))[0];
  const centre=stone?.position.clone()??new T.Vector3(6,0,-28);
+ // Keep the existing grove fixed when rotating the stone about its centre.
+ if(stone?.geometry.userData.baiqinTerrace?.origin)centre.copy(stone.geometry.userData.baiqinTerrace.origin);
  centre.y=groundHeight(centre.x,centre.z);
  const yaw=-Math.PI/2;
  const at=(x,y,z)=>new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),yaw).add(centre);
@@ -130,7 +139,11 @@ export function buildScroll(parent,grove,rocks=[]){
  const plumFoot=pine.root.userData.rootCentre.clone().add(new T.Vector3(.28,0,1.04));
  const plum=riverTree(parent,false,plumFoot,yaw-.19+Math.PI/3+Math.PI/2,bambooHeight*1.1*(2/3));
  const smallStones=buildBaiqinStones(parent,centre,grove);
- const rockPerches=platformSeats(stone);
+ let rockPerches=platformSeats(stone);
+ if(SCROLL_SLOPE_SEAT_FALLBACK&&stone&&rockPerches.length<SCROLL_STONE_SEATS){
+  const relaxed=platformSeats(stone,.68);
+  if(relaxed.length>rockPerches.length)rockPerches=relaxed;
+ }
 
  const slots=[pine,plum].flatMap(tree=>tree.seats.map((home,i)=>({home,away:tree.refuge[i]})));
  const refuge=slots.map(s=>s.away);

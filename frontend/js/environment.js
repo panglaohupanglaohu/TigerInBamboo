@@ -3063,7 +3063,11 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
         if (main && !this._mainStone) {
           this._mainStone = _lastPlacedRock;
           if (INK_WASH_FACET_ROCKS) shapeBaiqinTerrace(this._mainStone);
+          // 主大石台修整：左侧突角削成斜坡 + 绕自身中心顺时针水平旋转（见 reshapeMainStoneForRockRotate）
+          if (INK_WASH_FACET_ROCKS) reshapeMainStoneForRockRotate(this._mainStone);
           this._mainStoneObs = _obsEntry;
+          // 碰撞圈跟随主石放置点一起绕中心转动
+          if (INK_WASH_FACET_ROCKS) { this._mainStoneObs.x = this._mainStone.position.x; this._mainStoneObs.z = this._mainStone.position.z; }
           this._mainStoneH = h;
           this._mainStoneS = s;
         }
@@ -4101,12 +4105,19 @@ function shapeBaiqinTerrace(rock) {
     // the lip must project beyond the foot, with real downward-facing rock.
     const smooth=THREE.MathUtils.smoothstep;
     const right=smooth(w,-.18,.57)*smooth(u,-1.2,-.32)*(1-smooth(u,.55,1.42));
-    const lip=smooth(rise,.36,1.11);
+    const lip=smooth(rise,.26,.83);
     const notch=right*smooth(rise,.04,.31)*(1-lip);
-    p.z+=top*(right*lip*.82-notch*.46);
+    p.z+=top*(right*lip*.59-notch*.49);
     p.x-=top*right*lip*.17;
     const shade=(1+edge*(.095*seam-.11))*(1-.28*notch);
     p.y+=top*(rise-.205*z-.045*x);
+    // Fractured front ledge: two diagonal seams separate overlapping shelves.
+    const fore=smooth(-x+.25*z,1.55,3.65)*smooth(p.y,bounds.max.y-2.4,bounds.max.y-.35);
+    const cut=Math.max(0,1-Math.abs(z+.68+.41*x)*1.67);
+    const slab=Math.min(1,Math.max(0,(z-.18*x+.54)*.82));
+    p.x+=fore*(.22+.43*cut-.32*slab+.14*Math.sin(4*z+2*x));
+    p.y-=top*.115*(z+.4*x);
+    p.y-=fore*(.15+.23*cut+.36*slab+.055*Math.cos(5*z));
     p.applyMatrix4(inv);
     xyz.push(p.x,p.y,p.z);tex.push(v[3]+rise*.13,v[4]+rise*.26);rgb.push(v[5]*shade,v[6]*shade,v[7]*shade);
   }
@@ -4120,5 +4131,64 @@ function shapeBaiqinTerrace(rock) {
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(tex,2));
   geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
   geo.deleteAttribute('normal');geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
-  geo.userData.baiqinTerrace={x:mid.x,z:mid.z,base:bounds.max.y};
+  geo.userData.baiqinTerrace={x:mid.x,z:mid.z,base:bounds.max.y,origin:rock.position.clone()};
+}
+
+
+// ── 主大石台：左侧突角削成与石头包衔接的斜坡 + 绕自身中心顺时针水平旋转 30°（2026-12-22）──
+// 石畔视角相机沿 +X 看，屏幕左 = 世界 -Z；左侧突角即 -Z 侧向外悬挑的高台。
+// ROCK_LEFT_SLOPE = false → 不削左侧突角（回滚）。
+const ROCK_LEFT_SLOPE = true;
+const ROCK_LEFT_SLOPE_DROP = .79;    // 左侧外缘顶面最多压低（米）
+const ROCK_LEFT_SLOPE_PULL = 1.0;   // 左侧外缘最多向内（+Z）收进（米）
+// ROCK_ROTATE_CW_DEG = 0 → 不旋转（回滚）。俯视顺时针 = 绕 +Y 轴负角度。
+const ROCK_ROTATE_CW_DEG = 30;
+
+function reshapeMainStoneForRockRotate(rock) {
+  rock.updateMatrixWorld(true);
+  const geo = rock.geometry;
+  if (ROCK_LEFT_SLOPE) {
+    const pos = geo.attributes.position;
+    const inv = rock.matrixWorld.clone().invert();
+    const p = new THREE.Vector3();
+    const sm = THREE.MathUtils.smoothstep;
+    // 斜坡方向：从石头包左前缘（靠 -Z 一侧）指向左侧外缘，略带 +X→-X 的斜向
+    const ax = -0.30, az = -0.954, al = Math.hypot(ax, az);
+    const dx0 = ax / al, dz0 = az / al;
+    const S0 = 0.35, S1 = 4.45; // 坡起点 / 左侧外缘（沿坡向的投影距离）
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(rock.matrixWorld);
+      const s = (p.x - 8.9) * dx0 + (p.z - 1.95) * dz0;
+      if (s <= S0) continue;
+      const t = Math.min(1, (s - S0) / (S1 - S0));
+      const prof = Math.pow(t, 0.9);
+      // 只动上部：坡起点附近只动顶面，越靠外缘连悬挑的侧壁一起收
+      const yLow = 2.2 - 1.2 * t;
+      const up = sm(p.y, yLow, yLow + 0.6);
+      const w = up * prof;
+      if (w <= 0.0005) continue;
+      p.y -= ROCK_LEFT_SLOPE_DROP * w;
+      const pull = ROCK_LEFT_SLOPE_PULL * w;
+      // 收进方向与外凸方向 (dx0,dz0) 相反：向石头包一侧（+Z）收回悬挑
+      p.x -= dx0 * pull; p.z -= dz0 * pull;
+      p.applyMatrix4(inv);
+      pos.setXYZ(i, p.x, p.y, p.z);
+    }
+    pos.needsUpdate = true;
+    geo.deleteAttribute('normal'); geo.computeVertexNormals();
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+  }
+  if (ROCK_ROTATE_CW_DEG) {
+    rock.updateMatrixWorld(true);
+    const c = new THREE.Box3().setFromObject(rock, true).getCenter(new THREE.Vector3());
+    const a = -THREE.MathUtils.degToRad(ROCK_ROTATE_CW_DEG);
+    const dx = rock.position.x - c.x, dz = rock.position.z - c.z;
+    const cs = Math.cos(a), sn = Math.sin(a);
+    // Three.js 绕 Y 旋转 a：x' = cos·x + sin·z，z' = -sin·x + cos·z
+    rock.position.x = c.x + cs * dx + sn * dz;
+    rock.position.z = c.z - sn * dx + cs * dz;
+    rock.rotation.y += a;
+    if(geo.userData.baiqinTerrace)Object.assign(geo.userData.baiqinTerrace,{a,cx:c.x,cz:c.z});
+    rock.updateMatrixWorld(true);
+  }
 }
