@@ -32,7 +32,7 @@ function show(row,scroll){
  const [id,k,x,y,pose,v]=row;
  for(const b of document.querySelectorAll('button'))b.classList.toggle('active',b.dataset.id===id);
  el('#info').textContent=id+'　'+types[k][0]+' · '+poses[pose]+'　版本 '+v;
- el('#go').href=(candidate?'/frontend/evo/creek-r1/':'/')+'tiger.html?bird='+id;
+ el('#go').href=(candidate?'/frontend/evo/creek-r1/':'./')+'tiger.html?bird='+id;
  if(scroll)el('figure .active').scrollIntoView({block:'center'});
  else el('#list .active').scrollIntoView({block:'nearest'});
 }

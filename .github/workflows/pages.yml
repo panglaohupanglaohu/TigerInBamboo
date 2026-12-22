@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Refresh static learning snapshot
+        run: python3 tools/build_learning_snapshot.py
       - name: Prepare runtime website without local archive links
         run: python3 tools/build_pages.py "$RUNNER_TEMP/public-site"
       - uses: actions/upload-pages-artifact@v3
