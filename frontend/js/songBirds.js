@@ -83,14 +83,16 @@ export class SongBirds {
     const u=b.travel,flight=Math.min(1,u*10,(1-u)*10);
     const along=u*u*(3-2*u),arch=4*u*(1-u);
     pos.lerpVectors(home,b.away,along);
-    pos.y+=arch*(b.onStone?Math.max(1.35,(this.flights.clearance||4)-Math.min(home.y,b.away.y)+.45):1.29);
-    pos.z+=arch*(b.bend||0);
+    // Rise before banking, and hold height while crossing the overhang.
+    const lift=b.onStone?arch*(1.62-.62*arch):arch;
+    pos.y+=lift*(b.onStone?Math.max(1.35,(this.flights.clearance||4)-Math.min(home.y,b.away.y)+.45):1.29);
+    pos.z+=arch*arch*(b.bend||0);
     const far=!!camera && camera.position.distanceToSquared(pos)>3600;
     if(b.proxy.visible!==!!far){
       for(const child of root.children)child.visible=!far;
       b.proxy.visible=!!far;
     }
-    root.rotation.y=flight?Math.atan2((b.away.x-home.x)*6*u*(1-u),(b.away.z-home.z)*6*u*(1-u)+(b.bend||0)*4*(1-2*u))+(flee?0:Math.PI):b.angle;
+    root.rotation.y=flight?Math.atan2((b.away.x-home.x)*6*u*(1-u),(b.away.z-home.z)*6*u*(1-u)+(b.bend||0)*8*arch*(1-2*u))+(flee?0:Math.PI):b.angle;
     if(far&&!b.forage)continue;
     const beat=t*(b.type==='dove'?26:43);
     const pulse=Math.max(0,Math.sin(t*(2.6+.51*Math.sin(phase))))**5;

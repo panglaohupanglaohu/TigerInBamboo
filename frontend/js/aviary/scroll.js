@@ -94,15 +94,15 @@ function platformSeats(stone,minNormalY=.83){
   [.92,-.51,1,.52,.04,.04],[1.03,.23,1,.52,.04,.04],
   [.65,1.91,1,.54,.24,.18],[.12,2.27,1,.54,.24,.2],[-.55,1.58,1,.55,.25,.21],
   [.24,-1.98,2,.5,.64,.38],[-1.03,-.62,3,.46,.63,.45],
-  [-1.94,-1.18,16,.31,1.02,.69],[-1.96,.48,10,.32,.89,.53],
-  [1.65,-1.96,7,.34,.74,.42],[1.91,1.87,5,.34,.69,.48],
+  [-1.94,-1.46,13,.25,.76,.55],[-2.12,.36,13,.26,.74,.42],
+  [1.65,-1.96,7,.29,.57,.37],[1.91,1.87,5,.29,.55,.38],
   [-1.15,2.07,5,.34,.59,.48],[.16,-2.65,3,.37,.56,.44],
   [-.94,-1.82,2,.35,.37,.39]
  ];
  const spacing=[];
  for(const [dx,dz,count,gap,rx,rz] of groups){
   let placed=0;
-  for(let i=0;i<650&&placed<count;i++){
+  for(let i=0;i<1200&&placed<count;i++){
    const a=rand()*Math.PI*2,r=Math.sqrt(rand())*(1+Math.max(0,i-130)*.005);
    const px=(terrace?.x??mid.x)+dx+Math.sin(a)*rx*r,pz=(terrace?.z??mid.z)+dz+Math.cos(a)*rz*r;
    const {a:turn=0,cx=0,cz=0}=terrace??{};
@@ -220,7 +220,7 @@ export function buildScroll(parent,grove,rocks=[]){
    look.set(0,0,0);
    for(const b of group)look.add(b.home);
    look.multiplyScalar(1/group.length);look.y+=.47;
-   eye.copy(look).add(new T.Vector3(-6.6,2.55,-.64).multiplyScalar(Math.max(1,1.6/camera.aspect)));
+   eye.copy(look).add(new T.Vector3(-6.9,2.13,.35).multiplyScalar(Math.max(1,1.6/camera.aspect)));
    return;
   }
   const views=[[-2,7.4,1,21,6],[-6,11,0,10,2],[-3,7,-4,8,2],[0,3.2,0,5,4]];

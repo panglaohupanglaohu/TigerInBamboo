@@ -8,7 +8,15 @@ export class TerraceFlights {
   this.birds=flock.filter(b=>b.onStone);
   this.pine=new Set([...scroll.pine.userData.seats,...scroll.pine.userData.refuge]);
   const stone=scroll.stone;
-  this.clearance=stone?.geometry.userData.baiqinTerrace?.base+1.9;
+  // The raised crown changes with the terrace. Measure it after rotation.
+  if(stone?.geometry.userData.baiqinTerrace){
+   const pos=stone.geometry.attributes.position;
+   stone.updateWorldMatrix(true,false);
+   const point=stone.position.clone();
+   let peak=-Infinity;
+   for(let i=0;i<pos.count;i++)peak=Math.max(peak,point.fromBufferAttribute(pos,i).applyMatrix4(stone.matrixWorld).y);
+   this.clearance=peak+.55;
+  }
   this.next=1.3;
   this.wave=0;
  }

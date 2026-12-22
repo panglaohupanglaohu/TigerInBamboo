@@ -4107,9 +4107,14 @@ function shapeBaiqinTerrace(rock) {
     const right=smooth(w,-.18,.57)*smooth(u,-1.2,-.32)*(1-smooth(u,.55,1.42));
     const lip=smooth(rise,.26,.83);
     const notch=right*smooth(rise,.04,.31)*(1-lip);
-    p.z+=top*(right*lip*.59-notch*.49);
-    p.x-=top*right*lip*.17;
-    const shade=(1+edge*(.095*seam-.11))*(1-.28*notch);
+    p.z+=top*(right*lip*.67-notch*.58);
+    p.x-=top*right*lip*.27;
+    // A tilted joint divides the exposed cheek from the recessed foot.
+    const joint=rise+.42*u-.19*w-.38;
+    const cleft=edge*smooth(w,-.95,-.3)*(1-smooth(Math.abs(joint),.025,.17));
+    const shade=(1+edge*(.075*seam-.09))*(1-.43*notch)*(1-.34*cleft);
+    p.x+=top*.105*cleft;
+    p.y+=top*(.48*smooth(ledge,.46,1.19)-.075*cleft);
     p.y+=top*(rise-.205*z-.045*x);
     // Fractured front ledge: two diagonal seams separate overlapping shelves.
     const fore=smooth(-x+.25*z,1.55,3.65)*smooth(p.y,bounds.max.y-2.4,bounds.max.y-.35);
@@ -4118,8 +4123,19 @@ function shapeBaiqinTerrace(rock) {
     p.x+=fore*(.22+.43*cut-.32*slab+.14*Math.sin(4*z+2*x));
     p.y-=top*.115*(z+.4*x);
     p.y-=fore*(.15+.23*cut+.36*slab+.055*Math.cos(5*z));
+    // Break the projecting downstream corner along two offset bedding planes.
+    const toe=smooth(z+.18*x,2.05,3.85)*smooth(p.y,bounds.max.y-3,bounds.max.y-1);
+    const crack=Math.max(0,1-Math.abs(x+.37*z-1.23)*2.7);
+    p.z-=toe*(.85+.34*crack+.09*Math.sin(5*x));
+    p.y-=toe*(.28+.19*crack+.11*Math.cos(4*x));
+    // Follow the inclined bedding with the grain, breaking up long horizontal bands.
+    const grain=p.y-.57*z+.31*x;
+    const fleck=vnoise2(5.3*grain,3.7*z+2*x);
+    const ink=shade*(.9+.24*fleck)*(1-.27*smooth(fleck,.62,.88)*edge);
+    tex.push(v[3]+.27*grain+.04*fleck,v[4]+.29*rise+.22*z-.13*x);
+    rgb.push(v[5]*ink*1.09,v[6]*ink*1.035,v[7]*ink);
     p.applyMatrix4(inv);
-    xyz.push(p.x,p.y,p.z);tex.push(v[3]+rise*.13,v[4]+rise*.26);rgb.push(v[5]*shade,v[6]*shade,v[7]*shade);
+    xyz.push(p.x,p.y,p.z);
   }
   function split(a,b,c,n){
     if(!n){emit(a);emit(b);emit(c);return}

@@ -33,10 +33,22 @@ console.log(await p.evaluate(async()=>{
   return ray.intersectObject(s.stone,false)[0].point.y;
  };
  if(height(0)<=height(4))throw Error('slope');
- console.log('platform',platform.length);
+ // At the overhang a vertical ray crosses the cap, its underside and the terrace.
+ const mesh=s.stone,side=mesh.material.side;
+ let recess=0;
+ try{
+  mesh.material.side=T.DoubleSide;
+  for(let x=7.5;x<9.5;x+=.1)for(let z=2.7;z<4.2;z+=.1){
+   ray.ray.origin.set(x,10,z);
+   const [cap,under,floor]=ray.intersectObject(mesh,false).map(h=>h.point.y);
+   if(cap-under>.12&&under-floor>.3&&floor>1.6)recess++;
+  }
+ }finally{mesh.material.side=side}
+ if(recess<5)throw Error('missing right overhang '+recess);
+ console.log('platform',platform.length,'overhang',recess);
  const span=s.pine.userData.rootCentre.clone().sub(s.plum.userData.rootCentre);
  if(Math.hypot(span.x,span.z)>1.1||Math.abs(s.plum.rotation.y-s.yaw+.19-Math.PI/3-Math.PI/2)>1e-6)throw Error('placement');
- return [platform.length,span,heights,s.bambooHeight,s.centre,grove.bamboos.length,s.pine.userData.foot,s.plum.userData.foot];
+ return [platform.length,recess,span,heights,s.bambooHeight,s.centre,grove.bamboos.length,s.pine.userData.foot,s.plum.userData.foot];
 }));
 await p.addStyleTag({content:'body > *:not(canvas){visibility:hidden}'});
 for(const [i,key] of ['scroll','scroll','scroll','scroll','pine','plum','panorama'].entries()){
