@@ -3062,6 +3062,7 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
         obstacles.push(_obsEntry);
         if (main && !this._mainStone) {
           this._mainStone = _lastPlacedRock;
+          if (INK_WASH_FACET_ROCKS) shapeBaiqinTerrace(this._mainStone);
           this._mainStoneObs = _obsEntry;
           this._mainStoneH = h;
           this._mainStoneS = s;
@@ -4068,4 +4069,44 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
     if (this._groundGrid) return this._sampleGroundGrid(x, z);
     return groundHeight(x, z);
   }
+}
+
+// Shape the existing slab in world metres. The stone-view camera looks
+// along +X, so positive Z is screen right. Keep the buried base fixed.
+function shapeBaiqinTerrace(rock) {
+  rock.updateMatrixWorld(true);
+  const geo=rock.geometry, bounds=new THREE.Box3().setFromObject(rock,true);
+  const mid=bounds.getCenter(new THREE.Vector3()), inv=rock.matrixWorld.clone().invert();
+  const {position,uv,color}=geo.attributes, xyz=[],tex=[],rgb=[];
+  const vertex=i=>[position.getX(i),position.getY(i),position.getZ(i),
+    uv.getX(i),uv.getY(i),color.getX(i),color.getY(i),color.getZ(i)];
+  const half=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
+  const p=new THREE.Vector3();
+  function emit(v){
+    p.fromArray(v).applyMatrix4(rock.matrixWorld);
+    const x=p.x-mid.x,z=p.z-mid.z;
+    const top=THREE.MathUtils.smoothstep(p.y,bounds.max.y-1.85,bounds.max.y-.65);
+    const u=x-.94+.13*z,w=z+.14-.16*u;
+    // Two irregular breaks of slope, with a broad perch on the upper ledge.
+    const r=Math.max(Math.abs(u)*.94,Math.abs(w)*.84,Math.abs(u*.68+w*.59),Math.abs(u*.72-w*.62));
+    const flank=THREE.MathUtils.clamp((1.41-r)/.78,0,1);
+    const shelf=Math.max(0,1-Math.abs(u+.45)*.68-Math.abs(w-.76)*.91);
+    const seam=Math.sin(11*w-5*u)+.52*Math.cos(19*w+3*u);
+    const rise=1.23*flank+flank*(1-flank)*(.45*seam+.36*u)+.36*shelf;
+    const shade=1+flank*(1-flank)*(.38*seam-.24);
+    p.y+=top*(rise-.205*z-.045*x);
+    p.applyMatrix4(inv);
+    xyz.push(p.x,p.y,p.z);tex.push(v[3]+rise*.13,v[4]+rise*.26);rgb.push(v[5]*shade,v[6]*shade,v[7]*shade);
+  }
+  function split(a,b,c,n){
+    if(!n){emit(a);emit(b);emit(c);return}
+    const ab=half(a,b),bc=half(b,c),ca=half(c,a);
+    split(a,ab,ca,n-1);split(ab,b,bc,n-1);split(ca,bc,c,n-1);split(ab,bc,ca,n-1);
+  }
+  for(let i=0;i<position.count;i+=3)split(vertex(i),vertex(i+1),vertex(i+2),3);
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(tex,2));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  geo.deleteAttribute('normal');geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
+  geo.userData.baiqinTerrace={x:mid.x,z:mid.z,base:bounds.max.y};
 }

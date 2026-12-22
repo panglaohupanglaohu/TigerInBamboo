@@ -24,16 +24,17 @@ export class SongBirds {
   this.plums=[this.scroll.plum];
   this.flock=register.map(([id,type,x,y,pose,revision],i)=>{
     const b=buildBird(habitat,type);
-    const {home,away,forage,onStone}=this.scroll.sites.get(id);
+    const {home,away,forage,onStone,action,heading}=this.scroll.sites.get(id);
     // 按梅花比例校准：实测梅花花径中位约 0.072m；小型雀鸟体长约 4.5~5.5 朵梅花，中型鸠/八哥/长尾鸟约 8~9.5 朵。PLUM_SCALE=false 回滚到统一 1.55 倍。
     b.root.scale.multiplyScalar((PLUM_SCALE?(PLUM_BIRD_K[type]??1.55):1.55)*(.95+.10*((i*31)%17)/16));
+    if(action==="watch"||action==="rest")b.root.scale.multiplyScalar(1.28);
     b.root.userData={id,type,source:[x,y],pose,revision};
     if(!distant.has(type)){
       const proxy=new T.Mesh(new T.SphereGeometry(1,7,5),new T.MeshLambertMaterial({color:'#'+types[type][1].slice(0,6)}));
       proxy.scale.set(.27,.29,.64);proxy.position.y=.54;proxy.rotation.x=-.29;distant.set(type,proxy);
     }
     b.proxy=distant.get(type).clone();b.root.add(b.proxy);b.proxy.visible=false;
-    return Object.assign(b,{id,type,home,away,pose,forage,onStone:!!onStone,phase:i*2.399,travel:0,angle:this.scroll.yaw+(i%2?1:-1)*(1.12+.32*Math.sin(i))});
+    return Object.assign(b,{id,type,home,away,pose:action??pose,forage,onStone:!!onStone,phase:i*2.399,travel:0,angle:onStone?(heading??i*2.39996):this.scroll.yaw+(i%2?1:-1)*(1.12+.32*Math.sin(i))});
   });
   // Keep earlier species available outside the painting register.
   for(let i=0;i<3;i++){
@@ -71,7 +72,7 @@ export class SongBirds {
       }
       continue;
     }
-    const danger=[tiger,cub].some(p=>p&&Math.hypot(home.x-p.x,home.z-p.z)<(b.forage?3.2:2.25));
+    const danger=[tiger,cub].some(p=>p&&Math.hypot(home.x-p.x,home.z-p.z,b.onStone?home.y-p.y:0)<(b.forage?3.2:2.25));
     if(danger)b.until=this.time+5+Math.sin(phase);
     const flee=this.time<b.until;
     b.travel=T.MathUtils.clamp(b.travel+(flee?dt:-dt)/(1.1+.16*Math.sin(phase)),0,1);
@@ -86,8 +87,8 @@ export class SongBirds {
     if(far&&!b.forage)continue;
     const beat=t*(b.type==='dove'?26:43);
     const pulse=Math.max(0,Math.sin(t*(2.6+.51*Math.sin(phase))))**5;
-    const feeding=b.forage&&!u;
-    if(feeding){
+    const feeding=(b.forage||(b.onStone&&pose==="feed"))&&!u;
+    if(feeding&&b.forage){
       const hop=Math.max(0,Math.sin(t*3.1));
       pos.x+=.083*Math.sin(t*.76);pos.z+=.054*Math.cos(t*.91);
       pos.y=home.y+groundHeight(pos.x,pos.z)-groundHeight(home.x,home.z)+.017*hop**4;
@@ -96,7 +97,15 @@ export class SongBirds {
     b.chest.rotation.x=flight?.28:feeding?pulse*1.1:pose==='probe'?.62+.31*pulse:-.09+.07*Math.sin(t*1.53);
     head.rotation.y=flight?0:preen*2.23+.42*Math.sin(t*1.9+Math.sin(t*2.9));
     head.rotation.x=pose==='call'?-.39*pulse:.17*Math.sin(t*2)+preen*.38;
+    if(!u&&pose==='watch'){b.chest.rotation.x=-.54;head.rotation.x=.24+.1*Math.sin(t)}
+    if(!u&&pose==='rest'){b.chest.rotation.x=.08;head.rotation.y=.23*Math.sin(t*.8)}
+    if(!u&&pose==='call')b.chest.rotation.x=-.29-.15*pulse;
+    const stretch=pose==='stretch'&&!u?Math.max(0,Math.sin(t*.87))**2:0;
     for(const {pivot,fold,tip,s} of wings){
+      if(stretch>.02&&s===1){
+       fold.visible=false;pivot.visible=true;pivot.scale.x=stretch;
+       pivot.rotation.z=-.45*stretch;tip.rotation.z=-.55*stretch;continue;
+      }
       fold.visible=flight<.55;pivot.visible=flight>0;
       pivot.scale.x=Math.max(.01,flight);
       pivot.rotation.z=s*Math.sin(beat)*.74;

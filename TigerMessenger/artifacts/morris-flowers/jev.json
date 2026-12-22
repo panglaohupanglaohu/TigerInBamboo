@@ -1,0 +1,40 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "湖岸植物侧视扁平，按是否需增加几何分类",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 3,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 580,
+  "output": 90,
+  "cost_usd": 7e-05,
+  "errors": [],
+  "answered": 3
+ },
+ "decisions": {
+  "leaf": {
+   "choice": "keep",
+   "confidence": 0.48,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "head": {
+   "choice": "keep",
+   "confidence": 0.04,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "palette": {
+   "choice": "keep",
+   "confidence": 0.82,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

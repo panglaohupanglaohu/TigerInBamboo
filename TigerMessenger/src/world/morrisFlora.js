@@ -1,3 +1,4 @@
+import {plantStrawberryBower} from './morrisStrawberry.js';
 import * as T from 'three';
 import {styleMat} from '../style/materials.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -16,14 +17,11 @@ function flowerGeometry(kind=0){const p=[],ix=[],petals=kind===0?7:kind===1?11:8
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);return solidifySurface(g,.008);}
 /** Split an instanced set into spatial cells so three.js can frustum-cull each cell separately. */
 function chunkInstances(group,name,geo,mat,entries,cell=40,opts={}){const buckets=new Map();for(const e of entries){const key=Math.floor(e.x/cell)+','+Math.floor(e.z/cell);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(e);}const meshes=[];for(const list of buckets.values()){const m=new T.InstancedMesh(geo,mat,list.length);m.name=name;m.receiveShadow=true;m.castShadow=!!opts.cast;list.forEach((e,i)=>m.setMatrixAt(i,e.matrix));m.computeBoundingSphere();group.add(m);meshes.push(m);}return meshes;}
-// Grass as flat painted rosettes: one textured quad per clump instead of a curled blade mesh.
-// The shadow pool and the lobed outline are drawn with polar curves on a canvas, so the
-// outline is authored once and reused by every instance (no per-instance triangles).
-let rosetteTex=null;
+// One atlas per colourway. Each tile wraps a separate arching blade or bloom.
 const rosetteTexCache=new Map();
 function rosetteTexture(variant=0){
  if(rosetteTexCache.has(variant))return rosetteTexCache.get(variant);
- const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
  let seed=9137+variant*7919;const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
  // Morris tapestry verdure: dark acanthus blades with pale veins, then
  // red / ivory / gold blooms woven over them (target image 4).
@@ -31,22 +29,70 @@ function rosetteTexture(variant=0){
   g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale);
   const center=t=>({x:30*Math.sin(t*Math.PI*1.3),y:-170*t});
   const side=(t,sign)=>{const p=center(t),w=58*Math.pow(Math.sin(Math.PI*t),.7)*(.66+.34*Math.cos(t*Math.PI*11));return{x:p.x+sign*w,y:p.y+sign*7*Math.sin(t*Math.PI*2)};};
-  g.beginPath();g.moveTo(0,0);for(let j=1;j<=64;j++){const p=side(j/64,1);g.lineTo(p.x,p.y);}for(let j=63;j>=0;j--){const p=side(j/64,-1);g.lineTo(p.x,p.y);}g.closePath();g.fillStyle=shade;g.fill();g.strokeStyle='#1d2f22';g.lineWidth=3;g.stroke();
+  g.beginPath();g.moveTo(0,0);for(let j=1;j<=64;j++){const p=side(j/64,1);g.lineTo(p.x,p.y);}for(let j=63;j>=0;j--){const p=side(j/64,-1);g.lineTo(p.x,p.y);}g.closePath();g.fillStyle=shade;g.fill();g.strokeStyle='#15283c';g.lineWidth=3;g.stroke();
   g.beginPath();g.moveTo(0,0);for(let j=1;j<=28;j++){const p=center(j/28);g.lineTo(p.x,p.y);}g.strokeStyle=vein;g.lineWidth=3;g.stroke();
   for(let j=1;j<=5;j++)for(const sign of[-1,1]){const t=j/6,p=center(t-.05),q=side(t,sign);g.beginPath();g.moveTo(p.x,p.y);g.quadraticCurveTo(q.x*.6,p.y-10,q.x*.9,q.y);g.lineWidth=1.5;g.stroke();}
   g.restore();
  };
- const greens=[['#2c4630','#8f9a62'],['#3d5a36','#b3b07a'],['#56703f','#c9c08a'],['#6f8346','#d7cd94'],['#24402f','#7f9a6a']];
- for(let k=0;k<9;k++){const a=k/9*Math.PI*2+rnd()*.5,r=40+rnd()*60,[f,v]=greens[(k+variant)%greens.length];blade(256+Math.cos(a)*r*.5,256+Math.sin(a)*r*.5,a+Math.PI/2+(rnd()-.5)*.6,.8+rnd()*.5,f,v);}
+ const greens=[['#21344b','#6e8791'],['#355765','#8fa59e'],['#577675','#abae94'],['#788f81','#bfb59d'],['#192b44','#677e87']];
+ for(let i=0;i<8;i++){
+  const [f,v]=greens[(i+variant)%greens.length];
+  blade(128+256*(i%4),232+256*Math.floor(i/4),0,1.22,f,v);
+ }
  const flower=(x,y,r,petal,edge,heart,n=6)=>{g.save();g.translate(x,y);g.rotate(rnd()*6);for(let k=0;k<n;k++){g.save();g.rotate(k*Math.PI*2/n);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-r*.55,-r*.35,-r*.45,-r*1.05,0,-r);g.bezierCurveTo(r*.45,-r*1.05,r*.55,-r*.35,0,0);g.fillStyle=petal;g.fill();g.strokeStyle=edge;g.lineWidth=2;g.stroke();g.restore();}g.fillStyle=heart;g.beginPath();g.arc(0,0,r*.28,0,Math.PI*2);g.fill();g.restore();};
- const red=['#b8322a','#7a1c1a','#e2b04a'],ivory=['#f1e8d0','#8f8a6c','#d9a531'],gold=['#e0ad35','#8c6420','#a8461f'],coral=['#cf4a35','#86241c','#f0d9a0'];
+ const red=['#a84e59','#593442','#c1957f'],ivory=['#e1c6a8','#816063','#b89376'],gold=['#d19c89','#865964','#924e54'],coral=['#c07777','#70394b','#e7c7ab'];
  const mixes=[[red,red,ivory,gold],[ivory,ivory,red,gold],[gold,red,ivory,coral],[red,coral,ivory,red]][variant%4];
- const count=[7,8,7,8][variant%4];
- for(let k=0;k<count;k++){const a=rnd()*Math.PI*2,r=rnd()*165,[pc,ec,hc]=mixes[k%mixes.length];flower(256+Math.cos(a)*r,256+Math.sin(a)*r,22+rnd()*20,pc,ec,hc,pc===ivory[0]?10:6);}
- for(let k=0;k<10;k++){const a=rnd()*Math.PI*2,r=rnd()*180;g.fillStyle=k%3?'#a8302a':'#e9d9a8';g.beginPath();g.arc(256+Math.cos(a)*r,256+Math.sin(a)*r,4+rnd()*4,0,Math.PI*2);g.fill();}
+ for(let i=0;i<4;i++){
+  const [pc,ec,hc]=mixes[i];
+  flower(128+i*256,640,116,pc,ec,hc,pc===ivory[0]?10:6);
+ }
+ g.fillStyle='#486463';g.fillRect(0,768,256,256);
+ g.fillStyle='#b69a71';g.fillRect(256,768,256,256);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;rosetteTexCache.set(variant,tex);return tex;
 }
-function rosetteGeometry(){const d=new T.PlaneGeometry(2.5,2.5);d.rotateX(-Math.PI/2);d.translate(0,.03,0);return d;}
+function rosetteGeometry(variant=0,far=false){
+ const pos=[],uv=[],indices=[];
+ function patch(tile,n,m,point){
+  const start=pos.length/3;
+  for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+   const u=i/n,v=j/m;
+   pos.push(...point(u,v));
+   uv.push((tile%4+.01+.98*u)/4,1-(Math.floor(tile/4)+.99-.98*v)/4);
+   if(i<n&&j<m){
+    const a=start+j*(n+1)+i,b=a+n+1;
+    indices.push(a,a+1,b,b,a+1,b+1);
+   }
+  }
+ }
+ // Fold each blade along the midrib. Inner leaves stand above the outer skirt.
+ for(let i=0;i<10;i++){
+  const a=i*2.4+variant*.45,s=Math.sin(a),c=Math.cos(a);
+  const inner=i>=6,length=(inner?.68:1.12)+.13*Math.sin(3.7*i+variant);
+  const rise=(inner?.56:.24)+.09*Math.cos(i*1.7+variant);
+  patch(i%8,far?1:2,far?2:4,(u,v)=>{
+   const w=(u-.5)*length*.97,t=(v-.085)*1.16,r=t*length;
+   const y=rise*Math.sin(t*1.68)+.13*Math.sin(t*3.9)+(far?.04:Math.abs(w)*.36);
+   return [s*r+c*w,y,-c*r+s*w];
+  });
+ }
+ // Stagger the flower stalks, with a shallow cup and a separate pollen dome.
+ for(let i=0;i<5;i++){
+  const a=i*2.4+.67*variant,c=Math.cos(a),s=Math.sin(a);
+  const r=i===0?.11:.52+.19*Math.sin(i*1.9+variant);
+  const h=i===0?.8:.56+.13*Math.sin(a*3.7),radius=.15+.048*Math.cos(a+variant);
+  const x=r*s,z=-r*c;
+  if(!far)patch(12,4,1,(u,v)=>[x*(.56+.44*v)+.014*Math.cos(u*6.283),h*v,z*(.56+.44*v)+.014*Math.sin(u*6.283)]);
+  patch(8+i%4,far?1:4,far?1:4,(u,v)=>{
+   const w=2*u-1,t=2*v-1;
+   return [x+radius*w,h+radius*((far?.08:.47)*(w*w+t*t)+.31*(s*w+c*t)),z-radius*t];
+  });
+  if(!far)patch(13,6,1,(u,v)=>[x+radius*.29*(1-v)*Math.cos(u*6.283),h+radius*(.05+.22*v),z+radius*.29*(1-v)*Math.sin(u*6.283)]);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setIndex(indices);geo.computeVertexNormals();return geo;
+}
 function rosetteMaterial(variant=0){return styleMat('morris.flora.rosette','MeshStandardMaterial',{map:rosetteTexture(variant),alphaTest:.12,transparent:false,side:T.DoubleSide,roughness:.9});}
 export function createMorrisFlora({group,heightAt,pathDistance,random,linearScale=1,canPlant=()=>true}){
  const palette=[0xa93632,0xf2dfae,0xc35140,0xe8d3a0,0xc39743],flowerPoints=[],clumps=[],extent=19*linearScale;
@@ -60,24 +106,39 @@ export function createMorrisFlora({group,heightAt,pathDistance,random,linearScal
  const greens=new T.InstancedMesh(greenGeo,greenMat,flowerPoints.length);greens.name='morris-clustered-bloom-stems-and-lance-leaves';greens.receiveShadow=true;group.add(greens);
  flowerPoints.forEach((p,i)=>{dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();greens.setMatrixAt(i,dummy.matrix);});greens.computeBoundingSphere();
  for(let k=0;k<5;k++){const points=flowerPoints.filter(p=>p.kind===k),petalEntries=[],heartEntries=[];points.forEach((p)=>{dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();petalEntries.push({matrix:dummy.matrix.clone(),x:p.x,z:p.z});dummy.position.y+=.61*p.scale;dummy.scale.set(p.scale,p.scale*.6,p.scale);dummy.updateMatrix();heartEntries.push({matrix:dummy.matrix.clone(),x:p.x,z:p.z});});chunkInstances(group,'morris-cupped-rose-and-ivory-daisy-bouquets',flowerGeometry(k===0||k===2?0:k===1||k===3?1:2),styleMat('morris.flora.bouquet','MeshStandardMaterial',{color:palette[k],roughness:.78,side:T.DoubleSide}),petalEntries,40);chunkInstances(group,'morris-bouquet-heart-buds',new T.SphereGeometry(.07,4,3),styleMat('morris.flora.bouquet-heart-buds','MeshStandardMaterial',{color:k===0||k===2?0x55402a:0xc09843,roughness:.8}),heartEntries,40);}
- const leafGeo=rosetteGeometry(),leafPoints=[];
+ const leafPoints=[];
  const feeding=linearScale>1?[[-24,21.3],[39.3,27.1],[-8.8,37.8]]:[[-6,4],[5,1],[0,-7]];
- // Tapestry verdure carpet: a dense jittered lattice of painted motif cards.
+ // Tapestry verdure carpet: a dense jittered lattice of layered rosettes.
  for(let gx=-extent;gx<=extent;gx+=1.55)for(let gz=-extent;gz<=extent;gz+=1.55){const x=gx+(random()-.5)*1.3,z=gz+(random()-.5)*1.3;if(Math.hypot(x,z)>extent||!canPlant(x,z)||pathDistance(x,z)<1.9)continue;leafPoints.push([x,z,random()*6.28]);}
  leafPoints.push(...feeding.map(([x,z])=>[x,z,0]));
+ if(linearScale>1)plantStrawberryBower(group,leafPoints,heightAt,canPlant,pathDistance);
  const variants=[[],[],[],[]];
- for(const[x,z,yaw]of leafPoints){dummy.position.set(x,heightAt(x,z)+.02,z);const gx=(heightAt(x+.25,z)-heightAt(x-.25,z))/.5,gz=(heightAt(x,z+.25)-heightAt(x,z-.25))/.5;dummy.quaternion.setFromUnitVectors(V(0,1,0),V(-gx,1,-gz).normalize()).multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),yaw));const scale=.85+random()*.45;dummy.scale.set(scale,1,scale);dummy.updateMatrix();variants[Math.floor(random()*4)].push({matrix:dummy.matrix.clone(),x,z});}
- variants.forEach((entries,k)=>{const m=new T.InstancedMesh(leafGeo,rosetteMaterial(k),entries.length);m.name='morris-tapestry-verdure-cards-'+k;m.receiveShadow=true;entries.forEach((e,i)=>m.setMatrixAt(i,e.matrix));m.computeBoundingSphere();group.add(m);});
- // Raised blooms: one instanced head mesh (per-instance colour) + one stem mesh.
- const starPts=[];for(let k=0;k<10;k++){const a=k/10*Math.PI*2,r=k%2?.055:.15;starPts.push(new T.Vector2(Math.cos(a)*r,Math.sin(a)*r));}const headGeo=new T.ShapeGeometry(new T.Shape(starPts),1);headGeo.rotateX(-Math.PI/2+.3);const stemG=new T.PlaneGeometry(.03,1);stemG.translate(0,.5,0);
- const bloomPts=[];for(const[x,z]of leafPoints){const n=random()<.5?1:2;for(let j=0;j<n;j++){const xx=x+(random()-.5)*1.6,zz=z+(random()-.5)*1.6;if(!canPlant(xx,zz)||pathDistance(xx,zz)<1.7)continue;bloomPts.push([xx,zz,.22+random()*.4]);}}
- const bloomColors=[0xb8322a,0xb8322a,0xcf4a35,0xf1e8d0,0xf1e8d0,0xe0ad35,0xd8b54a];
+ for(const[x,z,yaw]of leafPoints){dummy.position.set(x,heightAt(x,z)+.02,z);const gx=(heightAt(x+.25,z)-heightAt(x-.25,z))/.5,gz=(heightAt(x,z+.25)-heightAt(x,z-.25))/.5;dummy.quaternion.setFromUnitVectors(V(0,1,0),V(-gx,1,-gz).normalize()).multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),yaw));const scale=.85+random()*.45;dummy.scale.set(scale,scale*(.92+.18*Math.sin(x*.83+z*.44)),scale);dummy.updateMatrix();variants[Math.floor(random()*4)].push({matrix:dummy.matrix.clone(),x,z});}
+ // Keep the same atlas and planting matrices at distance, omit subpixel stems.
+ variants.forEach((entries,k)=>{
+  const farGeo=rosetteGeometry(k,true);
+  const cells=chunkInstances(group,'morris-tapestry-verdure-rosettes-'+k,rosetteGeometry(k),rosetteMaterial(k),entries,20);
+  for(const cell of cells){
+   const lod=new T.LOD(),centre=cell.boundingSphere.center;
+   lod.position.copy(centre);
+   const distant=new T.InstancedMesh(farGeo,cell.material,cell.count);
+   distant.instanceMatrix=cell.instanceMatrix;
+   distant.receiveShadow=true;
+   distant.name='morris-flower-distance-'+k;
+   cell.position.copy(centre).negate();distant.position.copy(cell.position);
+   lod.addLevel(cell,0);lod.addLevel(distant,42,.1);group.add(lod);
+  }
+ });
+ // Raised buds keep the existing per-instance colours and placement.
+ const headGeo=new T.SphereGeometry(.047,6,4).scale(1,1.24,1);
+ const stemG=new T.CylinderGeometry(.009,.016,1,4);stemG.translate(0,.5,0);
+ const bloomPts=[];for(const[x,z]of leafPoints){const n=random()<.5?1:2;for(let j=0;j<n;j++){const xx=x+(random()-.5)*1.6,zz=z+(random()-.5)*1.6;if(!canPlant(xx,zz)||pathDistance(xx,zz)<1.7)continue;bloomPts.push([xx,zz,.42+random()*.52]);}}
+ const bloomColors=[0xa84e59,0xa84e59,0xc07777,0xe1c6a8,0xe1c6a8,0xd19c89,0xc58f83];
  const heads=new T.InstancedMesh(headGeo,styleMat('morris.flora.heads','MeshStandardMaterial',{roughness:.75,side:T.DoubleSide}),bloomPts.length),stems=new T.InstancedMesh(stemG,styleMat('morris.flora.stems','MeshStandardMaterial',{color:0x3b5a33,roughness:.9,side:T.DoubleSide}),bloomPts.length),bc=new T.Color();
  heads.name='morris-tapestry-raised-blooms';stems.name='morris-tapestry-bloom-stems';
  bloomPts.forEach(([x,z,h],i)=>{const y=heightAt(x,z);dummy.quaternion.identity();dummy.rotation.set(0,random()*6.28,0);dummy.position.set(x,y,z);dummy.scale.set(1,h,1);dummy.updateMatrix();stems.setMatrixAt(i,dummy.matrix);dummy.position.set(x,y+h,z);const s=.8+random()*.6;dummy.scale.set(s,s,s);dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix);heads.setColorAt(i,bc.set(bloomColors[Math.floor(random()*bloomColors.length)]));});
  heads.computeBoundingSphere();stems.computeBoundingSphere();group.add(heads,stems);
- const acanthusEntries=variants.flat();
- return{flowerCount:flowerPoints.length,bouquetClumps:clumps.length,acanthusClumps:leafPoints.length,feeding,revision:'tapestry-verdure-r5-20261030',raisedBlooms:bloomPts.length,leafCardsPerClump:1,previousLeafCardsPerClump:6,textureSize:512,leafSolidThickness:0,petalSolidThickness:.008};
+ return{flowerCount:flowerPoints.length,bouquetClumps:clumps.length,acanthusClumps:leafPoints.length,feeding,revision:'layered-verdure-r6',raisedBlooms:5*leafPoints.length,raisedBuds:bloomPts.length,leafCardsPerClump:0,curvedLeavesPerClump:10,textureSize:1024,leafSolidThickness:0,petalSolidThickness:0};
 }
 
 /** Sparse climbing roses on solid facade strips; the gate opening stays clear. */
@@ -116,7 +177,7 @@ export function addPlaneTreeUnderstory({group,trees,heightAt,random}){
    else q.setFromAxisAngle(V(0,1,0),random()*6.28);
    const sc=.85+random()*.35,m=new T.Matrix4().compose(V(x,y,z),q,V(sc,sc,sc));
    buckets[tier.key].push({matrix:m,x,z});}}); });
- // Standing black-backed discs removed (tapestry pass r5): the plane-tree understory is woven verdure cards + companion hollyhocks.
+ // Standing black-backed discs removed (tapestry pass r5): the plane-tree understory is arched rosettes + companion hollyhocks.
  chunkInstances(group,'morris-plane-understory-lower-red-rosettes',rosetteGeometry(),rosetteMaterial(0),[...buckets.lower,...buckets.middle.map(e=>({...e,matrix:e.matrix.clone().multiply(new T.Matrix4().makeTranslation(0,-0.0,0))}))].map(e=>{const p=new T.Vector3(),q=new T.Quaternion(),sc=new T.Vector3();e.matrix.decompose(p,q,sc);p.y=heightAt(p.x,p.z)+.03;return{...e,matrix:new T.Matrix4().compose(p,new T.Quaternion().setFromAxisAngle(V(0,1,0),random()*6.28),sc)};}),40,{cast:false});
  return{lower:buckets.lower.length,middle:buckets.middle.length,upper:0};
 }

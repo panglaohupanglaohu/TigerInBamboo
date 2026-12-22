@@ -7,6 +7,7 @@ p.on("console",m=>{if(m.type()==="error")console.log(m.text().slice(0,300))});
 p.on('pageerror',e=>console.log(e.message));
 await p.goto('http://localhost:8931/'+(process.argv[2]||'')+'tiger.html?scroll=1',{waitUntil:'domcontentloaded'});
 await p.waitForFunction(()=>window.__dbg?.birds,null,{timeout:12000});
+await p.evaluate(()=>__dbg.engine.command({type:"jump",hour:11}));
 console.log(await p.evaluate(async()=>{
  const T=await import('/assets/vendor/three/three.module.js');
  const {birds,grove}=__dbg,{scroll:s}=birds;
@@ -16,9 +17,26 @@ console.log(await p.evaluate(async()=>{
  if(new Set(a.map(v=>v.join())).size!==97||!a.flat().every(Number.isFinite))throw Error(key);
  }
  if(heights[0]<=s.bambooHeight||Math.abs(s.plum.userData.initialScale*4.1/(1.1*s.bambooHeight)-2/3)>1e-6||!s.stone)throw Error("bank");
+ const platform=[...s.sites.values()].filter(b=>b.onStone);
+ const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+ if(s.stone!==__dbg.env._mainStone||platform.length!==58)throw Error('platform count '+platform.length);
+ for(const {home} of platform){
+  ray.ray.origin.copy(home);ray.ray.origin.y+=5;
+  const hit=ray.intersectObject(s.stone,false)[0];
+  if(!hit||hit.point.distanceTo(home)>.001)throw Error('off platform');
+ }
+ const summit=['BQ054','BQ047'].map(id=>s.sites.get(id).home.y);
+ const low=['BQ062','BQ063','BQ064'].map(id=>s.sites.get(id).home.y);
+ if(Math.min(...summit)-Math.max(...low)<1)throw Error('summit clearance');
+ const height=z=>{
+  ray.ray.origin.set(s.centre.x,10,z);
+  return ray.intersectObject(s.stone,false)[0].point.y;
+ };
+ if(height(0)<=height(4))throw Error('slope');
+ console.log('platform',platform.length);
  const span=s.pine.userData.rootCentre.clone().sub(s.plum.userData.rootCentre);
  if(Math.hypot(span.x,span.z)>1.1||Math.abs(s.plum.rotation.y-s.yaw+.19-Math.PI/3-Math.PI/2)>1e-6)throw Error('placement');
- return [span,heights,s.bambooHeight,s.centre,grove.bamboos.length,s.pine.userData.foot,s.plum.userData.foot];
+ return [platform.length,span,heights,s.bambooHeight,s.centre,grove.bamboos.length,s.pine.userData.foot,s.plum.userData.foot];
 }));
 await p.addStyleTag({content:'body > *:not(canvas){visibility:hidden}'});
 for(const [i,key] of ['scroll','scroll','scroll','scroll','pine','plum','panorama'].entries()){

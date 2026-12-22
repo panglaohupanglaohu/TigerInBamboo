@@ -6,7 +6,7 @@ import {mergeStaticGroup} from './geometryMerge.js';
 export const MOON_LAKE_GARDEN_SITES=Object.freeze([
  Object.freeze({id:2,role:'lean',x:-14.5,z:-4.5,yaw:0}),
  Object.freeze({id:4,role:'spread',x:0,z:-8.5,yaw:.05}),
- Object.freeze({id:5,role:'windswept',x:-9,z:7.5,yaw:0}),
+ Object.freeze({id:5,role:'windswept',x:-6.6,z:5.6,yaw:Math.PI/3,scale:2}),
  Object.freeze({id:6,role:'arching',x:7.5,z:8,yaw:.15})
 ]);
 
@@ -23,10 +23,14 @@ export function createMoonLakeGarden(lakeGroup,{planetRadius=160,surfaceHeightAt
  const trees=[],colliders=[],owners=[],plantings=[];
  for(const s of sites){
   const y=height(s.x,s.z);
+  const scale=s.scale??1,c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
+  // Sample in lake coordinates, return elevation in the unscaled pine frame.
+  const soil=(x,z)=>((height(s.x+scale*(c*x+sn*z),s.z+scale*(c*z-sn*x))??y)-y)/scale;
   const model=s.role==='windswept'&&y!==null
-    ?createCreekPine((x,z)=>(height(s.x+x,s.z+z)??y)-y)
+    ?createCreekPine(soil)
     :createMoonLakeCompanionPine({role:s.role});
-  const radius=model.report.rootRadius;
+  const radius=model.report.rootRadius*scale;
+  model.group.scale.setScalar(scale);
   const probes=[[s.x,s.z],[s.x+radius,s.z],[s.x-radius,s.z],[s.x,s.z+radius],[s.x,s.z-radius]].map(([x,z])=>height(x,z));
   const pathGap=Math.hypot(s.x,s.z)-radius-4.7;
   if(y===null||probes.some(p=>p===null)||Math.max(...probes)-Math.min(...probes)>.65||pathGap<.7){report.rejected.push({id:s.id,reason:'missing/steep support or root intrudes ring',probes,pathGap});model.dispose();continue;}

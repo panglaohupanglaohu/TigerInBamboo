@@ -66,25 +66,50 @@ function buildBaiqinStones(parent,centre,grove){
   mesh.position.set(x,gy-minY-sy*.22,z);
   mesh.castShadow=mesh.receiveShadow=true;
   group.add(mesh);
-  mesh.updateWorldMatrix(true,false);
-  const topVerts=[];
-  const wp=new T.Vector3();
-  for(let i=0;i<pos.count;i++){
-   wp.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
-   topVerts.push(wp.clone());
-  }
-  const maxY=Math.max(...topVerts.map(v=>v.y));
-  const plateau=topVerts.filter(v=>v.y>=maxY-Math.max(.08,sy*.18));
-  const perchPts=[];
-  const sorted=[...plateau].sort((a,b)=>b.y-a.y);
-  for(const v of sorted){
-   if(perchPts.every(p=>p.distanceToSquared(v)>.045))perchPts.push(v.clone());
-   if(perchPts.length>=3)break;
-  }
-  if(!perchPts.length)perchPts.push(new T.Vector3(x,maxY,z));
-  stones.push({mesh,center:new T.Vector3(x,gy,z),radius:Math.max(sx,sz),perchPts});
+  stones.push({mesh,center:new T.Vector3(x,gy,z),radius:Math.max(sx,sz)});
  }
  return stones;
+}
+
+// Sample the actual upper faces, rejecting steep rims and discontinuities.
+function platformSeats(stone){
+ if(!stone)return [];
+ stone.updateWorldMatrix(true,false);
+ const box=new T.Box3().setFromObject(stone,true),mid=box.getCenter(new T.Vector3());
+ const terrace=stone.geometry.userData.baiqinTerrace;
+ const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+ function top(x,z){
+  ray.ray.origin.set(x,box.max.y+1,z);
+  const hit=ray.intersectObject(stone,false)[0];
+  if(hit&&hit.point.y>(terrace?terrace.base-1.37:box.max.y-.86)&&hit.face.normal.clone().transformDirection(stone.matrixWorld).y>.83)return hit.point;
+ }
+ const seats=[],rand=makeRandom(705);
+ // Leave a winding strip of exposed stone through the middle. Compact
+ // sparrow groups, then smaller gatherings and solitary edge perches.
+ const groups=[
+  [.92,-.51,1,.52,.04,.04],[1.03,.23,1,.52,.04,.04],
+  [.65,1.91,1,.54,.24,.18],[.12,2.27,1,.54,.24,.2],[-.55,1.58,1,.55,.25,.21],
+  [.24,-1.98,2,.5,.64,.38],[-1.03,-.62,3,.46,.63,.45],
+  [-1.94,-1.18,16,.31,1.02,.69],[-1.96,.48,10,.32,.89,.53],
+  [1.65,-1.96,7,.34,.74,.42],[1.91,1.87,5,.34,.69,.48],
+  [-1.15,2.07,5,.34,.59,.48],[.16,-2.65,3,.37,.56,.44],
+  [-.94,-1.82,2,.35,.37,.39]
+ ];
+ const spacing=[];
+ for(const [dx,dz,count,gap,rx,rz] of groups){
+  let placed=0;
+  for(let i=0;i<650&&placed<count;i++){
+   const a=rand()*Math.PI*2,r=Math.sqrt(rand())*(1+Math.max(0,i-130)*.005);
+   const x=mid.x+dx+Math.sin(a)*rx*r,z=mid.z+dz+Math.cos(a)*rz*r;
+   if(seats.some((q,j)=>Math.hypot(q.x-x,q.z-z)<Math.max(gap,spacing[j])))continue;
+   const p=top(x,z);
+   if(!p)continue;
+   if([[.14,0],[-.14,0],[0,.14],[0,-.14]].every(([u,v])=>Math.abs(top(x+u,z+v)?.y-p.y)<.085)){
+    seats.push(p);spacing.push(gap);placed++;
+   }
+  }
+ }
+ return seats;
 }
 
 // A single permanent habitat. Camera presets only read its coordinates.
@@ -105,7 +130,7 @@ export function buildScroll(parent,grove,rocks=[]){
  const plumFoot=pine.root.userData.rootCentre.clone().add(new T.Vector3(.28,0,1.04));
  const plum=riverTree(parent,false,plumFoot,yaw-.19+Math.PI/3+Math.PI/2,bambooHeight*1.1*(2/3));
  const smallStones=buildBaiqinStones(parent,centre,grove);
- const rockPerches=smallStones.flatMap(s=>s.perchPts.map(pt=>({pt,stone:s})));
+ const rockPerches=platformSeats(stone);
 
  const slots=[pine,plum].flatMap(tree=>tree.seats.map((home,i)=>({home,away:tree.refuge[i]})));
  const refuge=slots.map(s=>s.away);
@@ -123,11 +148,18 @@ export function buildScroll(parent,grove,rocks=[]){
  });
  function grow(t){for(const update of growth)update(t)}
  const sites=new Map(),ground=[];
- // 按《三友百禽图》画幅层次分派：上中段入松梅枝头，下段（y>=1450）落新设小石与近景溪畔雪地觅食
+ // 按《三友百禽图》画幅层次分派：上中段入松梅枝头，下段（y>=1450）优先落在主石平台
  slots.sort((a,b)=>b.home.y-a.home.y);
  let rockCursor=0,forageCursor=0;
+ const accents=new Map([
+  ['BQ054',[0,'watch',.32]],['BQ047',[1,'rest',.06]],
+  ['BQ062',[2,'call',.32]],['BQ063',[3,'preen',2.7]],['BQ064',[4,'stretch',-.3]],
+  ['BQ012',[5,'look',.35]],['BQ097',[6,'probe',2.98]],
+  ['BQ091',[7,'probe',3.3]],['BQ092',[8,'look',-.36]],['BQ022',[9,'preen',.24]]
+ ]);
+ const remaining=rockPerches.slice(accents.size);
  const forageAnchors=[
-  new T.Vector3(-4.2,0,-3.6),new T.Vector3(-2.8,0,-1.8),new T.Vector3(3.8,0,-2.6)
+  at(-4,0,-3),at(4,0,-3),at(-5,0,1)
  ];
  for(const [id,type,x,y,pose] of [...register].sort((a,b)=>Number(a[1]==="rock"||a[3]>=1450)-Number(b[1]==="rock"||b[3]>=1450)||a[3]-b[3])){
   const isLower=y>=1450||type==="rock"||type==="hwamei";
@@ -142,16 +174,15 @@ export function buildScroll(parent,grove,rocks=[]){
    for(const s of slots)refuge.push(s.home);
    allocated=true;
   }
-  while(rockCursor<rockPerches.length){
-   const p=rockPerches[rockCursor].pt;
-   if(p.y>=supportHeight(p.x,p.z)-.01&&![...sites.values()].some(s=>s.home.distanceToSquared(p)<.17))break;
-   rockCursor++;
-  }
-  if(pose!=="feed"&&rockCursor<rockPerches.length&&[...sites.values()].filter(s=>s.onStone).length<13){
-   const rp=rockPerches[rockCursor++];
-   const away=refuge.pop();
-   sites.set(id,{home:rp.pt.clone(),away,forage:false,onStone:true});
-   continue;
+  if(rockCursor<rockPerches.length){
+   const accent=accents.get(id);
+   const home=accent?rockPerches[accent[0]]:remaining.shift();
+   if(home){
+    rockCursor++;
+    sites.set(id,{home,away:refuge.pop(),forage:false,onStone:true,
+     action:accent?.[1]??(type==='sparrow'&&rockCursor%3?'feed':pose),heading:accent?.[2]});
+    continue;
+   }
   }
   const anchor=forageAnchors[Math.floor(forageCursor/7)%forageAnchors.length];
   forageCursor++;
@@ -171,12 +202,12 @@ export function buildScroll(parent,grove,rocks=[]){
   sites.set(id,{home,away:refuge.pop(),forage:home.y-groundHeight(home.x,home.z)<.08});
  }
  function frame(preset,index,camera,eye,look){
-  if(preset==="scroll"&&index===3){
-   const group=[...sites.values()].filter(s=>s.forage).slice(0,7);
+  if(preset==="scroll"&&index===3&&rockCursor){
+   const group=[...sites.values()].filter(s=>s.onStone);
    look.set(0,0,0);
    for(const b of group)look.add(b.home);
-   look.multiplyScalar(1/group.length);look.y+=.14;
-   eye.copy(look).add(new T.Vector3(.5,1.32,2.4));
+   look.multiplyScalar(1/group.length);look.y+=.47;
+   eye.copy(look).add(new T.Vector3(-6.6,2.55,-.64).multiplyScalar(Math.max(1,1.6/camera.aspect)));
    return;
   }
   const views=[[-2,7.4,1,21,6],[-6,11,0,10,2],[-3,7,-4,8,2],[0,3.2,0,5,4]];

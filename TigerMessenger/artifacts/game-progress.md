@@ -2532,3 +2532,12 @@ MorrisTownStage 裁去反射到水面上方的水下基座。隔离浏览器无�
 
 ### 月湖溪涧松
 原配松 5 号位替换，原根部碰撞半径 1.55，月湖检查增加溪涧松机位。隔离浏览器读得该树 6 个网格，月湖组单独取景见 artifacts/moon-creek/verify.cjs。全场截图改前改后均出现纯色，完整游戏遮挡和行走仍待确认。JEV 两项调用见同目录 jev.json。threejs-game-director 指定路径缺失，未加载。下一步核查整场渲染与植被遮挡。
+
+### 莫西斯湖立体花带
+src/world/morrisFlora.js 已接本地源码入口。使用 vegetation-artist 的植株层次和远景简化方法。JEV 三项均未达阈值，保留回执，依据浏览器对照判断。node tests/morris-flowers.mjs --before 和无参数版在隔离 Chrome 调用实际岛屿生成器，同机位同光照各 1444 丛，含树下与远景网格的有限值检查。截图见 artifacts/morris-flowers。下一步在整游戏骑行镜头复核远近切换和帧耗。未重打发布包。
+
+### 草莓与双鸟
+morrisStrawberry.js 在莫西斯岛合格岸地放置单组静态花鸟。tests/morris-flowers.mjs 隔离 Chrome 岛屿生成器验证几何，位置约 (-0.115,3.765,54.989)，正侧视图在 artifacts/morris-flowers/front.png 和 side.png。JEV 四项一项达到阈值，实景检查后调整了双鸟前后位置与藤蔓。尚未复测全游戏帧率，未重打发布包。
+
+### 月湖临水溪涧松
+原第 5 株朝向和尺寸调整，实测局部坐标 (-7.921,-0.360,3.349)，根区半径 3.1，环路外净距 0.8。JEV 命中两条既有缓存。借用项目 vendor loader 跑 tests/world/moonLakeSceneGarden.test.mjs 四项通过。原测试夹具缺少当前场景要求的 shore，已补真岸线。完整画布截取仅见青色，改用 artifacts/moon-creek/verify.cjs 单独渲染已加载的月湖组，未验证全场遮挡与步行。后续核实完整游戏镜头。

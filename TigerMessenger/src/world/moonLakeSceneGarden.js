@@ -25,11 +25,17 @@ export function installMoonLakeSceneGarden({lake,hills,platforms=[],trackCurves=
  const occupied=[...colliders];if(lake.ancientPine)occupied.push({position:lake.ancientPine.getWorldPosition(new T.Vector3()),radius:1.1});
  const chosen=[],relocations=[];
  for(const site of MOON_LAKE_GARDEN_SITES){let selected=null;
+  const radius=site.role==='windswept'?1.55*site.scale:1.2;
   const offsets=[[0,0],[-2,0],[2,0],[0,-2],[0,2],[-3,-3],[-3,3],[3,-3],[3,3],[-5,0],[0,-5],[5,0],[0,5],[-6,-4],[6,-4]];
-  for(const[dx,dz]of offsets){const x=site.x+dx,z=site.z+dz;if(Math.hypot(x,z)<6.7||chosen.some(s=>Math.hypot(s.x-x,s.z-z)<4))continue;
-   const samples=[[x,z],[x+1.2,z],[x-1.2,z],[x,z+1.2],[x,z-1.2]].map(([a,b])=>surfaceHeightAt(a,b));if(samples.some(y=>y===null)||Math.max(...samples)-Math.min(...samples)>.65)continue;
+  if(site.role==='windswept'){
+   for(const r of [8.6,8.9,9.3,9.8])for(const angle of [.3,-.3,.6,-.6,.9,-.9,1.2,-1.2])
+    offsets.push([-r*Math.cos(.7+angle)-site.x,r*Math.sin(.7+angle)-site.z]);
+   offsets.sort(([a,b],[c,d])=>Math.hypot(site.x+a,site.z+b)-Math.hypot(site.x+c,site.z+d));
+  }
+  for(const[dx,dz]of offsets){const x=site.x+dx,z=site.z+dz;if(Math.hypot(x,z)<Math.max(6.7,radius+5.4)||chosen.some(s=>Math.hypot(s.x-x,s.z-z)<Math.max(4,1.55*(s.scale??1)+radius)))continue;
+   const samples=[[x,z],[x+radius,z],[x-radius,z],[x,z+radius],[x,z-radius]].map(([a,b])=>surfaceHeightAt(a,b));if(samples.some(y=>y===null)||Math.max(...samples)-Math.min(...samples)>.65)continue;
    const world=lake.group.localToWorld(new T.Vector3(x,samples[0],z));
-   if(occupied.some(c=>{const delta=world.clone().sub(c.position),h=delta.dot(up);return Math.abs(h)<6&&delta.addScaledVector(up,-h).length()<(c.radius??.6)+1.55;}))continue;
+   if(occupied.some(c=>{const delta=world.clone().sub(c.position),h=delta.dot(up);return Math.abs(h)<6&&delta.addScaledVector(up,-h).length()<(c.radius??.6)+Math.max(1.55,radius);}))continue;
    selected={...site,x,z};break;
   }
   if(selected){chosen.push(selected);relocations.push({id:site.id,requested:[site.x,site.z],placed:[selected.x,selected.z],existingSceneChanged:false});}
