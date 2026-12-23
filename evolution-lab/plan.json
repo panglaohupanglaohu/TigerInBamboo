@@ -2594,9 +2594,29 @@
       ],
       "diagnosed_by": "qwen4-35b-a3b-ultra + user steer t5/t6"
     },
+    "old-pine": {
+      "name": "苍松",
+      "summary": "溪畔古松的主干、鳞皮、枝托和松针。保留树形与禽鸟栖位。",
+      "first_generation": null,
+      "files": [
+        "frontend/js/aviary/oldPine.js"
+      ],
+      "roadmap": [],
+      "issues": []
+    },
+    "old-plum": {
+      "name": "老梅",
+      "summary": "墨色老干、上扬新枝与四季白梅。保留倾角与禽鸟栖位。",
+      "first_generation": null,
+      "files": [
+        "frontend/js/aviary/oldPlum.js"
+      ],
+      "roadmap": [],
+      "issues": []
+    },
     "baiqin": {
-      "name": "三友百禽（天上丹顶鹤·百禽）",
-      "summary": "songBirds/aviary 中的《三友百禽》百禽与两只盘旋丹顶鹤。",
+      "name": "三友百禽 · 鸟群",
+      "summary": "百禽图录 97 只、鹌鹑 1 只和丹顶鹤 2 只。各个体可从上方列表进入实景。",
       "first_generation": null,
       "files": [
         "frontend/js/aviary/legacy.js",

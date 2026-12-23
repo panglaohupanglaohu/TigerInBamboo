@@ -1,3 +1,4 @@
+import {Box3} from '../../assets/vendor/three/three.module.js';
 import {makeRandom} from '../environment.js';
 
 // Each bird retains one exclusive perch. Only swap reservations while both
@@ -10,12 +11,7 @@ export class TerraceFlights {
   const stone=scroll.stone;
   // The raised crown changes with the terrace. Measure it after rotation.
   if(stone?.geometry.userData.baiqinTerrace){
-   const pos=stone.geometry.attributes.position;
-   stone.updateWorldMatrix(true,false);
-   const point=stone.position.clone();
-   let peak=-Infinity;
-   for(let i=0;i<pos.count;i++)peak=Math.max(peak,point.fromBufferAttribute(pos,i).applyMatrix4(stone.matrixWorld).y);
-   this.clearance=peak+.55;
+   this.clearance=new Box3().setFromObject(stone,true).max.y+.55;
   }
   this.next=1.3;
   this.wave=0;

@@ -4,6 +4,7 @@ import * as T from "../assets/vendor/three/three.module.js";
 import {groundHeight} from "./environment.js";
 import {register} from "../assets/baiqin/register.js";
 import {types,buildBird,joint} from "./aviary/model.js";
+import {residents} from "./aviary/catalog.js";
 import {crane} from "./aviary/crane.js";
 import {bird} from "./aviary/legacy.js";
 export const PLUM_SCALE=true;
@@ -38,10 +39,10 @@ export class SongBirds {
     return Object.assign(b,{id,type,home,away,pose:action??pose,forage,onStone:!!onStone,phase:i*2.399,travel:0,angle:onStone?(heading??i*2.39996):this.scroll.yaw+(i%2?1:-1)*(1.12+.32*Math.sin(i))});
   });
   // Keep earlier species available outside the painting register.
-  for(let i=0;i<3;i++){
-    const b=i?crane(habitat):bird(habitat,3);
+  for(const [i,{id}] of residents.entries()){
+    const b=id==="quail"?bird(habitat,3):crane(habitat);
     if(PLUM_SCALE&&!i)b.root.scale.multiplyScalar(1.55); // 鹌鹑体长约 5 朵梅花
-    this.flock.push({...b,phase:i-1,id:i?'crane'+i:'quail'});
+    this.flock.push({...b,phase:i-1,id});
   }
   const priority=['BQ091','BQ093','BQ065','BQ011','BQ013','BQ004','BQ062','BQ019','BQ054','BQ002','BQ017','BQ018','BQ041','BQ045','BQ048'];
   this.views=[...new Set([...priority,...this.flock.map(b=>b.id)])].map(id=>this.flock.find(b=>b.id===id));

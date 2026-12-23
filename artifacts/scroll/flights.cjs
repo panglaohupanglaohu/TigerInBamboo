@@ -27,7 +27,7 @@ for(let i=0;i<1200;i++){
    away++;
    if(b.travel===1)continue;
    ray.ray.origin.copy(pos).setY(20);
-   const h=ray.intersectObject(s.stone,false)[0];
+   const h=ray.intersectObject(s.stone,true)[0];
    if(h&&h.point.y>pos.y+.002)hits++;
   }
  }

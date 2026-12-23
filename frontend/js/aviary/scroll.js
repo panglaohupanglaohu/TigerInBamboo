@@ -78,14 +78,15 @@ const SCROLL_SLOPE_SEAT_FALLBACK=true;
 const SCROLL_STONE_SEATS=58;
 function platformSeats(stone,minNormalY=.83){
  if(!stone)return [];
- stone.updateWorldMatrix(true,false);
+ stone.updateWorldMatrix(true,true);
  const box=new T.Box3().setFromObject(stone,true),mid=box.getCenter(new T.Vector3());
  const terrace=stone.geometry.userData.baiqinTerrace;
+ const normalMatrix=new T.Matrix3();
  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
  function top(x,z){
   ray.ray.origin.set(x,box.max.y+1,z);
-  const hit=ray.intersectObject(stone,false)[0];
-  if(hit&&hit.point.y>(terrace?terrace.base-1.37:box.max.y-.86)&&hit.face.normal.clone().transformDirection(stone.matrixWorld).y>minNormalY)return hit.point;
+  const hit=ray.intersectObject(stone,true)[0];
+  if(hit&&hit.point.y>(terrace?terrace.base-1.37:box.max.y-.86)&&hit.face.normal.clone().applyNormalMatrix(normalMatrix.getNormalMatrix(hit.object.matrixWorld)).y>minNormalY)return hit.point;
  }
  const seats=[],rand=makeRandom(705);
  // Leave a winding strip of exposed stone through the middle. Compact

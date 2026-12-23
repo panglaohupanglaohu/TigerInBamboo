@@ -17,7 +17,7 @@ const arms=[
 ];
 const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:1});
 bark.onBeforeCompile=s=>{
- s.vertexShader="varying vec3 pineP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\npineP=position;");
+ s.vertexShader="attribute vec3 barkCoord; varying vec3 pineP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\npineP=barkCoord;");
  s.fragmentShader=`
  varying vec3 pineP;
  vec3 seedP(vec3 p){
@@ -26,7 +26,10 @@ bark.onBeforeCompile=s=>{
    return fract((p.xxy+p.yxx)*p.zyx);
  }
  `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
- vec3 cell=pineP*vec3(21.,16.,21.)+.07*sin(pineP.yzx*123.);
+ // Coordinates follow the bent stem; wrap the circumference without a UV seam.
+ vec3 grain=pineP*vec3(46.,21.,46.);
+ float weather=sin(grain.x*.7+grain.y)*cos(grain.z*.63-grain.y*.4);
+ vec3 cell=grain+.16*sin(grain.yzx*2.3)+.065*sin(grain.zxy*7.3)+.023*sin(grain*23.)+.17*weather;
  vec3 f=fract(cell);
  float d1=5.,d2=5.,shade=0.;
  for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
@@ -36,9 +39,28 @@ bark.onBeforeCompile=s=>{
    float d=dot(v,v);
    if(d<d1){d2=d1;d1=d;shade=r.x;}else d2=min(d2,d);
  }
- float ridge=smoothstep(.008,.125,d2-d1);
- float fleck=seedP(floor(pineP*240.)).x;
- diffuseColor.rgb*=(.36+.68*ridge)*(.72+.56*shade)*(.8+.35*fleck);
+ float widthP=length(fwidth(grain));
+ float closeP=1.-smoothstep(.14,.65,widthP);
+ float edgeP=d2-d1;
+ float ridge=smoothstep(.009,.10+shade*.14,edgeP);
+ float rim=smoothstep(.09,.21,edgeP)*(1.-smoothstep(.21,.35,edgeP));
+ float groove=abs(sin(11.*grain.x+8.*grain.z+weather*3.+sin(grain.y*2.)));
+ float splitP=(1.-smoothstep(.035,.23,groove))*smoothstep(-.3,.6,weather);
+ float fleck=seedP(floor(pineP*380.)).x;
+ float flake=sin(grain.y*16.+7.*weather+sin(grain.x*13.))*sin(grain.z*9.+grain.x*11.);
+ float lichen=smoothstep(.66,.94,weather*.76+fleck*.39+.08*flake);
+ float relief=(ridge*.68+rim*.12+.14*shade-.21*splitP+.13*fleck+.05*flake)*closeP;
+ vec3 plate=mix(vec3(.38,.29,.25),vec3(1.12,.95,.76),shade);
+ plate*=.85+.15*weather+closeP*(.29*rim-.32*splitP+.47*(fleck-.5)+.13*flake);
+ plate=mix(plate,vec3(.54,.83,.87),.65*lichen);
+ diffuseColor.rgb*=mix(vec3(.68,.6,.51),mix(vec3(.115,.093,.088),plate,ridge),closeP);
+ `).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+ // Surface gradient from the same cracks, so the lifted scales respond to light.
+ vec3 dxP=dFdx(-vViewPosition),dyP=dFdy(-vViewPosition);
+ vec3 rxP=cross(dyP,normal),ryP=cross(normal,dxP);
+ float detP=dot(dxP,rxP);
+ vec3 gradP=rxP*dFdx(relief)+ryP*dFdy(relief);
+ normal=normalize(normal-.012*sign(detP)*gradP/max(abs(detP),1.e-8));
  `);
 };
 const leafMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -58,17 +80,22 @@ export function oldPine(root,index){
  path[1].y+=lift;path[2].y+=lift*.68;
  const seats=[],refuge=[],tufts=[];
  function stem(points,r0,r1,color){
-  const curve=new T.CatmullRomCurve3(points),sides=r0>.05?14:7,n=points.length*5;
+  const curve=new T.CatmullRomCurve3(points),sides=r0>.05?24:7,n=points.length*(r0>.05?8:5);
   const g=new T.TubeGeometry(curve,n,1,sides,false),pos=g.attributes.position;
+  const barkCoord=new T.BufferAttribute(new Float32Array(pos.count*3),3);
+  const length=curve.getLength();
   for(let i=0;i<=n;i++){
    const t=i/n,c=curve.getPointAt(t),r=T.MathUtils.lerp(r0,r1,t);
    for(let j=0;j<=sides;j++){
     const id=i*(sides+1)+j,a=j*2*Math.PI/sides;
+    const theta=a+.38*t+.045*Math.sin(18*t+3*a);
+    barkCoord.setXYZ(id,r*Math.cos(theta),length*t,r*Math.sin(theta));
     const k=1+.08*Math.sin(a*3+t*12)+.055*Math.sin(a*5-t*23)+.052*Math.sin(t*58);
     const v=new V().fromBufferAttribute(pos,id).sub(c).multiplyScalar(r*k).add(c);
     pos.setXYZ(id,v.x,v.y,v.z);
    }
   }
+  g.setAttribute("barkCoord",barkCoord);
   g.computeVertexNormals();wood.put(g,color);
   return curve;
  }
@@ -139,7 +166,7 @@ export function oldPine(root,index){
  }
  wood.finish();rock.finish();grass.finish();
  pineNeedles(root,tufts,seats.map(p=>root.worldToLocal(p.clone())),rand);
- root.userData={rootCentre:root.localToWorld(path[1].clone()),seats,refuge,asset:'old-pine',revision:1,tufts:tufts.length};
+ root.userData={rootCentre:root.localToWorld(path[1].clone()),seats,refuge,asset:'old-pine',revision:2,tufts:tufts.length};
  return {seats,refuge,root};
 }
 

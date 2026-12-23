@@ -117,3 +117,15 @@
 .evo-route-line {border-top:1px solid var(--evo-line);padding:8px 0}
 .evo-route-line>span {flex:1 1 340px;font-size:13px;line-height:1.5}
 #evo-scene summary {cursor:pointer;font-size:14px}
+
+#evo-creek { display:grid; gap:10px; margin-bottom:20px; }
+.creek-tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:14px; }
+.creek-tools input,.creek-tools select,.creek-tools button {
+  font:inherit; color:#30291e; background:#fff9eb; padding:6px 9px; border:1px solid var(--evo-line); max-width:100%;
+}
+.creek-tools button:disabled { opacity:.5; }
+.creek-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:8px; }
+.creek-item { display:grid; gap:4px; padding:10px 12px; border:1px solid var(--evo-line); color:#30291e; text-decoration:none; font-size:14px; background:#fff9eb85; }
+.creek-item b::after { content:'↗'; float:right; color:#745039; }
+.creek-item span { font-size:13px; color:#65523e; }
+.creek-item:hover,.creek-item:focus-visible { background:#fff9eb; border-color:#79523c; }

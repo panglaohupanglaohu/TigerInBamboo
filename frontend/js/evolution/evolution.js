@@ -1,6 +1,8 @@
 // Evolution 子页面 · 《竹虎溪涧图》自演化控制台
 // 无第三方依赖；所有数据来自同源 /api/evolution/*，错误一律上屏，不造假数据。
 
+import {register} from "../../assets/baiqin/register.js";
+import {types,residents} from "../aviary/catalog.js";
 import { mapPlan } from "./scene-plan.mjs";
 import { tigerContract } from "./tiger-contract.mjs";
 
@@ -96,7 +98,8 @@ const SKELETON = `
   <div id="evo-err" class="evo-err" hidden></div>
   <section id="evo-scene"><h2 class="evo-h">竹虎溪涧图 · 五幕演化 <small>先看画面，再选任务</small></h2><div id="evo-scene-body"></div></section>
   <section id="evo-overview"><h2 class="evo-h">监工总览 <small>串行队列 · 正式版 · 禁晋升 · 链外手改 · 晋升/回滚历史</small></h2><div class="evo-body" id="evo-overview-body"></div></section>
-  <section id="evo-assets"><h2 class="evo-h">资产 <small>点击选中；卡上标正式版世代</small></h2><div class="evo-body evo-assets" id="evo-assets-body"></div></section>
+  <section id="evo-assets"><h2 class="evo-h">资产 <small>点击单体，在新标签页看实景</small></h2><div id="evo-creek"></div>
+  <h3 class="evo-h">演化分组 <small>选择一组查看诊断和正式版世代</small></h3><div class="evo-body evo-assets" id="evo-assets-body"></div></section>
   <section id="evo-lineage"><h2 class="evo-h">世代谱系 <small>按资产分组，新代在前；【正式】【候选】【禁晋升】【已回滚】</small></h2><div class="evo-body" id="evo-lineage-body"></div></section>
   <div class="evo-two">
     <section id="evo-diff"><h2 class="evo-h">补丁 <small>Glimmer-1.5 的 PLAN 与 unified diff</small></h2><div class="evo-body" id="evo-diff-body"></div></section>
@@ -113,6 +116,7 @@ const SKELETON = `
 export function mountEvolution(rootEl) {
   root = rootEl;
   root.innerHTML = SKELETON;
+  mountCreekAssets();
   buildCompare();
   buildActions();
   try { bc = new BroadcastChannel("evolution-bus"); } catch { bc = null; }
@@ -309,6 +313,59 @@ function renderOverview() {
   box.append(ul);
   box.append(n("p", "evo-note", "验收证据截图在 Mac artifacts/qwen4-evolution/shots/（只留最近约 10 张）；形态结论等用户眼睛判定，数据/零报错不替代画面。"));
   sec.append(box);
+}
+
+// The live register is independent of the local generation history.
+function mountCreekAssets() {
+  const box=body("evo-creek");
+  const poses={call:"鸣叫",feed:"觅食",look:"顾盼",preen:"理羽",probe:"探啄"};
+  const birds=register.map(([id,type,,,pose,revision])=>({
+    id,name:types[type][0],pose:poses[pose]||pose,revision
+  })).concat(residents);
+  const tools=n("div","creek-tools");
+  const search=n("input");
+  search.type="search"; search.placeholder="按名称或编号查找";
+  search.setAttribute("aria-label","查找禽鸟");
+  const species=n("select");
+  species.setAttribute("aria-label","按鸟型筛选");
+  species.add(new Option("全部鸟型",""));
+  for(const name of new Set(birds.map(b=>b.name))){
+    species.add(new Option(name+" · "+birds.filter(b=>b.name===name).length,name));
+  }
+  const grid=n("div","creek-grid"),pager=n("div","creek-tools");
+  const prev=n("button",null,"上一页"),next=n("button",null,"下一页");
+  const status=n("span"); status.setAttribute("aria-live","polite");
+  const count=n("b",null,"禽鸟 "+birds.length);
+  tools.append(count,search,species);
+  pager.append(prev,status,next);
+  const landmarks=n("div","creek-grid");
+  function link(title,detail,query){
+    const a=n("a","creek-item");
+    a.href="tiger.html?"+query; a.target="_blank"; a.rel="noopener";
+    a.append(n("b",null,title),n("span",null,detail));
+    return a;
+  }
+  landmarks.append(link("苍松","鳞皮 · 松针 · 栖枝","pine=1"),link("老梅","墨干 · 白梅 · 栖枝","plum=1"),
+    link("卧石","上石 · 岩檐与凹口","scroll=4"),link("石台","下石 · 群鸟落脚处","scroll=4"));
+  box.append(landmarks,tools,grid,pager);
+  let page=0;
+  function draw(){
+    const q=search.value.trim().toLowerCase();
+    const hits=birds.filter(b=>(!species.value||species.value===b.name)&&
+      (b.name+b.id+b.pose).toLowerCase().includes(q));
+    const start=page*8;
+    clear(grid);
+    for(const b of hits.slice(start,start+8)){
+      const entry=link(b.name+" · "+b.id,(b.revision?"初始":"")+b.pose+(b.revision?" · 图录修订 "+b.revision:""),"bird="+b.id);
+      entry.dataset.bird=b.id;
+      grid.append(entry);
+    }
+    prev.disabled=!page; next.disabled=start+8>=hits.length;
+    status.textContent=hits.length? (start+1)+"–"+Math.min(start+8,hits.length)+" / "+hits.length:"没有匹配的禽鸟";
+  }
+  search.oninput=species.onchange=()=>{page=0;draw()};
+  prev.onclick=()=>{page--;draw()}; next.onclick=()=>{page++;draw()};
+  draw();
 }
 
 function renderAssets() {

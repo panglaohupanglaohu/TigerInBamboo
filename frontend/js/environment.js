@@ -3076,6 +3076,7 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
           if (INK_WASH_FACET_ROCKS) shapeBaiqinTerrace(this._mainStone);
           // 主大石台修整：左侧突角削成斜坡 + 绕自身中心顺时针水平旋转（见 reshapeMainStoneForRockRotate）
           if (INK_WASH_FACET_ROCKS) reshapeMainStoneForRockRotate(this._mainStone);
+          if (INK_WASH_FACET_ROCKS) this._baiqinBoulder = addBaiqinBoulder(this._mainStone);
           this._mainStoneObs = _obsEntry;
           // 碰撞圈跟随主石放置点一起绕中心转动
           if (INK_WASH_FACET_ROCKS) { this._mainStoneObs.x = this._mainStone.position.x; this._mainStoneObs.z = this._mainStone.position.z; }
@@ -4154,32 +4155,8 @@ function shapeBaiqinTerrace(rock) {
     p.fromArray(v).applyMatrix4(rock.matrixWorld);
     const x=p.x-mid.x,z=p.z-mid.z;
     const top=THREE.MathUtils.smoothstep(p.y,bounds.max.y-1.85,bounds.max.y-.65);
-    const u=x-.94+.13*z,w=z+.14-.16*u;
-    // Oblique fracture planes terminate at different heights. A broken
-    // shoulder runs down to the left and a short spur catches the right.
-    const crown=Math.min(1.33-.18*u-.12*w,1.42+.08*u+.18*w,
-      1.84+1.36*u-.57*w,2.19-1.7*u+.15*w,2.01+1.41*w+.45*u,2.34-2.17*w-.3*u);
-    const left=Math.min(.91+.33*u-.12*w,1.55+.89*u-.5*w,2.19+1.19*w-.08*u,.12-.57*w+.24*u);
-    const spur=Math.min(.77+.36*u-.18*w,1.21+1.31*u+.24*w,1.59-.84*w-.25*u,-.62+1.17*w-.37*u);
-    const ledge=Math.max(0,crown,left,spur);
-    const seam=Math.sin(9*w+3*u)+.6*Math.cos(13*u-2*w);
-    const edge=THREE.MathUtils.smoothstep(ledge,0,.5)*(1-THREE.MathUtils.smoothstep(ledge,.87,1.28));
-    const rise=ledge+edge*(.105*seam-.19*Math.exp(-Math.abs(w+.36*u+.42)*12));
-    // Shear the right wall by elevation rather than changing height alone:
-    // the lip must project beyond the foot, with real downward-facing rock.
     const smooth=THREE.MathUtils.smoothstep;
-    const right=smooth(w,-.18,.57)*smooth(u,-1.2,-.32)*(1-smooth(u,.55,1.42));
-    const lip=smooth(rise,.26,.83);
-    const notch=right*smooth(rise,.04,.31)*(1-lip);
-    p.z+=top*(right*lip*.67-notch*.58);
-    p.x-=top*right*lip*.27;
-    // A tilted joint divides the exposed cheek from the recessed foot.
-    const joint=rise+.42*u-.19*w-.38;
-    const cleft=edge*smooth(w,-.95,-.3)*(1-smooth(Math.abs(joint),.025,.17));
-    const shade=(1+edge*(.075*seam-.09))*(1-.43*notch)*(1-.34*cleft);
-    p.x+=top*.105*cleft;
-    p.y+=top*(.48*smooth(ledge,.46,1.19)-.075*cleft);
-    p.y+=top*(rise-.205*z-.045*x);
+    p.y-=top*(.205*z+.045*x);
     // Fractured front ledge: two diagonal seams separate overlapping shelves.
     const fore=smooth(-x+.25*z,1.55,3.65)*smooth(p.y,bounds.max.y-2.4,bounds.max.y-.35);
     const cut=Math.max(0,1-Math.abs(z+.68+.41*x)*1.67);
@@ -4195,8 +4172,8 @@ function shapeBaiqinTerrace(rock) {
     // Follow the inclined bedding with the grain, breaking up long horizontal bands.
     const grain=p.y-.57*z+.31*x;
     const fleck=vnoise2(5.3*grain,3.7*z+2*x);
-    const ink=shade*(.9+.24*fleck)*(1-.27*smooth(fleck,.62,.88)*edge);
-    tex.push(v[3]+.27*grain+.04*fleck,v[4]+.29*rise+.22*z-.13*x);
+    const ink=.9+.24*fleck;
+    tex.push(v[3]+.27*grain+.04*fleck,v[4]+.22*z-.13*x);
     rgb.push(v[5]*ink*1.09,v[6]*ink*1.035,v[7]*ink);
     p.applyMatrix4(inv);
     xyz.push(p.x,p.y,p.z);
@@ -4214,6 +4191,58 @@ function shapeBaiqinTerrace(rock) {
   geo.userData.baiqinTerrace={x:mid.x,z:mid.z,base:bounds.max.y,origin:rock.position.clone()};
 }
 
+
+// 独立的卧石。各层绕 Y 轴排布，脚部嵌进台面，右侧收腰后再挑出。
+// 顶面保留两只鸟的落脚区，坐标与 platformSeats 一样以旋转前的台心为原点。
+function addBaiqinBoulder(slab) {
+  const {x,z,base,a,cx,cz}=slab.geometry.userData.baiqinTerrace;
+  const rings=[
+    [[-.05,-.76],[-.12,-.39],[.03,.13],[.21,.47],[.62,.54],[1.16,.56],[1.67,.32],[1.77,-.42],[1.42,-.99],[.91,-1.12],[.39,-1.1]],
+    [[-.66,-1.07],[-.48,-.57],[-.63,-.12],[-.16,.52],[.45,.65],[1.29,.73],[1.84,.42],[2.01,-.48],[1.69,-1.08],[.96,-1.4],[.16,-1.31]],
+    [[-.57,-.93],[-.22,-.43],[-.36,-.04],[-.09,.44],[.51,.55],[1.13,.69],[1.74,.44],[1.87,-.25],[1.62,-1.12],[.86,-1.31],[.12,-1.19]],
+    [[.01,-.84],[-.24,-.44],[-.16,.28],[-.09,.84],[.39,1.24],[1.12,1.1],[1.69,.58],[1.74,-.34],[1.53,-.96],[.82,-1.13],[.29,-1.09]],
+    [[.48,-.74],[.22,-.32],[.41,.04],[.42,.51],[.8,.72],[1.28,.61],[1.5,.36],[1.53,-.34],[1.34,-.73],[.87,-.93],[.57,-.85]]
+  ];
+  const heights=[
+    [-.44,-.46,-.52,-.58,-.63,-.64,-.61,-.57,-.45,-.42,-.42],
+    [.35,.11,.15,-.09,-.1,-.15,-.07,.04,.18,.26,.21],
+    [.68,.57,.53,.33,.19,.35,.51,.66,.61,.57,.54],
+    [1.22,.97,1.19,.82,.66,.78,1.04,1.19,1.13,1.21,1.14],
+    [1.54,1.59,1.48,1.41,1.36,1.37,1.39,1.51,1.59,1.68,1.61]
+  ];
+  const n=rings[0].length,verts=[],indices=[],uv=[],colors=[];
+  const cos=Math.cos(a),sin=Math.sin(a);
+  const pivot=new THREE.Vector3(cx+cos*(x+.8-cx)+sin*(z-cz),base,cz-sin*(x+.8-cx)+cos*(z-cz));
+  const tones=[.18,.56,.78,.94,1.13];
+  for(const [j,ring] of rings.entries())for(const [i,[dx,dz]] of ring.entries()){
+    const h=heights[j][i],k=tones[j]*(.88+.2*vnoise2(dx*4,dz*4));
+    verts.push(cos*(dx-.8)+sin*dz,h,-sin*(dx-.8)+cos*dz);
+    uv.push(.31*dx+.19*h,.47*dz-.32*h);
+    colors.push(.54*k,.45*k,.34*k);
+    const u=j*n+i,v=j*n+(i+1)%n;
+    if(j)indices.push(u-n,v-n,u,u,v-n,v);
+    if(i>0&&i<n-1){
+      if(!j)indices.push(0,u+1,u);
+      if(j===rings.length-1)indices.push(j*n,u,u+1);
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setIndex(indices);
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const boulder=new THREE.Mesh(geo,slab.material);
+  boulder.name='BaiqinBoulder';
+  boulder.position.copy(pivot);
+  boulder.castShadow=boulder.receiveShadow=true;
+  // Keep a separate pivot and world scale while following subsequent slab moves.
+  slab.worldToLocal(boulder.position);
+  geo.applyMatrix4(slab.matrixWorld.clone().invert().setPosition(0,0,0));
+  slab.add(boulder);
+  boulder.updateWorldMatrix(true,false);
+  return boulder;
+}
 
 // ── 主大石台：左侧突角削成与石头包衔接的斜坡 + 绕自身中心顺时针水平旋转 30°（2026-12-22）──
 // 石畔视角相机沿 +X 看，屏幕左 = 世界 -Z；左侧突角即 -Z 侧向外悬挑的高台。

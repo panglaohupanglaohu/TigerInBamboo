@@ -20,17 +20,22 @@ console.log(await p.evaluate(async()=>{
  const platform=[...s.sites.values()].filter(b=>b.onStone);
  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
  if(s.stone!==__dbg.env._mainStone||platform.length!==58)throw Error('platform count '+platform.length);
+ const upper=__dbg.env._baiqinBoulder;
+ if(!upper||upper.geometry===s.stone.geometry)throw Error('missing independent boulder');
+ const perches=new Set();
  for(const {home} of platform){
   ray.ray.origin.copy(home);ray.ray.origin.y+=5;
-  const hit=ray.intersectObject(s.stone,false)[0];
+  const hit=ray.intersectObject(s.stone,true)[0];
   if(!hit||hit.point.distanceTo(home)>.001)throw Error('off platform');
+  perches.add(hit.object);
  }
+ if(!perches.has(upper)||!perches.has(s.stone))throw Error('both stones need perches');
  const summit=['BQ054','BQ047'].map(id=>s.sites.get(id).home.y);
  const low=['BQ062','BQ063','BQ064'].map(id=>s.sites.get(id).home.y);
  if(Math.min(...summit)-Math.max(...low)<1)throw Error('summit clearance');
  const height=z=>{
   ray.ray.origin.set(s.centre.x,10,z);
-  return ray.intersectObject(s.stone,false)[0].point.y;
+  return ray.intersectObject(s.stone,true)[0].point.y;
  };
  if(height(0)<=height(4))throw Error('slope');
  // At the overhang a vertical ray crosses the cap, its underside and the terrace.
@@ -40,7 +45,7 @@ console.log(await p.evaluate(async()=>{
   mesh.material.side=T.DoubleSide;
   for(let x=7.5;x<9.5;x+=.1)for(let z=2.7;z<4.2;z+=.1){
    ray.ray.origin.set(x,10,z);
-   const [cap,under,floor]=ray.intersectObject(mesh,false).map(h=>h.point.y);
+   const [cap,under,floor]=ray.intersectObject(mesh,true).map(h=>h.point.y);
    if(cap-under>.12&&under-floor>.3&&floor>1.6)recess++;
   }
  }finally{mesh.material.side=side}
