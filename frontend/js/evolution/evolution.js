@@ -676,10 +676,23 @@ async function loadGen(id, quiet) {
   }
 }
 
+function selectedGenError() {
+  if (gen && gen.genId === selGen && gen.error) return String(gen.error);
+  const listed = selGen ? genById(selGen) : null;
+  return listed?.error ? String(listed.error) : "";
+}
+
 function renderDiff() {
   const sec = body("evo-diff-body"); clear(sec);
   if (!selGen) { sec.append(n("p", "evo-empty", "在谱系里选中一个世代。")); return; }
   if (!gen) { sec.append(n("p", "evo-empty", "尚未载入补丁详情。")); return; }
+  const errText = selectedGenError();
+  if (errText) {
+    const errBox = n("div", "evo-err");
+    errBox.id = "evoDiffErr";
+    errBox.textContent = errText;
+    sec.append(errBox);
+  }
   const plan = n("div", "evo-plan");
   plan.append(n("h4", null, "Glimmer-1.5 的 PLAN"));
   const pre = n("pre", "evo-plan-text"); pre.textContent = gen.summary || "（无 PLAN 文本）";
@@ -845,6 +858,15 @@ function renderActions() {
   st.textContent = `选中世代 ${selGen}${gen ? (gen.promoted ? " · 已晋升" : "") + (gen.rolledBack ? " · 已回滚" : "") : ""}` +
     (risks.length ? "\n" + risks.join("\n") : "");
   st.style.whiteSpace = "pre-line";
+  let errBox = body("evoActionErr");
+  if (!errBox) {
+    errBox = n("div", "evo-err");
+    errBox.id = "evoActionErr";
+    body("evo-actions-body")?.append(errBox);
+  }
+  const errText = selectedGenError();
+  errBox.hidden = !errText;
+  errBox.textContent = errText;
 }
 
 async function doAction(kind) {
