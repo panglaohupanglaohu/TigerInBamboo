@@ -4086,9 +4086,62 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
   }
 }
 
+// 只给百禽主石加皴。沿石面坐标落笔，镜头移动时笔触仍附着于原处。
+function brushTerrace(rock) {
+  const mat = rock.material.clone();
+  rock.material = mat;
+  mat.customProgramCacheKey = () => 'baiqin-ink-1';
+  mat.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 vStone;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       vStone = mat3(modelMatrix) * position;`);
+    shader.fragmentShader = `
+      varying vec3 vStone;
+      float inkHash(vec2 p) {
+        vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
+        q += dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float inkWash(vec2 p) {
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(inkHash(i),inkHash(i+vec2(1,0)),f.x),
+                   mix(inkHash(i+vec2(0,1)),inkHash(i+vec2(1)),f.x),f.y);
+      }
+    ` + shader.fragmentShader.replace('#include <map_fragment>', `
+      vec3 paper = diffuseColor.rgb;
+      #include <map_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb,paper*.59,.47);
+    `).replace('#include <color_fragment>', `
+      #include <color_fragment>
+      // Keep exposed slabs quiet. Steeper faces carry the broken dry strokes.
+      vec3 face = normalize(cross(dFdx(vStone),dFdy(vStone)));
+      float steep = 1.-smoothstep(.24,.92,face.y);
+      vec2 plane = vec2(vStone.z+.32*vStone.x,vStone.y-.63*vStone.x);
+      float tide = inkWash(plane*2.7);
+      vec2 brush = vec2(plane.x-.52*plane.y+.19*tide,plane.y+.26*plane.x);
+      float washPool = inkWash(brush*vec2(4.3,2.1));
+      float fiber = inkWash(brush*vec2(49.,8.));
+      float grit = inkWash(plane*78.);
+      float dry = smoothstep(.53,.77,washPool*.41+fiber*.40+grit*.19);
+      float shadow = smoothstep(.5,.81,washPool*.6+tide*.4);
+      float fade = 1.-smoothstep(.015,.07,length(fwidth(plane)));
+      float ink = (.14+.86*steep)*(.36*shadow+.73*dry*fade);
+      // Sparse dots along wet fractures, with clean paper around them.
+      float dots = smoothstep(.69,.84,grit)*smoothstep(.52,.72,washPool)*fade;
+      ink += dots*(.18+.38*steep);
+
+      diffuseColor.rgb *= mix(vec3(1.13,1.07,1.),vec3(.13,.14,.17),min(1.,ink))
+                         * (.89+.20*tide+.15*(grit-.5)*fade);
+    `);
+  };
+}
+
 // Shape the existing slab in world metres. The stone-view camera looks
 // along +X, so positive Z is screen right. Keep the buried base fixed.
 function shapeBaiqinTerrace(rock) {
+  brushTerrace(rock);
   rock.updateMatrixWorld(true);
   const geo=rock.geometry, bounds=new THREE.Box3().setFromObject(rock,true);
   const mid=bounds.getCenter(new THREE.Vector3()), inv=rock.matrixWorld.clone().invert();
