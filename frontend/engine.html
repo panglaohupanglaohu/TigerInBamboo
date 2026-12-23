@@ -426,7 +426,8 @@
     $("view-engine").hidden = view !== "engine";
     $("view-evolution").hidden = view !== "evolution";
     $("view-gateway").hidden = view !== "gateway";
-    if (view === "gateway") loadStrataSettings();
+    $("strataPanel").hidden = view === "evolution";
+    if (view === "gateway" || view === "engine") loadStrataSettings();
     for (const b of document.querySelectorAll("#subnav button")) b.classList.toggle("on", b.dataset.view === view);
     if (view === "evolution" && !evoMounted) {
       evoMounted = true;

@@ -4,8 +4,16 @@
 .subnav button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid rgba(43,38,32,.45); padding: 5px 14px; cursor: pointer; }
 .subnav button:hover { background: rgba(43,38,32,.08); }
 .subnav button.on { background: var(--ink); color: var(--paper); }
-#view-evolution { display: block; }
-.evo { display: grid; gap: 26px; }
+#view-evolution[hidden],
+#view-engine[hidden],
+#view-gateway[hidden] { display: none !important; }
+.evo { display: grid; gap: 18px; }
+.evo-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.evo-steps button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid rgba(43,38,32,.45); padding: 6px 12px; cursor: pointer; }
+.evo-steps button.on { background: var(--ink); color: var(--paper); }
+.evo-archive { border: 1px solid var(--evo-line); background: rgba(255,252,240,.25); padding: 10px 14px 14px; display: grid; gap: 16px; }
+.evo-archive > summary { cursor: pointer; font-size: 14px; }
+.evo-archive section { margin-top: 12px; }
 .evo section { border: 1px solid var(--evo-line); background: rgba(255,252,240,.35); padding: 14px 16px 16px; }
 .evo-h { font-size: 18px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; }
 .evo-h small { font-size: 12.5px; font-weight: 400; color: var(--ink-soft); }
@@ -50,6 +58,7 @@
 .evo-status.ok { color: var(--bamboo); } .evo-status.no { color: var(--cinnabar); }
 .evo-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; max-height: 190px; overflow: auto; }
 .evo-log li { display: grid; grid-template-columns: 62px 46px 1fr; gap: 6px; }
+.evo-log li.evo-job-line { grid-template-columns: 72px 1fr; }
 .evo-log time, .evo-log em { color: var(--ink-soft); font-style: normal; }
 .evo-attempts { display: grid; gap: 8px; }
 .evo-attempt { border: 1px solid var(--evo-line); padding: 8px 10px; display: grid; gap: 6px; }

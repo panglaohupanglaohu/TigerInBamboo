@@ -16,7 +16,7 @@ fi
 export LLM_BASE_URL="${LLM_BASE_URL:-http://127.0.0.1:8081/v1}"
 export LLM_MODEL="${LLM_MODEL:-Glimmer-1.5}"
 
-PORTS="8931 7862 7863 7864"
+PORTS="8931 8932 7862 7863 7864"
 
 # Validate before stopping existing services. Copied venv symlinks may still
 # point at the other computer's Homebrew interpreter.
@@ -34,6 +34,7 @@ done
 echo "== 清理旧进程 =="
 # 先按启动命令的模式杀（覆盖 --reload 产生的父子进程树）
 pkill -f "uvicorn backend.main:app" 2>/dev/null || true
+pkill -f "tools/static-server.mjs" 2>/dev/null || true
 pkill -f "trellis2_worker" 2>/dev/null || true
 pkill -f "scene_lift_worker" 2>/dev/null || true
 pkill -f "sculpt_worker" 2>/dev/null || true
@@ -71,6 +72,20 @@ nohup "$PY_MAIN" -m uvicorn backend.main:app --host 127.0.0.1 --port 8931 --relo
   > "$OUT/backend.log" 2>&1 &
 PID_BACKEND=$!
 echo "  后端      :8931  pid $PID_BACKEND  日志 tools/out/backend.log"
+
+NODE_BIN="${NODE_BIN:-$(command -v node || true)}"
+if [ -z "$NODE_BIN" ] && [ -x /Users/panglaohu/Tools/REA/node/bin/node ]; then
+  NODE_BIN=/Users/panglaohu/Tools/REA/node/bin/node
+fi
+if [ -n "$NODE_BIN" ]; then
+  nohup "$NODE_BIN" tools/static-server.mjs 8932 \
+    > "$OUT/static-server-8932.log" 2>&1 &
+  PID_EVOLUTION=$!
+  echo "  演化      :8932  pid $PID_EVOLUTION  日志 tools/out/static-server-8932.log"
+else
+  PID_EVOLUTION=""
+  echo "  [warn] 未找到 node，演化接口 /api/evolution/* 会 502"
+fi
 
 # 图生 3D：默认 MC 分辨率 192；可用 TRIPOSR_MC_RES 覆盖
 export TRIPOSR_MC_RES="${TRIPOSR_MC_RES:-192}"
@@ -132,15 +147,15 @@ echo "== 日志输出中（Ctrl+C 停止全部服务）=="
 cleanup() {
   echo ""
   echo "== 停止服务 =="
-  kill "$PID_BACKEND" "$PID_TRELLIS" "$PID_SCENE" "$PID_SCULPT" 2>/dev/null || true
+  kill "$PID_BACKEND" "$PID_EVOLUTION" "$PID_TRELLIS" "$PID_SCENE" "$PID_SCULPT" 2>/dev/null || true
   sleep 1
-  kill -9 "$PID_BACKEND" "$PID_TRELLIS" "$PID_SCENE" "$PID_SCULPT" 2>/dev/null || true
+  kill -9 "$PID_BACKEND" "$PID_EVOLUTION" "$PID_TRELLIS" "$PID_SCENE" "$PID_SCULPT" 2>/dev/null || true
   echo "  已全部停止"
   exit 0
 }
 trap cleanup INT TERM
 
 # 常驻前台，持续输出各服务日志；tail 放后台 + wait，保证 Ctrl+C 能立即触发清理
-tail -F "$OUT/backend.log" "$OUT/trellis2_worker.log" "$OUT/scene_lift_worker.log" "$OUT/sculpt_worker.log" &
+tail -F "$OUT/backend.log" "$OUT/static-server-8932.log" "$OUT/trellis2_worker.log" "$OUT/scene_lift_worker.log" "$OUT/sculpt_worker.log" &
 TAIL_PID=$!
 wait $TAIL_PID

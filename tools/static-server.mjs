@@ -8,7 +8,7 @@ import {spawn} from 'child_process';
 import {handleEvolution,resolveEvoPath,recoverEvolutionQueue} from './evolution-api.mjs';
 
 const ROOT=normalize(join(new URL('.',import.meta.url).pathname,'..'));
-const PORT=+(process.argv[2]||8931);
+const PORT=+(process.argv[2]||8932);
 const QWEN_URL=(process.env.LOCAL_QWEN_URL||'http://127.0.0.1:8081').replace(/\/$/, '');
 const QWEN_MODEL=process.env.LOCAL_QWEN_MODEL||'Glimmer-1.5';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.ico':'image/x-icon','.wasm':'application/wasm','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.mp4':'video/mp4','.m4v':'video/mp4','.webm':'video/webm','.mov':'video/quicktime','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.md':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.map':'application/json'};
@@ -199,7 +199,7 @@ createServer(async (req,res)=>{
   if(head){res.end();return;}
   createReadStream(p).pipe(res);
  }catch(e){res.writeHead(500);res.end(String(e));}
-}).listen(PORT,()=>{
-  console.log(`static-server: http://localhost:${PORT}/ root=${ROOT} glimmer=${QWEN_URL} model=${QWEN_MODEL}`);
+}).listen(PORT,'127.0.0.1',()=>{
+  console.log(`static-server: http://127.0.0.1:${PORT}/ root=${ROOT} glimmer=${QWEN_URL} model=${QWEN_MODEL}`);
   if(PORT===8931||PORT===8932||process.env.EVOLUTION_DIR)recoverEvolutionQueue();
 });
