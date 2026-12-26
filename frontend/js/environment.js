@@ -1831,11 +1831,35 @@ const FAR_RIDGES = true;
 // FAR_RIDGE_V2 = true  → 脊线改多频叠加（低/中/高/细脊）+ 加大峰谷幅度 + ring.phase 层间错峰；
 // FAR_RIDGE_V2 = false → 原 g11 三层噪声脊线，一键回滚。
 const FAR_RIDGE_V2 = true;
+// ── 回滚开关：远山 V3（监工：远山起伏要好看）──
+// FAR_RIDGE_V3 = true  → 脊线改「山势包络 × 峰体」：低频大势定主峰/丘陵之位，脊化倍频 + 素噪声合成山体，
+//                       再做幂次拉伸 → 峰顶收尖、谷底圆钝、峰高参差，无等高平台、无 V 形缺口；
+// FAR_RIDGE_V3 = false → 退回 V2（1-|2·prof-1| 三角齿脊线，峰顶一律等高）。
+const FAR_RIDGE_V3 = true;
 const FAR_RIDGE_RINGS = [
   { r: 62, segs: 168, base: 8.0, amp: 5.0, seed: 3.1, tone: 0x74868f, phase: 0.0 },
   { r: 86, segs: 184, base: 14.0, amp: 9.0, seed: 11.7, tone: 0x9aabb1, phase: 2.3 },
   { r: 112, segs: 200, base: 22.0, amp: 14.0, seed: 27.3, tone: 0xc2c9c6, phase: 5.1 },
 ];
+
+/** 远山 V3 脊线高程（单位圆上一点 (nx, nz) ∈ S¹，环向周期、首尾无缝）。
+ *  · 山体 raw：两阶脊化噪声（1-|2n-1|，1 为脊、0 为谷）给尖峰与垭口，素噪声给山肩「肉」，细频只做点睛；
+ *  · 幂次拉伸 e = raw^k：拉开峰谷，谷底变圆钝而不是三角形的尖底；
+ *  · 山势包络 env（极低频）：同一层里主峰与丘陵各有其位，峰高不再齐平；
+ *  · ring.phase 层间错峰，三层主峰互不对位。 */
+function farRidgeHeightV3(ring, nx, nz) {
+  const s = ring.seed, p = ring.phase;
+  const rid = (x, y) => 1 - Math.abs(vnoise2(x, y) * 2 - 1); // 0 谷 … 1 脊
+  const r1 = rid(nx * 2.1 + s * 1.3 + p, nz * 2.1 - s * 0.7 + p * 0.4);
+  const r2 = rid(nx * 4.6 - s * 0.9 + p * 1.7, nz * 4.6 + s * 1.1 - p * 0.6);
+  const body = vnoise2(nx * 2.8 + s * 0.5 - p, nz * 2.8 + s * 0.9 + p * 0.5);
+  const fine = vnoise2(nx * 11.0 + s * 2.1 - p * 0.8, nz * 11.0 - s * 0.5 + p);
+  const raw = r1 * 0.30 + r2 * 0.20 + body * 0.42 + fine * 0.08;
+  const e = Math.pow(raw, 1.55);
+  const env = vnoise2(nx * 1.3 + s * 0.6 - p, nz * 1.3 + s * 0.4 + p * 0.3);
+  const u = e * (0.45 + 0.80 * env) + env * 0.05;
+  return ring.base * 0.26 + ring.amp * 1.45 * u;
+}
 
 // ── 涧水材质：方向性天光反射 + 涧底深度分层（回滚开关）──
 // WATER_SKY_REFLECT = true  → uSkyTop/uSkyBottom 双色天穹，按 reflect(-V,N).y 插值，随昼夜/雪云联动
@@ -2190,7 +2214,7 @@ export class Environment {
   /** 屏风式远山层叠（g1 合并进 g9；诊断 environment-1）。
    *  3 圈竖向"山脊幕布"（不是平铺的 RingGeometry）：
    *  · 环向按单位圆 cos/sin 采样 vnoise2 → 环向周期、首尾无缝，杜绝接缝裂口；
-   *  · 脊线取 1-|2·prof-1| 得连续峰谷，h 下限 ≥ base*0.62-amp/2 > 0，地平线上不留缝；
+   *  · 脊线高程见 farRidgeHeightV3（FAR_RIDGE_V3）：峰高参差、谷底圆钝，最低处 ≥ base*0.26 > 0，地平线上不留缝；
    *  · 底边压到 y=-8，被 58m 地台整体遮挡，只露出脊线以上的剪影；
    *  · 顶点色自雾脚（趋近纸色）到脊顶（圈层色调）垂直渐变，3 圈色调由深到淡 → 空气透视。
    *  材质 MeshBasicMaterial + fog:false —— FogExp2 的指数平方衰减在 60~110m 会把远山吃干净，
@@ -2216,7 +2240,9 @@ export class Environment {
         const a = (i / S) * Math.PI * 2;
         const nx = Math.cos(a), nz = Math.sin(a); // 单位圆采样 → 环向周期、首尾无缝
         let prof, ridge, h;
-        if (FAR_RIDGE_V2) {
+        if (FAR_RIDGE_V3) {
+          h = farRidgeHeightV3(ring, nx, nz);
+        } else if (FAR_RIDGE_V2) {
           // 三层噪声：低频定势 + 中频峰谷 + 高频细脊；ring.phase 层间错峰，峰脊互不对齐
           const n1 = vnoise2(nx * 3.3 + ring.seed * 1.3 + ring.phase, nz * 3.3 - ring.seed * 0.7 + ring.phase * 0.4);
           const n2 = vnoise2(nx * 7.4 - ring.seed * 0.9 + ring.phase * 1.7, nz * 7.4 + ring.seed * 1.1 - ring.phase * 0.6);
