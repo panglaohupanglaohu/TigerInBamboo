@@ -5,6 +5,7 @@
 //  - 尾巴情绪（放松摆 / 烦躁抽 / 预备颤动）、停下时张望、耳朵抖动。
 //  - ?tiger=classic 保留旧外观。
 // =====================================================================
+import { groomTiger } from './tigerFur.js';
 import * as THREE from '../vendor/three/three.module.js';
 import { TIGER_CORAL_PALETTE as PAL } from './tigerCoralGait.js';
 
@@ -517,7 +518,21 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       outlines.push([o, shell]);
     } else o.material = partMaterial(kind === 'ink' ? 'pupil' : kind);
   });
-  for (const [o, shell] of outlines) o.parent.add(shell);
+  const furUpdates=[];
+  const furEnabled=new URLSearchParams(globalThis.location?.search).get("fur")!=="0";
+  for (const [o, shell] of outlines) {
+    o.parent.add(shell);
+    if(furEnabled && o.isSkinnedMesh){
+      const fur=groomTiger(o,coatMaterial(sideMap,faceMap),tiger.userData.age==="cub");
+      const centre=new THREE.Vector3();
+      furUpdates.push(camera=>{
+        o.updateWorldMatrix(true,false);
+        const distance=centre.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position);
+        fur.visible=distance<(tiger.userData.age==="cub"?74:50)*o.matrixWorld.getMaxScaleOnAxis();
+        shell.visible=!fur.visible;
+      });
+    }
+  }
   tiger.add(root);
 
   // ---- old rig handles ----
@@ -715,7 +730,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
     state: '', mood: '', drop: 0, pitch: 0, roll: 0, bs: 1, groupY: 0,
     badFrames: 0, frames: 0, ring: [],
   };
-  const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };
+  const api = { updateFur(camera){ for(const update of furUpdates) update(camera); }, root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };
   tiger.userData.tigerV3 = api;
 
   const drive = (dt, t) => {

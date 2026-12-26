@@ -3077,6 +3077,12 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
           // 主大石台修整：左侧突角削成斜坡 + 绕自身中心顺时针水平旋转（见 reshapeMainStoneForRockRotate）
           if (INK_WASH_FACET_ROCKS) reshapeMainStoneForRockRotate(this._mainStone);
           if (INK_WASH_FACET_ROCKS) this._baiqinBoulder = addBaiqinBoulder(this._mainStone);
+          if (this._baiqinBoulder) {
+            refineBaiqinMoundAndCun(this._mainStone, this._baiqinBoulder);
+            this._allStones.push(this._baiqinBoulder);
+            const {x,z}=this._baiqinBoulder.position;
+            obstacles.push({x,z,r:1.32});
+          }
           this._mainStoneObs = _obsEntry;
           // 碰撞圈跟随主石放置点一起绕中心转动
           if (INK_WASH_FACET_ROCKS) { this._mainStoneObs.x = this._mainStone.position.x; this._mainStoneObs.z = this._mainStone.position.z; }
@@ -4091,13 +4097,22 @@ roughnessFactor = mix( uRoughDry, uRoughWet, vWet );`)
 function brushTerrace(rock) {
   const mat = rock.material.clone();
   rock.material = mat;
-  mat.customProgramCacheKey = () => 'baiqin-ink-1';
+  mat.customProgramCacheKey = () => (ROCK_CONCAVE_CUN ? 'baiqin-concave-cun-1' : 'baiqin-ink-1') + (TERRACE_SNOW_COVER ? '-snow1' : '') + (ROCK_SIDE_ORGANIC ? '-sideorg1' : '');
+  if (ROCK_CONCAVE_CUN) { mat.map = null; mat.needsUpdate = true; } // 去掉平铺的斧劈皴贴图黑条条
   mat.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec3 vStone;\n' + shader.vertexShader.replace(
+    shader.vertexShader = (ROCK_CONCAVE_CUN ? 'attribute float aCun;\nvarying float vCun;\nvarying vec3 vStone;\n' : 'varying vec3 vStone;\n') + (TERRACE_SNOW_COVER ? 'varying vec3 vSnowW;\nvarying vec3 vSnowN;\n' : '') + shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-       vStone = mat3(modelMatrix) * position;`);
-    shader.fragmentShader = `
+       vStone = mat3(modelMatrix) * position;` + (ROCK_CONCAVE_CUN ? '\n       vCun = aCun;' : '') + (TERRACE_SNOW_COVER ? '\n       vSnowW = (modelMatrix * vec4(position, 1.0)).xyz;\n       vSnowN = normalize(mat3(modelMatrix) * normal);' : ''));
+    if (ROCK_SIDE_ORGANIC) {
+      shader.vertexShader = 'attribute vec3 aSmoothN;\nvarying vec3 vSmoothN;\nvarying vec3 vSmoothW;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n       vSmoothN = normalize(normalMatrix * aSmoothN);\n       vSmoothW = inverseTransformDirection(vSmoothN, viewMatrix);');
+    }
+    shader.fragmentShader = (ROCK_SIDE_ORGANIC ? `
+      varying vec3 vSmoothN;
+      varying vec3 vSmoothW;` : '') + (ROCK_CONCAVE_CUN ? `
+      varying float vCun;` : '') + `
       varying vec3 vStone;
       float inkHash(vec2 p) {
         vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -4110,11 +4125,41 @@ function brushTerrace(rock) {
         return mix(mix(inkHash(i),inkHash(i+vec2(1,0)),f.x),
                    mix(inkHash(i+vec2(0,1)),inkHash(i+vec2(1)),f.x),f.y);
       }
-    ` + shader.fragmentShader.replace('#include <map_fragment>', `
+
+    ` + (TERRACE_SNOW_COVER ? `
+      varying vec3 vSnowW;
+      varying vec3 vSnowN;
+
+      float snowHash3(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+      float snowNoise3(vec3 p){
+        vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(mix(snowHash3(i),snowHash3(i+vec3(1,0,0)),f.x),mix(snowHash3(i+vec3(0,1,0)),snowHash3(i+vec3(1,1,0)),f.x),f.y),
+                   mix(mix(snowHash3(i+vec3(0,0,1)),snowHash3(i+vec3(1,0,1)),f.x),mix(snowHash3(i+vec3(0,1,1)),snowHash3(i+vec3(1,1,1)),f.x),f.y),f.z);
+      }
+      float snowFbm(vec3 p){ return .55*snowNoise3(p)+.30*snowNoise3(p*2.13+7.1)+.15*snowNoise3(p*4.37+3.3); }
+    ` : '') + shader.fragmentShader.replace('#include <map_fragment>', `
       vec3 paper = diffuseColor.rgb;
       #include <map_fragment>
       diffuseColor.rgb = mix(diffuseColor.rgb,paper*.59,.47);
-    `).replace('#include <color_fragment>', `
+    `).replace('#include <color_fragment>', ROCK_CONCAVE_CUN ? `
+      #include <color_fragment>
+      {
+        // 凹面皴：墨只随真实几何聚散。vCun>0 为凹面/凹槽（聚墨），vCun<0 为凸棱（留白）。
+        vec3 faceC = normalize(cross(dFdx(vStone), dFdy(vStone)));
+        ` + (ROCK_SIDE_ORGANIC ? `// 侧面皴色改用平滑法线，避免逐三角面的明暗块
+        faceC = normalize(vSmoothW);` : '') + `
+        float sideC = 1. - smoothstep(.30, .95, abs(faceC.y));
+        float cav = smoothstep(.010, .085, vCun);
+        float ridge = smoothstep(.012, .09, -vCun);
+        float inkC = clamp(.72 * cav, 0., 1.);
+        float facing = smoothstep(-.2, .9, dot(faceC, normalize(vec3(-.55, .35, .75))));
+        float sideInk = sideC * (1. - facing) * .26;
+        vec3 tone = diffuseColor.rgb * vec3(1.07, 1.05, 1.0);
+        tone = mix(tone, tone * vec3(1.10, 1.09, 1.06), ridge * .8);
+        tone = mix(tone, vec3(.17, .17, .18), clamp(inkC * .88 + sideInk, 0., .88));
+        diffuseColor.rgb = tone;
+      }
+    ` : `
       #include <color_fragment>
       // Keep exposed slabs quiet. Steeper faces carry the broken dry strokes.
       vec3 face = normalize(cross(dFdx(vStone),dFdy(vStone)));
@@ -4135,7 +4180,39 @@ function brushTerrace(rock) {
 
       diffuseColor.rgb *= mix(vec3(1.13,1.07,1.),vec3(.13,.14,.17),min(1.,ink))
                          * (.89+.20*tide+.15*(grit-.5)*fade);
-    `);
+    `).replace('#include <normal_fragment_begin>', ROCK_SIDE_ORGANIC ? `
+      #include <normal_fragment_begin>
+      {
+        normal = normalize(vSmoothN) * faceDirection;
+        nonPerturbedNormal = normal;
+      }
+    ` : '#include <normal_fragment_begin>').replace('#include <roughnessmap_fragment>', TERRACE_SNOW_COVER ? `
+      #include <roughnessmap_fragment>
+      {
+        // 积雪：朝上度 × 大尺度斑驳；凹坑/凹槽多积雪，凸棱与陡面露石；边缘破碎不糊成白板。
+        vec3 fnS = normalize(cross(dFdx(vSnowW), dFdy(vSnowW)));
+        if (dot(fnS, vSnowN) < 0.) fnS = -fnS;
+        ` + (ROCK_SIDE_ORGANIC ? `// 侧面雪量改用平滑法线，避免逐三角面的雪斑拼成三角格
+        fnS = normalize(vSmoothW);` : '') + `
+        float upS = smoothstep(.22, .66, fnS.y);
+        float bigS = snowFbm(vSnowW * .62 + vec3(2.3, 0., 5.1));
+        float midS = snowFbm(vSnowW * 1.9 + vec3(11.7, 3.1, 0.));
+        float fineS = snowNoise3(vSnowW * 7.5);
+        float fieldS = bigS * .58 + midS * .30 + fineS * .12;
+        float patchS = smoothstep(.33, .53, fieldS);
+        float cavS = ${ROCK_CONCAVE_CUN ? 'smoothstep(.012, .07, vCun)' : '0.'};
+        float ridgeS = ${ROCK_CONCAVE_CUN ? 'smoothstep(.015, .08, -vCun)' : '0.'};
+        // 凹处：即使斑块边缘也容易留雪；凸棱：雪被风吹走
+        float coverS = upS * max(max(patchS, .62 + .34 * smoothstep(.30, .70, fieldS)), cavS * .95);
+        coverS *= 1. - .30 * ridgeS;
+        coverS *= .86 + .14 * fineS;
+        vec3 snowLit = vec3(.95, .96, .975);
+        vec3 snowShadeS = vec3(.76, .80, .85);
+        vec3 snowC = mix(snowShadeS, snowLit, smoothstep(.35, .9, fnS.y));
+        snowC = mix(snowC, snowShadeS, cavS * .35);
+        diffuseColor.rgb = mix(diffuseColor.rgb, snowC, clamp(coverS, 0., .94));
+      }
+    ` : '#include <roughnessmap_fragment>');
   };
 }
 
@@ -4213,7 +4290,13 @@ function addBaiqinBoulder(slab) {
   const n=rings[0].length,verts=[],indices=[],uv=[],colors=[];
   const cos=Math.cos(a),sin=Math.sin(a);
   const pivot=new THREE.Vector3(cx+cos*(x+.8-cx)+sin*(z-cz),base,cz-sin*(x+.8-cx)+cos*(z-cz));
-  const tones=[.18,.56,.78,.94,1.13];
+  // A broad submerged foot and a narrower shoulder below the overhang.
+  rings.unshift(rings[0].map(([u,v],i)=>[.6+(u-.8)*1.85+.28*Math.sin(i*3),v*1.55+.25]));
+  rings.splice(1,0,rings[1].map(([u,v],i)=>[.42+(u-.8)*1.59+.17*Math.cos(i),v*1.43+.31]));
+  heights.unshift(rings[0].map(()=>-base-1.5));
+  heights[1]=heights[1].map((h,i)=>h-.50+.28*Math.cos(i*2));
+  heights.splice(1,0,rings[1].map((_,i)=>-1.98+.27*Math.sin(2*i)));
+  const tones=[.24,.53,.49,.65,.78,.94,1.13];
   for(const [j,ring] of rings.entries())for(const [i,[dx,dz]] of ring.entries()){
     const h=heights[j][i],k=tones[j]*(.88+.2*vnoise2(dx*4,dz*4));
     verts.push(cos*(dx-.8)+sin*dz,h,-sin*(dx-.8)+cos*dz);
@@ -4236,10 +4319,8 @@ function addBaiqinBoulder(slab) {
   boulder.name='BaiqinBoulder';
   boulder.position.copy(pivot);
   boulder.castShadow=boulder.receiveShadow=true;
-  // Keep a separate pivot and world scale while following subsequent slab moves.
-  slab.worldToLocal(boulder.position);
-  geo.applyMatrix4(slab.matrixWorld.clone().invert().setPosition(0,0,0));
-  slab.add(boulder);
+  // Independent bank stone, in the same world space as the platform.
+  slab.parent.add(boulder);
   boulder.updateWorldMatrix(true,false);
   return boulder;
 }
@@ -4300,4 +4381,466 @@ function reshapeMainStoneForRockRotate(rock) {
     if(geo.userData.baiqinTerrace)Object.assign(geo.userData.baiqinTerrace,{a,cx:c.x,cz:c.z});
     rock.updateMatrixWorld(true);
   }
+}
+
+
+// ── 回滚开关：主石台石包右移 + 凹面皴（2026-12-25）──
+// 用户俯视图（左上苍松、右上老梅、右侧翠竹、左侧溪岸）：平台“右侧”= 屏幕右 = 世界方向 (0.927, 0, 0.375)。
+// ROCK_MOUND_RIGHT = false → 石包回到平台中央原位（回滚）。
+const ROCK_MOUND_RIGHT = true;
+const ROCK_MOUND_RIGHT_SHIFT = 3.22;   // 沿俯视屏幕右方向平移（米）
+const ROCK_MOUND_RIGHT_DIR = [.26,.966]; // 世界 (x, z)
+// ROCK_CONCAVE_CUN = false → 恢复原贴图 + 平涂笔触皴，且不雕刻凹面（回滚）。
+// ROCK_CONCAVE_CUN = true  → 去掉主石台/石包上平铺的黑条条贴图与平涂笔触；在顶面与侧壁顶点上
+//                            凿出不规则的斧劈凹槽/凹面块，并按顶点凹度（邻域平均高度 − 自身高度）
+//                            与面内曲率在凹面聚墨、凸棱留白。
+const ROCK_CONCAVE_CUN = true;
+// TERRACE_SNOW_COVER = false → 主石台与石头包（BaiqinBoulder）不覆积雪（回滚）。
+// TERRACE_SNOW_COVER = true  → 仅在着色器里按世界法线朝上度 + 噪声斑驳 + 凹面（aCun）给主石台/石包覆自然积雪，
+//                              不改任何顶点，栖位 / supportHeight / 攀岩高度不受影响。
+const TERRACE_SNOW_COVER = true;
+
+function refineBaiqinMoundAndCun(slab, boulder) {
+  slab.updateMatrixWorld(true);
+  if (ROCK_MOUND_RIGHT && ROCK_MOUND_RIGHT_SHIFT) {
+    const d = new THREE.Vector3(ROCK_MOUND_RIGHT_DIR[0], 0, ROCK_MOUND_RIGHT_DIR[1]).normalize().multiplyScalar(ROCK_MOUND_RIGHT_SHIFT);
+    const wp = boulder.getWorldPosition(new THREE.Vector3()).add(d);
+    boulder.parent.worldToLocal(wp);
+    boulder.position.copy(wp);
+    boulder.userData.moundShiftWorld = [d.x, d.z];
+    boulder.updateWorldMatrix(true, false);
+  }
+  if (ROCK_MOUND_RIGHT) {
+    // Recede the upper bank beside the boulder, leaving the low ledges in place.
+    const pos=slab.geometry.attributes.position,p=new THREE.Vector3();
+    const inv=slab.matrixWorld.clone().invert(),bx=boulder.position.x;
+    for(let i=0;i<pos.count;i++){
+      p.fromBufferAttribute(pos,i).applyMatrix4(slab.matrixWorld);
+      const dx=p.x-bx;
+      const w=(1-THREE.MathUtils.smoothstep(Math.abs(dx),1.25,2.45))*THREE.MathUtils.smoothstep(p.y,.18,.84);
+      const lip=boulder.position.z-1.94+.09*Math.sin(4*dx)+.08*dx;
+      const d=Math.max(0,p.z-lip);
+      p.z-=w*(d-.26*Math.tanh(d/.26));
+      p.applyMatrix4(inv); pos.setXYZ(i,p.x,p.y,p.z);
+    }
+    slab.geometry.computeBoundingBox(); slab.geometry.computeBoundingSphere();
+  }
+  if (ROCK_CONCAVE_CUN) carveConcaveCun(slab, boulder);
+  if (ROCK_SIDE_ORGANIC && !slab.geometry.index) weldTerrace(slab.geometry);
+  organicRockSides(slab, boulder);
+}
+
+// 细分索引几何（中点四分），让石包有足够顶点凿凹槽
+function subdivideIndexed(geo, levels) {
+  for (let l = 0; l < levels; l++) {
+    const pos = geo.attributes.position, uv = geo.attributes.uv, col = geo.attributes.color;
+    const idx = geo.index.array;
+    const P = [], U = [], C = [], I = [];
+    for (let i = 0; i < pos.count; i++) {
+      P.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      if (uv) U.push(uv.getX(i), uv.getY(i));
+      if (col) C.push(col.getX(i), col.getY(i), col.getZ(i));
+    }
+    const mids = new Map();
+    const mid = (a, b) => {
+      const k = a < b ? a + '_' + b : b + '_' + a;
+      if (mids.has(k)) return mids.get(k);
+      const n = P.length / 3;
+      P.push((P[a*3]+P[b*3])*.5, (P[a*3+1]+P[b*3+1])*.5, (P[a*3+2]+P[b*3+2])*.5);
+      if (uv) U.push((U[a*2]+U[b*2])*.5, (U[a*2+1]+U[b*2+1])*.5);
+      if (col) C.push((C[a*3]+C[b*3])*.5, (C[a*3+1]+C[b*3+1])*.5, (C[a*3+2]+C[b*3+2])*.5);
+      mids.set(k, n);
+      return n;
+    };
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t], b = idx[t+1], c = idx[t+2];
+      const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+      I.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+    }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    if (uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    if (col) geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    geo.setIndex(I);
+  }
+}
+
+function subdivideNonIndexed(geo) {
+  const pos = geo.attributes.position, uv = geo.attributes.uv, col = geo.attributes.color;
+  const P = [], U = [], C = [];
+  const v = (i, j, t) => {
+    const ax = pos.getX(i), ay = pos.getY(i), az = pos.getZ(i);
+    const bx = pos.getX(j), by = pos.getY(j), bz = pos.getZ(j);
+    P.push(ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t);
+    if (uv) { const au = uv.getX(i), av = uv.getY(i); U.push(au + (uv.getX(j) - au) * t, av + (uv.getY(j) - av) * t); }
+    if (col) { const ar = col.getX(i), ag = col.getY(i), ab = col.getZ(i); C.push(ar + (col.getX(j) - ar) * t, ag + (col.getY(j) - ag) * t, ab + (col.getZ(j) - ab) * t); }
+  };
+  const tri = (a, b, c) => { v(a, a, 0); v(b, b, 0); v(c, c, 0); };
+  // midpoint via index pairs: store corners then mids
+  const pushV = (x, y, z, u0, u1, c0, c1, c2) => { P.push(x, y, z); if (uv) U.push(u0, u1); if (col) C.push(c0, c1, c2); };
+  const get = i => [pos.getX(i), pos.getY(i), pos.getZ(i), uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0, col ? col.getX(i) : 0, col ? col.getY(i) : 0, col ? col.getZ(i) : 0];
+  const midp = (A, B) => A.map((x, k) => (x + B[k]) * .5);
+  P.length = 0; U.length = 0; C.length = 0;
+  for (let i = 0; i < pos.count; i += 3) {
+    const A = get(i), B = get(i + 1), Cc = get(i + 2);
+    const AB = midp(A, B), BC = midp(B, Cc), CA = midp(Cc, A);
+    for (const q of [A, AB, CA, AB, B, BC, CA, BC, Cc, AB, BC, CA]) pushV(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  if (uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  if (col) geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  geo.deleteAttribute('normal');
+}
+
+// Weld before carving. UV seams on the original non-indexed slab must not
+// split the displacement field. The ink material uses world coordinates.
+function weldTerrace(geo) {
+  const {position, color, uv}=geo.attributes;
+  const points=[], colors=[], tex=[], index=[], ids=new Map();
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i), y=position.getY(i), z=position.getZ(i);
+    const key=[x,y,z].map(v=>Math.round(v*1e5)).join(',');
+    if(!ids.has(key)){
+      ids.set(key,ids.size);
+      points.push(x,y,z);
+      colors.push(color.getX(i),color.getY(i),color.getZ(i));
+      tex.push(uv.getX(i),uv.getY(i));
+    }
+    index.push(ids.get(key));
+  }
+  geo.setIndex(index);
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(tex,2));
+  geo.deleteAttribute('normal');
+}
+
+function carveConcaveCun(slab, boulder) {
+  subdivideIndexed(boulder.geometry, 3);
+  if (!slab.geometry.index) subdivideNonIndexed(slab.geometry);
+  if (ROCK_SIDE_ORGANIC) weldTerrace(slab.geometry);
+  boulder.geometry.deleteAttribute('normal'); // 细分后旧法线长度不匹配，必须重算
+  slab.updateMatrixWorld(true);
+  boulder.updateWorldMatrix(true, false);
+  const sm = THREE.MathUtils.smoothstep;
+  let seed = 20261225;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  const terraceTop = (x, z) => {
+    ray.ray.origin.set(x, 30, z);
+    const h = ray.intersectObject(slab, false)[0];
+    return h ? h.point.y : -99;
+  };
+  const cuts = [];
+  const box = new THREE.Box3().setFromObject(slab, false);
+  const bc = boulder.getWorldPosition(new THREE.Vector3());
+  for (let k = 0; k < 150; k++) {
+    const x = box.min.x + rnd() * (box.max.x - box.min.x);
+    const z = box.min.z + rnd() * (box.max.z - box.min.z);
+    const y = terraceTop(x, z);
+    if (y < 1.55) continue;
+    if (Math.hypot(x - bc.x, z - bc.z) < 1.75) continue;
+    cuts.push({ x, z, ang: rnd() * Math.PI, len: .55 + rnd() * .95, wid: .24 + rnd() * .26, depth: .15 + rnd() * .13, top: true });
+  }
+  for (let k = 0; k < 40; k++) {
+    const x = box.min.x + rnd() * (box.max.x - box.min.x);
+    const z = box.min.z + rnd() * (box.max.z - box.min.z);
+    const y = terraceTop(x, z);
+    if (y < 1.55) continue;
+    if (Math.hypot(x - bc.x, z - bc.z) < 1.9) continue;
+    cuts.push({ x, z, ang: rnd() * Math.PI, len: .7 + rnd() * .7, wid: .55 + rnd() * .5, depth: .10 + rnd() * .08, top: true, soft: true });
+  }
+  for (let k = 0; k < 90; k++) {
+    const x = box.min.x + rnd() * (box.max.x - box.min.x);
+    const z = box.min.z + rnd() * (box.max.z - box.min.z);
+    cuts.push({ x, z, ang: rnd() * Math.PI, len: .5 + rnd() * .9, wid: .18 + rnd() * .2, depth: .06 + rnd() * .06, top: false });
+  }
+  const bcuts = [];
+  for (let k = 0; k < 26; k++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 1.0;
+    bcuts.push({ x: bc.x + Math.cos(a) * r, z: bc.z + Math.sin(a) * r, ang: rnd() * Math.PI, len: .32 + rnd() * .5, wid: .16 + rnd() * .16, depth: .09 + rnd() * .07, top: true });
+  }
+  for (let k = 0; k < 30; k++) {
+    const a = rnd() * Math.PI * 2, r = 1.6;
+    bcuts.push({ x: bc.x + Math.cos(a) * r, z: bc.z + Math.sin(a) * r, ang: rnd() * Math.PI, len: .35 + rnd() * .6, wid: .14 + rnd() * .14, depth: .05 + rnd() * .05, top: false });
+  }
+
+  const carveMesh = (mesh, list, isBoulder) => {
+    const geo = mesh.geometry;
+    geo.computeVertexNormals();
+    const pos = geo.attributes.position, nor = geo.attributes.aSmoothN || geo.attributes.normal;
+    const mw = mesh.matrixWorld, inv = mw.clone().invert();
+    const nm = new THREE.Matrix3().getNormalMatrix(mw);
+    const p = new THREE.Vector3(), n = new THREE.Vector3();
+    const world = [];
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mw);
+      n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+      world.push([p.x, p.y, p.z, n.x, n.y, n.z]);
+    }
+    for (let i = 0; i < pos.count; i++) {
+      let [x, y, z, nx, ny, nz] = world[i];
+      const up = Math.abs(ny);
+      let disp = 0;
+      for (const c of list) {
+        const dx = x - c.x, dz = z - c.z;
+        if (Math.abs(dx) > 2.2 || Math.abs(dz) > 2.2) continue;
+        const ca = Math.cos(c.ang), sa = Math.sin(c.ang);
+        if (c.top) {
+          if (ny < .5) continue;
+          const u = dx * ca + dz * sa, v = -dx * sa + dz * ca;
+          const vv = v < 0 ? v / (c.wid * .55) : v / (c.wid * 1.25);
+          const uu = u / c.len;
+          const q = uu * uu + vv * vv;
+          if (q >= 1) continue;
+          const prof = c.soft ? (1 - q) * (1 - q) : Math.pow(1 - q, 1.3);
+          disp += c.depth * prof * sm(ny, .5, .8);
+        } else {
+          if (up > .62) continue;
+          const hl = Math.hypot(nx, nz) || 1;
+          const tx = -nz / hl, tz = nx / hl;
+          const u = dx * tx + dz * tz;
+          const along = dx * nx / hl + dz * nz / hl;
+          if (Math.abs(along) > 1.2) continue;
+          const vv = u < 0 ? u / (c.wid * .6) : u / (c.wid * 1.3);
+          const yy = (y - c.yc) / c.len;
+          const q = vv * vv + yy * yy;
+          if (q >= 1) continue;
+          disp += c.depth * Math.pow(1 - q, 1.3) * (1 - sm(up, .45, .62));
+        }
+      }
+      if (disp > 0) {
+        disp = Math.min(disp, isBoulder ? .17 : .30);
+        x -= nx * disp; y -= ny * disp; z -= nz * disp;
+        p.set(x, y, z).applyMatrix4(inv);
+        pos.setXYZ(i, p.x, p.y, p.z);
+      }
+      world[i][0] = x; world[i][1] = y; world[i][2] = z;
+    }
+    pos.needsUpdate = true;
+    geo.deleteAttribute('normal'); geo.computeVertexNormals();
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+    return world;
+  };
+  for (const c of cuts) if (!c.top) { const y = terraceTop(c.x, c.z); c.yc = (y > -50 ? y : 2.2) - .55 - rnd() * .6; }
+  for (const c of bcuts) if (!c.top) c.yc = bc.y + .1 + rnd() * .8;
+  const slabWorld = carveMesh(slab, cuts, false);
+  const boWorld = carveMesh(boulder, bcuts, true);
+
+  const bakeCavity = (mesh, world) => {
+    const n = world.length;
+    const cell = .42;
+    const grid = new Map();
+    const key = (x, y, z) => Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+    for (let i = 0; i < n; i++) {
+      const k = key(world[i][0], world[i][1], world[i][2]);
+      let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i);
+    }
+    const cav = new Float32Array(n);
+    const R = .40;
+    for (let i = 0; i < n; i++) {
+      const [x, y, z, nx, ny, nz] = world[i];
+      let sum = 0, wsum = 0;
+      const gx = Math.floor(x / cell), gy = Math.floor(y / cell), gz = Math.floor(z / cell);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+        const arr = grid.get((gx + a) + ',' + (gy + b) + ',' + (gz + c));
+        if (!arr) continue;
+        for (const j of arr) {
+          const w = world[j];
+          const dx = w[0] - x, dy = w[1] - y, dz = w[2] - z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > R * R || d2 < 1e-8) continue;
+          if (w[3] * nx + w[4] * ny + w[5] * nz < .55) continue;
+          const wgt = 1 - Math.sqrt(d2) / R;
+          sum += (dx * nx + dy * ny + dz * nz) * wgt;
+          wsum += wgt;
+        }
+      }
+      cav[i] = wsum > 0 ? sum / wsum : 0;
+    }
+    mesh.geometry.setAttribute('aCun', new THREE.BufferAttribute(cav, 1));    return cav;
+  };
+  if (ROCK_SIDE_ORGANIC) return; // 侧壁位移后统一重算皴值
+  const c1 = bakeCavity(slab, slabWorld);
+  const c2 = bakeCavity(boulder, boWorld);
+  const stat = a => { let mn = 1e9, mx = -1e9, pos = 0; for (const v of a) { mn = Math.min(mn, v); mx = Math.max(mx, v); if (v > .012) pos++; } return [+mn.toFixed(3), +mx.toFixed(3), pos, a.length]; };
+  console.log('[concaveCun] slab cavity', stat(c1), 'boulder cavity', stat(c2), 'cuts', cuts.length, bcuts.length);
+}
+
+// ── 回滚开关：主石台侧面去规则三角面，改自然风化岩面（2026-12-25）──
+// 来源：主石台由 detail 2 二十面体斜切平面生成，之后虽细分，但侧面仍保留大块共面区域；
+//       flatShading 下这些共面小三角连成排列整齐的大三角/菱形折面，像低多边形晶体。
+// ROCK_SIDE_ORGANIC = false → 侧面保持原规则折面（回滚）。
+// ROCK_SIDE_ORGANIC = true  → 只动侧壁。位移与侧面权重都只由“世界位置”决定（邻域平均法向也按位置取样），
+//       因此原本几乎重合但未焊接的重复顶点得到几乎相同的位移，表面不会被撕开；
+//       沿邻域平均法向叠加小幅、连续的起伏（大小不一的风化块面与浅凹），不做横向错动，幅度 ≤ .12。
+//       朝上的顶面与石包顶权重为 0，不位移。之后重算 aCun。
+//       侧面着色改用按位置邻域平均的平滑法线 aSmoothN，不再显示逐三角面的明暗拼接。
+const ROCK_SIDE_ORGANIC = true;
+
+function organicRockSides(slab, boulder) {
+  if (!ROCK_SIDE_ORGANIC) return;
+  const hash3 = (x, y, z) => {
+    let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+  const sm = t => t * t * (3 - 2 * t);
+  const noise3 = (x, y, z) => {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+    const fx = sm(x - ix), fy = sm(y - iy), fz = sm(z - iz);
+    const L = (a, b, t) => a + (b - a) * t;
+    const c = (dx, dy, dz) => hash3(ix + dx, iy + dy, iz + dz);
+    return L(L(L(c(0,0,0), c(1,0,0), fx), L(c(0,1,0), c(1,1,0), fx), fy),
+             L(L(c(0,0,1), c(1,0,1), fx), L(c(0,1,1), c(1,1,1), fx), fy), fz);
+  };
+  const fbm = (x, y, z) => .55 * noise3(x, y, z) + .3 * noise3(x * 2.07 + 5.2, y * 2.07 + 1.3, z * 2.07 + 9.1) + .15 * noise3(x * 4.13 + 2.2, y * 4.13 + 7.7, z * 4.13 + 3.9);
+  const sstep = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  const process = (mesh, isBoulder) => {
+    mesh.updateWorldMatrix(true, false);
+    const geo = mesh.geometry, pos = geo.attributes.position, index = geo.index;
+    const mw = mesh.matrixWorld, inv = mw.clone().invert();
+    const N = pos.count;
+    const p = new THREE.Vector3();
+    const W = new Float64Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mw);
+      W[i*3] = p.x; W[i*3+1] = p.y; W[i*3+2] = p.z;
+    }
+    // 面积加权面法线 → 顶点
+    const FN = new Float64Array(N * 3); // per vertex accumulated
+    const triCount = index ? index.count / 3 : N / 3;
+    const VI = k => index ? index.getX(k) : k;
+    for (let t = 0; t < triCount; t++) {
+      const a = VI(t*3), b = VI(t*3+1), c = VI(t*3+2);
+      const ux = W[b*3]-W[a*3], uy = W[b*3+1]-W[a*3+1], uz = W[b*3+2]-W[a*3+2];
+      const vx = W[c*3]-W[a*3], vy = W[c*3+1]-W[a*3+1], vz = W[c*3+2]-W[a*3+2];
+      const cx = uy*vz - uz*vy, cy = uz*vx - ux*vz, cz = ux*vy - uy*vx;
+      for (const q of [a, b, c]) { FN[q*3] += cx; FN[q*3+1] += cy; FN[q*3+2] += cz; }
+    }
+    // 位置邻域平均法向：半径 R 内按距离加权，结果只取决于位置 → 近重合顶点得到同一法向
+    const R = .16, cell = R;
+    const grid = new Map();
+    const key = (x, y, z) => Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+    // 用唯一位置代表，避免重复顶点重复计权
+    const reps = [];
+    const seen = new Set();
+    for (let i = 0; i < N; i++) {
+      const k = Math.round(W[i*3] * 1e4) + ',' + Math.round(W[i*3+1] * 1e4) + ',' + Math.round(W[i*3+2] * 1e4);
+      if (seen.has(k)) continue;
+      seen.add(k); reps.push(i);
+    }
+    for (const i of reps) { const k = key(W[i*3], W[i*3+1], W[i*3+2]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); }
+    const nbNormal = (x, y, z) => {
+      let sx = 0, sy = 0, sz = 0;
+      const gx = Math.floor(x / cell), gy = Math.floor(y / cell), gz = Math.floor(z / cell);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+        const arr = grid.get((gx + a) + ',' + (gy + b) + ',' + (gz + c));
+        if (!arr) continue;
+        for (const j of arr) {
+          const dx = W[j*3] - x, dy = W[j*3+1] - y, dz = W[j*3+2] - z;
+          const d = Math.hypot(dx, dy, dz);
+          if (d > R) continue;
+          const l = Math.hypot(FN[j*3], FN[j*3+1], FN[j*3+2]) || 1;
+          const w = 1 - d / R + 1e-3;
+          sx += FN[j*3] / l * w; sy += FN[j*3+1] / l * w; sz += FN[j*3+2] / l * w;
+        }
+      }
+      const l = Math.hypot(sx, sy, sz) || 1;
+      return [sx / l, sy / l, sz / l];
+    };
+
+    const amp = isBoulder ? .07 : .12;
+    const nmInv = new THREE.Matrix3().getNormalMatrix(mw).invert();
+    const smN = new Float32Array(N * 3);
+    let moved = 0, maxD = 0;
+    for (let i = 0; i < N; i++) {
+      const x = W[i*3], y = W[i*3+1], z = W[i*3+2];
+      const [nx, ny, nz] = nbNormal(x, y, z);
+      // 侧面权重：邻域法向越平越是侧壁；朝上顶面为 0
+      const w = 1 - sstep(.48, .74, ny);
+      if (w <= 0) continue;
+      const wx = x + .6 * (fbm(x * .45 + 3.1, y * .45, z * .45) - .5) * 2;
+      const wy = y + .4 * (fbm(x * .45, y * .45 + 7.3, z * .45 + 1.7) - .5) * 2;
+      const wz = z + .6 * (fbm(x * .45 + 8.8, y * .45 + 2.6, z * .45 + 4.4) - .5) * 2;
+      const big = (fbm(wx * .5 + 1.7, wy * .45 + 4.2, wz * .5 + 2.9) - .5) * 2;
+      const lump = (fbm(wx * 1.1 + 4.4, wy * 1.0 + 2.2, wz * 1.1 + 8.1) - .5) * 2;
+      const pit = (fbm(wx * 2.2 + 1.1, wy * 2.0 + 6.6, wz * 2.2 + 3.5) - .5) * 2;
+      const blocky = Math.tanh(lump * 1.8);
+      let d = amp * (1.0 * big + .8 * blocky + .35 * pit) * w;
+      d = Math.max(-.12, Math.min(.12, d));
+      p.set(x + nx * d, y + ny * d, z + nz * d).applyMatrix4(inv);
+      pos.setXYZ(i, p.x, p.y, p.z);
+      moved++; maxD = Math.max(maxD, Math.abs(d));
+    }
+    pos.needsUpdate = true;
+    geo.deleteAttribute('normal'); geo.computeVertexNormals();
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+    // Smooth over connected neighbours only. Nearby opposite walls under
+    // an overhang should never influence one another.
+    const links=Array.from({length:N},()=>new Set());
+    for(let t=0;t<index.count;t+=3){
+      const a=VI(t),b=VI(t+1),c=VI(t+2);
+      links[a].add(b).add(c);links[b].add(a).add(c);links[c].add(a).add(b);
+    }
+    const nm=new THREE.Matrix3().getNormalMatrix(mw);
+    let normals=links.map((_,i)=>new THREE.Vector3().fromBufferAttribute(geo.attributes.normal,i).applyNormalMatrix(nm));
+    for(let step=0;step<3;step++){
+      normals=links.map((ring,i)=>{
+        const sum=normals[i].clone().multiplyScalar(2);
+        for(const j of ring)if(normals[i].dot(normals[j])>-.15)sum.add(normals[j]);
+        return sum.normalize();
+      });
+    }
+    for(let i=0;i<N;i++){
+      normals[i].applyMatrix3(nmInv).normalize().toArray(smN,i*3);
+    }
+    geo.setAttribute('aSmoothN', new THREE.BufferAttribute(smN, 3));
+    return [moved, +maxD.toFixed(3), N];
+  };
+
+  const stats = [process(slab, false)];
+  if (boulder) stats.push(process(boulder, true));
+
+  const bake = mesh => {
+    if (!mesh || !ROCK_CONCAVE_CUN) return;
+    const geo = mesh.geometry; geo.computeVertexNormals();
+    const pos = geo.attributes.position, nor = geo.attributes.aSmoothN || geo.attributes.normal;
+    const nm = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
+    const p = new THREE.Vector3(), n = new THREE.Vector3();
+    const world = [];
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+      world.push([p.x, p.y, p.z, n.x, n.y, n.z]);
+    }
+    const cnt = world.length, cell = .42, grid = new Map();
+    const key = (x, y, z) => Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+    for (let i = 0; i < cnt; i++) { const k = key(world[i][0], world[i][1], world[i][2]); let arr = grid.get(k); if (!arr) grid.set(k, arr = []); arr.push(i); }
+    const cav = new Float32Array(cnt), R = .40;
+    for (let i = 0; i < cnt; i++) {
+      const [x, y, z, nxx, nyy, nzz] = world[i];
+      let sum = 0, wsum = 0;
+      const gx = Math.floor(x / cell), gy = Math.floor(y / cell), gz = Math.floor(z / cell);
+      for (let aa = -1; aa <= 1; aa++) for (let bb = -1; bb <= 1; bb++) for (let cc = -1; cc <= 1; cc++) {
+        const arr = grid.get((gx + aa) + ',' + (gy + bb) + ',' + (gz + cc));
+        if (!arr) continue;
+        for (const j of arr) {
+          const w = world[j];
+          const dx = w[0] - x, dy = w[1] - y, dz = w[2] - z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > R * R || d2 < 1e-8) continue;
+          if (w[3] * nxx + w[4] * nyy + w[5] * nzz < .55) continue;
+          const wgt = 1 - Math.sqrt(d2) / R;
+          sum += (dx * nxx + dy * nyy + dz * nzz) * wgt;
+          wsum += wgt;
+        }
+      }
+      cav[i] = wsum > 0 ? sum / wsum : 0;
+    }
+    geo.setAttribute('aCun', new THREE.BufferAttribute(cav, 1));
+  };
+  bake(slab); bake(boulder);
+  console.log('[sideOrganic]', JSON.stringify(stats));
 }
