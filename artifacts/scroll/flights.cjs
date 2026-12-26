@@ -6,7 +6,7 @@ p.on("requestfailed",r=>console.log("blocked",r.method(),r.url()));
 p.on("console",m=>{if(m.type()==="error")console.log(m.text().slice(0,300))});
 p.on('pageerror',e=>console.log(e.message));
 await p.goto('http://localhost:8931/'+(process.argv[2]||'')+'tiger.html?scroll=1',{waitUntil:'domcontentloaded'});
-await p.waitForFunction(()=>window.__dbg?.birds,null,{timeout:12000});
+await p.waitForFunction(()=>window.__dbg?.birds,null,{timeout:35000});
 await p.evaluate(()=>__dbg.engine.command({type:"jump",hour:11}));
 console.log(await p.evaluate(async()=>{
  const T=await import('/assets/vendor/three/three.module.js');
@@ -27,7 +27,7 @@ for(let i=0;i<1200;i++){
    away++;
    if(b.travel===1)continue;
    ray.ray.origin.copy(pos).setY(20);
-   const h=ray.intersectObject(s.stone,true)[0];
+   const h=ray.intersectObjects([s.stone,s.boulder],false)[0];
    if(h&&h.point.y>pos.y+.002)hits++;
   }
  }

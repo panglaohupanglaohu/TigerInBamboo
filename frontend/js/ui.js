@@ -57,6 +57,35 @@ export class CameraDirector {
         const cub = tiger._familyCub?.group ?? null;
         look.copy(tiger.group.position);
         if (cub) look.add(cub.position).multiplyScalar(0.5);
+        if (this.familyPortrait) {
+          look.y += .86;
+          const portrait=this.familyPortrait;
+          const offset=new THREE.Vector3(), focus=new THREE.Vector3();
+          const distance=Math.max(4.65,7.2/this.camera.aspect,
+            cub ? cub.position.distanceTo(tiger.group.position)*1.45 : 0);
+          // Compare sightlines to both bodies. Keep the previous angle when scores are close.
+          let best=Infinity;
+          const targets=cub?[tiger.group,cub]:[tiger.group];
+          for(const angle of [0,.52,-.52,Math.PI,Math.PI+.52,Math.PI-.52]){
+            offset.set(Math.cos(angle),.34,Math.sin(angle))
+              .multiplyScalar(distance).applyQuaternion(tiger.group.quaternion).add(look);
+            let score=portrait.angle===angle?-.8:0;
+            for(const t of targets){
+              focus.copy(t.position);
+              const dx=offset.x-focus.x,dz=offset.z-focus.z;
+              const blocked=(x,z,r)=>{
+                const k=((x-focus.x)*dx+(z-focus.z)*dz)/(dx*dx+dz*dz || 1);
+                return k>.04 && k<1 && Math.hypot(x-focus.x-k*dx,z-focus.z-k*dz)<r;
+              };
+              for(const rock of portrait.rocks) if(blocked(rock.x,rock.z,rock.r))score+=3;
+              for(const b of portrait.grove.bamboos) if(blocked(b.x,b.z,(b.radius||.08)+.24))score++;
+            }
+            if(score<best){best=score;desired.copy(offset);portrait.next=angle;}
+          }
+          portrait.angle=portrait.next;
+          if(this._blend===1)desired.lerp(this.camera.position,Math.exp(-dt*5));
+          break;
+        }
         look.y += 1.2;
         desired.copy(look)
           .addScaledVector(back, cub ? 8.2 : 6.5)

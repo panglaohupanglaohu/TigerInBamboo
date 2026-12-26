@@ -11,7 +11,9 @@ export class TerraceFlights {
   const stone=scroll.stone;
   // The raised crown changes with the terrace. Measure it after rotation.
   if(stone?.geometry.userData.baiqinTerrace){
-   this.clearance=new Box3().setFromObject(stone,true).max.y+.55;
+   const bounds=new Box3().setFromObject(stone,true);
+   if(scroll.boulder)bounds.expandByObject(scroll.boulder,true);
+   this.clearance=bounds.max.y+.55;
   }
   this.next=1.3;
   this.wave=0;

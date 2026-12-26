@@ -76,16 +76,18 @@ function buildBaiqinStones(parent,centre,grove){
 // 回滚：SCROLL_SLOPE_SEAT_FALLBACK = false → 只用原 .83 门槛。
 const SCROLL_SLOPE_SEAT_FALLBACK=true;
 const SCROLL_STONE_SEATS=58;
-function platformSeats(stone,minNormalY=.83){
+function platformSeats(stone,boulder,minNormalY=.83){
  if(!stone)return [];
  stone.updateWorldMatrix(true,true);
  const box=new T.Box3().setFromObject(stone,true),mid=box.getCenter(new T.Vector3());
+ const surfaces=boulder?[stone,boulder]:[stone];
+ if(boulder)box.expandByObject(boulder,true);
  const terrace=stone.geometry.userData.baiqinTerrace;
  const normalMatrix=new T.Matrix3();
  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
  function top(x,z){
   ray.ray.origin.set(x,box.max.y+1,z);
-  const hit=ray.intersectObject(stone,true)[0];
+  const hit=ray.intersectObjects(surfaces,false)[0];
   if(hit&&hit.point.y>(terrace?terrace.base-1.37:box.max.y-.86)&&hit.face.normal.clone().applyNormalMatrix(normalMatrix.getNormalMatrix(hit.object.matrixWorld)).y>minNormalY)return hit.point;
  }
  const seats=[],rand=makeRandom(705);
@@ -101,7 +103,20 @@ function platformSeats(stone,minNormalY=.83){
   [-.94,-1.82,2,.35,.37,.39]
  ];
  const spacing=[];
- for(const [dx,dz,count,gap,rx,rz] of groups){
+ // 石包右移后，石包顶上的两个栖位组（前两组，各 1 只）跟随石包平移。
+ // 位移由 environment.js 记在石包 userData.moundShiftWorld（世界 x,z），换算回旋转前的台心坐标。
+ // 回滚：environment.js 中 ROCK_MOUND_RIGHT = false → 石包不移动，也就没有位移，栖位保持原样。
+ let moundShift=null;
+ {
+  const bo=boulder;
+  const sw=bo?.userData?.moundShiftWorld;
+  if(sw&&terrace){
+   const {a:turn=0}=terrace;
+   moundShift=[Math.cos(turn)*sw[0]-Math.sin(turn)*sw[1], Math.sin(turn)*sw[0]+Math.cos(turn)*sw[1]];
+  }
+ }
+ for(let [dx,dz,count,gap,rx,rz] of groups){
+  if(moundShift&&count===1&&gap===.52){dx+=moundShift[0];dz+=moundShift[1];}
   let placed=0;
   for(let i=0;i<1200&&placed<count;i++){
    const a=rand()*Math.PI*2,r=Math.sqrt(rand())*(1+Math.max(0,i-130)*.005);
@@ -122,7 +137,9 @@ function platformSeats(stone,minNormalY=.83){
 
 // A single permanent habitat. Camera presets only read its coordinates.
 export function buildScroll(parent,grove,rocks=[]){
+ const boulder=rocks.find(m=>m.name==='BaiqinBoulder');
  const bank=rocks.filter(m=>{
+  if(m===boulder)return false;
   const {x,z}=m.position,q=streamQuery(x,z);
   return Math.abs(q.d-q.halfW)<2;
  });
@@ -140,9 +157,9 @@ export function buildScroll(parent,grove,rocks=[]){
  const plumFoot=pine.root.userData.rootCentre.clone().add(new T.Vector3(.28,0,1.04));
  const plum=riverTree(parent,false,plumFoot,yaw-.19+Math.PI/3+Math.PI/2,bambooHeight*1.1*(2/3));
  const smallStones=buildBaiqinStones(parent,centre,grove);
- let rockPerches=platformSeats(stone);
+ let rockPerches=platformSeats(stone,boulder);
  if(SCROLL_SLOPE_SEAT_FALLBACK&&stone&&rockPerches.length<SCROLL_STONE_SEATS){
-  const relaxed=platformSeats(stone,.68);
+  const relaxed=platformSeats(stone,boulder,.68);
   if(relaxed.length>rockPerches.length)rockPerches=relaxed;
  }
 
@@ -220,8 +237,8 @@ export function buildScroll(parent,grove,rocks=[]){
    const group=[...sites.values()].filter(s=>s.onStone);
    look.set(0,0,0);
    for(const b of group)look.add(b.home);
-   look.multiplyScalar(1/group.length);look.y+=.47;
-   eye.copy(look).add(new T.Vector3(-6.9,2.13,.35).multiplyScalar(Math.max(1,1.6/camera.aspect)));
+   look.multiplyScalar(1/group.length);look.y+=.36;look.z+=.86;
+   eye.copy(look).add(new T.Vector3(-8.2,2.68,1.22).multiplyScalar(Math.max(1,1.6/camera.aspect)));
    return;
   }
   const views=[[-2,7.4,1,21,6],[-6,11,0,10,2],[-3,7,-4,8,2],[0,3.2,0,5,4]];
@@ -230,5 +247,5 @@ export function buildScroll(parent,grove,rocks=[]){
   look.copy(at(x,y,z));const turn=preset==="pine"?-.48:preset==="plum"?2.13:[-.25,-.5,2.13,.64][index];
   eye.copy(at(x+distance*Math.sin(turn),y+rise,z+distance*Math.cos(turn)));
  }
- return {grow,pine:pine.root,plum:plum.root,stone,smallStones,centre,bambooHeight,sites,yaw,frame};
+ return {grow,pine:pine.root,plum:plum.root,stone,boulder,smallStones,centre,bambooHeight,sites,yaw,frame};
 }

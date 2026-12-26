@@ -492,6 +492,10 @@ async function boot() {
     director.scrollIndex=((director.scrollIndex??-1)+1)%scrollViews.length;
     scrollButton.textContent="三友百禽 · "+scrollViews[director.scrollIndex]+" ›";
   });
+  if(new URLSearchParams(location.search).get("portrait")==="family"){
+    director.familyPortrait={grove, rocks:env.rockObstacles??[]};
+    document.querySelector('[data-preset="follow"]')?.click();
+  }
   const scrollNumber=Number(new URLSearchParams(location.search).get("scroll"));
   if(scrollButton && scrollViews[scrollNumber-1]){
     director.scrollIndex=scrollNumber-2;
@@ -603,6 +607,8 @@ async function boot() {
       }
     }
 
+    tiger.entity.userData.tigerV3?.updateFur?.(camera);
+    cub?.entity.userData.tigerV3?.updateFur?.(camera);
     renderer.render(scene, camera);
   });
 
