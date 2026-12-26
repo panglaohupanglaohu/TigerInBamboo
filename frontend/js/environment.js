@@ -358,6 +358,12 @@ const ROCK_WATER_RECOLOR = true;
 const ROCK_WET_TOP = 0.25;   // 基准面以上 0.25m 以内：常年浸湿带（湿黑 + 苔）
 const ROCK_DRY_TOP = 1.2;    // 基准面以上 1.2m 以外：干燥带（白偏冷，与雪壳衔接）
 const ROCK_SNOW_CAP = 0.6;   // 雪色项上限：顶点色与雪壳双重白，防过曝（监工：微降，弱化石顶白帽横切感）
+// 石面积雪残量（0~1，模块级共享 uniform）：1 = 满雪，0 = 雪尽见石。
+// 由 Interactive Engine 的 Atmosphere 按气温/降水逐帧推进 → Environment.setRockSnow(k) 写入；
+// 主石台/石包着色器（brushTerrace）与普通石顶点雪色（recolorByWater 的 snowTint）都读它。
+const ROCK_SNOW_U = { value: 1 };
+// 顶点雪色写入时的末次残量：融雪只重刷发生变化的顶点雪色，避免每帧全量重算
+let _rockSnowTintK = 1;
 const ROCK_FAR_SINK = 0.1;   // 远离溪涧时基准面 = 当地地面下 0.10m（石脚入土的一圈暗色）
 // ── 回滚开关：水边石青绿配色（监工：水边石青绿、山水青蓝切面墨边）──
 // ROCK_AQUA_PALETTE = true  → 湿带青绿（青黑发润）、过渡青灰、干白偏冷；窝洞压暗加深成切面墨边。
@@ -409,6 +415,9 @@ function recolorByWater(geo, matrix) {
   const nv = new THREE.Vector3();
   const nm = new THREE.Matrix3().getNormalMatrix(matrix);
   const c = new THREE.Color();
+  // 融雪记账：仅记下「被雪色 lerp 过的顶点」的未覆雪底色与雪权重，运行期按残量重刷（见 applyRockSnowTint）
+  const snowIdx = [], snowW = [], snowBase = [];
+  const snowK = ROCK_SNOW_U.value;
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i).applyMatrix4(matrix);          // 顶点世界坐标
     nv.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); // 世界法线（兼容非均匀缩放）
@@ -448,10 +457,30 @@ function recolorByWater(geo, matrix) {
       const hGate = hasCrust
         ? THREE.MathUtils.smoothstep(pos.getY(i) / H, snowFrac - 0.12, snowFrac + 0.05)
         : 1; // 无雪壳（卧石/未覆雪）：只按朝上法线压白
-      const snowW = Math.min(ROCK_SNOW_CAP, nGate * hGate);
-      if (snowW > 0.002) c.lerp(C_ROCK_SNOW, snowW);
+      const snowWt = Math.min(ROCK_SNOW_CAP, nGate * hGate);
+      if (snowWt > 0.002) {
+        snowIdx.push(i); snowW.push(snowWt); snowBase.push(c.r, c.g, c.b);
+        c.lerp(C_ROCK_SNOW, snowWt * snowK);
+      }
     }
     col.setXYZ(i, c.r, c.g, c.b);
+  }
+  col.needsUpdate = true;
+  // 几何随后还会被整形（主石台/石包）时顶点数会变，届时按 count 不一致视为过期丢弃
+  geo.userData.snowTint = snowIdx.length
+    ? { idx: new Uint32Array(snowIdx), w: new Float32Array(snowW), base: new Float32Array(snowBase), count: pos.count }
+    : null;
+}
+
+/** 按积雪残量 k（0~1）重刷一块石头的顶点雪色：底色 ↔ 雪色 线性插值，权重来自 recolorByWater 记账。 */
+function applyRockSnowTint(geo, k) {
+  const t = geo.userData.snowTint, col = geo.attributes.color;
+  if (!t || !col || t.count !== col.count) return;
+  const sr = C_ROCK_SNOW.r, sg = C_ROCK_SNOW.g, sb = C_ROCK_SNOW.b;
+  for (let j = 0; j < t.idx.length; j++) {
+    const i = t.idx[j], w = t.w[j] * k, b3 = j * 3;
+    const r = t.base[b3], g = t.base[b3 + 1], b = t.base[b3 + 2];
+    col.setXYZ(i, r + (sr - r) * w, g + (sg - g) * w, b + (sb - b) * w);
   }
   col.needsUpdate = true;
 }
@@ -2103,6 +2132,10 @@ export class Environment {
     this.physics = physics;
     this.time = 0;
     this._footRippleIdx = 0;
+    this.rockSnow = 1;          // 石面积雪残量：开场雪天满雪，运行期由引擎 setRockSnow() 按气温/降水改写
+    this._snowTints = [];       // 带顶点雪色的石头几何（有效者）
+    ROCK_SNOW_U.value = this.rockSnow;
+    _rockSnowTintK = this.rockSnow;
     this._buildSkyAndLight();
     this._buildFarRidges(); // 屏风式远山层叠（回滚开关 FAR_RIDGES；删本行即回 g9）
     this._bakeGroundGrid(); // 烘焙地面高程/湿土缓存：_buildGround 与落点查询走双线性采样
@@ -2111,6 +2144,33 @@ export class Environment {
     this._buildStream();
     this._buildSnowfall();
     this._buildRain();
+    this._initRockSnow();
+  }
+
+  /** 收集顶点雪色仍与几何对得上的石头（主石台/石包整形后顶点数变化 → 其 snowTint 过期，只靠着色器雪）。 */
+  _initRockSnow() {
+    this._snowTints = [];
+    for (const rock of this._allStones || []) {
+      const g = rock.geometry, t = g && g.userData && g.userData.snowTint;
+      if (t && g.attributes.color && t.count === g.attributes.color.count) this._snowTints.push(g);
+    }
+  }
+
+  /** 石面积雪残量（0~1）：1 = 满雪，0 = 雪尽见石。
+   *  由 Interactive Engine 的 Atmosphere 按气温 / 降水逐帧调用：
+   *   · 主石台与石包（TERRACE_SNOW_COVER 着色器）→ 共享 uniform ROCK_SNOW_U，融雪先从薄处与凸棱退，凹坑余雪最后化；
+   *   · 普通石头的顶点雪色（recolorByWater 烘焙）→ 按记账的雪权重把顶点色从雪色插回底色。
+   *  回滚：不调用本方法（保持 1）即维持原来的常年满雪画面。 */
+  setRockSnow(k) {
+    k = THREE.MathUtils.clamp(Number(k) || 0, 0, 1);
+    if (Math.abs(k - this.rockSnow) < 0.002) return;
+    this.rockSnow = k;
+    ROCK_SNOW_U.value = k;
+    // 顶点雪色按 1% 档位批量重刷：融一次雪约百次，视觉上仍是连续消退
+    if (Math.abs(k - _rockSnowTintK) >= 0.01 || k === 0 || k === 1) {
+      _rockSnowTintK = k;
+      for (const g of this._snowTints) applyRockSnowTint(g, k);
+    }
   }
 
   _buildSkyAndLight() {
@@ -4126,6 +4186,7 @@ function brushTerrace(rock) {
   mat.customProgramCacheKey = () => (ROCK_CONCAVE_CUN ? 'baiqin-concave-cun-1' : 'baiqin-ink-1') + (TERRACE_SNOW_COVER ? '-snow1' : '') + (ROCK_SIDE_ORGANIC ? '-sideorg1' : '');
   if (ROCK_CONCAVE_CUN) { mat.map = null; mat.needsUpdate = true; } // 去掉平铺的斧劈皴贴图黑条条
   mat.onBeforeCompile = shader => {
+    if (TERRACE_SNOW_COVER) shader.uniforms.uRockSnow = ROCK_SNOW_U; // 台面积雪残量：引擎随气温驱动 → 升温即化
     shader.vertexShader = (ROCK_CONCAVE_CUN ? 'attribute float aCun;\nvarying float vCun;\nvarying vec3 vStone;\n' : 'varying vec3 vStone;\n') + (TERRACE_SNOW_COVER ? 'varying vec3 vSnowW;\nvarying vec3 vSnowN;\n' : '') + shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
@@ -4155,6 +4216,7 @@ function brushTerrace(rock) {
     ` + (TERRACE_SNOW_COVER ? `
       varying vec3 vSnowW;
       varying vec3 vSnowN;
+      uniform float uRockSnow; // 台面积雪残量 0~1（Environment.setRockSnow 驱动）
 
       float snowHash3(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float snowNoise3(vec3 p){
@@ -4232,6 +4294,9 @@ function brushTerrace(rock) {
         float coverS = upS * max(max(patchS, .62 + .34 * smoothstep(.30, .70, fieldS)), cavS * .95);
         coverS *= 1. - .30 * ridgeS;
         coverS *= .86 + .14 * fineS;
+        // 融雪：uRockSnow 1→0 时，薄雪与凸棱先化，凹坑与背阴余雪最后化；归零即全裸石
+        float keepS = clamp(uRockSnow, 0., 1.);
+        coverS = clamp((coverS - (1. - keepS) * .86) * smoothstep(0., .12, keepS), 0., 1.);
         vec3 snowLit = vec3(.95, .96, .975);
         vec3 snowShadeS = vec3(.76, .80, .85);
         vec3 snowC = mix(snowShadeS, snowLit, smoothstep(.35, .9, fnS.y));
