@@ -4,7 +4,7 @@ import {plantable} from '../life/WFCPlantBuilder.js';
 import {riverFlowChains} from '../world/save.js';
 
 function open(w,c){
- return w.top(c)===w.ground(c)&&!w.splicedHouses?.has(c.id)&&
+ return !w.parisSite?.cells[c.id].locked&&w.top(c)===w.ground(c)&&!w.splicedHouses?.has(c.id)&&
    !w.footprintSplicesC09?.cells?.has(c.id)&&!w.decks?.has(c.id+':'+w.top(c));
 }
 

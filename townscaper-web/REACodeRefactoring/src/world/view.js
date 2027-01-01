@@ -1,3 +1,4 @@
+import {parisRoutes} from '../terrain/parisRoutes.js';
 import {landLight} from '../terrain/seasonLight.js';
 import {seasons} from '../life/seasons.js';
 import {plantMesh} from '../life/plantMesh.js';
@@ -1994,7 +1995,13 @@ export class View {
     this.doodleOverlay.refresh();
     this.lighthouses.update();   // 玩法层（badnorth/battle.js）
     this.seasonOn.value=this.timeOfDay==='bn'?0:1;
+    if(this.town.parisSite)this.town.terrainCollide=true;
     if (this.worldMesh.rebuild()) {
+      if(this.parisRoutes){
+        this.parisRoutes.removeFromParent();this.parisRoutes.geometry.dispose();
+        this.parisRoutes.material.dispose();this.parisRoutes=null;
+      }
+      if(this.town.parisSite)this.scene.add(this.parisRoutes=parisRoutes(this.town));
       plantMesh(this.vegetation.group,this.town,this.worldMesh.shape,this.levelHeight);
       this.mesh.geometry = this.worldMesh.geometry;
       this.requestShadowUpdate();   // 几何变了：这是"regeneration"那一刀，影子必须跟着重画一次

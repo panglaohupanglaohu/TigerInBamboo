@@ -6,6 +6,7 @@ import {MAX_LEVEL} from '../core/world.js';
 export function settleLand(w,recipe,seed,allowQuays=false,shipyard=false){
  const flow=w.riverFlow?.version===w.version?w.riverFlow:null;
  const allowed=c=>{
+   if(w.parisSite?.cells[c.id].locked)return false;
    const g=w.ground(c);
    if(allowQuays&&!g&&w.top(c)===1&&!w.river[c.id]&&!w.decks?.has(c.id+':1'))return true;
    return g>=2&&g<=MAX_LEVEL-2&&w.top(c)===g&&!w.river[c.id]&&

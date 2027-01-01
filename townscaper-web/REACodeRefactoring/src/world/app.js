@@ -398,6 +398,9 @@ function applyAt(hit, t) {
   hit=editTarget(world,hit,t);
   if (!hit || !stroke) return;
   const cell = hit.cell;
+  if(world.parisSite&&(world.parisSite.cells[cell.id].locked||hit.span?.path.some(c=>world.parisSite.cells[c.id].locked))){
+    toast('保留铁路、桥头与道路通行');return;
+  }
   const key = `${cell.id}:${t}`;
   if (stroke.edits.has(key)) return;
   const top = world.top(cell);
@@ -874,7 +877,7 @@ if(sceneId==='apostles'){
    const cell=index.cellAt(x*r,z*r);
    view.target.set(x*r,cell?world.ground(cell)*.5:0,z*r);
    view.distance=Math.max(10,r*.95);view.updateCamera();
-   toast('仅定位 · 六区在同一张图上编辑和保存');
+   toast('六区共用原岸线 · 铁路与桥头留空');
  };
 }
 

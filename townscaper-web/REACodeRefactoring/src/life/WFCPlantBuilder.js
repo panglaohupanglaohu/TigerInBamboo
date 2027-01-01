@@ -4,7 +4,7 @@ import {makeRng,valueNoise} from '../core/noise.js';
 export const plantNames=['空地','松树配石','圆灌木','开花桃树','松石与灌木'];
 export function plantable(w,c){
  const g=w.ground(c);
- return g>0&&g===w.top(c)&&!w.river[c.id]&&!w.splicedHouses?.has(c.id)&&
+ return !w.parisSite?.cells[c.id].locked&&g>0&&g===w.top(c)&&!w.river[c.id]&&!w.splicedHouses?.has(c.id)&&
    !w.footprintSplicesC09?.cells?.has(c.id)&&!w.decks?.has(c.id+':'+g);
 }
 export function WFCPlantBuilder(w,{seed=11,density=45,mode='mixed'}={}){
@@ -13,6 +13,10 @@ export function WFCPlantBuilder(w,{seed=11,density=45,mode='mixed'}={}){
  const types={mixed:[1,2,3,4],pine:[1,4],shrub:[2],fir:[3]}[mode];
  if(!types)throw Error('未知植被类型');
  for(const c of cells){
+   // Reserved transport plots are forced empty and still count as open ground.
+   if(w.parisSite?.cells[c.id].locked&&w.ground(c)>0&&w.ground(c)===w.top(c)&&!w.river[c.id]){
+     counts[0]++;continue;
+   }
    if(!plantable(w,c))continue;
    const steep=c.edgeNeighbors.some(i=>i<0||Math.abs(w.ground(cells[i])-w.ground(c))>1);
    domains.set(c.id,[0,...types.filter(t=>!steep||t===2)]);

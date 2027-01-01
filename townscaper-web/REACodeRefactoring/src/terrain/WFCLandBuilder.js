@@ -2,13 +2,9 @@ import {sharedRelax} from '../core/sharedRelax.js';
 import {makeRng,valueNoise} from '../core/noise.js';
 import {MAX_LEVEL} from '../core/world.js';
 
-export const districts=[
- ['古城岛 · 双塔圣堂',-.32,-.25,.68],['王宫区 · 铜顶宫',.22,-.52,.93],
- ['星形广场 · 凯旋门',-.62,.04,.52],['战神广场 · 铁塔',.54,.16,.82],
- ['唐人街 · 七层宝塔',-.36,.43,.45],['北港 · 钟楼城堡',.07,.53,.36]
-];
+import {bindParis,chartScale,siteAt} from './parisSite.js';
+export {districts} from './parisSite.js';
 const profiles={
-   paris:(x,z,a,d)=>Math.max(...districts.map(([,u,v])=>.395-Math.hypot(x-u,z-v)),.64-d),
    lagoon:(x,z,a,d)=>Math.min(.91-d,Math.hypot(x*1.2,z+.05)-.41),
    citadel:(x,z,a,d)=>.91-Math.hypot(x*.89,z*1.27),
    bookshop:(x,z,a,d)=>.81-Math.hypot(x-.23*Math.sin(z*4),z*.84)-.17*x,
@@ -30,7 +26,7 @@ const profiles={
   };
 
 export const landscapes={
- paris:['巴黎 · 六区河湾',11,1,1,4],
+ paris:['巴黎 · 六区原岸',11,0,1,4],
  lagoon:['莫西斯 · 环湖浅岸',5,0,1,9],
  citadel:['圣城 · 双峰鞍部',12,1,1,5],
  bookshop:['书店镇 · 坡岸半岛',7,1,2,8],
@@ -107,6 +103,7 @@ export function WFCLandBuilder(world,{seed=7,plan='apostles',height,rivers,beach
  const rng=makeRng(seed),cells=world.cells,n=cells.length;
  const adj=cells.map(c=>Array.from(c.edgeNeighbors).filter(j=>j>=0));
  const radius=Math.max(...cells.map(c=>Math.hypot(c.cx,c.cz)))*.73;
+ const paris=plan==="paris"?chartScale(world):0;
  const land=new Uint8Array(n),step=new Uint8Array(n),dist=new Int16Array(n).fill(-1);
  let field=new Float64Array(n);
  const queue=[],angle=rng()*6.28;
@@ -118,6 +115,13 @@ export function WFCLandBuilder(world,{seed=7,plan='apostles',height,rivers,beach
   const i=c.id,x=c.cx/radius,z=c.cz/radius;
   const noise=(f,s)=>valueNoise(x*f+11,z*f+19,seed+s)-.5;
   const a=Math.atan2(z,x),d=Math.hypot(x,z);
+  if(paris){
+    const site=siteAt(c.cx*paris,-c.cz*paris);
+    if(site.water||c.edgeNeighbors.includes(-1)){queue.push(i);dist[i]=0;continue;}
+    land[i]=1;
+    field[i]=Math.max(1,site.height*height/11+(site.locked?0:noise(5,2)*.55));
+    continue;
+  }
   const coast=profiles[plan]?profiles[plan](x,z,a,d)+.13*noise(3,0)+.07*noise(7,1):.88+.31*noise(2,0)+.12*noise(6,1)-Math.hypot(x,z);
   const bay=plan==='beach'&&Math.hypot(x-.13,z-.81)<.53;
   if(coast<0||bay||c.edgeNeighbors.includes(-1)){queue.push(i);dist[i]=0;continue;}
@@ -129,7 +133,6 @@ export function WFCLandBuilder(world,{seed=7,plan='apostles',height,rivers,beach
     field[i]=z>-.24?1.3:2+(height-2)*bank*(.72+.23*Math.cos(x*5)+.14*noise(3,3));
     continue;
   }
-  if(plan==='paris')ridge=Math.max(...districts.map(([,u,v,h])=>h*Math.exp(-((x-u)**2+(z-v)**2)/.085)));
   if(plan==='citadel')ridge=Math.exp(-((Math.abs(x)-.32)**2+z*z)/.12);
   if(plan==='crystal')ridge=.5+.42*Math.cos(a*6)*Math.min(1,d*3);
   if(plan==='gate')ridge=Math.exp(-((Math.abs(x)-.37)**2)/.048);
@@ -235,6 +238,7 @@ export function WFCLandBuilder(world,{seed=7,plan='apostles',height,rivers,beach
   }
  }
  world.reset();
+ if(paris)bindParis(world);
  world.plants=new Uint16Array(cells.length);
  world.softTops=true;world.relaxedLand=true;world.slopeMask=null;
  world.lakes=world.drainage=world.riverNetwork=world.features=world.thinLedges=null;

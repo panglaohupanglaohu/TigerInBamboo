@@ -1,7 +1,8 @@
+import {parisWorkshop} from './parisWorkshop.js';
 import {workshopWater} from './workshopWater.js';
 import {railSamples,clearRail} from './workshopRail.js';
 import * as T from 'three';
-import {readPlan,plantMesh,seasons} from '../vendor/apostle-cities.js';
+import {readPlan,plantMesh,seasons,parisRoutes} from '../vendor/apostle-cities.js';
 import {OutlineLayers} from '../vendor/townscaper-rea-refactoring/src/world/outline.js';
 import {sceneKey,sceneIds} from './workshopSceneStore.js';
 import {createViewportOrbit} from '../scene-authoring/viewport-orbit.js';
@@ -29,9 +30,11 @@ function shade(g,season,sun){
  }
 }
 
-export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
+export function buildWorkshopScene(id,plan,dir,owner,tracks=[],city){
  const {world:w,wm,index,grid}=readPlan(plan);
+ const paris=id==='apostles'&&w.parisSite&&city?parisWorkshop(city,w.parisSite):null;
  let [limit,radius]=sites[id];
+ if(paris){dir=paris.up;radius=paris.R;}
  w.terrainCollide=true;
  wm.rebuild();
  const g=wm.geometry;
@@ -59,11 +62,11 @@ export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
      tracks=[];
    }
  }
- const {up,width,shift,clearance}=clearRail(dir,radius,limit,tracks,id);
- const scale=Math.min(3,width/Math.max(1,extent));
+ const {up,width,shift,clearance}=paris?{up:dir,width:extent*paris.scale,shift:0}:clearRail(dir,radius,limit,tracks,id);
+ const scale=paris?.scale??Math.min(3,width/Math.max(1,extent));
  const root=new T.Group();root.name='workshop-original-'+id;
  root.userData.rail={shift,clearance,width,headroom};
- const frame=(port?new T.Matrix4().makeBasis(up.clone().cross(forward).normalize(),up,forward):new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(Y,up)))
+ const frame=paris?.frame??(port?new T.Matrix4().makeBasis(up.clone().cross(forward).normalize(),up,forward):new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(Y,up)))
    .scale(new T.Vector3(scale,scale,scale)).setPosition(up.clone().multiplyScalar(radius));
  owner.updateWorldMatrix(true,false);
  root.matrixAutoUpdate=false;
@@ -74,6 +77,11 @@ export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
  mesh.name='workshop-land-buildings';mesh.receiveShadow=true;
  root.add(mesh);
  plantMesh(mesh,w,wm.shape,.5);
+ const routes=paris&&parisRoutes(w);
+ if(paris){
+   mesh.add(routes);
+   mesh.traverse(o=>{if(o.isMesh)paris.bend(o);});
+ }
  const outline=new OutlineLayers(g);
  outline.ink.frustumCulled=outline.rim.frustumCulled=true;
  root.add(outline.group);
@@ -81,7 +89,7 @@ export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
  outline.rim.onBeforeRender=outline.ink.onBeforeRender=(renderer,scene,camera)=>outline.update(renderer,camera,sunlight);
  // A continuous water plane beneath the original shoreline leaves the gaps
  // between buildings exactly as the builder drew them.
- root.add(workshopWater(extent,mesh));
+ if(!paris)root.add(workshopWater(extent,mesh));
  const triangles=new Map();
  for(const {cell,t} of w.terrainSurface?.tops??[]){
    if(!triangles.has(cell))triangles.set(cell,[]);
@@ -96,7 +104,8 @@ export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
  function support(p){
    const dot=p.dot(up);
    if(dot<=0)return null;
-   local.copy(p).multiplyScalar(radius/dot).applyMatrix4(inv);
+   if(paris)paris.local(p,local);
+   else local.copy(p).multiplyScalar(radius/dot).applyMatrix4(inv);
    const {x,z}=local;
    if(x*x+z*z>(extent*1.08)**2)return null;
    if(dock){
@@ -105,8 +114,13 @@ export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
      if(Math.abs(local.x)<=3.6&&Math.abs(local.z)<=2.1)return hit*p.length();
      if(Math.abs(local.x-4.5)<=1.1&&Math.abs(local.z+.4)<=.8)return hit*p.length()-.029;
    }
+   if(paris){
+     const a=x*w.parisSite.scale,b=-z*w.parisSite.scale;
+     const deck=routes.deckHeight(a,b);
+     if(deck!=null)return radius+2*deck;
+   }
    const cell=index.cellAt(x,z);
-   if(!cell||!w.top(cell))return port?null:-Infinity;
+   if(!cell||!w.top(cell))return port||paris?null:-Infinity;
    let h=Math.max(1,w.ground(cell))*.5;
    for(const [a,b,c] of triangles.get(cell.id)??[]){
      const den=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);
@@ -115,17 +129,18 @@ export function buildWorkshopScene(id,plan,dir,owner,tracks=[]){
      const v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/den;
      if(u>=-1e-5&&v>=-1e-5&&u+v<=1.00001){h=u*a[1]+v*b[1]+(1-u-v)*c[1];break;}
    }
+   if(paris)return radius+2*h;
    return (radius+h*scale)*p.length()/dot;
  }
  const land=w.cells.filter(c=>w.top(c)&&!w.river[c.id]);
  const start=land.filter(c=>!w.topIsBuilt(c)).sort((a,b)=>Math.hypot(a.cx,a.cz)-Math.hypot(b.cx,b.cz))[0]??land[0];
  if(!start)throw Error('无可用落点');
- const landing=new T.Vector3(start.cx,0,start.cz).applyMatrix4(frame);
+ const landing=paris?paris.project(start.cx,0,start.cz):new T.Vector3(start.cx,0,start.cz).applyMatrix4(frame);
  landing.setLength(support(landing));
  const report={id,scale,land:land.length,plants:w.plants?.filter(Boolean).length??0,buildings:land.filter(c=>w.topIsBuilt(c)).length,
    relaxation:grid.relaxation,softTops:w.softTops,relaxedLand:w.relaxedLand};
  root.userData.workshop=report;
- return {id,root,mesh,frame,landing,support,report,world:w,grid,view:plan.camera,up,owner};
+ return {id,root,mesh,frame,paris,landing,support,report,world:w,grid,view:plan.camera,up,owner};
 }
 
 export function installWorkshopScenes({tram,targets,morris,states,params,storage}){
@@ -143,7 +158,7 @@ export function installWorkshopScenes({tram,targets,morris,states,params,storage
      owner=morris?.root;dir=owner?.getWorldPosition(new T.Vector3());
    }
    if(!owner||!dir)throw Error('原场景未就绪');
-   const rec=buildWorkshopScene(id,JSON.parse(raw),dir,owner,tracks??=railSamples(tram));
+   const rec=buildWorkshopScene(id,JSON.parse(raw),dir,owner,tracks??=railSamples(tram),states?.paris);
    if(id==='apostles'){
      states.paris.root.visible=false;
      for(const st of states)if(st.city)st.group.visible=false;
@@ -179,15 +194,39 @@ export function showWorkshop(rec,camera,player,playerGroup,canvas){
  camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
    .multiplyScalar(distance).add(aim).applyMatrix4(frame);
  aim.applyMatrix4(frame);
+ if(rec.paris){
+   const focus=rec.paris.project(target[0],target[1],target[2]);
+   camera.position.sub(aim).add(focus);aim.copy(focus);
+ }
  const fov=camera.fov;
- camera.up.copy(up);camera.fov=30;
- const orbit=createViewportOrbit({camera,target:aim,minDistance:2,maxDistance:300});
+ camera.up.copy(up);camera.fov=rec.paris?44:30;
+ const orbit=createViewportOrbit({camera,target:aim,minDistance:2,maxDistance:rec.paris?1000:300});
  const button=document.createElement('button');
  button.textContent='返回玩家视角';button.style.cssText='position:fixed;top:16px;left:50%;z-index:900;padding:9px 16px;border:0;border-radius:12px;color:white;background:#155958;cursor:pointer';
  document.body.append(button);
  // The old pier sits directly below two elevated tracks. Isolate the
  // dock only for inspection, without touching visibility or physics.
  let restoreView=()=>{};
+ if(rec.paris){
+   const {city}=rec.paris;
+   const menu=document.createElement('select');
+   menu.setAttribute('aria-label','巴黎六区定位');
+   menu.style.cssText=button.style.cssText;
+   menu.style.left='calc(50% + 126px)';
+   menu.add(new Option('巴黎六区 · 全景',''));
+   for(const [id,name] of city.districts)menu.add(new Option(name,id));
+   const overview=()=>{orbit.target.copy(city.point(0,0,2));orbit.state.distance=245;orbit.state.pitch=1.2;};
+   if(distance>20)overview();
+   menu.onchange=()=>{
+     const district=city.districts.find(([id])=>id===menu.value);
+     if(!district)return overview();
+     const [,,a,b]=district,anchor=city.point(a,b);
+     orbit.target.copy(anchor).setLength(rec.support(anchor)??city.R);
+     orbit.state.distance=86;orbit.state.pitch=1.16;
+   };
+   document.body.append(menu);
+   restoreView=()=>menu.remove();
+ }
  if(rec.id==='old-port'){
    let scene=rec.owner;
    while(scene.parent)scene=scene.parent;
@@ -218,5 +257,6 @@ export function showWorkshop(rec,camera,player,playerGroup,canvas){
  const stop=()=>{restoreView();events.abort();camera.fov=fov;camera.updateProjectionMatrix();button.remove();window.removeEventListener('keydown',key);};
  const key=e=>{if(e.key==='Escape'||/^(Key[WASD]|Arrow)/.test(e.code))stop();};
  button.onclick=stop;window.addEventListener('keydown',key);
+
  return ()=>{if(button.isConnected)orbit.apply();};
 }

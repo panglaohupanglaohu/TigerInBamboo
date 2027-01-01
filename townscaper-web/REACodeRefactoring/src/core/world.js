@@ -34,6 +34,7 @@ export class World {
   touch() { this.version++; }
 
   reset() {
+    this.parisSite=null;
     if(this.mixedStyles)this.finishes.clear();
     this.plants=null;this.solid.fill(0); this.rock.fill(0); this.color.fill(-1); this.river.fill(0);
     if (this.splicedHouses) this.splicedHouses.clear();   // 嵌入房子（build/splice.js）随地形一起清
@@ -126,9 +127,10 @@ export class World {
   snapshot() {
     const spliced = this.splicedHouses?.size ? [...this.splicedHouses].sort((a, b) => a[0] - b[0]).map(([id, h]) => [id, { ...h }]) : null;
     const house = this.houseInstances?.size ? [...this.houseInstances].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(([id, e]) => [id, e]) : null;
-    return { ...(this.mixedStyles?{finishes:new Map(this.finishes)}:{}), plants:this.plants?.slice()??null, solid: this.solid.slice(), rock: this.rock.slice(), color: this.color.slice(), river: this.river.slice(), spliced, house };
+    return { parisSite:this.parisSite, ...(this.mixedStyles?{finishes:new Map(this.finishes)}:{}), plants:this.plants?.slice()??null, solid: this.solid.slice(), rock: this.rock.slice(), color: this.color.slice(), river: this.river.slice(), spliced, house };
   }
   restore(s) {
+    if("parisSite" in s)this.parisSite=s.parisSite;
     if(this.mixedStyles)this.finishes=new Map(s.finishes);
     this.plants=s.plants?.slice()??null;this.solid.set(s.solid); this.rock.set(s.rock); this.color.set(s.color); this.river.set(s.river);
     if ('spliced' in s) this.splicedHouses = s.spliced ? new Map(s.spliced.map(([id, h]) => [id, { ...h }])) : null;

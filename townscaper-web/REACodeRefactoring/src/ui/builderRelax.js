@@ -1,3 +1,4 @@
+import {bindParis} from '../terrain/parisSite.js';
 import {mountSurfaceControls} from '../ui/builderSurface.js';
 import {mountPublish} from "./publish.js";
 import {buildCellIndex} from '../core/spatial.js';
@@ -12,6 +13,7 @@ export function mountRelax({grid,world,index,view,adjust,save,snapshot}){
  slider.value=Math.round(grid.relaxation.strength*100);display();
  function update(value){
    adjust(value/100);
+   if(world.parisSite)bindParis(world);
    Object.assign(index,buildCellIndex(grid));
    const arr=view.gridFlatArr;arr.length=0;
    for(const c of grid.cells)c.pts.forEach((p,i)=>{

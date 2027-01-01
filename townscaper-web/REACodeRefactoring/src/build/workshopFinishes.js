@@ -1,3 +1,4 @@
+import {bindParis} from '../terrain/parisSite.js';
 import {encodeWorld,decodeWorld} from '../world/save.js';
 import {PALETTES} from '../core/palette.js';
 import {harbours} from './harbourStyle.js';
@@ -27,7 +28,7 @@ export function encodeWorkshop(w,scene,meta){
     if(!ids.has(f.palette))ids.set(f.palette,styles.push([f.id,f.palette])-1);
     return [key,ids.get(f.palette),f.color];
   }));
-  const data={styles,layers,choice:w.styleChoice,base:w.palette?.harbour?w.palette:null,brush:w.brushPalette};
+  const data={paris:w.parisSite?1:undefined,styles,layers,choice:w.styleChoice,base:w.palette?.harbour?w.palette:null,brush:w.brushPalette};
   const bytes=new TextEncoder().encode(JSON.stringify(data));
   let binary='';
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
@@ -42,6 +43,7 @@ export function decodeWorkshop(code,w){
     return [key,{id,palette,color}];
   })));
   const scene=decodeWorld(raw,w);
+  if(data?.paris===1)bindParis(w);
   mixStyles(w);
   w.brushPalette=data?.brush;
   w.styleChoice=data?.choice;

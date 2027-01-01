@@ -461,7 +461,7 @@ export function parisCity({showBuildings=true,parent,states,origin,tangent,railP
    land=parisLand({grade,creek,road,space,reserved,trees,root,states:cities,chart,point,tile,river,safe,railDist,top,R});
    report.land=land.report;report.triangles+=land.report.triangles;
  }
- return {root,report,districtNames:districts.map(([id,name])=>[id,name.split(" · ")[0]]),siteFor,buildLand,landing:streetPoint(0,7,top),look:streetPoint(-1,31,top),support(position){
+ return {point,chart,R,districts,bridges,middle,root,report,districtNames:districts.map(([id,name])=>[id,name.split(" · ")[0]]),siteFor,buildLand,landing:streetPoint(0,7,top),look:streetPoint(-1,31,top),support(position){
    if(position.dot(y)<100||!root.visible)return null;
    const [a,b]=chart(position);
    if(creek(a,b)&&Math.abs(b+18)>1&&Math.abs(b+28)>1)return R+streamLevel(b);

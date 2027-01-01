@@ -1,3 +1,4 @@
+export {parisRoutes} from '../terrain/parisRoutes.js';
 export {seasons} from '../life/seasons.js';
 export {plantMesh} from '../life/plantMesh.js';
 import {parisPlans} from './parisPlan.js';
