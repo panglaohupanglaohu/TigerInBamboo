@@ -1,0 +1,30 @@
+import {chromium} from '../../../../tools/shot/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+const b=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=metal','--ignore-gpu-blocklist','--disable-gpu-sandbox']});
+try{
+const p=await b.newPage({viewport:{width:960,height:600}});p.on('pageerror',e=>console.log('error',e.message));
+const {default:assert}=await import('node:assert/strict');
+await p.route('**/builderPreview.js',async r=>{let response=await r.fetch();await r.fulfill({response,body:await response.text()+'\nwindow.testView=view;'});});
+await p.goto('http://localhost:8766/WFCBuildingBuilder.html');
+await p.waitForFunction(()=>window.testView?.worldMesh.build?.covers,null,{timeout:12000});
+const click=s=>p.click(s,{timeout:5000});
+const shape=()=>p.evaluate(()=>JSON.stringify([testView.town.solid,testView.town.color]));
+const start=await shape();
+await click('#learn-style');await click('[data-example*="江南"]');
+await p.waitForTimeout(450);await p.screenshot({path:'learn.png'});
+await click('#commit-style');await click('#save');
+console.log('applied',await p.evaluate(()=>testView.town.palette.architecture));
+await click('#undo');assert.equal(await p.inputValue('#harbour'),'nyhavn');
+await click('#redo');assert.equal(await shape(),start);
+await click('#learn-style');await p.setInputFiles('#reference','/Users/panglaohu/Downloads/OskarStalburg/截屏2026-12-27 上午10.05.04.png');
+await p.waitForSelector('#sample:visible',{timeout:4000});
+console.log(await p.locator('#studio output').innerText());
+await p.click('#sample');await click('#cancel-style');
+assert.equal(await shape(),start);await p.reload();await p.waitForFunction(()=>window.testView);await click('#load');
+assert.equal(await shape(),start);
+console.log('restored',await p.evaluate(()=>testView.town.palette.name));
+await click('#learn-style');await p.fill('#describe','江南水乡');await click('#parse-style');
+console.log(await p.locator('#studio output').innerText());await click('#cancel-style');
+await p.goto('http://localhost:8766/index.html');await p.waitForFunction(()=>window.rea?.world,null,{timeout:14000});
+console.log('home',await p.locator('#harbour option').allTextContents());
+}finally{await b.close()}

@@ -156,6 +156,10 @@ export class Decor {
       if (nf >= 64) break;
       const reg = regions[r];
       if (!reg || reg.h < 3 || rnd() > 0.55) continue;
+      if((world.finishAt?.(p.cell,reg.h)?.palette??world.palette)?.architecture?.roofType==='jiangnan'){
+        rnd();rnd(); // Keep subsequent flag positions and colours stable.
+        continue;
+      }
       q.setFromAxisAngle(up, windYaw + (rnd() - 0.5) * 0.3);
       m.compose(new THREE.Vector3(p.x, p.y - 0.01, p.z), q, new THREE.Vector3(1, 1, 1));
       this.flags.setMatrixAt(nf, m); this.poles.setMatrixAt(nf, m);

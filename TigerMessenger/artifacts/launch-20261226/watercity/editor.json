@@ -1,0 +1,39 @@
+{
+  "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+  "request_hash": "a685007724e1ff4e81d79a9e7b5457757f9bbfb3f7c7e8b23cb13d1c3f597cb9",
+  "model": "jev-1.14.0",
+  "answers": {
+    "missing_validation": {
+      "type": "noul",
+      "noul": 0.59
+    },
+    "next_step": {
+      "type": "choice",
+      "choice": "review",
+      "confidence": 0.77,
+      "probabilities": {
+        "dressing": 0.01,
+        "geometry": 0.04,
+        "lighting": 0.01,
+        "navigation": 0.12,
+        "review": 0.82
+      }
+    },
+    "target_gap": {
+      "type": "noul",
+      "noul": 0.19
+    }
+  },
+  "usage": {
+    "input_tokens": 542,
+    "output_tokens": 91,
+    "cost_usd": 6.6e-05,
+    "credits_remaining_usd": 4.621748
+  },
+  "elapsed_ms": 1581,
+  "cache_hit": false,
+  "next_step": "review",
+  "hard_gate_blockers": [],
+  "auto_apply": false,
+  "scope": "Text evidence triage only. No image inspection, asset edits or release approval."
+}

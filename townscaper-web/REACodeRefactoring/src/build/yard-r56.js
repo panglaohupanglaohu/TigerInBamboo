@@ -71,6 +71,18 @@ export function drawYardWalls(w, world, plan, { L, K, h = 0.11, t = 0.018 }) {
   let segs = 0, gates = 0;
   for (const e of plan.walls) {
     w.at?.(world.cells[e.lawn]);
+    if(world.streetDetails){
+      const c=world.cells[e.lawn];
+      for(const u of [.18,.43,.68,.89]){
+        if(e.gate&&u>.24&&u<.76)continue;
+        const x=mix(e.a[0],e.b[0],u),z=mix(e.a[1],e.b[1],u);
+        const d=Math.hypot(c.cx-x,c.cz-z);
+        if(d<.14)continue;
+        const r=.058+.036*hash01(c.id*79+u*100);
+        w.blob(mix(x,c.cx,.105/d),y+r*.75,mix(z,c.cz,.105/d),r,r,u<.5?K.tree:K.treeLight);
+      }
+      if(!e.gate)slab(e.a,e.b,y+h,y+h+.018,t+.009,K.frame,1.08);
+    }
     if (!e.gate) { slab(e.a, e.b, y, y + h, t, K.stone, 1); segs++; continue; }
     // 门洞：两侧墙垛 + 门柱 + 半圆拱（6 段）
     const g0 = [mix(e.a[0], e.b[0], .3), mix(e.a[1], e.b[1], .3)], g1 = [mix(e.a[0], e.b[0], .7), mix(e.a[1], e.b[1], .7)];

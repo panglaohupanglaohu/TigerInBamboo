@@ -1,0 +1,297 @@
+{
+  "genId": "tiger-model-g15-my1qaf0w",
+  "assetId": "tiger-model",
+  "issueId": "tiger-model-2",
+  "gen": 15,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-24T15:40:31.760Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-24T15:40:31.761Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-24T15:40:31.762Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-24T15:40:31.762Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-24T15:40:31.762Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-24T15:44:57.349Z",
+      "msg": "patch apply failed (父代原文): frontend/assets/swampTiger/swampTigerV2.js SEARCH matched 0 times (need exactly 1); frontend/assets/swampTiger/swampTigerV2.js SEARCH matched 0 times (need exactly 1); frontend/assets/swampTiger/swampTigerV2.js SEARCH matched 0 times (need exactly 1)"
+    },
+    {
+      "t": "2026-12-24T15:47:55.003Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-24T15:47:55.025Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-24T15:47:55.027Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 265586,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 4380,
+        "prompt_tokens": 16427,
+        "total_tokens": 20807,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": false,
+          "err": "SEARCH matched 0 times (need exactly 1)"
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": false,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 17,
+      "reasoning_chars": 6938,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 可见层：仅改 swampTigerV2.js 的 V2 重着色与贴图，不动骨骼树、导出签名、TIGER_SCALE 与足底对齐。\n2. 故障证据：现网 MeshBasicMaterial+fog:false 无光照/雾融合，face-planes 用 step() 二值压平。\n3. 最小改动：顶部加 TIGER_MODEL_SONGBI_V2 开关与 songbiMaterial 工厂，false 时回滚为原 Basic/fog:false。\n4. 开启时改 MeshStandardMaterial（roughness~0.82、fog:true、温和 emissive 保底），并把 step 改为 smoothstep/wrap 光照。\n5. 增强贴图对比：墨斑更深、赭底更暖，皮肤条纹底色同步加深提对比。\n6. 验收：待验证——需实机看背亮腹暗、远景入雾、近景眼鼻立体，且 0 pageerror/0 着色器报错。\n<<<PATCH>>> frontend/assets/swampTiger/swampTigerV2.js\n<<<SEARCH>>>\nimport {applyTigerTargetV1} from './tigerTargetV1.js';\n// An opt-in V2 coat on the existing articulated tiger. Original Blender data stays intact.\n<<<REPLACE>>>\nimport {applyTigerTargetV1} from './tigerTargetV1.js';\nconst TIGER_MODEL_SONGBI_V2 = true;\nfunction songbiMaterial(params){\n if(!TIGER_MODEL_SONGBI_V2)return new THREE.MeshBasicMaterial({...params,fog:false});\n const {fog,emissive,emissiveIntensity,roughness,...rest}=params;\n return new THREE.MeshStandardMaterial({...rest,fog:true,roughness:roughness??0.82,metalness:0.04,emissive:emissive??0x241a10,emissiveIntensity:emissiveIntensity??0.22});\n}\n// An opt-in V2 coat on the existing articulated tiger. Original Blender data stays intact.\n<<<END>>>\n<<<SEARCH>>>\n      for(let i=0;i<pixels.data.length;i+=4){const mix=THREE.MathUtils.smoothstep(pixels.data[i],10,43);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([52,51,61][c]*(1-mix)+[205,143,72][c]*mix);}\n<<<REPLACE>>>\n      for(let i=0;i<pixels.data.length;i+=4){const mix=THREE.MathUtils.smoothstep(pixels.data[i],8,38);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([26,25,33][c]*(1-mix)+[220,160,84][c]*mix);}\n<<<END>>>\n<<<SEARCH>>>\n     result=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;\n<<<REPLACE>>>\n     result=songbiMaterial({map,color:0xffffff,side:source.side});result.name='V2_'+source.name;\n<<<END>>>\n<<<SEARCH>>>\n    }else if(source.name==='Tiger_V3_Deep_Ink'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side,fog:false});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side,fog:false});result.name='V2_Ivory';}\n<<<REPLACE>>>\n    }else if(source.name==='Tiger_V3_Deep_Ink'){result=songbiMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=songbiMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side});result.name='V2_Ivory';}\n<<<END>>>\n<<<SEARCH>>>\n   const eye=edit(id,(p,i)=>{p.setX(i,side*.59+(p.getX(i)-side*.59)*.7);p.setY(i,.09+(p.getY(i)-.09)*.55);});if(eye)eye.material=new THREE.MeshBasicMaterial({color:0xb68b3f,fog:false});\n<<<REPLACE>>>\n   const eye=edit(id,(p,i)=>{p.setX(i,side*.59+(p.getX(i)-side*.59)*.7);p.setY(i,.09+(p.getY(i)-.09)*.55);});if(eye)eye.material=songbiMaterial({color:0xd9b25e,emissive:0x7a5510,emissiveIntensity:0.55});\n<<<END>>>\n<<<SEARCH>>>\n  const bridge=byId.get('add:Tiger_Broad_Nasal_Bridge');if(bridge)bridge.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.coat,fog:false});\n<<<REPLACE>>>\n  const bridge=byId.get('add:Tiger_Broad_Nasal_Bridge');if(bridge)bridge.material=songbiMaterial({color:TIGER_CORAL_PALETTE.coat});\n<<<END>>>\n<<<SEARCH>>>\n   const pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,fog:false}));\n<<<REPLACE>>>\n   const pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),songbiMaterial({color:TIGER_CORAL_PALETTE.ivory}));\n<<<END>>>\n<<<SEARCH>>>\n   const p=paw.geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const c=new THREE.Color(0xe4d9bd).lerp(new THREE.Color(0xc18a4b),THREE.MathUtils.smoothstep(p.getY(i),-2.09,-1.83));colors.push(c.r,c.g,c.b);}paw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n<<<REPLACE>>>\n   const p=paw.geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const c=new THREE.Color(0xe4d9bd).lerp(new THREE.Color(0xc18a4b),THREE.MathUtils.smoothstep(p.getY(i),-2.09,-1.83));colors.push(c.r,c.g,c.b);}paw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=songbiMaterial({vertexColors:true});\n<<<END>>>\n<<<SEARCH>>>\n    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);`);\n<<<REPLACE>>>\n    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);\n    diffuseColor.rgb*=mix(0.82,1.06,clamp(vTigerSkin.y*0.5+0.5,0.,1.));`);\n<<<END>>>\n<<<SEARCH>>>\n  for(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,fog:false});}\n<<<REPLACE>>>\n  for(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=songbiMaterial({color:TIGER_CORAL_PALETTE.stripe});}\n<<<END>>>\n<<<SEARCH>>>\n   const inner=byId.get('add:Tiger_Round_Ear_Inner_'+id);if(inner){const p=inner.geometry.attributes.position,col=[];for(let i=0;i<p.count;i++){const shade=.5+.5*THREE.MathUtils.smoothstep(p.getY(i),c.y-.2,c.y+.12);const color=new THREE.Color(0xc0a88d).multiplyScalar(shade);col.push(color.r,color.g,color.b);}inner.geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));inner.material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});}\n<<<REPLACE>>>\n   const inner=byId.get('add:Tiger_Round_Ear_Inner_'+id);if(inner){const p=inner.geometry.attributes.position,col=[];for(let i=0;i<p.count;i++){const shade=.5+.5*THREE.MathUtils.smoothstep(p.getY(i),c.y-.2,c.y+.12);const color=new THREE.Color(0xc0a88d).multiplyScalar(shade);col.push(color.r,color.g,color.b);}inner.geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));inner.material=songbiMaterial({vertexColors:true,side:THREE.DoubleSide});}\n<<<END>>>\n<<<SEARCH>>>\n    const fur=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));\n<<<REPLACE>>>\n    const fur=new THREE.Mesh(g,songbiMaterial({vertexColors:true}));\n<<<END>>>\n<<<SEARCH>>>\n   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle='#c67f3a';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#202727';\n<<<REPLACE>>>\n   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle='#d69a4e';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#17181d';\n<<<END>>>\n<<<SEARCH>>>\n     diffuseColor.rgb*=.91+.09*step(.05,lightPlane);`);\n<<<REPLACE>>>\n     diffuseColor.rgb*=mix(0.78,1.08,smoothstep(-0.1,0.35,lightPlane));`);\n<<<END>>>\n<<<SEARCH>>>\n   paw.geometry=g;paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n<<<REPLACE>>>\n   paw.geometry=g;paw.material=songbiMaterial({vertexColors:true});\n<<<END>>>\n<<<SEARCH>>>\n   const m=byId.get(id);if(!m)continue;m.material=new THREE.MeshBasicMaterial({map:byId.get('n2').material.map,fog:false});m.material.onBeforeCompile=shader=>{\n<<<REPLACE>>>\n   const m=byId.get(id);if(!m)continue;m.material=songbiMaterial({map:byId.get('n2').material.map});m.material.onBeforeCompile=shader=>{\n<<<END>>>\n<<<SEARCH>>>\n     diffuseColor.rgb*=.91+.09*step(.05,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8))));\n<<<REPLACE>>>\n     diffuseColor.rgb*=mix(0.8,1.06,smoothstep(-0.1,0.35,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8)))));\n<<<END>>>\n"
+    },
+    {
+      "n": 2,
+      "latency_ms": 177654,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3141,
+        "prompt_tokens": 19042,
+        "total_tokens": 22183,
+        "prompt_tokens_details": {
+          "cached_tokens": 16422
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/swampTigerV2.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 17,
+      "reasoning_chars": 5294,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 可见层：仅改 swampTigerV2.js 的 V2 重着色与贴图，不动骨骼树、导出签名、TIGER_SCALE 与足底对齐。\n2. 故障证据：现网 MeshBasicMaterial+fog:false 无光照/雾融合，face-planes 用 step() 二值压平。\n3. 最小改动：顶部加 TIGER_MODEL_SONGBI_V2 开关与 songbiMaterial 工厂，false 时回滚为原 Basic/fog:false。\n4. 开启时改 MeshStandardMaterial（roughness~0.82、fog:true、温和 emissive 保底），并把 step 改为 smoothstep。\n5. 增强贴图对比：墨斑更深、赭底更暖，皮肤条纹底色同步加深提对比。\n6. 验收：待验证——需实机看背亮腹暗、远景入雾、近景眼鼻立体，且 0 pageerror/0 着色器报错。\n<<<PATCH>>> frontend/assets/swampTiger/swampTigerV2.js\n<<<SEARCH>>>\nimport {applyTigerTargetV1} from './tigerTargetV1.js';\n<<<REPLACE>>>\nimport {applyTigerTargetV1} from './tigerTargetV1.js';\nconst TIGER_MODEL_SONGBI_V2 = true;\nfunction songbiMaterial(params){\n if(!TIGER_MODEL_SONGBI_V2)return new THREE.MeshBasicMaterial({...params,fog:false});\n const {fog,emissive,emissiveIntensity,roughness,...rest}=params;\n return new THREE.MeshStandardMaterial({...rest,fog:true,roughness:roughness??0.82,metalness:0.04,emissive:emissive??0x241a10,emissiveIntensity:emissiveIntensity??0.22});\n}\n<<<END>>>\n<<<SEARCH>>>\nconst mix=THREE.MathUtils.smoothstep(pixels.data[i],10,43);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([52,51,61][c]*(1-mix)+[205,143,72][c]*mix);\n<<<REPLACE>>>\nconst mix=THREE.MathUtils.smoothstep(pixels.data[i],8,38);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([26,25,33][c]*(1-mix)+[220,160,84][c]*mix);\n<<<END>>>\n<<<SEARCH>>>\nresult=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;\n<<<REPLACE>>>\nresult=songbiMaterial({map,color:0xffffff,side:source.side});result.name='V2_'+source.name;\n<<<END>>>\n<<<SEARCH>>>\n}else if(source.name==='Tiger_V3_Deep_Ink'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side,fog:false});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side,fog:false});result.name='V2_Ivory';}\n<<<REPLACE>>>\n}else if(source.name==='Tiger_V3_Deep_Ink'){result=songbiMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=songbiMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side});result.name='V2_Ivory';}\n<<<END>>>\n<<<SEARCH>>>\nif(eye)eye.material=new THREE.MeshBasicMaterial({color:0xb68b3f,fog:false});\n<<<REPLACE>>>\nif(eye)eye.material=songbiMaterial({color:0xd9b25e,emissive:0x7a5510,emissiveIntensity:0.55});\n<<<END>>>\n<<<SEARCH>>>\nif(bridge)bridge.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.coat,fog:false});\n<<<REPLACE>>>\nif(bridge)bridge.material=songbiMaterial({color:TIGER_CORAL_PALETTE.coat});\n<<<END>>>\n<<<SEARCH>>>\nnew THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,fog:false}))\n<<<REPLACE>>>\nnew THREE.Mesh(new THREE.SphereGeometry(1,16,10),songbiMaterial({color:TIGER_CORAL_PALETTE.ivory}))\n<<<END>>>\n<<<SEARCH>>>\npaw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n<<<REPLACE>>>\npaw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=songbiMaterial({vertexColors:true});\n<<<END>>>\n<<<SEARCH>>>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);\n<<<REPLACE>>>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);\n    diffuseColor.rgb*=mix(0.82,1.06,clamp(vTigerSkin.y*0.5+0.5,0.,1.));\n<<<END>>>\n<<<SEARCH>>>\nfor(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,fog:false});}\n<<<REPLACE>>>\nfor(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=songbiMaterial({color:TIGER_CORAL_PALETTE.stripe});}\n<<<END>>>\n<<<SEARCH>>>\ninner.material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});\n<<<REPLACE>>>\ninner.material=songbiMaterial({vertexColors:true,side:THREE.DoubleSide});\n<<<END>>>\n<<<SEARCH>>>\nconst fur=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));\n<<<REPLACE>>>\nconst fur=new THREE.Mesh(g,songbiMaterial({vertexColors:true}));\n<<<END>>>\n<<<SEARCH>>>\nctx.fillStyle='#c67f3a';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#202727';\n<<<REPLACE>>>\nctx.fillStyle='#d69a4e';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#17181d';\n<<<END>>>\n<<<SEARCH>>>\ndiffuseColor.rgb*=.91+.09*step(.05,lightPlane);\n<<<REPLACE>>>\ndiffuseColor.rgb*=mix(0.78,1.08,smoothstep(-0.1,0.35,lightPlane));\n<<<END>>>\n<<<SEARCH>>>\npaw.geometry=g;paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n<<<REPLACE>>>\npaw.geometry=g;paw.material=songbiMaterial({vertexColors:true});\n<<<END>>>\n<<<SEARCH>>>\nm.material=new THREE.MeshBasicMaterial({map:byId.get('n2').material.map,fog:false});\n<<<REPLACE>>>\nm.material=songbiMaterial({map:byId.get('n2').material.map});\n<<<END>>>\n<<<SEARCH>>>\ndiffuseColor.rgb*=.91+.09*step(.05,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8))));\n<<<REPLACE>>>\ndiffuseColor.rgb*=mix(0.8,1.06,smoothstep(-0.1,0.35,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8)))));\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/swampTigerV2.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/swampTigerV2.js\n+++ b/frontend/assets/swampTiger/swampTigerV2.js\n@@ -1,6 +1,12 @@\n import * as THREE from '../vendor/three/three.module.js';\n import { TIGER_CORAL_PALETTE } from './tigerCoralGait.js';\n import {applyTigerTargetV1} from './tigerTargetV1.js';\n+const TIGER_MODEL_SONGBI_V2 = true;\n+function songbiMaterial(params){\n+ if(!TIGER_MODEL_SONGBI_V2)return new THREE.MeshBasicMaterial({...params,fog:false});\n+ const {fog,emissive,emissiveIntensity,roughness,...rest}=params;\n+ return new THREE.MeshStandardMaterial({...rest,fog:true,roughness:roughness??0.82,metalness:0.04,emissive:emissive??0x241a10,emissiveIntensity:emissiveIntensity??0.22});\n+}\n // An opt-in V2 coat on the existing articulated tiger. Original Blender data stays intact.\n export function applySwampTigerV2(tiger){\n  if(tiger.userData.swampTigerV2Ready)return;\n@@ -14,11 +20,11 @@\n     if(/Tiger_V3_.*(Pattern|Striped)/.test(source.name)&&source.map?.image){\n      let map=textures.get(source.map);\n      if(!map){const img=source.map.image,canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,img.width,img.height);\n-      for(let i=0;i<pixels.data.length;i+=4){const mix=THREE.MathUtils.smoothstep(pixels.data[i],10,43);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([52,51,61][c]*(1-mix)+[205,143,72][c]*mix);}\n+      for(let i=0;i<pixels.data.length;i+=4){const mix=THREE.MathUtils.smoothstep(pixels.data[i],8,38);for(let c=0;c<3;c++)pixels.data[i+c]=Math.round([26,25,33][c]*(1-mix)+[220,160,84][c]*mix);}\n       ctx.putImageData(pixels,0,0);map=new THREE.CanvasTexture(canvas);map.flipY=source.map.flipY;map.wrapS=source.map.wrapS;map.wrapT=source.map.wrapT;map.repeat.copy(source.map.repeat);map.offset.copy(source.map.offset);map.colorSpace=THREE.SRGBColorSpace;textures.set(source.map,map);\n      }\n-     result=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;\n-    }else if(source.name==='Tiger_V3_Deep_Ink'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side,fog:false});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side,fog:false});result.name='V2_Ivory';}\n+     result=songbiMaterial({map,color:0xffffff,side:source.side});result.name='V2_'+source.name;\n+    }else if(source.name==='Tiger_V3_Deep_Ink'){result=songbiMaterial({color:TIGER_CORAL_PALETTE.stripe,side:source.side});result.name='V2_Coral_Ink';}else if(source.name==='Tiger_V3_Ivory'){result=songbiMaterial({color:TIGER_CORAL_PALETTE.ivory,side:source.side});result.name='V2_Ivory';}\n     materials.set(source,result);return result;\n    };\n    node.material=Array.isArray(node.material)?node.material.map(recolor):recolor(node.material);\n@@ -34,20 +40,20 @@\n   const edit=(id,fn)=>{const m=byId.get(id);if(!m?.geometry)return;m.geometry=m.geometry.clone();const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)fn(p,i);p.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();return m;};\n   edit('n9',(p,i)=>{const y=p.getY(i);if(y>0){p.setY(i,y*.82);p.setX(i,p.getX(i)*.95);}});\n   for(const [id,side]of [['n19',-1],['n21',1]]){\n-   const eye=edit(id,(p,i)=>{p.setX(i,side*.59+(p.getX(i)-side*.59)*.7);p.setY(i,.09+(p.getY(i)-.09)*.55);});if(eye)eye.material=new THREE.MeshBasicMaterial({color:0xb68b3f,fog:false});\n+   const eye=edit(id,(p,i)=>{p.setX(i,side*.59+(p.getX(i)-side*.59)*.7);p.setY(i,.09+(p.getY(i)-.09)*.55);});if(eye)eye.material=songbiMaterial({color:0xd9b25e,emissive:0x7a5510,emissiveIntensity:0.55});\n    const brow=byId.get('add:Tiger_Heavy_Brow_'+id);if(brow){brow.geometry=brow.geometry.clone();brow.geometry.computeBoundingBox();const c=brow.geometry.boundingBox.getCenter(new THREE.Vector3());brow.geometry.translate(-c.x,-c.y,-c.z).scale(.8,.38,.65).translate(c.x,c.y-.035,c.z-.10);}\n    const pupil=byId.get('add:Tiger_Round_Pupil_'+id);if(pupil){pupil.geometry=pupil.geometry.clone();pupil.geometry.computeBoundingBox();const c=pupil.geometry.boundingBox.getCenter(new THREE.Vector3());pupil.geometry.translate(-c.x,-c.y,-c.z).scale(.5,.55,1).translate(c.x,c.y,c.z);}\n   }\n-  const bridge=byId.get('add:Tiger_Broad_Nasal_Bridge');if(bridge)bridge.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.coat,fog:false});\n+  const bridge=byId.get('add:Tiger_Broad_Nasal_Bridge');if(bridge)bridge.material=songbiMaterial({color:TIGER_CORAL_PALETTE.coat});\n   const muzzle=byId.get('n23');if(muzzle){muzzle.geometry=muzzle.geometry.clone();muzzle.geometry.scale(.9,.85,1);}\n-  if(head)for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.ivory,fog:false}));pad.scale.set(.29,.20,.22);pad.position.set(side*.24,-.37,1.18);pad.name='v2-tiger-whisker-pad';head.add(pad);}\n+  if(head)for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),songbiMaterial({color:TIGER_CORAL_PALETTE.ivory}));pad.scale.set(.29,.20,.22);pad.position.set(side*.24,-.37,1.18);pad.name='v2-tiger-whisker-pad';head.add(pad);}\n   // Upper-leg mass, narrow wrists and bent hind hocks; retain all four animated pivots.\n   for(const id of ['n53','n60','n67','n74']){\n    edit(id,(p,i)=>{const y=p.getY(i),rear=id==='n67'||id==='n74',muscle=rear?.72+.52*THREE.MathUtils.smoothstep(y,-1.3,.5):.72+.4*THREE.MathUtils.smoothstep(y,-1.5,.4);p.setX(i,p.getX(i)*muscle);if(rear)p.setZ(i,p.getZ(i)-.20*Math.exp(-Math.pow((y+1.1)/.4,2))+.12*THREE.MathUtils.smoothstep(y,-.5,.5));else p.setZ(i,p.getZ(i)*muscle);});\n   }\n   for(const id of ['n55','n62','n69','n76']){\n    const paw=edit(id,(p,i)=>{p.setX(i,p.getX(i)*.84);p.setZ(i,.22+(p.getZ(i)-.22)*.86);});if(!paw)continue;\n-   const p=paw.geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const c=new THREE.Color(0xe4d9bd).lerp(new THREE.Color(0xc18a4b),THREE.MathUtils.smoothstep(p.getY(i),-2.09,-1.83));colors.push(c.r,c.g,c.b);}paw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n+   const p=paw.geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const c=new THREE.Color(0xe4d9bd).lerp(new THREE.Color(0xc18a4b),THREE.MathUtils.smoothstep(p.getY(i),-2.09,-1.83));colors.push(c.r,c.g,c.b);}paw.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));paw.material=songbiMaterial({vertexColors:true});\n   }\n   // Pale throat and belly remain part of the skin, not separate white armour pieces.\n   for(const id of ['n2','n6']){const mesh=byId.get(id);if(!mesh)continue;mesh.material.onBeforeCompile=shader=>{\n@@ -55,9 +61,10 @@\n    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerSkin;').replace('#include <color_fragment>',`#include <color_fragment>\n     float belly=1.-smoothstep(-.82,-.35,vTigerSkin.y);\n     float throat=smoothstep(1.7,2.3,vTigerSkin.z)*(1.-smoothstep(-.3,.35,vTigerSkin.y));\n-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);`);\n+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.888,.807,.651),max(belly,throat)*.9);\n+    diffuseColor.rgb*=mix(0.82,1.06,clamp(vTigerSkin.y*0.5+0.5,0.,1.));`);\n   };mesh.material.customProgramCacheKey=()=> 'swamp-tiger-belly-40';}\n-  for(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=new THREE.MeshBasicMaterial({color:TIGER_CORAL_PALETTE.stripe,fog:false});}\n+  for(const id of ['n47','n50']){const tip=byId.get(id);if(tip)tip.material=songbiMaterial({color:TIGER_CORAL_PALETTE.stripe});}\n   // Muzzle relief: a defined chin, lip cleft and shaded whisker pads.\n   const chin=byId.get('add:Tiger_Ivory_Chin');if(chin){chin.geometry=chin.geometry.clone();chin.geometry.computeBoundingBox();const c=chin.geometry.boundingBox.getCenter(new THREE.Vector3());chin.geometry.translate(-c.x,-c.y,-c.z).scale(.8,.55,.84).translate(c.x,c.y+.045,c.z);}\n   if(head){\n@@ -70,7 +77,7 @@\n   for(const id of ['n15','n17']){\n    const ear=byId.get(id);if(!ear)continue;ear.geometry=ear.geometry.clone();ear.geometry.computeBoundingBox();const c=ear.geometry.boundingBox.getCenter(new THREE.Vector3());\n    for(const n of [ear,byId.get('add:Tiger_Round_Ear_Inner_'+id)]){if(!n?.geometry)continue;n.geometry=n.geometry.clone();const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setX(i,c.x+(p.getX(i)-c.x)*.87);p.setY(i,c.y+(p.getY(i)-c.y)*.72-.075);}p.needsUpdate=true;n.geometry.computeVertexNormals();n.geometry.computeBoundingSphere();}\n-   const inner=byId.get('add:Tiger_Round_Ear_Inner_'+id);if(inner){const p=inner.geometry.attributes.position,col=[];for(let i=0;i<p.count;i++){const shade=.5+.5*THREE.MathUtils.smoothstep(p.getY(i),c.y-.2,c.y+.12);const color=new THREE.Color(0xc0a88d).multiplyScalar(shade);col.push(color.r,color.g,color.b);}inner.geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));inner.material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});}\n+   const inner=byId.get('add:Tiger_Round_Ear_Inner_'+id);if(inner){const p=inner.geometry.attributes.position,col=[];for(let i=0;i<p.count;i++){const shade=.5+.5*THREE.MathUtils.smoothstep(p.getY(i),c.y-.2,c.y+.12);const color=new THREE.Color(0xc0a88d).multiplyScalar(shade);col.push(color.r,color.g,color.b);}inner.geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));inner.material=songbiMaterial({vertexColors:true,side:THREE.DoubleSide});}\n   }\n \n   // Cheek ruff follows the jaw in overlapping fur lobes rather than a spherical face edge.\n@@ -79,14 +86,14 @@\n    for(let j=0;j<4;j++){\n     const g=new THREE.SphereGeometry(1,14,10),p=g.attributes.position,col=[];\n     for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i);p.setXYZ(i,x*(.14+j*.014),y*(.28-j*.018),z*.18);const c=new THREE.Color(j===0?0xc48b4f:0xded9c5).multiplyScalar(.73+.27*THREE.MathUtils.smoothstep(y,-1,.7));col.push(c.r,c.g,c.b);}\n-    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const fur=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));fur.name='v2-tiger-cheek-ruff';fur.position.set(side*(.80+j*.027),-.08-j*.13,.33+j*.055);fur.rotation.z=side*.35;head.add(fur);\n+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const fur=new THREE.Mesh(g,songbiMaterial({vertexColors:true}));fur.name='v2-tiger-cheek-ruff';fur.position.set(side*(.80+j*.027),-.08-j*.13,.33+j*.055);fur.rotation.z=side*.35;head.add(fur);\n    }\n   }\n \n   // Unequal tapered and forked flank stripes, drawn in the existing torso UVs.\n   const skin=byId.get('n2')?.material.map;\n   if(skin){\n-   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle='#c67f3a';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#202727';\n+   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle='#d69a4e';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#17181d';\n    for(let j=-1;j<19;j++){\n     const phase=j*1.731,base=j*59+8*Math.sin(j*4.1),height=512,width=8+6*(.5+.5*Math.sin(j*2.4));\n     const center=v=>base+12*Math.sin(v*.009+phase)+7*Math.sin(v*.019+phase*.4);\n@@ -102,7 +109,7 @@\n     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerFaceNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerFaceNormal=normalize(normal);');\n     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerFaceNormal;').replace('#include <color_fragment>',`#include <color_fragment>\n      float lightPlane=dot(normalize(vTigerFaceNormal),normalize(vec3(-.35,.65,.7)));\n-     diffuseColor.rgb*=.91+.09*step(.05,lightPlane);`);\n+     diffuseColor.rgb*=mix(0.78,1.08,smoothstep(-0.1,0.35,lightPlane));`);\n    };m.material.customProgramCacheKey=()=> 'swamp-tiger-face-planes-46';\n   }\n \n@@ -117,7 +124,7 @@\n    const paw=byId.get(id);if(!paw)continue;const positions=[],normals=[],colors=[];\n    const pieces=[{c:[0,-1.915,.04],r:[.29,.18,.31]},...[-.24,-.08,.08,.24].map((x,i)=>({c:[x,-1.935,.44-(i===0||i===3?.035:0)],r:[.095,.16,.22]}))];\n    for(const part of pieces){const g=new THREE.SphereGeometry(1,16,10).toNonIndexed();g.scale(...part.r).translate(...part.c);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){positions.push(p.getX(i),p.getY(i),p.getZ(i));normals.push(n.getX(i),n.getY(i),n.getZ(i));const c=new THREE.Color(0xe2d7bf).lerp(new THREE.Color(0xbf8748),THREE.MathUtils.smoothstep(p.getY(i),-2.075,-1.85));colors.push(c.r,c.g,c.b);}g.dispose();}\n-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();paw.geometry=g;paw.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});\n+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();paw.geometry=g;paw.material=songbiMaterial({vertexColors:true});\n   }\n \n   // Scapular rise and tucked abdomen replace the straight barrel silhouette.\n@@ -126,12 +133,12 @@\n \n   // Limb bands follow the leg's long axis; the former oversized U-shaped marks are removed.\n   for(const id of ['n53','n60','n67','n74']){\n-   const m=byId.get(id);if(!m)continue;m.material=new THREE.MeshBasicMaterial({map:byId.get('n2').material.map,fog:false});m.material.onBeforeCompile=shader=>{\n+   const m=byId.get(id);if(!m)continue;m.material=songbiMaterial({map:byId.get('n2').material.map});m.material.onBeforeCompile=shader=>{\n     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerLeg; varying vec3 vTigerLegNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvTigerLeg=position;vTigerLegNormal=normal;');\n     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vTigerLeg; varying vec3 vTigerLegNormal;').replace('#include <map_fragment>',`#ifdef USE_MAP\n      vec2 legUv=vec2(vTigerLeg.y*.14+.52,atan(vTigerLeg.z,vTigerLeg.x)/6.2831853+.5);\n      diffuseColor*=texture2D(map,legUv);\n-     diffuseColor.rgb*=.91+.09*step(.05,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8))));\n+     diffuseColor.rgb*=mix(0.8,1.06,smoothstep(-0.1,0.35,dot(normalize(vTigerLegNormal),normalize(vec3(-.3,.5,.8)))));\n      #endif`);\n    };m.material.customProgramCacheKey=()=> 'swamp-tiger-limb-coat-50';\n   }\n",
+  "summary": "PLAN:\n1. 可见层：仅改 swampTigerV2.js 的 V2 重着色与贴图，不动骨骼树、导出签名、TIGER_SCALE 与足底对齐。\n2. 故障证据：现网 MeshBasicMaterial+fog:false 无光照/雾融合，face-planes 用 step() 二值压平。\n3. 最小改动：顶部加 TIGER_MODEL_SONGBI_V2 开关与 songbiMaterial 工厂，false 时回滚为原 Basic/fog:false。\n4. 开启时改 MeshStandardMaterial（roughness~0.82、fog:true、温和 emissive 保底），并把 step 改为 smoothstep。\n5. 增强贴图对比：墨斑更深、赭底更暖，皮肤条纹底色同步加深提对比。\n6. 验收：待验证——需实机看背亮腹暗、远景入雾、近景眼鼻立体，且 0 pageerror/0 着色器报错。",
+  "issue": {
+    "id": "tiger-model-2",
+    "dimension": "material",
+    "title": "V2 全身替换为 MeshBasicMaterial 且 fog:false，虎在场景中是无光照贴纸",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/swampTigerV2.js",
+      "function": "applySwampTigerV2",
+      "quote": "result=new THREE.MeshBasicMaterial({map,color:0xffffff,side:source.side,fog:false});result.name='V2_'+source.name;"
+    },
+    "why_wrong": "Basic 材质不接收任何方向光/环境光，也没有 castShadow 的自阴影与高光，虎的体积完全靠贴图明暗伪造；fog:false 让远处的虎与竹溪雾景不衰减，破坏空气透视，近看反而\"浮\"在场景之上。recolor 还把 source 的 side/normal 信息一并丢掉，onBeforeCompile 注入的 face-planes 只用 step() 做二值明暗，进一步压平体积。",
+    "goal": "保留 flat/toon 风格但恢复体积感与雾一致性。",
+    "change": {
+      "file": "frontend/assets/swampTiger/swampTigerV2.js",
+      "function": "applySwampTigerV2 (recolor)",
+      "approach": "把 MeshBasicMaterial 换成 MeshLambertMaterial（或复用 toon.js 的 toonMat 三阶渐变），保留 map/vertexColors；fog 改为 true 并给材质加 fog:true。在已有的 onBeforeCompile 里追加半球光近似：diffuseColor.rgb *= mix(0.72,1.06, vTigerSkin.y*0.5+0.5) 与一个固定方向的 wrap-diffuse（max(dot(N,L),0)*0.6+0.4），并把 face-planes 的 step(.05,lightPlane) 改为 smoothstep(-0.1,0.35,lightPlane) 的三档。customProgramCacheKey 同步改名避免缓存串用。"
+    },
+    "visible_effect": "虎背朝光偏亮、腹侧偏暗，行走时肌肉起伏有明暗流动；远景虎随雾气变淡融入竹林，不再像贴在天空上的剪纸。",
+    "priority": 1,
+    "risk": "Lambert 会增加 shader 开销与阴影 acne；回滚点：把材质构造抽成 coatMaterialFactory 常量，改一行即可退回 Basic。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "目标：针对 tiger-model-2（斑阑·湖沼墨虎模型材质光照与高对比虎纹质感细化），仅修改白名单内的 frontend/assets/swampTiger/swampTigerV2.js 和/或 frontend/assets/swampTiger/moebiusTiger.js（绝不触碰 tiger.js、main.js 或任何爬石/步态/骨骼命名与对外接口）：\n1) 在修改的文件顶部新增回滚开关 const TIGER_MODEL_SONGBI_V2 = true; 设为 false 时一键回滚到现网行为。\n2) 光照与场景雾气融合：将现网死板的 MeshBasicMaterial / fog:false 升级为吃场景光照与柔和雾气（fog: true）的宋画温润水墨着色（如 MeshStandardMaterial 或 MeshLambertMaterial，roughness ~0.78-0.88，低金属度，配合温和自发光保底避免暗景死黑），消除「贴纸感」。\n3) 斑纹与解剖立体感：增强虎纹贴图（getTigerStripeMap / V2 纹样）的明暗对比度与墨笔毛缘感（暖琥珀赭石底毛配深墨黑虎斑、肩背略深、腹颊与足掌柔和米白过渡），并优化眼部高光点与鼻耳细节，使虎在近景与中景都立体有神。\n4) 严格约束：绝对不修改任何骨骼名称、TIGER_SCALE、足底 y=0 对齐、applySwampTigerV2 / createMoebiusTigerModel 导出签名或动画/物理钩子；严禁新增自定义 BufferAttribute；若写 GLSL 辅助函数必须放 void main() 外部；确保 0 pageerror、0 WebGL 着色器报错、rockClimb.active === true。",
+  "previewUrl": "/frontend/evo/tiger-model-g15-my1qaf0w/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-24T15:40:31.760Z",
+  "finishedAt": "2026-12-24T15:47:55.027Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16300
+    },
+    {
+      "path": "frontend/assets/swampTiger/moebiusTiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 19639
+    },
+    {
+      "path": "frontend/assets/swampTiger/tigerCoralGait.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 2074
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/swampTigerV2.js",
+      "added": 23,
+      "removed": 16,
+      "newFile": false
+    }
+  ]
+}

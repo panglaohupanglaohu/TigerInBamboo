@@ -1,3 +1,13 @@
+import {pavilion,hangLantern} from './jiangnanRoof.js';
+import {outfall,clotheslines,roofBlocks} from './neighbourhood.js';
+import {drawTurret} from './carcassonne.js';
+import {fanGround,fanLandmarks} from './karlsruhe.js';
+import {scrollGable,crowSteps,unitForm,cityWindows} from './historicCities.js';
+import {quayStairs,vault} from './streetDetails.js';
+import {drawDeck,autoTerraces} from './terraces.js';
+import {streetFace,pave,facadeKind} from './harbourStyle.js';
+import {castleSpire,towerRoof,drawDome} from './towerRoof.js';
+import {planCovers,drawCover} from './drainCover.js';
 import {archFloorBudget,openingPierce} from '../core/arch-floor-budget.js';
 import {solveWallDecoration,solveFacadeDecoration} from '../core/surface-decoration.js';
 import { archProfile, archVoussoirs, deformedArchError } from '../core/arch-profile.js';
@@ -53,10 +63,16 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   const n = cells.length;
   const tops = new Int32Array(n);
   for (const c of cells) tops[c.id] = world.top(c);
+  const details={stairs:[],entries:[],half:[],full:[],lines:[],drains:[],flights:[]};
+  if(world.streetDetails)world.autoDecks=autoTerraces(world,tops);
   const nbr = (c, i) => world.neighbor(c, i);
   const solid = (c, lv) => c !== null && world.isSolid(c, lv);
   const built = (c, lv) => c !== null && world.isBuilt(c, lv);
-  const wallColor = (c) => w.c(world.color[c.id] >= 0 ? world.palette.colors[world.color[c.id]] ?? BUILD.plaster : BUILD.plaster);
+  const paletteOf=(c,lv=tops[c.id])=>world.finishAt?.(c,lv)?.palette??world.palette;
+  const wallColor=(c,lv=tops[c.id])=>{
+    const slot=world.finishAt?.(c,lv)?.color??world.color[c.id];
+    return w.c(slot>=0 ? paletteOf(c,lv).colors[slot]??BUILD.plaster : BUILD.plaster);
+  };
 
   /* ---- 模块签名调试色（1279107097108635649 "the puzzle pieces that make up Townscaper. To date, there are 545"）
    * 每段墙所在的"拼图块"由它周围的占用决定：这一格边数 n、上一层 / 下一层是否实心、每条边外面同层是否实心。
@@ -93,7 +109,19 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   };
   const sigColor = (sig) => sigColorFor('wall', sig);
 
-  const K = Object.fromEntries(Object.entries(BUILD).map(([k, v]) => [k, w.c(v)]));
+  const facadeVariants=new Set(),cache=new Map(),unitForms=new Map();
+  function materials(p){
+    if(!cache.has(p)){
+      const colors=debugModules?BUILD:{...BUILD,...p?.harbour};
+      cache.set(p,Object.fromEntries(Object.entries(colors).map(([k,v])=>[k,w.c(v)])));
+    }
+    return cache.get(p);
+  }
+  let K,architecture,harbour;
+  function usePalette(p){
+    K=materials(p);architecture=p?.architecture;harbour=debugModules?null:p?.harbour;
+  }
+  usePalette(world.palette);
 
   /* ---- 码头外轮廓的逐顶点外法线：基座外鼓时相邻格不开缝 ------------------------ */
   const quayN = new Map();
@@ -122,6 +150,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   // 这里把开关接进判据（水侧边按码头护墙算封边），并把计数透出到 build 返回供页面断言。
   const courtyard = classifyCourtyards(world, { tops, quayWalls: !!world.quayYards });
   const yard = courtyard.mask;
+  const covers=planCovers(world,tops,yard);
   const yardComps = courtyard.components;
   const path = new Uint8Array(n);
 
@@ -143,9 +172,15 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
     const [nx, nz] = edgeOut(c, i);
     const out = [nx, 0, nz];
     const rows = [[0.0, 0.085], [0.1 * L, 0.06], [0.3 * L, 0.022], [0.62 * L, 0.004], [L - 0.055, 0.0]];
+    const drain=world.streetDetails&&nbr(c,i)&&!tops[nbr(c,i).id]&&Math.hypot(a.x-b.x,a.z-b.z)>.55
+      && !details.drains.some(([id])=>id===c.id)&&hash01(c.id*131+i*37)<.19;
+    if(drain){
+      outfall(w,c,i,L,K,flare,rows);
+      details.drains.push([c.id,i]);
+    }
     const dbgBase = debugModules && debugParts ? sigColorFor('base', moduleSig(c, 1)) : null;
     if (dbgBase) { partSigs.base.add(moduleSig(c, 1)); partQuads.base += rows.length + 2; }
-    for (let r = 0; r < rows.length - 1; r++) {
+    if(!drain)for (let r = 0; r < rows.length - 1; r++) {
       const [y0, f0] = rows[r];
       const [y1, f1] = rows[r + 1];
       const a0 = flare(a, f0), b0 = flare(b, f0), a1 = flare(a, f1), b1 = flare(b, f1);
@@ -190,7 +225,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
       if (!nb || !world.isBuilt(c, 2) || solid(nb, 2) || tops[nb.id] !== 1 || world.bottom(nb) !== 1) continue;
       const len = Math.hypot(c.pts[(i + 1) % c.n].x - c.pts[i].x, c.pts[(i + 1) % c.n].z - c.pts[i].z);
       if (len < 0.3) continue;
-      const k = hash01(c.id * 131 + i * 17), cur = door.get(house[c.id]);
+      const k = hash01(c.id * 131 + i * 17)+(world.streetDetails&&len<.56?1:0), cur = door.get(house[c.id]);
       if (!cur || k < cur.k) door.set(house[c.id], { k, key: c.id + ':' + i });
     }
   }
@@ -224,8 +259,34 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
     const t1 = t - hw, t2 = t + hw, y1 = y0 + height;
     w.quad(P(t1 - fw, y0 - ft, 0.008), P(t2 + fw, y0 - ft, 0.008), P(t2 + fw, y1 + ft, 0.008), P(t1 - fw, y1 + ft, 0.008), out, K.frame, 1);
     w.quad(P(t1, y0, 0.012), P(t2, y0, 0.012), P(t2, y1, 0.012), P(t1, y1, 0.012), out, isDoor ? K.door : K.glass, 1, isDoor ? 0 : 1);
+    if(architecture&&!isDoor){
+      const bar=(l,r,lo,hi)=>w.quad(P(l,lo,.019),P(r,lo,.019),P(r,hi,.019),P(l,hi,.019),out,K.frame);
+      if(architecture.roofType==='aberdeen'){
+        for(const f of [1/3,2/3]){
+          const x=mix(t1,t2,f);
+          bar(x-.002/len,x+.002/len,y0,y1);
+        }
+        for(const f of [.25,.5,.75]){
+          const y=mix(y0,y1,f);
+          bar(t1,t2,y-.002,y+.002);
+        }
+      }
+      if(architecture.window==='lattice'){
+        for(const f of [.25,.75]){
+          const x=mix(t1,t2,f),y=mix(y0,y1,f);
+          bar(x-.0025/len,x+.0025/len,y0,y1);bar(t1,t2,y-.003,y+.003);
+        }
+      }
+      if(architecture.window==='arch'){
+        for(let j=0;j<10;j++){
+          const arc=(k,r)=>P(t+r*Math.cos(k*Math.PI/10)/len,y1+r*Math.sin(k*Math.PI/10),.018);
+          w.tri(P(t,y1,.018),arc(j,width/2),arc(j+1,width/2),out,K.glass,1,1,1,1);
+          w.quad(arc(j,width/2),arc(j,width/2+ft),arc(j+1,width/2+ft),arc(j+1,width/2),out,K.frame);
+        }
+      }
+    }
     openingLog.push({ cell: c.id, edge: i, t, y0, y1, width, height, door: !!isDoor, ax: a.x, az: a.z, bx: b.x, bz: b.z, nx, nz });   // r56 C05·C：模板挖洞层用
-    if (!isDoor) {
+    if (!isDoor&&architecture?.roofType!=='aberdeen') {
       const mw = 0.006 / len;
       w.quad(P(t - mw, y0, 0.016), P(t + mw, y0, 0.016), P(t + mw, y1, 0.016), P(t - mw, y1, 0.016), out, K.frame, 1);
       // 横档：1176516621223043073 放大帧里窗格是白框 + 竖横各一道组成「十」字，
@@ -289,6 +350,27 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   const wallBody = (c, i, y0, y1, color, shade) => {
     const a = c.pts[i], b = c.pts[(i + 1) % c.n];
     const [nx, nz] = edgeOut(c, i);
+    if(harbour&&y1-y0>.12){
+      const rows=3,cols=Math.max(2,Math.round(Math.hypot(b.x-a.x,b.z-a.z)/.22));
+      const P=(x,y)=>[mix(a.x,b.x,x),y,mix(a.z,b.z,x)];
+      for(let row=0;row<rows;row++){
+        const A=mix(y0,y1,row/rows),B=mix(y0,y1,(row+1)/rows);
+        for(let col=0;col<cols+(row%2);col++){
+          const left=Math.max(0,(col-.5*(row%2))/cols),right=Math.min(1,(col+1-.5*(row%2))/cols);
+          // Lime bloom on exposed stone, cool damp at the foot. Keep
+          // vertical rain traces aligned across floors and stable on edit.
+          const key=c.id*173+i*71,course=Math.round(y1/L)*3+row;
+          const fleck=hash01(key+course*421+col*37);
+          const streak=hash01(key+Math.floor((left+right)*cols*.34)*139);
+          const damp=Math.max(0,1-(A-L)/(L*1.45));
+          const wash=color.clone().lerp(w.c('#ffebce'),.024+.117*fleck**3)
+            .lerp(w.c('#566e76'),.17*damp+.075*streak**4);
+          const tint=.84+.26*fleck+.06*streak-.09*damp;
+          w.quad(P(left,A),P(right,A),P(right,B),P(left,B),[nx,0,nz],wash,shade*tint);
+        }
+      }
+      return;
+    }
     w.quad([a.x, y0, a.z], [b.x, y0, b.z], [b.x, y1, b.z], [a.x, y1, a.z], [nx, 0, nz], color, shade);
   };
 
@@ -365,7 +447,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
     const h = tops[c.id];
     if (h === 0) continue;
     w.at?.(c);   // 分块：这一格的三角形写进它所在的块（world/worldmesh.js）
-    const wall = wallColor(c);
+
     const mosaic = 0.965 + 0.07 * hash01(c.id * 2654435761 + 3);
 
     for (let i = 0; i < c.n; i++) {
@@ -388,14 +470,15 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
         }
       }
       for (let lv = 1; lv <= h; lv++) {
-        if (!world.isBuilt(c, lv) || solid(nb, lv)) continue;
+        if (!world.isBuilt(c, lv) || world.deckAt?.(c,lv)==='arcade' || (solid(nb,lv)&&world.deckAt?.(nb,lv)!=='arcade')) continue;
+        if(world.finishAt)usePalette(paletteOf(c,lv));
         if (lv === 1) { plinth(c, i); continue; }
         const y0 = (lv - 1) * L, y1 = lv * L;
         const runStart = !world.isBuilt(c, lv - 1) || lv === 2 || solid(nb, lv - 1);
         const sig = moduleSig(c, lv);
         moduleSigs.add(sig);
         if (debugModules) partSigs.wall.add(sig);   // 墙族色数：?parts=0 时也统计（片里墙身始终分色）
-        const wc = debugModules ? sigColor(sig) : wall;
+        const wc = debugModules ? sigColor(sig) : wallColor(c,lv);
         // r55 surfacedeco: world.archCutout — an arch entry on this wall cuts a real hole, so the body waits for the slot pass.
         const cutArch = !!(world.archCutout && world.surfaceFacade && wallDeco.get(lv)?.includes('arch'));
         let archHole = null;
@@ -409,7 +492,20 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
         };
         if (!cutArch) drawBody(churchHole?.get(c.id + ':' + i) ?? null);
         const hk = c.id * 131 + i * 17 + lv * 7;
-        const isDoor = lv === 2 && door.get(house[c.id])?.key === c.id + ':' + i;
+        const castleFace=architecture?.roofType==="carcassonne"&&/Tower|Wall|Gate/.test(c.lot);
+        const isDoor = !castleFace&&((lv === 2 && door.get(house[c.id])?.key === c.id + ':' + i)||!!world.deckAt?.(nb,lv-1));
+        const key=c.id+':'+lv;
+        if(architecture?.roofType&&world.finishAt&&!unitForms.has(key))unitForms.set(key,unitForm(world,c,lv));
+        const form=unitForms.get(key);
+        const kind=world.facadeVariant??facadeKind(c,lv,sig);
+        if(architecture?.roofType==='carcassonne'&&/Wall|Gate/.test(c.lot)&&lv<world.top(c))continue;
+        if(harbour){
+          facadeVariants.add(sig+':'+kind);
+          const street=lv===2&&nbTop===1&&world.isBuilt(nb,1);
+          const entry=world.streetDetails&&isDoor&&street&&edgeLen>=.56;
+          if(entry)details.entries.push([c.id,i]);
+          streetFace(w,c,i,y0,L,K,kind,isDoor,street,architecture,lv,form,entry);
+        }
         if(world.surfaceFacade&&wallDeco.has(lv)){
           const placedSlots=new Set();
           const slots=[...wallDeco.get(lv).entries()].sort((a,b)=>Number(a[1].startsWith('shutter'))-Number(b[1].startsWith('shutter')));
@@ -428,6 +524,8 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
             decoPlacements.push({cell:c.id,edge:i,level:lv,slot:x,style,partner:shutter?partner:null,run:rh?rh.run.id:null,global:rh?rh.offset+x:null});
             const kind=shutter?'shutter':style;decoDrawn[kind]=(decoDrawn[kind]??0)+1;
           }
+        } else if(architecture?.roofType==='venice'&&lv===2&&nbTop===0&&edgeLen>.38){
+          archedEntry(c,i,.5,y0+.01,.205,.285,false);
         } else if (isDoor) {
           if (tryPlace(c, i, 0.5, lv, 0.12, true)) opening(c, i, 0.5, y0 + 0.03, 0.12, 0.22, true);
         } else if(wallDeco.has(lv)){
@@ -436,13 +534,13 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
             const t=x===0?.25:.75,tall=style==='tall',ww=tall?.075:.085,hh=tall?.13:.095;
             if(tryPlace(c,i,t,lv,ww))opening(c,i,t,y0+L*(tall?.28:.35),ww,hh,false,!tall);
           }
-        } else if (hash01(hk + 1) < 0.85) {
+        } else if (harbour||hash01(hk + 1) < 0.85) {
           // Local component/layer hash, not a full surface-decoration WFC; placement checks remain separate.
-          const st = windowStyle(c, lv), wy = y0 + L * 0.35;
+          const st = architecture?.window==='tall'?2:harbour?kind%3:windowStyle(c, lv), wy = y0 + L * 0.35;
           // 1176516621223043073：窗接近正方（0.085 宽 ≈ 0.095 高），不是 1:1.65 的窄条
-          const cand = st === 1 ? [[0.3, 0.082, 0.095], [0.7, 0.082, 0.095]]
+          const cand = cityWindows(architecture?.roofType,form,edgeLen,lv)??(st === 1 ? [[0.3, 0.082, 0.095], [0.7, 0.082, 0.095]]
             : st === 2 ? [[0.5, 0.075, 0.13]]
-            : [[0.5, 0.09, 0.095]];
+            : [[0.5, 0.09, 0.095]]);
           // 双窗放不下（墙短）就退成单窗；单窗还放不下就算了
           let any = false;
           for (const [t, ww, hh] of cand) if (tryPlace(c, i, t, lv, ww)) { opening(c, i, t, st === 2 ? y0 + L * 0.28 : wy, ww, hh, false, st !== 2); any = true; }
@@ -454,15 +552,22 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
 
     for (let lv = 1; lv <= h; lv++) {
       if (!world.isBuilt(c, lv)) continue;
+      if(world.finishAt)usePalette(paletteOf(c,lv));
+      const wall=wallColor(c,lv);
+      if(world.deckAt?.(c,lv)){
+        drawDeck(w,world,c,lv,L,K,wall,details);
+        if(world.deckAt(c,lv)==='arcade')continue;
+      }
       const runTop = !world.isSolid(c, lv + 1);
       const runBottom = lv > 1 && !world.isSolid(c, lv - 1);
-      if (runTop && lv < h) {
+      if (runTop && lv < h && !world.deckAt?.(c,lv)) {
         const y = lv * L;
         w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, lv === 1 ? K.paving : wall, 0.92);
       }
       if (runTop && lv === h && h === 1) {
         const y = L + 0.006;
-        if (gardenC07 && yard[c.id]) drawGardenCellC07(w, c, y, gardenC07, K, nbr);   // r56 C07
+        if(world.recipe==='karlsruhe')fanGround(w,c,L);
+        else if (gardenC07 && yard[c.id]) drawGardenCellC07(w, c, y, gardenC07, K, nbr);   // r56 C07
         else if (yard[c.id] && path[c.id]) {
           // 裁判：草地先整片铺上、小径网络后叠——草底 + 暖浅灰小径内缩面（四周露出草边）
           w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, hash01(c.id * 5) < 0.5 ? K.lawn : K.lawnAlt, 0.97 + 0.06 * hash01(c.id));
@@ -476,7 +581,9 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
           const pc = blocky ? (blockTone(c.cx, c.cz) ? K.pavingAlt : K.paving) : (hash01(c.id * 5) < 0.5 ? K.paving : K.pavingAlt);
           w.poly(c.pts.map((p) => [p.x, y, p.z]), UP, pc, 0.78);           // 砖缝
           const ins = c.pts.map((p) => [mix(p.x, c.cx, 0.07), y + 0.003, mix(p.z, c.cz, 0.07)]);
-          w.poly(ins, UP, pc, (0.97 + 0.08 * hash01(c.id)) * (blocky ? plazaShade(c.cx, c.cz) : 1));
+          if(harbour)pave(w,c,y+.003,pc);
+          else w.poly(ins, UP, pc, (0.97 + 0.08 * hash01(c.id)) * (blocky ? plazaShade(c.cx, c.cz) : 1));
+          if(covers.has(c.id))drawCover(w,c,y+.003,covers.get(c.id));
         }
         for (let i = 0; i < c.n; i++) {
           const nb = nbr(c, i);
@@ -487,6 +594,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
     }
   }
 
+  usePalette(world.palette);
   /** 悬空段的底部：两侧（对边）在下一层都有支撑 → 拱；否则平底 + 钢架。 */
   function underside(c, lv, wall) {
     const yBase = (lv - 1) * L;
@@ -550,6 +658,17 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
       return;
     }
 
+    if(world.streetDetails){
+      const bearings=c.pts.map((_,i)=>i).filter(i=>solid(nbr(c,i),below)&&world.deckAt?.(nbr(c,i),below)!=='arcade');
+      if(bearings.length){
+        const opposite=bearings.find(i=>c.n===6&&bearings.includes((i+3)%6));
+        if(opposite!==undefined)bearings.unshift(opposite);
+        const kind=vault(w,c,bearings,yBase,yFloor,L,wall,K);
+        details[kind].push([c.id,lv]);
+        if(kind==='full')archCount++;
+        return;
+      }
+    }
     w.poly(c.pts.map((p) => [p.x, yBase, p.z]), DOWN, wall.clone().multiplyScalar(0.6), 1);
     if (world.steelFrame) { steelJobs.push({ c, lv }); return; }
     const legs = [];
@@ -589,10 +708,23 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   }
 
   /* ---- 栏杆 ---------------------------------------------------------------- */
+  if(world.streetDetails)clotheslines(w,world,tops,L,K,details);
+  const occupied=new Set(),landings=[];
+  const eligible=world.streetDetails?railings.filter(([c,i])=>{
+    const a=c.pts[i],b=c.pts[(i+1)%c.n],n=nbr(c,i);
+    return n&&!details.drains.some(([id,j])=>{const d=cells[id];return nbr(d,j)===n||[d.pts[j],d.pts[(j+1)%d.n]].some(p=>p.id===a.id||p.id===b.id)})&&!canalBridges.some(b=>b.cell===c.id)&&!yard[c.id]&&Math.hypot(b.x-a.x,b.z-a.z)>.6&&Math.hypot(n.cx-c.cx,n.cz-c.cz)>.55;
+  }).sort(([a,i],[b,j])=>hash01(a.id*17+i)-hash01(b.id*17+j)):[];
+  for(const [c,i] of eligible){
+    if(landings.length>=Math.ceil(railings.length/15))break;
+    const water=nbr(c,i);
+    if(occupied.has(water.id)||landings.some(p=>Math.hypot(p.cx-c.cx,p.cz-c.cz)<2.3))continue;
+    occupied.add(water.id);landings.push(c);details.stairs.push([c.id,i]);
+  }
   for (const [c, i] of railings) {
     w.at?.(c);
     const a = c.pts[i], b = c.pts[(i + 1) % c.n];
     const [nx, nz] = edgeOut(c, i);
+    if(details.stairs.some(([id,j])=>id===c.id&&j===i)){quayStairs(w,c,i,L,K);continue;}
     const ax = a.x - nx * 0.035, az = a.z - nz * 0.035, bx = b.x - nx * 0.035, bz = b.z - nz * 0.035;
     const y = L;
     w.beam([ax, y + 0.13, az], [bx, y + 0.13, bz], 0.018, K.rail, 1);
@@ -612,7 +744,9 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
     gableColor: (c) => sigColorFor('wall', moduleSig(c, tops[c.id])),   // 山墙归墙族
     onRoof: (n = 1) => { partQuads.roof += n; },
   } : null;
-  buildRoofs(w, world, { L, tops, K, wallColor, chimneys, roofStats, dbg });
+  if(world.pickRoofs)roofStats.faces=new Map();
+  buildRoofs(w, world, { L, tops, K, materials, paletteOf, wallColor, chimneys, roofStats, dbg });
+  if(world.recipe==='karlsruhe')fanLandmarks(w,world,L,roofStats);
   const steel = world.steelFrame ? emitSteelFrame(w, world, steelJobs, { L, K, posts }) : null;
 
   /* ---- 后院的树 ------------------------------------------------------------- */
@@ -657,7 +791,7 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
   const yardWalls = world.yardWalls ? drawYardWalls(w, world, planYardWalls(world, { components: yardComps, path }), { L, K }) : null;
   const yardCells = new Set(), pathCells = new Set();
   for (let i = 0; i < n; i++) { if (yard[i]) yardCells.add(i); if (path[i]) pathCells.add(i); }
-  return { canalBridges, churchDoors: churchDoorLog, openings: openingLog, steel, yardWalls, lintels, archHoles, archCuts, facadeRuns: facadeRunList,yardProps,roofStats,grassPlan,archBudgets,archWedges,archVoussoirLog,decoPlacements,decoDrawn,decoDropped,decoSolved,decoFailures,archCount,archSegments,decorationGroups: decoration.components.length, posts, yards, yardCells, pathCells, yardOpenings: courtyard.openComponents, quaySealed: courtyard.quaySealed, quayWalls: !!world.quayYards, chimneys, modules: moduleSigs.size, doors: door.size,
+  return { details, unitForms, facadeVariants, covers, canalBridges, churchDoors: churchDoorLog, openings: openingLog, steel, yardWalls, lintels, archHoles, archCuts, facadeRuns: facadeRunList,yardProps,roofStats,grassPlan,archBudgets,archWedges,archVoussoirLog,decoPlacements,decoDrawn,decoDropped,decoSolved,decoFailures,archCount,archSegments,decorationGroups: decoration.components.length, posts, yards, yardCells, pathCells, yardOpenings: courtyard.openComponents, quaySealed: courtyard.quaySealed, quayWalls: !!world.quayYards, chimneys, modules: moduleSigs.size, doors: door.size,
     /* 部位分色统计（1279107097108635649）：三族各拿到多少种签名色 + 实际画出的屋顶片数/基座面数 */
     moduleParts: { wall: partSigs.wall.size, roof: partSigs.roof.size, base: partSigs.base.size, quads: { roof: partQuads.roof, base: partQuads.base } },
     /* 三族各自的色值表（r303）：默认档（debugModules=false）三表全空 —— 页面上「开了没有」可直接断言 */
@@ -682,14 +816,16 @@ export function buildBuildings(w, world, { L, debugModules = false, debugParts =
  * "到檐口的距离"，屋顶高度 = 距离 × 坡度。一格宽排屋的远端、孤立格的两条短边
  * 不算檐口 → 屋脊直通到那里，补一块墙色的山墙三角。
  */
-function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats = {}, dbg = null }) {
+function buildRoofs(w, world, { L, tops, K, materials, paletteOf, wallColor, chimneys = [], roofStats = {}, dbg = null }) {
   const { regions } = world.regions();
-  const slope = 1.3, cap = 0.27, overhang = 0.055, thick = 0.045;
+  const slope = world.palette?.architecture?.slope ?? 1.3, cap = 0.27, overhang = world.palette?.architecture?.overhang ?? 0.055, thick = 0.045;
   const nbr = (c, i) => world.neighbor(c, i);
 
-  for (const region of regions) {
-    const h = region.h;
+  for (const group of (world.streetDetails||world.mixedStyles)?roofBlocks(world,regions,paletteOf):regions) {
+    const h = group.h;
     if (h < 2) continue;
+    const region=!world.streetDetails&&(world.decks?.size||world.autoDecks?.size)?{...group,cells:group.cells.filter(c=>!world.deckAt(c,h))}:group;
+    if(!region.cells.length)continue;
     const base = h * L;
     const inRegion = new Set(region.cells.map((c) => c.id));
     // r55 housekit: per-region pitch from the REACode 8-step pool (village spec or hashed pool); default keeps 1.3.
@@ -698,6 +834,42 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
     // r201 flatroofs（807256278154301441）：多层砖塔每层顶面是**平挑台 + 临空矮护栏 + 檐下白腰线**，
     // 片里没有一处坡顶/山墙。默认关（world.flatRoofs 未设时走原坡顶路径，几何零变化）。
     if (world.flatRoofs) { flatRegionRoof(w, world, region, { L, base, K, chimneys, roofStats, tops, inRegion, dbg }); continue; }
+    if (!spec && region.cells.length===1){
+      const c=region.cells[0],kind=towerRoof(world,c);
+      if(paletteOf(c)?.architecture?.roofType==='jiangnan'&&h>=3&&c.edgeNeighbors.every(id=>id<0||tops[id]<h)){
+        const faces=[];
+        pavilion(w,c,base,materials(paletteOf(c)),faces,roofStats,h>=5);
+        roofStats.faces?.set(c.id,faces);
+        continue;
+      }
+      if(paletteOf(c)?.architecture?.roofType==='carcassonne'&&c.n===6&&h>=4){
+        const faces=[];
+        drawTurret(w,c,base,materials(paletteOf(c)),faces);
+        roofStats.faces?.set(c.id,faces);
+        (roofStats.turrets??=[]).push(c.id);
+        continue;
+      }
+      if(paletteOf(c)?.architecture?.roofType==='karlstejn'&&h>=4&&c.edgeNeighbors.every(id=>id<0||tops[id]<h)){
+        const faces=[];
+        castleSpire(w,c,base,materials(paletteOf(c)),faces);
+        roofStats.faces?.set(c.id,faces);
+        (roofStats.spires??=[]).push(c.id);
+        continue;
+      }
+      if(kind==='dome'){
+        const faces=roofStats.faces?[]:null;
+        drawDome(w,c,base,materials(paletteOf(c)),faces);
+        roofStats.faces?.set(c.id,faces);
+        (roofStats.domes??=[]).push(c.id);
+        continue;
+      }
+      if(kind==='lantern'){
+        // The lantern stands on a terrace; a pitched roof would cut through its deck.
+        w.at?.(c);
+        w.poly(c.pts.map(p=>[p.x,base,p.z]),UP,K.stone);
+        continue;
+      }
+    }
     if (world.hipSkeleton) { skeletonRegionRoof(w, world, region, { L, base, slope: slopeR, spec, cap: world.hipSkeletonCap ?? cap, overhang, thick, K, chimneys, roofStats, inRegion, dbg }); continue; }
 
     // 每条边：1 = 檐口，2 = 山墙，0 = 内部 / 贴着更高的墙
@@ -712,11 +884,16 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
         f[i] = 1;
       }
       const cnt = f.reduce((a, b) => a + b, 0);
+      const city=paletteOf(c)?.architecture?.roofType;
+      if(city==='venice'&&(cnt===4&&h>=4||cnt===3)){
+        flags.set(c.id,f);
+        continue;
+      }
       // 山墙规则只对方格成立（要有"对边"）；三角格的屋顶是小四坡 / 三坡顶
       if (c.n !== 4) { /* 保持全部是檐口 */ }
       // hipRoofsJoined: row ends keep their eave, so the shared equal-pitch
       // distance-to-eave field closes multi-cell blocks with hipped ends (no gable walls).
-      else if (cnt === 3 && !world.hipRoofsJoined) {
+      else if (cnt === 3 && !world.hipRoofsJoined && !(world.streetDetails && region.cells.length>2 && !city)) {
         const ge = (f.indexOf(0) + 2) % 4;
         if (f[(ge + 1) % 4] && f[(ge + 3) % 4]) f[ge] = 2;
       } else if (cnt === 4 && !world.hipRoofs && !world.hipRoofsJoined) {
@@ -736,6 +913,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
     }
 
     const roofTris = new Map(region.cells.map(c => [c.id, []]));
+    if(roofStats.faces)for(const [id,faces] of roofTris)roofStats.faces.set(id,faces);
     const pts = new Map();
     const pt = (key, x, z) => {
       let p = pts.get(key);
@@ -752,6 +930,14 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       });
       const ctr = pt('c' + c.id, c.cx, c.cz);
       lat.set(c.id, { cs, ms, ctr });
+      if(paletteOf(c)?.architecture?.roofType==='jiangnan'){
+        for(const p of cs)p.eaveCorner=true;
+      }
+      // Joined roof vertices need one position even across style boundaries.
+      if(world.finishAt)for(const p of [...cs,...ms,ctr]){
+        const owner=paletteOf(c);
+        p.owner=p.owner&&p.owner!==owner?world.palette:owner;
+      }
       const f = flags.get(c.id);
       for (let i = 0; i < c.n; i++) {
         if (!f[i]) continue;
@@ -763,13 +949,13 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
       let best = Infinity;
       for (const [a, b] of eaves) best = Math.min(best, segDist(p.x, p.z, a.x, a.z, b.x, b.z));
       const d = eaves.length ? best : 0.3;
-      p.y = base + Math.min(d, cap) * slopeR;
+      p.y = base + Math.min(d, cap) * (spec?slopeR:p.owner?.architecture?.slope??slopeR);
       p.d = d;
       if (p.onEdge) {
         const l = Math.hypot(p.nx, p.nz) || 1;
-        p.ox = p.x + (p.nx / l) * overhang;
-        p.oz = p.z + (p.nz / l) * overhang;
-        if (d < 1e-3) p.y -= 0.02;
+        p.ox = p.x + (p.nx / l) * (p.owner?.architecture?.overhang??overhang);
+        p.oz = p.z + (p.nz / l) * (p.owner?.architecture?.overhang??overhang);
+        if (d < 1e-3) p.y += p.eaveCorner&&p.owner?.architecture?.roofType==='jiangnan'&&l>1.1?.048:-.02;
       }
     }
     if (roofStats.hipAudit) {
@@ -790,17 +976,19 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
     const tOf = (p) => (cap > 1e-6 ? Math.min(1, Math.max(0, (p.d ?? cap) / cap)) : 1);
     const btri = (a, b, c2, dir, col, s0, s1, s2) => w.tri(a, b, c2, dir, col, s0, s1, s2);
     for (const c of region.cells) {
+      const K=materials(paletteOf(c));
       w.at?.(c);
       const { cs, ms, ctr } = lat.get(c.id);
       const shade = 0.96 + 0.08 * hash01(c.id * 977 + 11);
       const roof = dbg?.parts ? dbg.roofColor(c) : (hash01(c.id * 13) < 0.5 ? K.roof : K.roofAlt);
       const P = (p) => [p.ox, p.y, p.oz];
       // Optional four-eave roof on isolated quads only. Existing joined roofs stay intact.
-      if ((world.hipRoofs || world.hipRoofsJoined) && c.n === 4 && flags.get(c.id).every(f => f === 1)) {
+      const tower=paletteOf(c)?.architecture?.roofType==='venice'&&h>=4;
+      if ((world.hipRoofs || world.hipRoofsJoined || tower) && c.n === 4 && flags.get(c.id).every(f => f === 1)) {
         roofStats.isolatedHips = (roofStats.isolatedHips ?? 0) + 1;
         const edgeLength=i=>Math.hypot(cs[i].ox-cs[(i+1)%4].ox,cs[i].oz-cs[(i+1)%4].oz);
         const width=(edgeLength(0)+edgeLength(2))/2, depth=(edgeLength(1)+edgeLength(3))/2;
-        const rise=Math.min(Math.min(width,depth)/2,cap)*slopeR;
+        const rise=Math.min(Math.min(width,depth)/2,cap)*(tower?1.48:slopeR);
         const hip=hipRoof(width,depth,rise);
         const map=([u,v,y])=>{
           const weights=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
@@ -823,6 +1011,7 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
     }
 
     for (const c of region.cells) {
+      const K=materials(paletteOf(c));
       w.at?.(c);
       const { cs, ms } = lat.get(c.id);
       const f = flags.get(c.id);
@@ -832,16 +1021,40 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
         const [nx, nz] = edgeOut(c, i);
         const out = [nx, 0, nz];
         const seq = [cs[i], ms[i], cs[(i + 1) % c.n]];
+        const jiangnan=paletteOf(c)?.architecture?.roofType==='jiangnan';
         for (let s = 0; s < 2; s++) {
           const p = seq[s], q = seq[s + 1];
+          if(jiangnan&&f[i]===1){
+            if(s===0&&f[(i+c.n-1)%c.n]===1&&Math.hypot(p.ox-c.cx,p.oz-c.cz)>.4&&hash01(c.id*13+i)<.35)
+              hangLantern(w,[p.ox,p.y-.02,p.oz],roofStats,c.id);
+            // Space the exposed rafter tails along each half of the lifted eave.
+            const count=Math.max(1,Math.round(Math.hypot(q.ox-p.ox,q.oz-p.oz)/.092));
+            for(let j=0;j<count;j++){
+              const t=(j+.5)/count,y=mix(p.y,q.y,t)-thick-.012;
+              const x=mix(p.ox,q.ox,t),z=mix(p.oz,q.oz,t);
+              const start=[mix(p.x,q.x,t)-nx*.008,Math.min(y+.008,base-.038),mix(p.z,q.z,t)-nz*.008];
+              w.beam(start,[x+nx*.018,y,z+nz*.018],.033,K.frame);
+              const end=(u,v)=>[x+nx*.019-nz*u,y+v,z+nz*.019+nx*u];
+              w.quad(end(-.016,-.016),end(.016,-.016),end(.016,.016),end(-.016,.016),out,K.frame,1.38);
+            }
+          }
           w.quad([p.ox, p.y, p.oz], [q.ox, q.y, q.oz], [q.ox, q.y - thick, q.oz], [p.ox, p.y - thick, p.oz], out, K.roofTrim, 1);
           w.quad([p.ox, p.y - thick, p.oz], [q.ox, q.y - thick, q.oz], [q.x, q.y - thick - 0.01, q.z], [p.x, p.y - thick - 0.01, p.z], DOWN, K.roofTrim, 0.6);
         }
         if (f[i] === 2) {
           const a = c.pts[i], b = c.pts[(i + 1) % c.n], mid = ms[i];
           w.tri([a.x, base, a.z], [b.x, base, b.z], [mid.x, mid.y - thick, mid.z], out, dbg?.parts ? dbg.gableColor(c) : wall, 0.98);
+          if(['edinburgh','north'].includes(paletteOf(c)?.architecture?.roofType)){
+            crowSteps(w,a,b,mid,base,nx,nz,wall,K,i===f.indexOf(2));
+          }
           const wy = base + (mid.y - base) * 0.32;
           const P2 = (t, y, o) => [mix(a.x, b.x, t) + nx * o, y, mix(a.z, b.z, t) + nz * o];
+          if(paletteOf(c)?.architecture?.roofType==='bohemia'&&mid.y-base>.13){
+            scrollGable(w,P2,base,mid.y-base,out,wall,K);
+            w.quad(P2(.44,wy,.067),P2(.56,wy,.067),P2(.56,wy+.089,.067),P2(.44,wy+.089,.067),out,K.frame);
+            w.quad(P2(.465,wy+.011,.07),P2(.535,wy+.011,.07),P2(.535,wy+.076,.07),P2(.465,wy+.076,.07),out,K.glass);
+            continue;
+          }
           if (mid.y - base > 0.16) {
             w.quad(P2(0.44, wy - 0.012, 0.006), P2(0.56, wy - 0.012, 0.006), P2(0.56, wy + 0.1, 0.006), P2(0.44, wy + 0.1, 0.006), out, K.frame, 1);
             w.quad(P2(0.465, wy, 0.01), P2(0.535, wy, 0.01), P2(0.535, wy + 0.08, 0.01), P2(0.465, wy + 0.08, 0.01), out, K.glass, 1, 1);
@@ -851,7 +1064,9 @@ function buildRoofs(w, world, { L, tops, K, wallColor, chimneys = [], roofStats 
     }
 
     for (const c of region.cells) {
+      const K=materials(paletteOf(c));
       w.at?.(c);
+      if (['jiangnan','edinburgh','porto','venice','karlstejn'].includes(paletteOf(c)?.architecture?.roofType))continue;
       if (hash01(c.id * 4099 + h) > 0.12) continue;
       const { ctr, ms } = lat.get(c.id);
       if (world.houseKit) {

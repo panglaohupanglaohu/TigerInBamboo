@@ -1,0 +1,1221 @@
+diff --git a/frontend/assets/swampTiger/tigerCoralGait.js b/frontend/assets/swampTiger/tigerCoralGait.js
+index a7b5de49f..b6e027bca 100644
+--- a/frontend/assets/swampTiger/tigerCoralGait.js
++++ b/frontend/assets/swampTiger/tigerCoralGait.js
+@@ -1,19 +1,25 @@
+ // Lake-specific character decisions, not a reconstruction of Sable's shaders.
+ export const TIGER_CORAL_PALETTE=Object.freeze({coat:'#CD8F48',stripe:'#34333D',ink:'#47434F',ivory:'#F2E8D3',nose:'#B97882',eye:'#C8A66E'});
+ export const TIGER_WALK=Object.freeze({stanceFraction:.65,reach:.95,clearance:.36,phaseOffsets:[.25,.75,0,.5]});
++// 同侧后爪滞后一个完整周期加相位差，直行时踏进前爪留下的雪窝。
++export function registeredReach(span){
++ const {phaseOffsets,stanceFraction,reach}=TIGER_WALK;
++ const cycles=1+phaseOffsets[0]-phaseOffsets[2];
++ return Number.isFinite(span)&&span>0 ? span*stanceFraction/(2*cycles) : reach;
++}
+ // A grounded foot travels backwards at exactly the actor's forward speed:
+ // d(local foot)/d(distance) = -1 / actorScale during the stance interval.
+-export function tigerStrideLength(actorScale){return 2*TIGER_WALK.reach*Math.abs(actorScale)/TIGER_WALK.stanceFraction;}
+-export function sampleTigerWalk(phase,index,walking=true){
++export function tigerStrideLength(actorScale,reach=TIGER_WALK.reach){return 2*reach*Math.abs(actorScale)/TIGER_WALK.stanceFraction;}
++export function sampleTigerWalk(phase,index,walking=true,reach=TIGER_WALK.reach){
+  const u=((phase+TIGER_WALK.phaseOffsets[index])%1+1)%1;
+  const s=u<TIGER_WALK.stanceFraction?0:(u-TIGER_WALK.stanceFraction)/(1-TIGER_WALK.stanceFraction);
+  // Match the -body-speed stance derivative at both swing boundaries.
+  // This is a foot trajectory, not fixed-bone-length anatomical IK.
+  const stance=u<TIGER_WALK.stanceFraction;
+- const boundarySpeed=-2*TIGER_WALK.reach*(1-TIGER_WALK.stanceFraction)/TIGER_WALK.stanceFraction;
++ const boundarySpeed=-2*reach*(1-TIGER_WALK.stanceFraction)/TIGER_WALK.stanceFraction;
+  const ease=s*s*s*(10+s*(-15+6*s));
+- const travel=stance?TIGER_WALK.reach-2*TIGER_WALK.reach*u/TIGER_WALK.stanceFraction:
+-  -TIGER_WALK.reach+boundarySpeed*s+(2*TIGER_WALK.reach-boundarySpeed)*ease;
++ const travel=stance?reach-2*reach*u/TIGER_WALK.stanceFraction:
++  -reach+boundarySpeed*s+(2*reach-boundarySpeed)*ease;
+  // Zero vertical speed at release/contact, same sole datum and peak lift.
+  const lift=Math.sin(s*Math.PI)**2;
+  return {phase:u,swing:walking?lift:0,travel:walking?travel:0,stance:!walking||stance};
+diff --git a/frontend/assets/swampTiger/tigerFur.js b/frontend/assets/swampTiger/tigerFur.js
+index d1846c7ee..779887d4a 100644
+--- a/frontend/assets/swampTiger/tigerFur.js
++++ b/frontend/assets/swampTiger/tigerFur.js
+@@ -23,15 +23,16 @@ export function groomTiger(skin, material, cub) {
+         n.addScaledVector(side.fromBufferAttribute(normal,ids[k]),w[k]);
+       }
+       n.normalize();
+-      const leg=1-smooth(p.y,1.1,2.05), cheek=smooth(Math.abs(p.x),.24,.55)*smooth(p.z,2.45,3.26);
+-      const mask=smooth(p.y,.09,.39)*(1-smooth(p.z,3.23,3.82)*(1-.6*cheek));
++      const leg=1-smooth(p.y,1.1,2.05), cheek=smooth(Math.abs(p.x),.29,.53)*smooth(p.z,2.94,3.43)*(1-smooth(p.y,3.,3.39));
++      const eyeGap=smooth(Math.hypot(Math.abs(p.x)-.231,p.y-3.148),.112,.176);
++      const mask=(p.z>3.4?eyeGap:1)*smooth(p.y,.09,.39)*(1-smooth(p.z,3.23,3.82)*(1-.6*cheek));
+       if(mask<.12)continue;
+-      const length=(cub ? .089 : .058)*mask*(.55+.75*random())*(1+.55*cheek-.39*leg);
++      const length=(cub ? .071 : .062)*mask*(.55+.75*random())*(1+(cub ? .35:1.04)*cheek-.39*leg);
+       const jitter=()=>random()-.5;
+-      flow.set(Math.sign(p.x)*cheek*.55+jitter()*.44,-.43-leg*1.9-cheek*.7+jitter()*.42,-1+leg*.94);
++      flow.set(Math.sign(p.x)*cheek*1.18+jitter()*.44,-.43-leg*1.9-cheek*2.0+jitter()*.42,-1+leg*.94);
+       flow.addScaledVector(n,-flow.dot(n)).normalize();
+-      side.crossVectors(n,flow).normalize().multiplyScalar(length*(.064+random()*.05));
+-      flow.multiplyScalar(length).addScaledVector(n,length*((cub ? .68 : .47)+.26*random()));
++      side.crossVectors(n,flow).normalize().multiplyScalar(length*(.031+random()*.035));
++      flow.multiplyScalar(length).addScaledVector(n,length*((cub ? .53 : .37)+.26*random()));
+       const mix=new Map();
+       for(let k=0;k<3;k++)for(let t=0;t<4;t++){
+         const bone=skinIndex.getComponent(ids[k],t);
+@@ -58,17 +59,22 @@ export function groomTiger(skin, material, cub) {
+     geo.setAttribute(key,new T.Float32BufferAttribute(data,size));
+   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bones,4));
+   material.side=T.DoubleSide;
++  const spread={value:0};
+   const compile=material.onBeforeCompile;
+   material.customProgramCacheKey=()=> 'tiger-v3-fur';
+   material.onBeforeCompile=shader=>{
+     compile(shader);
+-    shader.vertexShader='attribute vec3 furRoot; attribute float furTip; varying float vFurTip;\n'+
+-      shader.vertexShader.replace('vRestP=position;', 'vRestP=mix(furRoot,position,.48); vFurTip=furTip;');
++    shader.uniforms.uSpread=spread;
++    shader.vertexShader='uniform float uSpread; attribute vec3 furRoot; attribute float furTip; varying float vFurTip;\n'+
++      shader.vertexShader.replace('#include <begin_vertex>',`
++        vec3 transformed=furRoot+(position-furRoot)*mix(1.+3.5*uSpread,1.+.22*uSpread,furTip);
++      `).replace('vRestP=position;', 'vRestP=mix(furRoot,position,.74); vFurTip=furTip;');
+     shader.fragmentShader='varying float vFurTip;\n'+shader.fragmentShader.replace(
+       'diffuseColor.rgb=col*diffuse;', 'diffuseColor.rgb=col*diffuse*mix(.74,1.32,vFurTip);');
+   };
+   const fur=new T.SkinnedMesh(geo,material);
+   fur.name=cub?'cub-fur':'mother-fur';
++  fur.userData.spread=spread;
+   fur.bind(skin.skeleton,skin.bindMatrix);
+   fur.frustumCulled=false;
+   skin.add(fur);
+diff --git a/frontend/assets/swampTiger/tigerSkinV3.js b/frontend/assets/swampTiger/tigerSkinV3.js
+index 4dec5f596..c0a69e655 100644
+--- a/frontend/assets/swampTiger/tigerSkinV3.js
++++ b/frontend/assets/swampTiger/tigerSkinV3.js
+@@ -15,7 +15,7 @@ export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)
+ const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };
+ const OUTLINE_W = 0.03;
+ // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）
+-const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };
++const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#8AC9D8', nose: '#8E5448' };
+ // Old V1 rig rest frames (tiger-local), measured from the shipped rig.
+ const OLD = {
+   body: new THREE.Matrix4().makeTranslation(0, 2.4, 0),
+@@ -68,12 +68,12 @@ const _aimV = new THREE.Vector3(), _aimV2 = new THREE.Vector3(), _aimX = new THR
+ const _IDENT_Q = new THREE.Quaternion();
+ const _gm = new THREE.Matrix4();
+ 
+-function coatMaterial(sideMap, faceMap, isOutline = false) {
++function coatMaterial(sideMap, faceMap, snow, isOutline = false) {
+   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });
+   if (isOutline) m.color.set(INK.line);
+   m.onBeforeCompile = shader => {
+     Object.assign(shader.uniforms, {
+-      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },
++      uSnow:snow, uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },
+       uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) }, uAmber: { value: new THREE.Color(INK.eye) },
+       uPaper: { value: new THREE.Color(INK.paper) }, uOchre: { value: new THREE.Color(INK.ochre) }, uOchreDeep: { value: new THREE.Color(INK.ochreDeep) },
+       uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },
+@@ -101,7 +101,7 @@ function coatMaterial(sideMap, faceMap, isOutline = false) {
+     if (isOutline) return;
+     shader.fragmentShader = shader.fragmentShader
+       .replace('#include <common>', `#include <common>
+-        uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;
++        uniform float uSnow;uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;
+         uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;
+         varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;
+         float wH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+@@ -149,8 +149,95 @@ function coatMaterial(sideMap, faceMap, isOutline = false) {
+         vec3 inkC=mix(uInkLight,uInk,smoothstep(.2,.85,tone+ink*.25));
+         col=mix(col,inkC,inkM);
+         col=mix(col,inkC,(1.-inkM)*smoothstep(.3,.5,ink)*.16);                 // 墨晕外沿
++        // Facial markings in rest space stay attached through head turns.
++        float head=smoothstep(2.22,2.48,p.z)*smoothstep(1.76,1.96,p.y);
++        if(head>.001){
++          // 毛流沿鼻梁短直，在颧骨两侧斜向下展开，鬓毛顺颊后掠。
++          float ax=abs(p.x), cheek=smoothstep(.11,.30,ax);
++          float warp=wN(p.xy*17.+p.z*4.)-.5;
++          vec2 strand=vec2(ax+cheek*(.67*(p.y-2.25)-.45*(p.z-2.76))+.009*warp,p.y+.38*p.z);
++          float detail=1.-smoothstep(.0018,.006,length(fwidth(strand)));
++          float fiber=(wN(strand*vec2(360.,110.))-.5)*detail+
++                      (wN(strand*vec2(164.,57.)+p.z*12.)-.5)*.63;
++          float freckle=wN(p.xy*390.+p.z*176.)-.5;
++          float ripple=warp*.018+fiber*.024+.005*sin(67.*p.y+32.*p.z);
++          ripple*=smoothstep(1.96,2.16,p.y);
++          float x=ax+ripple, y=p.y+ripple*.66;
++          float brow=smoothstep(2.33,2.43,y);
++          float rim=length(vec2((x-.17)/.135,(y-2.33-.26*(x-.17))/.126));
++          float white=1.-smoothstep(.73,1.04,rim);
++          float ruff=smoothstep(.19,.34,x)*(1.-smoothstep(2.22,2.49,y));
++          float blaze=smoothstep(.08,.21,x)*(1.-smoothstep(.22,.33,x))*brow;
++          vec3 base=mix(uOchreDeep,uOchre,.75-.48*smoothstep(.025,.145,x)+.25*warp);
++          base=mix(base,paper,max(max(white,ruff),blaze*.85));
++          float mask=smoothstep(2.02,2.12,y);
++          col=mix(col,base,head*max(mask,ruff)*.94);
++          float mark=0.;
++          for(int i=0;i<3;i++){
++            float k=float(i);
++            float arch=2.407+.061*k-(.55+.27*k)*x*x+.013*sin(24.*x+1.9*k)-.09*x;
++            float width=(.004+.008*sin(min(3.14,x*16.)))*(1.-smoothstep(.095+.033*k,.17+.043*k,x));
++            mark=max(mark,(1.-smoothstep(width,width+.008,abs(y-arch)))*(1.-smoothstep(.235,.29,x)));
++          }
++          mark=max(mark,(1.-smoothstep(.004,.016,x))*smoothstep(2.35,2.5,y));
++          float tear=abs(x-(.106+.61*(2.294-y)));
++          mark=max(mark,(1.-smoothstep(.003,.012,tear))*(1.-smoothstep(.014,.047,abs(y-2.272))));
++          float fork=abs(x-(.024+(2.45-y)*.57));
++          mark=max(mark,(1.-smoothstep(.002,.012,fork))*(1.-smoothstep(.021,.063,abs(y-2.405))));
++          float eyeR=abs((x-.17)/.081);
++          eyeR=pow(eyeR,1.6)+abs(y-2.315-.26*(x-.17))/.042;
++          mark=max(mark,1.-smoothstep(.86,1.12,eyeR));
++          // 眼尾回钩与颊纹断续相接，纹路转到侧颈后随深度展开。
++          float sideDepth=max(0.,2.75-p.z);
++          float arc=x+.43*sideDepth;
++          float hook=length(vec2((x-.155)/.12,(y-2.321)/.103));
++          mark=max(mark,(1.-smoothstep(.065,.19,abs(hook-1.)))*smoothstep(.14,.23,x)*(1.-smoothstep(2.31,2.38,y)));
++          for(int j=0;j<4;j++){
++            float k=float(j);
++            float h=(y-2.19+.029*k)/(.162+.037*k);
++            float band=.206+.093*k+.043*sin(h*4.7+.86*k)-.035*h*h+.011*sin(46.*y+k*2.);
++            band+=.025*cos(8.*h+k)*exp(-k);
++            float width=(.012+.004*k)*(.74+.36*sin(39.*y+k*2.)+.19*warp)*(1.-smoothstep(.50,1.,abs(h)));
++            mark=max(mark,(1.-smoothstep(width,width+.012,abs(arc-band)))*(1.-smoothstep(.58,.99,abs(h))));
++            float tip=abs(arc-band-.065*(h+.6));
++            mark=max(mark,(1.-smoothstep(.003,.015,tip))*(1.-smoothstep(.21,.48,abs(h+.24))));
++          }
++          float pad=length(vec2((x-.091)/.123,(y-1.978-.16*x)/.107));
++          col=mix(col,base,head*(1.-smoothstep(.11,.25,x))*smoothstep(2.045,2.12,y));
++          col=mix(col,paper,head*(1.-smoothstep(.74,1.16,pad)));
++          vec2 spots=vec2(x*31.+warp*.35,(y-x*.24)*41.+.2*warp);
++          float dotM=1.-smoothstep(.14,.34,length(fract(spots)-.5));
++          mark=max(mark,dotM*.94*smoothstep(.06,.11,x)*(1.-smoothstep(.14,.19,x))*(1.-smoothstep(.045,.071,abs(y-1.984))));
++          mark=max(mark,(1.-smoothstep(.002,.006,x))*(1.-smoothstep(.05,.084,abs(y-1.965))));
++          float lip=1.899+.027*exp(-x*28.)+.57*x*x;
++          mark=max(mark,(1.-smoothstep(.006,.019,abs(y-lip)))*(1.-smoothstep(.10,.18,x)));
++          col*=1.-.38*smoothstep(.62,1.17,pad)*(1.-smoothstep(1.17,1.6,pad));
++          col*=1.-.48*exp(-1.6*eyeR);
++          col*=1.-.66*exp(-pow(abs(y-1.889)*34.,2.))*(1.-smoothstep(.10,.2,x));
++          col=mix(col,uInk,mark*head*.96);
++          col*=1.+head*(fiber*.48+.55*freckle*detail+.21*warp-.47*(1.-max(0.,n.z))-.14*max(0.,-n.y));
++        }
+         float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));
+-        col*=.9+.1*smoothstep(-.2,.2,l);
++        // Two scales of coat grain, anchored to skin even at panorama distance.
++        float legFlow=1.-smoothstep(.86,1.56,p.y);
++        vec2 lay=mix(vec2(p.z,p.y-.35*p.z+.07*sin(4.*p.z)+.39*p.x),vec2(p.y,p.x+p.z),legFlow);
++        lay.y+=.029*(wN(p.zy*9.+p.x*7.)-.5);
++        float comb=wN(lay*vec2(6.,47.))-.5;
++        float down=wN(lay*vec2(19.,142.))-.5;
++        float detail=1.-smoothstep(.007,.03,length(fwidth(lay)));
++        col*=.55+.52*smoothstep(-.55,.9,l)+.13*smoothstep(-.3,.85,normalize(vViewN).y);
++        col*=1.+(.36*comb+.58*down*detail+.42*(wN(lay*317.)-.5)*detail)*(1.-head*.7);
++        col+=vec3(.095,.071,.044)*pow(fr,2.)*(.72+comb);
++
++        // Warm guard hair on the back, grey skylight on throat, flanks and paws.
++        float ivory=smoothstep(.28,.58,col.b);
++        float snowBounce=1.-smoothstep(.05,2.45,p.y);
++        vec3 winter=col*mix(vec3(.75,.69,.62),vec3(.86,.95,1.08),ivory);
++        winter+=vec3(.013,.021,.031)*(.28+.72*snowBounce);
++        float ridge=smoothstep(.46,.9,n.y)*smoothstep(1.84,2.35,p.y);
++        float fleck=smoothstep(.83,.99,wN((p.xz+.21*p.y)*98.));
++        winter=mix(winter,vec3(.77,.81,.84),ridge*fleck*.68*detail);
++        col=mix(col,winter,uSnow);
+         diffuseColor.rgb=col*diffuse;`);
+   };
+   m.customProgramCacheKey = () => 'tiger-v3-ink-' + (isOutline ? 'line' : 'fill');
+@@ -165,7 +252,7 @@ function partMaterial(kind) {
+     m.onBeforeCompile = shader => {
+       Object.assign(shader.uniforms, {
+         uInk: { value: new THREE.Color(INK.ink) }, uLite: { value: new THREE.Color('#C98878') },
+-        uC: { value: new THREE.Vector3(0, 2.78, 4.23) }, uH: { value: new THREE.Vector3(0.0696, 0.0364, 0.0325) },
++        uC: { value: new THREE.Vector3(0, 2.80, 4.235) }, uH: { value: new THREE.Vector3(0.130, 0.076, 0.0325) },
+       });
+       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNp;varying vec3 vNn;')
+         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNp=position;vNn=normal;');
+@@ -175,11 +262,13 @@ function partMaterial(kind) {
+           float fwd=smoothstep(.15,.6,normalize(vNn).z);      // 正面程度
+           vec3 col=mix(diffuseColor.rgb,uLite,smoothstep(.2,.9,qn.y)*.5*fwd);  // 鼻梁高处略提亮
+           // 鼻翼墨弧：下部两侧月牙（|x|.3~1, y<-.1）向后弯
+-          float wing=(1.-smoothstep(.25,.85,abs(qn.x)));
+-          float nostril=smoothstep(.05,-.28,qn.y)*smoothstep(.88,.62,abs(qn.x))*smoothstep(.18,.34,abs(qn.x));
+-          col=mix(col,uInk,nostril*fwd*.85);
+-          // 鼻下线中央缺口小墨点
+-          col=mix(col,uInk,smoothstep(.06,.0,abs(qn.x))*smoothstep(-.55,-.95,qn.y)*fwd*.8);
++          float x=abs(qn.x), y=qn.y;
++          float groove=abs(y-(.81*x-.36-.19*cos(5.*x)));
++          float nostril=(1.-smoothstep(.13,.35,groove))*smoothstep(.15,.38,x);
++          float rim=smoothstep(.62,.98,x+.21*(1.-y));
++          col=mix(col,uInk,max(rim,nostril)*.97);
++          col*=.52+.39*smoothstep(-.6,.9,y)+.14*fwd+.24*fract(sin(dot(floor(qn*65.),vec2(11.3,77.1)))*374.27);
++          col=mix(col,uInk,(1.-smoothstep(.015,.055,x))*(1.-smoothstep(-.87,-.21,y)));
+           // 轮廓墨缘
+           col=mix(col,uInk,(1.-smoothstep(.3,.75,normalize(vNn).z))*.55);
+           diffuseColor.rgb=col;`);
+@@ -189,7 +278,7 @@ function partMaterial(kind) {
+   }
+   const col = { eye: INK.eye, pupil: INK.ink, nose: INK.nose }[kind];
+   if (col) { m.color.set(col); return m; }
+-  // ear: front cup ivory with an orange rim and ink edge; back ink with a white spot
++  // ear: dark cup with swept hairs; back ink with a white spot
+   m.onBeforeCompile = shader => {
+     Object.assign(shader.uniforms, { uCoat: { value: new THREE.Color(INK.ochre) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(INK.paper) }, uK: { value: TIGER_V3_K } });
+     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRestP;varying vec3 vRestN;')
+@@ -198,7 +287,15 @@ function partMaterial(kind) {
+       .replace('#include <map_fragment>', `
+         vec3 p=vRestP/uK;vec2 c=vec2(sign(p.x)*.27,2.51);float d=length((p.xy-c)/vec2(.13,.13));
+         vec3 col;
+-        if(vRestN.z>0.){col=d<.62?uIvory:(d<.86?uCoat:uInk);}
++        if(vRestN.z>0.){
++          vec2 q=(p.xy-c)*vec2(sign(p.x),1.)/.13;
++          float a=atan(q.y+.68,q.x+.42)+.058*sin(12.*q.x+q.y*3.)+.13*d;
++          float hairs=fract(sin(floor(a*88.))*43758.54);
++          float radial=d+.17*(hairs-.5)+.07*sin(q.y*27.);
++          col=mix(uInk,uCoat,.09+.32*smoothstep(.48,.83,radial));
++          col=mix(col,uIvory,.46*pow(hairs,4.)*(1.-smoothstep(.4,.87,d))*smoothstep(-.25,.48,q.x+q.y));
++          col=mix(col,uInk,smoothstep(.78,1.,radial));
++        }
+         else{float spot=length((p.xy-c-vec2(0.,.01))/vec2(.055,.05));col=spot<1.?uIvory:uInk;}
+         diffuseColor.rgb=col*diffuse;`);
+   };
+@@ -207,125 +304,133 @@ function partMaterial(kind) {
+ }
+ 
+ 
+-/** White tapered whiskers (ivory core + ink shell), rooted on the skin surface, carried by the head bone. */
++/** White tapered whiskers, rooted on the skin surface, carried by the head bone. */
+ function buildWhiskers(skinGeo, headBone, headRest) {
+   const K = TIGER_V3_K, pos = skinGeo.attributes.position;
+   const surfaceZ = (x, y) => { let best = -Infinity; for (let i = 0; i < pos.count; i++) { const px = pos.getX(i) / K, py = pos.getY(i) / K; if (Math.abs(px - x) < .03 && Math.abs(py - y) < .03) best = Math.max(best, pos.getZ(i) / K); } return best; };
+   const group = new THREE.Group(); group.name = 'tiger-v3-whiskers';
+   const core = new THREE.MeshBasicMaterial({ color: '#F7F2E6', fog: false });
+-  const ink = new THREE.MeshBasicMaterial({ color: INK.line, fog: false, side: THREE.BackSide });
+   const toBone = headRest.clone().invert();
+   const specs = [];
+   // three rows on each whisker pad: long, sweeping out and back, drooping slightly
+   for (const sd of [1, -1]) {
+-    // 五缕主须：长短错落、弓形各异——上排扬、中排平、下排垂
+-    [[.105, 1.99, .44, .30], [.15, 1.992, .50, .16], [.115, 1.962, .42, .02], [.165, 1.958, .46, -.10], [.13, 1.93, .34, -.24]]
+-      .forEach(([x, y, len, rise]) => specs.push({ sd, x, y, len, rise, r: .0055 }));
++    // 九缕主须：长短错落、弓形各异——上排扬、中排平、下排垂
++    [[.105, 1.99, .44, .30], [.15, 1.992, .50, .16], [.115, 1.962, .42, .02], [.165, 1.958, .46, -.10], [.13, 1.93, .34, -.24], [.12,1.975,.45,.19], [.144,1.945,.39,-.36], [.11,1.955,.50,-.17], [.155,1.98,.49,.09]]
++      .forEach(([x, y, len, rise]) => specs.push({ sd, x, y, len, rise, r: .00185 }));
+ 
+   }
+   for (const w of specs) {
+     const z0 = surfaceZ(w.x, w.y); if (!Number.isFinite(z0)) continue;
+     const a = new THREE.Vector3(w.sd * w.x, w.y, z0 - .01);
+-    const out = new THREE.Vector3(w.sd * .9, w.rise * .45, .12).normalize();
++    const out = new THREE.Vector3(w.sd * .9, w.rise * .82, .12).normalize();
+     const pts = [a, a.clone().addScaledVector(out, w.len * .35).add(new THREE.Vector3(0, .045, .02)),
+       a.clone().addScaledVector(out, w.len * .68).add(new THREE.Vector3(0, -.01, -.03)),
+-      a.clone().addScaledVector(out, w.len).add(new THREE.Vector3(0, -.12, -.14))].map(p => p.multiplyScalar(K));
++      a.clone().addScaledVector(out, w.len).add(new THREE.Vector3(0, -.16, -.14))].map(p => p.multiplyScalar(K));
+     const curve = new THREE.CatmullRomCurve3(pts);
+-    for (const [mat, extra] of [[core, 0], [ink, .0009]]) {
++    {
+       const g = new THREE.TubeGeometry(curve, 14, 1, 5, false), p = g.attributes.position;
+       for (let i = 0; i <= 14; i++) {
+-        const u = i / 14, c = curve.getPointAt(u), rad = ((w.r * K) * (1 - .85 * u) + extra * K);
++        const u = i / 14, c = curve.getPointAt(u), rad = ((w.r * K) * (1 - .85 * u));
+         for (let j = 0; j <= 5; j++) { const k = i * 6 + j; _v.fromBufferAttribute(p, k).sub(c).normalize().multiplyScalar(rad).add(c); p.setXYZ(k, _v.x, _v.y, _v.z); }
+       }
+       g.applyMatrix4(toBone); g.computeBoundingSphere();
+-      const m = new THREE.Mesh(g, mat); m.frustumCulled = false; if (mat === ink) m.userData.isOutline = true; group.add(m);
++      const m = new THREE.Mesh(g, core); m.frustumCulled = false; group.add(m);
+     }
+   }
+   headBone.add(group);
+   return group;
+ }
+ 
+-/** 球状眼球：虹膜球面凸出眼眶，随头骨。点睛高光一点，炯炯有神。 */
++// Sculpt both sockets before binding the groom. Round the whisker pads and recess the lip.
++function shapeSockets(geo){
++  const pos=geo.attributes.position,K=TIGER_V3_K;
++  for(let i=0;i<pos.count;i++){
++    const x=Math.abs(pos.getX(i)/K),y=pos.getY(i)/K,z=pos.getZ(i)/K;
++    if(z<2.53||x>.42)continue;
++    if(y<2.20 && z>2.84){
++      // 鼻梁向鼻镜上缘平滑过渡，鼻翼根部埋入吻部。
++      const bridge=Math.exp(-(x*x/.007+(y-2.114)**2/.004));
++      const pad=Math.exp(-((x-.103)**2/.005+(y-1.986)**2/.0037));
++      const chin=Math.exp(-(x*x/.017+(y-1.85)**2/.0017));
++      const lip=Math.exp(-((y-1.901)**2/.00052+x*x/.035));
++      pos.setZ(i,K*(z+.028*bridge+.041*pad+.042*chin-.021*lip));
++      pos.setX(i,pos.getX(i)*(1+.12*pad));
++      pos.setY(i,pos.getY(i)-K*.024*chin);
++      continue;
++    }
++    if(y<2.06)continue;
++    const dx=(x-.17)/.104,dy=(y-2.315-.24*(x-.17))/.073;
++    const bowl=Math.exp(-1.26*(dx*dx+dy*dy));
++    const brow=Math.exp(-.64*dx*dx-2.5*(dy-1.25)**2);
++    pos.setZ(i,K*(z-.049*bowl+.033*brow));
++  }
++  pos.needsUpdate=true;
++  geo.computeVertexNormals();
++}
++
++// Project the lid seam onto the actual front triangle at every point.
++// The cornea rises only inside that seam. Its rim sinks under the skin.
+ function buildEyes(skinGeo, headBone, headRest) {
+-  const K = TIGER_V3_K, pos = skinGeo.attributes.position;
+-  const surf = (x, y) => {
+-    let bestZ = -Infinity, bx = 0, by = 0, bz = 0, found = false;
+-    for (let i = 0; i < pos.count; i++) {
+-      const px = pos.getX(i) / K, py = pos.getY(i) / K;
+-      if (Math.abs(px - x) < .025 && Math.abs(py - y) < .025) {
+-        const pz = pos.getZ(i) / K;
+-        if (pz > bestZ) { bestZ = pz; bx = px; by = py; bz = pz; found = true; }
+-      }
++  const K=TIGER_V3_K, pos=skinGeo.attributes.position;
++  const tri=new THREE.Triangle(), hit=new THREE.Vector3();
++  const ray=new THREE.Ray(new THREE.Vector3(),new THREE.Vector3(0,0,-1));
++  const triangles=[];
++  const index=i=>skinGeo.index?skinGeo.index.getX(i):i;
++  for(let i=0;i<(skinGeo.index?.count??pos.count);i+=3){
++    tri.setFromAttributeAndIndices(pos,index(i),index(i+1),index(i+2));
++    if(Math.max(tri.a.z,tri.b.z,tri.c.z)>2.55*K &&
++       Math.max(tri.a.y,tri.b.y,tri.c.y)>2.24*K &&
++       Math.min(tri.a.y,tri.b.y,tri.c.y)<2.39*K) triangles.push(tri.clone());
++  }
++  function front(x,y){
++    ray.origin.set(x*K,y*K,4*K);
++    let z=-Infinity;
++    for(const {a,b,c} of triangles)if(ray.intersectTriangle(a,b,c,false,hit))z=Math.max(z,hit.z);
++    if(!Number.isFinite(z))throw Error('Tiger eye outside facial surface');
++    return z;
++  }
++  const group=new THREE.Group(),toBone=headRest.clone().invert();
++  const shared={uBlink:{value:0},uGaze:{value:new THREE.Vector2()}};
++  group.userData={uniforms:shared,eyes:[]};
++  for(const sd of [1,-1]){
++    const cx=sd*.17,cy=2.315,cz=front(cx,cy);
++    const geo=new THREE.PlaneGeometry(2,2,32,20),p=geo.attributes.position;
++    for(let i=0;i<p.count;i++){
++      const u=p.getX(i),v=p.getY(i),x=cx+.073*u,y=cy+.047*v+sd*.018*u;
++      const dome=.016*(1-u*u-v*v)-.002;
++      p.setXYZ(i,(x-cx)*K,(y-cy)*K,front(x,y)-cz+dome*K);
+     }
+-    return found ? new THREE.Vector3(bx, by, bz) : null;
+-  };
+-  const group = new THREE.Group(); group.name = 'tiger-v3-eyes';
+-  const toBone = headRest.clone().invert();
+-  const R = 0.054;   // 眼球半径（ref）
+-  // 眨眼 / 注视：两只眼共用同一组 uniform 对象，drive 每帧写入
+-  const shared = {
+-    uBlink: { value: 0 },
+-    uGaze: { value: new THREE.Vector2(0, 0) },
+-    uLid: { value: new THREE.Color(PAL.coat) },
+-  };
+-  group.userData.uniforms = shared;
+-  group.userData.eyes = [];
+-  for (const sd of [1, -1]) {
+-    const c = surf(sd * 0.17, 2.315);
+-    if (!c) continue;
+-    // 球心略陷进脸面，前 1/3 凸出成球冠
+-    const center = new THREE.Vector3(c.x, c.y, c.z - R * 0.28);
+-    const geo = new THREE.SphereGeometry(1, 28, 20);
+-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+-    mat.onBeforeCompile = shader => {
+-      Object.assign(shader.uniforms, {
+-        uAmber: { value: new THREE.Color(INK.eye) }, uAmberDeep: { value: new THREE.Color('#8A5A14') },
+-        uInk: { value: new THREE.Color(INK.ink) }, uSd: { value: sd },
+-      });
+-      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEp;')
+-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEp=position;');
+-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmber;uniform vec3 uAmberDeep;uniform vec3 uInk;uniform float uSd;uniform float uBlink;uniform vec2 uGaze;uniform vec3 uLid;varying vec3 vEp;')
+-        .replace('#include <map_fragment>', `
+-          vec3 q=normalize(vEp);
+-          vec3 col=uInk;                                  // 半球后侧隐入眼眶墨床
+-          if(q.z>0.){
+-            vec2 d=q.xy;
+-            // 眼球外转注视：虹膜中心略向颞侧偏移（解剖常量，保留）
+-            d.x-=uSd*0.018;
+-            // 主动注视：uGaze 由 drive 每帧写入（头转七成，眼补三成）
+-            d+=uGaze;
+-            float r=length(d);
+-            float lim=smoothstep(.66,.60,r);              // 虹膜盘
+-            vec3 iris=mix(uAmber,uAmberDeep,smoothstep(.12,.62,r)*.85);   // 辐辏渐深
+-            iris*= .82+.18*smoothstep(-.2,.5,q.y);        // 下略暗上略亮
+-            float pupil=smoothstep(.34,.28,r);            // 圆瞳，炯炯
+-            pupil*=1.-.25*uBlink;                         // 眼睑压下时瞳孔微挤
+-            iris=mix(iris,uInk,pupil);
+-            // 缘环墨
+-            iris=mix(iris,uInk,smoothstep(.52,.62,r)*(1.-pupil)*.55);
+-            col=mix(col,iris,lim);
+-            // 点睛：上内一点高光，神气所在（闭合时随眼睑一起没入）
+-            vec2 hl=vec2(uSd*0.10,0.16);
+-            col=mix(col,vec3(1.,.98,.92),smoothstep(.085,.045,length(d-hl))*(1.-uBlink));
+-            // 眼睑：自上而下扫过的皮色墨盖，uBlink=0 时只余上缘一线睑缘
+-            float edge=mix(.78,-.55,uBlink);
+-            float lid=smoothstep(edge,edge+.22,q.y);
+-            col=mix(col,uLid,lid*.94);
+-            col=mix(col,uInk,smoothstep(edge-.03,edge+.04,q.y)*(1.-smoothstep(edge+.04,edge+.15,q.y))*.6);
+-          }
+-          diffuseColor.rgb=col*diffuse;`);
+-    };
+-    mat.customProgramCacheKey = () => 'tiger-v3-eyeball';
+-    const eye = new THREE.Mesh(geo, mat);
+-    eye.frustumCulled = false;
+-    // 压扁成微凸球冠 + 嵌进脸面
+-    eye.scale.set(R * K, R * K, R * 0.62 * K);
+-    // 朝向：+z 朝前，微向外转 12°、上扬 4°
+-    eye.quaternion.setFromEuler(new THREE.Euler(-0.05, sd * 0.10, 0, 'YXZ'));
+-    eye.position.copy(center).multiplyScalar(K);
++    geo.computeVertexNormals();
++    const mat=new THREE.ShaderMaterial({
++      uniforms:{...shared,uSide:{value:sd}},
++      vertexShader:`varying vec2 q;
++        void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
++      fragmentShader:`varying vec2 q;
++        uniform float uSide,uBlink; uniform vec2 uGaze;
++        void main(){
++          float lid=1.-pow(abs(q.x),1.65);
++          float bottom=-.61*lid, top=mix(.51*lid,bottom,uBlink);
++          if(q.y<bottom-.095||q.y>top+.10||abs(q.x)>.91)discard;
++          vec2 d=vec2(q.x*1.53,q.y+.38*uSide*q.x)+uGaze*.6;
++          float r=length(d);
++          vec3 ink=vec3(.009,.006,.006);
++          float ray=sin(atan(d.y,d.x)*43.+r*7.);
++          vec3 iris=mix(vec3(.22,.51,.62),vec3(.024,.082,.15),smoothstep(.32,.68,r));
++          iris*=.82+.12*ray-.53*d.y;
++          vec3 c=mix(ink,iris,smoothstep(.26,.31,r)*(1.-smoothstep(.59,.71,r)));
++          c+=vec3(.76,.86,1.)*(1.-smoothstep(.042,.094,length(d-vec2(-.16,.19))));
++          c=mix(ink,c,smoothstep(.0,.085,min(top-q.y,q.y-bottom)));
++          gl_FragColor=vec4(c,1.);
++          #include <tonemapping_fragment>
++          #include <colorspace_fragment>
++        }`
++    });
++    const eye=new THREE.Mesh(geo,mat);
++    eye.name=sd>0?'eye-L':'eye-R';
++    eye.position.set(cx*K,cy*K,cz);
+     eye.applyMatrix4(toBone);
+     headBone.add(eye);
+-    group.userData.eyes.push({ mesh: eye, mat, sd });
++    group.userData.eyes.push({mesh:eye,mat,sd});
+   }
+   return group;
+ }
+@@ -452,11 +557,17 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       nose.geometry.computeBoundingBox();
+       const bb = nose.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3());
+       const pos = nose.geometry.attributes.position;
+-      const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;
++      const SX = 1.04, SY = .91, SZ = 1.38, DX = 0, DY = -.029, DZ = -.012;
+       for (let i = 0; i < pos.count; i++) {
+-        pos.setXYZ(i, c.x + (pos.getX(i) - c.x) * SX + DX, c.y + (pos.getY(i) - c.y) * SY + DY, c.z + (pos.getZ(i) - c.z) * SZ + DZ);
++        const u=(pos.getX(i)-c.x)/.119, v=(pos.getY(i)-c.y)/.074;
++        const wing=Math.abs(u);
++        pos.setXYZ(i,c.x+u*.119*SX*(1+.08*v)+DX,
++          c.y+v*.074*SY*(1-.24*wing)+DY+.030*wing**1.6,
++          c.z+(pos.getZ(i)-c.z)*SZ+DZ-.051*wing*wing-.022*v);
++
+       }
+       pos.needsUpdate = true;
++      nose.geometry.computeVertexNormals();
+       nose.geometry.computeBoundingSphere();
+     }
+     // 耳朵圆化：尖顶翻折成圆弧形——过高的顶点向外向下翻卷
+@@ -471,36 +582,25 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       for (let i = 0; i < ep.count; i++) {
+         let x = ep.getX(i), y = ep.getY(i), z = ep.getZ(i);
+         const nx = (x - cx) / hw, ny = (y - y0) / hh;
+-        // 虎耳竖立尖三角：整体拉高、上部内收成尖、尖梢微圆——参考照的高立耳
+-        {
+-          // ① 以耳根为支点拉高 38%
+-          y = y0 + (y - y0) * 1.38;
+-          // ② 上部向内收：ny 越高收得越多，形成三角尖
+-          const pinch = 1 - 0.52 * ny * ny;
+-          x = cx + (x - cx) * pinch;
+-          // ③ 尖梢微圆：最顶端 15% 稍稍回落外展，不成针尖
+-          if (ny > 0.85) {
+-            const over = (ny - 0.85) / 0.15;
+-            const dir = Math.sign((x - cx) / hw) || (x < cx ? -1 : 1);
+-            x += dir * over * over * hw * 0.06;
+-            y -= over * over * hh * 0.05;
+-          }
+-          // ④ 略向前倾（z+），耳杯更朝前
+-          z += ny * 0.02;
+-        }
++        // 保留圆耳轮廓，耳尖略向外展。
++        x += Math.sign(cx)*hw*.56*ny;
++        y = y0 + (y-y0)*.91;
++        z += ny*.036+.045*(1.-nx*nx);
+         ep.setXYZ(i, x, y, z);
+       }
+       ep.needsUpdate = true;
+       ear.geometry.computeBoundingSphere();
+     }
+   }
+-  const coat = coatMaterial(sideMap, faceMap), line = coatMaterial(sideMap, faceMap, true);
++  const snow={value:0};
++  const coat = coatMaterial(sideMap, faceMap,snow), line = coatMaterial(sideMap, faceMap,snow,true);
+   const outlines = [];
+   root.traverse(o => {
+     if (!o.isMesh) return;
+     o.frustumCulled = false;
+     const kind = (o.material?.name || '').replace('tiger_', '');
+     if (kind === 'coat') {
++      shapeSockets(o.geometry);
+       o.material = coat;
+       const shell = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, line) : new THREE.Mesh(o.geometry, line);
+       if (o.isSkinnedMesh) shell.bind(o.skeleton, o.bindMatrix);
+@@ -523,13 +623,14 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+   for (const [o, shell] of outlines) {
+     o.parent.add(shell);
+     if(furEnabled && o.isSkinnedMesh){
+-      const fur=groomTiger(o,coatMaterial(sideMap,faceMap),tiger.userData.age==="cub");
++      const fur=groomTiger(o,coatMaterial(sideMap,faceMap,snow),tiger.userData.age==="cub");
+       const centre=new THREE.Vector3();
+       furUpdates.push(camera=>{
+         o.updateWorldMatrix(true,false);
+         const distance=centre.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position);
+-        fur.visible=distance<(tiger.userData.age==="cub"?74:50)*o.matrixWorld.getMaxScaleOnAxis();
+-        shell.visible=!fur.visible;
++        // Preserve silhouette at all distances, progressively widen fine locks.
++        fur.userData.spread.value=THREE.MathUtils.smoothstep(distance/o.matrixWorld.getMaxScaleOnAxis(),8,55);
++        shell.visible=false;
+       });
+     }
+   }
+@@ -730,7 +831,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+     state: '', mood: '', drop: 0, pitch: 0, roll: 0, bs: 1, groupY: 0,
+     badFrames: 0, frames: 0, ring: [],
+   };
+-  const api = { updateFur(camera){ for(const update of furUpdates) update(camera); }, root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };
++  const api = { pawSpan: gait.foreZ - gait.hindZ, eyes, updateFur(camera){ snow.value=tiger.userData.creekSnow??0; for(const update of furUpdates) update(camera); }, root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };
+   tiger.userData.tigerV3 = api;
+ 
+   const drive = (dt, t) => {
+@@ -804,6 +905,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+     // ---- leg targets first. On uneven ground (stairs, a step edge) the body follows the paws like a real cat:
+     //      pitch (front lower going down a stair), roll (toward the lower side), then lower the body for what is left.
+     //      Legs are then clamped to their real length, so one side can never stretch. ----
++    const winterWalk=walking ? ud.snowWalk || 0 : 0;
+     const swing = ud.targetGait?.swing || [0, 0, 0, 0];
+     const yawQ = new THREE.Quaternion().setFromRotationMatrix(bodyD);
+     const plans = legs.map(L => {
+@@ -829,7 +931,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       // 世界悬空量 = bs×err，天然按体型缩放（母虎 bs=1 吃满，幼虎 bs≈0.48 同比例）。
+       if (SOLE_FIX_ON) target.y -= L.soleErr;
+       const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);
+-      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);
++      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw*(1-.38*winterWalk));
+       const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);
+       return { L, target, sw, cOff, dy: target.y - L.pawRest.y, soleY };
+     });
+@@ -1038,7 +1140,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       const eu = eyes.userData.uniforms;
+       if (state.blinkPhase === 'idle') {
+         state.blinkT -= dt;
+-        if (state.blinkT <= 0 || gDist < 2.6) { state.blinkPhase = 'close'; state.blinkV = 0; }   // 靠近时强制一次
++        if (state.blinkT <= 0 || (gDist < 2.6 && !state.wasNear)) { state.blinkPhase = 'close'; state.blinkV = 0; }   // 靠近时强制一次
+       } else if (state.blinkPhase === 'close') {
+         state.blinkV = Math.min(1, state.blinkV + dt / 0.09);                                     // 闭合 0.09s
+         if (state.blinkV >= 1) state.blinkPhase = 'open';
+@@ -1046,6 +1148,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+         state.blinkV = Math.max(0, state.blinkV - dt / 0.07);                                     // 张开 0.07s
+         if (state.blinkV <= 0) { state.blinkPhase = 'idle'; state.blinkT = 2.5 + Math.random() * 4.5; }
+       }
++      state.wasNear = gDist < 2.6;
+       const bv = state.blinkV;
+       eu.uBlink.value = state.blinkPhase === 'close' ? bv * bv : 1 - (1 - bv) * (1 - bv);         // 非对称缓动
+       // 残差 → uGaze：60ms 快速 saccade + 微 tremor，限幅 0.22
+@@ -1087,11 +1190,11 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       const restM = bodyA.clone().multiply(gr);
+       const dir0 = new THREE.Vector3(0, 1, 0).transformDirection(restM);   // 骨骼轴向自适应，不猜轴
+       const sc = P(gr).applyMatrix4(bodyA);
+-      const amp = (L.fore ? GIRDLE.fore : GIRDLE.hind) * pz;               // 前肢同向、后肢反向
++      const amp = (L.fore ? THREE.MathUtils.lerp(GIRDLE.fore,.27,winterWalk) : GIRDLE.hind) * pz;               // 前肢同向、后肢反向
+       const tip = sc.clone()
+         .addScaledVector(dir0, L.L0)
+         .addScaledVector(fwdAxis, L.L0 * amp)
+-        .addScaledVector(gDown, L.L0 * GIRDLE.sink * Math.abs(pz));
++        .addScaledVector(gDown, L.L0 * GIRDLE.sink * Math.abs(pz)+winterWalk*(L.fore?.12:.07)*(1-swing[L.old]));
+       // ② 驱动端点相对"中性端点(sc+dir0*L0)"的纯位移量：上臂/大腿根叠上它，
+       //    就严格跟着肩胛/髋末端走（不露白缝），且每帧从 rest 重新起算、不累积。
+       L.gShift = tip.clone().sub(sc).addScaledVector(dir0, -L.L0);
+@@ -1114,7 +1217,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       // 隐患C修复（本轮，?tiger=nogrowfix 可回滚）：IK 目标相对肩点钳制。
+       // 旧骨骼一旦拉伸，target 无限外移，腿骨被拉向不可达点 → 腿变短截/身体拉长。
+       // 上限与 over 计算一致取 0.97*(L1+L2)，直接落到 target 本身。
+-      if (GROW_FIX_ON) {
++      if (GROW_FIX_ON && !winterWalk) {
+         const maxReach = 0.97 * (L.L1 + L.L2);
+         const toT = target.clone().sub(S);
+         const dT = toT.length();
+@@ -1147,6 +1250,11 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
+       } else if (m === 'ready') { // horizontal, only the end twitching
+         lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0);
+       }
++      if (winterWalk && m==="relaxed"){
++        const wave=Math.sin(phase*2*Math.PI-2.4*u);
++        sway=THREE.MathUtils.lerp(sway,.063*wave*(.35+u),winterWalk);
++        bend+=winterWalk*.034*u*Math.cos(phase*2*Math.PI-3*u);
++      }
+       if (!Number.isFinite(sway)) sway = 0;
+       b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));
+     }
+diff --git a/frontend/assets/swampTiger/tigerTargetV1.js b/frontend/assets/swampTiger/tigerTargetV1.js
+index ce351513b..29f7f019c 100644
+--- a/frontend/assets/swampTiger/tigerTargetV1.js
++++ b/frontend/assets/swampTiger/tigerTargetV1.js
+@@ -1,7 +1,7 @@
+ import {createSwampGroundRayIndex} from './swampGroundRayIndex.js';
+ import * as THREE from '../vendor/three/three.module.js';
+ import { createTigerFaceLoft, TIGER_MUZZLE_SECTIONS, TIGER_BRIDGE_SECTIONS } from './tigerFaceAnatomy.js';
+-import { TIGER_CORAL_PALETTE, TIGER_WALK, tigerStrideLength, sampleTigerWalk } from './tigerCoralGait.js';
++import { TIGER_CORAL_PALETTE, TIGER_WALK, registeredReach, tigerStrideLength, sampleTigerWalk } from './tigerCoralGait.js';
+ export const TIGER_TARGET_ROUND=40;
+ export function applyTigerTargetV1(tiger){
+  const nodes=new Map();tiger.traverse(n=>{if(n.userData.blenderSourceNode)nodes.set(n.userData.blenderSourceNode,n);});
+@@ -124,16 +124,23 @@ export function applyTigerTargetV1(tiger){
+  tiger.userData.update=function(dt,t,runtime){body.position.x=bodyRestXZ[0];body.position.z=bodyRestXZ[1];legIds.forEach((id,i)=>nodes.get(id).position.copy(legRest[i]));oldUpdate.call(this,dt,t,runtime);const swamp=tiger.parent;
+   drinkBlend+=(Number(!!tiger.userData._drinking)-drinkBlend)*Math.min(1,dt*4);tiger.rotation.x=0;
+   const distance=Math.hypot(tiger.position.x-previousRoot.x,tiger.position.z-previousRoot.z);previousRoot.copy(tiger.position);
+-  if(tiger.userData._walking){const stride=Math.max(.05,tigerStrideLength(Math.abs(tiger.scale.z)||1));stridePhase+=Math.min(distance,stride*.45)/stride;}
++  const walkReach=tiger.userData.creekSnow!=null ? registeredReach(tiger.userData.tigerV3?.pawSpan) : TIGER_WALK.reach;
++  const stride=Math.max(.05,tigerStrideLength(tiger.scale.z||1,walkReach));
++  if(tiger.userData._walking){stridePhase+=Math.min(distance,stride*.45)/stride;}
++  const winter=tiger.userData.snowWalk||0;
++  if(winter)tiger.position.y=THREE.MathUtils.lerp(tiger.position.y,tiger.userData._baseY??tiger.position.y,winter);
+   const swingPhases=[],walking=!!tiger.userData._walking&&!tiger.userData._drinking,footPhases=[],footStances=[];
+   for(let i=0;i<4;i++){
+-   const step=sampleTigerWalk(stridePhase,i,walking),travel=step.travel*(tiger.userData._backwalking?-1:1);footPhases.push(step.phase);footStances.push(step.stance);
++   const step=sampleTigerWalk(stridePhase,i,walking,walkReach),travel=step.travel*(tiger.userData._backwalking?-1:1);footPhases.push(step.phase);footStances.push(step.stance);
++   // Lift toes early, swing forward, then extend onto snow with zero landing speed.
++   const s=Math.max(0,(step.phase-TIGER_WALK.stanceFraction)/(1-TIGER_WALK.stanceFraction));
++   const lift=step.swing*(1+winter*((i<2?.21:.09)+.32*(1-2*s)));
+    const leg=nodes.get(legIds[i]);leg.rotation.x=0;
+-   if(walking){leg.position.z=legRest[i].z+travel;leg.position.y=legRest[i].y+TIGER_WALK.clearance*step.swing;}
++   if(walking){leg.position.z=legRest[i].z+travel;leg.position.y=legRest[i].y+TIGER_WALK.clearance*lift;}
+    if(i<2)leg.position.z-=.95*drinkBlend;
+-   swingPhases.push(step.swing);
++   swingPhases.push(lift);
+   }
+-  tiger.userData.targetGait={phase:stridePhase%1,footPhases,swing:swingPhases,stance:footStances,distance,speed:dt>0?distance/dt:0,strideLength:tigerStrideLength(tiger.scale.z)};
++  tiger.userData.targetGait={phase:stridePhase%1,footPhases,swing:swingPhases,stance:footStances,distance,speed:dt>0?distance/dt:0,strideLength:stride};
+   // Small weight transfer follows footfalls; the ground solver below retains sole contact.
+   body.rotation.z=walking?.022*Math.sin(stridePhase*Math.PI*2):0;
+   body.position.y+=walking?.025*Math.cos(stridePhase*Math.PI*4):0;
+diff --git a/frontend/js/bamboo.js b/frontend/js/bamboo.js
+index ec740b592..2a69c02b0 100644
+--- a/frontend/js/bamboo.js
++++ b/frontend/js/bamboo.js
+@@ -231,21 +231,18 @@ export class BambooGrove {
+     this._sbPoints.geometry.attributes.position.needsUpdate = true;
+   }
+ 
+-  /** 诊断卡 bamboo-6：由 config.weather 解出「降雪强度 / 融化率」
+-   *  字段名兼容 snowfall / snowIntensity / snow / precip；kind 或 label 判定是否降雪。 */
++  // Atmosphere 在雨雪切换时先减弱降水，再切换气温。只读本帧实际值。
+   _snowClimate() {
+     const w = this.config.weather || {};
+-    const kind = String(w.kind || '');
+-    const label = String(w.label || '');
+-    const raw = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow, numOr(w.precip, 0))));
+-    const snowy = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0;
+-    let fall = 0;
+-    if (snowy) fall = raw > 0 ? Math.min(1, raw) : 0.65; // 判为雪天但未给强度 → 中雪
+-    const temp = numOr(w.temp, 0);
+-    let melt = SNOW_MELT_BASE + Math.max(0, temp) * SNOW_MELT_TEMP; // 温度线性融化
+-    if (temp < 0) melt *= SNOW_COLD_KEEP;   // 严寒保雪
+-    melt *= (1 - 0.5 * fall);               // 降雪中新雪抑制融化
+-    if (!snowy && raw > 0 && temp > 2) melt *= SNOW_RAIN_WASH; // 暖雨洗雪
++    const temp = numOr(w.temperature, numOr(w.temp, 0));
++    const explicitSnow = w.kind === 'snow' || w.kind === 'sleet' || String(w.label || '').includes('雪');
++    const intensity = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow,
++      numOr(w.precip, explicitSnow ? 0.65 : 0))));
++    const fall = temp <= 0 && intensity > 0.02 ? Math.min(1, intensity / 2) : 0;
++    let melt = SNOW_MELT_BASE + Math.max(0, temp) * SNOW_MELT_TEMP;
++    if (temp < 0) melt *= SNOW_COLD_KEEP;
++    melt *= (1 - 0.5 * fall);
++    if (intensity > 0.02 && temp > 0) melt *= SNOW_RAIN_WASH;
+     return { fall, melt: Math.max(0, melt) };
+   }
+ 
+@@ -578,7 +575,7 @@ export class BambooGrove {
+       snowBias: 0.82 + rand() * 0.36,      // 株间积雪差异（冠幅/枝叶密度）
+       snowDirX: Math.cos(snowAng), snowDirZ: Math.sin(snowAng), // 雪压方向（世界 XZ 单位向量）
+       snowBend: new Float32Array(K), snowShape,
+-      segSnowThicks, _snowSlipCd: 0,
++      segSnows, segSnowThicks, _snowSlipCd: 0,
+       small, x, z, baseY, radius, height, segH,
+       body, anchor, hinge,
+       phase: rand() * Math.PI * 2,         // 风摆相位
+@@ -660,7 +657,8 @@ export class BambooGrove {
+       if (b._bendTick) nBend++;
+       if (b._pivotTick) nPiv++;
+       // —— 诊断卡 bamboo-6：积雪累积 / 温度融化 / 阈值自滑 / 厚雪层显隐 ——
+-      if (snowOn) {
++      const hasLeaves = b.life?.stage !== "wither" && b.life?.stage !== "shoot";
++      if (snowOn && hasLeaves) {
+         const prev = b.snowLoad;
+         const l = prev + (clim.fall * SNOW_ACCUM_RATE * b.snowBias - clim.melt) * dt;
+         b.snowLoad = l < 0 ? 0 : (l > 1 ? 1 : l);
+@@ -669,12 +667,16 @@ export class BambooGrove {
+           b._snowSlipCd = SNOW_SLIP_CD;
+           this._slipSnow(b, 0.55 + b.snowLoad * 0.45, 0.22); // 积满自滑一团，留余雪
+         }
+-        const shells = b.segSnowThicks;
+-        if (shells && shells.length) {
+-          const on = b.snowLoad > SNOW_THICK_ON;
+-          for (let i = 0; i < shells.length; i++) if (shells[i].visible !== on) shells[i].visible = on;
++      } else {
++        b.snowLoad = 0;
++      }
++      // 所有竹节共用本株的积雪量。薄雪分段露出叶色，避免整林同时消失。
++      if (snowOn) {
++        for (let i = 0; i < b.segSnows.length; i++) {
++          b.segSnows[i].visible = b.snowLoad > 0.01 + 0.12 * i / b.segSnows.length;
+         }
+       }
++      for (const shell of b.segSnowThicks) shell.visible = b.snowLoad > SNOW_THICK_ON;
+       snowSum += b.snowLoad;
+       if (b.snowLoad > snowMax) snowMax = b.snowLoad;
+       // —— 回正：速度级 PD（朝向×竖直 = 回正轴，仿真验证 K=3 稳定且撞后回弹）——
+diff --git a/frontend/js/interactive/InteractiveEngine.js b/frontend/js/interactive/InteractiveEngine.js
+index aeaa7fcae..1c6c182b2 100644
+--- a/frontend/js/interactive/InteractiveEngine.js
++++ b/frontend/js/interactive/InteractiveEngine.js
+@@ -37,8 +37,10 @@ export class InteractiveEngine {
+     this._lastDecisionReal = -99;
+     this._real = 0;
+     // 需求（双阈值迟滞）：饿到 low 才起意，吃到 high 才罢手
++    // 斑阑是还在长身体的年轻虎，代谢与母亲同速：420 秒时捕到一只后要 3 分半才会再饿，
++    // 观众看到的就是「捕过一次就再也不捕了」。
+     this.needs = {
+-      tiger: new Need({ value: 0.5, drainSec: 420, low: 0.4, high: 0.75, label: "斑阑饱腹" }),
++      tiger: new Need({ value: 0.39, drainSec: 240, low: 0.4, high: 0.75, label: "斑阑饱腹" }),
+       mother: new Need({ value: 0.55, drainSec: 240, low: 0.4, high: 0.85, label: "母亲饱腹" }),
+     };
+     this._kCd = 0; this._mealCd = 0;
+@@ -128,10 +130,21 @@ export class InteractiveEngine {
+   }
+ 
+   _refreshPrey() {
+-    const kind = this.policy.tigerPrey;
+-    let list = kind === "fish" ? this.fish.huntable() : kind === "pheasant" ? this.flock.huntable() : [];
+-    const held = this.tiger._hunt?.prey;
+-    if (held && !list.includes(held)) list = [...list, held];
++    // Hunger and population can change between model decisions. Do not
++    // wait for the next minute or a pending request before picking live prey.
++    const birds=this.flock.huntable(), fish=this.fish.huntable();
++    let kind=this.policy.tigerPrey;
++    if(!this.needs.tiger.active || this.config.hunt?.enabled===false)kind="rest";
++    else if((kind==="pheasant"&&!birds.length)||(kind==="fish"&&!fish.length)||
++            (kind==="rest"&&!this.atmo.isNight&&this.atmo.kind!=="fog")){
++      kind=birds.length?"pheasant":fish.length?"fish":"rest";
++    }
++    this.policy.tigerPrey=kind;
++    let list=kind==="pheasant"?birds:kind==="fish"?fish:[];
++    const hunt=this.tiger._hunt;
++    const held=hunt?.prey;
++    if (held && !list.includes(held) && (["carry","cache","feed","ponder"].includes(hunt.stage) ||
++        hunt.caught || birds.includes(held) || fish.includes(held))) list = [...list, held];
+     this._prey = list;
+   }
+   /** main.js 每帧取：虎此刻可猎之物 */
+@@ -246,7 +259,11 @@ export class InteractiveEngine {
+     const fi = this.fish.immigrateIfNeeded();
+     if (fi) { V("鱼迁入", true, `族群将绝，自上游游来 ${fi} 尾`); this.record("fauna", `上游游来 ${fi} 尾溪鱼`, "rule"); }
+     const pi = this.flock.immigrateIfNeeded(this.tiger.group.position);
+-    if (pi) { V("锦鸡迁入", true, `族群将绝，林外飞来 ${pi} 只`); this.record("fauna", `林外飞来 ${pi} 只锦鸡`, "rule"); }
++    if (pi) {
++      const broke = this.flock.huntable().length - pi < 1;
++      V("锦鸡迁入", true, broke ? `可猎的成鸡断了档，林外飞来 ${pi} 只` : `族群将绝，林外飞来 ${pi} 只`);
++      this.record("fauna", broke ? `林外飞来 ${pi} 只成年锦鸡，竹林重有可猎之物` : `林外飞来 ${pi} 只锦鸡`, "rule");
++    }
+ 
+     // 母亲啃竹：由需求驱动（饿到阈值自己会去吃）；Glimmer-1.5 的意见只在「尚可」区间起作用
+     if (d.motherEats && !this.needs.mother.active) {
+diff --git a/frontend/js/interactive/fauna.js b/frontend/js/interactive/fauna.js
+index 4736174de..45740eaf6 100644
+--- a/frontend/js/interactive/fauna.js
++++ b/frontend/js/interactive/fauna.js
+@@ -351,8 +351,12 @@ export class PheasantFlock {
+     return { ok: true, n, where: hen.pos.clone() };
+   }
+   immigrateIfNeeded(tigerPos) {
+-    if (this.alive.length >= 2) return 0;
+-    const need = 2 - this.alive.length;
++    // 族群未绝但已无鸡可猎（须留一对保种，成鸡不足三只即断档）：林外的成年锦鸡飞来占位，
++    // 否则虎捕过两三只以后就再也等不到猎物。每次决策至多迁入一只。
++    // 只看硬上限而不看容纳量：雏鸡会长成并占满容纳量，那段时间成鸡不足，虎仍需有成年猎物。
++    const refill = this.alive.length >= 2 && this.huntable().length === 0 && this.alive.length < this.cap;
++    if (this.alive.length >= 2 && !refill) return 0;
++    const need = refill ? 1 : 2 - this.alive.length;
+     for (let i = 0; i < need; i++) {
+       const spot = randomPheasantSpot({ avoid: tigerPos, minStreamDistance: 8 });
+       const perch = randomPheasantPerchSpot(spot, { minStreamDistance: 8 });
+diff --git a/frontend/js/interactive/flora.js b/frontend/js/interactive/flora.js
+index 301630736..02b5b36a5 100644
+--- a/frontend/js/interactive/flora.js
++++ b/frontend/js/interactive/flora.js
+@@ -246,7 +246,7 @@ export class Flora {
+     // 生长（笋/幼竹）受光与水分调制；成熟后按时老去；老竹遇大风加速凋零
+     const growK = 1.3 * atmo.light * atmo.moisture;
+     const oldK = 1 + Math.max(0, atmo.cur.wind - 0.5) * 1.2;
+-    const snowOn = atmo.snowCover > 0.25;
++    const legacySnow = this.grove.config.bamboo?.snowLoad === false;
+     for (let i = this.grove.bamboos.length - 1; i >= 0; i--) {
+       const b = this.grove.bamboos[i], L = b.life;
+       if (!L) continue;
+@@ -262,7 +262,9 @@ export class Flora {
+       if (L.age >= L.span) { this._dispose(b); this.stats.died++; continue; }
+       if (growing || L.stage !== "mature" || (L.age / L.span) >= 0.74) this._applyBamboo(b);
+       else L.f = L.age / L.span;
+-      if (b.snowMesh && L.stage !== "wither") b.snowMesh.visible = snowOn;
++      if (legacySnow) {
++        for (const mesh of b.segSnows) mesh.visible = L.stage !== "wither" && atmo.snowCover > 0.25;
++      }
+     }
+     this._queueCd -= dtReal;
+     if (this._queue.length && this._queueCd <= 0) { this._queueCd = 0.45; this._spawnQueued(); }
+@@ -287,7 +289,7 @@ export class Flora {
+     for (const c of this.plants.reedClumps) if (c.life) reed[c.life.stage]++;
+     return {
+       bamboo, bambooTotal: this.grove.bamboos.length, bambooCap: this.bambooCap, pendingShoots: this._queue.length,
+-      reed, reedTotal: this.plants.reedClumps.length, reedCap: this.reedCap, snowCover: +this.atmo.snowCover.toFixed(2),
++      reed, reedTotal: this.plants.reedClumps.length, reedCap: this.reedCap, snowCover: +(this.grove.config.bamboo?.snowLoad === false ? this.atmo.snowCover : this.grove.snowMean).toFixed(2),
+     };
+   }
+ }
+diff --git a/frontend/js/main.js b/frontend/js/main.js
+index 6290940a1..282195777 100644
+--- a/frontend/js/main.js
++++ b/frontend/js/main.js
+@@ -165,7 +165,7 @@ async function boot() {
+         g.rotation.y += dyaw * Math.min(1, dt * 6);
+       }
+       g.scale.setScalar(cubTargetScale(cfg));
+-      const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);
++      const hop = (1 - (g.userData.creekSnow ?? 0)) * Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);
+       g.position.y = smoothCubStand(cub, g, supportHeight(g.position.x, g.position.z), dt) + hop;
+       cub._speedCur = speed;
+       return;
+@@ -315,7 +315,7 @@ async function boot() {
+       arc: inPounce ? THREE.MathUtils.clamp(hunt.t, 0, 1) : 0,
+       crouch: 0,
+     });
+-    cub._updatePrints(moving);
++
+     cub._updateTailCurl(dt, grove);
+ 
+     // ——— 物理刚体随动：kinematic 速度量限幅 ———
+@@ -331,9 +331,10 @@ async function boot() {
+ 
+     // ——— 缩放/贴地/蹦跳：相对母虎 scale.x ———
+     g.scale.setScalar(cubTargetScale(cfg));
+-    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);
++    const hop = (1 - (g.userData.creekSnow ?? 0)) * Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);
+     g.position.y = smoothCubStand(cub, g, supportHeight(g.position.x, g.position.z), dt) + hop + pounceArcY;
+ 
++    cub._updatePrints(moving); // 先确定本帧足底与腾空高度，再落印
+     // ——— NaN 兜底 ———
+     if (!Number.isFinite(g.position.x + g.position.y + g.position.z)) {
+       const rx = tp.x + 0.75, rz = tp.z + 1.15;
+@@ -482,6 +483,7 @@ async function boot() {
+   const birds = new SongBirds(scene, grove, env._allStones);
+   window.__dbg.birds = birds;
+   director.birds = birds;
++  director.rabbit = rabbit;
+   birds.sfx=sfx; birds.bgm=bgm;
+   document.getElementById("camera-presets")?.addEventListener("click", () => {
+     engineHud.compact(["birds","pine","plum","scroll"].includes(director.preset));
+@@ -492,8 +494,13 @@ async function boot() {
+     director.scrollIndex=((director.scrollIndex??-1)+1)%scrollViews.length;
+     scrollButton.textContent="三友百禽 · "+scrollViews[director.scrollIndex]+" ›";
+   });
+-  if(new URLSearchParams(location.search).get("portrait")==="family"){
+-    director.familyPortrait={grove, rocks:env.rockObstacles??[]};
++  const preset=new URLSearchParams(location.search).get("preset");
++  if (["stream","panorama"].includes(preset)) document.querySelector(`[data-preset="${preset}"]`)?.click();
++  if (["rabbit","pheasant"].includes(preset)) director.set(preset);
++  const portrait=new URLSearchParams(location.search).get("portrait");
++  if(["family","mother","cub"].includes(portrait)){
++    if(portrait==="family") director.familyPortrait={grove, rocks:env.rockObstacles??[]};
++    else director.facePortrait=portrait==="cub" ? cub : tiger;
+     document.querySelector('[data-preset="follow"]')?.click();
+   }
+   const scrollNumber=Number(new URLSearchParams(location.search).get("scroll"));
+@@ -558,6 +565,9 @@ async function boot() {
+     env.update(dt);
+     // 可猎之物由引擎按食性与保种线给出（锦鸡或溪鱼）
+     tiger.pheasants = engine.preyList();
++    // Same snow field for winter coat, gait and paw marks on both animals.
++    tiger.entity.userData.creekSnow = engine.atmo.snowCover;
++    if (cub) cub.entity.userData.creekSnow = engine.atmo.snowCover;
+     tiger.huntArmed = !!config.hunt?.enabled;
+     tiger.update(dt, time, grove, rabbit);
+     // 虎足触水：四只脚各自落入溪涧时，在该接触点触发一道外扩涟漪（绕石自动衍射）
+diff --git a/frontend/js/tiger.js b/frontend/js/tiger.js
+index b2c76bab6..cb99e72ff 100644
+--- a/frontend/js/tiger.js
++++ b/frontend/js/tiger.js
+@@ -361,6 +361,8 @@ export class Tiger {
+       const air = ctx.air ?? 0;
+       const arc = ctx.arc ?? 0;
+       // 腾空 = 捕猎预备态：V3 'ready' 情绪 → 尾横扬、耳微前竖（肢体大动作前的猫科姿态）
++      actor.userData.snowWalk = ctx.locomotion === "gallop" || air > .02 || ctx.rest || ctx.crouch > .05
++        ? 0 : (actor.userData.creekSnow ?? 0);
+       actor.userData._greeting = air > 0.02 || undefined;
+       // 猎态（潜行/伏击/接近）：V3 'ready' 情绪 → 耳警觉竖立——静止超 6s 的 'irritated'
+       // 会把耳朵向后压扁 0.35rad，伏击蹲守被误判成「烦躁」是开场耳下垂的根因
+@@ -368,6 +370,9 @@ export class Tiger {
+       // ① 先撤销上帧姿态偏移：底层 update 从干净基线插值，偏移不跨帧累积
+       if (TIGER_POSE_ACCOUNTING) undoPose();
+       actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）
++      // V1 phase zero is touchdown. stanceLoad uses zero for lift-off.
++      if (actor.userData.snowWalk && actor.userData.targetGait)
++        ctx.gait = actor.userData.targetGait.phase + TIGER_SWING;
+       // —— 姿态叠加：扑跃 / 匍匐 / 奔跃（覆写 V1 枢轴后重解 V3 IK） ——
+       // 参考虎扑食连拍：升空收腿滑翔（1–3 帧）→ 末段前伸备降（4–5 帧）→ 俯冲触地（6–8 帧）
+       const reach = THREE.MathUtils.clamp((arc - 0.45) / 0.4, 0, 1);  // 落段伸展 45%→85%
+@@ -541,6 +546,19 @@ export class Tiger {
+     this._prints = [];
+     this._printGroup = new THREE.Group();
+     scene.add(this._printGroup);
++    // A soft, local contact shadow under the belly and under loaded paws.
++    this._snowShadows = Array.from({length:5},(_,index)=>{
++      const mat=new THREE.ShaderMaterial({
++        transparent:true, depthWrite:false, uniforms:{strength:{value:0}},
++        vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
++        fragmentShader:'varying vec2 q;uniform float strength;void main(){float w=max(0.,1.-dot(q,q));gl_FragColor=vec4(.095,.115,.135,strength*w*w);}'
++      });
++      const m=new THREE.Mesh(index ? new THREE.PlaneGeometry(1,1,2,2) : new THREE.PlaneGeometry(1,1,6,12),mat);
++      m.rotation.x=-Math.PI/2;
++      m.visible=false;
++      this._printGroup.add(m);
++      return m;
++    });
+     this._prevPhases = [0, 0, 0, 0];
+     this._printGait = null;   // 当前相位表键（换表帧只重同步相位，不落假印）
+     this._printAir = false;   // 上一帧是否腾空（落地帧四爪重印的判据）
+@@ -1045,7 +1063,7 @@ export class Tiger {
+     this.mind?.signal?.(`hunt-${kind}`, { kind, prey: name, dist: Number(dd), note, text }, 300);
+   }
+ 
+-  /** 捕食状态机（任意音乐播放时由 main.js 置 huntArmed）——猫科伏击三段节奏：
++  /** 捕食状态机（由场景配置和实时可猎名单驱动）——猫科伏击三段节奏：
+    *  ① 效用评分选猎（近距 + 低警戒 + 高遮蔽 + 顺势下坡），>30m 正常步行不狩猎；
+    *  ② stalk 潜行：12<d≤30m 压低前身、贴竹影 S 形摸近（0.32×基速），每 0.4s 重估去留；
+    *     猎物抬头警戒 / 遮蔽塌陷 / 跟丢 / 超时 → 伏低定格后放弃（冷却 4s）；
+@@ -1069,7 +1087,11 @@ export class Tiger {
+       }
+       return null;
+     }
+-    if (this._huntCd > 0) { this._huntCd -= dt; return null; }
++    if (this._huntCd > 0) return null;
++    // 目标被移出可猎名单时重新选猎，不能因为还有另一种猎物就继续追保种个体。
++    if (["stalk", "sprint"].includes(this._hunt?.stage) && !this.pheasants.includes(this._hunt.prey)) {
++      this._hunt = null;
++    }
+     const gp = this.group.position;
+     if (!this._hunt) {
+       // 效用评分选猎：score = 1/d + 0.6·(1-警戒) + 0.5·遮蔽 + 0.2·下坡
+@@ -1149,8 +1171,14 @@ export class Tiger {
+           H.re = 0;
+           const alerted = this._preyAlert(prey) > 0.5;
+           const lost = prey.group?.visible === false || d > (hcfg.stalkDistance ?? 30) * 1.2;
+-          const thin = cover < (hcfg.stalkMinCover ?? 0.15);
+-          const stale = H.t > (hcfg.stalkMaxTime ?? 32);
++          // 遮蔽要求随距离递减：远处须贴竹影，进入爆发距离的 1.5 倍以内本就要在明处冲刺，
++          // 不能摸到十几米处反而因「竹影不足」前功尽弃
++          const far = hcfg.stalkDistance ?? 30;
++          const coverNeed = (hcfg.stalkMinCover ?? 0.15)
++            * THREE.MathUtils.clamp((d - burstD * 1.5) / Math.max(far - burstD * 1.5, 1), 0, 1);
++          const thin = cover < coverNeed;
++          // 潜行超时按最远起步留足余量：30 米起步、0.6 米/秒摸到 12 米需 30 秒，再加蛇行绕路的余量
++          const stale = H.t > (hcfg.stalkMaxTime ?? 48);
+           if (alerted || lost || thin || stale) {
+             H.stage = "stalkAbort"; H.t = 0;
+             this._logHunt("abort", prey, d,
+@@ -1453,11 +1481,12 @@ export class Tiger {
+       this._biteApplied = null;
+     }
+ 
+-    // —— 捕食（音乐触发）：潜行 → 爆发 → 飞扑 → 叼起献母，优先于觅母与巡游 ——
++    // —— 捕食（生态需求触发）：潜行 → 爆发 → 飞扑 → 叼起献母，优先于觅母与巡游 ——
+     this._mother = rabbit;
+     this._grove = grove ?? null; // 潜行遮蔽度采样输入（_coverScore 沿连线取竹密度）
+     this._dig = null; // 刨掘/咬合姿态每帧重算（由 cache / forage 段写入）
+     // —— 主动寻岩攀爬：自然巡游中挑选附近可登岩石，走上石顶远眺片刻再下来 ——
++    this._huntCd = Math.max(0,(this._huntCd ?? 0)-dt);
+     const climbCtl = this._rockClimbStep(dt, baseSpeed);
+     if (climbCtl && this._mark) { this._mark = null; this._markW = 0; }
+     const huntCtl = climbCtl ? null : this._huntStep(dt, baseSpeed);
+@@ -1916,18 +1945,46 @@ export class Tiger {
+     const phases = PRINT_PHASES[gaitKey];
+     const SWING = 0.35;
+     // 腾空判定：飞扑弧线把根节点抬离地表；腾空期四爪不撒印
+-    const gp = this.group.position;
+-    const airborne = mediaOn && gp.y > groundHeight(gp.x, gp.z) + 0.08;
++    const airborne = mediaOn && !!this.entity.userData._greeting; // 飞扑相位，石面与地形的高差不算腾空
++    const rig=this.entity.userData.tigerV3;
++    const cover=this.entity.userData.creekSnow||0;
++    this._snowShadows.forEach((m,i)=>{
++      const anchor=i ? rig?.bones[["fpaw.R","fpaw.L","hpaw.R","hpaw.L"][i-1]] : this.group;
++      m.visible=!!anchor && cover>0;
++      if(!m.visible)return;
++      anchor.getWorldPosition(m.position);
++      const {x,y,z}=m.position, ground=groundHeight(x,z);
++      const size=this.group.scale.z, height=Math.max(0,y-ground)/size;
++      const weight=1-THREE.MathUtils.smoothstep(height,.035,i ? .55 : 2.5);
++      m.visible=weight>0 && this._mediumAt(x,z,ground)!=="water";
++      m.position.y=ground+(i ? .038 : .055);
++      m.rotation.z=this.group.rotation.y;
++      m.scale.set(size*(i?1.34:4.9),size*(i?1.65:9.4),1);
++      if (m.visible) {
++        // Drape the shadow over the bank rather than clipping a plane.
++        const pos=m.geometry.attributes.position;
++        const yaw=this.group.rotation.y, c=Math.cos(yaw), s=Math.sin(yaw);
++        for(let j=0;j<pos.count;j++){
++          const u=pos.getX(j)*m.scale.x, v=pos.getY(j)*m.scale.y;
++          pos.setZ(j,groundHeight(x+c*u-s*v,z-s*u-c*v)-ground);
++        }
++        pos.needsUpdate=true;
++      }
++      m.material.uniforms.strength.value=weight*cover*(i ? .42 : .21);
++    });
+     const wasAir = !!this._printAir;
+     this._printAir = airborne;
+     // 换步态表当帧只重同步相位，不落印（避免相位跳变误触一记假印）
+-    const resync = this._printGait !== gaitKey;
+-    this._printGait = gaitKey;
++    const feet = gaitKey === "walk" && this.entity.userData.creekSnow != null
++      ? this.entity.userData.targetGait?.footPhases : null;
++    const clock = feet ? "paws" : gaitKey;
++    const resync = this._printGait !== clock;
++    this._printGait = clock;
+     for (let i = 0; i < PRINT_FEET.length; i++) {
+-      const p = ((this._gaitCyc + phases[i]) % 1 + 1) % 1;
++      const p = feet ? feet[i] : ((this._gaitCyc + phases[i]) % 1 + 1) % 1;
+       const prev = this._prevPhases[i];
+       // 摆动期→支撑期的沿 = 落地
+-      if (!resync && !airborne && moving > 0.3 && prev < SWING && p >= SWING) {
++      if (!resync && !airborne && !wasAir && moving > 0.3 && (feet ? prev - p > .5 : prev < SWING && p >= SWING)) {
+         this._dropPrint(PRINT_FEET[i]);
+       }
+       this._prevPhases[i] = p;
+@@ -1936,11 +1993,14 @@ export class Tiger {
+     if (wasAir && !airborne) {
+       for (const b of PRINT_FEET) this._dropPrint(b, { deep: true });
+     }
+-    // 消逝：距虎 5 米外移除
++    // 幼虎的小爪印消退得更近。
+     const tp = this.group.position;
++    const trail = this.role==="cub" ? 2.7 : 5;
+     for (let i = this._prints.length - 1; i >= 0; i--) {
+       const pr = this._prints[i];
+-      if (pr.position.distanceTo(tp) > 5) this._retirePrint(i);
++      const distance=pr.position.distanceTo(tp);
++      if (distance > trail) this._retirePrint(i);
++      else if(pr.userData.snow)pr.material.opacity=Math.min(pr.material.opacity,.4*(1-THREE.MathUtils.smoothstep(distance,trail*.58,trail)));
+     }
+   }
+ 
+@@ -1951,7 +2011,9 @@ export class Tiger {
+     const foot = this.entity.boneMap.get(boneName);
+     if (!foot) return;
+     const w = new THREE.Vector3();
+-    foot.getWorldPosition(w);
++    const paw = this.entity.userData.creekSnow != null && this.entity.userData.tigerV3?.bones[
++      ["fpaw.R","fpaw.L","hpaw.R","hpaw.L"][PRINT_FEET.indexOf(boneName)]];
++    (paw || foot).getWorldPosition(w);
+     if (!Number.isFinite(w.x + w.z)) return;
+     const gy = groundHeight(w.x, w.z);
+     if (!Number.isFinite(gy)) return;
+@@ -1974,18 +2036,35 @@ export class Tiger {
+     }
+     const wet = medium === "mud";
+     const yaw = mediaOn ? this._footYaw(foot) : this.group.rotation.y;
+-    const base = 0.085 * k * (wet ? 1.15 : 1);
+-    const geo = new THREE.CircleGeometry(base, 10);
+-    geo.scale(0.85, 1.35, 1); // 椭圆爪印
++    const snow = !wet && this.entity.userData.creekSnow > .25;
++    const base = 0.085 * k * (wet ? 1.15 : snow && this.role==="cub" ? .56 : 1);
++    if (snow) {
++      // A paw compressing an existing hollow leaves one visible impression.
++      const radius=base*1.5;
++      if(this._prints.some(m=>m.userData.snow && Math.hypot(m.position.x-w.x,m.position.z-w.z)<radius))return;
++    }
++    let geo;
++    if (snow) {
++      const pads = [[0,.27,.65,.48],[-.66,-.26,.225,.32],[-.245,-.56,.23,.34],[.245,-.56,.23,.34],[.66,-.26,.225,.32]];
++      geo = new THREE.ShapeGeometry(pads.map(([x,y,a,b])=>{
++        const pad=new THREE.Shape();
++        pad.absellipse(x*base,y*base,a*base,b*base,0,2*Math.PI);
++        return pad;
++      }),5);
++    } else {
++      geo = new THREE.CircleGeometry(base, 10);
++      geo.scale(.85,1.35,1);
++    }
+     const mat = new THREE.MeshBasicMaterial({
+-      color: wet ? 0x3a2a19 : 0x5a5348,
++      color: wet ? 0x3a2a19 : snow ? 0x485565 : 0x5a5348,
+       transparent: true,
+       opacity: wet ? 0.6 : 0.42,
+       depthWrite: false,
+     });
+     const m = new THREE.Mesh(geo, mat);
+     m.rotation.x = -Math.PI / 2;
+-    m.rotation.z = -yaw; // 顺足部朝向（世界四元数投影到 XZ）
++    m.userData.snow=snow;
++    m.rotation.z = yaw; // 局部 -Y 经 X 轴 -90° 后朝世界 +Z，正偏航朝 +X
+     m.position.set(w.x, gy + (wet ? 0.012 : 0.015), w.z);
+     m.renderOrder = 1;
+     this._printGroup.add(m);
+@@ -2682,11 +2761,13 @@ export class Tiger {
+     if (this._rockClimbCd === undefined) this._rockClimbCd = 3.0;
+     this._rockClimbCd = Math.max(0, this._rockClimbCd - dt);
+     if (this._rockClimbCd > 0) return null;
+-    if (this._hunt && this._hunt.stage !== "stalk") return null;
++    // Do not schedule a climb during stalking or a short recovery after a miss.
++    if (this._hunt || this._with > 0 || (this.huntArmed && this.pheasants?.some(p =>
++        p?.pos && p.group?.visible && p.state !== "被获" &&
++        gp.distanceTo(p.pos) <= (this.config.hunt?.stalkDistance ?? 30)))) return null;
+     if (this._forage) return null;
+     const spot = this._pickClimbRock();
+     if (!spot) { this._rockClimbCd = 15; return null; }
+-    if (this._hunt?.stage === "stalk") { this._hunt = null; this._huntCd = 12; }
+     if (this._rest) this._endRest("climb");
+     this._rockClimb = { stage: "approach", spot, t: 0, perchDur: 14 + Math.random() * 4 };
+     this._syncPathT(gp);
+diff --git a/frontend/js/ui.js b/frontend/js/ui.js
+index 2d4999494..ff17cafad 100644
+--- a/frontend/js/ui.js
++++ b/frontend/js/ui.js
+@@ -57,6 +57,20 @@ export class CameraDirector {
+         const cub = tiger._familyCub?.group ?? null;
+         look.copy(tiger.group.position);
+         if (cub) look.add(cub.position).multiplyScalar(0.5);
++        const eyes=this.facePortrait?.entity.userData.tigerV3?.eyes?.userData.eyes;
++        if(eyes?.length===2){
++          const [{mesh:a},{mesh:b}]=eyes;
++          a.getWorldPosition(look);
++          b.getWorldPosition(desired);
++          const span=look.distanceTo(desired);
++          const forward=a.getWorldDirection(new THREE.Vector3()).add(b.getWorldDirection(new THREE.Vector3())).normalize();
++          const up=forward.clone().cross(new THREE.Vector3().subVectors(look,desired)).normalize();
++          look.lerp(desired,.5).addScaledVector(up,-.32*span);
++          desired.copy(look).addScaledVector(forward,span*Math.max(5.5,7/this.camera.aspect));
++          // Follow the head without a lag between gaze and camera during a turn.
++          if(this._blend===1)this.controls.target.copy(look);
++          break;
++        }
+         if (this.familyPortrait) {
+           look.y += .86;
+           const portrait=this.familyPortrait;
+@@ -92,6 +106,12 @@ export class CameraDirector {
+           .add(new THREE.Vector3(cub ? 2.8 : 2.2, cub ? 3.6 : 3.0, 0));
+         break;
+       }
++      case "rabbit": {
++        const p=this.rabbit.group.position;
++        desired.set(p.x+1.7,p.y+.72,p.z+1.95);
++        look.set(p.x,p.y+.26,p.z);
++        break;
++      }
+       case "pheasant": {
+         const p = pheasant.group.position;
+         desired.set(p.x + 3.4, p.y + 2.0, p.z + 3.8);

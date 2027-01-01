@@ -1,0 +1,126 @@
+{
+  "genId": "old-plum-g2-my0gadkm",
+  "assetId": "old-plum",
+  "issueId": "old-plum-1",
+  "gen": 2,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:12:47.542Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:12:47.544Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:12:47.544Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:12:47.544Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:14:46.990Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:14:47.012Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:14:47.014Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 119445,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2049,
+        "prompt_tokens": 6708,
+        "total_tokens": 8757,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 3,
+      "groups": 3,
+      "reasoning_chars": 3530,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 新增 PLUM_IRON_BARK 开关，设 false 即回滚至外部 barkMat。\n2. 构造专属 MeshStandardMaterial（vertexColors、roughness .95）并用 onBeforeCompile 注入程序化树皮。\n3. 仅用内置 position/normal 传递 varying，严禁新增 geometry attribute，避免 mergeGeometries 崩溃。\n4. 片段着色生成纵裂、霜灰古赭阳面、沉墨深缝与朝上淡苔，并以 dFdx/dFdy 做法线扰动。\n5. 仅替换 wood 与 roots 的材质来源，不动树形、栖位、花数与尺寸。\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\nconst petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\nconst budMat=new T.MeshLambertMaterial({vertexColors:true});\n<<<REPLACE>>>\nconst PLUM_IRON_BARK=true;\nconst petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\nconst budMat=new T.MeshLambertMaterial({vertexColors:true});\nfunction makeIronBarkMat(){\n const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0});\n mat.onBeforeCompile=shader=>{\n  shader.vertexShader='varying vec3 plumP;\\nvarying vec3 plumN;\\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nplumP=position;\\nplumN=normal;');\n  shader.fragmentShader='varying vec3 plumP;\\nvarying vec3 plumN;\\nfloat plumRelief=0.0;\\n'+shader.fragmentShader\n   .replace('#include <color_fragment>',`#include <color_fragment>\n    {\n     vec3 pp=plumP;\n     float up=clamp(plumN.y*0.5+0.5,0.0,1.0);\n     float warp=sin(pp.y*17.0+sin(pp.x*23.0)*1.3+sin(pp.z*19.0)*1.1)*0.5+sin(pp.y*41.0+pp.x*31.0)*0.25;\n     float groove=smoothstep(0.25,0.95,sin((pp.x*34.0+pp.z*29.0)*1.0+warp*3.2+pp.y*1.6));\n     float fine=sin(pp.x*95.0+pp.y*7.0)*sin(pp.z*88.0-pp.y*5.0)*0.5+0.5;\n     float cell=fract(sin(dot(floor(vec3(pp.x*14.0,pp.y*3.0,pp.z*14.0)),vec3(12.9898,78.233,37.719)))*43758.5453);\n     float mottle=smoothstep(0.45,0.85,sin(pp.y*9.0+pp.x*21.0+pp.z*17.0)*0.5+cell*0.5);\n     vec3 frost=vec3(0.62,0.60,0.56);\n     vec3 ochre=vec3(0.52,0.42,0.31);\n     vec3 ink=vec3(0.16,0.15,0.14);\n     vec3 base=mix(ochre,frost,up*0.65+mottle*0.25);\n     base=mix(base,ink,groove*0.72);\n     base*=0.92+fine*0.16;\n     float lichen=smoothstep(0.78,0.92,cell)*smoothstep(0.55,0.85,up)*step(0.35,1.0-groove);\n     base=mix(base,vec3(0.48,0.58,0.50),lichen*0.55);\n     plumRelief=groove*0.8+fine*0.25-mottle*0.15;\n     diffuseColor.rgb=base*1.18;\n    }`)\n   .replace('#include <normal_fragment_maps>',`float plumDx=dFdx(plumRelief);\n    float plumDy=dFdy(plumRelief);\n    normal=normalize(normal+vec3(plumDx,plumDy,0.0)*0.35);\n    #include <normal_fragment_maps>`);\n };\n return mat;\n}\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n const wood=batch(crown,barkMat),sprouts=batch(crown,budMat);\n<<<REPLACE>>>\n const bark=PLUM_IRON_BARK?makeIronBarkMat():barkMat;\n const wood=batch(crown,bark),sprouts=batch(crown,budMat);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n const roots=batch(root,barkMat);\n<<<REPLACE>>>\n const roots=batch(root,bark);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPlum.js\n+++ b/frontend/js/aviary/oldPlum.js\n@@ -3,8 +3,41 @@\n import {batch,joint} from \"./model.js\";\n \n const V=T.Vector3;\n+const PLUM_IRON_BARK=true;\n const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\n const budMat=new T.MeshLambertMaterial({vertexColors:true});\n+function makeIronBarkMat(){\n+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0});\n+ mat.onBeforeCompile=shader=>{\n+  shader.vertexShader='varying vec3 plumP;\\nvarying vec3 plumN;\\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nplumP=position;\\nplumN=normal;');\n+  shader.fragmentShader='varying vec3 plumP;\\nvarying vec3 plumN;\\nfloat plumRelief=0.0;\\n'+shader.fragmentShader\n+   .replace('#include <color_fragment>',`#include <color_fragment>\n+    {\n+     vec3 pp=plumP;\n+     float up=clamp(plumN.y*0.5+0.5,0.0,1.0);\n+     float warp=sin(pp.y*17.0+sin(pp.x*23.0)*1.3+sin(pp.z*19.0)*1.1)*0.5+sin(pp.y*41.0+pp.x*31.0)*0.25;\n+     float groove=smoothstep(0.25,0.95,sin((pp.x*34.0+pp.z*29.0)*1.0+warp*3.2+pp.y*1.6));\n+     float fine=sin(pp.x*95.0+pp.y*7.0)*sin(pp.z*88.0-pp.y*5.0)*0.5+0.5;\n+     float cell=fract(sin(dot(floor(vec3(pp.x*14.0,pp.y*3.0,pp.z*14.0)),vec3(12.9898,78.233,37.719)))*43758.5453);\n+     float mottle=smoothstep(0.45,0.85,sin(pp.y*9.0+pp.x*21.0+pp.z*17.0)*0.5+cell*0.5);\n+     vec3 frost=vec3(0.62,0.60,0.56);\n+     vec3 ochre=vec3(0.52,0.42,0.31);\n+     vec3 ink=vec3(0.16,0.15,0.14);\n+     vec3 base=mix(ochre,frost,up*0.65+mottle*0.25);\n+     base=mix(base,ink,groove*0.72);\n+     base*=0.92+fine*0.16;\n+     float lichen=smoothstep(0.78,0.92,cell)*smoothstep(0.55,0.85,up)*step(0.35,1.0-groove);\n+     base=mix(base,vec3(0.48,0.58,0.50),lichen*0.55);\n+     plumRelief=groove*0.8+fine*0.25-mottle*0.15;\n+     diffuseColor.rgb=base*1.18;\n+    }`)\n+   .replace('#include <normal_fragment_maps>',`float plumDx=dFdx(plumRelief);\n+    float plumDy=dFdy(plumRelief);\n+    normal=normalize(normal+vec3(plumDx,plumDy,0.0)*0.35);\n+    #include <normal_fragment_maps>`);\n+ };\n+ return mat;\n+}\n \n // Local metre coordinates, +Z toward the viewer. Carry the heavy limb right\n // over the roots, then let the fine sprays return left across the opening.\n@@ -13,7 +46,8 @@\n  const sign=index%2?-1:1;\n  const w=.91+random()*.22, h=.94+random()*.14;\n  const crown=joint(root);\n- const wood=batch(crown,barkMat),sprouts=batch(crown,budMat);\n+ const bark=PLUM_IRON_BARK?makeIronBarkMat():barkMat;\n+ const wood=batch(crown,bark),sprouts=batch(crown,budMat);\n  const {branch,spray,finish}=plumBrush(crown,wood,sprouts,random,1.32);\n  const seats=[],refuge=[];\n  const ground=v=>{\n@@ -32,7 +66,7 @@\n  trunk[0].y+=ground(trunk[0]);trunk[1].y+=ground(trunk[1]);\n  // Hold the buried roots in the bank. Tilt the above-ground wood and all\n  // attached perches about the root collar, out across the open bank.\n- const roots=batch(root,barkMat);\n+ const roots=batch(root,bark);\n  const rootBrush=plumBrush(root,roots,sprouts,random);\n  rootBrush.branch(trunk.slice(0,2),.173,.16,'#484748');\n  for(let i=0;i<6;i++){\n",
+  "summary": "PLAN:\n1. 新增 PLUM_IRON_BARK 开关，设 false 即回滚至外部 barkMat。\n2. 构造专属 MeshStandardMaterial（vertexColors、roughness .95）并用 onBeforeCompile 注入程序化树皮。\n3. 仅用内置 position/normal 传递 varying，严禁新增 geometry attribute，避免 mergeGeometries 崩溃。\n4. 片段着色生成纵裂、霜灰古赭阳面、沉墨深缝与朝上淡苔，并以 dFdx/dFdy 做法线扰动。\n5. 仅替换 wood 与 roots 的材质来源，不动树形、栖位、花数与尺寸。",
+  "issue": {
+    "id": "old-plum-1",
+    "dimension": "material",
+    "title": "老梅树干与主枝通体单色暗灰平涂，缺少古梅铁干苍劲皴理、纵裂纹与青苔层次",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "plumBrush.branch",
+      "quote": "g.computeVertexNormals();wood.put(g,colour);"
+    },
+    "why_wrong": "当前 oldPlum.js 把主干与主枝只用单一纯色 hex（#484748/#504f50/#29292d）平涂进 wood，复用外部 barkMat 却没有按粗细、向阳/背阴面与纵向纤维做皴理和色彩变化，近景与全景里树干像一团黑灰剪影，缺少宋画古梅「铁干银苔、老皮斑驳」的笔墨层次。",
+    "goal": "为老梅树干与主枝引入古梅苍劲皴理着色与顶点色层次：老干阳面偏苍灰赭、阴面与纵裂沟沉墨，主干上方与弯肘处点缀淡青灰石苔，细枝逐渐过渡为紧致深墨铁丝枝。",
+    "change": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "oldPlum / plumBrush.branch",
+      "approach": "1) 新增常量 const PLUM_IRON_BARK = true; 设为 false 一键回滚。2) 为 oldPlum 克隆/定制专属梅皮材质（onBeforeCompile 程序化纵向皴裂+横节皮孔+局部淡苔藓+柔和法线扰动），或为 branch() 注入随半径 r 与朝向变化的顶点色层次（阳面苍灰、背阴沉墨、弯节略斑驳）。3) 绝对不改 trunk/arms 控制点、seats/refuge 坐标与花朵总数（860 朵）。"
+    },
+    "visible_effect": "老梅主干告别黑灰剪影，呈现苍老斑驳、纵向皴裂、阳面带霜灰与淡苔的宋画铁干质感。",
+    "priority": 1,
+    "risk": "低。纯材质/着色细化，不改树形与 36 个栖位。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "修复上一代 old-plum-g1-my0g24dl 的致命报错：\ng1 在 branch() 给 TubeGeometry 加了自定义 attribute barkCoord，但 oldPlum() 第 51-55 行还会调用 wood.oval(...) 添加不含 barkCoord 的 SphereGeometry，导致 wood.finish() 内部的 THREE.BufferGeometryUtils.mergeGeometries() 因属性数量不一致直接返回 null 崩溃！\n正确做法（严禁添加任何自定义 geometry attribute）：\n1) 顶部新增 const PLUM_IRON_BARK = true; 设为 false 一键回滚到外部传入的 barkMat。\n2) 构造专属古梅树皮材质（MeshStandardMaterial({vertexColors:true, roughness:0.95}) + onBeforeCompile），在 vertexShader 中直接使用内置 position 和 normal（varying vec3 plumP; varying vec3 plumN; 在 #include <begin_vertex> 里写 plumP = position; plumN = normal;），绝对不要给任何 BufferGeometry 添加自定义 attribute，彻底避免 mergeGeometries 属性不匹配！\n3) 在 fragmentShader 中用 plumP 做 3D 连续无接缝程序化宋画古梅「铁干银苔、老皮斑驳」着色：沿纵向（plumP.y 拉伸、plumP.xz 加密）生成扭曲老皮纵裂沟壑、苍老斑驳的霜灰/古赭阳面（配合 plumN.y 朝上受光面）与沉墨深缝，主干朝上表面稀疏点缀淡青灰石苔（lichen），并用 dFdx/dFdy(relief) 在 #include <normal_fragment_maps> 中做适度法线凹凸扰动，让老梅主干彻底告别黑灰平涂剪影、呈现苍劲古拙的质感（注意整体亮度比原版略提亮以便看清皴理，不要过暗发黑）。\n4) 严格保护：只修改 frontend/js/aviary/oldPlum.js；绝不改动 trunk/arms 控制点、crown 倾角、36 个 seats / 36 个 refuge 坐标、花朵数量（860 朵）与花径尺寸。",
+  "previewUrl": "/frontend/evo/old-plum-g2-my0gadkm/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T18:12:47.542Z",
+  "finishedAt": "2026-12-23T18:14:47.014Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8916
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "added": 36,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

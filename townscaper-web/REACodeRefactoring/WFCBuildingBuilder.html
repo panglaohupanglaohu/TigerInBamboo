@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WFCBuildingBuilder · 自动营造</title>
+<style>
+body{margin:0;background:#659b9f;color:#183841;font:14px system-ui}
+#view{display:block;width:100vw;height:100dvh;touch-action:none;cursor:crosshair}
+header,aside,footer{position:fixed;background:#fffaf0f2;border-radius:16px;padding:14px 18px;box-shadow:0 5px 20px #1232}
+header{top:16px;left:18px;right:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+strong{font-size:18px;margin-right:auto}a{color:#246261}
+button{background:#e5e8db;border:none;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;color:inherit}
+button[aria-pressed=true]{background:#155358;color:#fff}
+aside{bottom:18px;left:18px;width:204px;line-height:1.8}
+svg{width:100%;display:block}footer{bottom:18px;right:18px}
+@media(max-width:720px){header{gap:5px}button{padding:6px}aside{width:146px;font-size:12px}footer{display:none}}
+
+#edit{display:grid;gap:9px;max-width:calc(100vw - 40px);padding:12px;line-height:1.4}
+#edit button{padding:7px 6px}#edit button:disabled{opacity:.43;cursor:default}
+#paints{display:flex;gap:5px;flex-wrap:wrap}#paints button{width:21px;height:21px;border-radius:50%}
+#paints button[aria-pressed=true]{outline:2px solid #16444a;outline-offset:1px}
+#edit output{font-size:12px;color:#395961}
+@media(max-width:800px){aside{display:none}#edit{bottom:8px;right:8px}#edit button{font-size:12px;padding:6px}}
+#camera-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #18384120;padding-top:8px}
+#camera-tools label{margin-left:auto}
+#camera-tools small{flex-basis:100%;color:#395961}
+#edit{width:min(488px,calc(100vw - 48px))}
+.camera-only aside,.camera-only #edit>:not(#camera-tools),.camera-only #camera-tools :is(small,label){display:none}
+.camera-only #edit{width:auto}
+.camera-only #camera-tools{border:0;padding:0}
+#camera-mode[aria-pressed=true]::before{content:'✓ '}
+@media(max-height:580px){#camera-tools small{display:none}}
+#harbour{font:12px system-ui;padding:6px;color:inherit;background:white;border:1px solid #cad5c9;border-radius:7px}
+aside hr{border:0;border-top:1px solid #18384120}
+aside{font-size:12px}
+@media(max-width:800px),(max-height:650px){aside{display:block;padding:8px;bottom:8px;left:8px;width:auto}aside>:not(label):not(a){display:none}aside a{display:block}}
+@media(max-width:640px){aside{bottom:184px}}
+#studio{position:fixed;inset:14px auto 14px 14px;margin:auto 0;padding:18px;width:min(296px,calc(100vw - 66px));max-height:calc(100dvh - 70px);overflow:auto;border:1px solid #fff;background:#fffaf3;color:#173e43;border-radius:18px;box-shadow:0 8px 30px #16393840;font-size:13px}
+#studio::backdrop{background:transparent}
+body:has(#studio[open]) :is(header,aside,footer){visibility:hidden}
+#studio h2{font-size:19px;margin:0 0 5px}
+#studio p,#studio output{color:#486469;line-height:1.55;font-size:12px}
+#studio output{display:block;min-height:36px;margin-top:7px}
+#studio div,#studio label{display:flex;align-items:center;gap:6px;margin:9px 0}
+#studio input,#studio select{accent-color:#155358;min-width:0;font:inherit}
+#studio input[type=text],#studio select{padding:8px;border:1px solid #b7cdc7;border-radius:8px;flex:1}
+#studio input[type=range]{flex:1}
+#studio input[type=color]{width:36px;height:29px;border:0;background:none;padding:0}
+#studio button{padding:8px 10px;font-size:12px}
+#studio #commit-style,#learn-style{background:#155358;color:white}
+#studio #commit-style{flex:1}
+#sample{max-width:100%;max-height:120px;cursor:crosshair}
+#studio #sample[hidden]+label{display:none}
+#learn-style{padding:6px 9px;margin:5px 0;display:block}
+#harbour{max-width:139px}#learn-style{width:100%}aside{max-height:calc(100dvh - 138px);overflow:auto}
+@media(max-width:800px){aside{display:block;bottom:auto;top:105px;width:185px;padding:8px}aside hr,aside hr~*{display:none}#harbour{max-width:120px}}
+@media(max-height:680px){#studio div,#studio label{margin:5px 0}#studio output{min-height:18px}#studio p{margin:4px 0}#studio select{padding:5px}}
+@media(max-width:1190px){header{gap:6px;padding:10px}header button{padding:7px 8px;font-size:13px}}
+@media(min-width:801px) and (max-width:1040px){header{left:8px;right:8px;gap:4px;padding:7px}header strong{font-size:14px}header button{padding:7px 5px;font-size:12px}header a{font-size:12px}}
+#fan-views:not([hidden]){display:flex;gap:5px;margin:5px 0}#fan-views button{padding:6px 10px}header{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}header>*{flex-shrink:0}#publish-city,#game-editor{background:#155358;color:white;padding:9px 12px;border-radius:9px;text-decoration:none}
+body.city header{flex-wrap:wrap;gap:8px}
+body.city header :is([data-id],#roll,#game-editor),body.city #edit :is(#save,#load){display:none}
+#city-list{font:inherit;background:#fffdf6;padding:8px;border:1px solid #91aca9;border-radius:8px;color:inherit}
+@media(max-width:720px){body.city footer{display:block;max-width:92vw;bottom:4px;right:4px}body.city aside{bottom:190px}body.city aside svg{display:none}}
+body.embedded aside :is(svg,#stats,#pieces){display:block}
+body.embedded aside svg{height:clamp(78px,20vh,200px)}
+body.embedded aside{width:204px}
+body.embedded header :is(#full,a){display:none}
+body.embedded header{top:8px;padding:6px 12px;z-index:2}
+body.embedded #publish-city{background:#155958;color:white}
+body.embedded aside,body.embedded #edit{max-height:calc(100vh - 116px);overflow:auto}
+@media(max-width:810px){body.embedded aside{top:auto;bottom:192px;max-height:calc(100vh - 280px)}body.embedded #edit{max-height:150px;bottom:6px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<dialog id="studio" aria-labelledby="studio-title">
+<h2 id="studio-title">编辑建筑风格</h2>
+<p>试样基于「<span id="base-name"></span>」。保存后可用于加建或换样。</p>
+<details><summary>从文字或图片学习</summary><p>文字按关键词匹配。图片只在本机取色和估算坡度。</p>
+<div><input type="text" id="describe" aria-label="风格描述" placeholder="江南，白墙黛瓦，木格窗"><button id="parse-style">预览</button></div>
+<div><button data-example="江南 白墙青瓦 深檐 木构 格窗">江南水乡</button><button data-example="德国 木构 陡坡">北德木构</button><button data-example="爱琴海 白墙蓝顶 拱窗">爱琴海</button></div>
+<label>参考图 <input id="reference" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<canvas hidden id="sample"></canvas>
+<label>点击图片取色<select id="part"><option value="wall">墙面</option><option value="roof">屋瓦</option><option value="trim">门窗木作</option></select></label>
+</details><div><label>墙面<input type="color" id="wall"></label><label>屋瓦<input type="color" id="roof"></label><label>门窗<input type="color" id="trim"></label></div>
+<label>屋面坡度<input type="range" id="slope" min=".3" max="2" step=".01"><span id="degrees"></span></label>
+<label>出檐深度<input type="range" id="overhang" min=".02" max=".14" step=".005"><span id="depth"></span></label>
+<div><label>窗型<select id="window"><option value="mixed">混合</option><option value="lattice">木格窗</option><option value="arch">圆拱窗</option><option value="tall">竖长窗</option></select></label><label><input type="checkbox" id="timber">外露木梁</label></div>
+<label>名称<input type="text" maxlength="24" id="style-name" placeholder="给配方起名"></label>
+<output aria-live="polite"></output>
+<div><button id="cancel-style">取消</button><button id="commit-style">保存并选用</button></div>
+</dialog>
+<canvas id="view"></canvas>
+<header><strong>WFCBuildingBuilder</strong><button id="full">全屏</button><a id="game-editor" href="http://localhost:8931/TigerMessenger/?autostart=1&amp;tour=paris&amp;edit=apostles&amp;timeOfDay=0.5" target="_blank" rel="noopener">十二门徒 · 六城联编 ↗</a><select hidden id="city-list" aria-label="十二门徒城市"></select><button hidden id="publish-city">保存到游戏</button><a href="index.html">返回工坊</a>
+<button data-id="morris">莫西斯湖</button><button data-id="apostles">十二门徒</button><button data-id="oldCity">高山圣城 · 老城</button><button data-id="venice" title="生成威尼斯水城布局，可撤销">威尼斯水城</button><button data-id="edinburgh">爱丁堡老城</button><button data-id="bohemia">波西米亚城堡</button><button data-id="karlsruhe">卡尔斯鲁厄</button><button data-id="carcassonne">卡尔卡松</button><button id="roll">换一组布局</button></header>
+<aside><label>地基风格 <select id="harbour"></select></label><button id="learn-style">编辑 / 学习风格 ＋</button><small>先铺地基，往上盖自动沿用风格</small><hr><b>混合地块 · 单院拓扑</b><svg viewBox="-6.6 -6 13.2 12"></svg><div id="stats" role="status">生成中…</div><div id="fan-views" hidden><button data-fan-view="palace">宫殿</button> <button data-fan-view="square">市场广场</button></div><div id="pieces"></div><a href="module-catalog-r56.html?mode=all&amp;variant=0" target="_blank">图块目录 · 60 × 9 ↗</a></aside>
+<footer id="edit"><div><button data-tool="build">加建</button> <button data-tool="deck" title="点屋顶改露台，点侧墙外接回廊，点平台叠层">平台</button> <button data-tool="basin" title="点击封闭院内的水面或花园，整院切换">水院/花园</button> <button data-tool="replace" title="点地基指定风格，点楼整格换样">换样</button> <button data-tool="erase">拆除</button> <button data-tool="paint">刷色</button> <button id="undo">撤销</button> <button id="redo">重做</button> <button id="save" title="保存到本浏览器，读取时恢复">保存草稿</button> <button id="load">读取草稿</button></div><div id="paints"></div><div id="camera-tools"><button id="camera-mode" aria-pressed="false" title="开启后，单击不会修改建筑">仅看景</button><select id="daylight" aria-label="光照时段"><option value="day">白天</option><option value="dusk">黄昏</option><option value="night">夜晚</option></select><button id="camera-home">回到全景</button><label title="迎向太阳时，屋顶和栏杆边缘会出现暖光"><input type="checkbox" id="rim" checked>逆光亮边</label><small>左右键拖动旋转 · 中键或 Alt＋左键拖动平移 · 滚轮对准鼠标缩放</small></div><output aria-live="polite"></output></footer>
+<script type="module" src="./src/build/builderPreview.js"></script>
+</html>

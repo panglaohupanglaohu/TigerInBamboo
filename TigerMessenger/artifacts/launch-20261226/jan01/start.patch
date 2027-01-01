@@ -1,0 +1,32 @@
+--- artifacts/launch-20261226/jan01/index-before.html	2027-01-01 10:05:23
++++ index.html	2027-01-01 10:05:23
+@@ -1759,6 +1759,16 @@
+     importmap 必须写在任何 type=module 之前（不可在 module 内动态注入）。
+   -->
+   <script>
++  // The main module registers its click handler only after the world loads.
++  const pendingStartButton = document.getElementById('start-btn');
++  let pendingStart = false;
++  function rememberStart() {
++    pendingStart = true;
++    pendingStartButton.disabled = true;
++    pendingStartButton.textContent = '正在准备送信…';
++  }
++  pendingStartButton.addEventListener('click', rememberStart, {once:true});
++
+   // 早期错误收集（调试用）：自动化验收时经 window.__errors 读取
+   window.__errors = [];
+   window.addEventListener("error", function (e) {
+@@ -1872,6 +1882,12 @@
+           const entry = release ? "./runtime/game-c39a2eb1ceb6.js" : "./src/main.js?v=authoring-entry-mountain-r58-gait2";
+           console.info("[TigerMessenger] entry:", entry);
+           await import(entry);
++          pendingStartButton.removeEventListener('click', rememberStart);
++          if (pendingStart) {
++            pendingStartButton.disabled = false;
++            pendingStartButton.textContent = '开始送信';
++            if (!document.getElementById('intro').classList.contains('hidden')) pendingStartButton.click();
++          }
+         }
+       }
+     } catch (err) {

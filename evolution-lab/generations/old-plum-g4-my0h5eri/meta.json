@@ -1,0 +1,120 @@
+{
+  "genId": "old-plum-g4-my0h5eri",
+  "assetId": "old-plum",
+  "issueId": "old-plum-1",
+  "gen": 4,
+  "parent": "old-plum-g3-my0gztf1",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:36:55.422Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:36:55.424Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:36:55.424Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:36:55.424Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:38:36.188Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:38:36.212Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:38:36.214Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 100763,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1675,
+        "prompt_tokens": 7051,
+        "total_tokens": 8726,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 3299,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅修复 oldPlum.js 的 makeIronBarkMat 着色器编译错误，不改树形、seats/refuge 与花数。\n2. 将 plumHash/plumNoise/plumFbm 从 #include <color_fragment> 的 main 内移至 fragmentShader 顶部全局区。\n3. 保留 varying、plumRelief 全局声明，使 normal_fragment_maps 仍可访问 relief 做法线扰动。\n4. 保留全部铁干皴纹、皮孔、苔藓与 PLUM_IRON_BARK=true 逻辑不变。\n5. 回滚：还原本补丁，或将 PLUM_IRON_BARK 改为 false 即恢复原 barkMat。\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n  shader.fragmentShader='varying vec3 plumP;\\nvarying vec3 plumN;\\nfloat plumRelief=0.0;\\n'+shader.fragmentShader\n   .replace('#include <color_fragment>',`#include <color_fragment>\n    {\n     float plumHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}\n     float plumNoise(vec2 p){\n      vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.0-2.0*f);\n      return mix(mix(plumHash(i),plumHash(i+vec2(1.0,0.0)),u.x),mix(plumHash(i+vec2(0.0,1.0)),plumHash(i+vec2(1.0,1.0)),u.x),u.y);\n     }\n     float plumFbm(vec2 p){\n      float v=0.0,a=0.5;\n      for(int k=0;k<4;k++){v+=a*plumNoise(p);p=p*2.13+vec2(17.3,9.1);a*=0.5;}\n      return v;\n     }\n     vec3 pp=plumP;\n<<<REPLACE>>>\n  shader.fragmentShader='varying vec3 plumP;\\nvarying vec3 plumN;\\nfloat plumRelief=0.0;\\nfloat plumHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}\\nfloat plumNoise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.0-2.0*f);return mix(mix(plumHash(i),plumHash(i+vec2(1.0,0.0)),u.x),mix(plumHash(i+vec2(0.0,1.0)),plumHash(i+vec2(1.0,1.0)),u.x),u.y);}\\nfloat plumFbm(vec2 p){float v=0.0,a=0.5;for(int k=0;k<4;k++){v+=a*plumNoise(p);p=p*2.13+vec2(17.3,9.1);a*=0.5;}return v;}\\n'+shader.fragmentShader\n   .replace('#include <color_fragment>',`#include <color_fragment>\n    {\n     vec3 pp=plumP;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPlum.js\n+++ b/frontend/js/aviary/oldPlum.js\n@@ -3,8 +3,65 @@\n import {batch,joint} from \"./model.js\";\n \n const V=T.Vector3;\n+const PLUM_IRON_BARK=true;\n const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\n const budMat=new T.MeshLambertMaterial({vertexColors:true});\n+function makeIronBarkMat(){\n+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0});\n+ mat.onBeforeCompile=shader=>{\n+  shader.vertexShader='varying vec3 plumP;\\nvarying vec3 plumN;\\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nplumP=position;\\nplumN=normal;');\n+  shader.fragmentShader='varying vec3 plumP;\\nvarying vec3 plumN;\\nfloat plumRelief=0.0;\\nfloat plumHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}\\nfloat plumNoise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.0-2.0*f);return mix(mix(plumHash(i),plumHash(i+vec2(1.0,0.0)),u.x),mix(plumHash(i+vec2(0.0,1.0)),plumHash(i+vec2(1.0,1.0)),u.x),u.y);}\\nfloat plumFbm(vec2 p){float v=0.0,a=0.5;for(int k=0;k<4;k++){v+=a*plumNoise(p);p=p*2.13+vec2(17.3,9.1);a*=0.5;}return v;}\\n'+shader.fragmentShader\n+   .replace('#include <color_fragment>',`#include <color_fragment>\n+    {\n+     vec3 pp=plumP;\n+     float up=clamp(plumN.y*0.5+0.5,0.0,1.0);\n+     float sunFace=smoothstep(-0.2,0.7,plumN.y);\n+     // High-frequency circumferential coordinate (fast) vs longitudinal (slow):\n+     // fissures run along the limb, twisting with warped FBM.\n+     vec2 circ=vec2(pp.x*260.0+pp.z*230.0,pp.y*10.0);\n+     float warp=plumFbm(circ*vec2(0.35,0.12)+vec2(3.1,7.7))*4.0;\n+     vec2 fq=vec2(circ.x+warp*6.0,circ.y+warp*1.5);\n+     float fn=plumFbm(fq*vec2(1.0,0.32));\n+     float ridge=pow(1.0-abs(2.0*fn-1.0),2.6); // sharp ridge lines\n+     float fissure=smoothstep(0.45,0.92,ridge);\n+     float deepFissure=smoothstep(0.72,0.98,ridge)*smoothstep(0.35,0.75,plumFbm(fq*2.7+11.0));\n+     // Dry-brush fibres: very fine longitudinal streaks, broken by noise.\n+     float fibre=0.5+0.5*sin((pp.x*430.0+pp.z*390.0)+pp.y*22.0+fn*28.0);\n+     fibre*=smoothstep(0.35,0.75,plumFbm(vec2(pp.x*180.0+pp.z*160.0,pp.y*28.0)));\n+     // Small peeling granules at grain scale.\n+     float grain=plumFbm(vec2(pp.x*340.0+pp.z*310.0,pp.y*120.0));\n+     float granule=smoothstep(0.62,0.88,grain);\n+     // Horizontal lenticels: elongated circumferentially, short longitudinally.\n+     vec2 lc=vec2((pp.x+pp.z)*150.0,pp.y*150.0);\n+     vec2 lid=floor(lc),lf=fract(lc);\n+     float lh=plumHash(lid);\n+     float lenticel=step(0.68,lh)*smoothstep(0.15,0.35,lf.x)*smoothstep(0.85,0.65,lf.x)*smoothstep(0.38,0.5,lf.y)*smoothstep(0.62,0.5,lf.y);\n+     // Dark iron-grey / ink-brown base, no broad light mottle.\n+     vec3 iron=vec3(0.235,0.225,0.215);\n+     vec3 ochre=vec3(0.335,0.265,0.185);\n+     vec3 frost=vec3(0.385,0.375,0.345);\n+     vec3 ink=vec3(0.045,0.042,0.038);\n+     vec3 base=mix(iron,ochre,0.35+0.3*sunFace);\n+     base=mix(base,frost,sunFace*0.38*(0.4+0.6*fibre));\n+     base=mix(base,ink,fissure*0.62+deepFissure*0.38);\n+     base*=0.88+fibre*0.22+granule*0.10;\n+     base=mix(base,vec3(0.16,0.13,0.10),lenticel*0.55);\n+     base=mix(base,vec3(0.30,0.28,0.25),granule*0.25);\n+     // Sparse high-frequency lichen only on upward faces.\n+     vec2 licCell=floor(vec2(pp.x*230.0+pp.z*210.0,pp.y*230.0));\n+     float licHash=plumHash(licCell*1.37+4.7);\n+     float lichen=step(0.35,plumN.y)*step(0.93,licHash)*smoothstep(0.25,0.45,fract(pp.x*230.0+pp.z*210.0))*smoothstep(0.75,0.55,fract(pp.y*230.0));\n+     base=mix(base,vec3(0.36,0.46,0.40),lichen*0.6);\n+     plumRelief=fissure*1.15+deepFissure*0.9+fibre*0.45-granule*0.35-lenticel*0.5;\n+     diffuseColor.rgb=base;\n+    }`)\n+   .replace('#include <normal_fragment_maps>',`float plumDx=dFdx(plumRelief);\n+    float plumDy=dFdy(plumRelief);\n+    normal=normalize(normal+vec3(plumDx,plumDy,0.0)*1.15);\n+    #include <normal_fragment_maps>`);\n+ };\n+ return mat;\n+}\n \n // Local metre coordinates, +Z toward the viewer. Carry the heavy limb right\n // over the roots, then let the fine sprays return left across the opening.\n@@ -13,7 +70,8 @@\n  const sign=index%2?-1:1;\n  const w=.91+random()*.22, h=.94+random()*.14;\n  const crown=joint(root);\n- const wood=batch(crown,barkMat),sprouts=batch(crown,budMat);\n+ const bark=PLUM_IRON_BARK?makeIronBarkMat():barkMat;\n+ const wood=batch(crown,bark),sprouts=batch(crown,budMat);\n  const {branch,spray,finish}=plumBrush(crown,wood,sprouts,random,1.32);\n  const seats=[],refuge=[];\n  const ground=v=>{\n@@ -32,7 +90,7 @@\n  trunk[0].y+=ground(trunk[0]);trunk[1].y+=ground(trunk[1]);\n  // Hold the buried roots in the bank. Tilt the above-ground wood and all\n  // attached perches about the root collar, out across the open bank.\n- const roots=batch(root,barkMat);\n+ const roots=batch(root,bark);\n  const rootBrush=plumBrush(root,roots,sprouts,random);\n  rootBrush.branch(trunk.slice(0,2),.173,.16,'#484748');\n  for(let i=0;i<6;i++){\n",
+  "summary": "PLAN:\n1. 仅修复 oldPlum.js 的 makeIronBarkMat 着色器编译错误，不改树形、seats/refuge 与花数。\n2. 将 plumHash/plumNoise/plumFbm 从 #include <color_fragment> 的 main 内移至 fragmentShader 顶部全局区。\n3. 保留 varying、plumRelief 全局声明，使 normal_fragment_maps 仍可访问 relief 做法线扰动。\n4. 保留全部铁干皴纹、皮孔、苔藓与 PLUM_IRON_BARK=true 逻辑不变。\n5. 回滚：还原本补丁，或将 PLUM_IRON_BARK 改为 false 即恢复原 barkMat。",
+  "issue": {
+    "id": "old-plum-1",
+    "dimension": "material",
+    "title": "老梅树干与主枝通体单色暗灰平涂，缺少古梅铁干苍劲皴理、纵裂纹与青苔层次",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "plumBrush.branch",
+      "quote": "g.computeVertexNormals();wood.put(g,colour);"
+    },
+    "why_wrong": "当前 oldPlum.js 把主干与主枝只用单一纯色 hex（#484748/#504f50/#29292d）平涂进 wood，复用外部 barkMat 却没有按粗细、向阳/背阴面与纵向纤维做皴理和色彩变化，近景与全景里树干像一团黑灰剪影，缺少宋画古梅「铁干银苔、老皮斑驳」的笔墨层次。",
+    "goal": "为老梅树干与主枝引入古梅苍劲皴理着色与顶点色层次：老干阳面偏苍灰赭、阴面与纵裂沟沉墨，主干上方与弯肘处点缀淡青灰石苔，细枝逐渐过渡为紧致深墨铁丝枝。",
+    "change": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "oldPlum / plumBrush.branch",
+      "approach": "1) 新增常量 const PLUM_IRON_BARK = true; 设为 false 一键回滚。2) 为 oldPlum 克隆/定制专属梅皮材质（onBeforeCompile 程序化纵向皴裂+横节皮孔+局部淡苔藓+柔和法线扰动），或为 branch() 注入随半径 r 与朝向变化的顶点色层次（阳面苍灰、背阴沉墨、弯节略斑驳）。3) 绝对不改 trunk/arms 控制点、seats/refuge 坐标与花朵总数（860 朵）。"
+    },
+    "visible_effect": "老梅主干告别黑灰剪影，呈现苍老斑驳、纵向皴裂、阳面带霜灰与淡苔的宋画铁干质感。",
+    "priority": 1,
+    "risk": "低。纯材质/着色细化，不改树形与 36 个栖位。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "紧急修复 old-plum-g3-my0gztf1 的 WebGL 片段着色器编译报错：\n报错信息：THREE.WebGLProgram: Shader Error - ERROR: '{' : syntax error at float plumHash(vec2 p) —— 原因是把 plumHash / plumNoise / plumFbm 辅助函数写在了 #include <color_fragment>（即 void main() 函数体内部），GLSL 严禁在 main() 内嵌套定义函数！\n请仅做最小修复：\n1) 将 varying vec3 plumP; varying vec3 plumN; 以及所有辅助函数（plumHash / plumNoise / plumFbm 等）全部移到 s.fragmentShader 顶部（void main() 之外，就像 oldPine.js 在 s.fragmentShader 前拼接 varying 与 seedP 一样）。\n2) 保留 g3 全部高频铁干皴纹、横向皮孔、深铁灰/古墨褐基调、朝上稀疏淡青灰石苔、dFdx/dFdy 法线扰动逻辑与 PLUM_IRON_BARK = true 开关，并确保 #include <normal_fragment_maps> 中能访问到 relief 变量（在 color_fragment 外层或同级声明 float plumRelief = 0.0;）。\n3) 严禁新增任何自定义 geometry attribute，严禁改动 trunk/arms、36 个 seats/refuge 与 860 朵梅花。",
+  "previewUrl": "/frontend/evo/old-plum-g4-my0h5eri/tiger.html",
+  "baseUrl": "/frontend/evo/old-plum-g3-my0gztf1/tiger.html",
+  "createdAt": "2026-12-23T18:36:55.422Z",
+  "finishedAt": "2026-12-23T18:38:36.214Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 12641
+    }
+  ],
+  "inherited": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "added": 60,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

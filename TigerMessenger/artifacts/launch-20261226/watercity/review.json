@@ -1,0 +1,40 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "本地回归后按修复优先级分类",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 3,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 563,
+  "output": 90,
+  "cost_usd": 6.8e-05,
+  "errors": [],
+  "answered": 3
+ },
+ "decisions": {
+  "home": {
+   "choice": "fix",
+   "confidence": 0,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "solver": {
+   "choice": "keep",
+   "confidence": 0.28,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "gallery": {
+   "choice": "fix",
+   "confidence": 0.86,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

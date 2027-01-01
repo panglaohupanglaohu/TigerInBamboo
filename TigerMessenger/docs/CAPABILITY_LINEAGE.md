@@ -1,7 +1,7 @@
 # 能力谱系：代际、到达位置与补学队列
 
 > 本文件由 `tools/refactor/build-capability-lineage.mjs` 生成，不要手改；学习记录或源码变化后重跑。
-> 源码快照 `sha256:a5a3ae61076a682c…` · 作者时间线指纹 `sha256:eea26f8848b6beeb…`
+> 源码快照 `sha256:f1e90d932fb9917c…` · 作者时间线指纹 `sha256:e868fc446066556d…`
 
 作者先做出 A，再做出 A+。每条能力线按发布时间切成代际：有依据的「扩展 / 改进 / 替代 / 跨场景适配 / 再次探索」关系，或作者在新阶段再次处理同一问题，开新一代。
 「代码到达」取原库 done 状态所在的最新一代；方向先向前（补到达位置之后的缺口），前面没有缺口才回补旧代。本文件不含浏览器本机的执行经验与当前管线需求，那两项在页面上实时加权。
@@ -10,10 +10,10 @@
 
 | 环节 | 数量 |
 |---|---|
-| 来源材料 | 285 条视频来源；原版 REACode 文件 260/405 已归到能力线 |
-| 学习工坊 | 27 条能力线，103 代；未补缺口 2（高优先级 0） |
-| 实现与适配 | 补学队列 2 项；代码已有但不能执行的能力线 0 条 |
-| 能力库 | 可执行能力 87 项（86 项能排进能力线，覆盖 27 条线）；源码模块 362/420 已归线（71 个按 import 推断） |
+| 来源材料 | 285 条视频来源；原版 REACode 文件 352/409 已归到能力线 |
+| 学习工坊 | 27 条能力线，104 代；未补缺口 1（高优先级 0） |
+| 实现与适配 | 补学队列 1 项；代码已有但不能执行的能力线 0 条 |
+| 能力库 | 可执行能力 210 项（209 项能排进能力线，覆盖 27 条线）；源码模块 513/627 已归线（216 个按 import 推断） |
 | 管线 | 27/27 个组合里本线已有可执行能力 |
 
 层级：· 仅有来源 → ○ 已学习 · 无代码 → ◐ 部分实现 → ● 代码完成 → ⚙ 可执行能力 → ★ 执行并采用过
@@ -22,31 +22,31 @@
 
 | 起始 | 能力线 | 代际（●完成 ◐部分 ○仅学习；!缺口数） | 代码到达 | 可执行 | 下一步 | 前置 |
 |---|---|---|---|---|---|---|
-| 2016 | 球面：早期装配实验与后期世界迁移 | A● A+● A++● A+++● | A+++ | 6 | 无缺口 | 光照 · 网格 · 地形 · 岸线 |
-| 2016 | 地形：软坡硬崖 → 笼形变 → 分级平滑 | A● A+● A++● A+++● A+4● | A+4 | 17 | 无缺口 | 导航 · 植被 |
-| 2016 | 模块约束：相邻 → 多格 → 可导航 | A● A+● A++● A+++● A+4● A+5● A+6● A+7● A+8● A+9● | A+9 | 7 | 无缺口 | 网格 · 光照 · 导航 |
-| 2016 | 光照：体素 AO → 彩色反弹 → 光体积 | A● A+● A++● A+++● A+4● A+5● A+6● | A+6 | 15 | 无缺口 | 地形 · 配色 |
-| 2016 | 配色：可调色板 → 颜色体积 | A● A+● A++● A+++● | A+++ | 6 | 无缺口 | — |
-| 2016 | 导航：网面流动 → 避堵 → 类型影响场 | A● A+● A++● A+++● A+4● | A+4 | 8 | 无缺口 | 光照 · 战斗反馈 · 建筑 |
-| 2016 | 建筑：模块 → 独立装饰 → 庭院 → 地形拼接 | A● A+● A++● A+++● A+4● A+5● A+6● A+7● | A+7 | 8 | 无缺口 | 光照 · 模块约束 · 地形 · 网格 |
-| 2016 | 网格：有限 → 无限 → 混合拓扑 | A● A+● A++● A+++● A+4● A+5● | A+5 | 7 | 无缺口 | 光照 |
-| 2017 | 弹道：轨迹计算 → 查表与代价调节 | A● A+● | A+ | 1 | 无缺口 | — |
-| 2017 | 战斗反馈：受击、附着、血量与资产 | A● | A | 6 | 无缺口 | — |
-| 2017 | 烟火：爆炸反馈与两遍烟层 | A● | A | 3 | 无缺口 | — |
-| 2017 | 工具：节点表达、批处理与存档 | A● A+● A++● A+++● | A+++ | 2 | 无缺口 | 光照 · 配色 · 地形 · 建筑 |
-| 2017 | 水的消费者：船尾迹与瀑布 | A● | A | 1 | 无缺口 | — |
-| 2017 | 共享风：旗帜 → 向量场 → 雪 | A◐!1 | A | 8 | 回补 A（队列 #2） | — |
-| 2017 | 精灵表示：动态图集 → 回收 → 八角替身 | A◐!1 A+● A++● A+++● A+4● | A+4 | 4 | 回补 A（队列 #1） | 植被 |
-| 2017 | 战役：岛屿图 → 分区 → 推进前线 | A◐!1 A+● A++● | A++ | 1 | 回补 A（队列 #1） | 网格 |
-| 2018 | 植被：锚点卡片、草丛、纹理灌木 | A● A+● A++● A+++● | A+++ | 7 | 无缺口 | 描线与纹理 |
-| 2018 | 描线与纹理：法线反差 → 专用反差图 | A● A+● A++● A+++● A+4● A+5● | A+5 | 5 | 无缺口 | 光照 · 配色 · 地形 · 导航 |
-| 2018 | 界面装饰：镜像纹理 → SDF → 动画 | A● A+● A++● A+++● A+4● | A+4 | 1 | 无缺口 | — |
+| 2016 | 球面：早期装配实验与后期世界迁移 | A● A+● A++● A+++● | A+++ | 12 | 无缺口 | 光照 · 网格 · 地形 · 岸线 |
+| 2016 | 地形：软坡硬崖 → 笼形变 → 分级平滑 | A● A+● A++● A+++● A+4● A+5● | A+5 | 32 | 无缺口 | 导航 |
+| 2016 | 模块约束：相邻 → 多格 → 可导航 | A● A+● A++● A+++● A+4● A+5● A+6● A+7● A+8● A+9● | A+9 | 16 | 无缺口 | 网格 · 光照 |
+| 2016 | 光照：体素 AO → 彩色反弹 → 光体积 | A● A+● A++● A+++● A+4● A+5● A+6● | A+6 | 27 | 无缺口 | 地形 · 配色 |
+| 2016 | 配色：可调色板 → 颜色体积 | A● A+● A++● A+++● | A+++ | 11 | 无缺口 | — |
+| 2016 | 导航：网面流动 → 避堵 → 类型影响场 | A● A+● A++● A+++● A+4● | A+4 | 83 | 无缺口 | 战斗反馈 · 光照 · 模块约束 · 建筑 |
+| 2016 | 建筑：模块 → 独立装饰 → 庭院 → 地形拼接 | A● A+● A++● A+++● A+4● A+5● A+6● A+7● | A+7 | 22 | 无缺口 | 光照 · 模块约束 · 地形 · 网格 |
+| 2016 | 网格：有限 → 无限 → 混合拓扑 | A● A+● A++● A+++● A+4● A+5● | A+5 | 20 | 无缺口 | 光照 |
+| 2017 | 弹道：轨迹计算 → 查表与代价调节 | A● A+● | A+ | 3 | 无缺口 | — |
+| 2017 | 战斗反馈：受击、附着、血量与资产 | A● | A | 20 | 无缺口 | 界面装饰 |
+| 2017 | 烟火：爆炸反馈与两遍烟层 | A● | A | 4 | 无缺口 | — |
+| 2017 | 工具：节点表达、批处理与存档 | A● A+● A++● A+++● | A+++ | 9 | 无缺口 | 光照 · 配色 · 建筑 · 网格 |
+| 2017 | 水的消费者：船尾迹与瀑布 | A● | A | 2 | 无缺口 | — |
+| 2017 | 共享风：旗帜 → 向量场 → 雪 | A◐!1 | A | 9 | 回补 A（队列 #1） | — |
+| 2017 | 精灵表示：动态图集 → 回收 → 八角替身 | A● A+● A++● A+++● A+4● | A+4 | 10 | 无缺口 | 植被 |
+| 2017 | 战役：岛屿图 → 分区 → 推进前线 | A● A+● A++● | A++ | 2 | 无缺口 | 网格 |
+| 2018 | 植被：锚点卡片、草丛、纹理灌木 | A● A+● A++● A+++● | A+++ | 12 | 无缺口 | 描线与纹理 |
+| 2018 | 描线与纹理：法线反差 → 专用反差图 | A● A+● A++● A+++● A+4● A+5● | A+5 | 16 | 无缺口 | 光照 · 配色 · 导航 · 地形 |
+| 2018 | 界面装饰：镜像纹理 → SDF → 动画 | A● A+● A++● A+++● A+4● | A+4 | 5 | 无缺口 | — |
 | 2018 | 火焰：Max 混合与形状修正 | A● A+● | A+ | 1 | 无缺口 | — |
 | 2019 | 阴影：投影 → 半影 → 受控表面阴影 | A● A+● A++● A+++● A+4● | A+4 | 2 | 无缺口 | — |
-| 2020 | 生物与装饰：鸟、蝴蝶、路径 | A● | A | 7 | 无缺口 | 光照 · 导航 · 球面 |
-| 2020 | 岸线：网裙 → 分岔实验 → 定向循环浪 | A● A+● A++● A+++● A+4● | A+4 | 4 | 无缺口 | 导航 |
+| 2020 | 生物与装饰：鸟、蝴蝶、路径 | A● | A | 17 | 无缺口 | 光照 · 球面 |
+| 2020 | 岸线：网裙 → 分岔实验 → 定向循环浪 | A● A+● A++● A+++● A+4● | A+4 | 9 | 无缺口 | 导航 |
 | 2020 | 倒影：翻转网格 → 彩色 → SDF 层片 | A● A+● | A+ | 5 | 无缺口 | — |
-| 2020 | 镜头：混合透视与轨道运动模糊 | A● A+● | A+ | 1 | 无缺口 | — |
+| 2020 | 镜头：混合透视与轨道运动模糊 | A● A+● | A+ | 2 | 无缺口 | — |
 | 2023 | 岩层：直线纹理 → 空间扭曲 | A● A+● | A+ | 1 | 无缺口 | — |
 | 2025 | 建筑纹理：走廊设计迭代 | A● A+● | A+ | 1 | 无缺口 | 地形 |
 
@@ -54,7 +54,7 @@
 
 ### 球面：早期装配实验与后期世界迁移
 
-代码已到 A+++（2024 · 后续未命名世界实验），其中 6 项已是可执行能力；4 代均无未补缺口。
+代码已到 A+++（2024 · 后续未命名世界实验），其中 12 项已是可执行能力；4 代均无未补缺口。
 
 问题：平面系统放到球面后如何控制形状？
 
@@ -65,27 +65,28 @@
 | A++ | 2024-03-15 | 后续未命名世界实验 | 再次探索 | 完成 | 1 / 0 | [1768627849529893109](http://localhost:8769/pipeline.html?evolutionClip=1768627849529893109) 球面化：已有对偶柱群；原模块/海岸与World接入待补 |
 | A+++ ▲ | 2024-03-18 → 2024-05-29 | 后续未命名世界实验 | 改进 A → A+ | 完成 | 4 / 0 | [1769641473895432220](http://localhost:8769/pipeline.html?evolutionClip=1769641473895432220) 防蘑菇化：多格联合拟合+冲突诊断/消解；原模块目标无出处 |
 
-▲ 代码到达 · ◎ 下一步。源码 9 个模块（0 个推断归线）· 原版文件 7 个 · 可执行：planet.reseed、planet.surface-detail、planet.chart-split、planet.grid-subdivision、planet.light-ambient-bounce、relief.valley
+▲ 代码到达 · ◎ 下一步。源码 12 个模块（3 个推断归线）· 原版文件 10 个 · 可执行：effects.planetatmo、world.cube-sphere、terrain.river-joint-rebuild、sphere.stereo-insert、planet.reseed、planet.surface-detail、planet.chart-split、planet.grid-subdivision、planet.light-ambient-bounce、relief.valley、relief.river、relief.rivernav
 
 ### 地形：软坡硬崖 → 笼形变 → 分级平滑
 
-代码已到 A+4（2024 · 后续未命名世界实验），其中 17 项已是可执行能力；5 代均无未补缺口。
+代码已到 A+5（2024 · 后续未命名世界实验），其中 32 项已是可执行能力；6 代均无未补缺口。
 
 问题：如何既自然又保留模块边界？
 
 | 代 | 时间 | 阶段 | 如何到这一代 | 状态 | 来源 / 缺口 | 起点 |
 |---|---|---|---|---|---|---|
-| A | 2016-09-30 → 2017-02-17 | 其他/早期实验 | 起点 | 完成 | 3 / 0 | [781957658597269506](http://localhost:8769/pipeline.html?evolutionClip=781957658597269506) 109帧黄色薄平台，仅学习 |
-| A+ | 2017-09-09 | Bad North | 进入新阶段 | 完成 | 1 / 0 | [906416813810049025](http://localhost:8769/pipeline.html?evolutionClip=906416813810049025) 洞穴725帧仅学习：厚岩拱洞/多层战斗 |
-| A++ | 2021-10-11 → 2022-10-10 | 后续未命名世界实验 | 进入新阶段 | 完成 | 4 / 0 | [1447483550257799171](http://localhost:8769/pipeline.html?evolutionClip=1447483550257799171) I regret to inform you that I've relapsed into p… |
-| A+++ | 2022-10-10 → 2023-10-02 | 后续未命名世界实验 | 再次探索 | 完成 | 7 / 0 | [1579478470098243584](http://localhost:8769/pipeline.html?evolutionClip=1579478470098243584) 笼形变：分数层连续角点/沉积线采样；3D碰撞待补 |
-| A+4 ▲ | 2024-03-18 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1769691526924292506](http://localhost:8769/pipeline.html?evolutionClip=1769691526924292506) 3 河网：填洼/汇水累计重建接共享World；原球面联合坍缩待补 |
+| A | 2016-09-30 → 2017-01-10 | 其他/早期实验 | 起点 | 完成 | 2 / 0 | [781957658597269506](http://localhost:8769/pipeline.html?evolutionClip=781957658597269506) 109帧黄色薄平台，仅学习 |
+| A+ | 2017-02-17 | 其他/早期实验 | 扩展 A → A+ | 完成 | 1 / 0 | [832633189277409280](http://localhost:8769/pipeline.html?evolutionClip=832633189277409280) 192帧全核（sheet-00/01 重抽全看；三次崩解 f0035-45/f0079-89/f0152-65，末段塔+ |
+| A++ | 2017-09-09 | Bad North | 进入新阶段 | 完成 | 1 / 0 | [906416813810049025](http://localhost:8769/pipeline.html?evolutionClip=906416813810049025) 洞穴725帧仅学习：厚岩拱洞/多层战斗 |
+| A+++ | 2021-10-11 → 2022-10-10 | 后续未命名世界实验 | 进入新阶段 | 完成 | 4 / 0 | [1447483550257799171](http://localhost:8769/pipeline.html?evolutionClip=1447483550257799171) I regret to inform you that I've relapsed into p… |
+| A+4 | 2022-10-10 → 2023-10-02 | 后续未命名世界实验 | 再次探索 | 完成 | 7 / 0 | [1579478470098243584](http://localhost:8769/pipeline.html?evolutionClip=1579478470098243584) 笼形变：分数层连续角点/沉积线采样；3D碰撞待补 |
+| A+5 ▲ | 2024-03-18 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1769691526924292506](http://localhost:8769/pipeline.html?evolutionClip=1769691526924292506) 3 河网：填洼/汇水累计重建接共享World；原球面联合坍缩待补 |
 
-▲ 代码到达 · ◎ 下一步。源码 37 个模块（7 个推断归线）· 原版文件 18 个 · 可执行：terrain.overhang、terrain.seastack、terrain.tunnel、terrain.ledge、mountain.massif、mountain.erode、mountain.rolling、mountain.talus、mountain.terrace、mountain.pathway、apostles.soft、relief.soft、relief.cliff、relief.valley、relief.overhang、relief.ledge、relief.passes
+▲ 代码到达 · ◎ 下一步。源码 39 个模块（9 个推断归线）· 原版文件 16 个 · 可执行：terrain.overhang、terrain.seastack、terrain.tunnel、terrain.ledge、build.buildanim、terrain.final-rings、world.ladder-climb、terrain.stepped-soft-slopes、terrain.river-joint-rebuild、terrain.field-surface、terrain.soft-normals、terrain.bent-strata、terrain.island-stages-viz、terrain.cage-deform、terrain.rockforms、terrain.island-caves、wfc.rare-feature、lines.uv-radial-atlas、mountain.massif、mountain.erode、mountain.rolling、mountain.talus、mountain.terrace、mountain.pathway、apostles.soft、relief.soft、relief.cliff、relief.valley、relief.overhang、relief.ledge、relief.passes、relief.river
 
 ### 模块约束：相邻 → 多格 → 可导航
 
-代码已到 A+9（2024 · 后续未命名世界实验），其中 7 项已是可执行能力；10 代均无未补缺口。
+代码已到 A+9（2024 · 后续未命名世界实验），其中 16 项已是可执行能力；10 代均无未补缺口。
 
 问题：怎样保证 tile 拼得上，并生成可走的世界？
 
@@ -102,11 +103,11 @@
 | A+8 | 2022-10-18 → 2023-06-19 | 后续未命名世界实验 | 再次探索 | 完成 | 2 / 0 | [1582293326815862786](http://localhost:8769/pipeline.html?evolutionClip=1582293326815862786) 坍缩边缘候选：434帧核验，真实半边只读枚举；增量导航互连待补 |
 | A+9 ▲ | 2024-01-29 | 后续未命名世界实验 | 改进 A → A+ | 完成 | 1 / 0 | [1751932427272909032](http://localhost:8769/pipeline.html?evolutionClip=1751932427272909032) 指定模块patch：共享World事务落地（splice/fit·socket补网·形变碰撞·整体回滚） |
 
-▲ 代码到达 · ◎ 下一步。源码 16 个模块（3 个推断归线）· 原版文件 14 个 · 可执行：terrain.arch、build.assembly、planet.reseed、fx.campaign、building.sites、building.prefabs、building.joint-wfc
+▲ 代码到达 · ◎ 下一步。源码 16 个模块（3 个推断归线）· 原版文件 17 个 · 可执行：terrain.arch、build.assembly、build.module-census、terrain.quad-surface-nets、build.multitile-tower、wfc.slot-trace、wfc.pipe-repair、wfc.prefab-force、wfc.mesh-adjacency、wfc.rare-feature、wfc.frontier-expand、planet.reseed、fx.campaign、building.sites、building.prefabs、building.joint-wfc
 
 ### 光照：体素 AO → 彩色反弹 → 光体积
 
-代码已到 A+6（2024 · 后续未命名世界实验），其中 15 项已是可执行能力；7 代均无未补缺口。
+代码已到 A+6（2024 · 后续未命名世界实验），其中 27 项已是可执行能力；7 代均无未补缺口。
 
 问题：如何用共享空间承载多系统光照？
 
@@ -120,11 +121,11 @@
 | A+5 | 2022-10-19 → 2024-05-02 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 2 / 0 | [1582757294672314368](http://localhost:8769/pipeline.html?evolutionClip=1582757294672314368) 两色点光体积：176帧核验，有限DDA/直接项/移动关闭通过 |
 | A+6 ▲ | 2024-05-16 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1791049306213912823](http://localhost:8769/pipeline.html?evolutionClip=1791049306213912823) 球面高度立方体光照：低分辨率6面、顶点单次查询 |
 
-▲ 代码到达 · ◎ 下一步。源码 24 个模块（1 个推断归线）· 原版文件 19 个 · 可执行：planet.weather-wind、planet.light-ambient-bounce、planet.light-ao、planet.light-ink-rim、planet.light-rock、planet.light-view-grade、object.path-spacing、battle.stage、mountain.lowpoly、scene.town-graph、light.voxel-ao、light.bounce、light.megatex、life.wind、scene.plateau-diag
+▲ 代码到达 · ◎ 下一步。源码 24 个模块（1 个推断归线）· 原版文件 20 个 · 可执行：lines.view-modes、build.mesh-merge、render.stroke-lines、world.voxel-shell、terrain.soft-normals、terrain.bent-strata、build.town-growth、tools.save-string、tools.qa-monkey、combat.dust-puffs、light.megatexture-gi、light.surface-bounce、planet.weather-wind、planet.light-ambient-bounce、planet.light-ao、planet.light-ink-rim、planet.light-rock、planet.light-view-grade、object.path-spacing、battle.stage、mountain.lowpoly、scene.town-graph、light.voxel-ao、light.bounce、light.megatex、life.wind、scene.plateau-diag
 
 ### 配色：可调色板 → 颜色体积
 
-代码已到 A+++（2023 · 后续未命名世界实验），其中 6 项已是可执行能力；4 代均无未补缺口。
+代码已到 A+++（2023 · 后续未命名世界实验），其中 11 项已是可执行能力；4 代均无未补缺口。
 
 问题：怎样定义整个系统允许的颜色空间？
 
@@ -135,11 +136,11 @@
 | A++ | 2020-03-10 | Townscaper | 扩展 A → A+ | 完成 | 1 / 0 | [1237293295887319040](http://localhost:8769/pipeline.html?evolutionClip=1237293295887319040) 更多颜色：15 个色槽（画面左边一列 15 色） |
 | A+++ ▲ | 2023-10-05 → 2023-10-18 | 后续未命名世界实验 | 进入新阶段 | 完成 | 3 / 0 | [1710031224838771027](http://localhost:8769/pipeline.html?evolutionClip=1710031224838771027) HSL色彩范围：三特征HSL域+离散采样+完整接口接入，实景验收过（卡点·B Unity面板） |
 
-▲ 代码到达 · ◎ 下一步。源码 10 个模块（0 个推断归线）· 原版文件 3 个 · 可执行：scene.oklab-contrast、scene.oklab-palette、scene.palette-unify、scene.tone、scene.style-pack、apostles.palette
+▲ 代码到达 · ◎ 下一步。源码 10 个模块（0 个推断归线）· 原版文件 6 个 · 可执行：world.occupancy-mask、build.palette-author、tools.qa-monkey、palette.contrast-field、palette.color-volume-panel、scene.oklab-contrast、scene.oklab-palette、scene.palette-unify、scene.tone、scene.style-pack、apostles.palette
 
 ### 导航：网面流动 → 避堵 → 类型影响场
 
-代码已到 A+4（2024 · 后续未命名世界实验），其中 8 项已是可执行能力；5 代均无未补缺口。
+代码已到 A+4（2024 · 后续未命名世界实验），其中 83 项已是可执行能力；5 代均无未补缺口。
 
 问题：如何让单位走得通并协同战斗？
 
@@ -151,30 +152,30 @@
 | A+++ | 2017-08-27 → 2018-05-11 | Bad North | 扩展 A → A+ | 完成 | 9 / 0 | [901842167508992000](http://localhost:8769/pipeline.html?evolutionClip=901842167508992000) 流场 / 影响场：除了到最近单位的距离和方向，还带着"那是什么兵种"；维京人看到矛兵正面会绕开去打小屋 |
 | A+4 ▲ | 2024-05-29 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1795831296952041691](http://localhost:8769/pipeline.html?evolutionClip=1795831296952041691) 8 沿河导航：高差优先/平床河口距离，战斗及流场共用费用 |
 
-▲ 代码到达 · ◎ 下一步。源码 34 个模块（8 个推断归线）· 原版文件 24 个 · 可执行：terrain.tunnel、world.openness、battle.stage、battle.navFinePortals、battle.navTraffic、battle.navFooting、light.voxel-ao、life.animals
+▲ 代码到达 · ◎ 下一步。源码 137 个模块（111 个推断归线）· 原版文件 70 个 · 可执行：terrain.tunnel、world.openness、combat.ballistic-lut、ui.bind-chain、debug.job-clock、ui.order-badge、effects.decal-boil、water.cascades、water.icefringe、water.tideflat、water.waterline、grid.distcontour、effects.planetatmo、effects.skyfilm、build.buildanim、build.candles、build.backyard、build.italian-wires、build.lightcap、build.stilts、build.timberframe、lines.dark-contour、lines.rim、lines.grass-edge、lines.grass-plot、lines.paint-blotch、lines.view-modes、lines.loop-tint、build.mesh-merge、build.module-census、world.occupancy-mask、terrain.quad-surface-nets、world.cube-sphere、build.texture-slots、effects.vox-debug、build.palette-author、render.stroke-lines、asset.uv-tight-pack、terrain.final-rings、world.ladder-climb、life.birds-orbit、life.butterflies-orbit、water.waterfall-ribbons、effects.splash-rings、life.grass-cards、build.loop-support、grid.straight-runs、grid.halfedge-arrows、grid.mixed-tri-quad、world.voxel-shell、terrain.stepped-soft-slopes、combat.crowd-fluid、combat.poly-flow、terrain.river-joint-rebuild、build.tower-crown、terrain.terrace-slabs、terrain.field-stripes、terrain.ground-patches、build.lighthouse-site、combat.keyframe-rig、navigation.vertex-dual、navigation.bary-gizmo、wfc.pipe-repair、navigation.visibility、combat.island-snapshot、combat.dust-puffs、ui.unit-confirm-ring、terrain.island-caves、wfc.prefab-force、lines.patch-blend、lines.uv-radial-atlas、light.megatexture-gi、light.surface-bounce、planet.chart-split、battle.stage、battle.navFinePortals、battle.navTraffic、battle.navFooting、fx.replay、light.voxel-ao、life.animals、relief.river、relief.rivernav
 
 ### 建筑：模块 → 独立装饰 → 庭院 → 地形拼接
 
-代码已到 A+7（2022 · 后续未命名世界实验），其中 8 项已是可执行能力；8 代均无未补缺口。
+代码已到 A+7（2022 · 后续未命名世界实验），其中 22 项已是可执行能力；8 代均无未补缺口。
 
 问题：怎样增加复杂性而不让组合数量爆炸？
 
 | 代 | 时间 | 阶段 | 如何到这一代 | 状态 | 来源 / 缺口 | 起点 |
 |---|---|---|---|---|---|---|
 | A | 2016-11-13 → 2016-12-08 | 早期实验（原标签 Townscaper，归属待核） | 起点 | 完成 | 3 / 0 | [797844857821732864](http://localhost:8769/pipeline.html?evolutionClip=797844857821732864) 117帧全核（2张联系表+0116塔顶/拱洞4×裁切）；屋顶小件落地（天线12/栏杆齿320/圆盘2/露台小树2，逐件基 |
-| A+ | 2019-09-24 → 2019-10-31 | Townscaper | 进入新阶段 | 完成 | 6 / 0 | [1176516621223043073](http://localhost:8769/pipeline.html?evolutionClip=1176516621223043073) 窗户的风格与密度（每层 1–2 扇白框小窗）、不同颜色的房子相接 |
+| A+ | 2019-09-24 → 2019-11-15 | Townscaper | 进入新阶段 | 完成 | 7 / 0 | [1176516621223043073](http://localhost:8769/pipeline.html?evolutionClip=1176516621223043073) 窗户的风格与密度（每层 1–2 扇白框小窗）、不同颜色的房子相接 |
 | A++ | 2019-12-13 | Townscaper | 改进 A → A+ | 完成 | 2 / 0 | [1205416648397721601](http://localhost:8769/pipeline.html?evolutionClip=1205416648397721601) 道具/门窗：261帧；实际窗台全外缘预留，完整家具待补 |
 | A+++ | 2020-03-13 | Townscaper | 扩展 A → A+ | 完成 | 1 / 0 | [1238474550511308800](http://localhost:8769/pipeline.html?evolutionClip=1238474550511308800) 6 围合庭院：按实际墙层识别开口，上层桥不再封院 |
 | A+4 | 2020-04-03 | Townscaper | 扩展 A → A+ | 完成 | 1 / 0 | [1246074663546916873](http://localhost:8769/pipeline.html?evolutionClip=1246074663546916873) 8f 道具出现/消失：已逐帧，独立生命周期待接（现仅柱顶增长/灰尘） |
 | A+5 | 2020-07-03 → 2020-11-26 | Townscaper | 扩展 A → A+ | 完成 | 2 / 0 | [1279107097108635649](http://localhost:8769/pipeline.html?evolutionClip=1279107097108635649) 2 模块装配（原作 545 块，这里用规则生成）+ 模块签名调试色：同一种邻居占用 = 同一块拼图 = 同一种颜色 |
 | A+6 | 2022-10-10 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 1 / 0 | [1579483114178768898](http://localhost:8769/pipeline.html?evolutionClip=1579483114178768898) 2 显式双格房屋：原子放置/整体替换/移除与撤销；实例身份、统一撤销与预制socket/联合WFC |
-| A+7 ▲ | 2022-10-24 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 1 / 0 | [1584623053061099520](http://localhost:8769/pipeline.html?evolutionClip=1584623053061099520) 房屋插入地形：453帧核验，保留共享双格/整体编辑；任意轮廓重网格待补 |
+| A+7 ▲ | 2022-10-24 → 2025-12-02 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 2 / 0 | [1584623053061099520](http://localhost:8769/pipeline.html?evolutionClip=1584623053061099520) 房屋插入地形：453帧核验，保留共享双格/整体编辑；任意轮廓重网格待补 |
 
-▲ 代码到达 · ◎ 下一步。源码 28 个模块（5 个推断归线）· 原版文件 20 个 · 可执行：terrain.arch、build.lighthouse、build.lighthouse-light、object.spacing-relax、battle.navFinePortals、building.sites、building.prefabs、building.joint-wfc
+▲ 代码到达 · ◎ 下一步。源码 30 个模块（7 个推断归线）· 原版文件 30 个 · 可执行：terrain.arch、build.lighthouse、build.lighthouse-light、build.buildanim、build.backyard、build.lightcap、build.timberframe、build.lsystem-dragon、lines.grass-plot、build.module-census、world.occupancy-mask、grid.halfedge-arrows、build.prop-anim、build.steel-reveal、terrain.rockforms、terrain.island-caves、wfc.rare-feature、object.spacing-relax、battle.navFinePortals、building.sites、building.prefabs、building.joint-wfc
 
 ### 网格：有限 → 无限 → 混合拓扑
 
-代码已到 A+5（2022 · 后续未命名世界实验），其中 7 项已是可执行能力；6 代均无未补缺口。
+代码已到 A+5（2022 · 后续未命名世界实验），其中 20 项已是可执行能力；6 代均无未补缺口。
 
 问题：怎样得到可扩展、可编辑的自然网格？
 
@@ -187,11 +188,11 @@
 | A+4 | 2021-10-11 → 2022-02-05 | 后续未命名世界实验 | 进入新阶段 | 完成 | 5 / 0 | [1447494168448753667](http://localhost:8769/pipeline.html?evolutionClip=1447494168448753667) 方形沿对角切四三角：父格追溯/实际WFC；联合模块待补 |
 | A+5 ▲ | 2022-10-10 → 2023-07-07 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 3 / 0 | [1579483114178768898](http://localhost:8769/pipeline.html?evolutionClip=1579483114178768898) 2 显式双格房屋：原子放置/整体替换/移除与撤销；实例身份、统一撤销与预制socket/联合WFC |
 
-▲ 代码到达 · ◎ 下一步。源码 16 个模块（0 个推断归线）· 原版文件 31 个 · 可执行：grid.contours、battle.stage、mountain.protect、scene.plateau-diag、building.sites、building.prefabs、building.joint-wfc
+▲ 代码到达 · ◎ 下一步。源码 16 个模块（0 个推断归线）· 原版文件 30 个 · 可执行：grid.contours、lines.loop-tint、build.loop-support、grid.straight-runs、grid.halfedge-arrows、grid.mixed-tri-quad、grid.trigraph-insert、grid.kinds、grid.infinite-relax、grid.radial-patch、grid.graph-bands、terrain.rock-island-stages、ui.game-hud、wfc.prefab-force、battle.stage、mountain.protect、scene.plateau-diag、building.sites、building.prefabs、building.joint-wfc
 
 ### 弹道：轨迹计算 → 查表与代价调节
 
-代码已到 A+（2018 · Bad North），其中 1 项已是可执行能力；2 代均无未补缺口。
+代码已到 A+（2018 · Bad North），其中 3 项已是可执行能力；2 代均无未补缺口。
 
 问题：怎样把抛射运动用于实际战斗？
 
@@ -200,23 +201,23 @@
 | A | 2017-01-03 | Bad North | 起点 | 完成 | 1 / 0 | [816332161036984320](http://localhost:8769/pipeline.html?evolutionClip=816332161036984320) 177帧全核（sheet-00/01 两页 + 0040/0100/0160 原尺寸4×裁切）；旧note三条缺口逐条核 |
 | A+ ▲ | 2018-04-20 | Bad North | 再次探索 | 完成 | 1 / 0 | [987267068495003648](http://localhost:8769/pipeline.html?evolutionClip=987267068495003648) 678帧弹道：共享查表/实际端点修复，表达式+Validity契约收口 |
 
-▲ 代码到达 · ◎ 下一步。源码 2 个模块（0 个推断归线）· 原版文件 1 个 · 可执行：fx.projectiles
+▲ 代码到达 · ◎ 下一步。源码 4 个模块（2 个推断归线）· 原版文件 2 个 · 可执行：combat.ballistic-lut、combat.ballistic-candidates、fx.projectiles
 
 ### 战斗反馈：受击、附着、血量与资产
 
-代码已到 A（2017 · Bad North），其中 6 项已是可执行能力；1 代均无未补缺口。
+代码已到 A（2017 · Bad North），其中 20 项已是可执行能力；1 代均无未补缺口。
 
 问题：怎样把动作反馈接到实际单位状态？
 
 | 代 | 时间 | 阶段 | 如何到这一代 | 状态 | 来源 / 缺口 | 起点 |
 |---|---|---|---|---|---|---|
-| A ▲ | 2017-01-16 → 2018-07-26 | Bad North | 起点 | 完成 | 22 / 0 | [820977247083528192](http://localhost:8769/pipeline.html?evolutionClip=820977247083528192) 动画/战斗与单位接触软盘复核 |
+| A ▲ | 2017-01-06 → 2018-07-26 | Bad North | 起点 | 完成 | 23 / 0 | [817323301357948928](http://localhost:8769/pipeline.html?evolutionClip=817323301357948928) 421帧全核；同一批素材的另一段：三团方阵远景缓慢推近到一队9人近景，看头盔/披风分层/头顶朝向gizmo与navmes |
 
-▲ 代码到达 · ◎ 下一步。源码 34 个模块（11 个推断归线）· 原版文件 25 个 · 可执行：terrain.ledge、planet.weather-wind、battle.stage、battle.garrison、battle.waves、battle.navFooting
+▲ 代码到达 · ◎ 下一步。源码 49 个模块（23 个推断归线）· 原版文件 35 个 · 可执行：terrain.ledge、ui.order-badge、effects.blood-field、combat.crowd-fluid、combat.berth-schedule、combat.ballistic-candidates、combat.melee-poses、combat.keyframe-rig、ui.slot-portrait、combat.phalanx-formation、build.painted-cabin、terrain.jagged-grass、ui.lang-capsule、combat.unit-soft-shadow、planet.weather-wind、object.path-spacing、battle.stage、battle.garrison、battle.waves、battle.navFooting
 
 ### 烟火：爆炸反馈与两遍烟层
 
-代码已到 A（2017 · Bad North），其中 3 项已是可执行能力；1 代均无未补缺口。
+代码已到 A（2017 · Bad North），其中 4 项已是可执行能力；1 代均无未补缺口。
 
 问题：怎样让烟轮廓、深度和渐隐协调？
 
@@ -224,26 +225,26 @@
 |---|---|---|---|---|---|---|
 | A ▲ | 2017-03-01 → 2018-07-06 | Bad North | 起点 | 完成 | 5 / 0 | [837027901853810688](http://localhost:8769/pipeline.html?evolutionClip=837027901853810688) 514帧全核（6/6联系表，r100 看过 + 本轮复核 sheet-00/01/04）；爆燃团三组高度（base/sh |
 
-▲ 代码到达 · ◎ 下一步。源码 3 个模块（0 个推断归线）· 原版文件 1 个 · 可执行：effects.smoke、fx.fire、life.smoke
+▲ 代码到达 · ◎ 下一步。源码 5 个模块（2 个推断归线）· 原版文件 2 个 · 可执行：effects.smoke、lines.rim、fx.fire、life.smoke
 
 ### 工具：节点表达、批处理与存档
 
-代码已到 A+++（2023 · 后续未命名世界实验），其中 2 项已是可执行能力；4 代均无未补缺口。
+代码已到 A+++（2023 · 后续未命名世界实验），其中 9 项已是可执行能力；4 代均无未补缺口。
 
 问题：工具如何服务生成、编辑和验证？
 
 | 代 | 时间 | 阶段 | 如何到这一代 | 状态 | 来源 / 缺口 | 起点 |
 |---|---|---|---|---|---|---|
 | A | 2017-05-12 → 2017-12-06 | Bad North | 起点 | 完成 | 2 / 0 | [863019585162932224](http://localhost:8769/pipeline.html?evolutionClip=863019585162932224) 跨帧嵌套协程：显式栈、预算、取消与错误传递 |
-| A+ | 2019-11-25 → 2021-08-24 | Townscaper | 进入新阶段 | 完成 | 5 / 0 | [1198957499027795969](http://localhost:8769/pipeline.html?evolutionClip=1198957499027795969) 9 本地v5分享串：原子导入 / 坏输入保岛 / 北境身份（完整状态另补） |
+| A+ | 2019-11-25 → 2021-08-24 | Townscaper | 进入新阶段 | 完成 | 6 / 0 | [1198957499027795969](http://localhost:8769/pipeline.html?evolutionClip=1198957499027795969) 9 本地v5分享串：原子导入 / 坏输入保岛 / 北境身份（完整状态另补） |
 | A++ | 2023-06-17 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1670064751181791233](http://localhost:8769/pipeline.html?evolutionClip=1670064751181791233) I figured out how to mimic Thread.Sleep() in Bur… |
 | A+++ ▲ | 2023-11-14 | 后续未命名世界实验 | 再次探索 | 完成 | 1 / 0 | [1724449858369568780](http://localhost:8769/pipeline.html?evolutionClip=1724449858369568780) Ok, here's a small example. The button toggles a… |
 
-▲ 代码到达 · ◎ 下一步。源码 22 个模块（9 个推断归线）· 原版文件 11 个 · 可执行：fx.replay、apostles.palette
+▲ 代码到达 · ◎ 下一步。源码 20 个模块（7 个推断归线）· 原版文件 16 个 · 可执行：ui.bind-chain、debug.job-clock、build.mesh-merge、build.multitile-tower、tools.save-string、tools.qa-monkey、tools.coroutine-budget、fx.replay、apostles.palette
 
 ### 水的消费者：船尾迹与瀑布
 
-代码已到 A（2017 · Bad North），其中 1 项已是可执行能力；1 代均无未补缺口。
+代码已到 A（2017 · Bad North），其中 2 项已是可执行能力；1 代均无未补缺口。
 
 问题：如何让船和落水也参与水环境？
 
@@ -251,11 +252,11 @@
 |---|---|---|---|---|---|---|
 | A ▲ | 2017-08-26 → 2018-06-15 | Bad North | 起点 | 完成 | 2 / 0 | [901469409579061248](http://localhost:8769/pipeline.html?evolutionClip=901469409579061248) 船迹：固定时间采样/世界轨迹，原片泡沫喷溅仍待补 |
 
-▲ 代码到达 · ◎ 下一步。源码 3 个模块（0 个推断归线）· 原版文件 2 个 · 可执行：fx.wake
+▲ 代码到达 · ◎ 下一步。源码 5 个模块（2 个推断归线）· 原版文件 2 个 · 可执行：water.waterfall-ribbons、fx.wake
 
 ### 共享风：旗帜 → 向量场 → 雪
 
-代码已到 A（2017 · Bad North），其中 8 项已是可执行能力，已是这条线的最新一代；剩余 1 处回补，先补 A（2017），队列第 2 位。
+代码已到 A（2017 · Bad North），其中 9 项已是可执行能力，已是这条线的最新一代；剩余 1 处回补，先补 A（2017），队列第 1 位。
 
 问题：怎样让多种效果服从同一个环境？
 
@@ -263,41 +264,41 @@
 |---|---|---|---|---|---|---|
 | A ▲ ◎ | 2017-09-08 → 2017-12-19 | Bad North | 起点 | 部分实现 | 7 / 1 | [906207980802252801](http://localhost:8769/pipeline.html?evolutionClip=906207980802252801) 11 背景雾：外缘渐隐 / 浓度与相对流速（圆盘近似） |
 
-▲ 代码到达 · ◎ 下一步。源码 5 个模块（0 个推断归线）· 原版文件 5 个 · 可执行：planet.weather-kind、planet.weather-wind、planet.weather-snow-cover、planet.weather-fog、scene.town-graph、light.voxel-ao、life.wind、life.smoke
+▲ 代码到达 · ◎ 下一步。源码 8 个模块（2 个推断归线）· 原版文件 5 个 · 可执行：world.voxel-shell、planet.weather-kind、planet.weather-wind、planet.weather-snow-cover、planet.weather-fog、scene.town-graph、light.voxel-ao、life.wind、life.smoke
 
 ### 精灵表示：动态图集 → 回收 → 八角替身
 
-代码已到 A+4（2024 · 后续未命名世界实验），其中 4 项已是可执行能力，已是这条线的最新一代；剩余 1 处回补，先补 A（2017），队列第 1 位。
+代码已到 A+4（2024 · 后续未命名世界实验），其中 10 项已是可执行能力；5 代均无未补缺口。
 
 问题：怎样降低绘制成本并避免转镜头露馅？
 
 | 代 | 时间 | 阶段 | 如何到这一代 | 状态 | 来源 / 缺口 | 起点 |
 |---|---|---|---|---|---|---|
-| A ◎ | 2017-09-24 | Bad North | 起点 | 部分实现 | 1 / 1 | [911913981731885056](http://localhost:8769/pipeline.html?evolutionClip=911913981731885056) 真实共享World几何→64²快照；双线性/导数阈值对照，主战役图标仍保留程序近似 |
+| A | 2017-09-24 | Bad North | 起点 | 完成 | 1 / 0 | [911913981731885056](http://localhost:8769/pipeline.html?evolutionClip=911913981731885056) 真实共享World几何→64²快照；双线性/导数阈值对照，主战役图标仍保留程序近似 |
 | A+ | 2022-11-17 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1593215065423245313](http://localhost:8769/pipeline.html?evolutionClip=1593215065423245313) 运行时精灵：GPU烘焙/释放/回滚+自动扩容重排；残影与原素材待补 |
 | A++ | 2024-03-05 | 后续未命名世界实验 | 再次探索 | 完成 | 1 / 0 | [1764958522398146667](http://localhost:8769/pipeline.html?evolutionClip=1764958522398146667) 矩形候选/树剪枝：跨叶放置与key释放通过；3D树/完整接口待补 |
 | A+++ | 2024-03-05 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 2 / 0 | [1765041830461055127](http://localhost:8769/pipeline.html?evolutionClip=1765041830461055127) 矩形删除：过期句柄修复、空兄弟合并；仍会残留碎片 |
 | A+4 ▲ | 2024-10-24 → 2024-11-01 | 后续未命名世界实验 | 再次探索 | 完成 | 2 / 0 | [1849427564034498642](http://localhost:8769/pipeline.html?evolutionClip=1849427564034498642) 树转镜：旋转锚点/正交与透视/周界GPU通过；原octagonal卡片与俯仰仍缺 |
 
-▲ 代码到达 · ◎ 下一步。源码 10 个模块（2 个推断归线）· 原版文件 10 个 · 可执行：planet.weather-clouds、object.spacing-relax、light.megatex、life.plant-atlas
+▲ 代码到达 · ◎ 下一步。源码 10 个模块（2 个推断归线）· 原版文件 10 个 · 可执行：build.texture-slots、asset.uv-tight-pack、combat.island-snapshot、atlas.tree-arm、atlas.rectbin-churn、atlas.allocator、planet.weather-clouds、object.spacing-relax、light.megatex、life.plant-atlas
 
 ### 战役：岛屿图 → 分区 → 推进前线
 
-代码已到 A++（2019 · Bad North），其中 1 项已是可执行能力，已是这条线的最新一代；剩余 1 处回补，先补 A（2017），队列第 1 位。
+代码已到 A++（2019 · Bad North），其中 2 项已是可执行能力；3 代均无未补缺口。
 
 问题：怎样把独立岛屿组织成可推进的战役？
 
 | 代 | 时间 | 阶段 | 如何到这一代 | 状态 | 来源 / 缺口 | 起点 |
 |---|---|---|---|---|---|---|
-| A ◎ | 2017-09-24 → 2017-12-06 | Bad North | 起点 | 部分实现 | 3 / 1 | [911913981731885056](http://localhost:8769/pipeline.html?evolutionClip=911913981731885056) 真实共享World几何→64²快照；双线性/导数阈值对照，主战役图标仍保留程序近似 |
+| A | 2017-09-24 → 2017-12-06 | Bad North | 起点 | 完成 | 3 / 0 | [911913981731885056](http://localhost:8769/pipeline.html?evolutionClip=911913981731885056) 真实共享World几何→64²快照；双线性/导数阈值对照，主战役图标仍保留程序近似 |
 | A+ | 2018-09-20 → 2018-12-28 | Bad North | 扩展 A → A+ | 完成 | 2 / 0 | [1042732450730913793](http://localhost:8769/pipeline.html?evolutionClip=1042732450730913793) 战役五步：散开→剔除→主路/支路/节点；连通补桥与有界无回环主路通过 |
 | A++ ▲ | 2019-02-18 | Bad North | 扩展 A → A+ | 完成 | 1 / 0 | [1097458505315946496](http://localhost:8769/pipeline.html?evolutionClip=1097458505315946496) 边境：padding三角图→避让节点中点通路→自适应Bezier已验收；两侧细分待补 |
 
-▲ 代码到达 · ◎ 下一步。源码 6 个模块（0 个推断归线）· 原版文件 5 个 · 可执行：fx.campaign
+▲ 代码到达 · ◎ 下一步。源码 6 个模块（0 个推断归线）· 原版文件 4 个 · 可执行：combat.island-snapshot、fx.campaign
 
 ### 植被：锚点卡片、草丛、纹理灌木
 
-代码已到 A+++（2022 · 后续未命名世界实验），其中 7 项已是可执行能力；4 代均无未补缺口。
+代码已到 A+++（2022 · 后续未命名世界实验），其中 12 项已是可执行能力；4 代均无未补缺口。
 
 问题：哪些轮廓需要几何，哪些可以靠纹理？
 
@@ -308,11 +309,11 @@
 | A++ | 2022-10-12 → 2022-11-10 | 后续未命名世界实验 | 进入新阶段 | 完成 | 3 / 0 | [1580158269267406849](http://localhost:8769/pipeline.html?evolutionClip=1580158269267406849) 4 Marching Cubes 团块做树冠 |
 | A+++ ▲ | 2022-11-10 → 2023-09-28 | 后续未命名世界实验 | 扩展 A → A+ | 完成 | 4 / 0 | [1590674061092212738](http://localhost:8769/pipeline.html?evolutionClip=1590674061092212738) 草丛反差：181帧复核；原法为顶点shader采站立点/背景射线的纹理差，当前待实现 |
 
-▲ 代码到达 · ◎ 下一步。源码 13 个模块（0 个推断归线）· 原版文件 13 个 · 可执行：terrain.shrub-texture、planet.weather-kind、planet.light-rock、object.scale-variety、object.yaw-variety、battle.stage、life.plant-atlas
+▲ 代码到达 · ◎ 下一步。源码 13 个模块（0 个推断归线）· 原版文件 15 个 · 可执行：terrain.shrub-texture、lines.dark-contour、lines.grass-edge、lines.paint-blotch、life.grass-cards、terrain.stepped-soft-slopes、planet.weather-kind、planet.light-rock、object.scale-variety、object.yaw-variety、battle.stage、life.plant-atlas
 
 ### 描线与纹理：法线反差 → 专用反差图
 
-代码已到 A+5（2024 · 后续未命名世界实验），其中 5 项已是可执行能力；6 代均无未补缺口。
+代码已到 A+5（2024 · 后续未命名世界实验），其中 16 项已是可执行能力；6 代均无未补缺口。
 
 问题：怎样让程序纹理服从结构边界？
 
@@ -325,11 +326,11 @@
 | A+4 | 2023-08-30 → 2024-01-29 | 后续未命名世界实验 | 再次探索 | 完成 | 5 / 0 | [1696864977171189980](http://localhost:8769/pipeline.html?evolutionClip=1696864977171189980) 重要边界：显式地表标记隔离屋顶/岩壁，真实层高选噪声 |
 | A+5 ▲ | 2024-04-19 → 2024-04-26 | 后续未命名世界实验 | 进入新阶段 | 完成 | 2 / 0 | [1781405550061687016](http://localhost:8769/pipeline.html?evolutionClip=1781405550061687016) 2g 顶面无缝混色（草 / 苔 / 沙之间柔和过渡） |
 
-▲ 代码到达 · ◎ 下一步。源码 24 个模块（6 个推断归线）· 原版文件 13 个 · 可执行：scene.oklab-contrast、planet.sea-shore-field、planet.sea-tint、planet.light-ink-rim、planet.light-rock
+▲ 代码到达 · ◎ 下一步。源码 24 个模块（6 个推断归线）· 原版文件 15 个 · 可执行：effects.decal-boil、lines.paint-blotch、build.texture-slots、render.stroke-lines、asset.uv-tight-pack、effects.backlit-rim、lines.blotch-atlas、palette.contrast-field、lines.patch-blend、lines.uv-radial-atlas、scene.oklab-contrast、planet.sea-level、planet.sea-shore-field、planet.sea-tint、planet.light-ink-rim、planet.light-rock
 
 ### 界面装饰：镜像纹理 → SDF → 动画
 
-代码已到 A+4（2019 · Townscaper），其中 1 项已是可执行能力；5 代均无未补缺口。
+代码已到 A+4（2019 · Townscaper），其中 5 项已是可执行能力；5 代均无未补缺口。
 
 问题：如何用少量纹理做可缩放装饰？
 
@@ -341,7 +342,7 @@
 | A+++ | 2019-03-11 | Bad North | 扩展 A → A+ | 完成 | 1 / 0 | [1105131621391495176](http://localhost:8769/pipeline.html?evolutionClip=1105131621391495176) 单张距离场镜像 / 独立border与center / uniform展开播放：GPU三档尺寸通过；本地画稿/动画样例 |
 | A+4 ▲ | 2019-12-01 → 2020-06-29 | Townscaper | 进入新阶段 | 完成 | 3 / 0 | [1201179450668441600](http://localhost:8769/pipeline.html?evolutionClip=1201179450668441600) 图标：单选状态/方向键/禁用跳过/切页保持已验；图稿与游戏指令待接 |
 
-▲ 代码到达 · ◎ 下一步。源码 8 个模块（0 个推断归线）· 原版文件 11 个 · 可执行：fx.ornament
+▲ 代码到达 · ◎ 下一步。源码 10 个模块（0 个推断归线）· 原版文件 13 个 · 可执行：ui.game-hud、ui.unit-confirm-ring、ui.lang-capsule、ui.ornament-panel、fx.ornament
 
 ### 火焰：Max 混合与形状修正
 
@@ -354,7 +355,7 @@
 | A | 2018-10-29 | Bad North | 起点 | 完成 | 1 / 0 | [1056990611738451968](http://localhost:8769/pipeline.html?evolutionClip=1056990611738451968) Max保留颜色：新增Max/Add真实GPU对照，重叠不累加增亮 |
 | A+ ▲ | 2018-10-29 | Bad North | 局部方案替代 | 完成 | 2 / 0 | [1056992291108413446](http://localhost:8769/pipeline.html?evolutionClip=1056992291108413446) 保留快速收缩，补实际寿命年龄/出生尺寸/到期丢弃；线性对照 |
 
-▲ 代码到达 · ◎ 下一步。源码 1 个模块（0 个推断归线）· 原版文件 3 个 · 可执行：fx.fire
+▲ 代码到达 · ◎ 下一步。源码 1 个模块（0 个推断归线）· 原版文件 2 个 · 可执行：fx.fire
 
 ### 阴影：投影 → 半影 → 受控表面阴影
 
@@ -370,11 +371,11 @@
 | A+++ | 2023-09-19 | 后续未命名世界实验 | 进入新阶段 | 完成 | 1 / 0 | [1704218784028905984](http://localhost:8769/pipeline.html?evolutionClip=1704218784028905984) 地表纹理阴影近似：投射资格与深度比较分开；屋檐/纹理浮凸待补 |
 | A+4 ▲ | 2023-09-22 | 后续未命名世界实验 | 局部方案替代 | 完成 | 1 / 0 | [1705195380457996629](http://localhost:8769/pipeline.html?evolutionClip=1705195380457996629) 地表纹理阴影近似：投射资格与深度比较分开；屋檐/纹理浮凸待补 |
 
-▲ 代码到达 · ◎ 下一步。源码 6 个模块（0 个推断归线）· 原版文件 4 个 · 可执行：planet.light-time、planet.light-sun-shadow
+▲ 代码到达 · ◎ 下一步。源码 6 个模块（0 个推断归线）· 原版文件 5 个 · 可执行：planet.light-time、planet.light-sun-shadow
 
 ### 生物与装饰：鸟、蝴蝶、路径
 
-代码已到 A（2020 · Townscaper），其中 7 项已是可执行能力；1 代均无未补缺口。
+代码已到 A（2020 · Townscaper），其中 17 项已是可执行能力；1 代均无未补缺口。
 
 问题：如何用少量规则营造有生命的场景？
 
@@ -382,11 +383,11 @@
 |---|---|---|---|---|---|---|
 | A ▲ | 2020-01-02 → 2020-08-05 | Townscaper | 起点 | 完成 | 9 / 0 | [1212732478458343424](http://localhost:8769/pipeline.html?evolutionClip=1212732478458343424) 8c 庭院/楼间彩旗绳：308帧复核，纠正屋顶旗归因；双网格开关/截图通过 |
 
-▲ 代码到达 · ◎ 下一步。源码 27 个模块（16 个推断归线）· 原版文件 7 个 · 可执行：terrain.ledge、grid.contours、planet.sea-reflection、planet.weather-clouds、planet.light-view-grade、planet.weather-snow-cover、fx.fire
+▲ 代码到达 · ◎ 下一步。源码 38 个模块（27 个推断归线）· 原版文件 13 个 · 可执行：terrain.ledge、grid.contours、effects.skyfilm、build.italian-wires、world.ladder-climb、life.birds-orbit、life.butterflies-orbit、effects.splash-rings、effects.birds、life.butterfly-flock、planet.sea-reflection、planet.weather-clouds、planet.light-time、planet.light-view-grade、planet.weather-snow-cover、fx.fire、relief.fields
 
 ### 岸线：网裙 → 分岔实验 → 定向循环浪
 
-代码已到 A+4（2025 · 后续未命名世界实验），其中 4 项已是可执行能力；5 代均无未补缺口。
+代码已到 A+4（2025 · 后续未命名世界实验），其中 9 项已是可执行能力；5 代均无未补缺口。
 
 问题：怎样让岸浪更有冲击感又可跨平台？
 
@@ -398,7 +399,7 @@
 | A+++ | 2024-10-25 | 后续未命名世界实验 | 再次探索 | 完成 | 2 / 0 | [1849730611964973481](http://localhost:8769/pipeline.html?evolutionClip=1849730611964973481) 岸浪：许多重叠的浪各走各的周期 |
 | A+4 ▲ | 2025-11-19 | 后续未命名世界实验 | 再次探索 | 完成 | 3 / 0 | [1991099314714902634](http://localhost:8769/pipeline.html?evolutionClip=1991099314714902634) 新的岸浪 |
 
-▲ 代码到达 · ◎ 下一步。源码 11 个模块（1 个推断归线）· 原版文件 5 个 · 可执行：planet.sea-shore-field、planet.sea-tint、planet.sea-foam、planet.sea-waves
+▲ 代码到达 · ◎ 下一步。源码 15 个模块（5 个推断归线）· 原版文件 6 个 · 可执行：water.tideflat、water.waterline、shore.float-bands、build.town-growth、lines.patch-blend、planet.sea-shore-field、planet.sea-tint、planet.sea-foam、planet.sea-waves
 
 ### 倒影：翻转网格 → 彩色 → SDF 层片
 
@@ -411,11 +412,11 @@
 | A | 2020-01-10 | Townscaper | 起点 | 完成 | 1 / 0 | [1215644531221311488](http://localhost:8769/pipeline.html?evolutionClip=1215644531221311488) 彩色中间倒影 / 更宽浪裙 |
 | A+ ▲ | 2024-02-15 | 后续未命名世界实验 | 进入新阶段 | 完成 | 2 / 0 | [1758250248483278925](http://localhost:8769/pipeline.html?evolutionClip=1758250248483278925) 新水面反射：多组岛屿对照 |
 
-▲ 代码到达 · ◎ 下一步。源码 3 个模块（0 个推断归线）· 原版文件 3 个 · 可执行：water.volume、planet.sea-shore-field、planet.sea-tint、planet.sea-foam、planet.sea-reflection
+▲ 代码到达 · ◎ 下一步。源码 5 个模块（2 个推断归线）· 原版文件 3 个 · 可执行：water.volume、planet.sea-shore-field、planet.sea-tint、planet.sea-foam、planet.sea-reflection
 
 ### 镜头：混合透视与轨道运动模糊
 
-代码已到 A+（2023 · 后续未命名世界实验），其中 1 项已是可执行能力；2 代均无未补缺口。
+代码已到 A+（2023 · 后续未命名世界实验），其中 2 项已是可执行能力；2 代均无未补缺口。
 
 问题：镜头技术是否适合当前游戏？
 
@@ -424,7 +425,7 @@
 | A | 2020-09-28 | Townscaper | 起点 | 完成 | 1 / 0 | [1310503825510367232](http://localhost:8769/pipeline.html?evolutionClip=1310503825510367232) Ok, I tried the mixed perspective. Note how hous… |
 | A+ ▲ | 2023-11-22 | 后续未命名世界实验 | 进入新阶段 | 完成 | 2 / 0 | [1727315611959865407](http://localhost:8769/pipeline.html?evolutionClip=1727315611959865407) 轨道拖影：历史留存按dt换算，轮廓拖抹待补 |
 
-▲ 代码到达 · ◎ 下一步。源码 3 个模块（0 个推断归线）· 原版文件 2 个 · 可执行：fx.camera
+▲ 代码到达 · ◎ 下一步。源码 3 个模块（0 个推断归线）· 原版文件 2 个 · 可执行：camera.mixed-perspective、fx.camera
 
 ### 岩层：直线纹理 → 空间扭曲
 
@@ -458,8 +459,7 @@
 
 | # | 分 | 能力线 · 代 | 发布 | 优先级 | 来源 | 缺口 | 排序理由 |
 |---|---|---|---|---|---|---|---|
-| 1 | 23 | 精灵表示 · A | 2017-09-24 | 待评估 | [911913981731885056](http://localhost:8769/pipeline.html?evolutionClip=911913981731885056) | 真实共享World几何→64²快照；双线性/导数阈值对照，主战役图标仍保留程序近似 | 优先级 待评估；本线只剩回补；本线已有可执行能力在用 |
-| 2 | 23 | 共享风 · A | 2017-11-04 | 待评估 | [926834721392340992](http://localhost:8769/pipeline.html?evolutionClip=926834721392340992) | 真实军旗共享风/Bezier：暂停零漂移，新增白徽记/透明分叉尾；布料碰撞仍非目标 | 优先级 待评估；本线只剩回补；本线已有可执行能力在用 |
+| 1 | 18 | 共享风 · A | 2017-11-04 | 低 | [926834721392340992](http://localhost:8769/pipeline.html?evolutionClip=926834721392340992) | hoist 靠杆亮带在 420² 源帧读不出（旗布 20px、渐变 3–4px），属推测实现 | 优先级 低；本线只剩回补；本线已有可执行能力在用 |
 
 其余 0 项在页面「能力成长与闭环 → 补学队列」查看。
 
@@ -472,21 +472,22 @@
 
 | 组合 | 顺序 | 状态 | 已可执行的步骤 |
 |---|---|---|---|
-| 网格 | 地形 → 光照 → 导航 → 网格 | 可排入管线 | grid.contours、battle.stage、mountain.protect、scene.plateau-diag、building.sites、building.prefabs、building.joint-wfc |
-| 模块约束 | 地形 → 光照 → 导航 → 网格 → 模块约束 | 可排入管线 | terrain.arch、build.assembly、planet.reseed、fx.campaign、building.sites、building.prefabs、building.joint-wfc |
-| 地形 | 光照 → 导航 → 战斗反馈 → 植被 → 描线与纹理 → 地形 | 可排入管线 | terrain.overhang、terrain.seastack、terrain.tunnel、terrain.ledge、mountain.massif、mountain.erode、mountain.rolling、mountain.talus、mountain.terrace、mountain.pathway、apostles.soft、relief.soft、relief.cliff、relief.valley、relief.overhang、relief.ledge、relief.passes |
-| 球面 | 地形 → 光照 → 导航 → 网格 → 岸线 → 球面 | 可排入管线 | planet.reseed、planet.surface-detail、planet.chart-split、planet.grid-subdivision、planet.light-ambient-bounce、relief.valley |
-| 岸线 | 地形 → 光照 → 导航 → 战斗反馈 → 岸线 | 可排入管线 | planet.sea-shore-field、planet.sea-tint、planet.sea-foam、planet.sea-waves |
-| 光照 | 地形 → 配色 → 导航 → 战斗反馈 → 光照 | 可排入管线 | planet.weather-wind、planet.light-ambient-bounce、planet.light-ao、planet.light-ink-rim、planet.light-rock、planet.light-view-grade、object.path-spacing、battle.stage、mountain.lowpoly、scene.town-graph、light.voxel-ao、light.bounce、light.megatex、life.wind、scene.plateau-diag |
-| 描线与纹理 | 地形 → 光照 → 配色 → 导航 → 描线与纹理 | 可排入管线 | scene.oklab-contrast、planet.sea-shore-field、planet.sea-tint、planet.light-ink-rim、planet.light-rock |
-| 植被 | 描线与纹理 → 植被 | 可排入管线 | terrain.shrub-texture、planet.weather-kind、planet.light-rock、object.scale-variety、object.yaw-variety、battle.stage、life.plant-atlas |
-| 精灵表示 | 植被 → 描线与纹理 → 精灵表示 | 可排入管线 | planet.weather-clouds、object.spacing-relax、light.megatex、life.plant-atlas |
-| 导航 | 地形 → 模块约束 → 光照 → 建筑 → 网格 → 战斗反馈 → 导航 | 可排入管线 | terrain.tunnel、world.openness、battle.stage、battle.navFinePortals、battle.navTraffic、battle.navFooting、light.voxel-ao、life.animals |
-| 建筑 | 地形 → 模块约束 → 光照 → 导航 → 网格 → 建筑 | 可排入管线 | terrain.arch、build.lighthouse、build.lighthouse-light、object.spacing-relax、battle.navFinePortals、building.sites、building.prefabs、building.joint-wfc |
-| 工具 | 地形 → 模块约束 → 光照 → 配色 → 导航 → 建筑 → 网格 → 工具 | 可排入管线 | fx.replay、apostles.palette |
-| 战役 | 网格 → 战役 | 可排入管线 | fx.campaign |
-| 生物与装饰 | 球面 → 地形 → 光照 → 导航 → 生物与装饰 | 可排入管线 | terrain.ledge、grid.contours、planet.sea-reflection、planet.weather-clouds、planet.light-view-grade、planet.weather-snow-cover、fx.fire |
-| 建筑纹理 | 地形 → 光照 → 导航 → 战斗反馈 → 建筑纹理 | 可排入管线 | fx.hallway |
+| 网格 | 地形 → 光照 → 导航 → 网格 | 可排入管线 | grid.contours、lines.loop-tint、build.loop-support、grid.straight-runs、grid.halfedge-arrows、grid.mixed-tri-quad、grid.trigraph-insert、grid.kinds、grid.infinite-relax、grid.radial-patch、grid.graph-bands、terrain.rock-island-stages、ui.game-hud、wfc.prefab-force、battle.stage、mountain.protect、scene.plateau-diag、building.sites、building.prefabs、building.joint-wfc |
+| 模块约束 | 地形 → 光照 → 导航 → 网格 → 模块约束 | 可排入管线 | terrain.arch、build.assembly、build.module-census、terrain.quad-surface-nets、build.multitile-tower、wfc.slot-trace、wfc.pipe-repair、wfc.prefab-force、wfc.mesh-adjacency、wfc.rare-feature、wfc.frontier-expand、planet.reseed、fx.campaign、building.sites、building.prefabs、building.joint-wfc |
+| 地形 | 模块约束 → 光照 → 导航 → 建筑 → 网格 → 战斗反馈 → 地形 | 可排入管线 | terrain.overhang、terrain.seastack、terrain.tunnel、terrain.ledge、build.buildanim、terrain.final-rings、world.ladder-climb、terrain.stepped-soft-slopes、terrain.river-joint-rebuild、terrain.field-surface、terrain.soft-normals、terrain.bent-strata、terrain.island-stages-viz、terrain.cage-deform、terrain.rockforms、terrain.island-caves、wfc.rare-feature、lines.uv-radial-atlas、mountain.massif、mountain.erode、mountain.rolling、mountain.talus、mountain.terrace、mountain.pathway、apostles.soft、relief.soft、relief.cliff、relief.valley、relief.overhang、relief.ledge、relief.passes、relief.river |
+| 球面 | 地形 → 光照 → 导航 → 网格 → 岸线 → 球面 | 可排入管线 | effects.planetatmo、world.cube-sphere、terrain.river-joint-rebuild、sphere.stereo-insert、planet.reseed、planet.surface-detail、planet.chart-split、planet.grid-subdivision、planet.light-ambient-bounce、relief.valley、relief.river、relief.rivernav |
+| 岸线 | 地形 → 模块约束 → 光照 → 导航 → 建筑 → 网格 → 战斗反馈 → 岸线 | 可排入管线 | water.tideflat、water.waterline、shore.float-bands、build.town-growth、lines.patch-blend、planet.sea-shore-field、planet.sea-tint、planet.sea-foam、planet.sea-waves |
+| 光照 | 地形 → 模块约束 → 配色 → 导航 → 建筑 → 战斗反馈 → 光照 | 可排入管线 | lines.view-modes、build.mesh-merge、render.stroke-lines、world.voxel-shell、terrain.soft-normals、terrain.bent-strata、build.town-growth、tools.save-string、tools.qa-monkey、combat.dust-puffs、light.megatexture-gi、light.surface-bounce、planet.weather-wind、planet.light-ambient-bounce、planet.light-ao、planet.light-ink-rim、planet.light-rock、planet.light-view-grade、object.path-spacing、battle.stage、mountain.lowpoly、scene.town-graph、light.voxel-ao、light.bounce、light.megatex、life.wind、scene.plateau-diag |
+| 描线与纹理 | 地形 → 光照 → 配色 → 导航 → 描线与纹理 | 可排入管线 | effects.decal-boil、lines.paint-blotch、build.texture-slots、render.stroke-lines、asset.uv-tight-pack、effects.backlit-rim、lines.blotch-atlas、palette.contrast-field、lines.patch-blend、lines.uv-radial-atlas、scene.oklab-contrast、planet.sea-level、planet.sea-shore-field、planet.sea-tint、planet.light-ink-rim、planet.light-rock |
+| 植被 | 描线与纹理 → 植被 | 可排入管线 | terrain.shrub-texture、lines.dark-contour、lines.grass-edge、lines.paint-blotch、life.grass-cards、terrain.stepped-soft-slopes、planet.weather-kind、planet.light-rock、object.scale-variety、object.yaw-variety、battle.stage、life.plant-atlas |
+| 精灵表示 | 植被 → 描线与纹理 → 精灵表示 | 可排入管线 | build.texture-slots、asset.uv-tight-pack、combat.island-snapshot、atlas.tree-arm、atlas.rectbin-churn、atlas.allocator、planet.weather-clouds、object.spacing-relax、light.megatex、life.plant-atlas |
+| 导航 | 地形 → 模块约束 → 光照 → 建筑 → 网格 → 弹道 → 战斗反馈 → 工具 → 导航 | 可排入管线 | terrain.tunnel、world.openness、combat.ballistic-lut、ui.bind-chain、debug.job-clock、ui.order-badge、effects.decal-boil、water.cascades、water.icefringe、water.tideflat、water.waterline、grid.distcontour、effects.planetatmo、effects.skyfilm、build.buildanim、build.candles、build.backyard、build.italian-wires、build.lightcap、build.stilts、build.timberframe、lines.dark-contour、lines.rim、lines.grass-edge、lines.grass-plot、lines.paint-blotch、lines.view-modes、lines.loop-tint、build.mesh-merge、build.module-census、world.occupancy-mask、terrain.quad-surface-nets、world.cube-sphere、build.texture-slots、effects.vox-debug、build.palette-author、render.stroke-lines、asset.uv-tight-pack、terrain.final-rings、world.ladder-climb、life.birds-orbit、life.butterflies-orbit、water.waterfall-ribbons、effects.splash-rings、life.grass-cards、build.loop-support、grid.straight-runs、grid.halfedge-arrows、grid.mixed-tri-quad、world.voxel-shell、terrain.stepped-soft-slopes、combat.crowd-fluid、combat.poly-flow、terrain.river-joint-rebuild、build.tower-crown、terrain.terrace-slabs、terrain.field-stripes、terrain.ground-patches、build.lighthouse-site、combat.keyframe-rig、navigation.vertex-dual、navigation.bary-gizmo、wfc.pipe-repair、navigation.visibility、combat.island-snapshot、combat.dust-puffs、ui.unit-confirm-ring、terrain.island-caves、wfc.prefab-force、lines.patch-blend、lines.uv-radial-atlas、light.megatexture-gi、light.surface-bounce、planet.chart-split、battle.stage、battle.navFinePortals、battle.navTraffic、battle.navFooting、fx.replay、light.voxel-ao、life.animals、relief.river、relief.rivernav |
+| 建筑 | 地形 → 模块约束 → 光照 → 导航 → 网格 → 建筑 | 可排入管线 | terrain.arch、build.lighthouse、build.lighthouse-light、build.buildanim、build.backyard、build.lightcap、build.timberframe、build.lsystem-dragon、lines.grass-plot、build.module-census、world.occupancy-mask、grid.halfedge-arrows、build.prop-anim、build.steel-reveal、terrain.rockforms、terrain.island-caves、wfc.rare-feature、object.spacing-relax、battle.navFinePortals、building.sites、building.prefabs、building.joint-wfc |
+| 工具 | 地形 → 模块约束 → 光照 → 配色 → 导航 → 建筑 → 网格 → 工具 | 可排入管线 | ui.bind-chain、debug.job-clock、build.mesh-merge、build.multitile-tower、tools.save-string、tools.qa-monkey、tools.coroutine-budget、fx.replay、apostles.palette |
+| 战役 | 网格 → 战役 | 可排入管线 | combat.island-snapshot、fx.campaign |
+| 生物与装饰 | 球面 → 地形 → 光照 → 导航 → 生物与装饰 | 可排入管线 | terrain.ledge、grid.contours、effects.skyfilm、build.italian-wires、world.ladder-climb、life.birds-orbit、life.butterflies-orbit、effects.splash-rings、effects.birds、life.butterfly-flock、planet.sea-reflection、planet.weather-clouds、planet.light-time、planet.light-view-grade、planet.weather-snow-cover、fx.fire、relief.fields |
+| 战斗反馈 | 界面装饰 → 战斗反馈 | 可排入管线 | terrain.ledge、ui.order-badge、effects.blood-field、combat.crowd-fluid、combat.berth-schedule、combat.ballistic-candidates、combat.melee-poses、combat.keyframe-rig、ui.slot-portrait、combat.phalanx-formation、build.painted-cabin、terrain.jagged-grass、ui.lang-capsule、combat.unit-soft-shadow、planet.weather-wind、object.path-spacing、battle.stage、battle.garrison、battle.waves、battle.navFooting |
+| 建筑纹理 | 地形 → 模块约束 → 光照 → 导航 → 建筑 → 战斗反馈 → 建筑纹理 | 可排入管线 | fx.hallway |
 
 ## 场景诊断：每个场景在能力网上差在哪里
 
@@ -494,7 +495,7 @@
 
 ### 莫西斯湖
 
-入口 `src/world/morrisMountain.js`、`src/world/morrisTownStage.js`、`src/world/morrisTownscaper.js`、`src/world/morrisTownscaperLegacy.js`、`src/world/morrisTownscaperMenu.js`；用到 262 个库模块，20 个是旧副本，涉及 26 条能力线。引导：同步 11 · 接入 23 · 补学 2。
+入口 `src/world/morrisMountain.js`、`src/world/morrisTownStage.js`、`src/world/morrisTownscaper.js`、`src/world/morrisTownscaperLegacy.js`、`src/world/morrisTownscaperMenu.js`；用到 305 个库模块，6 个是旧副本，涉及 26 条能力线。引导：同步 4 · 接入 24 · 补学 1。
 
 > 对照结论 2026-11-24：Guide §10 R72 vendor 精换 A 批（11 文件，按 diff 逐文件定性，只跑 Node 单测、不跑浏览器）。已对齐（整文件 cp，与最新库逐字相同）：terrain/features.js（仅注释修正，1708815475801505819 剪辑注记改实）；world/outline.js（逆光 GLSL 修复：camDir/sun 改按水平方位判 + smoothstep，俯角 30–40° 下旧写法恒 0 亮边不出现；制服与 OutlineLayers API 不变，citadelInkOutline/morrisTownStage 直接受益—— rim 亮边在该俯角下会真的出现）；core/palette.js（仅注释 + 新增 withPaletteColors/blendWallPalettes 两个函数，未改任何已发配色值——配色零变化）；core/banner.js（纯加项：SQUAD_EMBLEMS/bakeEmblemAtlas/SQUAD_ROLES/hslToRgb/squadRolePalette/bannerBillboardYaw，依赖的 BANNER_EMBLEMS/inkAt vendor 已有；windBanners 用的 bakeBanner 未动）；core/meshwriter.js（纯加项：field/edge/band 三份逐顶点缓冲与 edgeTri/bandTri/fieldFrame 通道，tri/triC 签名不变、未设通道时写默认值，citadelVoxelMountain 不受影响）；core/spatial.js（纯加项：baryPrep/baryPrep3/baryCramer3 重心坐标工具，pointInQuad 等旧导出未动，8 处游戏侧引用全兼容）；world/worldmesh.js（edgeTri/bandTri 代理修复、setBakeLighting/shapeOptions/buildStats 扩展、新 aField/aEdge/aBand/aMountainTone 顶点属性——默认行为逐行核对不变：bakeLightingOptions 未设时 bakeLighting 参数与旧版相同）。带依赖一起换：life/decor.js（新电线走 planWire 精确多边形裁切可越矮屋顶、彩旗间隔挂白色衣物、蝴蝶换落点真换掉当前点——refresh/setLayer/update 签名不变，仅 morrisTownStage 消费）+ 新文件 core/wire-route.js（自包含，只引 vendor 已有的 grid.signedArea）；新文件 core/mountain-bake.js（只引 noise.js）+ light/bake.js 升最新（AO_MODES/normalizeSunShadow/sunShadow/keepField 全部默认关——aoMode='vertex' 且 sunShadow=null 时逐顶点路径与旧版同行同值，morrisTownStage 的 worldMesh.bake=on 开关不受影响）。保留定制（最小 patch）：ui/learnpanel.js 整体换新（新页目/DEFAULT_ON 新开关/太阳方位滑杆/审核状态链），仅把滑杆 handler 的 view.setSunAngle(…) 改为可选链 view.setSunAngle?.(…)——morrisTownscaperMenu 的 view 契约没有 setSunAngle（上游 View 才有），不补丁会在拖滑杆时 TypeError；面板仅 UI_DEV 开发模式挂载。没换（书面理由）：core/world.js——tests/nav-vendor-swap.test.mjs:48 断言 vendor 版不含 splicedHouses（该断言是 R33/R71 换件基线锚点），新版 snapshot/restore 的 spliced/house 字段还依赖未进 vendor 的 splice/multicell 登记链，换掉必红；world/scenes.js——新版静态 import ../build/multicell.js（红线：别的任务在改，vendor 无此文件）与 ../badnorth/island.js（vendor 无，且它还要 island-caves.js 等一串依赖），换入即模块解析失败、morrisTownscaperMenu 的 SCENES/buildScene 全挂，且 badnorth 场景项也不该进莫里斯湖菜单。验证：node --test nav-parity/battle-pipeline/building-joint-wfc/apostles-measure-pick 27/27、nav-vendor-swap/nav-fine-portals/nav-footing/nav-traffic 25/25、code-library-catalog/plateau-diag/lightlife-grafts/lightlife-parity 18/18 全绿；test_workshops.py --skip-browser 全步 PASS（artifacts/workshop-tests/20261124T084415374161Z）；未跑浏览器（红线）。（证据 `artifacts/workshop-tests/20261124T084415374161Z（skip-browser 全步 PASS）；node --test 70 项单测全绿（见 WORKSHOP_LOG R72 段）`）
 
@@ -502,36 +503,36 @@
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
-| 战斗反馈 | 34 | world/navlayer.js | A✓ |
-| 导航 | 27 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ |
-| 生物与装饰 | 27 | core/wire-route.js、life/birds.js、life/decor.js | A✓ |
-| 建筑 | 23 | build/buildings.js、build/splice-polygon-c09.js | A✓ A+✓ A++✓ A+++✓ A+4✓ A+5✓ A+6✓ A+7✗ |
-| 地形 | 20 | badnorth/island-caves.js、badnorth/island.js、terrain/shape.js、terrain/terrainmesh.js | A✓ A+✓ A++✓ A+++✓ A+4○ |
+| 战斗反馈 | 43 | — | A✓ |
+| 生物与装饰 | 38 | — | A✓ |
+| 导航 | 30 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ |
+| 建筑 | 25 | build/buildings.js | A✓ A+✓ A++✓ A+++✓ A+4✓ A+5✓ A+6✓ A+7✓ |
+| 地形 | 21 | terrain/shape.js、terrain/terrainmesh.js | A✓ A+○ A++✓ A+++✓ A+4✓ A+5✓ |
 | 光照 | 20 | light/bake.js、world/worldmesh.js | A✓ A+✓ A++✓ A+++✓ A+4✓ A+5✓ A+6○ |
-| 描线与纹理 | 19 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ A+5✓ |
-| 植被 | 13 | life/leaf-impostor.js、life/vegetation.js | A✓ A+✓ A++✓ A+++✓ |
-| 工具 | 13 | ui/learnpanel.js | A○ A+✓ A++○ A+++○ |
-| 岸线 | 9 | water/shore.js、world/townDemo.js | A✓ A+✓ A++✓ A+++✓ A+4✓ |
+| 描线与纹理 | 20 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ A+5✓ |
+| 岸线 | 13 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ |
+| 植被 | 13 | — | A✓ A+✓ A++✓ A+++✓ |
+| 工具 | 12 | — | A○ A+✓ A++○ A+++○ |
+| 共享风 | 8 | — | A✓ |
+| 网格 | 7 | core/grid.js | A○ A+✓ A++○ A+++✓ A+4✓ A+5✓ |
 | 精灵表示 | 7 | — | A○ A+✓ A++✓ A+++✓ A+4✓ |
-| 网格 | 6 | core/grid.js | A○ A+✓ A++○ A+++✓ A+4✓ A+5✓ |
 | 阴影 | 6 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ |
-| 配色 | 6 | core/palette.js | A○ A+✓ A++✓ A+++✓ |
-| 共享风 | 5 | life/atmosphere.js | A✓ |
+| 配色 | 6 | — | A○ A+✓ A++✓ A+++✓ |
+| 倒影 | 5 | — | A✓ A+✓ |
+| 烟火 | 5 | — | A✓ |
 | 界面装饰 | 5 | — | A✓ A+○ A++○ A+++○ A+4✓ |
-| 倒影 | 3 | — | A✓ A+✓ |
-| 烟火 | 3 | — | A✓ |
+| 水的消费者 | 5 | — | A✓ |
+| 弹道 | 3 | — | A○ A+✓ |
 | 镜头 | 3 | — | A✓ A+✓ |
-| 水的消费者 | 3 | — | A✓ |
 | 建筑纹理 | 3 | — | A✓ A+✓ |
 | 模块约束 | 2 | — | A○ A+✓ A++✓ A+++✓ A+4○ A+5✓ A+6✓ A+7✓ A+8✓ A+9○ |
+| 球面 | 2 | — | A○ A+○ A++✓ A+++✓ |
 | 岩层 | 2 | — | A✓ A+✓ |
-| 球面 | 1 | — | A○ A+○ A++✓ A+++✓ |
-| 弹道 | 1 | — | A○ A+✓ |
 | 火焰 | 1 | — | A✓ A+✓ |
 
 ### 战斗场
 
-入口 `src/world/rea/building-geom.js`、`src/world/rea/mountainSoftField.js`、`src/world/rea/mountainVoxel.js`、`src/world/rea/reaBattleStage.js`；用到 96 个库模块，16 个是旧副本，涉及 13 条能力线。引导：同步 8 · 接入 24 · 补学 0。
+入口 `src/world/rea/building-geom.js`、`src/world/rea/citadelFusion.js`、`src/world/rea/mountainSoftField.js`、`src/world/rea/mountainVoxel.js`、`src/world/rea/reaBattleStage.js`；用到 113 个库模块，10 个是旧副本，涉及 15 条能力线。引导：同步 6 · 接入 27 · 补学 0。
 
 > 对照结论 2026-11-23：vendor 副本只换导航一小组为最新库（逐字拷贝）：world/battle-navigation.js、world/layerednav.js、world/navgraph.js、core/path-samples.js 换新；world/fine-portals.js、world/navmesh-flow.js、core/arch-floor-budget.js 新加。原因：Guide §9 D 组——游戏实际跑的 vendor 副本里没有精细门户（finePortals）、体型重路由（treeTo allow）、连通块统计（layerednav.stats）、脚高（footHeight / surfaceHeight / stairAt），导航能力进不了游戏。core/world.js 没换（最新库只多了 splicedHouses 撤销栈字段，导航不用）；badnorth/battle.js 与 world/traffic.js 没换。默认行为的变化：BattleNavigation 新默认 doorCost 1.35 只作用在洞道/拱下节点（实景采样是实心柱，默认没有这种节点）；换层时瞄准楼梯中线（原来瞄准下一格格心）；贴脚一挪只判终点。finePortals / continuousFlow 默认关，只由战役管线的导航能力按计划打开。回归测试 tests/nav-vendor-swap.test.mjs（旧件快照在 tests/fixtures/vendor-nav-legacy/）。（证据 `TigerMessenger/artifacts/r21-r70-backup/R33/swap-manifest.json`）
 
@@ -543,23 +544,25 @@
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
-| 战斗反馈 | 31 | badnorth/battle-c01.js、badnorth/battle.js、badnorth/landing-plan.js、core/banner.js、ui/game-portrait-c01.js | A✓ |
-| 建筑 | 18 | build/buildings.js、build/splice-polygon-c09.js | A✓ A+✓ A++✓ A+++✓ A+4○ A+5✗ A+6✓ A+7✗ |
-| 地形 | 14 | terrain/shape.js、terrain/terrainmesh.js | A✓ A+✗ A++✓ A+++✓ A+4○ |
-| 导航 | 14 | badnorth/battle-c03.js、world/battle-navigation.js | A✓ A+✓ A++✓ A+++✓ A+4✓ |
+| 战斗反馈 | 34 | badnorth/battle.js、badnorth/landing-plan.js | A✓ |
+| 建筑 | 20 | build/buildings.js | A✓ A+✓ A++✓ A+++✓ A+4○ A+5✗ A+6✓ A+7✓ |
+| 地形 | 15 | terrain/shape.js、terrain/terrainmesh.js | A✓ A+○ A++✗ A+++✓ A+4✓ A+5✓ |
+| 导航 | 15 | world/battle-navigation.js、world/layerednav.js | A✓ A+✓ A++✓ A+++✓ A+4✓ |
 | 光照 | 6 | light/bake.js、world/worldmesh.js | A✓ A+✓ A++✗ A+++○ A+4○ A+5✓ A+6○ |
-| 生物与装饰 | 4 | — | A✓ |
+| 烟火 | 5 | — | A✓ |
+| 生物与装饰 | 5 | — | A✓ |
+| 弹道 | 3 | — | A○ A+✓ |
 | 植被 | 2 | — | A○ A+○ A++○ A+++✓ |
 | 界面装饰 | 2 | — | A✓ A+○ A++○ A+++○ A+4✓ |
 | 网格 | 1 | core/grid.js | A○ A+✗ A++○ A+++✗ A+4✓ A+5✓ |
 | 模块约束 | 1 | — | A○ A+✓ A++✓ A+++✓ A+4○ A+5✓ A+6✗ A+7✓ A+8✓ A+9○ |
-| 弹道 | 1 | core/ballistic-table.js | A○ A+✗ |
-| 配色 | 1 | core/palette.js | A○ A+✗ A++✗ A+++○ |
+| 球面 | 1 | — | A○ A+○ A++○ A+++✓ |
+| 配色 | 1 | — | A○ A+✓ A++✓ A+++○ |
 | 水的消费者 | 1 | — | A✓ |
 
 ### 十二门徒
 
-入口 `src/world/apostlesReacode.js`、`src/world/apostlesTerrain.js`；用到 69 个库模块，11 个是旧副本，涉及 13 条能力线。引导：同步 7 · 接入 35 · 补学 1。
+入口 `src/world/apostlesReacode.js`、`src/world/apostlesTerrain.js`；用到 79 个库模块，6 个是旧副本，涉及 15 条能力线。引导：同步 4 · 接入 38 · 补学 0。
 
 > 对照结论 2026-11-15：同机位对照（无存档的生成岩体）：整套换成最新库后崖壁折面更硬、崖顶多出橙色灌木带，不比认可的现状柔和；再打开缓坡省与连续软坡顶面，台地顶面几乎没有变化，并出现一处半透明破面。结论：直接同步不是改进；地形不柔和的主因是高度场本身（偶数层量化的平顶台地 + 竖直崖），以及地形线的软坡 / 分级平滑在库里也只是部分实现。（证据 `TigerMessenger/artifacts/apostles-soft-terrain-20261115/run-1794746305986`）
 
@@ -567,44 +570,47 @@
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
-| 建筑 | 17 | build/buildings.js、build/splice-polygon-c09.js | A✓ A+✓ A++✓ A+++✓ A+4○ A+5✗ A+6○ A+7✗ |
-| 地形 | 14 | terrain/shape.js、terrain/terrainmesh.js | A✓ A+○ A++✓ A+++✓ A+4○ |
-| 植被 | 11 | life/leaf-impostor.js、life/vegetation.js | A✓ A+✓ A++✓ A+++✓ |
-| 生物与装饰 | 6 | — | A✓ |
-| 光照 | 5 | light/bake.js、world/worldmesh.js | A✓ A+✓ A++✗ A+++○ A+4○ A+5✓ A+6○ |
-| 岸线 | 4 | water/shore.js | A✓ A+✓ A++✗ A+++✗ A+4✓ |
+| 建筑 | 19 | build/buildings.js | A✓ A+✓ A++✓ A+++✓ A+4○ A+5✗ A+6○ A+7✓ |
+| 地形 | 15 | terrain/shape.js、terrain/terrainmesh.js | A✓ A+○ A++○ A+++✓ A+4✓ A+5✓ |
+| 植被 | 11 | — | A✓ A+✓ A++✓ A+++✓ |
+| 生物与装饰 | 7 | — | A✓ |
+| 岸线 | 6 | — | A✓ A+✓ A++✓ A+++✓ A+4✓ |
+| 光照 | 6 | light/bake.js、world/worldmesh.js | A✓ A+✓ A++✓ A+++○ A+4○ A+5✓ A+6○ |
 | 精灵表示 | 4 | — | A○ A+✓ A++✓ A+++✓ A+4✓ |
+| 导航 | 3 | — | A✗ A+○ A++○ A+++✓ A+4○ |
 | 描线与纹理 | 2 | — | A○ A+✓ A++○ A+++○ A+4○ A+5○ |
-| 导航 | 2 | — | A✗ A+○ A++○ A+++✓ A+4○ |
 | 网格 | 1 | core/grid.js | A○ A+✗ A++○ A+++✗ A+4✓ A+5✗ |
 | 模块约束 | 1 | — | A○ A+✓ A++✓ A+++○ A+4○ A+5✓ A+6✗ A+7○ A+8✓ A+9○ |
+| 球面 | 1 | — | A○ A+○ A++✓ A+++✓ |
 | 工具 | 1 | — | A○ A+✓ A++○ A+++○ |
-| 配色 | 1 | core/palette.js | A○ A+✗ A++✗ A+++○ |
+| 配色 | 1 | — | A○ A+✓ A++✓ A+++○ |
+| 战斗反馈 | 1 | — | A○ |
 
 ### 高山圣城
 
-入口 `src/world/citadel/citadelVoxelMountain.js`、`src/world/citadelInkOutline.js`；用到 21 个库模块，4 个是旧副本，涉及 8 条能力线。引导：同步 4 · 接入 34 · 补学 0。
+入口 `src/world/citadel/citadelVoxelMountain.js`、`src/world/citadelInkOutline.js`；用到 23 个库模块，2 个是旧副本，涉及 9 条能力线。引导：同步 2 · 接入 38 · 补学 0。
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
-| 地形 | 9 | terrain/terrainmesh.js | A○ A+○ A++✓ A+++✗ A+4○ |
-| 建筑 | 3 | build/splice-polygon-c09.js | A○ A+○ A++○ A+++○ A+4○ A+5○ A+6○ A+7✗ |
-| 光照 | 2 | — | A✓ A+✗ A++○ A+++○ A+4○ A+5○ A+6○ |
+| 地形 | 9 | terrain/terrainmesh.js | A○ A+○ A++○ A+++✓ A+4✗ A+5✓ |
+| 建筑 | 3 | — | A○ A+○ A++○ A+++○ A+4○ A+5○ A+6○ A+7✓ |
+| 光照 | 2 | — | A✓ A+✓ A++○ A+++○ A+4○ A+5○ A+6○ |
+| 描线与纹理 | 2 | — | A✓ A+○ A++○ A+++○ A+4✓ A+5○ |
 | 植被 | 2 | — | A○ A+○ A++○ A+++✓ |
 | 导航 | 2 | — | A○ A+○ A++○ A+++✓ A+4○ |
 | 网格 | 1 | core/grid.js | A○ A+✗ A++○ A+++✗ A+4✗ A+5✗ |
-| 描线与纹理 | 1 | — | A✓ A+○ A++○ A+++○ A+4✓ A+5○ |
-| 配色 | 1 | core/palette.js | A○ A+✗ A++✗ A+++○ |
+| 球面 | 1 | — | A○ A+○ A++○ A+++✓ |
+| 配色 | 1 | — | A○ A+✓ A++✓ A+++○ |
 
 ### reaGullFlock
 
-入口 `src/world/reaGullFlock.js`；用到 3 个库模块，1 个是旧副本，涉及 3 条能力线。引导：同步 1 · 接入 10 · 补学 0。
+入口 `src/world/reaGullFlock.js`；用到 5 个库模块，0 个是旧副本，涉及 3 条能力线。引导：同步 0 · 接入 11 · 补学 0。
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
+| 生物与装饰 | 3 | — | A✓ |
 | 光照 | 1 | — | A○ A+○ A++✓ A+++○ A+4○ A+5○ A+6○ |
 | 导航 | 1 | — | A○ A+○ A++○ A+++✓ A+4○ |
-| 生物与装饰 | 1 | life/birds.js | A✗ |
 
 ### saihojiClusterPine
 
@@ -614,34 +620,59 @@
 |---|---|---|---|
 | 光照 | 1 | — | A✓ A+○ A++○ A+++○ A+4○ A+5○ A+6○ |
 
-### citadelBattle
+### column-adapter
 
-入口 `src/world/vikings/citadelBattle.js`；用到 1 个库模块，0 个是旧副本，涉及 0 条能力线。引导：同步 0 · 接入 0 · 补学 0。
+入口 `src/procgen/landscape/column-adapter.js`；用到 1 个库模块，0 个是旧副本，涉及 1 条能力线。引导：同步 0 · 接入 4 · 补学 0。
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
+| 导航 | 1 | — | A○ A+○ A++○ A+++✓ A+4○ |
+
+### song-plan
+
+入口 `src/procgen/landscape/song-plan.js`；用到 1 个库模块，0 个是旧副本，涉及 1 条能力线。引导：同步 0 · 接入 7 · 补学 0。
+
+| 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
+|---|---|---|---|
+| 模块约束 | 1 | — | A○ A+✓ A++✓ A+++○ A+4○ A+5✓ A+6○ A+7○ A+8○ A+9○ |
+
+### song-units
+
+入口 `src/procgen/landscape/song-units.js`；用到 1 个库模块，0 个是旧副本，涉及 1 条能力线。引导：同步 0 · 接入 7 · 补学 0。
+
+| 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
+|---|---|---|---|
+| 模块约束 | 1 | — | A○ A+✓ A++✓ A+++○ A+4○ A+5✓ A+6○ A+7○ A+8○ A+9○ |
+
+### citadelBattle
+
+入口 `src/world/vikings/citadelBattle.js`；用到 1 个库模块，0 个是旧副本，涉及 1 条能力线。引导：同步 0 · 接入 6 · 补学 0。
+
+| 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
+|---|---|---|---|
+| 地形 | 1 | — | A○ A+○ A++○ A+++○ A+4○ A+5○ |
 
 ### windBanners
 
-入口 `src/world/windBanners.js`；用到 1 个库模块，1 个是旧副本，涉及 1 条能力线。引导：同步 1 · 接入 0 · 补学 0。
+入口 `src/world/windBanners.js`；用到 1 个库模块，0 个是旧副本，涉及 1 条能力线。引导：同步 0 · 接入 0 · 补学 0。
 
 | 能力线 | 用到模块 | 旧副本 | 各代在场景里的状态（✓一致 ✗旧副本 ○未接 ·无代码） |
 |---|---|---|---|
-| 战斗反馈 | 1 | core/banner.js | A✗ |
+| 战斗反馈 | 1 | — | A✓ |
 
 ## 尚未归线
 
-源码模块 58 个、原版 REACode 文件 145 个没有来源记录，也没有被已归线模块 import。
+源码模块 114 个、原版 REACode 文件 57 个没有来源记录，也没有被已归线模块 import。
 
 <details><summary>源码模块</summary>
 
-`src/build/canal-scene-r56.js` `src/build/scenes-r56.js` `src/build/village.js` `src/build/wfc-bitset.js` `src/capabilities/registry.js` `src/capabilities/verify.js` `src/core/capability-evolution.js` `src/core/capability-lineage.js` `src/core/capability-maturity.js` `src/core/capability-tree.js` `src/core/color-volume-grid.js` `src/core/graph-layout.js` `src/core/sprite-atlas.js` `src/core/story-datum.js` `src/core/swarm-maze.js` `src/core/terrain-burial.js` `src/core/town-graph.js` `src/core/uv-bake.js` `src/core/video-cycle-metrics.js` `src/life/smoke-c01.js` `src/life/sprite-pack-c09.js` `src/light/mega-atlas.js` `src/light/mip-chain.js` `src/light/mip-ground.js` `src/light/texel-owner.js` `src/light/voxel-ao.js` `src/light/voxel-light.js` `src/render/opening-punch.js` `src/sphere/planet-relax-c08.js` `src/sphere/planet-smooth-c08.js` `src/terrain/depfill-grid.js` `src/terrain/edge-square-relax.js` `src/terrain/island-passes.js` `src/terrain/mushroom-c04.js` `src/terrain/overhang-terrain.js` `src/terrain/pipeline-job-worker-c08.js` `src/terrain/river-valley.js` `src/terrain/terrace-field.js` `src/terrain/terrace-ladder.js` `src/terrain/walk-reach.js` `src/tools/comparison-pages.js` `src/tools/mesh-audit.js` `src/tools/obj-parse-c06.js` `src/tools/video-cycle-capture.js` `src/tools/video-cycle-worker.js` `src/ui/capability-evolution.js` `src/ui/capability-lineage.js` `src/ui/capability-map.js` `src/ui/capability-tree.js` `src/ui/code-library-panel.js` `src/ui/comparison-page.js` `src/ui/coverage-progress.js` `src/ui/flow-markers.js` `src/ui/navigation-review.js` `src/ui/passages-review.js` `src/ui/view-combinations.js` `src/world/float-advect-gpu.js` `src/world/float-probe.js`
+`src/badnorth/tri-flow.js` `src/badnorth/voxel-nav.js` `src/build/canal-scene-r56.js` `src/build/lsystem-dragon.js` `src/build/multitile-ao.js` `src/build/pipe-frame.js` `src/build/r57-build-lab.js` `src/build/roof-gable.js` `src/build/scenes-r56.js` `src/build/surfacedeco-api.js` `src/build/village.js` `src/build/wfc-bitset.js` `src/campaign/campaign-map.js` `src/capabilities/r57-build.js` `src/capabilities/r57-grid.js` `src/capabilities/r57-lines.js` `src/capabilities/r57-water-preview.js` `src/capabilities/r57-water.js` `src/capabilities/r58-approxa.js` `src/capabilities/r58-approxb.js` `src/capabilities/r58-c1.js` `src/capabilities/r58-c3.js` `src/capabilities/r58-terra.js` `src/capabilities/r62.js` `src/capabilities/registry.js` `src/capabilities/verify.js` `src/core/capability-evolution.js` `src/core/capability-lineage.js` `src/core/capability-maturity.js` `src/core/capability-tree.js` `src/core/cave-route.js` `src/core/cell-area-relax.js` `src/core/color-gamut.js` `src/core/color-volume-grid.js` `src/core/contrast-cells.js` `src/core/delaunay-2d.js` `src/core/df-grow.js` `src/core/float-precision.js` `src/core/graph-layout.js` `src/core/kite-grid.js` `src/core/mandala.js` `src/core/meshcheck.js` `src/core/mixed-wfc.js` `src/core/object-variety.js` `src/core/palette-ops.js` `src/core/palette15.js` `src/core/quad-tex.js` `src/core/repeat-break.js` `src/core/sprite-atlas.js` `src/core/still-motion.js` `src/core/story-datum.js` `src/core/swarm-maze.js` `src/core/terrain-burial.js` `src/core/town-graph.js` `src/core/video-cycle-metrics.js` `src/core/wall-props.js` `src/life/smoke-c01-motion.js` `src/life/smoke-c01-still.js` `src/life/smoke-c01.js` `src/life/sprite-pack-c09.js` `src/light/lighting-cache.js` `src/light/mega-atlas.js` `src/light/mip-ground.js` `src/light/texel-owner.js` `src/light/voxel-ao.js` `src/light/voxel-light.js` `src/render/opening-punch.js` `src/render/r57-grid-lab.js` `src/sphere/planet-relax-c08.js` `src/sphere/planet-relax-motion.js` `src/sphere/planet-relax-still.js` `src/sphere/planet-smooth-c08.js` `src/terrain/cliff-rock.js` `src/terrain/cliff-tex-shade.js` `src/terrain/depfill-grid.js` `src/terrain/edge-square-relax.js` `src/terrain/island-passes.js` `src/terrain/mesa-classic.js` `src/terrain/mushroom-c04.js` `src/terrain/overhang-terrain.js` `src/terrain/pipeline-job-worker-c08.js` `src/terrain/river-valley.js` `src/terrain/shore-foam.js` `src/terrain/terrace-classic.js` `src/terrain/terrace-field.js` `src/terrain/terrace-ladder.js` `src/terrain/tri-island.js` `src/tools/comparison-pages.js` `src/tools/mesh-audit.js` `src/tools/obj-parse-c06.js` `src/tools/obj-town-export.js` `src/tools/pixprobe-core.js` `src/tools/video-cycle-capture.js` `src/tools/video-cycle-worker.js` `src/ui/capability-evolution.js` `src/ui/capability-lineage.js` `src/ui/capability-map.js` `src/ui/capability-tree.js` `src/ui/code-library-panel.js` `src/ui/comparison-page.js` `src/ui/coverage-progress.js` `src/ui/flow-markers.js` `src/ui/navigation-review.js` `src/ui/part-sprites.js` `src/ui/passages-review.js` `src/ui/pipe-repair-draw.js` `src/ui/portrait-card.js` `src/ui/undo-stack.js` `src/ui/view-combinations.js` `src/water/refl-streak.js` `src/world/float-advect-gpu.js` `src/world/float-gpu-caps.js` `src/world/float-probe.js` `src/world/flow-compare.js`
 
 </details>
 
 <details><summary>原版 REACode 文件</summary>
 
-`ballisticlab.html` `bindchainlab.html` `bloodfieldlab.html` `blotchpaintlab.html` `buildanimlab.html` `candlelab.html` `churchporchlab.html` `cliffrocklab.html` `compare.html` `courtyardlab.html` `darkcontourlab.html` `decalboillab.html` `distcontourlab.html` `engine/hitfxlab.html` `engine/langswitchlab.html` `engine/mandala.html` `engine/mipfilter.html` `engine/multitilelab.html` `engine/portraitlab.html` `engine/skylab.html` `engine/timberlab.html` `engine/undostacklab.html` `engine/voxdebug.html` `fieldstripeslab.html` `game.html` `grassplotlab.html` `groundpatcheslab.html` `italianwireslab.html` `jobclocklab.html` `learn/data.js` `learn/learned.js` `learn/pipeline.js` `learn.html` `learned.html` `lighthousecaplab.html` `lsystemlab.html` `meshmergelab.html` `modulecensuslab.html` `objexportlab.html` `occmasklab.html` `oldclips.html` `orderbadgelab.html` `overview.html` `palette15lab.html` `paletteauthorlab.html` `pipeframelab.html` `pipeline.html` `planetatmolab.html` `quadmclab.html` `quadspherelab.html` `r49lab.html` `rimlinelab.html` `shorefoamlab.html` `shorelab.html` `src/ballisticlut.js` `src/bindchain.js` `src/blooddecal.js` `src/bloodfield.js` `src/buildanim.js` `src/butterflyflock.js` `src/butterflyorbit.js` `src/candleprops.js` `src/cascades.js` `src/churchporch.js` `src/cliffrock.js` `src/clifftexshade.js` `src/courtyard.js` `src/darkcontour.js` `src/decalfield.js` `src/distcontour.js` `src/fieldstripes.js` `src/grassedge.js` `src/grassplot.js` `src/groundpatches.js` `src/hitfx.js` `src/icefringe.js` `src/italianwires.js` `src/jobclock.js` `src/langswitch.js` `src/lightcap.js` `src/lsystem.js` `src/meleeblood.js` `src/meshmerge.js` `src/mipcustom.js` `src/mipfilter.js` `src/modulecensus.js` `src/multitile.js` `src/occmask.js` `src/orderbadge.js` `src/paintblotch.js` `src/palette15.js` `src/paletteauthor.js` `src/partsprites.js` `src/pipeframe.js` `src/planetatmo.js` `src/plazapatch.js` `src/portraitcard.js` `src/quadmc.js` `src/quadsphere.js` `src/rimline.js` `src/roofband3d.js` `src/rooftileband.js` `src/shorefoam.js` `src/skyfilm.js` `src/stilts.js` `src/storydatum.js` `src/terracewall.js` `src/textureslots.js` `src/tideflat.js` `src/timberframe.js` `src/towercrown.js` `src/undostack.js` `src/viewmodes.js` `src/voxdebug.js` `src/waterline.js` `stiltslab.html` `storydatumlab.html` `terracewalllab.html` `textureslotlab.html` `tmp/cap/bsheet.html` `tmp/cap/bsheet2.html` `tools/ab.mjs` `tools/abfresh.mjs` `tools/add.mjs` `tools/batch-ids.mjs` `tools/batch.mjs` `tools/contact-sheet.mjs` `tools/foamline.mjs` `tools/mark.mjs` `tools/measure.html` `tools/measure.mjs` `tools/pixprobe.mjs` `tools/player.html` `tools/posters.mjs` `tools/report.mjs` `tools/scanline.mjs` `tools/shot.mjs` `tools/shotfresh.mjs` `tools/video-frames.mjs` `towercrownlab.html` `Townscaper.html` `vendor/three.module.js` `viewmodeslab.html` `walkreachlab.html` `waterlinelab.html`
+`campaignmaplab.html` `cavepathlab.html` `cliffrocklab.html` `compare.html` `engine/mandala.html` `engine/mesa.js` `engine/mipfilter.html` `engine/multitilelab.html` `engine/navgrid.html` `engine/portraitlab.html` `engine/terrain.js` `engine/triflow.html` `engine/undostacklab.html` `fieldstripeslab.html` `game.html` `gentiminglab.html` `groundpatcheslab.html` `learn/data.js` `learn/learned.js` `learn/pipeline.js` `learn.html` `learned.html` `lsystemlab.html` `mixedwfclab.html` `objexportlab.html` `oldclips.html` `overview.html` `palette15lab.html` `pipeframelab.html` `pipeline.html` `shorefoamlab.html` `src/cliffrock.js` `src/multitile.js` `src/partsprites.js` `src/storydatum.js` `storydatumlab.html` `tmp/cap/bsheet.html` `tmp/cap/bsheet2.html` `tools/ab.mjs` `tools/abfresh.mjs` `tools/add.mjs` `tools/batch-ids.mjs` `tools/batch.mjs` `tools/contact-sheet.mjs` `tools/foamline.mjs` `tools/mark.mjs` `tools/measure.html` `tools/measure.mjs` `tools/pixprobe.mjs` `tools/player.html` `tools/posters.mjs` `tools/report.mjs` `tools/scanline.mjs` `tools/shot.mjs` `tools/shotfresh.mjs` `tools/video-frames.mjs` `vendor/three.module.js`
 
 </details>
 

@@ -47,8 +47,28 @@ export function createMorrisIsland({scene,R=160,obstacles=[],curves=[],near=null
  const railKeepouts=curves.filter(c=>c?.getSpacedPoints).flatMap(c=>c.getSpacedPoints(1200)).map(p=>{const q=p.clone().applyMatrix4(inverse);return{x:q.x,z:q.z,r:4.5,h:p.length()-R-.12};}).filter(s=>Math.hypot(s.x,s.z)<radius+8);
  const oldGroundCache=new Map();
  const originalGround=(x,z,h)=>{if(!sourceSample)return null;const key=x.toFixed(3)+','+z.toFixed(3);if(oldGroundCache.has(key))return oldGroundCache.get(key);const y=Math.sqrt(Math.max(1,(R+(h??.6))**2-x*x-z*z))-R;const r=sourceSample(root.localToWorld(new T.Vector3(x,y,z)));oldGroundCache.set(key,r);return r;};
- const radialHeight=(x,z)=>{if(terrain.isProtected(x,z))return null;const bank=terrain.bankElevation?.(x,z);if(bank!=null)return bank;let h=rawElevation(x,z);if(terrain.inLake(x,z))return h;if(h==null)return null;for(const s of [...keepouts,...railKeepouts]){const d=Math.hypot(x-s.x,z-s.z);if(d<s.r+2){const w=1-T.MathUtils.smoothstep(d,s.r,s.r+2);h=T.MathUtils.lerp(h,Math.min(h,s.h),w);}}
- const u=Math.hypot(x,z)/edge(Math.atan2(z,x));if(u>.98){const r=originalGround(x,z,h);if(Number.isFinite(r))h=T.MathUtils.lerp(h,r-R,T.MathUtils.smoothstep(u,.98,1));}return h;};
+ // Flat lake, curved outer bank. Blend onto the domain over the full
+ // width of the garden instead of dropping the entire rim in its last row.
+ const radialHeight=(x,z)=>{
+   if(terrain.isProtected(x,z))return null;
+   const bank=terrain.bankElevation?.(x,z);if(bank!=null)return bank;
+   const u=Math.hypot(x,z)/edge(Math.atan2(z,x));
+   if(u>1+1e-6)return null;
+   let h=rawElevation(x,z);
+   if(terrain.inLake(x,z))return h;
+   if(u>.76){
+     const r=originalGround(x,z,h);
+     const join=Number.isFinite(r)?r-R:-.75;
+     const high=h??Math.hypot(x,R+3.8,z)-R;
+     h=T.MathUtils.lerp(high,join,T.MathUtils.smoothstep(u,.76,1));
+   }
+   if(h==null)return null;
+   for(const list of [keepouts,railKeepouts])for(const s of list){
+     const d=Math.hypot(x-s.x,z-s.z);
+     if(d<s.r+2)h=T.MathUtils.lerp(Math.min(h,s.h),h,T.MathUtils.smoothstep(d,s.r,s.r+2));
+   }
+   return h;
+ };
  const heightAt=(x,z,h=radialHeight(x,z))=>Math.sqrt(Math.max(1,(R+(h??-.75))**2-x*x-z*z))-R;
  terrain.elevation=radialHeight;terrain.height=heightAt;
  const p=[],colors=[],ix=[],rings=128,segments=320,c1=new T.Color(0x3f5f34),c2=new T.Color(0x8d8b74),col=new T.Color();
@@ -59,9 +79,11 @@ export function createMorrisIsland({scene,R=160,obstacles=[],curves=[],near=null
  terrain.shoreSource=()=>({pos:ground.geometry.attributes.position.array,ix:ground.geometry.index.array,level:terrain.waterY,rings,segments});
  // The sandy S-walk is deliberately open; blooms grow in interlaced bands around it.
  const routePlan=terrain.route,pathDistance=(x,z)=>routePlan.nearest(x,z).distance,pathX=z=>routePlan.points.reduce((p,q)=>Math.abs(q.z-z)<Math.abs(p.z-z)?q:p).x;
+ for(const p of routePlan.points)p.h=radialHeight(p.x,p.z)??p.h;
+ terrain.galleryRoad=routePlan.points;
  const canPlant=(x,z)=>!terrain.isProtected(x,z)&&terrain.onBank(x,z,1.0)&&Math.hypot((x-30)/7,(z-12)/6)>1.12&&!terrain.bridgeSightline(x,z)&&!railKeepouts.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+1)&&!keepouts.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+1)&&(radialHeight(x,z)??99)<45&&Math.abs((radialHeight(x+.6,z)??99)-(radialHeight(x-.6,z)??99))<1.0&&Math.abs((radialHeight(x,z+.6)??99)-(radialHeight(x,z-.6)??99))<1.0&&Math.hypot(x+14,z-5)>12&&!terrain.stream.some(p=>Math.hypot(x-p.x,z-p.z)<3.2);
  const pathP=[],pathI=[],pathC=[],roadCenters=[],across=[-1.6,-.8,0,.8,1.6],sand=new T.Color(0xe2cd98),worn=new T.Color(0xc9b27e),roadColor=new T.Color();
- for(const [rows,isBranch] of [[routePlan.points,false],[routePlan.branch||[],true]]){const base=pathP.length/3;for(let j=0;j<rows.length;j++){const p=rows[j],a=rows[Math.max(0,j-1)],b=rows[Math.min(rows.length-1,j+1)],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,nx=-dz/d,nz=dx/d;for(const side of across){const x=p.x+side*nx,z=p.z+side*nz;pathP.push(x,heightAt(x,z,p.h)+.065-.018*(side/1.6)**2,z);const wear=Math.abs(side)>1.5?.22+.08*Math.sin(p.s*.7):.04+.025*Math.sin(p.s*1.7+side*3);roadColor.copy(sand).lerp(worn,wear);pathC.push(roadColor.r,roadColor.g,roadColor.b);}if(!isBranch)roadCenters.push(new T.Vector3(p.x,heightAt(p.x,p.z,p.h)+.065,p.z));if(j<rows.length-1&&(isBranch||!routePlan.isBridge((p.s+rows[j+1].s)/2)))for(let k=0;k<4;k++){if(terrain.isProtected(p.x,p.z))continue;const n=base+j*5+k;pathI.push(n,n+5,n+1,n+1,n+5,n+6);}}}
+ for(const [rows,isBranch] of [[routePlan.points,false],[routePlan.branch||[],true]]){const base=pathP.length/3;for(let j=0;j<rows.length;j++){const p=rows[j],a=rows[Math.max(0,j-1)],b=rows[Math.min(rows.length-1,j+1)],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,nx=-dz/d,nz=dx/d;for(const side of across){const x=p.x+side*nx,z=p.z+side*nz;pathP.push(x,heightAt(x,z)+.065-.018*(side/1.6)**2,z);const wear=Math.abs(side)>1.5?.22+.08*Math.sin(p.s*.7):.04+.025*Math.sin(p.s*1.7+side*3);roadColor.copy(sand).lerp(worn,wear);pathC.push(roadColor.r,roadColor.g,roadColor.b);}if(!isBranch)roadCenters.push(new T.Vector3(p.x,heightAt(p.x,p.z)+.065,p.z));if(j<rows.length-1&&(isBranch||!routePlan.isBridge((p.s+rows[j+1].s)/2)))for(let k=0;k<4;k++){if(terrain.isProtected(p.x,p.z))continue;const n=base+j*5+k;pathI.push(n,n+5,n+1,n+1,n+5,n+6);}}}
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pathP,3));pg.setAttribute('color',new T.Float32BufferAttribute(pathC,3));pg.setIndex(pathI);pg.computeVertexNormals();const walkMat=styleMat('morris.island.walk','MeshStandardMaterial',{vertexColors:true,roughness:1,side:T.DoubleSide});injectMorrisTerrainSnow(walkMat);const walk=new T.Mesh(pg,walkMat);walk.name='morris-real-switchback-mountain-approach';walk.receiveShadow=true;root.add(walk);
  const gravelPoints=[];for(let j=0;j<routePlan.points.length;j+=9){const p=routePlan.points[j];if(routePlan.isBridge(p.s)||p.s>routePlan.length-8)continue;const q=routePlan.at(p.s+.2);for(const side of[-1,1]){const len=Math.hypot(q.x-p.x,q.z-p.z)||1,x=p.x-(q.z-p.z)/len*side*1.88,z=p.z+(q.x-p.x)/len*side*1.88;if(radialHeight(x,z)!=null)gravelPoints.push([x,z,j]);}}
  const gravel=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),styleMat('morris.island.gravel','MeshStandardMaterial',{color:0xc9bea0,roughness:1}),gravelPoints.length),gd=new T.Object3D();gravel.name='morris-path-scattered-low-shoulder-gravel';gravelPoints.forEach(([x,z,j],k)=>{gd.position.set(x,heightAt(x,z)+.025,z);gd.rotation.set(j,.5*j,j*.2);gd.scale.set(.06+.025*Math.sin(j)**2,.035,.08);gd.updateMatrix();gravel.setMatrixAt(k,gd.matrix);});gravel.computeBoundingSphere();gravel.receiveShadow=true;root.add(gravel);
@@ -84,18 +106,18 @@ export function createMorrisIsland({scene,R=160,obstacles=[],curves=[],near=null
  // Verdure carpet tolerates steeper banks than trees/bouquets: the tapestry target is flowered edge to edge.
  const canCarpet=(x,z)=>!terrain.isProtected(x,z)&&terrain.onBank(x,z,.5)&&Math.hypot((x-30)/7,(z-12)/6)>1.12&&!terrain.bridgeSightline(x,z)&&!railKeepouts.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+1)&&!keepouts.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+1)&&(radialHeight(x,z)??99)<45&&Math.abs((radialHeight(x+.6,z)??99)-(radialHeight(x-.6,z)??99))<2.0&&Math.abs((radialHeight(x,z+.6)??99)-(radialHeight(x,z-.6)??99))<2.0&&Math.hypot(x+14,z-5)>11&&!terrain.stream.some(p=>Math.hypot(x-p.x,z-p.z)<2.4);
  const flora=createMorrisFlora({group:root,heightAt,pathDistance,random,linearScale:radius*1.09/19,canPlant:canCarpet}),horses=[];
- const horseSpots=[[0,0,edge(Math.PI/2)*.955,0]];for(const[i,x0,z0,yaw]of[[1,-38,8,1.1],[2,40,-6,-2.2]]){for(const[dx,dz]of[[0,0],[4,0],[-4,0],[0,4],[0,-4],[6,6],[-6,-6]]){const x=x0+dx,z=z0+dz;if(canPlant(x,z)&&pathDistance(x,z)>4){horseSpots.push([i,x,z,yaw]);break;}}}
+ const horseSpots=[[0,0,edge(Math.PI/2)*.88,0]];for(const[i,x0,z0,yaw]of[[1,-38,8,1.1],[2,40,-6,-2.2]]){for(const[dx,dz]of[[0,0],[4,0],[-4,0],[0,4],[0,-4],[6,6],[-6,-6]]){const x=x0+dx,z=z0+dz;if(canPlant(x,z)&&pathDistance(x,z)>4){horseSpots.push([i,x,z,yaw]);break;}}}
  for(const[i,x,z,yaw]of horseSpots){const horse=createMorrisHorse({coat:[0xe7dec4,0x94633f,0x46372e][i],cloth:[0x1b4f63,0x1b5261,0x8c2a30][i],seed:i});horse.scale.multiplyScalar(.45);horse.position.set(x,heightAt(x,z),z);horse.rotation.y=yaw;root.add(horse);
   // Seat each hoof on the actual authored slope, without tilting the whole horse.
   horse.updateMatrix();
   for(const leg of horse.userData.horse.legs){const foot=new T.Vector3(0,-1.59,.1).add(leg.position).applyMatrix4(horse.matrix);leg.position.y+=(heightAt(foot.x,foot.z)-foot.y)/horse.scale.y;}
   horses.push(horse);}
  const canTree=(x,z)=>terrain.onBank(x,z,2)&&Math.hypot((x-30)/7,(z-12)/6)>1.65&&!terrain.bridgeSightline(x,z)&&radialHeight(x,z)!=null&&pathDistance(x,z)>4&&!railKeepouts.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+3)&&!keepouts.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+3)&&Math.hypot(x+14,z-5)>14&&!terrain.stream.some(p=>Math.hypot(x-p.x,z-p.z)<3.5);
- const bankRoot=new T.Group();root.add(bankRoot);bankRoot.add=function(object){if(object.isGroup){let a=Math.atan2(object.position.z,object.position.x),r=edge(a)*.927;
- // 2026-12-19 山环改造：.927 在山体扇区是陡坡。除保护区外，坡度过陡或高程过高的
+ const bankRoot=new T.Group();root.add(bankRoot);bankRoot.add=function(object){if(object.isGroup){let a=Math.atan2(object.position.z,object.position.x),r=edge(a)*.83;
+ // 2026-12-19 山环改造：.83 在山体扇区是陡坡。除保护区外，坡度过陡或高程过高的
  // 角度同样顺延——树木留在低缓草甸，岩壁留给山石。
  const steep=(x,z)=>{const h=heightAt(x,z);return h>7.5||Math.abs(heightAt(x+1.2,z)-h)>1.4||Math.abs(heightAt(x,z+1.2)-h)>1.4;};
- for(let attempt=0;attempt<64;attempt++){const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!terrain.isProtected(x,z)&&!steep(x,z))break;a+=.1;r=edge(a)*.927;}
+ for(let attempt=0;attempt<64;attempt++){const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!terrain.isProtected(x,z)&&!steep(x,z))break;a+=.1;r=edge(a)*.83;}
  object.position.set(Math.cos(a)*r,heightAt(Math.cos(a)*r,Math.sin(a)*r),Math.sin(a)*r);object.scale.multiplyScalar(.55);}T.Group.prototype.add.call(this,object);return this;};
  const botany=installMorrisBotany({root:bankRoot,heightAt:()=>3.8,pathDistance:()=>99,canPlant:()=>true,canTree:()=>true,outerMeadow:true});
  const unregisterObjects=registerSceneObjects([...botany.trees,...botany.cypresses,...botany.hollyhocks].map(object=>({id:object.userData.authoringId,name:object.userData.authoringName,kind:object.userData.authoringKind,object})));

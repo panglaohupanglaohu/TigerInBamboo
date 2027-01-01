@@ -1,0 +1,17 @@
+{
+  "model": "Glimmer-1.5",
+  "temperature": 0.15,
+  "max_tokens": 4200,
+  "reasoning_effort": "low",
+  "stream": false,
+  "messages": [
+    {
+      "role": "system",
+      "content": "只输出可审查的ES模块源码，禁止命令、联网、外部依赖和解释。"
+    },
+    {
+      "role": "user",
+      "content": "SONG-01 {\"target\": \"TigerMessenger/src/procgen/landscape/song-roof.js\", \"sha256\": null, \"head\": \"6a87723b7032993b4b22ca29e3a321021e1340bb\"} 写 export function hipRoof(T,width,depth,rise,ink) 返回 Three.Group。只做攒尖亭顶，底部檐口中心y=0，四坡从矩形边缘曲线收尖到(0,rise,0)，每坡沿檐口细分12段，进深8段，共用角线高度，角翘0.32米。闭合尖顶不要零面积三角，面朝上，双面着色。瓦顶色ink.tile，沿坡瓦垄和四角脊、檐口封边用ink.edge的方杆合并到一个InstancedMesh，杆必须贴合实际曲面，脊顶小铜宝珠。width/depth为完整尺寸。不要import，限65行。\n"
+    }
+  ]
+}

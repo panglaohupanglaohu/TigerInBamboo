@@ -1,0 +1,40 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "WFCLandBuilder生成阶段证据分类",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 3,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 629,
+  "output": 115,
+  "cost_usd": 7.6e-05,
+  "errors": [],
+  "answered": 3
+ },
+ "decisions": {
+  "30-52": {
+   "choice": "grid",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "57-70": {
+   "choice": "shape",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "100-109": {
+   "choice": "wfc",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

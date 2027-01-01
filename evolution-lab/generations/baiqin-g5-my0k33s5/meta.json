@@ -1,0 +1,128 @@
+{
+  "genId": "baiqin-g5-my0k33s5",
+  "assetId": "baiqin",
+  "issueId": "baiqin-3",
+  "gen": 5,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T19:59:06.725Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T19:59:06.726Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T19:59:06.727Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-23T19:59:06.727Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T20:00:44.286Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T20:00:44.307Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T20:00:44.309Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 97557,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1631,
+        "prompt_tokens": 6685,
+        "total_tokens": 8316,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/songBirds.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/songBirds.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 4197,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 在 songBirds.js 顶部新增 SONGBIRD_MICRO_ALIVE 开关，默认开启。\n2. 停栖/石面鸟用阶梯目标+快速 smoothstep 插值替代连续正弦转头，模拟快转顿停。\n3. 按周期索引叠加偶发侧头倾听与轻微点头，不改 PLUM_SCALE、栖位与飞行逻辑。\n4. 飞行时清零侧倾，避免残留姿态；翅膀折叠状态不做不可见改动。\n5. 回滚：把 SONGBIRD_MICRO_ALIVE 改为 false，恢复原有头部正弦行为。\n<<<PATCH>>> frontend/js/songBirds.js\n<<<SEARCH>>>\nexport const PLUM_SCALE=true;\n<<<REPLACE>>>\nexport const PLUM_SCALE=true;\nconst SONGBIRD_MICRO_ALIVE=true; // 回滚：改为 false 恢复原连续正弦头部动作\n<<<END>>>\n<<<PATCH>>> frontend/js/songBirds.js\n<<<SEARCH>>>\n    if(!u&&pose==='call')b.chest.rotation.x=-.29-.15*pulse;\n    const stretch=pose==='stretch'&&!u?Math.max(0,Math.sin(t*.87))**2:0;\n<<<REPLACE>>>\n    if(!u&&pose==='call')b.chest.rotation.x=-.29-.15*pulse;\n    if(SONGBIRD_MICRO_ALIVE&&!flight&&!u){\n      const cycle=2.4+.7*Math.sin(phase*1.7);\n      const ct=(t+phase*1.31)/cycle,idx=Math.floor(ct),frac=ct-idx;\n      const k=T.MathUtils.smoothstep(frac,0,.14);\n      const pick=n=>(((n*37+Math.floor(phase*13))%5)-2)*.52;\n      head.rotation.y+= (pick(idx-1)+(pick(idx)-pick(idx-1))*k)*.85;\n      head.rotation.z=(idx%4===0?.38:idx%4===2?-.22:0)*k;\n      head.rotation.x+=(idx%3===0?.12:0)*k;\n      b.chest.rotation.x+=.03*Math.sin(t*1.53+phase)*(1-k*.5);\n    }else if(flight)head.rotation.z=0;\n    const stretch=pose==='stretch'&&!u?Math.max(0,Math.sin(t*.87))**2:0;\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/songBirds.js"
+  ],
+  "diff": "--- a/frontend/js/songBirds.js\n+++ b/frontend/js/songBirds.js\n@@ -8,6 +8,7 @@\n import {crane} from \"./aviary/crane.js\";\n import {bird} from \"./aviary/legacy.js\";\n export const PLUM_SCALE=true;\n+const SONGBIRD_MICRO_ALIVE=true; // 回滚：改为 false 恢复原连续正弦头部动作\n // 目标体长 / 当前体长（当前含 1.55 倍）。花径 0.072m。\n const PLUM_BIRD_K={hwamei:2.1,whiteeye:3.10,willow:3.29,redcap:3.09,leaf:2.88,brow:2.63,rose:2.47,tit:2.51,sparrow:2.39,streak:2.34,\n  wax:2.04,creek:2.03,rock:1.80,myna:2.48,dove:2.06,collar:2.16,cheek:2.09,black:2.22,blue:2.04};\n@@ -110,6 +111,16 @@\n     if(!u&&pose==='watch'){b.chest.rotation.x=-.54;head.rotation.x=.24+.1*Math.sin(t)}\n     if(!u&&pose==='rest'){b.chest.rotation.x=.08;head.rotation.y=.23*Math.sin(t*.8)}\n     if(!u&&pose==='call')b.chest.rotation.x=-.29-.15*pulse;\n+    if(SONGBIRD_MICRO_ALIVE&&!flight&&!u){\n+      const cycle=2.4+.7*Math.sin(phase*1.7);\n+      const ct=(t+phase*1.31)/cycle,idx=Math.floor(ct),frac=ct-idx;\n+      const k=T.MathUtils.smoothstep(frac,0,.14);\n+      const pick=n=>(((n*37+Math.floor(phase*13))%5)-2)*.52;\n+      head.rotation.y+= (pick(idx-1)+(pick(idx)-pick(idx-1))*k)*.85;\n+      head.rotation.z=(idx%4===0?.38:idx%4===2?-.22:0)*k;\n+      head.rotation.x+=(idx%3===0?.12:0)*k;\n+      b.chest.rotation.x+=.03*Math.sin(t*1.53+phase)*(1-k*.5);\n+    }else if(flight)head.rotation.z=0;\n     const stretch=pose==='stretch'&&!u?Math.max(0,Math.sin(t*.87))**2:0;\n     for(const {pivot,fold,tip,s} of wings){\n       if(stretch>.02&&s===1){\n",
+  "summary": "PLAN:\n1. 在 songBirds.js 顶部新增 SONGBIRD_MICRO_ALIVE 开关，默认开启。\n2. 停栖/石面鸟用阶梯目标+快速 smoothstep 插值替代连续正弦转头，模拟快转顿停。\n3. 按周期索引叠加偶发侧头倾听与轻微点头，不改 PLUM_SCALE、栖位与飞行逻辑。\n4. 飞行时清零侧倾，避免残留姿态；翅膀折叠状态不做不可见改动。\n5. 回滚：把 SONGBIRD_MICRO_ALIVE 改为 false，恢复原有头部正弦行为。",
+  "issue": {
+    "id": "baiqin-3",
+    "dimension": "behavior",
+    "title": "枝头停栖群鸟的头部转动与呼吸起伏节律单一，缺少间歇性理羽、歪头张望与尾羽轻颤",
+    "evidence": {
+      "file": "frontend/js/songBirds.js",
+      "function": "SongBirds.update",
+      "quote": "head.rotation.y=flight?0:preen*2.23+.42*Math.sin(t*1.9+Math.sin(t*2.9));"
+    },
+    "why_wrong": "当前停栖鸟的头部与身体动作以连续低频正弦为主，缺少真实雀类典型的「快转-顿停-歪头观察-尾羽轻弹」节律，群鸟在梅枝与石面上显得略机械。",
+    "goal": "为停栖与石面觅食群鸟加入快转顿停的机警转头、偶尔侧头倾听与尾羽轻颤微动作，严格保留 PLUM_SCALE 梅花缩放与石面斜坡落点。",
+    "change": {
+      "file": "frontend/js/songBirds.js",
+      "function": "SongBirds.update",
+      "approach": "1) 新增回滚开关 const SONGBIRD_MICRO_ALIVE = true;。2) 用阶梯平滑插值模拟雀鸟机警快转与停顿，叠加轻微尾羽/翼尖弹动，绝对不改 PLUM_SCALE 与栖位坐标。"
+    },
+    "visible_effect": "近景里停在梅枝和石面上的群鸟灵动自然，有真实雀鸟的顿停张望神态。",
+    "priority": 3,
+    "risk": "低。纯动画层微调，不改 PLUM_SCALE 与落点。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/baiqin-g5-my0k33s5/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T19:59:06.725Z",
+  "finishedAt": "2026-12-23T20:00:44.309Z",
+  "reading": [
+    {
+      "path": "frontend/js/songBirds.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 7117
+    },
+    {
+      "path": "frontend/js/aviary/legacy.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4708
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/songBirds.js",
+      "added": 11,
+      "removed": 0,
+      "newFile": false
+    }
+  ]
+}

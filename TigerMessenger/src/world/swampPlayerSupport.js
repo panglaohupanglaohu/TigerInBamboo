@@ -39,3 +39,9 @@ export function sampleSwampRimGround(zone,position){
   const height=position.length()-radius;
   return height>=-.35&&height<=3.5?radius:null;
 }
+
+// The bank crosses the descent. Check the whole walk network first so the
+// step below cannot steal support. Keep the longer stair-only fall probe.
+export function sampleSwampWalkGround(zone, position) {
+  return sampleSwampAuthoredGround(zone, position) ?? sampleSwampStairGround(zone, position);
+}

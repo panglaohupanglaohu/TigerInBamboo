@@ -351,8 +351,12 @@ export class PheasantFlock {
     return { ok: true, n, where: hen.pos.clone() };
   }
   immigrateIfNeeded(tigerPos) {
-    if (this.alive.length >= 2) return 0;
-    const need = 2 - this.alive.length;
+    // 族群未绝但已无鸡可猎（须留一对保种，成鸡不足三只即断档）：林外的成年锦鸡飞来占位，
+    // 否则虎捕过两三只以后就再也等不到猎物。每次决策至多迁入一只。
+    // 只看硬上限而不看容纳量：雏鸡会长成并占满容纳量，那段时间成鸡不足，虎仍需有成年猎物。
+    const refill = this.alive.length >= 2 && this.huntable().length === 0 && this.alive.length < this.cap;
+    if (this.alive.length >= 2 && !refill) return 0;
+    const need = refill ? 1 : 2 - this.alive.length;
     for (let i = 0; i < need; i++) {
       const spot = randomPheasantSpot({ avoid: tigerPos, minStreamDistance: 8 });
       const perch = randomPheasantPerchSpot(spot, { minStreamDistance: 8 });

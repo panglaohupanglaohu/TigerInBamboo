@@ -84,7 +84,10 @@ test('water mesh local yaw is respected and nonhorizontal water fails closed',()
 test('production V2 factory installs the water shore by default before Greg layers',()=>{
  location.search='';const w=createMoebiusSwampPlacement({scale:.5,seed:7711}),s=w.userData.inner;
  assert.equal(s.userData.swampWaterShore?.ok,true);assert.equal(s.userData.swampWaterShore.waterY,25);
- assert.ok(s.userData.gregSpatialPlan&&s.userData.gregLakeVisuals);assert.equal(s.userData.tigerWalkSurfaces.length,8);
+ assert.ok(s.userData.gregSpatialPlan&&s.userData.gregLakeVisuals);const opposite=s.userData.oppositeLanding.surfaces;
+ assert.equal(opposite.length,18);
+ assert.equal(s.userData.tigerWalkSurfaces.filter(t=>!opposite.includes(t)).length,8);
+ assert.ok(opposite.every(t=>s.userData.tigerWalkSurfaces.includes(t)));
  assert.equal(s.getObjectByName('swamp-real-wet-shore').parent,s.getObjectByName('swamp-underground-waterline'));
 });
 

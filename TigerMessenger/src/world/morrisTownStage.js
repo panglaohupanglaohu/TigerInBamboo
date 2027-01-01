@@ -12,7 +12,7 @@
 // Vendor files are used unchanged (src/vendor/townscaper-rea-refactoring).
 import * as THREE from 'three';
 import {styleMat} from '../style/materials.js';
-import {WorldMesh} from '../vendor/townscaper-rea-refactoring/src/world/worldmesh.js';
+import {CityWorldMesh as WorldMesh} from '../vendor/apostle-cities.js';
 import {buildShore,makeSkirtMaterial,makeWaveMaterial} from '../vendor/townscaper-rea-refactoring/src/water/shore.js';
 import {OutlineLayers} from '../vendor/townscaper-rea-refactoring/src/world/outline.js';
 import {Birds} from '../vendor/townscaper-rea-refactoring/src/life/birds.js';
@@ -51,9 +51,17 @@ export class MorrisTownStage{
   this.scene.add(this.ambient,this.hemi,sun,sun.target,this.fill);
   // water (view.js #setupWater) on the lake footprint instead of a 400x400 plane
   const uniforms={uTime:{value:0},uShallow:{value:new THREE.Color('#5f9fa8')},uDeep:{value:new THREE.Color('#4f8f99')},uSky:{value:new THREE.Color('#78b1b8')}};this.waterUniforms=uniforms;
+  // Resolve mirrored geometry against its own depth, then composite only on
+  // the visible lake. Main-scene depth would clip it against the lake bed.
+  this.mirrorTarget=new THREE.WebGLRenderTarget(1,1);
+  this.mirrorScene=new THREE.Scene();
+  this.mirrorSize=new THREE.Vector2();
+  uniforms.uMirror={value:this.mirrorTarget.texture};
+  uniforms.uResolution={value:this.mirrorSize};
+  uniforms.uReflect={value:1};
   this.water=new THREE.Mesh(waterGeometry,new THREE.ShaderMaterial({uniforms,depthWrite:false,side:THREE.DoubleSide,
    vertexShader:'varying vec3 vWorld;\nvoid main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-   fragmentShader:'uniform float uTime;uniform vec3 uShallow;uniform vec3 uDeep;uniform vec3 uSky;varying vec3 vWorld;\nvoid main(){vec2 p=vWorld.xz;float n=sin(p.x*0.35+uTime*0.21)*sin(p.y*0.29-uTime*0.17)+0.5*sin((p.x-p.y)*0.8+uTime*0.37);vec3 col=mix(uDeep,uShallow,0.55+0.08*n);float far=smoothstep(25.0,140.0,length(vWorld.xz-cameraPosition.xz));col=mix(col,uSky,far);gl_FragColor=vec4(col,1.0);\n#include <colorspace_fragment>\n}'}));
+   fragmentShader:'uniform sampler2D uMirror;uniform vec2 uResolution;uniform float uReflect;uniform float uTime;uniform vec3 uShallow;uniform vec3 uDeep;uniform vec3 uSky;varying vec3 vWorld;\nvoid main(){vec2 p=vWorld.xz;float n=sin(p.x*0.35+uTime*0.21)*sin(p.y*0.29-uTime*0.17)+0.5*sin((p.x-p.y)*0.8+uTime*0.37);vec3 col=mix(uDeep,uShallow,0.55+0.08*n);float far=smoothstep(25.0,140.0,length(vWorld.xz-cameraPosition.xz));col=mix(col,uSky,far);vec2 uv=gl_FragCoord.xy/uResolution;uv.x+=0.0014*sin(p.y*18.0+uTime*2.0+n);vec4 refl=texture2D(uMirror,uv);col=mix(col,refl.rgb,uReflect*refl.a);gl_FragColor=vec4(col,1.0);\n#include <colorspace_fragment>\n}'}));
   this.water.name='morris-reacode-lake-water';this.water.renderOrder=-2;this.scene.add(this.water);
   this.shadowCatcher=new THREE.Mesh(waterGeometry.clone(),new THREE.ShadowMaterial({opacity:.2,depthWrite:false,side:THREE.DoubleSide}));this.shadowCatcher.position.y=.002;this.shadowCatcher.receiveShadow=true;this.shadowCatcher.renderOrder=4;this.scene.add(this.shadowCatcher);
   // world mesh + material (view.js constructor)
@@ -84,10 +92,10 @@ export class MorrisTownStage{
   if(this.winter){this.atmosphere.showSnow=true;this.atmosphere.showFog=true;this.debugState.snow=true;this.debugState.fog=true;this.debugState.clouds=true;this.debugState.moody=true;}
   // Clip reflected submerged foundations at lake level. Otherwise the mirrored
   // apron rises above the street and paints over its snow (even alpha > 1).
-  this.reflectMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexColors:true,uniforms:{uTime:this.waterUniforms.uTime,uWater:this.waterUniforms.uShallow,uNight:this.nightUniform,uSnow:this.snowUniform},
+  this.reflectMaterial=new THREE.ShaderMaterial({transparent:false,depthWrite:true,vertexColors:true,uniforms:{uTime:this.waterUniforms.uTime,uWater:this.waterUniforms.uShallow,uNight:this.nightUniform,uSnow:this.snowUniform},
    vertexShader:'uniform float uTime;\nuniform float uSnow;\nattribute float aGlow;\nvarying vec3 vCol;\nvarying float vDepth;\nvarying float vGlow;\nvoid main(){vec4 w=modelMatrix*vec4(position,1.0);vDepth=-w.y;w.x+=sin(w.y*9.0+uTime*1.3+w.z*0.7)*0.018*vDepth;w.z+=cos(w.y*7.0-uTime*1.1+w.x*0.5)*0.012*vDepth;vCol=mix(color,vec3(0.93,0.95,0.98),clamp(uSnow,0.0,1.0)*smoothstep(0.35,0.7,normal.y));vGlow=aGlow;gl_Position=projectionMatrix*viewMatrix*w;}',
-   fragmentShader:'uniform vec3 uWater;\nuniform float uNight;\nvarying vec3 vCol;\nvarying float vDepth;\nvarying float vGlow;\nvoid main(){if(vDepth<0.0)discard;vec3 mid=mix(uWater,vCol*1.25+0.04,0.5);mid+=vec3(1.0,0.7,0.3)*vGlow*uNight*0.6;float fade=exp(-vDepth*0.9);gl_FragColor=vec4(mid,0.82*fade);\n#include <colorspace_fragment>\n}'});
-  this.reflection=new THREE.Mesh(this.worldMesh.geometry,this.reflectMaterial);this.reflection.scale.y=-1;this.reflection.renderOrder=1;this.scene.add(this.reflection);
+   fragmentShader:'uniform vec3 uWater;\nuniform float uNight;\nvarying vec3 vCol;\nvarying float vDepth;\nvarying float vGlow;\nvoid main(){if(vDepth<0.0)discard;vec3 mid=mix(uWater,vCol*1.36+0.026,0.89);mid+=vec3(1.0,0.7,0.3)*vGlow*uNight*0.6;float fade=exp(-vDepth*0.29);gl_FragColor=vec4(mid,0.82*fade);\n#include <colorspace_fragment>\n}'});
+  this.reflection=new THREE.Mesh(this.worldMesh.geometry,this.reflectMaterial);this.reflection.scale.y=-1;this.reflection.renderOrder=1;this.mirrorScene.add(this.reflection);
   this.skirtMaterial=makeSkirtMaterial(new THREE.Color('#9fd0d3'));this.skirtMaterial.uniforms.uTime=this.waterUniforms.uTime;this.skirt=new THREE.Mesh(new THREE.BufferGeometry(),this.skirtMaterial);this.skirt.renderOrder=2;this.scene.add(this.skirt);
   this.waveMaterial=makeWaveMaterial();this.waveMaterial.uniforms.uTime=this.waterUniforms.uTime;this.waves=new THREE.Mesh(new THREE.BufferGeometry(),this.waveMaterial);this.waves.renderOrder=3;this.waves.frustumCulled=false;this.scene.add(this.waves);
   // hover quad + learning overlays (view.js #setupHover / #setupDebug)
@@ -151,6 +159,24 @@ export class MorrisTownStage{
   this.outline.update(renderer,proxy,this.sunDir);
   const prev={autoClear:renderer.autoClear,tone:renderer.toneMapping,exposure:renderer.toneMappingExposure,space:renderer.outputColorSpace,shadows:renderer.shadowMap.enabled};
   renderer.autoClear=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=this.exposure;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;
-  try{renderer.render(this.scene,proxy);}finally{renderer.autoClear=prev.autoClear;renderer.toneMapping=prev.tone;renderer.toneMappingExposure=prev.exposure;renderer.outputColorSpace=prev.space;renderer.shadowMap.enabled=prev.shadows;}}
- dispose(){clearTimeout(this.birdTimer);this.birds.dispose?.();const gs=new Set(),ms=new Set();this.scene.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>ms.add(m));});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());this.sun.shadow.dispose?.();}
+  try{
+   const rt=renderer.getRenderTarget();
+   if(rt)this.mirrorSize.set(rt.width,rt.height);
+   else renderer.getDrawingBufferSize(this.mirrorSize);
+   this.waterUniforms.uReflect.value=this.reflection.visible?1:0;
+   if(this.reflection.visible){
+    const clear=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();
+    const target=this.mirrorTarget;
+    target.setSize(Math.max(1,this.mirrorSize.x>>1),Math.max(1,this.mirrorSize.y>>1));
+    try{
+     renderer.setRenderTarget(target);
+     renderer.setClearColor(0,0);renderer.clear();
+     renderer.render(this.mirrorScene,proxy);
+    }finally{
+     renderer.setRenderTarget(rt);renderer.setClearColor(clear,alpha);
+    }
+   }
+   renderer.render(this.scene,proxy);
+  }finally{renderer.autoClear=prev.autoClear;renderer.toneMapping=prev.tone;renderer.toneMappingExposure=prev.exposure;renderer.outputColorSpace=prev.space;renderer.shadowMap.enabled=prev.shadows;}}
+ dispose(){this.mirrorTarget.dispose();this.reflectMaterial.dispose();clearTimeout(this.birdTimer);this.birds.dispose?.();const gs=new Set(),ms=new Set();this.scene.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>ms.add(m));});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());this.sun.shadow.dispose?.();}
 }

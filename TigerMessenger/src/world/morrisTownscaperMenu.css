@@ -206,3 +206,6 @@
 #morris-townscaper-hud.native-build-target #morris-town-topright,
 #morris-townscaper-hud.native-build-target #learnpanel{display:none!important}
 #build-save-scene{margin:5px 0;padding:6px 10px;border:1px solid #9db8b0;border-radius:6px;background:#eef5ec;color:#25483e;cursor:pointer}
+#morris-townscaper-hud #morris-town-tools.city-tools{max-width:calc(100vw - 200px);flex-wrap:wrap;gap:4px}
+#morris-townscaper-hud #morris-town-tools.city-tools .tool{width:auto;min-width:32px;height:32px;padding:4px 7px;font:600 13px system-ui;white-space:nowrap}
+@media(max-width:680px){#morris-townscaper-hud #morris-town-tools.city-tools{left:6px;max-width:calc(100vw - 12px)}}

@@ -26,24 +26,25 @@ export function installCrystalLakeV10({scene,city,swamp}){
   vec2 q=lake;float rim=min(min(q.x+32.2,117.6-q.x),min(q.y+67.2,84.-q.y));
   float alpha=smoothstep(0.,7.,rim)*smoothstep(20.8,22.5,bowl);if(alpha<.005)discard;
   // Multi-direction waves perturb waveA continuous normal, not waveA striped color mask.
-  float waveA=dot(q,vec2(.64,.77))*.48+time*.48;
-  float waveB=dot(q,vec2(-.91,.41))*.83-time*.62;
-  float waveC=dot(q,vec2(.22,-.98))*1.57+time*.83;
-  vec2 slope=.10*cos(waveA)*vec2(.64,.77)+.065*cos(waveB)*vec2(-.91,.41)+.025*cos(waveC)*vec2(.22,-.98);
-  float detail=1.-smoothstep(.7,2.,length(fwidth(q)));
-  vec3 n=normalize(vec3(slope.x*detail,1.,slope.y*detail));
+  vec2 drift=q+vec2(sin(q.y*.49+time*.21),sin(q.x*.38-time*.17))*.41;
+  float waveA=dot(drift,vec2(.8,3.6))+time*.74;
+  float waveB=dot(drift,vec2(-1.23,5.27))-time*.83;
+  float waveC=dot(drift,vec2(2.35,8.1))+time*1.13;
+  float detail=1.-smoothstep(.28,1.2,length(fwidth(q)));
+  float ripple=(sin(waveA)+.6*sin(waveB)+.24*sin(waveC))*detail;
   vec2 toward=eye-q;
-  vec3 view=normalize(vec3(toward.x,max(3.,eyeHeight),toward.y));
-  float fresnel=.025+.58*pow(1.-max(0.,dot(n,view)),4.);
-  float swell=.5+.25*sin(waveA)*sin(waveB)+.12*sin(waveC);
-  vec3 color=mix(vec3(.035,.25,.46),vec3(.09,.40,.54),swell);
+  float grazing=1.-normalize(vec3(toward.x,max(3.,eyeHeight),toward.y)).y;
+  float depth=.52+.21*sin(q.x*.14+sin(q.y*.16))+.08*ripple;
+  vec3 color=mix(vec3(.052,.30,.38),vec3(.145,.47,.49),depth);
   float shallows=0.;
-  for(int i=0;i<12;i++)shallows=max(shallows,1.-smoothstep(4.,12.,length(q-towers[i].xy)));
-  color=mix(color,vec3(.20,.51,.55),shallows*.4);
-  color=mix(color,vec3(.42,.65,.73),fresnel);
-  vec3 halfLight=normalize(view+normalize(vec3(-.35,.82,.43)));
-  float sheen=pow(max(0.,dot(n,halfLight)),90.)*detail;
-  color+=vec3(.20,.24,.22)*sheen*.30;
+  for(int i=0;i<12;i++){
+    float bank=length(q-towers[i].xy)+ripple*.21;
+    shallows=max(shallows,1.-smoothstep(3.,11.,bank));
+  }
+  color=mix(color,vec3(.35,.65,.56),shallows*.74);
+  color=mix(color,vec3(.49,.70,.75),grazing*grazing*.53);
+  float glint=smoothstep(1.35,1.71,ripple)*smoothstep(.1,.9,sin(q.x*.65+q.y*.33+time*.12));
+  color+=vec3(.36,.37,.28)*glint;
   gl_FragColor=vec4(color,alpha*.97);
  }`});
  const lake=new THREE.Mesh(geometry,material);lake.name='crystal-v10-lake';lake.renderOrder=4;lake.frustumCulled=false;

@@ -1,0 +1,61 @@
+#shore-live .trail-actions > :not([hidden]) {
+  flex-shrink: 1;
+  min-width: 0;
+}
+#shore-live .trail-actions > button:not([hidden]),
+#shore-live .trail-actions > a:not([hidden]) {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex: 0 1 auto;
+}
+#shore-live .trail-actions > span:not([hidden]) {
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#shore-live .trail-actions > :last-child:not([hidden]) {
+  order: -1;
+  margin-left: auto;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+#shore-live .trail-actions > span:not([hidden]) {
+  order: 10;
+  flex: 1 1 100%;
+  flex-basis: 100%;
+}
+@media (max-width: 900px) {
+  #shore-live .trail-actions {
+    max-height: 35dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  #shore-live .trail-actions > button:not([hidden]),
+  #shore-live .trail-actions > a:not([hidden]) {
+    min-height: 36px;
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+  #shore-live .trail-actions > :last-child:not([hidden]) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    order: -1;
+    margin-left: auto;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+  }
+  #shore-live .trail-actions > span:not([hidden]) {
+    order: 10;
+    flex: 1 1 100%;
+    flex-basis: 100%;
+  }
+}

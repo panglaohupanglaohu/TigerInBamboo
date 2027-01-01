@@ -1,0 +1,10 @@
+from pathlib import Path
+p=Path('../../src/story/rescueState.js')
+s=p.read_text().replace('export function advanceRescue',Path('range2.txt').read_text()+'\nexport function advanceRescue').replace(' || !Number.isFinite(distance) || distance < 0','').replace('  const maxDistance = riding ? 60 : 9;\n  if (distance > maxDistance)', '  if (!canReachRescueTarget(distance, riding))')
+p.write_text(s)
+p=Path('../../src/story/rescueCampaign.js')
+s=p.read_text().replace('restoreRescueState, advanceRescue','restoreRescueState, advanceRescue, canReachRescueTarget').replace('；狐狸章节仍在地面才可触发。','，距离与主线按钮一致。').replace('if (!pos || pos.distanceTo(player.position) > 60) return false;\n    return true;', 'return !!pos && canReachRescueTarget(pos.distanceTo(player.position), isRiding());').replace("distance > 9 || (isRiding() && !['tiger', 'citadel'].includes(ch.target))","!canReachRescueTarget(distance, isRiding())")
+p.write_text(s)
+p=Path('../../src/ui/hud.js')
+s=p.read_text().replace('  let saved = false;\n  try {\n    saved = localStorage.getItem(QUEST_COLLAPSE_KEY) === "1";','  // Keep the main story visible on first entry, respecting existing choices.\n  let saved = !!document.getElementById("rescue-campaign");\n  try {\n    const preference = localStorage.getItem(QUEST_COLLAPSE_KEY);\n    if (preference !== null) saved = preference === "1";')
+p.write_text(s)

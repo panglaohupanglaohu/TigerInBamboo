@@ -36,9 +36,9 @@ export function classifyCourtyards(world, {tops=Int32Array.from(world.cells,c=>w
         if(!nb){ if(quayWalls)quaySealed++; else openings.push({cell:c.id,edge:i,reason:'grid-boundary'}); continue; }
         if(ground(nb)){if(!seen[nb.id]){seen[nb.id]=1;stack.push(nb);}continue;}
         if(quayWalls&&tops[nb.id]===0){quaySealed++;continue;}   // 水侧 = 码头护墙
-        if(!world.isSolid(nb,2)){
+        if(!world.isSolid(nb,2)||world.deckAt?.(nb,2)==='arcade'){
           const top=tops[nb.id],openLayers=[];
-          for(let lv=2;lv<=Math.max(top,2);lv++)if(!world.isSolid(nb,lv))openLayers.push(lv);
+          for(let lv=2;lv<=Math.max(top,2);lv++)if(!world.isSolid(nb,lv)||world.deckAt?.(nb,lv)==='arcade')openLayers.push(lv);
           const bridge=top>2;   // 缺口上方还有实心（桥/悬空屋顶跨过）：跨过去但不封院
           openings.push({cell:c.id,neighbor:nb.id,edge:i,reason:bridge?'wall-layer-gap':'ground-opening',openLayers,bridge});
         }

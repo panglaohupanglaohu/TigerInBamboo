@@ -26,7 +26,8 @@ export function installSwampOppositeLanding(swamp,{angle=.5+Math.PI}={}){
   // Subtract a vertical radial corridor, not triangles selected by their centroids.
   // Faceted/jittered upper triangles can straddle the stair even with centroids far away.
   const halfWidth=3.3,localPoint=v=>new THREE.Vector3(...v.position).applyMatrix4(wall.matrix);
-  const planes=[v=>localPoint(v).y-24.6,v=>localPoint(v).dot(forward),v=>localPoint(v).dot(lateral)+halfWidth,v=>halfWidth-localPoint(v).dot(lateral)];
+  // Cut above the waterline and below the first tread, keeping the wet rim continuous.
+  const planes=[v=>localPoint(v).y-25.04,v=>localPoint(v).dot(forward),v=>localPoint(v).dot(lateral)+halfWidth,v=>halfWidth-localPoint(v).dot(lateral)];
   const interpolate=(u,v,t)=>Object.fromEntries(attributes.map(([name])=>[name,u[name].map((n,j)=>n+(v[name][j]-n)*t)]));
   const clip=(polygon,distance,keepInside)=>{
    const result=[];for(let k=0;k<polygon.length;k++){const u=polygon[k],v=polygon[(k+1)%polygon.length],du=distance(u),dv=distance(v),inside=keepInside?du>=0:du<=0,nextInside=keepInside?dv>=0:dv<=0;

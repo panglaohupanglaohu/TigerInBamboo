@@ -1,0 +1,19 @@
+{
+  "model": "qwen4-35b-a3b-ultra",
+  "messages": [
+    {
+      "role": "system",
+      "content": "仅输出完整ES模块源码，不要围栏解释。无副作用，无外部依赖，无命令，禁止联网。"
+    },
+    {
+      "role": "user",
+      "content": "GROW-CA-01 {'head': '6a87723b7032993b4b22ca29e3a321021e1340bb', 'target': 'TigerMessenger/src/procgen/landscape/succession.js', 'hash': None} 写一个函数 export function growEdges(neighbors, seed, eligible, rounds=2)，用于林缘/聚落等可复用元胞生长。三个长度相同非空普通数组，neighbors[i]为合法无重复无自环整数索引数组，seed和eligible元素为0或1。参数全部严格校验，无效抛错。rounds为0到32整数。初态seed复制，与eligible逐位与，之后每轮同步更新，已有细胞保留，空位若eligible且有至少2个活邻居则变活。返回普通0/1数组，不改输入。30行以内。"
+    }
+  ],
+  "temperature": 0,
+  "max_tokens": 1800,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": false
+  }
+}

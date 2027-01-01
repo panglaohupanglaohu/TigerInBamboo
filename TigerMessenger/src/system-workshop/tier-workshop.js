@@ -1,3 +1,4 @@
+import {layerKey,readLayer} from './scene-loadout.js';
 /**
  * tier-workshop.js — 一层工坊的通用界面：管线泳道（代码能力 + 目录占位）+ super agent 面板 + 节点详情。
  * 球系统工坊、物件工坊都用它；层的差异由 agent hooks 与 preview 组件提供。
@@ -14,8 +15,10 @@ const ICON = { pass: '✓', warn: '!', fail: '✗' };
 
 export function mountTierWorkshop({ host, sideHost, tier, sideTier = tier, storageKey, caps, agentConfig, preview, openSource, status = () => {}, intro = '', goalHint = '', actions = {}, scopeText = () => '', domains = null, autoPreload = false, sceneLabel = () => '', beforeAfter = true, seedReport = 'auto' }) {
   // 管线 = 拖进来的可执行节点（顺序按分区泳道）；只放能执行的能力，占位方法留在左栏能力库
+  const scoped = storageKey==='gscene'||storageKey==='lightlife';
+  let scopeId=globalThis.__tmCurrentScene;
   const KEY = `tm.${storageKey || tier}.pipeline.v2`;
-  let pipe; try { pipe = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+  let pipe; try { pipe = scoped ? readLayer(localStorage,storageKey,scopeId) : JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
   pipe ||= { goal: '', nodes: [] };
   // 待完成节点（pending）：集合里还没做好的能力，整组拖入时一起进管线，执行时跳过；能力代码做好后自动转成可执行节点
   pipe.nodes = pipe.nodes.filter((n) => n.pending || caps.some((c) => c.id === n.id));
@@ -23,7 +26,7 @@ export function mountTierWorkshop({ host, sideHost, tier, sideTier = tier, stora
   // 待完成节点对应的学习条目已经被某个能力实现了：换成那个能力
   const byLearn = new Map(); for (const c of caps) for (const id of c.learn || []) if (!byLearn.has(String(id))) byLearn.set(String(id), c);
   pipe.nodes = pipe.nodes.flatMap((n) => { const c = n.pending && byLearn.get(String(n.id)); if (!c) return [n]; if (pipe.nodes.some((x) => x.id === c.id)) return []; return [{ id: c.id, enabled: true, params: {} }]; });
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pipe)); } catch {} };
+  const save = () => { try { localStorage.setItem(scoped ? layerKey(storageKey,scopeId) : KEY, JSON.stringify(pipe)); } catch {} };
   let workshop = null, busy = false, events = [];
 
   // 执行进度：正在跑哪个能力（卡片高亮 + 顶部进度条），跑完每个节点标 ✓ / ✗ 和原因。
@@ -256,7 +259,18 @@ export function mountTierWorkshop({ host, sideHost, tier, sideTier = tier, stora
     result.append(checks);
   }
   // R22：扫描后管线为空 → 按 match 结果自动预装（清空过管线的不再自动填）
+  function syncScene(){
+    if(!scoped)return;
+    scopeId=globalThis.__tmCurrentScene;
+    let next;
+    try{next=readLayer(localStorage,storageKey,scopeId);}catch{return;}
+    for(const key of Object.keys(pipe))delete pipe[key];
+    Object.assign(pipe,next);
+    goal.value=pipe.goal||'';
+    renderScope();renderPipeline();routeBox.replaceChildren();
+  }
   function preloadFromScan(opt = {}) {
+    if(scoped&&!opt.force)return 0;
     if (!autoPreload) return 0;
     const plan = planPreload(pipe, agent.lastScan(), caps, opt);
     if (!plan.ids.length) return 0;
@@ -287,5 +301,5 @@ export function mountTierWorkshop({ host, sideHost, tier, sideTier = tier, stora
   onCatalogChange((cat) => { workshop = pickWorkshop(cat); renderPipeline(); });
   loadCatalog().then((cat) => { workshop = pickWorkshop(cat); renderPipeline(); }).catch((e) => { lanes.textContent = e.message; });
   renderActions(); renderScope();
-  return { agent, isBusy: () => busy, scan: doScan, generate, preloadFromScan, add, addSet, addPending, renderScope, setNote, btn, showDetail: (node) => { renderNodeDetail(detail, node, { openSource }); detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, get pipeline() { return pipe; }, setGoal(g) { pipe.goal = goal.value = g; save(); renderRoute(); } };
+  return { agent, syncScene, isBusy: () => busy, scan: doScan, generate, preloadFromScan, add, addSet, addPending, renderScope, setNote, btn, showDetail: (node) => { renderNodeDetail(detail, node, { openSource }); detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, get pipeline() { return pipe; }, setGoal(g) { pipe.goal = goal.value = g; save(); renderRoute(); } };
 }

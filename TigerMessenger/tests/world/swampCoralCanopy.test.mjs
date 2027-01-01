@@ -114,7 +114,7 @@ test('local palette pass installs shared screen-width veins without changing geo
   report.meshes[0].material.onBeforeCompile(shader);
   assert.match(shader.vertexShader,/gregFanCoord = uv/);assert.match(shader.fragmentShader,/projectedFade/);assert.doesNotMatch(shader.fragmentShader,/gregFanDepth/);
   assert.equal(shader.uniforms.gregFanInk.value.getHexString(),'626478');assert.ok(report.meshes[0].instanceColor);
-  const mat=report.meshes[0].material;assert.equal(mat.userData.gregCanopyInk.veins,5);assert.equal(mat.userData.gregCanopyInk.extraDrawCalls,0);assert.equal(mat.customProgramCacheKey(),'greg-lake-fan-veins-v7-target-sage');
+  const mat=report.meshes[0].material;assert.equal(mat.userData.gregCanopyInk.veins,5);assert.equal(mat.userData.gregCanopyInk.extraDrawCalls,0);assert.equal(mat.customProgramCacheKey(),'greg-lake-fan-veins-v9-lake-jade');
   assert.equal(shader.uniforms.gregFanUnder.value.getHexString(),'96b29d');
   const fixture=new T.MeshBasicMaterial();applySwampCanopyInk(fixture);const other={uniforms:{},vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader};fixture.onBeforeCompile(other);assert.equal(other.fragmentShader,shader.fragmentShader);assert.equal(other.vertexShader,shader.vertexShader);
 });

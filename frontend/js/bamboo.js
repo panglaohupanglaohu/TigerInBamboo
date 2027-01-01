@@ -231,21 +231,18 @@ export class BambooGrove {
     this._sbPoints.geometry.attributes.position.needsUpdate = true;
   }
 
-  /** 诊断卡 bamboo-6：由 config.weather 解出「降雪强度 / 融化率」
-   *  字段名兼容 snowfall / snowIntensity / snow / precip；kind 或 label 判定是否降雪。 */
+  // Atmosphere 在雨雪切换时先减弱降水，再切换气温。只读本帧实际值。
   _snowClimate() {
     const w = this.config.weather || {};
-    const kind = String(w.kind || '');
-    const label = String(w.label || '');
-    const raw = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow, numOr(w.precip, 0))));
-    const snowy = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0;
-    let fall = 0;
-    if (snowy) fall = raw > 0 ? Math.min(1, raw) : 0.65; // 判为雪天但未给强度 → 中雪
-    const temp = numOr(w.temp, 0);
-    let melt = SNOW_MELT_BASE + Math.max(0, temp) * SNOW_MELT_TEMP; // 温度线性融化
-    if (temp < 0) melt *= SNOW_COLD_KEEP;   // 严寒保雪
-    melt *= (1 - 0.5 * fall);               // 降雪中新雪抑制融化
-    if (!snowy && raw > 0 && temp > 2) melt *= SNOW_RAIN_WASH; // 暖雨洗雪
+    const temp = numOr(w.temperature, numOr(w.temp, 0));
+    const explicitSnow = w.kind === 'snow' || w.kind === 'sleet' || String(w.label || '').includes('雪');
+    const intensity = numOr(w.snowfall, numOr(w.snowIntensity, numOr(w.snow,
+      numOr(w.precip, explicitSnow ? 0.65 : 0))));
+    const fall = temp <= 0 && intensity > 0.02 ? Math.min(1, intensity / 2) : 0;
+    let melt = SNOW_MELT_BASE + Math.max(0, temp) * SNOW_MELT_TEMP;
+    if (temp < 0) melt *= SNOW_COLD_KEEP;
+    melt *= (1 - 0.5 * fall);
+    if (intensity > 0.02 && temp > 0) melt *= SNOW_RAIN_WASH;
     return { fall, melt: Math.max(0, melt) };
   }
 
@@ -578,7 +575,7 @@ export class BambooGrove {
       snowBias: 0.82 + rand() * 0.36,      // 株间积雪差异（冠幅/枝叶密度）
       snowDirX: Math.cos(snowAng), snowDirZ: Math.sin(snowAng), // 雪压方向（世界 XZ 单位向量）
       snowBend: new Float32Array(K), snowShape,
-      segSnowThicks, _snowSlipCd: 0,
+      segSnows, segSnowThicks, _snowSlipCd: 0,
       small, x, z, baseY, radius, height, segH,
       body, anchor, hinge,
       phase: rand() * Math.PI * 2,         // 风摆相位
@@ -660,7 +657,8 @@ export class BambooGrove {
       if (b._bendTick) nBend++;
       if (b._pivotTick) nPiv++;
       // —— 诊断卡 bamboo-6：积雪累积 / 温度融化 / 阈值自滑 / 厚雪层显隐 ——
-      if (snowOn) {
+      const hasLeaves = b.life?.stage !== "wither" && b.life?.stage !== "shoot";
+      if (snowOn && hasLeaves) {
         const prev = b.snowLoad;
         const l = prev + (clim.fall * SNOW_ACCUM_RATE * b.snowBias - clim.melt) * dt;
         b.snowLoad = l < 0 ? 0 : (l > 1 ? 1 : l);
@@ -669,12 +667,16 @@ export class BambooGrove {
           b._snowSlipCd = SNOW_SLIP_CD;
           this._slipSnow(b, 0.55 + b.snowLoad * 0.45, 0.22); // 积满自滑一团，留余雪
         }
-        const shells = b.segSnowThicks;
-        if (shells && shells.length) {
-          const on = b.snowLoad > SNOW_THICK_ON;
-          for (let i = 0; i < shells.length; i++) if (shells[i].visible !== on) shells[i].visible = on;
+      } else {
+        b.snowLoad = 0;
+      }
+      // 所有竹节共用本株的积雪量。薄雪分段露出叶色，避免整林同时消失。
+      if (snowOn) {
+        for (let i = 0; i < b.segSnows.length; i++) {
+          b.segSnows[i].visible = b.snowLoad > 0.01 + 0.12 * i / b.segSnows.length;
         }
       }
+      for (const shell of b.segSnowThicks) shell.visible = b.snowLoad > SNOW_THICK_ON;
       snowSum += b.snowLoad;
       if (b.snowLoad > snowMax) snowMax = b.snowLoad;
       // —— 回正：速度级 PD（朝向×竖直 = 回正轴，仿真验证 K=3 稳定且撞后回弹）——

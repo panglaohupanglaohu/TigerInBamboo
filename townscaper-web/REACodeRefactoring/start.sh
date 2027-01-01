@@ -5,7 +5,7 @@
 #   ./start.sh                  默认端口 8766（原版 REACode 用 8765，两个可以同时开）
 #   ./start.sh --port 9000      指定端口
 #   ./start.sh --no-open        只起服务，不开浏览器
-#   ./start.sh --open <页面>    town | terrain | fusion | walk | mixed | arch | pipeline | learn | guide
+#   ./start.sh --open <页面>    town | terrain | fusion | walk | mixed | builder | arch | pipeline | learn | guide
 #   ./start.sh --stop           停止服务
 #
 # 为什么需要它：页面用 ES module，file:// 下会被浏览器拦截；另外它会把
@@ -23,6 +23,7 @@ LOG_FILE=".server.log"
 
 page_for() {
   case "$1" in
+    builder|WFCBuildingBuilder) echo "WFCBuildingBuilder.html" ;;
     town|terrain|fusion) echo "index.html?scene=$1" ;;
     walk|demo)           echo "index.html?walk=1" ;;
     mixed)               echo "index.html?grid=mixed&scene=fusion" ;;
@@ -63,6 +64,7 @@ entries() {
   local b="http://localhost:$1"
   echo ""
   echo "  场景（小镇 / 地形 / 融合）  $b/index.html      ?scene=terrain  ?scene=fusion"
+  echo "  WFCBuildingBuilder 自动营造  $b/WFCBuildingBuilder.html"
   echo "  系统全局（架构图）          $b/architecture.html"
   echo "  管线图与学习路线            $b/pipeline.html"
   echo "  学习笔记（237 段视频）      $b/learn.html"

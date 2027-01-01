@@ -1,0 +1,138 @@
+{
+  "genId": "old-plum-g1-my0g24dl",
+  "assetId": "old-plum",
+  "issueId": "old-plum-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:06:22.377Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:06:22.379Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:06:22.379Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:06:22.379Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:08:45.167Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:08:45.190Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:08:45.192Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 142788,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2486,
+        "prompt_tokens": 6545,
+        "total_tokens": 9031,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 4942,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 顶部新增 PLUM_IRON_BARK 开关，false 时回滚原 barkMat。\n2. 新增专属 MeshStandardMaterial（vertexColors+onBeforeCompile）做纵向皴裂、苔藓与法线扰动。\n3. branch() 写入 barkCoord（沿长 u、周向角、半径 r），供着色器按粗细过渡。\n4. 仅替换 oldPlum.js 的材质选择与 branch 几何写入，不动控制点、seats/refuge、花数。\n5. 回滚：把 PLUM_IRON_BARK 改为 false 即可恢复原版 barkMat。\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\nconst budMat=new T.MeshLambertMaterial({vertexColors:true});\n<<<REPLACE>>>\nconst budMat=new T.MeshLambertMaterial({vertexColors:true});\nconst PLUM_IRON_BARK=true;\nfunction makePlumBarkMaterial(){\n const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.93,metalness:.02});\n mat.onBeforeCompile=shader=>{\n  shader.vertexShader=shader.vertexShader\n   .replace('#include <common>','#include <common>\\nattribute vec4 barkCoord;\\nvarying vec4 vBark;')\n   .replace('#include <begin_vertex>','#include <begin_vertex>\\nvBark=barkCoord;');\n  shader.fragmentShader=shader.fragmentShader\n   .replace('#include <common>','#include <common>\\nvarying vec4 vBark;\\nfloat plumHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\\nfloat plumNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(plumHash(i),plumHash(i+vec2(1,0)),f.x),mix(plumHash(i+vec2(0,1)),plumHash(i+vec2(1,1)),f.x),f.y);}')\n   .replace('#include <color_fragment>',`#include <color_fragment>\n   {\n    float u=vBark.x; float ang=vBark.y*6.2831853; float rad=vBark.z;\n    float thick=smoothstep(.018,.16,rad);\n    float twist=ang+sin(u*22.+rad*40.)*.55+sin(u*7.-rad*18.)*.35;\n    float fibre=plumNoise(vec2(twist*3.2,u*46.));\n    float crack=smoothstep(.62,.92,plumNoise(vec2(twist*5.5,u*90.))*.65+plumNoise(vec2(twist*2.1,u*18.))*.35);\n    float pore=smoothstep(.78,.95,plumNoise(vec2(twist*9.,u*160.)));\n    float sun=.5+.5*cos(ang-1.1);\n    vec3 iron=vec3(.16,.16,.18);\n    vec3 oldBark=mix(vec3(.34,.31,.28),vec3(.48,.44,.38),sun*.55+fibre*.25);\n    oldBark=mix(oldBark,vec3(.58,.52,.42),sun*.22*thick);\n    oldBark=mix(oldBark,vec3(.13,.11,.10),crack*.75);\n    oldBark=mix(oldBark,vec3(.10,.09,.09),pore*.45);\n    float lichen=smoothstep(.72,.9,plumNoise(vec2(twist*2.4+7.,u*26.)))*step(.25,cos(ang-1.57))*thick;\n    oldBark=mix(oldBark,vec3(.52,.58,.52),lichen*.55);\n    diffuseColor.rgb=mix(iron,oldBark,thick);\n    diffuseColor.rgb*= .92+.16*fibre;\n   }`)\n   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n   {\n    float n1=sin(vBark.y*6.2831853*4.+vBark.x*70.)*.07;\n    float n2=cos(vBark.y*6.2831853*3.-vBark.x*46.)*.06;\n    normal=normalize(normal+vec3(n1,n2,0.)*smoothstep(.015,.12,vBark.z));\n   }`);\n };\n return mat;\n}\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n const wood=batch(crown,barkMat),sprouts=batch(crown,budMat);\n<<<REPLACE>>>\n const plumBarkMat=PLUM_IRON_BARK?makePlumBarkMaterial():barkMat;\n const wood=batch(crown,plumBarkMat),sprouts=batch(crown,budMat);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n const roots=batch(root,barkMat);\n<<<REPLACE>>>\n const roots=batch(root,plumBarkMat);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n  const g=new T.TubeGeometry(c,n,1,sides,false),p=g.attributes.position;\n<<<REPLACE>>>\n  const g=new T.TubeGeometry(c,n,1,sides,false),p=g.attributes.position,barkCoords=[];\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n    p.setXYZ(k,t.x,t.y,t.z);\n<<<REPLACE>>>\n    p.setXYZ(k,t.x,t.y,t.z);barkCoords.push(u,j/sides,r,start);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n  g.computeVertexNormals();wood.put(g,colour);\n<<<REPLACE>>>\n  g.setAttribute('barkCoord',new T.Float32BufferAttribute(barkCoords,4));\n  g.computeVertexNormals();wood.put(g,colour);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPlum.js\n+++ b/frontend/js/aviary/oldPlum.js\n@@ -5,6 +5,43 @@\n const V=T.Vector3;\n const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\n const budMat=new T.MeshLambertMaterial({vertexColors:true});\n+const PLUM_IRON_BARK=true;\n+function makePlumBarkMaterial(){\n+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.93,metalness:.02});\n+ mat.onBeforeCompile=shader=>{\n+  shader.vertexShader=shader.vertexShader\n+   .replace('#include <common>','#include <common>\\nattribute vec4 barkCoord;\\nvarying vec4 vBark;')\n+   .replace('#include <begin_vertex>','#include <begin_vertex>\\nvBark=barkCoord;');\n+  shader.fragmentShader=shader.fragmentShader\n+   .replace('#include <common>','#include <common>\\nvarying vec4 vBark;\\nfloat plumHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\\nfloat plumNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(plumHash(i),plumHash(i+vec2(1,0)),f.x),mix(plumHash(i+vec2(0,1)),plumHash(i+vec2(1,1)),f.x),f.y);}')\n+   .replace('#include <color_fragment>',`#include <color_fragment>\n+   {\n+    float u=vBark.x; float ang=vBark.y*6.2831853; float rad=vBark.z;\n+    float thick=smoothstep(.018,.16,rad);\n+    float twist=ang+sin(u*22.+rad*40.)*.55+sin(u*7.-rad*18.)*.35;\n+    float fibre=plumNoise(vec2(twist*3.2,u*46.));\n+    float crack=smoothstep(.62,.92,plumNoise(vec2(twist*5.5,u*90.))*.65+plumNoise(vec2(twist*2.1,u*18.))*.35);\n+    float pore=smoothstep(.78,.95,plumNoise(vec2(twist*9.,u*160.)));\n+    float sun=.5+.5*cos(ang-1.1);\n+    vec3 iron=vec3(.16,.16,.18);\n+    vec3 oldBark=mix(vec3(.34,.31,.28),vec3(.48,.44,.38),sun*.55+fibre*.25);\n+    oldBark=mix(oldBark,vec3(.58,.52,.42),sun*.22*thick);\n+    oldBark=mix(oldBark,vec3(.13,.11,.10),crack*.75);\n+    oldBark=mix(oldBark,vec3(.10,.09,.09),pore*.45);\n+    float lichen=smoothstep(.72,.9,plumNoise(vec2(twist*2.4+7.,u*26.)))*step(.25,cos(ang-1.57))*thick;\n+    oldBark=mix(oldBark,vec3(.52,.58,.52),lichen*.55);\n+    diffuseColor.rgb=mix(iron,oldBark,thick);\n+    diffuseColor.rgb*= .92+.16*fibre;\n+   }`)\n+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n+   {\n+    float n1=sin(vBark.y*6.2831853*4.+vBark.x*70.)*.07;\n+    float n2=cos(vBark.y*6.2831853*3.-vBark.x*46.)*.06;\n+    normal=normalize(normal+vec3(n1,n2,0.)*smoothstep(.015,.12,vBark.z));\n+   }`);\n+ };\n+ return mat;\n+}\n \n // Local metre coordinates, +Z toward the viewer. Carry the heavy limb right\n // over the roots, then let the fine sprays return left across the opening.\n@@ -13,7 +50,8 @@\n  const sign=index%2?-1:1;\n  const w=.91+random()*.22, h=.94+random()*.14;\n  const crown=joint(root);\n- const wood=batch(crown,barkMat),sprouts=batch(crown,budMat);\n+ const plumBarkMat=PLUM_IRON_BARK?makePlumBarkMaterial():barkMat;\n+ const wood=batch(crown,plumBarkMat),sprouts=batch(crown,budMat);\n  const {branch,spray,finish}=plumBrush(crown,wood,sprouts,random,1.32);\n  const seats=[],refuge=[];\n  const ground=v=>{\n@@ -32,7 +70,7 @@\n  trunk[0].y+=ground(trunk[0]);trunk[1].y+=ground(trunk[1]);\n  // Hold the buried roots in the bank. Tilt the above-ground wood and all\n  // attached perches about the root collar, out across the open bank.\n- const roots=batch(root,barkMat);\n+ const roots=batch(root,plumBarkMat);\n  const rootBrush=plumBrush(root,roots,sprouts,random);\n  rootBrush.branch(trunk.slice(0,2),.173,.16,'#484748');\n  for(let i=0;i<6;i++){\n@@ -112,16 +150,17 @@\n  function branch(points,start,end,colour){\n   const c=new T.CatmullRomCurve3(points,false,'catmullrom',.27);\n   const n=points.length*(start>.033?6:3),sides=start>.05?13:6;\n-  const g=new T.TubeGeometry(c,n,1,sides,false),p=g.attributes.position;\n+  const g=new T.TubeGeometry(c,n,1,sides,false),p=g.attributes.position,barkCoords=[];\n   for(let i=0;i<=n;i++){\n    const u=i/n,v=c.getPointAt(u),r=start*(1-u)+end*u;\n    for(let j=0;j<=sides;j++){\n     const k=i*(sides+1)+j,a=j*2*Math.PI/sides;\n     const width=r*(1+.093*Math.cos(5*a+u*9)+.074*Math.sin(3*a-u*11)+.055*Math.sin(37*u));\n     const t=new V().fromBufferAttribute(p,k).sub(v).multiplyScalar(width).add(v);\n-    p.setXYZ(k,t.x,t.y,t.z);\n+    p.setXYZ(k,t.x,t.y,t.z);barkCoords.push(u,j/sides,r,start);\n    }\n   }\n+  g.setAttribute('barkCoord',new T.Float32BufferAttribute(barkCoords,4));\n   g.computeVertexNormals();wood.put(g,colour);\n   return c;\n  }\n",
+  "summary": "PLAN:\n1. 顶部新增 PLUM_IRON_BARK 开关，false 时回滚原 barkMat。\n2. 新增专属 MeshStandardMaterial（vertexColors+onBeforeCompile）做纵向皴裂、苔藓与法线扰动。\n3. branch() 写入 barkCoord（沿长 u、周向角、半径 r），供着色器按粗细过渡。\n4. 仅替换 oldPlum.js 的材质选择与 branch 几何写入，不动控制点、seats/refuge、花数。\n5. 回滚：把 PLUM_IRON_BARK 改为 false 即可恢复原版 barkMat。",
+  "issue": {
+    "id": "old-plum-1",
+    "dimension": "material",
+    "title": "老梅树干与主枝通体单色暗灰平涂，缺少古梅铁干苍劲皴理、纵裂纹与青苔层次",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "plumBrush.branch",
+      "quote": "g.computeVertexNormals();wood.put(g,colour);"
+    },
+    "why_wrong": "当前 oldPlum.js 把主干与主枝只用单一纯色 hex（#484748/#504f50/#29292d）平涂进 wood，复用外部 barkMat 却没有按粗细、向阳/背阴面与纵向纤维做皴理和色彩变化，近景与全景里树干像一团黑灰剪影，缺少宋画古梅「铁干银苔、老皮斑驳」的笔墨层次。",
+    "goal": "为老梅树干与主枝引入古梅苍劲皴理着色与顶点色层次：老干阳面偏苍灰赭、阴面与纵裂沟沉墨，主干上方与弯肘处点缀淡青灰石苔，细枝逐渐过渡为紧致深墨铁丝枝。",
+    "change": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "oldPlum / plumBrush.branch",
+      "approach": "1) 新增常量 const PLUM_IRON_BARK = true; 设为 false 一键回滚。2) 为 oldPlum 克隆/定制专属梅皮材质（onBeforeCompile 程序化纵向皴裂+横节皮孔+局部淡苔藓+柔和法线扰动），或为 branch() 注入随半径 r 与朝向变化的顶点色层次（阳面苍灰、背阴沉墨、弯节略斑驳）。3) 绝对不改 trunk/arms 控制点、seats/refuge 坐标与花朵总数（860 朵）。"
+    },
+    "visible_effect": "老梅主干告别黑灰剪影，呈现苍老斑驳、纵向皴裂、阳面带霜灰与淡苔的宋画铁干质感。",
+    "priority": 1,
+    "risk": "低。纯材质/着色细化，不改树形与 36 个栖位。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "目标：为老梅（frontend/js/aviary/oldPlum.js）主干与主枝打造宋画古梅「铁干银苔、苍老斑驳」的树皮皴理材质，彻底消除当前暗灰平涂剪影感。\n具体要求：\n1) 顶部新增常量 const PLUM_IRON_BARK = true; 设为 false 时一键回滚到原版 barkMat。\n2) 构造专属古梅树皮材质（基于 MeshStandardMaterial + vertexColors:true + onBeforeCompile），并在 plumBrush.branch() 生成 TubeGeometry 时写入跟随枝干走向的 barkCoord（或局部柱面坐标：沿枝干长度与周向角，且传入当前半径 r），使主干纹理无 UV 接缝。\n3) 着色器视觉：沿枝干走向形成沧桑纵向扭曲皴裂纹与剥落老皮（区别于松树的鱼鳞叠瓦，老梅为纵向筋节扭绞、细密横皮孔与苍古斑驳），向阳/隆起处带淡苍灰与微暖枯赭、深沟处沉墨褐，主干老皮上表面稀疏点缀淡青灰石苔（lichen），随半径 r 变细自然过渡到紧致深墨的铁丝花枝；配适度法线扰动（normal_fragment_maps）增强光照下的苍劲浮雕感，注意亮度适中不要过暗发黑也不要过曝。\n4) 严格保护：只修改 frontend/js/aviary/oldPlum.js；绝对不改动 trunk/arms 控制点、crown 倾角、36 个 seats 与 36 个 refuge 坐标、花朵数量（860 朵）与花径尺寸（保护全场景梅花比例基准）。",
+  "previewUrl": "/frontend/evo/old-plum-g1-my0g24dl/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T18:06:22.377Z",
+  "finishedAt": "2026-12-23T18:08:45.192Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8916
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "added": 43,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

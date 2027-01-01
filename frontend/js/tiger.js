@@ -361,6 +361,8 @@ export class Tiger {
       const air = ctx.air ?? 0;
       const arc = ctx.arc ?? 0;
       // 腾空 = 捕猎预备态：V3 'ready' 情绪 → 尾横扬、耳微前竖（肢体大动作前的猫科姿态）
+      actor.userData.snowWalk = ctx.locomotion === "gallop" || air > .02 || ctx.rest || ctx.crouch > .05
+        ? 0 : (actor.userData.creekSnow ?? 0);
       actor.userData._greeting = air > 0.02 || undefined;
       // 猎态（潜行/伏击/接近）：V3 'ready' 情绪 → 耳警觉竖立——静止超 6s 的 'irritated'
       // 会把耳朵向后压扁 0.35rad，伏击蹲守被误判成「烦躁」是开场耳下垂的根因
@@ -368,6 +370,9 @@ export class Tiger {
       // ① 先撤销上帧姿态偏移：底层 update 从干净基线插值，偏移不跨帧累积
       if (TIGER_POSE_ACCOUNTING) undoPose();
       actor.userData.update(ctx.dt, ctx.time);   // V1 步态 + V3 蒙皮 drive（第一遍）
+      // V1 phase zero is touchdown. stanceLoad uses zero for lift-off.
+      if (actor.userData.snowWalk && actor.userData.targetGait)
+        ctx.gait = actor.userData.targetGait.phase + TIGER_SWING;
       // —— 姿态叠加：扑跃 / 匍匐 / 奔跃（覆写 V1 枢轴后重解 V3 IK） ——
       // 参考虎扑食连拍：升空收腿滑翔（1–3 帧）→ 末段前伸备降（4–5 帧）→ 俯冲触地（6–8 帧）
       const reach = THREE.MathUtils.clamp((arc - 0.45) / 0.4, 0, 1);  // 落段伸展 45%→85%
@@ -541,6 +546,19 @@ export class Tiger {
     this._prints = [];
     this._printGroup = new THREE.Group();
     scene.add(this._printGroup);
+    // A soft, local contact shadow under the belly and under loaded paws.
+    this._snowShadows = Array.from({length:5},(_,index)=>{
+      const mat=new THREE.ShaderMaterial({
+        transparent:true, depthWrite:false, uniforms:{strength:{value:0}},
+        vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:'varying vec2 q;uniform float strength;void main(){float w=max(0.,1.-dot(q,q));gl_FragColor=vec4(.095,.115,.135,strength*w*w);}'
+      });
+      const m=new THREE.Mesh(index ? new THREE.PlaneGeometry(1,1,2,2) : new THREE.PlaneGeometry(1,1,6,12),mat);
+      m.rotation.x=-Math.PI/2;
+      m.visible=false;
+      this._printGroup.add(m);
+      return m;
+    });
     this._prevPhases = [0, 0, 0, 0];
     this._printGait = null;   // 当前相位表键（换表帧只重同步相位，不落假印）
     this._printAir = false;   // 上一帧是否腾空（落地帧四爪重印的判据）
@@ -1045,7 +1063,7 @@ export class Tiger {
     this.mind?.signal?.(`hunt-${kind}`, { kind, prey: name, dist: Number(dd), note, text }, 300);
   }
 
-  /** 捕食状态机（任意音乐播放时由 main.js 置 huntArmed）——猫科伏击三段节奏：
+  /** 捕食状态机（由场景配置和实时可猎名单驱动）——猫科伏击三段节奏：
    *  ① 效用评分选猎（近距 + 低警戒 + 高遮蔽 + 顺势下坡），>30m 正常步行不狩猎；
    *  ② stalk 潜行：12<d≤30m 压低前身、贴竹影 S 形摸近（0.32×基速），每 0.4s 重估去留；
    *     猎物抬头警戒 / 遮蔽塌陷 / 跟丢 / 超时 → 伏低定格后放弃（冷却 4s）；
@@ -1069,7 +1087,11 @@ export class Tiger {
       }
       return null;
     }
-    if (this._huntCd > 0) { this._huntCd -= dt; return null; }
+    if (this._huntCd > 0) return null;
+    // 目标被移出可猎名单时重新选猎，不能因为还有另一种猎物就继续追保种个体。
+    if (["stalk", "sprint"].includes(this._hunt?.stage) && !this.pheasants.includes(this._hunt.prey)) {
+      this._hunt = null;
+    }
     const gp = this.group.position;
     if (!this._hunt) {
       // 效用评分选猎：score = 1/d + 0.6·(1-警戒) + 0.5·遮蔽 + 0.2·下坡
@@ -1149,8 +1171,14 @@ export class Tiger {
           H.re = 0;
           const alerted = this._preyAlert(prey) > 0.5;
           const lost = prey.group?.visible === false || d > (hcfg.stalkDistance ?? 30) * 1.2;
-          const thin = cover < (hcfg.stalkMinCover ?? 0.15);
-          const stale = H.t > (hcfg.stalkMaxTime ?? 32);
+          // 遮蔽要求随距离递减：远处须贴竹影，进入爆发距离的 1.5 倍以内本就要在明处冲刺，
+          // 不能摸到十几米处反而因「竹影不足」前功尽弃
+          const far = hcfg.stalkDistance ?? 30;
+          const coverNeed = (hcfg.stalkMinCover ?? 0.15)
+            * THREE.MathUtils.clamp((d - burstD * 1.5) / Math.max(far - burstD * 1.5, 1), 0, 1);
+          const thin = cover < coverNeed;
+          // 潜行超时按最远起步留足余量：30 米起步、0.6 米/秒摸到 12 米需 30 秒，再加蛇行绕路的余量
+          const stale = H.t > (hcfg.stalkMaxTime ?? 48);
           if (alerted || lost || thin || stale) {
             H.stage = "stalkAbort"; H.t = 0;
             this._logHunt("abort", prey, d,
@@ -1453,11 +1481,12 @@ export class Tiger {
       this._biteApplied = null;
     }
 
-    // —— 捕食（音乐触发）：潜行 → 爆发 → 飞扑 → 叼起献母，优先于觅母与巡游 ——
+    // —— 捕食（生态需求触发）：潜行 → 爆发 → 飞扑 → 叼起献母，优先于觅母与巡游 ——
     this._mother = rabbit;
     this._grove = grove ?? null; // 潜行遮蔽度采样输入（_coverScore 沿连线取竹密度）
     this._dig = null; // 刨掘/咬合姿态每帧重算（由 cache / forage 段写入）
     // —— 主动寻岩攀爬：自然巡游中挑选附近可登岩石，走上石顶远眺片刻再下来 ——
+    this._huntCd = Math.max(0,(this._huntCd ?? 0)-dt);
     const climbCtl = this._rockClimbStep(dt, baseSpeed);
     if (climbCtl && this._mark) { this._mark = null; this._markW = 0; }
     const huntCtl = climbCtl ? null : this._huntStep(dt, baseSpeed);
@@ -1503,6 +1532,10 @@ export class Tiger {
 
     // —— 行为层：捕食 / 觅母 / 巡游 / 驻足观望（内驱力计时器） ——
     this._markW = 0; // 每帧复位；仅标记子状态重新置权，防 stalk/hunt 打断时残留姿态
+    // 扑空后的喘息与巡游停顿按经过时间倒数。献获、攀岩等高优先级行为
+    // 可以接管移动，不能让未消耗的停顿锁住它们的步态。
+    const pausePending = this._pauseLeft > 0;
+    this._pauseLeft = Math.max(0, this._pauseLeft - dt);
     let targetSpeed = baseSpeed;
     if (climbCtl) {
       targetSpeed = climbCtl.targetSpeed;
@@ -1528,8 +1561,7 @@ export class Tiger {
       const mk = this._markStep(dt, baseSpeed);
       targetSpeed = mk.targetSpeed;
       this.state = mk.state;
-    } else if (this._pauseLeft > 0) {
-      this._pauseLeft -= dt;
+    } else if (pausePending) {
       targetSpeed = 0;
       this.state = "驻足";
     } else {
@@ -1707,7 +1739,7 @@ export class Tiger {
       && huntPrey.state !== "被获" && !["ponder", "carry", "stalk", "stalkAbort"].includes(this._hunt.stage);
     if (trackPrey) targetYaw = Math.atan2(huntPrey.pos.x - gp.x, huntPrey.pos.z - gp.z);
     // 步态在踏而根节点几乎没往前：沿当前朝向补上这一步。驻足、标记、卧息不补。
-    const holdStill = resting || this._pauseLeft > 0 || !!this._mark;
+    const holdStill = resting || targetSpeed <= 0 || !!this._mark;
     const prevXZ = this._locomotionPrev;
     let advanced = prevXZ ? Math.hypot(gp.x - prevXZ.x, gp.z - prevXZ.z) : this._speedCur * dt;
     const wantStep = holdStill ? 0 : targetSpeed * dt;
@@ -1722,8 +1754,12 @@ export class Tiger {
       this._syncPathT(gp);
     }
     this._locomotionPrev = { x: gp.x, z: gp.z };
-    this.group.userData._speed = holdStill ? 0 : this._speedCur;
-    const gaitMoving = holdStill || advanced < 0.002 ? 0 : moving;
+    // 以实际水平速度判定落步，避免高帧率下慢行被每帧的固定距离阈值截断。
+    // 飞扑单独驱动姿态，驻足减速时仍走完剩下的半步。
+    const groundSpeed = dt > 0 && !resting && !huntCtl?.locked ? advanced / dt : 0;
+    this.group.userData._speed = groundSpeed;
+    const gaitMoving = groundSpeed > 0.01
+      ? THREE.MathUtils.clamp(groundSpeed / Math.max(baseSpeed, 0.01), 0.07, 1) : 0;
 
     // 角速度限幅：巡游/常态掉头 ≤2.2 rad/s（换路不瞬移），追猎略放宽保持锁定
     const yawErr = shortestAngle(this.group.rotation.y, targetYaw);
@@ -1884,7 +1920,7 @@ export class Tiger {
 
     // —— 足迹：落地瞬间留印（步态相关相位 + 介质感知），5 米外消逝 ——
     this._rippleBudget = 2; // 涟漪限流：每帧最多 2 圈
-    this._updatePrints(moving, locomotion);
+    this._updatePrints(gaitMoving, locomotion);
     this._updateSurfaceFx(dt);
 
     // —— 领地气味标记：贴花淡去 + 粒子消散 ——
@@ -1916,18 +1952,46 @@ export class Tiger {
     const phases = PRINT_PHASES[gaitKey];
     const SWING = 0.35;
     // 腾空判定：飞扑弧线把根节点抬离地表；腾空期四爪不撒印
-    const gp = this.group.position;
-    const airborne = mediaOn && gp.y > groundHeight(gp.x, gp.z) + 0.08;
+    const airborne = mediaOn && !!this.entity.userData._greeting; // 飞扑相位，石面与地形的高差不算腾空
+    const rig=this.entity.userData.tigerV3;
+    const cover=this.entity.userData.creekSnow||0;
+    this._snowShadows.forEach((m,i)=>{
+      const anchor=i ? rig?.bones[["fpaw.R","fpaw.L","hpaw.R","hpaw.L"][i-1]] : this.group;
+      m.visible=!!anchor && cover>0;
+      if(!m.visible)return;
+      anchor.getWorldPosition(m.position);
+      const {x,y,z}=m.position, ground=groundHeight(x,z);
+      const size=this.group.scale.z, height=Math.max(0,y-ground)/size;
+      const weight=1-THREE.MathUtils.smoothstep(height,.035,i ? .55 : 2.5);
+      m.visible=weight>0 && this._mediumAt(x,z,ground)!=="water";
+      m.position.y=ground+(i ? .038 : .055);
+      m.rotation.z=this.group.rotation.y;
+      m.scale.set(size*(i?1.34:4.9),size*(i?1.65:9.4),1);
+      if (m.visible) {
+        // Drape the shadow over the bank rather than clipping a plane.
+        const pos=m.geometry.attributes.position;
+        const yaw=this.group.rotation.y, c=Math.cos(yaw), s=Math.sin(yaw);
+        for(let j=0;j<pos.count;j++){
+          const u=pos.getX(j)*m.scale.x, v=pos.getY(j)*m.scale.y;
+          pos.setZ(j,groundHeight(x+c*u-s*v,z-s*u-c*v)-ground);
+        }
+        pos.needsUpdate=true;
+      }
+      m.material.uniforms.strength.value=weight*cover*(i ? .42 : .21);
+    });
     const wasAir = !!this._printAir;
     this._printAir = airborne;
     // 换步态表当帧只重同步相位，不落印（避免相位跳变误触一记假印）
-    const resync = this._printGait !== gaitKey;
-    this._printGait = gaitKey;
+    const feet = gaitKey === "walk" && this.entity.userData.creekSnow != null
+      ? this.entity.userData.targetGait?.footPhases : null;
+    const clock = feet ? "paws" : gaitKey;
+    const resync = this._printGait !== clock;
+    this._printGait = clock;
     for (let i = 0; i < PRINT_FEET.length; i++) {
-      const p = ((this._gaitCyc + phases[i]) % 1 + 1) % 1;
+      const p = feet ? feet[i] : ((this._gaitCyc + phases[i]) % 1 + 1) % 1;
       const prev = this._prevPhases[i];
       // 摆动期→支撑期的沿 = 落地
-      if (!resync && !airborne && moving > 0.3 && prev < SWING && p >= SWING) {
+      if (!resync && !airborne && !wasAir && (feet ? moving > 0.06 : moving > 0.3) && (feet ? prev - p > .5 : prev < SWING && p >= SWING)) {
         this._dropPrint(PRINT_FEET[i]);
       }
       this._prevPhases[i] = p;
@@ -1936,11 +2000,14 @@ export class Tiger {
     if (wasAir && !airborne) {
       for (const b of PRINT_FEET) this._dropPrint(b, { deep: true });
     }
-    // 消逝：距虎 5 米外移除
+    // 幼虎的小爪印消退得更近。
     const tp = this.group.position;
+    const trail = this.role==="cub" ? 2.7 : 5;
     for (let i = this._prints.length - 1; i >= 0; i--) {
       const pr = this._prints[i];
-      if (pr.position.distanceTo(tp) > 5) this._retirePrint(i);
+      const distance=pr.position.distanceTo(tp);
+      if (distance > trail) this._retirePrint(i);
+      else if(pr.userData.snow)pr.material.opacity=Math.min(pr.material.opacity,.4*(1-THREE.MathUtils.smoothstep(distance,trail*.58,trail)));
     }
   }
 
@@ -1951,7 +2018,9 @@ export class Tiger {
     const foot = this.entity.boneMap.get(boneName);
     if (!foot) return;
     const w = new THREE.Vector3();
-    foot.getWorldPosition(w);
+    const paw = this.entity.userData.creekSnow != null && this.entity.userData.tigerV3?.bones[
+      ["fpaw.R","fpaw.L","hpaw.R","hpaw.L"][PRINT_FEET.indexOf(boneName)]];
+    (paw || foot).getWorldPosition(w);
     if (!Number.isFinite(w.x + w.z)) return;
     const gy = groundHeight(w.x, w.z);
     if (!Number.isFinite(gy)) return;
@@ -1974,18 +2043,35 @@ export class Tiger {
     }
     const wet = medium === "mud";
     const yaw = mediaOn ? this._footYaw(foot) : this.group.rotation.y;
-    const base = 0.085 * k * (wet ? 1.15 : 1);
-    const geo = new THREE.CircleGeometry(base, 10);
-    geo.scale(0.85, 1.35, 1); // 椭圆爪印
+    const snow = !wet && this.entity.userData.creekSnow > .25;
+    const base = 0.085 * k * (wet ? 1.15 : snow && this.role==="cub" ? .56 : 1);
+    if (snow) {
+      // A paw compressing an existing hollow leaves one visible impression.
+      const radius=base*1.5;
+      if(this._prints.some(m=>m.userData.snow && Math.hypot(m.position.x-w.x,m.position.z-w.z)<radius))return;
+    }
+    let geo;
+    if (snow) {
+      const pads = [[0,.27,.65,.48],[-.66,-.26,.225,.32],[-.245,-.56,.23,.34],[.245,-.56,.23,.34],[.66,-.26,.225,.32]];
+      geo = new THREE.ShapeGeometry(pads.map(([x,y,a,b])=>{
+        const pad=new THREE.Shape();
+        pad.absellipse(x*base,y*base,a*base,b*base,0,2*Math.PI);
+        return pad;
+      }),5);
+    } else {
+      geo = new THREE.CircleGeometry(base, 10);
+      geo.scale(.85,1.35,1);
+    }
     const mat = new THREE.MeshBasicMaterial({
-      color: wet ? 0x3a2a19 : 0x5a5348,
+      color: wet ? 0x3a2a19 : snow ? 0x485565 : 0x5a5348,
       transparent: true,
       opacity: wet ? 0.6 : 0.42,
       depthWrite: false,
     });
     const m = new THREE.Mesh(geo, mat);
     m.rotation.x = -Math.PI / 2;
-    m.rotation.z = -yaw; // 顺足部朝向（世界四元数投影到 XZ）
+    m.userData.snow=snow;
+    m.rotation.z = yaw; // 局部 -Y 经 X 轴 -90° 后朝世界 +Z，正偏航朝 +X
     m.position.set(w.x, gy + (wet ? 0.012 : 0.015), w.z);
     m.renderOrder = 1;
     this._printGroup.add(m);
@@ -2682,11 +2768,13 @@ export class Tiger {
     if (this._rockClimbCd === undefined) this._rockClimbCd = 3.0;
     this._rockClimbCd = Math.max(0, this._rockClimbCd - dt);
     if (this._rockClimbCd > 0) return null;
-    if (this._hunt && this._hunt.stage !== "stalk") return null;
+    // Do not schedule a climb during stalking or a short recovery after a miss.
+    if (this._hunt || this._with > 0 || (this.huntArmed && this.pheasants?.some(p =>
+        p?.pos && p.group?.visible && p.state !== "被获" &&
+        gp.distanceTo(p.pos) <= (this.config.hunt?.stalkDistance ?? 30)))) return null;
     if (this._forage) return null;
     const spot = this._pickClimbRock();
     if (!spot) { this._rockClimbCd = 15; return null; }
-    if (this._hunt?.stage === "stalk") { this._hunt = null; this._huntCd = 12; }
     if (this._rest) this._endRest("climb");
     this._rockClimb = { stage: "approach", spot, t: 0, perchDur: 14 + Math.random() * 4 };
     this._syncPathT(gp);

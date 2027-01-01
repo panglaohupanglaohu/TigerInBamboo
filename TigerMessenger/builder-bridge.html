@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>游戏场景方案</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import {saveScene} from './src/world/workshopSceneStore.js';
+import {saveWorkshopCity} from './src/world/saveWorkshopCity.js';
+import {readPlan} from './src/vendor/apostle-cities.js';
+import {planKey} from './src/world/planKey.js';
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!=='http://'+location.hostname+':8766'||!['builder-plan','builder-save-city','builder-save-scene'].includes(e.data?.type))return;
+ const {plan}=e.data;
+ let error,message;
+ try{
+   if(e.data.type==='builder-save-scene'){
+     const {land,houses,plants}=saveScene(localStorage,e.data.id,plan);
+     message='整景已保存 · 地形 '+land+' 格，建筑 '+houses+' 格，植被 '+plants+' 格';
+   }else if(e.data.type==='builder-save-city'){
+     if(JSON.stringify(plan).length>1500000)throw Error('方案太大');
+     const {changed,houses,plants}=saveWorkshopCity(localStorage,e.data.id,plan);
+     message='游戏已保存 · 合并 '+changed+' 格，房屋 '+houses+' 格，植被 '+plants+' 格';
+   }else if(plan===null)localStorage.removeItem(planKey);
+   else{
+     const text=JSON.stringify(plan);
+     if(text.length>1500000)throw Error('方案太大');
+     const {world}=readPlan(plan);
+     if(!world.solid.some(Boolean))throw Error('空方案');
+     localStorage.setItem(planKey,text);
+     if(localStorage.getItem(planKey)!==text)throw Error('读取校验失败');
+   }
+ }catch(err){error='保存失败 · '+err.message;}
+ parent.postMessage({type:'builder-result',error,message},e.origin);
+});
+</script>

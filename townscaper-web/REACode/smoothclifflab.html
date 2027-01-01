@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>平滑灰崖 — 832633189277409280</title>
+<style>
+  html,body { margin:0; height:100%; background:#8b969c; color:#243038;
+    font:13px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif; overflow:hidden; }
+  canvas { display:block; width:100%; height:100%; }
+  header { position:fixed; left:16px; top:12px; z-index:2; pointer-events:none; max-width:72ch; }
+  h1 { margin:0 0 4px; font-size:15px; }
+  p { margin:0; color:#5a6a72; }
+  #stats { position:fixed; left:16px; bottom:12px; z-index:2; background:rgba(255,255,255,.9);
+    border:1px solid #c5ced2; border-radius:8px; padding:8px 12px; white-space:pre; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<header>
+  <h1>平滑灰崖，不是台地</h1>
+  <p>832633189277409280 · aimed for the Iron Islands ended up in Gotland。连续高度场、共享顶点法线、灰白无贴图、水线白沫。台地量化仍在 terraceclifflab.html。</p>
+</header>
+<div id="stats">—</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import {
+  fieldGray, buildSmoothCliffMesh, foamRing, housePads, grassTufts, measureSmooth,
+} from './src/smoothcliff.js';
+import { fieldTerrace, CFG } from './src/terracecliff.js';
+
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8b969c');
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+camera.position.set(34, 16, 38);
+camera.lookAt(CFG.N / 2, 1.2, CFG.N / 2);
+scene.add(new THREE.HemisphereLight(0xf2f4f6, 0x6a7278, 0.72));
+const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+sun.position.set(-10, 14, 8);
+scene.add(sun);
+
+const h = fieldGray();
+const meshData = buildSmoothCliffMesh(h);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.Float32BufferAttribute(meshData.positions, 3));
+geo.setAttribute('color', new THREE.Float32BufferAttribute(meshData.colors, 3));
+geo.setIndex(meshData.index);
+geo.computeVertexNormals();
+const land = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+scene.add(land);
+
+const water = new THREE.Mesh(
+  new THREE.PlaneGeometry(CFG.N + 8, CFG.N + 8),
+  new THREE.MeshLambertMaterial({ color: '#6f8b96' }),
+);
+water.rotation.x = -Math.PI / 2;
+water.position.set(CFG.N / 2, CFG.WATER - 0.02, CFG.N / 2);
+scene.add(water);
+
+const foamMat = new THREE.MeshBasicMaterial({ color: '#f4f7f8' });
+for (const p of foamRing(h)) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 5), foamMat);
+  m.position.set(p.x, CFG.WATER + 0.04, p.z);
+  scene.add(m);
+}
+
+const wall = new THREE.MeshLambertMaterial({ color: '#eceae4' });
+const roof = new THREE.MeshLambertMaterial({ color: '#9a958c' });
+for (const pad of housePads(h)) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.7, 0.85), wall);
+  body.position.y = 0.35;
+  const top = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.55, 4), roof);
+  top.position.y = 0.96;
+  top.rotation.y = Math.PI / 4;
+  top.scale.set(1.05, 1, 0.78);
+  g.add(body, top);
+  g.position.set(pad.x, pad.h, pad.z);
+  scene.add(g);
+}
+
+const grass = new THREE.MeshLambertMaterial({ color: '#b7c0b0' });
+for (const t of grassTufts(h)) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), grass);
+  m.position.set(t.x, t.h + 0.12, t.z);
+  scene.add(m);
+}
+
+const stats = measureSmooth(h);
+const terrace = fieldTerrace();
+const terraceUniq = new Set(terrace.flat().filter((z) => z > CFG.WATER).map((z) => z.toFixed(3))).size;
+document.getElementById('stats').textContent =
+  `平滑灰崖  陆地 ${stats.land}  不同高度 ${stats.uniqueHeights}  台地跳变 ${stats.steppedPct}%\n` +
+  `白沫 ${stats.foam}  房子 ${stats.houses}  草簇 ${stats.tufts}\n` +
+  `对照：同一岛量化后台地层高度只有 ${terraceUniq} 档`;
+window.__smoothCliff = { stats, terraceUniq, mesh: land };
+
+function resize() {
+  const w = innerWidth, hgt = innerHeight;
+  renderer.setSize(w, hgt, false);
+  camera.aspect = w / hgt;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+let yaw = 0.7;
+function frame() {
+  yaw += 0.0022;
+  camera.position.set(CFG.N / 2 + Math.cos(yaw) * 28, 16, CFG.N / 2 + Math.sin(yaw) * 28);
+  camera.lookAt(CFG.N / 2, 1.2, CFG.N / 2);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

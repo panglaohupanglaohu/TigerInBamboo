@@ -135,6 +135,7 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
     const at0 = stage.toWorld(oldCell.cx, 0.5, oldCell.cz);
     sfxDragonHorn(at0);   // 出阵号角
     hud = document.createElement('div');
+    hud.id = 'dragon-morale-hud';
     hud.style.cssText = 'position:fixed;left:14px;top:172px;z-index:5;background:rgba(255,255,255,.9);color:#1d2f36;border-radius:10px;padding:6px 12px;font:13px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.15);pointer-events:none';
     document.body.appendChild(hud);
     log.push('龙纛出旧城');
@@ -157,12 +158,14 @@ export function createCitadelBattle({ scene, camera, dir, oldCity, fleet, takeFr
     if (!riders.length || !anchor) return;
     const f = turnToward(dragon.face, face, 0.7); dragon.face = f; dragon.shape = shape;
     const plan = cavalrySlots(riders.length, f, shape, dragon.fp), slots = assignCavalry(riders, plan, { x: anchor.cx, z: anchor.cz });
-    const floor = top(anchor), ok = new Map(), occupied=new Set();
-    const usable = (cell, u) => { if (!ok.has(cell.id)) ok.set(cell.id, top(cell) >= 1 && Math.abs(top(cell) - floor) <= 2 && !!b.navigation.plan(u, cell, top(cell))); return ok.get(cell.id); };
+    const floor = top(anchor), occupied=new Set();
+    const usable = (cell,u) => stage.trueY.has(cell.id) && !stage.houseCells.has(cell.id)
+      && !stage.world.topIsBuilt(cell) && top(cell)>=1 && Math.abs(top(cell)-floor)<=2
+      && !!b.navigation.plan(u,cell,top(cell));
     let pulled = 0;
     riders.forEach((u, i) => {
       const s = slots[i], px = anchor.cx + s.x, pz = anchor.cz + s.z, cell = stage.view.index.cellAt(px, pz);
-      if (cell && !occupied.has(cell.id) && (cell === anchor || usable(cell, u))) { occupied.add(cell.id); u.tmGoal = cell; u.tmSlot = { x: px - cell.cx, z: pz - cell.cz }; }
+      if (cell && !occupied.has(cell.id) && usable(cell, u)) { occupied.add(cell.id); u.tmGoal = cell; u.tmSlot = { x: (px - cell.cx)*.55, z: (pz - cell.cz)*.55 }; }
       else {
         const near=stage.grid.cells.filter(c=>!occupied.has(c.id)&&stage.trueY.has(c.id)&&!stage.world.topIsBuilt(c)&&Math.hypot(c.cx-anchor.cx,c.cz-anchor.cz)<5)
           .sort((a,b)=>Math.hypot(a.cx-px,a.cz-pz)-Math.hypot(b.cx-px,b.cz-pz));

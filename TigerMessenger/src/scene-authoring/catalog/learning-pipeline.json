@@ -55,8 +55,8 @@
   "gapNotRebuilt": 0,
   "gapNoCap": 0,
   "rounds": 49,
-  "reacodeFiles": 405,
-  "reacodeFilesLinked": 302,
+  "reacodeFiles": 409,
+  "reacodeFilesLinked": 283,
   "rebuilt": 183,
   "rebuiltWithDemo": 90,
   "rebuiltWithShots": 164,
@@ -85,16 +85,16 @@
     "supplemented": 8
    },
    "reacodeFiles": {
-    "still": 204,
+    "still": 207,
     "motion": 37,
-    "mixed": 55,
+    "mixed": 56,
     "none": 109
    },
    "filesLinked": {
-    "still": 168,
+    "still": 155,
     "motion": 22,
-    "mixed": 35,
-    "none": 77
+    "mixed": 31,
+    "none": 75
    },
    "rebuilt": {
     "still": 145,
@@ -2071,10 +2071,9 @@
     "r31"
    ],
    "files": [
-    "learn/data.js",
     "src/buildanim.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:field-surface.html"
    ],
@@ -2166,7 +2165,9 @@
     "r45"
    ],
    "files": [
-    "learn/data.js"
+    "learn/data.js",
+    "smoothclifflab.html",
+    "src/smoothcliff.js"
    ],
    "filesVia": "header-cite",
    "rebuilt": [
@@ -2236,11 +2237,9 @@
     "r31"
    ],
    "files": [
-    "learn/data.js",
-    "orderbadgelab.html",
     "src/orderbadge.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:blood-field.html"
    ],
@@ -2337,10 +2336,9 @@
     "r34"
    ],
    "files": [
-    "learn/data.js",
     "src/rimline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/life/smoke.js"
    ],
@@ -2604,11 +2602,9 @@
     "r40"
    ],
    "files": [
-    "ballisticlab.html",
-    "learn/data.js",
     "src/ballisticlut.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/trajectory-fan.js"
    ],
@@ -2964,11 +2960,9 @@
     "r29"
    ],
    "files": [
-    "learn/data.js",
-    "occmasklab.html",
     "src/occmask.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/world/voxel-ghost.js"
    ],
@@ -3683,12 +3677,9 @@
     "r30"
    ],
    "files": [
-    "learn/data.js",
-    "planetatmolab.html",
-    "src/planetatmo.js",
-    "tools/add.mjs"
+    "src/planetatmo.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/sphere/planet.js"
    ],
@@ -3822,6 +3813,7 @@
     "r31"
    ],
    "files": [
+    "src/buildanim.js",
     "src/storydatum.js"
    ],
    "filesVia": "coverage-clips",
@@ -3967,10 +3959,9 @@
     "r42"
    ],
    "files": [
-    "learn/data.js",
     "src/pipeframe.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [],
    "lines": [
@@ -4243,10 +4234,9 @@
     "r49"
    ],
    "files": [
-    "learn/data.js",
     "src/shorefoam.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:waves.html"
    ],
@@ -4987,10 +4977,9 @@
     "r48"
    ],
    "files": [
-    "learn/data.js",
     "src/fieldstripes.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:fields.html"
    ],
@@ -5717,6 +5706,7 @@
     "r30"
    ],
    "files": [
+    "src/quadsphere.js",
     "src/spherehouse.js",
     "src/spheretown.js"
    ],
@@ -6673,12 +6663,9 @@
     "r41"
    ],
    "files": [
-    "bindchainlab.html",
-    "learn/data.js",
-    "src/bindchain.js",
-    "tmp/cap/bsheet2.html"
+    "src/bindchain.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/node-graph-editor.js"
    ],
@@ -6771,7 +6758,8 @@
     "r12"
    ],
    "files": [
-    "engine/surface.js"
+    "engine/surface.js",
+    "src/paletteauthor.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -6836,7 +6824,8 @@
     "r41"
    ],
    "files": [
-    "src/colorvolume.js"
+    "src/colorvolume.js",
+    "src/paletteauthor.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -6933,7 +6922,8 @@
    ],
    "files": [
     "src/colorgamut.js",
-    "src/colorvolume.js"
+    "src/colorvolume.js",
+    "src/paletteauthor.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -7071,7 +7061,8 @@
     "r49"
    ],
    "files": [
-    "engine/cage.js"
+    "engine/cage.js",
+    "src/clifftexshade.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -7173,6 +7164,7 @@
     "r37"
    ],
    "files": [
+    "src/darkcontour.js",
     "src/edgeplant.js"
    ],
    "filesVia": "coverage-clips",
@@ -7283,7 +7275,9 @@
     "r47"
    ],
    "files": [
-    "src/edgeplant.js"
+    "src/clifftexshade.js",
+    "src/edgeplant.js",
+    "src/paintblotch.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -8205,12 +8199,10 @@
     "r48"
    ],
    "files": [
-    "learn/data.js",
     "src/groundpatches.js",
-    "src/plazapatch.js",
-    "src/townmesh.js"
+    "src/plazapatch.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:terrain-stages.html"
    ],
@@ -8724,11 +8716,9 @@
     "r41"
    ],
    "files": [
-    "jobclocklab.html",
-    "learn/data.js",
     "src/jobclock.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:job-c08.html"
    ],
@@ -8926,7 +8916,8 @@
     "r40"
    ],
    "files": [
-    "src/shore.js"
+    "src/shore.js",
+    "src/waterline.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -9375,7 +9366,8 @@
     "r28"
    ],
    "files": [
-    "src/edgeplant.js"
+    "src/edgeplant.js",
+    "src/grassedge.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -10757,11 +10749,9 @@
     "r43"
    ],
    "files": [
-    "learn/data.js",
-    "src/terracewall.js",
-    "terracewalllab.html"
+    "src/terracewall.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/terrace-profile.js"
    ],
@@ -11217,12 +11207,9 @@
     "r36"
    ],
    "files": [
-    "blotchpaintlab.html",
-    "learn/data.js",
-    "src/paintblotch.js",
-    "tmp/cap/bsheet2.html"
+    "src/paintblotch.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:blotches.html"
    ],
@@ -11510,10 +11497,9 @@
     "r42"
    ],
    "files": [
-    "learn/data.js",
     "src/palette15.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/grid.js"
    ],
@@ -11583,11 +11569,9 @@
     "r32"
    ],
    "files": [
-    "learn/data.js",
-    "looptintlab.html",
     "src/looptint.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/grid.js"
    ],
@@ -11670,6 +11654,7 @@
    ],
    "files": [
     "src/halfedge.js",
+    "src/looptint.js",
     "src/scene.js"
    ],
    "filesVia": "coverage-clips",
@@ -11767,7 +11752,9 @@
     "r18"
    ],
    "files": [
+    "gentiminglab.html",
     "learn/data.js",
+    "src/gentiming.js",
     "src/squarehex.js",
     "tmp/cap/bsheet2.html"
    ],
@@ -12209,11 +12196,9 @@
     "r39"
    ],
    "files": [
-    "learn/data.js",
-    "src/textureslots.js",
-    "textureslotlab.html"
+    "src/textureslots.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/town-skin.js"
    ],
@@ -12294,7 +12279,8 @@
     "r15"
    ],
    "files": [
-    "src/app.js"
+    "src/app.js",
+    "src/meshmerge.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -12406,11 +12392,9 @@
     "r28"
    ],
    "files": [
-    "decalboillab.html",
-    "learn/data.js",
     "src/decalfield.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/terrain/blotch-pattern.js"
    ],
@@ -12488,10 +12472,9 @@
     "r34"
    ],
    "files": [
-    "learn/data.js",
     "src/rimline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/buildings.js"
    ],
@@ -12564,7 +12547,8 @@
     "r36"
    ],
    "files": [
-    "src/mesh.js"
+    "src/mesh.js",
+    "src/meshmerge.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -12918,10 +12902,9 @@
     "r49"
    ],
    "files": [
-    "learn/data.js",
     "src/lighthouse.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/surface-decoration.js"
    ],
@@ -12975,10 +12958,9 @@
     "r46"
    ],
    "files": [
-    "learn/data.js",
     "src/objexport.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [],
    "lines": [
@@ -13383,12 +13365,9 @@
     "r48"
    ],
    "files": [
-    "learn/data.js",
-    "lighthousecaplab.html",
-    "src/lightcap.js",
-    "tmp/cap/bsheet2.html"
+    "src/lightcap.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/lighthouse.js"
    ],
@@ -13937,10 +13916,9 @@
     "r40"
    ],
    "files": [
-    "learn/data.js",
     "src/waterline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/light/shadow-soften.js"
    ],
@@ -14194,12 +14172,9 @@
     "r38"
    ],
    "files": [
-    "bouncelab.html",
-    "learn/data.js",
-    "src/viewmodes.js",
-    "viewmodeslab.html"
+    "src/viewmodes.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/world/ao-mesh-debug.js"
    ],
@@ -14374,11 +14349,9 @@
     "r39"
    ],
    "files": [
-    "learn/data.js",
-    "modulecensuslab.html",
     "src/modulecensus.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:module-catalog-r56.html"
    ],
@@ -14451,11 +14424,9 @@
     "r44"
    ],
    "files": [
-    "engine/langswitchlab.html",
-    "learn/data.js",
     "src/langswitch.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:lang-capsule.html",
     "page:lang-switch.html"
@@ -14547,11 +14518,9 @@
     "r43"
    ],
    "files": [
-    "churchporchlab.html",
-    "learn/data.js",
     "src/churchporch.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/church-niche-r56.js"
    ],
@@ -14694,7 +14663,9 @@
     "r49"
    ],
    "files": [
-    "engine/butterflies.js"
+    "engine/butterflies.js",
+    "src/butterflyflock.js",
+    "src/butterflyorbit.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -14787,12 +14758,10 @@
     "r49"
    ],
    "files": [
-    "learn/data.js",
     "src/butterflyflock.js",
-    "src/butterflyorbit.js",
-    "tmp/cap/bsheet2.html"
+    "src/butterflyorbit.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/life/decor.js"
    ],
@@ -14872,7 +14841,8 @@
     "r44"
    ],
    "files": [
-    "src/app.js"
+    "src/app.js",
+    "src/undostack.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -14965,11 +14935,9 @@
     "r38"
    ],
    "files": [
-    "italianwireslab.html",
-    "learn/data.js",
     "src/italianwires.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/life/decor.js"
    ],
@@ -15216,11 +15184,9 @@
     "r35"
    ],
    "files": [
-    "engine/timberlab.html",
-    "learn/data.js",
     "src/timberframe.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/steel-r56.js"
    ],
@@ -15467,7 +15433,8 @@
    ],
    "files": [
     "engine/impostor.js",
-    "src/clouddeck.js"
+    "src/clouddeck.js",
+    "src/skyfilm.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -15882,10 +15849,9 @@
     "r46"
    ],
    "files": [
-    "learn/data.js",
     "src/cliffrock.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [],
    "lines": [],
@@ -15952,6 +15918,7 @@
     "r30"
    ],
    "files": [
+    "src/courtyard.js",
     "src/demo.js",
     "src/townmesh.js"
    ],
@@ -16117,10 +16084,9 @@
     "r39"
    ],
    "files": [
-    "learn/data.js",
     "src/palette15.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/palette.js"
    ],
@@ -16185,6 +16151,7 @@
    "files": [
     "engine/reflection.js",
     "src/birds.js",
+    "src/rooftileband.js",
     "src/scene.js",
     "src/shore.js"
    ],
@@ -16465,12 +16432,10 @@
     "r49"
    ],
    "files": [
-    "learn/data.js",
     "src/roofband3d.js",
-    "src/rooftileband.js",
-    "src/townmesh.js"
+    "src/rooftileband.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [],
    "lines": [],
@@ -16544,11 +16509,9 @@
     "r32"
    ],
    "files": [
-    "learn/data.js",
-    "src/stilts.js",
-    "stiltslab.html"
+    "src/stilts.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [
     "build.stilts"
@@ -16628,7 +16591,9 @@
     "r43"
    ],
    "files": [
-    "engine/props.js"
+    "engine/props.js",
+    "src/churchporch.js",
+    "src/stilts.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -16754,6 +16719,7 @@
    "files": [
     "engine/impostor.js",
     "src/grasscards.js",
+    "src/stilts.js",
     "src/texelsnap.js"
    ],
    "filesVia": "coverage-clips",
@@ -16841,7 +16807,8 @@
    "files": [
     "engine/props.js",
     "engine/roofs.js",
-    "src/propframe.js"
+    "src/propframe.js",
+    "src/stilts.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -17015,7 +16982,8 @@
     "r20"
    ],
    "files": [
-    "src/palette.js"
+    "src/palette.js",
+    "src/palette15.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -17308,11 +17276,9 @@
     "r37"
    ],
    "files": [
-    "learn/data.js",
-    "lsystemlab.html",
     "src/lsystem.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/buildings.js"
    ],
@@ -17755,11 +17721,9 @@
     "r39"
    ],
    "files": [
-    "learn/data.js",
-    "modulecensuslab.html",
     "src/modulecensus.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/buildings.js"
    ],
@@ -17934,6 +17898,7 @@
     "r38"
    ],
    "files": [
+    "src/grassplot.js",
     "src/townmesh.js"
    ],
    "filesVia": "coverage-clips",
@@ -18081,11 +18046,9 @@
     "r43"
    ],
    "files": [
-    "learn/data.js",
-    "src/towercrown.js",
-    "towercrownlab.html"
+    "src/towercrown.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/build/buildings.js"
    ],
@@ -18407,11 +18370,9 @@
     "r37"
    ],
    "files": [
-    "learn/data.js",
-    "quadmclab.html",
     "src/quadmc.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/core/contour.js"
    ],
@@ -18588,11 +18549,9 @@
     "r35"
    ],
    "files": [
-    "engine/voxdebug.html",
-    "learn/data.js",
     "src/voxdebug.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [
     "effects.vox-debug"
@@ -19149,11 +19108,9 @@
     "r45"
    ],
    "files": [
-    "engine/hitfxlab.html",
-    "learn/data.js",
     "src/hitfx.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle-c03.js"
    ],
@@ -20068,12 +20025,10 @@
     "r34"
    ],
    "files": [
-    "candlelab.html",
-    "learn/data.js",
     "src/candleprops.js",
     "src/rimline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/life/effects.js"
    ],
@@ -20141,10 +20096,9 @@
     "r49"
    ],
    "files": [
-    "learn/data.js",
     "src/meleeblood.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle.js"
    ],
@@ -20726,7 +20680,8 @@
     "r45"
    ],
    "files": [
-    "src/portrait.js"
+    "src/portrait.js",
+    "src/portraitcard.js"
    ],
    "filesVia": "coverage-clips",
    "rebuilt": [
@@ -20811,13 +20766,11 @@
     "r33"
    ],
    "files": [
-    "learn/data.js",
-    "shorelab.html",
     "src/cascades.js",
     "src/icefringe.js",
     "src/tideflat.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle.js"
    ],
@@ -20902,12 +20855,10 @@
     "r33"
    ],
    "files": [
-    "learn/data.js",
-    "shorelab.html",
     "src/icefringe.js",
     "src/tideflat.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/terrain/generate.js"
    ],
@@ -20980,10 +20931,9 @@
     "r33"
    ],
    "files": [
-    "learn/data.js",
     "src/tideflat.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/terrain/shape.js"
    ],
@@ -21041,11 +20991,9 @@
     "r33"
    ],
    "files": [
-    "learn/data.js",
-    "shorelab.html",
     "src/tideflat.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/terrain/generate.js"
    ],
@@ -21452,10 +21400,9 @@
     "r34"
    ],
    "files": [
-    "learn/data.js",
     "src/rimline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle-c03.js"
    ],
@@ -21725,10 +21672,9 @@
     "r34"
    ],
    "files": [
-    "learn/data.js",
     "src/rimline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [
     "lines.rim"
@@ -21953,10 +21899,9 @@
     "r33"
    ],
    "files": [
-    "learn/data.js",
     "src/distcontour.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle.js"
    ],
@@ -24121,10 +24066,9 @@
     "r29"
    ],
    "files": [
-    "learn/data.js",
     "src/distcontour.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [],
    "caps": [],
    "lines": [],
@@ -24176,11 +24120,9 @@
     "r29"
    ],
    "files": [
-    "bloodfieldlab.html",
-    "learn/data.js",
     "src/bloodfield.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle-c01.js"
    ],
@@ -24711,11 +24653,9 @@
     "r40"
    ],
    "files": [
-    "distcontourlab.html",
-    "learn/data.js",
     "src/distcontour.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "page:distances.html"
    ],
@@ -25159,10 +25099,9 @@
     "r34"
    ],
    "files": [
-    "learn/data.js",
     "src/rimline.js"
    ],
-   "filesVia": "header-cite",
+   "filesVia": "coverage-clips",
    "rebuilt": [
     "module:src/badnorth/battle.js"
    ],
@@ -27384,6 +27323,7 @@
    ],
    "files": [
     "src/archvoid.js",
+    "src/buildanim.js",
     "src/piercefloor.js"
    ],
    "filesVia": "coverage-clips",
@@ -28699,110 +28639,36 @@
    "phase": "mixed",
    "videos": [
     "839067977781768193",
-    "818857408848130048",
     "832633189277409280",
-    "827561690896162816",
-    "837027901853810688",
-    "816332161036984320",
-    "794993371261665280",
     "777501038274281472",
-    "768886648625061889",
-    "1995813566344011807",
-    "1991099314714902634",
-    "1798310423554658732",
-    "1724449858369568780",
-    "1671840905957978113",
-    "1670064751181791233",
     "1579474420749725696",
-    "1489193847422865410",
-    "1480635131614355459",
-    "1466059785703460870",
-    "1459169210752507904",
     "1448039167057879048",
-    "1430227487376781317",
-    "1427721874490933250",
-    "1410697531424714752",
-    "1371191380773629956",
-    "1370772056279805953",
-    "1331905048801144836",
     "1313841094069817344",
     "1310503825510367232",
-    "1305948413872267265",
-    "1298689301488775169",
-    "1279107097108635649",
-    "1277554535297236994",
-    "1275089608758484992",
-    "1270725616430530566",
-    "1259838941299183619",
-    "1257213678056857600",
-    "1239901715266244609",
-    "1237293295887319040",
     "1212732478458343424",
-    "1210969316071477248",
-    "1209519206233968641",
-    "1195463004919357443",
-    "1189109278361165825",
-    "1174406613031170049",
-    "1163836000688365571",
-    "1151152046055272449",
-    "1092709665199345664",
     "1056999668486471682",
-    "1022855252574437376",
-    "1022573208590057472",
-    "1007587828992266240",
-    "1007587825024425984",
-    "1007587821220229120",
-    "1007587817021636609",
-    "995034777756536833",
-    "984703192465330176",
     "978195201901711360",
-    "978194866520944641",
     "938395867215728640",
-    "913407568730615808",
-    "912691357440978945",
-    "902103473365417984",
-    "877995885250138119",
     "870558914345041921",
     "793545297376972801"
    ],
    "rebuilt": [
     "page:squad-hud.html",
-    "page:field-surface.html",
     "page:field-surface-3d.html",
-    "module:src/life/smoke.js",
-    "module:src/core/trajectory-fan.js",
-    "module:src/world/voxel-ghost.js",
-    "module:src/core/palette.js",
-    "module:src/core/node-graph-editor.js",
-    "page:terrain-stages.html",
-    "module:src/terrain/shape.js",
-    "page:job-c08.html",
     "module:src/terrain/terrainmesh.js",
-    "module:src/core/terrace-profile.js",
     "module:src/terrain/island-viz-c09.js",
-    "module:src/core/town-skin.js",
-    "module:src/terrain/blotch-pattern.js",
-    "module:src/core/surface-decoration.js",
-    "module:src/build/lighthouse.js",
     "module:src/core/render-mode.js",
     "module:src/core/mixed-perspective.js",
-    "module:src/light/shadow-soften.js",
-    "page:lang-capsule.html",
-    "module:src/build/church-niche-r56.js",
-    "module:src/life/decor.js",
-    "module:src/build/steel-r56.js",
     "module:src/core/wire-route.js",
-    "module:src/core/contour.js",
     "module:src/life/effects.js",
     "module:src/core/node-graph-runtime.js",
-    "page:distances.html",
     "page:multitile.html"
    ]
   },
   {
    "path": "src/partsprites.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "847717312912211970"
@@ -28823,30 +28689,47 @@
   },
   {
    "path": "src/buildanim.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
-    "818857408848130048"
+    "818857408848130048",
+    "806856212260278272",
+    "802496920790777856"
    ],
    "rebuilt": [
-    "page:field-surface.html"
+    "page:field-surface.html",
+    "module:src/core/palette.js"
    ]
   },
   {
-   "path": "orderbadgelab.html",
+   "path": "smoothclifflab.html",
    "kind": "页面/内联代码",
    "state": "待页面核验",
    "phase": "still",
    "videos": [
-    "827561690896162816"
+    "832633189277409280"
    ],
-   "rebuilt": []
+   "rebuilt": [
+    "page:field-surface-3d.html"
+   ]
+  },
+  {
+   "path": "src/smoothcliff.js",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "still",
+   "videos": [
+    "832633189277409280"
+   ],
+   "rebuilt": [
+    "page:field-surface-3d.html"
+   ]
   },
   {
    "path": "src/orderbadge.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "827561690896162816"
@@ -28855,8 +28738,8 @@
   },
   {
    "path": "src/rimline.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "837027901853810688",
@@ -28874,7 +28757,7 @@
   {
    "path": "src/navgrid.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
     "817323301357948928",
@@ -28901,7 +28784,7 @@
   {
    "path": "src/triflow.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
     "816743289500106752",
@@ -28912,22 +28795,9 @@
    ]
   },
   {
-   "path": "ballisticlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "mixed",
-   "videos": [
-    "816332161036984320"
-   ],
-   "rebuilt": [
-    "module:src/core/trajectory-fan.js",
-    "page:ballistics.html"
-   ]
-  },
-  {
    "path": "src/ballisticlut.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "816332161036984320"
@@ -28957,21 +28827,9 @@
    ]
   },
   {
-   "path": "occmasklab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "794993371261665280"
-   ],
-   "rebuilt": [
-    "module:src/world/voxel-ghost.js"
-   ]
-  },
-  {
    "path": "src/occmask.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
     "794993371261665280"
@@ -28986,8 +28844,7 @@
    "state": "待工具/数据核验",
    "phase": "none",
    "videos": [
-    "777501038274281472",
-    "768886648625061889"
+    "777501038274281472"
    ],
    "rebuilt": []
   },
@@ -29016,19 +28873,9 @@
    ]
   },
   {
-   "path": "planetatmolab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [
-    "768886648625061889"
-   ],
-   "rebuilt": []
-  },
-  {
    "path": "src/planetatmo.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "768886648625061889"
@@ -29062,8 +28909,8 @@
   },
   {
    "path": "src/pipeframe.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1995813566344011807"
@@ -29089,7 +28936,7 @@
   {
    "path": "src/scene.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "1991103578011029507",
@@ -29109,16 +28956,9 @@
     "926903893866541057"
    ],
    "rebuilt": [
-    "page:waves.html",
-    "module:src/water/shore.js",
-    "page:reflection.html",
     "module:src/build/splice-polygon-c09.js",
     "module:src/light/megatexture-gi.js",
-    "page:megatexture-gi.html",
-    "module:src/core/grid.js",
-    "page:penumbra.html",
-    "module:src/core/meshwriter.js",
-    "module:src/life/atmosphere.js"
+    "module:src/core/meshwriter.js"
    ]
   },
   {
@@ -29142,13 +28982,15 @@
   },
   {
    "path": "src/shorefoam.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1991099314714902634"
    ],
-   "rebuilt": []
+   "rebuilt": [
+    "page:waves.html"
+   ]
   },
   {
    "path": "src/doodlewall.js",
@@ -29199,8 +29041,8 @@
   },
   {
    "path": "src/fieldstripes.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1798310423554658732"
@@ -29338,13 +29180,23 @@
   {
    "path": "engine/relax.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1769641473895432220"
    ],
+   "rebuilt": []
+  },
+  {
+   "path": "src/quadsphere.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1768627849529893109"
+   ],
    "rebuilt": [
-    "module:src/sphere/module-group-fit.js"
+    "page:sphere-runtime.html"
    ]
   },
   {
@@ -29406,19 +29258,17 @@
   {
    "path": "src/reflstreak.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1758250248483278925"
    ],
-   "rebuilt": [
-    "page:reflection.html"
-   ]
+   "rebuilt": []
   },
   {
    "path": "engine/backlit.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1751945034851570056"
@@ -29457,21 +29307,9 @@
    ]
   },
   {
-   "path": "bindchainlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "mixed",
-   "videos": [
-    "1724449858369568780"
-   ],
-   "rebuilt": [
-    "module:src/core/node-graph-editor.js"
-   ]
-  },
-  {
    "path": "src/bindchain.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
     "1724449858369568780"
@@ -29481,24 +29319,17 @@
    ]
   },
   {
-   "path": "tmp/cap/bsheet2.html",
-   "kind": "临时原型",
-   "state": "待原型归档判定",
-   "phase": "still",
+   "path": "src/paletteauthor.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "none",
    "videos": [
-    "1724449858369568780",
-    "1579474420749725696",
-    "1480635131614355459",
-    "1448039167057879048",
-    "1331905048801144836",
-    "1270725616430530566"
+    "1714613599035863191",
+    "1712088611934371876",
+    "1710031224838771027"
    ],
    "rebuilt": [
-    "module:src/core/node-graph-editor.js",
-    "module:src/terrain/terrainmesh.js",
-    "module:src/terrain/island-viz-c09.js",
-    "module:src/build/lighthouse.js",
-    "module:src/life/decor.js"
+    "page:palette-editor.html"
    ]
   },
   {
@@ -29518,7 +29349,7 @@
   {
    "path": "src/colorgamut.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1710031224838771027"
@@ -29538,6 +29369,32 @@
    "rebuilt": [
     "page:rockforms-c09.html",
     "module:src/terrain/generate.js"
+   ]
+  },
+  {
+   "path": "src/clifftexshade.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1708815475801505819",
+    "1707490932017279035"
+   ],
+   "rebuilt": [
+    "page:rockforms-c09.html",
+    "module:src/terrain/shrub-band.js"
+   ]
+  },
+  {
+   "path": "src/darkcontour.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1707497006640365880"
+   ],
+   "rebuilt": [
+    "module:src/terrain/shrub-band.js"
    ]
   },
   {
@@ -29562,9 +29419,22 @@
    ]
   },
   {
+   "path": "src/paintblotch.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1707490932017279035",
+    "1480635131614355459"
+   ],
+   "rebuilt": [
+    "module:src/terrain/shrub-band.js"
+   ]
+  },
+  {
    "path": "src/grasscards.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "1707490274425884929",
@@ -29572,11 +29442,7 @@
     "1205420678859632640",
     "1015149712469524480"
    ],
-   "rebuilt": [
-    "module:src/core/edge-inset.js",
-    "page:billboard-anchor.html",
-    "page:leaf-surface.html"
-   ]
+   "rebuilt": []
   },
   {
    "path": "engine/surfaceshadow.js",
@@ -29620,7 +29486,7 @@
   {
    "path": "engine/meshcheck.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1677242779162877952"
@@ -29641,8 +29507,8 @@
   },
   {
    "path": "src/groundpatches.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1671840905957978113"
@@ -29653,50 +29519,14 @@
   },
   {
    "path": "src/plazapatch.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1671840905957978113"
    ],
    "rebuilt": [
     "page:terrain-stages.html"
-   ]
-  },
-  {
-   "path": "src/townmesh.js",
-   "kind": "核心模块",
-   "state": "已迁移待完整核验",
-   "phase": "still",
-   "videos": [
-    "1671840905957978113",
-    "1580846877855338497",
-    "1580845127207387137",
-    "1313840428685447170",
-    "1258421104756097029",
-    "1238474550511308800",
-    "1237305125070426112",
-    "1215642481162887168",
-    "1210969316071477248",
-    "1197909675443916803",
-    "1189908238566903808",
-    "1189902695303458816",
-    "1178731576982724611",
-    "1168571866405097472",
-    "1062374549407350790",
-    "931196707236392960"
-   ],
-   "rebuilt": [
-    "page:terrain-stages.html",
-    "module:src/light/megatexture-gi.js",
-    "page:wall-palette.html",
-    "page:garden.html",
-    "module:src/world/worldmesh.js",
-    "page:arches.html",
-    "module:src/build/steel-frame-edit.js",
-    "module:src/build/garden-plots-c07.js",
-    "page:ao-stages.html",
-    "module:src/core/meshwriter.js"
    ]
   },
   {
@@ -29740,21 +29570,9 @@
    ]
   },
   {
-   "path": "jobclocklab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "mixed",
-   "videos": [
-    "1670064751181791233"
-   ],
-   "rebuilt": [
-    "page:job-c08.html"
-   ]
-  },
-  {
    "path": "src/jobclock.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
     "1670064751181791233"
@@ -29790,6 +29608,19 @@
    ]
   },
   {
+   "path": "src/waterline.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1666429884208381953",
+    "1305948413872267265"
+   ],
+   "rebuilt": [
+    "module:src/light/shadow-soften.js"
+   ]
+  },
+  {
    "path": "engine/shorefield.js",
    "kind": "核心模块",
    "state": "已迁移待完整核验",
@@ -29816,7 +29647,7 @@
   {
    "path": "src/triisland.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1654401054828638214",
@@ -29824,9 +29655,19 @@
     "1258005604066627586"
    ],
    "rebuilt": [
-    "page:terrain-stages.html",
-    "module:src/core/grid.js",
-    "module:src/terrain/generate.js"
+    "page:terrain-stages.html"
+   ]
+  },
+  {
+   "path": "src/grassedge.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1590674061092212738"
+   ],
+   "rebuilt": [
+    "module:src/world/view-c11-grassline.js"
    ]
   },
   {
@@ -29924,6 +29765,40 @@
    ]
   },
   {
+   "path": "src/townmesh.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1580846877855338497",
+    "1580845127207387137",
+    "1313840428685447170",
+    "1258421104756097029",
+    "1238474550511308800",
+    "1237305125070426112",
+    "1215642481162887168",
+    "1197909675443916803",
+    "1189908238566903808",
+    "1189902695303458816",
+    "1178731576982724611",
+    "1168571866405097472",
+    "1062374549407350790",
+    "931196707236392960"
+   ],
+   "rebuilt": [
+    "module:src/light/megatexture-gi.js",
+    "page:wall-palette.html",
+    "page:garden.html",
+    "module:src/life/splash-c07.js",
+    "module:src/world/worldmesh.js",
+    "page:arches.html",
+    "module:src/build/steel-frame-edit.js",
+    "module:src/build/garden-plots-c07.js",
+    "page:ao-stages.html",
+    "module:src/core/meshwriter.js"
+   ]
+  },
+  {
    "path": "src/bouncegi.js",
    "kind": "核心模块",
    "state": "已迁移待完整核验",
@@ -29976,9 +29851,23 @@
    ]
   },
   {
+   "path": "tmp/cap/bsheet2.html",
+   "kind": "临时原型",
+   "state": "待原型归档判定",
+   "phase": "still",
+   "videos": [
+    "1579474420749725696",
+    "1448039167057879048"
+   ],
+   "rebuilt": [
+    "module:src/terrain/terrainmesh.js",
+    "module:src/terrain/island-viz-c09.js"
+   ]
+  },
+  {
    "path": "src/mandala.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1490068909042642944"
@@ -29989,21 +29878,9 @@
   },
   {
    "path": "src/terracewall.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
-   "videos": [
-    "1489193847422865410"
-   ],
-   "rebuilt": [
-    "module:src/core/terrace-profile.js"
-   ]
-  },
-  {
-   "path": "terracewalllab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
    "videos": [
     "1489193847422865410"
    ],
@@ -30014,7 +29891,7 @@
   {
    "path": "src/contrast.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1482346496460828674"
@@ -30070,73 +29947,65 @@
    ]
   },
   {
-   "path": "blotchpaintlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1480635131614355459"
-   ],
-   "rebuilt": []
-  },
-  {
-   "path": "src/paintblotch.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1480635131614355459"
-   ],
-   "rebuilt": []
-  },
-  {
    "path": "src/palette15.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1466059785703460870",
-    "1237293295887319040"
+    "1237293295887319040",
+    "1200520827898343425"
    ],
    "rebuilt": [
     "module:src/core/palette.js"
    ]
   },
   {
-   "path": "looptintlab.html",
+   "path": "src/looptint.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1459169210752507904",
+    "1458921394855718917"
+   ],
+   "rebuilt": [
+    "page:halfedge-c08.html"
+   ]
+  },
+  {
+   "path": "gentiminglab.html",
    "kind": "页面/内联代码",
    "state": "待页面核验",
    "phase": "mixed",
    "videos": [
-    "1459169210752507904"
+    "1448039167057879048"
    ],
    "rebuilt": [
-    "module:src/core/grid.js"
+    "module:src/terrain/island-viz-c09.js"
    ]
   },
   {
-   "path": "src/looptint.js",
+   "path": "src/gentiming.js",
    "kind": "页面/内联代码",
    "state": "待页面核验",
    "phase": "still",
    "videos": [
-    "1459169210752507904"
+    "1448039167057879048"
    ],
    "rebuilt": [
-    "module:src/core/grid.js"
+    "module:src/terrain/island-viz-c09.js"
    ]
   },
   {
    "path": "src/mixedwfc.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1447494168448753667"
    ],
-   "rebuilt": [
-    "page:joint3d.html"
-   ]
+   "rebuilt": []
   },
   {
    "path": "src/depfill.js",
@@ -30151,7 +30020,7 @@
   {
    "path": "src/terrainmesh.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1447488323845509121",
@@ -30163,21 +30032,9 @@
   },
   {
    "path": "src/textureslots.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
-   "videos": [
-    "1430227487376781317"
-   ],
-   "rebuilt": [
-    "module:src/core/town-skin.js"
-   ]
-  },
-  {
-   "path": "textureslotlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "mixed",
    "videos": [
     "1430227487376781317"
    ],
@@ -30200,21 +30057,20 @@
    ]
   },
   {
-   "path": "decalboillab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "mixed",
+   "path": "src/meshmerge.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
    "videos": [
-    "1427721874490933250"
+    "1430224300003545091",
+    "1401145625572425728"
    ],
-   "rebuilt": [
-    "module:src/terrain/blotch-pattern.js"
-   ]
+   "rebuilt": []
   },
   {
    "path": "src/decalfield.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1427721874490933250"
@@ -30250,14 +30106,12 @@
   {
    "path": "src/trace.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1384958097542819845"
    ],
-   "rebuilt": [
-    "module:src/core/grid.js"
-   ]
+   "rebuilt": []
   },
   {
    "path": "src/palette.js",
@@ -30276,8 +30130,8 @@
   },
   {
    "path": "src/lighthouse.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1371191380773629956"
@@ -30288,8 +30142,8 @@
   },
   {
    "path": "src/objexport.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1370772056279805953"
@@ -30326,7 +30180,7 @@
   {
    "path": "src/quadgrid.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1332410042784641026",
@@ -30338,21 +30192,9 @@
    ]
   },
   {
-   "path": "lighthousecaplab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1331905048801144836"
-   ],
-   "rebuilt": [
-    "module:src/build/lighthouse.js"
-   ]
-  },
-  {
    "path": "src/lightcap.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1331905048801144836"
@@ -30377,7 +30219,7 @@
   {
    "path": "src/looptown.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1313837640366596096"
@@ -30399,21 +30241,9 @@
    ]
   },
   {
-   "path": "src/waterline.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1305948413872267265"
-   ],
-   "rebuilt": [
-    "module:src/light/shadow-soften.js"
-   ]
-  },
-  {
    "path": "src/grid.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1302686201401442309"
@@ -30433,9 +30263,9 @@
    ]
   },
   {
-   "path": "bouncelab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "path": "src/viewmodes.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1298689301488775169"
@@ -30445,40 +30275,9 @@
    ]
   },
   {
-   "path": "src/viewmodes.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1298689301488775169"
-   ],
-   "rebuilt": []
-  },
-  {
-   "path": "viewmodeslab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1298689301488775169"
-   ],
-   "rebuilt": []
-  },
-  {
-   "path": "modulecensuslab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1279107097108635649",
-    "1189109278361165825"
-   ],
-   "rebuilt": []
-  },
-  {
    "path": "src/modulecensus.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1279107097108635649",
@@ -30487,9 +30286,9 @@
    "rebuilt": []
   },
   {
-   "path": "engine/langswitchlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "path": "src/langswitch.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1277554535297236994"
@@ -30500,36 +30299,13 @@
    ]
   },
   {
-   "path": "src/langswitch.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [
-    "1277554535297236994"
-   ],
-   "rebuilt": [
-    "page:lang-capsule.html"
-   ]
-  },
-  {
-   "path": "churchporchlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1275089608758484992"
-   ],
-   "rebuilt": [
-    "module:src/build/church-niche-r56.js"
-   ]
-  },
-  {
    "path": "src/churchporch.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
-    "1275089608758484992"
+    "1275089608758484992",
+    "1205422438437273601"
    ],
    "rebuilt": [
     "module:src/build/church-niche-r56.js"
@@ -30538,55 +30314,54 @@
   {
    "path": "engine/butterflies.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "1273520600221433857"
    ],
-   "rebuilt": [
-    "module:src/world/view.js"
-   ]
+   "rebuilt": []
   },
   {
    "path": "src/butterflyflock.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
+    "1273520600221433857",
     "1270725616430530566"
    ],
    "rebuilt": [
+    "module:src/world/view.js",
     "module:src/life/decor.js"
    ]
   },
   {
    "path": "src/butterflyorbit.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "motion",
    "videos": [
+    "1273520600221433857",
     "1270725616430530566"
    ],
-   "rebuilt": [
-    "module:src/life/decor.js"
-   ]
+   "rebuilt": []
   },
   {
-   "path": "italianwireslab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "path": "src/undostack.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
-    "1259838941299183619"
+    "1260586697538113537"
    ],
    "rebuilt": [
-    "module:src/life/decor.js"
+    "module:src/core/edit-fx-schedule.js"
    ]
   },
   {
    "path": "src/italianwires.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1259838941299183619"
@@ -30598,7 +30373,7 @@
   {
    "path": "engine/splash.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "1258421104756097029"
@@ -30608,21 +30383,9 @@
    ]
   },
   {
-   "path": "engine/timberlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [
-    "1257213678056857600"
-   ],
-   "rebuilt": [
-    "module:src/build/steel-r56.js"
-   ]
-  },
-  {
    "path": "src/timberframe.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1257213678056857600"
@@ -30646,7 +30409,7 @@
   {
    "path": "src/birds.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "1244892370392489989",
@@ -30667,6 +30430,16 @@
    "rebuilt": [
     "page:clouds.html"
    ]
+  },
+  {
+   "path": "src/skyfilm.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "none",
+   "videos": [
+    "1243228419162341379"
+   ],
+   "rebuilt": []
   },
   {
    "path": "src/uikit.js",
@@ -30700,8 +30473,8 @@
   },
   {
    "path": "src/cliffrock.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1239901715266244609"
@@ -30709,9 +30482,21 @@
    "rebuilt": []
   },
   {
+   "path": "src/courtyard.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [
+    "1238474550511308800"
+   ],
+   "rebuilt": [
+    "page:garden.html"
+   ]
+  },
+  {
    "path": "src/demo.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1238474550511308800",
@@ -30723,19 +30508,20 @@
    ]
   },
   {
-   "path": "src/roofband3d.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "path": "src/rooftileband.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
+    "1215644531221311488",
     "1210969316071477248"
    ],
    "rebuilt": []
   },
   {
-   "path": "src/rooftileband.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "path": "src/roofband3d.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1210969316071477248"
@@ -30744,28 +30530,21 @@
   },
   {
    "path": "src/stilts.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
-    "1209519206233968641"
-   ],
-   "rebuilt": []
-  },
-  {
-   "path": "stiltslab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [
-    "1209519206233968641"
+    "1209519206233968641",
+    "1205422438437273601",
+    "1205420678859632640",
+    "1205416648397721601"
    ],
    "rebuilt": []
   },
   {
    "path": "engine/props.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1205422438437273601",
@@ -30781,14 +30560,12 @@
   {
    "path": "engine/roofs.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1205416648397721601"
    ],
-   "rebuilt": [
-    "page:openings-r56.html"
-   ]
+   "rebuilt": []
   },
   {
    "path": "src/propframe.js",
@@ -30840,19 +30617,9 @@
    ]
   },
   {
-   "path": "lsystemlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1195463004919357443"
-   ],
-   "rebuilt": []
-  },
-  {
    "path": "src/lsystem.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1195463004919357443"
@@ -30895,20 +30662,20 @@
    ]
   },
   {
-   "path": "src/towercrown.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
+   "path": "src/grassplot.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
    "videos": [
-    "1174406613031170049"
+    "1178731576982724611"
    ],
    "rebuilt": []
   },
   {
-   "path": "towercrownlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
+   "path": "src/towercrown.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "none",
    "videos": [
     "1174406613031170049"
    ],
@@ -30917,15 +30684,13 @@
   {
    "path": "src/lightingcache.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1168571866405097472",
     "931196707236392960"
    ],
-   "rebuilt": [
-    "page:ao-stages.html"
-   ]
+   "rebuilt": []
   },
   {
    "path": "src/gridwfc.js",
@@ -30952,21 +30717,9 @@
    ]
   },
   {
-   "path": "quadmclab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1163836000688365571"
-   ],
-   "rebuilt": [
-    "module:src/core/contour.js"
-   ]
-  },
-  {
    "path": "src/quadmc.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1163836000688365571"
@@ -30974,21 +30727,11 @@
    "rebuilt": [
     "module:src/core/contour.js"
    ]
-  },
-  {
-   "path": "engine/voxdebug.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1151152046055272449"
-   ],
-   "rebuilt": []
   },
   {
    "path": "src/voxdebug.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1151152046055272449"
@@ -31049,7 +30792,7 @@
   {
    "path": "src/dfgrow.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1105131621391495176",
@@ -31082,20 +30825,9 @@
    ]
   },
   {
-   "path": "engine/hitfxlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1092709665199345664",
-    "870558914345041921"
-   ],
-   "rebuilt": []
-  },
-  {
    "path": "src/hitfx.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1092709665199345664",
@@ -31106,7 +30838,7 @@
   {
    "path": "src/campaignmap.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1078792665980915714",
@@ -31114,14 +30846,13 @@
     "917405214638006273"
    ],
    "rebuilt": [
-    "page:campaign.html",
     "page:nav-walk.html"
    ]
   },
   {
    "path": "engine/normalsmooth.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1062374549407350790",
@@ -31134,7 +30865,7 @@
   {
    "path": "src/repeatbreak.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1061229717582475264",
@@ -31188,21 +30919,9 @@
    ]
   },
   {
-   "path": "candlelab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "1022855252574437376"
-   ],
-   "rebuilt": [
-    "module:src/life/effects.js"
-   ]
-  },
-  {
    "path": "src/candleprops.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1022855252574437376"
@@ -31213,18 +30932,20 @@
   },
   {
    "path": "src/meleeblood.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1022573208590057472"
    ],
-   "rebuilt": []
+   "rebuilt": [
+    "module:src/badnorth/battle.js"
+   ]
   },
   {
    "path": "src/quadtex.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "1015149712469524480",
@@ -31247,21 +30968,19 @@
    ]
   },
   {
-   "path": "shorelab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
+   "path": "src/portraitcard.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "none",
    "videos": [
-    "1007587828992266240",
-    "1007587825024425984",
-    "1007587817021636609"
+    "1010979395719319552"
    ],
    "rebuilt": []
   },
   {
    "path": "src/cascades.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1007587828992266240"
@@ -31270,8 +30989,8 @@
   },
   {
    "path": "src/icefringe.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1007587828992266240",
@@ -31281,8 +31000,8 @@
   },
   {
    "path": "src/tideflat.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "1007587828992266240",
@@ -31297,7 +31016,7 @@
   {
    "path": "engine/waterfall.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "mixed",
    "videos": [
     "1007587812462530561"
@@ -31358,8 +31077,8 @@
   },
   {
    "path": "src/distcontour.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "978194866520944641",
@@ -31539,21 +31258,9 @@
    ]
   },
   {
-   "path": "bloodfieldlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [
-    "912691357440978945"
-   ],
-   "rebuilt": [
-    "page:blood-field.html"
-   ]
-  },
-  {
    "path": "src/bloodfield.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "none",
    "videos": [
     "912691357440978945"
@@ -31614,7 +31321,7 @@
   {
    "path": "src/cavepath.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "906416813810049025",
@@ -31634,18 +31341,6 @@
    ],
    "rebuilt": [
     "page:wake-fog.html"
-   ]
-  },
-  {
-   "path": "distcontourlab.html",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [
-    "902103473365417984"
-   ],
-   "rebuilt": [
-    "page:distances.html"
    ]
   },
   {
@@ -31676,6 +31371,16 @@
    ]
   },
   {
+   "path": "engine/hitfxlab.html",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "still",
+   "videos": [
+    "870558914345041921"
+   ],
+   "rebuilt": []
+  },
+  {
    "path": "src/coroutine.js",
    "kind": "核心模块",
    "state": "已迁移待完整核验",
@@ -31690,7 +31395,7 @@
   {
    "path": "src/piperepair.js",
    "kind": "核心模块",
-   "state": "待运行验收",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "793806535898136576"
@@ -31841,8 +31546,8 @@
   },
   {
    "path": "src/multitile.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [
     "793545297376972801"
@@ -31910,6 +31615,16 @@
    ],
    "rebuilt": [
     "page:space-visibility.html"
+   ]
+  },
+  {
+   "path": "bloodfieldlab.html",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "none",
+   "videos": [],
+   "rebuilt": [
+    "page:blood-field.html"
    ]
   },
   {
@@ -32098,6 +31813,16 @@
    ]
   },
   {
+   "path": "engine/langswitchlab.html",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "none",
+   "videos": [],
+   "rebuilt": [
+    "page:lang-switch.html"
+   ]
+  },
+  {
    "path": "engine/mipfilter.html",
    "kind": "页面/内联代码",
    "state": "本轮代码验证通过",
@@ -32261,6 +31986,16 @@
    ]
   },
   {
+   "path": "ballisticlab.html",
+   "kind": "页面/内联代码",
+   "state": "待页面核验",
+   "phase": "mixed",
+   "videos": [],
+   "rebuilt": [
+    "page:ballistics.html"
+   ]
+  },
+  {
    "path": "engine/ballistic.html",
    "kind": "页面/内联代码",
    "state": "待页面核验",
@@ -32371,81 +32106,25 @@
    ]
   },
   {
-   "path": "engine/birds.js",
+   "path": "src/town.js",
    "kind": "核心模块",
-   "state": "待运行验收",
-   "phase": "mixed",
+   "state": "已迁移待完整核验",
+   "phase": "still",
+   "videos": [],
+   "rebuilt": []
+  },
+  {
+   "path": "engine/bncanopy.js",
+   "kind": "核心模块",
+   "state": "已迁移待完整核验",
+   "phase": "still",
    "videos": [],
    "rebuilt": []
   },
   {
    "path": "engine/mesa.js",
    "kind": "核心模块",
-   "state": "待运行验收",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/courtyard.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/meshmerge.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/paletteauthor.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/town.js",
-   "kind": "核心模块",
-   "state": "待运行验收",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/skyfilm.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "none",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/darkcontour.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/grassedge.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/grassplot.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
+   "state": "已迁移待完整核验",
    "phase": "still",
    "videos": [],
    "rebuilt": []
@@ -32459,26 +32138,10 @@
    "rebuilt": []
   },
   {
-   "path": "src/quadsphere.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "src/clifftexshade.js",
-   "kind": "页面/内联代码",
-   "state": "待页面核验",
-   "phase": "still",
-   "videos": [],
-   "rebuilt": []
-  },
-  {
-   "path": "engine/bncanopy.js",
+   "path": "engine/birds.js",
    "kind": "核心模块",
    "state": "已迁移待完整核验",
-   "phase": "still",
+   "phase": "mixed",
    "videos": [],
    "rebuilt": []
   }
@@ -32536,7 +32199,8 @@
     "870296307889573889"
    ],
    "files": [
-    "src/combatfx.js"
+    "src/combatfx.js",
+    "src/meleeblood.js"
    ],
    "caps": [
     "battle.garrison",
@@ -32614,14 +32278,9 @@
    ],
    "files": [
     "engine/contour.js",
-    "looptintlab.html",
-    "src/looptint.js",
     "src/march.js",
     "src/quadgrid.js",
-    "src/scene.js",
-    "src/topoline.js",
-    "src/trace.js",
-    "src/triisland.js"
+    "src/topoline.js"
    ],
    "caps": [
     "apostles.palette",
@@ -32690,7 +32349,6 @@
    "files": [
     "engine/border.html",
     "src/borderpath.js",
-    "src/campaignmap.js",
     "src/grouping.js"
    ],
    "caps": [
@@ -32774,7 +32432,7 @@
     "929417420921556993"
    ],
    "files": [
-    "engine/butterflies.js",
+    "src/butterflyflock.js",
     "src/smear.js"
    ],
    "caps": [
@@ -32975,8 +32633,7 @@
     "1007587817021636609"
    ],
    "files": [
-    "engine/cage.js",
-    "src/triisland.js"
+    "engine/cage.js"
    ],
    "caps": [
     "apostles.soft",
@@ -33076,7 +32733,6 @@
    "files": [
     "engine/shorefield.js",
     "engine/waves.js",
-    "src/scene.js",
     "src/shore.js"
    ],
    "caps": [
@@ -33139,7 +32795,6 @@
    ],
    "files": [
     "engine/props.js",
-    "engine/roofs.js",
     "src/archvoid.js",
     "src/piercefloor.js",
     "src/propframe.js"
@@ -33188,6 +32843,7 @@
    ],
    "files": [
     "plantlab.html",
+    "src/courtyard.js",
     "src/edgeplant.js",
     "src/townmesh.js"
    ],
@@ -33330,7 +32986,6 @@
     "engine/aoviz.html",
     "engine/lightvol.js",
     "src/lighting.js",
-    "src/lightingcache.js",
     "src/townmesh.js",
     "src/voxelao.js"
    ],
@@ -33538,8 +33193,8 @@
    ],
    "files": [
     "src/housekit.js",
+    "src/buildanim.js",
     "src/storydatum.js",
-    "learn/data.js",
     "src/palette15.js"
    ],
    "caps": [
@@ -33579,7 +33234,6 @@
    ],
    "files": [
     "src/edgesmooth.js",
-    "learn/data.js",
     "src/tideflat.js"
    ],
    "caps": [
@@ -33619,8 +33273,6 @@
    "files": [
     "src/navgrid.js",
     "src/tileplace.js",
-    "learn/data.js",
-    "occmasklab.html",
     "src/occmask.js"
    ],
    "caps": [
@@ -33665,7 +33317,7 @@
    ],
    "files": [
     "engine/waves.js",
-    "src/scene.js"
+    "src/shorefoam.js"
    ],
    "caps": [
     "light.time",
@@ -33717,8 +33369,6 @@
    ],
    "files": [
     "engine/reflection.js",
-    "src/reflstreak.js",
-    "src/scene.js",
     "src/shore.js"
    ],
    "caps": [
@@ -33950,7 +33600,6 @@
    ],
    "files": [
     "plantlab.html",
-    "src/grasscards.js",
     "src/texelsnap.js"
    ],
    "caps": [
@@ -33992,8 +33641,7 @@
    ],
    "files": [
     "penumbralab.html",
-    "src/penumbra.js",
-    "src/scene.js"
+    "src/penumbra.js"
    ],
    "caps": [
     "light.time",
@@ -34037,10 +33685,8 @@
     "1654401054828638214"
    ],
    "files": [
-    "learn/data.js",
     "src/groundpatches.js",
     "src/plazapatch.js",
-    "src/townmesh.js",
     "src/triisland.js"
    ],
    "caps": [
@@ -34357,7 +34003,6 @@
    ],
    "files": [
     "src/edgeplant.js",
-    "src/grasscards.js",
     "src/shrubcard.js"
    ],
    "caps": [
@@ -34505,7 +34150,6 @@
    ],
    "files": [
     "engine/snow.js",
-    "src/scene.js",
     "src/voxelflow.js",
     "src/wind.js"
    ],
@@ -34639,11 +34283,7 @@
     "1259838941299183619"
    ],
    "files": [
-    "learn/data.js",
     "src/butterflyflock.js",
-    "src/butterflyorbit.js",
-    "tmp/cap/bsheet2.html",
-    "italianwireslab.html",
     "src/italianwires.js"
    ],
    "caps": [
@@ -34736,7 +34376,6 @@
    "files": [
     "engine/blendlab.html",
     "learn/data.js",
-    "candlelab.html",
     "src/candleprops.js",
     "src/rimline.js"
    ],
@@ -34892,8 +34531,7 @@
     "engine/texlab.html",
     "megatexlab.html",
     "engine/lightvol.js",
-    "src/paintnormal.js",
-    "src/scene.js"
+    "src/paintnormal.js"
    ],
    "caps": [
     "light.megatex",
@@ -34985,7 +34623,10 @@
     "1707490932017279035"
    ],
    "files": [
-    "src/edgeplant.js"
+    "src/darkcontour.js",
+    "src/edgeplant.js",
+    "src/clifftexshade.js",
+    "src/paintblotch.js"
    ],
    "caps": [
     "lines.dark-contour",
@@ -35115,8 +34756,7 @@
    ],
    "files": [
     "engine/gridmodes.html",
-    "src/halfedge.js",
-    "src/mixedwfc.js"
+    "src/halfedge.js"
    ],
    "caps": [
     "grid.mixed-tri-quad",
@@ -35181,7 +34821,8 @@
     "1458921394855718917"
    ],
    "files": [
-    "src/halfedge.js"
+    "src/halfedge.js",
+    "src/looptint.js"
    ],
    "caps": [
     "grid.halfedge-arrows"
@@ -35379,7 +35020,9 @@
     "832633189277409280"
    ],
    "files": [
-    "learn/data.js"
+    "learn/data.js",
+    "smoothclifflab.html",
+    "src/smoothcliff.js"
    ],
    "caps": [
     "terrain.field-surface"
@@ -35834,8 +35477,6 @@
     "902103473365417984"
    ],
    "files": [
-    "distcontourlab.html",
-    "learn/data.js",
     "src/distcontour.js"
    ],
    "caps": [
@@ -36224,6 +35865,7 @@
     "1768627849529893109"
    ],
    "files": [
+    "src/quadsphere.js",
     "src/spherehouse.js",
     "src/spheretown.js"
    ],
@@ -36300,8 +35942,6 @@
     "1670064751181791233"
    ],
    "files": [
-    "jobclocklab.html",
-    "learn/data.js",
     "src/jobclock.js"
    ],
    "caps": [
@@ -36476,7 +36116,8 @@
     "1708815475801505819"
    ],
    "files": [
-    "engine/cage.js"
+    "engine/cage.js",
+    "src/clifftexshade.js"
    ],
    "caps": [
     "terrain.rockforms"
@@ -36542,8 +36183,6 @@
     "1277554535297236994"
    ],
    "files": [
-    "engine/langswitchlab.html",
-    "learn/data.js",
     "src/langswitch.js"
    ],
    "caps": [
@@ -36654,7 +36293,6 @@
     "818857408848130048"
    ],
    "files": [
-    "learn/data.js",
     "src/buildanim.js"
    ],
    "caps": [
@@ -37002,7 +36640,8 @@
     "1712088611934371876"
    ],
    "files": [
-    "src/colorvolume.js"
+    "src/colorvolume.js",
+    "src/paletteauthor.js"
    ],
    "caps": [
     "build.palette-author",
@@ -37109,7 +36748,7 @@
     "1298689301488775169"
    ],
    "files": [
-    "bouncelab.html"
+    "src/viewmodes.js"
    ],
    "caps": [
     "light.time",
@@ -37456,8 +37095,6 @@
     "1427721874490933250"
    ],
    "files": [
-    "decalboillab.html",
-    "learn/data.js",
     "src/decalfield.js"
    ],
    "caps": [
@@ -37522,8 +37159,6 @@
     "1275089608758484992"
    ],
    "files": [
-    "churchporchlab.html",
-    "learn/data.js",
     "src/churchporch.js"
    ],
    "caps": [
@@ -37638,8 +37273,6 @@
     "1163836000688365571"
    ],
    "files": [
-    "learn/data.js",
-    "quadmclab.html",
     "src/quadmc.js"
    ],
    "caps": [
@@ -37673,8 +37306,7 @@
     "1707490274425884929"
    ],
    "files": [
-    "src/edgeplant.js",
-    "src/grasscards.js"
+    "src/edgeplant.js"
    ],
    "caps": [
     "vegetation.layers"
@@ -37705,7 +37337,8 @@
     "1260586697538113537"
    ],
    "files": [
-    "src/app.js"
+    "src/app.js",
+    "src/undostack.js"
    ],
    "caps": [
     "effects.fire",
@@ -37742,7 +37375,8 @@
     "1277554535297236994"
    ],
    "files": [
-    "engine/langswitchlab.html"
+    "engine/langswitchlab.html",
+    "src/langswitch.js"
    ],
    "caps": [
     "ui.lang-capsule"
@@ -38040,7 +37674,9 @@
     "1448039167057879048"
    ],
    "files": [
+    "gentiminglab.html",
     "learn/data.js",
+    "src/gentiming.js",
     "src/squarehex.js",
     "tmp/cap/bsheet2.html"
    ],
@@ -38073,10 +37709,7 @@
     "1331905048801144836"
    ],
    "files": [
-    "learn/data.js",
-    "lighthousecaplab.html",
-    "src/lightcap.js",
-    "tmp/cap/bsheet2.html"
+    "src/lightcap.js"
    ],
    "caps": [
     "build.lightcap",
@@ -38256,7 +37889,6 @@
     "1769641473895432220"
    ],
    "files": [
-    "engine/relax.js",
     "src/spheretown.js"
    ],
    "caps": [
@@ -38361,10 +37993,7 @@
     "1724449858369568780"
    ],
    "files": [
-    "bindchainlab.html",
-    "learn/data.js",
-    "src/bindchain.js",
-    "tmp/cap/bsheet2.html"
+    "src/bindchain.js"
    ],
    "caps": [
     "fx.replay",
@@ -38726,7 +38355,6 @@
     "1305948413872267265"
    ],
    "files": [
-    "learn/data.js",
     "src/waterline.js"
    ],
    "caps": [
@@ -38801,7 +38429,6 @@
     "837027901853810688"
    ],
    "files": [
-    "learn/data.js",
     "src/rimline.js"
    ],
    "caps": [
@@ -38838,7 +38465,8 @@
     "1258421104756097029"
    ],
    "files": [
-    "engine/splash.js"
+    "engine/splash.js",
+    "src/townmesh.js"
    ],
    "caps": [
     "effects.fire",
@@ -38943,8 +38571,6 @@
     "1257213678056857600"
    ],
    "files": [
-    "engine/timberlab.html",
-    "learn/data.js",
     "src/timberframe.js"
    ],
    "caps": [
@@ -39004,7 +38630,6 @@
     "1371191380773629956"
    ],
    "files": [
-    "learn/data.js",
     "src/lighthouse.js"
    ],
    "caps": [
@@ -39031,9 +38656,7 @@
     "1489193847422865410"
    ],
    "files": [
-    "learn/data.js",
-    "src/terracewall.js",
-    "terracewalllab.html"
+    "src/terracewall.js"
    ],
    "caps": [
     "scene.plateau-diag",
@@ -39189,9 +38812,7 @@
     "1430227487376781317"
    ],
    "files": [
-    "learn/data.js",
-    "src/textureslots.js",
-    "textureslotlab.html"
+    "src/textureslots.js"
    ],
    "caps": [
     "apostles.palette",
@@ -39267,8 +38888,6 @@
     "816332161036984320"
    ],
    "files": [
-    "ballisticlab.html",
-    "learn/data.js",
     "src/ballisticlut.js"
    ],
    "caps": [
@@ -39369,7 +38988,8 @@
     "1590674061092212738"
    ],
    "files": [
-    "src/edgeplant.js"
+    "src/edgeplant.js",
+    "src/grassedge.js"
    ],
    "caps": [
     "lines.grass-edge"
@@ -39584,14 +39204,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
-    "2": "townscaper-web/REACode/engine/birds.js",
+    "2": "townscaper-web/REACode/engine/flags.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/animals.birds.json#animals.birds",
     "5": "TigerMessenger/tests/capability-library.test.mjs#animals.birds",
     "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#animals.birds",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/animals.birds.json#animals.birds"
    },
-   "original": "engine/birds.js",
+   "original": "engine/flags.js",
    "module": "src/life/birds.js",
    "videos": [
     "1244892370392489989",
@@ -39603,7 +39223,7 @@
     "module:src/life/birds.js"
    ],
    "files": [
-    "engine/birds.js"
+    "engine/flags.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
@@ -39622,7 +39242,7 @@
     "动物"
    ],
    "requires": [
-    "life.birds-orbit"
+    "battle.waves"
    ],
    "requiresVia": "module"
   },
@@ -39729,14 +39349,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1447488323845509121",
-    "2": "townscaper-web/REACode/engine/mesa.js",
+    "2": "townscaper-web/REACode/engine/rivers.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/apostles.soft.json#apostles.soft",
     "5": "TigerMessenger/tests/apostles-terrain-pipeline.test.mjs#apostles.soft",
     "6": "TigerMessenger/artifacts/apostles-measure-pick-e2e/run-1795509418765/report.json#apostles.soft",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/apostles.soft.json#apostles.soft"
    },
-   "original": "engine/mesa.js",
+   "original": "engine/rivers.js",
    "module": "src/terrain/generate.js",
    "videos": [
     "1447488323845509121"
@@ -39747,7 +39367,7 @@
     "page:climb-ledge.html"
    ],
    "files": [
-    "engine/mesa.js"
+    "engine/rivers.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/apostles-measure-pick-e2e/run-1795509418765/1-measure-pick.png"
@@ -43125,14 +42745,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1056990611738451968",
-    "2": "townscaper-web/REACode/engine/splash.js",
+    "2": "townscaper-web/REACode/src/smokefx.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/effects.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.fire.json#effects.fire",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#effects.fire",
     "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#effects.fire",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/effects.fire.json#effects.fire"
    },
-   "original": "engine/splash.js",
+   "original": "src/smokefx.js",
    "module": "src/life/effects.js",
    "videos": [
     "1056990611738451968",
@@ -43148,7 +42768,7 @@
     "page:fire.html"
    ],
    "files": [
-    "engine/splash.js"
+    "src/smokefx.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
@@ -43571,14 +43191,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1056990611738451968",
-    "2": "townscaper-web/REACode/engine/splash.js",
+    "2": "townscaper-web/REACode/src/smokefx.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/fire-coupling.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.fire.json#fx.fire",
     "5": "TigerMessenger/tests/fx-fire.test.mjs#fx.fire",
     "6": "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/report.json#fx.fire",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/fx.fire.json#fx.fire"
    },
-   "original": "engine/splash.js",
+   "original": "src/smokefx.js",
    "module": "src/life/fire-coupling.js",
    "videos": [
     "1056990611738451968",
@@ -43589,7 +43209,7 @@
     "module:src/life/smoke.js"
    ],
    "files": [
-    "engine/splash.js"
+    "src/smokefx.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/fx-apostles-e2e/run-1795549502842/1-pipeline.png",
@@ -44845,14 +44465,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
-    "2": "townscaper-web/REACode/engine/birds.js",
+    "2": "townscaper-web/REACode/engine/bncanopy.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.layers.json#life.layers",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#life.layers",
     "6": "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/report.json#life.layers",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/life.layers.json#life.layers"
    },
-   "original": "engine/birds.js",
+   "original": "engine/bncanopy.js",
    "module": "src/life/birds.js",
    "videos": [
     "1244892370392489989",
@@ -44866,7 +44486,7 @@
     "module:src/life/birds.js"
    ],
    "files": [
-    "engine/birds.js"
+    "engine/bncanopy.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/morris-live-e2e/run-1795569048614/1-dusk-fog-snow-no-birds.png",
@@ -44885,7 +44505,7 @@
     "鸟"
    ],
    "requires": [
-    "life.birds-orbit"
+    "vegetation.layers"
    ],
    "requiresVia": "module"
   },
@@ -46550,14 +46170,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579478470098243584",
-    "2": "townscaper-web/REACode/engine/mesa.js",
+    "2": "townscaper-web/REACode/engine/rivers.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/mountain.terrace.json#mountain.terrace",
     "5": "TigerMessenger/tests/capability-tree.test.mjs#mountain.terrace",
     "6": "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/report.json#mountain.terrace",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/mountain.terrace.json#mountain.terrace"
    },
-   "original": "engine/mesa.js",
+   "original": "engine/rivers.js",
    "module": "src/terrain/generate.js",
    "videos": [
     "1579478470098243584"
@@ -46568,7 +46188,7 @@
     "page:climb-ledge.html"
    ],
    "files": [
-    "engine/mesa.js"
+    "engine/rivers.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/mountain-views-e2e/run-1795569127222/R26-arena-panel.png",
@@ -48178,14 +47798,14 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1338825080844021760",
-    "2": "townscaper-web/REACode/engine/relax.js",
+    "2": "townscaper-web/REACode/engine/sphere.js",
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.surface-detail.json#planet.surface-detail",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.surface-detail",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.surface-detail",
     "7": "TigerMessenger/src/scene-authoring/catalog/arena/planet.surface-detail.json#planet.surface-detail"
    },
-   "original": "engine/relax.js",
+   "original": "engine/sphere.js",
    "module": "src/sphere/planet.js",
    "videos": [
     "1338825080844021760",
@@ -48204,7 +47824,7 @@
     "module:src/sphere/module-group-fit.js"
    ],
    "files": [
-    "engine/relax.js"
+    "engine/sphere.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
@@ -48988,7 +48608,8 @@
    ],
    "requires": [
     "relief.river",
-    "relief.valley"
+    "relief.valley",
+    "apostles.soft"
    ],
    "requiresVia": "module"
   },
@@ -53221,13 +52842,13 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1338825080844021760",
-    "2": "townscaper-web/REACode/engine/relax.js",
+    "2": "townscaper-web/REACode/engine/sphere.js",
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.grid-subdivision.json#planet.grid-subdivision",
     "5": "TigerMessenger/tests/system-workshop.test.mjs#planet.grid-subdivision",
     "6": "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/report.json#planet.grid-subdivision"
    },
-   "original": "engine/relax.js",
+   "original": "engine/sphere.js",
    "module": "src/sphere/planet.js",
    "videos": [
     "1338825080844021760",
@@ -53247,7 +52868,7 @@
     "module:src/sphere/module-group-fit.js"
    ],
    "files": [
-    "engine/relax.js"
+    "engine/sphere.js"
    ],
    "e2eShots": [
     "TigerMessenger/artifacts/planet-caps-e2e/run-1795569406046/1-candidate-planet-preview.png",
@@ -53482,5 +53103,5 @@
    "file": "townscaper-web/REACodeRefactoring/src/capabilities/r62.js"
   }
  ],
- "generatedAt": "2026-12-16T03:18:22.191Z"
+ "generatedAt": "2026-12-26T23:17:40.313Z"
 }

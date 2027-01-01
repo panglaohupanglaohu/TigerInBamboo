@@ -1,0 +1,222 @@
+
+const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const tag=process.argv[2]||'sf1';
+const MODE=process.argv[3]||'cam';
+(async()=>{const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']});try{
+const p=await b.newPage({viewport:{width:1024,height:660}});
+const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8931/tiger.html?scroll=1',{waitUntil:'domcontentloaded'});
+await p.waitForFunction(()=>window.__dbg?.birds,null,{timeout:30000});
+await p.evaluate(()=>__dbg.engine.command({type:"jump",hour:11}));
+await p.addStyleTag({content:'body > *:not(canvas){visibility:hidden}'});
+await p.waitForTimeout(1000);
+for(let i=0;i<3;i++){ await p.evaluate(()=>document.querySelector('[data-preset=scroll]').click()); await p.evaluate(()=>{const d=__dbg.director;for(let i=0;i<120;i++)d.update(.05);}); }
+const info=await p.evaluate(async(MODE)=>{
+ const T=await import('/assets/vendor/three/three.module.js');
+ const st=__dbg.birds.scroll.stone; st.updateWorldMatrix(true,false);
+ const geo=st.geometry, pos=geo.attributes.position, n=pos.count;
+ const mw=st.matrixWorld, inv=mw.clone().invert();
+ const e=mw.elements;
+ const W=i=>{const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);return [e[0]*x+e[4]*y+e[8]*z+e[12], e[1]*x+e[5]*y+e[9]*z+e[13], e[2]*x+e[6]*y+e[10]*z+e[14]];};
+ const TOL=0.008;
+ const WW=[]; for(let i=0;i<n;i++) WW.push(W(i));
+ const parent=new Int32Array(n); for(let i=0;i<n;i++) parent[i]=i;
+ const find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]]; i=parent[i];} return i;};
+ const uni=(a,b)=>{a=find(a);b=find(b); if(a!==b) parent[b]=a;};
+ const g=new Map(); const key=(x,y,z)=>Math.floor(x/TOL)+','+Math.floor(y/TOL)+','+Math.floor(z/TOL);
+ for(let i=0;i<n;i++){const k=key(...WW[i]); let a=g.get(k); if(!a) g.set(k,a=[]); a.push(i);}
+ for(let i=0;i<n;i++){
+  const [x,y,z]=WW[i]; const bx=Math.floor(x/TOL),by=Math.floor(y/TOL),bz=Math.floor(z/TOL);
+  for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(let d=-1;d<=1;d++){
+   const arr=g.get((bx+a)+','+(by+c)+','+(bz+d)); if(!arr) continue;
+   for(const o of arr){ if(o<=i) continue; if(Math.hypot(WW[o][0]-x,WW[o][1]-y,WW[o][2]-z)<=TOL) uni(i,o); }
+  }
+ }
+ const sum=new Map();
+ for(let i=0;i<n;i++){const r=find(i); let s=sum.get(r); if(!s) sum.set(r,s=[0,0,0,0]); s[0]+=WW[i][0]; s[1]+=WW[i][1]; s[2]+=WW[i][2]; s[3]++;}
+ const pv=new T.Vector3();
+ for(let i=0;i<n;i++){
+  const s=sum.get(find(i)); if(s[3]<2) continue;
+  pv.set(s[0]/s[3], s[1]/s[3], s[2]/s[3]).applyMatrix4(inv);
+  pos.setXYZ(i,pv.x,pv.y,pv.z);
+ }
+ pos.needsUpdate=true;
+ const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a))); return t*t*(3-2*t);};
+ st.traverse(o=>{
+  if(!o.isMesh || !o.geometry.attributes.aSide) return;
+  const gg=o.geometry, ps=gg.attributes.position, sd=gg.attributes.aSide, idx=gg.index;
+  o.updateWorldMatrix(true,false);
+  const ee=o.matrixWorld.elements;
+  const WW2=i=>{const x=ps.getX(i),y=ps.getY(i),z=ps.getZ(i);return [ee[0]*x+ee[4]*y+ee[8]*z+ee[12], ee[1]*x+ee[5]*y+ee[9]*z+ee[13], ee[2]*x+ee[6]*y+ee[10]*z+ee[14]];};
+  const triN=idx?idx.count/3:ps.count/3; const VI=k=>idx?idx.getX(k):k;
+  const acc=new Float32Array(sd.count), cnt=new Float32Array(sd.count);
+  for(let t=0;t<triN;t++){
+   const ia=VI(t*3), ib=VI(t*3+1), ic=VI(t*3+2);
+   const a=WW2(ia), b=WW2(ib), c=WW2(ic);
+   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2], vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+   let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx; const l=Math.hypot(nx,ny,nz)||1; ny/=l;
+   const w=1-ss(.82,.98,ny);
+   for(const i of [ia,ib,ic]){ acc[i]+=w; cnt[i]++; }
+  }
+  for(let i=0;i<sd.count;i++) sd.setX(i, Math.max(sd.getX(i), cnt[i]?acc[i]/cnt[i]:0));
+  sd.needsUpdate=true;
+ });
+ const nearest=(q)=>{
+  let best=1e9, bi=0;
+  for(let i=0;i<pos.count;i++){
+   const w=W(i);
+   const d=(w[0]-q[0])**2+(w[1]-q[1])**2+(w[2]-q[2])**2;
+   if(d<best){best=d; bi=i;}
+  }
+  return bi;
+ };
+ const left=[[5.438,1.317,1.753],[5.47,1.363,1.749],[5.51,1.401,1.742],[5.55,1.442,1.734],[5.589,1.483,1.727],[5.628,1.526,1.719],[5.668,1.569,1.712],[5.708,1.612,1.705],[5.749,1.655,1.698],[5.804,1.7,1.708],[5.856,1.749,1.714],[5.905,1.8,1.718],[5.955,1.852,1.721],[6.005,1.903,1.725],[6.058,1.953,1.729],[6.114,2.000,1.735],[6.165,2.051,1.740]];
+ const right=[[5.456,1.299,1.751],[5.511,1.320,1.744],[5.555,1.355,1.740],[5.601,1.391,1.738],[5.643,1.431,1.734],[5.684,1.474,1.732],[5.723,1.519,1.727],[5.762,1.564,1.723],[5.804,1.606,1.719],[5.853,1.657,1.725],[5.908,1.703,1.730],[5.955,1.758,1.731],[6.011,1.805,1.734],[6.069,1.851,1.738],[6.127,1.896,1.742],[6.183,1.944,1.744],[6.239,1.990,1.749]];
+ const Li=left.map(nearest), Ri=right.map(nearest);
+ const camPos=__dbg.camera.getWorldPosition(new T.Vector3());
+ const attrs=Object.keys(geo.attributes);
+ const bucket={}; for(const name of attrs) bucket[name]=[];
+ const pushV=(src)=>{ for(const name of attrs){ const at=geo.attributes[name]; const s=at.itemSize; for(let k=0;k<s;k++) bucket[name].push(at.array[src*s+k]); } };
+ const faceN=(a,b,c)=>{
+  const A=W(a),B=W(b),C=W(c);
+  const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2], vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
+  return [uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx, (A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3,(A[2]+B[2]+C[2])/3];
+ };
+ const triCam=(a,b,c)=>{
+  const f=faceN(a,b,c);
+  const vx=camPos.x-f[3], vy=camPos.y-f[4], vz=camPos.z-f[5];
+  const dot=f[0]*vx+f[1]*vy+f[2]*vz;
+  if(dot>=0){ pushV(a); pushV(b); pushV(c); }
+  else { pushV(a); pushV(c); pushV(b); }
+ };
+ const dist=(a,b)=>{const A=W(a),B=W(b); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);};
+ let i=0,j=0, added=0;
+ while(i<Li.length-1 || j<Ri.length-1){
+  if(i<Li.length-1 && (j===Ri.length-1 || dist(Li[i+1], Ri[j]) <= dist(Li[i], Ri[j+1]))){
+   triCam(Li[i], Li[i+1], Ri[j]); i++; added++;
+  } else {
+   triCam(Ri[j], Ri[j+1], Li[i]); j++; added++;
+  }
+ }
+ for(const name of attrs){
+  const at=geo.attributes[name];
+  const merged=new Float32Array(at.array.length + bucket[name].length);
+  merged.set(at.array,0); merged.set(bucket[name], at.array.length);
+  geo.setAttribute(name, new T.BufferAttribute(merged, at.itemSize));
+ }
+ const sd=geo.attributes.aSide;
+ for(let k=n;k<sd.count;k++) sd.setX(k,1);
+ sd.needsUpdate=true;
+
+ const left2=[[6.010,1.587,1.427],[5.990,1.519,1.431],[5.959,1.459,1.451],[5.913,1.402,1.435],[5.869,1.365,1.441],[5.814,1.341,1.447],[5.760,1.318,1.450],[5.715,1.283,1.456]];
+ const right2=[[5.924,1.400,1.479],[5.881,1.361,1.490],[5.838,1.322,1.499],[5.787,1.292,1.495],[5.737,1.267,1.489],[5.633,1.303,1.527]];
+ const L2=left2.map(nearest), R2=right2.map(nearest);
+ i=0; j=0;
+ while(i<L2.length-1 || j<R2.length-1){
+  if(i<L2.length-1 && (j===R2.length-1 || dist(L2[i+1], R2[j]) <= dist(L2[i], R2[j+1]))){
+   triCam(L2[i], L2[i+1], R2[j]); i++; added++;
+  } else {
+   triCam(R2[j], R2[j+1], L2[i]); j++; added++;
+  }
+ }
+
+
+ for(const name of attrs){
+  const at=geo.attributes[name];
+  const merged=new Float32Array(at.array.length + bucket[name].length);
+  merged.set(at.array,0); merged.set(bucket[name], at.array.length);
+  geo.setAttribute(name, new T.BufferAttribute(merged, at.itemSize));
+ }
+ const sd2=geo.attributes.aSide;
+ for(let k=0;k<sd2.count;k++) if(k>=n) sd2.setX(k,1);
+ sd2.needsUpdate=true;
+
+
+ const left3=[[5.708,1.612,1.705],[5.668,1.568,1.712],[5.628,1.526,1.719],[5.591,1.482,1.728],[5.550,1.442,1.734],[5.510,1.401,1.742],[5.470,1.363,1.749],[5.438,1.317,1.753]];
+ const right3=[[5.642,1.556,1.809],[5.626,1.491,1.820],[5.575,1.463,1.827],[5.552,1.404,1.834],[5.516,1.362,1.843],[5.475,1.325,1.850]];
+ const L3=left3.map(nearest), R3=right3.map(nearest);
+ i=0; j=0;
+ while(i<L3.length-1 || j<R3.length-1){
+  if(i<L3.length-1 && (j===R3.length-1 || dist(L3[i+1], R3[j]) <= dist(L3[i], R3[j+1]))){
+   triCam(L3[i], L3[i+1], R3[j]); i++; added++;
+  } else {
+   triCam(R3[j], R3[j+1], L3[i]); j++; added++;
+  }
+ }
+ for(const name of attrs){
+  const at=geo.attributes[name];
+  const merged=new Float32Array(at.array.length + bucket[name].length);
+  merged.set(at.array,0); merged.set(bucket[name], at.array.length);
+  geo.setAttribute(name, new T.BufferAttribute(merged, at.itemSize));
+ }
+ const sd3=geo.attributes.aSide;
+ for(let k=0;k<sd3.count;k++) if(k>=n) sd3.setX(k,1);
+ sd3.needsUpdate=true;
+
+
+ const left4=[[5.687,1.512,1.819],[5.642,1.556,1.809],[5.626,1.491,1.820],[5.575,1.463,1.827],[5.552,1.404,1.834],[5.516,1.362,1.843],[5.475,1.325,1.850]];
+ const right4=[[5.633,1.524,1.907],[5.611,1.546,1.906],[5.584,1.494,1.914],[5.552,1.448,1.924],[5.563,1.435,1.926],[5.484,1.363,1.946],[5.490,1.354,1.947]];
+ const L4=left4.map(nearest), R4=right4.map(nearest);
+ i=0; j=0;
+ while(i<L4.length-1 || j<R4.length-1){
+  if(i<L4.length-1 && (j===R4.length-1 || dist(L4[i+1], R4[j]) <= dist(L4[i], R4[j+1]))){
+   triCam(L4[i], L4[i+1], R4[j]); i++; added++;
+  } else {
+   triCam(R4[j], R4[j+1], L4[i]); j++; added++;
+  }
+ }
+ for(const name of attrs){
+  const at=geo.attributes[name];
+  const merged=new Float32Array(at.array.length + bucket[name].length);
+  merged.set(at.array,0); merged.set(bucket[name], at.array.length);
+  geo.setAttribute(name, new T.BufferAttribute(merged, at.itemSize));
+ }
+ const sd4=geo.attributes.aSide;
+ for(let k=0;k<sd4.count;k++) if(k>=n) sd4.setX(k,1);
+ sd4.needsUpdate=true;
+
+
+ {
+  const cam=__dbg.camera; cam.updateMatrixWorld(true);
+  const ps=geo.attributes.position, sd=geo.attributes.aSide;
+  const rows=[];
+  for(let k=0;k<ps.count;k+=1){
+    const w=W(k);
+    const v=new T.Vector3(...w).project(cam);
+    const sx=Math.round((v.x*.5+.5)*1024), sy=Math.round((-.5*v.y+.5)*660);
+    if(sx>760 && sx<940 && sy>400 && sy<580) rows.push([sx,sy,+sd.getX(k).toFixed(2), w.map(q=>+q.toFixed(2))]);
+  }
+  window.__aside=rows;
+ }
+ // shell
+ const g2=geo.clone();
+ const ps=g2.attributes.position;
+ let cx=0,cy=0,cz=0;
+ for(let k=0;k<ps.count;k++){ cx+=ps.getX(k); cy+=ps.getY(k); cz+=ps.getZ(k); }
+ cx/=ps.count; cy/=ps.count; cz/=ps.count;
+ const insetLocal=0.12/st.scale.x;
+ for(let k=0;k<ps.count;k++){
+  const x=ps.getX(k), y=ps.getY(k), z=ps.getZ(k);
+  const dx=cx-x, dy=cy-y, dz=cz-z;
+  const l=Math.hypot(dx,dy,dz)||1;
+  ps.setXYZ(k, x+dx/l*insetLocal, y+dy/l*insetLocal, z+dz/l*insetLocal);
+ }
+ ps.needsUpdate=true;
+ const shell=new T.Mesh(g2, st.material);
+ shell.name='SideShell';
+ st.add(shell);
+ return {added, mode:MODE, aside: window.__aside};
+},MODE);
+console.log('added', info.added, 'asideN', info.aside.length); require('fs').writeFileSync('/Users/panglaohu/Downloads/TigerInBamboo/artifacts/rock-side-organic/'+tag+'_aside.json', JSON.stringify(info.aside));
+await p.waitForTimeout(300);
+const out='/Users/panglaohu/Downloads/TigerInBamboo/artifacts/rock-side-organic/';
+await p.screenshot({path:out+tag+'_side.png'});
+await p.evaluate(()=>{
+ const st=__dbg.birds.scroll.stone; let scene=st; while(scene.parent) scene=scene.parent;
+ const keep=new Set(); st.traverse(o=>keep.add(o)); let q=st.parent; while(q){keep.add(q); q=q.parent;}
+ scene.traverse(o=>{ if(o.isMesh && !keep.has(o)) o.visible=false; });
+});
+await p.waitForTimeout(300);
+await p.screenshot({path:out+tag+'_only.png'});
+console.log('errs',errs.length,errs);
+}finally{await b.close()}})()

@@ -1,0 +1,6 @@
+export function canReachRescueTarget(distance, riding = false) {
+  if (typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0) {
+    return false;
+  }
+  return distance <= (riding ? 60 : 9);
+}

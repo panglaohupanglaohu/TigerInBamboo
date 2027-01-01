@@ -94,6 +94,7 @@ export class Atmosphere {
     this.cur = { cloud: w.cloud, precip: config.weather.snowfall ?? w.precip, fog: w.fog, dim: w.dim, wind: config.weather.wind ?? w.wind, windDir: config.weather.windDirection ?? 0 };
     this.target = { ...this.cur, windDir: this.cur.windDir };
     this.snowCover = 1;          // 竹叶积雪量（开场即雪竹）
+    this.rockSnow = 1;           // 石面积雪残量（开场满雪；升温/暖雨即化，见 update）
     this.sunEl = 0; this.dayF = 0; this.twi = 0; this.hour = 6; this.isNight = false;
     this.tint = new THREE.Color(1, 1, 1);
     this.fogColor = new THREE.Color();
@@ -151,6 +152,20 @@ export class Atmosphere {
     const snowing = wc.temperature <= 0 && cur.precip > 0.3;
     const rate = snowing ? 1 / 70 : (wc.temperature > 0 && cur.precip > 0.3) ? -1 / 40 : this.kind === "clear" && !this.isNight ? -1 / 150 : this.kind === "wind" ? -1 / 200 : 0;
     this.snowCover = THREE.MathUtils.clamp(this.snowCover + rate * dtWorld, 0, 1);
+
+    // 石面积雪（主石台 / 石包 / 石顶）：气温 ≤ 0 降雪时积，气温升到 0℃ 以上即开始消融，暖雨冲刷更快。
+    // 与竹叶 snowCover 分开记账：石面存雪更久，且只认气温（夜里转暖也照化）。
+    {
+      const temp = wc.temperature;
+      const rockFall = temp <= 0 && cur.precip > 0.12 ? Math.min(1, cur.precip / 1.4) / 55 : 0; // ≈55 秒积满
+      let rockMelt = 0;
+      if (temp > 0) {
+        rockMelt = 1 / 150 + (temp / 3) / 130; // 3℃ 晴 ≈70 秒化尽，1℃ ≈110 秒
+        if (cur.precip > 0.3) rockMelt *= 2.2;   // 暖雨冲刷
+      }
+      this.rockSnow = THREE.MathUtils.clamp(this.rockSnow + (rockFall - rockMelt) * dtWorld, 0, 1);
+      if (this.env && this.env.setRockSnow) this.env.setRockSnow(this.rockSnow);
+    }
 
     // —— 日月 ——
     const a = ((hour - 6) / 12) * Math.PI;                // 06 时=0（东地平）→ 18 时=π（西地平）

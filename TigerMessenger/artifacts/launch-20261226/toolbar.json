@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "#shore-live .trail-actions > :not([hidden]) {\n  flex-shrink: 1;\n  min-width: 0;\n}\n#shore-live .trail-actions > button:not([hidden]),\n#shore-live .trail-actions > a:not([hidden]) {\n  box-sizing: border-box;\n  min-height: 32px;\n  padding: 6px 10px;\n  font-size: 13px;\n  line-height: 1.25;\n  white-space: nowrap;\n  flex: 0 1 auto;\n}\n#shore-live .trail-actions > span:not([hidden]) {\n  font-size: 12px;\n  line-height: 1.4;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n#shore-live .trail-actions > :last-child:not([hidden]) {\n  order: -1;\n  margin-left: auto;\n  flex: 0 0 auto;\n  flex-shrink: 0;\n}\n#shore-live .trail-actions > span:not([hidden]) {\n  order: 10;\n  flex: 1 1 100%;\n  flex-basis: 100%;\n}\n@media (max-width: 900px) {\n  #shore-live .trail-actions {\n    max-height: 35dvh;\n    overflow-x: hidden;\n    overflow-y: auto;\n    -webkit-overflow-scrolling: touch;\n    overscroll-behavior: contain;\n    scrollbar-width: thin;\n  }\n  #shore-live .trail-actions > button:not([hidden]),\n  #shore-live .trail-actions > a:not([hidden]) {\n    min-height: 36px;\n    padding: 7px 11px;\n    font-size: 13px;\n  }\n  #shore-live .trail-actions > :last-child:not([hidden]) {\n    position: sticky;\n    top: 0;\n    z-index: 2;\n    order: -1;\n    margin-left: auto;\n    flex: 0 0 auto;\n    flex-shrink: 0;\n  }\n  #shore-live .trail-actions > span:not([hidden]) {\n    order: 10;\n    flex: 1 1 100%;\n    flex-basis: 100%;\n  }\n}",
+        "reasoning_content": "Need output pure CSS insertable template string, no code fence. Only act on #shore-live .trail-actions (already flex wrap... inline). Direct children sequentially 10 operation buttons, a trial link, span status, last button return. Wide screen let return in first row right end, status in second row, buttons unified compact; narrow screen max-height 35dvh touch scroll and return priority visible. Not break hidden, inline display:none or flex.\n\nNeed CSS selectors: #shore-live .trail-actions > :nth-child etc. Return is last child: :last-child . Need order? Use order property. Wide: return order -1? But want first row right end: use margin-left:auto and order? If order -1 it goes left. So keep order 0 but margin-left:auto pushes right, but wrap? Need ensure first row: buttons 10 + link maybe fill? Use flex-basis? Set return order: -1? Then margin-left:auto would push to right of first row if it's first item. Yes order -1 makes it first, margin-left:auto pushes to right end of first row. Good.\n\nStatus second row: order: 99, flex-basis:100% ? That puts second row. But need maybe status full width.\n\nButtons compact: > button, > a { padding, font-size, min-height etc } But return also button, maybe differentiate.\n\nNarrow screen: media max-width ? 768px? max-height 35dvh, overflow-y:auto, -webkit-overflow-scrolling: touch, overscroll... Return priority visible: order -1 already, maybe position sticky top? Use position: sticky? In flex wrap sticky tricky. Use order -1 and maybe flex-shrink 0.\n\nDon't break hidden: use :not([hidden])? Avoid display overrides. Use selectors with :not([hidden]) and not set display except maybe? Avoid display property altogether. Use [hidden] guard? If we set padding etc fine. Don't set display.\n\nNeed ensure inline display:none preserved: don't override display.\n\nProvide CSS only.\n\nUse media queries: default wide? Assume >900px wide rules, <=900 narrow.\n\nCompact buttons: height 32px, padding 6px 10px, font-size 13px, line-height 1.2, white-space nowrap, flex: 0 1 auto\n\nReturn: order -1, margin-left:auto, flex-shrink 0\n\nStatus: order 10, flex-basis 100%, ... But if flex-basis 100% it goes new row.\n\nNarrow: .trail-actions { max-height:35dvh; overflow-y:auto; overflow-x:hidden; } Return sticky? position: sticky; top:0; z-index:2; background? Might need background inherit? Use position: sticky top:0.\n\nAlso in narrow, status order maybe 10 still second? But scrolling, return sticky top visible.\n\nEnsure not break hidden: add :not([hidden]) to children selectors.\n\nOutput pure CSS no fence."
+      }
+    }
+  ],
+  "created": 1798280896,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 1094,
+    "prompt_tokens": 300,
+    "total_tokens": 1394,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-aXiX2svcwn0DNY5YfIR7lhu7odlToCv2",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 300,
+    "prompt_ms": 817.195,
+    "prompt_per_token_ms": 2.7239833333333334,
+    "prompt_per_second": 367.1094414429848,
+    "predicted_n": 1094,
+    "predicted_ms": 65461.36,
+    "predicted_per_token_ms": 59.89145471180238,
+    "predicted_per_second": 16.696872781133784
+  }
+}

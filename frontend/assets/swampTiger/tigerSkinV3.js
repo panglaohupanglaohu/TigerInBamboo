@@ -15,7 +15,7 @@ export const TIGER_V3_K = 1.36; // build scale (ref units -> tiger local)
 const MAPS = { side: { z0: -4.4, z1: 3.4, yh: 2.8 }, face: { fw: 0.62, y0: 1.62, y1: 2.78 } };
 const OUTLINE_W = 0.03;
 // 水墨设色：宣纸留白、赭石淡彩、墨分浓淡；通身只有眼睛一点藤黄（点睛）
-const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#E2B23C', nose: '#8E5448' };
+const INK = { paper: '#EFE7D6', ochre: '#C27A30', ochreDeep: '#7A4420', ink: '#17161A', inkLight: '#55525A', wash: '#8E8A86', line: '#1B1A1E', eye: '#8AC9D8', nose: '#8E5448' };
 // Old V1 rig rest frames (tiger-local), measured from the shipped rig.
 const OLD = {
   body: new THREE.Matrix4().makeTranslation(0, 2.4, 0),
@@ -68,12 +68,12 @@ const _aimV = new THREE.Vector3(), _aimV2 = new THREE.Vector3(), _aimX = new THR
 const _IDENT_Q = new THREE.Quaternion();
 const _gm = new THREE.Matrix4();
 
-function coatMaterial(sideMap, faceMap, isOutline = false) {
+function coatMaterial(sideMap, faceMap, snow, isOutline = false) {
   const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });
   if (isOutline) m.color.set(INK.line);
   m.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, {
-      uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },
+      uSnow:snow, uSide: { value: sideMap }, uFace: { value: faceMap }, uK: { value: TIGER_V3_K }, uOutline: { value: OUTLINE_W },
       uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) }, uAmber: { value: new THREE.Color(INK.eye) },
       uPaper: { value: new THREE.Color(INK.paper) }, uOchre: { value: new THREE.Color(INK.ochre) }, uOchreDeep: { value: new THREE.Color(INK.ochreDeep) },
       uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },
@@ -101,7 +101,7 @@ function coatMaterial(sideMap, faceMap, isOutline = false) {
     if (isOutline) return;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;
+        uniform float uSnow;uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;
         uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;
         varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;
         float wH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -149,8 +149,95 @@ function coatMaterial(sideMap, faceMap, isOutline = false) {
         vec3 inkC=mix(uInkLight,uInk,smoothstep(.2,.85,tone+ink*.25));
         col=mix(col,inkC,inkM);
         col=mix(col,inkC,(1.-inkM)*smoothstep(.3,.5,ink)*.16);                 // 墨晕外沿
+        // Facial markings in rest space stay attached through head turns.
+        float head=smoothstep(2.22,2.48,p.z)*smoothstep(1.76,1.96,p.y);
+        if(head>.001){
+          // 毛流沿鼻梁短直，在颧骨两侧斜向下展开，鬓毛顺颊后掠。
+          float ax=abs(p.x), cheek=smoothstep(.11,.30,ax);
+          float warp=wN(p.xy*17.+p.z*4.)-.5;
+          vec2 strand=vec2(ax+cheek*(.67*(p.y-2.25)-.45*(p.z-2.76))+.009*warp,p.y+.38*p.z);
+          float detail=1.-smoothstep(.0018,.006,length(fwidth(strand)));
+          float fiber=(wN(strand*vec2(360.,110.))-.5)*detail+
+                      (wN(strand*vec2(164.,57.)+p.z*12.)-.5)*.63;
+          float freckle=wN(p.xy*390.+p.z*176.)-.5;
+          float ripple=warp*.018+fiber*.024+.005*sin(67.*p.y+32.*p.z);
+          ripple*=smoothstep(1.96,2.16,p.y);
+          float x=ax+ripple, y=p.y+ripple*.66;
+          float brow=smoothstep(2.33,2.43,y);
+          float rim=length(vec2((x-.17)/.135,(y-2.33-.26*(x-.17))/.126));
+          float white=1.-smoothstep(.73,1.04,rim);
+          float ruff=smoothstep(.19,.34,x)*(1.-smoothstep(2.22,2.49,y));
+          float blaze=smoothstep(.08,.21,x)*(1.-smoothstep(.22,.33,x))*brow;
+          vec3 base=mix(uOchreDeep,uOchre,.75-.48*smoothstep(.025,.145,x)+.25*warp);
+          base=mix(base,paper,max(max(white,ruff),blaze*.85));
+          float mask=smoothstep(2.02,2.12,y);
+          col=mix(col,base,head*max(mask,ruff)*.94);
+          float mark=0.;
+          for(int i=0;i<3;i++){
+            float k=float(i);
+            float arch=2.407+.061*k-(.55+.27*k)*x*x+.013*sin(24.*x+1.9*k)-.09*x;
+            float width=(.004+.008*sin(min(3.14,x*16.)))*(1.-smoothstep(.095+.033*k,.17+.043*k,x));
+            mark=max(mark,(1.-smoothstep(width,width+.008,abs(y-arch)))*(1.-smoothstep(.235,.29,x)));
+          }
+          mark=max(mark,(1.-smoothstep(.004,.016,x))*smoothstep(2.35,2.5,y));
+          float tear=abs(x-(.106+.61*(2.294-y)));
+          mark=max(mark,(1.-smoothstep(.003,.012,tear))*(1.-smoothstep(.014,.047,abs(y-2.272))));
+          float fork=abs(x-(.024+(2.45-y)*.57));
+          mark=max(mark,(1.-smoothstep(.002,.012,fork))*(1.-smoothstep(.021,.063,abs(y-2.405))));
+          float eyeR=abs((x-.17)/.081);
+          eyeR=pow(eyeR,1.6)+abs(y-2.315-.26*(x-.17))/.042;
+          mark=max(mark,1.-smoothstep(.86,1.12,eyeR));
+          // 眼尾回钩与颊纹断续相接，纹路转到侧颈后随深度展开。
+          float sideDepth=max(0.,2.75-p.z);
+          float arc=x+.43*sideDepth;
+          float hook=length(vec2((x-.155)/.12,(y-2.321)/.103));
+          mark=max(mark,(1.-smoothstep(.065,.19,abs(hook-1.)))*smoothstep(.14,.23,x)*(1.-smoothstep(2.31,2.38,y)));
+          for(int j=0;j<4;j++){
+            float k=float(j);
+            float h=(y-2.19+.029*k)/(.162+.037*k);
+            float band=.206+.093*k+.043*sin(h*4.7+.86*k)-.035*h*h+.011*sin(46.*y+k*2.);
+            band+=.025*cos(8.*h+k)*exp(-k);
+            float width=(.012+.004*k)*(.74+.36*sin(39.*y+k*2.)+.19*warp)*(1.-smoothstep(.50,1.,abs(h)));
+            mark=max(mark,(1.-smoothstep(width,width+.012,abs(arc-band)))*(1.-smoothstep(.58,.99,abs(h))));
+            float tip=abs(arc-band-.065*(h+.6));
+            mark=max(mark,(1.-smoothstep(.003,.015,tip))*(1.-smoothstep(.21,.48,abs(h+.24))));
+          }
+          float pad=length(vec2((x-.091)/.123,(y-1.978-.16*x)/.107));
+          col=mix(col,base,head*(1.-smoothstep(.11,.25,x))*smoothstep(2.045,2.12,y));
+          col=mix(col,paper,head*(1.-smoothstep(.74,1.16,pad)));
+          vec2 spots=vec2(x*31.+warp*.35,(y-x*.24)*41.+.2*warp);
+          float dotM=1.-smoothstep(.14,.34,length(fract(spots)-.5));
+          mark=max(mark,dotM*.94*smoothstep(.06,.11,x)*(1.-smoothstep(.14,.19,x))*(1.-smoothstep(.045,.071,abs(y-1.984))));
+          mark=max(mark,(1.-smoothstep(.002,.006,x))*(1.-smoothstep(.05,.084,abs(y-1.965))));
+          float lip=1.899+.027*exp(-x*28.)+.57*x*x;
+          mark=max(mark,(1.-smoothstep(.006,.019,abs(y-lip)))*(1.-smoothstep(.10,.18,x)));
+          col*=1.-.38*smoothstep(.62,1.17,pad)*(1.-smoothstep(1.17,1.6,pad));
+          col*=1.-.48*exp(-1.6*eyeR);
+          col*=1.-.66*exp(-pow(abs(y-1.889)*34.,2.))*(1.-smoothstep(.10,.2,x));
+          col=mix(col,uInk,mark*head*.96);
+          col*=1.+head*(fiber*.48+.55*freckle*detail+.21*warp-.47*(1.-max(0.,n.z))-.14*max(0.,-n.y));
+        }
         float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));
-        col*=.9+.1*smoothstep(-.2,.2,l);
+        // Two scales of coat grain, anchored to skin even at panorama distance.
+        float legFlow=1.-smoothstep(.86,1.56,p.y);
+        vec2 lay=mix(vec2(p.z,p.y-.35*p.z+.07*sin(4.*p.z)+.39*p.x),vec2(p.y,p.x+p.z),legFlow);
+        lay.y+=.029*(wN(p.zy*9.+p.x*7.)-.5);
+        float comb=wN(lay*vec2(6.,47.))-.5;
+        float down=wN(lay*vec2(19.,142.))-.5;
+        float detail=1.-smoothstep(.007,.03,length(fwidth(lay)));
+        col*=.55+.52*smoothstep(-.55,.9,l)+.13*smoothstep(-.3,.85,normalize(vViewN).y);
+        col*=1.+(.36*comb+.58*down*detail+.42*(wN(lay*317.)-.5)*detail)*(1.-head*.7);
+        col+=vec3(.095,.071,.044)*pow(fr,2.)*(.72+comb);
+
+        // Warm guard hair on the back, grey skylight on throat, flanks and paws.
+        float ivory=smoothstep(.28,.58,col.b);
+        float snowBounce=1.-smoothstep(.05,2.45,p.y);
+        vec3 winter=col*mix(vec3(.75,.69,.62),vec3(.86,.95,1.08),ivory);
+        winter+=vec3(.013,.021,.031)*(.28+.72*snowBounce);
+        float ridge=smoothstep(.46,.9,n.y)*smoothstep(1.84,2.35,p.y);
+        float fleck=smoothstep(.83,.99,wN((p.xz+.21*p.y)*98.));
+        winter=mix(winter,vec3(.77,.81,.84),ridge*fleck*.68*detail);
+        col=mix(col,winter,uSnow);
         diffuseColor.rgb=col*diffuse;`);
   };
   m.customProgramCacheKey = () => 'tiger-v3-ink-' + (isOutline ? 'line' : 'fill');
@@ -165,7 +252,7 @@ function partMaterial(kind) {
     m.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, {
         uInk: { value: new THREE.Color(INK.ink) }, uLite: { value: new THREE.Color('#C98878') },
-        uC: { value: new THREE.Vector3(0, 2.78, 4.23) }, uH: { value: new THREE.Vector3(0.0696, 0.0364, 0.0325) },
+        uC: { value: new THREE.Vector3(0, 2.80, 4.235) }, uH: { value: new THREE.Vector3(0.130, 0.076, 0.0325) },
       });
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNp;varying vec3 vNn;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNp=position;vNn=normal;');
@@ -175,11 +262,13 @@ function partMaterial(kind) {
           float fwd=smoothstep(.15,.6,normalize(vNn).z);      // 正面程度
           vec3 col=mix(diffuseColor.rgb,uLite,smoothstep(.2,.9,qn.y)*.5*fwd);  // 鼻梁高处略提亮
           // 鼻翼墨弧：下部两侧月牙（|x|.3~1, y<-.1）向后弯
-          float wing=(1.-smoothstep(.25,.85,abs(qn.x)));
-          float nostril=smoothstep(.05,-.28,qn.y)*smoothstep(.88,.62,abs(qn.x))*smoothstep(.18,.34,abs(qn.x));
-          col=mix(col,uInk,nostril*fwd*.85);
-          // 鼻下线中央缺口小墨点
-          col=mix(col,uInk,smoothstep(.06,.0,abs(qn.x))*smoothstep(-.55,-.95,qn.y)*fwd*.8);
+          float x=abs(qn.x), y=qn.y;
+          float groove=abs(y-(.81*x-.36-.19*cos(5.*x)));
+          float nostril=(1.-smoothstep(.13,.35,groove))*smoothstep(.15,.38,x);
+          float rim=smoothstep(.62,.98,x+.21*(1.-y));
+          col=mix(col,uInk,max(rim,nostril)*.97);
+          col*=.52+.39*smoothstep(-.6,.9,y)+.14*fwd+.24*fract(sin(dot(floor(qn*65.),vec2(11.3,77.1)))*374.27);
+          col=mix(col,uInk,(1.-smoothstep(.015,.055,x))*(1.-smoothstep(-.87,-.21,y)));
           // 轮廓墨缘
           col=mix(col,uInk,(1.-smoothstep(.3,.75,normalize(vNn).z))*.55);
           diffuseColor.rgb=col;`);
@@ -189,7 +278,7 @@ function partMaterial(kind) {
   }
   const col = { eye: INK.eye, pupil: INK.ink, nose: INK.nose }[kind];
   if (col) { m.color.set(col); return m; }
-  // ear: front cup ivory with an orange rim and ink edge; back ink with a white spot
+  // ear: dark cup with swept hairs; back ink with a white spot
   m.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { uCoat: { value: new THREE.Color(INK.ochre) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(INK.paper) }, uK: { value: TIGER_V3_K } });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRestP;varying vec3 vRestN;')
@@ -198,7 +287,15 @@ function partMaterial(kind) {
       .replace('#include <map_fragment>', `
         vec3 p=vRestP/uK;vec2 c=vec2(sign(p.x)*.27,2.51);float d=length((p.xy-c)/vec2(.13,.13));
         vec3 col;
-        if(vRestN.z>0.){col=d<.62?uIvory:(d<.86?uCoat:uInk);}
+        if(vRestN.z>0.){
+          vec2 q=(p.xy-c)*vec2(sign(p.x),1.)/.13;
+          float a=atan(q.y+.68,q.x+.42)+.058*sin(12.*q.x+q.y*3.)+.13*d;
+          float hairs=fract(sin(floor(a*88.))*43758.54);
+          float radial=d+.17*(hairs-.5)+.07*sin(q.y*27.);
+          col=mix(uInk,uCoat,.09+.32*smoothstep(.48,.83,radial));
+          col=mix(col,uIvory,.46*pow(hairs,4.)*(1.-smoothstep(.4,.87,d))*smoothstep(-.25,.48,q.x+q.y));
+          col=mix(col,uInk,smoothstep(.78,1.,radial));
+        }
         else{float spot=length((p.xy-c-vec2(0.,.01))/vec2(.055,.05));col=spot<1.?uIvory:uInk;}
         diffuseColor.rgb=col*diffuse;`);
   };
@@ -207,125 +304,133 @@ function partMaterial(kind) {
 }
 
 
-/** White tapered whiskers (ivory core + ink shell), rooted on the skin surface, carried by the head bone. */
+/** White tapered whiskers, rooted on the skin surface, carried by the head bone. */
 function buildWhiskers(skinGeo, headBone, headRest) {
   const K = TIGER_V3_K, pos = skinGeo.attributes.position;
   const surfaceZ = (x, y) => { let best = -Infinity; for (let i = 0; i < pos.count; i++) { const px = pos.getX(i) / K, py = pos.getY(i) / K; if (Math.abs(px - x) < .03 && Math.abs(py - y) < .03) best = Math.max(best, pos.getZ(i) / K); } return best; };
   const group = new THREE.Group(); group.name = 'tiger-v3-whiskers';
   const core = new THREE.MeshBasicMaterial({ color: '#F7F2E6', fog: false });
-  const ink = new THREE.MeshBasicMaterial({ color: INK.line, fog: false, side: THREE.BackSide });
   const toBone = headRest.clone().invert();
   const specs = [];
   // three rows on each whisker pad: long, sweeping out and back, drooping slightly
   for (const sd of [1, -1]) {
-    // 五缕主须：长短错落、弓形各异——上排扬、中排平、下排垂
-    [[.105, 1.99, .44, .30], [.15, 1.992, .50, .16], [.115, 1.962, .42, .02], [.165, 1.958, .46, -.10], [.13, 1.93, .34, -.24]]
-      .forEach(([x, y, len, rise]) => specs.push({ sd, x, y, len, rise, r: .0055 }));
+    // 九缕主须：长短错落、弓形各异——上排扬、中排平、下排垂
+    [[.105, 1.99, .44, .30], [.15, 1.992, .50, .16], [.115, 1.962, .42, .02], [.165, 1.958, .46, -.10], [.13, 1.93, .34, -.24], [.12,1.975,.45,.19], [.144,1.945,.39,-.36], [.11,1.955,.50,-.17], [.155,1.98,.49,.09]]
+      .forEach(([x, y, len, rise]) => specs.push({ sd, x, y, len, rise, r: .00185 }));
 
   }
   for (const w of specs) {
     const z0 = surfaceZ(w.x, w.y); if (!Number.isFinite(z0)) continue;
     const a = new THREE.Vector3(w.sd * w.x, w.y, z0 - .01);
-    const out = new THREE.Vector3(w.sd * .9, w.rise * .45, .12).normalize();
+    const out = new THREE.Vector3(w.sd * .9, w.rise * .82, .12).normalize();
     const pts = [a, a.clone().addScaledVector(out, w.len * .35).add(new THREE.Vector3(0, .045, .02)),
       a.clone().addScaledVector(out, w.len * .68).add(new THREE.Vector3(0, -.01, -.03)),
-      a.clone().addScaledVector(out, w.len).add(new THREE.Vector3(0, -.12, -.14))].map(p => p.multiplyScalar(K));
+      a.clone().addScaledVector(out, w.len).add(new THREE.Vector3(0, -.16, -.14))].map(p => p.multiplyScalar(K));
     const curve = new THREE.CatmullRomCurve3(pts);
-    for (const [mat, extra] of [[core, 0], [ink, .0009]]) {
+    {
       const g = new THREE.TubeGeometry(curve, 14, 1, 5, false), p = g.attributes.position;
       for (let i = 0; i <= 14; i++) {
-        const u = i / 14, c = curve.getPointAt(u), rad = ((w.r * K) * (1 - .85 * u) + extra * K);
+        const u = i / 14, c = curve.getPointAt(u), rad = ((w.r * K) * (1 - .85 * u));
         for (let j = 0; j <= 5; j++) { const k = i * 6 + j; _v.fromBufferAttribute(p, k).sub(c).normalize().multiplyScalar(rad).add(c); p.setXYZ(k, _v.x, _v.y, _v.z); }
       }
       g.applyMatrix4(toBone); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat); m.frustumCulled = false; if (mat === ink) m.userData.isOutline = true; group.add(m);
+      const m = new THREE.Mesh(g, core); m.frustumCulled = false; group.add(m);
     }
   }
   headBone.add(group);
   return group;
 }
 
-/** 球状眼球：虹膜球面凸出眼眶，随头骨。点睛高光一点，炯炯有神。 */
-function buildEyes(skinGeo, headBone, headRest) {
-  const K = TIGER_V3_K, pos = skinGeo.attributes.position;
-  const surf = (x, y) => {
-    let bestZ = -Infinity, bx = 0, by = 0, bz = 0, found = false;
-    for (let i = 0; i < pos.count; i++) {
-      const px = pos.getX(i) / K, py = pos.getY(i) / K;
-      if (Math.abs(px - x) < .025 && Math.abs(py - y) < .025) {
-        const pz = pos.getZ(i) / K;
-        if (pz > bestZ) { bestZ = pz; bx = px; by = py; bz = pz; found = true; }
-      }
+// Sculpt both sockets before binding the groom. Round the whisker pads and recess the lip.
+function shapeSockets(geo){
+  const pos=geo.attributes.position,K=TIGER_V3_K;
+  for(let i=0;i<pos.count;i++){
+    const x=Math.abs(pos.getX(i)/K),y=pos.getY(i)/K,z=pos.getZ(i)/K;
+    if(z<2.53||x>.42)continue;
+    if(y<2.20 && z>2.84){
+      // 鼻梁向鼻镜上缘平滑过渡，鼻翼根部埋入吻部。
+      const bridge=Math.exp(-(x*x/.007+(y-2.114)**2/.004));
+      const pad=Math.exp(-((x-.103)**2/.005+(y-1.986)**2/.0037));
+      const chin=Math.exp(-(x*x/.017+(y-1.85)**2/.0017));
+      const lip=Math.exp(-((y-1.901)**2/.00052+x*x/.035));
+      pos.setZ(i,K*(z+.028*bridge+.041*pad+.042*chin-.021*lip));
+      pos.setX(i,pos.getX(i)*(1+.12*pad));
+      pos.setY(i,pos.getY(i)-K*.024*chin);
+      continue;
     }
-    return found ? new THREE.Vector3(bx, by, bz) : null;
-  };
-  const group = new THREE.Group(); group.name = 'tiger-v3-eyes';
-  const toBone = headRest.clone().invert();
-  const R = 0.054;   // 眼球半径（ref）
-  // 眨眼 / 注视：两只眼共用同一组 uniform 对象，drive 每帧写入
-  const shared = {
-    uBlink: { value: 0 },
-    uGaze: { value: new THREE.Vector2(0, 0) },
-    uLid: { value: new THREE.Color(PAL.coat) },
-  };
-  group.userData.uniforms = shared;
-  group.userData.eyes = [];
-  for (const sd of [1, -1]) {
-    const c = surf(sd * 0.17, 2.315);
-    if (!c) continue;
-    // 球心略陷进脸面，前 1/3 凸出成球冠
-    const center = new THREE.Vector3(c.x, c.y, c.z - R * 0.28);
-    const geo = new THREE.SphereGeometry(1, 28, 20);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
-    mat.onBeforeCompile = shader => {
-      Object.assign(shader.uniforms, {
-        uAmber: { value: new THREE.Color(INK.eye) }, uAmberDeep: { value: new THREE.Color('#8A5A14') },
-        uInk: { value: new THREE.Color(INK.ink) }, uSd: { value: sd },
-      });
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEp;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEp=position;');
-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmber;uniform vec3 uAmberDeep;uniform vec3 uInk;uniform float uSd;uniform float uBlink;uniform vec2 uGaze;uniform vec3 uLid;varying vec3 vEp;')
-        .replace('#include <map_fragment>', `
-          vec3 q=normalize(vEp);
-          vec3 col=uInk;                                  // 半球后侧隐入眼眶墨床
-          if(q.z>0.){
-            vec2 d=q.xy;
-            // 眼球外转注视：虹膜中心略向颞侧偏移（解剖常量，保留）
-            d.x-=uSd*0.018;
-            // 主动注视：uGaze 由 drive 每帧写入（头转七成，眼补三成）
-            d+=uGaze;
-            float r=length(d);
-            float lim=smoothstep(.66,.60,r);              // 虹膜盘
-            vec3 iris=mix(uAmber,uAmberDeep,smoothstep(.12,.62,r)*.85);   // 辐辏渐深
-            iris*= .82+.18*smoothstep(-.2,.5,q.y);        // 下略暗上略亮
-            float pupil=smoothstep(.34,.28,r);            // 圆瞳，炯炯
-            pupil*=1.-.25*uBlink;                         // 眼睑压下时瞳孔微挤
-            iris=mix(iris,uInk,pupil);
-            // 缘环墨
-            iris=mix(iris,uInk,smoothstep(.52,.62,r)*(1.-pupil)*.55);
-            col=mix(col,iris,lim);
-            // 点睛：上内一点高光，神气所在（闭合时随眼睑一起没入）
-            vec2 hl=vec2(uSd*0.10,0.16);
-            col=mix(col,vec3(1.,.98,.92),smoothstep(.085,.045,length(d-hl))*(1.-uBlink));
-            // 眼睑：自上而下扫过的皮色墨盖，uBlink=0 时只余上缘一线睑缘
-            float edge=mix(.78,-.55,uBlink);
-            float lid=smoothstep(edge,edge+.22,q.y);
-            col=mix(col,uLid,lid*.94);
-            col=mix(col,uInk,smoothstep(edge-.03,edge+.04,q.y)*(1.-smoothstep(edge+.04,edge+.15,q.y))*.6);
-          }
-          diffuseColor.rgb=col*diffuse;`);
-    };
-    mat.customProgramCacheKey = () => 'tiger-v3-eyeball';
-    const eye = new THREE.Mesh(geo, mat);
-    eye.frustumCulled = false;
-    // 压扁成微凸球冠 + 嵌进脸面
-    eye.scale.set(R * K, R * K, R * 0.62 * K);
-    // 朝向：+z 朝前，微向外转 12°、上扬 4°
-    eye.quaternion.setFromEuler(new THREE.Euler(-0.05, sd * 0.10, 0, 'YXZ'));
-    eye.position.copy(center).multiplyScalar(K);
+    if(y<2.06)continue;
+    const dx=(x-.17)/.104,dy=(y-2.315-.24*(x-.17))/.073;
+    const bowl=Math.exp(-1.26*(dx*dx+dy*dy));
+    const brow=Math.exp(-.64*dx*dx-2.5*(dy-1.25)**2);
+    pos.setZ(i,K*(z-.049*bowl+.033*brow));
+  }
+  pos.needsUpdate=true;
+  geo.computeVertexNormals();
+}
+
+// Project the lid seam onto the actual front triangle at every point.
+// The cornea rises only inside that seam. Its rim sinks under the skin.
+function buildEyes(skinGeo, headBone, headRest) {
+  const K=TIGER_V3_K, pos=skinGeo.attributes.position;
+  const tri=new THREE.Triangle(), hit=new THREE.Vector3();
+  const ray=new THREE.Ray(new THREE.Vector3(),new THREE.Vector3(0,0,-1));
+  const triangles=[];
+  const index=i=>skinGeo.index?skinGeo.index.getX(i):i;
+  for(let i=0;i<(skinGeo.index?.count??pos.count);i+=3){
+    tri.setFromAttributeAndIndices(pos,index(i),index(i+1),index(i+2));
+    if(Math.max(tri.a.z,tri.b.z,tri.c.z)>2.55*K &&
+       Math.max(tri.a.y,tri.b.y,tri.c.y)>2.24*K &&
+       Math.min(tri.a.y,tri.b.y,tri.c.y)<2.39*K) triangles.push(tri.clone());
+  }
+  function front(x,y){
+    ray.origin.set(x*K,y*K,4*K);
+    let z=-Infinity;
+    for(const {a,b,c} of triangles)if(ray.intersectTriangle(a,b,c,false,hit))z=Math.max(z,hit.z);
+    if(!Number.isFinite(z))throw Error('Tiger eye outside facial surface');
+    return z;
+  }
+  const group=new THREE.Group(),toBone=headRest.clone().invert();
+  const shared={uBlink:{value:0},uGaze:{value:new THREE.Vector2()}};
+  group.userData={uniforms:shared,eyes:[]};
+  for(const sd of [1,-1]){
+    const cx=sd*.17,cy=2.315,cz=front(cx,cy);
+    const geo=new THREE.PlaneGeometry(2,2,32,20),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const u=p.getX(i),v=p.getY(i),x=cx+.073*u,y=cy+.047*v+sd*.018*u;
+      const dome=.016*(1-u*u-v*v)-.002;
+      p.setXYZ(i,(x-cx)*K,(y-cy)*K,front(x,y)-cz+dome*K);
+    }
+    geo.computeVertexNormals();
+    const mat=new THREE.ShaderMaterial({
+      uniforms:{...shared,uSide:{value:sd}},
+      vertexShader:`varying vec2 q;
+        void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 q;
+        uniform float uSide,uBlink; uniform vec2 uGaze;
+        void main(){
+          float lid=1.-pow(abs(q.x),1.65);
+          float bottom=-.61*lid, top=mix(.51*lid,bottom,uBlink);
+          if(q.y<bottom-.095||q.y>top+.10||abs(q.x)>.91)discard;
+          vec2 d=vec2(q.x*1.53,q.y+.38*uSide*q.x)+uGaze*.6;
+          float r=length(d);
+          vec3 ink=vec3(.009,.006,.006);
+          float ray=sin(atan(d.y,d.x)*43.+r*7.);
+          vec3 iris=mix(vec3(.22,.51,.62),vec3(.024,.082,.15),smoothstep(.32,.68,r));
+          iris*=.82+.12*ray-.53*d.y;
+          vec3 c=mix(ink,iris,smoothstep(.26,.31,r)*(1.-smoothstep(.59,.71,r)));
+          c+=vec3(.76,.86,1.)*(1.-smoothstep(.042,.094,length(d-vec2(-.16,.19))));
+          c=mix(ink,c,smoothstep(.0,.085,min(top-q.y,q.y-bottom)));
+          gl_FragColor=vec4(c,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const eye=new THREE.Mesh(geo,mat);
+    eye.name=sd>0?'eye-L':'eye-R';
+    eye.position.set(cx*K,cy*K,cz);
     eye.applyMatrix4(toBone);
     headBone.add(eye);
-    group.userData.eyes.push({ mesh: eye, mat, sd });
+    group.userData.eyes.push({mesh:eye,mat,sd});
   }
   return group;
 }
@@ -452,11 +557,17 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       nose.geometry.computeBoundingBox();
       const bb = nose.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3());
       const pos = nose.geometry.attributes.position;
-      const SX = 0.58, SY = 0.52, SZ = 0.65, DX = 0, DY = -0.05, DZ = 0.02;
+      const SX = 1.04, SY = .91, SZ = 1.38, DX = 0, DY = -.029, DZ = -.012;
       for (let i = 0; i < pos.count; i++) {
-        pos.setXYZ(i, c.x + (pos.getX(i) - c.x) * SX + DX, c.y + (pos.getY(i) - c.y) * SY + DY, c.z + (pos.getZ(i) - c.z) * SZ + DZ);
+        const u=(pos.getX(i)-c.x)/.119, v=(pos.getY(i)-c.y)/.074;
+        const wing=Math.abs(u);
+        pos.setXYZ(i,c.x+u*.119*SX*(1+.08*v)+DX,
+          c.y+v*.074*SY*(1-.24*wing)+DY+.030*wing**1.6,
+          c.z+(pos.getZ(i)-c.z)*SZ+DZ-.051*wing*wing-.022*v);
+
       }
       pos.needsUpdate = true;
+      nose.geometry.computeVertexNormals();
       nose.geometry.computeBoundingSphere();
     }
     // 耳朵圆化：尖顶翻折成圆弧形——过高的顶点向外向下翻卷
@@ -471,36 +582,25 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       for (let i = 0; i < ep.count; i++) {
         let x = ep.getX(i), y = ep.getY(i), z = ep.getZ(i);
         const nx = (x - cx) / hw, ny = (y - y0) / hh;
-        // 虎耳竖立尖三角：整体拉高、上部内收成尖、尖梢微圆——参考照的高立耳
-        {
-          // ① 以耳根为支点拉高 38%
-          y = y0 + (y - y0) * 1.38;
-          // ② 上部向内收：ny 越高收得越多，形成三角尖
-          const pinch = 1 - 0.52 * ny * ny;
-          x = cx + (x - cx) * pinch;
-          // ③ 尖梢微圆：最顶端 15% 稍稍回落外展，不成针尖
-          if (ny > 0.85) {
-            const over = (ny - 0.85) / 0.15;
-            const dir = Math.sign((x - cx) / hw) || (x < cx ? -1 : 1);
-            x += dir * over * over * hw * 0.06;
-            y -= over * over * hh * 0.05;
-          }
-          // ④ 略向前倾（z+），耳杯更朝前
-          z += ny * 0.02;
-        }
+        // 保留圆耳轮廓，耳尖略向外展。
+        x += Math.sign(cx)*hw*.56*ny;
+        y = y0 + (y-y0)*.91;
+        z += ny*.036+.045*(1.-nx*nx);
         ep.setXYZ(i, x, y, z);
       }
       ep.needsUpdate = true;
       ear.geometry.computeBoundingSphere();
     }
   }
-  const coat = coatMaterial(sideMap, faceMap), line = coatMaterial(sideMap, faceMap, true);
+  const snow={value:0};
+  const coat = coatMaterial(sideMap, faceMap,snow), line = coatMaterial(sideMap, faceMap,snow,true);
   const outlines = [];
   root.traverse(o => {
     if (!o.isMesh) return;
     o.frustumCulled = false;
     const kind = (o.material?.name || '').replace('tiger_', '');
     if (kind === 'coat') {
+      shapeSockets(o.geometry);
       o.material = coat;
       const shell = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, line) : new THREE.Mesh(o.geometry, line);
       if (o.isSkinnedMesh) shell.bind(o.skeleton, o.bindMatrix);
@@ -523,13 +623,14 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
   for (const [o, shell] of outlines) {
     o.parent.add(shell);
     if(furEnabled && o.isSkinnedMesh){
-      const fur=groomTiger(o,coatMaterial(sideMap,faceMap),tiger.userData.age==="cub");
+      const fur=groomTiger(o,coatMaterial(sideMap,faceMap,snow),tiger.userData.age==="cub");
       const centre=new THREE.Vector3();
       furUpdates.push(camera=>{
         o.updateWorldMatrix(true,false);
         const distance=centre.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position);
-        fur.visible=distance<(tiger.userData.age==="cub"?74:50)*o.matrixWorld.getMaxScaleOnAxis();
-        shell.visible=!fur.visible;
+        // Preserve silhouette at all distances, progressively widen fine locks.
+        fur.userData.spread.value=THREE.MathUtils.smoothstep(distance/o.matrixWorld.getMaxScaleOnAxis(),8,55);
+        shell.visible=false;
       });
     }
   }
@@ -730,7 +831,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
     state: '', mood: '', drop: 0, pitch: 0, roll: 0, bs: 1, groupY: 0,
     badFrames: 0, frames: 0, ring: [],
   };
-  const api = { updateFur(camera){ for(const update of furUpdates) update(camera); }, root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };
+  const api = { pawSpan: gait.foreZ - gait.hindZ, eyes, updateFur(camera){ snow.value=tiger.userData.creekSnow??0; for(const update of furUpdates) update(camera); }, root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };
   tiger.userData.tigerV3 = api;
 
   const drive = (dt, t) => {
@@ -804,6 +905,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
     // ---- leg targets first. On uneven ground (stairs, a step edge) the body follows the paws like a real cat:
     //      pitch (front lower going down a stair), roll (toward the lower side), then lower the body for what is left.
     //      Legs are then clamped to their real length, so one side can never stretch. ----
+    const winterWalk=walking ? ud.snowWalk || 0 : 0;
     const swing = ud.targetGait?.swing || [0, 0, 0, 0];
     const yawQ = new THREE.Quaternion().setFromRotationMatrix(bodyD);
     const plans = legs.map(L => {
@@ -829,7 +931,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       // 世界悬空量 = bs×err，天然按体型缩放（母虎 bs=1 吃满，幼虎 bs≈0.48 同比例）。
       if (SOLE_FIX_ON) target.y -= L.soleErr;
       const sw = THREE.MathUtils.clamp(swing[i] || 0, 0, 1);
-      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw);
+      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (L.fore ? 1.0 : 0.55) * sw*(1-.38*winterWalk));
       const cOff = L.cRest.clone().sub(L.pawRest).applyQuaternion(tilt).applyQuaternion(yawQ);
       return { L, target, sw, cOff, dy: target.y - L.pawRest.y, soleY };
     });
@@ -1038,7 +1140,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       const eu = eyes.userData.uniforms;
       if (state.blinkPhase === 'idle') {
         state.blinkT -= dt;
-        if (state.blinkT <= 0 || gDist < 2.6) { state.blinkPhase = 'close'; state.blinkV = 0; }   // 靠近时强制一次
+        if (state.blinkT <= 0 || (gDist < 2.6 && !state.wasNear)) { state.blinkPhase = 'close'; state.blinkV = 0; }   // 靠近时强制一次
       } else if (state.blinkPhase === 'close') {
         state.blinkV = Math.min(1, state.blinkV + dt / 0.09);                                     // 闭合 0.09s
         if (state.blinkV >= 1) state.blinkPhase = 'open';
@@ -1046,6 +1148,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
         state.blinkV = Math.max(0, state.blinkV - dt / 0.07);                                     // 张开 0.07s
         if (state.blinkV <= 0) { state.blinkPhase = 'idle'; state.blinkT = 2.5 + Math.random() * 4.5; }
       }
+      state.wasNear = gDist < 2.6;
       const bv = state.blinkV;
       eu.uBlink.value = state.blinkPhase === 'close' ? bv * bv : 1 - (1 - bv) * (1 - bv);         // 非对称缓动
       // 残差 → uGaze：60ms 快速 saccade + 微 tremor，限幅 0.22
@@ -1087,11 +1190,11 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       const restM = bodyA.clone().multiply(gr);
       const dir0 = new THREE.Vector3(0, 1, 0).transformDirection(restM);   // 骨骼轴向自适应，不猜轴
       const sc = P(gr).applyMatrix4(bodyA);
-      const amp = (L.fore ? GIRDLE.fore : GIRDLE.hind) * pz;               // 前肢同向、后肢反向
+      const amp = (L.fore ? THREE.MathUtils.lerp(GIRDLE.fore,.27,winterWalk) : GIRDLE.hind) * pz;               // 前肢同向、后肢反向
       const tip = sc.clone()
         .addScaledVector(dir0, L.L0)
         .addScaledVector(fwdAxis, L.L0 * amp)
-        .addScaledVector(gDown, L.L0 * GIRDLE.sink * Math.abs(pz));
+        .addScaledVector(gDown, L.L0 * GIRDLE.sink * Math.abs(pz)+winterWalk*(L.fore?.12:.07)*(1-swing[L.old]));
       // ② 驱动端点相对"中性端点(sc+dir0*L0)"的纯位移量：上臂/大腿根叠上它，
       //    就严格跟着肩胛/髋末端走（不露白缝），且每帧从 rest 重新起算、不累积。
       L.gShift = tip.clone().sub(sc).addScaledVector(dir0, -L.L0);
@@ -1114,7 +1217,7 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
       // 隐患C修复（本轮，?tiger=nogrowfix 可回滚）：IK 目标相对肩点钳制。
       // 旧骨骼一旦拉伸，target 无限外移，腿骨被拉向不可达点 → 腿变短截/身体拉长。
       // 上限与 over 计算一致取 0.97*(L1+L2)，直接落到 target 本身。
-      if (GROW_FIX_ON) {
+      if (GROW_FIX_ON && !winterWalk) {
         const maxReach = 0.97 * (L.L1 + L.L2);
         const toT = target.clone().sub(S);
         const dT = toT.length();
@@ -1146,6 +1249,11 @@ async function buildTigerV3(tiger, { url = TIGER_V3_URL, loader = null } = {}) {
         lift = i < 4 ? 0.22 : 0; sway += 0.32 * Math.sin(t * 6.5 - u * 3.2) * (0.25 + u);
       } else if (m === 'ready') { // horizontal, only the end twitching
         lift = i < 4 ? 0.24 : 0.05; sway += (u > 0.7 ? 0.25 * Math.sin(t * 18) * (u - 0.7) / 0.3 : 0);
+      }
+      if (winterWalk && m==="relaxed"){
+        const wave=Math.sin(phase*2*Math.PI-2.4*u);
+        sway=THREE.MathUtils.lerp(sway,.063*wave*(.35+u),winterWalk);
+        bend+=winterWalk*.034*u*Math.cos(phase*2*Math.PI-3*u);
       }
       if (!Number.isFinite(sway)) sway = 0;
       b.quaternion.copy(tailRestQ[i]).multiply(_q.setFromEuler(new THREE.Euler(bend + lift, 0, sway)));

@@ -1,0 +1,117 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "按短片说明判断游戏技术方向，不推断实现情况",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 14,
+  "requests": 3,
+  "cache_hits": 0,
+  "input": 3015,
+  "output": 611,
+  "cost_usd": 0.000363,
+  "errors": [],
+  "answered": 14
+ },
+ "decisions": {
+  "1791049306213912823": {
+   "choice": "light",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1768627849529893109": {
+   "choice": "ref",
+   "confidence": 0.76,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "1751932427272909032": {
+   "choice": "grid",
+   "confidence": 0.99,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1671808851895627776": {
+   "choice": "grid",
+   "confidence": 0.75,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "1670725072540106755": {
+   "choice": "grid",
+   "confidence": 0.63,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "1458921394855718917": {
+   "choice": "grid",
+   "confidence": 0.61,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "1313837640366596096": {
+   "choice": "grid",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1258421104756097029": {
+   "choice": "fx",
+   "confidence": 0.92,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1168168400155267072": {
+   "choice": "light",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1164926304640229376": {
+   "choice": "grid",
+   "confidence": 0.93,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1015149712469524480": {
+   "choice": "fx",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "999185422403055616": {
+   "choice": "fx",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "978195201901711360": {
+   "choice": "ref",
+   "confidence": 0.99,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "938395867215728640": {
+   "choice": "ref",
+   "confidence": 0.88,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

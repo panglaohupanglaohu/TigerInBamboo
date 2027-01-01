@@ -1,0 +1,119 @@
+{
+  "genId": "old-pine-g4-my0fui46",
+  "assetId": "old-pine",
+  "issueId": "old-pine-2",
+  "gen": 4,
+  "parent": "old-pine-g3-my0fn0a9",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:00:26.934Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:00:26.936Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:00:26.936Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:00:26.937Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:03:29.911Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:03:29.934Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:03:29.936Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 182973,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3155,
+        "prompt_tokens": 7844,
+        "total_tokens": 10999,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 3276,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅改 frontend/js/aviary/oldPine.js 的 PINE_FISH_SCALE_BARK 鱼鳞分支，不动几何、spine/arms、seats/refuge。\n2. 在行/列坐标前加入低频+中频 domain warp，并用每鳞哈希拉开长度、宽度、拱度。\n3. 边缘叠加高频剥落抖动，加入贯穿数行的纵向深墨主裂。\n4. 拉开深缝、暖赭鳞腹、银灰风化、下缘飞白亮边与稀疏青灰苔的冷暖层次。\n5. 回滚：把 PINE_FISH_SCALE_BARK 置 false 即恢复原 Worley 分支。\n<<<PATCH>>> frontend/js/aviary/oldPine.js\n<<<SEARCH>>>\n float radP=length(pineP.xz);\n float thickP=smoothstep(.015,.17,radP);\n float angP=atan(pineP.z,pineP.x);\n float colsP=floor(mix(7.,30.,thickP)+.5);\n float widthArcP=6.28318*max(radP,.012)/colsP;\n float rowH=widthArcP*mix(1.7,2.2,thickP);\n float gxP=angP/6.28318*colsP;\n float gyP=pineP.y/max(rowH,.02);\n float rowP=floor(gyP);\n float offP=.5*mod(rowP,2.);\n float fxP=fract(gxP+offP);\n float fyP=fract(gyP);\n vec2 cellIdP=vec2(floor(gxP+offP),rowP);\n float hP=seedP(vec3(cellIdP,3.7)).x;\n float h2P=seedP(vec3(cellIdP+7.3,9.1)).x;\n float halfWP=mix(.34,.5,fyP)*(.9+.2*h2P);\n float shapeP=length(vec2((fxP-.5)/max(halfWP,.1),(fyP-.5)*1.25));\n float plateP=1.-smoothstep(.82,1.0,shapeP);\n float topShade=smoothstep(.68,.98,fyP);\n float rimP=exp(-pow((fyP-.13)*5.5,2.))*(.7+.3*hP);\n float grooveP=smoothstep(.14,.02,fyP)*(1.-plateP*.35);\n float fiberP=sin((fxP-.5)*36.+hP*12.+fyP*3.)*.5+.5;\n float weatherP=sin(pineP.y*9.+hP*20.)*cos(angP*3.+hP*9.);\n float fleckP=seedP(floor(pineP*340.)).x;\n float lichenP=smoothstep(.78,.96,weatherP*.55+fleckP*.45)*.6;\n float relief=(plateP*(.55+.35*fyP+.25*rimP-.3*topShade)-grooveP*.85+.12*fiberP-.15*lichenP)*mix(.35,1.,thickP);\n vec3 plate=mix(vec3(.34,.24,.18),vec3(1.05,.82,.55),hP*.7+.3*h2P);\n plate*=.82+.18*weatherP+.22*rimP-.38*topShade-.55*grooveP+.08*(fiberP-.5)+.3*(fleckP-.5);\n plate=mix(plate,vec3(.5,.72,.68),.55*lichenP);\n diffuseColor.rgb*=mix(vec3(.62,.55,.47),mix(vec3(.09,.075,.07),plate,plateP),.92);\n<<<REPLACE>>>\n float radP=length(pineP.xz);\n float thickP=smoothstep(.015,.17,radP);\n float angP=atan(pineP.z,pineP.x);\n float colsP=floor(mix(7.,30.,thickP)+.5);\n float widthArcP=6.28318*max(radP,.012)/colsP;\n float rowH=widthArcP*mix(1.7,2.2,thickP);\n // Domain warp: low-frequency bend along the stem plus mid-frequency circumferential drift,\n // so rows no longer form a regular brick / roof-tile grid.\n float warpLow=sin(pineP.y*1.7+angP*1.3)*.55+sin(pineP.y*3.9-angP*2.1)*.28;\n float warpMid=sin(pineP.y*11.0+angP*5.0)*.16+sin(angP*9.0-pineP.y*6.0)*.11;\n float gxP=(angP+warpLow*.45+warpMid*.22)/6.28318*colsP;\n float gyP=pineP.y/max(rowH,.02)+warpLow*.5+warpMid*.35+.18*sin(angP*3.+pineP.y*2.3);\n float rowP=floor(gyP);\n float offP=.5*mod(rowP,2.);\n float fxP=fract(gxP+offP);\n float fyP=fract(gyP);\n vec2 cellIdP=vec2(floor(gxP+offP),rowP);\n float hP=seedP(vec3(cellIdP,3.7)).x;\n float h2P=seedP(vec3(cellIdP+7.3,9.1)).x;\n float h3P=seedP(vec3(cellIdP+13.9,21.3)).x;\n // Per-scale length / width / arch variation from independent hashes.\n float halfWP=mix(.27,.58,fyP)*(.78+.45*h2P);\n float archP=mix(1.0,1.55,h3P);\n float shapeP=length(vec2((fxP-.5)/max(halfWP,.1),(fyP-.5)*archP));\n // Rough chipped rim: high-frequency hash jitter only near the edge, breaking the clean outline.\n float chipP=seedP(vec3(floor(fxP*7.),floor(fyP*7.),cellIdP.x+cellIdP.y*3.1)).x;\n shapeP+=(chipP-.5)*.34*smoothstep(.55,1.,shapeP)+.06*sin(fxP*41.+hP*20.)*smoothstep(.7,1.,shapeP);\n float plateP=1.-smoothstep(.82,1.0,shapeP);\n float topShade=smoothstep(.68,.98,fyP);\n float rimP=exp(-pow((fyP-.13)*5.5,2.))*(.6+.55*hP);\n float grooveP=smoothstep(.14,.02,fyP)*(1.-plateP*.35);\n // Longitudinal fissures: warped vertical lines whose mask turns on/off over 2-4 rows.\n float fissPhase=angP*3.0+2.4*sin(pineP.y*2.3+1.7)+1.2*sin(pineP.y*6.7);\n float fissLine=smoothstep(.10,.02,abs(sin(fissPhase*1.7)));\n float fissMask=smoothstep(.35,.75,.5+.5*sin(pineP.y*3.3+1.1*sin(angP*2.)));\n float fissP=fissLine*fissMask;\n grooveP=max(grooveP,fissP*.95);\n float fiberP=sin((fxP-.5)*36.+hP*12.+fyP*3.)*.5+.5;\n float weatherP=sin(pineP.y*9.+hP*20.)*cos(angP*3.+hP*9.);\n float fleckP=seedP(floor(pineP*340.)).x;\n float lichenP=smoothstep(.82,.97,weatherP*.5+fleckP*.5)*.55*(.35+.65*smoothstep(.1,1.1,pineP.y));\n float relief=(plateP*(.55+.35*fyP+.25*rimP-.3*topShade)-grooveP*.85-fissP*1.1+.12*fiberP-.15*lichenP)*mix(.35,1.,thickP);\n vec3 plate=mix(vec3(.30,.20,.14),vec3(1.12,.86,.52),hP*.65+.35*h2P);\n plate*=.78+.22*weatherP+.30*rimP-.42*topShade-.60*grooveP-.55*fissP+.08*(fiberP-.5)+.34*(fleckP-.5);\n // Silver-grey weathering blotches on old scale bellies, away from the bright lower rim.\n plate=mix(plate,vec3(.62,.62,.58),smoothstep(.65,.9,fleckP)*.38*(1.-rimP));\n // Dry-brush bright edge where the lower rim lifts.\n plate+=vec3(.38,.34,.27)*rimP*(.5+.5*h3P);\n plate=mix(plate,vec3(.48,.70,.66),.5*lichenP);\n diffuseColor.rgb*=mix(vec3(.58,.51,.44),mix(vec3(.07,.055,.05),plate,plateP),.94);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPine.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPine.js\n+++ b/frontend/js/aviary/oldPine.js\n@@ -15,8 +15,10 @@\n  [13,[360,264,-.16],[384,221,-.18],[425,205,-.19]],\n  [15,[272,202,.13],[236,225,.17],[212,298,.23],[165,398,.22]]\n ];\n+const PINE_FISH_SCALE_BARK = true;\n const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:1});\n bark.onBeforeCompile=s=>{\n+ const baseFrag=s.fragmentShader;\n  s.vertexShader=\"attribute vec3 barkCoord; varying vec3 pineP;\\n\"+s.vertexShader.replace(\"#include <begin_vertex>\",\"#include <begin_vertex>\\npineP=barkCoord;\");\n  s.fragmentShader=`\n  varying vec3 pineP;\n@@ -62,6 +64,73 @@\n  vec3 gradP=rxP*dFdx(relief)+ryP*dFdy(relief);\n  normal=normalize(normal-.012*sign(detP)*gradP/max(abs(detP),1.e-8));\n  `);\n+ if(PINE_FISH_SCALE_BARK){\n+  s.fragmentShader=`\n+ varying vec3 pineP;\n+ vec3 seedP(vec3 p){\n+   p=fract(p*vec3(.1031,.103,.0973));\n+   p+=dot(p,p.yxz+33.33);\n+   return fract((p.xxy+p.yxx)*p.zyx);\n+ }\n+ `+baseFrag.replace(\"#include <color_fragment>\",`#include <color_fragment>\n+ float radP=length(pineP.xz);\n+ float thickP=smoothstep(.015,.17,radP);\n+ float angP=atan(pineP.z,pineP.x);\n+ float colsP=floor(mix(7.,30.,thickP)+.5);\n+ float widthArcP=6.28318*max(radP,.012)/colsP;\n+ float rowH=widthArcP*mix(1.7,2.2,thickP);\n+ // Domain warp: low-frequency bend along the stem plus mid-frequency circumferential drift,\n+ // so rows no longer form a regular brick / roof-tile grid.\n+ float warpLow=sin(pineP.y*1.7+angP*1.3)*.55+sin(pineP.y*3.9-angP*2.1)*.28;\n+ float warpMid=sin(pineP.y*11.0+angP*5.0)*.16+sin(angP*9.0-pineP.y*6.0)*.11;\n+ float gxP=(angP+warpLow*.45+warpMid*.22)/6.28318*colsP;\n+ float gyP=pineP.y/max(rowH,.02)+warpLow*.5+warpMid*.35+.18*sin(angP*3.+pineP.y*2.3);\n+ float rowP=floor(gyP);\n+ float offP=.5*mod(rowP,2.);\n+ float fxP=fract(gxP+offP);\n+ float fyP=fract(gyP);\n+ vec2 cellIdP=vec2(floor(gxP+offP),rowP);\n+ float hP=seedP(vec3(cellIdP,3.7)).x;\n+ float h2P=seedP(vec3(cellIdP+7.3,9.1)).x;\n+ float h3P=seedP(vec3(cellIdP+13.9,21.3)).x;\n+ // Per-scale length / width / arch variation from independent hashes.\n+ float halfWP=mix(.27,.58,fyP)*(.78+.45*h2P);\n+ float archP=mix(1.0,1.55,h3P);\n+ float shapeP=length(vec2((fxP-.5)/max(halfWP,.1),(fyP-.5)*archP));\n+ // Rough chipped rim: high-frequency hash jitter only near the edge, breaking the clean outline.\n+ float chipP=seedP(vec3(floor(fxP*7.),floor(fyP*7.),cellIdP.x+cellIdP.y*3.1)).x;\n+ shapeP+=(chipP-.5)*.34*smoothstep(.55,1.,shapeP)+.06*sin(fxP*41.+hP*20.)*smoothstep(.7,1.,shapeP);\n+ float plateP=1.-smoothstep(.82,1.0,shapeP);\n+ float topShade=smoothstep(.68,.98,fyP);\n+ float rimP=exp(-pow((fyP-.13)*5.5,2.))*(.6+.55*hP);\n+ float grooveP=smoothstep(.14,.02,fyP)*(1.-plateP*.35);\n+ // Longitudinal fissures: warped vertical lines whose mask turns on/off over 2-4 rows.\n+ float fissPhase=angP*3.0+2.4*sin(pineP.y*2.3+1.7)+1.2*sin(pineP.y*6.7);\n+ float fissLine=smoothstep(.10,.02,abs(sin(fissPhase*1.7)));\n+ float fissMask=smoothstep(.35,.75,.5+.5*sin(pineP.y*3.3+1.1*sin(angP*2.)));\n+ float fissP=fissLine*fissMask;\n+ grooveP=max(grooveP,fissP*.95);\n+ float fiberP=sin((fxP-.5)*36.+hP*12.+fyP*3.)*.5+.5;\n+ float weatherP=sin(pineP.y*9.+hP*20.)*cos(angP*3.+hP*9.);\n+ float fleckP=seedP(floor(pineP*340.)).x;\n+ float lichenP=smoothstep(.82,.97,weatherP*.5+fleckP*.5)*.55*(.35+.65*smoothstep(.1,1.1,pineP.y));\n+ float relief=(plateP*(.55+.35*fyP+.25*rimP-.3*topShade)-grooveP*.85-fissP*1.1+.12*fiberP-.15*lichenP)*mix(.35,1.,thickP);\n+ vec3 plate=mix(vec3(.30,.20,.14),vec3(1.12,.86,.52),hP*.65+.35*h2P);\n+ plate*=.78+.22*weatherP+.30*rimP-.42*topShade-.60*grooveP-.55*fissP+.08*(fiberP-.5)+.34*(fleckP-.5);\n+ // Silver-grey weathering blotches on old scale bellies, away from the bright lower rim.\n+ plate=mix(plate,vec3(.62,.62,.58),smoothstep(.65,.9,fleckP)*.38*(1.-rimP));\n+ // Dry-brush bright edge where the lower rim lifts.\n+ plate+=vec3(.38,.34,.27)*rimP*(.5+.5*h3P);\n+ plate=mix(plate,vec3(.48,.70,.66),.5*lichenP);\n+ diffuseColor.rgb*=mix(vec3(.58,.51,.44),mix(vec3(.07,.055,.05),plate,plateP),.94);\n+ `).replace(\"#include <normal_fragment_maps>\",`#include <normal_fragment_maps>\n+ vec3 dxP=dFdx(-vViewPosition),dyP=dFdy(-vViewPosition);\n+ vec3 rxP=cross(dyP,normal),ryP=cross(normal,dxP);\n+ float detP=dot(dxP,rxP);\n+ vec3 gradP=rxP*dFdx(relief)+ryP*dFdy(relief);\n+ normal=normalize(normal-.03*sign(detP)*gradP/max(abs(detP),1.e-8));\n+ `);\n+ }\n };\n const leafMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});\n \n",
+  "summary": "PLAN:\n1. 仅改 frontend/js/aviary/oldPine.js 的 PINE_FISH_SCALE_BARK 鱼鳞分支，不动几何、spine/arms、seats/refuge。\n2. 在行/列坐标前加入低频+中频 domain warp，并用每鳞哈希拉开长度、宽度、拱度。\n3. 边缘叠加高频剥落抖动，加入贯穿数行的纵向深墨主裂。\n4. 拉开深缝、暖赭鳞腹、银灰风化、下缘飞白亮边与稀疏青灰苔的冷暖层次。\n5. 回滚：把 PINE_FISH_SCALE_BARK 置 false 即恢复原 Worley 分支。",
+  "issue": {
+    "id": "old-pine-2",
+    "dimension": "material",
+    "title": "鳞皮呈圆钝的卵石状龟裂网格，深色描边均匀闭合，像石头墙或龟甲；缺少古松纵向拉长、叠瓦状鱼鳞皴与苍劲墨韵",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "bark.onBeforeCompile",
+      "quote": "vec3 grain=pineP*vec3(46.,21.,46.);"
+    },
+    "why_wrong": "bark 着色器用三维 Worley 胞元在 barkCoord 上生成鳞片，grain 的周向与纵向频率为 46:21，胞元接近等径，结果是近圆的多边形卵石，edgeP 描出的深色缝均匀闭合，视觉上像干裂泥地或龟甲。古松树皮是纵向拉长的鳞片，上下叠压如鱼鳞，鳞缘有翘起的厚度与剥落，缝隙里有深墨，阳面鳞片泛暖赭。",
+    "goal": "让主干与大根的鳞皮呈纵向拉长、上下叠瓦的鱼鳞状，鳞缘有厚度明暗、缝隙沉墨，整体更苍劲，有宋画松皮皴法意趣。",
+    "change": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "bark.onBeforeCompile",
+      "approach": "1) 新增常量 PINE_BARK_SCALES=true 作为回滚开关。2) 调整 grain 比例，使胞元纵向拉长约 1.6~2.2 倍（例如纵向频率降低），并加入沿纵向的错位，使鳞片上下错缝叠压。3) 在 ridge/rim 基础上让鳞片下缘更亮、上缘缝更深，模拟叠瓦厚度；缝隙颜色压向深墨褐，鳞面保留暖赭与少量青灰地衣。4) 只改片元着色与法线扰动，不改 stem() 几何、barkCoord 生成与任何 seats/refuge。约束：保留树形与禽鸟栖位（spine/arms 控制点、seats/refuge 的计算与导出、scroll.pine 位置不变）；带回滚开关（文件顶部常量，置 false 即回到现网）；只改白名单文件 frontend/js/aviary/oldPine.js。"
+    },
+    "visible_effect": "近景主干鳞皮由圆卵石网格变为纵向拉长、层层叠压的鱼鳞，鳞缘有厚薄明暗、缝隙深沉，主干显得苍劲厚重。",
+    "priority": 1,
+    "risk": "低。纯着色修改，不触及几何与栖位。"
+  },
+  "evidence": null,
+  "notes": "基于上一代 old-pine-g3-my0fn0a9 的实景审图反馈做精修：\ng3 的纵向鱼鳞叠瓦方向和深墨缝隙非常好，完全摆脱了原版圆卵石感，但目前每片鱼鳞排列过于规整像屋顶瓦片或龙鳞甲。\n请保留 g3 的 PINE_FISH_SCALE_BARK 开关和纵向叠瓦基本框架，重点做以下 4 项有机化精修，使其成为真正的宋画古松苍劲龙鳞皴：\n1) 打破规整网格：在行/列坐标中引入较强的低频与中频域扭曲（domain warp，沿树干纵向扭曲+周向随机偏移），让每片鳞的长度、宽度与拱度有明显个体差异，不再像整齐砖墙或屋瓦。\n2) 残缺剥落边缘与纵向深裂：在鳞片边缘叠加高频锯齿/剥落抖动（rough chipped rim），并加入贯穿 2~4 行鳞片的深墨纵向龟裂主缝（longitudinal bark fissures），增强古树沧桑感。\n3) 苍劲宋画墨韵与层次：拉开鳞片间的明暗与冷暖对比——深缝沉墨褐、老鳞中腹带暖赭与银灰风化斑驳、鳞片下缘翘起处有干笔飞白般的高光亮边，在树干迎光/上方稀疏点缀淡青灰石苔。\n4) 严格保持零报错、不改动任何几何/spine/arms/松针/32 个 seats 与 refuge 坐标，仅修改 frontend/js/aviary/oldPine.js。",
+  "previewUrl": "/frontend/evo/old-pine-g4-my0fui46/tiger.html",
+  "baseUrl": "/frontend/evo/old-pine-g3-my0fn0a9/tiger.html",
+  "createdAt": "2026-12-23T18:00:26.934Z",
+  "finishedAt": "2026-12-23T18:03:29.936Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 11706
+    }
+  ],
+  "inherited": [
+    "frontend/js/aviary/oldPine.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "added": 69,
+      "removed": 0,
+      "newFile": false
+    }
+  ]
+}

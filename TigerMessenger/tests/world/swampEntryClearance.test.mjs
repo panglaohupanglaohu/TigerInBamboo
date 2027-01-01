@@ -54,5 +54,10 @@ test('highest entrance decorations clear the complete tiger patrol corridor with
   assert.ok(top.y<39.75,'top retaining cheeks end beneath the lowest landing paw');
  }
  // The actual annular surface and eight stair identities are untouched.
- assert.equal(inner.userData.tigerWalkSurfaces.length,8);assert.equal(inner.userData.gregCoralRim.walkMeshes.length,1);
+
+ const walkSurfaces=inner.userData.tigerWalkSurfaces;
+ assert.equal(walkSurfaces.length,26);
+ assert.ok(walkSurfaces.slice(0,8).every(mesh=>mesh.name==='v2-entrance-tread'));
+ assert.ok(walkSurfaces.slice(8).every((mesh,i)=>mesh===inner.userData.oppositeLanding.surfaces[i]));
+ assert.equal(inner.userData.gregCoralRim.walkMeshes.length,1);
 });

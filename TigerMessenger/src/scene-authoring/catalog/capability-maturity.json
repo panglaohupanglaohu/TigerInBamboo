@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-14T16:00:05.011Z",
+ "generatedAt": "2026-12-26T23:17:39.352Z",
  "generator": "TigerMessenger/tools/refactor/build-capability-maturity.mjs",
  "levels": [
   {
@@ -606,7 +606,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
-    "2": "townscaper-web/REACode/engine/birds.js",
+    "2": "townscaper-web/REACode/engine/flags.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/animals.birds.json#animals.birds",
     "5": "TigerMessenger/tests/capability-library.test.mjs#animals.birds",
@@ -719,7 +719,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1447488323845509121",
-    "2": "townscaper-web/REACode/engine/mesa.js",
+    "2": "townscaper-web/REACode/engine/rivers.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/apostles.soft.json#apostles.soft",
     "5": "TigerMessenger/tests/apostles-terrain-pipeline.test.mjs#apostles.soft",
@@ -3699,7 +3699,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1056990611738451968",
-    "2": "townscaper-web/REACode/engine/splash.js",
+    "2": "townscaper-web/REACode/src/smokefx.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/effects.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/effects.fire.json#effects.fire",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#effects.fire",
@@ -4100,7 +4100,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1056990611738451968",
-    "2": "townscaper-web/REACode/engine/splash.js",
+    "2": "townscaper-web/REACode/src/smokefx.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/fire-coupling.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/fx.fire.json#fx.fire",
     "5": "TigerMessenger/tests/fx-fire.test.mjs#fx.fire",
@@ -5258,7 +5258,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1244892370392489989",
-    "2": "townscaper-web/REACode/engine/birds.js",
+    "2": "townscaper-web/REACode/engine/bncanopy.js",
     "3": "townscaper-web/REACodeRefactoring/src/life/birds.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/life.layers.json#life.layers",
     "5": "TigerMessenger/tests/pipeline-model.test.mjs#life.layers",
@@ -6749,7 +6749,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1579478470098243584",
-    "2": "townscaper-web/REACode/engine/mesa.js",
+    "2": "townscaper-web/REACode/engine/rivers.js",
     "3": "townscaper-web/REACodeRefactoring/src/terrain/generate.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/mountain.terrace.json#mountain.terrace",
     "5": "TigerMessenger/tests/capability-tree.test.mjs#mountain.terrace",
@@ -8147,7 +8147,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1338825080844021760",
-    "2": "townscaper-web/REACode/engine/relax.js",
+    "2": "townscaper-web/REACode/engine/sphere.js",
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.surface-detail.json#planet.surface-detail",
     "5": "TigerMessenger/tests/planet-caps.test.mjs#planet.surface-detail",
@@ -12773,7 +12773,7 @@
    "missing": [],
    "evidence": {
     "1": "townscaper-web/REACodeRefactoring/learn/data.js#1338825080844021760",
-    "2": "townscaper-web/REACode/engine/relax.js",
+    "2": "townscaper-web/REACode/engine/sphere.js",
     "3": "townscaper-web/REACodeRefactoring/src/sphere/planet.js",
     "4": "TigerMessenger/src/scene-authoring/catalog/parity/planet.grid-subdivision.json#planet.grid-subdivision",
     "5": "TigerMessenger/tests/system-workshop.test.mjs#planet.grid-subdivision",

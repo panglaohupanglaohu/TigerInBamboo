@@ -11,13 +11,30 @@ export function restoreRescueState(value) {
   const index = Number.isInteger(value?.chapter) ? Math.max(0, Math.min(RESCUE_CHAPTERS.length, value.chapter)) : 0;
   return { version: 1, chapter: index, rescuedFox: index >= 4, rescuedTiger: index >= 5 };
 }
+export function canReachRescueTarget(distance, riding = false) {
+  if (!Number.isFinite(distance) || distance < 0) {
+    return false;
+  }
+  return distance <= (riding ? 60 : 9);
+}
+
 export function advanceRescue(state, { target, distance, riding = false }) {
   const chapter = RESCUE_CHAPTERS[state.chapter];
-  if (!chapter || chapter.target !== target || !Number.isFinite(distance) || distance < 0) return false;
+  if (!chapter || chapter.target !== target) return false;
   // 2026-09-18 主人：乘飞艇/电车上也要能按 R/E 推进（虎虎对暗号、苔庭诱敌信号），
   // 乘坐时互动距离放宽到 60（飞艇悬停高度+护航半径）。
-  const maxDistance = riding ? 60 : 9;
-  if (distance > maxDistance) return false;
+  if (!canReachRescueTarget(distance, riding)) return false;
   Object.assign(state, restoreRescueState({ chapter: state.chapter + 1 }));
   return true;
+}
+
+// Distance is the same chord length used by advanceRescue.
+export function routeHint(ch, distance, riding, reachable, direction) {
+  if (!ch?.place || !Number.isFinite(distance) || distance < 0) return "";
+  if (reachable) return ch.target === 'fox' ? '按 E 对暗号' : `按 R ${ch.action}`;
+  const d = Math.round(distance);
+  const approach = `${direction} · 直线 ${d} 米`;
+  if (riding) return approach;
+  if (d > 50) return `${approach} · Q 召唤热气球，到绳下按 F 登艇`;
+  return approach;
 }

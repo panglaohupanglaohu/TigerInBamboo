@@ -1,3 +1,4 @@
+import {guardKit} from '../../../../world/vikings/guardKit.js';
 import {planLanding,corridorBlocked,steerBoat} from './landing-plan.js';
 import { PROJECTILE_GRAVITY, defaultBallisticTable, createBallisticTable, createShotContract, pickBallisticShot, projectileState } from '../core/ballistic-table.js';
 import { samplePath } from '../core/path-samples.js';
@@ -76,10 +77,8 @@ export class Battle {
     this.splashes = []; this.splashGeo = new THREE.RingGeometry(0.82, 1, 24); this.drownStats = { knocked: 0, drowned: 0, vik: 0, def: 0 };
     this.group = new THREE.Group();
     view.scene.add(this.group);
-    const mk = (geo, color) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), MAX); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); m.castShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; };
-    const body = new THREE.CylinderGeometry(0.035, 0.055, 0.12, 7); body.translate(0, 0.06, 0);
-    const head = new THREE.SphereGeometry(0.035, 8, 6); head.translate(0, 0.145, 0);
-    const shield = new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10); shield.rotateX(Math.PI / 2); shield.translate(0, 0.07, 0.05);
+    const mk = (geo, color) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors:geo.hasAttribute("color"), roughness: 0.85, flatShading: true }), MAX); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); m.castShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; };
+    const {body,head,shield}=guardKit();
     this.unitShadows = new UnitShadowBatch(MAX);
     // 第 130 轮：接触软盘**默认开**。821321422140309504 / 821680056514781186 两条片子里，单位脚下那块暗斑
     // 一直都在（灰模地面上最清楚的只有它），但此前 only `g3 shadowFit` 顺带把 enabled 置 true —— 默认战斗
@@ -485,6 +484,7 @@ export class Battle {
     if (move(u, u.x + dx, u.z + dz, plan)) return 1;
     // 沿 ±45°/±90° 侧滑：贴住拐角顶点时直行全被拒，但沿任一可走边滑一步是通的（实测可走满步长）。
     // 只换方向、不放开合法性检查 —— 侧滑出去后下一帧直行就会通过。
+    if (u.tmDragon && plan?.arrived) return 0;
     for (const a of [Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2]) {
       const ca = Math.cos(a), sa = Math.sin(a);
       if (move(u, u.x + dx * ca - dz * sa, u.z + dx * sa + dz * ca, plan)) { this.slideSteps = (this.slideSteps ?? 0) + 1; return 1; }
@@ -1076,12 +1076,12 @@ export class Battle {
       if (this.c01.on.column) { const st = this.c01.steer(u, plan, tx, tz, near); tx = st.tx; tz = st.tz; steerK = st.speed ?? 1; }
       const dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz);
       const speed = (u.team === TEAM.DEF && !u.tmViking ? 0.9 : 0.75) * steerK * (u.tmSpeed ?? 1);   // [opt-in] tmSpeed：骑兵马速   // [opt-in] tmViking（龙纛）与维京人同速
-      if (d > 0.02) {
+      if (d > (near && u.tmDragon ? .065 : .02)) {
         const s = Math.min(d, speed * dt) / d;
         // Local overlap separation supplements the stable lane target above.
         const separation = localSeparation(u,alive,dt,{heightTolerance:this.L*.6});
-        this.#step(u, dx * s, dz * s, separation, plan);
-        u.face = Math.atan2(dx, dz);
+        const moved=this.#step(u, dx * s, dz * s, separation, plan);
+        if(moved || !u.tmDragon)u.face = Math.atan2(dx, dz);
       }
       // 828984794407170048：层高缓动已上移到本循环前段 —— 落地/近战/待命所有接地状态共用同一处，
       // 走路分支不再单写一遍（写两遍会让移动单位每帧缓动两次、等效速率翻倍，不是已验收的 exp(-10) 解析曲线）。

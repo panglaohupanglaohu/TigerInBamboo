@@ -8,7 +8,7 @@ import { mountShadingPanel } from './shading-panel.js';   // 第 55 批 G1：着
 export function mountEnvironmentPanel(view, { getScene }) {
   const host = document.getElementById('environment-panel');
   if (!host) return;
-  host.querySelector('summary').textContent='场景能力 · 天气、水、生命与渲染';
+  host.querySelector('summary').textContent='光照与环境';
   const toggles = [['shrubtex', '纯纹理灌木'], ['wind', '风场箭头'], ['snow', '飘雪与表面积雪'], ['fog', '岛周薄雾'], ['clouds', '流动云层'], ['cloudshadow', '近云投影'], ['moody', '远景阴云'], ['shadows', '柔和投影'], ['lightonly', '只看光照'], ['clay', '地形白模（只留地形）'], ['textureonly', '只看贴图'], ['aomesh', 'AO 烘焙网格'], ['bakesun', '烘焙太阳阴影'], ['squarehex', '切角顶面'], ['rayvistint', '开阔度压暗地面'], ['flags', '迎风旗帜'], ['waves', '岸浪'], ['waterfalls', '瀑布'], ['birds', '海鸥'], ['butterflies', '蝴蝶群'], ['butterflyflock', '屋顶蝴蝶群（贴顶悬停）'], ['modules', '模块签名配色']];
   host.insertAdjacentHTML('beforeend', `<div class="environment-body">
     <p class="environment-note">场景可用 · 控制当前岛屿，无需跳转实验页</p>
@@ -36,9 +36,9 @@ export function mountEnvironmentPanel(view, { getScene }) {
   mountEnvironmentDiscovery(host);
   const learn = document.getElementById('learnpanel');
   learn.classList.add('collapsed');
-  const show = () => { learn.hidden = host.open; };
+  const show = () => { learn.hidden = host.open&&!learn.closest("#studio"); };
   host.addEventListener('toggle', show); show();
-  host.querySelector('#environment-learning').onclick = () => { host.open = false; learn.hidden = false; learn.classList.remove('collapsed'); };
+  host.querySelector('#environment-learning').onclick = () => { host.open = false; if(learn.closest('details'))learn.closest('details').open=true; learn.hidden = false; learn.classList.remove('collapsed'); };
   for (const button of host.querySelectorAll('[data-command]')) button.onclick = () => document.getElementById(button.dataset.command).click();
   for(const [name,uniform] of [['opacity',view.atmosphere.fogOpacity],['speed',view.atmosphere.fogSpeed]]){
     const input=host.querySelector('#environment-fog-'+name),out=host.querySelector('#environment-fog-'+name+'-value');

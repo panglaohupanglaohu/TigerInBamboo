@@ -73,6 +73,17 @@ function safeRel(rel){
   if(!r||r==='.'||r.startsWith('../')||r==='..')return null;
   return r;
 }
+// 诊断卡 change.file 可能写成「真实路径 + 装配器」。只认仓库里真实存在的文件，说明文字直接丢掉。
+function existingRepoRel(rel){
+  const raw=String(rel||'').replace(/^(新建|新增)\s+/,'').trim();
+  const r=safeRel(raw);
+  if(!r)return null;
+  const asFile=(p)=>{
+    const full=join(ROOT,p);
+    try{return existsSync(full)&&statSync(full).isFile()?p:null;}catch{return null;}
+  };
+  return asFile(r)||(!r.startsWith('frontend/')?asFile('frontend/'+r):null);
+}
 function within(parent,target){const r=relative(parent,target);return r&&!r.startsWith('..')&&!/^([A-Za-z]:)?[/\\]$/.test(r);}
 // realpath 容错版沙箱判定：macOS 上 /tmp 是 /private/tmp 的符号链接，
 // 父目录与目标可能分别解析为不同前缀，字符串级比较会误判。
@@ -617,8 +628,18 @@ async function runPipeline(meta){
     if(!allowed.has(r))throw new Error('file not in asset whitelist: '+rel);
     if(!targets.some((t)=>t.rel===r))targets.push({rel:r,fn:fn||null});
   };
-  for(const f of String(change.file||'').split('+'))if(f.trim())pushTarget(f.trim(),change.function||null);
-  if(evidence.file&&evidence.file!==change.file)pushTarget(evidence.file,null);
+  for(const f of String(change.file||'').split('+')){
+    const token=f.trim();
+    if(!token)continue;
+    const real=existingRepoRel(token);
+    if(!real)continue;
+    pushTarget(real,change.function||null);
+  }
+  if(evidence.file&&evidence.file!==change.file){
+    const real=existingRepoRel(evidence.file);
+    if(real)pushTarget(real,null);
+    else pushTarget(evidence.file,null);
+  }
   // 多文件进化：白名单内其余文件也读入（截断大文件），否则 Qwen4 无法改 tiger.js/config.js 等
   for(const f of (asset.files||[])){
     const r=safeRel(f); if(!r) continue;

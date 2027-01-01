@@ -38,9 +38,12 @@ import { PALETTES } from '../core/palette.js';
 
 const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 const INDEX = new Map([...ALPHABET].map((c, i) => [c, i]));
+// Keep byte-identical v5 for existing saves. v6 writes a presence flag
+// and one byte per plot after each voxel stream (including UI history).
 const VERSION = 5;
 const SCENE_IDS = ['town', 'terrain', 'fusion', 'badnorth'];
 const PALETTE_IDS = ['town', 'pastel', 'dusk'];            // core/palette.js PALETTES 键序（存档写序号）
+const SEASONS=['summer','spring','autumn','winter'];
 const TIME_IDS = ['day', 'dusk', 'night', 'bn'];           // app.js TIMES + 北境主题光照（view.timeOfDay）
 const BN_THEME_IDS = ['summer', 'dawn', 'rain', 'dusk', 'night', 'winter', 'autumn', 'chalk'];   // badnorth/theme.js BN_PAL 键序（第 8 个起需 metaVer 1 的 4 位主题字段）
 const WORLD_FLAGS = ['flatRoofs', 'churchDoors', 'canalBridges', 'steelFrame', 'yardWalls'];   // app.js ?flag= 世界开关
@@ -55,18 +58,32 @@ export function encodeWorld(world, scene, meta = world.saveMeta) {
   if (!Number.isInteger(world.grid.radius) || world.grid.radius < 1 || world.grid.radius > 63) throw new Error('网格半径越界');
   const bits = [];
   const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
-  push(VERSION, 3);
+  // v6 adds a plant layer after each voxel stream, including undo entries.
+  const history=meta?.ui?.history;
+  const planted=world.plants||history?.undo?.some(e=>e.snapshot?.plants)||history?.redo?.some(e=>e.snapshot?.plants);
+  // v7 preserves the original eight species/variation bits and adds growth.
+  const grown=layer=>layer?.some(code=>code>255);
+  const extended=grown(world.plants)||['undo','redo'].some(k=>history?.[k]?.some(e=>grown(e.snapshot?.plants)));
+  const writePlants=layer=>{
+    if(!planted)return;
+    push(layer?1:0,1);
+    if(layer){
+      if(layer.length!==world.solid.length)throw Error('植被网格不匹配');
+      for(const code of layer)push(code,extended?11:8);
+    }
+  };
+  push(extended?7:planted?6:VERSION, 3);
   push(Math.max(0, SCENE_IDS.indexOf(scene)), 2);
   push(world.grid.radius, 6);
   const n = world.solid.length;
   const palLen = world.palette?.colors.length ?? 15;
-  pushVoxelRuns(push, world, n, palLen);
+  pushVoxelRuns(push, world, n, palLen);writePlants(world.plants);
   const flow = world.riverFlow?.version === world.version ? world.riverFlow.flowTo : null;
   const spliced = world.splicedHouses?.size ? [...world.splicedHouses].sort((a, b) => a[0] - b[0]) : null;
   const metaBlk = metaPayload(world, meta);
   const uiBlk = uiPayload(world, meta?.ui, n);
   const pushHistEntry = (e) => {
-    pushVoxelRuns(push, e.snapshot, n, palLen);
+    pushVoxelRuns(push, e.snapshot, n, palLen);writePlants(e.snapshot.plants);
     push(e.snapshot.spliced ? 1 : 0, 1);
     if (e.snapshot.spliced) pushSpliced(push, e.snapshot.spliced, n);
     push(e.selection ? 1 : 0, 1);
@@ -88,7 +105,7 @@ export function encodeWorld(world, scene, meta = world.saveMeta) {
       if (metaBlk || uiBlk) {
         push(metaBlk ? 1 : 0, 1);
         if (metaBlk) {
-          const metaVer = metaBlk.state?.theme > 7 ? 1 : 0;   // r62：主题 id 超 3 位才换代，旧存档逐位不变
+          const metaVer = metaBlk.state?.season ? 2 : metaBlk.state?.theme > 7 ? 1 : 0;   // r62：主题 id 超 3 位才换代，旧存档逐位不变
           push(metaVer, 3);
           if (metaBlk.palette) {
             push(1, 1);
@@ -101,6 +118,7 @@ export function encodeWorld(world, scene, meta = world.saveMeta) {
           if (metaBlk.state) {
             push(1, 1);
             push(metaBlk.state.tod, 2); push(metaBlk.state.theme, metaVer ? 4 : 3); push(metaBlk.state.flags, 5);
+            if(metaVer===2)push(metaBlk.state.season,2);
             if (metaBlk.state.weather) {
               const w = metaBlk.state.weather;
               push(1, 1); push(w.snow ? 1 : 0, 1); push(w.fog ? 1 : 0, 1); push(w.op, 5); push(w.sp, 5); push(w.deg, 9);
@@ -146,7 +164,7 @@ export function peekGridRadius(str) {
     if (digit === undefined) throw new Error('存档头有未知字符');
     v = (v << 6) | digit;
   }
-  if ((v >> 9) !== VERSION) throw new Error('存档版本不对（需要 v5）');
+  if (![VERSION,6,7].includes(v >> 9)) throw new Error('存档版本不对');
   return (v >> 1) & 63;
 }
 
@@ -159,7 +177,7 @@ export function decodeWorld(str, world) {
   // （镜头/工具/色槽 ~80b + 选中态 (n+1)W + 撤销/重做各 HISTORY_MAX 条 × 单条最坏）。
   const Wcap = idWidth(n);
   const histWorst = 2 * HISTORY_MAX * (n * 49 + (n + 1) * (2 * Wcap + 14) + 4) + 10;
-  if (str.length > Math.ceil((14 + n * 43 + (n + 1) * (Wcap + 14) + 790 + 80 + (n + 1) * Wcap + histWorst) / 6)) throw new Error('存档过长');
+  if (str.length > Math.ceil((14 + n * 43 + (n + 1) * (Wcap + 14) + 790 + 80 + (n + 1) * Wcap + histWorst + (1+2*HISTORY_MAX)*(1+11*n)) / 6)) throw new Error('存档过长');
   const bits = [];
   for (const ch of str) {
     const v = INDEX.get(ch);
@@ -173,10 +191,22 @@ export function decodeWorld(str, world) {
     for (let i = 0; i < n; i++) v = (v << 1) | bits[p++];
     return v;
   };
-  if (read(3) !== VERSION) throw new Error('存档版本不对（需要 v5）');
+  const version=read(3);
+  if (![VERSION,6,7].includes(version)) throw new Error('存档版本不对');
+  function readPlants(){
+    if(version===VERSION||!read(1))return null;
+    const layer=new Uint16Array(n);
+    for(let i=0;i<n;i++){
+      const code=read(version===7?11:8);
+      if(code&&(!(code&7)||(code&7)>4))throw Error('植被类型无效');
+      layer[i]=code;
+    }
+    return layer;
+  }
   const scene = SCENE_IDS[read(2)];
   if (read(6) !== world.grid.radius) throw new Error('网格半径不一致');
   const { next, maxColor } = readVoxelRuns(read, n);   // 色槽上限延到 meta 段解完后按生效调色板验
+  next.plants=readPlants();
   // ---- 可选尾段标志链：[1b 流向][1b 嵌入][1b meta] ----
   // padFrom = 补零尾巴起点：最后一个**在位**段的记录末尾；全部缺席时 = 第一个标志位。
   // 缺席标志的 0 位本来就算在 ≤5 位补零额度里（与旧解码器同一判据，legacy+'0' 依然拒收）。
@@ -202,7 +232,7 @@ export function decodeWorld(str, world) {
   let palette = null, st = null;
   if (bits[p++] === 1) {
     const metaVer = read(3);
-    if (metaVer > 1) throw new Error('存档扩展段版本不对');
+    if (metaVer > 2) throw new Error('存档扩展段版本不对');
     if (read(1)) {
       const mode = read(2);
       if (mode === 0) {
@@ -215,14 +245,16 @@ export function decodeWorld(str, world) {
     }
     if (read(1)) {
       const timeOfDay = TIME_IDS[read(2)], themeV = read(metaVer ? 4 : 3), flags = read(5);
+      const season=metaVer===2?read(2):0;
+      if(metaVer===2&&!season)throw Error("非规范季节");
       let weather = null;
       if (read(1)) {
         const snow = !!read(1), fog = !!read(1), op = read(5), sp = read(5), deg = read(9);
         if (op > 20 || sp > 20 || deg > 359) throw new Error('天气参数越界');
         weather = { snow, fog, fogOpacity: op / 20, fogSpeed: sp / 10, windDeg: deg };
       }
-      if (themeV > BN_THEME_IDS.length || (metaVer && themeV <= 7)) throw new Error('北境主题越界或非规范');
-      st = { timeOfDay, bnTheme: themeV ? BN_THEME_IDS[themeV - 1] : null, flags, weather };
+      if (themeV > BN_THEME_IDS.length || (metaVer===1 && themeV <= 7)) throw new Error('北境主题越界或非规范');
+      st = { season, timeOfDay, bnTheme: themeV ? BN_THEME_IDS[themeV - 1] : null, flags, weather };
     }
     if (metaVer && !st) throw new Error('存档扩展段版本不对');
     if (!palette && !st) throw new Error('存档扩展段为空');   // 编码器不产空 meta 段，非规范输入拒收
@@ -255,7 +287,7 @@ export function decodeWorld(str, world) {
         for (let k = 0; k < count; k++) {
           const { next: e, maxColor: mc } = readVoxelRuns(read, n);
           if (mc >= palCap) throw new Error('无效的体素或墙色色槽');
-          const entry = { snapshot: { ...e, spliced: null }, selection: null };
+          const entry = { snapshot: { ...e, plants:readPlants(), spliced: null }, selection: null };
           if (read(1)) entry.snapshot.spliced = readSpliced(read, n, e);
           if (read(1)) entry.selection = readIdList(read, n);
           list.push(entry);
@@ -274,7 +306,7 @@ export function decodeWorld(str, world) {
   if (st) WORLD_FLAGS.forEach((k, i) => { world[k] = !!(st.flags & (1 << i)); });
   // 视图侧状态出站：调用方应用后可保留（再编码走 saveMeta 回落、逐位一致），也可自行清掉。
   world.saveMeta = palette || st || ui
-    ? { palette: !!palette, state: st ? { timeOfDay: st.timeOfDay, bnTheme: st.bnTheme, weather: st.weather } : null, ui }
+    ? { palette: !!palette, state: st ? { ...(st.season?{season:SEASONS[st.season]}:{}),timeOfDay: st.timeOfDay, bnTheme: st.bnTheme, weather: st.weather } : null, ui }
     : null;
   if (flowTo) world.riverFlow = { ...riverFlowChains(world, flowTo), flowTo, version: world.version, restored: true };
   return scene;
@@ -308,7 +340,9 @@ function metaPayload(world, meta) {
       if (!Number.isFinite(w.windDeg) || w.windDeg < 0 || w.windDeg > 360) throw new Error('风向角度越界');
       weather = { snow: !!w.snow, fog: !!w.fog, op: Math.round(w.fogOpacity * 20), sp: Math.round(w.fogSpeed * 10), deg: Math.round(w.windDeg) % 360 };
     }
-    out.state = { tod, theme, flags, weather };
+    const season=SEASONS.indexOf(s.season??'summer');
+    if(season<0)throw Error('未知季节');
+    out.state = { tod, theme, flags, weather, season };
   }
   return out;
 }
@@ -343,7 +377,7 @@ function uiPayload(world, ui, n) {
         if (!s || s.solid?.length !== n || s.rock?.length !== n || s.color?.length !== n || s.river?.length !== n) throw new Error('撤销栈快照无效');
         const sp = s.spliced?.length ? [...s.spliced].sort((a, b) => a[0] - b[0]) : null;
         if (sp) for (let k = 1; k < sp.length; k++) if (!(sp[k][0] > sp[k - 1][0])) throw new Error('撤销栈嵌入房子无效');
-        return { snapshot: { solid: s.solid, rock: s.rock, color: s.color, river: s.river, spliced: sp }, selection: e.selection?.length ? checkedIdList(e.selection, n, '撤销栈选中态') : null };
+        return { snapshot: { plants:s.plants, solid: s.solid, rock: s.rock, color: s.color, river: s.river, spliced: sp }, selection: e.selection?.length ? checkedIdList(e.selection, n, '撤销栈选中态') : null };
       });
       history[key + 'Truncated'] = !!h[key + 'Truncated'];
     }
@@ -456,7 +490,7 @@ function readSpliced(read, n, next) {
 function idWidth(n) { return Math.max(1, Math.ceil(Math.log2(n + 1))); }
 
 /** 读档后从 flowTo 重建链（头 = 无上游的河格），河口取链尾相邻的海格；汇流重叠段只出现在先开凿的链里。 */
-function riverFlowChains(world, flowTo) {
+export function riverFlowChains(world, flowTo) {
   const n = flowTo.length, indeg = new Uint8Array(n), paths = [], mouths = [];
   for (let i = 0; i < n; i++) if (flowTo[i] >= 0) indeg[flowTo[i]] = 1;
   for (let i = 0; i < n; i++) {

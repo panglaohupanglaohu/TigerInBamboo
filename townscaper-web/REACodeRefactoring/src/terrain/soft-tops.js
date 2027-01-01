@@ -36,10 +36,24 @@ export function softCorners(world, { L = 0.5 } = {}) {
     const d = Math.abs(world.ground(a) - world.ground(b));
     return d === 0 || (d === 1 && soft(a.id) && soft(b.id));
   };
+  // City paving and occupied foundations must stay at the picking height.
+  const pinned = id => world.pinCityLots && (world.ground(cells[id])===1 ||
+    world.top(cells[id])>world.ground(cells[id]));
   const Y = new Map(), key = (cid, vid) => cid * 1048576 + vid;
   let vertices = 0, groups = 0;
   for (const [vid, ids] of grid.vertexCells) {
-    if (ids.length < 2 || ids.some((id) => !world.ground(cells[id]))) continue;   // water/void at the vertex: keep coastline exact
+    if (ids.length < 2) continue;
+    if (ids.some(id=>!world.ground(cells[id]))) {
+      // At a concave beach a level-two inland cell can touch the sea at
+      // one point. Pin its corner to the sand, not the entire cell to 2L.
+      const dry=ids.filter(id=>world.ground(cells[id]));
+      if(world.relaxedLand && dry.some(id=>world.ground(cells[id])===1) &&
+          dry.every(id=>plain[id] && world.ground(cells[id])<=2 && (!pinned(id)||world.ground(cells[id])===1))){
+        for(const id of dry)Y.set(key(id,vid),L);
+        vertices++;groups++;
+      }
+      continue;
+    }
     if (ids.some((id) => { const c = cells[id]; return c.edgeNeighbors.some((o, i) => o < 0 && (c.pts[i].id === vid || c.pts[(i + 1) % c.n].id === vid)); })) continue;
     // all cells around this vertex must exist (no open map border) for a closed fan
     const vcells = ids.filter((id) => plain[id]).map((id) => cells[id]);
@@ -68,7 +82,10 @@ export function softCorners(world, { L = 0.5 } = {}) {
       const rx = find(x), ry = find(y);
       if (rx === ry) continue;
       const lo = Math.min(gLo.get(rx), gLo.get(ry)), hi = Math.max(gHi.get(rx), gHi.get(ry));
-      if (hi - lo > 1) continue;   // 扇内跨 ≥2 层：这两格之间本来就是一道真崖，不能共用同一个角高
+      // Opposite corners of a continuous ramp can span two levels.
+      // Only weld that fan if no two edge neighbours form a real cliff.
+      if (hi - lo > 1 && !(world.relaxedLand && hi-lo===2 &&
+          vcells.length===ids.length && pairs.length===2*ids.length)) continue;   // 扇内跨 ≥2 层：这两格之间本来就是一道真崖，不能共用同一个角高
       par.set(rx, ry); gLo.set(ry, lo); gHi.set(ry, hi);
     }
     const byRoot = new Map();
@@ -77,11 +94,39 @@ export function softCorners(world, { L = 0.5 } = {}) {
     for (const members of byRoot.values()) {
       const lv = members.map((id) => world.ground(cells[id]));
       if (Math.min(...lv) === Math.max(...lv)) continue;
-      const y = (lv.reduce((s, v) => s + v, 0) / lv.length) * L;
+      const fixed = members.filter(pinned).map(id=>world.ground(cells[id]));
+      if (fixed.some(h=>h!==fixed[0])) continue;
+      const y = fixed.length ? fixed[0]*L : (lv.reduce((s, v) => s + v, 0) / lv.length) * L;
       for (const id of members) Y.set(key(id, vid), y);
       groups++; touched = true;
     }
     if (touched) vertices++;
+  }
+  if(world.relaxedLand){
+    // Jacobi on shared slope vertices. Keep sea, channels, buildings and
+    // all hard edges pinned. All consumers (mesh, picking, walking) share Y.
+    const nodes=[];
+    for(const [vid,ids] of grid.vertexCells){
+      if(ids.some(pinned))continue;
+      const keys=ids.map(id=>key(id,vid));
+      if(!Y.has(keys[0])||!keys.every(k=>Y.get(k)===Y.get(keys[0])))continue;
+      const neighbours=[];
+      for(const id of ids){
+        const c=cells[id],i=c.pts.findIndex(p=>p.id===vid);
+        for(const side of [1,c.n-1]){
+          const k=key(id,c.pts[(i+side)%c.n].id);
+          neighbours.push([k,world.ground(c)*L]);
+        }
+      }
+      nodes.push({keys,neighbours,initial:Y.get(keys[0])});
+    }
+    for(let pass=0;pass<4;pass++){
+      for(const node of nodes){
+        const avg=node.neighbours.reduce((s,[k,h])=>s+(Y.get(k)??h),0)/node.neighbours.length;
+        node.next=.25*node.initial+.75*avg;
+      }
+      for(const node of nodes)for(const k of node.keys)Y.set(k,node.next);
+    }
   }
   return {
     vertices, groups, plain, linked,

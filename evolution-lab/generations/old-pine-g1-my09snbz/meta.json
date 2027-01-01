@@ -1,0 +1,121 @@
+{
+  "genId": "old-pine-g1-my09snbz",
+  "assetId": "old-pine",
+  "issueId": "old-pine-1",
+  "gen": 1,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T15:11:02.687Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T15:11:02.688Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T15:11:02.688Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T15:11:02.688Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T15:13:01.182Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T15:13:01.204Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T15:13:01.207Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 118493,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2037,
+        "prompt_tokens": 5760,
+        "total_tokens": 7797,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 3182,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅改 frontend/js/aviary/oldPine.js，顶部新增 PINE_NEEDLE_FANS=true。\n2. pineNeedles 保留 LOD、tufts 位置与 seats 避让判断不变。\n3. 开关为真时改为 3 束扇形针盘：束轴外上倾，扇面展开且针尖下垂受限、根部收拢。\n4. 颜色按针尖高度分层，上亮黄绿、下暗墨青，仍在原色域内。\n5. 回滚：把 PINE_NEEDLE_FANS 改为 false 即完全走原球面撒针逻辑。\n<<<PATCH>>> frontend/js/aviary/oldPine.js\n<<<SEARCH>>>\nimport {makeRandom,groundHeight} from \"../environment.js\";\n<<<REPLACE>>>\nimport {makeRandom,groundHeight} from \"../environment.js\";\nconst PINE_NEEDLE_FANS=true;\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPine.js\n<<<SEARCH>>>\n   for(let i=0;i<count;i++){\n    const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n    const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n    const x=Math.cos(a),z=Math.sin(a);\n    xyz.push(tip.x-w*z,tip.y,tip.z+w*x,tip.x+w*z,tip.y,tip.z-w*x,tip.x+x*l*f,tip.y+dy*l*.86,tip.z+z*l*f);\n    const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n    colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n   }\n<<<REPLACE>>>\n   for(let i=0;i<count;i++){\n    if(!PINE_NEEDLE_FANS){\n     const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n     const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n     const x=Math.cos(a),z=Math.sin(a);\n     xyz.push(tip.x-w*z,tip.y,tip.z+w*x,tip.x+w*z,tip.y,tip.z-w*x,tip.x+x*l*f,tip.y+dy*l*.86,tip.z+z*l*f);\n     const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n     colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n     continue;\n    }\n    const bundles=3,per=Math.max(1,Math.ceil(count/bundles)),bi=Math.min(bundles-1,Math.floor(i/per));\n    const ba=bi*2.0944+tint*1.7+rand()*.35,be=.22+.28*rand();\n    const B=new V(Math.cos(ba)*Math.cos(be),Math.sin(be),Math.sin(ba)*Math.cos(be));\n    const P=new V(-Math.sin(ba),0,Math.cos(ba));\n    const Q=new V().crossVectors(B,P).normalize();\n    const spread=.3+rand()*.6,phase=rand()*Math.PI*2;\n    const D=B.clone().multiplyScalar(Math.cos(spread)).add(P.clone().multiplyScalar(Math.sin(spread)*Math.cos(phase))).add(Q.clone().multiplyScalar(Math.sin(spread)*Math.sin(phase))).normalize();\n    D.y=Math.max(-.18,D.y-.1*rand());D.normalize();\n    const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n    const base=tip.clone().add(B.clone().multiplyScalar(.015+bi*.012)).add(P.clone().multiplyScalar((rand()-.5)*.02));\n    const tipP=base.clone().add(D.clone().multiplyScalar(l*.86));\n    xyz.push(base.x-w*P.z,base.y,base.z+w*P.x,base.x+w*P.z,base.y,base.z-w*P.x,tipP.x,tipP.y,tipP.z);\n    const layer=T.MathUtils.clamp(.17*tint+.3*rand()+.38*((D.y+.18)/.75)-bi*.07,0,1);\n    const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),layer);\n    colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n   }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPine.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPine.js\n+++ b/frontend/js/aviary/oldPine.js\n@@ -1,6 +1,7 @@\n import * as T from \"../../assets/vendor/three/three.module.js\";\n import {batch} from \"./model.js\";\n import {makeRandom,groundHeight} from \"../environment.js\";\n+const PINE_NEEDLE_FANS=true;\n \n const V=T.Vector3;\n // Measured bends in the supplied 768 × 1035 painting. Third coordinate is depth in metres.\n@@ -178,11 +179,29 @@\n   for(const [tip,r,tint] of tufts){\n    if(seats.some(p=>Math.abs(tip.x-p.x)<.245 && Math.abs(tip.y-p.y-.08)<.22 && tip.z>p.z-.175))continue;\n    for(let i=0;i<count;i++){\n-    const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n+    if(!PINE_NEEDLE_FANS){\n+     const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n+     const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n+     const x=Math.cos(a),z=Math.sin(a);\n+     xyz.push(tip.x-w*z,tip.y,tip.z+w*x,tip.x+w*z,tip.y,tip.z-w*x,tip.x+x*l*f,tip.y+dy*l*.86,tip.z+z*l*f);\n+     const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n+     colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n+     continue;\n+    }\n+    const bundles=3,per=Math.max(1,Math.ceil(count/bundles)),bi=Math.min(bundles-1,Math.floor(i/per));\n+    const ba=bi*2.0944+tint*1.7+rand()*.35,be=.22+.28*rand();\n+    const B=new V(Math.cos(ba)*Math.cos(be),Math.sin(be),Math.sin(ba)*Math.cos(be));\n+    const P=new V(-Math.sin(ba),0,Math.cos(ba));\n+    const Q=new V().crossVectors(B,P).normalize();\n+    const spread=.3+rand()*.6,phase=rand()*Math.PI*2;\n+    const D=B.clone().multiplyScalar(Math.cos(spread)).add(P.clone().multiplyScalar(Math.sin(spread)*Math.cos(phase))).add(Q.clone().multiplyScalar(Math.sin(spread)*Math.sin(phase))).normalize();\n+    D.y=Math.max(-.18,D.y-.1*rand());D.normalize();\n     const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n-    const x=Math.cos(a),z=Math.sin(a);\n-    xyz.push(tip.x-w*z,tip.y,tip.z+w*x,tip.x+w*z,tip.y,tip.z-w*x,tip.x+x*l*f,tip.y+dy*l*.86,tip.z+z*l*f);\n-    const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n+    const base=tip.clone().add(B.clone().multiplyScalar(.015+bi*.012)).add(P.clone().multiplyScalar((rand()-.5)*.02));\n+    const tipP=base.clone().add(D.clone().multiplyScalar(l*.86));\n+    xyz.push(base.x-w*P.z,base.y,base.z+w*P.x,base.x+w*P.z,base.y,base.z-w*P.x,tipP.x,tipP.y,tipP.z);\n+    const layer=T.MathUtils.clamp(.17*tint+.3*rand()+.38*((D.y+.18)/.75)-bi*.07,0,1);\n+    const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),layer);\n     colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n    }\n   }\n",
+  "summary": "PLAN:\n1. 仅改 frontend/js/aviary/oldPine.js，顶部新增 PINE_NEEDLE_FANS=true。\n2. pineNeedles 保留 LOD、tufts 位置与 seats 避让判断不变。\n3. 开关为真时改为 3 束扇形针盘：束轴外上倾，扇面展开且针尖下垂受限、根部收拢。\n4. 颜色按针尖高度分层，上亮黄绿、下暗墨青，仍在原色域内。\n5. 回滚：把 PINE_NEEDLE_FANS 改为 false 即完全走原球面撒针逻辑。",
+  "issue": {
+    "id": "old-pine-1",
+    "dimension": "model",
+    "title": "松针簇是球形放射刺球：针叶向四面八方（含向下）直插，像海胆/瓶刷，缺少宋画松针成束、扇形平展、层叠成盘的层次",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "pineNeedles",
+      "quote": "const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);"
+    },
+    "why_wrong": "pineNeedles 对每个 tuft 以黄金角在整个球面上撒针（dy 取 -.65~1.0，针尖落到 tip.y+dy*l*.86），所以每簇松针都是一个向下也长针的刺球；crown() 又把 tuft 以 reach=.075~.296 随机撒在枝端四周，远看是一团团毛刺球，近看针叶粗细均匀、根部无束、没有上下层叠与前后遮挡的墨色层次。宋画（如李唐、马远）松针讲究“松针成束、簇簇如扇”，针叶自束根向外呈扇形展开，针盘多近水平层叠，上缘受光偏黄绿、下层与内部偏墨青。",
+    "goal": "把球形刺球改为成束扇形、近水平层叠的松针盘，增加束根、扇面层次与上亮下暗的墨色变化，同时不遮挡、不移动枝上停鸟。",
+    "change": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "pineNeedles / crown",
+      "approach": "1) 新增常量 PINE_NEEDLE_FANS=true 作为回滚开关。2) 在 pineNeedles 中把球面撒针改为：每个 tuft 生成 2~4 个针束，束轴朝外上方略倾，束内针叶在约 70°~120° 扇面内展开、略向下弯垂，限制 dy 下限使针不向下直插；针根收拢于束根、针尖略放宽。3) 颜色按层：扇面上缘偏暖黄绿、下层与内部压暗为墨青，保留现有 #1e3734→#657955 色域。4) 保留现有三档 LOD 与 seats 周围的避让判断（seats.some(...)continue），并确保扇面不进入停鸟落点上方的净空；tufts 数量与位置不变，不改 seats/refuge。约束：保留树形与禽鸟栖位（spine/arms 控制点、seats/refuge 的计算与导出、scroll.pine 位置不变）；带回滚开关（文件顶部常量，置 false 即回到现网）；只改白名单文件 frontend/js/aviary/oldPine.js。"
+    },
+    "visible_effect": "近景里松针由刺球变成一束束扇形针盘，层层叠叠、上亮下暗，有宋画松针的笔意；松枝上停栖的禽鸟仍清晰可见、不被针叶遮没。",
+    "priority": 1,
+    "risk": "中。针叶几何变化不影响 seats/refuge，但扇面若过大可能遮挡停鸟或改变 tufts 避让逻辑；必须保留避让与回滚开关。"
+  },
+  "evidence": null,
+  "notes": "只改 frontend/js/aviary/oldPine.js。必须保留树形（spine/arms 控制点）与禽鸟栖位：seats/refuge 的计算与导出不得改变，pineNeedles 中 seats 周围的避让判断必须保留，扇形针盘不得遮没或插入停鸟落点。新增文件顶部常量 PINE_NEEDLE_FANS=true 作为回滚开关，false 时完全走原逻辑。不要改 environment.js、scroll.js、songBirds.js 等其他文件。",
+  "previewUrl": "/frontend/evo/old-pine-g1-my09snbz/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T15:11:02.687Z",
+  "finishedAt": "2026-12-23T15:13:01.207Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 9574
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "added": 23,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

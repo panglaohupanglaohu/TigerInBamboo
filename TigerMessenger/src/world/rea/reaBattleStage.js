@@ -138,6 +138,7 @@ export class ReaBattleStage {
       return true;
     };
     this.battle = new Battle(this.view);
+    this.battle.hud.className = 'campaign-wave-hud';
     this.battle.hud.style.top = '128px';
     // 保平（2026-11-16 vendor 整树换库版 battle.js）：库版新默认逐项关掉，保持旧 vendor 的行为 / 视觉口径
     const b = this.battle;

@@ -1,0 +1,140 @@
+{
+  "genId": "tiger-motion-g41-my0knvhq",
+  "assetId": "tiger-motion",
+  "issueId": "tiger-skeleton-1",
+  "gen": 41,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T20:15:15.758Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T20:15:15.759Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T20:15:15.760Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-23T20:15:15.760Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T20:15:15.761Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-23T20:19:04.503Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T20:19:04.534Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T20:19:04.538Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 228742,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2006,
+        "prompt_tokens": 62011,
+        "total_tokens": 64017,
+        "prompt_tokens_details": {
+          "cached_tokens": 988
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/tiger.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 2766,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 可见层：tiger.js 的 actor.tick/_applyHeadAim 驱动 moebiusTiger 占位枢轴，V3 drive 读头相对躯干增量弯颈；不改占位树/映射。\n2. 故障证据：Neck 即 tiger-body，0.3/0.7 分配使躯干拧动；gallop 前腿仅按 POSE_LIMIT.gallop 放大，爪行程不足以驱动 V3 肩胛。\n3. 最小改动：新增两个回滚开关，瞄准偏航改为头主导（颈 0.15/头 0.85），gallop 前腿加大摆幅并在前探时加探出量，均走现有记账撤销与限位。\n4. 验收：待 V3 加载后实测猎捕转头颈呈弧、躯干不拧；奔跃前掌探出、肩胛滑动；prepareTigerAnatomy 仍成功、耳高于下颌。\n5. 回滚：TIGER_HEAD_DOMINANT_AIM=false 恢复 0.3/0.7；TIGER_GALLOP_FRONT_REACH=false 恢复原 gallop 增量。\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\nconst TIGER_HEAD_YAW_CLAMP = true;\n<<<REPLACE>>>\nconst TIGER_HEAD_YAW_CLAMP = true;\n// 转头主导开关（回滚点）：true=偏航主要加在 tiger-head、tiger-body 只小幅跟随，V3 颈链弯弧；\n// false=恢复旧 0.3/0.7 分配（躯干拧动）\nconst TIGER_HEAD_DOMINANT_AIM = true;\n// 奔跃前掌探出开关（回滚点）：true=加大现有前腿枢轴摆幅与前探量，喂 V3 肩胛；false=恢复原 gallop 增量\nconst TIGER_GALLOP_FRONT_REACH = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n      } else if (legs && ctx.locomotion === \"gallop\") {\n        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）—— 有界增量，避免复利放大成细柱\n        for (let i = 0; i < legs.length; i++) {\n          const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n          else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n        }\n        posed = true;\n      }\n<<<REPLACE>>>\n      } else if (legs && ctx.locomotion === \"gallop\") {\n        // 奔跃：在走步摆幅上放大（前后腿不同步幅比）—— 有界增量，避免复利放大成细柱\n        for (let i = 0; i < legs.length; i++) {\n          const front = i < 2;\n          let add = legs[i].rotation.x * (front ? POSE_LIMIT.gallop : 0.45);\n          if (TIGER_GALLOP_FRONT_REACH && front) {\n            // 前掌探出：放大摆幅并在前探（rotation.x<0）时再探一段，爪前后行程变大喂 V3 肩胛\n            add = THREE.MathUtils.clamp(legs[i].rotation.x * 1.25 + (legs[i].rotation.x < 0 ? -0.22 : 0.06), -POSE_LIMIT.leg, POSE_LIMIT.leg);\n          }\n          if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n          else legs[i].rotation.x *= front ? (TIGER_GALLOP_FRONT_REACH ? 2.25 : 1.8) : 1.45;\n        }\n        posed = true;\n      }\n<<<END>>>\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n      this._aimApplied = this._applyHeadAim(neck, head, ay * 0.3, ay * 0.7, ap * 0.7);\n<<<REPLACE>>>\n      this._aimApplied = this._applyHeadAim(neck, head, ay * (TIGER_HEAD_DOMINANT_AIM ? 0.15 : 0.3), ay * (TIGER_HEAD_DOMINANT_AIM ? 0.85 : 0.7), ap * 0.7);\n<<<END>>>\n<<<PATCH>>> frontend/js/tiger.js\n<<<SEARCH>>>\n      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * 0.3, gay * 0.7, 0);\n<<<REPLACE>>>\n      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * (TIGER_HEAD_DOMINANT_AIM ? 0.15 : 0.3), gay * (TIGER_HEAD_DOMINANT_AIM ? 0.85 : 0.7), 0);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/tiger.js"
+  ],
+  "diff": "--- a/frontend/js/tiger.js\n+++ b/frontend/js/tiger.js\n@@ -214,6 +214,11 @@\n //   false = 旧实现：只钳增量本身（±0.9 / ±1.25），叠加驱动器基值后合计可达 ~2.6rad。\n // 回滚：把此常量改成 false，或设 config.tiger.headYawClamp = false\n const TIGER_HEAD_YAW_CLAMP = true;\n+// 转头主导开关（回滚点）：true=偏航主要加在 tiger-head、tiger-body 只小幅跟随，V3 颈链弯弧；\n+// false=恢复旧 0.3/0.7 分配（躯干拧动）\n+const TIGER_HEAD_DOMINANT_AIM = true;\n+// 奔跃前掌探出开关（回滚点）：true=加大现有前腿枢轴摆幅与前探量，喂 V3 肩胛；false=恢复原 gallop 增量\n+const TIGER_GALLOP_FRONT_REACH = true;\n // 限位判据与 FelineLocomotionController 同源（读不到静态字段时退回内置值，行为与旧版一致）\n const TIGER_NECK_YAW = FelineLocomotionController.NECK_YAW_LIMIT ?? 1.35;\n const TIGER_HEAD_YAW = FelineLocomotionController.HEAD_YAW_LIMIT ?? 0.85;\n@@ -394,9 +399,14 @@\n       } else if (legs && ctx.locomotion === \"gallop\") {\n         // 奔跃：在走步摆幅上放大（前后腿不同步幅比）—— 有界增量，避免复利放大成细柱\n         for (let i = 0; i < legs.length; i++) {\n-          const add = legs[i].rotation.x * (i < 2 ? POSE_LIMIT.gallop : 0.45);\n+          const front = i < 2;\n+          let add = legs[i].rotation.x * (front ? POSE_LIMIT.gallop : 0.45);\n+          if (TIGER_GALLOP_FRONT_REACH && front) {\n+            // 前掌探出：放大摆幅并在前探（rotation.x<0）时再探一段，爪前后行程变大喂 V3 肩胛\n+            add = THREE.MathUtils.clamp(legs[i].rotation.x * 1.25 + (legs[i].rotation.x < 0 ? -0.22 : 0.06), -POSE_LIMIT.leg, POSE_LIMIT.leg);\n+          }\n           if (TIGER_POSE_ACCOUNTING) { legs[i].rotation.x += add; legOff[i] = add; }\n-          else legs[i].rotation.x *= i < 2 ? 1.8 : 1.45;\n+          else legs[i].rotation.x *= front ? (TIGER_GALLOP_FRONT_REACH ? 2.25 : 1.8) : 1.45;\n         }\n         posed = true;\n       }\n@@ -1851,7 +1861,7 @@\n       const ay = THREE.MathUtils.clamp(yawErr, -0.9, 0.9);\n       const ap = THREE.MathUtils.clamp(-pitchErr, -0.55, 0.55); // 骨局部绕 +X 正转为低头\n       // 施加 + 解剖限位 + 按「实际生效量」记账（下帧帧首精确撤销，钳位不产生跨帧漂移）\n-      this._aimApplied = this._applyHeadAim(neck, head, ay * 0.3, ay * 0.7, ap * 0.7);\n+      this._aimApplied = this._applyHeadAim(neck, head, ay * (TIGER_HEAD_DOMINANT_AIM ? 0.15 : 0.3), ay * (TIGER_HEAD_DOMINANT_AIM ? 0.85 : 0.7), ap * 0.7);\n       this._gaze = null; // 重新锁定猎物：扑空追视作废\n     } else if (this._gaze) {\n       // 扑空追视：身体已定住，颈/头骨缓转盯向猎物飞走的方向——缓入(0→0.34)→定住→缓出(0.8→1)，\n@@ -1865,7 +1875,7 @@\n       const gneck = this.entity.boneMap.get(\"Neck\"), ghead = this.entity.boneMap.get(\"Head\");\n       const gay = THREE.MathUtils.clamp(gyaw, -1.25, 1.25) * w;\n       // 追视增量同样走「施加 + 解剖限位 + 实际量记账」：旧写法 head 单独可叠到 1.35+0.875≈2.2rad\n-      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * 0.3, gay * 0.7, 0);\n+      this._aimApplied = this._applyHeadAim(gneck, ghead, gay * (TIGER_HEAD_DOMINANT_AIM ? 0.15 : 0.3), gay * (TIGER_HEAD_DOMINANT_AIM ? 0.85 : 0.7), 0);\n       if (G.t >= G.dur) this._gaze = null;\n     }\n \n",
+  "summary": "PLAN:\n1. 可见层：tiger.js 的 actor.tick/_applyHeadAim 驱动 moebiusTiger 占位枢轴，V3 drive 读头相对躯干增量弯颈；不改占位树/映射。\n2. 故障证据：Neck 即 tiger-body，0.3/0.7 分配使躯干拧动；gallop 前腿仅按 POSE_LIMIT.gallop 放大，爪行程不足以驱动 V3 肩胛。\n3. 最小改动：新增两个回滚开关，瞄准偏航改为头主导（颈 0.15/头 0.85），gallop 前腿加大摆幅并在前探时加探出量，均走现有记账撤销与限位。\n4. 验收：待 V3 加载后实测猎捕转头颈呈弧、躯干不拧；奔跃前掌探出、肩胛滑动；prepareTigerAnatomy 仍成功、耳高于下颌。\n5. 回滚：TIGER_HEAD_DOMINANT_AIM=false 恢复 0.3/0.7；TIGER_GALLOP_FRONT_REACH=false 恢复原 gallop 增量。",
+  "issue": {
+    "id": "tiger-skeleton-1",
+    "dimension": "skeleton",
+    "title": "可见转头把 Neck 映射到整段 tiger-body，瞄准偏航 0.3/0.7 分到躯干与头；奔跃肩胛滑动只能靠现有腿枢轴喂给 V3，不能新增占位骨",
+    "evidence": {
+      "file": "frontend/js/tiger.js",
+      "function": "boneMap / _applyHeadAim",
+      "quote": "[\"Head\", head], [\"Jaw\", head], [\"Neck\", body ?? head],"
+    },
+    "why_wrong": "当前可见虎不是 FelineLocomotionController 骨架。`tiger.js` 的 `actor.tick` 调用 `actor.userData.update`，可见蒙皮由 `tigerSkinV3.js` 的 `drive` 读取 `moebiusTiger.js` 占位枢轴（`tiger-body`/`tiger-head`/腿枢轴）驱动；`actor.tick` 只用 `FelineLocomotionController.breathPhase`，不调用其 `update`。`boneMap` 把 `Neck` 指到 `tiger-body`、`Head` 指到 `tiger-head`，猎捕瞄准再执行 `_applyHeadAim(neck, head, ay * 0.3, ay * 0.7, ...)`，所谓颈偏航实际在转整段躯干。V3 已有 `neck0`/`neck1` 跟随旧头相对躯干的增量，也已有 `scap.L`/`scap.R` 按爪前后量驱动肩胛。`tiger-motion` 当前可写文件只有 `frontend/js/tiger.js` 与 `frontend/js/bio/FelineLocomotionController.js`；后者不驱动这只可见虎。`frontend/assets/swampTiger/moebiusTiger.js`、`tigerAnatomy.js`、`tigerSkinV3.js` 不在本资产可写范围。给占位树新增 `Scap_L`/`Scap_R` 或改节点数量/顺序/名称/父子关系，会使 `prepareTigerAnatomy` 校验失败并静默返回 `null`。",
+    "goal": "只改当前可写且确实驱动可见结果的 `frontend/js/tiger.js`：猎捕/追视转头时头相对躯干转动，V3 颈链呈弧线而不是整段躯干跟着拧；奔跃时通过现有前腿枢轴加大爪的前后行程，让已有 V3 肩胛驱动出现可见滑动。不新增占位骨，不改占位树结构。",
+    "change": {
+      "file": "frontend/js/tiger.js",
+      "function": "boneMap / _applyHeadAim / actor.tick",
+      "approach": "1) 只改 `frontend/js/tiger.js`。不要改 `FelineLocomotionController.js`，不要改 `moebiusTiger.js`、`tigerAnatomy.js`、`tigerSkinV3.js`，不要新增 `Scap_L`/`Scap_R`/`Chest`，不要改占位树数量、顺序、名称或父子关系。2) 转头：保留 `tiger-head` 与 `tiger-body` 两个现有枢轴。猎捕与追视的 `_applyHeadAim` 不要再把 `Neck`（当前即 `tiger-body`）当作单节颈去承担大幅偏航；把偏航主要加在 `tiger-head` 相对 `tiger-body` 上，躯干只保留很小的跟随，使 V3 `drive` 读到的旧头相对躯干增量变大，`neck0`/`neck1` 随之弯转。继续走现有 `_aimApplied` 帧首撤销与 yaw 限位。3) 肩胛：不要补骨。在 `actor.tick` 的 gallop/扑跃姿态叠加里，只加大现有前腿枢轴 `anatomyLegs[0/1]` 的前后摆幅或探出量，并保持记账撤销；V3 已用爪落点 `pz` 驱动 `scap.L`/`scap.R`，前爪行程变大后肩胛滑动应可见。4) 改完后仍由 `actor.userData.update` 与 `tigerV3.drive` 出画；若做不到可见变化，回复 BLOCKED 并说明原因，不要改可写范围外的文件。"
+    },
+    "visible_effect": "猎捕转头时头相对肩背转过去，颈在可见蒙皮上弯成弧，不再整段躯干跟着拧；奔跃时前掌探出更明显，肩胛在皮下随爪前后滑动。占位树与解剖映射保持原样，耳与下颌不翻转。",
+    "priority": 2,
+    "risk": "头相对躯干的偏航过大可能顶到现有 HEAD_YAW 限位；前腿摆幅过大可能与 V3 IK 抢枢轴。回滚点：恢复 `_applyHeadAim` 的 0.3/0.7 分配与 gallop 前腿增量。不得以新增骨骼作为回滚条件。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/tiger-motion-g41-my0knvhq/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T20:15:15.758Z",
+  "finishedAt": "2026-12-23T20:19:04.538Z",
+  "reading": [
+    {
+      "path": "frontend/js/tiger.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 125955
+    },
+    {
+      "path": "frontend/js/bio/FelineLocomotionController.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 21560
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/tiger.js",
+      "added": 14,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

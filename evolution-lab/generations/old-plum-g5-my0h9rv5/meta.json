@@ -1,0 +1,130 @@
+{
+  "genId": "old-plum-g5-my0h9rv5",
+  "assetId": "old-plum",
+  "issueId": "old-plum-2",
+  "gen": 5,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:40:19.025Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:40:19.027Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:40:19.027Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:40:19.027Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:42:00.122Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:42:00.145Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:42:00.147Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 101094,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1744,
+        "prompt_tokens": 4989,
+        "total_tokens": 6733,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 4,
+      "groups": 4,
+      "reasoning_chars": 3086,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 新增 PLUM_GONGBI_BLOOM 开关，设为 false 即回滚全部工笔花改动。\n2. 降低 petalMat 自发光至 0.10，消除过曝发白。\n3. 花瓣顶点色改为淡绛粉基部、象牙白瓣尖，保留内外明暗差。\n4. 花心背面补 5 片紫褐小萼片，花蕊末端加金黄花药点。\n5. 不改 flowerScale、花径与导出签名，保持花量与比例不变。\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\nconst V=T.Vector3;\nconst petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\n<<<REPLACE>>>\nconst V=T.Vector3;\nconst PLUM_GONGBI_BLOOM=true;\nconst petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:PLUM_GONGBI_BLOOM?.10:.38,side:T.DoubleSide});\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n  sprouts.oval('#a05a49',...centre.toArray(),.004,.004,.004);\n  if(stage<.32){\n<<<REPLACE>>>\n  sprouts.oval('#a05a49',...centre.toArray(),.004,.004,.004);\n  if(PLUM_GONGBI_BLOOM){\n   const up=Math.abs(axis.y)>.9?new V(1,0,0):new V(0,1,0);\n   const u=new V().crossVectors(axis,up).normalize();\n   const w=new V().crossVectors(axis,u).normalize();\n   for(let k=0;k<5;k++){\n    const a=turn+k*1.25664;\n    const s=centre.clone().addScaledVector(axis,-.004*size).addScaledVector(u,Math.cos(a)*.006*size).addScaledVector(w,Math.sin(a)*.006*size);\n    sprouts.oval('#7d4038',...s.toArray(),.0045,.0022,.0016);\n   }\n  }\n  if(stage<.32){\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n     colours.push(.92,.52,.38,1.65,1.52,1.33,1.63,1.49,1.36);\n<<<REPLACE>>>\n     if(PLUM_GONGBI_BLOOM)colours.push(1.02,.62,.55,.98,.88,.78,1.08,1.02,.92);\n     else colours.push(.92,.52,.38,1.65,1.52,1.33,1.63,1.49,1.36);\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n  for(let j=0;j<7;j++){\n   const t=j*2.4;\n   const tip=new V(.004*Math.cos(t),.004*Math.sin(t),.009+random()*.004).applyQuaternion(rot).add(centre);\n   sprouts.line('#e6b553',centre.toArray(),tip.toArray(),.00035,.00086);\n  }\n<<<REPLACE>>>\n  for(let j=0;j<7;j++){\n   const t=j*2.4;\n   const tip=new V(.004*Math.cos(t),.004*Math.sin(t),.009+random()*.004).applyQuaternion(rot).add(centre);\n   sprouts.line('#e6b553',centre.toArray(),tip.toArray(),.00035,.00086);\n   if(PLUM_GONGBI_BLOOM)sprouts.oval('#e8b93a',...tip.toArray(),.0013,.0013,.0013);\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPlum.js\n+++ b/frontend/js/aviary/oldPlum.js\n@@ -3,7 +3,8 @@\n import {batch,joint} from \"./model.js\";\n \n const V=T.Vector3;\n-const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\n+const PLUM_GONGBI_BLOOM=true;\n+const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:PLUM_GONGBI_BLOOM?.10:.38,side:T.DoubleSide});\n const budMat=new T.MeshLambertMaterial({vertexColors:true});\n \n // Local metre coordinates, +Z toward the viewer. Carry the heavy limb right\n@@ -132,6 +133,16 @@\n   const centre=v.clone().addScaledVector(axis,.01*size);\n   sprouts.line('#815134',v.toArray(),centre.toArray(),.0018,.0025);\n   sprouts.oval('#a05a49',...centre.toArray(),.004,.004,.004);\n+  if(PLUM_GONGBI_BLOOM){\n+   const up=Math.abs(axis.y)>.9?new V(1,0,0):new V(0,1,0);\n+   const u=new V().crossVectors(axis,up).normalize();\n+   const w=new V().crossVectors(axis,u).normalize();\n+   for(let k=0;k<5;k++){\n+    const a=turn+k*1.25664;\n+    const s=centre.clone().addScaledVector(axis,-.004*size).addScaledVector(u,Math.cos(a)*.006*size).addScaledVector(w,Math.sin(a)*.006*size);\n+    sprouts.oval('#7d4038',...s.toArray(),.0045,.0022,.0016);\n+   }\n+  }\n   if(stage<.32){\n    const b=centre.clone().addScaledVector(axis,.004);\n    sprouts.oval('#e6b6a1',...b.toArray(),.005,.006,.005);\n@@ -152,7 +163,8 @@\n       .005+(half?.012:.003)*(.5+.5*Math.cos(t))+.002*Math.sin(t)**2);\n     if(prev){\n      positions.push(...base.toArray(),...prev.toArray(),...next.toArray());\n-     colours.push(.92,.52,.38,1.65,1.52,1.33,1.63,1.49,1.36);\n+     if(PLUM_GONGBI_BLOOM)colours.push(1.02,.62,.55,.98,.88,.78,1.08,1.02,.92);\n+     else colours.push(.92,.52,.38,1.65,1.52,1.33,1.63,1.49,1.36);\n     }\n     prev=next;\n    }\n@@ -161,6 +173,7 @@\n    const t=j*2.4;\n    const tip=new V(.004*Math.cos(t),.004*Math.sin(t),.009+random()*.004).applyQuaternion(rot).add(centre);\n    sprouts.line('#e6b553',centre.toArray(),tip.toArray(),.00035,.00086);\n+   if(PLUM_GONGBI_BLOOM)sprouts.oval('#e8b93a',...tip.toArray(),.0013,.0013,.0013);\n   }\n  }\n \n",
+  "summary": "PLAN:\n1. 新增 PLUM_GONGBI_BLOOM 开关，设为 false 即回滚全部工笔花改动。\n2. 降低 petalMat 自发光至 0.10，消除过曝发白。\n3. 花瓣顶点色改为淡绛粉基部、象牙白瓣尖，保留内外明暗差。\n4. 花心背面补 5 片紫褐小萼片，花蕊末端加金黄花药点。\n5. 不改 flowerScale、花径与导出签名，保持花量与比例不变。",
+  "issue": {
+    "id": "old-plum-2",
+    "dimension": "material",
+    "title": "梅花花瓣高自发光+过曝顶点色导致平白发光，缺少粉晕花心、五瓣花萼与花药细节",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "petalMat / plumBrush.bloom",
+      "quote": "const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});"
+    },
+    "why_wrong": "petalMat 叠加 emissiveIntensity:0.38 且花瓣顶点色高达 (1.65,1.52,1.33)，导致花朵整体发白过曝、失去花瓣叠压的柔和明暗；花托仅用一颗圆球 sprouts.oval('#a05a49')，没有五裂紫褐花萼，花蕊也只有 7 根光杆细线、缺少金色花药点。",
+    "goal": "让梅花花瓣呈现宋画工笔白梅的温润玉质与淡粉花心，补齐五裂紫红花萼与带金色花药点的放射状花蕊，花蕾与半开/全开花朵层次分明。",
+    "change": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "petalMat / plumBrush.bloom",
+      "approach": "1) 新增常量 const PLUM_GONGBI_BLOOM = true; 设为 false 一键回滚。2) 降低 petalMat 自发光至柔和透光感（如 emissiveIntensity 0.08~0.12），将花瓣基部调为温润淡绛粉/鹅黄、瓣尖为象牙白并带细微花瓣内外明暗差。3) 在花心背面补 5 片紫褐色小萼片，在花蕊末端加微小金黄花药点，保持原花径尺寸（保护全场景梅花比例基准约 0.072m）与总花量稳定。"
+    },
+    "visible_effect": "近景梅花花瓣柔润有立体杯状层次，粉心白瓣、紫萼金蕊清晰可辨，不再过曝发白。",
+    "priority": 2,
+    "risk": "低。保持 flowerScale 与花径不变，不触碰 seats/refuge。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/old-plum-g5-my0h9rv5/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T18:40:19.025Z",
+  "finishedAt": "2026-12-23T18:42:00.147Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8916
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "added": 15,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

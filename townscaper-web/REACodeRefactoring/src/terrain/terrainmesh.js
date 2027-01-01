@@ -32,6 +32,7 @@ import { softCorners } from './soft-tops.js';
 import { liveLakes } from './drainage.js';
 import { shrubEdgeFlags } from './shrub-edges-c09.js';
 import { shrubBandMul } from './shrub-band.js';
+import {seasons} from '../life/seasons.js';
 import { SHRUB_DEFAULT_STYLE } from './shrub-texture.js';
 import { prepareFootprintSplices, emitFootprintSplices } from '../build/splice-polygon-c09.js';
 import { cornerCutPlan } from '../core/corner-footprint.js';
@@ -114,7 +115,8 @@ export function buildTerrain(w, world, { L, shape = null }) {
     for (const id of grid.vertexCells.get(p.id) || []) {
       if (id === c.id) continue;
       const o = capOf[id];
-      if (!o || o.g !== me.g || o.kind === 'river') continue;
+      if (!o || o.kind === 'river') continue;
+      if (o.g !== me.g && !(world.relaxedLand && soft?.has(c.id,p.id) && soft.y(c.id,p.id)===soft.y(id,p.id))) continue;
       acc.add(o.color); n++;
     }
     return acc.multiplyScalar(1 / n);
@@ -284,6 +286,8 @@ export function buildTerrain(w, world, { L, shape = null }) {
     const yc = soft && c.pts.some((p) => soft.has(c.id, p.id)) ? ring.reduce((s, q) => s + q[1], 0) / c.n : y;
     const ctr = [ring.reduce((s, q) => s + q[0], 0) / c.n, yc, ring.reduce((s, q) => s + q[2], 0) / c.n];
     const cc = c.pts.map((p) => cornerColor(c, p));
+    const smoothCap=world.relaxedLand && soft?.plain[c.id];
+    const centreColor=smoothCap?cc.reduce((sum,v)=>sum.add(v),me.color.clone().multiplyScalar(0)).multiplyScalar(1/c.n):me.color;
     const fieldAngle = hash01(c.id * 19 + 5) * Math.PI;
     // Only exposed, non-river rock tops: no fields on roofs, walls or river water.
     w.fieldFrame = me.kind === 'river' ? null : [Math.cos(fieldAngle), Math.sin(fieldAngle)];
@@ -354,6 +358,8 @@ export function buildTerrain(w, world, { L, shape = null }) {
       for (let k = 0; k < ringPts.length - 1; k++) { emit(O, ringPts[k], ringPts[k + 1]); cfp.footTris++; }
       w.edgeTri = e0;
     };
+    // Separate normal island for ground caps. Never blend into a cliff wall.
+    if(smoothCap)w.soft=2;
     for (let i = 0; i < c.n; i++) {
       const j = (i + 1) % c.n;
       if (fpSpl?.skip.has(c.id * 64 + i)) continue;
@@ -370,16 +376,17 @@ export function buildTerrain(w, world, { L, shape = null }) {
       if (mid) {
         const mq = [mid[0], y, mid[1]], cm = cc[i].clone().add(cc[j]).multiplyScalar(0.5);
         w.edgeTri = ce < 0 ? [-1, -1, -1] : [ce, cornerOnCliff(i) ? 0 : ce, 0];
-        w.triC(ctr, ring[i], mq, UP, me.color, cc[i], cm);
+        w.triC(ctr, ring[i], mq, UP, centreColor, cc[i], cm);
         w.edgeTri = ce < 0 ? [-1, -1, -1] : [ce, 0, cornerOnCliff(j) ? 0 : ce];
-        w.triC(ctr, mq, ring[j], UP, me.color, cm, cc[j]);
+        w.triC(ctr, mq, ring[j], UP, centreColor, cm, cc[j]);
         rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, ring[i], mq] });
         rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, mq, ring[j]] });
       } else {
-        w.triC(ctr, ring[i], ring[j], UP, me.color, cc[i], cc[j]);
+        w.triC(ctr, ring[i], ring[j], UP, centreColor, cc[i], cc[j]);
         rec?.tops.push({ cell: c.id, edge: i, level: g, t: [ctr, ring[i], ring[j]] });
       }
     }
+    if(smoothCap)w.soft=false;
     if (cuts) { cfp.cells++; cfp.corners += cuts.filter(Boolean).length; }
     if (bandOn) drapeStats.bandTris = (drapeStats.bandTris || 0) + bandN;
     }
@@ -389,7 +396,7 @@ export function buildTerrain(w, world, { L, shape = null }) {
     w.fieldFrame = null;
 
     // 草皮垂过崖边：草顶面、邻居更低的边，沿崖面垂下一段圆润的"舌头"
-    const shrubCol = w.c(world.shrubDrapeColor ?? SHRUB_DEFAULT_STYLE.color);
+    const shrubCol = w.c(world.shrubDrapeColor ?? seasons[world.season]?.leaf[1] ?? SHRUB_DEFAULT_STYLE.color);
     if ((me.kind === 'grass' || me.kind === 'dry') && g >= 2) {
       for (let i = 0; i < c.n; i++) {
         const o = nbr(c, i);

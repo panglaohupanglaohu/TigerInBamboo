@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "function flightHint(state, nearTiger, summoned) {\n  if (state === \"flying\") {\n    return \"跟随罗盘飞向小虎：WASD 飞行，Space 升，Ctrl 降，F 索降\";\n  }\n  if (state === \"climbing\") {\n    return \"登艇中……\";\n  }\n  if (state === \"descending\") {\n    return \"索降中……\";\n  }\n  if (state === \"idle\") {\n    if (nearTiger) {\n      return \"按 E 接信\";\n    }\n    if (summoned) {\n      return \"走到垂绳下方，按 F 登艇\";\n    }\n    return \"按 Q 召唤热气球，再到绳下按 F 登艇\";\n  }\n  return \"\";\n}",
+        "reasoning_content": "给 TigerMessenger 实现纯 JS 函数 function flightHint(state,nearTiger,summoned) 返回中文短句用于开场任务面板，标题另有乘热气球，找到小虎。优先 flying 时指引跟随罗盘飞向小虎，WASD 飞行 Space 升 Ctrl 降 F 索降，climbing 登艇中，descending 索降中；idle 近虎按 E 接信，否则已召唤走到垂绳下按 F 登艇，未召唤按 Q 召唤热气球再到绳下按 F。仅输出代码，不带围栏，不使用HTML。\n\nNeed output only code, no fence, no HTML.\n\nFunction flightHint(state,nearTiger,summoned)\n\nPriority flying: follow compass fly to tiger, WASD fly Space up Ctrl down F rappel\n\nclimbing: boarding\ndescending: rappelling\nidle nearTiger press E receive letter\nelse summoned walk to rope below press F board\nnot summoned press Q summon balloon then to rope press F\n\nReturn Chinese short sentence.\n\nImplement.\n\nProbably state values: 'flying','climbing','descending','idle'\n\nReturn strings.\n\nEnsure only code.\n\n"
+      }
+    }
+  ],
+  "created": 1798326461,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 416,
+    "prompt_tokens": 279,
+    "total_tokens": 695,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-eyOW0Lmj1EvkWmu9eUrmmcFBzj4MMaeb",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 279,
+    "prompt_ms": 835.23,
+    "prompt_per_token_ms": 2.9936559139784946,
+    "prompt_per_second": 334.0397255845695,
+    "predicted_n": 416,
+    "predicted_ms": 24135.623,
+    "predicted_per_token_ms": 58.158127710843374,
+    "predicted_per_second": 17.194501256503717
+  }
+}

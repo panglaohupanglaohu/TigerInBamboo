@@ -9,6 +9,7 @@ import copy
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import subprocess
@@ -354,6 +355,14 @@ def workshop_code_library() -> Response:
     except (RuntimeError, ValueError, OSError, TimeoutError, subprocess.TimeoutExpired):
         return JSONResponse({"error": "CODE_LIBRARY_SCAN_FAILED"}, status_code=503,
                             headers={"Cache-Control": "no-store"})
+
+
+@app.on_event("startup")
+async def _ensure_evolution_on_startup() -> None:
+    try:
+        ensure_evolution_service()
+    except Exception:
+        pass
 
 
 @app.on_event("shutdown")
@@ -1274,6 +1283,80 @@ def config_page() -> FileResponse:
 # 演化页接口：/api/evolution/* 与候选代预览 /frontend/evo/* 由 Node 演化服务
 # （tools/static-server.mjs + tools/evolution-api.mjs，默认 127.0.0.1:8932）提供，这里只做同源转发。
 EVOLUTION_UPSTREAM = os.environ.get("EVOLUTION_UPSTREAM", "http://127.0.0.1:8932").rstrip("/")
+_EVOLUTION_AUTOSTART = EVOLUTION_UPSTREAM in ("http://127.0.0.1:8932", "http://localhost:8932")
+_evolution_boot_lock = False
+
+
+def _node_bin() -> str:
+    # Prefer a real Node install. The Cursor agent helper `node` is not a reliable
+    # long-running server binary for the evolution service.
+    for candidate in (
+        os.environ.get("EVOLUTION_NODE"),
+        "/Users/panglaohu/Tools/REA/node/bin/node",
+        "/usr/local/bin/node",
+        "/opt/homebrew/bin/node",
+        shutil.which("node"),
+    ):
+        if candidate and Path(candidate).exists() and "cursor-agent" not in candidate:
+            return candidate
+    return shutil.which("node") or "node"
+
+
+def _evolution_upstream_ok() -> bool:
+    try:
+        with urllib.request.urlopen(EVOLUTION_UPSTREAM + "/api/llm/status", timeout=1.5) as resp:
+            return 200 <= getattr(resp, "status", 200) < 500
+    except Exception:
+        try:
+            with urllib.request.urlopen(EVOLUTION_UPSTREAM + "/api/evolution/state", timeout=2.5) as resp:
+                return 200 <= getattr(resp, "status", 200) < 500
+        except Exception:
+            return False
+
+
+def ensure_evolution_service() -> bool:
+    """Keep the Node evolution service on 8932 alive so /api/evolution/* does not 502."""
+    global _evolution_boot_lock
+    if _evolution_upstream_ok():
+        return True
+    if not _EVOLUTION_AUTOSTART:
+        return False
+    if _evolution_boot_lock:
+        for _ in range(20):
+            time.sleep(0.25)
+            if _evolution_upstream_ok():
+                return True
+        return _evolution_upstream_ok()
+    _evolution_boot_lock = True
+    try:
+        log_path = ROOT / "tools" / "out" / "static-server-8932.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        logf = open(log_path, "a", encoding="utf-8")
+        node = _node_bin()
+        logf.write(f"\n[{time.strftime('%Y-%m-%dT%H:%M:%S')}] autostart {node} tools/static-server.mjs 8932\n")
+        logf.flush()
+        subprocess.Popen(
+            [node, str(ROOT / "tools" / "static-server.mjs"), "8932"],
+            cwd=str(ROOT),
+            stdout=logf,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        for _ in range(24):
+            time.sleep(0.25)
+            if _evolution_upstream_ok():
+                return True
+        logf.write("autostart finished but 8932 is still unreachable\n")
+        logf.flush()
+        return False
+    except Exception as exc:
+        try:
+            (ROOT / "tools" / "out" / "static-server-8932.log").open("a", encoding="utf-8").write(f"autostart failed: {exc}\n")
+        except OSError:
+            pass
+        return False
+    finally:
+        _evolution_boot_lock = False
 
 
 async def _proxy_evolution(request: Request) -> Response:
@@ -1282,19 +1365,36 @@ async def _proxy_evolution(request: Request) -> Response:
         url += "?" + request.url.query
     headers = {k: v for k, v in request.headers.items() if k.lower() not in ("host", "content-length", "connection")}
     body = await request.body()
-    try:
-        upstream = await get_proxy_client().request(
+    timeout = httpx.Timeout(connect=5.0, read=300.0, write=60.0, pool=5.0)
+
+    async def _once() -> httpx.Response:
+        return await get_proxy_client().request(
             request.method,
             url,
             content=body,
             headers=headers,
-            timeout=httpx.Timeout(connect=5.0, read=300.0, write=60.0, pool=5.0),
+            timeout=timeout,
         )
-    except httpx.HTTPError as exc:
-        return JSONResponse(
-            status_code=502,
-            content={"error": f"演化服务 {EVOLUTION_UPSTREAM} 不可用：{exc.__class__.__name__}"},
-        )
+
+    try:
+        if not _evolution_upstream_ok():
+            ensure_evolution_service()
+        upstream = await _once()
+    except Exception as exc:
+        recovered = ensure_evolution_service()
+        if recovered:
+            try:
+                upstream = await _once()
+            except Exception as retry_exc:
+                return JSONResponse(
+                    status_code=502,
+                    content={"error": f"演化服务 {EVOLUTION_UPSTREAM} 不可用：{retry_exc.__class__.__name__}"},
+                )
+        else:
+            return JSONResponse(
+                status_code=502,
+                content={"error": f"演化服务 {EVOLUTION_UPSTREAM} 不可用：{exc.__class__.__name__}。请确认 Node 演化服务已在 8932 启动。"},
+            )
     out_headers = {}
     for k in ("cache-control", "content-range", "accept-ranges", "x-tts-engine", "x-tts-voice"):
         if k in upstream.headers:

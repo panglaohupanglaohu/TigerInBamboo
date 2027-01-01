@@ -1,0 +1,134 @@
+{
+  "genId": "pheasant-g22-my0gdnxo",
+  "assetId": "pheasant",
+  "issueId": "pheasant-2",
+  "gen": 22,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:15:20.940Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:15:20.942Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:15:20.942Z",
+      "msg": "read 3 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:15:20.942Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:17:57.033Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:17:57.055Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:17:57.057Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 156089,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1466,
+        "prompt_tokens": 43420,
+        "total_tokens": 44886,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bio/GoldenPheasant.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 1275,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅改 GoldenPheasant.js，顶部新增 PHEASANT_IRIDESCENT_PLUMAGE 开关，false 即回滚旧材质。\n2. fillMat 改 MeshPhysicalMaterial：sheen+iridescence 模拟翠背结构色与绒羽丝光。\n3. featherMat 同步加 sheen/轻虹彩，保留尾羽顶点斑纹。\n4. lineMat 改视距补偿偏移，远近墨线粗细近似恒定。\n5. 不动导出签名、骨骼命名、bird.js 与 AvianBodyBuilder.js。\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\nimport * as THREE from \"../../assets/vendor/three/three.module.js\";\n<<<REPLACE>>>\nimport * as THREE from \"../../assets/vendor/three/three.module.js\";\n\n// 虹彩羽色开关：true 启用 MeshPhysicalMaterial 的 sheen/iridescence 结构色；\n// 置 false 一键回滚到旧 MeshStandardMaterial 哑光羽色（fillMat/featherMat 原始分支）。\nconst PHEASANT_IRIDESCENT_PLUMAGE = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/bio/GoldenPheasant.js\n<<<SEARCH>>>\nlet _fill = null, _feather = null, _line = null;\nfunction fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\nfunction featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\nfunction lineMat() {\n  if (_line) return _line;\n  _line = new THREE.MeshBasicMaterial({ color: BASE_PAL.ink, side: THREE.BackSide, fog: true });\n  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n  _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n  return _line;\n}\n<<<REPLACE>>>\nlet _fill = null, _feather = null, _line = null;\nfunction fillMat() {\n  if (_fill) return _fill;\n  // 虹彩开启：翠绿上背/钴蓝肩斑随视角泛青碧→孔雀蓝→铜红的结构色偏移，\n  // 披肩/胸腹靠 sheen 暖金丝光；亮度克制（iridescence<1、roughness 不过低）避免荧光过曝。\n  _fill = PHEASANT_IRIDESCENT_PLUMAGE\n    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.0, sheen: 0.7, sheenRoughness: 0.32, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.55, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420] })\n    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 });\n  return _fill;\n}\nfunction featherMat() {\n  if (_feather) return _feather;\n  // 羽片：金冠/披肩绒羽暖金 sheen，尾羽保留顶点斑纹，仅加轻微掠射虹彩与边缘透光感。\n  _feather = PHEASANT_IRIDESCENT_PLUMAGE\n    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide, sheen: 0.9, sheenRoughness: 0.38, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.35, iridescenceIOR: 1.45, iridescenceThicknessRange: [200, 380] })\n    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide });\n  return _feather;\n}\nfunction lineMat() {\n  if (_line) return _line;\n  _line = new THREE.MeshBasicMaterial({ color: BASE_PAL.ink, side: THREE.BackSide, fog: true });\n  // 屏幕空间近似恒定宽度：按视距 vd 补偿偏移，并乘 modelMatrix 局部缩放抵消 group.scale，\n  // 雏鸟不消失、近景不糊成黑边。\n  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\n{ float vd = -(modelViewMatrix * vec4(transformed, 1.0)).z; transformed += normalize(normal) * 0.0032 * clamp(vd * 0.10, 0.55, 2.6) * length(modelMatrix[0].xyz); }\"); };\n  _line.customProgramCacheKey = () => \"golden-pheasant-line-vd\";\n  return _line;\n}\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bio/GoldenPheasant.js"
+  ],
+  "diff": "--- a/frontend/js/bio/GoldenPheasant.js\n+++ b/frontend/js/bio/GoldenPheasant.js\n@@ -5,6 +5,10 @@\n // bob = 躯干起伏载体（不含双腿）；legs = [hip…]，每个 hip 带 .knee/.foot/.side 与 userData.{restY,seg,side}\n import * as THREE from \"../../assets/vendor/three/three.module.js\";\n \n+// 虹彩羽色开关：true 启用 MeshPhysicalMaterial 的 sheen/iridescence 结构色；\n+// 置 false 一键回滚到旧 MeshStandardMaterial 哑光羽色（fillMat/featherMat 原始分支）。\n+const PHEASANT_IRIDESCENT_PLUMAGE = true;\n+\n const C = (h) => new THREE.Color(h);\n // 矿物色基准色板（朱砂/石青/石绿/藤黄/赭石 + 墨）——唯一色源。\n // 外部羽色（PHEASANT_PLUMAGE / config.pheasant.plumage）只能在此基准上「覆盖」，不再有第二套硬编码色值。\n@@ -36,13 +40,30 @@\n const _c = new THREE.Color();\n \n let _fill = null, _feather = null, _line = null;\n-function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }\n-function featherMat() { return (_feather ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })); }\n+function fillMat() {\n+  if (_fill) return _fill;\n+  // 虹彩开启：翠绿上背/钴蓝肩斑随视角泛青碧→孔雀蓝→铜红的结构色偏移，\n+  // 披肩/胸腹靠 sheen 暖金丝光；亮度克制（iridescence<1、roughness 不过低）避免荧光过曝。\n+  _fill = PHEASANT_IRIDESCENT_PLUMAGE\n+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.0, sheen: 0.7, sheenRoughness: 0.32, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.55, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 420] })\n+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 });\n+  return _fill;\n+}\n+function featherMat() {\n+  if (_feather) return _feather;\n+  // 羽片：金冠/披肩绒羽暖金 sheen，尾羽保留顶点斑纹，仅加轻微掠射虹彩与边缘透光感。\n+  _feather = PHEASANT_IRIDESCENT_PLUMAGE\n+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide, sheen: 0.9, sheenRoughness: 0.38, sheenColor: new THREE.Color(0xffd9a0), iridescence: 0.35, iridescenceIOR: 1.45, iridescenceThicknessRange: [200, 380] })\n+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide });\n+  return _feather;\n+}\n function lineMat() {\n   if (_line) return _line;\n   _line = new THREE.MeshBasicMaterial({ color: BASE_PAL.ink, side: THREE.BackSide, fog: true });\n-  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\ntransformed += normalize(normal) * 0.0032;\"); };\n-  _line.customProgramCacheKey = () => \"golden-pheasant-line\";\n+  // 屏幕空间近似恒定宽度：按视距 vd 补偿偏移，并乘 modelMatrix 局部缩放抵消 group.scale，\n+  // 雏鸟不消失、近景不糊成黑边。\n+  _line.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace(\"#include <begin_vertex>\", \"#include <begin_vertex>\\n{ float vd = -(modelViewMatrix * vec4(transformed, 1.0)).z; transformed += normalize(normal) * 0.0032 * clamp(vd * 0.10, 0.55, 2.6) * length(modelMatrix[0].xyz); }\"); };\n+  _line.customProgramCacheKey = () => \"golden-pheasant-line-vd\";\n   return _line;\n }\n \n",
+  "summary": "PLAN:\n1. 仅改 GoldenPheasant.js，顶部新增 PHEASANT_IRIDESCENT_PLUMAGE 开关，false 即回滚旧材质。\n2. fillMat 改 MeshPhysicalMaterial：sheen+iridescence 模拟翠背结构色与绒羽丝光。\n3. featherMat 同步加 sheen/轻虹彩，保留尾羽顶点斑纹。\n4. lineMat 改视距补偿偏移，远近墨线粗细近似恒定。\n5. 不动导出签名、骨骼命名、bird.js 与 AvianBodyBuilder.js。",
+  "issue": {
+    "id": "pheasant-2",
+    "dimension": "material",
+    "title": "羽色用无虹彩的 Standard 材质：锦鸡的结构色（翠绿上背/钴蓝肩斑）被压成哑光色块；描边厚度写死常量",
+    "evidence": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "fillMat",
+      "quote": "function fillMat() { return (_fill ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 })); }"
+    },
+    "why_wrong": "红腹锦鸡的翠绿上背与金属绿腰羽是**结构色**（羽毛羽小支的微纳结构干涉生色），随观察角从绿→铜→紫偏移；橙色披肩是强各向异性的'金丝'绒羽。`roughness:0.72, metalness:0.02` 的纯漫反射模型在物理上直接抹掉了这一特征，画面里锦鸡像刷了丙烯的塑料玩具。另外 `lineMat` 的 `transformed += normalize(normal) * 0.0032;` 是对象空间常量偏移，不随 `sizeK` 与视距补偿：雏鸟（sizeK<1）墨线细到消失，近景特写又糊成一团黑边。",
+    "goal": "给上背/腰/肩斑加视角相关的结构虹彩与绒羽 sheen；描边改为屏幕空间近似恒定宽度。",
+    "change": {
+      "file": "frontend/js/bio/GoldenPheasant.js",
+      "function": "fillMat / lineMat",
+      "approach": "1) `fillMat` 换 `MeshPhysicalMaterial({vertexColors:true, roughness:0.52, metalness:0.0, sheen:0.7, sheenRoughness:0.3, sheenColor:new THREE.Color(0xffd9a0), iridescence:0.6, iridescenceIOR:1.55, iridescenceThicknessRange:[180,420]})`；因 iridescence 强度无法由 vertexColors 驱动，把躯干拆成两个 mesh：主体（fillMat）+ '结构色区'覆层（上背/腰/肩斑的独立几何，用 `iridescence:1.0, roughness:0.28` 的 iriMat），覆层用 polygonOffset 防 z-fighting。2) `lineMat.onBeforeCompile` 里改为屏幕空间补偿：`float vd = -(modelViewMatrix*vec4(transformed,1.0)).z; transformed += normalize(normal)*0.0032*clamp(vd*0.10,0.55,2.6);` 并乘 `length(modelMatrix[0].xyz)` 抵消 group.scale。3) 羽片材质 `featherMat` 加 `sheen` 与轻微 `transmission` 边缘透光。",
+      "visible_effect": "转动镜头时锦鸡上背的翠绿会泛出金属绿→铜红的流动光泽，披肩橙羽在逆光下有一圈绒边亮晕；无论远观还是贴近，工笔墨线粗细一致不再糊/不再消失。",
+      "priority": 2,
+      "risk": "中。MeshPhysicalMaterial+iridescence 增加 shader 变体与移动端开销；用 `config.pheasant.hiQuality` 开关，低端机回退旧 fillMat。拆 mesh 会增加 draw call，需与 outline 合并策略一起评估。"
+    },
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "目标：针对 pheasant-2（红腹锦鸡羽色材质细化），仅修改 frontend/js/bio/GoldenPheasant.js，提升公锦鸡金丝顶冠、金橘披肩、翠绿背羽与深绯胸腹的宋画工笔丝光与微虹彩层次，告别塑料平涂感。\n具体要求：\n1) 顶部新增常量 const PHEASANT_IRIDESCENT_PLUMAGE = true; 设为 false 时一键回滚。\n2) 仅修改 frontend/js/bio/GoldenPheasant.js 中的羽毛材质参数或 onBeforeCompile 菲涅尔视角虹彩微调（例如金冠/颈披肩带暖金丝光 sheen、翠背带青碧到孔雀蓝的柔和掠射虹彩、尾羽保留细密斑纹质感），亮度自然不荧光不过曝。\n3) 严格保护：绝对不要修改 frontend/js/bird.js（保护线上 PHEASANT_PLUM_SCALE 梅花比例缩放与群聚/飞行逻辑），绝对不要修改 AvianBodyBuilder.js；确保 0 报错、所有导出接口与骨骼命名完全不变。",
+  "previewUrl": "/frontend/evo/pheasant-g22-my0gdnxo/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T18:15:20.940Z",
+  "finishedAt": "2026-12-23T18:17:57.057Z",
+  "reading": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 16485
+    },
+    {
+      "path": "frontend/js/bird.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 67622
+    },
+    {
+      "path": "frontend/js/bio/AvianBodyBuilder.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 14106
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bio/GoldenPheasant.js",
+      "added": 25,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

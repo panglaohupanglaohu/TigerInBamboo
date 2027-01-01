@@ -2541,3 +2541,111 @@ morrisStrawberry.js 在莫西斯岛合格岸地放置单组静态花鸟。tests/
 
 ### 月湖临水溪涧松
 原第 5 株朝向和尺寸调整，实测局部坐标 (-7.921,-0.360,3.349)，根区半径 3.1，环路外净距 0.8。JEV 命中两条既有缓存。借用项目 vendor loader 跑 tests/world/moonLakeSceneGarden.test.mjs 四项通过。原测试夹具缺少当前场景要求的 shore，已补真岸线。完整画布截取仅见青色，改用 artifacts/moon-creek/verify.cjs 单独渲染已加载的月湖组，未验证全场遮挡与步行。后续核实完整游戏镜头。
+
+## 2026-12-26 夜间 Glimmer 开工
+
+已设北京时间每日 10 点至 1 月 2 日验收的本地任务。见 artifacts/launch-20261226/round2/README.md。独立入口实测水晶城落点支撑差 0，湖沼终点 onGround 为真但支撑半径差 5.17 米，优先查实际脚下表面、守边与水位。不要凭单次采样调整地形。Glimmer 的探针已校正为球面坐标。竹虎溪涧的竹雪、接触阴影、足印已单独回归。无对外发布。
+
+## 2026-12-27 湖沼玩家通行复验
+
+本地候选 game-968e58c67648.js。Glimmer 第二版支撑选择已接入。120 点脚下偏差超过 10 厘米由 21 降至 0，0.35 米到点半径双向走完。0.22 米精度在入口附近受阻。路线相关 25 项通过，入口净空 2 项通过、1 项失败，湖沼虎下行头部碰撞待复查。未放行，未外发。须按当前工作树复验此前首发改动。证据见 artifacts/launch-20261226/swamp3/README.md。
+
+补测桥梁、地面射线、对岸和湖沼虎支撑 6/10 通过。三组共 33/38，剩余 5 项含旧台阶数量假设，未全部认定为运行时缺陷。
+
+## 2026-12-27 送信界面
+
+本地 game-278b8b081329.js。家书收进信袋（L），普通入口引导乘热气球找小虎，战况限显式战役入口。取消游戏观战按钮、手动和自动镜头接管。修复无货箱时 F 键报错及救援互动范围不一致。11 项测试通过，浏览器与补充检查详见 artifacts/launch-20261226/flight/README.md、verified.log。未跑满整场战役，未外发。后续复核实际长局与湖沼虎净空。
+
+## 2026-12-27 建城奖励和工坊
+
+本地候选 game-1951caf54347.js。首封送达解锁建城，已有送达记录或城堡存档可用。普通入口不恢复上次构建界面，工坊显式作者入口可用。隔离浏览器模拟人物抵达后接信、交信、打开奖励、返回通过。工坊十场景配置见 docs/WORKSHOP_LOG.md 和 artifacts/launch-20261226/reward。后续继续核对生成候选与玩家长局，不自动发布。
+
+## WFCBuildingBuilder · 莫西斯湖试点
+源码及三地规划在 townscaper-web/REACodeRefactoring/WFCBuildingBuilder.md。181 张本地缩略图，视频分段复核。JEV 两次共 8 项，Glimmer 起草莫西斯湖调用，修正对象索引与共边检测。artifacts/launch-20261226/watercity/ 存有测试图、命令和报告。游戏首轮只改莫西斯湖及至月湖廊桥，空档 1010 格，已存世界跳过。final.log 23 断面高度零失败，未全程实走。8766 首页与独立页已实测生成、编辑和菜单。未发布。
+
+## 十二门徒六城与 WFC 地块
+沿用六个海锚和轨道，默认加载卡尔卡松、卡尔斯鲁厄、波西米亚、爱丁堡、江南、北德。?apostlesCities=0 可回旧山档。源码 REACodeRefactoring/src/build/archipelago.js，运行 sh tools/build-apostle-cities.sh 同步。验证见 artifacts/launch-20261226/watercity/verify.log、coast.png、district-*.png、cities.log。六城避让裁剪 0，游戏落点成功，tests/apostle-cities.test.mjs 249 点，未完整步行。未更新发布包。
+
+## 十二门徒同尺度地基
+archipelago.js 取消按岛包围半径缩放。四城共用 1.36 米/单位，极坐标城墙与扇城独立标定，统一层高 1.16 米。六城使用 apostles-cities-v2，旧 v1 留存不混读。tests/apostle-cities.test.mjs 259 个地面点通过，游戏六城裁剪为零、落点成功。实景见 artifacts/launch-20261226/watercity/scale/pair.png，旧截图不代表本轮。
+
+## 全屏与六城编辑
+pipeline.html 实景可全屏。打开 /townscaper-web/REACodeRefactoring/WFCBuildingBuilder.html?city=bay-2 （与游戏同端口）使用六城编辑。保留旧纯体素读档，新增地块风格与平台，浏览器本机存档。tests/city-edit.mjs 位于 REACodeRefactoring，六城往返通过。独立测试环境实测 editorQA.mjs、reloadCity.mjs，证据在 artifacts/launch-20261226/watercity。未发布。
+
+- WFC 六城街景更新。沿岸扶手阶梯、门前盆栽邮筒、整拱与半拱、斜撑钢架、自动露台及围合花园。street-details、city-edit、parcel-grid、wfc-building-builder、apostle-cities 测试通过。浏览器取证 launch-20261226/watercity/{stairs,entries,garden,span0,span1,span2}.png，花园及跨度用合成地块。未测角色上下海阶。
+- WFC 邻接更新。分层屋面、错层梯、晾衣绳、拱形排水与通水桥，水院/花园整院切换。street-details 与六城回归通过。浏览器实测 39 格切换、撤销、重做、复水。证据 launch-20261226/watercity/{linksQA,basinQA}.mjs 及同目录截图。未测角色通行。
+- 江南攒尖顶、飞檐与檐灯。默认 bay-1 实测 11 顶 41 灯，编辑器同机位昼夜对照 launch-20261226/watercity/roof-{day,night}.png。street-details、city-edit、apostle-cities、apostle-lanterns 通过。游戏时刻与材质测试通过，未实拍主游戏夜景。
+- 12/28 巴黎六区放大，王宫区局部逆时针 90°。watercity/plan.mjs 连通性及 apostle-cities、apostle-lanterns 通过。实景见 artifacts/launch-20261226/watercity/{paris,palace,arrival}.png，未逐街实走。
+- 12/28 家书前四章隔离 Chrome 键盘飞行完成，审查本地 Glimmer 导航补丁，7 项回归通过。索降未验，途中有遮挡。见 artifacts/launch-20261226/day28/README.md。
+- 12/28 巴黎二版。按用户四图把铁路下改成河道，五桥、十二放射线，公寓接 WFC 星形广场与塞纳河岸。JEV radial-jev.json 四项中一项达阈值，另三项人工复核。artifacts/launch-20261226/watercity/radial/ 含同机位截图与测试，598 地块无裁剪，隔离编辑器换样后游戏读取仅 129 格变化。地标仍独立造型，铁路未试乘，局部放射街被旧街区截短。
+- 12/28 巴黎中轴续建。JEV axis/jev.json 四项筛选，两项低置信人工复核。保留既有地块编号，唐人街、北港沿横向移至 39/36，新增巴黎卢浮宫独立存档 209 格。axis-plan.mjs 检查地基连通，axis-edit.mjs 隔离换样后 axis-reload.mjs 读回 32 格，邻格颜色和楼层不变。两组原回归与 paris-axis.test.mjs 通过。游戏截图 axis-view.mjs 俯拍时暂关雾。下一步实走轴线与桥面。
+
+- 工坊全屏建筑编辑与保存（JEV menus）已接入莫西斯湖、十二门徒。独立 Chrome 实测湖区江南地基写入、返回实景再保存、整页重载后建筑数据一致，北德城区保存通过。测试见 artifacts/launch-20261226/watercity/menu-test.mjs。
+
+- 8766 地形页接入 WFCLandBuilder。OskarLand 121 张缩略图分组、重点帧复核，JEV 文字筛选记录在 artifacts/launch-20261226/watercity/land。缓坡共角松弛与独立法线，取消一层自然坡面楼梯、灌木行列。两网格 40 组，四方案浏览器楼梯顶点 0，撤销重做和重载通过。未覆盖游戏十二门徒。
+
+- 十二门徒巴黎实景接入 WFCLandBuilder 外缘、地基锁定、起伏岸坡和林地。8766 凹岸共享角固定到沙滩高度，40 组检查通过。莫西斯湖镜像单独深度缓冲后合入水材质，mirrorQA.mjs 独立实测红墙、绿墙、关闭反射。JEV 和图见 artifacts/launch-20261226/watercity/land。
+- 参考 OskarNewLand 45 张截图，十二门徒巴黎外缘新增松弛崖面、通海水道、滩地与林缘。tests/paris-relief.mjs 四种子通过，实景重建 9 区建筑数据不变，4 处水道、911 棵树。JEV 及截图见 artifacts/launch-20261226/watercity/newland。
+- 十二门徒巴黎街区平面面积按 1.5 倍、楼高按 1.5 倍，东岸末排缩短避让，九区 4983 格层数核对通过。内坡、208 棵城内树、山泉双桥与顺流波纹，中心轨面距水约 4.6m。本机普通编辑菜单直达巴黎全城。tests/paris-{relief,hills}.mjs 和 Chrome review.mjs 实测，证据 artifacts/launch-20261226/watercity/upland。后续可复查自定义存档与支流交界。
+
+- 十二门徒六城联编。8766 首页、网格详图、管线进入 8931 的 ?autostart=1&tour=paris&edit=apostles 真实场景。分区只移动镜头，六城及巴黎三区共用拾取、撤销与保存，保留原分区键，失败可重试。两个 Builder 共用网格松弛，可通过 builder-bridge.html 将一个自建岛方案写到游戏域 tm.apostles.builder.v1，保留巴黎。回归 tests/apostle-unified.test.mjs、apostle-cities、paris-axis 和 REA shared-relax、wfc-land、wfc-building-builder 全通过。浏览器验证见 artifacts/launch-20261226/watercity/relaxed/{published,unified}.png。
+
+- 北京 12 月 31 日。8766 两个 Builder 常驻切换，独立建筑页标注保存草稿。游戏九区复用 editColumn，取消自建岛生成，旧方案仅暂存。day31/verify.log 隔离 Chrome 换样、保存、撤销重做，rea.log 6 项、regression.log 3 项通过。Glimmer 本机生成 snapshot.json，原建议在 rebuild 后捕获太迟，接入改为首笔修改前按区快照。视频复核计划见 REACodeRefactoring/VIDEO-REVIEW-PLAN.md。发布候选、双浏览器低配长测和资产授权清单尚未完成，不放行。
+
+## 2026-12-31 巴黎原址放置与视频复核
+工坊两种 Builder 及独立建筑页可暂存，游戏选择城区后预览、取消或确认。原址采样并约束邻格落差，固定城市铺装及房基。已重建 apostle-cities。31 项模块和 4 项游戏测试通过。隔离 Chrome 北港地形保存、撤销、重做、刷新 restoredEdit 通过。整城帧间隔偏高。证据见 artifacts/launch-20261226/day31/reopen.log 和 ../townscaper-web/REACodeRefactoring/artifacts/coverage/dec31/RESULTS.md。
+
+## 2026-12-31 工坊植被与四步编辑
+REACodeRefactoring 新增 WFCPlantBuilder、plantMesh、settleLand 及植被层 v6，保留 v5 读取。地形草坪、自然植被、沿坡建筑、场景保存共用网格。11 个模块测试与 4 个游戏测试通过。隔离 Chrome 样本 447 植被格、建造后 402 植被格和 111 建筑格，15 河道格；重读本机草稿一致。首轮北港铺装排斥全部植物，修正单层空铺地和院落识别后重新打包，实景 16572 植被顶点，确认保存、撤销重做成功，见 artifacts/launch-20261226/day31/planted-paris2.log。用户游戏存档未改。
+
+## 工坊左键分离
+地形、自然植被独立笔刷，建筑页专用建筑工具，保存页左键旋转。Chrome 在 542 号地块逐层对照、拖动和撤销、保存恢复通过，见 artifacts/launch-20261226/day31/brush.log。12 项模块回归通过。
+
+## 右键分层移除
+工坊右键单击按页移除，植被合批记录三角面对应地块。隔离 Chrome 验证降低、退水、树冠拾取、拆楼、旋转、保存页均通过，见 artifacts/launch-20261226/day31/right.log。
+
+### WFCPlantBuilder 同格生长
+松树改为曲干横枝和分层扁冠，配石。左键重复点植被或格心共 8 级，灌木增丛、杉林增株，右键整格移除。生长存档 v7，兼容 v5/v6。已重建 apostle-cities.js。12 项回归通过，Chrome 验证见 launch-20261226/day31/grow.mjs 和 grow.log。
+
+### 植被柔和色板
+游戏包和工坊已同步。两项测试及 Chrome 生长、撤销和读档通过，见 launch-20261226/day31/grow.log 和 pine7.png、fir7.png、shrub7.png。
+
+### 工坊场景工具与城市布局
+首页建筑接入八城，默认沿坡增建，重建整景需确认；网格、环境、示例、导出和学习归入右侧场景工具。崖边、墙根与手种灌木共用 shrubPalette.js。已重打游戏包，13 项回归通过，Chrome 八城切换与撤销重做见 launch-20261226/day31/studio.log、studio.png、drawer.png。专用网格细节保留于独立编辑。
+
+### 四季、坡面光照及沙滩植被
+地形面板可选季节和日照方向。季节入草稿，手动日照偏转仅预览。山坡边草丛共享植被色板，沙滩开放种植。13 项回归及 Chrome 证据见 launch-20261226/day31/{season,beach}.log。工坊四季着色未接游戏独立地形材质。
+
+### 十二门徒工坊混搭与直接保存
+- 工坊风格按格、按层存储，切换画笔不重刷旧房，整景重建后恢复默认增建。草稿与分享链接携带混搭风格。
+- 8766 通过 8931 的 builder-bridge 只合并所选城区空地，使用原 cityKey 并备份上版。主游戏巴黎入口按 district 朝向城区。原有河道保留，轨道净空仍由游戏裁剪。
+- 隔离 Chrome 验证威尼斯和江南混搭、草稿读取、自定义风格、游戏桥写入。tests/workshop-mix.mjs 验证混搭落盘和旧房保护。
+
+### 12/31 工坊迁移、场景接缝与骑兵
+- 十二门徒新存档 apostles-workshop-v1，保留旧城 legacyCity=1。隔离 Chrome 验证预览、取消、确认、撤销与重做。月湖不再自动挂载微缩亭廊，草稿未删。
+- 巴黎清理旧桥与轨道交叠，湖区树冠调整、长廊与道路高度衔接。检查记录见 launch-20261226/day31/inspect-fixed.log。
+- 骑兵按自身可达性选地，避开房格，收紧驻点偏移，限制停步侧滑与攻击前倾。甲板和战场共享三组实例模型。day31/lake-click.mjs 实测 240 帧骑手最大前倾 0.1934 弧度以内，未复现原截图整场战斗。
+- 工坊莫西斯湖布局补选空地，重复点击换种子，提示当前城市和失败原因。浏览器老城后连点两次新增 192、64 格。骑兵与混搭相关 17 测试通过。
+
+### 工坊场景与四步流程
+- 8766 首页固定游戏场景选择，使用 main.__tmSceneTargets 的九个 ID 和独立 morris-lake。地貌只作生成模板，游戏原景链接独立。每场景本机草稿和标签页临时记录分开，旧 key 仍归十二门徒。
+- 仅十二门徒公开原有城区合并。其余九处未实现工坊反写。day31/scene-flow.mjs 实测十个场景四页和保存；view-scene.mjs 验证主游戏月湖落点，distance 8。非原地读入游戏地形。
+- JEV tools/jev/ask.py 已调用，day31/terrain-results.json 十项返回、九项达到阈值，峡门低于阈值，人工选河谷地貌。
+
+### day31 工坊整景保存和旧港湾
+- 工坊十个目标按独立地貌生成。巴黎六区共享网格，旧港按旧栈桥轴线开口，压低两岸并留出修船场。换种子仅预选，替换先确认并存备份，场景保存可恢复。旧项目保持原内容。杉林改花桃，相邻灌木跨格连接。
+- 取代上一条仅巴黎合并的限制。builder-bridge 写入同浏览器游戏源 tm.workshop.scene.v1:<id>，main 挂原节点，复用工坊网格、松弛、地形和混搭风格。原景链接可绕过工坊记录。旧港以码头为锚，检查上方双线净空，回看可切换周边。工坊按环境生成，不是导入原始模型。
+- day31/jev-anchors-results.json 为本地 JEV 辅助记录。workshop-roundtrip.mjs 验证十处网格及编辑数组，editor-safe.mjs 验证替换与恢复。旧港后续单独用 port-check.mjs 复查。harbor-workshop.mjs 检查两类网格四组种子的船道、岸高及生成建筑层数。湖沼树冠和水面配色调整通过 28 项相关测试。
+
+### 2027-01-01 上午放行预检
+- 临时包 b0a1b3aa64ad 与根入口 c39a2eb1ceb6 不同。修复 index.html 提前点击丢失，断网重试单次实测到登艇，8 项回归通过。Glimmer 生成验包补丁，经审查接入验证脚本，临时回退文件校验通过。全程盲玩及中途恢复、干净分发和授权尚未通过，证据见 artifacts/launch-20261226/jan01/README.md。
+
+### 1 月 1 日 · 工坊巴黎六区原景坐标
+
+- day31/paris-sample.mjs 以隔离浏览器从 main 的 parisCity、parisLand 读取六地标、道路、主河道、514 处轨道样本和地表。parisChart.js 每个图表单位取一格，标高量化至 0.1，再按工坊多边形采样，岸线及标高有网格误差。原地图调整后需重新采样。新地形使用相同球面投影，旧档保持原位置策略。原地标模型不自动恢复。
+- day31/paris-proof.mjs 实测 1251 格地形、115 格建筑、250 格植被，读回网格及列数据校验相同，六处中心平面映射误差均为 0。游戏工坊回看用定位菜单选区。全景仍受远雾影响。截图 six-main、editor-d0 至 d5、main-d0 至 d5。两种网格下检查五座河桥两岸和山泉双桥中心，11 项相关测试通过。未逐条实走道路。仅更新开发入口与共享模块，未切换发行包。
+
+### 2027-01-01 · 巴黎大图与全景回看
+
+- 工坊新建巴黎默认半径 21 的四边形网格，另有半径 33 的混合网格。原图表范围、六区锚点和铁路保护区不变。默认陆地面积约 17081，参考 17092，未锁定陆地从 950 增到 2220 格。岸线平均采样偏差仍有 0.552 图表单位。详见 REACodeRefactoring/VIDEO-REVIEW-PLAN.md。
+- 隔离 Chrome 执行 day31/paris-proof.mjs，整景保存读回地形 2900、植被 697、建筑 89 格，网格及列数据校验相同，六处投影偏差小于 1e-12。回看渲染期间临时移除场景雾，退出恢复玩家天气。15 项测试和运行包校验通过。未迁移已有草稿。

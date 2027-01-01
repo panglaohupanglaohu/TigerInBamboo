@@ -13,7 +13,7 @@
 <div id="gscene-workshop" class="tier-pane" aria-label="通用场景管线"></div><div id="mountain-workshop" class="tier-pane" aria-label="山形管线"></div><div id="battle-workshop" class="tier-pane" aria-label="战役管线"></div><div id="fx-workshop" class="tier-pane" aria-label="表现层管线"></div><div id="lightlife-workshop" class="tier-pane" aria-label="光影与生命管线"></div><div id="apostles-terrain-workshop" class="tier-pane" aria-label="十二门徒地形管线"></div><div id="relief-workshop" class="tier-pane" aria-label="地貌管线"></div><div id="object-workshop" class="tier-pane" hidden aria-label="物件管线"></div>
 </section>
 <section class="viewer-region" aria-label="实景浏览器">
-<div class="viewer-main"><div class="viewport-bar"><div><span class="live-dot"></span><b id="viewer-title"> 实景 / 莫西斯湖</b></div><span id="planet-cam" hidden><button id="cam-left" title="向左转">⟲</button><button id="cam-right" title="向右转">⟳</button><button id="cam-in" title="拉近">＋</button><button id="cam-out" title="拉远">－</button><button id="cam-up" title="抬高视角">△</button><button id="cam-down" title="压低视角">▽</button><small class="cam-hint">右键拖动旋转 · 滚轮远近</small></span><div class="spacer"></div><button id="before">对照原始参数</button><button id="edit">进入编辑 ↗</button><button id="play">游玩检验</button></div><div class="viewport"><iframe id="game" title="真实游戏场景"></iframe><div class="viewport-label">场景编辑：右键旋转 · 中键平移 · 滚轮缩放</div></div><div class="bottom"><span id="status" role="status">正在加载原游戏。不会自动生成地形或改写建筑。</span><button id="snapshot">保存场景草稿</button></div><section id="defaults-summary" class="defaults-summary" aria-label="当前默认"><p class="dock-loading">当前默认：正在读取 tm.defaults.v1…</p></section></div>
+<div class="viewer-main"><div class="viewport-bar"><div><span class="live-dot"></span><b id="viewer-title"> 实景 / 莫西斯湖</b></div><span id="planet-cam" hidden><button id="cam-left" title="向左转">⟲</button><button id="cam-right" title="向右转">⟳</button><button id="cam-in" title="拉近">＋</button><button id="cam-out" title="拉远">－</button><button id="cam-up" title="抬高视角">△</button><button id="cam-down" title="压低视角">▽</button><small class="cam-hint">右键拖动旋转 · 滚轮远近</small></span><div class="spacer"></div><span id="build-feedback" role="status"></span><button id="live-save">保存到游戏</button><button id="build-panel">建筑编辑</button><button id="live-full">全屏</button><a id="city-editor" href="http://localhost:8931/TigerMessenger/?autostart=1&amp;tour=paris&amp;edit=apostles&amp;timeOfDay=0.5" target="_blank" rel="noopener">六城联编 ↗</a><button id="before">对照原始参数</button><button id="edit">进入编辑 ↗</button><button id="play">游玩检验</button></div><div class="viewport"><iframe id="game" title="真实游戏场景"></iframe><div class="viewport-label">场景编辑：右键旋转 · 中键平移 · 滚轮缩放</div></div><div class="bottom"><span id="status" role="status">正在加载原游戏。不会自动生成地形或改写建筑。</span><button id="snapshot">保存场景草稿</button></div><section id="defaults-summary" class="defaults-summary" aria-label="当前默认"><p class="dock-loading">当前默认：正在读取 tm.defaults.v1…</p></section></div>
 <div class="viewer-side" id="viewer-side"><section id="scene-object-browser" aria-label="场景对象"><div class="object-heading"><div><h2>场景对象</h2><p id="scene-object-scope">当前范围：整个场景</p></div><button id="pick-scene-object" disabled>在实景中选择物件</button><button id="focus-scene-object" hidden>定位选中对象</button><button id="refresh-scene-objects" disabled>刷新对象目录</button><button id="clear-scene-object" hidden>返回整个场景</button></div><div id="scene-object-list"></div><p id="scene-object-status" role="status">等待游戏连接后，可在实景中点选物件…</p></section><div class="studio-docks"><details id="editor-dock"><summary>建造编辑 · 色板 · 场景参数 · 存档</summary><div id="editor-controls"><p class="dock-loading">等待原游戏编辑器连接…</p></div></details><section id="scene-versions"><p class="dock-loading">实验与定稿面板连接中…</p></section></div></div>
 </section>
 </div>
@@ -25,5 +25,21 @@
 <link rel="stylesheet" href="src/scene-authoring/review-layout.css">
 <link rel="stylesheet" href="src/scene-authoring/learning-layout.css">
 <link rel="stylesheet" href="src/scene-authoring/workshop-guide.css">
+<style>
+#live-save,#build-panel{background:#155958;color:white;white-space:nowrap}
+.viewer-main .viewport{position:relative}
+.viewer-main .viewport>#editor-dock{position:absolute;left:12px;bottom:32px;z-index:12;max-height:calc(100% - 48px);overflow:auto;width:min(320px,42vw);padding:10px;background:#faf8f1f5;border-radius:12px;box-shadow:0 4px 14px #2334}
+.viewer-main .viewport>#editor-dock summary{cursor:pointer;margin-bottom:6px}
+#building-frame{position:absolute;inset:0;width:100%;height:100%;border:none;z-index:10}
+.viewer-main.building :is(#before,#edit,#play,#city-editor,#live-save,.viewport-label,#snapshot){display:none!important}
+.viewer-main:fullscreen .viewport-bar{display:flex!important;flex-wrap:wrap;gap:6px}
+#build-feedback{font-size:12px;color:#7c421c}
+#city-editor{color:#175653;text-decoration:none;white-space:nowrap;padding:7px 10px;background:#d9eeea;border-radius:7px}
+.viewer-main:fullscreen{display:flex!important;flex-direction:column!important;background:#f6f2ea;padding:8px;overflow:hidden}
+.viewer-main:fullscreen>.viewport{height:auto!important;flex:1!important;min-height:0!important;max-height:none!important}
+.viewer-main:fullscreen #game{height:100%!important;width:100%!important}
+.viewer-main:fullscreen>:not(.viewport,.viewport-bar){display:none!important}
+</style>
+<script type="module" src="src/scene-authoring/fullscreenBuilder.js"></script>
 <section id="learning-workshop" hidden aria-label="学习工坊"></section>
 <script type="module" src="src/scene-authoring/theme-refresh.js?v=morning-r11"></script><script type="module" src="src/scene-authoring/studio.js?v=workflow-2"></script><script type="module" src="src/scene-authoring/scan-panel.js?v=scan-r1"></script><script type="module" src="src/scene-authoring/defaults-panel.js?v=defaults-r3"></script></body></html>

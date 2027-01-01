@@ -1,0 +1,54 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "按截屏可见内容归类设计依据",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 5,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 876,
+  "output": 183,
+  "cost_usd": 0.000106,
+  "errors": [],
+  "answered": 5
+ },
+ "decisions": {
+  "175": {
+   "choice": "details",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "176": {
+   "choice": "tile",
+   "confidence": 0.98,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "177": {
+   "choice": "style",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "181": {
+   "choice": "style",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "163": {
+   "choice": "details",
+   "confidence": 0.98,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}
