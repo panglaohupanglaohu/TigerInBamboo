@@ -1,4 +1,4 @@
-import {GRIDS} from '../core/builderGrids.js';
+import {GRIDS,PARIS_GRIDS} from '../core/builderGrids.js';
 import {PURE_GRIDS} from '../core/grid-kinds-c08.js';
 import {sprinkleGems} from '../core/grid-gems-c06.js';
 import {sharedRelax} from '../core/sharedRelax.js';
@@ -8,7 +8,7 @@ import {WorldMesh} from '../world/worldmesh.js';
 import {encodeWorkshop as encodeWorld,decodeWorkshop as decodeWorld} from './workshopFinishes.js';
 
 export function restorePlan(plan){
- const kind=({...GRIDS,...PURE_GRIDS})[plan.gridKind];
+ const kind=({...GRIDS,...PARIS_GRIDS,...PURE_GRIDS})[plan.gridKind];
  if(plan.v!==1||!kind?.build||!Number.isFinite(plan.strength)||plan.strength<0||plan.strength>1)throw Error('不支持此方案');
  const base=kind.build();
  const grid=decorateCells(plan.gems?sprinkleGems(base,{count:Math.min(12,plan.gems),seed:plan.seed}):base);

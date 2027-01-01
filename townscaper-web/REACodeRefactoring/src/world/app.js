@@ -20,7 +20,7 @@ import {applyRecipe} from '../build/applyRecipe.js';
 
 import { makeSoftGround } from '../badnorth/soft-ground.js';
 import * as THREE from 'three';
-import {GRIDS} from '../core/builderGrids.js';
+import {GRIDS as baseGrids,PARIS_GRIDS} from '../core/builderGrids.js';
 import { decorateCells, buildCellIndex } from '../core/spatial.js';
 import { World, MAX_LEVEL } from '../core/world.js';
 import { PALETTES, withPaletteColors } from '../core/palette.js';
@@ -52,8 +52,9 @@ const helpEl = document.getElementById('helpcard');
 const sceneEl = document.getElementById('scenes');
 
 const params0 = new URLSearchParams(location.search);
+const GRIDS=sceneId==='apostles'?{...baseGrids,...PARIS_GRIDS}:{...baseGrids};
 if (['hex', 'square', 'tri'].includes(params0.get('grid'))) Object.assign(GRIDS, (await import('../core/grid-kinds-c08.js')).PURE_GRIDS);   // r56 C08: pure grid kinds (1670790425232175108), default off
-let gridKind = GRIDS[params0.get('grid')] ? params0.get('grid') : 'quad';
+let gridKind = GRIDS[params0.get('grid')] ? params0.get('grid') : sceneId==='apostles'?'parisQuad':'quad';
 // 分享链接里没写 ?grid= 时，按存档头里的网格半径判断
 if (!params0.get('grid') && location.hash.length > 1) {
   try {
@@ -177,7 +178,7 @@ function buildSceneBar() {
     const b = document.createElement('button');
     b.className = k === gridKind ? 'active' : '';
     b.textContent = g.name;
-    b.title = `${g.note} 的网格`;
+    b.title = g.note ? `${g.note} 的网格` : g.name;
     b.onclick = () => { if (k !== gridKind && protectScene('切换网格')) location.href = `${location.pathname}?gameScene=${sceneId}&grid=${k}&scene=${scene}&relax=${Math.round(grid.relaxation.strength*100)}`; };
     gsw.appendChild(b);
   }
@@ -870,6 +871,10 @@ if(sceneId==='apostles'){
  focus.add(new Option('巴黎六区 · 全景',''));
  districts.forEach(([name],i)=>focus.add(new Option(name,String(i))));
  document.querySelector('#game-scene').parentElement.after(focus);
+ const size=document.createElement('span');
+ size.textContent=Object.hasOwn(PARIS_GRIDS,gridKind)?'大图':'标准图';
+ size.title=GRIDS[gridKind].name+' · 在网格与场景示例中切换';
+ focus.after(size);
  focus.onchange=()=>{
    if(!focus.value){frameScene();return;}
    const [,x,z]=districts[+focus.value];

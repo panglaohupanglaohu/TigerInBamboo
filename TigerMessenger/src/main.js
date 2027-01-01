@@ -2771,10 +2771,13 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
   }
   frameCpuMark("cullingAndLights");
   morrisViewer.applyTownCamera?.();
-  workshopCamera?.();
+  const parisDistance=workshopCamera?.();
   const restoreGuardianAtmosphere=guardianAtmosphere.apply();
   const restoreTownLighting=morrisViewer.beginTownRender?.({scene,camera,renderer});
+  const fog=scene.fog;
   try {
+  // The overview is a map inspection pass. Keep player weather intact.
+  if(parisDistance)scene.fog=null;
   // Morris lake town (REACodeRefactoring) is drawn after the main pass and needs its depth: keep the direct path near the lake.
   const townOverlay=morrisViewer.townOverlayActive?.(camera)===true;
   if (restoreTownLighting || townOverlay) {renderer.render(scene,camera);if(townOverlay)morrisViewer.renderTownOverlay?.({scene,camera,renderer});} else if (nightBloom) {
@@ -2794,7 +2797,10 @@ try{const ink=installCitadelInkOutline({scene,castle:messenger?.landmarks?.odyss
   } else {
     safeRender();
   }
-  } finally { restoreTownLighting?.();restoreGuardianAtmosphere(); }
+  } finally {
+    if(parisDistance)scene.fog=fog;
+    restoreTownLighting?.();restoreGuardianAtmosphere();
+  }
   // 必须在 render 之后读，renderer.info 才是本帧的真实提交数
   frameCpuMark("render");
   if(frameCpuEnabled){frameCpuRows.push(frameCpuRow);if(frameCpuRows.length>60)frameCpuRows.shift();}

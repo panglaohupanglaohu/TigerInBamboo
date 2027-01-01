@@ -1,3 +1,4 @@
+import {fitShore} from './parisSite.js';
 /**
  * shape.js — 地形的"形"：把方方正正的体素轮廓变成自然的崖壁和海岸。
  *
@@ -122,7 +123,7 @@ export function shapeTerrain(world, opts = {}) {
   // 网格松弛会改变顶点位置，即使体素位图不变也要重建
   let h = 2166136261 >>> 0;
   for (let i = 0; i < world.solid.length; i++) h = Math.imul(h ^ (world.solid[i] * 65536 + world.rock[i]), 16777619) >>> 0;
-  const key = h + '|' + world.grid.relaxation?.strength + '|' + !!world.relaxedLand + '|' + JSON.stringify(opts);
+  const key = h + '|' + !!world.parisSite + '|' + world.grid.relaxation?.strength + '|' + !!world.relaxedLand + '|' + JSON.stringify(opts);
   const last = lastResult.get(world);
   if (last && last.key === key) { last.api.ms = +(performance.now() - t0).toFixed(1); return last.api; }
 
@@ -490,6 +491,7 @@ export function shapeTerrain(world, opts = {}) {
       for (let j = 0; j < active.length; j++) { X[base + active[j]] = ax[j]; Z[base + active[j]] = az[j]; }
     }
 
+    if(s<=1&&world.parisSite)fitShore(world,curve,pinned,X,Z,base,o.maxShift);
     // 6. 位移上限（只有轮廓点和它附近的点会动）
     for (const list of [curve, matCurve, active]) for (const v of list) {
       const dx = X[base + v] - BX[v], dz = Z[base + v] - BZ[v];

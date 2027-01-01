@@ -258,5 +258,9 @@ export function showWorkshop(rec,camera,player,playerGroup,canvas){
  const key=e=>{if(e.key==='Escape'||/^(Key[WASD]|Arrow)/.test(e.code))stop();};
  button.onclick=stop;window.addEventListener('keydown',key);
 
- return ()=>{if(button.isConnected)orbit.apply();};
+ return ()=>{
+   if(!button.isConnected)return;
+   orbit.apply();
+   return rec.id==='apostles'?orbit.state.distance:0;
+ };
 }

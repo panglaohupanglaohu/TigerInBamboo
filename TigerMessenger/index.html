@@ -1879,7 +1879,7 @@ body:not(.campaign-ui) :is(#viking-boarding-hud,#dragon-morale-hud,.campaign-wav
           // localhost keeps source iteration unless ?bundle is asked for.
           const localHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
           const release = !localHost || new URLSearchParams(location.search).has("bundle");
-          const entry = release ? "./runtime/game-c39a2eb1ceb6.js" : "./src/main.js?v=authoring-entry-mountain-r58-gait2";
+          const entry = release ? "./runtime/game-b2e27dc9d136.js" : "./src/main.js?v=authoring-entry-mountain-r58-gait2";
           console.info("[TigerMessenger] entry:", entry);
           await import(entry);
           pendingStartButton.removeEventListener('click', rememberStart);

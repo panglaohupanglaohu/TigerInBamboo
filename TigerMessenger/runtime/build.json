@@ -1,8 +1,8 @@
 {
-  "file": "game-c39a2eb1ceb6.js",
-  "sha256": "c39a2eb1ceb6692f07ddfaa305921c6702610cd4bfead227c2c44c0b112cad03",
-  "bytes": 8216336,
-  "sourceModules": 1169,
+  "file": "game-b2e27dc9d136.js",
+  "sha256": "b2e27dc9d136d78c9bc89433f9faf6a92cd853978ffee5175d2b2525646b4ab5",
+  "bytes": 8674572,
+  "sourceModules": 1184,
   "externalImports": [
     "three",
     "three/addons/utils/BufferGeometryUtils.js",
@@ -17,9 +17,9 @@
     "src/world/morrisPrincess.js",
     "src/quest/memoryBridge.js",
     "src/story/storyboardLevelPanel.js",
-    "src/world/morrisPrincessAsset.js",
     "src/audio/robotWeaponSamples.js",
     "src/assets/characters/courierBlenderV2.js",
+    "src/world/morrisPrincessAsset.js",
     "src/audio/morrisGardenBgm.js",
     "src/audio/batianBgm.js",
     "runtime/packedData.js",
@@ -91,13 +91,6 @@
       "sha256": "eacac5dbe28fc828439d4f190d8f768cbcaa72a32d13c02b408a79521024ad4d"
     },
     {
-      "source": "src/assets/warshipV6Data.js",
-      "file": "data/e05b91eb22105e65.bin",
-      "rawBytes": 8297917,
-      "bytes": 933577,
-      "sha256": "e05b91eb22105e6595ce78e3da83e7306bd2e8763512c6fde38a6a399bbc5edb"
-    },
-    {
       "source": "assets/models/optimized/gate-of-sighs/gateSiteData.js",
       "file": "data/8fcba95e8cbf6efa.bin",
       "rawBytes": 14310996,
@@ -110,6 +103,13 @@
       "rawBytes": 2749755,
       "bytes": 68583,
       "sha256": "360cec1244ec16611a7e0be18109d8d35d66a7082628561715a8f98837c9cba5"
+    },
+    {
+      "source": "src/assets/warshipV6Data.js",
+      "file": "data/e05b91eb22105e65.bin",
+      "rawBytes": 8297917,
+      "bytes": 933577,
+      "sha256": "e05b91eb22105e6595ce78e3da83e7306bd2e8763512c6fde38a6a399bbc5edb"
     },
     {
       "source": "src/assets/saihojiPineData.js",
@@ -126,13 +126,6 @@
       "sha256": "b8c4345c1684ca7f67418303c5f03e52b34f9c8477f0e961eb1303f0ef72c304"
     },
     {
-      "source": "assets/models/optimized/citadel-processional-parapets/processionalParapets.js",
-      "file": "data/4775f3b91aba3eaf.bin",
-      "rawBytes": 386806,
-      "bytes": 21521,
-      "sha256": "4775f3b91aba3eaffe454dd769417fc633188bcca8de9d52158a881587a4adc6"
-    },
-    {
       "source": "src/assets/claudeCitadelHousesData.js",
       "file": "data/8d6b9669fd33ce58.bin",
       "rawBytes": 313575,
@@ -145,6 +138,13 @@
       "rawBytes": 298082,
       "bytes": 20091,
       "sha256": "514cafeb354d8b8c32c15dcd9f0acb5fce5b37a0ea57b29620b6b17374a8eb1e"
+    },
+    {
+      "source": "assets/models/optimized/citadel-processional-parapets/processionalParapets.js",
+      "file": "data/4775f3b91aba3eaf.bin",
+      "rawBytes": 386806,
+      "bytes": 21521,
+      "sha256": "4775f3b91aba3eaffe454dd769417fc633188bcca8de9d52158a881587a4adc6"
     },
     {
       "source": "assets/models/optimized/citadel-compact-foundations/compactFoundationsR05.js",
@@ -224,62 +224,6 @@
       "sha256": "d88afaf402711902dd5ee3a26a74f0dbc6c63fe167065ba0b5c0e41feeb159a2"
     },
     {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR04.js",
-      "file": "data/8253c460f76f390e.bin",
-      "rawBytes": 346621,
-      "bytes": 34160,
-      "sha256": "8253c460f76f390e000cb91e41ce16dc79cdfaef50b69df9a1d55bd6a9567378"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR06.js",
-      "file": "data/937cccf1c28757e8.bin",
-      "rawBytes": 346665,
-      "bytes": 35124,
-      "sha256": "937cccf1c28757e888984b0add08f2259cb1e7daeafe8320af0c93cf33d2a3f6"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR05.js",
-      "file": "data/a23505084a3bf557.bin",
-      "rawBytes": 346637,
-      "bytes": 35318,
-      "sha256": "a23505084a3bf557a96d3487c837fe57aef1ea58ecb4fbcb4c65a2b2dfd9028b"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR03.js",
-      "file": "data/19d7976c714b9a0a.bin",
-      "rawBytes": 209503,
-      "bytes": 21340,
-      "sha256": "19d7976c714b9a0a0894530bd803b51948a496c7ae6ed6219d9dc6123fdcfe06"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR02.js",
-      "file": "data/bbeb01b823f1c685.bin",
-      "rawBytes": 956838,
-      "bytes": 123233,
-      "sha256": "bbeb01b823f1c685dea09a2a4a45b04dec99b2ef96fb8fa40ab8100c78242300"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR07.js",
-      "file": "data/74ad45838c8c7158.bin",
-      "rawBytes": 3064087,
-      "bytes": 273878,
-      "sha256": "74ad45838c8c71584a6c40b027fab1752e3801dd2425957551ca49c7fba08efb"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR08.js",
-      "file": "data/644345405917407a.bin",
-      "rawBytes": 3063751,
-      "bytes": 273047,
-      "sha256": "644345405917407afabb68ff178c87dad21c82b458cad5613b9cec88f41635c1"
-    },
-    {
-      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR09.js",
-      "file": "data/a09b1c83dff30200.bin",
-      "rawBytes": 2876979,
-      "bytes": 257074,
-      "sha256": "a09b1c83dff3020063da136f084c0f0872bc62723598c244d171256951e4f4b2"
-    },
-    {
       "source": "assets/models/optimized/citadel-plaza-retaining/plazaRetainingR04.js",
       "file": "data/93f0ae551d4cb3bd.bin",
       "rawBytes": 6109662,
@@ -292,6 +236,62 @@
       "rawBytes": 13016305,
       "bytes": 1338753,
       "sha256": "d61f6911249234d7d2b2ae698690f84752154974673f7d9c5a80bb2b54545a2e"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR05.js",
+      "file": "data/a23505084a3bf557.bin",
+      "rawBytes": 346637,
+      "bytes": 35318,
+      "sha256": "a23505084a3bf557a96d3487c837fe57aef1ea58ecb4fbcb4c65a2b2dfd9028b"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR04.js",
+      "file": "data/8253c460f76f390e.bin",
+      "rawBytes": 346621,
+      "bytes": 34160,
+      "sha256": "8253c460f76f390e000cb91e41ce16dc79cdfaef50b69df9a1d55bd6a9567378"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR03.js",
+      "file": "data/19d7976c714b9a0a.bin",
+      "rawBytes": 209503,
+      "bytes": 21340,
+      "sha256": "19d7976c714b9a0a0894530bd803b51948a496c7ae6ed6219d9dc6123fdcfe06"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR06.js",
+      "file": "data/937cccf1c28757e8.bin",
+      "rawBytes": 346665,
+      "bytes": 35124,
+      "sha256": "937cccf1c28757e888984b0add08f2259cb1e7daeafe8320af0c93cf33d2a3f6"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR02.js",
+      "file": "data/bbeb01b823f1c685.bin",
+      "rawBytes": 956838,
+      "bytes": 123233,
+      "sha256": "bbeb01b823f1c685dea09a2a4a45b04dec99b2ef96fb8fa40ab8100c78242300"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR09.js",
+      "file": "data/a09b1c83dff30200.bin",
+      "rawBytes": 2876979,
+      "bytes": 257074,
+      "sha256": "a09b1c83dff3020063da136f084c0f0872bc62723598c244d171256951e4f4b2"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR08.js",
+      "file": "data/644345405917407a.bin",
+      "rawBytes": 3063751,
+      "bytes": 273047,
+      "sha256": "644345405917407afabb68ff178c87dad21c82b458cad5613b9cec88f41635c1"
+    },
+    {
+      "source": "assets/models/optimized/citadel-master-terrain/masterTerrainR07.js",
+      "file": "data/74ad45838c8c7158.bin",
+      "rawBytes": 3064087,
+      "bytes": 273878,
+      "sha256": "74ad45838c8c71584a6c40b027fab1752e3801dd2425957551ca49c7fba08efb"
     },
     {
       "source": "assets/models/optimized/citadel-harbor-curtain/harborCurtainR01.js",

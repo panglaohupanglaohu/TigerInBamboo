@@ -41,13 +41,14 @@ try{
  assert.match(status,/整景已保存/);
  checks[id]=await p.evaluate(fn=>eval('('+fn+')')(rea),String(hash));
  }
- await p.goto('http://localhost:8931/TigerMessenger/?autostart=1&timeOfDay=0.5&workshopView=apostles',{waitUntil:'domcontentloaded'});
+ await p.goto('http://localhost:8931/TigerMessenger/?bundle=1&autostart=1&timeOfDay=0.5&workshopView=apostles',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>window.__tm?.workshopScenes&&window.__tmWorkshopLanding,null,{timeout:300000});
  const result=await p.evaluate(fn=>Object.fromEntries([...__tm.workshopScenes].map(([id,s])=>[id,[eval('('+fn+')')(s),s.support(s.landing),s.root.parent===s.owner,s.mesh.geometry.attributes.position.count,s.root.userData.rail]])),String(hash));
  console.log(result);
  for(const [id,values] of Object.entries(result)){
   const rail=values[4];if(rail.clearance)assert.ok(rail.clearance>=rail.width*1.08+4.99,id);
  }
+ await p.waitForTimeout(1000);
  await p.screenshot({path:'TigerMessenger/artifacts/launch-20261226/day31/six-main.png'});
  console.log(await p.evaluate(async()=>{
  const s=__tm.workshopScenes.get('apostles'),m=await import('/TigerMessenger/src/world/parisHills.js');
@@ -66,5 +67,9 @@ try{
   await p.waitForTimeout(600);
   await p.screenshot({path:'TigerMessenger/artifacts/launch-20261226/day31/main-d'+i+'.png'});
  }
+ await p.keyboard.press('Escape');
+ await p.waitForTimeout(600);
+ assert.equal(await p.locator('select[aria-label=巴黎六区定位]').count(),0);
+ console.log('player fog',await p.evaluate(()=>__tm.scene.fog?.density));
  for(const id of ids){assert.equal(result[id][0],checks[id],id);assert.ok(result[id][1]>0&&result[id][2]);}
 }finally{await browser.close()}

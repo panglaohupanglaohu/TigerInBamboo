@@ -1,6 +1,6 @@
 import {PALETTES} from '../src/core/palette.js';
 import assert from 'node:assert/strict';
-import {GRIDS} from '../src/core/builderGrids.js';
+import {GRIDS,PARIS_GRIDS} from '../src/core/builderGrids.js';
 import {decorateCells} from '../src/core/spatial.js';
 import {World} from '../src/core/world.js';
 import {sharedRelax} from '../src/core/sharedRelax.js';
@@ -12,10 +12,19 @@ import chart from '../src/terrain/parisChart.js';
 import {parisRoutes} from '../src/terrain/parisRoutes.js';
 import {WorldMesh} from '../src/world/worldmesh.js';
 import {terrainCollider} from '../src/terrain/terrain-collide.js';
-for(const def of Object.values(GRIDS)){
+const originalArea=chart.rows.reduce((sum,row,z)=>sum+Array.from(row).filter((h,x)=>h>0&&Math.abs(z-75-chart.banks[x])>=7.1).length,0);
+for(const def of Object.values({...GRIDS,...PARIS_GRIDS})){
  const grid=decorateCells(def.build());sharedRelax(grid)(.82);
  const w=new World(grid);w.palette=PALETTES.town;mixStyles(w);
  WFCLandBuilder(w,{plan:'paris'});
+ const land=w.cells.filter(c=>w.ground(c));
+ const area=land.reduce((total,c)=>total+Math.abs(c.pts.reduce((a,p,i)=>{
+   const q=c.pts[(i+1)%c.n];return a+p.x*q.z-p.z*q.x;
+ },0))/2,0)*w.parisSite.scale**2;
+ const free=land.filter(c=>!w.parisSite.cells[c.id].locked).length;
+ assert.ok(Math.abs(area/originalArea-1)<.01);
+ if(def===PARIS_GRIDS.parisQuad)assert.ok(free>=2100);
+ console.log(def.name,{originalArea,area,land:land.length,free});
  WFCPlantBuilder(w,{seed:11});
  settleLand(w,'apostles',11,true);
  const copy=new World(grid);decodeWorkshop(encodeWorkshop(w,'terrain',{palette:true}),copy);

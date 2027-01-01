@@ -17,16 +17,18 @@ export function parisRoutes(w){
    const height=(u,v)=>ground(u/scale,-v/scale);
    const h0=height(a,b)??.5,h1=height(c,d)??.5;
    if(bridge)decks.push({a,b,c,d,width,length,h0,h1});
+   const lanes=bridge?1:Math.ceil(width/.55);
    let prev;
    for(let i=0;i<=count;i++){
     const u=a+(c-a)*i/count,v=b+(d-b)*i/count;
     const h=ground(u/scale,-v/scale);
     if(h==null&&!bridge){prev=null;continue;}
-    const row=[-1,1].map(k=>{
+    const row=Array.from({length:lanes+1},(_,j)=>{
+     const k=2*j/lanes-1;
      const x=(u+dx*k)/scale,z=-(v+dz*k)/scale;
      return [x,bridge?h0+(h1-h0)*i/count+.027:(ground(x,z)??h)+.015,z];
     });
-    if(prev)for(const p of [prev[0],row[0],row[1],prev[0],row[1],prev[1]]){
+    if(prev)for(let j=0;j<lanes;j++)for(const p of [prev[j],row[j],row[j+1],prev[j],row[j+1],prev[j+1]]){
       positions.push(...p);colors.push(tint.r,tint.g,tint.b);
     }
     prev=row;

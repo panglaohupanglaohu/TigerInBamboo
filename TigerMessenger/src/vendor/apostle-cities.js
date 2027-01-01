@@ -140,6 +140,7 @@ function parisRoutes(w) {
     const height = (u, v) => ground(u / scale, -v / scale);
     const h0 = height(a, b) ?? 0.5, h1 = height(c, d) ?? 0.5;
     if (bridge2) decks.push({ a, b, c, d, width, length, h0, h1 });
+    const lanes = bridge2 ? 1 : Math.ceil(width / 0.55);
     let prev;
     for (let i = 0; i <= count; i++) {
       const u = a + (c - a) * i / count, v = b + (d - b) * i / count;
@@ -148,11 +149,12 @@ function parisRoutes(w) {
         prev = null;
         continue;
       }
-      const row = [-1, 1].map((k) => {
+      const row = Array.from({ length: lanes + 1 }, (_, j) => {
+        const k = 2 * j / lanes - 1;
         const x = (u + dx * k) / scale, z = -(v + dz * k) / scale;
         return [x, bridge2 ? h0 + (h1 - h0) * i / count + 0.027 : (ground(x, z) ?? h) + 0.015, z];
       });
-      if (prev) for (const p of [prev[0], row[0], row[1], prev[0], row[1], prev[1]]) {
+      if (prev) for (let j = 0; j < lanes; j++) for (const p of [prev[j], row[j], row[j + 1], prev[j], row[j + 1], prev[j + 1]]) {
         positions.push(...p);
         colors.push(tint.r, tint.g, tint.b);
       }
@@ -2640,6 +2642,69 @@ function buildTerrain(w, world, { L, shape = null }) {
   };
 }
 
+// ../townscaper-web/REACodeRefactoring/src/terrain/parisSite.js
+var half = 82;
+var districts = parisChart_default.districts.map(([, name, a, b]) => [name, a / half, -b / half]);
+var chartScale = (w) => half / (0.73 * Math.max(...w.cells.map((c) => Math.hypot(c.cx, c.cz))));
+function coverage(a, b) {
+  const i = Math.floor(a) + 98, j = Math.floor(b) + 75;
+  const u = a - Math.floor(a), v = b - Math.floor(b);
+  const sample = (x, z) => parisChart_default.rows[z]?.[x] > 0 ? 1 : 0;
+  const row = (z) => sample(i, z) * (1 - u) + sample(i + 1, z) * u;
+  const bank = (parisChart_default.banks[i] ?? 0) * (1 - u) + (parisChart_default.banks[i + 1] ?? 0) * u;
+  return Math.min(row(j) * (1 - v) + row(j + 1) * v - 0.5, Math.abs(b - bank) - 7.1);
+}
+function fitShore(world, curve, pinned, X, Z, base, maxShift) {
+  const { cells, scale } = world.parisSite;
+  for (const id of curve) {
+    if (pinned[id]) continue;
+    const ids = world.grid.vertexCells.get(id);
+    if (!ids || ids.some((i) => cells[i].water !== !world.ground(world.cells[i]))) continue;
+    const land = ids.filter((i) => !cells[i].water);
+    if (!land.length || land.length === ids.length) continue;
+    const k = base + id, x = X[k], z = Z[k];
+    let dx = 0, dz = 0;
+    for (const i of ids) {
+      const c = world.cells[i], sign = cells[i].water ? -1 : 1;
+      dx += sign * (c.cx - x);
+      dz += sign * (c.cz - z);
+    }
+    const length = Math.hypot(dx, dz);
+    if (length < 1e-6) continue;
+    dx /= length;
+    dz /= length;
+    const at = (t) => coverage((x + dx * t) * scale, -(z + dz * t) * scale);
+    let lo = -maxShift, hi = maxShift;
+    if (at(lo) > 0 || at(hi) < 0) continue;
+    for (let n = 0; n < 9; n++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid) > 0) hi = mid;
+      else lo = mid;
+    }
+    X[k] += dx * (lo + hi) / 2;
+    Z[k] += dz * (lo + hi) / 2;
+  }
+}
+function siteAt(a, b) {
+  const x = Math.round(a) + 98, z = Math.round(b) + 75;
+  const bank = parisChart_default.banks[x] ?? 0;
+  const channel = Math.abs(b - bank) < 7.1;
+  const rail = parisChart_default.rail.some(([u, v]) => Math.abs(a - u) < 6 && (a - u) ** 2 + (b - v) ** 2 < 36);
+  const approach = parisChart_default.bridges.some((u) => Math.abs(u - a) < 3.6 && Math.abs(b - bank) < 11);
+  const spring = parisChart_default.spring.some(([x2, z2, r]) => Math.abs(b - z2) < 1 && Math.abs(a - x2) < r + 2);
+  const road = parisChart_default.roads.some(([u, v, s, t, w]) => {
+    const dx = s - u, dz = t - v;
+    const f = Math.min(1, Math.max(0, ((a - u) * dx + (b - v) * dz) / (dx * dx + dz * dz)));
+    return (a - u - f * dx) ** 2 + (b - v - f * dz) ** 2 < (w / 2 + 1.6) ** 2;
+  });
+  const height = (parisChart_default.rows[z]?.[x] ?? 0) / 10;
+  return { height, water: channel || !height, locked: spring || rail || channel || approach || road };
+}
+function bindParis(w) {
+  const scale = chartScale(w);
+  w.parisSite = { scale, cells: w.cells.map((c) => siteAt(c.cx * scale, -c.cz * scale)) };
+}
+
 // ../townscaper-web/REACodeRefactoring/src/core/deformation-guard.js
 function guardDeformation(cells, bx, bz, x, z, offset = 0, { minAreaRatio = 0.3, minEdgeRatio = 0.35, minFanRatio = 0.2 } = {}) {
   if (![minAreaRatio, minEdgeRatio, minFanRatio].every((v) => Number.isFinite(v) && v >= 0 && v <= 1)) throw new RangeError("deformation ratios 0..1");
@@ -2792,7 +2857,7 @@ function shapeTerrain(world, opts = {}) {
   }
   let h = 2166136261 >>> 0;
   for (let i = 0; i < world.solid.length; i++) h = Math.imul(h ^ world.solid[i] * 65536 + world.rock[i], 16777619) >>> 0;
-  const key = h + "|" + world.grid.relaxation?.strength + "|" + !!world.relaxedLand + "|" + JSON.stringify(opts);
+  const key = h + "|" + !!world.parisSite + "|" + world.grid.relaxation?.strength + "|" + !!world.relaxedLand + "|" + JSON.stringify(opts);
   const last = lastResult.get(world);
   if (last && last.key === key) {
     last.api.ms = +(performance.now() - t0).toFixed(1);
@@ -3222,6 +3287,7 @@ function shapeTerrain(world, opts = {}) {
         Z[base + active[j]] = az[j];
       }
     }
+    if (s <= 1 && world.parisSite) fitShore(world, curve, pinned, X, Z, base, o.maxShift);
     for (const list of [curve, matCurve, active]) for (const v of list) {
       const dx = X[base + v] - BX[v], dz = Z[base + v] - BZ[v];
       const d = Math.hypot(dx, dz);
@@ -10021,30 +10087,6 @@ function parcelGrid(kind) {
   return finish();
 }
 
-// ../townscaper-web/REACodeRefactoring/src/terrain/parisSite.js
-var half = 82;
-var districts = parisChart_default.districts.map(([, name, a, b]) => [name, a / half, -b / half]);
-var chartScale = (w) => half / (0.73 * Math.max(...w.cells.map((c) => Math.hypot(c.cx, c.cz))));
-function siteAt(a, b) {
-  const x = Math.round(a) + 98, z = Math.round(b) + 75;
-  const bank = parisChart_default.banks[x] ?? 0;
-  const channel = Math.abs(b - bank) < 7.1;
-  const rail = parisChart_default.rail.some(([u, v]) => Math.abs(a - u) < 6 && (a - u) ** 2 + (b - v) ** 2 < 36);
-  const approach = parisChart_default.bridges.some((u) => Math.abs(u - a) < 3.6 && Math.abs(b - bank) < 11);
-  const spring = parisChart_default.spring.some(([x2, z2, r]) => Math.abs(b - z2) < 1 && Math.abs(a - x2) < r + 2);
-  const road = parisChart_default.roads.some(([u, v, s, t, w]) => {
-    const dx = s - u, dz = t - v;
-    const f = Math.min(1, Math.max(0, ((a - u) * dx + (b - v) * dz) / (dx * dx + dz * dz)));
-    return (a - u - f * dx) ** 2 + (b - v - f * dz) ** 2 < (w / 2 + 1.6) ** 2;
-  });
-  const height = (parisChart_default.rows[z]?.[x] ?? 0) / 10;
-  return { height, water: channel || !height, locked: spring || rail || channel || approach || road };
-}
-function bindParis(w) {
-  const scale = chartScale(w);
-  w.parisSite = { scale, cells: w.cells.map((c) => siteAt(c.cx * scale, -c.cz * scale)) };
-}
-
 // ../townscaper-web/REACodeRefactoring/src/terrain/WFCLandBuilder.js
 var profiles = {
   lagoon: (x, z, a, d) => Math.min(0.91 - d, Math.hypot(x * 1.2, z + 0.05) - 0.41),
@@ -11076,6 +11118,10 @@ var GRIDS = {
   quad: { name: "\u56DB\u8FB9\u5F62", note: "Townscaper", build: () => buildQuadGrid({ radius: 14, hexSize: 1, relaxPasses: 0 }), radius: 14 },
   mixed: { name: "\u4E09\u89D2 + \u65B9\u683C", note: "\u7B2C\u4E09\u4E2A\u9879\u76EE", build: () => buildMixedGrid({ radius: 22, hexSize: 0.62, relaxPasses: 0 }), radius: 22 }
 };
+var PARIS_GRIDS = {
+  parisQuad: { name: "\u5DF4\u9ECE\u5927\u56FE \xB7 \u56DB\u8FB9\u5F62", radius: 21, build: () => buildQuadGrid({ radius: 21, hexSize: 1, relaxPasses: 0 }) },
+  parisMixed: { name: "\u5DF4\u9ECE\u5927\u56FE \xB7 \u4E09\u89D2 + \u65B9\u683C", radius: 33, build: () => buildMixedGrid({ radius: 33, hexSize: 0.62, relaxPasses: 0 }) }
+};
 
 // ../townscaper-web/REACodeRefactoring/src/core/grid-kinds-c08.js
 var PURE_GRIDS = {
@@ -11399,7 +11445,7 @@ function decodeWorkshop(code, w) {
 
 // ../townscaper-web/REACodeRefactoring/src/build/gamePlan.js
 function restorePlan(plan) {
-  const kind = { ...GRIDS, ...PURE_GRIDS }[plan.gridKind];
+  const kind = { ...GRIDS, ...PARIS_GRIDS, ...PURE_GRIDS }[plan.gridKind];
   if (plan.v !== 1 || !kind?.build || !Number.isFinite(plan.strength) || plan.strength < 0 || plan.strength > 1) throw Error("\u4E0D\u652F\u6301\u6B64\u65B9\u6848");
   const base = kind.build();
   const grid = decorateCells(plan.gems ? sprinkleGems(base, { count: Math.min(12, plan.gems), seed: plan.seed }) : base);
