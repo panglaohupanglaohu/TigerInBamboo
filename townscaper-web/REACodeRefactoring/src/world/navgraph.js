@@ -44,6 +44,10 @@ export function buildNav(world, { start = null, underArches = null, metric = nul
   }
 
   // 河：离河口（接水的河格）的步数，用来判断顺流 / 逆流
+  // Relaxed bare ground already has a walkable continuous surface.
+  const ramp=(a,b)=>world.relaxedLand && world.softTops &&
+    Math.abs(hgt[a.id]-hgt[b.id])===1 &&
+    world.ground(a)===hgt[a.id] && world.ground(b)===hgt[b.id];
   const river = world.river, rd = new Int32Array(n).fill(-1);
   const q = [];
   for (const c of cells) if (river[c.id] && c.edgeNeighbors.some((id) => id >= 0 && world.top(cells[id]) === 0)) { rd[c.id] = 0; q.push(c); }
@@ -71,7 +75,7 @@ export function buildNav(world, { start = null, underArches = null, metric = nul
   const dist = metric ?? ((a, b) => Math.hypot(a.cx - b.cx, a.cz - b.cz));
   const edgeCost = (a, b) => {
     if (!walk[a.id] || !walk[b.id] || !a.edgeNeighbors.includes(b.id) || Math.abs(hgt[a.id] - hgt[b.id]) > MAX_STEP) return Infinity;
-    const slope = slopeStep > 0 && hgt[a.id] !== hgt[b.id] && Math.abs(hgt[a.id] - hgt[b.id]) <= slopeStep;
+    const slope = ramp(a,b) || slopeStep > 0 && hgt[a.id] !== hgt[b.id] && Math.abs(hgt[a.id] - hgt[b.id]) <= slopeStep;
     if (hgt[a.id] !== hgt[b.id] && !slope && !stairSet.has(a.id + '>' + b.id) && !(river[a.id] && river[b.id])) return Infinity;
     let k = hgt[a.id] !== hgt[b.id] ? (slope ? SLOPE_COST : STAIR_COST) : 1;
     if (river[a.id] && river[b.id]) k = riverDirection(a, b) > 0 ? RIVER_DOWN : RIVER_UP;
@@ -105,7 +109,7 @@ export function buildNav(world, { start = null, underArches = null, metric = nul
       const bid = a.edgeNeighbors[i];
       if (bid < 0 || !walk[bid] || region[bid] <= region[a.id]) continue;
       const dh = hgt[bid] - hgt[a.id];
-      if (Math.abs(dh) > MAX_STEP) continue;
+      if (Math.abs(dh) > MAX_STEP || (world.relaxedLand && Math.abs(dh)>1 && world.ground(a)===hgt[a.id] && world.ground(cells[bid])===hgt[bid])) continue;
       const b = cells[bid], ra = regions[region[a.id]], rb = regions[region[bid]];
       const mx = (ra.cx + rb.cx) / 2 - (a.cx + b.cx) / 2, mz = (ra.cz + rb.cz) / 2 - (a.cz + b.cz) / 2;
       const score = mx * mx + mz * mz;
@@ -116,7 +120,7 @@ export function buildNav(world, { start = null, underArches = null, metric = nul
   }
   const stairs = [], stairSet = new Set();
   for (const e of edges.values()) {
-    if (!e.dh || (river[e.cellA.id] && river[e.cellB.id])) continue;
+    if (!e.dh || ramp(e.cellA,e.cellB) || (river[e.cellA.id] && river[e.cellB.id])) continue;
     const low = e.dh > 0 ? e.cellA : e.cellB, high = e.dh > 0 ? e.cellB : e.cellA;
     stairs.push({ low, high, edge: low.edgeNeighbors.indexOf(high.id), rise: Math.abs(e.dh) });
     stairSet.add(low.id + '>' + high.id); stairSet.add(high.id + '>' + low.id);

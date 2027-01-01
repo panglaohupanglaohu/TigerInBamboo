@@ -52,6 +52,10 @@ export function syncDragonRig(stage, u) {
   if (!rig?.mounted) { r.rotation.set(u.dead ? Math.PI / 2 : 0, u.face || 0, 0, 'YXZ'); return; }
   const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0.001, now - (rig.t || now))); rig.t = now;
   if (rig.x != null) { const v = Math.hypot(u.x - rig.x, u.z - rig.z) / dt; rig.speed += (v - rig.speed) * Math.min(1, dt * 6); }
+  // Smooth individual stair risers, but snap on spawn or teleport.
+  if(rig.x!=null && !u.fall && !u.onBoat && Math.hypot(u.x-rig.x,u.z-rig.z)*stage.scale<1)
+    r.position.y=THREE.MathUtils.damp(rig.lastY,r.position.y,14,dt);
+  rig.lastY=r.position.y;
   rig.x = u.x; rig.z = u.z;
   // 到位后朝向取整队朝向（u.tmFaceHold），行进中取行进方向
   const want = rig.speed < 0.06 && Number.isFinite(u.tmFaceHold) ? u.tmFaceHold : (u.face || 0);
@@ -63,9 +67,11 @@ export function syncDragonRig(stage, u) {
   if (!u.dead && !afloat) {
     if ((u.cd ?? 0) > (rig.cdPrev ?? 0)) rig.recoil = 1;          // 出手（放箭 / 挥击）→ 上身前倾顿一下
     rig.cdPrev = u.cd ?? 0;
+    c.rider.rotation.x -= rig.kick || 0;
     animateDragonCavalry(r, Math.min(1, rig.speed / 0.85), dt, now);
     rig.recoil = Math.max(0, (rig.recoil || 0) - dt * 4);
-    c.rider.rotation.x += rig.recoil * 0.2;
+    rig.kick = rig.recoil * 0.2;
+    c.rider.rotation.x += rig.kick;
   }
 }
 

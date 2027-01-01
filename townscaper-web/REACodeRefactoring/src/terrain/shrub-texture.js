@@ -1,3 +1,4 @@
+import {shrubBank} from '../life/shrubPalette.js';
 // 纯纹理灌木（1707490932017279035 / 1707497006640365880，2023-09-28）。
 //
 // README 原文（先读原文再学）：
@@ -68,9 +69,7 @@ vec3 shrubApply(vec3 base, float e, vec3 w) {
 }
 `;
 // 第 60 轮：原片带宽占崖高 8–12% 且每层台地都压一条；0.36 + 纯乘 cover 渲出来只是一条发丝状淡粉线。
-// width 0.36→0.50、coverage 0.62→0.50（门控更松），并把颜色往饱和橙推（#e8876a→#e2723f）。
-// 第 66 轮：ragged 0.15→0.22——大瓣（×1.6）要吃满约 5% 格宽、齿（×0.55）约 2–3px，0.15 时齿只有 1px 看不见。
-export const SHRUB_DEFAULT_STYLE = Object.freeze({ width: 0.50, ragged: 0.22, shadow: 1, coverage: 0.50, color: '#e2723f', tooth: 46 });
+export const SHRUB_DEFAULT_STYLE = Object.freeze({ width: 0.50, ragged: 0.22, shadow: 1, coverage: 0.50, color: shrubBank[0], tooth: 46 });
 /** 第 72 轮：外缘齿距（每单位齿数）。46 = 第 67 轮按原片量出来的标定值；调大齿更密、调小更疏。
  *  1 格边 ≈0.9 单位，所以 46 个/单位 ≈ 每格边 41 个细扇贝齿，另有 freq 9 的大瓣（≈8 个/格边）。 */
 export const SHRUB_TOOTH = Object.freeze({ min: 6, max: 90, default: 46 });

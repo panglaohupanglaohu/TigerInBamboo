@@ -165,7 +165,7 @@ async function boot() {
         g.rotation.y += dyaw * Math.min(1, dt * 6);
       }
       g.scale.setScalar(cubTargetScale(cfg));
-      const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);
+      const hop = (1 - (g.userData.creekSnow ?? 0)) * Math.abs(Math.sin(time * 6.2)) * 0.05 * (d > cfg.followDistance * 1.5 ? 1.7 : 1);
       g.position.y = smoothCubStand(cub, g, supportHeight(g.position.x, g.position.z), dt) + hop;
       cub._speedCur = speed;
       return;
@@ -315,7 +315,7 @@ async function boot() {
       arc: inPounce ? THREE.MathUtils.clamp(hunt.t, 0, 1) : 0,
       crouch: 0,
     });
-    cub._updatePrints(moving);
+
     cub._updateTailCurl(dt, grove);
 
     // ——— 物理刚体随动：kinematic 速度量限幅 ———
@@ -331,9 +331,10 @@ async function boot() {
 
     // ——— 缩放/贴地/蹦跳：相对母虎 scale.x ———
     g.scale.setScalar(cubTargetScale(cfg));
-    const hop = Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);
+    const hop = (1 - (g.userData.creekSnow ?? 0)) * Math.abs(Math.sin(time * 6.2)) * 0.05 * (dToMother > cfg.followDistance * 1.5 ? 1.7 : 1);
     g.position.y = smoothCubStand(cub, g, supportHeight(g.position.x, g.position.z), dt) + hop + pounceArcY;
 
+    cub._updatePrints(moving); // 先确定本帧足底与腾空高度，再落印
     // ——— NaN 兜底 ———
     if (!Number.isFinite(g.position.x + g.position.y + g.position.z)) {
       const rx = tp.x + 0.75, rz = tp.z + 1.15;
@@ -482,6 +483,7 @@ async function boot() {
   const birds = new SongBirds(scene, grove, env._allStones);
   window.__dbg.birds = birds;
   director.birds = birds;
+  director.rabbit = rabbit;
   birds.sfx=sfx; birds.bgm=bgm;
   document.getElementById("camera-presets")?.addEventListener("click", () => {
     engineHud.compact(["birds","pine","plum","scroll"].includes(director.preset));
@@ -492,8 +494,13 @@ async function boot() {
     director.scrollIndex=((director.scrollIndex??-1)+1)%scrollViews.length;
     scrollButton.textContent="三友百禽 · "+scrollViews[director.scrollIndex]+" ›";
   });
-  if(new URLSearchParams(location.search).get("portrait")==="family"){
-    director.familyPortrait={grove, rocks:env.rockObstacles??[]};
+  const preset=new URLSearchParams(location.search).get("preset");
+  if (["stream","panorama"].includes(preset)) document.querySelector(`[data-preset="${preset}"]`)?.click();
+  if (["rabbit","pheasant"].includes(preset)) director.set(preset);
+  const portrait=new URLSearchParams(location.search).get("portrait");
+  if(["family","mother","cub"].includes(portrait)){
+    if(portrait==="family") director.familyPortrait={grove, rocks:env.rockObstacles??[]};
+    else director.facePortrait=portrait==="cub" ? cub : tiger;
     document.querySelector('[data-preset="follow"]')?.click();
   }
   const scrollNumber=Number(new URLSearchParams(location.search).get("scroll"));
@@ -558,6 +565,9 @@ async function boot() {
     env.update(dt);
     // 可猎之物由引擎按食性与保种线给出（锦鸡或溪鱼）
     tiger.pheasants = engine.preyList();
+    // Same snow field for winter coat, gait and paw marks on both animals.
+    tiger.entity.userData.creekSnow = engine.atmo.snowCover;
+    if (cub) cub.entity.userData.creekSnow = engine.atmo.snowCover;
     tiger.huntArmed = !!config.hunt?.enabled;
     tiger.update(dt, time, grove, rabbit);
     // 虎足触水：四只脚各自落入溪涧时，在该接触点触发一道外扩涟漪（绕石自动衍射）

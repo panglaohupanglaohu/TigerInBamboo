@@ -1,0 +1,23 @@
+export function seedMorrisQuays(world,allowed){
+if(world.solid.some(Boolean))return{seed:0,shapes:[],count:0,skipped:true};
+const cells=world.grid.cells,byId=new Map(cells.map(c=>[c.id,c]));
+const lake=cells.filter(c=>Math.hypot(c.cx,c.cz)<=16);
+let best=null;
+for(const seed of[11,23,37]){
+ const r=WFCBuildingBuilder({recipe:'morris',seed,plots:[[-6,0],[6,0]],grid:world.grid,allowed});
+ if(!r||!r.columns?.length)continue;
+ const shapes=[...new Set(r.shapes||[])],cols=r.columns;
+ const used=new Set(cols.map(c=>c.cell)),water=lake.filter(c=>!used.has(c.id)).length;
+ const adj=new Set(cols.map(c=>c.cell+'|'+(byId.get(c.cell)?.cx??0)));
+ let conn=0;for(const c of cols){const p=byId.get(c.cell);if(!p)continue;for(const d of[[1,0],[-1,0],[0,1],[0,-1]])if(used.has(cells.find(x=>x.cx===p.cx+d[0]&&x.cz===p.cz+d[1])?.id))conn++;}
+ const score=(shapes.includes(3)&&shapes.includes(4)&&shapes.includes(6)?100:0)+conn+water*2+new Set(cols.map(c=>c.color)).size*5+new Set(cols.map(c=>c.level)).size*5+cols.length;
+ if(!best||score>best.score)best={score,seed,shapes,columns:cols};
+}
+if(!best)return{seed:0,shapes:[],count:0};
+for(const c of best.columns){
+ if(c.gate){world.fill(c.cell,1);world.setSolid(c.cell,3,true);}
+ else world.fill(c.cell,c.level);
+ world.color[c.cell]=c.color;
+}
+return{seed:best.seed,shapes:best.shapes,count:best.columns.length};
+}

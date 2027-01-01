@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "export function sampleSwampWalkGround(zone, position) {\n  return sampleSwampAuthoredGround(zone, position) ?? sampleSwampStairGround(zone, position);\n}",
+        "reasoning_content": "仅输出一个最小 JS 函数 sampleSwampWalkGround(zone,position)，export。实测同射线有上层步道和下层石阶，垂距0.6到5.17。现有 sampleSwampAuthoredGround... 返回脚上0.35以内和脚下3.5以内最高可踏表面，排除头顶。sampleSwampStairGround 仍可兜底石阶落差7.5，必须保留。替换原 stair ?? authored 的优先级，复用已有函数，不能改高度阈值，不要解释。\n\nNeed output only one minimal JS function export.\n\nWe need infer logic: authored first? But stair fallback? Original stair ?? authored priority replace. So authored ?? stair ? But need consider? Authored returns within 0.35 above and 3.5 below highest. Stair fallback drop 7.5.\n\nProbably: return sampleSwampAuthoredGround(zone,position) ?? sampleSwampStairGround(zone,position);\n\nBut maybe need ??? If authored returns upper walkway when player on lower stairs? Wait authored limited to 3.5 below, so if vertical distance 0.6 to 5.17, some >3.5 would not return upper? Hmm.\n\nMaybe need try authored, if null then stair. That preserves.\n\nMinimal function.\n\nOutput only that.\n\n"
+      }
+    }
+  ],
+  "created": 1798299944,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 329,
+    "prompt_tokens": 292,
+    "total_tokens": 621,
+    "prompt_tokens_details": {
+      "cached_tokens": 145
+    }
+  },
+  "id": "chatcmpl-MUKp4hTK4KCaBQHTqYsgDIvKjti5GphH",
+  "timings": {
+    "cache_n": 145,
+    "prompt_n": 147,
+    "prompt_ms": 605.188,
+    "prompt_per_token_ms": 4.116925170068027,
+    "prompt_per_second": 242.89972702697344,
+    "predicted_n": 329,
+    "predicted_ms": 23264.639,
+    "predicted_per_token_ms": 70.92877743902439,
+    "predicted_per_second": 14.098649886636968
+  }
+}

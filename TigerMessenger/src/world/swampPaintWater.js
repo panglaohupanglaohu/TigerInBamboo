@@ -9,7 +9,7 @@ import {makeSwampFloorSampler} from './swampTreeRoots.js';
 // ?swampPaintWater=0 关闭（整套恢复旧色）。
 export const SWAMP_PAINT_WATER = Object.freeze({
   // 第 4 轮：最终 paint 与整体 palette 共用岩色，水面保留原波纹 hook 身份。
-  surface: '#26b6bd', surfaceShallow: '#65c9b3', surfaceDeep: '#168ca3', surfaceOpacity: .29,
+  surface: '#26b6bd', surfaceShallow: '#90cdbd', surfaceDeep: '#4399aa', surfaceOpacity: .45,
   volumeTop: '#60b5b0', volumeDeep: '#326b86', volumeOpacity: .07,
   floor: '#66ada6',                                   // 湖底青绿沙（保留原三档明暗面）
   deepWall: '#40828c', shallowWall: '#82b8ab',        // 水下坑壁：被水染成青绿，越深越沉

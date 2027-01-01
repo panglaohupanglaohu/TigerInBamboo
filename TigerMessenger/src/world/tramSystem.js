@@ -1012,6 +1012,26 @@ export function buildChristchurchTramSystem(scene, R = PLANET_RADIUS, opts = {})
   const inOpenCitadelCoast = u => !!installedTransit && u >= replacementInterval[0] && u <= openCoastEnd;
   // Raised bookshop island (?bookshopRaise=1): lift the finished lanes in place, keeping progress u.
   const curve=liftBookshopRailCurve(railStartup.curves.center,R),redCurve=liftBookshopRailCurve(railStartup.curves.red,R),blueCurve=liftBookshopRailCurve(railStartup.curves.blue,R);
+  // Keep station progress and the citadel splice unchanged. Only the sampled
+  // radial elevation changes, shared by both cars, rails, deck and piers.
+  if(new URLSearchParams(globalThis.location?.search).get('paris')!=='0'){
+    const axis=new THREE.Vector3(58.4,41.81,-153.53).normalize();
+    for(const lane of new Set([curve,redCurve,blueCurve])){
+      const sample=lane.getPointAt,tangent=lane.getTangentAt;
+      lane.getPointAt=function(u,out){
+        const p=sample.call(this,u,out),r=p.length(),distance=axis.angleTo(p)*R;
+        if(distance<82&&r>R+4.95)p.setLength(THREE.MathUtils.lerp(R+4.95,r,THREE.MathUtils.smoothstep(distance,43,82)));
+        return p;
+      };
+      const a=new THREE.Vector3(),b=new THREE.Vector3();
+      lane.getTangentAt=function(u,out=new THREE.Vector3()){
+        if(axis.angleTo(this.getPointAt(u,a))*R>=82)return tangent.call(this,u,out);
+        this.getPointAt(Math.max(0,u-.0001),a);
+        this.getPointAt(Math.min(1,u+.0001),b);
+        return out.subVectors(b,a).normalize();
+      };
+    }
+  }
   const trackLen = curve.getLength();
   group.userData.citadelRailStartup = railStartup.report;
   // Planned lane centre-lines in group-local space. External passes (e.g. the bookshop

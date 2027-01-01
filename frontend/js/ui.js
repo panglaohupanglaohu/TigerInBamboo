@@ -57,6 +57,20 @@ export class CameraDirector {
         const cub = tiger._familyCub?.group ?? null;
         look.copy(tiger.group.position);
         if (cub) look.add(cub.position).multiplyScalar(0.5);
+        const eyes=this.facePortrait?.entity.userData.tigerV3?.eyes?.userData.eyes;
+        if(eyes?.length===2){
+          const [{mesh:a},{mesh:b}]=eyes;
+          a.getWorldPosition(look);
+          b.getWorldPosition(desired);
+          const span=look.distanceTo(desired);
+          const forward=a.getWorldDirection(new THREE.Vector3()).add(b.getWorldDirection(new THREE.Vector3())).normalize();
+          const up=forward.clone().cross(new THREE.Vector3().subVectors(look,desired)).normalize();
+          look.lerp(desired,.5).addScaledVector(up,-.32*span);
+          desired.copy(look).addScaledVector(forward,span*Math.max(5.5,7/this.camera.aspect));
+          // Follow the head without a lag between gaze and camera during a turn.
+          if(this._blend===1)this.controls.target.copy(look);
+          break;
+        }
         if (this.familyPortrait) {
           look.y += .86;
           const portrait=this.familyPortrait;
@@ -90,6 +104,12 @@ export class CameraDirector {
         desired.copy(look)
           .addScaledVector(back, cub ? 8.2 : 6.5)
           .add(new THREE.Vector3(cub ? 2.8 : 2.2, cub ? 3.6 : 3.0, 0));
+        break;
+      }
+      case "rabbit": {
+        const p=this.rabbit.group.position;
+        desired.set(p.x+1.7,p.y+.72,p.z+1.95);
+        look.set(p.x,p.y+.26,p.z);
         break;
       }
       case "pheasant": {

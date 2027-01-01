@@ -1,0 +1,1 @@
+{"task":"接缝和反射修复","type":"choice","criteria":{"depth":"深度遮挡","seam":"共享岸高","tone":"颜色衰减"},"items":{"shore":"softCorners遇海格跳过，内侧高差一层被补三角墙","mirror":"倒影沿负Y绘制，沿用主场景深度缓冲","color":"墙色混合一半且指数衰减"}}

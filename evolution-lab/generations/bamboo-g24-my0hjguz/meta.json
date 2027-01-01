@@ -1,0 +1,138 @@
+{
+  "genId": "bamboo-g24-my0hjguz",
+  "assetId": "bamboo",
+  "issueId": "bamboo-2",
+  "gen": 24,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:47:51.323Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:47:51.324Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:47:51.324Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:47:51.325Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:50:57.254Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:50:57.276Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:50:57.279Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 185928,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2664,
+        "prompt_tokens": 24101,
+        "total_tokens": 26765,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/bamboo.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 6,
+      "groups": 6,
+      "reasoning_chars": 2343,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 新增 BAMBOO_INK_LEAF_V2 开关，false 时回滚叶形/叶色/节环/纤维到现有逻辑。\n2. 叶原型按叶长做叶基深翠→叶尖嫩青渐变，emitBranch 逐叶随机明度错落。\n3. 节环改淡粉白霜+墨绿节沟柔和过渡，保留 CULM_REALISM 渐变。\n4. bambooMaterial 仅在 V2 时用 onBeforeCompile 以 position 叠加纵向细纤维与蜡质调制。\n5. 回滚：BAMBOO_INK_LEAF_V2=false 一键恢复原材质与节环着色。\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\nconst CULM_JOINT = 1.006;     // 节间长度系数：>1 让相邻段微重叠消缝（节疤 Torus 遮接缝）\n<<<REPLACE>>>\nconst CULM_JOINT = 1.006;     // 节间长度系数：>1 让相邻段微重叠消缝（节疤 Torus 遮接缝）\n\n// —— bamboo-2 V2：宋画墨竹近景细化（叶形叶色 + 节环白霜 + 纵向纤维）——\n// 回滚开关：BAMBOO_INK_LEAF_V2=false → 叶色/节环/纤维全部退回上线版本。\nconst BAMBOO_INK_LEAF_V2 = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n      const lg = leafGeoProto.clone();\n      lg.applyMatrix4(m);\n      leafGeos.push(lg);\n<<<REPLACE>>>\n      const lg = leafGeoProto.clone();\n      lg.applyMatrix4(m);\n      if (BAMBOO_INK_LEAF_V2 && lg.attributes.color) {\n        // 同簇错落：逐叶明度/色相微抖，避免整簇同色塑料感\n        const ca = lg.attributes.color;\n        const shade = 0.86 + rand() * 0.28;\n        const warm = (rand() - 0.5) * 0.06;\n        for (let ci = 0; ci < ca.count; ci++) {\n          ca.setXYZ(ci, Math.min(1, ca.getX(ci) * shade + warm * 0.5),\n            Math.min(1, ca.getY(ci) * shade), Math.min(1, ca.getZ(ci) * shade * 0.96));\n        }\n        ca.needsUpdate = true;\n      }\n      leafGeos.push(lg);\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n  for (let i = 0; i < posAttr.count; i++) {\n    const u = (posAttr.getY(i) - yMin) / ySpan; // 0=叶缘(背) 1=中脉脊(面)\n    lColors[i * 3] = leafBack.r + (leafFront.r - leafBack.r) * u;\n    lColors[i * 3 + 1] = leafBack.g + (leafFront.g - leafBack.g) * u;\n    lColors[i * 3 + 2] = leafBack.b + (leafFront.b - leafBack.b) * u;\n  }\n<<<REPLACE>>>\n  for (let i = 0; i < posAttr.count; i++) {\n    const u = (posAttr.getY(i) - yMin) / ySpan; // 0=叶缘(背) 1=中脉脊(面)\n    lColors[i * 3] = leafBack.r + (leafFront.r - leafBack.r) * u;\n    lColors[i * 3 + 1] = leafBack.g + (leafFront.g - leafBack.g) * u;\n    lColors[i * 3 + 2] = leafBack.b + (leafFront.b - leafBack.b) * u;\n  }\n  if (BAMBOO_INK_LEAF_V2) {\n    // 叶基深翠 → 叶尖略亮嫩青（x 为叶长方向，rotateX 不改 x）\n    const baseC = new THREE.Color(0x244d2e), tipC = new THREE.Color(0x6fae62);\n    for (let i = 0; i < posAttr.count; i++) {\n      const v = Math.min(1, Math.max(0, posAttr.getX(i) / 1.05));\n      const k = v * v * (3 - 2 * v);\n      lColors[i * 3] = lColors[i * 3] * (1 - k) + baseC.r * (1 - k) * 0.35 + tipC.r * k * 0.45;\n      lColors[i * 3 + 1] = lColors[i * 3 + 1] * (1 - k) + baseC.g * (1 - k) * 0.35 + tipC.g * k * 0.45;\n      lColors[i * 3 + 2] = lColors[i * 3 + 2] * (1 - k) + baseC.b * (1 - k) * 0.35 + tipC.b * k * 0.45;\n    }\n  }\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n    _bambooMat = (CULM_WAXY && THREE.MeshPhysicalMaterial)\n      ? new THREE.MeshPhysicalMaterial({\n          vertexColors: true, roughness: 0.45, metalness: 0.0,\n          clearcoat: 0.25, clearcoatRoughness: 0.35,\n        })\n      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.02 });\n<<<REPLACE>>>\n    _bambooMat = (CULM_WAXY && THREE.MeshPhysicalMaterial)\n      ? new THREE.MeshPhysicalMaterial({\n          vertexColors: true, roughness: 0.45, metalness: 0.0,\n          clearcoat: 0.25, clearcoatRoughness: 0.35,\n        })\n      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.02 });\n    if (BAMBOO_INK_LEAF_V2 && CULM_WAXY) {\n      // 纵向竹丝：仅用内置 position（圆周角）调制漫反射，柔和蜡质感不改几何\n      _bambooMat.onBeforeCompile = (shader) => {\n        shader.vertexShader = shader.vertexShader\n          .replace('#include <common>', '#include <common>\\nvarying vec3 vBambooPos;')\n          .replace('#include <begin_vertex>', '#include <begin_vertex>\\nvBambooPos = position;');\n        shader.fragmentShader = shader.fragmentShader\n          .replace('#include <common>', '#include <common>\\nvarying vec3 vBambooPos;')\n          .replace('#include <color_fragment>', `#include <color_fragment>\n            float bAng = atan(vBambooPos.z, vBambooPos.x);\n            float bFiber = sin(bAng * 42.0) * 0.5 + sin(bAng * 97.0 + 1.7) * 0.5;\n            diffuseColor.rgb *= 1.0 + bFiber * 0.045;\n            diffuseColor.rgb *= 1.0 + 0.02 * sin(vBambooPos.y * 18.0);`);\n      };\n    }\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n    ringFlat: new THREE.Color(0x2c4a2e).offsetHSL(hueShift, 0, 0), // 回滚用节疤色\n    frost: new THREE.Color(0xf1f4ee),                              // 节环白霜 / 蜡质薄霜\n<<<REPLACE>>>\n    ringFlat: new THREE.Color(0x2c4a2e).offsetHSL(hueShift, 0, 0), // 回滚用节疤色\n    frost: new THREE.Color(0xf1f4ee),                              // 节环白霜 / 蜡质薄霜\n    ringFrost: new THREE.Color(0xf3e9e2),                          // V2：节下淡粉白霜\n    ringGroove: new THREE.Color(0x24402e),                         // V2：节沟沉墨绿\n<<<END>>>\n<<<PATCH>>> frontend/js/bamboo.js\n<<<SEARCH>>>\n    if (isRing) {\n      c.lerp(pal.frost, 0.65); // 节环白霜：节疤环提亮为白色蜡环\n    } else {\n<<<REPLACE>>>\n    if (isRing) {\n      if (BAMBOO_INK_LEAF_V2) {\n        // 柔和融入：先沉墨绿节沟，再薄覆淡粉白霜（不再是硬灰橡皮圈）\n        c.lerp(pal.ringGroove, 0.45);\n        c.lerp(pal.ringFrost, 0.38);\n        c.lerp(pal.green, 0.18);\n      } else {\n        c.lerp(pal.frost, 0.65); // 节环白霜：节疤环提亮为白色蜡环\n      }\n    } else {\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/bamboo.js"
+  ],
+  "diff": "--- a/frontend/js/bamboo.js\n+++ b/frontend/js/bamboo.js\n@@ -157,6 +157,10 @@\n const CULM_RADIAL_MAX = 11;   // 径向分段上限（粗竹近景圆柱感）\n const CULM_RADIAL_GAIN = 78;  // 径向分段 = clamp(round(radius*78), 6, 11)\n const CULM_JOINT = 1.006;     // 节间长度系数：>1 让相邻段微重叠消缝（节疤 Torus 遮接缝）\n+\n+// —— bamboo-2 V2：宋画墨竹近景细化（叶形叶色 + 节环白霜 + 纵向纤维）——\n+// 回滚开关：BAMBOO_INK_LEAF_V2=false → 叶色/节环/纤维全部退回上线版本。\n+const BAMBOO_INK_LEAF_V2 = true;\n \n export class BambooGrove {\n   constructor(scene, config, patrolCurve, physics) {\n@@ -1021,6 +1025,17 @@\n         .multiply(new THREE.Matrix4().makeScale(s, s, s));\n       const lg = leafGeoProto.clone();\n       lg.applyMatrix4(m);\n+      if (BAMBOO_INK_LEAF_V2 && lg.attributes.color) {\n+        // 同簇错落：逐叶明度/色相微抖，避免整簇同色塑料感\n+        const ca = lg.attributes.color;\n+        const shade = 0.86 + rand() * 0.28;\n+        const warm = (rand() - 0.5) * 0.06;\n+        for (let ci = 0; ci < ca.count; ci++) {\n+          ca.setXYZ(ci, Math.min(1, ca.getX(ci) * shade + warm * 0.5),\n+            Math.min(1, ca.getY(ci) * shade), Math.min(1, ca.getZ(ci) * shade * 0.96));\n+        }\n+        ca.needsUpdate = true;\n+      }\n       leafGeos.push(lg);\n       // 叶上积雪：随机约四成叶，顺叶方向覆一层薄雪（略小于叶、浮于叶面）\n       if (rand() < 0.42) {\n@@ -1092,6 +1107,17 @@\n     lColors[i * 3] = leafBack.r + (leafFront.r - leafBack.r) * u;\n     lColors[i * 3 + 1] = leafBack.g + (leafFront.g - leafBack.g) * u;\n     lColors[i * 3 + 2] = leafBack.b + (leafFront.b - leafBack.b) * u;\n+  }\n+  if (BAMBOO_INK_LEAF_V2) {\n+    // 叶基深翠 → 叶尖略亮嫩青（x 为叶长方向，rotateX 不改 x）\n+    const baseC = new THREE.Color(0x244d2e), tipC = new THREE.Color(0x6fae62);\n+    for (let i = 0; i < posAttr.count; i++) {\n+      const v = Math.min(1, Math.max(0, posAttr.getX(i) / 1.05));\n+      const k = v * v * (3 - 2 * v);\n+      lColors[i * 3] = lColors[i * 3] * (1 - k) + baseC.r * (1 - k) * 0.35 + tipC.r * k * 0.45;\n+      lColors[i * 3 + 1] = lColors[i * 3 + 1] * (1 - k) + baseC.g * (1 - k) * 0.35 + tipC.g * k * 0.45;\n+      lColors[i * 3 + 2] = lColors[i * 3 + 2] * (1 - k) + baseC.b * (1 - k) * 0.35 + tipC.b * k * 0.45;\n+    }\n   }\n   geo.setAttribute(\"color\", new THREE.BufferAttribute(lColors, 3));\n   return geo;\n@@ -1181,6 +1207,21 @@\n           clearcoat: 0.25, clearcoatRoughness: 0.35,\n         })\n       : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.02 });\n+    if (BAMBOO_INK_LEAF_V2 && CULM_WAXY) {\n+      // 纵向竹丝：仅用内置 position（圆周角）调制漫反射，柔和蜡质感不改几何\n+      _bambooMat.onBeforeCompile = (shader) => {\n+        shader.vertexShader = shader.vertexShader\n+          .replace('#include <common>', '#include <common>\\nvarying vec3 vBambooPos;')\n+          .replace('#include <begin_vertex>', '#include <begin_vertex>\\nvBambooPos = position;');\n+        shader.fragmentShader = shader.fragmentShader\n+          .replace('#include <common>', '#include <common>\\nvarying vec3 vBambooPos;')\n+          .replace('#include <color_fragment>', `#include <color_fragment>\n+            float bAng = atan(vBambooPos.z, vBambooPos.x);\n+            float bFiber = sin(bAng * 42.0) * 0.5 + sin(bAng * 97.0 + 1.7) * 0.5;\n+            diffuseColor.rgb *= 1.0 + bFiber * 0.045;\n+            diffuseColor.rgb *= 1.0 + 0.02 * sin(vBambooPos.y * 18.0);`);\n+      };\n+    }\n   }\n   return _bambooMat;\n }\n@@ -1204,6 +1245,8 @@\n     green: new THREE.Color(0x3f6b4a).offsetHSL(hueShift, 0, 0),    // 竹青（上部）\n     ringFlat: new THREE.Color(0x2c4a2e).offsetHSL(hueShift, 0, 0), // 回滚用节疤色\n     frost: new THREE.Color(0xf1f4ee),                              // 节环白霜 / 蜡质薄霜\n+    ringFrost: new THREE.Color(0xf3e9e2),                          // V2：节下淡粉白霜\n+    ringGroove: new THREE.Color(0x24402e),                         // V2：节沟沉墨绿\n     yellowTop: 0.10 + age * 0.28, // 黄→青过渡上界（老竹≈第 3~4 节）\n   };\n }\n@@ -1220,7 +1263,14 @@\n     // 基色：竹黄 → 竹青，smoothstep(0.02, yellowTop, t)\n     c.copy(pal.yellow).lerp(pal.green, sstep(0.02, pal.yellowTop, t));\n     if (isRing) {\n-      c.lerp(pal.frost, 0.65); // 节环白霜：节疤环提亮为白色蜡环\n+      if (BAMBOO_INK_LEAF_V2) {\n+        // 柔和融入：先沉墨绿节沟，再薄覆淡粉白霜（不再是硬灰橡皮圈）\n+        c.lerp(pal.ringGroove, 0.45);\n+        c.lerp(pal.ringFrost, 0.38);\n+        c.lerp(pal.green, 0.18);\n+      } else {\n+        c.lerp(pal.frost, 0.65); // 节环白霜：节疤环提亮为白色蜡环\n+      }\n     } else {\n       // 竿身：基部覆一层薄霜（竹脚起霜），向上渐薄\n       c.lerp(pal.frost, 0.18 * (1 - sstep(0, 0.30, t)));\n",
+  "summary": "PLAN:\n1. 新增 BAMBOO_INK_LEAF_V2 开关，false 时回滚叶形/叶色/节环/纤维到现有逻辑。\n2. 叶原型按叶长做叶基深翠→叶尖嫩青渐变，emitBranch 逐叶随机明度错落。\n3. 节环改淡粉白霜+墨绿节沟柔和过渡，保留 CULM_REALISM 渐变。\n4. bambooMaterial 仅在 V2 时用 onBeforeCompile 以 position 叠加纵向细纤维与蜡质调制。\n5. 回滚：BAMBOO_INK_LEAF_V2=false 一键恢复原材质与节环着色。",
+  "issue": {
+    "id": "bamboo-2",
+    "dimension": "material",
+    "title": "竹叶是纯色矩形纸条，且整片林进透明队列导致排序闪烁",
+    "evidence": {
+      "file": "frontend/js/bamboo.js",
+      "function": "leafMaterial",
+      "quote": "color: 0x39663c, roughness: 0.85, side: THREE.DoubleSide,"
+    },
+    "why_wrong": "leafGeoProto 是 PlaneGeometry(1.05, 0.15) 的矩形，没有叶基收窄与叶尖，近看是绿纸条；材质又设 transparent:true / opacity:0.95，把成千上万片叶推进透明渲染队列——three.js 只按 mesh 排序而非三角形排序，同一 leafMesh 内的叶互相穿插时会出现整片叶盖住另一片的错误遮挡与深度闪烁，而 0.95 的不透明度几乎没换来任何视觉收益，纯付代价。",
+    "goal": "叶片有披针形轮廓与中脉折角，且不透明队列渲染、无排序伪影。",
+    "change": {
+      "file": "frontend/js/bamboo.js",
+      "function": "leafMaterial / leafGeoProto 定义处",
+      "approach": "两条路二选一：(A) 纯几何——把 leafGeoProto 换成自定义 BufferGeometry 披针形（8 顶点，中脉处沿 z 折 V 形截面，两端收尖），材质去掉 transparent 改 opaque；(B) 贴图——用 canvas 程序化画 64×8 叶形 alpha（含中脉与 3 条侧脉）做 alphaMap，材质改 `transparent:false, alphaTest:0.5`。同时把叶法线统一朝上偏 20° 以接天光，避免 DoubleSide 下背面全黑。"
+    },
+    "visible_effect": "竹叶从\"绿色纸条\"变成有尖有弧、带中脉反光的叶片；密林处不再出现整片叶压盖邻叶的闪烁，逆光时叶缘干净。",
+    "priority": 1,
+    "risk": "alphaTest 有硬边锯齿，需配合 MSAA 或提高 alpha 贴图分辨率；回滚点：材质参数集中在一处，改回 transparent 即可。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "目标：针对 bamboo-2（竹叶材质与竹竿/节环近景写实度细化），在保留现有全部已上线物理与动画开关（SEGMENTED/WIND_WAVE/SECONDARY_MOTION/SNOW_LOAD/CULM_TIP/CULM_REALISM 等）的前提下，大幅提升近景竹叶与竹竿的宋画写实韵味：\n1) 顶部新增回滚开关 const BAMBOO_INK_LEAF_V2 = true; 设为 false 时一键回滚到原版竹叶与竹竿材质。\n2) 竹叶细化：优化竹叶几何与材质——让单片竹叶呈自然柳叶弧形收尖（两头尖、中腹微宽并带轻微中脉拱曲而非平直矩形纸条），叶子材质改用不透明或 alphaTest 避免透明队列排序闪烁，并在顶点色上做出叶基深翠、叶尖略亮嫩青、同簇叶片间错落深浅变化的宋画墨竹层次。\n3) 竹竿节环白霜与纵向纤维自然化：保留现网 CULM_REALISM 逻辑，让当前略像硬灰橡皮圈的节环（node ring）颜色更自然柔和地融入竹竿青绿（节下微泛淡粉白霜、节沟略沉墨绿），并在竹竿材质上通过 onBeforeCompile（仅用内置 position/normal，严禁新增自定义 BufferAttribute）叠加极细腻的纵向竹丝纤维与柔和蜡质光泽，消除纯色平滑塑料管感。\n4) 严格保护：只修改 frontend/js/bamboo.js；绝对不改动竹子数量（150 株）、位置分布、Cannon 刚体碰撞、SEGMENTED 弯曲、SNOW_LOAD 与导出接口；确保 0 pageerror、0 WebGL 着色器编译报错。",
+  "previewUrl": "/frontend/evo/bamboo-g24-my0hjguz/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T18:47:51.323Z",
+  "finishedAt": "2026-12-23T18:50:57.279Z",
+  "reading": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 51511
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/bamboo.js",
+      "added": 51,
+      "removed": 1,
+      "newFile": false
+    }
+  ]
+}

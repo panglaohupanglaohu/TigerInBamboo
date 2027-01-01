@@ -58,7 +58,7 @@ export class MeshWriter {
     this.glow.push(g, g, g);
     const q = this.fieldFrame;
     for (const p of [a, b, c]) this.field.push(q ? p[0]*q[0]+p[2]*q[1] : 0, q ? -p[0]*q[1]+p[2]*q[0] : 0, q ? (q[2] ?? 1) : 0);
-    this.softTri.push(this.soft ? 1 : 0);
+    this.softTri.push(this.soft === 2 ? 2 : this.soft ? 1 : 0);
   }
 
   /** 三个顶点各自的颜色（本地顶面混色；不是投射/手工UV patch）。 */
@@ -77,7 +77,7 @@ export class MeshWriter {
     this.glow.push(g, g, g);
     const q = this.fieldFrame;
     for (const p of [a, b, c]) this.field.push(q ? p[0]*q[0]+p[2]*q[1] : 0, q ? -p[0]*q[1]+p[2]*q[0] : 0, q ? (q[2] ?? 1) : 0);
-    this.softTri.push(this.soft ? 1 : 0);
+    this.softTri.push(this.soft === 2 ? 2 : this.soft ? 1 : 0);
   }
 
   /** 凸多边形（格子的顶面、洞顶）：扇形三角化。 */
@@ -193,9 +193,9 @@ export class MeshWriter {
         let sx = 0, sy = 0, sz = 0;
         for (const b of g) {
           const tb = (b / 3) | 0;
-          if (!soft(tb)) continue;
+          if (soft(tb) !== soft(ta)) continue;
           const d = fn[ta * 3] * fn[tb * 3] + fn[ta * 3 + 1] * fn[tb * 3 + 1] + fn[ta * 3 + 2] * fn[tb * 3 + 2];
-          if (d < cosT) continue;
+          if (soft(ta) !== 2 && d < cosT) continue;
           const wgt = Math.min(fa[tb], 0.5);
           sx += fn[tb * 3] * wgt; sy += fn[tb * 3 + 1] * wgt; sz += fn[tb * 3 + 2] * wgt;
         }

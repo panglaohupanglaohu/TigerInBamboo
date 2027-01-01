@@ -18,10 +18,10 @@ export function createPatrol(scene,targets,lake){
  let reverse=false,turn=0,field,army,recall=false,score,started=false,point,distance,label,playing=false;
  const bar=document.createElement('div');
  bar.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:244;padding:7px;background:#162634df;border-radius:12px;color:#ffdf98;font:14px system-ui;white-space:nowrap';
- bar.innerHTML='<span></span> <button>下一站</button> <button>♫ 战鼓</button> <button>返回 Esc</button>';
- document.body.append(bar);
- const [next,sound,exit]=bar.querySelectorAll('button');
- for(const b of [next,sound,exit])b.style.cssText='font:inherit;color:inherit;background:#334752;border:1px solid #ac9261;border-radius:7px;padding:4px;cursor:pointer';
+ bar.innerHTML='<span></span> <button>下一站</button> <button>♫ 战鼓</button>';
+ bar.hidden=true;
+ const [next,sound]=bar.querySelectorAll('button');
+ for(const b of [next,sound])b.style.cssText='font:inherit;color:inherit;background:#334752;border:1px solid #ac9261;border-radius:7px;padding:4px;cursor:pointer';
  const progress=routeMeter(bar);
  function switchCourse(leg,state={}){
    point=leg;distance=state.distance??0;reverse=state.reverse??false;turn=0;
@@ -44,7 +44,6 @@ export function createPatrol(scene,targets,lake){
    if(!leg){bar.firstChild.textContent='湖面无安全通道 ';return;}
    saved={distance,reverse};switchCourse(leg);
  };
- exit.onclick=()=>globalThis.__tmSetBattleCam(false);
  sound.onclick=()=>{
    playing=!playing;
    if(playing){

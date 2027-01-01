@@ -26,7 +26,7 @@ export function createCargoRide({ player, scene, cargo, trolley, leebai, duke, d
   }
   function onKey(e) {
     if (e.repeat || e.code !== 'KeyF' || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) return;
-    if (state === 'idle' && isMustering() && cargo.visible && !player.riding && player.position.distanceTo(cargoTop()) < 3.2) {
+    if (state === 'idle' && isMustering() && cargo?.visible && !player.riding && player.position.distanceTo(cargoTop()) < 3.2) {
       state = 'hanging'; player.riding = true; player.velocity?.set(0, 0, 0); quayReturn.copy(player.position); cargoWasVisible = true;
       toast('抓住吊货：跟着吊车上李白号'); e.preventDefault(); e.stopImmediatePropagation();
     } else if (state === 'aboard' && !api.departed) {

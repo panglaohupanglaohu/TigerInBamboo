@@ -8,6 +8,7 @@
  *   直达：pipeline.html?relief=old-port#scene（或 ?relief=moss / ?relief=arena）。
  *   用不用这套地形要用户点头：docs/PENDING_USER_DECISIONS.md P-R49-01。
  */
+import { caseById } from './terrain/parity-cases.js?v=relief-r1';
 import { describeReliefCapabilities } from './relief/capabilities.js?v=relief-r3';
 import { mountTierWorkshop } from './tier-workshop.js?v=preload-r3';
 import { arenaSite, METRIC_NAMES } from './terrain/arena-generic.js?v=relief-r1';
@@ -142,7 +143,7 @@ export function mountReliefWorkshop({ host, request, isConnected = () => true, o
   let regs = { parity: {}, arena: {} }, live = { parity: {}, arena: {} };
   async function loadRegs() {
     const get = async (p) => { try { const r = await fetch(CATALOG + p + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } };
-    for (const id of RELIEF_IDS) { regs.parity[id] = await get('parity/' + id + '.json'); regs.arena[id] = await get('arena/' + id + '.json'); }
+    for (const id of RELIEF_IDS) { regs.parity[id] = caseById(id) ? await get('parity/' + id + '.json') : null; regs.arena[id] = await get('arena/' + id + '.json'); }
     renderEvidence();
   }
   function renderEvidence() {

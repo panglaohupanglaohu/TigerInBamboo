@@ -192,8 +192,9 @@ export class WorldMesh {
     const colorOf = (c, lv) => {
       if (world.isRock(c, lv)) return rock;
       if (lv === 1) return stone;
-      const k = world.color[c.id];
-      return k >= 0 ? r.c(world.palette.colors[k]) : plaster;
+      const finish=world.finishAt?.(c,lv);
+      const k = finish?.color??world.color[c.id];
+      return k >= 0 ? r.c((finish?.palette??world.palette).colors[k]) : plaster;
     };
     const entries = [...r.writers.entries()].filter(([, w]) => w.pos.length);
     const info = entries.map(([k, w]) => ({ k, w, hash: hashWriter(w), box: boundsOf(w.pos) }));

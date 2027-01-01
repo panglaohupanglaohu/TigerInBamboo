@@ -5,17 +5,13 @@
  *   ② 灯室下面是方形挑出的观景台 + 一圈细立杆栏杆，栏杆下沿一道红唇；
  *   ③ 灯室上面是四坡（方形）橙红屋顶 + 深色顶尖。
  *
- * 规则（我们的推断）：
- *   - 塔顶 ≥ MIN_H 层；
- *   - 塔"很细"：每个邻格都比它矮至少 2 层（一格粗的柱子）；
- *   - 在海边：至少一个邻格是海（top = 0 或没有邻格）。
- *   满足的格子：屋顶上罩灯室（灯室够高，把原来单格的尖屋顶包在里面）+ 平台 + 屋顶 + 旋转光束。
+ * 五层以上、直接临水、从底到顶连续且独立。接入连楼后换圆顶。
  */
-
+import {towerRoof} from './towerRoof.js';
 import * as THREE from 'three';
 import { attachRenderMode, attachShaderRenderMode } from '../core/render-mode.js';
 
-const MIN_H = 5;
+
 const PANES = 5;          // 灯室正面玻璃扇数（片中数得出 5 扇）
 const POST_STEP = 0.085;  // 栏杆立杆间距（世界单位）
 
@@ -71,15 +67,7 @@ export class Lighthouses {
     const L = this.L;
     for (const c of world.cells) {
       const t = world.top(c);
-      if (t < MIN_H || world.isRock(c, t)) continue;   // 岩柱不算塔：顶上必须是建筑
-      let slim = true, sea = false;
-      for (let i = 0; i < c.n; i++) {
-        const o = world.neighbor(c, i);
-        const ot = o ? world.top(o) : 0;
-        if (ot > t - 2) slim = false;
-        if (ot === 0) sea = true;
-      }
-      if (!slim || !sea) continue;
+      if (towerRoof(world,c)!=='lantern') continue;
       const r = c.size * 0.56, y0 = t * L;      // r = 灯室半宽（方格，比塔身略外挑）
       const g = new THREE.Group();
       g.position.set(c.cx, y0, c.cz);

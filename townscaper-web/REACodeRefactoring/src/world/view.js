@@ -1,3 +1,7 @@
+import {landLight} from '../terrain/seasonLight.js';
+import {seasons} from '../life/seasons.js';
+import {plantMesh} from '../life/plantMesh.js';
+import {wallEdge,editTarget} from './editFace.js';
 import {TerraceEdgeOverlay} from './terrace-edges.js';
 import {SpaceVisibilityOverlay} from './space-visibility.js';
 import {CloudShadow,CLOUD_SHADOW_GLSL} from '../light/cloud-shadow.js';
@@ -177,6 +181,8 @@ export class View {
     this.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.0 });
     // Night: window glass glows (aGlow is baked per vertex by the mesher).
     this.nightUniform = { value: 0 };
+    this.landTones={value:seasons.summer.land.map(c=>new THREE.Color(c))};
+    this.seasonOn={value:1};
     this.pop = popShaderChunk();          // 出现动画（1246074663546916873）
     this.snowUniform = { value: 0 };      // 积雪（943230624369868800）
     this.normMix = { value: 0.8 };        // 平滑 / 硬法线混合（929417420921556993）：1 = 全平滑，0 = 全硬
@@ -233,6 +239,9 @@ export class View {
     this.sphereCenter = { value: new THREE.Vector3(0, 0, 0) };
     this.material.onBeforeCompile = (shader) => {
       shader.uniforms.uNight = this.nightUniform;
+      shader.uniforms.uSlopeSun={value:this.sunDir};
+      shader.uniforms.uLandTones=this.landTones;
+      shader.uniforms.uSeasonOn=this.seasonOn;
       shader.uniforms.uTime = this.waterUniforms.uTime;
       shader.uniforms.uSnow = this.snowUniform;
       shader.uniforms.uNormMix = this.normMix;
@@ -275,14 +284,14 @@ export class View {
         .replace('#include <common>', '#include <common>\nattribute float aMountainTone;\nvarying float vMountainTone;\nattribute vec3 aField;\nvarying vec3 vField;\nattribute float aEdge;\nvarying float vEdge;\nattribute float aBand;\nvarying float vBand;\nattribute float aGlow;\nattribute float aVox;\nattribute vec3 aGI;\nvarying vec3 vGI;\nvarying float vGlow;\nvarying float vVox;\nvarying float vUp;\nvarying vec3 vWPos;\nuniform float uTime;\nuniform float uSphereUp;\nuniform vec3 uSphereCenter;\n' + this.pop.pars)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMountainTone=aMountainTone;\nvField = aField;\nvEdge = aEdge;\nvBand = aBand;\nvGlow = aGlow;\nvVox = aVox;\nvGI = aGI;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvUp = uSphereUp > 0.5 ? dot(normalize(mat3(modelMatrix) * objectNormal), normalize(vWPos - uSphereCenter)) : normalize(objectNormal).y;\n' + this.pop.body);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uMountainMode;\nvarying float vMountainTone;\nuniform float uFields;\nvarying vec3 vField;\nuniform float uNight;\nuniform float uSnow;\nuniform float uNormMix;\nuniform float uVoxOn;\nuniform float uTextureOnly;\nuniform float uBlotch;\nuniform float uGI;\nvarying vec3 vGI;\nvarying float vGlow;\nvarying float vVox;\nvarying float vUp;\nvarying vec3 vWPos;\n' + BLOTCH_GLSL + SHRUB_GLSL + FIELD_GLSL + SEDIMENT_GLSL + SURFACE_SHADOW_GLSL + COLOR_VOLUME_GLSL + PALETTE_PATCH_GLSL + NORMAL_CONTRAST_GLSL + CLOUD_SHADOW_GLSL)
+        .replace('#include <common>', '#include <common>\nuniform vec3 uSlopeSun, uLandTones[5]; uniform float uSeasonOn; uniform float uMountainMode;\nvarying float vMountainTone;\nuniform float uFields;\nvarying vec3 vField;\nuniform float uNight;\nuniform float uSnow;\nuniform float uNormMix;\nuniform float uVoxOn;\nuniform float uTextureOnly;\nuniform float uBlotch;\nuniform float uGI;\nvarying vec3 vGI;\nvarying float vGlow;\nvarying float vVox;\nvarying float vUp;\nvarying vec3 vWPos;\n' + BLOTCH_GLSL + SHRUB_GLSL + FIELD_GLSL + SEDIMENT_GLSL + SURFACE_SHADOW_GLSL + COLOR_VOLUME_GLSL + PALETTE_PATCH_GLSL + NORMAL_CONTRAST_GLSL + CLOUD_SHADOW_GLSL)
         // 平滑法线和硬法线在最终光照里混合：硬法线由屏幕空间导数算（每个面一个），和插值来的平滑法线按 uNormMix 混
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nvec3 hardN = normalize(cross(dFdx(-vViewPosition), dFdy(-vViewPosition)));\nif (dot(hardN, normal) < 0.0) hardN = -hardN;\nnormal = normalize(mix(hardN, normal, uNormMix));')
         // 逐顶点体素阴影：顶点朝太阳在体素里走，被挡住就暗
         .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse *= 1.0 - uVoxOn * vVox * 0.75;\nreflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vGI * diffuseColor.rgb * 0.9, uGI * 0.7);')
         .replace('#include <color_fragment>', '#include <color_fragment>\nif(uColorVolumeOn>2.5){int cvf=vField.z>.5&&vField.z<1.5?0:abs(vField.z)<.5?1:vField.z<-.5?2:-1;if(cvf>=0&&uFeatVolOn[cvf]>.5)diffuseColor.rgb=featVolumeSample(cvf,vec3(bn(vWPos.xz*.3),.5,clamp(vWPos.y/6.,0.,1.)));}\nelse if(uColorVolumeOn>.5 && vField.z>.5 && vField.z<1.5) diffuseColor.rgb=uColorVolumeOn>1.5?palettePatch(vec2(bn(vWPos.xz*.3),clamp(vWPos.y/6.,0.,1.))):colorVolumeSample(vec3(bn(vWPos.xz*.3),.5,clamp(vWPos.y/6.,0.,1.)));\nif(uStrataMode>.5 && uStrataDebug<.5 && vField.z< -1.5) discard;\nif(uStrataMode>.5 && vField.z< -.5) diffuseColor.rgb=sedimentColor(diffuseColor.rgb,vWPos);\nif(uSurfaceShadowStrength>0. && vField.z>.5 && vField.z<1.5 && vUp>.8) diffuseColor.rgb*=surfaceShadowTone(vWPos);\nif (uFields > 0.5) diffuseColor.rgb *= fieldTone(vField);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uSnow * smoothstep(0.55, 0.85, vUp));\nif (uBlotch > 0.5 && vField.z > 0.5 && vField.z < 1.5 && vUp > 0.8 && diffuseColor.g > diffuseColor.r * 0.82 && diffuseColor.g > diffuseColor.b * 1.05) diffuseColor.rgb *= blotchTone(vWPos);\nif (uShrub > 0.5 && vField.z > 0.5 && vField.z < 1.5 && vUp > 0.8 && vEdge < 0.999) diffuseColor.rgb = shrubApply(diffuseColor.rgb, vEdge, vWPos);\nif(uStrataDebug>.5) diffuseColor.rgb=strataChannelColor(vWPos,vField);')
-        .replace('#include <opaque_fragment>', 'if(uTextureOnly>.5) outgoingLight=diffuseColor.rgb;\nif(uMountainMode>.5 && vField.z<-.5){float tone=1.;if(uMountainMode>1.5)tone=uMountainMode<2.5?vMountainTone:.66+.42*max(0.,dot(normal,normalize((viewMatrix*vec4(-.62,.62,-.48,0.)).xyz)));outgoingLight=diffuseColor.rgb*tone;}\nif(uNormalContrast.x>.5 && abs(vField.z)>.5) outgoingLight=mix(outgoingLight,vec3(.025,.045,.05),normalContrastInk(vWPos)*.85);\noutgoingLight*=cloudShadowTone(vWPos);\n#include <opaque_fragment>')
+        .replace('#include <opaque_fragment>', 'if(uTextureOnly>.5) outgoingLight=diffuseColor.rgb;\nif(uMountainMode>.5 && vField.z<-.5){float tone=1.;if(uMountainMode>1.5)tone=uMountainMode<2.5?vMountainTone:.66+.42*max(0.,dot(normal,normalize((viewMatrix*vec4(-.62,.62,-.48,0.)).xyz)));outgoingLight=diffuseColor.rgb*tone;}\nif(uNormalContrast.x>.5 && abs(vField.z)>.5) outgoingLight=mix(outgoingLight,vec3(.025,.045,.05),normalContrastInk(vWPos)*.85);\n' + landLight + 'outgoingLight*=cloudShadowTone(vWPos);\n#include <opaque_fragment>')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.72, 0.32) * vGlow * uNight * 1.6;');
     };
     // 第 55 批 G1（src/world/view-shading.js）：链在上面的 onBeforeCompile 之后，追加色体 / 对比纹理 / 笔触法线 / patch 混合 /
@@ -787,6 +796,8 @@ export class View {
     this.waterUniforms.uFar.value.set(25, 140);
     this.setShoreColor(null);
     this.timeOfDay = mode;
+    const sunDial=document.getElementById('slope-sun');
+    if(sunDial)sunDial.value=0;
     const P = {
       day: { sun: [0xfff1dc, 2.7], dir: [-9, 21, 15], amb: 0.5, hemi: 0.95, fill: 0.45, night: 0, exp: 1.08, bg: '#6aa8b0', sea: ['#5f9fa8', '#4f8f99', '#78b1b8'] },
       dusk: { sun: [0xffb37a, 2.2], dir: [22, 7, 6], amb: 0.35, hemi: 0.6, fill: 0.3, night: 0.25, exp: 1.05, bg: '#c58f86', sea: ['#7b8f9e', '#5d7787', '#c79a8f'] },
@@ -1502,14 +1513,30 @@ export class View {
 
   #setupHover() {
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide,
-    });
-    this.hover = new THREE.Mesh(geo, mat);
-    this.hover.visible = false;
-    this.hover.renderOrder = 3;
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18),3));
+    geo.setIndex([0,1,2, 0,2,3, 0,3,4, 0,4,5]);
+    const mat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
+    this.hover=new THREE.Mesh(geo,mat);
+    this.hover.visible=false;
+    this.hover.frustumCulled=false;
+    this.hover.renderOrder=20;
+    const border=new THREE.BufferGeometry();
+    border.setAttribute('position',geo.getAttribute('position'));
+    this.hoverBorder=new THREE.LineLoop(border,new THREE.LineBasicMaterial({
+      color:0xffffff,transparent:true,depthWrite:false,toneMapped:false}));
+    this.hoverBorder.frustumCulled=false;
+    this.hoverBorder.renderOrder=21;
+    this.hover.add(this.hoverBorder);
     this.scene.add(this.hover);
+    const spanGeo=new THREE.BufferGeometry();
+    spanGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*6*9*3),3));
+    this.spanGhost=new THREE.Mesh(spanGeo,new THREE.MeshBasicMaterial({
+      transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,color:0x52efd6,toneMapped:false}));
+    this.spanGhost.visible=false;
+    this.spanGhost.frustumCulled=false;
+    this.spanGhost.renderOrder=19;
+    this.scene.add(this.spanGhost);
   }
 
 
@@ -1560,6 +1587,36 @@ export class View {
   }
 
   /** March the cursor ray until it hits a column; returns {cell, level} or null. */
+  // The prism march below handles walls. Compare it with the visible roof
+  // surface so a foreground wall can still occlude a more distant ridge.
+  pickRoof(ray){
+    const faces=this.worldMesh.build?.roofStats?.faces;
+    if(!faces)return null;
+    if(this.roofSource!==faces){
+      this.roofSource=faces;
+      this.roofTargets=[];
+      for(const [id,tris] of faces){
+        const bounds=new THREE.Box3();
+        const points=tris.flat().map(xyz=>new THREE.Vector3(...xyz));
+        bounds.setFromPoints(points);
+        this.roofTargets.push({cell:this.town.cells[id],bounds,points});
+      }
+    }
+    let best=null,limit=Infinity;
+    const p=new THREE.Vector3();
+    for(const {cell,bounds,points} of this.roofTargets){
+      if(!ray.intersectsBox(bounds))continue;
+      for(let i=0;i<points.length;i+=3){
+        if(!ray.intersectTriangle(points[i],points[i+1],points[i+2],false,p))continue;
+        const distance=ray.origin.distanceTo(p);
+        if(distance>=limit)continue;
+        limit=distance;
+        best={cell,level:this.town.top(cell),point:p.clone(),distance,edge:-1,roof:points};
+      }
+    }
+    return best;
+  }
+
   pick(ndcX, ndcY) {
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera);
@@ -1567,6 +1624,7 @@ export class View {
     const o = ray.ray.origin;
     const d = ray.ray.direction;
 
+    const roof=this.town.pickRoofs?this.pickRoof(ray.ray):null;
     // Clip the march to the town's vertical slab.
     const maxY = MAX_HEIGHT * this.levelHeight + 1.5;
     let tStart = 0;
@@ -1584,10 +1642,12 @@ export class View {
     const step = Math.max(0.035, this.levelHeight * 0.14);
     const p = new THREE.Vector3();
     const inside = (x, y, z) => {
-      const level = Math.min(MAX_HEIGHT, Math.max(1, Math.floor(y / this.levelHeight) + 1));
+      if (y > MAX_HEIGHT * this.levelHeight) return null;
+      const level = Math.max(1, Math.floor(y / this.levelHeight) + 1);
       for (const cell of this.index.at(x, z)) {
         if (!pointInQuad(cell.pts, x, z)) continue;
         if (!this.town.isSolid(cell, level)) continue;
+        if(this.town.deckAt?.(cell,level)==='arcade'&&y<level*this.levelHeight-.085)continue;
         if (y >= 0) return { cell, level };
       }
       return null;
@@ -1608,11 +1668,14 @@ export class View {
           else a = m;
         }
         p.copy(o).addScaledVector(d, b);
-        return { cell: hit.cell, level: hit.level, point: p.clone() };
+        const {cell,level}=inside(p.x,p.y,p.z) || hit;
+        if(roof&&roof.distance<=b+.001)return roof;
+        return {cell,level,point:p.clone(),edge:wallEdge(cell,level,p,this.levelHeight,this.town)};
       }
       prevT = t;
     }
 
+    if(roof)return roof;
     // Nothing above the waterline: fall back to the sea surface, so clicking open
     // water still picks the tile under the cursor (and can raise it into land).
     if (Math.abs(d.y) > 1e-6) {
@@ -1632,29 +1695,71 @@ export class View {
   updateHover(hit, mode) {
     // 1120036868966502401（第 49 轮）：等值线 / 区域边界开着时，鼠标下的格整格黄色高亮（三角格按三角）
     if (this.contourOverlay?.mesh.visible) this.contourOverlay.selectCell(hit?.cell ?? null);
-    if (!hit) { this.hover.visible = false; return; }
-    const cell = hit.cell;
-    let y;
-    if (mode === 'erase') {
-      const level = hit.level || this.town.top(cell);
-      if (!level) { this.hover.visible = false; return; }
-      y = level * this.levelHeight + 0.008;
-    } else {
-      const top = this.town.top(cell);
-      const empty = hit.level >= 1 && !this.town.isSolid(cell, hit.level);
-      const level = empty ? hit.level : Math.min(MAX_HEIGHT, top + 1);
-      y = (level - 1) * this.levelHeight + 0.008;
+    this.hover.visible=false;
+    this.spanGhost.visible=false;
+    if(this.roofHover)this.roofHover.visible=false;
+    const target=editTarget(this.town,hit,mode);
+    if(!target)return;
+    if(target.span){
+      const geo=this.spanGhost.geometry,pos=geo.getAttribute('position');
+      const y=hit.level*this.levelHeight,low=y-this.levelHeight;
+      let n=0;
+      const put=(p,h)=>pos.setXYZ(n++,p.x,h,p.z);
+      for(const c of target.span.path){
+        const center={x:c.cx,z:c.cz};
+        c.pts.forEach((p,i)=>{
+          const q=c.pts[(i+1)%c.pts.length];
+          put(center,y);put(p,y);put(q,y);
+          if(target.span.path.some(other=>other.id===c.edgeNeighbors[i]))return;
+          put(p,low);put(q,low);put(q,y);put(q,y);put(p,y);put(p,low);
+        });
+      }
+      geo.setDrawRange(0,n);pos.needsUpdate=true;
+      this.spanGhost.visible=true;
     }
-    if (y < 0.008) { this.hover.visible = false; return; }
-
-    const pos = this.hover.geometry.getAttribute('position');
-    for (let i = 0; i < 4; i++) {
-      const p = cell.pts[Math.min(i, cell.n - 1)];   // 三角格：第 4 个点与第 3 个重合
-      pos.setXYZ(i, p.x, y, p.z);
+    const {cell,edge,level}=hit;
+    if(!level && mode==='erase')return;
+    if(hit.roof){
+      if(!this.roofHover){
+        const mat=this.hover.material.clone();
+        mat.opacity=.58;
+        this.roofHover=new THREE.Mesh(new THREE.BufferGeometry(),mat);
+        this.roofHover.renderOrder=20;
+        this.roofHover.frustumCulled=false;
+        this.scene.add(this.roofHover);
+      }
+      const mesh=this.roofHover;
+      if(this.hoverFaces!==hit.roof){
+        this.hoverFaces=hit.roof;
+        mesh.geometry.dispose();
+        mesh.geometry=new THREE.BufferGeometry().setFromPoints(hit.roof);
+      }
+      mesh.material.color.setHex(mode==='erase'?0xff6548:mode==='paint'?0xffd468:0x65f6ff);
+      mesh.visible=true;
+      return;
     }
-    pos.needsUpdate = true;
-    this.hover.geometry.computeVertexNormals();
-    this.hover.material.opacity = mode === 'erase' ? 0.34 : 0.26;
+    const pos=this.hover.geometry.getAttribute('position');
+    let count=cell.pts.length;
+    if(edge>=0){
+      const a=cell.pts[edge],b=cell.pts[(edge+1)%count];
+      const midX=(a.x+b.x)/2,midZ=(a.z+b.z)/2;
+      const length=Math.hypot(b.x-a.x,b.z-a.z);
+      let nx=(b.z-a.z)/length,nz=(a.x-b.x)/length;
+      if(nx*(midX-cell.cx)+nz*(midZ-cell.cz)<0){nx=-nx;nz=-nz;}
+      const y=level*this.levelHeight;
+      for(const [i,v] of [a,b,b,a].entries()){
+        pos.setXYZ(i,v.x+nx*.012,i<2?y-this.levelHeight:y,v.z+nz*.012);
+      }
+      count=4;
+    }else{
+      const y=(level||0)*this.levelHeight+.01;
+      cell.pts.forEach((p,i)=>pos.setXYZ(i,p.x,y,p.z));
+    }
+    pos.needsUpdate=true;
+    this.hover.geometry.setDrawRange(0,(count-2)*3);
+    this.hoverBorder.geometry.setDrawRange(0,count);
+    this.hover.material.color.setHex(mode==='erase'?0xff6548:mode==='paint'?0xffd468:0x65f6ff);
+    this.hover.material.opacity=edge>=0?.48:.34;
     this.hover.visible = true;
   }
 
@@ -1888,7 +1993,9 @@ export class View {
     this.terraceEdges.refresh();
     this.doodleOverlay.refresh();
     this.lighthouses.update();   // 玩法层（badnorth/battle.js）
+    this.seasonOn.value=this.timeOfDay==='bn'?0:1;
     if (this.worldMesh.rebuild()) {
+      plantMesh(this.vegetation.group,this.town,this.worldMesh.shape,this.levelHeight);
       this.mesh.geometry = this.worldMesh.geometry;
       this.requestShadowUpdate();   // 几何变了：这是"regeneration"那一刀，影子必须跟着重画一次
       if (this.voxOn.value) this.computeVoxelShadows();

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync('../../../'+name,'utf8');
+const html=read('index.html'), main=read('src/main.js'), quest=read('src/quest/questSystem.js');
+assert.doesNotMatch([html,main,read('src/world/vikings/dragonPatrol.js'),read('src/world/vikings/dragonMarch.js')].join('\n'), /__tmSetBattleCam|quest-war-cam|battle-cam-bar|setBattleCam\(|batianFollowCamera|观战镜头|>观战</);
+const hint=Function(quest.slice(quest.indexOf('function flightHint('))+';return flightHint')();
+for(const [state,near,ready,expected] of [['idle',false,false,/Q.*热气球.*F/],['idle',true,true,/E.*小虎/],['idle',false,true,/F.*垂绳/],['flying',false,false,/罗盘.*小虎.*F.*WASD.*Space.*Ctrl/],['descending',false,false,/索降/],['climbing',false,false,/登艇/]])assert.match(hint(state,near,ready),expected);
+for(const id of ['viking-boarding-hud','dragon-morale-hud','campaign-wave-hud'])assert.ok(html.includes(id));
+console.log('PASS');
+const rescue=read('src/story/rescueCampaign.js');
+assert.match(rescue,/getElementById\('journal-panel'\)\?\.prepend\(panel\)/);
+assert.doesNotMatch(rescue,/document.body.append\(panel\)|rescue-heading/);
+assert.doesNotMatch(read('src/ui/rescue.css'),/position:\s*fixed/);

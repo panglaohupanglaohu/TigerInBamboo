@@ -1,0 +1,118 @@
+{
+  "genId": "old-plum-g9-my0jtesk",
+  "assetId": "old-plum",
+  "issueId": "old-plum-5",
+  "gen": 9,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T19:51:34.436Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T19:51:34.438Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T19:51:34.438Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T19:51:34.438Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T19:53:20.384Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T19:53:20.411Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T19:53:20.413Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 105944,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1754,
+        "prompt_tokens": 5553,
+        "total_tokens": 7307,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 1,
+      "reasoning_chars": 3140,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅改 `plumBrush.spray`，保留导出签名与主枝/栖位计算不变。\n2. 加入 `KINKED_SPRAY` 开关：置 `false` 即恢复原三点平滑花梢，可直接回滚。\n3. 开启时在花梢中段插入两个错向顿挫节点，形成铁画式折角而非圆滑弧线。\n4. 在首个顿挫点加一支短距反向叉枝，并缩短部分花量以保持疏密。\n5. 全部偏移只作用于花梢末端，不移动 `origin`，故不扰动已记录的 `seats`。\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n function spray(origin,dir,length,dy,dz){\n  const tip=origin.clone().add(new V(dir*length,dy,dz));\n  rise(tip,origin,.13);\n  const middle=origin.clone().lerp(tip,.58).add(new V(.022,random()*.084-.047,.027));\n  rise(middle,origin,.035);rise(tip,middle,.05);\n  const twig=branch([origin,middle,tip],.0058,.00087,'#29292d');\n  for(const u of [.25+random()*.16,.66+random()*.17]){\n   const p=twig.getPointAt(u);\n   const spur=p.clone().add(new V(dir*.047,.066*random()-.021,.039));\n   rise(spur,p,.035);\n   const short=branch([p,spur],.0026,.001,'#29292d');\n   for(let j=0;j<4;j++)bloom(short.getPointAt(.1+j*.29));\n   bloom(twig.getPointAt(u+.07));\n  }\n }\n<<<REPLACE>>>\n function spray(origin,dir,length,dy,dz){\n  const KINKED_SPRAY=true; // 回滚开关：改为 false 即恢复原三点平滑花梢\n  const tip=origin.clone().add(new V(dir*length,dy,dz));\n  rise(tip,origin,.13);\n  const middle=origin.clone().lerp(tip,.58).add(new V(.022,random()*.084-.047,.027));\n  rise(middle,origin,.035);rise(tip,middle,.05);\n  let points=[origin,middle,tip];\n  if(KINKED_SPRAY){\n   const kink=origin.clone().lerp(tip,.32).add(new V(-dir*(.018+random()*.022),.028+random()*.05,(random()-.5)*.065));\n   const late=origin.clone().lerp(tip,.8).add(new V(-dir*(.012+random()*.016),-.024+random()*.03,(random()-.5)*.05));\n   rise(kink,origin,.03);rise(late,middle,.03);\n   points=[origin,kink,middle,late,tip];\n  }\n  const twig=branch(points,.0058,.00087,'#29292d');\n  if(KINKED_SPRAY&&random()<.72){\n   const forkBase=twig.getPointAt(.3);\n   const forkTip=forkBase.clone().add(new V(-dir*(.045+random()*.03),.045+random()*.04,(random()-.5)*.05));\n   rise(forkTip,forkBase,.03);\n   const fork=branch([forkBase,forkTip],.0022,.0009,'#29292d');\n   bloom(fork.getPointAt(.35));bloom(fork.getPointAt(.85));\n  }\n  for(const u of [.25+random()*.16,.66+random()*.17]){\n   const p=twig.getPointAt(u);\n   const spur=p.clone().add(new V(dir*.047,.066*random()-.021,.039));\n   rise(spur,p,.035);\n   const short=branch([p,spur],.0026,.001,'#29292d');\n   for(let j=0;j<(KINKED_SPRAY?3:4);j++)bloom(short.getPointAt(.1+j*.29));\n   bloom(twig.getPointAt(u+.07));\n  }\n }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPlum.js\n+++ b/frontend/js/aviary/oldPlum.js\n@@ -169,17 +169,32 @@\n   p.addScaledVector(up,Math.max(0,min-p.clone().sub(base).dot(up)));\n  }\n  function spray(origin,dir,length,dy,dz){\n+  const KINKED_SPRAY=true; // 回滚开关：改为 false 即恢复原三点平滑花梢\n   const tip=origin.clone().add(new V(dir*length,dy,dz));\n   rise(tip,origin,.13);\n   const middle=origin.clone().lerp(tip,.58).add(new V(.022,random()*.084-.047,.027));\n   rise(middle,origin,.035);rise(tip,middle,.05);\n-  const twig=branch([origin,middle,tip],.0058,.00087,'#29292d');\n+  let points=[origin,middle,tip];\n+  if(KINKED_SPRAY){\n+   const kink=origin.clone().lerp(tip,.32).add(new V(-dir*(.018+random()*.022),.028+random()*.05,(random()-.5)*.065));\n+   const late=origin.clone().lerp(tip,.8).add(new V(-dir*(.012+random()*.016),-.024+random()*.03,(random()-.5)*.05));\n+   rise(kink,origin,.03);rise(late,middle,.03);\n+   points=[origin,kink,middle,late,tip];\n+  }\n+  const twig=branch(points,.0058,.00087,'#29292d');\n+  if(KINKED_SPRAY&&random()<.72){\n+   const forkBase=twig.getPointAt(.3);\n+   const forkTip=forkBase.clone().add(new V(-dir*(.045+random()*.03),.045+random()*.04,(random()-.5)*.05));\n+   rise(forkTip,forkBase,.03);\n+   const fork=branch([forkBase,forkTip],.0022,.0009,'#29292d');\n+   bloom(fork.getPointAt(.35));bloom(fork.getPointAt(.85));\n+  }\n   for(const u of [.25+random()*.16,.66+random()*.17]){\n    const p=twig.getPointAt(u);\n    const spur=p.clone().add(new V(dir*.047,.066*random()-.021,.039));\n    rise(spur,p,.035);\n    const short=branch([p,spur],.0026,.001,'#29292d');\n-   for(let j=0;j<4;j++)bloom(short.getPointAt(.1+j*.29));\n+   for(let j=0;j<(KINKED_SPRAY?3:4);j++)bloom(short.getPointAt(.1+j*.29));\n    bloom(twig.getPointAt(u+.07));\n   }\n  }\n",
+  "summary": "PLAN:\n1. 仅改 `plumBrush.spray`，保留导出签名与主枝/栖位计算不变。\n2. 加入 `KINKED_SPRAY` 开关：置 `false` 即恢复原三点平滑花梢，可直接回滚。\n3. 开启时在花梢中段插入两个错向顿挫节点，形成铁画式折角而非圆滑弧线。\n4. 在首个顿挫点加一支短距反向叉枝，并缩短部分花量以保持疏密。\n5. 全部偏移只作用于花梢末端，不移动 `origin`，故不扰动已记录的 `seats`。",
+  "issue": {
+    "id": "old-plum-5",
+    "dimension": "composition",
+    "title": "细枝花梢弧度偏均匀顺滑，缺少宋画古梅「铁画银钩、女字叉枝」的顿挫转折",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "plumBrush.spray",
+      "quote": "const twig=branch([origin,middle,tip],.0058,.00087,'#29292d');"
+    },
+    "why_wrong": "spray() 仅用 3 点平滑 CatmullRom 曲线且短花枝角度单一，整体偏圆润柔和，少了老梅新梢刚劲顿挫、错落出枝的节奏感。",
+    "goal": "在不改变整体树冠包络与鸟栖位的前提下，让花梢小枝增加适度折角与长短错落，凸显宋画梅枝清奇骨力。",
+    "change": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "plumBrush.spray",
+      "approach": "1) 保留回滚开关。2) 在 spray() 中加入轻微顿挫节点与次级短距叉枝，控制花量稳定并避让 seats 栖位。"
+    },
+    "visible_effect": "梅梢枝条更有屈铁顿挫的书画线条感，花蕾疏密有致。",
+    "priority": 5,
+    "risk": "低。仅细化末端花梢，不改主枝栖位。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/old-plum-g9-my0jtesk/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T19:51:34.436Z",
+  "finishedAt": "2026-12-23T19:53:20.413Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8916
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "added": 17,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

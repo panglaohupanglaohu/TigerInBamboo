@@ -1,0 +1,1123 @@
+{
+ "label": "after",
+ "url": "http://127.0.0.1:8931/TigerMessenger/",
+ "regions": {
+  "bookshop": {
+   "id": "bookshop",
+   "starts": 7,
+   "surfaceMeshes": 141,
+   "walkMeshes": 2,
+   "floorMismatch": 0,
+   "mismatches": [],
+   "walks": 28,
+   "samples": 1120,
+   "clipSamples": 13,
+   "clipWalks": 2,
+   "sinkSamples": 5,
+   "floatSamples": 22,
+   "resets": 0,
+   "progress": 0.624,
+   "maxDepth": 0.191,
+   "clusters": [
+    {
+     "kind": "float",
+     "key": "bookshop-spherical-ground < bookshop-steampunk-robots",
+     "mesh": "bookshop-spherical-ground",
+     "count": 21,
+     "max": 1.949,
+     "at": [
+      -125.726,
+      -66.899,
+      85.09
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "jakub-viaduct-cornice < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-viaduct-cornice",
+     "count": 13,
+     "max": 0.191,
+     "at": [
+      -50.124,
+      -31.408,
+      154.321
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "jakub-rail-embankment-cap < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-rail-embankment-cap",
+     "count": 1,
+     "max": 0.807,
+     "at": [
+      -125.427,
+      -72.342,
+      77.745
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-city-viaduct < tram-crossing-retained-global-supports < christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 3,
+     "max": 0.18,
+     "at": [
+      -44.464,
+      -33.033,
+      156.441
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "jakub-viaduct-cornice < bookshop-jakub-pass < bookshop-steampunk-robots",
+     "mesh": "jakub-viaduct-cornice",
+     "count": 1,
+     "max": 0.34,
+     "at": [
+      -50.155,
+      -31.784,
+      154.611
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "bookshop-base-circular-plaza < bookshop-steampunk-robots",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.139,
+     "at": [
+      -70.19,
+      -31.846,
+      147.031
+     ]
+    }
+   ],
+   "worst": [
+    [
+     -50.124,
+     -31.408,
+     154.321
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 27,
+    "sweepMs": 3.8000000715255737,
+    "nearEntries": 942,
+    "candidates": 52,
+    "pushes": 1143,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 289,
+     "jakub-viaduct-cornice": 105,
+     "jakub-viaduct-parapet": 64,
+     "Mesh": 731,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1
+    },
+    "stepUps": 3981,
+    "bvhBuilt": 278,
+    "bvhMs": 162.40000009536743,
+    "lastPush": 0.019819398271218026,
+    "resolveMs": 438.6999955177307,
+    "resolveCalls": 7239
+   },
+   "label": "书店镇",
+   "shots": [
+    {
+     "file": "bookshop-1-after.png",
+     "pos": [
+      -49.881100787262426,
+      -32.29937309684414,
+      154.89169210064765
+     ],
+     "m": null
+    }
+   ]
+  },
+  "citadel": {
+   "id": "citadel",
+   "starts": 3,
+   "surfaceMeshes": 758,
+   "walkMeshes": 302,
+   "floorMismatch": 3,
+   "mismatches": [
+    {
+     "mesh": "target-footing-old-street-infill-upper-1-radial-support",
+     "path": "target-footing-old-street-infill-upper-1-radial-support < target-city-sampled-base-footings",
+     "delta": -1.04,
+     "at": [
+      164.895,
+      89.759,
+      26.012
+     ]
+    },
+    {
+     "mesh": "new-city-stair-house-0-1-terrace-slab",
+     "path": "new-city-stair-house-0-1-terrace-slab < new-city-stair-house-0-1 < citadel-target-new-city-stairs",
+     "delta": -10.59,
+     "at": [
+      74.298,
+      129.007,
+      127.057
+     ]
+    },
+    {
+     "mesh": "new-city-stair-house-0-1-terrace-slab",
+     "path": "new-city-stair-house-0-1-terrace-slab < new-city-stair-house-0-1 < citadel-target-new-city-stairs",
+     "delta": -10.98,
+     "at": [
+      73.694,
+      130.291,
+      126.095
+     ]
+    }
+   ],
+   "walks": 12,
+   "samples": 480,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 40,
+   "floatSamples": 0,
+   "resets": 0,
+   "progress": 0.547,
+   "maxDepth": 0,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "mountain-anchor-pads-citadel",
+     "mesh": "mountain-anchor-pads-citadel",
+     "count": 40,
+     "max": 1.177,
+     "at": [
+      157.634,
+      78.251,
+      57.039
+     ]
+    }
+   ],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 53,
+    "sweepMs": 4.700000047683716,
+    "nearEntries": 661,
+    "candidates": 18,
+    "pushes": 1553,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 731,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18
+    },
+    "stepUps": 4041,
+    "bvhBuilt": 535,
+    "bvhMs": 180.29999959468842,
+    "lastPush": 0.0013616176399859348,
+    "resolveMs": 508.0999962091446,
+    "resolveCalls": 10437
+   },
+   "label": "高山圣城",
+   "shots": []
+  },
+  "apostles": {
+   "id": "apostles",
+   "starts": 4,
+   "surfaceMeshes": 22,
+   "walkMeshes": 1,
+   "floorMismatch": 1,
+   "mismatches": [
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      76.879,
+      25.7,
+      -148.122
+     ]
+    }
+   ],
+   "walks": 16,
+   "samples": 640,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 1,
+   "floatSamples": 0,
+   "resets": 0,
+   "progress": 0.692,
+   "maxDepth": 0,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "christchurch-tram-system",
+     "mesh": "Mesh",
+     "count": 1,
+     "max": 0.153,
+     "at": [
+      69.972,
+      30.318,
+      -151.297
+     ]
+    }
+   ],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 79,
+    "sweepMs": 3.6999999284744263,
+    "nearEntries": 1082,
+    "candidates": 22,
+    "pushes": 3288,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 731,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 1727,
+     "gate-approach-railing-posts": 29
+    },
+    "stepUps": 4730,
+    "bvhBuilt": 561,
+    "bvhMs": 195.89999997615814,
+    "lastPush": 0.00647280191770959,
+    "resolveMs": 665.0999929904938,
+    "resolveCalls": 14628
+   },
+   "label": "十二门徒",
+   "shots": []
+  },
+  "moss": {
+   "id": "moss",
+   "starts": 3,
+   "surfaceMeshes": 24,
+   "walkMeshes": 0,
+   "floorMismatch": 0,
+   "mismatches": [],
+   "walks": 12,
+   "samples": 480,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 0,
+   "floatSamples": 0,
+   "resets": 0,
+   "progress": 0.828,
+   "maxDepth": 0,
+   "clusters": [],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 106,
+    "sweepMs": 3.1999999284744263,
+    "nearEntries": 314,
+    "candidates": 49,
+    "pushes": 3578,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 731,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 1727,
+     "gate-approach-railing-posts": 29,
+     "saihoji-target-shallow-gardens": 102,
+     "saihoji-cluster-pine-7304-bark": 5,
+     "saihoji-shore-stones": 380,
+     "saihoji-cluster-pine-7303-bark": 4
+    },
+    "stepUps": 5095,
+    "bvhBuilt": 702,
+    "bvhMs": 200.79999947547913,
+    "lastPush": 0.001143896420488025,
+    "resolveMs": 713.3999936580658,
+    "resolveCalls": 17850
+   },
+   "label": "苔庭",
+   "shots": []
+  },
+  "old-port": {
+   "id": "old-port",
+   "starts": 6,
+   "surfaceMeshes": 416,
+   "walkMeshes": 148,
+   "floorMismatch": 2,
+   "mismatches": [
+    {
+     "mesh": "target-footing-old-old-outer-ring-street",
+     "path": "target-footing-old-old-outer-ring-street < target-city-sampled-base-footings",
+     "delta": -2.12,
+     "at": [
+      158.919,
+      88.927,
+      43.023
+     ]
+    },
+    {
+     "mesh": "street-infill-upper-0-radial-support",
+     "path": "street-infill-upper-0-radial-support < citadel-target-old-city < citadel-target-city-detail-candidate",
+     "delta": -10.57,
+     "at": [
+      177.974,
+      76.632,
+      45.639
+     ]
+    }
+   ],
+   "walks": 24,
+   "samples": 898,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 0,
+   "floatSamples": 0,
+   "resets": 2,
+   "progress": 0.472,
+   "maxDepth": 0,
+   "clusters": [],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 133,
+    "sweepMs": 5.299999952316284,
+    "nearEntries": 640,
+    "candidates": 10,
+    "pushes": 4040,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 731,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 1727,
+     "gate-approach-railing-posts": 29,
+     "saihoji-target-shallow-gardens": 102,
+     "saihoji-cluster-pine-7304-bark": 5,
+     "saihoji-shore-stones": 380,
+     "saihoji-cluster-pine-7303-bark": 4,
+     "pier-deck": 1,
+     "house-0--1-2-stone-residential-arcade": 30,
+     "old-city-link-side-handrails": 431
+    },
+    "stepUps": 5542,
+    "bvhBuilt": 871,
+    "bvhMs": 206.69999933242798,
+    "lastPush": 0.0001705490064842219,
+    "resolveMs": 853.5999927520752,
+    "resolveCalls": 23544
+   },
+   "label": "旧港湾",
+   "shots": []
+  },
+  "swamp": {
+   "id": "swamp",
+   "starts": 7,
+   "surfaceMeshes": 256,
+   "walkMeshes": 88,
+   "floorMismatch": 6,
+   "mismatches": [
+    {
+     "mesh": "v7-quay-course-0-1",
+     "path": "v7-quay-course-0-1 < crystal-v7-shores",
+     "delta": 0.66,
+     "at": [
+      -75.375,
+      -106.944,
+      -49.7
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -1.34,
+     "at": [
+      -84.502,
+      -63.262,
+      -98.229
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.32,
+     "at": [
+      -78.302,
+      -112.476,
+      -50.615
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -15.01,
+     "at": [
+      -97.346,
+      -76.899,
+      -74.089
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.58,
+     "at": [
+      -81.196,
+      -111.239,
+      -47.67
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -14.69,
+     "at": [
+      -97.524,
+      -77.88,
+      -72.203
+     ]
+    }
+   ],
+   "walks": 28,
+   "samples": 1037,
+   "clipSamples": 3,
+   "clipWalks": 1,
+   "sinkSamples": 25,
+   "floatSamples": 118,
+   "resets": 3,
+   "progress": 0.843,
+   "maxDepth": 0.11,
+   "clusters": [
+    {
+     "kind": "float",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 85,
+     "max": 0.829,
+     "at": [
+      -115.895,
+      -79.816,
+      -55.932
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 17,
+     "max": 1.976,
+     "at": [
+      -82.949,
+      -115.874,
+      -33.211
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 25,
+     "max": 1.165,
+     "at": [
+      -87.125,
+      -52.321,
+      -100.398
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-garden-connector < crystal-v7-shores",
+     "mesh": "v7-garden-connector",
+     "count": 14,
+     "max": 1.66,
+     "at": [
+      -79.31,
+      -111.022,
+      -52.915
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-bank-rock-2 < crystal-v7-shores",
+     "mesh": "v7-bank-rock-2",
+     "count": 2,
+     "max": 1.81,
+     "at": [
+      -86.587,
+      -108.629,
+      -45.961
+     ]
+    },
+    {
+     "kind": "clip",
+     "key": "v7-quay-coping-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-coping-0-1",
+     "count": 3,
+     "max": 0.11,
+     "at": [
+      -64.993,
+      -114.84,
+      -47.44
+     ]
+    }
+   ],
+   "worst": [
+    [
+     -64.993,
+     -114.84,
+     -47.44
+    ]
+   ],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 168,
+    "sweepMs": 3.700000047683716,
+    "nearEntries": 1259,
+    "candidates": 12,
+    "pushes": 4529,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 731,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 1727,
+     "gate-approach-railing-posts": 29,
+     "saihoji-target-shallow-gardens": 102,
+     "saihoji-cluster-pine-7304-bark": 5,
+     "saihoji-shore-stones": 380,
+     "saihoji-cluster-pine-7303-bark": 4,
+     "pier-deck": 1,
+     "house-0--1-2-stone-residential-arcade": 30,
+     "old-city-link-side-handrails": 431,
+     "v7-bank-rock-1": 65,
+     "v7-quay-bollard": 1,
+     "v7-tower-plinth-1": 165,
+     "v7-cypress-trunk.013": 99,
+     "tram-static-sector": 39,
+     "v7-quay-coping-0-1": 19,
+     "v7-quay-course-0-1": 15,
+     "v7-tower-crystal-buttress": 24,
+     "v7-tower-crystal-buttress.001": 8,
+     "v7-cypress-trunk.005": 23,
+     "crystal-v7-shores": 17,
+     "v7-bank-rock-2": 64,
+     "greg-coral-trunk-render-batch": 35,
+     "greg-coral-outer-cliff-rock": 7
+    },
+    "stepUps": 5587,
+    "bvhBuilt": 1121,
+    "bvhMs": 248.89999949932098,
+    "lastPush": 0.004780073547770103,
+    "resolveMs": 1151.199993610382,
+    "resolveCalls": 30079
+   },
+   "label": "湖沼",
+   "shots": [
+    {
+     "file": "swamp-1-after.png",
+     "pos": [
+      -64.993,
+      -114.84,
+      -47.44
+     ],
+     "m": {
+      "depth": 0.11019938915250338,
+      "mesh": "v7-quay-coping-0-1",
+      "path": "v7-quay-coping-0-1 < crystal-v7-shores",
+      "instanceId": null,
+      "point": [
+       -65.6,
+       -115.45,
+       -47.65
+      ]
+     }
+    }
+   ]
+  },
+  "moon-lake": {
+   "id": "moon-lake",
+   "starts": 6,
+   "surfaceMeshes": 21,
+   "walkMeshes": 0,
+   "floorMismatch": 0,
+   "mismatches": [],
+   "walks": 24,
+   "samples": 960,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 27,
+   "floatSamples": 1,
+   "resets": 0,
+   "progress": 0.944,
+   "maxDepth": 0,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "hills",
+     "mesh": "hills",
+     "count": 27,
+     "max": 0.511,
+     "at": [
+      55.318,
+      150.912,
+      0.379
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "hills-closed-skirt",
+     "mesh": "hills-closed-skirt",
+     "count": 1,
+     "max": 0.289,
+     "at": [
+      66.246,
+      146.498,
+      12.767
+     ]
+    }
+   ],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 192,
+    "sweepMs": 3.700000047683716,
+    "nearEntries": 448,
+    "candidates": 17,
+    "pushes": 4605,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 735,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 1727,
+     "gate-approach-railing-posts": 29,
+     "saihoji-target-shallow-gardens": 102,
+     "saihoji-cluster-pine-7304-bark": 5,
+     "saihoji-shore-stones": 380,
+     "saihoji-cluster-pine-7303-bark": 4,
+     "pier-deck": 1,
+     "house-0--1-2-stone-residential-arcade": 30,
+     "old-city-link-side-handrails": 431,
+     "v7-bank-rock-1": 65,
+     "v7-quay-bollard": 1,
+     "v7-tower-plinth-1": 165,
+     "v7-cypress-trunk.013": 99,
+     "tram-static-sector": 39,
+     "v7-quay-coping-0-1": 91,
+     "v7-quay-course-0-1": 15,
+     "v7-tower-crystal-buttress": 24,
+     "v7-tower-crystal-buttress.001": 8,
+     "v7-cypress-trunk.005": 23,
+     "crystal-v7-shores": 17,
+     "v7-bank-rock-2": 64,
+     "greg-coral-trunk-render-batch": 35,
+     "greg-coral-outer-cliff-rock": 7
+    },
+    "stepUps": 7784,
+    "bvhBuilt": 1182,
+    "bvhMs": 289.8999992609024,
+    "lastPush": 0.001113761234288701,
+    "resolveMs": 1257.1999942064285,
+    "resolveCalls": 36157
+   },
+   "label": "月湖",
+   "shots": []
+  },
+  "gate": {
+   "id": "gate",
+   "starts": 6,
+   "surfaceMeshes": 90,
+   "walkMeshes": 21,
+   "floorMismatch": 2,
+   "mismatches": [
+    {
+     "mesh": "v8-meeting-terrace-pier",
+     "path": "v8-meeting-terrace-pier < gate-moebius-v10 < gate-seat-root",
+     "delta": 4.72,
+     "at": [
+      7.042,
+      -57.952,
+      -125.196
+     ]
+    },
+    {
+     "mesh": "gate-site-GateSite_stone-walk",
+     "path": "gate-site-GateSite_stone-walk < gate-canyon-site-blender < cyber-megalithic-twin-gates",
+     "delta": 0.45,
+     "at": [
+      14.63,
+      -78.593,
+      -148.726
+     ]
+    }
+   ],
+   "walks": 24,
+   "samples": 960,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 0,
+   "floatSamples": 0,
+   "resets": 0,
+   "progress": 0.575,
+   "maxDepth": 0,
+   "clusters": [],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 231,
+    "sweepMs": 3.899999976158142,
+    "nearEntries": 624,
+    "candidates": 47,
+    "pushes": 5709,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 735,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 1727,
+     "gate-approach-railing-posts": 29,
+     "saihoji-target-shallow-gardens": 102,
+     "saihoji-cluster-pine-7304-bark": 5,
+     "saihoji-shore-stones": 380,
+     "saihoji-cluster-pine-7303-bark": 4,
+     "pier-deck": 1,
+     "house-0--1-2-stone-residential-arcade": 30,
+     "old-city-link-side-handrails": 431,
+     "v7-bank-rock-1": 65,
+     "v7-quay-bollard": 1,
+     "v7-tower-plinth-1": 165,
+     "v7-cypress-trunk.013": 99,
+     "tram-static-sector": 39,
+     "v7-quay-coping-0-1": 91,
+     "v7-quay-course-0-1": 15,
+     "v7-tower-crystal-buttress": 24,
+     "v7-tower-crystal-buttress.001": 8,
+     "v7-cypress-trunk.005": 23,
+     "crystal-v7-shores": 17,
+     "v7-bank-rock-2": 64,
+     "greg-coral-trunk-render-batch": 35,
+     "greg-coral-outer-cliff-rock": 7,
+     "v14-side-gallery-rail": 424,
+     "v14-side-gallery-post": 87,
+     "g30-static-ornaments": 29,
+     "v8-meeting-handrail": 509,
+     "gate-lighting": 1,
+     "v8-sampled-pier-foundation": 11,
+     "gate-static-ornament-batch": 146,
+     "v10-gate-open-arch": 10,
+     "meeting-bridge-rail": 16,
+     "achilles_forearmR": 1,
+     "achilles_pauldron1": 4
+    },
+    "stepUps": 7939,
+    "bvhBuilt": 1399,
+    "bvhMs": 339.89999890327454,
+    "lastPush": 0.005651369433781974,
+    "resolveMs": 1460.099993467331,
+    "resolveCalls": 42279
+   },
+   "label": "叹息之门",
+   "shots": []
+  },
+  "crystal": {
+   "id": "crystal",
+   "starts": 8,
+   "surfaceMeshes": 265,
+   "walkMeshes": 76,
+   "floorMismatch": 3,
+   "mismatches": [
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": -1.63,
+     "at": [
+      -21.233,
+      -87.058,
+      -64.144
+     ]
+    },
+    {
+     "mesh": "v7-quay-course-0-0",
+     "path": "v7-quay-course-0-0 < crystal-v7-shores",
+     "delta": 0.69,
+     "at": [
+      -73.203,
+      -104.944,
+      -52.067
+     ]
+    },
+    {
+     "mesh": "moebius-hall-hill-terrace",
+     "path": "moebius-hall-hill-terrace < moebius-green-hill-pad < moebius-green-hill-pads",
+     "delta": 0.56,
+     "at": [
+      -73.695,
+      -119.709,
+      -38.753
+     ]
+    }
+   ],
+   "walks": 32,
+   "samples": 1247,
+   "clipSamples": 0,
+   "clipWalks": 0,
+   "sinkSamples": 139,
+   "floatSamples": 31,
+   "resets": 3,
+   "progress": 0.76,
+   "maxDepth": 0,
+   "clusters": [
+    {
+     "kind": "sink",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 51,
+     "max": 1.187,
+     "at": [
+      -10.495,
+      -77.175,
+      -98.758
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v7-quay-course-0-1 < crystal-v7-shores",
+     "mesh": "v7-quay-course-0-1",
+     "count": 40,
+     "max": 1.195,
+     "at": [
+      -64.235,
+      -117.258,
+      -38.239
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "moebius-green-hill-body < moebius-green-hill-pad < moebius-green-hill-pads < moebius-metropolis",
+     "mesh": "moebius-green-hill-body",
+     "count": 32,
+     "max": 1.025,
+     "at": [
+      -9.136,
+      -75.762,
+      -99.904
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "v7-quay-coping-1-1 < crystal-v7-shores",
+     "mesh": "v7-quay-coping-1-1",
+     "count": 20,
+     "max": 1.444,
+     "at": [
+      -58.268,
+      -77.253,
+      -96.101
+     ]
+    },
+    {
+     "kind": "float",
+     "key": "planet-surface",
+     "mesh": "planet-surface",
+     "count": 11,
+     "max": 2.545,
+     "at": [
+      -16.528,
+      -76.157,
+      -98.646
+     ]
+    },
+    {
+     "kind": "sink",
+     "key": "v12-crystal-bedrock < crystal-v9-tower < moebius-grand-community-tower < moebius-metropolis",
+     "mesh": "v12-crystal-bedrock",
+     "count": 16,
+     "max": 0.321,
+     "at": [
+      -55.748,
+      -129.878,
+      -39.806
+     ]
+    }
+   ],
+   "worst": [],
+   "report": {
+    "version": "courier-mesh-collision-1",
+    "sweeps": 270,
+    "sweepMs": 4,
+    "nearEntries": 626,
+    "candidates": 42,
+    "pushes": 7570,
+    "pushByMesh": {
+     "bookshop-base-circular-plaza": 253,
+     "jakub-viaduct-wall": 308,
+     "jakub-viaduct-cornice": 123,
+     "jakub-viaduct-parapet": 73,
+     "Mesh": 735,
+     "blue-freight-10": 62,
+     "beetle-bookshop-court-rear-loading-fingers": 4,
+     "moebius-city-viaduct": 1,
+     "bookshop-worker": 1,
+     "house-2-1-0-radial-podium": 25,
+     "house-1-1-1-radial-podium": 43,
+     "old-outer-ring-street": 16,
+     "old-radial-alley-120-tread-2-0": 11,
+     "new-city-link-side-handrails": 285,
+     "surveyed-route-tread-25": 1,
+     "target-footing-old-old-outer-ring-street": 1,
+     "old-waterfront-public-street-tread-3-0": 18,
+     "gate-approach-handrail": 2247,
+     "gate-approach-railing-posts": 29,
+     "saihoji-target-shallow-gardens": 102,
+     "saihoji-cluster-pine-7304-bark": 5,
+     "saihoji-shore-stones": 380,
+     "saihoji-cluster-pine-7303-bark": 4,
+     "pier-deck": 1,
+     "house-0--1-2-stone-residential-arcade": 30,
+     "old-city-link-side-handrails": 431,
+     "v7-bank-rock-1": 84,
+     "v7-quay-bollard": 1,
+     "v7-tower-plinth-1": 165,
+     "v7-cypress-trunk.013": 99,
+     "tram-static-sector": 204,
+     "v7-quay-coping-0-1": 91,
+     "v7-quay-course-0-1": 352,
+     "v7-tower-crystal-buttress": 24,
+     "v7-tower-crystal-buttress.001": 8,
+     "v7-cypress-trunk.005": 23,
+     "crystal-v7-shores": 17,
+     "v7-bank-rock-2": 86,
+     "greg-coral-trunk-render-batch": 35,
+     "greg-coral-outer-cliff-rock": 7,
+     "v14-side-gallery-rail": 424,
+     "v14-side-gallery-post": 87,
+     "g30-static-ornaments": 29,
+     "v8-meeting-handrail": 509,
+     "gate-lighting": 1,
+     "v8-sampled-pier-foundation": 11,
+     "gate-static-ornament-batch": 146,
+     "v10-gate-open-arch": 10,
+     "meeting-bridge-rail": 16,
+     "achilles_forearmR": 1,
+     "achilles_pauldron1": 4,
+     "v7-island-stair-1-03": 7,
+     "v7-island-stair-1-04": 15,
+     "v7-island-stair-1-05": 14,
+     "v7-island-stair-1-06": 5,
+     "swamp-shell": 2,
+     "mother-port-upper-rail": 263,
+     "mother-port-rail-post": 13,
+     "v12-crystal-bedrock": 85,
+     "v7-tower-crystal-buttress.005": 1,
+     "v7-cypress-trunk.007": 25,
+     "v7-tower-crystal-buttress.003": 32,
+     "v7-cypress-trunk.012": 1,
+     "swamp-beluga-continuous-body": 95,
+     "swamp-beluga-rounded-fins": 44,
+     "v7-island-stair-0-38": 95,
+     "v7-arcade-pier.002": 55,
+     "gate-site-GateSite_stone-solid": 169
+    },
+    "stepUps": 8349,
+    "bvhBuilt": 1564,
+    "bvhMs": 354.6999989748001,
+    "lastPush": 0.0007849636732882858,
+    "resolveMs": 1845.6999943256378,
+    "resolveCalls": 50360
+   },
+   "label": "水晶城",
+   "shots": []
+  }
+ },
+ "errors": [],
+ "startedAt": "2026-12-26T10:29:49.538Z",
+ "seconds": 235
+}

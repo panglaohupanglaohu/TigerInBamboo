@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "async function probe(page, id) {\n  const readState = () => page.evaluate(() => {\n    const p = window.__tm.player.position;\n    const pos = { x: p.x, y: p.y, z: p.z };\n    let support = null;\n    let diff = null;\n    try {\n      const s = window.__tm.playerSupportRadius(p);\n      if (typeof s === 'number' && Number.isFinite(s)) {\n        support = s;\n        diff = p.y - s;\n      } else if (s && typeof s === 'object') {\n        const v = typeof s.y === 'number' ? s.y : (typeof s.height === 'number' ? s.height : (typeof s.support === 'number' ? s.support : null));\n        if (v !== null && Number.isFinite(v)) {\n          support = v;\n          diff = p.y - v;\n        }\n      }\n    } catch (e) {\n      support = null;\n      diff = null;\n    }\n    return {\n      position: pos,\n      onGround: !!window.__tm.player.onGround,\n      support,\n      diff\n    };\n  });\n\n  let start = null;\n  let end = null;\n  let error = null;\n  try {\n    start = await readState();\n    await page.keyboard.down('w');\n    try {\n      await page.waitForTimeout(1000);\n    } finally {\n      await page.keyboard.up('w').catch(() => {});\n    }\n    end = await readState();\n  } catch (e) {\n    error = e && e.message ? e.message : String(e);\n    try { await page.keyboard.up('w'); } catch (_) {}\n    try { end = await readState(); } catch (_) {}\n  }\n\n  let distance = null;\n  if (start && end) {\n    const dx = end.position.x - start.position.x;\n    const dy = end.position.y - start.position.y;\n    const dz = end.position.z - start.position.z;\n    distance = Math.hypot(dx, dy, dz);\n  }\n\n  return {\n    id,\n    start,\n    end,\n    distance,\n    startDiff: start ? start.diff : null,\n    endDiff: end ? end.diff : null,\n    startOnGround: start ? start.onGround : null,\n    endOnGround: end ? end.onGround : null,\n    error\n  };\n}",
+        "reasoning_content": "为TigerMessenger发布验收写JS函数 async function probe(page,id) 。只输出代码，不用围栏。Playwright已加载游戏页面，window.__tm.player.position 是THREE Vector3，__tm.playerSupportRadius(p)为脚底支撑半径，player.onGround布尔。只观察当前位置，按住w 1秒再释放，记录起点、终点、移动距离、起终点脚底与支撑差及onGround。异常也要释放按键。用于真实出生入口 ?tour=swamp 和 ?tour=crystal-v7。\n\nNeed output only code, no fence.\n\nFunction probe(page,id)\n\nUse page.keyboard.down('w') etc, evaluate.\n\nNeed record start, end, distance, start/end foot vs support diff and onGround.\n\nplayerSupportRadius(p) ??? Probably returns support height? Need interpret: 脚底与支撑差 = position.y - supportRadius? Wait function name playerSupportRadius(p) maybe returns ??? Possibly returns radius? Hmm maybe support height? Let's assume __tm.playerSupportRadius(p) returns support y? Or maybe returns ??? Could compute diff = p.y - __tm.playerSupportRadius(p) ???\n\nMaybe supportRadius returns ??? Check typical: support radius ??? Might be ground height under player.\n\nWe'll implement helper inside evaluate: get state: position clone, onGround, support = __tm.playerSupportRadius(position) ??? If returns number, diff = y - support.\n\nIf returns object? Guard.\n\nUse try/finally release.\n\nWait 1 sec: page.waitForTimeout(1000)\n\nReturn object with id, start, end, distance, startDiff, endDiff, startOnGround, endOnGround, etc.\n\nOnly output code.\n\n"
+      }
+    }
+  ],
+  "created": 1798299405,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 857,
+    "prompt_tokens": 268,
+    "total_tokens": 1125,
+    "prompt_tokens_details": {
+      "cached_tokens": 145
+    }
+  },
+  "id": "chatcmpl-qqmn7rxS0xb8NIG1qad7CmOfVj5txHjj",
+  "timings": {
+    "cache_n": 145,
+    "prompt_n": 123,
+    "prompt_ms": 320.107,
+    "prompt_per_token_ms": 2.6024959349593497,
+    "prompt_per_second": 384.2465175706873,
+    "predicted_n": 857,
+    "predicted_ms": 49826.781,
+    "predicted_per_token_ms": 58.20885630841122,
+    "predicted_per_second": 17.179516372932056
+  }
+}

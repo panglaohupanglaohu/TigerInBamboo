@@ -291,3 +291,131 @@ body:has(#environment-panel) #learnpanel { top: 128px; max-height: calc(100dvh -
 }
 
 .environment-links button { border: 1px solid #9bb6bb; border-radius: 6px; padding: 5px; background: #f8fcfc; color: #193b46; cursor: pointer; }
+
+#wfc-home { position:fixed; z-index:9; left:16px; top:84px; display:flex; align-items:center; flex-wrap:wrap; max-width:calc(100vw - 32px); padding:6px 10px; gap:5px; font:13px system-ui; color:#193840 }
+#wfc-home button { cursor:pointer; background:#edf4ef; color:#21454a; border:none; padding:6px 9px; font:inherit; border-radius:8px }
+#wfc-home button:hover,#wfc-home [aria-pressed=true] { background:#215963;color:white }
+#wfc-home button:disabled { opacity:.5;cursor:default }
+#wfc-home a {color:#246261;padding:4px}
+#wfc-home output {font-size:12px;color:#47616a}
+@media(max-width:960px){#wfc-home{top:136px;left:76px;max-width:calc(100vw - 100px)}}
+#wfc-home select{padding:5px;border:1px solid #b8cfcb;border-radius:7px;background:#fff;color:#214750;font:12px system-ui}
+
+#wfc-home[hidden],#land-builder[hidden]{display:none}
+#land-builder{position:fixed;left:16px;top:84px;z-index:9;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;max-width:calc(100vw - 32px);color:#153f43;background:#fffdf5f2}
+#land-builder :is(select,input,button){font:inherit;border:1px solid #c1d4cd;border-radius:8px;background:white;padding:6px;color:inherit}
+#land-builder input[type=number]{width:82px}
+#land-builder button,#land-builder summary,#land-builder select{cursor:pointer}
+#land-builder #land-build,#land-builder button:hover{background:#155958;color:#fff}
+#land-builder details div{position:absolute;top:calc(100% + 6px);left:0;padding:12px 16px;background:#fffdf5f5;border-radius:12px;box-shadow:var(--shadow)}
+#land-builder details label{display:grid;grid-template-columns:68px 136px 22px;align-items:center;gap:6px;height:30px;accent-color:#155958}
+#land-builder output{font-size:12px;color:#52706a}
+@media(max-width:850px){#land-builder{top:124px;left:70px;max-width:calc(100vw - 88px)}}
+#builder-stack{position:fixed;left:16px;top:84px;z-index:9;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:calc(100vw - 380px);pointer-events:none}
+#builder-stack :is(#wfc-home,#land-builder,#grid-relax){pointer-events:auto;position:relative;left:auto;top:auto;max-width:100%;box-sizing:border-box}
+#builder-stack #land-builder{z-index:10}
+#grid-relax{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fffdf5f2;padding:6px 10px;border-radius:13px;box-shadow:var(--shadow);font:12px system-ui;color:#21454a}
+#grid-relax[hidden]{display:none}
+#grid-relax label{display:flex;align-items:center;gap:8px}
+#grid-relax input{accent-color:#155958;cursor:pointer}
+#grid-relax output{min-width:34px;font-variant-numeric:tabular-nums}
+#grid-relax button{background:#e5eeea;color:#21454a;padding:5px 8px;border:0;border-radius:7px;cursor:pointer;font:inherit}
+#grid-relax button:is(:hover,[aria-pressed=true]){background:#155958;color:white}
+@media(max-width:1140px){#builder-stack{left:74px;top:136px;max-width:calc(100vw - 98px)}}
+#grid-relax #publish-plan{background:#155958;color:white} #grid-relax a{color:#155958}
+#builder-tabs{display:flex;pointer-events:auto;gap:3px;padding:4px;border-radius:12px;background:#fffdf5;box-shadow:var(--shadow);max-width:100%;box-sizing:border-box}
+#builder-tabs button{min-width:0;cursor:pointer;font:600 clamp(10px,1vw,14px) system-ui;padding:9px clamp(5px,1vw,16px);border:0;border-radius:9px;color:#185451;background:#e2ede8}
+#builder-tabs button[aria-pressed=true]{background:#14585b;color:white}
+#builder-tabs button:hover{box-shadow:inset 0 0 0 2px #63bcb2}
+@media(max-width:540px){#builder-stack{left:6px;max-width:calc(100vw - 12px);max-height:50dvh;overflow:auto}#land-builder details div{position:static}}
+
+.builder-surface summary{cursor:pointer}
+.builder-surface[open] div{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+.builder-surface select{border:1px solid #acc6c1;border-radius:6px;color:#155958;padding:4px}
+
+/* One world, four work stages. Keep scene replacement away from the stage tabs. */
+#builder-stack{top:12px;max-width:min(900px,calc(100vw - 32px))}
+#builder-stack [hidden]{display:none!important}
+#builder-stack :is(#plant-builder,#scene-save,#examples){
+ pointer-events:auto;position:relative;max-width:100%;font:13px system-ui;color:#21454a
+}
+#plant-builder,#scene-save,#publish-scene{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#plant-builder,#scene-save{padding:9px 12px;background:#fffdf5f5;border-radius:13px}
+#plant-builder label{display:flex;align-items:center;gap:4px}
+#plant-builder input[type=range]{width:96px;accent-color:#155958}
+#plant-builder input[type=number]{width:75px}
+#builder-stack :is(#plant-builder,#scene-save) :is(input,button,select){
+ border:0;border-radius:7px;padding:6px;font:inherit;background:#e4eee6;color:#154d4e;cursor:pointer
+}
+#builder-stack :is(#plant-builder,#scene-save) :is(button:hover,#plant-build,#publish-plan){background:#155958;color:white}
+#plant-builder output,#scene-save small{flex-basis:100%;color:#47685e;font-size:12px}
+#scene-save a{color:#155958}
+#builder-stack #examples{order:10;z-index:2}
+#examples summary{cursor:pointer;background:#fffdf5e8;padding:6px 10px;border-radius:10px;font-size:12px;width:fit-content}
+#examples #scenes{position:relative;inset:auto;flex-wrap:wrap}
+#builder-stack #grid-relax{z-index:3}
+#builder-stack #land-builder{z-index:11}
+@media(max-width:540px){#builder-stack{max-width:calc(100vw - 12px)}#builder-tabs button{font-size:13px}}
+body[data-stage]:not([data-stage="wfc-home"]) :is(#palette,#tools [data-tool],#tools .sep,#palettestyle){display:none}
+body:is([data-stage="land-builder"],[data-stage="plant-builder"]) #view{cursor:crosshair}
+#builder-stack .brush-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;flex-basis:100%;border-top:1px solid #174f4220;padding-top:6px}
+#builder-stack .brush-row small{font-size:12px;color:#42615b}
+#builder-stack .brush-row select{cursor:pointer;background:#d2ebe3;font-weight:600}
+
+/* Main workflow on the left, secondary controls in a single drawer. */
+body #builder-stack{left:12px;top:12px;max-width:min(860px,calc(100vw - 274px))}
+#builder-stack :is(#builder-tabs,#wfc-home,#plant-builder,#land-builder,#scene-save),#hud #topright,#hud #studio{background:#faf9f1f5;border-radius:13px}
+#builder-stack #wfc-home{padding:11px 13px;gap:9px 14px}
+.city-list,.city-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;width:100%}
+.city-actions{border-bottom:1px solid #184e4724;padding-bottom:8px}
+.city-actions strong{margin-right:6px}
+#wfc-home .city-list button{background:#e4ece5;padding:7px 10px}
+#wfc-home .city-list button:is(:hover,[aria-pressed=true]){background:#155958;color:white}
+#wfc-home small{color:#496763}
+#hud #topright{top:12px;right:12px;z-index:15;align-items:center}
+#topright :is(#studio-toggle,#full){width:auto;padding:0 10px;white-space:nowrap}
+#topright #studio-toggle{background:#155958;color:white}
+#hud #studio{position:fixed;top:66px;right:12px;z-index:16;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 86px);overflow:auto;padding:12px 14px;color:#193f43;font:13px/1.55 system-ui;overscroll-behavior:contain}
+#studio header{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-bottom:8px}
+#studio>details{border-top:1px solid #174f4225}
+#studio summary{cursor:pointer;padding:10px 0;font-weight:600}
+#studio :is(#environment-panel,#learnpanel,#scenes,#grid-relax){position:static;inset:auto;width:100%;max-width:100%;max-height:none;box-shadow:none;background:none;padding:0 0 6px;overflow:visible}
+#studio #environment-panel:not([open]){padding:0}
+#studio #examples>summary{background:none;font-size:13px}
+#studio .studio-items{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+#studio :is(.studio-items button,#code-library-open,#studio-close){border:0;border-radius:7px;background:#e1ece6;color:#164c4c;padding:7px 10px;cursor:pointer}
+#studio #clear{color:#954435}
+#studio #coverage-progress{overflow-wrap:anywhere}
+@media(max-width:850px){
+ body #builder-stack{top:64px;max-width:calc(100vw - 24px);max-height:55dvh;overflow:auto}
+ #hud #topright{top:8px}
+}
+
+#studio #environment-panel{border:0;border-top:1px solid #174f4225}
+#studio #environment-panel>summary{font:600 13px/1.55 system-ui}
+#studio #scenes{flex-wrap:wrap}
+#studio #learnpanel{width:100%;overflow-wrap:anywhere}
+@media(max-width:850px){#builder-tabs button{font-size:13px}}
+
+#wfc-home .style-actions{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-top:1px solid #184e4724;padding-top:8px}
+#wfc-home .style-actions label,#wfc-home .city-list strong{font-weight:650;min-width:58px}
+#wfc-home #harbour{max-width:180px}
+#wfc-home .style-list{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:4px;max-height:24dvh;overflow:auto}
+#wfc-home .style-list button{display:flex;align-items:center;gap:6px;min-width:0;text-align:left;font-size:12px;overflow-wrap:anywhere}
+#wfc-home .style-list span{width:13px;height:13px;flex:none;border-radius:4px;box-shadow:inset 0 0 0 1px #18393424}
+#wfc-home .style-list button[aria-pressed=true]{background:#155958;color:white}
+#builder-stack #wfc-home{max-height:calc(100dvh - 160px);overflow:auto}
+body[data-stage="wfc-home"]:has(#style-list:not([hidden])) #palette{
+  top:auto;bottom:14px;transform:none;grid-template-columns:repeat(4,1fr)
+}
+@media(max-height:690px),(max-width:680px){
+  body[data-stage="wfc-home"]:has(#style-list:not([hidden])) #palette{
+    bottom:68px;grid-template-columns:repeat(5,1fr)
+  }
+  #builder-stack #wfc-home{max-height:calc(100dvh - 300px)}
+}
+
+#scene-context{pointer-events:auto;display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;box-sizing:border-box;max-width:100%;background:#faf9f1f5;color:#153d43;border-radius:13px;padding:7px 12px;font:600 14px system-ui;box-shadow:var(--shadow)}
+#scene-context select{font:inherit;color:#14585b;border:1px solid #b5ceca;background:white;border-radius:8px;padding:6px;cursor:pointer}
+#scene-context a,#scene-context small{font:13px system-ui;color:#236866}
+#scene-context small{color:#56706e}

@@ -1,0 +1,64 @@
+ // Continue the 30° spoke to Concorde, then turn into the garden promenade.
+ const avenueEnd=sx+(16.5-sz)*Math.sqrt(3);
+ const reserved=(a,b)=>a>-21&&a<19&&b>10.8&&b<22.1||
+   dist(a,b,sx,sz,avenueEnd,16.5)<2.6;
+ function boulevard(ax,az,bx,bz,width){
+   const angle=Math.atan2(bz-az,bx-ax),length=Math.hypot(bx-ax,bz-az);
+   const {block:B}=frame(ax,az,angle);
+   const n=Math.ceil(length);
+   for(let i=0;i<n;i++){
+     const u=(i+.5)*length/n;
+     B(u,.04,0,length/n+.01,.034,width,0xb49f85);
+     for(const side of [-1,1])B(u,.076,side*(width/2-.09),length/n+.01,.025,.12,cream);
+   }
+ }
+ boulevard(sx+7.8,sz+4.5,avenueEnd,16.5,2.15);
+ boulevard(avenueEnd,16.5,8,16.5,1.9);
+ function lime(a,b,r){
+   const {round:D}=frame(a,b);
+   D(0,0,0,.1,1.32,.08,0x65503b,6);
+   D(0,.93,0,.32,.5,r,0x506e45,8);
+   D(0,1.43,0,r,.68,r*.86,trees.length%2?0x799456:0x899e50,8);
+   D(0,2.11,0,r*.86,.31,.18,0xa4b765,8);
+   trees.push([a,b]);
+ }
+ for(const sign of [-1,1]){
+   for(let u=10;u<=18;u+=1.65)lime(sx+u*Math.sqrt(3)/2-sign*.61,sz+u/2+sign*1.06,.55);
+   for(let a=-14;a<=1;a+=1.7)lime(a,16.5+sign*1.32,.55);
+   for(const a of [-12,-7,-2]){
+     const {block:B,round:D}=frame(a,16.5+sign*3.08);
+     B(0,.02,0,4.5,.07,2.26,0x76904d);
+     for(const s of [-1,1]){
+       B(0,.09,s*.98,4.35,.24,.2,0x486640);
+       B(s*2.08,.09,0,.2,.24,2,0x486640);
+       D(s*1.5,.1,0,.41,.26,.35,0x547344,8);
+     }
+     D(0,.09,0,.87,.08,.87,cream,12);D(0,.17,0,.73,.04,.73,0x72b5b9,12);
+   }
+ }
+ {
+   const {block:B,round:D}=frame(avenueEnd,16.5);
+   D(0,.08,0,2.1,.05,2.1,cream,16);
+   B(0,.13,0,.9,.55,.9,stone);B(0,.68,0,.54,3.1,.54,0xc89960,.66);
+   B(0,3.78,0,.36,.46,.36,gilt,0);
+ }
+ flush('香榭丽舍大道 · 协和广场 · 杜乐丽花园');
+ {
+   const {block:B,beam:E,P}=frame(10,16.5);
+   B(0,.035,0,10,.08,6.7,0xe5d8c2);
+   for(const u of [-3.55,3.55]){
+     B(u,.12,0,1.75,.09,5.3,cream);
+     B(u,.21,0,1.48,.04,5.06,0x6dafbb);
+   }
+   const face=(i,t,k)=>{const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
+     return [2.42*((2*t+k-1)*c-(1-k)*s),.13+k*3.55,2.42*((2*t+k-1)*s+(1-k)*c)];};
+   for(let i=0;i<4;i++){
+     tri(P(...face(i,0,0)),P(...face(i,1,0)),P(...face(i,0,1)),[0x75a8ae,0x95c9cd,0x467481,0x66969e][i]);
+     for(let j=0;j<7;j++){
+       const t=j/7;
+       E(face(i,t,0),face(i,t,1-t),.04,cream);
+       E(face(i,1-t,0),face(i,0,1-t),.04,cream);
+     }
+   }
+ }
+ flush('卢浮宫 · 玻璃金字塔与镜池');

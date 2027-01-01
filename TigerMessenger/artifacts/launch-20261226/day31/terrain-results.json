@@ -1,0 +1,89 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "选择最接近的地貌模板",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 10,
+  "requests": 2,
+  "cache_hits": 0,
+  "input": 1751,
+  "output": 475,
+  "cost_usd": 0.000211,
+  "errors": [],
+  "answered": 10
+ },
+ "decisions": {
+  "a": {
+   "choice": "beach",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "b": {
+   "choice": "apostles",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "c": {
+   "choice": "ridge",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "d": {
+   "choice": "beach",
+   "confidence": 0.93,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "e": {
+   "choice": "valley",
+   "confidence": 0.99,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "f": {
+   "choice": "beach",
+   "confidence": 0.92,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "g": {
+   "choice": "valley",
+   "confidence": 0.97,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "h": {
+   "choice": "beach",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "i": {
+   "choice": "valley",
+   "confidence": 0.81,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "j": {
+   "choice": "valley",
+   "confidence": 0.88,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

@@ -1,0 +1,3392 @@
+{
+  "startedAt": "2026-12-26T10:26:53.220Z",
+  "base": "http://localhost:8931",
+  "isolated": true,
+  "cases": [
+    {
+      "id": "L13 synchronous IndexedDB open denial keeps learning usable",
+      "status": "PASS",
+      "ms": 1012,
+      "detail": {
+        "iframe": "learning-only isolated",
+        "nativeStorage": "SecurityError",
+        "onlineLearning": "current"
+      }
+    },
+    {
+      "id": "S01 initial pipeline",
+      "status": "PASS",
+      "ms": 61
+    },
+    {
+      "id": "S02 scan real library and search",
+      "status": "PASS",
+      "ms": 2241,
+      "detail": "扫描完成（实际文件）：重构源码 627 个模块，执行注册入口 150 个；新增 0 个。没有新变化。"
+    },
+    {
+      "id": "S03 scan HTTP404 and recovery",
+      "status": "PASS",
+      "ms": 5555
+    },
+    {
+      "id": "S12 scene categories subgroups and method shelf",
+      "status": "PASS",
+      "ms": 2612
+    },
+    {
+      "id": "S14 ordered scene-layer board selects config and inserts inside its layer",
+      "status": "FAIL",
+      "ms": 12013,
+      "error": "locator.evaluate: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#pipeline')\u001b[22m\n\u001b[2m    - locator resolved to visible <div id=\"pipeline\" aria-label=\"按场景层组织的能力管线\">…</div>\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 24650,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 11686,
+              "duration": 9058
+            },
+            {
+              "start": 4860,
+              "duration": 3089
+            },
+            {
+              "start": 9472,
+              "duration": 1647
+            },
+            {
+              "start": 3667,
+              "duration": 1172
+            },
+            {
+              "start": 3023,
+              "duration": 451
+            },
+            {
+              "start": 11385,
+              "duration": 284
+            },
+            {
+              "start": 8759,
+              "duration": 258
+            },
+            {
+              "start": 2836,
+              "duration": 168
+            },
+            {
+              "start": 3507,
+              "duration": 142
+            },
+            {
+              "start": 11139,
+              "duration": 121
+            },
+            {
+              "start": 8060,
+              "duration": 100
+            },
+            {
+              "start": 8486,
+              "duration": 82
+            },
+            {
+              "start": 11278,
+              "duration": 82
+            },
+            {
+              "start": 7967,
+              "duration": 76
+            },
+            {
+              "start": 9267,
+              "duration": 75
+            },
+            {
+              "start": 9067,
+              "duration": 69
+            },
+            {
+              "start": 8663,
+              "duration": 57
+            },
+            {
+              "start": 8418,
+              "duration": 52
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 24388,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 11377,
+              "duration": 9058
+            },
+            {
+              "start": 20453,
+              "duration": 3883
+            },
+            {
+              "start": 4551,
+              "duration": 3089
+            },
+            {
+              "start": 9163,
+              "duration": 1647
+            },
+            {
+              "start": 3358,
+              "duration": 1172
+            },
+            {
+              "start": 2713,
+              "duration": 451
+            },
+            {
+              "start": 11076,
+              "duration": 284
+            },
+            {
+              "start": 8450,
+              "duration": 258
+            },
+            {
+              "start": 2527,
+              "duration": 168
+            },
+            {
+              "start": 3198,
+              "duration": 142
+            },
+            {
+              "start": 10830,
+              "duration": 121
+            },
+            {
+              "start": 7751,
+              "duration": 100
+            },
+            {
+              "start": 8177,
+              "duration": 82
+            },
+            {
+              "start": 10969,
+              "duration": 82
+            },
+            {
+              "start": 7657,
+              "duration": 76
+            },
+            {
+              "start": 8958,
+              "duration": 75
+            },
+            {
+              "start": 8758,
+              "duration": 69
+            },
+            {
+              "start": 8353,
+              "duration": 57
+            },
+            {
+              "start": 8108,
+              "duration": 52
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "scene",
+          "sceneEdit": "workbench"
+        },
+        "sysHidden": false,
+        "paneHidden": false,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已加入场景管线：体积浅水（SDF 叠层）",
+        "conn": "○ 等待游戏连接"
+      }
+    },
+    {
+      "id": "S04 add remove undo redo and reorder",
+      "status": "PASS",
+      "ms": 18154
+    },
+    {
+      "id": "S05 goal save and exported JSON",
+      "status": "PASS",
+      "ms": 2696
+    },
+    {
+      "id": "L01 learning loads source records",
+      "status": "PASS",
+      "ms": 2014,
+      "detail": ""
+    },
+    {
+      "id": "L06 shared snapshot matches upstream and outage preserves old data",
+      "status": "PASS",
+      "ms": 6336
+    },
+    {
+      "id": "L07 verified refresh updates all learning views and keeps recipe iframe",
+      "status": "FAIL",
+      "ms": 14086,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#learning-workshop [data-learning-view=\"architecture\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button data-stage=\"rebuild\" aria-pressed=\"false\" data-learning-view=\"architecture\">模块职责·按能力线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\u001b[2m    - click action done\u001b[22m\n\u001b[2m    - waiting for scheduled navigations to finish\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 69923,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 57564,
+              "duration": 9960
+            },
+            {
+              "start": 11686,
+              "duration": 9058
+            },
+            {
+              "start": 24884,
+              "duration": 6862
+            },
+            {
+              "start": 31769,
+              "duration": 4144
+            },
+            {
+              "start": 20762,
+              "duration": 3883
+            },
+            {
+              "start": 4860,
+              "duration": 3089
+            },
+            {
+              "start": 9472,
+              "duration": 1647
+            },
+            {
+              "start": 56032,
+              "duration": 1300
+            },
+            {
+              "start": 38114,
+              "duration": 1213
+            },
+            {
+              "start": 3667,
+              "duration": 1172
+            },
+            {
+              "start": 36990,
+              "duration": 1105
+            },
+            {
+              "start": 35932,
+              "duration": 1008
+            },
+            {
+              "start": 39351,
+              "duration": 955
+            },
+            {
+              "start": 46170,
+              "duration": 858
+            },
+            {
+              "start": 40323,
+              "duration": 792
+            },
+            {
+              "start": 48908,
+              "duration": 689
+            },
+            {
+              "start": 44441,
+              "duration": 671
+            },
+            {
+              "start": 41775,
+              "duration": 615
+            },
+            {
+              "start": 43884,
+              "duration": 540
+            },
+            {
+              "start": 47073,
+              "duration": 524
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 69614,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 57254,
+              "duration": 9960
+            },
+            {
+              "start": 11377,
+              "duration": 9058
+            },
+            {
+              "start": 24575,
+              "duration": 6862
+            },
+            {
+              "start": 31460,
+              "duration": 4144
+            },
+            {
+              "start": 20453,
+              "duration": 3883
+            },
+            {
+              "start": 4551,
+              "duration": 3089
+            },
+            {
+              "start": 9163,
+              "duration": 1647
+            },
+            {
+              "start": 55723,
+              "duration": 1300
+            },
+            {
+              "start": 37805,
+              "duration": 1213
+            },
+            {
+              "start": 3358,
+              "duration": 1172
+            },
+            {
+              "start": 36681,
+              "duration": 1105
+            },
+            {
+              "start": 35623,
+              "duration": 1008
+            },
+            {
+              "start": 39042,
+              "duration": 955
+            },
+            {
+              "start": 45861,
+              "duration": 858
+            },
+            {
+              "start": 40014,
+              "duration": 792
+            },
+            {
+              "start": 48599,
+              "duration": 689
+            },
+            {
+              "start": 44132,
+              "duration": 671
+            },
+            {
+              "start": 41466,
+              "duration": 615
+            },
+            {
+              "start": 43575,
+              "duration": 540
+            },
+            {
+              "start": 46764,
+              "duration": 524
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "已缓存上次成功学习资料；场景存档独立保存。",
+        "progress": "current",
+        "notice": "资料与进度来自同一校验快照 · 4d3880eaad94",
+        "version": "sha256:4d3880eaad94418cf79d9622b55c2d947734867cf159eeb27cea00ad45078329",
+        "body": {
+          "tier": "scene",
+          "sceneEdit": "workbench"
+        },
+        "sysHidden": true,
+        "paneHidden": false,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "真实场景已连接。扫描场景能力后，按改造方向生成候选。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "L08 progress evidence history and next are folded with reachable learning tabs",
+      "status": "FAIL",
+      "ms": 24993,
+      "error": "page.waitForFunction: Timeout 12000ms exceeded.",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 94994,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 83212,
+              "duration": 11706
+            },
+            {
+              "start": 57564,
+              "duration": 9960
+            },
+            {
+              "start": 11686,
+              "duration": 9058
+            },
+            {
+              "start": 24884,
+              "duration": 6862
+            },
+            {
+              "start": 31769,
+              "duration": 4144
+            },
+            {
+              "start": 20762,
+              "duration": 3883
+            },
+            {
+              "start": 76821,
+              "duration": 3377
+            },
+            {
+              "start": 4860,
+              "duration": 3089
+            },
+            {
+              "start": 72908,
+              "duration": 2965
+            },
+            {
+              "start": 67556,
+              "duration": 2354
+            },
+            {
+              "start": 69979,
+              "duration": 2033
+            },
+            {
+              "start": 80215,
+              "duration": 1778
+            },
+            {
+              "start": 9472,
+              "duration": 1647
+            },
+            {
+              "start": 56032,
+              "duration": 1300
+            },
+            {
+              "start": 38114,
+              "duration": 1213
+            },
+            {
+              "start": 3667,
+              "duration": 1172
+            },
+            {
+              "start": 36990,
+              "duration": 1105
+            },
+            {
+              "start": 35932,
+              "duration": 1008
+            },
+            {
+              "start": 39351,
+              "duration": 955
+            },
+            {
+              "start": 75874,
+              "duration": 899
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 94685,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 82903,
+              "duration": 11706
+            },
+            {
+              "start": 57254,
+              "duration": 9960
+            },
+            {
+              "start": 11377,
+              "duration": 9058
+            },
+            {
+              "start": 24575,
+              "duration": 6862
+            },
+            {
+              "start": 31460,
+              "duration": 4144
+            },
+            {
+              "start": 20453,
+              "duration": 3883
+            },
+            {
+              "start": 76511,
+              "duration": 3377
+            },
+            {
+              "start": 4551,
+              "duration": 3089
+            },
+            {
+              "start": 72598,
+              "duration": 2965
+            },
+            {
+              "start": 67247,
+              "duration": 2354
+            },
+            {
+              "start": 69670,
+              "duration": 2033
+            },
+            {
+              "start": 79906,
+              "duration": 1778
+            },
+            {
+              "start": 9163,
+              "duration": 1647
+            },
+            {
+              "start": 55723,
+              "duration": 1300
+            },
+            {
+              "start": 37805,
+              "duration": 1213
+            },
+            {
+              "start": 3358,
+              "duration": 1172
+            },
+            {
+              "start": 36681,
+              "duration": 1105
+            },
+            {
+              "start": 35623,
+              "duration": 1008
+            },
+            {
+              "start": 39042,
+              "duration": 955
+            },
+            {
+              "start": 75565,
+              "duration": 899
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "正在保存学习缓存…",
+        "progress": "current",
+        "notice": "资料与进度来自同一校验快照 · 4d3880eaad94",
+        "version": "sha256:4d3880eaad94418cf79d9622b55c2d947734867cf159eeb27cea00ad45078329",
+        "body": {
+          "tier": "scene",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": true,
+        "paneHidden": false,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "真实场景已连接。扫描场景能力后，按改造方向生成候选。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "L09 offline full reload uses verified learning cache then recovers",
+      "status": "FAIL",
+      "ms": 12004,
+      "error": "locator.evaluate: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#learning-workshop')\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 109357,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 83212,
+              "duration": 11706
+            },
+            {
+              "start": 57564,
+              "duration": 9960
+            },
+            {
+              "start": 11686,
+              "duration": 9058
+            },
+            {
+              "start": 24884,
+              "duration": 6862
+            },
+            {
+              "start": 31769,
+              "duration": 4144
+            },
+            {
+              "start": 20762,
+              "duration": 3883
+            },
+            {
+              "start": 76821,
+              "duration": 3377
+            },
+            {
+              "start": 4860,
+              "duration": 3089
+            },
+            {
+              "start": 72908,
+              "duration": 2965
+            },
+            {
+              "start": 67556,
+              "duration": 2354
+            },
+            {
+              "start": 95001,
+              "duration": 2289
+            },
+            {
+              "start": 69979,
+              "duration": 2033
+            },
+            {
+              "start": 80215,
+              "duration": 1778
+            },
+            {
+              "start": 9472,
+              "duration": 1647
+            },
+            {
+              "start": 56032,
+              "duration": 1300
+            },
+            {
+              "start": 38114,
+              "duration": 1213
+            },
+            {
+              "start": 3667,
+              "duration": 1172
+            },
+            {
+              "start": 36990,
+              "duration": 1105
+            },
+            {
+              "start": 35932,
+              "duration": 1008
+            },
+            {
+              "start": 39351,
+              "duration": 955
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 109048,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 82903,
+              "duration": 11706
+            },
+            {
+              "start": 57254,
+              "duration": 9960
+            },
+            {
+              "start": 11377,
+              "duration": 9058
+            },
+            {
+              "start": 24575,
+              "duration": 6862
+            },
+            {
+              "start": 31460,
+              "duration": 4144
+            },
+            {
+              "start": 20453,
+              "duration": 3883
+            },
+            {
+              "start": 76511,
+              "duration": 3377
+            },
+            {
+              "start": 4551,
+              "duration": 3089
+            },
+            {
+              "start": 72598,
+              "duration": 2965
+            },
+            {
+              "start": 67247,
+              "duration": 2354
+            },
+            {
+              "start": 94692,
+              "duration": 2289
+            },
+            {
+              "start": 69670,
+              "duration": 2033
+            },
+            {
+              "start": 79906,
+              "duration": 1778
+            },
+            {
+              "start": 9163,
+              "duration": 1647
+            },
+            {
+              "start": 55723,
+              "duration": 1300
+            },
+            {
+              "start": 37805,
+              "duration": 1213
+            },
+            {
+              "start": 3358,
+              "duration": 1172
+            },
+            {
+              "start": 36681,
+              "duration": 1105
+            },
+            {
+              "start": 35623,
+              "duration": 1008
+            },
+            {
+              "start": 39042,
+              "duration": 955
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "已缓存上次成功学习资料；场景存档独立保存。",
+        "progress": "current",
+        "notice": "资料与进度来自同一校验快照 · 4d3880eaad94",
+        "version": "sha256:4d3880eaad94418cf79d9622b55c2d947734867cf159eeb27cea00ad45078329",
+        "body": {
+          "tier": "scene",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": true,
+        "paneHidden": false,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "真实场景已连接。扫描场景能力后，按改造方向生成候选。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "L10 cache quota failure leaves live learning and scene stores usable",
+      "status": "PASS",
+      "ms": 13164
+    },
+    {
+      "id": "L11 unavailable IndexedDB keeps online learning and reports offline error",
+      "status": "PASS",
+      "ms": 3638,
+      "detail": {
+        "iframe": "learning-only isolated",
+        "online": "current without persistence",
+        "offline": "explicit error",
+        "recovered": true
+      }
+    },
+    {
+      "id": "L12 corrupt offline cache never activates and online refresh repairs it",
+      "status": "PASS",
+      "ms": 1851,
+      "detail": {
+        "iframe": "learning-only isolated",
+        "corruption": "rejected",
+        "onlineRepair": "hash verified"
+      }
+    },
+    {
+      "id": "L14 video notes and pipeline methods show genuine thumbnails and missing-image fallback",
+      "status": "PASS",
+      "ms": 9551
+    },
+    {
+      "id": "L02 module search and source links",
+      "status": "PASS",
+      "ms": 2633
+    },
+    {
+      "id": "L03 add method to scene locate no duplicate",
+      "status": "PASS",
+      "ms": 6150
+    },
+    {
+      "id": "L04 videos search play close",
+      "status": "PASS",
+      "ms": 4919
+    },
+    {
+      "id": "S06 saved recipe refresh",
+      "status": "PASS",
+      "ms": 2428
+    },
+    {
+      "id": "S07 real game connection and editor docking",
+      "status": "PASS",
+      "ms": 74477
+    },
+    {
+      "id": "S18 real plane trees select focus clear without scene or storage edits",
+      "status": "PASS",
+      "ms": 39618,
+      "detail": {
+        "trees": 4,
+        "bridgeTree": "located and highlighted",
+        "objectEditing": "not connected",
+        "worldRecipeStorage": "unchanged"
+      }
+    },
+    {
+      "id": "S19 object switching refresh learning roundtrip and editor exit release helpers",
+      "status": "FAIL",
+      "ms": 12371,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 126872,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 126498,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S20 canvas picks resolve real batched tree and cypress ownership",
+      "status": "FAIL",
+      "ms": 12317,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 139240,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 138866,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S21 detached Three fixture resolves batch ranges and distinct instance bounds",
+      "status": "FAIL",
+      "ms": 12334,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 151649,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 151275,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S08 editor tools palette help collapse",
+      "status": "FAIL",
+      "ms": 12384,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 164115,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 163741,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S13 approved light blue toolbar contrast and focus",
+      "status": "FAIL",
+      "ms": 12325,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 176496,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 176122,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S09 actual parameter preview baseline and snapshot",
+      "status": "FAIL",
+      "ms": 12322,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 188867,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 188493,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S15 canonical actions save actual manual parameters once and locate versions in-page",
+      "status": "FAIL",
+      "ms": 12310,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 201235,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 200860,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S16 draft quota failure preserves world settings recipe and all stored versions",
+      "status": "FAIL",
+      "ms": 12319,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 213643,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 213269,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S10 stale finalize reject restore and isolated final",
+      "status": "FAIL",
+      "ms": 12317,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 226035,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 225661,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S17 fixed-version game loads exact data settings and missing ID reports fallback",
+      "status": "FAIL",
+      "ms": 12317,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 238450,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 238076,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "S11 play mode and service outage independence",
+      "status": "FAIL",
+      "ms": 12328,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#scene-workshop-tab')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" aria-selected=\"false\" id=\"scene-workshop-tab\">场景管线</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    16 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "responsiveness": [
+        {
+          "url": "/TigerMessenger/pipeline.html",
+          "ageMs": 250839,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18958,
+              "duration": 11371
+            },
+            {
+              "start": 91118,
+              "duration": 9846
+            },
+            {
+              "start": 60917,
+              "duration": 9499
+            },
+            {
+              "start": 11088,
+              "duration": 7853
+            },
+            {
+              "start": 83170,
+              "duration": 6522
+            },
+            {
+              "start": 30522,
+              "duration": 5618
+            },
+            {
+              "start": 36156,
+              "duration": 4272
+            },
+            {
+              "start": 4168,
+              "duration": 3262
+            },
+            {
+              "start": 77845,
+              "duration": 2952
+            },
+            {
+              "start": 102651,
+              "duration": 2572
+            },
+            {
+              "start": 74889,
+              "duration": 2276
+            },
+            {
+              "start": 70434,
+              "duration": 2074
+            },
+            {
+              "start": 8804,
+              "duration": 1763
+            },
+            {
+              "start": 100981,
+              "duration": 1652
+            },
+            {
+              "start": 107835,
+              "duration": 1520
+            },
+            {
+              "start": 72574,
+              "duration": 1498
+            },
+            {
+              "start": 89710,
+              "duration": 1390
+            },
+            {
+              "start": 80814,
+              "duration": 1370
+            },
+            {
+              "start": 2892,
+              "duration": 1258
+            },
+            {
+              "start": 42409,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        },
+        {
+          "url": "/TigerMessenger/index.html",
+          "ageMs": 250465,
+          "readyState": "complete",
+          "visibility": "visible",
+          "longTasks": [
+            {
+              "start": 18584,
+              "duration": 11371
+            },
+            {
+              "start": 90744,
+              "duration": 9846
+            },
+            {
+              "start": 60543,
+              "duration": 9499
+            },
+            {
+              "start": 10713,
+              "duration": 7853
+            },
+            {
+              "start": 82796,
+              "duration": 6522
+            },
+            {
+              "start": 30148,
+              "duration": 5618
+            },
+            {
+              "start": 35782,
+              "duration": 4272
+            },
+            {
+              "start": 3794,
+              "duration": 3262
+            },
+            {
+              "start": 77471,
+              "duration": 2952
+            },
+            {
+              "start": 102277,
+              "duration": 2572
+            },
+            {
+              "start": 74514,
+              "duration": 2276
+            },
+            {
+              "start": 70060,
+              "duration": 2074
+            },
+            {
+              "start": 8430,
+              "duration": 1763
+            },
+            {
+              "start": 100607,
+              "duration": 1652
+            },
+            {
+              "start": 107461,
+              "duration": 1520
+            },
+            {
+              "start": 72199,
+              "duration": 1498
+            },
+            {
+              "start": 89336,
+              "duration": 1390
+            },
+            {
+              "start": 80440,
+              "duration": 1370
+            },
+            {
+              "start": 2517,
+              "duration": 1258
+            },
+            {
+              "start": 42035,
+              "duration": 1237
+            }
+          ],
+          "unsupported": false
+        }
+      ],
+      "diagnostic": {
+        "cache": "",
+        "notice": "",
+        "body": {
+          "tier": "object",
+          "sceneEdit": "workbench",
+          "sceneBattle": "0",
+          "sceneMountain": "0",
+          "sceneBuilding": "0",
+          "sceneApostles": "0"
+        },
+        "sysHidden": false,
+        "paneHidden": true,
+        "sceneSel": "morris-lake",
+        "cur": "morris-lake",
+        "status": "已取消对象选择；场景内容和存档未改变。",
+        "conn": "● 游戏已连接 · 能力 Worker 就绪"
+      }
+    },
+    {
+      "id": "L05 mobile overflow and preserved scene iframe",
+      "status": "PASS",
+      "ms": 214
+    },
+    {
+      "id": "G01 clean game startup and remote controls",
+      "status": "FAIL",
+      "ms": 74354,
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+      "responsiveness": [
+        {
+          "detached": true
+        },
+        {
+          "detached": true
+        }
+      ],
+      "diagnostic": null
+    }
+  ],
+  "errors": [],
+  "learningFixture": {
+    "initial": "sha256:a832491b5a971a925ede2a64e45dedbf8aa47bd06b7f625b1156ddb7bfcd0307",
+    "fixture": "sha256:4d3880eaad94418cf79d9622b55c2d947734867cf159eeb27cea00ad45078329",
+    "phase": "fixture",
+    "requests": 5
+  },
+  "cachePreparation": [
+    {
+      "at": "2026-12-26T10:28:51.642Z",
+      "initial": "已缓存上次成功学习资料；场景存档独立保存。",
+      "retried": false
+    }
+  ],
+  "responsivenessBeforeGameExit": [
+    {
+      "url": "/TigerMessenger/pipeline.html",
+      "ageMs": 251707,
+      "readyState": "complete",
+      "visibility": "visible",
+      "longTasks": [
+        {
+          "start": 18958,
+          "duration": 11371
+        },
+        {
+          "start": 91118,
+          "duration": 9846
+        },
+        {
+          "start": 60917,
+          "duration": 9499
+        },
+        {
+          "start": 11088,
+          "duration": 7853
+        },
+        {
+          "start": 83170,
+          "duration": 6522
+        },
+        {
+          "start": 30522,
+          "duration": 5618
+        },
+        {
+          "start": 36156,
+          "duration": 4272
+        },
+        {
+          "start": 4168,
+          "duration": 3262
+        },
+        {
+          "start": 77845,
+          "duration": 2952
+        },
+        {
+          "start": 102651,
+          "duration": 2572
+        },
+        {
+          "start": 74889,
+          "duration": 2276
+        },
+        {
+          "start": 70434,
+          "duration": 2074
+        },
+        {
+          "start": 8804,
+          "duration": 1763
+        },
+        {
+          "start": 100981,
+          "duration": 1652
+        },
+        {
+          "start": 107835,
+          "duration": 1520
+        },
+        {
+          "start": 72574,
+          "duration": 1498
+        },
+        {
+          "start": 89710,
+          "duration": 1390
+        },
+        {
+          "start": 80814,
+          "duration": 1370
+        },
+        {
+          "start": 2892,
+          "duration": 1258
+        },
+        {
+          "start": 42409,
+          "duration": 1237
+        }
+      ],
+      "unsupported": false
+    },
+    {
+      "url": "/TigerMessenger/index.html",
+      "ageMs": 251333,
+      "readyState": "complete",
+      "visibility": "visible",
+      "longTasks": [
+        {
+          "start": 18584,
+          "duration": 11371
+        },
+        {
+          "start": 90744,
+          "duration": 9846
+        },
+        {
+          "start": 60543,
+          "duration": 9499
+        },
+        {
+          "start": 10713,
+          "duration": 7853
+        },
+        {
+          "start": 82796,
+          "duration": 6522
+        },
+        {
+          "start": 30148,
+          "duration": 5618
+        },
+        {
+          "start": 35782,
+          "duration": 4272
+        },
+        {
+          "start": 3794,
+          "duration": 3262
+        },
+        {
+          "start": 77471,
+          "duration": 2952
+        },
+        {
+          "start": 102277,
+          "duration": 2572
+        },
+        {
+          "start": 74514,
+          "duration": 2276
+        },
+        {
+          "start": 70060,
+          "duration": 2074
+        },
+        {
+          "start": 8430,
+          "duration": 1763
+        },
+        {
+          "start": 100607,
+          "duration": 1652
+        },
+        {
+          "start": 107461,
+          "duration": 1520
+        },
+        {
+          "start": 72199,
+          "duration": 1498
+        },
+        {
+          "start": 89336,
+          "duration": 1390
+        },
+        {
+          "start": 80440,
+          "duration": 1370
+        },
+        {
+          "start": 2517,
+          "duration": 1258
+        },
+        {
+          "start": 42035,
+          "duration": 1237
+        }
+      ],
+      "unsupported": false
+    }
+  ],
+  "finishedAt": "2026-12-26T10:34:52.592Z",
+  "summary": {
+    "passed": 20,
+    "failed": 16,
+    "pageErrors": 0
+  }
+}

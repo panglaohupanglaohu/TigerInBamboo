@@ -1,0 +1,33 @@
+import {chromium} from '../../../../tools/shot/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+const b=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=metal','--ignore-gpu-blocklist','--disable-gpu-sandbox']});
+try{
+const p=await b.newPage({viewport:{width:960,height:600}});p.on('pageerror',e=>console.log('error',e.message));
+await p.route('**/apostlesReacode.js*',async r=>{const resp=await r.fetch();await r.fulfill({response:resp,body:(await resp.text()).replace('report.built=states.length;', 'window.railQA={states,nearest,waterAt,parent,railPoints,report};report.built=states.length;')})})
+await p.goto('http://localhost:8931/TigerMessenger/?autostart=1&tour=paris&timeOfDay=0.5',{waitUntil:'domcontentloaded'})
+await p.waitForFunction(()=>window.railQA,null,{timeout:140000})
+const info=await p.evaluate(()=>{
+const {states,nearest:n,waterAt,railPoints,report}=railQA;
+const rail=[];
+for(let i=-84;i<=84;i+=2){
+ const u=(1+n.u+i/n.length)%1,p=n.curve.getPointAt(u),w=waterAt(p.clone().normalize());
+ rail.push([i,...p.toArray(),w?.length()])
+}
+return {name:n.name,rail,points:railPoints.map(v=>v.toArray()),masses:states.map(s=>[s.id,...s.center.toArray(),s.r,s.world.cells.filter(c=>s.world.top(c)).length]),city:{...report.paris,streetsQA:report.masses.slice(-2)}}
+})
+console.log(info.city)
+await p.waitForFunction(()=>window.__tm?.scene,null,{timeout:160000})
+console.log(await p.evaluate(()=>[__tm.player?.position?.distanceTo(railQA.states.paris.landing),__tm.player?.groundR]));await p.screenshot({path:"radial/arrival.png"});
+for(const [name,h,d] of [['paris',116,98],['bird',191,6],['rail',21,44],['chinatown',20,36],['star',52,3]]){
+const data=await p.evaluate(async([h,d,name])=>{
+ const {renderer,scene}=__tm,T=await import('/TigerMessenger/vendor/three.module.js');
+ const {nearest:n}=railQA;
+ const up=n.curve.getPointAt(n.u).normalize(),across=up.clone().cross(n.curve.getTangentAt(n.u)).normalize(),along=across.clone().cross(up).normalize();
+ const c=new T.PerspectiveCamera(44,1.6,.2,550);
+ const center=up.clone().multiplyScalar(161).addScaledVector(along,-7);
+ if(name==='star')center.addScaledVector(along,-29).addScaledVector(across,6);if(name==='chinatown')center.addScaledVector(along,-17).addScaledVector(across,23);c.position.copy(center).addScaledVector(up,h).addScaledVector(h<30?along:across,d);c.up.copy(h<30?up:across.clone().negate());c.lookAt(center);c.updateMatrixWorld();
+ const fog=scene.fog;scene.fog=null;renderer.render(scene,c);scene.fog=fog;return renderer.domElement.toDataURL()
+},[h,d,name])
+fs.writeFileSync('radial/'+name+'.png',Buffer.from(data.split(',')[1],'base64'))
+}
+}finally{await b.close()}

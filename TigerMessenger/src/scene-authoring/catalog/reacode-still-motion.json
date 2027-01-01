@@ -2,11 +2,11 @@
  "schemaVersion": 1,
  "generator": "TigerMessenger/tools/refactor/build-learning-pipeline.mjs buildReacodeStillMotion()",
  "rule": "townscaper-web/REACodeRefactoring/src/core/still-motion.js classifyCode：静信号 = 几何/网格/材质/布局/光照，动信号 = uTime/时钟/dt/步进/运动学/动画/群体/交互/定时器；每族封顶 8，去注释后计数。none = 两边都 <3；mixed = 两边都 ≥3、各占 ≥1/5、各 ≥2 族",
- "total": 405,
+ "total": 409,
  "counts": {
-  "still": 204,
+  "still": 207,
   "motion": 37,
-  "mixed": 55,
+  "mixed": 56,
   "none": 109
  },
  "mixed": [
@@ -847,6 +847,21 @@
    "motionSignals": {
     "time-uniform": 8,
     "step": 1
+   }
+  },
+  {
+   "path": "gentiminglab.html",
+   "still": 14,
+   "motion": 3,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 3,
+    "material": 4,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 1
    }
   }
  ],
@@ -2524,6 +2539,23 @@
    "motionSignals": {}
   },
   {
+   "path": "gentiminglab.html",
+   "kind": "页面/内联代码",
+   "phase": "mixed",
+   "still": 14,
+   "motion": 3,
+   "stillSignals": {
+    "geometry": 5,
+    "mesh-grid": 3,
+    "material": 4,
+    "light": 2
+   },
+   "motionSignals": {
+    "clock": 2,
+    "interaction": 1
+   }
+  },
+  {
    "path": "grassedgelab.html",
    "kind": "页面/内联代码",
    "phase": "still",
@@ -3204,6 +3236,22 @@
    }
   },
   {
+   "path": "smoothclifflab.html",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 21,
+   "motion": 2,
+   "stillSignals": {
+    "geometry": 6,
+    "mesh-grid": 6,
+    "material": 8,
+    "light": 1
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
    "path": "snapshot64lab.html",
    "kind": "页面/内联代码",
    "phase": "none",
@@ -3329,7 +3377,7 @@
   },
   {
    "path": "src/ballisticlut.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "mixed",
    "still": 10,
    "motion": 17,
@@ -3354,7 +3402,7 @@
   },
   {
    "path": "src/bindchain.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "motion",
    "still": 0,
    "motion": 21,
@@ -3408,7 +3456,7 @@
   },
   {
    "path": "src/blooddecal.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -3417,7 +3465,7 @@
   },
   {
    "path": "src/bloodfield.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -3462,7 +3510,7 @@
   },
   {
    "path": "src/buildanim.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "motion",
    "still": 7,
    "motion": 6,
@@ -3476,7 +3524,7 @@
   },
   {
    "path": "src/butterflyflock.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "mixed",
    "still": 14,
    "motion": 8,
@@ -3494,7 +3542,7 @@
   },
   {
    "path": "src/butterflyorbit.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "motion",
    "still": 0,
    "motion": 14,
@@ -3516,7 +3564,7 @@
   },
   {
    "path": "src/candleprops.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -3525,7 +3573,7 @@
   },
   {
    "path": "src/cascades.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -3556,7 +3604,7 @@
   },
   {
    "path": "src/churchporch.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -3565,7 +3613,7 @@
   },
   {
    "path": "src/cliffrock.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 3,
    "motion": 0,
@@ -3576,7 +3624,7 @@
   },
   {
    "path": "src/clifftexshade.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -3669,7 +3717,7 @@
   },
   {
    "path": "src/courtyard.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -3680,7 +3728,7 @@
   },
   {
    "path": "src/darkcontour.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -3692,7 +3740,7 @@
   },
   {
    "path": "src/decalfield.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 2,
@@ -3748,7 +3796,7 @@
   },
   {
    "path": "src/distcontour.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -3804,7 +3852,7 @@
   },
   {
    "path": "src/fieldstripes.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -3894,6 +3942,22 @@
    }
   },
   {
+   "path": "src/gentiming.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 16,
+   "motion": 2,
+   "stillSignals": {
+    "geometry": 2,
+    "mesh-grid": 6,
+    "material": 5,
+    "layout": 3
+   },
+   "motionSignals": {
+    "clock": 2
+   }
+  },
+  {
    "path": "src/grasscards.js",
    "kind": "核心模块",
    "phase": "mixed",
@@ -3911,7 +3975,7 @@
   },
   {
    "path": "src/grassedge.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 2,
@@ -3924,7 +3988,7 @@
   },
   {
    "path": "src/grassplot.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 5,
    "motion": 0,
@@ -3982,7 +4046,7 @@
   },
   {
    "path": "src/groundpatches.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -4024,7 +4088,7 @@
   },
   {
    "path": "src/hitfx.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4055,7 +4119,7 @@
   },
   {
    "path": "src/icefringe.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4088,7 +4152,7 @@
   },
   {
    "path": "src/italianwires.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4097,7 +4161,7 @@
   },
   {
    "path": "src/jobclock.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "motion",
    "still": 0,
    "motion": 5,
@@ -4109,7 +4173,7 @@
   },
   {
    "path": "src/langswitch.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4146,7 +4210,7 @@
   },
   {
    "path": "src/lightcap.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 4,
    "motion": 0,
@@ -4158,7 +4222,7 @@
   },
   {
    "path": "src/lighthouse.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4195,7 +4259,7 @@
   },
   {
    "path": "src/looptint.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 16,
    "motion": 0,
@@ -4221,7 +4285,7 @@
   },
   {
    "path": "src/lsystem.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 6,
    "motion": 0,
@@ -4262,7 +4326,7 @@
   },
   {
    "path": "src/meleeblood.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4285,7 +4349,7 @@
   },
   {
    "path": "src/meshmerge.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 24,
    "motion": 0,
@@ -4344,7 +4408,7 @@
   },
   {
    "path": "src/modulecensus.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 2,
    "motion": 0,
@@ -4364,7 +4428,7 @@
   },
   {
    "path": "src/multitile.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 18,
    "motion": 0,
@@ -4415,7 +4479,7 @@
   },
   {
    "path": "src/objexport.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 17,
    "motion": 0,
@@ -4428,7 +4492,7 @@
   },
   {
    "path": "src/occmask.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "motion",
    "still": 2,
    "motion": 4,
@@ -4441,7 +4505,7 @@
   },
   {
    "path": "src/orderbadge.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4462,7 +4526,7 @@
   },
   {
    "path": "src/paintblotch.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -4493,7 +4557,7 @@
   },
   {
    "path": "src/palette15.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4502,7 +4566,7 @@
   },
   {
    "path": "src/paletteauthor.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4563,7 +4627,7 @@
   },
   {
    "path": "src/pipeframe.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4586,7 +4650,7 @@
   },
   {
    "path": "src/planetatmo.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4595,7 +4659,7 @@
   },
   {
    "path": "src/plazapatch.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 5,
    "motion": 0,
@@ -4615,7 +4679,7 @@
   },
   {
    "path": "src/portraitcard.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4672,7 +4736,7 @@
   },
   {
    "path": "src/quadmc.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 4,
    "motion": 0,
@@ -4683,7 +4747,7 @@
   },
   {
    "path": "src/quadsphere.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 9,
    "motion": 0,
@@ -4750,7 +4814,7 @@
   },
   {
    "path": "src/rimline.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -4761,7 +4825,7 @@
   },
   {
    "path": "src/roofband3d.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 3,
    "motion": 0,
@@ -4772,7 +4836,7 @@
   },
   {
    "path": "src/rooftileband.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 3,
    "motion": 0,
@@ -4840,7 +4904,7 @@
   },
   {
    "path": "src/shorefoam.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -4860,7 +4924,7 @@
   },
   {
    "path": "src/skyfilm.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -4906,6 +4970,17 @@
     "time-uniform": 5,
     "step": 1
    }
+  },
+  {
+   "path": "src/smoothcliff.js",
+   "kind": "页面/内联代码",
+   "phase": "still",
+   "still": 5,
+   "motion": 0,
+   "stillSignals": {
+    "mesh-grid": 5
+   },
+   "motionSignals": {}
   },
   {
    "path": "src/snapshot64.js",
@@ -5026,7 +5101,7 @@
   },
   {
    "path": "src/stilts.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 1,
    "motion": 0,
@@ -5090,7 +5165,7 @@
   },
   {
    "path": "src/terracewall.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -5124,7 +5199,7 @@
   },
   {
    "path": "src/textureslots.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 4,
    "motion": 0,
@@ -5135,7 +5210,7 @@
   },
   {
    "path": "src/tideflat.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -5182,7 +5257,7 @@
   },
   {
    "path": "src/timberframe.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -5202,7 +5277,7 @@
   },
   {
    "path": "src/towercrown.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "none",
    "still": 0,
    "motion": 0,
@@ -5337,7 +5412,7 @@
   },
   {
    "path": "src/undostack.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 9,
    "motion": 1,
@@ -5374,7 +5449,7 @@
   },
   {
    "path": "src/viewmodes.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 17,
    "motion": 0,
@@ -5387,7 +5462,7 @@
   },
   {
    "path": "src/voxdebug.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 8,
    "motion": 0,
@@ -5457,7 +5532,7 @@
   },
   {
    "path": "src/waterline.js",
-   "kind": "页面/内联代码",
+   "kind": "核心模块",
    "phase": "still",
    "still": 7,
    "motion": 0,
@@ -5919,5 +5994,5 @@
    "motionSignals": {}
   }
  ],
- "generatedAt": "2026-12-16T03:18:22.191Z"
+ "generatedAt": "2026-12-26T23:17:40.313Z"
 }

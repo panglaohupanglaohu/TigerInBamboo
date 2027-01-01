@@ -1,0 +1,144 @@
+{
+  "genId": "baiqin-g4-my0g5vd6",
+  "assetId": "baiqin",
+  "issueId": "baiqin-2",
+  "gen": 4,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T18:09:17.322Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T18:09:17.323Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T18:09:17.323Z",
+      "msg": "read 2 file(s)"
+    },
+    {
+      "t": "2026-12-23T18:09:17.323Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T18:12:15.555Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T18:12:15.577Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T18:12:15.579Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 178231,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3105,
+        "prompt_tokens": 7557,
+        "total_tokens": 10662,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/legacy.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 6,
+      "reasoning_chars": 3685,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 仅改 frontend/js/aviary/legacy.js，新增 LEGACY_BIRD_PLUMAGE 开关。\n2. 回滚：将其设为 false 即恢复原版翼、尾、喙眼与爪造型。\n3. 仅在 !crane 分支细化收拢翼为多层错落羽片，保留丹顶鹤分支不动。\n4. 细化 k=0..3 尾羽分层、扇形/楔尾/微叉与白缘，脚底 y=0 不变。\n5. 补充眼圈眉纹、上下喙、冠羽/颈斑与前趾抓握细节。\n6. 保持 bird(parent,k) 导出签名与返回结构不变，不改 songBirds.js。\n<<<PATCH>>> frontend/js/aviary/legacy.js\n<<<SEARCH>>>\nconst V = T.Vector3, up = new V(0,1,0);\n<<<REPLACE>>>\nconst LEGACY_BIRD_PLUMAGE = true; // 设为 false 一键回滚到原版造型\nconst V = T.Vector3, up = new V(0,1,0);\n<<<END>>>\n<<<SEARCH>>>\n  face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane?.39:k===2?.255:.18)],k===0?.159:r*.28,.009);\n  if(k===2) face.rod(bill,[0,-.06,.57],[0,-.12,.56],.022,.004);\n<<<REPLACE>>>\n  face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane?.39:k===2?.255:.18)],k===0?.159:r*.28,.009);\n  if(k===2) face.rod(bill,[0,-.06,.57],[0,-.12,.56],.022,.004);\n  if(LEGACY_BIRD_PLUMAGE && !crane) {\n    // 上喙收尖、下喙细薄分层；微翘冠羽与颈侧斑纹（斑鸠更明显）。\n    face.rod(bill,[0,-.015,r*.8],[0,-.045,r+(k===2?.27:.19)],k===0?.13:r*.2,.006);\n    face.rod(bill,[0,-.055,r*.78],[0,-.085,r+(k===2?.22:.15)],.012,.004);\n    face.oval(k===1?mark:cap,0,.31,-.02,.075,.11,.09,-.35);\n    face.oval(k===1?mark:cap,0,.34,-.07,.05,.09,.07,-.55);\n    if(k===1) for(let i=0;i<3;i++) face.oval(i%2?\"#e8eef5\":\"#2a2c38\",0,-.22+i*.05,-.24,.09,.028,.09,.25);\n  }\n<<<END>>>\n<<<SEARCH>>>\n    face.oval(\"#fffced\",s*r*1.036,.046,r*.477,.011,.012,.012);\n<<<REPLACE>>>\n    face.oval(\"#fffced\",s*r*1.036,.046,r*.477,.011,.012,.012);\n    if(LEGACY_BIRD_PLUMAGE && !crane) {\n      // 眼圈环、眉纹与颊纹层次，突出工笔眼部。\n      face.oval(k===1?\"#e8dcc8\":\"#f2e8d0\",s*r*.92,.03,r*.42,r*.19,r*.24,r*.2);\n      face.oval(k===0?\"#1e2025\":mark,s*r*.9,.13,r*.36,.16,.045,.14,-.25);\n      face.oval(k===2?\"#efe6cf\":mark,s*r*.88,-.12,r*.34,.13,.05,.13,.2);\n    }\n<<<END>>>\n<<<SEARCH>>>\n      for(const d of [-1,1]) {\n        body.rod(leg,[x,.04,0],[x+.028*d,.009,.126*d],.021,.012);\n        body.rod(leg,[x+.028*d,.009,.126*d],[x+.034*d,quail?0:-.053,.14*d],.013,.005);\n      }\n<<<REPLACE>>>\n      for(const d of [-1,1]) {\n        body.rod(leg,[x,.04,0],[x+.028*d,.009,.126*d],.021,.012);\n        body.rod(leg,[x+.028*d,.009,.126*d],[x+.034*d,quail?0:-.053,.14*d],.013,.005);\n      }\n      if(LEGACY_BIRD_PLUMAGE) {\n        // 中央前趾与细爪，脚底仍以 y=0 为基准。\n        body.rod(leg,[x,.04,0],[x,.009,.135],.02,.011);\n        body.rod(leg,[x,.009,.135],[x,.0,.155],.011,.003);\n        body.rod(leg,[x,.04,0],[x,.009,-.1],.016,.009);\n      }\n<<<END>>>\n<<<SEARCH>>>\n    if(!crane){\n      body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n      for(let i=0;i<5;i++) {\n        body.oval(mark,s*.403,.615+.057*i,-.34+.037*i,.024,.026,.218,-.18);\n        if(k===1 || quail) body.oval(back,s*.415,.624+.058*i,-.29+.037*i,.021,.021,.166,-.18);\n      }\n    }\n<<<REPLACE>>>\n    if(!crane){\n      if(LEGACY_BIRD_PLUMAGE) {\n        // 收拢翼：覆羽底衬 + 7 片错落初级飞羽，斜向收尖、微弱色阶。\n        body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n        for(let i=0;i<7;i++) {\n          const f=i/6;\n          body.oval(i%2?mark:wing,s*(.34+f*.11),.66+f*.055,-.18-f*.22,.028,.03,.24-f*.02,-.18-f*.12);\n          body.oval(i%2?wing:back,s*(.36+f*.1),.68+f*.055,-.16-f*.21,.02,.022,.17,-.18-f*.12);\n        }\n        for(let i=0;i<4;i++) body.oval(back,s*(.3+i*.03),.74+i*.02,-.05-i*.09,.05,.045,.16,-.15);\n      } else {\n        body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n        for(let i=0;i<5;i++) {\n          body.oval(mark,s*.403,.615+.057*i,-.34+.037*i,.024,.026,.218,-.18);\n          if(k===1 || quail) body.oval(back,s*.415,.624+.058*i,-.29+.037*i,.021,.021,.166,-.18);\n        }\n      }\n    }\n<<<END>>>\n<<<SEARCH>>>\n  for(let i=-2;i<=2;i++){\n    const length=[.49,.62,1.04,.16,.47][k]*(1-.11*Math.abs(i));\n    body.oval(tail,i*.062,.56,-.454-length*.54,.085,.058,length*.63,-.09,i*.055);\n  }\n<<<REPLACE>>>\n  for(let i=-2;i<=2;i++){\n    const length=[.49,.62,1.04,.16,.47][k]*(1-.11*Math.abs(i));\n    body.oval(tail,i*.062,.56,-.454-length*.54,.085,.058,length*.63,-.09,i*.055);\n    if(LEGACY_BIRD_PLUMAGE && !crane) {\n      // 分层尾羽：尾端羽片 + 斑鸠白缘 / 伯劳细长楔尾 / 雀鸟微叉外羽。\n      const tipZ=-.454-length*1.06;\n      body.oval(k===1?\"#f5efe2\":(i%2?mark:tail),i*.062,.545,tipZ,.05,.04,length*.2,-.09,i*.055);\n      if(k===2 && i===0) body.oval(tail,0,.56,-.454-length*1.18,.045,.04,length*.28,-.09,0);\n      if(k===0 && Math.abs(i)===2) body.oval(tail,i*.075,.55,-.454-length*.82,.045,.04,length*.3,-.09,i*.07);\n      if(k===1) body.oval(\"#f5efe2\",i*.062,.575,-.454-length*.88,.06,.025,length*.16,-.09,i*.055);\n    }\n  }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/legacy.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/legacy.js\n+++ b/frontend/js/aviary/legacy.js\n@@ -11,6 +11,7 @@\n  [\"#805c39\",\"#e0be91\",\"#96683f\",\"#755137\",\"#63472f\",\"#594536\",\"#c48b56\",\"#f5daa7\"],\n  [\"#fdfbf5\",\"#fffdf6\",\"#171821\",\"#faf9f4\",\"#19191e\",\"#b7a57b\",\"#292b30\",\"#191920\"]\n ];\n+const LEGACY_BIRD_PLUMAGE = true; // 设为 false 一键回滚到原版造型\n const V = T.Vector3, up = new V(0,1,0);\n const ink = new T.MeshStandardMaterial({vertexColors:true,roughness:.89});\n function group(parent,x=0,y=0,z=0) {\n@@ -61,6 +62,14 @@\n   if(k===2 || quail) face.oval(belly,0,-.145,.043,.307,.214,.32);\n   face.rod(bill,[0,-.02,r*.77],[0,-.06,r+(crane?.39:k===2?.255:.18)],k===0?.159:r*.28,.009);\n   if(k===2) face.rod(bill,[0,-.06,.57],[0,-.12,.56],.022,.004);\n+  if(LEGACY_BIRD_PLUMAGE && !crane) {\n+    // 上喙收尖、下喙细薄分层；微翘冠羽与颈侧斑纹（斑鸠更明显）。\n+    face.rod(bill,[0,-.015,r*.8],[0,-.045,r+(k===2?.27:.19)],k===0?.13:r*.2,.006);\n+    face.rod(bill,[0,-.055,r*.78],[0,-.085,r+(k===2?.22:.15)],.012,.004);\n+    face.oval(k===1?mark:cap,0,.31,-.02,.075,.11,.09,-.35);\n+    face.oval(k===1?mark:cap,0,.34,-.07,.05,.09,.07,-.55);\n+    if(k===1) for(let i=0;i<3;i++) face.oval(i%2?\"#e8eef5\":\"#2a2c38\",0,-.22+i*.05,-.24,.09,.028,.09,.25);\n+  }\n   for(const s of [-1,1]) {\n     if(k===2 || quail) face.oval(quail?mark:\"#191822\",s*.299,quail?.089:0,0,.038,.068,.255);\n     if(k===1) for(let i=0;i<4;i++)\n@@ -68,6 +77,12 @@\n     face.oval(k===1?\"#e9904e\":\"#b6884b\",s*r*.894,.024,r*.416,r*.115,r*.197,r*.19);\n     face.oval(\"#111017\",s*r*.946,.027,r*.424,r*.116,r*.16,r*.16);\n     face.oval(\"#fffced\",s*r*1.036,.046,r*.477,.011,.012,.012);\n+    if(LEGACY_BIRD_PLUMAGE && !crane) {\n+      // 眼圈环、眉纹与颊纹层次，突出工笔眼部。\n+      face.oval(k===1?\"#e8dcc8\":\"#f2e8d0\",s*r*.92,.03,r*.42,r*.19,r*.24,r*.2);\n+      face.oval(k===0?\"#1e2025\":mark,s*r*.9,.13,r*.36,.16,.045,.14,-.25);\n+      face.oval(k===2?\"#efe6cf\":mark,s*r*.88,-.12,r*.34,.13,.05,.13,.2);\n+    }\n     if(crane) {\n       body.rod(leg,[.12*s,.55,-.22],[.104*s,.42,-2.16],.043,.021);\n       for(const d of [-1,1])body.rod(leg,[.104*s,.42,-2.16],[.104*s+.045*d,.41,-2.33],.018,.002);\n@@ -79,6 +94,12 @@\n         body.rod(leg,[x,.04,0],[x+.028*d,.009,.126*d],.021,.012);\n         body.rod(leg,[x+.028*d,.009,.126*d],[x+.034*d,quail?0:-.053,.14*d],.013,.005);\n       }\n+      if(LEGACY_BIRD_PLUMAGE) {\n+        // 中央前趾与细爪，脚底仍以 y=0 为基准。\n+        body.rod(leg,[x,.04,0],[x,.009,.135],.02,.011);\n+        body.rod(leg,[x,.009,.135],[x,.0,.155],.011,.003);\n+        body.rod(leg,[x,.04,0],[x,.009,-.1],.016,.009);\n+      }\n     }\n     const pivot=group(root,s*.26,y+.12,.19);\n     const feathers=paint(pivot);\n@@ -88,16 +109,35 @@\n     }\n     feathers.finish(); wings.push(pivot);\n     if(!crane){\n-      body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n-      for(let i=0;i<5;i++) {\n-        body.oval(mark,s*.403,.615+.057*i,-.34+.037*i,.024,.026,.218,-.18);\n-        if(k===1 || quail) body.oval(back,s*.415,.624+.058*i,-.29+.037*i,.021,.021,.166,-.18);\n+      if(LEGACY_BIRD_PLUMAGE) {\n+        // 收拢翼：覆羽底衬 + 7 片错落初级飞羽，斜向收尖、微弱色阶。\n+        body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n+        for(let i=0;i<7;i++) {\n+          const f=i/6;\n+          body.oval(i%2?mark:wing,s*(.34+f*.11),.66+f*.055,-.18-f*.22,.028,.03,.24-f*.02,-.18-f*.12);\n+          body.oval(i%2?wing:back,s*(.36+f*.1),.68+f*.055,-.16-f*.21,.02,.022,.17,-.18-f*.12);\n+        }\n+        for(let i=0;i<4;i++) body.oval(back,s*(.3+i*.03),.74+i*.02,-.05-i*.09,.05,.045,.16,-.15);\n+      } else {\n+        body.oval(wing,s*.289,.709,-.142,.147,.26,.611,-.17);\n+        for(let i=0;i<5;i++) {\n+          body.oval(mark,s*.403,.615+.057*i,-.34+.037*i,.024,.026,.218,-.18);\n+          if(k===1 || quail) body.oval(back,s*.415,.624+.058*i,-.29+.037*i,.021,.021,.166,-.18);\n+        }\n       }\n     }\n   }\n   for(let i=-2;i<=2;i++){\n     const length=[.49,.62,1.04,.16,.47][k]*(1-.11*Math.abs(i));\n     body.oval(tail,i*.062,.56,-.454-length*.54,.085,.058,length*.63,-.09,i*.055);\n+    if(LEGACY_BIRD_PLUMAGE && !crane) {\n+      // 分层尾羽：尾端羽片 + 斑鸠白缘 / 伯劳细长楔尾 / 雀鸟微叉外羽。\n+      const tipZ=-.454-length*1.06;\n+      body.oval(k===1?\"#f5efe2\":(i%2?mark:tail),i*.062,.545,tipZ,.05,.04,length*.2,-.09,i*.055);\n+      if(k===2 && i===0) body.oval(tail,0,.56,-.454-length*1.18,.045,.04,length*.28,-.09,0);\n+      if(k===0 && Math.abs(i)===2) body.oval(tail,i*.075,.55,-.454-length*.82,.045,.04,length*.3,-.09,i*.07);\n+      if(k===1) body.oval(\"#f5efe2\",i*.062,.575,-.454-length*.88,.06,.025,length*.16,-.09,i*.055);\n+    }\n   }\n   body.finish();face.finish();\n   return {root,head,wings,k};\n",
+  "summary": "PLAN:\n1. 仅改 frontend/js/aviary/legacy.js，新增 LEGACY_BIRD_PLUMAGE 开关。\n2. 回滚：将其设为 false 即恢复原版翼、尾、喙眼与爪造型。\n3. 仅在 !crane 分支细化收拢翼为多层错落羽片，保留丹顶鹤分支不动。\n4. 细化 k=0..3 尾羽分层、扇形/楔尾/微叉与白缘，脚底 y=0 不变。\n5. 补充眼圈眉纹、上下喙、冠羽/颈斑与前趾抓握细节。\n6. 保持 bird(parent,k) 导出签名与返回结构不变，不改 songBirds.js。",
+  "issue": {
+    "id": "baiqin-2",
+    "dimension": "geometry",
+    "title": "枝头/石面群雀（黑头蜡嘴雀、山斑鸠、楔尾伯劳、鹌鹑）由单一球体拼接，羽翼收拢与尾羽缺少分片层次",
+    "evidence": {
+      "file": "frontend/js/aviary/legacy.js",
+      "function": "paint.oval / bird",
+      "quote": "add(new T.SphereGeometry(1,14,10).scale(w,h,d),c,new V(x,y,z),"
+    },
+    "why_wrong": "除丹顶鹤（k===4）外，其余 4 类传统鸟种（k=0..3）均由少量等比缩放球体直接拼成，收拢翼缘与尾羽呈单块扁椭圆，近景看略显玩具化，缺少宋画花鸟工笔的初级飞羽叠片、尾羽分叉与爪趾细节。",
+    "goal": "在不破坏 PLUM_SCALE 梅花比例与现有栖位高度的前提下，为 k=0..3 的雀/鸠/伯劳/鹌鹑细化翼羽叠片、尾羽分层与喙眼立体度。",
+    "change": {
+      "file": "frontend/js/aviary/legacy.js",
+      "function": "bird",
+      "approach": "1) 新增回滚开关 const LEGACY_BIRD_PLUMAGE = true;。2) 仅细化 k=0..3 的收拢翼分层羽片、尾羽层次与眼周/喙形，严格保留 k===4 丹顶鹤分支与导出接口，绝对不改 songBirds.js 的 PLUM_SCALE 缩放系数。"
+    },
+    "visible_effect": "梅枝与石面近景中的雀鸟、斑鸠、伯劳羽翼轮廓更利落，呈工笔花鸟层次。",
+    "priority": 2,
+    "risk": "低。只改 legacy.js 非鹤分支，保留 PLUM_SCALE 比例。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "目标：细化 frontend/js/aviary/legacy.js 中除丹顶鹤（k===4）以外的 4 类传统鸟种（k=0 黑头蜡嘴雀、k=1 山斑鸠、k=2 楔尾伯劳、k=3 鹌鹑），让梅枝与大石面上的近景群鸟呈现宋画花鸟工笔的羽翼与尾羽层次。\n具体要求：\n1) 顶部新增常量 const LEGACY_BIRD_PLUMAGE = true; 设为 false 时一键回滚到原版造型。\n2) 仅针对 !crane（k=0,1,2,3）的构造分支细化：\n   - 收拢翼（folded wings）改用多层错落叠压的初级飞羽/覆羽片（带微弱色阶与斜向收尖），替代单一椭圆球块；\n   - 尾羽改用 3~5 片微扇形展开或分层尾羽（伯劳保留细长楔尾、斑鸠带白缘扇尾、雀鸟带微叉尾）；\n   - 头部补充清晰的眼圈/眉纹层次、更精致的上下喙锥形轮廓、微翘冠羽或颈斑（如山斑鸠颈侧斑纹），双爪增加细小前趾抓握感。\n3) 严格保护：只修改 frontend/js/aviary/legacy.js，绝对不要修改 frontend/js/songBirds.js（保护 PLUM_SCALE 梅花比例缩放与石面落点）；绝对不要改动 k===4 丹顶鹤分支；保持 bird(parent,k) 返回对象结构 {root,head,chest,wings,...} 与脚底 y=0 基准完全不变。",
+  "previewUrl": "/frontend/evo/baiqin-g4-my0g5vd6/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T18:09:17.322Z",
+  "finishedAt": "2026-12-23T18:12:15.579Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/legacy.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 4708
+    },
+    {
+      "path": "frontend/js/songBirds.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 7117
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/legacy.js",
+      "added": 44,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

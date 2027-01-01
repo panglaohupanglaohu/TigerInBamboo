@@ -1,44 +1,14 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-01T20:38:58.117Z",
+ "generatedAt": "2026-12-26T23:17:38.609Z",
  "formula": "得分 = 优先级(高30/中20/低10) + 本线向前的下一步(+6) − 已有更新一代完成代码的非高优先回补(−4) + 是后续版本的前身(每条+3，≤9) + 被其他能力线依赖(每条+2，≤10) + 本线已有可执行能力(+2) + 管线已放入但不能执行(+8) + 执行验证失败(每次+4，≤8)；被后续方案替代的缺口不进队列。",
  "metricFormula": "指标差距分（创新 5）：相对差距 g = 方向「上限」时 (值 − 阈值) / |阈值|，「下限」时 (阈值 − 值) / |阈值|（|阈值| 至少按 1e-6 算）。g > 0（越过阈值）记 min(6, 2 + 10·g)；−0.1 < g ≤ 0（离阈值不到一成，临界）记 10·(g + 0.1)，即 0–1 分；其余 0。一条能力线取它所有指标里的最高分（不累加，免得检查项多的线占便宜），加到补学队列里本线（含 alsoIn 交叉线，取最高）每一行的得分上，再按新得分重排（同分保持原名次）。",
  "inputs": {
-  "experienceRows": 72,
+  "experienceRows": 77,
   "demand": 0,
   "metrics": 7
  },
  "queue": [
-  {
-   "id": "911913981731885056",
-   "line": "atlas",
-   "lineName": "精灵表示：动态图集 → 回收 → 八角替身",
-   "generation": "A",
-   "date": "2017-09-24",
-   "title": "真实共享World几何→64²快照；双线性/导数阈值对照，主战役图标仍保留程序近似",
-   "priority": "待评估",
-   "current": false,
-   "score": 31,
-   "why": [
-    "优先级 待评估",
-    "本线只剩回补",
-    "本线已有可执行能力在用",
-    "本线执行验证失败 2 次"
-   ],
-   "gap": "",
-   "nextAction": "尚未补工程优先级批注。",
-   "acceptance": "",
-   "modules": [
-    "src/world/island-snapshot.js"
-   ],
-   "isTarget": true,
-   "afterTarget": false,
-   "alsoIn": [
-    "campaign"
-   ],
-   "rank": 1,
-   "rankBefore": 1
-  },
   {
    "id": "926834721392340992",
    "line": "wind",
@@ -46,18 +16,18 @@
    "generation": "A",
    "date": "2017-11-04",
    "title": "真实军旗共享风/Bezier：暂停零漂移，新增白徽记/透明分叉尾；布料碰撞仍非目标",
-   "priority": "待评估",
-   "current": false,
-   "score": 31,
+   "priority": "低",
+   "current": true,
+   "score": 26,
    "why": [
-    "优先级 待评估",
+    "优先级 低",
     "本线只剩回补",
     "本线已有可执行能力在用",
     "本线执行验证失败 3 次"
    ],
-   "gap": "",
-   "nextAction": "尚未补工程优先级批注。",
-   "acceptance": "",
+   "gap": "hoist 靠杆亮带在 420² 源帧读不出（旗布 20px、渐变 3–4px），属推测实现",
+   "nextAction": "找更高分辨率的同片源帧或原尺寸截图复核 hoist 靠杆亮带；读得出则在 banner.js 加亮带参数与读数，读不出则维持推测实现并在 note 标明证据上限。",
+   "acceptance": "高分辨率帧上靠杆亮带宽度/渐变有量化读数并与 bannerTailProfile 同测；或明确记录源分辨率上限；不以演示页能打开代替完整验收。",
    "modules": [
     "src/core/banner.js",
     "src/badnorth/battle.js"
@@ -65,14 +35,14 @@
    "isTarget": true,
    "afterTarget": false,
    "alsoIn": [],
-   "rank": 2,
-   "rankBefore": 2
+   "rank": 1,
+   "rankBefore": 1
   }
  ],
  "adaptQueue": [],
  "demand": [],
  "summary": {
-  "queueRows": 2,
+  "queueRows": 1,
   "adapt": 0,
   "metricBoosted": 0
  }

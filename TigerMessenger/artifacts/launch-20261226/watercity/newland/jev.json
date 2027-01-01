@@ -1,0 +1,47 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "十二门徒相邻地貌分组",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 4,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 759,
+  "output": 153,
+  "cost_usd": 9.2e-05,
+  "errors": [],
+  "answered": 4
+ },
+ "decisions": {
+  "01-19": {
+   "choice": "topology",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "20-29": {
+   "choice": "topology",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "34-38": {
+   "choice": "transition",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "41-42": {
+   "choice": "water",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

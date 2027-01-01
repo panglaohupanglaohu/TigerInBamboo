@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "import sys\nimport json\nimport hashlib\nimport gzip\nfrom pathlib import Path\n\n\ndef fail(message):\n    print(f\"FAIL: {message}\", file=sys.stderr)\n    sys.exit(1)\n\n\ndef main():\n    root = Path(__file__).resolve().parents[3]\n\n    build_path = root / \"runtime\" / \"build.json\"\n    if not build_path.is_file():\n        fail(f\"missing build.json: {build_path}\")\n    try:\n        b = json.loads(build_path.read_text(encoding=\"utf-8\"))\n    except Exception as exc:\n        fail(f\"invalid build.json: {exc}\")\n\n    if not isinstance(b, dict):\n        fail(\"build.json is not an object\")\n\n    entry_name = b.get(\"file\")\n    entry_sha256 = b.get(\"sha256\")\n    if not isinstance(entry_name, str) or not entry_name:\n        fail(\"missing entry file name in build.json\")\n    if not isinstance(entry_sha256, str) or not entry_sha256:\n        fail(\"missing entry sha256 in build.json\")\n\n    index_path = root / \"index.html\"\n    if not index_path.is_file():\n        fail(f\"missing index.html: {index_path}\")\n    try:\n        index_text = index_path.read_text(encoding=\"utf-8\")\n    except Exception as exc:\n        fail(f\"cannot read index.html: {exc}\")\n    if entry_name not in index_text:\n        fail(f\"entry missing from index.html: {entry_name}\")\n\n    entry_path = root / \"runtime\" / entry_name\n    if not entry_path.is_file():\n        fail(f\"missing entry file: {entry_path}\")\n    try:\n        entry_data = entry_path.read_bytes()\n    except Exception as exc:\n        fail(f\"cannot read entry file: {exc}\")\n\n    if \"bytes\" in b:\n        if not isinstance(b[\"bytes\"], int) or len(entry_data) != b[\"bytes\"]:\n            fail(f\"entry length mismatch: {entry_name} expected {b.get('bytes')} got {len(entry_data)}\")\n\n    if hashlib.sha256(entry_data).hexdigest() != entry_sha256:\n        fail(f\"entry sha256 mismatch: {entry_name}\")\n\n    packed = b.get(\"packedData\")\n    if not isinstance(packed, list):\n        fail(\"missing or invalid packedData in build.json\")\n\n    total_compressed = 0\n    total_raw = 0\n    for item in packed:\n        if not isinstance(item, dict):\n            fail(f\"invalid packedData entry: {item!r}\")\n        name = item.get(\"file\")\n        expected_bytes = item.get(\"bytes\")\n        expected_raw = item.get(\"rawBytes\")\n        expected_sha256 = item.get(\"sha256\")\n        if not isinstance(name, str) or not name:\n            fail(f\"invalid packedData file name: {item!r}\")\n        if not isinstance(expected_bytes, int):\n            fail(f\"invalid packedData bytes for {name}: {expected_bytes!r}\")\n        if not isinstance(expected_raw, int):\n            fail(f\"invalid packedData rawBytes for {name}: {expected_raw!r}\")\n        if not isinstance(expected_sha256, str) or not expected_sha256:\n            fail(f\"invalid packedData sha256 for {name}: {expected_sha256!r}\")\n\n        packed_path = root / \"runtime\" / name\n        if not packed_path.is_file():\n            fail(f\"missing packed file: {packed_path}\")\n        try:\n            compressed = packed_path.read_bytes()\n        except Exception as exc:\n            fail(f\"cannot read packed file {name}: {exc}\")\n\n        if len(compressed) != expected_bytes:\n            fail(f\"packed length mismatch: {name} expected {expected_bytes} got {len(compressed)}\")\n\n        try:\n            raw = gzip.decompress(compressed)\n        except Exception as exc:\n            fail(f\"packed decompression failed: {name}: {exc}\")\n\n        if len(raw) != expected_raw:\n            fail(f\"packed raw length mismatch: {name} expected {expected_raw} got {len(raw)}\")\n\n        if hashlib.sha256(raw).hexdigest() != expected_sha256:\n            fail(f\"packed sha256 mismatch: {name}\")\n\n        total_compressed += expected_bytes\n        total_raw += expected_raw\n\n    print(\"entry OK\", entry_name)\n    print(\"packed OK\", total_compressed, \"raw\", total_raw)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "reasoning_content": "只输出 Python 代码。将以下验包脚本改成真正失败退出，入口缺失、长度或哈希不匹配，任一压缩数据解压长度/哈希/压缩长度不匹配均非零退出，不依赖 assert。位置比原脚本多一层目录，用 __file__ 定位。只读。\n\nNeed output only python code.\n\nOriginal root = Path('../..') relative? Now one more layer directory, use __file__ locate. So root = Path(__file__).resolve().parents[2] ? If original was ../.. from script location, now one more layer, so parents[3]? Let's think: original script presumably at ??? root = ../.. means script dir is 2 levels below root. Now script is one more layer, so 3 levels below. So parents[2] is ??? Path(__file__).parent is script dir. parents[0]=script dir, parents[1]=..., parents[2]=..., parents[3]=root. So use parents[3].\n\nNeed fail exit non-zero, no assert. Check entry missing, length or hash mismatch, any packed decompress length/hash/compressed length mismatch.\n\nNeed infer fields: b['file'], b['sha256'], also maybe bytes? Check entry: file in index.html text, hash of runtime/file == sha256. Also length? Possibly b has 'bytes' ? Need handle if present. Also packedData entries: f['file'], f['bytes'], f['sha256'], f['rawBytes']\n\nImplement fail function sys.exit(1) with print to stderr.\n\nRead only.\n\nCheck entry existence, index.html existence, substring, file existence, hash, if 'bytes' in b check len.\n\nFor packed: check file exists, len(z)==f['bytes'], decompress try except fail, len(decompressed)==f['rawBytes'], hash == f['sha256']\n\nAlso build.json missing fail.\n\nOutput only code."
+      }
+    }
+  ],
+  "created": 1798768736,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 1322,
+    "prompt_tokens": 408,
+    "total_tokens": 1730,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-tK3XxW2C1mPhcJkfeQw20EyqbsMghJVS",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 408,
+    "prompt_ms": 1456.854,
+    "prompt_per_token_ms": 3.5707205882352944,
+    "prompt_per_second": 280.0555168877595,
+    "predicted_n": 1322,
+    "predicted_ms": 129861.071,
+    "predicted_per_token_ms": 98.30512566237698,
+    "predicted_per_second": 10.172409559135701
+  }
+}

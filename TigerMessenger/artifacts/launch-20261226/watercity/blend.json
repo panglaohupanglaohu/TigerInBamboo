@@ -1,0 +1,47 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "建筑风格融合操作分类",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 4,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 711,
+  "output": 147,
+  "cost_usd": 8.6e-05,
+  "errors": [],
+  "answered": 4
+ },
+ "decisions": {
+  "materials": {
+   "choice": "pick",
+   "confidence": 0.44,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "geometry": {
+   "choice": "mix",
+   "confidence": 0.33,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "shape": {
+   "choice": "pick",
+   "confidence": 0.53,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "layout": {
+   "choice": "pick",
+   "confidence": 0.38,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

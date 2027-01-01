@@ -1,3 +1,17 @@
+import {mountScenePicker,sceneId,defaults,draftKey,sceneLabel} from '../ui/gameScenes.js';
+import {setLandscape} from '../terrain/seasonLight.js';
+import {mountStudio} from '../ui/studio.js';
+import {brushAt,drain,footprint} from '../terrain/siteBrush.js';
+import {mountPlantBuilder} from '../ui/plantBuilder.js';
+import {settleLand} from '../build/settleLand.js';
+import {sharedRelax} from '../core/sharedRelax.js';
+import {mountRelax} from '../ui/builderRelax.js';
+import {mountLandBuilder} from '../ui/landBuilder.js';
+import {WFCLandBuilder,districts} from '../terrain/WFCLandBuilder.js';
+import {mountArchitectureStyles} from '../ui/architectureStyles.js';
+import {harbours} from '../build/harbourStyle.js';
+import {editTarget,placeSpan} from './editFace.js';
+import {applyRecipe} from '../build/applyRecipe.js';
 /**
  * app.js — 入口：建网格和世界、切场景、输入、撤销、存档、学习面板。
  *
@@ -6,7 +20,7 @@
 
 import { makeSoftGround } from '../badnorth/soft-ground.js';
 import * as THREE from 'three';
-import { buildQuadGrid, buildMixedGrid } from '../core/grid.js';
+import {GRIDS} from '../core/builderGrids.js';
 import { decorateCells, buildCellIndex } from '../core/spatial.js';
 import { World, MAX_LEVEL } from '../core/world.js';
 import { PALETTES, withPaletteColors } from '../core/palette.js';
@@ -15,7 +29,8 @@ import { SCENES, buildScene } from './scenes.js';
 import { adoptBadNorth, badNorthHousesOf } from '../badnorth/island.js';
 import { applyBadNorthTheme, BN_PAL } from '../badnorth/theme.js';
 import { Battle } from '../badnorth/battle.js';
-import { encodeWorld, decodeWorld, peekGridRadius } from './save.js';
+import {mixStyles,brush,stamp,encodeWorkshop as encodeWorld,decodeWorkshop as decodeWorld} from '../build/workshopFinishes.js';
+import { peekGridRadius } from './save.js';
 import { CellSelection } from '../core/cell-selection.js';
 import { mountLearnPanel } from '../ui/learnpanel.js';
 import { replaySnapshots, replayDelay } from '../core/snapshot-replay.js';
@@ -27,10 +42,6 @@ import { caveLightReport } from '../light/cave-light.js';
 // 两种网格（共用全部管线）：
 //   quad   Townscaper：三角点阵 → 合并 → 细分 → 松弛，全是四边形（1147881669350891521）
 //   mixed  第三个项目：三角点阵 → 合并 → 不细分 → 松弛，三角格 + 方格（1447494168448753667）
-const GRIDS = {
-  quad: { name: '四边形', note: 'Townscaper', build: () => buildQuadGrid({ radius: 14, hexSize: 1.0 }), radius: 14 },
-  mixed: { name: '三角 + 方格', note: '第三个项目', build: () => buildMixedGrid({ radius: 22, hexSize: 0.62 }), radius: 22 },
-};
 const LEVEL = 0.5;           // 一层的高度
 
 const canvas = document.getElementById('view');
@@ -52,14 +63,19 @@ if (!params0.get('grid') && location.hash.length > 1) {
 }
 // r56 C06：1301816247479345152 在生成网格上随机撒手工模板补丁（?gems=N，默认关；core/grid-gems-c06.js）
 const grid = decorateCells(params0.get('gems') ? (await import('../core/grid-gems-c06.js')).sprinkleGems(GRIDS[gridKind].build(), { count: Math.min(12, Number(params0.get('gems')) || 4), seed: Number(params0.get('gemSeed')) || 11 }) : GRIDS[gridKind].build());
+const adjust=sharedRelax(grid);
+const initialPull=Number(params0.get('relax')??82);
+adjust(Number.isFinite(initialPull)?initialPull/100:.82);
 const index = buildCellIndex(grid);
 const world = new World(grid);
+mixStyles(world);
 world.palette = PALETTES.town;
 const view = new View(canvas, world, grid, index, { levelHeight: LEVEL });
 // 逐帧覆盖验收入口：浏览器测试要能直接开关调试层（flow / flowunit 等）并读回统计，
 // 不用去点面板里的复选框。只读句柄，不改变任何默认行为。
 globalThis.reaView = view;
 
+let stage='wfc-home';
 let scene = 'town';
 let seed = 7;
 let tool = 'build';
@@ -79,9 +95,11 @@ function toast(msg) {
   toast.t = setTimeout(() => toastEl.classList.remove('show'), 1700);
 }
 
+let syncStyle;
 function buildPalette() {
+  syncStyle?.(world.styleChoice??'auto');
   paletteEl.replaceChildren();
-  world.palette.colors.forEach((hex, i) => {
+  brush(world).colors.forEach((hex, i) => {
     const b = document.createElement('button');
     b.className = 'swatch' + (i === colorIndex ? ' active' : '');
     b.style.background = hex;
@@ -147,6 +165,10 @@ function refreshSelection({ prune = false, toastIt = false } = {}) {
 function clearSelection() { selection.clear(); return refreshSelection(); }
 
 function buildSceneBar() {
+  const relaxed=scene==='terrain'&&(!terrainOpts.reach||!!landReport);
+  if(!!world.relaxedLand!==relaxed){world.relaxedLand=relaxed;view.worldMesh.invalidate();}
+  showLand(scene,landReport);
+  showRelax(scene);
   sceneEl.replaceChildren();
   // 网格切换（换网格要重建世界：带着场景名重新载入页面）
   const gsw = document.createElement('div');
@@ -156,7 +178,7 @@ function buildSceneBar() {
     b.className = k === gridKind ? 'active' : '';
     b.textContent = g.name;
     b.title = `${g.note} 的网格`;
-    b.onclick = () => { if (k !== gridKind) location.href = `${location.pathname}?grid=${k}&scene=${scene}`; };
+    b.onclick = () => { if (k !== gridKind && protectScene('切换网格')) location.href = `${location.pathname}?gameScene=${sceneId}&grid=${k}&scene=${scene}&relax=${Math.round(grid.relaxation.strength*100)}`; };
     gsw.appendChild(b);
   }
   sceneEl.appendChild(gsw);
@@ -167,9 +189,10 @@ function buildSceneBar() {
   sceneEl.appendChild(wb);
   for (const [k, s] of Object.entries(SCENES)) {
     const b = document.createElement('button');
+    b.dataset.builderScene=k;
     b.className = 'scene' + (k === scene ? ' active' : '');
     b.innerHTML = `<b>${s.name}</b><small>${s.note}</small>`;
-    b.onclick = () => loadScene(k, true);
+    b.onclick = () => loadScene(k,true);
     sceneEl.appendChild(b);
   }
   if (scene !== 'badnorth') {
@@ -182,7 +205,47 @@ function buildSceneBar() {
   }
 }
 
-let terrainOpts = {};
+let terrainOpts = {},landOptions=params0.has("reach")?{}:defaults,landReport=null;
+const showRelax=mountRelax({grid,world,index,view,adjust,snapshot(){
+  if(!world.solid.some(Boolean))throw Error('请先建造地形或建筑');
+  return {v:1,gridKind,camera:currentSaveMeta().ui.camera,sunAngle:+document.querySelector('#slope-sun').value,style:world.palette?.harbour?world.palette:null,strength:grid.relaxation.strength,
+    gems:params0.get('gems')?Math.min(12,Number(params0.get('gems'))||4):0,seed:Number(params0.get('gemSeed'))||11,
+    softTops:!!world.softTops,relaxedLand:!!world.relaxedLand,decks:Array.from(world.decks??[]),
+    code:encodeWorld(world,scene,{palette:true,state:currentSaveMeta().state})};
+ },save(){
+ const url=new URL(location.href);url.searchParams.set('relax',Math.round(grid.relaxation.strength*100));
+ history.replaceState(null,'',url);scheduleHash();
+}});
+const updatePlants=mountPlantBuilder(world,before=>{
+ pushUndo(before);view.worldMesh.invalidate();view.changed();scheduleHash();
+});
+const showLand=mountLandBuilder((next,options)=>{
+ if(replaying)return;
+ if(!protectScene('生成'+document.querySelector('#land-builder select').selectedOptions[0].text+'地形'))return;
+ endStroke();seed=next;landOptions=options;
+ loadScene('terrain',true,true);return true;
+},id=>{
+ stage=id;
+ document.body.dataset.stage=id;
+ view.updateHover(null,tool);preview.visible=false;
+ if(id==='plant-builder')updatePlants();
+});
+const seasonPicker=document.querySelector('#land-season');
+const sunDial=document.querySelector('#slope-sun');
+sunDial.oninput=()=>view.setSunAngle(+sunDial.value);
+seasonPicker.onchange=()=>{setLandscape(view,seasonPicker.value);scheduleHash();};
+function frameScene(){
+ view.frameTown();
+ if(scene==='terrain'){
+  view.distance*=1.29;view.updateCamera();
+  document.getElementById('environment-panel').open=false;
+ }
+}
+function populate(name){
+ landReport=null;
+ if(name==='terrain'&&(!terrainOpts.reach||landOptions.plan))landReport=WFCLandBuilder(world,{seed,...landOptions});
+ else buildScene(world,name,seed,terrainOpts);
+}
 // 带入北境：当前岛的地形 + 建筑原样保留，只换北境主题与玩法层（island.js adoptBadNorth）
 function carryToBadNorth() {
   if (replaying || scene === 'badnorth') return;
@@ -199,14 +262,20 @@ function carryToBadNorth() {
   toast(`已带入北境：地形 + ${r.houses} 座建筑`);
 }
 
-function loadScene(name, record) {
-  if (replaying) return;
+function protectScene(action){
+ if(!world.solid.some(Boolean))return true;
+ if(!confirm(action+'将替换当前地形、植被和建筑。确认后可在场景保存中恢复替换前的版本，继续吗？'))return false;
+ try{localStorage.setItem(draftKey+':before',snapshotDraft());return true;}
+ catch(e){alert('备份失败，已取消操作。'+e.message);return false;}
+}
+function loadScene(name, record, confirmed=false) {
+  if(replaying||record&&!confirmed&&!protectScene('切换示例'))return;
   if (record) pushUndo(world.snapshot());
   sceneStart = undoStack.length;
   scene = name;
-  buildScene(world, name, seed, terrainOpts);
+  populate(name);
   view.changed();
-  view.frameTown();
+  frameScene();
   buildSceneBar();
   setTimeout(syncBadNorth, 0);   // 在学习面板按场景重置图层之后再套北境
   scheduleHash();
@@ -254,18 +323,36 @@ async function replay() {
   }
 }
 
+function swapHistory(source,dest){
+  const target=source.pop(),current=world.snapshot();
+  if(target.layout){
+    current.layout=layoutState();
+    Object.assign(world,target.layout);
+    buildPalette();
+  }
+  dest.push(current);
+  world.restore(target);view.worldMesh.invalidate();
+}
+function layoutState(){
+  const {palette,relaxedLand,softTops,styleChoice,brushPalette}=world;
+  return {palette,relaxedLand,softTops,styleChoice,brushPalette};
+}
 function undo() {
   if (replaying || !undoStack.length) return;
-  redoStack.push(world.snapshot()); redoSel.push(selection.snapshot());
-  world.restore(undoStack.pop());
+  redoSel.push(selection.snapshot());
+  swapHistory(undoStack,redoStack);resetBuilderBar();
+  if(world.river.some(Boolean))drain(world);
+  updatePlants();
   selection.restore(undoSel.pop());
   selectionStats.undoRestores++;
   view.changed(); refreshSelection({ prune: true }); refreshUndo(); scheduleHash();
 }
 function redo() {
   if (replaying || !redoStack.length) return;
-  undoStack.push(world.snapshot()); undoSel.push(selection.snapshot());
-  world.restore(redoStack.pop());
+  undoSel.push(selection.snapshot());
+  swapHistory(redoStack,undoStack);
+  if(world.river.some(Boolean))drain(world);
+  updatePlants();
   selection.restore(redoSel.pop());
   selectionStats.undoRestores++;
   view.changed(); refreshSelection({ prune: true }); refreshUndo(); scheduleHash();
@@ -276,6 +363,21 @@ let stroke = null;
 function beginStroke() { stroke = { snap: world.snapshot(), edits: new Set(), changed: false }; }
 function endStroke() {
   if (stroke?.changed) {
+    if(stroke.brush){
+      if(stroke.brush.plants){
+        updatePlants();
+        const code=world.plants?.[stroke.root];
+        if(code&&stroke.edits.size===1){
+          const n=(code>>8)+1;
+          const label=['','松树 · '+(n+2)+' 层松冠','灌木 · '+n+' 丛','桃花林 · '+n+' 株','松石组合 · '+(n+2)+' 层松冠'][code&7];
+          document.querySelector('#plant-builder output').textContent+=' ｜ '+label+(n===8?' · 已长满':'');
+        }
+      }
+      else {
+        drain(world);view.worldMesh.invalidate();view.changed();
+        document.querySelector('#land-builder output').textContent='本次修改 '+stroke.edits.size+' 格 · Z 撤销';
+      }
+    }
     pushUndo(stroke.snap);
     scheduleHash();
     // 编辑完了：选中的对象可能变高/变矮/被拆掉 → 先 prune 再把补丁收到新包围盒上
@@ -285,30 +387,45 @@ function endStroke() {
 }
 
 function applyAt(hit, t) {
+  if(stroke?.brush){
+    if(brushAt(world,hit?.cell,stroke.brush,stroke)){
+      stroke.changed=true;
+      view.changed();
+    }
+    return;
+  }
+  if(stage!=='wfc-home')return;
+  hit=editTarget(world,hit,t);
   if (!hit || !stroke) return;
   const cell = hit.cell;
   const key = `${cell.id}:${t}`;
   if (stroke.edits.has(key)) return;
   const top = world.top(cell);
   const level = Math.max(1, Math.min(MAX_LEVEL, hit.level || top || 1));
-  if (t === 'build') {
+  if(hit.span){
+    placeSpan(world,hit,colorIndex);
+    for(const part of hit.span.path){stamp(world,part,hit.level,colorIndex);stroke.edits.add(part.id+':build');}
+    view.updateHover(null,t);
+  }else if (t === 'build') {
     // 点到的那层是空的就填它（拱、悬空），否则往上叠一层；新方块用当前颜色
     const target = !world.isSolid(cell, level) ? level : Math.min(MAX_LEVEL, top + 1);
     if (target < 1 || world.isSolid(cell, target)) return;
     world.setSolid(cell, target, true);
-    if (target >= 2 || world.ground(cell) > 0) world.color[cell.id] = colorIndex;
+    if(world.color[cell.id]<0)world.color[cell.id]=colorIndex;
+    stamp(world,cell,target,colorIndex);
   } else if (t === 'erase') {
-    // 只扣掉一个体素：上面的留着，由钢架 / 拱托住；地形也能挖
+    // 建筑工具只拆建筑，保留地表与河道。
     const target = world.isSolid(cell, level) ? level : top;
-    if (!target) return;
+    if (!world.isBuilt(cell,target)) return;
     world.setSolid(cell, target, false);
-    if (!world.ground(cell)) world.river[cell.id] = 0;
+    world.finishes.delete(cell.id+':'+target);
   } else if (t === 'splice') {
     // 1584623053061099520 嵌入房子工具（?tool=splice 或 I 键）：点裸露岩顶嵌入 / 再点移除；走同一快照撤销栈与存档尾段
     if (!toggleSplice(world, cell)) return;
   } else {
-    if (world.color[cell.id] === colorIndex) return;
-    world.color[cell.id] = colorIndex;
+    if(!world.isBuilt(cell,level))return;
+    stamp(world,cell,level,colorIndex);
+    view.worldMesh.invalidate();
     world.touch();
   }
   stroke.edits.add(key);
@@ -317,6 +434,35 @@ function applyAt(hit, t) {
 }
 
 /* ---- 指针 ---------------------------------------------------------------- */
+const preview=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({
+ color:0xfff4b7,transparent:true,opacity:.94,depthTest:false,depthWrite:false
+}));
+preview.name='site-brush';preview.visible=false;preview.renderOrder=999;preview.frustumCulled=false;
+view.scene.add(preview);
+function readBrush(e){
+ const plants=stage==='plant-builder',key=plants?'plant':'land';
+ return {plants,mode:!plants&&e.shiftKey?'lower':document.getElementById(key+'-brush').value,
+  erase:plants&&e.shiftKey,radius:+document.getElementById(key+'-radius').value,
+  density:+document.querySelector('#plant-builder input[type=range]').value,
+  seed:+document.querySelector('#plant-builder input[type=number]').value};
+}
+function showFootprint(hit,brush){
+ preview.visible=false;
+ if(!hit?.cell)return;
+ const region=footprint(world,hit.cell,brush.radius),lines=[];
+ for(const [c] of region){
+   const y=world.top(c)*LEVEL+.025;
+   c.pts.forEach((a,i)=>{
+     if(region.has(world.cells[c.edgeNeighbors[i]]))return;
+     const b=c.pts[(i+1)%c.n];lines.push(a.x,y,a.z,b.x,y,b.z);
+   });
+ }
+ preview.geometry.dispose();
+ preview.geometry=new THREE.BufferGeometry();
+ preview.geometry.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+ preview.material.color.set(brush.erase||brush.mode==='lower'?0xff9165:brush.plants?0xbeff96:0xfff4b7);
+ preview.visible=true;
+}
 const pointers = new Map();
 let mode = null, lastX = 0, lastY = 0, rightStart = null, pinch = 0;
 const ndc = (e) => {
@@ -333,15 +479,30 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, e);
   lastX = e.clientX; lastY = e.clientY;
+  preview.visible=false;
   if (pointers.size === 2) {
+    endStroke();
     mode = 'orbit';
     const [a, b] = [...pointers.values()];
     pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
     return;
   }
-  if (e.button === 2) { mode = 'right'; rightStart = { x: e.clientX, y: e.clientY }; return; }
+  if (e.button === 2) { mode = 'right'; rightStart = { x: e.clientX, y: e.clientY, stage, id:e.pointerId }; return; }
   if (e.button === 1 || (e.button === 0 && e.altKey)) { mode = 'pan'; return; }
   if (scene === 'badnorth' && e.button === 0 && battle.onPointer(pickAt(e))) { mode = null; return; }
+  if(stage==='scene-save'){mode='orbit';return;}
+  if(stage==='land-builder'||stage==='plant-builder'){
+    mode='stroke';beginStroke();stroke.brush=readBrush(e);
+    stroke.flow=world.riverFlow?.version===world.version?world.riverFlow:null;
+    const ground=pickAt(e);
+    const hit=stroke.brush.plants?plantHit(e,ground):ground;
+    if(stroke.brush.plants&&hit?.cell){
+      stroke.root=hit.cell.id;
+      stroke.origin=[e.clientX,e.clientY];
+      if(!stroke.brush.erase&&world.plants?.[stroke.root])stroke.brush.radius=0;
+    }
+    applyAt(hit);return;
+  }
   if (tool === 'select') {
     // 点选：无修饰 = 单选（替换），Shift/⌘/Ctrl = 加减（多选）。点空 = 取消（多选时点空不清）。
     const hit = pickAt(e);
@@ -384,22 +545,66 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   const hit = pickAt(e);
+  if(mode==='stroke'&&stroke?.brush){
+    if(stroke.origin&&Math.hypot(e.clientX-stroke.origin[0],e.clientY-stroke.origin[1])<4)return;
+    const steps=Math.min(80,Math.ceil(Math.hypot(dx,dy)/5));
+    for(let i=1;i<steps;i++)applyAt(pickAt({clientX:lastX-dx*(1-i/steps),clientY:lastY-dy*(1-i/steps)}));
+  }
   if (mode === 'stroke') applyAt(hit, activeTool(e));
+  if(stage!=='wfc-home'){
+    if(stage!=='scene-save')showFootprint(hit,stroke?.brush??readBrush(e));
+    return;
+  }
   // 选择工具不该出现「建造幽灵块」（那是 build 的预览），点到空处就收起来
-  view.updateHover(tool === 'select' ? null : hit, mode === 'stroke' ? activeTool(e) : tool);
+  view.updateHover(tool === 'select' ? null : hit, activeTool(e));
 });
+// Plant crowns can project several plots away from their roots. Query
+// the batch on planting and removal, leaving normal ground picks alone.
+function plantHit(e,ground){
+  const mesh=view.vegetation.group.getObjectByName('WFCPlantBuilder');
+  if(!mesh?.visible||!view.vegetation.group.visible)return ground;
+  const ray=new THREE.Raycaster(),xy=ndc(e),hits=[];
+  ray.setFromCamera(new THREE.Vector2(...xy),view.camera);
+  view.mixedPersp?.fixRay(ray,...xy);
+  if(ground?.point)ray.far=ray.ray.origin.distanceTo(ground.point)+.04;
+  THREE.Mesh.prototype.raycast.call(mesh,ray,hits);
+  const first=hits.sort((a,b)=>a.distance-b.distance)[0];
+  if(!first)return ground;
+  const plot=mesh.userData.plots.findLast(p=>p.first<=first.faceIndex);
+  return plot?{cell:world.cells[plot.id]}:ground;
+}
+function removeAt(e){
+  if(stage==='scene-save')return;
+  const plants=stage==='plant-builder',ground=pickAt(e);
+  const hit=plants?plantHit(e,ground):ground;
+  if(!hit?.cell)return;
+  beginStroke();
+  if(stage!=='wfc-home'){
+    stroke.brush={plants,mode:'remove',erase:true,radius:0};
+    stroke.flow=world.riverFlow?.version===world.version?world.riverFlow:null;
+  }
+  applyAt(hit,'erase');
+  if(!stroke.changed&&stage==='land-builder'&&world.plants?.[hit.cell.id])
+    toast('请先在自然植被页移除这株植物');
+  endStroke();
+}
 function endPointer(e) {
   pointers.delete(e.pointerId);
-  if (mode === 'right') {
-    const hit = pickAt(e);
-    if (hit && hit.level) { beginStroke(); applyAt(hit, 'erase'); endStroke(); }
+  if(mode==='stroke'&&stroke?.brush&&!stroke.changed){
+    if(stroke.brush.plants&&(world.plants?.[stroke.root]>>8)>=7)toast('本格已长满');
+    else if(stroke.brush.plants)toast(stroke.brush.erase?'这里没有可清除的植被':'请在空草坪或沙滩上点种，避开房屋和河道');
+    else toast('此处无法继续修改，请选择裸露地面');
+  }
+  if (mode==='right'&&e.type==='pointerup'&&e.button===2&&rightStart?.id===e.pointerId&&
+      rightStart.stage===stage&&Math.hypot(e.clientX-rightStart.x,e.clientY-rightStart.y)<=4) {
+    removeAt(e);
   } else if (mode === 'stroke') endStroke();
   if (pointers.size === 0) mode = null;
   pinch = 0;
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
-canvas.addEventListener('pointerleave', () => { if (!mode) view.updateHover(null, tool); });
+canvas.addEventListener('pointerleave', () => { preview.visible=false;if (!mode) view.updateHover(null, tool); });
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   view.distance = clamp(view.distance * Math.exp(e.deltaY * 0.0011), 6, 90);
@@ -416,10 +621,12 @@ function cycleTime() {
 }
 addEventListener('keydown', (e) => {
   if (replaying) { if (e.key === 'Escape') replayAbort.abort(); return; }
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.target.isContentEditable) return;
   const k = e.key.toLowerCase();
   if (scene === 'badnorth' && k === ' ') { e.preventDefault(); battle.togglePause(); return; }
   if (scene === 'badnorth' && k >= '1' && k <= '6') { const names = ['summer', 'dawn', 'rain', 'dusk', 'night', 'autumn']; applyBadNorthTheme(view, names[+k - 1]); toast('北境 · ' + names[+k - 1]); return; }
+  if(stage!=='wfc-home'&&/^[1-9bepsi]$/.test(k))return;
   if (k >= '1' && k <= '9') { colorIndex = Number(k) - 1; refreshPalette(); if (tool === 'erase') setTool('build'); return; }
   if (k === 'b') setTool('build');
   else if (k === 'e') setTool('erase');
@@ -430,11 +637,9 @@ addEventListener('keydown', (e) => {
   else if (k === 'z') undo();
   else if (k === 'y') redo();
   else if (k === 'n') cycleTime();
-  else if (k === 'r') { seed = (Math.random() * 1e6) | 0; loadScene(scene, true); toast('换了一个种子'); }
-  else if (k === 'c') { pushUndo(world.snapshot()); world.reset(); view.changed(); refreshSelection({ prune: true }); scheduleHash(); }
-  else if (k === 't') loadScene('town', true);
-  else if (k === 'g') loadScene('terrain', true);
-  else if (k === 'f') loadScene('fusion', true);
+  else if (k === 'r') document.getElementById('demo').click();
+  else if (k === 'c') document.getElementById('clear').click();
+  else if (['t','g','f'].includes(k)) document.querySelector('[aria-controls="'+({t:'wfc-home',g:'land-builder',f:'plant-builder'})[k]+'"]').click();
   else if (k === 'h' || k === '?') helpEl.classList.toggle('hidden');
 });
 
@@ -465,7 +670,7 @@ function currentSaveMeta() {
   return {
     palette: true,
     state: {
-      timeOfDay: view.timeOfDay ?? 'day',
+      timeOfDay: view.timeOfDay ?? 'day',season:world.season??'summer',
       bnTheme: bnThemeKey(),
       weather: a ? {
         snow: !!a.snow?.visible,
@@ -491,6 +696,8 @@ function applySaveMeta(meta) {
   if (st) {
     if (scene === 'badnorth' && st.bnTheme) applyBadNorthTheme(view, st.bnTheme);
     else if (st.timeOfDay && st.timeOfDay !== 'bn') view.setTimeOfDay(st.timeOfDay);
+    seasonPicker.value=st.season??'summer';
+    setLandscape(view,seasonPicker.value);
     const w = st.weather;
     if (w && view.atmosphere) {
       view.setDebug('snow', w.snow);
@@ -498,6 +705,11 @@ function applySaveMeta(meta) {
       view.atmosphere.setFogAppearance({ opacity: w.fogOpacity, speed: w.fogSpeed });
       view.atmosphere.setWindDirection(w.windDeg);
     }
+  }
+  if(meta.palette){
+    const saved=Object.values(harbours).find(p=>p.colors.every((hex,i)=>hex===world.palette.colors[i]));
+    if(saved)world.palette=saved;
+    world.styleChoice??=Object.keys(harbours).find(k=>harbours[k]===world.palette)??'auto';
   }
   if (meta.palette) buildPalette();   // world.palette 已被 decode 换掉，刷新色槽排
   const ui = meta.ui;                 // v5 尾段 4：工具/色槽/镜头/选中态/撤销栈随档回位
@@ -561,25 +773,144 @@ let restored = false;
 if (location.hash.length > 1) {
   try { scene = decodeWorld(decodeURIComponent(location.hash.slice(1)), world); applySaveMeta(world.saveMeta); restored = true; } catch (err) { console.warn('存档读取失败：', err.message); }
 }
-if (!restored) { scene = SCENES[params.get('scene')] ? params.get('scene') : 'town'; buildScene(world, scene, seed, terrainOpts); }
+if (!restored) { scene = SCENES[params.get('scene')] ? params.get('scene') : (params.has('grow')?'town':'terrain'); populate(scene); }
+else if(scene==="terrain")world.softTops=true;
 view.changed();
-view.frameTown();
+if(!restored||!world.saveMeta?.ui?.camera)frameScene();
 buildPalette();
 setTimeout(syncBadNorth, 50);
 buildSceneBar();
 setTool(params.get('tool') === 'splice' ? 'splice' : 'build');
 refreshUndo();
 
+mountStudio(toast);
+const builderBar=document.querySelector('#wfc-home');
+const layoutPalette=id=>harbours[id]||harbours.nyhavn||PALETTES.town;
+syncStyle=mountArchitectureStyles(builderBar,id=>{
+  if(replaying)return;
+  world.styleChoice=id;
+  world.brushPalette=id==='auto'&&activeRecipe?layoutPalette(activeRecipe):null;
+  view.changed();buildPalette();scheduleHash();
+});
+syncStyle(world.styleChoice??'auto');
+const builderStatus=builderBar.querySelector('output');
+let activeRecipe=null,recipeSeed=11;
+function resetBuilderBar(){
+  activeRecipe=null;
+  builderBar.querySelector('#wfc-next').disabled=true;
+  builderBar.querySelector('#wfc-next').textContent='换一组布局';
+  builderStatus.textContent='选城市生成布局 · 有地形时沿坡增建';
+  for(const b of builderBar.querySelectorAll('[data-plan]'))b.setAttribute('aria-pressed','false');
+}
+function generateRecipe(id,nextSeed){
+  if(replaying)return;
+  endStroke();
+  const before=world.snapshot();
+  before.layout=layoutState();
+  const label=builderBar.querySelector(`[data-plan="${id}"]`).textContent;
+  const replace=builderBar.querySelector('#plan-action').value==='replace';
+  if(replace&&!protectScene('重建整景'))return;
+  const preserve=!replace&&world.solid.some(Boolean);
+  let count;
+  try{
+    if(preserve){count=settleLand(world,id,nextSeed,true,sceneId==='old-port');recipeSeed=nextSeed;}
+    else {
+      recipeSeed=applyRecipe(world,id,nextSeed);
+      world.finishes.clear();
+      world.palette=layoutPalette(id);
+      buildPalette();
+    }
+  }
+  catch(e){Object.assign(world,before.layout);world.restore(before);buildPalette();
+    builderStatus.textContent=label+' · '+e.message+'（原场景已保留）';
+    toast(builderStatus.textContent);return;}
+  if((world.styleChoice??'auto')==='auto')world.brushPalette=layoutPalette(id);
+  for(const c of world.cells)for(let h=1;h<=world.top(c);h++){
+    if(world.isBuilt(c,h)&&(!preserve||!(before.solid[c.id]&(1<<(h-1)))))stamp(world,c,h,Math.max(0,world.color[c.id]));
+  }
+  buildPalette();
+  pushUndo(before);
+  updatePlants();
+  activeRecipe=id;
+  builderBar.querySelector("#plan-action").value="auto";
+  if(!preserve)world.relaxedLand=id==='apostles';
+  const environment=document.getElementById("environment-panel");
+  if(environment)environment.open=false;
+  builderBar.querySelector('#wfc-next').disabled=false;
+  builderBar.querySelector('#wfc-next').textContent='再建一组';
+  for(const b of builderBar.querySelectorAll('[data-plan]'))b.setAttribute('aria-pressed',String(b.dataset.plan===id));
+  builderStatus.textContent=preserve?'沿坡新增 '+count+' 格 · 已保留河道和其余植被':'已重建 · 种子 '+recipeSeed+' · '+world.solid.filter(Boolean).length+' 格';
+  builderStatus.textContent=label+' · '+builderStatus.textContent;
+  toast(builderStatus.textContent);
+  view.changed();view.frameTown();view.distance*=id==='apostles'?1.12:1.36;view.yaw=.32;view.updateCamera();
+  refreshSelection({prune:true});scheduleHash();
+}
+for(const b of builderBar.querySelectorAll('[data-plan]'))b.onclick=()=>generateRecipe(b.dataset.plan,b.dataset.plan===activeRecipe?recipeSeed+12:11);
+builderBar.querySelector('#wfc-next').onclick=()=>generateRecipe(activeRecipe,recipeSeed+12);
+window.addEventListener('scenechange',resetBuilderBar);
+const draftStatus=document.querySelector('#scene-save output');
+function snapshotDraft(){
+   const url=new URL(location.href);
+   url.searchParams.set('gameScene',sceneId);
+   url.searchParams.set('grid',gridKind);
+   url.searchParams.set('relax',Math.round(grid.relaxation.strength*100));
+   url.searchParams.set('landPlan',document.querySelector('#land-builder select').value);
+   url.searchParams.set('landSeed',document.querySelector('#land-builder input[type=number]').value);
+   for(const i of document.querySelectorAll('[data-land-param]'))url.searchParams.set('land_'+i.dataset.landParam,i.value);
+   url.hash=encodeWorld(world,scene,currentSaveMeta());
+   return url.search+url.hash;
+}
+mountScenePicker(snapshotDraft);
+if(sceneId==='apostles'){
+ const focus=document.createElement('select');
+ focus.setAttribute('aria-label','巴黎六区定位');
+ focus.add(new Option('巴黎六区 · 全景',''));
+ districts.forEach(([name],i)=>focus.add(new Option(name,String(i))));
+ document.querySelector('#game-scene').parentElement.after(focus);
+ focus.onchange=()=>{
+   if(!focus.value){frameScene();return;}
+   const [,x,z]=districts[+focus.value];
+   const r=.73*Math.max(...world.cells.map(c=>Math.hypot(c.cx,c.cz)));
+   const cell=index.cellAt(x*r,z*r);
+   view.target.set(x*r,cell?world.ground(cell)*.5:0,z*r);
+   view.distance=Math.max(10,r*.95);view.updateCamera();
+   toast('仅定位 · 六区在同一张图上编辑和保存');
+ };
+}
+
+document.querySelector('#draft-save').onclick=()=>{
+ try{
+   localStorage.setItem(draftKey,snapshotDraft());
+   draftStatus.textContent=sceneLabel+' · 草稿已保存到本机';
+ }catch(e){draftStatus.textContent='保存失败 · '+e.message;}
+};
+document.querySelector('#draft-load').onclick=()=>restoreDraft(draftKey);
+document.querySelector('#recover-scene').onclick=()=>restoreDraft(draftKey+':before');
+function restoreDraft(key){
+ try{
+   const draft=localStorage.getItem(key);
+   if(!draft){draftStatus.textContent=key===draftKey?'还没有本机草稿':'此场景还没有替换前备份';return;}
+   if(!protectScene('读取备份'))return;
+   const url=new URL(location.href),saved=new URL(location.pathname+draft,location.origin);
+   url.search=saved.search;url.searchParams.set('gameScene',sceneId);url.hash=saved.hash;
+   clearTimeout(scheduleHash.t);
+   history.replaceState(null,'',url);location.reload();
+ }catch(e){draftStatus.textContent=e.message;}
+};
 document.getElementById('undo').onclick = undo;
 document.getElementById('redo').onclick = redo;
 document.getElementById('replay').onclick = replay;
 document.getElementById('exportobj').onclick = async () => { const { downloadOBJ } = await import('../tools/objexport.js'); downloadOBJ(view.worldMesh.geometry, `town-${Date.now() % 1e6}.obj`); };
 document.getElementById('exportscene').onclick = async () => { const { downloadSceneOBJ } = await import('../tools/objexport.js'); downloadSceneOBJ(view, `town-scene-${Date.now() % 1e6}`); };
-document.getElementById('demo').onclick = () => { if (replaying) return; seed = (Math.random() * 1e6) | 0; loadScene(scene, true); toast(`新的${SCENES[scene].name}`); };
-document.getElementById('clear').onclick = () => { if (replaying) return; pushUndo(world.snapshot()); world.reset(); view.changed(); refreshSelection({ prune: true }); scheduleHash(); toast('已清空'); };
+document.getElementById('demo').onclick=()=>{
+ if(replaying)return;
+ document.querySelector('#land-next').click();
+ toast('已预选地形种子 · 当前场景未变');
+};
+document.getElementById('clear').onclick = () => { if (replaying||!protectScene('清空场景')) return; pushUndo(world.snapshot()); world.reset(); view.changed(); refreshSelection({ prune: true }); scheduleHash(); toast('已清空'); };
 document.getElementById('share').onclick = async () => {
   const code = encodeWorld(world, scene, currentSaveMeta());
-  const url = `${location.origin}${location.pathname}?grid=${gridKind}#${code}`;
+  const url=location.origin+location.pathname+snapshotDraft();
   try { await navigator.clipboard.writeText(url); toast(`分享链接已复制（${code.length} 字符）`); } catch { toast('复制失败，链接已写入地址栏'); }
   history.replaceState(null, '', '#' + code);
 };
@@ -590,10 +921,11 @@ const PALETTE_ORDER = ['town', 'pastel', 'dusk'];
 document.getElementById('palettestyle').onclick = () => {
   if (replaying) return;
   paletteName = PALETTE_ORDER[(PALETTE_ORDER.indexOf(paletteName) + 1) % PALETTE_ORDER.length];
-  world.palette = PALETTES[paletteName];
+  world.styleChoice='';
+  world.brushPalette = PALETTES[paletteName];
   view.changed();
   buildPalette();
-  toast(`配色：${world.palette.name}`);
+  toast(`新建配色：${brush(world).name}`);
 };
 addEventListener('resize', () => view.resize());
 

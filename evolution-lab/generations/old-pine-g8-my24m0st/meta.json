@@ -1,0 +1,123 @@
+{
+  "genId": "old-pine-g8-my24m0st",
+  "assetId": "old-pine",
+  "issueId": "old-pine-1",
+  "gen": 8,
+  "parent": "old-pine-g4-my0fui46",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-24T22:21:27.821Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-24T22:25:11.871Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-24T22:25:11.873Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-24T22:25:11.874Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-24T22:28:19.186Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-24T22:28:19.218Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-24T22:28:19.221Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 187311,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1836,
+        "prompt_tokens": 9171,
+        "total_tokens": 11007,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 2120,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 顶部新增独立开关 PINE_NEEDLE_CLUSTER_V2=true，不触碰 PINE_FISH_SCALE_BARK 及其着色器。\n2. pineNeedles 中开关为 false 时逐字保留原黄金角球面撒针分支。\n3. 开关为 true 时改为 2~3 层近水平轮状针盘，dy 限制在近水平略上扬，层间错高、外缘轻垂。\n4. LOD 每 tuft 基础 count 保持 [196,78,30]，另加约 22% 短针填充，针长不短于原版。\n5. 按层/内外着色：上层石绿黄绿、下层墨青、根部压暗、少量梢尖微霜。\n6. 不改 tufts/seats/LOD 距离/导出签名，仅用 position/color。\n7. 回滚：把 PINE_NEEDLE_CLUSTER_V2 改为 false 即恢复原球面撒针，鱼鳞皮不受影响。\n<<<PATCH>>> frontend/js/aviary/oldPine.js\n<<<SEARCH>>>\nconst PINE_FISH_SCALE_BARK = true;\n<<<REPLACE>>>\nconst PINE_FISH_SCALE_BARK = true;\nconst PINE_NEEDLE_CLUSTER_V2 = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPine.js\n<<<SEARCH>>>\n   for(let i=0;i<count;i++){\n    const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n    const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n    const x=Math.cos(a),z=Math.sin(a);\n    xyz.push(tip.x-w*z,tip.y,tip.z+w*x,tip.x+w*z,tip.y,tip.z-w*x,tip.x+x*l*f,tip.y+dy*l*.86,tip.z+z*l*f);\n    const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n    colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n   }\n<<<REPLACE>>>\n   if(!PINE_NEEDLE_CLUSTER_V2){\n   for(let i=0;i<count;i++){\n    const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n    const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n    const x=Math.cos(a),z=Math.sin(a);\n    xyz.push(tip.x-w*z,tip.y,tip.z+w*x,tip.x+w*z,tip.y,tip.z-w*x,tip.x+x*l*f,tip.y+dy*l*.86,tip.z+z*l*f);\n    const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n    colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n   }\n   }else{\n   const extra=Math.floor(count*.22);\n   for(let i=0;i<count+extra;i++){\n    const filler=i>=count;\n    const layer=filler?1:(i%3);\n    const a=i*2.39996+layer*.7;\n    const dy=filler?.08+rand()*.18:(layer===0?-.06+rand()*.1:(layer===1?.1+rand()*.12:.22+rand()*.18));\n    const f=Math.sqrt(Math.max(0,1-dy*dy));\n    const l=filler?r*(.45+rand()*.25):r*(.62+rand()*.5+layer*.08);\n    const w=thickness*(.65+rand()*.7);\n    const x=Math.cos(a),z=Math.sin(a);\n    const baseY=tip.y+(layer-1)*r*.22;\n    const droop=layer===0?l*.08:0;\n    xyz.push(tip.x-w*z,baseY,tip.z+w*x,tip.x+w*z,baseY,tip.z-w*x,tip.x+x*l*f,baseY+dy*l*.86-droop,tip.z+z*l*f);\n    const dark=new T.Color('#1b302e'),mid=new T.Color('#243b36'),light=new T.Color('#6f8358'),top=new T.Color('#8a9460');\n    const c=layer===0?dark.clone().lerp(mid,.3+.5*rand()):(layer===1?mid.clone().lerp(light,.25+.45*rand()):light.clone().lerp(top,.3+.55*rand()));\n    c.lerp(new T.Color('#1b302e'),.12+.1*tint);\n    const tipC=c.clone();\n    if(rand()<.12)tipC.lerp(new T.Color('#c9d2c4'),.18);\n    colors.push(c.r*.24,c.g*.28,c.b*.29,c.r*.28,c.g*.34,c.b*.35,tipC.r*2,tipC.g*2,tipC.b*2);\n   }\n   }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPine.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPine.js\n+++ b/frontend/js/aviary/oldPine.js\n@@ -15,8 +15,11 @@\n  [13,[360,264,-.16],[384,221,-.18],[425,205,-.19]],\n  [15,[272,202,.13],[236,225,.17],[212,298,.23],[165,398,.22]]\n ];\n+const PINE_FISH_SCALE_BARK = true;\n+const PINE_NEEDLE_CLUSTER_V2 = true;\n const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:1});\n bark.onBeforeCompile=s=>{\n+ const baseFrag=s.fragmentShader;\n  s.vertexShader=\"attribute vec3 barkCoord; varying vec3 pineP;\\n\"+s.vertexShader.replace(\"#include <begin_vertex>\",\"#include <begin_vertex>\\npineP=barkCoord;\");\n  s.fragmentShader=`\n  varying vec3 pineP;\n@@ -62,6 +65,73 @@\n  vec3 gradP=rxP*dFdx(relief)+ryP*dFdy(relief);\n  normal=normalize(normal-.012*sign(detP)*gradP/max(abs(detP),1.e-8));\n  `);\n+ if(PINE_FISH_SCALE_BARK){\n+  s.fragmentShader=`\n+ varying vec3 pineP;\n+ vec3 seedP(vec3 p){\n+   p=fract(p*vec3(.1031,.103,.0973));\n+   p+=dot(p,p.yxz+33.33);\n+   return fract((p.xxy+p.yxx)*p.zyx);\n+ }\n+ `+baseFrag.replace(\"#include <color_fragment>\",`#include <color_fragment>\n+ float radP=length(pineP.xz);\n+ float thickP=smoothstep(.015,.17,radP);\n+ float angP=atan(pineP.z,pineP.x);\n+ float colsP=floor(mix(7.,30.,thickP)+.5);\n+ float widthArcP=6.28318*max(radP,.012)/colsP;\n+ float rowH=widthArcP*mix(1.7,2.2,thickP);\n+ // Domain warp: low-frequency bend along the stem plus mid-frequency circumferential drift,\n+ // so rows no longer form a regular brick / roof-tile grid.\n+ float warpLow=sin(pineP.y*1.7+angP*1.3)*.55+sin(pineP.y*3.9-angP*2.1)*.28;\n+ float warpMid=sin(pineP.y*11.0+angP*5.0)*.16+sin(angP*9.0-pineP.y*6.0)*.11;\n+ float gxP=(angP+warpLow*.45+warpMid*.22)/6.28318*colsP;\n+ float gyP=pineP.y/max(rowH,.02)+warpLow*.5+warpMid*.35+.18*sin(angP*3.+pineP.y*2.3);\n+ float rowP=floor(gyP);\n+ float offP=.5*mod(rowP,2.);\n+ float fxP=fract(gxP+offP);\n+ float fyP=fract(gyP);\n+ vec2 cellIdP=vec2(floor(gxP+offP),rowP);\n+ float hP=seedP(vec3(cellIdP,3.7)).x;\n+ float h2P=seedP(vec3(cellIdP+7.3,9.1)).x;\n+ float h3P=seedP(vec3(cellIdP+13.9,21.3)).x;\n+ // Per-scale length / width / arch variation from independent hashes.\n+ float halfWP=mix(.27,.58,fyP)*(.78+.45*h2P);\n+ float archP=mix(1.0,1.55,h3P);\n+ float shapeP=length(vec2((fxP-.5)/max(halfWP,.1),(fyP-.5)*archP));\n+ // Rough chipped rim: high-frequency hash jitter only near the edge, breaking the clean outline.\n+ float chipP=seedP(vec3(floor(fxP*7.),floor(fyP*7.),cellIdP.x+cellIdP.y*3.1)).x;\n+ shapeP+=(chipP-.5)*.34*smoothstep(.55,1.,shapeP)+.06*sin(fxP*41.+hP*20.)*smoothstep(.7,1.,shapeP);\n+ float plateP=1.-smoothstep(.82,1.0,shapeP);\n+ float topShade=smoothstep(.68,.98,fyP);\n+ float rimP=exp(-pow((fyP-.13)*5.5,2.))*(.6+.55*hP);\n+ float grooveP=smoothstep(.14,.02,fyP)*(1.-plateP*.35);\n+ // Longitudinal fissures: warped vertical lines whose mask turns on/off over 2-4 rows.\n+ float fissPhase=angP*3.0+2.4*sin(pineP.y*2.3+1.7)+1.2*sin(pineP.y*6.7);\n+ float fissLine=smoothstep(.10,.02,abs(sin(fissPhase*1.7)));\n+ float fissMask=smoothstep(.35,.75,.5+.5*sin(pineP.y*3.3+1.1*sin(angP*2.)));\n+ float fissP=fissLine*fissMask;\n+ grooveP=max(grooveP,fissP*.95);\n+ float fiberP=sin((fxP-.5)*36.+hP*12.+fyP*3.)*.5+.5;\n+ float weatherP=sin(pineP.y*9.+hP*20.)*cos(angP*3.+hP*9.);\n+ float fleckP=seedP(floor(pineP*340.)).x;\n+ float lichenP=smoothstep(.82,.97,weatherP*.5+fleckP*.5)*.55*(.35+.65*smoothstep(.1,1.1,pineP.y));\n+ float relief=(plateP*(.55+.35*fyP+.25*rimP-.3*topShade)-grooveP*.85-fissP*1.1+.12*fiberP-.15*lichenP)*mix(.35,1.,thickP);\n+ vec3 plate=mix(vec3(.30,.20,.14),vec3(1.12,.86,.52),hP*.65+.35*h2P);\n+ plate*=.78+.22*weatherP+.30*rimP-.42*topShade-.60*grooveP-.55*fissP+.08*(fiberP-.5)+.34*(fleckP-.5);\n+ // Silver-grey weathering blotches on old scale bellies, away from the bright lower rim.\n+ plate=mix(plate,vec3(.62,.62,.58),smoothstep(.65,.9,fleckP)*.38*(1.-rimP));\n+ // Dry-brush bright edge where the lower rim lifts.\n+ plate+=vec3(.38,.34,.27)*rimP*(.5+.5*h3P);\n+ plate=mix(plate,vec3(.48,.70,.66),.5*lichenP);\n+ diffuseColor.rgb*=mix(vec3(.58,.51,.44),mix(vec3(.07,.055,.05),plate,plateP),.94);\n+ `).replace(\"#include <normal_fragment_maps>\",`#include <normal_fragment_maps>\n+ vec3 dxP=dFdx(-vViewPosition),dyP=dFdy(-vViewPosition);\n+ vec3 rxP=cross(dyP,normal),ryP=cross(normal,dxP);\n+ float detP=dot(dxP,rxP);\n+ vec3 gradP=rxP*dFdx(relief)+ryP*dFdy(relief);\n+ normal=normalize(normal-.03*sign(detP)*gradP/max(abs(detP),1.e-8));\n+ `);\n+ }\n };\n const leafMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});\n \n@@ -177,6 +247,7 @@\n   const xyz=[],colors=[];\n   for(const [tip,r,tint] of tufts){\n    if(seats.some(p=>Math.abs(tip.x-p.x)<.245 && Math.abs(tip.y-p.y-.08)<.22 && tip.z>p.z-.175))continue;\n+   if(!PINE_NEEDLE_CLUSTER_V2){\n    for(let i=0;i<count;i++){\n     const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);\n     const l=r*(.58+rand()*.58),w=thickness*(.5+rand());\n@@ -185,6 +256,28 @@\n     const c=new T.Color('#1e3734').lerp(new T.Color('#657955'),.17*tint+.52*rand()+.22*dy);\n     colors.push(c.r*.28,c.g*.32,c.b*.33,c.r*.32,c.g*.38,c.b*.4,c.r*2,c.g*2,c.b*2);\n    }\n+   }else{\n+   const extra=Math.floor(count*.22);\n+   for(let i=0;i<count+extra;i++){\n+    const filler=i>=count;\n+    const layer=filler?1:(i%3);\n+    const a=i*2.39996+layer*.7;\n+    const dy=filler?.08+rand()*.18:(layer===0?-.06+rand()*.1:(layer===1?.1+rand()*.12:.22+rand()*.18));\n+    const f=Math.sqrt(Math.max(0,1-dy*dy));\n+    const l=filler?r*(.45+rand()*.25):r*(.62+rand()*.5+layer*.08);\n+    const w=thickness*(.65+rand()*.7);\n+    const x=Math.cos(a),z=Math.sin(a);\n+    const baseY=tip.y+(layer-1)*r*.22;\n+    const droop=layer===0?l*.08:0;\n+    xyz.push(tip.x-w*z,baseY,tip.z+w*x,tip.x+w*z,baseY,tip.z-w*x,tip.x+x*l*f,baseY+dy*l*.86-droop,tip.z+z*l*f);\n+    const dark=new T.Color('#1b302e'),mid=new T.Color('#243b36'),light=new T.Color('#6f8358'),top=new T.Color('#8a9460');\n+    const c=layer===0?dark.clone().lerp(mid,.3+.5*rand()):(layer===1?mid.clone().lerp(light,.25+.45*rand()):light.clone().lerp(top,.3+.55*rand()));\n+    c.lerp(new T.Color('#1b302e'),.12+.1*tint);\n+    const tipC=c.clone();\n+    if(rand()<.12)tipC.lerp(new T.Color('#c9d2c4'),.18);\n+    colors.push(c.r*.24,c.g*.28,c.b*.29,c.r*.28,c.g*.34,c.b*.35,tipC.r*2,tipC.g*2,tipC.b*2);\n+   }\n+   }\n   }\n   const g=new T.BufferGeometry();\n   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));\n",
+  "summary": "PLAN:\n1. 顶部新增独立开关 PINE_NEEDLE_CLUSTER_V2=true，不触碰 PINE_FISH_SCALE_BARK 及其着色器。\n2. pineNeedles 中开关为 false 时逐字保留原黄金角球面撒针分支。\n3. 开关为 true 时改为 2~3 层近水平轮状针盘，dy 限制在近水平略上扬，层间错高、外缘轻垂。\n4. LOD 每 tuft 基础 count 保持 [196,78,30]，另加约 22% 短针填充，针长不短于原版。\n5. 按层/内外着色：上层石绿黄绿、下层墨青、根部压暗、少量梢尖微霜。\n6. 不改 tufts/seats/LOD 距离/导出签名，仅用 position/color。\n7. 回滚：把 PINE_NEEDLE_CLUSTER_V2 改为 false 即恢复原球面撒针，鱼鳞皮不受影响。",
+  "issue": {
+    "id": "old-pine-1",
+    "dimension": "model",
+    "title": "松针簇是球形放射刺球：针叶向四面八方（含向下）直插，像海胆/瓶刷，缺少宋画松针成束、扇形平展、层叠成盘的层次",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "pineNeedles",
+      "quote": "const a=i*2.39996,dy=rand()*1.65-.65,f=Math.sqrt(1-dy*dy);"
+    },
+    "why_wrong": "pineNeedles 对每个 tuft 以黄金角在整个球面上撒针（dy 取 -.65~1.0，针尖落到 tip.y+dy*l*.86），所以每簇松针都是一个向下也长针的刺球；crown() 又把 tuft 以 reach=.075~.296 随机撒在枝端四周，远看是一团团毛刺球，近看针叶粗细均匀、根部无束、没有上下层叠与前后遮挡的墨色层次。宋画（如李唐、马远）松针讲究“松针成束、簇簇如扇”，针叶自束根向外呈扇形展开，针盘多近水平层叠，上缘受光偏黄绿、下层与内部偏墨青。",
+    "goal": "把球形刺球改为成束扇形、近水平层叠的松针盘，增加束根、扇面层次与上亮下暗的墨色变化，同时不遮挡、不移动枝上停鸟。",
+    "change": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "pineNeedles / crown",
+      "approach": "1) 新增常量 PINE_NEEDLE_FANS=true 作为回滚开关。2) 在 pineNeedles 中把球面撒针改为：每个 tuft 生成 2~4 个针束，束轴朝外上方略倾，束内针叶在约 70°~120° 扇面内展开、略向下弯垂，限制 dy 下限使针不向下直插；针根收拢于束根、针尖略放宽。3) 颜色按层：扇面上缘偏暖黄绿、下层与内部压暗为墨青，保留现有 #1e3734→#657955 色域。4) 保留现有三档 LOD 与 seats 周围的避让判断（seats.some(...)continue），并确保扇面不进入停鸟落点上方的净空；tufts 数量与位置不变，不改 seats/refuge。约束：保留树形与禽鸟栖位（spine/arms 控制点、seats/refuge 的计算与导出、scroll.pine 位置不变）；带回滚开关（文件顶部常量，置 false 即回到现网）；只改白名单文件 frontend/js/aviary/oldPine.js。"
+    },
+    "visible_effect": "近景里松针由刺球变成一束束扇形针盘，层层叠叠、上亮下暗，有宋画松针的笔意；松枝上停栖的禽鸟仍清晰可见、不被针叶遮没。",
+    "priority": 1,
+    "risk": "中。针叶几何变化不影响 seats/refuge，但扇面若过大可能遮挡停鸟或改变 tufts 避让逻辑；必须保留避让与回滚开关。"
+  },
+  "evidence": null,
+  "notes": "目标：针对 old-pine-1（松针簇是球形放射刺球，缺少宋画成束、扇形平展、层叠成盘的针盘），仅修改 frontend/js/aviary/oldPine.js。\n必须叠加在本候选的 parent = old-pine-g4-my0fui46 之上：完整保留 g4 已验收的鱼鳞树皮（const PINE_FISH_SCALE_BARK = true; 及其全部着色器分支），不得改动、删除或弱化鱼鳞皮代码。\n新增独立回滚开关 const PINE_NEEDLE_CLUSTER_V2 = true; 放在文件顶部。设为 false 时 pineNeedles 必须逐字走 g4/现网原来的球面撒针分支（黄金角、dy=rand()*1.65-.65、原长度与原配色），从而只回退针盘、不影响鱼鳞皮。\n严防重演 old-pine-g1-my09snbz / old-pine-g2-my0a0dk1 的针叶稀疏回退：那两版把每个 tuft 收成 3~5 束窄扇，覆盖面积和视觉密度明显下降，冠层变稀。本轮要求：\n1) 每个 LOD 的每 tuft 针叶数量 count 必须保持 [196, 78, 30] 不变，不得减少；可以在开关开启时额外增加少量针叶（例如每 tuft 再加约 15%~30% 的短针填充内部），但绝不能减少。\n2) 形态：把向下直插的针（原来 dy 可到 -0.65）改为近水平略上扬的层叠扇盘。每个 tuft 组织成 2~3 层近水平的轮状/扇形针盘，层间有小的高度差与轻微下垂的外缘，形成宋画『车轮松针、簇簇如扇』的层叠感。每一层的针仍要绕满一周或大半周（车轮状放射平展），而不是只占一个窄扇面，这样密度和冠幅不会下降。\n3) 针长不短于原版：l 至少为 r*(0.62+...)，外层针略长、内层略短，针尖轻微下弯但不得整体缩短。针宽可略增以增加覆盖。\n4) 色彩：上层与外缘受光针偏石绿/黄绿（约 #6f8358 ~ #8a9460），下层与内部偏松烟墨青（约 #1b302e ~ #243b36），梢尖少量微霜（向 #c9d2c4 轻微提亮，比例很小，不要发白）。根部略深，形成上亮下暗、外亮内暗的层次。\n5) 不改 tufts 位置、seats 避让判断、LOD 距离、spine/arms、rootCentre、导出签名。不得新增会被 merge 的自定义 BufferAttribute（针叶几何只用 position/color，与原来一致）。若写 GLSL 辅助函数必须在 void main() 外部。确保 0 pageerror、0 WebGL 报错，32 栖位 / 32 避风位，rootCentre=[9.0708, 1.1333, -0.5246]。",
+  "previewUrl": "/frontend/evo/old-pine-g8-my24m0st/tiger.html",
+  "baseUrl": "/frontend/evo/old-pine-g4-my0fui46/tiger.html",
+  "createdAt": "2026-12-24T22:21:27.821Z",
+  "finishedAt": "2026-12-24T22:28:19.221Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "excerpt": false,
+      "src": "parent-overlay",
+      "chars": 13210
+    }
+  ],
+  "inherited": [
+    "frontend/js/aviary/oldPine.js"
+  ],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "added": 93,
+      "removed": 0,
+      "newFile": false
+    }
+  ]
+}

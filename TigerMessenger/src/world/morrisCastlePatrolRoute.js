@@ -106,7 +106,7 @@ export function installMorrisCastlePatrol({root,terrain,edge,town,scale=3,suppor
  function buildRoute(){
   const found=findCastlePath();
   if(!found){removeConnector();Object.assign(terrain.route,{...base,castlePatrol:false,patrolRevision:'base'});return null;}
-  const {shore,chain}=found,a=Math.atan2(shore.cz,shore.cx),bankR=edge(a)*.951;
+  const {shore,chain}=found,a=Math.atan2(shore.cz,shore.cx),bankR=edge(a)*.88;
   const bank={x:Math.cos(a)*bankR,z:Math.sin(a)*bankR,h:terrain.waterY+.6};
   const spur=[bank,...chain.map(c=>({x:c.cx*scale,z:c.cz*scale,h:terrain.waterY+1.5}))];
   const start=basePoints.reduce((best,p,i)=>{

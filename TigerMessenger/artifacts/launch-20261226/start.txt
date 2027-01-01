@@ -1,0 +1,8 @@
+window.__earlyStart=false;
+const __b=document.getElementById('start-btn');
+window.__startBtn=__b;
+window.__earlyHandler=()=>{if(window.__earlyStart||!__b)return;window.__earlyStart=true;__b.disabled=true;__b.textContent='正在准备旅程…';};
+__b?.addEventListener('click',window.__earlyHandler);
+// READY
+window.__startBtn?.removeEventListener('click',window.__earlyHandler);
+if(window.__earlyStart){window.__earlyStart=false;const b=window.__startBtn;b.disabled=false;b.textContent='开始旅程';if(!document.getElementById('intro')?.classList.contains('hidden'))b.click();}

@@ -1,0 +1,1 @@
+{"model": "Glimmer-1.5", "messages": [{"role": "user", "content": "仅输出纯JS函数 export function routeHint(ch,distance,riding,reachable,direction) 用在家书游戏前四章导航中，ch有place与action属性。无目标返回空，到达提示R和action，未到提示地名、相对方向、距离整数，远距离步行时提示Q召唤热气球 绳下F登艇，乘坐时提示靠近目标，不增加UI。"}], "temperature": 0.1, "max_tokens": 1600}

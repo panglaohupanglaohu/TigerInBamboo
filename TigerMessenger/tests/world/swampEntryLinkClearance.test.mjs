@@ -31,7 +31,12 @@ test('entry link attaches to actual graded tread and supports the player route a
  const plan=inner.userData.gregSpatialPlan,link=plan.entryLink;
  assert.equal(link.graded,true);assert.equal(link.stepIndex,1);assert.ok(Math.abs(link.point[1]-35.402)<.002);
  assert.equal(link.width,2);assert.deepEqual(plan.levels.map(l=>l.innerY),[34.8,30.8,26.8]);
- assert.equal(plan.slabParts,76);assert.equal(inner.userData.tigerWalkSurfaces.length,8);
+ assert.equal(plan.slabParts,76);
+ const walkSurfaces=inner.userData.tigerWalkSurfaces;
+ assert.equal(walkSurfaces.length,26);
+ assert.ok(walkSurfaces.slice(0,8).every(mesh=>mesh.name==='v2-entrance-tread'));
+ assert.ok(walkSurfaces.slice(8).every((mesh,i)=>mesh===inner.userData.oppositeLanding.surfaces[i]));
+
  const point=new THREE.Vector3(...link.point),step=inner.userData.tigerWalkSurfaces[link.stepIndex],ray=new THREE.Raycaster();
  ray.set(inner.localToWorld(point.clone().setY(55)),new THREE.Vector3(0,-1,0).transformDirection(inner.matrixWorld));
  const treadHit=ray.intersectObject(step,false)[0];assert.ok(treadHit);assert.ok(Math.abs(inner.worldToLocal(treadHit.point).y-point.y)<.002);

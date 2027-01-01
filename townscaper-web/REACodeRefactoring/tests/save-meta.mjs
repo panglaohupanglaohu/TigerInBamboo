@@ -146,3 +146,11 @@ const META = { palette: true, state: { timeOfDay: 'dusk', bnTheme: 'winter', wea
 }
 
 console.log('PASS save meta tail: custom/preset palette + timeOfDay/bnTheme/flags/weather roundtrip bitwise, legacy reads clean, forged inputs rejected atomically, 3-section chain coexists');
+
+for(const season of ['spring','summer','autumn','winter']){
+ const a=make(8),b=make(8);
+ const code=encodeWorld(a,'terrain',{state:{...META.state,season}});
+ decodeWorld(code,b);
+ assert.equal(b.saveMeta.state.season??'summer',season);
+ assert.equal(encodeWorld(b,'terrain',b.saveMeta),code);
+}

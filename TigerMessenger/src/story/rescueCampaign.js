@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RESCUE_CHAPTERS, restoreRescueState, advanceRescue } from './rescueState.js';
+import { RESCUE_CHAPTERS, restoreRescueState, advanceRescue, routeHint, canReachRescueTarget } from './rescueState.js';
 import { findSwampTiger } from '../world/moebiusTiger.js';
 import { ensureAudio, sfxDeliver } from '../audio/sfx.js';
 import { createEscortMotion } from './escortMotion.js';
@@ -13,17 +13,28 @@ export function createRescueCampaign({ scene, player, camera, messenger, worldLa
   const state = restoreRescueState(saved);
   const panel = document.createElement('section');
   panel.id = 'rescue-campaign';
-  panel.innerHTML = `<button class="rescue-heading" aria-expanded="true">家书 · 救援主线 <span>−</span></button><div class="rescue-body"><div class="rescue-chapter"></div><p class="rescue-objective"></p><div class="rescue-nav"></div><button class="rescue-action"></button><p class="rescue-story" aria-live="polite"></p><div class="rescue-abilities"><button data-power="shield">1 · 阿喀琉斯的掩护</button><button data-power="lure">2 · 奥德休斯的佯动</button></div><small>WASD 行走 · F 搭乘 · R 主线交互 · E 对暗号（虎/狐章节靠近时）<br>原送信委托仍使用 E；主线进度自动保存。</small></div>`;
-  document.body.append(panel);
+  panel.hidden = true;
+  panel.innerHTML = `<h2>家书</h2>
+    <div class="rescue-chapter"></div>
+    <div class="rescue-objective"></div>
+    <div class="rescue-nav"></div>
+    <button type="button" class="rescue-action"></button>
+    <p class="rescue-story" aria-live="polite"></p>
+    <div class="rescue-abilities">
+      <button data-power="shield">1 · 阿喀琉斯的掩护</button>
+      <button data-power="lure">2 · 奥德休斯的佯动</button>
+    </div>`;
+  document.getElementById('journal-panel')?.prepend(panel);
   const restart = document.createElement('button');
   restart.className = 'rescue-restart';
   restart.textContent = '重新开始家书主线';
   restart.title = '只重置救援章节，保留地图与设置';
   restart.addEventListener('click', () => {
+    if (!window.confirm('重新开始家书？当前救援进度将被清除，信袋和地图会保留。')) return;
     try { localStorage.removeItem(SAVE_KEY); } catch { return; }
     location.reload();
   });
-  panel.querySelector('.rescue-body').append(restart);
+  panel.append(restart);
   const $ = (s) => panel.querySelector(s);
   const objective = $('.rescue-objective'), navigation = $('.rescue-nav'), action = $('.rescue-action');
   const story = $('.rescue-story');
@@ -128,11 +139,6 @@ export function createRescueCampaign({ scene, player, camera, messenger, worldLa
   }
   action.addEventListener('click', interact);
   for (const button of panel.querySelectorAll('[data-power]')) button.addEventListener('click', () => power(button.dataset.power));
-  $('.rescue-heading').addEventListener('click', () => {
-    const body = $('.rescue-body'); body.hidden = !body.hidden;
-    $('.rescue-heading').setAttribute('aria-expanded', String(!body.hidden));
-    $('.rescue-heading span').textContent = body.hidden ? '+' : '−';
-  });
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
     if (e.code === 'KeyR') interact();
@@ -140,15 +146,14 @@ export function createRescueCampaign({ scene, player, camera, messenger, worldLa
     if (e.code === 'Digit2') power('lure');
   });
   // 对暗号（主人 2026-09-18）：虎/狐章节靠近后按 E 直接触发暗号交互。
-  // 捕获阶段拦截送信/八音盒的同键处理；狐狸章节仍在地面才可触发。
+  // 捕获阶段拦截送信/八音盒的同键处理，距离与主线按钮一致。
   function codePhraseReady() {
     if (!isStarted()) return false;
     const ch = RESCUE_CHAPTERS[state.chapter];
     if (!ch || (ch.target !== 'tiger' && ch.target !== 'fox')) return false;
     const pos = resolveTarget();
     // 2026-09-18 主人：乘飞艇/电车上也要能按 E（对暗号不设乘坐限制）
-    if (!pos || pos.distanceTo(player.position) > 60) return false;
-    return true;
+    return !!pos && canReachRescueTarget(pos.distanceTo(player.position), isRiding());
   }
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'KeyE' || e.repeat || e.ctrlKey || e.metaKey) return;
@@ -216,6 +221,15 @@ export function createRescueCampaign({ scene, player, camera, messenger, worldLa
   }
   refresh();
   return {
+    route() {
+      if (state.chapter >= 4) return null;
+      const ch = RESCUE_CHAPTERS[state.chapter], position = resolveTarget();
+      if (!position) return null;
+      const distance = position.distanceTo(player.position), riding = isRiding();
+      const reachable = canReachRescueTarget(distance, riding);
+      const place = ch.target === 'fox' ? '旧港 · 红狐' : ch.place;
+      return { position, place, reachable, hint: routeHint(ch, distance, riding, reachable, '跟随罗盘') };
+    },
     snapshot: () => ({ ...state, protection, cooldown, target: RESCUE_CHAPTERS[state.chapter]?.target ?? null }),
     // 八音盒等 E 键系统据此让位：虎/狐暗号交互优先（狐狸就在八音盒旁）。
     wantsCodePhraseE: codePhraseReady,
@@ -263,7 +277,7 @@ export function createRescueCampaign({ scene, player, camera, messenger, worldLa
       describeBattle();
       const ch = RESCUE_CHAPTERS[state.chapter];
       const distance = pos ? pos.distanceTo(player.position) : Infinity;
-      action.disabled = !ch || distance > 9 || (isRiding() && !['tiger', 'citadel'].includes(ch.target));
+      action.disabled = !ch || !canReachRescueTarget(distance, isRiding());
       if (pos) {
         up.copy(player.position).normalize(); camera.getWorldDirection(forward);
         forward.addScaledVector(up, -forward.dot(up)).normalize(); side.crossVectors(forward, up).normalize();

@@ -1,0 +1,79 @@
+  _snowClimate() {
+    const w = this.config.weather || {};
+    const numOr = (v, d) => Number.isFinite(v) ? v : d;
+    const hasTemp = Number.isFinite(w.temperature);
+    const hasSnowfall = Number.isFinite(w.snowfall);
+    const kind = String(w.kind || '');
+    const label = String(w.label || '');
+    const explicitSnow = kind === 'snow' || kind === 'sleet' || label.indexOf('雪') >= 0;
+    const temp = hasTemp ? w.temperature : numOr(w.temp, 0);
+    let fall = 0;
+    let snowy = false;
+    let rainy = false;
+    if (hasSnowfall) {
+      const intensity = w.snowfall;
+      if (intensity > 0) {
+        if (temp <= 0) {
+          snowy = true;
+          fall = Math.min(1, intensity);
+        } else {
+          rainy = true;
+        }
+      }
+    } else {
+      const raw = numOr(w.snowIntensity, numOr(w.snow, numOr(w.precip, NaN)));
+      if (Number.isFinite(raw)) {
+        if (raw > 0) {
+          if (temp <= 0) {
+            snowy = true;
+            fall = Math.min(1, raw);
+          } else {
+            rainy = true;
+          }
+        }
+      } else if (explicitSnow) {
+        snowy = true;
+        fall = 0.65;
+      }
+    }
+    let melt = SNOW_MELT_BASE + Math.max(0, temp) * SNOW_MELT_TEMP;
+    if (temp < 0) melt *= SNOW_COLD_KEEP;
+    melt *= (1 - 0.5 * fall);
+    if (rainy && temp > 2) melt *= SNOW_RAIN_WASH;
+    return { fall, melt: Math.max(0, melt) };
+  }
+## 明显错误：非 `footPhases` 路径的落印相位错位 0.35 周
+
+代码依据在姿态段的注释：
+
+```js
+// V1 phase zero is touchdown. stanceLoad uses zero for lift-off.
+```
+
+即相位 `0` 才是触地。但 `_updatePrints` 的合成相位路径却用：
+
+```js
+prev < SWING && p >= SWING   // SWING = 0.35
+```
+
+判定落地——这是在相位 `0.35`（已进入支撑期中段）才落印，印痕会滞后约三分之一步态周期，表现为爪已离地/换步后才出现脚印；与 `feet` 路径的环绕检测 `prev - p > .5`（即跨过 `0`）自相矛盾。
+
+## 最小替换
+
+仅替换 `_updatePrints` 中这一行判定，统一为跨 `0` 环绕检测（与 `feet` 路径一致）：
+
+```js
+      // 摆动期→支撑期的沿 = 落地（相位 0 为触地，跨 0 环绕即落地）
+      if (!resync && !airborne && !wasAir && moving > 0.3 && prev - p > .5) {
+        this._dropPrint(PRINT_FEET[i]);
+      }
+```
+
+`SWING` 常量随之不再被引用，可一并删除：
+
+```js
+    const phases = PRINT_PHASES[gaitKey];
+    // 删除：const SWING = 0.35;
+```
+
+未改动：狩猎/潜行姿态逻辑（`_hunting`、`snowWalk` 的 `crouch` 门控）、腾空与落地重印、介质/雪印生成与外形参数。

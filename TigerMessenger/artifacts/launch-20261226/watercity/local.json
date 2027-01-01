@@ -1,0 +1,26 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "切换风格仅后续新建使用，旧楼不改，选最佳实现",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 1,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 393,
+  "output": 32,
+  "cost_usd": 4.8e-05,
+  "errors": [],
+  "answered": 1
+ },
+ "decisions": {
+  "builder": {
+   "choice": "local",
+   "confidence": 0.34,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

@@ -23,15 +23,16 @@ export function groomTiger(skin, material, cub) {
         n.addScaledVector(side.fromBufferAttribute(normal,ids[k]),w[k]);
       }
       n.normalize();
-      const leg=1-smooth(p.y,1.1,2.05), cheek=smooth(Math.abs(p.x),.24,.55)*smooth(p.z,2.45,3.26);
-      const mask=smooth(p.y,.09,.39)*(1-smooth(p.z,3.23,3.82)*(1-.6*cheek));
+      const leg=1-smooth(p.y,1.1,2.05), cheek=smooth(Math.abs(p.x),.29,.53)*smooth(p.z,2.94,3.43)*(1-smooth(p.y,3.,3.39));
+      const eyeGap=smooth(Math.hypot(Math.abs(p.x)-.231,p.y-3.148),.112,.176);
+      const mask=(p.z>3.4?eyeGap:1)*smooth(p.y,.09,.39)*(1-smooth(p.z,3.23,3.82)*(1-.6*cheek));
       if(mask<.12)continue;
-      const length=(cub ? .089 : .058)*mask*(.55+.75*random())*(1+.55*cheek-.39*leg);
+      const length=(cub ? .071 : .062)*mask*(.55+.75*random())*(1+(cub ? .35:1.04)*cheek-.39*leg);
       const jitter=()=>random()-.5;
-      flow.set(Math.sign(p.x)*cheek*.55+jitter()*.44,-.43-leg*1.9-cheek*.7+jitter()*.42,-1+leg*.94);
+      flow.set(Math.sign(p.x)*cheek*1.18+jitter()*.44,-.43-leg*1.9-cheek*2.0+jitter()*.42,-1+leg*.94);
       flow.addScaledVector(n,-flow.dot(n)).normalize();
-      side.crossVectors(n,flow).normalize().multiplyScalar(length*(.064+random()*.05));
-      flow.multiplyScalar(length).addScaledVector(n,length*((cub ? .68 : .47)+.26*random()));
+      side.crossVectors(n,flow).normalize().multiplyScalar(length*(.031+random()*.035));
+      flow.multiplyScalar(length).addScaledVector(n,length*((cub ? .53 : .37)+.26*random()));
       const mix=new Map();
       for(let k=0;k<3;k++)for(let t=0;t<4;t++){
         const bone=skinIndex.getComponent(ids[k],t);
@@ -58,17 +59,22 @@ export function groomTiger(skin, material, cub) {
     geo.setAttribute(key,new T.Float32BufferAttribute(data,size));
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bones,4));
   material.side=T.DoubleSide;
+  const spread={value:0};
   const compile=material.onBeforeCompile;
   material.customProgramCacheKey=()=> 'tiger-v3-fur';
   material.onBeforeCompile=shader=>{
     compile(shader);
-    shader.vertexShader='attribute vec3 furRoot; attribute float furTip; varying float vFurTip;\n'+
-      shader.vertexShader.replace('vRestP=position;', 'vRestP=mix(furRoot,position,.48); vFurTip=furTip;');
+    shader.uniforms.uSpread=spread;
+    shader.vertexShader='uniform float uSpread; attribute vec3 furRoot; attribute float furTip; varying float vFurTip;\n'+
+      shader.vertexShader.replace('#include <begin_vertex>',`
+        vec3 transformed=furRoot+(position-furRoot)*mix(1.+3.5*uSpread,1.+.22*uSpread,furTip);
+      `).replace('vRestP=position;', 'vRestP=mix(furRoot,position,.74); vFurTip=furTip;');
     shader.fragmentShader='varying float vFurTip;\n'+shader.fragmentShader.replace(
       'diffuseColor.rgb=col*diffuse;', 'diffuseColor.rgb=col*diffuse*mix(.74,1.32,vFurTip);');
   };
   const fur=new T.SkinnedMesh(geo,material);
   fur.name=cub?'cub-fur':'mother-fur';
+  fur.userData.spread=spread;
   fur.bind(skin.skeleton,skin.bindMatrix);
   fur.frustumCulled=false;
   skin.add(fur);

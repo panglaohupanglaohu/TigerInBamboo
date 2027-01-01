@@ -1,0 +1,73 @@
+## 结论：两个独立缺陷，均为“取错承托面”，不是高度门限不足
+
+### 1. `sampleSwampStairGround` 的下限门限过宽，且优先级过高
+
+当前：
+
+```js
+return position.length() - radius <= 7.5 ? radius : null;
+```
+
+`position.length() - radius` 即脚相对该面的高度。`7.5` 允许脚悬在下层台阶上方 `5.17` 时仍判定 `onGround=true`，并以该低面作为 `playerSupportRadius`。
+
+而 `samplePlayerLocalGround` 的顺序是：
+
+```js
+stair ?? authored ?? lake ?? -Infinity
+```
+
+`authored` 集合已包含入口桥、荷叶/岸台等步道网（`collectSwampWalkNetwork` 含 `swampEntranceBridge`）。因此下层台阶会抢占脚前、高度更接近脚的桥面/荷叶面。
+
+**最小改法（只改这一处门限，不改优先级、不放宽高度）：**
+
+```js
+export function sampleSwampStairGround(zone, position) {
+  // 与 authored/rim 一致：只接受脚附近的面。
+  // 7.5 会把脚下 5.17 的下层台阶误报为承托；
+  // 收紧到 3.5 后，下台阶时脚会先短暂下落、进入 3.5 内再落稳，
+  // 不瞬移、不抬高、不放宽。
+  const height = position.length() - radius;
+  return height >= -.35 - 1e-6 && height <= 3.5 ? radius : null;
+}
+```
+
+> 若实测单级台阶落差 `> 3.5`，则该级本就应靠重力下落过渡，不应靠采样“吸附”；不要为此把门限放回 `7.5`。
+
+### 2. `courierMeshCollision` 在 `resolveCollisions` 后径向抬脚，随后才执行 `guard`
+
+抬脚改变了落点半径/高度，但 `guard` 若仍以抬升前的位置为起点、或只回退切向位移，则径向抬升会被保留，等于绕过护栏把信使顶到坑缘外/桥外。
+
+**最小改法：不要重排物理顺序，只让 `guard` 校验“抬升后”的最终落点，并整体回退。**
+
+```js
+// resolveCollisions() 之后
+const preLift = player.position.clone();
+courierMeshCollision(player);          // 径向抬脚
+const guarded = swampEdgeGuard(player, preLift); // 以抬升后位置采样承托
+if (!guarded) {
+  player.position.copy(preLift);       // 抬升与切向位移一并回退，不保留半步
+}
+```
+
+即：`guard` 的输入必须是抬升后的 `player.position`，回退目标必须是抬升前的 `preLift`，不能只回退切向分量。
+
+---
+
+## 回归测试（新增，不改其他区域）
+
+```js
+// 1. 下层台阶不应抢占脚前的桥/荷叶
+test('stair 5.17 below feet does not preempt authored bridge', () => {
+  // mock: stair radius 使 height=5.17；authored radius 使 height=0.2
+  expect(samplePlayerLocalGround(zone, feet)).toBe(bridgeRadius);
+  expect(player.onGround).toBe(true);
+  expect(playerSupportRadius).toBe(bridgeRadius); // 不是低 5.17 的台阶
+});
+
+// 2. 只有下层台阶、脚悬空 5.17 时不应 onGround
+test('stair alone at height 5.17 returns null', () => {
+  expect(sampleSwampStairGround(zone, feet)).toBeNull();
+});
+
+// 3. 正常下台阶：落差 1.0、脚在面上方 1.0 时仍可承托
+test('

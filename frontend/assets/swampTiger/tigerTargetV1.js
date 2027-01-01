@@ -1,7 +1,7 @@
 import {createSwampGroundRayIndex} from './swampGroundRayIndex.js';
 import * as THREE from '../vendor/three/three.module.js';
 import { createTigerFaceLoft, TIGER_MUZZLE_SECTIONS, TIGER_BRIDGE_SECTIONS } from './tigerFaceAnatomy.js';
-import { TIGER_CORAL_PALETTE, TIGER_WALK, tigerStrideLength, sampleTigerWalk } from './tigerCoralGait.js';
+import { TIGER_CORAL_PALETTE, TIGER_WALK, registeredReach, tigerStrideLength, sampleTigerWalk } from './tigerCoralGait.js';
 export const TIGER_TARGET_ROUND=40;
 export function applyTigerTargetV1(tiger){
  const nodes=new Map();tiger.traverse(n=>{if(n.userData.blenderSourceNode)nodes.set(n.userData.blenderSourceNode,n);});
@@ -124,16 +124,23 @@ export function applyTigerTargetV1(tiger){
  tiger.userData.update=function(dt,t,runtime){body.position.x=bodyRestXZ[0];body.position.z=bodyRestXZ[1];legIds.forEach((id,i)=>nodes.get(id).position.copy(legRest[i]));oldUpdate.call(this,dt,t,runtime);const swamp=tiger.parent;
   drinkBlend+=(Number(!!tiger.userData._drinking)-drinkBlend)*Math.min(1,dt*4);tiger.rotation.x=0;
   const distance=Math.hypot(tiger.position.x-previousRoot.x,tiger.position.z-previousRoot.z);previousRoot.copy(tiger.position);
-  if(tiger.userData._walking){const stride=Math.max(.05,tigerStrideLength(Math.abs(tiger.scale.z)||1));stridePhase+=Math.min(distance,stride*.45)/stride;}
+  const walkReach=tiger.userData.creekSnow!=null ? registeredReach(tiger.userData.tigerV3?.pawSpan) : TIGER_WALK.reach;
+  const stride=Math.max(.05,tigerStrideLength(tiger.scale.z||1,walkReach));
+  if(tiger.userData._walking){stridePhase+=Math.min(distance,stride*.45)/stride;}
+  const winter=tiger.userData.snowWalk||0;
+  if(winter)tiger.position.y=THREE.MathUtils.lerp(tiger.position.y,tiger.userData._baseY??tiger.position.y,winter);
   const swingPhases=[],walking=!!tiger.userData._walking&&!tiger.userData._drinking,footPhases=[],footStances=[];
   for(let i=0;i<4;i++){
-   const step=sampleTigerWalk(stridePhase,i,walking),travel=step.travel*(tiger.userData._backwalking?-1:1);footPhases.push(step.phase);footStances.push(step.stance);
+   const step=sampleTigerWalk(stridePhase,i,walking,walkReach),travel=step.travel*(tiger.userData._backwalking?-1:1);footPhases.push(step.phase);footStances.push(step.stance);
+   // Lift toes early, swing forward, then extend onto snow with zero landing speed.
+   const s=Math.max(0,(step.phase-TIGER_WALK.stanceFraction)/(1-TIGER_WALK.stanceFraction));
+   const lift=step.swing*(1+winter*((i<2?.21:.09)+.32*(1-2*s)));
    const leg=nodes.get(legIds[i]);leg.rotation.x=0;
-   if(walking){leg.position.z=legRest[i].z+travel;leg.position.y=legRest[i].y+TIGER_WALK.clearance*step.swing;}
+   if(walking){leg.position.z=legRest[i].z+travel;leg.position.y=legRest[i].y+TIGER_WALK.clearance*lift;}
    if(i<2)leg.position.z-=.95*drinkBlend;
-   swingPhases.push(step.swing);
+   swingPhases.push(lift);
   }
-  tiger.userData.targetGait={phase:stridePhase%1,footPhases,swing:swingPhases,stance:footStances,distance,speed:dt>0?distance/dt:0,strideLength:tigerStrideLength(tiger.scale.z)};
+  tiger.userData.targetGait={phase:stridePhase%1,footPhases,swing:swingPhases,stance:footStances,distance,speed:dt>0?distance/dt:0,strideLength:stride};
   // Small weight transfer follows footfalls; the ground solver below retains sole contact.
   body.rotation.z=walking?.022*Math.sin(stridePhase*Math.PI*2):0;
   body.position.y+=walking?.025*Math.cos(stridePhase*Math.PI*4):0;

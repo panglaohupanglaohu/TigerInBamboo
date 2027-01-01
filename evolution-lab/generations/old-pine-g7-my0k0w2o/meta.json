@@ -1,0 +1,133 @@
+{
+  "genId": "old-pine-g7-my0k0w2o",
+  "assetId": "old-pine",
+  "issueId": "old-pine-5",
+  "gen": 7,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T19:57:23.424Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T19:57:23.426Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T19:57:23.426Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T19:57:23.426Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T19:59:03.063Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T19:59:03.086Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T19:59:03.088Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 99637,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1663,
+        "prompt_tokens": 5964,
+        "total_tokens": 7627,
+        "prompt_tokens_details": {
+          "cached_tokens": 543
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPine.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 1,
+      "groups": 5,
+      "reasoning_chars": 3445,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 新增 PINE_ROOT_BASE 开关，置 false 即回滚全部根部加固与石块埋深调整。\n2. 加深主干首点埋入地面，消除根部下方露出的细杆段。\n3. 在盘根基部加粗暗色根瘤/根裙，端点埋入地面以下。\n4. 两处石块改为按半高计算中心，使最低点恰在地面下 0.12 米。\n5. 不改 spine/arms、seats/refuge、导出签名与树形走向。\n<<<PATCH>>> frontend/js/aviary/oldPine.js\n<<<SEARCH>>>\nconst leafMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});\n<<<REPLACE>>>\nconst leafMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});\nconst PINE_ROOT_BASE=true;\n<<<END>>>\n<<<SEARCH>>>\n path[0].y=soil(path[0])-.18;\n<<<REPLACE>>>\n path[0].y=soil(path[0])-(PINE_ROOT_BASE?.3:.18);\n<<<END>>>\n<<<SEARCH>>>\n  const stone=new T.DodecahedronGeometry(1,0).scale(.26+rand()*.2,.12+rand()*.13,.21).rotateY(a);\n  rock.put(stone,i%2?'#636859':'#586266',[mid.x,soil(mid)-.045,mid.z]);\n<<<REPLACE>>>\n  const stoneH=.12+rand()*.13;\n  const stone=new T.DodecahedronGeometry(1,0).scale(.26+rand()*.2,stoneH,.21).rotateY(a);\n  rock.put(stone,i%2?'#636859':'#586266',[mid.x,soil(mid)+stoneH-.12,mid.z]);\n<<<END>>>\n<<<SEARCH>>>\n // Anchor the spreading roots in a broken outcrop, with low growth around the outer stones.\n<<<REPLACE>>>\n if(PINE_ROOT_BASE){\n  for(let i=0;i<8;i++){\n   const a=i*.785+.2,base=path[1];\n   const tip=base.clone().add(new V(.38*Math.cos(a),0,.32*Math.sin(a)));\n   tip.y=soil(tip)-.12;\n   stem([base,base.clone().lerp(tip,.55).add(new V(0,.03,0)),tip],.115,.045,'#6f4526');\n  }\n }\n // Anchor the spreading roots in a broken outcrop, with low growth around the outer stones.\n<<<END>>>\n<<<SEARCH>>>\n  const h=.065+.14*bank();\n  rock.put(new T.DodecahedronGeometry(1,0).scale(.12+.21*bank(),h,.13+.13*bank()).rotateY(a),\n    i%3?'#626956':'#808371',[p.x,p.y-.02,p.z]);\n<<<REPLACE>>>\n  const h=.065+.14*bank();\n  rock.put(new T.DodecahedronGeometry(1,0).scale(.12+.21*bank(),h,.13+.13*bank()).rotateY(a),\n    i%3?'#626956':'#808371',[p.x,p.y+h-.12,p.z]);\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPine.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPine.js\n+++ b/frontend/js/aviary/oldPine.js\n@@ -64,6 +64,7 @@\n  `);\n };\n const leafMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});\n+const PINE_ROOT_BASE=true;\n \n export function oldPine(root,index){\n  const rand=makeRandom(414+index), sign=index%2?1:-1;\n@@ -75,7 +76,7 @@\n   const p=root.localToWorld(v.clone());\n   return (groundHeight(p.x,p.z)-root.position.y)/root.scale.y;\n  };\n- path[0].y=soil(path[0])-.18;\n+ path[0].y=soil(path[0])-(PINE_ROOT_BASE?.3:.18);\n  const lift=soil(path[1])+.17;\n  path[1].y+=lift;path[2].y+=lift*.68;\n  const seats=[],refuge=[],tufts=[];\n@@ -107,9 +108,18 @@\n   const tip=base.clone().add(new V(.64*Math.cos(a),0,.53*Math.sin(a)));\n   tip.y=soil(tip)-.079;\n   stem([base,mid,mid.clone().lerp(tip,.58).add(new V(0,.025,0)),tip],.087,.018,'#90613e');\n-  const stone=new T.DodecahedronGeometry(1,0).scale(.26+rand()*.2,.12+rand()*.13,.21).rotateY(a);\n-  rock.put(stone,i%2?'#636859':'#586266',[mid.x,soil(mid)-.045,mid.z]);\n+  const stoneH=.12+rand()*.13;\n+  const stone=new T.DodecahedronGeometry(1,0).scale(.26+rand()*.2,stoneH,.21).rotateY(a);\n+  rock.put(stone,i%2?'#636859':'#586266',[mid.x,soil(mid)+stoneH-.12,mid.z]);\n  }\n+ if(PINE_ROOT_BASE){\n+  for(let i=0;i<8;i++){\n+   const a=i*.785+.2,base=path[1];\n+   const tip=base.clone().add(new V(.38*Math.cos(a),0,.32*Math.sin(a)));\n+   tip.y=soil(tip)-.12;\n+   stem([base,base.clone().lerp(tip,.55).add(new V(0,.03,0)),tip],.115,.045,'#6f4526');\n+  }\n+ }\n  // Anchor the spreading roots in a broken outcrop, with low growth around the outer stones.\n  const grass=batch(root,leafMat);\n  const bank=makeRandom(index+827);\n@@ -119,7 +129,7 @@\n   p.y=soil(p);\n   const h=.065+.14*bank();\n   rock.put(new T.DodecahedronGeometry(1,0).scale(.12+.21*bank(),h,.13+.13*bank()).rotateY(a),\n-    i%3?'#626956':'#808371',[p.x,p.y-.02,p.z]);\n+    i%3?'#626956':'#808371',[p.x,p.y+h-.12,p.z]);\n   for(let j=0;j<15;j++){\n    const v=p.clone().add(new V(.18*Math.cos(a),-.015,.17*Math.sin(a)));\n    const tip=v.clone().add(new V(.19*(bank()-.5),.08+bank()*.16,.2*(bank()-.5)));\n",
+  "summary": "PLAN:\n1. 新增 PINE_ROOT_BASE 开关，置 false 即回滚全部根部加固与石块埋深调整。\n2. 加深主干首点埋入地面，消除根部下方露出的细杆段。\n3. 在盘根基部加粗暗色根瘤/根裙，端点埋入地面以下。\n4. 两处石块改为按半高计算中心，使最低点恰在地面下 0.12 米。\n5. 不改 spine/arms、seats/refuge、导出签名与树形走向。",
+  "issue": {
+    "id": "old-pine-5",
+    "dimension": "model",
+    "title": "主干基部疑似悬空：根部弯折处下方露出一段浅灰色细圆柱，像支撑杆，根系与地面/石块的衔接不清",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "oldPine",
+      "quote": "path[0].y=soil(path[0])-.18;"
+    },
+    "why_wrong": "根部近景中，主干下弯的根团下方可见一段浅灰色细圆柱向下延伸，颜色与松皮不符，疑似 stem 末端或根的端部露出；8 条根 stem 从 path[1] 放射并埋入 soil，但视觉上根团像悬在雪面上，缺少盘根错节抓地的感觉。需先确认该圆柱来源。",
+    "goal": "确认并消除根部下方的异色细圆柱，让盘根与地面、根旁石块自然衔接。",
+    "change": {
+      "file": "frontend/js/aviary/oldPine.js",
+      "function": "oldPine",
+      "approach": "1) 新增常量 PINE_ROOT_BASE=true 作为回滚开关。2) 查明浅灰圆柱来源（可能是主干首段末端或根端），若属于 oldPine.js 则调整其颜色/半径或埋深；若来自其他文件则不改并记录。3) 根部可加少量粗根瘤，不改变主干走向。约束：保留树形与禽鸟栖位（spine/arms 控制点、seats/refuge 的计算与导出、scroll.pine 位置不变）；带回滚开关（文件顶部常量，置 false 即回到现网）；只改白名单文件 frontend/js/aviary/oldPine.js。"
+    },
+    "visible_effect": "松根稳稳扎在地面与石间，不再露出异色细杆。",
+    "priority": 3,
+    "risk": "低到中。来源可能在白名单之外。"
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/old-pine-g7-my0k0w2o/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T19:57:23.424Z",
+  "finishedAt": "2026-12-23T19:59:03.088Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 9574
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPine.js",
+      "added": 14,
+      "removed": 4,
+      "newFile": false
+    }
+  ]
+}

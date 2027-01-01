@@ -1,3 +1,4 @@
+import {mountSceneLoadout} from '../system-workshop/scene-loadout.js';
 import {mountWorkshopFlow} from './workshop-flow.js';
 import {mountGuide} from './workshop-guide.js';
 let setWorkshopStep;
@@ -341,7 +342,14 @@ function goRecent(x){const t=x.target;$(t.tab)?.click();
  setTimeout(()=>{const c=document.querySelector('#capability-sidebar .cap-item[data-capability-id="'+CSS.escape(x.id)+'"]');if(!c)return;c.closest('details')?.setAttribute('open','');c.scrollIntoView({block:'center'});c.classList.add('cap-flash');setTimeout(()=>c.classList.remove('cap-flash'),2400);},700);}
 fetch(new URL('./catalog/capability-maturity.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.rows))recentMaturity=d;renderRecent();}).catch(()=>renderRecent());
 renderRecent();window.addEventListener('tm:experience',()=>renderRecent());
-const scenePicker=mountScenePicker({request,onConnect,status,onList:rows=>{learning.setScenes(rows);quarters.ready(rows);},onChange:s=>{quarters.select(s.id);if(!connected)return;document.body.dataset.sceneBattle=BATTLE_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneMountain=MOUNTAIN_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneBuilding=BUILDING_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneApostles=s.id==='apostles'?'1':'0';setTimeout(()=>{objectBrowser.load();views.object?.scan();if(s.plugin==='generic'){currentSceneLabel=s.label;if(views.gscene)views.gscene.refresh();else import('../system-workshop/gscene-workshop.js?v=contract-r1').then(m=>{views.gscene=m.mountGsceneWorkshop({host:$('gscene-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneLabel:()=>currentSceneLabel});views.gscene.scan();});}
+const configureScene=mountSceneLoadout({request,recipe:()=>recipe,caps:CAPABILITIES,views});
+let sceneTimer;
+const scenePicker=mountScenePicker({request,onConnect,status,onList:rows=>{learning.setScenes(rows);quarters.ready(rows);
+ const active=rows.find(r=>r.id===window.__tmCurrentScene);
+ if(active&&!document.getElementById('scene-loadout').dataset.scene)configureScene(active);
+},onChange:s=>{quarters.select(s.id);if(!connected)return;document.body.dataset.sceneBattle=BATTLE_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneMountain=MOUNTAIN_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneBuilding=BUILDING_SCENE_IDS.has(s.id)?'1':'0';document.body.dataset.sceneApostles=s.id==='apostles'?'1':'0';clearTimeout(sceneTimer);
+views.lightlife?.syncScene();views.gscene?.syncScene();
+sceneTimer=setTimeout(()=>{if(s.id!==window.__tmCurrentScene)return;configureScene(s);objectBrowser.load();views.object?.scan();if(s.plugin==='generic'){currentSceneLabel=s.label;if(views.gscene)views.gscene.refresh();else import('../system-workshop/gscene-workshop.js?v=contract-r1').then(m=>{views.gscene=m.mountGsceneWorkshop({host:$('gscene-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneLabel:()=>currentSceneLabel});views.gscene.scan();});}
  if(MOUNTAIN_SCENE_IDS.has(s.id)){const label=s.label;if(!views.mountain)import('../system-workshop/mountain-workshop.js?v=mountain-r29t').then(m=>{views.mountain=m.mountMountainWorkshop({host:$('mountain-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>label});views.mountain.scan();});}
  // R56–R60 建筑管线（building-workshop.js）：高山圣城、水晶城；候选是独立网格，已有建筑与存档不动
  if(BUILDING_SCENE_IDS.has(s.id)){if(views.building){views.building.renderScope?.();views.building.scan();}else import('../system-workshop/building-workshop.js?v=building-r1').then(m=>{m.ensureBuildingPane();views.building=m.mountBuildingWorkshop({host:$('building-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>document.querySelector('#scene option:checked')?.textContent||''});views.building.scan();});}assemblePanel?.refresh();
@@ -350,7 +358,7 @@ const scenePicker=mountScenePicker({request,onConnect,status,onList:rows=>{learn
   // R31 / R32 十二门徒地形管线 + 三套方案并排对照（apostles-terrain-workshop.js）：只在十二门徒出现；外观切换走网址参数重载游戏，不写默认
   if(s.id==='apostles'){if(views.apostlesTerrain){views.apostlesTerrain.renderScope?.();}else import('../system-workshop/apostles-terrain-workshop.js?v=contract-r2').then(m=>{views.apostlesTerrain=m.mountApostlesTerrainWorkshop({host:$('apostles-terrain-workshop'),sideHost:$('viewer-side'),request,reloadGame,isConnected:()=>connected,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>s.label});views.apostlesTerrain.scan();});}
   // R65–R70 光影与生命管线（lightlife-workshop.js）：每个注册了根对象的场景都出现；预览只换顶点色 + 可撤的生命图层，不写默认
-  if(views.lightlife){views.lightlife.renderScope?.();views.lightlife.drawCompare?.();}else import('../system-workshop/lightlife-workshop.js?v=light-r70').then(m=>{views.lightlife=m.mountLightLifeWorkshop({host:$('lightlife-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>s.label});}).catch(e=>console.warn('光影与生命工坊载入失败',e));},1200);}});
+  if(views.lightlife){views.lightlife.renderScope?.();views.lightlife.drawCompare?.();}else import('../system-workshop/lightlife-workshop.js?v=light-r70').then(m=>{views.lightlife=m.mountLightLifeWorkshop({host:$('lightlife-workshop'),sideHost:$('viewer-side'),request,openSource,status,sceneId:()=>window.__tmCurrentScene,sceneLabel:()=>window.__tmCurrentSceneLabel});}).catch(e=>console.warn('光影与生命工坊载入失败',e));},1200);}});
 // R21 直达页签：当前场景跑不了这一层就切到能跑的场景（等游戏连上、场景列表加载完再切；切场景不改场景数据）
 let focusSeq=0;
 async function ensureFocusScene(focus){const my=++focusSeq,f=FOCUS_LAYERS[focus],sel=$('scene');

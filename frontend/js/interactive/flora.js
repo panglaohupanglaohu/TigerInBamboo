@@ -246,7 +246,7 @@ export class Flora {
     // 生长（笋/幼竹）受光与水分调制；成熟后按时老去；老竹遇大风加速凋零
     const growK = 1.3 * atmo.light * atmo.moisture;
     const oldK = 1 + Math.max(0, atmo.cur.wind - 0.5) * 1.2;
-    const snowOn = atmo.snowCover > 0.25;
+    const legacySnow = this.grove.config.bamboo?.snowLoad === false;
     for (let i = this.grove.bamboos.length - 1; i >= 0; i--) {
       const b = this.grove.bamboos[i], L = b.life;
       if (!L) continue;
@@ -262,7 +262,9 @@ export class Flora {
       if (L.age >= L.span) { this._dispose(b); this.stats.died++; continue; }
       if (growing || L.stage !== "mature" || (L.age / L.span) >= 0.74) this._applyBamboo(b);
       else L.f = L.age / L.span;
-      if (b.snowMesh && L.stage !== "wither") b.snowMesh.visible = snowOn;
+      if (legacySnow) {
+        for (const mesh of b.segSnows) mesh.visible = L.stage !== "wither" && atmo.snowCover > 0.25;
+      }
     }
     this._queueCd -= dtReal;
     if (this._queue.length && this._queueCd <= 0) { this._queueCd = 0.45; this._spawnQueued(); }
@@ -287,7 +289,7 @@ export class Flora {
     for (const c of this.plants.reedClumps) if (c.life) reed[c.life.stage]++;
     return {
       bamboo, bambooTotal: this.grove.bamboos.length, bambooCap: this.bambooCap, pendingShoots: this._queue.length,
-      reed, reedTotal: this.plants.reedClumps.length, reedCap: this.reedCap, snowCover: +this.atmo.snowCover.toFixed(2),
+      reed, reedTotal: this.plants.reedClumps.length, reedCap: this.reedCap, snowCover: +(this.grove.config.bamboo?.snowLoad === false ? this.atmo.snowCover : this.grove.snowMean).toFixed(2),
     };
   }
 }

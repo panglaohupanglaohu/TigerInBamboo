@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "export function seedMorrisQuays(world,allowed){\nif(world.solid.some(Boolean))return{seed:0,shapes:[],count:0,skipped:true};\nconst cells=world.grid.cells,byId=new Map(cells.map(c=>[c.id,c]));\nconst lake=cells.filter(c=>Math.hypot(c.cx,c.cz)<=16);\nlet best=null;\nfor(const seed of[11,23,37]){\n const r=WFCBuildingBuilder({recipe:'morris',seed,plots:[[-6,0],[6,0]],grid:world.grid,allowed});\n if(!r||!r.columns?.length)continue;\n const shapes=[...new Set(r.shapes||[])],cols=r.columns;\n const used=new Set(cols.map(c=>c.cell)),water=lake.filter(c=>!used.has(c.id)).length;\n const adj=new Set(cols.map(c=>c.cell+'|'+(byId.get(c.cell)?.cx??0)));\n let conn=0;for(const c of cols){const p=byId.get(c.cell);if(!p)continue;for(const d of[[1,0],[-1,0],[0,1],[0,-1]])if(used.has(cells.find(x=>x.cx===p.cx+d[0]&&x.cz===p.cz+d[1])?.id))conn++;}\n const score=(shapes.includes(3)&&shapes.includes(4)&&shapes.includes(6)?100:0)+conn+water*2+new Set(cols.map(c=>c.color)).size*5+new Set(cols.map(c=>c.level)).size*5+cols.length;\n if(!best||score>best.score)best={score,seed,shapes,columns:cols};\n}\nif(!best)return{seed:0,shapes:[],count:0};\nfor(const c of best.columns){\n if(c.gate){world.fill(c.cell,1);world.setSolid(c.cell,3,true);}\n else world.fill(c.cell,c.level);\n world.color[c.cell]=c.color;\n}\nreturn{seed:best.seed,shapes:best.shapes,count:best.columns.length};\n}",
+        "reasoning_content": "请写实际 JS 函数用于 TigerMessenger 的莫西斯湖自动营造。只输出 export function seedMorrisQuays(world,allowed) {...}，我已导入 WFCBuildingBuilder。world.grid.cells 每格 cell.id,cx,cz，湖心0,0 半径约16。试选3个不同种子和双庭院位置，每个候选调用 WFCBuildingBuilder({recipe:'morris',seed,plots:[[-6,0],[6,0]],grid:world.grid,allowed}) 返回 {columns,shapes}。columns是{cell,level,gate,color}数组。两院沿x方向间距11~12。优先两院相连，留水，三种 shapes[3] [4] [6]都存在，色彩高度有变化。只写最优解，world.fill(cell,level) 1码头2-4房屋，门洞gate则fill 1再world.setSolid(cell,3,true)，world.color[cell.id]=color。若world.solid.some(Boolean)则不改。返回统计含seed,shapes,数量，不保存。简洁不超过40行。\n\nNeed output only function. Must implement scoring: try 3 seeds and dual courtyard positions? plots fixed? Description: plots:[[-6,0],[6,0]] spacing 12. Maybe vary? Says try 3 different seeds and dual courtyard positions, each candidate call ... plots:[[-6,0],[6,0]] So maybe just seeds? But spacing 11~12 so maybe offsets -5.5? Use integer? Keep plots as given but vary seed 1,2,3? And maybe shift? Simpler: candidates seeds [11,23,37] plots fixed.\n\nNeed prioritize connected, leave water, shapes 3,4,6 all exist, color height variation.\n\nScore: connected? How determine? columns cells adjacency? Approx count columns, distinct shapes, distinct colors, distinct levels, water remaining = cells within radius 16 not filled? Compute.\n\nIf world.solid.some(Boolean) return stats? Not modify.\n\nWrite best only.\n\nNeed <=40 lines.\n\nImplement.\n\n"
+      }
+    }
+  ],
+  "created": 1798342629,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 902,
+    "prompt_tokens": 390,
+    "total_tokens": 1292,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-hdw3Kg9rqkjDCsOJL8xYmHbkb1on7R6p",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 390,
+    "prompt_ms": 864.194,
+    "prompt_per_token_ms": 2.215882051282051,
+    "prompt_per_second": 451.2875581177375,
+    "predicted_n": 902,
+    "predicted_ms": 49189.935,
+    "predicted_per_token_ms": 54.59482241953385,
+    "predicted_per_second": 18.31675524677965
+  }
+}

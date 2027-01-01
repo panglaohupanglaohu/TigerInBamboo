@@ -111,7 +111,7 @@ export function* seatTerracedSeaStacksSteps(scene, radius=160, railCurves={}, pr
         try{publishSeaStackSurfaceContract(scene,target.rocks,ocean);}catch(error){console.warn('[twelve-apostles-target] surface contract skipped',error);}
         const live=new Set();scene.traverse(o=>{if(o.geometry)live.add(o.geometry);});for(const geometry of discarded)if(!live.has(geometry))geometry.dispose();
         const slope=target.rocks.find(m=>m.userData.apostleMass==='front-left');
-        if(slope&&!target.report.masses.find(p=>p.id==='front-left')?.restoredEdit){
+        if(slope&&!slope.userData.cityStyle&&!target.report.masses.find(p=>p.id==='front-left')?.restoredEdit){
           try{
             const route=loadTrail(THREE,slope);
             const plants=slope.parent.getObjectByName('apostle-reacode-vegetation');

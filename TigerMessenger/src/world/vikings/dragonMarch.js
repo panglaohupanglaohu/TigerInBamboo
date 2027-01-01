@@ -64,9 +64,9 @@ export function createDragonMarch({scene,camera,targets,finish}){
  const box=document.createElement('section');
  box.id='dragon-expedition';
  box.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:245;max-width:94vw;color:#ffdf98;background:#19252af0;border:1px solid #aa8b50;border-radius:14px;padding:10px 18px;font:14px/1.7 system-ui;text-align:center';
- box.innerHTML='<b></b><div></div><button>观战</button> <button>♫ 秦王破阵乐</button> <button>重试本站</button> <button>退出远征</button>';
- const [view,sound,retry,exit]=box.querySelectorAll('button');
- for(const b of [view,sound,retry,exit])b.style.cssText='font:inherit;background:#374448;border:1px solid #8f7a50;border-radius:8px;color:inherit;padding:2px 10px;cursor:pointer';
+ box.innerHTML='<b></b><div></div><button>♫ 秦王破阵乐</button> <button>重试本站</button> <button>退出远征</button>';
+ const [sound,retry,exit]=box.querySelectorAll('button');
+ for(const b of [sound,retry,exit])b.style.cssText='font:inherit;background:#374448;border:1px solid #8f7a50;border-radius:8px;color:inherit;padding:2px 10px;cursor:pointer';
  document.body.append(box);
  let run=0,dance,quiet=false,i=0,phase='',time=0,stage=null,point,site,foes=[],army=[],signed=false,score,closed=false;
  const log=[];
@@ -76,7 +76,7 @@ export function createDragonMarch({scene,camera,targets,finish}){
  const progress=routeMeter(box);
 
  const perform=document.createElement('button');
- perform.textContent='三折十二阵';perform.style.cssText=view.style.cssText;exit.before(perform);
+ perform.textContent='三折十二阵';perform.style.cssText=sound.style.cssText;exit.before(perform);
  function endDance(){
    dance.dispose();dance=null;
    if(stage)stage.anchor.visible=!signed;
@@ -97,7 +97,6 @@ export function createDragonMarch({scene,camera,targets,finish}){
    surf.group.visible=false;
    if(stage)stage.anchor.visible=false;
    perform.textContent='结束乐舞';
-   globalThis.__tmSetBattleCam(true);
    music();if(score)score.currentTime=0;
  };
  function music(){
@@ -105,7 +104,6 @@ export function createDragonMarch({scene,camera,targets,finish}){
    sound.textContent=score&&!score.paused?'♫ 秦王破阵乐 · 暂停':'♫ 播放秦王破阵乐';
  }
  sound.onclick=()=>{if(score&&!score.paused){quiet=true;score.pause();sound.textContent='♫ 播放秦王破阵乐';}else {quiet=false;music();}};
- view.onclick=()=>globalThis.__tmSetBattleCam(true);
  function clear(){stage?.dispose();stage=null;army=[];foes=[];}
  exit.onclick=()=>{if(closed)return;closed=true;dance?.dispose();clear();surf.dispose();box.remove();qinScore(null);finish(signed);};
  function set(p,msg){

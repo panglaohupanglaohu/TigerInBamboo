@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "length",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "## 结论：两个独立缺陷，均为“取错承托面”，不是高度门限不足\n\n### 1. `sampleSwampStairGround` 的下限门限过宽，且优先级过高\n\n当前：\n\n```js\nreturn position.length() - radius <= 7.5 ? radius : null;\n```\n\n`position.length() - radius` 即脚相对该面的高度。`7.5` 允许脚悬在下层台阶上方 `5.17` 时仍判定 `onGround=true`，并以该低面作为 `playerSupportRadius`。\n\n而 `samplePlayerLocalGround` 的顺序是：\n\n```js\nstair ?? authored ?? lake ?? -Infinity\n```\n\n`authored` 集合已包含入口桥、荷叶/岸台等步道网（`collectSwampWalkNetwork` 含 `swampEntranceBridge`）。因此下层台阶会抢占脚前、高度更接近脚的桥面/荷叶面。\n\n**最小改法（只改这一处门限，不改优先级、不放宽高度）：**\n\n```js\nexport function sampleSwampStairGround(zone, position) {\n  // 与 authored/rim 一致：只接受脚附近的面。\n  // 7.5 会把脚下 5.17 的下层台阶误报为承托；\n  // 收紧到 3.5 后，下台阶时脚会先短暂下落、进入 3.5 内再落稳，\n  // 不瞬移、不抬高、不放宽。\n  const height = position.length() - radius;\n  return height >= -.35 - 1e-6 && height <= 3.5 ? radius : null;\n}\n```\n\n> 若实测单级台阶落差 `> 3.5`，则该级本就应靠重力下落过渡，不应靠采样“吸附”；不要为此把门限放回 `7.5`。\n\n### 2. `courierMeshCollision` 在 `resolveCollisions` 后径向抬脚，随后才执行 `guard`\n\n抬脚改变了落点半径/高度，但 `guard` 若仍以抬升前的位置为起点、或只回退切向位移，则径向抬升会被保留，等于绕过护栏把信使顶到坑缘外/桥外。\n\n**最小改法：不要重排物理顺序，只让 `guard` 校验“抬升后”的最终落点，并整体回退。**\n\n```js\n// resolveCollisions() 之后\nconst preLift = player.position.clone();\ncourierMeshCollision(player);          // 径向抬脚\nconst guarded = swampEdgeGuard(player, preLift); // 以抬升后位置采样承托\nif (!guarded) {\n  player.position.copy(preLift);       // 抬升与切向位移一并回退，不保留半步\n}\n```\n\n即：`guard` 的输入必须是抬升后的 `player.position`，回退目标必须是抬升前的 `preLift`，不能只回退切向分量。\n\n---\n\n## 回归测试（新增，不改其他区域）\n\n```js\n// 1. 下层台阶不应抢占脚前的桥/荷叶\ntest('stair 5.17 below feet does not preempt authored bridge', () => {\n  // mock: stair radius 使 height=5.17；authored radius 使 height=0.2\n  expect(samplePlayerLocalGround(zone, feet)).toBe(bridgeRadius);\n  expect(player.onGround).toBe(true);\n  expect(playerSupportRadius).toBe(bridgeRadius); // 不是低 5.17 的台阶\n});\n\n// 2. 只有下层台阶、脚悬空 5.17 时不应 onGround\ntest('stair alone at height 5.17 returns null', () => {\n  expect(sampleSwampStairGround(zone, feet)).toBeNull();\n});\n\n// 3. 正常下台阶：落差 1.0、脚在面上方 1.0 时仍可承托\ntest('",
+        "reasoning_content": "Give TigerMessenger fix lake entrance. Only review code, propose minimal change and regression test. Along stairs down, player.onGround=true but playerSupportRadius low 5.17. samplePlayerLocalGround in pit sequentially stair ?? authored ?? lake ?? -Infinity. Lower stair may preempt front bridge or lily. Also courierMeshCollision in resolveCollisions after radial lift foot, then guard. Don't change other areas, don't teleport, don't relax height.\n\nNeed propose minimal fix. Probably need inspect truncated? Provide analysis: stair sampler gate <=7.5 too permissive, returns lower tread when feet above? Actually position.length()-radius <=7.5 allows far below. Should require height >= -0.35? Like others, and <=? And priority should be nearest below feet, not stair first. Or check authored/bridge before stair if within 3.5, stair only if ... Also courierMeshCollision radial lift then guard uses stale? Need reorder guard before lift? Or recompute support after lift.\n\nPropose: In sampleSwampStairGround tighten lower bound: height >= -0.35 (or -0.6?) and <=3.5? But descending stairs need step down >0.35? Hmm step maybe 1? Wait radius is ??? position.length() - radius = height above surface? If descending, feet above lower tread by step height maybe ~? 5.17 suggests...\n\nAlternative: choose candidate with smallest non-negative? Actually pick highest surface <= feet+0.35 (not above) among all, fallback...\n\nMinimal: Change priority to authored ?? stair ?? lake, and stair gate to height in [-0.35, 3.5] same as authored, but then descending step >0.35 would fall? Gravity will drop next frame, onGround false briefly acceptable? But prompt says don't relax height, don't teleport.\n\nMaybe stair sampler should only win if its height >= -0.35 and ... Bridge/lily are in authored network (collect includes bridge). So authored first solves preemption. Lower stair 5.17 below feet: height =5.17 >3.5 so authored gate rejects? Wait stair gate 7.5 accepts 5.17, authored would reject if >3.5. So need stair gate also <=3.5? Then descending: feet 5 above lower tread, no ground, gravity drops until within 3.5 then lands - still works, no teleport, just delayed onGround. That matches comment in authored: never take highest from far above.\n\nAnd courierMeshCollision: move guard before radial lift, or re-sample after lift and if guard rejects revert lift? Minimal: call guard before courierMeshCollision, or pass post-lift position to guard and if guard reverts, undo lift. Simpler reorder: resolveCollisions -> guard -> courierMeshCollision? But guard needs collision resolved? Hmm propose guard after lift but recompute support at lifted position; if lift pushes over edge, guard's start point is pre-lift safe, end is lifted, so revert tangential only would leave radial lift - need revert both.\n\nProvide regression tests: unit tests mock samplers: feet 5.17 above lower stair, bridge at 0.2 below -> expect bridge; feet 5.17 above stair alone -> null (not onGround); descending step 1.0 -> stair; courier lift over edge -> guard reverts to pre-collision safe, no radial offset retained.\n\nDeliver concise Chinese? User Chinese."
+      }
+    }
+  ],
+  "created": 1798299909,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 1600,
+    "prompt_tokens": 2216,
+    "total_tokens": 3816,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-38JT9w1oSj7kawJN95WTuTgtNFa6pu1h",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 2216,
+    "prompt_ms": 3774.147,
+    "prompt_per_token_ms": 1.7031349277978338,
+    "prompt_per_second": 587.152540693301,
+    "predicted_n": 1600,
+    "predicted_ms": 109656.736,
+    "predicted_per_token_ms": 68.57832145090681,
+    "predicted_per_second": 14.58186754710627
+  }
+}

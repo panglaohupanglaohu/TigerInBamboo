@@ -1,0 +1,54 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "本地建筑风格学习，判定证据用途",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 5,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 883,
+  "output": 188,
+  "cost_usd": 0.000106,
+  "errors": [],
+  "answered": 5
+ },
+ "decisions": {
+  "color": {
+   "choice": "sample",
+   "confidence": 0.28,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "roof": {
+   "choice": "rule",
+   "confidence": 0.4,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "windows": {
+   "choice": "rule",
+   "confidence": 0.38,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "world": {
+   "choice": "rule",
+   "confidence": 0.52,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "palette": {
+   "choice": "sample",
+   "confidence": 0.44,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

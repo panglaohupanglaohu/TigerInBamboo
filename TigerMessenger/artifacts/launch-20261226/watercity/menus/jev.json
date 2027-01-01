@@ -1,0 +1,40 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "工坊全屏恢复截图所示建造菜单",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 3,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 622,
+  "output": 90,
+  "cost_usd": 7.5e-05,
+  "errors": [],
+  "answered": 3
+ },
+ "decisions": {
+  "apostles": {
+   "choice": "reuse",
+   "confidence": 0.08,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "planet": {
+   "choice": "keep",
+   "confidence": 0.06,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "sync": {
+   "choice": "reuse",
+   "confidence": 0.04,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

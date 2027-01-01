@@ -1,0 +1,40 @@
+{
+  "id": "chatcmpl-4fb85ffbb71a435d98065f78",
+  "object": "chat.completion",
+  "created": 1797544230,
+  "model": "qwen4-35b-a3b-ultra",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "```javascript\nexport function growEdges(neighbors, seed, eligible, rounds = 2) {\n  if (!Array.isArray(neighbors) || !Array.isArray(seed) || !Array.isArray(eligible)) throw new TypeError('arrays required');\n  const n = seed.length;\n  if (n === 0 || neighbors.length !== n || eligible.length !== n) throw new RangeError('length mismatch');\n  if (!Number.isInteger(rounds) || rounds < 0 || rounds > 32) throw new RangeError('rounds 0-32');\n  for (let i = 0; i < n; i++) {\n    if (seed[i] !== 0 && seed[i] !== 1) throw new TypeError('seed 0/1');\n    if (eligible[i] !== 0 && eligible[i] !== 1) throw new TypeError('eligible 0/1');\n    const nb = neighbors[i];\n    if (!Array.isArray(nb)) throw new TypeError('neighbors entry');\n    const s = new Set();\n    for (const j of nb) {\n      if (!Number.isInteger(j) || j < 0 || j >= n || j === i || s.has(j)) throw new RangeError('bad neighbor');\n      s.add(j);\n    }\n  }\n  const cur = seed.map((v, i) => v & eligible[i]);\n  for (let r = 0; r < rounds; r++) {\n    const cnt = new Int32Array(n);\n    for (let i = 0; i < n; i++) for (const j of neighbors[i]) if (cur[j]) cnt[i]++;\n    const next = new Array(n);\n    for (let i = 0; i < n; i++) next[i] = cur[i] || (eligible[i] && cnt[i] >= 2) ? 1 : 0;\n    cur.splice(0, n, ...next);\n  }\n  return cur;\n}\n```"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 256,
+    "completion_tokens": 438,
+    "total_tokens": 694,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 256,
+    "prompt_ms": 15539.6,
+    "prompt_per_token_ms": 60.702,
+    "prompt_per_second": 16.5,
+    "predicted_n": 438,
+    "predicted_ms": 3765.7,
+    "predicted_per_token_ms": 8.597,
+    "predicted_per_second": 116.3,
+    "draft_n": 264,
+    "draft_n_accepted": 223
+  }
+}

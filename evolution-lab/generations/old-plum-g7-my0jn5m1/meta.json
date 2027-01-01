@@ -1,0 +1,122 @@
+{
+  "genId": "old-plum-g7-my0jn5m1",
+  "assetId": "old-plum",
+  "issueId": "old-plum-3",
+  "gen": 7,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-23T19:46:42.601Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-23T19:46:42.603Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-23T19:46:42.606Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-23T19:46:42.606Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-23T19:48:26.133Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-23T19:48:26.159Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-23T19:48:26.162Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 103525,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1677,
+        "prompt_tokens": 4832,
+        "total_tokens": 6509,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/js/aviary/oldPlum.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 2,
+      "groups": 2,
+      "reasoning_chars": 3244,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 新增回滚开关 PLUM_GNARLED_KNOTS，置 false 即恢复原两颗 +Z 扁球。\n2. 按 trunk 前后点求切向，取与切向正交且偏向主视角的局部法线。\n3. 沿法线内缩放置深墨洞口，替代固定 +Z 偏移。\n4. 以切向/侧向为基环绕六瓣隆起卷边，贴合弯折树干曲面。\n5. 仅替换 4 处树结装饰，不改导出签名与其它几何。\n回滚：把 PLUM_GNARLED_KNOTS 改为 false。\n\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\nconst V=T.Vector3;\n<<<REPLACE>>>\nconst V=T.Vector3;\nconst PLUM_GNARLED_KNOTS = true;\n<<<END>>>\n<<<PATCH>>> frontend/js/aviary/oldPlum.js\n<<<SEARCH>>>\n for(const i of [3,5,7,10]){\n  const v=trunk[i],r=.122-i*.005;\n  wood.oval('#29292d',v.x,v.y,v.z+r*.81,r*.78,r*.98,r*.6);\n  wood.oval('#171719',v.x,v.y,v.z+r*1.29,r*.42,r*.59,r*.17);\n }\n<<<REPLACE>>>\n for(const i of [3,5,7,10]){\n  const v=trunk[i],r=.122-i*.005;\n  if(!PLUM_GNARLED_KNOTS){\n   wood.oval('#29292d',v.x,v.y,v.z+r*.81,r*.78,r*.98,r*.6);\n   wood.oval('#171719',v.x,v.y,v.z+r*1.29,r*.42,r*.59,r*.17);\n   continue;\n  }\n  const prev=trunk[Math.max(0,i-1)],next=trunk[Math.min(trunk.length-1,i+1)];\n  const tangent=next.clone().sub(prev).normalize();\n  const view=new V(-.55,.18,.82);\n  const normal=view.clone().addScaledVector(tangent,-view.dot(tangent)).normalize();\n  const side=new V().crossVectors(tangent,normal).normalize();\n  const hole=v.clone().addScaledVector(normal,r*.72);\n  wood.oval('#171719',hole.x,hole.y,hole.z,r*.42,r*.59,r*.2);\n  const inner=v.clone().addScaledVector(normal,r*.55);\n  wood.oval('#29292d',inner.x,inner.y,inner.z,r*.62,r*.8,r*.28);\n  for(let k=0;k<6;k++){\n   const a=k/6*Math.PI*2+i*.37;\n   const ring=v.clone().addScaledVector(normal,r*.62)\n    .addScaledVector(side,Math.cos(a)*r*.88)\n    .addScaledVector(tangent,Math.sin(a)*r*.95);\n   const bump=r*(.34+.09*Math.sin(a*2+i));\n   wood.oval(k%2?'#3a393b':'#484748',ring.x,ring.y,ring.z,bump,bump*1.15,bump*.7);\n  }\n }\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/js/aviary/oldPlum.js"
+  ],
+  "diff": "--- a/frontend/js/aviary/oldPlum.js\n+++ b/frontend/js/aviary/oldPlum.js\n@@ -3,6 +3,7 @@\n import {batch,joint} from \"./model.js\";\n \n const V=T.Vector3;\n+const PLUM_GNARLED_KNOTS = true;\n const petalMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:0xffe7cd,emissiveIntensity:.38,side:T.DoubleSide});\n const budMat=new T.MeshLambertMaterial({vertexColors:true});\n \n@@ -50,8 +51,28 @@\n  branch(trunk.slice(12),.039,.003,'#39393c');\n  for(const i of [3,5,7,10]){\n   const v=trunk[i],r=.122-i*.005;\n-  wood.oval('#29292d',v.x,v.y,v.z+r*.81,r*.78,r*.98,r*.6);\n-  wood.oval('#171719',v.x,v.y,v.z+r*1.29,r*.42,r*.59,r*.17);\n+  if(!PLUM_GNARLED_KNOTS){\n+   wood.oval('#29292d',v.x,v.y,v.z+r*.81,r*.78,r*.98,r*.6);\n+   wood.oval('#171719',v.x,v.y,v.z+r*1.29,r*.42,r*.59,r*.17);\n+   continue;\n+  }\n+  const prev=trunk[Math.max(0,i-1)],next=trunk[Math.min(trunk.length-1,i+1)];\n+  const tangent=next.clone().sub(prev).normalize();\n+  const view=new V(-.55,.18,.82);\n+  const normal=view.clone().addScaledVector(tangent,-view.dot(tangent)).normalize();\n+  const side=new V().crossVectors(tangent,normal).normalize();\n+  const hole=v.clone().addScaledVector(normal,r*.72);\n+  wood.oval('#171719',hole.x,hole.y,hole.z,r*.42,r*.59,r*.2);\n+  const inner=v.clone().addScaledVector(normal,r*.55);\n+  wood.oval('#29292d',inner.x,inner.y,inner.z,r*.62,r*.8,r*.28);\n+  for(let k=0;k<6;k++){\n+   const a=k/6*Math.PI*2+i*.37;\n+   const ring=v.clone().addScaledVector(normal,r*.62)\n+    .addScaledVector(side,Math.cos(a)*r*.88)\n+    .addScaledVector(tangent,Math.sin(a)*r*.95);\n+   const bump=r*(.34+.09*Math.sin(a*2+i));\n+   wood.oval(k%2?'#3a393b':'#484748',ring.x,ring.y,ring.z,bump,bump*1.15,bump*.7);\n+  }\n  }\n  const arms=[\n   [3,ink(408,865,.15),ink(445,776,.28),ink(412,581,.32),ink(378,491,.26),ink(396,255,.21),ink(385,132,.19)],\n",
+  "summary": "PLAN:\n1. 新增回滚开关 PLUM_GNARLED_KNOTS，置 false 即恢复原两颗 +Z 扁球。\n2. 按 trunk 前后点求切向，取与切向正交且偏向主视角的局部法线。\n3. 沿法线内缩放置深墨洞口，替代固定 +Z 偏移。\n4. 以切向/侧向为基环绕六瓣隆起卷边，贴合弯折树干曲面。\n5. 仅替换 4 处树结装饰，不改导出签名与其它几何。\n回滚：把 PLUM_GNARLED_KNOTS 改为 false。",
+  "issue": {
+    "id": "old-plum-3",
+    "dimension": "geometry",
+    "title": "老梅树瘤/树洞由两颗朝 +Z 方向硬贴的扁球组成，近看像贴片纽扣",
+    "evidence": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "oldPlum",
+      "quote": "wood.oval('#29292d',v.x,v.y,v.z+r*.81,r*.78,r*.98,r*.6);"
+    },
+    "why_wrong": "第 51-55 行在 trunk[3,5,7,10] 处直接沿 +Z 偏移贴两颗同心扁球模拟树洞，既没有顺着树干切线/法线方向旋转贴合，也没有围绕树洞的隆起木瘤卷边，从侧面或 -X 主视角看容易穿帮或像贴片。",
+    "goal": "将硬贴扁球改造为顺树干切向自然隆起的卷边树瘤与凹陷朽节，从主视角（-X）与近景都自然融于主干。",
+    "change": {
+      "file": "frontend/js/aviary/oldPlum.js",
+      "function": "oldPlum",
+      "approach": "1) 新增回滚开关 const PLUM_GNARLED_KNOTS = true;。2) 按 trunk[i] 前后切向量计算局部法线与朝向，用多瓣环绕卷边隆起替代单颗 +Z 扁球，并在洞口内缩深墨阴影，贴合树干曲面。"
+    },
+    "visible_effect": "主干弯折处的老结树洞自然隆起、卷边苍古，无贴片穿帮感。",
+    "priority": 3,
+    "risk": "低。仅替换 4 处树结装饰几何。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "",
+  "previewUrl": "/frontend/evo/old-plum-g7-my0jn5m1/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-23T19:46:42.601Z",
+  "finishedAt": "2026-12-23T19:48:26.162Z",
+  "reading": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 8916
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/js/aviary/oldPlum.js",
+      "added": 23,
+      "removed": 2,
+      "newFile": false
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 //  任务系统：接信 → 送达
 // =====================================================================
 import * as THREE from "three";
+import { setGroup, townRewardEarned, unlockTownReward } from "../ui/uiLayers.js?v=ui-layers-r6-joystick";
 import { P } from "../core/params.js";
 import { createNpc, setNpcMarker, animateMarkers } from "./npc.js";
 import {
@@ -92,6 +93,8 @@ export const QUEST_DEFS = QUEST_DEFS_BASE.map((q) =>
 export function createQuestSystem({
   scene, platforms, player, messengerMesh, holdAura, camera, isGameStarted,
   /** 送信人是否正在驾驶载具——是则不许接信/送信（见 main.js 的同名闸） */
+  guideFirstFlight = false,
+  getStoryRoute = () => null,
   isBusyRiding = () => false,
 }) {
   let questIndex = 0;
@@ -129,6 +132,24 @@ export function createQuestSystem({
       elJournalToggle.textContent = n > 0 ? `信袋 · ${n}` : "信袋";
     }
   }
+
+  const reward = document.getElementById("town-reward");
+  if (journalCount() > 0) unlockTownReward();
+  function syncReward() {
+    if (!reward) return;
+    const ready = townRewardEarned();
+    reward.textContent = ready ? "✦ 建城" : "建城奖励";
+    reward.title = ready ? "打开建城奖励，建造和保存城堡" : "送达第一封信，解锁建城";
+    reward.setAttribute("aria-label", reward.title);
+    reward.setAttribute("aria-disabled", String(!ready));
+  }
+  syncReward();
+  reward?.addEventListener("click", () => {
+    if (!townRewardEarned()) return showToast(reward.title, 3);
+    if (!document.getElementById("morris-townscaper-hud")) return showToast("建城场景尚未就绪，请稍后再试", 3);
+    toggleJournal(false);
+    setGroup("build");
+  });
 
   // 预热主站记忆模块（不阻塞）
   warmMemoryBridge().catch(() => {});
@@ -209,7 +230,27 @@ export function createQuestSystem({
     }
   }
 
+  let flightLine = null;
+  let lastHint = "";
+  function updateFlightHint(state, nearTiger, canBoard) {
+    const route = getStoryRoute();
+    const title = flightLine.previousElementSibling;
+    const place = route ? "家书 · " + route.place : "乘热气球，找到小虎";
+    if (title.textContent !== place) title.textContent = place;
+    const hint = route
+      ? route.reachable ? route.hint
+        : state === "flying" ? route.hint + "<br>W 前进 · A/D 转向 · Space 上升 · Ctrl 下降"
+        : canBoard || state === "climbing" || state === "descending" ? flightHint(state, false, canBoard)
+        : route.hint
+      : flightHint(state, nearTiger, canBoard);
+    if (hint === lastHint) return;
+    lastHint = hint;
+    flightLine.innerHTML = hint.replace(/\b(WASD|Space|Ctrl|F|Q|E)\b/g, "<kbd>$1</kbd>");
+  }
+
   function updateQuestUI() {
+    flightLine = null;
+    lastHint = "";
     const q = QUEST_DEFS[questIndex];
     elScoreNum.textContent = String(deliveredCount);
     refreshLetterList();
@@ -221,7 +262,12 @@ export function createQuestSystem({
       return;
     }
 
-    if (questPhase === "idle") {
+    if (guideFirstFlight && questIndex === 0 && questPhase === "idle") {
+      elQuestStatus.innerHTML = '<strong>乘热气球，找到小虎</strong><span id="quest-flight" aria-live="polite"></span>';
+      flightLine = elQuestStatus.querySelector("#quest-flight");
+      updateFlightHint("idle", false, false);
+      if (elCompassLabel) elCompassLabel.textContent = q.sender.name;
+    } else if (questPhase === "idle") {
       elQuestStatus.innerHTML =
         `任务 ${questIndex + 1}：接过 <strong>${q.letter}</strong><br />` +
         `前往寄件人 <strong>${q.sender.name}</strong>`;
@@ -246,12 +292,15 @@ export function createQuestSystem({
       questPhase === "idle"
         ? npcGroups.get(`${q.id}-sender`)
         : npcGroups.get(`${q.id}-receiver`);
-    if (!targetNpc) return;
+    const route = flightLine && getStoryRoute();
+    if (!route && !targetNpc) return;
+    const label = route?.place ?? (questPhase === "idle" ? q.sender.name : q.receiver.name);
+    if (elCompassLabel && elCompassLabel.textContent !== label) elCompassLabel.textContent = label;
 
     // 球面：目标在玩家切平面上的方向 vs 相机前向（均去掉径向）
     const up = new THREE.Vector3().copy(player.position).normalize();
     const toTarget = new THREE.Vector3()
-      .subVectors(targetNpc.position, player.position)
+      .subVectors(route?.position ?? targetNpc.position, player.position)
       .addScaledVector(up, 0);
     toTarget.addScaledVector(up, -toTarget.dot(up));
     if (toTarget.lengthSq() < 1e-8) {
@@ -270,7 +319,8 @@ export function createQuestSystem({
     // 相对角：在切平面用 atan2(右分量, 前分量)
     const x = toTarget.dot(camRight);
     const z = toTarget.dot(camDir);
-    const deg = (-Math.atan2(x, z) * 180) / Math.PI;
+    // CSS positive rotation is clockwise, x points towards camera right.
+    const deg = (Math.atan2(x, z) * 180) / Math.PI;
     elCompassNeedle.style.transform = `rotate(${deg}deg)`;
   }
 
@@ -319,7 +369,9 @@ export function createQuestSystem({
         });
         refreshJournalUI();
         sfxDeliver();
-        showToast(`「${q.letter}」已送达 ${q.receiver.name}！`);
+        const unlocked = unlockTownReward();
+        syncReward();
+        showToast(`「${q.letter}」已送达 ${q.receiver.name}！` + (unlocked ? "  已解锁建城奖励" : ""), unlocked ? 5 : 3);
         questIndex += 1;
         questPhase = "idle";
         refreshNpcHighlights();
@@ -358,7 +410,7 @@ export function createQuestSystem({
     if (currentTarget()) tryInteract();
   });
 
-  function updateInteraction() {
+  function updateInteraction(dt, state = "idle", canBoard = false) {
     if (!isGameStarted()) {
       hideBubble();
       hideNpcHint();
@@ -373,6 +425,7 @@ export function createQuestSystem({
     }
 
     const near = currentTarget();
+    if (flightLine) updateFlightHint(state, !!near, canBoard);
     let text = "";
     if (near) {
       text =
@@ -407,4 +460,26 @@ export function createQuestSystem({
     updateCompass,
     animateMarkers: (t) => animateMarkers(npcGroups, t),
   };
+}
+
+function flightHint(state, nearTiger, canBoard) {
+  if (state === "flying") {
+    return "跟着罗盘飞向小虎，按 F 索降<br>WASD 飞行 · Space 上升 · Ctrl 下降";
+  }
+  if (state === "climbing") {
+    return "登艇中……";
+  }
+  if (state === "descending") {
+    return "索降中……";
+  }
+  if (state === "idle") {
+    if (nearTiger) {
+      return "按 E 接过小虎的竹林邀请函";
+    }
+    if (canBoard) {
+      return "按 F 抓住垂绳，登上热气球";
+    }
+    return "按 Q 召唤热气球，再到绳下按 F 登艇";
+  }
+  return "";
 }

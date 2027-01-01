@@ -6,3 +6,24 @@
 .scene-enhancement{padding:10px;margin:8px 0 12px;border:1px solid #a1c4bc;background:#e8f4eacc;border-radius:8px}.scene-enhancement p{font-size:12px;margin:5px 0}.scene-enhancement button{font:12px system-ui;width:auto;padding:5px 8px;margin-right:6px;cursor:pointer}.scene-enhancement a{font-size:12px;color:#23636a}
 
 #environment-control-count{display:flex;flex-wrap:wrap;gap:3px 9px}#environment-control-count span{white-space:nowrap}
+
+/* Scene controls share the same bindings across all three views. */
+#environment-panel{background:#f6fbf9f5;border:1px solid #fff;padding:15px;scrollbar-width:thin}
+#environment-panel>summary{font-size:15px;color:#193e46}
+.env-tabs,.env-quick{display:grid;gap:5px;grid-template-columns:repeat(3,1fr);margin:7px 0 10px}
+.env-quick{grid-template-columns:repeat(2,1fr)}
+#environment-panel :is(.env-tabs,.env-quick,.environment-discovery-actions,.scene-enhancement) button{
+ border:1px solid #d5e3df;border-radius:9px;background:white;color:#214750;font:12px system-ui;padding:7px 6px;cursor:pointer}
+#environment-panel .env-tabs button[aria-pressed=true]{background:#1e515a;color:white}
+#environment-panel .env-quick button{text-align:left;padding:9px}
+.env-quick button:before{content:'○';margin-right:6px}
+#environment-panel .env-quick button[aria-pressed=true]{color:#15594f;background:#d9eee5;border-color:#a8d6c9}
+.env-quick button[aria-pressed=true]:before{content:'✓'}
+.env-quick button:disabled{opacity:.5}
+#environment-control-count{color:#47656a;font-size:11px;justify-content:space-between}
+.environment-body[data-mode=quick]>:is(details,.environment-toggles,.environment-note,.scene-enhancement),
+.environment-body[data-mode=on]>:is(.environment-note,.environment-row,.scene-enhancement){display:none}
+#environment-panel .environment-body>details{padding:8px 0;border-bottom:1px solid #dae6e3}
+#environment-panel input{accent-color:#207465}
+#environment-panel .environment-toggles label{font-size:12px}
+#environment-panel .environment-discovery input[type=search]{border-radius:9px;padding:9px}

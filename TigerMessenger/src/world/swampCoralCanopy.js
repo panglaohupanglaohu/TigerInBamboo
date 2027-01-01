@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Current-courier target: cool jade masses, pale sage undersides and restrained
+// Current-courier target: jade crowns, sage undersides and restrained
 // warm accents. This comparison flag changes colour only, never crown geometry.
 export function useSwampTargetFoliage(){
   return new URLSearchParams(globalThis.location?.search||'').get('gregTargetFoliage')!=='0';
@@ -21,9 +21,13 @@ export function applySwampCanopyInk(material){
       .replace('#include <common>','#include <common>\nuniform vec3 gregFanInk;\nuniform vec3 gregFanUnder;\nvarying vec2 gregFanCoord;\nvarying float gregFanSide;')
       .replace('#include <color_fragment>',`#include <color_fragment>
         float radius = length(gregFanCoord);
-        // Leaf top: deeper toward the stem, lighter at the rim. Underside: paler, greyer green.
+        // Leaf top: deeper toward the stem, lighter at the rim. Underside: lighter green.
         bool gregTop = gregFanSide > .5 && gl_FrontFacing;
-        if (gregTop) diffuseColor.rgb *= mix(.80, 1.06, smoothstep(.12, .92, radius));
+        if (gregTop) {
+          diffuseColor.rgb *= mix(.80, 1.06, smoothstep(.12, .92, radius));
+          ${target?`float sunEdge = smoothstep(.72,.99,radius) * smoothstep(.42,.96,dot(gregFanCoord,vec2(.6,.8)));
+          diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.66,.78,.44),sunEdge*.24);`:''}
+        }
         else diffuseColor.rgb = mix(diffuseColor.rgb, gregFanUnder, ${target?'.30':'.45'}) * mix(.92, 1.0, smoothstep(.2, .9, radius));
         float angle = atan(gregFanCoord.x, gregFanCoord.y);
         float footprint = max(fwidth(angle), 0.0001);
@@ -37,8 +41,8 @@ export function applySwampCanopyInk(material){
         diffuseColor.rgb = mix(diffuseColor.rgb,gregFanInk,max(vein*reach*projectedFade*.52,edge*edgeFade*.42));
       `);
   };
-  material.customProgramCacheKey=()=> target?'greg-lake-fan-veins-v7-target-sage':'greg-lake-fan-veins-v5-moebius-green';
-  material.userData.gregCanopyInk={version:3,veins:5,ink:'#626478',width:'screen derivative',lod:'projected leaf footprint',extraDrawCalls:0,foliageRevision:target?'target-sage-2':'moebius-green-5'};
+  material.customProgramCacheKey=()=> target?'greg-lake-fan-veins-v9-lake-jade':'greg-lake-fan-veins-v5-moebius-green';
+  material.userData.gregCanopyInk={version:3,veins:5,ink:'#626478',width:'screen derivative',lod:'projected leaf footprint',extraDrawCalls:0,foliageRevision:target?'lake-jade-4':'moebius-green-5'};
   return material;
 }
 

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>生成器计时与可视化 — 1448039167057879048</title>
+<style>
+  html,body { margin:0; height:100%; overflow:hidden; background:#1c2428; color:#e6eef0;
+    font:13px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif; }
+  canvas { display:block; width:100%; height:100%; }
+  #hud { position:fixed; left:16px; top:12px; z-index:2; white-space:pre;
+    font:12px/1.55 ui-monospace,Menlo,monospace; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  #hint { position:fixed; left:16px; bottom:12px; color:#9bb0b6; font-size:12px; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="hint">1448039167057879048 · 调试线框 + 黄色 gizmo · R 换岛 · W 线框 · G gizmo</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { extrudePrisms } from './src/triisland.js';
+import { timeIslandGeneration, makeDebugWireframe, makeYellowGizmo } from './src/gentiming.js';
+
+const hud = document.getElementById('hud');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#243038');
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
+camera.position.set(7.2, 6.4, 8.4);
+camera.lookAt(0, 1.1, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdfefff, 0x3a4038, 0.9));
+const sun = new THREE.DirectionalLight(0xfff2dd, 0.85);
+sun.position.set(-4, 8, 5);
+scene.add(sun);
+
+const sea = new THREE.Mesh(
+  new THREE.CircleGeometry(5.4, 40),
+  new THREE.MeshLambertMaterial({ color: '#1d4a5c' }),
+);
+sea.rotation.x = -Math.PI / 2;
+scene.add(sea);
+
+let root = new THREE.Group();
+scene.add(root);
+let wireOn = true, gizmoOn = true;
+let last = null;
+
+function rebuild(seed) {
+  scene.remove(root);
+  root.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  root = new THREE.Group();
+  scene.add(root);
+
+  last = timeIslandGeneration({ seed });
+  const { island, stages, totalMs } = last;
+  const prism = extrudePrisms(island.pts, island.cells, { step: 0.34 });
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(prism.top.length + prism.side.length);
+  pos.set(prism.top, 0); pos.set(prism.side, prism.top.length);
+  const col = new Float32Array(prism.topCol.length + prism.sideCol.length);
+  col.set(prism.topCol, 0); col.set(prism.sideCol, prism.topCol.length);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  const land = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
+    vertexColors: true, flatShading: true, side: THREE.DoubleSide,
+  }));
+  root.add(land);
+
+  const wire = makeDebugWireframe(island, { step: 0.34, color: '#f4f7f8' });
+  wire.visible = wireOn;
+  root.add(wire);
+
+  const gizmo = makeYellowGizmo({ size: 1.2 });
+  gizmo.position.set(0, 2.6, 0);
+  gizmo.visible = gizmoOn;
+  root.add(gizmo);
+
+  hud.textContent =
+    `seed ${seed}   tris ${island.stats.tris}   verts ${island.stats.verts}\n` +
+    stages.map((s) => `${s.name.padEnd(16)} ${s.ms.toFixed(2)} ms`).join('\n') +
+    `\n${'total'.padEnd(16)} ${totalMs.toFixed(2)} ms\n` +
+    `wire ${wireOn ? 'on' : 'off'}   yellow gizmo ${gizmoOn ? 'on' : 'off'}`;
+
+  window.__genTiming = {
+    seed, stages, totalMs, stats: island.stats,
+    wireVisible: wire.visible, gizmoVisible: gizmo.visible,
+    hasWire: !!wire.userData.debugWireframe,
+    hasGizmo: !!gizmo.userData.yellowGizmo,
+  };
+}
+
+let seed = 7;
+rebuild(seed);
+
+addEventListener('keydown', (e) => {
+  if (e.key === 'r' || e.key === 'R') { seed = (seed * 17 + 3) % 997; rebuild(seed); }
+  if (e.key === 'w' || e.key === 'W') { wireOn = !wireOn; rebuild(seed); }
+  if (e.key === 'g' || e.key === 'G') { gizmoOn = !gizmoOn; rebuild(seed); }
+});
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+let yaw = 0.55;
+function frame() {
+  yaw += 0.003;
+  camera.position.set(Math.cos(yaw) * 10.2, 6.2, Math.sin(yaw) * 10.2);
+  camera.lookAt(0, 1.0, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import {guardKit} from './guardKit.js';
 // 书店镇维京远征 · 登船（2026-11-09，规划 docs/plans/2026-11-09-vikings-dragon-banner-citadel-ink.md §3.1，P1）。
 // 书店镇全部行人（bookshopPedestrians 的 actors，信使不在其中）分两队走到两条船：
 //   Duke 号：沿行人路网走到离跳板最近的路点 → 走到跳板码头端 → 走上跳板 → 上甲板；
@@ -78,10 +79,8 @@ function deckSlots(ship, n) {
 
 /** 一船甲板上的维京人（REA 维京外观，按世界尺寸放大）；每帧按船的位姿重写实例矩阵 */
 function deckCrew(scene, n, scale) {
-  const body = new THREE.CylinderGeometry(0.035, 0.055, 0.12, 7).translate(0, 0.06, 0);
-  const head = new THREE.SphereGeometry(0.035, 8, 6).translate(0, 0.145, 0);
-  const shield = new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10).rotateX(Math.PI / 2).translate(0, 0.07, 0.05);
-  const mk = (g, c) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true }), n); m.count = 0; m.frustumCulled = false; m.castShadow = true; m.raycast = () => {}; scene.add(m); return m; };
+  const {body,head,shield}=guardKit();
+  const mk = (g, c) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: c, vertexColors:true, roughness: 0.85, flatShading: true }), n); m.count = 0; m.frustumCulled = false; m.castShadow = true; m.raycast = () => {}; scene.add(m); return m; };
   const parts = [mk(body, VIKING.body), mk(head, VIKING.head), mk(shield, VIKING.shield)];
   const s = new THREE.Vector3(scale, scale, scale), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion();
   return {

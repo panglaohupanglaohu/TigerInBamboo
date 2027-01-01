@@ -17,8 +17,8 @@ import { generateTown } from './townDemo.js';
 import { makeRng } from '../core/noise.js';
 
 export const SCENES = {
-  town: { name: '小镇', note: 'Townscaper：建筑管线' },
-  terrain: { name: '地形', note: 'engine：地形管线' },
+  town: { name: '小镇', note: 'WFCBuildingBuilder' },
+  terrain: { name: '地形', note: 'WFCLandBuilder' },
   fusion: { name: '融合', note: '地形 + 建筑，同一张网格' },
   badnorth: { name: '北境', note: 'Bad North：守岛打维京人' },
 };

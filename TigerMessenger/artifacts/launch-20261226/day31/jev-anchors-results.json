@@ -1,0 +1,89 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "按地面观测分类以选取贴地基准",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 10,
+  "requests": 2,
+  "cache_hits": 0,
+  "input": 2018,
+  "output": 436,
+  "cost_usd": 0.000243,
+  "errors": [],
+  "answered": 10
+ },
+ "decisions": {
+  "a": {
+   "choice": "flat",
+   "confidence": 0.99,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "b": {
+   "choice": "below",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "c": {
+   "choice": "below",
+   "confidence": 0.91,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "d": {
+   "choice": "native",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "e": {
+   "choice": "native",
+   "confidence": 0.95,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "f": {
+   "choice": "native",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "g": {
+   "choice": "flat",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "h": {
+   "choice": "native",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "i": {
+   "choice": "native",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "j": {
+   "choice": "native",
+   "confidence": 0.91,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

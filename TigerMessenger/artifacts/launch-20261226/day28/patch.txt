@@ -1,0 +1,14 @@
+export function routeHint(ch, distance, riding, reachable, direction) {
+  if (!ch || !ch.place) return "";
+  const d = Math.round(Number(distance) || 0);
+  if (d <= 1 || (reachable && d <= 1)) {
+    return ch.action ? `已到达${ch.place}，按 R ${ch.action}` : `已到达${ch.place}，按 R`;
+  }
+  if (riding) {
+    return `乘坐热气球靠近${ch.place}：${direction || ""} ${d}米`;
+  }
+  if (d > 50) {
+    return `前往${ch.place}：${direction || ""} ${d}米，距离较远，按 Q 召唤热气球，绳下按 F 登艇`;
+  }
+  return `前往${ch.place}：${direction || ""} ${d}米`;
+}

@@ -1,0 +1,33 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "湖沼实测复核项目",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 2,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 465,
+  "output": 61,
+  "cost_usd": 5.6e-05,
+  "errors": [],
+  "answered": 2
+ },
+ "decisions": {
+  "delta": {
+   "choice": "physics",
+   "confidence": 0.96,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "obstruction": {
+   "choice": "visual",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

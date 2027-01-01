@@ -1,0 +1,146 @@
+{
+  "genId": "tiger-skin-g56-my1qkimz",
+  "assetId": "tiger-skin",
+  "issueId": "tiger-skin-2",
+  "gen": 56,
+  "parent": "base",
+  "status": "done",
+  "progress": 1,
+  "stage_log": [
+    {
+      "t": "2026-12-24T15:48:23.003Z",
+      "msg": "queued"
+    },
+    {
+      "t": "2026-12-24T15:48:23.004Z",
+      "msg": "reading source files"
+    },
+    {
+      "t": "2026-12-24T15:48:23.004Z",
+      "msg": "read 1 file(s)"
+    },
+    {
+      "t": "2026-12-24T15:48:23.005Z",
+      "msg": "asking Glimmer-1.5 for a patch"
+    },
+    {
+      "t": "2026-12-24T15:48:23.005Z",
+      "msg": "已附竹虎运行约束 v1：检查可见层、骨架映射与落脚；生成不等于实景验收"
+    },
+    {
+      "t": "2026-12-24T15:51:52.926Z",
+      "msg": "node --check on changed files"
+    },
+    {
+      "t": "2026-12-24T15:51:52.949Z",
+      "msg": "building unified diff"
+    },
+    {
+      "t": "2026-12-24T15:51:52.951Z",
+      "msg": "候选补丁已生成，实景效果待验收"
+    }
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "latency_ms": 209921,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2890,
+        "prompt_tokens": 30582,
+        "total_tokens": 33472,
+        "prompt_tokens_details": {
+          "cached_tokens": 988
+        }
+      },
+      "applied": [
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        },
+        {
+          "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+          "ok": true
+        }
+      ],
+      "check": {
+        "ok": true,
+        "output": ""
+      },
+      "blocks": 7,
+      "groups": 7,
+      "reasoning_chars": 3911,
+      "base": "fresh",
+      "raw": "PLAN:\n1. 可见层：仅改 tigerSkinV3.js 的 coatMaterial 与 drive 光照同步，不动骨骼/步态/导出签名。\n2. 故障证据：主材质 MeshBasicMaterial fog:false 且光向写死在视图空间，入雾不淡出、昼夜不变。\n3. 最小改动：新增 TIGER_SKIN_SONGBI_V2 开关；开启时主材质改 MeshLambertMaterial(fog:true, emissive 保底)，共享 uSunDir/uSunCol/uAmbient，drive 从场景 DirectionalLight 更新，GLSL 改 wrapped diffuse 并加细丝起伏。\n4. 描边壳保持 fog:false 但按视距衰减，避免远端糊团；开关 false 时恢复原 MeshBasicMaterial 与写死光向。\n5. 验收：待验证——需实测黄昏/入雾/远近对比、0 pageerror、0 着色器报错、两虎无破面。\n6. 回滚：顶部将 TIGER_SKIN_SONGBI_V2 改为 false 即可一键恢复现网材质与渲染。\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nconst SOLE_FIX_ON = !(typeof location !== 'undefined' && /tiger=nosolefix/.test(location.search || ''));\n<<<REPLACE>>>\nconst SOLE_FIX_ON = !(typeof location !== 'undefined' && /tiger=nosolefix/.test(location.search || ''));\n// 宋画毛皮 V2 回滚开关：设为 false 时 coatMaterial 一键恢复现网 MeshBasicMaterial(fog:false) 与写死光向\nconst TIGER_SKIN_SONGBI_V2 = true;\n// 共享光照 uniform：所有 V3 主材质实例共用同一对象，drive 每帧写入即全虎同步\nconst SONGBI_LIGHT = {\n  uSunDir: { value: new THREE.Vector3(-0.35, 0.75, 0.55).normalize() },\n  uSunCol: { value: new THREE.Color(1.0, 0.95, 0.85) },\n  uAmbient: { value: 0.85 },\n};\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n<<<REPLACE>>>\nfunction coatMaterial(sideMap, faceMap, isOutline = false) {\n  const useSongbi = TIGER_SKIN_SONGBI_V2 && !isOutline;\n  const m = useSongbi\n    ? new THREE.MeshLambertMaterial({ color: 0xffffff, fog: true, emissive: 0x2a2118, emissiveIntensity: 0.55, side: THREE.FrontSide })\n    : new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n  if (isOutline) m.color.set(INK.line);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n      uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n    });\n<<<REPLACE>>>\n      uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n      ...(useSongbi ? { uSunDir: SONGBI_LIGHT.uSunDir, uSunCol: SONGBI_LIGHT.uSunCol, uAmbient: SONGBI_LIGHT.uAmbient } : {}),\n    });\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n    if (isOutline) return;\n    shader.fragmentShader = shader.fragmentShader\n      .replace('#include <common>', `#include <common>\n        uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n<<<REPLACE>>>\n    if (isOutline) {\n      shader.fragmentShader = shader.fragmentShader\n        .replace('#include <map_fragment>', `\n        diffuseColor.rgb *= mix(1.0, 0.55, smoothstep(8.0, 22.0, length(vViewPosition)));`);\n      return;\n    }\n    shader.fragmentShader = shader.fragmentShader\n      .replace('#include <common>', `#include <common>\n        uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;\n        uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n        ${useSongbi ? 'uniform vec3 uSunDir;uniform vec3 uSunCol;uniform float uAmbient;' : ''}\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n        float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n        col*=.9+.1*smoothstep(-.2,.2,l);\n        diffuseColor.rgb=col*diffuse;`);\n<<<REPLACE>>>\n        ${useSongbi ? `\n        float strand=wN(vec2(p.z*180.+p.x*40.,p.y*18.)); col*=.96+.04*strand;\n        float ndl=dot(normalize(vViewN),normalize(uSunDir))*.5+.5;\n        col*=mix(uAmbient,1.10,smoothstep(.25,.85,ndl))*uSunCol;` : `\n        float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n        col*=.9+.1*smoothstep(-.2,.2,l);`}\n        diffuseColor.rgb=col*diffuse;`);\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n  const drive = (dt, t) => {\n    // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n    dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n<<<REPLACE>>>\n  const drive = (dt, t, runtime) => {\n    // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n    dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n    if (TIGER_SKIN_SONGBI_V2) {\n      try {\n        let sceneRoot = tiger; while (sceneRoot.parent) sceneRoot = sceneRoot.parent;\n        let sun = null; sceneRoot.traverse(o => { if (!sun && o.isDirectionalLight) sun = o; });\n        if (sun) {\n          sun.updateWorldMatrix(true, false);\n          const tgt = sun.target; if (tgt) tgt.updateWorldMatrix(true, false);\n          const dirW = _v.copy(sun.getWorldPosition(new THREE.Vector3())).sub(tgt ? tgt.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3());\n          if (dirW.lengthSq() > 1e-6) {\n            dirW.normalize();\n            const cam = runtime?.camera || runtime?.scene?.camera || null;\n            if (cam && cam.matrixWorldInverse) { cam.updateMatrixWorld(true); dirW.transformDirection(cam.matrixWorldInverse); }\n            SONGBI_LIGHT.uSunDir.value.copy(dirW).normalize();\n          }\n          if (sun.color) SONGBI_LIGHT.uSunCol.value.copy(sun.color);\n          const inten = Number.isFinite(sun.intensity) ? sun.intensity : 1;\n          SONGBI_LIGHT.uAmbient.value = THREE.MathUtils.clamp(0.75 + 0.15 * Math.min(1, Math.max(0, inten)), 0.75, 1.0);\n        }\n      } catch (e) { /* 光照同步失败保留上一帧/默认光向，绝不中断驱动 */ }\n    }\n<<<END>>>\n<<<PATCH>>> frontend/assets/swampTiger/tigerSkinV3.js\n<<<SEARCH>>>\n    try {\n      drive(dt || 0, t || 0);\n    } catch (err) {\n<<<REPLACE>>>\n    try {\n      drive(dt || 0, t || 0, runtime);\n    } catch (err) {\n<<<END>>>"
+    }
+  ],
+  "files": [
+    "frontend/assets/swampTiger/tigerSkinV3.js"
+  ],
+  "diff": "--- a/frontend/assets/swampTiger/tigerSkinV3.js\n+++ b/frontend/assets/swampTiger/tigerSkinV3.js\n@@ -57,6 +57,14 @@\n const HEAD_FIX_ON = !(typeof location !== 'undefined' && /tiger=noheadfix/.test(location.search || ''));\n // 回滚开关：URL 带 ?tiger=nosolefix 时，本轮\"母虎悬空\"修复（V3 足骨 rest 基线误差剥离 + 旧足节点世界矩阵现算）全部关闭\n const SOLE_FIX_ON = !(typeof location !== 'undefined' && /tiger=nosolefix/.test(location.search || ''));\n+// 宋画毛皮 V2 回滚开关：设为 false 时 coatMaterial 一键恢复现网 MeshBasicMaterial(fog:false) 与写死光向\n+const TIGER_SKIN_SONGBI_V2 = true;\n+// 共享光照 uniform：所有 V3 主材质实例共用同一对象，drive 每帧写入即全虎同步\n+const SONGBI_LIGHT = {\n+  uSunDir: { value: new THREE.Vector3(-0.35, 0.75, 0.55).normalize() },\n+  uSunCol: { value: new THREE.Color(1.0, 0.95, 0.85) },\n+  uAmbient: { value: 0.85 },\n+};\n // 回滚开关：URL 带 ?tiger=nofoottel 时，足底遥测 footTel 停止写入（只读诊断，不影响画面）\n const FOOT_TEL_ON = !(typeof location !== 'undefined' && /tiger=nofoottel/.test(location.search || ''));\n // 单帧最大步长：切后台/GC 造成的超长帧会把 IK 推到奇异点，是\"跑一会儿才炸\"的常见起点\n@@ -68,7 +76,10 @@\n const _gm = new THREE.Matrix4();\n \n function coatMaterial(sideMap, faceMap, isOutline = false) {\n-  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n+  const useSongbi = TIGER_SKIN_SONGBI_V2 && !isOutline;\n+  const m = useSongbi\n+    ? new THREE.MeshLambertMaterial({ color: 0xffffff, fog: true, emissive: 0x2a2118, emissiveIntensity: 0.55, side: THREE.FrontSide })\n+    : new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });\n   if (isOutline) m.color.set(INK.line);\n   m.onBeforeCompile = shader => {\n     Object.assign(shader.uniforms, {\n@@ -76,6 +87,7 @@\n       uCoat: { value: new THREE.Color(PAL.coat) }, uInk: { value: new THREE.Color(INK.ink) }, uIvory: { value: new THREE.Color(PAL.ivory) }, uAmber: { value: new THREE.Color(INK.eye) },\n       uPaper: { value: new THREE.Color(INK.paper) }, uOchre: { value: new THREE.Color(INK.ochre) }, uOchreDeep: { value: new THREE.Color(INK.ochreDeep) },\n       uInkLight: { value: new THREE.Color(INK.inkLight) }, uWash: { value: new THREE.Color(INK.wash) },\n+      ...(useSongbi ? { uSunDir: SONGBI_LIGHT.uSunDir, uSunCol: SONGBI_LIGHT.uSunCol, uAmbient: SONGBI_LIGHT.uAmbient } : {}),\n     });\n     shader.vertexShader = shader.vertexShader\n       .replace('#include <common>', `#include <common>\n@@ -97,11 +109,17 @@\n         #else\n         transformed+=normalize(normal)*uOutline*press;\n         #endif` : ''}`);\n-    if (isOutline) return;\n+    if (isOutline) {\n+      shader.fragmentShader = shader.fragmentShader\n+        .replace('#include <map_fragment>', `\n+        diffuseColor.rgb *= mix(1.0, 0.55, smoothstep(8.0, 22.0, length(vViewPosition)));`);\n+      return;\n+    }\n     shader.fragmentShader = shader.fragmentShader\n       .replace('#include <common>', `#include <common>\n         uniform sampler2D uSide;uniform sampler2D uFace;uniform float uK;uniform vec3 uCoat;uniform vec3 uInk;uniform vec3 uIvory;uniform vec3 uAmber;\n         uniform vec3 uPaper;uniform vec3 uOchre;uniform vec3 uOchreDeep;uniform vec3 uInkLight;uniform vec3 uWash;\n+        ${useSongbi ? 'uniform vec3 uSunDir;uniform vec3 uSunCol;uniform float uAmbient;' : ''}\n         varying vec3 vRestP;varying vec3 vRestN;varying vec3 vViewN;\n         float wH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n         float wN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wH(i),wH(i+vec2(1,0)),f.x),mix(wH(i+vec2(0,1)),wH(i+vec2(1,1)),f.x),f.y);}`)\n@@ -148,8 +166,12 @@\n         vec3 inkC=mix(uInkLight,uInk,smoothstep(.2,.85,tone+ink*.25));\n         col=mix(col,inkC,inkM);\n         col=mix(col,inkC,(1.-inkM)*smoothstep(.3,.5,ink)*.16);                 // 墨晕外沿\n+        ${useSongbi ? `\n+        float strand=wN(vec2(p.z*180.+p.x*40.,p.y*18.)); col*=.96+.04*strand;\n+        float ndl=dot(normalize(vViewN),normalize(uSunDir))*.5+.5;\n+        col*=mix(uAmbient,1.10,smoothstep(.25,.85,ndl))*uSunCol;` : `\n         float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55)));\n-        col*=.9+.1*smoothstep(-.2,.2,l);\n+        col*=.9+.1*smoothstep(-.2,.2,l);`}\n         diffuseColor.rgb=col*diffuse;`);\n   };\n   m.customProgramCacheKey = () => 'tiger-v3-ink-' + (isOutline ? 'line' : 'fill');\n@@ -718,9 +740,29 @@\n   const api = { root, whiskers, bones, rest, state, hideOld, sideMap, faceMap, guard, girdle: girdleTel, headTel, footTel, setMood: m => { state.mood = m; state.moodT = 0; } };\n   tiger.userData.tigerV3 = api;\n \n-  const drive = (dt, t) => {\n+  const drive = (dt, t, runtime) => {\n     // 超长帧（切后台/GC）钳制：一帧 2s 的 dt 会把 IK 与缓动同时推到奇异点，之后永不回弹\n     dt = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, DT_MAX) : 0;\n+    if (TIGER_SKIN_SONGBI_V2) {\n+      try {\n+        let sceneRoot = tiger; while (sceneRoot.parent) sceneRoot = sceneRoot.parent;\n+        let sun = null; sceneRoot.traverse(o => { if (!sun && o.isDirectionalLight) sun = o; });\n+        if (sun) {\n+          sun.updateWorldMatrix(true, false);\n+          const tgt = sun.target; if (tgt) tgt.updateWorldMatrix(true, false);\n+          const dirW = _v.copy(sun.getWorldPosition(new THREE.Vector3())).sub(tgt ? tgt.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3());\n+          if (dirW.lengthSq() > 1e-6) {\n+            dirW.normalize();\n+            const cam = runtime?.camera || runtime?.scene?.camera || null;\n+            if (cam && cam.matrixWorldInverse) { cam.updateMatrixWorld(true); dirW.transformDirection(cam.matrixWorldInverse); }\n+            SONGBI_LIGHT.uSunDir.value.copy(dirW).normalize();\n+          }\n+          if (sun.color) SONGBI_LIGHT.uSunCol.value.copy(sun.color);\n+          const inten = Number.isFinite(sun.intensity) ? sun.intensity : 1;\n+          SONGBI_LIGHT.uAmbient.value = THREE.MathUtils.clamp(0.75 + 0.15 * Math.min(1, Math.max(0, inten)), 0.75, 1.0);\n+        }\n+      } catch (e) { /* 光照同步失败保留上一帧/默认光向，绝不中断驱动 */ }\n+    }\n     // 隐患A核对（本轮）：inv 必须在虎组变换定稿后现算。tiger.userData.update 先跑\n     // motion/family（改虎组位置/朝向）再跑本 drive；此处先 updateWorldMatrix(true,false)\n     // 把虎组最新世界矩阵定稿再求逆。guardCheck 与 setBoneTigerLocal 全程复用同一 inv，\n@@ -1171,7 +1213,7 @@\n     prev?.call(this, dt, t, runtime);\n     hideOld(true);\n     try {\n-      drive(dt || 0, t || 0);\n+      drive(dt || 0, t || 0, runtime);\n     } catch (err) {\n       // 单帧驱动异常不得升级为 pageerror 中断整只虎：复位易发散状态，下一帧继续\n       state.pitch = 0; state.roll = 0; state.drop = 0;\n",
+  "summary": "PLAN:\n1. 可见层：仅改 tigerSkinV3.js 的 coatMaterial 与 drive 光照同步，不动骨骼/步态/导出签名。\n2. 故障证据：主材质 MeshBasicMaterial fog:false 且光向写死在视图空间，入雾不淡出、昼夜不变。\n3. 最小改动：新增 TIGER_SKIN_SONGBI_V2 开关；开启时主材质改 MeshLambertMaterial(fog:true, emissive 保底)，共享 uSunDir/uSunCol/uAmbient，drive 从场景 DirectionalLight 更新，GLSL 改 wrapped diffuse 并加细丝起伏。\n4. 描边壳保持 fog:false 但按视距衰减，避免远端糊团；开关 false 时恢复原 MeshBasicMaterial 与写死光向。\n5. 验收：待验证——需实测黄昏/入雾/远近对比、0 pageerror、0 着色器报错、两虎无破面。\n6. 回滚：顶部将 TIGER_SKIN_SONGBI_V2 改为 false 即可一键恢复现网材质与渲染。",
+  "issue": {
+    "id": "tiger-skin-2",
+    "dimension": "material",
+    "title": "整只虎是无光照、不吃雾的 MeshBasicMaterial，只有一盏写死的方向光",
+    "evidence": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "quote": "const m = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: isOutline ? THREE.BackSide : THREE.FrontSide });"
+    },
+    "why_wrong": "溪涧场景有空气透视与昼夜光照，而虎 `fog:false` 且不受任何场景光源影响，明暗只来自片元里那行 `float l=dot(normalize(vViewN),normalize(vec3(-.35,.75,.55))); col*=.9+.1*smoothstep(-.2,.2,l);` —— 光向写死在视图空间，太阳转到哪都不变。结果：黄昏/林荫下背景压暗而虎依旧发亮，走进雾里不淡出，整体像一张贴在景深上的剪纸，破坏水墨的\"气\"。",
+    "goal": "保留水墨低对比，但让虎的方向光、环境色、雾都跟随场景",
+    "change": {
+      "file": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "function": "coatMaterial",
+      "approach": "① 改 `new THREE.MeshLambertMaterial({fog:true, side:...})`，onBeforeCompile 注入照旧；② 新增共享 uniform `uSunDir`(vec3, view space)、`uSunCol`、`uAmbient`，在 `drive(dt,t,runtime)` 里从场景 DirectionalLight 取方向 `light.getWorldPosition().sub(target).transformDirection(camera.matrixWorldInverse)` 写入；③ 把写死的那行换成 wrapped diffuse：`float ndl=dot(normalize(vViewN),uSunDir)*.5+.5; col*=mix(.80,1.10,smoothstep(.25,.85,ndl))*uSunCol;` 保持 ±15% 的低对比不破坏没骨感；④ 描边壳保持 `fog:false` 但乘一个随距离衰减的系数，避免远端黑边糊成团。"
+    },
+    "visible_effect": "黄昏时虎身整体压暗偏冷、林荫下出现明确的受光背/背光侧，走远或入雾时自然淡出，终于和竹石溪水处在同一个光场里。",
+    "priority": 1,
+    "risk": "中。Lambert 会引入 scene light 依赖，若场景无光会全黑——需保底 `uAmbient≥0.75`；回滚点=材质构造处保留 `?tiger=basic` 分支。",
+    "quote_verified": true
+  },
+  "evidence": null,
+  "notes": "目标：针对 tiger-skin-2（斑阑·虎 V3 蒙皮光照、雾气融合与宋画工笔毛皮/虎纹质感细化），仅修改白名单内的 frontend/assets/swampTiger/tigerSkinV3.js（绝不触碰 tiger.js、main.js 或任何爬石/步态逻辑）：\n1) 顶部新增回滚开关 const TIGER_SKIN_SONGBI_V2 = true; 设为 false 时一键回滚到现网 V3 蒙皮材质与渲染。\n2) 消除无光照贴纸感：将 V3 蒙皮主材质从现网无光照/不吃雾的平涂 MeshBasicMaterial 升级为吃场景光照与柔和雾气（fog: true）的宋画温润毛皮着色（如 MeshStandardMaterial / MeshLambertMaterial，roughness ~0.82，配合温和自发光保底避免暗景死黑），让母虎与幼虎背脊受暖光、腹侧有柔暗明度层次。\n3) 宋画毛皮笔触与虎纹层次：在虎皮纹理/着色中增强暖琥珀赭石背毛、柔米白腹颊与足掌的细腻毛缘过渡，加深墨笔虎纹的层次对比与毛丝微起伏（若用 onBeforeCompile 写 GLSL 细丝毛纹，仅使用内置 position/normal/uv，严禁新增任何自定义 BufferAttribute，所有 GLSL 辅助函数必须置于 void main() 外部的 fragmentShader 顶部）。\n4) 保留全部现有稳定性开关（GUARD_FIX_ON、GHOST_FIX_ON、GUARD_FIX2_ON、GROW_FIX_ON、GAIT_FIX_ON、HEAD_FIX_ON、SOLE_FIX_ON）、全部骨骼绑定与导出签名，确保 0 pageerror、0 WebGL 着色器报错、rockClimb.active === true 且幼虎/母虎无蒙皮破面。",
+  "previewUrl": "/frontend/evo/tiger-skin-g56-my1qkimz/tiger.html",
+  "baseUrl": "/frontend/evo/base/tiger.html",
+  "createdAt": "2026-12-24T15:48:23.003Z",
+  "finishedAt": "2026-12-24T15:51:52.951Z",
+  "reading": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "excerpt": false,
+      "src": "repo",
+      "chars": 69755
+    }
+  ],
+  "inherited": [],
+  "fileStats": [
+    {
+      "path": "frontend/assets/swampTiger/tigerSkinV3.js",
+      "added": 47,
+      "removed": 5,
+      "newFile": false
+    }
+  ]
+}

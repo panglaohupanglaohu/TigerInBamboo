@@ -1,3 +1,4 @@
+import {seasonalFoliage} from './seasons.js';
 import { cloudDepth } from '../core/cloud-depth.js';
 import { nearCloudDepth, CLOUD_WIND_AMT } from '../core/cloud-motion.js';
 import { levelFloraSpecies, levelFloraRanks, RAIN_CROWN } from '../core/level-flora.js';
@@ -419,16 +420,9 @@ function tuftMaterial(uTime, uLight, { flower = false, uInk = { value: 1 }, uTuf
 
 /* ------------------------------------------------------------ 植被 */
 
-const COLORS = {
-  // 叶丛：原片崖脚一圈偏暖（橙 / 赭），台地上橄榄绿
-  grass: ['#8fa85a', '#9fb465', '#7e9c50', '#a9b86a'],
-  dry: ['#d0995c', '#c98c55', '#b9a160', '#d7a96a'],
-  shrub: ['#5e8a4c', '#6c9752', '#53804a', '#78a05a'],
-  shrubWarm: ['#9c9a52', '#a99d58', '#b08f56'],   // 原片崖边那圈偏暖，这里压成橄榄 / 赭色，不要像石头
-  crown: ['#4f7c4a', '#5a8a52', '#47703f', '#628f56'],
+const BASE_COLORS = {
   crownRain: [...RAIN_CROWN],   // 帧 109+ 雨景生态的紫树冠（近似，floraEcology='rain' 时用）
   flower: ['#f6f4ea', '#ffffff', '#f2efe0', '#f6f4ea', '#f1e7b8'],   // 白色碎点为主，偶尔一点淡黄
-  hedge: ['#4f7f4c', '#5b8c55', '#467445'],
   trunk: '#6e5443',
 };
 
@@ -586,7 +580,7 @@ export class Vegetation {
       (d > this.crownLodDistance ? far : near)[p.variant].push(p);
     }
     let nTrunk = 0;
-    const trunkCol = new THREE.Color(COLORS.trunk);
+    const trunkCol = new THREE.Color(BASE_COLORS.trunk);
     for (let v = 0; v < 3; v++) {
       const cr = this.crowns[v];
       near[v].forEach((p, i) => { cr.m.setMatrixAt(i, p.matrix); cr.m.setColorAt(i, p.color); cr.ink.setMatrixAt(i, p.matrix); });
@@ -661,6 +655,7 @@ export class Vegetation {
    * @param shape terrain/shape.js 的结果（at(p, 切面)）
    */
   refresh(world, shape, { yards = null, paths = null } = {}, seed = 11) {
+    const COLORS={...BASE_COLORS,...seasonalFoliage(world.season)};
     const t0 = performance.now();
     const L = this.L;
     const rnd = rng32(seed);
@@ -677,6 +672,7 @@ export class Vegetation {
       if (!g || world.top(c) !== g || world.river[c.id]) return null;   // 上面有房子 / 河道 / 水
       if (world.footprintSplicesC09?.cells?.has(c.id)) return null;     // r56 C09：任意轮廓房屋拼进的格（splice-polygon-c09.js），不再种树草
       if (g <= 1) return 'sand';
+      if(world.relaxedLand && c.edgeNeighbors.some(i=>i>=0 && (world.river[i]||Math.abs(world.ground(cells[i])-g)===1)))return null;
       let flat = true, drop = 0;
       for (let i = 0; i < c.n; i++) {
         const o = world.neighbor(c, i);
@@ -711,7 +707,7 @@ export class Vegetation {
     const treeCells = new Set();
     for (const c of cells) {
       const kind = capKind(c);
-      if (kind !== 'grass') continue;
+      if (world.plants || kind !== 'grass') continue;
       if (nearBuilt(c)) continue;
       const wood = fbm(c.cx * 0.16 + 40, c.cz * 0.16 + 9, { octaves: 2, freq: 1.4, seed: 303 });
       if (wood < 0.47 || hash01(c.id * 7 + 1) > (wood - 0.42) * 3.2) continue;
@@ -818,7 +814,7 @@ export class Vegetation {
       const species = this.levelFlora ? levelFloraSpecies(floraRanks.get(g) ?? 0, c.id, { seed, ecology: this.floraEcology }) : null;
       if (species) this.floraSpecies.push({ cell: c.id, level: g, key: species.key, shape: species.shape, ecology: species.ecology });
       const ss = this.levelFloraShapes && species ? species.size : null;
-      const palette = species ? species.colors : kind === 'dry' ? COLORS.dry : COLORS.grass;
+      const palette = species?.colors ?? COLORS.shrub;
       // 叶丛长在"东西的边上"：崖顶边（身后是崖下 → 外轮廓加粗）、崖脚（贴着更高的邻居）、坡上
       // （1590669875869286400 画面：一簇簇堆在崖脚和崖顶；1063115611289645057：坡上撒小团帮助读出可走的地方）
       for (let i = 0; i < c.n; i++) {
@@ -834,10 +830,10 @@ export class Vegetation {
         // 往格子里收一点
         const ccx = pts.reduce((a, p) => a + p[0], 0) / pts.length, ccz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
         const k = higher ? 0.18 : 0.12;
-        addClump(ex + (ccx - ex) * k, ez + (ccz - ez) * k, y, higher && !this.levelFlora ? COLORS.dry.concat(palette) : palette, lower ? 1 : 0, higher ? 1.3 : 0.95, ss);
+        addClump(ex + (ccx - ex) * k, ez + (ccz - ez) * k, y, this.levelFlora ? palette : COLORS.shrubWarm, lower ? 1 : 0, higher ? 1.3 : 0.95, ss);
         }
       }
-      if (kind === 'slope' && rnd() < 0.7) { const [x, z] = randomIn(pts); addClump(x, z, y, this.levelFlora ? palette : COLORS.grass, 0, 0.8, ss); }
+      if (kind === 'slope' && rnd() < 0.7) { const [x, z] = randomIn(pts); addClump(x, z, y, palette, 0, 0.8, ss); }
       // 开阔草地上偶尔一簇（林下更少）
       if (kind === 'grass' && rnd() < (treeCells.has(c.id) ? 0.05 : 0.12)) { const [x, z] = randomIn(pts); addClump(x, z, y, palette, 0, 0.85, ss); }
       // 小花：Bad North 式的白色碎点，一大片一大片（959530111187013632）

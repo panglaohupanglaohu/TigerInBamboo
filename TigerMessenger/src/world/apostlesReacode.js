@@ -1,3 +1,8 @@
+import {gameCityKey,legacyCity} from './workshopLots.js';
+import {wallEdge,sharedRelax,CityWorldMesh as WorldMesh} from '../vendor/apostle-cities.js';
+import {span,rise} from './parisHills.js';
+import {parisCity} from './parisCity.js';
+import {seatCity,useCity} from './apostleCity.js';
 // Twelve Apostles on REACodeRefactoring (src/vendor/townscaper-rea-refactoring, files unchanged).
 //
 // Keeps the approved composition of twelveApostlesTarget.js (nine masses: s/d along the rail, lobe
@@ -24,12 +29,12 @@ import * as vNoise from '../vendor/townscaper-rea-refactoring/src/core/noise.js'
 import * as vFeatures from '../vendor/townscaper-rea-refactoring/src/terrain/features.js';
 import * as vSave from '../vendor/townscaper-rea-refactoring/src/world/save.js';
 import {generateApostleTerrain} from './apostlesTerrain.js?v=apostles-terrain-r2';
-import * as vWorldmesh from '../vendor/townscaper-rea-refactoring/src/world/worldmesh.js';
+
 import * as vShore from '../vendor/townscaper-rea-refactoring/src/water/shore.js';
 import * as vVegetation from '../vendor/townscaper-rea-refactoring/src/life/vegetation.js';
 import {APOSTLES_LOOK,LATEST} from './apostlesLook.js';
 // 默认用 vendor 副本（认可画面）；?apostlesLook=… 候选时整套换成最新能力库的同名模块（见 apostlesLook.js）
-const {buildQuadGrid}=LATEST?.grid??vGrid,{decorateCells,buildCellIndex,pointInQuad}=LATEST?.spatial??vSpatial,{World,MAX_LEVEL}=LATEST?.world??vWorld,{TERRAIN,PALETTES}=LATEST?.palette??vPalette,{fbm,makeRng}=LATEST?.noise??vNoise,{addFeatures}=LATEST?.features??vFeatures,{encodeWorld,decodeWorld}=LATEST?.save??vSave,{WorldMesh}=LATEST?.worldmesh??vWorldmesh,{buildShore,makeSkirtMaterial,makeWaveMaterial}=LATEST?.shore??vShore,{Vegetation}=LATEST?.vegetation??vVegetation;
+const {buildQuadGrid}=LATEST?.grid??vGrid,{decorateCells,buildCellIndex,pointInQuad}=LATEST?.spatial??vSpatial,{World,MAX_LEVEL}=LATEST?.world??vWorld,{TERRAIN,PALETTES}=LATEST?.palette??vPalette,{fbm,makeRng}=LATEST?.noise??vNoise,{addFeatures}=LATEST?.features??vFeatures,{encodeWorld,decodeWorld}=LATEST?.save??vSave,{buildShore,makeSkirtMaterial,makeWaveMaterial}=LATEST?.shore??vShore,{Vegetation}=LATEST?.vegetation??vVegetation;
 import {APOSTLE_MASSES,LEVEL_Y,sampleApostleLobes} from './twelveApostlesTarget.js?v=shell-coral-20261024';
 
 export const APOSTLES_REACODE_REVISION='apostles-reacode-r3';
@@ -76,7 +81,7 @@ function lobeHeight(lobes,metres,x,z,seed,amp=.34,fq=.09){
 }
 
 export const APOSTLE_MASS_NAMES={'back-left':'后排左台','back-right':'后排主峰','back-tower':'后排塔岩','front-left':'前排左台','front-right':'前排右台','bay-1':'湾心石柱 1','bay-2':'湾心石柱 2','bay-3':'湾心石柱 3','bay-4':'湾心石柱 4'};
-const EDIT_KEY=id=>'apostles-reacode-edit-v2:'+id;
+const EDIT_KEY=id=>useCity(id)?gameCityKey(id):'apostles-reacode-edit-v2:'+id;
 
 /** Generator: yields a progress label after each mass (the startup loader keeps painting), returns {rocks,report,editor}. */
 export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,railPoints,waterAt,protectedBoxes=[],plazaMargin=()=>Infinity,referencePoint,masses=APOSTLE_MASSES,clearance=10}){
@@ -94,6 +99,7 @@ export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,r
  // waves are positioned in the shader: bend them onto the sphere there (vendor file unchanged)
  waveMat.vertexShader=waveMat.vertexShader.replace('mix(0.07, 0.24, f)','mix(0.16, 0.55, f)').replace('vA = a * (1.0 - aRow) * 0.62 * mix(1.0, aCrest, uCrestBreakup);','vA = min(1.0, a * (1.0 - aRow) * 1.15 * mix(1.0, aCrest, uCrestBreakup));').replace('uniform float uPeriod;','uniform float uPeriod;\nuniform float uBend;').replace('vec4(p.x, 0.012 + 0.004 * (1.0 - f), p.y, 1.0)','vec4(p.x, 0.03 + 0.004 * (1.0 - f) - uBend * dot(p, p), p.y, 1.0)');
  const hoverMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide});
+ const parisEnabled=masses.filter(m=>useCity(m.id)).length===6&&new URLSearchParams(globalThis.location?.search).get('paris')!=='0';
  const states=[],_cam=new THREE.Vector3();
  // distance LOD: grass tufts / flowers only near, bushes and trees until mid range
  const applyLod=camera=>{camera.getWorldPosition(_cam);for(const st of states){const d=_cam.distanceTo(st.center),near=st.editing||d<st.r+70,mid=st.editing||d<st.r+260;
@@ -108,7 +114,13 @@ export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,r
   const footprint=sourceMass.footprint||lobes,seed=7300+mi*101,edgeNoise=spire?[.62,.2]:[.34,.09];
   // ---- placement: identical to twelveApostlesTarget.js (rail station s, lateral d, rendered water)
   const u=THREE.MathUtils.euclideanModulo(nearest.u+sourceMass.s/nearest.length,1),p=nearest.curve.getPointAt(u),t=nearest.curve.getTangentAt(u).normalize(),up0=p.clone().normalize(),lat=new THREE.Vector3().crossVectors(up0,t).normalize();
-  const water=waterAt(p.clone().addScaledVector(lat,sourceMass.d).normalize());if(!water){report.masses.push({id,rejected:'no-water'});return;}
+  const lateral=parisEnabled?({'bay-1':39,'bay-2':36}[id]??sourceMass.d):sourceMass.d;
+  const direction=p.clone().addScaledVector(lat,lateral).normalize();
+  if(parisEnabled){
+    const axis=nearest.curve.getPointAt(nearest.u).normalize();
+    direction.multiplyScalar(span).addScaledVector(axis,(1-span)*direction.dot(axis)).normalize();
+  }
+  const water=waterAt(direction);if(!water){report.masses.push({id,rejected:'no-water'});return;}
   const Y=water.clone().normalize(),X=lat.clone().addScaledVector(Y,-lat.dot(Y)).normalize(),Z=new THREE.Vector3().crossVectors(X,Y);
   const frame=new THREE.Matrix4().makeBasis(X,Y,Z).setPosition(water),Rw=water.length();
   const S=spire?1.25:2.1,L=LEVEL_M/S;                                  // S: metres per grid unit
@@ -117,10 +129,21 @@ export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,r
   const nearRail=railPoints.filter(q=>q.distanceTo(water)<140);
   const reach0=clearance+1.2+.7*(spire?2.4:6);
   const blockedAt=(x,z,h)=>{for(const y of[0,h*.5,h]){const w=toWorld(x,y,z);for(const q of nearRail)if(q.distanceToSquared(w)<reach0*reach0)return'rail';if(protectedBoxes.some(e=>e.box.distanceToPoint(w)<2.5))return'protected';if(plazaMargin(w.clone().normalize())<6)return'town';}return null;};
+  if(parisEnabled&&id==='back-right'){
+    // Rotate the editable chart and its clearance probes together about local up.
+    frame.multiply(new THREE.Matrix4().makeRotationY(Math.PI/2));
+  }
+  if(useCity(id)){
+    const city=seatCity({id,parent,parentInv,frame,water,Y,Rw,blockedAt,decodeWorld,key:EDIT_KEY(id),rockMat,hoverMat,buildingScale:parisEnabled?1.13*span:1,vertical:parisEnabled?rise/span:1});
+    states.push(city);report.masses.push({...city.summary,s:sourceMass.s,d:lateral});
+    report.triangles+=city.summary.triangles;report.drawCalls++;
+    return;
+  }
   // ---- grid + world (deterministic per mass: the same grid comes back for saved edits)
   const ext=Math.max(...footprint.map(([cx,cz,rx,rz])=>Math.hypot(cx,cz)+Math.max(rx,rz)*1.25))+4;
   const grid=decorateCells(buildQuadGrid({radius:Math.ceil(ext/S)+3,hexSize:1,seed:strHash(id)%100000}));
-  const index=buildCellIndex(grid),world=new World(grid);world.palette=PALETTES.town;if(APOSTLES_LOOK.soft)world.softTops=true;world.shrubDrapeColor='#a08d54';
+  if(APOSTLES_LOOK.soft)sharedRelax(grid)(.82);
+  const index=buildCellIndex(grid),world=new World(grid);world.palette=PALETTES.town;if(APOSTLES_LOOK.soft)world.softTops=world.relaxedLand=true;world.shrubDrapeColor='#a08d54';
   // clearance cap per cell (lazy): the highest level a column may reach without touching rail / town / protected sites
   const cap=new Int8Array(grid.cells.length).fill(-1),drop={rail:0,protected:0,town:0};
   const maxLevelAt=c=>{if(cap[c.id]>=0)return cap[c.id];const x=c.cx*S,z=c.cz*S;let hm=MAX_LEVEL;while(hm>0){const why=blockedAt(x,z,hm*LEVEL_M);if(!why)break;hm--;}return cap[c.id]=hm;};
@@ -205,7 +228,24 @@ export function* buildTwelveApostlesReacodeSteps({parent,radius=160,railCurves,r
   let draws=0;group.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&o.visible&&o!==hover)draws++;});report.drawCalls+=draws;
   report.masses.push({id,s:sourceMass.s,d:sourceMass.d,scale:S,cells:grid.cells.length,land:grid.cells.filter(c=>world.top(c)).length,maxLevel:maxTop,height:+(maxTop*LEVEL_M).toFixed(1),restoredEdit:restored,
    features:{overhangs:feats.overhangs,arches:feats.arches,stacks:feats.stacks},dropped:drop,triangles:tris,bakeMs:wm.stats.bakeMs,plants,drawCalls:draws,buildMs:+(performance.now()-tm).toFixed(1)});
- });yield `正在用 REACodeRefactoring 构建十二门徒岩群（${mi+1}/${masses.length}）…`;}
+ });yield `正在用 REACodeRefactoring 构建十二门徒（${mi+1}/${masses.length}）…`;}
+ if(parisEnabled&&states.filter(st=>st.city).length===6){
+   yield '正在连接十二门徒 · 巴黎六区与唐人街…';
+   states.paris=parisCity({showBuildings:legacyCity,parent,states:states.filter(st=>st.city),origin:nearest.curve.getPointAt(nearest.u),tangent:nearest.curve.getTangentAt(nearest.u),railPoints,protectedBoxes,plazaMargin,waterAt});
+   report.paris=states.paris.report;
+   report.paris.blocks=0;
+   for(const id of ['paris-star','paris-quays','paris-louvre']){
+     const city=seatCity({id,parent,parentInv,...states.paris.siteFor(id),buildingScale:span,vertical:rise/span,key:EDIT_KEY(id),rockMat,hoverMat});
+     states.push(city);
+     report.paris.blocks+=city.world.cells.filter(c=>city.world.top(c)>1).length;
+     report.masses.push(city.summary);
+     report.triangles+=city.summary.triangles;report.drawCalls++;
+   }
+   states.paris.buildLand(states.filter(s=>s.city));
+   report.triangles+=report.paris.triangles;report.drawCalls+=states.paris.root.children.length;
+   for(const [id,name] of states.paris.districtNames)states.find(s=>s.id===id).name=name;
+   for(const {id,name} of report.paris.landmarks)states.find(s=>s.id===id).name=name;
+ }
  report.built=states.length;report.buildMs=+(performance.now()-t0).toFixed(1);
  return{rocks:states.map(s=>s.rock),report,editor:createApostlesEditor(states)};
 }
@@ -215,25 +255,34 @@ export function buildTwelveApostlesReacode(options){const it=buildTwelveApostles
  * Edit targets for the lake build menu (morrisTownscaper.js). Each target has the same shape as the Morris lake
  * target: world / anchor / allowed / maxLevel / pickRay(local ray) / updateHover / rebuild / persist / reset / encode.
  */
-function createApostlesEditor(states){
+export function createApostlesEditor(states){
  const targets=new Map();
  const make=st=>{const {world,index,L,S,hover,bendU}=st;
   // world/app.js picking on the bent mass: march the local ray, test voxels with the sphere drop removed
   const pickRay=ray=>{const o=ray.origin,d=ray.direction,maxY=MAX_LEVEL*L+1.5,step=Math.max(.04,L*.14),p=new THREE.Vector3(),len=o.length()+st.r/S*3+40;
    const probe=(x,y,z)=>{const yu=y+bendU(x,z);if(yu<0)return{water:true,yu};if(yu>maxY)return null;const level=Math.min(MAX_LEVEL,Math.max(1,Math.floor(yu/L)+1));for(const cell of index.at(x,z)){if(!pointInQuad(cell.pts,x,z))continue;if(world.isSolid(cell,level))return{cell,level};}return null;};
    let prevT=0;for(let t=0;t<=len;t+=step){p.copy(o).addScaledVector(d,t);const hit=probe(p.x,p.y,p.z);
-    if(hit){let a=prevT,b=t;for(let i=0;i<12;i++){const m=(a+b)*.5;p.copy(o).addScaledVector(d,m);if(probe(p.x,p.y,p.z))b=m;else a=m;}p.copy(o).addScaledVector(d,b);
+    if(hit){let a=prevT,b=t;for(let i=0;i<16;i++){const m=(a+b)*.5;p.copy(o).addScaledVector(d,m);if(probe(p.x,p.y,p.z))b=m;else a=m;}p.copy(o).addScaledVector(d,b);
      if(hit.water){for(const cell of index.at(p.x,p.z))if(pointInQuad(cell.pts,p.x,p.z))return{cell,level:0,point:p.clone(),water:true};return null;}
-     return{cell:hit.cell,level:hit.level,point:p.clone()};}
+     const edge=st.city?wallEdge(hit.cell,hit.level,{x:p.x,y:p.y+bendU(p.x,p.z),z:p.z},L,world):-1;
+     return{cell:hit.cell,level:hit.level,edge,point:p.clone()};}
     prevT=t;}
    return null;};
   const updateHover=(hit,mode)=>{if(!hit){hover.visible=false;return;}const cell=hit.cell;let lv;
-   if(mode==='erase'){lv=hit.level||world.top(cell);if(!lv){hover.visible=false;return;}}
+   if(['erase','paint','replace','deck','basin'].includes(mode)){lv=hit.level||world.top(cell);if(!lv){hover.visible=false;return;}}
    else{const top=world.top(cell),empty=hit.level>=1&&!world.isSolid(cell,hit.level);lv=(empty?hit.level:Math.min(MAX_LEVEL,top+1))-1;}
-   const pos=hover.geometry.getAttribute('position');for(let i=0;i<4;i++){const q=cell.pts[Math.min(i,cell.n-1)];pos.setXYZ(i,q.x,lv*L+.03-bendU(q.x,q.z),q.z);}pos.needsUpdate=true;
+   const pos=hover.geometry.getAttribute('position');if(st.city)hover.geometry.setIndex(Array.from({length:cell.n-2},(_,j)=>[0,j+1,j+2]).flat());
+   for(let i=0;i<(st.city?cell.n:4);i++){const q=cell.pts[Math.min(i,cell.n-1)];pos.setXYZ(i,q.x,lv*L+.03-bendU(q.x,q.z),q.z);}pos.needsUpdate=true;
    hover.material.opacity=mode==='erase'?.4:.3;hover.material.color.set(mode==='erase'?0xff6a5a:0xffffff);hover.visible=true;};
-  const persist=()=>{try{localStorage.setItem(EDIT_KEY(st.id),encodeWorld(world,'fusion'));return true;}catch{return false;}};
+  const persist=()=>{try{if(st.persist)return st.persist();localStorage.setItem(EDIT_KEY(st.id),st.city?st.pack():encodeWorld(world,'fusion'));return true;}catch{return false;}};
   return{id:'apostle:'+st.id,kind:'apostle',name:'十二门徒 · '+st.name,world,anchor:st.group,state:st,
+   snapshot:()=>({...world.snapshot(),finishes:world.finishes&&new Map(world.finishes),decks:world.decks&&new Map(world.decks)}),
+   restore:s=>{
+     world.restore(s);
+     if(s.finishes)world.finishes=new Map(s.finishes);
+     if(s.decks)world.decks=new Map(s.decks);
+     st.wm?.invalidate();st.refresh();
+   },
    allowed:cell=>st.maxLevelAt(cell)>0,maxLevel:cell=>st.maxLevelAt(cell),clip:st.clip,pickRay,updateHover,
    rebuild:(opts={})=>st.refresh({vegetation:!!opts.vegetation}),
    persist(){st.refresh({vegetation:true});return persist();},
@@ -244,20 +293,36 @@ function createApostlesEditor(states){
  for(const st of states)targets.set('apostle:'+st.id,make(st));
  // root target 「十二门徒」: build from any camera (player, airship); the ray picks whichever mass it hits first
  const leaves=[...targets.values()],dirty=new Set(),_l=new THREE.Ray(),_m=new THREE.Matrix4(),_p=new THREE.Vector3();
- const root={id:'apostles',kind:'apostles',name:'十二门徒',world:leaves[0]?.world||null,anchor:leaves[0]?.anchor||null, // palette / menu reads; edits go to hit.world
+ const root={id:'apostles',kind:'apostles',name:'十二门徒 · 六城联编',world:leaves[0]?.world||null,anchor:leaves[0]?.anchor||null, // palette / menu reads; edits go to hit.world
   allowed:()=>true,maxLevel:()=>MAX_LEVEL,undo:[],redo:[],
   pickWorldRay(ray){let best=null;for(const t of leaves){const st=t.state;if(ray.distanceSqToPoint(st.center)>(st.r+6)**2)continue;
     t.anchor.updateWorldMatrix(true,false);_l.copy(ray).applyMatrix4(_m.copy(t.anchor.matrixWorld).invert());_l.direction.normalize();
     const hit=t.pickRay(_l);if(!hit||!t.allowed(hit.cell))continue;const d=_p.copy(hit.point).applyMatrix4(t.anchor.matrixWorld).distanceTo(ray.origin);
-    if(!best||d<best.d)best={...hit,d,leaf:t,world:t.world,maxLevel:t.maxLevel};}return best;},
+    if(!best||(best.water&&!hit.water)||(!!best.water===!!hit.water&&d<best.d))best={...hit,d,leaf:t,world:t.world,maxLevel:t.maxLevel};}return best;},
   updateHover(hit,mode){for(const t of leaves)t.updateHover(hit?.leaf===t?hit:null,mode);},
   rebuild(hit){if(hit?.leaf){dirty.add(hit.leaf);hit.leaf.rebuild();}},
-  persist(){let ok=true;for(const t of dirty)ok=t.persist()&&ok;dirty.clear();return ok;},
-  snapshot:()=>leaves.map(t=>({t,snap:t.world.snapshot(),v:t.world.version})),
-  restore(list){for(const{t,snap,v}of list){if(t.world.version===v)continue;t.world.restore(snap);dirty.add(t);t.rebuild();}},
+  persist(){
+    for(const t of dirty)if(t.persist())dirty.delete(t);
+    return dirty.size===0;
+  },
+  // Capture before the edit, once per district touched by this stroke.
+  capture(list,t){
+    if(t&&!list.some(e=>e.t===t))list.push({t,snap:t.snapshot(),v:t.world.version});
+  },
+  snapshot:()=>leaves.map(t=>({t,snap:t.snapshot(),v:t.world.version})),
+  restore(list){for(const{t,snap,v}of list){if(t.world.version===v)continue;t.restore(snap);dirty.add(t);}},
   reset(){for(const t of leaves)t.reset();dirty.clear();},
   encode:()=>JSON.stringify(Object.fromEntries(leaves.map(t=>[t.id,t.encode()]))),
   setEditing(on){for(const t of leaves)t.setEditing(on);}};
+ if(typeof window!=='undefined')window.addEventListener('storage',event=>{
+   const leaf=leaves.find(t=>t.state.city&&EDIT_KEY(t.state.id)===event.key);
+   if(!leaf||event.storageArea!==localStorage)return;
+   try{
+     leaf.state.reload(event.newValue);
+     dirty.delete(leaf);
+     root.undo.length=root.redo.length=leaf.undo.length=leaf.redo.length=0;
+   }catch(error){console.warn('六城存档同步失败',error);}
+ });
  return{root,
   list:()=>[...targets.values()].map(t=>({id:t.id,name:t.name})),
   target:id=>targets.get(id)||null,

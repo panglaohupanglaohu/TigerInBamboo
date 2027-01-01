@@ -37,8 +37,10 @@ export class InteractiveEngine {
     this._lastDecisionReal = -99;
     this._real = 0;
     // 需求（双阈值迟滞）：饿到 low 才起意，吃到 high 才罢手
+    // 斑阑是还在长身体的年轻虎，代谢与母亲同速：420 秒时捕到一只后要 3 分半才会再饿，
+    // 观众看到的就是「捕过一次就再也不捕了」。
     this.needs = {
-      tiger: new Need({ value: 0.5, drainSec: 420, low: 0.4, high: 0.75, label: "斑阑饱腹" }),
+      tiger: new Need({ value: 0.39, drainSec: 240, low: 0.4, high: 0.75, label: "斑阑饱腹" }),
       mother: new Need({ value: 0.55, drainSec: 240, low: 0.4, high: 0.85, label: "母亲饱腹" }),
     };
     this._kCd = 0; this._mealCd = 0;
@@ -128,10 +130,21 @@ export class InteractiveEngine {
   }
 
   _refreshPrey() {
-    const kind = this.policy.tigerPrey;
-    let list = kind === "fish" ? this.fish.huntable() : kind === "pheasant" ? this.flock.huntable() : [];
-    const held = this.tiger._hunt?.prey;
-    if (held && !list.includes(held)) list = [...list, held];
+    // Hunger and population can change between model decisions. Do not
+    // wait for the next minute or a pending request before picking live prey.
+    const birds=this.flock.huntable(), fish=this.fish.huntable();
+    let kind=this.policy.tigerPrey;
+    if(!this.needs.tiger.active || this.config.hunt?.enabled===false)kind="rest";
+    else if((kind==="pheasant"&&!birds.length)||(kind==="fish"&&!fish.length)||
+            (kind==="rest"&&!this.atmo.isNight&&this.atmo.kind!=="fog")){
+      kind=birds.length?"pheasant":fish.length?"fish":"rest";
+    }
+    this.policy.tigerPrey=kind;
+    let list=kind==="pheasant"?birds:kind==="fish"?fish:[];
+    const hunt=this.tiger._hunt;
+    const held=hunt?.prey;
+    if (held && !list.includes(held) && (["carry","cache","feed","ponder"].includes(hunt.stage) ||
+        hunt.caught || birds.includes(held) || fish.includes(held))) list = [...list, held];
     this._prey = list;
   }
   /** main.js 每帧取：虎此刻可猎之物 */
@@ -246,7 +259,11 @@ export class InteractiveEngine {
     const fi = this.fish.immigrateIfNeeded();
     if (fi) { V("鱼迁入", true, `族群将绝，自上游游来 ${fi} 尾`); this.record("fauna", `上游游来 ${fi} 尾溪鱼`, "rule"); }
     const pi = this.flock.immigrateIfNeeded(this.tiger.group.position);
-    if (pi) { V("锦鸡迁入", true, `族群将绝，林外飞来 ${pi} 只`); this.record("fauna", `林外飞来 ${pi} 只锦鸡`, "rule"); }
+    if (pi) {
+      const broke = this.flock.huntable().length - pi < 1;
+      V("锦鸡迁入", true, broke ? `可猎的成鸡断了档，林外飞来 ${pi} 只` : `族群将绝，林外飞来 ${pi} 只`);
+      this.record("fauna", broke ? `林外飞来 ${pi} 只成年锦鸡，竹林重有可猎之物` : `林外飞来 ${pi} 只锦鸡`, "rule");
+    }
 
     // 母亲啃竹：由需求驱动（饿到阈值自己会去吃）；Glimmer-1.5 的意见只在「尚可」区间起作用
     if (d.motherEats && !this.needs.mother.active) {

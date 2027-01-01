@@ -1,0 +1,54 @@
+{
+ "endpoint": "https://jevtypesafeai.com/api/v1/decide",
+ "task": "莫西斯湖优先保留可编辑、可走与有机街区。判断每条证据影响阶段",
+ "type": "choice",
+ "threshold": 0.85,
+ "usage": {
+  "items": 5,
+  "requests": 1,
+  "cache_hits": 0,
+  "input": 907,
+  "output": 148,
+  "cost_usd": 0.000109,
+  "errors": [],
+  "answered": 5
+ },
+ "decisions": {
+  "109-132": {
+   "choice": "layout",
+   "confidence": 0.88,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "145-162": {
+   "choice": "layout",
+   "confidence": 1,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "163-175": {
+   "choice": "layout",
+   "confidence": 0.88,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": true
+  },
+  "1m30": {
+   "choice": "finish",
+   "confidence": 0.4,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  },
+  "6m09": {
+   "choice": "finish",
+   "confidence": 0.64,
+   "model": "jev-1.14.0",
+   "cached": false,
+   "accepted": false
+  }
+ },
+ "scope": "文字证据的批量小判断。不看图、不审源码、不替代硬性检查；未达阈值的交给开发模型复核。"
+}

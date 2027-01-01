@@ -36,11 +36,28 @@ const q=new URLSearchParams(globalThis.location?.search||'');
 // Local and published game pages both carry the editing dock; ?dev=0 / ?release=1 are explicit opt-outs.
 export const UI_DEV=q.get('dev')!=='0'&&q.get('release')!=='1';
 
+const REWARD_KEY='tm.reward.town.v1';
+const authoring=UI_DEV&&(['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname)||q.get('dev')==='1'||q.get('editor')==='build'||q.get('authoringEmbed')==='1');
+let earned=false;
+try {
+ earned=localStorage.getItem(REWARD_KEY)==='1'||!!localStorage.getItem('morris-townscaper-refactor-v1')||
+   !!localStorage.getItem('morris-townscaper-rea-v1')||
+   ['morris-townscaper-refactor-saves-v1','morris-townscaper-saves-v1'].some(key=>{
+     try{return JSON.parse(localStorage.getItem(key)||'[]').some(row=>row?.data);}catch{return false;}
+   });
+} catch {}
+export function townRewardEarned(){return earned;}
+export function unlockTownReward(){
+ if(earned)return false;
+ earned=true;
+ try{localStorage.setItem(REWARD_KEY,'1');}catch{}
+ return true;
+}
 const state={group:null,monitor:false};
 try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');if(EDIT_GROUPS.some(g=>g.id===s.group))state.group=s.group;state.monitor=!!s.monitor;}catch{}
 // A playtest opened from the editor inherits its browser storage. Start the
 // guided walk with the player HUD without overwriting the other tab's choice.
-if(q.get('tour')==='mountain-song')state.group=null;
+if(q.get('tour')==='mountain-song'||(state.group==='build'&&!authoring))state.group=null;
 if(q.has('editor'))state.group=EDIT_GROUPS.some(g=>g.id===q.get('editor'))?q.get('editor'):null;
 const listeners=new Set();
 let installed=false,dock=null;
@@ -50,7 +67,7 @@ let capturePrev=null; // {group,monitor} restored when leaving capture-clean
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{}}
 function apply(){const root=document.documentElement;
  root.classList.toggle('tm-release',!UI_DEV);root.classList.toggle('tm-monitor-on',UI_DEV&&state.monitor);
- if(UI_DEV&&state.group)root.dataset.editGroup=state.group;else delete root.dataset.editGroup;
+ if((UI_DEV||state.group==='build')&&state.group)root.dataset.editGroup=state.group;else delete root.dataset.editGroup;
  dock?.sync();for(const fn of listeners){try{fn({...state,captureMode});}catch(e){console.warn('[uiLayers]',e);}}}
 
 function classify(el){
@@ -60,7 +77,7 @@ const ALL=[...EDIT_GROUPS.flatMap(g=>g.selectors),...MONITOR_SELECTORS].join(','
 function scan(node){if(node.nodeType!==1)return;if(node.matches(ALL))classify(node);for(const el of node.querySelectorAll(ALL))classify(el);}
 
 const CSS=`
-html.tm-release [data-ui-layer="edit"],html.tm-release [data-ui-layer="monitor"],html.tm-release #tm-ui-dock{display:none!important}
+html.tm-release [data-ui-layer="edit"]:not([data-ui-group="build"]),html.tm-release [data-ui-layer="monitor"],html.tm-release #tm-ui-dock{display:none!important}
 html:not(.tm-monitor-on) [data-ui-layer="monitor"]{display:none!important}
 ${EDIT_GROUPS.map(g=>`html:not([data-edit-group="${g.id}"]) [data-ui-group="${g.id}"]`).join(',')}{display:none!important}
 /* build mode: the editor owns the left column and the right edge; player info panels step aside, the controls bar stays */
@@ -81,7 +98,7 @@ html:has(#citadel-editor[style*="display: block"]) #learnpanel,html:has(#crystal
 #tm-ui-dock{position:fixed;right:12px;bottom:12px;z-index:400;font:13px/1.4 system-ui,-apple-system,"PingFang SC",sans-serif;color:#12232e}
 #tm-ui-dock>button{border:0;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.86);box-shadow:0 4px 16px rgba(18,35,46,.22);cursor:pointer;font:600 13px/1 inherit}
 #tm-ui-dock>button.on{background:#12232e;color:#fff}
-#tm-ui-dock .menu{position:absolute;right:0;bottom:40px;width:250px;padding:8px;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 8px 26px rgba(18,35,46,.25)}
+#tm-ui-dock .menu{position:absolute;right:0;bottom:40px;max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;width:264px;padding:8px;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 8px 26px rgba(18,35,46,.25)}
 #tm-ui-dock .menu[hidden]{display:none}
 #tm-ui-dock .item{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit;color:inherit}
 #tm-ui-dock .item:hover{background:rgba(18,35,46,.07)}
@@ -108,13 +125,16 @@ function mountDock(){
  items.set(null,item('关闭编辑器','只显示玩家界面（提示 · 操控）',()=>setGroup(null)));
  // 「构建」下面的场景直达：选项实时读 #morris-town-target 下拉（莫西斯湖 / 十二门徒 / 高山圣城 / 水晶城 / 地图…），
  // 点击 = 打开构建组 + 驱动现有下拉的 change（复用 selectTarget：镜头定位、面板开关、保存语义全走原路径）。
- for(const g of EDIT_GROUPS){items.set(g.id,item(g.name,g.note,()=>setGroup(g.id)));if(g.id==='build')menu.append(sceneBox);}
+ for(const g of EDIT_GROUPS){if(g.id==='build'&&!authoring)continue;items.set(g.id,item(g.id==='build'?'场景编辑':g.name,g.note,()=>setGroup(g.id)));if(g.id==='build')menu.append(sceneBox);}
  const refreshSceneItems=()=>{
+  if(!authoring)return;
   sceneBox.replaceChildren();
   const sel=document.getElementById('morris-town-target');if(!sel)return;
   sel.dispatchEvent(new Event('focus')); // 触发下拉的刷新（focus 不冒泡，不会触发菜单的「点外面关闭」）
-  for(const o of[...sel.options]){
-   const b=item('　· '+o.textContent,o.value===sel.value?'当前':'',()=>{
+  const options=[...sel.options];
+  if(q.get('tour')==='paris')options.sort((a,b)=>Number(b.value==='apostles')-Number(a.value==='apostles'));
+  for(const o of options){
+   const b=item(o.value==='apostles'?'十二门徒 · 巴黎全城':'　· '+o.textContent,o.value===sel.value?'当前':'',()=>{
     setGroup('build');
     const s=document.getElementById('morris-town-target');if(!s)return;
     s.value=o.value;s.dispatchEvent(new Event('change'));
@@ -131,10 +151,12 @@ function mountDock(){
  return{sync(){const g=EDIT_GROUPS.find(x=>x.id===state.group);button.textContent=g?`🛠 ${g.name}`:'🛠 编辑';button.classList.toggle('on',!!g);for(const[id,b]of items)b.classList.toggle('on',id===state.group);mon.classList.toggle('on',state.monitor);}};
 }
 
-let lastGroup=state.group||'build';
-export function setGroup(id){state.group=id&&EDIT_GROUPS.some(g=>g.id===id)?id:null;if(state.group)lastGroup=state.group;save();apply();}
+let lastGroup=state.group||(authoring?'build':'story');
+export function setGroup(id){
+ if(id==='build'&&!authoring&&!earned)return;
+ state.group=id&&EDIT_GROUPS.some(g=>g.id===id)?id:null;if(state.group&&(state.group!=='build'||authoring))lastGroup=state.group;save();apply();}
 export function setMonitor(on){state.monitor=!!on;save();apply();}
-export function isGroupOpen(id){return UI_DEV&&state.group===id;}
+export function isGroupOpen(id){return (UI_DEV||id==='build')&&state.group===id;}
 export function onUiLayersChange(fn){listeners.add(fn);return()=>listeners.delete(fn);}
 export function uiLayersState(){return{dev:UI_DEV,captureMode,...state};}
 

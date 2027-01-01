@@ -83,6 +83,38 @@ export function installGateApproachRailings({ scene, gate, tramSystem }) {
     }
     if (report.removedKerbStrips) { originals.push([rock, rock.geometry]); keepTriangles(rock, keep); }
   }
+  // The baked gate approach still follows the high, single-track alignment.
+  // Retire its overlapping spans only inside the regraded Paris corridor.
+  if(new URLSearchParams(globalThis.location?.search).get('paris')!=='0'){
+    const axis=new THREE.Vector3(58.4,41.81,-153.53).normalize();
+    const path=redPts.map((_,i)=>frameAt(i)).filter(f=>f&&f.up.angleTo(axis)*160<86);
+    // Project to a sphere so tall masonry and its footing use the same cut.
+    const locate=hashPoints(path.map(f=>f.up.clone().multiplyScalar(160)));
+    const v=new THREE.Vector3(),q=v.clone();
+    report.retiredParisTriangles=0;
+    for(const mesh of site.children){
+      if(!/^gate-site-GateSite_(stone-walk|stone-solid|trim-solid|rock-solid)$/.test(mesh.name))continue;
+      mesh.updateWorldMatrix(true,false);
+      const pos=mesh.geometry.attributes.position,keep=new Uint8Array(pos.count/3).fill(1);
+      let removed=0;
+      for(let t=0;t<keep.length;t++){
+        for(let j=0;j<3;j++){
+          v.fromBufferAttribute(pos,3*t+j).applyMatrix4(mesh.matrixWorld);
+          if(v.angleTo(axis)*160>82)continue;
+          q.copy(v).setLength(160);
+          const f=path[locate(q)];
+          if(!f||q.distanceToSquared(v.copy(f.up).multiplyScalar(160))>5.6**2)continue;
+          keep[t]=0;removed++;break;
+        }
+      }
+      if(!removed)continue;
+      const interim=originals.some(([o])=>o===mesh),old=mesh.geometry;
+      if(!interim)originals.push([mesh,old]);
+      keepTriangles(mesh,keep);
+      if(interim)old.dispose();
+      report.retiredParisTriangles+=removed;
+    }
+  }
   report.cleanupMs = Math.round(performance.now() - t0);
 
   // ---- 2. rebuild along both deck edges

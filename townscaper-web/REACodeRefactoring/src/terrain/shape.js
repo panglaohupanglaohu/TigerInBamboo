@@ -119,10 +119,10 @@ export function shapeTerrain(world, opts = {}) {
     explicitHard.add(pair[0]); explicitHard.add(pair[1]);
   }
 
-  // 结果只取决于 solid / rock 两个位图和参数
+  // 网格松弛会改变顶点位置，即使体素位图不变也要重建
   let h = 2166136261 >>> 0;
   for (let i = 0; i < world.solid.length; i++) h = Math.imul(h ^ (world.solid[i] * 65536 + world.rock[i]), 16777619) >>> 0;
-  const key = h + '|' + JSON.stringify(opts);
+  const key = h + '|' + world.grid.relaxation?.strength + '|' + !!world.relaxedLand + '|' + JSON.stringify(opts);
   const last = lastResult.get(world);
   if (last && last.key === key) { last.api.ms = +(performance.now() - t0).toFixed(1); return last.api; }
 
@@ -495,6 +495,23 @@ export function shapeTerrain(world, opts = {}) {
       const dx = X[base + v] - BX[v], dz = Z[base + v] - BZ[v];
       const d = Math.hypot(dx, dz);
       if (d > o.maxShift) { X[base + v] = BX[v] + dx / d * o.maxShift; Z[base + v] = BZ[v] + dz / d * o.maxShift; }
+    }
+    // Pull each successive slice towards the rock interior. Every shared
+    // vertex moves once, and the cell guard below still bounds deformation.
+    if(world.relaxedLand && s>1){
+      for(const v of curve){
+        const ids=grid.vertexCells.get(v);
+        if(!ids||ids.some(id=>world.topIsBuilt(grid.cells[id])))continue;
+        let dx=0,dz=0,count=0;
+        for(const id of ids){
+          const c=grid.cells[id];
+          if(world.ground(c)<s)continue;
+          dx+=c.cx-BX[v];dz+=c.cz-BZ[v];count++;
+        }
+        if(!count||count===ids.length)continue;
+        const t=Math.min(.63,(s-1)*.095)/count;
+        X[base+v]+=dx*t;Z[base+v]+=dz*t;
+      }
     }
     // A displacement bound alone cannot prevent tiny cells/overhangs collapsing.
     // Backtrack this shared slice, keeping all incident polygons stitched.

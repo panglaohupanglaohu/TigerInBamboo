@@ -247,15 +247,31 @@ export function applyGregLakeVisuals(swamp) {
     if (role === 'path' || role === 'stone') linework(node.material, role);
     if (role === 'foliage' && node.userData.gregFanVeins) fanVeins(node.material);
     if (role === 'foliage' && node.isInstancedMesh) {
-      // Fan crowns: every leaf its own tone, deep / mid / light / a few warm, scattered by a hash (not stripes).
-      // 2026-10-10: Moebius greens — saturated jade / emerald / yellow-green instead of the old grey mint.
-      const colors = node.userData.gregFanVeins ? (useSwampTargetFoliage()?
-        ['#3f706e','#548d80','#699d8d','#699d8d','#86ad98','#9fbaa1','#588d89']:
-        ['#1f7f68', '#2f9a72', '#3fae74', '#3fae74', '#6cc46a', '#a3d257', '#2c9a8c']) :
-        [GREG_LAKE_PALETTE.foliageShade, GREG_LAKE_PALETTE.foliage, GREG_LAKE_PALETTE.foliageLight, GREG_LAKE_PALETTE.foliage];
-      // Instance colours are now the palette, not multiplied by a second tint.
+      // Two rim fans or three central fans belong to one branch. Keep them
+      // close in value and let their shared height determine exposure.
+      const fan=node.userData.gregFanVeins, jade=fan&&useSwampTargetFoliage();
+      const colors=fan?['#1f7f68','#2f9a72','#3fae74','#3fae74','#6cc46a','#a3d257','#2c9a8c']:
+        [GREG_LAKE_PALETTE.foliageShade,GREG_LAKE_PALETTE.foliage,GREG_LAKE_PALETTE.foliageLight,GREG_LAKE_PALETTE.foliage];
       node.material.color.set(0xffffff);
-      for (let i = 0; i < node.count; i++) node.setColorAt(i, new THREE.Color(colors[node.userData.gregFanVeins ? Math.floor((Math.sin(i * 12.9898 + 4.1) * 43758.5453 % 1 + 1) % 1 * colors.length) : i % colors.length]));
+      const stride=node.userData.canopySource==='v2-central-crown-batch'?3:2;
+      const m=new THREE.Matrix4(),heights=[];
+      if(jade)for(let i=0;i<node.count;i+=stride){
+        node.getMatrixAt(i,m);heights.push(m.elements[13]);
+      }
+      const low=Math.min(...heights),high=Math.max(...heights);
+      const shade=new THREE.Color('#407d82'),mid=new THREE.Color('#63a38f'),lit=new THREE.Color('#a4c9a0');
+      const tint=new THREE.Color();
+      for(let i=0;i<node.count;i++){
+        const group=Math.floor(i/stride);
+        const noise=(Math.sin((jade?group:i)*12.9898+4.1)*43758.5453%1+1)%1;
+        if(jade){
+          const h=(heights[group]-low)/Math.max(.01,high-low);
+          const exposure=.12+.57*h+.24*noise-.052*(i%stride);
+          if(exposure<.5)tint.copy(shade).lerp(mid,2*exposure);
+          else tint.copy(mid).lerp(lit,2*exposure-1);
+        }else tint.set(colors[fan?Math.floor(noise*colors.length):i%colors.length]);
+        node.setColorAt(i,tint);
+      }
       if (node.instanceColor) node.instanceColor.needsUpdate = true;
     }
     if (['v2-central-crown-batch', 'v2-rim-foliage-lobes', 'world-tree-trunk'].includes(node.name)) attachScreenInk(node, .85, report);

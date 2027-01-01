@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "export function canReachRescueTarget(distance, riding = false) {\n  if (typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0) {\n    return false;\n  }\n  return distance <= (riding ? 60 : 9);\n}",
+        "reasoning_content": "给JS游戏写纯函数 export function canReachRescueTarget(distance, riding = false)，距离必须是有限非负数，步行上限9、乘坐上限60，含边界，供按钮、键盘、提示共用。只输出函数。\n\nNeed output only function. Probably:\n\nexport function canReachRescueTarget(distance, riding = false) {\n  if (typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0) return false;\n  return distance <= (riding ? 60 : 9);\n}\n\nOnly output function."
+      }
+    }
+  ],
+  "created": 1798281121,
+  "model": "Glimmer-1.5",
+  "system_fingerprint": "b13526-d2413cefa",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 181,
+    "prompt_tokens": 203,
+    "total_tokens": 384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-SethxpM9dxrXL7FQ58tZvA0ngKgyWyzy",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 203,
+    "prompt_ms": 598.698,
+    "prompt_per_token_ms": 2.9492512315270933,
+    "prompt_per_second": 339.06911330921434,
+    "predicted_n": 181,
+    "predicted_ms": 9995.682,
+    "predicted_per_token_ms": 55.53156666666667,
+    "predicted_per_second": 18.00777575757212
+  }
+}

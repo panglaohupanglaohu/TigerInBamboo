@@ -154,6 +154,9 @@
       border: 1px solid rgba(200, 168, 255, 0.32);
       color: #e0d0ff;
     }
+    #town-reward { margin:10px 0 0 6px; padding:3px 9px; border:1px solid #d3ac64; border-radius:999px; background:#fff3d5; color:#714b12; font:600 11px system-ui; cursor:pointer; }
+    #town-reward[aria-disabled="true"] { background:transparent; border-color:#a8aba5; color:#55615f; cursor:help; }
+    #town-reward:hover { background:#ffe7ae; }
     #journal-toggle:hover { filter: brightness(1.1); }
     #journal-panel {
       display: none;
@@ -220,7 +223,7 @@
     /* 目标方向罗盘 */
     #compass {
       position: absolute;
-      top: 18px;
+      top: 62px;
       right: 18px;
       width: 64px;
       height: 64px;
@@ -1624,21 +1627,17 @@
       #minimap-panel { display: none; }
     }
   
+/* Campaign modules write inline display values on every wave. */
+body:not(.campaign-ui) :is(#viking-boarding-hud,#dragon-morale-hud,.campaign-wave-hud,#batian-hud,#quest-war),
+#quest-war[hidden]{display:none!important}
+#quest-flight{display:block;margin-top:5px;line-height:1.65;font-size:12px}
+#quest-flight kbd{display:inline-block;padding:0 4px;border:1px solid #719e93;border-radius:4px;color:#175b50;background:#edf8f3;font:600 11px/16px system-ui}
 #quest-war{margin-top:10px;padding-top:8px;border-top:1px solid rgba(80,60,40,.18);display:flex;flex-direction:column;gap:6px;font-size:12px}
 #quest-war label{color:#8a6b3f;font-weight:600}
 #quest-war select{width:100%;padding:5px 6px;border-radius:6px;border:1px solid rgba(80,60,40,.3);background:#fffaf0;color:#3a2c1a;font:inherit}
 #quest-war .war-row{display:flex;gap:6px}
 #quest-war .war-row button{flex:1;padding:6px 8px;border-radius:6px;border:1px solid #9a3b2a;background:#b84a35;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #quest-war .war-row button#quest-war-back{background:#f4ecdd;color:#5a4630;border-color:rgba(80,60,40,.3)}
-#quest-war-cam{padding:5px 8px;border-radius:6px;border:1px solid #5a6b7a;background:#e6edf2;color:#22313d;font:inherit;cursor:pointer}
-#battle-cam-bar{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:240;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 360px);padding:7px 10px;border-radius:14px;background:rgba(18,28,38,.78);backdrop-filter:blur(8px);color:#e8f0f5;font:13px/1.2 system-ui,-apple-system,"PingFang SC",sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.28)}
-#battle-cam-bar .bcb-title{font-weight:700;letter-spacing:.04em;margin-right:2px}
-#battle-cam-bar button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}
-#battle-cam-bar button:hover{background:rgba(255,255,255,.18)}
-#battle-cam-bar button.on{background:#e3b341;border-color:#e3b341;color:#1d1a10;font-weight:700}
-#battle-cam-bar .bcb-exit{background:rgba(240,120,100,.2);border-color:rgba(240,140,120,.5)}
-#battle-cam-bar .bcb-info{min-width:84px;color:#ffd77a;font-weight:600}
-#battle-cam-bar .bcb-hint{opacity:.7;font-size:12px}
 #quest-war-viking{padding:6px 8px;border-radius:6px;border:1px solid #7a5a1f;background:#d9a441;color:#2d1f08;font:inherit;font-weight:600;cursor:pointer}
 #quest-war-status{color:#6b5a44;min-height:1em;white-space:pre-line}
 </style>
@@ -1658,18 +1657,17 @@
         <p id="quest-status">准备出发…</p>
         <ul id="letter-list"></ul>
         <div id="score-badge">本局 <span id="score-num">0</span> / <span id="score-total">0</span></div>
-        <button type="button" id="journal-toggle" title="信使记忆（L）">信袋</button>
-        <div id="quest-war">
+        <button type="button" id="journal-toggle" title="家书与信使记忆（L）">信袋</button>
+        <button type="button" id="town-reward" aria-controls="morris-townscaper-hud">建城奖励</button>
+        <div id="quest-war" hidden>
           <label for="quest-war-target">场景战争</label>
           <select id="quest-war-target"></select>
           <div class="war-row">
             <button type="button" id="quest-war-go">发动攻击</button>
             <button type="button" id="quest-war-back">召回</button>
           </div>
-          <button type="button" id="dragon-patrol" title="跨区海路连续往返，白鲸湖独立巡游">龙纛十八骑 · 跟随巡游</button>
           <button type="button" id="dragon-march" title="十二门徒外海 → 旧港湾 → 高山圣城回援 → 书店镇和解" style="background:#842d20;color:#ffdf94;border:1px solid #ba8c38;padding:7px;border-radius:7px;cursor:pointer">龙纛骑士团 · 踏浪远征</button>
           <button type="button" id="quest-war-viking" title="维京远征直奔高山圣城登陆战，龙纛下压">直达圣城战（维京＋龙纛）</button>
-          <button type="button" id="quest-war-cam" title="圣城战时镜头自动盯住登陆与龙纛下压的交战处；再点一次回到跟随玩家">观战镜头：开</button>
           <div id="quest-war-status"></div>
         </div>
       </div>
@@ -1761,6 +1759,16 @@
     importmap 必须写在任何 type=module 之前（不可在 module 内动态注入）。
   -->
   <script>
+  // The main module registers its click handler only after the world loads.
+  const pendingStartButton = document.getElementById('start-btn');
+  let pendingStart = false;
+  function rememberStart() {
+    pendingStart = true;
+    pendingStartButton.disabled = true;
+    pendingStartButton.textContent = '正在准备送信…';
+  }
+  pendingStartButton.addEventListener('click', rememberStart, {once:true});
+
   // 早期错误收集（调试用）：自动化验收时经 window.__errors 读取
   window.__errors = [];
   window.addEventListener("error", function (e) {
@@ -1770,7 +1778,7 @@
     window.__errors.push("rejection: " + String(e.reason));
   });
 </script>
-<link rel="stylesheet" href="./src/ui/rescue.css" />
+<link rel="stylesheet" href="./src/ui/rescue.css?v=journal1" />
 <script type="importmap" id="tm-importmap">
   {
     "imports": {
@@ -1871,9 +1879,15 @@
           // localhost keeps source iteration unless ?bundle is asked for.
           const localHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
           const release = !localHost || new URLSearchParams(location.search).has("bundle");
-          const entry = release ? "./runtime/game-bd30306306db.js" : "./src/main.js?v=authoring-entry-mountain-r58-gait2";
+          const entry = release ? "./runtime/game-c39a2eb1ceb6.js" : "./src/main.js?v=authoring-entry-mountain-r58-gait2";
           console.info("[TigerMessenger] entry:", entry);
           await import(entry);
+          pendingStartButton.removeEventListener('click', rememberStart);
+          if (pendingStart) {
+            pendingStartButton.disabled = false;
+            pendingStartButton.textContent = '开始送信';
+            if (!document.getElementById('intro').classList.contains('hidden')) pendingStartButton.click();
+          }
         }
       }
     } catch (err) {
